@@ -531,7 +531,7 @@
       "operator": "beschreiben",
       "text": [
        "Beschreiben Sie zwei Schritte, mit denen Sie den Fehler aus c weiter eingrenzen.",
-       "Falls Sie c nicht gelöst haben, rechnen Sie mit einem Fehler der Grafikkarte."
+       "Falls Sie c nicht gelöst haben, gehen Sie von einem Fehler der Grafikkarte aus."
       ],
       "punkte": 4,
       "angaben": 2,
@@ -4963,7 +4963,7 @@
      "zeilen": [
       "IPv4-Adresse . . . : 192.168.10.57",
       "Subnetzmaske . . . : 255.255.255.0",
-      "Standardgateway . . : 192.168.1.1",
+      "Standardgateway . . : 192.168.10.5",
       "DNS-Server . . . . : 192.168.10.5",
       "DHCP aktiviert . . : Nein"
      ]
@@ -4992,11 +4992,11 @@
        "1"
       ],
       "loesung": [
-       "Das Standardgateway 192.168.1.1 liegt außerhalb des eigenen Netzes 192.168.10.0/24."
+       "Als Standardgateway steht 192.168.10.5. Das ist die Adresse des DNS-Servers, nicht die des Routers."
       ],
       "hinweise": [
        {
-        "text": "das Standardgateway 192.168.1.1 liegt nicht im eigenen Netz 192.168.10.0/24",
+        "text": "als Standardgateway ist der DNS-Server 192.168.10.5 eingetragen statt des Routers",
         "punkte": 2
        }
       ]
@@ -5321,7 +5321,7 @@
       "nr": "c",
       "operator": "begruenden",
       "text": [
-       "Begründen Sie, warum das NAS per Kabel und nicht per WLAN angebunden wird."
+       "Begründen Sie, warum der Drucker als Netzwerkdrucker und nicht per USB an einem der PCs angeschlossen wird."
       ],
       "punkte": 3,
       "angaben": 1,
@@ -5330,16 +5330,21 @@
        "zeilen": 5
       },
       "loesung": [
-       "Auf das NAS greifen alle Arbeitsplätze gleichzeitig zu; dafür ist eine hohe und gleichmäßige Datenrate nötig, die ein Kabel liefert.",
-       "Eine Kabelverbindung ist außerdem stabiler und wird nicht durch Funkstörungen beeinträchtigt."
+       "Als Netzwerkdrucker ist der Drucker für alle PCs und Laptops direkt erreichbar; kein PC muss dafür eingeschaltet bleiben.",
+       "Hinge er per USB an einem PC, müsste dieser die Druckaufträge aller anderen weiterleiten; fällt er aus oder wird neu gestartet, kann niemand drucken.",
+       "Außerdem kann der Drucker an einem gut erreichbaren Ort stehen und Scans direkt auf dem NAS ablegen."
       ],
       "hinweise": [
        {
-        "text": "alle Arbeitsplätze greifen gleichzeitig darauf zu, das braucht eine hohe, gleichmäßige Datenrate",
-        "punkte": 2
+        "text": "alle PCs und Laptops drucken direkt über das Netz, ohne dass ein bestimmter PC eingeschaltet sein muss",
+        "punkte": 1
        },
        {
-        "text": "Kabel ist stabiler und ohne Funkstörungen",
+        "text": "der PC mit der Druckerfreigabe würde zusätzlich belastet und wäre bei einem Ausfall eine Störungsquelle für alle",
+        "punkte": 1
+       },
+       {
+        "text": "der Drucker kann an einem gut erreichbaren Ort stehen und z. B. Scans direkt auf dem NAS ablegen",
         "punkte": 1
        }
       ]
@@ -5582,7 +5587,7 @@
       "nr": "c",
       "operator": "begruenden",
       "text": [
-       "Begründen Sie, warum Gesundheitsdaten besonders schutzbedürftig sind."
+       "Begründen Sie, warum der Praxisinhaber die beschlossenen Maßnahmen schriftlich festhalten soll."
       ],
       "punkte": 3,
       "angaben": 1,
@@ -5591,15 +5596,19 @@
        "zeilen": 5
       },
       "loesung": [
-       "Gesundheitsdaten gehören zu den besonderen Kategorien nach Art. 9 DSGVO und dürfen nur unter engen Voraussetzungen verarbeitet werden. Ein Missbrauch kann Betroffene stark schädigen, zum Beispiel durch Diskriminierung."
+       "Nach Art. 5 Abs. 2 DSGVO muss die Praxis nachweisen können, dass sie die Daten rechtmäßig und sicher verarbeitet (Rechenschaftspflicht). Fragt die Aufsichtsbehörde nach oder kommt es zu einem Vorfall, belegt die schriftliche Dokumentation, welche Maßnahmen getroffen wurden. Außerdem dient sie als Grundlage, um neue Beschäftigte einzuweisen und die Maßnahmen regelmäßig zu überprüfen."
       ],
       "hinweise": [
        {
-        "text": "besondere Kategorien personenbezogener Daten nach Art. 9 DSGVO, Verarbeitung nur unter engen Voraussetzungen",
-        "punkte": 2
+        "text": "die Praxis muss die Einhaltung der DSGVO nachweisen können (Rechenschaftspflicht, Art. 5 Abs. 2 DSGVO)",
+        "punkte": 1
        },
        {
-        "text": "Missbrauch kann Betroffene stark schädigen, z. B. durch Diskriminierung",
+        "text": "bei einer Prüfung der Aufsichtsbehörde oder nach einem Vorfall belegt die Dokumentation, was getan wurde",
+        "punkte": 1
+       },
+       {
+        "text": "neue Beschäftigte können danach eingewiesen und die Maßnahmen regelmäßig überprüft werden",
         "punkte": 1
        }
       ]
@@ -8864,12 +8873,12 @@
        "8 Tage"
       ],
       [
-       "freie Adressen",
-       "0"
+       "belegte Adressen",
+       "37"
       ],
       [
        "Status des Dienstes",
-       "gestartet"
+       "beendet (nach einem Update nicht wieder gestartet)"
       ]
      ]
     }
@@ -9037,16 +9046,16 @@
        "1"
       ],
       "loesung": [
-       "Laut Anlage 1 sind alle Adressen von .100 bis .150 vergeben, der Bereich ist voll. Bei 8 Tagen Lease-Dauer bleiben auch Adressen von Geräten belegt, die nicht mehr im Netz sind."
+       "Laut Anlage 1 sind erst 37 Adressen belegt, der Bereich .100 bis .150 hat also noch Platz. Der DHCP-Dienst ist aber beendet. Damit beantwortet niemand DHCPDISCOVER, und die Laptops vergeben sich eine APIPA-Adresse."
       ],
       "hinweise": [
        {
-        "text": "alle Adressen des Bereichs sind laut Anlage 1 vergeben",
-        "punkte": 2
+        "text": "der Bereich hat laut Anlage 1 noch freie Adressen, an ihm liegt es nicht",
+        "punkte": 1
        },
        {
-        "text": "wegen der Lease-Dauer von 8 Tagen bleiben Adressen alter oder abwesender Geräte belegt",
-        "punkte": 1
+        "text": "laut Anlage 1 ist der DHCP-Dienst beendet, niemand beantwortet die Anfragen",
+        "punkte": 2
        }
       ]
      },
@@ -9068,7 +9077,7 @@
       "loesung": [
        "Falsches VLAN am Switchport oder Dose nicht gepatcht: Port-Konfiguration und Patchfeld prüfen.",
        "Laptop im falschen WLAN oder Kabel defekt: WLAN-Anmeldung, Link-LED und ein anderes Kabel prüfen.",
-       "Ein gestoppter DHCP-Dienst scheidet aus, Anlage 1 zeigt den Dienst als gestartet."
+       "Ein voller Bereich scheidet aus, Anlage 1 zeigt freie Adressen."
       ],
       "hinweise": [
        {
@@ -9106,57 +9115,47 @@
       "nr": "h",
       "operator": "ermitteln",
       "text": [
-       "Ermitteln Sie den Befehl, mit dem der Laptop nach der Behebung erneut eine Adresse anfordert."
+       "Ermitteln Sie die Einstellung, die verhindert, dass der DHCP-Dienst nach dem nächsten Update wieder beendet bleibt."
       ],
       "punkte": 2,
       "antwort": {
        "form": "auswahl",
        "optionen": [
-        "ipconfig /release",
-        "ipconfig /renew",
-        "ipconfig /flushdns",
-        "ping 192.168.30.1"
+        "Starttyp des Dienstes auf „automatisch“ stellen",
+        "Lease-Dauer auf einen Tag kürzen",
+        "Bereich bis .199 vergrößern",
+        "allen Laptops feste Adressen geben"
        ],
        "richtig": [
-        1
+        0
        ]
       },
       "loesung": [
-       "ipconfig /renew"
+       "Starttyp „automatisch“: Der Dienst startet nach jedem Neustart des Servers von selbst. Lease-Dauer und Bereichsgröße ändern am Ausfall nichts, feste Adressen machen DHCP überflüssig und mehr Arbeit."
       ]
      },
      {
       "nr": "i",
-      "operator": "berechnen",
+      "operator": "beschreiben",
       "text": [
-       "Der Bereich wird bis 192.168.30.199 erweitert. Berechnen Sie die Anzahl der danach freien Adressen.",
-       "Falls Sie d nicht gelöst haben, rechnen Sie mit 50 belegten Adressen."
+       "Beschreiben Sie, woran Sie nach dem Neustart des Dienstes an einem Laptop erkennen, dass er eine gültige Adresse erhalten hat."
       ],
       "punkte": 2,
+      "angaben": 1,
       "antwort": {
-       "form": "rechnen",
-       "einheit": "Adressen",
-       "ergebnis": 49,
-       "toleranz": 0,
-       "punkte_ergebnis": 1,
-       "ersatz_ergebnis": 50
-      },
-      "ersatzwert": {
-       "bezug": "1d",
-       "text": "Wer mit dem Vorgabewert (50 belegten Adressen) rechnet, erhält bei richtigem Weg volle Punkte."
+       "form": "zeilen",
+       "zeilen": 4
       },
       "anlagen": [
        "1"
       ],
       "loesung": [
-       "199 − 100 + 1 = 100 Adressen",
-       "100 − 51 belegte = 49 freie Adressen",
-       "Mit dem Vorgabewert (50 belegten Adressen): 199 − 100 + 1 = 100 Adressen; 100 − 50 = 50 freie Adressen"
+       "Mit ipconfig (bzw. ipconfig /all) zeigt der Laptop eine Adresse aus 192.168.30.100 bis 192.168.30.150 mit Subnetzmaske und Standardgateway; die APIPA-Adresse 169.254.x.x ist verschwunden."
       ],
       "hinweise": [
        {
-        "text": "neue Größe des Bereichs (100)",
-        "punkte": 1
+        "text": "ipconfig zeigt eine Adresse aus dem Bereich 192.168.30.100 bis .150 mit Standardgateway statt 169.254.x.x",
+        "punkte": 2
        }
       ]
      }
@@ -9412,23 +9411,23 @@
       "nr": "f",
       "operator": "ermitteln",
       "text": [
-       "Ermitteln Sie den Befehl, der danach den DNS-Cache unter Windows leert."
+       "Ermitteln Sie den Ort, an dem Sie die hosts-Datei unter Windows finden."
       ],
       "punkte": 2,
       "antwort": {
        "form": "auswahl",
        "optionen": [
-        "ipconfig /flushdns",
-        "ipconfig /renew",
-        "nslookup /clear",
-        "arp -d"
+        "C:\\Windows\\System32\\drivers\\etc\\hosts",
+        "C:\\Users\\Public\\hosts",
+        "C:\\Program Files\\DNS\\hosts",
+        "C:\\Windows\\Temp\\hosts"
        ],
        "richtig": [
         0
        ]
       },
       "loesung": [
-       "ipconfig /flushdns"
+       "C:\\Windows\\System32\\drivers\\etc\\hosts; zum Ändern braucht der Editor Administratorrechte."
       ]
      },
      {
@@ -11817,25 +11816,27 @@
      },
      {
       "nr": "i",
-      "operator": "berechnen",
+      "operator": "erlaeutern",
       "text": [
-       "Die Verwaltung braucht künftig 70 Adressen. Berechnen Sie die größte Präfixlänge, die dafür reicht."
+       "Alle drei Subnetze sollen ihre Adressen von einem DHCP-Server in der Verwaltung erhalten. Erläutern Sie, was dafür am Router eingerichtet wird."
       ],
       "punkte": 2,
+      "angaben": 1,
       "antwort": {
-       "form": "rechnen",
-       "einheit": "",
-       "ergebnis": 25,
-       "toleranz": 0,
-       "punkte_ergebnis": 1
+       "form": "zeilen",
+       "zeilen": 4
       },
       "loesung": [
-       "2⁶ − 2 = 62 reicht nicht, 2⁷ − 2 = 126 reicht",
-       "32 − 7 = 25, also /25"
+       "Am Router wird für Vertrieb und Lager ein DHCP-Relay (IP-Helper) mit der Adresse des DHCP-Servers eingerichtet.",
+       "Die Anfragen der Clients kämen sonst nicht über den Router. Das Relay nimmt die Anfrage an und schickt sie gezielt an den DHCP-Server; der vergibt eine Adresse aus dem Bereich des passenden Subnetzes."
       ],
       "hinweise": [
        {
-        "text": "7 Bit Hostanteil ermittelt",
+        "text": "ein DHCP-Relay bzw. IP-Helper an den Schnittstellen von Vertrieb und Lager",
+        "punkte": 1
+       },
+       {
+        "text": "es leitet die DHCP-Anfragen, die sonst nicht über den Router kommen, gezielt an den DHCP-Server weiter",
         "punkte": 1
        }
       ]
@@ -12041,7 +12042,7 @@
       "nr": "h",
       "operator": "nennen",
       "text": [
-       "Nennen Sie drei weitere Rechte, die die Kundin nach der DSGVO gegenüber dem Händler hat."
+       "Die Kundin möchte ihre Bestelldaten nach Art. 20 DSGVO zu einem anderen Händler mitnehmen. Nennen Sie drei Anforderungen an das Format, in dem der Händler die Daten herausgibt."
       ],
       "punkte": 3,
       "angaben": 3,
@@ -12049,12 +12050,10 @@
        "form": "angaben"
       },
       "loesung": [
-       "Berichtigung",
-       "Löschung",
-       "Einschränkung der Verarbeitung",
-       "Widerspruch",
-       "Datenübertragbarkeit",
-       "Widerruf einer Einwilligung",
+       "strukturiert",
+       "gängig",
+       "maschinenlesbar",
+       "auf Wunsch direkt an den anderen Händler übermittelt, soweit technisch machbar",
        "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ]
      },
@@ -12275,7 +12274,7 @@
       "nr": "h",
       "operator": "nennen",
       "text": [
-       "Nennen Sie zwei organisatorische Maßnahmen, die so einen Fall künftig verhindern."
+       "Nennen Sie zwei Folgen, die Logistik Hansen drohen, wenn es den Vorfall nicht meldet."
       ],
       "punkte": 2,
       "angaben": 2,
@@ -12283,10 +12282,9 @@
        "form": "angaben"
       },
       "loesung": [
-       "Schulung der Beschäftigten",
-       "Regel zum Mitnehmen von Daten",
-       "Freigabe durch Vorgesetzte",
-       "Verpflichtung auf die Vertraulichkeit",
+       "Bußgeld der Aufsichtsbehörde (Art. 83 DSGVO)",
+       "Schadensersatzforderungen der Beschäftigten (Art. 82 DSGVO)",
+       "Vertrauensverlust bei Beschäftigten und Kunden, wenn der Vorfall später bekannt wird",
        "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ]
      },
@@ -12921,7 +12919,7 @@
       "nr": "b",
       "operator": "beschreiben",
       "text": [
-       "Beschreiben Sie zwei Schritte, wie sich die Buchhalterin richtig verhält."
+       "Die Buchhalterin meldet die Mail der IT. Beschreiben Sie zwei Schritte, mit denen die IT die übrigen Beschäftigten schützt, die dieselbe Mail erhalten haben."
       ],
       "punkte": 4,
       "angaben": 2,
@@ -12930,16 +12928,16 @@
        "zeilen": 6
       },
       "loesung": [
-       "Inhalte nicht aktivieren und das Dokument schließen.",
-       "Die Mail nicht weiterleiten und sofort der IT über den vereinbarten Meldeweg melden."
+       "Die IT durchsucht alle Postfächer nach Mails mit demselben Absender und Anhang und löscht sie zentral oder verschiebt sie in Quarantäne.",
+       "Sie sperrt Absender und Anhang am Mailgateway, damit weitere Mails dieser Welle nicht mehr zugestellt werden."
       ],
       "hinweise": [
        {
-        "text": "je ein richtiger Schritt mit Beschreibung, z. B. Inhalte nicht aktivieren und das Dokument schließen",
+        "text": "je ein richtiger Schritt mit Beschreibung, z. B. alle Postfächer nach derselben Mail durchsuchen und sie zentral löschen bzw. in Quarantäne verschieben",
         "punkte": 2
        },
        {
-        "text": "je ein richtiger Schritt mit Beschreibung, z. B. Mail nicht weiterleiten und sofort über den Meldeweg der IT melden",
+        "text": "je ein richtiger Schritt mit Beschreibung, z. B. Absender und Anhang am Mailgateway sperren, damit keine weiteren Mails dieser Welle ankommen",
         "punkte": 2
        }
       ]
@@ -13437,7 +13435,7 @@
       "nr": "a",
       "operator": "erlaeutern",
       "text": [
-       "Erläutern Sie das Prinzip, nach dem die Rechte vergeben werden sollen."
+       "Erläutern Sie, warum die Geschäftsleitung festlegt, wer auf welchen Ordner zugreift, und nicht die IT."
       ],
       "punkte": 2,
       "angaben": 1,
@@ -13446,12 +13444,16 @@
        "zeilen": 4
       },
       "loesung": [
-       "Nach dem Need-to-know- bzw. Least-Privilege-Prinzip erhält jede Person nur die Rechte, die sie für ihre Aufgabe braucht."
+       "Wer welche Daten sehen darf, ist eine fachliche Entscheidung. Sie trifft die Geschäftsleitung bzw. die verantwortliche Abteilung; die IT setzt die Vorgabe technisch um und dokumentiert sie."
       ],
       "hinweise": [
        {
-        "text": "Need-to-know bzw. Least Privilege: jeder erhält nur die Rechte, die er für seine Aufgabe braucht",
-        "punkte": 2
+        "text": "über den Zugriff entscheidet, wer für die Daten fachlich verantwortlich ist",
+        "punkte": 1
+       },
+       {
+        "text": "die IT setzt die Vorgabe nur technisch um",
+        "punkte": 1
        }
       ]
      },
@@ -18194,7 +18196,7 @@
       "nr": "j",
       "operator": "nennen",
       "text": [
-       "Nennen Sie zwei Maßnahmen, damit ein SSD-Ausfall keine Projektdaten kostet."
+       "Nennen Sie zwei Anzeichen in den S.M.A.R.T.-Werten, dass die SSD bald getauscht werden sollte."
       ],
       "punkte": 2,
       "angaben": 2,
@@ -18202,10 +18204,10 @@
        "form": "angaben"
       },
       "loesung": [
-       "regelmäßige Datensicherung",
-       "S.M.A.R.T.-Werte regelmäßig überwachen",
-       "fertige Projekte auf ein NAS archivieren",
-       "RAID 1 mit zweiter SSD",
+       "„Percentage Used“ nähert sich 100 %",
+       "„Available Spare“ sinkt unter den Schwellwert",
+       "die Zahl der Medien- bzw. Datenintegritätsfehler steigt",
+       "der Hersteller meldet eine kritische Warnung",
        "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ]
      }
@@ -18429,7 +18431,7 @@
       "nr": "g",
       "operator": "begruenden",
       "text": [
-       "Begründen Sie, warum die NVMe-SSD viel schneller ist."
+       "Der Projektordner wird von der NVMe-SSD auf die HDD kopiert. Begründen Sie, ob das Kopieren dann die Geschwindigkeit der NVMe-SSD erreicht."
       ],
       "punkte": 3,
       "angaben": 1,
@@ -18441,15 +18443,19 @@
        "1"
       ],
       "loesung": [
-       "Die NVMe-SSD hängt direkt an PCIe-Lanes (PCIe 4.0 x4 liefert etwa 7,9 GB/s). Die Grenze der SATA-Schnittstelle gilt für sie nicht."
+       "Nein. Beim Kopieren bestimmt das langsamere Laufwerk die Geschwindigkeit. Die NVMe-SSD könnte schnell lesen, die HDD schreibt aber laut Anlage 1 nur etwa 200 MB/s; schneller wird das Kopieren nicht."
       ],
       "hinweise": [
        {
-        "text": "sie hängt direkt an PCIe-Lanes",
-        "punkte": 2
+        "text": "nein",
+        "punkte": 1
        },
        {
-        "text": "die Grenze der SATA-Schnittstelle gilt für sie nicht",
+        "text": "das langsamere Laufwerk bestimmt die Geschwindigkeit des Kopierens",
+        "punkte": 1
+       },
+       {
+        "text": "die HDD schreibt laut Anlage 1 nur etwa 200 MB/s",
         "punkte": 1
        }
       ]
@@ -18671,27 +18677,34 @@
      },
      {
       "nr": "c",
-      "operator": "ermitteln",
+      "operator": "berechnen",
       "text": [
-       "Ermitteln Sie das kleinste lieferbare Netzteil, das höchstens zu 80 % ausgelastet wird.",
+       "Gewählt wird das Netzteil mit 750 W. Berechnen Sie, um wie viel die maximale Leistungsaufnahme durch Erweiterungen noch steigen darf, ohne dass das Netzteil über 80 % ausgelastet wird.",
        "Falls Sie a nicht gelöst haben, rechnen Sie mit 560 W."
       ],
       "punkte": 2,
       "antwort": {
-       "form": "auswahl",
-       "optionen": [
-        "550 W",
-        "650 W",
-        "750 W",
-        "850 W"
-       ],
-       "richtig": [
-        2
-       ]
+       "form": "rechnen",
+       "einheit": "W",
+       "ergebnis": 73,
+       "toleranz": 0,
+       "punkte_ergebnis": 1,
+       "ersatz_ergebnis": 40
+      },
+      "ersatzwert": {
+       "bezug": "1a",
+       "text": "Wer mit dem Vorgabewert (560 W) rechnet, erhält bei richtigem Weg volle Punkte."
       },
       "loesung": [
-       "750 W: 527 W / 0,8 = 658,75 W, 650 W reichen nicht; 750 W sind zu 70,27 % ausgelastet.",
-       "Mit dem Vorgabewert (560 W): 560 W / 0,8 = 700 W; das 650-W-Netzteil reicht nicht, kleinstes passendes Netzteil 750 W (dieselbe Auswahl)."
+       "750 W · 0,8 = 600 W zulässige Leistungsaufnahme",
+       "600 W − 527 W = 73 W",
+       "Mit dem Vorgabewert (560 W): 750 W · 0,8 = 600 W; 600 W − 560 W = 40 W"
+      ],
+      "hinweise": [
+       {
+        "text": "zulässige Leistung 600 W ermittelt",
+        "punkte": 1
+       }
       ]
      },
      {
@@ -21428,7 +21441,7 @@
       "nr": "g",
       "operator": "erlaeutern",
       "text": [
-       "Erläutern Sie zwei Folgen, wenn ein Gerät versehentlich fest eine Adresse aus dem DHCP-Bereich erhält."
+       "Erläutern Sie zwei Möglichkeiten, damit die Clients auch bei einem Ausfall des DHCP-Servers Adressen erhalten."
       ],
       "punkte": 4,
       "angaben": 2,
@@ -21437,16 +21450,16 @@
        "zeilen": 6
       },
       "loesung": [
-       "Der DHCP-Server kennt die feste Adresse nicht und vergibt sie irgendwann an einen Client. Dann gibt es einen Adresskonflikt, und beide Geräte sind nicht zuverlässig erreichbar.",
-       "Der Fehler tritt nur zeitweise auf, etwa wenn die Adresse gerade vergeben wird, und ist deshalb schwer zu finden."
+       "DHCP-Failover: Ein zweiter DHCP-Server gleicht die Leases mit dem ersten ab und vergibt bei dessen Ausfall weiter Adressen aus demselben Bereich.",
+       "Geteilter Bereich (Split-Scope): Zwei Server vergeben je einen eigenen Teil des Bereichs, der Hauptserver den größeren, der Ersatzserver den kleineren. Fällt einer aus, versorgt der andere die Clients aus seinem Teil."
       ],
       "hinweise": [
        {
-        "text": "je eine richtige Folge mit Erläuterung, z. B. Adresskonflikt: der DHCP-Server vergibt dieselbe Adresse an einen Client, beide Geräte sind gestört",
+        "text": "je eine richtige Möglichkeit mit Erläuterung, z. B. DHCP-Failover: ein zweiter Server kennt dieselben Leases und übernimmt den ganzen Bereich, wenn der erste ausfällt",
         "punkte": 2
        },
        {
-        "text": "je eine richtige Folge mit Erläuterung, z. B. der Fehler tritt nur zeitweise auf und ist schwer zu finden",
+        "text": "je eine richtige Möglichkeit mit Erläuterung, z. B. geteilter Bereich (Split-Scope): zwei Server vergeben getrennte Teile des Bereichs, der Hauptserver den größeren",
         "punkte": 2
        }
       ]
@@ -21959,7 +21972,7 @@
       "nr": "h",
       "operator": "erlaeutern",
       "text": [
-       "Erläutern Sie, wie die Telefone ohne eigenes Netzteil mit Strom versorgt werden."
+       "Erläutern Sie, wie die neuen Telefone ihre Rufnummer und Einstellungen erhalten, ohne dass jedes einzeln von Hand eingerichtet wird."
       ],
       "punkte": 2,
       "angaben": 1,
@@ -21968,12 +21981,17 @@
        "zeilen": 4
       },
       "loesung": [
-       "Über Power over Ethernet (PoE): Der Switch liefert den Strom über dasselbe Netzwerkkabel."
+       "Die Telefone werden automatisch eingerichtet (Provisioning): Beim Start fragen sie einen Provisioning-Server der Telefonanlage nach ihrer Konfiguration.",
+       "Der Server erkennt jedes Telefon an seiner MAC-Adresse und liefert Rufnummer, Name und Einstellungen. Die Adresse des Servers erhält das Telefon z. B. per DHCP-Option."
       ],
       "hinweise": [
        {
-        "text": "per PoE über das Netzwerkkabel vom Switchport",
-        "punkte": 2
+        "text": "jedes Telefon lädt beim Start seine Konfiguration von einem Provisioning-Server der Telefonanlage",
+        "punkte": 1
+       },
+       {
+        "text": "der Server ordnet sie über die MAC-Adresse zu, seine Adresse erfährt das Telefon z. B. per DHCP-Option",
+        "punkte": 1
        }
       ]
      },
@@ -22024,7 +22042,7 @@
       "nr": "a",
       "operator": "erlaeutern",
       "text": [
-       "Erläutern Sie, warum der Laptop zwei verschiedene Adressen zeigt."
+       "Erläutern Sie, warum der Mitarbeiter den Dateiserver der Firma von zu Hause nur über das VPN erreichen kann."
       ],
       "punkte": 3,
       "angaben": 1,
@@ -22033,15 +22051,16 @@
        "zeilen": 5
       },
       "loesung": [
-       "192.168.178.23 ist eine private Adresse im Heimnetz, die im Internet nicht geroutet wird. Der Router übersetzt per NAT (genauer PAT) alle privaten Adressen auf seine eine öffentliche Adresse 203.0.113.45."
+       "Der Dateiserver hat eine private Adresse aus dem Firmennetz. Router im Internet leiten Pakete an private Adressen nicht weiter, der Server ist von außen also nicht direkt erreichbar.",
+       "Das VPN baut einen verschlüsselten Tunnel zum Firmenrouter auf. Darin gehen die Pakete an den Dateiserver über das Internet ins Firmennetz und werden dort ausgepackt."
       ],
       "hinweise": [
        {
-        "text": "192.168.178.23 ist eine private Adresse im Heimnetz, die im Internet nicht geroutet wird",
+        "text": "die Adresse des Dateiservers ist privat und wird im Internet nicht geroutet",
         "punkte": 1
        },
        {
-        "text": "der Router übersetzt per NAT bzw. PAT alle privaten Adressen auf seine öffentliche Adresse 203.0.113.45",
+        "text": "der VPN-Tunnel verpackt die Pakete verschlüsselt und bringt sie über das Internet ins Firmennetz",
         "punkte": 2
        }
       ]
@@ -22217,23 +22236,23 @@
       "nr": "g",
       "operator": "ermitteln",
       "text": [
-       "Ermitteln Sie den Befehl, mit dem der Mitarbeiter unter Windows die Routingtabelle seines Laptops anzeigt."
+       "Das Firmen-VPN nutzt IPsec. Ermitteln Sie den Port, über den IPsec durch den NAT-Router des Heimnetzes läuft (NAT-Traversal)."
       ],
       "punkte": 2,
       "antwort": {
        "form": "auswahl",
        "optionen": [
-        "route print",
-        "ipconfig /release",
-        "nslookup",
-        "arp -d"
+        "UDP 4500",
+        "TCP 3389",
+        "UDP 53",
+        "TCP 22"
        ],
        "richtig": [
         0
        ]
       },
       "loesung": [
-       "route print (gleichwertig: netstat -r)"
+       "UDP-Port 4500: Mit NAT-Traversal packt IPsec seine Pakete in UDP, damit der NAT-Router sie übersetzen kann (der Schlüsselaustausch beginnt auf UDP 500)."
       ]
      },
      {
@@ -22939,7 +22958,7 @@
       "nr": "f",
       "operator": "beschreiben",
       "text": [
-       "Beschreiben Sie, wie die vollständigen Informationen bereitgestellt werden."
+       "Eine Kamera am Lagertor erfasst auch den Gehweg vor dem Grundstück. Beschreiben Sie, wie Sie das beheben."
       ],
       "punkte": 2,
       "angaben": 1,
@@ -22948,11 +22967,11 @@
        "zeilen": 4
       },
       "loesung": [
-       "Die vollständigen Informationen nach Art. 13 DSGVO müssen leicht zugänglich sein, z. B. als Aushang am Eingang oder auf Nachfrage."
+       "Die Kamera wird so ausgerichtet, dass sie nur das eigene Gelände zeigt. Wo das nicht reicht, wird der Gehweg im Bild dauerhaft geschwärzt (Privatzonen-Maskierung); öffentliche Flächen darf der Großhandel nicht überwachen."
       ],
       "hinweise": [
        {
-        "text": "die vollständigen Informationen nach Art. 13 DSGVO leicht zugänglich machen, z. B. als Aushang",
+        "text": "Kamera so ausrichten oder den Bildbereich so maskieren, dass nur das eigene Gelände erfasst wird",
         "punkte": 2
        }
       ]
@@ -23095,48 +23114,46 @@
       "nr": "a",
       "operator": "ermitteln",
       "text": [
-       "Ermitteln Sie die Angaben in den Projektordnern, die personenbezogene Daten sind."
+       "Ermitteln Sie das Bereitstellungsmodell, wenn der Anbieter dieselben Server über das Internet für viele Kunden betreibt."
       ],
       "punkte": 2,
       "antwort": {
        "form": "auswahl",
        "optionen": [
-        "Namen der Bauherren",
-        "Statikberechnung einer Halle",
-        "Telefonnummern der Bauherren",
-        "Adressen der Bauherren"
-       ],
-       "richtig": [
-        0,
-        2,
-        3
-       ]
-      },
-      "loesung": [
-       "Namen, Telefonnummern und Adressen der Bauherren"
-      ]
-     },
-     {
-      "nr": "b",
-      "operator": "ermitteln",
-      "text": [
-       "Ermitteln Sie den Vertrag, der mit dem Anbieter geschlossen werden muss."
-      ],
-      "punkte": 2,
-      "antwort": {
-       "form": "auswahl",
-       "optionen": [
-        "Vertrag zur Auftragsverarbeitung nach Art. 28 DSGVO",
-        "Kaufvertrag",
-        "Werkvertrag",
-        "Geheimhaltungsvereinbarung"
+        "Public Cloud",
+        "Private Cloud",
+        "On-Premises",
+        "Community Cloud"
        ],
        "richtig": [
         0
        ]
       },
       "loesung": [
-       "Vertrag zur Auftragsverarbeitung nach Art. 28 DSGVO"
+       "Public Cloud: Der Anbieter betreibt die Server für viele Kunden, die über das Internet zugreifen; die Daten der Kunden sind logisch getrennt."
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "ermitteln",
+      "text": [
+       "Ermitteln Sie, ob das Büro für das Speichern in der Cloud eine Einwilligung jedes Bauherrn braucht."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "auswahl",
+       "optionen": [
+        "nein, der Anbieter verarbeitet die Daten nur im Auftrag des Büros",
+        "ja, von jedem Bauherrn schriftlich",
+        "ja, aber nur bei Servern in der EU",
+        "nur, wenn die Bauherren Firmen sind"
+       ],
+       "richtig": [
+        0
+       ]
+      },
+      "loesung": [
+       "Nein. Der Anbieter verarbeitet die Daten nur im Auftrag und nach Weisung des Büros. Dafür braucht das Büro keine eigene Einwilligung, wohl aber einen Vertrag zur Auftragsverarbeitung (Art. 28 DSGVO)."
       ]
      },
      {
@@ -23169,7 +23186,7 @@
       "nr": "d",
       "operator": "nennen",
       "text": [
-       "Nennen Sie drei Inhalte, die der Vertrag regeln muss."
+       "Nennen Sie drei Inhalte, die der Vertrag zur Auftragsverarbeitung regeln muss."
       ],
       "punkte": 3,
       "angaben": 3,
@@ -23921,7 +23938,7 @@
       "nr": "d",
       "operator": "nennen",
       "text": [
-       "Nennen Sie drei Maßnahmen wegen der gestohlenen Zugangsdaten."
+       "Nennen Sie drei Arten von Daten, die ein Infostealer außer gespeicherten Passwörtern typischerweise ausliest."
       ],
       "punkte": 3,
       "angaben": 3,
@@ -23929,10 +23946,12 @@
        "form": "angaben"
       },
       "loesung": [
-       "Passwörter von einem sauberen Gerät aus ändern",
-       "aktive Sitzungen beenden",
-       "Postfach auf fremde Weiterleitungsregeln prüfen",
-       "Mehrfaktor-Authentifizierung aktivieren",
+       "Sitzungs-Cookies angemeldeter Webdienste",
+       "gespeicherte Formulardaten wie Adressen und Kreditkarten",
+       "Browserverlauf",
+       "Dateien vom Desktop oder aus Dokumenten",
+       "Daten von Krypto-Wallets",
+       "Angaben zum System wie Rechnername und IP-Adresse",
        "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ]
      },
@@ -24510,33 +24529,50 @@
       "nr": "a",
       "operator": "ergaenzen",
       "text": [
-       "Ergänzen Sie mit Anlage 1 den frühesten Anfang (FAZ) und das früheste Ende (FEZ) der Vorgänge C, D und E in Tagen."
+       "Für das Zeichnen des Netzplans brauchen Sie die Nachfolger jedes Vorgangs. Ergänzen Sie mit Anlage 1 die direkten Nachfolger."
       ],
       "punkte": 6,
       "antwort": {
        "form": "tabelle",
        "spalten": [
         "Vorgang",
-        "FAZ",
-        "FEZ"
+        "direkte Nachfolger"
        ],
        "zeilen": [
         [
-         "A (Beispiel)",
-         "0",
-         "2"
+         "A",
+         {
+          "loesung": [
+           "B, C, E",
+           "B, E, C",
+           "C, B, E",
+           "C, E, B",
+           "E, B, C",
+           "E, C, B",
+           "B, C und E",
+           "B, E und C",
+           "C, B und E",
+           "C, E und B",
+           "E, B und C",
+           "E, C und B"
+          ],
+          "punkte": 2
+         }
+        ],
+        [
+         "B",
+         {
+          "loesung": [
+           "D"
+          ],
+          "punkte": 1
+         }
         ],
         [
          "C",
          {
           "loesung": [
-           "2"
-          ],
-          "punkte": 1
-         },
-         {
-          "loesung": [
-           "6"
+           "D"
           ],
           "punkte": 1
          }
@@ -24545,13 +24581,7 @@
          "D",
          {
           "loesung": [
-           "6"
-          ],
-          "punkte": 1
-         },
-         {
-          "loesung": [
-           "8"
+           "F"
           ],
           "punkte": 1
          }
@@ -24560,13 +24590,7 @@
          "E",
          {
           "loesung": [
-           "2"
-          ],
-          "punkte": 1
-         },
-         {
-          "loesung": [
-           "3"
+           "F"
           ],
           "punkte": 1
          }
@@ -24577,7 +24601,7 @@
        "1"
       ],
       "loesung": [
-       "C: 2 bis 6; D beginnt nach dem späteren Vorgänger (B endet bei 5, C bei 6): 6 bis 8; E: 2 bis 3"
+       "Nachfolger sind die Vorgänge, bei denen der Vorgang in der Spalte Vorgänger steht: A → B, C, E; B → D; C → D; D → F; E → F; F ist der letzte Vorgang."
       ]
      },
      {
@@ -24609,96 +24633,73 @@
      },
      {
       "nr": "c",
-      "operator": "ergaenzen",
+      "operator": "begruenden",
       "text": [
-       "Ergänzen Sie mit Anlage 1 den spätesten Anfang (SAZ) und das späteste Ende (SEZ) der Vorgänge B und E in Tagen, ohne dass sich die Projektdauer verlängert.",
-       "Falls Sie b nicht gelöst haben, rechnen Sie mit einer Projektdauer von 11 Tagen."
+       "Begründen Sie, warum Firewall und Switches (C) schon vor dem Umzug vorkonfiguriert werden und nicht erst in den neuen Räumen."
       ],
-      "punkte": 4,
+      "punkte": 3,
+      "angaben": 1,
       "antwort": {
-       "form": "tabelle",
-       "spalten": [
-        "Vorgang",
-        "SAZ",
-        "SEZ"
-       ],
-       "zeilen": [
-        [
-         "B",
-         {
-          "loesung": [
-           "3",
-           "4"
-          ],
-          "punkte": 1
-         },
-         {
-          "loesung": [
-           "6",
-           "7"
-          ],
-          "punkte": 1
-         }
-        ],
-        [
-         "E",
-         {
-          "loesung": [
-           "7",
-           "8"
-          ],
-          "punkte": 1
-         },
-         {
-          "loesung": [
-           "8",
-           "9"
-          ],
-          "punkte": 1
-         }
-        ]
-       ]
+       "form": "zeilen",
+       "zeilen": 5
       },
       "anlagen": [
        "1"
       ],
       "loesung": [
-       "Rückwärtsrechnung vom Projektende aus b: F beginnt spätestens bei 8; D muss bei 8 enden, beginnt also spätestens bei 6",
-       "B: SEZ = SAZ von D = 6, SAZ = 6 − 3 = 3",
-       "E: SEZ = SAZ von F = 8, SAZ = 8 − 1 = 7",
-       "Mit dem Vorgabewert (einer Projektdauer von 11 Tagen): alle spätesten Werte einen Tag später: B SAZ 4, SEZ 7; E SAZ 8, SEZ 9"
+       "Vorab lässt sich die Konfiguration in Ruhe erstellen und testen, während das alte Netz noch arbeitet. Am Umzugstag werden die Geräte nur noch angeschlossen; die Zeit ohne Netz wird kürzer.",
+       "Fehler in der Konfiguration oder fehlende Teile fallen vorher auf und nicht erst, wenn das ganze Büro auf das Netz wartet."
+      ],
+      "hinweise": [
+       {
+        "text": "die Konfiguration lässt sich in Ruhe erstellen und testen, solange das alte Netz noch läuft",
+        "punkte": 1
+       },
+       {
+        "text": "am Umzugstag müssen die Geräte nur noch angeschlossen werden, die Ausfallzeit wird kürzer",
+        "punkte": 1
+       },
+       {
+        "text": "Fehler oder fehlende Teile fallen vorher auf, nicht erst, wenn alle auf das Netz warten",
+        "punkte": 1
+       }
       ]
      },
      {
       "nr": "d",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie den Gesamtpuffer von Vorgang E in Tagen.",
-       "Falls Sie c nicht gelöst haben, rechnen Sie mit einem spätesten Anfang von E bei Tag 6."
+       "Vom Beginn von E bis zum Ende von F können die 12 Beschäftigten des Büros nicht an ihren Rechnern arbeiten. Berechnen Sie die ausgefallenen Personentage, wenn E frühestmöglich beginnt.",
+       "Falls Sie b nicht gelöst haben, rechnen Sie mit einer Projektdauer von 11 Tagen."
       ],
-      "punkte": 2,
+      "punkte": 3,
       "antwort": {
        "form": "rechnen",
-       "einheit": "Tage",
-       "ergebnis": 5,
+       "einheit": "Personentage",
+       "ergebnis": 96,
        "toleranz": 0,
        "punkte_ergebnis": 1,
-       "ersatz_ergebnis": 4
+       "ersatz_ergebnis": 108
       },
       "ersatzwert": {
-       "bezug": "1c",
-       "text": "Wer mit dem Vorgabewert (einem spätesten Anfang von E bei Tag 6) rechnet, erhält bei richtigem Weg volle Punkte."
+       "bezug": "1b",
+       "text": "Wer mit dem Vorgabewert (einer Projektdauer von 11 Tagen) rechnet, erhält bei richtigem Weg volle Punkte."
       },
       "anlagen": [
        "1"
       ],
       "loesung": [
-       "Gesamtpuffer = SAZ − FAZ = 7 − 2 = 5 Tage",
-       "Mit dem Vorgabewert (einem spätesten Anfang von E bei Tag 6): 6 − 2 = 4 Tage"
+       "E beginnt frühestens nach A zum Zeitpunkt 2, F endet mit dem Projektende bei 10",
+       "(10 − 2) · 12 = 96 Personentage",
+       "Mit dem Vorgabewert (einer Projektdauer von 11 Tagen): (11 − 2) · 12 = 108 Personentage"
       ],
       "hinweise": [
        {
-        "text": "spätester Anfang minus frühester Anfang von E",
+        "text": "8 Tage ohne Arbeitsplatz",
+        "punkte": 1
+       },
+       {
+        "text": "mit 12 Beschäftigten multipliziert",
         "punkte": 1
        }
       ]
@@ -26167,7 +26168,7 @@
       "nr": "e",
       "operator": "nennen",
       "text": [
-       "Nennen Sie drei Möglichkeiten, nächtliche Einsätze so zu planen, dass der Betrieb am nächsten Vormittag besetzt ist."
+       "Nennen Sie drei Punkte, die das Rechenzentrum mit den Administratoren zur Rufbereitschaft schriftlich regeln sollte."
       ],
       "punkte": 3,
       "angaben": 3,
@@ -26175,10 +26176,12 @@
        "form": "angaben"
       },
       "loesung": [
-       "Rufbereitschaft im Wechsel mit einer zweiten Person, die den Vormittag übernimmt",
-       "späteren Dienstbeginn nach einem Einsatz fest einplanen",
-       "Einsätze in der Nacht an einen externen Dienstleister vergeben",
-       "verkürzte Ruhezeit nur, wo ein Tarifvertrag sie erlaubt",
+       "Vergütung der Rufbereitschaft selbst",
+       "Vergütung und Zuschläge für Einsätze",
+       "Dienstplan: wer wann Rufbereitschaft hat",
+       "Ausstattung durch den Arbeitgeber, z. B. Diensthandy und Notebook",
+       "Vertretung bei Krankheit",
+       "Ansprechpartner und Eskalationsweg bei großen Störungen",
        "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ]
      },
@@ -26469,7 +26472,7 @@
       "nr": "h",
       "operator": "nennen",
       "text": [
-       "Nennen Sie zwei Rechte, die das Systemhaus nach Ablauf einer angemessenen Nachfrist hat."
+       "Nennen Sie zwei Fälle, in denen das Systemhaus keine Nachfrist setzen muss."
       ],
       "punkte": 2,
       "angaben": 2,
@@ -26477,9 +26480,9 @@
        "form": "angaben"
       },
       "loesung": [
-       "Rücktritt vom Vertrag",
-       "Schadensersatz statt der Leistung",
-       "Ersatz vergeblicher Aufwendungen",
+       "der Distributor verweigert die Lieferung ernsthaft und endgültig",
+       "der Liefertermin ist so wesentlich, dass eine spätere Lieferung nutzlos ist (Fixgeschäft)",
+       "besondere Umstände rechtfertigen den sofortigen Rücktritt",
        "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ]
      },
@@ -27145,7 +27148,7 @@
       "nr": "c",
       "operator": "begruenden",
       "text": [
-       "Begründen Sie, ob eine Kündigung per E-Mail wirksam wäre."
+       "Nach Erhalt der Kündigung hat Herr Tiedemann ein Vorstellungsgespräch bei einem anderen Betrieb. Begründen Sie, ob der Arbeitgeber ihn dafür freistellen muss."
       ],
       "punkte": 3,
       "angaben": 1,
@@ -27154,19 +27157,20 @@
        "zeilen": 5
       },
       "loesung": [
-       "Nein. Die Kündigung muss schriftlich mit eigenhändiger Unterschrift erfolgen; die elektronische Form ist ausgeschlossen (§ 623 BGB)."
+       "Ja. Nach der Kündigung muss der Arbeitgeber ihm angemessene Zeit für die Suche nach einer neuen Stelle geben (§ 629 BGB), etwa für Vorstellungsgespräche.",
+       "Herr Tiedemann stimmt den Termin vorher mit dem Arbeitgeber ab. Ob die Zeit bezahlt wird, richtet sich nach § 616 BGB und dem Arbeitsvertrag."
       ],
       "hinweise": [
        {
-        "text": "nein, unwirksam",
+        "text": "ja, er muss ihn freistellen",
         "punkte": 1
        },
        {
-        "text": "die Kündigung braucht die Schriftform mit eigenhändiger Unterschrift",
+        "text": "nach einer Kündigung steht ihm angemessene Zeit zur Suche nach einer neuen Stelle zu (§ 629 BGB)",
         "punkte": 1
        },
        {
-        "text": "die elektronische Form ist ausgeschlossen (§ 623 BGB)",
+        "text": "den Zeitpunkt stimmt er vorher mit dem Arbeitgeber ab, er bleibt nicht einfach fern",
         "punkte": 1
        }
       ]
@@ -29495,7 +29499,7 @@
       "nr": "b",
       "operator": "ergaenzen",
       "text": [
-       "Ergänzen Sie mit Anlage 1 die Zeiten, die auf Mias Arbeitszeit angerechnet werden, in Stunden (eine Nachkommastelle)."
+       "Ergänzen Sie mit Anlage 1 Mias Arbeitszeit im Betrieb in Stunden."
       ],
       "punkte": 4,
       "antwort": {
@@ -29514,16 +29518,6 @@
            "8.0",
            "8"
           ],
-          "punkte": 1
-         }
-        ],
-        [
-         "Donnerstag Berufsschule",
-         {
-          "loesung": [
-           "3,5",
-           "3.5"
-          ],
           "punkte": 2
          }
         ],
@@ -29536,7 +29530,7 @@
            "4.0",
            "4"
           ],
-          "punkte": 1
+          "punkte": 2
          }
         ]
        ]
@@ -29546,8 +29540,7 @@
       ],
       "loesung": [
        "Dienstag: 9 h Anwesenheit − 1 h Pause = 8 h (ebenso Freitag)",
-       "Donnerstag: die Unterrichtszeit wird einschließlich der Pausen angerechnet, 8:00 bis 11:30 Uhr = 3,5 h",
-       "Donnerstag im Betrieb: 12:30 bis 16:30 Uhr = 4 h"
+       "Donnerstag im Betrieb: 12:30 bis 16:30 Uhr ohne Pause = 4 h"
       ]
      },
      {
@@ -29678,29 +29671,23 @@
       "nr": "g",
       "operator": "ermitteln",
       "text": [
-       "An einem anderen Tag endet ein Einsatz um 19:30 Uhr. Ermitteln Sie die Uhrzeit, zu der Mia am nächsten Tag frühestens wieder beschäftigt werden darf."
+       "Mia wird am 20.03.2027 volljährig. Ermitteln Sie das Gesetz, das ab diesem Tag ihre höchstzulässige Arbeitszeit regelt."
       ],
       "punkte": 2,
       "antwort": {
-       "form": "luecke",
-       "felder": [
-        {
-         "name": "Uhrzeit",
-         "art": "text",
-         "loesung": [
-          "7:30",
-          "7:30 Uhr",
-          "07:30",
-          "7.30",
-          "7.30 Uhr",
-          "07:30 Uhr"
-         ],
-         "punkte": 2
-        }
+       "form": "auswahl",
+       "optionen": [
+        "Arbeitszeitgesetz (ArbZG)",
+        "weiter das Jugendarbeitsschutzgesetz",
+        "Berufsbildungsgesetz (BBiG)",
+        "Mutterschutzgesetz"
+       ],
+       "richtig": [
+        0
        ]
       },
       "loesung": [
-       "Nach Arbeitsende stehen Jugendlichen mindestens 12 Stunden ununterbrochene Freizeit zu (§ 13 JArbSchG): 19:30 Uhr + 12 h = 7:30 Uhr."
+       "Ab dem 18. Geburtstag gilt das JArbSchG für Mia nicht mehr. Höchstarbeitszeit, Pausen und Ruhezeiten richten sich dann nach dem Arbeitszeitgesetz; die Ausbildung selbst regelt weiter das BBiG."
       ]
      },
      {
@@ -29799,6 +29786,12 @@
        "keiner",
        "keiner",
        "Mindermengenzuschlag 60,00 €"
+      ],
+      [
+       "Bezugspreis (Einkauf)",
+       "4.156,03 €",
+       "4.088,88 €",
+       "noch offen"
       ]
      ]
     }
@@ -29812,66 +29805,34 @@
     "teile": [
      {
       "nr": "a",
-      "operator": "ergaenzen",
+      "operator": "ermitteln",
       "text": [
-       "Ergänzen Sie mit Anlage 1 die Bezugspreise der drei Angebote (zwei Nachkommastellen)."
+       "Die Bezugspreise von A und B hat der Einkauf schon errechnet (Anlage 1). Ermitteln Sie den Bezugspreis von Anbieter C in € (zwei Nachkommastellen)."
       ],
-      "punkte": 6,
+      "punkte": 4,
       "antwort": {
-       "form": "tabelle",
-       "spalten": [
-        "Anbieter",
-        "Bezugspreis in €"
-       ],
-       "zeilen": [
-        [
-         "A",
-         {
-          "loesung": [
-           "4 156,03",
-           "4156,03",
-           "4.156,03",
-           "4156.03"
-          ],
-          "punkte": 2
-         }
-        ],
-        [
-         "B",
-         {
-          "loesung": [
-           "4 088,88",
-           "4088,88",
-           "4.088,88",
-           "4088.88"
-          ],
-          "punkte": 2
-         }
-        ],
-        [
-         "C",
-         {
-          "loesung": [
-           "4 200,00",
-           "4 200",
-           "4200,00",
-           "4.200,00",
-           "4200.00",
-           "4200",
-           "4.200"
-          ],
-          "punkte": 2
-         }
-        ]
-       ]
+       "form": "rechnen",
+       "einheit": "€",
+       "ergebnis": 4200.00,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 2
       },
       "anlagen": [
        "1"
       ],
       "loesung": [
-       "A: 6 · 780,00 € = 4.680,00 €; Rabatt 12 % = 561,60 €; 4.118,40 €; Skonto 2 % = 82,37 €; 4.036,03 € + Fracht 120,00 € = 4.156,03 €",
-       "B: 6 · 720,00 € = 4.320,00 €; Rabatt 5 % = 216,00 €; 4.104,00 €; Skonto 3 % = 123,12 €; 3.980,88 € + Fracht 6 · 18,00 € = 4.088,88 €",
-       "C: 6 · 690,00 € = 4.140,00 € + Mindermengenzuschlag 60,00 € = 4.200,00 €"
+       "Warenwert: 6 · 690,00 € = 4.140,00 €",
+       "C gewährt weder Rabatt noch Skonto und liefert frei Haus: 4.140,00 € + Mindermengenzuschlag 60,00 € = 4.200,00 €"
+      ],
+      "hinweise": [
+       {
+        "text": "Warenwert 6 · 690,00 €",
+        "punkte": 1
+       },
+       {
+        "text": "nur der Mindermengenzuschlag kommt hinzu, keine Fracht",
+        "punkte": 1
+       }
       ]
      },
      {
@@ -29987,11 +29948,11 @@
       "text": [
        "Erläutern Sie, warum Anbieter C trotz des niedrigsten Stückpreises nicht am günstigsten ist."
       ],
-      "punkte": 2,
+      "punkte": 3,
       "angaben": 1,
       "antwort": {
        "form": "zeilen",
-       "zeilen": 4
+       "zeilen": 5
       },
       "anlagen": [
        "1"
@@ -30001,11 +29962,11 @@
       ],
       "hinweise": [
        {
-        "text": "C gewährt weder Rabatt noch Skonto",
-        "punkte": 1
+        "text": "C gewährt weder Rabatt noch Skonto und verlangt zusätzlich einen Mindermengenzuschlag",
+        "punkte": 2
        },
        {
-        "text": "C verlangt zusätzlich einen Mindermengenzuschlag",
+        "text": "dadurch ist sein Bezugspreis höher als bei A und B",
         "punkte": 1
        }
       ]
@@ -30037,10 +29998,10 @@
       "nr": "h",
       "operator": "nennen",
       "text": [
-       "Nennen Sie zwei technische Merkmale der Netzwerkschränke, die vor der Bestellung verglichen werden sollten."
+       "Nennen Sie drei technische Merkmale der Netzwerkschränke, die vor der Bestellung verglichen werden sollten."
       ],
-      "punkte": 2,
-      "angaben": 2,
+      "punkte": 3,
+      "angaben": 3,
       "antwort": {
        "form": "angaben"
       },
@@ -30209,7 +30170,7 @@
       "nr": "b",
       "operator": "begruenden",
       "text": [
-       "Begründen Sie, warum die Speicherung der Daten in der EU ein sinnvolles Muss-Kriterium ist."
+       "Begründen Sie, warum die Muss-Kriterien vor der Nutzwertanalyse geprüft werden und nicht als gewichtete Kriterien in sie eingehen."
       ],
       "punkte": 3,
       "angaben": 1,
@@ -30218,19 +30179,20 @@
        "zeilen": 5
       },
       "loesung": [
-       "Helpdesk-Tickets enthalten personenbezogene Daten von Beschäftigten und Kunden. Für eine Übermittlung in Drittländer stellt die DSGVO strenge Anforderungen; bei Speicherung in der EU gilt durchgehend europäisches Datenschutzrecht."
+       "Ein Produkt, das ein Muss-Kriterium verfehlt, kommt nicht in Frage, egal wie gut es sonst ist. In der Nutzwertanalyse könnte es den Mangel durch viele Punkte bei anderen Kriterien ausgleichen und trotzdem gewinnen.",
+       "Die Vorprüfung verhindert das und spart Aufwand, weil ungeeignete Produkte gar nicht erst bewertet werden."
       ],
       "hinweise": [
        {
-        "text": "in den Tickets stehen personenbezogene Daten",
+        "text": "ein Produkt, das ein Muss-Kriterium nicht erfüllt, ist nicht einsetzbar",
         "punkte": 1
        },
        {
-        "text": "die DSGVO stellt an Übermittlungen in Drittländer strenge Anforderungen",
+        "text": "in der Nutzwertanalyse könnten gute Punkte bei anderen Kriterien diesen Mangel ausgleichen",
         "punkte": 1
        },
        {
-        "text": "bei Speicherung in der EU gilt durchgehend europäisches Datenschutzrecht",
+        "text": "die Vorprüfung spart Aufwand, weil ungeeignete Produkte nicht bewertet werden",
         "punkte": 1
        }
       ]
@@ -30553,45 +30515,6 @@
       "nr": "b",
       "operator": "ermitteln",
       "text": [
-       "Ermitteln Sie mit Anlage 1 den spätesten Anfang (SAZ) von Vorgang H in Arbeitstagen nach Projektbeginn, ohne dass sich das Projekt verlängert.",
-       "Falls Sie a nicht gelöst haben, rechnen Sie mit einer Projektdauer von 16 Arbeitstagen."
-      ],
-      "punkte": 3,
-      "antwort": {
-       "form": "rechnen",
-       "einheit": "Arbeitstage",
-       "ergebnis": 12,
-       "toleranz": 0,
-       "punkte_ergebnis": 1,
-       "ersatz_ergebnis": 13
-      },
-      "ersatzwert": {
-       "bezug": "1a",
-       "text": "Wer mit dem Vorgabewert (einer Projektdauer von 16 Arbeitstagen) rechnet, erhält bei richtigem Weg volle Punkte."
-      },
-      "anlagen": [
-       "1"
-      ],
-      "loesung": [
-       "Rückwärtsrechnung: I beginnt spätestens bei 14",
-       "H muss bei 14 enden: SAZ = 14 − 2 = 12",
-       "Mit dem Vorgabewert (einer Projektdauer von 16 Arbeitstagen): I beginnt spätestens bei 15; SAZ von H = 15 − 2 = 13"
-      ],
-      "hinweise": [
-       {
-        "text": "spätestes Ende von H = spätester Anfang von I",
-        "punkte": 1
-       },
-       {
-        "text": "Dauer von H abgezogen",
-        "punkte": 1
-       }
-      ]
-     },
-     {
-      "nr": "c",
-      "operator": "ermitteln",
-      "text": [
        "Ermitteln Sie mit Anlage 1 den freien Puffer von Vorgang H in Arbeitstagen.",
        "Falls Sie a nicht gelöst haben, rechnen Sie mit einem frühesten Ende von H bei Arbeitstag 10 und einem frühesten Anfang von I bei Arbeitstag 16."
       ],
@@ -30619,6 +30542,40 @@
       "hinweise": [
        {
         "text": "frühester Anfang des Nachfolgers I",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, warum die Schulung (H) in der Testumgebung stattfindet und deshalb erst nach D beginnt."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "In der Testumgebung üben die Beschäftigten am neuen System mit denselben Programmen, die sie später nutzen. Fehler bei der Bedienung gefährden dort keine echten Mandantendaten und stören den laufenden Betrieb nicht.",
+       "Deshalb kann die Schulung erst beginnen, wenn die Testumgebung aus D fertig aufgebaut ist."
+      ],
+      "hinweise": [
+       {
+        "text": "die Beschäftigten üben am neuen System mit seinen Programmen",
+        "punkte": 1
+       },
+       {
+        "text": "Bedienfehler gefährden keine echten Mandantendaten und stören den laufenden Betrieb nicht",
+        "punkte": 1
+       },
+       {
+        "text": "dazu muss die Testumgebung aus D fertig aufgebaut sein",
         "punkte": 1
        }
       ]
@@ -30862,107 +30819,71 @@
     "teile": [
      {
       "nr": "a",
-      "operator": "ergaenzen",
+      "operator": "berechnen",
       "text": [
-       "Ergänzen Sie mit Anlage 1 den ersten und den letzten Arbeitstag der Vorgänge B, C und E, wenn jeder Vorgang so früh wie möglich beginnt."
+       "Berechnen Sie mit Anlage 1 die Arbeitstage, die Kai im Projekt insgesamt arbeitet."
       ],
-      "punkte": 6,
+      "punkte": 3,
       "antwort": {
-       "form": "tabelle",
-       "spalten": [
-        "Vorgang",
-        "erster AT",
-        "letzter AT"
-       ],
-       "zeilen": [
-        [
-         "A (Beispiel)",
-         "1",
-         "2"
-        ],
-        [
-         "B",
-         {
-          "loesung": [
-           "3"
-          ],
-          "punkte": 1
-         },
-         {
-          "loesung": [
-           "7"
-          ],
-          "punkte": 1
-         }
-        ],
-        [
-         "C",
-         {
-          "loesung": [
-           "3"
-          ],
-          "punkte": 1
-         },
-         {
-          "loesung": [
-           "6"
-          ],
-          "punkte": 1
-         }
-        ],
-        [
-         "E",
-         {
-          "loesung": [
-           "8"
-          ],
-          "punkte": 1
-         },
-         {
-          "loesung": [
-           "10"
-          ],
-          "punkte": 1
-         }
-        ]
-       ]
+       "form": "rechnen",
+       "einheit": "AT",
+       "ergebnis": 11,
+       "toleranz": 0,
+       "punkte_ergebnis": 1
       },
       "anlagen": [
        "1"
       ],
       "loesung": [
-       "B: AT 3 bis 7, C: AT 3 bis 6, E beginnt nach B und C: AT 8 bis 10; F liegt an AT 11"
+       "Kai ist für A, C, D, E und F zuständig: 2 + 4 + 1 + 3 + 1 = 11 AT"
+      ],
+      "hinweise": [
+       {
+        "text": "nur Vorgänge, für die Kai zuständig ist",
+        "punkte": 1
+       },
+       {
+        "text": "deren Dauern addiert",
+        "punkte": 1
+       }
       ]
      },
      {
       "nr": "b",
       "operator": "ermitteln",
       "text": [
-       "Ermitteln Sie das Datum, an dem das Projekt endet.",
-       "Falls Sie a nicht gelöst haben, rechnen Sie mit dem Ende von Vorgang E an AT 11."
+       "Ermitteln Sie mit Anlage 1 den letzten Arbeitstag und das Datum, an dem das Projekt endet, wenn jeder Vorgang so früh wie möglich beginnt."
       ],
-      "punkte": 3,
+      "punkte": 4,
       "antwort": {
        "form": "luecke",
        "felder": [
+        {
+         "name": "letzter Arbeitstag (AT)",
+         "art": "zahl",
+         "loesung": [
+          "11"
+         ],
+         "punkte": 2
+        },
         {
          "name": "Datum",
          "art": "text",
          "loesung": [
           "25.01.2027",
           "25.1.2027",
-          "25.01.27",
-          "26.01.2027",
-          "26.1.2027",
-          "26.01.27"
+          "25.01.27"
          ],
-         "punkte": 3
+         "punkte": 2
         }
        ]
       },
+      "anlagen": [
+       "1"
+      ],
       "loesung": [
-       "F liegt an AT 11. AT 1 bis 5 = 11. bis 15.01., AT 6 bis 10 = 18. bis 22.01., AT 11 = Montag, 25.01.2027",
-       "Mit dem Vorgabewert (E endet an AT 11): F liegt an AT 12 = Dienstag, 26.01.2027"
+       "Der längste Weg führt über die Lieferung: A (2 AT) + B (5 AT) + E (3 AT) + F (1 AT) = 11 AT, das Projekt endet an AT 11",
+       "AT 1 bis 5 = 11. bis 15.01., AT 6 bis 10 = 18. bis 22.01., AT 11 = Montag, 25.01.2027"
       ]
      },
      {
@@ -31096,11 +31017,11 @@
       "text": [
        "Erläutern Sie, wie eine Kollegin den Verzug durch Kais Krankheit verringern kann."
       ],
-      "punkte": 2,
+      "punkte": 3,
       "angaben": 1,
       "antwort": {
        "form": "zeilen",
-       "zeilen": 4
+       "zeilen": 5
       },
       "anlagen": [
        "1"
@@ -31115,7 +31036,7 @@
        },
        {
         "text": "Kai beginnt direkt nach C mit E, das Ende verschiebt sich nur um 1 Arbeitstag",
-        "punkte": 1
+        "punkte": 2
        }
       ]
      },
@@ -31123,10 +31044,10 @@
       "nr": "h",
       "operator": "nennen",
       "text": [
-       "Nennen Sie zwei weitere Möglichkeiten, einen Personalengpass in einem Projekt aufzulösen."
+       "Nennen Sie drei weitere Möglichkeiten, einen Personalengpass in einem Projekt aufzulösen."
       ],
-      "punkte": 2,
-      "angaben": 2,
+      "punkte": 3,
+      "angaben": 3,
       "antwort": {
        "form": "angaben"
       },
@@ -33443,7 +33364,7 @@
       "nr": "g",
       "operator": "begruenden",
       "text": [
-       "Begründen Sie, warum die PCs an Schnittstelle 1 trotz getrennter Broadcastdomänen auf dem Netzwerkdrucker drucken können."
+       "Die 8 PCs an S1 laden morgens gleichzeitig große Zeichnungen von einem Server an S2. Alle Anschlüsse der Switches und des Routers arbeiten mit 1 Gbit/s. Begründen Sie, warum die Verbindung zwischen S1 und dem Router dabei zum Engpass wird."
       ],
       "punkte": 3,
       "angaben": 1,
@@ -33452,19 +33373,20 @@
        "zeilen": 5
       },
       "loesung": [
-       "Der Drucker hat eine IP-Adresse im Netz von Schnittstelle 2. Die PCs an Schnittstelle 1 senden die Druckdaten an ihr Standardgateway, den Router. Der Router leitet die IP-Pakete zwischen den beiden Netzen weiter; nur Broadcasts gelangen nicht hinüber."
+       "Alle Daten der 8 PCs laufen über die eine Leitung zwischen S1 und dem Router. Jeder PC könnte allein 1 Gbit/s nutzen, zusammen bis zu 8 Gbit/s; die Leitung trägt aber nur 1 Gbit/s und teilt sie auf alle auf.",
+       "Abhilfe ist eine schnellere Verbindung zum Router (z. B. 2,5 Gbit/s oder mehr) oder mehrere gebündelte Leitungen."
       ],
       "hinweise": [
        {
-        "text": "der Drucker hat eine IP-Adresse im anderen Netz",
+        "text": "alle 8 PCs teilen sich die eine Leitung von S1 zum Router",
         "punkte": 1
        },
        {
-        "text": "die PCs senden die Druckdaten an ihr Standardgateway",
+        "text": "zusammen könnten sie bis zu 8 Gbit/s anfordern, die Leitung trägt nur 1 Gbit/s",
         "punkte": 1
        },
        {
-        "text": "der Router leitet IP-Pakete zwischen den beiden Netzen weiter",
+        "text": "Abhilfe: schnellere Verbindung zum Router, z. B. 2,5 Gbit/s oder mehr, oder gebündelte Leitungen",
         "punkte": 1
        }
       ]
@@ -35298,7 +35220,8 @@
       "nr": "g",
       "operator": "begruenden",
       "text": [
-       "Begründen Sie, warum die Aufzeichnungen nicht unbegrenzt gespeichert werden dürfen."
+       "Für die Aufzeichnungen eines Jahres ist ein Speicher mit 1 TB (1.000 GB) vorgesehen. Begründen Sie, ob er ausreicht.",
+       "Falls Sie c nicht gelöst haben, rechnen Sie mit einem Jahresbedarf von 900,00 GB."
       ],
       "punkte": 3,
       "angaben": 1,
@@ -35307,19 +35230,20 @@
        "zeilen": 5
       },
       "loesung": [
-       "Nach Art. 5 Abs. 1 e DSGVO dürfen personenbezogene Daten nur so lange gespeichert werden, wie es für den Zweck nötig ist. Der Zweck Schulung ist nach einiger Zeit erfüllt. Das Softwarehaus muss deshalb eine Löschfrist festlegen und einhalten."
+       "Ja. Der Jahresbedarf von 760,32 GB liegt unter 1.000 GB. Es bleiben nur rund 240 GB Reserve; kommen Beschäftigte oder Gesprächsstunden hinzu, ist der Speicher bald voll. Eine Erweiterung sollte deshalb eingeplant werden.",
+       "Mit dem Vorgabewert (einem Jahresbedarf von 900,00 GB): 900,00 GB liegen noch unter 1.000 GB, die Reserve von 100,00 GB ist aber sehr knapp; der Speicher reicht nur knapp, eine Erweiterung ist nötig."
       ],
       "hinweise": [
        {
-        "text": "personenbezogene Daten dürfen nur so lange gespeichert werden, wie es für den Zweck nötig ist (Speicherbegrenzung, Art. 5 DSGVO)",
+        "text": "ja, der Jahresbedarf liegt unter 1.000 GB",
         "punkte": 1
        },
        {
-        "text": "der Zweck Schulung ist nach einer gewissen Zeit erfüllt",
+        "text": "die Reserve ist mit rund 240 GB gering",
         "punkte": 1
        },
        {
-        "text": "der Betrieb muss eine Löschfrist festlegen und einhalten",
+        "text": "für mehr Gespräche oder zusätzliche Kopien eine Erweiterung einplanen",
         "punkte": 1
        }
       ]
@@ -46152,7 +46076,7 @@
       "nr": "c",
       "operator": "erlaeutern",
       "text": [
-       "Erläutern Sie, was beim Kopieren geschehen wäre, wenn in F5 statt $I$1 nur I1 stünde."
+       "Die Geschäftsführerin möchte NB-03 an einen Mitarbeiter verkaufen und fragt, ob der Restwert aus Spalte F der richtige Verkaufspreis ist. Erläutern Sie den Unterschied zwischen dem Restwert in der Liste und dem Preis, den das Notebook beim Verkauf erzielt."
       ],
       "punkte": 3,
       "angaben": 1,
@@ -46161,15 +46085,15 @@
        "zeilen": 5
       },
       "loesung": [
-       "Ohne $ ist I1 ein relativer Bezug und rückt beim Kopieren mit: F6 rechnet mit I2 (Austauschalter 5) statt mit der Nutzungsdauer, F7 mit der leeren Zelle I3. Ab F7 verweist die Formel auf leere Zellen (I3, I4, I5), die als 0 zählen: E7 >= 0 ist immer wahr, die Formel gibt 0 aus und die Division wird nie ausgeführt. Die Restwerte sind still falsch, ohne Fehlermeldung."
+       "Der Restwert in Spalte F ist ein Rechenwert: Der Kaufpreis wird gleichmäßig auf die Nutzungsdauer verteilt, unabhängig davon, wie gut das Gerät erhalten ist. Was das Notebook beim Verkauf bringt, bestimmt der Markt: Zustand, Akku, Ausstattung, Nachfrage und die Preise vergleichbarer Gebrauchtgeräte. Beide Werte können deutlich voneinander abweichen."
       ],
       "hinweise": [
        {
-        "text": "der Bezug wandert mit: F6 rechnet mit I2 (5 Jahre), F7 bis F9 mit leeren Zellen",
+        "text": "der Restwert verteilt den Kaufpreis rechnerisch gleichmäßig auf die Nutzungsdauer und sagt nichts über den Zustand",
         "punkte": 2
        },
        {
-        "text": "ab F7 ist die Bedingung immer erfüllt, die Formel zeigt ohne Fehlermeldung still 0",
+        "text": "der erzielbare Preis hängt vom Markt ab, z. B. Zustand, Ausstattung, Nachfrage und Preise gleichwertiger Gebrauchtgeräte",
         "punkte": 1
        }
       ]
@@ -46196,7 +46120,6 @@
           "loesung": [
            "0,00",
            "0.00",
-           "0",
            "0"
           ],
           "punkte": 1
@@ -46209,7 +46132,6 @@
           "loesung": [
            "420,00",
            "420.00",
-           "420",
            "420"
           ],
           "punkte": 1
@@ -46222,7 +46144,6 @@
           "loesung": [
            "920,00",
            "920.00",
-           "920",
            "920"
           ],
           "punkte": 1
@@ -46235,7 +46156,6 @@
           "loesung": [
            "0,00",
            "0.00",
-           "0",
            "0"
           ],
           "punkte": 1
@@ -46248,7 +46168,6 @@
           "loesung": [
            "940,00",
            "940.00",
-           "940",
            "940"
           ],
           "punkte": 1
@@ -46292,7 +46211,7 @@
       "operator": "berechnen",
       "text": [
        "Berechnen Sie den Anteil der Summe aller Restwerte an der Summe aller Kaufpreise in Prozent (zwei Nachkommastellen).",
-       "Falls Sie d nicht gelöst haben, rechnen Sie mit einer Summe der Restwerte von 2.900,00 €."
+       "Falls Sie d nicht gelöst haben, rechnen Sie mit einer Summe der Restwerte von 3.000,00 €."
       ],
       "punkte": 3,
       "antwort": {
@@ -46301,17 +46220,17 @@
        "ergebnis": 36.89,
        "toleranz": 0.005,
        "punkte_ergebnis": 1,
-       "ersatz_ergebnis": 46.93
+       "ersatz_ergebnis": 48.54
       },
       "ersatzwert": {
        "bezug": "1d",
-       "text": "Wer mit dem Vorgabewert (einer Summe der Restwerte von 2.900,00 €) rechnet, erhält bei richtigem Weg volle Punkte."
+       "text": "Wer mit dem Vorgabewert (einer Summe der Restwerte von 3.000,00 €) rechnet, erhält bei richtigem Weg volle Punkte."
       },
       "loesung": [
        "Summe der Restwerte: 0 + 420 + 920 + 0 + 940 = 2.280,00 €",
        "Summe der Kaufpreise: 1.140 + 1.260 + 1.380 + 990 + 1.410 = 6.180,00 €",
        "2.280 / 6.180 · 100 % = 36,89 %",
-       "Mit dem Vorgabewert (einer Summe der Restwerte von 2.900,00 €): 2.900 / 6.180 · 100 % = 46,93 %"
+       "Mit dem Vorgabewert (einer Summe der Restwerte von 3.000,00 €): 3.000 / 6.180 · 100 % = 48,54 %"
       ],
       "hinweise": [
        {
@@ -46328,23 +46247,23 @@
       "nr": "g",
       "operator": "ermitteln",
       "text": [
-       "In Spalte H soll zur Personalnummer in Spalte C der Name des Nutzers erscheinen. Ermitteln Sie die Formel für H5, die nach dem Kopieren bis H9 in jeder Zeile richtig rechnet."
+       "In Spalte H soll zur Personalnummer in Spalte C der Name des Nutzers erscheinen. Ermitteln Sie die passende Formel für H5."
       ],
       "punkte": 2,
       "antwort": {
        "form": "auswahl",
        "optionen": [
         "=SVERWEIS(C5;Personal!$A$2:$C$60;2;FALSCH)",
-        "=SVERWEIS(C5;Personal!A2:C60;2;FALSCH)",
+        "=SVERWEIS(B5;Personal!$A$2:$C$60;2;FALSCH)",
         "=SVERWEIS(C5;Personal!$A$2:$C$60;3;FALSCH)",
-        "=SVERWEIS(Personal!$A$2:$C$60;C5;2;WAHR)"
+        "=SVERWEIS(C5;Personal!$A$2:$C$60;2;WAHR)"
        ],
        "richtig": [
         0
        ]
       },
       "loesung": [
-       "=SVERWEIS(C5;Personal!$A$2:$C$60;2;FALSCH): Suchwert C5, Bereich absolut (sonst verschiebt er sich beim Kopieren), Spalte 2 = Name, FALSCH = genaue Übereinstimmung."
+       "=SVERWEIS(C5;Personal!$A$2:$C$60;2;FALSCH): Gesucht wird die Personalnummer aus C5 (nicht das Gerät aus B5), Spalte 2 des Bereichs ist der Name (Spalte 3 wäre die Abteilung), FALSCH verlangt eine genaue Übereinstimmung. WAHR sucht ungefähr und kann bei fehlender oder unsortierter Nummer einen falschen Namen liefern."
       ]
      },
      {
@@ -46926,9 +46845,9 @@
    "firma": "Internistenpraxis Herzton",
    "ausgangssituation": [
     "Die Internistenpraxis Herzton nutzt das Netz 192.168.1.0/24, der Router hat 192.168.1.1. Er vergibt per DHCP die Adressen 192.168.1.50 bis 192.168.1.150. Der Techniker des Geräteherstellers hat ein neues Ultraschallgerät fest auf 192.168.1.60 eingestellt. Seitdem meldet ein Empfangs-PC ab und zu einen IP-Adresskonflikt, und das Ultraschallgerät kann seine Bilder zeitweise nicht an den Praxisserver senden.",
-    "Der Empfangs-PC hat laut ipconfig /all die MAC-Adresse 3C-52-82-1A-07-E4. Am Praxisserver zeigt arp -a für 192.168.1.60 um 9:00 Uhr die MAC-Adresse 00-1B-63-4F-22-90 und um 9:20 Uhr die MAC-Adresse 3C-52-82-1A-07-E4.",
+    "Der Empfangs-PC hat laut ipconfig /all die MAC-Adresse 3C-52-82-1A-07-E4. Am Praxisserver zeigt arp -a für 192.168.1.60 um 9:00 Uhr die MAC-Adresse 00-24-3F-4F-22-90 und um 9:20 Uhr die MAC-Adresse 3C-52-82-1A-07-E4. Alle MAC-Adressen in dieser Aufgabe sind erfunden.",
     "Im Netz sind 1 Switch und 2 Access Points, Praxisserver, NAS und TI-Konnektor, 3 Drucker und 4 Kartenterminals, 4 Medizingeräte (Ultraschall, EKG, Lungenfunktion, Langzeit-Blutdruck) sowie 18 PCs und Notebooks mit DHCP.",
-    "Geplanter Adressplan: .1 Router, .2 bis .9 Netzwerkgeräte, .10 bis .19 Server und Konnektor, .20 bis .39 Drucker und Kartenterminals, .40 bis .59 Medizingeräte, .60 bis .99 frei, .100 bis .199 DHCP, .200 bis .254 Reserve."
+    "Geplanter Adressplan: .1 Router, .2 bis .9 Netzwerkgeräte, .10 bis .19 Server und Konnektor, .20 bis .39 Drucker und Kartenterminals, .40 bis .55 Medizingeräte, .56 bis .99 frei, .100 bis .199 DHCP, .200 bis .254 Reserve."
    ],
    "aufgabe": {
     "titel": "IP-Adresskonflikt mit dem Ultraschallgerät",
@@ -47020,28 +46939,22 @@
       "nr": "d",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie, wie viel Prozent des Bereichs für Medizingeräte nach dem Plan als Reserve frei bleiben."
+       "Der Hersteller kündigt weitere Geräte an. Berechnen Sie die Anzahl der Medizingeräte, die der Bereich für Medizingeräte nach dem Plan insgesamt aufnehmen kann."
       ],
-      "punkte": 3,
+      "punkte": 2,
       "antwort": {
        "form": "rechnen",
-       "einheit": "%",
-       "ergebnis": 80,
+       "einheit": "Geräte",
+       "ergebnis": 16,
        "toleranz": 0,
        "punkte_ergebnis": 1
       },
       "loesung": [
-       "Bereich .40 bis .59: 59 − 40 + 1 = 20 Adressen",
-       "20 − 4 Medizingeräte = 16 frei",
-       "16 / 20 · 100 % = 80 %"
+       "Bereich .40 bis .55: 55 − 40 + 1 = 16 Adressen, also 16 Geräte"
       ],
       "hinweise": [
        {
-        "text": "Größe des Bereichs",
-        "punkte": 1
-       },
-       {
-        "text": "freie Adressen auf den Bereich bezogen",
+        "text": "Anfangs- und Endadresse mitgezählt",
         "punkte": 1
        }
       ]
@@ -47050,13 +46963,13 @@
       "nr": "e",
       "operator": "ermitteln",
       "text": [
-       "Sie wollen prüfen, ob 00-1B-63-4F-22-90 wirklich vom Hersteller des Ultraschallgeräts stammt. Ermitteln Sie den Teil der MAC-Adresse, der auf den Hersteller hinweist."
+       "Sie wollen feststellen, welcher Hersteller das Gerät mit der MAC-Adresse 00-24-3F-4F-22-90 gebaut hat. Ermitteln Sie den Teil der MAC-Adresse, der auf den Hersteller hinweist."
       ],
       "punkte": 2,
       "antwort": {
        "form": "auswahl",
        "optionen": [
-        "die ersten drei Byte 00-1B-63 (Herstellerkennung, OUI)",
+        "die ersten drei Byte 00-24-3F (Herstellerkennung, OUI)",
         "die letzten drei Byte 4F-22-90",
         "nur das erste Byte 00",
         "die ganze Adresse, die Hersteller in Listen veröffentlichen"
@@ -47066,7 +46979,7 @@
        ]
       },
       "loesung": [
-       "Die ersten drei Byte einer MAC-Adresse sind die Herstellerkennung (OUI, Organizationally Unique Identifier), die die IEEE an Hersteller vergibt. Die letzten drei Byte vergibt der Hersteller selbst je Gerät. Über öffentliche OUI-Listen lässt sich 00-1B-63 einem Hersteller zuordnen."
+       "Die ersten drei Byte einer MAC-Adresse sind die Herstellerkennung (OUI, Organizationally Unique Identifier), die die IEEE an Hersteller vergibt. Die letzten drei Byte vergibt der Hersteller selbst je Gerät. Über öffentliche OUI-Listen lässt sich die Herstellerkennung einem Hersteller zuordnen."
       ]
      },
      {
@@ -47149,10 +47062,10 @@
       "nr": "i",
       "operator": "nennen",
       "text": [
-       "Nennen Sie zwei Stellen, an denen die neue Adresse des Ultraschallgeräts außer am Gerät selbst eingetragen werden muss."
+       "Nennen Sie drei Stellen, an denen die neue Adresse des Ultraschallgeräts außer am Gerät selbst eingetragen werden muss."
       ],
-      "punkte": 2,
-      "angaben": 2,
+      "punkte": 3,
+      "angaben": 3,
       "antwort": {
        "form": "angaben"
       },
@@ -47228,15 +47141,15 @@
        "zeilen": 5
       },
       "loesung": [
-       "Real nutzbar sind 867 Mbit/s · 0,4 = 346,8 Mbit/s. Alle Notebooks brauchen zusammen 25 Mbit/s + 40 Mbit/s = 65 Mbit/s. Das WLAN reicht also; der Engpass ist der Upload des Internetanschlusses mit 20 Mbit/s."
+       "Real nutzbar sind 867 Mbit/s · 0,4 = 346,8 Mbit/s. Alle Notebooks senden und empfangen zusammen 10 · (2,5 + 4) Mbit/s = 65 Mbit/s. Das WLAN hat damit mehr als die fünffache Reserve und ist nicht der Engpass."
       ],
       "hinweise": [
        {
-        "text": "nutzbar sind real etwa 347 Mbit/s, die Notebooks brauchen zusammen nur 65 Mbit/s",
+        "text": "nutzbar sind real etwa 347 Mbit/s, die Notebooks senden und empfangen zusammen nur 65 Mbit/s",
         "punkte": 2
        },
        {
-        "text": "das WLAN ist nicht der Engpass, sondern der Upload des Internetanschlusses",
+        "text": "das WLAN hat damit mehr als die fünffache Reserve und ist nicht der Engpass",
         "punkte": 1
        }
       ]
@@ -47614,7 +47527,7 @@
       "nr": "h",
       "operator": "nennen",
       "text": [
-       "Nennen Sie zwei weitere Dienste, die einen Zugang oft nur für eine feste öffentliche Adresse freigeben."
+       "Nennen Sie zwei Angaben, die die Agentur dem Veranstalter für die Freigabe der neuen Adresse mitteilt."
       ],
       "punkte": 2,
       "angaben": 2,
@@ -47622,11 +47535,11 @@
        "form": "angaben"
       },
       "loesung": [
-       "Fernwartungszugang eines Dienstleisters",
-       "Portale von Banken oder Zahlungsdienstleistern",
-       "Mailversand über den Server eines Dienstleisters",
-       "Cloud-Kassensystem bzw. Warenwirtschaft",
-       "VPN-Zugang zu einem Partnerunternehmen",
+       "die neue feste Adresse 198.51.100.77",
+       "Kundennummer bzw. Vertragsnummer der Agentur",
+       "Datum, ab dem die neue Adresse gilt",
+       "Bitte, die alte Adresse 203.0.113.45 zu entfernen, weil sie künftig einem anderen Kunden gehören kann",
+       "Ansprechpartner der Agentur für Rückfragen",
        "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ]
      },
@@ -47973,7 +47886,7 @@
       "nr": "c",
       "operator": "erlaeutern",
       "text": [
-       "Erläutern Sie, was mit einer Planungsdatei geschehen kann, wenn die VPN-Verbindung während des Speicherns abbricht, und warum das beim Remote Desktop nicht droht."
+       "Erläutern Sie, was mit einer Planungsdatei geschehen kann, wenn die VPN-Verbindung während des Speicherns abbricht, und wie die Bauzeichnerin danach wieder an einen brauchbaren Stand kommt."
       ],
       "punkte": 3,
       "angaben": 1,
@@ -47982,7 +47895,7 @@
        "zeilen": 5
       },
       "loesung": [
-       "Beim Speichern über VPN schreibt das Programm die Datei Stück für Stück auf den Fileserver. Bricht die Verbindung mitten darin ab, bleibt dort eine unvollständige, oft unbrauchbare Datei zurück. Beim Remote Desktop speichert der Büro-PC selbst über das lokale Netz; reißt die Verbindung ab, fehlt nur das Bild, die Datei wird vollständig gespeichert."
+       "Beim Speichern über VPN schreibt das Programm die Datei Stück für Stück auf den Fileserver. Bricht die Verbindung mitten darin ab, bleibt dort eine unvollständige, oft unbrauchbare Datei zurück. Den letzten brauchbaren Stand holt die IT aus einer Vorversion (Schattenkopie) des Fileservers oder aus der Datensicherung zurück; die Arbeit seit diesem Stand ist verloren."
       ],
       "hinweise": [
        {
@@ -47990,7 +47903,7 @@
         "punkte": 2
        },
        {
-        "text": "beim Remote Desktop speichert der Büro-PC im lokalen Netz, ein Abbruch trifft nur die Bildübertragung",
+        "text": "den letzten gespeicherten Stand aus einer Vorversion bzw. Schattenkopie des Fileservers oder aus der Datensicherung zurückholen",
         "punkte": 1
        }
       ]
@@ -48523,7 +48436,7 @@
       },
       "loesung": [
        "Die Musik braucht an einem Tag rund 864 MB; schon am zweiten Tag ist das 1-GB-Volumen verbraucht. Danach drosselt der Anbieter stark; Kassenabgleich und Kartenzahlungen dauern zu lange oder brechen ab. Genau die Geräte, für die die Ausweichverbindung gedacht ist, wären betroffen.",
-       "Mit dem Vorgabewert (einer Datenmenge der Musik von 700 MB je Tag): 700 MB je Tag: am zweiten Tag ist das 1-GB-Volumen verbraucht; danach wird gedrosselt, die Folgen für Kassen und Kartenterminal sind dieselben."
+       "Mit dem Vorgabewert (einer Datenmenge der Musik von 700 MB je Tag): Am zweiten Tag ist das 1-GB-Volumen verbraucht (1.400 MB); danach wird gedrosselt, die Folgen für Kassen und Kartenterminal sind dieselben."
       ],
       "hinweise": [
        {
@@ -48739,7 +48652,7 @@
       "nr": "d",
       "operator": "nennen",
       "text": [
-       "Nennen Sie zwei Einstellungen, mit denen die Tablets nur noch die Trainingsplan-App ausführen."
+       "Nennen Sie zwei Regeln, die die Mitglieder bei der Wahl ihrer persönlichen PIN beachten sollen."
       ],
       "punkte": 2,
       "angaben": 2,
@@ -48747,10 +48660,10 @@
        "form": "angaben"
       },
       "loesung": [
-       "Kiosk-Modus bzw. App-Anheftung auf die Trainingsplan-App",
-       "Systemeinstellungen und App-Store sperren",
-       "Benachrichtigungen und Wechsel zu anderen Apps abschalten",
-       "nicht benötigte Apps über die Geräteverwaltung entfernen",
+       "keine einfachen Folgen oder Wiederholungen wie 1.234 oder 1111",
+       "nicht dieselbe PIN wie für die Bankkarte oder das Handy",
+       "die PIN nicht auf der Mitgliedskarte notieren und niemandem verraten",
+       "mindestens die vorgegebene Länge, z. B. 6 Stellen",
        "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ]
      },
@@ -48948,7 +48861,7 @@
       "nr": "c",
       "operator": "erlaeutern",
       "text": [
-       "Erläutern Sie, warum das Zerstören der Datenträger hier ausscheidet."
+       "Erläutern Sie, warum die alten Notebooks erst gelöscht werden dürfen, wenn die Beschäftigten mit den neuen Notebooks arbeiten und ihre Daten geprüft haben."
       ],
       "punkte": 3,
       "angaben": 1,
@@ -48957,15 +48870,15 @@
        "zeilen": 5
       },
       "loesung": [
-       "Die Geräte gehören dem Leasinggeber und müssen laut Vertrag vollständig und funktionsfähig zurückgehen; er will sie weiterverkaufen. Zerstörte SSDs, Druckerfestplatten oder Handyspeicher müsste die Planungsgesellschaft ersetzen oder bezahlen."
+       "Trotz Fileserver speichern viele Beschäftigte einzelne Dateien lokal, etwa Entwürfe auf dem Desktop, Downloads, E-Mail-Archive oder Lesezeichen. Nach dem sicheren Löschen sind diese Daten nicht wiederherstellbar. Deshalb arbeitet jede Person zuerst mit dem neuen Notebook und bestätigt, dass alle Daten vorhanden sind; erst danach wird das alte Gerät gelöscht."
       ],
       "hinweise": [
        {
-        "text": "die Geräte gehören dem Leasinggeber und müssen vollständig und funktionsfähig zurückgegeben werden",
+        "text": "auf den alten Notebooks liegen oft Daten nur lokal, z. B. Entwürfe auf dem Desktop, Downloads oder E-Mail-Archive, die nach dem Löschen unwiederbringlich verloren sind",
         "punkte": 2
        },
        {
-        "text": "zerstörte Datenträger müsste die Planungsgesellschaft ersetzen bzw. bezahlen",
+        "text": "erst wenn die Beschäftigten bestätigt haben, dass auf dem neuen Gerät alles vorhanden ist, darf gelöscht werden",
         "punkte": 1
        }
       ]
@@ -48974,7 +48887,7 @@
       "nr": "d",
       "operator": "erlaeutern",
       "text": [
-       "Erläutern Sie, wie die IT sicherstellt, dass keines der 61 Geräte ungelöscht zurückgeht."
+       "Erläutern Sie, wie die IT sicherstellt, dass kein Gerät ungelöscht zurückgeht."
       ],
       "punkte": 3,
       "angaben": 1,
@@ -48983,7 +48896,7 @@
        "zeilen": 5
       },
       "loesung": [
-       "Grundlage ist eine Liste aller 61 Geräte mit Seriennummer. Für jedes Gerät werden Löschdatum und Nummer des Löschprotokolls eingetragen; offene Zeilen fallen sofort auf. Vor der Abholung wird die Liste mit den Geräten abgeglichen, die tatsächlich bereitstehen; fehlende, etwa Notebooks im Homeoffice, werden vorher zurückgeholt und gelöscht."
+       "Grundlage ist eine Liste aller Notebooks, Drucker und Diensthandys mit Seriennummer. Für jedes Gerät werden Löschdatum und Nummer des Löschprotokolls eingetragen; offene Zeilen fallen sofort auf. Vor der Abholung wird die Liste mit den Geräten abgeglichen, die tatsächlich bereitstehen; fehlende, etwa Notebooks im Homeoffice, werden vorher zurückgeholt und gelöscht."
       ],
       "hinweise": [
        {
@@ -49305,7 +49218,7 @@
       "nr": "g",
       "operator": "beschreiben",
       "text": [
-       "Beschreiben Sie, wie die Praxis jeden Montag kontrolliert, ob die Sicherungen der Vorwoche gelaufen sind."
+       "Die Inhaberin möchte bei einem Ausfall des Praxis-PCs höchstens die Eingaben eines halben Arbeitstags verlieren. Beschreiben Sie, was das für den Zeitplan der Sicherungen auf das NAS bedeutet."
       ],
       "punkte": 3,
       "angaben": 1,
@@ -49314,15 +49227,15 @@
        "zeilen": 5
       },
       "loesung": [
-       "Das NAS schickt nach jeder Sicherung eine Meldung bzw. führt ein Protokoll; am Montag wird geprüft, dass jede Sicherung der Vorwoche ohne Fehler beendet wurde. Zusätzlich werden Datum und Größe angesehen: Eine Vollsicherung mit wenigen MB statt rund 180 GB deutet auf einen Fehler hin. Die Kontrolle wird mit Datum abgezeichnet."
+       "Mit nur einer Sicherung am Abend gehen bei einem Ausfall am Nachmittag fast alle Eingaben des Tages verloren. Deshalb wird zusätzlich in der Mittagspause auf das NAS gesichert, z. B. differenziell. Allgemein gilt: Der Abstand zwischen zwei Sicherungen darf nicht größer sein als der Datenverlust, den die Praxis hinnehmen kann (Recovery Point Objective)."
       ],
       "hinweise": [
        {
-        "text": "Benachrichtigung bzw. Protokoll des NAS ansehen, ob jede Sicherung ohne Fehler beendet wurde",
+        "text": "eine Sicherung am Abend reicht nicht, zusätzlich wird z. B. in der Mittagspause gesichert, sodass höchstens ein halber Tag fehlt",
         "punkte": 2
        },
        {
-        "text": "Datum und Größe der letzten Sicherungen auf Plausibilität prüfen und die Kontrolle abzeichnen",
+        "text": "der Abstand zwischen zwei Sicherungen darf nie größer sein als der hinnehmbare Datenverlust (Recovery Point Objective)",
         "punkte": 1
        }
       ]
@@ -49479,7 +49392,6 @@
       },
       "loesung": [
        "die Adresszeile zeigt eine fremde Domain statt der Adresse des Cloud-Anbieters",
-       "der Passwortmanager bzw. Browser füllt die gespeicherten Zugangsdaten nicht aus",
        "für ein bloß freigegebenes Dokument wird unerwartet erneut das Passwort verlangt",
        "das Zertifikat der Seite lautet auf einen fremden Namen",
        "Logo, Schrift oder Sprache weichen leicht von der gewohnten Anmeldeseite ab",
@@ -49623,8 +49535,8 @@
    "firma": "Kfz-Meisterbetrieb Radlager",
    "ausgangssituation": [
     "Der Kfz-Meisterbetrieb Radlager stellt im Kundenwartebereich ein Check-in-Terminal auf. Kunden geben dort Name, Telefonnummer und Kennzeichen ein, beschreiben den Schaden und unterschreiben den Reparaturauftrag auf dem Touchscreen. Das Terminal ist mit der Werkstattsoftware verbunden, in der auch Adressen, Fahrzeugdaten und Rechnungen aller Kunden stehen.",
-    "Öffnungszeiten: montags bis freitags 7 bis 18 Uhr, samstags 8 bis 13 Uhr, 52 Wochen im Jahr. Im Standardvertrag tauscht der Hersteller ein defektes Terminal per Versand innerhalb von 3 Arbeitstagen, mit einem Wartungsvertrag vor Ort am selben Tag. Der Wartungsvertrag kostet 480,00 € im Jahr mehr.",
-    "Fällt das Terminal aus, nimmt der Service die Aufträge von Hand auf. Eine Stunde im Service kostet vereinfacht 42,00 €."
+    "Öffnungszeiten: montags bis freitags 7 bis 18 Uhr, samstags 8 bis 13 Uhr. Im Standardvertrag tauscht der Hersteller ein defektes Terminal per Versand; es fehlt dann vereinfacht 3 Öffnungstage. Mit einem Wartungsvertrag tauscht er vor Ort, das Terminal fehlt dann nur am Tag des Ausfalls. Der Wartungsvertrag kostet 480,00 € im Jahr mehr. Erfahrungsgemäß fällt ein solches Terminal etwa alle 4 Jahre einmal aus.",
+    "Fällt das Terminal aus, nimmt der Service die Aufträge von Hand auf und braucht dafür je Öffnungstag zusätzlich 3 Stunden. Eine Stunde im Service kostet vereinfacht 42,00 €."
    ],
    "aufgabe": {
     "titel": "Check-in-Terminal im Kundenwartebereich",
@@ -49637,23 +49549,28 @@
       "nr": "a",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die Öffnungsstunden des Betriebs im Jahr."
+       "Berechnen Sie die zusätzlichen Servicestunden, die der Wartungsvertrag bei einem Ausfall des Terminals einspart."
       ],
-      "punkte": 2,
+      "punkte": 3,
       "antwort": {
        "form": "rechnen",
        "einheit": "h",
-       "ergebnis": 3120,
+       "ergebnis": 6,
        "toleranz": 0,
        "punkte_ergebnis": 1
       },
       "loesung": [
-       "Woche: 5 · 11 h + 5 h = 60 h",
-       "60 h · 52 = 3.120 h"
+       "ohne Wartungsvertrag: 3 Öffnungstage · 3 h = 9 h",
+       "mit Wartungsvertrag: 1 Öffnungstag · 3 h = 3 h",
+       "eingespart: 9 h − 3 h = 6 h"
       ],
       "hinweise": [
        {
-        "text": "Öffnungsstunden einer Woche",
+        "text": "Stunden ohne Wartungsvertrag",
+        "punkte": 1
+       },
+       {
+        "text": "Stunden mit Wartungsvertrag",
         "punkte": 1
        }
       ]
@@ -49662,34 +49579,29 @@
       "nr": "b",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie den Mehrpreis des Wartungsvertrags je Öffnungsstunde in Cent (zwei Nachkommastellen).",
-       "Falls Sie a nicht gelöst haben, rechnen Sie mit 3.000 Öffnungsstunden."
+       "Berechnen Sie die Servicestunden, die der Wartungsvertrag im Durchschnitt je Jahr einspart (zwei Nachkommastellen).",
+       "Falls Sie a nicht gelöst haben, rechnen Sie mit 10 Stunden je Ausfall."
       ],
-      "punkte": 3,
+      "punkte": 2,
       "antwort": {
        "form": "rechnen",
-       "einheit": "ct",
-       "ergebnis": 15.38,
+       "einheit": "h",
+       "ergebnis": 1.50,
        "toleranz": 0.005,
        "punkte_ergebnis": 1,
-       "ersatz_ergebnis": 16.00
+       "ersatz_ergebnis": 2.50
       },
       "ersatzwert": {
        "bezug": "1a",
-       "text": "Wer mit dem Vorgabewert (3.000 Öffnungsstunden) rechnet, erhält bei richtigem Weg volle Punkte."
+       "text": "Wer mit dem Vorgabewert (10 Stunden je Ausfall) rechnet, erhält bei richtigem Weg volle Punkte."
       },
       "loesung": [
-       "480,00 € = 48.000 ct",
-       "48.000 ct / 3.120 h = 15,38 ct je Öffnungsstunde",
-       "Mit dem Vorgabewert (3.000 Öffnungsstunden): 48.000 ct / 3.000 h = 16,00 ct je Öffnungsstunde"
+       "ein Ausfall alle 4 Jahre: 6 h / 4 Jahre = 1,50 h je Jahr",
+       "Mit dem Vorgabewert (10 Stunden je Ausfall): 10 h / 4 Jahre = 2,50 h je Jahr"
       ],
       "hinweise": [
        {
-        "text": "Mehrpreis in Cent umgerechnet",
-        "punkte": 1
-       },
-       {
-        "text": "durch die Öffnungsstunden geteilt",
+        "text": "Einsparung auf die Jahre zwischen zwei Ausfällen verteilt",
         "punkte": 1
        }
       ]
@@ -49731,19 +49643,19 @@
        "zeilen": 5
       },
       "loesung": [
-       "Ohne Vertrag nimmt der Service bis zu 3 Arbeitstage lang alle Aufträge von Hand auf; Kunden warten in der Schlange und erleben den Betrieb als unzuverlässig. Mit dem Vertrag ist das Terminal noch am selben Tag ersetzt. Fällt es an einem vollen Montagmorgen aus, fehlt das Servicepersonal zudem bei anderen Aufgaben wie Rückfragen und Rechnungen."
+       "Ohne Vertrag fehlt das Terminal drei Öffnungstage statt einem; so lange warten Kunden länger am Service. Wer mehrfach in der Schlange steht, hält den Betrieb für unzuverlässig, Ruf und Folgeaufträge leiden. Fällt das Terminal an einem vollen Montagmorgen aus, fehlt das Servicepersonal zudem bei anderen Aufgaben wie Rückfragen und Rechnungen. Diese Folgen stecken nicht in den eingesparten Stunden."
       ],
       "hinweise": [
        {
-        "text": "ohne Vertrag dauert ein Ausfall bis zu 3 Arbeitstage, in denen Kunden am Service warten und der Betrieb unzuverlässig wirkt",
+        "text": "ohne Vertrag fehlt das Terminal drei Öffnungstage statt einem, Kunden warten in dieser Zeit länger am Service",
         "punkte": 1
        },
        {
-        "text": "der Austausch am selben Tag verkürzt jeden einzelnen Ausfall deutlich",
+        "text": "wartende Kunden erleben den Betrieb als unzuverlässig, Ruf und Folgeaufträge können leiden",
         "punkte": 1
        },
        {
-        "text": "ein Ausfall an einem vollen Montagmorgen bindet das Servicepersonal, das für andere Arbeit fehlt",
+        "text": "an vollen Tagen wie einem Montagmorgen fehlt das Servicepersonal für andere Aufgaben wie Rückfragen und Rechnungen",
         "punkte": 1
        }
       ]
@@ -49778,7 +49690,7 @@
       "nr": "f",
       "operator": "nennen",
       "text": [
-       "Nennen Sie drei Maßnahmen, damit Kunden das frei zugängliche Terminal nicht missbrauchen können."
+       "Nennen Sie drei Anforderungen an den Aufstellort des Terminals im Kundenwartebereich."
       ],
       "punkte": 3,
       "angaben": 3,
@@ -49786,11 +49698,11 @@
        "form": "angaben"
       },
       "loesung": [
-       "Kiosk-Modus: nur die Check-in-Anwendung ist bedienbar",
-       "Eingaben nach Abschluss bzw. nach kurzer Untätigkeit automatisch löschen",
-       "USB-Anschlüsse sperren, Gehäuse abschließen",
-       "Terminal in einem eigenen Netzsegment, nur Verbindung zur Werkstattsoftware",
-       "Blickschutz bzw. Aufstellung, die Mitlesen verhindert",
+       "Bildschirm so ausrichten, dass andere Wartende nicht mitlesen können",
+       "Steckdose und Netzwerkdose in Reichweite, ohne Stolperkabel",
+       "Bedienhöhe auch für Rollstuhlfahrer erreichbar",
+       "nicht im Durchgangsweg und ohne Blendung durch Sonnenlicht",
+       "Gerät fest verankert bzw. in einem Standfuß verschraubt",
        "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ]
      },
@@ -49824,7 +49736,7 @@
       "nr": "h",
       "operator": "nennen",
       "text": [
-       "Nennen Sie zwei Angaben, die das Terminal nach dem Grundsatz der Datenminimierung nicht abfragen sollte."
+       "Nennen Sie zwei Angaben, die der Kunde auf dem Terminal sehen muss, bevor er den Reparaturauftrag unterschreibt."
       ],
       "punkte": 2,
       "angaben": 2,
@@ -49832,10 +49744,10 @@
        "form": "angaben"
       },
       "loesung": [
-       "Geburtsdatum",
-       "Bankverbindung",
-       "private E-Mail-Adresse, wenn die Telefonnummer reicht",
-       "Anschrift, wenn sie im Bestand schon vorliegt",
+       "voraussichtliche Kosten oder eine Kostengrenze, ab der der Betrieb nachfragt",
+       "voraussichtlicher Fertigstellungstermin",
+       "Allgemeine Geschäftsbedingungen bzw. ein Hinweis darauf",
+       "Hinweis, wofür seine Daten verarbeitet werden",
        "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ]
      },
@@ -50011,7 +49923,7 @@
       "nr": "e",
       "operator": "erlaeutern",
       "text": [
-       "Erläutern Sie, warum die Auskunft der Aushilfe am Telefon ein Fehler war."
+       "Erläutern Sie, mit welchem Vorgehen der Anrufer die Aushilfe zur Auskunft gebracht hat."
       ],
       "punkte": 3,
       "angaben": 1,
@@ -50020,15 +49932,15 @@
        "zeilen": 5
       },
       "loesung": [
-       "Der Anrufer hat sich mit einer Geschichte Vertrauen erschlichen (Social Engineering); wer er ist, wurde nicht geprüft. Mit der Zimmernummer kann ein Täter den Gast aufsuchen, belästigen oder bestehlen. Aufenthalt und Zimmernummer eines Gastes sind vertraulich und dürfen ohne dessen Zustimmung nicht genannt werden."
+       "Der Anrufer nutzt Social Engineering: Er gibt sich als Kollege des Gastes aus und nennt einen glaubwürdigen Grund. Mit dem Wort \"dringend\" setzt er die Aushilfe unter Zeitdruck, damit sie nicht nachdenkt. Er rechnet mit ihrer Hilfsbereitschaft: Eine freundliche Aushilfe will dem vermeintlichen Kollegen keine Umstände machen und fragt nicht nach."
       ],
       "hinweise": [
        {
-        "text": "die Identität des Anrufers war nicht geprüft, er könnte ein Täter sein, der den Gast aufsuchen oder bestehlen will",
+        "text": "er gibt sich eine glaubwürdige Rolle als Kollege des Gastes und baut mit \"dringend\" Zeitdruck auf (Social Engineering)",
         "punkte": 2
        },
        {
-        "text": "der Gast hat ein Recht darauf, dass sein Aufenthalt und sein Zimmer vertraulich bleiben",
+        "text": "er nutzt die Hilfsbereitschaft der Aushilfe aus, die ihm keine Rückfrage zumutet",
         "punkte": 1
        }
       ]
@@ -50049,7 +49961,7 @@
        "Anruf auf das Zimmer durchstellen, statt Auskunft zu geben",
        "Nachricht für den Gast annehmen und ihm weitergeben",
        "nicht bestätigen, ob jemand im Hotel wohnt, ohne Einverständnis des Gastes",
-       "bei Druck oder Eile Rücksprache mit der Leitung halten",
+       "Anfragen von Behörden nicht am Telefon beantworten, sondern an die Leitung weitergeben",
        "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ]
      },
@@ -50057,7 +49969,7 @@
       "nr": "g",
       "operator": "beschreiben",
       "text": [
-       "Beschreiben Sie, wie die Rezeption eine verlorene Zimmerkarte neu ausgibt."
+       "Ein Gast schickt seine vollständigen Kreditkartendaten zur Absicherung der Buchung per E-Mail an die Rezeption. Beschreiben Sie, wie die Rezeption damit umgeht."
       ],
       "punkte": 3,
       "angaben": 1,
@@ -50066,15 +49978,15 @@
        "zeilen": 5
       },
       "loesung": [
-       "Der Gast weist sich aus; Name und Ausweis werden mit der Buchung verglichen. Die Zimmernummer wird nicht laut genannt, sondern nur auf der Kartenhülle notiert. Die neue Karte wird codiert und die verlorene im System gesperrt, damit ein Finder das Zimmer nicht öffnen kann."
+       "Kreditkartendaten gehören nicht ungeschützt in ein E-Mail-Postfach. Die Rezeption überträgt sie nicht in die Hotelsoftware oder auf Notizzettel, sondern lässt den Gast über einen Zahlungslink des Zahlungsdienstleisters zahlen bzw. erfasst die Karte am Terminal. Die E-Mail mit den Kartendaten wird danach gelöscht, auch aus dem Papierkorb, und der Gast erhält den Hinweis, künftig den sicheren Weg zu nutzen."
       ],
       "hinweise": [
        {
-        "text": "Identität des Gastes mit Ausweis bzw. Buchungsdaten prüfen",
+        "text": "die Kartendaten nicht in Postfach, Hotelsoftware oder auf Notizen im Klartext weiterführen, sondern über den sicheren Weg des Zahlungsdienstleisters erfassen, z. B. Zahlungslink oder Kartenterminal",
         "punkte": 2
        },
        {
-        "text": "Zimmernummer nicht laut nennen, neue Karte ausgeben und die alte Karte sperren",
+        "text": "die E-Mail danach löschen, auch im Papierkorb, und den Gast für künftige Buchungen auf den sicheren Weg hinweisen",
         "punkte": 1
        }
       ]
@@ -50140,7 +50052,7 @@
    "firma": "Fuhrunternehmen Sattelzug",
    "ausgangssituation": [
     "Das Fuhrunternehmen Sattelzug mit 45 Beschäftigten nutzt E-Mail, Dateiablage und Tourenplanung in der Cloud. Nach einem Phishing-Angriff auf ein Nachbarunternehmen soll für alle Konten eine Mehrfaktor-Authentifizierung (MFA) eingeführt werden. 18 Beschäftigte haben ein Diensthandy, die anderen 27 nicht.",
-    "Der Geschäftsführer schlägt vor: \"Die Leute sollen einfach ihr privates Handy nehmen, SMS-Codes reichen doch.\"",
+    "Der Geschäftsführer schlägt vor: \"Die Leute sollen sich einfach einen Code per SMS schicken lassen, das reicht doch.\" Er selbst und die beiden Administratoren möchten wegen häufiger Termine ohne MFA arbeiten.",
     "Ein FIDO2-Sicherheitsschlüssel (USB und NFC) kostet 29,00 €. Variante A: Authenticator-App auf dem Diensthandy und ein Ersatzschlüssel für diese 18 Personen, für die übrigen 27 je zwei Schlüssel. Variante B: alle 45 erhalten zwei Schlüssel."
    ],
    "aufgabe": {
@@ -50204,7 +50116,7 @@
        "zeilen": 5
       },
       "loesung": [
-       "Angreifer lassen sich mit erschlichenen Angaben eine Ersatz-SIM zur Rufnummer ausstellen und empfangen die Codes selbst. Schadsoftware auf dem Handy kann eingehende SMS mitlesen. SMS laufen unverschlüsselt durch das Mobilfunknetz."
+       "Angreifer lassen sich mit erschlichenen Angaben eine Ersatz-SIM zur Rufnummer ausstellen und empfangen die Codes selbst. Schadsoftware auf dem Handy kann eingehende SMS mitlesen. SMS laufen nicht Ende-zu-Ende verschlüsselt durch das Mobilfunknetz."
       ],
       "hinweise": [
        {
@@ -50216,7 +50128,7 @@
         "punkte": 1
        },
        {
-        "text": "SMS werden unverschlüsselt übertragen und können abgefangen werden",
+        "text": "SMS werden im Mobilfunknetz nicht Ende-zu-Ende verschlüsselt übertragen und können abgefangen werden",
         "punkte": 1
        }
       ]
@@ -50225,7 +50137,7 @@
       "nr": "d",
       "operator": "erlaeutern",
       "text": [
-       "Erläutern Sie, warum die Beschäftigten nicht verpflichtet werden sollten, ihr privates Handy zu nutzen."
+       "Erläutern Sie, warum die MFA gerade für die Konten des Geschäftsführers und der Administratoren ohne Ausnahme gelten muss."
       ],
       "punkte": 3,
       "angaben": 1,
@@ -50234,15 +50146,15 @@
        "zeilen": 5
       },
       "loesung": [
-       "Private Geräte gehören den Beschäftigten; der Arbeitgeber kann ihre Nutzung nicht einfach verlangen, zumal Kosten, Updates und Datenschutz dann bei ihnen liegen. Wer kein passendes Handy hat, es verliert oder wechselt, kann sich nicht mehr anmelden. Ein Sicherheitsschlüssel der Firma ist davon unabhängig."
+       "Administratoren können Konten anlegen, Rechte ändern und Sicherungen löschen; der Geschäftsführer gibt Zahlungen frei und sieht alle Daten. Angreifer schreiben deshalb gezielt diese Personen an, etwa mit gefälschten Zahlungsanweisungen. Häufige Termine rechtfertigen keine Ausnahme: Ein Sicherheitsschlüssel passt an den Schlüsselbund und funktioniert unterwegs auch per NFC am Diensthandy."
       ],
       "hinweise": [
        {
-        "text": "der Arbeitgeber kann die Nutzung privater Geräte nicht einfach anordnen, Kosten und Pflege des Geräts trägt sonst der Beschäftigte",
+        "text": "diese Konten haben die meisten Rechte, z. B. Konten anlegen, Sicherungen löschen oder Zahlungen freigeben, deshalb zielen Angreifer gezielt auf sie",
         "punkte": 2
        },
        {
-        "text": "ohne Handy, bei Verlust oder Wechsel des Geräts kann sich die Person nicht mehr anmelden, ein Sicherheitsschlüssel ist unabhängig davon",
+        "text": "häufige Termine sind kein Grund für eine Ausnahme: ein Sicherheitsschlüssel am Schlüsselbund funktioniert auch unterwegs, z. B. per NFC am Diensthandy",
         "punkte": 1
        }
       ]
@@ -50399,7 +50311,7 @@
    "firma": "Getränkemarkt Kronkorken",
    "ausgangssituation": [
     "Die Getränkemarktkette Kronkorken hat 14 Filialen mit Kassen-PCs und einem Büro-PC je Filiale. In der Zentrale arbeiten Buchhaltung und Lohnbüro. Bisher fährt der einzige IT-Techniker bei jedem Problem hin: ca. 100 Einsätze im Jahr. Ein Einsatz vor Ort dauert im Schnitt 1,7 h einschließlich Fahrt; gefahren werden im Schnitt 50 km, der Kilometer kostet 0,40 €.",
-    "Jetzt soll eine Fernwartungssoftware eingeführt werden (Lizenz 600,00 € im Jahr); die Verbindung läuft über Server des Softwareanbieters. Etwa 70 % der Fälle wären per Fernzugriff lösbar, dann in 0,6 h. Die übrigen Fälle bleiben Einsätze vor Ort."
+    "Jetzt soll eine Fernwartungssoftware eingeführt werden; die Verbindung läuft über Server des Softwareanbieters. Etwa 70 % der Fälle wären per Fernzugriff lösbar, dann in 0,6 h. Die übrigen Fälle bleiben Einsätze vor Ort."
    ],
    "aufgabe": {
     "titel": "Fernsupport für die Filialen einführen",
@@ -50539,7 +50451,7 @@
       "nr": "f",
       "operator": "erlaeutern",
       "text": [
-       "Erläutern Sie, warum die Sitzungen Ende-zu-Ende verschlüsselt sein müssen, obwohl die Verbindung über die Server des Anbieters läuft."
+       "Erläutern Sie, warum die Fernwartungssoftware auf allen PCs besonders schnell aktualisiert werden muss."
       ],
       "punkte": 3,
       "angaben": 1,
@@ -50548,15 +50460,15 @@
        "zeilen": 5
       },
       "loesung": [
-       "Bei Ende-zu-Ende-Verschlüsselung verschlüsselt der Filial-PC das Bild so, dass nur der PC des Technikers es entschlüsseln kann. Der Server des Anbieters leitet die Daten nur weiter und kann sie nicht lesen. Auch wer in die Server des Anbieters eindringt, sieht keine Kassen-, Kunden- oder Lohndaten."
+       "Die Fernwartungssoftware ist auf allen Kassen-, Büro- und Zentralen-PCs installiert und darf deren Bildschirm steuern. Eine Sicherheitslücke darin öffnet einem Angreifer alle diese Rechner auf einmal, nicht nur einen. Weil solche Programme weit verbreitet sind, suchen Angreifer gezielt nach Installationen mit bekannten Lücken; ein Update muss deshalb sofort eingespielt werden."
       ],
       "hinweise": [
        {
-        "text": "nur die beiden beteiligten PCs können die Bildschirminhalte entschlüsseln, der Anbieter leitet die Daten nur weiter",
+        "text": "über die Fernwartung erreicht man alle Kassen-, Büro- und Zentralen-PCs, eine Lücke darin öffnet einem Angreifer alle Rechner auf einmal",
         "punkte": 2
        },
        {
-        "text": "so sieht auch ein Angreifer auf den Servern des Anbieters keine Kassen-, Kunden- oder Lohndaten",
+        "text": "Angreifer suchen gezielt nach verbreiteter Fernwartungssoftware mit bekannten Lücken",
         "punkte": 1
        }
       ]
@@ -50573,7 +50485,6 @@
        "form": "angaben"
       },
       "loesung": [
-       "jede Sitzung wird mit Techniker, Gerät und Zeit protokolliert",
        "Rechte je Techniker und Gerätegruppe einstellbar",
        "läuft auf den Betriebssystemen der Kassen- und Büro-PCs",
        "Dateiübertragung und Fernneustart einzeln abschaltbar",
@@ -50585,7 +50496,7 @@
       "nr": "h",
       "operator": "erlaeutern",
       "text": [
-       "Erläutern Sie, was beim Fernzugriff auf PCs im Lohnbüro zusätzlich gilt."
+       "Erläutern Sie, warum der Techniker einen Kassen-PC während der Öffnungszeit nicht ohne Absprache per Fernzugriff übernehmen oder neu starten darf."
       ],
       "punkte": 3,
       "angaben": 1,
@@ -50594,15 +50505,15 @@
        "zeilen": 5
       },
       "loesung": [
-       "Im Lohnbüro sind Gehälter, Bankverbindungen und Krankmeldungen zu sehen; teils sind das Gesundheitsdaten. Ein Fernzugriff erfolgt nur nach ausdrücklicher Freigabe der Mitarbeiterin im Einzelfall, offene Lohnunterlagen werden vorher geschlossen. Der Techniker ist schriftlich zur Vertraulichkeit verpflichtet."
+       "Übernimmt der Techniker die Kasse oder startet sie neu, kann dort niemand kassieren; Kunden stehen in der Schlange, ein gerade angefangener Bon kann verloren gehen. Deshalb spricht er sich mit der Filiale ab. Neustarts und Updates erledigt er möglichst außerhalb der Stoßzeiten oder nach Ladenschluss, dringende Eingriffe erst, wenn die Kassiererin den Bon abgeschlossen hat."
       ],
       "hinweise": [
        {
-        "text": "dort sind Gehälter, Bankverbindungen und Krankmeldungen zu sehen, also besonders vertrauliche Daten",
+        "text": "solange der Techniker die Kasse steuert oder sie neu startet, kann an ihr nicht kassiert werden, Kunden warten und ein angefangener Bon kann verloren gehen",
         "punkte": 2
        },
        {
-        "text": "Zugriff nur nach ausdrücklicher Freigabe im Einzelfall, sensible Fenster vorher schließen, der Techniker ist zur Verschwiegenheit verpflichtet",
+        "text": "Arbeiten wie Neustarts oder Updates werden mit der Filiale abgestimmt und möglichst außerhalb der Stoßzeiten oder nach Ladenschluss erledigt",
         "punkte": 1
        }
       ]
@@ -50645,7 +50556,7 @@
    "firma": "Orthopädietechnik Gehhilfe",
    "ausgangssituation": [
     "Die Orthopädietechnik Gehhilfe eröffnet eine neue Filiale mit 12 Arbeitsplätzen für Beratung, Werkstatt und Verwaltung. Projektleiterin ist die Filialleiterin Frau Brandt; beteiligt sind außerdem ein Elektriker, der Hardware-Lieferant und Sie für die IT.",
-    "Jeder Arbeitsplatz hat einen PC mit 90 W und zwei Monitore mit je 25 W Leistungsaufnahme im Betrieb. Die Steckdosen hängen an Stromkreisen mit 230 V und einem Sicherungsautomaten von 16 A. Der Elektriker plant je Stromkreis dauerhaft höchstens 60 % des Nennstroms ein."
+    "Ein Arbeitsplatz mit PC und zwei Monitoren nimmt im Betrieb 140 W auf. Die Steckdosen hängen an Stromkreisen mit 230 V und einem Sicherungsautomaten von 16 A. Der Elektriker plant je Stromkreis dauerhaft höchstens 60 % des Nennstroms ein."
    ],
    "aufgabe": {
     "titel": "Zwölf Arbeitsplätze für eine neue Filiale planen",
@@ -50658,32 +50569,32 @@
       "nr": "a",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie den Strom, den alle 12 Arbeitsplätze zusammen im Betrieb aufnehmen, in A (zwei Nachkommastellen)."
+       "Berechnen Sie, wie viele Arbeitsplätze höchstens an einem Stromkreis betrieben werden dürfen, vereinfacht ohne Leistungsfaktor (cos φ = 1), auf ganze Arbeitsplätze abgerundet."
       ],
       "punkte": 4,
       "antwort": {
        "form": "rechnen",
-       "einheit": "A",
-       "ergebnis": 7.30,
-       "toleranz": 0.005,
+       "einheit": "Arbeitsplätze",
+       "ergebnis": 15,
+       "toleranz": 0,
        "punkte_ergebnis": 1
       },
       "loesung": [
-       "je Arbeitsplatz 90 W + 2 · 25 W = 140 W",
-       "12 · 140 W = 1.680 W",
-       "I = P / U = 1.680 W / 230 V = 7,30 A"
+       "dauerhaft zulässig: 16 A · 0,6 = 9,6 A",
+       "Strom je Arbeitsplatz: I = P / U = 140 W / 230 V = 0,61 A",
+       "9,6 A / 0,6087 A = 15,77, abgerundet 15 Arbeitsplätze"
       ],
       "hinweise": [
        {
-        "text": "Leistung je Arbeitsplatz mit zwei Monitoren",
+        "text": "dauerhaft zulässiger Strom",
         "punkte": 1
        },
        {
-        "text": "mal 12 Arbeitsplätze",
+        "text": "Strom je Arbeitsplatz aus Leistung und Spannung",
         "punkte": 1
        },
        {
-        "text": "Leistung durch Spannung geteilt",
+        "text": "zulässiger Strom durch Strom je Arbeitsplatz, abgerundet",
         "punkte": 1
        }
       ]
@@ -50693,7 +50604,7 @@
       "operator": "erlaeutern",
       "text": [
        "Erläutern Sie, ob alle 12 Arbeitsplätze an einen einzigen Stromkreis angeschlossen werden sollten.",
-       "Falls Sie a nicht gelöst haben, rechnen Sie mit einem Strom von 8,00 A für alle 12 Arbeitsplätze."
+       "Falls Sie a nicht gelöst haben, rechnen Sie mit höchstens 13 Arbeitsplätzen je Stromkreis."
       ],
       "punkte": 3,
       "angaben": 1,
@@ -50702,17 +50613,17 @@
        "zeilen": 5
       },
       "loesung": [
-       "Dauerhaft eingeplant sind 16 A · 0,6 = 9,6 A. Die 12 Arbeitsplätze nehmen 7,30 A auf; technisch wäre ein Stromkreis zulässig. Löst aber dieser eine Sicherungsautomat aus, etwa durch ein defektes Netzteil, stehen alle 12 Plätze still. Verteilt auf zwei Stromkreise arbeitet bei einer Störung die Hälfte weiter.",
-       "Mit dem Vorgabewert (einem Strom von 8,00 A für alle 12 Arbeitsplätze): 8,00 A liegen unter den dauerhaft eingeplanten 9,6 A; technisch zulässig, wegen des Ausfallrisikos trotzdem auf zwei Stromkreise verteilen."
+       "Technisch wäre ein Stromkreis zulässig: 12 Arbeitsplätze liegen unter der Höchstzahl von 15 je Stromkreis. Löst aber dieser eine Sicherungsautomat aus, etwa durch ein defektes Netzteil, stehen alle 12 Plätze still. Verteilt auf zwei Stromkreise arbeitet bei einer Störung die Hälfte weiter.",
+       "Mit dem Vorgabewert (höchstens 13 Arbeitsplätzen je Stromkreis): 12 Arbeitsplätze liegen unter 13; technisch zulässig, wegen des Ausfallrisikos trotzdem auf zwei Stromkreise verteilen."
       ],
       "hinweise": [
        {
-        "text": "dauerhaft eingeplant sind 16 A · 0,6 = 9,6 A, der Strom der Arbeitsplätze liegt darunter, technisch ist es zulässig",
-        "punkte": 2
+        "text": "technisch ist es zulässig, weil 12 Arbeitsplätze unter der Höchstzahl je Stromkreis liegen",
+        "punkte": 1
        },
        {
         "text": "löst dieser eine Sicherungsautomat aus, stehen alle 12 Plätze still, deshalb besser auf zwei Stromkreise verteilen",
-        "punkte": 1
+        "punkte": 2
        }
       ]
      },
@@ -50749,15 +50660,15 @@
        "zeilen": 5
       },
       "loesung": [
-       "Beim Kick-off hören alle Beteiligten dasselbe: Ziel, Umfang und den festen Eröffnungstermin. Es wird vereinbart, wer wofür zuständig ist, wer Ansprechpartner ist und wie informiert wird. Offene Fragen, etwa zu Lieferterminen oder Stromkreisen, kommen früh auf den Tisch."
+       "Beim Kick-off lernen sich Filialleitung, Elektriker, Lieferant und IT kennen; sie vereinbaren, wer Ansprechpartner ist und wie sie sich gegenseitig informieren. Außerdem wird besprochen, wer auf wen wartet, etwa dass die Stromkreise fertig sein müssen, bevor die Arbeitsplätze aufgebaut werden. Offene Fragen, etwa zu Lieferterminen, kommen früh auf den Tisch."
       ],
       "hinweise": [
        {
-        "text": "alle Beteiligten kennen danach dasselbe Ziel, den Umfang und den festen Eröffnungstermin",
+        "text": "die Beteiligten lernen sich kennen und vereinbaren Ansprechpartner und Kommunikationswege",
         "punkte": 2
        },
        {
-        "text": "Rollen, Ansprechpartner und Kommunikationswege werden vereinbart, offene Fragen früh geklärt",
+        "text": "Abhängigkeiten zwischen den Gewerken, z. B. Stromkreise vor dem Aufbau der Arbeitsplätze, und offene Fragen werden früh geklärt",
         "punkte": 1
        }
       ]
@@ -51305,7 +51216,7 @@
        "zeilen": 5
       },
       "loesung": [
-       "Etiketten werden gedruckt und vom Paketdienst gelesen, der Versand läuft; nur das Logo fehlt. Das ist ein unwesentlicher Mangel. Wegen eines unwesentlichen Mangels darf die Abnahme nicht verweigert werden (§ 640 Abs. 1 BGB). Der Mangel wird im Abnahmeprotokoll mit Frist zur Beseitigung festgehalten."
+       "Etiketten werden gedruckt und vom Paketdienst gelesen, der Versand läuft; nur das Logo fehlt. Das ist ein unwesentlicher Mangel. Wegen eines unwesentlichen Mangels darf die Abnahme nicht verweigert werden (§ 640 Abs. 1 BGB). Der Anspruch auf Beseitigung bleibt aber bestehen: Das Systemhaus muss das Logo nachbessern."
       ],
       "hinweise": [
        {
@@ -51313,7 +51224,7 @@
         "punkte": 2
        },
        {
-        "text": "wegen eines unwesentlichen Mangels darf die Abnahme nicht verweigert werden, der Mangel wird im Abnahmeprotokoll vorbehalten",
+        "text": "wegen eines unwesentlichen Mangels darf die Abnahme nicht verweigert werden, das Systemhaus muss das Logo aber trotzdem nachbessern",
         "punkte": 1
        }
       ]
@@ -51408,7 +51319,7 @@
    "herkunft": 183,
    "firma": "Versicherungskontor Policenhof",
    "ausgangssituation": [
-    "Das Versicherungskontor Policenhof erneuert 25 Arbeitsplätze. Das Projektbudget beträgt 38.000,00 € netto. Ihre Planung je Arbeitsplatz: PC 749,00 €, zwei Monitore zu je 179,00 €, Einrichtung pauschal 210,00 €, zertifizierte Vernichtung der alten Festplatte 8,00 €.",
+    "Das Versicherungskontor Policenhof erneuert 25 Arbeitsplätze. Das Projektbudget beträgt 38.000,00 € netto. Ihre Planung je Arbeitsplatz: PC 749,00 €, zwei Monitore zusammen 358,00 € (je 179,00 €), Einrichtung pauschal 210,00 €, zertifizierte Vernichtung der alten Festplatte 8,00 €.",
     "Office wird als Abonnement für 12,50 € je Arbeitsplatz und Monat bezogen; es wird aus dem laufenden IT-Haushalt bezahlt, nicht aus dem Projektbudget.",
     "Bei der Begehung stellen Sie fest: 30 der vorhandenen Monitore sind erst zwei Jahre alt, höhenverstellbar und haben passende Anschlüsse."
    ],
@@ -51434,54 +51345,52 @@
        "punkte_ergebnis": 1
       },
       "loesung": [
-       "749,00 € + 2 · 179,00 € + 210,00 € + 8,00 €",
-       "= 749,00 € + 358,00 € + 210,00 € + 8,00 € = 1.325,00 €"
+       "Geräte: 749,00 € + 358,00 € = 1.107,00 €",
+       "Dienstleistungen: 210,00 € + 8,00 € = 218,00 €",
+       "1.107,00 € + 218,00 € = 1.325,00 €"
       ],
       "hinweise": [
        {
-        "text": "zwei Monitore je Platz",
+        "text": "PC und Monitore addiert",
         "punkte": 1
        },
        {
-        "text": "alle einmaligen Posten ohne Abonnement addiert",
+        "text": "Einrichtung und Vernichtung addiert",
         "punkte": 1
        }
       ]
      },
      {
       "nr": "b",
-      "operator": "berechnen",
+      "operator": "ermitteln",
       "text": [
-       "Berechnen Sie den Betrag des Projektbudgets, der nach dem Kauf für alle 25 Arbeitsplätze übrig bleibt, in € (zwei Nachkommastellen).",
-       "Falls Sie a nicht gelöst haben, rechnen Sie mit Kosten von 1.400,00 € je Arbeitsplatz."
+       "Ermitteln Sie, wie viele Arbeitsplätze vollständig mit den 30 weiter genutzten Monitoren ausgestattet werden können und wie viele Monitore dann noch neu gekauft werden müssen."
       ],
-      "punkte": 3,
+      "punkte": 2,
       "antwort": {
-       "form": "rechnen",
-       "einheit": "€",
-       "ergebnis": 4875.00,
-       "toleranz": 0.005,
-       "punkte_ergebnis": 1,
-       "ersatz_ergebnis": 3000.00
-      },
-      "ersatzwert": {
-       "bezug": "1a",
-       "text": "Wer mit dem Vorgabewert (Kosten von 1.400,00 € je Arbeitsplatz) rechnet, erhält bei richtigem Weg volle Punkte."
+       "form": "luecke",
+       "felder": [
+        {
+         "name": "Arbeitsplätze mit weiter genutzten Monitoren",
+         "art": "zahl",
+         "loesung": [
+          "15"
+         ],
+         "punkte": 1
+        },
+        {
+         "name": "neu zu kaufende Monitore",
+         "art": "zahl",
+         "loesung": [
+          "20"
+         ],
+         "punkte": 1
+        }
+       ]
       },
       "loesung": [
-       "25 · 1.325,00 € = 33.125,00 €",
-       "38.000,00 € − 33.125,00 € = 4.875,00 €",
-       "Mit dem Vorgabewert (Kosten von 1.400,00 € je Arbeitsplatz): 25 · 1.400,00 € = 35.000,00 €; 38.000,00 € − 35.000,00 € = 3.000,00 €"
-      ],
-      "hinweise": [
-       {
-        "text": "Kosten aller 25 Arbeitsplätze",
-        "punkte": 1
-       },
-       {
-        "text": "vom Budget abgezogen",
-        "punkte": 1
-       }
+       "30 Monitore / 2 je Arbeitsplatz = 15 Arbeitsplätze",
+       "Bedarf 25 · 2 = 50 Monitore, davon 30 vorhanden: 20 Monitore neu"
       ]
      },
      {
@@ -51645,10 +51554,10 @@
       "nr": "i",
       "operator": "nennen",
       "text": [
-       "Nennen Sie zwei Kostenarten, die im Plan noch fehlen könnten."
+       "Nennen Sie drei Kostenarten, die im Plan noch fehlen könnten."
       ],
-      "punkte": 2,
-      "angaben": 2,
+      "punkte": 3,
+      "angaben": 3,
       "antwort": {
        "form": "angaben"
       },
@@ -51735,33 +51644,48 @@
      },
      {
       "nr": "c",
-      "operator": "berechnen",
+      "operator": "ermitteln",
       "text": [
-       "An jedem Schulungstag finden vier Termine statt. Berechnen Sie die Anzahl der Schulungstage, auf ganze Tage aufgerundet.",
-       "Falls Sie a nicht gelöst haben, rechnen Sie mit 10 Terminen."
+       "Die Einweisung beginnt am Montag, 18.01.2027, um 8:00 Uhr. Die Termine folgen so früh wie möglich aufeinander, mit den 15 Minuten Pause und ohne Termine in der Mittagszeit des Raums. Ermitteln Sie den Wochentag und die Uhrzeit, zu der der letzte Termin endet.",
+       "Falls Sie a nicht gelöst haben, rechnen Sie mit 7 Terminen."
       ],
       "punkte": 2,
       "antwort": {
-       "form": "rechnen",
-       "einheit": "Tage",
-       "ergebnis": 2,
-       "toleranz": 0,
-       "punkte_ergebnis": 1,
-       "ersatz_ergebnis": 3
-      },
-      "ersatzwert": {
-       "bezug": "1a",
-       "text": "Wer mit dem Vorgabewert (10 Terminen) rechnet, erhält bei richtigem Weg volle Punkte."
+       "form": "luecke",
+       "felder": [
+        {
+         "name": "Wochentag",
+         "art": "text",
+         "loesung": [
+          "Dienstag",
+          "Di",
+          "Dienstag, 19.01.2027",
+          "19.01.2027"
+         ],
+         "punkte": 1
+        },
+        {
+         "name": "Uhrzeit",
+         "art": "text",
+         "loesung": [
+          "11:15",
+          "11:15 Uhr",
+          "11.15 Uhr",
+          "11.15",
+          "14:30",
+          "14:30 Uhr",
+          "14.30 Uhr",
+          "14.30"
+         ],
+         "punkte": 1
+        }
+       ]
       },
       "loesung": [
-       "6 / 4 = 1,5, aufgerundet 2 Tage",
-       "Mit dem Vorgabewert (10 Terminen): 10 / 4 = 2,5, aufgerundet 3 Tage"
-      ],
-      "hinweise": [
-       {
-        "text": "Termine durch Termine je Tag",
-        "punkte": 1
-       }
+       "Montag: 8:00 bis 9:30, 9:45 bis 11:15, 13:00 bis 14:30 und 14:45 bis 16:15 Uhr (4 Termine)",
+       "Dienstag: 8:00 bis 9:30 und 9:45 bis 11:15 Uhr (Termine 5 und 6)",
+       "der letzte Termin endet am Dienstag, 19.01.2027, um 11:15 Uhr",
+       "Mit dem Vorgabewert (7 Terminen): Termin 7 liegt am Dienstag von 13:00 bis 14:30 Uhr; Ende Dienstag, 14:30 Uhr"
       ]
      },
      {
@@ -51860,7 +51784,7 @@
       "nr": "g",
       "operator": "nennen",
       "text": [
-       "Nennen Sie drei Unterlagen, die zur Übergabe an die Wohnwelt gehören."
+       "Nennen Sie drei Punkte, die Sie vor der Terminplanung mit der Verkaufsleitung abstimmen."
       ],
       "punkte": 3,
       "angaben": 3,
@@ -51868,11 +51792,11 @@
        "form": "angaben"
       },
       "loesung": [
-       "Kurzanleitung für 3D-Planer und Tablets",
-       "Teilnehmerliste mit Datum als Nachweis der Einweisung",
-       "Ansprechpartner und Weg für Störungsmeldungen",
-       "Abnahmeprotokoll der Technik",
-       "Liste der Geräte mit Seriennummern",
+       "verkaufsstarke Tage und Zeiten, an denen nicht geschult wird",
+       "Urlaubs- und Schichtpläne der Beschäftigten",
+       "Einteilung der Beschäftigten in die Gruppen",
+       "wer während der Termine auf der Verkaufsfläche vertritt",
+       "wie die Beschäftigten eingeladen werden",
        "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ]
      },
