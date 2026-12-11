@@ -531,7 +531,7 @@
       "operator": "beschreiben",
       "text": [
        "Beschreiben Sie zwei Schritte, mit denen Sie den Fehler aus c weiter eingrenzen.",
-       "Falls Sie c nicht gelöst haben, gehen Sie von einem Fehler der Grafikkarte aus."
+       "Falls Sie c nicht gelöst haben, rechnen Sie mit einem Fehler der Grafikkarte."
       ],
       "punkte": 4,
       "angaben": 2,
@@ -3640,7 +3640,7 @@
       "operator": "begruenden",
       "text": [
        "Begründen Sie Ihre Wahl aus e.",
-       "Falls Sie e nicht gelöst haben, begründen Sie, ob Switch S3 geeignet ist."
+       "Falls Sie e nicht gelöst haben, rechnen Sie mit der Wahl von Switch S3 und begründen Sie, ob er geeignet ist."
       ],
       "punkte": 3,
       "angaben": 1,
@@ -10544,7 +10544,7 @@
         "punkte": 1
        },
        {
-        "text": "z. B. VPN-Tunnel oder Leitung zur Zentrale gestört oder Route auf dem Rückweg fehlt",
+        "text": "Ursache dahinter, etwa VPN-Tunnel oder Leitung zur Zentrale gestört oder Route auf dem Rückweg fehlt",
         "punkte": 1
        }
       ]
@@ -16410,7 +16410,7 @@
         "punkte": 2
        },
        {
-        "text": "z. B. Hardware, Anzahl und Standorte der Access Points, Konfiguration, Zeitplan",
+        "text": "Inhalte wie Hardware, Anzahl und Standorte der Access Points, Konfiguration, Zeitplan",
         "punkte": 1
        }
       ]
@@ -17083,7 +17083,7 @@
       "operator": "begruenden",
       "text": [
        "Begründen Sie mit Anlage 1, ob der Techniker am folgenden Tag zum Zeitpunkt aus g arbeiten darf.",
-       "Falls Sie g nicht gelöst haben, gehen Sie von 8:00 Uhr aus."
+       "Falls Sie g nicht gelöst haben, rechnen Sie mit 8:00 Uhr."
       ],
       "punkte": 3,
       "angaben": 1,
@@ -21150,7 +21150,7 @@
       "operator": "begruenden",
       "text": [
        "Begründen Sie, ob die Powerbank für einen Arbeitstag reicht.",
-       "Falls Sie b, d oder f nicht gelöst haben, rechnen Sie mit 50 Wh Akkukapazität, 70 Wh Energiebedarf und 25,0 Wh nutzbarer Energie der Powerbank."
+       "Falls Sie b oder d nicht gelöst haben, rechnen Sie mit 50 Wh Akkukapazität und 70 Wh Energiebedarf, falls Sie f nicht gelöst haben, mit 25,0 Wh nutzbarer Energie der Powerbank."
       ],
       "punkte": 3,
       "angaben": 1,
@@ -30939,7 +30939,7 @@
       "operator": "ermitteln",
       "text": [
        "Ermitteln Sie das Datum, an dem das Projekt endet.",
-       "Falls Sie a nicht gelöst haben, rechnen Sie damit, dass Vorgang E an AT 11 endet."
+       "Falls Sie a nicht gelöst haben, rechnen Sie mit dem Ende von Vorgang E an AT 11."
       ],
       "punkte": 3,
       "antwort": {
