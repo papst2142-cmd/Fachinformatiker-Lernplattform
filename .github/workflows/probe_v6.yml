@@ -1,10 +1,18 @@
 # NUR PROBE-ZWEIG claude/p3-probe-v6 (nie mergen): Speicher-Test V6 unter Windows einzeln untersuchen (P3 A 1.58.3, CI 1575)
+# Lauf 2: genau der Befehl und die Umgebung des Schritts "Tests" aus ci.yml (CTRF-Bericht, LERNPLATTFORM_TON aus)
 name: probe_v6
 on:
   push:
     branches: [claude/p3-probe-v6]
 permissions:
   contents: read
+env:
+  DOTNET_CLI_TELEMETRY_OPTOUT: "1"
+  DOTNET_NOLOGO: "1"
+  AVALONIA_TELEMETRY_OPTOUT: "1"
+  LERNPLATTFORM_TON: "aus"
+  CI_STUFE: voll
+  MESS_OS: Windows
 jobs:
   win:
     runs-on: windows-latest
@@ -14,9 +22,9 @@ jobs:
       - uses: actions/setup-dotnet@v5
         with:
           global-json-file: global.json
-      - name: Nur die Klasse
+      - name: Wie ci.yml (CTRF)
         continue-on-error: true
-        run: dotnet test --project tests/Lernplattform.Tests -c Release -- --filter-class "Lernplattform.Tests.GodotP3VerkehrTests"
-      - name: Ganze Einzeltests
+        run: dotnet test --project tests/Lernplattform.Tests -c Release --results-directory "${{ github.workspace }}/testdauer" --report-xunit-ctrf --report-xunit-ctrf-filename lernplattform.json
+      - name: Ohne CTRF, mit TON aus
         continue-on-error: true
         run: dotnet test --project tests/Lernplattform.Tests -c Release --no-build
