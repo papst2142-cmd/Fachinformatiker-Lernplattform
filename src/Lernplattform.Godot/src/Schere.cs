@@ -97,7 +97,18 @@ public static class Schere
 
         /// <summary>Je Fassung alle Dinge: Mitte des Fusses und Unterkante nach dem Absenken.</summary>
         public readonly Dictionary<int, List<(Vector2 Fuss, float Unten)>> Fuesse = new() { [12] = [], [13] = [] };
+
+        /// <summary>A 1.58.2 (Sammelliste 567): je Stadtteil (Nummer seines Netzes ohne Kleingruen) das Stueck Boden, das die
+        /// Schere unter seinen Schichten weggenommen hat (<see cref="BodenFlicken"/>).</summary>
+        public readonly List<Ergebnis> Flicken = [];
+
+        /// <summary>A 1.58.2: Flaeche des weggenommenen Bodens (oberste flache Bodenplatte) und Flaeche aller Flicken.</summary>
+        public double LochFlaeche, FlickenFlaeche;
     }
+
+    /// <summary>A 1.58.2 Gegenprobe der Pruefzeile "Bodenflicken": keine Flicken (wie bis A 1.58.1; nicht geladene Stadtteile
+    /// zeigen dann das Loch im Boden, Sammelliste 567).</summary>
+    public static bool FlickenAltFuerProbe { get; set; }
 
     /// <summary>Hoehe einer flachen Schicht nach der Schere (Gehweg und Pflaster-Wege eine Bordsteinhoehe ueber dem Boden).</summary>
     private static float NeuY(float y, Vector3 farbe, bool schraeg) =>
@@ -115,6 +126,8 @@ public static class Schere
         var schichten = new Dictionary<int, List<(Dreieck D, float NeuY)>> { [12] = [], [13] = [] };
         var sockelAnwaerter = new Dictionary<int, List<(Dreieck D, Vector3 Farbe)>> { [12] = [], [13] = [] };
         var gleisbett = new List<(Vector2, Vector2, Vector2)>();
+        // A 1.58.2 (Sammelliste 567): Decken je Stadtteil (Netz ohne Kleingruen) fuer die Bodenflicken
+        var deckenJeNetz = new Dictionary<int, List<Dreieck>>();
         var indizes = new uint[netze.Count][];
         for (var n = 0; n < netze.Count; n++)
         {
@@ -134,6 +147,14 @@ public static class Schere
                         continue;
                     }
                     decken[art].Add(d);
+                    if (art == 13)
+                    {
+                        if (!deckenJeNetz.TryGetValue(n, out var jeNetz))
+                        {
+                            deckenJeNetz[n] = jeNetz = [];
+                        }
+                        jeNetz.Add(d);
+                    }
                     if (!Pflaster(Farbe(e, d.A)) && d.Y > GehwegY + 0.0005f && !Bleibt(d.Y) && !Schraeg(e, d.A, d.B, d.C))
                     {
                         sockelAnwaerter[art].Add((d, Farbe(e, d.A)));
@@ -230,6 +251,16 @@ public static class Schere
             }
             zaehlung.Fuesse[12].AddRange(z.Fuesse[12]);
             zaehlung.Fuesse[13].AddRange(z.Fuesse[13]);
+        }
+        if (!FlickenAltFuerProbe)
+        {
+            for (var n = 0; n < netze.Count; n++)
+            {
+                if (netze[n].Art == 10)
+                {
+                    BodenFlicken(netze[n].Ecken, indizes[n], deckenJeNetz, zaehlung);
+                }
+            }
         }
         var aus = ergebnisse.ToList();
         long vorher = arbeit.Sum(n => (long)indizes[n].Length / 3), nachher = aus.Sum(r => (long)r.Indizes.Length / 3);
@@ -403,6 +434,70 @@ public static class Schere
             o.MinusGruppe(liste, [.. ueber], y, farbe);
         }
         return o.Fertig();
+    }
+
+    /// <summary>
+    /// A 1.58.2 (Sammelliste 567, Weisung P12-822): der Boden verliert unter jeder flachen Schicht sein Stueck (BodenSchneiden).
+    /// Ist ein Stadtteil nicht geladen (weiter als <c>Ladeplan.NahWeg</c> von der Figur, die Kamera kann dorthin schauen), fehlen
+    /// seine Schichten, der Boden darunter aber auch: man sah durch das Loch (graue Flaeche am Park der Weihnachtsbahn). Die App
+    /// schneidet nie und zeigt dort den Boden. Darum je Stadtteil der Flicken = oberste flache Bodenplatte geschnitten mit den
+    /// Decken dieses Stadtteils, gleiche Hoehe und Farbe wie der Boden; der Godot-Teil zeigt ihn nur, solange der Stadtteil
+    /// nicht geladen ist (Haupt.Kacheln). Untere Platten liegen ganz unter der obersten (BodenSchneiden), die oberste ist ohne
+    /// Luecke: so deckt der Flicken genau das Loch (Pruefzeile "Bodenflicken": Loch = Flicken).
+    /// </summary>
+    private static void BodenFlicken(float[] e, uint[] ix, Dictionary<int, List<Dreieck>> deckenJeNetz, Zaehlung zaehlung)
+    {
+        var gruppen = new Dictionary<(int Y, Vector3 F), List<Dreieck>>();
+        for (var t = 0; t < ix.Length; t += 3)
+        {
+            int a = (int)ix[t], b = (int)ix[t + 1], c = (int)ix[t + 2];
+            if (IstFlach(e, a, b, c, -0.0005f, BodenY + 0.0005f, out var y) && Farbe(e, a) == Farbe(e, b) && Farbe(e, a) == Farbe(e, c))
+            {
+                var schluessel = ((int)MathF.Round(y * 2000f), Farbe(e, a));
+                if (!gruppen.TryGetValue(schluessel, out var l))
+                {
+                    gruppen[schluessel] = l = [];
+                }
+                l.Add(Neu(e, a, b, c, y));
+            }
+        }
+        if (gruppen.Count == 0)
+        {
+            return;
+        }
+        // nur die oberste Platte (die untere liegt in der Stadt ganz darunter und entfaellt dort, BodenSchneiden)
+        var oben = gruppen.Keys.Max(k => k.Y);
+        foreach (var ((_, farbe), liste) in gruppen.Where(g => g.Key.Y == oben))
+        {
+            var y = liste[0].Y;
+            var gitter = new Gitter(liste);
+            foreach (var (netz, decken) in deckenJeNetz.OrderBy(x => x.Key))
+            {
+                var unter = new HashSet<Dreieck>();
+                foreach (var d in decken)
+                {
+                    unter.UnionWith(gitter.Ueber(d, _ => true));
+                }
+                if (unter.Count == 0)
+                {
+                    continue;
+                }
+                var o = new Ausgabe();
+                var neu = o.Schnitt([.. unter], decken, y, farbe);
+                if (neu.Count == 0)
+                {
+                    continue;
+                }
+                var (fe, fi) = o.Fertig();
+                zaehlung.Flicken.Add(new Ergebnis(netz, fe, fi));
+                zaehlung.FlickenFlaeche += neu.Sum(q => Math.Abs((double)Flaeche(q.A, q.B, q.C)) / 2);
+            }
+            // Loch = Flaeche der Platte minus Flaeche der Platte nach dem Schneiden mit allen Decken (gleiche Rechnung wie
+            // BodenSchneiden, ohne die untere Platte)
+            var alle = new Gitter([.. deckenJeNetz.Values.SelectMany(x => x)]);
+            var rest = new Ausgabe().MinusGruppe(liste, [.. liste.SelectMany(d => alle.Ueber(d, _ => true)).Distinct()], y, farbe);
+            zaehlung.LochFlaeche += liste.Sum(d => Math.Abs((double)Flaeche(d.P0, d.P1, d.P2)) / 2) - rest.Sum(q => Math.Abs((double)Flaeche(q.A, q.B, q.C)) / 2);
+        }
     }
 
     /// <summary>Ein Stadtteil: Schichten im Absenk-Band verlieren, was hoehere Schichten bedecken, und kommen auf den Boden
@@ -1364,6 +1459,42 @@ public static class Schere
                 }
             }
             tess.Tessellate(WindingRule.Positive, ElementType.Polygons, 3, null, new Vec3(0, 0, 1));
+            foreach (var (q0, q1, q2) in Delaunay(tess))
+            {
+                Vector2 p0 = q0 + o, p1 = q1 + o, p2 = q2 + o;
+                var fl = Flaeche(p0, p1, p2);
+                if (Math.Abs(fl) < 1e-10f)
+                {
+                    continue;
+                }
+                if (Math.Sign(fl) != vorzeichen)
+                {
+                    (p1, p2) = (p2, p1);
+                }
+                _i.Add(Ecke(new Vector3(p0.X, y, p0.Y), Vector3.UnitY, farbe));
+                _i.Add(Ecke(new Vector3(p1.X, y, p1.Y), Vector3.UnitY, farbe));
+                _i.Add(Ecke(new Vector3(p2.X, y, p2.Y), Vector3.UnitY, farbe));
+                neu.Add((p0, p1, p2));
+            }
+            return neu;
+        }
+
+        /// <summary>A 1.58.2: Gruppe (gleiche Schicht, gleiche Farbe) geschnitten mit der Vereinigung der Decken (nur was beide
+        /// bedecken; Umlaeufe beider Vereinigungen gegen den Uhrzeigersinn, Regel "Betrag mindestens 2"). Umlauf wie die Quelle.</summary>
+        public List<(Vector2 A, Vector2 B, Vector2 C)> Schnitt(List<Dreieck> gruppe, List<Dreieck> decken, float y, Vector3 farbe)
+        {
+            var neu = new List<(Vector2, Vector2, Vector2)>();
+            var positiv = gruppe.Count(d => Flaeche(d.P0, d.P1, d.P2) > 0);
+            var vorzeichen = positiv * 2 >= gruppe.Count ? 1 : -1;
+            var min = gruppe.Aggregate(new Vector2(float.MaxValue), (m, d) => Vector2.Min(m, d.Min));
+            var max = gruppe.Aggregate(new Vector2(float.MinValue), (m, d) => Vector2.Max(m, d.Max));
+            var o = (min + max) / 2f;
+            var tess = new Tess { NoEmptyPolygons = true };
+            foreach (var u in Vereinigung(gruppe, o).Concat(Vereinigung(decken, o)))
+            {
+                tess.AddContour(u, ContourOrientation.Original);
+            }
+            tess.Tessellate(WindingRule.AbsGeqTwo, ElementType.Polygons, 3, null, new Vec3(0, 0, 1));
             foreach (var (q0, q1, q2) in Delaunay(tess))
             {
                 Vector2 p0 = q0 + o, p1 = q1 + o, p2 = q2 + o;

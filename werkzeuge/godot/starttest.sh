@@ -23,7 +23,7 @@ runde() { # $1 Name
 }
 runde runde1
 runde runde2
-grep -hE "GRAFIKWEG|AUSTAUSCH|Stadt gerechnet|^Schere|Abgesenkt|Tuerplatten|Tuerwege|Wege-Stoss|Modelle:|Laden \(ms\)|STADT_FEHLER|ERROR" "$aus"/runde*.log | cut -c1-400
+grep -hE "GRAFIKWEG|AUSTAUSCH|Stadt gerechnet|^Schere|Abgesenkt|Tuerplatten|Tuerwege|Wege-Stoss|Modelle:|Bodenflicken:|Laden \(ms\)|STADT_FEHLER|ERROR" "$aus"/runde*.log | cut -c1-400
 echo "== grafikweg.json"; cat "$a/grafikweg.json"; echo; echo "== rueckgabe.json"; cat "$a/rueckgabe.json"; echo
 echo "== Netze: $(wc -l < "$aus/pruefsummen.txt" 2>/dev/null)"
 python3 -I - "$a" "$aus" <<'PY'
@@ -57,7 +57,13 @@ print("Wege-Stoss: " + ("Stossstellen %s, mit Strich %s, Spalt %s, Stufe %s, Lue
 mo = re.findall(r"Modelle: im Band (\d+), geschnitten (\d+)", r2)
 modelle_ok = bool(mo) and int(mo[-1][0]) > 0 and mo[-1][1] == "0"
 print("Modelle: " + ("im Band %s, geschnitten %s" % mo[-1] if mo else "keine Zeile"))
-ok = modelle_ok and schere_ok and tuerplatten_ok and tuerwege_ok and wegestoss_ok and (g["weg"] in ("opengl", "vulkan") and g["laeuft"] == "" and g["opengl"] is not None and g["vulkan"] is not None
+# A 1.58.2 (Sammelliste 567, graue Flaeche neben der Weihnachtsbahn): je Stadtteil ein Flicken fuer das Loch im Boden unter
+# seinen Schichten, gezeigt solange der Stadtteil nicht geladen ist; Flaeche der Flicken = Flaeche des Lochs (auf 0,01 m2,
+# beide Zahlen sind auf zwei Stellen gerundet); Gegenprobe Schere.FlickenAltFuerProbe (Flicken 0)
+bf = re.findall(r"Bodenflicken: Stadtteile (\d+), Loch ([\d.]+) m2, Flicken ([\d.]+) m2", r2)
+flicken_ok = bool(bf) and int(bf[-1][0]) > 0 and float(bf[-1][1]) > 0 and abs(float(bf[-1][1]) - float(bf[-1][2])) <= 0.01
+print("Bodenflicken: " + ("Stadtteile %s, Loch %s m2, Flicken %s m2" % bf[-1] if bf else "keine Zeile"))
+ok = flicken_ok and modelle_ok and schere_ok and tuerplatten_ok and tuerwege_ok and wegestoss_ok and (g["weg"] in ("opengl", "vulkan") and g["laeuft"] == "" and g["opengl"] is not None and g["vulkan"] is not None
       and r is not None and r["weg"] == g["weg"] and "plan=Spielen" in r2 and "plan=Messen" not in r2
       and os.path.exists(os.path.join(aus, "pruefsummen.txt")))
 print(f"Weg {g['weg']}, OpenGL {g['opengl']}, Vulkan {g['vulkan']}; Runde 2 ohne Messung: {'plan=Spielen' in r2}")

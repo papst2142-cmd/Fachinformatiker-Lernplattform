@@ -1,5 +1,11 @@
 # Änderungen
 
+## A 1.58.2
+Kleine Korrektur der neuen Darstellung des Spiels: kein grauer Boden mehr in weiter entfernten Teilen der Stadt.
+
+- Schaute man mit der Kamera weit von der Spielfigur weg (zum Beispiel neben die Weihnachtsbahn), lag unter Wiesen, Wegen und Straßen der dort noch nicht geladenen Stadtteile eine graue Fläche statt Schnee oder Gras. Jetzt zeigt die neue Darstellung dort wie das bisherige Spiel den Boden der Jahreszeit, bis der Stadtteil beim Näherkommen geladen ist.
+- Lernstand und Spielstände bleiben erhalten.
+
 ## A 1.58.1
 Die neue Darstellung des Spiels läuft ruhiger, und die Kamera der Ich-Sicht landet nicht mehr in Fahrzeugen.
 
