@@ -23,4 +23,13 @@ public sealed class BerichtAnzeigeTests
         Assert.Contains("c.Classes.Contains(BerichtAnzeige.ZeilenKlasse)",
             File.ReadAllText(Path.Combine(Pfade.Wurzel, "src", "Lernplattform.App", "Messung", "AutoMessung.Layout364.cs")), StringComparison.Ordinal);
     }
+
+    /// <summary>Start-Test (Namenspruefung): jede markierbare Zeile hat einen Namen fuer den Screenreader und ist kein Tab-Halt.</summary>
+    [Fact]
+    public void Zeilen_HabenNamenFuerScreenreader_OhneTabHalt()
+    {
+        var anzeige = Lies("BerichtAnzeige.cs");
+        Assert.Contains("AutomationProperties.SetName(t, zeile.Any(char.IsLetterOrDigit) ? zeile : DiagnoseTexte.Titel);", anzeige, StringComparison.Ordinal);
+        Assert.Contains("IsTabStop = false", anzeige, StringComparison.Ordinal);
+    }
 }

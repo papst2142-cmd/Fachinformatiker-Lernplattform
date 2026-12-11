@@ -1,7 +1,9 @@
 using Avalonia;
+using Avalonia.Automation;
 using Avalonia.Controls;
 using Avalonia.Controls.Templates;
 using Avalonia.Media;
+using Lernplattform.Core.Texte;
 using Lernplattform.Design;
 
 namespace Lernplattform.Views;
@@ -39,7 +41,12 @@ public sealed class BerichtAnzeige : Border
                     Text = zeile,
                     TextWrapping = TextWrapping.Wrap,
                     FontFamily = Festbreite.Schrift,   // Sammelliste 521: mitgelieferte Schrift statt Systemname "monospace"
+                    // markierbar mit der Maus, aber kein Tab-Halt je Zeile (der Bericht hat bis zu ein paar tausend Zeilen)
+                    IsTabStop = false,
                 }.Farbe(TextBlock.ForegroundProperty, "Pinsel.text");
+                // Screenreader (Namenspruefung, Start-Test): jede Zeile liest ihren Text, eine Zeile ohne Buchstaben und Ziffern
+                // (leer oder nur Striche) den Titel des Kastens
+                AutomationProperties.SetName(t, zeile.Any(char.IsLetterOrDigit) ? zeile : DiagnoseTexte.Titel);
                 t.Classes.Add(ZeilenKlasse);
                 return t;
             }),
