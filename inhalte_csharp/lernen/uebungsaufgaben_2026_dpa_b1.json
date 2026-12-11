@@ -44302,7 +44302,7 @@
       "nr": "b",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie, um wie viel Euro die monatlichen Abschriften der Filiale Gewerbegebiet sinken, wenn sie ihre Abschriftenquote bei gleicher Liefermenge auf 6 % senkt in €. Runden Sie auf zwei Nachkommastellen."
+       "Berechnen Sie in €, um wie viel die monatlichen Abschriften der Filiale Gewerbegebiet sinken, wenn sie ihre Abschriftenquote bei gleicher Liefermenge auf 6 % senkt. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 3,
       "antwort": {
@@ -47579,7 +47579,7 @@
        "06:00 bis 14:00 Uhr"
       ],
       [
-       "Soll der Schicht",
+       "Soll der Schicht (produzierte Teile einschließlich Ausschuss)",
        "4.800 Teile"
       ],
       [
@@ -48086,7 +48086,7 @@
        "1"
       ],
       "loesung": [
-       "(1.540,00 € − 985,00 €) / 600 Mitglieder = 0,925 € ≈ 0,93 € je Mitglied und Jahr"
+       "(1.540,00 € − 985,00 €) / 600 Mitglieder = 555,00 € / 600 ≈ 0,93 € je Mitglied und Jahr"
       ],
       "hinweise": [
        {
@@ -48679,7 +48679,7 @@
       "nr": "d",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie den Prüfaufwand des Wareneingangs je Monat in Stunden nach der neuen Regel. Falls Sie c) nicht lösen konnten, rechnen Sie mit normal für L1, normal für L2 und verschärft für L3."
+       "Berechnen Sie den Prüfaufwand des Wareneingangs je Monat in Stunden nach der neuen Regel. Falls Sie c) nicht lösen konnten, rechnen Sie mit normal für L1, verschärft für L2 und normal für L3."
       ],
       "punkte": 4,
       "antwort": {
@@ -48688,11 +48688,11 @@
        "ergebnis": 30,
        "toleranz": 0,
        "punkte_ergebnis": 1,
-       "ersatz_ergebnis": 46
+       "ersatz_ergebnis": 48
       },
       "ersatzwert": {
        "bezug": "1c",
-       "text": "Falls Sie c) nicht lösen konnten, rechnen Sie mit normal für L1, normal für L2 und verschärft für L3."
+       "text": "Falls Sie c) nicht lösen konnten, rechnen Sie mit normal für L1, verschärft für L2 und normal für L3."
       },
       "anlagen": [
        "1",
@@ -48720,7 +48720,7 @@
       "nr": "e",
       "operator": "begruenden",
       "text": [
-       "Begründen Sie, warum der Lieferant mit der kleinsten Liefermenge künftig am stärksten geprüft wird."
+       "Begründen Sie, warum die Liefermenge eines Lieferanten nach der Regel in Anlage 2 keinen Einfluss auf seine Prüfschärfe hat."
       ],
       "punkte": 3,
       "angaben": 1,
@@ -48729,11 +48729,11 @@
        "zeilen": 5
       },
       "loesung": [
-       "Entscheidend ist der Fehleranteil, nicht die Menge: L3 liefert zwar am wenigsten, hat aber mit Abstand den höchsten ppm-Wert. Ein vertauschter Steckverbinder kann einen ganzen Akku unbrauchbar machen."
+       "Die Regel richtet sich nach dem Fehleranteil in ppm, also nach den fehlerhaften Teilen im Verhältnis zur gelieferten Menge. So wird das Risiko je eingebautem Teil gesteuert: Ein kleiner Lieferant mit vielen Fehlern je Million gefährdet jeden Akku genauso wie ein großer."
       ],
       "hinweise": [
        {
-        "text": "Fehleranteil statt Menge entscheidet, L3 höchster Wert",
+        "text": "Fehleranteil im Verhältnis zur Menge entscheidet, Risiko je Teil",
         "punkte": 3
        }
       ]
@@ -50879,11 +50879,11 @@
        "zeilen": 5
       },
       "loesung": [
-       "Süd: Berücksichtigt man den höheren Aufwand der CAD-Arbeitsplätze, kostet eine Arbeitsplatzeinheit dort 900,00 € statt 1.285,71 € in Nord. Der einfache Wert je Arbeitsplatz hatte Nord nur wegen der vielen billigen Terminals besser aussehen lassen."
+       "Süd: Berücksichtigt man den höheren Aufwand der CAD-Arbeitsplätze, kostet eine Arbeitsplatzeinheit dort 900,00 € statt 1.285,71 € in Nord. Der einfache Wert je Arbeitsplatz verzerrt, weil die Arbeitsplätze ungleich aufwendig sind, vor allem die CAD-Arbeitsplätze in Süd mit der Ziffer 2,0. Erst sie kehren die Rangfolge um; mit den Terminals allein bliebe Nord vorn (1.285,71 € gegen 1.500,00 €)."
       ],
       "hinweise": [
        {
-        "text": "Süd, niedrigere Kosten je Einheit, Verzerrung durch Terminals erkannt",
+        "text": "Süd, niedrigere Kosten je Einheit, Verzerrung durch ungleich aufwendige Arbeitsplätze, vor allem CAD",
         "punkte": 3
        }
       ]
@@ -50938,10 +50938,9 @@
      "zeilen": [
       "E: Lieferung ist eingetroffen",
       "F: Lieferschein prüfen (10 min; Organisationseinheit Wareneingang; Informationsobjekte Lieferschein und Bestellung im ERP-System)",
-      "E: Lieferschein ist geprüft",
       "XOR-Konnektor (Verzweigung):",
       "  Zweig a: E: Lieferung ist vollständig → F: Ware einlagern (20 min; Lager) → E: Ware ist eingelagert",
-      "  Zweig b: E: Lieferung ist unvollständig → F: Reklamation erfassen (15 min; Einkauf; Informationsobjekt Reklamationsformular) → F: Teilmenge einlagern (12 min; Lager) → E: Teilmenge ist eingelagert",
+      "  Zweig b: E: Lieferung ist unvollständig → F: Reklamation erfassen (15 min; Einkauf; Informationsobjekt Reklamationsformular) → E: Reklamation ist erfasst → F: Teilmenge einlagern (12 min; Lager) → E: Teilmenge ist eingelagert",
       "UND-Konnektor (Zusammenführung der Zweige a und b)",
       "UND-Konnektor (Verzweigung): F: Bestand im ERP buchen (5 min; Lager) und F: Lieferantenbewertung aktualisieren (8 min; Einkauf)",
       "UND-Konnektor (Zusammenführung) → E: Wareneingang ist abgeschlossen"
@@ -51078,7 +51077,7 @@
       "nr": "d",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die Personalkosten des Wareneingangs pro Jahr in €. Falls Sie c) nicht lösen konnten, rechnen Sie mit 205 h im Wareneingang, 465 h im Lager und 220 h im Einkauf. Runden Sie auf zwei Nachkommastellen."
+       "Berechnen Sie die Personalkosten des gesamten Wareneingangsprozesses (alle drei Organisationseinheiten) pro Jahr in €. Falls Sie c) nicht lösen konnten, rechnen Sie mit 205 h im Wareneingang, 465 h im Lager und 220 h im Einkauf. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 3,
       "antwort": {
@@ -52286,7 +52285,7 @@
    "firma": "Wohnungsgenossenschaft Natternkopfried eG",
    "ausgangssituation": [
     "Die Wohnungsgenossenschaft Natternkopfried eG hat rund 1.100 Auszüge pro Jahr. Mitglieder warten im Mittel 38 Kalendertage auf die Abrechnung ihrer Mietkaution. Den größten Teil der Zeit liegt ein Fall und wartet auf einen Sammeltermin (Anlage 1); die eigentliche Bearbeitung dauert zusammen 5 Kalendertage.",
-    "Weil Fälle gleichmäßig über das Jahr ankommen, wartet ein Fall auf einen Sammeltermin im Mittel ein halbes Intervall. Auf die Fotos der Hausmeisterin wartet die Verwaltung im Mittel 4 Tage."
+    "Die Fälle kommen gleichmäßig über das Jahr an. Auf die Fotos der Hausmeisterin wartet die Verwaltung im Mittel 4 Tage."
    ],
    "anlagen": [
     {
@@ -53311,7 +53310,7 @@
       ],
       [
        "Anwesenheitsstunden",
-       "1.680 h pro Jahr, davon 75 % beim Kunden verrechenbar"
+       "1.680 h pro Jahr, davon 75 % verrechenbar (Einsätze beim Kunden einschließlich Anfahrt)"
       ],
       [
        "Störungsfälle im letzten Jahr",
