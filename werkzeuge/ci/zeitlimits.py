@@ -3,7 +3,8 @@
 """
 Zeitlimits der Pruefschritte (Welle „Pruefverfahren waechst mit“, Weisung P12-324 T2, Nico 2a).
 
-Eine Quelle: werkzeuge/ci/zeitlimits.json nennt je Pruefschritt des Jobs "tests" in ci.yml das Zeitlimit in Minuten
+Eine Quelle: werkzeuge/ci/zeitlimits.json nennt je Pruefschritt der Jobs "tests" und "werkzeug" (seit Weisung P12-835 A
+stehen die Werkzeug-Schritte mit unveraenderten Limits im eigenen Job werkzeug) in ci.yml das Zeitlimit in Minuten
 ("standard" und "macos-15-intel"), ob der Schritt einen Wachhund hat (STARTTEST_WACHHUND_MINUTEN = Limit minus 1) und den
 Ausgangswert "basis" (Stand bei der Einfuehrung, A 0.99.0). Regeln (Nico 2a):
   - ein Limit aendert sich nur per Commit (dieses Skript schreibt ci.yml aus der Datei, "schreiben"), jede Aenderung steht
@@ -35,6 +36,8 @@ ZEITLIMIT = re.compile(r"^(\s*)timeout-minutes: (?:\$\{\{ matrix\.os == 'macos-1
 WACHHUND = re.compile(r"^(\s*)STARTTEST_WACHHUND_MINUTEN: (?:\$\{\{ matrix\.os == 'macos-15-intel' && (\d+) \|\| (\d+) \}\}|(\d+))\s*$")
 SCHRITT = re.compile(r"^\s*- (?:name|uses): (.*?)\s*$")
 JOB = re.compile(r"^  ([a-z][\w-]*):\s*$")
+# Jobs mit Pruefschritten aus der Datei (Weisung P12-835 A: dazu der Job werkzeug; werkzeug-mac nutzt dessen Schritte als Anker)
+JOBS = ("tests", "werkzeug")
 
 
 def laden(pfad=DATEI):
@@ -56,14 +59,14 @@ def _werte(treffer):
 
 
 def aus_ci(text):
-    """Schritte des Jobs "tests" mit Zeitlimit: Name -> {"limit": (intel, standard), "wachhund": (intel, standard)|None}."""
+    """Schritte der Jobs JOBS mit Zeitlimit: Name -> {"limit": (intel, standard), "wachhund": (intel, standard)|None}."""
     schritte, job, name = {}, None, None
     for zeile in text.splitlines():
         j = JOB.match(zeile)
         if j:
             job, name = j.group(1), None
             continue
-        if job != "tests":
+        if job not in JOBS:
             continue
         s = SCHRITT.match(zeile)
         if s:
@@ -97,7 +100,7 @@ def erlaubt(basis, alt, neu):
 
 
 def pruefen(text, daten, still=False):
-    """ci.yml (Job tests) gleich der Datei: jeder Schritt mit Zeitlimit steht in der Datei und umgekehrt, gleiche Werte,
+    """ci.yml (Jobs tests und werkzeug) gleich der Datei: jeder Schritt mit Zeitlimit steht in der Datei und umgekehrt, gleiche Werte,
     Wachhund genau dort, wo die Datei ihn nennt, und dann Limit minus 1. Rueckgabe 0 = gleich."""
     def melde(text_):
         if not still:
@@ -144,7 +147,7 @@ def schreiben_text(text, daten):
         s = SCHRITT.match(zeile.rstrip("\n"))
         if s:
             name = s.group(1)
-        e = soll.get(name) if job == "tests" else None
+        e = soll.get(name) if job in JOBS else None
         if e:
             z, w = ZEITLIMIT.match(zeile.rstrip("\n")), WACHHUND.match(zeile.rstrip("\n"))
             if z:

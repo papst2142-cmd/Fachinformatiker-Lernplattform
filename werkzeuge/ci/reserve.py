@@ -28,7 +28,7 @@ sys.path.insert(0, os.path.join(HIER, "..", "starttest"))
 import zeitlimits  # noqa: E402
 import urteil_github  # noqa: E402
 
-VOLL_JOBS = 18          # voller Lauf: 18 Jobs ohne den Hinweis-Job
+VOLL_JOBS = 18          # voller Lauf: mindestens 18 Jobs ohne den Hinweis-Job (seit Weisung P12-835 A 25; ohne-mac 16 bleibt darunter)
 INFO_SPANNE = 1.10      # T4c: hoechstens 10 % ueber der Grenze
 STEMPEL = re.compile(r"^\ufeff?(\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d)(\.\d+)?Z ?")
 ZEITPLAN = re.compile(r"^ZEITPLAN (\d+(?:\.\d+)?) s: (.+)$")
@@ -221,7 +221,8 @@ def aus_github():
         # T4c: knappe einmalige Messpunkte gegen main
         knapp = {}
         for j in jobs:
-            if j.get("conclusion") == "failure" and j["name"].startswith("tests"):
+            # Weisung P12-835 A: auch die Start-Test-Messpunkte des Werkzeugs (Job werkzeug (...))
+            if j.get("conclusion") == "failure" and j["name"].startswith(("tests", "werkzeug (")):
                 for p, w in einmalig_knapp(log(j["id"])).items():
                     knapp.setdefault(j["name"], {})[p] = w
         if knapp:

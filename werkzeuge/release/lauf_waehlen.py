@@ -2,8 +2,8 @@
 
 Zuerst wie bisher ein gruener Lauf (Dispatch) auf genau dem Commit von main. Gibt es keinen, gilt ein gruener Lauf
 auf einem anderen Commit nur, wenn dessen Git-Tree gleich dem Tree des main-Kopfs ist (Datei fuer Datei derselbe
-Inhalt, z. B. der volle PR-Lauf vor dem Squash-Merge). Die Jobliste (19 bzw. 7, seit Weisung P12-369), das Ergebnis jedes Jobs, der
-letzte Versuch und der Filter fuer den Hinweis-Job bleiben gleich streng. Ein anderer Tree: kein Release, Meldung
+Inhalt, z. B. der volle PR-Lauf vor dem Squash-Merge). Die Jobliste (seit Weisung P12-835 A: Lernplattform 18 ohne die Werkzeug-Jobs, Werkzeug 25 bzw. 6), das
+Ergebnis jedes Jobs, der letzte Versuch und der Filter fuer den Hinweis-Job bleiben gleich streng. Ein anderer Tree: kein Release, Meldung
 "voller Lauf auf main noetig: Inhalt weicht ab" - nie still.
 
   lauf_waehlen.py waehlen             in GitHub Actions (release.yml, stadtbau_release.yml): Listen aus SOLL und
@@ -15,6 +15,12 @@ letzte Versuch und der Filter fuer den Hinweis-Job bleiben gleich streng. Ein an
 Sammelliste 368 (Weisung P12-291): Jobs werden nur fuer Kandidaten geholt (gleicher Commit oder gleicher Tree; der
 Tree kommt zuerst aus der Laufliste). Jeder `gh api`-Aufruf wird bei einem Fehler bis 3 Mal mit kurzer Pause wiederholt,
 danach steht genau eine Zeile "FEHLER: GitHub-Abfrage ..." (Rueckgabe, Text) da, nie ein Traceback.
+Weisung P12-835 A (Nico 11.12.2026, "Tor trennen"): die Jobs "werkzeug (...)" (Stadtbau-Werkzeug) zaehlen fuer das
+Release der Lernplattform nicht. release.yml und paket_release.yml setzen OHNE_WERKZEUG_JOBS=ja: dann fallen die Jobs
+"werkzeug (...)" vor dem Vergleich aus der Liste der gruenen Jobs, und ein Lauf, der nur wegen eines Werkzeug-Jobs rot ist
+(Fazit failure), gilt, wenn alle Jobs der Liste gruen sind; die Laufliste fragt darum alle beendeten Laeufe ab. Jeder
+Job der Liste bleibt Pflicht (fehlt einer, kein Release). stadtbau_release.yml setzt den Schalter nicht: dort zaehlen die
+Werkzeug-Jobs voll und nur ein ganz gruener Lauf gilt (wie bisher).
 Nichts hier laedt hoch, legt einen Tag an oder loescht etwas.
 """
 import json
@@ -24,6 +30,8 @@ import sys
 import time
 
 HILFSJOB = "urteil (GitHub oder echt)"
+# Weisung P12-835 A: Jobs des Stadtbau-Werkzeugs, die fuer das Release der Lernplattform nicht zaehlen
+WERKZEUG_JOB = "werkzeug ("
 ABWEICHUNG = "voller Lauf auf main noetig: Inhalt weicht ab"
 WIEDERHOLUNGEN = 3
 PAUSEN = (5, 10, 20)
@@ -33,16 +41,26 @@ class GhFehler(Exception):
     """Eine GitHub-Abfrage scheiterte auch nach allen Wiederholungen; str() ist die fertige FEHLER-Zeile."""
 
 
-def waehlen(main_sha, main_tree, laeufe, listen):
+def ist_werkzeug_job(name):
+    return name.startswith(WERKZEUG_JOB)
+
+
+def waehlen(main_sha, main_tree, laeufe, listen, ohne_werkzeug=False):
     """laeufe: Liste von dict(id, nummer, sha, tree, fazit, jobs = Namen der gruenen Jobs, schon gefiltert),
-    listen: {Name: [Jobs]}. Rueckgabe (lauf, listenname, zeilen); lauf None = kein Release."""
+    listen: {Name: [Jobs]}. Rueckgabe (lauf, listenname, zeilen); lauf None = kein Release.
+    ohne_werkzeug (Weisung P12-835 A, nur Release der Lernplattform): Jobs "werkzeug (...)" zaehlen nicht, ein Lauf mit
+    Fazit failure gilt, wenn genau die Jobs der Liste gruen sind."""
     zeilen = []
     soll = {name: sorted(jobs) for name, jobs in listen.items()}
+    if ohne_werkzeug and any(ist_werkzeug_job(j) for jobs in soll.values() for j in jobs):
+        zeilen.append("FEHLER: Liste nennt einen Werkzeug-Job, obwohl Werkzeug-Jobs nicht zaehlen sollen (OHNE_WERKZEUG_JOBS)")
+        return None, None, zeilen
+    fazit_ok = ("success", "failure") if ohne_werkzeug else ("success",)
     abweichend = []
     # Erst Laeufe auf genau dem Commit von main, dann die uebrigen (Reihenfolge sonst wie von GitHub, neueste zuerst)
     for lauf in sorted(laeufe, key=lambda l: l["sha"] != main_sha):
         kennung = "Lauf %s (Commit %s)" % (lauf["nummer"], lauf["sha"][:7])
-        if lauf["fazit"] != "success":
+        if lauf["fazit"] not in fazit_ok:
             zeilen.append("%s ist nicht gruen (%s)" % (kennung, lauf["fazit"]))
             continue
         if lauf["sha"] != main_sha and lauf["tree"] != main_tree:
@@ -50,16 +68,18 @@ def waehlen(main_sha, main_tree, laeufe, listen):
             zeilen.append("%s ist gruen, aber Tree %s statt %s (Tree gleich main: nein)" % (kennung, (lauf["tree"] or "?")[:12], main_tree[:12]))
             abweichend.append(lauf)
             continue
-        ist = sorted(j for j in lauf["jobs"] if j != HILFSJOB)
+        ist = sorted(j for j in lauf["jobs"] if j != HILFSJOB and not (ohne_werkzeug and ist_werkzeug_job(j)))
         treffer = next((name for name, jobs in soll.items() if ist == jobs), None)
         if treffer is None:
             fehlt = sorted(set().union(*soll.values()) - set(ist)) if soll else []
             zeilen.append("%s hat nicht alle Jobs gruen (%d gruen), fehlen z. B.: %s" % (kennung, len(ist), ", ".join(fehlt[:3])))
             continue
+        # Weisung P12-835 A: ein Lauf, der nur wegen Werkzeug-Jobs rot ist, steht so in der Zeile (nie still)
+        werkzeug_rot = " (Werkzeug-Jobs rot, zaehlen fuer die Lernplattform nicht)" if lauf["fazit"] != "success" else ""
         if lauf["sha"] == main_sha:
-            zeilen.append("%s: %s, %d/%d gruen, gleicher Commit wie main" % (kennung, treffer, len(ist), len(ist)))
+            zeilen.append("%s: %s, %d/%d gruen, gleicher Commit wie main%s" % (kennung, treffer, len(ist), len(ist), werkzeug_rot))
             return lauf, treffer, zeilen
-        zeilen.append("%s: %s, %d/%d gruen, Tree gleich main: ja (%s)" % (kennung, treffer, len(ist), len(ist), main_tree[:12]))
+        zeilen.append("%s: %s, %d/%d gruen, Tree gleich main: ja (%s)%s" % (kennung, treffer, len(ist), len(ist), main_tree[:12], werkzeug_rot))
         return lauf, treffer, zeilen
     if abweichend:
         zeilen.append("FEHLER: " + ABWEICHUNG + " (kein gruener Lauf auf %s, %d gruene Laeufe mit anderem Inhalt)" % (main_sha[:7], len(abweichend)))
@@ -99,8 +119,10 @@ def gh(pfad, jq, ausfuehren=subprocess.run, schlafen=time.sleep):
                    % (pfad, WIEDERHOLUNGEN + 1, letzter[0], letzter[1] or "ohne Text"))
 
 
-def laeufe_holen(repo, main_sha, main_tree, jobfilter, abfrage=gh):
-    basis = "repos/%s/actions/workflows/ci.yml/runs?event=workflow_dispatch&status=success&per_page=50" % repo
+def laeufe_holen(repo, main_sha, main_tree, jobfilter, abfrage=gh, ohne_werkzeug=False):
+    # Weisung P12-835 A: ohne Werkzeug-Jobs auch Laeufe mit Fazit failure (rot nur durch Werkzeug-Jobs); die Jobliste entscheidet
+    basis = "repos/%s/actions/workflows/ci.yml/runs?event=workflow_dispatch&status=%s&per_page=50" % (
+        repo, "completed" if ohne_werkzeug else "success")
     form = ".workflow_runs[] | {id, run_number, head_sha, conclusion, tree: .head_commit.tree_id}"
     # Laeufe auf dem main-Kopf (wie bisher) und die 50 neuesten gruenen Laeufe (fuer den Vergleich des Trees)
     roh = [json.loads(z) for z in abfrage(basis + "&head_sha=" + main_sha, form)]
@@ -133,15 +155,21 @@ def waehlen_in_actions():
     listen = {"voll": liste(os.environ["SOLL"])}
     if os.environ.get("SOLL_WERKZEUG", "").strip():
         listen["werkzeug"] = liste(os.environ["SOLL_WERKZEUG"])
+    ohne_werkzeug = os.environ.get("OHNE_WERKZEUG_JOBS", "") == "ja"
+    if ohne_werkzeug and "werkzeug" in listen:
+        print("FEHLER: OHNE_WERKZEUG_JOBS=ja und SOLL_WERKZEUG zugleich (Werkzeug-Release zaehlt die Werkzeug-Jobs)")
+        return 1
     try:
-        laeufe = laeufe_holen(os.environ["GITHUB_REPOSITORY"], main_sha, main_tree, os.environ["JOBFILTER"])
+        laeufe = laeufe_holen(os.environ["GITHUB_REPOSITORY"], main_sha, main_tree, os.environ["JOBFILTER"],
+                              ohne_werkzeug=ohne_werkzeug)
     except GhFehler as e:
         print(str(e))
         return 1
     except (ValueError, KeyError, IndexError) as e:
         print("FEHLER: GitHub-Abfrage lieferte unerwartete Daten (%s: %s)" % (type(e).__name__, e))
         return 1
-    lauf, _, zeilen = waehlen(main_sha, main_tree, laeufe, listen)
+    lauf, _, zeilen = waehlen(main_sha, main_tree, laeufe, listen, ohne_werkzeug)
+    print("Werkzeug-Jobs: %s" % ("zaehlen nicht (Release der Lernplattform, Weisung P12-835 A)" if ohne_werkzeug else "zaehlen voll"))
     print("\n".join(zeilen))
     if lauf is None:
         return 1
@@ -193,6 +221,7 @@ def selbsttest():
     if waehlen(m, t, [lauf(21, "d" * 40, t, jobs=("a", "w", HILFSJOB))], soll)[0] is None:
         print("FEHLER: Selbsttest Lauf waehlen: Gegenprobe werkzeug fuer stadtbau_release.yml nicht genommen")
         rot = 1
+    rot |= selbsttest_835(m, t, lauf)
     _, _, zeilen = waehlen(m, t, [lauf(3, "3" * 40, "x" * 40)], soll)
     if ABWEICHUNG not in zeilen[-1]:
         print("FEHLER: Selbsttest Lauf waehlen: anderer Tree ohne Meldung '%s'" % ABWEICHUNG)
@@ -203,6 +232,50 @@ def selbsttest():
         rot = 1
     rot |= selbsttest_368(m, t)
     print("Selbsttest Lauf waehlen (Sammelliste 365, 368): %d Faelle, %s" % (len(faelle), "rot" if rot else "gruen"))
+    return rot
+
+
+def selbsttest_835(m, t, lauf):
+    """Weisung P12-835 A: Release der Lernplattform ohne Werkzeug-Jobs, Werkzeug-Release mit ihnen; Gegenproben."""
+    rot = 0
+    lp = {"voll": ["a", "b", "c"]}
+    wz = {"voll": ["a", "b", "c", "werkzeug (x)"], "werkzeug": ["a", "werkzeug (x)"]}
+    faelle = [
+        # (Name, Laeufe, Listen, ohne_werkzeug, erwartet)
+        ("LP: Werkzeug-Job gruen zaehlt nicht", [lauf(30, m, t, jobs=("a", "b", "c", "werkzeug (x)", HILFSJOB))], lp, True, 30),
+        ("LP: Werkzeug-Job rot, Lauf failure", [lauf(31, m, t, fazit="failure", jobs=("a", "b", "c", HILFSJOB))], lp, True, 31),
+        ("LP: gleicher Tree, nur Werkzeug rot", [lauf(32, "e" * 40, t, fazit="failure", jobs=("a", "b", "c"))], lp, True, 32),
+        ("LP Gegenprobe: Job der Lernplattform rot", [lauf(33, m, t, fazit="failure", jobs=("a", "b", "werkzeug (x)"))], lp, True, None),
+        ("LP Gegenprobe: abgebrochener Lauf", [lauf(34, m, t, fazit="cancelled", jobs=("a", "b", "c"))], lp, True, None),
+        ("LP Gegenprobe: fremder Job zusaetzlich", [lauf(35, m, t, jobs=("a", "b", "c", "d"))], lp, True, None),
+        ("LP Gegenprobe: ohne Schalter zaehlt Werkzeug-Job als fremder Job", [lauf(36, m, t, jobs=("a", "b", "c", "werkzeug (x)"))], lp, False, None),
+        ("LP Gegenprobe: ohne Schalter gilt ein roter Lauf nicht", [lauf(37, m, t, fazit="failure", jobs=("a", "b", "c"))], lp, False, None),
+        ("Werkzeug-Release: voll mit Werkzeug-Job", [lauf(38, m, t, jobs=("a", "b", "c", "werkzeug (x)", HILFSJOB))], wz, False, 38),
+        ("Werkzeug-Release Gegenprobe: Werkzeug-Job rot", [lauf(39, m, t, fazit="failure", jobs=("a", "b", "c"))], wz, False, None),
+        ("Werkzeug-Release: Stufe werkzeug", [lauf(40, m, t, jobs=("a", "werkzeug (x)"))], wz, False, 40),
+        ("Gegenprobe: Liste mit Werkzeug-Job und Schalter", [lauf(41, m, t, jobs=("a", "b", "c", "werkzeug (x)"))], wz, True, None),
+    ]
+    for name, laeufe, listen, ohne, erwartet in faelle:
+        gewaehlt, _, zeilen = waehlen(m, t, laeufe, listen, ohne)
+        ist = gewaehlt["nummer"] if gewaehlt else None
+        if ist != erwartet:
+            print("FEHLER: Selbsttest Lauf waehlen (P12-835): %s: Lauf %s statt %s" % (name, ist, erwartet))
+            rot = 1
+        if erwartet is None and not zeilen[-1].startswith("FEHLER: "):
+            print("FEHLER: Selbsttest Lauf waehlen (P12-835): %s ohne Fehlerzeile (still)" % name)
+            rot = 1
+        if ist == 31 and "Werkzeug-Jobs rot" not in zeilen[-1]:
+            print("FEHLER: Selbsttest Lauf waehlen (P12-835): roter Werkzeug-Job nicht in der Zeile genannt")
+            rot = 1
+    # Laufliste: mit Schalter alle beendeten Laeufe (status=completed), ohne nur gruene (status=success)
+    for ohne, soll_status in ((True, "status=completed"), (False, "status=success")):
+        gefragt = []
+        laeufe_holen("o/r", m, t, ".", lambda pfad, jq: gefragt.append(pfad) or [], ohne_werkzeug=ohne)
+        if not gefragt or not all(soll_status in p for p in gefragt):
+            print("FEHLER: Selbsttest Lauf waehlen (P12-835): Laufliste ohne %s (%s)" % (soll_status, gefragt))
+            rot = 1
+    if not rot:
+        print("Selbsttest Lauf waehlen (P12-835 Werkzeug-Jobs): %d Faelle gruen" % len(faelle))
     return rot
 
 
@@ -301,7 +374,7 @@ def selbsttest_368(m, t):
     alt_holen = globals()["laeufe_holen"]
     alt_env = {k: os.environ.get(k) for k in ("GITHUB_SHA", "SOLL", "JOBFILTER", "GITHUB_REPOSITORY")}
 
-    def holen_rot(*_):
+    def holen_rot(*_, **__):
         raise GhFehler("FEHLER: GitHub-Abfrage repos/o/r/x nach 4 Versuchen gescheitert (Rueckgabe 1, kaputt)")
     try:
         kopf = subprocess.run(["git", "rev-parse", "HEAD"], capture_output=True, text=True).stdout.strip()

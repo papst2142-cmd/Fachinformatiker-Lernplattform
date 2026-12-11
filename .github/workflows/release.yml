@@ -11,7 +11,8 @@
 # Abbruch (vor jedem Hochladen; Entwurfsregeln in werkzeuge/release/pruefe_entwuerfe.sh): nicht von refs/heads/main gestartet; Version ergibt keinen gueltigen Tag
 # (T1, Sammelliste 73); kein erfolgreicher voller CI-Lauf 18/18 (workflow_dispatch, Stufe voll; bis A 0.32.10 8/8, bis A 0.69.0 17/17,
 # Phase 11 FW10 mit Intel-Mac 10/10, seit Weisung P11-38 lange Jobs in parallelen Teilen 16/16, seit Phase 13 Welle 2
-# mit dem Werkzeug-Paket 17/17, seit A 0.70.0 mit dem Job release-entwurf 18/18) auf genau
+# mit dem Werkzeug-Paket 17/17, seit A 0.70.0 mit dem Job release-entwurf 18/18, seit Weisung P12-369 19/19, seit Weisung
+# P12-835 A wieder 18/18: die Jobs "werkzeug (...)" zaehlen fuer die Lernplattform nicht) auf genau
 # diesem Commit; Tag oder veroeffentlichtes Release gibt es schon (vor dem Veroeffentlichen noch einmal geprueft,
 # danach muss der neue Tag auf genau diesen Commit zeigen, werkzeuge/release/pruefe_tag.sh); mehr als ein Entwurf oder ein Entwurf mit
 # anderem Tag; Android ohne Release-Schluessel oder mit anderem Fingerabdruck als
@@ -49,7 +50,7 @@ env:
 
 jobs:
   pruefen:
-    name: pruefen (main, 19/19, Tag, Entwurf)
+    name: pruefen (main, 18/18, Tag, Entwurf)
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -77,7 +78,7 @@ jobs:
           python -I werkzeuge/release/release.py version | tee kennzahlen.txt
           echo "tag=$(grep -m1 '^TAG=' kennzahlen.txt | cut -d= -f2-)" >> "$GITHUB_OUTPUT"
           echo "anzeige=$(grep -m1 '^ANZEIGE=' kennzahlen.txt | cut -d= -f2-)" >> "$GITHUB_OUTPUT"
-      - name: Voller CI-Lauf 19/19 auf diesem Commit oder mit gleichem Tree
+      - name: Voller CI-Lauf 18/18 (ohne Werkzeug-Jobs) auf diesem Commit oder mit gleichem Tree
         id: lauf
         env:
           GH_TOKEN: ${{ github.token }}
@@ -86,7 +87,6 @@ jobs:
           pakete (linux-x64)
           pakete (osx-arm64)
           pakete (osx-x64)
-          pakete (stadtbau win-x64)
           pakete (win-x64)
           release (Entwuerfe zusammenstellen)
           tests (macos-15, Einzeltests und Lernteil)
@@ -106,6 +106,9 @@ jobs:
           # (Datei fuer Datei derselbe Inhalt); Jobliste, Ergebnis jedes Jobs und Filter fuer den Hinweis-Job wie bisher
           # (Welle CI schneller 2: der Hinweis-Job "urteil (GitHub oder echt)" zaehlt nicht mit, urteil.py selbsttest prueft das)
           export SOLL="$soll"
+          # Weisung P12-835 A (Nico 11.12.2026, "Tor trennen"): die Jobs "werkzeug (...)" zaehlen fuer dieses Release nicht
+          #   (lauf_waehlen.py laesst sie weg; ein Lauf, der nur durch sie rot ist, gilt, wenn alle 18 Jobs oben gruen sind)
+          export OHNE_WERKZEUG_JOBS=ja
           export JOBFILTER='.jobs[] | select(.conclusion == "success" and .name != "urteil (GitHub oder echt)") | .name'
           python -I werkzeuge/release/lauf_waehlen.py selbsttest
           python -I werkzeuge/release/lauf_waehlen.py waehlen

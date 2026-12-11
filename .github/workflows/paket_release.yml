@@ -44,7 +44,7 @@ defaults:
 
 jobs:
   pruefen:
-    name: pruefen (main, 19/19, Tag vP, Quelle)
+    name: pruefen (main, 18/18, Tag vP, Quelle)
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -86,8 +86,9 @@ jobs:
           echo "tag=$tag" >> "$GITHUB_OUTPUT"
           echo "datei=$(grep -m1 '^DATEI=' kopf.txt | cut -d= -f2-)" >> "$GITHUB_OUTPUT"
           echo "name=$(grep -m1 '^NAME=' kopf.txt | cut -d= -f2-)" >> "$GITHUB_OUTPUT"
-      # Wie release.yml: das Paket wird von der App gelesen, darum gilt nur der volle Lauf 18/18 (kein Lauf werkzeug)
-      - name: Voller CI-Lauf 19/19 auf diesem Commit oder mit gleichem Tree
+      # Wie release.yml: das Paket wird von der App gelesen, darum gilt nur der volle Lauf 18/18 (kein Lauf werkzeug;
+      # seit Weisung P12-835 A ohne die Jobs "werkzeug (...)", wie release.yml)
+      - name: Voller CI-Lauf 18/18 (ohne Werkzeug-Jobs) auf diesem Commit oder mit gleichem Tree
         id: lauf
         env:
           GH_TOKEN: ${{ github.token }}
@@ -96,7 +97,6 @@ jobs:
           pakete (linux-x64)
           pakete (osx-arm64)
           pakete (osx-x64)
-          pakete (stadtbau win-x64)
           pakete (win-x64)
           release (Entwuerfe zusammenstellen)
           tests (macos-15, Einzeltests und Lernteil)
@@ -113,6 +113,9 @@ jobs:
           sollwerte (Pruefsummen)'
           soll="$(echo "$soll" | sed 's/^ *//' | sort)"
           export SOLL="$soll"
+          # Weisung P12-835 A (Nico 11.12.2026, "Tor trennen"): die Jobs "werkzeug (...)" zaehlen fuer dieses Release nicht
+          #   (lauf_waehlen.py laesst sie weg; ein Lauf, der nur durch sie rot ist, gilt, wenn alle 18 Jobs oben gruen sind)
+          export OHNE_WERKZEUG_JOBS=ja
           export JOBFILTER='.jobs[] | select(.conclusion == "success" and .name != "urteil (GitHub oder echt)") | .name'
           python -I werkzeuge/release/lauf_waehlen.py selbsttest
           python -I werkzeuge/release/lauf_waehlen.py waehlen
