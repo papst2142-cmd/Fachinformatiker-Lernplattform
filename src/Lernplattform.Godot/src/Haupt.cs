@@ -65,6 +65,8 @@ public partial class Haupt : Node3D
         SonneBauen();
         OberflaecheBauen();
         Laden();
+        // A 1.58.4 (P12-863 Punkt 2): den Spielstand gleich neben der Stadt oeffnen; das Startbild wartet auf beide (LadeFolge)
+        SpielKernStarten();
         GD.Print("GPBERICHT bereit args=" + string.Join(" ", AlleArgs()));
     }
 
@@ -244,10 +246,8 @@ public partial class Haupt : Node3D
         }
         Aufbauen(r.Result);
         StartAbschnitt("aufgebaut");
-        SpielKernStarten();
         SpieltestStarten();
         BilderprobeStarten();
-        LadezeitMerken();
         _status.Text = "";
         NachDemAufbau();
         return _d is null;
@@ -469,7 +469,11 @@ public partial class Haupt : Node3D
         delta = BilderprobeTakt(delta);
         _zeit += delta;
         SpieltestSchritt(delta);
-        Bewegen((float)delta);
+        // A 1.58.4 (P12-863 Punkt 2): bis alles geladen ist (Stadt, Spielstand, erstes Bild des Menues) geht keine Eingabe ins Spiel
+        if (LadenFertig())
+        {
+            Bewegen((float)delta);
+        }
         SpielHakenTakt(delta);
         KameraSetzen((float)delta);
         VorwaermSchritt();
@@ -629,6 +633,12 @@ public partial class Haupt : Node3D
 
     public override void _UnhandledInput(InputEvent e)
     {
+        // A 1.58.4 (P12-863 Punkt 2): waehrend des Ladens steht das Startbild vorn, keine Eingabe geht ins Spiel
+        if (!_ladeFertig)
+        {
+            LadeEingabeGesperrt(e);
+            return;
+        }
         if (SpielHakenEingabe(e))
         {
             return;
