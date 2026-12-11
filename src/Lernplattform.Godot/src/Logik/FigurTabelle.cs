@@ -1,0 +1,196 @@
+using System.Globalization;
+using System.Text;
+using System.Text.Json;
+
+namespace Lernplattform.GodotTeil;
+
+/// <summary>
+/// A 1.62.0 (Weisung P12-861, Schritt E1; Kurzplan B2P-30, Nicos Antworten F1/F3/F4/F5 = a): feste Tabelle der Figurteile im
+/// Godot-Spiel (Quaternius UBC-Koerper, Fantasy-Outfits, eigene Alltagskleidung, UBC-Frisuren, UAL1-Bewegungen; alles CC0).
+/// Die fertigen Dateien liegen unter <c>src/Lernplattform.Godot/figuren/</c> (Bau-Werkzeug <c>--figuren-bauen</c>).
+/// Reine Logik ohne Godot (Tests in Lernplattform.Tests).
+/// </summary>
+public static class FigurTabelle
+{
+    /// <summary>Ordner der fertigen Figurteile im Godot-Projekt.</summary>
+    public const string Ordner = "figuren";
+
+    /// <summary>Koerper: Schluessel im Spiel -> Name in der UBC-Datei.</summary>
+    public static readonly (string Schluessel, string Ubc)[] Koerper = [("mann", "Male"), ("frau", "Female")];
+
+    /// <summary>Spielgroesse je Koerper in Metern (ganze Figur gleichmaessig skaliert, B2P-30 Abschnitt 1).</summary>
+    public static float Groesse(string koerper) => koerper == "frau" ? 1.65f : 1.85f;
+
+    /// <summary>Kleidung (Datei <c>kleidung_&lt;koerper&gt;_&lt;kleidung&gt;.glb</c>); Ranger hat eine Kapuze.</summary>
+    public static readonly string[] Kleidungen = ["alltag", "peasant", "ranger"];
+
+    /// <summary>Kleidung mit Kopfbedeckung: die Frisur kommt in der Kapuzen-Fassung (P12-858).</summary>
+    public static bool MitKapuze(string kleidung) => kleidung == "ranger";
+
+    /// <summary>Frisuren je Koerper (Datei <c>frisur_&lt;koerper&gt;_&lt;frisur&gt;.glb</c>) -> UBC-Datei "Rigged to Head Bone".</summary>
+    public static (string Frisur, string Datei)[] Frisuren(string koerper) =>
+    [
+        ("kurz", koerper == "frau" ? "Hair_BuzzedFemale" : "Hair_SimpleParted"),
+        ("lang", "Hair_Long"),
+        ("zopf", "Hair_Buns"),
+        ("bart", "Hair_Beard"),
+    ];
+
+    /// <summary>
+    /// Frisur-Datei zur Wahl im Aussehen (B2P-30 F4 = a: ohne freies Modell das naechste passende): Locken -> Lang, Glatze = keine.
+    /// </summary>
+    public static string? FrisurZu(string frisur) => frisur switch
+    {
+        "kurz" => "kurz",
+        "lang" or "locken" => "lang",
+        "zopf" => "zopf",
+        _ => null,
+    };
+
+    /// <summary>Bart zur Wahl (Zusatzteil "bart"): Vollbart und Schnurrbart -> Vollbart (F4 = a), sonst keiner.</summary>
+    public static bool MitBart(string bart) => bart is "vollbart" or "schnurrbart";
+
+    /// <summary>Wurzelknochen der UAL1-Datei (Wurzelspur, im Spiel nicht auf die Figur angewandt).</summary>
+    public const string Wurzel = "root";
+
+    /// <summary>Die Bewegungen des Spiels aus UAL1 (unveraendert, Nicos Wahl B2P-30 Abschnitt 1; kein Winken P12-857).</summary>
+    public static readonly string[] Bewegungen =
+    [
+        "Idle_Loop", "Idle_LookAround_Loop", "Idle_Talking_Loop",
+        "Walk_Loop", "Jog_Fwd_Loop",
+        "Crouch_Idle_Loop", "Crouch_Fwd_Loop",
+        "Jump_Start", "Jump_Loop", "Jump_Land",
+        "Sitting_Enter", "Sitting_Idle_Loop", "Sitting_Talking_Loop", "Sitting_Exit",
+        "GroundSit_Enter", "GroundSit_Idle_Loop", "GroundSit_Exit",
+        "Crawl_Enter", "Crawl_Idle_Loop", "Crawl_Fwd_Loop", "Crawl_Exit",
+    ];
+
+    /// <summary>Hoechste Kantenlaenge der Texturen in Bildpunkten (Originale bis 4 096; Frage 1 in B2P-32).</summary>
+    public const int TexturGroesse = 1024;
+
+    /// <summary>
+    /// Bewegung davor fuer Bewegungen, in denen das Original nie mit dem Ballen am Boden steht (Robben, am Boden sitzen): sie halten
+    /// die Hoehe vom Ende der Bewegung davor (Reihenfolge im Spiel: erst Enter, dann die Schleife).
+    /// </summary>
+    public static string? Vorgaenger(string bewegung) => bewegung switch
+    {
+        "Crawl_Idle_Loop" or "Crawl_Fwd_Loop" => "Crawl_Enter",
+        "GroundSit_Idle_Loop" => "GroundSit_Enter",
+        _ => null,
+    };
+
+    /// <summary>Bilder je Sekunde der Fusshoehen-Tabelle.</summary>
+    public const int FussBilderJeS = 30;
+
+    /// <summary>Alle Dateien der Figurteile (fuer Lizenz und Pruefung).</summary>
+    public static IEnumerable<string> Dateien()
+    {
+        foreach (var (k, _) in Koerper)
+        {
+            yield return $"koerper_{k}.glb";
+            foreach (var kl in Kleidungen) { yield return $"kleidung_{k}_{kl}.glb"; }
+            foreach (var (f, _) in Frisuren(k)) { yield return $"frisur_{k}_{f}.glb"; }
+        }
+        yield return "bewegungen.glb";
+        yield return "fusshoehe.json";
+    }
+}
+
+/// <summary>Inhalt von <c>fusshoehe.json</c>: Dateihoehe je Koerper (m) und Fusshoehe je Koerper, Bewegung und Bild (m).</summary>
+public sealed record FigurDaten(Dictionary<string, float> Hoehe, Dictionary<string, Dictionary<string, float[]>> Fuss);
+
+/// <summary>Fusshoehe je Bewegung und Bild (P12-851 a), gespeichert in 1/10 mm (Meter der UBC-Datei vor der Spielgroesse).</summary>
+public static class FigurFusshoehe
+{
+    /// <summary>
+    /// Luecken (Bilder, in denen das Original nicht mit dem Ballen am Boden steht: Sprung, Robben) mit dem letzten Wert davor fuellen,
+    /// am Anfang mit dem ersten gemessenen (bei einer Schleife dem letzten der Schleife); ohne jeden Messwert <paramref name="ersatz"/>
+    /// (Endwert der Bewegung davor, <see cref="FigurTabelle.Vorgaenger"/>: wie die Probe, die den letzten Wert hielt).
+    /// </summary>
+    public static int[] Fuellen(float?[] roh, bool schleife, float ersatz = 0f)
+    {
+        var r = new int[roh.Length];
+        var erste = Array.FindIndex(roh, x => x.HasValue);
+        if (erste < 0)
+        {
+            Array.Fill(r, (int)Math.Round(ersatz * 10000f));
+            return r;
+        }
+        var letzteGemessen = Array.FindLastIndex(roh, x => x.HasValue);
+        float wert = schleife ? roh[letzteGemessen]!.Value : roh[erste]!.Value;
+        for (var i = 0; i < roh.Length; i++)
+        {
+            if (roh[i] is { } w) { wert = w; }
+            r[i] = (int)Math.Round(wert * 10000f);
+        }
+        return r;
+    }
+
+    public static string AlsJson(SortedDictionary<string, float> hoehe, SortedDictionary<string, SortedDictionary<string, int[]>> je)
+    {
+        var sb = new StringBuilder();
+        sb.Append("{\"format\":1,\"bilder_je_s\":").Append(FigurTabelle.FussBilderJeS.ToString(CultureInfo.InvariantCulture)).Append(",\"einheit\":\"0.1 mm\",\"hoehe_m\":{");
+        sb.Append(string.Join(",", hoehe.Select(x => $"\"{x.Key}\":{x.Value.ToString("0.000000", CultureInfo.InvariantCulture)}"))).Append('}');
+        foreach (var (k, bew) in je)
+        {
+            sb.Append(",\n\"").Append(k).Append("\":{");
+            var erst = true;
+            foreach (var (n, w) in bew)
+            {
+                sb.Append(erst ? "\n" : ",\n").Append(" \"").Append(n).Append("\":[").Append(string.Join(",", w)).Append(']');
+                erst = false;
+            }
+            sb.Append('}');
+        }
+        sb.Append("\n}\n");
+        return sb.ToString();
+    }
+
+    /// <summary>Tabelle lesen: Dateihoehe je Koerper und Koerper -> Bewegung -> Hoehe je Bild in Metern (Datei-Massstab).</summary>
+    public static FigurDaten Lesen(string json)
+    {
+        using var d = JsonDocument.Parse(json);
+        var w = d.RootElement;
+        if (w.GetProperty("format").GetInt32() != 1) { throw new InvalidDataException("fusshoehe.json: unbekanntes Format"); }
+        var r = new Dictionary<string, Dictionary<string, float[]>>();
+        var h = new Dictionary<string, float>();
+        foreach (var (k, _) in FigurTabelle.Koerper)
+        {
+            var je = new Dictionary<string, float[]>();
+            foreach (var p in w.GetProperty(k).EnumerateObject())
+            {
+                je[p.Name] = p.Value.EnumerateArray().Select(x => x.GetInt32() / 10000f).ToArray();
+            }
+            r[k] = je;
+            h[k] = (float)w.GetProperty("hoehe_m").GetProperty(k).GetDouble();
+        }
+        return new FigurDaten(h, r);
+    }
+
+    /// <summary>Hoehe zur Zeit <paramref name="t"/> (s) einer Bewegung, linear zwischen zwei Bildern.</summary>
+    public static float Bei(float[] werte, double t)
+    {
+        if (werte.Length == 0) { return 0f; }
+        var x = Math.Clamp(t * FigurTabelle.FussBilderJeS, 0, werte.Length - 1);
+        var i = (int)Math.Floor(x);
+        var j = Math.Min(werte.Length - 1, i + 1);
+        var f = (float)(x - i);
+        return (werte[i] * (1f - f)) + (werte[j] * f);
+    }
+}
+
+/// <summary>
+/// Soll der Pruefung (pruef_sicht, P12-852/858): Koerpergruppen mit sichtbarer Haut ausser Kopf je Koerper und Kleidung
+/// (Bezug B2P-19 Bild 03/05, Alltag B2P-26). Ranger und Bauer-Frau tragen Handschuhe: die Hand der Haut faellt dort ganz
+/// weg (B2P-32 Fund: sonst stachen Fingerspitzen der Haut beim Faustschluss als Splitter aus dem Handschuh).
+/// </summary>
+public static class FigurSoll
+{
+    public static IReadOnlySet<string> Sichtbar(string koerper, string kleidung) => (koerper, kleidung) switch
+    {
+        ("mann", "peasant") or ("mann", "alltag") => new HashSet<string> { "hand", "unterarm" },
+        ("frau", "alltag") => new HashSet<string> { "hand" },
+        (_, "ranger") or ("frau", "peasant") => new HashSet<string>(),
+        _ => throw new ArgumentException($"{koerper} {kleidung}"),
+    };
+}

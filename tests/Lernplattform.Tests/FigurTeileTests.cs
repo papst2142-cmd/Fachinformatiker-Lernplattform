@@ -1,0 +1,203 @@
+using System.Security.Cryptography;
+using System.Text.Json;
+using Lernplattform.GodotTeil;
+using Xunit;
+
+namespace Lernplattform.Tests;
+
+/// <summary>
+/// A 1.62.0 (Weisung P12-861 Schritt E1, Kurzplan B2P-30 mit Nicos Antworten). Abnahmesaetze:
+/// <list type="bullet">
+/// <item>(1) Je Koerper (Mann, Frau), Kleidung (Alltag, Peasant, Ranger) und Frisur liegt ein fertiges Figurteil (glb) im Godot-Teil,
+/// mit Fernfassung; Texturen und Materialien liegen je einmal daneben (glb ohne Bilder), Texturen hoechstens 1 024 Bildpunkte.</item>
+/// <item>(2) Die feste Pruefung der Teile (Godot, <c>--figuren-pruefen</c>, Bericht <c>figuren/pruefung.json</c>) ist gruen und passt zu
+/// genau diesen Dateien: sichtbare Haut je Figur = Soll (P12-852), unter der Kapuze die Kapuzen-Fassung der Frisur (P12-858),
+/// in allen Bewegungen kein Durchstich (P12-855), die Gegenprobe mit roher Frisur ist rot.</item>
+/// <item>(3) Aus UAL1 sind nur die Bewegungen des Spiels ausgeliefert (keine Rohdatei, kein Netz); die Fusshoehen-Tabelle
+/// (P12-851 a) hat je Koerper und Bewegung jedes Bild.</item>
+/// <item>(4) Jede Quelle (UBC, Outfits, UAL1 Source) hat einen Lizenzeintrag mit CC0-Beleg.</item>
+/// <item>(5) Wahl ohne freies Modell (B2P-30 F4 = a): Locken -> Lang, Schnurrbart -> Vollbart, Glatze ohne Frisur.</item>
+/// </list>
+/// </summary>
+public class FigurTeileTests
+{
+    private static string Ordner => Path.Combine(Pfade.Wurzel, "src", "Lernplattform.Godot", FigurTabelle.Ordner);
+
+    private static JsonElement Glb(string datei)
+    {
+        var b = File.ReadAllBytes(Path.Combine(Ordner, datei));
+        Assert.Equal("glTF", System.Text.Encoding.ASCII.GetString(b, 0, 4));
+        var laenge = BitConverter.ToInt32(b, 12);
+        return JsonDocument.Parse(b.AsMemory(20, laenge)).RootElement.Clone();
+    }
+
+    private static JsonElement Bericht() => JsonDocument.Parse(File.ReadAllText(Path.Combine(Ordner, "pruefung.json"))).RootElement.Clone();
+
+    [Fact]
+    public void Teile_Vollstaendig_OhneBilder_MitFernfassung()
+    {
+        foreach (var d in FigurTabelle.Dateien()) { Assert.True(File.Exists(Path.Combine(Ordner, d)), d); }
+        foreach (var d in FigurTabelle.Dateien().Where(d => d.EndsWith(".glb", StringComparison.Ordinal) && d != "bewegungen.glb"))
+        {
+            var j = Glb(d);
+            Assert.False(j.TryGetProperty("images", out var bilder) && bilder.GetArrayLength() > 0, d + ": Bilder in der glb");
+            var namen = j.GetProperty("nodes").EnumerateArray().Select(n => n.TryGetProperty("name", out var x) ? x.GetString()! : "").ToHashSet();
+            var netze = namen.Where(n => n.StartsWith("Haut_", StringComparison.Ordinal) || n.StartsWith("Haar", StringComparison.Ordinal) || n.StartsWith("Eye", StringComparison.Ordinal) || n.Contains("_Alltag_", StringComparison.Ordinal) || n.StartsWith("Male_", StringComparison.Ordinal) || n.StartsWith("Female_", StringComparison.Ordinal)).Where(n => !n.EndsWith("_fern", StringComparison.Ordinal)).ToList();
+            Assert.NotEmpty(netze);
+            foreach (var n in netze) { Assert.Contains(n + "_fern", namen); }
+            // jedes Material hat seine Datei (Name = Datei unter materialien/)
+            foreach (var m in j.GetProperty("materials").EnumerateArray())
+            {
+                Assert.True(File.Exists(Path.Combine(Ordner, "materialien", m.GetProperty("name").GetString() + ".tres")), d + " " + m);
+            }
+        }
+        foreach (var k in FigurTabelle.Kleidungen) { Assert.Contains($"Haut_{k}", Glb("koerper_mann.glb").GetProperty("nodes").EnumerateArray().Select(n => n.GetProperty("name").GetString())); }
+    }
+
+    [Fact]
+    public void Materialien_Texturen_DaUndHoechstens1024()
+    {
+        var genutzt = new HashSet<string>();
+        foreach (var t in Directory.GetFiles(Path.Combine(Ordner, "materialien"), "*.tres"))
+        {
+            foreach (var z in File.ReadLines(t).Where(z => z.StartsWith("[ext_resource", StringComparison.Ordinal)))
+            {
+                var pfad = z.Split("path=\"")[1].Split('"')[0];
+                Assert.StartsWith("res://figuren/texturen/", pfad);
+                var datei = Path.Combine(Ordner, "texturen", pfad["res://figuren/texturen/".Length..]);
+                Assert.True(File.Exists(datei), t + " -> " + pfad);
+                genutzt.Add(Path.GetFileName(datei));
+            }
+        }
+        foreach (var png in Directory.GetFiles(Path.Combine(Ordner, "texturen"), "*.png"))
+        {
+            var b = File.ReadAllBytes(png);
+            var breite = (b[16] << 24) | (b[17] << 16) | (b[18] << 8) | b[19];
+            var hoehe = (b[20] << 24) | (b[21] << 16) | (b[22] << 8) | b[23];
+            Assert.True(breite <= FigurTabelle.TexturGroesse && hoehe <= FigurTabelle.TexturGroesse, $"{png}: {breite}x{hoehe}");
+            Assert.Contains(Path.GetFileName(png), genutzt);
+            // VRAM-Textur mit Mipmaps; Normalen als Normalenkarte (sonst ohne Detail und flimmernd)
+            var imp = File.ReadAllText(png + ".import");
+            Assert.Contains("compress/mode=2", imp, StringComparison.Ordinal);
+            Assert.Contains("mipmaps/generate=true", imp, StringComparison.Ordinal);
+            Assert.Contains(png.Contains("normal", StringComparison.OrdinalIgnoreCase) ? "compress/normal_map=1" : "compress/normal_map=2", imp, StringComparison.Ordinal);
+        }
+    }
+
+    [Fact]
+    public void Pruefung_Gruen_UndPasstZuDenDateien()
+    {
+        var r = Bericht();
+        Assert.Equal("gruen", r.GetProperty("ergebnis").GetString());
+        var summen = r.GetProperty("dateien");
+        foreach (var d in FigurTabelle.Dateien())
+        {
+            var ist = Convert.ToHexStringLower(SHA256.HashData(File.ReadAllBytes(Path.Combine(Ordner, d))));
+            Assert.True(ist == summen.GetProperty(d).GetString(), $"{d}: Bericht passt nicht zur Datei (Pruefung neu laufen lassen)");
+        }
+        var figuren = r.GetProperty("figuren").EnumerateArray().ToList();
+        Assert.Equal(FigurTabelle.Koerper.Length * FigurTabelle.Kleidungen.Length, figuren.Count);
+        foreach (var f in figuren)
+        {
+            var k = f.GetProperty("koerper").GetString()!;
+            var kl = f.GetProperty("kleidung").GetString()!;
+            var sichtbar = f.GetProperty("sichtbar").EnumerateArray().Select(x => x.GetString()!).ToHashSet();
+            Assert.True(sichtbar.SetEquals(FigurSoll.Sichtbar(k, kl)), $"{k} {kl}: {string.Join(",", sichtbar)}");
+            Assert.Equal(FigurTabelle.MitKapuze(kl) ? "Haar_kapuze" : "Haar", f.GetProperty("frisur").GetString());
+            Assert.True(f.GetProperty("dreiecke_fern").GetInt32() < f.GetProperty("dreiecke_nah").GetInt32() / 2, $"{k} {kl}: Fernfassung");
+        }
+        var durch = r.GetProperty("durchstich").EnumerateArray().ToList();
+        foreach (var (k, _) in FigurTabelle.Koerper)
+        {
+            foreach (var (fr, _) in FigurTabelle.Frisuren(k))
+            {
+                var e = durch.Single(x => x.GetProperty("koerper").GetString() == k && x.GetProperty("frisur").GetString() == fr);
+                Assert.True(e.GetProperty("bilder").GetInt32() > 1000, $"{k} {fr}: zu wenig Bilder");
+                Assert.Equal(0, e.GetProperty("rot").GetInt32());
+            }
+        }
+        var gegen = r.GetProperty("gegenprobe").EnumerateArray().ToList();
+        Assert.Equal(FigurTabelle.Koerper.Length, gegen.Count);
+        Assert.All(gegen, g => Assert.True(g.GetProperty("rot").GetInt32() > 0, "Gegenprobe nicht rot: Pruefung waere blind"));
+    }
+
+    [Fact]
+    public void Bewegungen_NurDieDesSpiels_OhneNetz()
+    {
+        var j = Glb("bewegungen.glb");
+        var namen = j.GetProperty("animations").EnumerateArray().Select(a => a.GetProperty("name").GetString()!).Order(StringComparer.Ordinal).ToArray();
+        Assert.Equal(FigurTabelle.Bewegungen.Order(StringComparer.Ordinal).ToArray(), namen);
+        Assert.False(j.TryGetProperty("meshes", out _), "bewegungen.glb enthaelt Netze");
+        Assert.False(j.TryGetProperty("images", out _), "bewegungen.glb enthaelt Bilder");
+        Assert.DoesNotContain("Wave", namen);
+        Assert.Equal(FigurTabelle.Bewegungen.Length, FigurTabelle.Bewegungen.Distinct().Count());
+    }
+
+    [Fact]
+    public void Fusshoehe_JedeBewegung_JedesBild()
+    {
+        var d = FigurFusshoehe.Lesen(File.ReadAllText(Path.Combine(Ordner, "fusshoehe.json")));
+        var r = Bericht();
+        foreach (var (k, _) in FigurTabelle.Koerper)
+        {
+            Assert.InRange(d.Hoehe[k], 1.7f, 1.9f);
+            Assert.Equal(FigurTabelle.Bewegungen.Order(StringComparer.Ordinal), d.Fuss[k].Keys.Order(StringComparer.Ordinal));
+            // nur heben, hoechstens wenige Zentimeter (Fund B2P-26: 3,7 bis 4,5 cm im Boden)
+            Assert.All(d.Fuss[k].Values.SelectMany(x => x), h => Assert.InRange(h, 0f, 0.08f));
+            Assert.True(d.Fuss[k]["Walk_Loop"].Max() > 0.01f, k + ": Gehen ohne Hebung");
+            foreach (var n in FigurTabelle.Bewegungen.Where(n => FigurTabelle.Vorgaenger(n) is not null))
+            {
+                Assert.All(d.Fuss[k][n], h => Assert.Equal(d.Fuss[k][FigurTabelle.Vorgaenger(n)!][^1], h, 4));
+            }
+        }
+        Assert.Equal("gruen", r.GetProperty("ergebnis").GetString());
+    }
+
+    [Fact]
+    public void Fusshoehe_LueckenMitLetztemWert()
+    {
+        Assert.Equal([0, 0, 0], FigurFusshoehe.Fuellen([null, null, null], false));
+        Assert.Equal([100, 100, 200, 200, 300], FigurFusshoehe.Fuellen([null, 0.01f, 0.02f, null, 0.03f], false));
+        // Schleife: Anfang mit dem letzten Wert der Schleife
+        Assert.Equal([300, 100, 100, 300], FigurFusshoehe.Fuellen([null, 0.01f, null, 0.03f], true));
+        // ohne jeden Messwert: Endwert der Bewegung davor (Robben nach Crawl_Enter)
+        Assert.Equal([97, 97], FigurFusshoehe.Fuellen([null, null], true, 0.0097f));
+        Assert.Equal("Crawl_Enter", FigurTabelle.Vorgaenger("Crawl_Fwd_Loop"));
+        Assert.Equal(0.015f, FigurFusshoehe.Bei([0.01f, 0.02f], 0.5 / FigurTabelle.FussBilderJeS), 5);
+    }
+
+    [Fact]
+    public void Lizenz_JedeQuelleMitCc0Beleg()
+    {
+        var hinweise = File.ReadAllText(Path.Combine(Pfade.Wurzel, "THIRD_PARTY_NOTICES.txt"));
+        var bestand = File.ReadAllText(Path.Combine(Pfade.Wurzel, "werkzeuge", "lizenzen", "bestandteile.json"));
+        foreach (var (id, text) in new[]
+                 {
+                     ("Grafik Quaternius Universal Base Characters", "Quaternius_UniversalBaseCharacters_CC0.txt"),
+                     ("Grafik Quaternius Modular Character Outfits Fantasy", "Quaternius_ModularCharacterOutfitsFantasy_CC0.txt"),
+                     ("Grafik Quaternius Universal Animation Library Source", "Quaternius_UniversalAnimationLibrarySource_CC0.txt"),
+                 })
+        {
+            Assert.Contains("- " + id + " (", hinweise, StringComparison.Ordinal);
+            Assert.Contains(text, bestand, StringComparison.Ordinal);
+            var t = File.ReadAllText(Path.Combine(Pfade.Wurzel, "werkzeuge", "lizenzen", "texte", text));
+            Assert.Contains("CC0 1.0 Universal", t, StringComparison.Ordinal);
+            Assert.Contains("SHA-256 der ZIP", t, StringComparison.Ordinal);
+        }
+    }
+
+    [Fact]
+    public void WahlOhneModell_NaechstesPassendes()
+    {
+        Assert.Equal("lang", FigurTabelle.FrisurZu("locken"));
+        Assert.Equal("lang", FigurTabelle.FrisurZu("lang"));
+        Assert.Equal("kurz", FigurTabelle.FrisurZu("kurz"));
+        Assert.Equal("zopf", FigurTabelle.FrisurZu("zopf"));
+        Assert.Null(FigurTabelle.FrisurZu("glatze"));
+        Assert.True(FigurTabelle.MitBart("schnurrbart"));
+        Assert.True(FigurTabelle.MitBart("vollbart"));
+        Assert.False(FigurTabelle.MitBart("keiner"));
+        // jede Wahl im Aussehen hat eine Zuordnung (keine unbekannte Frisur)
+        foreach (var (f, _) in Core.Spiel.Aussehen.WahlFuer("frisur")) { Assert.True(f == "glatze" || FigurTabelle.FrisurZu(f) is not null, f); }
+    }
+}

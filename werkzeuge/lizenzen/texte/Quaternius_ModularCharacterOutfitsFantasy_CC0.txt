@@ -1,0 +1,22 @@
+Quelle: License_Standard.txt aus "Modular Character Outfits - Fantasy[Standard].zip" (SHA-256 der ZIP 24af2a21a5180488b12b6e4df613fb98746b987225f9feb088edbdedae0e3bb3), frei geladen von quaternius.itch.io/modular-character-outfits-fantasy am 11.12.2026, fuer die Kleidung Peasant und Ranger der Figuren des Godot-Teils (Weisung P12-861).
+
+This is the standard FREE version of the the Modular Character Outfits - Fantasy, which only contains 
+a portion of the models. Get all remaining outfits and separate parts by buying the Source version. 
+
+You can get the other versions from the website https://quaternius.com
+
+-------------------------------------------------------
+License:
+CC0 1.0 Universal (CC0 1.0) 
+Public Domain Dedication
+https://creativecommons.org/publicdomain/zero/1.0/
+
+------------------------------------------------------
+Models by @Quaternius
+Consider supporting me on Patreon!
+
+https://www.patreon.com/quaternius
+
+-------------------------------------------------------
+Join the Discord Server:
+https://discord.gg/vJqnRUYRfT

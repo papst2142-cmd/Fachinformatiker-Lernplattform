@@ -1,0 +1,11 @@
+[gd_resource type="StandardMaterial3D" format=3]
+
+[ext_resource type="Texture2D" path="res://figuren/texturen/T_Hair_1_BaseColor.png" id="1"]
+[ext_resource type="Texture2D" path="res://figuren/texturen/T_Hair_1_Normal.png" id="2"]
+
+[resource]
+resource_name = "mann_MI_Hair_1_2"
+cull_mode = 2
+albedo_texture = ExtResource("1")
+normal_enabled = true
+normal_texture = ExtResource("2")

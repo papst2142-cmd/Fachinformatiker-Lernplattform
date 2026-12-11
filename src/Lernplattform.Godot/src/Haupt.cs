@@ -55,6 +55,11 @@ public partial class Haupt : Node3D
         {
             return;
         }
+        // A 1.62.0 (P12-861): Werkzeug-Laeufe der Figurteile (Bau, Pruefung), nur aus der Befehlszeile
+        if (Figuren.FigurWerkzeug.Start(this))
+        {
+            return;
+        }
         RenderingServer.ViewportSetMeasureRenderTime(GetViewport().GetViewportRid(), true);
         _umgebung = new WorldEnvironment { Environment = new Godot.Environment { BackgroundMode = Godot.Environment.BGMode.Color, TonemapMode = Godot.Environment.ToneMapper.Linear } };
         AddChild(_umgebung);

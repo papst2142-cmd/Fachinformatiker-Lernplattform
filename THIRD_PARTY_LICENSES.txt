@@ -3297,6 +3297,79 @@ Quelle: License.txt aus kenney_train-kit.zip (SHA-256 der ZIP cf50d77e8cbacbf38d
 	• Mastodon:  mastodon.gamedev.place/@kenney
 
 ##############################################################################
+Grafik Quaternius Modular Character Outfits Fantasy (Standard 11.12.2026), Lizenz CC0-1.0
+
+--- Quaternius_ModularCharacterOutfitsFantasy_CC0.txt ---
+Quelle: License_Standard.txt aus "Modular Character Outfits - Fantasy[Standard].zip" (SHA-256 der ZIP 24af2a21a5180488b12b6e4df613fb98746b987225f9feb088edbdedae0e3bb3), frei geladen von quaternius.itch.io/modular-character-outfits-fantasy am 11.12.2026, fuer die Kleidung Peasant und Ranger der Figuren des Godot-Teils (Weisung P12-861).
+
+This is the standard FREE version of the the Modular Character Outfits - Fantasy, which only contains 
+a portion of the models. Get all remaining outfits and separate parts by buying the Source version. 
+
+You can get the other versions from the website https://quaternius.com
+
+-------------------------------------------------------
+License:
+CC0 1.0 Universal (CC0 1.0) 
+Public Domain Dedication
+https://creativecommons.org/publicdomain/zero/1.0/
+
+------------------------------------------------------
+Models by @Quaternius
+Consider supporting me on Patreon!
+
+https://www.patreon.com/quaternius
+
+-------------------------------------------------------
+Join the Discord Server:
+https://discord.gg/vJqnRUYRfT
+
+##############################################################################
+Grafik Quaternius Universal Animation Library Source (Source UAL1), Lizenz CC0-1.0
+
+--- Quaternius_UniversalAnimationLibrarySource_CC0.txt ---
+Quelle: License.txt aus "Universal.Animation.Library.Source.zip" (SHA-256 der ZIP 28f7528643b945fc8e95362da16ee2218e82b1f4735460e707918047ed868ed5), Source-Fassung von Nico gekauft (Weisung P12-839), liegt nur am Release-Entwurf "ual1-source" auf Fi-Austausch; ausgeliefert werden nur die ausgewaehlten Bewegungen in figuren/bewegungen.glb (Weisung P12-861).
+
+-------------------------------------------------------
+License:
+CC0 1.0 Universal (CC0 1.0) 
+Public Domain Dedication
+https://creativecommons.org/publicdomain/zero/1.0/
+
+------------------------------------------------------
+Models by @Quaternius
+Consider supporting me on Patreon!
+
+https://www.patreon.com/quaternius
+
+##############################################################################
+Grafik Quaternius Universal Base Characters (Standard 11.12.2026), Lizenz CC0-1.0
+
+--- Quaternius_UniversalBaseCharacters_CC0.txt ---
+Quelle: License_Standard.txt aus "Universal Base Characters[Standard].zip" (SHA-256 der ZIP fdbf1804c90dfc1ea03e992bff7da2dfd1a79318e13270a660180f9308455f40), frei geladen von quaternius.itch.io/universal-base-characters am 11.12.2026, fuer die Figuren des Godot-Teils (Weisung P12-861).
+
+This is the standard FREE version of the Universal Base Characters Kit, which only contains 
+a portion of the models . You can buy the SOURCE version which has all the models with rigged .blends,
+and Unity(URP), Unreal Engine and Godot projects
+with custom shaders already set up.
+
+You can get the other version from the website https://quaternius.com
+
+-------------------------------------------------------
+License:
+CC0 1.0 Universal (CC0 1.0) 
+Public Domain Dedication
+https://creativecommons.org/publicdomain/zero/1.0/
+
+------------------------------------------------------
+Models by @Quaternius
+Consider supporting me on Patreon!
+
+https://www.patreon.com/quaternius
+
+-------------------------------------------------------
+Join the Discord Server:
+https://discord.gg/vJqnRUYRfT
+##############################################################################
 HarfBuzzSharp (8.3.1.3), Lizenz MIT
 Copyright laut Paket: © Microsoft Corporation. All rights reserved.
 

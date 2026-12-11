@@ -1,0 +1,111 @@
+koerper mann (Male) knochen 65 hoehe 1.8196 m
+  teil Eyebrows dreiecke 984
+  teil Eyes dreiecke 768
+  haut alltag dreiecke 12566 -> 6316 weniger-als-halb-bedeckt=hand dreiecke-je-gruppe hand=3338 kopf=2852 unterarm=126 kopfbedeckung=-
+  kleidung alltag teil Male_Alltag_Hose dreiecke 2258
+  kleidung alltag teil Male_Alltag_Pullover dreiecke 2836
+  kleidung alltag teil Male_Alltag_Schuhe dreiecke 2288
+  textur mann_M_Hose_0_Albedo.png 512x512 -> 512x512
+  textur mann_M_Pullover_0_Albedo.png 512x512 -> 512x512
+  textur mann_M_Schuhe_0_Albedo.png 512x512 -> 512x512
+datei kleidung_mann_alltag.glb netze 3 dreiecke nah 7382 fern 2282
+  haut peasant dreiecke 12566 -> 6554 weniger-als-halb-bedeckt=hand,unterarm dreiecke-je-gruppe hand=3356 kopf=2852 unterarm=346 kopfbedeckung=-
+  kleidung peasant teil Male_Peasant_Arms dreiecke 1476
+  kleidung peasant teil Male_Peasant_Body dreiecke 3292
+  kleidung peasant teil Male_Peasant_Feet dreiecke 2588
+  kleidung peasant teil Male_Peasant_Legs dreiecke 1164
+  textur T_Peasant_BaseColor.png 4096x4096 -> 1024x1024
+  textur T_Peasant_ORM.png 4096x4096 -> 1024x1024
+  textur T_Peasant_Normal.png 4096x4096 -> 1024x1024
+datei kleidung_mann_peasant.glb netze 4 dreiecke nah 8520 fern 2126
+  haut ranger dreiecke 12566 -> 2732 weniger-als-halb-bedeckt= dreiecke-je-gruppe kopf=2732 kopfbedeckung=Male_Ranger_Head_Hood
+  kleidung ranger teil Male_Ranger_Acc_Pauldron dreiecke 1376
+  kleidung ranger teil Male_Ranger_Arms dreiecke 2416
+  kleidung ranger teil Male_Ranger_Arms_Bracer dreiecke 6616
+  kleidung ranger teil Male_Ranger_Body dreiecke 2998
+  kleidung ranger teil Male_Ranger_Body_Belts dreiecke 1028
+  kleidung ranger teil Male_Ranger_Feet_Boots dreiecke 7056
+  kleidung ranger teil Male_Ranger_Feet_KneePads dreiecke 968
+  kleidung ranger teil Male_Ranger_Head_Hood dreiecke 2136
+  kleidung ranger teil Male_Ranger_Legs dreiecke 1488
+  textur T_Ranger_BaseColor.png 4096x4096 -> 1024x1024
+  textur T_Ranger_ORM.png 4096x4096 -> 1024x1024
+  textur T_Ranger_Normal.png 4096x4096 -> 1024x1024
+datei kleidung_mann_ranger.glb netze 9 dreiecke nah 26082 fern 3554
+  textur T_Hair_1_BaseColor.png 2048x2048 -> 1024x1024
+  textur T_Eye_Brown.png 256x256 -> 256x256
+  textur T_Superhero_Male_Dark.png 2048x2048 -> 1024x1024
+  textur T_Superhero_Male_Roughness.png 2048x2048 -> 1024x1024
+  textur T_Superhero_Male_Normal.png 2048x2048 -> 1024x1024
+datei koerper_mann.glb netze 5 dreiecke nah 17354 fern 2134
+  kapuze kurz Hair_SimpleParted: nach innen 154, abgeschnitten 0, unveraendert 603, schub 35 mm, gewichte-von-kapuze 757
+  kapuze-bewegt kurz: runden 1, nach innen gezogen 0, weggefallen 0
+  frisur kurz (Hair_SimpleParted) dreiecke 1301 kapuze 1301
+  textur T_Hair_1_Normal.png 2048x2048 -> 1024x1024
+datei frisur_mann_kurz.glb netze 2 dreiecke nah 2602 fern 646
+  kapuze lang Hair_Long: nach innen 1479, abgeschnitten 0, unveraendert 1601, schub 35 mm, gewichte-von-kapuze 2924
+  kapuze-bewegt lang: runden 3, nach innen gezogen 319, weggefallen 0
+  frisur lang (Hair_Long) dreiecke 2906 kapuze 2906
+  textur T_Hair_2_BaseColor.png 2048x2048 -> 1024x1024
+  textur T_Hair_2_Normal.png 2048x2048 -> 1024x1024
+datei frisur_mann_lang.glb netze 2 dreiecke nah 5812 fern 724
+  kapuze zopf Hair_Buns: nach innen 1289, abgeschnitten 0, unveraendert 2212, schub 35 mm, gewichte-von-kapuze 3341
+  kapuze-bewegt zopf: runden 1, nach innen gezogen 0, weggefallen 0
+  frisur zopf (Hair_Buns) dreiecke 3284 kapuze 3284
+datei frisur_mann_zopf.glb netze 2 dreiecke nah 6568 fern 744
+  kapuze bart Hair_Beard: nach innen 74, abgeschnitten 0, unveraendert 522, schub 35 mm, gewichte-von-kapuze 320
+  kapuze-bewegt bart: runden 2, nach innen gezogen 22, weggefallen 0
+  frisur bart (Hair_Beard) dreiecke 1034 kapuze 1034
+datei frisur_mann_bart.glb netze 2 dreiecke nah 2068 fern 346
+fusshoehe mann: bewegungen 21, hoechste hebung 5.2 cm
+koerper frau (Female) knochen 65 hoehe 1.7751 m
+  teil Eyebrows dreiecke 1480
+  teil Eyes dreiecke 768
+  haut alltag dreiecke 12812 -> 5800 weniger-als-halb-bedeckt=hand dreiecke-je-gruppe hand=2730 kopf=3070 kopfbedeckung=-
+  kleidung alltag teil Female_Alltag_Jeans dreiecke 2228
+  kleidung alltag teil Female_Alltag_Oberteil dreiecke 3314
+  kleidung alltag teil Female_Alltag_Schuhe dreiecke 2288
+  textur frau_M_Jeans_0_Albedo.png 512x512 -> 512x512
+  textur frau_M_Oberteil_0_Albedo.png 512x512 -> 512x512
+  textur frau_M_Schuhe_0_Albedo.png 512x512 -> 512x512
+datei kleidung_frau_alltag.glb netze 3 dreiecke nah 7830 fern 2104
+  haut peasant dreiecke 12812 -> 3070 weniger-als-halb-bedeckt= dreiecke-je-gruppe kopf=3070 kopfbedeckung=-
+  kleidung peasant teil Female_Peasant_Arms dreiecke 6248
+  kleidung peasant teil Female_Peasant_Body dreiecke 2252
+  kleidung peasant teil Female_Peasant_Feet dreiecke 2588
+  kleidung peasant teil Female_Peasant_Legs dreiecke 1984
+datei kleidung_frau_peasant.glb netze 4 dreiecke nah 13072 fern 1636
+  haut ranger dreiecke 12812 -> 2984 weniger-als-halb-bedeckt= dreiecke-je-gruppe kopf=2984 kopfbedeckung=Female_Ranger_Head_Hood
+  kleidung ranger teil Female_Ranger_Acc_Pauldrons dreiecke 1376
+  kleidung ranger teil Female_Ranger_Arms dreiecke 2224
+  kleidung ranger teil Female_Ranger_Arms_Bracer dreiecke 3636
+  kleidung ranger teil Female_Ranger_Body dreiecke 2864
+  kleidung ranger teil Female_Ranger_Body_Belts dreiecke 1028
+  kleidung ranger teil Female_Ranger_Feet dreiecke 6932
+  kleidung ranger teil Female_Ranger_Feet_Kneepads dreiecke 968
+  kleidung ranger teil Female_Ranger_Head_Hood dreiecke 2136
+  kleidung ranger teil Female_Ranger_Legs dreiecke 1548
+datei kleidung_frau_ranger.glb netze 9 dreiecke nah 22712 fern 2104
+  textur T_Superhero_Female_Dark_BaseColor.png 2048x2048 -> 1024x1024
+  textur T_Superhero_Female_Roughness.png 2048x2048 -> 1024x1024
+  textur T_Superhero_Female_Normal.png 2048x2048 -> 1024x1024
+datei koerper_frau.glb netze 5 dreiecke nah 14102 fern 2424
+  kapuze kurz Hair_BuzzedFemale: nach innen 179, abgeschnitten 0, unveraendert 287, schub 0 mm, gewichte-von-kapuze 466
+  kapuze-bewegt kurz: runden 1, nach innen gezogen 0, weggefallen 0
+  frisur kurz (Hair_BuzzedFemale) dreiecke 830 kapuze 830
+datei frisur_frau_kurz.glb netze 2 dreiecke nah 1660 fern 238
+  kapuze lang Hair_Long: nach innen 1805, abgeschnitten 0, unveraendert 1275, schub 0 mm, gewichte-von-kapuze 3076
+  kapuze-bewegt lang: runden 1, nach innen gezogen 0, weggefallen 0
+  frisur lang (Hair_Long) dreiecke 2906 kapuze 2906
+datei frisur_frau_lang.glb netze 2 dreiecke nah 5812 fern 724
+  kapuze zopf Hair_Buns: nach innen 2093, abgeschnitten 0, unveraendert 1408, schub 0 mm, gewichte-von-kapuze 3491
+  kapuze-bewegt zopf: runden 1, nach innen gezogen 0, weggefallen 0
+  frisur zopf (Hair_Buns) dreiecke 3284 kapuze 3284
+datei frisur_frau_zopf.glb netze 2 dreiecke nah 6568 fern 698
+  kapuze bart Hair_Beard: nach innen 0, abgeschnitten 0, unveraendert 596, schub 0 mm, gewichte-von-kapuze 250
+  kapuze-bewegt bart: runden 1, nach innen gezogen 0, weggefallen 0
+  frisur bart (Hair_Beard) dreiecke 1034 kapuze 1034
+datei frisur_frau_bart.glb netze 2 dreiecke nah 2068 fern 348
+fusshoehe frau: bewegungen 21, hoechste hebung 4.7 cm
+datei fusshoehe.json
+datei bewegungen.glb bewegungen 21 von 120
