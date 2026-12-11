@@ -1,5 +1,16 @@
 # Änderungen
 
+## A 1.58.3
+Mehrere Korrekturen der neuen Darstellung des Spiels. Diese Version enthält auch die Korrektur aus A 1.58.2, die nicht eigens veröffentlicht wurde.
+
+- Aus A 1.58.2: Schaute man mit der Kamera weit von der Spielfigur weg (zum Beispiel neben die Weihnachtsbahn), lag unter Wiesen, Wegen und Straßen der noch nicht geladenen Stadtteile eine graue Fläche. Jetzt zeigt die neue Darstellung dort den Boden der Jahreszeit, bis der Stadtteil geladen ist.
+- Fest-Gestalten: Auf der Grafikstufe Niedrig waren bisher nur halb so viele Fest-Gestalten unterwegs, zum Beispiel fehlte beim Weihnachtsmann ein Teil der Geschenke. Jetzt sind auf jeder Stufe alle Fest-Gestalten vollständig zu sehen; nur die Autos bleiben auf Niedrig halbiert. Das gilt im bisherigen Spiel und in der neuen Darstellung.
+- Parks liegen in der neuen Darstellung genau auf dem Boden und haben keine sichtbare Kante mehr. Im bisherigen Spiel liegt die Parkfläche flach knapp über dem Boden, ohne Seitenwände.
+- Steht man hinter einer Hauswand, wird sie in der neuen Darstellung in einem gröberen, ruhigeren Muster durchsichtig, und das Spiel läuft dabei flüssiger.
+- Der Zug zeigt in der neuen Darstellung keine flackernden Streifen mehr an den Wagen.
+- Im Problembericht (Optionen, Diagnose) lässt sich ein sehr langer Bericht jetzt ohne Wartezeit öffnen und flüssig rollen.
+- Lernstand und Spielstände bleiben erhalten.
+
 ## A 1.58.2
 Kleine Korrektur der neuen Darstellung des Spiels: kein grauer Boden mehr in weiter entfernten Teilen der Stadt.
 
