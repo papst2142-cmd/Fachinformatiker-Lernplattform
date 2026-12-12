@@ -45,20 +45,36 @@ public sealed class HaarfarbenTests
         Assert.Equal((270, 100, 50), Haarfarben.Hsl("#7f00ff"));
     }
 
-    /// <summary>Das ganze Spektrum: die Farbton-Spur hat 12 verschiedene Farben (auch bei Schwarz), Lila und Gruen sind dabei.</summary>
-    [Fact]
-    public void Spur_GanzesSpektrum_AuchVonSchwarz()
+    /// <summary>
+    /// Das ganze Spektrum woertlich (P12-881 Fund 4): Farbton als Schieber 0..359 in Stufen zu 1 Grad (auch von Schwarz aus),
+    /// Saettigung und Helligkeit 0..100 ebenso fein; jede Stufe gibt ihre eigene Farbe, und die Farbe liest sich wieder als
+    /// dieselbe Stufe (hoechstens 1 daneben, Rundung auf 8 Bit), so springt der Schieber nach dem Loslassen nicht.
+    /// </summary>
+    [Theory]
+    [InlineData("#2B2233")]
+    [InlineData("#9b30ff")]
+    [InlineData("#E8C872")]
+    public void Spur_GanzesSpektrum_JedeStufe(string von)
     {
-        var spur = Haarfarben.Spur("h", Haarfarben.Wahl["schwarz"]);
-        Assert.Equal(12, spur.Select(s => s.Hex).Distinct().Count());
-        Assert.Contains(spur, s => s.Wert == 270);
-        Assert.Contains(spur, s => s.Wert == 120);
-        Assert.All(spur, s => Assert.Equal(s.Hex, Haarfarben.Mit("h", Haarfarben.Wahl["schwarz"], s.Wert)));
-        Assert.Equal(11, Haarfarben.Spur("s", Lila).Count);
-        Assert.Equal(9, Haarfarben.Spur("l", Lila).Count);
-        // Helligkeit 10 ist dunkel, 90 hell
+        var spur = Haarfarben.Spur("h", von);
+        Assert.Equal(Enumerable.Range(0, 360), spur.Select(s => s.Wert));
+        Assert.True(spur.Select(s => s.Hex).Distinct().Count() >= 340, "Farbtoene verschieden: " + spur.Select(s => s.Hex).Distinct().Count());
+        Assert.All(spur, s => Assert.Equal(s.Hex, Haarfarben.Mit("h", von, s.Wert)));
+        Assert.All(spur, s =>
+        {
+            var d = Math.Abs(Haarfarben.Hsl(s.Hex).H - s.Wert) % 360;
+            Assert.True(Math.Min(d, 360 - d) <= 1, $"Farbton {s.Wert} -> {s.Hex} -> {Haarfarben.Hsl(s.Hex).H}");
+        });
+        foreach (var id in new[] { "s", "l" })
+        {
+            var r = Haarfarben.Spur(id, Lila);
+            Assert.Equal(Enumerable.Range(0, 101), r.Select(s => s.Wert));
+        }
+        // Helligkeit 0 ist schwarz, 100 weiss
         var hell = Haarfarben.Spur("l", Lila);
-        Assert.True(Haarfarben.Rgb(hell[0].Hex).R < Haarfarben.Rgb(hell[^1].Hex).R);
+        Assert.Equal("#000000", hell[0].Hex);
+        Assert.Equal("#ffffff", hell[^1].Hex);
+        Assert.Throws<ArgumentOutOfRangeException>(() => Haarfarben.Spur("x", Lila));
     }
 
     /// <summary>Freie Farbe nur mit gueltigem Wert; ohne Eintrag gilt die Farbe der Wahl (alte Staende unveraendert).</summary>

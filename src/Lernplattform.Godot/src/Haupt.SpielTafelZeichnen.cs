@@ -79,6 +79,7 @@ public partial class Haupt
             M.Karte k => KarteZeichnen(k),
             M.Border b => KastenZeichnen(b),
             M.TextBox e => EingabeZeichnen(e),
+            M.Schieber sc => SchieberZeichnen(sc),
             M.Balken b => BalkenZeichnen(b),
             M.Avatar a => FigurZeichnen(a.Aussehen, a.Groesse),
             M.FigurDreh d => new FigurDrehGodot(d.Aussehen, Px(d.Groesse)),
@@ -545,6 +546,52 @@ public partial class Haupt
             return reihe;
         }
         return feld;
+    }
+
+    /// <summary>
+    /// Schieber (P12-881 Fund 4): Godot-HSlider in Stufen zu 1, Spur als Farbverlauf (<see cref="M.Schieber.Spur"/>), 20 hoch mit
+    /// runden Ecken. Gemeldet wird beim Loslassen (Ziehen zeichnet die Seite sonst mitten im Zug neu) und bei Tasten/Rad ohne Ziehen.
+    /// </summary>
+    private Godot.Control SchieberZeichnen(M.Schieber s)
+    {
+        var verlauf = new Gradient();
+        var n = Math.Max(2, s.Spur.Count);
+        var farben = new Color[n];
+        var stellen = new float[n];
+        for (var i = 0; i < n; i++)
+        {
+            farben[i] = s.Spur.Count == 0 ? TafelFarbe("muted") : Color.FromHtml(s.Spur[Math.Min(i, s.Spur.Count - 1)]);
+            stellen[i] = i / (float)(n - 1);
+        }
+        verlauf.Offsets = stellen;
+        verlauf.Colors = farben;
+        var bild = new GradientTexture2D { Gradient = verlauf, Width = Math.Min(1024, Math.Max(64, n)), Height = 1 };
+        var spur = new StyleBoxTexture { Texture = bild, ContentMarginTop = Px(10), ContentMarginBottom = Px(10) };
+        var zug = new HSlider
+        {
+            MinValue = s.Min,
+            MaxValue = s.Max,
+            Step = 1,
+            Value = s.Wert,
+            CustomMinimumSize = new Vector2(Px(240), Px((float)(double.IsNaN(s.Height) ? 34 : s.Height))),
+            SizeFlagsHorizontal = Godot.Control.SizeFlags.ExpandFill,
+            Scrollable = false,
+        };
+        zug.AddThemeStyleboxOverride("slider", spur);
+        zug.AddThemeStyleboxOverride("grabber_area", new StyleBoxEmpty());
+        zug.AddThemeStyleboxOverride("grabber_area_highlight", new StyleBoxEmpty());
+        var zieht = false;
+        zug.DragStarted += () => zieht = true;
+        zug.DragEnded += geaendert =>
+        {
+            zieht = false;
+            if (geaendert) { s.Setzen((int)Math.Round(zug.Value)); }
+        };
+        zug.ValueChanged += v =>
+        {
+            if (!zieht) { s.Setzen((int)Math.Round(v)); }
+        };
+        return zug;
     }
 
     /// <summary>ui.GradientBar: Name links (13 text_dim), Wert rechts (12 muted), Spur 8 hoch mit Verlauf.</summary>

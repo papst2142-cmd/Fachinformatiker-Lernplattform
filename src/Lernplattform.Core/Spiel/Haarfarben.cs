@@ -40,20 +40,15 @@ public static class Haarfarben
     ];
 
     /// <summary>
-    /// Farbspur eines Reglers zur heutigen Farbe <paramref name="hex"/>: je Stufe der Wert und die Farbe, die ein Tipp darauf ergibt
-    /// (<see cref="Mit"/>). Farbton in 12 Stufen zu 30 Grad (dabei mindestens Saettigung 50 und Helligkeit 30..70, sonst saehe die
-    /// Spur bei Schwarz oder Grau ueberall gleich aus), Saettigung 0..100 und Helligkeit 10..90 in Zehnern.
+    /// Farbspur eines Reglers zur heutigen Farbe <paramref name="hex"/>: je Stufe 1 (Schieber, P12-881 Fund 4: das ganze Spektrum
+    /// woertlich) der Wert und die Farbe, die er ergibt (<see cref="Mit"/>): Farbton 0..359 (dabei mindestens Saettigung 50 und
+    /// Helligkeit 30..70, sonst saehe die Spur bei Schwarz oder Grau ueberall gleich aus), Saettigung und Helligkeit 0..100.
     /// </summary>
     public static IReadOnlyList<(int Wert, string Hex)> Spur(string id, string hex)
     {
-        var stufen = id switch
-        {
-            "h" => Enumerable.Range(0, 12).Select(i => i * 30),
-            "s" => Enumerable.Range(0, 11).Select(i => i * 10),
-            "l" => Enumerable.Range(1, 9).Select(i => i * 10),
-            _ => throw new ArgumentOutOfRangeException(nameof(id), id, null),
-        };
-        return [.. stufen.Select(w => (w, Mit(id, hex, w)))];
+        var (_, _, min, max) = Kanaele.FirstOrDefault(k => k.Id == id);
+        if (min == max) { throw new ArgumentOutOfRangeException(nameof(id), id, null); }
+        return [.. Enumerable.Range(min, max - min + 1).Select(w => (w, Mit(id, hex, w)))];
     }
 
     /// <summary>Farbe <paramref name="hex"/> mit dem Wert <paramref name="wert"/> im Regler <paramref name="id"/> (h, s, l).</summary>

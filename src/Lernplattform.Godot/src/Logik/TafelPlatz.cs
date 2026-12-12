@@ -465,8 +465,8 @@ public sealed partial class Tafel
 
     /// <summary>
     /// A 1.62.0 (Weisung P12-877 Punkt 1): Haarfarbe frei waehlen, in der Bauart der Farbwahl der App: oben die natuerlichen Farben
-    /// als Pillen (schnelle Vorwahl), darunter je Regler (Farbton, Saettigung, Helligkeit) eine Spur aus Farbfeldern; ein Tipp
-    /// setzt die Farbe (PC = Handy, Maus und Finger gleich), die Figur dreht sich mit der neuen Farbe.
+    /// als Pillen (schnelle Vorwahl), darunter je Regler (Farbton 0..359, Saettigung und Helligkeit 0..100) ein Schieber in Stufen zu 1
+    /// mit der Farbspur (P12-881 Fund 4: das ganze Spektrum); Loslassen setzt die Farbe (PC = Handy, Maus und Finger gleich), die Figur dreht sich mit der neuen Farbe.
     /// </summary>
     private IEnumerable<Control?> HaarWahl(PyObjekt aussehen)
     {
@@ -479,25 +479,27 @@ public sealed partial class Tafel
             Neu();
         });
         var (h, sa, l) = Haarfarben.Hsl(hex);
-        foreach (var (id, name, _, _) in Haarfarben.Kanaele)
+        foreach (var (id, name, min, max) in Haarfarben.Kanaele)
         {
             var wert = id switch { "h" => h, "s" => sa, _ => l };
             yield return T(name + ": " + wert.ToString(System.Globalization.CultureInfo.InvariantCulture), 12, "muted");
-            var felder = new List<Control?>();
-            foreach (var (stufe, farbe) in Haarfarben.Spur(id, hex))
+            var kanal = id;
+            yield return new Schieber
             {
-                var feld = Flaeche(new TextBlock { Text = "" }, farbe, string.Equals(farbe, hex, StringComparison.OrdinalIgnoreCase) ? "text" : "border", () =>
+                Min = min,
+                Max = max,
+                Wert = wert,
+                Spur = [.. Haarfarben.Spur(kanal, hex).Select(s => s.Hex)],
+                Name = name,
+                Height = 34,
+                Margin = new Thickness(0, 0, 0, 8),
+                Geaendert = w =>
                 {
+                    var farbe = Haarfarben.Mit(kanal, hex, w);
                     Haarfarben.Setzen(aussehen, farbe, Haarfarben.NaechsteWahl(farbe));
                     Neu();
-                }, ecken: 8, innen: new Thickness(0), randBreite: string.Equals(farbe, hex, StringComparison.OrdinalIgnoreCase) ? 3 : 1);
-                feld.Width = 30;
-                feld.Height = 30;
-                feld.Margin = new Thickness(0, 0, 6, 6);
-                feld.Name = name + " " + stufe.ToString(System.Globalization.CultureInfo.InvariantCulture);
-                felder.Add(feld);
-            }
-            yield return Reihe(felder);
+                },
+            };
         }
     }
 }

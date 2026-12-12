@@ -66,6 +66,18 @@ public static class FigurPruefung
                 var loecher = Loecher(nah) + Loecher(fern);
                 if (loecher > 0) { rot.Add($"Durchblick {k} {kl}: {loecher} Loecher in der Kleidung"); }
                 if (fern.Dreiecke >= nah.Dreiecke) { rot.Add($"Fernfassung {k} {kl}: {fern.Dreiecke} nicht kleiner als {nah.Dreiecke}"); }
+                // P12-881 Fund 5: Wimpern als eigene dunkle Flaeche im Brauen-Netz (nah und fern), Brauen bleiben Haar
+                foreach (var mm in new[] { nah, fern })
+                {
+                    var brauen = mm.Haut.FirstOrDefault(x => x.Name.ToString() is "Eyebrows" or "Eyebrows_fern");
+                    var wimpern = brauen?.Mesh is { } bm ? FigurWimpern.Dreiecke(bm) : 0;
+                    var matW = brauen?.Mesh is { } b2 && b2.GetSurfaceCount() > 1 ? b2.SurfaceGetMaterial(1)?.ResourceName ?? "" : "";
+                    var matB = brauen?.Mesh?.SurfaceGetMaterial(0)?.ResourceName ?? "";
+                    if (wimpern == 0 || !matW.Contains("_MI_Wimpern", StringComparison.Ordinal) || !matB.Contains("Hair", StringComparison.Ordinal))
+                    {
+                        rot.Add($"Wimpern {k} {kl}: {wimpern} Dreiecke, Material {matW}, Brauen {matB}");
+                    }
+                }
                 sb.Append(erst ? "\n" : ",\n").Append(CultureInfo.InvariantCulture, $" {{\"koerper\":\"{k}\",\"kleidung\":\"{kl}\",\"sichtbar\":[{string.Join(",", sichtbar.Order().Select(x => $"\"{x}\""))}],\"frisur\":\"{haar}\",\"dreiecke_nah\":{nah.Dreiecke},\"dreiecke_fern\":{fern.Dreiecke},\"skala\":{nah.Skala:0.000000},\"loecher\":{loecher}}}");
                 erst = false;
                 GD.Print($"FIGURPRUEFUNG figur {k} {kl} sichtbar={string.Join(",", sichtbar.Order())} frisur={haar} dreiecke nah {nah.Dreiecke} fern {fern.Dreiecke} loecher {loecher}");

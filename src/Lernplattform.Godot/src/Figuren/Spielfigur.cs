@@ -271,6 +271,10 @@ public sealed class Spielfigur
     public ArrayMesh RuheNetz(Color oberteil)
     {
         Takt(0f, Vector3.Zero, 0f, 1f, 0f, FigurTun.Stehen);
+        var vorher = TiefsterPunkt();
+        Entspannt();
+        // Sohle wieder auf die Hoehe der Ruhehaltung (die geraden Beine heben das Becken)
+        Knoten.Position += new Vector3(0, vorher - TiefsterPunkt(), 0);
         var mi = _m.Haut[0];
         var skin = mi.Skin;
         var welt = Knoten.Transform * _skelZuModell;
@@ -325,6 +329,79 @@ public sealed class Spielfigur
         netz.AddSurfaceFromArrays(Mesh.PrimitiveType.Triangles, neu, null, null,
             (Mesh.ArrayFormat)((long)Mesh.ArrayCustomFormat.RgbaFloat << (int)Mesh.ArrayFormat.FormatCustom0Shift));
         return netz;
+    }
+
+    /// <summary>
+    /// Entspanntes Stehen fuer die Wartenden (P12-881 Fund 1/2): die Ruhehaltung der Bewegungsdatei (Idle_Loop, auch Idle_Talking
+    /// und Idle_LookAround) ist eine Bereitschaftshaltung (Fuesse versetzt und breit, Knie gebeugt, Faeuste). Hier stehen Becken und
+    /// Beine in der Ruhelage des Skeletts (Fuesse etwa hueftbreit nebeneinander, Spitzen nach vorn, Knie gerade) und die Finger zu
+    /// <see cref="FingerOffen"/> in der Ruhelage (offene, leicht gebeugte Hand); Oberkoerper, Arme und Kopf bleiben.
+    /// </summary>
+    private void Entspannt()
+    {
+        foreach (var k in new[] { "thigh_l", "calf_l", "foot_l", "ball_l", "thigh_r", "calf_r", "foot_r", "ball_r" })
+        {
+            _gl.Ruhe(_h, _gl.Knochen(k));
+        }
+        // Becken: nur die Drehung (gerade nach vorn), die Hoehe gleicht RuheNetz ueber den tiefsten Punkt aus
+        var becken = _gl.Knochen("pelvis");
+        var p = _h.P[becken];
+        _gl.Ruhe(_h, becken);
+        _h.P[becken] = p;
+        // Aufrichten: die Bereitschaftshaltung neigt den Oberkoerper ueber die gebeugten Knie nach vorn; mit geraden Beinen kaeme
+        // der Hals vor die Fuesse (Bild seitlich: vornuebergebeugt). Die Wirbelsaeule wird so gedreht, dass der Hals senkrecht
+        // ueber der Mitte der Knoechel steht (nur vor/zurueck, nicht seitlich).
+        Aufrichten();
+        var ruhe = _gl.Neu();
+        foreach (var seite in new[] { "_l", "_r" })
+        {
+            foreach (var f in new[] { "index", "middle", "ring", "pinky", "thumb" })
+            {
+                for (var g = 1; g <= 3; g++)
+                {
+                    var k = _gl.Knochen($"{f}_0{g}{seite}");
+                    _gl.Ruhe(ruhe, k);
+                    _h.R[k] = _h.R[k].Normalized().Slerp(ruhe.R[k].Normalized(), FingerOffen);
+                }
+            }
+        }
+        _gl.Anwenden(_h);
+    }
+
+    private void Aufrichten()
+    {
+        var wirbel = _gl.Knochen("spine_01");
+        var hals = _gl.Knochen("neck_01");
+        _gl.Global(_h, _g);
+        var inv = _skelZuModell.Basis.Inverse();
+        var oben = (inv * Vector3.Up).Normalized();
+        var vorn = (inv * _gang.Vorn).Normalized();
+        vorn = (vorn - (oben * vorn.Dot(oben))).Normalized();
+        var seite = oben.Cross(vorn).Normalized();
+        var knoechel = (_g[_fussL].Origin + _g[_fussR].Origin) / 2f;
+        var w = _g[wirbel].Origin;
+        // Ziel: Hals ueber den Knoecheln, Abstand Wirbel-Hals bleibt
+        var v = _g[hals].Origin - w;
+        var zielVor = (knoechel - w).Dot(vorn);
+        var laenge = new Vector2(v.Dot(vorn), v.Dot(oben)).Length();
+        var hoch = MathF.Sqrt(Math.Max(1e-6f, (laenge * laenge) - (zielVor * zielVor)));
+        var jetzt = MathF.Atan2(v.Dot(vorn), v.Dot(oben));
+        var soll = MathF.Atan2(zielVor, hoch);
+        // Drehung um die Seitenachse: positiv kippt "oben" nach "vorn"
+        var q = new Quaternion(seite, soll - jetzt);
+        if ((q * oben).Dot(vorn) * (soll - jetzt) < 0f) { q = new Quaternion(seite, jetzt - soll); }
+        Drehen(wirbel, q);
+    }
+
+    /// <summary>Anteil der Ruhelage an den Fingern der Wartenden (1 = ganz gestreckt, 0 = Faust der Bewegungsdatei).</summary>
+    public const float FingerOffen = 0.9f;
+
+    /// <summary>Tiefster Punkt (Welt-y) der Fuesse in der gesetzten Haltung: Ballen- und Fussknochen beider Seiten.</summary>
+    private float TiefsterPunkt()
+    {
+        _gl.Global(_h, _g);
+        var welt = Knoten.Transform * _skelZuModell;
+        return new[] { _ballL, _ballR, _fussL, _fussR }.Min(b => (welt * _g[b].Origin).Y);
     }
 
     /// <summary>
@@ -515,7 +592,7 @@ public sealed class Spielfigur
     /// Tempo (m/s), <paramref name="haltung"/>: Sitz- oder Liegestelle (Welt) mit Blick (Bogenmass) und Groesse der alten Figur.
     /// </summary>
     public void Takt(float dt, Vector3 ort, float richtung, float einheiten, float ms, FigurTun tun,
-        (Vector3 Ort, float Blick, float AlteGroesse)? haltung = null)
+        (Vector3 Ort, float Blick, float AlteGroesse)? haltung = null, (float X1, float Z1, float X2, float Z2)? bett = null)
     {
         var skala = _m.Skala * einheiten;
         // Drehung weich nachfuehren (hoechstens 540 Grad je Sekunde), beim ersten Bild sofort
@@ -603,7 +680,7 @@ public sealed class Spielfigur
         var lage = ort + new Vector3(0, hebung * skala, 0);
         if (haltung is { } hl && tun is FigurTun.Sitzen or FigurTun.Liegen)
         {
-            (basis, lage) = HaltungLage(hl, skala, tun == FigurTun.Liegen, einheiten);
+            (basis, lage) = HaltungLage(hl, skala, tun == FigurTun.Liegen, einheiten, bett);
         }
         Knoten.Transform = new Transform3D(basis, lage);
         if (_ruheSchritt && _wechsel < 1f)
@@ -825,14 +902,97 @@ public sealed class Spielfigur
     /// sitzend das Gesaess auf der Sitzhoehe der alten Figur (Figur.SitzUnten + SitzSpalt), die Knie kurz vor der Vorderkante
     /// (Figur.SitzVor); liegend auf dem Ruecken wie die alte Figur (stehende Haltung um 90 Grad gekippt, Kopf gegen den Blick).
     /// </summary>
+    /// <summary>
+    /// Matratze laengs (Welt-Einheiten, 0 = Fuss-Stelle des Kerns, + = Blick zum Fussende): vom Kopfende hinter dem Kopfteil
+    /// (<see cref="Figur.LiegenKopfteil"/> der Laenge, wie der Kern) bis zum Fussende, je mit <see cref="LiegeRandM"/> Rand.
+    /// </summary>
+    private static (float VonKopf, float BisFuss) Matratze((Vector3 Ort, float Blick, float AlteGroesse) hl, (float X1, float Z1, float X2, float Z2) r, float meter)
+    {
+        var blick = new Vector3(MathF.Sin(hl.Blick), 0f, MathF.Cos(hl.Blick));
+        var ecken = new[] { new Vector3(r.X1, 0, r.Z1), new Vector3(r.X2, 0, r.Z1), new Vector3(r.X1, 0, r.Z2), new Vector3(r.X2, 0, r.Z2) };
+        var p = ecken.Select(e => (e - (hl.Ort with { Y = 0 })).Dot(blick)).ToArray();
+        var lo = p.Min();
+        var hi = p.Max();
+        return (lo + (Figur.LiegenKopfteil * (hi - lo)) + (LiegeRandM * meter), hi - (LiegeRandM * meter));
+    }
+
+    /// <summary>Rand zwischen Figur und Kopfteil bzw. Bettende beim Liegen (Meter).</summary>
+    public const float LiegeRandM = 0.03f;
+
+    /// <summary>Letzte Lage im Bett (Welt-Einheiten laengs): Scheitel, Fersen, Matratze von/bis (Pruefung, Bilder).</summary>
+    public (float Scheitel, float Ferse, float VonKopf, float BisFuss) LiegeMass { get; private set; }
+
+    /// <summary>
+    /// Kopfknochen bis Scheitel und Fussknochen bis Sohle in Dateimetern (gemessen in den Figurteilen, groesster Wert ueber alle
+    /// Frisuren und Kleidungen: Mann 0,24 und 0,098, Frau 0,23 und 0,081).
+    /// </summary>
+    public static float Scheitel(string koerper) => koerper == "frau" ? 0.23f : 0.24f;
+
+    public static float Sohle(string koerper) => koerper == "frau" ? 0.081f : 0.098f;
+
+    /// <summary>Laenge der liegenden Figur (Dateimeter) laengs ihrer Achse: Scheitel bis Fersen in der gesetzten Haltung.</summary>
+    private float Laenge()
+    {
+        _gl.Global(_h, _g);
+        var kopf = _skelZuModell * _g[_kopfK].Origin;
+        var fuss = ((_skelZuModell * _g[_fussL].Origin) + (_skelZuModell * _g[_fussR].Origin)) / 2f;
+        return (kopf - fuss).Length() + Scheitel(_m.Koerper) + Sohle(_m.Koerper);
+    }
+
+    /// <summary>
+    /// Beide Knie so anwinkeln, dass Huefte bis Knoechel um <paramref name="kuerzer"/> (Dateimeter) kuerzer wird: Oberschenkel
+    /// um den Winkel a zum Bauch hin, Unterschenkel um -2a, Fuss um +a (die Sohle bleibt quer zur Koerperachse). Hoechstens 60 Grad.
+    /// </summary>
+    private void KnieAnwinkeln(float kuerzer)
+    {
+        foreach (var (oben, knie, fuss) in new[] { (_obenL, _knieL, _fussL), (_obenR, _knieR, _fussR) })
+        {
+            _gl.Global(_h, _g);
+            var a0 = _g[oben].Origin;
+            var b0 = _g[knie].Origin;
+            var c0 = _g[fuss].Origin;
+            var bein = (b0 - a0).Length() + (c0 - b0).Length();
+            var winkel = MathF.Acos(Math.Clamp((bein - kuerzer) / bein, MathF.Cos(Mathf.DegToRad(60f)), 1f));
+            if (winkel < 1e-4f) { continue; }
+            // Bauchseite der Figur (Skelettraum): vorn der Gangdaten
+            var vorn = (_skelZuModell.Basis.Inverse() * _gang.Vorn).Normalized();
+            var richtung = (c0 - a0).Normalized();
+            var achse = richtung.Cross(vorn).Normalized();
+            // Vorzeichen: das Knie geht zum Bauch
+            if ((new Quaternion(achse, winkel) * (b0 - a0)).Dot(vorn) < (b0 - a0).Dot(vorn)) { achse = -achse; }
+            Drehen(oben, new Quaternion(achse, winkel));
+            Drehen(knie, new Quaternion(achse, -2f * winkel));
+            Drehen(fuss, new Quaternion(achse, winkel));
+        }
+    }
+
+    /// <summary>Knochen <paramref name="i"/> im Skelettraum um <paramref name="q"/> drehen (Kinder drehen mit).</summary>
+    private void Drehen(int i, Quaternion q)
+    {
+        _gl.Global(_h, _g);
+        var e = _gl.Eltern(i);
+        var eltern = e < 0 ? Quaternion.Identity : _g[e].Basis.GetRotationQuaternion();
+        var selbst = _g[i].Basis.GetRotationQuaternion();
+        _h.R[i] = (eltern.Inverse() * q * selbst).Normalized();
+    }
+
     /// <summary>P12-873 Fund 3: Hoehe der Koerperachse ueber der Matratze und Verschub zum Kopfende (Meter), gemessen im Bild.</summary>
     private const float LiegeAchseM = 0.12f, LiegeZurueckM = 0.08f, SitzHuefteM = -0.03f;
 
-    private (Basis, Vector3) HaltungLage((Vector3 Ort, float Blick, float AlteGroesse) hl, float skala, bool liegt, float meter)
+    private (Basis, Vector3) HaltungLage((Vector3 Ort, float Blick, float AlteGroesse) hl, float skala, bool liegt, float meter,
+        (float X1, float Z1, float X2, float Z2)? bett = null)
     {
         var dreh = new Basis(Vector3.Up, hl.Blick - _vornWinkel);
         if (liegt)
         {
+            var (vonKopf, bisFuss) = bett is { } bt ? Matratze(hl, bt, meter) : (float.NaN, float.NaN);
+            if (!float.IsNaN(vonKopf))
+            {
+                // P12-881 Fund 3: passt die Figur nicht zwischen Kissen und Bettende (Mann 1,85 m, Matratze 1,73 m), die Knie so
+                // weit anwinkeln, wie es fehlt (Hueftgelenk bis Knoechel kuerzer, Fuesse bleiben auf der Linie der Beine)
+                var fehlt = (Laenge() * skala) - (bisFuss - vonKopf);
+                if (fehlt > 0f) { KnieAnwinkeln(fehlt / skala); }
+            }
             // P12-873 Fund 3: die Ruhehaltung steht nicht genau senkrecht (Fuesse vor/hinter dem Becken). Darum wird die Achse
             // Fuesse -> Kopf der Haltung waagrecht gegen den Blick gelegt und die Vorderseite nach oben, statt das Modell starr um
             // 90 Grad zu kippen (sonst hob sich ein Bein ueber die Matratze und das andere hing ueber das Bettende). Die Sohlen-
@@ -853,7 +1013,22 @@ public sealed class Spielfigur
             // Kissen um LiegeZurueckM, damit die Fussspitzen nicht ueber das Bettende ragen.
             var matratze = hl.Ort.Y - ((Figur.LiegenRuecken + Figur.LiegenUeber) * hl.AlteGroesse);
             var ort = new Vector3(hl.Ort.X, matratze + (LiegeAchseM * meter), hl.Ort.Z) + (gegenBlick * (LiegeZurueckM * meter));
-            return (lageB, ort - (lageB * sohle));
+            var lage0 = ort - (lageB * sohle);
+            if (!float.IsNaN(vonKopf))
+            {
+                // Fersen bis hoechstens an das Bettende (mit Rand), der Scheitel nicht ueber das Kissen hinaus zum Kopfteil
+                var blick = -gegenBlick;
+                float Laengs(Vector3 modellPunkt) => ((lageB * modellPunkt) + lage0 - hl.Ort).Dot(blick);
+                var kopfM = _skelZuModell * _g[_kopfK].Origin;
+                var scheitel = Laengs(kopfM + (achse * Scheitel(_m.Koerper)));
+                var ferse = Math.Max(Laengs(fussL - (achse * Sohle(_m.Koerper))), Laengs(fussR - (achse * Sohle(_m.Koerper))));
+                var schub = 0f;
+                if (ferse > bisFuss) { schub = bisFuss - ferse; }
+                if (scheitel + schub < vonKopf) { schub = vonKopf - scheitel; }
+                lage0 += blick * schub;
+                LiegeMass = (scheitel + schub, ferse + schub, vonKopf, bisFuss);
+            }
+            return (lageB, lage0);
         }
         _gl.Global(_h, _g);
         // Gesaess: tiefste Stelle unter den Oberschenkeln (Mitte der Huefte bis Knie), Knie = Anfang Unterschenkel

@@ -249,6 +249,31 @@ public sealed class Karte : Border
     public override IEnumerable<Control> Kinder => Aktion is null ? base.Kinder : [Aktion, .. base.Kinder];
 }
 
+/// <summary>
+/// Schieber (A 1.62.0, P12-881 Fund 4): ganze Zahl <see cref="Min"/>..<see cref="Max"/> in Stufen zu 1, die Spur zeigt die Farben
+/// <see cref="Spur"/> von links nach rechts. Loslassen (oder Tippen auf die Spur) meldet den Wert ueber <see cref="Setzen"/>.
+/// </summary>
+public sealed class Schieber : Control
+{
+    public int Min { get; set; }
+
+    public int Max { get; set; } = 100;
+
+    public int Wert { get; set; }
+
+    /// <summary>Farben der Spur gleichmaessig von <see cref="Min"/> bis <see cref="Max"/>.</summary>
+    public IReadOnlyList<string> Spur { get; set; } = [];
+
+    public Action<int>? Geaendert { get; set; }
+
+    /// <summary>Wert setzen wie ein Zug am Schieber (begrenzt, meldet <see cref="Geaendert"/>).</summary>
+    public void Setzen(int wert)
+    {
+        Wert = Math.Clamp(wert, Min, Max);
+        Geaendert?.Invoke(Wert);
+    }
+}
+
 /// <summary>ui.entry: einzeiliges Eingabefeld mit Hinweis.</summary>
 public sealed class TextBox : Control
 {

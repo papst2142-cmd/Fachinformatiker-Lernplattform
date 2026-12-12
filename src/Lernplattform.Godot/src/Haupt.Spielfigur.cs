@@ -98,11 +98,14 @@ public partial class Haupt
         _figurVorherInnen = innen;
         var tun = FigurTun.Stehen;
         (Vector3 Ort, float Blick, float AlteGroesse)? haltung = null;
+        (float X1, float Z1, float X2, float Z2)? bett = null;
         if (spiel is not null)
         {
             if (spiel.Haltung is { } h)
             {
                 tun = h.Liegt ? FigurTun.Liegen : FigurTun.Sitzen;
+                // P12-881 Fund 3: Grundflaeche des Betts, damit die Fersen auf der Matratze liegen
+                if (h.Liegt) { bett = spiel.MeinPlatz?.Rechteck; }
                 var o = new Vector3(h.Ort.X, h.Ort.Y, h.Ort.Z);
                 haltung = innen ? (o + new Vector3(0, InnenAnsicht.Tiefe, 0), h.Blick, Innenraum.FigurHoehe) : (o, h.Blick, Figur.StadtHoehe);
             }
@@ -117,7 +120,7 @@ public partial class Haupt
             }
             _figurRichtung = spiel.FigurRichtung;
         }
-        _spielfigur.Takt(dt, ort, _figurRichtung, einheiten, _figurMs, tun, haltung);
+        _spielfigur.Takt(dt, ort, _figurRichtung, einheiten, _figurMs, tun, haltung, bett);
     }
 
     private static IEnumerable<GeometryInstance3D> SpielfigurNetze(Spielfigur f) => f.Modell.Haut.Concat(f.Modell.Kleidung).Concat(f.Modell.Haar);

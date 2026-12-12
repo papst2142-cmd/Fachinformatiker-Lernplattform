@@ -39,6 +39,8 @@ public sealed class FigurModell
             // Hocken/Robben aus dem Bild, sobald die Kamera nah am Kopf ist. Feste Box um jede moegliche Haltung (Dateimeter).
             m.CustomAabb = Sichtbox;
         }
+        // Wimpern dunkel lassen (P12-881 Fund 5): eigene Flaeche im Brauen-Netz des Koerpers
+        FigurWimpern.Abtrennen(n, NetzeVon(n).ToList());
         return n;
     }
 
