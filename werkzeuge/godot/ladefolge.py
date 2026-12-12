@@ -7,6 +7,9 @@ HH:MM:SS.mmm) werden gegen die Zeilen "LADEFOLGE ..." des Godot-Protokolls geleg
 "menue_gezeichnet" (ohne Spielstand: "fertig") aufgenommen wurde, nur das Startbild zeigt (Rand des Bilds in der Farbe des
 Startbilds; schwarz = kein Fenster zwischen zwei Prozessen zaehlt nicht als Spiel), es mindestens zwei solche Bilder gibt und bis dahin keine Zeile "eingabe=ja" steht. Gegenprobe (--ladefolge-alt)
 muss rot sein (die Stadt ist vor dem Menue zu sehen).
+A 1.59.1 (P12-875): gezaehlt werden nur Bilder ab dem Start des Spielprozesses der Runde (Zeile "LPSPIEL : spiel_start" im
+Protokoll); Bilder, die ganz davor aufgenommen wurden, zeigen noch die App und heissen "App (vor dem Spielstart)". Fehlt die
+Zeile, ist das Ergebnis rot.
     ladefolge.py <bildordner> <protokoll> [--gegenprobe]
 """
 import re
@@ -168,8 +171,15 @@ def main(argv):
             return 1
         grenze = fertig[-1]
     g = sekunden(grenze["uhr"])
+    start = re.findall(r"(\d\d:\d\d:\d\d\.\d+)\s+\d+\s+\d+\s+I\s+LPSPIEL\s*:\s*spiel_start pid=", text)
+    start = [u for u in start if sekunden(u) < g]   # der Spielprozess, der das Menue gezeichnet hat: letzter Start davor
+    if not start:
+        print(f"ERGEBNIS: rot (keine Zeile LPSPIEL spiel_start vor dem Menue {grenze['uhr']} im Protokoll)")
+        return 1
+    s0 = sekunden(start[-1])
     vor_grenze_eingabe = [w for e, w in ereignisse if w.get("eingabe") == "ja" and sekunden(w.get("uhr", "99:00:00")) < g]
     print("Ladefolge: " + ", ".join(f"{e} {w.get('uhr', '?')} eingabe={w.get('eingabe', '-')}" for e, w in ereignisse))
+    print(f"Spielprozess gestartet: {start[-1]} UTC ({s0 - g:+.2f} s zur Grenze)")
     print(f"Grenze (Menue gezeichnet): {grenze['uhr']} UTC; gesperrte Eingaben bis fertig: "
           + ", ".join(w.get("gesperrt", "?") for e, w in ereignisse if e == "fertig"))
     zeiten = {}
@@ -177,13 +187,18 @@ def main(argv):
         teile = z.split()
         if len(teile) == 3:
             zeiten[teile[0]] = (sekunden(teile[1]), sekunden(teile[2]))
-    vor = falsch = 0
+    vor = falsch = app = 0
     for datei in sorted(zeiten):
         a, e = zeiten[datei]
         anteil, schwarz, farbe = rand_anteile(ordner / datei)
-        lage = "vor dem Menue" if e < g else "nach dem Menue" if a > g else "an der Grenze"
+        lage = ("App (vor dem Spielstart)" if e < s0 else "vor dem Menue" if e < g else "nach dem Menue" if a > g
+                else "an der Grenze")
+        if e < s0:
+            app += 1
         art = ("Startbild" if anteil >= STARTBILD_ANTEIL else "leer (kein Fenster)" if schwarz >= STARTBILD_ANTEIL
                else "Spiel/Menue")
+        if e < s0:
+            art = "nicht gezaehlt"
         if lage == "vor dem Menue":
             vor += 1
             if art == "Spiel/Menue":
@@ -191,6 +206,7 @@ def main(argv):
         print(f"  {datei}: {a - g:+7.2f} s .. {e - g:+7.2f} s zur Grenze, Rand Startbild {anteil:.3f} schwarz {schwarz:.3f}"
               f" -> {art} ({lage}); {farbe}")
     ok = vor >= 2 and falsch == 0 and not vor_grenze_eingabe
+    print(f"Bilder der App vor dem Spielstart (nicht gezaehlt): {app}")
     print(f"Bilder vor dem Menue: {vor}, davon nicht Startbild: {falsch}; Eingabe vor dem Menue frei: {len(vor_grenze_eingabe)}")
     if gegenprobe:
         print("GEGENPROBE: " + ("rot wie erwartet" if not ok else "FEHLER, gruen obwohl der alte Weg die Stadt zeigt"))

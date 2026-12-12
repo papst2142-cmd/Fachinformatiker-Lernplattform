@@ -15,6 +15,11 @@ adb install -r "$apk" > "$aus/install.txt" 2>&1; cat "$aus/install.txt"
 adb shell cmd overlay enable com.android.internal.systemui.navbar.threebutton > /dev/null 2>&1 || true
 sleep 3
 echo "== Navigationsleiste des Emulators: mainkeys=$(adb shell getprop qemu.hw.mainkeys | tr -d '\r') navigation_mode=$(adb shell settings get secure navigation_mode | tr -d '\r') Fenster=$(adb shell dumpsys window windows | grep -c 'NavigationBar' | tr -d '\r')"
+# A 1.59.1 (P12-875): Android zeigt beim ersten Vollbild einer App den Hinweis "Viewing full screen" und dunkelt den Schirm
+# dabei zur Haelfte ab (godot_spiel 53: Rand 9,4,18 = Startbild 18,9,36 halb, Hinweis oben im Bild). Am Geraet tippt man ihn
+# einmal weg; der frisch eingerichtete Emulator zeigt ihn in jeder Runde. Er ist ein Fenster von Android, kein Bild des Spiels.
+adb shell settings put secure immersive_mode_confirmations confirmed > /dev/null 2>&1 || true
+echo "== Vollbild-Hinweis von Android: immersive_mode_confirmations=$(adb shell settings get secure immersive_mode_confirmations | tr -d '\r')"
 adb logcat -c
 akt=$(adb shell cmd package resolve-activity --brief -c android.intent.category.LAUNCHER $pkg | tail -n 1 | tr -d '\r')
 echo "Start-Activity: $akt"
