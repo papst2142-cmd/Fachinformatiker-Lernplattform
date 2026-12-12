@@ -92,6 +92,8 @@ echo "== Ladefolge (A 1.58.4, P12-863 Punkt 2): Runde 2, Bilder ladefolge/ladefo
 sed -n '/ runde=1 ms=/,/ runde=2 ms=/p' "$aus/logcat.txt" > "$aus/ladefolge/protokoll.txt"
 python3 -I werkzeuge/godot/ladefolge.py "$aus/ladefolge" "$aus/ladefolge/protokoll.txt" | tee "$aus/ladefolge/urteil.txt"
 ladefolge_ok=$(grep -c "^ERGEBNIS: gruen" "$aus/ladefolge/urteil.txt" || true)
+# A 1.59.1 (P12-874): verkleinerte Bilder der Ladefolge ins Protokoll (Beleg ohne Artefakt)
+python3 -I werkzeuge/godot/ladefolge.py --vorschau "$aus/ladefolge" || true
 python3 -I - "$aus/logcat.txt" "$n" "${ladefolge_ok:-0}" <<'PY'
 import re, sys
 t = open(sys.argv[1], encoding="utf-8", errors="replace").read(); n = int(sys.argv[2])

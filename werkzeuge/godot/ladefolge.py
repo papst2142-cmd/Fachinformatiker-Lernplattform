@@ -87,6 +87,28 @@ def rand_anteile(pfad):
     return gleich / max(1, alle), schwarz / max(1, alle), f"{b}x{h} Rand meist {farbe} {zahl / max(1, alle):.3f}"
 
 
+def vorschau(pfad, breite=160):
+    """A 1.59.1 (P12-874): verkleinertes Bild (PNG, base64) fuer das Protokoll des CI-Jobs, damit die Bilder ohne Artefakt
+    ansehbar sind (Beleg, was vor dem Menue zu sehen ist)."""
+    import base64
+    b, h, k, bild = png_lesen(pfad)
+    hoch = max(1, h * breite // b)
+    roh = bytearray()
+    for y in range(hoch):
+        z = bild[y * h // hoch]
+        roh.append(0)
+        for x in range(breite):
+            q = (x * b // breite) * k
+            roh += z[q:q + 3]
+
+    def stueck(art, inhalt):
+        return struct.pack(">I", len(inhalt)) + art + inhalt + struct.pack(">I", zlib.crc32(art + inhalt) & 0xFFFFFFFF)
+
+    d = (b"\x89PNG\r\n\x1a\n" + stueck(b"IHDR", struct.pack(">IIBBBBB", breite, hoch, 8, 2, 0, 0, 0))
+         + stueck(b"IDAT", zlib.compress(bytes(roh), 9)) + stueck(b"IEND", b""))
+    return base64.b64encode(d).decode("ascii")
+
+
 def sekunden(uhr):
     hh, mm, ss = uhr.split(":")
     return int(hh) * 3600 + int(mm) * 60 + float(ss)
@@ -96,6 +118,10 @@ def main(argv):
     if len(argv) < 3:
         print(__doc__)
         return 2
+    if argv[1] == "--vorschau":
+        for datei in sorted(Path(argv[2]).glob("ladefolge_*.png")):
+            print(f"VORSCHAU {datei.name} {vorschau(datei)}")
+        return 0
     ordner, protokoll = Path(argv[1]), Path(argv[2])
     gegenprobe = "--gegenprobe" in argv
     text = protokoll.read_text(encoding="utf-8", errors="replace")
