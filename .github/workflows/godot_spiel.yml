@@ -66,6 +66,14 @@ jobs:
           timeout 1800 "$GODOT" --headless --import 2>&1 | grep -E "ERROR|SHADER" | grep -v "EditorSettings not" || true
           dotnet build -c Debug 2>&1 | grep -E " error |Build succeeded" | sort -u
           echo "Import und Bau: $(( $(date +%s) - s )) s"
+      # A 1.61.0 (P456 Welle 0, Abnahmesatz S3): die Stadt-Darstellung allein gegen die Engine uebersetzen; nutzt eine Datei
+      # in src/Lernplattform.GodotEngine etwas vom Spiel-Kern, Lernteil, Godot-Spiel oder Werkzeug, ist dieser Schritt rot
+      - name: Pruefbau Stadt-Darstellung (nur Engine und Godot)
+        working-directory: src/Lernplattform.GodotEngine
+        run: |
+          set -euo pipefail
+          dotnet build Pruefbau.csproj -c Debug 2>&1 | tee /tmp/pruefbau.log | grep -E " error |Build succeeded" | sort -u
+          grep -q "Build succeeded" /tmp/pruefbau.log
       - name: Start-Test Linux (Software-Grafik, Grafikweg-Messung, zwei Runden)
         run: |
           set -euo pipefail
