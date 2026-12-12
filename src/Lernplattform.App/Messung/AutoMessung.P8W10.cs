@@ -213,6 +213,9 @@ public static partial class AutoMessung
                 await dash.Geladen;
                 await ansicht.BildFertigAsync();
                 await ansicht.BildFertigAsync();
+                var elemente = dash.Nachfahren().Count();
+                Pruefe("Elemente " + name + " (A 1.60.0)", elemente <= DashboardHoechstElemente,
+                    string.Create(inv, $"{elemente} (hoechstens {DashboardHoechstElemente}, breit {dash.Breit})"));
                 var inhalt = dash.Bounds.Width - 32;
                 var soll = breitSoll && DashboardAnordnung.Breit(inhalt, Lernplattform.Design.Schrift.Faktor, Lernplattform.Design.Schrift.Gross);
                 Pruefe("Anordnung " + name, dash.Breit == soll && (breitSoll || !dash.Breit),
@@ -233,7 +236,47 @@ public static partial class AutoMessung
             fenster.Height = h0;
             await ansicht.BildFertigAsync();
         }
+        funde += await A160DashboardAsync(ansicht, Pruefe);
         return funde;
+    }
+
+    /// <summary>Hoechstens so viele Elemente hat das Dashboard (A 1.60.0, Weisung P12-889; vorher 439). Nie erhoehen.</summary>
+    public const int DashboardHoechstElemente = 160;
+
+    /// <summary>
+    /// A 1.60.0 (Weisung P12-888/889; die Grenze <see cref="DashboardHoechstElemente"/> prueft die Schleife davor schmal und
+    /// breit): eine Seite, deren Werte fertig sind, solange sie nur 1 x 1 Punkte gross ist (Handy beim Start), baut erst mit der echten
+    /// Breite und genau einmal (vorher schmal und gleich danach breit noch einmal).
+    /// </summary>
+    private static async Task<int> A160DashboardAsync(MainView ansicht, Action<string, bool, string> pruefe)
+    {
+        var huelle = new Border { Width = 1, Height = 1 };
+        var fenster = new Window { Width = 1280, Height = 800, Content = huelle, ShowActivated = false };
+        try
+        {
+            fenster.Show();
+            var probe = new DashboardSeite(() => { });
+            huelle.Child = probe;
+            await probe.Geladen;
+            await ansicht.BildFertigAsync();
+            await ansicht.BildFertigAsync();
+            var bei1x1 = probe.Aufbauten;
+            huelle.Width = double.NaN;
+            huelle.Height = double.NaN;
+            await probe.Fertig.Task.WaitAsync(TimeSpan.FromSeconds(10));
+            await ansicht.BildFertigAsync();
+            pruefe("Bau bei Fenster 1x1 erst mit echter Breite, einmal (A 1.60.0)", bei1x1 == 0 && probe.Aufbauten == 1 && probe.Breit,
+                string.Create(CultureInfo.InvariantCulture, $"bei 1x1 {bei1x1}, danach {probe.Aufbauten} Aufbau(ten), breit {probe.Breit}"));
+        }
+        catch (TimeoutException)
+        {
+            pruefe("Bau bei Fenster 1x1 erst mit echter Breite, einmal (A 1.60.0)", false, "nach 10 s nicht gebaut");
+        }
+        finally
+        {
+            fenster.Close();
+        }
+        return 0;
     }
 
     /// <summary>Layoutpruefung: Dashboard bei 1280 x 720 und 1920 x 1080 (hoechstens Bildschirmgroesse), danach die Groesse von vorher.</summary>

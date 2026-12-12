@@ -248,18 +248,16 @@ public sealed class DashboardSeite : UserControl
                 }
                 _kopf = kopf;
                 _palette = FarbenAnwenden.Aktuell;
-                // Weisung L-55: der Aufbau der Karten steht als benannte Arbeit im Problembericht (Lenovo A 1.55.4: Bilder bis
-                // 1007,8 ms direkt nach dem Start ohne Namen); die Werte rechnet schon der Hintergrund (DashboardWerte.Lesen)
-                using var messung = Programm.OberflaechenArbeit.Messen("Dashboard aufbauen");
-                _liste.Children.Clear();
-                DefektKarte();
-                FachrichtungsKarte();
-                if (werte is not null)
+                // A 1.60.0 (Weisung P12-888, Ursache U3): ohne echte Breite (Fenster am Handy beim Start noch 1x1, Seite noch
+                // nicht angeordnet) wird nicht gebaut; sonst baute die Seite erst schmal und gleich danach breit noch einmal
+                // (Lenovo: zweiter Bau im Layout des ersten Bildes). Gebaut wird einmal bei der ersten echten Breite.
+                if (werte is not null && !EchteBreite())
                 {
-                    Zeigen(werte);
-                    _gezeigt = true;
+                    _offen = werte;
+                    return;
                 }
-                Fertig.TrySetResult();
+                _offen = null;
+                Aufbauen(werte);
             }
             catch (Exception fehler)
             {
@@ -269,6 +267,33 @@ public sealed class DashboardSeite : UserControl
             }
         });
     }
+
+    /// <summary>Baut die Karten (benannte Arbeit fuer den Problembericht) und meldet <see cref="Fertig"/>.</summary>
+    private void Aufbauen(DashboardWerte? werte)
+    {
+        // Weisung L-55: der Aufbau der Karten steht als benannte Arbeit im Problembericht (Lenovo A 1.55.4: Bilder bis
+        // 1007,8 ms direkt nach dem Start ohne Namen); die Werte rechnet schon der Hintergrund (DashboardWerte.Lesen)
+        using var messung = Programm.OberflaechenArbeit.Messen("Dashboard aufbauen");
+        Aufbauten++;
+        _liste.Children.Clear();
+        DefektKarte();
+        FachrichtungsKarte();
+        if (werte is not null)
+        {
+            Zeigen(werte);
+            _gezeigt = true;
+        }
+        Fertig.TrySetResult();
+    }
+
+    /// <summary>Wie oft die Karten gebaut wurden (Start-Test A 1.60.0: bei Fenster 1x1 erst mit der echten Breite, genau einmal).</summary>
+    public int Aufbauten { get; private set; }
+
+    /// <summary>A 1.60.0 (U3): Werte fertig, aber noch keine echte Breite; gebaut wird in <see cref="OnSizeChanged"/>.</summary>
+    private DashboardWerte? _offen;
+
+    /// <summary>Breiter als ein Bildpunkt: das Fenster hat seine echte Groesse (am Handy beim Start erst 1x1).</summary>
+    private bool EchteBreite() => Bounds.Width > 1;
 
     /// <summary>Ringfarben der vier Ringkarten und Abdeckungsbalken (Reihenfolge Karteikarten, Pruefungstrainer, AP1, AP2).</summary>
     private static readonly (string A, string B)[] RingFarben = [("accent", "purple"), ("purple", "accent2"), ("blue", "accent"), ("accent2", "orange")];
@@ -348,6 +373,20 @@ public sealed class DashboardSeite : UserControl
     protected override void OnSizeChanged(SizeChangedEventArgs e)
     {
         base.OnSizeChanged(e);
+        if (_offen is { } offen && EchteBreite())
+        {
+            _offen = null;
+            try
+            {
+                Aufbauen(offen);
+            }
+            catch (Exception fehler)
+            {
+                Core.Diagnose.Fehlerprotokoll.Schreiben(fehler);
+                Fertig.TrySetException(fehler);
+            }
+            return;
+        }
         if (_letzte is { } w && BreitJetzt() != _breit)
         {
             _liste.Children.Clear();
@@ -413,8 +452,7 @@ public sealed class DashboardSeite : UserControl
         var heuteRechts = new StackPanel { Spacing = 10, Orientation = breit ? Orientation.Horizontal : Orientation.Vertical, HorizontalAlignment = breit ? HorizontalAlignment.Right : HorizontalAlignment.Stretch, VerticalAlignment = VerticalAlignment.Center };
         if (w.Tagesziel.Sichtbar)
         {
-            var ring = VerlaufRing.MitText(w.Tagesziel.Anteil, w.Tagesziel.Erreicht ? "green" : "accent", null, w.Tagesziel.RingText, null, 74, 7);
-            SetzeRingGroessen(ring, 14);
+            var ring = new RingBild(w.Tagesziel.Anteil, w.Tagesziel.Erreicht ? "green" : "accent", null, w.Tagesziel.RingText, 74, 7, 14);
             heute.Children.Add(Zeile(ring, Schrift.Pt(w.Tagesziel.Text, 14, FontWeight.Bold), 14));
         }
         var faellig = Schrift.Pt(w.Faellig.Text, 14, FontWeight.Bold);
@@ -504,21 +542,15 @@ public sealed class DashboardSeite : UserControl
         var jeReihe = breit ? 5 : gross ? 2 : 3;
         for (var i = 0; i < w.Fachbereiche.Count; i += jeReihe)
         {
-            var reihe = new Grid { ColumnDefinitions = new ColumnDefinitions(string.Join(",", Enumerable.Repeat("*", Math.Min(jeReihe, w.Fachbereiche.Count - i)))) };
+            // A 1.60.0 (B3): eine Reihe als ein gezeichnetes Element (vorher je Fachbereich Stapel, Ring mit Text, Name, Angaben)
+            var felder = new List<FachReiheBild.Feld>();
             for (var j = i; j < Math.Min(i + jeReihe, w.Fachbereiche.Count); j++)
             {
                 var f = w.Fachbereiche[j];
                 var farbe = ListenTeil.Farben.TryGetValue(f.Name, out var pinsel) ? pinsel["Pinsel.".Length..] : "accent";
-                var ring = VerlaufRing.MitText(f.Abdeckung / 100.0, farbe, null, Geraetetexte.Ring(f, Pc), null, 74, 7);
-                SetzeRingGroessen(ring, 14);
-                ring.HorizontalAlignment = HorizontalAlignment.Center;
-                var name = Schrift.Pt(f.Kurz, 13, FontWeight.Bold);
-                var detail = Schrift.Pt(f.Detail, 11, FontWeight.Normal, "Pinsel.muted");
-                name.TextAlignment = detail.TextAlignment = TextAlignment.Center;
-                var feld = new StackPanel { Spacing = 4, Children = { ring, name, detail } };
-                Grid.SetColumn(feld, j - i);
-                reihe.Children.Add(feld);
+                felder.Add(new(Math.Max(0, Math.Min(1, f.Abdeckung / 100.0)), farbe, Geraetetexte.Ring(f, Pc), f.Kurz, f.Detail));
             }
+            var reihe = new FachReiheBild(felder);
             fach.Children.Add(reihe);
         }
         // Untertitel "Auswahl zeigt die Themen" erst mit dem Reinzoom (Weisung P1-2 3.4: nichts zusagen, was fehlt)
@@ -532,18 +564,8 @@ public sealed class DashboardSeite : UserControl
         }
         foreach (var a in w.Aktivitaeten)
         {
-            var zeile1 = Schrift.Pt(Geraetetexte.AktivitaetZeile1(a, Pc), 13, FontWeight.Normal, "Pinsel.text_dim");
-            zeile1.TextWrapping = TextWrapping.NoWrap;
-            zeile1.TextTrimming = TextTrimming.CharacterEllipsis;
-            var punkt = new Border { Width = 9, Height = 9, CornerRadius = new CornerRadius(4.5), VerticalAlignment = VerticalAlignment.Center }
-                .Farbe(Border.BackgroundProperty, ArtFarbe(a.Art));
-            var texte = new StackPanel { Spacing = 1, Children = { zeile1, Schrift.Pt(Geraetetexte.AktivitaetZeile2(a, Pc), 11, FontWeight.Normal, "Pinsel.muted") } };
-            aktiv.Children.Add(new Border
-            {
-                CornerRadius = new CornerRadius(10),
-                Padding = new Thickness(12, 8),
-                Child = Zeile(punkt, texte, 10),
-            }.Farbe(Border.BackgroundProperty, "Pinsel.card_alt"));
+            // A 1.60.0 (B3): je Aktivitaet ein gezeichnetes Element (vorher Kachel, Raster, Punkt, Stapel, zwei Texte)
+            aktiv.Children.Add(new AktivitaetBild(Geraetetexte.AktivitaetZeile1(a, Pc), Geraetetexte.AktivitaetZeile2(a, Pc), ArtFarbe(a.Art)));
         }
         var aktivKarte = Schrift.KopfKarte(DashboardTexte.AktivitaetenTitel, DashboardTexte.AktivitaetenUnter, aktiv);
 
@@ -576,9 +598,8 @@ public sealed class DashboardSeite : UserControl
             {
                 var t = themen[i];
                 var farbe = ThemenFarben[i % ThemenFarben.Length];
-                var ring = VerlaufRing.MitText(t.Prozent / 100.0, farbe, FarbenAnwenden.MischName(farbe, "text", 0.25), t.RingText, null, 46, 5);
-                SetzeRingGroessen(ring, 11);
-                feld.Children.Add(Zeile(ring, Schrift.Pt(t.Name, 13, FontWeight.Normal, "Pinsel.text_dim"), 14));
+                // A 1.60.0 (B3): je Thema ein gezeichnetes Element (vorher Raster, Ring, Text; schmal sonst ueber 160 Elemente)
+                feld.Children.Add(new ThemenZeileBild(t.Prozent / 100.0, farbe, FarbenAnwenden.MischName(farbe, "text", 0.25), t.RingText, t.Name));
             }
             themenKarten.Add(Schrift.KopfKarte(titel, unter, feld, akzent));
         }
@@ -599,49 +620,7 @@ public sealed class DashboardSeite : UserControl
     /// ThemeTimeline (Python am PC): je Thema eine Spalte mit Ring (Prozent in der Mitte), Achse mit Punkt (gefuellt ab
     /// 1 %) und Name darunter, zentriert und umbrochen.
     /// </summary>
-    private static Grid ThemenReihe(IReadOnlyList<DashboardThema> themen)
-    {
-        var reihe = new Grid { ColumnDefinitions = new ColumnDefinitions(string.Join(",", Enumerable.Repeat("*", Math.Max(1, themen.Count)))) };
-        for (var i = 0; i < themen.Count; i++)
-        {
-            var t = themen[i];
-            var farbe = ThemenFarben[i % ThemenFarben.Length];
-            var ring = VerlaufRing.MitText(t.Prozent / 100.0, farbe, FarbenAnwenden.MischName(farbe, "text", 0.25), t.RingText, null, 64, 6);
-            SetzeRingGroessen(ring, 11);
-            ring.HorizontalAlignment = HorizontalAlignment.Center;
-            // Achse: links bis zur Mitte (ausser beim ersten), rechts ab der Mitte (ausser beim letzten)
-            var achse = new Grid { ColumnDefinitions = new ColumnDefinitions("*,*"), Height = 14 };
-            if (i > 0)
-            {
-                achse.Children.Add(new Border { Height = 2, VerticalAlignment = VerticalAlignment.Center }.Farbe(Border.BackgroundProperty, "Pinsel.border_hi"));
-            }
-            if (i < themen.Count - 1)
-            {
-                var rechts = new Border { Height = 2, VerticalAlignment = VerticalAlignment.Center }.Farbe(Border.BackgroundProperty, "Pinsel.border_hi");
-                Grid.SetColumn(rechts, 1);
-                achse.Children.Add(rechts);
-            }
-            var punkt = new Ellipse
-            {
-                Width = t.Prozent > 0 ? 12 : 10,
-                Height = t.Prozent > 0 ? 12 : 10,
-                HorizontalAlignment = HorizontalAlignment.Center,
-                VerticalAlignment = VerticalAlignment.Center,
-                StrokeThickness = 2,
-            }.Farbe(Shape.FillProperty, t.Prozent > 0 ? "Pinsel." + farbe : "Pinsel.ring_bg").Farbe(Shape.StrokeProperty, "Pinsel.card");
-            Grid.SetColumnSpan(punkt, 2);
-            achse.Children.Add(punkt);
-            // Weisung P11-19 (Sammelliste 195): passt das laengste Wort nicht in die Spalte, nur diesen Namen verkleinern
-            var name = new ThemenNameText(t.Name, 11, "Pinsel.text_dim");
-            name.TextAlignment = TextAlignment.Center;
-            name.HorizontalAlignment = HorizontalAlignment.Center;
-            name.Margin = new Thickness(4, 0);
-            var spalte = new StackPanel { Spacing = 8, Children = { ring, achse, name } };
-            Grid.SetColumn(spalte, i);
-            reihe.Children.Add(spalte);
-        }
-        return reihe;
-    }
+    private static ThemenReiheBild ThemenReihe(IReadOnlyList<DashboardThema> themen) => new(themen, ThemenFarben);
 
     /// <summary>HeroPanel: Titel 22 fett, Zeile 13, rechts grosse Zahl 30 mit Unterzeile 12; ab 160 % untereinander.</summary>
     private static Border Banner(DashboardBanner banner, bool gross)
@@ -683,33 +662,10 @@ public sealed class DashboardSeite : UserControl
     private static Control Balken(string name, string wert, double prozent, string a, string b)
     {
         var anteil = (int)Math.Round(Math.Max(0, Math.Min(100, prozent)) * 10);
-        var kopf = new Grid { ColumnDefinitions = new ColumnDefinitions("*,Auto"), ColumnSpacing = 8 };
-        var wertText = Schrift.Pt(wert, 12, FontWeight.Normal, "Pinsel.muted");
-        Grid.SetColumn(wertText, 1);
-        kopf.Children.Add(Schrift.Pt(name, 13, FontWeight.Normal, "Pinsel.text_dim"));
-        kopf.Children.Add(wertText);
-        var spur = new Grid { Height = 8, ColumnDefinitions = new ColumnDefinitions($"{anteil}*,{1000 - anteil}*") };
-        var hinten = new Border { CornerRadius = new CornerRadius(4) }.Farbe(Border.BackgroundProperty, "Pinsel.ring_bg");
-        Grid.SetColumnSpan(hinten, 2);
-        spur.Children.Add(hinten);
-        if (anteil > 0)
-        {
-            spur.Children.Add(new Border { CornerRadius = new CornerRadius(4) }.Farbe(Border.BackgroundProperty, FarbenAnwenden.Paar(a, b)));
-        }
-        var feld = new StackPanel { Spacing = 6, Children = { kopf, spur } };
-        Avalonia.Automation.AutomationProperties.SetName(feld, name + " " + wert);
-        return feld;
+        return new BalkenBild(name, wert, anteil, FarbenAnwenden.Paar(a, b));
     }
 
     /// <summary>Zahl in der Mitte eines kleinen Rings: big_size wie am Handy.</summary>
-    private static void SetzeRingGroessen(Grid ring, double gross)
-    {
-        if (ring.Children[1] is StackPanel texte && texte.Children[0] is TextBlock zahl)
-        {
-            zahl.Bind(Avalonia.Controls.Documents.TextElement.FontSizeProperty, zahl.GetResourceObservable("Schrift.Normal", v => v is double d ? gross * d / Schrift.Grundgroessen["Normal"] : gross));
-        }
-    }
-
     private static Control Zeile(Control links, Control rechts, double abstand)
     {
         rechts.VerticalAlignment = VerticalAlignment.Center;
