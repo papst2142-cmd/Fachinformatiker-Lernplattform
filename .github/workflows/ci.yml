@@ -89,7 +89,7 @@ jobs:
   # ein Mac-Test keinen Rechner, nimmt ein Neustart der roten Jobs nur noch die Mac-Pakete mit (nicht Windows und Linux).
   pakete:
     # Spike D: Pakete mit Velopack (Windows-Setup, Linux-AppImage, macOS) und
-    # Update-Probe A 1.58.3 -> A 1.58.4 -> B 0.1.0, Rueckschritt muss abgelehnt werden.
+    # Update-Probe A 1.59.0 -> A 1.59.1 -> B 0.1.0, Rueckschritt muss abgelehnt werden.
     name: pakete (${{ matrix.rid }})
     # Stufe voll und ohne-mac (Welle CI schneller 2) je win-x64 und linux-x64; die Mac-Pakete der Stufe voll im Job pakete-mac
     # Phase 11 FW10 (Weisung P11-18): Intel-Mac osx-x64 mit eigenem Velopack-Kanal
@@ -145,16 +145,16 @@ jobs:
           if-no-files-found: ignore
       - uses: actions/upload-artifact@v7
         with:
-          name: paket-${{ matrix.rid }}-A-1.58.3
-          path: pakete/feed-A-1.58.3/
+          name: paket-${{ matrix.rid }}-A-1.59.0
+          path: pakete/feed-A-1.59.0/
       - uses: actions/upload-artifact@v7
         with:
-          name: updateprobe-${{ matrix.rid }}-A-1.58.4
-          path: pakete/feed-A-1.58.4/
+          name: updateprobe-${{ matrix.rid }}-A-1.59.1
+          path: pakete/feed-A-1.59.1/
       - uses: actions/upload-artifact@v7
         if: runner.os == 'Linux'
         with:
-          name: appimage-linux-x64-A-1.58.3-tar
+          name: appimage-linux-x64-A-1.59.0-tar
           path: pakete/appimage/
       # Phase 6 W1 (VE1/VE4): Release-Dateien aus dem Stand im Repo, jede Datei in der Lizenzliste
       - name: Release-Dateien bauen (ohne Hochladen)
@@ -872,10 +872,10 @@ jobs:
       - name: APK bauen
         id: apkbau
         run: dotnet publish src/Lernplattform.Android -c Release -o apk
-      # Spike D (A4b): zweite APK A 1.58.4 im selben Lauf, also mit demselben
-      # Testschluessel; auf dem S24 als Update ueber A 1.58.3 installierbar.
-      - name: Update-APK A 1.58.4 bauen
-        run: dotnet publish src/Lernplattform.Android -c Release -p:Version=1.58.4 -o apk-update
+      # Spike D (A4b): zweite APK A 1.59.1 im selben Lauf, also mit demselben
+      # Testschluessel; auf dem S24 als Update ueber A 1.59.0 installierbar.
+      - name: Update-APK A 1.59.1 bauen
+        run: dotnet publish src/Lernplattform.Android -c Release -p:Version=1.59.1 -o apk-update
       # Phase 7 W1 (Weisung P7-2, Frage 4a): Probe-APK der 3D-Stichprobe fuer Nicos S24 mit eigener
       # Kennung ...lernplattform.probe und Namen "Lernplattform Probe", Testschluessel dieses Laufs.
       - name: Probe-APK 3D-Stichprobe bauen
@@ -925,17 +925,17 @@ jobs:
             head -n 1 kennung.txt | grep -q "name='io.github.papst2142cmd.lernplattform' " || { echo "FEHLER: falsche Kennung in $a"; exit 1; }
             grep -q "^application-label:'Fachinformatiker Lernplattform'" kennung.txt || { echo "FEHLER: falscher App-Name in $a"; exit 1; }
           done
-          "$BT/aapt2" dump badging apk/*-Signed.apk | head -n 1 | grep -q "versionCode='1015803'"
-          "$BT/aapt2" dump badging apk-update/*-Signed.apk | head -n 1 | grep -q "versionCode='1015804'"
+          "$BT/aapt2" dump badging apk/*-Signed.apk | head -n 1 | grep -q "versionCode='1015900'"
+          "$BT/aapt2" dump badging apk-update/*-Signed.apk | head -n 1 | grep -q "versionCode='1015901'"
           test "$(sort -u zertifikate.txt | wc -l)" -eq 1
       - uses: actions/upload-artifact@v7
         with:
-          name: lernplattform-android-A-1.58.3
+          name: lernplattform-android-A-1.59.0
           path: apk/*-Signed.apk
           if-no-files-found: error
       - uses: actions/upload-artifact@v7
         with:
-          name: updateprobe-android-A-1.58.4
+          name: updateprobe-android-A-1.59.1
           path: apk-update/*-Signed.apk
           if-no-files-found: error
       # Phase 6 W1 (VE1/VE3/VE4, T2): Release-APK mit Testschluessel (keine Geheimnisse im CI-Lauf),

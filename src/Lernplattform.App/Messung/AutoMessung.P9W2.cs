@@ -4,6 +4,7 @@ using Avalonia.Controls;
 using Lernplattform.Core.Daten;
 using Lernplattform.Core.Diagnose;
 using Lernplattform.Core.Inhalte;
+using Lernplattform.Core.Pruefung.Echt;
 using Lernplattform.Core.Texte;
 using Lernplattform.Design;
 using Lernplattform.Programm;
@@ -92,13 +93,25 @@ public static partial class AutoMessung
                 Tp: einteilung.Anzahl(Einteilung.Projekte, Fachrichtungen.Gemeinsam) + eigene.Tp,
                 Fg: einteilung.Anzahl(Einteilung.Fachgespraech, Fachrichtungen.Gemeinsam) + eigene.Fg);
             var fachfragen = Zustand.FachfragenSicht.Count;
+            // U525 Schritt 7 (P12-846): Übungsaufgaben im Format 2026 ersetzen die alten AP1- und AP2-Szenarien. Soll der Sicht = bisher
+            // minus ersetzt; jedes alte AP2-Szenario der Fachrichtung hat genau seine Übungsaufgabe (Stelle im Lernstand), die
+            // Fachrichtung hat eigene Übungsaufgaben in Bereich 1 und 2 (statt bis Schritt 7: eigene AP2-Szenarien > 0)
+            var ap2Bisher = ae.Alle.Bisher.Ap2Szenarien.Count;
+            var uebungen = (B1: Zustand.UebungBestand.Fuer(fr, EchtSaetze.B1), B2: Zustand.UebungBestand.Fuer(fr, EchtSaetze.B2));
+            var ersetztAp2 = uebungen.B1.Concat(uebungen.B2).Select(u => Uebung2026.Stelle(u, ap2Bisher)).OfType<long>().ToHashSet();
+            var alteAp2 = ae.Alle.Ap2Szenarien.Where(e => e.Zugehoerigkeit == fr).Select(e => (long)(e.Nummer - 1)).ToHashSet();
+            var ersetztAp1 = Zustand.UebungBestand.FuerAp1(wiso: false).Concat(Zustand.UebungBestand.FuerAp1(wiso: true))
+                .Select(u => Uebung2026.Stelle(u, ap2Bisher)).OfType<long>().ToHashSet();
+            var sollAp1 = soll.Ap1 - ersetztAp1.Count;
+            var sollAp2 = alteAp2.Except(ersetztAp2).Count();
             Messwerte.Notiere(string.Create(inv,
-                $"Sicht {name}: {ae.Karteikarten.Count} Karteikarten (Soll {soll.Karten}, davon {name} {eigene.Karten}), {ae.Quizfragen.Count} Pruefungsfragen (Soll {soll.Quiz}, davon {name} {eigene.Quiz}), {ae.Ap1Szenarien.Count} AP1-Szenarien (Soll {soll.Ap1}), {ae.Ap2Szenarien.Count} AP2-Szenarien (davon {name} {eigene.Ap2}), {ae.Testprojekte.Count} Testprojekte (Soll {soll.Tp}), {fachfragen} Fragen fuers Fachgespraech (Soll {soll.Fg}, davon {name} {eigene.Fg}), {ae.ThemenReihenfolge.Count} Themen"));
-            if (ae.Karteikarten.Count != soll.Karten || ae.Quizfragen.Count != soll.Quiz || ae.Ap1Szenarien.Count != soll.Ap1
-                || ae.Ap2Szenarien.Count != eigene.Ap2 || ae.Testprojekte.Count != soll.Tp || fachfragen != soll.Fg || soll.Karten == 0
-                || eigene.Karten == 0 || eigene.Quiz == 0 || eigene.Ap2 == 0)
+                $"Sicht {name}: {ae.Karteikarten.Count} Karteikarten (Soll {soll.Karten}, davon {name} {eigene.Karten}), {ae.Quizfragen.Count} Pruefungsfragen (Soll {soll.Quiz}, davon {name} {eigene.Quiz}), {ae.Ap1Szenarien.Count} AP1-Szenarien (Soll {sollAp1} = {soll.Ap1} bisher minus {ersetztAp1.Count} ersetzt), {ae.Ap2Szenarien.Count} AP2-Szenarien (davon {name} {eigene.Ap2}, Soll {sollAp2} = {alteAp2.Count} minus {ersetztAp2.Count} ersetzt), {uebungen.B1.Count} + {uebungen.B2.Count} Übungsaufgaben Bereich 1 und 2, {ae.Testprojekte.Count} Testprojekte (Soll {soll.Tp}), {fachfragen} Fragen fuers Fachgespraech (Soll {soll.Fg}, davon {name} {eigene.Fg}), {ae.ThemenReihenfolge.Count} Themen"));
+            if (ae.Karteikarten.Count != soll.Karten || ae.Quizfragen.Count != soll.Quiz || ae.Ap1Szenarien.Count != sollAp1
+                || ae.Ap2Szenarien.Count != eigene.Ap2 || eigene.Ap2 != sollAp2 || !ersetztAp2.IsSubsetOf(alteAp2)
+                || ae.Testprojekte.Count != soll.Tp || fachfragen != soll.Fg || soll.Karten == 0
+                || eigene.Karten == 0 || eigene.Quiz == 0 || eigene.Ap2 + uebungen.B1.Count == 0 || eigene.Ap2 + uebungen.B2.Count == 0)
             {
-                Fund("Sicht " + name + ": Zahlen weichen von einteilung_bisher.json und den eigenen Inhalten ab");
+                Fund("Sicht " + name + ": Zahlen weichen von einteilung_bisher.json, den eigenen Inhalten und den Übungsaufgaben ab");
             }
 
             // 3a. Karteikarten und Pruefungstrainer der Fachrichtung: erstes Oeffnen in der neuen Sicht bis zum Bild (streng);

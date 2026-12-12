@@ -1,24 +1,23 @@
-Mehrere Korrekturen der neuen Darstellung des Spiels. Diese Version enthält auch die Korrektur aus A 1.58.2, die nicht eigens veröffentlicht wurde.
+Neue Übungsaufgaben im Format der Prüfung 2026 für alle Fachrichtungen und die Probeklausur je Prüfungsbereich.
 
-- Aus A 1.58.2: Schaute man mit der Kamera weit von der Spielfigur weg (zum Beispiel neben die Weihnachtsbahn), lag unter Wiesen, Wegen und Straßen der noch nicht geladenen Stadtteile eine graue Fläche. Jetzt zeigt die neue Darstellung dort den Boden der Jahreszeit, bis der Stadtteil geladen ist.
-- Fest-Gestalten: Auf der Grafikstufe Niedrig waren bisher nur halb so viele Fest-Gestalten unterwegs, zum Beispiel fehlte beim Weihnachtsmann ein Teil der Geschenke. Jetzt sind auf jeder Stufe alle Fest-Gestalten vollständig zu sehen; nur die Autos bleiben auf Niedrig halbiert. Das gilt im bisherigen Spiel und in der neuen Darstellung.
-- Parks liegen in der neuen Darstellung genau auf dem Boden und haben keine sichtbare Kante mehr. Im bisherigen Spiel liegt die Parkfläche flach knapp über dem Boden, ohne Seitenwände.
-- Steht man hinter einer Hauswand, wird sie in der neuen Darstellung in einem gröberen, ruhigeren Muster durchsichtig, und das Spiel läuft dabei flüssiger.
-- Der Zug zeigt in der neuen Darstellung keine flackernden Streifen mehr an den Wagen.
-- Im Problembericht (Optionen, Diagnose) lässt sich ein sehr langer Bericht jetzt ohne Wartezeit öffnen und flüssig rollen.
+- Die Übungsaufgaben für die Abschlussprüfung Teil 1 und Teil 2 (Systemintegration, Anwendungsentwicklung, Daten- und Prozessanalyse, Digitale Vernetzung) sind neu geschrieben: 1.656 Aufgaben mit Punkten je Teilaufgabe, Anlagen und Musterlösung, so aufgebaut wie die Aufgaben der Prüfung 2026.
+- Eine Übungsaufgabe bearbeitest du ohne Uhr und ohne Note. Mit „Auswerten“ siehst du deine Punkte, den Zwischenstand und die Musterlösung; die Liste zeigt, wann und mit wie vielen Punkten du eine Aufgabe zuletzt bearbeitet hast.
+- Neu ist die Probeklausur je Prüfungsbereich: 90 Minuten, 4 Aufgaben mit zusammen genau 100 Punkten, Bewertung wie in der Prüfung, aber ohne Note. Die Aufgaben werden zufällig gewählt; keine Aufgabe kommt in mehr als einem Drittel der Probeklausuren vor.
+- Die bisherigen Übungsaufgaben ohne Punkte sind durch die neuen ersetzt. Was du dort schon bearbeitet hast, bleibt unter „Bisher bearbeitet (alte Form)“ sichtbar.
+- Die Lerninhalte der Fachrichtungen kommen als neue Inhaltspakete; sie brauchen diese Version.
 - Lernstand und Spielstände bleiben erhalten.
 
 ### Herunterladen
 
-**Fachinformatiker Lernplattform A 1.58.3**: privates Lernprogramm für die Ausbildung Fachinformatiker/in (Alphaversion „A“). Copyright Nico H, alle Rechte vorbehalten (siehe `LICENSE.txt`).
+**Fachinformatiker Lernplattform A 1.59.0**: privates Lernprogramm für die Ausbildung Fachinformatiker/in (Alphaversion „A“). Copyright Nico H, alle Rechte vorbehalten (siehe `LICENSE.txt`).
 
 ## Welche Datei für welches Gerät?
 
 - **Windows:** `Fachinformatiker-Lernplattform-win-Setup.exe` herunterladen und starten. Das Programm ist nicht digital signiert. Erscheint „Der Computer wurde durch Windows geschützt“, auf „Weitere Informationen“ und dann „Trotzdem ausführen“ klicken.
-- **Linux:** `Fachinformatiker-Lernplattform-A-1.58.3-AppImage.tar.gz` herunterladen und entpacken, dann `Fachinformatiker-Lernplattform.AppImage` doppelklicken. Die einzelne Datei `Fachinformatiker-Lernplattform.AppImage` braucht das Update im Programm; lädst du sie direkt, fehlt ihr das Recht „Als Programm ausführen“.
-- **Android** (64-Bit, arm64-v8a): `Fachinformatiker-Lernplattform-A-1.58.3-android-arm64.apk` am Handy herunterladen und öffnen. Android fragt, ob der Browser Apps installieren darf.
-- **macOS mit Apple-Chip (M1 bis M4):** `Fachinformatiker-Lernplattform-A-1.58.3-osx-arm64.pkg`. Nicht signiert: nach dem ersten Öffnen unter „Systemeinstellungen“ → „Datenschutz & Sicherheit“ „Dennoch öffnen“ wählen. Neue Versionen kommen danach über das Update im Programm („Optionen“ → „Updates“).
-- **macOS mit Intel-Prozessor (macOS 14 oder neuer):** `Fachinformatiker-Lernplattform-A-1.58.3-osx-x64.pkg`. Nicht signiert: nach dem ersten Öffnen unter „Systemeinstellungen“ → „Datenschutz & Sicherheit“ „Dennoch öffnen“ wählen. Neue Versionen kommen danach über das Update im Programm („Optionen“ → „Updates“).
+- **Linux:** `Fachinformatiker-Lernplattform-A-1.59.0-AppImage.tar.gz` herunterladen und entpacken, dann `Fachinformatiker-Lernplattform.AppImage` doppelklicken. Die einzelne Datei `Fachinformatiker-Lernplattform.AppImage` braucht das Update im Programm; lädst du sie direkt, fehlt ihr das Recht „Als Programm ausführen“.
+- **Android** (64-Bit, arm64-v8a): `Fachinformatiker-Lernplattform-A-1.59.0-android-arm64.apk` am Handy herunterladen und öffnen. Android fragt, ob der Browser Apps installieren darf.
+- **macOS mit Apple-Chip (M1 bis M4):** `Fachinformatiker-Lernplattform-A-1.59.0-osx-arm64.pkg`. Nicht signiert: nach dem ersten Öffnen unter „Systemeinstellungen“ → „Datenschutz & Sicherheit“ „Dennoch öffnen“ wählen. Neue Versionen kommen danach über das Update im Programm („Optionen“ → „Updates“).
+- **macOS mit Intel-Prozessor (macOS 14 oder neuer):** `Fachinformatiker-Lernplattform-A-1.59.0-osx-x64.pkg`. Nicht signiert: nach dem ersten Öffnen unter „Systemeinstellungen“ → „Datenschutz & Sicherheit“ „Dennoch öffnen“ wählen. Neue Versionen kommen danach über das Update im Programm („Optionen“ → „Updates“).
 - Die übrigen Dateien (`.nupkg`, `RELEASES…`, `releases.*.json`) braucht das Update im Programm. Lizenzen der Fremdbestandteile: `THIRD_PARTY_NOTICES.txt` (Übersicht) und `THIRD_PARTY_LICENSES.txt` (volle Texte).
 
 ## Prüfsummen (SHA-256)

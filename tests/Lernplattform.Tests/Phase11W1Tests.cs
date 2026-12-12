@@ -20,10 +20,7 @@ namespace Lernplattform.Tests;
 /// </summary>
 public class Phase11W1Tests
 {
-    private static readonly string Lernen = Path.Combine(Pfade.Wurzel, "inhalte_csharp", "lernen");
-
-    private static Lerninhalte Echt() => Lerninhalte.MitLernen(Lerninhalte.Laden(Pfade.Inhalte),
-        name => Path.Combine(Lernen, name + ".json") is var pfad && File.Exists(pfad) ? File.ReadAllBytes(pfad) : null);
+    private static Lerninhalte Echt() => Lerninhalte.MitLernen(Lerninhalte.Laden(Pfade.Inhalte), U525Vorher.Lesen);   // U525: Stand vor dem Einmischen (U525Vorher)
 
     private static readonly string[] Fachrichtungen = ["si", "ae", "dpa", "dv"];
 

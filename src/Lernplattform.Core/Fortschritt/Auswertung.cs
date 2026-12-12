@@ -109,12 +109,14 @@ public sealed class Auswertung
         // exams (neueste zuerst) und latest_weak
         var pruefungen = new List<PruefungZeile>();
         var erste = (Daten: (JsonNode?)null, Art: (object?)null, Zeit: (object?)null, Da: false);
+        // U525 U0: Übungsaufgaben im Format 2026 (eigene Art) sind keine Pruefung und stehen nicht in dieser Liste
         foreach (var z in db.Abfrage("SELECT timestamp, art, punkte, note, dauer, daten, uid"
-                     + " FROM pruefungen ORDER BY timestamp DESC, id DESC") ?? [])
+                     + " FROM pruefungen WHERE art IS NOT '" + Lernplattform.Core.Pruefung.Echt.Uebung2026.Art + "' ORDER BY timestamp DESC, id DESC") ?? [])
         {
             var art = PyText.Str(z[1]);
             var bekannt = PruefungName(z[1]);
-            if (bekannt is { } bk && !Lernplattform.Core.Pruefung.Echt.EchtArten.IstEcht(art))
+            // P12-802: die Probeklausur 2026 ist keine alte Form (eigener Name, ohne Note, nicht im Gesamtergebnis)
+            if (bekannt is { } bk && !Lernplattform.Core.Pruefung.Echt.EchtArten.IstEcht(art) && !Lernplattform.Core.Pruefung.Echt.Probe2026.IstProbe(art))
             {
                 // Pruefung 2026 (Weisung L-18, Entwurf L-07): Probeklausur vor dem Format 2026 heisst „alte Form“ (offen beim Update:
                 // „alte Form – abgebrochen“); sie bleibt in der Liste, zaehlt aber nicht mehr ins Gesamtergebnis

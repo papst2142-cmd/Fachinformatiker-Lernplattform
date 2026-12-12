@@ -24,6 +24,8 @@
   <!-- Welle A 1.18.0 (L0, Weisung P12-424): alte Fragetexte nur fuer das Umschreiben des Lernstands beim Start (AlteFragetexte.cs) -->
   <ItemGroup>
     <EmbeddedResource Include="Daten/alte_fragetexte.json" LogicalName="Lernplattform.Core.Daten.alte_fragetexte.json" />
+    <EmbeddedResource Include="Pruefung/Echt/UebungProbe.json" LogicalName="Lernplattform.Core.Pruefung.Echt.UebungProbe.json" />
+    <EmbeddedResource Include="Pruefung/Echt/UebungProbeAp1.json" LogicalName="Lernplattform.Core.Pruefung.Echt.UebungProbeAp1.json" />
   </ItemGroup>
   <ItemGroup>
     <InternalsVisibleTo Include="Lernplattform.Tests" />

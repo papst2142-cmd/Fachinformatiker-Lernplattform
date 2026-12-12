@@ -59,6 +59,11 @@ public static partial class InhaltePruefung
             for (var k = 0; k < neue.Count; k++)
             {
                 var eintrag = neue[k];
+                // U525 (P12-819): ein Platzhalter "entfernt" haelt nur die Stelle und wird nicht geprueft (wie pruefe_lerninhalte.py)
+                if (eintrag.Entfernt)
+                {
+                    continue;
+                }
                 // Phase 11 FW5b: Nummer = Stelle in der Datei + 1 (ein ausgeschlossener Eintrag fehlt, die anderen behalten ihre)
                 var wo = $"lernen/{datei}.json Nr. {eintrag.Nummer - alteListe.Count}";
                 // Phase 10 W2 (Sammelliste 173): ein Text statt einer Liste wird als solcher gemeldet, die weiteren

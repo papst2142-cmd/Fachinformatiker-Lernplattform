@@ -36,7 +36,8 @@ public static class EchtArten
     /// ist die Pruefung, darum ohne Zusatz; WiSo 2026 (<see cref="WisoArt"/>) wie der Bereich WiSo.
     /// </summary>
     public static (string Name, string Kurz)? Namen(string? art) => Bereich(art) is { } b ? (b.Name, b.Kurz)
-        : art == WisoArt && Fachrichtung.Alle[0].Bereich("wiso") is var w ? (w.Name, w.Kurz) : null;
+        : art == WisoArt && Fachrichtung.Alle[0].Bereich("wiso") is var w ? (w.Name, w.Kurz)
+        : Probe2026.IstProbe(art) ? (Texte.Pruefungsteile.ProbeklausurZeile, Texte.Pruefungsteile.ProbeklausurZeile) : null;   // P12-802
 
     /// <summary>WiSo im Format 2026 (gleich <c>WisoLader.Art</c>).</summary>
     public const string WisoArt = Praefix + "wiso";
@@ -49,8 +50,8 @@ public static class EchtArten
     public static List<KlausurEintrag> Gesamt(IEnumerable<KlausurEintrag> verlauf) =>
         [.. verlauf.Where(e => IstEcht(e.Art)).Select(e => e with { Art = e.Art![Praefix.Length..] })];
 
-    /// <summary>Alte Form (Probeklausur vor dem Format 2026)? Fehlende Art zaehlt nicht dazu.</summary>
-    public static bool AlteForm(KlausurEintrag eintrag) => eintrag.Art is not null && !IstEcht(eintrag.Art);
+    /// <summary>Alte Form (Probeklausur vor dem Format 2026)? Fehlende Art und die Probeklausur 2026 (P12-802) zaehlen nicht dazu.</summary>
+    public static bool AlteForm(KlausurEintrag eintrag) => eintrag.Art is not null && !IstEcht(eintrag.Art) && !Probe2026.IstProbe(eintrag.Art);
 
     /// <summary>Alte Form, beim Update offen und als „abgebrochen“ gebucht (Daten mit „abgebrochen“).</summary>
     public static bool Abgebrochen(KlausurEintrag eintrag) => eintrag.Daten is JsonObject d && d["abgebrochen"] is not null;
@@ -72,23 +73,26 @@ public sealed record EchtSchritt(EchtAnsicht Ansicht, string? HinweisTitel = nul
 /// Die laufende Pruefung im echten Format dieses Geraets in einstellungen.json unter einem eigenen Schluessel
 /// "laufende_pruefung_echt" (die heutige Klausur liest "laufende_pruefung" und wuerde eine fremde Art dort als
 /// "keine Pruefung" sehen und beim Start ueberschreiben). Schreiben nur ueber den uebergebenen Weg
-/// (Einstellungen.Aendern).
+/// (Einstellungen.Aendern). U525 U0: mit <paramref name="ablage"/> = <see cref="Uebung2026.Ablage"/> die laufende Übungsaufgabe
+/// (Art <see cref="Uebung2026.Art"/>), getrennt von der laufenden Pruefung.
 /// </summary>
-public sealed class EchtAblage(Func<JsonObject> laden, Func<Action<JsonObject>, bool> aendern)
+public sealed class EchtAblage(Func<JsonObject> laden, Func<Action<JsonObject>, bool> aendern, string ablage = EchtAblage.Schluessel)
 {
     public const string Schluessel = "laufende_pruefung_echt";
     public const string KennungSchluessel = "kennung";
 
-    public JsonObject? Laden() => laden()[Schluessel] is JsonObject gespeichert && EchtArten.IstEcht(Json.Text(gespeichert["art"]))
+    public JsonObject? Laden() => laden()[ablage] is JsonObject gespeichert
+        && (ablage == Uebung2026.Ablage ? Uebung2026.IstUebung(Json.Text(gespeichert["art"]))
+            : EchtArten.IstEcht(Json.Text(gespeichert["art"])) || Probe2026.IstProbe(Json.Text(gespeichert["art"])))
         ? gespeichert.DeepClone().AsObject() : null;
 
     public bool Speichern(JsonObject zustand)
     {
         var kopie = zustand.DeepClone();
-        return aendern(werte => werte[Schluessel] = kopie);
+        return aendern(werte => werte[ablage] = kopie);
     }
 
-    public bool Loeschen() => aendern(werte => werte.Remove(Schluessel));
+    public bool Loeschen() => aendern(werte => werte.Remove(ablage));
 }
 
 /// <summary>
@@ -250,9 +254,10 @@ public sealed class EchtAblauf(Func<EchtBestand> bestand, EchtAblage ablage, Fun
         var stand = Json.Zahl(Zustand[FassungSchluessel]) is { } gespeichert ? (int)gespeichert : 1;
         if (Bestand.IstGeloescht(Json.Text(Zustand["satz"]), stand))
         {
+            var hinweisEntfernt = Probe2026.IstProbe(Art) ? EchtTexte.ProbeEntfernt : EchtTexte.SatzEntfernt;
             ablage.Loeschen();
             Zustand = null;
-            return new(EchtAnsicht.Auswahl, KartenTexte.HinweisTitel, EchtTexte.SatzEntfernt);
+            return new(EchtAnsicht.Auswahl, KartenTexte.HinweisTitel, hinweisEntfernt);
         }
         if (Satz is null)
         {
@@ -271,7 +276,8 @@ public sealed class EchtAblauf(Func<EchtBestand> bestand, EchtAblage ablage, Fun
         var hinweis = ersetzt ? EchtTexte.SatzErsetzt : neuGefasst ? EchtTexte.TeilNeuGefasst : null;
         if (ImLauf)
         {
-            return Rest <= 0 ? Abgeben(auto: true)
+            // U525 U0: eine Übungsaufgabe hat keine Uhr (nie von selbst abgegeben)
+            return Rest <= 0 && !Uebung2026.IstUebung(Art) ? Abgeben(auto: true)
                 : hinweis is not null ? new(EchtAnsicht.Lauf, KartenTexte.HinweisTitel, hinweis) : new(EchtAnsicht.Lauf);
         }
         return hinweis is not null ? new(EchtAnsicht.Bewertung, KartenTexte.HinweisTitel, hinweis) : new(EchtAnsicht.Bewertung);
@@ -386,6 +392,14 @@ public sealed class EchtAblauf(Func<EchtBestand> bestand, EchtAblage ablage, Fun
             return new(EchtAnsicht.Bewertung, KartenTexte.HinweisTitel, TrainerTexte.NichtGespeichert);
         }
         var ergebnis = EchtBewertung.Auswerten(satz, Zustand!);
+        if (Uebung2026.IstUebung(art))
+        {
+            ergebnis = ergebnis with { Note = "" };      // U525 U0: Übungsaufgabe ohne Note (Nico 4a: nur Punkte)
+        }
+        else if (Probe2026.IstProbe(art))
+        {
+            ergebnis = Probe2026.Ergebnis(satz, ergebnis);      // P12-802: ohne Note, jede Aufgabe mit Kennung und Punkten
+        }
         if (Json.Text(Zustand![EchtAblage.KennungSchluessel]) is not { Length: > 0 } kennung)
         {
             kennung = LernstandSchreiber.NeueKennung();
@@ -418,7 +432,7 @@ public sealed class EchtAblauf(Func<EchtBestand> bestand, EchtAblage ablage, Fun
         return Beschriftungen.Einsetzen(PruefungTexte.TeileBearbeitet, alle.Count(b => b), alle.Count);
     }
 
-    /// <summary>Zwischenstand der Bewertung "x von 100 Punkten".</summary>
+    /// <summary>Zwischenstand der Bewertung "x von 100 Punkten" (Übungsaufgabe: von ihren Punkten).</summary>
     public string Zwischenstand()
     {
         if (Zustand is not { } z || Satz is not { } satz)
@@ -426,6 +440,7 @@ public sealed class EchtAblauf(Func<EchtBestand> bestand, EchtAblage ablage, Fun
             return "";
         }
         var punkte = satz.Aufgaben.Select((a, n) => a.Teile.Sum(t => EchtBewertung.Teil(z, n + 1, t).Erreicht)).Sum();
-        return Beschriftungen.Einsetzen(EchtTexte.Zwischenstand, punkte);
+        return Uebung2026.IstUebung(Art) || Probe2026.IstProbe(Art) ? Beschriftungen.Einsetzen(EchtTexte.ZwischenstandUebung, punkte, satz.Aufgaben.Sum(a => a.Punkte))
+            : Beschriftungen.Einsetzen(EchtTexte.Zwischenstand, punkte);
     }
 }

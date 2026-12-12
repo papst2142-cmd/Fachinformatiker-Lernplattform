@@ -316,8 +316,10 @@ public static partial class Paket
         }
         if (art == ArtLernen)
         {
-            // Schluessel = gepruefte Pruefsummen der zwei Dateien: Lesen und „nur angehaengt“ rechnen je Inhalt nur einmal
-            var schluessel = fachrichtung + ":" + stand + ":" + angaben[FachrichtungsPaket.LernenDatei].Item1 + angaben[FachrichtungsPaket.SaetzeDatei].Item1;
+            // Schluessel = gepruefte Pruefsummen der zwei Dateien: Lesen und „nur angehaengt“ rechnen je Inhalt nur einmal; U525 Schritt 7:
+            // dazu die Pruefsumme von uebungen_2026.json (falls da), deren Ladepruefung ein bekanntes Paket seither auch auslaesst
+            var schluessel = fachrichtung + ":" + stand + ":" + angaben[FachrichtungsPaket.LernenDatei].Item1 + angaben[FachrichtungsPaket.SaetzeDatei].Item1
+                + (angaben.TryGetValue(Pruefung.Echt.Uebung2026.PaketDatei, out var uebungen) ? ":" + uebungen.Item1 : "");
             var bekannt = merker?.Bekannt(schluessel) == true;
             if (!bekannt)
             {

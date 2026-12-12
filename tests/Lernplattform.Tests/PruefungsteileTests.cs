@@ -14,8 +14,7 @@ namespace Lernplattform.Tests;
 public class PruefungsteileTests
 {
     private static readonly Lazy<Lerninhalte> Alle = new(() => Lerninhalte.MitLernen(Lerninhalte.Laden(Pfade.Inhalte),
-        new LernenOrdner(n => Path.Combine(Pfade.Wurzel, "inhalte_csharp", "lernen", n + ".json") is var pfad && File.Exists(pfad) ? File.ReadAllBytes(pfad) : null),
-        null));
+        new LernenOrdner(U525Vorher.Lesen), null));   // U525: Stand vor dem Einmischen (U525Vorher)
 
     /// <summary>Deckblatt der IHK (FIAusbV 2020): Teil 1, Bereich 1, Bereich 2, WiSo je Fachrichtung.</summary>
     public static TheoryData<string, string, string, string, string> Deckblatt => new()
@@ -201,6 +200,31 @@ public class PruefungsteileTests
         Assert.Equal(sicht.Ap1Szenarien.Select(s => s.Nummer).Order(), teil1.Union(unterWiso).Order());
         // Stand: ein bearbeitetes Szenario aus beiden Bereichen zaehlt im Lernstand einmal (Nummer), in jeder Bereich-Zeile einmal
         Assert.Equal(eins.Count + zwei.Count - beide, sicht.Ap2Szenarien.Count);
+    }
+
+    /// <summary>
+    /// U525 Schritt 7 (Einmischen P12-846, Fund des Start-Tests „suche-ap1-wiso“): nach dem Einmischen bietet keine Sicht mehr alte
+    /// AP1-Szenarien an, auch nicht unter WiSo (vorher zeigte WiSo die ersetzten, entfernten AP1-Szenarien weiter, und die 50 neuen
+    /// WiSo-Übungsaufgaben blieben verdeckt). Gegenprobe: der Stand vor dem Einmischen (U525Vorher) zeigt unter WiSo die 50 alten.
+    /// </summary>
+    [Theory]
+    [InlineData("si")]
+    [InlineData("ae")]
+    [InlineData("dpa")]
+    [InlineData("dv")]
+    public void NachDemEinmischen_WisoOhneAlteAp1Szenarien_GegenprobeVorher50(string fr)
+    {
+        var lernen = Path.Combine(Pfade.Wurzel, "inhalte_csharp", "lernen");
+        var heute = Lerninhalte.MitLernen(Lerninhalte.Laden(Pfade.Inhalte),
+            new LernenOrdner(n => File.Exists(Path.Combine(lernen, n + ".json")) ? File.ReadAllBytes(Path.Combine(lernen, n + ".json")) : null), null);
+        int Wiso(Lerninhalte alle)
+        {
+            var sicht = alle.Fuer(fr);
+            return TeilUeben.WisoAp1Szenarien(sicht, new KlausurInhalte(sicht), Fachrichtung.Nach(fr)).Count;
+        }
+        Assert.Empty(heute.Fuer(fr).Ap1Szenarien);
+        Assert.Equal(0, Wiso(heute));
+        Assert.Equal(50, Wiso(Alle.Value));
     }
 
     [Fact]

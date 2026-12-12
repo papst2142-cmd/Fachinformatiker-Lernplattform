@@ -27,9 +27,10 @@ public sealed class FachrichtungsPaketTests : IDisposable
     /// seit A 1.20.0 (Weisung P12-446) A 1.20.0 (FIAE Stand 5 mit dem Schreibtischtest braucht sie);
     /// seit A 1.24.0 (Weisung P12-477) A 1.24.0 (FIDP Stand 3 mit den neuen Pruefungsaufgaben braucht sie);
     /// seit A 1.25.0 A 1.25.0 (FIDV Stand 3 ebenso); seit A 1.26.0 A 1.26.0 (FIAE Stand 6 ebenso);
-    /// seit Weisung P12-510 A 1.34.0 (FIAE Stand 7 mit dem Abschnitt spiel braucht sie).
+    /// seit Weisung P12-510 A 1.34.0 (FIAE Stand 7 mit dem Abschnitt spiel braucht sie);
+    /// seit Weisung P12-846 A 1.59.0 (U525: Stand si 3, ae 9, dpa 6, dv 6 mit den Uebungsaufgaben 2026 brauchen sie).
     /// </summary>
-    private const string App = "A 1.54.0";
+    private const string App = "A 1.59.0";
 
     /// <summary>
     /// A 1.8.0: Stand und braucht_app des echten Pakets je Fachrichtung, gleich paket_bauen.LERNEN_TESTDATEIEN (FIAE Stand 2 mit
@@ -47,10 +48,10 @@ public sealed class FachrichtungsPaketTests : IDisposable
     /// </summary>
     private static (long Stand, string Braucht) Echtes(string fr) => fr switch
     {
-        "ae" => (8, "A 1.54.0"),
-        "dpa" => (5, "A 1.54.0"),
-        "dv" => (5, "A 1.54.0"),
-        "si" => (2, "A 1.54.0"),
+        "ae" => (9, "A 1.59.0"),
+        "dpa" => (6, "A 1.59.0"),
+        "dv" => (6, "A 1.59.0"),
+        "si" => (3, "A 1.59.0"),
         _ => (2, "A 1.18.0"),
     };
 
@@ -407,12 +408,14 @@ public sealed class FachrichtungsPaketTests : IDisposable
     public async Task A3_Lernstand_Bytegleich_BeiLadenEntfernenFehler_RuhenUndZurueck()
     {
         var bisher = Lerninhalte.Laden(Pfade.Inhalte);
-        var ae = Laden(RepoOrdner.Value, ["si", "ae"]).Ap2SzenarienFuer("ae");
+        // U525 (P12-819): die alten AP2-Uebungsaufgaben FIAE sind ersetzt (Platzhalter "entfernt", nie sichtbar); die Probe nimmt
+        // deshalb ein FIAE-Testprojekt (gleiche Regel: Stelle im Lernstand, nur mit dem Paket sichtbar)
+        var ae = Laden(RepoOrdner.Value, ["si", "ae"]).Alle.Testprojekte.Where(e => e.Zugehoerigkeit == "ae" && !e.Entfernt).ToList();
         var pfad = Path.Combine(_tmp, "lernplattform.db");
         var szenario = ae[3];
         {
             var lernstand = new Lernstand(pfad);
-            Assert.True(lernstand.Schreiben("INSERT INTO scenario_events (timestamp, scenario_index, title, theme, correct) VALUES ($z, $i, $t, 'x', 1)",
+            Assert.True(lernstand.Schreiben("INSERT INTO project_events (timestamp, project_index, title, category, correct) VALUES ($z, $i, $t, 'x', 1)",
                 ("$z", "2026-11-18T09:00:00"), ("$i", (long)(szenario.Nummer - 1)), ("$t", szenario.Titel ?? "")));
         }
         var vorher = Sha(File.ReadAllBytes(pfad));
@@ -427,7 +430,7 @@ public sealed class FachrichtungsPaketTests : IDisposable
         {
             var lernstand = new Lernstand(pfad);
             var ohne = Lerninhalte.MitLernen(bisher, ohneOrdner, ["si", "ae"]);
-            Assert.DoesNotContain(ohne.Fuer("ae").Ap2Szenarien, e => e.Nummer == szenario.Nummer);
+            Assert.DoesNotContain(ohne.Fuer("ae").Testprojekte, e => e.Nummer == szenario.Nummer);
             Assert.Equal(["ae"], FachrichtungsPaket.FehlenNachAbgleich(lernstand, ohne, ohneOrdner, "si"));
             Assert.Empty(Bereinigung.Suchen(lernstand, ohne));
         }
@@ -442,7 +445,7 @@ public sealed class FachrichtungsPaketTests : IDisposable
         {
             var lernstand = new Lernstand(pfad);
             var mit = Lerninhalte.MitLernen(bisher, mitOrdner, ["si", "ae"]);
-            Assert.Contains(mit.Fuer("ae").Ap2Szenarien, e => e.Nummer == szenario.Nummer && e.Titel == szenario.Titel);
+            Assert.Contains(mit.Fuer("ae").Testprojekte, e => e.Nummer == szenario.Nummer && e.Titel == szenario.Titel);
             Assert.Empty(FachrichtungsPaket.FehlenNachAbgleich(lernstand, mit, mitOrdner, "ae"));
         }
         Assert.True(v.Entfernen("lernen_ae"));

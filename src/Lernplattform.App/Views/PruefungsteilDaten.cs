@@ -14,7 +14,15 @@ namespace Lernplattform.Views;
 public static class PruefungsteilDaten
 {
     public sealed record Daten(Fachrichtung Fachrichtung, IReadOnlyDictionary<string, TeilInhalte> Teile,
-        IReadOnlyDictionary<string, IReadOnlyList<EchtSatz>> Saetze, int Testprojekte);
+        IReadOnlyDictionary<string, IReadOnlyList<EchtSatz>> Saetze, int Testprojekte)
+    {
+        /// <summary>U525 U0: Übungsaufgaben im Format 2026 je Teil (b1, b2; sonst leer).</summary>
+        public IReadOnlyDictionary<string, IReadOnlyList<Uebungsaufgabe>> Uebungen { get; init; } =
+            new Dictionary<string, IReadOnlyList<Uebungsaufgabe>>(StringComparer.Ordinal);
+
+        /// <summary>Zahl der bisherigen AP2-Szenarien (Lernstand-Stelle einer alten Übungsaufgabe = diese Zahl + Stelle in der Datei).</summary>
+        public int Ap2Bisher { get; init; }
+    }
 
     private static readonly Dictionary<string, Task<Daten?>> Gemerkt = new(StringComparer.Ordinal);
     private static readonly Lock Sperre = new();
@@ -58,13 +66,28 @@ public static class PruefungsteilDaten
             var klausur = new KlausurInhalte(inhalte);
             var teile = new Dictionary<string, TeilInhalte>(StringComparer.Ordinal);
             var saetze = new Dictionary<string, IReadOnlyList<EchtSatz>>(StringComparer.Ordinal);
+            var uebungen = new Dictionary<string, IReadOnlyList<Uebungsaufgabe>>(StringComparer.Ordinal);
+            // U525 (Lauf 1578): nur die Teile dieser Fachrichtung und AP1 (gleich geprueft), nicht alle neun Dateien
+            var uebungBestand = Zustand.UebungSicht(fachrichtung.Id);
             foreach (var seite in Pruefungsteile.ReiterSeiten)
             {
                 var rolle = Pruefungsteile.Rolle(seite);
                 teile[seite] = TeilUeben.Inhalte(inhalte, gewicht, klausur, fachrichtung, rolle);
                 saetze[seite] = rolle == Pruefungsteile.Wiso ? [] : Zustand.EchtBestand.Fuer(rolle, fachrichtung.Id);
+                // P12-764: FISI ueber die Fachrichtung "si"; AP1 auf der Seite AP1, die AP1-Aufgaben zur WiSo im Teil WiSo
+                uebungen[seite] = rolle switch
+                {
+                    EchtSaetze.B1 or EchtSaetze.B2 => uebungBestand.Fuer(fachrichtung.Id, rolle),
+                    EchtSaetze.Ap1 => uebungBestand.FuerAp1(wiso: false),
+                    Pruefungsteile.Wiso => uebungBestand.FuerAp1(wiso: true),
+                    _ => [],
+                };
             }
-            return new Daten(fachrichtung, teile, saetze, inhalte.Testprojekte.Count);
+            return new Daten(fachrichtung, teile, saetze, inhalte.Testprojekte.Count)
+            {
+                Uebungen = uebungen,
+                Ap2Bisher = inhalte.Alle.Bisher.Ap2Szenarien.Count,
+            };
         }
         catch (Exception fehler)
         {

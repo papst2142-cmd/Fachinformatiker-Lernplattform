@@ -67,7 +67,7 @@ internal static class L0Vorher
     /// </summary>
     public static Func<string, byte[]?> OrdnerVorP477()
     {
-        var heute = LerninhalteTests.Ordner(Lernen);
+        var heute = U525Vorher.Lesen;   // U525: alle Vor-Staende liegen auch vor dem Einmischen
         return name => AnzahlVorP477.ContainsKey(name) ? NachL0(name) : heute(name);
     }
 
@@ -85,9 +85,9 @@ internal static class L0Vorher
     /// <summary>A 1.25.0: Lesefunktion wie <see cref="OrdnerVorP477"/>, aber Stand A 1.24.0 (ohne die FIDV-Pruefungsaufgaben).</summary>
     public static Func<string, byte[]?> OrdnerVorFidv()
     {
-        var heute = LerninhalteTests.Ordner(Lernen);
+        var heute = U525Vorher.Lesen;   // U525: alle Vor-Staende liegen auch vor dem Einmischen
         return name => AnzahlVorFidv.TryGetValue(name, out var anzahl)
-            ? Anfang(File.ReadAllBytes(Path.Combine(Lernen, name + ".json")), anzahl) : heute(name);
+            ? Anfang(U525Vorher.Lesen(name)!, anzahl) : heute(name);
     }
 
     /// <summary>
@@ -104,15 +104,15 @@ internal static class L0Vorher
     /// <summary>A 1.26.0: Lesefunktion wie <see cref="OrdnerVorFidv"/>, aber Stand A 1.25.0 (ohne die FIAE-Pruefungsaufgaben).</summary>
     public static Func<string, byte[]?> OrdnerVorFiae()
     {
-        var heute = LerninhalteTests.Ordner(Lernen);
+        var heute = U525Vorher.Lesen;   // U525: alle Vor-Staende liegen auch vor dem Einmischen
         return name => AnzahlVorFiae.TryGetValue(name, out var anzahl)
-            ? Anfang(File.ReadAllBytes(Path.Combine(Lernen, name + ".json")), anzahl) : heute(name);
+            ? Anfang(U525Vorher.Lesen(name)!, anzahl) : heute(name);
     }
 
     /// <summary>Datei nach L0, bytegleich: der heutige Anfang bis zum Ende des letzten Eintrags von damals, dann wieder "\n]\n" (Pruefsumme unten).</summary>
     private static byte[] NachL0(string name)
     {
-        var heute = File.ReadAllBytes(Path.Combine(Lernen, name + ".json"));
+        var heute = U525Vorher.Lesen(name)!;
         return AnzahlVorP477.TryGetValue(name, out var anzahl) ? Anfang(heute, anzahl) : heute;
     }
 
@@ -142,7 +142,7 @@ internal static class L0Vorher
     /// <summary>Lesefunktion fuer <see cref="Lerninhalte.MitLernen"/>: der ganze Ordner wie vor L0 (mit ausschluss.json).</summary>
     public static Func<string, byte[]?> Ordner()
     {
-        var heute = LerninhalteTests.Ordner(Lernen);
+        var heute = U525Vorher.Lesen;   // U525: alle Vor-Staende liegen auch vor dem Einmischen
         return name => name == Lerninhalte.AusschlussDatei ? Ausschluss
             : name == Lerninhalte.GeloeschtDatei ? null
             : Dateien.Contains(name) ? Datei(name) : AnzahlVorP477.ContainsKey(name) ? NachL0(name) : heute(name);

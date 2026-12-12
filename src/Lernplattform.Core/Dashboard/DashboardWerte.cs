@@ -6,6 +6,8 @@ using System.Text.Json.Nodes;
 using Lernplattform.Core.Daten;
 using Lernplattform.Core.Inhalte;
 using Lernplattform.Core.Mathe;
+using Lernplattform.Core.Pruefung;
+using Lernplattform.Core.Pruefung.Echt;
 using Microsoft.Data.Sqlite;
 
 namespace Lernplattform.Core.Dashboard;
@@ -218,14 +220,30 @@ public sealed class DashboardInhalte
     {
     }
 
-    /// <summary>Wie oben, spiel/balancing.json kommt als Inhalt (App: aus dem Programm selbst).</summary>
-    public DashboardInhalte(Lerninhalte inhalte, byte[] balancingJson)
+    /// <summary>
+    /// Wie oben, spiel/balancing.json kommt als Inhalt (App: aus dem Programm selbst). <paramref name="uebungen"/> (U525, Weisung
+    /// UP-18 Frage 2 = a): Uebungsaufgaben im Format 2026; hat die Sicht welche, zaehlen die Karten AP1/AP2 und ihre Themenbloecke
+    /// diese Uebungen statt der alten Szenarien (ohne Uebungen der Sicht bleibt alles wie bisher).
+    /// </summary>
+    public DashboardInhalte(Lerninhalte inhalte, byte[] balancingJson, UebungBestand? uebungen = null)
     {
         Inhalte = inhalte;
         JeFachbereich = inhalte.InhalteJeFachbereich();
         Summe = JeFachbereich.Values.Sum();
         Ap2JeBlock = inhalte.Ap2SzenarienJeBlock();
         Ap1JeBlock = inhalte.Ap1SzenarienJeBlock();
+        var fachrichtung = inhalte.Sicht ?? Fachrichtungen.Systemintegration;
+        var alle = (uebungen ?? UebungBestand.Leer).Aufgaben;
+        UebungenAp2 = UebungBlock(alle.Where(a => a.Fachrichtung == fachrichtung && a.Bereich != Uebung2026.Ap1Teil));
+        UebungenAp1 = UebungBlock(alle.Where(a => a.Bereich == Uebung2026.Ap1Teil));
+        if (UebungenAp2 is not null)
+        {
+            Ap2JeBlock = JeBlock(UebungenAp2);
+        }
+        if (UebungenAp1 is not null)
+        {
+            Ap1JeBlock = JeBlock(UebungenAp1);
+        }
         foreach (var karte in inhalte.Karteikarten)
         {
             KartenThema[karte.Frage!] = karte.Thema;
@@ -276,6 +294,41 @@ public sealed class DashboardInhalte
     public OrderedDictionary<string, int> Ap2JeBlock { get; }
 
     public OrderedDictionary<string, int> Ap1JeBlock { get; }
+
+    /// <summary>U525: Uebungen 2026 der Sicht in der AP2 (b1 und b2) als Kennung -> Themenblock; null = keine, dann alte Szenarien.</summary>
+    internal OrderedDictionary<string, string>? UebungenAp2 { get; }
+
+    /// <summary>U525: Uebungen 2026 der AP1 (mit WiSo) als Kennung -> Themenblock; null = keine, dann alte Szenarien.</summary>
+    internal OrderedDictionary<string, string>? UebungenAp1 { get; }
+
+    /// <summary>
+    /// P12-799 A2: Themenbloecke der Uebungen, die das Dashboard nicht zeigt (nicht in den AP1- bzw. AP2-Themen der Sicht). Muss leer
+    /// sein (Test ueber alle Uebungsdateien), sonst fiele ihr Anteil still weg.
+    /// </summary>
+    public IReadOnlyList<string> UebungBloeckeOhneKarte() =>
+        [.. (UebungenAp1?.Values.AsEnumerable() ?? []).Where(b => !Fachbereiche.Ap1Themen.Contains(b))
+            .Concat((UebungenAp2?.Values.AsEnumerable() ?? []).Where(b => !Ap2Themen.Contains(b))).Distinct()];
+
+    private static OrderedDictionary<string, string>? UebungBlock(IEnumerable<Uebungsaufgabe> aufgaben)
+    {
+        var bloecke = new OrderedDictionary<string, string>(StringComparer.Ordinal);
+        foreach (var a in aufgaben)
+        {
+            // P12-799 A1: Block nie null (Block liefert fuer ein Thema ohne Zuordnung das Thema selbst), sonst klarer Fehler
+            bloecke[a.Kennung] = Fachbereiche.Block(a.Thema) ?? throw new InvalidDataException("Uebung " + a.Kennung + " ohne Thema");
+        }
+        return bloecke.Count == 0 ? null : bloecke;
+    }
+
+    private static OrderedDictionary<string, int> JeBlock(OrderedDictionary<string, string> bloecke)
+    {
+        var summen = new OrderedDictionary<string, int>();
+        foreach (var block in bloecke.Values)
+        {
+            summen[block] = summen.GetValueOrDefault(block) + 1;
+        }
+        return summen;
+    }
 
     internal Dictionary<string, string?> KartenThema { get; } = new(StringComparer.Ordinal);
 
@@ -436,6 +489,19 @@ public sealed record DashboardWerte(
             : Anzahl(db, "SELECT COUNT(DISTINCT scenario_index) FROM ap1_events");
         var ap2 = inhalte.SichtAp2 is { } s2 ? AnzahlIn(db, "SELECT DISTINCT scenario_index FROM scenario_events", s2)
             : Anzahl(db, "SELECT COUNT(DISTINCT scenario_index) FROM scenario_events");
+        // U525 (UP-18 Frage 2 = a): mit Uebungen 2026 der Sicht zaehlen die Karten diese (gesamt = Uebungen der Sicht,
+        // bearbeitet = Uebungen mit Ergebnis wie "DEIN STAND" unter Pruefen, Uebung2026.Letzte)
+        var mitErgebnis = inhalte.UebungenAp1 is null && inhalte.UebungenAp2 is null ? null : UebungenMitErgebnis(db);
+        if (inhalte.UebungenAp1 is { } u1)
+        {
+            gesamtAp1 = u1.Count;
+            ap1 = u1.Keys.Count(mitErgebnis!.ContainsKey);
+        }
+        if (inhalte.UebungenAp2 is { } u2)
+        {
+            gesamtAp2 = u2.Count;
+            ap2 = u2.Keys.Count(mitErgebnis!.ContainsKey);
+        }
         var (rate, richtig, beantwortet) = Erfolgsquote(db, inhalte.SichtFragen);
         var gelernt = karten + fragen;
 
@@ -474,8 +540,10 @@ public sealed record DashboardWerte(
         var werte = new DashboardWerte(
             DashboardZustand.Daten, banner, gelernt, inhalte.Summe, serie, tagesziel, faellig, kennzahlen, quote,
             LeseVerlauf(db, heute, inhalte), LeseFachbereiche(db, inhalte), LeseAktivitaeten(db), LeseKalender(db, heute.Year, heute.Month),
-            LeseThemen(db, "ap1_events", inhalte.Ap1JeBlock, Inhalte.Fachbereiche.Ap1Themen, inhalte.SichtAp1),
-            LeseThemen(db, "scenario_events", inhalte.Ap2JeBlock, inhalte.Ap2Themen, inhalte.SichtAp2),
+            inhalte.UebungenAp1 is { } b1 ? UebungThemen(b1, mitErgebnis!, inhalte.Ap1JeBlock, Inhalte.Fachbereiche.Ap1Themen)
+                : LeseThemen(db, "ap1_events", inhalte.Ap1JeBlock, Inhalte.Fachbereiche.Ap1Themen, inhalte.SichtAp1),
+            inhalte.UebungenAp2 is { } b2 ? UebungThemen(b2, mitErgebnis!, inhalte.Ap2JeBlock, inhalte.Ap2Themen)
+                : LeseThemen(db, "scenario_events", inhalte.Ap2JeBlock, inhalte.Ap2Themen, inhalte.SichtAp2),
             LeseReinzoom(db, heute, inhalte));
         return werte with { Zustand = zustand ?? (db.Fehler ? DashboardZustand.Kaputt : IstLeer(db) ? DashboardZustand.Leer : DashboardZustand.Daten) };
     }
@@ -826,6 +894,45 @@ public sealed record DashboardWerte(
     }
 
     /// <summary>DBManager.theme_progress (AP2: scenario_events, AP1: ap1_events).</summary>
+    /// <summary>
+    /// U525: Uebungen 2026 mit Ergebnis (Kennung -> letztes Ergebnis), gelesen wie <see cref="Uebung2026.Letzte"/>; P12-802: auch die
+    /// Aufgaben der Probeklausuren 2026 (Abnahmesatz 3: jede Aufgabe zaehlt als bearbeitete Übung).
+    /// </summary>
+    private static Dictionary<string, UebungErgebnis> UebungenMitErgebnis(Leser db)
+    {
+        var eintraege = new List<KlausurEintrag>();
+        foreach (var zeile in db.Abfrage("SELECT timestamp, art, daten FROM pruefungen WHERE art IS ?1 OR art IS ?2 ORDER BY timestamp DESC, id DESC",
+            Uebung2026.Art, Probe2026.Art) ?? [])
+        {
+            JsonNode? daten = null;
+            try
+            {
+                daten = zeile[2] is string text ? JsonNode.Parse(text) : null;
+            }
+            catch (System.Text.Json.JsonException)
+            {
+                // kaputte Zeile zaehlt nicht (wie Uebung2026.Letzte ohne lesbare Daten)
+            }
+            eintraege.Add(new(zeile[0] as string ?? "", zeile[1] as string, null, null, daten, null));
+        }
+        return Uebung2026.Letzte(eintraege);
+    }
+
+    /// <summary>U525: Anteil bearbeiteter Uebungen 2026 je Themenblock (gleiche Rechnung wie <see cref="LeseThemen"/>).</summary>
+    private static List<DashboardThema> UebungThemen(OrderedDictionary<string, string> bloecke, Dictionary<string, UebungErgebnis> mitErgebnis,
+        OrderedDictionary<string, int> gesamt, IReadOnlyList<string> themen)
+    {
+        var erledigt = new Dictionary<string, long>(StringComparer.Ordinal);
+        foreach (var (kennung, block) in bloecke)
+        {
+            if (mitErgebnis.ContainsKey(kennung))
+            {
+                erledigt[block] = erledigt.GetValueOrDefault(block) + 1;
+            }
+        }
+        return ThemenProzent(erledigt, gesamt, themen);
+    }
+
     private static List<DashboardThema> LeseThemen(Leser db, string tabelle, OrderedDictionary<string, int> gesamt, IReadOnlyList<string> themen,
         HashSet<long>? sichtbar)
     {
@@ -853,6 +960,12 @@ public sealed record DashboardWerte(
                 }
             }
         }
+        return ThemenProzent(erledigt, gesamt, themen);
+    }
+
+    private static List<DashboardThema> ThemenProzent(Dictionary<string, long> erledigt, OrderedDictionary<string, int> gesamt,
+        IReadOnlyList<string> themen)
+    {
         return themen.Select(thema =>
         {
             var summe = Math.Max(1, gesamt.TryGetValue(thema, out var t) ? t : 1);

@@ -73,9 +73,16 @@ public sealed class Lerninhalt
     /// </summary>
     public bool ImPaket => Daten["im_paket"] is JsonValue v && v.GetValueKind() == JsonValueKind.True;
 
-    /// <summary>Sieht die Fachrichtung <paramref name="fachrichtung"/> diesen Inhalt? (ein Platzhalter nie)</summary>
+    /// <summary>
+    /// U525 (Plan U525-11 Schritt 5): Platzhalter <c>{"fachrichtung": "ae", "entfernt": true}</c> einer alten Aufgabe, die durch
+    /// eine Uebungsaufgabe 2026 ersetzt wurde. Er haelt die Stelle (Lernstand-Nummern bleiben), wird nie gezeigt, nie angeboten und
+    /// zaehlt nirgends; die Gesamtlisten (<c>Ap2SzenarienFuer</c>, <c>Ap1Szenarien</c>) behalten ihn, nur die Sicht laesst ihn weg.
+    /// </summary>
+    public bool Entfernt => Lerninhalte.IstEntfernt(Daten);
+
+    /// <summary>Sieht die Fachrichtung <paramref name="fachrichtung"/> diesen Inhalt? (ein Platzhalter nie, ein entfernter nie)</summary>
     public bool SichtbarFuer(string fachrichtung) =>
-        (Zugehoerigkeit == Fachrichtungen.Gemeinsam || Zugehoerigkeit == fachrichtung) && !ImPaket;
+        (Zugehoerigkeit == Fachrichtungen.Gemeinsam || Zugehoerigkeit == fachrichtung) && !ImPaket && !Entfernt;
 
     /// <summary>Textwert eines Feldes oder null, wenn es fehlt oder kein Text ist.</summary>
     public string? Text(string feld) =>
@@ -239,13 +246,21 @@ public sealed partial class Lerninhalte
             liste.Remove(knoten);
             var eintrag = knoten as JsonObject ?? throw new InvalidDataException(name + ".json: Eintrag ist kein Objekt");
             // Welle A 1.30.0 (Sammelliste 484): ein Platzhalter des Pakets lernen_si bleibt, wie er ist (haelt nur die Stelle)
-            ergebnis.Add(IstPlatzhalter(eintrag) ? eintrag : Umwandeln(eintrag, name));
+            // U525: ein entfernter Eintrag (Platzhalter "entfernt") ebenso
+            ergebnis.Add(IstPlatzhalter(eintrag) || IstEntfernt(eintrag) ? eintrag : Umwandeln(eintrag, name));
         }
         return ergebnis;
     }
 
     /// <summary>Welle A 1.30.0: Platzhalter einer Stelle, deren Eintrag nur im Paket steht (<c>"im_paket": true</c>)?</summary>
     public static bool IstPlatzhalter(JsonObject eintrag) => eintrag["im_paket"] is JsonValue v && v.GetValueKind() == JsonValueKind.True;
+
+    /// <summary>U525: Platzhalter einer entfernten alten Aufgabe (<c>"entfernt": true</c>)?</summary>
+    public static bool IstEntfernt(JsonObject eintrag) => eintrag["entfernt"] is JsonValue v && v.GetValueKind() == JsonValueKind.True;
+
+    /// <summary>U525: wie oben fuer ein gelesenes Element.</summary>
+    public static bool IstEntfernt(JsonElement eintrag) => eintrag.ValueKind == JsonValueKind.Object
+        && eintrag.TryGetProperty("entfernt", out var e) && e.ValueKind == JsonValueKind.True;
 
     /// <summary>Ein Eintrag wie load_content: Fachbereich-Kurzname -> Name, Zeilenlisten -> Text.</summary>
     private static JsonObject Umwandeln(JsonObject eintrag, string name)
@@ -282,7 +297,7 @@ public sealed partial class Lerninhalte
             if (element.ValueKind == JsonValueKind.Object && element.TryGetProperty(Fachrichtungen.Feld, out var wert)
                 && wert.ValueKind == JsonValueKind.String && wert.GetString() is { } fr && fachrichtungen.Contains(fr))
             {
-                ergebnis.Add((index, Umwandeln(JsonObject.Create(element)!, name)));
+                ergebnis.Add((index, IstEntfernt(element) ? JsonObject.Create(element)! : Umwandeln(JsonObject.Create(element)!, name)));
             }
         }
         return ergebnis;
@@ -301,7 +316,7 @@ public sealed partial class Lerninhalte
             if (element.ValueKind == JsonValueKind.Object && element.TryGetProperty(Fachrichtungen.Feld, out var wert)
                 && wert.ValueKind == JsonValueKind.String && wert.GetString() is { } fr && fachrichtungen.Contains(fr))
             {
-                ergebnis.Add((index, Umwandeln(JsonObject.Create(element)!, name)));
+                ergebnis.Add((index, IstEntfernt(element) ? JsonObject.Create(element)! : Umwandeln(JsonObject.Create(element)!, name)));
             }
             index++;
         }

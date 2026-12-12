@@ -53,9 +53,9 @@ public static class Abschluss
     /// Antwortzeilen).
     /// </summary>
     public static KlausurErgebnis? Abschliessen(KlausurInhalte inhalte, LernstandSchreiber schreiber, LaufendePruefung ablage,
-        JsonObject zustand, Func<string>? neueKennung = null, bool abgebrochen = false)
+        JsonObject zustand, Func<string>? neueKennung = null, bool abgebrochen = false, KlausurErgebnis? vorgegeben = null)
     {
-        var ergebnis = Bewertung.Auswerten(inhalte, zustand);
+        var ergebnis = vorgegeben ?? Bewertung.Auswerten(inhalte, zustand);     // vorgegeben: AlteKlausur mit entfernten Aufgaben
         if (abgebrochen)
         {
             ergebnis.Daten.Add(AlteKlausur.AbgebrochenFeld, true);     // Pruefung 2026 (L-08 5 a): alte Form beim Update beendet

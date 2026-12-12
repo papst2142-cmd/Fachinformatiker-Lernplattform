@@ -33,7 +33,7 @@ public sealed partial class EchtFormatTeil
     /// <summary>Einzeln aus dem Pruefungsteil WiSo: naechster Satz nach Rueckfrage.</summary>
     internal async Task WisoEinzelnAsync()
     {
-        if (_andereLaeuft() || _a.Laeuft || _amStueck.Laden() is not null)
+        if (_andereLaeuft() || _pruefung.Laeuft || _amStueck.Laden() is not null)
         {
             await Dialog.Zeigen(KartenTexte.HinweisTitel, EchtTexte.AndereLaeuft, Dialog.Ok);
             return;
@@ -49,7 +49,7 @@ public sealed partial class EchtFormatTeil
             return;
         }
         if (await Dialog.Zeigen(PruefungTexte.StartTitel, Beschriftungen.Einsetzen(EchtTexte.WisoFrage, satz.Firma, WisoLader.Minuten),
-                TrainerTexte.Ja, TrainerTexte.Nein) != 0 || _andereLaeuft() || _a.Laeuft || WisoLaeuft)
+                TrainerTexte.Ja, TrainerTexte.Nein) != 0 || _andereLaeuft() || _pruefung.Laeuft || WisoLaeuft)
         {
             return;
         }

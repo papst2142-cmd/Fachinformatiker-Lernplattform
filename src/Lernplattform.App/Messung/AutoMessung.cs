@@ -1815,6 +1815,13 @@ public static partial class AutoMessung
                 continue;
             }
             await seite.Geladen;
+            if (seite.OhneListe)
+            {
+                // U525 Schritt 7 (P12-846): keine alten Szenarien mehr angeboten; Lauf, Bewertung und Ergebnis der Übungsaufgaben im
+                // Format 2026 zeigen die Ansichten der Pruefungsteile (teil2-b1/uebung-lauf, -bewertung, -ergebnis, teil1/uebung-lauf)
+                Messwerte.Notiere("Ansichten " + id + " aufgedeckt/letzte Seite: entfallen, keine alten Szenarien mehr angeboten (Übungsaufgaben im Format 2026)");
+                continue;
+            }
             await ansicht.ZeigeAsync(id);
             foreach (var (art, name) in new[] { (0, "/aufgedeckt"), (1, "/letzte-seite") })
             {
@@ -2069,7 +2076,59 @@ public static partial class AutoMessung
             await Bild("Notizblock Suche \"netz\" (bis zum Bild)", () => notiz.Probe(2), () => { notiz.Probe(-1); notiz.Probe(0); });
             notiz.Probe(-1);
         }
-        if (ansicht.GebauteSeiten.TryGetValue(Seiten.Ap2Szenarien, out var ap2) && ap2 is SzenarioSeite szenarien)
+        if (ansicht.GebauteSeiten.TryGetValue(Seiten.Ap2Szenarien, out var ap2Alt) && ap2Alt is SzenarioSeite { OhneListe: true })
+        {
+            // U525 Schritt 7 (P12-846): die Sicht bietet keine alten AP2-Szenarien mehr an (Übungsaufgaben im Format 2026 ersetzen
+            // sie); statt der alten Liste die Liste der Übungsaufgaben je Bereich (bis zum Bild, im Wechsel Bereich 1 und Bereich 2)
+            Messwerte.Notiere("AP2-Szenarien Liste blaettern, letzte Seite, Szenario wechseln, Musterloesung: entfallen, keine alten AP2-Szenarien mehr angeboten (Übungsaufgaben im Format 2026)");
+            await ansicht.ZeigeTeilAsync(Core.Texte.Pruefungsteile.Teil2, Core.Texte.Pruefungsteile.Ueben);
+            var teil2 = (PruefungsteilSeite)ansicht.GebauteSeiten[Core.Texte.Pruefungsteile.Teil2];
+            await teil2.Geladen;
+            await ansicht.BildFertigAsync();
+            await Bild("Übungsaufgaben Liste Bereich 1 (bis zum Bild)", () => teil2.UebungListeZeigen(Core.Texte.Pruefungsteile.B1),
+                () => teil2.UebungListeZeigen(Core.Texte.Pruefungsteile.B2));
+            await Bild("Übungsaufgaben Liste Bereich 2 (bis zum Bild)", () => teil2.UebungListeZeigen(Core.Texte.Pruefungsteile.B2),
+                () => teil2.UebungListeZeigen(Core.Texte.Pruefungsteile.B1));
+            // statt „Szenario wechseln“ und „Musterloesung aufdecken“: eine Übungsaufgabe öffnen, ihre Anlagen zeigen und die Bewertung
+            // zeigen (ohne Speichern); Öffnen und Bewertung einmalig und streng wie das erste Laden, die Anlagen wiederholbar
+            if (Zustand.UebungBestand.Aufgabe(Fw6Uebung) is { } uebung)
+            {
+                var uhr = Stopwatch.StartNew();
+                await ansicht.UebungFuerTestsAsync(Core.Texte.Pruefungsteile.B1, uebung);
+                var trainer = (TrainerSeite)ansicht.GebauteSeiten[Seiten.Trainer];
+                await trainer.Geladen;
+                var echt = trainer.Klausur!.Echt;
+                for (var i = 0; i < 100 && !(echt.Uebung && echt.Aktiv); i++)
+                {
+                    await Task.Delay(10);
+                }
+                await ansicht.BildFertigAsync();
+                if (!echt.Uebung || !echt.Aktiv)
+                {
+                    Messwerte.Notiere("Übungsaufgabe " + Fw6Uebung + " öffnen: FEHLER, nicht gezeigt");
+                    funde++;
+                }
+                else
+                {
+                    Messpunkt("Übungsaufgabe öffnen (" + Fw6Uebung + ", bis zum Bild)", uhr.Elapsed.TotalMilliseconds);
+                    await Bild("Übungsaufgabe Anlagen zeigen (bis zum Bild)", () => echt.ProbeReiter("1", true), () => echt.ProbeReiter("1", false));
+                    echt.ProbeReiter("1", false);
+                    await ansicht.BildFertigAsync();
+                    uhr.Restart();
+                    echt.UebungBewertungFuerTests();
+                    await ansicht.BildFertigAsync();
+                    Messpunkt("Übungsaufgabe Bewertung zeigen (ohne Speichern, bis zum Bild)", uhr.Elapsed.TotalMilliseconds);
+                    echt.UebungVerwerfenFuerTests();
+                    await ansicht.BildFertigAsync();
+                }
+            }
+            else
+            {
+                Messwerte.Notiere("Übungsaufgabe " + Fw6Uebung + ": FEHLER, fehlt im Bestand");
+                funde++;
+            }
+        }
+        if (ansicht.GebauteSeiten.TryGetValue(Seiten.Ap2Szenarien, out var ap2) && ap2 is SzenarioSeite { OhneListe: false } szenarien)
         {
             await ansicht.ZeigeAsync(Seiten.Ap2Szenarien);
             var liste = szenarien.Liste;

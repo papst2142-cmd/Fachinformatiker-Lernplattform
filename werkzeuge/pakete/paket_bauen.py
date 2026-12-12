@@ -72,7 +72,7 @@ SPIEL_DATEI = "spiel.json"
 # Pruefung 2026 (Sammelliste 467, Loeschliste L-05 K2/K5): Paketkopf mit den Kuerzeln der IHK wie in der App (PaketTexte.Fr)
 KUERZEL = {"si": "FISI", "ae": "FIAE", "dpa": "FIDP", "dv": "FIDV"}
 
-LERNEN_TESTDATEIEN = {"si": (2, "A 1.54.0"), "ae": (8, "A 1.54.0"), "dpa": (5, "A 1.54.0"), "dv": (5, "A 1.54.0")}
+LERNEN_TESTDATEIEN = {"si": (3, "A 1.59.0"), "ae": (9, "A 1.59.0"), "dpa": (6, "A 1.59.0"), "dv": (6, "A 1.59.0")}
 
 
 def lernen_testdatei(fr):
@@ -223,6 +223,34 @@ def spiel_quelle(repo, fr):
     return pfad if os.path.isfile(pfad) else None
 
 
+# U525 (Plan U525-11 Schritt 1): die Uebungsaufgaben 2026 einer Fachrichtung (Teil-Dateien
+# inhalte_csharp/lernen/uebungsaufgaben_2026_<fr>_b1.json und _b2.json) kommen als uebungen_2026.json ins Paket:
+# {"format": 1, "fachrichtung": fr, "teile": {"<fr>_b1": <Teil-Datei>, "<fr>_b2": <Teil-Datei>}}; Teile ohne Aufgabe fehlen,
+# ohne jede Aufgabe gibt es die Datei nicht (die bisherigen Pakete bleiben bytegleich). Die App laedt sie nur aus dem Paket.
+UEBUNGEN_DATEI = "uebungen_2026.json"
+
+
+def uebungen_teile(fr):
+    return [fr + "_b1", fr + "_b2"]
+
+
+def uebungen_inhalt(repo, fr):
+    """Inhalt von uebungen_2026.json einer Fachrichtung (bytes) oder None, wenn keine Teil-Datei eine Aufgabe hat."""
+    teile = {}
+    for teil in uebungen_teile(fr):
+        pfad = os.path.join(repo, LERNEN_ORDNER, "uebungsaufgaben_2026_" + teil + ".json")
+        if not os.path.isfile(pfad):
+            continue
+        with open(pfad, encoding="utf-8") as f:
+            daten = json.load(f)
+        if daten.get("aufgaben"):
+            teile[teil] = daten
+    if not teile:
+        return None
+    return json.dumps({"format": 1, "fachrichtung": fr, "teile": teile}, ensure_ascii=False, sort_keys=True,
+                      separators=(",", ":")).encode("utf-8")
+
+
 def lernen_bauen(repo, fr, ziel_ordner, stand, braucht_app):
     if not isinstance(stand, int) or stand < 1:
         raise ValueError("stand ab 1 noetig")
@@ -241,6 +269,12 @@ def lernen_bauen(repo, fr, ziel_ordner, stand, braucht_app):
             dateien.append((name, pfad))
         if spiel_quelle(repo, fr):
             dateien.append((SPIEL_DATEI, spiel_quelle(repo, fr)))
+        uebungen = uebungen_inhalt(repo, fr)
+        if uebungen is not None:
+            pfad = os.path.join(tmp, UEBUNGEN_DATEI)
+            with open(pfad, "wb") as f:
+                f.write(uebungen)
+            dateien.append((UEBUNGEN_DATEI, pfad))
         bauen(ziel, kopf, dateien)
     return ziel
 
@@ -301,13 +335,16 @@ def lernen_selbsttest(repo):
                 if f.read() != ba:
                     funde.append("lernen_" + fr + ": zweimal gebaut, aber nicht bytegleich")
             with zipfile.ZipFile(io.BytesIO(ba)) as z:
-                soll = ["paket.json", "lernen.json", "pruefungssaetze.json"] + ([SPIEL_DATEI] if spiel_quelle(repo, fr) else [])
+                soll = (["paket.json", "lernen.json", "pruefungssaetze.json"] + ([SPIEL_DATEI] if spiel_quelle(repo, fr) else [])
+                        + ([UEBUNGEN_DATEI] if uebungen_inhalt(repo, fr) is not None else []))
                 if z.namelist() != soll:
                     funde.append("lernen_" + fr + ": Dateien im Archiv " + ",".join(z.namelist()))
                 if spiel_quelle(repo, fr):
                     with open(spiel_quelle(repo, fr), "rb") as f:
                         if z.read(SPIEL_DATEI) != f.read():
                             funde.append("lernen_" + fr + ": spiel.json nicht bytegleich mit der Quelle")
+                if uebungen_inhalt(repo, fr) is not None and z.read(UEBUNGEN_DATEI) != uebungen_inhalt(repo, fr):
+                    funde.append("lernen_" + fr + ": " + UEBUNGEN_DATEI + " ungleich den Teil-Dateien")
                 kopf = json.loads(z.read("paket.json"))
                 if kopf["art"] != "lernen" or kopf["kennung"] != "lernen_" + fr or kopf["name"] != "Fachrichtungs-Paket " + KUERZEL[fr]:
                     funde.append("lernen_" + fr + ": Kopf falsch")

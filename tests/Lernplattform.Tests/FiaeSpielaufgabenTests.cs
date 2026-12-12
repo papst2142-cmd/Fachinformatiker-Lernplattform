@@ -18,7 +18,7 @@ namespace Lernplattform.Tests;
 public class FiaeSpielaufgabenTests
 {
     private static readonly string Quelle = Path.Combine(Pfade.Wurzel, "inhalte_csharp", "spiel_fr", "ae", "spiel.json");
-    private static readonly string EchtPaket = Path.Combine(Pfade.Wurzel, "tests/Lernplattform.Tests/Testdaten/pakete_echt/lernen_ae_8.fipaket");
+    private static readonly string EchtPaket = Path.Combine(Pfade.Wurzel, "tests/Lernplattform.Tests/Testdaten/pakete_echt/lernen_ae_9.fipaket");
 
     /// <summary>Lerninhalte wie in einem FIAE-Spielstand: inhalte/ plus die FIAE-Eintraege aus inhalte_csharp/lernen.</summary>
     private static readonly Lazy<Lerninhalte> LernenAe = new(() =>

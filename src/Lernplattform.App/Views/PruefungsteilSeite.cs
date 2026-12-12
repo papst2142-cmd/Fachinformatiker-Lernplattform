@@ -18,7 +18,9 @@ public sealed record PruefungsteilWege(
     Action<string, string, IReadOnlyList<Lerninhalt>> SzenarienUeben,
     Action<string, EchtSatz?> EchtStarten,
     Action<string, string?> Oeffnen,
-    Action AmStueckStarten);
+    Action AmStueckStarten,
+    Action<string, Uebungsaufgabe> UebungStarten,
+    Action<string, IReadOnlyList<Uebungsaufgabe>> ProbeStarten);
 
 /// <summary>
 /// Seiten AP1 und AP2 der Pruefung.
@@ -240,7 +242,14 @@ public sealed class PruefungsteilSeite : UserControl
         fragen.IsEnabled = teil.Fragen.Count > 0;
         zeilen.Add(UebenZeile(Pruefungsteile.Pruefungsfragen,
             teil.Fragen.Count > 0 ? Beschriftungen.Einsetzen(Pruefungsteile.FragenAngabe, teil.Fragen.Count) : Pruefungsteile.KeineFragen, fragen));
-        if (teil.Szenarien.Count > 0)
+        var uebungen = d.Uebungen.GetValueOrDefault(t) ?? [];
+        if (UebungNeu(d, t))
+        {
+            // U525 U0 (Entwurf v2 Bild 1, Fund U5): Übungsaufgaben im Format 2026, Zahl aus dem Bestand des Bereichs
+            var neu = Knopf(Pruefungsteile.Ueben, true, () => Unter(t, () => UebungListe(d, t)), Pruefungsteile.Szenarien + " " + name);
+            zeilen.Add(UebenZeile(Pruefungsteile.Szenarien, Beschriftungen.Einsetzen(EchtTexte.UebungAngabe, uebungen.Count, name), neu));
+        }
+        else if (teil.Szenarien.Count > 0)
         {
             var szenarien = Knopf(Pruefungsteile.Ueben, true, () => _wege.SzenarienUeben(t, teil.SzenarienQuelle, teil.Szenarien),
                 Pruefungsteile.Szenarien + " " + name);
@@ -253,9 +262,108 @@ public sealed class PruefungsteilSeite : UserControl
         }
         if (mitStand)
         {
-            zeilen.Add(new LernText(StandZeile(teil), "Klein", FontWeight.Normal, "Pinsel.muted"));
+            zeilen.Add(new LernText(UebungNeu(d, t) ? StandZeileNeu(d, t) : StandZeile(teil), "Klein", FontWeight.Normal, "Pinsel.muted"));
         }
         return zeilen;
+    }
+
+    // -- U525 U0: Übungsaufgaben im Format 2026 (Entwurf v2 U525-04 woertlich) -------------------------------------
+
+    /// <summary>Zeigt der Teil die neuen Übungsaufgaben (keine alte mehr angeboten, oder die Probe des Start-Tests)?</summary>
+    internal static bool UebungNeu(PruefungsteilDaten.Daten d, string t) =>
+        Uebung2026.Sichtbar((d.Uebungen.GetValueOrDefault(t) ?? []).Count, d.Teile[t].Szenarien.Count, Zustand.UebungProbe is not null);
+
+    /// <summary>Lernstand-Stellen der alten Übungsaufgaben dieses Teils (noch angebotene und schon ersetzte).</summary>
+    private static HashSet<long> AlteStellen(PruefungsteilDaten.Daten d, string t) =>
+        [.. d.Teile[t].Szenarien.Select(e => (long)(e.Nummer - 1)), .. (d.Uebungen.GetValueOrDefault(t) ?? []).Select(u => Uebung2026.Stelle(u, d.Ap2Bisher)).OfType<long>()];
+
+    /// <summary>P12-764: alte Ergebnisse der Seite AP1 und der AP1-Aufgaben im Teil WiSo stehen in ap1_events.</summary>
+    private static bool AlteAp1(string t) => t is Pruefungsteile.Teil1 or Pruefungsteile.Wiso;
+
+    /// <summary>Stand-Zeile mit den neuen Übungsaufgaben (Nico 4a: zaehlt in DEIN STAND) und der Zahl der Eintraege alter Form.</summary>
+    private static string StandZeileNeu(PruefungsteilDaten.Daten d, string t)
+    {
+        var teil = d.Teile[t];
+        var fragen = TeilUeben.Stand(teil, Zustand.BuchLesen());
+        var letzte = Uebung2026.Letzte(Gesamtstand.Uebungen(Zustand.Lernstand));
+        var alt = Uebung2026.AlteForm(Zustand.Lernstand, AlteStellen(d, t), AlteAp1(t)).Count;
+        var stand = Uebung2026.Stand(d.Uebungen[t], letzte, alt);
+        return Beschriftungen.Einsetzen(EchtTexte.StandFragenNeu, fragen.Fragen, fragen.Bearbeitet, Beschriftungen.Einsetzen(EchtTexte.ProzentWert, fragen.Richtig))
+            + Beschriftungen.Einsetzen(EchtTexte.StandUebung, stand.Bearbeitet, stand.Alle)
+            + (stand.Bearbeitet > 0 ? Beschriftungen.Einsetzen(EchtTexte.StandUebungProzent, Beschriftungen.Einsetzen(EchtTexte.ProzentWert, stand.Prozent)) : "")
+            + (stand.AlteForm > 0 ? Beschriftungen.Einsetzen(EchtTexte.StandAlteForm, stand.AlteForm) : "");
+    }
+
+    /// <summary>Entwurf v2 Bild 2 und 3: Übungsaufgabe wählen (nach Themen, Punkte, letzter Stand) und die Karte „alte Form“.</summary>
+    private IEnumerable<Control> UebungListe(PruefungsteilDaten.Daten d, string t)
+    {
+        yield return ZurueckZu(Pruefungsteile.Szenarien, () =>
+        {
+            _unter = null;
+            Malen();
+        });
+        var aufgaben = d.Uebungen.GetValueOrDefault(t) ?? [];
+        var letzte = Uebung2026.Letzte(Gesamtstand.Uebungen(Zustand.Lernstand));
+        var alt = Uebung2026.AlteForm(Zustand.Lernstand, AlteStellen(d, t), AlteAp1(t));
+        var liste = new StackPanel { Spacing = 8 };
+        var n = 0;
+        foreach (var gruppe in aufgaben.GroupBy(a => a.Thema, StringComparer.Ordinal))
+        {
+            liste.Children.Add(new LernText(gruppe.Key, "Klein", FontWeight.Bold, "Pinsel.accent"));
+            foreach (var aufgabe in gruppe)
+            {
+                n++;
+                var stand = letzte.TryGetValue(aufgabe.Kennung, out var e)
+                    ? Beschriftungen.Einsetzen(EchtTexte.UebungZuletzt, e.Erreicht, e.Hoechst, Beschriftungen.Einsetzen(EchtTexte.ProzentWert, Uebung2026.Prozent(e.Erreicht, e.Hoechst)), Uebung2026.Tag(e.Zeit))
+                    : EchtTexte.UebungOffen;
+                // U525-20: dieselbe Stelle wie AlteStellen (FISI und AP1 ohne Ap2Bisher); eine neue Aufgabe (P12-819) hat keine alte Form
+                if (Uebung2026.Stelle(aufgabe, d.Ap2Bisher) is { } stelle && alt.FirstOrDefault(a => a.Stelle == stelle) is { } frueher)
+                {
+                    stand += Beschriftungen.Einsetzen(EchtTexte.UebungAlteFormAm, Uebung2026.Tag(frueher.Zeit));
+                }
+                var kopf = Beschriftungen.Einsetzen(Pruefungsteile.AufgabeZeile, n, aufgabe.Aufgabe.Punkte);
+                var gewaehlt = aufgabe;
+                liste.Children.Add(UebenZeile(kopf, aufgabe.Aufgabe.Titel + "\n" + stand,
+                    Knopf(Pruefungsteile.Ueben, true, () => _wege.UebungStarten(t, gewaehlt), kopf)));
+            }
+        }
+        yield return Schrift.KopfKarte(EchtTexte.UebungWaehlen, Beschriftungen.Einsetzen(EchtTexte.UebungWaehlenUnter, aufgaben.Count), liste, "Pinsel.pink");
+        if (alt.Count > 0)
+        {
+            var verlauf = new StackPanel { Spacing = 4 };
+            foreach (var eintrag in alt.Take(3))
+            {
+                var wie = eintrag.Richtig switch
+                {
+                    true => EchtTexte.AlteFormRichtig,
+                    false => EchtTexte.AlteFormFalsch,
+                    null => EchtTexte.AlteFormAngesehen,
+                };
+                verlauf.Children.Add(new StackPanel
+                {
+                    Spacing = 1,
+                    Margin = new Thickness(0, 0, 0, 6),
+                    Children =
+                    {
+                        new LernText(Uebung2026.Tag(eintrag.Zeit) + "  ·  " + wie, "Klein", FontWeight.Normal, "Pinsel.muted"),
+                        new LernText(eintrag.Titel, "Klein", FontWeight.Bold, "Pinsel.text_dim"),
+                    },
+                });
+            }
+            verlauf.Children.Add(new LernText(EchtTexte.UebungAlteFormHinweis, "Klein", FontWeight.Normal, "Pinsel.muted"));
+            var unter = alt.Count == 1 ? EchtTexte.AlteFormUnterEins : Beschriftungen.Einsetzen(EchtTexte.AlteFormUnter, alt.Count, Math.Min(3, alt.Count));
+            yield return Schrift.KopfKarte(EchtTexte.AlteFormTitel, unter, verlauf, "Pinsel.yellow");
+        }
+    }
+
+    /// <summary>„Zurück zur Liste“ einer Übungsaufgabe: Reiter Üben, Liste der Übungsaufgaben des Teils.</summary>
+    internal void UebungListeZeigen(string teil)
+    {
+        if (_daten is { } d)
+        {
+            _reiter = Pruefungsteile.Ueben;
+            Unter(teil, () => UebungListe(d, teil));
+        }
     }
 
     private static string StandZeile(TeilInhalte teil)
@@ -292,8 +400,23 @@ public sealed class PruefungsteilSeite : UserControl
                 saetze.Count, saetze.Count(s => bearbeitet.Contains(s.Kennung))));
             zeilen.Add(Breit ? Zeile(text, [naechster, waehlen]) : Untereinander(text, [naechster, waehlen]));
         }
+        if (t != Pruefungsteile.Wiso)
+        {
+            // U525 (P12-802, Entwurf U525-15 Bild 1): Zeile „Probeklausur“ je Bereich, WiSo ohne
+            var pool = ProbePool(d, t);
+            var starten = Knopf(Pruefungsteile.Starten, true, () => _wege.ProbeStarten(t, pool), Pruefungsteile.ProbeklausurZeile + " " + name);
+            starten.IsEnabled = Probe2026.Startbar(pool);
+            zeilen.Add(UebenZeile(Pruefungsteile.ProbeklausurZeile, ProbeAngabe(pool, bereich.Minuten), starten));
+        }
         return zeilen;
     }
+
+    /// <summary>
+    /// P12-802 (Abnahmesatz 1 und 4): die Übungsaufgaben, aus denen die Probeklausur eines Teils zieht: die neuen Übungsaufgaben der
+    /// Sicht, sobald der Teil sie zeigt (sonst keine, dann ist „Starten“ ausgegraut); AP1 ohne WiSo.
+    /// </summary>
+    internal static IReadOnlyList<Uebungsaufgabe> ProbePool(PruefungsteilDaten.Daten d, string t) =>
+        Probe2026.Pool(d.Uebungen.GetValueOrDefault(t) ?? [], d.Teile[t].Szenarien.Count, Zustand.UebungProbe is not null);
 
     // -- Bausteine ----------------------------------------------------------------------------------------
 
@@ -369,7 +492,7 @@ public sealed class PruefungsteilSeite : UserControl
         }
         _inhalt.Children.Add(Schrift.KopfKarte(Pruefungsteile.UebenTitel, null, zeilen, "Pinsel.green"));
         _inhalt.Children.Add(Schrift.KopfKarte(Pruefungsteile.StandTitel, null,
-            new LernText(StandZeile(d.Teile[_seite]), "Klein", FontWeight.Normal, "Pinsel.text_soft"), "Pinsel.yellow"));
+            new LernText(UebungNeu(d, _seite) ? StandZeileNeu(d, _seite) : StandZeile(d.Teile[_seite]), "Klein", FontWeight.Normal, "Pinsel.text_soft"), "Pinsel.yellow"));
     }
 
     private void PruefenKarten(PruefungsteilDaten.Daten d)
@@ -385,7 +508,21 @@ public sealed class PruefungsteilSeite : UserControl
             _inhalt.Children.Add(PruefKarte(Pruefungsteile.PruefungKarte, "Pinsel.pink", Beschriftungen.Einsetzen(Pruefungsteile.PruefungAngabeAp1,
                 bereich.Minuten, saetze.Count, saetze.Count(s => bearbeitet.Contains(s.Kennung))), naechster, waehlen));
         }
+        // U525 (P12-802, Entwurf U525-15 Bild 2): Karte PROBEKLAUSUR mit gruenem Akzent, AP1-Themen ohne WiSo
+        var pool = ProbePool(d, _seite);
+        var starten = Knopf(Pruefungsteile.Starten, true, () => _wege.ProbeStarten(_seite, pool), Pruefungsteile.ProbeklausurZeile);
+        starten.IsEnabled = Probe2026.Startbar(pool);
+        _inhalt.Children.Add(PruefKarte(Pruefungsteile.Probeklausur, "Pinsel.green", ProbeAngabe(pool, bereich.Minuten), starten));
     }
+
+    /// <summary>
+    /// P12-812/813: Angabe der Probeklausur (immer 4 Aufgaben); gibt es Übungen, aber keine 4 mit zusammen genau 100 Punkten, sagt die
+    /// Zeile den Grund fuer das Ausgrauen (nie still weniger oder mehr Aufgaben).
+    /// </summary>
+    internal static string ProbeAngabe(IReadOnlyList<Uebungsaufgabe> pool, int minuten) =>
+        pool.Count > 0 && !Probe2026.Startbar(pool)
+            ? Beschriftungen.Einsetzen(Pruefungsteile.ProbeOhne100, minuten, Probe2026.AufgabenJeLauf, Probe2026.Summe)
+            : Beschriftungen.Einsetzen(Pruefungsteile.ProbeAngabe2026, minuten, Probe2026.AufgabenJeLauf, Probe2026.Summe);
 
     /// <summary>Karte ohne Namen (Prüfen-Reiter AP1): Kopf, Angabe, Knoepfe; breit in einer Zeile, schmal untereinander.</summary>
     private Border PruefKarte(string titel, string akzent, string angabe, params Button[] knoepfe)
@@ -552,6 +689,13 @@ public sealed class PruefungsteilSeite : UserControl
             _reiter = Pruefungsteile.Ueben;
             Unter(teil, () => Einzelaufgabe(d, d.Saetze[teil][0], n, loesung));
         }
+    }
+
+    /// <summary>Start-Test (U525 U0): Daten der Sicht neu lesen (nach dem Setzen oder Entfernen der Probe der Übungsaufgaben).</summary>
+    internal async Task NeuLadenAsync()
+    {
+        _daten = await PruefungsteilDaten.Fuer(Zustand.Sicht, Zustand.Inhalte);
+        Malen();
     }
 
     /// <summary>Start-Test: Reiter wechseln wie mit der Maus.</summary>

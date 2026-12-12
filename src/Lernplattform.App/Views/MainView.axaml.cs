@@ -1348,7 +1348,33 @@ public partial class MainView : UserControl
             k.Echt.SatzStartenAsync(Core.Pruefung.Fachrichtung.Nach(Programm.Zustand.Sicht), Core.Texte.Pruefungsteile.Rolle(seite), satz)),
         (ziel, reiter) => _ = ZeigeTeilAsync(ziel, reiter),
         () => _ = TeilPruefenAsync(Core.Texte.Pruefungsteile.B1, Core.Texte.EchtTexte.AmStueckKnopf, k =>
-            k.Echt.AmStueckStartenAsync(Core.Pruefung.Fachrichtung.Nach(Programm.Zustand.Sicht))));
+            k.Echt.AmStueckStartenAsync(Core.Pruefung.Fachrichtung.Nach(Programm.Zustand.Sicht))),
+        (seite, aufgabe) => _ = TeilUebungAsync(seite, aufgabe),
+        (seite, pool) => _ = TeilPruefenAsync(seite, Core.Texte.Pruefungsteile.ProbeklausurZeile, k =>
+            k.Echt.ProbeStartenAsync(Core.Pruefung.Fachrichtung.Nach(Programm.Zustand.Sicht), Core.Texte.Pruefungsteile.Rolle(seite), pool)));
+
+    /// <summary>
+    /// U525 U0 (Entwurf v2 Bild 4 bis 8): eine Übungsaufgabe im Format 2026 im Pruefungstrainer, eingebettet unter „Üben“ mit der
+    /// Zeile „Bereich n · Übungsaufgaben“; „Zurück“ und „Zurück zur Liste“ fuehren zur Liste der Übungsaufgaben des Teils.
+    /// </summary>
+    /// <summary>Start-Test (FW6 seit U525 Schritt 7): eine Übungsaufgabe zeigen wie der Knopf „Üben“ ihres Teils.</summary>
+    internal Task UebungFuerTestsAsync(string seite, Core.Pruefung.Echt.Uebungsaufgabe aufgabe) => TeilUebungAsync(seite, aufgabe);
+
+    private async Task TeilUebungAsync(string seite, Core.Pruefung.Echt.Uebungsaufgabe aufgabe)
+    {
+        var haelfte = HaelfteVon(seite);
+        async Task ZurListeAsync()
+        {
+            await ZeigeTeilAsync(haelfte, Core.Texte.Pruefungsteile.Ueben);
+            if (_seiten.GetValueOrDefault(haelfte) is PruefungsteilSeite teil)
+            {
+                teil.UebungListeZeigen(seite);
+            }
+        }
+        await EingebettetAsync(Seiten.Trainer, haelfte, Core.Texte.Pruefungsteile.Ueben,
+            ZurueckTitel(Core.Texte.Pruefungsteile.BereichKurz(seite), Core.Texte.Pruefungsteile.Szenarien), ZurListeAsync, seite);
+        ((TrainerSeite)_seiten[Seiten.Trainer]).Pruefen(k => k.Echt.UebungStartenAsync(aufgabe, () => _ = ZurListeAsync()));
+    }
 
     private async Task TeilFragenAsync(string seite, IReadOnlyList<string> fragen)
     {
@@ -1564,16 +1590,16 @@ public partial class MainView : UserControl
     {
         var inhalte = (await Programm.Zustand.Inhalte)!;
         var frage = inhalte.Quizfragen.First(q => q.Frage is not null).Frage!;
-        var ap1 = inhalte.Ap1Szenarien[0].Titel ?? "";
-        var ap2 = inhalte.Ap2Szenarien[0].Titel ?? "";
-        var wiso = (await PruefungsteilDaten.Fuer(Programm.Zustand.Sicht, Programm.Zustand.Inhalte))!.Teile[Core.Texte.Pruefungsteile.Wiso].Szenarien[0];
+        var ap1 = inhalte.Ap1Szenarien.FirstOrDefault()?.Titel ?? "";
+        var ap2 = inhalte.Ap2Szenarien.FirstOrDefault()?.Titel ?? "";
+        var wiso = (await PruefungsteilDaten.Fuer(Programm.Zustand.Sicht, Programm.Zustand.Inhalte))!.Teile[Core.Texte.Pruefungsteile.Wiso].Szenarien.FirstOrDefault();
         switch (weg)
         {
             case "suche-ap1-wiso":
-                await TrefferOeffnenAsync(new(Core.Texte.SucheTexte.ArtAp1, null, wiso.Titel ?? "", ""), wiso.Titel ?? "");
+                await TrefferOeffnenAsync(new(Core.Texte.SucheTexte.ArtAp1, null, wiso!.Titel ?? "", ""), wiso.Titel ?? "");
                 return Seiten.Suche;
             case "notizblock-ap1-wiso":
-                await NotizblockUebenAsync(Core.Lernen.Quellen.Ap1, [(long)(wiso.Nummer - 1)], null);
+                await NotizblockUebenAsync(Core.Lernen.Quellen.Ap1, [(long)(wiso!.Nummer - 1)], null);
                 return Seiten.Notizblock;
             case "suche-frage":
                 await TrefferOeffnenAsync(new(Core.Texte.SucheTexte.ArtQuiz, null, frage, ""), frage);

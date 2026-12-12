@@ -17,7 +17,7 @@ namespace Lernplattform.Tests;
 public class FidvSpielaufgabenTests
 {
     private static readonly string Quelle = Path.Combine(Pfade.Wurzel, "inhalte_csharp", "spiel_fr", "dv", "spiel.json");
-    private static readonly string EchtPaket = Path.Combine(Pfade.Wurzel, "tests/Lernplattform.Tests/Testdaten/pakete_echt/lernen_dv_5.fipaket");
+    private static readonly string EchtPaket = Path.Combine(Pfade.Wurzel, "tests/Lernplattform.Tests/Testdaten/pakete_echt/lernen_dv_6.fipaket");
 
     /// <summary>Lerninhalte wie in einem FIDV-Spielstand: inhalte/ plus die FIDV-Eintraege aus inhalte_csharp/lernen.</summary>
     private static readonly Lazy<Lerninhalte> LernenDv = new(() =>
