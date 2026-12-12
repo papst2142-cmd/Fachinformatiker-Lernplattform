@@ -88,6 +88,15 @@ public sealed class FigurGelenke
 
     public Haltung Neu() => new(Anzahl);
 
+    /// <summary>Knochen <paramref name="i"/> in die Ruhelage des Skeletts setzen (P12-873: gerade Beine beim Liegen).</summary>
+    public void Ruhe(Haltung h, int i)
+    {
+        var r = _sk.GetBoneRest(i);
+        h.P[i] = r.Origin;
+        h.R[i] = r.Basis.GetRotationQuaternion();
+        h.S[i] = r.Basis.Scale;
+    }
+
     private (int Spur, int Knochen, Animation.TrackType Art)[] Spuren(Animation a)
     {
         if (!_spuren.TryGetValue(a, out var s))

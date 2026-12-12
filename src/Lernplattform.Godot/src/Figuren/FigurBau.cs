@@ -129,6 +129,7 @@ public sealed class FigurBau
             var bed = outfit.Where(m => FigurNetz.IstKopfbedeckung(m.Name)).ToList();
             var koerper = Netze(s).First(m => FigurNetz.IstKoerper(m.Name));
             var (haut, sichtbar, jeGruppe) = HautSchnitt(sk, koerper, outfit, bed);
+            LoecherSchliessen(outfit, haut, kleidung);
             teile.Add(($"Haut_{kleidung}", haut, koerper.Skin));
             Melde($"  haut {kleidung} dreiecke {FigurNetz.Dreiecke(koerper.Mesh)} -> {FigurNetz.Dreiecke(haut)} weniger-als-halb-bedeckt={string.Join(",", sichtbar)} dreiecke-je-gruppe {jeGruppe} kopfbedeckung={(bed.Count == 0 ? "-" : string.Join(",", bed.Select(x => x.Name)))}");
             var kt = outfit.Select(m => (m.Name.ToString(), m.Mesh, m.Skin)).ToList();
@@ -165,6 +166,39 @@ public sealed class FigurBau
             s2.Free();
         }
         Fusshoehe(k, ubcDatei);
+    }
+
+    // ---------- Loecher der Kleidung schliessen (P12-873 Fund 1) ----------
+    // Die Quelle hat kleine Loecher (Quaternius Male_Peasant_Legs hinten Mitte, 4 Ecken; offene Fingerkuppen und Riemenenden):
+    // jede Randschleife bis FigurNetz.LochEcken Ecken und FigurNetz.LochGroesse ohne Haut darin (nach dem Haut-Schnitt, wie im
+    // Spiel) wird als Faecher aus ihren eigenen Ecken gefuellt (neue Dreiecke in
+    // Gegenrichtung der Randkanten, also gleiche Aussenseite); Ecken, Gewichte und UV bleiben, nur Dreiecke kommen dazu.
+    private void LoecherSchliessen(List<MeshInstance3D> outfit, Mesh haut, string kleidung)
+    {
+        var hp = Enumerable.Range(0, haut.GetSurfaceCount()).SelectMany(k => (Vector3[])haut.SurfaceGetArrays(k)[(int)Mesh.ArrayType.Vertex]).ToArray();
+        foreach (var m in outfit)
+        {
+            var neu = new ArrayMesh();
+            var zu = 0;
+            for (var k = 0; k < m.Mesh.GetSurfaceCount(); k++)
+            {
+                var ar = m.Mesh.SurfaceGetArrays(k);
+                var p = (Vector3[])ar[(int)Mesh.ArrayType.Vertex];
+                var idx = ((int[])ar[(int)Mesh.ArrayType.Index]).ToList();
+                foreach (var l in FigurNetz.Loecher(p, [.. idx], hp))
+                {
+                    for (var i = 1; i + 1 < l.Length; i++) { idx.Add(l[0]); idx.Add(l[i]); idx.Add(l[i + 1]); }
+                    var mitte = l.Aggregate(Vector3.Zero, (a, q) => a + p[q]) / l.Length;
+                    Melde(string.Create(CultureInfo.InvariantCulture, $"  loch geschlossen {kleidung} {m.Name}: ecken {l.Length} mitte ({mitte.X:0.000},{mitte.Y:0.000},{mitte.Z:0.000})"));
+                    zu++;
+                }
+                ar[(int)Mesh.ArrayType.Index] = idx.ToArray();
+                var st = ar[(int)Mesh.ArrayType.Bones].VariantType == Variant.Type.Nil ? 4 : ((int[])ar[(int)Mesh.ArrayType.Bones]).Length / p.Length;
+                neu.AddSurfaceFromArrays(Mesh.PrimitiveType.Triangles, ar, null, null, FigurNetz.Format(m.Mesh, k, st));
+                neu.SurfaceSetMaterial(k, m.GetActiveMaterial(k));
+            }
+            if (zu > 0) { neu.ResourceName = m.Mesh.ResourceName; m.Mesh = neu; }
+        }
     }
 
     // ---------- Haut-Schnitt (P12-852 Hand/Unterarm automatisch, Kopf/Hals immer; P12-855 Kopfhaut unter Kopfbedeckung) ----------

@@ -184,6 +184,75 @@ public static class FigurNetz
         ar[(int)Mesh.ArrayType.Index] = idx.Select(i => neuNr[i]).ToArray();
     }
 
+    /// <summary>Loch = Randschleife mit hoechstens so vielen Ecken und so grosser Ausdehnung (P12-873 Fund 1: Peasant-Hose
+    /// Mann hinten Mitte 4 Ecken, 4,1 x 2,4 cm). Echte Oeffnungen (Bund, Saum, Aermel, Hals) haben 12 Ecken und mehr.</summary>
+    public const int LochEcken = 8;
+    public const float LochGroesse = 0.06f;
+
+    /// <summary>
+    /// Kleine Randschleifen (Loecher) einer Flaeche: Ecken nach Lage verschweisst (0,2 mm), Rand = Kante mit nur einem Dreieck.
+    /// Jede Schleife in Fuellrichtung (Gegenrichtung der vorhandenen Randkanten), Ecken als Nummern der Flaeche.
+    /// Steckt Haut in der Oeffnung (eine Ecke von <paramref name="haut"/> naeher an der Mitte als die halbe Ausdehnung, mindestens
+    /// 1 cm; z. B. Finger in einem offenen Handschuh), ist es kein Loch: dort sieht man die Haut, nicht hindurch.
+    /// </summary>
+    public static List<int[]> Loecher(Vector3[] p, int[] idx, Vector3[]? haut = null)
+    {
+        var rep = new Dictionary<(long, long, long), int>();
+        var w = new int[p.Length];
+        for (var i = 0; i < p.Length; i++)
+        {
+            var key = ((long)Math.Round(p[i].X / 0.0002f), (long)Math.Round(p[i].Y / 0.0002f), (long)Math.Round(p[i].Z / 0.0002f));
+            if (!rep.TryGetValue(key, out var r)) { r = i; rep[key] = i; }
+            w[i] = r;
+        }
+        var kanten = new Dictionary<(int, int), int>();
+        for (var t = 0; t + 2 < idx.Length; t += 3)
+        {
+            for (var e = 0; e < 3; e++)
+            {
+                var a = w[idx[t + e]]; var b = w[idx[t + (e + 1) % 3]];
+                if (a == b) { continue; }
+                var k = (Math.Min(a, b), Math.Max(a, b));
+                kanten[k] = kanten.GetValueOrDefault(k) + 1;
+            }
+        }
+        // Fuellrichtung: zu jeder Randkante a->b (wie im Dreieck) laeuft die Fuellung b->a
+        var nach = new Dictionary<int, int>();
+        var doppelt = new HashSet<int>();
+        for (var t = 0; t + 2 < idx.Length; t += 3)
+        {
+            for (var e = 0; e < 3; e++)
+            {
+                var a = w[idx[t + e]]; var b = w[idx[t + (e + 1) % 3]];
+                if (a == b || kanten[(Math.Min(a, b), Math.Max(a, b))] != 1) { continue; }
+                if (!nach.TryAdd(b, a)) { doppelt.Add(b); }
+            }
+        }
+        var r2 = new List<int[]>();
+        var gesehen = new HashSet<int>();
+        foreach (var s in nach.Keys.Order())
+        {
+            if (gesehen.Contains(s)) { continue; }
+            var schleife = new List<int>();
+            var v = s;
+            while (gesehen.Add(v) && nach.TryGetValue(v, out var n) && schleife.Count <= LochEcken)
+            {
+                schleife.Add(v);
+                v = n;
+            }
+            if (v != s || schleife.Count < 3 || schleife.Count > LochEcken || schleife.Any(doppelt.Contains)) { continue; }
+            var box = new Aabb(p[schleife[0]], Vector3.Zero);
+            foreach (var q in schleife) { box = box.Expand(p[q]); }
+            var gross = box.Size[(int)box.GetLongestAxisIndex()];
+            if (gross > LochGroesse) { continue; }
+            var mitte = box.GetCenter();
+            var rr = Math.Max(0.01f, gross / 2f);
+            if (haut is not null && haut.Any(h => h.DistanceSquaredTo(mitte) < rr * rr)) { continue; }
+            r2.Add([.. schleife]);
+        }
+        return r2;
+    }
+
     public static int Dreiecke(Mesh m)
     {
         var n = 0;

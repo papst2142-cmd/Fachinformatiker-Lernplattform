@@ -165,7 +165,7 @@ public sealed class Spielfigur
     private readonly Transform3D _skelZuModell;
     private readonly Haltung _h, _hA, _hB, _von;
     private readonly Transform3D[] _g;
-    private readonly int _ballL, _ballR, _obenL, _knieL, _fussL, _obenR, _knieR, _fussR;
+    private readonly int _ballL, _ballR, _obenL, _knieL, _fussL, _obenR, _knieR, _fussR, _kopfK;
     private readonly float[] _fussGehen, _fussJoggen;
     private readonly float _vornWinkel;
     private readonly Dictionary<string, float> _bewegungTempo = new(StringComparer.Ordinal);
@@ -247,6 +247,7 @@ public sealed class Spielfigur
         _obenR = _gl.Knochen("thigh_r");
         _knieR = _gl.Knochen("calf_r");
         _fussR = _gl.Knochen("foot_r");
+        _kopfK = _gl.Knochen("Head");
         _gang = FigurGangDaten.Fuer(_m.Koerper, _gl, _skelZuModell);
         var fuss = FigurModell.Tabelle().Fuss[_m.Koerper];
         _fussGehen = fuss["Walk_Loop"];
@@ -583,6 +584,9 @@ public sealed class Spielfigur
         else if (art == "liegen")
         {
             _gl.Abtasten(FigurBewegungen.Hole("Idle_Loop"), 0, _hB);
+            // P12-873 Fund 3: die Ruhehaltung steht mit einem Fuss 43 cm hinter dem anderen; liegend hob sich dadurch ein Bein.
+            // Beim Liegen sind die Beine gerade (Ruhelage des Skeletts), Oberkoerper und Arme bleiben aus der Ruhehaltung.
+            foreach (var k in new[] { _obenL, _knieL, _fussL, _ballL, _obenR, _knieR, _fussR, _ballR }) { _gl.Ruhe(_hB, k); }
             hebung = 0f;
         }
         else
@@ -599,7 +603,7 @@ public sealed class Spielfigur
         var lage = ort + new Vector3(0, hebung * skala, 0);
         if (haltung is { } hl && tun is FigurTun.Sitzen or FigurTun.Liegen)
         {
-            (basis, lage) = HaltungLage(hl, skala, tun == FigurTun.Liegen);
+            (basis, lage) = HaltungLage(hl, skala, tun == FigurTun.Liegen, einheiten);
         }
         Knoten.Transform = new Transform3D(basis, lage);
         if (_ruheSchritt && _wechsel < 1f)
@@ -821,13 +825,35 @@ public sealed class Spielfigur
     /// sitzend das Gesaess auf der Sitzhoehe der alten Figur (Figur.SitzUnten + SitzSpalt), die Knie kurz vor der Vorderkante
     /// (Figur.SitzVor); liegend auf dem Ruecken wie die alte Figur (stehende Haltung um 90 Grad gekippt, Kopf gegen den Blick).
     /// </summary>
-    private (Basis, Vector3) HaltungLage((Vector3 Ort, float Blick, float AlteGroesse) hl, float skala, bool liegt)
+    /// <summary>P12-873 Fund 3: Hoehe der Koerperachse ueber der Matratze und Verschub zum Kopfende (Meter), gemessen im Bild.</summary>
+    private const float LiegeAchseM = 0.12f, LiegeZurueckM = 0.08f, SitzHuefteM = -0.03f;
+
+    private (Basis, Vector3) HaltungLage((Vector3 Ort, float Blick, float AlteGroesse) hl, float skala, bool liegt, float meter)
     {
         var dreh = new Basis(Vector3.Up, hl.Blick - _vornWinkel);
         if (liegt)
         {
-            var kipp = new Basis(Vector3.Up, hl.Blick) * new Basis(Vector3.Right, -Mathf.Pi / 2f) * new Basis(Vector3.Up, -_vornWinkel);
-            return (kipp.Scaled(new Vector3(skala, skala, skala)), hl.Ort);
+            // P12-873 Fund 3: die Ruhehaltung steht nicht genau senkrecht (Fuesse vor/hinter dem Becken). Darum wird die Achse
+            // Fuesse -> Kopf der Haltung waagrecht gegen den Blick gelegt und die Vorderseite nach oben, statt das Modell starr um
+            // 90 Grad zu kippen (sonst hob sich ein Bein ueber die Matratze und das andere hing ueber das Bettende). Die Sohlen-
+            // Mitte liegt an der Stelle der Fuesse aus dem Kern.
+            _gl.Global(_h, _g);
+            var fussL = _skelZuModell * _g[_fussL].Origin;
+            var fussR = _skelZuModell * _g[_fussR].Origin;
+            var sohle = new Vector3((fussL.X + fussR.X) / 2f, 0f, (fussL.Z + fussR.Z) / 2f);
+            var achse = ((_skelZuModell * _g[_kopfK].Origin) - sohle).Normalized();
+            var vorn0 = _gang.Vorn - (achse * _gang.Vorn.Dot(achse));
+            var vornM = vorn0.Normalized();
+            var modell = new Basis(achse, vornM, achse.Cross(vornM));
+            var gegenBlick = -new Vector3(MathF.Sin(hl.Blick), 0f, MathF.Cos(hl.Blick));
+            var welt0 = new Basis(gegenBlick, Vector3.Up, gegenBlick.Cross(Vector3.Up));
+            var lageB = (welt0 * modell.Transposed()).Scaled(new Vector3(skala, skala, skala));
+            // Hoehe: der Kern legt die Fuss-Stelle auf die Mittellinie der alten Figur (LiegenRuecken + LiegenUeber ueber der
+            // Matratze); die neue Figur liegt mit dem Ruecken auf der Matratze (Koerperachse LiegeAchseM ueber ihr). Laenge: Kopf zum
+            // Kissen um LiegeZurueckM, damit die Fussspitzen nicht ueber das Bettende ragen.
+            var matratze = hl.Ort.Y - ((Figur.LiegenRuecken + Figur.LiegenUeber) * hl.AlteGroesse);
+            var ort = new Vector3(hl.Ort.X, matratze + (LiegeAchseM * meter), hl.Ort.Z) + (gegenBlick * (LiegeZurueckM * meter));
+            return (lageB, ort - (lageB * sohle));
         }
         _gl.Global(_h, _g);
         // Gesaess: tiefste Stelle unter den Oberschenkeln (Mitte der Huefte bis Knie), Knie = Anfang Unterschenkel
@@ -842,9 +868,12 @@ public sealed class Spielfigur
         var welt = dreh.Scaled(new Vector3(skala, skala, skala));
         var vorn = new Vector3(MathF.Sin(hl.Blick), 0, MathF.Cos(hl.Blick));
         var sitzHoehe = hl.Ort.Y + ((Figur.SitzUnten + Figur.SitzSpalt) * hl.AlteGroesse);
-        var knieZiel = hl.Ort + (vorn * ((Figur.SitzVor + 0.035f) * hl.AlteGroesse));
-        var k = welt * knie;
-        var lage = new Vector3(knieZiel.X - k.X, sitzHoehe - (gesaess * skala), knieZiel.Z - k.Z);
+        // P12-873 Fund 4: der Kern legt die Sitzstelle fuer die alte Figur (kurze Oberschenkel); die Knie dorthin gelegt, sass die
+        // neue Figur 20-30 cm zu weit hinten (Gesaess in und hinter der Lehne, gemessen am Sessel und am PC-Stuhl). Jetzt liegt
+        // die Huefte an der Sitzstelle (SitzHuefteM vor ihr), die Knie ragen nach vorn so weit wie die Oberschenkel lang sind.
+        var huefteZiel = hl.Ort + (vorn * (SitzHuefteM * meter));
+        var k = welt * huefte;
+        var lage = new Vector3(huefteZiel.X - k.X, sitzHoehe - (gesaess * skala), huefteZiel.Z - k.Z);
         return (welt, lage);
     }
 }

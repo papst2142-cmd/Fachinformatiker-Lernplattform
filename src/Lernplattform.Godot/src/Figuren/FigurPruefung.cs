@@ -5,6 +5,9 @@
 //  3. Durchstich (P12-855): in jeder Bewegung des Spiels und jedem Bild (30 je s) keine Haar- oder Kopf-Ecke mehr als 2 mm
 //     ausserhalb der Kopfbedeckung, je Koerper, Frisur und Bart; Gegenprobe mit der rohen Frisur unter der Kapuze muss rot sein
 //  4. Bewegungen und Fusshoehen vollstaendig; Fernfassung kleiner als die Nahfassung
+//  5. Durchblick (P12-873 Fund 1): kein Loch in der Kleidung (Randschleife bis FigurNetz.LochEcken Ecken und
+//     FigurNetz.LochGroesse ohne Haut darin; ein Loch ist in jeder Haltung dasselbe), nah und fern; Gegenprobe: das Loch der
+//     Quelle (Peasant-Hose Mann hinten Mitte) wieder auf, muss als Loch zaehlen
 // Schreibt einen Bericht (JSON), den der Test FigurTeileTests gegen Soll und Pruefsummen der Dateien liest.
 using System;
 using System.Collections.Generic;
@@ -60,10 +63,12 @@ public static class FigurPruefung
                 var sollH = FigurTabelle.MitKapuze(kl) ? "Haar_kapuze" : "Haar";
                 if (haar != sollH) { rot.Add($"Frisur {k} {kl}: {haar} statt {sollH}"); }
                 if (FigurTabelle.MitKapuze(kl) != nah.Kopfbedeckung.Any()) { rot.Add($"Kopfbedeckung {k} {kl}: {string.Join(",", nah.Kopfbedeckung.Select(m => m.Name))}"); }
+                var loecher = Loecher(nah) + Loecher(fern);
+                if (loecher > 0) { rot.Add($"Durchblick {k} {kl}: {loecher} Loecher in der Kleidung"); }
                 if (fern.Dreiecke >= nah.Dreiecke) { rot.Add($"Fernfassung {k} {kl}: {fern.Dreiecke} nicht kleiner als {nah.Dreiecke}"); }
-                sb.Append(erst ? "\n" : ",\n").Append(CultureInfo.InvariantCulture, $" {{\"koerper\":\"{k}\",\"kleidung\":\"{kl}\",\"sichtbar\":[{string.Join(",", sichtbar.Order().Select(x => $"\"{x}\""))}],\"frisur\":\"{haar}\",\"dreiecke_nah\":{nah.Dreiecke},\"dreiecke_fern\":{fern.Dreiecke},\"skala\":{nah.Skala:0.000000}}}");
+                sb.Append(erst ? "\n" : ",\n").Append(CultureInfo.InvariantCulture, $" {{\"koerper\":\"{k}\",\"kleidung\":\"{kl}\",\"sichtbar\":[{string.Join(",", sichtbar.Order().Select(x => $"\"{x}\""))}],\"frisur\":\"{haar}\",\"dreiecke_nah\":{nah.Dreiecke},\"dreiecke_fern\":{fern.Dreiecke},\"skala\":{nah.Skala:0.000000},\"loecher\":{loecher}}}");
                 erst = false;
-                GD.Print($"FIGURPRUEFUNG figur {k} {kl} sichtbar={string.Join(",", sichtbar.Order())} frisur={haar} dreiecke nah {nah.Dreiecke} fern {fern.Dreiecke}");
+                GD.Print($"FIGURPRUEFUNG figur {k} {kl} sichtbar={string.Join(",", sichtbar.Order())} frisur={haar} dreiecke nah {nah.Dreiecke} fern {fern.Dreiecke} loecher {loecher}");
                 nah.Wurzel.Free();
                 fern.Wurzel.Free();
             }
@@ -104,6 +109,25 @@ public static class FigurPruefung
             m.Wurzel.Free();
         }
         sb.Append("]");
+        // Gegenprobe Durchblick: das Loch der Quelle wieder auf (das Dreieck der Hose, dessen Mitte der Stelle des Lochs in der
+        // Quaternius-Datei am naechsten liegt, faellt weg); die Pruefung muss es finden (sieht Loecher)
+        {
+            var m = FigurModell.Bauen("mann", "peasant", "kurz", false, false);
+            var hose = m.Kleidung.First(x => x.Name.ToString().Contains("Legs", StringComparison.Ordinal));
+            var ar = hose.Mesh.SurfaceGetArrays(0);
+            var p = (Vector3[])ar[(int)Mesh.ArrayType.Vertex];
+            var idx = ((int[])ar[(int)Mesh.ArrayType.Index]).ToList();
+            var hp = m.Haut.SelectMany(h => Enumerable.Range(0, h.Mesh.GetSurfaceCount()).SelectMany(k => (Vector3[])h.Mesh.SurfaceGetArrays(k)[(int)Mesh.ArrayType.Vertex])).ToArray();
+            var vorher = FigurNetz.Loecher(p, [.. idx], hp).Count;
+            var quelleLoch = new Vector3(0f, 0.946f, -0.101f);
+            var weg = Enumerable.Range(0, idx.Count / 3).MinBy(t => ((p[idx[3 * t]] + p[idx[(3 * t) + 1]] + p[idx[(3 * t) + 2]]) / 3f).DistanceSquaredTo(quelleLoch));
+            idx.RemoveRange(3 * weg, 3);
+            var nachher = FigurNetz.Loecher(p, [.. idx], hp).Count;
+            if (nachher <= vorher) { rot.Add($"Gegenprobe Durchblick: entferntes Dreieck nicht gefunden ({vorher} -> {nachher}, Pruefung blind)"); }
+            sb.Append(CultureInfo.InvariantCulture, $",\n\"gegenprobe_durchblick\":{{\"vorher\":{vorher},\"nachher\":{nachher}}}");
+            GD.Print($"FIGURPRUEFUNG gegenprobe durchblick: loecher {vorher} -> {nachher} (soll mehr)");
+            m.Wurzel.Free();
+        }
         sb.Append(",\n\"ergebnis\":\"").Append(rot.Count == 0 ? "gruen" : "rot").Append("\"\n}\n");
         bew.Free();
         System.IO.File.WriteAllText(bericht, sb.ToString());
@@ -116,6 +140,14 @@ public static class FigurPruefung
     {
         var b = Godot.FileAccess.GetFileAsBytes($"res://{FigurTabelle.Ordner}/{datei}");
         return Convert.ToHexStringLower(SHA256.HashData(b));
+    }
+
+    /// <summary>Loecher (Durchblick) in allen Kleidungsnetzen einer Figur.</summary>
+    private static int Loecher(FigurModell m)
+    {
+        var hp = m.Haut.SelectMany(h => Enumerable.Range(0, h.Mesh.GetSurfaceCount()).SelectMany(k => (Vector3[])h.Mesh.SurfaceGetArrays(k)[(int)Mesh.ArrayType.Vertex])).ToArray();
+        return m.Kleidung.Sum(x => Enumerable.Range(0, x.Mesh.GetSurfaceCount())
+            .Sum(k => FigurNetz.Loecher((Vector3[])x.Mesh.SurfaceGetArrays(k)[(int)Mesh.ArrayType.Vertex], (int[])x.Mesh.SurfaceGetArrays(k)[(int)Mesh.ArrayType.Index], hp).Count));
     }
 
     /// <summary>Gruppen mit sichtbarer Haut ausser Kopf (Dreiecke nach dem Knochen der ersten Ecke, wie die Probe B2VSICHT).</summary>
