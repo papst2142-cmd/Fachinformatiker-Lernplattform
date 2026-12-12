@@ -8,8 +8,9 @@ HH:MM:SS.mmm) werden gegen die Zeilen "LADEFOLGE ..." des Godot-Protokolls geleg
 Startbilds; schwarz = kein Fenster zwischen zwei Prozessen zaehlt nicht als Spiel), es mindestens zwei solche Bilder gibt und bis dahin keine Zeile "eingabe=ja" steht. Gegenprobe (--ladefolge-alt)
 muss rot sein (die Stadt ist vor dem Menue zu sehen).
 A 1.59.1 (P12-875): gezaehlt werden nur Bilder ab dem Start des Spielprozesses der Runde (Zeile "LPSPIEL : spiel_start" im
-Protokoll); Bilder, die ganz davor aufgenommen wurden, zeigen noch die App und heissen "App (vor dem Spielstart)". Fehlt die
-Zeile, ist das Ergebnis rot.
+Protokoll); Bilder, deren Aufnahme davor begann, zeigen noch die App ("App (vor dem Spielstart)" bzw. "am Spielstart",
+wie Bilder "an der Grenze" zum Menue nicht gezaehlt; godot_spiel 54: Bild 20 hochkant = App, Aufnahme -11,76..-10,82 s,
+Start -11,23 s). Fehlt die Zeile, ist das Ergebnis rot.
     ladefolge.py <bildordner> <protokoll> [--gegenprobe]
 """
 import re
@@ -191,13 +192,13 @@ def main(argv):
     for datei in sorted(zeiten):
         a, e = zeiten[datei]
         anteil, schwarz, farbe = rand_anteile(ordner / datei)
-        lage = ("App (vor dem Spielstart)" if e < s0 else "vor dem Menue" if e < g else "nach dem Menue" if a > g
-                else "an der Grenze")
-        if e < s0:
+        lage = ("App (vor dem Spielstart)" if e < s0 else "am Spielstart" if a < s0 else "vor dem Menue" if e < g
+                else "nach dem Menue" if a > g else "an der Grenze")
+        if a < s0:
             app += 1
         art = ("Startbild" if anteil >= STARTBILD_ANTEIL else "leer (kein Fenster)" if schwarz >= STARTBILD_ANTEIL
                else "Spiel/Menue")
-        if e < s0:
+        if a < s0:
             art = "nicht gezaehlt"
         if lage == "vor dem Menue":
             vor += 1
@@ -206,7 +207,7 @@ def main(argv):
         print(f"  {datei}: {a - g:+7.2f} s .. {e - g:+7.2f} s zur Grenze, Rand Startbild {anteil:.3f} schwarz {schwarz:.3f}"
               f" -> {art} ({lage}); {farbe}")
     ok = vor >= 2 and falsch == 0 and not vor_grenze_eingabe
-    print(f"Bilder der App vor dem Spielstart (nicht gezaehlt): {app}")
+    print(f"Bilder vor oder am Spielstart (nicht gezaehlt): {app}")
     print(f"Bilder vor dem Menue: {vor}, davon nicht Startbild: {falsch}; Eingabe vor dem Menue frei: {len(vor_grenze_eingabe)}")
     if gegenprobe:
         print("GEGENPROBE: " + ("rot wie erwartet" if not ok else "FEHLER, gruen obwohl der alte Weg die Stadt zeigt"))
