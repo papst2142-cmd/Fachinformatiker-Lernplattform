@@ -280,7 +280,8 @@ public sealed partial class Tafel
             {
                 // gesperrt: nur der heutige Wert als Text (nicht bedienbar), unter der Haarfarbe der Satz zum Friseur
                 teile.Add(Label(beschriftung + Charakter.GesperrtZusatz));
-                teile.Add(T(wahl.FirstOrDefault(w => w.Kennung == Aussehen.Wert(aussehen, teil)).Name ?? Aussehen.Wert(aussehen, teil), 14, "text", true));
+                teile.Add(T(teil == "haarfarbe" ? HaarName(aussehen)
+                    : wahl.FirstOrDefault(w => w.Kennung == Aussehen.Wert(aussehen, teil)).Name ?? Aussehen.Wert(aussehen, teil), 14, "text", true));
                 if (teil == Charakter.GesperrteTeile[^1])
                 {
                     teile.Add(T(Charakter.Gesperrt, 12, "muted"));
@@ -288,6 +289,12 @@ public sealed partial class Tafel
                 continue;
             }
             teile.Add(Label(beschriftung));
+            if (teil == "haarfarbe")
+            {
+                // A 1.62.0 (Weisungen P12-877/880): Haarfarbe frei (nur beim Anlegen), natuerliche Vorwahl und drei Farbspuren
+                teile.AddRange(HaarWahl(aussehen));
+                continue;
+            }
             teile.Add(Pillen(wahl.Where(w => teil != "koerper" || w.Kennung != "offen").Select(w => (w.Kennung, w.Name)), Aussehen.Wert(aussehen, teil), wert =>
             {
                 Py.Setzen(aussehen, teil, wert);
@@ -444,5 +451,53 @@ public sealed partial class Tafel
     {
         _entwurf.Clear();
         Zeichnen();
+    }
+
+    /// <summary>Name der Haarfarbe: die natuerliche Vorwahl mit diesem Wert, sonst "Eigene Farbe".</summary>
+    private static string HaarName(PyObjekt aussehen)
+    {
+        var hex = Haarfarben.Von(aussehen);
+        return Haarfarben.Natuerlich.FirstOrDefault(n => string.Equals(n.Hex, hex, StringComparison.OrdinalIgnoreCase)).Name ?? HaarEigene;
+    }
+
+    /// <summary>Beschriftung einer freien Haarfarbe.</summary>
+    public const string HaarEigene = "Eigene Farbe";
+
+    /// <summary>
+    /// A 1.62.0 (Weisung P12-877 Punkt 1): Haarfarbe frei waehlen, in der Bauart der Farbwahl der App: oben die natuerlichen Farben
+    /// als Pillen (schnelle Vorwahl), darunter je Regler (Farbton, Saettigung, Helligkeit) eine Spur aus Farbfeldern; ein Tipp
+    /// setzt die Farbe (PC = Handy, Maus und Finger gleich), die Figur dreht sich mit der neuen Farbe.
+    /// </summary>
+    private IEnumerable<Control?> HaarWahl(PyObjekt aussehen)
+    {
+        var hex = Haarfarben.Von(aussehen);
+        var gewaehlt = HaarName(aussehen);
+        yield return Pillen(Haarfarben.Natuerlich.Select(n => (n.Name, n.Name)), gewaehlt, name =>
+        {
+            var n = Haarfarben.Natuerlich.First(x => x.Name == name);
+            Haarfarben.Setzen(aussehen, n.Hex, n.Wahl);
+            Neu();
+        });
+        var (h, sa, l) = Haarfarben.Hsl(hex);
+        foreach (var (id, name, _, _) in Haarfarben.Kanaele)
+        {
+            var wert = id switch { "h" => h, "s" => sa, _ => l };
+            yield return T(name + ": " + wert.ToString(System.Globalization.CultureInfo.InvariantCulture), 12, "muted");
+            var felder = new List<Control?>();
+            foreach (var (stufe, farbe) in Haarfarben.Spur(id, hex))
+            {
+                var feld = Flaeche(new TextBlock { Text = "" }, farbe, string.Equals(farbe, hex, StringComparison.OrdinalIgnoreCase) ? "text" : "border", () =>
+                {
+                    Haarfarben.Setzen(aussehen, farbe, Haarfarben.NaechsteWahl(farbe));
+                    Neu();
+                }, ecken: 8, innen: new Thickness(0), randBreite: string.Equals(farbe, hex, StringComparison.OrdinalIgnoreCase) ? 3 : 1);
+                feld.Width = 30;
+                feld.Height = 30;
+                feld.Margin = new Thickness(0, 0, 6, 6);
+                feld.Name = name + " " + stufe.ToString(System.Globalization.CultureInfo.InvariantCulture);
+                felder.Add(feld);
+            }
+            yield return Reihe(felder);
+        }
     }
 }

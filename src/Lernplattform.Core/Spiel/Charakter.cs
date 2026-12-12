@@ -117,9 +117,10 @@ public static class Charakter
     /// Teile von <see cref="Aussehen.Teile"/>, die am Kleiderschrank gesperrt sind (Nico 3a); Phase 12 Welle 2 (Weisung P12-206):
     /// dazu der Bart (<see cref="Aussehen.ZusatzTeile"/>), neue Baerte nur beim Anlegen, fuer alte Staende der Friseur in Beta 1.
     /// A 1.62.0 (P12-861): vorne der Koerper der 3D-Figur (nur beim Anlegen, alte Staende einmal per <see cref="KoerperWaehlen"/>);
-    /// der Bart bleibt der letzte (unter ihm der Satz zum Friseur).
+    /// der Bart bleibt der letzte (unter ihm der Satz zum Friseur). A 1.62.0 (Weisungen P12-877/880): dazu die freie Haarfarbe
+    /// (<see cref="Haarfarben.Teil"/>), nur beim Anlegen, spaeter beim Friseur.
     /// </summary>
-    public static readonly IReadOnlyList<string> GesperrteTeile = ["koerper", "haut", "frisur", "haarfarbe", "bart"];
+    public static readonly IReadOnlyList<string> GesperrteTeile = ["koerper", "haut", "frisur", "haarfarbe", Haarfarben.Teil, "bart"];
 
     /// <summary>Ist <paramref name="wert"/> ein gueltiger Wert fuer "plaetze" (ganze Zahl &gt; 0 oder "unbegrenzt")?</summary>
     public static bool PlaetzeGueltig(object? wert) => wert is Unbegrenzt || (Py.IstNurInt(wert) && Py.Int(wert) > 0);

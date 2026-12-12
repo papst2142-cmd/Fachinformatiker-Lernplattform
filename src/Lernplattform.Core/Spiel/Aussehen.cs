@@ -33,6 +33,13 @@ public static class Aussehen
         ("kleidung", [("alltag", "Alltag"), ("peasant", "Bauer"), ("ranger", "Waldläufer")]),
     ];
 
+    /// <summary>A 1.62.0 (Weisung P12-877): Schluessel der freien Haarfarbe im Aussehen (nur C#-Linie, siehe Haarfarben).</summary>
+    public const string HaartonTeil = "haarton";
+
+    /// <summary>Ist <paramref name="wert"/> eine gueltige freie Haarfarbe (<c>#rrggbb</c>, Kleinbuchstaben)?</summary>
+    public static bool HaartonGueltig(object? wert) =>
+        wert is string s && s.Length == 7 && s[0] == '#' && s.Skip(1).All(c => c is (>= '0' and <= '9') or (>= 'a' and <= 'f'));
+
     /// <summary>Die Wahl eines Teils aus <see cref="Teile"/> oder <see cref="ZusatzTeile"/>.</summary>
     public static IReadOnlyList<(string Kennung, string Name)> WahlFuer(string teil) =>
         Teile.Concat(ZusatzTeile).First(t => t.Teil == teil).Wahl;
@@ -72,6 +79,11 @@ public static class Aussehen
             {
                 ergebnis.Add(teil, wert);
             }
+        }
+        // A 1.62.0 (Weisung P12-877): freie Haarfarbe "#rrggbb" nur mit gueltigem Wert
+        if (HaartonGueltig(quelle[HaartonTeil]))
+        {
+            ergebnis.Add(HaartonTeil, quelle[HaartonTeil]);
         }
         return ergebnis;
     }

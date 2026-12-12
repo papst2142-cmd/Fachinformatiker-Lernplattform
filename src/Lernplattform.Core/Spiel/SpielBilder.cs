@@ -36,11 +36,6 @@ public static class SpielBilder
         ["hell"] = "#F5D0B5", ["mittel"] = "#D9A47E", ["oliv"] = "#B98A5E", ["dunkel"] = "#7A5238",
     };
 
-    private static readonly Dictionary<string, string> Haar = new(StringComparer.Ordinal)
-    {
-        ["schwarz"] = "#2B2233", ["braun"] = "#6B4226", ["blond"] = "#E8C872", ["rot"] = "#C2562E", ["grau"] = "#B8B4C4",
-    };
-
     private static readonly Dictionary<string, string> Oberteil = new(StringComparer.Ordinal)
     {
         ["cyan"] = "#22D3EE", ["pink"] = "#F472B6", ["violett"] = "#A78BFA", ["gruen"] = "#34D399", ["orange"] = "#FB923C",
@@ -65,7 +60,8 @@ public static class SpielBilder
         var look = Aussehen.Normalisieren(aussehen);
         string Wert(string teil) => (string)look[teil]!;
         var haut = Haut[Wert("haut")];
-        var haar = Haar[Wert("haarfarbe")];
+        // A 1.62.0 (Weisung P12-877): freie Haarfarbe, ohne Eintrag die Farbe der Wahl wie bisher
+        var haar = Haarfarben.Von(look);
         var hemd = Oberteil[Wert("oberteil")];
         var frisur = Wert("frisur");
         var s = new List<(string, (long, long, long, long), string)>();

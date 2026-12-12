@@ -62,6 +62,8 @@ public static class LeuteWahl
         var a = Lernplattform.Core.Spiel.Aussehen.Normalisieren(aussehen ?? Ersatz(kennung));
         Py.Setzen(a, "koerper", Koerper(kennung));
         Py.Setzen(a, "kleidung", Kleidung(kennung));
+        // A 1.62.0 (Weisung P12-878): Leute in der Stadt nur natuerliche Haarfarben (die fuenf der Wahl), nie eine freie
+        a.RemoveAll(p => p.Key == Lernplattform.Core.Spiel.Haarfarben.Teil);
         return a;
     }
 
