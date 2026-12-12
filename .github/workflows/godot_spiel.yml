@@ -66,7 +66,7 @@ jobs:
           timeout 1800 "$GODOT" --headless --import 2>&1 | grep -E "ERROR|SHADER" | grep -v "EditorSettings not" || true
           dotnet build -c Debug 2>&1 | grep -E " error |Build succeeded" | sort -u
           echo "Import und Bau: $(( $(date +%s) - s )) s"
-      - name: Figurteile pruefen (A 1.62.0, Weisung P12-861 E1: Haut, Frisur unter der Kapuze, Durchstich in allen Bewegungen)
+      - name: "Figurteile pruefen (A 1.62.0, Weisung P12-861 E1: Haut, Frisur unter der Kapuze, Durchstich in allen Bewegungen)"
         working-directory: src/Lernplattform.Godot
         run: |
           set -euo pipefail
