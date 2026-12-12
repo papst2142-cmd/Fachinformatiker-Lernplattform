@@ -118,17 +118,33 @@ public static class Uebung2026
     public static string DateiName(string teil) => "uebungsaufgaben_2026_" + teil;
 
     /// <summary>Alle Teil-Dateien lesen; jede Aufgabe muss in der Datei ihres Teils stehen, Kennungen ueber alle Dateien einmalig.</summary>
-    public static UebungBestand LadenAlle(Func<string, byte[]?> lesen)
+    public static UebungBestand LadenAlle(Func<string, byte[]?> lesen) => Zusammen(Teile, teil => Laden(lesen(DateiName(teil)), teil), lesen);
+
+    /// <summary>
+    /// U525 (voller Lauf 1578, macOS „Fortschritt bis Werte und Abdeckung“): die Teile einer Sicht, also beide Bereiche der
+    /// Fachrichtung <paramref name="fachrichtung"/> und AP1, in der Reihenfolge von <see cref="Teile"/>. Dashboard, Fortschritt und
+    /// die Pruefungsteile brauchen nur diese; jede Kennung traegt ihren Teil (Ladepruefung „gehört nicht in die Datei“), darum
+    /// zeigt die Teilmenge genau dieselben Aufgaben dieser Teile wie der ganze Bestand.
+    /// </summary>
+    public static IReadOnlyList<string> TeileDerSicht(string fachrichtung) =>
+        [.. Teile.Where(t => t == Ap1Teil || t.StartsWith(fachrichtung + "_", StringComparison.Ordinal))];
+
+    /// <summary>
+    /// Geladene Teile (je Teil <paramref name="teil"/>, voll geprueft) zu einem Bestand zusammenfuehren: Fehler jedes Teils bleiben,
+    /// eine Kennung zaehlt nur einmal (die erste, jede weitere ist der Fehler „Kennung doppelt“).
+    /// </summary>
+    public static UebungBestand Zusammen(IEnumerable<string> teile, Func<string, UebungBestand> teil, Func<string, byte[]?>? quelle)
     {
         var aufgaben = new List<Uebungsaufgabe>();
         var fehler = new List<EchtFehler>();
-        foreach (var teil in Teile)
+        var kennungen = new HashSet<string>(StringComparer.Ordinal);
+        foreach (var name in teile)
         {
-            var einzeln = Laden(lesen(DateiName(teil)), teil);
+            var einzeln = teil(name);
             fehler.AddRange(einzeln.Fehler);
             foreach (var a in einzeln.Aufgaben)
             {
-                if (aufgaben.Any(b => b.Kennung == a.Kennung))
+                if (!kennungen.Add(a.Kennung))
                 {
                     fehler.Add(new(a.Kennung, "Kennung doppelt"));
                     continue;
@@ -136,7 +152,7 @@ public static class Uebung2026
                 aufgaben.Add(a);
             }
         }
-        return new(aufgaben, fehler) { Quelle = lesen };
+        return new(aufgaben, fehler) { Quelle = quelle };
     }
 
     /// <summary>U525 (Plan U525-11 Schritt 1): Datei der Übungsaufgaben im Fachrichtungs-Paket <c>lernen_&lt;fr&gt;</c>.</summary>

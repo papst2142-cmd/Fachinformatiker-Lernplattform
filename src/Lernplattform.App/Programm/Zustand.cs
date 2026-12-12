@@ -443,7 +443,11 @@ public static class Zustand
             }
             try
             {
-                return new DashboardInhalte(t.Result, EingebauteDatei("spiel/balancing"), UebungBestand);
+                var uhr = Stopwatch.StartNew();
+                var uebungen = UebungSicht(t.Result.Sicht ?? Fachrichtungen.Systemintegration);
+                Messwerte.Notiere(string.Create(System.Globalization.CultureInfo.InvariantCulture,
+                    $"Uebungsaufgaben der Sicht fuer Dashboard und Fortschritt im Hintergrund: {uebungen.Aufgaben.Count} Aufgaben, {uhr.Elapsed.TotalMilliseconds:F0} ms"));
+                return new DashboardInhalte(t.Result, EingebauteDatei("spiel/balancing"), uebungen);
             }
             catch (Exception fehler)
             {
@@ -618,6 +622,7 @@ public static class Zustand
         _aktuell = ordner;
         _echt = NeuerBestand();
         _uebung = null;
+        _uebungTeile = null;
         return ordner;
     }
 
@@ -766,7 +771,33 @@ public static class Zustand
     private static Core.Pruefung.Echt.UebungBestand? _uebung;
 
     public static Core.Pruefung.Echt.UebungBestand UebungBestand => UebungProbe ?? LazyInitializer.EnsureInitialized(ref _uebung, () =>
-        Core.Pruefung.Echt.Uebung2026.LadenAlle(LernenDatei, Aktuell.Pakete));
+        UebungTeile.Alle(Core.Pruefung.Echt.Uebung2026.Teile));
+
+    /// <summary>
+    /// U525 (voller Lauf 1578, macOS „Fortschritt bis Werte und Abdeckung“ 1575-2025 ms): nur die Teile der Sicht
+    /// <paramref name="fachrichtung"/> (ihre zwei Bereiche und AP1), gleich voll geprueft wie <see cref="UebungBestand"/>; Dashboard,
+    /// Fortschritt und Pruefungsteile warten so nicht auf alle neun Dateien. Jeder Teil wird je Paketstand nur einmal geladen.
+    /// </summary>
+    public static Core.Pruefung.Echt.UebungBestand UebungSicht(string fachrichtung) => UebungProbe ?? (_uebung is { } alle ? alle
+        : UebungTeile.Alle(Core.Pruefung.Echt.Uebung2026.TeileDerSicht(fachrichtung)));
+
+    /// <summary>Geladene Teile der Übungsaufgaben zum Paketstand beim ersten Zugriff (nach jedem Wechsel der Pakete neu).</summary>
+    private sealed class UebungTeilVorrat(IReadOnlyDictionary<string, Core.Pakete.FachrichtungsInhalt> pakete)
+    {
+        private readonly System.Collections.Concurrent.ConcurrentDictionary<string, Lazy<Core.Pruefung.Echt.UebungBestand>> _teile =
+            new(StringComparer.Ordinal);
+
+        public byte[]? Lesen(string name) => Core.Pruefung.Echt.Uebung2026.DateiAus(name, LernenDatei, pakete);
+
+        public Core.Pruefung.Echt.UebungBestand Teil(string teil) => _teile.GetOrAdd(teil, t => new(() =>
+            Core.Pruefung.Echt.Uebung2026.Laden(Lesen(Core.Pruefung.Echt.Uebung2026.DateiName(t)), t))).Value;
+
+        public Core.Pruefung.Echt.UebungBestand Alle(IEnumerable<string> teile) => Core.Pruefung.Echt.Uebung2026.Zusammen(teile, Teil, Lesen);
+    }
+
+    private static UebungTeilVorrat? _uebungTeile;
+
+    private static UebungTeilVorrat UebungTeile => LazyInitializer.EnsureInitialized(ref _uebungTeile, () => new(Aktuell.Pakete));
 
     /// <summary>Nur Start-Test und Fotos: Probe der Übungsaufgaben statt der Datei (null = die Datei); zeigt sie auch neben den alten.</summary>
     internal static Core.Pruefung.Echt.UebungBestand? UebungProbe { get; set; }

@@ -53,6 +53,60 @@ public class Uebung2026Tests
         Assert.Null(Lesen("uebungsaufgaben_2026"));
     }
 
+    /// <summary>
+    /// U525 (voller Lauf 1578, macOS „Fortschritt bis Werte und Abdeckung“ ueber 1 000 ms): Dashboard, Fortschritt und Pruefungsteile
+    /// laden nur die Teile ihrer Sicht (Zustand.UebungSicht). Die Teilmenge liest genau drei Dateien (beide Bereiche und AP1), prueft
+    /// sie gleich voll und zeigt genau dieselben Aufgaben dieser Teile wie der ganze Bestand, in derselben Reihenfolge.
+    /// </summary>
+    [Theory]
+    [InlineData("si")]
+    [InlineData("ae")]
+    [InlineData("dpa")]
+    [InlineData("dv")]
+    public void TeileDerSicht_DreiDateien_GleicheAufgabenWieDerGanzeBestand(string fachrichtung)
+    {
+        var ganz = Echt;
+        Assert.Empty(ganz.Fehler);
+        var teile = Uebung2026.TeileDerSicht(fachrichtung);
+        Assert.Equal([fachrichtung + "_b1", fachrichtung + "_b2", Uebung2026.Ap1Teil], teile);
+        var gelesen = new List<string>();
+        var sicht = Uebung2026.Zusammen(teile, t => { gelesen.Add(t); return Uebung2026.Laden(Lesen(Uebung2026.DateiName(t)), t); }, Lesen);
+        Assert.Equal(teile, gelesen);
+        Assert.Empty(sicht.Fehler);
+        var soll = ganz.Aufgaben.Where(a => teile.Contains(Uebung2026.TeilVon(a))).ToList();
+        Assert.True(soll.Count > 265, fachrichtung + ": " + soll.Count);
+        // je Aufgabe getrennt geladen (eigene Listen): verglichen wird alles, was Dashboard, Fortschritt und Pruefungsteile lesen
+        static List<string> Abdruck(IEnumerable<Uebungsaufgabe> aufgaben) => [.. aufgaben.Select(a => string.Join("|", a.Kennung, a.Fachrichtung,
+            a.Bereich, a.Thema, a.Herkunft, a.Neu, a.Aufgabe.Titel, a.Aufgabe.Punkte, a.Aufgabe.Teile.Count, a.Satz.Anlagen.Count))];
+        Assert.Equal(Abdruck(soll), Abdruck(sicht.Aufgaben));
+        foreach (var bereich in new[] { EchtSaetze.B1, EchtSaetze.B2 })
+        {
+            Assert.NotEmpty(sicht.Fuer(fachrichtung, bereich));
+            Assert.Equal(Abdruck(ganz.Fuer(fachrichtung, bereich)), Abdruck(sicht.Fuer(fachrichtung, bereich)));
+        }
+        Assert.Equal(Abdruck(ganz.FuerAp1(wiso: false)), Abdruck(sicht.FuerAp1(wiso: false)));
+        Assert.Equal(Abdruck(ganz.FuerAp1(wiso: true)), Abdruck(sicht.FuerAp1(wiso: true)));
+        // die Rohdaten (Probeklausur) kommen weiter aus der Datei
+        Assert.NotNull(sicht.Roh(soll[0].Kennung));
+        // Gegenprobe: die Teile einer anderen Fachrichtung zeigen diese Bereiche nicht (der Vergleich oben hat Zaehne)
+        var andere = Uebung2026.Zusammen(Uebung2026.TeileDerSicht(fachrichtung == "si" ? "ae" : "si"), t => Uebung2026.Laden(Lesen(Uebung2026.DateiName(t)), t), Lesen);
+        Assert.Empty(andere.Fuer(fachrichtung, EchtSaetze.B1));
+        Assert.NotEqual(Abdruck(soll), Abdruck(andere.Aufgaben));
+    }
+
+    [Fact]
+    public void Zusammen_KennungDoppelt_DieErsteZaehlt_FehlerBleiben()
+    {
+        var probe = Uebung2026.Laden(Uebung2026.ProbeDatei(), "dv_b1");
+        Assert.NotEmpty(probe.Aufgaben);
+        var kaputt = new UebungBestand([], [new("x", "Probe-Fehler")]);
+        var zusammen = Uebung2026.Zusammen(["dv_b1", "dv_b2", "si_b1"], t => t == "si_b1" ? kaputt : probe, null);
+        Assert.Equal(probe.Aufgaben, zusammen.Aufgaben);
+        Assert.Equal(probe.Aufgaben.Count + 1, zusammen.Fehler.Count);
+        Assert.All(zusammen.Fehler.Take(probe.Aufgaben.Count), f => Assert.Equal("Kennung doppelt", f.Meldung));
+        Assert.Equal("Probe-Fehler", zusammen.Fehler[^1].Meldung);
+    }
+
     [Fact]
     public void Teildatei_NurAufgabenDesTeils_KennungUeberAlleEinmalig()
     {

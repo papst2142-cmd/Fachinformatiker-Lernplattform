@@ -67,6 +67,8 @@ public static class PruefungsteilDaten
             var teile = new Dictionary<string, TeilInhalte>(StringComparer.Ordinal);
             var saetze = new Dictionary<string, IReadOnlyList<EchtSatz>>(StringComparer.Ordinal);
             var uebungen = new Dictionary<string, IReadOnlyList<Uebungsaufgabe>>(StringComparer.Ordinal);
+            // U525 (Lauf 1578): nur die Teile dieser Fachrichtung und AP1 (gleich geprueft), nicht alle neun Dateien
+            var uebungBestand = Zustand.UebungSicht(fachrichtung.Id);
             foreach (var seite in Pruefungsteile.ReiterSeiten)
             {
                 var rolle = Pruefungsteile.Rolle(seite);
@@ -75,9 +77,9 @@ public static class PruefungsteilDaten
                 // P12-764: FISI ueber die Fachrichtung "si"; AP1 auf der Seite AP1, die AP1-Aufgaben zur WiSo im Teil WiSo
                 uebungen[seite] = rolle switch
                 {
-                    EchtSaetze.B1 or EchtSaetze.B2 => Zustand.UebungBestand.Fuer(fachrichtung.Id, rolle),
-                    EchtSaetze.Ap1 => Zustand.UebungBestand.FuerAp1(wiso: false),
-                    Pruefungsteile.Wiso => Zustand.UebungBestand.FuerAp1(wiso: true),
+                    EchtSaetze.B1 or EchtSaetze.B2 => uebungBestand.Fuer(fachrichtung.Id, rolle),
+                    EchtSaetze.Ap1 => uebungBestand.FuerAp1(wiso: false),
+                    Pruefungsteile.Wiso => uebungBestand.FuerAp1(wiso: true),
                     _ => [],
                 };
             }
