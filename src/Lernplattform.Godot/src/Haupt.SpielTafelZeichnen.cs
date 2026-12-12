@@ -81,6 +81,7 @@ public partial class Haupt
             M.TextBox e => EingabeZeichnen(e),
             M.Balken b => BalkenZeichnen(b),
             M.Avatar a => FigurZeichnen(a.Aussehen, a.Groesse),
+            M.FigurDreh d => new FigurDrehGodot(d.Aussehen, Px(d.Groesse)),
             M.Formen f => FormenZeichnen(f),
             M.Symbol s => SymbolZeichnen(s),
             M.Pfeil p => PfeilZeichnen(p),

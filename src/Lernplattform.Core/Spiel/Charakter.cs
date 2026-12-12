@@ -48,6 +48,23 @@ public static class Charakter
     /// <summary>Phase 12 Welle 2: Beschriftung des Barts beim Anlegen und im Kleiderschrank.</summary>
     public const string BartName = "Bart";
 
+    /// <summary>A 1.62.0 (Weisung P12-861): Beschriftung der Wahl des Koerpers der 3D-Figur (nur beim Anlegen).</summary>
+    public const string KoerperName = "Körper";
+
+    /// <summary>A 1.62.0 (Weisung P12-861): Beschriftung der Kleidung der 3D-Figur (beim Anlegen und am Kleiderschrank).</summary>
+    public const string KleidungName = "Kleidung";
+
+    /// <summary>A 1.62.0 (B2P-30 F1 = a): die einmalige Frage an alte Spielstaende ohne Koerper.</summary>
+    public const string KoerperFrageTitel = "Deine Spielfigur";
+
+    public const string KoerperFrage = "Die Spielfigur ist jetzt ein echtes 3D-Modell. Soll deine Figur ein Mann oder eine Frau sein? Das gilt dann für immer, alles andere bleibt, wie es ist.";
+
+    public const string KoerperMann = "Mann";
+
+    public const string KoerperFrau = "Frau";
+
+    public const string KoerperSchonGewaehlt = "Der Körper deiner Figur ist schon gewählt.";
+
     /// <summary>Satz unter dem Namen in der Uebersicht (Nico 3b, Bild 8 der Entwurfsbilder).</summary>
     public const string HinweisUebersicht = "Name und Aussehen änderst du am Kleiderschrank in deiner Wohnung (zu kaufen im Möbelhaus).";
 
@@ -99,8 +116,10 @@ public static class Charakter
     /// <summary>
     /// Teile von <see cref="Aussehen.Teile"/>, die am Kleiderschrank gesperrt sind (Nico 3a); Phase 12 Welle 2 (Weisung P12-206):
     /// dazu der Bart (<see cref="Aussehen.ZusatzTeile"/>), neue Baerte nur beim Anlegen, fuer alte Staende der Friseur in Beta 1.
+    /// A 1.62.0 (P12-861): vorne der Koerper der 3D-Figur (nur beim Anlegen, alte Staende einmal per <see cref="KoerperWaehlen"/>);
+    /// der Bart bleibt der letzte (unter ihm der Satz zum Friseur).
     /// </summary>
-    public static readonly IReadOnlyList<string> GesperrteTeile = ["haut", "frisur", "haarfarbe", "bart"];
+    public static readonly IReadOnlyList<string> GesperrteTeile = ["koerper", "haut", "frisur", "haarfarbe", "bart"];
 
     /// <summary>Ist <paramref name="wert"/> ein gueltiger Wert fuer "plaetze" (ganze Zahl &gt; 0 oder "unbegrenzt")?</summary>
     public static bool PlaetzeGueltig(object? wert) => wert is Unbegrenzt || (Py.IstNurInt(wert) && Py.Int(wert) > 0);
@@ -206,5 +225,28 @@ public static class Charakter
             throw new SpielFehler(NurBeimFriseur);
         }
         return SpielAktionen.Profil(stand, name, neu, null);
+    }
+
+    /// <summary>
+    /// A 1.62.0 (Weisung P12-861, B2P-30 F1 = a): alter Spielstand ohne Koerper der 3D-Figur waehlt ihn einmal ("mann" oder
+    /// "frau"); geschrieben als dieselbe Zeile wie am Kleiderschrank (Profil mit Name und Aussehen), alles andere bleibt.
+    /// </summary>
+    public static List<(string Art, PyObjekt Daten)> KoerperWaehlen(Spielstand stand, string koerper)
+    {
+        if (stand.Profil is not { } profil)
+        {
+            throw new SpielFehler(KeinProfil);
+        }
+        var aussehen = Aussehen.Normalisieren(profil["aussehen"]);
+        if (Aussehen.Wert(aussehen, "koerper") != "offen")
+        {
+            throw new SpielFehler(KoerperSchonGewaehlt);
+        }
+        if (koerper is not ("mann" or "frau"))
+        {
+            throw new ArgumentException("Koerper mann oder frau erwartet: " + koerper, nameof(koerper));
+        }
+        aussehen.Add("koerper", koerper);
+        return SpielAktionen.Profil(stand, Py.Str(profil["name"]), aussehen, null);
     }
 }

@@ -151,6 +151,42 @@ public partial class Haupt
     private void SpielKernBewegen(Vector2 ein, float dt)
     {
         var spiel = _kern!.Spiel!;
+        // A 1.62.0 (Weisung P12-861, B2P-31 F1/F2/F4): Tempo der 3D-Figur; Tasten = Gehen, mit Umschalttaste Joggen, Stick stufenlos
+        // bis 3,0 m/s, angetippte Wege joggen. Der Kern bekommt nur die Richtung (Laenge 1) und den Faktor auf sein Tempo.
+        var innen = spiel.ImInnenraum;
+        if (ein.LengthSquared() >= 0.01f)
+        {
+            var wunsch = FigurGang.Wunsch(TastenEingabe().Length(), _stick.Length(), Input.IsKeyPressed(Key.Shift), _spielfigur?.GehMs ?? 0.98f);
+            _gehMs = FigurGang.Naeher(Math.Max(_gehMs, FigurGang.Anlauf), wunsch, dt);
+            spiel.TempoFaktor = FigurGang.Faktor(_gehMs, innen);
+            ein = ein.Normalized();
+            _gehLetzte = ein;
+            _auslauf = 0f;
+        }
+        else if (_gehMs > 0f && !spiel.Geht && _auslauf < FigurGang.AuslaufHoechstens)
+        {
+            // Auslauf (Fuss-Halt beim Anhalten): langsamer werden und erst stehen bleiben, wenn der schwingende Fuss neben dem
+            // stehenden ist; so rutscht beim Anhalten kein Fuss (hoechstens AuslaufHoechstens Sekunden)
+            _auslauf += dt;
+            _gehMs = Math.Max(FigurGang.Anlauf, FigurGang.Naeher(_gehMs, 0f, dt * FigurGang.Bremsen / FigurGang.Beschleunigung));
+            if (_gehMs <= FigurGang.Anlauf + 1e-3f && _spielfigur?.KannStehen != false)
+            {
+                _gehMs = 0f;
+                spiel.TempoFaktor = FigurGang.WegFaktor(innen);
+            }
+            else
+            {
+                spiel.TempoFaktor = FigurGang.Faktor(_gehMs, innen);
+                ein = _gehLetzte;
+            }
+        }
+        else
+        {
+            _gehMs = 0f;
+            _auslauf = 0f;
+            spiel.TempoFaktor = FigurGang.WegFaktor(innen);
+        }
+        spiel.GroesseFaktor = SpielfigurGroesseFaktor(innen);
         _kern.Takt(dt, -ein.Y, ein.X, _drehung, _kameraFuehrung?.GehBlick);
         var x = spiel.FigurX;
         var z = spiel.FigurZ;
@@ -201,12 +237,22 @@ public partial class Haupt
     private void GehTastenLoslassen() => _gehTasten.Clear();
 
     /// <summary>Gehrichtung aus den gehaltenen Gehtasten und dem linken Stick, im Format von <see cref="Bewegen"/> (vor = -Y).</summary>
-    private Vector2 GehEingabe()
+    private Vector2 GehEingabe() => TastenEingabe() + _stick;
+
+    /// <summary>Gehrichtung nur aus den gehaltenen Gehtasten (vor = -Y).</summary>
+    private Vector2 TastenEingabe()
     {
         var (vor, seit) = Steuerung.AusTasten(_gehTasten.Contains(Tastenbelegung.GehVor), _gehTasten.Contains(Tastenbelegung.GehZurueck),
             _gehTasten.Contains(Tastenbelegung.GehLinks), _gehTasten.Contains(Tastenbelegung.GehRechts));
-        return new Vector2((float)seit, (float)-vor) + _stick;
+        return new Vector2((float)seit, (float)-vor);
     }
+
+    /// <summary>Gewuenschtes Tempo der Figur (m/s), weich nachgefuehrt.</summary>
+    private float _gehMs;
+
+    /// <summary>Letzte Gehrichtung (fuer den Auslauf) und Dauer des Auslaufs (s).</summary>
+    private Vector2 _gehLetzte;
+    private float _auslauf;
 
     private void SpielKernEingabe(InputEvent e)
     {

@@ -641,6 +641,9 @@ public sealed class Spielablauf
     /// <summary>Phase 12 Welle 1 (Nico 3b): Name und Aussehen am Kleiderschrank (gesperrte Teile bleiben, profil_gesetzt).</summary>
     public PyObjekt AmSchrank(string? name, object? aussehen) => Ausfuehren(Charakter.AmSchrank(Stand, name, aussehen));
 
+    /// <summary>A 1.62.0 (Weisung P12-861, B2P-30 F1 = a): Koerper der 3D-Figur einmal waehlen (alte Spielstaende).</summary>
+    public PyObjekt KoerperWaehlen(string koerper) => Ausfuehren(Charakter.KoerperWaehlen(Stand, koerper));
+
     /// <summary>
     /// Phase 12 Welle 1 (Nico 3b): ein Moebel zum Rueckkaufpreis zurueckverkaufen (sell_furniture wie Python: halber Preis,
     /// abgerundet; steht es, wird es vorher aus der Einrichtung genommen). Ereignisart moebel_verkauft, keine neue.

@@ -27,6 +27,10 @@ public static class Aussehen
     public static readonly IReadOnlyList<(string Teil, IReadOnlyList<(string Kennung, string Name)> Wahl)> ZusatzTeile =
     [
         ("bart", [("keiner", "Keiner"), ("vollbart", "Vollbart"), ("schnurrbart", "Schnurrbart")]),
+        // A 1.62.0 (Weisung P12-861, Kurzplan B2P-30 Abschnitt 2 und F1 = a): Koerper und Kleidung der 3D-Figur im Godot-Spiel.
+        // "offen" (erste Wahl, nie im Spielstand) = noch nicht gewaehlt: alte Spielstaende werden einmal "Mann oder Frau?" gefragt.
+        ("koerper", [("offen", "Noch offen"), ("mann", "Mann"), ("frau", "Frau")]),
+        ("kleidung", [("alltag", "Alltag"), ("peasant", "Bauer"), ("ranger", "Waldläufer")]),
     ];
 
     /// <summary>Die Wahl eines Teils aus <see cref="Teile"/> oder <see cref="ZusatzTeile"/>.</summary>

@@ -35,7 +35,6 @@ public partial class Haupt
         }
         else
         {
-            _figur.Scale = Vector3.One;
             _ort = _kern?.Spiel is { } s ? new Vector3(s.FigurX, _d!.BodenAn(s.FigurX, s.FigurZ), s.FigurZ) : _ort;
             // Licht, Sonne und Hintergrund der Stadt sofort wieder
             _sonne.Visible = _g.Variante == 3;
@@ -61,7 +60,6 @@ public partial class Haupt
         }
         // Figur im Raum (der Kern fuehrt sie, Haupt.Spiel.cs setzt den Boden der Stadt): auf den Boden des Innenraums, in Raumgroesse
         _ort = new Vector3(spiel.FigurX, InnenAnsicht.FigurY, spiel.FigurZ);
-        _figur.Scale = new Vector3(InnenAnsicht.KapselBreiteFaktor, InnenAnsicht.KapselFaktor, InnenAnsicht.KapselBreiteFaktor);
         _umgebung.Environment.BackgroundColor = InnenHintergrund;
         _umgebung.Environment.FogLightColor = InnenHintergrund;
         _umgebung.Environment.GlowEnabled = false;

@@ -114,7 +114,7 @@ public class SpielCharakterTests
         Assert.Equal("Dein Kleiderschrank ist voll. Im Möbelhaus gibt es größere Schränke. Was du schon hast, bleibt dir.", Charakter.Voll);
         Assert.Equal("Für neue Kleidung brauchst du zuerst einen Kleiderschrank aus dem Möbelhaus.", Charakter.OhneSchrankKaufen);
         Assert.Equal("Name und Aussehen änderst du am Kleiderschrank in deiner Wohnung (zu kaufen im Möbelhaus).", Charakter.HinweisUebersicht);
-        Assert.Equal(["haut", "frisur", "haarfarbe", "bart"], Charakter.GesperrteTeile);
+        Assert.Equal(["koerper", "haut", "frisur", "haarfarbe", "bart"], Charakter.GesperrteTeile);
     }
 
     // -- Inhalt und Ladepruefung ------------------------------------------------------

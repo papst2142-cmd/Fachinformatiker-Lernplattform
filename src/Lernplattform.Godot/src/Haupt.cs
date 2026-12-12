@@ -20,7 +20,7 @@ public partial class Haupt : Node3D
     private Stadtdaten? _d;
     private readonly List<ShaderMaterial> _materialien = [];
     private Camera3D _kamera = null!;
-    private MeshInstance3D _figur = null!;
+    private Node3D _figur = null!;
     private WorldEnvironment _umgebung = null!;
     private Label _anzeige = null!;
     private Label _status = null!;
@@ -380,11 +380,9 @@ public partial class Haupt : Node3D
             _saetzeKnoten.Add((mmi, d.SatzGruen.Count > _saetzeKnoten.Count && d.SatzGruen[_saetzeKnoten.Count]));
             SatzMerken(mm, satzMesh);
         }
-        // Figur: Kapsel in Groesse und Augenhoehe der Spielfigur (GP-37: Kapsel bleibt in Phase 1, Masse aus der Engine)
-        var figurMat = new StandardMaterial3D { AlbedoColor = new Color(0.1f, 0.65f, 0.75f), ShadingMode = BaseMaterial3D.ShadingModeEnum.Unshaded };
-        _figur = new MeshInstance3D { Mesh = new CapsuleMesh { Radius = Kapsel.Radius, Height = Kapsel.Hoehe }, MaterialOverride = figurMat };
+        // A 1.62.0 (Weisung P12-861 E2): die Spielfigur als 3D-Modell statt der Kapsel (GP-37), Haupt.Spielfigur.cs
+        _figur = new Node3D { Name = "Figur" };
         AddChild(_figur);
-        _koerper.Add(_figur);
         _ort = new Vector3(d.StartX, d.BodenAn(d.StartX, d.StartZ), d.StartZ);
         GD.Print(string.Create(CultureInfo.InvariantCulture, $"Start {_ort.X:R} {_ort.Y:R} {_ort.Z:R}"));
         var gesamt = uhr.Elapsed.TotalMilliseconds;
@@ -613,7 +611,7 @@ public partial class Haupt : Node3D
         {
             return;
         }
-        _figur.Position = _ort + new Vector3(0, Kapsel.MitteY, 0);
+        SpielfigurTakt(dt);
         // Phase 2 (GP-59, Teil P2-B): Kamera wie im Spiel, sobald der Teil sie fuehrt
         var erledigt = false;
         KameraFuehren(dt, ref erledigt);
