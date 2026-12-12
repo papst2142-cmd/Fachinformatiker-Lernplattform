@@ -69,6 +69,7 @@ def rand_anteile(pfad):
     b, h, k, bild = png_lesen(pfad)
     rand_x, rand_y = max(1, b // 10), max(1, h // 10)
     gleich = schwarz = alle = 0
+    haeufig = {}
     for y in range(0, h, 4):
         z = bild[y]
         for x in range(0, b, 4):
@@ -76,11 +77,14 @@ def rand_anteile(pfad):
                 continue
             r, g, bl = z[x * k], z[x * k + 1], z[x * k + 2]
             alle += 1
+            haeufig[(r, g, bl)] = haeufig.get((r, g, bl), 0) + 1
             if abs(r - GRUND[0]) <= NAH and abs(g - GRUND[1]) <= NAH and abs(bl - GRUND[2]) <= NAH:
                 gleich += 1
             elif r <= NAH and g <= NAH and bl <= NAH:
                 schwarz += 1
-    return gleich / max(1, alle), schwarz / max(1, alle)
+    # A 1.59.1: haeufigste Randfarbe und Bildgroesse fuer die Ursache, wenn ein Bild weder Startbild noch schwarz ist
+    farbe, zahl = max(haeufig.items(), key=lambda x: x[1]) if haeufig else ((0, 0, 0), 0)
+    return gleich / max(1, alle), schwarz / max(1, alle), f"{b}x{h} Rand meist {farbe} {zahl / max(1, alle):.3f}"
 
 
 def sekunden(uhr):
@@ -121,7 +125,7 @@ def main(argv):
     vor = falsch = 0
     for datei in sorted(zeiten):
         a, e = zeiten[datei]
-        anteil, schwarz = rand_anteile(ordner / datei)
+        anteil, schwarz, farbe = rand_anteile(ordner / datei)
         lage = "vor dem Menue" if e < g else "nach dem Menue" if a > g else "an der Grenze"
         art = ("Startbild" if anteil >= STARTBILD_ANTEIL else "leer (kein Fenster)" if schwarz >= STARTBILD_ANTEIL
                else "Spiel/Menue")
@@ -130,7 +134,7 @@ def main(argv):
             if art == "Spiel/Menue":
                 falsch += 1
         print(f"  {datei}: {a - g:+7.2f} s .. {e - g:+7.2f} s zur Grenze, Rand Startbild {anteil:.3f} schwarz {schwarz:.3f}"
-              f" -> {art} ({lage})")
+              f" -> {art} ({lage}); {farbe}")
     ok = vor >= 2 and falsch == 0 and not vor_grenze_eingabe
     print(f"Bilder vor dem Menue: {vor}, davon nicht Startbild: {falsch}; Eingabe vor dem Menue frei: {len(vor_grenze_eingabe)}")
     if gegenprobe:

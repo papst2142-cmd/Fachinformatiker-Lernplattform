@@ -37,7 +37,8 @@ speicher() {
 geraeteuhr() { local t; t=$(adb shell 'echo $EPOCHREALTIME' 2>/dev/null | tr -d '\r'); [ -n "$t" ] && date -u -d "@$t" +%H:%M:%S.%3N || date -u +%H:%M:%S.%3N; }
 (
   f="$aus/ladefolge"; mkdir -p "$f"; : > "$f/zeiten.txt"; s=$SECONDS
-  until adb logcat -d -s LPSPIEL:I 2>/dev/null | grep -q "runde=1 "; do sleep 0.5; [ $((SECONDS - s)) -gt 900 ] && exit 0; done
+  # A 1.59.1: Ende der Runde 1 ist die Zeile "runde=1 ms=..." ("speicher_frei runde=1" steht schon an ihrem Anfang)
+  until adb logcat -d -s LPSPIEL:I 2>/dev/null | grep -q " runde=1 ms="; do sleep 0.5; [ $((SECONDS - s)) -gt 900 ] && exit 0; done
   vorher=$(adb logcat -d -s godot:I 2>/dev/null | grep -c "LADEFOLGE menue_gezeichnet" || true); nach=0
   for i in $(seq -w 1 90); do
     a=$(geraeteuhr); adb exec-out screencap -p > "$f/ladefolge_$i.png" 2>/dev/null || break; e=$(geraeteuhr)
@@ -87,8 +88,8 @@ erst=$(grep -m1 -oE "spiel_start pid=[0-9]+" "$aus/logcat.txt" | grep -oE "[0-9]
 if [ -n "$erst" ]; then echo "== erster Spielprozess $erst (alle Zeilen, hoechstens 150)"; grep -E "^[0-9-]+ [0-9:.]+ +$erst " "$aus/logcat.txt" | cut -c1-300 | head -150; fi
 echo "== Fehler (Auszug)"; grep -E " (E|F) (AndroidRuntime|DEBUG|libc|mono|monodroid|godot|GODOT)|FATAL|UnsatisfiedLink|Assertion" "$aus/logcat.txt" | head -40
 echo "== Ladefolge (A 1.58.4, P12-863 Punkt 2): Runde 2, Bilder ladefolge/ladefolge_*.png"
-# nur die Zeilen der Runde 2 (zweiter Spielprozess nach "runde=1 "): ab dort bis "runde=2 "
-sed -n '/runde=1 /,/runde=2 /p' "$aus/logcat.txt" > "$aus/ladefolge/protokoll.txt"
+# nur die Zeilen der Runde 2: ab dem Ende der Runde 1 (" runde=1 ms=") bis zum Ende der Runde 2 (" runde=2 ms=")
+sed -n '/ runde=1 ms=/,/ runde=2 ms=/p' "$aus/logcat.txt" > "$aus/ladefolge/protokoll.txt"
 python3 -I werkzeuge/godot/ladefolge.py "$aus/ladefolge" "$aus/ladefolge/protokoll.txt" | tee "$aus/ladefolge/urteil.txt"
 ladefolge_ok=$(grep -c "^ERGEBNIS: gruen" "$aus/ladefolge/urteil.txt" || true)
 python3 -I - "$aus/logcat.txt" "$n" "${ladefolge_ok:-0}" <<'PY'
