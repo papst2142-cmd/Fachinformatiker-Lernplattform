@@ -451,6 +451,11 @@ public partial class Haupt : Node3D
             return;
         }
         StartbildSchritt();
+        // A 1.59.1 (P12-875): Diagnose der Bildfolge beim Laden (nur aus der App, nur Protokoll)
+        if (AusApp)
+        {
+            LadeBildMelden();
+        }
         UebernahmeSchritt();
         TafelSchritt();
         if (NochAmRechnen())

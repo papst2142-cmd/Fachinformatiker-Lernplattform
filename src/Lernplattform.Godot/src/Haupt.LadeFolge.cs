@@ -65,6 +65,38 @@ public partial class Haupt
         GD.Print($"LADEFOLGE menue_gezeichnet ms={Time.GetTicksMsec()} uhr={DateTime.UtcNow:HH:mm:ss.fff} startbild={(StartbildVorn ? "ja" : "nein")}");
     }
 
+    private int _ladeBildNr;
+    private ulong _ladeBildAb;
+
+    /// <summary>
+    /// A 1.59.1 (Weisung P12-875): Diagnose der Emulator-Bildfolge. Je Bild bis kurz nach dem Laden eine Zeile <c>LADEBILD</c>:
+    /// Bild-Nummer, gezeichnete Bilder der Engine, Abstand zum letzten Bild, Startbild da/sichtbar/Deckkraft, Groesse von Fenster,
+    /// Sicht und Grund-Flaeche des Startbilds. Nur Protokoll, aendert nichts.
+    /// </summary>
+    private void LadeBildMelden()
+    {
+        if (_ladeFertig && _ladeBildNr > 0 && _ladeFertigBild > 0 && _ladeBildNr > _ladeFertigBild + 30)
+        {
+            return;
+        }
+        if (_ladeFertig && _ladeFertigBild == 0)
+        {
+            _ladeFertigBild = _ladeBildNr;
+        }
+        _ladeBildNr++;
+        var jetzt = Time.GetTicksMsec();
+        var abstand = _ladeBildAb == 0 ? 0 : jetzt - _ladeBildAb;
+        _ladeBildAb = jetzt;
+        var grund = _startbild?.GetChildCount() > 0 && _startbild.GetChild(0) is Control g ? g : null;
+        var inv = System.Globalization.CultureInfo.InvariantCulture;
+        GD.Print(string.Create(inv, $"LADEBILD nr={_ladeBildNr} gezeichnet={Engine.GetFramesDrawn()} abstand_ms={abstand} uhr={DateTime.UtcNow:HH:mm:ss.fff} ")
+            + string.Create(inv, $"zustand={(_ladeName.Length > 0 ? _ladeName : "-")} startbild={(_startbild is null ? "nein" : _startbild.Visible ? "ja" : "unsichtbar")} ")
+            + string.Create(inv, $"deckkraft={(grund is null ? -1 : grund.Modulate.A):0.00} grund={(grund is null ? "-" : $"{grund.Size.X:0}x{grund.Size.Y:0}")} ")
+            + string.Create(inv, $"fenster={DisplayServer.WindowGetSize().X}x{DisplayServer.WindowGetSize().Y} sicht={GetViewport().GetVisibleRect().Size.X:0}x{GetViewport().GetVisibleRect().Size.Y:0}"));
+    }
+
+    private int _ladeFertigBild;
+
     /// <summary>Vor <see cref="Node._UnhandledInput"/>: gesperrte Eingabe zaehlen (nur Tasten, Finger, Maustasten).</summary>
     private void LadeEingabeGesperrt(InputEvent e)
     {

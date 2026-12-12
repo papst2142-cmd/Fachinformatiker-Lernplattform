@@ -40,13 +40,17 @@ geraeteuhr() { local t; t=$(adb shell 'echo $EPOCHREALTIME' 2>/dev/null | tr -d 
   # A 1.59.1: Ende der Runde 1 ist die Zeile "runde=1 ms=..." ("speicher_frei runde=1" steht schon an ihrem Anfang)
   until adb logcat -d -s LPSPIEL:I 2>/dev/null | grep -q " runde=1 ms="; do sleep 0.5; [ $((SECONDS - s)) -gt 900 ] && exit 0; done
   vorher=$(adb logcat -d -s godot:I 2>/dev/null | grep -c "LADEFOLGE menue_gezeichnet" || true); nach=0
-  for i in $(seq -w 1 90); do
-    a=$(geraeteuhr); adb exec-out screencap -p > "$f/ladefolge_$i.png" 2>/dev/null || break; e=$(geraeteuhr)
+  # A 1.59.1 (P12-875): dichter (Rohbild ohne PNG-Umwandlung am Geraet, Protokoll nur jedes 4. Bild abfragen, keine Pause),
+  # bis 8 Bilder nach dem Menue; die Rohbilder werden danach zu PNG
+  for i in $(seq -w 1 200); do
+    a=$(geraeteuhr); adb exec-out screencap > "$f/ladefolge_$i.roh" 2>/dev/null || break; e=$(geraeteuhr)
     echo "ladefolge_$i.png $a $e" >> "$f/zeiten.txt"
-    jetzt=$(adb logcat -d -s godot:I 2>/dev/null | grep -c "LADEFOLGE menue_gezeichnet" || true)
-    [ "${jetzt:-0}" -gt "${vorher:-0}" ] && nach=$((nach + 1)); [ $nach -ge 4 ] && break
-    sleep 1
+    if [ $((10#$i % 4)) = 0 ] || [ $nach -gt 0 ]; then
+      jetzt=$(adb logcat -d -s godot:I 2>/dev/null | grep -c "LADEFOLGE menue_gezeichnet" || true)
+      [ "${jetzt:-0}" -gt "${vorher:-0}" ] && nach=$((nach + 1)); [ $nach -ge 8 ] && break
+    fi
   done
+  python3 -I werkzeuge/godot/ladefolge.py --roh "$f" || true
 ) &
 folge_pid=$!
 sleep 10; speicher vorher
@@ -94,6 +98,7 @@ python3 -I werkzeuge/godot/ladefolge.py "$aus/ladefolge" "$aus/ladefolge/protoko
 ladefolge_ok=$(grep -c "^ERGEBNIS: gruen" "$aus/ladefolge/urteil.txt" || true)
 # A 1.59.1 (P12-874): verkleinerte Bilder der Ladefolge ins Protokoll (Beleg ohne Artefakt)
 python3 -I werkzeuge/godot/ladefolge.py --vorschau "$aus/ladefolge" || true
+echo "== Ladefolge: Zeilen LADEBILD/LADEFOLGE der Runde 2 (P12-875)"; grep -E "LADEBILD|LADEFOLGE" "$aus/ladefolge/protokoll.txt" | head -400 || true
 python3 -I - "$aus/logcat.txt" "$n" "${ladefolge_ok:-0}" <<'PY'
 import re, sys
 t = open(sys.argv[1], encoding="utf-8", errors="replace").read(); n = int(sys.argv[2])

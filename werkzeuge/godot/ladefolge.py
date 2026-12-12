@@ -109,6 +109,30 @@ def vorschau(pfad, breite=160):
     return base64.b64encode(d).decode("ascii")
 
 
+def roh_zu_png(roh, ziel):
+    """A 1.59.1 (P12-875): Rohbild von "adb exec-out screencap" (Kopf Breite, Hoehe, Format[, Farbraum] je 4 Byte, dann RGBA)
+    als PNG (RGB) speichern."""
+    d = Path(roh).read_bytes()
+    b, h = struct.unpack("<II", d[:8])
+    kopf = len(d) - b * h * 4
+    if b <= 0 or h <= 0 or kopf not in (12, 16):
+        raise ValueError(f"Rohbild unbekannt: {roh} ({len(d)} Byte, {b}x{h})")
+    roh_daten = d[kopf:]
+    zeilen = bytearray()
+    for y in range(h):
+        z = roh_daten[y * b * 4:(y + 1) * b * 4]
+        zeilen.append(0)
+        rgb = bytearray(b * 3)
+        rgb[0::3], rgb[1::3], rgb[2::3] = z[0::4], z[1::4], z[2::4]
+        zeilen += rgb
+
+    def stueck(art, inhalt):
+        return struct.pack(">I", len(inhalt)) + art + inhalt + struct.pack(">I", zlib.crc32(art + inhalt) & 0xFFFFFFFF)
+
+    Path(ziel).write_bytes(b"\x89PNG\r\n\x1a\n" + stueck(b"IHDR", struct.pack(">IIBBBBB", b, h, 8, 2, 0, 0, 0))
+                           + stueck(b"IDAT", zlib.compress(bytes(zeilen), 6)) + stueck(b"IEND", b""))
+
+
 def sekunden(uhr):
     hh, mm, ss = uhr.split(":")
     return int(hh) * 3600 + int(mm) * 60 + float(ss)
@@ -118,6 +142,11 @@ def main(argv):
     if len(argv) < 3:
         print(__doc__)
         return 2
+    if argv[1] == "--roh":
+        for roh in sorted(Path(argv[2]).glob("ladefolge_*.roh")):
+            roh_zu_png(roh, roh.with_suffix(".png"))
+            roh.unlink()
+        return 0
     if argv[1] == "--vorschau":
         for datei in sorted(Path(argv[2]).glob("ladefolge_*.png")):
             print(f"VORSCHAU {datei.name} {vorschau(datei)}")
