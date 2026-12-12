@@ -388,6 +388,8 @@ public partial class Haupt
                 // Sieger laeuft schon: zurueck zum Start, spielen
                 _ort = new Vector3(_d.StartX, _d.BodenAn(_d.StartX, _d.StartZ), _d.StartZ);
                 _status.Text = "";
+                // A 1.58.4: erst jetzt den Spielstand oeffnen (waehrend der Messung nie); das Startbild wartet auf sein Menue
+                SpielKernStarten();
             }
         }
     }

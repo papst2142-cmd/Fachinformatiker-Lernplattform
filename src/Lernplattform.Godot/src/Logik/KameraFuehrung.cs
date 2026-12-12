@@ -342,6 +342,20 @@ public sealed class KameraFuehrung
     // ---------- Antippen (wie StadtFlaeche.Tippen) ----------
 
     /// <summary>
+    /// A 1.59.1 (Weisung P12-867): beim Einrichten zaehlt ein Tipp auf das sichtbare Stueck (Strahl gegen seinen Quader,
+    /// <see cref="InnenTreffer"/>), nicht nur der Bodenpunkt dahinter. Liegt der Bodenpunkt in der Vorschau, bleibt er (zweites
+    /// Tippen stellt auf). Wie <c>StadtFlaeche.Tippen</c> der App.
+    /// </summary>
+    public static System.Numerics.Vector2 EinrichtenTreffer(StadtSpiel spiel, (System.Numerics.Vector3 Start, System.Numerics.Vector3 Richtung)? strahl, System.Numerics.Vector2 boden)
+    {
+        if (!spiel.Einrichten || spiel.Innen is not { } innen || strahl is not { } s || spiel.InVorschau(boden.X, boden.Y))
+        {
+            return boden;
+        }
+        return InnenTreffer.Moebel(innen, s.Start, s.Richtung) ?? boden;
+    }
+
+    /// <summary>
     /// Antippen an (x, y) Punkten: drinnen Bodenpunkt, draussen zuerst ein getroffenes Haus (Weg zum Ort), sonst der genaue
     /// Punkt auf dem Gelaende. Ohne „Antippen zum Gehen“ (<see cref="Gehbedienung.AntippenAn"/>) geht die Figur nicht.
     /// </summary>
@@ -358,6 +372,7 @@ public sealed class KameraFuehrung
         {
             if (kamera.Boden((float)x, (float)y, b, h) is { } p)
             {
+                p = EinrichtenTreffer(Spiel, kamera.Strahl((float)x, (float)y, b, h), p);
                 Spiel.GeheZu(p.X, p.Y);
             }
         }

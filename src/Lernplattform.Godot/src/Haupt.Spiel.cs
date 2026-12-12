@@ -97,29 +97,57 @@ public partial class Haupt
     private bool _kernGemeldet;
 
     private SpielAnbindung? _kern;
-    private Task<SpielAnbindung>? _kernLaden;
+    private Task<(SpielAnbindung Kern, SpielGrundlage.Daten Daten)>? _kernLaden;
+
+    /// <summary>A 1.58.4 (P12-863 Punkt 2): ein Spielstand wird geoeffnet (das Startbild wartet auf ihn, <see cref="LadeFolge"/>).</summary>
+    private bool _kernErwartet;
+
+    /// <summary>A 1.58.4: das Oeffnen ist gescheitert (das Startbild wartet dann nicht weiter, Fehler wie bisher gemeldet).</summary>
+    private bool _kernFehler;
     private Vector2 _tippStart;
     private ulong _tippAb;
     private bool _tippen;
 
-    /// <summary>Nach dem Aufbau: Spielstand im Hintergrund oeffnen (nur aus der App, nie im Messlauf).</summary>
+    /// <summary>Spielstand im Hintergrund oeffnen (nur aus der App, nie im Messlauf). A 1.58.4 (P12-863 Punkt 2): beim Start gleich
+    /// neben dem Rechnen der Stadt (er braucht sie nicht), vorher erst nach ihrem Aufbau (die Wartezeiten addierten sich).</summary>
     private void SpielKernStarten()
     {
-        if (!AusApp || Arg("--ohne-spielkern") || Arg("--messlauf") || AustauschOrdner() is not { } ordner
+        // A 1.58.4: nie waehrend der Grafikweg-Messung (sonst lag das Menue der Spielstand-Wahl mitten in der Messung ueber dem
+        // Startbild, liess sich antippen und verschwand mit dem Neustart wieder; das Oeffnen kostete die Messung Rechenzeit).
+        // Bleibt der gemessene Weg der Sieger, oeffnet GrafikwegSchritt den Spielstand nach der Messung.
+        if (!AusApp || Arg("--ohne-spielkern") || Arg("--messlauf") || MessungLaeuft || AustauschOrdner() is not { } ordner
             || Path.GetDirectoryName(Path.GetFullPath(ordner).TrimEnd(Path.DirectorySeparatorChar)) is not { } datenordner)
         {
             return;
         }
         var geraet = _uebergabe?.Geraet is { Length: > 0 } g ? g : (OS.GetName() == "Android" ? "Handy" : "PC");
         var fehlerLog = Path.Combine(datenordner, Core.Diagnose.Fehlerprotokoll.DateiName);
+        _kernErwartet = true;
+        _kernFehler = false;
+        // nur Proben (Bildfolge, ladefolge.py): --spielkern-verzoegern <ms> oeffnet so langsam wie am Lenovo (dort mehrere
+        // Sekunden), damit die Gegenprobe --ladefolge-alt die Luecke zwischen Stadt und Menue im Bild zeigt
+        var verzoegern = ArgZahl("--spielkern-verzoegern");
         _kernLaden = Task.Run(() =>
         {
             var uhr = Stopwatch.StartNew();
-            var a = SpielAnbindung.Oeffnen(datenordner, geraet, SpielGrundlage.Laden(Quelle.Lesen), Festzeit.Heute, Jahreszeiten.Heute, fehlerLog,
+            if (verzoegern > 0)
+            {
+                Thread.Sleep(verzoegern);
+            }
+            var daten = SpielGrundlage.Laden(Quelle.Lesen);
+            var a = SpielAnbindung.Oeffnen(datenordner, geraet, daten, Festzeit.Heute, Jahreszeiten.Heute, fehlerLog,
                 pakete: _uebergabe?.SpielPakete);
             GD.Print($"SPIELKERN offen in {uhr.ElapsedMilliseconds} ms, nur ansehen: {a.NurAnsehen ?? "nein"}");
-            return a;
+            return (a, daten);
         });
+    }
+
+    /// <summary>Ganze Zahl nach einem Argument (0 = fehlt oder keine Zahl).</summary>
+    private int ArgZahl(string name)
+    {
+        var a = AlleArgs();
+        var i = Array.IndexOf(a, name);
+        return i >= 0 && i + 1 < a.Length && int.TryParse(a[i + 1], System.Globalization.NumberStyles.None, System.Globalization.CultureInfo.InvariantCulture, out var z) ? z : 0;
     }
 
     /// <summary>Je Bild: fertig geoeffneten Spielkern uebernehmen; true = der Kern fuehrt die Figur.</summary>
@@ -130,16 +158,21 @@ public partial class Haupt
             _kernLaden = null;
             if (t.IsCompletedSuccessfully)
             {
-                _kern = t.Result;
+                _kern = t.Result.Kern;
+                // A 1.58.4: die Tafel nimmt dieselben Spiel-Inhalte (vorher lud SpielKernGeoeffnet sie ein zweites Mal auf dem
+                // Haupt-Strang, genau beim Wechsel ins Menue)
+                _spielDaten ??= t.Result.Daten;
             }
             else
             {
+                _kernFehler = true;
                 var f = t.Exception?.GetBaseException();
                 GD.PrintErr("SPIELKERN_FEHLER " + f);
                 Fehler.Melden("Spielkern oeffnen: " + f);
             }
         }
-        if (_kern is { } k && !_kernGemeldet)
+        // A 1.58.4: der Spielstand kann jetzt vor der Stadt fertig sein; Tafel und Kopfzeile erst mit der Stadt
+        if (_kern is { } k && !_kernGemeldet && _d is not null)
         {
             _kernGemeldet = true;
             SpielKernGeoeffnet(k);

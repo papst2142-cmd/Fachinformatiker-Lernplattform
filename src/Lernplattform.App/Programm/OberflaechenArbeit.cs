@@ -37,11 +37,29 @@ internal static class OberflaechenArbeit
     /// <summary>Misst die Arbeit bis zum Ende des <c>using</c>-Blocks unter <paramref name="name"/>.</summary>
     internal static Messung Messen(string name) => new(name, Stopwatch.GetTimestamp());
 
+    private static (string Name, double Ms, long Ende) _letzteLange = ("", 0, 0);
+
     /// <summary>Fertige Arbeit (auch fuer Dauern, die anders gemessen wurden).</summary>
     internal static void Fertig(string name, double ms)
     {
         Merken(name, ms);
+        if (ms >= Core.Diagnose.ScrollBildZeiten.EingabeLangsamAbMs)
+        {
+            _letzteLange = (name, ms, Stopwatch.GetTimestamp());
+        }
         ScrollMessung.Arbeit(name, ms);
+    }
+
+    /// <summary>
+    /// A 1.58.4 (Weisung P12-865): fuer eine Eingabe, die <paramref name="warteMs"/> gewartet hat, die lange benannte Arbeit, die in
+    /// dieser Wartezeit zu Ende ging ("Arbeit: Vorbauen calc bauen 160 ms"), sonst "" (dann lief ungenannte Arbeit, z. B. Layout).
+    /// </summary>
+    internal static string ArbeitInWartezeit(double warteMs)
+    {
+        var (name, ms, ende) = _letzteLange;
+        return ende != 0 && Stopwatch.GetElapsedTime(ende).TotalMilliseconds <= warteMs + 5
+            ? "Arbeit davor: " + name + " " + ms.ToString("F0", CultureInfo.InvariantCulture) + " ms"
+            : "";
     }
 
     /// <summary>Ein Ereignis ohne Dauer seit dem letzten Bild (steht beim naechsten langsamen Bild).</summary>

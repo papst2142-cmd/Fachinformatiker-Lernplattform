@@ -9,6 +9,14 @@ namespace Lernplattform.GodotTeil;
 /// </summary>
 public static class DurchRaster
 {
+    /// <summary>
+    /// A 1.59.1 (Weisung P12-863 Punkt 1): Zeichen-Rang der Durchsicht-Variante (Godot RenderPriority, -128 = vor allen anderen
+    /// undurchsichtigen Flaechen). Ein Programm mit discard laesst die Grafikkarte verdeckte Bildpunkte nicht vorab verwerfen; wird das
+    /// durchsichtige Haus zuerst gezeichnet, liegen seine undurchsichtigen Bildpunkte schon in der Tiefe, wenn die Szene dahinter kommt,
+    /// und die Grafikkarte verwirft sie dort wieder vorab. Gleiches Bild (Pixelvergleich), nur die Reihenfolge.
+    /// </summary>
+    public const int Rang = -128;
+
     /// <summary>Kantenlaenge eines Felds in Pixeln.</summary>
     public const int Feld = 4;
 

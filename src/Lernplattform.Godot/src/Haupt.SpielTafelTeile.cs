@@ -336,6 +336,9 @@ public partial class NebenOderUnterGodot : Container
 /// <summary>Flaeche, die sich selbst zeichnet (Figur, Abzeichen, Balken, Diagramm, Zeichen).</summary>
 public partial class Zeichenflaeche : Godot.Control
 {
+    /// <summary>A 1.59.1 (P12-866): nur zeichnen, nie den Finger halten (sonst scrollt die Rolle darueber nicht).</summary>
+    public Zeichenflaeche() => MouseFilter = MouseFilterEnum.Ignore;
+
     public Action<Zeichenflaeche>? Malen;
 
     public Func<float, float>? HoeheBeiBreite;

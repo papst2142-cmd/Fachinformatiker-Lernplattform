@@ -133,6 +133,9 @@ public partial class Haupt
 
     private CanvasLayer? _startbild;
 
+    /// <summary>Ebene des Startbilds: ueber allen anderen (A 1.58.4; vorher 4, darunter lagen Tafel 6, Hinweise 7, Dialoge 8).</summary>
+    public const int StartbildEbene = 20;
+
     /// <summary>
     /// GP-38 Startbild: Godot zeigt beim Start res://bilder/startbild.png auf dem Hintergrund der Farbwelt (project.godot,
     /// boot_splash). Damit danach kein schwarzes Bild kommt, solange die Stadt gerechnet wird, bleibt dasselbe Bild als Ebene
@@ -143,7 +146,10 @@ public partial class Haupt
         var fotoStartbild = Arg("--startbild-prozent");   // nur Bau-Bilder: Startbild fest ueber der Stadt
         // GP-53 (Nico F2 = b): waehrend einer Messung bleibt das Startbild mit Ring und Zahl vorn, auch wenn die Stadt
         // schon da ist (die Messung zeichnet die Stadt dahinter); die Stadt erscheint erst bei 100 %
-        if (!fotoStartbild && ((_d is not null && !MessungLaeuft) || Arg("--foto")))
+        // A 1.58.4 (P12-863 Punkt 2, Nico: "zuerst komplett fertig laden, bis zu dem Menue, wo ich meinen Spielstand auswaehle,
+        // und dann erst das Spiel anzeigen"): nicht schon, wenn die Stadt da ist, sondern erst wenn auch der Spielstand offen
+        // und sein Menue gezeichnet ist (LadeFolge); bis dahin laeuft der Ring nach der erwarteten Ladezeit weiter
+        if (!fotoStartbild && (LadenFertig() || Arg("--foto")))
         {
             if (_startbild is not null && (Arg("--foto") || StartbildAuslauf()))
             {
@@ -154,7 +160,9 @@ public partial class Haupt
         }
         if (_startbild is null)
         {
-            _startbild = new CanvasLayer { Layer = 4 };
+            // A 1.58.4 (P12-863 Punkt 2): ueber allen Ebenen (Tafel 6, Hinweise 7, Dialoge 8), bis alles geladen ist; das Menue
+            // wird darunter gezeichnet und erscheint erst, wenn das Startbild ausblendet
+            _startbild = new CanvasLayer { Layer = StartbildEbene };
             AddChild(_startbild);
             var grund = new ColorRect { Color = (Color)ProjectSettings.GetSetting("application/boot_splash/bg_color") };
             grund.SetAnchorsPreset(Control.LayoutPreset.FullRect);

@@ -353,7 +353,10 @@ jobs:
           arch: x86_64
           target: google_apis
           disable-animations: true
-          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -prop qemu.hw.mainkeys=0
+          # A 1.59.1 (P12-875): swangle_indirect (ANGLE ueber SwiftShader) statt swiftshader_indirect: mit diesem liess sich der
+          # 2D-Shader des Godot-Teils nie binden ("CanvasShaderGLES3: Program linking failed ... GL_MAX_FRAGMENT_UNIFORM_VECTORS
+          # (261)", schon in Lauf 42), Startbild, Menue und Tafel fehlten im Emulator-Bild
+          emulator-options: -no-window -gpu swangle_indirect -no-snapshot -noaudio -no-boot-anim -prop qemu.hw.mainkeys=0
           script: bash werkzeuge/godot/emulator.sh apk/Lernplattform_Godot_x86_64.apk io.github.papst2142cmd.lernplattform.probe emulator 3
       - uses: actions/upload-artifact@v7
         if: always()

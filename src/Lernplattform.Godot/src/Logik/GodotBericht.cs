@@ -68,6 +68,9 @@ public sealed class GodotBildLog
     /// </summary>
     public string? Bewegtes { get; set; }
 
+    /// <summary>A 1.59.1 (Sammelliste 579): GPU-Zeit mit und ohne durchsichtiges Haus.</summary>
+    public DurchsichtGpu Durchsicht { get; } = new();
+
     /// <summary>Welle A 1.58.0: Text der Zeile "Bewegtes ms" (Werte in ms).</summary>
     public static string BewegtesZeile(double mitte, double p95, long bilder) => string.Create(CultureInfo.InvariantCulture,
         $"Bewegtes ms (Zug, Schranken, Verkehr je Bild, ganze Runde): Mitte {mitte:0.000}, 95 % {p95:0.000} ({bilder} Bilder)");
@@ -151,12 +154,67 @@ public sealed class GodotBildLog
         {
             _zeiten.Probe.Add(b);
         }
+        if (Durchsicht.Zeile() is { } d)
+        {
+            _zeiten.Probe.Add(d);
+        }
         if (MessSchalterZeile() is { } m)
         {
             _zeiten.Probe.Add(m);
         }
         return _zeiten.Text();
     }
+}
+
+/// <summary>
+/// A 1.59.1 (Weisung P12-863 Punkt 1, Sammelliste 579): GPU-Zeit je Bild getrennt nach "ein Haus ist gerade durchsichtig" und
+/// "keins", gemessen auf dem Geraet selbst (der Container rechnet ohne Mali und zeigt den Einbruch nicht). Steht als Zeile im
+/// Problembericht (godot_bilder.log), Wert und Gegenprobe aus demselben Spiel. Haeufigkeit in Schritten von 0,1 ms bis 250 ms.
+/// </summary>
+public sealed class DurchsichtGpu
+{
+    public const double Schritt = 0.1, Bis = 250;
+    private readonly long[] _mit = new long[(int)(Bis / Schritt) + 1], _ohne = new long[(int)(Bis / Schritt) + 1];
+    private long _nMit, _nOhne;
+
+    /// <summary>Ein Bild: war ein Haus durchsichtig, GPU-Zeit (unter 0 = nicht messbar, zaehlt nicht).</summary>
+    public void Aufnehmen(bool durchsicht, double gpuMs)
+    {
+        if (gpuMs <= 0)
+        {
+            return;
+        }
+        var i = (int)Math.Min(Math.Round(gpuMs / Schritt), _mit.Length - 1);
+        if (durchsicht)
+        {
+            _mit[i]++;
+            _nMit++;
+        }
+        else
+        {
+            _ohne[i]++;
+            _nOhne++;
+        }
+    }
+
+    private static double Anteil(long[] h, long n, double anteil)
+    {
+        var ziel = (long)Math.Ceiling(n * anteil);
+        long summe = 0;
+        for (var i = 0; i < h.Length; i++)
+        {
+            summe += h[i];
+            if (summe >= Math.Max(1, ziel))
+            {
+                return i * Schritt;
+            }
+        }
+        return Bis;
+    }
+
+    /// <summary>Zeile fuer den Bericht oder null (kein Bild mit Durchsicht).</summary>
+    public string? Zeile() => _nMit == 0 ? null : string.Create(CultureInfo.InvariantCulture,
+        $"Durchsicht GPU ms: mit Mitte {Anteil(_mit, _nMit, 0.5):0.0}, 95 % {Anteil(_mit, _nMit, 0.95):0.0} ({_nMit} Bilder); ohne Mitte {(_nOhne == 0 ? 0 : Anteil(_ohne, _nOhne, 0.5)):0.0}, 95 % {(_nOhne == 0 ? 0 : Anteil(_ohne, _nOhne, 0.95)):0.0} ({_nOhne} Bilder)");
 }
 
 /// <summary>

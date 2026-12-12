@@ -270,6 +270,7 @@ public partial class GeraetetexteTests
         // Phase 11 W1 (Sammelliste 180): Erinnerung ans Tagesziel
         ("Programm/ErinnerungDienst.cs", "if (UpdateDienst.Pc) // alle 5 Minuten nur am PC", "Verhalten: PC prueft alle 5 Minuten (app_gui 11093), Handy beim Start und beim Zurueckholen (main.py 5983, 6044)"),
         ("Views/OptionenSeite.cs", "if (!Pc) // Uhrzeit beim Tippen", "Verhalten: Uhrzeit der Erinnerung am Handy beim Tippen speichern, sobald gueltig (main.py 4176, _reminder_changed 4474)"),
+        ("Programm/ScrollMessung.cs", "var warte = Core.Diagnose.EingabeRuhe.Wartezeit(e.Timestamp, Environment.TickCount64, OperatingSystem.IsAndroid(), OperatingSystem.IsWindows());", "Messung: Uhr der Eingabe-Zeitstempel je System (Android uptimeMillis, Windows GetMessageTime), kein Anzeigetext (A 1.59.1, P12-865)"),
         // Phase 5 W3 (BE10); Texte des Fensters ueber Geraetetexte.UpdateKnopf/UpdateHinweis (B14)
         ("Programm/UpdateDienst.cs", "public static readonly bool Pc = !OperatingSystem.IsAndroid();", "Schalter"),
         ("Programm/UpdateDienst.cs", "if (Pc)", "Verhalten: PC prueft nach 1 s das letzte Update und sucht nach 3 s (app_gui 8675), Handy sucht nach 3 s (main.py 6077)"),

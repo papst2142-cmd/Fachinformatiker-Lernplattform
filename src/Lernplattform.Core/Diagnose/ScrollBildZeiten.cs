@@ -30,6 +30,23 @@ public sealed class ScrollBildZeiten
     /// </summary>
     public const double ArbeitAbMs = 50;
 
+    /// <summary>
+    /// A 1.58.4 (Weisung P12-865: "die Messung erfasst nicht, was Nico sieht"): ab dieser Wartezeit (ms) einer Eingabe (Beruehren,
+    /// Bewegen) bis zur Verarbeitung im Oberflaechen-Faden zaehlt sie als langsam (Ziel 33 ms je Bild, Nico 09.12.2026).
+    /// </summary>
+    public const double EingabeLangsamAbMs = 33;
+
+    /// <summary>Hoechste Wartezeit (ms), die die Verteilung einzeln fuehrt; laengere zaehlen dort als diese.</summary>
+    private const int EingabeFeld = 10_000;
+
+    private readonly int[] _eingabeVerteilung = new int[EingabeFeld + 1];
+    private long _eingaben;
+    private long _eingabenLangsam;
+    private bool _eingabeNichtMessbar;
+    private readonly List<(double Zeit, double Ms, string Ort, string Teile)> _eingabeLangsam = [];
+    private double _fensterEingabeMax = -1;
+    private int _fensterEingabeLangsam;
+
     private readonly List<string> _zeilen = [];
     private readonly List<(double Zeit, double Ms, string Ort, int Gc0, int Gc1, int Gc2, long Bytes, string Teile)> _langsamste = [];
     private readonly List<(double Zeit, double Ms, string Name)> _arbeit = [];
@@ -115,6 +132,60 @@ public sealed class ScrollBildZeiten
         return true;
     }
 
+    /// <summary>
+    /// A 1.58.4 (Weisung P12-865): eine Eingabe (Finger aufsetzen oder bewegen, Maustaste) und wie lange sie gewartet hat, bis der
+    /// Oberflaechen-Faden sie verarbeitete (<paramref name="warteMs"/>; null = dieses System hat fuer Eingaben eine eigene Uhr, nicht
+    /// messbar). Die Scroll-Bilder sehen diese Zeit nicht: war der Faden beim Aufsetzen belegt, kam das erste Bild spaet, hatte aber
+    /// keinen Abstand. <paramref name="teile"/>: was davor im Oberflaechen-Faden lief. Rueckgabe true bei einer langsamen Eingabe.
+    /// </summary>
+    public bool Eingabe(double zeitSekunden, double? warteMs, string ort, string teile = "")
+    {
+        if (warteMs is not { } ms)
+        {
+            if (!_eingabeNichtMessbar)
+            {
+                _eingabeNichtMessbar = true;
+                Stand++;
+            }
+            return false;
+        }
+        Stand++;
+        _eingaben++;
+        _eingabeVerteilung[(int)Math.Clamp(Math.Round(ms), 0, EingabeFeld)]++;
+        _fensterEingabeMax = Math.Max(_fensterEingabeMax, ms);
+        if (ms <= EingabeLangsamAbMs)
+        {
+            return false;
+        }
+        _fensterEingabeLangsam++;
+        _eingabenLangsam++;
+        _eingabeLangsam.Add((zeitSekunden, ms, ort, teile));
+        _eingabeLangsam.Sort((a, b) => b.Ms.CompareTo(a.Ms));
+        if (_eingabeLangsam.Count > LangsamHoechstens)
+        {
+            _eingabeLangsam.RemoveAt(_eingabeLangsam.Count - 1);
+        }
+        return true;
+    }
+
+    /// <summary>Eingaben mit gemessener Wartezeit seit dem Start.</summary>
+    public long Eingaben => _eingaben;
+
+    private double EingabeAnteil(double anteil)
+    {
+        var ziel = (long)Math.Floor((_eingaben - 1) * anteil);
+        long summe = 0;
+        for (var i = 0; i <= EingabeFeld; i++)
+        {
+            summe += _eingabeVerteilung[i];
+            if (summe > ziel)
+            {
+                return i;
+            }
+        }
+        return EingabeFeld;
+    }
+
     private void FensterSchliessen()
     {
         if (_abstaende.Count > 0)
@@ -123,6 +194,8 @@ public sealed class ScrollBildZeiten
         }
         _abstaende.Clear();
         _fensterAb = -1;
+        _fensterEingabeMax = -1;
+        _fensterEingabeLangsam = 0;
         (_gc0, _gc1, _gc2, _bytes) = (0, 0, 0, 0);
     }
 
@@ -132,7 +205,7 @@ public sealed class ScrollBildZeiten
         var n = feld.Length;
         var langsam = feld.Count(x => x > LangsamAbMs);
         return string.Create(CultureInfo.InvariantCulture,
-            $"{Uhr(_fensterAb)} Scrollen {_fensterOrt}: {n} Bilder, Abstand {Ms(feld[n / 2])}/{Ms(feld[Math.Min(n - 1, (int)(n * 0.95))])}/{Ms(feld[^1])} ms, GC {_gc0}/{_gc1}/{_gc2}, {_bytes / 1024.0 / n:F1} KB je Bild, {langsam} langsam");
+            $"{Uhr(_fensterAb)} Scrollen {_fensterOrt}: {n} Bilder, Abstand {Ms(feld[n / 2])}/{Ms(feld[Math.Min(n - 1, (int)(n * 0.95))])}/{Ms(feld[^1])} ms, GC {_gc0}/{_gc1}/{_gc2}, {_bytes / 1024.0 / n:F1} KB je Bild, {langsam} langsam{(_fensterEingabeMax < 0 ? "" : $", Eingabe höchstens {Ms(_fensterEingabeMax)} ms ({_fensterEingabeLangsam} über {EingabeLangsamAbMs:F0} ms)")}");
     }
 
     private static string Uhr(double sekunden) => TimeSpan.FromSeconds(Math.Floor(sekunden)).ToString(@"hh\:mm\:ss", CultureInfo.InvariantCulture);
@@ -166,6 +239,21 @@ public sealed class ScrollBildZeiten
             langsam.Add(string.Create(CultureInfo.InvariantCulture, $"Langsamste Bilder (über {Ms(LangsamAbMs)} ms):"));
             langsam.AddRange(_langsamste.Select(l => string.Create(CultureInfo.InvariantCulture,
                 $"  {Uhr(l.Zeit)} {l.Ort}: {Ms(l.Ms)} ms (GC {l.Gc0}/{l.Gc1}/{l.Gc2}, {l.Bytes / 1024} KB{(l.Teile.Length > 0 ? "; " + l.Teile : "")})")));
+        }
+        if (_eingaben > 0)
+        {
+            langsam.Add(string.Create(CultureInfo.InvariantCulture,
+                $"Wartezeit der Eingabe (Berühren/Bewegen bis zur Verarbeitung im Oberflächen-Faden; Mitte/95 %/höchster in ms): {_eingaben} Eingaben, {Ms(EingabeAnteil(0.5))}/{Ms(EingabeAnteil(0.95))}/{Ms(EingabeAnteil(1))} ms, {_eingabenLangsam} über {EingabeLangsamAbMs:F0} ms"));
+            if (_eingabeLangsam.Count > 0)
+            {
+                langsam.Add(string.Create(CultureInfo.InvariantCulture, $"Längste Wartezeiten der Eingabe (über {EingabeLangsamAbMs:F0} ms):"));
+                langsam.AddRange(_eingabeLangsam.Select(l => string.Create(CultureInfo.InvariantCulture,
+                    $"  {Uhr(l.Zeit)} {l.Ort}: {Ms(l.Ms)} ms{(l.Teile.Length > 0 ? " (" + l.Teile + ")" : "")}")));
+            }
+        }
+        else if (_eingabeNichtMessbar)
+        {
+            langsam.Add("Wartezeit der Eingabe: auf diesem System nicht messbar (Eingaben haben eine eigene Uhr)");
         }
         if (_arbeit.Count > 0)
         {

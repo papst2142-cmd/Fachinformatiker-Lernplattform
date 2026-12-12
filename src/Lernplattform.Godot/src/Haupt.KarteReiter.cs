@@ -37,7 +37,8 @@ public partial class Haupt
         }
         Zeichne(new M.TextBlock { Text = KarteModell.Hinweis, Groesse = 12 });
         // das Bild nimmt die ganze Breite des Reiters (wie HorizontalAlignment Stretch), Hoehe nach der Stadt
-        var huelle = new Control { SizeFlagsHorizontal = Control.SizeFlags.ExpandFill };
+        // A 1.59.1 (P12-866): die Huelle laesst den Finger zur Rolle durch (Vorgabe von Control waere Stop)
+        var huelle = new Control { SizeFlagsHorizontal = Control.SizeFlags.ExpandFill, MouseFilter = Control.MouseFilterEnum.Pass };
         var breiteJetzt = -1f;
         huelle.Resized += () =>
         {

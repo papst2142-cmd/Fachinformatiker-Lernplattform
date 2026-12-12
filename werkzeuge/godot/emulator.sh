@@ -15,6 +15,11 @@ adb install -r "$apk" > "$aus/install.txt" 2>&1; cat "$aus/install.txt"
 adb shell cmd overlay enable com.android.internal.systemui.navbar.threebutton > /dev/null 2>&1 || true
 sleep 3
 echo "== Navigationsleiste des Emulators: mainkeys=$(adb shell getprop qemu.hw.mainkeys | tr -d '\r') navigation_mode=$(adb shell settings get secure navigation_mode | tr -d '\r') Fenster=$(adb shell dumpsys window windows | grep -c 'NavigationBar' | tr -d '\r')"
+# A 1.59.1 (P12-875): Android zeigt beim ersten Vollbild einer App den Hinweis "Viewing full screen" und dunkelt den Schirm
+# dabei zur Haelfte ab (godot_spiel 53: Rand 9,4,18 = Startbild 18,9,36 halb, Hinweis oben im Bild). Am Geraet tippt man ihn
+# einmal weg; der frisch eingerichtete Emulator zeigt ihn in jeder Runde. Er ist ein Fenster von Android, kein Bild des Spiels.
+adb shell settings put secure immersive_mode_confirmations confirmed > /dev/null 2>&1 || true
+echo "== Vollbild-Hinweis von Android: immersive_mode_confirmations=$(adb shell settings get secure immersive_mode_confirmations | tr -d '\r')"
 adb logcat -c
 akt=$(adb shell cmd package resolve-activity --brief -c android.intent.category.LAUNCHER $pkg | tail -n 1 | tr -d '\r')
 echo "Start-Activity: $akt"
@@ -31,6 +36,28 @@ speicher() {
   cpu=$(timeout 30 adb shell top -b -n 2 -d 5 -p "$p" | grep -E "^ *$p " | tail -n 1 | awk '{print $9}')
   echo "SPEICHER $1: pid=$p pss=${pss:-?} KB rss=${rss:-?} KB cpu=${cpu:-?} %" | tee -a "$aus/speicher.txt"
 }
+# A 1.58.4 (P12-863 Punkt 2): Bildfolge des Ladens in Runde 2 (ohne Grafikweg-Messung). Sobald Runde 1 zurueck ist, jede
+# Sekunde ein Bild mit der Uhr des Geraets (UTC, wie die Zeilen "LADEFOLGE ... uhr=" des Godot-Teils), bis 4 Bilder nach dem
+# Menue; werkzeuge/godot/ladefolge.py prueft danach: vor dem Menue nur das Startbild, keine Eingabe frei.
+geraeteuhr() { local t; t=$(adb shell 'echo $EPOCHREALTIME' 2>/dev/null | tr -d '\r'); [ -n "$t" ] && date -u -d "@$t" +%H:%M:%S.%3N || date -u +%H:%M:%S.%3N; }
+(
+  f="$aus/ladefolge"; mkdir -p "$f"; : > "$f/zeiten.txt"; s=$SECONDS
+  # A 1.59.1: Ende der Runde 1 ist die Zeile "runde=1 ms=..." ("speicher_frei runde=1" steht schon an ihrem Anfang)
+  until adb logcat -d -s LPSPIEL:I 2>/dev/null | grep -q " runde=1 ms="; do sleep 0.5; [ $((SECONDS - s)) -gt 900 ] && exit 0; done
+  vorher=$(adb logcat -d -s godot:I 2>/dev/null | grep -c "LADEFOLGE menue_gezeichnet" || true); nach=0
+  # A 1.59.1 (P12-875): dichter (Rohbild ohne PNG-Umwandlung am Geraet, Protokoll nur jedes 4. Bild abfragen, keine Pause),
+  # bis 8 Bilder nach dem Menue; die Rohbilder werden danach zu PNG
+  for i in $(seq -w 1 200); do
+    a=$(geraeteuhr); adb exec-out screencap > "$f/ladefolge_$i.roh" 2>/dev/null || break; e=$(geraeteuhr)
+    echo "ladefolge_$i.png $a $e" >> "$f/zeiten.txt"
+    if [ $((10#$i % 4)) = 0 ] || [ $nach -gt 0 ]; then
+      jetzt=$(adb logcat -d -s godot:I 2>/dev/null | grep -c "LADEFOLGE menue_gezeichnet" || true)
+      [ "${jetzt:-0}" -gt "${vorher:-0}" ] && nach=$((nach + 1)); [ $nach -ge 8 ] && break
+    fi
+  done
+  python3 -I werkzeuge/godot/ladefolge.py --roh "$f" || true
+) &
+folge_pid=$!
 sleep 10; speicher vorher
 ende=$((SECONDS + 900)); bild=0; starts=0; schatten=0
 while [ $SECONDS -lt $ende ]; do
@@ -55,6 +82,7 @@ while [ $SECONDS -lt $ende ]; do
   adb shell pidof $pkg > /dev/null || { echo "App-Prozess beendet"; break; }
 done
 sleep 2
+wait $folge_pid 2>/dev/null || true
 speicher danach
 adb exec-out screencap -p > "$aus/ende.png" || true
 adb logcat -d > "$aus/logcat.txt" 2>/dev/null
@@ -68,9 +96,18 @@ echo "== Android zu den Prozessen der App (Auszug)"; grep -E "(ActivityManager|A
 erst=$(grep -m1 -oE "spiel_start pid=[0-9]+" "$aus/logcat.txt" | grep -oE "[0-9]+$" || true)
 if [ -n "$erst" ]; then echo "== erster Spielprozess $erst (alle Zeilen, hoechstens 150)"; grep -E "^[0-9-]+ [0-9:.]+ +$erst " "$aus/logcat.txt" | cut -c1-300 | head -150; fi
 echo "== Fehler (Auszug)"; grep -E " (E|F) (AndroidRuntime|DEBUG|libc|mono|monodroid|godot|GODOT)|FATAL|UnsatisfiedLink|Assertion" "$aus/logcat.txt" | head -40
-python3 -I - "$aus/logcat.txt" "$n" <<'PY'
+echo "== Ladefolge (A 1.58.4, P12-863 Punkt 2): Runde 2, Bilder ladefolge/ladefolge_*.png"
+# nur die Zeilen der Runde 2: ab dem Ende der Runde 1 (" runde=1 ms=") bis zum Ende der Runde 2 (" runde=2 ms=")
+sed -n '/ runde=1 ms=/,/ runde=2 ms=/p' "$aus/logcat.txt" > "$aus/ladefolge/protokoll.txt"
+python3 -I werkzeuge/godot/ladefolge.py "$aus/ladefolge" "$aus/ladefolge/protokoll.txt" | tee "$aus/ladefolge/urteil.txt"
+ladefolge_ok=$(grep -c "^ERGEBNIS: gruen" "$aus/ladefolge/urteil.txt" || true)
+# A 1.59.1 (P12-874): verkleinerte Bilder der Ladefolge ins Protokoll (Beleg ohne Artefakt)
+python3 -I werkzeuge/godot/ladefolge.py --vorschau "$aus/ladefolge" || true
+echo "== Ladefolge: Zeilen LADEBILD/LADEFOLGE der Runde 2 (P12-875)"; grep -E "LADEBILD|LADEFOLGE" "$aus/ladefolge/protokoll.txt" | head -400 || true
+python3 -I - "$aus/logcat.txt" "$n" "${ladefolge_ok:-0}" <<'PY'
 import re, sys
 t = open(sys.argv[1], encoding="utf-8", errors="replace").read(); n = int(sys.argv[2])
+ladefolge_ok = sys.argv[3] == "1"
 runden = re.findall(r"runde=(\d+) ms=(\d+) pid=(\d+) rueckgabe=(\S)", t)
 mit = [r for r in runden if r[3] != "-"]
 pids = {r[2] for r in runden}
@@ -91,7 +128,8 @@ print(f"Systemleisten: {len(spiel)} Pruefungen in {len({z[3] for z in spiel})} S
       f"({', '.join(sorted({z[0] for z in falsch})) or '-'}), Anlaesse {sorted(anlaesse)}; Gegenprobe: {len(gegen)} Zeilen, "
       f"sichtbar {sum(z[1] == 'ja' for z in gegen)} -> {'ok' if leisten_ok else 'ROT'}")
 ok = (len(mit) == n and len(pids) == 1 and bool(weg) and "gemessen am" in weg[-1] and bool(bau) and set(bau) == {"release"}
-      and leisten_ok)
+      and leisten_ok and ladefolge_ok)
+print(f"Ladefolge (vor dem Menue nur Startbild, keine Eingabe): {'ok' if ladefolge_ok else 'ROT'}")
 print("ERGEBNIS: " + ("gruen" if ok else "rot"))
 sys.exit(0 if ok else 1)
 PY

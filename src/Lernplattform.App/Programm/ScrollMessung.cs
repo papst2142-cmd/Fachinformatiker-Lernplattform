@@ -1,6 +1,8 @@
 using System.Diagnostics;
 using System.Globalization;
+using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Input;
 using Avalonia.Rendering.Composition;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
@@ -14,6 +16,11 @@ namespace Lernplattform.Programm;
 /// Speicherbereinigungen und angelegten Speicher je Bild, und schreibt sie nach <see cref="ScrollBildZeiten.DateiName"/> im
 /// Datenordner ("Problem melden" zeigt die Datei). Gemessen wird nur waehrend des Scrollens und <see cref="NachlaufSekunden"/>
 /// danach; ohne Scrollen kostet es nichts. Nur Messung: es aendert kein Bild und kein Verhalten.
+/// A 1.58.4 (Weisung P12-863 Punkt 3, P12-865: Lenovo "hakt richtig", Log im Mittel 16,4 ms): gemessen wird schon ab dem
+/// Beruehren in einem scrollbaren Bereich und solange der Finger unten ist (vorher erst ab dem ersten Scroll-Ereignis, das erste
+/// Bild hatte keinen Abstand: ein belegter Faden beim Aufsetzen blieb unsichtbar); dazu die Wartezeit jeder Eingabe vom
+/// Zeitstempel des Systems bis zur Verarbeitung (<see cref="Core.Diagnose.EingabeRuhe.Wartezeit"/>). Finger unten/oben meldet sie
+/// dem Vorbauen (<see cref="Vorbauen.Gedrueckt"/>): ein liegender Finger ist keine Ruhe.
 /// </summary>
 internal static class ScrollMessung
 {
@@ -34,6 +41,11 @@ internal static class ScrollMessung
     private static double? _layoutMs;
     private static TopLevel? _oben;
 
+    /// <summary>A 1.58.4: so lange nach der letzten Zeiger-Eingabe misst ein liegender Finger noch Bilder (dann ruht er wirklich).</summary>
+    public const double FingerSekunden = 5;
+
+    private static long _letzterZeiger;
+
     /// <summary>Einmal beim Programmstart (Oberflaechen-Faden).</summary>
     public static void Einschalten()
     {
@@ -44,6 +56,46 @@ internal static class ScrollMessung
         _an = true;
         _start = Stopwatch.GetTimestamp();
         ScrollViewer.ScrollChangedEvent.AddClassHandler<ScrollViewer>((sv, _) => Gescrollt(sv), handledEventsToo: true);
+        // A 1.58.4: Zeiger an der Wurzel (Tunnel, auch behandelte), bevor eine Ansicht sie verbraucht
+        const Avalonia.Interactivity.RoutingStrategies Tunnel = Avalonia.Interactivity.RoutingStrategies.Tunnel;
+        InputElement.PointerPressedEvent.AddClassHandler<TopLevel>((_, e) => Zeiger(e, gedrueckt: true), Tunnel, handledEventsToo: true);
+        InputElement.PointerMovedEvent.AddClassHandler<TopLevel>((_, e) => Zeiger(e, gedrueckt: false), Tunnel, handledEventsToo: true);
+        InputElement.PointerReleasedEvent.AddClassHandler<TopLevel>((_, e) => Vorbauen.Losgelassen(e.Pointer.Id), Tunnel, handledEventsToo: true);
+        // Abbruch durch das System (Touch abgebrochen): Pointer ohne neues Ziel = nicht mehr unten
+        InputElement.PointerCaptureLostEvent.AddClassHandler<InputElement>((_, e) =>
+        {
+            if (e.Pointer.Captured is null)
+            {
+                Vorbauen.Losgelassen(e.Pointer.Id);
+            }
+        }, handledEventsToo: true);
+    }
+
+    /// <summary>
+    /// A 1.58.4: Beruehren (oder Bewegen mit Finger/Taste unten). Misst die Wartezeit der Eingabe und startet die Bild-Messung,
+    /// wenn unter dem Zeiger ein sichtbarer scrollbarer Bereich liegt (auch bevor er scrollt).
+    /// </summary>
+    private static void Zeiger(PointerEventArgs e, bool gedrueckt)
+    {
+        if (gedrueckt)
+        {
+            Vorbauen.Gedrueckt(e.Pointer.Id);
+        }
+        else if (!Vorbauen.ZeigerUnten || e.Pointer.Type == PointerType.Mouse && !e.GetCurrentPoint(null).Properties.IsLeftButtonPressed)
+        {
+            return;   // Maus ohne Taste: kein Ziehen, keine Wartezeit, die jemand spuert
+        }
+        if (Vorbauen.ImStueck || (e.Source as Visual)?.FindAncestorOfType<ScrollViewer>(includeSelf: true) is not { IsEffectivelyVisible: true } sv)
+        {
+            return;
+        }
+        var ort = Ort(sv);
+        var warte = Core.Diagnose.EingabeRuhe.Wartezeit(e.Timestamp, Environment.TickCount64, OperatingSystem.IsAndroid(), OperatingSystem.IsWindows());
+        var teile = warte is { } w && w > Core.Diagnose.ScrollBildZeiten.EingabeLangsamAbMs ? OberflaechenArbeit.ArbeitInWartezeit(w) : "";
+        Zeiten.Eingabe(Stopwatch.GetElapsedTime(_start).TotalSeconds, warte, ort, teile);
+        _letzterZeiger = Stopwatch.GetTimestamp();
+        _ort = ort;
+        Beginnen(sv);
     }
 
     private static void Gescrollt(ScrollViewer sv)
@@ -55,6 +107,12 @@ internal static class ScrollMessung
         _letztesScrollen = Stopwatch.GetTimestamp();
         Vorbauen.Unruhe();   // Weisung L-49: in dieser Zeit nicht vorbauen
         _ort = Ort(sv);
+        Beginnen(sv);
+    }
+
+    /// <summary>Startet die Bild-Messung, falls sie nicht schon laeuft.</summary>
+    private static void Beginnen(ScrollViewer sv)
+    {
         if (_laeuft || TopLevel.GetTopLevel(sv) is not { } oben)
         {
             return;
@@ -91,7 +149,10 @@ internal static class ScrollMessung
         }.Where(t => t.Length > 0));
         _layoutMs = null;
         Zeiten.Bild(Stopwatch.GetElapsedTime(_start, jetzt).TotalSeconds, abstand, _ort, g0, g1, g2, b, teile);
-        if (Stopwatch.GetElapsedTime(_letztesScrollen, jetzt).TotalSeconds < NachlaufSekunden)
+        // A 1.58.4: weiter messen, solange gescrollt wird (plus Nachlauf) oder der Finger unten ist (bis er FingerSekunden ruht)
+        if (Stopwatch.GetElapsedTime(_letztesScrollen, jetzt).TotalSeconds < NachlaufSekunden
+            || Stopwatch.GetElapsedTime(_letzterZeiger, jetzt).TotalSeconds < NachlaufSekunden
+            || Vorbauen.ZeigerUnten && Stopwatch.GetElapsedTime(_letzterZeiger, jetzt).TotalSeconds < FingerSekunden)
         {
             oben.RequestAnimationFrame(_ => Bild(oben));
             return;

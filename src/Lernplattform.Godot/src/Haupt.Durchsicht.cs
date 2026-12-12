@@ -106,6 +106,8 @@ public partial class Haupt
         }
         d = (ShaderMaterial)quelle.Duplicate();
         d.SetShaderParameter("uDurch", 1f);
+        // A 1.59.1 (P12-863 Punkt 1): vor allen undurchsichtigen Flaechen zeichnen (DurchRaster.Rang)
+        d.RenderPriority = DurchRaster.Rang;
         if (quelle.Shader is { } s)
         {
             d.Shader = DurchVariante(s);

@@ -131,6 +131,15 @@ public sealed class KarteModell
     }
 
     /// <summary>Nach dem Schliessen des Handys: mit dem Bus oder zu Fuss losgehen, wie <c>SpielSeite.QuestlogZeigen</c> (ohne 3D sofort da).</summary>
+    /// <summary>
+    /// A 1.59.1 (Weisung P12-866): hoechstens so viele Punkte (Summe aus waagrecht und senkrecht) darf sich der Finger zwischen
+    /// Druecken und Loslassen auf dem Bildschirm bewegen, damit es ein Tipp auf einen Ort ist (wie die App); mehr ist Wischen der Rolle.
+    /// </summary>
+    public const float TippGrenze = 12f;
+
+    /// <summary>Tipp oder Wischen? Bewegung in Bildschirm-Punkten (nicht im Bild, das die Rolle mitschiebt).</summary>
+    public static bool IstTipp(float dx, float dy) => Math.Abs(dx) + Math.Abs(dy) < TippGrenze;
+
     public static bool Ausfuehren(StadtSpiel spiel, string? ziel, string? busZiel)
     {
         if (busZiel is { } bus)

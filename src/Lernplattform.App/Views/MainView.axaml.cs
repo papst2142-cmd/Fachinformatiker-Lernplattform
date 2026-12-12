@@ -982,25 +982,38 @@ public partial class MainView : UserControl
     /// </summary>
     private static async Task<bool> VorbauStueckAsync(string id, string teil, List<(string Teil, double Ms, double Jit)> teile, Func<bool> schritt)
     {
-        await Task.Delay(TimeSpan.FromMilliseconds(250));
-        await Programm.Vorbauen.RuheAbwartenAsync();
-        return await Dispatcher.UIThread.InvokeAsync(() =>
+        while (true)
         {
-            var ab = Stopwatch.GetTimestamp();
-            var jit = System.Runtime.JitInfo.GetCompilationTime(currentThread: true);
-            Programm.Vorbauen.ImStueck = true;
-            try
+            await Task.Delay(TimeSpan.FromMilliseconds(250));
+            await Programm.Vorbauen.RuheAbwartenAsync();
+            // A 1.58.4 (Weisung P12-863 Punkt 3): kam zwischen Pruefen und Auftrag ein Finger oder eine Eingabe dazu (Eingaben laufen
+            // vor dem Auftrag mit Stufe ApplicationIdle), wartet das Stueck auf die naechste Ruhe statt die Eingabe aufzuhalten
+            var (lief, ok) = await Dispatcher.UIThread.InvokeAsync(() => Programm.Vorbauen.Ruhig() ? (true, VorbauStueck(id, teil, teile, schritt)) : (false, false),
+                DispatcherPriority.ApplicationIdle);
+            if (lief)
             {
-                return schritt();
+                return ok;
             }
-            finally
-            {
-                Programm.Vorbauen.ImStueck = false;
-                var ms = Stopwatch.GetElapsedTime(ab).TotalMilliseconds;
-                teile.Add((teil, ms, (System.Runtime.JitInfo.GetCompilationTime(currentThread: true) - jit).TotalMilliseconds));
-                Programm.OberflaechenArbeit.Fertig("Vorbauen " + id + " " + teil, ms);
-            }
-        }, DispatcherPriority.ApplicationIdle);
+        }
+    }
+
+    /// <summary>Ein Stueck Vorbauen im Oberflaechen-Faden; Dauer in <paramref name="teile"/> und als benannte Arbeit.</summary>
+    private static bool VorbauStueck(string id, string teil, List<(string Teil, double Ms, double Jit)> teile, Func<bool> schritt)
+    {
+        var ab = Stopwatch.GetTimestamp();
+        var jit = System.Runtime.JitInfo.GetCompilationTime(currentThread: true);
+        Programm.Vorbauen.ImStueck = true;
+        try
+        {
+            return schritt();
+        }
+        finally
+        {
+            Programm.Vorbauen.ImStueck = false;
+            var ms = Stopwatch.GetElapsedTime(ab).TotalMilliseconds;
+            teile.Add((teil, ms, (System.Runtime.JitInfo.GetCompilationTime(currentThread: true) - jit).TotalMilliseconds));
+            Programm.OberflaechenArbeit.Fertig("Vorbauen " + id + " " + teil, ms);
+        }
     }
 
     /// <summary>Unsichtbare Seiten im Stapel (Gegenprobe L-46 im Start-Test).</summary>

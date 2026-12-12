@@ -13,6 +13,9 @@ namespace Lernplattform.GodotSpiel;
 /// </summary>
 public partial class Haupt
 {
+    /// <summary>A 1.59.1 (P12-866): leerer Platzhalter, laesst den Finger zur Rolle durch.</summary>
+    private static Godot.Control Leer() => new() { MouseFilter = Godot.Control.MouseFilterEnum.Ignore };
+
     private Font? _schriftNormal;
     private Font? _schriftFett;
     private Font? _schriftFest;
@@ -87,7 +90,7 @@ public partial class Haupt
             M.LinienDiagramm d => DiagrammZeichnen(d),
             M.ContentControl cc => InhaltZeichnen(cc),
             M.CodeZeile z => CodeZeichnen(z),
-            M.NebenOderUnter n => new NebenOderUnterGodot(TafelZeichnen(n.Text) ?? new Godot.Control(), TafelZeichnen(n.Knoepfe) ?? new Godot.Control(),
+            M.NebenOderUnter n => new NebenOderUnterGodot(TafelZeichnen(n.Text) ?? Leer(), TafelZeichnen(n.Knoepfe) ?? Leer(),
                 Px(M.NebenOderUnter.Abstand), Px(M.NebenOderUnter.AbstandUnter), LaengstesWort),
             M.ComboBox cb => AuswahlZeichnen(cb),
             M.ScrollViewer sv => RolleZeichnen(sv),
@@ -441,7 +444,7 @@ public partial class Haupt
         {
             (k.Fuellung, k.Bis) = (TafelFarbe(v.Von), TafelFarbe(v.Bis));
         }
-        k.AddChild(b.Child is not null && TafelZeichnen(b.Child) is { } kind ? kind : new Godot.Control());
+        k.AddChild(b.Child is not null && TafelZeichnen(b.Child) is { } kind ? kind : Leer());
         if (b.Klick is { } klick)
         {
             k.MouseDefaultCursorShape = Godot.Control.CursorShape.PointingHand;
