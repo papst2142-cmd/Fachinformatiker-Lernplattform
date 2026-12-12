@@ -41,21 +41,27 @@ public sealed class VerlaufRing : Control
 
     private static Color Farbe(string name) => Color.Parse(FarbenAnwenden.Hex(name));
 
-    public override void Render(DrawingContext dc)
+    public override void Render(DrawingContext dc) => Zeichne(dc, Bounds.Size, _anteil, _a, _b, _dicke);
+
+    /// <summary>
+    /// Zeichnet den Ring in ein Feld der Groesse <paramref name="feld"/> (Ursprung 0,0). A 1.60.0 (B3): auch fuer
+    /// gezeichnete Teile ohne eigenes Ring-Element (Themenreihe), gleiche Rechnung.
+    /// </summary>
+    public static void Zeichne(DrawingContext dc, Size feld, double anteil, string a, string b, double dicke)
     {
-        var groesse = Math.Min(Bounds.Width, Bounds.Height);
-        if (groesse <= _dicke)
+        var groesse = Math.Min(feld.Width, feld.Height);
+        if (groesse <= dicke)
         {
             return;
         }
-        var mitte = new Point(Bounds.Width / 2, Bounds.Height / 2);
-        var radius = (groesse - _dicke) / 2;
-        dc.DrawEllipse(null, new Pen(new SolidColorBrush(Farbe("ring_bg")), _dicke), mitte, radius, radius);
-        if (_anteil <= 0)
+        var mitte = new Point(feld.Width / 2, feld.Height / 2);
+        var radius = (groesse - dicke) / 2;
+        dc.DrawEllipse(null, new Pen(new SolidColorBrush(Farbe("ring_bg")), dicke), mitte, radius, radius);
+        if (anteil <= 0)
         {
             return;
         }
-        var winkel = Math.Max(0.02, _anteil) * 360;
+        var winkel = Math.Max(0.02, anteil) * 360;
         var pinsel = new ConicGradientBrush
         {
             // Sammelliste 113 (Weisung P8-3b): Mitte fest in der Ringmitte. Relativ (0,5/0,5) bezog sie sich
@@ -63,9 +69,9 @@ public sealed class VerlaufRing : Control
             // und statt des Verlaufs entstanden eine Farbe und ein Dreieck in der anderen.
             Center = new RelativePoint(mitte, RelativeUnit.Absolute),
             Angle = 0,   // 0 = 12 Uhr, im Uhrzeigersinn (wie rotation=-pi/2 in ui.Ring)
-            GradientStops = Stopps(_anteil, Farbe(_a), Farbe(_b), _dicke / 2 / (2 * Math.PI * radius)),
+            GradientStops = Stopps(anteil, Farbe(a), Farbe(b), dicke / 2 / (2 * Math.PI * radius)),
         };
-        var stift = new Pen(pinsel, _dicke, lineCap: PenLineCap.Round);
+        var stift = new Pen(pinsel, dicke, lineCap: PenLineCap.Round);
         if (winkel >= 359.9)
         {
             dc.DrawEllipse(null, stift, mitte, radius, radius);

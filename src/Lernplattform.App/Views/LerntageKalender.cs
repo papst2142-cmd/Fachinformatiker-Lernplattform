@@ -21,7 +21,8 @@ public sealed class LerntageKalender : StackPanel
 {
     private DashboardKalender _monat;
     private readonly TextBlock _titel = Schrift.Pt("", 15, FontWeight.Bold);
-    private readonly Grid _tage = new() { ColumnDefinitions = new ColumnDefinitions("*,*,*,*,*,*,*") };
+    /// <summary>A 1.60.0 (B3): Tage als ein gezeichnetes Element (vorher Raster mit Rahmen, Kreis und Zahl je Tag).</summary>
+    private readonly LerntageRaster _tage = new();
 
     public LerntageKalender(DashboardKalender monat)
     {
@@ -79,60 +80,9 @@ public sealed class LerntageKalender : StackPanel
     private void Zeigen()
     {
         _titel.Text = _monat.Titel;
-        _tage.Children.Clear();
-        _tage.RowDefinitions.Clear();
-        _tage.RowDefinitions.Add(new RowDefinition(GridLength.Auto));
-        const string Namen = "MDMDFSS";
-        for (var i = 0; i < 7; i++)
-        {
-            var name = Schrift.Pt(Namen[i].ToString(), 11, FontWeight.Normal, i > 4 ? "Pinsel.accent2" : "Pinsel.muted");
-            name.TextAlignment = TextAlignment.Center;
-            Grid.SetColumn(name, i);
-            _tage.Children.Add(name);
-        }
-        var heute = DateTime.Today;
-        var zeile = 0;
-        foreach (var woche in _monat.Wochen)
-        {
-            zeile++;
-            _tage.RowDefinitions.Add(new RowDefinition(GridLength.Auto));
-            for (var i = 0; i < woche.Count; i++)
-            {
-                var tag = woche[i];
-                var zelle = new Border().HoeheMitSchrift(32);
-                Grid.SetColumn(zelle, i);
-                Grid.SetRow(zelle, zeile);
-                _tage.Children.Add(zelle);
-                if (tag == 0)
-                {
-                    continue;
-                }
-                var gelernt = _monat.Lerntage.Contains(tag);
-                var istHeute = _monat.Jahr == heute.Year && _monat.Monat == heute.Month && tag == heute.Day;
-                var zahl = Schrift.Pt(tag.ToString(CultureInfo.InvariantCulture), 12, gelernt ? FontWeight.Bold : FontWeight.Normal,
-                    gelernt ? "Pinsel.sidebar" : i > 4 ? "Pinsel.accent2" : "Pinsel.text_dim");
-                zahl.TextAlignment = TextAlignment.Center;
-                zahl.HorizontalAlignment = HorizontalAlignment.Center;
-                zahl.VerticalAlignment = VerticalAlignment.Center;
-                var kreis = new Border
-                {
-                    CornerRadius = new CornerRadius(999),
-                    HorizontalAlignment = HorizontalAlignment.Center,
-                    VerticalAlignment = VerticalAlignment.Center,
-                    BorderThickness = new Thickness(istHeute ? 2 : 0),
-                    Child = zahl,
-                }.Breite(28).HoeheMitSchrift(28);
-                if (gelernt)
-                {
-                    kreis.Farbe(Border.BackgroundProperty, "Pinsel.purple");
-                }
-                if (istHeute)
-                {
-                    kreis.Farbe(Border.BorderBrushProperty, "Pinsel.accent");
-                }
-                Avalonia.Automation.AutomationProperties.SetName(kreis, tag.ToString(CultureInfo.InvariantCulture) + ". " + _monat.Titel);
-                zelle.Child = kreis;
-            }
-        }
+        _tage.Setzen(_monat);
     }
+
+    /// <summary>Das gezeichnete Raster der Tage (fuer Tests und Vorlesen).</summary>
+    public LerntageRaster Raster => _tage;
 }

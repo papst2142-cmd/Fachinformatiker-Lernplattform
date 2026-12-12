@@ -170,8 +170,14 @@ public class DashboardScrollenTests
         string Lies(params string[] teile) => File.ReadAllText(Path.Combine([Pfade.Wurzel, "src", "Lernplattform.App", .. teile]));
         var dashboard = Lies("Views", "DashboardSeite.cs");
         Assert.Contains("if (_gezeigt && DashboardGleich.Gleich(werte, _letzte) && kopf == _kopf && ReferenceEquals(FarbenAnwenden.Aktuell, _palette))", dashboard, StringComparison.Ordinal);
+        // A 1.60.0: der Neuaufbau steht in Aufbauen(); der Vergleich kommt vor dessen Aufruf, und nur Aufbauen() leert die Liste
         Assert.True(dashboard.IndexOf("DashboardGleich.Gleich(werte, _letzte)", StringComparison.Ordinal)
-            < dashboard.IndexOf("_liste.Children.Clear();\n                DefektKarte();\n                FachrichtungsKarte();", StringComparison.Ordinal));
+            < dashboard.IndexOf("                Aufbauen(werte);", StringComparison.Ordinal));
+        Assert.Contains("    private void Aufbauen(DashboardWerte? werte)\n    {\n", dashboard, StringComparison.Ordinal);
+        var aufbauen = dashboard[dashboard.IndexOf("    private void Aufbauen(DashboardWerte? werte)", StringComparison.Ordinal)..];
+        Assert.StartsWith("_liste.Children.Clear();\n        DefektKarte();\n        FachrichtungsKarte();",
+            aufbauen[aufbauen.IndexOf("_liste.Children.Clear();", StringComparison.Ordinal)..], StringComparison.Ordinal);
+        Assert.True(aufbauen.IndexOf("_liste.Children.Clear();", StringComparison.Ordinal) < aufbauen.IndexOf("\n    }\n", StringComparison.Ordinal));
         var scroll = Lies("Programm", "ScrollMessung.cs");
         Assert.Contains("InputElement.PointerPressedEvent.AddClassHandler<TopLevel>((_, e) => Zeiger(e, gedrueckt: true), Tunnel, handledEventsToo: true);", scroll, StringComparison.Ordinal);
         Assert.Contains("InputElement.PointerReleasedEvent.AddClassHandler<TopLevel>((_, e) => Vorbauen.Losgelassen(e.Pointer.Id)", scroll, StringComparison.Ordinal);

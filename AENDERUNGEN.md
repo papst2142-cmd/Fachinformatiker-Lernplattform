@@ -1,5 +1,13 @@
 # Änderungen
 
+## A 1.60.0
+Das Dashboard im Lernteil öffnet schneller, vor allem auf schwächeren Tablets. Es sieht genau so aus wie bisher.
+
+- Das Dashboard wird beim Öffnen nur noch einmal aufgebaut, sobald seine echte Breite feststeht. Bisher wurde es auf dem Tablet zuerst schmal und gleich danach noch einmal breit aufgebaut.
+- Lernkalender, Themenreihen, Fortschrittsbalken, Aktivitäten, Tagesziel-Ring und Fachbereiche bestehen jetzt aus wenigen selbst gezeichneten Teilen statt aus vielen kleinen Bausteinen (etwa 145 statt 439). Das spart Rechenzeit beim Öffnen und beim Ändern der Fenstergröße. Jedes Bild ist Punkt für Punkt gleich geblieben, in allen Farbwelten und Schriftgrößen.
+- Vorlesen: Jeder Tag im Lernkalender wird weiter einzeln mit Datum vorgelesen, ebenso die Themen, Balken und Aktivitäten.
+- Lernstand und Spielstände bleiben erhalten.
+
 ## A 1.59.1
 Korrekturen für das Tablet: flüssigeres Rollen im Lernteil und mehrere Fehler in der neuen Darstellung des Spiels behoben.
 
