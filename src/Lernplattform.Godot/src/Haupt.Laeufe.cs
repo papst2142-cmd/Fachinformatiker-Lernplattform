@@ -21,12 +21,6 @@ public partial class Haupt
     private int _restSek = -1;
     private DateTime _laufStart;
 
-    // GP-27 Takt: die Argumente aendern sich waehrend des Laufs nicht; einmal holen (vorher je Abfrage neue Felder, mehrmals je Bild)
-    private static string[]? _alleArgs;
-
-    private static string[] AlleArgs() => _alleArgs ??= OS.GetCmdlineUserArgs().Concat(OS.GetCmdlineArgs()).ToArray();
-
-    private static bool Arg(string s) => AlleArgs().Contains(s);
 
     /// <summary>Abschnittsdauer: Messlauf 7,5 s, Kostenfall 5 s; mit --kurz (Emulator-Probe GP-09) je 1 s.</summary>
     private double Dauer => Arg("--kurz") ? 1000 : _kostenlauf ? KostenMs : AbschnittMs;

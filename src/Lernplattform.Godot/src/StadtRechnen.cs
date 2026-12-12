@@ -21,6 +21,9 @@ namespace Lernplattform.GodotSpiel;
 /// </summary>
 public static class StadtRechnen
 {
+    /// <summary>Programmteile, die die Stadt rechnen (Schluessel des Stadt-Zwischenspeichers, gleiche Reihenfolge wie bis A 1.60.0).</summary>
+    public static readonly Type[] Rechner = [typeof(StadtSzene), typeof(Stadt)];
+
     /// <summary>Netze, gleiche Bytes nur einmal (wie der Ausleser); Arten: 10 Boden, 11 Fernkaesten, 12/13 Stadtteil mit/ohne
     /// Kleingruen, 1 Haus, 4 Ampellicht, 5 Instanz-Satz.</summary>
     /// <remarks>Fest und Jahreszeit (Phase 2, P2-A): heute fest Winter mit Fest weihnachten wie die Probe (Tor 1); die Werte

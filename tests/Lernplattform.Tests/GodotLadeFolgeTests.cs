@@ -109,7 +109,9 @@ public sealed class GodotLadeFolgeTests
     public void Messung_OhneMenue_StartbildUeberAllenEbenen()
     {
         string Datei(string n) => File.ReadAllText(Path.Combine(Pfade.Wurzel, "src", "Lernplattform.Godot", "src", n));
+        // A 1.61.0: dazu die Stadt-Darstellung (src/Lernplattform.GodotEngine), die das Spiel ebenfalls einbindet
         var ebenen = Directory.GetFiles(Path.Combine(Pfade.Wurzel, "src", "Lernplattform.Godot", "src"), "*.cs")
+            .Concat(Directory.GetFiles(Path.Combine(Pfade.Wurzel, "src", "Lernplattform.GodotEngine"), "*.cs", SearchOption.AllDirectories))
             .SelectMany(f => System.Text.RegularExpressions.Regex.Matches(File.ReadAllText(f), @"new CanvasLayer \{ Layer = (\d+)").Select(m => int.Parse(m.Groups[1].Value, System.Globalization.CultureInfo.InvariantCulture)))
             .ToList();
         Assert.NotEmpty(ebenen);

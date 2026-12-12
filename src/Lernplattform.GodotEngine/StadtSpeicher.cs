@@ -1,7 +1,7 @@
 using System.Security.Cryptography;
 using System.Text;
 
-namespace Lernplattform.GodotSpiel;
+namespace Lernplattform.GodotEngine;
 
 /// <summary>
 /// Phase 2 (Weisung GP-59 Antwort 3a, Nico 12:22: "spaeter pruefen wir es erneut"): die fertig gerechnete Stadt im Datenordner
@@ -21,15 +21,12 @@ public static class StadtSpeicher
     // 6: mit der Pruefzeile Parks (A 1.58.3, Sammelliste 580)
     private const int Format = 6;
 
-    /// <summary>Schluessel aus Programmstand und Eingaben (hex, 16 Zeichen).</summary>
-    public static string Schluessel(params string[] eingaben)
+    /// <summary>Schluessel aus Programmstand und Eingaben (hex, 16 Zeichen). <paramref name="rechner"/>: je ein Typ aus jedem
+    /// Programmteil, der die Stadt rechnet (Spiel: Engine und Spiel-Kern; A 1.61.0: die Darstellung kennt den Spiel-Kern nicht).</summary>
+    public static string Schluessel(IReadOnlyList<Type> rechner, params string[] eingaben)
     {
-        var teile = new List<string>
-        {
-            typeof(StadtSpeicher).Assembly.ManifestModule.ModuleVersionId.ToString(),
-            typeof(Core.Spiel.Probe.StadtSzene).Assembly.ManifestModule.ModuleVersionId.ToString(),
-            typeof(Core.Spiel.Stadt).Assembly.ManifestModule.ModuleVersionId.ToString(),
-        };
+        var teile = new List<string> { typeof(StadtSpeicher).Assembly.ManifestModule.ModuleVersionId.ToString() };
+        teile.AddRange(rechner.Select(t => t.Assembly.ManifestModule.ModuleVersionId.ToString()));
         teile.AddRange(eingaben);
         return Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(string.Join("\n", teile))))[..16].ToLowerInvariant();
     }

@@ -1,7 +1,7 @@
 using System.Numerics;
 using Lernplattform.Core.Spiel.Probe;
 
-namespace Lernplattform.GodotTeil;
+namespace Lernplattform.GodotEngine;
 
 /// <summary>
 /// A 1.58.3 (Sammelliste 572, Weisung P12-826 Frage 2 a): Streifen am Zug. Im Zugmodell liegen Flaechen verschiedener Farbe in

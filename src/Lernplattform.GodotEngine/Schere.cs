@@ -24,7 +24,7 @@ using System.Runtime.InteropServices;
 using LibTessDotNet;
 using Lernplattform.Core.Spiel.Probe;
 
-namespace Lernplattform.GodotSpiel;
+namespace Lernplattform.GodotEngine;
 
 public static class Schere
 {

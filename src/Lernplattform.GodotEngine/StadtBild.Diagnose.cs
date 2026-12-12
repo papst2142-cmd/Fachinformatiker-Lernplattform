@@ -2,7 +2,7 @@ using System.Globalization;
 using System.Text;
 using Godot;
 
-namespace Lernplattform.GodotSpiel;
+namespace Lernplattform.GodotEngine;
 
 /// <summary>
 /// GP-22 Punkt 1 und 3: (1) Texturformat auf dem Geraet belegen (Format, Groesse, Schichten, Mipmaps, Grafikspeicher der
@@ -10,14 +10,14 @@ namespace Lernplattform.GodotSpiel;
 /// festhalten: Zeit im Abschnitt, Bildabstand, Hauptschleifen-Zeit (CPU), Speicherbereinigungen (.NET-GC) seit dem letzten Bild
 /// und deren Pausenzeit.
 /// </summary>
-public partial class Haupt
+public partial class StadtBild
 {
     private const double AusreisserAbMs = 60;
     private const int AusreisserHoechstens = 24;
 
     private string _texturZeile = "Texturen: nicht geladen";
     private TextureLayered? _texFarbe, _texNormal;
-    private double _letztesBildMs = -1;
+    private protected double _letztesBildMs = -1;
     private readonly int[] _gcVorher = new int[3];
     private TimeSpan _gcPauseVorher, _gcPauseLaufStart;
     private int[] _gcLaufStart = new int[3];
@@ -37,7 +37,7 @@ public partial class Haupt
 
     /// <summary>Zum Bericht: Format plus Grafikspeicher. ETC2 (4 Bit je Bildpunkt) beider Felder zusammen ~67 MB; ausgepackt zu
     /// RGBA8 (32 Bit) waeren es ~537 MB.</summary>
-    private string TexturZeile()
+    private protected string TexturZeile()
     {
         var mb = Performance.GetMonitor(Performance.Monitor.RenderTextureMemUsed) / (1024.0 * 1024.0);
         long soll = 0;
@@ -55,18 +55,6 @@ public partial class Haupt
 
     private readonly record struct BildEintrag(int Abschnitt, string Name, double Seit, double Abstand, double Prozess, int Gc0, int Gc1, int Gc2, double PauseMs, TaktEreignis Ereignisse);
 
-    /// <summary>GP-27: Ablaeufe der Probe, die nicht jedes Bild gleich laufen (je Bild festgehalten, im Bericht beim Ruckler).</summary>
-    [Flags]
-    private enum TaktEreignis
-    {
-        Keins = 0,
-        FernNeu = 1,
-        InstanzenNeu = 2,
-        Stadtteile = 4,
-        Restzeit = 8,
-        Protokoll = 16,
-        Licht = 32,
-    }
 
     private static readonly (TaktEreignis E, string Name)[] TaktNamen =
     [
@@ -75,18 +63,16 @@ public partial class Haupt
         (TaktEreignis.Protokoll, "Protokollzeile"), (TaktEreignis.Licht, "Licht/Uniforms gesetzt"),
     ];
 
-    private TaktEreignis _taktEreignisse;
     private long _speicherLaufStart;
     private readonly int[] _gcJetzt = new int[3];
 
-    private void Ereignis(TaktEreignis e) => _taktEreignisse |= e;
 
     private static string TaktText(TaktEreignis e) =>
         e == TaktEreignis.Keins ? "nichts" : string.Join(", ", TaktNamen.Where(t => e.HasFlag(t.E)).Select(t => t.Name));
 
     private readonly List<BildEintrag> _bilder = new(8192);
 
-    private void AusreisserNeuerLauf()
+    private protected void AusreisserNeuerLauf()
     {
         _bilder.Clear();
         _letztesBildMs = -1;
@@ -101,7 +87,7 @@ public partial class Haupt
     }
 
     /// <summary>Je Bild im Messlauf (nach dem Einschwingen): Bildabstand, Hauptschleife und GC festhalten.</summary>
-    private void AusreisserBild(double jetzt, int abschnitt, string name, double seitMs)
+    private protected void AusreisserBild(double jetzt, int abschnitt, string name, double seitMs)
     {
         var gc = _gcJetzt;
         for (var g = 0; g < 3; g++)
@@ -132,7 +118,7 @@ public partial class Haupt
 
     /// <summary>GP-24 "Ruckler je Minute": ein Ruckler ist ein Bild, das mindestens einen Bildtakt (bei 60 Hz 16,7 ms) laenger
     /// dauert als die Mitte seines Abschnitts (bei VSync: ein Takt mehr als sonst, das spuert man als Stocken).</summary>
-    private string AusreisserText()
+    private protected string AusreisserText()
     {
         double hz = DisplayServer.ScreenGetRefreshRate();
         hz = hz is > 20 and < 500 ? hz : 60.0;

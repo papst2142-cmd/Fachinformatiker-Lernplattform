@@ -1,4 +1,4 @@
-namespace Lernplattform.GodotTeil;
+namespace Lernplattform.GodotEngine;
 
 /// <summary>
 /// Phase 2, Teil P2-B1: Godot-Tasten (Text von <c>OS.GetKeycodeString</c>) als Namen der Avalonia-Tasten. So gilt im Godot-Spiel
