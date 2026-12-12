@@ -71,8 +71,17 @@ public static class FigurGang
     /// <summary>Faktor fuer angetippte Wege: Joggen im Hoechsttempo (sonst ginge die Figur mit 1 m/s quer durch die Stadt).</summary>
     public static double WegFaktor(bool innen) => Faktor(HoechstMs, innen);
 
-    /// <summary>Mischung Gehen (0) bis Joggen (1) zum Tempo <paramref name="ms"/>: bis zum Gehtempo Gehen, ab Hoechsttempo Joggen.</summary>
-    public static float Mischung(float ms, float gehMs) => Math.Clamp((ms - gehMs) / (HoechstMs - gehMs), 0f, 1f);
+    /// <summary>
+    /// Anteil Joggen im Hoechsttempo (Weisung P12-885, Nico B2P-34a F1 = b: „ruhiger Laufschritt“): bei 3,0 m/s 60 % Joggen und
+    /// 40 % Gehen gemischt; das Tempo bleibt 3,0 m/s (die Schrittlaenge der Mischung bestimmt die Schrittfolge).
+    /// </summary>
+    public const float JoggenImHoechsttempo = 0.6f;
+
+    /// <summary>
+    /// Mischung Gehen (0) bis Joggen (1) zum Tempo <paramref name="ms"/>: bis zum Gehtempo Gehen, darueber stufenlos bis
+    /// <see cref="JoggenImHoechsttempo"/> im Hoechsttempo (und darueber).
+    /// </summary>
+    public static float Mischung(float ms, float gehMs) => Math.Clamp((ms - gehMs) / (HoechstMs - gehMs), 0f, 1f) * JoggenImHoechsttempo;
 }
 
 /// <summary>

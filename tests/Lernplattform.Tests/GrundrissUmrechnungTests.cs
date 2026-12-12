@@ -22,7 +22,14 @@ public class GrundrissUmrechnungTests
     private static readonly Lazy<PyObjekt> InhaltAlt = new(() =>
         Geschaefte.NeueMoebelEinfuegen((PyObjekt)Py.Kopie(SpielInhaltTests.InhaltSchmal)!, SpielGeschaefteTests.Daten.Value));
 
-    private static PyObjekt InhaltNeu => SpielCharakterTests.InhaltMitNeuen.Value;
+    /// <summary>
+    /// Inhalt mit den breiten Grundrissen und den Moebeln der Laeden (ohne die Bettmasse von A 1.62.0: diese Tests pruefen die
+    /// Umrechnung der Grundrisse; die laengeren Betten prueft <see cref="BettMasseTests"/>).
+    /// </summary>
+    private static readonly Lazy<PyObjekt> InhaltNeuLazy = new(() => Geschaefte.NeueMoebelEinfuegen(
+        GrundrisseBreit.Einsetzen(SpielInhaltTests.InhaltSchmal, GrundrisseBreit.Inhalt, GrundrisseBreitTests.Daten.Value), SpielGeschaefteTests.Daten.Value));
+
+    private static PyObjekt InhaltNeu => InhaltNeuLazy.Value;
 
     private static GrundrisseBreit.Daten Breit => GrundrisseBreitTests.Daten.Value;
 

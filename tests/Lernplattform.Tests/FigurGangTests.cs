@@ -47,12 +47,12 @@ public class FigurGangTests
     }
 
     [Theory]
-    // bis zum Gehtempo Gehen (0), ab 3,0 m/s Joggen (1), dazwischen stufenlos (B2P-31 F2 = a)
+    // bis zum Gehtempo Gehen (0), dazwischen stufenlos (B2P-31 F2 = a), ab 3,0 m/s 60 % Joggen / 40 % Gehen (P12-885, Nico 34a F1 = b)
     [InlineData(0f, 0f)]
     [InlineData(0.98f, 0f)]
-    [InlineData(1.99f, 0.5f)]
-    [InlineData(3f, 1f)]
-    [InlineData(5f, 1f)]
+    [InlineData(1.99f, 0.3f)]
+    [InlineData(3f, 0.6f)]
+    [InlineData(5f, 0.6f)]
     public void Mischung_GehenBisJoggen(float ms, float soll) => Assert.Equal(soll, FigurGang.Mischung(ms, 0.98f), 3);
 
     [Fact]

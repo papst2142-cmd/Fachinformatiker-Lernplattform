@@ -161,7 +161,7 @@ public static class SpielStart
     {
         lock (FassungSperre)
         {
-            return _breit ??= GrundrisseBreit.Lesen(Lesen(GrundrisseBreit.Datei));
+            return _breit ??= GrundrisseBreit.Lesen(Lesen);
         }
     }
 

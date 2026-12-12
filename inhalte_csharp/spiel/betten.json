@@ -1,0 +1,10 @@
+{"_hinweis": ["Welle A 1.62.0 (Weisungen P12-883/884, Nico: Matratze 2,00 m lang, Einzelbett 0,90 m, Doppelbett 1,40 m breit): Masse der Betten und Matratzen.", "Jedes Ersatzstueck gilt nur, wenn der alte Wert die Pruefsumme alt hat; erzeugt von BettMasse.Erzeugen, nie von Hand aendern."],
+"format": 1,
+"wohnungen": {},
+"ersatz": [
+{"bereich": "inhalt", "pfad": ["wohnungen", "moebel", "@id:matratze"], "alt": "sha256:5c93a4fe820afee1f4d28dca38cad4592db445eebb07812db2aecbd137df8e3b", "neu": {"id": "matratze", "name": "Matratze", "typ": "matratze", "w": 1.5, "h": 3.75, "preis": 0, "laden": false, "aktion": "schlafen", "texte": ["Die Matratze liegt direkt auf dem Boden. Studentenfeeling inklusive.", "Hier schläfst du. Ein Bett wäre trotzdem mal eine Idee."]}},
+{"bereich": "inhalt", "pfad": ["wohnungen", "moebel", "@id:bett_einzel"], "alt": "sha256:9fd337bfa500bf4f40420235f16a5789addb941fd844b3e26d18e0cfc62fe0bd", "neu": {"id": "bett_einzel", "name": "Einzelbett", "typ": "bett", "w": 1.5, "h": 3.75, "preis": 150, "aktion": "schlafen", "texte": ["Frisch bezogen. Riecht nach Waschmittel und Feierabend."]}},
+{"bereich": "inhalt", "pfad": ["wohnungen", "moebel", "@id:bett_doppel"], "alt": "sha256:decd2fda6dbd29bee2231431587c494db77b0a6f518922746efdbc5164b12cce", "neu": {"id": "bett_doppel", "name": "Doppelbett", "typ": "bett", "w": 2.3333333333333335, "h": 3.75, "preis": 420, "aktion": "schlafen", "texte": ["So viel Platz. Du könntest quer schlafen, wenn du wolltest.", "Das beste Möbelstück nach einem langen Arbeitstag."]}},
+{"bereich": "innenraeume", "pfad": ["moebelhaus", "gebaeude", "raeume", "@id:ausstellung", "deko", 0], "alt": "sha256:ef5019236d1ad2ad23829fcfd2b4a8c3fa3f3d21f766695b5bc2b4a246a764e1", "neu": {"typ": "bett", "x": 0.4, "y": 0.3, "w": 2.3333333333333335, "h": 3.75, "ware": "bett_doppel"}},
+{"bereich": "innenraeume", "pfad": ["moebelhaus", "gebaeude", "raeume", "@id:ausstellung", "deko", 1], "alt": "sha256:1437cfa6f40c1bc66f5edaf14369cae0d2e50e8207ae78ef8ee38a07b4c5e7d7", "neu": {"typ": "bett", "x": 4.0, "y": 0.3, "w": 1.5, "h": 3.75, "ware": "bett_einzel"}}
+]}

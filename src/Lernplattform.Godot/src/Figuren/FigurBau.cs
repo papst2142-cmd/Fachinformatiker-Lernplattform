@@ -201,6 +201,9 @@ public sealed class FigurBau
         }
     }
 
+    /// <summary>So weit reicht die Haut des Unterarms in den Aermel (P12-885: 6 cm, vorher 2 cm).</summary>
+    public const float Aermeltiefe = 0.06f;
+
     // ---------- Haut-Schnitt (P12-852 Hand/Unterarm automatisch, Kopf/Hals immer; P12-855 Kopfhaut unter Kopfbedeckung) ----------
     private static (ArrayMesh Netz, string[] Sichtbar, string JeGruppe) HautSchnitt(Skeleton3D sk, MeshInstance3D m, List<MeshInstance3D> outfit, List<MeshInstance3D> haube)
     {
@@ -269,7 +272,8 @@ public sealed class FigurBau
         GD.Print($"FIGURBAU   haut-gruppen {string.Join(" ", zahl.Select(x => $"{x.Key}={x.Value.Alle}/{x.Value.Bedeckt}/kleidung{oZahl.GetValueOrDefault(x.Key)}"))} ersetzt={string.Join(",", ersetzt)}");
         // Unterarm (B2P-32 Fund: Haut-Zacken am Aermelrand des Bauern, Ecke fuer Ecke geschnitten stachen sie aus dem Aermel):
         // liegt der Unterarm frei (weniger als halb bedeckt), je Unterarm entlang der Knochenachse (Ellbogen 0 bis Handgelenk 1)
-        // gerade schneiden, 2 cm unter dem Aermel (Grenze = 90 % der bedeckten Ecken liegen davor): glatter Ring, keine Zacken.
+        // gerade schneiden, Aermeltiefe unter dem Aermel (Grenze = 90 % der bedeckten Ecken liegen davor): glatter Ring, keine Zacken.
+        // P12-885 (Nico B2P-34a F2 = a): 6 cm statt 2 cm in den Aermel (von unten keine Hautkante im Aermel des Bauern).
         var achse = new Dictionary<string, (Vector3 Ellbogen, Vector3 Richtung, float Laenge, float Schnitt)>();
         foreach (var seite in new[] { "l", "r" })
         {
@@ -288,10 +292,16 @@ public sealed class FigurBau
                 }
             }
             bedT.Sort();
-            var schnitt = bedT.Count == 0 ? float.NegativeInfinity : bedT[(int)Math.Floor((bedT.Count - 1) * 0.9)] - (0.02f / d.Length());
+            var schnitt = bedT.Count == 0 ? float.NegativeInfinity : bedT[(int)Math.Floor((bedT.Count - 1) * 0.9)] - (Aermeltiefe / d.Length());
             achse[seite] = (e, d.Normalized(), d.Length(), schnitt);
             GD.Print(string.Create(CultureInfo.InvariantCulture, $"FIGURBAU   unterarm {seite}: laenge {d.Length() * 100f:0.0} cm, bedeckt {bedT.Count}, schnitt bei {schnitt:0.00}"));
         }
+        // P12-885 Durchstich Arm (Fund beim Bau: am Bauern-Mann lag die Ellbogen-Haut schon in Ruhe bis 2,5 cm ausserhalb des kurzen
+        // Aermels): Haut des Unterarms unter dem Aermel radial bis HautUnterAermel innerhalb der naechsten Aermel-Ecke ziehen
+        // (FigurAermel: Aermel = Kleidung an Ober- oder Unterarm derselben Seite, Abstand um die Achse ihres Knochens).
+        var stoffRuhe = outfit.SelectMany(o => FigurNetz.HautVon(sk, o, null)).Select(x => (x, x.V)).ToList();
+        var aermel = new[] { "l", "r" }.ToDictionary(x => x, x => FigurAermel.Bauen(sk, stoffRuhe, x, i => sk.GetBoneGlobalRest(i).Origin));
+        var gezogen = 0;
         var neu = new ArrayMesh();
         var jeGr = new SortedDictionary<string, int>();
         for (var k = 0; k < m.Mesh.GetSurfaceCount(); k++)
@@ -319,12 +329,37 @@ public sealed class FigurBau
                     jeGr[gk] = jeGr.GetValueOrDefault(gk) + 1;
                 }
             }
+            if (sichtbar.Contains("unterarm"))
+            {
+                var vv = (Vector3[])ar[(int)Mesh.ArrayType.Vertex];
+                foreach (var v in li.Distinct())
+                {
+                    var bn = sk.GetBoneName(h.Knochen[h.Bo[(v * h.St) + FigurNetz.Staerkster(h, v)]]);
+                    if (FigurNetz.Gruppe(bn) != "unterarm") { continue; }
+                    if (!aermel[bn.EndsWith("_l", StringComparison.Ordinal) ? "l" : "r"].Unter(vv[v], out var e)) { continue; }
+                    var r = FigurAermel.Radial(vv[v], e.A, e.D);
+                    var ri = FigurAermel.Radial(e.P, e.A, e.D);
+                    if (r <= ri - HautUnterAermel || r < 1e-4f) { continue; }
+                    var t = (vv[v] - e.A).Dot(e.D);
+                    var rad = vv[v] - e.A - (e.D * t);
+                    vv[v] = e.A + (e.D * t) + (rad * (Math.Max(0.5f * r, ri - HautUnterAermel) / r));
+                    gezogen++;
+                }
+                ar[(int)Mesh.ArrayType.Vertex] = vv;
+            }
             FigurNetz.Kompakt(ar, li.ToArray());
             neu.AddSurfaceFromArrays(Mesh.PrimitiveType.Triangles, ar, null, null, FigurNetz.Format(m.Mesh, k, h.St));
             neu.SurfaceSetMaterial(k, m.GetActiveMaterial(k));
         }
+        GD.Print($"FIGURBAU   haut unter aermel nach innen gezogen: {gezogen}");
         return (neu, sichtbar, string.Join(" ", jeGr.Select(x => $"{x.Key}={x.Value}")));
     }
+
+    /// <summary>P12-885: so weit liegt die Haut des Unterarms unter dem Aermel mindestens innerhalb der innersten Aermel-Ecke.</summary>
+    public const float HautUnterAermel = 0.004f;
+
+    /// <summary>P12-885: vorn unter der Kapuze (Haaransatz) liegt das Haar mindestens so weit ueber der Kopfhaut.</summary>
+    public const float HaarVorn = 0.006f;
 
     // ---------- Kapuzen-Fassung der Frisur (P12-858) ----------
     // Richtung von der Kapuze bedeckt: Haar hoechstens bis zur Innenflaeche minus Rand (4 mm), sonst radial nach innen gezogen,
@@ -390,13 +425,19 @@ public sealed class FigurBau
                 var weg = new bool[vv.Length];
                 foreach (var v in h.Punkte)
                 {
-                    var q = (fa.Inv * g[v]) - fa.Mitte + schub;
+                    // P12-885 (Nico): vorn unter der Kapuze bleibt der Haaransatz wie ohne Kapuze (keine kahle Stelle): der Schub
+                    // nach unten wirkt nur hinten (vorn 0, ab der Kopfmitte nach hinten voll), vorn liegt das Haar mindestens
+                    // HaarVorn ueber der Kopfhaut (sonst laege es auf der Haut und die Haut schiene zwischen den Straehnen durch)
+                    var q0 = (fa.Inv * g[v]) - fa.Mitte;
+                    var vornAnteil = q0.LengthSquared() > 1e-8f ? q0.Normalized().Dot(vorn) : 0f;
+                    var q = q0 + (schub * Mathf.Clamp(-vornAnteil / 0.3f, 0f, 1f));
                     var f = FigurFaecher.FachLokal(q, out var r);
                     var ri = Innen(f, out var bed);
                     var qn = q;
                     if (bed)
                     {
-                        var ziel = Mathf.Max(ri - Rand, Mathf.Min(rKopf[f] + 0.002f, fa.RMax[f] - 0.003f));
+                        var boden = rKopf[f] + (vornAnteil > 0.2f ? HaarVorn : 0.002f);
+                        var ziel = Mathf.Max(ri - Rand, Mathf.Min(boden, fa.RMax[f] - 0.003f));
                         if (fa.RMax[f] <= 0f) { ziel = ri - Rand; }
                         if (r > ziel) { qn = q * (Mathf.Max(ziel, 0.01f) / r); gez++; } else { bleibt++; }
                     }
@@ -432,7 +473,7 @@ public sealed class FigurBau
                         neuGew = true;
                         uebern++;
                     }
-                    if (neuGew || qn != q - schub || schub != Vector3.Zero) { vv[v] = FigurNetz.Blend(t, h, v).AffineInverse() * (hp * (qn + fa.Mitte)); }
+                    if (neuGew || qn != q0 || schub != Vector3.Zero) { vv[v] = FigurNetz.Blend(t, h, v).AffineInverse() * (hp * (qn + fa.Mitte)); }
                 }
                 var li = new List<int>();
                 for (var i = 0; i < h.Idx.Length; i += 3)

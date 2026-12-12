@@ -10,7 +10,7 @@ koerper mann (Male) knochen 65 hoehe 1.8196 m
   textur mann_M_Schuhe_0_Albedo.png 512x512 -> 512x512
 datei kleidung_mann_alltag.glb netze 3 dreiecke nah 7382 fern 2282
   loch geschlossen peasant Male_Peasant_Legs: ecken 4 mitte (0.000,0.946,-0.101)
-  haut peasant dreiecke 12566 -> 6554 weniger-als-halb-bedeckt=hand,unterarm dreiecke-je-gruppe hand=3356 kopf=2852 unterarm=346 kopfbedeckung=-
+  haut peasant dreiecke 12566 -> 6702 weniger-als-halb-bedeckt=hand,unterarm dreiecke-je-gruppe hand=3356 kopf=2852 unterarm=494 kopfbedeckung=-
   kleidung peasant teil Male_Peasant_Arms dreiecke 1476
   kleidung peasant teil Male_Peasant_Body dreiecke 3292
   kleidung peasant teil Male_Peasant_Feet dreiecke 2588
@@ -64,26 +64,26 @@ datei kleidung_mann_ranger.glb netze 9 dreiecke nah 26184 fern 3522
   textur T_Superhero_Male_Dark.png 2048x2048 -> 1024x1024
   textur T_Superhero_Male_Roughness.png 2048x2048 -> 1024x1024
   textur T_Superhero_Male_Normal.png 2048x2048 -> 1024x1024
-datei koerper_mann.glb netze 5 dreiecke nah 17354 fern 2134
-  kapuze kurz Hair_SimpleParted: nach innen 154, abgeschnitten 0, unveraendert 603, schub 35 mm, gewichte-von-kapuze 757
+datei koerper_mann.glb netze 5 dreiecke nah 17502 fern 2144
+  kapuze kurz Hair_SimpleParted: nach innen 354, abgeschnitten 0, unveraendert 403, schub 35 mm, gewichte-von-kapuze 757
   kapuze-bewegt kurz: runden 1, nach innen gezogen 0, weggefallen 0
   frisur kurz (Hair_SimpleParted) dreiecke 1301 kapuze 1301
   textur T_Hair_1_Normal.png 2048x2048 -> 1024x1024
 datei frisur_mann_kurz.glb netze 2 dreiecke nah 2602 fern 646
-  kapuze lang Hair_Long: nach innen 1479, abgeschnitten 0, unveraendert 1601, schub 35 mm, gewichte-von-kapuze 2924
-  kapuze-bewegt lang: runden 3, nach innen gezogen 319, weggefallen 0
-  frisur lang (Hair_Long) dreiecke 2906 kapuze 2906
+  kapuze lang Hair_Long: nach innen 1874, abgeschnitten 0, unveraendert 1206, schub 35 mm, gewichte-von-kapuze 3078
+  kapuze-bewegt lang: runden 3, nach innen gezogen 319, weggefallen 2
+  frisur lang (Hair_Long) dreiecke 2906 kapuze 2898
   textur T_Hair_2_BaseColor.png 2048x2048 -> 1024x1024
   textur T_Hair_2_Normal.png 2048x2048 -> 1024x1024
-datei frisur_mann_lang.glb netze 2 dreiecke nah 5812 fern 724
-  kapuze zopf Hair_Buns: nach innen 1289, abgeschnitten 0, unveraendert 2212, schub 35 mm, gewichte-von-kapuze 3341
-  kapuze-bewegt zopf: runden 1, nach innen gezogen 0, weggefallen 0
-  frisur zopf (Hair_Buns) dreiecke 3284 kapuze 3284
-datei frisur_mann_zopf.glb netze 2 dreiecke nah 6568 fern 744
-  kapuze bart Hair_Beard: nach innen 74, abgeschnitten 0, unveraendert 522, schub 35 mm, gewichte-von-kapuze 320
-  kapuze-bewegt bart: runden 2, nach innen gezogen 22, weggefallen 0
+datei frisur_mann_lang.glb netze 2 dreiecke nah 5804 fern 720
+  kapuze zopf Hair_Buns: nach innen 1735, abgeschnitten 0, unveraendert 1766, schub 35 mm, gewichte-von-kapuze 3493
+  kapuze-bewegt zopf: runden 2, nach innen gezogen 0, weggefallen 2
+  frisur zopf (Hair_Buns) dreiecke 3284 kapuze 3278
+datei frisur_mann_zopf.glb netze 2 dreiecke nah 6562 fern 700
+  kapuze bart Hair_Beard: nach innen 0, abgeschnitten 0, unveraendert 596, schub 35 mm, gewichte-von-kapuze 287
+  kapuze-bewegt bart: runden 2, nach innen gezogen 2, weggefallen 0
   frisur bart (Hair_Beard) dreiecke 1034 kapuze 1034
-datei frisur_mann_bart.glb netze 2 dreiecke nah 2068 fern 346
+datei frisur_mann_bart.glb netze 2 dreiecke nah 2068 fern 342
 fusshoehe mann: bewegungen 21, hoechste hebung 5.2 cm
 koerper frau (Female) knochen 65 hoehe 1.7751 m
   teil Eyebrows dreiecke 1480
@@ -153,18 +153,18 @@ datei kleidung_frau_ranger.glb netze 9 dreiecke nah 22830 fern 1978
   textur T_Superhero_Female_Roughness.png 2048x2048 -> 1024x1024
   textur T_Superhero_Female_Normal.png 2048x2048 -> 1024x1024
 datei koerper_frau.glb netze 5 dreiecke nah 14102 fern 2424
-  kapuze kurz Hair_BuzzedFemale: nach innen 179, abgeschnitten 0, unveraendert 287, schub 0 mm, gewichte-von-kapuze 466
+  kapuze kurz Hair_BuzzedFemale: nach innen 172, abgeschnitten 0, unveraendert 294, schub 0 mm, gewichte-von-kapuze 466
   kapuze-bewegt kurz: runden 1, nach innen gezogen 0, weggefallen 0
   frisur kurz (Hair_BuzzedFemale) dreiecke 830 kapuze 830
-datei frisur_frau_kurz.glb netze 2 dreiecke nah 1660 fern 238
-  kapuze lang Hair_Long: nach innen 1805, abgeschnitten 0, unveraendert 1275, schub 0 mm, gewichte-von-kapuze 3076
+datei frisur_frau_kurz.glb netze 2 dreiecke nah 1660 fern 236
+  kapuze lang Hair_Long: nach innen 1799, abgeschnitten 0, unveraendert 1281, schub 0 mm, gewichte-von-kapuze 3076
   kapuze-bewegt lang: runden 1, nach innen gezogen 0, weggefallen 0
   frisur lang (Hair_Long) dreiecke 2906 kapuze 2906
 datei frisur_frau_lang.glb netze 2 dreiecke nah 5812 fern 724
-  kapuze zopf Hair_Buns: nach innen 2093, abgeschnitten 0, unveraendert 1408, schub 0 mm, gewichte-von-kapuze 3491
+  kapuze zopf Hair_Buns: nach innen 2089, abgeschnitten 0, unveraendert 1412, schub 0 mm, gewichte-von-kapuze 3491
   kapuze-bewegt zopf: runden 1, nach innen gezogen 0, weggefallen 0
   frisur zopf (Hair_Buns) dreiecke 3284 kapuze 3284
-datei frisur_frau_zopf.glb netze 2 dreiecke nah 6568 fern 698
+datei frisur_frau_zopf.glb netze 2 dreiecke nah 6568 fern 706
   kapuze bart Hair_Beard: nach innen 0, abgeschnitten 0, unveraendert 596, schub 0 mm, gewichte-von-kapuze 250
   kapuze-bewegt bart: runden 1, nach innen gezogen 0, weggefallen 0
   frisur bart (Hair_Beard) dreiecke 1034 kapuze 1034

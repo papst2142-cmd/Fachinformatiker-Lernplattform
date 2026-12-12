@@ -43,11 +43,21 @@ public static class GrundrisseBreit
     {
         /// <summary>Keine Datei: nichts wird ersetzt.</summary>
         public static readonly Daten Leer = new([], new Dictionary<string, Flurbreite.Umrechnung>());
+
+        /// <summary>Welle A 1.62.0 (P12-883/884): diese Stuecke und danach die von <paramref name="dazu"/> (Bettmasse).</summary>
+        public Daten Mit(Daten dazu) =>
+            dazu.Ersatz.Count == 0 ? this : new([.. Ersatz, .. dazu.Ersatz], Wohnungen);
     }
 
     /// <summary>Pruefsumme „sha256:&lt;hex&gt;“ eines Werts (json.dumps kompakt, sortiert, ohne \u-Umschreibung).</summary>
     public static string Pruefsumme(object? wert) =>
         "sha256:" + Convert.ToHexStringLower(SHA256.HashData(PythonJson.Utf8(PythonJson.Text(wert, sortiert: true))));
+
+    /// <summary>
+    /// Welle A 1.62.0 (Weisungen P12-883/884): alle Ersatzstuecke, die Spiel und Werkzeug einsetzen: die breiten Grundrisse
+    /// (<see cref="Datei"/>) und danach die Masse der Betten (<see cref="BettMasse.Datei"/>).
+    /// </summary>
+    public static Daten Lesen(Func<string, byte[]?> lesen) => Lesen(lesen(Datei)).Mit(Lesen(lesen(BettMasse.Datei)));
 
     /// <summary>Liest die Datei (null = keine Datei, dann <see cref="Daten.Leer"/>).</summary>
     public static Daten Lesen(byte[]? datei)

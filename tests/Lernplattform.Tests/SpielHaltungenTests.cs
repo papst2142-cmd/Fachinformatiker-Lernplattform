@@ -708,7 +708,10 @@ public class SpielHaltungenTests
         var s = SpielHaltungBedienungTests.ZuHause(Spiel());
         var innen = s.Innen!;
         var stelle = Enumerable.Range(0, 400).Select(i => new Vector2(0.5f + (i % 20 * 0.4f), 0.5f + (i / 20 * 0.4f)))
-            .First(p => p.X < innen.Breite && p.Y < innen.Tiefe && innen.KoerperFrei(p, 0f, Koerperhaltung.Ducken) && innen.SprungFrei(p, 0f) && s.GeheZu(p.X, p.Y));
+            // frei in jeder Blickrichtung (die Figur kommt mit dem Blick ihres Wegs an; A 1.62.0: neben der laengeren Matratze
+            // war die erste Stelle nur mit Blick 0 frei)
+            .First(p => p.X < innen.Breite && p.Y < innen.Tiefe && Enumerable.Range(0, 8).All(r => innen.KoerperFrei(p, r * MathF.PI / 4, Koerperhaltung.Ducken)
+                && innen.SprungFrei(p, r * MathF.PI / 4)) && s.GeheZu(p.X, p.Y));
         SpielHaltungBedienungTests.Ankommen(s);
         var stehend = IchSicht.Auge(s).Y;
         Assert.True(s.Ducken());

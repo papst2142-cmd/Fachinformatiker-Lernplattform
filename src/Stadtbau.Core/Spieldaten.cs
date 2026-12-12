@@ -40,7 +40,7 @@ public sealed class Spieldaten
     public static Spieldaten Laden(Func<string, byte[]?> lesen, long? basis = null)
     {
         // Welle A 1.2.0 (Weisung P12-333/334): das Werkzeug liest dieselben breiten Grundrisse wie das Spiel (Werkzeug = Spiel)
-        var breit = GrundrisseBreit.Lesen(lesen(GrundrisseBreit.Datei));
+        var breit = GrundrisseBreit.Lesen(lesen);
         var fassung = GrundrisseBreit.Fassung(AktiveFassung.LadenNummer(lesen, basis ?? AktiveFassung.AktiveNummer(lesen)), breit);
         var karte = PythonJson.Utf8(PythonJson.Standard(fassung.Karte));
         var daten = Py.Lesen(lesen("inhalte_csharp/spiel/geschaefte.json") ?? throw new FileNotFoundException("geschaefte.json")) as PyObjekt

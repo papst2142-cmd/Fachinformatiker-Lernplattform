@@ -23,7 +23,8 @@ public static class InnenKatalog
         new("bank", "Bank", 2.4, 0.5, "Sitzen"),
         new("bauzaun", "Bauzaun", 3.0, 0.2, "Sonstiges"),
         new("besprechungstisch", "Besprechungstisch", 3.4, 1.1, "Tische"),
-        new("bett", "Bett", 3.0, 3.6, "Wohnen"),
+        // Welle A 1.62.0 (Weisungen P12-883/884, Nico: Matratze 2,00 m, Doppelbett 1,40 m, Einzelbett 0,90 m): wie im Spiel
+        new("bett", "Bett", Spiel.Probe.BettMasse.Breite(true), Spiel.Probe.BettMasse.Laenge, "Wohnen"),
         new("bild", "Bild", 1.4, 0.3, "Wand"),
         new("couchtisch", "Couchtisch", 1.8, 1.0, "Tische"),
         new("drucker", "Drucker", 0.8, 0.6, "Geräte"),
@@ -56,7 +57,7 @@ public static class InnenKatalog
         new("leitstand", "Leitstand", 4.6, 1.0, "Tische"),
         new("liegestuhl", "Liegestuhl", 1.0, 2.0, "Sitzen"),
         new("markierung", "Bodenmarkierung", 3.0, 0.1, "Boden"),
-        new("matratze", "Matratze", 2.0, 3.0, "Wohnen"),
+        new("matratze", "Matratze", Spiel.Probe.BettMasse.Breite(false), Spiel.Probe.BettMasse.Laenge, "Wohnen"),
         new("monitorwand", "Monitorwand", 7.2, 0.4, "Wand"),
         new("palette", "Palette", 1.2, 0.8, "Sonstiges"),
         new("pc", "PC", 0.6, 0.6, "Geräte"),

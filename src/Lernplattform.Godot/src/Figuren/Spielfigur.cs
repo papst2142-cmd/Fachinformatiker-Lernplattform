@@ -270,11 +270,8 @@ public sealed class Spielfigur
     /// <param name="oberteil">Farbe des Oberteils im Aussehen dieser Figur (die Bereiche bekommen ihre Farbe spaeter je Stueck).</param>
     public ArrayMesh RuheNetz(Color oberteil)
     {
+        // P12-882 F1 = a: Takt steht schon entspannt (Beine gerade, Sohle auf der Hoehe der Ruhehaltung, Finger offen)
         Takt(0f, Vector3.Zero, 0f, 1f, 0f, FigurTun.Stehen);
-        var vorher = TiefsterPunkt();
-        Entspannt();
-        // Sohle wieder auf die Hoehe der Ruhehaltung (die geraden Beine heben das Becken)
-        Knoten.Position += new Vector3(0, vorher - TiefsterPunkt(), 0);
         var mi = _m.Haut[0];
         var skin = mi.Skin;
         var welt = Knoten.Transform * _skelZuModell;
@@ -332,47 +329,62 @@ public sealed class Spielfigur
     }
 
     /// <summary>
-    /// Entspanntes Stehen fuer die Wartenden (P12-881 Fund 1/2): die Ruhehaltung der Bewegungsdatei (Idle_Loop, auch Idle_Talking
-    /// und Idle_LookAround) ist eine Bereitschaftshaltung (Fuesse versetzt und breit, Knie gebeugt, Faeuste). Hier stehen Becken und
-    /// Beine in der Ruhelage des Skeletts (Fuesse etwa hueftbreit nebeneinander, Spitzen nach vorn, Knie gerade) und die Finger zu
-    /// <see cref="FingerOffen"/> in der Ruhelage (offene, leicht gebeugte Hand); Oberkoerper, Arme und Kopf bleiben.
+    /// Entspanntes Stehen (P12-881 Fund 1/2 fuer die Wartenden, P12-882 F1 = a fuer alle Stehenden: Leute, Kollegen, Spielfigur,
+    /// Vorschau der Anlage): die Ruhehaltung der Bewegungsdatei (Idle_Loop, auch Idle_Talking und Idle_LookAround) ist eine
+    /// Bereitschaftshaltung (Fuesse versetzt und breit, Knie gebeugt, Faeuste). Hier stehen Becken und Beine in der Ruhelage des
+    /// Skeletts (Fuesse etwa hueftbreit nebeneinander, Spitzen nach vorn, Knie gerade) und die Finger zu <see cref="FingerOffen"/>
+    /// in der Ruhelage (offene, leicht gebeugte Hand). Oberkoerper, Arme und Kopf bewegen sich weiter wie in der Bewegung (Atmen):
+    /// die Aufrichtung der Wirbelsaeule (<see cref="Aufrichten"/>) wird einmal aus dem ersten Bild gerechnet und in jedem Bild gleich
+    /// gedreht, so bleibt das Heben und Senken des Oberkoerpers erhalten.
     /// </summary>
-    private void Entspannt()
+    private void Entspannt(Haltung h)
     {
-        foreach (var k in new[] { "thigh_l", "calf_l", "foot_l", "ball_l", "thigh_r", "calf_r", "foot_r", "ball_r" })
+        foreach (var k in new[] { _obenL, _knieL, _fussL, _ballL, _obenR, _knieR, _fussR, _ballR })
         {
-            _gl.Ruhe(_h, _gl.Knochen(k));
+            _gl.Ruhe(h, k);
         }
-        // Becken: nur die Drehung (gerade nach vorn), die Hoehe gleicht RuheNetz ueber den tiefsten Punkt aus
+        // Becken: nur die Drehung (gerade nach vorn), die Hoehe gleicht Takt ueber den tiefsten Punkt aus
         var becken = _gl.Knochen("pelvis");
-        var p = _h.P[becken];
-        _gl.Ruhe(_h, becken);
-        _h.P[becken] = p;
-        // Aufrichten: die Bereitschaftshaltung neigt den Oberkoerper ueber die gebeugten Knie nach vorn; mit geraden Beinen kaeme
-        // der Hals vor die Fuesse (Bild seitlich: vornuebergebeugt). Die Wirbelsaeule wird so gedreht, dass der Hals senkrecht
-        // ueber der Mitte der Knoechel steht (nur vor/zurueck, nicht seitlich).
-        Aufrichten();
-        var ruhe = _gl.Neu();
-        foreach (var seite in new[] { "_l", "_r" })
+        var p = h.P[becken];
+        _gl.Ruhe(h, becken);
+        h.P[becken] = p;
+        if (_aufrichten is null)
         {
-            foreach (var f in new[] { "index", "middle", "ring", "pinky", "thumb" })
-            {
-                for (var g = 1; g <= 3; g++)
-                {
-                    var k = _gl.Knochen($"{f}_0{g}{seite}");
-                    _gl.Ruhe(ruhe, k);
-                    _h.R[k] = _h.R[k].Normalized().Slerp(ruhe.R[k].Normalized(), FingerOffen);
-                }
-            }
+            // einmal aus dem ersten Bild der Ruhehaltung (mit geraden Beinen)
+            var erst = _gl.Neu();
+            _gl.Abtasten(FigurBewegungen.Hole("Idle_Loop"), 0, erst);
+            foreach (var k in new[] { _obenL, _knieL, _fussL, _ballL, _obenR, _knieR, _fussR, _ballR }) { _gl.Ruhe(erst, k); }
+            var pe = erst.P[becken];
+            _gl.Ruhe(erst, becken);
+            erst.P[becken] = pe;
+            _aufrichten = Aufrichten(erst);
         }
-        _gl.Anwenden(_h);
+        Drehen(h, _gl.Knochen("spine_01"), _aufrichten.Value);
+        _ruheFinger ??= _gl.Neu();
+        foreach (var k in FingerKnochen())
+        {
+            _gl.Ruhe(_ruheFinger, k);
+            h.R[k] = h.R[k].Normalized().Slerp(_ruheFinger.R[k].Normalized(), FingerOffen);
+        }
     }
 
-    private void Aufrichten()
+    private Quaternion? _aufrichten;
+    private Haltung? _ruheFinger;
+    private int[]? _finger;
+
+    private int[] FingerKnochen() => _finger ??= [.. new[] { "_l", "_r" }.SelectMany(seite => new[] { "index", "middle", "ring", "pinky", "thumb" }
+        .SelectMany(f => Enumerable.Range(1, 3).Select(g => _gl.Knochen($"{f}_0{g}{seite}"))))];
+
+    /// <summary>
+    /// Aufrichten: die Bereitschaftshaltung neigt den Oberkoerper ueber die gebeugten Knie nach vorn; mit geraden Beinen kaeme der
+    /// Hals vor die Fuesse (Bild seitlich: vornuebergebeugt). Die Drehung (Skelettraum) des spine_01, mit der der Hals senkrecht
+    /// ueber der Mitte der Knoechel steht (nur vor/zurueck, nicht seitlich).
+    /// </summary>
+    private Quaternion Aufrichten(Haltung h)
     {
         var wirbel = _gl.Knochen("spine_01");
         var hals = _gl.Knochen("neck_01");
-        _gl.Global(_h, _g);
+        _gl.Global(h, _g);
         var inv = _skelZuModell.Basis.Inverse();
         var oben = (inv * Vector3.Up).Normalized();
         var vorn = (inv * _gang.Vorn).Normalized();
@@ -390,18 +402,18 @@ public sealed class Spielfigur
         // Drehung um die Seitenachse: positiv kippt "oben" nach "vorn"
         var q = new Quaternion(seite, soll - jetzt);
         if ((q * oben).Dot(vorn) * (soll - jetzt) < 0f) { q = new Quaternion(seite, jetzt - soll); }
-        Drehen(wirbel, q);
+        return q;
     }
 
     /// <summary>Anteil der Ruhelage an den Fingern der Wartenden (1 = ganz gestreckt, 0 = Faust der Bewegungsdatei).</summary>
     public const float FingerOffen = 0.9f;
 
-    /// <summary>Tiefster Punkt (Welt-y) der Fuesse in der gesetzten Haltung: Ballen- und Fussknochen beider Seiten.</summary>
-    private float TiefsterPunkt()
+    /// <summary>Tiefster Punkt (y im Raum des Figur-Knotens, Datei-Einheiten) der Fuesse in der Haltung: Ballen- und Fussknochen beider Seiten.</summary>
+    private float TiefsterPunkt(Haltung h)
     {
-        _gl.Global(_h, _g);
-        var welt = Knoten.Transform * _skelZuModell;
-        return new[] { _ballL, _ballR, _fussL, _fussR }.Min(b => (welt * _g[b].Origin).Y);
+        _gl.Global(h, _g);
+        return Math.Min(Math.Min((_skelZuModell * _g[_ballL].Origin).Y, (_skelZuModell * _g[_ballR].Origin).Y),
+            Math.Min((_skelZuModell * _g[_fussL].Origin).Y, (_skelZuModell * _g[_fussR].Origin).Y));
     }
 
     /// <summary>
@@ -673,6 +685,13 @@ public sealed class Spielfigur
             _zeit = (_zeit + (dt * tempo)) % a.Length;
             _gl.Abtasten(a, _zeit, _hB);
             hebung = FigurFusshoehe.Bei(FigurModell.Tabelle().Fuss[_m.Koerper][art], _zeit);
+            if (art == "Idle_Loop")
+            {
+                // P12-882 F1 = a: entspannt stehen; die Sohle bleibt auf der Hoehe der Ruhehaltung (die geraden Beine heben das Becken)
+                var vorher = TiefsterPunkt(_hB);
+                Entspannt(_hB);
+                hebung += vorher - TiefsterPunkt(_hB);
+            }
         }
         FigurGelenke.Mischen(_von, _hB, Glatt(_wechsel), _h);
         // Lage der Figur
@@ -967,13 +986,15 @@ public sealed class Spielfigur
     }
 
     /// <summary>Knochen <paramref name="i"/> im Skelettraum um <paramref name="q"/> drehen (Kinder drehen mit).</summary>
-    private void Drehen(int i, Quaternion q)
+    private void Drehen(int i, Quaternion q) => Drehen(_h, i, q);
+
+    private void Drehen(Haltung h, int i, Quaternion q)
     {
-        _gl.Global(_h, _g);
+        _gl.Global(h, _g);
         var e = _gl.Eltern(i);
         var eltern = e < 0 ? Quaternion.Identity : _g[e].Basis.GetRotationQuaternion();
         var selbst = _g[i].Basis.GetRotationQuaternion();
-        _h.R[i] = (eltern.Inverse() * q * selbst).Normalized();
+        h.R[i] = (eltern.Inverse() * q * selbst).Normalized();
     }
 
     /// <summary>P12-873 Fund 3: Hoehe der Koerperachse ueber der Matratze und Verschub zum Kopfende (Meter), gemessen im Bild.</summary>

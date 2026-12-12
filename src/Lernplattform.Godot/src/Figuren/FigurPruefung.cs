@@ -105,6 +105,30 @@ public static class FigurPruefung
             }
         }
         sb.Append("]");
+        // P12-885 (Nico B2P-34a F2 = a): Durchstich Arm: die Haut des Unterarms reicht 6 cm in den Aermel; in keiner Bewegung
+        // und keinem Bild (30 je s) liegt eine Haut-Ecke mehr als 2 mm ausserhalb des Aermels (je Figur mit freiem Unterarm, FigurAermel)
+        sb.Append(",\n\"durchstich_arm\":[");
+        erst = true;
+        foreach (var (k, _) in FigurTabelle.Koerper)
+        {
+            foreach (var kl in FigurTabelle.Kleidungen)
+            {
+                var m = FigurModell.Bauen(k, kl, "kurz", false, false);
+                if (!Sichtbar(m).Contains("unterarm")) { m.Wurzel.Free(); continue; }
+                wurzel.AddChild(m.Wurzel);
+                var (bilder, rotB, maxCm, ecken) = DurchstichArm(m, ap, 0f);
+                // Gegenprobe: dieselbe Haut 1 cm dicker (radial) muss in den Bewegungen durch den Aermel stechen (Pruefung sieht den Fehler)
+                var (_, rotG, maxG, _) = DurchstichArm(m, ap, 0.01f);
+                wurzel.RemoveChild(m.Wurzel);
+                if (bilder == 0 || ecken == 0 || rotB > 0) { rot.Add($"Durchstich Arm {k} {kl}: {rotB} von {bilder} Bildern, bis {maxCm:0.0} cm, {ecken} Ecken im Aermel"); }
+                if (rotG == 0) { rot.Add($"Gegenprobe Durchstich Arm {k} {kl}: 1 cm dickere Haut sticht nicht durch (Pruefung blind)"); }
+                sb.Append(erst ? "\n" : ",\n").Append(CultureInfo.InvariantCulture, $" {{\"koerper\":\"{k}\",\"kleidung\":\"{kl}\",\"bilder\":{bilder},\"rot\":{rotB},\"ecken_im_aermel\":{ecken},\"max_cm\":{maxCm:0.00},\"gegenprobe_rot\":{rotG}}}");
+                erst = false;
+                GD.Print(string.Create(CultureInfo.InvariantCulture, $"FIGURPRUEFUNG durchstich arm {k} {kl}: bilder {bilder} rot {rotB} ecken im aermel {ecken} max {maxCm:0.00} cm, gegenprobe rot {rotG} (max {maxG:0.00} cm)"));
+                m.Wurzel.Free();
+            }
+        }
+        sb.Append("]");
         // Gegenprobe: rohe Frisur (nicht die Kapuzen-Fassung) unter der Kapuze muss durchstechen (Pruefung sieht den Fehler)
         sb.Append(",\n\"gegenprobe\":[");
         erst = true;
@@ -176,6 +200,56 @@ public static class FigurPruefung
             }
         }
         return r;
+    }
+
+    /// <summary>
+    /// Durchstich Arm (P12-885) je Bild: jede Haut-Ecke des Unterarms unter dem Aermel (Aermel-Ecke im Umkreis von 3 cm, laengs
+    /// nicht hinter ihr, <see cref="FigurAermel"/>) darf hoechstens 2 mm weiter von der Knochenachse dieser Aermel-Ecke liegen als sie.
+    /// <paramref name="dicker"/> &gt; 0: Haut radial so viel dicker (Gegenprobe).
+    /// Rueckgabe: Bilder, rote Bilder, groesster Ueberstand, Haut-Ecken unter dem Aermel (Ruhehaltung).
+    /// </summary>
+    private static (int Bilder, int Rot, float MaxCm, int Ecken) DurchstichArm(FigurModell m, AnimationPlayer ap, float dicker, bool nurIdle = false)
+    {
+        var sk = m.Skelett;
+        var haut = FigurNetz.HautVon(sk, m.HautNetz!, null);
+        var stoff = m.Kleidung.SelectMany(x => FigurNetz.HautVon(sk, x, null)).ToList();
+        int bilder = 0, rotB = 0, eckenRuhe = -1;
+        var maxCm = 0f;
+        sk.ResetBonePoses();
+        foreach (var n in nurIdle ? ["Idle_Loop"] : FigurTabelle.Bewegungen)
+        {
+            var a = ap.GetAnimation(n);
+            var zahl = Math.Max(1, (int)Math.Round(a.Length * FigurTabelle.FussBilderJeS));
+            for (var i = 0; i <= zahl; i++)
+            {
+                FigurHaltung.Setzen(sk, a, Math.Min(a.Length, i / (double)FigurTabelle.FussBilderJeS));
+                var stoffG = stoff.Select(h => (h, FigurNetz.Gehaeutet(sk, h))).ToList();
+                var aus = 0;
+                var unter = 0;
+                foreach (var seite in new[] { "l", "r" })
+                {
+                    var aermel = FigurAermel.Bauen(sk, stoffG, seite, k => sk.GetBoneGlobalPose(k).Origin);
+                    foreach (var h in haut)
+                    {
+                        var g = FigurNetz.Gehaeutet(sk, h);
+                        foreach (var v in h.Punkte)
+                        {
+                            var bn = sk.GetBoneName(h.Knochen[h.Bo[(v * h.St) + FigurNetz.Staerkster(h, v)]]);
+                            if (FigurNetz.Gruppe(bn) != "unterarm" || !bn.EndsWith("_" + seite, StringComparison.Ordinal)) { continue; }
+                            if (aermel.Ueber(g[v]) is not { } ueber0) { continue; }
+                            unter++;
+                            var ueber = ueber0 + dicker;
+                            if (ueber > 0.002f) { aus++; maxCm = Math.Max(maxCm, ueber * 100f); }
+                        }
+                    }
+                }
+                if (eckenRuhe < 0) { eckenRuhe = unter; }
+                bilder++;
+                if (aus > 0) { rotB++; }
+            }
+        }
+        sk.ResetBonePoses();
+        return (bilder, rotB, maxCm, Math.Max(0, eckenRuhe));
     }
 
     /// <summary>Durchstich je Bild; die Figur haengt dabei im Baum (sonst rechnet Godot die Knochen der Haltung nicht nach).</summary>

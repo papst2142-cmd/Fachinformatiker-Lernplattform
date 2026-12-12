@@ -32,7 +32,7 @@ public static class StadtRechnen
         byte[] Muss(string pfad) => lesen(pfad) ?? throw new FileNotFoundException(pfad);
         var lernen = Core.Inhalte.Lerninhalte.Laden(n => Muss("inhalte/" + n + ".json"));
         SpielThemen.Standard ??= new SpielThemen(lernen);
-        var breit = GrundrisseBreit.Lesen(lesen(GrundrisseBreit.Datei));
+        var breit = GrundrisseBreit.Lesen(lesen);
         var fassung = SpielRaumErsatz.Fassung(GrundrisseBreit.Fassung(AktiveFassung.Laden(lesen), breit));
         var karte = PythonJson.Utf8(PythonJson.Standard(fassung.Karte));
         var inhalt0 = SpielInhalt.Laden(name => name == "orte" ? karte : lesen("inhalte/spiel/" + name + ".json"), null);

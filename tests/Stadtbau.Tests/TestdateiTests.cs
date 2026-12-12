@@ -55,7 +55,7 @@ public class TestdateiTests
     /// <c>grundrisse_breit.json</c> eingesetzt, nur wo der alte Wert passt).
     /// </summary>
     public static byte[] MitBreit(byte[] datei) =>
-        GrundrisseBreit.Fassung(StadtFassung.Lesen(datei), GrundrisseBreit.Lesen(Daten.Lesen(GrundrisseBreit.Datei))).Schreiben();
+        GrundrisseBreit.Fassung(StadtFassung.Lesen(datei), GrundrisseBreit.Lesen(Daten.Lesen)).Schreiben();
 
     private static PyObjekt OhneWerkzeug(byte[] datei)
     {

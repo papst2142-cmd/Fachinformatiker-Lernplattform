@@ -22,7 +22,7 @@ public class SpielInhaltTests
     /// Welle A 1.2.0 (Weisung P12-334): die Spielinhalte, wie Spiel und Werkzeug sie lesen, mit den breiten Grundrissen als Daten
     /// (<see cref="GrundrisseBreit"/>).
     /// </summary>
-    internal static readonly PyObjekt Inhalt = GrundrisseBreit.Einsetzen(InhaltSchmal, GrundrisseBreit.Inhalt, GrundrisseBreitTests.Daten.Value);
+    internal static readonly PyObjekt Inhalt = GrundrisseBreit.Einsetzen(InhaltSchmal, GrundrisseBreit.Inhalt, BettMasseTests.Alle.Value);
 
     /// <summary>Spielinhalte laden; dabei die Themen der Lerninhalte fuer alle Spiel-Tests setzen (SpielThemen.Standard).</summary>
     private static PyObjekt Laden()
