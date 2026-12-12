@@ -79,6 +79,26 @@ public static class LeuteAnsicht
     }
 
     /// <summary>
+    /// A 1.62.0 (E3): Stellen (in <see cref="Verkehr.Wartende"/>) der wartenden Figuren, die gerade dastehen, nach derselben Regel wie
+    /// <see cref="WartendeLagen"/> (nach den gezeigten Fahrzeugen, zusammen hoechstens <see cref="AutosHoechstens"/>), aber ohne das
+    /// alte Modell "figur" (die 3D-Figuren zeichnet Godot selbst). Gibt ihre Zahl zurueck.
+    /// </summary>
+    public static int WartendeSichtbar(Verkehr verkehr, bool halb, Span<int> stellen)
+    {
+        var platz = Math.Max(0, AutosHoechstens - GezeigteFahrzeuge(verkehr, halb));
+        var bis = Math.Min(verkehr.Wartende.Count, platz);
+        var n = 0;
+        for (var i = 0; i < bis && n < stellen.Length; i++)
+        {
+            if (verkehr.Sichtbar(verkehr.Wartende[i]))
+            {
+                stellen[n++] = i;
+            }
+        }
+        return n;
+    }
+
+    /// <summary>
     /// Lagen der wartenden Figuren, die gerade dastehen (wie <c>StadtFlaeche.AutoLagenRechnen</c>: nach den gezeigten Fahrzeugen,
     /// zusammen hoechstens <see cref="AutosHoechstens"/>; <paramref name="halb"/> = Grafikstufe "nur jedes zweite Auto"). Schreibt die
     /// Lagen der sichtbaren nacheinander in <paramref name="lagen"/> und gibt ihre Zahl zurueck (0 ohne Modell "figur").

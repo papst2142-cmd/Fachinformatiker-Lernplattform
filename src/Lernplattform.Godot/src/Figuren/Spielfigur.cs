@@ -173,6 +173,9 @@ public sealed class Spielfigur
     // Zustand
     private string _art = "";
     private double _zeit;
+
+    /// <summary>Beginn der Bewegung in Sekunden (Leute: je Person anders, damit nicht alle im Gleichtakt atmen).</summary>
+    public float ZeitVersatz { get; set; }
     private float _phase;
     private float _mischung;
     private float _wechsel = 1f;
@@ -210,11 +213,23 @@ public sealed class Spielfigur
     /// <summary>Letzter Fuss-Halt-Verschub (Welt-Einheiten, fuer die Gleit-Pruefung).</summary>
     public float HaltVerschub { get; private set; }
 
-    public Spielfigur(PyObjekt? aussehen)
+    /// <param name="zusammen">E3 (Leute): alle Netze zu einem mit Atlas-Textur zusammenlegen (<see cref="FigurZusammen"/>,
+    /// ein Zeichenaufruf je Figur, Schatten dazu); die Spielfigur behaelt ihre Netze und vollen Texturen.</param>
+    /// <param name="nahBis">mit <paramref name="zusammen"/>: groesser 0 = Nahfassung bis zu diesem Kameraabstand (Welt-Einheiten),
+    /// dahinter die Fernfassung (B2P-30 Abschnitt 5).</param>
+    /// <param name="nurFern">mit <paramref name="zusammen"/>: nur die Fernfassung (Wartende, <see cref="RuheNetz"/>).</param>
+    public Spielfigur(PyObjekt? aussehen, bool zusammen = false, float nahBis = 0f, bool nurFern = false)
     {
         Schluessel = FigurWahl.Schluessel(aussehen);
-        _m = FigurModell.Bauen(FigurWahl.Koerper(aussehen), FigurWahl.Kleidung(aussehen), FigurWahl.Frisur(aussehen), FigurWahl.Bart(aussehen), false);
+        _m = FigurModell.Bauen(FigurWahl.Koerper(aussehen), FigurWahl.Kleidung(aussehen), FigurWahl.Frisur(aussehen), FigurWahl.Bart(aussehen),
+            zusammen && nurFern ? true : zusammen && nahBis > 0f ? null : false);
         Einfaerben(aussehen);
+        if (zusammen)
+        {
+            var mat = FigurZusammen.Machen(_m, nahBis);
+            Materialien.Clear();
+            Materialien.Add(mat);
+        }
         Knoten = new Node3D { Name = "Spielfigur" };
         Knoten.AddChild(_m.Wurzel);
         _skelZuModell = SkelettZuModell(_m.Skelett, _m.Wurzel);
@@ -245,6 +260,93 @@ public sealed class Spielfigur
         _gl.Abtasten(FigurBewegungen.Hole("Idle_Loop"), 0, _h);
         _gl.Anwenden(_h);
     }
+
+    /// <summary>
+    /// E3 (Wartende, B2P-30 F5 = a): die zusammengelegte Figur (<see cref="FigurZusammen"/>) in der Ruhehaltung (erstes Bild von
+    /// Idle_Loop) als festes Netz ohne Knochen, in Metern, Fuesse auf y = 0, Blick nach +Z. Eckfarbe wie <see cref="FigurZusammen"/>
+    /// (Farbe/2, Bereich im Alpha). Fuer viele gleiche Stuecke in einem Aufruf (MultiMesh).
+    /// </summary>
+    /// <param name="oberteil">Farbe des Oberteils im Aussehen dieser Figur (die Bereiche bekommen ihre Farbe spaeter je Stueck).</param>
+    public ArrayMesh RuheNetz(Color oberteil)
+    {
+        Takt(0f, Vector3.Zero, 0f, 1f, 0f, FigurTun.Stehen);
+        var mi = _m.Haut[0];
+        var skin = mi.Skin;
+        var welt = Knoten.Transform * _skelZuModell;
+        var lage = new Transform3D[skin.GetBindCount()];
+        for (var b = 0; b < lage.Length; b++)
+        {
+            var knochen = _m.Skelett.FindBone(skin.GetBindName(b));
+            lage[b] = welt * _m.Skelett.GetBoneGlobalPose(knochen) * skin.GetBindPose(b);
+        }
+        var ar = mi.Mesh.SurfaceGetArrays(0);
+        var v = (Vector3[])ar[(int)Mesh.ArrayType.Vertex];
+        var n = (Vector3[])ar[(int)Mesh.ArrayType.Normal];
+        var bo = (int[])ar[(int)Mesh.ArrayType.Bones];
+        var we = (float[])ar[(int)Mesh.ArrayType.Weights];
+        var st = bo.Length / v.Length;
+        var nv = new Vector3[v.Length];
+        var nn = new Vector3[v.Length];
+        for (var i = 0; i < v.Length; i++)
+        {
+            var p = Vector3.Zero;
+            var q = Vector3.Zero;
+            for (var s = 0; s < st; s++)
+            {
+                var w = we[(i * st) + s];
+                if (w <= 0f) { continue; }
+                var t = lage[bo[(i * st) + s]];
+                p += (t * v[i]) * w;
+                q += (t.Basis * n[i]) * w;
+            }
+            nv[i] = p;
+            nn[i] = q.Normalized();
+        }
+        var neu = new Godot.Collections.Array();
+        neu.Resize((int)Mesh.ArrayType.Max);
+        neu[(int)Mesh.ArrayType.Vertex] = nv;
+        neu[(int)Mesh.ArrayType.Normal] = nn;
+        neu[(int)Mesh.ArrayType.TexUV] = ar[(int)Mesh.ArrayType.TexUV];
+        // Bereiche Haut/Haar: Faktor 1 (die Farbe der Wahl kommt je Stueck), Oberteil: nur die Abdunklung des Materials
+        var farben = (Color[])ar[(int)Mesh.ArrayType.Color];
+        var oben = Math.Max(0.05f, Math.Max(oberteil.R, Math.Max(oberteil.G, oberteil.B)));
+        for (var i = 0; i < farben.Length; i++)
+        {
+            var c = farben[i];
+            if (c.A >= 0.9f) { continue; }
+            var f = c.A < 0.4f ? Math.Clamp(Math.Max(c.R, Math.Max(c.G, c.B)) / oben, 0f, 1f) : 0.5f;
+            farben[i] = new Color(f, f, f, c.A);
+        }
+        neu[(int)Mesh.ArrayType.Color] = farben;
+        neu[(int)Mesh.ArrayType.Custom0] = ar[(int)Mesh.ArrayType.Custom0];
+        neu[(int)Mesh.ArrayType.Index] = ar[(int)Mesh.ArrayType.Index];
+        var netz = new ArrayMesh();
+        netz.AddSurfaceFromArrays(Mesh.PrimitiveType.Triangles, neu, null, null,
+            (Mesh.ArrayFormat)((long)Mesh.ArrayCustomFormat.RgbaFloat << (int)Mesh.ArrayFormat.FormatCustom0Shift));
+        return netz;
+    }
+
+    /// <summary>
+    /// Farben je Wahl fuer die Wartenden (<see cref="FigurLicht.WartendMaterial"/>), gerechnet wie beim Einfaerben: Haut und Haarfarbe
+    /// als Verhaeltnis zum Mittel der Textur, Oberteil die Farbe selbst (mal Abdunklung in der Eckfarbe).
+    /// </summary>
+    public static (Vector3[] Haut, Vector3[] Haar, Vector3[] Oben) WartendFarben()
+    {
+        static Vector3 V(Color c) => new(c.R, c.G, c.B);
+        Vector3[] Je(string teil, Func<(string Oben, string Haut, string Haar), Vector3> wert) => [.. Lernplattform.Core.Spiel.Aussehen.WahlFuer(teil).Select(w =>
+        {
+            var a = new PyObjekt { { "haut", "hell" }, { "frisur", "kurz" }, { "haarfarbe", "braun" }, { "oberteil", "cyan" } };
+            Lernplattform.Core.Spiel.Py.Setzen(a, teil, w.Kennung);
+            return wert(Lernplattform.GodotTeil.FigurAnlageFarben.Kapsel(a));
+        })];
+        var haut = Je("haut", f => { var z = Hex(f.Haut); return new Vector3(Math.Min(2f, z.R / HautMittel.R), Math.Min(2f, z.G / HautMittel.G), Math.Min(2f, z.B / HautMittel.B)); });
+        var haar = Je("haarfarbe", f => { var z = Hex(f.Haar); return new Vector3(Math.Min(2f, z.R / HaarMittel), Math.Min(2f, z.G / HaarMittel), Math.Min(2f, z.B / HaarMittel)); });
+        var oben = Je("oberteil", f => V(Hex(f.Oben)));
+        return (haut, haar, oben);
+    }
+
+    /// <summary>Atlas-Textur der zusammengelegten Figur (fuer <see cref="RuheNetz"/>).</summary>
+    public Texture2D? AtlasBild => Materialien.Count == 1 ? Materialien[0].GetShaderParameter("uBild").As<Texture2D>() : null;
 
     private static Transform3D SkelettZuModell(Node3D sk, Node3D wurzel)
     {
@@ -469,7 +571,7 @@ public sealed class Spielfigur
                 _ruheErster = null;
                 _wechselDauer = 0.6f;
             }
-            if (art != "gang") { _zeit = 0; }
+            if (art != "gang") { _zeit = ZeitVersatz; }
             _art = art;
         }
         _wechsel = Math.Min(1f, _wechsel + (dt / _wechselDauer));

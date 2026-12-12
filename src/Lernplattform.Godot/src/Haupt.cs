@@ -749,8 +749,9 @@ public partial class Haupt : Node3D
     private static readonly string[] RundenNamen = [.. Enumerable.Range(0, 8).Select(i => (i < 4 ? "Tag" : "Nacht") + $" Runde {(i % 4) + 1} (Neigung {((i % 4) < 2 ? 52 : 35)})")];
 
     // GP-27: Namen fest (vorher je Bild ein neuer Text)
-    private static (string Name, int Minute, float Neigung) RundeAbschnitt(int i) =>
-        (RundenNamen[Math.Clamp(i, 0, 7)], i < 4 ? Tag : Nacht, (i % 4) < 2 ? 52f : 35f);
+    private static (string Name, int Minute, float Neigung) RundeAbschnitt(int i) => i >= 8
+        ? (MessLeuteNamen[Math.Clamp(i - 8, 0, MessLeute.Length - 1)], Tag, 52f)
+        : (RundenNamen[Math.Clamp(i, 0, 7)], i < 4 ? Tag : Nacht, (i % 4) < 2 ? 52f : 35f);
 
     private void MesslaufStarten(bool kosten, bool kaufhaus)
     {
@@ -794,6 +795,7 @@ public partial class Haupt : Node3D
         else
         {
             _ergebnisse.Clear();
+            _leuteErgebnisse.Clear();
         }
         _messlauf = true;
         _abschnitt = -1;
@@ -829,14 +831,14 @@ public partial class Haupt : Node3D
 
     private void MesslaufSchritt(double jetzt)
     {
-        var anzahl = _kostenlauf ? KostenFaelle.Length : 8;
+        var anzahl = _kostenlauf ? KostenFaelle.Length : 8 + (MitMessLeute ? MessLeute.Length : 0);
         var dauer = Dauer;
         var seit = jetzt - _abschnittAb;
         if (_abschnitt < 0 ? seit >= EinschwingenMs : seit >= dauer)
         {
             if (_abschnitt >= 0)
             {
-                (_kostenlauf ? _kosten : _ergebnisse).Add(_laufend.Fertig(_kostenlauf ? KostenFaelle[_abschnitt].Name : RundeAbschnitt(_abschnitt).Name));
+                (_kostenlauf ? _kosten : _abschnitt >= 8 ? _leuteErgebnisse : _ergebnisse).Add(_laufend.Fertig(_kostenlauf ? KostenFaelle[_abschnitt].Name : RundeAbschnitt(_abschnitt).Name));
             }
             _abschnitt++;
             _abschnittAb = jetzt;
@@ -863,6 +865,11 @@ public partial class Haupt : Node3D
                 _minute = a.Minute;
                 _neigung = a.Neigung;
                 LichtSetzen();
+                if (_abschnitt >= 8)
+                {
+                    // A 1.62.0 (E3): Messpunkt Leute
+                    MessLeuteSetzen(_abschnitt - 8);
+                }
             }
             _laufend = new Messung();
             _bilderSeitWechsel = 0;
@@ -887,6 +894,10 @@ public partial class Haupt : Node3D
         {
             if (_anzeige.Visible) { _offenGesehen.Add("Messwerte-Anzeige"); }
             if (_menue.Visible) { _offenGesehen.Add("Grafik-Menue"); }
+        }
+        if (_abschnitt >= 8)
+        {
+            MessLeuteTakt(1f / 60f);
         }
         if (!_kostenlauf)
         {
@@ -923,6 +934,7 @@ public partial class Haupt : Node3D
     private void MesslaufEnde()
     {
         _messlauf = false;
+        MessLeuteWeg();
         if (_kostenlauf && _vorKosten is not null)
         {
             GrafikUebernehmen(_vorKosten);
@@ -1115,6 +1127,7 @@ public partial class Haupt : Node3D
             s.Append(string.Create(CultureInfo.InvariantCulture,
                 $"Zusammen: schlechteste Bilder/s {alle.Min(e => e.BilderJeS):0.0}, Bilder/s aus Mitte (schlechtester Abschnitt) {alle.Min(e => e.Mitte > 0 ? 1000 / e.Mitte : 0):0.0}, aus 95 % {alle.Min(e => e.P95 > 0 ? 1000 / e.P95 : 0):0.0}, hoechste GPU-Mitte {alle.Max(e => e.GpuMitte):0.00} ms, hoechste GPU 95 % {alle.Max(e => e.GpuP95):0.00} ms, Halbtakt-Bilder {alle.Sum(e => e.Halbtakt)}; 3D hoechstens {alle.Max(e => e.Dreiecke)} Dreiecke / {(alle.Max(e => e.Aufrufe) > 0 ? alle.Max(e => e.Aufrufe).ToString(CultureInfo.InvariantCulture) + " Aufrufe" : "Aufrufe nicht messbar (Renderer meldet 0), gesamt " + alle.Max(e => e.AufrufeGesamt).ToString(CultureInfo.InvariantCulture))} = wie Stufe {WieStufe(alle.Max(e => e.Dreiecke), alle.Max(e => e.Aufrufe))} der Lernplattform\n"));
         }
+        s.Append(MessLeuteText());
         if (_kostenlauf && _kosten.Count > 0)
         {
             s.Append("Kosten je Merkmal (V3, fester Blick Tag, Neigung 35, je 1 s Einschwingen + 4 s Messen; Differenz zur Grundlage):\n");

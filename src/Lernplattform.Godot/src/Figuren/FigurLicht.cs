@@ -1,3 +1,4 @@
+using System;
 using Godot;
 
 namespace Lernplattform.GodotSpiel.Figuren;
@@ -55,7 +56,49 @@ public static class FigurLicht
         }
         """;
 
+    /// <summary>
+    /// E3 (Leute, <see cref="FigurZusammen"/>): dieselbe Rechnung fuer ein zusammengelegtes Netz. Die Textur liegt in einer Kachel des
+    /// Atlas (Rechteck in CUSTOM0, Kachel-Wiederholung wie repeat), die Farbe der Flaeche halbiert in der Eckfarbe.
+    /// </summary>
+    private static readonly string AtlasCode = Code
+        .Replace("uniform sampler2D uBild : filter_linear_mipmap, repeat_enable;", "uniform sampler2D uBild : filter_linear_mipmap, repeat_disable;\n        varying vec4 vKachel;\n        varying vec3 vEck;", StringComparison.Ordinal)
+        .Replace("vWelt = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;", "vWelt = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;\n            vKachel = CUSTOM0;\n            vEck = COLOR.rgb * 2.0;", StringComparison.Ordinal)
+        .Replace("if (uMitBild > 0.5) { farbe *= texture(uBild, UV).rgb; }",
+            "vec2 f = mix(fract(UV), UV, step(vec2(0.0), UV) * step(UV, vec2(1.0)));\n            farbe = vEck * textureGrad(uBild, vKachel.xy + (f * vKachel.zw), dFdx(UV) * vKachel.zw, dFdy(UV) * vKachel.zw).rgb;", StringComparison.Ordinal);
+
+    /// <summary>
+    /// E3 Wartende: das Atlas-Programm fuer viele Stuecke in einem Aufruf (MultiMesh). Je Stueck in INSTANCE_CUSTOM die Stelle der
+    /// Wahl von Haut (r), Haarfarbe (g) und Oberteil (b), je (Stelle + 0,5) / 8; die Eckfarbe der Bereiche Haut/Haar/Oberteil
+    /// (Alpha, <see cref="FigurZusammen.Bereich"/>) wird mit der Farbe der Wahl malgenommen.
+    /// </summary>
+    private static readonly string WartendCode = AtlasCode
+        .Replace("varying vec3 vEck;", "varying vec3 vEck;\n        uniform vec3 uHaut[4];\n        uniform vec3 uHaar[5];\n        uniform vec3 uOben[5];", StringComparison.Ordinal)
+        .Replace("vEck = COLOR.rgb * 2.0;", "vEck = COLOR.rgb * 2.0;\n            if (COLOR.a < 0.9) {\n                vEck *= COLOR.a > 0.6 ? uHaut[clamp(int(INSTANCE_CUSTOM.r * 8.0), 0, 3)] : COLOR.a > 0.4 ? uHaar[clamp(int(INSTANCE_CUSTOM.g * 8.0), 0, 4)] : uOben[clamp(int(INSTANCE_CUSTOM.b * 8.0), 0, 4)];\n            }", StringComparison.Ordinal);
+
     private static Shader? _shader;
+    private static Shader? _atlasShader;
+    private static Shader? _wartendShader;
+
+    /// <summary>Material der Wartenden (<see cref="WartendCode"/>) mit Atlas und den Farben je Wahl (Haut 4, Haarfarbe 5, Oberteil 5).</summary>
+    public static ShaderMaterial WartendMaterial(Texture2D atlas, Vector3[] haut, Vector3[] haar, Vector3[] oben)
+    {
+        _wartendShader ??= new Shader { Code = WartendCode };
+        var m = new ShaderMaterial { Shader = _wartendShader, ResourceName = "wartend_atlas" };
+        m.SetShaderParameter("uBild", atlas);
+        m.SetShaderParameter("uHaut", haut);
+        m.SetShaderParameter("uHaar", haar);
+        m.SetShaderParameter("uOben", oben);
+        return m;
+    }
+
+    /// <summary>Material fuer ein zusammengelegtes Netz (<see cref="FigurZusammen"/>) mit dem Atlas.</summary>
+    public static ShaderMaterial AtlasMaterial(Texture2D atlas)
+    {
+        _atlasShader ??= new Shader { Code = AtlasCode };
+        var m = new ShaderMaterial { Shader = _atlasShader, ResourceName = "figur_atlas" };
+        m.SetShaderParameter("uBild", atlas);
+        return m;
+    }
 
     /// <summary>Namen der Lichtwerte, die die Figur von der Stadt (oder vom Innenraum) uebernimmt.</summary>
     public static readonly StringName[] Werte =

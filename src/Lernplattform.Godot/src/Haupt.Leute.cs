@@ -1,5 +1,7 @@
 using Godot;
+using Lernplattform.Core.Daten;
 using Lernplattform.Core.Spiel.Probe;
+using Lernplattform.GodotSpiel.Figuren;
 using Lernplattform.GodotTeil;
 
 namespace Lernplattform.GodotSpiel;
@@ -17,78 +19,188 @@ namespace Lernplattform.GodotSpiel;
 /// </summary>
 public partial class Haupt
 {
+    /// <summary>Leute drinnen: Nahfassung bis zu diesem Kameraabstand (Meter), dahinter die Fernfassung (Dreiecke, Grenzen unveraendert).</summary>
+    public const float LeuteNahBisM = 6f;
+
     private static readonly Color AuftragFarbe = new(0.20f, 0.78f, 0.35f);
-    private readonly Dictionary<InnenPerson, (MeshInstance3D Koerper, Label3D? Ausruf)> _innenPersonen = [];
-    private BewegtGruppe? _leuteWartend;
-    private System.Numerics.Matrix4x4[] _leuteLagen = [];
+    private readonly Dictionary<InnenPerson, (Spielfigur Figur, Label3D? Ausruf)> _innenPersonen = [];
+
+    // ---------- Wartende (A 1.62.0, E3; B2P-30 F5 = a): 3D-Figur in Ruhehaltung (Fernfassung), ein Netz je Koerper ----------
+
+    /// <summary>Netz und Atlas der wartenden Figur je Koerper (einmal je Programmlauf gebacken).</summary>
+    private static readonly Dictionary<string, (ArrayMesh Netz, Texture2D Atlas)> WartendNetze = [];
+
+    /// <summary>Je Koerper (0 Mann, 1 Frau) ein MultiMesh: ein Aufruf je Koerper fuer alle Wartenden.</summary>
+    private readonly (MultiMeshInstance3D Knoten, MultiMesh Mm, ShaderMaterial Material)?[] _wartend = new (MultiMeshInstance3D, MultiMesh, ShaderMaterial)?[2];
+    private int[] _wartendStellen = [];
+
+    /// <summary>Wahl je Wartendem (Stelle in <see cref="Verkehr.Wartende"/>), einmal beim Aufbau (je Bild keine neuen Objekte).</summary>
+    private (string Koerper, int Haut, int Haar, int Oberteil)[] _wartendWahl = [];
+    private static readonly string[] WartendKoerper = ["mann", "frau"];
+
+    /// <summary>So weit (Meter) steht die Wartende vor ihrem Platz in Blickrichtung, vor der Sitzbank des Wartehauses.</summary>
+    public const float WartendVorBankM = 0.7f;
+
+    private static (ArrayMesh Netz, Texture2D Atlas) WartendNetz(string koerper)
+    {
+        if (!WartendNetze.TryGetValue(koerper, out var fertig))
+        {
+            var aussehen = new PyObjekt
+            {
+                { "haut", "mittel" }, { "frisur", koerper == "frau" ? "zopf" : "kurz" }, { "haarfarbe", "braun" }, { "oberteil", "gruen" },
+                { "koerper", koerper }, { "kleidung", "alltag" },
+            };
+            var figur = new Spielfigur(aussehen, zusammen: true, nurFern: true);
+            var netz = figur.RuheNetz(Color.FromHtml(FigurAnlageFarben.Kapsel(aussehen).Koerper));
+            fertig = (netz, figur.AtlasBild!);
+            figur.Knoten.Free();
+            WartendNetze[koerper] = fertig;
+        }
+        return fertig;
+    }
 
     partial void BewegtLeuteNeu(BewegtTakt takt)
     {
         var anzahl = takt.Szene.Haltestellen.Count;
-        if (anzahl == 0 || takt.Szene.Grafik is not { } grafik || grafik.Modell(FestVerkehr.WartendModell) is null)
+        if (anzahl == 0)
         {
             return;
         }
-        _leuteLagen = new System.Numerics.Matrix4x4[anzahl];
-        _leuteWartend = BewegtGruppeAnlegen("Wartende", LeuteAnsicht.WartendNetz(grafik), anzahl);
+        _wartendStellen = new int[anzahl];
+        _wartendWahl = [.. takt.Verkehr.Wartende.Select(w => LeuteWahl.Wartend(w.Haltestelle))];
+        var (haut, haar, oben) = Spielfigur.WartendFarben();
+        for (var k = 0; k < 2; k++)
+        {
+            var (netz, atlas) = WartendNetz(WartendKoerper[k]);
+            var mat = FigurLicht.WartendMaterial(atlas, haut, haar, oben);
+            var mm = new MultiMesh
+            {
+                TransformFormat = MultiMesh.TransformFormatEnum.Transform3D, UseCustomData = true, UseColors = true, Mesh = netz, InstanceCount = anzahl, VisibleInstanceCount = 0,
+            };
+            var knoten = new MultiMeshInstance3D
+            {
+                Multimesh = mm, MaterialOverride = mat, CastShadow = GeometryInstance3D.ShadowCastingSetting.Off, Visible = false, Name = "Wartende_" + WartendKoerper[k],
+            };
+            AddChild(knoten);
+            _koerper.Add(knoten);
+            _wartend[k] = (knoten, mm, mat);
+        }
     }
 
     partial void BewegtLeuteZeichnen(BewegtTakt takt)
     {
-        if (_leuteWartend is not { } gruppe || takt.Szene.Grafik is not { } grafik)
+        if (_wartend[0] is null)
         {
             return;
         }
         // "nur jedes zweite Auto" aus derselben Stufe wie die Autos (BewegtWerte, P12-790 B): dann bleibt mehr Platz fuer Wartende
-        var n = LeuteAnsicht.WartendeLagen(takt.Verkehr, grafik, BewegtWerte().AutosHalb, _leuteLagen);
+        var n = LeuteAnsicht.WartendeSichtbar(takt.Verkehr, BewegtWerte().AutosHalb, _wartendStellen);
+        Span<int> je = stackalloc int[2];
         for (var i = 0; i < n; i++)
         {
-            gruppe.Setzen(i, _leuteLagen[i]);
+            var w = takt.Verkehr.Wartende[_wartendStellen[i]];
+            var (koerper, haut, haar, oberteil) = _wartendWahl[_wartendStellen[i]];
+            var k = koerper == "frau" ? 1 : 0;
+            var (_, mm, _) = _wartend[k]!.Value;
+            var winkel = MathF.Atan2(w.Blick.X, w.Blick.Y);
+            // vor der Bank stehen (der Platz der alten Figur liegt hinter der Sitzbank; die 3D-Figur stand mit den Beinen in ihr)
+            var vor = w.Blick.LengthSquared() > 1e-12f ? System.Numerics.Vector2.Normalize(w.Blick) * (WartendVorBankM * StadtSzene.Meter) : default;
+            mm.SetInstanceTransform(je[k], new Transform3D(new Basis(Vector3.Up, winkel).Scaled(new Vector3(StadtSzene.Meter, StadtSzene.Meter, StadtSzene.Meter)),
+                new Vector3(w.Ort.X + vor.X, StadtSzene.Hoehe.Gehweg + 0.012f, w.Ort.Y + vor.Y)));
+            mm.SetInstanceColor(je[k], Colors.White);
+            mm.SetInstanceCustomData(je[k], new Color((haut + 0.5f) / 8f, (haar + 0.5f) / 8f, (oberteil + 0.5f) / 8f, 0f));
+            je[k]++;
         }
-        gruppe.Zeigen(n);
+        for (var k = 0; k < 2; k++)
+        {
+            var (knoten, mm, mat) = _wartend[k]!.Value;
+            mm.VisibleInstanceCount = je[k];
+            knoten.Visible = je[k] > 0;
+            // Licht wie die Stadt (Werte des ersten Stadt-Materials, wie die Spielfigur)
+            if (je[k] > 0 && _materialien.Count > 0)
+            {
+                foreach (var name in FigurLicht.Werte)
+                {
+                    mat.SetShaderParameter(name, _materialien[0].GetShaderParameter(name));
+                }
+            }
+        }
     }
 
     partial void BewegtLeuteWeg()
     {
-        // die Gruppe raeumt BewegtEntfernen selbst weg
-        _leuteWartend = null;
-        _leuteLagen = [];
+        for (var k = 0; k < 2; k++)
+        {
+            if (_wartend[k] is { } g)
+            {
+                _koerper.Remove(g.Knoten);
+                g.Knoten.QueueFree();
+            }
+            _wartend[k] = null;
+        }
+        _wartendStellen = [];
+        _wartendWahl = [];
     }
 
-    /// <summary>Personen des Raums als Figur unter den Raumknoten (aus <see cref="InnenAufbauen"/>).</summary>
+    /// <summary>
+    /// A 1.62.0 (Weisung P12-861 E3): Personen des Raums als 3D-Figuren (<see cref="Spielfigur"/>, Aussehen fest aus der Kennung,
+    /// <see cref="LeuteWahl"/>), bewegt in der Ruhehaltung bzw. sitzend; Licht wie der Innenraum (Tageslicht).
+    /// </summary>
     private void LeuteInnenAufbauen(InnenAnsicht ansicht)
     {
-        if (_innenKnoten is null || _innenMat is null)
+        if (_innenKnoten is null)
         {
             return;
         }
+        var tag = Tageslicht.Tag;
         foreach (var p in ansicht.Raum.Personen)
         {
-            if (InnenNetz(InnenAnsicht.Daten(LeuteAnsicht.PersonNetz(ansicht.Raum, p)), _innenMat) is not { } koerper)
+            var figur = new Spielfigur(LeuteWahl.Aussehen(p.Aussehen, p.Id), zusammen: true, nahBis: LeuteNahBisM * Innenraum.Meter)
             {
-                continue;
-            }
+                // je Person ein anderer Beginn der Ruhebewegung (fest aus der Kennung)
+                ZeitVersatz = (LeuteWahl.Zahl(p.Id) % 1000) / 1000f * 2f,
+            };
+            figur.LichtSetzen("uHell", (_g.Variante != 2 ? DunkelFaktor : 1f) * tag.Hell);
+            figur.LichtSetzen("uTonR", tag.Ton.X);
+            figur.LichtSetzen("uTonG", tag.Ton.Y);
+            figur.LichtSetzen("uTonB", tag.Ton.Z);
+            figur.LichtSetzen("uDunst", 0f);
+            _innenKnoten.AddChild(figur.Knoten);
             Label3D? ausruf = null;
             if (p.Auftrag)
             {
                 var o = LeuteAnsicht.AusrufOrt(ansicht.Raum, p);
+                // ueber dem Kopf der 3D-Figur (ihre Groesse; sitzend etwa 0,72 davon), Mitte des Zeichens 0,4 m darueber
+                var kopf = (ansicht.Raum.Sitz(p) is null ? figur.GroesseM : figur.GroesseM * 0.72f) + 0.4f;
                 ausruf = new Label3D
                 {
                     Text = "!", FontSize = 96, PixelSize = 0.006f, Modulate = AuftragFarbe, OutlineSize = 12,
-                    Billboard = BaseMaterial3D.BillboardModeEnum.Enabled, NoDepthTest = true, Position = new Vector3(o.X, o.Y, o.Z),
+                    Billboard = BaseMaterial3D.BillboardModeEnum.Enabled, NoDepthTest = true, Position = new Vector3(o.X, kopf * Innenraum.Meter, o.Z),
                 };
                 _innenKnoten.AddChild(ausruf);
             }
-            _innenPersonen[p] = (koerper, ausruf);
+            _innenPersonen[p] = (figur, ausruf);
         }
+        // erstes Bild sofort in Haltung (kein Bild in der Ruhehaltung der Datei)
+        LeuteInnenTakt(ansicht, _kern?.Spiel, 0f);
     }
 
-    /// <summary>Je Bild drinnen: Lage jeder Person (aus <see cref="InnenraumTakt"/>).</summary>
-    private void LeuteInnenTakt(InnenAnsicht ansicht, StadtSpiel spiel)
+    /// <summary>Je Bild drinnen: Bewegung und Lage jeder Person (aus <see cref="InnenraumTakt"/>); stehende schauen zur Spielfigur,
+    /// sitzende sitzen auf ihrem Stuhl mit Blick zum Tisch (wie vorher <see cref="LeuteAnsicht.PersonLage"/>).</summary>
+    private void LeuteInnenTakt(InnenAnsicht ansicht, StadtSpiel? spiel, float dt)
     {
         foreach (var (p, k) in _innenPersonen)
         {
-            k.Koerper.Transform = LeuteTransform(LeuteAnsicht.PersonLage(ansicht.Raum, p, spiel.FigurX, spiel.FigurZ));
+            if (ansicht.Raum.Sitz(p) is { } sitz)
+            {
+                var ort = new Vector3(sitz.X, 0f, sitz.Z);
+                k.Figur.Takt(dt, ort, Mathf.RadToDeg(sitz.Blick), Innenraum.Meter, 0f, FigurTun.Sitzen, (ort, sitz.Blick, Innenraum.FigurHoehe));
+            }
+            else
+            {
+                var blick = spiel is null ? 0f : MathF.Atan2(spiel.FigurX - p.X, spiel.FigurZ - p.Z);
+                k.Figur.Takt(dt, new Vector3(p.X, 0f, p.Z), Mathf.RadToDeg(blick), Innenraum.Meter, 0f, FigurTun.Stehen);
+            }
         }
     }
 

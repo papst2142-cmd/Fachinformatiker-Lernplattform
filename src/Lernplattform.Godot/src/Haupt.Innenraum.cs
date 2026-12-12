@@ -95,7 +95,7 @@ public partial class Haupt
             _innenTueren = InnenNetz(ansicht.TuerBlaetter(offen), _innenMat!);
         }
         // Personen: sitzend zum Tisch, stehend zur Figur (P3-L)
-        LeuteInnenTakt(ansicht, spiel);
+        LeuteInnenTakt(ansicht, spiel, (float)dt);
     }
 
     private void InnenAufbauen()

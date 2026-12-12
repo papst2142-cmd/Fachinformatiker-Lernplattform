@@ -82,7 +82,7 @@ public sealed class FigurModell
 
     private static IEnumerable<MeshInstance3D> NetzeVon(Node n) => n.FindChildren("*", "MeshInstance3D", true, false).OfType<MeshInstance3D>().ToList();
 
-    private static bool IstFern(string name) => name.EndsWith("_fern", StringComparison.Ordinal);
+    public static bool IstFern(string name) => name.EndsWith("_fern", StringComparison.Ordinal);
 
     private static string Grund(string name) => IstFern(name) ? name[..^5] : name;
 
@@ -108,7 +108,8 @@ public sealed class FigurModell
         return r;
     }
 
-    public static FigurModell Bauen(string koerper, string kleidung, string? frisur, bool bart, bool fern, bool rohesHaar = false)
+    /// <param name="fern">true = Fernfassung, false = Nahfassung, null = beide (E3 Leute: Wechsel nach Abstand, <see cref="FigurZusammen"/>).</param>
+    public static FigurModell Bauen(string koerper, string kleidung, string? frisur, bool bart, bool? fern, bool rohesHaar = false)
     {
         var w = Neu($"koerper_{koerper}.glb");
         var sk = SkelettVon(w);
@@ -118,15 +119,15 @@ public sealed class FigurModell
         foreach (var m in NetzeVon(w))
         {
             var n = m.Name.ToString();
-            var behalten = IstFern(n) == fern && (!Grund(n).StartsWith("Haut_", StringComparison.Ordinal) || Grund(n) == "Haut_" + kleidung);
+            var behalten = (fern is null || IstFern(n) == fern) && (!Grund(n).StartsWith("Haut_", StringComparison.Ordinal) || Grund(n) == "Haut_" + kleidung);
             if (!behalten) { m.GetParent().RemoveChild(m); m.Free(); continue; }
             mod.Haut.Add(m);
         }
-        mod.Kleidung.AddRange(Uebernehmen(sk, Neu($"kleidung_{koerper}_{kleidung}.glb"), n => IstFern(n) == fern));
+        mod.Kleidung.AddRange(Uebernehmen(sk, Neu($"kleidung_{koerper}_{kleidung}.glb"), n => fern is null || IstFern(n) == fern));
         // rohesHaar nur fuer die Gegenprobe der Pruefung: Frisur unveraendert auch unter der Kapuze (sticht durch)
         var haarName = FigurTabelle.MitKapuze(kleidung) && !rohesHaar ? "Haar_kapuze" : "Haar";
-        if (frisur is not null) { mod.Haar.AddRange(Uebernehmen(sk, Neu($"frisur_{koerper}_{frisur}.glb"), n => IstFern(n) == fern && Grund(n) == haarName)); }
-        if (bart) { mod.Haar.AddRange(Uebernehmen(sk, Neu($"frisur_{koerper}_bart.glb"), n => IstFern(n) == fern && Grund(n) == haarName)); }
+        if (frisur is not null) { mod.Haar.AddRange(Uebernehmen(sk, Neu($"frisur_{koerper}_{frisur}.glb"), n => (fern is null || IstFern(n) == fern) && Grund(n) == haarName)); }
+        if (bart) { mod.Haar.AddRange(Uebernehmen(sk, Neu($"frisur_{koerper}_bart.glb"), n => (fern is null || IstFern(n) == fern) && Grund(n) == haarName)); }
         return mod;
     }
 
