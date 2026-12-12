@@ -5,7 +5,8 @@ namespace Lernplattform.Core.Spiel.Probe;
 /// <summary>
 /// Welle A 1.58.0 (Weisung P12-747, Nico 10.12.2026 "C aber 15min nicht 13min", Sammelliste 560): wie viele Spielminuten das
 /// Gehen kostet, als Bruch <see cref="Minuten"/> je <see cref="Schritte"/> (Stadt 1 ab der neuen Fassung 13 je 105: ein Spieltag
-/// 07:00-20:00 = 780 Minuten = 6 300 Schritte = 15 Minuten reines Gehen bei 7 Schritten je Sekunde). Bis A 1.58.0 galt
+/// 07:00-20:00 = 780 Minuten = 6 300 Schritte = 15 Minuten reines Gehen bei 7 Schritten je Sekunde; seit A 1.62.0 Fassung 8 mit
+/// 65 je 144, Weisung P12-876: 1 728 Schritte = 24 Minuten reines Gehen der 3D-Figur bei 3,0 m/s). Bis A 1.58.0 galt
 /// "1 Minute je Schritt" (Nenner 1; Fassung 0: 2 Minuten je Schritt).
 /// <para>
 /// Ohne Rundungsdrift: ein Weg kostet nicht seine eigenen Schritte abgerundet, sondern den Zuwachs der abgerundeten Summe

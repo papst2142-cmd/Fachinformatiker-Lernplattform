@@ -8,7 +8,8 @@ namespace Lernplattform.GodotTeil;
 /// A 1.62.0 (Weisung P12-861 Schritt E2, Nicos Antworten zu B2P-31): Tempo der 3D-Spielfigur im Godot-Spiel.
 /// <list type="bullet">
 /// <item>F1 = a: Hoechsttempo 3,0 m/s (Joggen langsamer abgespielt); F2 = a: Gehen und Joggen stufenlos gemischt, Fuss-Halt nur
-/// solange der Fuss steht; F3 = b: Spieluhr unveraendert (sie zaehlt den Weg); F4 = b: PC Pfeile/WASD = Gehen, mit Umschalttaste
+/// solange der Fuss steht; F3 = b: die Spieluhr zaehlt den Weg, ein Spieltag dauert
+/// bei 3,0 m/s 24 Minuten (Weisung P12-876: Stadt 1 Fassung 8, Uhr 65 je 144, Test GodotP3GehzeitTests); F4 = b: PC Pfeile/WASD = Gehen, mit Umschalttaste
 /// Joggen. Joystick stufenlos von 0 bis Hoechsttempo (P12-860 F2).</item>
 /// <item>Der Kern fuehrt die Figur mit <see cref="StadtSpiel.Tempo"/> mal <see cref="StadtSpiel.TempoFaktor"/>; hier steht der
 /// Faktor. Drinnen ist 1 m = <see cref="Innenraum.Meter"/> Einheiten, draussen <see cref="StadtSzene.Meter"/>. Drinnen geht die
