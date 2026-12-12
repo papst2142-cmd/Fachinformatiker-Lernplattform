@@ -141,6 +141,139 @@ public class AlteKlausurTests
         Assert.False(AlteKlausur.Offen(g.Werte));
     }
 
+    /// <summary>
+    /// U525 (Weisung UP-18 Frage 3 = a): ein offener alter Lauf, dessen Aufgabe inzwischen entfernt ist, wird als „abgebrochen“
+    /// gebucht; die entfernte Aufgabe zaehlt 0 Punkte, die uebrigen genau wie bisher (Gegenrechnung: Gesamt des unveraenderten Laufs
+    /// minus Punkte der entfernten Aufgabe). Gegenprobe ohne Fix: Beenden wirft, der Lauf bliebe fuer immer stehen.
+    /// </summary>
+    [Theory]
+    [InlineData(0)]
+    [InlineData(1)]
+    public void OffenerAlterLauf_MitEntfernterAufgabe_WirdMitNullPunktenGebucht(int welche)
+    {
+        var lauf = AlteLaeufe().First(z => Json.Text(z["art"]) != Klausur.Wiso && z["aufgaben"] is JsonArray { Count: >= 2 }
+            && z["punkte"] is JsonObject { Count: > 0 });
+        var vorher = lauf.DeepClone().AsObject();
+        if (Json.Text(vorher["phase"]) != Klausur.Bewertung)
+        {
+            Klausur.Abgeben(vorher, Klausur.Sekunden(Jetzt), KlausurTests.Berlin);
+        }
+        var soll = Bewertung.Auswerten(KlausurTests.Klausurinhalte, vorher);
+        var sollZeilen = (List<object?>)soll.Daten["aufgaben"]!;
+        var weg = Convert.ToInt64(((PyObjekt)sollZeilen[welche]!)["punkte"], System.Globalization.CultureInfo.InvariantCulture);
+
+        // die Aufgabe "welche" gibt es nicht mehr (Stelle hinter dem Ende der Liste)
+        var mitEntfernter = lauf.DeepClone().AsObject();
+        mitEntfernter["aufgaben"]![welche]!["index"] = 999_999;
+        Assert.Equal([welche], AlteKlausur.Entfernte(KlausurTests.Klausurinhalte, mitEntfernter));
+        Assert.Empty(AlteKlausur.Entfernte(KlausurTests.Klausurinhalte, lauf));
+        using var g = new Geraet();
+        g.Werte = new JsonObject { [LaufendePruefung.Schluessel] = mitEntfernter.DeepClone() };
+
+        var ergebnis = g.Beenden();
+        Assert.NotNull(ergebnis);
+        Assert.Equal(soll.Punkte - weg, ergebnis.Punkte);
+        Assert.Equal(soll.Dauer, ergebnis.Dauer);
+        var zeilen = (List<object?>)ergebnis.Daten["aufgaben"]!;
+        Assert.Equal(sollZeilen.Count, zeilen.Count);
+        for (var i = 0; i < zeilen.Count; i++)
+        {
+            var z = (PyObjekt)zeilen[i]!;
+            if (i == welche)
+            {
+                Assert.Equal(0L, z["punkte"]);
+                Assert.Equal(0L, z["max"]);
+                Assert.Equal(true, z[AlteKlausur.EntferntFeld]);
+                Assert.Equal(999_999L, Convert.ToInt64(z["index"], System.Globalization.CultureInfo.InvariantCulture));
+            }
+            else
+            {
+                Assert.Equal(PythonDump.Text((PyObjekt)sollZeilen[i]!), PythonDump.Text(z));
+            }
+        }
+        Assert.Equal(1, g.Zeilen("pruefungen"));
+        Assert.False(AlteKlausur.Offen(g.Werte));
+        Assert.True(EchtArten.Abgebrochen(Assert.Single(Gesamtstand.Verlauf(g.Lernstand))));
+        Assert.Null(g.Beenden());
+    }
+
+    private static JsonObject LaufMitZweiAufgaben() => AlteLaeufe().First(z => Json.Text(z["art"]) != Klausur.Wiso
+        && z["aufgaben"] is JsonArray { Count: >= 2 } && z["punkte"] is JsonObject { Count: > 0 });
+
+    /// <summary>P12-799 A3: alle Punkte-Schluessel der G32-Laeufe haben die Form &lt;Aufgabe&gt;-&lt;Teil&gt;; ein anderer ist ein klarer Fehler (nie still weg), der Lauf bleibt stehen.</summary>
+    [Fact]
+    public void A3_PunkteSchluessel_NurAufgabeTeil_SonstKlarerFehler()
+    {
+        foreach (var lauf in AlteLaeufe())
+        {
+            Assert.All(((lauf["punkte"] as JsonObject) ?? []).Select(p => p.Key), k => Assert.Matches(@"^\d+-\d+$", k));
+        }
+        var mit = LaufMitZweiAufgaben().DeepClone().AsObject();
+        mit["aufgaben"]![0]!["index"] = 999_999;
+        mit["punkte"]!["frei"] = 3;
+        using var g = new Geraet();
+        g.Werte = new JsonObject { [LaufendePruefung.Schluessel] = mit.DeepClone() };
+        Assert.Contains("frei", Assert.Throws<InvalidDataException>(() => g.Beenden()).Message, StringComparison.Ordinal);
+        Assert.True(AlteKlausur.Offen(g.Werte));
+        Assert.Equal(0, g.Zeilen("pruefungen"));
+    }
+
+    /// <summary>P12-799 A4: alle Aufgaben eines Laufs entfernt: 0 Punkte, keine Ausnahme, gebucht, Lauf weg.</summary>
+    [Fact]
+    public void A4_AlleAufgabenEntfernt_NullPunkteGebucht()
+    {
+        var mit = LaufMitZweiAufgaben().DeepClone().AsObject();
+        var liste = (JsonArray)mit["aufgaben"]!;
+        for (var i = 0; i < liste.Count; i++)
+        {
+            liste[i]!["index"] = 999_999;
+        }
+        using var g = new Geraet();
+        g.Werte = new JsonObject { [LaufendePruefung.Schluessel] = mit.DeepClone() };
+        var ergebnis = g.Beenden();
+        Assert.NotNull(ergebnis);
+        Assert.Equal(0, ergebnis.Punkte);
+        Assert.All((List<object?>)ergebnis.Daten["aufgaben"]!, z => Assert.Equal(true, ((PyObjekt)z!)[AlteKlausur.EntferntFeld]));
+        Assert.Equal(liste.Count, ((List<object?>)ergebnis.Daten["aufgaben"]!).Count);
+        Assert.Equal(1, g.Zeilen("pruefungen"));
+        Assert.False(AlteKlausur.Offen(g.Werte));
+    }
+
+    /// <summary>P12-799 A5: eine Stelle gleich der Listenlaenge (erste hinter dem Ende) wirft genau IndexOutOfRangeException und zaehlt als entfernt.</summary>
+    [Theory]
+    [InlineData("ap2")]
+    [InlineData("ap1")]
+    public void A5_StelleHinterDemEnde_IndexOutOfRange_UndEntfernt(string quelle)
+    {
+        var inhalte = KlausurTests.Klausurinhalte;
+        var laenge = inhalte.Quelle(quelle).Count;
+        Assert.Throws<IndexOutOfRangeException>(() => inhalte.Teile(quelle, laenge));
+        var mit = LaufMitZweiAufgaben().DeepClone().AsObject();
+        mit["aufgaben"]![1]!["quelle"] = quelle;
+        mit["aufgaben"]![1]!["index"] = laenge;
+        Assert.Equal([1], AlteKlausur.Entfernte(inhalte, mit));
+    }
+
+    /// <summary>
+    /// U525 Schritt 5 (Uebergabe Bau 5): ein echter Platzhalter "entfernt" in szenarien_ap2.json hat keine Aufgabenteile, ein alter Lauf
+    /// mit dieser Aufgabe zaehlt sie als entfernt; Gegenprobe: ohne Platzhalter ist dieselbe Stelle eine Aufgabe.
+    /// </summary>
+    [Fact]
+    public void U525_EchterPlatzhalterEntfernt_ZaehltAlsEntfernt()
+    {
+        var stelle = U525EntferntTests.Stellen("ae", 1)[0];
+        var mitPlatzhalter = new KlausurInhalte(U525EntferntTests.Laden(U525EntferntTests.MitPlatzhalter([stelle]), "ae"));
+        var ohne = new KlausurInhalte(U525EntferntTests.Laden(U525Vorher.Lesen, "ae"));   // U525: Stand vor dem Einmischen (U525Vorher)
+        var index = mitPlatzhalter.Quelle("ap2_ae").Select((e, i) => (e, i)).Single(x => x.e.Entfernt).i;
+        var lauf = LaufMitZweiAufgaben().DeepClone().AsObject();
+        lauf["aufgaben"]![1]!["quelle"] = "ap2_ae";
+        lauf["aufgaben"]![1]!["index"] = index;
+        Assert.Null(mitPlatzhalter.Teile("ap2_ae", index));
+        Assert.Equal([1], AlteKlausur.Entfernte(mitPlatzhalter, lauf));
+        Assert.NotNull(ohne.Teile("ap2_ae", index));
+        Assert.Empty(AlteKlausur.Entfernte(ohne, lauf));
+    }
+
     /// <summary>Der Start ruft den Abbruch auf (Unit-Tests kennen die App nicht; Quelltext-Beleg wie bei Sammelliste 51).</summary>
     [Fact]
     public void Start_RuftDenAbbruchAuf_UndDieAlteProbeklausurIstEntfernt()

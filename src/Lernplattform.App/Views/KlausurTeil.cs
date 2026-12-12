@@ -117,6 +117,12 @@ public sealed class KlausurTeil
             var alt = EchtArten.AlteForm(e);
             var kurz = Core.Fortschritt.Auswertung.PruefungName(e.Art)?.Kurz ?? e.Art ?? "";
             var name = alt ? kurz + (EchtArten.Abgebrochen(e) ? EchtTexte.AlteFormAbgebrochen : EchtTexte.AlteForm) : kurz;
+            // P12-802 (Abnahmesatz 3): „Probeklausur · <Bereich> · <Punkte> von <Hoechst> · ohne Note“
+            var probe = Probe2026.IstProbe(e.Art) ? Probe2026.Angaben(e.Daten) : null;
+            if (probe is { } p)
+            {
+                name = Beschriftungen.Einsetzen(EchtTexte.ProbeVerlauf, p.Bereich.Kurz);
+            }
             // F-K4-1 (L-23): Spalten nie breiter als die Zeile, lange Namen brechen um (Handy, Schrift 200 %)
             inhalt.Children.Add(new SpaltenZeile(150, 260, 100, 0)
             {
@@ -124,9 +130,11 @@ public sealed class KlausurTeil
                 {
                     Schrift.Text(Gesamtstand.Datum(e.Zeit), "Klein", FontWeight.Normal, "Pinsel.muted"),
                     Schrift.Text(name, "Klein", FontWeight.Bold, alt ? "Pinsel.text_dim" : "Pinsel.text"),
-                    Schrift.Text(Beschriftungen.Einsetzen(EchtTexte.AmStueckPunkte, Core.Mathe.PythonRunden.PunkteText(punkte)), "Klein",
+                    Schrift.Text(probe is { } q ? Beschriftungen.Einsetzen(EchtTexte.ProbePunkte, (int)punkte, q.Hoechst)
+                        : Beschriftungen.Einsetzen(EchtTexte.AmStueckPunkte, Core.Mathe.PythonRunden.PunkteText(punkte)), "Klein",
                         FontWeight.Normal, "Pinsel.text_soft"),
-                    Schrift.Text(e.Note ?? "", "Klein", FontWeight.Bold, LernTeile.Pinsel(Gesamtstand.Notenfarbe(punkte))),
+                    probe is not null ? Schrift.Text(EchtTexte.UebungOhneNote, "Klein", FontWeight.Normal, "Pinsel.muted")
+                        : Schrift.Text(e.Note ?? "", "Klein", FontWeight.Bold, LernTeile.Pinsel(Gesamtstand.Notenfarbe(punkte))),
                 },
             });
         }

@@ -32,8 +32,8 @@ public static partial class InhaltePruefung
         var meldungen = new List<string>();
         Pruefe(meldungen, inhalte.Karteikarten, "Karteikarte", KartenFelder, true);
         Pruefe(meldungen, inhalte.Quizfragen, "Quizfrage", QuizFelder, true);
-        Pruefe(meldungen, inhalte.Ap2Szenarien, "AP2-Szenario", SzenarioFelder, false);
-        Pruefe(meldungen, inhalte.Ap1Szenarien, "AP1-Szenario", SzenarioFelder, false);
+        Pruefe(meldungen, Da(inhalte.Ap2Szenarien), "AP2-Szenario", SzenarioFelder, false);
+        Pruefe(meldungen, Da(inhalte.Ap1Szenarien), "AP1-Szenario", SzenarioFelder, false);
         Pruefe(meldungen, inhalte.Testprojekte, "Testprojekt", ProjektFelder, false);
 
         foreach (var (name, liste) in Listen(inhalte))
@@ -52,7 +52,7 @@ public static partial class InhaltePruefung
             }
         }
 
-        foreach (var szenario in inhalte.Ap2Szenarien)
+        foreach (var szenario in Da(inhalte.Ap2Szenarien))
         {
             if (!InBloecken(szenario, Fachbereiche.Ap2Themen))
             {
@@ -60,7 +60,7 @@ public static partial class InhaltePruefung
                     + "(AP2_THEMES oder THEME_BLOCK ergaenzen)");
             }
         }
-        foreach (var szenario in inhalte.Ap1Szenarien)
+        foreach (var szenario in Da(inhalte.Ap1Szenarien))
         {
             if (!InBloecken(szenario, Fachbereiche.Ap1Themen))
             {
@@ -81,6 +81,10 @@ public static partial class InhaltePruefung
 
     /// <summary>Schluessel fuer Dubletten: ohne Leerraum aussen, klein geschrieben (Python strip().lower()).</summary>
     public static string Schluessel(string text) => text.Trim().ToLowerInvariant();
+
+    /// <summary>U525: entfernte Eintraege (Platzhalter "entfernt") halten nur die Stelle und werden nicht geprueft.</summary>
+    private static IReadOnlyList<Lerninhalt> Da(IReadOnlyList<Lerninhalt> liste) =>
+        liste.Any(e => e.Entfernt) ? liste.Where(e => !e.Entfernt).ToList() : liste;
 
     private static void Pruefe(List<string> meldungen, IReadOnlyList<Lerninhalt> liste, string name, string[] felder, bool auswahl)
     {
@@ -214,7 +218,7 @@ public static partial class InhaltePruefung
     private static IEnumerable<(string, IReadOnlyList<Lerninhalt>)> Listen(Lerninhalte inhalte) =>
     [
         ("Karteikarte", inhalte.Karteikarten), ("Quizfrage", inhalte.Quizfragen),
-        ("AP2-Szenario", inhalte.Ap2Szenarien), ("AP1-Szenario", inhalte.Ap1Szenarien),
+        ("AP2-Szenario", Da(inhalte.Ap2Szenarien)), ("AP1-Szenario", Da(inhalte.Ap1Szenarien)),
         ("Testprojekt", inhalte.Testprojekte),
     ];
 

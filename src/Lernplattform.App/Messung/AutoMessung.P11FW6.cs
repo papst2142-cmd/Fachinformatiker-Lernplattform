@@ -2,6 +2,7 @@ using System.Globalization;
 using Avalonia.Controls;
 using Lernplattform.Core.Daten;
 using Lernplattform.Core.Inhalte;
+using Lernplattform.Core.Texte;
 using Lernplattform.Design;
 using Lernplattform.Programm;
 using Lernplattform.Views;
@@ -9,15 +10,20 @@ using Lernplattform.Views;
 namespace Lernplattform.Messung;
 
 /// <summary>
-/// FW6 (Weisung P11-12, Sammelliste 177 Teil 2): eine breite Tabelle (FISI-Szenario "Nutzwertanalyse zur Auswahl einer
-/// Firewall") steht am Handy in jeder Schriftstufe in einem eigenen Bereich mit fester Zeichenbreite, ohne Umbruch;
-/// ist sie breiter als der Bereich, laesst sie sich seitlich wischen und darunter steht "→ wischen". In der groessten
-/// Stufe muss sie wischbar sein (sonst prueft der Punkt nichts).
+/// FW6 (Weisung P11-12, Sammelliste 177 Teil 2): eine breite Tabelle (FISI "Nutzwertanalyse zur Auswahl einer Firewall") steht am
+/// Handy in jeder Schriftstufe in einem eigenen Bereich mit fester Zeichenbreite, ohne Umbruch; ist sie breiter als der Bereich,
+/// laesst sie sich seitlich wischen und darunter steht "→ wischen". In der groessten Stufe muss sie wischbar sein (sonst prueft der
+/// Punkt nichts). U525 Schritt 7 (P12-846): das alte Szenario ist ersetzt und wird nicht mehr angeboten; geprueft wird seither seine
+/// Übungsaufgabe im Format 2026 (<see cref="Fw6Uebung"/>, gleiche Nutzwertanalyse) mit ihrer Tabellen-Anlage im selben
+/// <see cref="Tabellenkasten"/> wie bisher.
 /// </summary>
 public static partial class AutoMessung
 {
-    /// <summary>Titel des Szenarios mit der breitesten Tabelle der Aufgabenstellung (FISI).</summary>
+    /// <summary>Titel des alten Szenarios mit der breitesten Tabelle der Aufgabenstellung (FISI), bis Schritt 7 geprueft.</summary>
     public const string Fw6TabellenSzenario = "Nutzwertanalyse zur Auswahl einer Firewall";
+
+    /// <summary>U525: Übungsaufgabe 2026, die das Szenario <see cref="Fw6TabellenSzenario"/> ersetzt (Anlage 1 = Bewertungstabelle).</summary>
+    public const string Fw6Uebung = "si_b1_u20";
 
     private static async Task<int> P11Fw6TabellenAsync(MainView ansicht)
     {
@@ -40,25 +46,40 @@ public static partial class AutoMessung
             ansicht.SichtAnwenden(Fachrichtungen.Systemintegration);
             await Zustand.Inhalte;
         }
-        await ansicht.ZeigeAsync(Seiten.Ap2Szenarien);
-        if (ansicht.GebauteSeiten[Seiten.Ap2Szenarien] is not SzenarioSeite seite)
+        if (Zustand.UebungBestand.Aufgabe(Fw6Uebung) is not { } uebung)
         {
-            Fund("Seite AP2-Szenarien fehlt");
+            Fund("Übungsaufgabe " + Fw6Uebung + " fehlt");
             return funde;
         }
-        await seite.Geladen;
-        seite.Springen(Fw6TabellenSzenario);
         var (hb, hh) = Hoechstgroesse(fenster);
         fenster.Width = Math.Min(SchmalBreite, hb);
         fenster.Height = Math.Min(SchmalHoehe, hh);
-        var erwartet = Tabellenzeilen.Teile(seite.Aufgabe.Text).Where(t => t.Tabelle).Select(t => t.Text).ToList();
+        await ansicht.BildFertigAsync();
+        await ansicht.UebungFuerTestsAsync(Pruefungsteile.B1, uebung);
+        var trainer = (TrainerSeite)ansicht.GebauteSeiten[Seiten.Trainer];
+        await trainer.Geladen;
+        var echt = trainer.Klausur!.Echt;
+        for (var i = 0; i < 50 && !(echt.Uebung && echt.Aktiv); i++)
+        {
+            await Task.Delay(20);
+        }
+        if (!echt.Uebung || !echt.Aktiv)
+        {
+            Fund("Übungsaufgabe " + Fw6Uebung + " wurde nicht gezeigt");
+            fenster.Width = breiteVorher;
+            fenster.Height = hoeheVorher;
+            return funde;
+        }
+        // Umschalter auf "Anlagen" (am Handy stehen sie nicht neben der Aufgabe)
+        echt.ProbeReiter("1", true);
+        var erwartet = uebung.Satz.Anlagen.Where(x => x.Art == "tabelle").Select(x => EchtFormatTeil.Tabelle(x.Spalten, x.Tabelle)).ToList();
         var zeilen = new List<string>();
         foreach (var stufe in Einstellungen.Schriftgroessen)
         {
             Schrift.Anwenden(Zustand.SchriftFaktor(stufe));
             await ansicht.BildFertigAsync();
             await ansicht.BildFertigAsync();
-            var tabellen = seite.Aufgabe.Tabellen.ToList();
+            var tabellen = trainer.Nachfahren().OfType<Tabellenkasten>().Where(t => t.IsEffectivelyVisible).ToList();
             if (erwartet.Count == 0 || tabellen.Count != erwartet.Count)
             {
                 Fund(string.Create(inv, $"{stufe}: {tabellen.Count} Tabellenbereiche statt {erwartet.Count}"));
@@ -85,8 +106,9 @@ public static partial class AutoMessung
                 }
             }
         }
-        Messwerte.Notiere("Tabellen am Handy (FW6, " + Fw6TabellenSzenario + "): " + string.Join("; ", zeilen) + (funde == 0 ? "" : " FEHLER"));
+        Messwerte.Notiere("Tabellen am Handy (FW6, " + Fw6Uebung + " " + uebung.Satz.Aufgaben[0].Titel + "): " + string.Join("; ", zeilen) + (funde == 0 ? "" : " FEHLER"));
         Schrift.Anwenden(Zustand.SchriftFaktor(Einstellungen.Schriftgroesse(Zustand.Werte)));
+        echt.UebungVerwerfenFuerTests();
         fenster.Width = breiteVorher;
         fenster.Height = hoeheVorher;
         if (vorher != Fachrichtungen.Systemintegration)

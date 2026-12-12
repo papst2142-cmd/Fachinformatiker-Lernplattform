@@ -33,19 +33,13 @@ public sealed class TabelleBild : EchtBild
 
     public static TabelleBild Aus(EchtDbTabelle t, bool mitDaten) => new(t.Name, t.Spalten.Select(s => s.Name).ToList(),
         t.Spalten.Select(s => s.Pk).ToList(), t.Spalten.Select(s => s.Fk.Length > 0 ? "→ " + s.Fk.Split('.')[0] : "").ToList(),
-        mitDaten ? t.Zeilen.Select(z => (IReadOnlyList<string>)z.Select(Wert).ToList()).ToList() : []);
+        mitDaten ? t.Zeilen.Select(z => (IReadOnlyList<string>)z.Select((w, i) => EchtSql.Anzeige(w, t.Spalten[i].Geld)).ToList()).ToList() : []);
 
     public static TabelleBild Aus(EchtSqlErgebnis e) => new("", e.Spalten, e.Spalten.Select(_ => false).ToList(), e.Spalten.Select(_ => "").ToList(),
         e.Zeilen.Select(z => (IReadOnlyList<string>)z.Select(Wert).ToList()).ToList());
 
-    /// <summary>Wert wie in der Pruefung: Zahlen mit Komma, leer = NULL.</summary>
-    public static string Wert(object? w) => w switch
-    {
-        null => "NULL",
-        double d => d.ToString("0.##", CultureInfo.GetCultureInfo("de-DE")),
-        long l => l.ToString(CultureInfo.InvariantCulture),
-        _ => Convert.ToString(w, CultureInfo.InvariantCulture) ?? "",
-    };
+    /// <summary>Wert wie in der Pruefung: Zahlen mit Komma, leer = NULL (<see cref="EchtSql.Anzeige"/>, ohne Geldspalte).</summary>
+    public static string Wert(object? w) => EchtSql.Anzeige(w);
 
     private double Rand => 0.6 * F;
 

@@ -1,5 +1,15 @@
 # Änderungen
 
+## A 1.59.0
+Neue Übungsaufgaben im Format der Prüfung 2026 für alle Fachrichtungen und die Probeklausur je Prüfungsbereich.
+
+- Die Übungsaufgaben für die Abschlussprüfung Teil 1 und Teil 2 (Systemintegration, Anwendungsentwicklung, Daten- und Prozessanalyse, Digitale Vernetzung) sind neu geschrieben: 1.656 Aufgaben mit Punkten je Teilaufgabe, Anlagen und Musterlösung, so aufgebaut wie die Aufgaben der Prüfung 2026.
+- Eine Übungsaufgabe bearbeitest du ohne Uhr und ohne Note. Mit „Auswerten“ siehst du deine Punkte, den Zwischenstand und die Musterlösung; die Liste zeigt, wann und mit wie vielen Punkten du eine Aufgabe zuletzt bearbeitet hast.
+- Neu ist die Probeklausur je Prüfungsbereich: 90 Minuten, 4 Aufgaben mit zusammen genau 100 Punkten, Bewertung wie in der Prüfung, aber ohne Note. Die Aufgaben werden zufällig gewählt; keine Aufgabe kommt in mehr als einem Drittel der Probeklausuren vor.
+- Die bisherigen Übungsaufgaben ohne Punkte sind durch die neuen ersetzt. Was du dort schon bearbeitet hast, bleibt unter „Bisher bearbeitet (alte Form)“ sichtbar.
+- Die Lerninhalte der Fachrichtungen kommen als neue Inhaltspakete; sie brauchen diese Version.
+- Lernstand und Spielstände bleiben erhalten.
+
 ## A 1.58.3
 Mehrere Korrekturen der neuen Darstellung des Spiels. Diese Version enthält auch die Korrektur aus A 1.58.2, die nicht eigens veröffentlicht wurde.
 

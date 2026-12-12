@@ -16,8 +16,7 @@ public class Phase11FW5bTests
 {
     private static readonly string Lernen = Path.Combine(Pfade.Wurzel, "inhalte_csharp", "lernen");
 
-    private static Lerninhalte Echt() => Lerninhalte.MitLernen(Lerninhalte.Laden(Pfade.Inhalte),
-        name => Path.Combine(Lernen, name + ".json") is var pfad && File.Exists(pfad) ? File.ReadAllBytes(pfad) : null);
+    private static Lerninhalte Echt() => Lerninhalte.MitLernen(Lerninhalte.Laden(Pfade.Inhalte), U525Vorher.Lesen);   // U525: Stand vor dem Einmischen (U525Vorher)
 
     private static readonly Uhr Feste = new(() => new DateTimeOffset(2026, 11, 2, 14, 0, 0, TimeSpan.Zero), TimeZoneInfo.Utc);
 

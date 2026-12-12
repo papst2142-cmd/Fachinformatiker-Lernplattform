@@ -258,3 +258,13 @@ Regeln:
   - Fassung 0 bis 6 bleiben unveraendert liegen.
 - Grund: Phase 3 Welle 3a "Stadt lebt": Spieluhr nur beim Gehen draussen, ein Tag = 15 Minuten Gehen (Nico P12-747 "C aber 15min"). Erzeugt nur ueber `StadtbauFassung7Tests.Schreiben_NurMitSchalter` (`LERNPLATTFORM_FASSUNG7_SCHREIBEN=1`, `StadtFassung.Schreiben`), nie von Hand.
 - Freigabe: Nico 10.12.2026 10:51 MEZ (Weisung P12-747, Regel 13/105 mit neuer Stadt-Fassung und Sollwert-Aenderung, Plan P3-01 Fassung 4 Abschnitt 7), Nummern Weisung P12-790 A (Fassung 7, Nr. 41). Test: `SollwerteTests`, `StadtbauFassung7Tests` (Datei = Fassung 6 bis auf Format, Nummer, Uhr und Pruefsumme; Uhr 13 je 105, Gegenprobe Fassung 6; Schreiben bitgleich), `StadtbauFassungTests`, `SpielGehuhrTests`.
+
+
+## Nr. 42
+- Was: U525 Übungsaufgaben im Format 2026 eingemischt (A 1.59.0, Weisung P12-846). Nur `tests/Vergleich/lerninhalte_pruefung.json` (G52) ändert sich:
+  - `sichten/echt/<fr>/szenarien_ap2`: vorher ae 350, dpa 350, dv 350, si 330; nachher je 0 (alle alten AP2-Übungsaufgaben ersetzt: ae/dpa/dv als Platzhalter `"entfernt": true` in `inhalte_csharp/lernen/szenarien_ap2.json`, FISI über `inhalte_csharp/lernen/entfernt_bisher.json`).
+  - `sichten/echt/<fr>/szenarien_ap1`: vorher je 265, nachher je 0 (alle alten AP1-Übungsaufgaben über `entfernt_bisher.json`; `inhalte/` bleibt byte-gleich Python v0.63.2).
+  - Feld `python` (Version des Werkzeugs, von CI und Tests nicht verglichen): vorher 3.12.3, nachher die Version des Containers.
+  - Neue Übungsaufgaben: 1 656 in neun Dateien `inhalte_csharp/lernen/uebungsaufgaben_2026_<teil>.json` (ae_b1/ae_b2/dpa_b1/dpa_b2/dv_b1 je 175, dv_b2 178, si_b1 229, si_b2 109, ap1 265; 11 neu ohne alte Stelle: si_b2 u9000-u9005 nach P12-817, dv_b2 u9000-u9002 und si_b2 u9006-u9007 nach P12-849, damit in keinem Bereich eine Aufgabe in einem Drittel oder mehr der Probeklausuren steckt). Pakete lernen_si_3, lernen_ae_9, lernen_dpa_6, lernen_dv_6 (braucht A 1.59.0).
+- Grund: Plan U525 (P12-735, U525-11), alle Teile angenommen (P12-846: UP-62/UP-64, UQ-24, UQ-21, UQ-34); neue Aufgaben P12-849 angenommen mit UP-65 (u9007 mit Auflage, umgesetzt). Erzeugt nur über `werkzeuge/u525/einmischen.sh` (einmischen.py mischen, pruefe_lerninhalte.py), nie von Hand.
+- Freigabe: Inhalte-Freigabe durch Chat (Dauerregel Nico 24.11.2026), Weisung P12-846 Punkt 2 (11.12.2026 11:10 MEZ), P12-849 Punkt 4. Test: `SollwerteTests`, `LerninhalteTests`, `U525EntferntBisherTests`, `U525VorherTests`, `Probe2026Tests` (echte Dateien), CI-Schritt "G52 gleich aus den Inhalten".

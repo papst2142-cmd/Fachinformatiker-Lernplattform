@@ -83,12 +83,14 @@ public static partial class AutoMessung
                 Pruefe(name + " Entfernen gesperrt bei offenem Satz", satz is not null && gesperrt == PaketTexte.Format(PaketTexte.FrEntfernenGesperrt, name) && !v.Entfernen(kennung),
                     (satz?.Kennung ?? "kein Satz") + ": " + (gesperrt ?? "NICHT gesperrt"));
                 Zustand.Aendere(w => w.Remove(EchtAblage.Schluessel));
-                // Entfernen: danach fehlen der Fachrichtung alle eigenen Inhalte (nur die gemeinsamen), der Lernstand bleibt
+                // Entfernen: danach fehlen der Fachrichtung alle eigenen Inhalte (nur die gemeinsamen), der Lernstand bleibt; U525 Schritt 7:
+                // auch ihre Übungsaufgaben im Format 2026 (Abdruck „U0“), mit Paket wieder alle
                 Pruefe(name + " entfernen", v.Entfernen(kennung), "Paket entfernt");
                 await Zustand.PaketeNeu(fr);
                 var ohne = await Zustand.AlleInhalte is { } c ? Abdruck(c, fr) : "";
                 var zeileOhne = v.Zeilen().FirstOrDefault(z => z.Kennung == kennung);
-                Pruefe(name + " ohne Paket fehlen die Inhalte", Zustand.Aktuell.Fehlt(fr) && ohne != vorher && zeileOhne?.ZustandText == PaketTexte.ZustandNicht
+                Pruefe(name + " ohne Paket fehlen die Inhalte", Zustand.Aktuell.Fehlt(fr) && ohne != vorher && ohne.Contains(" U0 ", StringComparison.Ordinal)
+                    && !vorher.Contains(" U0 ", StringComparison.Ordinal) && zeileOhne?.ZustandText == PaketTexte.ZustandNicht
                     && zeileOhne.Knoepfe.Contains(PaketKnopf.Laden), ohne + ", Zeile " + zeileOhne?.ZustandText + " " + string.Join(",", zeileOhne?.Knoepfe ?? []));
                 // Welle A 1.30.0 (Weisung P12-489, Nico): vor der Wahl (frischer Datenordner, Frage nie beantwortet) KEINE Karte „fehlt“;
                 // danach der Merker „Frage beantwortet“ wie bei einem Nutzer nach der Wahl und „Später“, dann die Karte (Gegenprobe)
@@ -289,10 +291,10 @@ public static partial class AutoMessung
     /// <remarks>Seit A 1.24.0 (Weisung P12-477) FIDP Stand 3, seit A 1.25.0 FIDV Stand 3, seit A 1.26.0 FIAE Stand 6 mit den neuen Pruefungsaufgaben; seit A 1.30.0 (Sammelliste 484) FISI Stand 1; seit A 1.38.0 FIAE Stand 7 mit dem Abschnitt spiel (wie paket_bauen.LERNEN_TESTDATEIEN seit A 1.34.0); seit A 1.39.0 FIDP Stand 4 mit dem Abschnitt spiel (Weisung P12-537); seit A 1.40.0 FIDV Stand 4 mit dem Abschnitt spiel (Weisung P12-537); seit A 1.54.0 (Pruefung 2026) FISI Stand 2, FIAE Stand 8, FIDP und FIDV Stand 5 (neue Saetze, Loeschung L-05).</remarks>
     internal static long EchtStand(string kennungOderFr) => kennungOderFr switch
     {
-        "ae" or "lernen_ae" => 8,
-        "dpa" or "lernen_dpa" => 5,
-        "dv" or "lernen_dv" => 5,
-        "si" or "lernen_si" => 2,
+        "ae" or "lernen_ae" => 9,
+        "dpa" or "lernen_dpa" => 6,
+        "dv" or "lernen_dv" => 6,
+        "si" or "lernen_si" => 3,
         _ => 2,
     };
 
@@ -310,14 +312,20 @@ public static partial class AutoMessung
         return ergebnis.Gut ? null : ergebnis.Grund ?? "?";
     }
 
-    /// <summary>Kurzer Abdruck der Sicht einer Fachrichtung (Zahlen je Art und Pruefsumme ueber Nummern und Texte).</summary>
+    /// <summary>
+    /// Kurzer Abdruck der Sicht einer Fachrichtung (Zahlen je Art und Pruefsumme ueber Nummern und Texte). U525 Schritt 7 (P12-846): dazu
+    /// die Übungsaufgaben im Format 2026 der Fachrichtung aus dem Paket (Bereich 1 und 2, Kennung und Aufgabentitel), die seither die
+    /// alten AP2-Szenarien ersetzen (Zahl hinter „U“).
+    /// </summary>
     private static string Abdruck(Lerninhalte alle, string fr)
     {
         var sicht = alle.Fuer(fr);
+        var uebungen = Zustand.UebungBestand.Fuer(fr, Core.Pruefung.Echt.EchtSaetze.B1).Concat(Zustand.UebungBestand.Fuer(fr, Core.Pruefung.Echt.EchtSaetze.B2)).ToList();
         var teile = sicht.Karteikarten.Concat(sicht.Quizfragen).Concat(sicht.Ap2Szenarien).Concat(sicht.Testprojekte)
-            .Select(e => e.Nummer + "|" + e.Daten.ToJsonString());
+            .Select(e => e.Nummer + "|" + e.Daten.ToJsonString())
+            .Concat(uebungen.Select(u => u.Kennung + "|" + string.Join("|", u.Satz.Aufgaben.Select(a => a.Titel))));
         var summe = Convert.ToHexStringLower(System.Security.Cryptography.SHA256.HashData(System.Text.Encoding.UTF8.GetBytes(string.Join("\n", teile))))[..12];
         return $"{sicht.Karteikarten.Count}/{sicht.Quizfragen.Count}/{sicht.Ap2Szenarien.Count}/{sicht.Testprojekte.Count}/"
-            + $"{sicht.NeueFachfragen.Count(f => f.Zugehoerigkeit == fr)} {summe}";
+            + $"{sicht.NeueFachfragen.Count(f => f.Zugehoerigkeit == fr)} U{uebungen.Count} {summe}";
     }
 }

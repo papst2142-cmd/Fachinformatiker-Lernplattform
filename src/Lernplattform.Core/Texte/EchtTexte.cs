@@ -351,6 +351,53 @@ public static class EchtTexte
     public const string ErgebnisAufgabenUntertitel = "Unter 50 Prozent rot";
     public const string AufgabePunkte = "%d von %d";
 
+    // -- U525 U0: Übungsaufgaben im Format 2026 (Entwurf v2 U525-04, Nico 10.12.2026 „Ja, so bauen“) --------------------
+    public const string ZwischenstandUebung = "Zwischenstand: %d von %d Punkten";
+    public const string UebungKopf = "Übungsaufgabe · ohne Uhr, ohne Note";
+    public const string UebungAuswerten = "Auswerten";
+    public const string UebungAuswertenFrage = "Übungsaufgabe jetzt auswerten? Danach kannst du die Antworten nicht mehr ändern.";
+    public const string UebungZurListe = "Zurück zur Liste";
+    public const string UebungErgebnis = "%d von %d Punkten";
+    // Fund U8 (P12-759): Prozent, Punkt und "ohne Note" als eigene Textteile, Abstand ueber das Layout
+    public const string UebungOhneNote = "ohne Note";
+    public const string UebungTrenner = "·";
+    public const string ProzentWert = "%d %%";
+    public const string UebungAngabe = "%d Aufgaben für %s im Format 2026, mit Punkten";
+    public const string UebungWaehlen = "Übungsaufgabe wählen";
+    public const string UebungWaehlenUnter = "%d Aufgaben im Format 2026 · nach Themen";
+    public const string UebungZuletzt = "zuletzt %d von %d Punkten (%s) am %s";
+    public const string UebungOffen = "noch nicht bearbeitet";
+    public const string UebungAlteFormAm = " · alte Form am %s bearbeitet";
+    public const string AlteFormTitel = "Bisher bearbeitet (alte Form)";
+    public const string AlteFormUnter = "%d Einträge, die letzten %d";
+    public const string AlteFormUnterEins = "1 Eintrag";
+    public const string AlteFormRichtig = "selbst: richtig";
+    public const string AlteFormFalsch = "selbst: falsch";
+    public const string AlteFormAngesehen = "nur angesehen";
+    public const string UebungAlteFormHinweis = "Alte Form: Übungsaufgaben ohne Punkte (bis Dezember 2026). Sie sind durch die neuen Aufgaben ersetzt; "
+        + "deine Einträge bleiben hier stehen.";
+    // Fund U7 (P12-759): Stand-Zeile wie Entwurf v2 "Prüfungsfragen <n>: ..."
+    public const string StandFragenNeu = "Prüfungsfragen %d: %d bearbeitet, %s richtig";
+    public const string StandUebung = " · Übungsaufgaben %d von %d";
+    public const string StandUebungProzent = ", %s der Punkte";
+    public const string StandAlteForm = " · alte Form: %d bearbeitet";
+    public const string UebungOffenTitel = "Offene Übungsaufgabe";
+    public const string UebungVerwerfen = "Die Übungsaufgabe „%s“ ist noch nicht ausgewertet. Diese Aufgabe neu beginnen und die andere verwerfen?";
+
+    // -- U525 Probeklausur aus den Übungsaufgaben 2026 (Weisung P12-802, Entwurf U525-15) --------------------------------------
+    /// <summary>Rueckfrage vor dem Start: Bereich, Zahl der Aufgaben, Punkte, Minuten (P12-823 Punkt 1: "4 Aufgaben · 100 Punkte").</summary>
+    public const string ProbeStartFrage = "Probeklausur %s\n\n%d Aufgaben · %d Punkte. Bewertung wie in der Prüfung, ohne Note."
+        + "\n\nDie Zeit (%d Minuten) läuft sofort und lässt sich nicht anhalten. Starten?";
+    /// <summary>Kopf im Lauf, in der Bewertung und im Ergebnis: „Probeklausur · &lt;Bereich&gt;“.</summary>
+    public const string ProbeKopf = "Probeklausur · %s";
+    /// <summary>Ausgangssituation: je Aufgabe eine Kopfzeile mit ihrer Firma.</summary>
+    public const string ProbeAusgangKopf = "Aufgabe %d · %s";
+    /// <summary>Verlauf „Letzte Prüfungen“: Name, Punkte von Hoechstpunkten.</summary>
+    public const string ProbeVerlauf = "Probeklausur · %s";
+    public const string ProbePunkte = "%d von %d";
+    public const string ProbeEntfernt = "Eine Übungsaufgabe dieser Probeklausur gibt es nicht mehr im Programm. Die offene Probeklausur ist "
+        + "beendet und wird nicht gewertet. Deine fertigen Prüfungen bleiben im Verlauf.";
+
     /// <summary>"1 Punkt", sonst "%d Punkte".</summary>
     public static string PunkteText(int punkte) => punkte == 1 ? EinPunkt : Beschriftungen.Einsetzen(Punkte, punkte);
 }

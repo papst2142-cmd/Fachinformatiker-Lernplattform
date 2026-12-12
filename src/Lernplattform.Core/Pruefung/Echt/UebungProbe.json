@@ -1,0 +1,300 @@
+{
+ "_hinweis": "Nur Start-Test und Tests (U525 U0): Probe der Uebungsaufgabe DV-1 aus Entwurf U525-03/04, nie angeboten, nie gespeichert.",
+ "format": 7,
+ "aufgaben": [
+  {
+   "kennung": "dv_b1_u701",
+   "fachrichtung": "dv",
+   "bereich": "b1",
+   "thema": "Störungen eingrenzen und beheben",
+   "herkunft": 701,
+   "firma": "Abwasserverband Talaue",
+   "ausgangssituation": [
+    "Die Kläranlage des Abwasserverbands Talaue misst den Füllstand von vier Becken mit hydrostatischen Füllstandssensoren. Jeder Sensor liefert ein Normsignal 4 bis 20 mA für den Messbereich 0 bis 6 m. Die Signale laufen über Zweileiter-Technik auf ein analoges Eingangsmodul der Steuerung (Eingangswiderstand 250 Ohm, Speisung 24 V DC)."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "tabelle",
+     "titel": "Rohwerte am Eingangsmodul nach dem Gewitter",
+     "spalten": [
+      "Messstelle",
+      "Becken",
+      "Strom am Eingang"
+     ],
+     "zeilen": [
+      [
+       "LT101",
+       "Vorklärung",
+       "12,00 mA"
+      ],
+      [
+       "LT102",
+       "Belebung 1",
+       "0,00 mA"
+      ],
+      [
+       "LT103",
+       "Belebung 2",
+       "3,40 mA"
+      ],
+      [
+       "LT104",
+       "Nachklärung",
+       "16,80 mA"
+      ]
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "Füllstandsmessung nach einem Gewitter",
+    "punkte": 24,
+    "einleitung": [
+     "Nach einem Gewitter zeigt das Leitsystem bei zwei Becken unsinnige Werte. Sie lesen die Rohwerte direkt am Eingangsmodul aus (Anlage 1).",
+     "Im Projekt gilt: Ströme unter 3,6 mA oder über 21 mA sind als Fehler zu werten, nicht als Messwert."
+    ],
+    "teile": [
+     {
+      "nr": "aa",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie den Füllstand für LT101."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "m",
+       "ergebnis": 3.0,
+       "toleranz": 0.01,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "(12,00 − 4) / 16 · 6 m = 3,00 m"
+      ],
+      "hinweise": [
+       {
+        "text": "Formel (I − 4 mA) / 16 mA · 6 m angesetzt",
+        "punkte": 1
+       }
+      ],
+      "anlagen": [
+       "1"
+      ]
+     },
+     {
+      "nr": "ab",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie den Füllstand für LT104."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "m",
+       "ergebnis": 4.8,
+       "toleranz": 0.01,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "(16,80 − 4) / 16 · 6 m = 4,80 m"
+      ],
+      "hinweise": [
+       {
+        "text": "Formel richtig angewendet",
+        "punkte": 1
+       }
+      ],
+      "anlagen": [
+       "1"
+      ]
+     },
+     {
+      "nr": "ac",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Spannung am 250-Ohm-Eingang bei LT101."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "V",
+       "ergebnis": 3.0,
+       "toleranz": 0.01,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "U = 250 Ω · 0,012 A = 3,00 V"
+      ],
+      "hinweise": [
+       {
+        "text": "U = R · I mit I in Ampere",
+        "punkte": 1
+       }
+      ],
+      "anlagen": [
+       "1"
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "ergaenzen",
+      "text": [
+       "Bewerten Sie die Werte von LT102 und LT103. Ergänzen Sie die Tabelle."
+      ],
+      "punkte": 4,
+      "antwort": {
+       "form": "tabelle",
+       "spalten": [
+        "Messstelle",
+        "Bewertung"
+       ],
+       "zeilen": [
+        [
+         "LT102 (0,00 mA)",
+         {
+          "loesung": [
+           "Drahtbruch",
+           "Leitung unterbrochen",
+           "Stromkreis unterbrochen",
+           "keine Speisung"
+          ],
+          "punkte": 2
+         }
+        ],
+        [
+         "LT103 (3,40 mA)",
+         {
+          "loesung": [
+           "Sensorfehler",
+           "Fehlerstrom",
+           "Messumformer defekt",
+           "Fehler unter 3,6 mA"
+          ],
+          "punkte": 2
+         }
+        ]
+       ]
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "LT102: 0 mA, der Stromkreis ist unterbrochen (Drahtbruch, gelöste Klemme, Sicherung, fehlende Speisung).",
+       "LT103: unter 3,6 mA, als Sensorfehler zu werten (z. B. Messumformer durch Überspannung beschädigt)."
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie, welchen Füllstand eine Steuerung ohne Fehlerprüfung für LT103 anzeigen würde."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "m",
+       "ergebnis": -0.23,
+       "toleranz": 0.01,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "(3,40 − 4) / 16 · 6 m = −0,225 m ≈ −0,23 m, ein physikalisch unmöglicher Wert"
+      ],
+      "hinweise": [
+       {
+        "text": "Formel mit 3,40 mA angesetzt",
+        "punkte": 1
+       },
+       {
+        "text": "negatives Ergebnis als unmöglich erkannt",
+        "punkte": 1
+       }
+      ],
+      "anlagen": [
+       "1"
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie, warum das Normsignal mit 4 mA beginnt."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Live Zero: ein leeres Becken (0 m = 4 mA) ist eindeutig von einem Drahtbruch (0 mA) zu unterscheiden, und der Sensor wird im Zweileiterbetrieb aus der Schleife versorgt."
+      ],
+      "hinweise": [
+       {
+        "text": "leeres Becken von Drahtbruch unterscheidbar",
+        "punkte": 2
+       },
+       {
+        "text": "Versorgung des Sensors aus der Schleife",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie drei Schritte, mit denen Sie die Ursache bei LT102 systematisch eingrenzen."
+      ],
+      "punkte": 6,
+      "angaben": 3,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 7
+      },
+      "loesung": [
+       "Am Leitsystem prüfen, ob nur dieser Kanal betroffen ist und ob das Modul Drahtbruch meldet.",
+       "Speisespannung 24 V DC am Klemmenpunkt messen.",
+       "Schleifenstrom erst am Modul, dann am Sensor messen und so die Leitung eingrenzen; Leitung spannungsfrei auf Durchgang prüfen, Klemmenkasten auf Feuchtigkeit und Brandspuren untersuchen."
+      ],
+      "hinweise": [
+       {
+        "text": "erster Schritt beschrieben",
+        "punkte": 2
+       },
+       {
+        "text": "zweiter Schritt beschrieben",
+        "punkte": 2
+       },
+       {
+        "text": "dritter Schritt beschrieben",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "f",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie zwei Angaben, die Sie in der Störungsdokumentation festhalten."
+      ],
+      "punkte": 2,
+      "angaben": 2,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "Datum und Uhrzeit",
+       "Messstelle",
+       "Fehlerbild mit Messwerten",
+       "gefundene Ursache",
+       "getauschte Teile mit Seriennummer",
+       "Ergebnis der Nachmessung",
+       "Name der ausführenden Person"
+      ]
+     }
+    ]
+   }
+  }
+ ]
+}

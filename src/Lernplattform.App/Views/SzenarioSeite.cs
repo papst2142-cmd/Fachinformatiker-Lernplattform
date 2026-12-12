@@ -84,6 +84,9 @@ public sealed class SzenarioSeite : UserControl
 
     internal ListenTeil Liste => _liste;
 
+    /// <summary>Start-Test (U525 Schritt 7): die Sicht bietet keine Eintraege an, die Liste wurde nie gebaut.</summary>
+    internal bool OhneListe => _liste is null;
+
     private async Task LadenAsync()
     {
         try

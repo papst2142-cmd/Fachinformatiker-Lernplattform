@@ -38,6 +38,95 @@ public static class AlteKlausur
         {
             Klausur.Abgeben(zustand, Klausur.Sekunden(jetzt), zone);       // Dauer festhalten wie bei der Abgabe
         }
-        return Abschluss.Abschliessen(inhalte, schreiber, ablage, zustand, neueKennung, abgebrochen: true);
+        // U525 (Weisung UP-18 Frage 3 = a): eine inzwischen entfernte Aufgabe zaehlt mit 0 Punkten (heute: Bewertung wirft, der Lauf
+        // bliebe fuer immer stehen); ohne entfernte Aufgabe genau wie bisher
+        var ergebnis = Entfernte(inhalte, zustand) is { Count: > 0 } entfernt ? OhneEntfernte(inhalte, zustand, entfernt) : null;
+        return Abschluss.Abschliessen(inhalte, schreiber, ablage, zustand, neueKennung, abgebrochen: true, ergebnis);
+    }
+
+    /// <summary>Datenfeld einer entfernten Aufgabe im Eintrag ("aufgaben"[n]["entfernt"] = true).</summary>
+    public const string EntferntFeld = "entfernt";
+
+    /// <summary>
+    /// U525: Nummern der Aufgaben eines Laufs, die es in den heutigen Inhalten nicht mehr gibt (Stelle fehlt oder Eintrag ohne
+    /// Aufgabenteile, z. B. Platzhalter "entfernt"); WiSo-Laeufe haben keine solchen Aufgaben.
+    /// </summary>
+    public static List<int> Entfernte(KlausurInhalte inhalte, JsonObject zustand)
+    {
+        var entfernt = new List<int>();
+        if (Json.Text(zustand["art"]) == Klausur.Wiso || zustand["aufgaben"] is not JsonArray liste)
+        {
+            return entfernt;
+        }
+        for (var nummer = 0; nummer < liste.Count; nummer++)
+        {
+            try
+            {
+                if (Klausur.Details(inhalte, zustand, nummer) is null)
+                {
+                    entfernt.Add(nummer);
+                }
+            }
+            catch (IndexOutOfRangeException)
+            {
+                entfernt.Add(nummer);
+            }
+        }
+        return entfernt;
+    }
+
+    /// <summary>
+    /// Ergebnis eines Laufs mit entfernten Aufgaben: die uebrigen Aufgaben wie bisher (<see cref="Bewertung.Auswerten"/> auf einer
+    /// Kopie ohne die entfernten, Punkte-Schluessel neu nummeriert), jede entfernte Aufgabe steht an ihrer Stelle mit 0 von 0 Punkten
+    /// und "entfernt": true. Der gespeicherte Lauf bleibt unveraendert.
+    /// </summary>
+    private static KlausurErgebnis OhneEntfernte(KlausurInhalte inhalte, JsonObject zustand, List<int> entfernt)
+    {
+        var kopie = zustand.DeepClone().AsObject();
+        var liste = (JsonArray)zustand["aufgaben"]!;
+        var aufgaben = new JsonArray();
+        var punkte = new JsonObject();
+        var alt = zustand["punkte"] as JsonObject;
+        var neueNummer = 0;
+        for (var nummer = 0; nummer < liste.Count; nummer++)
+        {
+            if (entfernt.Contains(nummer))
+            {
+                continue;
+            }
+            aufgaben.Add(liste[nummer]!.DeepClone());
+            foreach (var (schluessel, wert) in alt ?? [])
+            {
+                var teil = schluessel.Split('-');
+                if (teil.Length != 2 || !int.TryParse(teil[0], System.Globalization.NumberStyles.None, System.Globalization.CultureInfo.InvariantCulture, out _)
+                    || !int.TryParse(teil[1], System.Globalization.NumberStyles.None, System.Globalization.CultureInfo.InvariantCulture, out _))
+                {
+                    // P12-799 A3: nie still verlieren; der Lauf bleibt dann stehen (Beenden scheitert, naechster Start versucht es wieder)
+                    throw new InvalidDataException("Punkte-Schluessel " + schluessel + " hat nicht die Form <Aufgabe>-<Teil>");
+                }
+                if (teil[0] == nummer.ToString(System.Globalization.CultureInfo.InvariantCulture))
+                {
+                    punkte[neueNummer.ToString(System.Globalization.CultureInfo.InvariantCulture) + "-" + teil[1]] = wert?.DeepClone();
+                }
+            }
+            neueNummer++;
+        }
+        kopie["aufgaben"] = aufgaben;
+        if (alt is not null)
+        {
+            kopie["punkte"] = punkte;
+        }
+        var ergebnis = Bewertung.Auswerten(inhalte, kopie);
+        var zeilen = (List<object?>)ergebnis.Daten["aufgaben"]!;
+        foreach (var nummer in entfernt)
+        {
+            var aufgabe = (JsonObject)liste[nummer]!;
+            zeilen.Insert(nummer, new PyObjekt
+            {
+                { "quelle", Json.Wert(aufgabe["quelle"]) }, { "index", Json.Wert(aufgabe["index"]) },
+                { "titel", "" }, { "thema", "" }, { "punkte", 0L }, { "max", 0L }, { EntferntFeld, true },
+            });
+        }
+        return ergebnis;
     }
 }

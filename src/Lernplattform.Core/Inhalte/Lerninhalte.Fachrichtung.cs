@@ -171,6 +171,9 @@ public sealed partial class Lerninhalte
         {
             Einteilen(bisher, einteilung);
         }
+        // U525 (P12-819 Punkt 3, Plan U525-11 Schritt 4): ersetzte FISI-/AP1-Stellen der bisherigen Inhalte als "entfernt" (nach der
+        // Einteilung, die Platzhalter uebernehmen die Zugehoerigkeit); Bisher selbst (Spiel) bleibt ohne Marken
+        var entferntBisher = vorher?.EntferntBisher ?? EntferntBisherLaden(lernen(EntferntBisherDatei));
 
         var ausschluss = vorher?.Ausschluss ?? NurListen([.. lernen(AusschlussDatei) is { } aus ? AusschlussLaden(aus) : [], .. ordner.PaketAusschluss]);
         // Welle A 0.91.0: mit Fachrichtungs-Paketen oder Platzhaltern laufen alle Listen ueber die gemischten Eintraege
@@ -235,8 +238,8 @@ public sealed partial class Lerninhalte
             Quizfragen = [.. bisher.Quizfragen, .. neue[InhaltArt.Quizfrage]],
             AnzahlQuizfragenDatei = bisher.AnzahlQuizfragenDatei,
             QuizDatei = bisher.QuizDatei,
-            Ap2Szenarien = [.. bisher.Ap2Szenarien, .. neue[InhaltArt.Ap2Szenario]],
-            Ap1Szenarien = bisher.Ap1Szenarien,
+            Ap2Szenarien = [.. EntferntMarkieren(bisher.Ap2Szenarien, "szenarien_ap2", entferntBisher), .. neue[InhaltArt.Ap2Szenario]],
+            Ap1Szenarien = EntferntMarkieren(bisher.Ap1Szenarien, "szenarien_ap1", entferntBisher),
             Testprojekte = [.. bisher.Testprojekte, .. neue[InhaltArt.Testprojekt]],
             Themen = themen,
             ThemenReihenfolge = Reihenfolge(themen),
@@ -245,6 +248,7 @@ public sealed partial class Lerninhalte
             RahmenplanZuordnung = bisher.RahmenplanZuordnung,
             _bisher = bisher,
             Einteilung = einteilung,
+            EntferntBisher = entferntBisher,
             RahmenplanZusatz = vorher?.RahmenplanZusatz ?? (lernen(ZusatzDatei) is { } z ? LadeObjekt(_ => z, ZusatzDatei) : []),
             NeueThemen = neueThemen,
             Neue = neue,
@@ -435,6 +439,8 @@ public sealed partial class Lerninhalte
             NeueThemen = alle.NeueThemen,
             RahmenplanZusatz = alle.RahmenplanZusatz,
             NeueFachfragen = [.. alle.NeueFachfragen.Where(f => f.Zugehoerigkeit != fachrichtung)],
+            // U525: entfernt_bisher.json gehoert zur App (nicht zum Paket) und bleibt
+            EntferntBisher = alle.EntferntBisher,
         };
         return MitLernen(alle.Bisher, ordner, [.. geladen, fachrichtung], ohne);
     }
@@ -541,6 +547,7 @@ public sealed partial class Lerninhalte
             Neue = alle.Neue,
             Ausschluss = alle.Ausschluss,
             NeueFachfragen = alle.NeueFachfragen,
+            EntferntBisher = alle.EntferntBisher,
         };
     }
 

@@ -79,7 +79,7 @@ public class TabellenzeilenTests
     {
         var treffer = new Dictionary<string, int>(StringComparer.Ordinal);
         foreach (var datei in new[] { Path.Combine(Pfade.Inhalte, "szenarien_ap2.json"),
-            Path.Combine(Pfade.Wurzel, "inhalte_csharp", "lernen", "szenarien_ap2.json") })
+            U525Vorher.Datei })   // U525: Stand vor dem Einmischen (U525Vorher)
         {
             foreach (var eintrag in JsonNode.Parse(File.ReadAllBytes(datei))!.AsArray())
             {

@@ -32,6 +32,13 @@ public sealed record FachrichtungsInhalt(string Fachrichtung, long Stand,
     /// </summary>
     public Core.Spiel.FachrichtungsSpiel.Abschnitt? Spiel { get; init; }
 
+    /// <summary>
+    /// U525 (Plan U525-11 Schritt 1): die Teil-Dateien der Uebungsaufgaben 2026 dieser Fachrichtung aus <c>uebungen_2026.json</c>
+    /// (Teil, z. B. <c>ae_b1</c> -> Inhalt wie <c>inhalte_csharp/lernen/uebungsaufgaben_2026_ae_b1.json</c>), beim Lesen des Pakets
+    /// schon geprueft; leer = das Paket traegt keine. Die App laedt die Uebungsaufgaben von FIAE, FIDP, FIDV und FISI nur von hier.
+    /// </summary>
+    public IReadOnlyDictionary<string, byte[]> Uebungen { get; init; } = new Dictionary<string, byte[]>(StringComparer.Ordinal);
+
     /// <summary>Hoechste Stelle je Liste plus 1 (0 = leer); fuer den Hinweis nach einem Abgleich.</summary>
     public int Ende(string liste) => Listen.TryGetValue(liste, out var e) && e.Count > 0 ? e[^1].Stelle + 1 : 0;
 }
@@ -121,7 +128,8 @@ public static class FachrichtungsPaket
 
     /// <summary>
     /// Welle A 1.5.0 (Lauf 1193): wie <see cref="LesenOffen(IReadOnlyDictionary{string, byte[]}, string, long)"/>; ohne
-    /// <paramref name="mitLadepruefung"/> entfaellt nur die Ladepruefung der Saetze (Ergebnis gut). Nur fuer ein Paket, dessen
+    /// <paramref name="mitLadepruefung"/> entfaellt nur die Ladepruefung der Saetze und (U525 Schritt 7) der Übungsaufgaben in
+    /// <c>uebungen_2026.json</c> (Ergebnis gut). Nur fuer ein Paket, dessen
     /// Dateien (Pruefsummen) mit genau dieser App schon ganz geprueft und gut waren (<see cref="IPaketPruefMerker"/>).
     /// </summary>
     public static (FachrichtungsInhalt? Inhalt, string? Grund, Task<string?> Ladepruefung) LesenOffen(IReadOnlyDictionary<string, byte[]> dateien,
@@ -144,6 +152,19 @@ public static class FachrichtungsPaket
                     erster.StartsWith(vorsatz, StringComparison.Ordinal) ? erster[vorsatz.Length..] : erster), OhneGrund);
             }
             spielAbschnitt = abschnitt;
+        }
+        // U525 (Plan U525-11 Schritt 1): uebungen_2026.json (wahlweise) wird beim Lesen ganz geprueft (Aufbau, Teil passt zur
+        // Fachrichtung, Ladepruefung jeder Aufgabe, Kennungen einmalig); ein Fehler macht das ganze Paket ungueltig, nie still weg.
+        // U525 Schritt 7: ohne mitLadepruefung (Paket mit diesen Pruefsummen schon ganz gut) wie bei den Saetzen nur der Aufbau
+        IReadOnlyDictionary<string, byte[]> uebungen = new Dictionary<string, byte[]>(StringComparer.Ordinal);
+        if (dateien.TryGetValue(Pruefung.Echt.Uebung2026.PaketDatei, out var uebungDatei))
+        {
+            var (teile, uebungGrund) = Pruefung.Echt.Uebung2026.PaketLesen(uebungDatei, fachrichtung, mitLadepruefung);
+            if (uebungGrund is not null)
+            {
+                return (null, PaketTexte.Format(PaketTexte.LernenAufbau, Pruefung.Echt.Uebung2026.PaketDatei, uebungGrund), OhneGrund);
+            }
+            uebungen = teile;
         }
         // Welle A 1.5.0 (Weisung P12-358): FIAE, FIDP und FIDV kommen beim Start nur noch aus den Paketen; die Saetze (Aufbau, danach
         // die Ladepruefung) werden darum neben der grossen Datei lernen.json gelesen, nicht danach. Die Reihenfolge der Gruende
@@ -259,6 +280,7 @@ public static class FachrichtungsPaket
                 Groesse = lernen.LongLength + saetze.LongLength,
                 Bisher = bisher,
                 Spiel = spielAbschnitt,
+                Uebungen = uebungen,
             }, null, ladepruefung!);
         }
         catch (Exception x) when (x is JsonException or InvalidOperationException or FormatException)
