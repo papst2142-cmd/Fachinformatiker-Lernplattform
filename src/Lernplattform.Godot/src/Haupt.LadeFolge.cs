@@ -92,7 +92,37 @@ public partial class Haupt
         GD.Print(string.Create(inv, $"LADEBILD nr={_ladeBildNr} gezeichnet={Engine.GetFramesDrawn()} abstand_ms={abstand} uhr={DateTime.UtcNow:HH:mm:ss.fff} ")
             + string.Create(inv, $"zustand={(_ladeName.Length > 0 ? _ladeName : "-")} startbild={(_startbild is null ? "nein" : _startbild.Visible ? "ja" : "unsichtbar")} ")
             + string.Create(inv, $"deckkraft={(grund is null ? -1 : grund.Modulate.A):0.00} grund={(grund is null ? "-" : $"{grund.Size.X:0}x{grund.Size.Y:0}")} ")
-            + string.Create(inv, $"fenster={DisplayServer.WindowGetSize().X}x{DisplayServer.WindowGetSize().Y} sicht={GetViewport().GetVisibleRect().Size.X:0}x{GetViewport().GetVisibleRect().Size.Y:0}"));
+            + string.Create(inv, $"fenster={DisplayServer.WindowGetSize().X}x{DisplayServer.WindowGetSize().Y} sicht={GetViewport().GetVisibleRect().Size.X:0}x{GetViewport().GetVisibleRect().Size.Y:0}")
+            + LadeBildPunkte());
+    }
+
+    /// <summary>A 1.59.1 (P12-875): bei einzelnen Bildern die Farbe des zuletzt gezeichneten Bilds der Engine (Ecke, Mitte):
+    /// zeigt, ob das Startbild im Bild der Engine steht, auch wenn die Aufnahme des Geraets es nicht zeigt.</summary>
+    private string LadeBildPunkte()
+    {
+        if (_ladeBildNr is not (10 or 30) && !(_ladeFertigBild > 0 && _ladeBildNr == _ladeFertigBild + 25))
+        {
+            return "";
+        }
+        try
+        {
+            var bild = GetViewport().GetTexture().GetImage();
+            if (bild is null || bild.GetWidth() < 4)
+            {
+                return " punkte=leer";
+            }
+            string P(int x, int y)
+            {
+                var c = bild.GetPixel(x, y);
+                return $"{(int)(c.R * 255)},{(int)(c.G * 255)},{(int)(c.B * 255)}";
+            }
+            int w = bild.GetWidth(), h = bild.GetHeight();
+            return $" punkte={w}x{h} ecke={P(2, 2)} rand={P(w / 2, 2)} mitte={P(w / 2, h / 2)} unten={P(w / 2, h - 3)}";
+        }
+        catch (Exception f)
+        {
+            return " punkte=fehler " + f.GetType().Name;
+        }
     }
 
     private int _ladeFertigBild;
