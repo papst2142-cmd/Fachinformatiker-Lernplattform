@@ -366,7 +366,7 @@ public sealed partial class Innenraum
                 Kartons(r, b, tt, !KartonsAltFuerTests.Value && TischDarueber(x, z, w, t));
                 break;
             case "bett":
-                Modell(r, b >= 2.4f ? "bedDouble" : "bedSingle", 0, 0, b, tt, 0.55f * M, 0, Farben.Holz);
+                Modell(r, b >= BettMasse.DoppelAb ? "bedDouble" : "bedSingle", 0, 0, b, tt, 0.55f * M, 0, Farben.Holz);
                 break;
             case "matratze":
                 Modell(r, "bedSingle", 0, 0, b, tt, 0.3f * M, 0, Farben.Weiss);

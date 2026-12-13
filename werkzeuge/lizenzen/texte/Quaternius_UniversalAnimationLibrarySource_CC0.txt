@@ -1,0 +1,14 @@
+Quelle: License.txt aus "Universal.Animation.Library.Source.zip" (SHA-256 der ZIP 28f7528643b945fc8e95362da16ee2218e82b1f4735460e707918047ed868ed5), Source-Fassung von Nico gekauft (Weisung P12-839), liegt nur am Release-Entwurf "ual1-source" auf Fi-Austausch; ausgeliefert werden nur die ausgewaehlten Bewegungen in figuren/bewegungen.glb (Weisung P12-861).
+
+-------------------------------------------------------
+License:
+CC0 1.0 Universal (CC0 1.0) 
+Public Domain Dedication
+https://creativecommons.org/publicdomain/zero/1.0/
+
+------------------------------------------------------
+Models by @Quaternius
+Consider supporting me on Patreon!
+
+https://www.patreon.com/quaternius
+

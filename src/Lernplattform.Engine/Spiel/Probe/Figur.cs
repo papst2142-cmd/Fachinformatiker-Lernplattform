@@ -355,7 +355,8 @@ public static class Figur
         var beine = kleid is not null ? Probe.Netz.Farbe(kleid.Farbe) : (Vector3?)null;
         var kurzeBeine = kleid is not null || hose is { Form: "kurz" };
         var haut = Probe.Netz.Farbe(Haut[Py.Str(a["haut"])]);
-        var haar = Probe.Netz.Farbe(Haare[Py.Str(a["haarfarbe"])]);
+        // A 1.62.0 (Weisung P12-877): freie Haarfarbe "#rrggbb" (Schluessel "haarton", nur C#), sonst die Farbe der Wahl
+        var haar = Probe.Netz.Farbe(a["haarton"] is string frei && frei.Length == 7 && frei[0] == '#' ? frei : Haare[Py.Str(a["haarfarbe"])]);
         var groesse = gm.Max.Y - gm.Min.Y;
         var s = hoehe / groesse;
         var mitte = (gm.Min + gm.Max) / 2;

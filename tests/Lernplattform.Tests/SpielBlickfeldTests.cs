@@ -216,7 +216,11 @@ public class SpielBlickfeldTests
             }
         }
         var laden = Innenraum.Bauen("geschaeft:moebelhaus", stand, SpielInnenraumTests.Innenraeume.Value, bib)!;
-        Assert.Equal(Py.Pruefsumme(SpielDaten.Objekt(SpielInnenraumTests.InnenraeumeAlt.Value["moebelhaus"])["gebaeude"]),
+        // die breiten Grundrisse aendern den Laden nicht; seit A 1.62.0 (P12-883/884) nur die zwei Betten der Ausstellung
+        var nurBetten = GrundrisseBreit.Einsetzen(SpielInnenraumTests.InnenraeumeAlt.Value, GrundrisseBreit.Innenraeume, BettMasseTests.Daten.Value);
+        Assert.Equal(Py.Pruefsumme(SpielDaten.Objekt(nurBetten["moebelhaus"])["gebaeude"]),
+            Py.Pruefsumme(SpielDaten.Objekt(SpielInnenraumTests.Innenraeume.Value["moebelhaus"])["gebaeude"]));
+        Assert.NotEqual(Py.Pruefsumme(SpielDaten.Objekt(SpielInnenraumTests.InnenraeumeAlt.Value["moebelhaus"])["gebaeude"]),
             Py.Pruefsumme(SpielDaten.Objekt(SpielInnenraumTests.Innenraeume.Value["moebelhaus"])["gebaeude"]));
         Assert.Equal(4.0, Py.F(SpielDaten.Objekt(laden.Gebaeude["flur"])["h"]), 6);
     }

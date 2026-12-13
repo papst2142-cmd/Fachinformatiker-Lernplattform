@@ -81,10 +81,10 @@ public sealed class IchSicht
         if (s.ImInnenraum && s.Innen is { } innen)
         {
             var p = AugeDrinnen(innen, s.FigurX, s.FigurZ, grad);
-            return new Vector3(p.X, Innenraum.FigurHoehe * anteil, p.Y);
+            return new Vector3(p.X, Innenraum.FigurHoehe * s.GroesseFaktor * anteil, p.Y);
         }
         var boden = MathF.Max(StadtSzene.Hoehe.Figur, s.Szene.BodenHoehe(s.FigurX, s.FigurZ));
-        return new Vector3(s.FigurX, boden + (Figur.StadtHoehe * anteil), s.FigurZ) + (vor * Figur.StadtHoehe);
+        return new Vector3(s.FigurX, boden + (Figur.StadtHoehe * s.GroesseFaktor * anteil), s.FigurZ) + (vor * Figur.StadtHoehe);
     }
 
     /// <summary>

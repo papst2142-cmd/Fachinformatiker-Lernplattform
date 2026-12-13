@@ -204,8 +204,11 @@ public sealed class GodotTeilTests
         Assert.Equal(Lernplattform.Core.Spiel.IchSicht.AugeAnteil * Kapsel.Hoehe, Kapsel.AugeY);
         Assert.InRange(Kapsel.AugeY, Kapsel.MitteY, Kapsel.Hoehe - Kapsel.Radius);
         var haupt = File.ReadAllText(Path.Combine(Pfade.Wurzel, "src", "Lernplattform.Godot", "src", "Haupt.cs"));
-        Assert.Contains("new CapsuleMesh { Radius = Kapsel.Radius, Height = Kapsel.Hoehe }", haupt);
-        Assert.Contains("new Vector3(0, Kapsel.MitteY, 0)", haupt);
-        Assert.DoesNotContain("Height = 0.36f", haupt);
+        // A 1.62.0 (Weisung P12-861 E2): statt der Kapsel steht die 3D-Spielfigur in der Stadt (Masse der Kapsel bleiben fuer Kamera,
+        // Wege und Ich-Sicht); keine Kapsel mehr im Bild, die Figur folgt je Bild dem Kern
+        Assert.DoesNotContain("CapsuleMesh", haupt);
+        Assert.Contains("SpielfigurTakt(", haupt);
+        var figur = File.ReadAllText(Path.Combine(Pfade.Wurzel, "src", "Lernplattform.Godot", "src", "Haupt.Spielfigur.cs"));
+        Assert.Contains("new Spielfigur(aussehen)", figur);
     }
 }

@@ -19,7 +19,7 @@ public class WerkzeugGleichSpielTests
 
     private static Spieldaten D => Daten.Spiel;
 
-    private static GrundrisseBreit.Daten Breit => GrundrisseBreit.Lesen(Daten.Lesen(GrundrisseBreit.Datei));
+    private static GrundrisseBreit.Daten Breit => GrundrisseBreit.Lesen(Daten.Lesen);
 
     /// <summary>Inhalt und Innenraeume, wie das Spiel sie laedt (SpielStart: Inhalt mit Moebeln, aktive Fassung, breite Grundrisse).</summary>
     private static readonly Lazy<(PyObjekt Inhalt, PyObjekt Innen)> Spiel = new(() =>

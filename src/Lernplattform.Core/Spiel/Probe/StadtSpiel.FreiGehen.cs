@@ -188,7 +188,7 @@ public sealed partial class StadtSpiel
             }
             return _freiBewegt;
         }
-        var schritt = Steuerung.Schritt(vonX, vonZ, rx, rz, Math.Max(0, sekunden) * Tempo * HaltungTempo(haltung),
+        var schritt = Steuerung.Schritt(vonX, vonZ, rx, rz, Math.Max(0, sekunden) * Tempo * TempoFaktor * HaltungTempo(haltung),
             (x, z) => Frei(x, z, vonX, vonZ) && (haltung == Koerperhaltung.Stehen || KoerperFreiBei((float)x, (float)z, richtung, haltung)),
             _steuerung, draussen ? Szene.AnUebergang : null);
         ZuletztAngestossen = schritt.Angestossen;

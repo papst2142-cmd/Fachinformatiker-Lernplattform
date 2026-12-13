@@ -35,7 +35,7 @@ public static class SpielGrundlage
     }
 
     /// <summary>Die breiten Grundrisse als Daten (wie <c>SpielStart.Breit</c>).</summary>
-    public static GrundrisseBreit.Daten Breit(Func<string, byte[]?> lesen) => GrundrisseBreit.Lesen(lesen(GrundrisseBreit.Datei));
+    public static GrundrisseBreit.Daten Breit(Func<string, byte[]?> lesen) => GrundrisseBreit.Lesen(lesen);
 
     /// <summary>
     /// Die geltende Stadt-Fassung (aktiv.json) mit breiten Grundrissen und geaenderten Raeumen (wie <c>SpielStart.Fassung</c>,

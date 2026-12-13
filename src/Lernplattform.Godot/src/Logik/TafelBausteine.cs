@@ -249,6 +249,31 @@ public sealed class Karte : Border
     public override IEnumerable<Control> Kinder => Aktion is null ? base.Kinder : [Aktion, .. base.Kinder];
 }
 
+/// <summary>
+/// Schieber (A 1.62.0, P12-881 Fund 4): ganze Zahl <see cref="Min"/>..<see cref="Max"/> in Stufen zu 1, die Spur zeigt die Farben
+/// <see cref="Spur"/> von links nach rechts. Loslassen (oder Tippen auf die Spur) meldet den Wert ueber <see cref="Setzen"/>.
+/// </summary>
+public sealed class Schieber : Control
+{
+    public int Min { get; set; }
+
+    public int Max { get; set; } = 100;
+
+    public int Wert { get; set; }
+
+    /// <summary>Farben der Spur gleichmaessig von <see cref="Min"/> bis <see cref="Max"/>.</summary>
+    public IReadOnlyList<string> Spur { get; set; } = [];
+
+    public Action<int>? Geaendert { get; set; }
+
+    /// <summary>Wert setzen wie ein Zug am Schieber (begrenzt, meldet <see cref="Geaendert"/>).</summary>
+    public void Setzen(int wert)
+    {
+        Wert = Math.Clamp(wert, Min, Max);
+        Geaendert?.Invoke(Wert);
+    }
+}
+
 /// <summary>ui.entry: einzeiliges Eingabefeld mit Hinweis.</summary>
 public sealed class TextBox : Control
 {
@@ -358,6 +383,17 @@ public sealed class Formen(IReadOnlyList<PyObjekt> formen, double w, double h, d
 
 /// <summary>avatar(): die Spielfigur im Kreis (SpielBilder.Avatar).</summary>
 public sealed class Avatar(PyObjekt? aussehen, double groesse = 96) : Control
+{
+    public PyObjekt? Aussehen { get; } = aussehen;
+
+    public double Groesse { get; } = groesse;
+}
+
+/// <summary>
+/// A 1.62.0 (P12-861 E2): die Spielfigur als drehendes 3D-Modell (Koerper, Kleidung, Frisur, Farben) in der Figur-Anlage und im
+/// Kleiderschrank; der Godot-Teil zeichnet sie (<c>FigurDrehGodot</c>). <paramref name="groesse"/> = Hoehe in Tafel-Punkten.
+/// </summary>
+public sealed class FigurDreh(PyObjekt? aussehen, double groesse = 260) : Control
 {
     public PyObjekt? Aussehen { get; } = aussehen;
 
