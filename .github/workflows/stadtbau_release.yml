@@ -71,8 +71,8 @@ jobs:
           echo "anzeige=$(grep -m1 '^ANZEIGE=' kennzahlen.txt | cut -d= -f2-)" >> "$GITHUB_OUTPUT"
       # Weisung P12-20: Merge-Nachweis ist der volle Lauf ODER der gruene Lauf werkzeug (Waechter nur_werkzeug.py) auf
       # demselben Commit; urteil.py selbsttest prueft beide Listen gegen ci.yml. Seit Weisung P12-835 A zaehlen hier die Jobs
-      # "werkzeug (...)" voll (25 bzw. 6 Jobs, kein Schalter OHNE_WERKZEUG_JOBS); fuer die Lernplattform zaehlen sie nicht.
-      - name: Voller CI-Lauf 25/25 oder Lauf werkzeug 6/6 auf diesem Commit oder mit gleichem Tree
+      # "werkzeug (...)" voll (seit A 1.63.0 23 bzw. 6 Jobs, kein Schalter OHNE_WERKZEUG_JOBS); fuer die Lernplattform zaehlen sie nicht.
+      - name: Voller CI-Lauf 23/23 oder Lauf werkzeug 6/6 auf diesem Commit oder mit gleichem Tree
         id: lauf
         env:
           GH_TOKEN: ${{ github.token }}
@@ -84,8 +84,8 @@ jobs:
           pakete (win-x64)
           release (Entwuerfe zusammenstellen)
           tests (macos-15, Einzeltests und Lernteil)
-          tests (macos-15, Spiel und Metal)
-          tests (macos-15-intel, Einzeltests und Spiel)
+          tests (macos-15, Metal)
+          tests (macos-15-intel, Einzeltests)
           tests (macos-15-intel, Lernteil)
           tests (macos-15-intel, Metal)
           tests (ubuntu-latest, Einzeltests)
@@ -95,8 +95,6 @@ jobs:
           tests (windows-latest, Layout 150)
           tests (windows-latest, Lernteil und Spiel)
           werkzeug (android, APK und Update-Probe)
-          werkzeug (macos-15, Tests)
-          werkzeug (macos-15-intel, Tests)
           werkzeug (pakete win-x64)
           werkzeug (release, Entwurf zusammenstellen)
           werkzeug (ubuntu-latest, Tests und Start-Test)

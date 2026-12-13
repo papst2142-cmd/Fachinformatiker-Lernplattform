@@ -325,8 +325,9 @@ def selbsttest():
         wvoll = soll_werkzeug_liste(name="soll")
         if not wliste or len(wliste) != 6 or not wvoll or not set(wliste) < set(wvoll):
             melde("Liste soll_werkzeug in stadtbau_release.yml nicht 6 Jobs aus der vollen Liste (%s)" % (len(wliste) if wliste else "keine"))
-        if not wvoll or len(wvoll) != 25 or sorted(n for n in wvoll if not n.startswith(WERKZEUG_JOB)) != (soll_liste() or []):
-            melde("Liste soll in stadtbau_release.yml nicht 25 Jobs = Lernplattform + 7 Werkzeug-Jobs (%s)" % (len(wvoll) if wvoll else "keine"))
+        # A 1.63.0 (Weisung P12-901): ohne die zwei Werkzeug-Tests am Mac 23 = 18 + 5
+        if not wvoll or len(wvoll) != 23 or sorted(n for n in wvoll if not n.startswith(WERKZEUG_JOB)) != (soll_liste() or []):
+            melde("Liste soll in stadtbau_release.yml nicht 23 Jobs = Lernplattform + 5 Werkzeug-Jobs (%s)" % (len(wvoll) if wvoll else "keine"))
     print("Selbsttest tor_gleich (ein Lauf statt zwei, P12-835 A ohne Werkzeug-Jobs): %d Lauf-Faelle, 5 Baum-Faelle, 4 Werkzeug-Faelle, %s" % (len(faelle), "rot" if rot else "gruen"))
     return rot
 
