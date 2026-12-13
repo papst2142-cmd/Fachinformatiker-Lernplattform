@@ -19,8 +19,12 @@ namespace Lernplattform.GodotTeil;
 /// </summary>
 public static class FigurGang
 {
-    /// <summary>Hoechsttempo der Figur in m/s (B2P-31 F1 = a).</summary>
-    public const float HoechstMs = 3.0f;
+    /// <summary>
+    /// Hoechsttempo der Figur in m/s = Jogg-Tempo (Stick ganz, Umschalttaste, angetippte Wege). A 1.63.0: 6,0 m/s (Weisung
+    /// P12-904/905, Nico 13.12.2026 "doppelt", vorlaeufig bis zu seinem naechsten Test; bis A 1.62.0 3,0 m/s, B2P-31 F1 = a).
+    /// EINZIGE Stelle des Jogg-Tempos: Beine (<see cref="Mischung"/>), Wege und Kamera folgen diesem Wert.
+    /// </summary>
+    public const float HoechstMs = 6.0f;
 
     /// <summary>So schnell aendert die Figur ihr Tempo (m/s je Sekunde): von Gehen auf Joggen in rund einer halben Sekunde.</summary>
     public const float Beschleunigung = 4f;
@@ -72,16 +76,33 @@ public static class FigurGang
     public static double WegFaktor(bool innen) => Faktor(HoechstMs, innen);
 
     /// <summary>
-    /// Anteil Joggen im Hoechsttempo (Weisung P12-885, Nico B2P-34a F1 = b: „ruhiger Laufschritt“): bei 3,0 m/s 60 % Joggen und
-    /// 40 % Gehen gemischt; das Tempo bleibt 3,0 m/s (die Schrittlaenge der Mischung bestimmt die Schrittfolge).
+    /// Ruhiger Laufschritt (Weisung P12-885, Nico B2P-34a F1 = b): bei <see cref="RuhigMs"/> 60 % Joggen und 40 % Gehen gemischt.
+    /// Seit A 1.63.0 die halbe Stick-Stellung, nicht mehr das Hoechsttempo.
     /// </summary>
-    public const float JoggenImHoechsttempo = 0.6f;
+    public const float RuhigMs = 3.0f, RuhigMischung = 0.6f;
 
     /// <summary>
-    /// Mischung Gehen (0) bis Joggen (1) zum Tempo <paramref name="ms"/>: bis zum Gehtempo Gehen, darueber stufenlos bis
-    /// <see cref="JoggenImHoechsttempo"/> im Hoechsttempo (und darueber).
+    /// Mischung der Beine zum Tempo <paramref name="ms"/> (A 1.63.0, P12-902 Punkt 2b): 0 = Gehen, 1 = Joggen, 2 = Rennen
+    /// (<c>Sprint_Loop</c>, B2P-39 Frage 3 a). Stufenlos zwischen festen Punkten: Gehtempo -> 0, <see cref="RuhigMs"/> ->
+    /// <see cref="RuhigMischung"/>, eigenes Tempo des Joggens <paramref name="joggMs"/> -> 1, eigenes Tempo des Rennens
+    /// <paramref name="rennMs"/> -> 2 (darueber 2). So spielt jede Mischung nahe ihrem eigenen Takt, der Standfuss legt genau den
+    /// Weg zurueck (kein Rutschen), und die Beine folgen jedem Wert von <see cref="HoechstMs"/> ohne Umbau.
     /// </summary>
-    public static float Mischung(float ms, float gehMs) => Math.Clamp((ms - gehMs) / (HoechstMs - gehMs), 0f, 1f) * JoggenImHoechsttempo;
+    public static float Mischung(float ms, float gehMs, float joggMs, float rennMs)
+    {
+        (float V, float M)[] punkte = [(gehMs, 0f), (RuhigMs, RuhigMischung), (Math.Max(joggMs, RuhigMs + 0.01f), 1f), (Math.Max(rennMs, Math.Max(joggMs, RuhigMs + 0.01f) + 0.01f), 2f)];
+        if (ms <= punkte[0].V) { return 0f; }
+        for (var i = 1; i < punkte.Length; i++)
+        {
+            if (ms <= punkte[i].V)
+            {
+                var (v0, m0) = punkte[i - 1];
+                var (v1, m1) = punkte[i];
+                return m0 + ((m1 - m0) * (ms - v0) / Math.Max(1e-4f, v1 - v0));
+            }
+        }
+        return 2f;
+    }
 }
 
 /// <summary>
@@ -97,6 +118,46 @@ public static class FigurWahl
     public static string? Frisur(PyObjekt? aussehen) => FigurTabelle.FrisurZu(Aussehen.Wert(Aussehen.Normalisieren(aussehen), "frisur"));
 
     public static bool Bart(PyObjekt? aussehen) => FigurTabelle.MitBart(Aussehen.Wert(Aussehen.Normalisieren(aussehen), "bart"));
+
+    /// <summary>
+    /// A 1.63.0 (Weisung P12-900 Punkt 2, Lenovo-Bericht A 1.62.0: 16-21 KB neuer Speicher je Bild, laufend Speicherbereinigung):
+    /// merkt sich den Schluessel zum zuletzt gesehenen Aussehen. Ist es dasselbe Objekt mit denselben Eintraegen (Schluessel und
+    /// Werte, ohne neuen Speicher verglichen), gilt der gemerkte Schluessel; sonst wird er neu gerechnet (auch wenn das Aussehen an
+    /// derselben Stelle geaendert wurde). Vorher rechnete die Spielfigur den Schluessel je Bild neu (rund 10 KB je Bild).
+    /// </summary>
+    public sealed class SchluesselMerker
+    {
+        private PyObjekt? _quelle;
+        private KeyValuePair<string, object?>[] _werte = [];
+        private string? _schluessel;
+
+        /// <summary>Wie oft wirklich gerechnet wurde (Tests).</summary>
+        public int Gerechnet { get; private set; }
+
+        public string Schluessel(PyObjekt? aussehen)
+        {
+            if (_schluessel is not null && ReferenceEquals(aussehen, _quelle) && Gleich(aussehen))
+            {
+                return _schluessel;
+            }
+            Gerechnet++;
+            _schluessel = FigurWahl.Schluessel(aussehen);
+            _quelle = aussehen;
+            _werte = aussehen?.ToArray() ?? [];
+            return _schluessel;
+        }
+
+        private bool Gleich(PyObjekt? a)
+        {
+            if (a is null) { return _werte.Length == 0; }
+            if (a.Count != _werte.Length) { return false; }
+            for (var i = 0; i < a.Count; i++)
+            {
+                if (!string.Equals(a[i].Key, _werte[i].Key, StringComparison.Ordinal) || !Equals(a[i].Value, _werte[i].Value)) { return false; }
+            }
+            return true;
+        }
+    }
 
     /// <summary>Muss der Spielstand noch "Mann oder Frau?" beantworten (B2P-30 F1 = a)?</summary>
     public static bool KoerperOffen(PyObjekt? aussehen) => Aussehen.Wert(Aussehen.Normalisieren(aussehen), "koerper") == "offen";

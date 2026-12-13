@@ -20,6 +20,7 @@ public partial class Haupt
     private bool _figurVorherInnen;
     private float _figurMs;
     private float _figurRichtung;
+    private readonly FigurWahl.SchluesselMerker _figurSchluessel = new();
 
     /// <summary>Aussehen der Figur: aus dem Spielstand, ohne Spielstand das Vorgabe-Aussehen.</summary>
     private PyObjekt? SpielfigurAussehen() => _kern?.Verwaltung.Ablauf?.Stand.Profil is { } p ? SpielDaten.Get(p, "aussehen") as PyObjekt : null;
@@ -57,7 +58,7 @@ public partial class Haupt
     private void SpielfigurTakt(float dt)
     {
         var aussehen = SpielfigurAussehen();
-        var schluessel = FigurWahl.Schluessel(aussehen);
+        var schluessel = _figurSchluessel.Schluessel(aussehen);
         if (_spielfigur is null || _spielfigur.Schluessel != schluessel)
         {
             if (_spielfigur is not null)

@@ -47,8 +47,8 @@ public class SollwerteTests
         // ohne inhalte/umbenennungen.json (23 Dateien unter inhalte/); seit Nr. 35 (G5b, A 1.50.0) die Datei der Fassung 3 (mit Licht),
         // seit Nr. 37 (A 1.51.0) die Datei der Fassung 4 (neues Licht), seit Nr. 38 die Datei der Fassung 5, seit Nr. 40 (A 1.56.1)
         // die Datei der Fassung 6 (Licht mit den kleineren Tuerplatten), seit Nr. 41 (A 1.58.0) die Datei der Fassung 7 (Uhr 13 je 105),
-        // seit Nr. 43 (A 1.62.0) die Datei der Fassung 8 (Uhr 65 je 144)
-        Assert.Equal(99, zeilen.Count);
+        // seit Nr. 43 (A 1.62.0) die Datei der Fassung 8 (Uhr 65 je 144), seit Nr. 45 (A 1.63.0) die Datei der Fassung 9 (Uhr 65 je 288)
+        Assert.Equal(100, zeilen.Count);
     }
 
     [Fact]

@@ -23,6 +23,23 @@ public partial class Haupt
     private int _gc0Vorher = -1, _gc1Vorher, _gc2Vorher;
     private long _bytesVorher;
 
+    private bool _ereignisIch, _ereignisDurchsicht, _ereignisInnen;
+
+    /// <summary>A 1.63.0 (P12-902 Punkt 3b): Ereignis mit der Zeit der Bildzeiten in den Bericht (vor dem ersten Bild: 0).</summary>
+    private void BerichtEreignis(string text) =>
+        _bildLog.Ereignis(_bildLogAb >= 0 ? (_uhr.Elapsed.TotalMilliseconds - _bildLogAb) / 1000.0 : 0, text);
+
+    /// <summary>Je Bild: Wechsel von Ich-Sicht, Durchsicht und Innenraum als Ereignis.</summary>
+    private void BerichtZustandEreignisse()
+    {
+        var ich = IchFigurNah() is not null;
+        if (ich != _ereignisIch) { _ereignisIch = ich; BerichtEreignis(ich ? "Ich-Sicht an" : "Ich-Sicht aus"); }
+        var durch = DurchsichtZahl > 0;
+        if (durch != _ereignisDurchsicht) { _ereignisDurchsicht = durch; BerichtEreignis(durch ? "Durchsicht an" : "Durchsicht aus"); }
+        var innen = _kern?.Spiel?.ImInnenraum == true;
+        if (innen != _ereignisInnen) { _ereignisInnen = innen; BerichtEreignis(innen ? "Innenraum betreten" : "Innenraum verlassen"); }
+    }
+
     /// <summary>Abschnitt mit Zeit ab Prozessstart merken (erstes Mal zaehlt).</summary>
     private void StartAbschnitt(string name) => _startZeiten.Merken(name, Time.GetTicksMsec());
 
@@ -46,6 +63,7 @@ public partial class Haupt
             _bildLogGeschrieben = jetztMs;
             return;
         }
+        BerichtZustandEreignisse();
         var hz = DisplayServer.ScreenGetRefreshRate();
         var takt = hz is > 1 and < 1000 ? 1000.0 / hz : 1000.0 / 60.0;
         _bildLog.Aufnehmen((jetztMs - _bildLogAb) / 1000.0, abstandMs, logikMs, cpuMs, gpuMs,

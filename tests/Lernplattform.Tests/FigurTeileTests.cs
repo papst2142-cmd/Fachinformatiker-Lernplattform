@@ -51,7 +51,10 @@ public class FigurTeileTests
                 Assert.True(File.Exists(Path.Combine(Ordner, "materialien", m.GetProperty("name").GetString() + ".tres")), d + " " + m);
             }
         }
-        foreach (var k in FigurTabelle.Kleidungen) { Assert.Contains($"Haut_{k}", Glb("koerper_mann.glb").GetProperty("nodes").EnumerateArray().Select(n => n.GetProperty("name").GetString())); }
+        foreach (var (ko, _) in FigurTabelle.Koerper)
+        {
+            foreach (var k in FigurTabelle.KleidungenVon(ko)) { Assert.Contains($"Haut_{k}", Glb($"koerper_{ko}.glb").GetProperty("nodes").EnumerateArray().Select(n => n.GetProperty("name").GetString())); }
+        }
     }
 
     [Fact]
@@ -96,7 +99,7 @@ public class FigurTeileTests
             Assert.True(ist == summen.GetProperty(d).GetString(), $"{d}: Bericht passt nicht zur Datei (Pruefung neu laufen lassen)");
         }
         var figuren = r.GetProperty("figuren").EnumerateArray().ToList();
-        Assert.Equal(FigurTabelle.Koerper.Length * FigurTabelle.Kleidungen.Length, figuren.Count);
+        Assert.Equal(FigurTabelle.Koerper.Sum(k => FigurTabelle.KleidungenVon(k.Item1).Count()), figuren.Count);
         foreach (var f in figuren)
         {
             var k = f.GetProperty("koerper").GetString()!;
@@ -119,6 +122,30 @@ public class FigurTeileTests
         var gegen = r.GetProperty("gegenprobe").EnumerateArray().ToList();
         Assert.Equal(FigurTabelle.Koerper.Length, gegen.Count);
         Assert.All(gegen, g => Assert.True(g.GetProperty("rot").GetInt32() > 0, "Gegenprobe nicht rot: Pruefung waere blind"));
+        // A 1.63.0 (P12-902 Punkt 2b): Beine passen zum Tempo bis zum Hoechsttempo, Gegenprobe alte Mischung im Takt rot
+        var gang = r.GetProperty("gang").EnumerateArray().ToList();
+        foreach (var (k, _) in FigurTabelle.Koerper)
+        {
+            var hoechst = gang.Single(x => x.GetProperty("koerper").GetString() == k && x.GetProperty("bewegung").GetString() == "hoechst");
+            Assert.Equal(FigurGang.HoechstMs, hoechst.GetProperty("ms").GetSingle(), 2);
+            Assert.InRange(hoechst.GetProperty("takt").GetSingle(), 0.7f, 1.35f);
+            var alt = gang.Single(x => x.GetProperty("koerper").GetString() == k && x.GetProperty("bewegung").GetString() == "gegenprobe_alt");
+            Assert.False(alt.GetProperty("takt").GetSingle() is >= 0.7f and <= 1.35f, k + ": Gegenprobe Gang nicht rot");
+        }
+        // A 1.63.0 (P12-897/899 Punkt 2): Nacken ohne dunkles Band in jeder Hemd-Kleidung (alle Bewegungen), Gegenprobe ohne Halshaut rot
+        var nacken = r.GetProperty("nacken").EnumerateArray().ToList();
+        foreach (var (k, _) in FigurTabelle.Koerper)
+        {
+            foreach (var kl in FigurTabelle.KleidungenVon(k).Where(x => !FigurTabelle.MitKapuze(x)))
+            {
+                var e = nacken.Single(x => x.GetProperty("koerper").GetString() == k && x.GetProperty("kleidung").GetString() == kl && !x.TryGetProperty("gegenprobe_ohne_halshaut", out _));
+                Assert.True(e.GetProperty("bilder").GetInt32() > 500, $"{k} {kl}: zu wenig Bilder");
+                // Pflicht sind die Hemd-Kleidungen der Kleidungswelle (P12-899 "am Hemd"); die alten stehen als Befund im Bericht
+                Assert.Equal(FigurTabelle.IstKw(kl), e.GetProperty("pflicht").GetBoolean());
+                if (FigurTabelle.IstKw(kl)) { Assert.Equal(0, e.GetProperty("rot").GetInt32()); }
+            }
+            Assert.Contains(nacken, x => x.GetProperty("koerper").GetString() == k && x.TryGetProperty("gegenprobe_ohne_halshaut", out _) && x.GetProperty("rot").GetInt32() > 0);
+        }
     }
 
     [Fact]

@@ -208,7 +208,7 @@ public static class FigurIchPruefung
         var zeilen = new List<string>();
         foreach (var (k, _) in FigurTabelle.Koerper)
         {
-            foreach (var kl in FigurTabelle.Kleidungen)
+            foreach (var kl in FigurTabelle.KleidungenVon(k))
             {
                 foreach (var fr in new[] { "lang", "zopf" })
                 {

@@ -859,6 +859,9 @@ public sealed class FigurBau
         // hoehere der beiden tiefsten Linien links und rechts (je bis Breit Spalten) - Scheitel und Hautkeil fallen weg, die
         // Haarlinie am Rand bleibt, wie sie ist
         const int Breit = 6;
+        // P12-906: so viele Zeilen (je 5 Grad, etwa 8 mm) weicht die Haarlinie an den Schlaefen nach oben zurueck
+        const float SchlaefeZurueck = 1.2f;
+        static float Glatt(float von, float bis, float x) { var t = Math.Clamp((x - von) / (bis - von), 0f, 1f); return t * t * (3f - (2f * t)); }
         var linie = new int[dp];
         for (var b = 0; b < dp; b++)
         {
@@ -919,19 +922,27 @@ public sealed class FigurBau
             var richtung = new Vector3(Mathf.Cos(phi), 0f, Mathf.Sin(phi));
             var vornW = richtung.Dot(new Vector3(vornL.X, 0f, vornL.Z).Normalized());
             // A 1.63.0 (P12-895 Fund 3, P12-897: natuerliche Stirn): vorn endet die Kappe an der vorderen Haarlinie der Frisur ohne
-            // Kapuze (Mittel der Spalten in der Stirnmitte), hoechstens zwei Zeilen ueber der Braue; zu den Schlaefen hin (60 bis 37
-            // Grad) gleitend zur Linie der Spalte. Vorher fuellte der Lueckenschluss die Stirn bis zur Braue (lange Frisuren haengen an
-            // den Schlaefen tief), dazu kam die Stirn-Verlaengerung bis zur Braue (P12-893), beides faellt so weg.
-            if (vornW > 0.6f && stirnLinie >= 0)
+            // Kapuze (Mittel der Spalten in der Stirnmitte), hoechstens zwei Zeilen ueber der Braue. Vorher fuellte der Lueckenschluss die
+            // Stirn bis zur Braue (lange Frisuren haengen an den Schlaefen tief), dazu kam die Stirn-Verlaengerung bis zur Braue (P12-893).
+            // P12-906 (Fund Haarlinie): die Linie ist eine Rundung statt einer waagerechten Kante mit Ecken an den Schlaefen: ab der
+            // Stirnmitte gleitend (smoothstep) bis zu SchlaefeZurueck Zeilen nach oben zurueck (bei 12 bis 42 Grad), danach gleitend
+            // (42 bis 78 Grad) zur Linie der Spalte; Grenze in Bruchteilen einer Zeile (weicher Rand im Feld), dazu eine kleine feste
+            // Welle je Spalte, damit der Rand nicht wie mit dem Lineal gezogen ist.
+            var grenzeF = (float)(tief + 1);
+            if (vornW > 0.2f && stirnLinie >= 0)
             {
                 var grenze = Math.Min(stirnLinie, braueVoll[b] < dt ? (int)braueVoll[b] - 2 : stirnLinie);
-                var g = vornW >= 0.8f ? grenze : grenze + (int)Mathf.Round((0.8f - vornW) / 0.2f * Math.Max(0, tief - grenze));
-                tief = Math.Min(tief, g);
+                var winkel = Mathf.RadToDeg(Mathf.Acos(Mathf.Clamp(vornW, -1f, 1f)));
+                var zurueck = SchlaefeZurueck * Glatt(12f, 42f, winkel);
+                var seite = Glatt(42f, 78f, winkel);
+                var welle = (0.22f * Mathf.Sin(b * 2.3f)) + (0.12f * Mathf.Sin(b * 5.1f));
+                var stirn = grenze + 1f - zurueck + welle;
+                grenzeF = Math.Min(tief + 1f, ((1f - seite) * stirn) + (seite * (tief + 1f)));
             }
-            for (var a = 0; a <= tief; a++)
+            for (var a = 0; a < dt && a < grenzeF; a++)
             {
                 var f = Fach(a, b);
-                if (rHaut[f] > 0f) { feld[f] = 1f; }
+                if (rHaut[f] > 0f) { feld[f] = Math.Clamp(grenzeF - a, 0f, 1f); }
             }
         }
         float Wert(Vector3 q)

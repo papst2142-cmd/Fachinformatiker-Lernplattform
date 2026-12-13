@@ -45,6 +45,37 @@ public sealed class GodotBildLog
         }
     }
 
+    /// <summary>
+    /// A 1.63.0 (Weisung P12-902 Punkt 3b): Ereignisse mit Zeit (Sekunden wie die Bildzeiten), damit langsame Bilder einer Handlung
+    /// zugeordnet werden: Handy auf/zu, Reiter (z. B. Karte), Ich-Sicht an/aus, Durchsicht an/aus, Innenraum betreten/verlassen.
+    /// Hoechstens <see cref="EreignisseMax"/> (die neuesten bleiben).
+    /// </summary>
+    public void Ereignis(double zeitS, string text)
+    {
+        _ereignisse.Add((zeitS, text));
+        if (_ereignisse.Count > EreignisseMax)
+        {
+            _ereignisse.RemoveAt(0);
+            _ereignisseWeg++;
+        }
+    }
+
+    public const int EreignisseMax = 400;
+    private readonly List<(double ZeitS, string Text)> _ereignisse = [];
+    private int _ereignisseWeg;
+
+    /// <summary>Zeile mit allen Ereignissen (null = keins), Zeit wie die Abschnitte (hh:mm:ss,z).</summary>
+    public string? EreignisZeile()
+    {
+        if (_ereignisse.Count == 0)
+        {
+            return null;
+        }
+        static string Uhr(double s) => TimeSpan.FromSeconds(s).ToString(@"hh\:mm\:ss\,f", CultureInfo.InvariantCulture);
+        return "Ereignisse (Zeit wie die Bildzeiten" + (_ereignisseWeg > 0 ? $", die ersten {_ereignisseWeg} weggelassen" : "") + "): "
+            + string.Join("; ", _ereignisse.Select(e => Uhr(e.ZeitS) + " " + e.Text));
+    }
+
     /// <summary>Zeile zum Messschalter (null = nie aus).</summary>
     public string? MessSchalterZeile()
     {
@@ -161,6 +192,10 @@ public sealed class GodotBildLog
         if (MessSchalterZeile() is { } m)
         {
             _zeiten.Probe.Add(m);
+        }
+        if (EreignisZeile() is { } e)
+        {
+            _zeiten.Probe.Add(e);
         }
         return _zeiten.Text();
     }

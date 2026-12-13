@@ -76,7 +76,7 @@ public static class FigurTabelle
     public static readonly string[] Bewegungen =
     [
         "Idle_Loop", "Idle_LookAround_Loop", "Idle_Talking_Loop",
-        "Walk_Loop", "Jog_Fwd_Loop",
+        "Walk_Loop", "Jog_Fwd_Loop", "Sprint_Loop",
         "Crouch_Idle_Loop", "Crouch_Fwd_Loop",
         "Jump_Start", "Jump_Loop", "Jump_Land",
         "Sitting_Enter", "Sitting_Idle_Loop", "Sitting_Talking_Loop", "Sitting_Exit",
@@ -210,6 +210,12 @@ public static class FigurSoll
         ("mann", "peasant") or ("mann", "alltag") => new HashSet<string> { "hand", "unterarm" },
         ("frau", "alltag") => new HashSet<string> { "hand" },
         (_, "ranger") or ("frau", "peasant") => new HashSet<string>(),
+        // A 1.63.0 Kleidungswelle (KW, Haut-Regel FigurHautKw): bedeckte Haut bis 6 cm an freier Haut bleibt (HAUTRAND, eingezogen),
+        // darum behalten Fuss (Hosensaum), Rumpf (Kragen), Unterarm (Manschette) und unter Rock/Kleid die Beine Haut-Ecken
+        ("mann", "anzug" or "hemd" or "jacke") => new HashSet<string> { "fuss", "hand", "rumpf", "unterarm" },
+        ("frau", "bluse_rock" or "hosenanzug") => new HashSet<string> { "fuss", "hand", "oberschenkel", "rumpf", "unterarm", "wade" },
+        ("frau", "jacke") => new HashSet<string> { "hand", "oberschenkel", "rumpf", "unterarm", "wade" },
+        ("frau", "kleid") => new HashSet<string> { "fuss", "hand", "oberarm", "oberschenkel", "rumpf", "unterarm", "wade" },
         _ => throw new ArgumentException($"{koerper} {kleidung}"),
     };
 }

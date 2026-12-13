@@ -14,6 +14,36 @@ namespace Lernplattform.GodotSpiel;
 /// </summary>
 public partial class Haupt
 {
+    private (float X, float Z, long Uhr, string Ort, bool Frei)? _busStelle;
+
+    private (float X, float Z, long Uhr, string Ort, bool Frei)? _busStelleVorbereitet;
+
+    /// <summary>
+    /// P12-902 (3): bleibt die Figur stehen (zwei Bilder gleiche Stelle, kein Weg), die Zeiten zu Fuss / mit dem Bus fuer den
+    /// Reiter „Karte“ einmal im Hintergrund rechnen (<see cref="Core.Spiel.Probe.StadtSpiel.BusZeitenVorbereiten"/>, gleiche Rechnung, gleiches
+    /// Ergebnis). Bis A 1.62.0 begann sie erst beim Antippen von „Karte“ und das erste Oeffnen wartete im Oberflaechen-Faden auf sie
+    /// (im Container 493 ms). Ohne neuen Speicher je Bild (Wertetupel), je Stelle nur einmal.
+    /// </summary>
+    private void BusVorabTakt()
+    {
+        if (_kern?.Spiel is not { } spiel || spiel.Linie is null || spiel.Geht)
+        {
+            _busStelle = null;
+            return;
+        }
+        var stelle = (spiel.FigurX, spiel.FigurZ, spiel.Jetzt.Uhr, spiel.Jetzt.Ort, spiel.ImFreien && !spiel.ImInnenraum);
+        if (_busStelle != stelle)
+        {
+            _busStelle = stelle;
+            return;
+        }
+        if (_busStelleVorbereitet != stelle)
+        {
+            _busStelleVorbereitet = stelle;
+            spiel.BusZeitenVorbereiten();
+        }
+    }
+
     partial void KarteReiterFuellen(VBoxContainer inhalt, Action schliessen, ref bool gefuellt)
     {
         if (_kern?.Spiel is not { } spiel)

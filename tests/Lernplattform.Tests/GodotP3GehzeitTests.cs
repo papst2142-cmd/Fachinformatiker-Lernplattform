@@ -9,17 +9,18 @@ namespace Lernplattform.Tests;
 /// <summary>
 /// P3 Welle 3a, Godot-Gegenprobe der Spielzeit (Plan P3-01 Abschnitt 7), seit A 1.62.0 Nicos Ziel aus Weisung P12-876 ("das ein Tag
 /// dadurch 24 min geht"): ueber den Weg des Godot-Teils (<see cref="SpielAnbindung.Takt"/> in festen Bildern von 1/60 s, Gehtaste
-/// gehalten, aufrecht, draussen im Kreis) im Hoechsttempo der 3D-Figur <see cref="FigurGang.HoechstMs"/> = 3,0 m/s braucht die Figur
+/// gehalten, aufrecht, draussen im Kreis) im Hoechsttempo der 3D-Figur <see cref="FigurGang.HoechstMs"/> (seit A 1.63.0 6,0 m/s,
+/// Weisung P12-904: "die 24 Minuten fuer einen gesamten Spieltag soll bleiben"; bis A 1.62.x 3,0 m/s) braucht die Figur
 /// von 07:00 bis 20:00 genau 1 440 s = 24 min echte Gehzeit. Toleranz nur die Rundung: die angefangene Zelle am Ende jedes Halts
-/// (je Halt hoechstens eine Zelle = 2,5 m = 5/6 s). Mit Stadt 1 Fassung 8 (aktiv, Uhr 65 je 144); Gegenprobe: dieselbe Rechnung mit
-/// der Uhr der Fassung 7 (13 je 105) ergaebe 87,5 min.
+/// (je Halt hoechstens eine Zelle = 2,5 m). Mit Stadt 1 Fassung 9 (aktiv, Uhr 65 je 288); Gegenprobe: dieselbe Rechnung mit
+/// der Uhr der Fassung 8 (65 je 144) ergaebe 12 min.
 /// </summary>
 public sealed class GodotP3GehzeitTests
 {
     private const double Bild = 1.0 / 60;
 
     [Fact]
-    public void Tag_07Bis20_Gleich24MinutenGehen_Bei3ms_ImGodotTakt()
+    public void Tag_07Bis20_Gleich24Minuten_ImHoechsttempo_ImGodotTakt()
     {
         using var ordner = new TempOrdner();
         var g = SpielGrundlage.Laden(p => File.Exists(Path.Combine(Pfade.Wurzel, p)) ? File.ReadAllBytes(Path.Combine(Pfade.Wurzel, p)) : null);
@@ -29,7 +30,7 @@ public sealed class GodotP3GehzeitTests
         a.Beenden();
         var k = SpielAnbindung.Oeffnen(ordner.Pfad, "PC", g, sperre: Vorgaenge.Sperren);
         var spiel = k.Spiel!;
-        Assert.Equal(new Gehuhr(StadtbauFassung8Tests.Minuten, StadtbauFassung8Tests.Schritte), spiel.Stadt.Gehuhr);
+        Assert.Equal(new Gehuhr(StadtbauFassung9Tests.Minuten, StadtbauFassung9Tests.Schritte), spiel.Stadt.Gehuhr);
         // Hoechsttempo der 3D-Figur draussen (B2P-31 F1 = a), so wie Haupt.Spiel es dem Kern gibt
         spiel.TempoFaktor = FigurGang.WegFaktor(innen: false);
         var tempo = StadtSpiel.Tempo * spiel.TempoFaktor;
@@ -42,9 +43,11 @@ public sealed class GodotP3GehzeitTests
         Assert.Equal(420, spiel.Jetzt.Uhr);
         var start = spiel.Jetzt.Uhr;
         const double soll = 24 * 60;
-        // Gegenprobe Rechnung: ganzer Tag = 780 Minuten = 1 728 Zellen = 4 320 m = 1 440 s; mit der Uhr der Fassung 7 6 300 Zellen
+        // Gegenprobe Rechnung: ganzer Tag = 780 Minuten = 3 456 Zellen = 8 640 m = 1 440 s bei 6,0 m/s; mit der Uhr der Fassung 8
+        // 1 728 Zellen = 12 min
+        Assert.Equal(6.0f, FigurGang.HoechstMs);
         Assert.Equal(780, spiel.Stadt.Gehminuten(0, (long)Math.Round(soll * tempo / spiel.Stadt.Zelle)));
-        Assert.Equal(87.5, new Gehuhr(13, 105).Schritte * 780 / 13 * spiel.Stadt.Zelle / tempo / 60, 3);
+        Assert.Equal(12.0, new Gehuhr(65, 144).Schritte * 780 / 65 * spiel.Stadt.Zelle / tempo / 60, 3);
         var gehzeit = 0.0;
         var halte = 0;
         var drehung = 0f;

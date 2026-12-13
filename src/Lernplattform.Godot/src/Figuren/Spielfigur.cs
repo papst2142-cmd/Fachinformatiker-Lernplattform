@@ -28,20 +28,58 @@ public enum FigurTun
 public sealed class FigurGangDaten
 {
     public const int Phasen = 120;
-    public const int Mischungen = 11;
+
+    /// <summary>Stuetzstellen je Abschnitt der Mischung (Gehen-Joggen, Joggen-Rennen).</summary>
+    public const int JeAbschnitt = 10;
+
+    /// <summary>Bewegungen der Mischung 0, 1, 2 (A 1.63.0, P12-902 Punkt 2b: Rennen dazu, B2P-39 Frage 3 a).</summary>
+    public static readonly string[] Namen = ["Walk_Loop", "Jog_Fwd_Loop", "Sprint_Loop"];
+
+    /// <summary>Hoechste Mischung (= Rennen).</summary>
+    public static readonly float MischungMax = Namen.Length - 1;
+
+    public static readonly int Mischungen = (JeAbschnitt * (Namen.Length - 1)) + 1;
     public const float Kontakt = 0.015f;
 
-    public required Animation Gehen { get; init; }
-    public required Animation Joggen { get; init; }
+    /// <summary>Die Bewegungen zu <see cref="Namen"/>.</summary>
+    public required Animation[] Folge { get; init; }
 
-    /// <summary>Phase "linker Ballen ganz vorn" je Bewegung (gleiche Phase in beiden Bewegungen).</summary>
-    public float VornGehen, VornJoggen;
+    public Animation Gehen => Folge[0];
+    public Animation Joggen => Folge[1];
+
+    /// <summary>Phase "linker Ballen ganz vorn" je Bewegung (gleiche Phase in allen Bewegungen).</summary>
+    public float[] Vorn0 = [];
+    public float VornGehen => Vorn0[0];
+    public float VornJoggen => Vorn0[1];
+
+    /// <summary>Eigenes Tempo je Bewegung (Wurzelweg je Umlauf durch Laenge, Modell-Meter je Sekunde).</summary>
+    public float[] Eigen = [];
 
     /// <summary>Laufrichtung im Raum des Modells (waagerecht, Laenge 1).</summary>
     public Vector3 Vorn;
 
     /// <summary>Ballen links/rechts im Raum des Modells je Mischung und Phase (Phasen + 1 Werte).</summary>
     public readonly Vector3[,] Links = new Vector3[Mischungen, Phasen + 1], Rechts = new Vector3[Mischungen, Phasen + 1];
+
+    /// <summary>
+    /// Haltung zur Mischung <paramref name="m"/> (0..<see cref="MischungMax"/>) und Phase: die zwei benachbarten Bewegungen
+    /// gemischt (<paramref name="a"/> und <paramref name="b"/> sind Zwischenspeicher, Ergebnis in <paramref name="ziel"/>).
+    /// </summary>
+    public void Abtasten(FigurGelenke gl, float m, float phase, Haltung a, Haltung b, Haltung ziel)
+    {
+        var (i, f) = Abschnitt(m);
+        gl.Abtasten(Folge[i], Zeit(Folge[i], Vorn0[i], phase), a);
+        gl.Abtasten(Folge[i + 1], Zeit(Folge[i + 1], Vorn0[i + 1], phase), b);
+        FigurGelenke.Mischen(a, b, f, ziel);
+    }
+
+    /// <summary>Abschnitt (erste Bewegung) und Anteil der zweiten zur Mischung <paramref name="m"/>.</summary>
+    public static (int I, float F) Abschnitt(float m)
+    {
+        var x = Math.Clamp(m, 0f, MischungMax);
+        var i = Math.Min(Namen.Length - 2, (int)x);
+        return (i, x - i);
+    }
 
     /// <summary>Tiefster Ballen je Mischung und Fuss (fuer "steht").</summary>
     public readonly float[] TiefL = new float[Mischungen], TiefR = new float[Mischungen];
@@ -56,7 +94,7 @@ public sealed class FigurGangDaten
 
     private static float Lin(float[] w, float m)
     {
-        var f = Math.Clamp(m, 0f, 1f) * (Mischungen - 1);
+        var f = Math.Clamp(m, 0f, MischungMax) * JeAbschnitt;
         var i = Math.Min(Mischungen - 2, (int)f);
         return w[i] + ((w[i + 1] - w[i]) * (f - i));
     }
@@ -67,7 +105,7 @@ public sealed class FigurGangDaten
     public Vector3 Ballen(bool links, float phase, float m)
     {
         var t = links ? Links : Rechts;
-        var f = Math.Clamp(m, 0f, 1f) * (Mischungen - 1);
+        var f = Math.Clamp(m, 0f, MischungMax) * JeAbschnitt;
         var i = Math.Min(Mischungen - 2, (int)f);
         var p = ((((phase % 1f) + 1f) % 1f) * Phasen);
         var j = Math.Min(Phasen - 1, (int)p);
@@ -83,7 +121,7 @@ public sealed class FigurGangDaten
     public static FigurGangDaten Fuer(string koerper, FigurGelenke gl, Transform3D skelZuModell)
     {
         if (Fertig.TryGetValue(koerper, out var d)) { return d; }
-        d = new FigurGangDaten { Gehen = FigurBewegungen.Hole("Walk_Loop"), Joggen = FigurBewegungen.Hole("Jog_Fwd_Loop") };
+        d = new FigurGangDaten { Folge = Namen.Select(FigurBewegungen.Hole).ToArray() };
         var bl = gl.Knochen("ball_l");
         var br = gl.Knochen("ball_r");
         var h = gl.Neu();
@@ -110,19 +148,26 @@ public sealed class FigurGangDaten
             }
             return best;
         }
-        d.VornGehen = VornPhase(d.Gehen);
-        d.VornJoggen = VornPhase(d.Joggen);
+        d.Vorn0 = d.Folge.Select(VornPhase).ToArray();
+        // eigenes Tempo je Bewegung aus der Wurzelspur (Weg je Umlauf / Laenge), ins Modell gedreht
+        d.Eigen = d.Folge.Select(an =>
+        {
+            var w = Enumerable.Range(0, an.GetTrackCount()).FirstOrDefault(i => an.TrackGetType(i) == Animation.TrackType.Position3D
+                && FigurHaltung.Knochen(an.TrackGetPath(i).ToString()) == FigurTabelle.Wurzel, -1);
+            if (w < 0) { return 0f; }
+            var dd = skelZuModell.Basis * (an.PositionTrackInterpolate(w, an.Length) - an.PositionTrackInterpolate(w, 0));
+            dd.Y = 0;
+            return dd.Length() / (float)an.Length;
+        }).ToArray();
         var hg = gl.Neu();
         var hj = gl.Neu();
         for (var k = 0; k < Mischungen; k++)
         {
-            var m = k / (float)(Mischungen - 1);
+            var m = k / (float)JeAbschnitt;
             for (var i = 0; i <= Phasen; i++)
             {
                 var phase = (float)i / Phasen;
-                gl.Abtasten(d.Gehen, d.Zeit(d.Gehen, d.VornGehen, phase), hg);
-                gl.Abtasten(d.Joggen, d.Zeit(d.Joggen, d.VornJoggen, phase), hj);
-                FigurGelenke.Mischen(hg, hj, m, h);
+                d.Abtasten(gl, m, phase, hg, hj, h);
                 gl.Global(h, g);
                 d.Links[k, i] = skelZuModell * g[bl].Origin;
                 d.Rechts[k, i] = skelZuModell * g[br].Origin;
@@ -150,8 +195,18 @@ public sealed class FigurGangDaten
             }
             d.Weg[k] = anteil > 0f ? weg / anteil : 1f;
         }
+        // A 1.63.0 (P12-902 Punkt 2, P12-906 F3): zwischen Joggen und Rennen mischt die Phase zwei Laeufe mit Flugphase; der gemischte
+        // Ballen beruehrt den Boden kaum noch (kurze, flache Standzeit), die Messung oben faellt dort auf 4,7 (Mann) bzw. 3,5 (Frau)
+        // statt 5,8..6,2 Modell-Meter je Umlauf, und die Beine liefen bei 6 m/s 1,5-mal so schnell wie ihre eigene Bewegung (Pruefung
+        // "gang" rot). Darum hier der Fussweg je Umlauf gleitend zwischen den reinen Bewegungen (Joggen und Rennen gemessen wie oben);
+        // der Fuss-Halt im Stand bleibt (Takt in Spielfigur.GangSchritt).
+        for (var k = JeAbschnitt + 1; k < Mischungen - 1; k++)
+        {
+            var f = (k - JeAbschnitt) / (float)(Mischungen - 1 - JeAbschnitt);
+            d.Weg[k] = d.Weg[JeAbschnitt] + ((d.Weg[Mischungen - 1] - d.Weg[JeAbschnitt]) * f);
+        }
         d.BallRuhe = Math.Min(d.TiefL[0], d.TiefR[0]);
-        GD.Print($"FIGURGANG {koerper} vorn {d.Vorn} weg gehen {d.Weg[0]:0.000} joggen {d.Weg[Mischungen - 1]:0.000} m je Umlauf (Datei)");
+        GD.Print($"FIGURGANG {koerper} vorn {d.Vorn} weg gehen {d.Weg[0]:0.000} joggen {d.Weg[JeAbschnitt]:0.000} rennen {d.Weg[Mischungen - 1]:0.000} m je Umlauf, eigenes Tempo {string.Join(" / ", d.Eigen.Select(e => e.ToString("0.000", System.Globalization.CultureInfo.InvariantCulture)))} m/s (Datei)");
         Fertig[koerper] = d;
         return d;
     }
@@ -166,7 +221,7 @@ public sealed class Spielfigur
     private readonly Haltung _h, _hA, _hB, _von;
     private readonly Transform3D[] _g;
     private readonly int _ballL, _ballR, _obenL, _knieL, _fussL, _obenR, _knieR, _fussR, _kopfK;
-    private readonly float[] _fussGehen, _fussJoggen;
+    private readonly float[][] _fussFolge;
     private readonly float _vornWinkel;
     private readonly Dictionary<string, float> _bewegungTempo = new(StringComparer.Ordinal);
 
@@ -200,6 +255,19 @@ public sealed class Spielfigur
 
     /// <summary>Gehtempo (m/s) dieses Koerpers im Original (Phase nach dem Standfuss): bis hier geht die Figur.</summary>
     public float GehMs { get; }
+
+    /// <summary>Eigenes Tempo (m/s) des Joggens und des Rennens dieses Koerpers (Wurzelweg der Bewegung, A 1.63.0 P12-902 2b).</summary>
+    public float JoggMs { get; }
+
+    public float RennMs { get; }
+
+    /// <summary>Gang-Daten dieses Koerpers (Pruefung FigurGangPruefung).</summary>
+    public FigurGangDaten Gang => _gang;
+
+    /// <summary>Mischung der Beine zum Tempo (Gegenprobe der Pruefung: Mischung bis A 1.62.0).</summary>
+    private float MischungZu(float ms) => FigurGangPruefung.AlteMischungFuerPruefung.Value
+        ? FigurGangPruefung.AlteMischung(ms, GehMs)
+        : FigurGang.Mischung(ms, GehMs, JoggMs, RennMs);
 
     /// <summary>Groesse der Figur im Spiel in Metern (Mann 1,85, Frau 1,65).</summary>
     public float GroesseM => FigurTabelle.Groesse(_m.Koerper);
@@ -251,10 +319,11 @@ public sealed class Spielfigur
         _halsK = HalsWurzel(_m.Skelett, _kopfK);
         _gang = FigurGangDaten.Fuer(_m.Koerper, _gl, _skelZuModell);
         var fuss = FigurModell.Tabelle().Fuss[_m.Koerper];
-        _fussGehen = fuss["Walk_Loop"];
-        _fussJoggen = fuss["Jog_Fwd_Loop"];
+        _fussFolge = FigurGangDaten.Namen.Select(n => fuss[n]).ToArray();
         _vornWinkel = MathF.Atan2(_gang.Vorn.X, _gang.Vorn.Z);
         GehMs = _gang.Weg[0] * _m.Skala / (float)_gang.Gehen.Length;
+        JoggMs = _gang.Eigen[1] * _m.Skala;
+        RennMs = _gang.Eigen[2] * _m.Skala;
         foreach (var m in _m.Haut.Concat(_m.Kleidung).Concat(_m.Haar))
         {
             m.CastShadow = GeometryInstance3D.ShadowCastingSetting.On;
@@ -696,7 +765,7 @@ public sealed class Spielfigur
             _ruheSchritt = false;
             if (art == "gang" && _art != "gang")
             {
-                _mischung = FigurGang.Mischung(ms, GehMs);
+                _mischung = MischungZu(ms);
                 _phase = _art == "" ? 0f : PassendePhase();
                 _wechselDauer = 0.4f;
                 if (_art != "")
@@ -820,8 +889,8 @@ public sealed class Spielfigur
     private float GangSchritt(float dt, float ms)
     {
         var g = _gang;
-        // Mischung folgt dem Tempo, hoechstens 2 je Sekunde (kein Ruck beim Umschalten)
-        var soll = FigurGang.Mischung(ms, GehMs);
+        // Mischung folgt dem Tempo, hoechstens 2 je Sekunde (kein Ruck beim Umschalten; 0 Gehen, 1 Joggen, 2 Rennen)
+        var soll = MischungZu(ms);
         var dm = 2f * dt;
         _mischung = Math.Clamp(soll, _mischung - dm, _mischung + dm);
         var m = _mischung;
@@ -850,13 +919,12 @@ public sealed class Spielfigur
             }
         }
         _phase = (_phase + schritt) % 1f;
-        _gl.Abtasten(g.Gehen, g.Zeit(g.Gehen, g.VornGehen, _phase), _hA);
-        _gl.Abtasten(g.Joggen, g.Zeit(g.Joggen, g.VornJoggen, _phase), _hB);
-        FigurGelenke.Mischen(_hA, _hB, m, _hB);
+        g.Abtasten(_gl, m, _phase, _hA, _hB, _hB);
         // Fusshoehe (P12-851 a) gemischt, in der Mischung zusaetzlich so hoch, dass kein Ballen tiefer als im Gehen steht
-        var hoehe = (FigurFusshoehe.Bei(_fussGehen, g.Zeit(g.Gehen, g.VornGehen, _phase)) * (1f - m))
-            + (FigurFusshoehe.Bei(_fussJoggen, g.Zeit(g.Joggen, g.VornJoggen, _phase)) * m);
-        if (m > 0.001f && m < 0.999f)
+        var (ai, af) = FigurGangDaten.Abschnitt(m);
+        var hoehe = (FigurFusshoehe.Bei(_fussFolge[ai], g.Zeit(g.Folge[ai], g.Vorn0[ai], _phase)) * (1f - af))
+            + (FigurFusshoehe.Bei(_fussFolge[ai + 1], g.Zeit(g.Folge[ai + 1], g.Vorn0[ai + 1], _phase)) * af);
+        if (af > 0.001f && af < 0.999f)
         {
             var tief = Math.Min(g.Ballen(true, _phase, m).Y, g.Ballen(false, _phase, m).Y);
             hoehe += Math.Max(0f, g.BallRuhe - tief);
