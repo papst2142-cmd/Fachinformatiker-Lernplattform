@@ -15,9 +15,14 @@ internal sealed class FigurAermel
     public const float Suche = 0.03f;
 
     private readonly List<(Vector3 P, Vector3 A, Vector3 D)> _ecken = [];
+    private readonly List<(FigurHaut H, int V)> _quelle = [];
     private readonly Dictionary<(int, int, int), List<int>> _gitter = [];
 
     public int Anzahl => _ecken.Count;
+
+    /// <summary>Unterarm-Achse dieser Seite (Ellbogen, Richtung zur Hand).</summary>
+    private (Vector3 A, Vector3 D) _unterarm;
+    private bool _auchUnterarm;
 
     private static (int, int, int) Zelle(Vector3 p) => ((int)Mathf.Floor(p.X / Suche), (int)Mathf.Floor(p.Y / Suche), (int)Mathf.Floor(p.Z / Suche));
 
@@ -30,14 +35,14 @@ internal sealed class FigurAermel
 
     /// <summary>Aermel einer Seite aus Kleidungsteilen: <paramref name="lage"/> gibt die Ecken (Ruhe oder gehaeutet),
     /// <paramref name="knochen"/> den Ursprung eines Knochens im selben Raum.</summary>
-    public static FigurAermel Bauen(Skeleton3D sk, IEnumerable<(FigurHaut H, Vector3[] P)> stoff, string seite, Func<int, Vector3> knochen)
+    public static FigurAermel Bauen(Skeleton3D sk, IEnumerable<(FigurHaut H, Vector3[] P)> stoff, string seite, Func<int, Vector3> knochen, bool auchUnterarmAchse = false)
     {
         var schulter = knochen(sk.FindBone($"upperarm_{seite}"));
         var ellbogen = knochen(sk.FindBone($"lowerarm_{seite}"));
         var hand = knochen(sk.FindBone($"hand_{seite}"));
         var ober = (schulter, (ellbogen - schulter).Normalized());
         var unter = (ellbogen, (hand - ellbogen).Normalized());
-        var a = new FigurAermel();
+        var a = new FigurAermel { _unterarm = unter, _auchUnterarm = auchUnterarmAchse || AuchUnterarmAchse };
         foreach (var (h, p) in stoff)
         {
             foreach (var v in h.Punkte)
@@ -48,6 +53,7 @@ internal sealed class FigurAermel
                 if (g is not ("oberarm" or "unterarm")) { continue; }
                 var (aa, dd) = g == "oberarm" ? ober : unter;
                 a._ecken.Add((p[v], aa, dd));
+                a._quelle.Add((h, v));
                 var z = Zelle(p[v]);
                 if (!a._gitter.TryGetValue(z, out var l)) { a._gitter[z] = l = []; }
                 l.Add(a._ecken.Count - 1);
@@ -57,7 +63,9 @@ internal sealed class FigurAermel
     }
 
     /// <summary>Naechste Aermel-Ecke im Umkreis <see cref="Suche"/> (false: Haut liegt frei).</summary>
-    public bool Naechste(Vector3 q, out (Vector3 P, Vector3 A, Vector3 D) ecke)
+    public bool Naechste(Vector3 q, out (Vector3 P, Vector3 A, Vector3 D) ecke) => NaechsteIndex(q, out ecke) >= 0;
+
+    public int NaechsteIndex(Vector3 q, out (Vector3 P, Vector3 A, Vector3 D) ecke)
     {
         var (x, y, z) = Zelle(q);
         var best = -1;
@@ -78,7 +86,41 @@ internal sealed class FigurAermel
             }
         }
         ecke = best < 0 ? default : _ecken[best];
-        return best >= 0;
+        return best;
+    }
+
+    /// <summary>Alle Aermel-Ecken im Umkreis <see cref="Suche"/> um <paramref name="q"/>.</summary>
+    public IEnumerable<(Vector3 P, Vector3 A, Vector3 D)> Umkreis(Vector3 q)
+    {
+        var (x, y, z) = Zelle(q);
+        for (var i = -1; i <= 1; i++)
+        {
+            for (var j = -1; j <= 1; j++)
+            {
+                for (var k = -1; k <= 1; k++)
+                {
+                    if (!_gitter.TryGetValue((x + i, y + j, z + k), out var l)) { continue; }
+                    foreach (var n in l)
+                    {
+                        if ((_ecken[n].P - q).LengthSquared() < Suche * Suche) { yield return _ecken[n]; }
+                    }
+                }
+            }
+        }
+    }
+
+    /// <summary>P12-885 (A 1.62.0, Fund Bauer Mann: die Ellbogen-Haut stach in Bewegung hinten aus dem kurzen Aermel): Knochen
+    /// (Skelett) und Gewichte der Aermel-Ecke <paramref name="i"/> (<see cref="NaechsteIndex"/>), damit die Haut dort dem Aermel folgt.</summary>
+    public (int Knochen, float Gewicht)[] Gewichte(int i)
+    {
+        var (h, v) = _quelle[i];
+        var r = new List<(int, float)>();
+        for (var k = 0; k < h.St; k++)
+        {
+            var w = h.We[(v * h.St) + k];
+            if (w > 0f) { r.Add((h.Knochen[h.Bo[(v * h.St) + k]], w)); }
+        }
+        return [.. r];
     }
 
     /// <summary>Liegt die Haut-Ecke laengs der Achse mehr als 5 mm hinter der Aermel-Ecke (Richtung Hand), ist sie aus dem Aermel
@@ -87,7 +129,12 @@ internal sealed class FigurAermel
 
     /// <summary>Unter dem Aermel: naechste Aermel-Ecke im Umkreis und laengs nicht hinter ihr (<see cref="Saum"/>).</summary>
     public bool Unter(Vector3 q, out (Vector3 P, Vector3 A, Vector3 D) ecke) =>
-        Naechste(q, out ecke) && (q - ecke.A).Dot(ecke.D) <= (ecke.P - ecke.A).Dot(ecke.D) + Saum;
+        Naechste(q, out ecke) && (q - ecke.A).Dot(ecke.D) <= (ecke.P - ecke.A).Dot(ecke.D) + Saum
+        && (!_auchUnterarm || (q - _unterarm.A).Dot(_unterarm.D) <= (ecke.P - _unterarm.A).Dot(_unterarm.D) + Saum);
+
+    /// <summary>Vorschlag B2P-37 (nur mit B2ARMNEU=1): unter dem Aermel nur, wenn die Haut-Ecke auch laengs der Unterarm-Achse nicht
+    /// hinter der Aermel-Ecke liegt (bei gebeugtem Ellbogen liegt die Haut hinter dem Saum sonst nur laengs des Oberarms "davor").</summary>
+    public static bool AuchUnterarmAchse => System.Environment.GetEnvironmentVariable("B2ARMNEU") == "1";
 
     /// <summary>Ueberstand der Haut-Ecke ueber den Aermel (m, positiv = sticht durch); null, wenn sie nicht unter dem Aermel liegt.</summary>
     public float? Ueber(Vector3 q) => Unter(q, out var e) ? Radial(q, e.A, e.D) - Radial(e.P, e.A, e.D) : null;
