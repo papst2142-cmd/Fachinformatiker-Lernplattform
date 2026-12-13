@@ -428,6 +428,7 @@ public sealed class FigurBau
         var fa = new FigurFaecher(sk, kopf, hl, FigurFaecher.MitteVon(sk, kopf, hl));
         var hp = fa.Inv.AffineInverse();
         var vorn = (fa.Inv.Basis * new Vector3(0, 0, 1)).Normalized();
+        var vornL = vorn;
         int dp = FigurFaecher.DP, dt = FigurFaecher.DT;
         var hoch = (fa.Inv.Basis * Vector3.Up).Normalized();
         var schub = sb == 0f ? Vector3.Zero : (-hoch * sb) + (vorn * sb * 0.3f);
@@ -656,6 +657,27 @@ public sealed class FigurBau
         Melde($"  kapuze-bewegt {frisur}: runden {runde}, nach innen gezogen {gezogen}, weggefallen {weg}");
     }
 
+    /// <summary>P12-893: Bildstelle fuer die Haarkappe: unter den Ecken der Frisur (deckend, Alpha ueber 0,9) die mit der
+    /// mittleren Helligkeit der Haar-Textur.</summary>
+    private static Vector2 KappeUv(List<(string, Mesh Mesh, Skin Skin)> roh, List<(Vector3 A, Vector3 B, Vector3 C, Vector2 Ua, Vector2 Ub, Vector2 Uc)> d)
+    {
+        var bild = roh.Select(x => x.Mesh.SurfaceGetMaterial(0)).OfType<BaseMaterial3D>().Select(x => x.AlbedoTexture?.GetImage()).FirstOrDefault(x => x != null);
+        var uvs = d.SelectMany(x => new[] { x.Ua, x.Ub, x.Uc }).ToList();
+        if (bild == null || uvs.Count == 0) { return uvs.FirstOrDefault(); }
+        if (bild.IsCompressed()) { bild.Decompress(); }
+        var werte = new List<(float L, Vector2 Uv)>();
+        foreach (var uv in uvs)
+        {
+            var x = Math.Clamp((int)(Mathf.PosMod(uv.X, 1f) * bild.GetWidth()), 0, bild.GetWidth() - 1);
+            var y = Math.Clamp((int)(Mathf.PosMod(uv.Y, 1f) * bild.GetHeight()), 0, bild.GetHeight() - 1);
+            var c = bild.GetPixel(x, y);
+            if (c.A > 0.9f) { werte.Add(((0.299f * c.R) + (0.587f * c.G) + (0.114f * c.B), uv)); }
+        }
+        if (werte.Count == 0) { return uvs[0]; }
+        werte.Sort((p, q) => p.L.CompareTo(q.L));
+        return werte[werte.Count / 2].Uv;
+    }
+
     /// <summary>P12-885 (A 1.62.0) Haarkappe an (B2VHAARKAPPE=0 = aus, Vergleichsbild).</summary>
     private static readonly bool HaarKappeAn = System.Environment.GetEnvironmentVariable("B2VHAARKAPPE") != "0";
 
@@ -664,6 +686,9 @@ public sealed class FigurBau
     // Fassung bekommt darum eine Kappe in Haarfarbe: die Dreiecke der Kopfhaut, ueber denen die unveraenderte Frisur Haar hat und
     // die die Kapuze nicht bedeckt (Faecher um die Kopfmitte wie bei der Kapuzen-Frisur), 1,5 mm ueber der Haut, am Kopfknochen,
     // mit dem Material der Frisur und je Ecke der Bildstelle der naechsten Haar-Ecke (Straehnen statt glatter Flaeche).
+    // P12-893 (Fund Chat): Luecken im Haar (Scheitel/Hautkeil in der Stirnmitte) werden ueber die Haarlinie je Spalte geschlossen,
+    // vorn schliesst sie die Stirn bis zur Haarlinie an beiden Schlaefen (hoechstens bis ueber die Augenbrauen), die Kante laeuft weich (Feld ueber die Fachmitten,
+    // Dreiecke genau an der Linie 0,5 geschnitten), die Kappe hat eine einheitliche Haarfarbe (mittlere Helligkeit der Frisur).
     private void HaarKappe(Skeleton3D sk, List<MeshInstance3D> haar, List<(string, Mesh Mesh, Skin Skin)> roh, List<MeshInstance3D> haube, string frisur)
     {
         const float Abstand = 0.0015f;
@@ -673,10 +698,11 @@ public sealed class FigurBau
         var fa = new FigurFaecher(sk, kopf, hl, FigurFaecher.MitteVon(sk, kopf, hl));
         var hp = fa.Inv.AffineInverse();
         var vorn = (fa.Inv.Basis * new Vector3(0, 0, 1)).Normalized();
+        var vornL = vorn;
         int dp = FigurFaecher.DP, dt = FigurFaecher.DT;
         // Haar der unveraenderten Frisur je Fach (groesster Abstand zur Kopfmitte) und je Ecke Ort + Bildstelle
         var rHaar = new float[dt * dp];
-        var haarPunkte = new List<(Vector3 P, Vector2 Uv)>();
+        var haarDreiecke = new List<(Vector3 A, Vector3 B, Vector3 C, Vector2 Ua, Vector2 Ub, Vector2 Uc)>();
         foreach (var (_, me, sn) in roh)
         {
             var rh = FigurNetz.HautVon(sk, me, sn, null);
@@ -689,7 +715,11 @@ public sealed class FigurBau
                 {
                     var f = FigurFaecher.FachLokal((fa.Inv * g[v]) - fa.Mitte, out var r);
                     rHaar[f] = Mathf.Max(rHaar[f], r);
-                    haarPunkte.Add((g[v], uv[v]));
+                }
+                for (var t = 0; t < h.Idx.Length; t += 3)
+                {
+                    var (i0, i1, i2) = (h.Idx[t], h.Idx[t + 1], h.Idx[t + 2]);
+                    haarDreiecke.Add((g[i0], g[i1], g[i2], uv[i0], uv[i1], uv[i2]));
                 }
             }
         }
@@ -710,6 +740,130 @@ public sealed class FigurBau
         }
         var koerper = Netze(sk).First(x => FigurNetz.IstKoerper(x.Name));
         var kh = FigurNetz.HautVon(sk, koerper, "Head");
+        // P12-893 (B2P-37 F2 = a plus Fund): je Fach entscheiden, ob dort Kappe hin soll, Luecken schliessen (Scheitel/Hautkeil in der
+        // Stirnmitte, Hautinseln) und die Kante weich: Feld ueber die Fachmitten bilinear, Dreiecke an der Linie 0,5 geschnitten.
+        var rHaut = new float[dt * dp];
+        foreach (var h in kh)
+        {
+            var g = FigurNetz.Gehaeutet(sk, h);
+            foreach (var v in h.Punkte)
+            {
+                var f = FigurFaecher.FachLokal((fa.Inv * g[v]) - fa.Mitte, out var r);
+                rHaut[f] = Mathf.Max(rHaut[f], r);
+            }
+        }
+        bool Erlaubt(int f, float r, Vector3 q) =>
+            q.Normalized().Dot(vorn) > -0.2f && (!fa.Bed[f] || fa.RMin[f] > r + Abstand + 0.0045f);
+        var haarDa = new bool[dt * dp];
+        for (var f = 0; f < dt * dp; f++) { haarDa[f] = rHaar[f] > 0f && rHaut[f] > 0f && HatHaar(f, rHaut[f]); }
+        int Fach(int a, int b) => (a * dp) + ((((b % dp) + dp) % dp));
+        // Haarlinie je Spalte (tiefste Zeile mit Haar), dann Luecken schliessen: in jeder Spalte reicht die Linie so tief wie die
+        // hoehere der beiden tiefsten Linien links und rechts (je bis Breit Spalten) - Scheitel und Hautkeil fallen weg, die
+        // Haarlinie am Rand bleibt, wie sie ist
+        const int Breit = 6;
+        var linie = new int[dp];
+        for (var b = 0; b < dp; b++)
+        {
+            linie[b] = -1;
+            for (var a = 0; a < dt; a++) { if (haarDa[Fach(a, b)]) { linie[b] = a; } }
+        }
+        static float ZeileVon(Vector3 q) => Mathf.Acos(Mathf.Clamp(q.Normalized().Y, -1f, 1f)) / Mathf.Pi * FigurFaecher.DT;
+        // Stirn (Fund Chat P12-893: Hautkeil bis zum Kapuzenrand): Oberkante der Augenbrauen als Grenze nach unten
+        var brauenZeile = dt;
+        var braue = new float[dp];
+        Array.Fill(braue, float.NaN);
+        foreach (var bm in Netze(sk).Where(x => x.Name.ToString().Contains("Eyebrow", StringComparison.Ordinal)))
+        {
+            foreach (var h in FigurNetz.HautVon(sk, bm, null))
+            {
+                var g = FigurNetz.Gehaeutet(sk, h);
+                foreach (var v in h.Punkte)
+                {
+                    var q = (fa.Inv * g[v]) - fa.Mitte;
+                    var f = FigurFaecher.FachLokal(q, out _);
+                    brauenZeile = Math.Min(brauenZeile, f / dp);
+                    var th = ZeileVon(q);
+                    braue[f % dp] = float.IsNaN(braue[f % dp]) ? th : Mathf.Min(braue[f % dp], th);
+                }
+            }
+        }
+        // Spalten ohne Braue (Nasenwurzel): die hoehere der naechsten Brauen links und rechts
+        var braueVoll = new float[dp];
+        for (var b = 0; b < dp; b++)
+        {
+            if (!float.IsNaN(braue[b])) { braueVoll[b] = braue[b]; continue; }
+            float l = float.NaN, r = float.NaN;
+            for (var d = 1; d < dp / 2 && (float.IsNaN(l) || float.IsNaN(r)); d++)
+            {
+                if (float.IsNaN(l) && !float.IsNaN(braue[(b - d + dp) % dp])) { l = braue[(b - d + dp) % dp]; }
+                if (float.IsNaN(r) && !float.IsNaN(braue[(b + d) % dp])) { r = braue[(b + d) % dp]; }
+            }
+            braueVoll[b] = float.IsNaN(l) || float.IsNaN(r) ? dt : Mathf.Min(l, r);
+        }
+        var stirnZu = new bool[dp];
+        Melde($"  haarkappe {frisur}: augenbrauen zeile {brauenZeile}");
+        var feld = new float[dt * dp];
+        for (var b = 0; b < dp; b++)
+        {
+            int links = -1, rechts = -1;
+            for (var d = 1; d <= Breit; d++) { links = Math.Max(links, linie[(b - d + dp) % dp]); rechts = Math.Max(rechts, linie[(b + d) % dp]); }
+            var tief = Math.Max(linie[b], Math.Min(links, rechts));
+            var phi = ((b + 0.5f) / dp * Mathf.Tau) - Mathf.Pi;
+            var richtung = new Vector3(Mathf.Cos(phi), 0f, Mathf.Sin(phi));
+            var vornW = richtung.Dot(new Vector3(vornL.X, 0f, vornL.Z).Normalized());
+            if (vornW > 0.5f)
+            {
+                // Stirn: reicht das Haar an beiden Schlaefen (30 bis 75 Grad zur Seite) tiefer, schliesst die Kappe bis dorthin,
+                // hoechstens bis eine Zeile ueber den Augenbrauen (lange Frisuren rahmen das Gesicht, die Stirn dazwischen war Haut)
+                int schlaefeL = -1, schlaefeR = -1;
+                for (var d = 1; d < dp / 2; d++)
+                {
+                    foreach (var (bb, li) in new[] { ((b - d + dp) % dp, true), ((b + d) % dp, false) })
+                    {
+                        var ph2 = ((bb + 0.5f) / dp * Mathf.Tau) - Mathf.Pi;
+                        var w = new Vector3(Mathf.Cos(ph2), 0f, Mathf.Sin(ph2)).Dot(new Vector3(vornL.X, 0f, vornL.Z).Normalized());
+                        if (w > Mathf.Cos(Mathf.DegToRad(30f)) || w < Mathf.Cos(Mathf.DegToRad(75f))) { continue; }
+                        if (li) { schlaefeL = Math.Max(schlaefeL, linie[bb]); } else { schlaefeR = Math.Max(schlaefeR, linie[bb]); }
+                    }
+                }
+                var schlaefe = Math.Min(schlaefeL, schlaefeR);
+                // Fund Chat P12-893 (Bild B2P-37a): bis zur Oberkante der Braue in dieser Spalte (die Kappe endet dort genau an der
+                // Braue, siehe BraueRand), sonst bleibt ueber den Brauen ein Hautstreifen
+                if (schlaefe >= 0 && braueVoll[b] < dt) { tief = Math.Max(tief, Math.Min(schlaefe, (int)braueVoll[b])); stirnZu[b] = true; }
+            }
+            for (var a = 0; a <= tief; a++)
+            {
+                var f = Fach(a, b);
+                if (rHaut[f] > 0f) { feld[f] = 1f; }
+            }
+        }
+        // Abstand (in Zeilen) ueber der Oberkante der Braue, ueber die Spalten weich verbunden; ausserhalb der Stirn gross
+        float BraueRand(Vector3 q)
+        {
+            var n = q.Normalized();
+            var ph = ((Mathf.Atan2(n.Z, n.X) + Mathf.Pi) / Mathf.Tau * dp) - 0.5f;
+            var b0 = (int)Mathf.Floor(ph);
+            var tb = ph - b0;
+            float B(int b) { var bb = ((b % dp) + dp) % dp; return stirnZu[bb] ? braueVoll[bb] : dt; }
+            var grenze = ((1 - tb) * B(b0)) + (tb * B(b0 + 1));
+            return grenze - 0.15f - ZeileVon(q);
+        }
+        float Wert(Vector3 q)
+        {
+            var r = q.Length();
+            var n = q / Mathf.Max(r, 1e-6f);
+            var th = (Mathf.Acos(Mathf.Clamp(n.Y, -1f, 1f)) / Mathf.Pi * dt) - 0.5f;
+            var ph = ((Mathf.Atan2(n.Z, n.X) + Mathf.Pi) / Mathf.Tau * dp) - 0.5f;
+            var a0 = (int)Mathf.Floor(th);
+            var b0 = (int)Mathf.Floor(ph);
+            var ta = th - a0;
+            var tb = ph - b0;
+            float F(int a, int b) => a < 0 || a >= dt ? 0f : feld[Fach(a, b)];
+            return ((1 - ta) * (((1 - tb) * F(a0, b0)) + (tb * F(a0, b0 + 1)))) + (ta * (((1 - tb) * F(a0 + 1, b0)) + (tb * F(a0 + 1, b0 + 1))));
+        }
+        // eine Bildstelle fuer die ganze Kappe: Haar-Ecke mit mittlerer Helligkeit (Haarfarbe, ohne Straehnen-Muster: P12-893
+        // Fund helle Flecken; die naechste Stelle der Frisur gab ein Kachelmuster)
+        var kappeUv = KappeUv(roh, haarDreiecke);
         foreach (var m in haar)
         {
             var hs = FigurNetz.HautVon(sk, m, null);
@@ -722,41 +876,60 @@ public sealed class FigurBau
             var nor = new List<Vector3>();
             var uvs = new List<Vector2>();
             var idx = new List<int>();
+            int Neu(Vector3 gWelt)
+            {
+                var q = (fa.Inv * gWelt) - fa.Mitte;
+                var richtung = q.Normalized();
+                var welt = hp * (q + (richtung * Abstand) + fa.Mitte);
+                pos.Add(zuNetz * welt);
+                nor.Add((zuNetz.Basis * (hp.Basis * richtung)).Normalized());
+                uvs.Add(kappeUv);
+                return pos.Count - 1;
+            }
             foreach (var h in kh)
             {
                 var g = FigurNetz.Gehaeutet(sk, h);
-                var drin = new Dictionary<int, bool>();
-                bool Drin(int v)
+                var punkte = h.Punkte.ToHashSet();
+                var sv = new Dictionary<int, float>();
+                float S(int v)
                 {
-                    if (drin.TryGetValue(v, out var d)) { return d; }
+                    if (sv.TryGetValue(v, out var x)) { return x; }
                     var q = (fa.Inv * g[v]) - fa.Mitte;
                     var f = FigurFaecher.FachLokal(q, out var r);
-                    // frei oder unter der Kapuze mit Platz (Innenflaeche mindestens 4,5 mm ueber der Kappe), vordere Kopfhaelfte
-                    d = HatHaar(f, r) && q.Normalized().Dot(vorn) > -0.2f && (!fa.Bed[f] || fa.RMin[f] > r + Abstand + 0.0045f);
-                    drin[v] = d;
-                    return d;
+                    // ausserhalb der vorderen Kopfhaelfte oder unter der Kapuze ohne Platz: hart aus
+                    x = Erlaubt(f, r, q) ? Mathf.Min(Wert(q) - 0.5f, BraueRand(q)) : -1f;
+                    sv[v] = x;
+                    return x;
                 }
-                var neuNr = new Dictionary<int, int>();
+                var ecke = new Dictionary<int, int>();
+                var kante = new Dictionary<(int, int), int>();
+                int E(int v) => ecke.TryGetValue(v, out var n) ? n : ecke[v] = Neu(g[v]);
+                int K(int v, int w)
+                {
+                    var key = v < w ? (v, w) : (w, v);
+                    if (kante.TryGetValue(key, out var n)) { return n; }
+                    var (sa, sb) = (S(key.Item1), S(key.Item2));
+                    var t = sa / (sa - sb);
+                    return kante[key] = Neu(g[key.Item1].Lerp(g[key.Item2], t));
+                }
                 for (var t = 0; t < h.Idx.Length; t += 3)
                 {
-                    if (!Drin(h.Idx[t]) || !Drin(h.Idx[t + 1]) || !Drin(h.Idx[t + 2])) { continue; }
+                    var dr = new[] { h.Idx[t], h.Idx[t + 1], h.Idx[t + 2] };
+                    // nur Dreiecke ganz aus Kopf-Ecken (die anderen Ecken haben hier keine Lage)
+                    if (!dr.All(punkte.Contains)) { continue; }
+                    var drin = dr.Count(v => S(v) >= 0f);
+                    if (drin == 0) { continue; }
+                    // Dreieck an der Linie schneiden (Reihenfolge der Ecken bleibt, damit die Vorderseite gleich bleibt)
+                    var poly = new List<int>();
                     for (var j = 0; j < 3; j++)
                     {
-                        var v = h.Idx[t + j];
-                        if (!neuNr.TryGetValue(v, out var n))
-                        {
-                            var q = (fa.Inv * g[v]) - fa.Mitte;
-                            var richtung = q.Normalized();
-                            var welt = hp * (q + (richtung * Abstand) + fa.Mitte);
-                            var naechste = haarPunkte.MinBy(x => (x.P - g[v]).LengthSquared());
-                            n = pos.Count;
-                            pos.Add(zuNetz * welt);
-                            nor.Add((zuNetz.Basis * (hp.Basis * richtung)).Normalized());
-                            uvs.Add(naechste.Uv);
-                            neuNr[v] = n;
-                        }
-                        idx.Add(n);
+                        var v = dr[j];
+                        var w = dr[(j + 1) % 3];
+                        var (iv, iw) = (S(v) >= 0f, S(w) >= 0f);
+                        if (iv) { poly.Add(E(v)); }
+                        if (iv != iw) { poly.Add(K(v, w)); }
                     }
+                    for (var j = 1; j + 1 < poly.Count; j++) { idx.Add(poly[0]); idx.Add(poly[j]); idx.Add(poly[j + 1]); }
                 }
             }
             if (idx.Count == 0) { Melde($"  haarkappe {frisur} {m.Name}: keine Kopfhaut frei"); continue; }
@@ -787,10 +960,11 @@ public sealed class FigurBau
 
     // ---------- Durchstich Arm in Bewegung (P12-885, A 1.62.0) ----------
     // Wie die Kapuzen-Frisur (KapuzeBewegt): alle Bewegungen Bild fuer Bild; jede Haut-Ecke des Unterarms, die in einem Bild unter
-    // dem Aermel mehr als 1,5 mm ueber ihn hinausragt, wird in Ruhe um den groessten Ueberstand plus 3 mm radial nach innen gezogen
-    // (hoechstens bis zur halben Entfernung zur Achse), bis keine mehr hinausragt (hoechstens 10 Runden). Unter dem Aermel heisst
-    // hier auch laengs der Unterarm-Achse nicht hinter der Aermel-Ecke (sonst zaehlte bei gebeugtem Ellbogen der Unterarm vor dem
-    // Saum als "unter dem Oberarm-Aermel" und wuerde eingedrueckt).
+    // dem Aermel mehr als 1 mm ueber ihn hinausragt, wird im Bild mit dem groessten Ueberstand um ihn plus 5 mm zur Achse der
+    // Aermel-Ecke hin geschoben (hoechstens die halbe Entfernung) und diese Verschiebung mit der Haeutung dieses Bilds in die
+    // Ruhe zurueckgerechnet (P12-893: nur so werden auch die letzten Ecken am gebeugten Ellbogen 0), hoechstens 30 Runden. Unter
+    // dem Aermel heisst auch laengs der Unterarm-Achse nicht hinter der Aermel-Ecke (sonst zaehlte bei gebeugtem Ellbogen der
+    // Unterarm vor dem Saum als "unter dem Oberarm-Aermel" und wuerde eingedrueckt).
     private ArrayMesh ArmBewegt(Node3D s, Skeleton3D sk, ArrayMesh haut, Skin skin, List<MeshInstance3D> outfit, string kleidung)
     {
         if (_ualAp == null)
@@ -801,12 +975,15 @@ public sealed class FigurBau
         _wurzel.AddChild(s);
         var stoff = outfit.SelectMany(o => FigurNetz.HautVon(sk, o, null)).ToList();
         int gezogen = 0, runde, rest = 0;
+        const int Runden = 30;
         var maxCm = 0f;
-        for (runde = 1; runde <= 10; runde++)
+        for (runde = 1; runde <= Runden; runde++)
         {
             var hs = FigurNetz.HautVon(sk, haut, skin, null);
             var ueber = hs.Select(h => new float[h.V.Length]).ToArray();
-            var achseRuhe = new Dictionary<(int, int), (Vector3 A, Vector3 D)>();
+            // P12-893 (Rest-Ecken auf 0): die Verschiebung wird im Bild mit dem groessten Ueberstand bestimmt (zur Achse der
+            // Aermel-Ecke dieses Bilds hin) und mit der Haeutung dieses Bilds in die Ruhe zurueckgerechnet
+            var schub = hs.Select(h => new Vector3[h.V.Length]).ToArray();
             foreach (var n in FigurTabelle.Bewegungen)
             {
                 var a = _ualAp.GetAnimation(n);
@@ -822,21 +999,30 @@ public sealed class FigurBau
                         {
                             var h = hs[k];
                             var g = FigurNetz.Gehaeutet(sk, h);
+                            Transform3D[]? t = null;
                             foreach (var v in h.Punkte)
                             {
                                 var bn = sk.GetBoneName(h.Knochen[h.Bo[(v * h.St) + FigurNetz.Staerkster(h, v)]]);
                                 if (FigurNetz.Gruppe(bn) != "unterarm" || !bn.EndsWith("_" + seite, StringComparison.Ordinal)) { continue; }
-                                if (aermel.Ueber(g[v]) is { } u && u > ueber[k][v]) { ueber[k][v] = u; }
+                                if (aermel.Ueber(g[v], out var e) is not { } u || !(u > ueber[k][v])) { continue; }
+                                ueber[k][v] = u;
+                                var r = g[v] - e.A;
+                                var rad = r - (e.D * r.Dot(e.D));
+                                if (rad.Length() < 1e-4f) { continue; }
+                                if (t == null)
+                                {
+                                    t = new Transform3D[h.Knochen.Length];
+                                    for (var j = 0; j < t.Length; j++) { t[j] = sk.GetBoneGlobalPose(h.Knochen[j]) * h.Bind[j]; }
+                                }
+                                var weg = -rad.Normalized() * Math.Min(u + 0.005f, 0.5f * rad.Length());
+                                schub[k][v] = FigurNetz.Blend(t, h, v).Basis.Inverse() * weg;
                             }
                         }
                     }
                 }
             }
             sk.ResetBonePoses();
-            var stoffRuhe = stoff.Select(h => (h, FigurNetz.Gehaeutet(sk, h, sk.GetBoneGlobalRest))).ToList();
-            var aermelRuhe = new[] { "l", "r" }.ToDictionary(x => x, x => FigurAermel.Bauen(sk, stoffRuhe, x, i => sk.GetBoneGlobalRest(i).Origin, true));
             rest = 0;
-            var unten = 0;
             var neu = new ArrayMesh();
             for (var k = 0; k < haut.GetSurfaceCount(); k++)
             {
@@ -846,39 +1032,12 @@ public sealed class FigurBau
                 foreach (var v in h.Punkte)
                 {
                     var u = ueber[k][v];
-                    if (!(u > 0.0015f)) { continue; }
+                    if (!(u > 0.001f)) { continue; }
                     rest++;
                     maxCm = Math.Max(maxCm, u * 100f);
-                    var bn = sk.GetBoneName(h.Knochen[h.Bo[(v * h.St) + FigurNetz.Staerkster(h, v)]]);
-                    var seite = bn.EndsWith("_l", StringComparison.Ordinal) ? "l" : "r";
-                    // Achse: die der naechsten Aermel-Ecke in Ruhe, sonst der Unterarm dieser Seite
-                    Vector3 aa, dd;
-                    if (aermelRuhe[seite].Naechste(vv[v], out var e)) { (aa, dd) = (e.A, e.D); }
-                    else
-                    {
-                        aa = sk.GetBoneGlobalRest(sk.FindBone($"lowerarm_{seite}")).Origin;
-                        dd = (sk.GetBoneGlobalRest(sk.FindBone($"hand_{seite}")).Origin - aa).Normalized();
-                    }
-                    var r = FigurAermel.Radial(vv[v], aa, dd);
-                    if (r < 1e-4f) { continue; }
-                    var t = (vv[v] - aa).Dot(dd);
-                    var rad = vv[v] - aa - (dd * t);
-                    var ziel = Math.Max(0.5f * r, r - (u + 0.003f));
-                    vv[v] = aa + (dd * t) + (rad * (ziel / r));
-                    if (ziel == 0.5f * r)
-                    {
-                        // an der Grenze der Aermel-Achse (Ecke am Ellbogen, Aermel des Oberarms): dazu zur eigenen Unterarm-Achse ziehen
-                        unten++;
-                        var ua = sk.GetBoneGlobalRest(sk.FindBone($"lowerarm_{seite}")).Origin;
-                        var ud = (sk.GetBoneGlobalRest(sk.FindBone($"hand_{seite}")).Origin - ua).Normalized();
-                        var r2 = FigurAermel.Radial(vv[v], ua, ud);
-                        if (r2 > 1e-4f)
-                        {
-                            var t2 = (vv[v] - ua).Dot(ud);
-                            var rad2 = vv[v] - ua - (ud * t2);
-                            vv[v] = ua + (ud * t2) + (rad2 * (Math.Max(0.5f * r2, r2 - (u + 0.003f)) / r2));
-                        }
-                    }
+                    var d = schub[k][v];
+                    if (d.Length() > 0.025f) { d = d.Normalized() * 0.025f; }
+                    vv[v] += d;
                     gezogen++;
                 }
                 ar[(int)Mesh.ArrayType.Vertex] = vv;
@@ -886,7 +1045,7 @@ public sealed class FigurBau
                 neu.SurfaceSetMaterial(k, haut.SurfaceGetMaterial(k));
             }
             haut = neu;
-            GD.Print(string.Create(CultureInfo.InvariantCulture, $"FIGURBAU   arm-bewegt {kleidung} runde {runde}: rest {rest}, unten {unten}"));
+            GD.Print(string.Create(CultureInfo.InvariantCulture, $"FIGURBAU   arm-bewegt {kleidung} runde {runde}: rest {rest}"));
             if (rest == 0) { break; }
         }
         _wurzel.RemoveChild(s);

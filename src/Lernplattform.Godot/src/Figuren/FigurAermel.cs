@@ -42,7 +42,7 @@ internal sealed class FigurAermel
         var hand = knochen(sk.FindBone($"hand_{seite}"));
         var ober = (schulter, (ellbogen - schulter).Normalized());
         var unter = (ellbogen, (hand - ellbogen).Normalized());
-        var a = new FigurAermel { _unterarm = unter, _auchUnterarm = auchUnterarmAchse || AuchUnterarmAchse };
+        var a = new FigurAermel { _unterarm = unter, _auchUnterarm = auchUnterarmAchse };
         foreach (var (h, p) in stoff)
         {
             foreach (var v in h.Punkte)
@@ -131,11 +131,20 @@ internal sealed class FigurAermel
     public bool Unter(Vector3 q, out (Vector3 P, Vector3 A, Vector3 D) ecke) =>
         Naechste(q, out ecke) && (q - ecke.A).Dot(ecke.D) <= (ecke.P - ecke.A).Dot(ecke.D) + Saum
         && (!_auchUnterarm || (q - _unterarm.A).Dot(_unterarm.D) <= (ecke.P - _unterarm.A).Dot(_unterarm.D) + Saum);
+    // P12-893 (B2P-37 F1 = a): die Pruefung rechnet immer mit der Unterarm-Achse (auchUnterarmAchse = true), der Hautschnitt in Ruhe ohne
 
-    /// <summary>Vorschlag B2P-37 (nur mit B2ARMNEU=1): unter dem Aermel nur, wenn die Haut-Ecke auch laengs der Unterarm-Achse nicht
-    /// hinter der Aermel-Ecke liegt (bei gebeugtem Ellbogen liegt die Haut hinter dem Saum sonst nur laengs des Oberarms "davor").</summary>
-    public static bool AuchUnterarmAchse => System.Environment.GetEnvironmentVariable("B2ARMNEU") == "1";
+    /// <summary>P12-893 (B2P-37 F1 = a): <paramref name="q"/> um <paramref name="d"/> radial von der Achse durch
+    /// <paramref name="a"/> mit Richtung <paramref name="r"/> weg geschoben (Gegenprobe der Pruefung: Haut unter dem Aermel nach aussen).</summary>
+    public static Vector3 Aussen(Vector3 q, Vector3 a, Vector3 r, float d)
+    {
+        var p = q - a;
+        var rad = p - (r * p.Dot(r));
+        return rad.Length() < 1e-5f ? q : q + (rad.Normalized() * d);
+    }
 
     /// <summary>Ueberstand der Haut-Ecke ueber den Aermel (m, positiv = sticht durch); null, wenn sie nicht unter dem Aermel liegt.</summary>
-    public float? Ueber(Vector3 q) => Unter(q, out var e) ? Radial(q, e.A, e.D) - Radial(e.P, e.A, e.D) : null;
+    public float? Ueber(Vector3 q) => Ueber(q, out _);
+
+    /// <summary>Wie <see cref="Ueber(Vector3)"/>, dazu die Aermel-Ecke, gegen die gemessen wurde.</summary>
+    public float? Ueber(Vector3 q, out (Vector3 P, Vector3 A, Vector3 D) e) => Unter(q, out e) ? Radial(q, e.A, e.D) - Radial(e.P, e.A, e.D) : null;
 }
