@@ -248,6 +248,7 @@ public sealed class Spielfigur
         _knieR = _gl.Knochen("calf_r");
         _fussR = _gl.Knochen("foot_r");
         _kopfK = _gl.Knochen("Head");
+        _halsK = HalsWurzel(_m.Skelett, _kopfK);
         _gang = FigurGangDaten.Fuer(_m.Koerper, _gl, _skelZuModell);
         var fuss = FigurModell.Tabelle().Fuss[_m.Koerper];
         _fussGehen = fuss["Walk_Loop"];
@@ -260,6 +261,67 @@ public sealed class Spielfigur
         }
         _gl.Abtasten(FigurBewegungen.Hole("Idle_Loop"), 0, _h);
         _gl.Anwenden(_h);
+        _augeImKopf = AugeImKopf();
+    }
+
+    /// <summary>
+    /// A 1.63.0 (Weisung P12-902 Punkt 1, Nico: „Kamera dreht sich im Kopf“): so weit liegt das Auge der Ich-Sicht vor der
+    /// vordersten Ecke der Augen (m, Figur in Spielgroesse). Davor liegt nichts von Kopf, Haar oder Kapuze.
+    /// </summary>
+    public const float AugeVorGesicht = 0.08f;
+
+    private readonly Vector3 _augeImKopf;
+
+    private bool _ichZuletzt;
+
+    /// <summary>Unterster Hals-Knochen (neck_*; ohne Hals der Kopf): in der Ich-Sicht zieht er Hals, Kopf, Haar und Kapuze auf einen Punkt.</summary>
+    private readonly int _halsK;
+
+    private static int HalsWurzel(Skeleton3D sk, int kopf)
+    {
+        var r = kopf;
+        for (var b = sk.GetBoneParent(kopf); b >= 0 && sk.GetBoneName(b).ToString().StartsWith("neck", StringComparison.Ordinal); b = sk.GetBoneParent(b)) { r = b; }
+        return r;
+    }
+
+    /// <summary>Groesse des Kopfs der eigenen Figur in der Ich-Sicht (Anteil; P12-902: Kopf, Haar und Kapuze nie im Bild).</summary>
+    public const float KopfIchSkala = 0.001f;
+
+    /// <summary>Blick der Figur (Grad wie <see cref="StadtSpiel.FigurRichtung"/>) nach dem letzten <see cref="Takt"/>.</summary>
+    public float Richtung => Mathf.RadToDeg(_drehung);
+
+    /// <summary>Auge der Ich-Sicht nach dem letzten <see cref="Takt"/> mit Ich-Sicht (Welt), sonst null.</summary>
+    public Vector3? Auge { get; private set; }
+
+    /// <summary>
+    /// Auge der Ich-Sicht im Raum des Kopf-Knochens: Mitte der Augen, <see cref="AugeVorGesicht"/> vor ihrer vordersten Ecke in
+    /// Blickrichtung der Figur (Ruhehaltung). Es bewegt sich so mit dem Kopf in jeder Haltung und Bewegung.
+    /// </summary>
+    private Vector3 AugeImKopf()
+    {
+        _gl.Global(_h, _g);
+        var augen = _m.Haut.First(m => m.Name.ToString().StartsWith("Eyes", StringComparison.Ordinal));
+        var punkte = new List<Vector3>();
+        foreach (var h in FigurNetz.HautVon(_m.Skelett, augen, null))
+        {
+            var g = FigurNetz.Gehaeutet(_m.Skelett, h, i => _g[i]);
+            punkte.AddRange(h.Punkte.Select(v => _skelZuModell * g[v]));
+        }
+        var mitte = punkte.Aggregate(Vector3.Zero, (x, y) => x + y) / punkte.Count;
+        var vorn = new Vector3(_gang.Vorn.X, 0f, _gang.Vorn.Z).Normalized();
+        var vornste = punkte.Max(q => (q - mitte).Dot(vorn));
+        var auge = mitte + (vorn * (vornste + (AugeVorGesicht / _m.Skala)));
+        return (_skelZuModell * _g[_kopfK]).AffineInverse() * auge;
+    }
+
+    /// <summary>
+    /// A 1.63.0 (P12-902 Punkt 1): Auge der Ich-Sicht in der Welt (wie <see cref="Knoten"/>), in der Haltung des letzten
+    /// <see cref="Takt"/>: vorn vor den Augen der Figur; die Ich-Sicht dreht die ganze Figur in den Blick.
+    /// </summary>
+    public Vector3 AugeWelt()
+    {
+        _gl.Global(_h, _g);
+        return Knoten.GlobalTransform * (_skelZuModell * (_g[_kopfK] * _augeImKopf));
     }
 
     /// <summary>
@@ -604,12 +666,14 @@ public sealed class Spielfigur
     /// Tempo (m/s), <paramref name="haltung"/>: Sitz- oder Liegestelle (Welt) mit Blick (Bogenmass) und Groesse der alten Figur.
     /// </summary>
     public void Takt(float dt, Vector3 ort, float richtung, float einheiten, float ms, FigurTun tun,
-        (Vector3 Ort, float Blick, float AlteGroesse)? haltung = null, (float X1, float Z1, float X2, float Z2)? bett = null)
+        (Vector3 Ort, float Blick, float AlteGroesse)? haltung = null, (float X1, float Z1, float X2, float Z2)? bett = null,
+        bool ichSicht = false)
     {
         var skala = _m.Skala * einheiten;
-        // Drehung weich nachfuehren (hoechstens 540 Grad je Sekunde), beim ersten Bild sofort
+        // Drehung weich nachfuehren (hoechstens 540 Grad je Sekunde), beim ersten Bild sofort; in der Ich-Sicht sofort
+        // (P12-902: die ganze Figur dreht mit dem Blick, das Auge bleibt vor dem Gesicht)
         var ziel = Mathf.DegToRad(richtung);
-        if (!_gedreht) { _drehung = ziel; _gedreht = true; }
+        if (!_gedreht || ichSicht) { _drehung = ziel; _gedreht = true; }
         var diff = Mathf.Wrap(ziel - _drehung, -Mathf.Pi, Mathf.Pi);
         var max = Mathf.DegToRad(540f) * dt;
         _drehung += Math.Clamp(diff, -max, max);
@@ -715,7 +779,28 @@ public sealed class Spielfigur
             _links.Haelt = _rechts.Haelt = false;
             HaltVerschub = 0f;
         }
-        _gl.Anwenden(_h);
+        if (ichSicht != _ichZuletzt)
+        {
+            // P12-902: Haar und Kopfbedeckung (Kapuze, Hut) zeichnet die Ich-Sicht nicht (auch nicht ihre Teile auf den Schultern)
+            _ichZuletzt = ichSicht;
+            foreach (var mi in _m.Haar.Concat(_m.Kopfbedeckung)) { mi.Visible = !ichSicht; }
+        }
+        if (ichSicht)
+        {
+            // P12-902 Punkt 1: Auge vor dem Gesicht dieser Haltung; danach Hals und Kopf (mit Haar, Kapuze, Augen) auf einen Punkt
+            // am Halsansatz ziehen, nur fuer die Knochen des Bilds (die Haltung _h bleibt fuer das naechste Bild unveraendert): von innen sieht
+            // man so nie Haare, Kopf oder Kapuze der eigenen Figur, auch nicht beim Blick steil nach unten
+            Auge = AugeWelt();
+            var s = _h.S[_halsK];
+            _h.S[_halsK] = s * KopfIchSkala;
+            _gl.Anwenden(_h);
+            _h.S[_halsK] = s;
+        }
+        else
+        {
+            Auge = null;
+            _gl.Anwenden(_h);
+        }
     }
 
     /// <summary>Ballen links und rechts in Welt-Einheiten in der zuletzt gesetzten Haltung (Gleit-Pruefung).</summary>

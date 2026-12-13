@@ -105,6 +105,9 @@ public static class FigurPruefung
             }
         }
         sb.Append("]");
+        // A 1.63.0 (Weisung P12-902 Punkt 1): Ich-Sicht dreht die ganze Figur, nie Kopf, Haar, Kapuze oder Kragen im Bild
+        // (FigurIchPruefung, mit Gegenprobe Stand A 1.62.0)
+        sb.Append(",\n\"ich_sicht\":[\n").Append(FigurIchPruefung.Bericht(wurzel, rot)).Append(']');
         // P12-885 (Nico B2P-34a F2 = a): Durchstich Arm: die Haut des Unterarms reicht 6 cm in den Aermel; in keiner Bewegung
         // und keinem Bild (30 je s) liegt eine Haut-Ecke mehr als 2 mm ausserhalb des Aermels (je Figur mit freiem Unterarm, FigurAermel)
         sb.Append(",\n\"durchstich_arm\":[");
