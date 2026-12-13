@@ -234,6 +234,21 @@ public sealed partial class Projekt
 
     public IReadOnlyList<Schritt> Verlauf => _verlauf;
 
+    /// <summary>
+    /// Welle A 1.62.0 (P12-883/884): Grundriss eines Orts aus einer Projektdatei mit den neuen Bettmassen (wie die Basis); nur
+    /// Stuecke, deren alter Wert genau passt (ein im Werkzeug neu gebautes Bett bleibt). Sonst unveraendert.
+    /// </summary>
+    private object? MitBetten(string ort, object? grundriss)
+    {
+        if (grundriss is not PyObjekt g || Daten.Betten.Ersatz.Count == 0 || IstBau(ort) || ort == StadtOrt)
+        {
+            return grundriss;
+        }
+        var huelle = new PyObjekt { { ort, new PyObjekt { { "gebaeude", g } } } };
+        var neu = GrundrisseBreit.Einsetzen(huelle, GrundrisseBreit.Innenraeume, Daten.Betten);
+        return ReferenceEquals(neu, huelle) ? g : ((PyObjekt)((PyObjekt)neu[ort]!)["gebaeude"]!);
+    }
+
     /// <summary>Orte, deren Grundriss sich gegenueber der Basis geaendert hat.</summary>
     public IReadOnlyList<string> GeaenderteOrte =>
         [.. Orte.Where(o => _grundrisse.TryGetValue(o, out var g) && PythonJson.Standard(g) != PythonJson.Standard(Original(o)))];
@@ -822,7 +837,7 @@ public sealed partial class Projekt
             {
                 if ((p.Orte.Contains(ort) || p.SpielRaumGueltig(ort)) && grundriss is PyObjekt go)
                 {
-                    p._grundrisse[ort] = go;
+                    p._grundrisse[ort] = (PyObjekt)p.MitBetten(ort, go)!;
                 }
             }
         }
@@ -841,7 +856,7 @@ public sealed partial class Projekt
             {
                 if (s["ort"] is string ort && (p.Orte.Contains(ort) || p.SpielRaumGueltig(ort) || ((ort == StadtOrt || IstBau(ort)) && s["vorher"] is PyObjekt && s["nachher"] is PyObjekt)))
                 {
-                    p._verlauf.Add(new Schritt(ort, Py.Str(s["was"]), PythonJson.Standard(s["vorher"]), PythonJson.Standard(s["nachher"])));
+                    p._verlauf.Add(new Schritt(ort, Py.Str(s["was"]), PythonJson.Standard(p.MitBetten(ort, s["vorher"])), PythonJson.Standard(p.MitBetten(ort, s["nachher"]))));
                 }
             }
         }

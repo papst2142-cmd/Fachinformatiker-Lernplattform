@@ -23,6 +23,12 @@ public sealed class Spieldaten
     /// <summary>Fest-Deko (festzeiten.json) fuer die 3D-Ansicht, null = ohne.</summary>
     public PyObjekt? Feste { get; init; }
 
+    /// <summary>
+    /// Welle A 1.62.0 (P12-883/884): die Ersatzstuecke der Bettmasse (<see cref="BettMasse.Datei"/>); damit bekommen auch
+    /// Grundrisse aus aelteren Projekten (bearbeitete Orte und ihr Verlauf) die neuen Betten, wenn der alte Wert passt.
+    /// </summary>
+    public GrundrisseBreit.Daten Betten { get; init; } = GrundrisseBreit.Daten.Leer;
+
     /// <summary>Orte mit bearbeitbarem Innenraum (Geschaefte und Schalter).</summary>
     public IReadOnlyList<string> Orte => InnenGrundriss.Orte(Fassung.Innenraeume);
 
@@ -58,7 +64,7 @@ public sealed class Spieldaten
             }
         }
         var feste = lesen("inhalte_csharp/spiel/festzeiten.json") is { } fz ? Py.Lesen(fz) as PyObjekt : null;
-        return new Spieldaten { Fassung = fassung, Inhalt = inhalt, Geschaefte = new Geschaefte(inhalt, daten), Grafik = grafik, Feste = feste };
+        return new Spieldaten { Fassung = fassung, Inhalt = inhalt, Geschaefte = new Geschaefte(inhalt, daten), Grafik = grafik, Feste = feste, Betten = GrundrisseBreit.Lesen(lesen(BettMasse.Datei)) };
     }
 
     /// <summary>Name eines Orts fuer die Anzeige (Karte der Fassung, sonst die Kennung).</summary>
