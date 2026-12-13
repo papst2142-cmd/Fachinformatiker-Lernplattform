@@ -1,5 +1,15 @@
 # Änderungen
 
+## A 1.62.0
+Im neuen Spiel (Darstellung „Godot (Test)“) sind die Spielfigur und die Leute in der Stadt jetzt echte 3D-Figuren statt einfacher Säulen.
+
+- Die Spielfigur ist ein Mann oder eine Frau mit Frisur, Haarfarbe und Kleidung. Haarfarbe und Frisur wählst du beim Anlegen der Figur; die Haarfarbe ist frei wählbar.
+- Die Figur geht, joggt, sitzt und liegt mit natürlichen Bewegungen. Im Stehen steht sie entspannt und atmet.
+- Die Leute in der Stadt sind ebenfalls 3D-Figuren mit natürlichen Haarfarben.
+- Betten sind länger (Matratze 2,00 m), damit eine Figur mit gestreckten Beinen darin liegt. Einzelbetten sind 0,90 m, Doppelbetten 1,40 m breit.
+- Ein Spieltag dauert jetzt 24 Minuten reines Gehen, passend zum neuen Gehtempo.
+- Lernstand und Spielstände bleiben erhalten.
+
 ## A 1.61.0
 Innerer Umbau der neuen Spiel-Darstellung als Vorbereitung für das Stadtbau-Werkzeug. Sichtbar ändert sich nichts.
 

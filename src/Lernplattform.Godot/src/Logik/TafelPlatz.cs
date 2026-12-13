@@ -254,7 +254,12 @@ public sealed partial class Tafel
         var profil = stand.Profil ?? new PyObjekt { { "name", "" }, { "aussehen", Aussehen.Voreinstellung() } };
         var aussehen = Aussehen.Normalisieren(Get(_entwurf, "aussehen") ?? profil["aussehen"]);
         Py.Setzen(_entwurf, "aussehen", aussehen);
-        var vorschau = new ContentControl { Content = new Avatar(aussehen, 120), HorizontalAlignment = HorizontalAlignment.Center };
+        // A 1.62.0 (P12-861 E2): neue Figur bekommt Koerper Mann vorgewaehlt (waehlbar Mann/Frau); Vorschau als drehendes 3D-Modell
+        if (!schrank && Aussehen.Wert(aussehen, "koerper") == "offen")
+        {
+            Py.Setzen(aussehen, "koerper", "mann");
+        }
+        var vorschau = new ContentControl { Content = new FigurDreh(aussehen), HorizontalAlignment = HorizontalAlignment.Center };
         var name = Eingabe(Get(_entwurf, "name") as string ?? Py.Str(profil["name"]), "Wie heißt deine Figur?",
             text => Py.Setzen(_entwurf, "name", text));
         var teile = new List<Control?> { vorschau, Label("Name"), name };
@@ -265,6 +270,9 @@ public sealed partial class Tafel
         // Phase 12 Welle 2 (Weisung P12-206): der Bart (nur C#) nach der Haarfarbe, wie die Haare nur beim Anlegen waehlbar
         var namen = SpielBilder.AussehenNamen.ToList();
         namen.Insert(namen.FindIndex(n => n.Teil == "haarfarbe") + 1, ("bart", Charakter.BartName));
+        // A 1.62.0 (P12-861 E2): Koerper (nur beim Anlegen) und Kleidung des 3D-Modells (auch im Kleiderschrank)
+        namen.Insert(0, ("koerper", Charakter.KoerperName));
+        namen.Add(("kleidung", Charakter.KleidungName));
         foreach (var (teil, beschriftung) in namen)
         {
             var wahl = Aussehen.WahlFuer(teil);
@@ -272,7 +280,8 @@ public sealed partial class Tafel
             {
                 // gesperrt: nur der heutige Wert als Text (nicht bedienbar), unter der Haarfarbe der Satz zum Friseur
                 teile.Add(Label(beschriftung + Charakter.GesperrtZusatz));
-                teile.Add(T(wahl.FirstOrDefault(w => w.Kennung == Aussehen.Wert(aussehen, teil)).Name ?? Aussehen.Wert(aussehen, teil), 14, "text", true));
+                teile.Add(T(teil == "haarfarbe" ? HaarName(aussehen)
+                    : wahl.FirstOrDefault(w => w.Kennung == Aussehen.Wert(aussehen, teil)).Name ?? Aussehen.Wert(aussehen, teil), 14, "text", true));
                 if (teil == Charakter.GesperrteTeile[^1])
                 {
                     teile.Add(T(Charakter.Gesperrt, 12, "muted"));
@@ -280,10 +289,16 @@ public sealed partial class Tafel
                 continue;
             }
             teile.Add(Label(beschriftung));
-            teile.Add(Pillen(wahl.Select(w => (w.Kennung, w.Name)), Aussehen.Wert(aussehen, teil), wert =>
+            if (teil == "haarfarbe")
+            {
+                // A 1.62.0 (Weisungen P12-877/880): Haarfarbe frei (nur beim Anlegen), natuerliche Vorwahl und drei Farbspuren
+                teile.AddRange(HaarWahl(aussehen));
+                continue;
+            }
+            teile.Add(Pillen(wahl.Where(w => teil != "koerper" || w.Kennung != "offen").Select(w => (w.Kennung, w.Name)), Aussehen.Wert(aussehen, teil), wert =>
             {
                 Py.Setzen(aussehen, teil, wert);
-                vorschau.Content = new Avatar(aussehen, 120);
+                vorschau.Content = new FigurDreh(aussehen);
             }));
         }
         var knoepfe = new List<Control?>
@@ -384,6 +399,41 @@ public sealed partial class Tafel
         Fortschritt();
     }
 
+    private bool _koerperGefragt;
+
+    /// <summary>
+    /// A 1.62.0 (Weisung P12-861, B2P-30 F1 = a): alter Spielstand ohne Koerper der 3D-Figur: einmal je Sitzung fragen "Mann oder
+    /// Frau?" (beide Figuren drehend zur Ansicht), die Wahl gilt dann fest (<see cref="Charakter.KoerperWaehlen"/>).
+    /// </summary>
+    public async Task KoerperFragen()
+    {
+        if (_koerperGefragt || Stand.Profil is not { } profil || !FigurWahl.KoerperOffen(profil["aussehen"] as PyObjekt))
+        {
+            return;
+        }
+        _koerperGefragt = true;
+        PyObjekt Mit(string koerper)
+        {
+            var a = Aussehen.Normalisieren(profil["aussehen"]);
+            Py.Setzen(a, "koerper", koerper);
+            return a;
+        }
+        Control Wahl(string koerper, string name)
+        {
+            var schrift = T(name, 14, "text", true);
+            schrift.TextAlignment = TextAlignment.Center;
+            return Stapel(new FigurDreh(Mit(koerper), 200), schrift);
+        }
+        var beide = Reihe(Wahl("mann", Charakter.KoerperMann), Wahl("frau", Charakter.KoerperFrau));
+        beide.HorizontalAlignment = HorizontalAlignment.Center;
+        var inhalt = Stapel(10, [T(Charakter.KoerperFrage, 14, "text_soft"), beide]);
+        var wahl = await Dialog.Zeigen(Charakter.KoerperFrageTitel, inhalt, Charakter.KoerperMann, Charakter.KoerperFrau);
+        if (Tun(a => a.KoerperWaehlen(wahl == 1 ? "frau" : "mann")) is not null)
+        {
+            Fortschritt();
+        }
+    }
+
     /// <summary>Phase 12 Welle 1 (Nico 3b): Kleiderschrank oeffnen (Name, Aussehen ohne gesperrte Teile, Kleidung).</summary>
     private void KleiderschrankOeffnen()
     {
@@ -401,5 +451,55 @@ public sealed partial class Tafel
     {
         _entwurf.Clear();
         Zeichnen();
+    }
+
+    /// <summary>Name der Haarfarbe: die natuerliche Vorwahl mit diesem Wert, sonst "Eigene Farbe".</summary>
+    private static string HaarName(PyObjekt aussehen)
+    {
+        var hex = Haarfarben.Von(aussehen);
+        return Haarfarben.Natuerlich.FirstOrDefault(n => string.Equals(n.Hex, hex, StringComparison.OrdinalIgnoreCase)).Name ?? HaarEigene;
+    }
+
+    /// <summary>Beschriftung einer freien Haarfarbe.</summary>
+    public const string HaarEigene = "Eigene Farbe";
+
+    /// <summary>
+    /// A 1.62.0 (Weisung P12-877 Punkt 1): Haarfarbe frei waehlen, in der Bauart der Farbwahl der App: oben die natuerlichen Farben
+    /// als Pillen (schnelle Vorwahl), darunter je Regler (Farbton 0..359, Saettigung und Helligkeit 0..100) ein Schieber in Stufen zu 1
+    /// mit der Farbspur (P12-881 Fund 4: das ganze Spektrum); Loslassen setzt die Farbe (PC = Handy, Maus und Finger gleich), die Figur dreht sich mit der neuen Farbe.
+    /// </summary>
+    private IEnumerable<Control?> HaarWahl(PyObjekt aussehen)
+    {
+        var hex = Haarfarben.Von(aussehen);
+        var gewaehlt = HaarName(aussehen);
+        yield return Pillen(Haarfarben.Natuerlich.Select(n => (n.Name, n.Name)), gewaehlt, name =>
+        {
+            var n = Haarfarben.Natuerlich.First(x => x.Name == name);
+            Haarfarben.Setzen(aussehen, n.Hex, n.Wahl);
+            Neu();
+        });
+        var (h, sa, l) = Haarfarben.Hsl(hex);
+        foreach (var (id, name, min, max) in Haarfarben.Kanaele)
+        {
+            var wert = id switch { "h" => h, "s" => sa, _ => l };
+            yield return T(name + ": " + wert.ToString(System.Globalization.CultureInfo.InvariantCulture), 12, "muted");
+            var kanal = id;
+            yield return new Schieber
+            {
+                Min = min,
+                Max = max,
+                Wert = wert,
+                Spur = [.. Haarfarben.Spur(kanal, hex).Select(s => s.Hex)],
+                Name = name,
+                Height = 34,
+                Margin = new Thickness(0, 0, 0, 8),
+                Geaendert = w =>
+                {
+                    var farbe = Haarfarben.Mit(kanal, hex, w);
+                    Haarfarben.Setzen(aussehen, farbe, Haarfarben.NaechsteWahl(farbe));
+                    Neu();
+                },
+            };
+        }
     }
 }

@@ -20,7 +20,7 @@ public class SpielInnenraumTests
 
     /// <summary>Welle A 1.2.0 (Weisung P12-334): die Innenraeume, wie Spiel und Werkzeug sie lesen (breite Grundrisse als Daten).</summary>
     internal static readonly Lazy<PyObjekt> Innenraeume = new(() =>
-        GrundrisseBreit.Einsetzen(InnenraeumeAlt.Value, GrundrisseBreit.Innenraeume, GrundrisseBreitTests.Daten.Value));
+        GrundrisseBreit.Einsetzen(InnenraeumeAlt.Value, GrundrisseBreit.Innenraeume, BettMasseTests.Alle.Value));
 
     private static PyObjekt Inhalt => SpielInhaltTests.Inhalt;
 

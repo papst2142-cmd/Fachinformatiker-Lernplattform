@@ -61,6 +61,12 @@ Bestandteil (Version) | Lizenz | Quelle | Plattformen
   Blumen, Zaun und Baumstumpf der Fest-Deko Ostern im Spiel, gewandelt von werkzeuge/grafik/wandle_modelle.py nach inhalte_csharp/grafik, eingebettet in Lernplattform.App.dll
 - Grafik Kenney Train Kit (1.1) | CC0-1.0 | https://kenney.nl/assets/train-kit (Kenney, www.kenney.nl) | android-arm64, linux-x64, osx-arm64, osx-x64, win-x64
   Stehender Zug der Stadt im Spiel, gewandelt von werkzeuge/grafik/wandle_modelle.py nach inhalte_csharp/grafik, eingebettet in Lernplattform.App.dll
+- Grafik Quaternius Modular Character Outfits Fantasy (Standard 11.12.2026) | CC0-1.0 | https://quaternius.itch.io/modular-character-outfits-fantasy (Quaternius, quaternius.com) | android-arm64, linux-x64, osx-arm64, osx-x64, win-x64
+  Kleidung Peasant und Ranger der Figuren im Godot-Teil (unveraendert, Texturen auf 1024 Bildpunkte verkleinert), gebaut von --figuren-bauen nach src/Lernplattform.Godot/figuren, in den Projektdaten des Godot-Teils
+- Grafik Quaternius Universal Animation Library Source (Source UAL1) | CC0-1.0 | https://quaternius.com (Universal Animation Library, Quaternius) | android-arm64, linux-x64, osx-arm64, osx-x64, win-x64
+  Bewegungen der Figuren im Godot-Teil (21 von 120 Bewegungen unveraendert ausgewaehlt), gebaut von --figuren-bauen nach src/Lernplattform.Godot/figuren/bewegungen.glb, in den Projektdaten des Godot-Teils
+- Grafik Quaternius Universal Base Characters (Standard 11.12.2026) | CC0-1.0 | https://quaternius.itch.io/universal-base-characters (Quaternius, quaternius.com) | android-arm64, linux-x64, osx-arm64, osx-x64, win-x64
+  Koerper Mann und Frau, Frisuren und Bart der Figuren im Godot-Teil (Haut unter der Kleidung weggeschnitten, Frisur unter der Kapuze angepasst, eigene Alltagskleidung nach dem Koerper geformt), gebaut von --figuren-bauen nach src/Lernplattform.Godot/figuren, in den Projektdaten des Godot-Teils
 - HarfBuzzSharp (8.3.1.3) | MIT | https://go.microsoft.com/fwlink/?linkid=868515 | android-arm64, linux-x64, osx-arm64, osx-x64, win-x64
 - HarfBuzzSharp.NativeAssets.Android (8.3.1.3) | MIT | https://go.microsoft.com/fwlink/?linkid=868515 | android-arm64
 - HarfBuzzSharp.NativeAssets.Linux (8.3.1.3) | MIT | https://go.microsoft.com/fwlink/?linkid=868515 | android-arm64, linux-x64

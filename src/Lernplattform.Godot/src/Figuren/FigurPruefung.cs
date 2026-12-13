@@ -1,0 +1,336 @@
+// A 1.62.0 (Weisung P12-861 Schritt E1: "pruef_sicht (Haut, Frisur, Durchstich) als Test"): feste Pruefung der fertigen
+// Figurteile, so zusammengesetzt wie im Spiel (FigurModell aus res://figuren):
+//  1. sichtbare Haut je Koerper und Kleidung = Soll (FigurSoll.Sichtbar, Bezug B2P-19 Bild 03/05 und B2P-26; P12-852)
+//  2. Frisur: unter der Kapuze die Kapuzen-Fassung, sonst die Frisur unveraendert (P12-858)
+//  3. Durchstich (P12-855): in jeder Bewegung des Spiels und jedem Bild (30 je s) keine Haar- oder Kopf-Ecke mehr als 2 mm
+//     ausserhalb der Kopfbedeckung, je Koerper, Frisur und Bart; Gegenprobe mit der rohen Frisur unter der Kapuze muss rot sein
+//  4. Bewegungen und Fusshoehen vollstaendig; Fernfassung kleiner als die Nahfassung
+//  5. Durchblick (P12-873 Fund 1): kein Loch in der Kleidung (Randschleife bis FigurNetz.LochEcken Ecken und
+//     FigurNetz.LochGroesse ohne Haut darin; ein Loch ist in jeder Haltung dasselbe), nah und fern; Gegenprobe: das Loch der
+//     Quelle (Peasant-Hose Mann hinten Mitte) wieder auf, muss als Loch zaehlen
+// Schreibt einen Bericht (JSON), den der Test FigurTeileTests gegen Soll und Pruefsummen der Dateien liest.
+using System;
+using System.Collections.Generic;
+using System.Globalization;
+using System.Linq;
+using System.Security.Cryptography;
+using System.Text;
+using Godot;
+using Lernplattform.GodotTeil;
+
+namespace Lernplattform.GodotSpiel.Figuren;
+
+public static class FigurPruefung
+{
+    public static bool Ausfuehren(Node wurzel, string bericht)
+    {
+        var rot = new List<string>();
+        var sb = new StringBuilder();
+        sb.Append("{\"format\":1");
+        // Pruefsummen der Dateien (der Test vergleicht sie mit den eingecheckten Dateien: Bericht passt zu den Teilen)
+        sb.Append(",\n\"dateien\":{");
+        sb.Append(string.Join(",", FigurTabelle.Dateien().Select(d => $"\n \"{d}\":\"{Sha(d)}\"")));
+        sb.Append("}");
+        var bew = GD.Load<PackedScene>($"res://{FigurTabelle.Ordner}/bewegungen.glb").Instantiate<Node3D>();
+        var ap = bew.FindChildren("*", "AnimationPlayer", true, false).OfType<AnimationPlayer>().First();
+        var liste = ap.GetAnimationList().Select(x => x.ToString()).OrderBy(x => x, StringComparer.Ordinal).ToArray();
+        var soll = FigurTabelle.Bewegungen.OrderBy(x => x, StringComparer.Ordinal).ToArray();
+        if (!liste.SequenceEqual(soll)) { rot.Add($"Bewegungen {string.Join(",", liste)} statt {string.Join(",", soll)}"); }
+        sb.Append(",\n\"bewegungen\":[").Append(string.Join(",", liste.Select(x => $"\"{x}\""))).Append(']');
+        var daten = FigurModell.Tabelle();
+        foreach (var (k, _) in FigurTabelle.Koerper)
+        {
+            foreach (var n in FigurTabelle.Bewegungen)
+            {
+                var a = ap.GetAnimation(n);
+                var bilder = Math.Max(1, (int)Math.Round(a.Length * FigurTabelle.FussBilderJeS)) + 1;
+                if (!daten.Fuss[k].TryGetValue(n, out var w) || w.Length != bilder) { rot.Add($"Fusshoehe {k} {n}: {(w is null ? "fehlt" : w.Length + " Bilder")} statt {bilder}"); }
+            }
+        }
+        // 1. und 4.: Haut, Frisur und Dreiecke je Figur
+        sb.Append(",\n\"figuren\":[");
+        var erst = true;
+        foreach (var (k, _) in FigurTabelle.Koerper)
+        {
+            foreach (var kl in FigurTabelle.Kleidungen)
+            {
+                var nah = FigurModell.Bauen(k, kl, "lang", false, false);
+                var fern = FigurModell.Bauen(k, kl, "lang", false, true);
+                var sichtbar = Sichtbar(nah);
+                var sollS = FigurSoll.Sichtbar(k, kl);
+                if (!sichtbar.SetEquals(sollS)) { rot.Add($"Haut {k} {kl}: {string.Join(",", sichtbar.Order())} statt {string.Join(",", sollS.Order())}"); }
+                var haar = string.Join(",", nah.Haar.Select(m => m.Name.ToString()));
+                var sollH = FigurTabelle.MitKapuze(kl) ? "Haar_kapuze" : "Haar";
+                if (haar != sollH) { rot.Add($"Frisur {k} {kl}: {haar} statt {sollH}"); }
+                if (FigurTabelle.MitKapuze(kl) != nah.Kopfbedeckung.Any()) { rot.Add($"Kopfbedeckung {k} {kl}: {string.Join(",", nah.Kopfbedeckung.Select(m => m.Name))}"); }
+                var loecher = Loecher(nah) + Loecher(fern);
+                if (loecher > 0) { rot.Add($"Durchblick {k} {kl}: {loecher} Loecher in der Kleidung"); }
+                if (fern.Dreiecke >= nah.Dreiecke) { rot.Add($"Fernfassung {k} {kl}: {fern.Dreiecke} nicht kleiner als {nah.Dreiecke}"); }
+                // P12-881 Fund 5: Wimpern als eigene dunkle Flaeche im Brauen-Netz (nah und fern), Brauen bleiben Haar
+                foreach (var mm in new[] { nah, fern })
+                {
+                    var brauen = mm.Haut.FirstOrDefault(x => x.Name.ToString() is "Eyebrows" or "Eyebrows_fern");
+                    var wimpern = brauen?.Mesh is { } bm ? FigurWimpern.Dreiecke(bm) : 0;
+                    var matW = brauen?.Mesh is { } b2 && b2.GetSurfaceCount() > 1 ? b2.SurfaceGetMaterial(1)?.ResourceName ?? "" : "";
+                    var matB = brauen?.Mesh?.SurfaceGetMaterial(0)?.ResourceName ?? "";
+                    if (wimpern == 0 || !matW.Contains("_MI_Wimpern", StringComparison.Ordinal) || !matB.Contains("Hair", StringComparison.Ordinal))
+                    {
+                        rot.Add($"Wimpern {k} {kl}: {wimpern} Dreiecke, Material {matW}, Brauen {matB}");
+                    }
+                }
+                sb.Append(erst ? "\n" : ",\n").Append(CultureInfo.InvariantCulture, $" {{\"koerper\":\"{k}\",\"kleidung\":\"{kl}\",\"sichtbar\":[{string.Join(",", sichtbar.Order().Select(x => $"\"{x}\""))}],\"frisur\":\"{haar}\",\"dreiecke_nah\":{nah.Dreiecke},\"dreiecke_fern\":{fern.Dreiecke},\"skala\":{nah.Skala:0.000000},\"loecher\":{loecher}}}");
+                erst = false;
+                GD.Print($"FIGURPRUEFUNG figur {k} {kl} sichtbar={string.Join(",", sichtbar.Order())} frisur={haar} dreiecke nah {nah.Dreiecke} fern {fern.Dreiecke} loecher {loecher}");
+                nah.Wurzel.Free();
+                fern.Wurzel.Free();
+            }
+        }
+        sb.Append("]");
+        // 3.: Durchstich unter der Kapuze in allen Bewegungen
+        sb.Append(",\n\"durchstich\":[");
+        erst = true;
+        foreach (var (k, _) in FigurTabelle.Koerper)
+        {
+            foreach (var (f, _) in FigurTabelle.Frisuren(k))
+            {
+                var m = f == "bart" ? FigurModell.Bauen(k, "ranger", null, true, false) : FigurModell.Bauen(k, "ranger", f, false, false);
+                wurzel.AddChild(m.Wurzel);
+                var (bilder, rotB, maxCm, ecken) = Durchstich(m, ap);
+                wurzel.RemoveChild(m.Wurzel);
+                if (bilder == 0 || rotB > 0) { rot.Add($"Durchstich {k} {f}: {rotB} von {bilder} Bildern, bis {maxCm:0.0} cm"); }
+                sb.Append(erst ? "\n" : ",\n").Append(CultureInfo.InvariantCulture, $" {{\"koerper\":\"{k}\",\"frisur\":\"{f}\",\"bilder\":{bilder},\"rot\":{rotB},\"ecken\":{ecken},\"max_cm\":{maxCm:0.00}}}");
+                erst = false;
+                GD.Print(string.Create(CultureInfo.InvariantCulture, $"FIGURPRUEFUNG durchstich {k} {f}: bilder {bilder} rot {rotB} ecken {ecken} max {maxCm:0.00} cm"));
+                m.Wurzel.Free();
+            }
+        }
+        sb.Append("]");
+        // P12-885 (Nico B2P-34a F2 = a): Durchstich Arm: die Haut des Unterarms reicht 6 cm in den Aermel; in keiner Bewegung
+        // und keinem Bild (30 je s) liegt eine Haut-Ecke mehr als 2 mm ausserhalb des Aermels (je Figur mit freiem Unterarm, FigurAermel)
+        sb.Append(",\n\"durchstich_arm\":[");
+        erst = true;
+        foreach (var (k, _) in FigurTabelle.Koerper)
+        {
+            foreach (var kl in FigurTabelle.Kleidungen)
+            {
+                var m = FigurModell.Bauen(k, kl, "kurz", false, false);
+                if (!Sichtbar(m).Contains("unterarm")) { m.Wurzel.Free(); continue; }
+                wurzel.AddChild(m.Wurzel);
+                var (bilder, rotB, maxCm, ecken, _) = DurchstichArm(m, ap, 0f);
+                // Gegenprobe: dieselbe Haut 1 cm dicker (radial) muss in den Bewegungen durch den Aermel stechen (Pruefung sieht den Fehler)
+                var (_, rotG, maxG, _, _) = DurchstichArm(m, ap, 0.01f);
+                // Gegenprobe P12-893 (B2P-37 F1 = a, zeigt, dass die Unterarm-Achse nicht lockert): die Haut, die im Bild unter dem
+                // Aermel liegt (hinter der Aermel-Ecke, nicht vor dem Saum), 1 cm nach aussen geschoben: die Pruefung wird rot (wie die
+                // Gegenprobe oben; die Zahl der roten Bilder steht im Bericht)
+                var (_, rotU, maxU, _, bilderU) = DurchstichArm(m, ap, 0f, unterAussen: 0.01f);
+                wurzel.RemoveChild(m.Wurzel);
+                if (bilder == 0 || ecken == 0 || rotB > 0) { rot.Add($"Durchstich Arm {k} {kl}: {rotB} von {bilder} Bildern, bis {maxCm:0.0} cm, hoechstens {ecken} Ecken im Aermel"); }
+                if (rotG == 0) { rot.Add($"Gegenprobe Durchstich Arm {k} {kl}: 1 cm dickere Haut sticht nicht durch (Pruefung blind)"); }
+                if (bilderU == 0 || rotU == 0) { rot.Add($"Gegenprobe Durchstich Arm {k} {kl}: Haut unter dem Aermel 1 cm nach aussen in keinem von {bilderU} Bildern rot (Pruefung zu nachsichtig)"); }
+                sb.Append(erst ? "\n" : ",\n").Append(CultureInfo.InvariantCulture, $" {{\"koerper\":\"{k}\",\"kleidung\":\"{kl}\",\"bilder\":{bilder},\"rot\":{rotB},\"ecken_im_aermel_hoechstens\":{ecken},\"max_cm\":{maxCm:0.00},\"gegenprobe_rot\":{rotG},\"gegenprobe_unter_aermel_bilder\":{bilderU},\"gegenprobe_unter_aermel_rot\":{rotU}}}");
+                erst = false;
+                GD.Print(string.Create(CultureInfo.InvariantCulture, $"FIGURPRUEFUNG durchstich arm {k} {kl}: bilder {bilder} rot {rotB} ecken im aermel hoechstens {ecken} max {maxCm:0.00} cm, gegenprobe rot {rotG} (max {maxG:0.00} cm), gegenprobe unter dem aermel rot {rotU} von {bilderU} bildern mit haut darunter (max {maxU:0.00} cm)"));
+                m.Wurzel.Free();
+            }
+        }
+        sb.Append("]");
+        // Gegenprobe: rohe Frisur (nicht die Kapuzen-Fassung) unter der Kapuze muss durchstechen (Pruefung sieht den Fehler)
+        sb.Append(",\n\"gegenprobe\":[");
+        erst = true;
+        foreach (var (k, _) in FigurTabelle.Koerper)
+        {
+            var m = FigurModell.Bauen(k, "ranger", "lang", false, false, rohesHaar: true);
+            wurzel.AddChild(m.Wurzel);
+            var (bilder, rotB, maxCm, _) = Durchstich(m, ap, nurIdle: true);
+            wurzel.RemoveChild(m.Wurzel);
+            if (rotB == 0) { rot.Add($"Gegenprobe {k}: rohe Frisur sticht nicht durch (Pruefung blind)"); }
+            sb.Append(erst ? "\n" : ",\n").Append(CultureInfo.InvariantCulture, $" {{\"koerper\":\"{k}\",\"bilder\":{bilder},\"rot\":{rotB},\"max_cm\":{maxCm:0.00}}}");
+            erst = false;
+            GD.Print(string.Create(CultureInfo.InvariantCulture, $"FIGURPRUEFUNG gegenprobe {k}: rohe Frisur rot {rotB} von {bilder} (soll > 0), max {maxCm:0.00} cm"));
+            m.Wurzel.Free();
+        }
+        sb.Append("]");
+        // Gegenprobe Durchblick: das Loch der Quelle wieder auf (das Dreieck der Hose, dessen Mitte der Stelle des Lochs in der
+        // Quaternius-Datei am naechsten liegt, faellt weg); die Pruefung muss es finden (sieht Loecher)
+        {
+            var m = FigurModell.Bauen("mann", "peasant", "kurz", false, false);
+            var hose = m.Kleidung.First(x => x.Name.ToString().Contains("Legs", StringComparison.Ordinal));
+            var ar = hose.Mesh.SurfaceGetArrays(0);
+            var p = (Vector3[])ar[(int)Mesh.ArrayType.Vertex];
+            var idx = ((int[])ar[(int)Mesh.ArrayType.Index]).ToList();
+            var hp = m.Haut.SelectMany(h => Enumerable.Range(0, h.Mesh.GetSurfaceCount()).SelectMany(k => (Vector3[])h.Mesh.SurfaceGetArrays(k)[(int)Mesh.ArrayType.Vertex])).ToArray();
+            var vorher = FigurNetz.Loecher(p, [.. idx], hp).Count;
+            var quelleLoch = new Vector3(0f, 0.946f, -0.101f);
+            var weg = Enumerable.Range(0, idx.Count / 3).MinBy(t => ((p[idx[3 * t]] + p[idx[(3 * t) + 1]] + p[idx[(3 * t) + 2]]) / 3f).DistanceSquaredTo(quelleLoch));
+            idx.RemoveRange(3 * weg, 3);
+            var nachher = FigurNetz.Loecher(p, [.. idx], hp).Count;
+            if (nachher <= vorher) { rot.Add($"Gegenprobe Durchblick: entferntes Dreieck nicht gefunden ({vorher} -> {nachher}, Pruefung blind)"); }
+            sb.Append(CultureInfo.InvariantCulture, $",\n\"gegenprobe_durchblick\":{{\"vorher\":{vorher},\"nachher\":{nachher}}}");
+            GD.Print($"FIGURPRUEFUNG gegenprobe durchblick: loecher {vorher} -> {nachher} (soll mehr)");
+            m.Wurzel.Free();
+        }
+        sb.Append(",\n\"ergebnis\":\"").Append(rot.Count == 0 ? "gruen" : "rot").Append("\"\n}\n");
+        bew.Free();
+        System.IO.File.WriteAllText(bericht, sb.ToString());
+        foreach (var r in rot) { GD.Print("FIGURPRUEFUNG ROT " + r); }
+        GD.Print(rot.Count == 0 ? "FIGUREN OK" : $"FIGUREN ROT {rot.Count}");
+        return rot.Count == 0;
+    }
+
+    private static string Sha(string datei)
+    {
+        var b = Godot.FileAccess.GetFileAsBytes($"res://{FigurTabelle.Ordner}/{datei}");
+        return Convert.ToHexStringLower(SHA256.HashData(b));
+    }
+
+    /// <summary>Loecher (Durchblick) in allen Kleidungsnetzen einer Figur.</summary>
+    private static int Loecher(FigurModell m)
+    {
+        var hp = m.Haut.SelectMany(h => Enumerable.Range(0, h.Mesh.GetSurfaceCount()).SelectMany(k => (Vector3[])h.Mesh.SurfaceGetArrays(k)[(int)Mesh.ArrayType.Vertex])).ToArray();
+        return m.Kleidung.Sum(x => Enumerable.Range(0, x.Mesh.GetSurfaceCount())
+            .Sum(k => FigurNetz.Loecher((Vector3[])x.Mesh.SurfaceGetArrays(k)[(int)Mesh.ArrayType.Vertex], (int[])x.Mesh.SurfaceGetArrays(k)[(int)Mesh.ArrayType.Index], hp).Count));
+    }
+
+    /// <summary>Gruppen mit sichtbarer Haut ausser Kopf (Dreiecke nach dem Knochen der ersten Ecke, wie die Probe B2VSICHT).</summary>
+    private static HashSet<string> Sichtbar(FigurModell m)
+    {
+        var r = new HashSet<string>();
+        var h = m.HautNetz ?? throw new InvalidOperationException("Haut fehlt");
+        foreach (var fh in FigurNetz.HautVon(m.Skelett, h, null))
+        {
+            for (var t = 0; t < fh.Idx.Length; t += 3)
+            {
+                var g = FigurNetz.Gruppe(m.Skelett.GetBoneName(fh.Knochen[fh.Bo[fh.Idx[t] * fh.St]]));
+                if (g != "") { r.Add(g); }
+            }
+        }
+        return r;
+    }
+
+    /// <summary>
+    /// Durchstich Arm (P12-885) je Bild: jede Haut-Ecke des Unterarms unter dem Aermel (Aermel-Ecke im Umkreis von 3 cm, laengs
+    /// nicht hinter ihr, <see cref="FigurAermel"/>) darf hoechstens 2 mm weiter von der Knochenachse dieser Aermel-Ecke liegen als sie.
+    /// <paramref name="dicker"/> &gt; 0: Haut radial so viel dicker (Gegenprobe).
+    /// <paramref name="unterAussen"/> &gt; 0 (Gegenprobe P12-893): jede Haut-Ecke, die im Bild unter dem Aermel liegt (hoechstens
+    /// 5 mm unter ihm), so weit von der Achse ihrer Aermel-Ecke weg geschoben; liegt sie danach nicht mehr unter dem Aermel
+    /// (am Saum), zaehlt sie nicht.
+    /// Unter dem Aermel heisst auch laengs der Unterarm-Achse nicht hinter der Aermel-Ecke (P12-893, B2P-37 F1 = a).
+    /// Rueckgabe: Bilder, rote Bilder, groesster Ueberstand, hoechste Zahl Haut-Ecken unter dem Aermel in einem Bild, Bilder mit
+    /// Haut unter dem Aermel.
+    /// </summary>
+    private static (int Bilder, int Rot, float MaxCm, int Ecken, int BilderUnter) DurchstichArm(FigurModell m, AnimationPlayer ap, float dicker, bool nurIdle = false, float unterAussen = 0f)
+    {
+        var sk = m.Skelett;
+        var haut = FigurNetz.HautVon(sk, m.HautNetz!, null);
+        var stoff = m.Kleidung.SelectMany(x => FigurNetz.HautVon(sk, x, null)).ToList();
+        int bilder = 0, rotB = 0, eckenMax = 0, bilderUnter = 0, amSaum = 0;
+        var maxCm = 0f;
+        sk.ResetBonePoses();
+        foreach (var n in nurIdle ? ["Idle_Loop"] : FigurTabelle.Bewegungen)
+        {
+            var a = ap.GetAnimation(n);
+            var zahl = Math.Max(1, (int)Math.Round(a.Length * FigurTabelle.FussBilderJeS));
+            for (var i = 0; i <= zahl; i++)
+            {
+                FigurHaltung.Setzen(sk, a, Math.Min(a.Length, i / (double)FigurTabelle.FussBilderJeS));
+                var stoffG = stoff.Select(h => (h, FigurNetz.Gehaeutet(sk, h))).ToList();
+                var aus = 0;
+                var unter = 0;
+                foreach (var seite in new[] { "l", "r" })
+                {
+                    var aermel = FigurAermel.Bauen(sk, stoffG, seite, k => sk.GetBoneGlobalPose(k).Origin, true);
+                    for (var hi = 0; hi < haut.Count; hi++)
+                    {
+                        var h = haut[hi];
+                        var g = FigurNetz.Gehaeutet(sk, h);
+                        foreach (var v in h.Punkte)
+                        {
+                            var bn = sk.GetBoneName(h.Knochen[h.Bo[(v * h.St) + FigurNetz.Staerkster(h, v)]]);
+                            if (FigurNetz.Gruppe(bn) != "unterarm" || !bn.EndsWith("_" + seite, StringComparison.Ordinal)) { continue; }
+                            var q = g[v];
+                            if (unterAussen > 0f)
+                            {
+                                // Gegenprobe: nur Haut, die in diesem Bild unter dem Aermel liegt und ihn fast beruehrt (hoechstens 5 mm
+                                // darunter; weiter innen kaeme sie mit 1 cm gar nicht hinaus), nach aussen geschoben
+                                if (aermel.Ueber(q, out var e0) is not { } vor || vor < -0.005f) { continue; }
+                                q = FigurAermel.Aussen(q, e0.A, e0.D, unterAussen);
+                                // am Saum faellt die geschobene Ecke aus dem Aermel (alte wie neue Regel): sie zaehlt hier nicht
+                                if (!aermel.Unter(q, out _)) { amSaum++; continue; }
+                                unter++;
+                            }
+                            if (aermel.Ueber(q) is not { } ueber0) { continue; }
+                            if (unterAussen <= 0f) { unter++; }
+                            var ueber = ueber0 + dicker;
+                            if (ueber > 0.002f) { aus++; maxCm = Math.Max(maxCm, ueber * 100f); }
+                        }
+                    }
+                }
+                eckenMax = Math.Max(eckenMax, unter);
+                if (unter > 0) { bilderUnter++; }
+                bilder++;
+                if (aus > 0) { rotB++; }
+            }
+        }
+        sk.ResetBonePoses();
+        if (unterAussen > 0f) { GD.Print($"FIGURPRUEFUNG   gegenprobe unter dem aermel: {amSaum} geschobene Ecken am Saum nicht mehr unter dem Aermel (alle Bilder zusammen)"); }
+        return (bilder, rotB, maxCm, eckenMax, bilderUnter);
+    }
+
+    /// <summary>Durchstich je Bild; die Figur haengt dabei im Baum (sonst rechnet Godot die Knochen der Haltung nicht nach).</summary>
+    private static (int Bilder, int Rot, float MaxCm, int Ecken) Durchstich(FigurModell m, AnimationPlayer ap, bool nurIdle = false)
+    {
+        var sk = m.Skelett;
+        var kopf = sk.FindBone("Head");
+        var haube = m.Kopfbedeckung.SelectMany(x => FigurNetz.HautVon(sk, x, null)).ToList();
+        var haar = m.Haar.SelectMany(x => FigurNetz.HautVon(sk, x, null)).ToList();
+        var kopfHaut = FigurNetz.HautVon(sk, m.HautNetz!, "Head");
+        sk.ResetBonePoses();
+        var mitte = FigurFaecher.MitteVon(sk, kopf, haube);
+        var ruhe = sk.GetBoneGlobalPose(kopf);
+        int bilder = 0, rotB = 0, bewegt = 0;
+        var maxCm = 0f;
+        var ecken = haar.Sum(h => h.Punkte.Length) + kopfHaut.Sum(h => h.Punkte.Length);
+        var diag = System.Environment.GetEnvironmentVariable("B2DIAG") == "1";
+        var ruheG = haar.Concat(kopfHaut).Select(h => FigurNetz.Gehaeutet(sk, h)).ToList();
+        foreach (var n in nurIdle ? ["Idle_Loop"] : FigurTabelle.Bewegungen)
+        {
+            var a = ap.GetAnimation(n);
+            int dRot = 0; var dMax = 0f; var dTxt = "";
+            var zahl = Math.Max(1, (int)Math.Round(a.Length * FigurTabelle.FussBilderJeS));
+            for (var i = 0; i <= zahl; i++)
+            {
+                FigurHaltung.Setzen(sk, a, Math.Min(a.Length, i / (double)FigurTabelle.FussBilderJeS));
+                // Gegenkontrolle: die Haltung wirkt (Kopf nicht in Ruhelage), sonst prueft die Pruefung nur die Ruhehaltung
+                if (!sk.GetBoneGlobalPose(kopf).IsEqualApprox(ruhe)) { bewegt++; }
+                var fa = new FigurFaecher(sk, kopf, haube, mitte);
+                var aus = 0;
+                foreach (var h in haar.Concat(kopfHaut))
+                {
+                    var g = FigurNetz.Gehaeutet(sk, h);
+                    foreach (var v in h.Punkte)
+                    {
+                        var u = fa.Ueber(g[v]);
+                        if (u > 0.002f)
+                        {
+                            aus++; maxCm = Math.Max(maxCm, u * 100f);
+                            if (diag && u > dMax)
+                            {
+                                dMax = u;
+                                var hi = haar.Concat(kopfHaut).ToList().IndexOf(h);
+                                var rp = ruhe.AffineInverse() * ruheG[hi][v];
+                                var bn = sk.GetBoneName(h.Knochen[h.Bo[v * h.St]]);
+                                dTxt = string.Create(CultureInfo.InvariantCulture, $"bild {i} netz {hi} ecke {v} knochen {bn} w {h.We[v * h.St]:0.00} ruhe-kopf ({rp.X:0.000},{rp.Y:0.000},{rp.Z:0.000})");
+                            }
+                        }
+                    }
+                }
+                bilder++;
+                if (aus > 0) { rotB++; dRot++; }
+            }
+            if (diag && dRot > 0) { GD.Print(string.Create(CultureInfo.InvariantCulture, $"B2DIAG {n}: rot {dRot}/{zahl + 1} max {dMax * 100f:0.00} cm {dTxt}")); }
+        }
+        sk.ResetBonePoses();
+        if (bewegt < bilder / 2) { throw new InvalidOperationException($"Durchstich: nur {bewegt} von {bilder} Bildern mit bewegtem Kopf (Haltung wirkt nicht)"); }
+        return (bilder, rotB, maxCm, ecken);
+    }
+}

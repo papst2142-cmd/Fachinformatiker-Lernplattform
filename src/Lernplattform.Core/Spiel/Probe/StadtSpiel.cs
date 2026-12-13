@@ -24,6 +24,19 @@ public sealed partial class StadtSpiel
     /// <summary>Gehgeschwindigkeit in Karteneinheiten je Sekunde (fisi_game_gui 7.0 / 2).</summary>
     public const float Tempo = 3.5f;
 
+    /// <summary>
+    /// A 1.62.0 (Weisung P12-861, B2P-31 F1 = a): Anteil von <see cref="Tempo"/>, mit dem die Figur geht (frei und auf einem
+    /// angetippten Weg). Nur das Godot-Spiel setzt ihn (Hoechsttempo der 3D-Figur, Gehen und Joggen), die App laesst 1.
+    /// Die Uhr zaehlt weiter den Weg (Schritte), nicht die Zeit.
+    /// </summary>
+    public double TempoFaktor { get; set; } = 1;
+
+    /// <summary>
+    /// A 1.62.0 (Weisung P12-861 E2: "Kamera mit Figurhoehe je Koerper"): Groesse der gezeigten Figur durch die Groesse der
+    /// alten Figur (draussen 1,8 m, drinnen 1,75 m); die Ich-Sicht setzt das Auge in diese Hoehe. Nur das Godot-Spiel setzt ihn.
+    /// </summary>
+    public float GroesseFaktor { get; set; } = 1f;
+
     private readonly List<(double X, double Y)> _weg = [];
 
     /// <summary>Patch A 1.20.3 (Weisung P12-454 Punkt 3, nur Messung): naechster Punkt des angetippten Wegs (null = kein Weg).</summary>
@@ -644,7 +657,7 @@ public sealed partial class StadtSpiel
         {
             WegVorTuerKuerzen();
         }
-        var rest = sekunden * Tempo;
+        var rest = sekunden * Tempo * TempoFaktor;
         var halbVorher = Math.Floor(Schrittweg / (Zyklus / 2));
         Schrittweg += rest;
         while (rest > 0 && _weg.Count > 0)

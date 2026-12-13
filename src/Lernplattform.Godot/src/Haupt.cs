@@ -16,7 +16,7 @@ public partial class Haupt : StadtBild
 {
     private const float Tempo = 1.0f;
 
-    private MeshInstance3D _figur = null!;
+    private Node3D _figur = null!;
     private Label _anzeige = null!;
     private Label _status = null!;
     private double _zeit;
@@ -41,6 +41,11 @@ public partial class Haupt : StadtBild
         // Phase 2: die Zurueck-Taste des Handys beendet Godot nicht selbst (zuerst schliesst sie die Tafel, Haupt.Austausch)
         GetTree().QuitOnGoBack = false;
         if (AustauschStart())
+        {
+            return;
+        }
+        // A 1.62.0 (P12-861): Werkzeug-Laeufe der Figurteile (Bau, Pruefung), nur aus der Befehlszeile
+        if (Figuren.FigurWerkzeug.Start(this))
         {
             return;
         }
@@ -241,10 +246,9 @@ public partial class Haupt : StadtBild
     /// der Engine); die Darstellung ruft das nach den Instanz-Saetzen (gleiche Stelle im Baum wie bis A 1.60.0).</summary>
     private protected override void NachDenSaetzen()
     {
-        var figurMat = new StandardMaterial3D { AlbedoColor = new Color(0.1f, 0.65f, 0.75f), ShadingMode = BaseMaterial3D.ShadingModeEnum.Unshaded };
-        _figur = new MeshInstance3D { Mesh = new CapsuleMesh { Radius = Kapsel.Radius, Height = Kapsel.Hoehe }, MaterialOverride = figurMat };
+        // A 1.62.0 (Weisung P12-861 E2): die Spielfigur als 3D-Modell statt der Kapsel (GP-37), Haupt.Spielfigur.cs
+        _figur = new Node3D { Name = "Figur" };
         AddChild(_figur);
-        _koerper.Add(_figur);
     }
 
     private protected override void MaterialFuerBewegtes(Func<Shader, int, ShaderMaterial> material) => BewegtMaterialMerken(material);
@@ -429,7 +433,7 @@ public partial class Haupt : StadtBild
         {
             return;
         }
-        _figur.Position = _ort + new Vector3(0, Kapsel.MitteY, 0);
+        SpielfigurTakt(dt);
         // Phase 2 (GP-59, Teil P2-B): Kamera wie im Spiel, sobald der Teil sie fuehrt
         var erledigt = false;
         KameraFuehren(dt, ref erledigt);
@@ -565,8 +569,9 @@ public partial class Haupt : StadtBild
     private static readonly string[] RundenNamen = [.. Enumerable.Range(0, 8).Select(i => (i < 4 ? "Tag" : "Nacht") + $" Runde {(i % 4) + 1} (Neigung {((i % 4) < 2 ? 52 : 35)})")];
 
     // GP-27: Namen fest (vorher je Bild ein neuer Text)
-    private static (string Name, int Minute, float Neigung) RundeAbschnitt(int i) =>
-        (RundenNamen[Math.Clamp(i, 0, 7)], i < 4 ? Tag : Nacht, (i % 4) < 2 ? 52f : 35f);
+    private static (string Name, int Minute, float Neigung) RundeAbschnitt(int i) => i >= 8
+        ? (MessLeuteNamen[Math.Clamp(i - 8, 0, MessLeute.Length - 1)], Tag, 52f)
+        : (RundenNamen[Math.Clamp(i, 0, 7)], i < 4 ? Tag : Nacht, (i % 4) < 2 ? 52f : 35f);
 
     private void MesslaufStarten(bool kosten, bool kaufhaus)
     {
@@ -610,6 +615,7 @@ public partial class Haupt : StadtBild
         else
         {
             _ergebnisse.Clear();
+            _leuteErgebnisse.Clear();
         }
         _messlauf = true;
         _abschnitt = -1;
@@ -645,14 +651,14 @@ public partial class Haupt : StadtBild
 
     private void MesslaufSchritt(double jetzt)
     {
-        var anzahl = _kostenlauf ? KostenFaelle.Length : 8;
+        var anzahl = _kostenlauf ? KostenFaelle.Length : 8 + (MitMessLeute ? MessLeute.Length : 0);
         var dauer = Dauer;
         var seit = jetzt - _abschnittAb;
         if (_abschnitt < 0 ? seit >= EinschwingenMs : seit >= dauer)
         {
             if (_abschnitt >= 0)
             {
-                (_kostenlauf ? _kosten : _ergebnisse).Add(_laufend.Fertig(_kostenlauf ? KostenFaelle[_abschnitt].Name : RundeAbschnitt(_abschnitt).Name));
+                (_kostenlauf ? _kosten : _abschnitt >= 8 ? _leuteErgebnisse : _ergebnisse).Add(_laufend.Fertig(_kostenlauf ? KostenFaelle[_abschnitt].Name : RundeAbschnitt(_abschnitt).Name));
             }
             _abschnitt++;
             _abschnittAb = jetzt;
@@ -679,6 +685,11 @@ public partial class Haupt : StadtBild
                 _minute = a.Minute;
                 _neigung = a.Neigung;
                 LichtSetzen();
+                if (_abschnitt >= 8)
+                {
+                    // A 1.62.0 (E3): Messpunkt Leute
+                    MessLeuteSetzen(_abschnitt - 8);
+                }
             }
             _laufend = new Messung();
             _bilderSeitWechsel = 0;
@@ -703,6 +714,10 @@ public partial class Haupt : StadtBild
         {
             if (_anzeige.Visible) { _offenGesehen.Add("Messwerte-Anzeige"); }
             if (_menue.Visible) { _offenGesehen.Add("Grafik-Menue"); }
+        }
+        if (_abschnitt >= 8)
+        {
+            MessLeuteTakt(1f / 60f);
         }
         if (!_kostenlauf)
         {
@@ -739,6 +754,7 @@ public partial class Haupt : StadtBild
     private void MesslaufEnde()
     {
         _messlauf = false;
+        MessLeuteWeg();
         if (_kostenlauf && _vorKosten is not null)
         {
             GrafikUebernehmen(_vorKosten);
@@ -931,6 +947,7 @@ public partial class Haupt : StadtBild
             s.Append(string.Create(CultureInfo.InvariantCulture,
                 $"Zusammen: schlechteste Bilder/s {alle.Min(e => e.BilderJeS):0.0}, Bilder/s aus Mitte (schlechtester Abschnitt) {alle.Min(e => e.Mitte > 0 ? 1000 / e.Mitte : 0):0.0}, aus 95 % {alle.Min(e => e.P95 > 0 ? 1000 / e.P95 : 0):0.0}, hoechste GPU-Mitte {alle.Max(e => e.GpuMitte):0.00} ms, hoechste GPU 95 % {alle.Max(e => e.GpuP95):0.00} ms, Halbtakt-Bilder {alle.Sum(e => e.Halbtakt)}; 3D hoechstens {alle.Max(e => e.Dreiecke)} Dreiecke / {(alle.Max(e => e.Aufrufe) > 0 ? alle.Max(e => e.Aufrufe).ToString(CultureInfo.InvariantCulture) + " Aufrufe" : "Aufrufe nicht messbar (Renderer meldet 0), gesamt " + alle.Max(e => e.AufrufeGesamt).ToString(CultureInfo.InvariantCulture))} = wie Stufe {WieStufe(alle.Max(e => e.Dreiecke), alle.Max(e => e.Aufrufe))} der Lernplattform\n"));
         }
+        s.Append(MessLeuteText());
         if (_kostenlauf && _kosten.Count > 0)
         {
             s.Append("Kosten je Merkmal (V3, fester Blick Tag, Neigung 35, je 1 s Einschwingen + 4 s Messen; Differenz zur Grundlage):\n");

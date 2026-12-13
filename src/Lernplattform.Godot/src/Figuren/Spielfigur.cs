@@ -1,0 +1,1075 @@
+// A 1.62.0 (Weisung P12-861 Schritt E2): die Spielfigur als 3D-Modell statt der Kapsel (GP-37). Koerper, Kleidung, Frisur und
+// Bart aus dem Aussehen (FigurWahl), Hautton, Haarfarbe und Farbe des Alltags-Oberteils eingefaerbt (B2P-30 Abschnitt 2, B2P-32
+// Frage 2 = a). Bewegungen: Stehen = Idle_Loop, Gehen und Joggen stufenlos gemischt nach dem echten Tempo (B2P-31 F2 = a) mit
+// Phase nach dem Standfuss und Fuss-Halt (Zwei-Knochen-Halt nur solange der Fuss steht), Ducken, Kriechen, Sitzen, Liegen.
+// Fusshoehe je Bewegung und Bild aus fusshoehe.json (P12-851 a).
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using Godot;
+using Lernplattform.Core.Daten;
+using Lernplattform.Core.Spiel.Probe;
+using Lernplattform.GodotTeil;
+
+namespace Lernplattform.GodotSpiel.Figuren;
+
+/// <summary>Was die Figur gerade tut (der Kern bestimmt es, die Figur zeigt es).</summary>
+public enum FigurTun
+{
+    Stehen,
+    Gehen,
+    Ducken,
+    Kriechen,
+    Sitzen,
+    Liegen,
+}
+
+/// <summary>Gemessene Gang-Daten je Koerper (Fussweg je Umlauf, Lage der Ballen je Mischung und Phase), einmal je Koerper.</summary>
+public sealed class FigurGangDaten
+{
+    public const int Phasen = 120;
+    public const int Mischungen = 11;
+    public const float Kontakt = 0.015f;
+
+    public required Animation Gehen { get; init; }
+    public required Animation Joggen { get; init; }
+
+    /// <summary>Phase "linker Ballen ganz vorn" je Bewegung (gleiche Phase in beiden Bewegungen).</summary>
+    public float VornGehen, VornJoggen;
+
+    /// <summary>Laufrichtung im Raum des Modells (waagerecht, Laenge 1).</summary>
+    public Vector3 Vorn;
+
+    /// <summary>Ballen links/rechts im Raum des Modells je Mischung und Phase (Phasen + 1 Werte).</summary>
+    public readonly Vector3[,] Links = new Vector3[Mischungen, Phasen + 1], Rechts = new Vector3[Mischungen, Phasen + 1];
+
+    /// <summary>Tiefster Ballen je Mischung und Fuss (fuer "steht").</summary>
+    public readonly float[] TiefL = new float[Mischungen], TiefR = new float[Mischungen];
+
+    /// <summary>Fussweg je Umlauf (Modell-Meter) je Mischung.</summary>
+    public readonly float[] Weg = new float[Mischungen];
+
+    /// <summary>Tiefster Ballen im Gehen (Ruhehoehe der Mischung).</summary>
+    public float BallRuhe;
+
+    public double Zeit(Animation a, float vorn, float phase) => ((((phase + vorn) % 1f) + 1f) % 1f) * a.Length;
+
+    private static float Lin(float[] w, float m)
+    {
+        var f = Math.Clamp(m, 0f, 1f) * (Mischungen - 1);
+        var i = Math.Min(Mischungen - 2, (int)f);
+        return w[i] + ((w[i + 1] - w[i]) * (f - i));
+    }
+
+    public float WegBei(float m) => Lin(Weg, m);
+
+    /// <summary>Ballen (links oder rechts) bei Phase und Mischung, linear in beiden.</summary>
+    public Vector3 Ballen(bool links, float phase, float m)
+    {
+        var t = links ? Links : Rechts;
+        var f = Math.Clamp(m, 0f, 1f) * (Mischungen - 1);
+        var i = Math.Min(Mischungen - 2, (int)f);
+        var p = ((((phase % 1f) + 1f) % 1f) * Phasen);
+        var j = Math.Min(Phasen - 1, (int)p);
+        var fp = p - j;
+        Vector3 Bei(int k) => t[k, j].Lerp(t[k, j + 1], fp);
+        return Bei(i).Lerp(Bei(i + 1), f - i);
+    }
+
+    public bool Steht(bool links, float phase, float m) => Ballen(links, phase, m).Y <= Lin(links ? TiefL : TiefR, m) + Kontakt;
+
+    private static readonly Dictionary<string, FigurGangDaten> Fertig = new(StringComparer.Ordinal);
+
+    public static FigurGangDaten Fuer(string koerper, FigurGelenke gl, Transform3D skelZuModell)
+    {
+        if (Fertig.TryGetValue(koerper, out var d)) { return d; }
+        d = new FigurGangDaten { Gehen = FigurBewegungen.Hole("Walk_Loop"), Joggen = FigurBewegungen.Hole("Jog_Fwd_Loop") };
+        var bl = gl.Knochen("ball_l");
+        var br = gl.Knochen("ball_r");
+        var h = gl.Neu();
+        var g = new Transform3D[gl.Anzahl];
+        // Laufrichtung aus der Wurzelspur des Gehens (Skelettraum), ins Modell gedreht
+        var a = d.Gehen;
+        var wurzel = Enumerable.Range(0, a.GetTrackCount()).FirstOrDefault(i => a.TrackGetType(i) == Animation.TrackType.Position3D
+            && FigurHaltung.Knochen(a.TrackGetPath(i).ToString()) == FigurTabelle.Wurzel, -1);
+        var dw = wurzel >= 0 ? a.PositionTrackInterpolate(wurzel, a.Length) - a.PositionTrackInterpolate(wurzel, 0) : new Vector3(0, 0, 1);
+        var vorn = skelZuModell.Basis * dw;
+        vorn.Y = 0;
+        d.Vorn = vorn.LengthSquared() > 1e-8f ? vorn.Normalized() : new Vector3(0, 0, 1);
+        // Phase "linker Ballen ganz vorn" je Bewegung
+        float VornPhase(Animation an)
+        {
+            var best = 0f;
+            var wert = float.MinValue;
+            for (var i = 0; i < Phasen; i++)
+            {
+                gl.Abtasten(an, an.Length * i / Phasen, h);
+                gl.Global(h, g);
+                var x = (skelZuModell * g[bl].Origin).Dot(d.Vorn) - (skelZuModell * g[br].Origin).Dot(d.Vorn);
+                if (x > wert) { wert = x; best = (float)i / Phasen; }
+            }
+            return best;
+        }
+        d.VornGehen = VornPhase(d.Gehen);
+        d.VornJoggen = VornPhase(d.Joggen);
+        var hg = gl.Neu();
+        var hj = gl.Neu();
+        for (var k = 0; k < Mischungen; k++)
+        {
+            var m = k / (float)(Mischungen - 1);
+            for (var i = 0; i <= Phasen; i++)
+            {
+                var phase = (float)i / Phasen;
+                gl.Abtasten(d.Gehen, d.Zeit(d.Gehen, d.VornGehen, phase), hg);
+                gl.Abtasten(d.Joggen, d.Zeit(d.Joggen, d.VornJoggen, phase), hj);
+                FigurGelenke.Mischen(hg, hj, m, h);
+                gl.Global(h, g);
+                d.Links[k, i] = skelZuModell * g[bl].Origin;
+                d.Rechts[k, i] = skelZuModell * g[br].Origin;
+            }
+            d.TiefL[k] = Enumerable.Range(0, Phasen + 1).Min(i => d.Links[k, i].Y);
+            d.TiefR[k] = Enumerable.Range(0, Phasen + 1).Min(i => d.Rechts[k, i].Y);
+            // Fussweg je Umlauf: Weg des stehenden Ballens rueckwaerts je Anteil Standzeit (wie B2P-31, T31MixMessen)
+            float weg = 0f, anteil = 0f;
+            foreach (var links in new[] { true, false })
+            {
+                var t = links ? d.Links : d.Rechts;
+                var tief = links ? d.TiefL[k] : d.TiefR[k];
+                var a0 = -1;
+                for (var i = 0; i <= Phasen + 1; i++)
+                {
+                    var steht = i <= Phasen && t[k, i].Y <= tief + Kontakt;
+                    if (steht && a0 < 0) { a0 = i; }
+                    if (!steht && a0 >= 0)
+                    {
+                        var e = i - 1;
+                        if (e > a0) { weg += -(t[k, e] - t[k, a0]).Dot(d.Vorn); anteil += (float)(e - a0) / Phasen; }
+                        a0 = -1;
+                    }
+                }
+            }
+            d.Weg[k] = anteil > 0f ? weg / anteil : 1f;
+        }
+        d.BallRuhe = Math.Min(d.TiefL[0], d.TiefR[0]);
+        GD.Print($"FIGURGANG {koerper} vorn {d.Vorn} weg gehen {d.Weg[0]:0.000} joggen {d.Weg[Mischungen - 1]:0.000} m je Umlauf (Datei)");
+        Fertig[koerper] = d;
+        return d;
+    }
+}
+
+public sealed class Spielfigur
+{
+    private readonly FigurModell _m;
+    private readonly FigurGelenke _gl;
+    private readonly FigurGangDaten _gang;
+    private readonly Transform3D _skelZuModell;
+    private readonly Haltung _h, _hA, _hB, _von;
+    private readonly Transform3D[] _g;
+    private readonly int _ballL, _ballR, _obenL, _knieL, _fussL, _obenR, _knieR, _fussR, _kopfK;
+    private readonly float[] _fussGehen, _fussJoggen;
+    private readonly float _vornWinkel;
+    private readonly Dictionary<string, float> _bewegungTempo = new(StringComparer.Ordinal);
+
+    // Zustand
+    private string _art = "";
+    private double _zeit;
+
+    /// <summary>Beginn der Bewegung in Sekunden (Leute: je Person anders, damit nicht alle im Gleichtakt atmen).</summary>
+    public float ZeitVersatz { get; set; }
+    private float _phase;
+    private float _mischung;
+    private float _wechsel = 1f;
+    private bool _vonGang;
+    private float _wechselDauer = 0.25f;
+    private bool _ruheSchritt;
+    private bool? _ruheErster;
+    private Vector3 _ankerL, _ankerR;
+    private Transform3D[]? _g2;
+    private float _drehung;
+    private bool _gedreht;
+    private readonly Fuss _links = new(), _rechts = new();
+
+    private sealed class Fuss
+    {
+        public bool Haelt;
+        public Vector3 Anker;
+        public float Drehung;
+        public Vector3 Rest;
+        public float RestZeit;
+    }
+
+    /// <summary>Gehtempo (m/s) dieses Koerpers im Original (Phase nach dem Standfuss): bis hier geht die Figur.</summary>
+    public float GehMs { get; }
+
+    /// <summary>Groesse der Figur im Spiel in Metern (Mann 1,85, Frau 1,65).</summary>
+    public float GroesseM => FigurTabelle.Groesse(_m.Koerper);
+
+    public string Schluessel { get; }
+
+    public Node3D Knoten { get; }
+
+    public FigurModell Modell => _m;
+
+    /// <summary>Letzter Fuss-Halt-Verschub (Welt-Einheiten, fuer die Gleit-Pruefung).</summary>
+    public float HaltVerschub { get; private set; }
+
+    /// <param name="zusammen">E3 (Leute): alle Netze zu einem mit Atlas-Textur zusammenlegen (<see cref="FigurZusammen"/>,
+    /// ein Zeichenaufruf je Figur, Schatten dazu); die Spielfigur behaelt ihre Netze und vollen Texturen.</param>
+    /// <param name="nahBis">mit <paramref name="zusammen"/>: groesser 0 = Nahfassung bis zu diesem Kameraabstand (Welt-Einheiten),
+    /// dahinter die Fernfassung (B2P-30 Abschnitt 5).</param>
+    /// <param name="nurFern">mit <paramref name="zusammen"/>: nur die Fernfassung (Wartende, <see cref="RuheNetz"/>).</param>
+    public Spielfigur(PyObjekt? aussehen, bool zusammen = false, float nahBis = 0f, bool nurFern = false)
+    {
+        Schluessel = FigurWahl.Schluessel(aussehen);
+        _m = FigurModell.Bauen(FigurWahl.Koerper(aussehen), FigurWahl.Kleidung(aussehen), FigurWahl.Frisur(aussehen), FigurWahl.Bart(aussehen),
+            zusammen && nurFern ? true : zusammen && nahBis > 0f ? null : false);
+        Einfaerben(aussehen);
+        if (zusammen)
+        {
+            var mat = FigurZusammen.Machen(_m, nahBis);
+            Materialien.Clear();
+            Materialien.Add(mat);
+        }
+        Knoten = new Node3D { Name = "Spielfigur" };
+        Knoten.AddChild(_m.Wurzel);
+        _skelZuModell = SkelettZuModell(_m.Skelett, _m.Wurzel);
+        _gl = new FigurGelenke(_m.Skelett);
+        _h = _gl.Neu();
+        _hA = _gl.Neu();
+        _hB = _gl.Neu();
+        _von = _gl.Neu();
+        _g = new Transform3D[_gl.Anzahl];
+        _ballL = _gl.Knochen("ball_l");
+        _ballR = _gl.Knochen("ball_r");
+        _obenL = _gl.Knochen("thigh_l");
+        _knieL = _gl.Knochen("calf_l");
+        _fussL = _gl.Knochen("foot_l");
+        _obenR = _gl.Knochen("thigh_r");
+        _knieR = _gl.Knochen("calf_r");
+        _fussR = _gl.Knochen("foot_r");
+        _kopfK = _gl.Knochen("Head");
+        _gang = FigurGangDaten.Fuer(_m.Koerper, _gl, _skelZuModell);
+        var fuss = FigurModell.Tabelle().Fuss[_m.Koerper];
+        _fussGehen = fuss["Walk_Loop"];
+        _fussJoggen = fuss["Jog_Fwd_Loop"];
+        _vornWinkel = MathF.Atan2(_gang.Vorn.X, _gang.Vorn.Z);
+        GehMs = _gang.Weg[0] * _m.Skala / (float)_gang.Gehen.Length;
+        foreach (var m in _m.Haut.Concat(_m.Kleidung).Concat(_m.Haar))
+        {
+            m.CastShadow = GeometryInstance3D.ShadowCastingSetting.On;
+        }
+        _gl.Abtasten(FigurBewegungen.Hole("Idle_Loop"), 0, _h);
+        _gl.Anwenden(_h);
+    }
+
+    /// <summary>
+    /// E3 (Wartende, B2P-30 F5 = a): die zusammengelegte Figur (<see cref="FigurZusammen"/>) in der Ruhehaltung (erstes Bild von
+    /// Idle_Loop) als festes Netz ohne Knochen, in Metern, Fuesse auf y = 0, Blick nach +Z. Eckfarbe wie <see cref="FigurZusammen"/>
+    /// (Farbe/2, Bereich im Alpha). Fuer viele gleiche Stuecke in einem Aufruf (MultiMesh).
+    /// </summary>
+    /// <param name="oberteil">Farbe des Oberteils im Aussehen dieser Figur (die Bereiche bekommen ihre Farbe spaeter je Stueck).</param>
+    public ArrayMesh RuheNetz(Color oberteil)
+    {
+        // P12-882 F1 = a: Takt steht schon entspannt (Beine gerade, Sohle auf der Hoehe der Ruhehaltung, Finger offen)
+        Takt(0f, Vector3.Zero, 0f, 1f, 0f, FigurTun.Stehen);
+        var mi = _m.Haut[0];
+        var skin = mi.Skin;
+        var welt = Knoten.Transform * _skelZuModell;
+        var lage = new Transform3D[skin.GetBindCount()];
+        for (var b = 0; b < lage.Length; b++)
+        {
+            var knochen = _m.Skelett.FindBone(skin.GetBindName(b));
+            lage[b] = welt * _m.Skelett.GetBoneGlobalPose(knochen) * skin.GetBindPose(b);
+        }
+        var ar = mi.Mesh.SurfaceGetArrays(0);
+        var v = (Vector3[])ar[(int)Mesh.ArrayType.Vertex];
+        var n = (Vector3[])ar[(int)Mesh.ArrayType.Normal];
+        var bo = (int[])ar[(int)Mesh.ArrayType.Bones];
+        var we = (float[])ar[(int)Mesh.ArrayType.Weights];
+        var st = bo.Length / v.Length;
+        var nv = new Vector3[v.Length];
+        var nn = new Vector3[v.Length];
+        for (var i = 0; i < v.Length; i++)
+        {
+            var p = Vector3.Zero;
+            var q = Vector3.Zero;
+            for (var s = 0; s < st; s++)
+            {
+                var w = we[(i * st) + s];
+                if (w <= 0f) { continue; }
+                var t = lage[bo[(i * st) + s]];
+                p += (t * v[i]) * w;
+                q += (t.Basis * n[i]) * w;
+            }
+            nv[i] = p;
+            nn[i] = q.Normalized();
+        }
+        var neu = new Godot.Collections.Array();
+        neu.Resize((int)Mesh.ArrayType.Max);
+        neu[(int)Mesh.ArrayType.Vertex] = nv;
+        neu[(int)Mesh.ArrayType.Normal] = nn;
+        neu[(int)Mesh.ArrayType.TexUV] = ar[(int)Mesh.ArrayType.TexUV];
+        // Bereiche Haut/Haar: Faktor 1 (die Farbe der Wahl kommt je Stueck), Oberteil: nur die Abdunklung des Materials
+        var farben = (Color[])ar[(int)Mesh.ArrayType.Color];
+        var oben = Math.Max(0.05f, Math.Max(oberteil.R, Math.Max(oberteil.G, oberteil.B)));
+        for (var i = 0; i < farben.Length; i++)
+        {
+            var c = farben[i];
+            if (c.A >= 0.9f) { continue; }
+            var f = c.A < 0.4f ? Math.Clamp(Math.Max(c.R, Math.Max(c.G, c.B)) / oben, 0f, 1f) : 0.5f;
+            farben[i] = new Color(f, f, f, c.A);
+        }
+        neu[(int)Mesh.ArrayType.Color] = farben;
+        neu[(int)Mesh.ArrayType.Custom0] = ar[(int)Mesh.ArrayType.Custom0];
+        neu[(int)Mesh.ArrayType.Index] = ar[(int)Mesh.ArrayType.Index];
+        var netz = new ArrayMesh();
+        netz.AddSurfaceFromArrays(Mesh.PrimitiveType.Triangles, neu, null, null,
+            (Mesh.ArrayFormat)((long)Mesh.ArrayCustomFormat.RgbaFloat << (int)Mesh.ArrayFormat.FormatCustom0Shift));
+        return netz;
+    }
+
+    /// <summary>
+    /// Entspanntes Stehen (P12-881 Fund 1/2 fuer die Wartenden, P12-882 F1 = a fuer alle Stehenden: Leute, Kollegen, Spielfigur,
+    /// Vorschau der Anlage): die Ruhehaltung der Bewegungsdatei (Idle_Loop, auch Idle_Talking und Idle_LookAround) ist eine
+    /// Bereitschaftshaltung (Fuesse versetzt und breit, Knie gebeugt, Faeuste). Hier stehen Becken und Beine in der Ruhelage des
+    /// Skeletts (Fuesse etwa hueftbreit nebeneinander, Spitzen nach vorn, Knie gerade) und die Finger zu <see cref="FingerOffen"/>
+    /// in der Ruhelage (offene, leicht gebeugte Hand). Oberkoerper, Arme und Kopf bewegen sich weiter wie in der Bewegung (Atmen):
+    /// die Aufrichtung der Wirbelsaeule (<see cref="Aufrichten"/>) wird einmal aus dem ersten Bild gerechnet und in jedem Bild gleich
+    /// gedreht, so bleibt das Heben und Senken des Oberkoerpers erhalten.
+    /// </summary>
+    private void Entspannt(Haltung h)
+    {
+        foreach (var k in new[] { _obenL, _knieL, _fussL, _ballL, _obenR, _knieR, _fussR, _ballR })
+        {
+            _gl.Ruhe(h, k);
+        }
+        // Becken: nur die Drehung (gerade nach vorn), die Hoehe gleicht Takt ueber den tiefsten Punkt aus
+        var becken = _gl.Knochen("pelvis");
+        var p = h.P[becken];
+        _gl.Ruhe(h, becken);
+        h.P[becken] = p;
+        if (_aufrichten is null)
+        {
+            // einmal aus dem ersten Bild der Ruhehaltung (mit geraden Beinen)
+            var erst = _gl.Neu();
+            _gl.Abtasten(FigurBewegungen.Hole("Idle_Loop"), 0, erst);
+            foreach (var k in new[] { _obenL, _knieL, _fussL, _ballL, _obenR, _knieR, _fussR, _ballR }) { _gl.Ruhe(erst, k); }
+            var pe = erst.P[becken];
+            _gl.Ruhe(erst, becken);
+            erst.P[becken] = pe;
+            _aufrichten = Aufrichten(erst);
+        }
+        Drehen(h, _gl.Knochen("spine_01"), _aufrichten.Value);
+        _ruheFinger ??= _gl.Neu();
+        foreach (var k in FingerKnochen())
+        {
+            _gl.Ruhe(_ruheFinger, k);
+            h.R[k] = h.R[k].Normalized().Slerp(_ruheFinger.R[k].Normalized(), FingerOffen);
+        }
+    }
+
+    private Quaternion? _aufrichten;
+    private Haltung? _ruheFinger;
+    private int[]? _finger;
+
+    private int[] FingerKnochen() => _finger ??= [.. new[] { "_l", "_r" }.SelectMany(seite => new[] { "index", "middle", "ring", "pinky", "thumb" }
+        .SelectMany(f => Enumerable.Range(1, 3).Select(g => _gl.Knochen($"{f}_0{g}{seite}"))))];
+
+    /// <summary>
+    /// Aufrichten: die Bereitschaftshaltung neigt den Oberkoerper ueber die gebeugten Knie nach vorn; mit geraden Beinen kaeme der
+    /// Hals vor die Fuesse (Bild seitlich: vornuebergebeugt). Die Drehung (Skelettraum) des spine_01, mit der der Hals senkrecht
+    /// ueber der Mitte der Knoechel steht (nur vor/zurueck, nicht seitlich).
+    /// </summary>
+    private Quaternion Aufrichten(Haltung h)
+    {
+        var wirbel = _gl.Knochen("spine_01");
+        var hals = _gl.Knochen("neck_01");
+        _gl.Global(h, _g);
+        var inv = _skelZuModell.Basis.Inverse();
+        var oben = (inv * Vector3.Up).Normalized();
+        var vorn = (inv * _gang.Vorn).Normalized();
+        vorn = (vorn - (oben * vorn.Dot(oben))).Normalized();
+        var seite = oben.Cross(vorn).Normalized();
+        var knoechel = (_g[_fussL].Origin + _g[_fussR].Origin) / 2f;
+        var w = _g[wirbel].Origin;
+        // Ziel: Hals ueber den Knoecheln, Abstand Wirbel-Hals bleibt
+        var v = _g[hals].Origin - w;
+        var zielVor = (knoechel - w).Dot(vorn);
+        var laenge = new Vector2(v.Dot(vorn), v.Dot(oben)).Length();
+        var hoch = MathF.Sqrt(Math.Max(1e-6f, (laenge * laenge) - (zielVor * zielVor)));
+        var jetzt = MathF.Atan2(v.Dot(vorn), v.Dot(oben));
+        var soll = MathF.Atan2(zielVor, hoch);
+        // Drehung um die Seitenachse: positiv kippt "oben" nach "vorn"
+        var q = new Quaternion(seite, soll - jetzt);
+        if ((q * oben).Dot(vorn) * (soll - jetzt) < 0f) { q = new Quaternion(seite, jetzt - soll); }
+        return q;
+    }
+
+    /// <summary>Anteil der Ruhelage an den Fingern der Wartenden (1 = ganz gestreckt, 0 = Faust der Bewegungsdatei).</summary>
+    public const float FingerOffen = 0.9f;
+
+    /// <summary>Tiefster Punkt (y im Raum des Figur-Knotens, Datei-Einheiten) der Fuesse in der Haltung: Ballen- und Fussknochen beider Seiten.</summary>
+    private float TiefsterPunkt(Haltung h)
+    {
+        _gl.Global(h, _g);
+        return Math.Min(Math.Min((_skelZuModell * _g[_ballL].Origin).Y, (_skelZuModell * _g[_ballR].Origin).Y),
+            Math.Min((_skelZuModell * _g[_fussL].Origin).Y, (_skelZuModell * _g[_fussR].Origin).Y));
+    }
+
+    /// <summary>
+    /// Farben je Wahl fuer die Wartenden (<see cref="FigurLicht.WartendMaterial"/>), gerechnet wie beim Einfaerben: Haut und Haarfarbe
+    /// als Verhaeltnis zum Mittel der Textur, Oberteil die Farbe selbst (mal Abdunklung in der Eckfarbe).
+    /// </summary>
+    public static (Vector3[] Haut, Vector3[] Haar, Vector3[] Oben) WartendFarben()
+    {
+        static Vector3 V(Color c) => new(c.R, c.G, c.B);
+        Vector3[] Je(string teil, Func<(string Oben, string Haut, string Haar), Vector3> wert) => [.. Lernplattform.Core.Spiel.Aussehen.WahlFuer(teil).Select(w =>
+        {
+            var a = new PyObjekt { { "haut", "hell" }, { "frisur", "kurz" }, { "haarfarbe", "braun" }, { "oberteil", "cyan" } };
+            Lernplattform.Core.Spiel.Py.Setzen(a, teil, w.Kennung);
+            return wert(Lernplattform.GodotTeil.FigurAnlageFarben.Kapsel(a));
+        })];
+        var haut = Je("haut", f => { var z = Hex(f.Haut); return new Vector3(Math.Min(2f, z.R / HautMittel.R), Math.Min(2f, z.G / HautMittel.G), Math.Min(2f, z.B / HautMittel.B)); });
+        var haar = Je("haarfarbe", f => { var z = Hex(f.Haar); return new Vector3(Math.Min(2f, z.R / HaarMittel), Math.Min(2f, z.G / HaarMittel), Math.Min(2f, z.B / HaarMittel)); });
+        var oben = Je("oberteil", f => V(Hex(f.Oben)));
+        return (haut, haar, oben);
+    }
+
+    /// <summary>Atlas-Textur der zusammengelegten Figur (fuer <see cref="RuheNetz"/>).</summary>
+    public Texture2D? AtlasBild => Materialien.Count == 1 ? Materialien[0].GetShaderParameter("uBild").As<Texture2D>() : null;
+
+    private static Transform3D SkelettZuModell(Node3D sk, Node3D wurzel)
+    {
+        var t = Transform3D.Identity;
+        for (Node? n = sk; n is Node3D k && !ReferenceEquals(k, wurzel); n = n.GetParent())
+        {
+            t = k.Transform * t;
+        }
+        return t;
+    }
+
+    // ---------- Farben ----------
+
+    private static readonly Dictionary<string, ImageTexture> Grau = new(StringComparer.Ordinal);
+
+    /// <summary>Alle Materialien der Figur (Licht der Stadt, <see cref="FigurLicht"/>); <see cref="LichtSetzen"/> setzt ihre Lichtwerte.</summary>
+    public List<ShaderMaterial> Materialien { get; } = [];
+
+    /// <summary>Lichtwerte (Namen <see cref="FigurLicht.Werte"/>) auf alle Materialien der Figur.</summary>
+    public void LichtSetzen(StringName name, Variant wert)
+    {
+        foreach (var m in Materialien) { m.SetShaderParameter(name, wert); }
+    }
+
+    private static Color Hex(string hex) => Color.FromHtml(hex);
+
+    /// <summary>
+    /// Hautton (Haut-Textur mal Verhaeltnis Ziel/Mittel der Textur), Haarfarbe (graue Haar-Textur mal Farbe, auch die Augenbrauen),
+    /// Alltags-Oberteil in der Farbe des Oberteils (Textur als Grauwerte mal Farbe). Bauer und Waldlaeufer bleiben in ihren Farben.
+    /// </summary>
+    private void Einfaerben(PyObjekt? aussehen)
+    {
+        var (oberteil, haut, haar) = FigurAnlageFarben.Kapsel(aussehen);
+        var neu = new Dictionary<Material, Material>();
+        foreach (var mi in _m.Haut.Concat(_m.Kleidung).Concat(_m.Haar))
+        {
+            for (var k = 0; k < mi.Mesh.GetSurfaceCount(); k++)
+            {
+                if (mi.Mesh.SurfaceGetMaterial(k) is not StandardMaterial3D mat) { continue; }
+                if (!neu.TryGetValue(mat, out var ersatz))
+                {
+                    // eingefaerbt, dann mit dem Licht der Stadt (FigurLicht): ein Standardmaterial bliebe im Spiel schwarz
+                    var licht = FigurLicht.Aus(Ersatz(mat, oberteil, haut, haar) ?? mat);
+                    Materialien.Add(licht);
+                    ersatz = licht;
+                    neu[mat] = ersatz;
+                }
+                mi.SetSurfaceOverrideMaterial(k, ersatz);
+            }
+        }
+    }
+
+    /// <summary>Mittlere Farbe der Haut-Texturen (gemessen, B2P-32 Texturen 1024): Mann 156/109/78, Frau 163/115/80.</summary>
+    private static readonly Color HautMittel = new(160f / 255f, 112f / 255f, 79f / 255f);
+
+    /// <summary>Mittlerer Grauwert der Haar-Texturen (143/144/141 bzw. 140/141/137).</summary>
+    private const float HaarMittel = 141f / 255f;
+
+    private static StandardMaterial3D? Ersatz(StandardMaterial3D mat, string oberteil, string haut, string haar)
+    {
+        var name = mat.ResourceName;
+        if (name.Contains("Superhero", StringComparison.Ordinal))
+        {
+            var z = Hex(haut);
+            var m = (StandardMaterial3D)mat.Duplicate();
+            m.AlbedoColor = new Color(Math.Min(2f, z.R / HautMittel.R), Math.Min(2f, z.G / HautMittel.G), Math.Min(2f, z.B / HautMittel.B));
+            return m;
+        }
+        if (name.Contains("Hair", StringComparison.Ordinal))
+        {
+            var z = Hex(haar);
+            var m = (StandardMaterial3D)mat.Duplicate();
+            m.AlbedoColor = new Color(Math.Min(2f, z.R / HaarMittel), Math.Min(2f, z.G / HaarMittel), Math.Min(2f, z.B / HaarMittel));
+            return m;
+        }
+        if ((name.Contains("_M_Pullover_", StringComparison.Ordinal) || name.Contains("_M_Oberteil_", StringComparison.Ordinal)) && mat.AlbedoTexture is { } tex)
+        {
+            var m = (StandardMaterial3D)mat.Duplicate();
+            m.AlbedoTexture = GrauVon(tex);
+            var z = Hex(oberteil);
+            var dunkler = mat.AlbedoColor.R;
+            m.AlbedoColor = new Color(z.R * dunkler, z.G * dunkler, z.B * dunkler);
+            return m;
+        }
+        return null;
+    }
+
+    /// <summary>Textur als Grauwerte, so dass das Mittel 1 ist (Falten und Naehte bleiben, die Farbe kommt vom Oberteil).</summary>
+    private static ImageTexture GrauVon(Texture2D tex)
+    {
+        var pfad = tex.ResourcePath;
+        if (Grau.TryGetValue(pfad, out var fertig)) { return fertig; }
+        var bild = tex.GetImage();
+        if (bild.IsCompressed()) { bild.Decompress(); }
+        bild.Convert(Image.Format.Rgba8);
+        // nur die oberste Stufe (sonst passt die Datenlaenge nicht zu Breite mal Hoehe und die Textur bleibt leer)
+        if (bild.HasMipmaps()) { bild.ClearMipmaps(); }
+        var w = bild.GetWidth();
+        var hh = bild.GetHeight();
+        var daten = bild.GetData();
+        double summe = 0;
+        var n = w * hh;
+        for (var i = 0; i < n; i++)
+        {
+            summe += (0.299 * daten[i * 4]) + (0.587 * daten[(i * 4) + 1]) + (0.114 * daten[(i * 4) + 2]);
+        }
+        var mittel = Math.Max(1.0, summe / n);
+        for (var i = 0; i < n; i++)
+        {
+            var l = (0.299 * daten[i * 4]) + (0.587 * daten[(i * 4) + 1]) + (0.114 * daten[(i * 4) + 2]);
+            var v = (byte)Math.Clamp(Math.Round(l / mittel * 200.0), 0, 255);
+            daten[i * 4] = v;
+            daten[(i * 4) + 1] = v;
+            daten[(i * 4) + 2] = v;
+        }
+        var neu = Image.CreateFromData(w, hh, false, Image.Format.Rgba8, daten);
+        neu.GenerateMipmaps();
+        fertig = ImageTexture.CreateFromImage(neu);
+        Grau[pfad] = fertig;
+        return fertig;
+    }
+
+    // ---------- Bewegung ----------
+
+    /// <summary>Tempo (Modell-Meter je Sekunde) einer Vorwaerts-Bewegung aus dem Fussweg des stehenden Ballens (wie FigurGangDaten).</summary>
+    private float BewegungTempo(string name)
+    {
+        if (_bewegungTempo.TryGetValue(name, out var v)) { return v; }
+        var a = FigurBewegungen.Hole(name);
+        const int n = 120;
+        var pl = new Vector3[n + 1];
+        var pr = new Vector3[n + 1];
+        for (var i = 0; i <= n; i++)
+        {
+            _gl.Abtasten(a, a.Length * i / n, _hA);
+            _gl.Global(_hA, _g);
+            pl[i] = _skelZuModell * _g[_ballL].Origin;
+            pr[i] = _skelZuModell * _g[_ballR].Origin;
+        }
+        float weg = 0f, zeit = 0f;
+        foreach (var p in new[] { pl, pr })
+        {
+            var tief = p.Min(q => q.Y);
+            var a0 = -1;
+            for (var i = 0; i <= n + 1; i++)
+            {
+                var steht = i <= n && p[i].Y <= tief + FigurGangDaten.Kontakt;
+                if (steht && a0 < 0) { a0 = i; }
+                if (!steht && a0 >= 0)
+                {
+                    var e = i - 1;
+                    if (e > a0) { weg += -(p[e] - p[a0]).Dot(_gang.Vorn); zeit += (float)((e - a0) * a.Length / n); }
+                    a0 = -1;
+                }
+            }
+        }
+        v = zeit > 0f && weg > 0f ? weg / zeit : 0.3f;
+        _bewegungTempo[name] = v;
+        return v;
+    }
+
+    /// <summary>
+    /// Ein Bild. <paramref name="ort"/>: Boden unter der Figur (Welt), <paramref name="richtung"/>: Blick in Grad wie
+    /// <see cref="StadtSpiel.FigurRichtung"/>, <paramref name="einheiten"/>: Welt-Einheiten je Meter, <paramref name="ms"/>: echtes
+    /// Tempo (m/s), <paramref name="haltung"/>: Sitz- oder Liegestelle (Welt) mit Blick (Bogenmass) und Groesse der alten Figur.
+    /// </summary>
+    public void Takt(float dt, Vector3 ort, float richtung, float einheiten, float ms, FigurTun tun,
+        (Vector3 Ort, float Blick, float AlteGroesse)? haltung = null, (float X1, float Z1, float X2, float Z2)? bett = null)
+    {
+        var skala = _m.Skala * einheiten;
+        // Drehung weich nachfuehren (hoechstens 540 Grad je Sekunde), beim ersten Bild sofort
+        var ziel = Mathf.DegToRad(richtung);
+        if (!_gedreht) { _drehung = ziel; _gedreht = true; }
+        var diff = Mathf.Wrap(ziel - _drehung, -Mathf.Pi, Mathf.Pi);
+        var max = Mathf.DegToRad(540f) * dt;
+        _drehung += Math.Clamp(diff, -max, max);
+        var gehend = tun is FigurTun.Stehen or FigurTun.Gehen && ms > 0.05f;
+        var art = tun switch
+        {
+            FigurTun.Stehen or FigurTun.Gehen => gehend ? "gang" : "Idle_Loop",
+            FigurTun.Ducken => ms > 0.05f ? "Crouch_Fwd_Loop" : "Crouch_Idle_Loop",
+            FigurTun.Kriechen => ms > 0.05f ? "Crawl_Fwd_Loop" : "Crawl_Idle_Loop",
+            FigurTun.Sitzen => "Sitting_Idle_Loop",
+            _ => "liegen",
+        };
+        if (art != _art)
+        {
+            // Uebergang: die letzte Haltung in 0,25 s in die neue mischen; aus dem Gehen ins Stehen 0,6 s mit Ruheschritt
+            _von.Von(_h);
+            _vonGang = _art == "gang";
+            _wechsel = _art == "" ? 1f : 0f;
+            _wechselDauer = 0.25f;
+            _ruheSchritt = false;
+            if (art == "gang" && _art != "gang")
+            {
+                _mischung = FigurGang.Mischung(ms, GehMs);
+                _phase = _art == "" ? 0f : PassendePhase();
+                _wechselDauer = 0.4f;
+                if (_art != "")
+                {
+                    // die Ballen halten ab dem letzten Bild der alten Haltung (kein Sprung beim ersten Gang-Bild)
+                    _gl.Global(_h, _g);
+                    var welt = Knoten.Transform * _skelZuModell;
+                    foreach (var (f, b, links) in new[] { (_links, _ballL, true), (_rechts, _ballR, false) })
+                    {
+                        // nur ein Fuss, der in der gewaehlten Phase laut Bewegung steht (ein schwingender bliebe sonst am Boden
+                        // haengen und spraenge nach 25 cm, Fund Frau/Waldlaeufer)
+                        if (!_gang.Steht(links, _phase, _mischung) && !Rueckwaerts(links)) { f.Haelt = false; continue; }
+                        f.Haelt = true;
+                        f.Anker = welt * _g[b].Origin;
+                        f.Drehung = _drehung;
+                    }
+                }
+            }
+            if (art == "Idle_Loop" && _vonGang)
+            {
+                _gl.Global(_h, _g);
+                var welt = Knoten.Transform * _skelZuModell;
+                _ankerL = welt * _g[_ballL].Origin;
+                _ankerR = welt * _g[_ballR].Origin;
+                _ruheSchritt = true;
+                _ruheErster = null;
+                _wechselDauer = 0.6f;
+            }
+            if (art != "gang") { _zeit = ZeitVersatz; }
+            _art = art;
+        }
+        _wechsel = Math.Min(1f, _wechsel + (dt / _wechselDauer));
+        float hebung;
+        if (art == "gang")
+        {
+            hebung = GangSchritt(dt, ms);
+        }
+        else if (art == "liegen")
+        {
+            _gl.Abtasten(FigurBewegungen.Hole("Idle_Loop"), 0, _hB);
+            // P12-873 Fund 3: die Ruhehaltung steht mit einem Fuss 43 cm hinter dem anderen; liegend hob sich dadurch ein Bein.
+            // Beim Liegen sind die Beine gerade (Ruhelage des Skeletts), Oberkoerper und Arme bleiben aus der Ruhehaltung.
+            foreach (var k in new[] { _obenL, _knieL, _fussL, _ballL, _obenR, _knieR, _fussR, _ballR }) { _gl.Ruhe(_hB, k); }
+            hebung = 0f;
+        }
+        else
+        {
+            var a = FigurBewegungen.Hole(art);
+            var tempo = ms > 0.05f && art.Contains("_Fwd_", StringComparison.Ordinal) ? ms / _m.Skala / BewegungTempo(art) : 1f;
+            _zeit = (_zeit + (dt * tempo)) % a.Length;
+            _gl.Abtasten(a, _zeit, _hB);
+            hebung = FigurFusshoehe.Bei(FigurModell.Tabelle().Fuss[_m.Koerper][art], _zeit);
+            if (art == "Idle_Loop")
+            {
+                // P12-882 F1 = a: entspannt stehen; die Sohle bleibt auf der Hoehe der Ruhehaltung (die geraden Beine heben das Becken)
+                var vorher = TiefsterPunkt(_hB);
+                Entspannt(_hB);
+                hebung += vorher - TiefsterPunkt(_hB);
+            }
+        }
+        FigurGelenke.Mischen(_von, _hB, Glatt(_wechsel), _h);
+        // Lage der Figur
+        var basis = new Basis(Vector3.Up, _drehung - _vornWinkel).Scaled(new Vector3(skala, skala, skala));
+        var lage = ort + new Vector3(0, hebung * skala, 0);
+        if (haltung is { } hl && tun is FigurTun.Sitzen or FigurTun.Liegen)
+        {
+            (basis, lage) = HaltungLage(hl, skala, tun == FigurTun.Liegen, einheiten, bett);
+        }
+        Knoten.Transform = new Transform3D(basis, lage);
+        if (_ruheSchritt && _wechsel < 1f)
+        {
+            RuheSchritt(einheiten);
+        }
+        else if (art == "gang" || (_vonGang && _wechsel < 1f))
+        {
+            FussHalt(dt, skala, ort.Y, einheiten, art == "gang");
+        }
+        else
+        {
+            _links.Haelt = _rechts.Haelt = false;
+            HaltVerschub = 0f;
+        }
+        _gl.Anwenden(_h);
+    }
+
+    /// <summary>Ballen links und rechts in Welt-Einheiten in der zuletzt gesetzten Haltung (Gleit-Pruefung).</summary>
+    public (Vector3 L, Vector3 R) BallenWelt()
+    {
+        _gl.Global(_h, _g);
+        var welt = Knoten.GlobalTransform * _skelZuModell;
+        return (welt * _g[_ballL].Origin, welt * _g[_ballR].Origin);
+    }
+
+    /// <summary>Mischung Gehen (0) bis Joggen (1) und Phase des letzten Bilds (Gleit-Pruefung).</summary>
+    public (float Mischung, float Phase, string Art) Stand => (_mischung, _phase, _art);
+
+    private static float Glatt(float w) => w * w * (3f - (2f * w));
+
+    /// <summary>Gehen/Joggen: Mischung nach dem Tempo, Phase so, dass der stehende Ballen genau den Weg zuruecklegt.</summary>
+    private float GangSchritt(float dt, float ms)
+    {
+        var g = _gang;
+        // Mischung folgt dem Tempo, hoechstens 2 je Sekunde (kein Ruck beim Umschalten)
+        var soll = FigurGang.Mischung(ms, GehMs);
+        var dm = 2f * dt;
+        _mischung = Math.Clamp(soll, _mischung - dm, _mischung + dm);
+        var m = _mischung;
+        var weg = ms * dt / _m.Skala;
+        var nominal = weg / Math.Max(1e-4f, g.WegBei(m));
+        var schritt = nominal;
+        // Standfuss: der tiefere stehende Ballen
+        bool? stand = null;
+        var sl = g.Steht(true, _phase, m);
+        var sr = g.Steht(false, _phase, m);
+        if (sl && sr) { stand = g.Ballen(true, _phase, m).Y <= g.Ballen(false, _phase, m).Y; }
+        else if (sl) { stand = true; }
+        else if (sr) { stand = false; }
+        if (stand is { } links && weg > 0f)
+        {
+            const float eps = 0.002f;
+            var f0 = g.Ballen(links, _phase, m).Dot(g.Vorn);
+            var steigung = (g.Ballen(links, _phase + eps, m).Dot(g.Vorn) - f0) / eps;
+            if (steigung < -1e-3f)
+            {
+                schritt = Math.Clamp(-weg / steigung, 0.5f * nominal, 2f * nominal);
+                // einmal nachbessern
+                var f1 = g.Ballen(links, _phase + schritt, m).Dot(g.Vorn);
+                var fehler = (f1 - f0) + weg;
+                schritt = Math.Clamp(schritt - (fehler / steigung), 0.5f * nominal, 2f * nominal);
+            }
+        }
+        _phase = (_phase + schritt) % 1f;
+        _gl.Abtasten(g.Gehen, g.Zeit(g.Gehen, g.VornGehen, _phase), _hA);
+        _gl.Abtasten(g.Joggen, g.Zeit(g.Joggen, g.VornJoggen, _phase), _hB);
+        FigurGelenke.Mischen(_hA, _hB, m, _hB);
+        // Fusshoehe (P12-851 a) gemischt, in der Mischung zusaetzlich so hoch, dass kein Ballen tiefer als im Gehen steht
+        var hoehe = (FigurFusshoehe.Bei(_fussGehen, g.Zeit(g.Gehen, g.VornGehen, _phase)) * (1f - m))
+            + (FigurFusshoehe.Bei(_fussJoggen, g.Zeit(g.Joggen, g.VornJoggen, _phase)) * m);
+        if (m > 0.001f && m < 0.999f)
+        {
+            var tief = Math.Min(g.Ballen(true, _phase, m).Y, g.Ballen(false, _phase, m).Y);
+            hoehe += Math.Max(0f, g.BallRuhe - tief);
+        }
+        return hoehe;
+    }
+
+    /// <summary>
+    /// Fuss-Halt (B2P-31 F2 = a): solange ein Ballen steht (hoechstens 2 cm ueber dem Boden, loslassen ab 3 cm), bleibt er an der
+    /// Stelle, an der er aufgesetzt hat (Zwei-Knochen-Halt); hebt er ab, laeuft der Rest in 0,1 s aus. Bei einer Drehung ueber
+    /// 25 Grad setzt er neu auf. <paramref name="neu"/> = false: nur bestehende Halte weiterfuehren (Uebergang ins Stehen).
+    /// </summary>
+    private void FussHalt(float dt, float skala, float boden, float einheiten, bool neu)
+    {
+        _gl.Global(_h, _g);
+        var welt = Knoten.Transform * _skelZuModell;
+        var inv = welt.Basis.Inverse();
+        HaltVerschub = 0f;
+        foreach (var links in new[] { true, false })
+        {
+            var f = links ? _links : _rechts;
+            var ball = welt * _g[links ? _ballL : _ballR].Origin;
+            var ueber = (ball.Y - boden) / einheiten;
+            var steht = f.Haelt ? ueber <= 0.03f : neu && ueber <= 0.02f;
+            Vector3 verschub;
+            if (steht)
+            {
+                if (!f.Haelt || Math.Abs(Mathf.Wrap(_drehung - f.Drehung, -Mathf.Pi, Mathf.Pi)) > Mathf.DegToRad(25f))
+                {
+                    f.Haelt = true;
+                    f.Anker = ball;
+                    f.Drehung = _drehung;
+                }
+                verschub = f.Anker - ball;
+                verschub.Y = 0;
+                if (verschub.Length() > 0.25f * einheiten)
+                {
+                    // zu weit (Kern versetzt die Figur): neu aufsetzen
+                    f.Anker = ball;
+                    verschub = Vector3.Zero;
+                }
+                f.Rest = verschub;
+                f.RestZeit = 0.1f;
+            }
+            else
+            {
+                f.Haelt = false;
+                f.RestZeit = Math.Max(0f, f.RestZeit - dt);
+                verschub = f.Rest * (f.RestZeit / 0.1f);
+            }
+            if (verschub.LengthSquared() < 1e-12f) { continue; }
+            HaltVerschub = Math.Max(HaltVerschub, verschub.Length() / einheiten);
+            _gl.BeinHalt(_h, _g, links ? _obenL : _obenR, links ? _knieL : _knieR, links ? _fussL : _fussR, inv * verschub);
+            _gl.Global(_h, _g);
+        }
+    }
+
+    /// <summary>Laeuft der Ballen in der Bewegung gerade nach hinten (Stand, nicht Schwung)?</summary>
+    private bool Rueckwaerts(bool links) =>
+        _gang.Ballen(links, (_phase + 0.01f) % 1f, _mischung).Dot(_gang.Vorn) < _gang.Ballen(links, _phase, _mischung).Dot(_gang.Vorn);
+
+    /// <summary>
+    /// Anlaufen aus einer anderen Haltung: die Phase des Gehens, in der beide Ballen am naechsten an ihrer heutigen Stelle sind
+    /// (dann muss der Fuss-Halt beim Anlaufen kaum etwas ausgleichen).
+    /// </summary>
+    private float PassendePhase()
+    {
+        _gl.Global(_h, _g);
+        var l = _skelZuModell * _g[_ballL].Origin;
+        var r = _skelZuModell * _g[_ballR].Origin;
+        var best = 0f;
+        var wert = float.MaxValue;
+        // nur Phasen, in denen laut Bewegung beide Fuesse stehen (aus dem Stand setzt keiner im Rutschen an), sonst alle
+        var beide = Enumerable.Range(0, 48).Any(i => _gang.Steht(true, i / 48f, _mischung) && _gang.Steht(false, i / 48f, _mischung));
+        for (var i = 0; i < 48; i++)
+        {
+            var p = i / 48f;
+            if (beide && !(_gang.Steht(true, p, _mischung) && _gang.Steht(false, p, _mischung))) { continue; }
+            var dl = _gang.Ballen(true, p, _mischung) - l;
+            var dr = _gang.Ballen(false, p, _mischung) - r;
+            dl.Y = 0;
+            dr.Y = 0;
+            var w = dl.LengthSquared() + dr.LengthSquared();
+            if (w < wert) { wert = w; best = p; }
+        }
+        return best;
+    }
+
+    /// <summary>
+    /// Aus dem Gehen ins Stehen (Ruhehaltung mit weitem Stand): die Fuesse rutschen nicht in die neue Stelle, sondern setzen
+    /// nacheinander um (erst der mit dem weiteren Weg, je 0,3 s, angehoben bis 5 cm), bis dahin bleiben sie, wo sie standen.
+    /// </summary>
+    private void RuheSchritt(float einheiten)
+    {
+        _g2 ??= new Transform3D[_gl.Anzahl];
+        _gl.Global(_h, _g);
+        _gl.Global(_hB, _g2);
+        var welt = Knoten.Transform * _skelZuModell;
+        var inv = welt.Basis.Inverse();
+        var zielL = welt * _g2[_ballL].Origin;
+        var zielR = welt * _g2[_ballR].Origin;
+        if (_ruheErster is null)
+        {
+            var wl = _ankerL - zielL;
+            var wr = _ankerR - zielR;
+            wl.Y = 0;
+            wr.Y = 0;
+            _ruheErster = wl.LengthSquared() >= wr.LengthSquared();
+        }
+        HaltVerschub = 0f;
+        foreach (var links in new[] { true, false })
+        {
+            var erst = links == _ruheErster;
+            var e = Math.Clamp((_wechsel - (erst ? 0f : 0.5f)) / 0.5f, 0f, 1f);
+            var ee = Glatt(e);
+            var anker = links ? _ankerL : _ankerR;
+            var ziel = links ? zielL : zielR;
+            var weg = ziel - anker;
+            weg.Y = 0;
+            var hub = weg.Length() > 0.02f * einheiten ? 0.05f * einheiten * MathF.Sin(MathF.PI * ee) : 0f;
+            var soll = anker.Lerp(ziel, ee) + new Vector3(0, hub, 0);
+            var ball = welt * _g[links ? _ballL : _ballR].Origin;
+            var verschub = soll - ball;
+            if (verschub.LengthSquared() < 1e-12f) { continue; }
+            HaltVerschub = Math.Max(HaltVerschub, verschub.Length() / einheiten);
+            _gl.BeinHalt(_h, _g, links ? _obenL : _obenR, links ? _knieL : _knieR, links ? _fussL : _fussR, inv * verschub);
+            _gl.Global(_h, _g);
+        }
+    }
+
+    /// <summary>
+    /// Darf die Figur jetzt stehen bleiben, ohne dass ein Fuss rutscht? Im Gehen, wenn der schwingende Fuss am stehenden vorbei
+    /// ist (beide Ballen hoechstens 12 cm auseinander in Laufrichtung), sonst immer.
+    /// </summary>
+    public bool KannStehen
+    {
+        get
+        {
+            if (_art != "gang") { return true; }
+            if (_mischung > 0.05f) { return false; }
+            return Math.Abs((_gang.Ballen(true, _phase, 0f) - _gang.Ballen(false, _phase, 0f)).Dot(_gang.Vorn)) * _m.Skala <= 0.12f;
+        }
+    }
+
+    /// <summary>
+    /// Sitzen und Liegen an der Stelle des Kerns (gemacht fuer die alte Figur der Groesse <c>AlteGroesse</c>, Welle A 0.81.0):
+    /// sitzend das Gesaess auf der Sitzhoehe der alten Figur (Figur.SitzUnten + SitzSpalt), die Knie kurz vor der Vorderkante
+    /// (Figur.SitzVor); liegend auf dem Ruecken wie die alte Figur (stehende Haltung um 90 Grad gekippt, Kopf gegen den Blick).
+    /// </summary>
+    /// <summary>
+    /// Matratze laengs (Welt-Einheiten, 0 = Fuss-Stelle des Kerns, + = Blick zum Fussende): vom Kopfende hinter dem Kopfteil
+    /// (<see cref="Figur.LiegenKopfteil"/> der Laenge, wie der Kern) bis zum Fussende, je mit <see cref="LiegeRandM"/> Rand.
+    /// </summary>
+    private static (float VonKopf, float BisFuss) Matratze((Vector3 Ort, float Blick, float AlteGroesse) hl, (float X1, float Z1, float X2, float Z2) r, float meter)
+    {
+        var blick = new Vector3(MathF.Sin(hl.Blick), 0f, MathF.Cos(hl.Blick));
+        var ecken = new[] { new Vector3(r.X1, 0, r.Z1), new Vector3(r.X2, 0, r.Z1), new Vector3(r.X1, 0, r.Z2), new Vector3(r.X2, 0, r.Z2) };
+        var p = ecken.Select(e => (e - (hl.Ort with { Y = 0 })).Dot(blick)).ToArray();
+        var lo = p.Min();
+        var hi = p.Max();
+        return (lo + (Figur.LiegenKopfteil * (hi - lo)) + (LiegeRandM * meter), hi - (LiegeRandM * meter));
+    }
+
+    /// <summary>Rand zwischen Figur und Kopfteil bzw. Bettende beim Liegen (Meter).</summary>
+    public const float LiegeRandM = 0.03f;
+
+    /// <summary>Letzte Lage im Bett (Welt-Einheiten laengs): Scheitel, Fersen, Matratze von/bis (Pruefung, Bilder).</summary>
+    public (float Scheitel, float Ferse, float VonKopf, float BisFuss) LiegeMass { get; private set; }
+
+    /// <summary>
+    /// Kopfknochen bis Scheitel und Fussknochen bis Sohle in Dateimetern (gemessen in den Figurteilen, groesster Wert ueber alle
+    /// Frisuren und Kleidungen: Mann 0,24 und 0,098, Frau 0,23 und 0,081).
+    /// </summary>
+    public static float Scheitel(string koerper) => koerper == "frau" ? 0.23f : 0.24f;
+
+    public static float Sohle(string koerper) => koerper == "frau" ? 0.081f : 0.098f;
+
+    /// <summary>Laenge der liegenden Figur (Dateimeter) laengs ihrer Achse: Scheitel bis Fersen in der gesetzten Haltung.</summary>
+    private float Laenge()
+    {
+        _gl.Global(_h, _g);
+        var kopf = _skelZuModell * _g[_kopfK].Origin;
+        var fuss = ((_skelZuModell * _g[_fussL].Origin) + (_skelZuModell * _g[_fussR].Origin)) / 2f;
+        return (kopf - fuss).Length() + Scheitel(_m.Koerper) + Sohle(_m.Koerper);
+    }
+
+    /// <summary>
+    /// Beide Knie so anwinkeln, dass Huefte bis Knoechel um <paramref name="kuerzer"/> (Dateimeter) kuerzer wird: Oberschenkel
+    /// um den Winkel a zum Bauch hin, Unterschenkel um -2a, Fuss um +a (die Sohle bleibt quer zur Koerperachse). Hoechstens 60 Grad.
+    /// </summary>
+    private void KnieAnwinkeln(float kuerzer)
+    {
+        foreach (var (oben, knie, fuss) in new[] { (_obenL, _knieL, _fussL), (_obenR, _knieR, _fussR) })
+        {
+            _gl.Global(_h, _g);
+            var a0 = _g[oben].Origin;
+            var b0 = _g[knie].Origin;
+            var c0 = _g[fuss].Origin;
+            var bein = (b0 - a0).Length() + (c0 - b0).Length();
+            var winkel = MathF.Acos(Math.Clamp((bein - kuerzer) / bein, MathF.Cos(Mathf.DegToRad(60f)), 1f));
+            if (winkel < 1e-4f) { continue; }
+            // Bauchseite der Figur (Skelettraum): vorn der Gangdaten
+            var vorn = (_skelZuModell.Basis.Inverse() * _gang.Vorn).Normalized();
+            var richtung = (c0 - a0).Normalized();
+            var achse = richtung.Cross(vorn).Normalized();
+            // Vorzeichen: das Knie geht zum Bauch
+            if ((new Quaternion(achse, winkel) * (b0 - a0)).Dot(vorn) < (b0 - a0).Dot(vorn)) { achse = -achse; }
+            Drehen(oben, new Quaternion(achse, winkel));
+            Drehen(knie, new Quaternion(achse, -2f * winkel));
+            Drehen(fuss, new Quaternion(achse, winkel));
+        }
+    }
+
+    /// <summary>Knochen <paramref name="i"/> im Skelettraum um <paramref name="q"/> drehen (Kinder drehen mit).</summary>
+    private void Drehen(int i, Quaternion q) => Drehen(_h, i, q);
+
+    private void Drehen(Haltung h, int i, Quaternion q)
+    {
+        _gl.Global(h, _g);
+        var e = _gl.Eltern(i);
+        var eltern = e < 0 ? Quaternion.Identity : _g[e].Basis.GetRotationQuaternion();
+        var selbst = _g[i].Basis.GetRotationQuaternion();
+        h.R[i] = (eltern.Inverse() * q * selbst).Normalized();
+    }
+
+    /// <summary>P12-873 Fund 3: Hoehe der Koerperachse ueber der Matratze und Verschub zum Kopfende (Meter), gemessen im Bild.</summary>
+    private const float LiegeAchseM = 0.12f, LiegeZurueckM = 0.08f, SitzHuefteM = -0.03f;
+
+    private (Basis, Vector3) HaltungLage((Vector3 Ort, float Blick, float AlteGroesse) hl, float skala, bool liegt, float meter,
+        (float X1, float Z1, float X2, float Z2)? bett = null)
+    {
+        var dreh = new Basis(Vector3.Up, hl.Blick - _vornWinkel);
+        if (liegt)
+        {
+            var (vonKopf, bisFuss) = bett is { } bt ? Matratze(hl, bt, meter) : (float.NaN, float.NaN);
+            if (!float.IsNaN(vonKopf))
+            {
+                // P12-881 Fund 3: passt die Figur nicht zwischen Kissen und Bettende (Mann 1,85 m, Matratze 1,73 m), die Knie so
+                // weit anwinkeln, wie es fehlt (Hueftgelenk bis Knoechel kuerzer, Fuesse bleiben auf der Linie der Beine)
+                var fehlt = (Laenge() * skala) - (bisFuss - vonKopf);
+                if (fehlt > 0f) { KnieAnwinkeln(fehlt / skala); }
+            }
+            // P12-873 Fund 3: die Ruhehaltung steht nicht genau senkrecht (Fuesse vor/hinter dem Becken). Darum wird die Achse
+            // Fuesse -> Kopf der Haltung waagrecht gegen den Blick gelegt und die Vorderseite nach oben, statt das Modell starr um
+            // 90 Grad zu kippen (sonst hob sich ein Bein ueber die Matratze und das andere hing ueber das Bettende). Die Sohlen-
+            // Mitte liegt an der Stelle der Fuesse aus dem Kern.
+            _gl.Global(_h, _g);
+            var fussL = _skelZuModell * _g[_fussL].Origin;
+            var fussR = _skelZuModell * _g[_fussR].Origin;
+            var sohle = new Vector3((fussL.X + fussR.X) / 2f, 0f, (fussL.Z + fussR.Z) / 2f);
+            var achse = ((_skelZuModell * _g[_kopfK].Origin) - sohle).Normalized();
+            var vorn0 = _gang.Vorn - (achse * _gang.Vorn.Dot(achse));
+            var vornM = vorn0.Normalized();
+            var modell = new Basis(achse, vornM, achse.Cross(vornM));
+            var gegenBlick = -new Vector3(MathF.Sin(hl.Blick), 0f, MathF.Cos(hl.Blick));
+            var welt0 = new Basis(gegenBlick, Vector3.Up, gegenBlick.Cross(Vector3.Up));
+            var lageB = (welt0 * modell.Transposed()).Scaled(new Vector3(skala, skala, skala));
+            // Hoehe: der Kern legt die Fuss-Stelle auf die Mittellinie der alten Figur (LiegenRuecken + LiegenUeber ueber der
+            // Matratze); die neue Figur liegt mit dem Ruecken auf der Matratze (Koerperachse LiegeAchseM ueber ihr). Laenge: Kopf zum
+            // Kissen um LiegeZurueckM, damit die Fussspitzen nicht ueber das Bettende ragen.
+            var matratze = hl.Ort.Y - ((Figur.LiegenRuecken + Figur.LiegenUeber) * hl.AlteGroesse);
+            var ort = new Vector3(hl.Ort.X, matratze + (LiegeAchseM * meter), hl.Ort.Z) + (gegenBlick * (LiegeZurueckM * meter));
+            var lage0 = ort - (lageB * sohle);
+            if (!float.IsNaN(vonKopf))
+            {
+                // Fersen bis hoechstens an das Bettende (mit Rand), der Scheitel nicht ueber das Kissen hinaus zum Kopfteil
+                var blick = -gegenBlick;
+                float Laengs(Vector3 modellPunkt) => ((lageB * modellPunkt) + lage0 - hl.Ort).Dot(blick);
+                var kopfM = _skelZuModell * _g[_kopfK].Origin;
+                var scheitel = Laengs(kopfM + (achse * Scheitel(_m.Koerper)));
+                var ferse = Math.Max(Laengs(fussL - (achse * Sohle(_m.Koerper))), Laengs(fussR - (achse * Sohle(_m.Koerper))));
+                var schub = 0f;
+                if (ferse > bisFuss) { schub = bisFuss - ferse; }
+                if (scheitel + schub < vonKopf) { schub = vonKopf - scheitel; }
+                lage0 += blick * schub;
+                LiegeMass = (scheitel + schub, ferse + schub, vonKopf, bisFuss);
+            }
+            return (lageB, lage0);
+        }
+        _gl.Global(_h, _g);
+        // Gesaess: tiefste Stelle unter den Oberschenkeln (Mitte der Huefte bis Knie), Knie = Anfang Unterschenkel
+        var obenL = _skelZuModell * _g[_obenL].Origin;
+        var obenR = _skelZuModell * _g[_obenR].Origin;
+        var knieL = _skelZuModell * _g[_knieL].Origin;
+        var knieR = _skelZuModell * _g[_knieR].Origin;
+        var huefte = (obenL + obenR) / 2f;
+        var knie = (knieL + knieR) / 2f;
+        // Abstand Knochen bis Unterseite des Gesaesses: 5 % der Figurhoehe (Datei), gemessen an UBC Mann/Frau im Sitzen
+        var gesaess = Math.Min(huefte.Y, knie.Y) - (0.05f * _m.DateiHoehe);
+        var welt = dreh.Scaled(new Vector3(skala, skala, skala));
+        var vorn = new Vector3(MathF.Sin(hl.Blick), 0, MathF.Cos(hl.Blick));
+        var sitzHoehe = hl.Ort.Y + ((Figur.SitzUnten + Figur.SitzSpalt) * hl.AlteGroesse);
+        // P12-873 Fund 4: der Kern legt die Sitzstelle fuer die alte Figur (kurze Oberschenkel); die Knie dorthin gelegt, sass die
+        // neue Figur 20-30 cm zu weit hinten (Gesaess in und hinter der Lehne, gemessen am Sessel und am PC-Stuhl). Jetzt liegt
+        // die Huefte an der Sitzstelle (SitzHuefteM vor ihr), die Knie ragen nach vorn so weit wie die Oberschenkel lang sind.
+        var huefteZiel = hl.Ort + (vorn * (SitzHuefteM * meter));
+        var k = welt * huefte;
+        var lage = new Vector3(huefteZiel.X - k.X, sitzHoehe - (gesaess * skala), huefteZiel.Z - k.Z);
+        return (welt, lage);
+    }
+}

@@ -1,0 +1,12 @@
+[gd_resource type="StandardMaterial3D" format=3]
+
+[ext_resource type="Texture2D" path="res://figuren/texturen/T_Hair_2_BaseColor.png" id="1"]
+[ext_resource type="Texture2D" path="res://figuren/texturen/T_Hair_2_Normal.png" id="2"]
+
+[resource]
+resource_name = "frau_MI_Hair_2_2"
+cull_mode = 2
+albedo_texture = ExtResource("1")
+roughness = 0.71212125
+normal_enabled = true
+normal_texture = ExtResource("2")
