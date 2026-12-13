@@ -71,6 +71,8 @@ public partial class Haupt
         (_gc0Vorher, _gc1Vorher, _gc2Vorher, _bytesVorher) = (g0, g1, g2, bytes);
         // A 1.59.1 (Sammelliste 579): GPU-Zeit mit und ohne durchsichtiges Haus, am Geraet gemessen
         _bildLog.Durchsicht.Aufnehmen(DurchsichtZahl > 0, gpuMs);
+        // A 1.63.0 (P12-900 Punkt 1b): je 10 s Anteil, Hausteile/Dreiecke und B/s mit und ohne Durchsicht
+        _bildLog.DurchsichtJe10s.Aufnehmen((jetztMs - _bildLogAb) / 1000.0, abstandMs, DurchsichtZahl > 0 ? Math.Max(1, _durchTeile) : 0, _durchDreiecke);
         if (jetztMs - _bildLogGeschrieben >= 10_000)
         {
             _bildLogGeschrieben = jetztMs;

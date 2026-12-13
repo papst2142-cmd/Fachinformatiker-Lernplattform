@@ -102,6 +102,9 @@ public sealed class GodotBildLog
     /// <summary>A 1.59.1 (Sammelliste 579): GPU-Zeit mit und ohne durchsichtiges Haus.</summary>
     public DurchsichtGpu Durchsicht { get; } = new();
 
+    /// <summary>A 1.63.0 (P12-900 Punkt 1b): je 10-s-Abschnitt Anteil der Bilder mit Durchsicht, Hausteile/Dreiecke, B/s mit und ohne.</summary>
+    public DurchsichtAbschnitte DurchsichtJe10s { get; } = new();
+
     /// <summary>Welle A 1.58.0: Text der Zeile "Bewegtes ms" (Werte in ms).</summary>
     public static string BewegtesZeile(double mitte, double p95, long bilder) => string.Create(CultureInfo.InvariantCulture,
         $"Bewegtes ms (Zug, Schranken, Verkehr je Bild, ganze Runde): Mitte {mitte:0.000}, 95 % {p95:0.000} ({bilder} Bilder)");
@@ -188,6 +191,10 @@ public sealed class GodotBildLog
         if (Durchsicht.Zeile() is { } d)
         {
             _zeiten.Probe.Add(d);
+        }
+        if (DurchsichtJe10s.Zeile() is { } dz)
+        {
+            _zeiten.Probe.Add(dz);
         }
         if (MessSchalterZeile() is { } m)
         {
@@ -313,5 +320,95 @@ public static class GodotBerichtTeil
             ? bilder.TrimEnd('\n')
             : "Bildzeiten des Godot-Teils: noch keine (erst nach einer Runde in der neuen Darstellung)");
         return z;
+    }
+}
+
+/// <summary>
+/// A 1.63.0 (Weisung P12-900 Punkt 1b, Nico: Einbruch bei Durchsicht am Lenovo): je 10-s-Abschnitt (Zeit wie die Bildzeiten) mit
+/// mindestens einem Bild mit Durchsicht: Anteil dieser Bilder, groesste Zahl durchsichtiger Hausteile (Flaechen) und ihrer Dreiecke,
+/// Bilder je Sekunde mit und ohne Durchsicht getrennt (Bilder durch ihre Abstaende). Abschnitte ohne Durchsicht stehen nicht da.
+/// </summary>
+public sealed class DurchsichtAbschnitte
+{
+    /// <summary>So viele Abschnitte stehen hoechstens im Bericht (die ersten fallen weg, die Zahl steht dabei).</summary>
+    public const int Max = 60;
+
+    private readonly struct Abschnitt
+    {
+        public readonly double Ab;
+        public readonly int Mit, Ohne, Teile, Dreiecke;
+        public readonly double MsMit, MsOhne;
+
+        public Abschnitt(double ab, int mit, int ohne, double msMit, double msOhne, int teile, int dreiecke)
+        {
+            (Ab, Mit, Ohne, MsMit, MsOhne, Teile, Dreiecke) = (ab, mit, ohne, msMit, msOhne, teile, dreiecke);
+        }
+    }
+
+    private readonly List<Abschnitt> _fertig = [];
+    private int _weg;
+    private double _ab = -1, _msMit, _msOhne;
+    private int _mit, _ohne, _teile, _dreiecke;
+
+    /// <summary>Ein Bild: Zeit (s), Abstand zum vorigen (ms), durchsichtige Hausteile und ihre Dreiecke (0 = keine Durchsicht).</summary>
+    public void Aufnehmen(double zeitS, double abstandMs, int teile, int dreiecke)
+    {
+        if (_ab < 0)
+        {
+            _ab = Math.Floor(zeitS / BildZeiten.FensterSekunden) * BildZeiten.FensterSekunden;
+        }
+        while (zeitS - _ab >= BildZeiten.FensterSekunden)
+        {
+            Abschliessen();
+            _ab += BildZeiten.FensterSekunden;
+        }
+        if (abstandMs <= 0)
+        {
+            return;
+        }
+        if (teile > 0)
+        {
+            _mit++;
+            _msMit += abstandMs;
+            _teile = Math.Max(_teile, teile);
+            _dreiecke = Math.Max(_dreiecke, dreiecke);
+        }
+        else
+        {
+            _ohne++;
+            _msOhne += abstandMs;
+        }
+    }
+
+    private void Abschliessen()
+    {
+        if (_mit > 0)
+        {
+            _fertig.Add(new Abschnitt(_ab, _mit, _ohne, _msMit, _msOhne, _teile, _dreiecke));
+            if (_fertig.Count > Max)
+            {
+                _fertig.RemoveAt(0);
+                _weg++;
+            }
+        }
+        (_mit, _ohne, _msMit, _msOhne, _teile, _dreiecke) = (0, 0, 0, 0, 0, 0);
+    }
+
+    /// <summary>Zeile fuer den Bericht (abgeschlossene Abschnitte und der laufende) oder null (nie Durchsicht).</summary>
+    public string? Zeile()
+    {
+        var alle = new List<Abschnitt>(_fertig);
+        if (_mit > 0)
+        {
+            alle.Add(new Abschnitt(_ab, _mit, _ohne, _msMit, _msOhne, _teile, _dreiecke));
+        }
+        if (alle.Count == 0)
+        {
+            return null;
+        }
+        static string Bs(int n, double ms) => n == 0 || ms <= 0 ? "-" : (n * 1000.0 / ms).ToString("0.0", CultureInfo.InvariantCulture);
+        var teile = alle.Select(a => string.Create(CultureInfo.InvariantCulture,
+            $"{TimeSpan.FromSeconds(a.Ab):hh\\:mm\\:ss} {100.0 * a.Mit / (a.Mit + a.Ohne):0} % ({a.Mit} von {a.Mit + a.Ohne} Bildern), {a.Teile} Hausteile, {a.Dreiecke} Dreiecke, B/s mit {Bs(a.Mit, a.MsMit)} ohne {Bs(a.Ohne, a.MsOhne)}"));
+        return "Durchsicht je 10 s" + (_weg > 0 ? $" (die ersten {_weg} weggelassen)" : "") + ": " + string.Join("; ", teile);
     }
 }
