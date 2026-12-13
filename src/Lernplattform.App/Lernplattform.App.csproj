@@ -63,5 +63,8 @@
   <ItemGroup>
     <!-- Phase 1 (GP-31 B): Format des Austauschs mit dem Godot-Teil, dieselbe Datei wie dort (ein Ort fuer das Format) -->
     <Compile Include="..\Lernplattform.Godot\src\Logik\*.cs" LinkBase="Spiel\Godot\Logik" />
+    <!-- A 1.61.0 (P456 Welle 0): die reinen C#-Teile der Stadt-Darstellung liegen jetzt in src/Lernplattform.GodotEngine/Logik -->
+    <Compile Include="..\Lernplattform.GodotEngine\Logik\*.cs" LinkBase="Spiel\Godot\Logik" />
+    <Using Include="Lernplattform.GodotEngine" />
   </ItemGroup>
 </Project>

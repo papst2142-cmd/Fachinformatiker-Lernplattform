@@ -30,9 +30,7 @@ public partial class Haupt
     private Func<int, ShaderMaterial>? _bewegtMaterial;
     private int _bewegtNetzNr = -1000;
     private readonly List<BewegtGruppe> _bewegtGruppen = [];
-    private readonly HashSet<ShaderMaterial> _bewegtMaterialien = [];
     private LichtUhr? _lichtUhr;
-    private float[]? _lichtSpiel;
     private readonly float[] _lichtPuffer = new float[8];
     private Tageslicht.Licht _lichtZuletzt;
     private double _bewegtZeit;

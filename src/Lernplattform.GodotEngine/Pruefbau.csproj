@@ -1,0 +1,19 @@
+<Project Sdk="Godot.NET.Sdk/4.6.3">
+  <!-- A 1.61.0 (P456 Welle 0, Weisung P12-891, Abnahmesatz S3): Pruefbau der Stadt-Darstellung. Uebersetzt NUR die Dateien
+       dieses Ordners gegen unsere Engine (Lernplattform.Engine, mit den Grundlagen) und Godot. Nutzt eine Datei etwas vom
+       Spiel-Kern, vom Lernteil, vom Godot-Spiel (Lernplattform.GodotSpiel) oder vom Werkzeug, bricht dieser Bau
+       (godot_spiel.yml). Wird nie ausgeliefert; Spiel und Werkzeug binden die Dateien selbst ein (Compile Include). -->
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <EnableDynamicLoading>true</EnableDynamicLoading>
+    <RootNamespace>Lernplattform.GodotEngine</RootNamespace>
+    <AssemblyName>Lernplattform.GodotEngine.Pruefbau</AssemblyName>
+    <!-- Godot.NET.Sdk bringt eigene Pakete ohne zentrale Versionsliste mit -->
+    <ManagePackageVersionsCentrally>false</ManagePackageVersionsCentrally>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\Lernplattform.Engine\Lernplattform.Engine.csproj" />
+    <!-- GP-33: Flaechen ausschneiden (Schere.cs), MIT-Lizenz, wie im Godot-Spiel -->
+    <PackageReference Include="LibTessDotNet" Version="1.1.15" />
+  </ItemGroup>
+</Project>

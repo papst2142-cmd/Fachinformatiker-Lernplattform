@@ -1,7 +1,7 @@
 using System.Numerics;
 using Lernplattform.Core.Spiel.Probe;
 
-namespace Lernplattform.GodotTeil;
+namespace Lernplattform.GodotEngine;
 
 /// <summary>
 /// Phase 3 Welle 3a T4 "Leute" (Plan P3 Abschnitt 1, Nico 2a: ohne Fussgaenger): wo und wie die Leute des alten Spiels stehen, gerechnet

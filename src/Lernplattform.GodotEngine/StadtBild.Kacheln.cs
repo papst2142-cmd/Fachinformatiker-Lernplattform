@@ -1,6 +1,6 @@
 using Godot;
 
-namespace Lernplattform.GodotSpiel;
+namespace Lernplattform.GodotEngine;
 
 /// <summary>
 /// GP-10: zeichnen wie unser Spiel MIT Nachladen (StadtFlaeche.NachladenZeichnen, Ladeplan): Boden immer; geladen sind die
@@ -12,14 +12,14 @@ namespace Lernplattform.GodotSpiel;
 /// Engine nur sichtbare Fernkaesten zeichnet). Die Stuecke des Instancing waehlt die Probe je Bild selbst aus wie die Engine
 /// (Kugel im Sichtkegel, ein Aufruf je Satz), weil Godot ein MultiMesh sonst immer mit allen Stuecken zeichnet.
 /// </summary>
-public partial class Haupt
+public partial class StadtBild
 {
-    private MeshInstance3D?[] _netzKnoten = [];
-    private readonly List<(MultiMeshInstance3D? Knoten, bool Gruen)> _saetzeKnoten = [];
-    private readonly HashSet<int> _geladen = [];
+    private protected MeshInstance3D?[] _netzKnoten = [];
+    private protected readonly List<(MultiMeshInstance3D? Knoten, bool Gruen)> _saetzeKnoten = [];
+    private protected readonly HashSet<int> _geladen = [];
     /// <summary>A 1.58.2: Netz eines Bodenflickens (Art 24) -> Index seines Stadtteils in Stadtdaten.Kacheln.</summary>
-    private readonly Dictionary<int, int> _flickenKachel = [];
-    private MeshInstance3D? _fern;
+    private protected readonly Dictionary<int, int> _flickenKachel = [];
+    private protected MeshInstance3D? _fern;
     private Vector3[] _fernLage = [];
     private Vector3[] _fernNormale = [];
     private float[] _fernFarbe = [];
@@ -33,7 +33,7 @@ public partial class Haupt
     private readonly HashSet<int> _fernNeu = [];
     private string _fernSchluessel = "";
 
-    private void SatzMerken(MultiMesh mm, Mesh mesh)
+    private protected void SatzMerken(MultiMesh mm, Mesh mesh)
     {
         var alle = new Transform3D[mm.InstanceCount];
         for (var k = 0; k < alle.Length; k++)
@@ -46,7 +46,7 @@ public partial class Haupt
     }
 
     /// <summary>Je Satz nur die Stuecke, deren Kugel im Sichtkegel liegt, vorn ins MultiMesh (sichtbare Anzahl = diese).</summary>
-    private void InstanzenAuswaehlen()
+    private protected void InstanzenAuswaehlen()
     {
         var kam = _kamera.GlobalTransform;
         if (kam == _letzteKamera && !_instanzenNeu)
@@ -111,7 +111,7 @@ public partial class Haupt
         }
     }
 
-    private bool _instanzenNeu = true;
+    private protected bool _instanzenNeu = true;
 
     private Dictionary<string, int> _ersatzNamen = [];
 
@@ -188,7 +188,7 @@ public partial class Haupt
 
     private static Vector4 Zeile(in Projection c, int i) => new(c.X[i], c.Y[i], c.Z[i], c.W[i]);
 
-    private string KegelZeile() => string.Create(System.Globalization.CultureInfo.InvariantCulture,
+    private protected string KegelZeile() => string.Create(System.Globalization.CultureInfo.InvariantCulture,
         $"Sichtkegel selbst gerechnet (GP-27, ohne Speicher je Bild): hoechste Abweichung zu Godot {_kegelAbweichung:0.000000}{(_kegelGodot ? " -> ZU GROSS, Probe nimmt GetFrustum" : " (gleich)")}");
 
     /// <summary>GP-12: nicht geladene Stadtteile, deren Kugel im Sichtkegel liegt; aendert sich die Menge, Fernnetz neu.</summary>
@@ -235,7 +235,7 @@ public partial class Haupt
         }
     }
 
-    private void FernVorbereiten(ShaderMaterial material)
+    private protected void FernVorbereiten(ShaderMaterial material)
     {
         if (_d is null)
         {
@@ -269,7 +269,7 @@ public partial class Haupt
 
     /// <summary>Geladene Stadtteile nach der Figur nachfuehren und die Netze schalten (nur bei Aenderung, oder mit
     /// <paramref name="neu"/> nach einer Grafik-Aenderung).</summary>
-    private void KachelnAnwenden(bool neu)
+    private protected void KachelnAnwenden(bool neu)
     {
         if (_d is null || _d.Kacheln.Count == 0)
         {

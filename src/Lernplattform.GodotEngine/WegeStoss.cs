@@ -3,7 +3,7 @@ using System.Numerics;
 using System.Text;
 using Lernplattform.Core.Spiel.Probe;
 
-namespace Lernplattform.GodotSpiel;
+namespace Lernplattform.GodotEngine;
 
 /// <summary>
 /// Weisung GP-72 (Nico 09.12.2026: "alle Wege ueberpruefen, die aneinander gesetzt sind ... am Bahnhof zwei Wege in der Mitte

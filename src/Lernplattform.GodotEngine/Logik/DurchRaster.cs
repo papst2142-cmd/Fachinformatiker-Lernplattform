@@ -1,4 +1,4 @@
-namespace Lernplattform.GodotTeil;
+namespace Lernplattform.GodotEngine;
 
 /// <summary>
 /// Raster der Durchsicht im Godot-Teil (A 1.58.3, Sammelliste 579, Weisung P12-844: Nico Frage 1 = b). Bis A 1.58.2 fiel bei einem

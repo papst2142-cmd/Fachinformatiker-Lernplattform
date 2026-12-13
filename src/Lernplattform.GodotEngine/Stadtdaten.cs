@@ -1,5 +1,5 @@
 
-namespace Lernplattform.GodotSpiel;
+namespace Lernplattform.GodotEngine;
 
 /// <summary>
 /// Die fertige Stadt fuer Godot (gerechnet beim Start von <see cref="StadtRechnen"/>, wie die Datei des Auslesers der Probe).

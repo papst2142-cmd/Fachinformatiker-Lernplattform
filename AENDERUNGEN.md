@@ -1,5 +1,12 @@
 # Änderungen
 
+## A 1.61.0
+Innerer Umbau der neuen Spiel-Darstellung als Vorbereitung für das Stadtbau-Werkzeug. Sichtbar ändert sich nichts.
+
+- Der Teil des neuen Spiels, der die Stadt zeichnet (Häuser, Straßen, Bäume, Licht, Nachladen der Stadtteile, Grafikstufen und die Grundlage der Kamera), ist jetzt ein eigener Baustein. Das Stadtbau-Werkzeug kann später genau denselben Baustein benutzen, damit Werkzeug und Spiel die Stadt gleich zeigen.
+- Das Spiel sieht genau so aus wie bisher. Verglichen wurde Punkt für Punkt in allen vier Jahreszeiten, an Ostern, Halloween und Weihnachten und in den Grafikstufen Niedrig und Mittel.
+- Lernstand und Spielstände bleiben erhalten.
+
 ## A 1.60.0
 Das Dashboard im Lernteil öffnet schneller, vor allem auf schwächeren Tablets. Es sieht genau so aus wie bisher.
 

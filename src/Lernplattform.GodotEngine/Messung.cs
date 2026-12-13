@@ -2,7 +2,7 @@ using System.Globalization;
 using System.Text;
 using Godot;
 
-namespace Lernplattform.GodotSpiel;
+namespace Lernplattform.GodotEngine;
 
 /// <summary>
 /// Messung wie unser Problembericht: Bildabstand je Bild (Mitte, 95 %, hoechster), Bilder/s, GPU-Zeit je Bild (Godot misst

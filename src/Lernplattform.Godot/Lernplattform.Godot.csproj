@@ -13,6 +13,10 @@
   </PropertyGroup>
   <ItemGroup>
     <Compile Remove="android/**;.godot/**" />
+    <!-- A 1.61.0 (P456 Welle 0, Weisung P12-891): die Stadt-Darstellung (Godot-Engine-Teil) liegt in src/Lernplattform.GodotEngine
+         und kennt nur unsere Engine; Spiel und spaeter das Werkzeug (Stadtbau.Godot) binden denselben Ordner ein. -->
+    <Compile Include="..\Lernplattform.GodotEngine\**\*.cs" Exclude="..\Lernplattform.GodotEngine\obj\**;..\Lernplattform.GodotEngine\bin\**;..\Lernplattform.GodotEngine\.godot\**" LinkBase="GodotEngine" />
+    <Using Include="Lernplattform.GodotEngine" />
     <ProjectReference Include="..\Lernplattform.Core\Lernplattform.Core.csproj" />
     <!-- GP-33: Flaechen ausschneiden (src/Schere.cs), MIT-Lizenz (THIRD_PARTY_NOTICES, sobald ausgeliefert) -->
     <PackageReference Include="LibTessDotNet" Version="1.1.15" />

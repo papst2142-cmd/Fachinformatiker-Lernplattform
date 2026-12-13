@@ -1,6 +1,6 @@
 using Godot;
 
-namespace Lernplattform.GodotSpiel;
+namespace Lernplattform.GodotEngine;
 
 /// <summary>
 /// GP-18 Punkt 1 (Nico Lenovo: Texturarbeit des Boden-Shaders kostet rund 17 ms): Texturabrufe, deren Ergebnis fuer den
@@ -12,7 +12,7 @@ namespace Lernplattform.GodotSpiel;
 /// <item>Winter-Strasse: der Schnee-Abruf nur, wenn Schnee deckt (cov &gt; 0; auf der Strasse meist 0).</item>
 /// </list>
 /// </summary>
-public partial class Haupt
+public partial class StadtBild
 {
     private readonly Shader[] _stadtOrig = new Shader[4], _instanzOrig = new Shader[4];
     private int _sparenGefunden = -1;
@@ -67,7 +67,7 @@ public partial class Haupt
     }
 
     /// <summary>Nach TeileLaden: Originale merken, Teile durch die Spar-Fassung ersetzen, dazu die Fest-Fassungen (GP-22).</summary>
-    private void SparenLaden(bool texAn, bool schattenAn)
+    private protected void SparenLaden(bool texAn, bool schattenAn)
     {
         for (var t = 0; t < 4; t++)
         {
@@ -147,7 +147,7 @@ public partial class Haupt
         return n == 0 ? s : new Shader { Code = code };
     }
 
-    private string FestZeile() => $"Festwerte (GP-22, gleiches Bild): {_festGefunden} von 6 Schaltern im Stadt-Shader fest ({_festWerte}; uTiefeAn je Stufe: Mittel/Hoch 1, Niedrig 0){(_durchWeg ? "; Schachbrett-discard entfernt" : "; Schachbrett-discard NICHT entfernt")}"
+    private protected string FestZeile() => $"Festwerte (GP-22, gleiches Bild): {_festGefunden} von 6 Schaltern im Stadt-Shader fest ({_festWerte}; uTiefeAn je Stufe: Mittel/Hoch 1, Niedrig 0){(_durchWeg ? "; Schachbrett-discard entfernt" : "; Schachbrett-discard NICHT entfernt")}"
         + (_festGefunden == 6 ? "" : " (FEHLT: nicht alle gefunden)");
 
     /// <summary>Shader fuer ein Material nach den Gegenproben-Schaltern und der Stufe.</summary>
@@ -172,6 +172,6 @@ public partial class Haupt
         || s == _stadtFest[0][0] || s == _stadtFest[0][1] || s == _stadtFest[1][0] || s == _stadtFest[1][1]
         || s == _stadtFestDurch[0][0] || s == _stadtFestDurch[0][1] || s == _stadtFestDurch[1][0] || s == _stadtFestDurch[1][1];
 
-    private string SparZeile() => $"Abrufe sparen (GP-18, rechnerisch gleich): {_sparenGefunden} von {Sparen.Length} Stellen im Stadt-Shader ersetzt"
+    private protected string SparZeile() => $"Abrufe sparen (GP-18, rechnerisch gleich): {_sparenGefunden} von {Sparen.Length} Stellen im Stadt-Shader ersetzt"
         + (_sparenGefunden == Sparen.Length ? "" : " (FEHLT: nicht alle gefunden)");
 }

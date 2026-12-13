@@ -1,6 +1,6 @@
 using Godot;
 
-namespace Lernplattform.GodotSpiel;
+namespace Lernplattform.GodotEngine;
 
 /// <summary>
 /// Weisung GP-41/42 (Nico 08.12.2026 21:29/21:30 MEZ): farbig fuellender Fortschrittsring wie in der App (VerlaufRing:

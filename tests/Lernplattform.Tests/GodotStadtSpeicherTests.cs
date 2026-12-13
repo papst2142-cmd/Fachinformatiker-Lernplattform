@@ -1,5 +1,4 @@
 using System.Reflection;
-using Lernplattform.GodotSpiel;
 
 namespace Lernplattform.Tests;
 
@@ -11,6 +10,9 @@ namespace Lernplattform.Tests;
 /// </summary>
 public sealed class GodotStadtSpeicherTests
 {
+    /// <summary>Wie StadtRechnen.Rechner im Godot-Spiel (Engine, Spiel-Kern).</summary>
+    private static readonly Type[] Rechner = [typeof(Lernplattform.Core.Spiel.Probe.StadtSzene), typeof(Lernplattform.Core.Spiel.Stadt)];
+
     private static Stadtdaten Probe()
     {
         var d = new Stadtdaten
@@ -48,7 +50,7 @@ public sealed class GodotStadtSpeicherTests
         using var ordner = new TempOrdner();
         var d = Probe();
         StadtSpeicher.Schreiben(ordner.Pfad, "alt", d);
-        var schluessel = StadtSpeicher.Schluessel("schere=True", "stellen=True");
+        var schluessel = StadtSpeicher.Schluessel(Rechner, "schere=True", "stellen=True");
         StadtSpeicher.Schreiben(ordner.Pfad, schluessel, d);
         Assert.Equal(Text(d), Text(StadtSpeicher.Lesen(ordner.Pfad, schluessel)!));
         Assert.Single(Directory.EnumerateFiles(ordner.Pfad, StadtSpeicher.Vorsatz + "*"));
@@ -59,8 +61,8 @@ public sealed class GodotStadtSpeicherTests
     public void AndererSchluessel_KaputteDatei_FehlendeDatei_NieBenutzt()
     {
         using var ordner = new TempOrdner();
-        var s = StadtSpeicher.Schluessel("a");
-        Assert.NotEqual(s, StadtSpeicher.Schluessel("b"));
+        var s = StadtSpeicher.Schluessel(Rechner, "a");
+        Assert.NotEqual(s, StadtSpeicher.Schluessel(Rechner, "b"));
         Assert.Null(StadtSpeicher.Lesen(ordner.Pfad, s));
         StadtSpeicher.Schreiben(ordner.Pfad, s, Probe());
         var datei = StadtSpeicher.Datei(ordner.Pfad, s);

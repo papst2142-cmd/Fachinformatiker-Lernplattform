@@ -2,7 +2,7 @@ using System.Globalization;
 using System.Text;
 using Godot;
 
-namespace Lernplattform.GodotSpiel;
+namespace Lernplattform.GodotEngine;
 
 /// <summary>
 /// Weisungen GP-06/GP-07: Variante (V1 gleich wie heute, V2 Godot wie gezeichnet, V3 Godot kann mehr) und Grafik-Optionen

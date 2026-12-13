@@ -27,7 +27,10 @@
     <!-- GP-38: Texte und Zeile des Optionen-Abschnitts "Spiel: neue Darstellung (Test)" -->
     <Compile Include="..\..\src\Lernplattform.App\Spiel\Godot\GodotOptionen.cs" Link="GodotTeil\GodotOptionen.cs" />
     <!-- Phase 2 (GP-59 Antwort 3a): Zwischenspeicher der fertigen Stadt, dieselben Dateien wie im Godot-Teil (reines C#) -->
-    <Compile Include="..\..\src\Lernplattform.Godot\src\Stadtdaten.cs;..\..\src\Lernplattform.Godot\src\StadtSpeicher.cs" LinkBase="GodotTeil" />
+    <Compile Include="..\..\src\Lernplattform.GodotEngine\Stadtdaten.cs;..\..\src\Lernplattform.GodotEngine\StadtSpeicher.cs" LinkBase="GodotEngine" />
+    <!-- A 1.61.0 (P456 Welle 0): reine C#-Teile der Stadt-Darstellung (src/Lernplattform.GodotEngine/Logik) -->
+    <Compile Include="..\..\src\Lernplattform.GodotEngine\Logik\*.cs" LinkBase="GodotEngine" />
+    <Using Include="Lernplattform.GodotEngine" />
     <!-- Welle 2 (GP-58): Ort und Name des Godot-Teils je System (Windows, Linux, Mac) -->
     <Compile Include="..\..\src\Lernplattform.Desktop\GodotProzess.cs" Link="GodotTeil\GodotProzess.cs" />
   </ItemGroup>

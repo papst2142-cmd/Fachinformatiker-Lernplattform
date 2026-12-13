@@ -1,7 +1,7 @@
 using System.Globalization;
 using Godot;
 
-namespace Lernplattform.GodotSpiel;
+namespace Lernplattform.GodotEngine;
 
 /// <summary>
 /// Weisungen GP-05/06/07: Varianten V1/V2/V3 und Grafik-Menue.
@@ -15,23 +15,23 @@ namespace Lernplattform.GodotSpiel;
 /// Leuchten (Glow), Nebel; dazu fuer alle Varianten Kantenglaettung, Aufloesung, Texturfilter, Sichtweite.</item>
 /// </list>
 /// </summary>
-public partial class Haupt
+public partial class StadtBild
 {
     /// <summary>Hintergrund des Standard-Designs der Lernplattform (Farbwelt "violett", dunkel: bg #120A24).</summary>
     private static readonly Color HimmelTag = new(0.73f, 0.85f, 0.95f);
 
-    private const float DunkelFaktor = 0.72f, DunstStaerke = 0.6f, DunstVon = 12f, DunstBis = 28f;
+    private protected const float DunkelFaktor = 0.72f, DunstStaerke = 0.6f, DunstVon = 12f, DunstBis = 28f;
 
-    private readonly Grafik _g = new();
-    private Shader? _stadtShader, _instanzShader;
-    private readonly HashSet<ShaderMaterial> _instanzMaterialien = [];
-    private readonly List<GeometryInstance3D> _koerper = [];
-    private DirectionalLight3D _sonne = null!;
-    private PanelContainer _menue = null!;
+    private protected readonly Grafik _g = new();
+    private protected Shader? _stadtShader, _instanzShader;
+    private protected readonly HashSet<ShaderMaterial> _instanzMaterialien = [];
+    private protected readonly List<GeometryInstance3D> _koerper = [];
+    private protected DirectionalLight3D _sonne = null!;
+    private protected PanelContainer _menue = null!;
     private readonly Dictionary<string, OptionButton> _wahl = [];
     private bool _menueSetzen;
 
-    private void SonneBauen()
+    private protected void SonneBauen()
     {
         // Sonne von Suedwesten, 50 Grad hoch (nur V3; die Stadt-Datei von Stadt 1 hat kein eigenes Sonnenlicht)
         _sonne = new DirectionalLight3D { RotationDegrees = new Vector3(-50f, -135f, 0f), Visible = false, ShadowBias = 0.05f, ShadowNormalBias = 3.0f, ShadowBlur = 1.5f };
@@ -62,7 +62,7 @@ public partial class Haupt
 
     /// <summary>Shader-Proben, die nicht greifen (gesuchter Text fehlt im erzeugten Shader); der Bericht nennt sie, damit kein
     /// Fall still wie die Grundlage misst.</summary>
-    private readonly SortedSet<string> _probeFehlt = new(StringComparer.Ordinal);
+    private protected readonly SortedSet<string> _probeFehlt = new(StringComparer.Ordinal);
 
     /// <summary>GP-15: Abwandlung des Spiel-Shaders nur fuer die Kostenmessung (Spielbild bleibt unveraendert). Jede Abwandlung
     /// ersetzt einen festen Text; fehlt er, bleibt der Shader wie im Spiel und der Fall steht im Bericht als nicht angewandt.</summary>
@@ -101,7 +101,7 @@ public partial class Haupt
         return s;
     }
 
-    private readonly HashSet<ShaderMaterial> _bodenMaterialien = [];
+    private protected readonly HashSet<ShaderMaterial> _bodenMaterialien = [];
 
     /// <summary>GP-23: Zeichenrang des grossen Bodens und der Fernkaesten (Godot: Material.RenderPriority wirkt auch auf
     /// undurchsichtige Netze; 1 = nach den anderen). Am PC (lavapipe, Kosten "alles") 36,4 -> 31,9 ms; Gegenprobe --boden-zuerst.</summary>
@@ -111,7 +111,7 @@ public partial class Haupt
         code.Contains(alt, StringComparison.Ordinal) ? code.Replace(alt, neu, StringComparison.Ordinal) : null;
 
     /// <summary>Alle Einstellungen auf Viewport, Kamera, Shader, Sonne und Umgebung legen.</summary>
-    private void GrafikAnwenden()
+    private protected void GrafikAnwenden()
     {
         var vp = GetViewport();
         vp.Scaling3DScale = _g.Aufloesung / 100f;
@@ -187,7 +187,7 @@ public partial class Haupt
         NameDunstG = "uDunstG", NameDunstB = "uDunstB", NameSonneStaerke = "uSonneStaerke";
 
     /// <summary>Licht je Variante (V1 wie das Spiel im dunklen Design, V2/V3 wie gezeichnet) und Sonnenstaerke in V3.</summary>
-    private void LichtSetzen()
+    private protected void LichtSetzen()
     {
         Ereignis(TaktEreignis.Licht);
         if (_d is null)
@@ -230,7 +230,7 @@ public partial class Haupt
 
     // ---------- Menue "Grafik" ----------
 
-    private void MenueBauen(CanvasLayer ebene)
+    private protected void MenueBauen(CanvasLayer ebene)
     {
         _menue = new PanelContainer { Position = new Vector2(12, 150), Visible = false };
         ebene.AddChild(_menue);
@@ -278,7 +278,7 @@ public partial class Haupt
         MenueZeigen();
     }
 
-    private void MenueZeigen()
+    private protected void MenueZeigen()
     {
         _menueSetzen = true;
         _wahl["variante"].Selected = _g.Variante - 1;
@@ -309,7 +309,7 @@ public partial class Haupt
     private static (string Name, Action<Grafik> Setzen)[]? _kostenFaelle;
 
     /// <summary>Nur zum Pruefen am Rechner: "--kosten-nur a|b" misst Grundlage plus die Faelle, deren Name einen Teiltext enthaelt.</summary>
-    private static (string Name, Action<Grafik> Setzen)[] KostenFaelle => _kostenFaelle ??= KostenFaelleBauen();
+    private protected static (string Name, Action<Grafik> Setzen)[] KostenFaelle => _kostenFaelle ??= KostenFaelleBauen();
 
     private static (string Name, Action<Grafik> Setzen)[] KostenFaelleBauen()
     {
@@ -373,7 +373,7 @@ public partial class Haupt
         ("Normal-Maps an (wie Mittel im Spiel): alles", g => { g.Variante = 1; g.Teil = 0; g.Stufe = 1; g.NormalMapsAn = true; g.Gruen = false; }),
     ];
 
-    private static Grafik KostenGrundlage(Grafik g)
+    private protected static Grafik KostenGrundlage(Grafik g)
     {
         var k = g.Kopie();
         k.Variante = 3; k.Stufe = 3; k.Schatten = 0; k.Kanten = 0; k.Aufloesung = 100; k.Fsr = false; k.Leuchten = false; k.Filter = 0; k.Nebel = false; k.Gruen = true; k.Sicht = 60; k.NormalMapsAn = false;
@@ -383,7 +383,7 @@ public partial class Haupt
     /// <summary>GP-29: ein Bild ueber 100 ms in einem Kostenfall (meist Shader-Uebersetzung) verfaelscht Mitte und Differenz.</summary>
     private const double KostenAusreisserMs = 100;
 
-    private static string KostenZeile(Messung.Ergebnis e, Messung.Ergebnis grund) => KostenZeileOhneHinweis(e, grund)
+    private protected static string KostenZeile(Messung.Ergebnis e, Messung.Ergebnis grund) => KostenZeileOhneHinweis(e, grund)
         + (e.Hoechst > KostenAusreisserMs ? string.Create(CultureInfo.InvariantCulture, $" - ACHTUNG Ausreisser: hoechster Bildabstand {e.Hoechst:0} ms (ueber {KostenAusreisserMs:0} ms, Wert unsicher)") : "")
         + (grund.Hoechst > KostenAusreisserMs && !ReferenceEquals(e, grund) ? " - Grundlage hat Ausreisser, Differenz unsicher" : "");
 

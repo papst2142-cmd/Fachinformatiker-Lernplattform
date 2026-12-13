@@ -1,7 +1,7 @@
 using System.Globalization;
 using Godot;
 
-namespace Lernplattform.GodotSpiel;
+namespace Lernplattform.GodotEngine;
 
 /// <summary>
 /// GP-16 (Nico Lenovo: Compatibility zuerst optimieren): Teilprogramme Boden/Haus/Baum wie das Spiel ab A 1.53.3 (B-08, B3).
@@ -9,21 +9,21 @@ namespace Lernplattform.GodotSpiel;
 /// <c>ShaderTeile.MerkmalVon</c>; die Probe waehlt je Flaeche den Teil wie <c>ShaderTeile.Fuer</c> (bildgleich: ein Teil laesst nur
 /// Code weg, den kein Bildpunkt der Flaeche braucht). Mit <see cref="Grafik.OhneTeile"/> (nur Kostenmessung) zeichnet alles voll.
 /// </summary>
-public partial class Haupt
+public partial class StadtBild
 {
     private const int Baum = 1, Boden = 2, Fenster = 4, Alle = Baum | Boden | Fenster;
 
     /// <summary>Shader je Teil (0 voll, 1 Boden, 2 Haus, 3 Baum).</summary>
-    private readonly Shader[] _stadtTeile = new Shader[4], _instanzTeile = new Shader[4];
-    private readonly Dictionary<ShaderMaterial, int> _matTeil = [];
-    private readonly Dictionary<int, int[]> _flaechenTeile = [];
-    private readonly int[] _teilZahl = new int[4];
+    private protected readonly Shader[] _stadtTeile = new Shader[4], _instanzTeile = new Shader[4];
+    private protected readonly Dictionary<ShaderMaterial, int> _matTeil = [];
+    private protected readonly Dictionary<int, int[]> _flaechenTeile = [];
+    private protected readonly int[] _teilZahl = new int[4];
     private int[] _merkmale = [];
     private string _teileFehlt = "";
 
     private static readonly string[] TeilNamen = ["voll", "Boden", "Haus", "Baum"];
 
-    private void TeileLaden(Shader stadt, Shader instanz)
+    private protected void TeileLaden(Shader stadt, Shader instanz)
     {
         _stadtTeile[0] = stadt;
         _instanzTeile[0] = instanz;
@@ -78,7 +78,7 @@ public partial class Haupt
         (m & (Baum | Boden)) == 0 ? 2 : (m & (Baum | Fenster)) == 0 ? 1 : (m & (Boden | Fenster)) == 0 ? 3 : 0;
 
     /// <summary>Flaechen eines Netzes: Gruppe 0 = Dreiecke mit anderem Code, Gruppe 1 = nur Baum; je Flaeche der Teil.</summary>
-    private (List<int[]> Gruppen, int[] Teile) TeileFuer(Stadtdaten.NetzDaten n)
+    private protected (List<int[]> Gruppen, int[] Teile) TeileFuer(Stadtdaten.NetzDaten n)
     {
         if (_merkmale.Length == 0)
         {
@@ -119,6 +119,6 @@ public partial class Haupt
     }
 
     /// <summary>Zeile fuer Bericht und Anzeige.</summary>
-    private string TeileZeile() => string.Create(CultureInfo.InvariantCulture,
+    private protected string TeileZeile() => string.Create(CultureInfo.InvariantCulture,
         $"Teilprogramme (GP-16, wie Spiel ab A 1.53.3): Flaechen voll {_teilZahl[0]}, Boden {_teilZahl[1]}, Haus {_teilZahl[2]}, Baum {_teilZahl[3]}{(_teileFehlt.Length > 0 ? "; " + _teileFehlt : "")}");
 }

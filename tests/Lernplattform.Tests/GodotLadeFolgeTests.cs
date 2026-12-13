@@ -96,7 +96,11 @@ public sealed class GodotLadeFolgeTests
         var haupt = Datei("Haupt.cs");
         Assert.Contains("if (LadenFertig())\n        {\n            Bewegen((float)delta);", haupt.Replace("\r\n", "\n"));
         Assert.Contains("if (!_ladeFertig)\n        {\n            LadeEingabeGesperrt(e);\n            return;", haupt.Replace("\r\n", "\n"));
-        var aufbauen = haupt[haupt.IndexOf("private bool NochAmRechnen()", StringComparison.Ordinal)..haupt.IndexOf("private void Aufbauen(", StringComparison.Ordinal)];
+        // A 1.61.0: der Aufbau der Stadt liegt in der Darstellung (StadtBild.Aufbau.cs), das Spiel haengt dort nur die Haken ein
+        var aufbauen = haupt[haupt.IndexOf("private bool NochAmRechnen()", StringComparison.Ordinal)..haupt.IndexOf("public override void _Process(", StringComparison.Ordinal)]
+            + File.ReadAllText(Path.Combine(Pfade.Wurzel, "src", "Lernplattform.GodotEngine", "StadtBild.Aufbau.cs"));
+        Assert.Contains("private protected override void NachDenSaetzen()", aufbauen);
+        Assert.Contains("void Aufbauen(Stadtdaten d)", aufbauen);
         Assert.DoesNotContain("SpielKernStarten();", aufbauen);
         var ready = haupt[haupt.IndexOf("public override void _Ready()", StringComparison.Ordinal)..haupt.IndexOf("private void NachDemAufbau()", StringComparison.Ordinal)];
         Assert.Contains("SpielKernStarten();", ready);
@@ -109,7 +113,9 @@ public sealed class GodotLadeFolgeTests
     public void Messung_OhneMenue_StartbildUeberAllenEbenen()
     {
         string Datei(string n) => File.ReadAllText(Path.Combine(Pfade.Wurzel, "src", "Lernplattform.Godot", "src", n));
+        // A 1.61.0: dazu die Stadt-Darstellung (src/Lernplattform.GodotEngine), die das Spiel ebenfalls einbindet
         var ebenen = Directory.GetFiles(Path.Combine(Pfade.Wurzel, "src", "Lernplattform.Godot", "src"), "*.cs")
+            .Concat(Directory.GetFiles(Path.Combine(Pfade.Wurzel, "src", "Lernplattform.GodotEngine"), "*.cs", SearchOption.AllDirectories))
             .SelectMany(f => System.Text.RegularExpressions.Regex.Matches(File.ReadAllText(f), @"new CanvasLayer \{ Layer = (\d+)").Select(m => int.Parse(m.Groups[1].Value, System.Globalization.CultureInfo.InvariantCulture)))
             .ToList();
         Assert.NotEmpty(ebenen);
