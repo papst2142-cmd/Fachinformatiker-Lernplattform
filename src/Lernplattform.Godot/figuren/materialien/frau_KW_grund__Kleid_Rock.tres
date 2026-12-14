@@ -1,0 +1,9 @@
+[gd_resource type="StandardMaterial3D" format=3]
+
+[ext_resource type="Texture2D" path="res://figuren/texturen/frau_KW_radler__Radler_Albedo.png" id="1"]
+
+[resource]
+resource_name = "frau_KW_grund__Kleid_Rock"
+cull_mode = 2
+albedo_texture = ExtResource("1")
+roughness = 0.9

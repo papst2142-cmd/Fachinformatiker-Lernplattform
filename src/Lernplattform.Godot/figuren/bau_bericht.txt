@@ -10,7 +10,7 @@ koerper mann (Male) knochen 65 hoehe 1.8196 m
   textur mann_M_Pullover_0_Albedo.png 512x512 -> 512x512
   textur mann_M_Schuhe_0_Albedo.png 512x512 -> 512x512
 datei kleidung_mann_alltag.glb netze 3 dreiecke nah 7382 fern 2282
-  arm-bewegt peasant: runden 16, nach innen gezogen 255, rest 0, groesster ueberstand 1.33 cm
+  arm-bewegt peasant: runden 16, nach innen gezogen 254, rest 0, groesster ueberstand 1.33 cm
   loch geschlossen peasant Male_Peasant_Legs: ecken 4 mitte (0.000,0.946,-0.101)
   haut peasant dreiecke 12566 -> 6702 weniger-als-halb-bedeckt=hand,unterarm dreiecke-je-gruppe hand=3356 kopf=2852 unterarm=494 kopfbedeckung=-
   kleidung peasant teil Male_Peasant_Arms dreiecke 1476
@@ -62,38 +62,79 @@ datei kleidung_mann_peasant.glb netze 4 dreiecke nah 8522 fern 2126
   textur T_Ranger_ORM.png 4096x4096 -> 1024x1024
   textur T_Ranger_Normal.png 4096x4096 -> 1024x1024
 datei kleidung_mann_ranger.glb netze 9 dreiecke nah 26184 fern 3522
+  arm-bewegt anzug: runden 1, nach innen gezogen 0, rest 0, groesster ueberstand 0.00 cm
+  loch geschlossen anzug Male_Anzug_Krawatte: ecken 4 mitte (0.000,1.475,0.058)
+  haut anzug dreiecke 12566 -> 6788 weniger-als-halb-bedeckt=kw dreiecke-je-gruppe ecken 7281 a-strahl 3243 c-rohr 42 c-einzug 0 b-insel 251 d-rand 399 randzug 399 dreiecke 12566 -> 6788 kopfbedeckung=-
+  kleidung anzug teil Male_Anzug_Hemd dreiecke 1028
+  kleidung anzug teil Male_Anzug_Krawatte dreiecke 126
+  kleidung anzug teil Male_Anzug_Hose dreiecke 2258
+  kleidung anzug teil Male_Anzug_Sakko dreiecke 2738
+  kleidung anzug teil Male_Anzug_Revers dreiecke 272
+  kleidung anzug teil Male_Anzug_Schuhe dreiecke 2080
+  textur mann_KW_hemd__Hemd_Albedo.png 512x512 -> 512x512
+  textur mann_KW_krawatte__Krawatte_Albedo.png 512x512 -> 512x512
+  textur mann_KW_grund__Hose_Albedo.png 512x512 -> 512x512
+  textur mann_KW_sohle__Schuhe_Albedo.png 512x512 -> 512x512
+datei kleidung_mann_anzug.glb netze 6 dreiecke nah 8502 fern 2257
+  arm-bewegt hemd: runden 1, nach innen gezogen 0, rest 0, groesster ueberstand 0.00 cm
+  loch geschlossen hemd Male_Hemd_Schuhe: ecken 6 mitte (0.129,0.075,0.026)
+  loch geschlossen hemd Male_Hemd_Schuhe: ecken 6 mitte (-0.129,0.075,0.026)
+  loch geschlossen hemd Male_Hemd_Schuhe: ecken 6 mitte (0.129,0.075,0.026)
+  loch geschlossen hemd Male_Hemd_Schuhe: ecken 6 mitte (-0.129,0.075,0.026)
+  haut hemd dreiecke 12566 -> 6802 weniger-als-halb-bedeckt=kw dreiecke-je-gruppe ecken 7281 a-strahl 3348 c-rohr 12 c-einzug 0 b-insel 167 d-rand 392 randzug 392 dreiecke 12566 -> 6802 kopfbedeckung=-
+  kleidung hemd teil Male_Hemd_Unterhemd dreiecke 366
+  kleidung hemd teil Male_Hemd_Hemd dreiecke 2988
+  kleidung hemd teil Male_Hemd_Knopfleiste dreiecke 92
+  kleidung hemd teil Male_Hemd_Hose dreiecke 2056
+  kleidung hemd teil Male_Hemd_Kragen dreiecke 530
+  kleidung hemd teil Male_Hemd_Kragenblatt dreiecke 656
+  kleidung hemd teil Male_Hemd_Schuhe dreiecke 1776
+  textur mann_KW_unterhemd__Unterhemd_Albedo.png 512x512 -> 512x512
+  textur mann_KW_hose__Hose_Albedo.png 512x512 -> 512x512
+datei kleidung_mann_hemd.glb netze 7 dreiecke nah 8464 fern 2366
+  arm-bewegt jacke: runden 1, nach innen gezogen 0, rest 0, groesster ueberstand 0.00 cm
+  haut jacke dreiecke 12566 -> 6826 weniger-als-halb-bedeckt=kw dreiecke-je-gruppe ecken 7281 a-strahl 3282 c-rohr 20 c-einzug 0 b-insel 219 d-rand 404 randzug 404 dreiecke 12566 -> 6826 kopfbedeckung=-
+  kleidung jacke teil Male_Jacke_Unterhemd dreiecke 366
+  kleidung jacke teil Male_Jacke_Jacke dreiecke 2928
+  kleidung jacke teil Male_Jacke_Reissverschluss dreiecke 92
+  kleidung jacke teil Male_Jacke_Hose dreiecke 2096
+  kleidung jacke teil Male_Jacke_Kragen dreiecke 524
+  kleidung jacke teil Male_Jacke_Schuhe dreiecke 2288
+  textur mann_KW_grund__Jacke_Albedo.png 512x512 -> 512x512
+  textur mann_KW_zipper__Reissverschluss_Albedo.png 512x512 -> 512x512
+datei kleidung_mann_jacke.glb netze 6 dreiecke nah 8294 fern 2290
   textur T_Hair_1_BaseColor.png 2048x2048 -> 1024x1024
   textur T_Eye_Brown.png 256x256 -> 256x256
   textur T_Superhero_Male_Dark.png 2048x2048 -> 1024x1024
   textur T_Superhero_Male_Roughness.png 2048x2048 -> 1024x1024
   textur T_Superhero_Male_Normal.png 2048x2048 -> 1024x1024
-datei koerper_mann.glb netze 5 dreiecke nah 17502 fern 2144
+datei koerper_mann.glb netze 8 dreiecke nah 37918 fern 3418
   kapuze kurz Hair_SimpleParted: nach innen 354, abgeschnitten 0, unveraendert 403, schub 35 mm, gewichte-von-kapuze 757
   kapuze-bewegt kurz: runden 1, nach innen gezogen 0, weggefallen 0
-  haarkappe kurz: augenbrauen zeile 11
-  haarkappe kurz Hair_SimpleParted: dreiecke 392, ecken 305
-  frisur kurz (Hair_SimpleParted) dreiecke 1301 kapuze 1693
+  haarkappe kurz: augenbrauen zeile 11, haarlinie stirn zeile 8
+  haarkappe kurz Hair_SimpleParted: dreiecke 276, ecken 828, ueber-haar 86
+  frisur kurz (Hair_SimpleParted) dreiecke 1301 kapuze 1577
   textur T_Hair_1_Normal.png 2048x2048 -> 1024x1024
-datei frisur_mann_kurz.glb netze 2 dreiecke nah 2994 fern 842
+datei frisur_mann_kurz.glb netze 2 dreiecke nah 2878 fern 922
   kapuze lang Hair_Long: nach innen 1874, abgeschnitten 0, unveraendert 1206, schub 35 mm, gewichte-von-kapuze 3078
   kapuze-bewegt lang: runden 3, nach innen gezogen 319, weggefallen 2
-  haarkappe lang: augenbrauen zeile 11
-  haarkappe lang Hair_Long: dreiecke 832, ecken 586
-  frisur lang (Hair_Long) dreiecke 2906 kapuze 3730
+  haarkappe lang: augenbrauen zeile 11, haarlinie stirn zeile 8
+  haarkappe lang Hair_Long: dreiecke 689, ecken 2067, ueber-haar 457
+  frisur lang (Hair_Long) dreiecke 2906 kapuze 3587
   textur T_Hair_2_BaseColor.png 2048x2048 -> 1024x1024
   textur T_Hair_2_Normal.png 2048x2048 -> 1024x1024
-datei frisur_mann_lang.glb netze 2 dreiecke nah 6636 fern 1020
+datei frisur_mann_lang.glb netze 2 dreiecke nah 6493 fern 1409
   kapuze zopf Hair_Buns: nach innen 1735, abgeschnitten 0, unveraendert 1766, schub 35 mm, gewichte-von-kapuze 3493
   kapuze-bewegt zopf: runden 2, nach innen gezogen 0, weggefallen 2
-  haarkappe zopf: augenbrauen zeile 11
-  haarkappe zopf Hair_Buns: dreiecke 739, ecken 536
-  frisur zopf (Hair_Buns) dreiecke 3284 kapuze 4017
-datei frisur_mann_zopf.glb netze 2 dreiecke nah 7301 fern 1069
+  haarkappe zopf: augenbrauen zeile 11, haarlinie stirn zeile 11
+  haarkappe zopf Hair_Buns: dreiecke 671, ecken 2013, ueber-haar 328
+  frisur zopf (Hair_Buns) dreiecke 3284 kapuze 3949
+datei frisur_mann_zopf.glb netze 2 dreiecke nah 7233 fern 1371
   kapuze bart Hair_Beard: nach innen 0, abgeschnitten 0, unveraendert 596, schub 35 mm, gewichte-von-kapuze 287
   kapuze-bewegt bart: runden 2, nach innen gezogen 2, weggefallen 0
   frisur bart (Hair_Beard) dreiecke 1034 kapuze 1034
 datei frisur_mann_bart.glb netze 2 dreiecke nah 2068 fern 342
-fusshoehe mann: bewegungen 21, hoechste hebung 5.2 cm
+fusshoehe mann: bewegungen 22, hoechste hebung 5.2 cm
 koerper frau (Female) knochen 65 hoehe 1.7751 m
   teil Eyebrows dreiecke 1480
   teil Eyes dreiecke 768
@@ -161,32 +202,79 @@ datei kleidung_frau_peasant.glb netze 4 dreiecke nah 13080 fern 1638
   kleidung ranger teil Female_Ranger_Head_Hood dreiecke 2136
   kleidung ranger teil Female_Ranger_Legs dreiecke 1548
 datei kleidung_frau_ranger.glb netze 9 dreiecke nah 22830 fern 1978
+  arm-bewegt bluse_rock: runden 1, nach innen gezogen 0, rest 0, groesster ueberstand 0.00 cm
+  haut bluse_rock dreiecke 12812 -> 8286 weniger-als-halb-bedeckt=kw dreiecke-je-gruppe ecken 7376 a-strahl 3040 c-rohr 190 c-einzug 0 b-insel 0 d-rand 659 randzug 659 dreiecke 12812 -> 8286 kopfbedeckung=-
+  kleidung bluse_rock teil Female_Bluse_Rock_Radler dreiecke 1154
+  kleidung bluse_rock teil Female_Bluse_Rock_Futter dreiecke 506
+  kleidung bluse_rock teil Female_Bluse_Rock_Beleg dreiecke 502
+  kleidung bluse_rock teil Female_Bluse_Rock_Bluse dreiecke 3074
+  kleidung bluse_rock teil Female_Bluse_Rock_Knopfleiste dreiecke 92
+  kleidung bluse_rock teil Female_Bluse_Rock_Blusenkragen dreiecke 524
+  kleidung bluse_rock teil Female_Bluse_Rock_Rock dreiecke 2208
+  kleidung bluse_rock teil Female_Bluse_Rock_Schuhe dreiecke 2544
+  textur frau_KW_radler__Radler_Albedo.png 512x512 -> 512x512
+  textur frau_KW_grund__Beleg_Albedo.png 512x512 -> 512x512
+  textur frau_KW_sohle__Schuhe_Albedo.png 512x512 -> 512x512
+datei kleidung_frau_bluse_rock.glb netze 8 dreiecke nah 10604 fern 1800
+  arm-bewegt hosenanzug: runden 1, nach innen gezogen 0, rest 0, groesster ueberstand 0.00 cm
+  haut hosenanzug dreiecke 12812 -> 7440 weniger-als-halb-bedeckt=kw dreiecke-je-gruppe ecken 7376 a-strahl 3523 c-rohr 10 c-einzug 0 b-insel 4 d-rand 681 randzug 681 dreiecke 12812 -> 7440 kopfbedeckung=-
+  kleidung hosenanzug teil Female_Hosenanzug_Top dreiecke 702
+  kleidung hosenanzug teil Female_Hosenanzug_Hose dreiecke 2228
+  kleidung hosenanzug teil Female_Hosenanzug_Blazer dreiecke 2974
+  kleidung hosenanzug teil Female_Hosenanzug_Revers dreiecke 368
+  kleidung hosenanzug teil Female_Hosenanzug_Blazerkragen dreiecke 524
+  kleidung hosenanzug teil Female_Hosenanzug_Schuhe dreiecke 2544
+  textur frau_KW_top__Top_Albedo.png 512x512 -> 512x512
+  textur frau_KW_grund__Hose_Albedo.png 512x512 -> 512x512
+datei kleidung_frau_hosenanzug.glb netze 6 dreiecke nah 9340 fern 1878
+  arm-bewegt jacke: runden 1, nach innen gezogen 0, rest 0, groesster ueberstand 0.00 cm
+  loch geschlossen jacke Female_Jacke_Schuhe: ecken 8 mitte (0.125,0.058,0.027)
+  loch geschlossen jacke Female_Jacke_Schuhe: ecken 8 mitte (-0.125,0.058,0.027)
+  loch geschlossen jacke Female_Jacke_Schuhe: ecken 8 mitte (0.125,0.058,0.027)
+  loch geschlossen jacke Female_Jacke_Schuhe: ecken 8 mitte (-0.125,0.058,0.027)
+  haut jacke dreiecke 12812 -> 7019 weniger-als-halb-bedeckt=kw dreiecke-je-gruppe ecken 7376 a-strahl 3618 c-rohr 10 c-einzug 0 b-insel 4 d-rand 498 randzug 498 dreiecke 12812 -> 7019 kopfbedeckung=-
+  kleidung jacke teil Female_Jacke_Jacke dreiecke 3302
+  kleidung jacke teil Female_Jacke_Reissverschluss dreiecke 92
+  kleidung jacke teil Female_Jacke_Hose dreiecke 2218
+  kleidung jacke teil Female_Jacke_Kragen dreiecke 524
+  kleidung jacke teil Female_Jacke_Schuhe dreiecke 2568
+  textur frau_KW_grund__Jacke_Albedo.png 512x512 -> 512x512
+  textur frau_KW_zipper__Reissverschluss_Albedo.png 512x512 -> 512x512
+datei kleidung_frau_jacke.glb netze 5 dreiecke nah 8704 fern 2382
+  arm-bewegt kleid: runden 1, nach innen gezogen 0, rest 0, groesster ueberstand 0.00 cm
+  haut kleid dreiecke 12812 -> 9382 weniger-als-halb-bedeckt=kw dreiecke-je-gruppe ecken 7376 a-strahl 2365 c-rohr 174 c-einzug 0 b-insel 0 d-rand 575 randzug 575 dreiecke 12812 -> 9382 kopfbedeckung=-
+  kleidung kleid teil Female_Kleid_Radler dreiecke 1154
+  kleidung kleid teil Female_Kleid_Futter dreiecke 582
+  kleidung kleid teil Female_Kleid_Kleid_Oberteil dreiecke 1918
+  kleidung kleid teil Female_Kleid_Kleid_Rock dreiecke 2208
+  kleidung kleid teil Female_Kleid_Schuhe dreiecke 2544
+datei kleidung_frau_kleid.glb netze 5 dreiecke nah 8406 fern 2206
   textur T_Superhero_Female_Dark_BaseColor.png 2048x2048 -> 1024x1024
   textur T_Superhero_Female_Roughness.png 2048x2048 -> 1024x1024
   textur T_Superhero_Female_Normal.png 2048x2048 -> 1024x1024
-datei koerper_frau.glb netze 5 dreiecke nah 14102 fern 2424
+datei koerper_frau.glb netze 9 dreiecke nah 46229 fern 4427
   kapuze kurz Hair_BuzzedFemale: nach innen 172, abgeschnitten 0, unveraendert 294, schub 0 mm, gewichte-von-kapuze 466
   kapuze-bewegt kurz: runden 1, nach innen gezogen 0, weggefallen 0
-  haarkappe kurz: augenbrauen zeile 9
-  haarkappe kurz Hair_BuzzedFemale: dreiecke 593, ecken 418
-  frisur kurz (Hair_BuzzedFemale) dreiecke 830 kapuze 1423
-datei frisur_frau_kurz.glb netze 2 dreiecke nah 2253 fern 537
+  haarkappe kurz: augenbrauen zeile 9, haarlinie stirn zeile 6
+  haarkappe kurz Hair_BuzzedFemale: dreiecke 500, ecken 1500, ueber-haar 145
+  frisur kurz (Hair_BuzzedFemale) dreiecke 830 kapuze 1330
+datei frisur_frau_kurz.glb netze 2 dreiecke nah 2160 fern 824
   kapuze lang Hair_Long: nach innen 1799, abgeschnitten 0, unveraendert 1281, schub 0 mm, gewichte-von-kapuze 3076
   kapuze-bewegt lang: runden 1, nach innen gezogen 0, weggefallen 0
-  haarkappe lang: augenbrauen zeile 9
-  haarkappe lang Hair_Long: dreiecke 883, ecken 626
-  frisur lang (Hair_Long) dreiecke 2906 kapuze 3789
-datei frisur_frau_lang.glb netze 2 dreiecke nah 6695 fern 1045
+  haarkappe lang: augenbrauen zeile 9, haarlinie stirn zeile 8
+  haarkappe lang Hair_Long: dreiecke 764, ecken 2292, ueber-haar 387
+  frisur lang (Hair_Long) dreiecke 2906 kapuze 3670
+datei frisur_frau_lang.glb netze 2 dreiecke nah 6576 fern 1488
   kapuze zopf Hair_Buns: nach innen 2089, abgeschnitten 0, unveraendert 1412, schub 0 mm, gewichte-von-kapuze 3491
   kapuze-bewegt zopf: runden 1, nach innen gezogen 0, weggefallen 0
-  haarkappe zopf: augenbrauen zeile 9
-  haarkappe zopf Hair_Buns: dreiecke 809, ecken 581
-  frisur zopf (Hair_Buns) dreiecke 3284 kapuze 4093
-datei frisur_frau_zopf.glb netze 2 dreiecke nah 7377 fern 1083
+  haarkappe zopf: augenbrauen zeile 9, haarlinie stirn zeile 9
+  haarkappe zopf Hair_Buns: dreiecke 725, ecken 2175, ueber-haar 372
+  frisur zopf (Hair_Buns) dreiecke 3284 kapuze 4009
+datei frisur_frau_zopf.glb netze 2 dreiecke nah 7293 fern 1405
   kapuze bart Hair_Beard: nach innen 0, abgeschnitten 0, unveraendert 596, schub 0 mm, gewichte-von-kapuze 250
   kapuze-bewegt bart: runden 1, nach innen gezogen 0, weggefallen 0
   frisur bart (Hair_Beard) dreiecke 1034 kapuze 1034
 datei frisur_frau_bart.glb netze 2 dreiecke nah 2068 fern 348
-fusshoehe frau: bewegungen 21, hoechste hebung 4.7 cm
+fusshoehe frau: bewegungen 22, hoechste hebung 4.7 cm
 datei fusshoehe.json
-datei bewegungen.glb bewegungen 21 von 120
+datei bewegungen.glb bewegungen 22 von 120
