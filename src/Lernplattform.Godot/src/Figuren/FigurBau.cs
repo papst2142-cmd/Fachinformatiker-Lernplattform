@@ -793,13 +793,13 @@ public sealed class FigurBau
     // P12-893 (Fund Chat): Luecken im Haar (Scheitel/Hautkeil in der Stirnmitte) werden ueber die Haarlinie je Spalte geschlossen,
     // vorn schliesst sie die Stirn bis zur Haarlinie an beiden Schlaefen (hoechstens bis ueber die Augenbrauen), die Kante laeuft weich (Feld ueber die Fachmitten,
     // Dreiecke genau an der Linie 0,5 geschnitten), die Kappe hat eine einheitliche Haarfarbe (mittlere Helligkeit der Frisur).
-    /// <summary>A 1.63.1: so viele Zeilen (je etwa 5 Grad) ueber der obersten Braue endet die Kappe vorn (Nico: Stirn mehr verdeckt).</summary>
+    /// <summary>A 1.64.0: so viele Zeilen (je etwa 5 Grad) ueber der obersten Braue endet die Kappe vorn (Nico: Stirn mehr verdeckt).</summary>
     private const float StirnUeberBraue = 0.75f;
 
-    /// <summary>A 1.63.1: beim Zopf endet die Kappe so viele Zeilen ueber der obersten Braue (die Straehnen decken die Stirn selbst).</summary>
+    /// <summary>A 1.64.0: beim Zopf endet die Kappe so viele Zeilen ueber der obersten Braue (die Straehnen decken die Stirn selbst).</summary>
     private const float ZopfUeberBraue = 4f;
 
-    /// <summary>A 1.63.1: bis zu diesem Wert (cos des Winkels zur Stirnmitte, etwa 107 Grad) gilt die Linie der Stirn.</summary>
+    /// <summary>A 1.64.0: bis zu diesem Wert (cos des Winkels zur Stirnmitte, etwa 107 Grad) gilt die Linie der Stirn.</summary>
     private const float StirnVornW = -0.3f;
 
     private void HaarKappe(Skeleton3D sk, List<MeshInstance3D> haar, List<(string, Mesh Mesh, Skin Skin)> roh, List<MeshInstance3D> haube, string frisur)
@@ -940,7 +940,7 @@ public sealed class FigurBau
             var phi = ((b + 0.5f) / dp * Mathf.Tau) - Mathf.Pi;
             var richtung = new Vector3(Mathf.Cos(phi), 0f, Mathf.Sin(phi));
             var vornW = richtung.Dot(new Vector3(vornL.X, 0f, vornL.Z).Normalized());
-            // A 1.63.1 (Weisung P12-909/910; Nico 14.12.2026 05:45 zu den Bildern aus B2P-39b: "Mann 1-2 war vorher besser ...
+            // A 1.64.0 (Weisung P12-909/910; Nico 14.12.2026 05:45 zu den Bildern aus B2P-39b: "Mann 1-2 war vorher besser ...
             // einfach die erste Frisur weiter nach unten verlaengern so das die Stirn etwas mehr verdeckt wird", "bei 5 und 6 bitte
             // den Farbkleks weg lassen", "Frau 7-10 sind furchtbar"). Vorn und seitlich am Gesicht (bis StirnVornW, etwa 107 Grad neben
             // der Stirnmitte) endet die Kappe an EINER Linie je Figur statt je Spalte:

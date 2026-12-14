@@ -146,7 +146,7 @@ public class FigurTeileTests
             }
             Assert.Contains(nacken, x => x.GetProperty("koerper").GetString() == k && x.TryGetProperty("gegenprobe_ohne_halshaut", out _) && x.GetProperty("rot").GetInt32() > 0);
         }
-        // A 1.63.1 (P12-909/910, Nico 14.12.2026): Haaransatz unter der Kapuze ohne Haarinseln und Hautsplitter, jede Frisur (ohne
+        // A 1.64.0 (P12-909/910, Nico 14.12.2026): Haaransatz unter der Kapuze ohne Haarinseln, Hautsplitter und (Zopf) flache Kappe, jede Frisur (ohne
         // Bart) beider Koerper von vorn und schraeg; Gegenproben (Fleck Kappe, Ring Haar) rot
         var haaransatz = r.GetProperty("haaransatz").EnumerateArray().ToList();
         foreach (var (k, _) in FigurTabelle.Koerper)
@@ -160,11 +160,14 @@ public class FigurTeileTests
                     Assert.True(x.GetProperty("haut").GetInt32() > 500, $"{k} {fr}: zu wenig Stirn im Raster");
                     Assert.Equal(0, x.GetProperty("inseln").GetInt32());
                     Assert.Equal(0, x.GetProperty("splitter").GetInt32());
+                    Assert.Equal(0, x.GetProperty("flach").GetInt32());
+                    if (fr == "zopf") { Assert.Equal(0, x.GetProperty("kappe").GetInt32()); }
                 }
             }
             var g = haaransatz.Single(x => x.GetProperty("koerper").GetString() == k && x.TryGetProperty("gegenprobe", out _));
             Assert.True(g.GetProperty("inseln_fleck").GetInt32() > 0, k + ": Gegenprobe Fleck nicht rot");
             Assert.True(g.GetProperty("splitter_ring").GetInt32() > 0, k + ": Gegenprobe Ring nicht rot");
+            Assert.True(g.GetProperty("flach_fleck").GetInt32() > 0, k + ": Gegenprobe flache Kappe nicht rot");
         }
     }
 

@@ -1,6 +1,6 @@
 # Änderungen
 
-## A 1.63.1
+## A 1.64.0
 Im neuen Spiel (Darstellung „Godot (Test)“) sieht das Haar unter der Kapuze besser aus.
 
 - Bei kurzen und langen Frisuren bedeckt das Haar unter der Kapuze die Stirn jetzt etwas weiter nach unten, mit einer ruhigen, fast geraden Kante.

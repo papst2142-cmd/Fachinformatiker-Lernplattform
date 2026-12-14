@@ -1,4 +1,4 @@
-// A 1.63.1 (Weisung P12-909/910, Nico 14.12.2026 05:45 zu B2P-39b: "Frau 7-10 sind furchtbar", "bei 5 und 6 bitte den Farbkleks
+// A 1.64.0 (Weisung P12-909/910, Nico 14.12.2026 05:45 zu B2P-39b: "Frau 7-10 sind furchtbar", "bei 5 und 6 bitte den Farbkleks
 // weg lassen"): Haaransatz unter der Kapuze ohne lose Haarinseln und ohne Hautsplitter, fuer ALLE Frisuren (ausser Bart) beider
 // Koerper. Ein Raster von Strahlen (alle 2 mm, seitlich -7..7 cm, hoch -2..10 cm um einen Punkt 5 cm ueber dem Kopfknochen) kommt
 // von vorn, schraeg links und schraeg rechts (je 40 Grad) wie die Nahbilder; Godot zeichnet nur Vorderseiten, also zaehlt der
@@ -9,8 +9,11 @@
 //  - Splitter (rot): ein zusammenhaengendes Stueck Haut aus mindestens MinZellen Strahlen, das nicht mit der Haut des Gesichts
 //    (das groesste Haut-Stueck) zusammenhaengt und ringsum nur an Haar oder Kappe grenzt (Haut zwischen Straehnen). Haut zwischen
 //    einer Straehne und dem Kapuzenrand ist Stirn (so bei Frau Zopf, von Nico 14.12. als gut bewertet), kein Splitter.
+//  - Flach (rot, P12-911 Punkt 5c): bei Frisuren aus Straehnen ohne Haarband (Zopf) darf die Kappe gar nicht sichtbar sein; jeder
+//    Kappe-Strahl ist dort der "Farbklecks" (Nico 14.12. 05:45: "bei 5 und 6 bitte den Farbkleks weg lassen"). Der Stand A 1.63.0
+//    hat dort 276 (Mann) und 78 (Frau) Kappe-Strahlen von vorn.
 // Gegenproben je Koerper (muessen rot sein): ein Fleck Kappe von 1 cm auf der Stirn (Insel) und ein Ring Haar von 1,2 cm auf der
-// Stirn (die Haut darin ist eingeschlossen: Splitter).
+// Stirn (die Haut darin ist eingeschlossen: Splitter); derselbe Fleck auf der Zopf-Frisur ist flache Kappe.
 using System;
 using System.Collections.Generic;
 using System.Globalization;
@@ -248,6 +251,9 @@ public static class FigurHaaransatzPruefung
         return t > 1e-6f ? t : float.MaxValue;
     }
 
+    /// <summary>Frisuren nur aus Straehnen, ohne Haarband unter der Kapuze: dort ist jede sichtbare Kappe ein Farbklecks.</summary>
+    public static bool OhneBand(string frisur) => frisur == "zopf";
+
     /// <summary>Teil des Berichts (pruefung.json) und rote Funde: je Koerper jede Frisur ausser Bart, dazu die Gegenproben.</summary>
     public static string Bericht(Node wurzel, AnimationPlayer ap, List<string> rotListe)
     {
@@ -255,25 +261,30 @@ public static class FigurHaaransatzPruefung
         foreach (var (k, _) in FigurTabelle.Koerper)
         {
             Zeichen[,]? probe = null;
+            Zeichen[,]? probeZopf = null;
             foreach (var (fr, _) in FigurTabelle.Frisuren(k).Where(f => f.Frisur != "bart"))
             {
                 var raster = Raster(wurzel, k, fr, ap);
                 for (var i = 0; i < raster.Count; i++)
                 {
                     var e = Bewerten(raster[i]);
-                    if (e.Inseln > 0 || e.Splitter > 0) { rotListe.Add($"Haaransatz {k} {fr} blick {Winkel[i]:0}: {e.Inseln} Inseln, {e.Splitter} Hautsplitter"); }
-                    zeilen.Add(string.Create(CultureInfo.InvariantCulture, $" {{\"koerper\":\"{k}\",\"frisur\":\"{fr}\",\"blick\":{Winkel[i]:0},\"inseln\":{e.Inseln},\"splitter\":{e.Splitter},\"kappe\":{e.Kappe},\"haut\":{e.Haut}}}"));
+                    var flach = OhneBand(fr) ? e.Kappe : 0;
+                    if (e.Inseln > 0 || e.Splitter > 0 || flach > 0) { rotListe.Add($"Haaransatz {k} {fr} blick {Winkel[i]:0}: {e.Inseln} Inseln, {e.Splitter} Hautsplitter, {flach} Strahlen flache Kappe"); }
+                    zeilen.Add(string.Create(CultureInfo.InvariantCulture, $" {{\"koerper\":\"{k}\",\"frisur\":\"{fr}\",\"blick\":{Winkel[i]:0},\"inseln\":{e.Inseln},\"splitter\":{e.Splitter},\"flach\":{flach},\"kappe\":{e.Kappe},\"haut\":{e.Haut}}}"));
                     GD.Print(string.Create(CultureInfo.InvariantCulture, $"FIGURPRUEFUNG haaransatz {k} {fr} blick {Winkel[i]:0}: inseln {e.Inseln} splitter {e.Splitter} kappe {e.Kappe} haut {e.Haut}"));
                 }
                 probe ??= raster[0];
+                if (OhneBand(fr)) { probeZopf ??= raster[0]; }
             }
             if (probe is null) { rotListe.Add($"Haaransatz {k}: keine Frisur geprueft"); continue; }
             var g1 = Bewerten(MitFleck(probe));
             var g2 = Bewerten(MitRing(probe));
+            var g3 = probeZopf is null ? 0 : Bewerten(MitFleck(probeZopf)).Kappe;
             if (g1.Inseln == 0) { rotListe.Add($"Gegenprobe Haaransatz {k}: Fleck Kappe auf der Stirn nicht gefunden (Pruefung blind)"); }
+            if (g3 == 0) { rotListe.Add($"Gegenprobe Haaransatz {k}: Fleck Kappe auf Zopf nicht als flache Kappe gezaehlt (Pruefung blind)"); }
             if (g2.Splitter == 0) { rotListe.Add($"Gegenprobe Haaransatz {k}: von Haar eingeschlossene Haut nicht gefunden (Pruefung blind)"); }
-            zeilen.Add(string.Create(CultureInfo.InvariantCulture, $" {{\"koerper\":\"{k}\",\"gegenprobe\":true,\"inseln_fleck\":{g1.Inseln},\"splitter_ring\":{g2.Splitter}}}"));
-            GD.Print($"FIGURPRUEFUNG haaransatz gegenprobe {k}: fleck inseln {g1.Inseln}, ring splitter {g2.Splitter}");
+            zeilen.Add(string.Create(CultureInfo.InvariantCulture, $" {{\"koerper\":\"{k}\",\"gegenprobe\":true,\"inseln_fleck\":{g1.Inseln},\"splitter_ring\":{g2.Splitter},\"flach_fleck\":{g3}}}"));
+            GD.Print($"FIGURPRUEFUNG haaransatz gegenprobe {k}: fleck inseln {g1.Inseln}, ring splitter {g2.Splitter}, fleck flach {g3}");
         }
         return string.Join(",\n", zeilen);
     }

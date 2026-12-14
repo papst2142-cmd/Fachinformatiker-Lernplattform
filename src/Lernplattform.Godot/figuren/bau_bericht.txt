@@ -112,24 +112,24 @@ datei koerper_mann.glb netze 8 dreiecke nah 37918 fern 3418
   kapuze kurz Hair_SimpleParted: nach innen 354, abgeschnitten 0, unveraendert 403, schub 35 mm, gewichte-von-kapuze 757
   kapuze-bewegt kurz: runden 1, nach innen gezogen 0, weggefallen 0
   haarkappe kurz: augenbrauen zeile 11, haarlinie stirn zeile 8
-  haarkappe kurz Hair_SimpleParted: dreiecke 276, ecken 828, ueber-haar 86
-  frisur kurz (Hair_SimpleParted) dreiecke 1301 kapuze 1577
+  haarkappe kurz Hair_SimpleParted: dreiecke 203, ecken 609, ueber-haar 128
+  frisur kurz (Hair_SimpleParted) dreiecke 1301 kapuze 1504
   textur T_Hair_1_Normal.png 2048x2048 -> 1024x1024
-datei frisur_mann_kurz.glb netze 2 dreiecke nah 2878 fern 922
+datei frisur_mann_kurz.glb netze 2 dreiecke nah 2805 fern 849
   kapuze lang Hair_Long: nach innen 1874, abgeschnitten 0, unveraendert 1206, schub 35 mm, gewichte-von-kapuze 3078
   kapuze-bewegt lang: runden 3, nach innen gezogen 319, weggefallen 2
   haarkappe lang: augenbrauen zeile 11, haarlinie stirn zeile 8
-  haarkappe lang Hair_Long: dreiecke 689, ecken 2067, ueber-haar 457
-  frisur lang (Hair_Long) dreiecke 2906 kapuze 3587
+  haarkappe lang Hair_Long: dreiecke 203, ecken 609, ueber-haar 169
+  frisur lang (Hair_Long) dreiecke 2906 kapuze 3101
   textur T_Hair_2_BaseColor.png 2048x2048 -> 1024x1024
   textur T_Hair_2_Normal.png 2048x2048 -> 1024x1024
-datei frisur_mann_lang.glb netze 2 dreiecke nah 6493 fern 1409
+datei frisur_mann_lang.glb netze 2 dreiecke nah 6007 fern 923
   kapuze zopf Hair_Buns: nach innen 1735, abgeschnitten 0, unveraendert 1766, schub 35 mm, gewichte-von-kapuze 3493
   kapuze-bewegt zopf: runden 2, nach innen gezogen 0, weggefallen 2
   haarkappe zopf: augenbrauen zeile 11, haarlinie stirn zeile 11
-  haarkappe zopf Hair_Buns: dreiecke 671, ecken 2013, ueber-haar 328
-  frisur zopf (Hair_Buns) dreiecke 3284 kapuze 3949
-datei frisur_mann_zopf.glb netze 2 dreiecke nah 7233 fern 1371
+  haarkappe zopf Hair_Buns: dreiecke 57, ecken 171, ueber-haar 57
+  frisur zopf (Hair_Buns) dreiecke 3284 kapuze 3335
+datei frisur_mann_zopf.glb netze 2 dreiecke nah 6619 fern 718
   kapuze bart Hair_Beard: nach innen 0, abgeschnitten 0, unveraendert 596, schub 35 mm, gewichte-von-kapuze 287
   kapuze-bewegt bart: runden 2, nach innen gezogen 2, weggefallen 0
   frisur bart (Hair_Beard) dreiecke 1034 kapuze 1034
@@ -256,21 +256,21 @@ datei koerper_frau.glb netze 9 dreiecke nah 46229 fern 4427
   kapuze kurz Hair_BuzzedFemale: nach innen 172, abgeschnitten 0, unveraendert 294, schub 0 mm, gewichte-von-kapuze 466
   kapuze-bewegt kurz: runden 1, nach innen gezogen 0, weggefallen 0
   haarkappe kurz: augenbrauen zeile 9, haarlinie stirn zeile 6
-  haarkappe kurz Hair_BuzzedFemale: dreiecke 500, ecken 1500, ueber-haar 145
-  frisur kurz (Hair_BuzzedFemale) dreiecke 830 kapuze 1330
-datei frisur_frau_kurz.glb netze 2 dreiecke nah 2160 fern 824
+  haarkappe kurz Hair_BuzzedFemale: dreiecke 211, ecken 633, ueber-haar 107
+  frisur kurz (Hair_BuzzedFemale) dreiecke 830 kapuze 1041
+datei frisur_frau_kurz.glb netze 2 dreiecke nah 1871 fern 447
   kapuze lang Hair_Long: nach innen 1799, abgeschnitten 0, unveraendert 1281, schub 0 mm, gewichte-von-kapuze 3076
   kapuze-bewegt lang: runden 1, nach innen gezogen 0, weggefallen 0
   haarkappe lang: augenbrauen zeile 9, haarlinie stirn zeile 8
-  haarkappe lang Hair_Long: dreiecke 764, ecken 2292, ueber-haar 387
-  frisur lang (Hair_Long) dreiecke 2906 kapuze 3670
-datei frisur_frau_lang.glb netze 2 dreiecke nah 6576 fern 1488
+  haarkappe lang Hair_Long: dreiecke 211, ecken 633, ueber-haar 184
+  frisur lang (Hair_Long) dreiecke 2906 kapuze 3117
+datei frisur_frau_lang.glb netze 2 dreiecke nah 6023 fern 935
   kapuze zopf Hair_Buns: nach innen 2089, abgeschnitten 0, unveraendert 1412, schub 0 mm, gewichte-von-kapuze 3491
   kapuze-bewegt zopf: runden 1, nach innen gezogen 0, weggefallen 0
   haarkappe zopf: augenbrauen zeile 9, haarlinie stirn zeile 9
-  haarkappe zopf Hair_Buns: dreiecke 725, ecken 2175, ueber-haar 372
-  frisur zopf (Hair_Buns) dreiecke 3284 kapuze 4009
-datei frisur_frau_zopf.glb netze 2 dreiecke nah 7293 fern 1405
+  haarkappe zopf Hair_Buns: dreiecke 35, ecken 105, ueber-haar 32
+  frisur zopf (Hair_Buns) dreiecke 3284 kapuze 3319
+datei frisur_frau_zopf.glb netze 2 dreiecke nah 6603 fern 686
   kapuze bart Hair_Beard: nach innen 0, abgeschnitten 0, unveraendert 596, schub 0 mm, gewichte-von-kapuze 250
   kapuze-bewegt bart: runden 1, nach innen gezogen 0, weggefallen 0
   frisur bart (Hair_Beard) dreiecke 1034 kapuze 1034
