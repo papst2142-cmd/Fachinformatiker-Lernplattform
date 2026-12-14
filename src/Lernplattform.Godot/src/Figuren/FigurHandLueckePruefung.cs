@@ -1,10 +1,11 @@
 // A 1.64.0 (Weisung P12-918 Punkt 8, Nico 14.12.2026 09:03: "da guckt die dunkelblaue Hose zwischen Hand und Pullover durch";
 // Uebergabe A 1.64.0: "zwischen Hand und Buendchen darf kein Hintergrund und keine Hose sichtbar sein"): Pruefung Hand-Luecke ueber
 // alle Kleidungen und alle Bewegungen des Spiels (je Bewegung Anfang, Viertel, Mitte, Dreiviertel). Je Arm laengs der Unterarm-Achse
-// (Ellbogen 0 bis Handgelenk 1) von 0,3 bis 1,0 in Schritten von 1 cm je 12 Strahlen quer zur Achse von aussen (15 cm) auf die Achse:
-// jeder Strahl muss vor der Achse den Arm treffen (Haut von Unterarm oder Hand derselben Seite, oder Kleidung an Ober-, Unterarm
-// oder Hand derselben Seite). Ein Strahl, der bis zur Achse nichts trifft, sieht durch den Arm hindurch (dahinter Hintergrund oder
-// Hose) = Loch. Ein Bild ist rot ab MinLoch Strahlen an einer Stelle der Achse (ein einzelner Strahl kann durch eine Dreieckskante
+// (Ellbogen 0 bis Handgelenk 1) von 0,3 bis 1,0 in Schritten von 1 cm je 12 Strahlen quer zur Achse von aussen (15 cm) durch die
+// Achse bis 15 cm dahinter: jeder Strahl muss den Arm treffen (Haut von Unterarm oder Hand derselben Seite, oder Kleidung an Ober-,
+// Unterarm oder Hand derselben Seite). Ein Strahl, der nichts trifft, sieht quer durch den Arm hindurch (dahinter Hintergrund oder
+// Hose) = Loch. (Durch die ganze Breite, nicht nur bis zur Achse: die Haut unter dem Aermel ist zur Aermel-Achse gezogen und liegt
+// nicht immer rings um die Knochen-Achse.) Ein Bild ist rot ab MinLoch Strahlen an einer Stelle der Achse (ein einzelner Strahl kann durch eine Dreieckskante
 // fallen). Gegenprobe (Stand bis A 1.63.0: der Unterarm fiel unter langen Aermeln ganz weg): dieselbe Figur ohne die Haut des
 // Unterarms muss bei Alltag (Nicos Stelle, Figurwahl) und je Koerper bei mindestens einer weiteren Kleidung rot sein (Peasant und
 // Ranger decken das Handgelenk mit Stulpen und Handschuhen selbst, dort bleibt auch die Gegenprobe gruen).
@@ -146,7 +147,7 @@ public static class FigurHandLueckePruefung
                         {
                             var u = quer.Rotated(r, MathF.Tau * j / Strahlen);
                             var start = p + (u * Aussen * s);
-                            var bis = Aussen * s;
+                            var bis = 2f * Aussen * s;
                             var getroffen = false;
                             foreach (var (ta, tb, tc) in tris)
                             {

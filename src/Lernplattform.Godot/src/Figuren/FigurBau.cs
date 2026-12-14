@@ -691,6 +691,10 @@ public sealed class FigurBau
                 var bn = sk.GetBoneName(h.Knochen[h.Bo[(v * h.St) + FigurNetz.Staerkster(h, v)]]);
                 var gg = FigurNetz.Gruppe(bn);
                 if (gg == "unterarm" && sichtbar.Contains(gg) && achse.TryGetValue(bn.EndsWith("_l", StringComparison.Ordinal) ? "l" : "r", out var ax)) { return (h.V[v] - ax.Ellbogen).Dot(ax.Richtung) / ax.Laenge >= ax.Schnitt; }
+                // A 1.64.0 (Weisung P12-918 Punkt 8, Fund der Pruefung Hand-Luecke): ist die Hand frei, bleibt auch ihr Teil unter dem
+                // Buendchen (Handgelenk). Bis dahin fiel er weg, wo der Aermel in Ruhe ueber das Handgelenk reicht (Alltag Frau: Hand erst
+                // ab 1,08 der Unterarm-Achse, Unterarm bis 1,00; dazwischen sah man in jeder Bewegung die Hose)
+                if (gg == "hand" && sichtbar.Contains("hand") && sichtbar.Contains("unterarm")) { return true; }
                 if (frei.Contains(gg) && !ersetzt.Contains(gg) && !Bedeckt(h.V[v])) { return true; }
                 if (kf is not null && bn == "Head" && kf.Ueber(gh![v]) > -0.004f) { return false; }
                 return behalte.Contains(bn);
