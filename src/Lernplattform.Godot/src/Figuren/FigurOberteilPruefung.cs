@@ -6,7 +6,9 @@
 //  - Fremd (rot): ein zusammenhaengendes Stueck Unterteil (4er-Nachbarschaft, ab MinZellen Strahlen), das ringsum nur an anderen
 //    Stoff grenzt (nicht an Haut, nicht an nichts, nicht an den Rand des Rasters): das Unterteil sticht mitten im Oberteil durch.
 //    Wo das Unterteil gewollt sichtbar ist (Ausschnitt, V des Sakkos, offener Kragen), grenzt es an die Haut des Halses.
-//  - Gegenprobe (muss rot sein): ein Stueck Unterteil von 3 x 3 Strahlen mitten in den anderen Stoff gesetzt.
+//    Gezaehlt werden nur Strahlen, bei denen knapp hinter dem Unterteil (DurchTiefe) der andere Stoff liegt (InnenDurch): das Unterteil
+//    liegt vor dem Oberteil. Im V des Sakkos liegt hinter dem Hemd der Koerper (Fund 14.12.: Anzug schraeg, Hosenanzug beim Joggen).
+//  - Gegenprobe (muss rot sein): ein Stueck Unterteil von 3 x 3 Strahlen (vor dem Oberteil) mitten in den anderen Stoff gesetzt.
 using System;
 using System.Collections.Generic;
 using System.Globalization;
@@ -24,7 +26,15 @@ public static class FigurOberteilPruefung
 
     public static readonly float[] Winkel = [0f, -40f, 40f, 180f];
 
-    public enum Zeichen : byte { Nichts, Haut, Innen, Stoff, Radler }
+    /// <summary>InnenDurch: Unterteil im ersten Treffer, und knapp dahinter (DurchTiefe) liegt ein anderer Stoff: es liegt vor dem Oberteil.</summary>
+    public enum Zeichen : byte { Nichts, Haut, Innen, Stoff, Radler, InnenDurch }
+
+    /// <summary>
+    /// So weit (m) hinter einem Treffer auf das Unterteil wird nach anderem Stoff gesucht. Fund 14.12. (Anzug schraeg 40 Grad, Hosenanzug
+    /// beim Joggen): im V des Sakkos kann ein Stueck Hemd ringsum an Sakko und Krawatte grenzen; dort liegt hinter dem Hemd der Koerper,
+    /// nicht das Sakko. Durchstechen heisst: das Unterteil liegt VOR dem Oberteil.
+    /// </summary>
+    public const float DurchTiefe = 0.015f;
 
     /// <summary>Kleidungen mit Unterteil (die Pruefung braucht ein Unterteil, sonst ist sie blind).</summary>
     public static IEnumerable<(string Koerper, string Kleidung)> Kleidungen() =>
@@ -108,6 +118,15 @@ public static class FigurOberteilPruefung
                         var t = Treffer(start, -vorn, a, b, c);
                         if (t < best) { best = t; z = tz; }
                     }
+                    if (z == Zeichen.Innen)
+                    {
+                        foreach (var (tz, a, b, c) in liste)
+                        {
+                            if (tz != Zeichen.Stoff) { continue; }
+                            var t = Treffer(start, -vorn, a, b, c);
+                            if (t > best && t <= best + (DurchTiefe * s)) { z = Zeichen.InnenDurch; break; }
+                        }
+                    }
                     bild[y, x] = z;
                 }
             }
@@ -126,7 +145,7 @@ public static class FigurOberteilPruefung
         {
             for (var x = 0; x < nx; x++)
             {
-                if (gesehen[y, x] || b[y, x] != Zeichen.Innen) { continue; }
+                if (gesehen[y, x] || b[y, x] is not (Zeichen.Innen or Zeichen.InnenDurch)) { continue; }
                 var offen = new Stack<(int, int)>();
                 offen.Push((y, x));
                 gesehen[y, x] = true;
@@ -135,14 +154,14 @@ public static class FigurOberteilPruefung
                 while (offen.Count > 0)
                 {
                     var (cy, cx) = offen.Pop();
-                    zellen++;
+                    if (b[cy, cx] == Zeichen.InnenDurch) { zellen++; }
                     foreach (var (dy, dx) in new[] { (1, 0), (-1, 0), (0, 1), (0, -1) })
                     {
                         var (qy, qx) = (cy + dy, cx + dx);
                         if (qy < 0 || qy >= ny || qx < 0 || qx >= nx) { frei = true; continue; }
                         var q = b[qy, qx];
                         if (q is Zeichen.Haut or Zeichen.Nichts) { frei = true; }
-                        if (q != Zeichen.Innen || gesehen[qy, qx]) { continue; }
+                        if (q is not (Zeichen.Innen or Zeichen.InnenDurch) || gesehen[qy, qx]) { continue; }
                         gesehen[qy, qx] = true;
                         offen.Push((qy, qx));
                     }
@@ -170,7 +189,7 @@ public static class FigurOberteilPruefung
                 if (!alle) { continue; }
                 for (var dy = 0; dy < 3; dy++)
                 {
-                    for (var dx = 0; dx < 3; dx++) { c[y + dy, x + dx] = Zeichen.Innen; }
+                    for (var dx = 0; dx < 3; dx++) { c[y + dy, x + dx] = Zeichen.InnenDurch; }
                 }
                 return c;
             }

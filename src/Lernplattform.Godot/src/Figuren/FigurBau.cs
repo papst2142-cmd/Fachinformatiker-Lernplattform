@@ -379,8 +379,9 @@ public sealed class FigurBau
     /// <summary>Radlerhose unter Rock und Kleid (feste Farbe, K2).</summary>
     public static bool IstRadler(string material) => material.Contains("KW_radler_", StringComparison.Ordinal);
 
-    /// <summary>So weit (m) endet die Radlerhose mindestens ueber dem Saum von Rock und Kleid.</summary>
-    public const float RadlerRand = 0.04f;
+    /// <summary>So weit (m) endet die Radlerhose mindestens ueber dem Saum von Rock und Kleid (4 cm reichten im Gehen nicht: das Bein
+    /// schwingt vor, der Saum bleibt zurueck; Fund volle Figurpruefung 14.12.).</summary>
+    public const float RadlerRand = 0.10f;
 
     private void InnenVerdeckt(List<MeshInstance3D> outfit, string kleidung)
     {
