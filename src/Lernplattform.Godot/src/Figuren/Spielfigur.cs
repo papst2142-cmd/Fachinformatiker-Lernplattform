@@ -7,6 +7,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using Godot;
+using Lernplattform.Core.Spiel;
 using Lernplattform.Core.Daten;
 using Lernplattform.Core.Spiel.Probe;
 using Lernplattform.GodotTeil;
@@ -342,6 +343,45 @@ public sealed class Spielfigur
     private readonly Vector3 _augeImKopf;
 
     private bool _ichZuletzt;
+
+    /// <summary>A 1.64.0 (P12-913): Zeitkonstante (s), mit der das ruhige Auge beim Wechsel Stehen/Ducken/Kriechen weich folgt.</summary>
+    public const float RuhigNachlauf = 0.2f;
+
+    private Vector3? _augeRuhig;
+
+    private readonly Dictionary<string, Vector3> _ruheAugen = new(StringComparer.Ordinal);
+
+    /// <summary>Ruhehaltung, deren Augenhoehe die ruhige Ich-Sicht fuer <paramref name="tun"/> nimmt (null = Kopf folgt wie bisher).</summary>
+    private static string? RuheArt(FigurTun tun) => tun switch
+    {
+        FigurTun.Stehen or FigurTun.Gehen => "Idle_Loop",
+        FigurTun.Ducken => "Crouch_Idle_Loop",
+        FigurTun.Kriechen => "Crawl_Idle_Loop",
+        _ => null,
+    };
+
+    /// <summary>
+    /// A 1.64.0 (P12-913): Auge der Ich-Sicht im Raum der Figur (ohne Drehung und Groesse, Boden = 0) im ersten Bild der Ruhehaltung
+    /// <paramref name="art"/>, mit ihrer Hebung wie im Takt (Stehen entspannt). Fest je Art: so wackelt nichts beim Laufen.
+    /// </summary>
+    private Vector3 RuheAuge(string art)
+    {
+        if (_ruheAugen.TryGetValue(art, out var fertig)) { return fertig; }
+        var h = _gl.Neu();
+        var g = new Transform3D[_gl.Anzahl];
+        _gl.Abtasten(FigurBewegungen.Hole(art), 0f, h);
+        var hebung = FigurFusshoehe.Bei(FigurModell.Tabelle().Fuss[_m.Koerper][art], 0f);
+        if (art == "Idle_Loop")
+        {
+            var vorher = TiefsterPunkt(h);
+            Entspannt(h);
+            hebung += vorher - TiefsterPunkt(h);
+        }
+        _gl.Global(h, g);
+        var auge = (_skelZuModell * (g[_kopfK] * _augeImKopf)) + new Vector3(0f, hebung, 0f);
+        _ruheAugen[art] = auge;
+        return auge;
+    }
 
     /// <summary>Unterster Hals-Knochen (neck_*; ohne Hals der Kopf): in der Ich-Sicht zieht er Hals, Kopf, Haar und Kapuze auf einen Punkt.</summary>
     private readonly int _halsK;
@@ -865,6 +905,19 @@ public sealed class Spielfigur
             // am Halsansatz ziehen, nur fuer die Knochen des Bilds (die Haltung _h bleibt fuer das naechste Bild unveraendert): von innen sieht
             // man so nie Haare, Kopf oder Kapuze der eigenen Figur, auch nicht beim Blick steil nach unten
             Auge = AugeWelt();
+            // A 1.64.0 (Weisung P12-913 Punkt 1, Nico): Schalter „Kamera wackelt in der Ich-Sicht beim Laufen“ aus = das Auge steht
+            // ruhig auf der Hoehe der Ruhehaltung dieser Art (Stehen/Gehen, Ducken, Kriechen) ueber dem Boden der Figur
+            if (Ichwackeln.Ruhig && RuheArt(tun) is { } ruheArt)
+            {
+                var zielAuge = RuheAuge(ruheArt);
+                _augeRuhig = _augeRuhig is { } alt && dt > 0f ? alt.Lerp(zielAuge, 1f - MathF.Exp(-dt / RuhigNachlauf)) : zielAuge;
+                var eltern = Knoten.GlobalTransform * Knoten.Transform.AffineInverse();
+                Auge = eltern * (ort + (basis * _augeRuhig.Value));
+            }
+            else
+            {
+                _augeRuhig = null;
+            }
             var s = _h.S[_halsK];
             _h.S[_halsK] = s * KopfIchSkala;
             _gl.Anwenden(_h);

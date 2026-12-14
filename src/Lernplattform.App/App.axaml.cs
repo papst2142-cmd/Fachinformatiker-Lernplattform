@@ -39,6 +39,7 @@ public partial class App : Application
         Core.Spiel.Probe.Tastenbelegung.Aktuell = Core.Spiel.Probe.Tastenbelegung.Lesen(Programm.Zustand.Werte);
         Core.Spiel.Gehbedienung.AntippenAn = Core.Spiel.Gehbedienung.Lesen(Programm.Zustand.Werte);
         Core.Spiel.Umsehbedienung.Uebernehmen(Programm.Zustand.Werte);
+        Core.Spiel.Ichwackeln.Uebernehmen(Programm.Zustand.Werte);
         Core.Spiel.Blickfeldbedienung.Uebernehmen(Programm.Zustand.Werte);
         Core.Spiel.Empfindlichkeit.AlleUebernehmen(Programm.Zustand.Werte);
         // Welle A 1.9.0 (Sammelliste 450): eigene Anordnung der runden Knoepfe und Raster-Schalter

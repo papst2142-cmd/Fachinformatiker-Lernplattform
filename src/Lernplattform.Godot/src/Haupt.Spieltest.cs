@@ -78,6 +78,12 @@ public partial class Haupt
             SpieltestZug(dt);
             return;
         }
+        // A 1.64.0 (P12-916): statt Teil 2 die Handy-Probe (Haupt.Handyprobe.cs)
+        if (_testHandy)
+        {
+            HandyprobeSchritt();
+            return;
+        }
         if (_test?.Spiel is not { } spiel)
         {
             return;
@@ -103,6 +109,12 @@ public partial class Haupt
             GD.Print("SPIELTEST Teil 1 OK " + _testErster);
             // Teil 2: der neu gelesene Stand ist das Spiel (wie aus der App), dann faehrt ein Stundenzug
             _kern = neu;
+            if (HandyprobeAn)
+            {
+                HandyWischenOhneLoesung = AlleArgs().Contains("--handyprobe-ohne-loesung");
+                _testHandy = true;
+                return;
+            }
             _testZug = true;
         }
         catch (Exception f)
@@ -180,6 +192,7 @@ public partial class Haupt
     {
         _test = null;
         _testZug = false;
+        _testHandy = false;
         GD.Print("SPIELTEST " + text);
         GetTree().Quit(text.StartsWith("OK", StringComparison.Ordinal) ? 0 : 1);
     }

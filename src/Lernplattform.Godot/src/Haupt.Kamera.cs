@@ -52,6 +52,7 @@ public partial class Haupt
             Tastenbelegung.Aktuell = Tastenbelegung.Lesen(werte);
             Gehbedienung.AntippenAn = Gehbedienung.Lesen(werte);
             Umsehbedienung.Uebernehmen(werte);
+            Ichwackeln.Uebernehmen(werte);
             Blickfeldbedienung.Uebernehmen(werte);
             Empfindlichkeit.AlleUebernehmen(werte);
         }

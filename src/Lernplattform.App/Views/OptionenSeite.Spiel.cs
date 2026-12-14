@@ -113,6 +113,8 @@ public sealed partial class OptionenSeite
         _umsehenLr.Margin = new Avalonia.Thickness(0, GruppenAbstand, 0, 0);
         _umsehenOb = UmsehenSchalterBauen(panel, SpielProbeTexte.UmsehenObenUnten, Umsehbedienung.SchluesselObenUnten, an => Umsehbedienung.ObenUnten = an);
         panel.Children.Add(new LernText(SpielProbeTexte.UmsehenSatz, "Klein", FontWeight.Normal, "Pinsel.muted"));
+        // A 1.64.0 (Weisung P12-913 Punkt 1, Wunsch Nico): Schalter „Kamera wackelt in der Ich-Sicht beim Laufen“, Vorgabe an
+        IchWackelnSchalterAnhaengen(panel);
         // Welle A 1.1.0 (Weisung P12-328 Punkt 2): Regler „Blickfeld Ich-Sicht“ 60 bis 110 Grad, Vorgabe 90
         BlickfeldReglerAnhaengen(panel);
         // Welle A 1.6.0 (Weisung P12-360 Punkte 6 und 7, Sammelliste 445/446): Regler „Empfindlichkeit“ Maus, linker und rechter Stick
@@ -380,6 +382,47 @@ public sealed partial class OptionenSeite
 
     /// <summary>Welle A 0.98.0 (Sammelliste 397): Abstand ueber einer neuen Gruppe in einer Karte (wie die Ueberschriften in <c>OptionenSeite</c>).</summary>
     internal const double GruppenAbstand = 10;
+
+    private ToggleSwitch? _ichWackeln;
+
+    /// <summary>Start-Test: Schalter „Kamera wackelt in der Ich-Sicht beim Laufen“ (null ohne aufgeklappte Karte).</summary>
+    public ToggleSwitch? IchWackelnSchalter => _ichWackeln;
+
+    /// <summary>A 1.64.0 (P12-913 Punkt 1): Schalter wie „Umsehen umkehren“, gespeichert nur „aus“ ueber Einstellungen.Aendern.</summary>
+    private void IchWackelnSchalterAnhaengen(Panel panel)
+    {
+        var schalter = new ToggleSwitch
+        {
+            Content = Schrift.Text(SpielProbeTexte.IchWackeln),
+            IsChecked = Ichwackeln.WackeltAn(Zustand.Werte),
+            OnContent = null,
+            OffContent = null,
+            Margin = new Avalonia.Thickness(0, GruppenAbstand, 0, 0),
+        };
+        Avalonia.Automation.AutomationProperties.SetName(schalter, SpielProbeTexte.IchWackeln);
+        schalter.IsCheckedChanged += (_, _) =>
+        {
+            if (_setzen)
+            {
+                return;
+            }
+            var an = schalter.IsChecked == true;
+            if (Ergebnis(Zustand.Aendere(werte => Ichwackeln.Wert(werte, an))))
+            {
+                Ichwackeln.Ruhig = !an;
+            }
+            else
+            {
+                // nicht gespeichert: der Schalter zeigt wieder, was gilt (nie still verloren)
+                _setzen = true;
+                schalter.IsChecked = Ichwackeln.WackeltAn(Zustand.Werte);
+                _setzen = false;
+            }
+        };
+        _ichWackeln = schalter;
+        panel.Children.Add(schalter);
+        panel.Children.Add(new LernText(SpielProbeTexte.IchWackelnSatz, "Klein", FontWeight.Normal, "Pinsel.muted"));
+    }
 
     private ToggleSwitch UmsehenSchalterBauen(Panel panel, string text, string schluessel, Action<bool> gilt)
     {

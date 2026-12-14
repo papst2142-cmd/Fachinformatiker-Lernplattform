@@ -110,6 +110,8 @@ public static class FigurPruefung
         // A 1.63.0 (Weisung P12-902 Punkt 1): Ich-Sicht dreht die ganze Figur, nie Kopf, Haar, Kapuze oder Kragen im Bild
         // (FigurIchPruefung, mit Gegenprobe Stand A 1.62.0)
         sb.Append(",\n\"ich_sicht\":[\n").Append(FigurIchPruefung.Bericht(wurzel, rot)).Append(']');
+        // A 1.64.0 (Weisung P12-913 Punkt 1): Schalter „Kamera wackelt in der Ich-Sicht beim Laufen“ aus = Auge ruhig, Gegenprobe an wackelt
+        sb.Append(",\n\"ich_ruhig\":[\n").Append(FigurIchRuhigPruefung.Bericht(wurzel, rot)).Append(']');
         // A 1.63.0 (Weisung P12-902 Punkt 2b): Beine passen zum Tempo (Takt, kein Rutschen), Gegenprobe Mischung bis A 1.62.0
         sb.Append(",\n\"gang\":[\n").Append(FigurGangPruefung.Bericht(wurzel, rot)).Append(']');
         // A 1.63.0 (Weisung P12-897/899 Punkt 2): Nacken von hinten ohne dunkles Band in allen Bewegungen, Gegenprobe ohne Halshaut
