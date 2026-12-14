@@ -41,7 +41,7 @@ public partial class Haupt
     /// <summary>So weit (Meter) steht die Wartende vor ihrem Platz in Blickrichtung, vor der Sitzbank des Wartehauses.</summary>
     public const float WartendVorBankM = 0.7f;
 
-    private static (ArrayMesh Netz, Texture2D Atlas) WartendNetz(string koerper)
+    internal static (ArrayMesh Netz, Texture2D Atlas) WartendNetz(string koerper)
     {
         if (!WartendNetze.TryGetValue(koerper, out var fertig))
         {

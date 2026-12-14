@@ -250,4 +250,30 @@ public class FigurTeileTests
         // jede Wahl im Aussehen hat eine Zuordnung (keine unbekannte Frisur)
         foreach (var (f, _) in Core.Spiel.Aussehen.WahlFuer("frisur")) { Assert.True(f == "glatze" || FigurTabelle.FrisurZu(f) is not null, f); }
     }
+
+    /// <summary>
+    /// A 1.64.0 (Weisung P12-929 Nachtrag: gewaehlte = gezeigte Farbe "fuer Spielfigur und Leute in der Stadt"): Leute (nah und fern)
+    /// und Wartende je Koerper mit Haut, Haar und Oberteil gemessen, nichts rot; beide Gegenproben (Licht und Eckfarbe bis A 1.64.0) rot.
+    /// </summary>
+    [Fact]
+    public void Pruefung_FarbeDerLeute_WieGewaehlt_GegenprobenRot()
+    {
+        var leute = Bericht().GetProperty("leute_farbe").EnumerateArray().ToList();
+        foreach (var art in new[] { "leute", "wartend" })
+        {
+            foreach (var k in new[] { "mann", "frau" })
+            {
+                foreach (var teil in new[] { "haut", "haar", "oberteil", "fest" })
+                {
+                    var e = leute.Single(x => !x.TryGetProperty("gegenprobe", out _) && x.GetProperty("art").GetString() == art
+                        && x.GetProperty("koerper").GetString() == k && x.GetProperty("teil").GetString() == teil);
+                    Assert.True(e.GetProperty("stellen").GetInt32() >= 10, $"{art} {k} {teil}: zu wenig Stellen");
+                    Assert.Equal(0, e.GetProperty("rot").GetInt32());
+                }
+            }
+        }
+        var g = leute.Single(x => x.TryGetProperty("gegenprobe", out _));
+        Assert.True(g.GetProperty("rot_alt").GetInt32() > 0, "Gegenprobe Licht nicht rot");
+        Assert.True(g.GetProperty("rot_teiler2").GetInt32() > 0, "Gegenprobe Eckfarbe nicht rot");
+    }
 }

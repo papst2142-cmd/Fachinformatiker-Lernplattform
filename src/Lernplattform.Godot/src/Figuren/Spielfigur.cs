@@ -507,14 +507,14 @@ public sealed class Spielfigur
         neu[(int)Mesh.ArrayType.Vertex] = nv;
         neu[(int)Mesh.ArrayType.Normal] = nn;
         neu[(int)Mesh.ArrayType.TexUV] = ar[(int)Mesh.ArrayType.TexUV];
-        // Bereiche Haut/Haar: Faktor 1 (die Farbe der Wahl kommt je Stueck), Oberteil: nur die Abdunklung des Materials
+        // Bereiche Haut/Haar: Faktor 1 (Eckfarbe 1 / EckTeiler; die Farbe der Wahl kommt je Stueck), Oberteil: nur die Abdunklung des Materials
         var farben = (Color[])ar[(int)Mesh.ArrayType.Color];
         var oben = Math.Max(0.05f, Math.Max(oberteil.R, Math.Max(oberteil.G, oberteil.B)));
         for (var i = 0; i < farben.Length; i++)
         {
             var c = farben[i];
             if (c.A >= 0.9f) { continue; }
-            var f = c.A < 0.4f ? Math.Clamp(Math.Max(c.R, Math.Max(c.G, c.B)) / oben, 0f, 1f) : 0.5f;
+            var f = c.A < 0.4f ? Math.Clamp(Math.Max(c.R, Math.Max(c.G, c.B)) / oben, 0f, 1f) : 1f / FigurZusammen.EckTeiler;
             farben[i] = new Color(f, f, f, c.A);
         }
         neu[(int)Mesh.ArrayType.Color] = farben;
@@ -523,6 +523,11 @@ public sealed class Spielfigur
         var netz = new ArrayMesh();
         netz.AddSurfaceFromArrays(Mesh.PrimitiveType.Triangles, neu, null, null,
             (Mesh.ArrayFormat)((long)Mesh.ArrayCustomFormat.RgbaFloat << (int)Mesh.ArrayFormat.FormatCustom0Shift));
+        // A 1.64.0 (P12-929): Herkunft der Flaechen mitnehmen (gleiche Ecken in gleicher Folge, fuer FigurLeuteFarbPruefung)
+        foreach (var name in new[] { FigurZusammen.HerkunftNamen, FigurZusammen.HerkunftAb })
+        {
+            if (mi.Mesh.HasMeta(name)) { netz.SetMeta(name, mi.Mesh.GetMeta(name)); }
+        }
         return netz;
     }
 
