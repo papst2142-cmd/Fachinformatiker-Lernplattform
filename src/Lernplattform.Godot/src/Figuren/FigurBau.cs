@@ -359,6 +359,7 @@ public sealed class FigurBau
                     var glatt = FigurSaum.Glaetten(lage);
                     for (var i = 0; i < schleife.Count; i++) { neuLage[schleife[i]] = glatt[i]; }
                 }
+                var lageVorher = (Vector3[])p.Clone();
                 for (var i = 0; i < p.Length; i++)
                 {
                     if (neuLage.TryGetValue(w[i], out var q) && q.DistanceTo(p[i]) > 1e-6f) { p[i] = q; bewegt++; }
@@ -372,11 +373,16 @@ public sealed class FigurBau
                     var bo = (int[])ar[(int)Mesh.ArrayType.Bones];
                     var we = (float[])ar[(int)Mesh.ArrayType.Weights];
                     var neuGew = new Dictionary<int, KeyValuePair<int, float>[]>();
+                    // nur Ecken, die das Glaetten bewegt hat (Zacken und ihre Nachbarn): Fund 14.12. (Hilfs-Thread, Foto hand_aussen):
+                    // mit Mitteln an JEDER Saum-Ecke riss das Aermelbuendchen Mann Alltag in der Haltung auf (Loecher, abstehende Zacken)
+                    var bewegtRep = new HashSet<int>();
+                    for (var i = 0; i < p.Length; i++) { if (neuLage.TryGetValue(w[i], out var q0) && q0.DistanceTo(lageVorher[i]) > 1e-6f) { bewegtRep.Add(w[i]); } }
                     foreach (var schleife in schleifen)
                     {
                         var n = schleife.Count;
                         for (var i = 0; i < n; i++)
                         {
+                            if (!bewegtRep.Contains(schleife[i])) { continue; }
                             var su = new Dictionary<int, float>();
                             foreach (var (v, f) in new[] { (schleife[(i + n - 1) % n], 0.25f), (schleife[i], 0.5f), (schleife[(i + 1) % n], 0.25f) })
                             {
