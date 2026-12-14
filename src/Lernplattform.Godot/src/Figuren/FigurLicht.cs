@@ -80,11 +80,11 @@ public static class FigurLicht
 
     /// <summary>
     /// E3 (Leute, <see cref="FigurZusammen"/>): dieselbe Rechnung fuer ein zusammengelegtes Netz. Die Textur liegt in einer Kachel des
-    /// Atlas (Rechteck in CUSTOM0, Kachel-Wiederholung wie repeat), die Farbe der Flaeche halbiert in der Eckfarbe.
+    /// Atlas (Rechteck in CUSTOM0, Kachel-Wiederholung wie repeat), die Farbe der Flaeche durch FigurZusammen.EckTeiler in der Eckfarbe.
     /// </summary>
     private static readonly string AtlasCode = Code
         .Replace("uniform sampler2D uBild : filter_linear_mipmap, repeat_enable;", "uniform sampler2D uBild : filter_linear_mipmap, repeat_disable;\n        varying vec4 vKachel;\n        varying vec3 vEck;", StringComparison.Ordinal)
-        .Replace("vWelt = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;", "vWelt = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;\n            vKachel = CUSTOM0;\n            vEck = COLOR.rgb * 2.0;", StringComparison.Ordinal)
+        .Replace("vWelt = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;", "vWelt = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;\n            vKachel = CUSTOM0;\n            vEck = COLOR.rgb * " + Zahl(FigurZusammen.EckTeiler) + ";", StringComparison.Ordinal)
         .Replace("if (uMitBild > 0.5) { farbe *= texture(uBild, UV).rgb; }",
             "vec2 f = mix(fract(UV), UV, step(vec2(0.0), UV) * step(UV, vec2(1.0)));\n            farbe = vEck * textureGrad(uBild, vKachel.xy + (f * vKachel.zw), dFdx(UV) * vKachel.zw, dFdy(UV) * vKachel.zw).rgb;", StringComparison.Ordinal);
 
@@ -95,7 +95,7 @@ public static class FigurLicht
     /// </summary>
     private static readonly string WartendCode = AtlasCode
         .Replace("varying vec3 vEck;", "varying vec3 vEck;\n        uniform vec3 uHaut[4];\n        uniform vec3 uHaar[5];\n        uniform vec3 uOben[5];", StringComparison.Ordinal)
-        .Replace("vEck = COLOR.rgb * 2.0;", "vEck = COLOR.rgb * 2.0;\n            if (COLOR.a < 0.9) {\n                vEck *= COLOR.a > 0.6 ? uHaut[clamp(int(INSTANCE_CUSTOM.r * 8.0), 0, 3)] : COLOR.a > 0.4 ? uHaar[clamp(int(INSTANCE_CUSTOM.g * 8.0), 0, 4)] : uOben[clamp(int(INSTANCE_CUSTOM.b * 8.0), 0, 4)];\n            }", StringComparison.Ordinal);
+        .Replace("vEck = COLOR.rgb * " + Zahl(FigurZusammen.EckTeiler) + ";", "vEck = COLOR.rgb * " + Zahl(FigurZusammen.EckTeiler) + ";\n            if (COLOR.a < 0.9) {\n                vEck *= COLOR.a > 0.6 ? uHaut[clamp(int(INSTANCE_CUSTOM.r * 8.0), 0, 3)] : COLOR.a > 0.4 ? uHaar[clamp(int(INSTANCE_CUSTOM.g * 8.0), 0, 4)] : uOben[clamp(int(INSTANCE_CUSTOM.b * 8.0), 0, 4)];\n            }", StringComparison.Ordinal);
 
     private static Shader? _shader;
     private static Shader? _atlasShader;
