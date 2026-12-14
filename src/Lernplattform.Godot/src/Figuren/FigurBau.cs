@@ -164,7 +164,7 @@ public sealed class FigurBau
             var haar2 = Anhaengen(sk2, HaarDir + datei + ".gltf");
             HaarKapuze(sk2, haar2, bed, k == "mann" ? 0.035f : 0f, frisur);
             KapuzeBewegt(s2, sk2, haar2, bed, frisur);
-            if (HaarKappeAn && frisur != "bart") { HaarKappe(sk2, haar2, ht, bed, frisur); }
+            if (HaarKappeAn && frisur != "bart") { HaarKappe(sk2, haar2, ht, bed, frisur, k); }
             var alle = new List<(string, Mesh, Skin)>();
             for (var i = 0; i < ht.Count; i++)
             {
@@ -802,7 +802,82 @@ public sealed class FigurBau
     /// <summary>A 1.64.0: bis zu diesem Wert (cos des Winkels zur Stirnmitte, etwa 107 Grad) gilt die Linie der Stirn.</summary>
     private const float StirnVornW = -0.3f;
 
-    private void HaarKappe(Skeleton3D sk, List<MeshInstance3D> haar, List<(string, Mesh Mesh, Skin Skin)> roh, List<MeshInstance3D> haube, string frisur)
+    /// <summary>A 1.64.0 (Weisung P12-923, Nico 14.12.2026 10:54 mit Skizze: "Bild 4 bitte so gestalten wie ich es mit rot im Bild
+    /// eingezeichnet habe. Bitte Ungleichheiten ausgleichen"): bei Mann kurz liegt die Haarlinie vorn auf EINER Hoehe. Die Linie
+    /// StirnUeberBraue ist eine Zeile gleichen Winkels um die Kopfmitte; weil die Stirn in der Mitte weiter vorsteht, lag sie dort
+    /// hoeher (Bucht nach oben) und rechts aussen mit Knick. Je Spalte vorn (bis GeradeVornW) wird die Zeile so tief gelegt, dass die
+    /// Hoehe der Haut an der Linie gleich der Hoehe links und rechts daneben ist (der tiefsten der Spalten von GeradeVornW bis
+    /// GeradeRandW auf jeder Seite; die tiefere Seite gibt die Hoehe vor, so bleibt sie und die hoehere Seite verliert ihren Knick);
+    /// gelegt wird bis GeradeAnW zur Seite, nie hoeher als bisher (nur mehr Haar), danach geglaettet.
+    /// Andere Frisuren: 0 (keine Aenderung).</summary>
+    private float[] GeradeLinie(string koerperName, string frisur, int stirnLinie, int brauenZeile, float[] rHaut, Vector3 vornL, Func<int, int, int> fach)
+    {
+        int dp = FigurFaecher.DP, dt = FigurFaecher.DT;
+        var gerade = new float[dp];
+        if (koerperName != "mann" || frisur != "kurz" || stirnLinie < 0) { return gerade; }
+        var g0 = brauenZeile - StirnUeberBraue;
+        var vorn2 = new Vector3(vornL.X, 0f, vornL.Z).Normalized();
+        var w = new float[dp];
+        var hoehe = new float[dp];
+        var radius = new float[dp];
+        for (var b = 0; b < dp; b++)
+        {
+            var ph = ((b + 0.5f) / dp * Mathf.Tau) - Mathf.Pi;
+            var richtung = new Vector3(Mathf.Cos(ph), 0f, Mathf.Sin(ph));
+            w[b] = richtung.Dot(vorn2);
+            // Hautradius an der Linie (Nachbarzeilen, falls das Fach keine Hautecke hat)
+            var r = 0f;
+            var a0 = Math.Clamp((int)Mathf.Floor(g0), 0, dt - 1);
+            for (var d = 0; d <= 3 && r <= 0f; d++)
+            {
+                foreach (var a in new[] { a0 + d, a0 - d })
+                {
+                    if (a >= 0 && a < dt && r <= 0f) { r = rHaut[fach(a, b)]; }
+                }
+            }
+            radius[b] = r;
+            hoehe[b] = r * Mathf.Cos(g0 / dt * Mathf.Pi);
+        }
+        // Bezugshoehe: je Seite die tiefste Linie zwischen GeradeRandW und GeradeVornW, davon die tiefere (Knick der hoeheren Seite faellt weg)
+        float links = float.PositiveInfinity, rechts = float.PositiveInfinity;
+        var seite = new Vector3(-vorn2.Z, 0f, vorn2.X);
+        for (var b = 0; b < dp; b++)
+        {
+            if (w[b] <= GeradeRandW || w[b] >= GeradeVornW || radius[b] <= 0f) { continue; }
+            var ph = ((b + 0.5f) / dp * Mathf.Tau) - Mathf.Pi;
+            if (new Vector3(Mathf.Cos(ph), 0f, Mathf.Sin(ph)).Dot(seite) > 0f) { rechts = Math.Min(rechts, hoehe[b]); }
+            else { links = Math.Min(links, hoehe[b]); }
+        }
+        if (float.IsInfinity(links) || float.IsInfinity(rechts)) { return gerade; }
+        var ziel = Math.Min(links, rechts);
+        var roh = new float[dp];
+        for (var b = 0; b < dp; b++)
+        {
+            if (w[b] < GeradeAnW || radius[b] <= 0f || hoehe[b] <= ziel) { continue; }
+            roh[b] = Mathf.Acos(Mathf.Clamp(ziel / radius[b], -1f, 1f)) / Mathf.Pi * dt;
+        }
+        // glaetten (Nachbarspalten), nie hoeher als bisher
+        for (var b = 0; b < dp; b++)
+        {
+            if (roh[b] <= 0f) { continue; }
+            var summe = 0f;
+            var n = 0;
+            for (var d = -1; d <= 1; d++)
+            {
+                var x = roh[(b + d + dp) % dp];
+                summe += x > 0f ? x : g0;
+                n++;
+            }
+            gerade[b] = Math.Max(g0, summe / n);
+        }
+        Melde(string.Create(CultureInfo.InvariantCulture, $"  haarkappe {koerperName} {frisur}: gerade linie ziel {ziel * 100f:0.00} cm (links {links * 100f:0.00}, rechts {rechts * 100f:0.00}), spalten {gerade.Count(x => x > g0)}, tiefer bis {(gerade.Max() - g0):0.00} zeilen"));
+        return gerade;
+    }
+
+    /// <summary>A 1.64.0 (P12-923): Bereich der geraden Linie (cos zur Stirnmitte) und Bezugsspalten zwischen GeradeRandW und GeradeVornW.</summary>
+    private const float GeradeVornW = 0.85f, GeradeRandW = 0.6f, GeradeAnW = 0.45f;
+
+    private void HaarKappe(Skeleton3D sk, List<MeshInstance3D> haar, List<(string, Mesh Mesh, Skin Skin)> roh, List<MeshInstance3D> haube, string frisur, string koerperName)
     {
         const float Abstand = 0.0015f;
         var kopf = sk.FindBone("Head");
@@ -931,6 +1006,7 @@ public sealed class FigurBau
                 raumFach[Fach(a, b)] = mn;
             }
         }
+        var gerade = GeradeLinie(koerperName, frisur, stirnLinie, brauenZeile, rHaut, vornL, Fach);
         var feld = new float[dt * dp];
         for (var b = 0; b < dp; b++)
         {
@@ -957,7 +1033,7 @@ public sealed class FigurBau
                 if (frisur == "zopf") { grenzeF = Math.Min(tief + 1f, brauenZeile - ZopfUeberBraue); }
                 else
                 {
-                    grenzeF = brauenZeile - StirnUeberBraue;
+                    grenzeF = Math.Max(brauenZeile - StirnUeberBraue, gerade[b]);
                     vornFrei = 0;
                 }
             }

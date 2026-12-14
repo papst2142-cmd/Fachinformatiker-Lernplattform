@@ -12,7 +12,7 @@ namespace Lernplattform.GodotTeil.TafelModell;
 /// </summary>
 public sealed partial class Tafel
 {
-    /// <summary>B2P-42 Frage 5 (Platzhalter a bis Nicos Antwort): die alten Einzelstuecke bietet das Godot-Kaufhaus nicht mehr an.</summary>
+    /// <summary>Kennzeichen (Weisung P12-920, Nico Frage 5 = a): die alten Einzelstuecke bietet das Godot-Kaufhaus nicht mehr an; wer sie hat, behaelt sie, geschaefte.json bleibt unveraendert.</summary>
     private const bool AlteEinzelstueckeImKaufhaus = false;
 
     private string? _outfitModell;

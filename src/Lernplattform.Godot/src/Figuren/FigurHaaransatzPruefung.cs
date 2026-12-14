@@ -39,7 +39,7 @@ public static class FigurHaaransatzPruefung
 
     public enum Zeichen : byte { Nichts, Haut, Haar, Kappe, Stoff, Sonst }
 
-    public readonly record struct Ergebnis(int Inseln, int Splitter, int Kappe, int Haut);
+    public readonly record struct Ergebnis(int Inseln, int Splitter, int Kappe, int Haut, int Flecken = 0, float FleckMm = 0f);
 
     /// <summary>Raster einer Figur je Blickwinkel (Zeilen von oben nach unten).</summary>
     public static List<Zeichen[,]> Raster(Node wurzel, string koerper, string frisur, AnimationPlayer ap)
@@ -175,7 +175,142 @@ public static class FigurHaaransatzPruefung
         var kappe = 0;
         var haut = 0;
         foreach (var z in b) { if (z == Zeichen.Kappe) { kappe++; } else if (z == Zeichen.Haut) { haut++; } }
-        return new Ergebnis(inseln, splitter, kappe, haut);
+        var (flecken, fleckMm) = Hautflecken(b);
+        return new Ergebnis(inseln, splitter, kappe, haut, flecken, fleckMm);
+    }
+
+    /// <summary>Ein Haut-Stueck, das laenger als das (m) ist, zaehlt als Hautfleck (Weisung P12-919 Punkt 3e: "groesser als 3 mm").</summary>
+    public const float FleckGrenze = 0.003f;
+
+    /// <summary>
+    /// A 1.64.0 (Weisung P12-919 Punkt 3e, Fund F3 Frau lang rechte Schlaefe): Haut zwischen Straehnen. Jedes Stueck Haut ausser dem
+    /// Gesicht (das groesste), das an Haar grenzt, zaehlt, wenn es in einer Richtung (waagerecht, senkrecht) laenger als FleckGrenze ist.
+    /// Strenger als die Splitter: auch Stuecke, die an Kapuze oder Augen grenzen, und schraege Streifen (8er-Nachbarschaft: F3 lag im
+    /// Raster als schraege Kette einzelner Strahlen, die die 4er-Nachbarschaft der Splitter nicht verbindet).
+    /// </summary>
+    public static (int Flecken, float GroessterMm) Hautflecken(Zeichen[,] b)
+    {
+        var (ny, nx) = (b.GetLength(0), b.GetLength(1));
+        var gesehen = new bool[ny, nx];
+        var stuecke = new List<(int Zellen, int Laenge, bool AnHaar)>();
+        for (var y = 0; y < ny; y++)
+        {
+            for (var x = 0; x < nx; x++)
+            {
+                if (gesehen[y, x] || b[y, x] != Zeichen.Haut) { continue; }
+                var offen = new Stack<(int, int)>();
+                offen.Push((y, x));
+                gesehen[y, x] = true;
+                int zellen = 0, ymin = y, ymax = y, xmin = x, xmax = x;
+                var anHaar = false;
+                while (offen.Count > 0)
+                {
+                    var (cy, cx) = offen.Pop();
+                    zellen++;
+                    (ymin, ymax, xmin, xmax) = (Math.Min(ymin, cy), Math.Max(ymax, cy), Math.Min(xmin, cx), Math.Max(xmax, cx));
+                    for (var dy = -1; dy <= 1; dy++)
+                    {
+                        for (var dx = -1; dx <= 1; dx++)
+                        {
+                            var (qy, qx) = (cy + dy, cx + dx);
+                            if ((dy == 0 && dx == 0) || qy < 0 || qy >= ny || qx < 0 || qx >= nx) { continue; }
+                            if (b[qy, qx] is Zeichen.Haar or Zeichen.Kappe) { anHaar = true; }
+                            if (gesehen[qy, qx] || b[qy, qx] != Zeichen.Haut) { continue; }
+                            gesehen[qy, qx] = true;
+                            offen.Push((qy, qx));
+                        }
+                    }
+                }
+                stuecke.Add((zellen, Math.Max(ymax - ymin, xmax - xmin) + 1, anHaar));
+            }
+        }
+        if (stuecke.Count == 0) { return (0, 0f); }
+        var gesicht = stuecke.IndexOf(stuecke.MaxBy(s => s.Zellen));
+        var rest = stuecke.Where((s, i) => i != gesicht && s.AnHaar).ToList();
+        var flecken = rest.Count(s => s.Laenge * Schritt > FleckGrenze);
+        return (flecken, rest.Count == 0 ? 0f : rest.Max(s => s.Laenge) * Schritt * 1000f);
+    }
+
+    /// <summary>A 1.64.0 (Weisung P12-923): groesste erlaubte Abweichung der Haarlinie von einer Geraden (m), Mann kurz von vorn. Begruendung: f707a3d (Nicos Skizze, Bucht) misst 4,6 mm, der neue Stand 2,0 mm; die Grenze liegt dazwischen.</summary>
+    public const float LinieGrenze = 0.003f;
+
+    /// <summary>Halbe Breite (m) des Stirnbereichs, in dem die Haarlinie gemessen wird (zwischen den Schlaefen).</summary>
+    public const float LinieBreite = 0.045f;
+
+    /// <summary>
+    /// A 1.64.0 (Weisung P12-923, Nico 10:54: Haarlinie Mann kurz "ruhig, gerade, kein Knick"): Hoehe der Haarlinie je Spalte von vorn
+    /// (unterste Zeile mit Haar oder Kappe direkt ueber der Haut des Gesichts) im Stirnbereich; gemessen wird die groesste Abweichung
+    /// von der Geraden durch die beiden Enden (eine leichte Neigung des Kopfes in der Haltung ist so keine Abweichung). Bucht oder Stufe = rot.
+    /// </summary>
+    public static (float AbweichungMm, int Spalten) Linie(Zeichen[,] b)
+    {
+        var (ny, nx) = (b.GetLength(0), b.GetLength(1));
+        var mitte = nx / 2;
+        var halb = (int)Math.Round(LinieBreite / Schritt);
+        var xs = new List<float>();
+        var ys = new List<float>();
+        for (var x = Math.Max(0, mitte - halb); x <= Math.Min(nx - 1, mitte + halb); x++)
+        {
+            // von unten (Stirn) nach oben: erste Zeile, ueber der Haar/Kappe beginnt
+            for (var y = ny - 2; y >= 0; y--)
+            {
+                if (b[y + 1, x] == Zeichen.Haut && b[y, x] is Zeichen.Haar or Zeichen.Kappe)
+                {
+                    var hautDarunter = true;
+                    for (var k = 1; k <= 3 && y + k < ny; k++) { hautDarunter &= b[y + k, x] == Zeichen.Haut; }
+                    if (hautDarunter) { xs.Add(x); ys.Add(y); break; }
+                }
+            }
+        }
+        if (xs.Count < 3) { return (float.PositiveInfinity, xs.Count); }
+        // Gerade durch die beiden Enden (je das aeussere Fuenftel links und rechts gemittelt): eine Bucht in der Mitte oder ein Knick
+        // an einem Ende weicht davon ab; eine Ausgleichsgerade ueber alle Spalten wuerde eine breite Bucht zur Haelfte schlucken
+        var n = Math.Max(1, xs.Count / 5);
+        var (lx, ly) = (xs.Take(n).Average(), ys.Take(n).Average());
+        var (rx, ry) = (xs.TakeLast(n).Average(), ys.TakeLast(n).Average());
+        var k2 = rx > lx ? (ry - ly) / (rx - lx) : 0f;
+        var max = xs.Zip(ys).Max(p => Math.Abs(p.Second - (ly + (k2 * (p.First - lx)))));
+        return (max * Schritt * 1000f, xs.Count);
+    }
+
+    /// <summary>Gegenprobe Linie: eine Bucht von 1 cm nach oben (Breite 2 cm) mitten in der Haarlinie (wie f707a3d).</summary>
+    public static Zeichen[,] MitBucht(Zeichen[,] b)
+    {
+        var c = (Zeichen[,])b.Clone();
+        var (ny, nx) = (c.GetLength(0), c.GetLength(1));
+        var halb = (int)Math.Round(0.01f / Schritt);
+        var tief = (int)Math.Round(0.01f / Schritt);
+        for (var x = (nx / 2) - halb; x <= (nx / 2) + halb; x++)
+        {
+            for (var y = ny - 2; y >= 0; y--)
+            {
+                if (c[y + 1, x] == Zeichen.Haut && c[y, x] is Zeichen.Haar or Zeichen.Kappe)
+                {
+                    for (var k = 0; k < tief && y - k >= 0; k++) { if (c[y - k, x] is Zeichen.Haar or Zeichen.Kappe) { c[y - k, x] = Zeichen.Haut; } }
+                    break;
+                }
+            }
+        }
+        return c;
+    }
+
+    /// <summary>Gegenprobe Hautfleck (F3 nachgebaut): eine schraege Kette aus drei Haut-Strahlen mitten im Haar (oder in der Kappe).</summary>
+    public static Zeichen[,] MitHautfleck(Zeichen[,] b)
+    {
+        var c = (Zeichen[,])b.Clone();
+        var (ny, nx) = (c.GetLength(0), c.GetLength(1));
+        foreach (var (ym, xm) in Plaetze(ny, nx))
+        {
+            var frei = true;
+            for (var y = ym - 2; y <= ym + 2 && frei; y++)
+            {
+                for (var x = xm - 2; x <= xm + 2 && frei; x++) { frei = y >= 0 && y < ny && x >= 0 && x < nx && c[y, x] is Zeichen.Haar or Zeichen.Kappe; }
+            }
+            if (!frei) { continue; }
+            for (var d = -1; d <= 1; d++) { c[ym + d, xm + d] = Zeichen.Haut; }
+            return c;
+        }
+        return c;
     }
 
     /// <summary>Gegenprobe Insel: ein Fleck Kappe von 1 cm mitten auf der Haut der Stirn.</summary>
@@ -254,6 +389,9 @@ public static class FigurHaaransatzPruefung
     /// <summary>Frisuren nur aus Straehnen, ohne Haarband unter der Kapuze: dort ist jede sichtbare Kappe ein Farbklecks.</summary>
     public static bool OhneBand(string frisur) => frisur == "zopf";
 
+    /// <summary>Hautfleck-Pruefung (e) gilt fuer alle Frisuren ausser dem Zopf (Nico P12-922: Zopf bleibt wie abgenommen).</summary>
+    public static bool FleckGeprueft(string frisur) => frisur != "zopf";
+
     /// <summary>Teil des Berichts (pruefung.json) und rote Funde: je Koerper jede Frisur ausser Bart, dazu die Gegenproben.</summary>
     public static string Bericht(Node wurzel, AnimationPlayer ap, List<string> rotListe)
     {
@@ -269,9 +407,21 @@ public static class FigurHaaransatzPruefung
                 {
                     var e = Bewerten(raster[i]);
                     var flach = OhneBand(fr) ? e.Kappe : 0;
-                    if (e.Inseln > 0 || e.Splitter > 0 || flach > 0) { rotListe.Add($"Haaransatz {k} {fr} blick {Winkel[i]:0}: {e.Inseln} Inseln, {e.Splitter} Hautsplitter, {flach} Strahlen flache Kappe"); }
-                    zeilen.Add(string.Create(CultureInfo.InvariantCulture, $" {{\"koerper\":\"{k}\",\"frisur\":\"{fr}\",\"blick\":{Winkel[i]:0},\"inseln\":{e.Inseln},\"splitter\":{e.Splitter},\"flach\":{flach},\"kappe\":{e.Kappe},\"haut\":{e.Haut}}}"));
-                    GD.Print(string.Create(CultureInfo.InvariantCulture, $"FIGURPRUEFUNG haaransatz {k} {fr} blick {Winkel[i]:0}: inseln {e.Inseln} splitter {e.Splitter} kappe {e.Kappe} haut {e.Haut}"));
+                    // Hautfleck (e): nicht beim Zopf, den Nico so abgenommen hat (Weisung P12-922, Nico 14.12.2026 10:48 MEZ: "Punkt 1 ist
+                    // genau so wie ich es mir vorgestellt habe"); dort nur gezaehlt und gemeldet
+                    var flecken = FleckGeprueft(fr) ? e.Flecken : 0;
+                    if (e.Inseln > 0 || e.Splitter > 0 || flach > 0 || flecken > 0) { rotListe.Add($"Haaransatz {k} {fr} blick {Winkel[i]:0}: {e.Inseln} Inseln, {e.Splitter} Hautsplitter, {flach} Strahlen flache Kappe, {flecken} Hautflecken"); }
+                    zeilen.Add(string.Create(CultureInfo.InvariantCulture, $" {{\"koerper\":\"{k}\",\"frisur\":\"{fr}\",\"blick\":{Winkel[i]:0},\"inseln\":{e.Inseln},\"splitter\":{e.Splitter},\"flach\":{flach},\"flecken\":{e.Flecken},\"fleck_mm\":{e.FleckMm:0},\"fleck_geprueft\":{(FleckGeprueft(fr) ? "true" : "false")},\"kappe\":{e.Kappe},\"haut\":{e.Haut}}}"));
+                    GD.Print(string.Create(CultureInfo.InvariantCulture, $"FIGURPRUEFUNG haaransatz {k} {fr} blick {Winkel[i]:0}: inseln {e.Inseln} splitter {e.Splitter} flecken {e.Flecken} (groesster {e.FleckMm:0} mm) kappe {e.Kappe} haut {e.Haut}"));
+                }
+                if (k == "mann" && fr == "kurz")
+                {
+                    var (abw, spalten) = Linie(raster[0]);
+                    var (abwG, _) = Linie(MitBucht(raster[0]));
+                    if (abw > LinieGrenze * 1000f) { rotListe.Add(string.Create(CultureInfo.InvariantCulture, $"Haarlinie mann kurz vorn: Abweichung {abw:0.0} mm > {LinieGrenze * 1000f:0} mm ({spalten} Spalten)")); }
+                    if (abwG <= LinieGrenze * 1000f) { rotListe.Add("Gegenprobe Haarlinie mann kurz: Bucht 1 cm nicht gefunden (Pruefung blind)"); }
+                    zeilen.Add(string.Create(CultureInfo.InvariantCulture, $" {{\"koerper\":\"mann\",\"frisur\":\"kurz\",\"haarlinie_mm\":{abw:0.0},\"spalten\":{spalten},\"grenze_mm\":{LinieGrenze * 1000f:0},\"gegenprobe_bucht_mm\":{abwG:0.0}}}"));
+                    GD.Print(string.Create(CultureInfo.InvariantCulture, $"FIGURPRUEFUNG haarlinie mann kurz vorn: abweichung {abw:0.0} mm ({spalten} spalten), gegenprobe bucht {abwG:0.0} mm"));
                 }
                 probe ??= raster[0];
                 if (OhneBand(fr)) { probeZopf ??= raster[0]; }
@@ -280,11 +430,13 @@ public static class FigurHaaransatzPruefung
             var g1 = Bewerten(MitFleck(probe));
             var g2 = Bewerten(MitRing(probe));
             var g3 = probeZopf is null ? 0 : Bewerten(MitFleck(probeZopf)).Kappe;
+            var g4 = Bewerten(MitHautfleck(probe)).Flecken;
+            if (g4 == 0) { rotListe.Add($"Gegenprobe Haaransatz {k}: Hautfleck zwischen Straehnen nicht gefunden (Pruefung blind)"); }
             if (g1.Inseln == 0) { rotListe.Add($"Gegenprobe Haaransatz {k}: Fleck Kappe auf der Stirn nicht gefunden (Pruefung blind)"); }
             if (g3 == 0) { rotListe.Add($"Gegenprobe Haaransatz {k}: Fleck Kappe auf Zopf nicht als flache Kappe gezaehlt (Pruefung blind)"); }
             if (g2.Splitter == 0) { rotListe.Add($"Gegenprobe Haaransatz {k}: von Haar eingeschlossene Haut nicht gefunden (Pruefung blind)"); }
-            zeilen.Add(string.Create(CultureInfo.InvariantCulture, $" {{\"koerper\":\"{k}\",\"gegenprobe\":true,\"inseln_fleck\":{g1.Inseln},\"splitter_ring\":{g2.Splitter},\"flach_fleck\":{g3}}}"));
-            GD.Print($"FIGURPRUEFUNG haaransatz gegenprobe {k}: fleck inseln {g1.Inseln}, ring splitter {g2.Splitter}, fleck flach {g3}");
+            zeilen.Add(string.Create(CultureInfo.InvariantCulture, $" {{\"koerper\":\"{k}\",\"gegenprobe\":true,\"inseln_fleck\":{g1.Inseln},\"splitter_ring\":{g2.Splitter},\"flach_fleck\":{g3},\"hautfleck\":{g4}}}"));
+            GD.Print($"FIGURPRUEFUNG haaransatz gegenprobe {k}: fleck inseln {g1.Inseln}, ring splitter {g2.Splitter}, fleck flach {g3}, hautfleck {g4}");
         }
         return string.Join(",\n", zeilen);
     }

@@ -38,7 +38,7 @@ public static class Outfits
     /// <summary>Ein Modell: Kennung (Wert von Aussehen <c>kleidung</c>), Name, Preis (EUR) und Farbgruppen mit Vorwahl.</summary>
     public sealed record Modell(string Id, string Name, long Preis, IReadOnlyList<(string Gruppe, string Name, string Vorwahl)> Gruppen);
 
-    // Preise: Vorschlag a aus B2P-42 Frage 4 (Platzhalter bis Nicos Antwort, P12-919 Punkt 5)
+    // Preise fest: Nico 14.12.2026 10:42 MEZ, B2P-42 Frage 4 = a (Weisung P12-920)
     private static readonly Modell Alltag = new("alltag", "Alltag", 60, [("oberteil", "Pullover", "#22D3EE")]);
     private static readonly Modell Bauer = new("peasant", "Bauer", 50, []);
     private static readonly Modell Waldlaeufer = new("ranger", "Waldläufer", 80, []);

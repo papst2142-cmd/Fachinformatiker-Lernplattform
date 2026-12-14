@@ -115,8 +115,10 @@ public class FigurGangTests
         Assert.Equal("frau", a["koerper"]);
         Assert.Equal("peasant", a["kleidung"]);
         // erste Wahl und Unbekanntes stehen nicht im Spielstand (alte Staende bleiben byte-gleich)
-        var b = Aussehen.Normalisieren(new PyObjekt { { "koerper", "offen" }, { "kleidung", "anzug" } });
+        var b = Aussehen.Normalisieren(new PyObjekt { { "koerper", "offen" }, { "kleidung", "zirkus" } });
         Assert.DoesNotContain(b, kv => kv.Key is "koerper" or "kleidung");
+        // A 1.64.0 (Weisung P12-919 Punkt 5): die Outfits aus dem Kaufhaus (z. B. Anzug) sind jetzt bekannte Kleidung und bleiben stehen
+        Assert.Equal("anzug", Aussehen.Normalisieren(new PyObjekt { { "koerper", "mann" }, { "kleidung", "anzug" } })["kleidung"]);
     }
 
     [Fact]
