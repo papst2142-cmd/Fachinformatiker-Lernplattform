@@ -623,8 +623,9 @@ public sealed class Spielfigur
     /// Farben je Wahl fuer die Wartenden (<see cref="FigurLicht.WartendMaterial"/>), gerechnet wie beim Einfaerben: Haut und Haarfarbe
     /// als Verhaeltnis zum Mittel der Textur, Oberteil die Farbe selbst (mal Abdunklung in der Eckfarbe).
     /// </summary>
-    public static (Vector3[] Haut, Vector3[] Haar, Vector3[] Oben) WartendFarben()
+    public static (Vector3[] Haut, Vector3[] Haar, Vector3[] Oben) WartendFarben(string koerper)
     {
+        var hautMittel = HautMittel(koerper);
         static Vector3 V(Color c) => new(c.R, c.G, c.B);
         Vector3[] Je(string teil, Func<(string Oben, string Haut, string Haar), Vector3> wert) => [.. Lernplattform.Core.Spiel.Aussehen.WahlFuer(teil).Select(w =>
         {
@@ -632,7 +633,7 @@ public sealed class Spielfigur
             Lernplattform.Core.Spiel.Py.Setzen(a, teil, w.Kennung);
             return wert(Lernplattform.GodotTeil.FigurAnlageFarben.Kapsel(a));
         })];
-        var haut = Je("haut", f => { var z = Hex(f.Haut); return new Vector3(Math.Min(HautHoechst, z.R / HautMittel.R), Math.Min(HautHoechst, z.G / HautMittel.G), Math.Min(HautHoechst, z.B / HautMittel.B)); });
+        var haut = Je("haut", f => HautFaktor(Hex(f.Haut), hautMittel));
         var haar = Je("haarfarbe", f => { var z = Hex(f.Haar); return new Vector3(Math.Min(2f, z.R / HaarMittel), Math.Min(2f, z.G / HaarMittel), Math.Min(2f, z.B / HaarMittel)); });
         var oben = Je("oberteil", f => V(Hex(f.Oben)));
         return (haut, haar, oben);
@@ -698,8 +699,30 @@ public sealed class Spielfigur
         }
     }
 
-    /// <summary>Mittlere Farbe der Haut-Texturen (gemessen, B2P-32 Texturen 1024): Mann 156/109/78, Frau 163/115/80.</summary>
-    private static readonly Color HautMittel = new(160f / 255f, 112f / 255f, 79f / 255f);
+    /// <summary>
+    /// Mittlere Farbe der Haut-Textur eines Koerpers (wie <see cref="FigurFarbPruefung.Mittel"/>, gecacht). A 1.64.0 (Weisung P12-929,
+    /// Fund der Farbpruefung): bis dahin fest 160/112/79 fuer beide Koerper; die echten Texturen (nach dem Hautton-Ausgleich) liegen
+    /// darunter, die gewaehlte Haut kam deshalb dunkler an (helle Haut #F5D0B5 als #D8B395).
+    /// </summary>
+    public static Vector3 HautMittel(string koerper)
+    {
+        lock (HautMittelJe)
+        {
+            if (HautMittelJe.TryGetValue(koerper, out var m)) { return m; }
+        }
+        var ubc = FigurTabelle.Koerper.First(x => x.Schluessel == koerper).Ubc;
+        var mat = GD.Load<BaseMaterial3D>($"res://{FigurTabelle.Ordner}/materialien/{koerper}_MI_Superhero_{ubc}.tres")
+            ?? throw new InvalidOperationException("Haut-Material fehlt: " + koerper);
+        var wert = FigurFarbPruefung.Mittel(mat.AlbedoTexture ?? throw new InvalidOperationException("Haut-Textur fehlt: " + koerper));
+        lock (HautMittelJe) { HautMittelJe[koerper] = wert; }
+        return wert;
+    }
+
+    private static readonly Dictionary<string, Vector3> HautMittelJe = [];
+
+    /// <summary>Faktor auf die Haut-Textur fuer die gewaehlte Hautfarbe (Mittel der Textur = gewaehlte Farbe, hoechstens HautHoechst).</summary>
+    private static Vector3 HautFaktor(Color z, Vector3 mittel) =>
+        new(Math.Min(HautHoechst, z.R / mittel.X), Math.Min(HautHoechst, z.G / mittel.Y), Math.Min(HautHoechst, z.B / mittel.Z));
 
     /// <summary>
     /// Hoechster Faktor auf die Haut-Textur. A 1.64.0 (Weisung P12-929, Fund FigurFarbPruefung): bis dahin 2; die helle Haut #F5D0B5
@@ -750,9 +773,10 @@ public sealed class Spielfigur
         var name = mat.ResourceName;
         if (name.Contains("Superhero", StringComparison.Ordinal))
         {
-            var z = Hex(haut);
             var m = (StandardMaterial3D)mat.Duplicate();
-            m.AlbedoColor = new Color(Math.Min(HautHoechst, z.R / HautMittel.R), Math.Min(HautHoechst, z.G / HautMittel.G), Math.Min(HautHoechst, z.B / HautMittel.B));
+            // Mittel genau der Textur dieses Materials (je Koerper eigene Haut-Textur)
+            var f = HautFaktor(Hex(haut), mat.AlbedoTexture is { } hautTex ? FigurFarbPruefung.Mittel(hautTex) : HautMittel(name.Contains("Female", StringComparison.Ordinal) ? "frau" : "mann"));
+            m.AlbedoColor = new Color(f.X, f.Y, f.Z);
             return m;
         }
         if (name.Contains("Hair", StringComparison.Ordinal))

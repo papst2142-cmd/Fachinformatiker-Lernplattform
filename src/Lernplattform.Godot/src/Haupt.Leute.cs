@@ -88,9 +88,9 @@ public partial class Haupt
         }
         _wartendStellen = new int[anzahl];
         _wartendWahl = [.. takt.Verkehr.Wartende.Select(w => LeuteWahl.Wartend(w.Haltestelle))];
-        var (haut, haar, oben) = Spielfigur.WartendFarben();
         for (var k = 0; k < 2; k++)
         {
+            var (haut, haar, oben) = Spielfigur.WartendFarben(WartendKoerper[k]);
             var (netz, atlas) = WartendNetz(WartendKoerper[k]);
             var mat = FigurLicht.WartendMaterial(atlas, haut, haar, oben);
             var mm = new MultiMesh

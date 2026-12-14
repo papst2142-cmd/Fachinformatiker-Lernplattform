@@ -290,4 +290,26 @@ public class FigurTeileTests
             foreach (var t in new[] { "kopf", "hals", "hand" }) { Assert.True(e.GetProperty("median").TryGetProperty(t, out _), $"{k}: {t} nicht gemessen"); }
         }
     }
+
+    /// <summary>
+    /// A 1.64.0 (Weisung P12-918 Punkt 8): zwischen Hand und Buendchen kein Loch (kein Hintergrund, keine Hose), jede Kleidung in allen
+    /// Bewegungen; Gegenprobe ohne Unterarm-Haut (Stand bis A 1.63.0) bei Alltag und je Koerper mindestens einer weiteren Kleidung rot.
+    /// </summary>
+    [Fact]
+    public void Pruefung_HandLuecke_KeinLochZwischenHandUndAermel_GegenprobeRot()
+    {
+        var liste = Bericht().GetProperty("hand_luecke").EnumerateArray().ToList();
+        foreach (var k in new[] { "mann", "frau" })
+        {
+            var je = liste.Where(x => x.GetProperty("koerper").GetString() == k).ToList();
+            Assert.True(je.Single(x => x.GetProperty("kleidung").GetString() == "alltag").GetProperty("gegenprobe_rot").GetInt32() > 0, $"{k} alltag: Gegenprobe nicht rot");
+            Assert.Contains(je, x => x.GetProperty("kleidung").GetString() != "alltag" && x.GetProperty("gegenprobe_rot").GetInt32() > 0);
+        }
+        foreach (var e in liste)
+        {
+            var name = $"{e.GetProperty("koerper").GetString()} {e.GetProperty("kleidung").GetString()}";
+            Assert.True(e.GetProperty("bilder").GetInt32() > 0, $"{name}: keine Bilder");
+            Assert.True(e.GetProperty("rot").GetInt32() == 0, $"{name}: Loch zwischen Hand und Aermel");
+        }
+    }
 }
