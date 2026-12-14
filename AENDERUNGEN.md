@@ -1,11 +1,16 @@
 # Änderungen
 
 ## A 1.64.0
-Im neuen Spiel (Darstellung „Godot (Test)“) sieht das Haar unter der Kapuze besser aus.
+Im neuen Spiel (Darstellung „Godot (Test)“) gibt es im Kaufhaus ganze Outfits mit freier Farbwahl, und Haar und Kleidung sehen besser aus.
 
-- Bei kurzen und langen Frisuren bedeckt das Haar unter der Kapuze die Stirn jetzt etwas weiter nach unten, mit einer ruhigen, fast geraden Kante.
+- Im Kaufhaus kaufst du ganze Outfits (zum Beispiel Anzug, Hemd mit Hose, Kleid) und wählst für jedes Teil die Farbe selbst. Jede gekaufte Farbe hängt als eigenes Stück im Kleiderschrank; anziehen kannst du sie dort.
+- Deine schon gekauften Kleidungsstücke bleiben: T-Shirts, Hemden, Hosen, Jacken, Mäntel, Schuhe, Kleider und Röcke trägst du jetzt als passendes Outfit in ihrer Farbe. Das Kaufhaus bietet sie weiter zum alten Preis an.
+- Jede gewählte Farbe sieht im Spiel so aus wie gewählt: Haut, Haar, Bart und Kleidung (Weiß ist weiß, Gelb ist gelb), bei deiner Figur und bei den Leuten in der Stadt.
+- Säume von Pullover, Hemd und Hose laufen gerade statt gezackt, die Hose reicht bis in den Schuh, und unter Jacke und Hemd sticht nichts mehr durch.
+- Unter Rock und Kleid ist die Radlerhose im Stehen und Gehen nicht mehr zu sehen.
+- Bei kurzen und langen Frisuren bedeckt das Haar unter der Kapuze die Stirn jetzt etwas weiter nach unten, mit einer ruhigen, geraden Kante. Unter der Kapuze gibt es keine einzelnen Haar- oder Hautflecken mehr.
 - Bei den Frisuren mit Zopf hängen nur noch die echten Strähnen in die Stirn, ohne einfarbige Flecken dazwischen.
-- Unter der Kapuze gibt es keine einzelnen Haarflecken mehr auf der Stirn und an den Schläfen.
+- Neuer Schalter in den Optionen: „Kamera wackelt in der Ich-Sicht beim Laufen“. Ausgeschaltet bleibt die Kamera beim Laufen ruhig. Im Spiel-Handy lässt sich jede Seite an jeder Stelle wischen.
 - Lernstand und Spielstände bleiben erhalten.
 
 ## A 1.63.0

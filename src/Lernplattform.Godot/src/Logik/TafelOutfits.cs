@@ -12,8 +12,11 @@ namespace Lernplattform.GodotTeil.TafelModell;
 /// </summary>
 public sealed partial class Tafel
 {
-    /// <summary>Kennzeichen (Weisung P12-920, Nico Frage 5 = a): die alten Einzelstuecke bietet das Godot-Kaufhaus nicht mehr an; wer sie hat, behaelt sie, geschaefte.json bleibt unveraendert.</summary>
-    private const bool AlteEinzelstueckeImKaufhaus = false;
+    /// <summary>
+    /// Kennzeichen (Weisung P12-928, Nico 14.12.2026 13:38, ersetzt P12-920 Frage 5): die alten Einzelstuecke mit Form bietet das
+    /// Kaufhaus zum alten Preis an; gekauft haengen sie als Outfit in ihrer Farbe im Schrank (<see cref="Outfits.AlteStuecke"/>).
+    /// </summary>
+    private const bool AlteEinzelstueckeImKaufhaus = true;
 
     private string? _outfitModell;
     private PyObjekt _outfitFarben = new();

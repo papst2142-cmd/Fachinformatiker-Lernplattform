@@ -129,6 +129,8 @@ public sealed class FigurBau
             var outfit = Anhaengen(sk, OutfitDatei(w, kleidung));
             var bed = outfit.Where(m => FigurNetz.IstKopfbedeckung(m.Name)).ToList();
             var koerper = Netze(s).First(m => FigurNetz.IstKoerper(m.Name));
+            if (FigurKnoechelPruefung.LangeHose(k, kleidung)) { HoseBisSchuh(outfit, kleidung); }
+            SaumGlaetten(outfit, kleidung);
             ArrayMesh haut;
             string[] sichtbar;
             string jeGruppe;
@@ -141,6 +143,7 @@ public sealed class FigurBau
             else { (haut, sichtbar, jeGruppe) = HautSchnitt(sk, koerper, outfit, bed); }
             haut = ArmBewegt(s, sk, haut, koerper.Skin, outfit, kleidung);
             LoecherSchliessen(outfit, haut, kleidung);
+            if (FigurTabelle.IstKw(kleidung)) { InnenVerdeckt(outfit, kleidung); }
             teile.Add(($"Haut_{kleidung}", haut, koerper.Skin));
             Melde($"  haut {kleidung} dreiecke {FigurNetz.Dreiecke(koerper.Mesh)} -> {FigurNetz.Dreiecke(haut)} weniger-als-halb-bedeckt={string.Join(",", sichtbar)} dreiecke-je-gruppe {jeGruppe} kopfbedeckung={(bed.Count == 0 ? "-" : string.Join(",", bed.Select(x => x.Name)))}");
             var kt = outfit.Select(m => (m.Name.ToString(), m.Mesh, m.Skin)).ToList();
@@ -213,6 +216,313 @@ public sealed class FigurBau
         }
     }
 
+    // ---------- Verdecktes Unterteil weg (A 1.64.0, Weisung P12-925 K3) ----------
+    // Chat 14.12.2026: "Mann Hemd und Mann Jacke: helle Striche/Punkte auf der Brust (links und rechts, bei allen Farben)". Ursache:
+    // das Unterhemd (Stoffe hemd/unterhemd/top der Kleidungswelle) liegt an der Brust bis auf wenige Millimeter unter Hemd und Jacke und
+    // sticht dort durch. Jede Ecke des Unterteils, ueber der (entlang ihrer Normale, bis InnenSuche) ein anderer Stoff des Outfits liegt,
+    // ist verdeckt; Dreiecke aus drei verdeckten Ecken, deren Mitte auch verdeckt ist, fallen weg (man sieht sie nie). Wo das Unterteil
+    // sichtbar ist (Ausschnitt, Kragen, V des Sakkos), bleibt es, wie es ist. FigurOberteilPruefung prueft es in allen Bewegungen.
+
+    /// <summary>So weit (m) wird ueber einer Ecke des Unterteils nach einem anderen Stoff gesucht.</summary>
+    public const float InnenSuche = 0.05f;
+
+    /// <summary>Stoffe der Kleidungswelle, die unter dem Oberteil liegen (Hemd unter dem Sakko, Unterhemd, Top).</summary>
+    public static bool IstInnen(string material) =>
+        material.Contains("KW_hemd_", StringComparison.Ordinal) || material.Contains("KW_unterhemd_", StringComparison.Ordinal)
+        || material.Contains("KW_top_", StringComparison.Ordinal);
+
+    // ---------- Saeume gerade (A 1.64.0, Weisung P12-917 Punkt 3, P12-927 Nachtrag) ----------
+    // Nico/Chat 14.12.2026: "Saeume des Pullovers gezackt ... Kragen, Saum unten und Aermelbuendchen haben eine Saegezahn-Kante"; Nico
+    // 13:42: Hemd unten gezackt, Hose (Mann Alltag) endet am Knoechel in einem zerknitterten, gezackten Saum; Fehlerart ueber ALLE Outfits
+    // und Teile (Hals, Bund, Aermel, Hosensaum). Die Randschleifen eines Teils (Kanten, die nur ein Dreieck haben) laufen in der Quelle
+    // im Zickzack: die Ecken springen abwechselnd zwischen zwei Ringen (FigurSaum). Zacken und ihre Nachbarn kommen auf das Mittel ihrer
+    // Nachbarschaft (FigurSaum.Glaetten); gerade und runde Kanten und echte Ecken bleiben, wie sie sind.
+    // Vor dem Schnitt der Haut, damit die Haut-Regel den geglaetteten Saum sieht (keine neue Hautluecke am Knoechel).
+    // ---------- Hose bis in den Schuh (A 1.64.0, Weisung P12-927 F-03/04) ----------
+    // Chat 14.12.2026: "zwischen Hosensaum (Frau, Hose aus Jacke mit Hose) und Schuh ein heller Hautstreifen an beiden Fuessen". Der Saum
+    // der Hose (Randschleifen unter KnoechelHoehe) endet in der Quelle ueber dem Schuh. Jede Saum-Ecke, die hoeher liegt als der Schuh
+    // darunter (hoechste Ecke des Schuhs, waagerecht hoechstens SchuhSuche entfernt) minus SchuhUeberlapp,
+    // kommt auf diese Hoehe: die Hose steckt im Schuh, dazwischen ist keine Haut mehr zu sehen. Reicht die Hose schon in den Schuh,
+    // bleibt sie, wie sie ist.
+    public const float KnoechelHoehe = 0.25f, SchuhSuche = 0.06f, SchuhUeberlapp = 0.03f;
+
+    // Teil-Name <Koerper>_<Outfit>_<Teil>: nur das Teil zaehlt (sonst war im "Hosenanzug" jedes Teil, auch der Schuh, eine Hose)
+    private static string[] TeilWorte(string name) => [.. name.Split('_').Skip(2)];
+
+    private static bool IstHose(string name) => TeilWorte(name).Any(x => x is "Hose" or "Jeans");
+
+    private static bool IstSchuh(string name) => TeilWorte(name).Contains("Schuhe");
+
+    private void HoseBisSchuh(List<MeshInstance3D> outfit, string kleidung)
+    {
+        var rand = new List<Vector3>();
+        foreach (var m in outfit.Where(x => IstSchuh(x.Name.ToString())))
+        {
+            for (var k = 0; k < m.Mesh.GetSurfaceCount(); k++)
+            {
+                var ar = m.Mesh.SurfaceGetArrays(k);
+                var p = (Vector3[])ar[(int)Mesh.ArrayType.Vertex];
+                rand.AddRange(p.Select(q => m.Transform * q));
+            }
+        }
+        if (rand.Count == 0) { return; }
+        foreach (var m in outfit.Where(x => IstHose(x.Name.ToString())))
+        {
+            var neu = new ArrayMesh();
+            var bewegt = 0;
+            var weit = 0f;
+            var inv = m.Transform.AffineInverse();
+            for (var k = 0; k < m.Mesh.GetSurfaceCount(); k++)
+            {
+                var ar = m.Mesh.SurfaceGetArrays(k);
+                var p = (Vector3[])ar[(int)Mesh.ArrayType.Vertex];
+                var (sch, w) = FigurSaum.Schleifen(p, (int[])ar[(int)Mesh.ArrayType.Index]);
+                var ziel = new Dictionary<int, Vector3>();
+                foreach (var q in sch.Where(x => x.Average(v => (m.Transform * p[v]).Y) < KnoechelHoehe).SelectMany(x => x))
+                {
+                    var g = m.Transform * p[q];
+                    var oben = rand.Where(r => new Vector2(r.X - g.X, r.Z - g.Z).Length() <= SchuhSuche).Select(r => r.Y).DefaultIfEmpty(float.NaN).Max();
+                    if (float.IsNaN(oben)) { continue; }
+                    var y = oben - SchuhUeberlapp;
+                    if (g.Y > y)
+                    {
+                        weit = Math.Max(weit, g.Y - y);
+                        ziel[q] = inv * new Vector3(g.X, y, g.Z);
+                    }
+                }
+                for (var i = 0; i < p.Length; i++)
+                {
+                    if (ziel.TryGetValue(w[i], out var z)) { p[i] = z; bewegt++; }
+                }
+                ar[(int)Mesh.ArrayType.Vertex] = p;
+                var st = ar[(int)Mesh.ArrayType.Bones].VariantType == Variant.Type.Nil ? 4 : ((int[])ar[(int)Mesh.ArrayType.Bones]).Length / p.Length;
+                neu.AddSurfaceFromArrays(Mesh.PrimitiveType.Triangles, ar, null, null, FigurNetz.Format(m.Mesh, k, st));
+                neu.SurfaceSetMaterial(k, m.GetActiveMaterial(k));
+            }
+            Melde(string.Create(CultureInfo.InvariantCulture, $"  hose bis schuh {kleidung} {m.Name}: ecken {bewegt}, hoechstens {weit * 100:0.0} cm tiefer"));
+            if (bewegt > 0) { neu.ResourceName = m.Mesh.ResourceName; m.Mesh = neu; }
+        }
+    }
+
+    private void SaumGlaetten(List<MeshInstance3D> outfit, string kleidung)
+    {
+        foreach (var m in outfit)
+        {
+            var neu = new ArrayMesh();
+            var bewegt = 0;
+            var gewichte = 0;
+            for (var k = 0; k < m.Mesh.GetSurfaceCount(); k++)
+            {
+                var ar = m.Mesh.SurfaceGetArrays(k);
+                var p = (Vector3[])ar[(int)Mesh.ArrayType.Vertex];
+                var idx = (int[])ar[(int)Mesh.ArrayType.Index];
+                var (schleifen, w) = FigurSaum.Schleifen(p, idx);
+                var neuLage = new Dictionary<int, Vector3>();
+                foreach (var schleife in schleifen)
+                {
+                    var lage = schleife.Select(q => p[q]).ToArray();
+                    var glatt = FigurSaum.Glaetten(lage);
+                    for (var i = 0; i < schleife.Count; i++) { neuLage[schleife[i]] = glatt[i]; }
+                }
+                for (var i = 0; i < p.Length; i++)
+                {
+                    if (neuLage.TryGetValue(w[i], out var q) && q.DistanceTo(p[i]) > 1e-6f) { p[i] = q; bewegt++; }
+                }
+                ar[(int)Mesh.ArrayType.Vertex] = p;
+                var st = ar[(int)Mesh.ArrayType.Bones].VariantType == Variant.Type.Nil ? 4 : ((int[])ar[(int)Mesh.ArrayType.Bones]).Length / p.Length;
+                if (ar[(int)Mesh.ArrayType.Bones].VariantType != Variant.Type.Nil)
+                {
+                    // Fund der vollen Figurpruefung 14.12.: in Bewegung kamen die Zacken wieder, weil die Ecken der Zickzack-Kante abwechselnd
+                    // den Knochen-Gewichten zweier Ringe folgen. Gewichte jeder Saum-Ecke = Mittel (1/4, 1/2, 1/4) mit ihren Nachbarn im Saum.
+                    var bo = (int[])ar[(int)Mesh.ArrayType.Bones];
+                    var we = (float[])ar[(int)Mesh.ArrayType.Weights];
+                    var neuGew = new Dictionary<int, KeyValuePair<int, float>[]>();
+                    foreach (var schleife in schleifen)
+                    {
+                        var n = schleife.Count;
+                        for (var i = 0; i < n; i++)
+                        {
+                            var su = new Dictionary<int, float>();
+                            foreach (var (v, f) in new[] { (schleife[(i + n - 1) % n], 0.25f), (schleife[i], 0.5f), (schleife[(i + 1) % n], 0.25f) })
+                            {
+                                for (var j = 0; j < st; j++)
+                                {
+                                    var g0 = we[(v * st) + j];
+                                    if (g0 > 0f) { su[bo[(v * st) + j]] = su.GetValueOrDefault(bo[(v * st) + j]) + (g0 * f); }
+                                }
+                            }
+                            neuGew[schleife[i]] = [.. su.OrderByDescending(x => x.Value).ThenBy(x => x.Key).Take(st)];
+                        }
+                    }
+                    for (var i = 0; i < p.Length; i++)
+                    {
+                        if (!neuGew.TryGetValue(w[i], out var gw) || gw.Length == 0) { continue; }
+                        var ws = gw.Sum(x => x.Value);
+                        for (var j = 0; j < st; j++)
+                        {
+                            bo[(i * st) + j] = j < gw.Length ? gw[j].Key : 0;
+                            we[(i * st) + j] = j < gw.Length ? gw[j].Value / ws : 0f;
+                        }
+                        gewichte++;
+                    }
+                    ar[(int)Mesh.ArrayType.Bones] = bo;
+                    ar[(int)Mesh.ArrayType.Weights] = we;
+                }
+                neu.AddSurfaceFromArrays(Mesh.PrimitiveType.Triangles, ar, null, null, FigurNetz.Format(m.Mesh, k, st));
+                neu.SurfaceSetMaterial(k, m.GetActiveMaterial(k));
+            }
+            Melde($"  saum gerade {kleidung} {m.Name}: ecken bewegt {bewegt}, gewichte gemittelt {gewichte}");
+            if (bewegt > 0 || gewichte > 0) { neu.ResourceName = m.Mesh.ResourceName; m.Mesh = neu; }
+        }
+    }
+
+    /// <summary>Radlerhose unter Rock und Kleid (feste Farbe, K2).</summary>
+    public static bool IstRadler(string material) => material.Contains("KW_radler_", StringComparison.Ordinal);
+
+    /// <summary>So weit (m) endet die Radlerhose mindestens ueber dem Saum von Rock und Kleid.</summary>
+    public const float RadlerRand = 0.04f;
+
+    private void InnenVerdeckt(List<MeshInstance3D> outfit, string kleidung)
+    {
+        var aussen = new List<(Vector3 A, Vector3 B, Vector3 C, Aabb Box)>();
+        foreach (var m in outfit)
+        {
+            for (var k = 0; k < m.Mesh.GetSurfaceCount(); k++)
+            {
+                var mn = m.GetActiveMaterial(k)?.ResourceName ?? "";
+                if (IstInnen(mn) || IstRadler(mn)) { continue; }
+                var ar = m.Mesh.SurfaceGetArrays(k);
+                var p = (Vector3[])ar[(int)Mesh.ArrayType.Vertex];
+                var idx = (int[])ar[(int)Mesh.ArrayType.Index];
+                for (var i = 0; i + 2 < idx.Length; i += 3)
+                {
+                    var (a, b, c) = (p[idx[i]], p[idx[i + 1]], p[idx[i + 2]]);
+                    aussen.Add((a, b, c, new Aabb(a, Vector3.Zero).Expand(b).Expand(c)));
+                }
+            }
+        }
+        bool Verdeckt(Vector3 o, Vector3 d)
+        {
+            var ziel = new Aabb(o, Vector3.Zero).Expand(o + (d * InnenSuche)).Grow(0.001f);
+            foreach (var (a, b, c, box) in aussen)
+            {
+                if (!box.Intersects(ziel)) { continue; }
+                var t = Treffer(o, d, a, b, c);
+                if (t > 0.0002f && t < InnenSuche) { return true; }
+            }
+            return false;
+        }
+        foreach (var m in outfit)
+        {
+            var neu = new ArrayMesh();
+            var weg = 0;
+            var alle = 0;
+            for (var k = 0; k < m.Mesh.GetSurfaceCount(); k++)
+            {
+                var ar = m.Mesh.SurfaceGetArrays(k);
+                var mat = m.GetActiveMaterial(k);
+                var p = (Vector3[])ar[(int)Mesh.ArrayType.Vertex];
+                var idx = (int[])ar[(int)Mesh.ArrayType.Index];
+                if (IstRadler(mat?.ResourceName ?? ""))
+                {
+                    // A 1.64.0 (Weisung P12-925 K2: "rechts am Oberschenkel schaut ein schwarzes Stueck der Radlerhose unter dem Saum vor,
+                    // links eine schwarze Linie ... sie darf nur nicht einseitig sichtbar sein"): die Radlerhose bleibt nur, wo Rock oder Kleid
+                    // sie auch RadlerRand tiefer noch bedeckt (waagerecht nach aussen gesucht); so endet sie ueberall mindestens RadlerRand
+                    // ueber dem Saum, auf beiden Beinen gleich
+                    bool Bedeckt(Vector3 q)
+                    {
+                        var r = new Vector3(q.X, 0f, q.Z);
+                        var tief = q - new Vector3(0f, RadlerRand, 0f);
+                        foreach (var d in new[] { new Vector3(0f, 0f, 1f), new Vector3(0f, 0f, -1f), new Vector3(1f, 0f, 0f), new Vector3(-1f, 0f, 0f) })
+                        {
+                            if (d.Dot(r) < -0.02f) { continue; }
+                            if (!Verdeckt(tief, d)) { return false; }
+                        }
+                        return true;
+                    }
+                    var gut = p.Select(Bedeckt).ToArray();
+                    var behalten = new List<int>();
+                    for (var i = 0; i + 2 < idx.Length; i += 3)
+                    {
+                        alle++;
+                        if (!(gut[idx[i]] && gut[idx[i + 1]] && gut[idx[i + 2]])) { weg++; continue; }
+                        behalten.AddRange([idx[i], idx[i + 1], idx[i + 2]]);
+                    }
+                    ar[(int)Mesh.ArrayType.Index] = behalten.ToArray();
+                }
+                else if (IstInnen(mat?.ResourceName ?? ""))
+                {
+                    // Normale je Ecke aus den Dreiecken (nach der Flaeche gewichtet), gleiche Lage = gleiche Normale (Naehte der UV)
+                    var nach = new Dictionary<(long, long, long), Vector3>();
+                    (long, long, long) Lage(Vector3 q) => ((long)Math.Round(q.X * 1e5), (long)Math.Round(q.Y * 1e5), (long)Math.Round(q.Z * 1e5));
+                    for (var i = 0; i + 2 < idx.Length; i += 3)
+                    {
+                        var n = (p[idx[i + 1]] - p[idx[i]]).Cross(p[idx[i + 2]] - p[idx[i]]);
+                        for (var j = 0; j < 3; j++) { nach[Lage(p[idx[i + j]])] = nach.GetValueOrDefault(Lage(p[idx[i + j]])) + n; }
+                    }
+                    // Aussenseite: die Richtung der Normale aus dem Kreuzprodukt, die bei den meisten Ecken von der senkrechten Achse
+                    // durch die Mitte des Unterteils weg zeigt (Mehrheit, damit die Reihenfolge der Ecken der Quelle keine Rolle spielt)
+                    var mitteU = p.Aggregate(Vector3.Zero, (x, q) => x + q) / Math.Max(1, p.Length);
+                    var weg0 = 0;
+                    foreach (var q in p)
+                    {
+                        var n = nach.GetValueOrDefault(Lage(q));
+                        var r = new Vector3(q.X - mitteU.X, 0f, q.Z - mitteU.Z);
+                        weg0 += n.Dot(r) > 0f ? 1 : -1;
+                    }
+                    var aussenZeichen = weg0 >= 0 ? 1f : -1f;
+                    var verdeckt = new bool[p.Length];
+                    for (var v = 0; v < p.Length; v++)
+                    {
+                        var n = nach.GetValueOrDefault(Lage(p[v]));
+                        if (n.LengthSquared() < 1e-14f) { continue; }
+                        verdeckt[v] = Verdeckt(p[v], n.Normalized() * aussenZeichen);
+                    }
+                    var behalten = new List<int>();
+                    for (var i = 0; i + 2 < idx.Length; i += 3)
+                    {
+                        alle++;
+                        var (a, b, c) = (idx[i], idx[i + 1], idx[i + 2]);
+                        var mitte = (p[a] + p[b] + p[c]) / 3f;
+                        var nm = (p[b] - p[a]).Cross(p[c] - p[a]);
+                        var mitteVerdeckt = nm.LengthSquared() > 1e-14f && Verdeckt(mitte, nm.Normalized() * aussenZeichen);
+                        if (verdeckt[a] && verdeckt[b] && verdeckt[c] && mitteVerdeckt) { weg++; continue; }
+                        behalten.Add(a);
+                        behalten.Add(b);
+                        behalten.Add(c);
+                    }
+                    ar[(int)Mesh.ArrayType.Index] = behalten.ToArray();
+                }
+                var st = ar[(int)Mesh.ArrayType.Bones].VariantType == Variant.Type.Nil ? 4 : ((int[])ar[(int)Mesh.ArrayType.Bones]).Length / p.Length;
+                neu.AddSurfaceFromArrays(Mesh.PrimitiveType.Triangles, ar, null, null, FigurNetz.Format(m.Mesh, k, st));
+                neu.SurfaceSetMaterial(k, mat);
+            }
+            if (alle > 0)
+            {
+                Melde($"  innen verdeckt {kleidung} {m.Name}: dreiecke {alle}, weg {weg}");
+                if (weg > 0) { neu.ResourceName = m.Mesh.ResourceName; m.Mesh = neu; }
+            }
+        }
+    }
+
+    /// <summary>Abstand entlang d bis zum Dreieck (beide Seiten), sonst float.MaxValue.</summary>
+    private static float Treffer(Vector3 o, Vector3 d, Vector3 a, Vector3 b, Vector3 c)
+    {
+        var e1 = b - a;
+        var e2 = c - a;
+        var pv = d.Cross(e2);
+        var det = e1.Dot(pv);
+        if (MathF.Abs(det) < 1e-12f) { return float.MaxValue; }
+        var inv = 1f / det;
+        var tv = o - a;
+        var uu = tv.Dot(pv) * inv;
+        if (uu < 0f || uu > 1f) { return float.MaxValue; }
+        var qv = tv.Cross(e1);
+        var vv = d.Dot(qv) * inv;
+        if (vv < 0f || uu + vv > 1f) { return float.MaxValue; }
+        return e2.Dot(qv) * inv;
+    }
+
     /// <summary>So weit reicht die Haut des Unterarms in den Aermel (P12-885: 6 cm, vorher 2 cm).</summary>
     public const float Aermeltiefe = 0.06f;
 
@@ -280,7 +590,12 @@ public sealed class FigurBau
             }
         }
         var ersetzt = zahl.Where(x => x.Key == "hand" && oZahl.GetValueOrDefault(x.Key) * 3 >= x.Value.Alle).Select(x => x.Key).ToHashSet();
-        var sichtbar = zahl.Where(x => x.Value.Alle > 0 && (float)x.Value.Bedeckt / x.Value.Alle < 0.5f && frei.Contains(x.Key) && !ersetzt.Contains(x.Key)).Select(x => x.Key).ToArray();
+        var sichtbar = zahl.Where(x => x.Value.Alle > 0 && (float)x.Value.Bedeckt / x.Value.Alle < 0.5f && frei.Contains(x.Key) && !ersetzt.Contains(x.Key)).Select(x => x.Key).ToList();
+        // A 1.64.0 (Weisung P12-918 Punkt 8, Nico 14.12.2026 09:03: "da guckt die dunkelblaue Hose zwischen Hand und Pullover durch"):
+        // ist die Hand frei, ist auch der Unterarm frei und reicht Aermeltiefe in den Aermel (Schnitt entlang der Achse wie unten). Bis
+        // A 1.63.0 fiel der Unterarm unter langen Aermeln (mehr als halb bedeckt) ganz weg; die Hand endete mit gerader Kante am
+        // Handgelenk und zwischen Hand und Buendchen sah man durch (Alltag Mann und Frau, Figurwahl seitlich)
+        if (sichtbar.Contains("hand") && !sichtbar.Contains("unterarm") && zahl.ContainsKey("unterarm")) { sichtbar.Add("unterarm"); }
         GD.Print($"FIGURBAU   haut-gruppen {string.Join(" ", zahl.Select(x => $"{x.Key}={x.Value.Alle}/{x.Value.Bedeckt}/kleidung{oZahl.GetValueOrDefault(x.Key)}"))} ersetzt={string.Join(",", ersetzt)}");
         // Unterarm (B2P-32 Fund: Haut-Zacken am Aermelrand des Bauern, Ecke fuer Ecke geschnitten stachen sie aus dem Aermel):
         // liegt der Unterarm frei (weniger als halb bedeckt), je Unterarm entlang der Knochenachse (Ellbogen 0 bis Handgelenk 1)
@@ -412,7 +727,7 @@ public sealed class FigurBau
             neu.SurfaceSetMaterial(k, m.GetActiveMaterial(k));
         }
         GD.Print($"FIGURBAU   haut unter aermel nach innen gezogen: {gezogen}, gewichte vom aermel: {gewichte}");
-        return (neu, sichtbar, string.Join(" ", jeGr.Select(x => $"{x.Key}={x.Value}")));
+        return (neu, sichtbar.ToArray(), string.Join(" ", jeGr.Select(x => $"{x.Key}={x.Value}")));
     }
 
     /// <summary>P12-885: so weit liegt die Haut des Unterarms unter dem Aermel mindestens innerhalb der innersten Aermel-Ecke.</summary>
@@ -985,17 +1300,20 @@ public sealed class FigurBau
         var stirnLinie = mitteLinien.Count == 0 ? -1 : mitteLinien[mitteLinien.Count / 2];
         Melde($"  haarkappe {frisur}: augenbrauen zeile {brauenZeile}, haarlinie stirn zeile {stirnLinie}");
         // A 1.63.0 (P12-895 Fund 2: keine Stufe von vorn und schraeg): unter der Kapuze endet die Kappe weich, wo der Platz unter der
-        // Haube (kleinster Abstand der Haube im Fach und seinen Nachbarn, damit sicher) kleiner wird als Kappe plus 4,5 mm; vorher fiel
+        // Haube (kleinster Abstand der Haube im Fach; bis A 1.63.0 auch der Nachbarn) kleiner wird als Kappe plus 4,5 mm; vorher fiel
         // jede Ecke ohne Platz hart weg und die Kante lief stufig an den Dreiecken der Kopfhaut entlang
+        // A 1.64.0 (Weisung P12-919 Punkt 3e, Fund Mann lang: Hautfleck oben rechts am Kapuzenrand): nur noch der Platz im eigenen Fach.
+        // Der kleinste Platz der Nachbarfaecher (je 5 Grad) nahm am Kapuzenrand den Platz des Randes selbst und schnitt die Kappe dort
+        // weg, wo unter der Haube noch Platz war; zwischen den Straehnen sah man dann die Haut (FigurHaaransatzPruefung, Pruefung (e))
         var raumFach = new float[dt * dp];
         for (var a = 0; a < dt; a++)
         {
             for (var b = 0; b < dp; b++)
             {
                 var mn = float.PositiveInfinity;
-                for (var da = -1; da <= 1; da++)
+                for (var da = 0; da <= 0; da++)
                 {
-                    for (var db = -1; db <= 1; db++)
+                    for (var db = 0; db <= 0; db++)
                     {
                         var aa = a + da;
                         if (aa < 0 || aa >= dt) { continue; }
@@ -1035,6 +1353,15 @@ public sealed class FigurBau
                 {
                     grenzeF = Math.Max(brauenZeile - StirnUeberBraue, gerade[b]);
                     vornFrei = 0;
+                    // A 1.64.0 (Weisung P12-919 Punkt 3e, Fund Frau lang: Hautfleck 4 mm an der Schlaefe zwischen den Straehnen, gleich
+                    // unter der Kante der Kappe): bei langem Haar reicht die Kappe eine Zeile (5 Grad) tiefer, wo das Haar dieser Spalte
+                    // noch mindestens zwei Zeilen tiefer reicht (Schlaefe); dort liegt die Kante unter den Straehnen. In der Stirnmitte
+                    // endet das Haar an der Linie, dort bleibt sie.
+                    if (frisur == "lang")
+                    {
+                        var unter = (int)Mathf.Floor(grenzeF);
+                        if (unter < dt && linie[b] > unter + 1) { grenzeF += 1f; }
+                    }
                 }
             }
             for (var a = 0; a < dt && a < grenzeF; a++)
@@ -1404,6 +1731,24 @@ public sealed class FigurBau
         return neu;
     }
 
+    /// <summary>Mittlere Helligkeit eines Bildes (Mittel der drei Kanaele, 0..1).</summary>
+    public static float TexturMittel(Image bild)
+    {
+        if (bild.IsCompressed()) { bild.Decompress(); }
+        double summe = 0;
+        long n = 0;
+        for (var y = 0; y < bild.GetHeight(); y++)
+        {
+            for (var x = 0; x < bild.GetWidth(); x++)
+            {
+                var c = bild.GetPixel(x, y);
+                summe += (c.R + c.G + c.B) / 3.0;
+                n++;
+            }
+        }
+        return n == 0 ? 1f : Math.Max(0.05f, (float)(summe / n));
+    }
+
     private static string Datei(string s) => new([.. s.Select(c => char.IsAsciiLetterOrDigit(c) || c is '_' or '-' ? c : '_')]);
 
     private void Material(Material m, string koerper)
@@ -1414,6 +1759,26 @@ public sealed class FigurBau
         {
             if (p == BaseMaterial3D.TextureParam.Max || mat.GetTexture(p) is not Texture2D t) { continue; }
             mat.SetTexture(p, Textur(t, $"{koerper}_{mat.ResourceName}_{p}"));
+        }
+        // A 1.64.0 (Weisung P12-925 K1: "Weiss muss weiss aussehen"): Stoffe der Kleidungswelle (farbneutrale Textur mal gewaehlte Farbe)
+        // bekommen als Farbe 1 / Mittel ihrer Textur; die Textur zaehlt so im Mittel 1 (Falten und Naehte bleiben), die gewaehlte Farbe
+        // erscheint im Mittel unveraendert (vorher Schuhe etwa 0,6, Stoffe etwa 0,95). FigurFarbPruefung misst es nach.
+        if (mat.ResourceName.Contains("KW_", StringComparison.Ordinal) && mat.AlbedoTexture is { } kwBild)
+        {
+            var mittel = TexturMittel(kwBild.GetImage());
+            var a0 = mat.AlbedoColor;
+            // Fund der vollen Figurpruefung 14.12.: Teile mit Faktor im Namen (_xNNN, etwa Schuhe _x072) trugen denselben Faktor auch
+            // als Farbe der Quelle; Spielfigur rechnet den Namen-Faktor, zusammen also doppelt (gewaehltes Bordeaux #7A1F2B als #3A0F14
+            // statt #58161F). Der Faktor zaehlt einmal: aus dem Namen.
+            var xi = mat.ResourceName.IndexOf("_x", mat.ResourceName.IndexOf("KW_", StringComparison.Ordinal), StringComparison.Ordinal);
+            if (xi > 0 && mat.ResourceName.Length >= xi + 5 && int.TryParse(mat.ResourceName.AsSpan(xi + 2, 3), System.Globalization.NumberStyles.None, System.Globalization.CultureInfo.InvariantCulture, out var nnn)
+                && Math.Abs(a0.R - (nnn / 100f)) < 0.01f && Math.Abs(a0.G - (nnn / 100f)) < 0.01f && Math.Abs(a0.B - (nnn / 100f)) < 0.01f)
+            {
+                Melde(string.Create(System.Globalization.CultureInfo.InvariantCulture, $"  stoff {koerper} {mat.ResourceName}: faktor {nnn / 100f:0.00} nur aus dem Namen (Quelle trug ihn doppelt als Farbe)"));
+                a0 = new Color(1f, 1f, 1f, a0.A);
+            }
+            mat.AlbedoColor = new Color(a0.R / mittel, a0.G / mittel, a0.B / mittel, a0.A);
+            Melde(string.Create(System.Globalization.CultureInfo.InvariantCulture, $"  stoff {koerper} {mat.ResourceName}: textur mittel {mittel:0.000}, farbe x {1f / mittel:0.000}"));
         }
         var grund = Datei($"{koerper}_{(mat.ResourceName != "" ? mat.ResourceName : "material")}");
         var ordner = _ziel + "materialien/";

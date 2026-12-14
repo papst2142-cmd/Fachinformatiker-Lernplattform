@@ -118,6 +118,16 @@ public static class FigurPruefung
         sb.Append(",\n\"nacken\":[\n").Append(FigurNackenPruefung.Bericht(wurzel, ap, rot)).Append(']');
         // A 1.64.0 (Weisung P12-909/910, Nico 14.12.2026): Haaransatz unter der Kapuze ohne Haarinseln und Hautsplitter, alle Frisuren
         sb.Append(",\n\"haaransatz\":[\n").Append(FigurHaaransatzPruefung.Bericht(wurzel, ap, rot)).Append(']');
+        // A 1.64.0 (Weisung P12-925 K1): Farbe der Kleidung von vorn im Licht der Figur gleich der gewaehlten Farbe, Gegenprobe Licht bis A 1.64.0
+        sb.Append(",\n\"farbe\":[\n").Append(FigurFarbPruefung.Bericht(rot)).Append(']');
+        // A 1.64.0 (Weisung P12-925 K3): kein Unterteil sticht mitten im Oberteil durch, alle Bewegungen, Gegenprobe Stueck im Stoff
+        sb.Append(",\n\"oberteil\":[\n").Append(FigurOberteilPruefung.Bericht(wurzel, ap, rot)).Append(']');
+        // A 1.64.0 (Weisung P12-925 K2): Radlerhose unter Rock und Kleid im Stehen und Gehen nie zu sehen, Gegenprobe gesetzter Strahl
+        sb.Append(",\n\"radler\":[\n").Append(FigurOberteilPruefung.RadlerBericht(wurzel, ap, rot)).Append(']');
+        // A 1.64.0 (Weisung P12-927 Nachtrag): kein gezackter Saum (Hals, Bund, Aermel, Hosensaum), alle Kleidungen und Bewegungen
+        sb.Append(",\n\"saum\":[\n").Append(FigurSaumPruefung.Bericht(wurzel, ap, rot)).Append(']');
+        // A 1.64.0 (Weisung P12-927 F-03/04): keine Haut zwischen Hosensaum und Schuh, alle Kleidungen mit langer Hose und Bewegungen
+        sb.Append(",\n\"knoechel\":[\n").Append(FigurKnoechelPruefung.Bericht(wurzel, ap, rot)).Append(']');
         // P12-885 (Nico B2P-34a F2 = a): Durchstich Arm: die Haut des Unterarms reicht 6 cm in den Aermel; in keiner Bewegung
         // und keinem Bild (30 je s) liegt eine Haut-Ecke mehr als 2 mm ausserhalb des Aermels (je Figur mit freiem Unterarm, FigurAermel)
         sb.Append(",\n\"durchstich_arm\":[");

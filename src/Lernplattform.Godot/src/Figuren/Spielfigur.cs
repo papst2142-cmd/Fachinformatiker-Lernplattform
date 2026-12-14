@@ -349,6 +349,9 @@ public sealed class Spielfigur
 
     private Vector3? _augeRuhig;
 
+    /// <summary>Proben je Umlauf von Gehen, Joggen und Rennen fuer die Huelle des ruhigen Auges.</summary>
+    public const int RuhigProben = 48;
+
     private readonly Dictionary<string, Vector3> _ruheAugen = new(StringComparer.Ordinal);
 
     /// <summary>Ruhehaltung, deren Augenhoehe die ruhige Ich-Sicht fuer <paramref name="tun"/> nimmt (null = Kopf folgt wie bisher).</summary>
@@ -379,6 +382,25 @@ public sealed class Spielfigur
         }
         _gl.Global(h, g);
         var auge = (_skelZuModell * (g[_kopfK] * _augeImKopf)) + new Vector3(0f, hebung, 0f);
+        if (art == "Idle_Loop")
+        {
+            // A 1.64.0 (P12-913, Fund der vollen Figurpruefung 14.12.: mit dem Auge der Ruhehaltung sah die ruhige Ich-Sicht beim Gehen
+            // und Joggen den Kragen, weil der Koerper im Gang vor und unter das Auge der Ruhehaltung kommt): das ruhige Auge steht so weit
+            // vorn und so tief, wie das Auge in Gehen, Joggen und Rennen hoechstens kommt (Huelle ueber den ganzen Umlauf). Fest fuer
+            // Stehen und Gehen, damit der Wechsel nichts bewegt.
+            foreach (var n in FigurGangDaten.Namen)
+            {
+                var a = FigurBewegungen.Hole(n);
+                for (var i = 0; i < RuhigProben; i++)
+                {
+                    var t = a.Length * i / RuhigProben;
+                    _gl.Abtasten(a, t, h);
+                    _gl.Global(h, g);
+                    var e = (_skelZuModell * (g[_kopfK] * _augeImKopf)) + new Vector3(0f, FigurFusshoehe.Bei(FigurModell.Tabelle().Fuss[_m.Koerper][n], t), 0f);
+                    auge = new Vector3(auge.X, Math.Min(auge.Y, e.Y), Math.Max(auge.Z, e.Z));
+                }
+            }
+        }
         _ruheAugen[art] = auge;
         return auge;
     }
@@ -705,6 +727,8 @@ public sealed class Spielfigur
             return m;
         }
         var z = gruppe(st.Gruppe) is { } hex ? Hex(hex) : new Color(0.55f, 0.55f, 0.55f);
+        // A 1.64.0 (Weisung P12-925 K1): basis ist seit dem Bau 1 / Mittel der Stofftextur (FigurBau.Material), die Textur zaehlt
+        // also im Mittel 1 (Falten und Naehte bleiben); vorher machte eine dunkle Textur (Schuhe) jede gewaehlte Farbe dunkler
         var f = st.Faktor * faktor;
         m.AlbedoColor = new Color(z.R * f * basis.R, z.G * f * basis.G, z.B * f * basis.B, basis.A);
         return m;
@@ -727,17 +751,26 @@ public sealed class Spielfigur
             m.AlbedoColor = new Color(Math.Min(2f, z.R / HaarMittel), Math.Min(2f, z.G / HaarMittel), Math.Min(2f, z.B / HaarMittel));
             return m;
         }
-        if ((name.Contains("_M_Pullover_", StringComparison.Ordinal) || name.Contains("_M_Oberteil_", StringComparison.Ordinal)) && mat.AlbedoTexture is { } tex)
+        if (IstAlltagOberteil(name) && mat.AlbedoTexture is { } tex)
         {
             var m = (StandardMaterial3D)mat.Duplicate();
             m.AlbedoTexture = GrauVon(tex);
             var z = Hex(oberteil);
-            var dunkler = mat.AlbedoColor.R;
-            m.AlbedoColor = new Color(z.R * dunkler, z.G * dunkler, z.B * dunkler);
+            // A 1.64.0 (Weisung P12-925 K1: was man waehlt, muss man sehen): die Grau-Textur hat das Mittel 200/255, die Farbe gleicht
+            // das aus; bis A 1.64.0 machte die Farbe des alten Materials (etwa 0,64) das Oberteil zusaetzlich dunkler
+            const float ausgleich = 255f / GrauMittel;
+            m.AlbedoColor = new Color(z.R * ausgleich, z.G * ausgleich, z.B * ausgleich);
             return m;
         }
         return null;
     }
+
+    /// <summary>Oberteil der Alltagskleidung (Farbe "oberteil" der Wahl).</summary>
+    private static bool IstAlltagOberteil(string name) =>
+        name.Contains("_M_Pullover_", StringComparison.Ordinal) || name.Contains("_M_Oberteil_", StringComparison.Ordinal);
+
+    /// <summary>Mittel der Grau-Textur (0..255); Platz nach oben fuer helle Falten.</summary>
+    private const float GrauMittel = 200f;
 
     /// <summary>Textur als Grauwerte, so dass das Mittel 1 ist (Falten und Naehte bleiben, die Farbe kommt vom Oberteil).</summary>
     private static ImageTexture GrauVon(Texture2D tex)
@@ -762,7 +795,7 @@ public sealed class Spielfigur
         for (var i = 0; i < n; i++)
         {
             var l = (0.299 * daten[i * 4]) + (0.587 * daten[(i * 4) + 1]) + (0.114 * daten[(i * 4) + 2]);
-            var v = (byte)Math.Clamp(Math.Round(l / mittel * 200.0), 0, 255);
+            var v = (byte)Math.Clamp(Math.Round(l / mittel * GrauMittel), 0, 255);
             daten[i * 4] = v;
             daten[(i * 4) + 1] = v;
             daten[(i * 4) + 2] = v;

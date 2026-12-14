@@ -207,8 +207,8 @@ public static class FigurSoll
 {
     public static IReadOnlySet<string> Sichtbar(string koerper, string kleidung) => (koerper, kleidung) switch
     {
-        ("mann", "peasant") or ("mann", "alltag") => new HashSet<string> { "hand", "unterarm" },
-        ("frau", "alltag") => new HashSet<string> { "hand" },
+        // A 1.64.0 (P12-918 Punkt 8): Frau Alltag mit Unterarm bis 6 cm in den Aermel (vorher nur die Hand: Luecke am Handgelenk)
+        ("mann", "peasant") or (_, "alltag") => new HashSet<string> { "hand", "unterarm" },
         (_, "ranger") or ("frau", "peasant") => new HashSet<string>(),
         // A 1.63.0 Kleidungswelle (KW, Haut-Regel FigurHautKw): bedeckte Haut bis 6 cm an freier Haut bleibt (HAUTRAND, eingezogen),
         // darum behalten Fuss (Hosensaum), Rumpf (Kragen), Unterarm (Manschette) und unter Rock/Kleid die Beine Haut-Ecken

@@ -151,7 +151,8 @@ public static class Outfits
 
     /// <summary>
     /// Was die Figur besitzt: zuerst alles ohne Kauf (getragen in einer Zeile profil_gesetzt, auch die Startkleidung), dann die
-    /// Kaeufe in ihrer Reihenfolge. Gleiches Modell mit gleichen Farben steht einmal da.
+    /// Kaeufe in ihrer Reihenfolge, dann die alten Einzelstuecke mit Form als Outfit in ihrer Farbe (P12-928, <see cref="AlteStuecke"/>).
+    /// Gleiches Modell mit gleichen Farben steht einmal da.
     /// </summary>
     public static List<Stueck> Besitz(Spielstand stand)
     {
@@ -166,7 +167,88 @@ public static class Outfits
                 liste.Add(new Stueck(modell, farben, kauf is null ? null : Py.Int(kauf["tag"])));
             }
         }
+        var koerper = Koerper(stand);
+        foreach (var (kennung, tag) in stand.Kleider)
+        {
+            if (AltesAlsOutfit(koerper, Py.Str(kennung), tag is null ? null : Py.Int(tag)) is { } alt && !liste.Any(x => x.Gleich(alt.Modell, alt.Farben)))
+            {
+                liste.Add(alt);
+            }
+        }
         return liste;
+    }
+
+    /// <summary>
+    /// A 1.64.0 (Weisung P12-928, Nico 14.12.2026 13:38: "Outfits + alte Stuecke als Outfit"; Zuordnung B2P-42b): die alten Einzelstuecke
+    /// mit vorhandener Form sind als Outfit in ihrer Farbe tragbar. Je Stueck das Modell fuer Mann und Frau (null = keine Form, Kleid
+    /// und Rock nur Frau), die Farbgruppe, die die alte Farbe bekommt, und die alte Farbe (wie geschaefte.json); die anderen Gruppen
+    /// haben die Vorwahl des Modells. Kopfbedeckungen, Event-Kleidung, Brillen und Taschen kommen erst in A 1.65.0.
+    /// </summary>
+    public static readonly IReadOnlyDictionary<string, (string? Mann, string? Frau, string Gruppe, string Farbe)> AlteStuecke =
+        new Dictionary<string, (string? Mann, string? Frau, string Gruppe, string Farbe)>(StringComparer.Ordinal)
+    {
+        ["shirt_weiss"] = ("alltag", "alltag", "oberteil", "#f1f5f9"),
+        ["shirt_schwarz"] = ("alltag", "alltag", "oberteil", "#1f2937"),
+        ["polo_blau"] = ("alltag", "alltag", "oberteil", "#2563eb"),
+        ["hemd_hellblau"] = ("hemd", "bluse_rock", "oberteil", "#93c5fd"),
+        ["pulli_rot"] = ("alltag", "alltag", "oberteil", "#dc2626"),
+        ["hoodie_grau"] = ("alltag", "alltag", "oberteil", "#6b7280"),
+        ["hoodie_gruen"] = ("alltag", "alltag", "oberteil", "#15803d"),
+        ["jeans_blau"] = ("hemd", "jacke", "hose", "#1e3a8a"),
+        ["jeans_schwarz"] = ("hemd", "jacke", "hose", "#111827"),
+        ["chino_beige"] = ("hemd", "jacke", "hose", "#c8b48a"),
+        ["stoffhose_grau"] = ("hemd", "jacke", "hose", "#6b7280"),
+        ["sneaker_weiss"] = ("hemd", "bluse_rock", "schuhe", "#f8fafc"),
+        ["sneaker_rot"] = ("hemd", "bluse_rock", "schuhe", "#ef4444"),
+        ["lederschuhe"] = ("hemd", "bluse_rock", "schuhe", "#6b3f1d"),
+        ["stiefel"] = ("hemd", "bluse_rock", "schuhe", "#1f1f1f"),
+        ["tshirt_kurz_gelb"] = ("alltag", "alltag", "oberteil", "#facc15"),
+        ["tshirt_kurz_rot"] = ("alltag", "alltag", "oberteil", "#ef4444"),
+        ["tshirt_kurz_blau"] = ("alltag", "alltag", "oberteil", "#3b82f6"),
+        ["tshirt_kurz_gruen"] = ("alltag", "alltag", "oberteil", "#22c55e"),
+        ["tshirt_kurz_rosa"] = ("alltag", "alltag", "oberteil", "#f9a8d4"),
+        ["hemd_lang_weiss"] = ("hemd", "bluse_rock", "oberteil", "#f8fafc"),
+        ["hemd_lang_hellblau"] = ("hemd", "bluse_rock", "oberteil", "#bfdbfe"),
+        ["hemd_lang_dunkelrot"] = ("hemd", "bluse_rock", "oberteil", "#991b1b"),
+        ["bluse_weiss"] = ("hemd", "bluse_rock", "oberteil", "#ffffff"),
+        ["bluse_rosa"] = ("hemd", "bluse_rock", "oberteil", "#fbcfe8"),
+        ["bluse_flieder"] = ("hemd", "bluse_rock", "oberteil", "#c4b5fd"),
+        ["kurze_hose_blau"] = ("hemd", "jacke", "hose", "#1d4ed8"),
+        ["kurze_hose_beige"] = ("hemd", "jacke", "hose", "#d6c7a1"),
+        ["kurze_hose_schwarz"] = ("hemd", "jacke", "hose", "#111827"),
+        ["kurze_hose_gruen"] = ("hemd", "jacke", "hose", "#4d7c0f"),
+        ["kurze_hose_rot"] = ("hemd", "jacke", "hose", "#b91c1c"),
+        ["kleid_rot"] = (null, "kleid", "oberteil", "#dc2626"),
+        ["kleid_blau"] = (null, "kleid", "oberteil", "#2563eb"),
+        ["kleid_schwarz"] = (null, "kleid", "oberteil", "#111827"),
+        ["kleid_gelb"] = (null, "kleid", "oberteil", "#eab308"),
+        ["kleid_gruen"] = (null, "kleid", "oberteil", "#16a34a"),
+        ["kleid_rosa"] = (null, "kleid", "oberteil", "#ec4899"),
+        ["rock_schwarz"] = (null, "bluse_rock", "hose", "#111827"),
+        ["rock_blau"] = (null, "bluse_rock", "hose", "#1e3a8a"),
+        ["rock_rot"] = (null, "bluse_rock", "hose", "#b91c1c"),
+        ["rock_grau"] = (null, "bluse_rock", "hose", "#6b7280"),
+        ["rock_beige"] = (null, "bluse_rock", "hose", "#c8b48a"),
+        ["jacke_schwarz"] = ("jacke", "jacke", "oberteil", "#1f2937"),
+        ["jacke_blau"] = ("jacke", "jacke", "oberteil", "#1e40af"),
+        ["jacke_rot"] = ("jacke", "jacke", "oberteil", "#b91c1c"),
+        ["jacke_gruen"] = ("jacke", "jacke", "oberteil", "#3f6212"),
+        ["jacke_braun"] = ("jacke", "jacke", "oberteil", "#7c4a21"),
+        ["mantel_beige"] = ("jacke", "jacke", "oberteil", "#c8b48a"),
+        ["mantel_grau"] = ("jacke", "jacke", "oberteil", "#4b5563"),
+        ["mantel_schwarz"] = ("jacke", "jacke", "oberteil", "#111827"),
+        ["mantel_dunkelblau"] = ("jacke", "jacke", "oberteil", "#1e3a8a"),
+        ["mantel_braun"] = ("jacke", "jacke", "oberteil", "#78350f"),
+    };
+
+    /// <summary>Ein altes Einzelstueck als Outfit des Koerpers (null = ohne Form fuer diesen Koerper).</summary>
+    public static Stueck? AltesAlsOutfit(string koerper, string kennung, long? tag)
+    {
+        if (!AlteStuecke.TryGetValue(kennung, out var z)) { return null; }
+        if ((koerper == "frau" ? z.Frau : z.Mann) is not { } id || Finden(koerper, id) is not { } m) { return null; }
+        var farben = VorwahlFarben(m);
+        Py.Setzen(farben, z.Gruppe, z.Farbe);
+        return new Stueck(id, farben, tag);
     }
 
     /// <summary>Koerper der Figur ("mann", "frau" oder "offen").</summary>

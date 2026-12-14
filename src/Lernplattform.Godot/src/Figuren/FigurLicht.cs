@@ -11,7 +11,26 @@ namespace Lernplattform.GodotSpiel.Figuren;
 /// </summary>
 public static class FigurLicht
 {
-    private const string Code = """
+    /// <summary>
+    /// A 1.64.0 (Weisung P12-925 K1: "Weiss muss weiss aussehen, gelb gelb"; gemessen T-Shirt weiss #F1F5F9 -> #58595A; Weisung P12-929,
+    /// Nico 14.12.2026 13:44: "jede Hautfarbe, Haarfarbe, Kleidungsfarbe soll so aussehen wie gewaehlt", also auch Haut und Haar): die Figur
+    /// bekam das Licht der Flaechen der Stadt, Farbe mal (0,48 + 0,52 * Licht) mal uHell (0,72 = Abdunkeln der Stadt, Variante V1).
+    /// Von vorn (Licht 0,44) blieb so von Weiss nur 0,71 * 0,72 = 0,51, im Schatten 0,35. Jetzt: Licht der Figur = Grund + Schraeg *
+    /// Licht (hoechstens 1), mal uHell / Dunkel (das Abdunkeln der Stadt gilt nicht fuer die Figur, Nacht und Farbton der Uhr bleiben),
+    /// zusammen hoechstens 1. Von vorn 0,91, im Schatten 0,78, von oben 1.
+    /// </summary>
+    public const float Grund = 0.78f, Schraeg = 0.30f, Dunkel = 0.72f;
+
+    /// <summary>Lichtrichtung der Figur (wie die Stadt, schraeg oben).</summary>
+    public static readonly Vector3 Richtung = new Vector3(0.35f, 0.85f, 0.45f).Normalized();
+
+    /// <summary>Faktor des Lichts auf eine Farbe (wie der Shader): d = Licht auf die Flaeche (0..1), hell = uHell.</summary>
+    public static float Faktor(float d, float hell) => Math.Min(Math.Min(1f, Grund + (Schraeg * d)) * hell / Dunkel, 1f);
+
+    /// <summary>Alte Rechnung bis A 1.64.0 (Gegenprobe der Farbpruefung): (0,48 + 0,52 d) * uHell.</summary>
+    public static float FaktorAlt(float d, float hell) => (0.48f + (0.52f * d)) * hell;
+
+    private static readonly string Code = """
         // A 1.62.0: Licht der Spielfigur wie die Flaechen der Stadt (StadtFlaeche.Shader, Rechnung in Bildschirmfarben, dann linear)
         shader_type spatial;
         render_mode unshaded, cull_disabled, fog_disabled, depth_draw_opaque;
@@ -46,7 +65,7 @@ public static class FigurLicht
             if (!FRONT_FACING) { nn = -nn; }
             vec3 licht = normalize(vec3(0.35, 0.85, 0.45));
             float d = max(dot(nn, licht), 0.0);
-            vec3 aus = farbe * (0.48 + 0.52 * d) * uHell * vec3(uTonR, uTonG, uTonB);
+            vec3 aus = farbe * min(min(1.0, FIGUR_GRUND + FIGUR_SCHRAEG * d) * uHell / FIGUR_DUNKEL, 1.0) * vec3(uTonR, uTonG, uTonB);
             vec3 vomAuge = vWelt - CAMERA_POSITION_WORLD;
             float weit2 = dot(vomAuge, vomAuge);
             if (uDunst > 0.0 && weit2 > uDunstVon * uDunstVon) {
@@ -54,7 +73,10 @@ public static class FigurLicht
             }
             ALBEDO = farbeLinear(aus);
         }
-        """;
+        """.Replace("FIGUR_GRUND", Zahl(Grund), StringComparison.Ordinal).Replace("FIGUR_SCHRAEG", Zahl(Schraeg), StringComparison.Ordinal)
+        .Replace("FIGUR_DUNKEL", Zahl(Dunkel), StringComparison.Ordinal);
+
+    private static string Zahl(float x) => x.ToString("0.0###", System.Globalization.CultureInfo.InvariantCulture);
 
     /// <summary>
     /// E3 (Leute, <see cref="FigurZusammen"/>): dieselbe Rechnung fuer ein zusammengelegtes Netz. Die Textur liegt in einer Kachel des

@@ -156,6 +156,56 @@ public class SpielOutfitsTests
         Assert.Equal(zeilen, spiel.Stand.Verlauf.Count);
     }
 
+    /// <summary>
+    /// Weisung P12-928 (Nico 14.12.2026 13:38 "Outfits + alte Stuecke als Outfit", Zuordnung B2P-42b): die 52 alten Stuecke mit Form
+    /// gibt es im Laden (geschaefte.json) mit derselben Farbe; jedes Ziel-Modell und jede Gruppe gibt es; Kleid und Rock nur Frau;
+    /// gekauft (alter Weg) haengt das Stueck als Outfit in seiner Farbe im Besitz und laesst sich am Schrank anziehen.
+    /// Gegenproben: Stueck ohne Form (Kappe, Brille) und Rock beim Mann sind kein Outfit; ohne Kauf nicht im Besitz.
+    /// </summary>
+    [Fact]
+    public void AlteStuecke_AlsOutfit_InIhrerFarbe()
+    {
+        var daten = SpielGeschaefteTests.Daten.Value;
+        Assert.Equal(52, Outfits.AlteStuecke.Count);
+        foreach (var (kennung, z) in Outfits.AlteStuecke)
+        {
+            var alt = Kleidung.Finden(daten, kennung);
+            Assert.True(alt is not null, kennung);
+            Assert.Equal(alt!.Farbe.ToLowerInvariant(), z.Farbe);
+            foreach (var (koerper, id) in new[] { ("mann", z.Mann), ("frau", z.Frau) })
+            {
+                var st = Outfits.AltesAlsOutfit(koerper, kennung, null);
+                if (id is null) { Assert.Null(st); continue; }
+                var m = Outfits.Finden(koerper, id);
+                Assert.True(m is not null, $"{kennung} {koerper} {id}");
+                Assert.Contains(m!.Gruppen, g => g.Gruppe == z.Gruppe);
+                Assert.Equal(z.Farbe, st!.Farben[z.Gruppe]);
+                Assert.Equal(id, st.Modell);
+            }
+        }
+        Assert.All(Outfits.AlteStuecke.Where(x => x.Key.StartsWith("kleid_", StringComparison.Ordinal) || x.Key.StartsWith("rock_", StringComparison.Ordinal)), x => Assert.Null(x.Value.Mann));
+        // Gegenproben: ohne Form kein Outfit
+        Assert.Null(Outfits.AltesAlsOutfit("mann", "kappe_rot", null));
+        Assert.Null(Outfits.AltesAlsOutfit("frau", "brille_schwarz", null));
+        Assert.Null(Outfits.AltesAlsOutfit("mann", "rock_blau", null));
+
+        var stadt = NeueStadt();
+        var spiel = NeuesSpiel(koerper: "frau");
+        InsKaufhaus(stadt, spiel);
+        var schrank = Moebel(spiel, "kleiderschrank_mittel");
+        Aufstellen(spiel, schrank);
+        var erwartet = Outfits.AltesAlsOutfit("frau", "rock_blau", null)!;
+        Assert.DoesNotContain(Outfits.Besitz(spiel.Stand), s => s.Gleich(erwartet.Modell, erwartet.Farben));
+        Assert.Equal(Outfits.NichtImBesitz, Assert.Throws<SpielFehler>(() => spiel.OutfitAnziehen(erwartet.Modell, erwartet.Farben)).Message);
+        spiel.KleidungKaufenMitPlatz(new Geschaefte(Inhalt, daten), stadt, Kleidung.Laden, "rock_blau");
+        Assert.Contains(Outfits.Besitz(spiel.Stand), s => s.Gleich("bluse_rock", erwartet.Farben) && s.Tag == spiel.Stand.Tag);
+        Assert.Equal("#1e3a8a", erwartet.Farben["hose"]);
+        spiel.OutfitAnziehen("bluse_rock", erwartet.Farben);
+        var aussehen = Aussehen.Normalisieren(spiel.Stand.Profil!["aussehen"]);
+        Assert.Equal("bluse_rock", Aussehen.Wert(aussehen, "kleidung"));
+        Assert.True(Py.Gleich(erwartet.Farben, aussehen[Outfits.FarbenTeil]));
+    }
+
     [Fact]
     public void Anziehen_NurBesitz_AmSchrank_KeineFarbwahlAmSchrank()
     {
