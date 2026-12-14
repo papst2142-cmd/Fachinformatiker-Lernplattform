@@ -143,7 +143,13 @@ public sealed class FigurBau
             else { (haut, sichtbar, jeGruppe) = HautSchnitt(sk, koerper, outfit, bed); }
             haut = ArmBewegt(s, sk, haut, koerper.Skin, outfit, kleidung);
             LoecherSchliessen(outfit, haut, kleidung);
-            if (FigurTabelle.IstKw(kleidung)) { InnenVerdeckt(outfit, kleidung); }
+            if (FigurTabelle.IstKw(kleidung))
+            {
+                InnenVerdeckt(outfit, kleidung);
+                // Fund volle Figurpruefung 14.12.: der Schnitt verdeckter Dreiecke (Hemd, Top, Radlerhose) laesst einen Treppen-Rand
+                // (Saum-Zacken bis 17 mm); er wird wie jeder Saum geglaettet
+                SaumGlaetten(outfit, kleidung);
+            }
             teile.Add(($"Haut_{kleidung}", haut, koerper.Skin));
             Melde($"  haut {kleidung} dreiecke {FigurNetz.Dreiecke(koerper.Mesh)} -> {FigurNetz.Dreiecke(haut)} weniger-als-halb-bedeckt={string.Join(",", sichtbar)} dreiecke-je-gruppe {jeGruppe} kopfbedeckung={(bed.Count == 0 ? "-" : string.Join(",", bed.Select(x => x.Name)))}");
             var kt = outfit.Select(m => (m.Name.ToString(), m.Mesh, m.Skin)).ToList();
@@ -243,8 +249,9 @@ public sealed class FigurBau
     // der Hose (Randschleifen unter KnoechelHoehe) endet in der Quelle ueber dem Schuh. Jede Saum-Ecke, die hoeher liegt als der Schuh
     // darunter (hoechste Ecke des Schuhs, waagerecht hoechstens SchuhSuche entfernt) minus SchuhUeberlapp,
     // kommt auf diese Hoehe: die Hose steckt im Schuh, dazwischen ist keine Haut mehr zu sehen. Reicht die Hose schon in den Schuh,
-    // bleibt sie, wie sie ist.
-    public const float KnoechelHoehe = 0.25f, SchuhSuche = 0.06f, SchuhUeberlapp = 0.03f;
+    // bleibt sie, wie sie ist. SchuhSuche 2,5 cm (vorher 6 cm, Fund 14.12.: beim flachen Schuh des Hosenanzugs sah der vordere Saum
+    // die hohe Ferse und blieb ueber dem niedrigen Rand vorn, dort war der Fussruecken zu sehen).
+    public const float KnoechelHoehe = 0.25f, SchuhSuche = 0.025f, SchuhUeberlapp = 0.03f;
 
     // Teil-Name <Koerper>_<Outfit>_<Teil>: nur das Teil zaehlt (sonst war im "Hosenanzug" jedes Teil, auch der Schuh, eine Hose)
     private static string[] TeilWorte(string name) => [.. name.Split('_').Skip(2)];
