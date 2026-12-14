@@ -148,7 +148,9 @@ public sealed partial class Tafel
             var an = st.Modell == traegt && Py.Gleich(st.Farben, traegtFarben);
             var stueck = st;
             Control rechts = an ? T(Outfits.Getragen, 12, "accent", true) : Knopf(Outfits.KnopfAnziehen, () => OutfitAnziehen(stueck), "ghost", 36);
-            zeilen.Add(Flaeche(Zeile(Stapel(2, [T(m.Name, 14, "text", true), .. farben]), rechts), "card_alt", an ? "accent" : "border", innen: new Thickness(12, 8)));
+            // A 1.64.0 (Fund Bilder-Thread 14.12.): ein altes Einzelstueck steht mit seinem Namen da, nicht nur als Outfit
+            var titel = st.AltName is { } alt ? $"{alt} ({m.Name})" : m.Name;
+            zeilen.Add(Flaeche(Zeile(Stapel(2, [T(titel, 14, "text", true), .. farben]), rechts), "card_alt", an ? "accent" : "border", innen: new Thickness(12, 8)));
         }
         return Karte(Outfits.SchrankUeberschrift, zeilen, "pink");
     }

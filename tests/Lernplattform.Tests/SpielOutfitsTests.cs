@@ -172,6 +172,8 @@ public class SpielOutfitsTests
             var alt = Kleidung.Finden(daten, kennung);
             Assert.True(alt is not null, kennung);
             Assert.Equal(alt!.Farbe.ToLowerInvariant(), z.Farbe);
+            // Schrank: Name des alten Stuecks wie im Kaufhaus (Fund 14.12.)
+            Assert.Equal(alt.Name, Outfits.AlteNamen[kennung]);
             foreach (var (koerper, id) in new[] { ("mann", z.Mann), ("frau", z.Frau) })
             {
                 var st = Outfits.AltesAlsOutfit(koerper, kennung, null);
@@ -184,6 +186,14 @@ public class SpielOutfitsTests
             }
         }
         Assert.All(Outfits.AlteStuecke.Where(x => x.Key.StartsWith("kleid_", StringComparison.Ordinal) || x.Key.StartsWith("rock_", StringComparison.Ordinal)), x => Assert.Null(x.Value.Mann));
+        Assert.Equal("T-Shirt kurzarm blau", Outfits.AltesAlsOutfit("mann", "tshirt_kurz_blau", null)!.AltName);
+        Assert.Null(new Outfits.Stueck("alltag", new PyObjekt(), null).AltName);
+        // Farbnamen im Schrank passen zum Farbfeld (Fund 14.12.: Blau hiess "Cyan", Gruen "Jeansblau", Anthrazit "Dunkelgruen")
+        Assert.Equal("Blau", Outfits.FarbName("#3b82f6"));
+        Assert.Equal("Grün", Outfits.FarbName("#22c55e"));
+        Assert.Equal("Anthrazit", Outfits.FarbName("#3a3f47"));
+        Assert.Equal("Cyan", Outfits.FarbName("#22d3ee"));
+        Assert.All(Outfits.Vorwahl, v => Assert.Equal(v.Name, Outfits.FarbName(v.Hex)));
         // Gegenproben: ohne Form kein Outfit
         Assert.Null(Outfits.AltesAlsOutfit("mann", "kappe_rot", null));
         Assert.Null(Outfits.AltesAlsOutfit("frau", "brille_schwarz", null));
