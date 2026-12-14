@@ -69,6 +69,10 @@ public partial class Haupt
 
     partial void BewegtLeuteWeg();
 
+    /// <summary>Teile von <see cref="BewegtSchritt"/> (Verkehr, Bus, Zug, Leute), je Bild einer gebaut; <see cref="_bewegtAufbau"/> zaehlt.</summary>
+    private const int BewegtTeile = 4;
+    private int _bewegtAufbau = BewegtTeile;
+
     /// <summary>Je Bild (aus <see cref="SpielHakenTakt"/>): rechnen, dann zeichnen die Teile.</summary>
     private void BewegtSchritt(double dt)
     {
@@ -84,10 +88,21 @@ public partial class Haupt
             _lichtUhr = new LichtUhr(spiel);
             _bewegtZeit = 0;
             _lichtZuletzt = default;
-            BewegtVerkehrNeu(_bewegt);
-            BewegtBusNeu(_bewegt);
-            BewegtZugNeu(_bewegt);
-            BewegtLeuteNeu(_bewegt);
+            _bewegtAufbau = 0;
+        }
+        // A 1.64.0 (Weisung P12-913 Punkt 2b / P12-915 Punkt 2, S24: ein Bild mit 1 054 ms Logik und 50 MB nach dem Spielstart): die
+        // vier Teile bauten alle im ersten Bild des Spiels (lokal gemessen Takt 84 ms/3,4 MB, Verkehr 22 ms/4,0 MB, Zug 103 ms/25,6 MB,
+        // Leute 242 ms/5,9 MB). Jetzt ein Teil je Bild (die Leute-Netze dazu schon beim Laden, LeuteVorwaermen); jeder Teil zeichnet erst,
+        // wenn er gebaut ist (die Zeichnen-Teile pruefen das selbst).
+        if (_bewegtAufbau < BewegtTeile)
+        {
+            switch (_bewegtAufbau++)
+            {
+                case 0: BewegtVerkehrNeu(_bewegt); break;
+                case 1: BewegtBusNeu(_bewegt); break;
+                case 2: BewegtZugNeu(_bewegt); break;
+                default: BewegtLeuteNeu(_bewegt); break;
+            }
         }
         _bewegt.Weiter(dt, spiel.FigurX, spiel.FigurZ, !spiel.ImInnenraum);
         BewegtVerkehrZeichnen(_bewegt);

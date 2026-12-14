@@ -45,9 +45,9 @@ public partial class Haupt
         var (draussen, zahl) = MessLeute[nr];
         if (draussen)
         {
-            var (haut, haar, oben) = Spielfigur.WartendFarben();
             for (var k = 0; k < 2; k++)
             {
+                var (haut, haar, oben) = Spielfigur.WartendFarben(WartendKoerper[k]);
                 var (netz, atlas) = WartendNetz(WartendKoerper[k]);
                 var mat = FigurLicht.WartendMaterial(atlas, haut, haar, oben);
                 var mm = new MultiMesh { TransformFormat = MultiMesh.TransformFormatEnum.Transform3D, UseCustomData = true, UseColors = true, Mesh = netz, InstanceCount = zahl };

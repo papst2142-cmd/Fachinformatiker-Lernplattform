@@ -184,9 +184,9 @@ public static class FigurLeuteFarbPruefung
             finally { sf.Knoten.Free(); }
         }
         // Wartende: ein Ruhe-Netz je Koerper, die Farbe der Wahl je Stueck (uHaut/uHaar/uOben)
-        var (hautW, haarW, obenW) = Spielfigur.WartendFarben();
         foreach (var k in new[] { "mann", "frau" })
         {
+            var (hautW, haarW, obenW) = Spielfigur.WartendFarben(k);
             var (netz, atlas) = Haupt.WartendNetz(k);
             var grund = Person(k, "alltag", "mittel", "braun", "gruen", "keiner", k == "frau" ? "zopf" : "kurz");
             var bezug = Bezug(grund);

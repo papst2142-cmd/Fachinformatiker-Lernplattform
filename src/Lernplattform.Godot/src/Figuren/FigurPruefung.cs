@@ -123,6 +123,8 @@ public static class FigurPruefung
         // A 1.64.0 (Weisung P12-929 Nachtrag: "Gilt fuer Spielfigur und Leute in der Stadt"): Leute (zusammengelegtes Netz, nah und fern) und
         // Wartende zeigen die gewaehlte Haut-, Haar-, Bart- und Kleidungsfarbe, Gegenprobe Licht bis A 1.64.0
         sb.Append(",\n\"leute_farbe\":[\n").Append(FigurLeuteFarbPruefung.Bericht(rot)).Append(']');
+        // A 1.64.0 (Weisung P12-917 Punkt 6): ein Hautton fuer Gesicht, Hals und Haende, Gegenprobe Textur der Quelle
+        sb.Append(",\n\"hautton\":[\n").Append(FigurHautTon.Bericht(rot)).Append(']');
         // A 1.64.0 (Weisung P12-925 K3): kein Unterteil sticht mitten im Oberteil durch, alle Bewegungen, Gegenprobe Stueck im Stoff
         sb.Append(",\n\"oberteil\":[\n").Append(FigurOberteilPruefung.Bericht(wurzel, ap, rot)).Append(']');
         // A 1.64.0 (Weisung P12-925 K2): Radlerhose unter Rock und Kleid im Stehen und Gehen nie zu sehen, Gegenprobe gesetzter Strahl
@@ -131,6 +133,9 @@ public static class FigurPruefung
         sb.Append(",\n\"saum\":[\n").Append(FigurSaumPruefung.Bericht(wurzel, ap, rot)).Append(']');
         // A 1.64.0 (Weisung P12-927 F-03/04): keine Haut zwischen Hosensaum und Schuh, alle Kleidungen mit langer Hose und Bewegungen
         sb.Append(",\n\"knoechel\":[\n").Append(FigurKnoechelPruefung.Bericht(wurzel, ap, rot)).Append(']');
+        // A 1.64.0 (Weisung P12-918 Punkt 8): zwischen Hand und Buendchen kein Loch (kein Hintergrund, keine Hose), alle Kleidungen und
+        // Bewegungen, Gegenprobe ohne Unterarm-Haut (Stand bis A 1.63.0)
+        sb.Append(",\n\"hand_luecke\":[\n").Append(FigurHandLueckePruefung.Bericht(wurzel, ap, rot)).Append(']');
         // P12-885 (Nico B2P-34a F2 = a): Durchstich Arm: die Haut des Unterarms reicht 6 cm in den Aermel; in keiner Bewegung
         // und keinem Bild (30 je s) liegt eine Haut-Ecke mehr als 2 mm ausserhalb des Aermels (je Figur mit freiem Unterarm, FigurAermel)
         sb.Append(",\n\"durchstich_arm\":[");
