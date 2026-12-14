@@ -113,7 +113,12 @@ public static class FigurWahl
 {
     public static string Koerper(PyObjekt? aussehen) => Aussehen.Wert(Aussehen.Normalisieren(aussehen), "koerper") == "frau" ? "frau" : "mann";
 
-    public static string Kleidung(PyObjekt? aussehen) => Aussehen.Wert(Aussehen.Normalisieren(aussehen), "kleidung");
+    /// <remarks>A 1.64.0: ein Outfit, das es fuer diesen Koerper nicht gibt (nur bei kaputten Daten), zeigt Alltag.</remarks>
+    public static string Kleidung(PyObjekt? aussehen)
+    {
+        var kl = Aussehen.Wert(Aussehen.Normalisieren(aussehen), "kleidung");
+        return FigurTabelle.KleidungenVon(Koerper(aussehen)).Contains(kl) ? kl : "alltag";
+    }
 
     public static string? Frisur(PyObjekt? aussehen) => FigurTabelle.FrisurZu(Aussehen.Wert(Aussehen.Normalisieren(aussehen), "frisur"));
 

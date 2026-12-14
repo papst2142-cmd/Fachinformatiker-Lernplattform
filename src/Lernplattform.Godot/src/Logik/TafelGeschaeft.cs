@@ -44,7 +44,8 @@ public sealed partial class Tafel
         // Sammelliste 381: das Geld steht fest in der Kopfzeile (SpielTafel.GeldFund)
         if (laden == Kleidung.Laden)
         {
-            yield return KleidungKarte(stand, g);
+            // A 1.64.0 (Kurzplan B2P-42): Outfits mit Farbwahl (TafelOutfits.cs)
+            foreach (var k in OutfitKarten(stand)) { yield return k; }
             yield break;
         }
         // Welle A 1.38.0 (Nico 3a): zur Festzeit oben eine eigene Karte mit der Fest-Deko

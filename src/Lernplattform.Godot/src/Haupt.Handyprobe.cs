@@ -33,6 +33,14 @@ public partial class Haupt
         {
             // Stadt und Bedienung stehen lassen
             if (_hpBild < 120 || _kern?.Spiel is not { } s0 || _hudWurzel is null) { if (_hpBild > 3000) { SpieltestEnde("FEHLER Handy-Probe: kein Handy nach 3000 Bildern"); } return; }
+            if (_dialogEbene is { } d && GodotObject.IsInstanceValid(d))
+            {
+                // offener Dialog (deckt das Handy ab): Text melden und schliessen
+                GD.Print("HANDYPROBE Dialog offen: " + string.Join(" | ", Nachfahren(d).OfType<Label>().Select(l => l.Text)));
+                d.QueueFree();
+                _dialogEbene = null;
+                return;
+            }
             Input.EmulateTouchFromMouse = true;
             _hpReiter = 0;
             HudHandyZeigen(ReiterListe()[0]);
@@ -82,6 +90,7 @@ public partial class Haupt
         var max = Math.Max(0, (int)(leiste.MaxValue - leiste.Page));
         var rand = rolle.GetGlobalRect();
         var nichtGerollt = 0;
+        Maus(vp, rand.GetCenter(), false, Vector2.Zero);
         foreach (var lage in new[] { 0, max / 2, max }.Distinct())
         {
             rolle.ScrollVertical = lage;
@@ -155,8 +164,8 @@ public partial class Haupt
     }
 
     private static void Maus(Viewport vp, Vector2 p, bool gedrueckt, Vector2 relativ) =>
-        vp.PushInput(new InputEventMouseMotion { Position = p, GlobalPosition = p, Relative = relativ, ButtonMask = gedrueckt ? MouseButtonMask.Left : 0 });
+        vp.PushInput(new InputEventMouseMotion { Position = p, GlobalPosition = p, Relative = relativ, ButtonMask = gedrueckt ? MouseButtonMask.Left : 0 }, true);
 
     private static void Knopf(Viewport vp, Vector2 p, bool gedrueckt) =>
-        vp.PushInput(new InputEventMouseButton { Position = p, GlobalPosition = p, ButtonIndex = MouseButton.Left, Pressed = gedrueckt, ButtonMask = gedrueckt ? MouseButtonMask.Left : 0 });
+        vp.PushInput(new InputEventMouseButton { Position = p, GlobalPosition = p, ButtonIndex = MouseButton.Left, Pressed = gedrueckt, ButtonMask = gedrueckt ? MouseButtonMask.Left : 0 }, true);
 }

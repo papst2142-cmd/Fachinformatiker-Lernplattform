@@ -276,6 +276,11 @@ public sealed partial class Tafel
         foreach (var (teil, beschriftung) in namen)
         {
             var wahl = Aussehen.WahlFuer(teil);
+            // A 1.64.0 (P12-879): am Schrank keine Farb- und Kleidungswahl; Kleidung aus dem Besitz in „Deine Kleidung“
+            if (schrank && Charakter.SchrankFest.Contains(teil))
+            {
+                continue;
+            }
             if (schrank && Charakter.GesperrteTeile.Contains(teil))
             {
                 // gesperrt: nur der heutige Wert als Text (nicht bedienbar), unter der Haarfarbe der Satz zum Friseur
@@ -324,6 +329,10 @@ public sealed partial class Tafel
             yield return Karte(Charakter.HinweisTitel, [T(Charakter.HinweisAnlegen, 14, "text")], "orange");
         }
         yield return Karte(schrank ? Charakter.Ueberschrift : "Deine Spielfigur", teile, "accent");
+        if (schrank)
+        {
+            yield return OutfitSchrankKarte(stand);
+        }
         if (schrank && stand.Kleider.Count > 0 && _s.Geschaefte is { } g)
         {
             yield return KleidungTragenKarte(stand, g);

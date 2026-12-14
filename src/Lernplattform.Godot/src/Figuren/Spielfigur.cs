@@ -646,6 +646,12 @@ public sealed class Spielfigur
     private void Einfaerben(PyObjekt? aussehen)
     {
         var (oberteil, haut, haar) = FigurAnlageFarben.Kapsel(aussehen);
+        // A 1.64.0 (Kurzplan B2P-42, P12-919): Farben des gekauften Outfits je Gruppe (fehlt eine: Vorwahl des Modells);
+        // beim Alltag ersetzt die Farbe "oberteil" die Oberteil-Farbe der Anlage
+        var (modell, farben) = Outfits.Traegt(Aussehen.Normalisieren(aussehen));
+        var vorwahl = Outfits.Finden(_m.Koerper, modell) is { } om ? Outfits.VorwahlFarben(om) : new PyObjekt();
+        string? Gruppe(string g) => farben[g] as string ?? vorwahl[g] as string;
+        if (modell == "alltag" && farben["oberteil"] is string eigen) { oberteil = eigen; }
         var neu = new Dictionary<Material, Material>();
         foreach (var mi in _m.Haut.Concat(_m.Kleidung).Concat(_m.Haar))
         {
@@ -655,7 +661,7 @@ public sealed class Spielfigur
                 if (!neu.TryGetValue(mat, out var ersatz))
                 {
                     // eingefaerbt, dann mit dem Licht der Stadt (FigurLicht): ein Standardmaterial bliebe im Spiel schwarz
-                    var licht = FigurLicht.Aus(Ersatz(mat, oberteil, haut, haar) ?? mat);
+                    var licht = FigurLicht.Aus(KwErsatz(mat, _m.Koerper, modell, Gruppe) ?? Ersatz(mat, oberteil, haut, haar) ?? mat);
                     Materialien.Add(licht);
                     ersatz = licht;
                     neu[mat] = ersatz;
@@ -670,6 +676,39 @@ public sealed class Spielfigur
 
     /// <summary>Mittlerer Grauwert der Haar-Texturen (143/144/141 bzw. 140/141/137).</summary>
     private const float HaarMittel = 141f / 255f;
+
+    /// <summary>
+    /// A 1.64.0: Material der Kleidungswelle (<c>&lt;koerper&gt;_KW_&lt;schluessel&gt;[_xNNN]__&lt;teil&gt;</c>, farbneutral) in der Farbe seiner
+    /// Gruppe mal Faktor (<see cref="Outfits.Stoff"/>, dazu NNN/100 aus dem Namen); feste Farben bleiben fest. Sonst null.
+    /// </summary>
+    private static StandardMaterial3D? KwErsatz(StandardMaterial3D mat, string koerper, string modell, Func<string, string?> gruppe)
+    {
+        var name = mat.ResourceName;
+        var i = name.IndexOf("_KW_", StringComparison.Ordinal);
+        if (i < 0) { return null; }
+        var rest = name[(i + 4)..];
+        var ende = rest.IndexOf("__", StringComparison.Ordinal);
+        var schluessel = ende >= 0 ? rest[..ende] : rest;
+        var faktor = 1f;
+        var x = schluessel.LastIndexOf("_x", StringComparison.Ordinal);
+        if (x > 0 && int.TryParse(schluessel[(x + 2)..], System.Globalization.NumberStyles.None, System.Globalization.CultureInfo.InvariantCulture, out var nnn))
+        {
+            faktor = nnn / 100f;
+            schluessel = schluessel[..x];
+        }
+        if (Outfits.Stoff(koerper, modell, schluessel) is not { } st) { return null; }
+        var m = (StandardMaterial3D)mat.Duplicate();
+        var basis = mat.AlbedoColor;
+        if (st.Gruppe == "fest")
+        {
+            m.AlbedoColor = new Color(st.Fest.R * basis.R, st.Fest.G * basis.G, st.Fest.B * basis.B, basis.A);
+            return m;
+        }
+        var z = gruppe(st.Gruppe) is { } hex ? Hex(hex) : new Color(0.55f, 0.55f, 0.55f);
+        var f = st.Faktor * faktor;
+        m.AlbedoColor = new Color(z.R * f * basis.R, z.G * f * basis.G, z.B * f * basis.B, basis.A);
+        return m;
+    }
 
     private static StandardMaterial3D? Ersatz(StandardMaterial3D mat, string oberteil, string haut, string haar)
     {

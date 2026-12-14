@@ -285,7 +285,6 @@ public class SpielCharakterTests
     {
         var spiel = NeuesSpiel();
         var neu = (PyObjekt)Py.Kopie(Figur)!;
-        Py.Setzen(neu, "oberteil", "pink");
         // ohne Schrank, und auch mit Schrank im Karton: abgelehnt
         Assert.Equal(Charakter.KeinSchrankAufgestellt, Assert.Throws<SpielFehler>(() => spiel.AmSchrank("Nico", neu)).Message);
         var stueck = Kaufen(spiel, "kleiderschrank_klein");
@@ -302,7 +301,16 @@ public class SpielCharakterTests
             Assert.Equal(zeilen, spiel.Stand.Verlauf.Count);
             Assert.NotEmpty(SpielAktionen.Profil(spiel.Stand, "Nico", falsch, null));
         }
-        // erlaubt: Name, Oberteil, Accessoire, Kreis; eine Zeile profil_gesetzt, kein zweiter Schwierigkeitsgrad
+        // A 1.64.0 (Weisung P12-879): Kleidung und ihre Farbe waehlt man im Kaufhaus, der Schrank sammelt nur (Oberteil-Farbe hier gesperrt)
+        foreach (var (teil, wert) in new[] { ("oberteil", "pink"), ("kleidung", "anzug") })
+        {
+            var falsch = (PyObjekt)Py.Kopie(neu)!;
+            Py.Setzen(falsch, teil, wert);
+            var zeilen = spiel.Stand.Verlauf.Count;
+            Assert.Equal(Outfits.KeineFarbeAmSchrank, Assert.Throws<SpielFehler>(() => spiel.AmSchrank("Nico", falsch)).Message);
+            Assert.Equal(zeilen, spiel.Stand.Verlauf.Count);
+        }
+        // erlaubt: Name, Accessoire, Kreis; eine Zeile profil_gesetzt, kein zweiter Schwierigkeitsgrad
         Py.Setzen(neu, "extra", "headset");
         Py.Setzen(neu, "kreis", "pink");
         var vorher = spiel.Stand.Verlauf.Count;
@@ -310,7 +318,8 @@ public class SpielCharakterTests
         Assert.Equal(vorher + 1, spiel.Stand.Verlauf.Count);
         Assert.Equal(Ereignisse.Profil, spiel.Stand.Verlauf[^1].Art);
         Assert.Equal("Niko", spiel.Stand.Profil!["name"]);
-        Assert.Equal("pink", SpielDaten.Objekt(spiel.Stand.Profil["aussehen"])["oberteil"]);
+        Assert.Equal("pink", SpielDaten.Objekt(spiel.Stand.Profil["aussehen"])["kreis"]);
+        Assert.Equal(SpielDaten.Objekt(Figur)["oberteil"], SpielDaten.Objekt(spiel.Stand.Profil["aussehen"])["oberteil"]);
         Assert.Equal("mittel", SpielDaten.Objekt(spiel.Stand.Profil["aussehen"])["haut"]);
         Assert.Equal("Bitte gib deiner Spielfigur einen Namen.", Assert.Throws<SpielFehler>(() => spiel.AmSchrank("  ", neu)).Message);
         // ohne Figur geht es nicht

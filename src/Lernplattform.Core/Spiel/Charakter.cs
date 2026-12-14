@@ -122,6 +122,9 @@ public static class Charakter
     /// </summary>
     public static readonly IReadOnlyList<string> GesperrteTeile = ["koerper", "haut", "frisur", "haarfarbe", Haarfarben.Teil, "bart"];
 
+    /// <summary>A 1.64.0 (P12-879): Teile, die der Schrank nicht frei aendert (Kleidung nur aus dem Besitz, keine Farbwahl).</summary>
+    public static readonly IReadOnlyList<string> SchrankFest = ["kleidung", "oberteil", Aussehen.KleidungsfarbenTeil];
+
     /// <summary>Ist <paramref name="wert"/> ein gueltiger Wert fuer "plaetze" (ganze Zahl &gt; 0 oder "unbegrenzt")?</summary>
     public static bool PlaetzeGueltig(object? wert) => wert is Unbegrenzt || (Py.IstNurInt(wert) && Py.Int(wert) > 0);
 
@@ -166,7 +169,7 @@ public static class Charakter
                 (beste, name, meiste) = (Py.Str(m["id"]), Py.Str(m["name"]), plaetze);
             }
         }
-        return new Platz(beste, name, beste is null ? 0 : meiste, stand.Kleider.Count);
+        return new Platz(beste, name, beste is null ? 0 : meiste, stand.Kleider.Count + stand.Outfits.Count);
     }
 
     /// <summary>a hat mehr Plaetze als b (null = unbegrenzt).</summary>
@@ -224,6 +227,11 @@ public static class Charakter
         if (GesperrteTeile.Any(t => !Py.Gleich(alt[t], neu[t])))
         {
             throw new SpielFehler(NurBeimFriseur);
+        }
+        // A 1.64.0 (P12-879): am Schrank keine Farb- und Kleidungswahl mehr; Kleidung nur aus dem Besitz (Outfits.Anziehen)
+        if (SchrankFest.Any(t => !Py.Gleich(alt[t], neu[t])))
+        {
+            throw new SpielFehler(Outfits.KeineFarbeAmSchrank);
         }
         return SpielAktionen.Profil(stand, name, neu, null);
     }
