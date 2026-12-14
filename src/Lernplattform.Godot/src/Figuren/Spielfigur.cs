@@ -632,7 +632,7 @@ public sealed class Spielfigur
             Lernplattform.Core.Spiel.Py.Setzen(a, teil, w.Kennung);
             return wert(Lernplattform.GodotTeil.FigurAnlageFarben.Kapsel(a));
         })];
-        var haut = Je("haut", f => { var z = Hex(f.Haut); return new Vector3(Math.Min(2f, z.R / HautMittel.R), Math.Min(2f, z.G / HautMittel.G), Math.Min(2f, z.B / HautMittel.B)); });
+        var haut = Je("haut", f => { var z = Hex(f.Haut); return new Vector3(Math.Min(HautHoechst, z.R / HautMittel.R), Math.Min(HautHoechst, z.G / HautMittel.G), Math.Min(HautHoechst, z.B / HautMittel.B)); });
         var haar = Je("haarfarbe", f => { var z = Hex(f.Haar); return new Vector3(Math.Min(2f, z.R / HaarMittel), Math.Min(2f, z.G / HaarMittel), Math.Min(2f, z.B / HaarMittel)); });
         var oben = Je("oberteil", f => V(Hex(f.Oben)));
         return (haut, haar, oben);
@@ -701,6 +701,12 @@ public sealed class Spielfigur
     /// <summary>Mittlere Farbe der Haut-Texturen (gemessen, B2P-32 Texturen 1024): Mann 156/109/78, Frau 163/115/80.</summary>
     private static readonly Color HautMittel = new(160f / 255f, 112f / 255f, 79f / 255f);
 
+    /// <summary>
+    /// Hoechster Faktor auf die Haut-Textur. A 1.64.0 (Weisung P12-929, Fund FigurFarbPruefung): bis dahin 2; die helle Haut #F5D0B5
+    /// braucht im Blau 181/79 = 2,29, mit 2 war sie gelblicher als gewaehlt.
+    /// </summary>
+    private const float HautHoechst = 3f;
+
     /// <summary>Mittlerer Grauwert der Haar-Texturen (143/144/141 bzw. 140/141/137).</summary>
     private const float HaarMittel = 141f / 255f;
 
@@ -746,7 +752,7 @@ public sealed class Spielfigur
         {
             var z = Hex(haut);
             var m = (StandardMaterial3D)mat.Duplicate();
-            m.AlbedoColor = new Color(Math.Min(2f, z.R / HautMittel.R), Math.Min(2f, z.G / HautMittel.G), Math.Min(2f, z.B / HautMittel.B));
+            m.AlbedoColor = new Color(Math.Min(HautHoechst, z.R / HautMittel.R), Math.Min(HautHoechst, z.G / HautMittel.G), Math.Min(HautHoechst, z.B / HautMittel.B));
             return m;
         }
         if (name.Contains("Hair", StringComparison.Ordinal))

@@ -73,11 +73,21 @@ public static class Outfits
         ("Braun", "#4A3121"), ("Senf", "#C9A227"), ("Lila", "#6B4E71"), ("Rosa", "#E8A0B4"), ("Cyan", "#22D3EE"),
     ];
 
-    /// <summary>Name der naechsten Farbe der Vorwahl (fuer den Schrank: Farbfeld und Name).</summary>
+    /// <summary>
+    /// Weitere Farbnamen nur zum Benennen (nicht in der Farbwahl). A 1.64.0 (Fund Bilder-Thread 14.12. am Schrank mit alten Stuecken):
+    /// mit der Vorwahl allein hiess Blau #3B82F6 "Cyan", Gruen #22C55E "Jeansblau", Anthrazit #3A3F47 "Dunkelgruen".
+    /// </summary>
+    public static readonly IReadOnlyList<(string Name, string Hex)> Benennung =
+    [
+        ("Blau", "#3B82F6"), ("Dunkelblau", "#1E3A8A"), ("Grün", "#22C55E"), ("Gelb", "#FACC15"), ("Orange", "#F97316"),
+        ("Anthrazit", "#3A3F47"), ("Hellgrau", "#D1D5DB"), ("Dunkelrot", "#991B1B"), ("Olivgrün", "#4D5B2E"), ("Türkis", "#14B8A6"),
+    ];
+
+    /// <summary>Name der naechsten Farbe aus Vorwahl und Benennung (fuer den Schrank: Farbfeld und Name).</summary>
     public static string FarbName(string hex)
     {
         var (r, g, b) = Haarfarben.Rgb(hex);
-        return Vorwahl.MinBy(v =>
+        return Vorwahl.Concat(Benennung).MinBy(v =>
         {
             var (r2, g2, b2) = Haarfarben.Rgb(v.Hex);
             return ((r - r2) * (r - r2)) + ((g - g2) * (g - g2)) + ((b - b2) * (b - b2));
@@ -145,6 +155,9 @@ public static class Outfits
     /// <summary>Ein Stueck im Besitz: Modell, Farben (leer = Vorwahl bzw. feste Farben), Tag des Kaufs (null = ohne Kauf).</summary>
     public sealed record Stueck(string Modell, PyObjekt Farben, long? Tag)
     {
+        /// <summary>Name des alten Einzelstuecks, aus dem dieses Outfit stammt (null = kein altes Stueck).</summary>
+        public string? AltName { get; init; }
+
         /// <summary>Gleiches Modell mit gleichen Farben.</summary>
         public bool Gleich(string modell, PyObjekt farben) => Modell == modell && Py.Gleich(Farben, farben);
     }
@@ -248,8 +261,65 @@ public static class Outfits
         if ((koerper == "frau" ? z.Frau : z.Mann) is not { } id || Finden(koerper, id) is not { } m) { return null; }
         var farben = VorwahlFarben(m);
         Py.Setzen(farben, z.Gruppe, z.Farbe);
-        return new Stueck(id, farben, tag);
+        return new Stueck(id, farben, tag) { AltName = AlteNamen.GetValueOrDefault(kennung) };
     }
+
+    /// <summary>Namen der alten Einzelstuecke wie in geschaefte.json (fuer den Schrank; Test prueft die Gleichheit).</summary>
+    public static readonly IReadOnlyDictionary<string, string> AlteNamen = new Dictionary<string, string>(StringComparer.Ordinal)
+    {
+        ["shirt_weiss"] = "T-Shirt weiß",
+        ["shirt_schwarz"] = "T-Shirt schwarz",
+        ["polo_blau"] = "Poloshirt blau",
+        ["hemd_hellblau"] = "Hemd hellblau",
+        ["pulli_rot"] = "Pullover rot",
+        ["hoodie_grau"] = "Kapuzenpulli grau",
+        ["hoodie_gruen"] = "Kapuzenpulli grün",
+        ["jeans_blau"] = "Jeans blau",
+        ["jeans_schwarz"] = "Jeans schwarz",
+        ["chino_beige"] = "Chinohose beige",
+        ["stoffhose_grau"] = "Stoffhose grau",
+        ["sneaker_weiss"] = "Turnschuhe weiß",
+        ["sneaker_rot"] = "Turnschuhe rot",
+        ["lederschuhe"] = "Lederschuhe braun",
+        ["stiefel"] = "Stiefel schwarz",
+        ["tshirt_kurz_gelb"] = "T-Shirt kurzarm gelb",
+        ["tshirt_kurz_rot"] = "T-Shirt kurzarm rot",
+        ["tshirt_kurz_blau"] = "T-Shirt kurzarm blau",
+        ["tshirt_kurz_gruen"] = "T-Shirt kurzarm grün",
+        ["tshirt_kurz_rosa"] = "T-Shirt kurzarm rosa",
+        ["hemd_lang_weiss"] = "Hemd langarm weiß",
+        ["hemd_lang_hellblau"] = "Hemd langarm hellblau",
+        ["hemd_lang_dunkelrot"] = "Hemd langarm dunkelrot",
+        ["bluse_weiss"] = "Bluse weiß",
+        ["bluse_rosa"] = "Bluse rosa",
+        ["bluse_flieder"] = "Bluse flieder",
+        ["kurze_hose_blau"] = "Kurze Hose blau",
+        ["kurze_hose_beige"] = "Kurze Hose beige",
+        ["kurze_hose_schwarz"] = "Kurze Hose schwarz",
+        ["kurze_hose_gruen"] = "Kurze Hose grün",
+        ["kurze_hose_rot"] = "Kurze Hose rot",
+        ["kleid_rot"] = "Kleid rot",
+        ["kleid_blau"] = "Kleid blau",
+        ["kleid_schwarz"] = "Kleid schwarz",
+        ["kleid_gelb"] = "Kleid gelb",
+        ["kleid_gruen"] = "Kleid grün",
+        ["kleid_rosa"] = "Kleid rosa",
+        ["rock_schwarz"] = "Rock schwarz",
+        ["rock_blau"] = "Rock blau",
+        ["rock_rot"] = "Rock rot",
+        ["rock_grau"] = "Rock grau",
+        ["rock_beige"] = "Rock beige",
+        ["jacke_schwarz"] = "Jacke schwarz",
+        ["jacke_blau"] = "Jacke blau",
+        ["jacke_rot"] = "Jacke rot",
+        ["jacke_gruen"] = "Jacke grün",
+        ["jacke_braun"] = "Jacke braun",
+        ["mantel_beige"] = "Mantel beige",
+        ["mantel_grau"] = "Mantel grau",
+        ["mantel_schwarz"] = "Mantel schwarz",
+        ["mantel_dunkelblau"] = "Mantel dunkelblau",
+        ["mantel_braun"] = "Mantel braun",
+    };
 
     /// <summary>Koerper der Figur ("mann", "frau" oder "offen").</summary>
     public static string Koerper(Spielstand stand) =>
