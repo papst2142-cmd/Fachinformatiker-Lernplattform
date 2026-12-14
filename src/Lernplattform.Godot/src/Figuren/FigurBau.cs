@@ -129,6 +129,7 @@ public sealed class FigurBau
             var outfit = Anhaengen(sk, OutfitDatei(w, kleidung));
             var bed = outfit.Where(m => FigurNetz.IstKopfbedeckung(m.Name)).ToList();
             var koerper = Netze(s).First(m => FigurNetz.IstKoerper(m.Name));
+            HautTon(k, sk, koerper);
             if (FigurKnoechelPruefung.LangeHose(k, kleidung)) { HoseBisSchuh(outfit, kleidung); }
             SaumGlaetten(outfit, kleidung);
             ArrayMesh haut;
@@ -181,6 +182,26 @@ public sealed class FigurBau
             s2.Free();
         }
         Fusshoehe(k, ubcDatei);
+    }
+
+    // ---------- Ein Hautton fuer Gesicht, Hals und Haende (A 1.64.0, P12-917 Punkt 6, FigurHautTon) ----------
+    private readonly Dictionary<string, ImageTexture> _hautTon = new(StringComparer.Ordinal);
+
+    private void HautTon(string k, Skeleton3D sk, MeshInstance3D koerper)
+    {
+        for (var f = 0; f < koerper.Mesh.GetSurfaceCount(); f++)
+        {
+            if (koerper.Mesh.SurfaceGetMaterial(f) is not BaseMaterial3D mat || mat.AlbedoTexture is not { } tex) { continue; }
+            if (!_hautTon.TryGetValue(k, out var neu))
+            {
+                Melde($"  hautton {k} aus {tex.ResourceName}");
+                var bild = FigurHautTon.Ausgleichen(tex.GetImage(), koerper.Mesh, FigurHautTon.TeileJeEcke(koerper.Mesh, koerper.Skin, sk), Melde);
+                neu = ImageTexture.CreateFromImage(bild);
+                neu.ResourceName = tex.ResourceName;
+                _hautTon[k] = neu;
+            }
+            if (!ReferenceEquals(mat.AlbedoTexture, neu)) { mat.AlbedoTexture = neu; }
+        }
     }
 
     // ---------- Loecher der Kleidung schliessen (P12-873 Fund 1) ----------

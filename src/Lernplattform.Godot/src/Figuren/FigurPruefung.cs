@@ -123,6 +123,8 @@ public static class FigurPruefung
         // A 1.64.0 (Weisung P12-929 Nachtrag: "Gilt fuer Spielfigur und Leute in der Stadt"): Leute (zusammengelegtes Netz, nah und fern) und
         // Wartende zeigen die gewaehlte Haut-, Haar-, Bart- und Kleidungsfarbe, Gegenprobe Licht bis A 1.64.0
         sb.Append(",\n\"leute_farbe\":[\n").Append(FigurLeuteFarbPruefung.Bericht(rot)).Append(']');
+        // A 1.64.0 (Weisung P12-917 Punkt 6): ein Hautton fuer Gesicht, Hals und Haende, Gegenprobe Textur der Quelle
+        sb.Append(",\n\"hautton\":[\n").Append(FigurHautTon.Bericht(rot)).Append(']');
         // A 1.64.0 (Weisung P12-925 K3): kein Unterteil sticht mitten im Oberteil durch, alle Bewegungen, Gegenprobe Stueck im Stoff
         sb.Append(",\n\"oberteil\":[\n").Append(FigurOberteilPruefung.Bericht(wurzel, ap, rot)).Append(']');
         // A 1.64.0 (Weisung P12-925 K2): Radlerhose unter Rock und Kleid im Stehen und Gehen nie zu sehen, Gegenprobe gesetzter Strahl

@@ -276,4 +276,18 @@ public class FigurTeileTests
         Assert.True(g.GetProperty("rot_alt").GetInt32() > 0, "Gegenprobe Licht nicht rot");
         Assert.True(g.GetProperty("rot_teiler2").GetInt32() > 0, "Gegenprobe Eckfarbe nicht rot");
     }
+
+    /// <summary>A 1.64.0 (Weisung P12-917 Punkt 6): Hand, Unterarm und Hals im Hautton des Gesichts (Grenze 3 %), Gegenprobe Quelle rot.</summary>
+    [Fact]
+    public void Pruefung_Hautton_GesichtHalsHaende_GegenprobeRot()
+    {
+        var ton = Bericht().GetProperty("hautton").EnumerateArray().ToList();
+        foreach (var k in new[] { "mann", "frau" })
+        {
+            var e = ton.Single(x => x.GetProperty("koerper").GetString() == k);
+            Assert.True(e.GetProperty("abweichung").GetSingle() <= 0.03f, $"{k}: Hautton weicht ab");
+            Assert.True(e.GetProperty("gegenprobe_abweichung").GetSingle() > 0.03f, $"{k}: Gegenprobe nicht rot");
+            foreach (var t in new[] { "kopf", "hals", "hand" }) { Assert.True(e.GetProperty("median").TryGetProperty(t, out _), $"{k}: {t} nicht gemessen"); }
+        }
+    }
 }
