@@ -369,7 +369,12 @@ public sealed class Spielfigur
     private Vector3 AugeImKopf()
     {
         _gl.Global(_h, _g);
-        var augen = _m.Haut.First(m => m.Name.ToString().StartsWith("Eyes", StringComparison.Ordinal));
+        // Fernfassung ohne Augen (Wartende, nur fern): keine Ich-Sicht, also kein Auge. Bis zum Fund warf der Bau hier eine Ausnahme
+        // und die Wartenden an den Haltestellen fehlten.
+        if (_m.Haut.FirstOrDefault(m => m.Name.ToString().StartsWith("Eyes", StringComparison.Ordinal)) is not { } augen)
+        {
+            return Vector3.Zero;
+        }
         var punkte = new List<Vector3>();
         foreach (var h in FigurNetz.HautVon(_m.Skelett, augen, null))
         {

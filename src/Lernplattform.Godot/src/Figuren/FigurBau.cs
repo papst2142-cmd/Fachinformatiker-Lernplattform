@@ -145,7 +145,7 @@ public sealed class FigurBau
             Melde($"  haut {kleidung} dreiecke {FigurNetz.Dreiecke(koerper.Mesh)} -> {FigurNetz.Dreiecke(haut)} weniger-als-halb-bedeckt={string.Join(",", sichtbar)} dreiecke-je-gruppe {jeGruppe} kopfbedeckung={(bed.Count == 0 ? "-" : string.Join(",", bed.Select(x => x.Name)))}");
             var kt = outfit.Select(m => (m.Name.ToString(), m.Mesh, m.Skin)).ToList();
             foreach (var (n, me, _) in kt) { Melde($"  kleidung {kleidung} teil {n} dreiecke {FigurNetz.Dreiecke(me)}"); }
-            Schreiben(ubcDatei, k, kt, $"kleidung_{k}_{kleidung}.glb");
+            Schreiben(ubcDatei, k, kt, $"kleidung_{k}_{kleidung}.glb", lochZu: true);
             s.Free();
         }
         Schreiben(ubcDatei, k, teile, $"koerper_{k}.glb");
@@ -747,7 +747,11 @@ public sealed class FigurBau
             for (var j = 0; j < 3; j++)
             {
                 var bz = Bary(p[j], ha, hb, hc);
-                uv[t + j] = (ua * bz.X) + (ub * bz.Y) + (uc * bz.Z);
+                // A 1.63.0 (P12-906, helle Splitter am Kapuzenrand): die Bildstelle reicht hoechstens 10 % ueber den Rand des
+                // Haar-Dreiecks hinaus; weiter draussen laege sie neben der Haar-Insel im Bild (helle Grundfarbe der Textur)
+                var bu = new Vector3(Math.Max(-0.1f, bz.X), Math.Max(-0.1f, bz.Y), Math.Max(-0.1f, bz.Z));
+                bu /= bu.X + bu.Y + bu.Z;
+                uv[t + j] = (ua * bu.X) + (ub * bu.Y) + (uc * bu.Z);
                 // Normale mit dem Gewicht auf dem Dreieck (nicht darueber hinaus)
                 var bk = new Vector3(Math.Max(0f, bz.X), Math.Max(0f, bz.Y), Math.Max(0f, bz.Z));
                 bk /= Math.Max(1e-6f, bk.X + bk.Y + bk.Z);
@@ -859,8 +863,6 @@ public sealed class FigurBau
         // hoehere der beiden tiefsten Linien links und rechts (je bis Breit Spalten) - Scheitel und Hautkeil fallen weg, die
         // Haarlinie am Rand bleibt, wie sie ist
         const int Breit = 6;
-        // P12-906: so viele Zeilen (je 5 Grad, etwa 8 mm) weicht die Haarlinie an den Schlaefen nach oben zurueck
-        const float SchlaefeZurueck = 1.2f;
         static float Glatt(float von, float bis, float x) { var t = Math.Clamp((x - von) / (bis - von), 0f, 1f); return t * t * (3f - (2f * t)); }
         var linie = new int[dp];
         for (var b = 0; b < dp; b++)
@@ -912,52 +914,6 @@ public sealed class FigurBau
         mitteLinien.Sort();
         var stirnLinie = mitteLinien.Count == 0 ? -1 : mitteLinien[mitteLinien.Count / 2];
         Melde($"  haarkappe {frisur}: augenbrauen zeile {brauenZeile}, haarlinie stirn zeile {stirnLinie}");
-        var feld = new float[dt * dp];
-        for (var b = 0; b < dp; b++)
-        {
-            int links = -1, rechts = -1;
-            for (var d = 1; d <= Breit; d++) { links = Math.Max(links, linie[(b - d + dp) % dp]); rechts = Math.Max(rechts, linie[(b + d) % dp]); }
-            var tief = Math.Max(linie[b], Math.Min(links, rechts));
-            var phi = ((b + 0.5f) / dp * Mathf.Tau) - Mathf.Pi;
-            var richtung = new Vector3(Mathf.Cos(phi), 0f, Mathf.Sin(phi));
-            var vornW = richtung.Dot(new Vector3(vornL.X, 0f, vornL.Z).Normalized());
-            // A 1.63.0 (P12-895 Fund 3, P12-897: natuerliche Stirn): vorn endet die Kappe an der vorderen Haarlinie der Frisur ohne
-            // Kapuze (Mittel der Spalten in der Stirnmitte), hoechstens zwei Zeilen ueber der Braue. Vorher fuellte der Lueckenschluss die
-            // Stirn bis zur Braue (lange Frisuren haengen an den Schlaefen tief), dazu kam die Stirn-Verlaengerung bis zur Braue (P12-893).
-            // P12-906 (Fund Haarlinie): die Linie ist eine Rundung statt einer waagerechten Kante mit Ecken an den Schlaefen: ab der
-            // Stirnmitte gleitend (smoothstep) bis zu SchlaefeZurueck Zeilen nach oben zurueck (bei 12 bis 42 Grad), danach gleitend
-            // (42 bis 78 Grad) zur Linie der Spalte; Grenze in Bruchteilen einer Zeile (weicher Rand im Feld), dazu eine kleine feste
-            // Welle je Spalte, damit der Rand nicht wie mit dem Lineal gezogen ist.
-            var grenzeF = (float)(tief + 1);
-            if (vornW > 0.2f && stirnLinie >= 0)
-            {
-                var grenze = Math.Min(stirnLinie, braueVoll[b] < dt ? (int)braueVoll[b] - 2 : stirnLinie);
-                var winkel = Mathf.RadToDeg(Mathf.Acos(Mathf.Clamp(vornW, -1f, 1f)));
-                var zurueck = SchlaefeZurueck * Glatt(12f, 42f, winkel);
-                var seite = Glatt(42f, 78f, winkel);
-                var welle = (0.22f * Mathf.Sin(b * 2.3f)) + (0.12f * Mathf.Sin(b * 5.1f));
-                var stirn = grenze + 1f - zurueck + welle;
-                grenzeF = Math.Min(tief + 1f, ((1f - seite) * stirn) + (seite * (tief + 1f)));
-            }
-            for (var a = 0; a < dt && a < grenzeF; a++)
-            {
-                var f = Fach(a, b);
-                if (rHaut[f] > 0f) { feld[f] = Math.Clamp(grenzeF - a, 0f, 1f); }
-            }
-        }
-        float Wert(Vector3 q)
-        {
-            var r = q.Length();
-            var n = q / Mathf.Max(r, 1e-6f);
-            var th = (Mathf.Acos(Mathf.Clamp(n.Y, -1f, 1f)) / Mathf.Pi * dt) - 0.5f;
-            var ph = ((Mathf.Atan2(n.Z, n.X) + Mathf.Pi) / Mathf.Tau * dp) - 0.5f;
-            var a0 = (int)Mathf.Floor(th);
-            var b0 = (int)Mathf.Floor(ph);
-            var ta = th - a0;
-            var tb = ph - b0;
-            float F(int a, int b) => a < 0 || a >= dt ? 0f : feld[Fach(a, b)];
-            return ((1 - ta) * (((1 - tb) * F(a0, b0)) + (tb * F(a0, b0 + 1)))) + (ta * (((1 - tb) * F(a0 + 1, b0)) + (tb * F(a0 + 1, b0 + 1))));
-        }
         // A 1.63.0 (P12-895 Fund 2: keine Stufe von vorn und schraeg): unter der Kapuze endet die Kappe weich, wo der Platz unter der
         // Haube (kleinster Abstand der Haube im Fach und seinen Nachbarn, damit sicher) kleiner wird als Kappe plus 4,5 mm; vorher fiel
         // jede Ecke ohne Platz hart weg und die Kante lief stufig an den Dreiecken der Kopfhaut entlang
@@ -979,6 +935,73 @@ public sealed class FigurBau
                 }
                 raumFach[Fach(a, b)] = mn;
             }
+        }
+        // P12-906 (Haarlinie): letzte Zeile je Spalte, in der unter der Kapuze kein Platz fuer die Kappe ist (Kapuzenrand von innen)
+        var rand = new int[dp];
+        for (var b = 0; b < dp; b++)
+        {
+            rand[b] = -1;
+            for (var a = 0; a < Math.Min(dt, (int)braueVoll[b]); a++)
+            {
+                var f = Fach(a, b);
+                if (rHaut[f] > 0f && raumFach[f] < rHaut[f] + Abstand + 0.0085f) { rand[b] = a; }
+            }
+        }
+        var feld = new float[dt * dp];
+        for (var b = 0; b < dp; b++)
+        {
+            int links = -1, rechts = -1;
+            for (var d = 1; d <= Breit; d++) { links = Math.Max(links, linie[(b - d + dp) % dp]); rechts = Math.Max(rechts, linie[(b + d) % dp]); }
+            var tief = Math.Max(linie[b], Math.Min(links, rechts));
+            var phi = ((b + 0.5f) / dp * Mathf.Tau) - Mathf.Pi;
+            var richtung = new Vector3(Mathf.Cos(phi), 0f, Mathf.Sin(phi));
+            var vornW = richtung.Dot(new Vector3(vornL.X, 0f, vornL.Z).Normalized());
+            // A 1.63.0 (P12-895 Fund 3, P12-897: natuerliche Stirn): vorn endet die Kappe an der vorderen Haarlinie der Frisur ohne
+            // Kapuze (Mittel der Spalten in der Stirnmitte), hoechstens zwei Zeilen ueber der Braue. Vorher fuellte der Lueckenschluss die
+            // Stirn bis zur Braue (lange Frisuren haengen an den Schlaefen tief), dazu kam die Stirn-Verlaengerung bis zur Braue (P12-893).
+            // P12-906 (Fund Haarlinie): die Linie ist eine Rundung statt einer waagerechten Kante mit Ecken an den Schlaefen: ab der
+            // Stirnmitte gleitend (smoothstep) bis zu SchlaefeZurueck Zeilen nach oben zurueck (bei 12 bis 42 Grad), danach gleitend
+            // (42 bis 78 Grad) zur Linie der Spalte; Grenze in Bruchteilen einer Zeile (weicher Rand im Feld), dazu eine kleine feste
+            // Welle je Spalte, damit der Rand nicht wie mit dem Lineal gezogen ist.
+            var grenzeF = (float)(tief + 1);
+            var eng = true;
+            if (vornW > 0.2f && stirnLinie >= 0)
+            {
+                var grenze = Math.Min(stirnLinie, braueVoll[b] < dt ? (int)braueVoll[b] - 2 : stirnLinie);
+                var winkel = Mathf.RadToDeg(Mathf.Acos(Mathf.Clamp(vornW, -1f, 1f)));
+                var bogen = 2.0f * Glatt(4f, 40f, winkel);
+                var seite = Glatt(38f, 58f, winkel);
+                var welle = 0.15f * (0.5f + (0.5f * Mathf.Sin(b * 0.9f)));
+                // liegt die Kapuze bis zur Haarlinie eng an (Frau: kein Platz fuer die Kappe), bleibt es dort bei der Linie der Frisur
+                // ohne Bogen; sonst gaebe es nur Haar-Splitter zwischen Kapuzenrand und Linie
+                eng = rand[b] >= grenze;
+                var stirn = eng ? grenze + 1f : grenze + 1f + bogen + welle;
+                // der Bogen darf unter die Linie der Frisur reichen (die Frisur endet vorn waagerecht), hoechstens bis eine Zeile ueber
+                // der Braue; zur Seite hin gleitend die Linie der Spalte (Koteletten)
+                var unten = braueVoll[b] < dt ? braueVoll[b] - 1f : stirn;
+                grenzeF = ((1f - seite) * Math.Min(Math.Max(stirn, Math.Min(tief + 1f, stirn)), unten)) + (seite * (tief + 1f));
+            }
+            // vorn liegen auf der Stirn grosse Dreiecke der Kopfhaut: Faecher ohne eigene Hautecke zaehlen dort mit (Stirn bis zur Braue)
+            // (nur unterhalb der Haarlinie der Frisur; darueber, nah am Kapuzenrand, bleibt die Kappe, wo Haut ist)
+            var vornFrei = vornW > 0.2f && stirnLinie >= 0 && !eng ? Math.Min(stirnLinie, tief) : dt;
+            for (var a = 0; a < dt && a < grenzeF; a++)
+            {
+                var f = Fach(a, b);
+                if (rHaut[f] > 0f || a >= vornFrei) { feld[f] = Math.Clamp(grenzeF - a, 0f, 1f); }
+            }
+        }
+        float Wert(Vector3 q)
+        {
+            var r = q.Length();
+            var n = q / Mathf.Max(r, 1e-6f);
+            var th = (Mathf.Acos(Mathf.Clamp(n.Y, -1f, 1f)) / Mathf.Pi * dt) - 0.5f;
+            var ph = ((Mathf.Atan2(n.Z, n.X) + Mathf.Pi) / Mathf.Tau * dp) - 0.5f;
+            var a0 = (int)Mathf.Floor(th);
+            var b0 = (int)Mathf.Floor(ph);
+            var ta = th - a0;
+            var tb = ph - b0;
+            float F(int a, int b) => a < 0 || a >= dt ? 0f : feld[Fach(a, b)];
+            return ((1 - ta) * (((1 - tb) * F(a0, b0)) + (tb * F(a0, b0 + 1)))) + (ta * (((1 - tb) * F(a0 + 1, b0)) + (tb * F(a0 + 1, b0 + 1))));
         }
         float Raum(Vector3 q)
         {
@@ -1011,6 +1034,45 @@ public sealed class FigurBau
                 ort.Add(hp * (q + (richtung * Abstand) + fa.Mitte));
                 return ort.Count - 1;
             }
+            // A 1.63.0 (P12-906, Hautsplitter am Kapuzenrand): zwischen Kapuzenrand und Haarlinie liegt oft nur ein schmaler Streifen.
+            // Ein grosses Dreieck der Kopfhaut, dessen drei Ecken alle draussen liegen (eine unter der Kapuze, eine unter der
+            // Haarlinie), fiel bisher ganz weg, obwohl seine Mitte in der Kappe liegt (Loch, man sah die Haut). Solche Dreiecke werden
+            // bis zu zweimal geviertelt und die Teile wie alle anderen an der Linie geschnitten.
+            float SW(Vector3 gw)
+            {
+                var q = (fa.Inv * gw) - fa.Mitte;
+                return q.Normalized().Dot(vorn) > -0.2f ? Mathf.Min(Wert(q) - 0.5f, Raum(q)) : -1f;
+            }
+            var neuP = new Dictionary<(long, long, long), int>();
+            int NP(Vector3 gw)
+            {
+                var k = ((long)Math.Round(gw.X * 1e6), (long)Math.Round(gw.Y * 1e6), (long)Math.Round(gw.Z * 1e6));
+                return neuP.TryGetValue(k, out var n) ? n : neuP[k] = Neu(gw);
+            }
+            void Teilen(Vector3 a, Vector3 b, Vector3 c, int stufe)
+            {
+                var p = new[] { a, b, c };
+                var sw = new[] { SW(a), SW(b), SW(c) };
+                if (sw.All(x => x < 0f))
+                {
+                    if (stufe >= 2) { return; }
+                    var (ab, bc, ca) = ((a + b) * 0.5f, (b + c) * 0.5f, (c + a) * 0.5f);
+                    if (SW(ab) < 0f && SW(bc) < 0f && SW(ca) < 0f && SW((a + b + c) / 3f) < 0f) { return; }
+                    Teilen(a, ab, ca, stufe + 1);
+                    Teilen(ab, b, bc, stufe + 1);
+                    Teilen(ca, bc, c, stufe + 1);
+                    Teilen(ab, bc, ca, stufe + 1);
+                    return;
+                }
+                var poly = new List<int>();
+                for (var j = 0; j < 3; j++)
+                {
+                    var (iv, iw) = (sw[j] >= 0f, sw[(j + 1) % 3] >= 0f);
+                    if (iv) { poly.Add(NP(p[j])); }
+                    if (iv != iw) { poly.Add(NP(p[j].Lerp(p[(j + 1) % 3], sw[j] / (sw[j] - sw[(j + 1) % 3])))); }
+                }
+                for (var j = 1; j + 1 < poly.Count; j++) { idx.Add(poly[0]); idx.Add(poly[j]); idx.Add(poly[j + 1]); }
+            }
             foreach (var h in kh)
             {
                 var g = FigurNetz.Gehaeutet(sk, h);
@@ -1042,7 +1104,7 @@ public sealed class FigurBau
                     // nur Dreiecke ganz aus Kopf-Ecken (die anderen Ecken haben hier keine Lage)
                     if (!dr.All(punkte.Contains)) { continue; }
                     var drin = dr.Count(v => S(v) >= 0f);
-                    if (drin == 0) { continue; }
+                    if (drin == 0) { Teilen(g[dr[0]], g[dr[1]], g[dr[2]], 0); continue; }
                     // Dreieck an der Linie schneiden (Reihenfolge der Ecken bleibt, damit die Vorderseite gleich bleibt)
                     var poly = new List<int>();
                     for (var j = 0; j < 3; j++)
@@ -1185,7 +1247,7 @@ public sealed class FigurBau
     }
 
     // ---------- Fernfassung (Godot/meshoptimizer), Ziel um 3 000 Dreiecke je ganze Figur (P12-853 nur Hinweis) ----------
-    private static ArrayMesh Fern(Mesh m, int zielDreiecke)
+    private static ArrayMesh Fern(Mesh m, int zielDreiecke, bool lochZu)
     {
         var anteil = Math.Min(1f, zielDreiecke / (float)Math.Max(1, FigurNetz.Dreiecke(m)));
         var im = new ImporterMesh();
@@ -1205,6 +1267,20 @@ public sealed class FigurBau
             {
                 var idx = im.GetSurfaceLodIndices(k, l);
                 if (Math.Abs(idx.Length - ziel) < Math.Abs(best.Length - ziel)) { best = idx; }
+            }
+            if (lochZu)
+            {
+                // A 1.63.0 (Fund Pruefung "Durchblick mann hemd": vorn am Kragen der Quelle eine Oeffnung von 3 cm, 8 Ecken; nah
+                // liegt die Halshaut darin, die Fernfassung der Haut hat dort aber keine Ecke mehr): in der Fernfassung der
+                // Kleidung wird jede kleine Randschleife (FigurNetz.LochEcken/LochGroesse) gefuellt wie in LoecherSchliessen;
+                // aus der Ferne ist ein Stueck Stoff von wenigen cm nicht zu sehen, ein Durchblick schon
+                var p = (Vector3[])ar[(int)Mesh.ArrayType.Vertex];
+                var liste = best.ToList();
+                foreach (var s in FigurNetz.Loecher(p, best))
+                {
+                    for (var i = 1; i + 1 < s.Length; i++) { liste.Add(s[0]); liste.Add(s[i]); liste.Add(s[i + 1]); }
+                }
+                best = [.. liste];
             }
             FigurNetz.Kompakt(ar, best);
             var st = ((int[])ar[(int)Mesh.ArrayType.Bones]).Length / ((Vector3[])ar[(int)Mesh.ArrayType.Vertex]).Length;
@@ -1310,7 +1386,7 @@ public sealed class FigurBau
     }
 
     // ---------- Schreiben: frische UBC-Szene (gleiches Skelett), eigene Netze daran, als glb ----------
-    private void Schreiben(string ubcDatei, string koerper, List<(string Name, Mesh Netz, Skin Skin)> teile, string datei)
+    private void Schreiben(string ubcDatei, string koerper, List<(string Name, Mesh Netz, Skin Skin)> teile, string datei, bool lochZu = false)
     {
         var s = Lade(ubcDatei);
         var sk = Skelett(s);
@@ -1337,7 +1413,7 @@ public sealed class FigurBau
             }
             var mi = new MeshInstance3D { Name = name, Mesh = netz, Skin = skin, Skeleton = new NodePath("..") };
             sk.AddChild(mi);
-            var f = Fern(netz, FernZiel(name, FigurNetz.Dreiecke(netz), alle));
+            var f = Fern(netz, FernZiel(name, FigurNetz.Dreiecke(netz), alle), lochZu);
             sk.AddChild(new MeshInstance3D { Name = name + "_fern", Mesh = f, Skin = skin, Skeleton = new NodePath("..") });
             nah += FigurNetz.Dreiecke(netz);
             fern += FigurNetz.Dreiecke(f);
