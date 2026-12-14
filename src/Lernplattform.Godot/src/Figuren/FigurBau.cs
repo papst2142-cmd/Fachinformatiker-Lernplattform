@@ -143,7 +143,7 @@ public sealed class FigurBau
             else { (haut, sichtbar, jeGruppe) = HautSchnitt(sk, koerper, outfit, bed); }
             haut = ArmBewegt(s, sk, haut, koerper.Skin, outfit, kleidung);
             LoecherSchliessen(outfit, haut, kleidung);
-            if (FigurTabelle.IstKw(kleidung))
+            if (FigurTabelle.IstKw(kleidung) || kleidung == "alltag")
             {
                 InnenVerdeckt(outfit, kleidung);
                 // Fund volle Figurpruefung 14.12.: der Schnitt verdeckter Dreiecke (Hemd, Top, Radlerhose) laesst einen Treppen-Rand
@@ -232,10 +232,17 @@ public sealed class FigurBau
     /// <summary>So weit (m) wird ueber einer Ecke des Unterteils nach einem anderen Stoff gesucht.</summary>
     public const float InnenSuche = 0.05f;
 
-    /// <summary>Stoffe der Kleidungswelle, die unter dem Oberteil liegen (Hemd unter dem Sakko, Unterhemd, Top).</summary>
+    /// <summary>Stoffe, die unter dem Oberteil liegen (Hemd unter dem Sakko, Unterhemd, Top; Alltag: Hose/Jeans unter dem Pullover).</summary>
     public static bool IstInnen(string material) =>
         material.Contains("KW_hemd_", StringComparison.Ordinal) || material.Contains("KW_unterhemd_", StringComparison.Ordinal)
-        || material.Contains("KW_top_", StringComparison.Ordinal);
+        || material.Contains("KW_top_", StringComparison.Ordinal) || material.Contains("M_Jeans_", StringComparison.Ordinal)
+        || material.Contains("M_Hose_", StringComparison.Ordinal);
+
+    /// <summary>Alltag: so nah (m) unter einer Ecke der Hose liegt der Pullover, wenn die Hose durch ihn sticht.</summary>
+    public const float AlltagDurch = 0.01f;
+
+    /// <summary>Nur ueber dieser Hoehe (m, Taille/Huefte; nicht am Schuh, dort steckt die Hose im Schuh).</summary>
+    public const float AlltagDurchAb = 0.6f;
 
     // ---------- Saeume gerade (A 1.64.0, Weisung P12-917 Punkt 3, P12-927 Nachtrag) ----------
     // Nico/Chat 14.12.2026: "Saeume des Pullovers gezackt ... Kragen, Saum unten und Aermelbuendchen haben eine Saegezahn-Kante"; Nico
@@ -409,14 +416,14 @@ public sealed class FigurBau
                 }
             }
         }
-        bool Verdeckt(Vector3 o, Vector3 d)
+        bool Verdeckt(Vector3 o, Vector3 d, float weit = InnenSuche)
         {
-            var ziel = new Aabb(o, Vector3.Zero).Expand(o + (d * InnenSuche)).Grow(0.001f);
+            var ziel = new Aabb(o, Vector3.Zero).Expand(o + (d * weit)).Grow(0.001f);
             foreach (var (a, b, c, box) in aussen)
             {
                 if (!box.Intersects(ziel)) { continue; }
                 var t = Treffer(o, d, a, b, c);
-                if (t > 0.0002f && t < InnenSuche) { return true; }
+                if (t > 0.0002f && t < weit) { return true; }
             }
             return false;
         }
@@ -484,7 +491,11 @@ public sealed class FigurBau
                     {
                         var n = nach.GetValueOrDefault(Lage(p[v]));
                         if (n.LengthSquared() < 1e-14f) { continue; }
-                        verdeckt[v] = Verdeckt(p[v], n.Normalized() * aussenZeichen);
+                        // Alltag (Fund Hilfs-Thread 14.12., P12-917 Punkt 4: Jeans sticht hinten in der Taille durch den Pullover): dort
+                        // liegt die Hose auch dann verdeckt, wenn der Pullover knapp (AlltagDurch) INNEN unter ihr liegt; man sieht dann
+                        // den Pullover statt der durchstechenden Hose
+                        verdeckt[v] = Verdeckt(p[v], n.Normalized() * aussenZeichen)
+                            || (kleidung == "alltag" && p[v].Y > AlltagDurchAb && Verdeckt(p[v], -n.Normalized() * aussenZeichen, AlltagDurch));
                     }
                     var behalten = new List<int>();
                     for (var i = 0; i + 2 < idx.Length; i += 3)
@@ -493,7 +504,8 @@ public sealed class FigurBau
                         var (a, b, c) = (idx[i], idx[i + 1], idx[i + 2]);
                         var mitte = (p[a] + p[b] + p[c]) / 3f;
                         var nm = (p[b] - p[a]).Cross(p[c] - p[a]);
-                        var mitteVerdeckt = nm.LengthSquared() > 1e-14f && Verdeckt(mitte, nm.Normalized() * aussenZeichen);
+                        var mitteVerdeckt = nm.LengthSquared() > 1e-14f && (Verdeckt(mitte, nm.Normalized() * aussenZeichen)
+                            || (kleidung == "alltag" && mitte.Y > AlltagDurchAb && Verdeckt(mitte, -nm.Normalized() * aussenZeichen, AlltagDurch)));
                         if (verdeckt[a] && verdeckt[b] && verdeckt[c] && mitteVerdeckt) { weg++; continue; }
                         behalten.Add(a);
                         behalten.Add(b);

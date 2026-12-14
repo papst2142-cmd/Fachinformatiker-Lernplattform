@@ -38,7 +38,7 @@ public static class FigurOberteilPruefung
 
     /// <summary>Kleidungen mit Unterteil (die Pruefung braucht ein Unterteil, sonst ist sie blind).</summary>
     public static IEnumerable<(string Koerper, string Kleidung)> Kleidungen() =>
-        new[] { "mann", "frau" }.SelectMany(k => FigurTabelle.KleidungenVon(k).Where(FigurTabelle.IstKw).Select(kl => (k, kl)));
+        new[] { "mann", "frau" }.SelectMany(k => FigurTabelle.KleidungenVon(k).Where(kl => FigurTabelle.IstKw(kl) || kl == "alltag").Select(kl => (k, kl)));
 
     /// <summary>
     /// Raster von vorn, schraeg und hinten um einen Knochen. hautNur: nur Haut-Dreiecke, deren erste Ecke am staerksten an einem
