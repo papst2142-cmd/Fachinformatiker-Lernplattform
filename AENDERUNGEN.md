@@ -1,5 +1,13 @@
 # Änderungen
 
+## A 1.63.1
+Im neuen Spiel (Darstellung „Godot (Test)“) sieht das Haar unter der Kapuze besser aus.
+
+- Bei kurzen und langen Frisuren bedeckt das Haar unter der Kapuze die Stirn jetzt etwas weiter nach unten, mit einer ruhigen, fast geraden Kante.
+- Bei den Frisuren mit Zopf hängen nur noch die echten Strähnen in die Stirn, ohne einfarbige Flecken dazwischen.
+- Unter der Kapuze gibt es keine einzelnen Haarflecken mehr auf der Stirn und an den Schläfen.
+- Lernstand und Spielstände bleiben erhalten.
+
 ## A 1.63.0
 Im neuen Spiel (Darstellung „Godot (Test)“) läuft die Figur schneller, die Ich-Sicht ist ruhiger und die Handy-Karte öffnet ohne Hänger.
 

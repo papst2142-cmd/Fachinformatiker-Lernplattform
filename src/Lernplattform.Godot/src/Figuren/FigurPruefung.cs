@@ -8,6 +8,8 @@
 //  5. Durchblick (P12-873 Fund 1): kein Loch in der Kleidung (Randschleife bis FigurNetz.LochEcken Ecken und
 //     FigurNetz.LochGroesse ohne Haut darin; ein Loch ist in jeder Haltung dasselbe), nah und fern; Gegenprobe: das Loch der
 //     Quelle (Peasant-Hose Mann hinten Mitte) wieder auf, muss als Loch zaehlen
+//  6. Haaransatz (A 1.63.1, P12-909/910): unter der Kapuze keine Haarinseln und keine Hautsplitter, jede Frisur, von vorn und
+//     schraeg (FigurHaaransatzPruefung); Gegenproben Fleck und Ring muessen rot sein
 // Schreibt einen Bericht (JSON), den der Test FigurTeileTests gegen Soll und Pruefsummen der Dateien liest.
 using System;
 using System.Collections.Generic;
@@ -112,6 +114,8 @@ public static class FigurPruefung
         sb.Append(",\n\"gang\":[\n").Append(FigurGangPruefung.Bericht(wurzel, rot)).Append(']');
         // A 1.63.0 (Weisung P12-897/899 Punkt 2): Nacken von hinten ohne dunkles Band in allen Bewegungen, Gegenprobe ohne Halshaut
         sb.Append(",\n\"nacken\":[\n").Append(FigurNackenPruefung.Bericht(wurzel, ap, rot)).Append(']');
+        // A 1.63.1 (Weisung P12-909/910, Nico 14.12.2026): Haaransatz unter der Kapuze ohne Haarinseln und Hautsplitter, alle Frisuren
+        sb.Append(",\n\"haaransatz\":[\n").Append(FigurHaaransatzPruefung.Bericht(wurzel, ap, rot)).Append(']');
         // P12-885 (Nico B2P-34a F2 = a): Durchstich Arm: die Haut des Unterarms reicht 6 cm in den Aermel; in keiner Bewegung
         // und keinem Bild (30 je s) liegt eine Haut-Ecke mehr als 2 mm ausserhalb des Aermels (je Figur mit freiem Unterarm, FigurAermel)
         sb.Append(",\n\"durchstich_arm\":[");

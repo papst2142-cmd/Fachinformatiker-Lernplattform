@@ -793,6 +793,15 @@ public sealed class FigurBau
     // P12-893 (Fund Chat): Luecken im Haar (Scheitel/Hautkeil in der Stirnmitte) werden ueber die Haarlinie je Spalte geschlossen,
     // vorn schliesst sie die Stirn bis zur Haarlinie an beiden Schlaefen (hoechstens bis ueber die Augenbrauen), die Kante laeuft weich (Feld ueber die Fachmitten,
     // Dreiecke genau an der Linie 0,5 geschnitten), die Kappe hat eine einheitliche Haarfarbe (mittlere Helligkeit der Frisur).
+    /// <summary>A 1.63.1: so viele Zeilen (je etwa 5 Grad) ueber der obersten Braue endet die Kappe vorn (Nico: Stirn mehr verdeckt).</summary>
+    private const float StirnUeberBraue = 0.75f;
+
+    /// <summary>A 1.63.1: beim Zopf endet die Kappe so viele Zeilen ueber der obersten Braue (die Straehnen decken die Stirn selbst).</summary>
+    private const float ZopfUeberBraue = 4f;
+
+    /// <summary>A 1.63.1: bis zu diesem Wert (cos des Winkels zur Stirnmitte, etwa 107 Grad) gilt die Linie der Stirn.</summary>
+    private const float StirnVornW = -0.3f;
+
     private void HaarKappe(Skeleton3D sk, List<MeshInstance3D> haar, List<(string, Mesh Mesh, Skin Skin)> roh, List<MeshInstance3D> haube, string frisur)
     {
         const float Abstand = 0.0015f;
@@ -863,7 +872,6 @@ public sealed class FigurBau
         // hoehere der beiden tiefsten Linien links und rechts (je bis Breit Spalten) - Scheitel und Hautkeil fallen weg, die
         // Haarlinie am Rand bleibt, wie sie ist
         const int Breit = 6;
-        static float Glatt(float von, float bis, float x) { var t = Math.Clamp((x - von) / (bis - von), 0f, 1f); return t * t * (3f - (2f * t)); }
         var linie = new int[dp];
         for (var b = 0; b < dp; b++)
         {
@@ -889,19 +897,6 @@ public sealed class FigurBau
                     braue[f % dp] = float.IsNaN(braue[f % dp]) ? th : Mathf.Min(braue[f % dp], th);
                 }
             }
-        }
-        // Spalten ohne Braue (Nasenwurzel): die hoehere der naechsten Brauen links und rechts
-        var braueVoll = new float[dp];
-        for (var b = 0; b < dp; b++)
-        {
-            if (!float.IsNaN(braue[b])) { braueVoll[b] = braue[b]; continue; }
-            float l = float.NaN, r = float.NaN;
-            for (var d = 1; d < dp / 2 && (float.IsNaN(l) || float.IsNaN(r)); d++)
-            {
-                if (float.IsNaN(l) && !float.IsNaN(braue[(b - d + dp) % dp])) { l = braue[(b - d + dp) % dp]; }
-                if (float.IsNaN(r) && !float.IsNaN(braue[(b + d) % dp])) { r = braue[(b + d) % dp]; }
-            }
-            braueVoll[b] = float.IsNaN(l) || float.IsNaN(r) ? dt : Mathf.Min(l, r);
         }
         // vordere Haarlinie: Median der Haarlinien der Spalten in der Stirnmitte (bis etwa 25 Grad zur Seite)
         var mitteLinien = new List<int>();
@@ -936,17 +931,6 @@ public sealed class FigurBau
                 raumFach[Fach(a, b)] = mn;
             }
         }
-        // P12-906 (Haarlinie): letzte Zeile je Spalte, in der unter der Kapuze kein Platz fuer die Kappe ist (Kapuzenrand von innen)
-        var rand = new int[dp];
-        for (var b = 0; b < dp; b++)
-        {
-            rand[b] = -1;
-            for (var a = 0; a < Math.Min(dt, (int)braueVoll[b]); a++)
-            {
-                var f = Fach(a, b);
-                if (rHaut[f] > 0f && raumFach[f] < rHaut[f] + Abstand + 0.0085f) { rand[b] = a; }
-            }
-        }
         var feld = new float[dt * dp];
         for (var b = 0; b < dp; b++)
         {
@@ -956,34 +940,27 @@ public sealed class FigurBau
             var phi = ((b + 0.5f) / dp * Mathf.Tau) - Mathf.Pi;
             var richtung = new Vector3(Mathf.Cos(phi), 0f, Mathf.Sin(phi));
             var vornW = richtung.Dot(new Vector3(vornL.X, 0f, vornL.Z).Normalized());
-            // A 1.63.0 (P12-895 Fund 3, P12-897: natuerliche Stirn): vorn endet die Kappe an der vorderen Haarlinie der Frisur ohne
-            // Kapuze (Mittel der Spalten in der Stirnmitte), hoechstens zwei Zeilen ueber der Braue. Vorher fuellte der Lueckenschluss die
-            // Stirn bis zur Braue (lange Frisuren haengen an den Schlaefen tief), dazu kam die Stirn-Verlaengerung bis zur Braue (P12-893).
-            // P12-906 (Fund Haarlinie): die Linie ist eine Rundung statt einer waagerechten Kante mit Ecken an den Schlaefen: ab der
-            // Stirnmitte gleitend (smoothstep) bis zu SchlaefeZurueck Zeilen nach oben zurueck (bei 12 bis 42 Grad), danach gleitend
-            // (42 bis 78 Grad) zur Linie der Spalte; Grenze in Bruchteilen einer Zeile (weicher Rand im Feld), dazu eine kleine feste
-            // Welle je Spalte, damit der Rand nicht wie mit dem Lineal gezogen ist.
+            // A 1.63.1 (Weisung P12-909/910; Nico 14.12.2026 05:45 zu den Bildern aus B2P-39b: "Mann 1-2 war vorher besser ...
+            // einfach die erste Frisur weiter nach unten verlaengern so das die Stirn etwas mehr verdeckt wird", "bei 5 und 6 bitte
+            // den Farbkleks weg lassen", "Frau 7-10 sind furchtbar"). Vorn und seitlich am Gesicht (bis StirnVornW, etwa 107 Grad neben
+            // der Stirnmitte) endet die Kappe an EINER Linie je Figur statt je Spalte:
+            //  - Zopf: die Straehnen haengen selbst in die Stirn; die Kappe bleibt ZopfUeberBraue Zeilen ueber der obersten Braue
+            //    (unter dem Kapuzenrand), sonst sieht man sie zwischen den Straehnen als Fleck.
+            //  - sonst: die Stirn ist bis StirnUeberBraue Zeilen ueber der obersten Braue bedeckt, auch in Faechern ohne eigene
+            //    Hautecke (grosse Stirndreiecke); die Kante ist ruhig und fast waagerecht wie in B2P-39, nur tiefer.
+            // A 1.63.0 nahm je Spalte die Linie der Frisur mit Bogen zu den Schlaefen; an den Schlaefen und je nach Spalte blieben so
+            // einzelne Kappenstuecke stehen (Haarinseln Frau kurz/lang, Flecken Mann Zopf; FigurHaaransatzPruefung).
             var grenzeF = (float)(tief + 1);
-            var eng = true;
-            if (vornW > 0.2f && stirnLinie >= 0)
+            var vornFrei = dt;
+            if (vornW > StirnVornW && stirnLinie >= 0)
             {
-                var grenze = Math.Min(stirnLinie, braueVoll[b] < dt ? (int)braueVoll[b] - 2 : stirnLinie);
-                var winkel = Mathf.RadToDeg(Mathf.Acos(Mathf.Clamp(vornW, -1f, 1f)));
-                var bogen = 2.0f * Glatt(4f, 40f, winkel);
-                var seite = Glatt(38f, 58f, winkel);
-                var welle = 0.15f * (0.5f + (0.5f * Mathf.Sin(b * 0.9f)));
-                // liegt die Kapuze bis zur Haarlinie eng an (Frau: kein Platz fuer die Kappe), bleibt es dort bei der Linie der Frisur
-                // ohne Bogen; sonst gaebe es nur Haar-Splitter zwischen Kapuzenrand und Linie
-                eng = rand[b] >= grenze;
-                var stirn = eng ? grenze + 1f : grenze + 1f + bogen + welle;
-                // der Bogen darf unter die Linie der Frisur reichen (die Frisur endet vorn waagerecht), hoechstens bis eine Zeile ueber
-                // der Braue; zur Seite hin gleitend die Linie der Spalte (Koteletten)
-                var unten = braueVoll[b] < dt ? braueVoll[b] - 1f : stirn;
-                grenzeF = ((1f - seite) * Math.Min(Math.Max(stirn, Math.Min(tief + 1f, stirn)), unten)) + (seite * (tief + 1f));
+                if (frisur == "zopf") { grenzeF = Math.Min(tief + 1f, brauenZeile - ZopfUeberBraue); }
+                else
+                {
+                    grenzeF = brauenZeile - StirnUeberBraue;
+                    vornFrei = 0;
+                }
             }
-            // vorn liegen auf der Stirn grosse Dreiecke der Kopfhaut: Faecher ohne eigene Hautecke zaehlen dort mit (Stirn bis zur Braue)
-            // (nur unterhalb der Haarlinie der Frisur; darueber, nah am Kapuzenrand, bleibt die Kappe, wo Haut ist)
-            var vornFrei = vornW > 0.2f && stirnLinie >= 0 && !eng ? Math.Min(stirnLinie, tief) : dt;
             for (var a = 0; a < dt && a < grenzeF; a++)
             {
                 var f = Fach(a, b);
