@@ -74,10 +74,11 @@ public sealed class StadtbauFassung8Tests
         File.WriteAllBytes(Path.Combine(Pfade.Wurzel, Kopie), neu);
     }
 
+    /// <summary>Seit A 1.63.0 (Weisung P12-904, Nr. 45) gilt Fassung 9; Fassung 8 bleibt unveraendert liegen.</summary>
     [Fact]
-    public void Aktiv_IstFassung8_FormatOhneFund()
+    public void Fassung8_FormatOhneFund()
     {
-        var f = AktiveFassung.Laden(Lesen);
+        var f = Fassung8.Value;
         Assert.Equal(8, f.Nummer);
         Assert.Equal(AktiveFassung.Stadt1, f.StadtId);
         var d = Py.Lesen(Bytes(Datei8));

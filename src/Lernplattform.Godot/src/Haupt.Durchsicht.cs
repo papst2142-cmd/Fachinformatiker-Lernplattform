@@ -22,6 +22,24 @@ public partial class Haupt
     /// <summary>Zahl der gerade durchsichtigen Haeuser (Bericht, Probe).</summary>
     private int DurchsichtZahl => _durchGesetzt.Count;
 
+    /// <summary>A 1.63.0 (P12-900 Punkt 1b): durchsichtige Hausteile (Flaechen mit Durchsicht-Material) und ihre Dreiecke, fuer den Bericht.</summary>
+    private int _durchTeile, _durchDreiecke;
+
+    private void DurchZaehlen()
+    {
+        (_durchTeile, _durchDreiecke) = (0, 0);
+        foreach (var (i, fl) in _durchVorher.Keys)
+        {
+            if (_netzKnoten![i] is not { Mesh: ArrayMesh mesh })
+            {
+                continue;
+            }
+            _durchTeile++;
+            var idx = mesh.SurfaceGetArrayIndexLen(fl);
+            _durchDreiecke += (idx > 0 ? idx : mesh.SurfaceGetArrayLen(fl)) / 3;
+        }
+    }
+
     /// <summary>Je Bild nach der Kamera: durchsichtige Haeuser bestimmen und nur deren Flaechen umschalten.</summary>
     partial void DurchsichtNachKamera(KameraFuehrung f)
     {
@@ -51,6 +69,7 @@ public partial class Haupt
             HausDurch(id, true);
             _durchGesetzt.Add(id);
         }
+        DurchZaehlen();
     }
 
     /// <summary>Alle Flaechen aller Netze eines Hauses auf ihre Durchsicht-Variante (oder zurueck auf ihr Teilprogramm).</summary>

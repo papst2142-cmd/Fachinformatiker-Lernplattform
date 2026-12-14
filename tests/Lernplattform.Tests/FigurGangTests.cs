@@ -12,9 +12,10 @@ namespace Lernplattform.Tests;
 public class FigurGangTests
 {
     [Fact]
-    public void Hoechsttempo_3ms_UndKernTempo_DraussenUndDrinnen()
+    public void Hoechsttempo_6ms_UndKernTempo_DraussenUndDrinnen()
     {
-        Assert.Equal(3.0f, FigurGang.HoechstMs);
+        // A 1.63.0 (Weisung P12-904/905): Joggen 6,0 m/s (bis A 1.62.x 3,0 m/s), Gehen bleibt, drinnen bleibt
+        Assert.Equal(6.0f, FigurGang.HoechstMs);
         // Befund B2P-32a: der Kern geht draussen 3,5 E/s bei 0,2 E/m = 17,5 m/s, drinnen 3,5 / (1/0,6) = 2,1 m/s
         Assert.Equal(17.5f, FigurGang.KernMs(false), 3);
         Assert.Equal(2.1f, FigurGang.KernMs(true), 3);
@@ -22,18 +23,19 @@ public class FigurGangTests
         // drinnen nie schneller als bisher (Faktor hoechstens 1)
         Assert.Equal(1.0, FigurGang.Faktor(3f, true), 5);
         Assert.Equal(0.98 / 2.1, FigurGang.Faktor(0.98f, true), 5);
-        Assert.Equal(FigurGang.Faktor(3f, false), FigurGang.WegFaktor(false), 6);
+        Assert.Equal(6.0 / 17.5, FigurGang.WegFaktor(false), 5);
+        Assert.Equal(1.0, FigurGang.WegFaktor(true), 5);
     }
 
     [Theory]
-    // Tasten gehen, mit Umschalttaste joggen (B2P-31 F4 = b); Stick stufenlos bis 3,0 m/s; unter der Totzone steht die Figur
+    // Tasten gehen, mit Umschalttaste joggen (B2P-31 F4 = b); Stick stufenlos bis 6,0 m/s; unter der Totzone steht die Figur
     [InlineData(1f, 0f, false, 0.98f)]
-    [InlineData(1f, 0f, true, 3.0f)]
-    [InlineData(0f, 0.5f, false, 1.5f)]
-    [InlineData(0f, 1f, false, 3.0f)]
+    [InlineData(1f, 0f, true, 6.0f)]
+    [InlineData(0f, 0.5f, false, 3.0f)]
+    [InlineData(0f, 1f, false, 6.0f)]
     [InlineData(0f, 0.05f, false, 0f)]
     [InlineData(0f, 0f, true, 0f)]
-    [InlineData(1f, 1f, false, 3.0f)]
+    [InlineData(1f, 1f, false, 6.0f)]
     public void Wunschtempo_TastenUmschaltStick(float tasten, float stick, bool umschalt, float soll) =>
         Assert.Equal(soll, FigurGang.Wunsch(tasten, stick, umschalt, 0.98f), 4);
 
@@ -47,13 +49,44 @@ public class FigurGangTests
     }
 
     [Theory]
-    // bis zum Gehtempo Gehen (0), dazwischen stufenlos (B2P-31 F2 = a), ab 3,0 m/s 60 % Joggen / 40 % Gehen (P12-885, Nico 34a F1 = b)
+    // bis zum Gehtempo Gehen (0), dazwischen stufenlos (B2P-31 F2 = a), bei 3,0 m/s 60 % Joggen / 40 % Gehen (P12-885, Nico 34a
+    // F1 = b), beim eigenen Tempo des Joggens (hier 5,45 m/s) ganz Joggen (1), beim eigenen Tempo des Rennens (8,4 m/s) Rennen (2),
+    // darueber 2 (A 1.63.0, P12-902 Punkt 2b)
     [InlineData(0f, 0f)]
     [InlineData(0.98f, 0f)]
     [InlineData(1.99f, 0.3f)]
     [InlineData(3f, 0.6f)]
-    [InlineData(5f, 0.6f)]
-    public void Mischung_GehenBisJoggen(float ms, float soll) => Assert.Equal(soll, FigurGang.Mischung(ms, 0.98f), 3);
+    [InlineData(5.45f, 1f)]
+    [InlineData(6f, 1.186f)]
+    [InlineData(8.4f, 2f)]
+    [InlineData(10f, 2f)]
+    public void Mischung_GehenJoggenRennen(float ms, float soll) => Assert.Equal(soll, FigurGang.Mischung(ms, 0.98f, 5.45f, 8.4f), 3);
+
+    /// <summary>
+    /// A 1.63.0 (P12-900 Punkt 2): der Schluessel der Spielfigur wird nur neu gerechnet, wenn sich das Aussehen aendert (vorher je
+    /// Bild rund 10 KB neuer Speicher). Gegenprobe: an derselben Stelle geaendert (Kleiderschrank) gibt den neuen Schluessel.
+    /// </summary>
+    [Fact]
+    public void SchluesselMerker_NurBeiAenderungNeu_OhneSpeicherJeBild()
+    {
+        var aus = Aussehen.Normalisieren(new PyObjekt { { "haut", "mittel" }, { "frisur", "lang" }, { "haarfarbe", "schwarz" }, { "oberteil", "orange" }, { "kreis", "cyan" } });
+        var m = new FigurWahl.SchluesselMerker();
+        var s1 = m.Schluessel(aus);
+        Assert.Equal(FigurWahl.Schluessel(aus), s1);
+        var vorher = GC.GetAllocatedBytesForCurrentThread();
+        for (var i = 0; i < 1000; i++) { Assert.Same(s1, m.Schluessel(aus)); }
+        Assert.True(GC.GetAllocatedBytesForCurrentThread() - vorher < 1000, "Speicher je Aufruf");
+        Assert.Equal(1, m.Gerechnet);
+        Py.Setzen(aus, "kleidung", "ranger");
+        var s2 = m.Schluessel(aus);
+        Assert.NotEqual(s1, s2);
+        Assert.Equal(FigurWahl.Schluessel(aus), s2);
+        Assert.Equal(2, m.Gerechnet);
+        Assert.Equal(FigurWahl.Schluessel(null), m.Schluessel(null));
+        Assert.Equal(3, m.Gerechnet);
+        m.Schluessel(null);
+        Assert.Equal(3, m.Gerechnet);
+    }
 
     [Fact]
     public void FigurWahl_OffenZeigtMann_TeileAusDemAussehen()

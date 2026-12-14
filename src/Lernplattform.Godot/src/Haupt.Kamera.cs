@@ -94,11 +94,19 @@ public partial class Haupt
     /// <summary>Je Bild nach der Kamera: Markierung beim Einrichten (Vorschau, Auswahl; Haupt.KameraEinrichten.cs).</summary>
     partial void EinrichtenNachKamera(KameraFuehrung f);
 
+    /// <summary>Kamera der Fuehrung, wenn sie nah in der Ich-Sicht ist (ab <see cref="IchSicht.NahAb"/>), sonst null.</summary>
+    private Kamera? IchFigurNah() =>
+        _kameraFuehrung?.Aktuell is { } k && k.IchAnteil >= IchSicht.NahAb ? k : null;
+
     /// <summary>Godot-Kamera genau auf die Lage der Engine setzen.</summary>
     private void KameraAnwenden(KameraFuehrung.Lage l, Vector3 ursprung)
     {
         var basis = new Basis(Gd3(l.Rechts), Gd3(l.Hoch), Gd3(l.Zurueck));
-        _kamera.GlobalTransform = new Transform3D(basis, Gd3(l.Auge) + ursprung);
+        // A 1.63.0 (Weisung P12-902 Punkt 1): nah in der Ich-Sicht sitzt das Auge vor den Augen der gezeigten Figur (sie dreht
+        // in den Blick, Haupt.Spielfigur.cs), nicht an der Stelle der alten Figur der Engine (dort lag es beim Umsehen im Stehen
+        // im Hinterkopf der neuen Figur: Haare im Bild). Blickrichtung, Sichtfeld und naechste Ebene bleiben die der Engine.
+        var auge = IchFigurNah() is not null && _spielfigur?.Auge is { } a ? a : Gd3(l.Auge) + ursprung;
+        _kamera.GlobalTransform = new Transform3D(basis, auge);
         if (l.Versatz == 0f)
         {
             _kamera.Projection = Camera3D.ProjectionType.Perspective;

@@ -1,5 +1,16 @@
 # Änderungen
 
+## A 1.63.0
+Im neuen Spiel (Darstellung „Godot (Test)“) läuft die Figur schneller, die Ich-Sicht ist ruhiger und die Handy-Karte öffnet ohne Hänger.
+
+- Joggen ist doppelt so schnell wie bisher (6 m/s). Die Beine laufen dabei passend zum Tempo, beim schnellen Laufen mit weiten Schritten wie beim Rennen.
+- Ein Spieltag dauert 24 Minuten, wenn die Figur die ganze Zeit joggt. Die Uhr im Spiel läuft mit dem Weg der Figur: wer nur geht, braucht für einen Tag länger.
+- Ich-Sicht: Die Kamera dreht jetzt die ganze Figur mit. Haare, Kopf oder Kapuze kommen nicht mehr ins Bild, beim Blick nach unten siehst du den eigenen Körper.
+- Unter der Kapuze endet das Haar an der Stirn in einem natürlichen Bogen statt mit einer geraden Kante.
+- Die Karte im Spiel-Handy öffnet auch beim ersten Mal ohne spürbares Warten, weil die Busabfahrten schon vorher berechnet werden.
+- Der Fehlerbericht zeigt für das neue Spiel mehr Einzelheiten (zum Beispiel, wie oft Häuser vor der Figur durchsichtig waren), damit Ruckler genauer gefunden werden.
+- Lernstand und Spielstände bleiben erhalten.
+
 ## A 1.62.0
 Im neuen Spiel (Darstellung „Godot (Test)“) sind die Spielfigur und die Leute in der Stadt jetzt echte 3D-Figuren statt einfacher Säulen.
 

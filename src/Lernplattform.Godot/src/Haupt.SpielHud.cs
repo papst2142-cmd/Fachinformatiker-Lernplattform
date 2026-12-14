@@ -59,6 +59,7 @@ public partial class Haupt
     /// <summary>Das Spiel-Handy schliessen (X, Ort gewaehlt, Seite der Tafel).</summary>
     private void HudHandyZu()
     {
+        if (_hudHandyFenster is not null) { BerichtEreignis("Handy zu"); }
         _hudHandyFenster?.QueueFree();
         _hudHandyFenster = null;
         _hudHandyKarte = _hudHandyGeraet = null;
@@ -789,6 +790,10 @@ public partial class Haupt
         }
         _hud?.AuswahlZu();
         HudHandyZu();
+        BerichtEreignis("Handy auf");
+        // P12-902 (3): wie die App (SpielSeite.Questlog) die Zeiten zu Fuss / mit dem Bus fuer den Reiter „Karte“ schon beim
+        // Oeffnen des Handys im Hintergrund rechnen; bis A 1.62.0 begann die Rechnung erst beim Antippen von „Karte“
+        spiel.BusZeitenVorbereiten();
         var uebersicht = HudUebersichtMoeglich();
         _hudReiter = SpielHud.Start(start, uebersicht);
         var huelle = new Control();
@@ -817,6 +822,7 @@ public partial class Haupt
         void Fuellen(SpielHud.Reiter r)
         {
             _hudReiter = r;
+            BerichtEreignis("Reiter " + r);
             foreach (var k in reiter.GetChildren())
             {
                 k.QueueFree();

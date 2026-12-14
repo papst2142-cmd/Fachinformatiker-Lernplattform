@@ -20,6 +20,7 @@ public partial class Haupt
     private bool _figurVorherInnen;
     private float _figurMs;
     private float _figurRichtung;
+    private readonly FigurWahl.SchluesselMerker _figurSchluessel = new();
 
     /// <summary>Aussehen der Figur: aus dem Spielstand, ohne Spielstand das Vorgabe-Aussehen.</summary>
     private PyObjekt? SpielfigurAussehen() => _kern?.Verwaltung.Ablauf?.Stand.Profil is { } p ? SpielDaten.Get(p, "aussehen") as PyObjekt : null;
@@ -57,7 +58,7 @@ public partial class Haupt
     private void SpielfigurTakt(float dt)
     {
         var aussehen = SpielfigurAussehen();
-        var schluessel = FigurWahl.Schluessel(aussehen);
+        var schluessel = _figurSchluessel.Schluessel(aussehen);
         if (_spielfigur is null || _spielfigur.Schluessel != schluessel)
         {
             if (_spielfigur is not null)
@@ -97,6 +98,7 @@ public partial class Haupt
         _figurVorherDa = true;
         _figurVorherInnen = innen;
         var tun = FigurTun.Stehen;
+        var ich = false;
         (Vector3 Ort, float Blick, float AlteGroesse)? haltung = null;
         (float X1, float Z1, float X2, float Z2)? bett = null;
         if (spiel is not null)
@@ -119,8 +121,11 @@ public partial class Haupt
                 };
             }
             _figurRichtung = spiel.FigurRichtung;
+            // A 1.63.0 (Weisung P12-902 Punkt 1): in der Ich-Sicht dreht die ganze Figur in den Blick (wie die App,
+            // IchSicht.FigurDrehung), sofort und auch im Stehen; das Auge sitzt vor ihrem Gesicht (Haupt.Kamera.cs)
+            if (IchFigurNah() is { } k && spiel.Haltung is null) { _figurRichtung = IchSicht.FigurDrehung(k, spiel); ich = true; }
         }
-        _spielfigur.Takt(dt, ort, _figurRichtung, einheiten, _figurMs, tun, haltung, bett);
+        _spielfigur.Takt(dt, ort, _figurRichtung, einheiten, _figurMs, tun, haltung, bett, ich);
     }
 
     private static IEnumerable<GeometryInstance3D> SpielfigurNetze(Spielfigur f) => f.Modell.Haut.Concat(f.Modell.Kleidung).Concat(f.Modell.Haar);

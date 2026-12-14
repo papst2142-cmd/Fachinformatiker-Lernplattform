@@ -1,0 +1,10 @@
+[gd_resource type="StandardMaterial3D" format=3]
+
+[ext_resource type="Texture2D" path="res://figuren/texturen/mann_KW_zipper__Reissverschluss_Albedo.png" id="1"]
+
+[resource]
+resource_name = "mann_KW_schuh_x072__Schuhe_3"
+cull_mode = 2
+albedo_color = Color(0.7256816, 0.7256816, 0.7256816, 1)
+albedo_texture = ExtResource("1")
+roughness = 0.6

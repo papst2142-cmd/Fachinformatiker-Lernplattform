@@ -24,6 +24,25 @@ public static class FigurTabelle
     /// <summary>Kleidung (Datei <c>kleidung_&lt;koerper&gt;_&lt;kleidung&gt;.glb</c>); Ranger hat eine Kapuze.</summary>
     public static readonly string[] Kleidungen = ["alltag", "peasant", "ranger"];
 
+    /// <summary>
+    /// A 1.63.0 (Kleidung ins Spiel, KW-Outfits der Kleidungswelle, eigene Arbeit, CC0): Kleidung je Koerper, Datei wie oben;
+    /// Quelle beim Bau <c>kw/&lt;Male|Female&gt;_&lt;Name&gt;_Neutral.gltf</c> (farbneutral, Farbe je Teil im Spiel, KW-06).
+    /// </summary>
+    public static string[] KwKleidungen(string koerper) => koerper == "frau" ? ["bluse_rock", "hosenanzug", "jacke", "kleid"] : ["anzug", "hemd", "jacke"];
+
+    /// <summary>Ist die Kleidung eine der Kleidungswelle (Haut-Regel FigurHautKw statt Haut-Schnitt)?</summary>
+    public static bool IstKw(string kleidung) => kleidung is "anzug" or "hemd" or "jacke" or "bluse_rock" or "hosenanzug" or "kleid";
+
+    /// <summary>Name der KW-Quelle (<c>&lt;W&gt;_&lt;Name&gt;_Neutral.gltf</c>).</summary>
+    public static string KwName(string kleidung) => kleidung switch
+    {
+        "anzug" => "Anzug", "hemd" => "Hemd", "jacke" => "Jacke", "bluse_rock" => "Bluse_Rock", "hosenanzug" => "Hosenanzug", "kleid" => "Kleid",
+        _ => throw new ArgumentException(kleidung),
+    };
+
+    /// <summary>Alle Kleidung eines Koerpers: die drei ersten (A 1.62.0) und die der Kleidungswelle.</summary>
+    public static string[] KleidungenVon(string koerper) => [.. Kleidungen, .. KwKleidungen(koerper)];
+
     /// <summary>Kleidung mit Kopfbedeckung: die Frisur kommt in der Kapuzen-Fassung (P12-858).</summary>
     public static bool MitKapuze(string kleidung) => kleidung == "ranger";
 
@@ -57,7 +76,7 @@ public static class FigurTabelle
     public static readonly string[] Bewegungen =
     [
         "Idle_Loop", "Idle_LookAround_Loop", "Idle_Talking_Loop",
-        "Walk_Loop", "Jog_Fwd_Loop",
+        "Walk_Loop", "Jog_Fwd_Loop", "Sprint_Loop",
         "Crouch_Idle_Loop", "Crouch_Fwd_Loop",
         "Jump_Start", "Jump_Loop", "Jump_Land",
         "Sitting_Enter", "Sitting_Idle_Loop", "Sitting_Talking_Loop", "Sitting_Exit",
@@ -88,7 +107,7 @@ public static class FigurTabelle
         foreach (var (k, _) in Koerper)
         {
             yield return $"koerper_{k}.glb";
-            foreach (var kl in Kleidungen) { yield return $"kleidung_{k}_{kl}.glb"; }
+            foreach (var kl in KleidungenVon(k)) { yield return $"kleidung_{k}_{kl}.glb"; }
             foreach (var (f, _) in Frisuren(k)) { yield return $"frisur_{k}_{f}.glb"; }
         }
         yield return "bewegungen.glb";
@@ -191,6 +210,12 @@ public static class FigurSoll
         ("mann", "peasant") or ("mann", "alltag") => new HashSet<string> { "hand", "unterarm" },
         ("frau", "alltag") => new HashSet<string> { "hand" },
         (_, "ranger") or ("frau", "peasant") => new HashSet<string>(),
+        // A 1.63.0 Kleidungswelle (KW, Haut-Regel FigurHautKw): bedeckte Haut bis 6 cm an freier Haut bleibt (HAUTRAND, eingezogen),
+        // darum behalten Fuss (Hosensaum), Rumpf (Kragen), Unterarm (Manschette) und unter Rock/Kleid die Beine Haut-Ecken
+        ("mann", "anzug" or "hemd" or "jacke") => new HashSet<string> { "fuss", "hand", "rumpf", "unterarm" },
+        ("frau", "bluse_rock" or "hosenanzug") => new HashSet<string> { "fuss", "hand", "oberschenkel", "rumpf", "unterarm", "wade" },
+        ("frau", "jacke") => new HashSet<string> { "hand", "oberschenkel", "rumpf", "unterarm", "wade" },
+        ("frau", "kleid") => new HashSet<string> { "fuss", "hand", "oberarm", "oberschenkel", "rumpf", "unterarm", "wade" },
         _ => throw new ArgumentException($"{koerper} {kleidung}"),
     };
 }

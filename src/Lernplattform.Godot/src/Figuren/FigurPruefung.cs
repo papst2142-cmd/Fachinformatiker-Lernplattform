@@ -52,7 +52,7 @@ public static class FigurPruefung
         var erst = true;
         foreach (var (k, _) in FigurTabelle.Koerper)
         {
-            foreach (var kl in FigurTabelle.Kleidungen)
+            foreach (var kl in FigurTabelle.KleidungenVon(k))
             {
                 var nah = FigurModell.Bauen(k, kl, "lang", false, false);
                 var fern = FigurModell.Bauen(k, kl, "lang", false, true);
@@ -105,31 +105,45 @@ public static class FigurPruefung
             }
         }
         sb.Append("]");
+        // A 1.63.0 (Weisung P12-902 Punkt 1): Ich-Sicht dreht die ganze Figur, nie Kopf, Haar, Kapuze oder Kragen im Bild
+        // (FigurIchPruefung, mit Gegenprobe Stand A 1.62.0)
+        sb.Append(",\n\"ich_sicht\":[\n").Append(FigurIchPruefung.Bericht(wurzel, rot)).Append(']');
+        // A 1.63.0 (Weisung P12-902 Punkt 2b): Beine passen zum Tempo (Takt, kein Rutschen), Gegenprobe Mischung bis A 1.62.0
+        sb.Append(",\n\"gang\":[\n").Append(FigurGangPruefung.Bericht(wurzel, rot)).Append(']');
+        // A 1.63.0 (Weisung P12-897/899 Punkt 2): Nacken von hinten ohne dunkles Band in allen Bewegungen, Gegenprobe ohne Halshaut
+        sb.Append(",\n\"nacken\":[\n").Append(FigurNackenPruefung.Bericht(wurzel, ap, rot)).Append(']');
         // P12-885 (Nico B2P-34a F2 = a): Durchstich Arm: die Haut des Unterarms reicht 6 cm in den Aermel; in keiner Bewegung
         // und keinem Bild (30 je s) liegt eine Haut-Ecke mehr als 2 mm ausserhalb des Aermels (je Figur mit freiem Unterarm, FigurAermel)
         sb.Append(",\n\"durchstich_arm\":[");
         erst = true;
         foreach (var (k, _) in FigurTabelle.Koerper)
         {
-            foreach (var kl in FigurTabelle.Kleidungen)
+            foreach (var kl in FigurTabelle.KleidungenVon(k))
             {
                 var m = FigurModell.Bauen(k, kl, "kurz", false, false);
-                if (!Sichtbar(m).Contains("unterarm")) { m.Wurzel.Free(); continue; }
+                // freier Oberarm (Kleid ohne Aermel): kein Aermel ueber dem Unterarm, nichts zu pruefen
+                if (!Sichtbar(m).Contains("unterarm") || Sichtbar(m).Contains("oberarm")) { m.Wurzel.Free(); continue; }
                 wurzel.AddChild(m.Wurzel);
                 var (bilder, rotB, maxCm, ecken, _) = DurchstichArm(m, ap, 0f);
                 // Gegenprobe: dieselbe Haut 1 cm dicker (radial) muss in den Bewegungen durch den Aermel stechen (Pruefung sieht den Fehler)
+                // A 1.63.0: die Kleidung der Kleidungswelle sitzt lockerer und ihre Haut ist eingezogen (FigurHautKw), 1 cm reicht dort nicht
+                // hinaus; dann 2, 3 und 4 cm (die kleinste Probe, die rot wird, steht im Bericht; rot bleibt rot)
+                var probeCm = 1;
                 var (_, rotG, maxG, _, _) = DurchstichArm(m, ap, 0.01f);
+                while (rotG == 0 && FigurTabelle.IstKw(kl) && probeCm < 4) { probeCm++; (_, rotG, maxG, _, _) = DurchstichArm(m, ap, probeCm / 100f); }
                 // Gegenprobe P12-893 (B2P-37 F1 = a, zeigt, dass die Unterarm-Achse nicht lockert): die Haut, die im Bild unter dem
                 // Aermel liegt (hinter der Aermel-Ecke, nicht vor dem Saum), 1 cm nach aussen geschoben: die Pruefung wird rot (wie die
                 // Gegenprobe oben; die Zahl der roten Bilder steht im Bericht)
+                var unterCm = 1;
                 var (_, rotU, maxU, _, bilderU) = DurchstichArm(m, ap, 0f, unterAussen: 0.01f);
+                while ((bilderU == 0 || rotU == 0) && FigurTabelle.IstKw(kl) && unterCm < 4) { unterCm++; (_, rotU, maxU, _, bilderU) = DurchstichArm(m, ap, 0f, unterAussen: unterCm / 100f); }
                 wurzel.RemoveChild(m.Wurzel);
                 if (bilder == 0 || ecken == 0 || rotB > 0) { rot.Add($"Durchstich Arm {k} {kl}: {rotB} von {bilder} Bildern, bis {maxCm:0.0} cm, hoechstens {ecken} Ecken im Aermel"); }
-                if (rotG == 0) { rot.Add($"Gegenprobe Durchstich Arm {k} {kl}: 1 cm dickere Haut sticht nicht durch (Pruefung blind)"); }
-                if (bilderU == 0 || rotU == 0) { rot.Add($"Gegenprobe Durchstich Arm {k} {kl}: Haut unter dem Aermel 1 cm nach aussen in keinem von {bilderU} Bildern rot (Pruefung zu nachsichtig)"); }
-                sb.Append(erst ? "\n" : ",\n").Append(CultureInfo.InvariantCulture, $" {{\"koerper\":\"{k}\",\"kleidung\":\"{kl}\",\"bilder\":{bilder},\"rot\":{rotB},\"ecken_im_aermel_hoechstens\":{ecken},\"max_cm\":{maxCm:0.00},\"gegenprobe_rot\":{rotG},\"gegenprobe_unter_aermel_bilder\":{bilderU},\"gegenprobe_unter_aermel_rot\":{rotU}}}");
+                if (rotG == 0) { rot.Add($"Gegenprobe Durchstich Arm {k} {kl}: {probeCm} cm dickere Haut sticht nicht durch (Pruefung blind)"); }
+                if (bilderU == 0 || rotU == 0) { rot.Add($"Gegenprobe Durchstich Arm {k} {kl}: Haut unter dem Aermel {unterCm} cm nach aussen in keinem von {bilderU} Bildern rot (Pruefung zu nachsichtig)"); }
+                sb.Append(erst ? "\n" : ",\n").Append(CultureInfo.InvariantCulture, $" {{\"koerper\":\"{k}\",\"kleidung\":\"{kl}\",\"bilder\":{bilder},\"rot\":{rotB},\"ecken_im_aermel_hoechstens\":{ecken},\"max_cm\":{maxCm:0.00},\"gegenprobe_cm\":{probeCm},\"gegenprobe_rot\":{rotG},\"gegenprobe_unter_aermel_cm\":{unterCm},\"gegenprobe_unter_aermel_bilder\":{bilderU},\"gegenprobe_unter_aermel_rot\":{rotU}}}");
                 erst = false;
-                GD.Print(string.Create(CultureInfo.InvariantCulture, $"FIGURPRUEFUNG durchstich arm {k} {kl}: bilder {bilder} rot {rotB} ecken im aermel hoechstens {ecken} max {maxCm:0.00} cm, gegenprobe rot {rotG} (max {maxG:0.00} cm), gegenprobe unter dem aermel rot {rotU} von {bilderU} bildern mit haut darunter (max {maxU:0.00} cm)"));
+                GD.Print(string.Create(CultureInfo.InvariantCulture, $"FIGURPRUEFUNG durchstich arm {k} {kl}: bilder {bilder} rot {rotB} ecken im aermel hoechstens {ecken} max {maxCm:0.00} cm, gegenprobe {probeCm} cm rot {rotG} (max {maxG:0.00} cm), gegenprobe unter dem aermel {unterCm} cm rot {rotU} von {bilderU} bildern mit haut darunter (max {maxU:0.00} cm)"));
                 m.Wurzel.Free();
             }
         }
@@ -187,8 +201,22 @@ public static class FigurPruefung
     private static int Loecher(FigurModell m)
     {
         var hp = m.Haut.SelectMany(h => Enumerable.Range(0, h.Mesh.GetSurfaceCount()).SelectMany(k => (Vector3[])h.Mesh.SurfaceGetArrays(k)[(int)Mesh.ArrayType.Vertex])).ToArray();
-        return m.Kleidung.Sum(x => Enumerable.Range(0, x.Mesh.GetSurfaceCount())
-            .Sum(k => FigurNetz.Loecher((Vector3[])x.Mesh.SurfaceGetArrays(k)[(int)Mesh.ArrayType.Vertex], (int[])x.Mesh.SurfaceGetArrays(k)[(int)Mesh.ArrayType.Index], hp).Count));
+        var zahl = 0;
+        foreach (var x in m.Kleidung)
+        {
+            for (var k = 0; k < x.Mesh.GetSurfaceCount(); k++)
+            {
+                var p = (Vector3[])x.Mesh.SurfaceGetArrays(k)[(int)Mesh.ArrayType.Vertex];
+                foreach (var l in FigurNetz.Loecher(p, (int[])x.Mesh.SurfaceGetArrays(k)[(int)Mesh.ArrayType.Index], hp))
+                {
+                    // A 1.63.0: wo das Loch liegt (Teil, Ecken, Mitte in Ruhe), damit der Fund ohne neuen Lauf zu finden ist
+                    var mitte = l.Aggregate(Vector3.Zero, (a, q) => a + p[q]) / l.Length;
+                    GD.Print(string.Create(CultureInfo.InvariantCulture, $"FIGURPRUEFUNG   loch {x.Name} flaeche {k}: ecken {l.Length} mitte ({mitte.X:0.000},{mitte.Y:0.000},{mitte.Z:0.000})"));
+                    zahl++;
+                }
+            }
+        }
+        return zahl;
     }
 
     /// <summary>Gruppen mit sichtbarer Haut ausser Kopf (Dreiecke nach dem Knochen der ersten Ecke, wie die Probe B2VSICHT).</summary>
@@ -252,7 +280,8 @@ public static class FigurPruefung
                             {
                                 // Gegenprobe: nur Haut, die in diesem Bild unter dem Aermel liegt und ihn fast beruehrt (hoechstens 5 mm
                                 // darunter; weiter innen kaeme sie mit 1 cm gar nicht hinaus), nach aussen geschoben
-                                if (aermel.Ueber(q, out var e0) is not { } vor || vor < -0.005f) { continue; }
+                                // (bei mehr als 1 cm entsprechend tiefer: Schub minus 5 mm)
+                                if (aermel.Ueber(q, out var e0) is not { } vor || vor < -(unterAussen - 0.005f)) { continue; }
                                 q = FigurAermel.Aussen(q, e0.A, e0.D, unterAussen);
                                 // am Saum faellt die geschobene Ecke aus dem Aermel (alte wie neue Regel): sie zaehlt hier nicht
                                 if (!aermel.Unter(q, out _)) { amSaum++; continue; }
