@@ -41,7 +41,14 @@ public static class FigurTabelle
     };
 
     /// <summary>Alle Kleidung eines Koerpers: die drei ersten (A 1.62.0) und die der Kleidungswelle.</summary>
-    public static string[] KleidungenVon(string koerper) => [.. Kleidungen, .. KwKleidungen(koerper)];
+    public static string[] KleidungenVon(string koerper) =>
+        NurKleidungen.Value is { } nur ? Kleidungen.Concat(KwKleidungen(koerper)).Where(nur.Contains).ToArray() : [.. Kleidungen, .. KwKleidungen(koerper)];
+
+    /// <summary>
+    /// A 1.65.0 (B2P-44 Baustein 3): Teilpruefung der Figurteile nur fuer diese Kleidungen (null = alle). Nur das Werkzeug
+    /// (--figuren-pruefen --kleidung) setzt es; AsyncLocal wie jeder Schalter, der ein Ergebnis aendert (Sammelliste 307).
+    /// </summary>
+    public static readonly System.Threading.AsyncLocal<string[]?> NurKleidungen = new();
 
     /// <summary>Kleidung mit Kopfbedeckung: die Frisur kommt in der Kapuzen-Fassung (P12-858).</summary>
     public static bool MitKapuze(string kleidung) => kleidung == "ranger";

@@ -24,8 +24,22 @@ namespace Lernplattform.GodotSpiel.Figuren;
 
 public static class FigurPruefung
 {
-    public static bool Ausfuehren(Node wurzel, string bericht)
+    /// <summary>
+    /// A 1.65.0 (B2P-44 Baustein 3, Teilpruefung): nur diese Abschnitte (null = alle). Eine Teilpruefung schreibt "teil" in den Bericht
+    /// und endet nie mit "FIGUREN OK" (eingecheckt wird nur der Bericht der vollen Pruefung, FigurTeileTests).
+    /// </summary>
+    private static HashSet<string>? _teile;
+
+    private static bool Teil(string name) => _teile is null || _teile.Contains(name);
+
+    /// <summary>Ein Abschnitt des Berichts (in der Teilpruefung leer, wenn nicht gewaehlt).</summary>
+    private static string Abschnitt(string name, Func<string> bericht) => Teil(name) ? bericht() : "";
+
+    public static bool Ausfuehren(Node wurzel, string bericht, string? teile = null, string? kleidungen = null)
     {
+        _teile = teile is null ? null : new HashSet<string>(teile.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries), StringComparer.Ordinal);
+        FigurTabelle.NurKleidungen.Value = kleidungen?.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+        var teilpruefung = _teile is not null || kleidungen is not null;
         var rot = new List<string>();
         var sb = new StringBuilder();
         sb.Append("{\"format\":1");
@@ -109,33 +123,35 @@ public static class FigurPruefung
         sb.Append("]");
         // A 1.63.0 (Weisung P12-902 Punkt 1): Ich-Sicht dreht die ganze Figur, nie Kopf, Haar, Kapuze oder Kragen im Bild
         // (FigurIchPruefung, mit Gegenprobe Stand A 1.62.0)
-        sb.Append(",\n\"ich_sicht\":[\n").Append(FigurIchPruefung.Bericht(wurzel, rot)).Append(']');
+        sb.Append(",\n\"ich_sicht\":[\n").Append(Abschnitt("ich_sicht", () => FigurIchPruefung.Bericht(wurzel, rot))).Append(']');
         // A 1.64.0 (Weisung P12-913 Punkt 1): Schalter „Kamera wackelt in der Ich-Sicht beim Laufen“ aus = Auge ruhig, Gegenprobe an wackelt
-        sb.Append(",\n\"ich_ruhig\":[\n").Append(FigurIchRuhigPruefung.Bericht(wurzel, rot)).Append(']');
+        sb.Append(",\n\"ich_ruhig\":[\n").Append(Abschnitt("ich_ruhig", () => FigurIchRuhigPruefung.Bericht(wurzel, rot))).Append(']');
+        // A 1.65.0 (Weisung P12-937 F2): Vorschau im Kaufhaus zeigt die Vorderseite (pendelt), Gegenprobe Drehung rundum zeigt den Ruecken
+        sb.Append(",\n\"vorschau\":[\n").Append(Abschnitt("vorschau", () => FigurVorschauPruefung.Bericht(wurzel, rot))).Append(']');
         // A 1.63.0 (Weisung P12-902 Punkt 2b): Beine passen zum Tempo (Takt, kein Rutschen), Gegenprobe Mischung bis A 1.62.0
-        sb.Append(",\n\"gang\":[\n").Append(FigurGangPruefung.Bericht(wurzel, rot)).Append(']');
+        sb.Append(",\n\"gang\":[\n").Append(Abschnitt("gang", () => FigurGangPruefung.Bericht(wurzel, rot))).Append(']');
         // A 1.63.0 (Weisung P12-897/899 Punkt 2): Nacken von hinten ohne dunkles Band in allen Bewegungen, Gegenprobe ohne Halshaut
-        sb.Append(",\n\"nacken\":[\n").Append(FigurNackenPruefung.Bericht(wurzel, ap, rot)).Append(']');
+        sb.Append(",\n\"nacken\":[\n").Append(Abschnitt("nacken", () => FigurNackenPruefung.Bericht(wurzel, ap, rot))).Append(']');
         // A 1.64.0 (Weisung P12-909/910, Nico 14.12.2026): Haaransatz unter der Kapuze ohne Haarinseln und Hautsplitter, alle Frisuren
-        sb.Append(",\n\"haaransatz\":[\n").Append(FigurHaaransatzPruefung.Bericht(wurzel, ap, rot)).Append(']');
+        sb.Append(",\n\"haaransatz\":[\n").Append(Abschnitt("haaransatz", () => FigurHaaransatzPruefung.Bericht(wurzel, ap, rot))).Append(']');
         // A 1.64.0 (Weisung P12-925 K1): Farbe der Kleidung von vorn im Licht der Figur gleich der gewaehlten Farbe, Gegenprobe Licht bis A 1.64.0
-        sb.Append(",\n\"farbe\":[\n").Append(FigurFarbPruefung.Bericht(rot)).Append(']');
+        sb.Append(",\n\"farbe\":[\n").Append(Abschnitt("farbe", () => FigurFarbPruefung.Bericht(rot))).Append(']');
         // A 1.64.0 (Weisung P12-929 Nachtrag: "Gilt fuer Spielfigur und Leute in der Stadt"): Leute (zusammengelegtes Netz, nah und fern) und
         // Wartende zeigen die gewaehlte Haut-, Haar-, Bart- und Kleidungsfarbe, Gegenprobe Licht bis A 1.64.0
-        sb.Append(",\n\"leute_farbe\":[\n").Append(FigurLeuteFarbPruefung.Bericht(rot)).Append(']');
+        sb.Append(",\n\"leute_farbe\":[\n").Append(Abschnitt("leute_farbe", () => FigurLeuteFarbPruefung.Bericht(rot))).Append(']');
         // A 1.64.0 (Weisung P12-917 Punkt 6): ein Hautton fuer Gesicht, Hals und Haende, Gegenprobe Textur der Quelle
-        sb.Append(",\n\"hautton\":[\n").Append(FigurHautTon.Bericht(rot)).Append(']');
+        sb.Append(",\n\"hautton\":[\n").Append(Abschnitt("hautton", () => FigurHautTon.Bericht(rot))).Append(']');
         // A 1.64.0 (Weisung P12-925 K3): kein Unterteil sticht mitten im Oberteil durch, alle Bewegungen, Gegenprobe Stueck im Stoff
-        sb.Append(",\n\"oberteil\":[\n").Append(FigurOberteilPruefung.Bericht(wurzel, ap, rot)).Append(']');
+        sb.Append(",\n\"oberteil\":[\n").Append(Abschnitt("oberteil", () => FigurOberteilPruefung.Bericht(wurzel, ap, rot))).Append(']');
         // A 1.64.0 (Weisung P12-925 K2): Radlerhose unter Rock und Kleid im Stehen und Gehen nie zu sehen, Gegenprobe gesetzter Strahl
-        sb.Append(",\n\"radler\":[\n").Append(FigurOberteilPruefung.RadlerBericht(wurzel, ap, rot)).Append(']');
+        sb.Append(",\n\"radler\":[\n").Append(Abschnitt("radler", () => FigurOberteilPruefung.RadlerBericht(wurzel, ap, rot))).Append(']');
         // A 1.64.0 (Weisung P12-927 Nachtrag): kein gezackter Saum (Hals, Bund, Aermel, Hosensaum), alle Kleidungen und Bewegungen
-        sb.Append(",\n\"saum\":[\n").Append(FigurSaumPruefung.Bericht(wurzel, ap, rot)).Append(']');
+        sb.Append(",\n\"saum\":[\n").Append(Abschnitt("saum", () => FigurSaumPruefung.Bericht(wurzel, ap, rot))).Append(']');
         // A 1.64.0 (Weisung P12-927 F-03/04): keine Haut zwischen Hosensaum und Schuh, alle Kleidungen mit langer Hose und Bewegungen
-        sb.Append(",\n\"knoechel\":[\n").Append(FigurKnoechelPruefung.Bericht(wurzel, ap, rot)).Append(']');
+        sb.Append(",\n\"knoechel\":[\n").Append(Abschnitt("knoechel", () => FigurKnoechelPruefung.Bericht(wurzel, ap, rot))).Append(']');
         // A 1.64.0 (Weisung P12-918 Punkt 8): zwischen Hand und Buendchen kein Loch (kein Hintergrund, keine Hose), alle Kleidungen und
         // Bewegungen, Gegenprobe ohne Unterarm-Haut (Stand bis A 1.63.0)
-        sb.Append(",\n\"hand_luecke\":[\n").Append(FigurHandLueckePruefung.Bericht(wurzel, ap, rot)).Append(']');
+        sb.Append(",\n\"hand_luecke\":[\n").Append(Abschnitt("hand_luecke", () => FigurHandLueckePruefung.Bericht(wurzel, ap, rot))).Append(']');
         // P12-885 (Nico B2P-34a F2 = a): Durchstich Arm: die Haut des Unterarms reicht 6 cm in den Aermel; in keiner Bewegung
         // und keinem Bild (30 je s) liegt eine Haut-Ecke mehr als 2 mm ausserhalb des Aermels (je Figur mit freiem Unterarm, FigurAermel)
         sb.Append(",\n\"durchstich_arm\":[");
@@ -211,14 +227,17 @@ public static class FigurPruefung
         // "gruen_mit_liste" nur, wenn jede rote Zeile von einem Eintrag gedeckt ist (gleiche Art und Figur, keine Kennzahl groesser).
         var bekannt = Lernplattform.GodotTeil.BekanntRot.Laden(ProjectSettings.GlobalizePath($"res://{FigurTabelle.Ordner}/" + Lernplattform.GodotTeil.BekanntRot.Datei));
         var ungedeckt = Lernplattform.GodotTeil.BekanntRot.Ungedeckt(rot, bekannt);
+        // A 1.65.0 (Baustein 8): Naht-Pruefung des Baus (Zeilen "naht ..." in bau_bericht.txt, FigurNaht)
+        if (Teil("naht")) { sb.Append(",\n\"naht\":[\n").Append(NahtBericht(rot)).Append(']'); }
         var ergebnis = rot.Count == 0 ? "gruen" : ungedeckt.Count == 0 ? "gruen_mit_liste" : "rot";
+        if (teilpruefung) { ergebnis = "teil_" + ergebnis; sb.Append(",\n\"teil\":").Append(System.Text.Json.JsonSerializer.Serialize($"{teile ?? "alle"} | {kleidungen ?? "alle"}")); }
         sb.Append(",\n\"rot\":[").Append(string.Join(",", rot.Select(r => System.Text.Json.JsonSerializer.Serialize(r)))).Append(']');
         sb.Append(",\n\"rot_ungedeckt\":[").Append(string.Join(",", ungedeckt.Select(r => System.Text.Json.JsonSerializer.Serialize(r)))).Append(']');
         sb.Append(",\n\"ergebnis\":\"").Append(ergebnis).Append("\"\n}\n");
         bew.Free();
         System.IO.File.WriteAllText(bericht, sb.ToString());
         foreach (var r in rot) { GD.Print((ungedeckt.Contains(r) ? "FIGURPRUEFUNG ROT " : "FIGURPRUEFUNG ROT (bekannt, Liste bis A 1.65.0) ") + r); }
-        GD.Print(rot.Count == 0 ? "FIGUREN OK" : ungedeckt.Count == 0 ? $"FIGUREN OK MIT LISTE ({rot.Count} bekannt rot bis A 1.65.0)" : $"FIGUREN ROT {ungedeckt.Count} (dazu {rot.Count - ungedeckt.Count} bekannt)");
+        GD.Print((teilpruefung ? "FIGUREN TEILPRUEFUNG " : "") + (rot.Count == 0 ? "FIGUREN OK" : ungedeckt.Count == 0 ? $"FIGUREN OK MIT LISTE ({rot.Count} bekannt rot bis A 1.65.0)" : $"FIGUREN ROT {ungedeckt.Count} (dazu {rot.Count - ungedeckt.Count} bekannt)"));
         return ungedeckt.Count == 0;
     }
 
@@ -392,5 +411,25 @@ public static class FigurPruefung
         sk.ResetBonePoses();
         if (bewegt < bilder / 2) { throw new InvalidOperationException($"Durchstich: nur {bewegt} von {bilder} Bildern mit bewegtem Kopf (Haltung wirkt nicht)"); }
         return (bilder, rotB, maxCm, ecken);
+    }
+
+    /// <summary>
+    /// Naht-Pruefung (A 1.65.0, Weisung P12-933): jede Zeile "naht ..." des Bauberichts (je Kleidung und Bauschritt) muss "ok" sein, und
+    /// jede Kleidung jedes Koerpers muss mindestens eine solche Zeile haben (sonst lief die Pruefung im Bau nicht).
+    /// </summary>
+    private static string NahtBericht(List<string> rot)
+    {
+        var text = Godot.FileAccess.GetFileAsString($"res://{FigurTabelle.Ordner}/bau_bericht.txt");
+        var zeilen = text.Split('\n').Select(z => z.Trim()).Where(z => z.StartsWith("naht ", StringComparison.Ordinal)).ToList();
+        foreach (var (k, _) in FigurTabelle.Koerper)
+        {
+            foreach (var kl in FigurTabelle.KleidungenVon(k))
+            {
+                if (!zeilen.Any(z => z.StartsWith($"naht {k} {kl} ", StringComparison.Ordinal))) { rot.Add($"Naht {k} {kl}: keine Naht-Zeile im Baubericht (Pruefung lief nicht)"); }
+            }
+        }
+        foreach (var z in zeilen.Where(z => !z.EndsWith(" ok", StringComparison.Ordinal))) { rot.Add("Naht " + z["naht ".Length..]); }
+        GD.Print($"FIGURPRUEFUNG naht: {zeilen.Count} Zeilen, rot {zeilen.Count(z => !z.EndsWith(" ok", StringComparison.Ordinal))}");
+        return string.Join(",\n", zeilen.Select(z => " " + System.Text.Json.JsonSerializer.Serialize(z)));
     }
 }

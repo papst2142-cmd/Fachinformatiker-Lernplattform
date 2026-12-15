@@ -24,12 +24,42 @@ public sealed class FigurBau
     private readonly string _q, _ziel;
     private readonly StringBuilder _bericht = new();
 
-    private FigurBau(Node wurzel, string quellen, string ziel)
+    private FigurBau(Node wurzel, string quellen, string ziel, string? nur = null, string? gegenprobe = null)
     {
+        _gegenprobe = gegenprobe ?? "";
         _wurzel = wurzel;
         _q = quellen.TrimEnd('/') + "/";
         _ziel = ziel.TrimEnd('/') + "/";
+        _nur = nur is null ? null : new HashSet<string>(nur.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries), StringComparer.Ordinal);
     }
+
+    // ---------- Teilbau (A 1.65.0, Weisung P12-937 / B2P-44 Baustein 3) ----------
+    // --figuren-bauen <quellen> <ziel> --nur <liste>: nur die genannten Teile neu bauen, alles andere bleibt aus dem letzten vollen Bau
+    // in <ziel> stehen. Liste (Komma): kleidung:<koerper>:<kleidung> (Kleidung und die Haut dazu; koerper_<k>.glb wird mit den Haut-
+    // Netzen der anderen Kleidungen aus dem Zwischenspeicher <ziel>/zwischen/ neu geschrieben) und frisur:<koerper>:<frisur>.
+    // Bewegungen und Fusshoehen baut nur der volle Bau. Der Teilbau schreibt bau_bericht_teil.txt; einchecken darf man nur den vollen
+    // Bau (jede Meldung: voller Bau und volle Pruefung). Abnahme: der Teilbau gibt dieselben Bytes wie der volle Bau (FigurTeilbauProbe).
+    private readonly HashSet<string>? _nur;
+
+    /// <summary>Gegenprobe der Naht-Pruefung (--gegenprobe naht-je-flaeche: Saum je Teilflaeche glaetten wie bis zum Fund 14.12.).</summary>
+    private readonly string _gegenprobe;
+
+    private bool NahtGegenprobe => _gegenprobe == "naht-je-flaeche";
+
+    /// <summary>Naht-Pruefung nach einem Bauschritt (FigurNaht): Zeile im Bericht, rot ueber der Grenze.</summary>
+    private void NahtMelden(FigurNaht naht, List<MeshInstance3D> outfit, string k, string kleidung, string schritt)
+    {
+        var (mm, w, offen, wo) = naht.Messen(outfit);
+        Melde(string.Create(CultureInfo.InvariantCulture, $"  naht {k} {kleidung} nach {schritt}: naehte {naht.Anzahl} offen {offen} max {mm:0.000} mm gewicht {w:0.0000} {(offen > 0 ? "ROT bei " + wo : "ok")}"));
+    }
+
+    private bool BautKleidung(string k, string kl) => _nur is null || _nur.Contains($"kleidung:{k}:{kl}");
+
+    private bool BautFrisur(string k, string f) => _nur is null || _nur.Contains($"frisur:{k}:{f}");
+
+    private bool BautKoerper(string k) => _nur is null || FigurTabelle.KleidungenVon(k).Any(kl => BautKleidung(k, kl));
+
+    private string Zwischen(string k, string kl) => _ziel + $"zwischen/haut_{k}_{kl}.res";
 
     private string UbcDir => _q + "ubc/Universal Base Characters[Standard]/";
     private string OutfitDir => _q + "mco/Modular Character Outfits - Fantasy[Standard]/Exports/glTF (Godot-Unreal)/Outfits/";
@@ -44,18 +74,19 @@ public sealed class FigurBau
         _ => throw new ArgumentException(kleidung),
     };
 
-    public static void Ausfuehren(Node wurzel, string quellen, string ziel)
+    public static void Ausfuehren(Node wurzel, string quellen, string ziel, string? nur = null, string? gegenprobe = null)
     {
-        var b = new FigurBau(wurzel, quellen, ziel);
+        var b = new FigurBau(wurzel, quellen, ziel, nur, gegenprobe);
         System.IO.Directory.CreateDirectory(ziel);
+        System.IO.Directory.CreateDirectory(b._ziel + "zwischen");
         foreach (var (k, w) in FigurTabelle.Koerper)
         {
             b.Koerper(k, w);
         }
         b._ual?.Free();
-        b.Bewegungen();
-        System.IO.File.WriteAllText(b._ziel + "bau_bericht.txt", b._bericht.ToString());
-        GD.Print("FIGURBAU fertig");
+        if (b._nur is null) { b.Bewegungen(); }
+        System.IO.File.WriteAllText(b._ziel + (b._nur is null ? "bau_bericht.txt" : "bau_bericht_teil.txt"), b._bericht.ToString());
+        GD.Print(b._nur is null ? "FIGURBAU fertig" : "FIGURBAU teilbau fertig: " + string.Join(",", b._nur.Order(StringComparer.Ordinal)));
     }
 
     private void Melde(string s)
@@ -107,6 +138,11 @@ public sealed class FigurBau
     private void Koerper(string k, string w)
     {
         var ubcDatei = UbcDir + $"Base Characters/Godot - UE/Superhero_{w}_FullBody.gltf";
+        if (!BautKoerper(k))
+        {
+            foreach (var (frisur, datei) in FigurTabelle.Frisuren(k).Where(f => BautFrisur(k, f.Item1))) { Frisur(k, w, ubcDatei, frisur, datei); }
+            return;
+        }
         var teile = new List<(string Name, Mesh Netz, Skin Skin)>();
         // Augen und Augenbrauen bleiben unveraendert; Haut je Kleidung geschnitten
         {
@@ -124,14 +160,28 @@ public sealed class FigurBau
         }
         foreach (var kleidung in FigurTabelle.KleidungenVon(k))
         {
+            if (!BautKleidung(k, kleidung))
+            {
+                // Teilbau: Haut dieser Kleidung aus dem Zwischenspeicher des letzten vollen Baus (Skin wie beim Bau aus der Quelle)
+                var z = Lade(ubcDatei);
+                var zskin = Netze(z).First(m => FigurNetz.IstKoerper(m.Name)).Skin;
+                var alt = ResourceLoader.Load<ArrayMesh>(Zwischen(k, kleidung), "", ResourceLoader.CacheMode.Ignore)
+                    ?? throw new InvalidOperationException($"Teilbau: {Zwischen(k, kleidung)} fehlt (erst einmal voll bauen)");
+                teile.Add(($"Haut_{kleidung}", alt, zskin));
+                Melde($"  haut {kleidung} aus dem Zwischenspeicher dreiecke {FigurNetz.Dreiecke(alt)}");
+                z.Free();
+                continue;
+            }
             var s = Lade(ubcDatei);
             var sk = Skelett(s);
             var outfit = Anhaengen(sk, OutfitDatei(w, kleidung));
+            var naht = FigurNaht.Erfassen(outfit);
             var bed = outfit.Where(m => FigurNetz.IstKopfbedeckung(m.Name)).ToList();
             var koerper = Netze(s).First(m => FigurNetz.IstKoerper(m.Name));
             HautTon(k, sk, koerper);
-            if (FigurKnoechelPruefung.LangeHose(k, kleidung)) { HoseBisSchuh(outfit, kleidung); }
+            if (FigurKnoechelPruefung.LangeHose(k, kleidung)) { HoseBisSchuh(outfit, kleidung); NahtMelden(naht, outfit, k, kleidung, "hose-bis-schuh"); }
             SaumGlaetten(outfit, kleidung);
+            NahtMelden(naht, outfit, k, kleidung, "saum");
             ArrayMesh haut;
             string[] sichtbar;
             string jeGruppe;
@@ -143,15 +193,21 @@ public sealed class FigurBau
             }
             else { (haut, sichtbar, jeGruppe) = HautSchnitt(sk, koerper, outfit, bed); }
             haut = ArmBewegt(s, sk, haut, koerper.Skin, outfit, kleidung);
+            NahtMelden(naht, outfit, k, kleidung, "arm");
             LoecherSchliessen(outfit, haut, kleidung);
+            NahtMelden(naht, outfit, k, kleidung, "loecher");
             if (FigurTabelle.IstKw(kleidung) || kleidung == "alltag")
             {
                 InnenVerdeckt(outfit, kleidung, NackenImNetz(sk, outfit));
+                NahtMelden(naht, outfit, k, kleidung, "innen-verdeckt");
                 // Fund volle Figurpruefung 14.12.: der Schnitt verdeckter Dreiecke (Hemd, Top, Radlerhose) laesst einen Treppen-Rand
                 // (Saum-Zacken bis 17 mm); er wird wie jeder Saum geglaettet
                 SaumGlaetten(outfit, kleidung);
+                NahtMelden(naht, outfit, k, kleidung, "saum-2");
             }
             teile.Add(($"Haut_{kleidung}", haut, koerper.Skin));
+            var ez = ResourceSaver.Save(haut, Zwischen(k, kleidung));
+            if (ez != Error.Ok) { throw new InvalidOperationException($"Zwischenspeicher {Zwischen(k, kleidung)}: {ez}"); }
             Melde($"  haut {kleidung} dreiecke {FigurNetz.Dreiecke(koerper.Mesh)} -> {FigurNetz.Dreiecke(haut)} weniger-als-halb-bedeckt={string.Join(",", sichtbar)} dreiecke-je-gruppe {jeGruppe} kopfbedeckung={(bed.Count == 0 ? "-" : string.Join(",", bed.Select(x => x.Name)))}");
             var kt = outfit.Select(m => (m.Name.ToString(), m.Mesh, m.Skin)).ToList();
             foreach (var (n, me, _) in kt) { Melde($"  kleidung {kleidung} teil {n} dreiecke {FigurNetz.Dreiecke(me)}"); }
@@ -159,7 +215,12 @@ public sealed class FigurBau
             s.Free();
         }
         Schreiben(ubcDatei, k, teile, $"koerper_{k}.glb");
-        foreach (var (frisur, datei) in FigurTabelle.Frisuren(k))
+        foreach (var (frisur, datei) in FigurTabelle.Frisuren(k).Where(f => BautFrisur(k, f.Item1))) { Frisur(k, w, ubcDatei, frisur, datei); }
+        if (_nur is null) { Fusshoehe(k, ubcDatei); }
+    }
+
+    private void Frisur(string k, string w, string ubcDatei, string frisur, string datei)
+    {
         {
             var s = Lade(ubcDatei);
             var sk = Skelett(s);
@@ -187,7 +248,6 @@ public sealed class FigurBau
             Schreiben(ubcDatei, k, alle, $"frisur_{k}_{frisur}.glb");
             s2.Free();
         }
-        Fusshoehe(k, ubcDatei);
     }
 
     // ---------- Ein Hautton fuer Gesicht, Hals und Haende (A 1.64.0, P12-917 Punkt 6, FigurHautTon) ----------
@@ -313,18 +373,22 @@ public sealed class FigurBau
             }
         }
         if (rand.Count == 0) { return; }
+        static (long, long, long) Lage(Vector3 q) => ((long)Math.Round(q.X * 1e5), (long)Math.Round(q.Y * 1e5), (long)Math.Round(q.Z * 1e5));
         foreach (var m in outfit.Where(x => IstHose(x.Name.ToString())))
         {
             var neu = new ArrayMesh();
             var bewegt = 0;
             var weit = 0f;
             var inv = m.Transform.AffineInverse();
+            // A 1.65.0 (Fund der Naht-Pruefung, FigurNaht): bis A 1.64.0 wurde jede Teilflaeche fuer sich verschoben; Ecken derselben
+            // Lage in einer anderen Teilflaeche (Naht am Hosensaum Alltag) blieben stehen, die Naht riss bis 14,5 cm auf. Darum erst alle
+            // Ziele je Lage sammeln und dann JEDE Ecke an dieser Lage in allen Teilflaechen gleich setzen.
+            var zielJeLage = new Dictionary<(long, long, long), Vector3>();
             for (var k = 0; k < m.Mesh.GetSurfaceCount(); k++)
             {
                 var ar = m.Mesh.SurfaceGetArrays(k);
                 var p = (Vector3[])ar[(int)Mesh.ArrayType.Vertex];
-                var (sch, w) = FigurSaum.Schleifen(p, (int[])ar[(int)Mesh.ArrayType.Index]);
-                var ziel = new Dictionary<int, Vector3>();
+                var (sch, _) = FigurSaum.Schleifen(p, (int[])ar[(int)Mesh.ArrayType.Index]);
                 foreach (var q in sch.Where(x => x.Average(v => (m.Transform * p[v]).Y) < KnoechelHoehe).SelectMany(x => x))
                 {
                     var g = m.Transform * p[q];
@@ -334,12 +398,17 @@ public sealed class FigurBau
                     if (g.Y > y)
                     {
                         weit = Math.Max(weit, g.Y - y);
-                        ziel[q] = inv * new Vector3(g.X, y, g.Z);
+                        zielJeLage[Lage(p[q])] = inv * new Vector3(g.X, y, g.Z);
                     }
                 }
+            }
+            for (var k = 0; k < m.Mesh.GetSurfaceCount(); k++)
+            {
+                var ar = m.Mesh.SurfaceGetArrays(k);
+                var p = (Vector3[])ar[(int)Mesh.ArrayType.Vertex];
                 for (var i = 0; i < p.Length; i++)
                 {
-                    if (ziel.TryGetValue(w[i], out var z)) { p[i] = z; bewegt++; }
+                    if (zielJeLage.TryGetValue(Lage(p[i]), out var z)) { p[i] = z; bewegt++; }
                 }
                 ar[(int)Mesh.ArrayType.Vertex] = p;
                 var st = ar[(int)Mesh.ArrayType.Bones].VariantType == Variant.Type.Nil ? 4 : ((int[])ar[(int)Mesh.ArrayType.Bones]).Length / p.Length;
@@ -364,6 +433,7 @@ public sealed class FigurBau
             var gewVor = new Dictionary<(long, long, long), Dictionary<int, float>>();
             var gewAnzahl = new Dictionary<(long, long, long), int>();
             var stJe = new int[m.Mesh.GetSurfaceCount()];
+            var neuJe = new Dictionary<int, Vector3>[m.Mesh.GetSurfaceCount()];
             for (var k = 0; k < m.Mesh.GetSurfaceCount(); k++)
             {
                 var ar = m.Mesh.SurfaceGetArrays(k);
@@ -376,6 +446,7 @@ public sealed class FigurBau
                     var glatt = FigurSaum.Glaetten(schleife.Select(q => p[q]).ToArray());
                     for (var i = 0; i < schleife.Count; i++) { neuLage[schleife[i]] = glatt[i]; }
                 }
+                neuJe[k] = neuLage;
                 foreach (var (r, q) in neuLage)
                 {
                     var key = Schluessel(p[r]);
@@ -435,7 +506,12 @@ public sealed class FigurBau
                         }
                         gewichte++;
                     }
-                    if (lageVor.TryGetValue(key, out var lv))
+                    if (NahtGegenprobe)
+                    {
+                        // Gegenprobe der Naht-Pruefung: jede Teilflaeche fuer sich (Stand bis zum Fund 14.12.), die Naht muss rot werden
+                        if (neuJe[k].TryGetValue(i, out var qj) && qj.DistanceTo(p[i]) > 1e-6f) { p[i] = qj; bewegt++; }
+                    }
+                    else if (lageVor.TryGetValue(key, out var lv))
                     {
                         var q = lv.Summe / lv.Anzahl;
                         if (q.DistanceTo(p[i]) > 1e-6f) { p[i] = q; bewegt++; }
@@ -589,6 +665,44 @@ public sealed class FigurBau
             var zurueckGeholt = 0;
             var inselWeg = 0;
             var geschoben = 0;
+            // Vorlauf (A 1.65.0): Verschiebung des Jeansbunds je Lage fuer alle Teilflaechen dieses Teils sammeln (erste Teilflaeche
+            // mit dieser Lage gewinnt), damit Ecken derselben Lage in jeder Teilflaeche gleich verschoben werden
+            var schubTeil = new Dictionary<(long, long, long), Vector3>();
+            for (var k = 0; k < m.Mesh.GetSurfaceCount() && kleidung == "alltag"; k++)
+            {
+                if (!IstInnen(m.GetActiveMaterial(k)?.ResourceName ?? "")) { continue; }
+                static (long, long, long) Lage(Vector3 q) => ((long)Math.Round(q.X * 1e5), (long)Math.Round(q.Y * 1e5), (long)Math.Round(q.Z * 1e5));
+                var ar = m.Mesh.SurfaceGetArrays(k);
+                var p = (Vector3[])ar[(int)Mesh.ArrayType.Vertex];
+                var idx = (int[])ar[(int)Mesh.ArrayType.Index];
+                var nach = new Dictionary<(long, long, long), Vector3>();
+                for (var i = 0; i + 2 < idx.Length; i += 3)
+                {
+                    var n = (p[idx[i + 1]] - p[idx[i]]).Cross(p[idx[i + 2]] - p[idx[i]]);
+                    for (var j = 0; j < 3; j++) { nach[Lage(p[idx[i + j]])] = nach.GetValueOrDefault(Lage(p[idx[i + j]])) + n; }
+                }
+                var mitteU = p.Aggregate(Vector3.Zero, (x, q) => x + q) / Math.Max(1, p.Length);
+                var weg0 = 0;
+                foreach (var q in p)
+                {
+                    var n = nach.GetValueOrDefault(Lage(q));
+                    var r = new Vector3(q.X - mitteU.X, 0f, q.Z - mitteU.Z);
+                    weg0 += n.Dot(r) > 0f ? 1 : -1;
+                }
+                var aussenZeichen = weg0 >= 0 ? 1f : -1f;
+                var schub = new Dictionary<(long, long, long), Vector3>();
+            for (var v = 0; v < p.Length; v++)
+            {
+                if (p[v].Y <= AlltagDurchAb || schub.ContainsKey(Lage(p[v]))) { continue; }
+                var n = nach.GetValueOrDefault(Lage(p[v]));
+                if (n.LengthSquared() < 1e-14f) { continue; }
+                var d = n.Normalized() * aussenZeichen;
+                if (Verdeckt(p[v], d)) { continue; }
+                var t = Abstand(p[v], -d, AlltagSchieben);
+                if (t < AlltagSchieben) { schub[Lage(p[v])] = -d * (t + AlltagHinter); }
+            }
+                foreach (var (lage, sv) in schub) { schubTeil.TryAdd(lage, sv); }
+            }
             for (var k = 0; k < m.Mesh.GetSurfaceCount(); k++)
             {
                 var ar = m.Mesh.SurfaceGetArrays(k);
@@ -649,17 +763,9 @@ public sealed class FigurBau
                         // der Bund der Jeans liegt hinten und seitlich bis AlltagSchieben AUSSEN vor dem Pullover-Saum; wo der Saum Kerben
                         // hat, sieht man dort die Jeans im Pullover. Solche Ecken (nicht schon verdeckt, Pullover knapp innen) gehen
                         // AlltagHinter hinter den Pullover; gleiche Lage = gleiche Verschiebung (Naehte der UV bleiben zu)
-                        var schub = new Dictionary<(long, long, long), Vector3>();
-                        for (var v = 0; v < p.Length; v++)
-                        {
-                            if (p[v].Y <= AlltagDurchAb || schub.ContainsKey(Lage(p[v]))) { continue; }
-                            var n = nach.GetValueOrDefault(Lage(p[v]));
-                            if (n.LengthSquared() < 1e-14f) { continue; }
-                            var d = n.Normalized() * aussenZeichen;
-                            if (Verdeckt(p[v], d)) { continue; }
-                            var t = Abstand(p[v], -d, AlltagSchieben);
-                            if (t < AlltagSchieben) { schub[Lage(p[v])] = -d * (t + AlltagHinter); }
-                        }
+                        // A 1.65.0 (Fund der Naht-Pruefung, FigurNaht): die Verschiebung gilt je Lage fuer das ganze Kleidungsteil (alle
+                        // Teilflaechen, Vorlauf unten); bis A 1.64.0 je Teilflaeche, die Naht am Jeansbund riss bis 20 mm auf
+                        var schub = schubTeil;
                         for (var v = 0; v < p.Length; v++)
                         {
                             if (schub.TryGetValue(Lage(p[v]), out var s)) { p[v] += s; geschoben++; }
@@ -2116,6 +2222,7 @@ public sealed class FigurBau
         var e1 = d.AppendFromScene(s, st);
         var e2 = d.WriteToFilesystem(st, _ziel + datei);
         if (e1 != Error.Ok || e2 != Error.Ok) { throw new InvalidOperationException($"glb {datei}: {e1} {e2}"); }
+        FigurGlbFuellung.Nullen(_ziel + datei);
         Melde($"datei {datei} netze {teile.Count} dreiecke nah {nah} fern {fern}");
         s.Free();
     }
@@ -2143,6 +2250,7 @@ public sealed class FigurBau
         var st = new GltfState();
         var e1 = d.AppendFromScene(ual, st);
         var e2 = d.WriteToFilesystem(st, _ziel + "bewegungen.glb");
+        if (e2 == Error.Ok) { FigurGlbFuellung.Nullen(_ziel + "bewegungen.glb"); }
         if (e1 != Error.Ok || e2 != Error.Ok) { throw new InvalidOperationException($"bewegungen.glb: {e1} {e2}"); }
         Melde($"datei bewegungen.glb bewegungen {FigurTabelle.Bewegungen.Length} von {lib.GetAnimationList().Count}");
         ual.Free();

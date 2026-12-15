@@ -1,5 +1,12 @@
 # Änderungen
 
+## A 1.65.0
+Im neuen Spiel (Darstellung „Godot (Test)“) stimmen die Farbnamen der Kleidung, und das Kaufhaus zeigt die Figur von vorn. Diese Version ist noch in Arbeit.
+
+- Im Kleiderschrank und im Kaufhaus passt der Name jeder Farbe jetzt zur gezeigten Farbe (zum Beispiel heißt Grau „Grau“ statt „Lila“ und Braun „Braun“ statt „Bordeaux“).
+- Beim „Ansehen“ eines Outfits im Kaufhaus dreht sich die Figur nicht mehr rundum, sondern pendelt langsam hin und her und zeigt dabei immer ihre Vorderseite.
+- Lernstand und Spielstände bleiben erhalten.
+
 ## A 1.64.0
 Im neuen Spiel (Darstellung „Godot (Test)“) gibt es im Kaufhaus ganze Outfits mit freier Farbwahl, und Haar und Kleidung sehen besser aus.
 

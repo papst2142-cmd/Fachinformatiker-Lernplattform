@@ -393,11 +393,34 @@ public sealed class Avatar(PyObjekt? aussehen, double groesse = 96) : Control
 /// A 1.62.0 (P12-861 E2): die Spielfigur als drehendes 3D-Modell (Koerper, Kleidung, Frisur, Farben) in der Figur-Anlage und im
 /// Kleiderschrank; der Godot-Teil zeichnet sie (<c>FigurDrehGodot</c>). <paramref name="groesse"/> = Hoehe in Tafel-Punkten.
 /// </summary>
-public sealed class FigurDreh(PyObjekt? aussehen, double groesse = 260) : Control
+public sealed class FigurDreh(PyObjekt? aussehen, double groesse = 260, bool vornPendeln = false) : Control
 {
     public PyObjekt? Aussehen { get; } = aussehen;
 
     public double Groesse { get; } = groesse;
+
+    /// <summary>
+    /// A 1.65.0 (Weisung P12-937 F2, Nico 15.12.2026: Kaufhaus "Ansehen" zeigte die Figur von hinten): die Figur dreht sich nicht
+    /// rundum, sondern pendelt langsam um die Vorderseite (Gesicht zur Kamera, hoechstens <see cref="PendelGrad"/> zur Seite).
+    /// </summary>
+    public bool VornPendeln { get; } = vornPendeln;
+
+    /// <summary>Drehung rundum je Sekunde (Grad), wie seit A 1.62.0.</summary>
+    public const float GradJeSekunde = 30f;
+
+    /// <summary>Start der Drehung rundum (Grad, 0 = Gesicht zur Kamera).</summary>
+    public const float StartGrad = 20f;
+
+    /// <summary>Groesster Ausschlag beim Pendeln (Grad).</summary>
+    public const float PendelGrad = 35f;
+
+    /// <summary>Dauer eines ganzen Pendelns hin und zurueck (s).</summary>
+    public const float PendelSekunden = 8f;
+
+    /// <summary>Blick der Figur (Grad wie FigurRichtung, 0 = Gesicht zur Kamera) nach <paramref name="sekunden"/> Sekunden.</summary>
+    public static float Richtung(bool vornPendeln, double sekunden) => vornPendeln
+        ? (float)(PendelGrad * Math.Sin(2 * Math.PI * sekunden / PendelSekunden))
+        : (float)((StartGrad + (GradJeSekunde * sekunden)) % 360.0);
 }
 
 /// <summary>Inhalt, der sich spaeter tauschen laesst (ContentControl, z. B. die Vorschau der Figur).</summary>

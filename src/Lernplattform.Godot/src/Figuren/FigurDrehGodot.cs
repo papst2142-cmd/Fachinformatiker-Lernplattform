@@ -13,16 +13,16 @@ namespace Lernplattform.GodotSpiel;
 /// </summary>
 public partial class FigurDrehGodot : SubViewportContainer
 {
-    /// <summary>Drehung je Sekunde (Grad).</summary>
-    public const float GradJeSekunde = 30f;
-
     private readonly Spielfigur? _figur;
-    private float _richtung = 20f;
+    private readonly bool _pendeln;
+    private double _zeit;
 
     public FigurDrehGodot() { }
 
-    public FigurDrehGodot(PyObjekt? aussehen, float hoehe)
+    /// <param name="pendeln">A 1.65.0 (P12-937 F2): um die Vorderseite pendeln statt rundum drehen (Kaufhaus).</param>
+    public FigurDrehGodot(PyObjekt? aussehen, float hoehe, bool pendeln = false)
     {
+        _pendeln = pendeln;
         var breite = MathF.Round(hoehe * 0.75f);
         CustomMinimumSize = new Vector2(breite, hoehe);
         SizeFlagsHorizontal = SizeFlags.ShrinkCenter;
@@ -52,14 +52,13 @@ public partial class FigurDrehGodot : SubViewportContainer
         // ganze Figur mit etwas Rand: Abstand so, dass die Hoehe plus 12 % in das Bild passt
         var abstand = g * 1.12f / 2f / MathF.Tan(Mathf.DegToRad(15f));
         kamera.Transform = new Transform3D(Basis.Identity, new Vector3(0f, g * 0.5f, abstand)).LookingAt(new Vector3(0f, g * 0.5f, 0f), Vector3.Up);
-        _figur.Takt(0f, Vector3.Zero, _richtung, 1f, 0f, FigurTun.Stehen);
+        _figur.Takt(0f, Vector3.Zero, Lernplattform.GodotTeil.TafelModell.FigurDreh.Richtung(_pendeln, 0), 1f, 0f, FigurTun.Stehen);
     }
 
     public override void _Process(double delta)
     {
         if (_figur is null) { return; }
-        var dt = (float)delta;
-        _richtung = (_richtung + (GradJeSekunde * dt)) % 360f;
-        _figur.Takt(dt, Vector3.Zero, _richtung, 1f, 0f, FigurTun.Stehen);
+        _zeit += delta;
+        _figur.Takt((float)delta, Vector3.Zero, Lernplattform.GodotTeil.TafelModell.FigurDreh.Richtung(_pendeln, _zeit), 1f, 0f, FigurTun.Stehen);
     }
 }
