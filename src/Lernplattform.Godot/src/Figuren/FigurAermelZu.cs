@@ -47,21 +47,25 @@ public static class FigurAermelZu
     /// <summary>Probe a: so weit (m) bleibt der innerste Stoff ueber der Haut (wie der kleinste Mindestabstand des Anpassers).</summary>
     public const float EngAbstand = 0.003f;
 
+    /// <summary>Probe a: Uebergang (m) vor dem engen Stueck vom alten Aermel zum Buendchen.</summary>
+    public const float EngUebergang = 0.03f;
+
     /// <summary>Probe a: aeussere Lagen behalten diesen Anteil ihres Abstands zur innersten Lage.</summary>
     public const float EngLage = 0.3f;
 
+    /// <summary>Probe a: das Buendchen nimmt die Gewichte der Haut am Handgelenk mit (Schalter B2VBUENDCHENGEW, Vorgabe an; "aus" zum Vergleich).</summary>
+    public static readonly bool EngAlt = System.Environment.GetEnvironmentVariable("B2VBUENDCHENALT") == "an";
+
+    public static readonly bool EngGewichte = System.Environment.GetEnvironmentVariable("B2VBUENDCHENGEW") != "aus";
+
     /// <summary>
-    /// Probe a (P12-941 Punkt 2, Buendchen enger): jede Ecke der Kleidung an Unterarm oder Hand einer Seite, die laengs der Unterarm-Achse
-    /// in den letzten EngLaenge vor dem Buendchen liegt, wird radial zur Achse gezogen: Ziel = Haut (Strahl von der Achse) + EngAbstand,
-    /// aeussere Lagen (Sakko ueber dem Hemd) + EngLage ihres Abstands zur innersten Lage; gleitend von 0 (EngLaenge vor dem Buendchen)
-    /// bis ganz (am Buendchen). Nur enger, nie weiter. Ecken an Naehten (gleiche Lage) bekommen dieselbe Verschiebung.
+    /// Buendchen je Arm (Ruhelage): Achse ab dem Ellbogen (lowerarm) zur Hand und Lage B laengs der Achse = 98 %-Punkt der Kleidungs-Ecken
+    /// am Unterarm dieser Seite; nur wenn der Aermel mindestens den halben Unterarm deckt (langer Aermel).
     /// </summary>
-    public static void Enger(Skeleton3D sk, List<MeshInstance3D> outfit, Mesh haut, Skin hautSkin, string kleidung, Action<string> melde)
+    public static Dictionary<string, (Vector3 E, Vector3 D, float B)> Buendchen(Skeleton3D sk, List<MeshInstance3D> kleidung)
     {
-        var teile = outfit.Where(o => !IstRing(o.Name)).ToList();
-        if (teile.Count == 0) { return; }
         var achse = new Dictionary<string, (Vector3 E, Vector3 D, float B)>();
-        var ruhe = teile.Select(o => (O: o, H: FigurNetz.HautVon(sk, o, null))).Select(x => (x.O, x.H, P: x.H.Select(h => FigurNetz.Gehaeutet(sk, h, sk.GetBoneGlobalRest)).ToList())).ToList();
+        var ruhe = kleidung.Where(o => !IstRing(o.Name)).Select(o => (O: o, H: FigurNetz.HautVon(sk, o, null))).Select(x => (x.O, x.H, P: x.H.Select(h => FigurNetz.Gehaeutet(sk, h, sk.GetBoneGlobalRest)).ToList())).ToList();
         foreach (var seite in new[] { "l", "r" })
         {
             var e = sk.GetBoneGlobalRest(sk.FindBone($"lowerarm_{seite}")).Origin;
@@ -84,7 +88,24 @@ public static class FigurAermelZu
             var b = ts[(int)Math.Floor((ts.Count - 1) * 0.98)];
             if (b >= 0.5f * dv.Length()) { achse[seite] = (e, d, b); }
         }
+        return achse;
+    }
+
+    /// <summary>
+    /// Probe a (P12-941 Punkt 2, Buendchen enger): jede Ecke der Kleidung an Unterarm oder Hand einer Seite, die laengs der Unterarm-Achse
+    /// in den letzten EngLaenge vor dem Buendchen liegt, wird radial zur Achse gezogen: Ziel = Haut (Strahl von der Achse) + EngAbstand,
+    /// aeussere Lagen (Sakko ueber dem Hemd) + EngLage ihres Abstands zur innersten Lage; gleitend von 0 (EngLaenge vor dem Buendchen)
+    /// bis ganz (am Buendchen). Nur enger, nie weiter. Ecken an Naehten (gleiche Lage) bekommen dieselbe Verschiebung.
+    /// </summary>
+    public static void Enger(Skeleton3D sk, List<MeshInstance3D> outfit, Mesh haut, Skin hautSkin, string kleidung, Action<string> melde)
+    {
+        var teile = outfit.Where(o => !IstRing(o.Name)).ToList();
+        if (teile.Count == 0) { return; }
+        var ruhe = teile.Select(o => (O: o, H: FigurNetz.HautVon(sk, o, null))).Select(x => (x.O, x.H, P: x.H.Select(h => FigurNetz.Gehaeutet(sk, h, sk.GetBoneGlobalRest)).ToList())).ToList();
+        var achse = Buendchen(sk, teile);
         var bewegt = 0;
+        var zacken = 0;
+        var gewichte = 0;
         var maxMm = 0f;
         // je Seite, Scheibe laengs (5 mm) und Richtung (Teile): Haut (groesster Abstand zur Achse) und innerster Stoff
         var hautR = new Dictionary<(string, int, int), float>();
@@ -94,7 +115,7 @@ public static class FigurAermelZu
             if (!achse.TryGetValue(seite, out var ax)) { return null; }
             var q = p - ax.E;
             var tt = q.Dot(ax.D);
-            if (tt < ax.B - EngLaenge - 0.01f || tt > ax.B + 0.03f) { return null; }
+            if (tt < ax.B - EngLaenge - EngUebergang - 0.01f || tt > ax.B + 0.03f) { return null; }
             var e1 = ax.D.Cross(Math.Abs(ax.D.Y) < 0.9f ? Vector3.Up : Vector3.Right).Normalized();
             var e2 = ax.D.Cross(e1).Normalized();
             var rad = q - (ax.D * tt);
@@ -102,12 +123,29 @@ public static class FigurAermelZu
             return (seite, (int)Mathf.Floor(tt / 0.005f), ((int)Mathf.Floor((w < 0f ? w + Mathf.Tau : w) / Mathf.Tau * Teile)) % Teile, rad.Length());
         }
         string? SeiteVon(string bn, params string[] gruppen) => gruppen.Contains(FigurNetz.Gruppe(bn)) ? (bn.EndsWith("_l", StringComparison.Ordinal) ? "l" : bn.EndsWith("_r", StringComparison.Ordinal) ? "r" : null) : null;
+        var hautGew = new List<(string S, Vector3 P, Dictionary<string, float> G)>();
         foreach (var h in FigurNetz.HautVon(sk, haut, hautSkin, null))
         {
             var hp = FigurNetz.Gehaeutet(sk, h, sk.GetBoneGlobalRest);
             foreach (var v in h.Punkte)
             {
-                if (SeiteVon(sk.GetBoneName(h.Knochen[h.Bo[(v * h.St) + FigurNetz.Staerkster(h, v)]]), "unterarm", "hand") is not { } se || Ort(se, hp[v]) is not { } o) { continue; }
+                // nur Unterarm-Haut: die Hand (Daumenballen) steht am Handgelenk weit von der Achse ab und liess dort Ecken stehen (Zacken)
+                var hbn = sk.GetBoneName(h.Knochen[h.Bo[(v * h.St) + FigurNetz.Staerkster(h, v)]]);
+                if (SeiteVon(hbn, "unterarm", "hand") is { } sg && Ort(sg, hp[v]) is not null)
+                {
+                    // Gewichte der Haut am Handgelenk (Finger und Daumen zaehlen zur Hand), fuer das Mitnehmen des Buendchens
+                    var gw = new Dictionary<string, float>();
+                    for (var q = 0; q < h.St; q++)
+                    {
+                        var w = h.We[(v * h.St) + q];
+                        if (w <= 0f) { continue; }
+                        var nm = sk.GetBoneName(h.Knochen[h.Bo[(v * h.St) + q]]);
+                        if (FigurNetz.Gruppe(nm) == "hand") { nm = $"hand_{sg}"; }
+                        gw[nm] = gw.GetValueOrDefault(nm) + w;
+                    }
+                    hautGew.Add((sg, hp[v], gw));
+                }
+                if ((EngAlt ? SeiteVon(hbn, "unterarm", "hand") : SeiteVon(hbn, "unterarm")) is not { } se || Ort(se, hp[v]) is not { } o) { continue; }
                 hautR[(o.S, o.Z, o.F)] = Math.Max(hautR.GetValueOrDefault((o.S, o.Z, o.F)), o.R);
             }
         }
@@ -122,14 +160,33 @@ public static class FigurAermelZu
                 }
             }
         }
-        float? Nachbar(Dictionary<(string, int, int), float> t, (string S, int Z, int F) o)
+        // geglaettet: Haut = groesster, Stoff = kleinster Wert im Fenster (Scheibe +-w, Richtung +-1), w waechst bis ein Wert da ist
+        // (jenseits des Handgelenks gilt die letzte Unterarm-Scheibe); so bekommen Nachbar-Ecken fast dieselbe Verschiebung
+        float? Nachbar(Dictionary<(string, int, int), float> t, (string S, int Z, int F) o, bool groesster)
         {
-            for (var dz = 0; dz <= 2; dz++)
+            if (EngAlt)
             {
-                foreach (var (z, f) in new[] { (o.Z, o.F), (o.Z, (o.F + 1) % Teile), (o.Z, (o.F + Teile - 1) % Teile), (o.Z - dz, o.F), (o.Z + dz, o.F) })
+                // Stand der Probe a aus B2P-50a (d2ea765): erster Treffer ohne Glaetten (Gegenprobe Zacke)
+                for (var dz = 0; dz <= 2; dz++)
                 {
-                    if (t.TryGetValue((o.S, z, f), out var r)) { return r; }
+                    foreach (var (z, f) in new[] { (o.Z, o.F), (o.Z, (o.F + 1) % Teile), (o.Z, (o.F + Teile - 1) % Teile), (o.Z - dz, o.F), (o.Z + dz, o.F) })
+                    {
+                        if (t.TryGetValue((o.S, z, f), out var r)) { return r; }
+                    }
                 }
+                return null;
+            }
+            for (var w = 1; w <= 8; w++)
+            {
+                float? best = null;
+                for (var z = o.Z - w; z <= o.Z + w; z++)
+                {
+                    for (var df = -1; df <= 1; df++)
+                    {
+                        if (t.TryGetValue((o.S, z, (o.F + df + Teile) % Teile), out var r)) { best = best is not { } b0 ? r : groesster ? Math.Max(b0, r) : Math.Min(b0, r); }
+                    }
+                }
+                if (best is not null) { return best; }
             }
             return null;
         }
@@ -144,6 +201,10 @@ public static class FigurAermelZu
                 var vv = (Vector3[])ar[(int)Mesh.ArrayType.Vertex];
                 var t = new Transform3D[h.Knochen.Length];
                 for (var j = 0; j < t.Length; j++) { t[j] = sk.GetBoneGlobalRest(h.Knochen[j]) * h.Bind[j]; }
+                var wege = new Vector3[vv.Length];
+                var mitGew = ar[(int)Mesh.ArrayType.Bones].VariantType != Variant.Type.Nil;
+                var bo = mitGew ? (int[])ar[(int)Mesh.ArrayType.Bones] : [];
+                var we = mitGew ? (float[])ar[(int)Mesh.ArrayType.Weights] : [];
                 foreach (var v in h.Punkte)
                 {
                     var bn = sk.GetBoneName(h.Knochen[h.Bo[(v * h.St) + FigurNetz.Staerkster(h, v)]]);
@@ -151,29 +212,98 @@ public static class FigurAermelZu
                     if (g is not ("unterarm" or "hand") || !achse.TryGetValue(bn.EndsWith("_l", StringComparison.Ordinal) ? "l" : "r", out var ax)) { continue; }
                     var p = ps[k][v];
                     var tt = (p - ax.E).Dot(ax.D);
-                    var f = Mathf.Clamp(1f - ((ax.B - tt) / EngLaenge), 0f, 1f);
+                    // ganz enger auf den letzten EngLaenge, davor Uebergang ueber EngUebergang (das Buendchen wird als Ganzes gezogen;
+                    // an groben Aermeln liegt sonst die naechste Ecken-Reihe ungezogen 3 cm dahinter und man sieht in den Trichter)
+                    var f = EngAlt ? Mathf.Clamp(1f - ((ax.B - tt) / EngLaenge), 0f, 1f) : Mathf.Clamp(1f - ((ax.B - EngLaenge - tt) / EngUebergang), 0f, 1f);
                     if (f <= 0f) { continue; }
                     var weg = Vector3.Zero;
-                    if (Ort(bn.EndsWith("_l", StringComparison.Ordinal) ? "l" : "r", p) is { } ort && Nachbar(hautR, (ort.S, ort.Z, ort.F)) is { } rh && Nachbar(stoffR, (ort.S, ort.Z, ort.F)) is { } ri)
+                    if (Ort(bn.EndsWith("_l", StringComparison.Ordinal) ? "l" : "r", p) is { } ort && Nachbar(hautR, (ort.S, ort.Z, ort.F), true) is { } rh && Nachbar(stoffR, (ort.S, ort.Z, ort.F), false) is { } ri)
                     {
                         var ziel = rh + EngAbstand + (Math.Max(0f, ort.R - ri) * EngLage);
                         var c = ax.E + (ax.D * tt);
                         var rad = p - c;
                         if (ort.R > ziel && rad.Length() > 1e-4f) { weg = -rad.Normalized() * ((ort.R - ziel) * f); }
                     }
-                    if (weg == Vector3.Zero) { continue; }
-                    vv[v] += FigurNetz.Blend(t, h, v).Basis.Inverse() * weg;
+                    var seite = bn.EndsWith("_l", StringComparison.Ordinal) ? "l" : "r";
+                    if (EngGewichte && !EngAlt && bo.Length > 0 && Mitnehmen(sk, h, bo, we, v, f, p, seite, hautGew))
+                    {
+                        // Ruhelage bleibt: Rohecke aus der neuen Mischung zurueckrechnen
+                        h.Bo = bo; h.We = we;
+                        vv[v] = FigurNetz.Blend(t, h, v).AffineInverse() * (p + weg);
+                        gewichte++;
+                        geaendert = true;
+                        if (weg == Vector3.Zero) { continue; }
+                    }
+                    else
+                    {
+                        if (weg == Vector3.Zero) { continue; }
+                        vv[v] += FigurNetz.Blend(t, h, v).Basis.Inverse() * weg;
+                    }
+                    wege[v] = weg;
                     bewegt++;
                     geaendert = true;
                     maxMm = Math.Max(maxMm, weg.Length() * 1000f);
                 }
+                // Zacken-Mass: Kanten, deren Enden sich um mehr als die Kantenlaenge verschieden bewegen
+                if (ar[(int)Mesh.ArrayType.Index].VariantType != Variant.Type.Nil && (int[])ar[(int)Mesh.ArrayType.Index] is { Length: > 0 } ix)
+                {
+                    for (var i = 0; i + 2 < ix.Length; i += 3)
+                    {
+                        foreach (var (u, w2) in new[] { (ix[i], ix[i + 1]), (ix[i + 1], ix[i + 2]), (ix[i + 2], ix[i]) })
+                        {
+                            if ((wege[u] != Vector3.Zero || wege[w2] != Vector3.Zero) && (wege[u] - wege[w2]).Length() > Math.Max(1e-4f, (ps[k][u] - ps[k][w2]).Length())) { zacken++; }
+                        }
+                    }
+                }
                 ar[(int)Mesh.ArrayType.Vertex] = vv;
+                if (mitGew) { ar[(int)Mesh.ArrayType.Bones] = bo; ar[(int)Mesh.ArrayType.Weights] = we; }
                 neu.AddSurfaceFromArrays(Mesh.PrimitiveType.Triangles, ar, null, null, FigurNetz.Format(o.Mesh, k, h.St));
                 neu.SurfaceSetMaterial(k, o.GetActiveMaterial(k));
             }
             if (geaendert) { neu.ResourceName = o.Mesh.ResourceName; o.Mesh = neu; }
         }
-        melde(string.Create(CultureInfo.InvariantCulture, $"  buendchen enger {kleidung}: ecken {bewegt}, hoechstens {maxMm:0.0} mm, buendchen {string.Join(" ", achse.Select(x => $"{x.Key}={x.Value.B * 100f:0.0} cm"))}"));
+        melde(string.Create(CultureInfo.InvariantCulture, $"  buendchen enger {kleidung}: ecken {bewegt}, hoechstens {maxMm:0.0} mm, zacken-kanten {zacken}, gewichte von der haut {gewichte}, buendchen {string.Join(" ", achse.Select(x => $"{x.Key}={x.Value.B * 100f:0.0} cm"))}"));
+    }
+
+    /// <summary>
+    /// Probe a, Teil Gewichte (Kleidungs-Anpasser Schritt 1 nur am Buendchen): die Ecke uebernimmt mit Anteil f die Knochen-Gewichte der
+    /// naechsten Haut-Ecke (Unterarm/Hand derselben Seite), damit das enge Buendchen in Bewegung dem Handgelenk folgt. Knochen, die die
+    /// Kleidung nicht kennt, fallen weg. false: nichts geaendert.
+    /// </summary>
+    private static bool Mitnehmen(Skeleton3D sk, FigurHaut h, int[] bo, float[] we, int v, float f, Vector3 p, string seite, List<(string S, Vector3 P, Dictionary<string, float> G)> haut)
+    {
+        var best = -1;
+        var bd = float.MaxValue;
+        for (var i = 0; i < haut.Count; i++)
+        {
+            if (haut[i].S != seite) { continue; }
+            var d = haut[i].P.DistanceSquaredTo(p);
+            if (d < bd) { bd = d; best = i; }
+        }
+        if (best < 0) { return false; }
+        var neu = new Dictionary<int, float>();
+        for (var q = 0; q < h.St; q++)
+        {
+            var w = we[(v * h.St) + q];
+            if (w > 0f) { neu[bo[(v * h.St) + q]] = neu.GetValueOrDefault(bo[(v * h.St) + q]) + ((1f - f) * w); }
+        }
+        var bekannt = 0f;
+        foreach (var (nm, w) in haut[best].G)
+        {
+            var j = Array.IndexOf(h.Knochen, sk.FindBone(nm));
+            if (j < 0) { continue; }
+            neu[j] = neu.GetValueOrDefault(j) + (f * w);
+            bekannt += w;
+        }
+        if (bekannt <= 0f) { return false; }
+        var oben = neu.Where(x => x.Value > 0f).OrderByDescending(x => x.Value).ThenBy(x => x.Key).Take(h.St).ToArray();
+        var s = oben.Sum(x => x.Value);
+        for (var q = 0; q < h.St; q++)
+        {
+            bo[(v * h.St) + q] = q < oben.Length ? oben[q].Key : 0;
+            we[(v * h.St) + q] = q < oben.Length ? oben[q].Value / s : 0f;
+        }
+        return true;
     }
 
     /// <summary>Ring je langem Aermel als neues Teil (null: kein langer Aermel). <paramref name="haut"/> = Haut dieser Kleidung (Ruhe).</summary>

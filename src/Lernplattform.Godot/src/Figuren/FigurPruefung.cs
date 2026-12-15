@@ -154,6 +154,9 @@ public static class FigurPruefung
         sb.Append(",\n\"huefte\":[\n").Append(Abschnitt("huefte", () => FigurHueftePruefung.Bericht(rot))).Append(']');
         // A 1.64.0 (Weisung P12-918 Punkt 8): zwischen Hand und Buendchen kein Loch (kein Hintergrund, keine Hose), alle Kleidungen und
         // Bewegungen, Gegenprobe ohne Unterarm-Haut (Stand bis A 1.63.0)
+        // A 1.65.0 (Weisung P12-946 Punkt 2): Buendchen ohne Zacken im Umriss, alle Kleidungen mit langen Aermeln und Bewegungen,
+        // Gegenprobe jede zweite Ecke 2 cm nach aussen
+        sb.Append(",\n\"buendchen\":[\n").Append(Abschnitt("buendchen", () => FigurBuendchenPruefung.Bericht(wurzel, ap, rot))).Append(']');
         sb.Append(",\n\"hand_luecke\":[\n").Append(Abschnitt("hand_luecke", () => FigurHandLueckePruefung.Bericht(wurzel, ap, rot))).Append(']');
         // P12-885 (Nico B2P-34a F2 = a): Durchstich Arm: die Haut des Unterarms reicht 6 cm in den Aermel; in keiner Bewegung
         // und keinem Bild (30 je s) liegt eine Haut-Ecke mehr als 2 mm ausserhalb des Aermels (je Figur mit freiem Unterarm, FigurAermel)
