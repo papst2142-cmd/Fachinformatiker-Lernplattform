@@ -57,7 +57,7 @@ public partial class Haupt
 
     private void SpielfigurTakt(float dt)
     {
-        var aussehen = SpielfigurAussehen();
+        var aussehen = FigurprobeAussehen() ?? SpielfigurAussehen();
         var schluessel = _figurSchluessel.Schluessel(aussehen);
         if (_spielfigur is null || _spielfigur.Schluessel != schluessel)
         {
@@ -125,6 +125,8 @@ public partial class Haupt
             // IchSicht.FigurDrehung), sofort und auch im Stehen; das Auge sitzt vor ihrem Gesicht (Haupt.Kamera.cs)
             if (IchFigurNah() is { } k && spiel.Haltung is null) { _figurRichtung = IchSicht.FigurDrehung(k, spiel); ich = true; }
         }
+        // A 1.65.0 (P12-931 Baustein 5): in der Pruefszene Lage, Bewegung und Stillstand aus dem Plan (Haupt.Figurprobe.cs)
+        if (FigurprobeLage(ref ort, ref _figurRichtung, ref tun, ref _figurMs)) { return; }
         _spielfigur.Takt(dt, ort, _figurRichtung, einheiten, _figurMs, tun, haltung, bett, ich);
     }
 

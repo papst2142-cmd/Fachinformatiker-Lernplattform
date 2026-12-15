@@ -38,6 +38,8 @@ public partial class Haupt
         {
             var a = AlleArgs();
             var i = Array.IndexOf(a, "--bilderprobe");
+            // A 1.65.0 (P12-931 Baustein 5): die Pruefszene der Figur laeuft wie die Bilderprobe (Haupt.Figurprobe.cs)
+            if (i < 0) { i = Array.IndexOf(a, "--figurprobe"); }
             _bpArgs = i >= 0 && i + 2 < a.Length ? [a[i + 1], a[i + 2]] : [];
         }
         return _bpArgs;
@@ -83,7 +85,7 @@ public partial class Haupt
         try
         {
             _bpOrdner = BpArgs()[1];
-            _bpListe = [.. File.ReadAllLines(BpArgs()[0]).Select(z => z.Trim()).Where(z => z.Length > 0 && !z.StartsWith('#'))
+            _bpListe = FigurprobeSchalter ? [] : [.. File.ReadAllLines(BpArgs()[0]).Select(z => z.Trim()).Where(z => z.Length > 0 && !z.StartsWith('#'))
                 .Select(z => z.Split(' ', StringSplitOptions.RemoveEmptyEntries))];
             var ordner = Path.Combine(_bpOrdner, "spiel");
             if (Directory.Exists(ordner))
@@ -105,6 +107,7 @@ public partial class Haupt
             }
             spiel.FreiHalt();
             _bpBild = 0;
+            if (FigurprobeSchalter) { FigurprobeLaden(BpArgs()[0]); }
             GD.Print($"BILDERPROBE start {_bpListe.Length} Bilder, Fest {fest ?? "kein"}, Jahreszeit {jahreszeit}, Stufe {Grafik.StufenNamen[Math.Clamp(_g.Stufe, 0, 3)]}");
         }
         catch (Exception f)
@@ -144,6 +147,11 @@ public partial class Haupt
         }
         if (_bpBild < BpVorlauf)
         {
+            return;
+        }
+        if (_fpAn)
+        {
+            FigurprobeSchritt(sp, f);
             return;
         }
         if (_bpNr >= _bpListe.Length)

@@ -1,0 +1,138 @@
+// A 1.65.0 (Weisung P12-931 Baustein 5, Kurzplan B2P-44/B2P-48 Schritt 2): Plan der Pruefszene im echten Spiel. Jede Aufnahme =
+// ein Aussehen der Spielfigur, eine Bewegung (wie im Spiel: stehen, gehen, joggen, rennen, ducken; oder eine feste Haltung einer
+// Bewegung "anim:<Name>@<Sekunde>"), ein Rahmen (ganze Figur oder nah an einem Knochen) und Blicke (Grad um die Figur, 0 = von vorn).
+// Der Plan "voll" deckt ab, was P12-931 auf dem Spielbild misst: Hautton Gesicht = Hals = Haende je Hautstufe (P12-932),
+// gewaehlte = gezeigte Farbe (Stoff, Haut, Haar, Bart; P12-929), Loecher und Durchstiche je Koerper, Outfit und mehreren Bewegungen,
+// dazu die Referenzbilder abgenommener Staende (Baustein 6, werkzeuge/godot/figurprobe_daten/referenz/referenz.json). Eine Liste (JSON) kann eigene Aufnahmen
+// bringen (Pruefbilder bei Rot, Baustein 4; Bilder fuer Meldungen).
+using System;
+using System.Collections.Generic;
+using System.Globalization;
+using System.Linq;
+using System.Text.Json;
+using Lernplattform.Core.Daten;
+using Lernplattform.Core.Spiel;
+
+namespace Lernplattform.GodotTeil;
+
+/// <summary>Eine Aufnahme der Pruefszene.</summary>
+/// <param name="Punkte">Stellen im Skelettraum der Figur (Meter der Datei, wie die Pruefungen rechnen), im Bild markiert.</param>
+public sealed record FigurAufnahme(string Name, string Zweck, PyObjekt Aussehen, string Tun, float Zeit, int[] Blicke, string Rahmen,
+    string? Stelle = null, float[][]? Punkte = null, float Groesse = 0f);
+
+public static class FigurprobePlan
+{
+    /// <summary>Hautstufen der Figur-Anlage (Aussehen "haut").</summary>
+    public static IEnumerable<string> Hautstufen => Aussehen.WahlFuer("haut").Select(x => x.Kennung);
+
+    /// <summary>Bewegungen der Loch-Pruefung: Stehen, Gehen, zwei Lagen Joggen (Arme vorn und hinten) und Ducken (wie im Spiel
+    /// gesteuert). Jede Haltung einzeln pruefen die Pruefungen der Netze (FigurPruefung, 30 Bilder je Sekunde jeder Bewegung).</summary>
+    public static readonly (string Tun, float Zeit)[] LochBewegungen =
+    [
+        ("stehen", 1.0f), ("gehen", 1.0f), ("joggen", 1.0f), ("joggen", 1.17f), ("ducken", 1.0f),
+    ];
+
+    /// <summary>Blicke rundum (0 = von vorn, 90 = von links der Figur, 180 = von hinten).</summary>
+    public static readonly int[] Rundum = [0, 90, 180, 270];
+
+    public static PyObjekt Person(string koerper, string kleidung, string haut = "mittel", string frisur = "kurz", string haarfarbe = "braun",
+        string bart = "keiner", string oberteil = "cyan", string? farbe = null)
+    {
+        var a = new PyObjekt { { "koerper", koerper }, { "kleidung", kleidung }, { "frisur", frisur }, { "haarfarbe", haarfarbe }, { "haut", haut }, { "bart", bart }, { "oberteil", oberteil } };
+        if (farbe is not null && Outfits.Finden(koerper, kleidung) is { } om && om.Gruppen.Count > 0)
+        {
+            var f = new PyObjekt();
+            foreach (var (g, _, _) in om.Gruppen) { f.Add(g, farbe.ToLowerInvariant()); }
+            a.Add(Outfits.FarbenTeil, f);
+        }
+        return a;
+    }
+
+    /// <summary>Der volle Plan (P12-931 Baustein 5 und 6).</summary>
+    public static List<FigurAufnahme> Voll()
+    {
+        var r = new List<FigurAufnahme>();
+        foreach (var k in new[] { "mann", "frau" })
+        {
+            // Hautton je Hautstufe (P12-932): Gesicht und Hals nah von vorn, Haende nah von vorn und von aussen (270; von 90 stuende die
+                // Kamera so nah an der Hand im Koerper), ganze Figur
+            foreach (var h in Hautstufen)
+            {
+                var a = Person(k, "alltag", haut: h);
+                r.Add(new FigurAufnahme($"haut_{k}_{h}_kopf", "hautbild", a, "stehen", 1f, [0, 30], "nah:Head", Groesse: 0.42f));
+                r.Add(new FigurAufnahme($"haut_{k}_{h}_hand", "hautbild", a, "stehen", 1f, [0, 270], "nah:hand_r", Groesse: 0.30f));
+                r.Add(new FigurAufnahme($"haut_{k}_{h}_ganz", "hautbild", a, "stehen", 1f, [0], "ganz"));
+            }
+            // gewaehlte = gezeigte Farbe der Kleidung (P12-929/925): je Outfit mit Farbgruppen erste Farbe der Vorwahl, Weiss, Gelb
+            foreach (var om in Outfits.Modelle(k).Where(x => x.Gruppen.Count > 0))
+            {
+                foreach (var hex in new[] { Outfits.Vorwahl[0].Hex, "#FFFFFF", "#FACC15" })
+                {
+                    var a = Person(k, om.Id, oberteil: hex.ToLowerInvariant(), farbe: hex);
+                    r.Add(new FigurAufnahme($"farbe_{k}_{om.Id}_{hex.TrimStart('#').ToLowerInvariant()}", "farbe", a, "stehen", 1f, [0], "ganz"));
+                }
+            }
+            // Haar und Bart (P12-929): natuerliche Haarfarben, beim Mann mit Vollbart, nah von vorn
+            foreach (var (hex, wahl) in Haarfarben.Natuerlich.Select(n => (n.Hex, n.Wahl)))
+            {
+                var a = Person(k, "alltag", bart: k == "mann" ? "vollbart" : "keiner");
+                Haarfarben.Setzen(a, hex, wahl);
+                r.Add(new FigurAufnahme($"haar_{k}_{hex.TrimStart('#').ToLowerInvariant()}", "farbe", a, "stehen", 1f, [0], "nah:Head", Groesse: 0.42f));
+            }
+            // Loecher und Durchstiche: jedes Outfit (3D-Modell), Bewegungen wie im Spiel, rundum
+            foreach (var kl in FigurTabelle.KleidungenVon(k))
+            {
+                foreach (var (tun, zeit) in LochBewegungen)
+                {
+                    var a = Person(k, kl, frisur: k == "frau" ? "lang" : "kurz");
+                    r.Add(new FigurAufnahme(string.Create(CultureInfo.InvariantCulture, $"loch_{k}_{kl}_{tun}_{zeit:0.00}"), "loch", a, tun, zeit, Rundum, "ganz"));
+                }
+            }
+        }
+        return r;
+    }
+
+    /// <summary>Aufnahmen aus einer Liste (JSON-Feld "aufnahmen", Felder wie <see cref="FigurAufnahme"/> klein geschrieben).</summary>
+    public static List<FigurAufnahme> Lesen(string json)
+    {
+        using var d = JsonDocument.Parse(json);
+        var r = new List<FigurAufnahme>();
+        foreach (var e in d.RootElement.GetProperty("aufnahmen").EnumerateArray())
+        {
+            string S(string n, string vor) => e.TryGetProperty(n, out var v) && v.ValueKind == JsonValueKind.String ? v.GetString()! : vor;
+            float F(string n, float vor) => e.TryGetProperty(n, out var v) && v.ValueKind == JsonValueKind.Number ? v.GetSingle() : vor;
+            var blicke = e.TryGetProperty("blicke", out var b) ? b.EnumerateArray().Select(x => x.GetInt32()).ToArray() : [0];
+            float[][]? punkte = e.TryGetProperty("punkte", out var p) ? p.EnumerateArray().Select(q => q.EnumerateArray().Select(x => x.GetSingle()).ToArray()).ToArray() : null;
+            r.Add(new FigurAufnahme(S("name", "bild"), S("zweck", "bild"), Py(e.GetProperty("aussehen")), S("tun", "stehen"), F("zeit", 1f), blicke,
+                S("rahmen", "ganz"), e.TryGetProperty("stelle", out var st) ? st.GetString() : null, punkte, F("groesse", 0f)));
+        }
+        return r;
+    }
+
+    /// <summary>Aufnahmen der Referenzbilder (Baustein 6): je Referenz ihre Aufnahme mit genau ihrem Blick (ersetzte ausgenommen).</summary>
+    public static List<FigurAufnahme> Referenzen(string json)
+    {
+        using var d = JsonDocument.Parse(json);
+        var r = new List<FigurAufnahme>();
+        foreach (var e in d.RootElement.GetProperty("referenzen").EnumerateArray())
+        {
+            if (e.TryGetProperty("ersetzt_durch", out var ers) && ers.ValueKind == JsonValueKind.String) { continue; }
+            var a = e.GetProperty("aufnahme");
+            var name = a.GetProperty("aufnahme").GetString()!;
+            if (r.Any(x => x.Name == name && x.Blicke[0] == a.GetProperty("blick").GetInt32())) { continue; }
+            r.Add(new FigurAufnahme(name, "referenz", Py(a.GetProperty("aussehen")), a.GetProperty("tun").GetString()!, a.GetProperty("zeit").GetSingle(),
+                [a.GetProperty("blick").GetInt32()], a.GetProperty("rahmen").GetString()!, Groesse: a.TryGetProperty("groesse", out var g) ? g.GetSingle() : 0f));
+        }
+        return r;
+    }
+
+    private static PyObjekt Py(JsonElement e)
+    {
+        var o = new PyObjekt();
+        foreach (var p in e.EnumerateObject())
+        {
+            o.Add(p.Name, p.Value.ValueKind == JsonValueKind.Object ? Py(p.Value) : p.Value.GetString());
+        }
+        return o;
+    }
+}

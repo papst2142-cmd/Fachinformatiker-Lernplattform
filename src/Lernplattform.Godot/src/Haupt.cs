@@ -437,6 +437,8 @@ public partial class Haupt : StadtBild
         // Phase 2 (GP-59, Teil P2-B): Kamera wie im Spiel, sobald der Teil sie fuehrt
         var erledigt = false;
         KameraFuehren(dt, ref erledigt);
+        // A 1.65.0 (P12-931 Baustein 5): in der Pruefszene setzt die Probe die Spielkamera (Haupt.Figurprobe.cs)
+        FigurprobeKamera();
         if (erledigt)
         {
             return;

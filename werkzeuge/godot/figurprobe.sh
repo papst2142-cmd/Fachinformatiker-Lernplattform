@@ -1,0 +1,43 @@
+#!/bin/bash
+# A 1.65.0 Pruefszene der Figur im echten Godot-Spiel (P12-931 Bausteine 4, 5, 6).
+#   figurprobe.sh <godot> <projektordner> <ausgabeordner> [voll|stellen|alles]
+# voll    : fester Plan (FigurprobePlan.Voll) plus Referenz-Aufnahmen (figurprobe_daten/referenz), dann Messung
+#           (figurprobe.py messen) mit Referenzvergleich und Gegenproben (figurprobe_daten/gegenproben); Bericht
+#           <ausgabe>/voll/bericht.json, Pruefbilder <ausgabe>/voll/pruefbilder/, kurzer Bericht nach figuren/figurprobe.json
+# stellen : Baustein 4, je rote Zeile von figuren/pruefung.json ein Pruefbild (Foto im Spiel + Teil markiert)
+# alles   : voll und stellen (Vorgabe)
+# Laeuft wie das Spiel auf Geraeten: Renderer "mobile" (Vulkan; im Container lavapipe), Stufe mittel, Tag, 640x720.
+# Braucht ein Display (Xvfb) und python3 mit numpy und Pillow. Dauer voll etwa 90 min im Container (llvmpipe).
+set -uo pipefail
+G=$1; p=$(realpath "$2"); aus=$(realpath -m "$3"); satz=${4:-alles}
+hier=$(realpath "$(dirname "$0")")
+daten="$hier/figurprobe_daten"
+fig="$p/figuren"
+mkdir -p "$aus"
+lauf() { # $1 Plan, $2 Ordner, dann Schalter
+  local plan=$1 ziel=$2; shift 2
+  rm -rf "$ziel"; mkdir -p "$ziel"
+  rm -f "$HOME/.local/share/godot/app_userdata/Fachinformatiker Lernplattform Spiel/grafik.cfg"
+  local s=$SECONDS
+  (cd "$p" && timeout "${FIGURPROBE_ZEIT:-7200}" "$G" --path . --rendering-driver vulkan --rendering-method mobile --resolution 640x720 \
+     -- --figurprobe "$plan" "$ziel" --fest kein --jahreszeit sommer --stufe mittel "$@" > "$ziel/godot.log" 2>&1)
+  local rc=$?
+  echo "$(basename "$ziel"): rc $rc, $((SECONDS - s)) s, $(grep -h "BILDERPROBE \(OK\|FEHLER\)" "$ziel/godot.log" | head -1)"
+  [ $rc -eq 0 ] && grep -q "BILDERPROBE OK" "$ziel/godot.log"
+}
+python3 -I "$hier/figurprobe.py" selbsttest > "$aus/selbsttest.txt" || { cat "$aus/selbsttest.txt"; echo "FIGURPROBE Selbsttest rot"; exit 1; }
+rc=0
+if [ "$satz" = voll ] || [ "$satz" = alles ]; then
+  lauf voll "$aus/voll" --figurprobe-referenz "$daten/referenz/referenz.json" || rc=1
+  gp=()
+  for d in "$daten"/gegenproben/*/; do [ -f "$d/aufnahmen.json" ] && gp+=(--gegenprobe "$(basename "$d")=$d"); done
+  python3 -I "$hier/figurprobe.py" messen "$aus/voll" "$aus/voll/bericht.json" --referenz "$daten/referenz" --figuren "$fig" "${gp[@]}" || rc=1
+  python3 -I "$hier/figurprobe.py" kurz "$aus/voll/bericht.json" "$fig/figurprobe.json" || rc=1
+fi
+if [ "$satz" = stellen ] || [ "$satz" = alles ]; then
+  if python3 -I "$hier/figurprobe.py" stellen "$fig/pruefung.json" "$aus/stellen.json"; then
+    lauf "$aus/stellen.json" "$aus/stellen" || rc=1
+    python3 -I "$hier/figurprobe.py" messen "$aus/stellen" "$aus/stellen/bericht.json" || rc=1
+  fi
+fi
+exit $rc
