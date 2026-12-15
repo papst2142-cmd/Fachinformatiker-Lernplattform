@@ -412,7 +412,7 @@ public sealed class FigurDreh(PyObjekt? aussehen, double groesse = 260, bool vor
     public const float StartGrad = 20f;
 
     /// <summary>Groesster Ausschlag beim Pendeln (Grad).</summary>
-    public const float PendelGrad = 35f;
+    public const float PendelGrad = 30f; // 35 Grad gab mit dem Wiegen des Kopfes bis 48 Grad Blick neben der Kamera (Figurpruefung vorschau, Grenze 45)
 
     /// <summary>Dauer eines ganzen Pendelns hin und zurueck (s).</summary>
     public const float PendelSekunden = 8f;

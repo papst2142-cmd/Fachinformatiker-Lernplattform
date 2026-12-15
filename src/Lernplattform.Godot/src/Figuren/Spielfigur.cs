@@ -460,6 +460,13 @@ public sealed class Spielfigur
         return Knoten.GlobalTransform * (_skelZuModell * (_g[_kopfK] * _augeImKopf));
     }
 
+    /// <summary>A 1.65.0 (F2, Pruefung der Kaufhaus-Vorschau): Kopfknochen in Weltkoordinaten; Auge minus Kopf = Blick des Gesichts.</summary>
+    public Vector3 KopfWelt()
+    {
+        _gl.Global(_h, _g);
+        return Knoten.GlobalTransform * (_skelZuModell * _g[_kopfK].Origin);
+    }
+
     /// <summary>
     /// E3 (Wartende, B2P-30 F5 = a): die zusammengelegte Figur (<see cref="FigurZusammen"/>) in der Ruhehaltung (erstes Bild von
     /// Idle_Loop) als festes Netz ohne Knochen, in Metern, Fuesse auf y = 0, Blick nach +Z. Eckfarbe wie <see cref="FigurZusammen"/>

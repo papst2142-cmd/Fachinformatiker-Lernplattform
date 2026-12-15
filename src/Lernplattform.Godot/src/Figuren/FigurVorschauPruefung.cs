@@ -1,6 +1,6 @@
 // A 1.65.0 (Weisung P12-937 F2, Nico 15.12.2026 04:58: Kaufhaus "Ansehen" zeigte Frau Bluse mit Rock und Mann Anzug von hinten):
 // die Vorschau im Kaufhaus pendelt um die Vorderseite (FigurDreh.Richtung mit vornPendeln). Pruefung mit der echten Spielfigur je
-// Koerper und Outfit des Kaufhauses ueber ein ganzes Pendeln (alle 0,1 s): der Blick (vom Boden der Figur zum Auge vor dem Gesicht,
+// Koerper und Outfit des Kaufhauses ueber ein ganzes Pendeln (alle 0,1 s): der Blick (vom Kopfknochen zum Auge vor dem Gesicht,
 // waagerecht) zeigt hoechstens 45 Grad neben die Kamera der Vorschau (sie steht auf +Z). Gegenprobe: die Drehung rundum (Stand bis
 // A 1.64.0) zeigt in derselben Zeit auch den Ruecken (ueber 90 Grad), sonst ist die Pruefung blind.
 using System;
@@ -32,7 +32,9 @@ public static class FigurVorschauPruefung
             for (var i = 0; i * dt <= sekunden; i++)
             {
                 sf.Takt(i == 0 ? 0f : dt, Vector3.Zero, FigurDreh.Richtung(pendeln, i * dt), 1f, 0f, FigurTun.Stehen);
-                var blick = sf.AugeWelt() - sf.Knoten.GlobalPosition;
+                // Blick des Gesichts = Auge minus Kopfknochen (bis 15.12. Auge minus Fusspunkt: der waagerechte Rest war nur wenige cm und
+                // vom Wiegen des Kopfes bestimmt, die Pruefung meldete 84-105 Grad bei richtiger Vorschau)
+                var blick = sf.AugeWelt() - sf.KopfWelt();
                 var waag = new Vector2(blick.X, blick.Z);
                 if (waag.Length() < 1e-4f) { return 180f; }
                 var grad = Mathf.RadToDeg(waag.Normalized().AngleTo(new Vector2(0f, 1f)));
