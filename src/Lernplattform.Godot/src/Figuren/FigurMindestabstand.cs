@@ -318,7 +318,8 @@ public static class FigurMindestabstand
                         // P12-938 (Chat-Fund K1): liegt eigenes Zubehoer (gleiche oder hoehere Schicht) bis 2 cm vor dieser Stelle (Halsrand
                         // unter dem Stehkragen, Sakko unter dem Revers), bleibt sie, wie sie ist: verdeckt bringt der Abstand nichts, und der
                         // nach aussen und unten geschobene Halsausschnitt rutschte unter der Kragenkante hervor (Haut blitzte durch)
-                        if (!GegenprobeAlt && w > 0f)
+                        // Durchstich (Haut oder tiefere Schicht vor der Stelle, etwa die Krawatte durch das Sakko) wird immer behoben
+                        if (!GegenprobeAlt && w > 0f && aussen >= AussenSuche)
                         {
                             bool ZubehoerVor(int t) => t >= 0 && t != eigen && IstZubehoer(teile[t]) && schicht[t] >= s;
                             if (MathF.Min(g.Treffer(q, n, AussenSuche, ZubehoerVor, false), g.Treffer(q, n, AussenSuche, ZubehoerVor, true)) <= AussenSuche
@@ -378,8 +379,6 @@ public static class FigurMindestabstand
                 if (durchgang == 0) { anzahl[s]++; }
             }
             if (schub.Count == 0) { break; }
-            var lagen = new List<(long, long, long)>[3] { [], [], [] };
-            foreach (var l in wert.Keys) { lagen[schicht[teilVon[l]]].Add(l); }
             // Hauptteile verschieben; Zubehoer mit der naechsten verschobenen Ecke seiner Schicht
             for (var i = 0; i < outfit.Count; i++)
             {
@@ -511,48 +510,6 @@ public static class FigurMindestabstand
                 }
             }
         }
-    }
-
-    /// <summary>Verschiebung einer Zubehoer-Ecke (Ort in der Quelle): Mittel der Verschiebung der naechsten Hauptteil-Lagen (1/Abstand^4).</summary>
-    private static (long, long, long) NaechsteLage(Vector3 q, List<(long, long, long)> lagen)
-    {
-        var best = lagen.Count > 0 ? lagen[0] : default;
-        var bd = float.MaxValue;
-        foreach (var l in lagen)
-        {
-            var d = (new Vector3(l.Item1, l.Item2, l.Item3) * 1e-5f).DistanceSquaredTo(q);
-            if (d < bd) { bd = d; best = l; }
-        }
-        return best;
-    }
-
-    private static (Vector3 Schub, float Naechste) ZubehoerSchubNah(Vector3 q, List<(long, long, long)> lagen, Dictionary<(long, long, long), Vector3> schub)
-    {
-        var naechste = new (float D, (long, long, long) L)[ZubehoerNachbarn];
-        var n = 0;
-        foreach (var l in lagen)
-        {
-            var d = (new Vector3(l.Item1, l.Item2, l.Item3) * 1e-5f).DistanceSquaredTo(q);
-            if (n < naechste.Length) { naechste[n++] = (d, l); }
-            else
-            {
-                var w = 0;
-                for (var j = 1; j < n; j++) { if (naechste[j].D > naechste[w].D) { w = j; } }
-                if (d < naechste[w].D) { naechste[w] = (d, l); }
-            }
-        }
-        var summe = Vector3.Zero;
-        var gewicht = 0f;
-        for (var j = 0; j < n; j++)
-        {
-            // Gewicht 1/Abstand^4 (D ist schon das Quadrat): die naechste Ecke bestimmt fast allein, die Nachbarn glaetten nur
-            var gw = 1f / ((naechste[j].D * naechste[j].D) + 1e-14f);
-            summe += schub.GetValueOrDefault(naechste[j].L) * gw;
-            gewicht += gw;
-        }
-        var min = float.MaxValue;
-        for (var j = 0; j < n; j++) { min = Math.Min(min, naechste[j].D); }
-        return (gewicht > 0f ? summe / gewicht : Vector3.Zero, MathF.Sqrt(min));
     }
 
     /// <summary>
