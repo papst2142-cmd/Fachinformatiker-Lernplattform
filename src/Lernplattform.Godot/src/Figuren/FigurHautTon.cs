@@ -170,10 +170,15 @@ public static class FigurHautTon
     /// <summary>Halbe Breite (Bildpunkte bei 1024) des Feldes, in dem der Farbton gemittelt wird (Fix C).</summary>
     public const int FarbtonRadius = 24;
 
+    /// <summary>Hoechste Abweichung des Medians eines geprueften Teils vom Gesicht nach dem Farbton (Fix C; ohne Ausgleich Mann
+    /// Unterarm 3,4 %, Grenze der Pruefung 3 %).</summary>
+    public const float FarbtonRest = 0.02f;
+
     /// <summary>
     /// A 1.65.0 (Weisung P12-932 Fix C, Meldung B2P-45 Ursache 2: der Handruecken der Frau ist in der Textur gelblicher als die Wange,
     /// das Gesicht roetlicher als der Median des Kopfes): der Farbton (Gruen/Rot, Blau/Rot) der Haut-Textur wird ortsweise auf den des
-    /// Ziels gebracht. Je Teil (Kopf, Hals, Hand, ...) wird die Textur in einem Feld von etwa <see cref="FarbtonRadius"/> Bildpunkten
+    /// Ziels gebracht; danach wird ein gepruefter Teil, dessen Median mehr als FarbtonRest vom Gesicht abweicht, gleichmaessig je Kanal
+    /// auf FarbtonRest zurueckgeholt (FigurPruefung hautton). Je Teil (Kopf, Hals, Hand, ...) wird die Textur in einem Feld von etwa <see cref="FarbtonRadius"/> Bildpunkten
     /// gemittelt (nur Bildpunkte desselben Teils, dreimal ein Kastenfilter = fast Gauss); jeder Bildpunkt wird mit Ziel / Feldmittel
     /// malgenommen, wobei die Helligkeit des Feldes bleibt. So hat jede Stelle im Mittel den Farbton der gewaehlten Haut, Falten,
     /// Poren und kleine Zeichnung (Lippen, Naegel) bleiben gegen ihre Umgebung erhalten, die Helligkeit aendert sich nicht.
@@ -190,12 +195,12 @@ public static class FigurHautTon
         Rastern(uv, idx, w, h, (p, i0, _, _, _, _, _) => teil[p] = namen.IndexOf(teile[i0]));
         var d = bild.GetData();
         var r = Math.Max(2, FarbtonRadius * w / 1024);
-        var zy = Hell(ziel.X, ziel.Y, ziel.Z);
         var faktor = new float[w * h * 3];
         var gesetzt = new bool[w * h];
         // je Teil Feldmittel; Bildpunkte ausserhalb aller Dreiecke (Rand fuer Mipmaps) bekommen das Mittel aller Teile
         for (var t = -1; t < namen.Count; t++)
         {
+            var zy = Hell(ziel.X, ziel.Y, ziel.Z);
             var m = new float[w * h];
             var c = new float[3][];
             for (var k = 0; k < 3; k++) { c[k] = new float[w * h]; }
@@ -227,6 +232,33 @@ public static class FigurHautTon
             for (var k = 0; k < 3; k++) { d[(i * 4) + k] = (byte)Math.Clamp(Math.Round(d[(i * 4) + k] * faktor[(i * 3) + k]), 0, 255); }
         }
         bild.SetData(w, h, false, Image.Format.Rgba8, d);
+        // je geprueftem Teil gleichmaessig je Kanal nur so weit zurueck, dass sein Median hoechstens FarbtonRest vom Gesicht
+        // abweicht (FigurPruefung hautton, Grenze 3 %); kleinste Aenderung, damit das Spielbild den Farbton des Ziels behaelt
+        var nach = Mediane(bild, netz, teile);
+        if (nach.TryGetValue("kopf", out var kopfM))
+        {
+            var fj = namen.Select(n =>
+            {
+                if (!Geprueft.Contains(n) || !nach.TryGetValue(n, out var q)) { return Vector3.One; }
+                var f = Vector3.One;
+                for (var k = 0; k < 3; k++)
+                {
+                    var v = q[k] / Math.Max(kopfM[k], 1e-3f);
+                    if (v > 1f + FarbtonRest) { f[k] = (1f + FarbtonRest) / v; }
+                    if (v < 1f - FarbtonRest) { f[k] = (1f - FarbtonRest) / v; }
+                }
+                return f;
+            }).ToArray();
+            d = bild.GetData();
+            for (var i = 0; i < w * h; i++)
+            {
+                if (teil[i] < 0) { continue; }
+                var f = fj[teil[i]];
+                for (var k = 0; k < 3; k++) { d[(i * 4) + k] = (byte)Math.Clamp(Math.Round(d[(i * 4) + k] * f[k]), 0, 255); }
+            }
+            bild.SetData(w, h, false, Image.Format.Rgba8, d);
+            melde?.Invoke(string.Create(CultureInfo.InvariantCulture, $"  hautton farbton rest: {string.Join(", ", namen.Select((n, j) => $"{n} {fj[j].X:0.000}/{fj[j].Y:0.000}/{fj[j].Z:0.000}"))}"));
+        }
         melde?.Invoke(string.Create(CultureInfo.InvariantCulture, $"  hautton farbton ortsweise: radius {r}, ziel {Hex(ziel)}"));
     }
 

@@ -23,6 +23,7 @@ koerper mann (Male) knochen 65 hoehe 1.8196 m
   hautton oberarm: median #A97350 ziel #AA7451 faktor 1.006/1.009/1.013
   hautton rumpf: median #AA7450 ziel #AA7451 faktor 1.000/1.000/1.013
   hautton unterarm: median #AA7451 ziel #AA7451 faktor 1.000/1.000/1.000
+  hautton farbton ortsweise: radius 48, ziel #AA7451
   gesaess alltag: koerper-ecken 84, hosen-ecken 6774 (Male_Alltag_Hose)
   naht mann alltag nach gesaess: naehte 3736 offen 0 max 0.000 mm gewicht 0.0000 ok
   hose bis schuh alltag Male_Alltag_Hose: ecken 310, hoechstens 11.6 cm tiefer
@@ -319,6 +320,7 @@ datei kleidung_mann_hemd.glb netze 7 dreiecke nah 8125 fern 2297
   stoff mann KW_schuh_x072__Schuhe: faktor 0.72 nur aus dem Namen (Quelle trug ihn doppelt als Farbe)
   stoff mann KW_schuh_x072__Schuhe: textur mittel 0.956, farbe x 1.046
 datei kleidung_mann_jacke.glb netze 6 dreiecke nah 7954 fern 2218
+  haar ausgeglichen T_Hair_1_BaseColor
   textur T_Hair_1_BaseColor.png 2048x2048 -> 1024x1024
   textur T_Eye_Brown.png 256x256 -> 256x256
   textur T_Superhero_Male_Dark.png 2048x2048 -> 1024x1024
@@ -335,6 +337,7 @@ datei koerper_mann.glb netze 8 dreiecke nah 37902 fern 3416
   haarkappe kurz @MeshInstance3D@21: dreiecke 461, ecken 1383, ueber-haar 283
   frisur kurz kappe ohne kapuze: flaechen 1 -> 2
   frisur kurz (Hair_SimpleParted) dreiecke 1762 kapuze 1567
+  haar ausgeglichen T_Hair_1_BaseColor
   textur T_Hair_1_Normal.png 2048x2048 -> 1024x1024
 datei frisur_mann_kurz.glb netze 2 dreiecke nah 3329 fern 1373
   kapuze lang Hair_Long: nach innen 1874, abgeschnitten 0, unveraendert 1206, schub 35 mm, gewichte-von-kapuze 3078
@@ -342,18 +345,21 @@ datei frisur_mann_kurz.glb netze 2 dreiecke nah 3329 fern 1373
   haarkappe lang: augenbrauen zeile 11, haarlinie stirn zeile 8
   haarkappe lang Hair_Long: dreiecke 225, ecken 675, ueber-haar 191
   frisur lang (Hair_Long) dreiecke 2906 kapuze 3123
+  haar ausgeglichen T_Hair_2_BaseColor
   textur T_Hair_2_BaseColor.png 2048x2048 -> 1024x1024
   textur T_Hair_2_Normal.png 2048x2048 -> 1024x1024
-datei frisur_mann_lang.glb netze 2 dreiecke nah 6029 fern 945
+datei frisur_mann_lang.glb netze 2 dreiecke nah 6029 fern 949
   kapuze zopf Hair_Buns: nach innen 1735, abgeschnitten 0, unveraendert 1766, schub 35 mm, gewichte-von-kapuze 3493
   kapuze-bewegt zopf: runden 2, nach innen gezogen 0, weggefallen 2
   haarkappe zopf: augenbrauen zeile 11, haarlinie stirn zeile 11
   haarkappe zopf Hair_Buns: dreiecke 47, ecken 141, ueber-haar 47
   frisur zopf (Hair_Buns) dreiecke 3284 kapuze 3325
-datei frisur_mann_zopf.glb netze 2 dreiecke nah 6609 fern 747
+  haar ausgeglichen T_Hair_2_BaseColor
+datei frisur_mann_zopf.glb netze 2 dreiecke nah 6609 fern 765
   kapuze bart Hair_Beard: nach innen 0, abgeschnitten 0, unveraendert 596, schub 35 mm, gewichte-von-kapuze 287
   kapuze-bewegt bart: runden 2, nach innen gezogen 2, weggefallen 0
   frisur bart (Hair_Beard) dreiecke 1034 kapuze 1034
+  haar ausgeglichen T_Hair_1_BaseColor
 datei frisur_mann_bart.glb netze 2 dreiecke nah 2068 fern 342
 fusshoehe mann: bewegungen 22, hoechste hebung 5.2 cm
 koerper frau (Female) knochen 65 hoehe 1.7751 m
@@ -381,6 +387,7 @@ koerper frau (Female) knochen 65 hoehe 1.7751 m
   hautton oberarm: median #AB7753 ziel #AB7853 faktor 1.000/1.008/1.000
   hautton rumpf: median #AB7753 ziel #AB7853 faktor 1.000/1.008/1.000
   hautton unterarm: median #AB7853 ziel #AB7853 faktor 1.000/1.000/1.000
+  hautton farbton ortsweise: radius 48, ziel #AB7853
   gesaess alltag: koerper-ecken 66, hosen-ecken 6684 (Female_Alltag_Jeans)
   naht frau alltag nach gesaess: naehte 3965 offen 0 max 0.000 mm gewicht 0.0000 ok
   hose bis schuh alltag Female_Alltag_Jeans: ecken 356, hoechstens 14.5 cm tiefer
@@ -710,6 +717,7 @@ datei kleidung_frau_jacke.glb netze 5 dreiecke nah 8704 fern 2382
   stoff frau KW_sohle__Schuhe: textur mittel 0.956, farbe x 1.046
   stoff frau KW_schuh__Schuhe: textur mittel 0.956, farbe x 1.046
 datei kleidung_frau_kleid.glb netze 5 dreiecke nah 7362 fern 1968
+  haar ausgeglichen T_Hair_2_BaseColor
   textur T_Superhero_Female_Dark_BaseColor.png 2048x2048 -> 1024x1024
   textur T_Superhero_Female_Roughness.png 2048x2048 -> 1024x1024
   textur T_Superhero_Female_Normal.png 2048x2048 -> 1024x1024
@@ -719,22 +727,26 @@ datei koerper_frau.glb netze 9 dreiecke nah 46641 fern 4487
   haarkappe kurz: augenbrauen zeile 9, haarlinie stirn zeile 6
   haarkappe kurz Hair_BuzzedFemale: dreiecke 241, ecken 723, ueber-haar 140
   frisur kurz (Hair_BuzzedFemale) dreiecke 830 kapuze 1071
-datei frisur_frau_kurz.glb netze 2 dreiecke nah 1901 fern 477
+  haar ausgeglichen T_Hair_1_BaseColor
+datei frisur_frau_kurz.glb netze 2 dreiecke nah 1901 fern 497
   kapuze lang Hair_Long: nach innen 1799, abgeschnitten 0, unveraendert 1281, schub 0 mm, gewichte-von-kapuze 3076
   kapuze-bewegt lang: runden 1, nach innen gezogen 0, weggefallen 0
   haarkappe lang: augenbrauen zeile 9, haarlinie stirn zeile 8
   haarkappe lang Hair_Long: dreiecke 300, ecken 900, ueber-haar 272
   frisur lang (Hair_Long) dreiecke 2906 kapuze 3206
+  haar ausgeglichen T_Hair_2_BaseColor
 datei frisur_frau_lang.glb netze 2 dreiecke nah 6112 fern 1024
   kapuze zopf Hair_Buns: nach innen 2089, abgeschnitten 0, unveraendert 1412, schub 0 mm, gewichte-von-kapuze 3491
   kapuze-bewegt zopf: runden 1, nach innen gezogen 0, weggefallen 0
   haarkappe zopf: augenbrauen zeile 9, haarlinie stirn zeile 9
   haarkappe zopf Hair_Buns: dreiecke 58, ecken 174, ueber-haar 50
   frisur zopf (Hair_Buns) dreiecke 3284 kapuze 3342
-datei frisur_frau_zopf.glb netze 2 dreiecke nah 6626 fern 692
+  haar ausgeglichen T_Hair_2_BaseColor
+datei frisur_frau_zopf.glb netze 2 dreiecke nah 6626 fern 720
   kapuze bart Hair_Beard: nach innen 0, abgeschnitten 0, unveraendert 596, schub 0 mm, gewichte-von-kapuze 250
   kapuze-bewegt bart: runden 1, nach innen gezogen 0, weggefallen 0
   frisur bart (Hair_Beard) dreiecke 1034 kapuze 1034
+  haar ausgeglichen T_Hair_1_BaseColor
 datei frisur_frau_bart.glb netze 2 dreiecke nah 2068 fern 348
 fusshoehe frau: bewegungen 22, hoechste hebung 4.7 cm
 datei fusshoehe.json
