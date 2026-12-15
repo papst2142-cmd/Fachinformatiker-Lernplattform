@@ -57,7 +57,7 @@ public static class FigurMindestabstand
     private const float ZubehoerKontakt = 0.005f;
 
     /// <summary>Hauptteil-Stellen bis zu diesem Abstand (m) an eigenem Zubehoer bleiben unverschoben (Rand unter der Kragenkante, P12-938).</summary>
-    private const float ZubehoerNah = 0.008f;
+    private const float ZubehoerNah = 0.015f;
 
     /// <summary>
     /// P12-938 Pruefung "Zubehoer bleibt auf seinem Hauptteil": groesste Aenderung (m) des Abstands einer Zubehoer-Ecke zur Flaeche
