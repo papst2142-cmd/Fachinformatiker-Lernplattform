@@ -74,6 +74,7 @@ public partial class Haupt
     /// <summary>Aus <see cref="BilderprobeStarten"/>: Plan lesen (nach dem Anlegen des Spiels).</summary>
     private void FigurprobeLaden(string plan)
     {
+        if (BpWert("--figurprobe-gegenprobe") == "haut") { Figuren.FigurModell.HautGegenprobe = "kleid"; }
         _fpPlan = plan == "voll" ? FigurprobePlan.Voll() : FigurprobePlan.Lesen(File.ReadAllText(plan));
         // Baustein 6: die Aufnahmen der Referenzbilder (werkzeuge/godot/figurprobe_daten/referenz/referenz.json) gehoeren zum vollen Plan
         if (plan == "voll" && BpWert("--figurprobe-referenz") is { } refDatei && File.Exists(refDatei))
@@ -159,6 +160,7 @@ public partial class Haupt
                     FigurHaltung.Setzen(sf2.Modell.Skelett, FigurBewegungen.Hole("Idle_Loop"), 0);
                 }
                 if (BpWert("--figurprobe-gegenprobe") == "haar") { HaarGegenprobe(); }
+                if (BpWert("--figurprobe-gegenprobe") == "haut") { HautGegenprobe(); }
                 _fpBlick = 0;
                 _fpWarten = 0;
                 _fpSchritt = 3;
@@ -240,6 +242,33 @@ public partial class Haupt
                 var v = (Vector3[])ar[(int)Mesh.ArrayType.Vertex];
                 var n = (Vector3[])ar[(int)Mesh.ArrayType.Normal];
                 for (var i = 0; i < v.Length; i++) { v[i] += n[i] * 0.004f; }
+                ar[(int)Mesh.ArrayType.Vertex] = v;
+                var fmt = alt is ArrayMesh am ? (Mesh.ArrayFormat)((long)am.SurfaceGetFormat(s) & ~0x1FFFL) : 0;
+                neu.AddSurfaceFromArrays(Mesh.PrimitiveType.Triangles, ar, null, null, fmt);
+                neu.SurfaceSetMaterial(s, alt.SurfaceGetMaterial(s));
+            }
+            mi.Mesh = neu;
+            HaeutungNeu(mi);
+            _fpGeaendert.Add(mi);
+        }
+    }
+
+    /// <summary>Gegenprobe Durchstich (<c>--figurprobe-gegenprobe haut</c>, Weisung P12-940 Punkt 4): die Haut des Kleids (mit Oberarm,
+    /// Oberschenkel; <see cref="FigurModell.HautGegenprobe"/>) unter dem Outfit, 1 cm dicker (je Ecke entlang der Normalen): Haut, die
+    /// unter dem Outfit verdeckt sein muss, sticht durch; die Messung Durchstich muss rot sein (sonst ist sie blind).</summary>
+    private void HautGegenprobe()
+    {
+        if (_spielfigur is not { } sf) { return; }
+        foreach (var mi in sf.Modell.Haut.Where(m => !_fpGeaendert.Contains(m)))
+        {
+            var alt = mi.Mesh;
+            var neu = new ArrayMesh();
+            for (var s = 0; s < alt.GetSurfaceCount(); s++)
+            {
+                var ar = alt.SurfaceGetArrays(s);
+                var v = (Vector3[])ar[(int)Mesh.ArrayType.Vertex];
+                var n = (Vector3[])ar[(int)Mesh.ArrayType.Normal];
+                for (var i = 0; i < v.Length; i++) { v[i] += n[i] * 0.01f; }
                 ar[(int)Mesh.ArrayType.Vertex] = v;
                 var fmt = alt is ArrayMesh am ? (Mesh.ArrayFormat)((long)am.SurfaceGetFormat(s) & ~0x1FFFL) : 0;
                 neu.AddSurfaceFromArrays(Mesh.PrimitiveType.Triangles, ar, null, null, fmt);
@@ -476,7 +505,9 @@ public partial class Haupt
         if (m is null || _fpAussehen is null) { return null; }
         var (modell, farben) = Outfits.Traegt(_fpAussehen);
         var hex = farben.Count > 0 ? farben[0].Value as string : null;
-        if (modell == "alltag") { hex = FigurAnlageFarben.Kapsel(_fpAussehen).Item1; }
+        // A 1.65.0 (Fund Pruefbild-Grenzen, P12-939): wie Spielfigur.Einfaerben ersetzt beim Alltag die Kleidungsfarbe "oberteil"
+        // die Oberteil-Farbe der Anlage (vorher Soll aus aussehen.oberteil: 8 von 47 Farb-Rot waren Messfehler)
+        if (modell == "alltag") { hex = farben["oberteil"] as string ?? FigurAnlageFarben.Kapsel(_fpAussehen).Item1; }
         if (hex is null) { return null; }
         return FigurFarbPruefung.Soll(sf.Modell.Koerper, modell, m.ResourceName, Color.FromHtml(hex)) is { } v ? [v.X, v.Y, v.Z] : null;
     }

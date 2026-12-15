@@ -171,15 +171,18 @@ public static class FigurPruefung
                 // Gegenprobe: dieselbe Haut 1 cm dicker (radial) muss in den Bewegungen durch den Aermel stechen (Pruefung sieht den Fehler)
                 // A 1.63.0: die Kleidung der Kleidungswelle sitzt lockerer und ihre Haut ist eingezogen (FigurHautKw), 1 cm reicht dort nicht
                 // hinaus; dann 2, 3 und 4 cm (die kleinste Probe, die rot wird, steht im Bericht; rot bleibt rot)
+                // A 1.65.0 (bekannt_rot leeren, P12-934): der Alltag-Pullover kommt seit A 1.64.0 auch aus der Kleidungswelle
+                // (quellen_kw_alltag, lockerer Sitz, eingezogene Haut): dieselbe Stufung 1..4 cm wie bei den KW-Kleidungen
+                var lockerSitz = FigurTabelle.IstKw(kl) || kl == "alltag";
                 var probeCm = 1;
                 var (_, rotG, maxG, _, _) = DurchstichArm(m, ap, 0.01f);
-                while (rotG == 0 && FigurTabelle.IstKw(kl) && probeCm < 4) { probeCm++; (_, rotG, maxG, _, _) = DurchstichArm(m, ap, probeCm / 100f); }
+                while (rotG == 0 && lockerSitz && probeCm < 4) { probeCm++; (_, rotG, maxG, _, _) = DurchstichArm(m, ap, probeCm / 100f); }
                 // Gegenprobe P12-893 (B2P-37 F1 = a, zeigt, dass die Unterarm-Achse nicht lockert): die Haut, die im Bild unter dem
                 // Aermel liegt (hinter der Aermel-Ecke, nicht vor dem Saum), 1 cm nach aussen geschoben: die Pruefung wird rot (wie die
                 // Gegenprobe oben; die Zahl der roten Bilder steht im Bericht)
                 var unterCm = 1;
                 var (_, rotU, maxU, _, bilderU) = DurchstichArm(m, ap, 0f, unterAussen: 0.01f);
-                while ((bilderU == 0 || rotU == 0) && FigurTabelle.IstKw(kl) && unterCm < 4) { unterCm++; (_, rotU, maxU, _, bilderU) = DurchstichArm(m, ap, 0f, unterAussen: unterCm / 100f); }
+                while ((bilderU == 0 || rotU == 0) && lockerSitz && unterCm < 4) { unterCm++; (_, rotU, maxU, _, bilderU) = DurchstichArm(m, ap, 0f, unterAussen: unterCm / 100f); }
                 wurzel.RemoveChild(m.Wurzel);
                 if (bilder == 0 || ecken == 0 || rotB > 0) { rot.Add($"Durchstich Arm {k} {kl}: {rotB} von {bilder} Bildern, bis {maxCm:0.0} cm, hoechstens {ecken} Ecken im Aermel"); }
                 if (rotG == 0) { rot.Add($"Gegenprobe Durchstich Arm {k} {kl}: {probeCm} cm dickere Haut sticht nicht durch (Pruefung blind)"); }

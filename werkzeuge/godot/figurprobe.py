@@ -29,10 +29,11 @@
 #            bein_l, bein_r, rumpf, je mindestens 15 % des Rands; Arm am Koerper oder zwischen den Beinen = natuerliche Luecke);
 #            (c) Unterkleidung (Radler, Futter) ganz von EINEM anderen Stoff umschlossen und kleiner als 0,4 % der Figur;
 #            (d) Haut durch Stoff: ein Stueck Haut ringsum (90 %) von Stoff umschlossen, 3 Bildpunkte bis 0,4 % der Figur (ohne
-#            Kopf, Hals und Fuss: Kragen- und Schuhoeffnungen); (e) Durchstich in der Tiefe: Haut an Arm, Rumpf oder Oberschenkel
-#            liegt 0,6 bis 10 mm VOR dem Stoff (Tiefenbilder der Szene),
-#            mehr als 6 Bildpunkte; (f) Aermel hohl: Innenseite des Stoffs (Rueckseite, eigene Klasse der Maske) neben der Hand,
-#            mehr als 30 mm hinter der Hand, mindestens 20 % so gross wie die Hand (man sieht in einen leeren Aermel).
+#            Kopf, Hals und Fuss: Kragen- und Schuhoeffnungen); (e) Durchstich in der Tiefe: Haut an Arm, Rumpf oder Oberschenkel,
+#            die unter diesem Outfit verdeckt sein muss (wie (a); Nico P12-940 Punkt 2: der Oberarm am aermellosen Kleid ist erlaubt),
+#            liegt 0,6 bis 10 mm VOR dem Stoff (Tiefenbilder der Szene), mehr als 6 Bildpunkte; (f) Aermel hohl: Innenseite des
+#            Stoffs (Rueckseite, eigene Klasse der Maske) neben der Hand, mehr als 30 mm hinter der Hand, mindestens 10 % so gross
+#            wie die Hand (man sieht in einen leeren Aermel; Nico P12-940 Punkt 1, bis dahin 20 %).
 #  referenz  (Baustein 6): Flaeche der Referenz (Haar, Buendchen, ...) im Fenster gleich (Klassen je Bildpunkt hoechstens 2 %
 #            anders) und Farbe im Fenster gleich (Median je Kanal hoechstens 6/255 anders); sonst rot mit Bild vorher/jetzt.
 import json
@@ -292,7 +293,8 @@ def miss_loch(a, foto, kl, funde, werte, ordner=None):
         t, st_ = tiefe(tf), tiefe(os.path.join(ordner, a["name"] + "_tiefe_stoff.png"))
         diff = st_ - t
         nah = np.zeros(kl.shape, bool)
-        idx = [i for i in haut_idx(a) if a["klassen"][i]["gruppe"] in TIEFE_GRUPPEN]
+        verdeckt = TIEFE_GRUPPEN - set(a["sichtbar_soll"])
+        idx = [i for i in haut_idx(a) if a["klassen"][i]["gruppe"] in verdeckt]
         with np.errstate(invalid="ignore"):
             nah = maske_von(kl, idx) & (diff > TIEFE_VON) & (diff <= TIEFE_BIS)
         nah = schrumpf(nah, 1)
@@ -305,7 +307,7 @@ def miss_loch(a, foto, kl, funde, werte, ordner=None):
 # Tiefenbild der Pruefszene: 3 Kanaele je 32 Stufen (0,5 mm); dunkle Stufen kommen durch sRGB verschoben an, daher feste Tabelle
 TIEFE_STUFEN = np.array([0, 6, 18, 25, 36, 42, 51, 60, 67, 76, 84, 91, 100, 108] + [8 * k + 4 for k in range(14, 32)])
 TIEFE_VON, TIEFE_BIS = 0.6, 10.0
-HOHL_ANTEIL, HOHL_TIEFE = 0.2, 30.0
+HOHL_ANTEIL, HOHL_TIEFE = 0.1, 30.0   # Nico P12-940 Punkt 1: 10 % der Hand (bis dahin 20 %)
 OFFEN = {"hals", "fuss", "kopf"}
 TIEFE_GRUPPEN = {"unterarm", "oberarm", "rumpf", "oberschenkel"}   # Waden und Fuesse stehen in Schuhoeffnungen knapp vor dem Schuh
 
@@ -649,6 +651,7 @@ def selbsttest():
         {"farbe": [128, 191, 0], "art": "haut", "netz": "Haut_alltag", "flaeche": 0, "material": "x_MI_Superhero", "gruppe": "rumpf", "soll": None},
         {"farbe": [0, 64, 0], "art": "kleidung", "netz": "Male_Alltag_Pullover", "flaeche": 0, "material": "x_M_Pullover_0", "gruppe": "", "soll": [0.5, 0.25, 0.25]},
         {"farbe": [255, 64, 0], "art": "kleidung", "netz": "Female_Bluse_Rock_Radler", "flaeche": 0, "material": "x_KW_radler__Radler", "gruppe": "", "soll": None},
+        {"farbe": [64, 191, 0], "art": "haut", "netz": "Haut_alltag", "flaeche": 0, "material": "x_MI_Superhero", "gruppe": "oberarm", "soll": None},
     ]
     haut = "#D9A47E"
     ht = (hexf(haut) * 255).astype(np.uint8)
@@ -674,15 +677,28 @@ def selbsttest():
             setz(130, 136, 70, 76, 4, [30, 30, 30])
         if fehler == "farbe":
             foto[50:150, 50:150] = [60, 60, 200]
+        if fehler == "tiefe":
+            setz(60, 70, 60, 70, 5, ht)       # Oberarm-Haut 3 mm vor dem Stoff (Tiefenbilder in lauf)
         return foto, maske
 
-    def lauf(fehler, zweck):
+    def tiefe_bild(mm):
+        v = np.where(np.isnan(mm), 0, np.round(mm * 2)).astype(int)
+        st = np.stack([v // 1024, (v // 32) % 32, v % 32], -1)
+        return TIEFE_STUFEN[st].astype(np.uint8)
+
+    def lauf(fehler, zweck, kleidung="alltag", sichtbar=("hand", "unterarm")):
         with tempfile.TemporaryDirectory() as t:
             foto, maske = bild(fehler)
             Image.fromarray(foto).save(os.path.join(t, "b.png"))
             Image.fromarray(maske).save(os.path.join(t, "b_maske.png"))
+            if fehler == "tiefe":
+                fig = maske.sum(-1) > 0
+                vor = np.zeros(fig.shape, bool)
+                vor[60:70, 60:70] = True
+                Image.fromarray(tiefe_bild(np.where(fig, 500.0, np.nan))).save(os.path.join(t, "b_tiefe.png"))
+                Image.fromarray(tiefe_bild(np.where(fig, np.where(vor, 503.0, 500.0), np.nan))).save(os.path.join(t, "b_tiefe_stoff.png"))
             a = {"name": "b", "aufnahme": "b", "zweck": zweck, "blick": 0, "tun": "stehen", "zeit": 1.0, "rahmen": "ganz", "koerper": "mann",
-                 "kleidung": "alltag", "haut": haut, "haar": "#6B4226", "sichtbar_soll": ["hand", "unterarm"], "klassen": klassen}
+                 "kleidung": kleidung, "haut": haut, "haar": "#6B4226", "sichtbar_soll": list(sichtbar), "klassen": klassen}
             json.dump({"aufnahmen": [a]}, open(os.path.join(t, "aufnahmen.json"), "w"))
             alt = sys.stdout
             sys.stdout = open(os.devnull, "w")
@@ -693,13 +709,15 @@ def selbsttest():
             return [r["art"] for r in json.load(open(os.path.join(t, "b.json")))["rot"]]
 
     faelle = [("", "hautbild", []), ("", "loch", []), ("", "farbe", []), ("hautton", "hautbild", ["Hautton"]), ("anschlag", "hautbild", ["Hautton Anschlag"]),
-              ("durchstich", "loch", ["Durchstich"]), ("loch", "loch", ["Loch"]), ("unter", "loch", ["Unterkleidung"]), ("farbe", "farbe", ["Farbe"])]
+              ("durchstich", "loch", ["Durchstich"]), ("loch", "loch", ["Loch"]), ("unter", "loch", ["Unterkleidung"]), ("farbe", "farbe", ["Farbe"]),
+              # P12-940 Punkt 2: Oberarm 3 mm vor dem Stoff: am aermellosen Kleid erlaubt (gruen), unter dem Alltag verdeckt (rot)
+              ("tiefe", "loch", [], "kleid", ("hand", "unterarm", "oberarm", "rumpf")), ("tiefe", "loch", ["Durchstich"])]
     schlecht = 0
-    for fehler, zweck, soll in faelle:
-        ist = lauf(fehler, zweck)
+    for fehler, zweck, soll, *wie in faelle:
+        ist = lauf(fehler, zweck, *wie)
         ok = sorted(set(ist)) == sorted(soll) if soll else not ist
         schlecht += 0 if ok else 1
-        print(f"SELBSTTEST {fehler or 'gut'} {zweck}: rot {ist} {'OK' if ok else 'FALSCH, soll ' + str(soll)}")
+        print(f"SELBSTTEST {fehler or 'gut'} {zweck} {wie[0] if wie else 'alltag'}: rot {ist} {'OK' if ok else 'FALSCH, soll ' + str(soll)}")
     print("SELBSTTEST OK" if not schlecht else f"SELBSTTEST FEHLER {schlecht}")
     return 0 if not schlecht else 1
 

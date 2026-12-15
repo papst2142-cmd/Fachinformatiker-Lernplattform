@@ -468,6 +468,9 @@ public sealed class FigurBau
         }
     }
 
+    /// <summary>Runden des Gewichte-Mittels entlang jedes Saums (0 = nur bewegte Ecken, Stand A 1.64.0).</summary>
+    public static readonly int SaumGewichtRunden = int.TryParse(System.Environment.GetEnvironmentVariable("B2VSAUMGEW"), out var sgr) ? sgr : 0;
+
     private void SaumGlaetten(List<MeshInstance3D> outfit, string kleidung)
     {
         static (long, long, long) Schluessel(Vector3 q) => ((long)Math.Round(q.X * 1e5), (long)Math.Round(q.Y * 1e5), (long)Math.Round(q.Z * 1e5));
@@ -509,6 +512,48 @@ public sealed class FigurBau
                 // nur an Ecken, die das Glaetten bewegt hat (Fund Hilfs-Thread: an jeder Saum-Ecke riss das Buendchen in der Haltung auf).
                 var bo = (int[])ar[(int)Mesh.ArrayType.Bones];
                 var we = (float[])ar[(int)Mesh.ArrayType.Weights];
+                if (SaumGewichtRunden > 0)
+                {
+                    // A 1.65.0 (Kleidungs-Anpasser, bekannt_rot "Saum gezackt"): jede Ecke des Saums (nicht nur die bewegten) bekommt das
+                    // Mittel ihrer Nachbarn im Saum, SaumGewichtRunden mal; bewegte nur die bewegten Ecken, blieb der Nachbar auf seinem
+                    // Ring und der Saum zackte in Bewegung weiter (halbe Hoehe).
+                    foreach (var schleife in schleifen)
+                    {
+                        var n = schleife.Count;
+                        var g = new Dictionary<int, float>[n];
+                        for (var i = 0; i < n; i++)
+                        {
+                            g[i] = [];
+                            for (var j = 0; j < st; j++)
+                            {
+                                var g0 = we[(schleife[i] * st) + j];
+                                if (g0 > 0f) { g[i][bo[(schleife[i] * st) + j]] = g[i].GetValueOrDefault(bo[(schleife[i] * st) + j]) + g0; }
+                            }
+                        }
+                        for (var r = 0; r < SaumGewichtRunden; r++)
+                        {
+                            var g2 = new Dictionary<int, float>[n];
+                            for (var i = 0; i < n; i++)
+                            {
+                                var d = new Dictionary<int, float>();
+                                foreach (var (quelle, f) in new[] { (g[(i + n - 1) % n], 0.25f), (g[i], 0.5f), (g[(i + 1) % n], 0.25f) })
+                                {
+                                    foreach (var (kn, w) in quelle) { d[kn] = d.GetValueOrDefault(kn) + (w * f); }
+                                }
+                                g2[i] = d;
+                            }
+                            g = g2;
+                        }
+                        for (var i = 0; i < n; i++)
+                        {
+                            var key = Schluessel(p[schleife[i]]);
+                            var su = gewVor.TryGetValue(key, out var d0) ? d0 : gewVor[key] = [];
+                            gewAnzahl[key] = gewAnzahl.GetValueOrDefault(key) + 1;
+                            foreach (var (kn, w) in g[i]) { su[kn] = su.GetValueOrDefault(kn) + w; }
+                        }
+                    }
+                    continue;
+                }
                 foreach (var schleife in schleifen)
                 {
                     var n = schleife.Count;

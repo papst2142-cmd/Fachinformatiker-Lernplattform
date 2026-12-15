@@ -110,6 +110,12 @@ public sealed class FigurModell
         return r;
     }
 
+    /// <summary>
+    /// Nur fuer die Gegenprobe der Pruefszene (<c>--figurprobe-gegenprobe haut</c>, Weisung P12-940 Punkt 4): statt der Haut des Outfits
+    /// die Haut dieses Outfits (z. B. "kleid", mit Oberarm und Oberschenkel), damit unter dem Outfit verdeckte Haut da ist. Sonst null.
+    /// </summary>
+    public static string? HautGegenprobe { get; set; }
+
     /// <param name="fern">true = Fernfassung, false = Nahfassung, null = beide (E3 Leute: Wechsel nach Abstand, <see cref="FigurZusammen"/>).</param>
     public static FigurModell Bauen(string koerper, string kleidung, string? frisur, bool bart, bool? fern, bool rohesHaar = false)
     {
@@ -121,7 +127,7 @@ public sealed class FigurModell
         foreach (var m in NetzeVon(w))
         {
             var n = m.Name.ToString();
-            var behalten = (fern is null || IstFern(n) == fern) && (!Grund(n).StartsWith("Haut_", StringComparison.Ordinal) || Grund(n) == "Haut_" + kleidung);
+            var behalten = (fern is null || IstFern(n) == fern) && (!Grund(n).StartsWith("Haut_", StringComparison.Ordinal) || Grund(n) == "Haut_" + (HautGegenprobe ?? kleidung));
             if (!behalten) { m.GetParent().RemoveChild(m); m.Free(); continue; }
             mod.Haut.Add(m);
         }
