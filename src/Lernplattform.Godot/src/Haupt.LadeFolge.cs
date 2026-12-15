@@ -30,6 +30,8 @@ public partial class Haupt
         {
             // den fertig geoeffneten Spielstand uebernehmen (baut die Tafel; vorher tat das erst Bewegen)
             SpielKernBereit();
+            // A 1.64.0 (P12-913 Punkt 2b): Netze der Wartenden noch hinter dem Startbild backen
+            LeuteVorwaermen();
         }
         var tafelGezeichnet = _spielTafel is not { } t || !t.Offen || _tafelGezeichnet == t.Fassung;
         var z = new LadeFolge.Zustand(_d is not null, _vorwaermen < 0, MessungLaeuft, _kernErwartet, _kern is not null || _kernFehler, tafelGezeichnet);

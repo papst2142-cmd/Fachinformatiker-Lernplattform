@@ -54,7 +54,22 @@ public static class FigurIchPruefung
     /// <paramref name="alt"/> = Gegenprobe: Figur dreht nicht mit, Auge wie bis A 1.62.0 (Engine: 0,10 Figurhoehen vor der Mitte in
     /// Blickrichtung, 0,80 Figurhoehen hoch), Kopf sichtbar.
     /// </summary>
-    public static Ergebnis Pruefen(Node wurzel, PyObjekt aussehen, float ms, bool alt)
+    /// <remarks>A 1.64.0 (P12-913): <paramref name="ruhig"/> = Schalter „Kamera wackelt in der Ich-Sicht beim Laufen“ aus.</remarks>
+    public static Ergebnis Pruefen(Node wurzel, PyObjekt aussehen, float ms, bool alt, bool ruhig = false)
+    {
+        var vorherRuhig = Ichwackeln.Ruhig;
+        Ichwackeln.Ruhig = ruhig;
+        try
+        {
+            return PruefenMit(wurzel, aussehen, ms, alt);
+        }
+        finally
+        {
+            Ichwackeln.Ruhig = vorherRuhig;
+        }
+    }
+
+    private static Ergebnis PruefenMit(Node wurzel, PyObjekt aussehen, float ms, bool alt)
     {
         var sf = new Spielfigur(aussehen);
         wurzel.AddChild(sf.Knoten);
@@ -222,6 +237,18 @@ public static class FigurIchPruefung
                         }
                         zeilen.Add(string.Create(CultureInfo.InvariantCulture, $" {{\"koerper\":\"{k}\",\"kleidung\":\"{kl}\",\"frisur\":\"{fr}\",\"bewegung\":\"{art}\",\"bilder\":{e.Bilder},\"rot\":{e.Rot},\"max_dreiecke\":{e.MaxDreiecke},\"blick_fehler_grad\":{e.MaxRichtungFehler:0.0}}}"));
                         GD.Print(string.Create(CultureInfo.InvariantCulture, $"FIGURPRUEFUNG ich-sicht {k} {kl} {fr} {art}: bilder {e.Bilder} rot {e.Rot} max {e.MaxDreiecke} dreiecke, blick-fehler {e.MaxRichtungFehler:0.0} grad"));
+                    }
+                    // A 1.64.0 (P12-913): mit Schalter aus (Auge ruhig) beim Gehen und Joggen ebenso nichts von Kopf, Haar, Kragen im Bild
+                    if (fr != "lang") { continue; }
+                    foreach (var (art, ms) in new[] { ("gehen", 0.98f), ("joggen", FigurGang.HoechstMs) })
+                    {
+                        var e = Pruefen(wurzel, aus, ms, false, ruhig: true);
+                        if (e.Bilder == 0 || e.Rot > 0 || e.MaxRichtungFehler > 1f)
+                        {
+                            rotListe.Add(string.Create(CultureInfo.InvariantCulture, $"Ich-Sicht ruhig {k} {kl} {fr} {art}: {e.Rot} von {e.Bilder} Bildern mit Kopf/Haar/Kapuze/Kragen im Bild (bis {e.MaxDreiecke} Dreiecke), Blick der Figur bis {e.MaxRichtungFehler:0.0} Grad daneben"));
+                        }
+                        zeilen.Add(string.Create(CultureInfo.InvariantCulture, $" {{\"koerper\":\"{k}\",\"kleidung\":\"{kl}\",\"frisur\":\"{fr}\",\"bewegung\":\"{art}\",\"ruhig\":true,\"bilder\":{e.Bilder},\"rot\":{e.Rot},\"max_dreiecke\":{e.MaxDreiecke},\"blick_fehler_grad\":{e.MaxRichtungFehler:0.0}}}"));
+                        GD.Print(string.Create(CultureInfo.InvariantCulture, $"FIGURPRUEFUNG ich-sicht ruhig {k} {kl} {fr} {art}: bilder {e.Bilder} rot {e.Rot} max {e.MaxDreiecke} dreiecke"));
                     }
                 }
             }

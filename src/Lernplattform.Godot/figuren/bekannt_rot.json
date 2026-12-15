@@ -1,0 +1,26 @@
+{
+  "zweck": "Befristete Liste 'bekannt rot bis A 1.65.0' der Figurpruefung (Weisung P12-934, erweitert durch P12-935: jedes Rot des letzten Prueflaufs vor dem Release A 1.64.0, 14./15.12.2026). Jede Zeile = rote Zeile dieses Laufs; ihre Kennzahlen sind feste Obergrenzen. Ab Version 1.65.0 muss die Liste leer sein.",
+  "bis_version": "1.65.0",
+  "eintraege": [
+    "Haaransatz mann lang blick 0: 2 Inseln, 0 Hautsplitter, 0 Strahlen flache Kappe, 0 Hautflecken",
+    "Fremde Farbe im Oberteil mann alltag: 2 von 176 Bildern (zuerst GroundSit_Enter 1.25 s blick 0), groesstes Stueck 12 Strahlen",
+    "Fremde Farbe im Oberteil frau alltag: 35 von 176 Bildern (zuerst Idle_Loop 0.00 s blick 0), groesstes Stueck 34 Strahlen",
+    "Radlerhose sichtbar frau bluse_rock: 9 von 72 Bildern (zuerst Jump_Start 0.00 s blick 0), hoechstens 961 Strahlen",
+    "Radlerhose sichtbar frau kleid: 5 von 72 Bildern (zuerst Jog_Fwd_Loop 0.47 s blick 40), hoechstens 939 Strahlen",
+    "Saum gezackt mann alltag: 2 von 44 Bildern, groesste Zacke 2.8 mm (Male_Alltag_Pullover Jog_Fwd_Loop 0.00 s), Grenze 2.0 mm",
+    "Saum gezackt mann peasant: 42 von 44 Bildern, groesste Zacke 10.9 mm (Male_Peasant_Feet Crawl_Fwd_Loop 1.08 s), Grenze 2.0 mm",
+    "Saum gezackt mann anzug: 43 von 44 Bildern, groesste Zacke 12.0 mm (Male_Anzug_Hemd Crawl_Exit 1.00 s), Grenze 2.0 mm",
+    "Saum gezackt mann jacke: 4 von 44 Bildern, groesste Zacke 3.4 mm (Male_Jacke_Reissverschluss Crouch_Idle_Loop 0.00 s), Grenze 2.0 mm",
+    "Saum gezackt frau peasant: 37 von 44 Bildern, groesste Zacke 3.4 mm (Female_Peasant_Legs Crawl_Exit 0.00 s), Grenze 2.0 mm",
+    "Saum gezackt frau ranger: 22 von 44 Bildern, groesste Zacke 5.1 mm (Female_Ranger_Arms Idle_Talking_Loop 1.47 s), Grenze 2.0 mm",
+    "Saum gezackt frau bluse_rock: 11 von 44 Bildern, groesste Zacke 3.7 mm (Female_Bluse_Rock_Rock Crouch_Fwd_Loop 0.00 s), Grenze 2.0 mm",
+    "Saum gezackt frau hosenanzug: 3 von 44 Bildern, groesste Zacke 12.3 mm (Female_Hosenanzug_Top Sprint_Loop 0.00 s), Grenze 2.0 mm",
+    "Saum gezackt frau kleid: 19 von 44 Bildern, groesste Zacke 4.1 mm (Female_Kleid_Kleid_Rock GroundSit_Enter 1.25 s), Grenze 2.0 mm",
+    "Haut am Knoechel frau hosenanzug: 194 von 352 Bildern (zuerst Idle_Loop 0.00 s foot_l blick 0), groesstes 306 Strahlen",
+    "Haut am Knoechel frau jacke: 13 von 352 Bildern (zuerst Jog_Fwd_Loop 0.00 s foot_r blick 0), groesstes 258 Strahlen",
+    "Gegenprobe Durchstich Arm mann alltag: 1 cm dickere Haut sticht nicht durch (Pruefung blind)",
+    "Gegenprobe Durchstich Arm mann alltag: Haut unter dem Aermel 1 cm nach aussen in keinem von 0 Bildern rot (Pruefung zu nachsichtig)",
+    "Gegenprobe Durchstich Arm frau alltag: 1 cm dickere Haut sticht nicht durch (Pruefung blind)",
+    "Gegenprobe Durchstich Arm frau alltag: Haut unter dem Aermel 1 cm nach aussen in keinem von 0 Bildern rot (Pruefung zu nachsichtig)"
+  ]
+}

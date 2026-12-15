@@ -253,6 +253,14 @@ public static class SpielProbeTexte
     public const string UmsehenSatz = "Gilt für das Umsehen mit dem rechten Stick, der Maus und den Tasten zum Drehen. An: Diese Richtung ist umgekehrt. Gehen bleibt immer gleich.";
 
     /// <summary>
+    /// A 1.64.0 (Weisung P12-913 Punkt 1, Wunsch Nico): Schalter in der Karte „Steuerung“ (PC und Handy gleich), Vorgabe an, und der
+    /// Satz darunter.
+    /// </summary>
+    public const string IchWackeln = "Kamera wackelt in der Ich-Sicht beim Laufen";
+
+    public const string IchWackelnSatz = "Aus: In der Ich-Sicht bleibt die Kamera beim Gehen, Joggen und Rennen ruhig auf Augenhöhe. Umsehen und Blickrichtung bleiben gleich.";
+
+    /// <summary>
     /// Welle A 1.1.0 (Sammelliste 409, Weisung P12-328 Punkt 2): Regler „Blickfeld Ich-Sicht“ in der Karte „Steuerung“ (PC und
     /// Handy gleich), Anzeige des Werts und der Satz darunter.
     /// </summary>

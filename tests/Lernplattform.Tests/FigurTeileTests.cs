@@ -91,7 +91,13 @@ public class FigurTeileTests
     public void Pruefung_Gruen_UndPasstZuDenDateien()
     {
         var r = Bericht();
-        Assert.Equal("gruen", r.GetProperty("ergebnis").GetString());
+        // A 1.64.0 (Weisung P12-934): "gruen_mit_liste" nur bis Version 1.65.0 und nur, wenn jede rote Zeile von der Liste gedeckt ist
+        var ergebnis = r.GetProperty("ergebnis").GetString();
+        Assert.True(ergebnis == "gruen" || (ergebnis == "gruen_mit_liste" && VorListenEnde()), $"Figurpruefung: {ergebnis}");
+        Assert.Empty(r.GetProperty("rot_ungedeckt").EnumerateArray());
+        var liste = BekanntRot.Laden(ListenPfad);
+        var rotZeilen = r.GetProperty("rot").EnumerateArray().Select(x => x.GetString()!).ToList();
+        Assert.Empty(BekanntRot.Ungedeckt(rotZeilen, liste));
         var summen = r.GetProperty("dateien");
         foreach (var d in FigurTabelle.Dateien())
         {
@@ -146,6 +152,38 @@ public class FigurTeileTests
             }
             Assert.Contains(nacken, x => x.GetProperty("koerper").GetString() == k && x.TryGetProperty("gegenprobe_ohne_halshaut", out _) && x.GetProperty("rot").GetInt32() > 0);
         }
+        // A 1.64.0 (P12-909/910, Nico 14.12.2026): Haaransatz unter der Kapuze ohne Haarinseln, Hautsplitter und (Zopf) flache Kappe, jede Frisur (ohne
+        // Bart) beider Koerper von vorn und schraeg; Gegenproben (Fleck Kappe, Ring Haar) rot
+        var haaransatz = r.GetProperty("haaransatz").EnumerateArray().ToList();
+        foreach (var (k, _) in FigurTabelle.Koerper)
+        {
+            foreach (var (fr, _) in FigurTabelle.Frisuren(k).Where(f => f.Frisur != "bart"))
+            {
+                // je Blick eine Zeile; dazu bei Mann kurz die Zeile der geraden Haarlinie (P12-923): Abweichung unter der Grenze, Gegenprobe darueber
+                foreach (var hl in haaransatz.Where(x => x.GetProperty("koerper").GetString() == k && x.TryGetProperty("frisur", out var f) && f.GetString() == fr && x.TryGetProperty("haarlinie_mm", out _)))
+                {
+                    Assert.True(hl.GetProperty("haarlinie_mm").GetDouble() <= hl.GetProperty("grenze_mm").GetDouble(), $"{k} {fr}: Haarlinie nicht gerade");
+                    Assert.True(hl.GetProperty("gegenprobe_bucht_mm").GetDouble() > hl.GetProperty("grenze_mm").GetDouble(), $"{k} {fr}: Gegenprobe Haarlinie blind");
+                }
+                var e = haaransatz.Where(x => x.GetProperty("koerper").GetString() == k && x.TryGetProperty("frisur", out var f) && f.GetString() == fr && x.TryGetProperty("blick", out _)).ToList();
+                Assert.Equal(3, e.Count);
+                foreach (var x in e)
+                {
+                    Assert.True(x.GetProperty("haut").GetInt32() > 500, $"{k} {fr}: zu wenig Stirn im Raster");
+                    // P12-934/935: eine Zeile, deren Rot auf der befristeten Liste steht (bis A 1.65.0, Hoechstwert), prueft der Listen-Teil
+                    var schluessel = $"Haaransatz {k} {fr} blick {x.GetProperty("blick").GetInt32()}";
+                    if (VorListenEnde() && rotZeilen.Any(z => BekanntRot.Schluessel(z) == schluessel) && BekanntRot.Ungedeckt(rotZeilen.Where(z => BekanntRot.Schluessel(z) == schluessel), liste).Count == 0) { continue; }
+                    Assert.Equal(0, x.GetProperty("inseln").GetInt32());
+                    Assert.Equal(0, x.GetProperty("splitter").GetInt32());
+                    Assert.Equal(0, x.GetProperty("flach").GetInt32());
+                    if (fr == "zopf") { Assert.Equal(0, x.GetProperty("kappe").GetInt32()); }
+                }
+            }
+            var g = haaransatz.Single(x => x.GetProperty("koerper").GetString() == k && x.TryGetProperty("gegenprobe", out _));
+            Assert.True(g.GetProperty("inseln_fleck").GetInt32() > 0, k + ": Gegenprobe Fleck nicht rot");
+            Assert.True(g.GetProperty("splitter_ring").GetInt32() > 0, k + ": Gegenprobe Ring nicht rot");
+            Assert.True(g.GetProperty("flach_fleck").GetInt32() > 0, k + ": Gegenprobe flache Kappe nicht rot");
+        }
     }
 
     [Fact]
@@ -177,7 +215,8 @@ public class FigurTeileTests
                 Assert.All(d.Fuss[k][n], h => Assert.Equal(d.Fuss[k][FigurTabelle.Vorgaenger(n)!][^1], h, 4));
             }
         }
-        Assert.Equal("gruen", r.GetProperty("ergebnis").GetString());
+        Assert.Contains(r.GetProperty("ergebnis").GetString(), (string[])["gruen", "gruen_mit_liste"]);
+        Assert.Empty(r.GetProperty("rot_ungedeckt").EnumerateArray());
     }
 
     [Fact]
@@ -226,5 +265,100 @@ public class FigurTeileTests
         Assert.False(FigurTabelle.MitBart("keiner"));
         // jede Wahl im Aussehen hat eine Zuordnung (keine unbekannte Frisur)
         foreach (var (f, _) in Core.Spiel.Aussehen.WahlFuer("frisur")) { Assert.True(f == "glatze" || FigurTabelle.FrisurZu(f) is not null, f); }
+    }
+
+    /// <summary>
+    /// A 1.64.0 (Weisung P12-929 Nachtrag: gewaehlte = gezeigte Farbe "fuer Spielfigur und Leute in der Stadt"): Leute (nah und fern)
+    /// und Wartende je Koerper mit Haut, Haar und Oberteil gemessen, nichts rot; beide Gegenproben (Licht und Eckfarbe bis A 1.64.0) rot.
+    /// </summary>
+    [Fact]
+    public void Pruefung_FarbeDerLeute_WieGewaehlt_GegenprobenRot()
+    {
+        var leute = Bericht().GetProperty("leute_farbe").EnumerateArray().ToList();
+        foreach (var art in new[] { "leute", "wartend" })
+        {
+            foreach (var k in new[] { "mann", "frau" })
+            {
+                foreach (var teil in new[] { "haut", "haar", "oberteil", "fest" })
+                {
+                    var e = leute.Single(x => !x.TryGetProperty("gegenprobe", out _) && x.GetProperty("art").GetString() == art
+                        && x.GetProperty("koerper").GetString() == k && x.GetProperty("teil").GetString() == teil);
+                    Assert.True(e.GetProperty("stellen").GetInt32() >= 10, $"{art} {k} {teil}: zu wenig Stellen");
+                    Assert.Equal(0, e.GetProperty("rot").GetInt32());
+                }
+            }
+        }
+        var g = leute.Single(x => x.TryGetProperty("gegenprobe", out _));
+        Assert.True(g.GetProperty("rot_alt").GetInt32() > 0, "Gegenprobe Licht nicht rot");
+        Assert.True(g.GetProperty("rot_teiler2").GetInt32() > 0, "Gegenprobe Eckfarbe nicht rot");
+    }
+
+    /// <summary>A 1.64.0 (Weisung P12-917 Punkt 6): Hand, Unterarm und Hals im Hautton des Gesichts (Grenze 3 %), Gegenprobe Quelle rot.</summary>
+    [Fact]
+    public void Pruefung_Hautton_GesichtHalsHaende_GegenprobeRot()
+    {
+        var ton = Bericht().GetProperty("hautton").EnumerateArray().ToList();
+        foreach (var k in new[] { "mann", "frau" })
+        {
+            var e = ton.Single(x => x.GetProperty("koerper").GetString() == k);
+            Assert.True(e.GetProperty("abweichung").GetSingle() <= 0.03f, $"{k}: Hautton weicht ab");
+            Assert.True(e.GetProperty("gegenprobe_abweichung").GetSingle() > 0.03f, $"{k}: Gegenprobe nicht rot");
+            foreach (var t in new[] { "kopf", "hals", "hand" }) { Assert.True(e.GetProperty("median").TryGetProperty(t, out _), $"{k}: {t} nicht gemessen"); }
+        }
+    }
+
+    /// <summary>
+    /// A 1.64.0 (Weisung P12-918 Punkt 8): zwischen Hand und Buendchen kein Loch (kein Hintergrund, keine Hose), jede Kleidung in allen
+    /// Bewegungen; Gegenprobe ohne Unterarm-Haut (Stand bis A 1.63.0) bei Alltag und je Koerper mindestens einer weiteren Kleidung rot.
+    /// </summary>
+    [Fact]
+    public void Pruefung_HandLuecke_KeinLochZwischenHandUndAermel_GegenprobeRot()
+    {
+        var liste = Bericht().GetProperty("hand_luecke").EnumerateArray().ToList();
+        foreach (var k in new[] { "mann", "frau" })
+        {
+            var je = liste.Where(x => x.GetProperty("koerper").GetString() == k).ToList();
+            Assert.True(je.Single(x => x.GetProperty("kleidung").GetString() == "alltag").GetProperty("gegenprobe_rot").GetInt32() > 0, $"{k} alltag: Gegenprobe nicht rot");
+            Assert.Contains(je, x => x.GetProperty("kleidung").GetString() != "alltag" && x.GetProperty("gegenprobe_rot").GetInt32() > 0);
+        }
+        foreach (var e in liste)
+        {
+            var name = $"{e.GetProperty("koerper").GetString()} {e.GetProperty("kleidung").GetString()}";
+            Assert.True(e.GetProperty("bilder").GetInt32() > 0, $"{name}: keine Bilder");
+            Assert.True(e.GetProperty("rot").GetInt32() == 0, $"{name}: Loch zwischen Hand und Aermel");
+        }
+    }
+
+    private static string ListenPfad => Path.Combine(Ordner, BekanntRot.Datei);
+
+    private static bool VorListenEnde() =>
+        new Version(typeof(FigurTeileTests).Assembly.GetCustomAttributes(typeof(System.Reflection.AssemblyInformationalVersionAttribute), false)
+            .Cast<System.Reflection.AssemblyInformationalVersionAttribute>().First().InformationalVersion.Split('+', '-')[0]) < new Version(BekanntRot.Bis);
+
+    /// <summary>A 1.64.0 (Weisung P12-934): die Liste "bekannt rot" ist befristet; ab Version 1.65.0 muss sie leer sein.</summary>
+    [Fact]
+    public void BekanntRot_AbVersion165_Leer()
+    {
+        var liste = BekanntRot.Laden(ListenPfad);
+        Assert.True(VorListenEnde() || liste.Count == 0, $"Liste bekannt rot hat noch {liste.Count} Eintraege, Version >= {BekanntRot.Bis}");
+    }
+
+    /// <summary>Die Liste deckt nur gleiche Art und Figur und nur gleiche oder kleinere Kennzahlen (Gegenproben: groesser, neue Figur).</summary>
+    [Fact]
+    public void BekanntRot_DecktNurGleichesOderKleineres()
+    {
+        const string e = "Saum gezackt mann alltag: 2 von 44 Bildern, groesste Zacke 2.8 mm (Male_Alltag_Pullover Jog_Fwd_Loop 0.00 s), Grenze 2.0 mm";
+        Assert.True(BekanntRot.Deckt(e, e));
+        Assert.True(BekanntRot.Deckt(e, "Saum gezackt mann alltag: 1 von 44 Bildern, groesste Zacke 2.1 mm (Male_Alltag_Pullover Walk_Loop 0.93 s), Grenze 2.0 mm"));
+        Assert.False(BekanntRot.Deckt(e, "Saum gezackt mann alltag: 3 von 44 Bildern, groesste Zacke 2.8 mm (Male_Alltag_Pullover Jog_Fwd_Loop 0.00 s), Grenze 2.0 mm"));
+        Assert.False(BekanntRot.Deckt(e, "Saum gezackt mann alltag: 2 von 44 Bildern, groesste Zacke 2.9 mm (Male_Alltag_Pullover Jog_Fwd_Loop 0.00 s), Grenze 2.0 mm"));
+        Assert.False(BekanntRot.Deckt(e, "Saum gezackt mann hemd: 1 von 44 Bildern, groesste Zacke 2.1 mm (Male_Hemd_Hemd Walk_Loop 0.00 s), Grenze 2.0 mm"));
+        Assert.False(BekanntRot.Deckt(e, "Durchblick mann alltag: 2 Loecher in der Kleidung"));
+        Assert.Equal([2.0, 2.8, 2.0], BekanntRot.Kennzahlen(e));
+        // die Liste selbst: jede Zeile hat Kennzahlen oder ist eine Gegenprobe-Zeile, keine doppelt
+        var liste = BekanntRot.Laden(ListenPfad);
+        Assert.Equal(liste.Count, liste.Distinct().Count());
+        // P12-935 (ersetzt den Ausschluss aus P12-934): jedes heutige Rot darf auf die Liste, aber nur mit Hoechstwert (Kennzahlen)
+        Assert.All(liste, x => Assert.True(BekanntRot.Kennzahlen(x).Count > 0, x));
     }
 }

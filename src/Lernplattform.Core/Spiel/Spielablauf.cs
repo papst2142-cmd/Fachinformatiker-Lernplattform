@@ -638,6 +638,13 @@ public sealed class Spielablauf
         return KleidungKaufen(geschaefte, stadt, laden, stueck);
     }
 
+    /// <summary>A 1.64.0 (Kurzplan B2P-42, P12-919): ein Outfit mit Farben im Kaufhaus kaufen (kommt in den Schrank).</summary>
+    public PyObjekt OutfitKaufen(Stadt stadt, string laden, string modell, PyObjekt farben) =>
+        Ausfuehren(Outfits.Kaufen(stadt, Stand, laden, modell, farben));
+
+    /// <summary>A 1.64.0: ein Outfit aus dem Besitz am Kleiderschrank anziehen (profil_gesetzt).</summary>
+    public PyObjekt OutfitAnziehen(string modell, PyObjekt farben) => Ausfuehren(Outfits.Anziehen(Stand, modell, farben));
+
     /// <summary>Phase 12 Welle 1 (Nico 3b): Name und Aussehen am Kleiderschrank (gesperrte Teile bleiben, profil_gesetzt).</summary>
     public PyObjekt AmSchrank(string? name, object? aussehen) => Ausfuehren(Charakter.AmSchrank(Stand, name, aussehen));
 

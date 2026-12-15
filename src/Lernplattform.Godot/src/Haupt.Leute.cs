@@ -41,7 +41,7 @@ public partial class Haupt
     /// <summary>So weit (Meter) steht die Wartende vor ihrem Platz in Blickrichtung, vor der Sitzbank des Wartehauses.</summary>
     public const float WartendVorBankM = 0.7f;
 
-    private static (ArrayMesh Netz, Texture2D Atlas) WartendNetz(string koerper)
+    internal static (ArrayMesh Netz, Texture2D Atlas) WartendNetz(string koerper)
     {
         if (!WartendNetze.TryGetValue(koerper, out var fertig))
         {
@@ -59,6 +59,26 @@ public partial class Haupt
         return fertig;
     }
 
+    private static bool _leuteVorgewaermt;
+
+    /// <summary>
+    /// A 1.64.0 (Weisung P12-913 Punkt 2b): die Netze der Wartenden (je Koerper eine Figur bauen, zusammenlegen, Atlas, Ruhe-Netz;
+    /// lokal 242 ms und 5,9 MB) einmal schon beim Laden backen, nicht erst im ersten Bild des Spiels. Gleiches Ergebnis (derselbe
+    /// Vorrat <see cref="WartendNetze"/>), nur frueher.
+    /// </summary>
+    private static void LeuteVorwaermen()
+    {
+        if (_leuteVorgewaermt)
+        {
+            return;
+        }
+        _leuteVorgewaermt = true;
+        foreach (var k in WartendKoerper)
+        {
+            WartendNetz(k);
+        }
+    }
+
     partial void BewegtLeuteNeu(BewegtTakt takt)
     {
         var anzahl = takt.Szene.Haltestellen.Count;
@@ -68,9 +88,9 @@ public partial class Haupt
         }
         _wartendStellen = new int[anzahl];
         _wartendWahl = [.. takt.Verkehr.Wartende.Select(w => LeuteWahl.Wartend(w.Haltestelle))];
-        var (haut, haar, oben) = Spielfigur.WartendFarben();
         for (var k = 0; k < 2; k++)
         {
+            var (haut, haar, oben) = Spielfigur.WartendFarben(WartendKoerper[k]);
             var (netz, atlas) = WartendNetz(WartendKoerper[k]);
             var mat = FigurLicht.WartendMaterial(atlas, haut, haar, oben);
             var mm = new MultiMesh

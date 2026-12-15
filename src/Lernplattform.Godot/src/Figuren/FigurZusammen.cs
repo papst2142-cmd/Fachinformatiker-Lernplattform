@@ -96,8 +96,13 @@ public static class FigurZusammen
         var gewichte = new List<float>();
         var indizes = new List<int>();
         const int Stellen = 8;
+        // A 1.64.0 (Weisung P12-929): Herkunft jeder Flaeche (Material, erste Ecke, Zahl der Ecken) fuer die Farbpruefung der Leute
+        var herkunftNamen = new List<string>();
+        var herkunftAb = new List<int>();
         foreach (var (mi, k, farbe, bild) in flaechen)
         {
+            herkunftNamen.Add(mi.GetActiveMaterial(k)?.ResourceName ?? "");
+            herkunftAb.Add(ecken.Count);
             var ar = mi.Mesh.SurfaceGetArrays(k);
             var v = (Vector3[])ar[(int)Mesh.ArrayType.Vertex];
             var n = ar[(int)Mesh.ArrayType.Normal].VariantType == Variant.Type.Nil ? new Vector3[v.Length] : (Vector3[])ar[(int)Mesh.ArrayType.Normal];
@@ -119,8 +124,8 @@ public static class FigurZusammen
                 umbau[b] = nr;
             }
             var r = atlas.Kacheln[bild is null ? Weiss : Kennung(bild)];
-            // Eckfarbe = Farbe der Flaeche halbiert (Farben bis 2, Eckfarbe nur 0..1), der Shader verdoppelt
-            var ef = new Color(Math.Clamp(farbe.R / 2f, 0f, 1f), Math.Clamp(farbe.G / 2f, 0f, 1f), Math.Clamp(farbe.B / 2f, 0f, 1f),
+            // Eckfarbe = Farbe der Flaeche durch EckTeiler (Eckfarbe nur 0..1), der Shader nimmt wieder mal EckTeiler
+            var ef = new Color(Math.Clamp(farbe.R / EckTeiler, 0f, 1f), Math.Clamp(farbe.G / EckTeiler, 0f, 1f), Math.Clamp(farbe.B / EckTeiler, 0f, 1f),
                 Bereich(mi.GetActiveMaterial(k)?.ResourceName ?? ""));
             var basis = ecken.Count;
             for (var i = 0; i < v.Length; i++)
@@ -152,8 +157,21 @@ public static class FigurZusammen
         var format = Mesh.ArrayFormat.FlagUse8BoneWeights | (Mesh.ArrayFormat)((long)Mesh.ArrayCustomFormat.RgbaFloat << (int)Mesh.ArrayFormat.FormatCustom0Shift);
         netz.AddSurfaceFromArrays(Mesh.PrimitiveType.Triangles, neu, null, null, format);
         netz.SurfaceSetMaterial(0, mat);
+        herkunftAb.Add(ecken.Count);
+        netz.SetMeta(HerkunftNamen, herkunftNamen.ToArray());
+        netz.SetMeta(HerkunftAb, herkunftAb.ToArray());
         return new MeshInstance3D { Mesh = netz, Skin = skin, Skeleton = new NodePath(".."), CustomAabb = FigurModell.Sichtbox };
     }
+
+    /// <summary>
+    /// Teiler der Eckfarbe (die Eckfarbe kann nur 0..1 halten). A 1.64.0 (Weisung P12-929, FigurLeuteFarbPruefung): bis A 1.64.0 war
+    /// es 2; helle Haut braucht im Blau aber 2,29 (#F5D0B5 zum Mittel der Haut-Textur), die Leute zeigten sie so gelblich (#DAB88A statt
+    /// #F5D0B5). 3 reicht fuer die Hautfarben bis zum Faktor 3 der Spielfigur (Spielfigur.HautHoechst).
+    /// </summary>
+    public const float EckTeiler = 3f;
+
+    /// <summary>Meta-Werte des zusammengelegten Netzes: Material je Flaeche und ihre erste Ecke (letzter Wert = Zahl aller Ecken).</summary>
+    public static readonly StringName HerkunftNamen = "herkunft_namen", HerkunftAb = "herkunft_ab";
 
     /// <summary>Bereich einer Flaeche im Alpha der Eckfarbe (fuer Wartende mit eigener Farbe je Stueck): 1 = fest, 0,75 = Haut,
     /// 0,5 = Haar (auch Augenbrauen), 0,25 = Oberteil (Alltag). Namen wie <see cref="Spielfigur"/> beim Einfaerben.</summary>

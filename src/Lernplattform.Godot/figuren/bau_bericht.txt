@@ -1,15 +1,50 @@
 koerper mann (Male) knochen 65 hoehe 1.8196 m
   teil Eyebrows dreiecke 984
   teil Eyes dreiecke 768
-  arm-bewegt alltag: runden 8, nach innen gezogen 134, rest 0, groesster ueberstand 2.05 cm
-  haut alltag dreiecke 12566 -> 6316 weniger-als-halb-bedeckt=hand dreiecke-je-gruppe hand=3338 kopf=2852 unterarm=126 kopfbedeckung=-
-  kleidung alltag teil Male_Alltag_Hose dreiecke 2258
+  hautton mann aus T_Superhero_Male_Dark
+  hautton durchgang 1
+  hautton hals: median #AC7D56 ziel #AA7451 faktor 0.988/0.928/0.942
+  hautton hand: median #A8724F ziel #AA7451 faktor 1.012/1.018/1.025
+  hautton kopf: median #98704F ziel #AA7451 faktor 1.118/1.036/1.025
+  hautton oberarm: median #AC7C55 ziel #AA7451 faktor 0.988/0.935/0.953
+  hautton rumpf: median #AA7451 ziel #AA7451 faktor 1.000/1.000/1.000
+  hautton unterarm: median #AD7C56 ziel #AA7451 faktor 0.983/0.935/0.942
+  hautton durchgang 2
+  hautton hals: median #AB7551 ziel #AA7451 faktor 0.994/0.991/1.000
+  hautton hand: median #AA7450 ziel #AA7451 faktor 1.000/1.000/1.013
+  hautton kopf: median #AA7351 ziel #AA7451 faktor 1.000/1.009/1.000
+  hautton oberarm: median #A97350 ziel #AA7451 faktor 1.006/1.009/1.013
+  hautton rumpf: median #AA7451 ziel #AA7451 faktor 1.000/1.000/1.000
+  hautton unterarm: median #AA7451 ziel #AA7451 faktor 1.000/1.000/1.000
+  hautton durchgang 3
+  hautton hals: median #AA7451 ziel #AA7451 faktor 1.000/1.000/1.000
+  hautton hand: median #AA7450 ziel #AA7451 faktor 1.000/1.000/1.013
+  hautton kopf: median #AA7351 ziel #AA7451 faktor 1.000/1.009/1.000
+  hautton oberarm: median #A97350 ziel #AA7451 faktor 1.006/1.009/1.013
+  hautton rumpf: median #AA7450 ziel #AA7451 faktor 1.000/1.000/1.013
+  hautton unterarm: median #AA7451 ziel #AA7451 faktor 1.000/1.000/1.000
+  hose bis schuh alltag Male_Alltag_Hose: ecken 180, hoechstens 11.6 cm tiefer
+  saum gerade alltag Male_Alltag_Hose: ecken bewegt 428, gewichte gemittelt 428
+  saum gerade alltag Male_Alltag_Pullover: ecken bewegt 1002, gewichte gemittelt 1002
+  saum gerade alltag Male_Alltag_Schuhe: ecken bewegt 168, gewichte gemittelt 168
+  arm-bewegt alltag: runden 1, nach innen gezogen 0, rest 0, groesster ueberstand 0.00 cm
+  innen verdeckt alltag halsansatz (0.000,1.521,-0.041)
+  innen verdeckt alltag Male_Alltag_Hose: dreiecke 2258, weg 52, gegen kleine Loecher zurueck 4, inseln weg 36, hinter den Pullover 0
+  saum gerade alltag Male_Alltag_Hose: ecken bewegt 0, gewichte gemittelt 0
+  saum gerade alltag Male_Alltag_Pullover: ecken bewegt 0, gewichte gemittelt 0
+  saum gerade alltag Male_Alltag_Schuhe: ecken bewegt 0, gewichte gemittelt 0
+  haut alltag dreiecke 12566 -> 6308 weniger-als-halb-bedeckt=hand,unterarm dreiecke-je-gruppe hand=3356 kopf=2852 unterarm=100 kopfbedeckung=-
+  kleidung alltag teil Male_Alltag_Hose dreiecke 2170
   kleidung alltag teil Male_Alltag_Pullover dreiecke 2836
   kleidung alltag teil Male_Alltag_Schuhe dreiecke 2288
   textur mann_M_Hose_0_Albedo.png 512x512 -> 512x512
   textur mann_M_Pullover_0_Albedo.png 512x512 -> 512x512
   textur mann_M_Schuhe_0_Albedo.png 512x512 -> 512x512
-datei kleidung_mann_alltag.glb netze 3 dreiecke nah 7382 fern 2282
+datei kleidung_mann_alltag.glb netze 3 dreiecke nah 7294 fern 2023
+  saum gerade peasant Male_Peasant_Arms: ecken bewegt 0, gewichte gemittelt 0
+  saum gerade peasant Male_Peasant_Body: ecken bewegt 0, gewichte gemittelt 0
+  saum gerade peasant Male_Peasant_Feet: ecken bewegt 14, gewichte gemittelt 14
+  saum gerade peasant Male_Peasant_Legs: ecken bewegt 0, gewichte gemittelt 0
   arm-bewegt peasant: runden 16, nach innen gezogen 254, rest 0, groesster ueberstand 1.33 cm
   loch geschlossen peasant Male_Peasant_Legs: ecken 4 mitte (0.000,0.946,-0.101)
   haut peasant dreiecke 12566 -> 6702 weniger-als-halb-bedeckt=hand,unterarm dreiecke-je-gruppe hand=3356 kopf=2852 unterarm=494 kopfbedeckung=-
@@ -21,6 +56,15 @@ datei kleidung_mann_alltag.glb netze 3 dreiecke nah 7382 fern 2282
   textur T_Peasant_ORM.png 4096x4096 -> 1024x1024
   textur T_Peasant_Normal.png 4096x4096 -> 1024x1024
 datei kleidung_mann_peasant.glb netze 4 dreiecke nah 8522 fern 2126
+  saum gerade ranger Male_Ranger_Acc_Pauldron: ecken bewegt 0, gewichte gemittelt 0
+  saum gerade ranger Male_Ranger_Arms: ecken bewegt 0, gewichte gemittelt 0
+  saum gerade ranger Male_Ranger_Arms_Bracer: ecken bewegt 0, gewichte gemittelt 0
+  saum gerade ranger Male_Ranger_Body: ecken bewegt 0, gewichte gemittelt 0
+  saum gerade ranger Male_Ranger_Body_Belts: ecken bewegt 0, gewichte gemittelt 0
+  saum gerade ranger Male_Ranger_Feet_Boots: ecken bewegt 0, gewichte gemittelt 0
+  saum gerade ranger Male_Ranger_Feet_KneePads: ecken bewegt 0, gewichte gemittelt 0
+  saum gerade ranger Male_Ranger_Head_Hood: ecken bewegt 0, gewichte gemittelt 0
+  saum gerade ranger Male_Ranger_Legs: ecken bewegt 0, gewichte gemittelt 0
   arm-bewegt ranger: runden 1, nach innen gezogen 0, rest 0, groesster ueberstand 0.00 cm
   loch geschlossen ranger Male_Ranger_Arms: ecken 8 mitte (0.873,1.425,0.011)
   loch geschlossen ranger Male_Ranger_Arms: ecken 8 mitte (0.877,1.424,-0.017)
@@ -62,27 +106,68 @@ datei kleidung_mann_peasant.glb netze 4 dreiecke nah 8522 fern 2126
   textur T_Ranger_ORM.png 4096x4096 -> 1024x1024
   textur T_Ranger_Normal.png 4096x4096 -> 1024x1024
 datei kleidung_mann_ranger.glb netze 9 dreiecke nah 26184 fern 3522
+  hose bis schuh anzug Male_Anzug_Hose: ecken 113, hoechstens 2.4 cm tiefer
+  saum gerade anzug Male_Anzug_Hemd: ecken bewegt 26, gewichte gemittelt 26
+  saum gerade anzug Male_Anzug_Krawatte: ecken bewegt 0, gewichte gemittelt 0
+  saum gerade anzug Male_Anzug_Hose: ecken bewegt 0, gewichte gemittelt 0
+  saum gerade anzug Male_Anzug_Sakko: ecken bewegt 24, gewichte gemittelt 24
+  saum gerade anzug Male_Anzug_Revers: ecken bewegt 0, gewichte gemittelt 0
+  saum gerade anzug Male_Anzug_Schuhe: ecken bewegt 0, gewichte gemittelt 0
   arm-bewegt anzug: runden 1, nach innen gezogen 0, rest 0, groesster ueberstand 0.00 cm
   loch geschlossen anzug Male_Anzug_Krawatte: ecken 4 mitte (0.000,1.475,0.058)
-  haut anzug dreiecke 12566 -> 6788 weniger-als-halb-bedeckt=kw dreiecke-je-gruppe ecken 7281 a-strahl 3243 c-rohr 42 c-einzug 0 b-insel 251 d-rand 399 randzug 399 dreiecke 12566 -> 6788 kopfbedeckung=-
-  kleidung anzug teil Male_Anzug_Hemd dreiecke 1028
+  innen verdeckt anzug halsansatz (0.000,1.521,-0.041)
+  innen verdeckt anzug Male_Anzug_Hemd: dreiecke 1028, weg 172, gegen kleine Loecher zurueck 0, inseln weg 14, hinter den Pullover 0
+  saum gerade anzug Male_Anzug_Hemd: ecken bewegt 24, gewichte gemittelt 24
+  saum gerade anzug Male_Anzug_Krawatte: ecken bewegt 0, gewichte gemittelt 0
+  saum gerade anzug Male_Anzug_Hose: ecken bewegt 0, gewichte gemittelt 0
+  saum gerade anzug Male_Anzug_Sakko: ecken bewegt 0, gewichte gemittelt 0
+  saum gerade anzug Male_Anzug_Revers: ecken bewegt 0, gewichte gemittelt 0
+  saum gerade anzug Male_Anzug_Schuhe: ecken bewegt 0, gewichte gemittelt 0
+  haut anzug dreiecke 12566 -> 6780 weniger-als-halb-bedeckt=kw dreiecke-je-gruppe ecken 7281 a-strahl 3245 c-rohr 42 c-einzug 0 b-insel 251 d-rand 399 randzug 399 dreiecke 12566 -> 6780 kopfbedeckung=-
+  kleidung anzug teil Male_Anzug_Hemd dreiecke 842
   kleidung anzug teil Male_Anzug_Krawatte dreiecke 126
   kleidung anzug teil Male_Anzug_Hose dreiecke 2258
   kleidung anzug teil Male_Anzug_Sakko dreiecke 2738
   kleidung anzug teil Male_Anzug_Revers dreiecke 272
   kleidung anzug teil Male_Anzug_Schuhe dreiecke 2080
   textur mann_KW_hemd__Hemd_Albedo.png 512x512 -> 512x512
+  stoff mann KW_hemd__Hemd: textur mittel 0.957, farbe x 1.045
   textur mann_KW_krawatte__Krawatte_Albedo.png 512x512 -> 512x512
+  stoff mann KW_krawatte__Krawatte: textur mittel 0.958, farbe x 1.044
   textur mann_KW_grund__Hose_Albedo.png 512x512 -> 512x512
+  stoff mann KW_grund__Hose: textur mittel 0.955, farbe x 1.048
+  stoff mann KW_grund__Sakko: textur mittel 0.955, farbe x 1.048
+  stoff mann KW_revers__Revers: textur mittel 0.955, farbe x 1.048
   textur mann_KW_sohle__Schuhe_Albedo.png 512x512 -> 512x512
-datei kleidung_mann_anzug.glb netze 6 dreiecke nah 8502 fern 2257
+  stoff mann KW_sohle__Schuhe: textur mittel 0.956, farbe x 1.046
+  stoff mann KW_schuh__Schuhe: textur mittel 0.956, farbe x 1.046
+  stoff mann KW_schuh_x072__Schuhe: faktor 0.72 nur aus dem Namen (Quelle trug ihn doppelt als Farbe)
+  stoff mann KW_schuh_x072__Schuhe: textur mittel 0.956, farbe x 1.046
+datei kleidung_mann_anzug.glb netze 6 dreiecke nah 8316 fern 2235
+  hose bis schuh hemd Male_Hemd_Hose: ecken 126, hoechstens 3.0 cm tiefer
+  saum gerade hemd Male_Hemd_Unterhemd: ecken bewegt 0, gewichte gemittelt 0
+  saum gerade hemd Male_Hemd_Hemd: ecken bewegt 0, gewichte gemittelt 0
+  saum gerade hemd Male_Hemd_Knopfleiste: ecken bewegt 0, gewichte gemittelt 0
+  saum gerade hemd Male_Hemd_Hose: ecken bewegt 22, gewichte gemittelt 22
+  saum gerade hemd Male_Hemd_Kragen: ecken bewegt 0, gewichte gemittelt 0
+  saum gerade hemd Male_Hemd_Kragenblatt: ecken bewegt 0, gewichte gemittelt 0
+  saum gerade hemd Male_Hemd_Schuhe: ecken bewegt 0, gewichte gemittelt 0
   arm-bewegt hemd: runden 1, nach innen gezogen 0, rest 0, groesster ueberstand 0.00 cm
   loch geschlossen hemd Male_Hemd_Schuhe: ecken 6 mitte (0.129,0.075,0.026)
   loch geschlossen hemd Male_Hemd_Schuhe: ecken 6 mitte (-0.129,0.075,0.026)
   loch geschlossen hemd Male_Hemd_Schuhe: ecken 6 mitte (0.129,0.075,0.026)
   loch geschlossen hemd Male_Hemd_Schuhe: ecken 6 mitte (-0.129,0.075,0.026)
+  innen verdeckt hemd halsansatz (0.000,1.521,-0.041)
+  innen verdeckt hemd Male_Hemd_Unterhemd: dreiecke 366, weg 322, gegen kleine Loecher zurueck 34, inseln weg 17, hinter den Pullover 0
+  saum gerade hemd Male_Hemd_Unterhemd: ecken bewegt 0, gewichte gemittelt 0
+  saum gerade hemd Male_Hemd_Hemd: ecken bewegt 0, gewichte gemittelt 0
+  saum gerade hemd Male_Hemd_Knopfleiste: ecken bewegt 0, gewichte gemittelt 0
+  saum gerade hemd Male_Hemd_Hose: ecken bewegt 0, gewichte gemittelt 0
+  saum gerade hemd Male_Hemd_Kragen: ecken bewegt 0, gewichte gemittelt 0
+  saum gerade hemd Male_Hemd_Kragenblatt: ecken bewegt 0, gewichte gemittelt 0
+  saum gerade hemd Male_Hemd_Schuhe: ecken bewegt 0, gewichte gemittelt 0
   haut hemd dreiecke 12566 -> 6802 weniger-als-halb-bedeckt=kw dreiecke-je-gruppe ecken 7281 a-strahl 3348 c-rohr 12 c-einzug 0 b-insel 167 d-rand 392 randzug 392 dreiecke 12566 -> 6802 kopfbedeckung=-
-  kleidung hemd teil Male_Hemd_Unterhemd dreiecke 366
+  kleidung hemd teil Male_Hemd_Unterhemd dreiecke 27
   kleidung hemd teil Male_Hemd_Hemd dreiecke 2988
   kleidung hemd teil Male_Hemd_Knopfleiste dreiecke 92
   kleidung hemd teil Male_Hemd_Hose dreiecke 2056
@@ -90,46 +175,81 @@ datei kleidung_mann_anzug.glb netze 6 dreiecke nah 8502 fern 2257
   kleidung hemd teil Male_Hemd_Kragenblatt dreiecke 656
   kleidung hemd teil Male_Hemd_Schuhe dreiecke 1776
   textur mann_KW_unterhemd__Unterhemd_Albedo.png 512x512 -> 512x512
+  stoff mann KW_unterhemd__Unterhemd: textur mittel 0.957, farbe x 1.045
+  stoff mann KW_grund__Hemd: textur mittel 0.957, farbe x 1.045
+  stoff mann KW_leiste__Knopfleiste: textur mittel 0.957, farbe x 1.045
   textur mann_KW_hose__Hose_Albedo.png 512x512 -> 512x512
-datei kleidung_mann_hemd.glb netze 7 dreiecke nah 8464 fern 2366
+  stoff mann KW_hose__Hose: textur mittel 0.954, farbe x 1.048
+  stoff mann KW_grund__Kragen: textur mittel 0.957, farbe x 1.045
+  stoff mann KW_grund__Kragenblatt: textur mittel 0.957, farbe x 1.045
+  stoff mann KW_sohle__Schuhe: textur mittel 0.956, farbe x 1.046
+  stoff mann KW_schuh__Schuhe: textur mittel 0.956, farbe x 1.046
+  stoff mann KW_schuh_x072__Schuhe: faktor 0.72 nur aus dem Namen (Quelle trug ihn doppelt als Farbe)
+  stoff mann KW_schuh_x072__Schuhe: textur mittel 0.956, farbe x 1.046
+datei kleidung_mann_hemd.glb netze 7 dreiecke nah 8125 fern 2297
+  hose bis schuh jacke Male_Jacke_Hose: ecken 126, hoechstens 2.6 cm tiefer
+  saum gerade jacke Male_Jacke_Unterhemd: ecken bewegt 0, gewichte gemittelt 0
+  saum gerade jacke Male_Jacke_Jacke: ecken bewegt 0, gewichte gemittelt 0
+  saum gerade jacke Male_Jacke_Reissverschluss: ecken bewegt 0, gewichte gemittelt 0
+  saum gerade jacke Male_Jacke_Hose: ecken bewegt 0, gewichte gemittelt 0
+  saum gerade jacke Male_Jacke_Kragen: ecken bewegt 0, gewichte gemittelt 0
+  saum gerade jacke Male_Jacke_Schuhe: ecken bewegt 0, gewichte gemittelt 0
   arm-bewegt jacke: runden 1, nach innen gezogen 0, rest 0, groesster ueberstand 0.00 cm
+  innen verdeckt jacke halsansatz (0.000,1.521,-0.041)
+  innen verdeckt jacke Male_Jacke_Unterhemd: dreiecke 366, weg 321, gegen kleine Loecher zurueck 35, inseln weg 19, hinter den Pullover 0
+  saum gerade jacke Male_Jacke_Unterhemd: ecken bewegt 0, gewichte gemittelt 0
+  saum gerade jacke Male_Jacke_Jacke: ecken bewegt 0, gewichte gemittelt 0
+  saum gerade jacke Male_Jacke_Reissverschluss: ecken bewegt 0, gewichte gemittelt 0
+  saum gerade jacke Male_Jacke_Hose: ecken bewegt 0, gewichte gemittelt 0
+  saum gerade jacke Male_Jacke_Kragen: ecken bewegt 0, gewichte gemittelt 0
+  saum gerade jacke Male_Jacke_Schuhe: ecken bewegt 0, gewichte gemittelt 0
   haut jacke dreiecke 12566 -> 6826 weniger-als-halb-bedeckt=kw dreiecke-je-gruppe ecken 7281 a-strahl 3282 c-rohr 20 c-einzug 0 b-insel 219 d-rand 404 randzug 404 dreiecke 12566 -> 6826 kopfbedeckung=-
-  kleidung jacke teil Male_Jacke_Unterhemd dreiecke 366
+  kleidung jacke teil Male_Jacke_Unterhemd dreiecke 26
   kleidung jacke teil Male_Jacke_Jacke dreiecke 2928
   kleidung jacke teil Male_Jacke_Reissverschluss dreiecke 92
   kleidung jacke teil Male_Jacke_Hose dreiecke 2096
   kleidung jacke teil Male_Jacke_Kragen dreiecke 524
   kleidung jacke teil Male_Jacke_Schuhe dreiecke 2288
+  stoff mann KW_unterhemd__Unterhemd: textur mittel 0.957, farbe x 1.045
   textur mann_KW_grund__Jacke_Albedo.png 512x512 -> 512x512
+  stoff mann KW_grund__Jacke: textur mittel 0.954, farbe x 1.048
   textur mann_KW_zipper__Reissverschluss_Albedo.png 512x512 -> 512x512
-datei kleidung_mann_jacke.glb netze 6 dreiecke nah 8294 fern 2290
+  stoff mann KW_zipper__Reissverschluss: textur mittel 0.956, farbe x 1.046
+  stoff mann KW_hose__Hose: textur mittel 0.954, farbe x 1.048
+  stoff mann KW_grund__Kragen: textur mittel 0.954, farbe x 1.048
+  stoff mann KW_sohle__Schuhe: textur mittel 0.956, farbe x 1.046
+  stoff mann KW_schuh__Schuhe: textur mittel 0.956, farbe x 1.046
+  stoff mann KW_schuh_x072__Schuhe: faktor 0.72 nur aus dem Namen (Quelle trug ihn doppelt als Farbe)
+  stoff mann KW_schuh_x072__Schuhe: textur mittel 0.956, farbe x 1.046
+datei kleidung_mann_jacke.glb netze 6 dreiecke nah 7954 fern 2218
   textur T_Hair_1_BaseColor.png 2048x2048 -> 1024x1024
   textur T_Eye_Brown.png 256x256 -> 256x256
   textur T_Superhero_Male_Dark.png 2048x2048 -> 1024x1024
   textur T_Superhero_Male_Roughness.png 2048x2048 -> 1024x1024
   textur T_Superhero_Male_Normal.png 2048x2048 -> 1024x1024
-datei koerper_mann.glb netze 8 dreiecke nah 37918 fern 3418
+datei koerper_mann.glb netze 8 dreiecke nah 37902 fern 3416
   kapuze kurz Hair_SimpleParted: nach innen 354, abgeschnitten 0, unveraendert 403, schub 35 mm, gewichte-von-kapuze 757
   kapuze-bewegt kurz: runden 1, nach innen gezogen 0, weggefallen 0
   haarkappe kurz: augenbrauen zeile 11, haarlinie stirn zeile 8
-  haarkappe kurz Hair_SimpleParted: dreiecke 276, ecken 828, ueber-haar 86
-  frisur kurz (Hair_SimpleParted) dreiecke 1301 kapuze 1577
+  haarkappe mann kurz: gerade linie ziel 6.64 cm (links 6.64, rechts 6.71), spalten 22, tiefer bis 1.93 zeilen
+  haarkappe kurz Hair_SimpleParted: dreiecke 266, ecken 798, ueber-haar 140
+  frisur kurz (Hair_SimpleParted) dreiecke 1301 kapuze 1567
   textur T_Hair_1_Normal.png 2048x2048 -> 1024x1024
-datei frisur_mann_kurz.glb netze 2 dreiecke nah 2878 fern 922
+datei frisur_mann_kurz.glb netze 2 dreiecke nah 2868 fern 912
   kapuze lang Hair_Long: nach innen 1874, abgeschnitten 0, unveraendert 1206, schub 35 mm, gewichte-von-kapuze 3078
   kapuze-bewegt lang: runden 3, nach innen gezogen 319, weggefallen 2
   haarkappe lang: augenbrauen zeile 11, haarlinie stirn zeile 8
-  haarkappe lang Hair_Long: dreiecke 689, ecken 2067, ueber-haar 457
-  frisur lang (Hair_Long) dreiecke 2906 kapuze 3587
+  haarkappe lang Hair_Long: dreiecke 225, ecken 675, ueber-haar 191
+  frisur lang (Hair_Long) dreiecke 2906 kapuze 3123
   textur T_Hair_2_BaseColor.png 2048x2048 -> 1024x1024
   textur T_Hair_2_Normal.png 2048x2048 -> 1024x1024
-datei frisur_mann_lang.glb netze 2 dreiecke nah 6493 fern 1409
+datei frisur_mann_lang.glb netze 2 dreiecke nah 6029 fern 945
   kapuze zopf Hair_Buns: nach innen 1735, abgeschnitten 0, unveraendert 1766, schub 35 mm, gewichte-von-kapuze 3493
   kapuze-bewegt zopf: runden 2, nach innen gezogen 0, weggefallen 2
   haarkappe zopf: augenbrauen zeile 11, haarlinie stirn zeile 11
-  haarkappe zopf Hair_Buns: dreiecke 671, ecken 2013, ueber-haar 328
-  frisur zopf (Hair_Buns) dreiecke 3284 kapuze 3949
-datei frisur_mann_zopf.glb netze 2 dreiecke nah 7233 fern 1371
+  haarkappe zopf Hair_Buns: dreiecke 47, ecken 141, ueber-haar 47
+  frisur zopf (Hair_Buns) dreiecke 3284 kapuze 3325
+datei frisur_mann_zopf.glb netze 2 dreiecke nah 6609 fern 747
   kapuze bart Hair_Beard: nach innen 0, abgeschnitten 0, unveraendert 596, schub 35 mm, gewichte-von-kapuze 287
   kapuze-bewegt bart: runden 2, nach innen gezogen 2, weggefallen 0
   frisur bart (Hair_Beard) dreiecke 1034 kapuze 1034
@@ -138,15 +258,50 @@ fusshoehe mann: bewegungen 22, hoechste hebung 5.2 cm
 koerper frau (Female) knochen 65 hoehe 1.7751 m
   teil Eyebrows dreiecke 1480
   teil Eyes dreiecke 768
+  hautton frau aus T_Superhero_Female_Dark_BaseColor
+  hautton durchgang 1
+  hautton hals: median #A97A54 ziel #AB7853 faktor 1.012/0.984/0.988
+  hautton hand: median #A8704E ziel #AB7853 faktor 1.018/1.071/1.064
+  hautton kopf: median #A87853 ziel #AB7853 faktor 1.018/1.000/1.000
+  hautton oberarm: median #AD7D56 ziel #AB7853 faktor 0.988/0.960/0.965
+  hautton rumpf: median #AB7752 ziel #AB7853 faktor 1.000/1.008/1.012
+  hautton unterarm: median #AE7E56 ziel #AB7853 faktor 0.983/0.952/0.965
+  hautton durchgang 2
+  hautton hals: median #AB7853 ziel #AB7853 faktor 1.000/1.000/1.000
+  hautton hand: median #AB7753 ziel #AB7853 faktor 1.000/1.008/1.000
+  hautton kopf: median #AB7853 ziel #AB7853 faktor 1.000/1.000/1.000
+  hautton oberarm: median #AB7753 ziel #AB7853 faktor 1.000/1.008/1.000
+  hautton rumpf: median #AB7753 ziel #AB7853 faktor 1.000/1.008/1.000
+  hautton unterarm: median #AB7853 ziel #AB7853 faktor 1.000/1.000/1.000
+  hautton durchgang 3
+  hautton hals: median #AB7853 ziel #AB7853 faktor 1.000/1.000/1.000
+  hautton hand: median #AB7753 ziel #AB7853 faktor 1.000/1.008/1.000
+  hautton kopf: median #AB7853 ziel #AB7853 faktor 1.000/1.000/1.000
+  hautton oberarm: median #AB7753 ziel #AB7853 faktor 1.000/1.008/1.000
+  hautton rumpf: median #AB7753 ziel #AB7853 faktor 1.000/1.008/1.000
+  hautton unterarm: median #AB7853 ziel #AB7853 faktor 1.000/1.000/1.000
+  hose bis schuh alltag Female_Alltag_Jeans: ecken 180, hoechstens 14.5 cm tiefer
+  saum gerade alltag Female_Alltag_Jeans: ecken bewegt 384, gewichte gemittelt 384
+  saum gerade alltag Female_Alltag_Oberteil: ecken bewegt 966, gewichte gemittelt 966
+  saum gerade alltag Female_Alltag_Schuhe: ecken bewegt 168, gewichte gemittelt 168
   arm-bewegt alltag: runden 1, nach innen gezogen 0, rest 0, groesster ueberstand 0.00 cm
-  haut alltag dreiecke 12812 -> 5800 weniger-als-halb-bedeckt=hand dreiecke-je-gruppe hand=2730 kopf=3070 kopfbedeckung=-
-  kleidung alltag teil Female_Alltag_Jeans dreiecke 2228
+  innen verdeckt alltag halsansatz (-0.000,1.485,-0.041)
+  innen verdeckt alltag Female_Alltag_Jeans: dreiecke 2228, weg 104, gegen kleine Loecher zurueck 10, inseln weg 30, hinter den Pullover 110
+  saum gerade alltag Female_Alltag_Jeans: ecken bewegt 78, gewichte gemittelt 78
+  saum gerade alltag Female_Alltag_Oberteil: ecken bewegt 0, gewichte gemittelt 0
+  saum gerade alltag Female_Alltag_Schuhe: ecken bewegt 0, gewichte gemittelt 0
+  haut alltag dreiecke 12812 -> 6350 weniger-als-halb-bedeckt=hand,unterarm dreiecke-je-gruppe hand=3012 kopf=3070 unterarm=268 kopfbedeckung=-
+  kleidung alltag teil Female_Alltag_Jeans dreiecke 2094
   kleidung alltag teil Female_Alltag_Oberteil dreiecke 3314
   kleidung alltag teil Female_Alltag_Schuhe dreiecke 2288
   textur frau_M_Jeans_0_Albedo.png 512x512 -> 512x512
   textur frau_M_Oberteil_0_Albedo.png 512x512 -> 512x512
   textur frau_M_Schuhe_0_Albedo.png 512x512 -> 512x512
-datei kleidung_frau_alltag.glb netze 3 dreiecke nah 7830 fern 2104
+datei kleidung_frau_alltag.glb netze 3 dreiecke nah 7696 fern 2152
+  saum gerade peasant Female_Peasant_Arms: ecken bewegt 0, gewichte gemittelt 0
+  saum gerade peasant Female_Peasant_Body: ecken bewegt 0, gewichte gemittelt 0
+  saum gerade peasant Female_Peasant_Feet: ecken bewegt 0, gewichte gemittelt 0
+  saum gerade peasant Female_Peasant_Legs: ecken bewegt 0, gewichte gemittelt 0
   arm-bewegt peasant: runden 1, nach innen gezogen 0, rest 0, groesster ueberstand 0.00 cm
   loch geschlossen peasant Female_Peasant_Arms: ecken 4 mitte (0.493,1.430,-0.095)
   loch geschlossen peasant Female_Peasant_Arms: ecken 4 mitte (0.561,1.424,-0.084)
@@ -158,6 +313,15 @@ datei kleidung_frau_alltag.glb netze 3 dreiecke nah 7830 fern 2104
   kleidung peasant teil Female_Peasant_Feet dreiecke 2588
   kleidung peasant teil Female_Peasant_Legs dreiecke 1984
 datei kleidung_frau_peasant.glb netze 4 dreiecke nah 13080 fern 1638
+  saum gerade ranger Female_Ranger_Acc_Pauldrons: ecken bewegt 0, gewichte gemittelt 0
+  saum gerade ranger Female_Ranger_Arms: ecken bewegt 0, gewichte gemittelt 0
+  saum gerade ranger Female_Ranger_Arms_Bracer: ecken bewegt 0, gewichte gemittelt 0
+  saum gerade ranger Female_Ranger_Body: ecken bewegt 0, gewichte gemittelt 0
+  saum gerade ranger Female_Ranger_Body_Belts: ecken bewegt 0, gewichte gemittelt 0
+  saum gerade ranger Female_Ranger_Feet_Boots: ecken bewegt 0, gewichte gemittelt 0
+  saum gerade ranger Female_Ranger_Feet_Kneepads: ecken bewegt 0, gewichte gemittelt 0
+  saum gerade ranger Female_Ranger_Head_Hood: ecken bewegt 0, gewichte gemittelt 0
+  saum gerade ranger Female_Ranger_Legs: ecken bewegt 0, gewichte gemittelt 0
   arm-bewegt ranger: runden 1, nach innen gezogen 0, rest 0, groesster ueberstand 0.00 cm
   loch geschlossen ranger Female_Ranger_Arms: ecken 8 mitte (0.699,1.397,-0.012)
   loch geschlossen ranger Female_Ranger_Arms: ecken 8 mitte (0.703,1.397,-0.035)
@@ -202,9 +366,27 @@ datei kleidung_frau_peasant.glb netze 4 dreiecke nah 13080 fern 1638
   kleidung ranger teil Female_Ranger_Head_Hood dreiecke 2136
   kleidung ranger teil Female_Ranger_Legs dreiecke 1548
 datei kleidung_frau_ranger.glb netze 9 dreiecke nah 22830 fern 1978
+  saum gerade bluse_rock Female_Bluse_Rock_Radler: ecken bewegt 0, gewichte gemittelt 0
+  saum gerade bluse_rock Female_Bluse_Rock_Futter: ecken bewegt 0, gewichte gemittelt 0
+  saum gerade bluse_rock Female_Bluse_Rock_Beleg: ecken bewegt 0, gewichte gemittelt 0
+  saum gerade bluse_rock Female_Bluse_Rock_Bluse: ecken bewegt 14, gewichte gemittelt 14
+  saum gerade bluse_rock Female_Bluse_Rock_Knopfleiste: ecken bewegt 0, gewichte gemittelt 0
+  saum gerade bluse_rock Female_Bluse_Rock_Blusenkragen: ecken bewegt 0, gewichte gemittelt 0
+  saum gerade bluse_rock Female_Bluse_Rock_Rock: ecken bewegt 576, gewichte gemittelt 576
+  saum gerade bluse_rock Female_Bluse_Rock_Schuhe: ecken bewegt 0, gewichte gemittelt 0
   arm-bewegt bluse_rock: runden 1, nach innen gezogen 0, rest 0, groesster ueberstand 0.00 cm
+  innen verdeckt bluse_rock halsansatz (-0.000,1.485,-0.041)
+  innen verdeckt bluse_rock Female_Bluse_Rock_Radler: dreiecke 1154, weg 1044, gegen kleine Loecher zurueck 0, inseln weg 0, hinter den Pullover 0
+  saum gerade bluse_rock Female_Bluse_Rock_Radler: ecken bewegt 97, gewichte gemittelt 97
+  saum gerade bluse_rock Female_Bluse_Rock_Futter: ecken bewegt 0, gewichte gemittelt 0
+  saum gerade bluse_rock Female_Bluse_Rock_Beleg: ecken bewegt 0, gewichte gemittelt 0
+  saum gerade bluse_rock Female_Bluse_Rock_Bluse: ecken bewegt 0, gewichte gemittelt 0
+  saum gerade bluse_rock Female_Bluse_Rock_Knopfleiste: ecken bewegt 0, gewichte gemittelt 0
+  saum gerade bluse_rock Female_Bluse_Rock_Blusenkragen: ecken bewegt 0, gewichte gemittelt 0
+  saum gerade bluse_rock Female_Bluse_Rock_Rock: ecken bewegt 0, gewichte gemittelt 0
+  saum gerade bluse_rock Female_Bluse_Rock_Schuhe: ecken bewegt 0, gewichte gemittelt 0
   haut bluse_rock dreiecke 12812 -> 8286 weniger-als-halb-bedeckt=kw dreiecke-je-gruppe ecken 7376 a-strahl 3040 c-rohr 190 c-einzug 0 b-insel 0 d-rand 659 randzug 659 dreiecke 12812 -> 8286 kopfbedeckung=-
-  kleidung bluse_rock teil Female_Bluse_Rock_Radler dreiecke 1154
+  kleidung bluse_rock teil Female_Bluse_Rock_Radler dreiecke 110
   kleidung bluse_rock teil Female_Bluse_Rock_Futter dreiecke 506
   kleidung bluse_rock teil Female_Bluse_Rock_Beleg dreiecke 502
   kleidung bluse_rock teil Female_Bluse_Rock_Bluse dreiecke 3074
@@ -213,25 +395,68 @@ datei kleidung_frau_ranger.glb netze 9 dreiecke nah 22830 fern 1978
   kleidung bluse_rock teil Female_Bluse_Rock_Rock dreiecke 2208
   kleidung bluse_rock teil Female_Bluse_Rock_Schuhe dreiecke 2544
   textur frau_KW_radler__Radler_Albedo.png 512x512 -> 512x512
+  stoff frau KW_radler__Radler: textur mittel 0.950, farbe x 1.052
+  stoff frau KW_futter__Futter: textur mittel 0.950, farbe x 1.052
   textur frau_KW_grund__Beleg_Albedo.png 512x512 -> 512x512
+  stoff frau KW_grund__Beleg: textur mittel 0.957, farbe x 1.045
+  stoff frau KW_grund__Bluse: textur mittel 0.957, farbe x 1.045
+  stoff frau KW_leiste__Knopfleiste: textur mittel 0.957, farbe x 1.045
+  stoff frau KW_grund__Blusenkragen: textur mittel 0.957, farbe x 1.045
+  stoff frau KW_bund__Rock: textur mittel 0.950, farbe x 1.052
+  stoff frau KW_rock__Rock: textur mittel 0.950, farbe x 1.052
   textur frau_KW_sohle__Schuhe_Albedo.png 512x512 -> 512x512
-datei kleidung_frau_bluse_rock.glb netze 8 dreiecke nah 10604 fern 1800
+  stoff frau KW_sohle__Schuhe: textur mittel 0.956, farbe x 1.046
+  stoff frau KW_schuh__Schuhe: textur mittel 0.956, farbe x 1.046
+datei kleidung_frau_bluse_rock.glb netze 8 dreiecke nah 9560 fern 2094
+  hose bis schuh hosenanzug Female_Hosenanzug_Hose: ecken 120, hoechstens 5.1 cm tiefer
+  saum gerade hosenanzug Female_Hosenanzug_Top: ecken bewegt 0, gewichte gemittelt 0
+  saum gerade hosenanzug Female_Hosenanzug_Hose: ecken bewegt 0, gewichte gemittelt 0
+  saum gerade hosenanzug Female_Hosenanzug_Blazer: ecken bewegt 0, gewichte gemittelt 0
+  saum gerade hosenanzug Female_Hosenanzug_Revers: ecken bewegt 0, gewichte gemittelt 0
+  saum gerade hosenanzug Female_Hosenanzug_Blazerkragen: ecken bewegt 0, gewichte gemittelt 0
+  saum gerade hosenanzug Female_Hosenanzug_Schuhe: ecken bewegt 0, gewichte gemittelt 0
   arm-bewegt hosenanzug: runden 1, nach innen gezogen 0, rest 0, groesster ueberstand 0.00 cm
-  haut hosenanzug dreiecke 12812 -> 7440 weniger-als-halb-bedeckt=kw dreiecke-je-gruppe ecken 7376 a-strahl 3523 c-rohr 10 c-einzug 0 b-insel 4 d-rand 681 randzug 681 dreiecke 12812 -> 7440 kopfbedeckung=-
-  kleidung hosenanzug teil Female_Hosenanzug_Top dreiecke 702
+  innen verdeckt hosenanzug halsansatz (-0.000,1.485,-0.041)
+  innen verdeckt hosenanzug Female_Hosenanzug_Top: dreiecke 702, weg 450, gegen kleine Loecher zurueck 0, inseln weg 29, hinter den Pullover 0
+  saum gerade hosenanzug Female_Hosenanzug_Top: ecken bewegt 76, gewichte gemittelt 76
+  saum gerade hosenanzug Female_Hosenanzug_Hose: ecken bewegt 0, gewichte gemittelt 0
+  saum gerade hosenanzug Female_Hosenanzug_Blazer: ecken bewegt 0, gewichte gemittelt 0
+  saum gerade hosenanzug Female_Hosenanzug_Revers: ecken bewegt 0, gewichte gemittelt 0
+  saum gerade hosenanzug Female_Hosenanzug_Blazerkragen: ecken bewegt 0, gewichte gemittelt 0
+  saum gerade hosenanzug Female_Hosenanzug_Schuhe: ecken bewegt 0, gewichte gemittelt 0
+  haut hosenanzug dreiecke 12812 -> 7302 weniger-als-halb-bedeckt=kw dreiecke-je-gruppe ecken 7376 a-strahl 3527 c-rohr 10 c-einzug 0 b-insel 4 d-rand 597 randzug 597 dreiecke 12812 -> 7302 kopfbedeckung=-
+  kleidung hosenanzug teil Female_Hosenanzug_Top dreiecke 223
   kleidung hosenanzug teil Female_Hosenanzug_Hose dreiecke 2228
   kleidung hosenanzug teil Female_Hosenanzug_Blazer dreiecke 2974
   kleidung hosenanzug teil Female_Hosenanzug_Revers dreiecke 368
   kleidung hosenanzug teil Female_Hosenanzug_Blazerkragen dreiecke 524
   kleidung hosenanzug teil Female_Hosenanzug_Schuhe dreiecke 2544
   textur frau_KW_top__Top_Albedo.png 512x512 -> 512x512
+  stoff frau KW_top__Top: textur mittel 0.950, farbe x 1.052
   textur frau_KW_grund__Hose_Albedo.png 512x512 -> 512x512
-datei kleidung_frau_hosenanzug.glb netze 6 dreiecke nah 9340 fern 1878
+  stoff frau KW_grund__Hose: textur mittel 0.955, farbe x 1.048
+  stoff frau KW_grund__Blazer: textur mittel 0.955, farbe x 1.048
+  stoff frau KW_revers__Revers: textur mittel 0.955, farbe x 1.048
+  stoff frau KW_revers__Blazerkragen: textur mittel 0.955, farbe x 1.048
+  stoff frau KW_sohle__Schuhe: textur mittel 0.956, farbe x 1.046
+  stoff frau KW_schuh__Schuhe: textur mittel 0.956, farbe x 1.046
+datei kleidung_frau_hosenanzug.glb netze 6 dreiecke nah 8861 fern 2423
+  hose bis schuh jacke Female_Jacke_Hose: ecken 18, hoechstens 0.4 cm tiefer
+  saum gerade jacke Female_Jacke_Jacke: ecken bewegt 0, gewichte gemittelt 0
+  saum gerade jacke Female_Jacke_Reissverschluss: ecken bewegt 0, gewichte gemittelt 0
+  saum gerade jacke Female_Jacke_Hose: ecken bewegt 0, gewichte gemittelt 0
+  saum gerade jacke Female_Jacke_Kragen: ecken bewegt 0, gewichte gemittelt 0
+  saum gerade jacke Female_Jacke_Schuhe: ecken bewegt 0, gewichte gemittelt 0
   arm-bewegt jacke: runden 1, nach innen gezogen 0, rest 0, groesster ueberstand 0.00 cm
   loch geschlossen jacke Female_Jacke_Schuhe: ecken 8 mitte (0.125,0.058,0.027)
   loch geschlossen jacke Female_Jacke_Schuhe: ecken 8 mitte (-0.125,0.058,0.027)
   loch geschlossen jacke Female_Jacke_Schuhe: ecken 8 mitte (0.125,0.058,0.027)
   loch geschlossen jacke Female_Jacke_Schuhe: ecken 8 mitte (-0.125,0.058,0.027)
+  saum gerade jacke Female_Jacke_Jacke: ecken bewegt 0, gewichte gemittelt 0
+  saum gerade jacke Female_Jacke_Reissverschluss: ecken bewegt 0, gewichte gemittelt 0
+  saum gerade jacke Female_Jacke_Hose: ecken bewegt 0, gewichte gemittelt 0
+  saum gerade jacke Female_Jacke_Kragen: ecken bewegt 0, gewichte gemittelt 0
+  saum gerade jacke Female_Jacke_Schuhe: ecken bewegt 0, gewichte gemittelt 0
   haut jacke dreiecke 12812 -> 7019 weniger-als-halb-bedeckt=kw dreiecke-je-gruppe ecken 7376 a-strahl 3618 c-rohr 10 c-einzug 0 b-insel 4 d-rand 498 randzug 498 dreiecke 12812 -> 7019 kopfbedeckung=-
   kleidung jacke teil Female_Jacke_Jacke dreiecke 3302
   kleidung jacke teil Female_Jacke_Reissverschluss dreiecke 92
@@ -239,38 +464,65 @@ datei kleidung_frau_hosenanzug.glb netze 6 dreiecke nah 9340 fern 1878
   kleidung jacke teil Female_Jacke_Kragen dreiecke 524
   kleidung jacke teil Female_Jacke_Schuhe dreiecke 2568
   textur frau_KW_grund__Jacke_Albedo.png 512x512 -> 512x512
+  stoff frau KW_grund__Jacke: textur mittel 0.954, farbe x 1.048
   textur frau_KW_zipper__Reissverschluss_Albedo.png 512x512 -> 512x512
+  stoff frau KW_zipper__Reissverschluss: textur mittel 0.956, farbe x 1.046
+  stoff frau KW_hose__Hose: textur mittel 0.954, farbe x 1.048
+  stoff frau KW_grund__Kragen: textur mittel 0.954, farbe x 1.048
+  stoff frau KW_sohle__Schuhe: textur mittel 0.956, farbe x 1.046
+  stoff frau KW_schuh__Schuhe: textur mittel 0.956, farbe x 1.046
+  stoff frau KW_schuh_x072__Schuhe: faktor 0.72 nur aus dem Namen (Quelle trug ihn doppelt als Farbe)
+  stoff frau KW_schuh_x072__Schuhe: textur mittel 0.956, farbe x 1.046
 datei kleidung_frau_jacke.glb netze 5 dreiecke nah 8704 fern 2382
+  saum gerade kleid Female_Kleid_Radler: ecken bewegt 0, gewichte gemittelt 0
+  saum gerade kleid Female_Kleid_Futter: ecken bewegt 14, gewichte gemittelt 14
+  saum gerade kleid Female_Kleid_Kleid_Oberteil: ecken bewegt 16, gewichte gemittelt 16
+  saum gerade kleid Female_Kleid_Kleid_Rock: ecken bewegt 0, gewichte gemittelt 0
+  saum gerade kleid Female_Kleid_Schuhe: ecken bewegt 0, gewichte gemittelt 0
   arm-bewegt kleid: runden 1, nach innen gezogen 0, rest 0, groesster ueberstand 0.00 cm
+  innen verdeckt kleid halsansatz (-0.000,1.485,-0.041)
+  innen verdeckt kleid Female_Kleid_Radler: dreiecke 1154, weg 1044, gegen kleine Loecher zurueck 0, inseln weg 0, hinter den Pullover 0
+  saum gerade kleid Female_Kleid_Radler: ecken bewegt 0, gewichte gemittelt 0
+  saum gerade kleid Female_Kleid_Futter: ecken bewegt 0, gewichte gemittelt 0
+  saum gerade kleid Female_Kleid_Kleid_Oberteil: ecken bewegt 0, gewichte gemittelt 0
+  saum gerade kleid Female_Kleid_Kleid_Rock: ecken bewegt 0, gewichte gemittelt 0
+  saum gerade kleid Female_Kleid_Schuhe: ecken bewegt 0, gewichte gemittelt 0
   haut kleid dreiecke 12812 -> 9382 weniger-als-halb-bedeckt=kw dreiecke-je-gruppe ecken 7376 a-strahl 2365 c-rohr 174 c-einzug 0 b-insel 0 d-rand 575 randzug 575 dreiecke 12812 -> 9382 kopfbedeckung=-
-  kleidung kleid teil Female_Kleid_Radler dreiecke 1154
+  kleidung kleid teil Female_Kleid_Radler dreiecke 110
   kleidung kleid teil Female_Kleid_Futter dreiecke 582
   kleidung kleid teil Female_Kleid_Kleid_Oberteil dreiecke 1918
   kleidung kleid teil Female_Kleid_Kleid_Rock dreiecke 2208
   kleidung kleid teil Female_Kleid_Schuhe dreiecke 2544
-datei kleidung_frau_kleid.glb netze 5 dreiecke nah 8406 fern 2206
+  stoff frau KW_radler__Radler: textur mittel 0.950, farbe x 1.052
+  stoff frau KW_futter__Futter: textur mittel 0.950, farbe x 1.052
+  stoff frau KW_grund__Kleid_Oberteil: textur mittel 0.950, farbe x 1.052
+  stoff frau KW_guertel__Kleid_Rock: textur mittel 0.950, farbe x 1.052
+  stoff frau KW_grund__Kleid_Rock: textur mittel 0.950, farbe x 1.052
+  stoff frau KW_sohle__Schuhe: textur mittel 0.956, farbe x 1.046
+  stoff frau KW_schuh__Schuhe: textur mittel 0.956, farbe x 1.046
+datei kleidung_frau_kleid.glb netze 5 dreiecke nah 7362 fern 1968
   textur T_Superhero_Female_Dark_BaseColor.png 2048x2048 -> 1024x1024
   textur T_Superhero_Female_Roughness.png 2048x2048 -> 1024x1024
   textur T_Superhero_Female_Normal.png 2048x2048 -> 1024x1024
-datei koerper_frau.glb netze 9 dreiecke nah 46229 fern 4427
+datei koerper_frau.glb netze 9 dreiecke nah 46641 fern 4487
   kapuze kurz Hair_BuzzedFemale: nach innen 172, abgeschnitten 0, unveraendert 294, schub 0 mm, gewichte-von-kapuze 466
   kapuze-bewegt kurz: runden 1, nach innen gezogen 0, weggefallen 0
   haarkappe kurz: augenbrauen zeile 9, haarlinie stirn zeile 6
-  haarkappe kurz Hair_BuzzedFemale: dreiecke 500, ecken 1500, ueber-haar 145
-  frisur kurz (Hair_BuzzedFemale) dreiecke 830 kapuze 1330
-datei frisur_frau_kurz.glb netze 2 dreiecke nah 2160 fern 824
+  haarkappe kurz Hair_BuzzedFemale: dreiecke 241, ecken 723, ueber-haar 140
+  frisur kurz (Hair_BuzzedFemale) dreiecke 830 kapuze 1071
+datei frisur_frau_kurz.glb netze 2 dreiecke nah 1901 fern 477
   kapuze lang Hair_Long: nach innen 1799, abgeschnitten 0, unveraendert 1281, schub 0 mm, gewichte-von-kapuze 3076
   kapuze-bewegt lang: runden 1, nach innen gezogen 0, weggefallen 0
   haarkappe lang: augenbrauen zeile 9, haarlinie stirn zeile 8
-  haarkappe lang Hair_Long: dreiecke 764, ecken 2292, ueber-haar 387
-  frisur lang (Hair_Long) dreiecke 2906 kapuze 3670
-datei frisur_frau_lang.glb netze 2 dreiecke nah 6576 fern 1488
+  haarkappe lang Hair_Long: dreiecke 300, ecken 900, ueber-haar 272
+  frisur lang (Hair_Long) dreiecke 2906 kapuze 3206
+datei frisur_frau_lang.glb netze 2 dreiecke nah 6112 fern 1024
   kapuze zopf Hair_Buns: nach innen 2089, abgeschnitten 0, unveraendert 1412, schub 0 mm, gewichte-von-kapuze 3491
   kapuze-bewegt zopf: runden 1, nach innen gezogen 0, weggefallen 0
   haarkappe zopf: augenbrauen zeile 9, haarlinie stirn zeile 9
-  haarkappe zopf Hair_Buns: dreiecke 725, ecken 2175, ueber-haar 372
-  frisur zopf (Hair_Buns) dreiecke 3284 kapuze 4009
-datei frisur_frau_zopf.glb netze 2 dreiecke nah 7293 fern 1405
+  haarkappe zopf Hair_Buns: dreiecke 58, ecken 174, ueber-haar 50
+  frisur zopf (Hair_Buns) dreiecke 3284 kapuze 3342
+datei frisur_frau_zopf.glb netze 2 dreiecke nah 6626 fern 692
   kapuze bart Hair_Beard: nach innen 0, abgeschnitten 0, unveraendert 596, schub 0 mm, gewichte-von-kapuze 250
   kapuze-bewegt bart: runden 1, nach innen gezogen 0, weggefallen 0
   frisur bart (Hair_Beard) dreiecke 1034 kapuze 1034

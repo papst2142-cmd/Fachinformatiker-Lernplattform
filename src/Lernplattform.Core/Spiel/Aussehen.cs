@@ -33,6 +33,12 @@ public static class Aussehen
         ("kleidung", [("alltag", "Alltag"), ("peasant", "Bauer"), ("ranger", "Waldläufer")]),
     ];
 
+    /// <summary>A 1.64.0 (Kurzplan B2P-42): Teil mit den Farben des getragenen Outfits {gruppe: "#rrggbb"} (nur C#-Linie).</summary>
+    public const string KleidungsfarbenTeil = "kleidungsfarben";
+
+    /// <summary>A 1.64.0: alle Werte von "kleidung" (die drei der Anlage und die Outfits des Kaufhauses, beide Koerper).</summary>
+    public static readonly IReadOnlyList<string> KleidungAlle = ["alltag", "peasant", "ranger", "anzug", "hemd", "jacke", "bluse_rock", "hosenanzug", "kleid"];
+
     /// <summary>A 1.62.0 (Weisung P12-877): Schluessel der freien Haarfarbe im Aussehen (nur C#-Linie, siehe Haarfarben).</summary>
     public const string HaartonTeil = "haarton";
 
@@ -79,6 +85,16 @@ public static class Aussehen
             {
                 ergebnis.Add(teil, wert);
             }
+        }
+        // A 1.64.0 (Kurzplan B2P-42, P12-919): Outfits aus dem Kaufhaus (Kleidung der Kleidungswelle) als Wert von "kleidung"
+        if (ergebnis["kleidung"] is null && quelle["kleidung"] is string kl && kl != "alltag" && KleidungAlle.Contains(kl))
+        {
+            ergebnis.Add("kleidung", kl);
+        }
+        // A 1.64.0: Farben des getragenen Outfits {gruppe: "#rrggbb"} nur mit lauter gueltigen Werten
+        if (quelle[KleidungsfarbenTeil] is PyObjekt farben && farben.Count > 0 && farben.All(f => f.Key.Length > 0 && HaartonGueltig(f.Value)))
+        {
+            ergebnis.Add(KleidungsfarbenTeil, Py.Flach(farben));
         }
         // A 1.62.0 (Weisung P12-877): freie Haarfarbe "#rrggbb" nur mit gueltigem Wert
         if (HaartonGueltig(quelle[HaartonTeil]))

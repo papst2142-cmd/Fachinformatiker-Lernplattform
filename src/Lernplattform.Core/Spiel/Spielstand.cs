@@ -99,6 +99,12 @@ public sealed partial class Spielstand
     // nur C# (Phase 8 W5, Weisung P8-8c): Kleidung aus dem Kaufhaus
     public PyDict Kleider = new();                        // gekaufte Stuecke (Stueck -> Tag des Kaufs)
     public PyObjekt? Getragen;                            // juengstes kleidung_getragen (Slot -> Stueck oder null)
+
+    /// <summary>A 1.64.0 (P12-919 Frage 1 = a): gekaufte Outfits (outfit_gekauft) in der Reihenfolge der Zeilen.</summary>
+    public List<PyObjekt> Outfits = [];                   // {modell, farben, tag}
+
+    /// <summary>A 1.64.0: getragene Kleidung der 3D-Figur aus den Zeilen profil_gesetzt (Startkleidung und Besitz ohne Kauf).</summary>
+    public List<PyObjekt> KleidungGetragen = [];          // {modell, farben}
     // nur C# (Phase 12 Welle 2, Weisung P12-8): online bestellt, noch vor der Haustuer (Stueck -> {moebel, liefertag})
     public PyDict Pakete = new();
 
@@ -303,6 +309,18 @@ public sealed partial class Spielstand
                 Kleider[stueck] = heute;
             }
         }
+        else if (art == Lernplattform.Core.Spiel.Outfits.Gekauft)
+        {
+            // A 1.64.0 (nur C#): ein Outfit gekauft; dasselbe Modell mit denselben Farben ein zweites Mal (zwei Geraete ohne
+            // Abgleich) zaehlt nicht, kein zweites Mal Geld ab (wie kleidung_gekauft)
+            if (daten["modell"] is string { Length: > 0 } modell && daten["farben"] is PyObjekt farben
+                && !this.Outfits.Any(o => Py.Gleich(o["modell"], modell) && Py.Gleich(o["farben"], farben)))
+            {
+                Geld = checked(Geld + Py.Int(Get(daten, "geld", 0L)));
+                Buchen(heute, Kleidung.BuchKleidung, Get(daten, "geld", 0L));
+                this.Outfits.Add(new PyObjekt { { "modell", modell }, { "farben", Py.Flach(farben) }, { "tag", heute } });
+            }
+        }
         else if (art == Kleidung.Getragen)
         {
             // der juengste Eintrag gilt (wie profil_gesetzt); nicht gekaufte Stuecke uebergeht Kleidung.Angezogen
@@ -312,6 +330,12 @@ public sealed partial class Spielstand
         {
             // Der juengste Eintrag gewinnt (Ereignisse sind sortiert)
             Profil = new PyObjekt { { "name", Get(daten, "name", "") }, { "aussehen", Aussehen.Normalisieren(daten["aussehen"]) } };
+            // A 1.64.0: was die 3D-Figur je getragen hat, bleibt Besitz (auch die Startkleidung der Anlage)
+            var (traegt, farbenJetzt) = Lernplattform.Core.Spiel.Outfits.Traegt((PyObjekt)Profil["aussehen"]!);
+            if (!KleidungGetragen.Any(k => Py.Gleich(k["modell"], traegt) && Py.Gleich(k["farben"], farbenJetzt)))
+            {
+                KleidungGetragen.Add(new PyObjekt { { "modell", traegt }, { "farben", Py.Flach(farbenJetzt) } });
+            }
         }
         else if (art is Ereignisse.Erledigt or Ereignisse.Verschoben)
         {

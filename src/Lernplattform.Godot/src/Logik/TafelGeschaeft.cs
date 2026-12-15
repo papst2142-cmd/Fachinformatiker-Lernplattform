@@ -44,7 +44,8 @@ public sealed partial class Tafel
         // Sammelliste 381: das Geld steht fest in der Kopfzeile (SpielTafel.GeldFund)
         if (laden == Kleidung.Laden)
         {
-            yield return KleidungKarte(stand, g);
+            // A 1.64.0 (Kurzplan B2P-42): Outfits mit Farbwahl (TafelOutfits.cs)
+            foreach (var k in OutfitKarten(stand)) { yield return k; }
             yield break;
         }
         // Welle A 1.38.0 (Nico 3a): zur Festzeit oben eine eigene Karte mit der Fest-Deko
@@ -102,7 +103,11 @@ public sealed partial class Tafel
     /// </summary>
     private Control KleidungKarte(Spielstand stand, Geschaefte g)
     {
-        var stellen = Kleidung.Stellen(g.Daten);
+        // A 1.64.0 (Weisung P12-928): nur Stuecke mit Form fuer diesen Koerper (als Outfit tragbar), Stellen ohne solche Stuecke fallen weg
+        var koerper = Outfits.Koerper(stand);
+        bool MitForm(Ware w) => Outfits.AltesAlsOutfit(koerper, w.Id, null) is not null;
+        var waren = g.Waren(Kleidung.Laden).Where(w => w.Art == Kleidung.Art && MitForm(w)).ToList();
+        var stellen = Kleidung.Stellen(g.Daten).Where(s => waren.Any(w => w.Typ == s.Id)).ToList();
         if (!stellen.Any(s => s.Id == _kleiderSlot))
         {
             _kleiderSlot = stellen.Count > 0 ? stellen[0].Id : "";
@@ -116,7 +121,7 @@ public sealed partial class Tafel
         {
             zeilen.Add(Flaeche(T(grund, 13, "text"), "card_alt", "orange", innen: new Thickness(12, 8)));
         }
-        foreach (var ware in g.Waren(Kleidung.Laden).Where(w => w.Art == Kleidung.Art && w.Typ == _kleiderSlot))
+        foreach (var ware in waren.Where(w => w.Typ == _kleiderSlot))
         {
             zeilen.Add(stand.Kleider.ContainsKey(ware.Id)
                 ? WarenZeile(ware, false, () => { }, Charakter.ImSchrank)
@@ -131,7 +136,10 @@ public sealed partial class Tafel
         {
             return;
         }
-        Hinweisen(PyFormat.Prozent("Gekauft: %s. Deine Figur trägt es jetzt.", ware.Name), "green");
+        var outfit = Outfits.AltesAlsOutfit(Outfits.Koerper(Stand), ware.Id, null) is { } st && Outfits.Finden(Outfits.Koerper(Stand), st.Modell) is { } m ? m.Name : "";
+        Hinweisen(outfit.Length > 0
+            ? PyFormat.Prozent("Gekauft: %s. Es hängt jetzt als Outfit „%s“ in seiner Farbe im Kleiderschrank.", ware.Name, outfit)
+            : PyFormat.Prozent("Gekauft: %s. Deine Figur trägt es jetzt.", ware.Name), "green");
         Gekauft();
     }
 

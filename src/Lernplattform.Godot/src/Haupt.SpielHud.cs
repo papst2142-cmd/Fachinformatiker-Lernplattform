@@ -887,6 +887,8 @@ public partial class Haupt
         randLeiste.AddThemeConstantOverride("margin_right", (int)HudP(12));
         randLeiste.AddChild(geraet);
         rolle.AddChild(randLeiste);
+        // A 1.64.0 (Weisung P12-916): Wischen an jeder Stelle des Geraets rollt (Haupt.HandyWischen.cs)
+        HandyWischenEinrichten(rolle);
         titelZeile.AddThemeConstantOverride("separation", 0);
         var kopfAbstand = new MarginContainer();
         kopfAbstand.AddThemeConstantOverride("margin_bottom", (int)HudP(10));
@@ -1052,6 +1054,24 @@ public partial class HudRund : Control
         Resized += QueueRedraw;
     }
 
+    /// <summary>
+    /// A 1.64.0 (Weisung P12-916): in der Rolle des Spiel-Handys (Haupt.HandyWischen.cs) nimmt der Knopf den Finger nicht weg:
+    /// Druck und Ziehen gehen weiter an die Rolle, getippt ist er nur beim Loslassen ohne Ziehen (unter 12 Punkten wie die Tafel).
+    /// </summary>
+    public bool WischenDurch { get; set; }
+
+    private Vector2 _druckBei;
+
+    public override void _Notification(int what)
+    {
+        // Godot: die Rolle beginnt zu ziehen, dann ist es kein Tippen mehr
+        if (what == NotificationScrollBegin && _unten)
+        {
+            _unten = false;
+            Losgelassen?.Invoke();
+        }
+    }
+
     public override void _GuiInput(InputEvent e)
     {
         if (e is InputEventMouseButton { ButtonIndex: MouseButton.Left } m)
@@ -1059,18 +1079,22 @@ public partial class HudRund : Control
             if (m.Pressed)
             {
                 _unten = true;
+                _druckBei = m.GlobalPosition;
                 Gedrueckt?.Invoke();
             }
             else if (_unten)
             {
                 _unten = false;
                 Losgelassen?.Invoke();
-                if (new Rect2(Vector2.Zero, Size).HasPoint(m.Position))
+                if (new Rect2(Vector2.Zero, Size).HasPoint(m.Position) && (!WischenDurch || m.GlobalPosition.DistanceTo(_druckBei) < 12))
                 {
                     Getippt?.Invoke();
                 }
             }
-            AcceptEvent();
+            if (!WischenDurch)
+            {
+                AcceptEvent();
+            }
         }
     }
 

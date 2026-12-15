@@ -7,6 +7,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using Godot;
+using Lernplattform.Core.Spiel;
 using Lernplattform.Core.Daten;
 using Lernplattform.Core.Spiel.Probe;
 using Lernplattform.GodotTeil;
@@ -343,6 +344,67 @@ public sealed class Spielfigur
 
     private bool _ichZuletzt;
 
+    /// <summary>A 1.64.0 (P12-913): Zeitkonstante (s), mit der das ruhige Auge beim Wechsel Stehen/Ducken/Kriechen weich folgt.</summary>
+    public const float RuhigNachlauf = 0.2f;
+
+    private Vector3? _augeRuhig;
+
+    /// <summary>Proben je Umlauf von Gehen, Joggen und Rennen fuer die Huelle des ruhigen Auges.</summary>
+    public const int RuhigProben = 48;
+
+    private readonly Dictionary<string, Vector3> _ruheAugen = new(StringComparer.Ordinal);
+
+    /// <summary>Ruhehaltung, deren Augenhoehe die ruhige Ich-Sicht fuer <paramref name="tun"/> nimmt (null = Kopf folgt wie bisher).</summary>
+    private static string? RuheArt(FigurTun tun) => tun switch
+    {
+        FigurTun.Stehen or FigurTun.Gehen => "Idle_Loop",
+        FigurTun.Ducken => "Crouch_Idle_Loop",
+        FigurTun.Kriechen => "Crawl_Idle_Loop",
+        _ => null,
+    };
+
+    /// <summary>
+    /// A 1.64.0 (P12-913): Auge der Ich-Sicht im Raum der Figur (ohne Drehung und Groesse, Boden = 0) im ersten Bild der Ruhehaltung
+    /// <paramref name="art"/>, mit ihrer Hebung wie im Takt (Stehen entspannt). Fest je Art: so wackelt nichts beim Laufen.
+    /// </summary>
+    private Vector3 RuheAuge(string art)
+    {
+        if (_ruheAugen.TryGetValue(art, out var fertig)) { return fertig; }
+        var h = _gl.Neu();
+        var g = new Transform3D[_gl.Anzahl];
+        _gl.Abtasten(FigurBewegungen.Hole(art), 0f, h);
+        var hebung = FigurFusshoehe.Bei(FigurModell.Tabelle().Fuss[_m.Koerper][art], 0f);
+        if (art == "Idle_Loop")
+        {
+            var vorher = TiefsterPunkt(h);
+            Entspannt(h);
+            hebung += vorher - TiefsterPunkt(h);
+        }
+        _gl.Global(h, g);
+        var auge = (_skelZuModell * (g[_kopfK] * _augeImKopf)) + new Vector3(0f, hebung, 0f);
+        if (art == "Idle_Loop")
+        {
+            // A 1.64.0 (P12-913, Fund der vollen Figurpruefung 14.12.: mit dem Auge der Ruhehaltung sah die ruhige Ich-Sicht beim Gehen
+            // und Joggen den Kragen, weil der Koerper im Gang vor und unter das Auge der Ruhehaltung kommt): das ruhige Auge steht so weit
+            // vorn und so tief, wie das Auge in Gehen, Joggen und Rennen hoechstens kommt (Huelle ueber den ganzen Umlauf). Fest fuer
+            // Stehen und Gehen, damit der Wechsel nichts bewegt.
+            foreach (var n in FigurGangDaten.Namen)
+            {
+                var a = FigurBewegungen.Hole(n);
+                for (var i = 0; i < RuhigProben; i++)
+                {
+                    var t = a.Length * i / RuhigProben;
+                    _gl.Abtasten(a, t, h);
+                    _gl.Global(h, g);
+                    var e = (_skelZuModell * (g[_kopfK] * _augeImKopf)) + new Vector3(0f, FigurFusshoehe.Bei(FigurModell.Tabelle().Fuss[_m.Koerper][n], t), 0f);
+                    auge = new Vector3(auge.X, Math.Min(auge.Y, e.Y), Math.Max(auge.Z, e.Z));
+                }
+            }
+        }
+        _ruheAugen[art] = auge;
+        return auge;
+    }
+
     /// <summary>Unterster Hals-Knochen (neck_*; ohne Hals der Kopf): in der Ich-Sicht zieht er Hals, Kopf, Haar und Kapuze auf einen Punkt.</summary>
     private readonly int _halsK;
 
@@ -445,14 +507,14 @@ public sealed class Spielfigur
         neu[(int)Mesh.ArrayType.Vertex] = nv;
         neu[(int)Mesh.ArrayType.Normal] = nn;
         neu[(int)Mesh.ArrayType.TexUV] = ar[(int)Mesh.ArrayType.TexUV];
-        // Bereiche Haut/Haar: Faktor 1 (die Farbe der Wahl kommt je Stueck), Oberteil: nur die Abdunklung des Materials
+        // Bereiche Haut/Haar: Faktor 1 (Eckfarbe 1 / EckTeiler; die Farbe der Wahl kommt je Stueck), Oberteil: nur die Abdunklung des Materials
         var farben = (Color[])ar[(int)Mesh.ArrayType.Color];
         var oben = Math.Max(0.05f, Math.Max(oberteil.R, Math.Max(oberteil.G, oberteil.B)));
         for (var i = 0; i < farben.Length; i++)
         {
             var c = farben[i];
             if (c.A >= 0.9f) { continue; }
-            var f = c.A < 0.4f ? Math.Clamp(Math.Max(c.R, Math.Max(c.G, c.B)) / oben, 0f, 1f) : 0.5f;
+            var f = c.A < 0.4f ? Math.Clamp(Math.Max(c.R, Math.Max(c.G, c.B)) / oben, 0f, 1f) : 1f / FigurZusammen.EckTeiler;
             farben[i] = new Color(f, f, f, c.A);
         }
         neu[(int)Mesh.ArrayType.Color] = farben;
@@ -461,6 +523,11 @@ public sealed class Spielfigur
         var netz = new ArrayMesh();
         netz.AddSurfaceFromArrays(Mesh.PrimitiveType.Triangles, neu, null, null,
             (Mesh.ArrayFormat)((long)Mesh.ArrayCustomFormat.RgbaFloat << (int)Mesh.ArrayFormat.FormatCustom0Shift));
+        // A 1.64.0 (P12-929): Herkunft der Flaechen mitnehmen (gleiche Ecken in gleicher Folge, fuer FigurLeuteFarbPruefung)
+        foreach (var name in new[] { FigurZusammen.HerkunftNamen, FigurZusammen.HerkunftAb })
+        {
+            if (mi.Mesh.HasMeta(name)) { netz.SetMeta(name, mi.Mesh.GetMeta(name)); }
+        }
         return netz;
     }
 
@@ -556,8 +623,9 @@ public sealed class Spielfigur
     /// Farben je Wahl fuer die Wartenden (<see cref="FigurLicht.WartendMaterial"/>), gerechnet wie beim Einfaerben: Haut und Haarfarbe
     /// als Verhaeltnis zum Mittel der Textur, Oberteil die Farbe selbst (mal Abdunklung in der Eckfarbe).
     /// </summary>
-    public static (Vector3[] Haut, Vector3[] Haar, Vector3[] Oben) WartendFarben()
+    public static (Vector3[] Haut, Vector3[] Haar, Vector3[] Oben) WartendFarben(string koerper)
     {
+        var hautMittel = HautMittel(koerper);
         static Vector3 V(Color c) => new(c.R, c.G, c.B);
         Vector3[] Je(string teil, Func<(string Oben, string Haut, string Haar), Vector3> wert) => [.. Lernplattform.Core.Spiel.Aussehen.WahlFuer(teil).Select(w =>
         {
@@ -565,7 +633,7 @@ public sealed class Spielfigur
             Lernplattform.Core.Spiel.Py.Setzen(a, teil, w.Kennung);
             return wert(Lernplattform.GodotTeil.FigurAnlageFarben.Kapsel(a));
         })];
-        var haut = Je("haut", f => { var z = Hex(f.Haut); return new Vector3(Math.Min(2f, z.R / HautMittel.R), Math.Min(2f, z.G / HautMittel.G), Math.Min(2f, z.B / HautMittel.B)); });
+        var haut = Je("haut", f => HautFaktor(Hex(f.Haut), hautMittel));
         var haar = Je("haarfarbe", f => { var z = Hex(f.Haar); return new Vector3(Math.Min(2f, z.R / HaarMittel), Math.Min(2f, z.G / HaarMittel), Math.Min(2f, z.B / HaarMittel)); });
         var oben = Je("oberteil", f => V(Hex(f.Oben)));
         return (haut, haar, oben);
@@ -606,6 +674,12 @@ public sealed class Spielfigur
     private void Einfaerben(PyObjekt? aussehen)
     {
         var (oberteil, haut, haar) = FigurAnlageFarben.Kapsel(aussehen);
+        // A 1.64.0 (Kurzplan B2P-42, P12-919): Farben des gekauften Outfits je Gruppe (fehlt eine: Vorwahl des Modells);
+        // beim Alltag ersetzt die Farbe "oberteil" die Oberteil-Farbe der Anlage
+        var (modell, farben) = Outfits.Traegt(Aussehen.Normalisieren(aussehen));
+        var vorwahl = Outfits.Finden(_m.Koerper, modell) is { } om ? Outfits.VorwahlFarben(om) : new PyObjekt();
+        string? Gruppe(string g) => farben[g] as string ?? vorwahl[g] as string;
+        if (modell == "alltag" && farben["oberteil"] is string eigen) { oberteil = eigen; }
         var neu = new Dictionary<Material, Material>();
         foreach (var mi in _m.Haut.Concat(_m.Kleidung).Concat(_m.Haar))
         {
@@ -615,7 +689,7 @@ public sealed class Spielfigur
                 if (!neu.TryGetValue(mat, out var ersatz))
                 {
                     // eingefaerbt, dann mit dem Licht der Stadt (FigurLicht): ein Standardmaterial bliebe im Spiel schwarz
-                    var licht = FigurLicht.Aus(Ersatz(mat, oberteil, haut, haar) ?? mat);
+                    var licht = FigurLicht.Aus(KwErsatz(mat, _m.Koerper, modell, Gruppe) ?? Ersatz(mat, oberteil, haut, haar) ?? mat);
                     Materialien.Add(licht);
                     ersatz = licht;
                     neu[mat] = ersatz;
@@ -625,20 +699,84 @@ public sealed class Spielfigur
         }
     }
 
-    /// <summary>Mittlere Farbe der Haut-Texturen (gemessen, B2P-32 Texturen 1024): Mann 156/109/78, Frau 163/115/80.</summary>
-    private static readonly Color HautMittel = new(160f / 255f, 112f / 255f, 79f / 255f);
+    /// <summary>
+    /// Mittlere Farbe der Haut-Textur eines Koerpers (wie <see cref="FigurFarbPruefung.Mittel"/>, gecacht). A 1.64.0 (Weisung P12-929,
+    /// Fund der Farbpruefung): bis dahin fest 160/112/79 fuer beide Koerper; die echten Texturen (nach dem Hautton-Ausgleich) liegen
+    /// darunter, die gewaehlte Haut kam deshalb dunkler an (helle Haut #F5D0B5 als #D8B395).
+    /// </summary>
+    public static Vector3 HautMittel(string koerper)
+    {
+        lock (HautMittelJe)
+        {
+            if (HautMittelJe.TryGetValue(koerper, out var m)) { return m; }
+        }
+        var ubc = FigurTabelle.Koerper.First(x => x.Schluessel == koerper).Ubc;
+        var mat = GD.Load<BaseMaterial3D>($"res://{FigurTabelle.Ordner}/materialien/{koerper}_MI_Superhero_{ubc}.tres")
+            ?? throw new InvalidOperationException("Haut-Material fehlt: " + koerper);
+        var wert = FigurFarbPruefung.Mittel(mat.AlbedoTexture ?? throw new InvalidOperationException("Haut-Textur fehlt: " + koerper));
+        lock (HautMittelJe) { HautMittelJe[koerper] = wert; }
+        return wert;
+    }
+
+    private static readonly Dictionary<string, Vector3> HautMittelJe = [];
+
+    /// <summary>Faktor auf die Haut-Textur fuer die gewaehlte Hautfarbe (Mittel der Textur = gewaehlte Farbe, hoechstens HautHoechst).</summary>
+    private static Vector3 HautFaktor(Color z, Vector3 mittel) =>
+        new(Math.Min(HautHoechst, z.R / mittel.X), Math.Min(HautHoechst, z.G / mittel.Y), Math.Min(HautHoechst, z.B / mittel.Z));
+
+    /// <summary>
+    /// Hoechster Faktor auf die Haut-Textur. A 1.64.0 (Weisung P12-929, Fund FigurFarbPruefung): bis dahin 2; die helle Haut #F5D0B5
+    /// braucht im Blau 181/79 = 2,29, mit 2 war sie gelblicher als gewaehlt.
+    /// </summary>
+    private const float HautHoechst = 3f;
 
     /// <summary>Mittlerer Grauwert der Haar-Texturen (143/144/141 bzw. 140/141/137).</summary>
     private const float HaarMittel = 141f / 255f;
+
+    /// <summary>
+    /// A 1.64.0: Material der Kleidungswelle (<c>&lt;koerper&gt;_KW_&lt;schluessel&gt;[_xNNN]__&lt;teil&gt;</c>, farbneutral) in der Farbe seiner
+    /// Gruppe mal Faktor (<see cref="Outfits.Stoff"/>, dazu NNN/100 aus dem Namen); feste Farben bleiben fest. Sonst null.
+    /// </summary>
+    private static StandardMaterial3D? KwErsatz(StandardMaterial3D mat, string koerper, string modell, Func<string, string?> gruppe)
+    {
+        var name = mat.ResourceName;
+        var i = name.IndexOf("_KW_", StringComparison.Ordinal);
+        if (i < 0) { return null; }
+        var rest = name[(i + 4)..];
+        var ende = rest.IndexOf("__", StringComparison.Ordinal);
+        var schluessel = ende >= 0 ? rest[..ende] : rest;
+        var faktor = 1f;
+        var x = schluessel.LastIndexOf("_x", StringComparison.Ordinal);
+        if (x > 0 && int.TryParse(schluessel[(x + 2)..], System.Globalization.NumberStyles.None, System.Globalization.CultureInfo.InvariantCulture, out var nnn))
+        {
+            faktor = nnn / 100f;
+            schluessel = schluessel[..x];
+        }
+        if (Outfits.Stoff(koerper, modell, schluessel) is not { } st) { return null; }
+        var m = (StandardMaterial3D)mat.Duplicate();
+        var basis = mat.AlbedoColor;
+        if (st.Gruppe == "fest")
+        {
+            m.AlbedoColor = new Color(st.Fest.R * basis.R, st.Fest.G * basis.G, st.Fest.B * basis.B, basis.A);
+            return m;
+        }
+        var z = gruppe(st.Gruppe) is { } hex ? Hex(hex) : new Color(0.55f, 0.55f, 0.55f);
+        // A 1.64.0 (Weisung P12-925 K1): basis ist seit dem Bau 1 / Mittel der Stofftextur (FigurBau.Material), die Textur zaehlt
+        // also im Mittel 1 (Falten und Naehte bleiben); vorher machte eine dunkle Textur (Schuhe) jede gewaehlte Farbe dunkler
+        var f = st.Faktor * faktor;
+        m.AlbedoColor = new Color(z.R * f * basis.R, z.G * f * basis.G, z.B * f * basis.B, basis.A);
+        return m;
+    }
 
     private static StandardMaterial3D? Ersatz(StandardMaterial3D mat, string oberteil, string haut, string haar)
     {
         var name = mat.ResourceName;
         if (name.Contains("Superhero", StringComparison.Ordinal))
         {
-            var z = Hex(haut);
             var m = (StandardMaterial3D)mat.Duplicate();
-            m.AlbedoColor = new Color(Math.Min(2f, z.R / HautMittel.R), Math.Min(2f, z.G / HautMittel.G), Math.Min(2f, z.B / HautMittel.B));
+            // Mittel genau der Textur dieses Materials (je Koerper eigene Haut-Textur)
+            var f = HautFaktor(Hex(haut), mat.AlbedoTexture is { } hautTex ? FigurFarbPruefung.Mittel(hautTex) : HautMittel(name.Contains("Female", StringComparison.Ordinal) ? "frau" : "mann"));
+            m.AlbedoColor = new Color(f.X, f.Y, f.Z);
             return m;
         }
         if (name.Contains("Hair", StringComparison.Ordinal))
@@ -648,17 +786,26 @@ public sealed class Spielfigur
             m.AlbedoColor = new Color(Math.Min(2f, z.R / HaarMittel), Math.Min(2f, z.G / HaarMittel), Math.Min(2f, z.B / HaarMittel));
             return m;
         }
-        if ((name.Contains("_M_Pullover_", StringComparison.Ordinal) || name.Contains("_M_Oberteil_", StringComparison.Ordinal)) && mat.AlbedoTexture is { } tex)
+        if (IstAlltagOberteil(name) && mat.AlbedoTexture is { } tex)
         {
             var m = (StandardMaterial3D)mat.Duplicate();
             m.AlbedoTexture = GrauVon(tex);
             var z = Hex(oberteil);
-            var dunkler = mat.AlbedoColor.R;
-            m.AlbedoColor = new Color(z.R * dunkler, z.G * dunkler, z.B * dunkler);
+            // A 1.64.0 (Weisung P12-925 K1: was man waehlt, muss man sehen): die Grau-Textur hat das Mittel 200/255, die Farbe gleicht
+            // das aus; bis A 1.64.0 machte die Farbe des alten Materials (etwa 0,64) das Oberteil zusaetzlich dunkler
+            const float ausgleich = 255f / GrauMittel;
+            m.AlbedoColor = new Color(z.R * ausgleich, z.G * ausgleich, z.B * ausgleich);
             return m;
         }
         return null;
     }
+
+    /// <summary>Oberteil der Alltagskleidung (Farbe "oberteil" der Wahl).</summary>
+    private static bool IstAlltagOberteil(string name) =>
+        name.Contains("_M_Pullover_", StringComparison.Ordinal) || name.Contains("_M_Oberteil_", StringComparison.Ordinal);
+
+    /// <summary>Mittel der Grau-Textur (0..255); Platz nach oben fuer helle Falten.</summary>
+    private const float GrauMittel = 200f;
 
     /// <summary>Textur als Grauwerte, so dass das Mittel 1 ist (Falten und Naehte bleiben, die Farbe kommt vom Oberteil).</summary>
     private static ImageTexture GrauVon(Texture2D tex)
@@ -683,7 +830,7 @@ public sealed class Spielfigur
         for (var i = 0; i < n; i++)
         {
             var l = (0.299 * daten[i * 4]) + (0.587 * daten[(i * 4) + 1]) + (0.114 * daten[(i * 4) + 2]);
-            var v = (byte)Math.Clamp(Math.Round(l / mittel * 200.0), 0, 255);
+            var v = (byte)Math.Clamp(Math.Round(l / mittel * GrauMittel), 0, 255);
             daten[i * 4] = v;
             daten[(i * 4) + 1] = v;
             daten[(i * 4) + 2] = v;
@@ -865,6 +1012,19 @@ public sealed class Spielfigur
             // am Halsansatz ziehen, nur fuer die Knochen des Bilds (die Haltung _h bleibt fuer das naechste Bild unveraendert): von innen sieht
             // man so nie Haare, Kopf oder Kapuze der eigenen Figur, auch nicht beim Blick steil nach unten
             Auge = AugeWelt();
+            // A 1.64.0 (Weisung P12-913 Punkt 1, Nico): Schalter „Kamera wackelt in der Ich-Sicht beim Laufen“ aus = das Auge steht
+            // ruhig auf der Hoehe der Ruhehaltung dieser Art (Stehen/Gehen, Ducken, Kriechen) ueber dem Boden der Figur
+            if (Ichwackeln.Ruhig && RuheArt(tun) is { } ruheArt)
+            {
+                var zielAuge = RuheAuge(ruheArt);
+                _augeRuhig = _augeRuhig is { } alt && dt > 0f ? alt.Lerp(zielAuge, 1f - MathF.Exp(-dt / RuhigNachlauf)) : zielAuge;
+                var eltern = Knoten.GlobalTransform * Knoten.Transform.AffineInverse();
+                Auge = eltern * (ort + (basis * _augeRuhig.Value));
+            }
+            else
+            {
+                _augeRuhig = null;
+            }
             var s = _h.S[_halsK];
             _h.S[_halsK] = s * KopfIchSkala;
             _gl.Anwenden(_h);
