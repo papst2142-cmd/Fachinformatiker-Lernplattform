@@ -207,12 +207,19 @@ public static class FigurPruefung
             GD.Print($"FIGURPRUEFUNG gegenprobe durchblick: loecher {vorher} -> {nachher} (soll mehr)");
             m.Wurzel.Free();
         }
-        sb.Append(",\n\"ergebnis\":\"").Append(rot.Count == 0 ? "gruen" : "rot").Append("\"\n}\n");
+        // A 1.64.0 (Weisung P12-934): befristete Liste "bekannt rot bis A 1.65.0" (BekanntRot). Alle roten Zeilen stehen im Bericht;
+        // "gruen_mit_liste" nur, wenn jede rote Zeile von einem Eintrag gedeckt ist (gleiche Art und Figur, keine Kennzahl groesser).
+        var bekannt = Lernplattform.GodotTeil.BekanntRot.Laden(ProjectSettings.GlobalizePath($"res://{FigurTabelle.Ordner}/" + Lernplattform.GodotTeil.BekanntRot.Datei));
+        var ungedeckt = Lernplattform.GodotTeil.BekanntRot.Ungedeckt(rot, bekannt);
+        var ergebnis = rot.Count == 0 ? "gruen" : ungedeckt.Count == 0 ? "gruen_mit_liste" : "rot";
+        sb.Append(",\n\"rot\":[").Append(string.Join(",", rot.Select(r => System.Text.Json.JsonSerializer.Serialize(r)))).Append(']');
+        sb.Append(",\n\"rot_ungedeckt\":[").Append(string.Join(",", ungedeckt.Select(r => System.Text.Json.JsonSerializer.Serialize(r)))).Append(']');
+        sb.Append(",\n\"ergebnis\":\"").Append(ergebnis).Append("\"\n}\n");
         bew.Free();
         System.IO.File.WriteAllText(bericht, sb.ToString());
-        foreach (var r in rot) { GD.Print("FIGURPRUEFUNG ROT " + r); }
-        GD.Print(rot.Count == 0 ? "FIGUREN OK" : $"FIGUREN ROT {rot.Count}");
-        return rot.Count == 0;
+        foreach (var r in rot) { GD.Print((ungedeckt.Contains(r) ? "FIGURPRUEFUNG ROT " : "FIGURPRUEFUNG ROT (bekannt, Liste bis A 1.65.0) ") + r); }
+        GD.Print(rot.Count == 0 ? "FIGUREN OK" : ungedeckt.Count == 0 ? $"FIGUREN OK MIT LISTE ({rot.Count} bekannt rot bis A 1.65.0)" : $"FIGUREN ROT {ungedeckt.Count} (dazu {rot.Count - ungedeckt.Count} bekannt)");
+        return ungedeckt.Count == 0;
     }
 
     private static string Sha(string datei)

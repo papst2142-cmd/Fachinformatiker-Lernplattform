@@ -91,7 +91,13 @@ public class FigurTeileTests
     public void Pruefung_Gruen_UndPasstZuDenDateien()
     {
         var r = Bericht();
-        Assert.Equal("gruen", r.GetProperty("ergebnis").GetString());
+        // A 1.64.0 (Weisung P12-934): "gruen_mit_liste" nur bis Version 1.65.0 und nur, wenn jede rote Zeile von der Liste gedeckt ist
+        var ergebnis = r.GetProperty("ergebnis").GetString();
+        Assert.True(ergebnis == "gruen" || (ergebnis == "gruen_mit_liste" && VorListenEnde()), $"Figurpruefung: {ergebnis}");
+        Assert.Empty(r.GetProperty("rot_ungedeckt").EnumerateArray());
+        var liste = BekanntRot.Laden(ListenPfad);
+        var rotZeilen = r.GetProperty("rot").EnumerateArray().Select(x => x.GetString()!).ToList();
+        Assert.Empty(BekanntRot.Ungedeckt(rotZeilen, liste));
         var summen = r.GetProperty("dateien");
         foreach (var d in FigurTabelle.Dateien())
         {
@@ -153,11 +159,20 @@ public class FigurTeileTests
         {
             foreach (var (fr, _) in FigurTabelle.Frisuren(k).Where(f => f.Frisur != "bart"))
             {
-                var e = haaransatz.Where(x => x.GetProperty("koerper").GetString() == k && x.TryGetProperty("frisur", out var f) && f.GetString() == fr).ToList();
+                // je Blick eine Zeile; dazu bei Mann kurz die Zeile der geraden Haarlinie (P12-923): Abweichung unter der Grenze, Gegenprobe darueber
+                foreach (var hl in haaransatz.Where(x => x.GetProperty("koerper").GetString() == k && x.TryGetProperty("frisur", out var f) && f.GetString() == fr && x.TryGetProperty("haarlinie_mm", out _)))
+                {
+                    Assert.True(hl.GetProperty("haarlinie_mm").GetDouble() <= hl.GetProperty("grenze_mm").GetDouble(), $"{k} {fr}: Haarlinie nicht gerade");
+                    Assert.True(hl.GetProperty("gegenprobe_bucht_mm").GetDouble() > hl.GetProperty("grenze_mm").GetDouble(), $"{k} {fr}: Gegenprobe Haarlinie blind");
+                }
+                var e = haaransatz.Where(x => x.GetProperty("koerper").GetString() == k && x.TryGetProperty("frisur", out var f) && f.GetString() == fr && x.TryGetProperty("blick", out _)).ToList();
                 Assert.Equal(3, e.Count);
                 foreach (var x in e)
                 {
                     Assert.True(x.GetProperty("haut").GetInt32() > 500, $"{k} {fr}: zu wenig Stirn im Raster");
+                    // P12-934/935: eine Zeile, deren Rot auf der befristeten Liste steht (bis A 1.65.0, Hoechstwert), prueft der Listen-Teil
+                    var schluessel = $"Haaransatz {k} {fr} blick {x.GetProperty("blick").GetInt32()}";
+                    if (VorListenEnde() && rotZeilen.Any(z => BekanntRot.Schluessel(z) == schluessel) && BekanntRot.Ungedeckt(rotZeilen.Where(z => BekanntRot.Schluessel(z) == schluessel), liste).Count == 0) { continue; }
                     Assert.Equal(0, x.GetProperty("inseln").GetInt32());
                     Assert.Equal(0, x.GetProperty("splitter").GetInt32());
                     Assert.Equal(0, x.GetProperty("flach").GetInt32());
@@ -200,7 +215,8 @@ public class FigurTeileTests
                 Assert.All(d.Fuss[k][n], h => Assert.Equal(d.Fuss[k][FigurTabelle.Vorgaenger(n)!][^1], h, 4));
             }
         }
-        Assert.Equal("gruen", r.GetProperty("ergebnis").GetString());
+        Assert.Contains(r.GetProperty("ergebnis").GetString(), (string[])["gruen", "gruen_mit_liste"]);
+        Assert.Empty(r.GetProperty("rot_ungedeckt").EnumerateArray());
     }
 
     [Fact]
@@ -311,5 +327,38 @@ public class FigurTeileTests
             Assert.True(e.GetProperty("bilder").GetInt32() > 0, $"{name}: keine Bilder");
             Assert.True(e.GetProperty("rot").GetInt32() == 0, $"{name}: Loch zwischen Hand und Aermel");
         }
+    }
+
+    private static string ListenPfad => Path.Combine(Ordner, BekanntRot.Datei);
+
+    private static bool VorListenEnde() =>
+        new Version(typeof(FigurTeileTests).Assembly.GetCustomAttributes(typeof(System.Reflection.AssemblyInformationalVersionAttribute), false)
+            .Cast<System.Reflection.AssemblyInformationalVersionAttribute>().First().InformationalVersion.Split('+', '-')[0]) < new Version(BekanntRot.Bis);
+
+    /// <summary>A 1.64.0 (Weisung P12-934): die Liste "bekannt rot" ist befristet; ab Version 1.65.0 muss sie leer sein.</summary>
+    [Fact]
+    public void BekanntRot_AbVersion165_Leer()
+    {
+        var liste = BekanntRot.Laden(ListenPfad);
+        Assert.True(VorListenEnde() || liste.Count == 0, $"Liste bekannt rot hat noch {liste.Count} Eintraege, Version >= {BekanntRot.Bis}");
+    }
+
+    /// <summary>Die Liste deckt nur gleiche Art und Figur und nur gleiche oder kleinere Kennzahlen (Gegenproben: groesser, neue Figur).</summary>
+    [Fact]
+    public void BekanntRot_DecktNurGleichesOderKleineres()
+    {
+        const string e = "Saum gezackt mann alltag: 2 von 44 Bildern, groesste Zacke 2.8 mm (Male_Alltag_Pullover Jog_Fwd_Loop 0.00 s), Grenze 2.0 mm";
+        Assert.True(BekanntRot.Deckt(e, e));
+        Assert.True(BekanntRot.Deckt(e, "Saum gezackt mann alltag: 1 von 44 Bildern, groesste Zacke 2.1 mm (Male_Alltag_Pullover Walk_Loop 0.93 s), Grenze 2.0 mm"));
+        Assert.False(BekanntRot.Deckt(e, "Saum gezackt mann alltag: 3 von 44 Bildern, groesste Zacke 2.8 mm (Male_Alltag_Pullover Jog_Fwd_Loop 0.00 s), Grenze 2.0 mm"));
+        Assert.False(BekanntRot.Deckt(e, "Saum gezackt mann alltag: 2 von 44 Bildern, groesste Zacke 2.9 mm (Male_Alltag_Pullover Jog_Fwd_Loop 0.00 s), Grenze 2.0 mm"));
+        Assert.False(BekanntRot.Deckt(e, "Saum gezackt mann hemd: 1 von 44 Bildern, groesste Zacke 2.1 mm (Male_Hemd_Hemd Walk_Loop 0.00 s), Grenze 2.0 mm"));
+        Assert.False(BekanntRot.Deckt(e, "Durchblick mann alltag: 2 Loecher in der Kleidung"));
+        Assert.Equal([2.0, 2.8, 2.0], BekanntRot.Kennzahlen(e));
+        // die Liste selbst: jede Zeile hat Kennzahlen oder ist eine Gegenprobe-Zeile, keine doppelt
+        var liste = BekanntRot.Laden(ListenPfad);
+        Assert.Equal(liste.Count, liste.Distinct().Count());
+        // P12-935 (ersetzt den Ausschluss aus P12-934): jedes heutige Rot darf auf die Liste, aber nur mit Hoechstwert (Kennzahlen)
+        Assert.All(liste, x => Assert.True(BekanntRot.Kennzahlen(x).Count > 0, x));
     }
 }

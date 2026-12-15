@@ -146,7 +146,7 @@ public sealed class FigurBau
             LoecherSchliessen(outfit, haut, kleidung);
             if (FigurTabelle.IstKw(kleidung) || kleidung == "alltag")
             {
-                InnenVerdeckt(outfit, kleidung);
+                InnenVerdeckt(outfit, kleidung, NackenImNetz(sk, outfit));
                 // Fund volle Figurpruefung 14.12.: der Schnitt verdeckter Dreiecke (Hemd, Top, Radlerhose) laesst einen Treppen-Rand
                 // (Saum-Zacken bis 17 mm); er wird wie jeder Saum geglaettet
                 SaumGlaetten(outfit, kleidung);
@@ -265,6 +265,18 @@ public sealed class FigurBau
     /// <summary>Nur ueber dieser Hoehe (m, Taille/Huefte; nicht am Schuh, dort steckt die Hose im Schuh).</summary>
     public const float AlltagDurchAb = 0.6f;
 
+    /// <summary>Um den Halsansatz (m) schneidet InnenVerdeckt nichts (Kragen bewegt sich, darunter keine Haut).</summary>
+    public const float NackenFrei = 0.13f;
+
+    /// <summary>Ueber dieser Tiefe (m) unter dem Halsansatz (Schultern, oberer Ruecken) schneidet InnenVerdeckt nichts.</summary>
+    public const float SchulterFrei = 0.05f;
+
+    /// <summary>Alltag: liegt der Pullover bis so weit (m) innen unter dem Hosenbund, geht der Bund hinter den Pullover.</summary>
+    public const float AlltagSchieben = 0.015f;
+
+    /// <summary>So weit (m) hinter dem Pullover liegt der verschobene Hosenbund.</summary>
+    public const float AlltagHinter = 0.003f;
+
     // ---------- Saeume gerade (A 1.64.0, Weisung P12-917 Punkt 3, P12-927 Nachtrag) ----------
     // Nico/Chat 14.12.2026: "Saeume des Pullovers gezackt ... Kragen, Saum unten und Aermelbuendchen haben eine Saegezahn-Kante"; Nico
     // 13:42: Hemd unten gezackt, Hose (Mann Alltag) endet am Knoechel in einem zerknitterten, gezackten Saum; Fehlerart ueber ALLE Outfits
@@ -341,8 +353,63 @@ public sealed class FigurBau
 
     private void SaumGlaetten(List<MeshInstance3D> outfit, string kleidung)
     {
+        static (long, long, long) Schluessel(Vector3 q) => ((long)Math.Round(q.X * 1e5), (long)Math.Round(q.Y * 1e5), (long)Math.Round(q.Z * 1e5));
         foreach (var m in outfit)
         {
+            // Fund 14.12. (B2P-45, Bild "jetzt Hand"): das Aermelbuendchen Mann Alltag hatte Loecher bis 18,5 mm. Ursache: der Saum wurde je
+            // Teilflaeche (Material) einzeln geglaettet; die Naht zwischen Pullover_0 und Pullover_1 ist in jeder Teilflaeche ein Rand, beide
+            // Seiten wurden verschieden verschoben und rissen auseinander (A 1.63.0: alle 176 Nahtecken deckungsgleich). Darum erst alle
+            // Vorschlaege (Lage und Gewichte) je Lage sammeln und dann JEDE Ecke an dieser Lage in ALLEN Teilflaechen gleich setzen (Mittel).
+            var lageVor = new Dictionary<(long, long, long), (Vector3 Summe, int Anzahl)>();
+            var gewVor = new Dictionary<(long, long, long), Dictionary<int, float>>();
+            var gewAnzahl = new Dictionary<(long, long, long), int>();
+            var stJe = new int[m.Mesh.GetSurfaceCount()];
+            for (var k = 0; k < m.Mesh.GetSurfaceCount(); k++)
+            {
+                var ar = m.Mesh.SurfaceGetArrays(k);
+                var p = (Vector3[])ar[(int)Mesh.ArrayType.Vertex];
+                var idx = (int[])ar[(int)Mesh.ArrayType.Index];
+                var (schleifen, _) = FigurSaum.Schleifen(p, idx);
+                var neuLage = new Dictionary<int, Vector3>();
+                foreach (var schleife in schleifen)
+                {
+                    var glatt = FigurSaum.Glaetten(schleife.Select(q => p[q]).ToArray());
+                    for (var i = 0; i < schleife.Count; i++) { neuLage[schleife[i]] = glatt[i]; }
+                }
+                foreach (var (r, q) in neuLage)
+                {
+                    var key = Schluessel(p[r]);
+                    var (su, n) = lageVor.GetValueOrDefault(key);
+                    lageVor[key] = (su + q, n + 1);
+                }
+                var st = ar[(int)Mesh.ArrayType.Bones].VariantType == Variant.Type.Nil ? 4 : ((int[])ar[(int)Mesh.ArrayType.Bones]).Length / p.Length;
+                stJe[k] = st;
+                if (ar[(int)Mesh.ArrayType.Bones].VariantType == Variant.Type.Nil) { continue; }
+                // Fund der vollen Figurpruefung 14.12.: in Bewegung kamen die Zacken wieder, weil die Ecken der Zickzack-Kante abwechselnd
+                // den Knochen-Gewichten zweier Ringe folgen. Gewichte jeder Saum-Ecke = Mittel (1/4, 1/2, 1/4) mit ihren Nachbarn im Saum,
+                // nur an Ecken, die das Glaetten bewegt hat (Fund Hilfs-Thread: an jeder Saum-Ecke riss das Buendchen in der Haltung auf).
+                var bo = (int[])ar[(int)Mesh.ArrayType.Bones];
+                var we = (float[])ar[(int)Mesh.ArrayType.Weights];
+                foreach (var schleife in schleifen)
+                {
+                    var n = schleife.Count;
+                    for (var i = 0; i < n; i++)
+                    {
+                        if (neuLage[schleife[i]].DistanceTo(p[schleife[i]]) <= 1e-6f) { continue; }
+                        var key = Schluessel(p[schleife[i]]);
+                        var su = gewVor.TryGetValue(key, out var d0) ? d0 : gewVor[key] = [];
+                        gewAnzahl[key] = gewAnzahl.GetValueOrDefault(key) + 1;
+                        foreach (var (v, f) in new[] { (schleife[(i + n - 1) % n], 0.25f), (schleife[i], 0.5f), (schleife[(i + 1) % n], 0.25f) })
+                        {
+                            for (var j = 0; j < st; j++)
+                            {
+                                var g0 = we[(v * st) + j];
+                                if (g0 > 0f) { su[bo[(v * st) + j]] = su.GetValueOrDefault(bo[(v * st) + j]) + (g0 * f); }
+                            }
+                        }
+                    }
+                }
+            }
             var neu = new ArrayMesh();
             var bewegt = 0;
             var gewichte = 0;
@@ -350,65 +417,32 @@ public sealed class FigurBau
             {
                 var ar = m.Mesh.SurfaceGetArrays(k);
                 var p = (Vector3[])ar[(int)Mesh.ArrayType.Vertex];
-                var idx = (int[])ar[(int)Mesh.ArrayType.Index];
-                var (schleifen, w) = FigurSaum.Schleifen(p, idx);
-                var neuLage = new Dictionary<int, Vector3>();
-                foreach (var schleife in schleifen)
-                {
-                    var lage = schleife.Select(q => p[q]).ToArray();
-                    var glatt = FigurSaum.Glaetten(lage);
-                    for (var i = 0; i < schleife.Count; i++) { neuLage[schleife[i]] = glatt[i]; }
-                }
-                var lageVorher = (Vector3[])p.Clone();
+                var st = stJe[k];
+                var mitGewicht = ar[(int)Mesh.ArrayType.Bones].VariantType != Variant.Type.Nil;
+                var bo = mitGewicht ? (int[])ar[(int)Mesh.ArrayType.Bones] : [];
+                var we = mitGewicht ? (float[])ar[(int)Mesh.ArrayType.Weights] : [];
                 for (var i = 0; i < p.Length; i++)
                 {
-                    if (neuLage.TryGetValue(w[i], out var q) && q.DistanceTo(p[i]) > 1e-6f) { p[i] = q; bewegt++; }
-                }
-                ar[(int)Mesh.ArrayType.Vertex] = p;
-                var st = ar[(int)Mesh.ArrayType.Bones].VariantType == Variant.Type.Nil ? 4 : ((int[])ar[(int)Mesh.ArrayType.Bones]).Length / p.Length;
-                if (ar[(int)Mesh.ArrayType.Bones].VariantType != Variant.Type.Nil)
-                {
-                    // Fund der vollen Figurpruefung 14.12.: in Bewegung kamen die Zacken wieder, weil die Ecken der Zickzack-Kante abwechselnd
-                    // den Knochen-Gewichten zweier Ringe folgen. Gewichte jeder Saum-Ecke = Mittel (1/4, 1/2, 1/4) mit ihren Nachbarn im Saum.
-                    var bo = (int[])ar[(int)Mesh.ArrayType.Bones];
-                    var we = (float[])ar[(int)Mesh.ArrayType.Weights];
-                    var neuGew = new Dictionary<int, KeyValuePair<int, float>[]>();
-                    // nur Ecken, die das Glaetten bewegt hat (Zacken und ihre Nachbarn): Fund 14.12. (Hilfs-Thread, Foto hand_aussen):
-                    // mit Mitteln an JEDER Saum-Ecke riss das Aermelbuendchen Mann Alltag in der Haltung auf (Loecher, abstehende Zacken)
-                    var bewegtRep = new HashSet<int>();
-                    for (var i = 0; i < p.Length; i++) { if (neuLage.TryGetValue(w[i], out var q0) && q0.DistanceTo(lageVorher[i]) > 1e-6f) { bewegtRep.Add(w[i]); } }
-                    foreach (var schleife in schleifen)
+                    var key = Schluessel(p[i]);
+                    if (mitGewicht && gewVor.TryGetValue(key, out var gw) && gw.Count > 0)
                     {
-                        var n = schleife.Count;
-                        for (var i = 0; i < n; i++)
-                        {
-                            if (!bewegtRep.Contains(schleife[i])) { continue; }
-                            var su = new Dictionary<int, float>();
-                            foreach (var (v, f) in new[] { (schleife[(i + n - 1) % n], 0.25f), (schleife[i], 0.5f), (schleife[(i + 1) % n], 0.25f) })
-                            {
-                                for (var j = 0; j < st; j++)
-                                {
-                                    var g0 = we[(v * st) + j];
-                                    if (g0 > 0f) { su[bo[(v * st) + j]] = su.GetValueOrDefault(bo[(v * st) + j]) + (g0 * f); }
-                                }
-                            }
-                            neuGew[schleife[i]] = [.. su.OrderByDescending(x => x.Value).ThenBy(x => x.Key).Take(st)];
-                        }
-                    }
-                    for (var i = 0; i < p.Length; i++)
-                    {
-                        if (!neuGew.TryGetValue(w[i], out var gw) || gw.Length == 0) { continue; }
-                        var ws = gw.Sum(x => x.Value);
+                        var oben = gw.OrderByDescending(x => x.Value).ThenBy(x => x.Key).Take(st).ToArray();
+                        var ws = oben.Sum(x => x.Value);
                         for (var j = 0; j < st; j++)
                         {
-                            bo[(i * st) + j] = j < gw.Length ? gw[j].Key : 0;
-                            we[(i * st) + j] = j < gw.Length ? gw[j].Value / ws : 0f;
+                            bo[(i * st) + j] = j < oben.Length ? oben[j].Key : 0;
+                            we[(i * st) + j] = j < oben.Length ? oben[j].Value / ws : 0f;
                         }
                         gewichte++;
                     }
-                    ar[(int)Mesh.ArrayType.Bones] = bo;
-                    ar[(int)Mesh.ArrayType.Weights] = we;
+                    if (lageVor.TryGetValue(key, out var lv))
+                    {
+                        var q = lv.Summe / lv.Anzahl;
+                        if (q.DistanceTo(p[i]) > 1e-6f) { p[i] = q; bewegt++; }
+                    }
                 }
+                ar[(int)Mesh.ArrayType.Vertex] = p;
+                if (mitGewicht) { ar[(int)Mesh.ArrayType.Bones] = bo; ar[(int)Mesh.ArrayType.Weights] = we; }
                 neu.AddSurfaceFromArrays(Mesh.PrimitiveType.Triangles, ar, null, null, FigurNetz.Format(m.Mesh, k, st));
                 neu.SurfaceSetMaterial(k, m.GetActiveMaterial(k));
             }
@@ -424,7 +458,88 @@ public sealed class FigurBau
     /// schwingt vor, der Saum bleibt zurueck; Fund volle Figurpruefung 14.12.).</summary>
     public const float RadlerRand = 0.10f;
 
-    private void InnenVerdeckt(List<MeshInstance3D> outfit, string kleidung)
+    /// <summary>Hoechstens so viele Dreiecke hat ein Inselchen, das nach dem Schnitt verdeckter Teile mit weg kommt.</summary>
+    public const int InselDreiecke = 4;
+
+    /// <summary>Entfernt aus <paramref name="behalten"/> kleine Inseln (zusammenhaengend ueber Kanten, nach Lage verschweisst), die in
+    /// der Quelle <paramref name="quelle"/> Nachbarn hatten, die jetzt alle fehlen. Gibt die Zahl entfernter Dreiecke zurueck.</summary>
+    private static int InselnWeg(Vector3[] p, int[] quelle, List<int> behalten)
+    {
+        var rep = new Dictionary<(long, long, long), int>();
+        var w = new int[p.Length];
+        for (var i = 0; i < p.Length; i++)
+        {
+            var key = ((long)Math.Round(p[i].X / 0.0002f), (long)Math.Round(p[i].Y / 0.0002f), (long)Math.Round(p[i].Z / 0.0002f));
+            if (!rep.TryGetValue(key, out var r)) { r = i; rep[key] = i; }
+            w[i] = r;
+        }
+        static (int, int) K(int a, int b) => a < b ? (a, b) : (b, a);
+        var kantenQuelle = new Dictionary<(int, int), int>();
+        for (var t = 0; t + 2 < quelle.Length; t += 3)
+        {
+            for (var e = 0; e < 3; e++) { var k = K(w[quelle[t + e]], w[quelle[t + ((e + 1) % 3)]]); kantenQuelle[k] = kantenQuelle.GetValueOrDefault(k) + 1; }
+        }
+        var n = behalten.Count / 3;
+        var jeKante = new Dictionary<(int, int), List<int>>();
+        for (var t = 0; t < n; t++)
+        {
+            for (var e = 0; e < 3; e++)
+            {
+                var k = K(w[behalten[(3 * t) + e]], w[behalten[(3 * t) + ((e + 1) % 3)]]);
+                (jeKante.TryGetValue(k, out var l) ? l : jeKante[k] = []).Add(t);
+            }
+        }
+        var teil = new int[n];
+        Array.Fill(teil, -1);
+        var weg = new HashSet<int>();
+        for (var s0 = 0; s0 < n; s0++)
+        {
+            if (teil[s0] >= 0) { continue; }
+            var gruppe = new List<int> { s0 };
+            teil[s0] = s0;
+            for (var g = 0; g < gruppe.Count && gruppe.Count <= InselDreiecke; g++)
+            {
+                var t = gruppe[g];
+                for (var e = 0; e < 3; e++)
+                {
+                    foreach (var u in jeKante[K(w[behalten[(3 * t) + e]], w[behalten[(3 * t) + ((e + 1) % 3)]])])
+                    {
+                        if (teil[u] < 0) { teil[u] = s0; gruppe.Add(u); }
+                    }
+                }
+            }
+            if (gruppe.Count > InselDreiecke) { continue; }
+            // Rand der Insel jetzt; in der Quelle war mindestens eine dieser Kanten innen (zwei Dreiecke) -> Nachbar wurde geschnitten
+            var warVerbunden = gruppe.Any(t => Enumerable.Range(0, 3).Any(e =>
+            {
+                var k = K(w[behalten[(3 * t) + e]], w[behalten[(3 * t) + ((e + 1) % 3)]]);
+                return jeKante[k].Count == 1 && kantenQuelle.GetValueOrDefault(k) >= 2;
+            }));
+            if (warVerbunden) { weg.UnionWith(gruppe); }
+        }
+        if (weg.Count == 0) { return 0; }
+        var neu = new List<int>();
+        for (var t = 0; t < n; t++) { if (!weg.Contains(t)) { neu.AddRange([behalten[3 * t], behalten[(3 * t) + 1], behalten[(3 * t) + 2]]); } }
+        behalten.Clear();
+        behalten.AddRange(neu);
+        return weg.Count;
+    }
+
+    /// <summary>Halsansatz (Knochen neck_01) im Raum der Kleidungsnetze: Umkehrung der Bindung des Knochens (das Skelett kann anders
+    /// skaliert sein als die Netze).</summary>
+    private static Vector3 NackenImNetz(Skeleton3D sk, List<MeshInstance3D> outfit)
+    {
+        foreach (var m in outfit.Where(x => x.Skin is not null))
+        {
+            for (var i = 0; i < m.Skin.GetBindCount(); i++)
+            {
+                if (FigurNetz.KnochenName(sk, m.Skin, i) == "neck_01") { return m.Skin.GetBindPose(i).AffineInverse().Origin; }
+            }
+        }
+        throw new InvalidOperationException("neck_01 in keiner Bindung der Kleidung");
+    }
+
+    private void InnenVerdeckt(List<MeshInstance3D> outfit, string kleidung, Vector3 nacken)
     {
         var aussen = new List<(Vector3 A, Vector3 B, Vector3 C, Aabb Box)>();
         foreach (var m in outfit)
@@ -454,11 +569,26 @@ public sealed class FigurBau
             }
             return false;
         }
+        float Abstand(Vector3 o, Vector3 d, float weit)
+        {
+            var ziel = new Aabb(o, Vector3.Zero).Expand(o + (d * weit)).Grow(0.001f);
+            var best = float.MaxValue;
+            foreach (var (a, b, c, box) in aussen)
+            {
+                if (!box.Intersects(ziel)) { continue; }
+                var t = Treffer(o, d, a, b, c);
+                if (t > 0.0002f && t < weit && t < best) { best = t; }
+            }
+            return best;
+        }
         foreach (var m in outfit)
         {
             var neu = new ArrayMesh();
             var weg = 0;
             var alle = 0;
+            var zurueckGeholt = 0;
+            var inselWeg = 0;
+            var geschoben = 0;
             for (var k = 0; k < m.Mesh.GetSurfaceCount(); k++)
             {
                 var ar = m.Mesh.SurfaceGetArrays(k);
@@ -513,6 +643,38 @@ public sealed class FigurBau
                         weg0 += n.Dot(r) > 0f ? 1 : -1;
                     }
                     var aussenZeichen = weg0 >= 0 ? 1f : -1f;
+                    if (kleidung == "alltag")
+                    {
+                        // Fund 14.12. (Pruefung Oberteil frau alltag rot, Weisung P12-934: "Fremde Farbe im Oberteil Alltag" weiter beheben):
+                        // der Bund der Jeans liegt hinten und seitlich bis AlltagSchieben AUSSEN vor dem Pullover-Saum; wo der Saum Kerben
+                        // hat, sieht man dort die Jeans im Pullover. Solche Ecken (nicht schon verdeckt, Pullover knapp innen) gehen
+                        // AlltagHinter hinter den Pullover; gleiche Lage = gleiche Verschiebung (Naehte der UV bleiben zu)
+                        var schub = new Dictionary<(long, long, long), Vector3>();
+                        for (var v = 0; v < p.Length; v++)
+                        {
+                            if (p[v].Y <= AlltagDurchAb || schub.ContainsKey(Lage(p[v]))) { continue; }
+                            var n = nach.GetValueOrDefault(Lage(p[v]));
+                            if (n.LengthSquared() < 1e-14f) { continue; }
+                            var d = n.Normalized() * aussenZeichen;
+                            if (Verdeckt(p[v], d)) { continue; }
+                            var t = Abstand(p[v], -d, AlltagSchieben);
+                            if (t < AlltagSchieben) { schub[Lage(p[v])] = -d * (t + AlltagHinter); }
+                        }
+                        for (var v = 0; v < p.Length; v++)
+                        {
+                            if (schub.TryGetValue(Lage(p[v]), out var s)) { p[v] += s; geschoben++; }
+                        }
+                        ar[(int)Mesh.ArrayType.Vertex] = p;
+                        if (schub.Count > 0)
+                        {
+                            nach.Clear();
+                            for (var i = 0; i + 2 < idx.Length; i += 3)
+                            {
+                                var n = (p[idx[i + 1]] - p[idx[i]]).Cross(p[idx[i + 2]] - p[idx[i]]);
+                                for (var j = 0; j < 3; j++) { nach[Lage(p[idx[i + j]])] = nach.GetValueOrDefault(Lage(p[idx[i + j]])) + n; }
+                            }
+                        }
+                    }
                     var verdeckt = new bool[p.Length];
                     for (var v = 0; v < p.Length; v++)
                     {
@@ -525,6 +687,7 @@ public sealed class FigurBau
                             || (kleidung == "alltag" && p[v].Y > AlltagDurchAb && Verdeckt(p[v], -n.Normalized() * aussenZeichen, AlltagDurch));
                     }
                     var behalten = new List<int>();
+                    var geschnitten = new List<(int, int, int)>();
                     for (var i = 0; i + 2 < idx.Length; i += 3)
                     {
                         alle++;
@@ -533,11 +696,69 @@ public sealed class FigurBau
                         var nm = (p[b] - p[a]).Cross(p[c] - p[a]);
                         var mitteVerdeckt = nm.LengthSquared() > 1e-14f && (Verdeckt(mitte, nm.Normalized() * aussenZeichen)
                             || (kleidung == "alltag" && mitte.Y > AlltagDurchAb && Verdeckt(mitte, -nm.Normalized() * aussenZeichen, AlltagDurch)));
-                        if (verdeckt[a] && verdeckt[b] && verdeckt[c] && mitteVerdeckt) { weg++; continue; }
+                        // Fund 14.12. (Pruefung Nacken mann anzug rot 7 von 1359, A 1.63.0 0): unter dem Kragen des Sakkos fehlte beim
+                        // Joggen das Hemd (geschnitten) und darunter die Haut; man sah unten am Nacken hindurch. Am Hals (NackenFrei um den
+                        // Halsansatz) und ueber der Schulterlinie (SchulterFrei unter dem Halsansatz; dort deckte in A 1.63.0 das Hemd
+                        // hinten die Strahlen beim Joggen) bleibt die Unterschicht ganz wie in A 1.63.0.
+                        // Nur Anzug: beim Hemd unter Jacke und Unterhemd unter Hemd (Lauf 14.12. 23:00 MEZ) stach die behaltene Unterschicht
+                        // am Hals durch (Oberteil mann hemd 11, jacke 46 Bilder rot); dort schneidet der Schnitt wie vorher.
+                        var amHals = kleidung == "anzug" && (mitte.DistanceTo(nacken) < NackenFrei || mitte.Y > nacken.Y - SchulterFrei);
+                        if (verdeckt[a] && verdeckt[b] && verdeckt[c] && mitteVerdeckt && !amHals) { weg++; geschnitten.Add((a, b, c)); continue; }
                         behalten.Add(a);
                         behalten.Add(b);
                         behalten.Add(c);
                     }
+                    // Fund volle Figurpruefung 14.12. (Durchblick rot: mann alltag/anzug/hemd/jacke, frau hosenanzug, je 1-Dreieck-Loecher):
+                    // wo der Schnitt nur einzelne Dreiecke mitten in der Unterschicht nahm, blieb ein kleines Loch (Randschleife bis
+                    // FigurNetz.LochEcken). Solche Dreiecke kommen zurueck, bis der Schnitt kein neues kleines Loch mehr macht; Loecher
+                    // der Quelle bleiben, wie sie sind (zurueck kommen nur geschnittene Dreiecke).
+                    string Zeichen(int[] l) => string.Join(";", l.Select(q => $"{Math.Round(p[q].X * 5000)},{Math.Round(p[q].Y * 5000)},{Math.Round(p[q].Z * 5000)}").Order());
+                    var vorher = FigurNetz.Loecher(p, idx).Select(Zeichen).ToHashSet();
+                    for (var runde = 0; runde < 8; runde++)
+                    {
+                        var loecher = FigurNetz.Loecher(p, [.. behalten]).Where(l => !vorher.Contains(Zeichen(l))).ToList();
+                        if (loecher.Count == 0 || geschnitten.Count == 0) { break; }
+                        var zurueck = new List<(int, int, int)>();
+                        foreach (var l in loecher)
+                        {
+                            var box = new Aabb(p[l[0]], Vector3.Zero);
+                            foreach (var q in l) { box = box.Expand(p[q]); }
+                            box = box.Grow(0.001f);
+                            zurueck.AddRange(geschnitten.Where(t => box.HasPoint((p[t.Item1] + p[t.Item2] + p[t.Item3]) / 3f)));
+                        }
+                        if (zurueck.Count == 0) { break; }
+                        foreach (var t in zurueck.Distinct())
+                        {
+                            geschnitten.Remove(t);
+                            behalten.AddRange([t.Item1, t.Item2, t.Item3]);
+                            weg--;
+                            zurueckGeholt++;
+                        }
+                    }
+                    // Fund 14.12. (Durchblick rot: Anzug-Hemd 12, Hosenanzug-Top 6, Alltag-Hose 2): mitten im geschnittenen Bereich blieben
+                    // einzelne Dreiecke stehen (eine Ecke knapp nicht verdeckt). Ein solches Inselchen hat ringsum nur Rand und zaehlt in
+                    // der Pruefung wie ein Loch. Inseln aus hoechstens InselDreiecke Dreiecken, deren Nachbarn in der Quelle alle
+                    // geschnitten sind, liegen selbst im Verdeckten und kommen mit weg (Inseln der Quelle bleiben).
+                    var iw = InselnWeg(p, idx, behalten);
+                    // Lauf 14.12. 23:00 MEZ (Durchblick alltag: Loch im Hosenbund, 3 und 7 Ecken): bleibt nach dem Inselschnitt ein neues
+                    // kleines Loch (z. B. eine Insel hing nur ueber eine Ecke an der Hose), kommen die geschnittenen Dreiecke zurueck, die
+                    // eine Ecke mit dem Loch teilen, bis kein neues Loch mehr bleibt (hoechstens 8 Runden)
+                    for (var runde = 0; runde < 8; runde++)
+                    {
+                        var neue = FigurNetz.Loecher(p, [.. behalten]).Where(l => !vorher.Contains(Zeichen(l))).ToList();
+                        if (neue.Count == 0) { break; }
+                        var ecken = neue.SelectMany(l => l).Select(q => Lage(p[q])).ToHashSet();
+                        var zurueck = geschnitten.Where(t => ecken.Contains(Lage(p[t.Item1])) || ecken.Contains(Lage(p[t.Item2])) || ecken.Contains(Lage(p[t.Item3]))).ToList();
+                        if (zurueck.Count == 0) { break; }
+                        foreach (var t in zurueck)
+                        {
+                            geschnitten.Remove(t);
+                            behalten.AddRange([t.Item1, t.Item2, t.Item3]);
+                            weg--;
+                            zurueckGeholt++;
+                        }
+                    }
+                    inselWeg += iw;
                     ar[(int)Mesh.ArrayType.Index] = behalten.ToArray();
                 }
                 var st = ar[(int)Mesh.ArrayType.Bones].VariantType == Variant.Type.Nil ? 4 : ((int[])ar[(int)Mesh.ArrayType.Bones]).Length / p.Length;
@@ -546,8 +767,9 @@ public sealed class FigurBau
             }
             if (alle > 0)
             {
-                Melde($"  innen verdeckt {kleidung} {m.Name}: dreiecke {alle}, weg {weg}");
-                if (weg > 0) { neu.ResourceName = m.Mesh.ResourceName; m.Mesh = neu; }
+                Melde(string.Create(CultureInfo.InvariantCulture, $"  innen verdeckt {kleidung} halsansatz ({nacken.X:0.000},{nacken.Y:0.000},{nacken.Z:0.000})"));
+                Melde($"  innen verdeckt {kleidung} {m.Name}: dreiecke {alle}, weg {weg}, gegen kleine Loecher zurueck {zurueckGeholt}, inseln weg {inselWeg}, hinter den Pullover {geschoben}");
+                if (weg > 0 || geschoben > 0) { neu.ResourceName = m.Mesh.ResourceName; m.Mesh = neu; }
             }
         }
     }

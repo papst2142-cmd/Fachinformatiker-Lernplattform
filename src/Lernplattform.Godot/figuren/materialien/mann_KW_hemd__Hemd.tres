@@ -5,5 +5,6 @@
 [resource]
 resource_name = "mann_KW_hemd__Hemd"
 cull_mode = 2
+albedo_color = Color(1.0448599, 1.0448599, 1.0448599, 1)
 albedo_texture = ExtResource("1")
 roughness = 0.9
