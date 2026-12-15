@@ -217,6 +217,7 @@ public sealed class FigurBau
                 (haut, sichtbar, jeGruppe) = (hn, ["kw"], hb);
             }
             else { (haut, sichtbar, jeGruppe) = HautSchnitt(sk, koerper, outfit, bed); }
+            if (Fuellen) { haut = UnterarmFuellen(sk, haut, koerper.Skin, outfit, kleidung); }
             haut = ArmBewegt(s, sk, haut, koerper.Skin, outfit, kleidung);
             NahtMelden(naht, outfit, k, kleidung, "arm");
             LoecherSchliessen(outfit, haut, kleidung);
@@ -229,6 +230,10 @@ public sealed class FigurBau
                 // (Saum-Zacken bis 17 mm); er wird wie jeder Saum geglaettet
                 SaumGlaetten(outfit, kleidung);
                 NahtMelden(naht, outfit, k, kleidung, "saum-2");
+                // A 1.65.0 (Weisung P12-940 Punkt 1): seit der ganze Unterarm unter dem Aermel bleibt, verschieben Innen-Schnitt und
+                // zweites Saum-Glaetten den Aermel ueber ihm (Pruefung Durchstich Arm Mann Anzug: 5 Bilder bis 4,4 mm); die Haut folgt
+                // dem fertigen Aermel noch einmal (meist eine Runde ohne Rest)
+                haut = ArmBewegt(s, sk, haut, koerper.Skin, outfit, kleidung);
             }
             {
                 // Pruefung Gesaess (FigurGesaess.Pruefen, Zeile "gesaess" liest FigurHueftePruefung); Gegenprobe: Gewichte der Quelle (je Koerper
@@ -991,8 +996,10 @@ public sealed class FigurBau
         return e2.Dot(qv) * inv;
     }
 
-    /// <summary>So weit reicht die Haut des Unterarms in den Aermel (P12-885: 6 cm, vorher 2 cm).</summary>
-    public const float Aermeltiefe = 0.06f;
+    /// <summary>So weit reicht die Haut des Unterarms in den Aermel (P12-885: 6 cm, vorher 2 cm). A 1.65.0 (Weisung P12-940 Punkt 1,
+    /// Pruefszene "Aermel hohl"): der ganze Unterarm bis zum Ellbogen bleibt unter dem Aermel. Mit 6 cm sah man beim Joggen (Arm
+    /// angewinkelt, Blick in die Aermeloeffnung) hinter der Hand in einen leeren Aermel bis zum Ellbogen (seit A 1.63.0).</summary>
+    public const float Aermeltiefe = 1f;
 
     // ---------- Haut-Schnitt (P12-852 Hand/Unterarm automatisch, Kopf/Hals immer; P12-855 Kopfhaut unter Kopfbedeckung) ----------
     private static (ArrayMesh Netz, string[] Sichtbar, string JeGruppe) HautSchnitt(Skeleton3D sk, MeshInstance3D m, List<MeshInstance3D> outfit, List<MeshInstance3D> haube)
@@ -1200,6 +1207,86 @@ public sealed class FigurBau
         }
         GD.Print($"FIGURBAU   haut unter aermel nach innen gezogen: {gezogen}, gewichte vom aermel: {gewichte}");
         return (neu, sichtbar.ToArray(), string.Join(" ", jeGr.Select(x => $"{x.Key}={x.Value}")));
+    }
+
+    // ---------- Aermel innen geschlossen (A 1.65.0, Weisung P12-940 Punkt 1, Pruefszene "Aermel hohl") ----------
+    // Seit A 1.63.0 sah man beim Joggen (Arm angewinkelt, Blick in die Aermeloeffnung) hinter der Hand in einen leeren Aermel: der
+    // Unterarm unter dem Aermel war bis auf 6 cm weggeschnitten, und auch mit ganzem Unterarm (Aermeltiefe) blieb zwischen dem weiten
+    // Aermel (Mann bis 4,2 cm Abstand) und dem Arm ein tiefer Spalt. Die Haut des Unterarms unter dem Aermel wird deshalb radial bis
+    // HautUnterAermel innerhalb des Stoffs nach aussen gezogen (Strahl von der Haut-Ecke weg von der Unterarm-Achse, naechster Stoff in
+    // Ruhe); erst ab FuellenAb hinter dem Buendchen, bis FuellenVoll gleitend (am Buendchen bleibt das Handgelenk, wie es ist). Man
+    // sieht in den Aermel und dort den Arm, keinen hohlen Schlauch. Wo der Arm in Bewegung den Aermel trifft, zieht ArmBewegt ihn zurueck.
+
+    /// <summary>Versuch (B2VFUELLEN=an, nur lokal): im Teilbau Mann Alltag/Jacke, Frau Alltag nur Jacke gruen, Alltag weiter rot und
+    /// neue Hautflecken durch den Pullover in Bewegung; die Entscheidung ueber den Weg (Fuellen, Buendchen enger, Abschluss im Aermel)
+    /// steht aus, darum aus.</summary>
+    private static readonly bool Fuellen = System.Environment.GetEnvironmentVariable("B2VFUELLEN") == "an";
+
+    /// <summary>Ab so weit (m) hinter dem Buendchen (Richtung Ellbogen) wird der Unterarm zum Aermel hin gefuellt.</summary>
+    public const float FuellenAb = 0.01f;
+
+    /// <summary>Bis so weit (m) hinter FuellenAb gleitend, dahinter ganz (bis HautUnterAermel innerhalb des Stoffs).</summary>
+    public const float FuellenVoll = 0.02f;
+
+    /// <summary>So weit (m) sucht der Strahl von der Haut-Ecke nach dem Aermel.</summary>
+    public const float FuellenSuche = 0.08f;
+
+    private ArrayMesh UnterarmFuellen(Skeleton3D sk, ArrayMesh haut, Skin skin, List<MeshInstance3D> outfit, string kleidung)
+    {
+        var stoff = new FigurHautKw.Stoff(sk, outfit);
+        var stoffRuhe = outfit.SelectMany(o => FigurNetz.HautVon(sk, o, null)).Select(x => (H: x, P: FigurNetz.Gehaeutet(sk, x, sk.GetBoneGlobalRest))).ToList();
+        var achse = new Dictionary<string, (Vector3 A, Vector3 D, float Buendchen)>();
+        foreach (var seite in new[] { "l", "r" })
+        {
+            var e = sk.GetBoneGlobalRest(sk.FindBone($"lowerarm_{seite}")).Origin;
+            var d = (sk.GetBoneGlobalRest(sk.FindBone($"hand_{seite}")).Origin - e).Normalized();
+            var ts = new List<float>();
+            foreach (var (h, p) in stoffRuhe)
+            {
+                foreach (var v in h.Punkte)
+                {
+                    var bn = sk.GetBoneName(h.Knochen[h.Bo[(v * h.St) + FigurNetz.Staerkster(h, v)]]);
+                    if (FigurNetz.Gruppe(bn) == "unterarm" && bn.EndsWith("_" + seite, StringComparison.Ordinal)) { ts.Add((p[v] - e).Dot(d)); }
+                }
+            }
+            if (ts.Count < 20) { continue; }
+            ts.Sort();
+            achse[seite] = (e, d, ts[(int)Math.Floor((ts.Count - 1) * 0.98)]);
+        }
+        var hs = FigurNetz.HautVon(sk, haut, skin, null);
+        var neu = new ArrayMesh();
+        var gefuellt = 0;
+        var maxMm = 0f;
+        for (var k = 0; k < haut.GetSurfaceCount(); k++)
+        {
+            var ar = haut.SurfaceGetArrays(k);
+            var h = hs[k];
+            var vv = (Vector3[])ar[(int)Mesh.ArrayType.Vertex];
+            var g = FigurNetz.Gehaeutet(sk, h, sk.GetBoneGlobalRest);
+            var t = new Transform3D[h.Knochen.Length];
+            for (var j = 0; j < t.Length; j++) { t[j] = sk.GetBoneGlobalRest(h.Knochen[j]) * h.Bind[j]; }
+            foreach (var v in h.Punkte)
+            {
+                var bn = sk.GetBoneName(h.Knochen[h.Bo[(v * h.St) + FigurNetz.Staerkster(h, v)]]);
+                if (FigurNetz.Gruppe(bn) != "unterarm" || !achse.TryGetValue(bn.EndsWith("_l", StringComparison.Ordinal) ? "l" : "r", out var ax)) { continue; }
+                var tt = (g[v] - ax.A).Dot(ax.D);
+                var f = Mathf.Clamp((ax.Buendchen - FuellenAb - tt) / FuellenVoll, 0f, 1f);
+                if (f <= 0f) { continue; }
+                var rad = g[v] - ax.A - (ax.D * tt);
+                if (rad.Length() < 1e-4f) { continue; }
+                var r = rad.Normalized();
+                if (stoff.Treffer(g[v], r, FuellenSuche, out var abst) < 0 || abst <= HautUnterAermel) { continue; }
+                var weg = r * ((abst - HautUnterAermel) * f);
+                vv[v] += FigurNetz.Blend(t, h, v).Basis.Inverse() * weg;
+                gefuellt++;
+                maxMm = Math.Max(maxMm, weg.Length() * 1000f);
+            }
+            ar[(int)Mesh.ArrayType.Vertex] = vv;
+            neu.AddSurfaceFromArrays(Mesh.PrimitiveType.Triangles, ar, null, null, FigurNetz.Format(haut, k, h.St));
+            neu.SurfaceSetMaterial(k, haut.SurfaceGetMaterial(k));
+        }
+        Melde(string.Create(CultureInfo.InvariantCulture, $"  unterarm gefuellt {kleidung}: ecken {gefuellt}, hoechstens {maxMm:0.0} mm, buendchen {string.Join(" ", achse.Select(x => $"{x.Key}={x.Value.Buendchen * 100f:0.0} cm"))}"));
+        return neu;
     }
 
     /// <summary>P12-885: so weit liegt die Haut des Unterarms unter dem Aermel mindestens innerhalb der innersten Aermel-Ecke.</summary>

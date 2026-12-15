@@ -6,29 +6,29 @@
  "fertig": true,
  "figuren": {
   "bewegungen.glb": "d8d19acf100b753c617ddc623d6372bd36062f7cc5f8663f12142c0849d75134",
-  "frisur_frau_bart.glb": "9de7628e49cc2b68c66f40ddbe0562b50f6e0755480df2a9aa303f993f6270e2",
-  "frisur_frau_kurz.glb": "9cfc3e097053ed4b8d153b68d0cbe15a48603f1617cb0788cdbb257b0437fd2c",
+  "frisur_frau_bart.glb": "5d9795d14a0b2ee7b786aa132bdabab58cafabbd4febf4f9353b178e819bf77a",
+  "frisur_frau_kurz.glb": "0f905b7c7c04dce836e730e96e01c8d5a816ca15fa4be535085e107c004ef788",
   "frisur_frau_lang.glb": "41e0fa9ff8fd835a51550cb55d87f26adae3e8ee7ca3b6df0a46c47f2aeebb2d",
   "frisur_frau_zopf.glb": "7a54ca1a77f6788f4e7d00cb065ccb2d50d57b73b6e7c6bf2b5b0063e9a78e3c",
   "frisur_mann_bart.glb": "38834658991b6cb7f4386f453f65659629195ba7cd669b33556ee2e4fd82d48a",
-  "frisur_mann_kurz.glb": "332d0bfb2a7f169ad3f04c876bec1d3c96769b7bf50a8b5b6cd31cb21eda08a3",
-  "frisur_mann_lang.glb": "650e7293bfd0fe1fe9e9f1bcf0a1bf67758f173ef07263ad0e2f331554932fc7",
+  "frisur_mann_kurz.glb": "1609af1ec852e81c90e367411c5f899387ac687c90c2e92893ddfce3e4e48405",
+  "frisur_mann_lang.glb": "978f74ebcd53d03b7e26c4e58f642c8d0d776aacb7c0d221b4815814537b43b6",
   "frisur_mann_zopf.glb": "0a4180dc63c47537865d72ad80d34e8d7393cfa6c734d2481e103688ef2d7c3c",
-  "kleidung_frau_alltag.glb": "13e65b778c796063ce9ec78fd0700633078af0184c93c019541a535a5ca3a14c",
-  "kleidung_frau_bluse_rock.glb": "832b4b19457303b4be90746e99e631b07791c02370ed1a35d461af3f17759fc5",
-  "kleidung_frau_hosenanzug.glb": "e39a1e33da2e079641c8feb720df753472f1ea50203a94ee2fce33392ce262ae",
-  "kleidung_frau_jacke.glb": "3701541a8369a18c6c257730eac7453e0a353362456610613d56e9d3aaa8bc29",
-  "kleidung_frau_kleid.glb": "49ea3d33d837ee1b22018f5606f90f34ebceee9d66b66a70b78edac600e1ce48",
-  "kleidung_frau_peasant.glb": "7f1ea30e1d497d8361f206c83a824cf627911754383d0cf684faad65c611e127",
-  "kleidung_frau_ranger.glb": "5d0fd2c42fb7aad3fc10df4a383989bc020e0516699c67bf25e6bea78ac76699",
-  "kleidung_mann_alltag.glb": "b0826f64d79eb915824a66cc878a30bbbcb47e73bb553cc931ba9f86685194d9",
-  "kleidung_mann_anzug.glb": "3dfd513c459ab357d70b22a25fc7b1606388ba96e72bc1c96b27ba45c2bf3581",
-  "kleidung_mann_hemd.glb": "3dfa11a64aef92cbc9648479cf05ac687c32cc7dbeab28ff65459be18feb52fa",
-  "kleidung_mann_jacke.glb": "d3ed6eebaf4126a7d8e8356aec2a7f4d2b35c4e727ed8d55b60c0677efa14aab",
-  "kleidung_mann_peasant.glb": "1598dee9a1259f2769822ba7dca192a4d637065f31bbdaf241c0d393cf04eaa9",
-  "kleidung_mann_ranger.glb": "b4737ebb00d63bce5f1db7f268df3bddd7d5c1d5940e9b24fb01d5f53357a3a0",
-  "koerper_frau.glb": "40790ec8f9fdde81624aa873b0481ecf31b15b3643992e88cee07238ff8d01a7",
-  "koerper_mann.glb": "99d0bda899343eeb1a2bd1dac33e07757d220cfe1d53c7b4d521ca8b6add14e6"
+  "kleidung_frau_alltag.glb": "6137d23c753fc929bdd8891f4ed1be6b26612b427a7f84f6d2fcbe735f8529ea",
+  "kleidung_frau_bluse_rock.glb": "bef09b0a9efd21812782e2e74cd9e3e682ead3383aba7602a0c4014fb74bf338",
+  "kleidung_frau_hosenanzug.glb": "f5a8349bd9c5b7e4a090a07e9661d3b475e4cd510d9123d34cdc4f70ff0980a2",
+  "kleidung_frau_jacke.glb": "40aa4f975ba73982161d9b5ef09895487d9e93110d3f2fcc3e36238499e9dacc",
+  "kleidung_frau_kleid.glb": "50e71987510ebd5bf8d18683c1092344484a47cf1f6bd09dc97f325ab120f5b6",
+  "kleidung_frau_peasant.glb": "f7ce55fbd97a77d1fcb611573ecc0320542f75dd06d71f1755dcaac454424456",
+  "kleidung_frau_ranger.glb": "449f1e4fd6244f75234aa1c462331b004c56168aebc0b2984b640065a3e84cfc",
+  "kleidung_mann_alltag.glb": "957e1570c2dd2d46a0594c42c1514da2ebf0775eb47c507bccfacb67e10cb4eb",
+  "kleidung_mann_anzug.glb": "7b4d2e615c93d2914ff8bc9f166d10e8632d74a281ed7830906824e07d679e57",
+  "kleidung_mann_hemd.glb": "4d5c018014aa86a6d5916f9d57d75348e80762384aafc765a554e10a9a1896d0",
+  "kleidung_mann_jacke.glb": "0bc24fba0364c4e8f91561c52c94e13da0b79b0d281a4d349bb705bfed431c4c",
+  "kleidung_mann_peasant.glb": "68e74d3f414b2fb7e9eddc66a27afe683466088b7f137b58eae395ac848fc440",
+  "kleidung_mann_ranger.glb": "6574475860feace24c29e25e5b06c300546138ecc640c6215315a30da8911bba",
+  "koerper_frau.glb": "bb4bd50ba169bb9114e725a999eae91265adb69df3b2100a9f52868ba1573877",
+  "koerper_mann.glb": "23233ceb880cfe60229af93befb2088c3f79cb46578438f7224898045cd30888"
  },
  "gegenproben": [
   {
@@ -42,7 +42,7 @@
     "Aermel hohl"
    ],
    "rot": 2,
-   "beispiel": "Innenseite des Stoffs tiefer als 30 mm hinter der Hand sichtbar (798 Bildpunkte, Hand 1664; Grenze 20 % der Hand): man sieht in einen leeren Aermel",
+   "beispiel": "Innenseite des Stoffs tiefer als 30 mm hinter der Hand sichtbar (798 Bildpunkte, Hand 1664; Grenze 10 % der Hand): man sieht in einen leeren Aermel",
    "ergebnis": "rot wie erwartet"
   },
   {
@@ -87,6 +87,21 @@
    "rot": 2,
    "beispiel": "Haut am Anschlag 56.2 % der Haut-Bildpunkte (Grenze 1 %), Haut #F5D0B5",
    "ergebnis": "rot wie erwartet"
+  },
+  {
+   "name": "haut_1cm",
+   "stand": "657b17e mit --figurprobe-gegenprobe haut",
+   "nachweis": "Weisung P12-940 Punkt 4: Haut des Kleids (mit Oberarm, Waden, Oberschenkeln) 1 cm dicker unter dem Outfit (Frau Alltag und Jacke) muss als Durchstich rot sein; sonst ist die Messung blind.",
+   "erwartet": [
+    "Durchstich"
+   ],
+   "arten": [
+    "Durchstich",
+    "Haut durch Stoff"
+   ],
+   "rot": 12,
+   "beispiel": "Haut fuss sichtbar (1158 Bildpunkte), unter alltag nicht erlaubt",
+   "ergebnis": "rot wie erwartet"
   }
  ],
  "grenzen": {
@@ -103,7 +118,7 @@
    0.6,
    10.0
   ],
-  "hohl_anteil": 0.2,
+  "hohl_anteil": 0.1,
   "hohl_tiefe_mm": 30.0,
   "referenz_klassen": 0.02,
   "referenz_farbe": 6
@@ -111,1581 +126,1298 @@
  "ergebnis": "rot",
  "rot_je_art": {
   "Hautton Anschlag": 14,
-  "Hautton": 46,
-  "Farbe": 95,
-  "Aermel hohl": 32,
-  "Loch": 57,
-  "Haut durch Stoff": 8,
-  "Durchstich": 2,
+  "Hautton": 49,
+  "Farbe": 35,
+  "Aermel hohl": 50,
+  "Loch": 51,
+  "Haut durch Stoff": 5,
   "Unterkleidung": 5,
-  "Referenz": 2
+  "Referenz": 5
  },
  "rot": [
   {
    "art": "Hautton Anschlag",
    "bild": "haut_mann_hell_kopf_b000",
-   "text": "Haut am Anschlag 51.1 % der Haut-Bildpunkte (Grenze 1 %), Haut #F5D0B5",
+   "text": "Haut am Anschlag 48.0 % der Haut-Bildpunkte (Grenze 1 %), Haut #F5D0B5",
    "pruefbild": "001_Hautton_Anschlag_haut_mann_hell_kopf_b000.png"
+  },
+  {
+   "art": "Hautton",
+   "bild": "haut_mann_hell_kopf_b000",
+   "text": "Gesicht #FFCEB1 statt Farbton von #F5D0B5: Gruen/Rot -0.041, Blau/Rot -0.045 (Grenze +-0.04)",
+   "pruefbild": "002_Hautton_haut_mann_hell_kopf_b000.png"
   },
   {
    "art": "Hautton Anschlag",
    "bild": "haut_mann_hell_kopf_b030",
-   "text": "Haut am Anschlag 61.9 % der Haut-Bildpunkte (Grenze 1 %), Haut #F5D0B5",
-   "pruefbild": "002_Hautton_Anschlag_haut_mann_hell_kopf_b030.png"
+   "text": "Haut am Anschlag 60.3 % der Haut-Bildpunkte (Grenze 1 %), Haut #F5D0B5",
+   "pruefbild": "003_Hautton_Anschlag_haut_mann_hell_kopf_b030.png"
+  },
+  {
+   "art": "Hautton",
+   "bild": "haut_mann_hell_kopf_b030",
+   "text": "Gesicht #FFCFB1 statt Farbton von #F5D0B5: Gruen/Rot -0.037, Blau/Rot -0.045 (Grenze +-0.04)",
+   "pruefbild": "004_Hautton_haut_mann_hell_kopf_b030.png"
   },
   {
    "art": "Hautton",
    "bild": "haut_mann_hell_kopf_b030",
    "text": "Hals #FECBB3 statt Farbton von #F5D0B5: Gruen/Rot -0.050, Blau/Rot -0.034 (Grenze +-0.04)",
-   "pruefbild": "003_Hautton_haut_mann_hell_kopf_b030.png"
+   "pruefbild": "005_Hautton_haut_mann_hell_kopf_b030.png"
   },
   {
    "art": "Hautton Anschlag",
    "bild": "haut_mann_hell_hand_b000",
    "text": "Haut am Anschlag 55.8 % der Haut-Bildpunkte (Grenze 1 %), Haut #F5D0B5",
-   "pruefbild": "004_Hautton_Anschlag_haut_mann_hell_hand_b000.png"
+   "pruefbild": "006_Hautton_Anschlag_haut_mann_hell_hand_b000.png"
   },
   {
    "art": "Hautton",
    "bild": "haut_mann_hell_hand_b000",
    "text": "Hand #FFE8CF statt Farbton von #F5D0B5: Gruen/Rot +0.061, Blau/Rot +0.073 (Grenze +-0.04)",
-   "pruefbild": "005_Hautton_haut_mann_hell_hand_b000.png"
+   "pruefbild": "007_Hautton_haut_mann_hell_hand_b000.png"
   },
   {
    "art": "Hautton Anschlag",
    "bild": "haut_mann_hell_hand_b270",
    "text": "Haut am Anschlag 8.1 % der Haut-Bildpunkte (Grenze 1 %), Haut #F5D0B5",
-   "pruefbild": "006_Hautton_Anschlag_haut_mann_hell_hand_b270.png"
+   "pruefbild": "008_Hautton_Anschlag_haut_mann_hell_hand_b270.png"
   },
   {
    "art": "Hautton",
    "bild": "haut_mann_hell_hand_b270",
    "text": "Hand #DCD3BC statt Farbton von #F5D0B5: Gruen/Rot +0.110, Blau/Rot +0.116 (Grenze +-0.04)",
-   "pruefbild": "007_Hautton_haut_mann_hell_hand_b270.png"
+   "pruefbild": "009_Hautton_haut_mann_hell_hand_b270.png"
   },
   {
    "art": "Hautton Anschlag",
    "bild": "haut_mann_hell_ganz_b000",
-   "text": "Haut am Anschlag 47.9 % der Haut-Bildpunkte (Grenze 1 %), Haut #F5D0B5",
-   "pruefbild": "008_Hautton_Anschlag_haut_mann_hell_ganz_b000.png"
+   "text": "Haut am Anschlag 46.5 % der Haut-Bildpunkte (Grenze 1 %), Haut #F5D0B5",
+   "pruefbild": "010_Hautton_Anschlag_haut_mann_hell_ganz_b000.png"
   },
   {
    "art": "Hautton",
    "bild": "haut_mann_hell_ganz_b000",
-   "text": "Gesicht #FFC9AF statt Farbton von #F5D0B5: Gruen/Rot -0.061, Blau/Rot -0.053 (Grenze +-0.04)",
-   "pruefbild": "009_Hautton_haut_mann_hell_ganz_b000.png"
+   "text": "Gesicht #F8C4AC statt Farbton von #F5D0B5: Gruen/Rot -0.059, Blau/Rot -0.045 (Grenze +-0.04)",
+   "pruefbild": "011_Hautton_haut_mann_hell_ganz_b000.png"
   },
   {
    "art": "Hautton",
    "bild": "haut_mann_hell_ganz_b000",
    "text": "Hals #E0B39D statt Farbton von #F5D0B5: Gruen/Rot -0.050, Blau/Rot -0.038 (Grenze +-0.04)",
-   "pruefbild": "010_Hautton_haut_mann_hell_ganz_b000.png"
+   "pruefbild": "012_Hautton_haut_mann_hell_ganz_b000.png"
   },
   {
    "art": "Hautton",
    "bild": "haut_mann_hell_ganz_b000",
    "text": "Hand #FFE7CF statt Farbton von #F5D0B5: Gruen/Rot +0.057, Blau/Rot +0.073 (Grenze +-0.04)",
-   "pruefbild": "011_Hautton_haut_mann_hell_ganz_b000.png"
+   "pruefbild": "013_Hautton_haut_mann_hell_ganz_b000.png"
   },
   {
    "art": "Hautton Anschlag",
    "bild": "haut_mann_mittel_kopf_b000",
-   "text": "Haut am Anschlag 20.0 % der Haut-Bildpunkte (Grenze 1 %), Haut #D9A47E",
-   "pruefbild": "012_Hautton_Anschlag_haut_mann_mittel_kopf_b000.png"
+   "text": "Haut am Anschlag 15.1 % der Haut-Bildpunkte (Grenze 1 %), Haut #D9A47E",
+   "pruefbild": "014_Hautton_Anschlag_haut_mann_mittel_kopf_b000.png"
   },
   {
    "art": "Hautton",
    "bild": "haut_mann_mittel_kopf_b000",
-   "text": "Gesicht #E9A67E statt Farbton von #D9A47E: Gruen/Rot -0.043, Blau/Rot -0.040 (Grenze +-0.04)",
-   "pruefbild": "013_Hautton_haut_mann_mittel_kopf_b000.png"
+   "text": "Gesicht #E6A27B statt Farbton von #D9A47E: Gruen/Rot -0.051, Blau/Rot -0.046 (Grenze +-0.04)",
+   "pruefbild": "015_Hautton_haut_mann_mittel_kopf_b000.png"
   },
   {
    "art": "Hautton Anschlag",
    "bild": "haut_mann_mittel_kopf_b030",
-   "text": "Haut am Anschlag 19.3 % der Haut-Bildpunkte (Grenze 1 %), Haut #D9A47E",
-   "pruefbild": "014_Hautton_Anschlag_haut_mann_mittel_kopf_b030.png"
+   "text": "Haut am Anschlag 15.3 % der Haut-Bildpunkte (Grenze 1 %), Haut #D9A47E",
+   "pruefbild": "016_Hautton_Anschlag_haut_mann_mittel_kopf_b030.png"
   },
   {
    "art": "Hautton",
    "bild": "haut_mann_mittel_kopf_b030",
-   "text": "Gesicht #ECA47D statt Farbton von #D9A47E: Gruen/Rot -0.061, Blau/Rot -0.051 (Grenze +-0.04)",
-   "pruefbild": "015_Hautton_haut_mann_mittel_kopf_b030.png"
+   "text": "Gesicht #EBA37B statt Farbton von #D9A47E: Gruen/Rot -0.062, Blau/Rot -0.057 (Grenze +-0.04)",
+   "pruefbild": "017_Hautton_haut_mann_mittel_kopf_b030.png"
   },
   {
    "art": "Hautton",
    "bild": "haut_mann_mittel_kopf_b030",
    "text": "Hals #E1A07D statt Farbton von #D9A47E: Gruen/Rot -0.045, Blau/Rot -0.025 (Grenze +-0.04)",
-   "pruefbild": "016_Hautton_haut_mann_mittel_kopf_b030.png"
+   "pruefbild": "018_Hautton_haut_mann_mittel_kopf_b030.png"
   },
   {
    "art": "Hautton",
    "bild": "haut_mann_mittel_hand_b000",
    "text": "Hand #E4B790 statt Farbton von #D9A47E: Gruen/Rot +0.047, Blau/Rot +0.051 (Grenze +-0.04)",
-   "pruefbild": "017_Hautton_haut_mann_mittel_hand_b000.png"
+   "pruefbild": "019_Hautton_haut_mann_mittel_hand_b000.png"
   },
   {
    "art": "Hautton",
    "bild": "haut_mann_mittel_hand_b270",
    "text": "Hand #C3A682 statt Farbton von #D9A47E: Gruen/Rot +0.096, Blau/Rot +0.086 (Grenze +-0.04)",
-   "pruefbild": "018_Hautton_haut_mann_mittel_hand_b270.png"
+   "pruefbild": "020_Hautton_haut_mann_mittel_hand_b270.png"
   },
   {
    "art": "Hautton Anschlag",
    "bild": "haut_mann_mittel_ganz_b000",
-   "text": "Haut am Anschlag 10.4 % der Haut-Bildpunkte (Grenze 1 %), Haut #D9A47E",
-   "pruefbild": "019_Hautton_Anschlag_haut_mann_mittel_ganz_b000.png"
+   "text": "Haut am Anschlag 8.0 % der Haut-Bildpunkte (Grenze 1 %), Haut #D9A47E",
+   "pruefbild": "021_Hautton_Anschlag_haut_mann_mittel_ganz_b000.png"
   },
   {
    "art": "Hautton",
    "bild": "haut_mann_mittel_ganz_b000",
-   "text": "Gesicht #E49E79 statt Farbton von #D9A47E: Gruen/Rot -0.063, Blau/Rot -0.050 (Grenze +-0.04)",
-   "pruefbild": "020_Hautton_haut_mann_mittel_ganz_b000.png"
+   "text": "Gesicht #DC9A77 statt Farbton von #D9A47E: Gruen/Rot -0.056, Blau/Rot -0.040 (Grenze +-0.04)",
+   "pruefbild": "022_Hautton_haut_mann_mittel_ganz_b000.png"
   },
   {
    "art": "Hautton",
    "bild": "haut_mann_mittel_ganz_b000",
    "text": "Hals #C78D6D statt Farbton von #D9A47E: Gruen/Rot -0.047, Blau/Rot -0.033 (Grenze +-0.04)",
-   "pruefbild": "021_Hautton_haut_mann_mittel_ganz_b000.png"
+   "pruefbild": "023_Hautton_haut_mann_mittel_ganz_b000.png"
   },
   {
    "art": "Hautton",
    "bild": "haut_mann_mittel_ganz_b000",
    "text": "Hand #E6B690 statt Farbton von #D9A47E: Gruen/Rot +0.036, Blau/Rot +0.045 (Grenze +-0.04)",
-   "pruefbild": "022_Hautton_haut_mann_mittel_ganz_b000.png"
+   "pruefbild": "024_Hautton_haut_mann_mittel_ganz_b000.png"
   },
   {
    "art": "Hautton",
    "bild": "haut_mann_oliv_kopf_b000",
-   "text": "Gesicht #C78C5E statt Farbton von #B98A5E: Gruen/Rot -0.042, Blau/Rot -0.036 (Grenze +-0.04)",
-   "pruefbild": "023_Hautton_haut_mann_oliv_kopf_b000.png"
+   "text": "Gesicht #C4895B statt Farbton von #B98A5E: Gruen/Rot -0.047, Blau/Rot -0.044 (Grenze +-0.04)",
+   "pruefbild": "025_Hautton_haut_mann_oliv_kopf_b000.png"
   },
   {
    "art": "Hautton",
    "bild": "haut_mann_oliv_kopf_b030",
-   "text": "Gesicht #CA8A5D statt Farbton von #B98A5E: Gruen/Rot -0.063, Blau/Rot -0.048 (Grenze +-0.04)",
-   "pruefbild": "024_Hautton_haut_mann_oliv_kopf_b030.png"
+   "text": "Gesicht #C88A5C statt Farbton von #B98A5E: Gruen/Rot -0.056, Blau/Rot -0.048 (Grenze +-0.04)",
+   "pruefbild": "026_Hautton_haut_mann_oliv_kopf_b030.png"
   },
   {
    "art": "Hautton",
    "bild": "haut_mann_oliv_kopf_b030",
    "text": "Hals #C0875C statt Farbton von #B98A5E: Gruen/Rot -0.043, Blau/Rot -0.029 (Grenze +-0.04)",
-   "pruefbild": "025_Hautton_haut_mann_oliv_kopf_b030.png"
+   "pruefbild": "027_Hautton_haut_mann_oliv_kopf_b030.png"
   },
   {
    "art": "Hautton",
    "bild": "haut_mann_oliv_hand_b000",
    "text": "Hand #C2996C statt Farbton von #B98A5E: Gruen/Rot +0.043, Blau/Rot +0.049 (Grenze +-0.04)",
-   "pruefbild": "026_Hautton_haut_mann_oliv_hand_b000.png"
+   "pruefbild": "028_Hautton_haut_mann_oliv_hand_b000.png"
   },
   {
    "art": "Hautton",
    "bild": "haut_mann_oliv_hand_b270",
    "text": "Hand #A68B61 statt Farbton von #B98A5E: Gruen/Rot +0.091, Blau/Rot +0.076 (Grenze +-0.04)",
-   "pruefbild": "027_Hautton_haut_mann_oliv_hand_b270.png"
+   "pruefbild": "029_Hautton_haut_mann_oliv_hand_b270.png"
   },
   {
    "art": "Hautton",
    "bild": "haut_mann_oliv_ganz_b000",
-   "text": "Gesicht #C2855B statt Farbton von #B98A5E: Gruen/Rot -0.060, Blau/Rot -0.039 (Grenze +-0.04)",
-   "pruefbild": "028_Hautton_haut_mann_oliv_ganz_b000.png"
+   "text": "Gesicht #BB8259 statt Farbton von #B98A5E: Gruen/Rot -0.051, Blau/Rot -0.032 (Grenze +-0.04)",
+   "pruefbild": "030_Hautton_haut_mann_oliv_ganz_b000.png"
   },
   {
    "art": "Hautton",
    "bild": "haut_mann_oliv_ganz_b000",
    "text": "Hals #A97751 statt Farbton von #B98A5E: Gruen/Rot -0.042, Blau/Rot -0.029 (Grenze +-0.04)",
-   "pruefbild": "029_Hautton_haut_mann_oliv_ganz_b000.png"
+   "pruefbild": "031_Hautton_haut_mann_oliv_ganz_b000.png"
   },
   {
    "art": "Hautton",
    "bild": "haut_mann_oliv_ganz_b000",
    "text": "Hand #C4996C statt Farbton von #B98A5E: Gruen/Rot +0.035, Blau/Rot +0.043 (Grenze +-0.04)",
-   "pruefbild": "030_Hautton_haut_mann_oliv_ganz_b000.png"
+   "pruefbild": "032_Hautton_haut_mann_oliv_ganz_b000.png"
+  },
+  {
+   "art": "Hautton",
+   "bild": "haut_mann_dunkel_kopf_b000",
+   "text": "Gesicht #815136 statt Farbton von #7A5238: Gruen/Rot -0.044, Blau/Rot -0.040 (Grenze +-0.04)",
+   "pruefbild": "033_Hautton_haut_mann_dunkel_kopf_b000.png"
   },
   {
    "art": "Hautton",
    "bild": "haut_mann_dunkel_kopf_b030",
-   "text": "Gesicht #855236 statt Farbton von #7A5238: Gruen/Rot -0.056, Blau/Rot -0.053 (Grenze +-0.04)",
-   "pruefbild": "031_Hautton_haut_mann_dunkel_kopf_b030.png"
+   "text": "Gesicht #845136 statt Farbton von #7A5238: Gruen/Rot -0.058, Blau/Rot -0.050 (Grenze +-0.04)",
+   "pruefbild": "034_Hautton_haut_mann_dunkel_kopf_b030.png"
   },
   {
    "art": "Hautton",
    "bild": "haut_mann_dunkel_kopf_b030",
    "text": "Hals #7F5036 statt Farbton von #7A5238: Gruen/Rot -0.042, Blau/Rot -0.034 (Grenze +-0.04)",
-   "pruefbild": "032_Hautton_haut_mann_dunkel_kopf_b030.png"
+   "pruefbild": "035_Hautton_haut_mann_dunkel_kopf_b030.png"
   },
   {
    "art": "Hautton",
    "bild": "haut_mann_dunkel_hand_b000",
    "text": "Hand #805B40 statt Farbton von #7A5238: Gruen/Rot +0.039, Blau/Rot +0.041 (Grenze +-0.04)",
-   "pruefbild": "033_Hautton_haut_mann_dunkel_hand_b000.png"
+   "pruefbild": "036_Hautton_haut_mann_dunkel_hand_b000.png"
   },
   {
    "art": "Hautton",
    "bild": "haut_mann_dunkel_hand_b270",
    "text": "Hand #6E5339 statt Farbton von #7A5238: Gruen/Rot +0.082, Blau/Rot +0.059 (Grenze +-0.04)",
-   "pruefbild": "034_Hautton_haut_mann_dunkel_hand_b270.png"
+   "pruefbild": "037_Hautton_haut_mann_dunkel_hand_b270.png"
   },
   {
    "art": "Hautton",
    "bild": "haut_mann_dunkel_ganz_b000",
-   "text": "Gesicht #804F35 statt Farbton von #7A5238: Gruen/Rot -0.055, Blau/Rot -0.045 (Grenze +-0.04)",
-   "pruefbild": "035_Hautton_haut_mann_dunkel_ganz_b000.png"
-  },
-  {
-   "art": "Farbe",
-   "bild": "farbe_mann_anzug_ffffff_b000",
-   "text": "Male_Anzug_Hemd (mann_KW_hemd__Hemd): gezeigt #191919 statt #FFFFFF (je Kanal 0,85 x Soll - 0,02 bis Soll + 0,02)",
-   "pruefbild": "036_Farbe_farbe_mann_anzug_ffffff_b000.png"
-  },
-  {
-   "art": "Farbe",
-   "bild": "farbe_mann_anzug_ffffff_b000",
-   "text": "Male_Anzug_Krawatte (mann_KW_krawatte__Krawatte): gezeigt #161616 statt #FFFFFF (je Kanal 0,85 x Soll - 0,02 bis Soll + 0,02)",
-   "pruefbild": "037_Farbe_farbe_mann_anzug_ffffff_b000.png"
-  },
-  {
-   "art": "Farbe",
-   "bild": "farbe_mann_anzug_ffffff_b000",
-   "text": "Male_Anzug_Hose (mann_KW_grund__Hose): gezeigt #161616 statt #FFFFFF (je Kanal 0,85 x Soll - 0,02 bis Soll + 0,02)",
-   "pruefbild": "038_Farbe_farbe_mann_anzug_ffffff_b000.png"
-  },
-  {
-   "art": "Farbe",
-   "bild": "farbe_mann_anzug_ffffff_b000",
-   "text": "Male_Anzug_Sakko (mann_KW_grund__Sakko): gezeigt #161616 statt #FFFFFF (je Kanal 0,85 x Soll - 0,02 bis Soll + 0,02)",
-   "pruefbild": "039_Farbe_farbe_mann_anzug_ffffff_b000.png"
-  },
-  {
-   "art": "Farbe",
-   "bild": "farbe_mann_anzug_ffffff_b000",
-   "text": "Male_Anzug_Revers (mann_KW_revers__Revers): gezeigt #121212 statt #D9D9D9 (je Kanal 0,85 x Soll - 0,02 bis Soll + 0,02)",
-   "pruefbild": "040_Farbe_farbe_mann_anzug_ffffff_b000.png"
-  },
-  {
-   "art": "Farbe",
-   "bild": "farbe_mann_anzug_facc15_b000",
-   "text": "Male_Anzug_Hemd (mann_KW_hemd__Hemd): gezeigt #191919 statt #FACC15 (je Kanal 0,85 x Soll - 0,02 bis Soll + 0,02)",
-   "pruefbild": "041_Farbe_farbe_mann_anzug_facc15_b000.png"
-  },
-  {
-   "art": "Farbe",
-   "bild": "farbe_mann_anzug_facc15_b000",
-   "text": "Male_Anzug_Krawatte (mann_KW_krawatte__Krawatte): gezeigt #161616 statt #FACC15 (je Kanal 0,85 x Soll - 0,02 bis Soll + 0,02)",
-   "pruefbild": "042_Farbe_farbe_mann_anzug_facc15_b000.png"
-  },
-  {
-   "art": "Farbe",
-   "bild": "farbe_mann_anzug_facc15_b000",
-   "text": "Male_Anzug_Hose (mann_KW_grund__Hose): gezeigt #161616 statt #FACC15 (je Kanal 0,85 x Soll - 0,02 bis Soll + 0,02)",
-   "pruefbild": "043_Farbe_farbe_mann_anzug_facc15_b000.png"
-  },
-  {
-   "art": "Farbe",
-   "bild": "farbe_mann_anzug_facc15_b000",
-   "text": "Male_Anzug_Sakko (mann_KW_grund__Sakko): gezeigt #161616 statt #FACC15 (je Kanal 0,85 x Soll - 0,02 bis Soll + 0,02)",
-   "pruefbild": "044_Farbe_farbe_mann_anzug_facc15_b000.png"
-  },
-  {
-   "art": "Farbe",
-   "bild": "farbe_mann_anzug_facc15_b000",
-   "text": "Male_Anzug_Revers (mann_KW_revers__Revers): gezeigt #121212 statt #D5AD12 (je Kanal 0,85 x Soll - 0,02 bis Soll + 0,02)",
-   "pruefbild": "045_Farbe_farbe_mann_anzug_facc15_b000.png"
-  },
-  {
-   "art": "Farbe",
-   "bild": "farbe_mann_hemd_ffffff_b000",
-   "text": "Male_Hemd_Hemd (mann_KW_grund__Hemd): gezeigt #161616 statt #FFFFFF (je Kanal 0,85 x Soll - 0,02 bis Soll + 0,02)",
-   "pruefbild": "046_Farbe_farbe_mann_hemd_ffffff_b000.png"
-  },
-  {
-   "art": "Farbe",
-   "bild": "farbe_mann_hemd_ffffff_b000",
-   "text": "Male_Hemd_Knopfleiste (mann_KW_leiste__Knopfleiste): gezeigt #161216 statt #F0F0F0 (je Kanal 0,85 x Soll - 0,02 bis Soll + 0,02)",
-   "pruefbild": "047_Farbe_farbe_mann_hemd_ffffff_b000.png"
-  },
-  {
-   "art": "Farbe",
-   "bild": "farbe_mann_hemd_ffffff_b000",
-   "text": "Male_Hemd_Hose (mann_KW_hose__Hose): gezeigt #161616 statt #FFFFFF (je Kanal 0,85 x Soll - 0,02 bis Soll + 0,02)",
-   "pruefbild": "048_Farbe_farbe_mann_hemd_ffffff_b000.png"
-  },
-  {
-   "art": "Farbe",
-   "bild": "farbe_mann_hemd_facc15_b000",
-   "text": "Male_Hemd_Hemd (mann_KW_grund__Hemd): gezeigt #161616 statt #FACC15 (je Kanal 0,85 x Soll - 0,02 bis Soll + 0,02)",
-   "pruefbild": "049_Farbe_farbe_mann_hemd_facc15_b000.png"
-  },
-  {
-   "art": "Farbe",
-   "bild": "farbe_mann_hemd_facc15_b000",
-   "text": "Male_Hemd_Knopfleiste (mann_KW_leiste__Knopfleiste): gezeigt #161216 statt #EBC014 (je Kanal 0,85 x Soll - 0,02 bis Soll + 0,02)",
-   "pruefbild": "050_Farbe_farbe_mann_hemd_facc15_b000.png"
-  },
-  {
-   "art": "Farbe",
-   "bild": "farbe_mann_hemd_facc15_b000",
-   "text": "Male_Hemd_Hose (mann_KW_hose__Hose): gezeigt #161616 statt #FACC15 (je Kanal 0,85 x Soll - 0,02 bis Soll + 0,02)",
-   "pruefbild": "051_Farbe_farbe_mann_hemd_facc15_b000.png"
-  },
-  {
-   "art": "Farbe",
-   "bild": "farbe_mann_jacke_ffffff_b000",
-   "text": "Male_Jacke_Jacke (mann_KW_grund__Jacke): gezeigt #161616 statt #FFFFFF (je Kanal 0,85 x Soll - 0,02 bis Soll + 0,02)",
-   "pruefbild": "052_Farbe_farbe_mann_jacke_ffffff_b000.png"
-  },
-  {
-   "art": "Farbe",
-   "bild": "farbe_mann_jacke_ffffff_b000",
-   "text": "Male_Jacke_Hose (mann_KW_hose__Hose_2): gezeigt #161616 statt #FFFFFF (je Kanal 0,85 x Soll - 0,02 bis Soll + 0,02)",
-   "pruefbild": "053_Farbe_farbe_mann_jacke_ffffff_b000.png"
-  },
-  {
-   "art": "Farbe",
-   "bild": "farbe_mann_jacke_ffffff_b000",
-   "text": "Male_Jacke_Kragen (mann_KW_grund__Kragen_2): gezeigt #161616 statt #FFFFFF (je Kanal 0,85 x Soll - 0,02 bis Soll + 0,02)",
-   "pruefbild": "054_Farbe_farbe_mann_jacke_ffffff_b000.png"
-  },
-  {
-   "art": "Farbe",
-   "bild": "farbe_mann_jacke_facc15_b000",
-   "text": "Male_Jacke_Jacke (mann_KW_grund__Jacke): gezeigt #161616 statt #FACC15 (je Kanal 0,85 x Soll - 0,02 bis Soll + 0,02)",
-   "pruefbild": "055_Farbe_farbe_mann_jacke_facc15_b000.png"
-  },
-  {
-   "art": "Farbe",
-   "bild": "farbe_mann_jacke_facc15_b000",
-   "text": "Male_Jacke_Hose (mann_KW_hose__Hose_2): gezeigt #161616 statt #FACC15 (je Kanal 0,85 x Soll - 0,02 bis Soll + 0,02)",
-   "pruefbild": "056_Farbe_farbe_mann_jacke_facc15_b000.png"
-  },
-  {
-   "art": "Farbe",
-   "bild": "farbe_mann_jacke_facc15_b000",
-   "text": "Male_Jacke_Kragen (mann_KW_grund__Kragen_2): gezeigt #161616 statt #FACC15 (je Kanal 0,85 x Soll - 0,02 bis Soll + 0,02)",
-   "pruefbild": "057_Farbe_farbe_mann_jacke_facc15_b000.png"
-  },
-  {
-   "art": "Farbe",
-   "bild": "farbe_mann_alltag_1a1a1a_b000",
-   "text": "Male_Alltag_Pullover (mann_M_Pullover_0): gezeigt #161616 statt #22D3EE (je Kanal 0,85 x Soll - 0,02 bis Soll + 0,02)",
-   "pruefbild": "058_Farbe_farbe_mann_alltag_1a1a1a_b000.png"
-  },
-  {
-   "art": "Farbe",
-   "bild": "farbe_mann_alltag_1a1a1a_b000",
-   "text": "Male_Alltag_Pullover (mann_M_Pullover_1): gezeigt #191919 statt #22D3EE (je Kanal 0,85 x Soll - 0,02 bis Soll + 0,02)",
-   "pruefbild": "059_Farbe_farbe_mann_alltag_1a1a1a_b000.png"
-  },
-  {
-   "art": "Farbe",
-   "bild": "farbe_mann_alltag_ffffff_b000",
-   "text": "Male_Alltag_Pullover (mann_M_Pullover_0): gezeigt #161616 statt #22D3EE (je Kanal 0,85 x Soll - 0,02 bis Soll + 0,02)",
-   "pruefbild": "060_Farbe_farbe_mann_alltag_ffffff_b000.png"
-  },
-  {
-   "art": "Farbe",
-   "bild": "farbe_mann_alltag_ffffff_b000",
-   "text": "Male_Alltag_Pullover (mann_M_Pullover_1): gezeigt #191919 statt #22D3EE (je Kanal 0,85 x Soll - 0,02 bis Soll + 0,02)",
-   "pruefbild": "061_Farbe_farbe_mann_alltag_ffffff_b000.png"
-  },
-  {
-   "art": "Farbe",
-   "bild": "farbe_mann_alltag_facc15_b000",
-   "text": "Male_Alltag_Pullover (mann_M_Pullover_0): gezeigt #161616 statt #22D3EE (je Kanal 0,85 x Soll - 0,02 bis Soll + 0,02)",
-   "pruefbild": "062_Farbe_farbe_mann_alltag_facc15_b000.png"
-  },
-  {
-   "art": "Farbe",
-   "bild": "farbe_mann_alltag_facc15_b000",
-   "text": "Male_Alltag_Pullover (mann_M_Pullover_1): gezeigt #191919 statt #22D3EE (je Kanal 0,85 x Soll - 0,02 bis Soll + 0,02)",
-   "pruefbild": "063_Farbe_farbe_mann_alltag_facc15_b000.png"
+   "text": "Gesicht #7B4D35 statt Farbton von #7A5238: Gruen/Rot -0.046, Blau/Rot -0.028 (Grenze +-0.04)",
+   "pruefbild": "038_Hautton_haut_mann_dunkel_ganz_b000.png"
   },
   {
    "art": "Farbe",
    "bild": "haar_mann_2b2233_b000",
    "text": "Haar (mann_MI_Hair_1_2): gezeigt #1F1622 statt #2B2233 (je Kanal 0,85 x Soll - 0,02 bis Soll + 0,02)",
-   "pruefbild": "064_Farbe_haar_mann_2b2233_b000.png"
+   "pruefbild": "039_Farbe_haar_mann_2b2233_b000.png"
   },
   {
    "art": "Farbe",
    "bild": "haar_mann_3e2a1e_b000",
    "text": "Haar (mann_MI_Hair_1_2): gezeigt #2C1C12 statt #3E2A1E (je Kanal 0,85 x Soll - 0,02 bis Soll + 0,02)",
-   "pruefbild": "065_Farbe_haar_mann_3e2a1e_b000.png"
+   "pruefbild": "040_Farbe_haar_mann_3e2a1e_b000.png"
   },
   {
    "art": "Farbe",
    "bild": "haar_mann_6b4226_b000",
-   "text": "Haar (mann_MI_Hair_1_2): gezeigt #4F3019 statt #6B4226 (je Kanal 0,85 x Soll - 0,02 bis Soll + 0,02)",
-   "pruefbild": "066_Farbe_haar_mann_6b4226_b000.png"
+   "text": "Haar (mann_MI_Hair_1_2): gezeigt #4E3019 statt #6B4226 (je Kanal 0,85 x Soll - 0,02 bis Soll + 0,02)",
+   "pruefbild": "041_Farbe_haar_mann_6b4226_b000.png"
   },
   {
    "art": "Farbe",
    "bild": "haar_mann_916440_b000",
-   "text": "Haar (mann_MI_Hair_1_2): gezeigt #6C492C statt #916440 (je Kanal 0,85 x Soll - 0,02 bis Soll + 0,02)",
-   "pruefbild": "067_Farbe_haar_mann_916440_b000.png"
+   "text": "Haar (mann_MI_Hair_1_2): gezeigt #6A492C statt #916440 (je Kanal 0,85 x Soll - 0,02 bis Soll + 0,02)",
+   "pruefbild": "042_Farbe_haar_mann_916440_b000.png"
   },
   {
    "art": "Farbe",
    "bild": "haar_mann_b08a52_b000",
-   "text": "Haar (mann_MI_Hair_1_2): gezeigt #826539 statt #B08A52 (je Kanal 0,85 x Soll - 0,02 bis Soll + 0,02)",
-   "pruefbild": "068_Farbe_haar_mann_b08a52_b000.png"
+   "text": "Haar (mann_MI_Hair_1_2): gezeigt #816539 statt #B08A52 (je Kanal 0,85 x Soll - 0,02 bis Soll + 0,02)",
+   "pruefbild": "043_Farbe_haar_mann_b08a52_b000.png"
   },
   {
    "art": "Farbe",
    "bild": "haar_mann_e8c872_b000",
-   "text": "Haar (mann_MI_Hair_1_2): gezeigt #AC924F statt #E8C872 (je Kanal 0,85 x Soll - 0,02 bis Soll + 0,02)",
-   "pruefbild": "069_Farbe_haar_mann_e8c872_b000.png"
+   "text": "Haar (mann_MI_Hair_1_2): gezeigt #AB924F statt #E8C872 (je Kanal 0,85 x Soll - 0,02 bis Soll + 0,02)",
+   "pruefbild": "044_Farbe_haar_mann_e8c872_b000.png"
   },
   {
    "art": "Farbe",
    "bild": "haar_mann_c2562e_b000",
-   "text": "Haar (mann_MI_Hair_1_2): gezeigt #903E1F statt #C2562E (je Kanal 0,85 x Soll - 0,02 bis Soll + 0,02)",
-   "pruefbild": "070_Farbe_haar_mann_c2562e_b000.png"
+   "text": "Haar (mann_MI_Hair_1_2): gezeigt #8F3E1F statt #C2562E (je Kanal 0,85 x Soll - 0,02 bis Soll + 0,02)",
+   "pruefbild": "045_Farbe_haar_mann_c2562e_b000.png"
   },
   {
    "art": "Farbe",
    "bild": "haar_mann_b8b4c4_b000",
-   "text": "Haar (mann_MI_Hair_1_2): gezeigt #888389 statt #B8B4C4 (je Kanal 0,85 x Soll - 0,02 bis Soll + 0,02)",
-   "pruefbild": "071_Farbe_haar_mann_b8b4c4_b000.png"
+   "text": "Haar (mann_MI_Hair_1_2): gezeigt #878389 statt #B8B4C4 (je Kanal 0,85 x Soll - 0,02 bis Soll + 0,02)",
+   "pruefbild": "046_Farbe_haar_mann_b8b4c4_b000.png"
   },
   {
    "art": "Farbe",
    "bild": "haar_mann_b8b4c4_b000",
-   "text": "@MeshInstance3D@432 (mann_MI_Hair_1_2): gezeigt #A29D9F statt #B8B4C4 (je Kanal 0,85 x Soll - 0,02 bis Soll + 0,02)",
-   "pruefbild": "072_Farbe_haar_mann_b8b4c4_b000.png"
+   "text": "@MeshInstance3D@444 (mann_MI_Hair_1_2): gezeigt #A29D9F statt #B8B4C4 (je Kanal 0,85 x Soll - 0,02 bis Soll + 0,02)",
+   "pruefbild": "047_Farbe_haar_mann_b8b4c4_b000.png"
   },
   {
    "art": "Farbe",
    "bild": "haar_mann_eceaf0_b000",
-   "text": "Haar (mann_MI_Hair_1_2): gezeigt #AFABA7 statt #ECEAF0 (je Kanal 0,85 x Soll - 0,02 bis Soll + 0,02)",
-   "pruefbild": "073_Farbe_haar_mann_eceaf0_b000.png"
+   "text": "Haar (mann_MI_Hair_1_2): gezeigt #ADABA7 statt #ECEAF0 (je Kanal 0,85 x Soll - 0,02 bis Soll + 0,02)",
+   "pruefbild": "048_Farbe_haar_mann_eceaf0_b000.png"
   },
   {
    "art": "Farbe",
    "bild": "haar_mann_eceaf0_b000",
-   "text": "@MeshInstance3D@434 (mann_MI_Hair_1_2): gezeigt #D1CCC3 statt #ECEAF0 (je Kanal 0,85 x Soll - 0,02 bis Soll + 0,02)",
-   "pruefbild": "074_Farbe_haar_mann_eceaf0_b000.png"
+   "text": "@MeshInstance3D@446 (mann_MI_Hair_1_2): gezeigt #D1CCC3 statt #ECEAF0 (je Kanal 0,85 x Soll - 0,02 bis Soll + 0,02)",
+   "pruefbild": "049_Farbe_haar_mann_eceaf0_b000.png"
   },
   {
    "art": "Aermel hohl",
    "bild": "loch_mann_alltag_stehen_1.00_b000",
-   "text": "Innenseite des Stoffs tiefer als 30 mm hinter der Hand sichtbar (298 Bildpunkte, Hand 1093; Grenze 20 % der Hand): man sieht in einen leeren Aermel",
-   "pruefbild": "075_Aermel_hohl_loch_mann_alltag_stehen_1.00_b000.png"
+   "text": "Innenseite des Stoffs tiefer als 30 mm hinter der Hand sichtbar (298 Bildpunkte, Hand 1093; Grenze 10 % der Hand): man sieht in einen leeren Aermel",
+   "pruefbild": "050_Aermel_hohl_loch_mann_alltag_stehen_1.00_b000.png"
   },
   {
    "art": "Aermel hohl",
    "bild": "loch_mann_alltag_stehen_1.00_b000",
-   "text": "Innenseite des Stoffs tiefer als 30 mm hinter der Hand sichtbar (353 Bildpunkte, Hand 1491; Grenze 20 % der Hand): man sieht in einen leeren Aermel",
-   "pruefbild": "076_Aermel_hohl_loch_mann_alltag_stehen_1.00_b000.png"
+   "text": "Innenseite des Stoffs tiefer als 30 mm hinter der Hand sichtbar (353 Bildpunkte, Hand 1491; Grenze 10 % der Hand): man sieht in einen leeren Aermel",
+   "pruefbild": "051_Aermel_hohl_loch_mann_alltag_stehen_1.00_b000.png"
+  },
+  {
+   "art": "Aermel hohl",
+   "bild": "loch_mann_alltag_stehen_1.00_b000",
+   "text": "Innenseite des Stoffs tiefer als 30 mm hinter der Hand sichtbar (125 Bildpunkte, Hand 1093; Grenze 10 % der Hand): man sieht in einen leeren Aermel",
+   "pruefbild": "052_Aermel_hohl_loch_mann_alltag_stehen_1.00_b000.png"
+  },
+  {
+   "art": "Aermel hohl",
+   "bild": "loch_mann_alltag_stehen_1.00_b000",
+   "text": "Innenseite des Stoffs tiefer als 30 mm hinter der Hand sichtbar (165 Bildpunkte, Hand 1491; Grenze 10 % der Hand): man sieht in einen leeren Aermel",
+   "pruefbild": "053_Aermel_hohl_loch_mann_alltag_stehen_1.00_b000.png"
   },
   {
    "art": "Loch",
    "bild": "loch_mann_alltag_stehen_1.00_b090",
    "text": "Hintergrund durch die Kleidung sichtbar (6 Bildpunkte, Rand 100 % Stoff)",
-   "pruefbild": "077_Loch_loch_mann_alltag_stehen_1.00_b090.png"
+   "pruefbild": "054_Loch_loch_mann_alltag_stehen_1.00_b090.png"
   },
   {
    "art": "Aermel hohl",
    "bild": "loch_mann_alltag_gehen_1.00_b000",
-   "text": "Innenseite des Stoffs tiefer als 30 mm hinter der Hand sichtbar (749 Bildpunkte, Hand 1421; Grenze 20 % der Hand): man sieht in einen leeren Aermel",
-   "pruefbild": "078_Aermel_hohl_loch_mann_alltag_gehen_1.00_b000.png"
+   "text": "Innenseite des Stoffs tiefer als 30 mm hinter der Hand sichtbar (749 Bildpunkte, Hand 1421; Grenze 10 % der Hand): man sieht in einen leeren Aermel",
+   "pruefbild": "055_Aermel_hohl_loch_mann_alltag_gehen_1.00_b000.png"
   },
   {
    "art": "Aermel hohl",
    "bild": "loch_mann_alltag_gehen_1.00_b000",
-   "text": "Innenseite des Stoffs tiefer als 30 mm hinter der Hand sichtbar (239 Bildpunkte, Hand 997; Grenze 20 % der Hand): man sieht in einen leeren Aermel",
-   "pruefbild": "079_Aermel_hohl_loch_mann_alltag_gehen_1.00_b000.png"
+   "text": "Innenseite des Stoffs tiefer als 30 mm hinter der Hand sichtbar (239 Bildpunkte, Hand 974; Grenze 10 % der Hand): man sieht in einen leeren Aermel",
+   "pruefbild": "056_Aermel_hohl_loch_mann_alltag_gehen_1.00_b000.png"
   },
   {
    "art": "Aermel hohl",
    "bild": "loch_mann_alltag_gehen_1.00_b270",
-   "text": "Innenseite des Stoffs tiefer als 30 mm hinter der Hand sichtbar (73 Bildpunkte, Hand 1; Grenze 20 % der Hand): man sieht in einen leeren Aermel",
-   "pruefbild": "080_Aermel_hohl_loch_mann_alltag_gehen_1.00_b270.png"
+   "text": "Innenseite des Stoffs tiefer als 30 mm hinter der Hand sichtbar (74 Bildpunkte, Hand 1; Grenze 10 % der Hand): man sieht in einen leeren Aermel",
+   "pruefbild": "057_Aermel_hohl_loch_mann_alltag_gehen_1.00_b270.png"
   },
   {
    "art": "Aermel hohl",
    "bild": "loch_mann_alltag_joggen_1.00_b000",
-   "text": "Innenseite des Stoffs tiefer als 30 mm hinter der Hand sichtbar (953 Bildpunkte, Hand 1469; Grenze 20 % der Hand): man sieht in einen leeren Aermel",
-   "pruefbild": "081_Aermel_hohl_loch_mann_alltag_joggen_1.00_b000.png"
+   "text": "Innenseite des Stoffs tiefer als 30 mm hinter der Hand sichtbar (953 Bildpunkte, Hand 1469; Grenze 10 % der Hand): man sieht in einen leeren Aermel",
+   "pruefbild": "058_Aermel_hohl_loch_mann_alltag_joggen_1.00_b000.png"
   },
   {
    "art": "Aermel hohl",
    "bild": "loch_mann_alltag_joggen_1.00_b000",
-   "text": "Innenseite des Stoffs tiefer als 30 mm hinter der Hand sichtbar (388 Bildpunkte, Hand 1229; Grenze 20 % der Hand): man sieht in einen leeren Aermel",
-   "pruefbild": "082_Aermel_hohl_loch_mann_alltag_joggen_1.00_b000.png"
+   "text": "Innenseite des Stoffs tiefer als 30 mm hinter der Hand sichtbar (388 Bildpunkte, Hand 1229; Grenze 10 % der Hand): man sieht in einen leeren Aermel",
+   "pruefbild": "059_Aermel_hohl_loch_mann_alltag_joggen_1.00_b000.png"
   },
   {
    "art": "Loch",
    "bild": "loch_mann_alltag_joggen_1.00_b270",
-   "text": "Hintergrund durch die Kleidung sichtbar (3 Bildpunkte, Rand 100 % Stoff)",
-   "pruefbild": "083_Loch_loch_mann_alltag_joggen_1.00_b270.png"
-  },
-  {
-   "art": "Loch",
-   "bild": "loch_mann_alltag_joggen_1.00_b270",
-   "text": "Hintergrund durch die Kleidung sichtbar (7 Bildpunkte, Rand 100 % Stoff)",
-   "pruefbild": "084_Loch_loch_mann_alltag_joggen_1.00_b270.png"
+   "text": "Hintergrund durch die Kleidung sichtbar (8 Bildpunkte, Rand 100 % Stoff)",
+   "pruefbild": "060_Loch_loch_mann_alltag_joggen_1.00_b270.png"
   },
   {
    "art": "Aermel hohl",
    "bild": "loch_mann_alltag_joggen_1.17_b000",
-   "text": "Innenseite des Stoffs tiefer als 30 mm hinter der Hand sichtbar (388 Bildpunkte, Hand 1223; Grenze 20 % der Hand): man sieht in einen leeren Aermel",
-   "pruefbild": "085_Aermel_hohl_loch_mann_alltag_joggen_1.17_b000.png"
+   "text": "Innenseite des Stoffs tiefer als 30 mm hinter der Hand sichtbar (388 Bildpunkte, Hand 1223; Grenze 10 % der Hand): man sieht in einen leeren Aermel",
+   "pruefbild": "061_Aermel_hohl_loch_mann_alltag_joggen_1.17_b000.png"
   },
   {
    "art": "Aermel hohl",
    "bild": "loch_mann_alltag_joggen_1.17_b000",
-   "text": "Innenseite des Stoffs tiefer als 30 mm hinter der Hand sichtbar (899 Bildpunkte, Hand 1766; Grenze 20 % der Hand): man sieht in einen leeren Aermel",
-   "pruefbild": "086_Aermel_hohl_loch_mann_alltag_joggen_1.17_b000.png"
+   "text": "Innenseite des Stoffs tiefer als 30 mm hinter der Hand sichtbar (899 Bildpunkte, Hand 1766; Grenze 10 % der Hand): man sieht in einen leeren Aermel",
+   "pruefbild": "062_Aermel_hohl_loch_mann_alltag_joggen_1.17_b000.png"
   },
   {
    "art": "Loch",
    "bild": "loch_mann_alltag_joggen_1.17_b090",
-   "text": "Hintergrund durch die Kleidung sichtbar (11 Bildpunkte, Rand 100 % Stoff)",
-   "pruefbild": "087_Loch_loch_mann_alltag_joggen_1.17_b090.png"
+   "text": "Hintergrund durch die Kleidung sichtbar (15 Bildpunkte, Rand 100 % Stoff)",
+   "pruefbild": "063_Loch_loch_mann_alltag_joggen_1.17_b090.png"
   },
   {
    "art": "Aermel hohl",
    "bild": "loch_mann_alltag_joggen_1.17_b090",
-   "text": "Innenseite des Stoffs tiefer als 30 mm hinter der Hand sichtbar (612 Bildpunkte, Hand 1972; Grenze 20 % der Hand): man sieht in einen leeren Aermel",
-   "pruefbild": "088_Aermel_hohl_loch_mann_alltag_joggen_1.17_b090.png"
+   "text": "Innenseite des Stoffs tiefer als 30 mm hinter der Hand sichtbar (612 Bildpunkte, Hand 1972; Grenze 10 % der Hand): man sieht in einen leeren Aermel",
+   "pruefbild": "064_Aermel_hohl_loch_mann_alltag_joggen_1.17_b090.png"
   },
   {
    "art": "Aermel hohl",
    "bild": "loch_mann_alltag_ducken_1.00_b000",
-   "text": "Innenseite des Stoffs tiefer als 30 mm hinter der Hand sichtbar (378 Bildpunkte, Hand 1708; Grenze 20 % der Hand): man sieht in einen leeren Aermel",
-   "pruefbild": "089_Aermel_hohl_loch_mann_alltag_ducken_1.00_b000.png"
+   "text": "Innenseite des Stoffs tiefer als 30 mm hinter der Hand sichtbar (378 Bildpunkte, Hand 1708; Grenze 10 % der Hand): man sieht in einen leeren Aermel",
+   "pruefbild": "065_Aermel_hohl_loch_mann_alltag_ducken_1.00_b000.png"
   },
   {
    "art": "Loch",
    "bild": "loch_mann_peasant_stehen_1.00_b000",
    "text": "Hintergrund durch die Kleidung sichtbar (41 Bildpunkte, Rand 100 % Stoff)",
-   "pruefbild": "090_Loch_loch_mann_peasant_stehen_1.00_b000.png"
+   "pruefbild": "066_Loch_loch_mann_peasant_stehen_1.00_b000.png"
   },
   {
    "art": "Loch",
    "bild": "loch_mann_peasant_gehen_1.00_b090",
    "text": "Hintergrund durch die Kleidung sichtbar (5 Bildpunkte, Rand 100 % Stoff)",
-   "pruefbild": "091_Loch_loch_mann_peasant_gehen_1.00_b090.png"
+   "pruefbild": "067_Loch_loch_mann_peasant_gehen_1.00_b090.png"
   },
   {
    "art": "Loch",
    "bild": "loch_mann_peasant_gehen_1.00_b180",
    "text": "Hintergrund durch die Kleidung sichtbar (6 Bildpunkte, Rand 100 % Stoff)",
-   "pruefbild": "092_Loch_loch_mann_peasant_gehen_1.00_b180.png"
+   "pruefbild": "068_Loch_loch_mann_peasant_gehen_1.00_b180.png"
   },
   {
    "art": "Loch",
    "bild": "loch_mann_peasant_gehen_1.00_b270",
    "text": "Hintergrund durch die Kleidung sichtbar (11 Bildpunkte, Rand 100 % Stoff)",
-   "pruefbild": "093_Loch_loch_mann_peasant_gehen_1.00_b270.png"
+   "pruefbild": "069_Loch_loch_mann_peasant_gehen_1.00_b270.png"
   },
   {
    "art": "Loch",
    "bild": "loch_mann_peasant_joggen_1.00_b090",
    "text": "Hintergrund durch die Kleidung sichtbar (6 Bildpunkte, Rand 100 % Stoff)",
-   "pruefbild": "094_Loch_loch_mann_peasant_joggen_1.00_b090.png"
+   "pruefbild": "070_Loch_loch_mann_peasant_joggen_1.00_b090.png"
   },
   {
    "art": "Loch",
    "bild": "loch_mann_peasant_joggen_1.00_b270",
    "text": "Hintergrund durch die Kleidung sichtbar (9 Bildpunkte, Rand 100 % Stoff)",
-   "pruefbild": "095_Loch_loch_mann_peasant_joggen_1.00_b270.png"
+   "pruefbild": "071_Loch_loch_mann_peasant_joggen_1.00_b270.png"
   },
   {
    "art": "Loch",
    "bild": "loch_mann_ranger_stehen_1.00_b000",
    "text": "Hintergrund durch die Kleidung sichtbar (3 Bildpunkte, Rand 100 % Stoff)",
-   "pruefbild": "096_Loch_loch_mann_ranger_stehen_1.00_b000.png"
+   "pruefbild": "072_Loch_loch_mann_ranger_stehen_1.00_b000.png"
   },
   {
    "art": "Loch",
    "bild": "loch_mann_ranger_gehen_1.00_b000",
-   "text": "Hintergrund durch die Kleidung sichtbar (3 Bildpunkte, Rand 100 % Stoff)",
-   "pruefbild": "097_Loch_loch_mann_ranger_gehen_1.00_b000.png"
+   "text": "Hintergrund durch die Kleidung sichtbar (5 Bildpunkte, Rand 100 % Stoff)",
+   "pruefbild": "073_Loch_loch_mann_ranger_gehen_1.00_b000.png"
   },
   {
-   "art": "Loch",
-   "bild": "loch_mann_ranger_joggen_1.00_b000",
-   "text": "Hintergrund durch die Kleidung sichtbar (4 Bildpunkte, Rand 100 % Stoff)",
-   "pruefbild": "098_Loch_loch_mann_ranger_joggen_1.00_b000.png"
-  },
-  {
-   "art": "Loch",
-   "bild": "loch_mann_ranger_joggen_1.00_b000",
-   "text": "Hintergrund durch die Kleidung sichtbar (20 Bildpunkte, Rand 100 % Stoff)",
-   "pruefbild": "099_Loch_loch_mann_ranger_joggen_1.00_b000.png"
+   "art": "Aermel hohl",
+   "bild": "loch_mann_anzug_gehen_1.00_b000",
+   "text": "Innenseite des Stoffs tiefer als 30 mm hinter der Hand sichtbar (155 Bildpunkte, Hand 1420; Grenze 10 % der Hand): man sieht in einen leeren Aermel",
+   "pruefbild": "074_Aermel_hohl_loch_mann_anzug_gehen_1.00_b000.png"
   },
   {
    "art": "Aermel hohl",
    "bild": "loch_mann_anzug_joggen_1.00_b000",
-   "text": "Innenseite des Stoffs tiefer als 30 mm hinter der Hand sichtbar (378 Bildpunkte, Hand 1469; Grenze 20 % der Hand): man sieht in einen leeren Aermel",
-   "pruefbild": "100_Aermel_hohl_loch_mann_anzug_joggen_1.00_b000.png"
+   "text": "Innenseite des Stoffs tiefer als 30 mm hinter der Hand sichtbar (390 Bildpunkte, Hand 1469; Grenze 10 % der Hand): man sieht in einen leeren Aermel",
+   "pruefbild": "075_Aermel_hohl_loch_mann_anzug_joggen_1.00_b000.png"
+  },
+  {
+   "art": "Aermel hohl",
+   "bild": "loch_mann_anzug_joggen_1.17_b000",
+   "text": "Innenseite des Stoffs tiefer als 30 mm hinter der Hand sichtbar (299 Bildpunkte, Hand 1766; Grenze 10 % der Hand): man sieht in einen leeren Aermel",
+   "pruefbild": "076_Aermel_hohl_loch_mann_anzug_joggen_1.17_b000.png"
   },
   {
    "art": "Loch",
    "bild": "loch_mann_anzug_ducken_1.00_b270",
    "text": "Hintergrund durch die Kleidung sichtbar (48 Bildpunkte, Rand 100 % Stoff)",
-   "pruefbild": "101_Loch_loch_mann_anzug_ducken_1.00_b270.png"
-  },
-  {
-   "art": "Haut durch Stoff",
-   "bild": "loch_mann_anzug_ducken_1.00_b270",
-   "text": "Haut (unterarm) ringsum von Stoff umschlossen (7 Bildpunkte, Rand 100 % Stoff)",
-   "pruefbild": "102_Haut_durch_Stoff_loch_mann_anzug_ducken_1.00_b270.png"
+   "pruefbild": "077_Loch_loch_mann_anzug_ducken_1.00_b270.png"
   },
   {
    "art": "Aermel hohl",
    "bild": "loch_mann_hemd_joggen_1.00_b000",
-   "text": "Innenseite des Stoffs tiefer als 30 mm hinter der Hand sichtbar (400 Bildpunkte, Hand 1469; Grenze 20 % der Hand): man sieht in einen leeren Aermel",
-   "pruefbild": "103_Aermel_hohl_loch_mann_hemd_joggen_1.00_b000.png"
+   "text": "Innenseite des Stoffs tiefer als 30 mm hinter der Hand sichtbar (400 Bildpunkte, Hand 1469; Grenze 10 % der Hand): man sieht in einen leeren Aermel",
+   "pruefbild": "078_Aermel_hohl_loch_mann_hemd_joggen_1.00_b000.png"
+  },
+  {
+   "art": "Loch",
+   "bild": "loch_mann_hemd_joggen_1.00_b090",
+   "text": "Hintergrund durch die Kleidung sichtbar (5 Bildpunkte, Rand 100 % Stoff)",
+   "pruefbild": "079_Loch_loch_mann_hemd_joggen_1.00_b090.png"
+  },
+  {
+   "art": "Aermel hohl",
+   "bild": "loch_mann_hemd_joggen_1.17_b000",
+   "text": "Innenseite des Stoffs tiefer als 30 mm hinter der Hand sichtbar (271 Bildpunkte, Hand 1766; Grenze 10 % der Hand): man sieht in einen leeren Aermel",
+   "pruefbild": "080_Aermel_hohl_loch_mann_hemd_joggen_1.17_b000.png"
   },
   {
    "art": "Loch",
    "bild": "loch_mann_hemd_ducken_1.00_b270",
    "text": "Hintergrund durch die Kleidung sichtbar (5 Bildpunkte, Rand 100 % Stoff)",
-   "pruefbild": "104_Loch_loch_mann_hemd_ducken_1.00_b270.png"
+   "pruefbild": "081_Loch_loch_mann_hemd_ducken_1.00_b270.png"
+  },
+  {
+   "art": "Aermel hohl",
+   "bild": "loch_mann_jacke_gehen_1.00_b000",
+   "text": "Innenseite des Stoffs tiefer als 30 mm hinter der Hand sichtbar (172 Bildpunkte, Hand 1420; Grenze 10 % der Hand): man sieht in einen leeren Aermel",
+   "pruefbild": "082_Aermel_hohl_loch_mann_jacke_gehen_1.00_b000.png"
   },
   {
    "art": "Aermel hohl",
    "bild": "loch_mann_jacke_joggen_1.00_b000",
-   "text": "Innenseite des Stoffs tiefer als 30 mm hinter der Hand sichtbar (492 Bildpunkte, Hand 1469; Grenze 20 % der Hand): man sieht in einen leeren Aermel",
-   "pruefbild": "105_Aermel_hohl_loch_mann_jacke_joggen_1.00_b000.png"
+   "text": "Innenseite des Stoffs tiefer als 30 mm hinter der Hand sichtbar (492 Bildpunkte, Hand 1469; Grenze 10 % der Hand): man sieht in einen leeren Aermel",
+   "pruefbild": "083_Aermel_hohl_loch_mann_jacke_joggen_1.00_b000.png"
   },
   {
    "art": "Loch",
    "bild": "loch_mann_jacke_joggen_1.00_b270",
    "text": "Hintergrund durch die Kleidung sichtbar (3 Bildpunkte, Rand 100 % Stoff)",
-   "pruefbild": "106_Loch_loch_mann_jacke_joggen_1.00_b270.png"
+   "pruefbild": "084_Loch_loch_mann_jacke_joggen_1.00_b270.png"
   },
   {
    "art": "Aermel hohl",
    "bild": "loch_mann_jacke_joggen_1.17_b000",
-   "text": "Innenseite des Stoffs tiefer als 30 mm hinter der Hand sichtbar (392 Bildpunkte, Hand 1766; Grenze 20 % der Hand): man sieht in einen leeren Aermel",
-   "pruefbild": "107_Aermel_hohl_loch_mann_jacke_joggen_1.17_b000.png"
+   "text": "Innenseite des Stoffs tiefer als 30 mm hinter der Hand sichtbar (392 Bildpunkte, Hand 1766; Grenze 10 % der Hand): man sieht in einen leeren Aermel",
+   "pruefbild": "085_Aermel_hohl_loch_mann_jacke_joggen_1.17_b000.png"
   },
   {
    "art": "Loch",
    "bild": "loch_mann_jacke_ducken_1.00_b270",
    "text": "Hintergrund durch die Kleidung sichtbar (5 Bildpunkte, Rand 100 % Stoff)",
-   "pruefbild": "108_Loch_loch_mann_jacke_ducken_1.00_b270.png"
+   "pruefbild": "086_Loch_loch_mann_jacke_ducken_1.00_b270.png"
   },
   {
    "art": "Hautton Anschlag",
    "bild": "haut_frau_hell_kopf_b000",
    "text": "Haut am Anschlag 26.3 % der Haut-Bildpunkte (Grenze 1 %), Haut #F5D0B5",
-   "pruefbild": "109_Hautton_Anschlag_haut_frau_hell_kopf_b000.png"
+   "pruefbild": "087_Hautton_Anschlag_haut_frau_hell_kopf_b000.png"
   },
   {
    "art": "Hautton",
    "bild": "haut_frau_hell_kopf_b000",
    "text": "Gesicht #EDCEBA statt Farbton von #F5D0B5: Gruen/Rot +0.020, Blau/Rot +0.046 (Grenze +-0.04)",
-   "pruefbild": "110_Hautton_haut_frau_hell_kopf_b000.png"
+   "pruefbild": "088_Hautton_haut_frau_hell_kopf_b000.png"
   },
   {
    "art": "Hautton",
    "bild": "haut_frau_hell_kopf_b000",
    "text": "Hals #E3B7A1 statt Farbton von #F5D0B5: Gruen/Rot -0.043, Blau/Rot -0.030 (Grenze +-0.04)",
-   "pruefbild": "111_Hautton_haut_frau_hell_kopf_b000.png"
+   "pruefbild": "089_Hautton_haut_frau_hell_kopf_b000.png"
   },
   {
    "art": "Hautton Anschlag",
    "bild": "haut_frau_hell_kopf_b030",
    "text": "Haut am Anschlag 27.4 % der Haut-Bildpunkte (Grenze 1 %), Haut #F5D0B5",
-   "pruefbild": "112_Hautton_Anschlag_haut_frau_hell_kopf_b030.png"
+   "pruefbild": "090_Hautton_Anschlag_haut_frau_hell_kopf_b030.png"
   },
   {
    "art": "Hautton",
    "bild": "haut_frau_hell_kopf_b030",
    "text": "Hals #ECBDA8 statt Farbton von #F5D0B5: Gruen/Rot -0.046, Blau/Rot -0.025 (Grenze +-0.04)",
-   "pruefbild": "113_Hautton_haut_frau_hell_kopf_b030.png"
+   "pruefbild": "091_Hautton_haut_frau_hell_kopf_b030.png"
   },
   {
    "art": "Hautton Anschlag",
    "bild": "haut_frau_hell_hand_b000",
-   "text": "Haut am Anschlag 45.3 % der Haut-Bildpunkte (Grenze 1 %), Haut #F5D0B5",
-   "pruefbild": "114_Hautton_Anschlag_haut_frau_hell_hand_b000.png"
+   "text": "Haut am Anschlag 45.4 % der Haut-Bildpunkte (Grenze 1 %), Haut #F5D0B5",
+   "pruefbild": "092_Hautton_Anschlag_haut_frau_hell_hand_b000.png"
   },
   {
    "art": "Hautton",
    "bild": "haut_frau_hell_hand_b000",
    "text": "Hand #FAE8C9 statt Farbton von #F5D0B5: Gruen/Rot +0.079, Blau/Rot +0.065 (Grenze +-0.04)",
-   "pruefbild": "115_Hautton_haut_frau_hell_hand_b000.png"
+   "pruefbild": "093_Hautton_haut_frau_hell_hand_b000.png"
   },
   {
    "art": "Hautton Anschlag",
    "bild": "haut_frau_hell_hand_b270",
    "text": "Haut am Anschlag 4.0 % der Haut-Bildpunkte (Grenze 1 %), Haut #F5D0B5",
-   "pruefbild": "116_Hautton_Anschlag_haut_frau_hell_hand_b270.png"
+   "pruefbild": "094_Hautton_Anschlag_haut_frau_hell_hand_b270.png"
   },
   {
    "art": "Hautton",
    "bild": "haut_frau_hell_hand_b270",
    "text": "Hand #D4C6B1 statt Farbton von #F5D0B5: Gruen/Rot +0.085, Blau/Rot +0.096 (Grenze +-0.04)",
-   "pruefbild": "117_Hautton_haut_frau_hell_hand_b270.png"
+   "pruefbild": "095_Hautton_haut_frau_hell_hand_b270.png"
   },
   {
    "art": "Hautton Anschlag",
    "bild": "haut_frau_hell_ganz_b000",
    "text": "Haut am Anschlag 30.8 % der Haut-Bildpunkte (Grenze 1 %), Haut #F5D0B5",
-   "pruefbild": "118_Hautton_Anschlag_haut_frau_hell_ganz_b000.png"
+   "pruefbild": "096_Hautton_Anschlag_haut_frau_hell_ganz_b000.png"
   },
   {
    "art": "Hautton",
    "bild": "haut_frau_hell_ganz_b000",
    "text": "Gesicht #EAC9B9 statt Farbton von #F5D0B5: Gruen/Rot +0.010, Blau/Rot +0.052 (Grenze +-0.04)",
-   "pruefbild": "119_Hautton_haut_frau_hell_ganz_b000.png"
+   "pruefbild": "097_Hautton_haut_frau_hell_ganz_b000.png"
   },
   {
    "art": "Hautton",
    "bild": "haut_frau_hell_ganz_b000",
-   "text": "Hand #FDE8CA statt Farbton von #F5D0B5: Gruen/Rot +0.068, Blau/Rot +0.060 (Grenze +-0.04)",
-   "pruefbild": "120_Hautton_haut_frau_hell_ganz_b000.png"
+   "text": "Hand #FDE7CA statt Farbton von #F5D0B5: Gruen/Rot +0.064, Blau/Rot +0.060 (Grenze +-0.04)",
+   "pruefbild": "098_Hautton_haut_frau_hell_ganz_b000.png"
   },
   {
    "art": "Hautton Anschlag",
    "bild": "haut_frau_mittel_kopf_b000",
    "text": "Haut am Anschlag 1.1 % der Haut-Bildpunkte (Grenze 1 %), Haut #D9A47E",
-   "pruefbild": "121_Hautton_Anschlag_haut_frau_mittel_kopf_b000.png"
+   "pruefbild": "099_Hautton_Anschlag_haut_frau_mittel_kopf_b000.png"
   },
   {
    "art": "Hautton",
    "bild": "haut_frau_mittel_hand_b000",
-   "text": "Hand #DEB78B statt Farbton von #D9A47E: Gruen/Rot +0.069, Blau/Rot +0.045 (Grenze +-0.04)",
-   "pruefbild": "122_Hautton_haut_frau_mittel_hand_b000.png"
+   "text": "Hand #DDB78B statt Farbton von #D9A47E: Gruen/Rot +0.072, Blau/Rot +0.048 (Grenze +-0.04)",
+   "pruefbild": "100_Hautton_haut_frau_mittel_hand_b000.png"
   },
   {
    "art": "Hautton",
    "bild": "haut_frau_mittel_hand_b270",
    "text": "Hand #BC9C7B statt Farbton von #D9A47E: Gruen/Rot +0.074, Blau/Rot +0.074 (Grenze +-0.04)",
-   "pruefbild": "123_Hautton_haut_frau_mittel_hand_b270.png"
+   "pruefbild": "101_Hautton_haut_frau_mittel_hand_b270.png"
   },
   {
    "art": "Hautton",
    "bild": "haut_frau_mittel_ganz_b000",
-   "text": "Hand #E0B78D statt Farbton von #D9A47E: Gruen/Rot +0.061, Blau/Rot +0.049 (Grenze +-0.04)",
-   "pruefbild": "124_Hautton_haut_frau_mittel_ganz_b000.png"
+   "text": "Hand #E0B68C statt Farbton von #D9A47E: Gruen/Rot +0.057, Blau/Rot +0.044 (Grenze +-0.04)",
+   "pruefbild": "102_Hautton_haut_frau_mittel_ganz_b000.png"
   },
   {
    "art": "Hautton",
    "bild": "haut_frau_oliv_kopf_b000",
    "text": "Hals #AC7954 statt Farbton von #B98A5E: Gruen/Rot -0.042, Blau/Rot -0.020 (Grenze +-0.04)",
-   "pruefbild": "125_Hautton_haut_frau_oliv_kopf_b000.png"
+   "pruefbild": "103_Hautton_haut_frau_oliv_kopf_b000.png"
   },
   {
    "art": "Hautton",
    "bild": "haut_frau_oliv_kopf_b030",
    "text": "Hals #B27D57 statt Farbton von #B98A5E: Gruen/Rot -0.044, Blau/Rot -0.019 (Grenze +-0.04)",
-   "pruefbild": "126_Hautton_haut_frau_oliv_kopf_b030.png"
+   "pruefbild": "104_Hautton_haut_frau_oliv_kopf_b030.png"
   },
   {
    "art": "Hautton",
    "bild": "haut_frau_oliv_hand_b000",
    "text": "Hand #BD9968 statt Farbton von #B98A5E: Gruen/Rot +0.064, Blau/Rot +0.042 (Grenze +-0.04)",
-   "pruefbild": "127_Hautton_haut_frau_oliv_hand_b000.png"
+   "pruefbild": "105_Hautton_haut_frau_oliv_hand_b000.png"
   },
   {
    "art": "Hautton",
    "bild": "haut_frau_oliv_hand_b270",
    "text": "Hand #A0835B statt Farbton von #B98A5E: Gruen/Rot +0.073, Blau/Rot +0.061 (Grenze +-0.04)",
-   "pruefbild": "128_Hautton_haut_frau_oliv_hand_b270.png"
+   "pruefbild": "106_Hautton_haut_frau_oliv_hand_b270.png"
   },
   {
    "art": "Hautton",
    "bild": "haut_frau_oliv_ganz_b000",
    "text": "Hand #BF9969 statt Farbton von #B98A5E: Gruen/Rot +0.055, Blau/Rot +0.042 (Grenze +-0.04)",
-   "pruefbild": "129_Hautton_haut_frau_oliv_ganz_b000.png"
+   "pruefbild": "107_Hautton_haut_frau_oliv_ganz_b000.png"
   },
   {
    "art": "Hautton",
    "bild": "haut_frau_dunkel_hand_b000",
    "text": "Hand #7D5B3D statt Farbton von #7A5238: Gruen/Rot +0.056, Blau/Rot +0.029 (Grenze +-0.04)",
-   "pruefbild": "130_Hautton_haut_frau_dunkel_hand_b000.png"
+   "pruefbild": "108_Hautton_haut_frau_dunkel_hand_b000.png"
   },
   {
    "art": "Hautton",
    "bild": "haut_frau_dunkel_hand_b270",
    "text": "Hand #6A4E36 statt Farbton von #7A5238: Gruen/Rot +0.064, Blau/Rot +0.050 (Grenze +-0.04)",
-   "pruefbild": "131_Hautton_haut_frau_dunkel_hand_b270.png"
+   "pruefbild": "109_Hautton_haut_frau_dunkel_hand_b270.png"
   },
   {
    "art": "Hautton",
    "bild": "haut_frau_dunkel_ganz_b000",
    "text": "Hals #6C442E statt Farbton von #7A5238: Gruen/Rot -0.043, Blau/Rot -0.033 (Grenze +-0.04)",
-   "pruefbild": "132_Hautton_haut_frau_dunkel_ganz_b000.png"
+   "pruefbild": "110_Hautton_haut_frau_dunkel_ganz_b000.png"
   },
   {
    "art": "Hautton",
    "bild": "haut_frau_dunkel_ganz_b000",
    "text": "Hand #7E5B3E statt Farbton von #7A5238: Gruen/Rot +0.050, Blau/Rot +0.033 (Grenze +-0.04)",
-   "pruefbild": "133_Hautton_haut_frau_dunkel_ganz_b000.png"
+   "pruefbild": "111_Hautton_haut_frau_dunkel_ganz_b000.png"
   },
   {
    "art": "Farbe",
    "bild": "farbe_frau_bluse_rock_1a1a1a_b000",
    "text": "Haar (frau_MI_Hair_1): gezeigt #84512E statt #6B4226 (je Kanal 0,85 x Soll - 0,02 bis Soll + 0,02)",
-   "pruefbild": "134_Farbe_farbe_frau_bluse_rock_1a1a1a_b000.png"
+   "pruefbild": "112_Farbe_farbe_frau_bluse_rock_1a1a1a_b000.png"
   },
   {
    "art": "Farbe",
    "bild": "farbe_frau_bluse_rock_ffffff_b000",
-   "text": "Female_Bluse_Rock_Bluse (frau_KW_grund__Bluse): gezeigt #161616 statt #FFFFFF (je Kanal 0,85 x Soll - 0,02 bis Soll + 0,02)",
-   "pruefbild": "135_Farbe_farbe_frau_bluse_rock_ffffff_b000.png"
-  },
-  {
-   "art": "Farbe",
-   "bild": "farbe_frau_bluse_rock_ffffff_b000",
-   "text": "Female_Bluse_Rock_Knopfleiste (frau_KW_leiste__Knopfleiste): gezeigt #121212 statt #F0F0F0 (je Kanal 0,85 x Soll - 0,02 bis Soll + 0,02)",
-   "pruefbild": "136_Farbe_farbe_frau_bluse_rock_ffffff_b000.png"
-  },
-  {
-   "art": "Farbe",
-   "bild": "farbe_frau_bluse_rock_ffffff_b000",
-   "text": "Female_Bluse_Rock_Rock (frau_KW_bund__Rock): gezeigt #161616 statt #FFFFFF (je Kanal 0,85 x Soll - 0,02 bis Soll + 0,02)",
-   "pruefbild": "137_Farbe_farbe_frau_bluse_rock_ffffff_b000.png"
-  },
-  {
-   "art": "Farbe",
-   "bild": "farbe_frau_bluse_rock_ffffff_b000",
-   "text": "Female_Bluse_Rock_Rock (frau_KW_rock__Rock): gezeigt #161616 statt #FFFFFF (je Kanal 0,85 x Soll - 0,02 bis Soll + 0,02)",
-   "pruefbild": "138_Farbe_farbe_frau_bluse_rock_ffffff_b000.png"
-  },
-  {
-   "art": "Farbe",
-   "bild": "farbe_frau_bluse_rock_ffffff_b000",
-   "text": "Haar (frau_MI_Hair_1): gezeigt #85512E statt #6B4226 (je Kanal 0,85 x Soll - 0,02 bis Soll + 0,02)",
-   "pruefbild": "139_Farbe_farbe_frau_bluse_rock_ffffff_b000.png"
+   "text": "Haar (frau_MI_Hair_1): gezeigt #84512E statt #6B4226 (je Kanal 0,85 x Soll - 0,02 bis Soll + 0,02)",
+   "pruefbild": "113_Farbe_farbe_frau_bluse_rock_ffffff_b000.png"
   },
   {
    "art": "Farbe",
    "bild": "farbe_frau_bluse_rock_facc15_b000",
-   "text": "Female_Bluse_Rock_Bluse (frau_KW_grund__Bluse): gezeigt #161616 statt #FACC15 (je Kanal 0,85 x Soll - 0,02 bis Soll + 0,02)",
-   "pruefbild": "140_Farbe_farbe_frau_bluse_rock_facc15_b000.png"
-  },
-  {
-   "art": "Farbe",
-   "bild": "farbe_frau_bluse_rock_facc15_b000",
-   "text": "Female_Bluse_Rock_Knopfleiste (frau_KW_leiste__Knopfleiste): gezeigt #121212 statt #EBC014 (je Kanal 0,85 x Soll - 0,02 bis Soll + 0,02)",
-   "pruefbild": "141_Farbe_farbe_frau_bluse_rock_facc15_b000.png"
-  },
-  {
-   "art": "Farbe",
-   "bild": "farbe_frau_bluse_rock_facc15_b000",
-   "text": "Female_Bluse_Rock_Rock (frau_KW_bund__Rock): gezeigt #161616 statt #FACC15 (je Kanal 0,85 x Soll - 0,02 bis Soll + 0,02)",
-   "pruefbild": "142_Farbe_farbe_frau_bluse_rock_facc15_b000.png"
-  },
-  {
-   "art": "Farbe",
-   "bild": "farbe_frau_bluse_rock_facc15_b000",
-   "text": "Female_Bluse_Rock_Rock (frau_KW_rock__Rock): gezeigt #161616 statt #FACC15 (je Kanal 0,85 x Soll - 0,02 bis Soll + 0,02)",
-   "pruefbild": "143_Farbe_farbe_frau_bluse_rock_facc15_b000.png"
-  },
-  {
-   "art": "Farbe",
-   "bild": "farbe_frau_bluse_rock_facc15_b000",
-   "text": "Haar (frau_MI_Hair_1): gezeigt #85512E statt #6B4226 (je Kanal 0,85 x Soll - 0,02 bis Soll + 0,02)",
-   "pruefbild": "144_Farbe_farbe_frau_bluse_rock_facc15_b000.png"
+   "text": "Haar (frau_MI_Hair_1): gezeigt #84512E statt #6B4226 (je Kanal 0,85 x Soll - 0,02 bis Soll + 0,02)",
+   "pruefbild": "114_Farbe_farbe_frau_bluse_rock_facc15_b000.png"
   },
   {
    "art": "Farbe",
    "bild": "farbe_frau_hosenanzug_1a1a1a_b000",
    "text": "Haar (frau_MI_Hair_1): gezeigt #84512E statt #6B4226 (je Kanal 0,85 x Soll - 0,02 bis Soll + 0,02)",
-   "pruefbild": "145_Farbe_farbe_frau_hosenanzug_1a1a1a_b000.png"
+   "pruefbild": "115_Farbe_farbe_frau_hosenanzug_1a1a1a_b000.png"
   },
   {
    "art": "Farbe",
    "bild": "farbe_frau_hosenanzug_ffffff_b000",
-   "text": "Female_Hosenanzug_Top (frau_KW_top__Top): gezeigt #191919 statt #FFFFFF (je Kanal 0,85 x Soll - 0,02 bis Soll + 0,02)",
-   "pruefbild": "146_Farbe_farbe_frau_hosenanzug_ffffff_b000.png"
-  },
-  {
-   "art": "Farbe",
-   "bild": "farbe_frau_hosenanzug_ffffff_b000",
-   "text": "Female_Hosenanzug_Hose (frau_KW_grund__Hose): gezeigt #161616 statt #FFFFFF (je Kanal 0,85 x Soll - 0,02 bis Soll + 0,02)",
-   "pruefbild": "147_Farbe_farbe_frau_hosenanzug_ffffff_b000.png"
-  },
-  {
-   "art": "Farbe",
-   "bild": "farbe_frau_hosenanzug_ffffff_b000",
-   "text": "Female_Hosenanzug_Blazer (frau_KW_grund__Blazer): gezeigt #161616 statt #FFFFFF (je Kanal 0,85 x Soll - 0,02 bis Soll + 0,02)",
-   "pruefbild": "148_Farbe_farbe_frau_hosenanzug_ffffff_b000.png"
-  },
-  {
-   "art": "Farbe",
-   "bild": "farbe_frau_hosenanzug_ffffff_b000",
-   "text": "Female_Hosenanzug_Revers (frau_KW_revers__Revers): gezeigt #121212 statt #D9D9D9 (je Kanal 0,85 x Soll - 0,02 bis Soll + 0,02)",
-   "pruefbild": "149_Farbe_farbe_frau_hosenanzug_ffffff_b000.png"
-  },
-  {
-   "art": "Farbe",
-   "bild": "farbe_frau_hosenanzug_ffffff_b000",
-   "text": "Haar (frau_MI_Hair_1): gezeigt #85512E statt #6B4226 (je Kanal 0,85 x Soll - 0,02 bis Soll + 0,02)",
-   "pruefbild": "150_Farbe_farbe_frau_hosenanzug_ffffff_b000.png"
+   "text": "Haar (frau_MI_Hair_1): gezeigt #84512E statt #6B4226 (je Kanal 0,85 x Soll - 0,02 bis Soll + 0,02)",
+   "pruefbild": "116_Farbe_farbe_frau_hosenanzug_ffffff_b000.png"
   },
   {
    "art": "Farbe",
    "bild": "farbe_frau_hosenanzug_facc15_b000",
-   "text": "Female_Hosenanzug_Top (frau_KW_top__Top): gezeigt #191919 statt #FACC15 (je Kanal 0,85 x Soll - 0,02 bis Soll + 0,02)",
-   "pruefbild": "151_Farbe_farbe_frau_hosenanzug_facc15_b000.png"
-  },
-  {
-   "art": "Farbe",
-   "bild": "farbe_frau_hosenanzug_facc15_b000",
-   "text": "Female_Hosenanzug_Hose (frau_KW_grund__Hose): gezeigt #161616 statt #FACC15 (je Kanal 0,85 x Soll - 0,02 bis Soll + 0,02)",
-   "pruefbild": "152_Farbe_farbe_frau_hosenanzug_facc15_b000.png"
-  },
-  {
-   "art": "Farbe",
-   "bild": "farbe_frau_hosenanzug_facc15_b000",
-   "text": "Female_Hosenanzug_Blazer (frau_KW_grund__Blazer): gezeigt #161616 statt #FACC15 (je Kanal 0,85 x Soll - 0,02 bis Soll + 0,02)",
-   "pruefbild": "153_Farbe_farbe_frau_hosenanzug_facc15_b000.png"
-  },
-  {
-   "art": "Farbe",
-   "bild": "farbe_frau_hosenanzug_facc15_b000",
-   "text": "Female_Hosenanzug_Revers (frau_KW_revers__Revers): gezeigt #121212 statt #D5AD12 (je Kanal 0,85 x Soll - 0,02 bis Soll + 0,02)",
-   "pruefbild": "154_Farbe_farbe_frau_hosenanzug_facc15_b000.png"
-  },
-  {
-   "art": "Farbe",
-   "bild": "farbe_frau_hosenanzug_facc15_b000",
-   "text": "Haar (frau_MI_Hair_1): gezeigt #85512E statt #6B4226 (je Kanal 0,85 x Soll - 0,02 bis Soll + 0,02)",
-   "pruefbild": "155_Farbe_farbe_frau_hosenanzug_facc15_b000.png"
+   "text": "Haar (frau_MI_Hair_1): gezeigt #84512E statt #6B4226 (je Kanal 0,85 x Soll - 0,02 bis Soll + 0,02)",
+   "pruefbild": "117_Farbe_farbe_frau_hosenanzug_facc15_b000.png"
   },
   {
    "art": "Farbe",
    "bild": "farbe_frau_jacke_1a1a1a_b000",
    "text": "Haar (frau_MI_Hair_1): gezeigt #84512E statt #6B4226 (je Kanal 0,85 x Soll - 0,02 bis Soll + 0,02)",
-   "pruefbild": "156_Farbe_farbe_frau_jacke_1a1a1a_b000.png"
+   "pruefbild": "118_Farbe_farbe_frau_jacke_1a1a1a_b000.png"
   },
   {
    "art": "Farbe",
    "bild": "farbe_frau_jacke_ffffff_b000",
-   "text": "Female_Jacke_Jacke (frau_KW_grund__Jacke): gezeigt #161616 statt #FFFFFF (je Kanal 0,85 x Soll - 0,02 bis Soll + 0,02)",
-   "pruefbild": "157_Farbe_farbe_frau_jacke_ffffff_b000.png"
-  },
-  {
-   "art": "Farbe",
-   "bild": "farbe_frau_jacke_ffffff_b000",
-   "text": "Female_Jacke_Hose (frau_KW_hose__Hose): gezeigt #161616 statt #FFFFFF (je Kanal 0,85 x Soll - 0,02 bis Soll + 0,02)",
-   "pruefbild": "158_Farbe_farbe_frau_jacke_ffffff_b000.png"
-  },
-  {
-   "art": "Farbe",
-   "bild": "farbe_frau_jacke_ffffff_b000",
-   "text": "Haar (frau_MI_Hair_1): gezeigt #85512E statt #6B4226 (je Kanal 0,85 x Soll - 0,02 bis Soll + 0,02)",
-   "pruefbild": "159_Farbe_farbe_frau_jacke_ffffff_b000.png"
+   "text": "Haar (frau_MI_Hair_1): gezeigt #84512E statt #6B4226 (je Kanal 0,85 x Soll - 0,02 bis Soll + 0,02)",
+   "pruefbild": "119_Farbe_farbe_frau_jacke_ffffff_b000.png"
   },
   {
    "art": "Farbe",
    "bild": "farbe_frau_jacke_facc15_b000",
-   "text": "Female_Jacke_Jacke (frau_KW_grund__Jacke): gezeigt #161616 statt #FACC15 (je Kanal 0,85 x Soll - 0,02 bis Soll + 0,02)",
-   "pruefbild": "160_Farbe_farbe_frau_jacke_facc15_b000.png"
-  },
-  {
-   "art": "Farbe",
-   "bild": "farbe_frau_jacke_facc15_b000",
-   "text": "Female_Jacke_Hose (frau_KW_hose__Hose): gezeigt #161616 statt #FACC15 (je Kanal 0,85 x Soll - 0,02 bis Soll + 0,02)",
-   "pruefbild": "161_Farbe_farbe_frau_jacke_facc15_b000.png"
-  },
-  {
-   "art": "Farbe",
-   "bild": "farbe_frau_jacke_facc15_b000",
-   "text": "Haar (frau_MI_Hair_1): gezeigt #85512E statt #6B4226 (je Kanal 0,85 x Soll - 0,02 bis Soll + 0,02)",
-   "pruefbild": "162_Farbe_farbe_frau_jacke_facc15_b000.png"
+   "text": "Haar (frau_MI_Hair_1): gezeigt #84512E statt #6B4226 (je Kanal 0,85 x Soll - 0,02 bis Soll + 0,02)",
+   "pruefbild": "120_Farbe_farbe_frau_jacke_facc15_b000.png"
   },
   {
    "art": "Farbe",
    "bild": "farbe_frau_kleid_1a1a1a_b000",
    "text": "Haar (frau_MI_Hair_1): gezeigt #84512E statt #6B4226 (je Kanal 0,85 x Soll - 0,02 bis Soll + 0,02)",
-   "pruefbild": "163_Farbe_farbe_frau_kleid_1a1a1a_b000.png"
+   "pruefbild": "121_Farbe_farbe_frau_kleid_1a1a1a_b000.png"
   },
   {
    "art": "Farbe",
    "bild": "farbe_frau_kleid_ffffff_b000",
-   "text": "Female_Kleid_Kleid_Oberteil (frau_KW_grund__Kleid_Oberteil): gezeigt #161616 statt #FFFFFF (je Kanal 0,85 x Soll - 0,02 bis Soll + 0,02)",
-   "pruefbild": "164_Farbe_farbe_frau_kleid_ffffff_b000.png"
-  },
-  {
-   "art": "Farbe",
-   "bild": "farbe_frau_kleid_ffffff_b000",
-   "text": "Female_Kleid_Kleid_Rock (frau_KW_guertel__Kleid_Rock): gezeigt #161616 statt #FFFFFF (je Kanal 0,85 x Soll - 0,02 bis Soll + 0,02)",
-   "pruefbild": "165_Farbe_farbe_frau_kleid_ffffff_b000.png"
-  },
-  {
-   "art": "Farbe",
-   "bild": "farbe_frau_kleid_ffffff_b000",
-   "text": "Female_Kleid_Kleid_Rock (frau_KW_grund__Kleid_Rock): gezeigt #161616 statt #FFFFFF (je Kanal 0,85 x Soll - 0,02 bis Soll + 0,02)",
-   "pruefbild": "166_Farbe_farbe_frau_kleid_ffffff_b000.png"
-  },
-  {
-   "art": "Farbe",
-   "bild": "farbe_frau_kleid_ffffff_b000",
-   "text": "Haar (frau_MI_Hair_1): gezeigt #85512E statt #6B4226 (je Kanal 0,85 x Soll - 0,02 bis Soll + 0,02)",
-   "pruefbild": "167_Farbe_farbe_frau_kleid_ffffff_b000.png"
+   "text": "Haar (frau_MI_Hair_1): gezeigt #84512E statt #6B4226 (je Kanal 0,85 x Soll - 0,02 bis Soll + 0,02)",
+   "pruefbild": "122_Farbe_farbe_frau_kleid_ffffff_b000.png"
   },
   {
    "art": "Farbe",
    "bild": "farbe_frau_kleid_facc15_b000",
-   "text": "Female_Kleid_Kleid_Oberteil (frau_KW_grund__Kleid_Oberteil): gezeigt #161616 statt #FACC15 (je Kanal 0,85 x Soll - 0,02 bis Soll + 0,02)",
-   "pruefbild": "168_Farbe_farbe_frau_kleid_facc15_b000.png"
-  },
-  {
-   "art": "Farbe",
-   "bild": "farbe_frau_kleid_facc15_b000",
-   "text": "Female_Kleid_Kleid_Rock (frau_KW_guertel__Kleid_Rock): gezeigt #161616 statt #FACC15 (je Kanal 0,85 x Soll - 0,02 bis Soll + 0,02)",
-   "pruefbild": "169_Farbe_farbe_frau_kleid_facc15_b000.png"
-  },
-  {
-   "art": "Farbe",
-   "bild": "farbe_frau_kleid_facc15_b000",
-   "text": "Female_Kleid_Kleid_Rock (frau_KW_grund__Kleid_Rock): gezeigt #161616 statt #FACC15 (je Kanal 0,85 x Soll - 0,02 bis Soll + 0,02)",
-   "pruefbild": "170_Farbe_farbe_frau_kleid_facc15_b000.png"
-  },
-  {
-   "art": "Farbe",
-   "bild": "farbe_frau_kleid_facc15_b000",
-   "text": "Haar (frau_MI_Hair_1): gezeigt #85512E statt #6B4226 (je Kanal 0,85 x Soll - 0,02 bis Soll + 0,02)",
-   "pruefbild": "171_Farbe_farbe_frau_kleid_facc15_b000.png"
-  },
-  {
-   "art": "Farbe",
-   "bild": "farbe_frau_alltag_1a1a1a_b000",
-   "text": "Female_Alltag_Oberteil (frau_M_Oberteil_0): gezeigt #161616 statt #22D3EE (je Kanal 0,85 x Soll - 0,02 bis Soll + 0,02)",
-   "pruefbild": "172_Farbe_farbe_frau_alltag_1a1a1a_b000.png"
-  },
-  {
-   "art": "Farbe",
-   "bild": "farbe_frau_alltag_1a1a1a_b000",
-   "text": "Female_Alltag_Oberteil (frau_M_Oberteil_1): gezeigt #191919 statt #22D3EE (je Kanal 0,85 x Soll - 0,02 bis Soll + 0,02)",
-   "pruefbild": "173_Farbe_farbe_frau_alltag_1a1a1a_b000.png"
+   "text": "Haar (frau_MI_Hair_1): gezeigt #84512E statt #6B4226 (je Kanal 0,85 x Soll - 0,02 bis Soll + 0,02)",
+   "pruefbild": "123_Farbe_farbe_frau_kleid_facc15_b000.png"
   },
   {
    "art": "Farbe",
    "bild": "farbe_frau_alltag_1a1a1a_b000",
    "text": "Haar (frau_MI_Hair_1): gezeigt #84512E statt #6B4226 (je Kanal 0,85 x Soll - 0,02 bis Soll + 0,02)",
-   "pruefbild": "174_Farbe_farbe_frau_alltag_1a1a1a_b000.png"
+   "pruefbild": "124_Farbe_farbe_frau_alltag_1a1a1a_b000.png"
   },
   {
    "art": "Farbe",
    "bild": "farbe_frau_alltag_ffffff_b000",
-   "text": "Female_Alltag_Oberteil (frau_M_Oberteil_0): gezeigt #161616 statt #22D3EE (je Kanal 0,85 x Soll - 0,02 bis Soll + 0,02)",
-   "pruefbild": "175_Farbe_farbe_frau_alltag_ffffff_b000.png"
-  },
-  {
-   "art": "Farbe",
-   "bild": "farbe_frau_alltag_ffffff_b000",
-   "text": "Female_Alltag_Oberteil (frau_M_Oberteil_1): gezeigt #191919 statt #22D3EE (je Kanal 0,85 x Soll - 0,02 bis Soll + 0,02)",
-   "pruefbild": "176_Farbe_farbe_frau_alltag_ffffff_b000.png"
-  },
-  {
-   "art": "Farbe",
-   "bild": "farbe_frau_alltag_ffffff_b000",
-   "text": "Haar (frau_MI_Hair_1): gezeigt #85512E statt #6B4226 (je Kanal 0,85 x Soll - 0,02 bis Soll + 0,02)",
-   "pruefbild": "177_Farbe_farbe_frau_alltag_ffffff_b000.png"
+   "text": "Haar (frau_MI_Hair_1): gezeigt #84512E statt #6B4226 (je Kanal 0,85 x Soll - 0,02 bis Soll + 0,02)",
+   "pruefbild": "125_Farbe_farbe_frau_alltag_ffffff_b000.png"
   },
   {
    "art": "Farbe",
    "bild": "farbe_frau_alltag_facc15_b000",
-   "text": "Female_Alltag_Oberteil (frau_M_Oberteil_0): gezeigt #161616 statt #22D3EE (je Kanal 0,85 x Soll - 0,02 bis Soll + 0,02)",
-   "pruefbild": "178_Farbe_farbe_frau_alltag_facc15_b000.png"
-  },
-  {
-   "art": "Farbe",
-   "bild": "farbe_frau_alltag_facc15_b000",
-   "text": "Female_Alltag_Oberteil (frau_M_Oberteil_1): gezeigt #191919 statt #22D3EE (je Kanal 0,85 x Soll - 0,02 bis Soll + 0,02)",
-   "pruefbild": "179_Farbe_farbe_frau_alltag_facc15_b000.png"
-  },
-  {
-   "art": "Farbe",
-   "bild": "farbe_frau_alltag_facc15_b000",
-   "text": "Haar (frau_MI_Hair_1): gezeigt #85512E statt #6B4226 (je Kanal 0,85 x Soll - 0,02 bis Soll + 0,02)",
-   "pruefbild": "180_Farbe_farbe_frau_alltag_facc15_b000.png"
+   "text": "Haar (frau_MI_Hair_1): gezeigt #84512E statt #6B4226 (je Kanal 0,85 x Soll - 0,02 bis Soll + 0,02)",
+   "pruefbild": "126_Farbe_farbe_frau_alltag_facc15_b000.png"
   },
   {
    "art": "Farbe",
    "bild": "haar_frau_2b2233_b000",
    "text": "Haar (frau_MI_Hair_1): gezeigt #31263A statt #2B2233 (je Kanal 0,85 x Soll - 0,02 bis Soll + 0,02)",
-   "pruefbild": "181_Farbe_haar_frau_2b2233_b000.png"
+   "pruefbild": "127_Farbe_haar_frau_2b2233_b000.png"
   },
   {
    "art": "Farbe",
    "bild": "haar_frau_3e2a1e_b000",
    "text": "Haar (frau_MI_Hair_1): gezeigt #493022 statt #3E2A1E (je Kanal 0,85 x Soll - 0,02 bis Soll + 0,02)",
-   "pruefbild": "182_Farbe_haar_frau_3e2a1e_b000.png"
+   "pruefbild": "128_Farbe_haar_frau_3e2a1e_b000.png"
   },
   {
    "art": "Farbe",
    "bild": "haar_frau_6b4226_b000",
    "text": "Haar (frau_MI_Hair_1): gezeigt #7E4D2C statt #6B4226 (je Kanal 0,85 x Soll - 0,02 bis Soll + 0,02)",
-   "pruefbild": "183_Farbe_haar_frau_6b4226_b000.png"
+   "pruefbild": "129_Farbe_haar_frau_6b4226_b000.png"
   },
   {
    "art": "Farbe",
    "bild": "haar_frau_916440_b000",
    "text": "Haar (frau_MI_Hair_1): gezeigt #AB754A statt #916440 (je Kanal 0,85 x Soll - 0,02 bis Soll + 0,02)",
-   "pruefbild": "184_Farbe_haar_frau_916440_b000.png"
+   "pruefbild": "130_Farbe_haar_frau_916440_b000.png"
   },
   {
    "art": "Farbe",
    "bild": "haar_frau_b08a52_b000",
    "text": "Haar (frau_MI_Hair_1): gezeigt #CFA25F statt #B08A52 (je Kanal 0,85 x Soll - 0,02 bis Soll + 0,02)",
-   "pruefbild": "185_Farbe_haar_frau_b08a52_b000.png"
+   "pruefbild": "131_Farbe_haar_frau_b08a52_b000.png"
   },
   {
    "art": "Farbe",
    "bild": "haar_frau_e8c872_b000",
    "text": "Haar (frau_MI_Hair_1): gezeigt #FFEB85 statt #E8C872 (je Kanal 0,85 x Soll - 0,02 bis Soll + 0,02)",
-   "pruefbild": "186_Farbe_haar_frau_e8c872_b000.png"
+   "pruefbild": "132_Farbe_haar_frau_e8c872_b000.png"
   },
   {
    "art": "Farbe",
    "bild": "haar_frau_c2562e_b000",
    "text": "Haar (frau_MI_Hair_1): gezeigt #E46535 statt #C2562E (je Kanal 0,85 x Soll - 0,02 bis Soll + 0,02)",
-   "pruefbild": "187_Farbe_haar_frau_c2562e_b000.png"
+   "pruefbild": "133_Farbe_haar_frau_c2562e_b000.png"
   },
   {
    "art": "Farbe",
    "bild": "haar_frau_b8b4c4_b000",
    "text": "Haar (frau_MI_Hair_1): gezeigt #D9D3E4 statt #B8B4C4 (je Kanal 0,85 x Soll - 0,02 bis Soll + 0,02)",
-   "pruefbild": "188_Farbe_haar_frau_b8b4c4_b000.png"
+   "pruefbild": "134_Farbe_haar_frau_b8b4c4_b000.png"
   },
   {
    "art": "Farbe",
    "bild": "haar_frau_eceaf0_b000",
    "text": "Haar (frau_MI_Hair_1): gezeigt #FFFFFF statt #ECEAF0 (je Kanal 0,85 x Soll - 0,02 bis Soll + 0,02)",
-   "pruefbild": "189_Farbe_haar_frau_eceaf0_b000.png"
+   "pruefbild": "135_Farbe_haar_frau_eceaf0_b000.png"
   },
   {
    "art": "Loch",
    "bild": "loch_frau_alltag_stehen_1.00_b000",
-   "text": "Hintergrund durch die Kleidung sichtbar (9 Bildpunkte, Rand 100 % Stoff)",
-   "pruefbild": "190_Loch_loch_frau_alltag_stehen_1.00_b000.png"
+   "text": "Hintergrund durch die Kleidung sichtbar (19 Bildpunkte, Rand 100 % Stoff)",
+   "pruefbild": "136_Loch_loch_frau_alltag_stehen_1.00_b000.png"
+  },
+  {
+   "art": "Loch",
+   "bild": "loch_frau_alltag_stehen_1.00_b000",
+   "text": "Hintergrund durch die Kleidung sichtbar (10 Bildpunkte, Rand 100 % Stoff)",
+   "pruefbild": "137_Loch_loch_frau_alltag_stehen_1.00_b000.png"
+  },
+  {
+   "art": "Aermel hohl",
+   "bild": "loch_frau_alltag_stehen_1.00_b000",
+   "text": "Innenseite des Stoffs tiefer als 30 mm hinter der Hand sichtbar (85 Bildpunkte, Hand 763; Grenze 10 % der Hand): man sieht in einen leeren Aermel",
+   "pruefbild": "138_Aermel_hohl_loch_frau_alltag_stehen_1.00_b000.png"
+  },
+  {
+   "art": "Aermel hohl",
+   "bild": "loch_frau_alltag_stehen_1.00_b000",
+   "text": "Innenseite des Stoffs tiefer als 30 mm hinter der Hand sichtbar (93 Bildpunkte, Hand 763; Grenze 10 % der Hand): man sieht in einen leeren Aermel",
+   "pruefbild": "139_Aermel_hohl_loch_frau_alltag_stehen_1.00_b000.png"
   },
   {
    "art": "Aermel hohl",
    "bild": "loch_frau_alltag_stehen_1.00_b090",
-   "text": "Innenseite des Stoffs tiefer als 30 mm hinter der Hand sichtbar (25 Bildpunkte, Hand 1; Grenze 20 % der Hand): man sieht in einen leeren Aermel",
-   "pruefbild": "191_Aermel_hohl_loch_frau_alltag_stehen_1.00_b090.png"
+   "text": "Innenseite des Stoffs tiefer als 30 mm hinter der Hand sichtbar (25 Bildpunkte, Hand 1; Grenze 10 % der Hand): man sieht in einen leeren Aermel",
+   "pruefbild": "140_Aermel_hohl_loch_frau_alltag_stehen_1.00_b090.png"
+  },
+  {
+   "art": "Loch",
+   "bild": "loch_frau_alltag_stehen_1.00_b180",
+   "text": "Hintergrund durch die Kleidung sichtbar (19 Bildpunkte, Rand 100 % Stoff)",
+   "pruefbild": "141_Loch_loch_frau_alltag_stehen_1.00_b180.png"
   },
   {
    "art": "Loch",
    "bild": "loch_frau_alltag_stehen_1.00_b270",
-   "text": "Hintergrund durch die Kleidung sichtbar (11 Bildpunkte, Rand 100 % Stoff)",
-   "pruefbild": "192_Loch_loch_frau_alltag_stehen_1.00_b270.png"
+   "text": "Hintergrund durch die Kleidung sichtbar (5 Bildpunkte, Rand 100 % Stoff)",
+   "pruefbild": "142_Loch_loch_frau_alltag_stehen_1.00_b270.png"
   },
   {
    "art": "Aermel hohl",
    "bild": "loch_frau_alltag_stehen_1.00_b270",
-   "text": "Innenseite des Stoffs tiefer als 30 mm hinter der Hand sichtbar (340 Bildpunkte, Hand 1359; Grenze 20 % der Hand): man sieht in einen leeren Aermel",
-   "pruefbild": "193_Aermel_hohl_loch_frau_alltag_stehen_1.00_b270.png"
+   "text": "Innenseite des Stoffs tiefer als 30 mm hinter der Hand sichtbar (350 Bildpunkte, Hand 1357; Grenze 10 % der Hand): man sieht in einen leeren Aermel",
+   "pruefbild": "143_Aermel_hohl_loch_frau_alltag_stehen_1.00_b270.png"
   },
   {
    "art": "Loch",
    "bild": "loch_frau_alltag_gehen_1.00_b000",
-   "text": "Hintergrund durch die Kleidung sichtbar (7 Bildpunkte, Rand 100 % Stoff)",
-   "pruefbild": "194_Loch_loch_frau_alltag_gehen_1.00_b000.png"
+   "text": "Hintergrund durch die Kleidung sichtbar (35 Bildpunkte, Rand 100 % Stoff)",
+   "pruefbild": "144_Loch_loch_frau_alltag_gehen_1.00_b000.png"
+  },
+  {
+   "art": "Aermel hohl",
+   "bild": "loch_frau_alltag_gehen_1.00_b000",
+   "text": "Innenseite des Stoffs tiefer als 30 mm hinter der Hand sichtbar (207 Bildpunkte, Hand 1161; Grenze 10 % der Hand): man sieht in einen leeren Aermel",
+   "pruefbild": "145_Aermel_hohl_loch_frau_alltag_gehen_1.00_b000.png"
+  },
+  {
+   "art": "Aermel hohl",
+   "bild": "loch_frau_alltag_gehen_1.00_b000",
+   "text": "Innenseite des Stoffs tiefer als 30 mm hinter der Hand sichtbar (59 Bildpunkte, Hand 401; Grenze 10 % der Hand): man sieht in einen leeren Aermel",
+   "pruefbild": "146_Aermel_hohl_loch_frau_alltag_gehen_1.00_b000.png"
   },
   {
    "art": "Loch",
    "bild": "loch_frau_alltag_gehen_1.00_b090",
-   "text": "Hintergrund durch die Kleidung sichtbar (23 Bildpunkte, Rand 100 % Stoff)",
-   "pruefbild": "195_Loch_loch_frau_alltag_gehen_1.00_b090.png"
+   "text": "Hintergrund durch die Kleidung sichtbar (13 Bildpunkte, Rand 100 % Stoff)",
+   "pruefbild": "147_Loch_loch_frau_alltag_gehen_1.00_b090.png"
+  },
+  {
+   "art": "Loch",
+   "bild": "loch_frau_alltag_gehen_1.00_b090",
+   "text": "Hintergrund durch die Kleidung sichtbar (44 Bildpunkte, Rand 100 % Stoff)",
+   "pruefbild": "148_Loch_loch_frau_alltag_gehen_1.00_b090.png"
   },
   {
    "art": "Aermel hohl",
    "bild": "loch_frau_alltag_gehen_1.00_b180",
-   "text": "Innenseite des Stoffs tiefer als 30 mm hinter der Hand sichtbar (51 Bildpunkte, Hand 110; Grenze 20 % der Hand): man sieht in einen leeren Aermel",
-   "pruefbild": "196_Aermel_hohl_loch_frau_alltag_gehen_1.00_b180.png"
+   "text": "Innenseite des Stoffs tiefer als 30 mm hinter der Hand sichtbar (44 Bildpunkte, Hand 120; Grenze 10 % der Hand): man sieht in einen leeren Aermel",
+   "pruefbild": "149_Aermel_hohl_loch_frau_alltag_gehen_1.00_b180.png"
   },
   {
    "art": "Loch",
    "bild": "loch_frau_alltag_gehen_1.00_b270",
-   "text": "Hintergrund durch die Kleidung sichtbar (3 Bildpunkte, Rand 100 % Stoff)",
-   "pruefbild": "197_Loch_loch_frau_alltag_gehen_1.00_b270.png"
+   "text": "Hintergrund durch die Kleidung sichtbar (30 Bildpunkte, Rand 100 % Stoff)",
+   "pruefbild": "150_Loch_loch_frau_alltag_gehen_1.00_b270.png"
   },
   {
    "art": "Loch",
    "bild": "loch_frau_alltag_gehen_1.00_b270",
-   "text": "Hintergrund durch die Kleidung sichtbar (3 Bildpunkte, Rand 100 % Stoff)",
-   "pruefbild": "198_Loch_loch_frau_alltag_gehen_1.00_b270.png"
+   "text": "Hintergrund durch die Kleidung sichtbar (22 Bildpunkte, Rand 100 % Stoff)",
+   "pruefbild": "151_Loch_loch_frau_alltag_gehen_1.00_b270.png"
   },
   {
    "art": "Aermel hohl",
    "bild": "loch_frau_alltag_joggen_1.00_b000",
-   "text": "Innenseite des Stoffs tiefer als 30 mm hinter der Hand sichtbar (384 Bildpunkte, Hand 1157; Grenze 20 % der Hand): man sieht in einen leeren Aermel",
-   "pruefbild": "199_Aermel_hohl_loch_frau_alltag_joggen_1.00_b000.png"
+   "text": "Innenseite des Stoffs tiefer als 30 mm hinter der Hand sichtbar (384 Bildpunkte, Hand 1157; Grenze 10 % der Hand): man sieht in einen leeren Aermel",
+   "pruefbild": "152_Aermel_hohl_loch_frau_alltag_joggen_1.00_b000.png"
+  },
+  {
+   "art": "Aermel hohl",
+   "bild": "loch_frau_alltag_joggen_1.00_b000",
+   "text": "Innenseite des Stoffs tiefer als 30 mm hinter der Hand sichtbar (139 Bildpunkte, Hand 1058; Grenze 10 % der Hand): man sieht in einen leeren Aermel",
+   "pruefbild": "153_Aermel_hohl_loch_frau_alltag_joggen_1.00_b000.png"
   },
   {
    "art": "Loch",
    "bild": "loch_frau_alltag_joggen_1.00_b090",
-   "text": "Hintergrund durch die Kleidung sichtbar (15 Bildpunkte, Rand 100 % Stoff)",
-   "pruefbild": "200_Loch_loch_frau_alltag_joggen_1.00_b090.png"
+   "text": "Hintergrund durch die Kleidung sichtbar (46 Bildpunkte, Rand 100 % Stoff)",
+   "pruefbild": "154_Loch_loch_frau_alltag_joggen_1.00_b090.png"
   },
   {
    "art": "Loch",
    "bild": "loch_frau_alltag_joggen_1.00_b180",
-   "text": "Hintergrund durch die Kleidung sichtbar (3 Bildpunkte, Rand 100 % Stoff)",
-   "pruefbild": "201_Loch_loch_frau_alltag_joggen_1.00_b180.png"
-  },
-  {
-   "art": "Loch",
-   "bild": "loch_frau_alltag_joggen_1.00_b180",
-   "text": "Hintergrund durch die Kleidung sichtbar (6 Bildpunkte, Rand 100 % Stoff)",
-   "pruefbild": "202_Loch_loch_frau_alltag_joggen_1.00_b180.png"
-  },
-  {
-   "art": "Loch",
-   "bild": "loch_frau_alltag_joggen_1.00_b270",
-   "text": "Hintergrund durch die Kleidung sichtbar (57 Bildpunkte, Rand 100 % Stoff)",
-   "pruefbild": "203_Loch_loch_frau_alltag_joggen_1.00_b270.png"
-  },
-  {
-   "art": "Loch",
-   "bild": "loch_frau_alltag_joggen_1.00_b270",
    "text": "Hintergrund durch die Kleidung sichtbar (4 Bildpunkte, Rand 100 % Stoff)",
-   "pruefbild": "204_Loch_loch_frau_alltag_joggen_1.00_b270.png"
+   "pruefbild": "155_Loch_loch_frau_alltag_joggen_1.00_b180.png"
+  },
+  {
+   "art": "Aermel hohl",
+   "bild": "loch_frau_alltag_joggen_1.17_b000",
+   "text": "Innenseite des Stoffs tiefer als 30 mm hinter der Hand sichtbar (214 Bildpunkte, Hand 1603; Grenze 10 % der Hand): man sieht in einen leeren Aermel",
+   "pruefbild": "156_Aermel_hohl_loch_frau_alltag_joggen_1.17_b000.png"
   },
   {
    "art": "Loch",
    "bild": "loch_frau_alltag_joggen_1.17_b090",
-   "text": "Hintergrund durch die Kleidung sichtbar (20 Bildpunkte, Rand 100 % Stoff)",
-   "pruefbild": "205_Loch_loch_frau_alltag_joggen_1.17_b090.png"
+   "text": "Hintergrund durch die Kleidung sichtbar (21 Bildpunkte, Rand 100 % Stoff)",
+   "pruefbild": "157_Loch_loch_frau_alltag_joggen_1.17_b090.png"
   },
   {
    "art": "Loch",
    "bild": "loch_frau_alltag_joggen_1.17_b270",
-   "text": "Hintergrund durch die Kleidung sichtbar (15 Bildpunkte, Rand 100 % Stoff)",
-   "pruefbild": "206_Loch_loch_frau_alltag_joggen_1.17_b270.png"
+   "text": "Hintergrund durch die Kleidung sichtbar (33 Bildpunkte, Rand 100 % Stoff)",
+   "pruefbild": "158_Loch_loch_frau_alltag_joggen_1.17_b270.png"
   },
   {
    "art": "Loch",
    "bild": "loch_frau_alltag_ducken_1.00_b000",
-   "text": "Hintergrund durch die Kleidung sichtbar (13 Bildpunkte, Rand 100 % Stoff)",
-   "pruefbild": "207_Loch_loch_frau_alltag_ducken_1.00_b000.png"
+   "text": "Hintergrund durch die Kleidung sichtbar (73 Bildpunkte, Rand 100 % Stoff)",
+   "pruefbild": "159_Loch_loch_frau_alltag_ducken_1.00_b000.png"
   },
   {
    "art": "Loch",
    "bild": "loch_frau_alltag_ducken_1.00_b090",
-   "text": "Hintergrund durch die Kleidung sichtbar (3 Bildpunkte, Rand 100 % Stoff)",
-   "pruefbild": "208_Loch_loch_frau_alltag_ducken_1.00_b090.png"
-  },
-  {
-   "art": "Loch",
-   "bild": "loch_frau_alltag_ducken_1.00_b090",
-   "text": "Hintergrund durch die Kleidung sichtbar (10 Bildpunkte, Rand 100 % Stoff)",
-   "pruefbild": "209_Loch_loch_frau_alltag_ducken_1.00_b090.png"
+   "text": "Hintergrund durch die Kleidung sichtbar (33 Bildpunkte, Rand 100 % Stoff)",
+   "pruefbild": "160_Loch_loch_frau_alltag_ducken_1.00_b090.png"
   },
   {
    "art": "Aermel hohl",
    "bild": "loch_frau_alltag_ducken_1.00_b090",
-   "text": "Innenseite des Stoffs tiefer als 30 mm hinter der Hand sichtbar (4 Bildpunkte, Hand 4; Grenze 20 % der Hand): man sieht in einen leeren Aermel",
-   "pruefbild": "210_Aermel_hohl_loch_frau_alltag_ducken_1.00_b090.png"
+   "text": "Innenseite des Stoffs tiefer als 30 mm hinter der Hand sichtbar (4 Bildpunkte, Hand 4; Grenze 10 % der Hand): man sieht in einen leeren Aermel",
+   "pruefbild": "161_Aermel_hohl_loch_frau_alltag_ducken_1.00_b090.png"
   },
   {
    "art": "Loch",
    "bild": "loch_frau_alltag_ducken_1.00_b180",
-   "text": "Hintergrund durch die Kleidung sichtbar (3 Bildpunkte, Rand 100 % Stoff)",
-   "pruefbild": "211_Loch_loch_frau_alltag_ducken_1.00_b180.png"
+   "text": "Hintergrund durch die Kleidung sichtbar (38 Bildpunkte, Rand 100 % Stoff)",
+   "pruefbild": "162_Loch_loch_frau_alltag_ducken_1.00_b180.png"
   },
   {
    "art": "Loch",
-   "bild": "loch_frau_alltag_ducken_1.00_b180",
-   "text": "Hintergrund durch die Kleidung sichtbar (4 Bildpunkte, Rand 100 % Stoff)",
-   "pruefbild": "212_Loch_loch_frau_alltag_ducken_1.00_b180.png"
-  },
-  {
-   "art": "Loch",
-   "bild": "loch_frau_alltag_ducken_1.00_b180",
-   "text": "Hintergrund durch die Kleidung sichtbar (3 Bildpunkte, Rand 100 % Stoff)",
-   "pruefbild": "213_Loch_loch_frau_alltag_ducken_1.00_b180.png"
+   "bild": "loch_frau_alltag_ducken_1.00_b270",
+   "text": "Hintergrund durch die Kleidung sichtbar (29 Bildpunkte, Rand 100 % Stoff)",
+   "pruefbild": "163_Loch_loch_frau_alltag_ducken_1.00_b270.png"
   },
   {
    "art": "Loch",
    "bild": "loch_frau_peasant_stehen_1.00_b000",
    "text": "Hintergrund durch die Kleidung sichtbar (30 Bildpunkte, Rand 100 % Stoff)",
-   "pruefbild": "214_Loch_loch_frau_peasant_stehen_1.00_b000.png"
+   "pruefbild": "164_Loch_loch_frau_peasant_stehen_1.00_b000.png"
   },
   {
    "art": "Loch",
    "bild": "loch_frau_peasant_stehen_1.00_b180",
    "text": "Hintergrund durch die Kleidung sichtbar (10 Bildpunkte, Rand 100 % Stoff)",
-   "pruefbild": "215_Loch_loch_frau_peasant_stehen_1.00_b180.png"
+   "pruefbild": "165_Loch_loch_frau_peasant_stehen_1.00_b180.png"
   },
   {
    "art": "Loch",
    "bild": "loch_frau_peasant_stehen_1.00_b180",
    "text": "Hintergrund durch die Kleidung sichtbar (16 Bildpunkte, Rand 100 % Stoff)",
-   "pruefbild": "216_Loch_loch_frau_peasant_stehen_1.00_b180.png"
+   "pruefbild": "166_Loch_loch_frau_peasant_stehen_1.00_b180.png"
   },
   {
    "art": "Loch",
    "bild": "loch_frau_peasant_gehen_1.00_b180",
    "text": "Hintergrund durch die Kleidung sichtbar (4 Bildpunkte, Rand 100 % Stoff)",
-   "pruefbild": "217_Loch_loch_frau_peasant_gehen_1.00_b180.png"
+   "pruefbild": "167_Loch_loch_frau_peasant_gehen_1.00_b180.png"
   },
   {
    "art": "Loch",
    "bild": "loch_frau_peasant_joggen_1.00_b000",
    "text": "Hintergrund durch die Kleidung sichtbar (7 Bildpunkte, Rand 100 % Stoff)",
-   "pruefbild": "218_Loch_loch_frau_peasant_joggen_1.00_b000.png"
+   "pruefbild": "168_Loch_loch_frau_peasant_joggen_1.00_b000.png"
   },
   {
    "art": "Loch",
    "bild": "loch_frau_peasant_joggen_1.00_b000",
    "text": "Hintergrund durch die Kleidung sichtbar (12 Bildpunkte, Rand 100 % Stoff)",
-   "pruefbild": "219_Loch_loch_frau_peasant_joggen_1.00_b000.png"
+   "pruefbild": "169_Loch_loch_frau_peasant_joggen_1.00_b000.png"
   },
   {
    "art": "Loch",
    "bild": "loch_frau_peasant_joggen_1.00_b180",
    "text": "Hintergrund durch die Kleidung sichtbar (12 Bildpunkte, Rand 100 % Stoff)",
-   "pruefbild": "220_Loch_loch_frau_peasant_joggen_1.00_b180.png"
+   "pruefbild": "170_Loch_loch_frau_peasant_joggen_1.00_b180.png"
   },
   {
    "art": "Loch",
    "bild": "loch_frau_peasant_joggen_1.17_b180",
    "text": "Hintergrund durch die Kleidung sichtbar (33 Bildpunkte, Rand 100 % Stoff)",
-   "pruefbild": "221_Loch_loch_frau_peasant_joggen_1.17_b180.png"
+   "pruefbild": "171_Loch_loch_frau_peasant_joggen_1.17_b180.png"
   },
   {
    "art": "Loch",
    "bild": "loch_frau_peasant_ducken_1.00_b000",
    "text": "Hintergrund durch die Kleidung sichtbar (39 Bildpunkte, Rand 100 % Stoff)",
-   "pruefbild": "222_Loch_loch_frau_peasant_ducken_1.00_b000.png"
+   "pruefbild": "172_Loch_loch_frau_peasant_ducken_1.00_b000.png"
   },
   {
    "art": "Loch",
    "bild": "loch_frau_peasant_ducken_1.00_b000",
    "text": "Hintergrund durch die Kleidung sichtbar (3 Bildpunkte, Rand 100 % Stoff)",
-   "pruefbild": "223_Loch_loch_frau_peasant_ducken_1.00_b000.png"
+   "pruefbild": "173_Loch_loch_frau_peasant_ducken_1.00_b000.png"
   },
   {
    "art": "Loch",
    "bild": "loch_frau_ranger_stehen_1.00_b090",
    "text": "Hintergrund durch die Kleidung sichtbar (3 Bildpunkte, Rand 100 % Stoff)",
-   "pruefbild": "224_Loch_loch_frau_ranger_stehen_1.00_b090.png"
+   "pruefbild": "174_Loch_loch_frau_ranger_stehen_1.00_b090.png"
   },
   {
    "art": "Loch",
    "bild": "loch_frau_ranger_stehen_1.00_b090",
    "text": "Hintergrund durch die Kleidung sichtbar (20 Bildpunkte, Rand 100 % Stoff)",
-   "pruefbild": "225_Loch_loch_frau_ranger_stehen_1.00_b090.png"
+   "pruefbild": "175_Loch_loch_frau_ranger_stehen_1.00_b090.png"
   },
   {
    "art": "Loch",
    "bild": "loch_frau_ranger_stehen_1.00_b180",
    "text": "Hintergrund durch die Kleidung sichtbar (9 Bildpunkte, Rand 100 % Stoff)",
-   "pruefbild": "226_Loch_loch_frau_ranger_stehen_1.00_b180.png"
+   "pruefbild": "176_Loch_loch_frau_ranger_stehen_1.00_b180.png"
+  },
+  {
+   "art": "Loch",
+   "bild": "loch_frau_ranger_gehen_1.00_b000",
+   "text": "Hintergrund durch die Kleidung sichtbar (6 Bildpunkte, Rand 100 % Stoff)",
+   "pruefbild": "177_Loch_loch_frau_ranger_gehen_1.00_b000.png"
   },
   {
    "art": "Loch",
    "bild": "loch_frau_ranger_gehen_1.00_b090",
    "text": "Hintergrund durch die Kleidung sichtbar (7 Bildpunkte, Rand 100 % Stoff)",
-   "pruefbild": "227_Loch_loch_frau_ranger_gehen_1.00_b090.png"
+   "pruefbild": "178_Loch_loch_frau_ranger_gehen_1.00_b090.png"
   },
   {
    "art": "Loch",
    "bild": "loch_frau_ranger_gehen_1.00_b180",
    "text": "Hintergrund durch die Kleidung sichtbar (5 Bildpunkte, Rand 100 % Stoff)",
-   "pruefbild": "228_Loch_loch_frau_ranger_gehen_1.00_b180.png"
+   "pruefbild": "179_Loch_loch_frau_ranger_gehen_1.00_b180.png"
   },
   {
    "art": "Loch",
    "bild": "loch_frau_ranger_joggen_1.00_b180",
    "text": "Hintergrund durch die Kleidung sichtbar (17 Bildpunkte, Rand 100 % Stoff)",
-   "pruefbild": "229_Loch_loch_frau_ranger_joggen_1.00_b180.png"
+   "pruefbild": "180_Loch_loch_frau_ranger_joggen_1.00_b180.png"
   },
   {
-   "art": "Loch",
-   "bild": "loch_frau_ranger_ducken_1.00_b000",
-   "text": "Hintergrund durch die Kleidung sichtbar (4 Bildpunkte, Rand 100 % Stoff)",
-   "pruefbild": "230_Loch_loch_frau_ranger_ducken_1.00_b000.png"
-  },
-  {
-   "art": "Loch",
-   "bild": "loch_frau_ranger_ducken_1.00_b000",
-   "text": "Hintergrund durch die Kleidung sichtbar (33 Bildpunkte, Rand 100 % Stoff)",
-   "pruefbild": "231_Loch_loch_frau_ranger_ducken_1.00_b000.png"
-  },
-  {
-   "art": "Loch",
-   "bild": "loch_frau_ranger_ducken_1.00_b000",
-   "text": "Hintergrund durch die Kleidung sichtbar (53 Bildpunkte, Rand 100 % Stoff)",
-   "pruefbild": "232_Loch_loch_frau_ranger_ducken_1.00_b000.png"
+   "art": "Aermel hohl",
+   "bild": "loch_frau_bluse_rock_gehen_1.00_b000",
+   "text": "Innenseite des Stoffs tiefer als 30 mm hinter der Hand sichtbar (127 Bildpunkte, Hand 1162; Grenze 10 % der Hand): man sieht in einen leeren Aermel",
+   "pruefbild": "181_Aermel_hohl_loch_frau_bluse_rock_gehen_1.00_b000.png"
   },
   {
    "art": "Loch",
    "bild": "loch_frau_bluse_rock_gehen_1.00_b090",
    "text": "Hintergrund durch die Kleidung sichtbar (5 Bildpunkte, Rand 100 % Stoff)",
-   "pruefbild": "233_Loch_loch_frau_bluse_rock_gehen_1.00_b090.png"
+   "pruefbild": "182_Loch_loch_frau_bluse_rock_gehen_1.00_b090.png"
   },
   {
    "art": "Aermel hohl",
    "bild": "loch_frau_bluse_rock_joggen_1.00_b000",
-   "text": "Innenseite des Stoffs tiefer als 30 mm hinter der Hand sichtbar (241 Bildpunkte, Hand 1157; Grenze 20 % der Hand): man sieht in einen leeren Aermel",
-   "pruefbild": "234_Aermel_hohl_loch_frau_bluse_rock_joggen_1.00_b000.png"
+   "text": "Innenseite des Stoffs tiefer als 30 mm hinter der Hand sichtbar (241 Bildpunkte, Hand 1157; Grenze 10 % der Hand): man sieht in einen leeren Aermel",
+   "pruefbild": "183_Aermel_hohl_loch_frau_bluse_rock_joggen_1.00_b000.png"
   },
   {
    "art": "Aermel hohl",
    "bild": "loch_frau_bluse_rock_joggen_1.00_b090",
-   "text": "Innenseite des Stoffs tiefer als 30 mm hinter der Hand sichtbar (36 Bildpunkte, Hand 38; Grenze 20 % der Hand): man sieht in einen leeren Aermel",
-   "pruefbild": "235_Aermel_hohl_loch_frau_bluse_rock_joggen_1.00_b090.png"
+   "text": "Innenseite des Stoffs tiefer als 30 mm hinter der Hand sichtbar (36 Bildpunkte, Hand 38; Grenze 10 % der Hand): man sieht in einen leeren Aermel",
+   "pruefbild": "184_Aermel_hohl_loch_frau_bluse_rock_joggen_1.00_b090.png"
   },
   {
    "art": "Aermel hohl",
    "bild": "loch_frau_bluse_rock_joggen_1.00_b090",
-   "text": "Innenseite des Stoffs tiefer als 30 mm hinter der Hand sichtbar (14 Bildpunkte, Hand 38; Grenze 20 % der Hand): man sieht in einen leeren Aermel",
-   "pruefbild": "236_Aermel_hohl_loch_frau_bluse_rock_joggen_1.00_b090.png"
+   "text": "Innenseite des Stoffs tiefer als 30 mm hinter der Hand sichtbar (13 Bildpunkte, Hand 38; Grenze 10 % der Hand): man sieht in einen leeren Aermel",
+   "pruefbild": "185_Aermel_hohl_loch_frau_bluse_rock_joggen_1.00_b090.png"
   },
   {
    "art": "Aermel hohl",
    "bild": "loch_frau_bluse_rock_joggen_1.00_b270",
-   "text": "Innenseite des Stoffs tiefer als 30 mm hinter der Hand sichtbar (19 Bildpunkte, Hand 1; Grenze 20 % der Hand): man sieht in einen leeren Aermel",
-   "pruefbild": "237_Aermel_hohl_loch_frau_bluse_rock_joggen_1.00_b270.png"
+   "text": "Innenseite des Stoffs tiefer als 30 mm hinter der Hand sichtbar (19 Bildpunkte, Hand 1; Grenze 10 % der Hand): man sieht in einen leeren Aermel",
+   "pruefbild": "186_Aermel_hohl_loch_frau_bluse_rock_joggen_1.00_b270.png"
   },
   {
    "art": "Aermel hohl",
    "bild": "loch_frau_bluse_rock_ducken_1.00_b270",
-   "text": "Innenseite des Stoffs tiefer als 30 mm hinter der Hand sichtbar (585 Bildpunkte, Hand 2181; Grenze 20 % der Hand): man sieht in einen leeren Aermel",
-   "pruefbild": "238_Aermel_hohl_loch_frau_bluse_rock_ducken_1.00_b270.png"
+   "text": "Innenseite des Stoffs tiefer als 30 mm hinter der Hand sichtbar (585 Bildpunkte, Hand 2181; Grenze 10 % der Hand): man sieht in einen leeren Aermel",
+   "pruefbild": "187_Aermel_hohl_loch_frau_bluse_rock_ducken_1.00_b270.png"
   },
   {
    "art": "Haut durch Stoff",
    "bild": "loch_frau_hosenanzug_stehen_1.00_b000",
    "text": "Haut (rumpf) ringsum von Stoff umschlossen (8 Bildpunkte, Rand 100 % Stoff)",
-   "pruefbild": "239_Haut_durch_Stoff_loch_frau_hosenanzug_stehen_1.00_b000.png"
+   "pruefbild": "188_Haut_durch_Stoff_loch_frau_hosenanzug_stehen_1.00_b000.png"
   },
   {
    "art": "Haut durch Stoff",
    "bild": "loch_frau_hosenanzug_gehen_1.00_b000",
    "text": "Haut (rumpf) ringsum von Stoff umschlossen (9 Bildpunkte, Rand 100 % Stoff)",
-   "pruefbild": "240_Haut_durch_Stoff_loch_frau_hosenanzug_gehen_1.00_b000.png"
+   "pruefbild": "189_Haut_durch_Stoff_loch_frau_hosenanzug_gehen_1.00_b000.png"
+  },
+  {
+   "art": "Aermel hohl",
+   "bild": "loch_frau_hosenanzug_gehen_1.00_b000",
+   "text": "Innenseite des Stoffs tiefer als 30 mm hinter der Hand sichtbar (197 Bildpunkte, Hand 1162; Grenze 10 % der Hand): man sieht in einen leeren Aermel",
+   "pruefbild": "190_Aermel_hohl_loch_frau_hosenanzug_gehen_1.00_b000.png"
   },
   {
    "art": "Haut durch Stoff",
    "bild": "loch_frau_hosenanzug_joggen_1.00_b000",
    "text": "Haut (rumpf) ringsum von Stoff umschlossen (3 Bildpunkte, Rand 100 % Stoff)",
-   "pruefbild": "241_Haut_durch_Stoff_loch_frau_hosenanzug_joggen_1.00_b000.png"
+   "pruefbild": "191_Haut_durch_Stoff_loch_frau_hosenanzug_joggen_1.00_b000.png"
   },
   {
    "art": "Haut durch Stoff",
    "bild": "loch_frau_hosenanzug_joggen_1.00_b000",
    "text": "Haut (rumpf) ringsum von Stoff umschlossen (7 Bildpunkte, Rand 100 % Stoff)",
-   "pruefbild": "242_Haut_durch_Stoff_loch_frau_hosenanzug_joggen_1.00_b000.png"
+   "pruefbild": "192_Haut_durch_Stoff_loch_frau_hosenanzug_joggen_1.00_b000.png"
   },
   {
    "art": "Aermel hohl",
    "bild": "loch_frau_hosenanzug_joggen_1.00_b000",
-   "text": "Innenseite des Stoffs tiefer als 30 mm hinter der Hand sichtbar (471 Bildpunkte, Hand 1157; Grenze 20 % der Hand): man sieht in einen leeren Aermel",
-   "pruefbild": "243_Aermel_hohl_loch_frau_hosenanzug_joggen_1.00_b000.png"
+   "text": "Innenseite des Stoffs tiefer als 30 mm hinter der Hand sichtbar (471 Bildpunkte, Hand 1157; Grenze 10 % der Hand): man sieht in einen leeren Aermel",
+   "pruefbild": "193_Aermel_hohl_loch_frau_hosenanzug_joggen_1.00_b000.png"
   },
   {
    "art": "Aermel hohl",
    "bild": "loch_frau_hosenanzug_joggen_1.17_b000",
-   "text": "Innenseite des Stoffs tiefer als 30 mm hinter der Hand sichtbar (391 Bildpunkte, Hand 1603; Grenze 20 % der Hand): man sieht in einen leeren Aermel",
-   "pruefbild": "244_Aermel_hohl_loch_frau_hosenanzug_joggen_1.17_b000.png"
+   "text": "Innenseite des Stoffs tiefer als 30 mm hinter der Hand sichtbar (391 Bildpunkte, Hand 1603; Grenze 10 % der Hand): man sieht in einen leeren Aermel",
+   "pruefbild": "194_Aermel_hohl_loch_frau_hosenanzug_joggen_1.17_b000.png"
+  },
+  {
+   "art": "Aermel hohl",
+   "bild": "loch_frau_hosenanzug_joggen_1.17_b090",
+   "text": "Innenseite des Stoffs tiefer als 30 mm hinter der Hand sichtbar (230 Bildpunkte, Hand 1519; Grenze 10 % der Hand): man sieht in einen leeren Aermel",
+   "pruefbild": "195_Aermel_hohl_loch_frau_hosenanzug_joggen_1.17_b090.png"
   },
   {
    "art": "Haut durch Stoff",
    "bild": "loch_frau_hosenanzug_ducken_1.00_b180",
-   "text": "Haut (wade) ringsum von Stoff umschlossen (270 Bildpunkte, Rand 100 % Stoff)",
-   "pruefbild": "245_Haut_durch_Stoff_loch_frau_hosenanzug_ducken_1.00_b180.png"
+   "text": "Haut (wade) ringsum von Stoff umschlossen (65 Bildpunkte, Rand 100 % Stoff)",
+   "pruefbild": "196_Haut_durch_Stoff_loch_frau_hosenanzug_ducken_1.00_b180.png"
   },
   {
-   "art": "Haut durch Stoff",
-   "bild": "loch_frau_jacke_gehen_1.00_b180",
-   "text": "Haut (hand) ringsum von Stoff umschlossen (3 Bildpunkte, Rand 100 % Stoff)",
-   "pruefbild": "246_Haut_durch_Stoff_loch_frau_jacke_gehen_1.00_b180.png"
+   "art": "Aermel hohl",
+   "bild": "loch_frau_jacke_gehen_1.00_b000",
+   "text": "Innenseite des Stoffs tiefer als 30 mm hinter der Hand sichtbar (134 Bildpunkte, Hand 1162; Grenze 10 % der Hand): man sieht in einen leeren Aermel",
+   "pruefbild": "197_Aermel_hohl_loch_frau_jacke_gehen_1.00_b000.png"
   },
   {
    "art": "Aermel hohl",
    "bild": "loch_frau_jacke_joggen_1.00_b000",
-   "text": "Innenseite des Stoffs tiefer als 30 mm hinter der Hand sichtbar (257 Bildpunkte, Hand 1157; Grenze 20 % der Hand): man sieht in einen leeren Aermel",
-   "pruefbild": "247_Aermel_hohl_loch_frau_jacke_joggen_1.00_b000.png"
+   "text": "Innenseite des Stoffs tiefer als 30 mm hinter der Hand sichtbar (257 Bildpunkte, Hand 1157; Grenze 10 % der Hand): man sieht in einen leeren Aermel",
+   "pruefbild": "198_Aermel_hohl_loch_frau_jacke_joggen_1.00_b000.png"
   },
   {
    "art": "Aermel hohl",
    "bild": "loch_frau_jacke_joggen_1.00_b090",
-   "text": "Innenseite des Stoffs tiefer als 30 mm hinter der Hand sichtbar (33 Bildpunkte, Hand 44; Grenze 20 % der Hand): man sieht in einen leeren Aermel",
-   "pruefbild": "248_Aermel_hohl_loch_frau_jacke_joggen_1.00_b090.png"
+   "text": "Innenseite des Stoffs tiefer als 30 mm hinter der Hand sichtbar (24 Bildpunkte, Hand 44; Grenze 10 % der Hand): man sieht in einen leeren Aermel",
+   "pruefbild": "199_Aermel_hohl_loch_frau_jacke_joggen_1.00_b090.png"
+  },
+  {
+   "art": "Aermel hohl",
+   "bild": "loch_frau_jacke_joggen_1.00_b090",
+   "text": "Innenseite des Stoffs tiefer als 30 mm hinter der Hand sichtbar (8 Bildpunkte, Hand 44; Grenze 10 % der Hand): man sieht in einen leeren Aermel",
+   "pruefbild": "200_Aermel_hohl_loch_frau_jacke_joggen_1.00_b090.png"
   },
   {
    "art": "Aermel hohl",
    "bild": "loch_frau_jacke_joggen_1.00_b270",
-   "text": "Innenseite des Stoffs tiefer als 30 mm hinter der Hand sichtbar (22 Bildpunkte, Hand 1; Grenze 20 % der Hand): man sieht in einen leeren Aermel",
-   "pruefbild": "249_Aermel_hohl_loch_frau_jacke_joggen_1.00_b270.png"
+   "text": "Innenseite des Stoffs tiefer als 30 mm hinter der Hand sichtbar (22 Bildpunkte, Hand 1; Grenze 10 % der Hand): man sieht in einen leeren Aermel",
+   "pruefbild": "201_Aermel_hohl_loch_frau_jacke_joggen_1.00_b270.png"
   },
   {
-   "art": "Haut durch Stoff",
-   "bild": "loch_frau_jacke_ducken_1.00_b180",
-   "text": "Haut (wade) ringsum von Stoff umschlossen (204 Bildpunkte, Rand 100 % Stoff)",
-   "pruefbild": "250_Haut_durch_Stoff_loch_frau_jacke_ducken_1.00_b180.png"
-  },
-  {
-   "art": "Durchstich",
-   "bild": "loch_frau_kleid_stehen_1.00_b180",
-   "text": "Haut liegt 0.6-10 mm vor dem Stoff, sticht durch (7 Bildpunkte)",
-   "pruefbild": "251_Durchstich_loch_frau_kleid_stehen_1.00_b180.png"
-  },
-  {
-   "art": "Durchstich",
-   "bild": "loch_frau_kleid_gehen_1.00_b180",
-   "text": "Haut liegt 0.6-10 mm vor dem Stoff, sticht durch (13 Bildpunkte)",
-   "pruefbild": "252_Durchstich_loch_frau_kleid_gehen_1.00_b180.png"
+   "art": "Aermel hohl",
+   "bild": "loch_frau_jacke_joggen_1.17_b000",
+   "text": "Innenseite des Stoffs tiefer als 30 mm hinter der Hand sichtbar (311 Bildpunkte, Hand 1603; Grenze 10 % der Hand): man sieht in einen leeren Aermel",
+   "pruefbild": "202_Aermel_hohl_loch_frau_jacke_joggen_1.17_b000.png"
   },
   {
    "art": "Aermel hohl",
    "bild": "loch_frau_kleid_joggen_1.00_b090",
-   "text": "Innenseite des Stoffs tiefer als 30 mm hinter der Hand sichtbar (17 Bildpunkte, Hand 48; Grenze 20 % der Hand): man sieht in einen leeren Aermel",
-   "pruefbild": "253_Aermel_hohl_loch_frau_kleid_joggen_1.00_b090.png"
+   "text": "Innenseite des Stoffs tiefer als 30 mm hinter der Hand sichtbar (17 Bildpunkte, Hand 48; Grenze 10 % der Hand): man sieht in einen leeren Aermel",
+   "pruefbild": "203_Aermel_hohl_loch_frau_kleid_joggen_1.00_b090.png"
   },
   {
    "art": "Unterkleidung",
    "bild": "loch_frau_kleid_joggen_1.00_b180",
    "text": "Female_Kleid_Futter durch Female_Kleid_Kleid_Oberteil sichtbar (4 Bildpunkte)",
-   "pruefbild": "254_Unterkleidung_loch_frau_kleid_joggen_1.00_b180.png"
+   "pruefbild": "204_Unterkleidung_loch_frau_kleid_joggen_1.00_b180.png"
   },
   {
    "art": "Unterkleidung",
    "bild": "loch_frau_kleid_joggen_1.00_b180",
    "text": "Female_Kleid_Futter durch Female_Kleid_Kleid_Oberteil sichtbar (6 Bildpunkte)",
-   "pruefbild": "255_Unterkleidung_loch_frau_kleid_joggen_1.00_b180.png"
+   "pruefbild": "205_Unterkleidung_loch_frau_kleid_joggen_1.00_b180.png"
   },
   {
    "art": "Unterkleidung",
    "bild": "loch_frau_kleid_joggen_1.17_b180",
    "text": "Female_Kleid_Futter durch Female_Kleid_Kleid_Oberteil sichtbar (4 Bildpunkte)",
-   "pruefbild": "256_Unterkleidung_loch_frau_kleid_joggen_1.17_b180.png"
+   "pruefbild": "206_Unterkleidung_loch_frau_kleid_joggen_1.17_b180.png"
   },
   {
    "art": "Unterkleidung",
    "bild": "loch_frau_kleid_joggen_1.17_b270",
    "text": "Female_Kleid_Futter durch Female_Kleid_Kleid_Oberteil sichtbar (4 Bildpunkte)",
-   "pruefbild": "257_Unterkleidung_loch_frau_kleid_joggen_1.17_b270.png"
+   "pruefbild": "207_Unterkleidung_loch_frau_kleid_joggen_1.17_b270.png"
   },
   {
    "art": "Unterkleidung",
    "bild": "loch_frau_kleid_joggen_1.17_b270",
    "text": "Female_Kleid_Futter durch Female_Kleid_Kleid_Oberteil sichtbar (10 Bildpunkte)",
-   "pruefbild": "258_Unterkleidung_loch_frau_kleid_joggen_1.17_b270.png"
+   "pruefbild": "208_Unterkleidung_loch_frau_kleid_joggen_1.17_b270.png"
   },
   {
    "art": "Aermel hohl",
    "bild": "loch_frau_kleid_ducken_1.00_b270",
-   "text": "Innenseite des Stoffs tiefer als 30 mm hinter der Hand sichtbar (631 Bildpunkte, Hand 2181; Grenze 20 % der Hand): man sieht in einen leeren Aermel",
-   "pruefbild": "259_Aermel_hohl_loch_frau_kleid_ducken_1.00_b270.png"
+   "text": "Innenseite des Stoffs tiefer als 30 mm hinter der Hand sichtbar (631 Bildpunkte, Hand 2181; Grenze 10 % der Hand): man sieht in einen leeren Aermel",
+   "pruefbild": "209_Aermel_hohl_loch_frau_kleid_ducken_1.00_b270.png"
+  },
+  {
+   "art": "Referenz",
+   "bild": "ref_mann_kurz_b000",
+   "text": "mann_kurz_b000 weicht ab: 39.7 % der Flaeche anders (Grenze 2 %), Farbe 7/255 (Grenze 6); abgenommen: Weisung P12-923 (Nicos Skizze 14.12.2026 10:54 MEZ): Haarlinie Mann kurz, umgesetzt und mit A 1.64.0 veröffentlicht. Eine ausdrückliche Bild-Abnahme dazu ist nicht gefunden; Chat/Nico bitte bestätigen.",
+   "pruefbild": "210_Referenz_mann_kurz_b000.png"
+  },
+  {
+   "art": "Referenz",
+   "bild": "ref_mann_kurz_b030",
+   "text": "mann_kurz_b030 weicht ab: 29.3 % der Flaeche anders (Grenze 2 %), Farbe 3/255 (Grenze 6); abgenommen: Weisung P12-923 (Nicos Skizze 14.12.2026 10:54 MEZ): Haarlinie Mann kurz, umgesetzt und mit A 1.64.0 veröffentlicht. Eine ausdrückliche Bild-Abnahme dazu ist nicht gefunden; Chat/Nico bitte bestätigen.",
+   "pruefbild": "211_Referenz_mann_kurz_b030.png"
+  },
+  {
+   "art": "Referenz",
+   "bild": "ref_mann_kurz_b330",
+   "text": "mann_kurz_b330 weicht ab: 27.9 % der Flaeche anders (Grenze 2 %), Farbe 2/255 (Grenze 6); abgenommen: Weisung P12-923 (Nicos Skizze 14.12.2026 10:54 MEZ): Haarlinie Mann kurz, umgesetzt und mit A 1.64.0 veröffentlicht. Eine ausdrückliche Bild-Abnahme dazu ist nicht gefunden; Chat/Nico bitte bestätigen.",
+   "pruefbild": "212_Referenz_mann_kurz_b330.png"
   },
   {
    "art": "Referenz",
    "bild": "ref_buendchen_mann_alltag_b000",
-   "text": "buendchen_b000 weicht ab: 7.9 % der Flaeche anders (Grenze 2 %), Farbe 18/255 (Grenze 6); abgenommen: Ärmelbündchen Mann Alltag mit A 1.63.0 abgeschlossen (Beispiel in Weisung P12-931). Hinweis: beim Joggen sieht man auch dort in einen leeren Ärmel (Gegenprobe buendchen_369fdd6).",
-   "pruefbild": "260_Referenz_buendchen_b000.png"
+   "text": "buendchen_b000 weicht ab: 9.2 % der Flaeche anders (Grenze 2 %), Farbe 29/255 (Grenze 6); abgenommen: Ärmelbündchen Mann Alltag mit A 1.63.0 abgeschlossen (Beispiel in Weisung P12-931). Hinweis: beim Joggen sieht man auch dort in einen leeren Ärmel (Gegenprobe buendchen_369fdd6).",
+   "pruefbild": "213_Referenz_buendchen_b000.png"
   },
   {
    "art": "Referenz",
    "bild": "ref_buendchen_mann_alltag_b270",
-   "text": "buendchen_b270 weicht ab: 6.2 % der Flaeche anders (Grenze 2 %), Farbe 3/255 (Grenze 6); abgenommen: Ärmelbündchen Mann Alltag mit A 1.63.0 abgeschlossen (Beispiel in Weisung P12-931). Hinweis: beim Joggen sieht man auch dort in einen leeren Ärmel (Gegenprobe buendchen_369fdd6).",
-   "pruefbild": "261_Referenz_buendchen_b270.png"
+   "text": "buendchen_b270 weicht ab: 6.4 % der Flaeche anders (Grenze 2 %), Farbe 3/255 (Grenze 6); abgenommen: Ärmelbündchen Mann Alltag mit A 1.63.0 abgeschlossen (Beispiel in Weisung P12-931). Hinweis: beim Joggen sieht man auch dort in einen leeren Ärmel (Gegenprobe buendchen_369fdd6).",
+   "pruefbild": "214_Referenz_buendchen_b270.png"
   }
  ],
  "referenzen": [
@@ -1720,42 +1452,42 @@
   {
    "art": "referenz",
    "name": "mann_kurz_b000",
-   "anders": 0.0,
-   "farbe": 0.0,
-   "gut": true
+   "anders": 0.3973,
+   "farbe": 7.0,
+   "gut": false
   },
   {
    "art": "referenz",
    "name": "mann_kurz_b030",
-   "anders": 0.0,
-   "farbe": 0.0,
-   "gut": true
+   "anders": 0.2927,
+   "farbe": 3.0,
+   "gut": false
   },
   {
    "art": "referenz",
    "name": "mann_kurz_b330",
-   "anders": 0.0,
-   "farbe": 0.0,
-   "gut": true
+   "anders": 0.2787,
+   "farbe": 2.0,
+   "gut": false
   },
   {
    "art": "referenz",
    "name": "mann_hinterkopf",
-   "anders": 0.0,
+   "anders": 0.0063,
    "farbe": 0.0,
    "gut": true
   },
   {
    "art": "referenz",
    "name": "buendchen_b000",
-   "anders": 0.0786,
-   "farbe": 18.0,
+   "anders": 0.0919,
+   "farbe": 29.0,
    "gut": false
   },
   {
    "art": "referenz",
    "name": "buendchen_b270",
-   "anders": 0.0616,
+   "anders": 0.0641,
    "farbe": 3.0,
    "gut": false
   }
