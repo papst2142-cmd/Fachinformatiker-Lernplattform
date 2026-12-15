@@ -88,6 +88,40 @@ public class FigurGangTests
         Assert.Equal(3, m.Gerechnet);
     }
 
+    /// <summary>
+    /// A 1.65.0 (Fund der Pruefbilder, P12-931): dasselbe Outfit in anderer Farbe gibt einen anderen Schluessel, sonst wird die Figur
+    /// nicht neu eingefaerbt. Gegenprobe: gleiche Farben in anderer Reihenfolge = gleicher Schluessel; der Merker erkennt auch eine
+    /// an derselben Stelle umgefaerbte Farbliste.
+    /// </summary>
+    [Fact]
+    public void Schluessel_OutfitFarbe_GibtNeueFigur()
+    {
+        PyObjekt Mit(params (string G, string F)[] farben)
+        {
+            var a = Aussehen.Normalisieren(new PyObjekt { { "haut", "mittel" }, { "frisur", "lang" }, { "haarfarbe", "schwarz" }, { "oberteil", "orange" }, { "kreis", "cyan" } });
+            Py.Setzen(a, "koerper", "mann");
+            var f = new PyObjekt();
+            foreach (var (g, w) in farben) { f.Add(g, w); }
+            a.Add(Aussehen.KleidungsfarbenTeil, f);
+            return a;
+        }
+        var rot = Mit(("oberteil", "#b03030"), ("hose", "#203080"));
+        var gruen = Mit(("oberteil", "#30a040"), ("hose", "#203080"));
+        Assert.NotEqual(FigurWahl.Schluessel(rot), FigurWahl.Schluessel(gruen));
+        Assert.Equal(FigurWahl.Schluessel(rot), FigurWahl.Schluessel(Mit(("hose", "#203080"), ("oberteil", "#b03030"))));
+        Assert.NotEqual(FigurWahl.Schluessel(rot), FigurWahl.Schluessel(Mit()));
+
+        var m = new FigurWahl.SchluesselMerker();
+        var s1 = m.Schluessel(rot);
+        var liste = (PyObjekt)rot[Aussehen.KleidungsfarbenTeil]!;
+        liste[0] = new KeyValuePair<string, object?>("oberteil", "#30a040");
+        var s2 = m.Schluessel(rot);
+        Assert.NotEqual(s1, s2);
+        Assert.Equal(FigurWahl.Schluessel(gruen), s2);
+        Assert.Same(s2, m.Schluessel(rot));
+        Assert.Equal(2, m.Gerechnet);
+    }
+
     [Fact]
     public void FigurWahl_OffenZeigtMann_TeileAusDemAussehen()
     {

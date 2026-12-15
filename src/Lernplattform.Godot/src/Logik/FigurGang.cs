@@ -148,19 +148,37 @@ public static class FigurWahl
             Gerechnet++;
             _schluessel = FigurWahl.Schluessel(aussehen);
             _quelle = aussehen;
-            _werte = aussehen?.ToArray() ?? [];
+            _werte = aussehen is null ? [] : [.. aussehen.Select(kv => kv.Value is PyObjekt t ? new KeyValuePair<string, object?>(kv.Key, Kopie(t)) : kv)];
             return _schluessel;
         }
 
-        private bool Gleich(PyObjekt? a)
+        private bool Gleich(PyObjekt? a) => a is null ? _werte.Length == 0 : GleichListe(a, _werte);
+
+        /// <remarks>
+        /// A 1.65.0 (Fund Pruefbilder P12-931): verschachtelte Eintraege (Farben des Outfits) werden nach Inhalt verglichen und als
+        /// Kopie gemerkt; vorher galt eine an derselben Stelle umgefaerbte Farbliste als unveraendert.
+        /// </remarks>
+        private static bool GleichListe(IReadOnlyList<KeyValuePair<string, object?>> a, IReadOnlyList<KeyValuePair<string, object?>> b)
         {
-            if (a is null) { return _werte.Length == 0; }
-            if (a.Count != _werte.Length) { return false; }
+            if (a.Count != b.Count) { return false; }
             for (var i = 0; i < a.Count; i++)
             {
-                if (!string.Equals(a[i].Key, _werte[i].Key, StringComparison.Ordinal) || !Equals(a[i].Value, _werte[i].Value)) { return false; }
+                if (!string.Equals(a[i].Key, b[i].Key, StringComparison.Ordinal)) { return false; }
+                var gleich = (a[i].Value, b[i].Value) switch
+                {
+                    (PyObjekt x, PyObjekt y) => GleichListe(x, y),
+                    var (x, y) => Equals(x, y),
+                };
+                if (!gleich) { return false; }
             }
             return true;
+        }
+
+        private static PyObjekt Kopie(PyObjekt t)
+        {
+            var k = new PyObjekt();
+            foreach (var kv in t) { k.Add(kv.Key, kv.Value is PyObjekt u ? Kopie(u) : kv.Value); }
+            return k;
         }
     }
 
@@ -168,9 +186,16 @@ public static class FigurWahl
     public static bool KoerperOffen(PyObjekt? aussehen) => Aussehen.Wert(Aussehen.Normalisieren(aussehen), "koerper") == "offen";
 
     /// <summary>Schluessel der Teile (gleicher Schluessel = gleiche Figur, kein Neubau).</summary>
+    /// <remarks>
+    /// A 1.65.0 (Fund Pruefbilder P12-931): mit den Farben des getragenen Outfits je Gruppe (sortiert); vorher blieb ein
+    /// umgefaerbtes Outfit in der alten Farbe, weil der Schluessel gleich war und die Figur nicht neu eingefaerbt wurde.
+    /// </remarks>
     public static string Schluessel(PyObjekt? aussehen)
     {
         var (o, h, r) = FigurAnlageFarben.Kapsel(aussehen);
-        return string.Join('|', Koerper(aussehen), Kleidung(aussehen), Frisur(aussehen) ?? "-", Bart(aussehen) ? "bart" : "-", o, h, r);
+        var farben = Aussehen.Normalisieren(aussehen)[Aussehen.KleidungsfarbenTeil] is PyObjekt f && f.Count > 0
+            ? string.Join(',', f.Select(kv => kv.Key + "=" + Py.Str(kv.Value)).Order(StringComparer.Ordinal))
+            : "-";
+        return string.Join('|', Koerper(aussehen), Kleidung(aussehen), Frisur(aussehen) ?? "-", Bart(aussehen) ? "bart" : "-", o, h, r, farben);
     }
 }
