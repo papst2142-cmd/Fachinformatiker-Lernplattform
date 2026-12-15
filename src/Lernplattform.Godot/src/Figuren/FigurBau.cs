@@ -179,14 +179,33 @@ public sealed class FigurBau
             var bed = outfit.Where(m => FigurNetz.IstKopfbedeckung(m.Name)).ToList();
             var koerper = Netze(s).First(m => FigurNetz.IstKoerper(m.Name));
             HautTon(k, sk, koerper);
+            // A 1.65.0 (P12-939 Punkt 3, Nico-Fund Huefte): Gesaess des Koerpers weich vom Becken zum Oberschenkel, Hosen an der Huefte
+            // mit den Gewichten des Koerpers (Baustein 1a des Kleidungs-Anpassers, FigurGesaess)
+            var gesaessQuelle = new Dictionary<MeshInstance3D, Mesh> { [koerper] = koerper.Mesh };
+            var gesaessK = FigurGesaess.KoerperGewichte(sk, koerper);
+            var hosen = outfit.Where(m => FigurGesaess.IstHose(m.Name)).ToList();
+            foreach (var hm in hosen) { gesaessQuelle[hm] = hm.Mesh; }
+            var gesaessH = hosen.Sum(hm => FigurGesaess.HoseGewichte(sk, koerper, hm));
+            Melde($"  gesaess {kleidung}: koerper-ecken {gesaessK}, hosen-ecken {gesaessH} ({string.Join(",", hosen.Select(x => x.Name))})");
+            NahtMelden(naht, outfit, k, kleidung, "gesaess");
             if (FigurKnoechelPruefung.LangeHose(k, kleidung)) { HoseBisSchuh(outfit, kleidung); NahtMelden(naht, outfit, k, kleidung, "hose-bis-schuh"); }
             SaumGlaetten(outfit, kleidung);
             NahtMelden(naht, outfit, k, kleidung, "saum");
-            // A 1.65.0 NUR VERSUCH (P12-937 Punkt 1, Bilder fuer Nicos Wahl): Mindestabstand nur mit Schalter B2VMINDEST=a|b
+            // A 1.65.0 Kleidungs-Anpasser Baustein 1b: Mindestabstand a (3/5/8 mm, Nico P12-939); B2VMINDEST=aus nur fuer Vergleichsbilder
             if (FigurMindestabstand.Variante is { } mv)
             {
                 FigurMindestabstand.Anwenden(outfit, koerper, mv, k + " " + kleidung, Melde);
                 NahtMelden(naht, outfit, k, kleidung, "mindestabstand");
+            }
+            if (hosen.Count > 0)
+            {
+                // Kleidungs-Anpasser: Hose weiten, wo der Koerper in Bewegung noch heraussticht (FigurGesaess.Weiten)
+                _ualAp ??= (_ual = Lade(_q + "ual1/UAL1_RM.glb")).FindChildren("*", "AnimationPlayer", true, false).OfType<AnimationPlayer>().First();
+                _wurzel.AddChild(s);
+                var (wr, we, wm) = FigurGesaess.Weiten(sk, _ualAp, koerper, hosen);
+                _wurzel.RemoveChild(s);
+                Melde(string.Create(CultureInfo.InvariantCulture, $"  hose weiten {k} {kleidung}: runden {wr} ecken {we} max {wm * 1000:0.0} mm bei {FigurGesaess.WeitenWo}"));
+                NahtMelden(naht, outfit, k, kleidung, "weiten");
             }
             ArrayMesh haut;
             string[] sichtbar;
@@ -210,6 +229,16 @@ public sealed class FigurBau
                 // (Saum-Zacken bis 17 mm); er wird wie jeder Saum geglaettet
                 SaumGlaetten(outfit, kleidung);
                 NahtMelden(naht, outfit, k, kleidung, "saum-2");
+            }
+            {
+                // Pruefung Gesaess (FigurGesaess.Pruefen, Zeile "gesaess" liest FigurHueftePruefung); Gegenprobe: Gewichte der Quelle (je Koerper
+                // muss mindestens eine Kleidung in der Gegenprobe rot sein, das prueft FigurHueftePruefung)
+                _wurzel.AddChild(s);
+                var (gb, gr, gm, gw) = hosen.Count > 0 ? FigurGesaess.Pruefen(sk, _ualAp!, koerper, hosen, null) : (0, 0, 0f, "");
+                var (_, ggr, ggm, _) = hosen.Count > 0 ? FigurGesaess.Pruefen(sk, _ualAp!, koerper, hosen, gesaessQuelle) : (0, 0, 0f, "");
+                _wurzel.RemoveChild(s);
+                var gok = gr == 0;
+                Melde(string.Create(CultureInfo.InvariantCulture, $"  gesaess {k} {kleidung}: bilder {gb} rot {gr} max {gm * 1000:0.0} mm ({gw}) gegenprobe {(hosen.Count == 0 ? "-" : $"rot {ggr} max {ggm * 1000:0.0} mm")} {(gok ? "ok" : "ROT")}"));
             }
             teile.Add(($"Haut_{kleidung}", haut, koerper.Skin));
             var ez = ResourceSaver.Save(haut, Zwischen(k, kleidung));
@@ -242,6 +271,19 @@ public sealed class FigurBau
             HaarKapuze(sk2, haar2, bed, k == "mann" ? 0.035f : 0f, frisur);
             KapuzeBewegt(s2, sk2, haar2, bed, frisur);
             if (HaarKappeAn && frisur != "bart") { HaarKappe(sk2, haar2, ht, bed, frisur, k); }
+            if (HaarKappeAn && k == "mann" && frisur == "kurz")
+            {
+                // A 1.65.0 (Weisung P12-939, Nico P12-923 "Haarlinie in der Mitte auffuellen, ruhig gerade, kein Knick"): bis hier lag die
+                // Kappe nur in der Kapuzen-Fassung; ohne Kapuze war Mann kurz wie A 1.63.0. Die Frisur ohne Kapuze bekommt eine eigene
+                // Kappe, die nur die Luecke der Haarlinie in der Stirnmitte schliesst (Kopfmitte wie bei der Kapuzen-Fassung).
+                var haar3 = Anhaengen(sk2, HaarDir + datei + ".gltf");
+                HaarKappe(sk2, haar3, ht, bed, frisur, k, ohneKapuze: true);
+                for (var i = 0; i < ht.Count; i++)
+                {
+                    Melde($"  frisur {frisur} kappe ohne kapuze: flaechen {ht[i].Item2.GetSurfaceCount()} -> {haar3[i].Mesh.GetSurfaceCount()}");
+                    ht[i] = (ht[i].Item1, haar3[i].Mesh, haar3[i].Skin);
+                }
+            }
             var alle = new List<(string, Mesh, Skin)>();
             for (var i = 0; i < ht.Count; i++)
             {
@@ -1577,7 +1619,7 @@ public sealed class FigurBau
     /// <summary>A 1.64.0 (P12-923): Bereich der geraden Linie (cos zur Stirnmitte) und Bezugsspalten zwischen GeradeRandW und GeradeVornW.</summary>
     private const float GeradeVornW = 0.85f, GeradeRandW = 0.6f, GeradeAnW = 0.45f;
 
-    private void HaarKappe(Skeleton3D sk, List<MeshInstance3D> haar, List<(string, Mesh Mesh, Skin Skin)> roh, List<MeshInstance3D> haube, string frisur, string koerperName)
+    private void HaarKappe(Skeleton3D sk, List<MeshInstance3D> haar, List<(string, Mesh Mesh, Skin Skin)> roh, List<MeshInstance3D> haube, string frisur, string koerperName, bool ohneKapuze = false)
     {
         const float Abstand = 0.0015f;
         var kopf = sk.FindBone("Head");
@@ -1731,7 +1773,10 @@ public sealed class FigurBau
             // einzelne Kappenstuecke stehen (Haarinseln Frau kurz/lang, Flecken Mann Zopf; FigurHaaransatzPruefung).
             var grenzeF = (float)(tief + 1);
             var vornFrei = dt;
-            if (vornW > StirnVornW && stirnLinie >= 0)
+            // A 1.65.0 (P12-939 zu P12-923): ohne Kapuze schliesst die Kappe nur die Luecken der Haarlinie (tief: so tief wie links und
+            // rechts daneben), sie reicht nicht in die Stirn (die Stirn verdeckt nur unter der Kapuze, P12-909/910)
+            if (ohneKapuze) { }
+            else if (vornW > StirnVornW && stirnLinie >= 0)
             {
                 if (frisur == "zopf") { grenzeF = Math.Min(tief + 1f, brauenZeile - ZopfUeberBraue); }
                 else
@@ -1780,7 +1825,7 @@ public sealed class FigurBau
             var tb = ph - b0;
             float F(int a, int b) => a < 0 || a >= dt ? r + 0.02f : Math.Min(r + 0.02f, raumFach[Fach(a, b)]);
             var rm = ((1 - ta) * (((1 - tb) * F(a0, b0)) + (tb * F(a0, b0 + 1)))) + (ta * (((1 - tb) * F(a0 + 1, b0)) + (tb * F(a0 + 1, b0 + 1))));
-            return Mathf.Clamp((rm - (r + Abstand + 0.0045f)) / 0.004f, -1f, 1f);
+            return ohneKapuze ? 1f : Mathf.Clamp((rm - (r + Abstand + 0.0045f)) / 0.004f, -1f, 1f);
         }
         foreach (var m in haar)
         {

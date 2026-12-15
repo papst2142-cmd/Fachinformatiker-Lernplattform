@@ -23,12 +23,20 @@ koerper mann (Male) knochen 65 hoehe 1.8196 m
   hautton oberarm: median #A97350 ziel #AA7451 faktor 1.006/1.009/1.013
   hautton rumpf: median #AA7450 ziel #AA7451 faktor 1.000/1.000/1.013
   hautton unterarm: median #AA7451 ziel #AA7451 faktor 1.000/1.000/1.000
+  gesaess alltag: koerper-ecken 84, hosen-ecken 6774 (Male_Alltag_Hose)
+  naht mann alltag nach gesaess: naehte 3736 offen 0 max 0.000 mm gewicht 0.0000 ok
   hose bis schuh alltag Male_Alltag_Hose: ecken 310, hoechstens 11.6 cm tiefer
   naht mann alltag nach hose-bis-schuh: naehte 3736 offen 0 max 0.000 mm gewicht 0.0000 ok
   saum gerade alltag Male_Alltag_Hose: ecken bewegt 512, gewichte gemittelt 512
   saum gerade alltag Male_Alltag_Pullover: ecken bewegt 1002, gewichte gemittelt 1002
   saum gerade alltag Male_Alltag_Schuhe: ecken bewegt 168, gewichte gemittelt 168
   naht mann alltag nach saum: naehte 3736 offen 0 max 0.000 mm gewicht 0.0000 ok
+  mindestabstand a mann alltag Male_Alltag_Hose: schicht 0 ecken verschoben 1170
+  zubehoer a mann alltag: ecken 0 aenderung max 0.00 mm ok; kontakt 0 unterschied max 0.00 mm ok
+  mindestabstand a mann alltag: verschobene lagen (mit auslauf) unterteil 216 oberteil 0 jacke 0, hoechstens 2.3/0.0/0.0 mm
+  naht mann alltag nach mindestabstand: naehte 3736 offen 0 max 0.000 mm gewicht 0.0000 ok
+  hose weiten mann alltag: runden 0 ecken 0 max 0.0 mm bei -
+  naht mann alltag nach weiten: naehte 3736 offen 0 max 0.000 mm gewicht 0.0000 ok
   arm-bewegt alltag: runden 1, nach innen gezogen 0, rest 0, groesster ueberstand 0.00 cm
   naht mann alltag nach arm: naehte 3736 offen 0 max 0.000 mm gewicht 0.0000 ok
   naht mann alltag nach loecher: naehte 3736 offen 0 max 0.000 mm gewicht 0.0000 ok
@@ -39,6 +47,7 @@ koerper mann (Male) knochen 65 hoehe 1.8196 m
   saum gerade alltag Male_Alltag_Pullover: ecken bewegt 0, gewichte gemittelt 0
   saum gerade alltag Male_Alltag_Schuhe: ecken bewegt 0, gewichte gemittelt 0
   naht mann alltag nach saum-2: naehte 3736 offen 0 max 0.000 mm gewicht 0.0000 ok
+  gesaess mann alltag: bilder 88 rot 0 max -7.0 mm (Crouch_Fwd_Loop 1.00 s) gegenprobe rot 0 max 2.7 mm ok
   haut alltag dreiecke 12566 -> 6308 weniger-als-halb-bedeckt=hand,unterarm dreiecke-je-gruppe hand=3356 kopf=2852 unterarm=100 kopfbedeckung=-
   kleidung alltag teil Male_Alltag_Hose dreiecke 2148
   kleidung alltag teil Male_Alltag_Pullover dreiecke 2836
@@ -47,16 +56,24 @@ koerper mann (Male) knochen 65 hoehe 1.8196 m
   textur mann_M_Pullover_0_Albedo.png 512x512 -> 512x512
   textur mann_M_Schuhe_0_Albedo.png 512x512 -> 512x512
 datei kleidung_mann_alltag.glb netze 3 dreiecke nah 7272 fern 2023
+  gesaess peasant: koerper-ecken 84, hosen-ecken 687 (Male_Peasant_Legs)
+  naht mann peasant nach gesaess: naehte 1203 offen 0 max 0.000 mm gewicht 0.0000 ok
   naht mann peasant nach hose-bis-schuh: naehte 1203 offen 0 max 0.000 mm gewicht 0.0000 ok
   saum gerade peasant Male_Peasant_Arms: ecken bewegt 0, gewichte gemittelt 0
   saum gerade peasant Male_Peasant_Body: ecken bewegt 0, gewichte gemittelt 0
   saum gerade peasant Male_Peasant_Feet: ecken bewegt 14, gewichte gemittelt 14
   saum gerade peasant Male_Peasant_Legs: ecken bewegt 0, gewichte gemittelt 0
   naht mann peasant nach saum: naehte 1203 offen 0 max 0.000 mm gewicht 0.0000 ok
+  zubehoer a mann peasant: ecken 0 aenderung max 0.00 mm ok; kontakt 0 unterschied max 0.00 mm ok
+  mindestabstand a mann peasant: verschobene lagen (mit auslauf) unterteil 0 oberteil 0 jacke 0, hoechstens 0.0/0.0/0.0 mm
+  naht mann peasant nach mindestabstand: naehte 1203 offen 0 max 0.000 mm gewicht 0.0000 ok
+  hose weiten mann peasant: runden 0 ecken 0 max 0.0 mm bei -
+  naht mann peasant nach weiten: naehte 1203 offen 0 max 0.000 mm gewicht 0.0000 ok
   arm-bewegt peasant: runden 16, nach innen gezogen 254, rest 0, groesster ueberstand 1.33 cm
   naht mann peasant nach arm: naehte 1203 offen 0 max 0.000 mm gewicht 0.0000 ok
   loch geschlossen peasant Male_Peasant_Legs: ecken 4 mitte (0.000,0.946,-0.101)
   naht mann peasant nach loecher: naehte 1203 offen 0 max 0.000 mm gewicht 0.0000 ok
+  gesaess mann peasant: bilder 88 rot 0 max -25.2 mm (Idle_Talking_Loop 2.20 s) gegenprobe rot 0 max -25.3 mm ok
   haut peasant dreiecke 12566 -> 6702 weniger-als-halb-bedeckt=hand,unterarm dreiecke-je-gruppe hand=3356 kopf=2852 unterarm=494 kopfbedeckung=-
   kleidung peasant teil Male_Peasant_Arms dreiecke 1476
   kleidung peasant teil Male_Peasant_Body dreiecke 3292
@@ -66,6 +83,8 @@ datei kleidung_mann_alltag.glb netze 3 dreiecke nah 7272 fern 2023
   textur T_Peasant_ORM.png 4096x4096 -> 1024x1024
   textur T_Peasant_Normal.png 4096x4096 -> 1024x1024
 datei kleidung_mann_peasant.glb netze 4 dreiecke nah 8522 fern 2126
+  gesaess ranger: koerper-ecken 84, hosen-ecken 841 (Male_Ranger_Legs)
+  naht mann ranger nach gesaess: naehte 6690 offen 0 max 0.000 mm gewicht 0.0000 ok
   naht mann ranger nach hose-bis-schuh: naehte 6690 offen 0 max 0.000 mm gewicht 0.0000 ok
   saum gerade ranger Male_Ranger_Acc_Pauldron: ecken bewegt 0, gewichte gemittelt 0
   saum gerade ranger Male_Ranger_Arms: ecken bewegt 0, gewichte gemittelt 0
@@ -77,6 +96,11 @@ datei kleidung_mann_peasant.glb netze 4 dreiecke nah 8522 fern 2126
   saum gerade ranger Male_Ranger_Head_Hood: ecken bewegt 0, gewichte gemittelt 0
   saum gerade ranger Male_Ranger_Legs: ecken bewegt 0, gewichte gemittelt 0
   naht mann ranger nach saum: naehte 6690 offen 0 max 0.000 mm gewicht 0.0000 ok
+  zubehoer a mann ranger: ecken 0 aenderung max 0.00 mm ok; kontakt 0 unterschied max 0.00 mm ok
+  mindestabstand a mann ranger: verschobene lagen (mit auslauf) unterteil 0 oberteil 0 jacke 0, hoechstens 0.0/0.0/0.0 mm
+  naht mann ranger nach mindestabstand: naehte 6690 offen 0 max 0.000 mm gewicht 0.0000 ok
+  hose weiten mann ranger: runden 0 ecken 0 max 0.0 mm bei -
+  naht mann ranger nach weiten: naehte 6690 offen 0 max 0.000 mm gewicht 0.0000 ok
   arm-bewegt ranger: runden 1, nach innen gezogen 0, rest 0, groesster ueberstand 0.00 cm
   naht mann ranger nach arm: naehte 6690 offen 0 max 0.000 mm gewicht 0.0000 ok
   loch geschlossen ranger Male_Ranger_Arms: ecken 8 mitte (0.873,1.425,0.011)
@@ -106,6 +130,7 @@ datei kleidung_mann_peasant.glb netze 4 dreiecke nah 8522 fern 2126
   loch geschlossen ranger Male_Ranger_Feet_Boots: ecken 6 mitte (-0.129,0.160,-0.095)
   loch geschlossen ranger Male_Ranger_Feet_Boots: ecken 4 mitte (-0.129,0.159,-0.076)
   naht mann ranger nach loecher: naehte 6690 offen 0 max 0.000 mm gewicht 0.0000 ok
+  gesaess mann ranger: bilder 88 rot 0 max -25.5 mm (Crouch_Fwd_Loop 0.00 s) gegenprobe rot 0 max -37.5 mm ok
   haut ranger dreiecke 12566 -> 2732 weniger-als-halb-bedeckt= dreiecke-je-gruppe kopf=2732 kopfbedeckung=Male_Ranger_Head_Hood
   kleidung ranger teil Male_Ranger_Acc_Pauldron dreiecke 1376
   kleidung ranger teil Male_Ranger_Arms dreiecke 2464
@@ -120,6 +145,8 @@ datei kleidung_mann_peasant.glb netze 4 dreiecke nah 8522 fern 2126
   textur T_Ranger_ORM.png 4096x4096 -> 1024x1024
   textur T_Ranger_Normal.png 4096x4096 -> 1024x1024
 datei kleidung_mann_ranger.glb netze 9 dreiecke nah 26184 fern 3522
+  gesaess anzug: koerper-ecken 84, hosen-ecken 6774 (Male_Anzug_Hose)
+  naht mann anzug nach gesaess: naehte 4452 offen 0 max 0.000 mm gewicht 0.0000 ok
   hose bis schuh anzug Male_Anzug_Hose: ecken 113, hoechstens 2.4 cm tiefer
   naht mann anzug nach hose-bis-schuh: naehte 4452 offen 0 max 0.000 mm gewicht 0.0000 ok
   saum gerade anzug Male_Anzug_Hemd: ecken bewegt 26, gewichte gemittelt 26
@@ -129,6 +156,16 @@ datei kleidung_mann_ranger.glb netze 9 dreiecke nah 26184 fern 3522
   saum gerade anzug Male_Anzug_Revers: ecken bewegt 0, gewichte gemittelt 0
   saum gerade anzug Male_Anzug_Schuhe: ecken bewegt 0, gewichte gemittelt 0
   naht mann anzug nach saum: naehte 4452 offen 0 max 0.000 mm gewicht 0.0000 ok
+  mindestabstand a mann anzug Male_Anzug_Hemd: schicht 1 ecken verschoben 674
+  mindestabstand a mann anzug Male_Anzug_Krawatte: schicht 1 ecken verschoben 0
+  mindestabstand a mann anzug Male_Anzug_Hose: schicht 0 ecken verschoben 0
+  mindestabstand a mann anzug Male_Anzug_Sakko: schicht 2 ecken verschoben 5396
+  mindestabstand a mann anzug Male_Anzug_Revers: schicht 2 ecken verschoben 0
+  zubehoer a mann anzug: ecken 1006 aenderung max 0.00 mm ok; kontakt 0 unterschied max 0.00 mm ok
+  mindestabstand a mann anzug: verschobene lagen (mit auslauf) unterteil 0 oberteil 127 jacke 975, hoechstens 0.0/1.4/16.5 mm
+  naht mann anzug nach mindestabstand: naehte 4452 offen 0 max 0.000 mm gewicht 0.0000 ok
+  hose weiten mann anzug: runden 2 ecken 4 max 11.0 mm bei (-0.173,0.994,-0.077)
+  naht mann anzug nach weiten: naehte 4452 offen 0 max 0.000 mm gewicht 0.0000 ok
   arm-bewegt anzug: runden 1, nach innen gezogen 0, rest 0, groesster ueberstand 0.00 cm
   naht mann anzug nach arm: naehte 4452 offen 0 max 0.000 mm gewicht 0.0000 ok
   loch geschlossen anzug Male_Anzug_Krawatte: ecken 4 mitte (0.000,1.475,0.058)
@@ -139,10 +176,11 @@ datei kleidung_mann_ranger.glb netze 9 dreiecke nah 26184 fern 3522
   saum gerade anzug Male_Anzug_Hemd: ecken bewegt 24, gewichte gemittelt 24
   saum gerade anzug Male_Anzug_Krawatte: ecken bewegt 0, gewichte gemittelt 0
   saum gerade anzug Male_Anzug_Hose: ecken bewegt 0, gewichte gemittelt 0
-  saum gerade anzug Male_Anzug_Sakko: ecken bewegt 0, gewichte gemittelt 0
+  saum gerade anzug Male_Anzug_Sakko: ecken bewegt 60, gewichte gemittelt 60
   saum gerade anzug Male_Anzug_Revers: ecken bewegt 0, gewichte gemittelt 0
   saum gerade anzug Male_Anzug_Schuhe: ecken bewegt 0, gewichte gemittelt 0
   naht mann anzug nach saum-2: naehte 4452 offen 0 max 0.000 mm gewicht 0.0000 ok
+  gesaess mann anzug: bilder 88 rot 0 max 0.3 mm (Crawl_Enter 0.53 s) gegenprobe rot 84 max 162.3 mm ok
   haut anzug dreiecke 12566 -> 6780 weniger-als-halb-bedeckt=kw dreiecke-je-gruppe ecken 7281 a-strahl 3245 c-rohr 42 c-einzug 0 b-insel 251 d-rand 399 randzug 399 dreiecke 12566 -> 6780 kopfbedeckung=-
   kleidung anzug teil Male_Anzug_Hemd dreiecke 842
   kleidung anzug teil Male_Anzug_Krawatte dreiecke 126
@@ -164,6 +202,8 @@ datei kleidung_mann_ranger.glb netze 9 dreiecke nah 26184 fern 3522
   stoff mann KW_schuh_x072__Schuhe: faktor 0.72 nur aus dem Namen (Quelle trug ihn doppelt als Farbe)
   stoff mann KW_schuh_x072__Schuhe: textur mittel 0.956, farbe x 1.046
 datei kleidung_mann_anzug.glb netze 6 dreiecke nah 8316 fern 2235
+  gesaess hemd: koerper-ecken 84, hosen-ecken 6168 (Male_Hemd_Hose)
+  naht mann hemd nach gesaess: naehte 4331 offen 0 max 0.000 mm gewicht 0.0000 ok
   hose bis schuh hemd Male_Hemd_Hose: ecken 126, hoechstens 3.0 cm tiefer
   naht mann hemd nach hose-bis-schuh: naehte 4331 offen 0 max 0.000 mm gewicht 0.0000 ok
   saum gerade hemd Male_Hemd_Unterhemd: ecken bewegt 0, gewichte gemittelt 0
@@ -174,6 +214,17 @@ datei kleidung_mann_anzug.glb netze 6 dreiecke nah 8316 fern 2235
   saum gerade hemd Male_Hemd_Kragenblatt: ecken bewegt 0, gewichte gemittelt 0
   saum gerade hemd Male_Hemd_Schuhe: ecken bewegt 0, gewichte gemittelt 0
   naht mann hemd nach saum: naehte 4331 offen 0 max 0.000 mm gewicht 0.0000 ok
+  mindestabstand a mann hemd Male_Hemd_Unterhemd: schicht 1 ecken verschoben 0
+  mindestabstand a mann hemd Male_Hemd_Hemd: schicht 1 ecken verschoben 1842
+  mindestabstand a mann hemd Male_Hemd_Knopfleiste: schicht 1 ecken verschoben 0
+  mindestabstand a mann hemd Male_Hemd_Hose: schicht 0 ecken verschoben 1170
+  mindestabstand a mann hemd Male_Hemd_Kragen: schicht 1 ecken verschoben 0
+  mindestabstand a mann hemd Male_Hemd_Kragenblatt: schicht 1 ecken verschoben 0
+  zubehoer a mann hemd: ecken 863 aenderung max 0.00 mm ok; kontakt 144 unterschied max 0.00 mm ok
+  mindestabstand a mann hemd: verschobene lagen (mit auslauf) unterteil 209 oberteil 329 jacke 0, hoechstens 1.9/4.2/0.0 mm
+  naht mann hemd nach mindestabstand: naehte 4331 offen 0 max 0.000 mm gewicht 0.0000 ok
+  hose weiten mann hemd: runden 0 ecken 0 max 0.0 mm bei -
+  naht mann hemd nach weiten: naehte 4331 offen 0 max 0.000 mm gewicht 0.0000 ok
   arm-bewegt hemd: runden 1, nach innen gezogen 0, rest 0, groesster ueberstand 0.00 cm
   naht mann hemd nach arm: naehte 4331 offen 0 max 0.000 mm gewicht 0.0000 ok
   loch geschlossen hemd Male_Hemd_Schuhe: ecken 6 mitte (0.129,0.075,0.026)
@@ -192,6 +243,7 @@ datei kleidung_mann_anzug.glb netze 6 dreiecke nah 8316 fern 2235
   saum gerade hemd Male_Hemd_Kragenblatt: ecken bewegt 0, gewichte gemittelt 0
   saum gerade hemd Male_Hemd_Schuhe: ecken bewegt 0, gewichte gemittelt 0
   naht mann hemd nach saum-2: naehte 4331 offen 0 max 0.000 mm gewicht 0.0000 ok
+  gesaess mann hemd: bilder 88 rot 0 max -0.1 mm (Crawl_Enter 0.53 s) gegenprobe rot 20 max 11.2 mm ok
   haut hemd dreiecke 12566 -> 6802 weniger-als-halb-bedeckt=kw dreiecke-je-gruppe ecken 7281 a-strahl 3348 c-rohr 12 c-einzug 0 b-insel 167 d-rand 392 randzug 392 dreiecke 12566 -> 6802 kopfbedeckung=-
   kleidung hemd teil Male_Hemd_Unterhemd dreiecke 27
   kleidung hemd teil Male_Hemd_Hemd dreiecke 2988
@@ -213,6 +265,8 @@ datei kleidung_mann_anzug.glb netze 6 dreiecke nah 8316 fern 2235
   stoff mann KW_schuh_x072__Schuhe: faktor 0.72 nur aus dem Namen (Quelle trug ihn doppelt als Farbe)
   stoff mann KW_schuh_x072__Schuhe: textur mittel 0.956, farbe x 1.046
 datei kleidung_mann_hemd.glb netze 7 dreiecke nah 8125 fern 2297
+  gesaess jacke: koerper-ecken 84, hosen-ecken 6288 (Male_Jacke_Hose)
+  naht mann jacke nach gesaess: naehte 4258 offen 0 max 0.000 mm gewicht 0.0000 ok
   hose bis schuh jacke Male_Jacke_Hose: ecken 126, hoechstens 2.6 cm tiefer
   naht mann jacke nach hose-bis-schuh: naehte 4258 offen 0 max 0.000 mm gewicht 0.0000 ok
   saum gerade jacke Male_Jacke_Unterhemd: ecken bewegt 0, gewichte gemittelt 0
@@ -222,6 +276,16 @@ datei kleidung_mann_hemd.glb netze 7 dreiecke nah 8125 fern 2297
   saum gerade jacke Male_Jacke_Kragen: ecken bewegt 0, gewichte gemittelt 0
   saum gerade jacke Male_Jacke_Schuhe: ecken bewegt 0, gewichte gemittelt 0
   naht mann jacke nach saum: naehte 4258 offen 0 max 0.000 mm gewicht 0.0000 ok
+  mindestabstand a mann jacke Male_Jacke_Unterhemd: schicht 1 ecken verschoben 0
+  mindestabstand a mann jacke Male_Jacke_Jacke: schicht 2 ecken verschoben 3662
+  mindestabstand a mann jacke Male_Jacke_Reissverschluss: schicht 2 ecken verschoben 0
+  mindestabstand a mann jacke Male_Jacke_Hose: schicht 0 ecken verschoben 0
+  mindestabstand a mann jacke Male_Jacke_Kragen: schicht 2 ecken verschoben 0
+  zubehoer a mann jacke: ecken 447 aenderung max 0.00 mm ok; kontakt 54 unterschied max 0.00 mm ok
+  mindestabstand a mann jacke: verschobene lagen (mit auslauf) unterteil 0 oberteil 0 jacke 640, hoechstens 0.0/0.0/3.4 mm
+  naht mann jacke nach mindestabstand: naehte 4258 offen 0 max 0.000 mm gewicht 0.0000 ok
+  hose weiten mann jacke: runden 0 ecken 0 max 0.0 mm bei -
+  naht mann jacke nach weiten: naehte 4258 offen 0 max 0.000 mm gewicht 0.0000 ok
   arm-bewegt jacke: runden 1, nach innen gezogen 0, rest 0, groesster ueberstand 0.00 cm
   naht mann jacke nach arm: naehte 4258 offen 0 max 0.000 mm gewicht 0.0000 ok
   naht mann jacke nach loecher: naehte 4258 offen 0 max 0.000 mm gewicht 0.0000 ok
@@ -235,6 +299,7 @@ datei kleidung_mann_hemd.glb netze 7 dreiecke nah 8125 fern 2297
   saum gerade jacke Male_Jacke_Kragen: ecken bewegt 0, gewichte gemittelt 0
   saum gerade jacke Male_Jacke_Schuhe: ecken bewegt 0, gewichte gemittelt 0
   naht mann jacke nach saum-2: naehte 4258 offen 0 max 0.000 mm gewicht 0.0000 ok
+  gesaess mann jacke: bilder 88 rot 0 max -0.7 mm (GroundSit_Exit 0.54 s) gegenprobe rot 61 max 40.2 mm ok
   haut jacke dreiecke 12566 -> 6826 weniger-als-halb-bedeckt=kw dreiecke-je-gruppe ecken 7281 a-strahl 3282 c-rohr 20 c-einzug 0 b-insel 219 d-rand 404 randzug 404 dreiecke 12566 -> 6826 kopfbedeckung=-
   kleidung jacke teil Male_Jacke_Unterhemd dreiecke 26
   kleidung jacke teil Male_Jacke_Jacke dreiecke 2928
@@ -265,9 +330,13 @@ datei koerper_mann.glb netze 8 dreiecke nah 37902 fern 3416
   haarkappe kurz: augenbrauen zeile 11, haarlinie stirn zeile 8
   haarkappe mann kurz: gerade linie ziel 6.64 cm (links 6.64, rechts 6.71), spalten 22, tiefer bis 1.93 zeilen
   haarkappe kurz Hair_SimpleParted: dreiecke 266, ecken 798, ueber-haar 140
-  frisur kurz (Hair_SimpleParted) dreiecke 1301 kapuze 1567
+  haarkappe kurz: augenbrauen zeile 11, haarlinie stirn zeile 8
+  haarkappe mann kurz: gerade linie ziel 6.64 cm (links 6.64, rechts 6.71), spalten 22, tiefer bis 1.93 zeilen
+  haarkappe kurz @MeshInstance3D@21: dreiecke 461, ecken 1383, ueber-haar 283
+  frisur kurz kappe ohne kapuze: flaechen 1 -> 2
+  frisur kurz (Hair_SimpleParted) dreiecke 1762 kapuze 1567
   textur T_Hair_1_Normal.png 2048x2048 -> 1024x1024
-datei frisur_mann_kurz.glb netze 2 dreiecke nah 2868 fern 912
+datei frisur_mann_kurz.glb netze 2 dreiecke nah 3329 fern 1373
   kapuze lang Hair_Long: nach innen 1874, abgeschnitten 0, unveraendert 1206, schub 35 mm, gewichte-von-kapuze 3078
   kapuze-bewegt lang: runden 3, nach innen gezogen 319, weggefallen 2
   haarkappe lang: augenbrauen zeile 11, haarlinie stirn zeile 8
@@ -312,36 +381,52 @@ koerper frau (Female) knochen 65 hoehe 1.7751 m
   hautton oberarm: median #AB7753 ziel #AB7853 faktor 1.000/1.008/1.000
   hautton rumpf: median #AB7753 ziel #AB7853 faktor 1.000/1.008/1.000
   hautton unterarm: median #AB7853 ziel #AB7853 faktor 1.000/1.000/1.000
+  gesaess alltag: koerper-ecken 66, hosen-ecken 6684 (Female_Alltag_Jeans)
+  naht frau alltag nach gesaess: naehte 3965 offen 0 max 0.000 mm gewicht 0.0000 ok
   hose bis schuh alltag Female_Alltag_Jeans: ecken 356, hoechstens 14.5 cm tiefer
   naht frau alltag nach hose-bis-schuh: naehte 3965 offen 0 max 0.000 mm gewicht 0.0000 ok
   saum gerade alltag Female_Alltag_Jeans: ecken bewegt 506, gewichte gemittelt 506
   saum gerade alltag Female_Alltag_Oberteil: ecken bewegt 966, gewichte gemittelt 966
   saum gerade alltag Female_Alltag_Schuhe: ecken bewegt 168, gewichte gemittelt 168
   naht frau alltag nach saum: naehte 3965 offen 0 max 0.000 mm gewicht 0.0000 ok
+  mindestabstand a frau alltag Female_Alltag_Jeans: schicht 0 ecken verschoben 3002
+  zubehoer a frau alltag: ecken 0 aenderung max 0.00 mm ok; kontakt 0 unterschied max 0.00 mm ok
+  mindestabstand a frau alltag: verschobene lagen (mit auslauf) unterteil 536 oberteil 0 jacke 0, hoechstens 2.8/0.0/0.0 mm
+  naht frau alltag nach mindestabstand: naehte 3965 offen 0 max 0.000 mm gewicht 0.0000 ok
+  hose weiten frau alltag: runden 0 ecken 0 max 0.0 mm bei -
+  naht frau alltag nach weiten: naehte 3965 offen 0 max 0.000 mm gewicht 0.0000 ok
   arm-bewegt alltag: runden 1, nach innen gezogen 0, rest 0, groesster ueberstand 0.00 cm
   naht frau alltag nach arm: naehte 3965 offen 0 max 0.000 mm gewicht 0.0000 ok
   naht frau alltag nach loecher: naehte 3965 offen 0 max 0.000 mm gewicht 0.0000 ok
   innen verdeckt alltag halsansatz (-0.000,1.485,-0.041)
-  innen verdeckt alltag Female_Alltag_Jeans: dreiecke 2228, weg 116, gegen kleine Loecher zurueck 10, inseln weg 35, hinter den Pullover 124
+  innen verdeckt alltag Female_Alltag_Jeans: dreiecke 2228, weg 114, gegen kleine Loecher zurueck 10, inseln weg 35, hinter den Pullover 150
   naht frau alltag nach innen-verdeckt: naehte 3965 offen 0 max 0.000 mm gewicht 0.0000 ok
   saum gerade alltag Female_Alltag_Jeans: ecken bewegt 80, gewichte gemittelt 80
   saum gerade alltag Female_Alltag_Oberteil: ecken bewegt 0, gewichte gemittelt 0
   saum gerade alltag Female_Alltag_Schuhe: ecken bewegt 0, gewichte gemittelt 0
   naht frau alltag nach saum-2: naehte 3965 offen 0 max 0.000 mm gewicht 0.0000 ok
+  gesaess frau alltag: bilder 88 rot 0 max -4.8 mm (Crouch_Fwd_Loop 1.00 s) gegenprobe rot 9 max 12.6 mm ok
   haut alltag dreiecke 12812 -> 6350 weniger-als-halb-bedeckt=hand,unterarm dreiecke-je-gruppe hand=3012 kopf=3070 unterarm=268 kopfbedeckung=-
-  kleidung alltag teil Female_Alltag_Jeans dreiecke 2077
+  kleidung alltag teil Female_Alltag_Jeans dreiecke 2079
   kleidung alltag teil Female_Alltag_Oberteil dreiecke 3314
   kleidung alltag teil Female_Alltag_Schuhe dreiecke 2288
   textur frau_M_Jeans_0_Albedo.png 512x512 -> 512x512
   textur frau_M_Oberteil_0_Albedo.png 512x512 -> 512x512
   textur frau_M_Schuhe_0_Albedo.png 512x512 -> 512x512
-datei kleidung_frau_alltag.glb netze 3 dreiecke nah 7679 fern 2135
+datei kleidung_frau_alltag.glb netze 3 dreiecke nah 7681 fern 2135
+  gesaess peasant: koerper-ecken 66, hosen-ecken 1148 (Female_Peasant_Legs)
+  naht frau peasant nach gesaess: naehte 2392 offen 0 max 0.000 mm gewicht 0.0000 ok
   naht frau peasant nach hose-bis-schuh: naehte 2392 offen 0 max 0.000 mm gewicht 0.0000 ok
   saum gerade peasant Female_Peasant_Arms: ecken bewegt 0, gewichte gemittelt 0
   saum gerade peasant Female_Peasant_Body: ecken bewegt 0, gewichte gemittelt 0
   saum gerade peasant Female_Peasant_Feet: ecken bewegt 0, gewichte gemittelt 0
   saum gerade peasant Female_Peasant_Legs: ecken bewegt 0, gewichte gemittelt 0
   naht frau peasant nach saum: naehte 2392 offen 0 max 0.000 mm gewicht 0.0000 ok
+  zubehoer a frau peasant: ecken 0 aenderung max 0.00 mm ok; kontakt 0 unterschied max 0.00 mm ok
+  mindestabstand a frau peasant: verschobene lagen (mit auslauf) unterteil 0 oberteil 0 jacke 0, hoechstens 0.0/0.0/0.0 mm
+  naht frau peasant nach mindestabstand: naehte 2392 offen 0 max 0.000 mm gewicht 0.0000 ok
+  hose weiten frau peasant: runden 5 ecken 46 max 12.0 mm bei (-0.051,0.845,-0.117)
+  naht frau peasant nach weiten: naehte 2392 offen 0 max 0.000 mm gewicht 0.0000 ok
   arm-bewegt peasant: runden 1, nach innen gezogen 0, rest 0, groesster ueberstand 0.00 cm
   naht frau peasant nach arm: naehte 2392 offen 0 max 0.000 mm gewicht 0.0000 ok
   loch geschlossen peasant Female_Peasant_Arms: ecken 4 mitte (0.493,1.430,-0.095)
@@ -349,12 +434,15 @@ datei kleidung_frau_alltag.glb netze 3 dreiecke nah 7679 fern 2135
   loch geschlossen peasant Female_Peasant_Arms: ecken 4 mitte (-0.493,1.430,-0.095)
   loch geschlossen peasant Female_Peasant_Arms: ecken 4 mitte (-0.561,1.424,-0.084)
   naht frau peasant nach loecher: naehte 2392 offen 0 max 0.000 mm gewicht 0.0000 ok
+  gesaess frau peasant: bilder 88 rot 0 max 1.9 mm (Jog_Fwd_Loop 0.47 s) gegenprobe rot 88 max 6.4 mm ok
   haut peasant dreiecke 12812 -> 3070 weniger-als-halb-bedeckt= dreiecke-je-gruppe kopf=3070 kopfbedeckung=-
   kleidung peasant teil Female_Peasant_Arms dreiecke 6256
   kleidung peasant teil Female_Peasant_Body dreiecke 2252
   kleidung peasant teil Female_Peasant_Feet dreiecke 2588
   kleidung peasant teil Female_Peasant_Legs dreiecke 1984
 datei kleidung_frau_peasant.glb netze 4 dreiecke nah 13080 fern 1638
+  gesaess ranger: koerper-ecken 66, hosen-ecken 876 (Female_Ranger_Legs)
+  naht frau ranger nach gesaess: naehte 6364 offen 0 max 0.000 mm gewicht 0.0000 ok
   naht frau ranger nach hose-bis-schuh: naehte 6364 offen 0 max 0.000 mm gewicht 0.0000 ok
   saum gerade ranger Female_Ranger_Acc_Pauldrons: ecken bewegt 0, gewichte gemittelt 0
   saum gerade ranger Female_Ranger_Arms: ecken bewegt 0, gewichte gemittelt 0
@@ -366,6 +454,11 @@ datei kleidung_frau_peasant.glb netze 4 dreiecke nah 13080 fern 1638
   saum gerade ranger Female_Ranger_Head_Hood: ecken bewegt 0, gewichte gemittelt 0
   saum gerade ranger Female_Ranger_Legs: ecken bewegt 0, gewichte gemittelt 0
   naht frau ranger nach saum: naehte 6364 offen 0 max 0.000 mm gewicht 0.0000 ok
+  zubehoer a frau ranger: ecken 0 aenderung max 0.00 mm ok; kontakt 0 unterschied max 0.00 mm ok
+  mindestabstand a frau ranger: verschobene lagen (mit auslauf) unterteil 0 oberteil 0 jacke 0, hoechstens 0.0/0.0/0.0 mm
+  naht frau ranger nach mindestabstand: naehte 6364 offen 0 max 0.000 mm gewicht 0.0000 ok
+  hose weiten frau ranger: runden 1 ecken 14 max 12.0 mm bei (0.047,0.780,-0.102)
+  naht frau ranger nach weiten: naehte 6364 offen 0 max 0.000 mm gewicht 0.0000 ok
   arm-bewegt ranger: runden 1, nach innen gezogen 0, rest 0, groesster ueberstand 0.00 cm
   naht frau ranger nach arm: naehte 6364 offen 0 max 0.000 mm gewicht 0.0000 ok
   loch geschlossen ranger Female_Ranger_Arms: ecken 8 mitte (0.699,1.397,-0.012)
@@ -401,6 +494,7 @@ datei kleidung_frau_peasant.glb netze 4 dreiecke nah 13080 fern 1638
   loch geschlossen ranger Female_Ranger_Feet_Boots: ecken 4 mitte (-0.138,0.159,-0.093)
   loch geschlossen ranger Female_Ranger_Feet_Boots: ecken 6 mitte (-0.137,0.161,-0.112)
   naht frau ranger nach loecher: naehte 6364 offen 0 max 0.000 mm gewicht 0.0000 ok
+  gesaess frau ranger: bilder 88 rot 0 max 0.9 mm (Crawl_Enter 0.53 s) gegenprobe rot 88 max 9.8 mm ok
   haut ranger dreiecke 12812 -> 2984 weniger-als-halb-bedeckt= dreiecke-je-gruppe kopf=2984 kopfbedeckung=Female_Ranger_Head_Hood
   kleidung ranger teil Female_Ranger_Acc_Pauldrons dreiecke 1376
   kleidung ranger teil Female_Ranger_Arms dreiecke 2272
@@ -412,6 +506,8 @@ datei kleidung_frau_peasant.glb netze 4 dreiecke nah 13080 fern 1638
   kleidung ranger teil Female_Ranger_Head_Hood dreiecke 2136
   kleidung ranger teil Female_Ranger_Legs dreiecke 1548
 datei kleidung_frau_ranger.glb netze 9 dreiecke nah 22830 fern 1978
+  gesaess bluse_rock: koerper-ecken 66, hosen-ecken 0 ()
+  naht frau bluse_rock nach gesaess: naehte 5561 offen 0 max 0.000 mm gewicht 0.0014 ok
   saum gerade bluse_rock Female_Bluse_Rock_Radler: ecken bewegt 0, gewichte gemittelt 0
   saum gerade bluse_rock Female_Bluse_Rock_Futter: ecken bewegt 0, gewichte gemittelt 0
   saum gerade bluse_rock Female_Bluse_Rock_Beleg: ecken bewegt 0, gewichte gemittelt 0
@@ -421,6 +517,16 @@ datei kleidung_frau_ranger.glb netze 9 dreiecke nah 22830 fern 1978
   saum gerade bluse_rock Female_Bluse_Rock_Rock: ecken bewegt 576, gewichte gemittelt 576
   saum gerade bluse_rock Female_Bluse_Rock_Schuhe: ecken bewegt 0, gewichte gemittelt 0
   naht frau bluse_rock nach saum: naehte 5561 offen 0 max 0.000 mm gewicht 0.0014 ok
+  mindestabstand a frau bluse_rock Female_Bluse_Rock_Radler: schicht 0 ecken verschoben 1260
+  mindestabstand a frau bluse_rock Female_Bluse_Rock_Futter: schicht 0 ecken verschoben 0
+  mindestabstand a frau bluse_rock Female_Bluse_Rock_Beleg: schicht 1 ecken verschoben 0
+  mindestabstand a frau bluse_rock Female_Bluse_Rock_Bluse: schicht 1 ecken verschoben 2600
+  mindestabstand a frau bluse_rock Female_Bluse_Rock_Knopfleiste: schicht 1 ecken verschoben 0
+  mindestabstand a frau bluse_rock Female_Bluse_Rock_Blusenkragen: schicht 1 ecken verschoben 0
+  mindestabstand a frau bluse_rock Female_Bluse_Rock_Rock: schicht 0 ecken verschoben 678
+  zubehoer a frau bluse_rock: ecken 465 aenderung max 0.00 mm ok; kontakt 198 unterschied max 0.00 mm ok
+  mindestabstand a frau bluse_rock: verschobene lagen (mit auslauf) unterteil 226 oberteil 456 jacke 0, hoechstens 2.8/4.8/0.0 mm
+  naht frau bluse_rock nach mindestabstand: naehte 5561 offen 0 max 0.000 mm gewicht 0.0014 ok
   arm-bewegt bluse_rock: runden 1, nach innen gezogen 0, rest 0, groesster ueberstand 0.00 cm
   naht frau bluse_rock nach arm: naehte 5561 offen 0 max 0.000 mm gewicht 0.0014 ok
   naht frau bluse_rock nach loecher: naehte 5561 offen 0 max 0.000 mm gewicht 0.0014 ok
@@ -436,6 +542,7 @@ datei kleidung_frau_ranger.glb netze 9 dreiecke nah 22830 fern 1978
   saum gerade bluse_rock Female_Bluse_Rock_Rock: ecken bewegt 0, gewichte gemittelt 0
   saum gerade bluse_rock Female_Bluse_Rock_Schuhe: ecken bewegt 0, gewichte gemittelt 0
   naht frau bluse_rock nach saum-2: naehte 5561 offen 0 max 0.000 mm gewicht 0.0014 ok
+  gesaess frau bluse_rock: bilder 0 rot 0 max 0.0 mm () gegenprobe - ok
   haut bluse_rock dreiecke 12812 -> 8286 weniger-als-halb-bedeckt=kw dreiecke-je-gruppe ecken 7376 a-strahl 3040 c-rohr 190 c-einzug 0 b-insel 0 d-rand 659 randzug 659 dreiecke 12812 -> 8286 kopfbedeckung=-
   kleidung bluse_rock teil Female_Bluse_Rock_Radler dreiecke 110
   kleidung bluse_rock teil Female_Bluse_Rock_Futter dreiecke 506
@@ -459,6 +566,8 @@ datei kleidung_frau_ranger.glb netze 9 dreiecke nah 22830 fern 1978
   stoff frau KW_sohle__Schuhe: textur mittel 0.956, farbe x 1.046
   stoff frau KW_schuh__Schuhe: textur mittel 0.956, farbe x 1.046
 datei kleidung_frau_bluse_rock.glb netze 8 dreiecke nah 9560 fern 2094
+  gesaess hosenanzug: koerper-ecken 66, hosen-ecken 6684 (Female_Hosenanzug_Hose)
+  naht frau hosenanzug nach gesaess: naehte 4886 offen 0 max 0.000 mm gewicht 0.0000 ok
   hose bis schuh hosenanzug Female_Hosenanzug_Hose: ecken 120, hoechstens 5.1 cm tiefer
   naht frau hosenanzug nach hose-bis-schuh: naehte 4886 offen 0 max 0.000 mm gewicht 0.0000 ok
   saum gerade hosenanzug Female_Hosenanzug_Top: ecken bewegt 0, gewichte gemittelt 0
@@ -468,6 +577,16 @@ datei kleidung_frau_bluse_rock.glb netze 8 dreiecke nah 9560 fern 2094
   saum gerade hosenanzug Female_Hosenanzug_Blazerkragen: ecken bewegt 0, gewichte gemittelt 0
   saum gerade hosenanzug Female_Hosenanzug_Schuhe: ecken bewegt 0, gewichte gemittelt 0
   naht frau hosenanzug nach saum: naehte 4886 offen 0 max 0.000 mm gewicht 0.0000 ok
+  mindestabstand a frau hosenanzug Female_Hosenanzug_Top: schicht 1 ecken verschoben 0
+  mindestabstand a frau hosenanzug Female_Hosenanzug_Hose: schicht 0 ecken verschoben 802
+  mindestabstand a frau hosenanzug Female_Hosenanzug_Blazer: schicht 2 ecken verschoben 1708
+  mindestabstand a frau hosenanzug Female_Hosenanzug_Revers: schicht 2 ecken verschoben 0
+  mindestabstand a frau hosenanzug Female_Hosenanzug_Blazerkragen: schicht 2 ecken verschoben 0
+  zubehoer a frau hosenanzug: ecken 1069 aenderung max 0.00 mm ok; kontakt 211 unterschied max 0.00 mm ok
+  mindestabstand a frau hosenanzug: verschobene lagen (mit auslauf) unterteil 148 oberteil 0 jacke 317, hoechstens 1.8/0.0/2.0 mm
+  naht frau hosenanzug nach mindestabstand: naehte 4886 offen 0 max 0.000 mm gewicht 0.0000 ok
+  hose weiten frau hosenanzug: runden 0 ecken 0 max 0.0 mm bei -
+  naht frau hosenanzug nach weiten: naehte 4886 offen 0 max 0.000 mm gewicht 0.0000 ok
   arm-bewegt hosenanzug: runden 1, nach innen gezogen 0, rest 0, groesster ueberstand 0.00 cm
   naht frau hosenanzug nach arm: naehte 4886 offen 0 max 0.000 mm gewicht 0.0000 ok
   naht frau hosenanzug nach loecher: naehte 4886 offen 0 max 0.000 mm gewicht 0.0000 ok
@@ -481,6 +600,7 @@ datei kleidung_frau_bluse_rock.glb netze 8 dreiecke nah 9560 fern 2094
   saum gerade hosenanzug Female_Hosenanzug_Blazerkragen: ecken bewegt 0, gewichte gemittelt 0
   saum gerade hosenanzug Female_Hosenanzug_Schuhe: ecken bewegt 0, gewichte gemittelt 0
   naht frau hosenanzug nach saum-2: naehte 4886 offen 0 max 0.000 mm gewicht 0.0000 ok
+  gesaess frau hosenanzug: bilder 88 rot 0 max -3.0 mm (Jog_Fwd_Loop 0.00 s) gegenprobe rot 19 max 21.5 mm ok
   haut hosenanzug dreiecke 12812 -> 7302 weniger-als-halb-bedeckt=kw dreiecke-je-gruppe ecken 7376 a-strahl 3527 c-rohr 10 c-einzug 0 b-insel 4 d-rand 597 randzug 597 dreiecke 12812 -> 7302 kopfbedeckung=-
   kleidung hosenanzug teil Female_Hosenanzug_Top dreiecke 223
   kleidung hosenanzug teil Female_Hosenanzug_Hose dreiecke 2228
@@ -498,6 +618,8 @@ datei kleidung_frau_bluse_rock.glb netze 8 dreiecke nah 9560 fern 2094
   stoff frau KW_sohle__Schuhe: textur mittel 0.956, farbe x 1.046
   stoff frau KW_schuh__Schuhe: textur mittel 0.956, farbe x 1.046
 datei kleidung_frau_hosenanzug.glb netze 6 dreiecke nah 8861 fern 2423
+  gesaess jacke: koerper-ecken 66, hosen-ecken 6654 (Female_Jacke_Hose)
+  naht frau jacke nach gesaess: naehte 4471 offen 0 max 0.000 mm gewicht 0.0000 ok
   hose bis schuh jacke Female_Jacke_Hose: ecken 18, hoechstens 0.4 cm tiefer
   naht frau jacke nach hose-bis-schuh: naehte 4471 offen 0 max 0.000 mm gewicht 0.0000 ok
   saum gerade jacke Female_Jacke_Jacke: ecken bewegt 0, gewichte gemittelt 0
@@ -506,6 +628,15 @@ datei kleidung_frau_hosenanzug.glb netze 6 dreiecke nah 8861 fern 2423
   saum gerade jacke Female_Jacke_Kragen: ecken bewegt 0, gewichte gemittelt 0
   saum gerade jacke Female_Jacke_Schuhe: ecken bewegt 0, gewichte gemittelt 0
   naht frau jacke nach saum: naehte 4471 offen 0 max 0.000 mm gewicht 0.0000 ok
+  mindestabstand a frau jacke Female_Jacke_Jacke: schicht 2 ecken verschoben 1452
+  mindestabstand a frau jacke Female_Jacke_Reissverschluss: schicht 2 ecken verschoben 0
+  mindestabstand a frau jacke Female_Jacke_Hose: schicht 0 ecken verschoben 834
+  mindestabstand a frau jacke Female_Jacke_Kragen: schicht 2 ecken verschoben 0
+  zubehoer a frau jacke: ecken 511 aenderung max 0.00 mm ok; kontakt 230 unterschied max 0.00 mm ok
+  mindestabstand a frau jacke: verschobene lagen (mit auslauf) unterteil 151 oberteil 0 jacke 263, hoechstens 1.1/0.0/8.4 mm
+  naht frau jacke nach mindestabstand: naehte 4471 offen 0 max 0.000 mm gewicht 0.0000 ok
+  hose weiten frau jacke: runden 0 ecken 0 max 0.0 mm bei -
+  naht frau jacke nach weiten: naehte 4471 offen 0 max 0.000 mm gewicht 0.0000 ok
   arm-bewegt jacke: runden 1, nach innen gezogen 0, rest 0, groesster ueberstand 0.00 cm
   naht frau jacke nach arm: naehte 4471 offen 0 max 0.000 mm gewicht 0.0000 ok
   loch geschlossen jacke Female_Jacke_Schuhe: ecken 8 mitte (0.125,0.058,0.027)
@@ -520,6 +651,7 @@ datei kleidung_frau_hosenanzug.glb netze 6 dreiecke nah 8861 fern 2423
   saum gerade jacke Female_Jacke_Kragen: ecken bewegt 0, gewichte gemittelt 0
   saum gerade jacke Female_Jacke_Schuhe: ecken bewegt 0, gewichte gemittelt 0
   naht frau jacke nach saum-2: naehte 4471 offen 0 max 0.000 mm gewicht 0.0000 ok
+  gesaess frau jacke: bilder 88 rot 0 max -3.3 mm (Crouch_Fwd_Loop 1.00 s) gegenprobe rot 13 max 13.6 mm ok
   haut jacke dreiecke 12812 -> 7019 weniger-als-halb-bedeckt=kw dreiecke-je-gruppe ecken 7376 a-strahl 3618 c-rohr 10 c-einzug 0 b-insel 4 d-rand 498 randzug 498 dreiecke 12812 -> 7019 kopfbedeckung=-
   kleidung jacke teil Female_Jacke_Jacke dreiecke 3302
   kleidung jacke teil Female_Jacke_Reissverschluss dreiecke 92
@@ -537,12 +669,20 @@ datei kleidung_frau_hosenanzug.glb netze 6 dreiecke nah 8861 fern 2423
   stoff frau KW_schuh_x072__Schuhe: faktor 0.72 nur aus dem Namen (Quelle trug ihn doppelt als Farbe)
   stoff frau KW_schuh_x072__Schuhe: textur mittel 0.956, farbe x 1.046
 datei kleidung_frau_jacke.glb netze 5 dreiecke nah 8704 fern 2382
+  gesaess kleid: koerper-ecken 66, hosen-ecken 0 ()
+  naht frau kleid nach gesaess: naehte 4383 offen 0 max 0.000 mm gewicht 0.0000 ok
   saum gerade kleid Female_Kleid_Radler: ecken bewegt 0, gewichte gemittelt 0
   saum gerade kleid Female_Kleid_Futter: ecken bewegt 14, gewichte gemittelt 14
   saum gerade kleid Female_Kleid_Kleid_Oberteil: ecken bewegt 16, gewichte gemittelt 16
   saum gerade kleid Female_Kleid_Kleid_Rock: ecken bewegt 0, gewichte gemittelt 0
   saum gerade kleid Female_Kleid_Schuhe: ecken bewegt 0, gewichte gemittelt 0
   naht frau kleid nach saum: naehte 4383 offen 0 max 0.000 mm gewicht 0.0000 ok
+  mindestabstand a frau kleid Female_Kleid_Radler: schicht 0 ecken verschoben 1084
+  mindestabstand a frau kleid Female_Kleid_Futter: schicht 0 ecken verschoben 0
+  mindestabstand a frau kleid Female_Kleid_Kleid_Rock: schicht 0 ecken verschoben 2382
+  zubehoer a frau kleid: ecken 0 aenderung max 0.00 mm ok; kontakt 0 unterschied max 0.00 mm ok
+  mindestabstand a frau kleid: verschobene lagen (mit auslauf) unterteil 555 oberteil 0 jacke 0, hoechstens 2.9/0.0/0.0 mm
+  naht frau kleid nach mindestabstand: naehte 4383 offen 0 max 0.000 mm gewicht 0.0000 ok
   arm-bewegt kleid: runden 1, nach innen gezogen 0, rest 0, groesster ueberstand 0.00 cm
   naht frau kleid nach arm: naehte 4383 offen 0 max 0.000 mm gewicht 0.0000 ok
   naht frau kleid nach loecher: naehte 4383 offen 0 max 0.000 mm gewicht 0.0000 ok
@@ -555,6 +695,7 @@ datei kleidung_frau_jacke.glb netze 5 dreiecke nah 8704 fern 2382
   saum gerade kleid Female_Kleid_Kleid_Rock: ecken bewegt 0, gewichte gemittelt 0
   saum gerade kleid Female_Kleid_Schuhe: ecken bewegt 0, gewichte gemittelt 0
   naht frau kleid nach saum-2: naehte 4383 offen 0 max 0.000 mm gewicht 0.0000 ok
+  gesaess frau kleid: bilder 0 rot 0 max 0.0 mm () gegenprobe - ok
   haut kleid dreiecke 12812 -> 9382 weniger-als-halb-bedeckt=kw dreiecke-je-gruppe ecken 7376 a-strahl 2365 c-rohr 174 c-einzug 0 b-insel 0 d-rand 575 randzug 575 dreiecke 12812 -> 9382 kopfbedeckung=-
   kleidung kleid teil Female_Kleid_Radler dreiecke 110
   kleidung kleid teil Female_Kleid_Futter dreiecke 582

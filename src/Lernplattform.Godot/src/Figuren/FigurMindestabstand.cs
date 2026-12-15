@@ -1,9 +1,6 @@
-// A 1.65.0 (Weisung P12-937 Punkt 1, Nicos Antwort 2 = c): NUR VERSUCH fuer die Bilder zu Nicos Wahl des Mindestabstands, KEIN
-// Programmverhalten. Wirkt nur beim Bau am Rechner und nur mit dem Schalter B2VMINDEST (Umgebung):
-//   B2VMINDEST=a  Unterteil 3 mm, Oberteil 5 mm, Jacke 8 mm ueber dem, was direkt darunter liegt (Haut bzw. Unterschicht)
-//   B2VMINDEST=b  ueberall 3 mm
-// Ohne Schalter tut der Baustein nichts (der Bau bleibt bytegleich). Der eigentliche Kleidungs-Anpasser (Schritt 3, Baustein 1b)
-// wartet auf Nicos Wahl und ersetzt diesen Versuch.
+// A 1.65.0 Kleidungs-Anpasser Baustein 1b Mindestabstand (Weisung P12-937 Punkt 1: Bilder a/b zur Wahl; Weisung P12-939: Nico hat
+// 15.12.2026 12:35 MEZ a gewaehlt): Unterteil 3 mm, Oberteil 5 mm, Jacke 8 mm ueber dem, was direkt darunter liegt (Haut bzw.
+// Unterschicht). Wirkt in jedem Bau. Nur fuer Vergleichsbilder: Schalter B2VMINDEST=aus (ohne) bzw. =b (ueberall 3 mm).
 //
 // Verfahren je Ecke der Kleidung (Ruhehaltung, Ort im Modell): Strahl nach innen (gegen die Normale) bis 2,5 cm; liegt dort Haut oder ein
 // anderes Teil naeher als der Mindestabstand der eigenen Schicht, geht die Ecke um den Rest nach aussen. Strahl nach aussen bis 2 cm:
@@ -23,7 +20,9 @@ namespace Lernplattform.GodotSpiel.Figuren;
 public static class FigurMindestabstand
 {
     /// <summary>Gewaehlte Versuchs-Variante ("a" oder "b"), sonst null (aus).</summary>
-    public static string? Variante => System.Environment.GetEnvironmentVariable("B2VMINDEST") is "a" or "b" ? System.Environment.GetEnvironmentVariable("B2VMINDEST") : null;
+    /// <remarks>Seit Weisung P12-939 (Nico 15.12.2026 12:35 MEZ: a = 3/5/8 mm) immer "a". Nur fuer Vergleichsbilder am Rechner:
+    /// B2VMINDEST=aus (Stand vor dem Mindestabstand) bzw. B2VMINDEST=b (ueberall 3 mm, nicht gewaehlt).</remarks>
+    public static string? Variante => System.Environment.GetEnvironmentVariable("B2VMINDEST") switch { "aus" => null, "b" => "b", _ => "a" };
 
     /// <summary>Schicht eines Teils: 0 Unterteil, 1 Oberteil, 2 Jacke, -1 nicht verschieben (Schuhe).</summary>
     /// <remarks>P12-938: beim Hemd gehoeren Kragen und Kragenblatt zum Hemd (Schicht 1); vorher stand der Kragen dort als Jacke
