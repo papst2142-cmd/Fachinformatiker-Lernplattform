@@ -306,7 +306,8 @@ public static class FigurPruefung
     {
         var sk = m.Skelett;
         var haut = FigurNetz.HautVon(sk, m.HautNetz!, null);
-        var stoff = m.Kleidung.SelectMany(x => FigurNetz.HautVon(sk, x, null)).ToList();
+        // A 1.65.0: der Abschluss im Aermel (FigurAermelZu) liegt innen am Arm und ist kein Aermel, an dem die Haut gemessen wird
+        var stoff = m.Kleidung.Where(x => !FigurAermelZu.IstRing(x.Name)).SelectMany(x => FigurNetz.HautVon(sk, x, null)).ToList();
         int bilder = 0, rotB = 0, eckenMax = 0, bilderUnter = 0, amSaum = 0;
         var maxCm = 0f;
         sk.ResetBonePoses();
