@@ -528,6 +528,10 @@ public sealed class FigurBau
     // bleiben bei der Regel "nur Zacken".
     public const float VerdecktAnteil = 0.9f;
 
+    /// <summary>So viele Ecken braucht ein Lauf aus Schnitt- oder verdeckten Ecken in einer gemischten Randschleife, damit er als Kette
+    /// gemittelt wird (A 1.65.0).</summary>
+    public const int LaufMindest = 3;
+
     private static Vector3[] Mitteln(Vector3[] lage, int runden)
     {
         var n = lage.Length;
@@ -546,6 +550,7 @@ public sealed class FigurBau
         static (long, long, long) Schluessel(Vector3 q) => RandSchluessel(q);
         var schnittKanten = 0;
         var verdeckteRaender = 0;
+        var teilLaeufe = 0;
         // Dreiecke aller Teile im gemeinsamen Raum, je mit ihrem Teil (fuer "Rand verdeckt")
         var alleDreiecke = new List<(MeshInstance3D M, Vector3 A, Vector3 B, Vector3 C, Aabb Box)>();
         if (alterRand is not null)
@@ -608,10 +613,53 @@ public sealed class FigurBau
                     if (Verdeckt(x)) { verdeckteRaender++; return SchnittRunden; }
                     return SaumGewichtRunden;
                 }).ToArray();
+                // A 1.65.0 (Diagnose Saum mann anzug 12 mm, Teil 5): die Schnittkante des Hemds an der Schulter unter dem Sakko liegt in
+                // EINER grossen Randschleife mit dem Kragen und den Buendchen (168 Ecken); als Ganzes ist sie weder ueberwiegend Schnittkante
+                // noch verdeckt und blieb ungemittelt (Treppe in Ruhe bis 25 mm hoch). Darum je Ecke: Laeufe aus Ecken, die vorher kein Rand
+                // waren oder verdeckt liegen, werden als offene Kette (Enden fest) SchnittRunden mal gemittelt, Lage und Gewichte.
+                var lauf = new bool[schleifen.Count][];
+                for (var si = 0; si < schleifen.Count; si++)
+                {
+                    if (alt is null || runden[si] != 0) { continue; }
+                    var x = schleifen[si];
+                    var f = x.Select(q => !alt.Contains(Schluessel(p[q])) || (nor is not null && nor[q].LengthSquared() > 1e-12f && Bedeckt(m, m.Transform * p[q], (basis * nor[q]).Normalized()))).ToArray();
+                    if (!f.Contains(true)) { continue; }
+                    // ein Lauf braucht mindestens LaufMindest Ecken, kuerzere bleiben bei der Regel "nur Zacken"
+                    var g = new bool[x.Count];
+                    var start = Array.IndexOf(f, false);
+                    if (start < 0) { continue; }
+                    for (var o = 0; o < x.Count;)
+                    {
+                        var i0 = (start + o) % x.Count;
+                        if (!f[i0]) { o++; continue; }
+                        var len = 0;
+                        while (o + len < x.Count && f[(start + o + len) % x.Count]) { len++; }
+                        if (len >= LaufMindest) { for (var j = 0; j < len; j++) { g[(start + o + j) % x.Count] = true; } teilLaeufe++; }
+                        o += len;
+                    }
+                    if (g.Contains(true)) { lauf[si] = g; }
+                }
+                static T[] KetteMitteln<T>(T[] a0, bool[] g, int runden, Func<T, T, T, T> mittel)
+                {
+                    var a = (T[])a0.Clone();
+                    var n = a.Length;
+                    for (var r = 0; r < runden; r++)
+                    {
+                        var b = (T[])a.Clone();
+                        for (var i = 0; i < n; i++) { if (g[i]) { b[i] = mittel(a[(i + n - 1) % n], a[i], a[(i + 1) % n]); } }
+                        a = b;
+                    }
+                    return a;
+                }
                 for (var si = 0; si < schleifen.Count; si++)
                 {
                     var schleife = schleifen[si];
                     var glatt = alt is not null && runden[si] == SchnittRunden ? Mitteln(schleife.Select(q => p[q]).ToArray(), SchnittRunden) : FigurSaum.Glaetten(schleife.Select(q => p[q]).ToArray());
+                    if (lauf[si] is { } lg)
+                    {
+                        var kette = KetteMitteln(schleife.Select(q => p[q]).ToArray(), lg, SchnittRunden, (u, v, w) => (u * 0.25f) + (v * 0.5f) + (w * 0.25f));
+                        for (var i = 0; i < schleife.Count; i++) { if (lg[i]) { glatt[i] = kette[i]; } }
+                    }
                     for (var i = 0; i < schleife.Count; i++) { neuLage[schleife[i]] = glatt[i]; }
                 }
                 neuJe[k] = neuLage;
@@ -676,8 +724,36 @@ public sealed class FigurBau
                     var schleife = schleifen[si];
                     if (runden[si] > 0) { continue; }
                     var n = schleife.Count;
+                    if (lauf[si] is { } lg)
+                    {
+                        var g0s = new Dictionary<int, float>[n];
+                        for (var i = 0; i < n; i++)
+                        {
+                            g0s[i] = [];
+                            for (var j = 0; j < st; j++)
+                            {
+                                var g0 = we[(schleife[i] * st) + j];
+                                if (g0 > 0f) { g0s[i][bo[(schleife[i] * st) + j]] = g0s[i].GetValueOrDefault(bo[(schleife[i] * st) + j]) + g0; }
+                            }
+                        }
+                        var gk = KetteMitteln(g0s, lg, SchnittRunden, (u, v, w) =>
+                        {
+                            var d = new Dictionary<int, float>();
+                            foreach (var (quelle, f) in new[] { (u, 0.25f), (v, 0.5f), (w, 0.25f) }) { foreach (var (kn, wv) in quelle) { d[kn] = d.GetValueOrDefault(kn) + (wv * f); } }
+                            return d;
+                        });
+                        for (var i = 0; i < n; i++)
+                        {
+                            if (!lg[i]) { continue; }
+                            var key = Schluessel(p[schleife[i]]);
+                            var su = gewVor.TryGetValue(key, out var d0) ? d0 : gewVor[key] = [];
+                            gewAnzahl[key] = gewAnzahl.GetValueOrDefault(key) + 1;
+                            foreach (var (kn, w) in gk[i]) { su[kn] = su.GetValueOrDefault(kn) + w; }
+                        }
+                    }
                     for (var i = 0; i < n; i++)
                     {
+                        if (lauf[si] is { } lg2 && lg2[i]) { continue; }
                         if (neuLage[schleife[i]].DistanceTo(p[schleife[i]]) <= 1e-6f) { continue; }
                         var key = Schluessel(p[schleife[i]]);
                         var su = gewVor.TryGetValue(key, out var d0) ? d0 : gewVor[key] = [];
@@ -734,7 +810,7 @@ public sealed class FigurBau
                 neu.AddSurfaceFromArrays(Mesh.PrimitiveType.Triangles, ar, null, null, FigurNetz.Format(m.Mesh, k, st));
                 neu.SurfaceSetMaterial(k, m.GetActiveMaterial(k));
             }
-            Melde($"  saum gerade {kleidung} {m.Name}: ecken bewegt {bewegt}, gewichte gemittelt {gewichte}{(alterRand is null ? "" : $", schnittkanten bisher {schnittKanten}, verdeckte raender bisher {verdeckteRaender}")}");
+            Melde($"  saum gerade {kleidung} {m.Name}: ecken bewegt {bewegt}, gewichte gemittelt {gewichte}{(alterRand is null ? "" : $", schnittkanten bisher {schnittKanten}, verdeckte raender bisher {verdeckteRaender}, teil-laeufe bisher {teilLaeufe}")}");
             if (bewegt > 0 || gewichte > 0) { neu.ResourceName = m.Mesh.ResourceName; m.Mesh = neu; }
         }
     }
