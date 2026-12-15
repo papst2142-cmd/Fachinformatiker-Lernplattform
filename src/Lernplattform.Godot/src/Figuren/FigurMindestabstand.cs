@@ -41,6 +41,10 @@ public static class FigurMindestabstand
     /// <summary>Zubehoer: geht mit seinem Hauptteil mit, wird nicht selbst gemessen.</summary>
     public static bool IstZubehoer(string teil) => teil is "Krawatte" or "Knopfleiste" or "Revers" or "Blazerkragen" or "Blusenkragen" or "Kragen" or "Kragenblatt" or "Reissverschluss" or "Beleg";
 
+    /// <summary>Kragen um den Hals (P12-938): darunter bleibt der Hauptteil, wie er ist. Revers, Krawatte, Knopfleiste und Reissverschluss
+    /// liegen flach auf und gehen nur mit (sonst hielte das Revers das Sakko fest und die Krawatte stuende wieder am Aermelansatz durch).</summary>
+    public static bool IstKragen(string teil) => teil is "Kragen" or "Kragenblatt" or "Blazerkragen" or "Blusenkragen";
+
     /// <summary>
     /// Gegenprobe (Schalter B2VMINDEST_GEGENPROBE=alt): Verfahren wie bis P12-938, damit die Pruefung den Chat-Fund K1 wieder rot
     /// zeigt: eigenes Zubehoer gilt als Hindernis unter dem Hauptteil, Zubehoer folgt dem Mittel bis 2,5 cm (ruhende Ecken zaehlen 0).
@@ -285,7 +289,7 @@ public static class FigurMindestabstand
             var zubehoerEcken = new List<(Vector3 P, int S)>();
             for (var i = 0; i < outfit.Count; i++)
             {
-                if (schicht[i] < 0 || !IstZubehoer(teile[i])) { continue; }
+                if (schicht[i] < 0 || !IstKragen(teile[i])) { continue; }
                 foreach (var a in orte[i]) { foreach (var q in a) { zubehoerEcken.Add((q, schicht[i])); } }
             }
             var teilVon = new Dictionary<(long, long, long), int>();
@@ -315,13 +319,13 @@ public static class FigurMindestabstand
                         var w = 0f;
                         if (innen < min) { w = min - innen; }
                         if (aussen < AussenSuche) { w = Math.Max(w, aussen + min); }
-                        // P12-938 (Chat-Fund K1): liegt eigenes Zubehoer (gleiche oder hoehere Schicht) bis 2 cm vor dieser Stelle (Halsrand
+                        // P12-938 (Chat-Fund K1): liegt ein eigener Kragen (gleiche oder hoehere Schicht) bis 2 cm vor dieser Stelle oder 15 mm daneben (Halsrand
                         // unter dem Stehkragen, Sakko unter dem Revers), bleibt sie, wie sie ist: verdeckt bringt der Abstand nichts, und der
                         // nach aussen und unten geschobene Halsausschnitt rutschte unter der Kragenkante hervor (Haut blitzte durch)
                         // Durchstich (Haut oder tiefere Schicht vor der Stelle, etwa die Krawatte durch das Sakko) wird immer behoben
                         if (!GegenprobeAlt && w > 0f && aussen >= AussenSuche)
                         {
-                            bool ZubehoerVor(int t) => t >= 0 && t != eigen && IstZubehoer(teile[t]) && schicht[t] >= s;
+                            bool ZubehoerVor(int t) => t >= 0 && t != eigen && IstKragen(teile[t]) && schicht[t] >= s;
                             if (MathF.Min(g.Treffer(q, n, AussenSuche, ZubehoerVor, false), g.Treffer(q, n, AussenSuche, ZubehoerVor, true)) <= AussenSuche
                                 || zubehoerEcken.Any(z => z.S >= s && z.P.DistanceSquaredTo(q) <= ZubehoerNah * ZubehoerNah))
                             {
