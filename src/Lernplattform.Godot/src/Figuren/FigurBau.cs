@@ -182,6 +182,12 @@ public sealed class FigurBau
             if (FigurKnoechelPruefung.LangeHose(k, kleidung)) { HoseBisSchuh(outfit, kleidung); NahtMelden(naht, outfit, k, kleidung, "hose-bis-schuh"); }
             SaumGlaetten(outfit, kleidung);
             NahtMelden(naht, outfit, k, kleidung, "saum");
+            // A 1.65.0 NUR VERSUCH (P12-937 Punkt 1, Bilder fuer Nicos Wahl): Mindestabstand nur mit Schalter B2VMINDEST=a|b
+            if (FigurMindestabstand.Variante is { } mv)
+            {
+                FigurMindestabstand.Anwenden(outfit, koerper, mv, k + " " + kleidung, Melde);
+                NahtMelden(naht, outfit, k, kleidung, "mindestabstand");
+            }
             ArrayMesh haut;
             string[] sichtbar;
             string jeGruppe;
