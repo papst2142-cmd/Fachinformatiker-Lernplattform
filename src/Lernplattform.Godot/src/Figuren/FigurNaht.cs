@@ -65,6 +65,8 @@ public sealed class FigurNaht
         var je = new List<Dictionary<int, float>>();
         foreach (var (f, i) in ecken)
         {
+            // Teilflaeche ganz weggeschnitten (Messen zaehlt die Naht dann schon ueber die fehlende Lage als offen)
+            if (f >= netz.GetSurfaceCount()) { return 0f; }
             var ar = netz.SurfaceGetArrays(f);
             if (ar[(int)Mesh.ArrayType.Bones].VariantType == Variant.Type.Nil) { return 0f; }
             var bo = (int[])ar[(int)Mesh.ArrayType.Bones];
