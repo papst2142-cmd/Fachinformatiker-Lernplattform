@@ -53,6 +53,12 @@ public static class FigurMindestabstand
     /// <summary>Suchweite (m) vom Zubehoer zum Hauptteil darunter bzw. darueber, entlang der Normale des Zubehoers (P12-938).</summary>
     private const float ZubehoerSuche = 0.03f;
 
+    /// <summary>Zubehoer-Ecken bis zu diesem Abstand (m) zur naechsten Hauptteil-Ecke gelten als Kontakt (P12-938, Spalt am Halsausschnitt).</summary>
+    private const float ZubehoerKontakt = 0.005f;
+
+    /// <summary>Hauptteil-Stellen bis zu diesem Abstand (m) an eigenem Zubehoer bleiben unverschoben (Rand unter der Kragenkante, P12-938).</summary>
+    private const float ZubehoerNah = 0.008f;
+
     /// <summary>
     /// P12-938 Pruefung "Zubehoer bleibt auf seinem Hauptteil": groesste Aenderung (m) des Abstands einer Zubehoer-Ecke zur Flaeche
     /// ihres Hauptteils (siehe ZubehoerPruefen).
@@ -275,6 +281,13 @@ public static class FigurMindestabstand
             }
             // noetige Verschiebung je Lage (Hauptteile)
             var noetig = new Dictionary<(long, long, long), float>();
+            var verdeckt = new HashSet<(long, long, long)>();
+            var zubehoerEcken = new List<(Vector3 P, int S)>();
+            for (var i = 0; i < outfit.Count; i++)
+            {
+                if (schicht[i] < 0 || !IstZubehoer(teile[i])) { continue; }
+                foreach (var a in orte[i]) { foreach (var q in a) { zubehoerEcken.Add((q, schicht[i])); } }
+            }
             var teilVon = new Dictionary<(long, long, long), int>();
             for (var i = 0; i < outfit.Count; i++)
             {
@@ -302,6 +315,19 @@ public static class FigurMindestabstand
                         var w = 0f;
                         if (innen < min) { w = min - innen; }
                         if (aussen < AussenSuche) { w = Math.Max(w, aussen + min); }
+                        // P12-938 (Chat-Fund K1): liegt eigenes Zubehoer (gleiche oder hoehere Schicht) bis 2 cm vor dieser Stelle (Halsrand
+                        // unter dem Stehkragen, Sakko unter dem Revers), bleibt sie, wie sie ist: verdeckt bringt der Abstand nichts, und der
+                        // nach aussen und unten geschobene Halsausschnitt rutschte unter der Kragenkante hervor (Haut blitzte durch)
+                        if (!GegenprobeAlt && w > 0f)
+                        {
+                            bool ZubehoerVor(int t) => t >= 0 && t != eigen && IstZubehoer(teile[t]) && schicht[t] >= s;
+                            if (MathF.Min(g.Treffer(q, n, AussenSuche, ZubehoerVor, false), g.Treffer(q, n, AussenSuche, ZubehoerVor, true)) <= AussenSuche
+                                || zubehoerEcken.Any(z => z.S >= s && z.P.DistanceSquaredTo(q) <= ZubehoerNah * ZubehoerNah))
+                            {
+                                verdeckt.Add(l);
+                                w = 0f;
+                            }
+                        }
                         noetig[l] = w;
                     }
                 }
@@ -338,7 +364,7 @@ public static class FigurMindestabstand
                 {
                     var nb = nachbarn.GetValueOrDefault(l);
                     var mittel = nb is null || nb.Count == 0 ? 0f : nb.Average(x => wert.GetValueOrDefault(x));
-                    neu[l] = Math.Max(noetig[l], Math.Max(w * 0.5f, mittel * 0.9f));
+                    neu[l] = verdeckt.Contains(l) ? 0f : Math.Max(noetig[l], Math.Max(w * 0.5f, mittel * 0.9f));
                 }
                 wert = neu;
             }
@@ -383,18 +409,7 @@ public static class FigurMindestabstand
                             if (gewicht > 0f) { p[v] += summe / gewicht; }
                             continue;
                         }
-                        // P12-938 (Chat-Fund K1, Kragen der Jacke klafft): Zubehoer uebernimmt die Verschiebung der naechsten Ecken seines
-                        // Hauptteils (gleiche Schicht, ohne Grenze im Abstand, Gewicht 1/Abstand^4): es liegt so, wie es in der Quelle auf dem
-                        // Hauptteil lag, auch dort, wo es ueber den Rand hinausragt (Stehkragen ueber dem Halsrand)
-                        var hz = g.TrefferBeide(p[v], normalen[i][k][v], ZubehoerSuche, t => t >= 0 && t != i && schicht[t] == schicht[i] && !IstZubehoer(teile[t]));
-                        if (hz.I >= 0)
-                        {
-                            // ueber (oder unter) einem Dreieck des Hauptteils: genau dessen Verschiebung an dieser Stelle (baryzentrisch)
-                            var (a, b, c, _, _) = g.D[hz.I];
-                            p[v] += (schub.GetValueOrDefault(Lage(a)) * (1f - hz.U - hz.V)) + (schub.GetValueOrDefault(Lage(b)) * hz.U) + (schub.GetValueOrDefault(Lage(c)) * hz.V);
-                            continue;
-                        }
-                        p[v] += ZubehoerSchub(p[v], lagen[schicht[i]], schub);
+                        // P12-938: Zubehoer wird erst nach allen Durchgaengen nachgezogen (ZubehoerNachziehen)
                     }
                 }
             }
@@ -425,12 +440,93 @@ public static class FigurMindestabstand
             melde($"  mindestabstand {variante} {kleidung} {m.Name}: schicht {schicht[i]} ecken verschoben {bewegt}");
             if (bewegt > 0) { neu.ResourceName = m.Mesh.ResourceName; m.Mesh = neu; }
         }
+        if (!GegenprobeAlt) { ZubehoerNachziehen(outfit, teile, schicht, vorher, orte, normalen); }
         ZubehoerPruefen(outfit, teile, schicht, vorher, orte, normalen, kleidung, variante, melde);
         melde(string.Create(CultureInfo.InvariantCulture, $"  mindestabstand {variante} {kleidung}: verschobene lagen (mit auslauf) unterteil {anzahl[0]} oberteil {anzahl[1]} jacke {anzahl[2]}, hoechstens {hoechst[0] * 1000f:0.0}/{hoechst[1] * 1000f:0.0}/{hoechst[2] * 1000f:0.0} mm"));
     }
 
+    /// <summary>
+    /// P12-938 (Chat-Fund K1, Kragen der Jacke klafft, Haut blitzt unter der Unterkante durch): jede Zubehoer-Ecke wird in der Quelle an
+    /// ihren Hauptteil (gleiche Schicht) gebunden und bekommt nach allen Durchgaengen genau dessen Verschiebung: bei Kontakt (naechste
+    /// Hauptteil-Ecke bis 5 mm) die dieser Ecke, sonst die der Stelle des Dreiecks unter bzw. ueber ihr (entlang ihrer Normale bis 3 cm,
+    /// baryzentrisch), sonst das Mittel der 8 naechsten Hauptteil-Ecken (1/Abstand^4, Stehkragen ueber dem Halsrand).
+    /// </summary>
+    private static void ZubehoerNachziehen(List<MeshInstance3D> outfit, string[] teile, int[] schicht, List<Vector3[]>[] vorher, List<Vector3[]>[] nachher, List<Vector3[]>[] normalen)
+    {
+        for (var i = 0; i < outfit.Count; i++)
+        {
+            if (schicht[i] < 0 || !IstZubehoer(teile[i])) { continue; }
+            var g = new Gitter();
+            var hv = new List<(Vector3 V, Vector3 S)>();
+            for (var h = 0; h < outfit.Count; h++)
+            {
+                if (h == i || schicht[h] != schicht[i] || IstZubehoer(teile[h])) { continue; }
+                for (var k = 0; k < vorher[h].Count; k++)
+                {
+                    var idx = (int[])outfit[h].Mesh.SurfaceGetArrays(k)[(int)Mesh.ArrayType.Index];
+                    var p = vorher[h][k];
+                    for (var j = 0; j + 2 < idx.Length; j += 3) { g.Add(p[idx[j]], p[idx[j + 1]], p[idx[j + 2]], h, 1f, (k, idx[j], idx[j + 1], idx[j + 2])); }
+                    for (var v = 0; v < p.Length; v++) { hv.Add((p[v], nachher[h][k][v] - p[v])); }
+                }
+            }
+            if (hv.Count == 0) { continue; }
+            for (var k = 0; k < vorher[i].Count; k++)
+            {
+                for (var v = 0; v < vorher[i][k].Length; v++)
+                {
+                    var q = vorher[i][k][v];
+                    var naechste = new (float D, int J)[ZubehoerNachbarn];
+                    var n = 0;
+                    for (var j = 0; j < hv.Count; j++)
+                    {
+                        var d = hv[j].V.DistanceSquaredTo(q);
+                        if (n < naechste.Length) { naechste[n++] = (d, j); continue; }
+                        var w = 0;
+                        for (var x = 1; x < n; x++) { if (naechste[x].D > naechste[w].D) { w = x; } }
+                        if (d < naechste[w].D) { naechste[w] = (d, j); }
+                    }
+                    var min = 0;
+                    for (var x = 1; x < n; x++) { if (naechste[x].D < naechste[min].D) { min = x; } }
+                    Vector3 s;
+                    if (naechste[min].D <= ZubehoerKontakt * ZubehoerKontakt) { s = hv[naechste[min].J].S; }
+                    else if (g.TrefferBeide(q, normalen[i][k][v], ZubehoerSuche, _ => true) is { I: >= 0 } hz)
+                    {
+                        var h = g.D[hz.I].Teil;
+                        var (kk, ia, ib, ic) = g.Ecken[hz.I];
+                        s = ((nachher[h][kk][ia] - vorher[h][kk][ia]) * (1f - hz.U - hz.V)) + ((nachher[h][kk][ib] - vorher[h][kk][ib]) * hz.U) + ((nachher[h][kk][ic] - vorher[h][kk][ic]) * hz.V);
+                    }
+                    else
+                    {
+                        var summe = Vector3.Zero;
+                        var gewicht = 0f;
+                        for (var x = 0; x < n; x++)
+                        {
+                            var gw = 1f / ((naechste[x].D * naechste[x].D) + 1e-14f);
+                            summe += hv[naechste[x].J].S * gw;
+                            gewicht += gw;
+                        }
+                        s = summe / gewicht;
+                    }
+                    nachher[i][k][v] = q + s;
+                }
+            }
+        }
+    }
+
     /// <summary>Verschiebung einer Zubehoer-Ecke (Ort in der Quelle): Mittel der Verschiebung der naechsten Hauptteil-Lagen (1/Abstand^4).</summary>
-    private static Vector3 ZubehoerSchub(Vector3 q, List<(long, long, long)> lagen, Dictionary<(long, long, long), Vector3> schub)
+    private static (long, long, long) NaechsteLage(Vector3 q, List<(long, long, long)> lagen)
+    {
+        var best = lagen.Count > 0 ? lagen[0] : default;
+        var bd = float.MaxValue;
+        foreach (var l in lagen)
+        {
+            var d = (new Vector3(l.Item1, l.Item2, l.Item3) * 1e-5f).DistanceSquaredTo(q);
+            if (d < bd) { bd = d; best = l; }
+        }
+        return best;
+    }
+
+    private static (Vector3 Schub, float Naechste) ZubehoerSchubNah(Vector3 q, List<(long, long, long)> lagen, Dictionary<(long, long, long), Vector3> schub)
     {
         var naechste = new (float D, (long, long, long) L)[ZubehoerNachbarn];
         var n = 0;
@@ -454,7 +550,9 @@ public static class FigurMindestabstand
             summe += schub.GetValueOrDefault(naechste[j].L) * gw;
             gewicht += gw;
         }
-        return gewicht > 0f ? summe / gewicht : Vector3.Zero;
+        var min = float.MaxValue;
+        for (var j = 0; j < n; j++) { min = Math.Min(min, naechste[j].D); }
+        return (gewicht > 0f ? summe / gewicht : Vector3.Zero, MathF.Sqrt(min));
     }
 
     /// <summary>
@@ -480,6 +578,43 @@ public static class FigurMindestabstand
         var schlimmst = 0f;
         var wo = "";
         var gezaehlt = 0;
+        // Kontakt: liegt eine Hauptteil-Ecke bis 5 mm an der Zubehoer-Ecke, muessen beide gleich verschoben sein (bis zur Grenze);
+        // sonst klafft an der Kante ein Spalt (Chat-Fund K1: Haut unter der Unterkante des Stehkragens)
+        var kontaktMax = 0f;
+        var kontaktWo = "";
+        var kontakte = 0;
+        for (var i = 0; i < outfit.Count; i++)
+        {
+            if (schicht[i] < 0 || !IstZubehoer(teile[i])) { continue; }
+            var hv = new List<(Vector3 V, Vector3 N)>();
+            for (var h = 0; h < outfit.Count; h++)
+            {
+                if (h == i || schicht[h] != schicht[i] || IstZubehoer(teile[h])) { continue; }
+                for (var k = 0; k < vorher[h].Count; k++) { for (var v = 0; v < vorher[h][k].Length; v++) { hv.Add((vorher[h][k][v], nachher[h][k][v])); } }
+            }
+            for (var k = 0; k < vorher[i].Count; k++)
+            {
+                for (var v = 0; v < vorher[i][k].Length; v++)
+                {
+                    var q0 = vorher[i][k][v];
+                    var bd = float.MaxValue;
+                    var best = -1;
+                    for (var j = 0; j < hv.Count; j++)
+                    {
+                        var d = hv[j].V.DistanceSquaredTo(q0);
+                        if (d < bd) { bd = d; best = j; }
+                    }
+                    if (best < 0 || bd > ZubehoerKontakt * ZubehoerKontakt) { continue; }
+                    kontakte++;
+                    var diff = ((nachher[i][k][v] - q0) - (hv[best].N - hv[best].V)).Length();
+                    if (diff > kontaktMax)
+                    {
+                        kontaktMax = diff;
+                        kontaktWo = string.Create(CultureInfo.InvariantCulture, $"{outfit[i].Name} ecke {v} bei {q0.X:0.000}/{q0.Y:0.000}/{q0.Z:0.000}");
+                    }
+                }
+            }
+        }
         for (var i = 0; i < outfit.Count; i++)
         {
             if (schicht[i] < 0 || !IstZubehoer(teile[i])) { continue; }
@@ -492,7 +627,6 @@ public static class FigurMindestabstand
                     var si = schicht[i];
                     var hz = g.TrefferBeide(q0, nn, ZubehoerSuche, t => schicht[t] == si);
                     if (hz.I < 0) { continue; }
-                    gezaehlt++;
                     var h = g.D[hz.I].Teil;
                     var (kk, ia, ib, ic) = g.Ecken[hz.I];
                     var w = 1f - hz.U - hz.V;
@@ -500,6 +634,9 @@ public static class FigurMindestabstand
                     var h1 = (nachher[h][kk][ia] * w) + (nachher[h][kk][ib] * hz.U) + (nachher[h][kk][ic] * hz.V);
                     var a0 = (q0 - h0).Dot(nn);
                     var a1 = (nachher[i][k][v] - h1).Dot(nn);
+                    // nur Zubehoer, das aussen auf dem Hauptteil liegt (sichtbar); was in der Quelle schon hinter ihm steckt, zaehlt nicht
+                    if (a0 < 0f) { continue; }
+                    gezaehlt++;
                     var d = MathF.Abs(a1 - a0);
                     if (d > schlimmst)
                     {
@@ -509,6 +646,6 @@ public static class FigurMindestabstand
                 }
             }
         }
-        melde(string.Create(CultureInfo.InvariantCulture, $"  zubehoer {variante} {kleidung}{(GegenprobeAlt ? " (gegenprobe alt)" : "")}: ecken {gezaehlt} aenderung max {schlimmst * 1000f:0.00} mm {(schlimmst > ZubehoerGrenze ? "ROT bei " + wo : "ok")}"));
+        melde(string.Create(CultureInfo.InvariantCulture, $"  zubehoer {variante} {kleidung}{(GegenprobeAlt ? " (gegenprobe alt)" : "")}: ecken {gezaehlt} aenderung max {schlimmst * 1000f:0.00} mm {(schlimmst > ZubehoerGrenze ? "ROT bei " + wo : "ok")}; kontakt {kontakte} unterschied max {kontaktMax * 1000f:0.00} mm {(kontaktMax > ZubehoerGrenze ? "ROT bei " + kontaktWo : "ok")}"));
     }
 }
