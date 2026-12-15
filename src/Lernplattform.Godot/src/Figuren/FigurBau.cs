@@ -187,6 +187,17 @@ public sealed class FigurBau
             foreach (var hm in hosen) { gesaessQuelle[hm] = hm.Mesh; }
             var gesaessH = hosen.Sum(hm => FigurGesaess.HoseGewichte(sk, koerper, hm));
             Melde($"  gesaess {kleidung}: koerper-ecken {gesaessK}, hosen-ecken {gesaessH} ({string.Join(",", hosen.Select(x => x.Name))})");
+            if (ObenGewichteVomKoerper)
+            {
+                // A 1.65.0 (Kleidungs-Anpasser Baustein 1a, Versuch): auch die Teile ueber der Hose (Pullover, Hemd, Jacke) bekommen an der
+                // Huefte die Gewichte des Koerpers wie die Hose, damit beide Schichten in Bewegung gleich laufen (Fund 15.12.: seit die
+                // Hose Koerper-Gewichte hat, stach die Jeans bei Frau Alltag in 58 statt 35 Bildern durch den Pullover)
+                // Rock und Kleid nicht (sie sollen nicht wie eine Hose den Beinen folgen)
+                var oben = outfit.Where(m => !FigurGesaess.IstHose(m.Name) && !IstSchuh(m.Name.ToString()) && !FigurNetz.IstKopfbedeckung(m.Name)
+                    && !TeilWorte(m.Name.ToString()).Any(x => x is "Rock" or "Kleid" or "Radler")).ToList();
+                var obenE = oben.Sum(om => FigurGesaess.HoseGewichte(sk, koerper, om));
+                Melde($"  gesaess oben {kleidung}: ecken {obenE} ({string.Join(",", oben.Select(x => x.Name))})");
+            }
             NahtMelden(naht, outfit, k, kleidung, "gesaess");
             if (FigurKnoechelPruefung.LangeHose(k, kleidung)) { HoseBisSchuh(outfit, kleidung); NahtMelden(naht, outfit, k, kleidung, "hose-bis-schuh"); }
             SaumGlaetten(outfit, kleidung);
@@ -225,11 +236,19 @@ public sealed class FigurBau
             NahtMelden(naht, outfit, k, kleidung, "loecher");
             if (FigurTabelle.IstKw(kleidung) || kleidung == "alltag")
             {
+                var randVorher = RandLagen(outfit);
                 InnenVerdeckt(outfit, kleidung, NackenImNetz(sk, outfit));
                 NahtMelden(naht, outfit, k, kleidung, "innen-verdeckt");
                 // Fund volle Figurpruefung 14.12.: der Schnitt verdeckter Dreiecke (Hemd, Top, Radlerhose) laesst einen Treppen-Rand
                 // (Saum-Zacken bis 17 mm); er wird wie jeder Saum geglaettet
-                SaumGlaetten(outfit, kleidung);
+                SaumGlaetten(outfit, kleidung, randVorher);
+                NahtMelden(naht, outfit, k, kleidung, "saum-2");
+            }
+            else
+            {
+                // A 1.65.0: ohne Schnitt verdeckter Teile (Bauer, Waldlaeufer) werden nur die verdeckten Raender ganz geglaettet (Rand
+                // vorher = Rand jetzt, also keine Schnittkanten); erst nach allen anderen Schritten, damit nichts davor anders laeuft
+                SaumGlaetten(outfit, kleidung, RandLagen(outfit));
                 NahtMelden(naht, outfit, k, kleidung, "saum-2");
                 // A 1.65.0 (Weisung P12-940 Punkt 1): seit der ganze Unterarm unter dem Aermel bleibt, verschieben Innen-Schnitt und
                 // zweites Saum-Glaetten den Aermel ueber ihm (Pruefung Durchstich Arm Mann Anzug: 5 Bilder bis 4,4 mm); die Haut folgt
@@ -476,12 +495,120 @@ public sealed class FigurBau
         }
     }
 
+    /// <summary>Kleidungs-Anpasser: Oberteile an der Huefte mit Koerper-Gewichten (seit A 1.65.0 Teil 5 vorgegeben: Oberteil frau alltag
+    /// fremde Farbe 24 -> 6 Bilder; B2VOBERGEW=0 schaltet es fuer Vergleiche ab).</summary>
+    public static readonly bool ObenGewichteVomKoerper = System.Environment.GetEnvironmentVariable("B2VOBERGEW") != "0";
+    /// <summary>Runden des Gewichte-Mittels entlang jedes Saums (0 = nur bewegte Ecken, Stand A 1.64.0; seit A 1.65.0 Teil 5 vorgegeben 2: Saum gruen bei Mann Alltag, Jacke, Peasant beide).</summary>
     /// <summary>Runden des Gewichte-Mittels entlang jedes Saums (0 = nur bewegte Ecken, Stand A 1.64.0).</summary>
-    public static readonly int SaumGewichtRunden = int.TryParse(System.Environment.GetEnvironmentVariable("B2VSAUMGEW"), out var sgr) ? sgr : 0;
+    public static readonly int SaumGewichtRunden = int.TryParse(System.Environment.GetEnvironmentVariable("B2VSAUMGEW"), out var sgr) ? sgr : 2;
 
-    private void SaumGlaetten(List<MeshInstance3D> outfit, string kleidung)
+    private static (long, long, long) RandSchluessel(Vector3 q) => ((long)Math.Round(q.X * 1e5), (long)Math.Round(q.Y * 1e5), (long)Math.Round(q.Z * 1e5));
+
+    /// <summary>Lagen aller Rand-Ecken je Teil (vor dem Schnitt verdeckter Dreiecke), damit SaumGlaetten die neuen Schnittkanten erkennt.</summary>
+    private static Dictionary<MeshInstance3D, HashSet<(long, long, long)>> RandLagen(List<MeshInstance3D> outfit)
     {
-        static (long, long, long) Schluessel(Vector3 q) => ((long)Math.Round(q.X * 1e5), (long)Math.Round(q.Y * 1e5), (long)Math.Round(q.Z * 1e5));
+        var r = new Dictionary<MeshInstance3D, HashSet<(long, long, long)>>();
+        foreach (var m in outfit)
+        {
+            var set = r[m] = [];
+            for (var k = 0; k < m.Mesh.GetSurfaceCount(); k++)
+            {
+                var ar = m.Mesh.SurfaceGetArrays(k);
+                var p = (Vector3[])ar[(int)Mesh.ArrayType.Vertex];
+                var (sch, _) = FigurSaum.Schleifen(p, (int[])ar[(int)Mesh.ArrayType.Index]);
+                foreach (var q in sch.SelectMany(x => x)) { set.Add(RandSchluessel(p[q])); }
+            }
+        }
+        return r;
+    }
+
+    // ---------- Schnittkanten glatt (A 1.65.0, Kleidungs-Anpasser, bekannt_rot "Saum gezackt") ----------
+    // Volle Figurpruefung 15.12.: die groesste Zacke (Mann Anzug 12 mm, schon im Stehen) lag an der Schnittkante des Hemds an der
+    // Schulter unter dem Sakko (InnenVerdeckt). Die Kante laeuft als Treppe abwechselnd auf zwei Ringen; in Ruhe erkennt FigurSaum sie
+    // nicht als Zacke (die Treppe folgt der Rundung der Schulter), in Bewegung klappt sie als Zickzack auf. Eine Schnittkante liegt immer
+    // unter einem anderen Teil: jede ihrer Ecken (nicht nur Zacken) kommt SchnittRunden mal auf das Mittel (1/4, 1/2, 1/4) ihrer
+    // Nachbarn, ebenso die Gewichte. Gesaeumte Raender der Quelle bleiben bei der Regel "nur Zacken".
+    public const int SchnittRunden = 6;
+
+    // Volle Figurpruefung 15.12. (Diagnose je Saum): auch Raender der Quelle, die unter einem anderen Teil liegen, zacken in Bewegung
+    // (Armloch des Hemds unter dem Sakko 11,6 mm, Bund der Hose unter dem Hemd 3,9 mm, Jeans-Saum im Schuh 10,2 mm nach "Hose bis
+    // Schuh"). Ein Rand gilt als verdeckt, wenn an mindestens VerdecktAnteil seiner Ecken ein anderes Teil des Outfits (Strahl entlang
+    // der Flaechen-Normalen nach aussen, bis InnenSuche) darueber liegt; er wird wie eine Schnittkante ganz gemittelt. Sichtbare Saeume
+    // bleiben bei der Regel "nur Zacken".
+    public const float VerdecktAnteil = 0.9f;
+
+    /// <summary>So viele Ecken braucht ein Lauf aus Schnitt- oder verdeckten Ecken in einer gemischten Randschleife, damit er als Kette
+    /// gemittelt wird (A 1.65.0).</summary>
+    public const int LaufMindest = 3;
+
+    /// <summary>Teil-Laeufe nur in Randschleifen ab so vielen Ecken (gemischte grosse Schleifen wie Kragen+Schulter+Buendchen); kleine
+    /// Loecher des Schnitts bleiben bei der Regel der ganzen Schleife (Teil-Lauf dort: Jeans frau 5,1 mm Zacke in Ruhe).</summary>
+    public const int LaufSchleifeMindest = 40;
+
+    /// <summary>Teile, die ganz unter dieser Hoehe (m) liegen, sind Schuhe (fuer "Saum im Schuh", A 1.65.0).</summary>
+    public const float SchuhHoehe = 0.25f;
+
+    private static Vector3[] Mitteln(Vector3[] lage, int runden)
+    {
+        var n = lage.Length;
+        var a = (Vector3[])lage.Clone();
+        for (var r = 0; r < runden; r++)
+        {
+            var b = new Vector3[n];
+            for (var i = 0; i < n; i++) { b[i] = (a[(i + n - 1) % n] * 0.25f) + (a[i] * 0.5f) + (a[(i + 1) % n] * 0.25f); }
+            a = b;
+        }
+        return a;
+    }
+
+    private void SaumGlaetten(List<MeshInstance3D> outfit, string kleidung, Dictionary<MeshInstance3D, HashSet<(long, long, long)>>? alterRand = null)
+    {
+        static (long, long, long) Schluessel(Vector3 q) => RandSchluessel(q);
+        var schnittKanten = 0;
+        var verdeckteRaender = 0;
+        var teilLaeufe = 0;
+        // Dreiecke aller Teile im gemeinsamen Raum, je mit ihrem Teil (fuer "Rand verdeckt")
+        var alleDreiecke = new List<(MeshInstance3D M, Vector3 A, Vector3 B, Vector3 C, Aabb Box)>();
+        if (alterRand is not null)
+        {
+            foreach (var m in outfit)
+            {
+                for (var k = 0; k < m.Mesh.GetSurfaceCount(); k++)
+                {
+                    var ar = m.Mesh.SurfaceGetArrays(k);
+                    var p = (Vector3[])ar[(int)Mesh.ArrayType.Vertex];
+                    var idx = (int[])ar[(int)Mesh.ArrayType.Index];
+                    for (var i = 0; i + 2 < idx.Length; i += 3)
+                    {
+                        var (a, b, c) = (m.Transform * p[idx[i]], m.Transform * p[idx[i + 1]], m.Transform * p[idx[i + 2]]);
+                        alleDreiecke.Add((m, a, b, c, new Aabb(a, Vector3.Zero).Expand(b).Expand(c)));
+                    }
+                }
+            }
+        }
+        // Schuhe: Teile, deren Ecken alle unter SchuhHoehe liegen; schuhOben = ihre hoechste Ecke
+        var schuhTeile = new HashSet<MeshInstance3D>();
+        var schuhOben = 0f;
+        foreach (var m in outfit)
+        {
+            var hoch = float.MinValue;
+            for (var k = 0; k < m.Mesh.GetSurfaceCount(); k++)
+            {
+                foreach (var q in (Vector3[])m.Mesh.SurfaceGetArrays(k)[(int)Mesh.ArrayType.Vertex]) { hoch = Math.Max(hoch, (m.Transform * q).Y); }
+            }
+            if (hoch > float.MinValue && hoch < SchuhHoehe) { schuhTeile.Add(m); schuhOben = Math.Max(schuhOben, hoch); }
+        }
+        bool Bedeckt(MeshInstance3D eigen, Vector3 o, Vector3 d)
+        {
+            var ziel = new Aabb(o, Vector3.Zero).Expand(o + (d * InnenSuche)).Grow(0.001f);
+            foreach (var (m, a, b, c, box) in alleDreiecke)
+            {
+                if (m == eigen || !box.Intersects(ziel)) { continue; }
+                var t = Treffer(o, d, a, b, c);
+                if (t > 0.0002f && t < InnenSuche) { return true; }
+            }
+            return false;
+        }
         foreach (var m in outfit)
         {
             // Fund 14.12. (B2P-45, Bild "jetzt Hand"): das Aermelbuendchen Mann Alltag hatte Loecher bis 18,5 mm. Ursache: der Saum wurde je
@@ -500,9 +627,84 @@ public sealed class FigurBau
                 var idx = (int[])ar[(int)Mesh.ArrayType.Index];
                 var (schleifen, _) = FigurSaum.Schleifen(p, idx);
                 var neuLage = new Dictionary<int, Vector3>();
-                foreach (var schleife in schleifen)
+                var alt = alterRand?.GetValueOrDefault(m);
+                // je Schleife die Runden des Mittels: Schnittkante (mehr als die Haelfte der Ecken war vorher kein Rand) SchnittRunden,
+                // sonst SaumGewichtRunden (0 = nur bewegte Ecken)
+                var nor = ar[(int)Mesh.ArrayType.Normal].VariantType == Variant.Type.Nil ? null : (Vector3[])ar[(int)Mesh.ArrayType.Normal];
+                var basis = m.Transform.Basis;
+                bool Verdeckt(List<int> x) => nor is not null
+                    && x.Count(q => nor[q].LengthSquared() > 1e-12f && Bedeckt(m, m.Transform * p[q], (basis * nor[q]).Normalized())) >= VerdecktAnteil * x.Count;
+                // A 1.65.0 (Diagnose Saum frau alltag 6,3 mm, Teil 5): der Jeans-Saum liegt nach "Hose bis Schuh" im Schuh; seine Ecken
+                // folgen abwechselnd Wade und Fuss und zacken in Bewegung. Die Normalen der Saum-Ecken zeigen dort nach unten/innen, der
+                // Strahl entlang der Normalen trifft den Schuh nicht. Darum gilt ein Rand auch als verdeckt, wenn waagerecht von seiner Mitte
+                // nach aussen an mindestens VerdecktAnteil seiner Ecken ein anderes Teil darueber liegt.
+                // Rand ganz unter der Oberkante des Schuhs (Teil, das ganz unter SchuhHoehe liegt): Hosen-Saum im Schuh (nach "Hose bis Schuh")
+                bool ImSchuh(List<int> x) => schuhOben > 0f && !schuhTeile.Contains(m) && x.All(q => (m.Transform * p[q]).Y < schuhOben - 0.005f);
+                bool RadialVerdeckt(List<int> x)
                 {
-                    var glatt = FigurSaum.Glaetten(schleife.Select(q => p[q]).ToArray());
+                    var mi = x.Aggregate(Vector3.Zero, (u, q) => u + (m.Transform * p[q])) / x.Count;
+                    return x.Count(q =>
+                    {
+                        var w = m.Transform * p[q];
+                        var r = new Vector3(w.X - mi.X, 0f, w.Z - mi.Z);
+                        return r.LengthSquared() > 1e-8f && Bedeckt(m, w, r.Normalized());
+                    }) >= VerdecktAnteil * x.Count;
+                }
+                var runden = schleifen.Select(x =>
+                {
+                    if (alt is null) { return SaumGewichtRunden; }
+                    if (x.Count(q => !alt.Contains(Schluessel(p[q]))) * 2 > x.Count) { schnittKanten++; return SchnittRunden; }
+                    if (Verdeckt(x) || RadialVerdeckt(x) || ImSchuh(x)) { verdeckteRaender++; return SchnittRunden; }
+                    return SaumGewichtRunden;
+                }).ToArray();
+                // A 1.65.0 (Diagnose Saum mann anzug 12 mm, Teil 5): die Schnittkante des Hemds an der Schulter unter dem Sakko liegt in
+                // EINER grossen Randschleife mit dem Kragen und den Buendchen (168 Ecken); als Ganzes ist sie weder ueberwiegend Schnittkante
+                // noch verdeckt und blieb ungemittelt (Treppe in Ruhe bis 25 mm hoch). Darum je Ecke: Laeufe aus Ecken, die vorher kein Rand
+                // waren oder verdeckt liegen, werden als offene Kette (Enden fest) SchnittRunden mal gemittelt, Lage und Gewichte.
+                var lauf = new bool[schleifen.Count][];
+                for (var si = 0; si < schleifen.Count; si++)
+                {
+                    if (alt is null || runden[si] == SchnittRunden || schleifen[si].Count < LaufSchleifeMindest) { continue; }
+                    var x = schleifen[si];
+                    var f = x.Select(q => !alt.Contains(Schluessel(p[q])) || (nor is not null && nor[q].LengthSquared() > 1e-12f && Bedeckt(m, m.Transform * p[q], (basis * nor[q]).Normalized()))).ToArray();
+                    if (!f.Contains(true)) { continue; }
+                    // ein Lauf braucht mindestens LaufMindest Ecken, kuerzere bleiben bei der Regel "nur Zacken"
+                    var g = new bool[x.Count];
+                    var start = Array.IndexOf(f, false);
+                    if (start < 0) { continue; }
+                    for (var o = 0; o < x.Count;)
+                    {
+                        var i0 = (start + o) % x.Count;
+                        if (!f[i0]) { o++; continue; }
+                        var len = 0;
+                        while (o + len < x.Count && f[(start + o + len) % x.Count]) { len++; }
+                        if (len >= LaufMindest) { for (var j = 0; j < len; j++) { g[(start + o + j) % x.Count] = true; } teilLaeufe++; }
+                        o += len;
+                    }
+                    if (g.Contains(true)) { lauf[si] = g; }
+                }
+                static T[] KetteMitteln<T>(T[] a0, bool[] g, int runden, Func<T, T, T, T> mittel)
+                {
+                    var a = (T[])a0.Clone();
+                    var n = a.Length;
+                    for (var r = 0; r < runden; r++)
+                    {
+                        var b = (T[])a.Clone();
+                        for (var i = 0; i < n; i++) { if (g[i]) { b[i] = mittel(a[(i + n - 1) % n], a[i], a[(i + 1) % n]); } }
+                        a = b;
+                    }
+                    return a;
+                }
+                for (var si = 0; si < schleifen.Count; si++)
+                {
+                    var schleife = schleifen[si];
+                    var glatt = alt is not null && runden[si] == SchnittRunden ? Mitteln(schleife.Select(q => p[q]).ToArray(), SchnittRunden) : FigurSaum.Glaetten(schleife.Select(q => p[q]).ToArray());
+                    if (lauf[si] is { } lg)
+                    {
+                        // auf der schon von Zacken befreiten Lage (sonst passen Lauf und geglaettete Nachbarn nicht zusammen: Loch Jeans frau 5,1 mm)
+                        var kette = KetteMitteln(glatt, lg, SchnittRunden, (u, v, w) => (u * 0.25f) + (v * 0.5f) + (w * 0.25f));
+                        for (var i = 0; i < schleife.Count; i++) { if (lg[i]) { glatt[i] = kette[i]; } }
+                    }
                     for (var i = 0; i < schleife.Count; i++) { neuLage[schleife[i]] = glatt[i]; }
                 }
                 neuJe[k] = neuLage;
@@ -520,13 +722,14 @@ public sealed class FigurBau
                 // nur an Ecken, die das Glaetten bewegt hat (Fund Hilfs-Thread: an jeder Saum-Ecke riss das Buendchen in der Haltung auf).
                 var bo = (int[])ar[(int)Mesh.ArrayType.Bones];
                 var we = (float[])ar[(int)Mesh.ArrayType.Weights];
-                if (SaumGewichtRunden > 0)
                 {
                     // A 1.65.0 (Kleidungs-Anpasser, bekannt_rot "Saum gezackt"): jede Ecke des Saums (nicht nur die bewegten) bekommt das
                     // Mittel ihrer Nachbarn im Saum, SaumGewichtRunden mal; bewegte nur die bewegten Ecken, blieb der Nachbar auf seinem
                     // Ring und der Saum zackte in Bewegung weiter (halbe Hoehe).
-                    foreach (var schleife in schleifen)
+                    for (var si = 0; si < schleifen.Count; si++)
                     {
+                        var schleife = schleifen[si];
+                        if (runden[si] == 0) { continue; }
                         var n = schleife.Count;
                         var g = new Dictionary<int, float>[n];
                         for (var i = 0; i < n; i++)
@@ -538,7 +741,17 @@ public sealed class FigurBau
                                 if (g0 > 0f) { g[i][bo[(schleife[i] * st) + j]] = g[i].GetValueOrDefault(bo[(schleife[i] * st) + j]) + g0; }
                             }
                         }
-                        for (var r = 0; r < SaumGewichtRunden; r++)
+                        if (lauf[si] is { } lgx)
+                        {
+                            // Laeufe aus Schnitt- oder verdeckten Ecken zuerst als offene Kette SchnittRunden mal (siehe oben)
+                            g = KetteMitteln(g, lgx, SchnittRunden, (u, v, w) =>
+                            {
+                                var d = new Dictionary<int, float>();
+                                foreach (var (quelle, f) in new[] { (u, 0.25f), (v, 0.5f), (w, 0.25f) }) { foreach (var (kn, wv) in quelle) { d[kn] = d.GetValueOrDefault(kn) + (wv * f); } }
+                                return d;
+                            });
+                        }
+                        for (var r = 0; r < runden[si]; r++)
                         {
                             var g2 = new Dictionary<int, float>[n];
                             for (var i = 0; i < n; i++)
@@ -560,13 +773,42 @@ public sealed class FigurBau
                             foreach (var (kn, w) in g[i]) { su[kn] = su.GetValueOrDefault(kn) + w; }
                         }
                     }
-                    continue;
                 }
-                foreach (var schleife in schleifen)
+                for (var si = 0; si < schleifen.Count; si++)
                 {
+                    var schleife = schleifen[si];
+                    if (runden[si] > 0) { continue; }
                     var n = schleife.Count;
+                    if (lauf[si] is { } lg)
+                    {
+                        var g0s = new Dictionary<int, float>[n];
+                        for (var i = 0; i < n; i++)
+                        {
+                            g0s[i] = [];
+                            for (var j = 0; j < st; j++)
+                            {
+                                var g0 = we[(schleife[i] * st) + j];
+                                if (g0 > 0f) { g0s[i][bo[(schleife[i] * st) + j]] = g0s[i].GetValueOrDefault(bo[(schleife[i] * st) + j]) + g0; }
+                            }
+                        }
+                        var gk = KetteMitteln(g0s, lg, SchnittRunden, (u, v, w) =>
+                        {
+                            var d = new Dictionary<int, float>();
+                            foreach (var (quelle, f) in new[] { (u, 0.25f), (v, 0.5f), (w, 0.25f) }) { foreach (var (kn, wv) in quelle) { d[kn] = d.GetValueOrDefault(kn) + (wv * f); } }
+                            return d;
+                        });
+                        for (var i = 0; i < n; i++)
+                        {
+                            if (!lg[i]) { continue; }
+                            var key = Schluessel(p[schleife[i]]);
+                            var su = gewVor.TryGetValue(key, out var d0) ? d0 : gewVor[key] = [];
+                            gewAnzahl[key] = gewAnzahl.GetValueOrDefault(key) + 1;
+                            foreach (var (kn, w) in gk[i]) { su[kn] = su.GetValueOrDefault(kn) + w; }
+                        }
+                    }
                     for (var i = 0; i < n; i++)
                     {
+                        if (lauf[si] is { } lg2 && lg2[i]) { continue; }
                         if (neuLage[schleife[i]].DistanceTo(p[schleife[i]]) <= 1e-6f) { continue; }
                         var key = Schluessel(p[schleife[i]]);
                         var su = gewVor.TryGetValue(key, out var d0) ? d0 : gewVor[key] = [];
@@ -620,10 +862,21 @@ public sealed class FigurBau
                 }
                 ar[(int)Mesh.ArrayType.Vertex] = p;
                 if (mitGewicht) { ar[(int)Mesh.ArrayType.Bones] = bo; ar[(int)Mesh.ArrayType.Weights] = we; }
+                {
+                    // Bauzeile: Randschleifen, die nach dem Glaetten in Ruhe noch zacken (ueber 2 mm), mit Klasse und Lage
+                    var (rs, _) = FigurSaum.Schleifen(p, (int[])ar[(int)Mesh.ArrayType.Index]);
+                    foreach (var x in rs)
+                    {
+                        var z = FigurSaum.Zacke([.. x.Select(q => p[q])]);
+                        if (z <= 0.002f) { continue; }
+                        var mi = x.Aggregate(Vector3.Zero, (u, q) => u + p[q]) / x.Count;
+                        Melde(string.Create(CultureInfo.InvariantCulture, $"  saum rest-zacke {kleidung} {m.Name} teil {k}: ecken {x.Count} zacke {z * 1000:0.0} mm bei {mi.X:0.000},{mi.Y:0.000},{mi.Z:0.000}{(alterRand is null ? "" : " (2. durchgang)")}"));
+                    }
+                }
                 neu.AddSurfaceFromArrays(Mesh.PrimitiveType.Triangles, ar, null, null, FigurNetz.Format(m.Mesh, k, st));
                 neu.SurfaceSetMaterial(k, m.GetActiveMaterial(k));
             }
-            Melde($"  saum gerade {kleidung} {m.Name}: ecken bewegt {bewegt}, gewichte gemittelt {gewichte}");
+            Melde($"  saum gerade {kleidung} {m.Name}: ecken bewegt {bewegt}, gewichte gemittelt {gewichte}{(alterRand is null ? "" : $", schnittkanten bisher {schnittKanten}, verdeckte raender bisher {verdeckteRaender}, teil-laeufe bisher {teilLaeufe}")}");
             if (bewegt > 0 || gewichte > 0) { neu.ResourceName = m.Mesh.ResourceName; m.Mesh = neu; }
         }
     }
@@ -632,8 +885,9 @@ public sealed class FigurBau
     public static bool IstRadler(string material) => material.Contains("KW_radler_", StringComparison.Ordinal);
 
     /// <summary>So weit (m) endet die Radlerhose mindestens ueber dem Saum von Rock und Kleid (4 cm reichten im Gehen nicht: das Bein
-    /// schwingt vor, der Saum bleibt zurueck; Fund volle Figurpruefung 14.12.).</summary>
-    public const float RadlerRand = 0.10f;
+    /// schwingt vor, der Saum bleibt zurueck; Fund volle Figurpruefung 14.12.). A 1.65.0 Teil 5: 16 cm (bei 10 cm im Springen und Joggen noch
+    /// sichtbar, bluse_rock 9, kleid 5 Bilder).</summary>
+    public const float RadlerRand = 0.16f;
 
     /// <summary>Hoechstens so viele Dreiecke hat ein Inselchen, das nach dem Schnitt verdeckter Teile mit weg kommt.</summary>
     public const int InselDreiecke = 4;
