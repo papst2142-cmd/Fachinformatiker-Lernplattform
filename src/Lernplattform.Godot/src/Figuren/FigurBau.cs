@@ -237,6 +237,16 @@ public sealed class FigurBau
                 var randVorher = RandLagen(outfit);
                 InnenVerdeckt(outfit, kleidung, NackenImNetz(sk, outfit));
                 NahtMelden(naht, outfit, k, kleidung, "innen-verdeckt");
+                if (kleidung is "bluse_rock" or "kleid")
+                {
+                    // A 1.65.0 Teil 5: Radlerhose nur, wo sie in den Haltungen der Pruefung bedeckt ist (FigurRadler)
+                    _ualAp ??= (_ual = Lade(_q + "ual1/UAL1_RM.glb")).FindChildren("*", "AnimationPlayer", true, false).OfType<AnimationPlayer>().First();
+                    _wurzel.AddChild(s);
+                    var (re, rf, rw) = FigurRadler.Schneiden(sk, _ualAp, outfit);
+                    _wurzel.RemoveChild(s);
+                    Melde($"  radler bewegt {k} {kleidung}: ecken {re}, frei {rf}, dreiecke weg {rw}");
+                    NahtMelden(naht, outfit, k, kleidung, "radler");
+                }
                 // Fund volle Figurpruefung 14.12.: der Schnitt verdeckter Dreiecke (Hemd, Top, Radlerhose) laesst einen Treppen-Rand
                 // (Saum-Zacken bis 17 mm); er wird wie jeder Saum geglaettet
                 SaumGlaetten(outfit, kleidung, randVorher);
