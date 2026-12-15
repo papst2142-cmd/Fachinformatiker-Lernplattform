@@ -1,0 +1,521 @@
+using System.Globalization;
+using System.Text;
+using System.Text.Json;
+using Godot;
+using Lernplattform.Core.Daten;
+using Lernplattform.Core.Spiel;
+using Lernplattform.Core.Spiel.Probe;
+using Lernplattform.GodotSpiel.Figuren;
+using Lernplattform.GodotTeil;
+
+namespace Lernplattform.GodotSpiel;
+
+/// <summary>
+/// A 1.65.0 (Weisung P12-931 Baustein 5, Nico 14.12.2026 18:35: "Bilder im fertigen Spiel gemessen, also wirklich in der Godot
+/// Engine"): Pruefszene im echten Spiel. Mit <c>--figurprobe &lt;plan&gt; &lt;ordner&gt;</c> (plan = <c>voll</c> oder eine Liste
+/// <c>.json</c>, siehe <see cref="FigurprobePlan"/>) laeuft das Spiel wie die Rueckschritt-Bilderprobe (gleicher Export, gleiche
+/// Shader, Stadt am Tag 12 Uhr, fester Takt 1/60 s, Qualitaetsstufe nach <c>--stufe</c>), ohne Bedienelemente. Die Spielfigur
+/// (<see cref="Spielfigur"/>, Licht der Stadt wie im Spiel, <see cref="SpielfigurLicht"/>) bekommt je Aufnahme das Aussehen des
+/// Plans und bewegt sich wie im Spiel (Tempo und Haltung an <see cref="Spielfigur.Takt"/>), dann steht das Bild still und die
+/// Spielkamera fotografiert sie aus jedem Blick. Zu jedem Foto entsteht im selben Bild ein Maskenbild: dieselbe Figur, jede Flaeche
+/// (Haut nach Koerpergruppe, jedes Stoffteil, Haar, Bart, Augen) in einer eigenen festen Farbe ohne Licht, nichts sonst, schwarzer
+/// Grund. <c>werkzeuge/godot/figurprobe.py</c> misst auf dem Foto in den Flaechen der Maske (Hautton, Farbe, Loecher, Durchstiche),
+/// vergleicht die Referenzbilder und legt bei Rot Pruefbilder ab (Foto und Messung nebeneinander).
+/// </summary>
+public partial class Haupt
+{
+    /// <summary>Bilder je Aufnahme, bis das Aussehen steht (Neubau der Figur) und die Ruhe eingeschwungen ist.</summary>
+    private const int FpRuhe = 30;
+
+    /// <summary>Bilder, bis nach dem Setzen der Kamera bzw. der Maske das neue Bild sicher gezeichnet ist (Vulkan zeichnet bis zu
+    /// drei Bilder voraus; mit 3 lag das Maskenbild noch auf dem alten Blick, 6 und 8 gleich).</summary>
+    private const int FpWarte = 6;
+
+    /// <summary>Senkrechtes Sichtfeld der Probe (Grad; die Spielkamera nimmt draussen 35 bis 60 je nach Option).</summary>
+    private const float FpSichtfeld = 40f;
+
+    /// <summary>Ebene der Figur im Maskenbild (Kamera sieht nur sie).</summary>
+    private const uint FpEbene = 1u << 19;
+
+    private bool _fpAn;
+    private List<FigurAufnahme> _fpPlan = [];
+    private int _fpI, _fpBlick, _fpSchritt, _fpWarten;
+    private PyObjekt? _fpAussehen;
+    private Vector3 _fpOrt, _fpStart;
+    private float _fpRichtung, _fpRichtungStart, _fpMs;
+    private FigurTun _fpTun = FigurTun.Stehen;
+    private bool _fpFrei;
+    private readonly List<string> _fpZeilen = [];
+    private Dictionary<MeshInstance3D, (Mesh Netz, Material?[] Mat)>? _fpGemerkt;
+    private List<FpKlasse> _fpKlassen = [];
+    private Godot.Environment? _fpSchwarz;
+    private uint _fpCull;
+
+    /// <summary>Eine Flaeche im Maskenbild: Farbe und was sie ist.</summary>
+    private sealed record FpKlasse(int R, int G, int B, string Art, string Netz, int Flaeche, string Material, string Gruppe, float[]? Soll, string Teil);
+
+    private static bool FigurprobeSchalter => Array.IndexOf(AlleArgs(), "--figurprobe") >= 0;
+
+    /// <summary>Aussehen der Spielfigur in der Pruefszene (null = wie der Spielstand).</summary>
+    private PyObjekt? FigurprobeAussehen() => _fpAn ? _fpAussehen : null;
+
+    /// <summary>Aus <see cref="SpielfigurTakt"/>: Lage der Figur in der Pruefszene; true = Bild steht still (kein Takt).</summary>
+    private bool FigurprobeLage(ref Vector3 ort, ref float richtung, ref FigurTun tun, ref float ms)
+    {
+        if (!_fpAn) { return false; }
+        if (_fpFrei) { return true; }
+        ort = _fpOrt;
+        richtung = _fpRichtung;
+        tun = _fpTun;
+        ms = _fpMs;
+        return false;
+    }
+
+    /// <summary>Aus <see cref="BilderprobeStarten"/>: Plan lesen (nach dem Anlegen des Spiels).</summary>
+    private void FigurprobeLaden(string plan)
+    {
+        _fpPlan = plan == "voll" ? FigurprobePlan.Voll() : FigurprobePlan.Lesen(File.ReadAllText(plan));
+        // Baustein 6: die Aufnahmen der Referenzbilder (werkzeuge/godot/figurprobe_daten/referenz/referenz.json) gehoeren zum vollen Plan
+        if (plan == "voll" && BpWert("--figurprobe-referenz") is { } refDatei && File.Exists(refDatei))
+        {
+            _fpPlan.AddRange(FigurprobePlan.Referenzen(File.ReadAllText(refDatei)));
+        }
+        _fpAn = true;
+        _fpI = 0;
+        _fpSchritt = 0;
+        GD.Print($"FIGURPROBE start {_fpPlan.Count} Aufnahmen, {_fpPlan.Sum(a => a.Blicke.Length)} Bilder, Stufe {Grafik.StufenNamen[Math.Clamp(_g.Stufe, 0, 3)]}, Renderer {RenderingServer.GetCurrentRenderingMethod()} {RenderingServer.GetCurrentRenderingDriverName()}");
+    }
+
+    /// <summary>Je Bild nach dem Vorlauf der Bilderprobe (aus <see cref="BilderprobeSchritt"/>).</summary>
+    private void FigurprobeSchritt(StadtSpiel sp, KameraFuehrung f)
+    {
+        if (_fpI >= _fpPlan.Count)
+        {
+            AufnahmenSchreiben();
+            BilderprobeEnde("OK figurprobe " + _fpZeilen.Count + " Bilder");
+            return;
+        }
+        var a = _fpPlan[_fpI];
+        var k = f.Aktuell;
+        Tageslicht.FesteUhr = 720;
+        var einheiten = StadtSzene.Meter;
+        switch (_fpSchritt)
+        {
+            case 0:
+                // neues Aussehen, Figur an den Start, Ruhe
+                _fpFrei = false;
+                _fpAussehen = Aussehen.Normalisieren(a.Aussehen);
+                if (_fpI == 0)
+                {
+                    // fester Ort der Pruefszene: Mitte des ersten Parks (frei, Tageslicht), Blick der Figur nach --figurprobe-richtung
+                    var (x, z) = BpOrt(sp.Szene, BpWert("--figurprobe-ort") ?? "park:0", 0f, 0f);
+                    _fpStart = new Vector3(x, sp.Szene.BodenHoehe(x, z), z);
+                    _fpRichtungStart = float.Parse(BpWert("--figurprobe-richtung") ?? "0", CultureInfo.InvariantCulture);
+                }
+                _fpOrt = _fpStart;
+                _fpRichtung = _fpRichtungStart;
+                (_fpTun, _fpMs) = (FigurTun.Stehen, 0f);
+                _fpWarten = 0;
+                _fpSchritt = 1;
+                break;
+            case 1:
+                KameraAufFigur(k, a, 0, sp);
+                if (++_fpWarten < FpRuhe) { return; }
+                _fpWarten = 0;
+                (_fpTun, _fpMs) = a.Tun switch
+                {
+                    "gehen" => (FigurTun.Gehen, _spielfigur?.GehMs ?? 1.4f),
+                    "joggen" => (FigurTun.Gehen, _spielfigur?.JoggMs ?? 3f),
+                    "rennen" => (FigurTun.Gehen, _spielfigur?.RennMs ?? 6f),
+                    "ducken" => (FigurTun.Ducken, 0.8f),
+                    "kriechen" => (FigurTun.Kriechen, 0.5f),
+                    _ => (FigurTun.Stehen, 0f),
+                };
+                _fpSchritt = 2;
+                break;
+            case 2:
+                // bewegen wie im Spiel: der Boden unter der Figur laeuft mit dem echten Tempo mit, die Kamera folgt
+                var bilder = a.Tun.StartsWith("anim:", StringComparison.Ordinal) || a.Tun == "stehen" ? 1 : (int)Math.Round(a.Zeit * 60f);
+                if (_fpWarten < bilder)
+                {
+                    var r = Mathf.DegToRad(_fpRichtung);
+                    _fpOrt += new Vector3(MathF.Sin(r), 0f, MathF.Cos(r)) * (_fpMs * einheiten / 60f);
+                    _fpOrt.Y = sp.Szene.BodenHoehe(_fpOrt.X, _fpOrt.Z);
+                    KameraAufFigur(k, a, 0, sp);
+                    _fpWarten++;
+                    return;
+                }
+                // Bild steht: kein Takt der Figur mehr; feste Haltung einer Bewegung direkt setzen
+                _fpFrei = true;
+                if (a.Tun.StartsWith("anim:", StringComparison.Ordinal) && _spielfigur is { } sf)
+                {
+                    var teil = a.Tun[5..].Split('@');
+                    FigurHaltung.Setzen(sf.Modell.Skelett, FigurBewegungen.Hole(teil[0]), double.Parse(teil.Length > 1 ? teil[1] : "0", CultureInfo.InvariantCulture));
+                }
+                else if (a.Tun == "stehen" && _spielfigur is { } sf2)
+                {
+                    // Stehen immer in derselben Haltung (Idle_Loop am Anfang): sonst haengt der Kopf von der Vorgeschichte des Laufs ab
+                    // und Referenzbilder wichen ohne Aenderung ab
+                    FigurHaltung.Setzen(sf2.Modell.Skelett, FigurBewegungen.Hole("Idle_Loop"), 0);
+                }
+                if (BpWert("--figurprobe-gegenprobe") == "haar") { HaarGegenprobe(); }
+                _fpBlick = 0;
+                _fpWarten = 0;
+                _fpSchritt = 3;
+                break;
+            case 3:
+                KameraAufFigur(k, a, a.Blicke[_fpBlick], sp);
+                if (++_fpWarten < FpWarte) { return; }
+                {
+                    var name = string.Create(CultureInfo.InvariantCulture, $"{a.Name}_b{a.Blicke[_fpBlick]:000}");
+                    GetViewport().GetTexture().GetImage().SavePng(Path.Combine(_bpOrdner, name + ".png"));
+                    MaskeAn(true);
+                    _fpWarten = 0;
+                    _fpSchritt = 4;
+                }
+                break;
+            case 4:
+                if (++_fpWarten < FpWarte) { return; }
+                {
+                    var name = string.Create(CultureInfo.InvariantCulture, $"{a.Name}_b{a.Blicke[_fpBlick]:000}");
+                    GetViewport().GetTexture().GetImage().SavePng(Path.Combine(_bpOrdner, name + "_maske.png"));
+                    if (a.Zweck is "loch" or "referenz")
+                    {
+                        TiefeAn(false);
+                        _fpWarten = 0;
+                        _fpSchritt = 5;
+                        return;
+                    }
+                    MaskeAn(false);
+                    FigurprobeBildFertig(a, name);
+                }
+                break;
+            case 5:
+                // Tiefe aller Flaechen (vorderste), dann nur der Kleidung: Haut knapp vor dem Stoff = Haut sticht durch (A 1.65.0)
+                if (++_fpWarten < FpWarte) { return; }
+                {
+                    var name = string.Create(CultureInfo.InvariantCulture, $"{a.Name}_b{a.Blicke[_fpBlick]:000}");
+                    GetViewport().GetTexture().GetImage().SavePng(Path.Combine(_bpOrdner, name + "_tiefe.png"));
+                    TiefeAn(true);
+                    _fpWarten = 0;
+                    _fpSchritt = 6;
+                }
+                break;
+            case 6:
+                if (++_fpWarten < FpWarte) { return; }
+                {
+                    var name = string.Create(CultureInfo.InvariantCulture, $"{a.Name}_b{a.Blicke[_fpBlick]:000}");
+                    GetViewport().GetTexture().GetImage().SavePng(Path.Combine(_bpOrdner, name + "_tiefe_stoff.png"));
+                    MaskeAn(false);
+                    FigurprobeBildFertig(a, name);
+                }
+                break;
+        }
+    }
+
+    /// <summary>Ein Bild fertig: Zeile in aufnahmen.json, dann naechster Blick oder naechste Aufnahme.</summary>
+    private void FigurprobeBildFertig(FigurAufnahme a, string name)
+    {
+        _fpZeilen.Add(Zeile(a, name));
+        AufnahmenSchreiben();
+        GD.Print(string.Create(CultureInfo.InvariantCulture, $"FIGURPROBE {name} {a.Zweck} figur {_spielfigur?.Knoten.GlobalPosition} auge {_kamera.GlobalPosition} ziel {_fpZiel} nah {_kamera.Near:0.0000} fern {_kamera.Far:0.0}"));
+        _fpWarten = 0;
+        if (++_fpBlick < a.Blicke.Length) { _fpSchritt = 3; return; }
+        _fpI++;
+        _fpSchritt = 0;
+    }
+
+    /// <summary>Gegenprobe Baustein 6 (<c>--figurprobe-gegenprobe haar</c>): Haar absichtlich 4 mm nach aussen (Netz je Ecke entlang
+    /// der Normalen), die Referenzbilder muessen dann rot sein.</summary>
+    private void HaarGegenprobe()
+    {
+        if (_spielfigur is not { } sf) { return; }
+        foreach (var mi in sf.Modell.Haar.Where(m => !_fpGeaendert.Contains(m)))
+        {
+            var alt = mi.Mesh;
+            var neu = new ArrayMesh();
+            for (var s = 0; s < alt.GetSurfaceCount(); s++)
+            {
+                var ar = alt.SurfaceGetArrays(s);
+                var v = (Vector3[])ar[(int)Mesh.ArrayType.Vertex];
+                var n = (Vector3[])ar[(int)Mesh.ArrayType.Normal];
+                for (var i = 0; i < v.Length; i++) { v[i] += n[i] * 0.004f; }
+                ar[(int)Mesh.ArrayType.Vertex] = v;
+                var fmt = alt is ArrayMesh am ? (Mesh.ArrayFormat)((long)am.SurfaceGetFormat(s) & ~0x1FFFL) : 0;
+                neu.AddSurfaceFromArrays(Mesh.PrimitiveType.Triangles, ar, null, null, fmt);
+                neu.SurfaceSetMaterial(s, alt.SurfaceGetMaterial(s));
+            }
+            mi.Mesh = neu;
+            HaeutungNeu(mi);
+            _fpGeaendert.Add(mi);
+        }
+    }
+
+    private readonly HashSet<MeshInstance3D> _fpGeaendert = [];
+
+    /// <summary>Tiefenbild: jede Flaeche der Maske zeigt ihren Abstand zur Kamera in 0,5 mm (3 Kanaele je 32 Stufen); nurStoff blendet Haut und Haar aus.</summary>
+    private void TiefeAn(bool nurStoff)
+    {
+        if (_spielfigur is not { } sf || _fpGemerkt is null) { return; }
+        _fpTiefe ??= new ShaderMaterial { Shader = new Shader { Code = FpTiefeCode } };
+        foreach (var mi in _fpGemerkt.Keys)
+        {
+            for (var s = 0; s < mi.Mesh.GetSurfaceCount(); s++) { mi.SetSurfaceOverrideMaterial(s, _fpTiefe); }
+            if (nurStoff && !sf.Modell.Kleidung.Contains(mi)) { mi.Layers &= ~FpEbene; }
+        }
+    }
+
+    private ShaderMaterial? _fpTiefe;
+    private Shader? _fpMaskeShader;
+
+    private const string FpMaskeCode = """
+        shader_type spatial;
+        render_mode unshaded, cull_disabled, fog_disabled;
+        uniform bool stoff = false;
+        uniform vec3 innen = vec3(1.0);
+        varying flat vec3 farbe;
+        void vertex() { farbe = COLOR.rgb; }
+        void fragment() {
+            vec3 f = (stoff && !FRONT_FACING) ? innen : farbe;
+            ALBEDO = mix(f / 12.92, pow((f + 0.055) / 1.055, vec3(2.4)), step(vec3(0.04045), f));
+        }
+        """;
+
+    private const string FpTiefeCode = """
+        shader_type spatial;
+        render_mode unshaded, cull_disabled, fog_disabled;
+        void fragment() {
+            float mm = -VERTEX.z / 0.2 * 1000.0;
+            float v = clamp(floor(mm * 2.0 + 0.5), 0.0, 32767.0);
+            vec3 b = (vec3(floor(v / 1024.0), mod(floor(v / 32.0), 32.0), mod(v, 32.0)) * 8.0 + 4.0) / 255.0;
+            ALBEDO = mix(b / 12.92, pow((b + 0.055) / 1.055, vec3(2.4)), step(vec3(0.04045), b));
+        }
+        """;
+
+    /// <summary>aufnahmen.json (nach jedem Bild neu: ein abgebrochener Lauf bleibt bis dahin auswertbar).</summary>
+    private void AufnahmenSchreiben() =>
+        File.WriteAllText(Path.Combine(_bpOrdner, "aufnahmen.json"), "{\"format\":1,\n\"renderer\":" + JsonSerializer.Serialize(RenderingServer.GetCurrentRenderingMethod() + " " + RenderingServer.GetCurrentRenderingDriverName())
+            + ",\n\"stufe\":" + JsonSerializer.Serialize(Grafik.StufenNamen[Math.Clamp(_g.Stufe, 0, 3)])
+            + ",\n\"fertig\":" + (_fpI >= _fpPlan.Count ? "true" : "false")
+            + ",\n\"aufnahmen\":[\n" + string.Join(",\n", _fpZeilen) + "\n]}\n");
+
+    /// <summary>
+    /// Spielkamera auf die Figur: ganze Figur (Mitte in halber Hoehe) oder nah an einem Knochen, aus dem Blick (Grad, 0 = von vorn),
+    /// waagerecht. Die Godot-Kamera des Spiels wird nach der Kamerafuehrung gesetzt (<see cref="FigurprobeKamera"/>): die Regeln der
+    /// Spielkamera erlauben keinen so nahen Abstand; Bild, Shader, Licht und Sichtfeld bleiben die des Spiels.
+    /// </summary>
+    private void KameraAufFigur(Kamera k, FigurAufnahme a, int blick, StadtSpiel sp)
+    {
+        var einheiten = StadtSzene.Meter;
+        var hoehe = _spielfigur?.GroesseM ?? 1.8f;
+        var ziel = _fpOrt + new Vector3(0f, hoehe * 0.5f * einheiten, 0f);
+        var groesse = a.Groesse > 0f ? a.Groesse : hoehe * 1.12f;
+        if (a.Rahmen.StartsWith("nah:", StringComparison.Ordinal) && _spielfigur is { } sf && sf.Modell.Skelett.FindBone(a.Rahmen[4..]) is var b and >= 0)
+        {
+            ziel = sf.Modell.Skelett.GlobalTransform * sf.Modell.Skelett.GetBoneGlobalPose(b).Origin;
+        }
+        var fov = Mathf.DegToRad(FpSichtfeld);
+        var abstand = groesse * einheiten / (2f * MathF.Tan(fov / 2f));
+        var d = Mathf.DegToRad(_fpRichtung + blick);
+        _fpZiel = ziel;
+        _fpAuge = ziel + (new Vector3(MathF.Sin(d), 0f, MathF.Cos(d)) * abstand);
+        // die Fuehrung der Spielkamera steht ueber der Figur (Stadtteile und Schilder wie dort)
+        k.Setzen(ziel.X, ziel.Z);
+        k.ZielY = ziel.Y;
+        k.Drehung = _fpRichtung + blick;
+    }
+
+    private Vector3? _fpAuge;
+    private Vector3 _fpZiel;
+
+    /// <summary>Aus <see cref="KameraSetzen"/> nach der Kamerafuehrung: Godot-Kamera der Probe, Schilder der Haeuser aus.</summary>
+    private void FigurprobeKamera()
+    {
+        if (!_fpAn || _fpAuge is not { } auge) { return; }
+        _kamera.LookAtFromPosition(auge, _fpZiel, Vector3.Up);
+        // ohne Versatz der Bedienelemente (die Spielkamera verschiebt das Bild um Kopfzeile und Tafel), festes Sichtfeld
+        _kamera.Projection = Camera3D.ProjectionType.Perspective;
+        _kamera.KeepAspect = Camera3D.KeepAspectEnum.Height;
+        _kamera.Fov = FpSichtfeld;
+        // naechste Ebene: ein Viertel des Abstands (die Figur liegt ganz dahinter, die Tiefe bleibt genau)
+        _kamera.Near = Math.Max(0.002f, auge.DistanceTo(_fpZiel) * 0.25f);
+        if (_schildEbene is not null) { _schildEbene.Visible = false; }
+    }
+
+    /// <summary>Maske an (jede Flaeche eigene Farbe ohne Licht, Kamera sieht nur die Figur, schwarzer Grund) oder zurueck.</summary>
+    private void MaskeAn(bool an)
+    {
+        if (_spielfigur is not { } sf) { return; }
+        if (an)
+        {
+            _fpGemerkt = [];
+            _fpKlassen = [];
+            // flat: jedes Dreieck ganz in der Farbe einer Ecke (sonst mischt Godot an Grenzen zweier Klassen Zwischenfarben)
+            // Innenseite der Kleidung (Rueckseite eines Dreiecks) als eigene Klasse: so sieht die Messung, wo man in den Stoff hineinsieht
+            var mat = new ShaderMaterial { Shader = _fpMaskeShader ??= new Shader { Code = FpMaskeCode } };
+            var matStoff = new ShaderMaterial { Shader = _fpMaskeShader };
+            matStoff.SetShaderParameter("stoff", true);
+            var ic = NeueKlasse("innen", "Innenseite", 0, "", "", null, "");
+            matStoff.SetShaderParameter("innen", new Vector3(ic.R, ic.G, ic.B));
+            foreach (var mi in sf.Modell.Haut.Concat(sf.Modell.Kleidung).Concat(sf.Modell.Haar))
+            {
+                var alt = mi.Mesh;
+                var mats = Enumerable.Range(0, alt.GetSurfaceCount()).Select(i => mi.GetSurfaceOverrideMaterial(i)).ToArray();
+                _fpGemerkt[mi] = (alt, mats);
+                var neu = new ArrayMesh();
+                var art = sf.Modell.Haut.Contains(mi) ? "haut" : sf.Modell.Haar.Contains(mi) ? "haar" : "kleidung";
+                var istKoerper = mi == sf.Modell.HautNetz;
+                var haut = istKoerper ? FigurNetz.HautVon(sf.Modell.Skelett, mi, null) : null;
+                var stoffHaut = art == "kleidung" && mi.Skin is not null ? FigurNetz.HautVon(sf.Modell.Skelett, mi, null) : null;
+                for (var s = 0; s < alt.GetSurfaceCount(); s++)
+                {
+                    var ar = alt.SurfaceGetArrays(s);
+                    var n = ((Vector3[])ar[(int)Mesh.ArrayType.Vertex]).Length;
+                    var farben = new Color[n];
+                    var matName = mats[s]?.ResourceName ?? alt.SurfaceGetMaterial(s)?.ResourceName ?? "";
+                    if (haut is not null)
+                    {
+                        var h = haut[s];
+                        var je = new Dictionary<string, Color>(StringComparer.Ordinal);
+                        for (var v = 0; v < n; v++)
+                        {
+                            var kn = sf.Modell.Skelett.GetBoneName(h.Knochen[h.Bo[(v * h.St) + FigurNetz.Staerkster(h, v)]]);
+                            var (g, t) = (HautGruppe(kn), Teil(kn));
+                            if (!je.TryGetValue(g + "|" + t, out var c)) { c = je[g + "|" + t] = NeueKlasse("haut", mi.Name, s, matName, g, null, t); }
+                            farben[v] = c;
+                        }
+                    }
+                    else
+                    {
+                        if (stoffHaut is not null)
+                        {
+                            // Stoff je Koerperteil (Arm/Bein je Seite, Rumpf): Luecke zwischen zwei Teilen ist kein Loch im Stoff
+                            var h = stoffHaut[s];
+                            var soll = SollStoff(sf, mats[s]);
+                            var je = new Dictionary<string, Color>(StringComparer.Ordinal);
+                            for (var v = 0; v < n; v++)
+                            {
+                                var t = Teil(sf.Modell.Skelett.GetBoneName(h.Knochen[h.Bo[(v * h.St) + FigurNetz.Staerkster(h, v)]]));
+                                if (!je.TryGetValue(t, out var c)) { c = je[t] = NeueKlasse(art, mi.Name, s, matName, "", soll, t); }
+                                farben[v] = c;
+                            }
+                        }
+                        else
+                        {
+                            var c = NeueKlasse(art, mi.Name, s, matName, "", art == "kleidung" ? SollStoff(sf, mats[s]) : null, "");
+                            Array.Fill(farben, c);
+                        }
+                    }
+                    ar[(int)Mesh.ArrayType.Color] = farben;
+                    // Formate der Zusatzkanaele (CUSTOM0..3) und Schalter (8 Knochen je Ecke) wie das Original, sonst nimmt Godot die Flaeche nicht
+                    var fmt = alt is ArrayMesh am ? (Mesh.ArrayFormat)((long)am.SurfaceGetFormat(s) & ~0x1FFFL) : 0;
+                    neu.AddSurfaceFromArrays(Mesh.PrimitiveType.Triangles, ar, null, null, fmt);
+                }
+                mi.Mesh = neu;
+                HaeutungNeu(mi);
+                if (neu.GetSurfaceCount() != alt.GetSurfaceCount()) { throw new InvalidOperationException($"Maske {mi.Name}: {neu.GetSurfaceCount()} statt {alt.GetSurfaceCount()} Flaechen"); }
+                for (var s = 0; s < neu.GetSurfaceCount(); s++) { mi.SetSurfaceOverrideMaterial(s, art == "kleidung" ? matStoff : mat); }
+                mi.Layers |= FpEbene;
+            }
+            _fpSchwarz ??= new Godot.Environment { BackgroundMode = Godot.Environment.BGMode.Color, BackgroundColor = Colors.Black, TonemapMode = Godot.Environment.ToneMapper.Linear };
+            _kamera.Environment = _fpSchwarz;
+            _fpCull = _kamera.CullMask;
+            _kamera.CullMask = FpEbene;
+        }
+        else if (_fpGemerkt is not null)
+        {
+            foreach (var (mi, (netz, mats)) in _fpGemerkt)
+            {
+                mi.Mesh = netz;
+                HaeutungNeu(mi);
+                for (var s = 0; s < mats.Length; s++) { mi.SetSurfaceOverrideMaterial(s, mats[s]); }
+                mi.Layers &= ~FpEbene;
+            }
+            _fpGemerkt = null;
+            _kamera.Environment = null;
+            _kamera.CullMask = _fpCull;
+        }
+    }
+
+    /// <summary>Nach dem Tausch des Netzes die Haeutung neu binden (sonst zeichnet Godot das neue Netz in der Ruhelage der Datei).</summary>
+    private static void HaeutungNeu(MeshInstance3D mi)
+    {
+        var (skin, pfad) = (mi.Skin, mi.Skeleton);
+        mi.Skin = null;
+        mi.Skeleton = new NodePath("");
+        mi.Skeleton = pfad;
+        mi.Skin = skin;
+    }
+
+    /// <summary>Koerperteil eines Knochens: arm_l/arm_r, bein_l/bein_r, kopf, sonst rumpf (Seite aus der Endung _l/_r).</summary>
+    private static string Teil(string knochen)
+    {
+        var kl = knochen.ToLowerInvariant();
+        var seite = kl.EndsWith("_l", StringComparison.Ordinal) ? "_l" : kl.EndsWith("_r", StringComparison.Ordinal) ? "_r" : "";
+        return FigurNetz.Gruppe(knochen) switch
+        {
+            "hand" or "unterarm" or "oberarm" when seite != "" => "arm" + seite,
+            "fuss" or "wade" or "oberschenkel" when seite != "" => "bein" + seite,
+            _ => kl.StartsWith("head", StringComparison.Ordinal) || kl.StartsWith("neck", StringComparison.Ordinal) ? "kopf" : "rumpf",
+        };
+    }
+
+    /// <summary>Koerpergruppe einer Haut-Ecke: wie die Pruefungen (<see cref="FigurNetz.Gruppe"/>), dazu Kopf und Hals.</summary>
+    private static string HautGruppe(string knochen)
+    {
+        var kl = knochen.ToLowerInvariant();
+        if (kl.StartsWith("head", StringComparison.Ordinal)) { return "kopf"; }
+        if (kl.StartsWith("neck", StringComparison.Ordinal)) { return "hals"; }
+        var g = FigurNetz.Gruppe(knochen);
+        return g == "" ? "rumpf" : g;
+    }
+
+    /// <summary>Sollfarbe eines Stoffs (gewaehlte Farbe mal Faktor, <see cref="FigurFarbPruefung.Soll"/>), null = feste Farbe.</summary>
+    private float[]? SollStoff(Spielfigur sf, Material? m)
+    {
+        if (m is null || _fpAussehen is null) { return null; }
+        var (modell, farben) = Outfits.Traegt(_fpAussehen);
+        var hex = farben.Count > 0 ? farben[0].Value as string : null;
+        if (modell == "alltag") { hex = FigurAnlageFarben.Kapsel(_fpAussehen).Item1; }
+        if (hex is null) { return null; }
+        return FigurFarbPruefung.Soll(sf.Modell.Koerper, modell, m.ResourceName, Color.FromHtml(hex)) is { } v ? [v.X, v.Y, v.Z] : null;
+    }
+
+    /// <summary>Naechste feste Maskenfarbe (Stufen 0, 64, 128, 191, 255 je Kanal, ohne Schwarz).</summary>
+    private Color NeueKlasse(string art, string netz, int flaeche, string material, string gruppe, float[]? soll, string teil)
+    {
+        int[] st = [0, 64, 128, 191, 255];
+        var i = _fpKlassen.Count + 1;
+        // Reihenfolge so, dass benachbarte Nummern weit auseinander liegen (Kanten mischen nie zu einer anderen Klasse)
+        var (r, g, b) = (st[(i * 2) % 5], st[(i / 5 * 3) % 5], st[(i / 25) % 5]);
+        if (i >= 125) { throw new InvalidOperationException("zu viele Flaechen fuer die Maske"); }
+        _fpKlassen.Add(new FpKlasse(r, g, b, art, netz, flaeche, material, gruppe, soll, teil));
+        return Color.Color8((byte)r, (byte)g, (byte)b);
+    }
+
+    /// <summary>Eine Zeile von aufnahmen.json (was das Bild zeigt, Klassen der Maske, Soll, markierte Stellen im Bild).</summary>
+    private string Zeile(FigurAufnahme a, string name)
+    {
+        var aus = _fpAussehen ?? new PyObjekt();
+        var (oberteil, haut, haar) = FigurAnlageFarben.Kapsel(aus);
+        var sf = _spielfigur!;
+        var sb = new StringBuilder();
+        sb.Append(CultureInfo.InvariantCulture, $" {{\"name\":\"{name}\",\"aufnahme\":\"{a.Name}\",\"zweck\":\"{a.Zweck}\",\"blick\":{a.Blicke[_fpBlick]},\"tun\":\"{a.Tun}\",\"zeit\":{a.Zeit:0.000},\"rahmen\":\"{a.Rahmen}\",\"groesse\":{a.Groesse:0.000}");
+        sb.Append(",\"koerper\":").Append(JsonSerializer.Serialize(sf.Modell.Koerper)).Append(",\"kleidung\":").Append(JsonSerializer.Serialize(sf.Modell.KleidungName));
+        sb.Append(",\"aussehen\":").Append(JsonSerializer.Serialize(aus.ToDictionary(x => x.Key, x => x.Value is PyObjekt p ? (object?)p.ToDictionary(y => y.Key, y => y.Value) : x.Value)));
+        sb.Append(",\"haut\":").Append(JsonSerializer.Serialize(haut)).Append(",\"haar\":").Append(JsonSerializer.Serialize(Haarfarben.Von(aus))).Append(",\"oberteil\":").Append(JsonSerializer.Serialize(oberteil));
+        sb.Append(",\"sichtbar_soll\":").Append(JsonSerializer.Serialize(FigurSoll.Sichtbar(sf.Modell.Koerper, sf.Modell.KleidungName).Order().ToArray()));
+        if (a.Stelle is not null) { sb.Append(",\"stelle\":").Append(JsonSerializer.Serialize(a.Stelle)); }
+        if (a.Punkte is { Length: > 0 })
+        {
+            var sk = sf.Modell.Skelett;
+            var px = a.Punkte.Select(p => sk.GlobalTransform * new Vector3(p[0], p[1], p[2])).Where(w => !_kamera.IsPositionBehind(w))
+                .Select(w => _kamera.UnprojectPosition(w)).Select(q => new[] { MathF.Round(q.X, 1), MathF.Round(q.Y, 1) }).ToArray();
+            sb.Append(",\"punkte_px\":").Append(JsonSerializer.Serialize(px));
+        }
+        sb.Append(",\"klassen\":[");
+        sb.Append(string.Join(",", _fpKlassen.Select(c => JsonSerializer.Serialize(new { farbe = new[] { c.R, c.G, c.B }, art = c.Art, netz = c.Netz, flaeche = c.Flaeche, material = c.Material, gruppe = c.Gruppe, teil = c.Teil, soll = c.Soll }))));
+        sb.Append("]}");
+        return sb.ToString();
+    }
+}
