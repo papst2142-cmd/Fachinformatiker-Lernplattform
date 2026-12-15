@@ -293,6 +293,8 @@ public sealed class FigurBau
                 Melde($"  frisur {frisur} ({datei}) dreiecke {FigurNetz.Dreiecke(ht[i].Item2)} kapuze {FigurNetz.Dreiecke(haar2[i].Mesh)}");
             }
             if (ht.Count != 1) { throw new InvalidOperationException($"Frisur {datei}: {ht.Count} Netze"); }
+            // A 1.65.0 (P12-940 Punkt 4): Normalen des Haars runder (FigurHautTon.HaarNormalen), sonst liegt die Tolle im Schatten
+            if (frisur != "bart") { for (var i = 0; i < alle.Count; i++) { alle[i] = (alle[i].Item1, FigurHautTon.HaarNormalen(alle[i].Item2), alle[i].Item3); } }
             Schreiben(ubcDatei, k, alle, $"frisur_{k}_{frisur}.glb");
             s2.Free();
         }
@@ -2175,6 +2177,12 @@ public sealed class FigurBau
         {
             var f = (float)g / Math.Max(img.GetWidth(), img.GetHeight());
             img.Resize(Math.Max(1, (int)Math.Round(img.GetWidth() * f)), Math.Max(1, (int)Math.Round(img.GetHeight() * f)), Image.Interpolation.Lanczos);
+        }
+        // A 1.65.0 (P12-940 Punkt 4): grobe Helligkeit der Haar-Textur ausgleichen (FigurHautTon.HaarAusgleichen)
+        if (t.ResourceName.StartsWith("T_Hair_", StringComparison.Ordinal) && t.ResourceName.EndsWith("_BaseColor", StringComparison.Ordinal))
+        {
+            img = FigurHautTon.HaarAusgleichen(img);
+            Melde($"  haar ausgeglichen {t.ResourceName}");
         }
         var png = img.SavePngToBuffer();
         // Bildnamen der Quelle; ohne Namen (eigene Alltagskleidung: nur Nummern) nach Material und Art

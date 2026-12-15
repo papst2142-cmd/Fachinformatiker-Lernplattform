@@ -27,6 +27,24 @@ public static class FigurLicht
     /// <summary>Faktor des Lichts auf eine Farbe (wie der Shader): d = Licht auf die Flaeche (0..1), hell = uHell.</summary>
     public static float Faktor(float d, float hell) => Math.Min(Math.Min(1f, Grund + (Schraeg * d)) * hell / Dunkel, 1f);
 
+    /// <summary>
+    /// A 1.65.0 (Weisung P12-932 Fix A, Meldung B2P-45 Ursache 1: helle Haut lief ueber, Rot zuerst am Anschlag, dann Gruen, Blau
+    /// blieb: gelb-weiss): kein Kanal wird mehr einzeln abgeschnitten. Liegt der hellste Kanal ueber <see cref="Knie"/>, wird die
+    /// ganze Farbe so abgesenkt, dass er weich gegen 1 laeuft (Knie + (1 - Knie) * t / (1 + t), t = Ueberstand / (1 - Knie)); der
+    /// Farbton (Verhaeltnis der Kanaele) bleibt, und bis zum 16-fachen Ueberstand erreicht kein Kanal 254/255. Gilt fuer alle
+    /// Figurfarben (Haut, Haar, Kleidung). Darunter bleibt jede Farbe unveraendert.
+    /// </summary>
+    public const float Knie = 0.9f;
+
+    /// <summary>Wie der Shader: Farbe weich unter 1 halten, Farbton bleibt (<see cref="Knie"/>).</summary>
+    public static Vector3 Kappen(Vector3 c)
+    {
+        var m = Math.Max(c.X, Math.Max(c.Y, c.Z));
+        if (m <= Knie) { return c; }
+        var t = (m - Knie) / (1f - Knie);
+        return c * ((Knie + ((1f - Knie) * t / (1f + t))) / m);
+    }
+
     /// <summary>Alte Rechnung bis A 1.64.0 (Gegenprobe der Farbpruefung): (0,48 + 0,52 d) * uHell.</summary>
     public static float FaktorAlt(float d, float hell) => (0.48f + (0.52f * d)) * hell;
 
@@ -66,6 +84,12 @@ public static class FigurLicht
             vec3 licht = normalize(vec3(0.35, 0.85, 0.45));
             float d = max(dot(nn, licht), 0.0);
             vec3 aus = farbe * min(min(1.0, FIGUR_GRUND + FIGUR_SCHRAEG * d) * uHell / FIGUR_DUNKEL, 1.0) * vec3(uTonR, uTonG, uTonB);
+            // A 1.65.0 (P12-932 Fix A): Farbton halten statt Kanal abschneiden (FigurLicht.Kappen)
+            float hoch = max(aus.r, max(aus.g, aus.b));
+            if (hoch > FIGUR_KNIE) {
+                float t = (hoch - FIGUR_KNIE) / (1.0 - FIGUR_KNIE);
+                aus *= (FIGUR_KNIE + (1.0 - FIGUR_KNIE) * t / (1.0 + t)) / hoch;
+            }
             vec3 vomAuge = vWelt - CAMERA_POSITION_WORLD;
             float weit2 = dot(vomAuge, vomAuge);
             if (uDunst > 0.0 && weit2 > uDunstVon * uDunstVon) {
@@ -74,7 +98,7 @@ public static class FigurLicht
             ALBEDO = farbeLinear(aus);
         }
         """.Replace("FIGUR_GRUND", Zahl(Grund), StringComparison.Ordinal).Replace("FIGUR_SCHRAEG", Zahl(Schraeg), StringComparison.Ordinal)
-        .Replace("FIGUR_DUNKEL", Zahl(Dunkel), StringComparison.Ordinal);
+        .Replace("FIGUR_DUNKEL", Zahl(Dunkel), StringComparison.Ordinal).Replace("FIGUR_KNIE", Zahl(Knie), StringComparison.Ordinal);
 
     private static string Zahl(float x) => x.ToString("0.0###", System.Globalization.CultureInfo.InvariantCulture);
 

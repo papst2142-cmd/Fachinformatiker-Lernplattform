@@ -163,7 +163,179 @@ public static class FigurHautTon
             melde?.Invoke($"  hautton durchgang {d + 1}");
             Schritt(bild, netz, teile, ziel, melde);
         }
+        Farbton(bild, netz, teile, ziel, melde);
         return bild;
+    }
+
+    /// <summary>Halbe Breite (Bildpunkte bei 1024) des Feldes, in dem der Farbton gemittelt wird (Fix C).</summary>
+    public const int FarbtonRadius = 24;
+
+    /// <summary>
+    /// A 1.65.0 (Weisung P12-932 Fix C, Meldung B2P-45 Ursache 2: der Handruecken der Frau ist in der Textur gelblicher als die Wange,
+    /// das Gesicht roetlicher als der Median des Kopfes): der Farbton (Gruen/Rot, Blau/Rot) der Haut-Textur wird ortsweise auf den des
+    /// Ziels gebracht. Je Teil (Kopf, Hals, Hand, ...) wird die Textur in einem Feld von etwa <see cref="FarbtonRadius"/> Bildpunkten
+    /// gemittelt (nur Bildpunkte desselben Teils, dreimal ein Kastenfilter = fast Gauss); jeder Bildpunkt wird mit Ziel / Feldmittel
+    /// malgenommen, wobei die Helligkeit des Feldes bleibt. So hat jede Stelle im Mittel den Farbton der gewaehlten Haut, Falten,
+    /// Poren und kleine Zeichnung (Lippen, Naegel) bleiben gegen ihre Umgebung erhalten, die Helligkeit aendert sich nicht.
+    /// </summary>
+    private static void Farbton(Image bild, Mesh netz, string[] teile, Vector3 ziel, Action<string>? melde)
+    {
+        var ar = netz.SurfaceGetArrays(0);
+        var uv = (Vector2[])ar[(int)Mesh.ArrayType.TexUV];
+        var idx = (int[])ar[(int)Mesh.ArrayType.Index];
+        var (w, h) = (bild.GetWidth(), bild.GetHeight());
+        var namen = teile.Distinct().Order(StringComparer.Ordinal).ToList();
+        var teil = new int[w * h];
+        Array.Fill(teil, -1);
+        Rastern(uv, idx, w, h, (p, i0, _, _, _, _, _) => teil[p] = namen.IndexOf(teile[i0]));
+        var d = bild.GetData();
+        var r = Math.Max(2, FarbtonRadius * w / 1024);
+        var zy = Hell(ziel.X, ziel.Y, ziel.Z);
+        var faktor = new float[w * h * 3];
+        var gesetzt = new bool[w * h];
+        // je Teil Feldmittel; Bildpunkte ausserhalb aller Dreiecke (Rand fuer Mipmaps) bekommen das Mittel aller Teile
+        for (var t = -1; t < namen.Count; t++)
+        {
+            var m = new float[w * h];
+            var c = new float[3][];
+            for (var k = 0; k < 3; k++) { c[k] = new float[w * h]; }
+            for (var i = 0; i < w * h; i++)
+            {
+                if (teil[i] < 0 || (t >= 0 && teil[i] != t)) { continue; }
+                m[i] = 1f;
+                for (var k = 0; k < 3; k++) { c[k][i] = d[(i * 4) + k] / 255f; }
+            }
+            foreach (var feld in c.Append(m))
+            {
+                for (var n = 0; n < 3; n++) { Kasten(feld, w, h, r); }
+            }
+            for (var i = 0; i < w * h; i++)
+            {
+                var gehoert = t >= 0 ? teil[i] == t : teil[i] < 0;
+                if (!gehoert || m[i] < 1e-4f) { continue; }
+                var (fr, fg, fb) = (c[0][i] / m[i], c[1][i] / m[i], c[2][i] / m[i]);
+                var y = Hell(fr, fg, fb) / zy;
+                faktor[i * 3] = ziel.X * y / Math.Max(fr, 1e-3f);
+                faktor[(i * 3) + 1] = ziel.Y * y / Math.Max(fg, 1e-3f);
+                faktor[(i * 3) + 2] = ziel.Z * y / Math.Max(fb, 1e-3f);
+                gesetzt[i] = true;
+            }
+        }
+        for (var i = 0; i < w * h; i++)
+        {
+            if (!gesetzt[i]) { continue; }
+            for (var k = 0; k < 3; k++) { d[(i * 4) + k] = (byte)Math.Clamp(Math.Round(d[(i * 4) + k] * faktor[(i * 3) + k]), 0, 255); }
+        }
+        bild.SetData(w, h, false, Image.Format.Rgba8, d);
+        melde?.Invoke(string.Create(CultureInfo.InvariantCulture, $"  hautton farbton ortsweise: radius {r}, ziel {Hex(ziel)}"));
+    }
+
+    private static float Hell(float r, float g, float b) => (0.299f * r) + (0.587f * g) + (0.114f * b);
+
+    /// <summary>Kastenfilter (Summe / Flaeche) in x und y, Rand abgeschnitten.</summary>
+    private static void Kasten(float[] f, int w, int h, int r)
+    {
+        var z = new float[Math.Max(w, h) + 1];
+        var neu = new float[w * h];
+        for (var y = 0; y < h; y++)
+        {
+            for (var x = 0; x < w; x++) { z[x + 1] = z[x] + f[(y * w) + x]; }
+            for (var x = 0; x < w; x++) { neu[(y * w) + x] = (z[Math.Min(w, x + r + 1)] - z[Math.Max(0, x - r)]) / ((2 * r) + 1); }
+        }
+        for (var x = 0; x < w; x++)
+        {
+            for (var y = 0; y < h; y++) { z[y + 1] = z[y] + neu[(y * w) + x]; }
+            for (var y = 0; y < h; y++) { f[(y * w) + x] = (z[Math.Min(h, y + r + 1)] - z[Math.Max(0, y - r)]) / ((2 * r) + 1); }
+        }
+    }
+
+    private static readonly Dictionary<(ulong, int, ulong), Vector3> UvMedianJe = [];
+
+    /// <summary>Feld der Richtungen (Breite x Laenge) und Spielraum (Anteil des Abstands) fuer die aeussere Schicht.</summary>
+    public const int AussenBreite = 24, AussenLaenge = 48;
+    public const float AussenSpiel = 0.03f;
+
+    /// <summary>
+    /// Nur die Dreiecke der aeusseren Schicht (was man von aussen sieht): je Richtung vom Mittelpunkt des Netzes die Dreiecke, deren
+    /// Mitte hoechstens <see cref="AussenSpiel"/> unter dem weitesten Dreieck dieser Richtung liegt. Haar besteht aus Schalen
+    /// uebereinander; die inneren (andere Stellen der Textur, oft dunkler) sieht man nicht und zaehlen fuer die Farbe nicht.
+    /// </summary>
+    public static int[] Aussen(Vector3[] ecken, int[] idx)
+    {
+        if (idx.Length < 3) { return idx; }
+        var a = new Aabb(ecken[idx[0]], Vector3.Zero);
+        foreach (var i in idx) { a = a.Expand(ecken[i]); }
+        var mitte = a.GetCenter();
+        var n = idx.Length / 3;
+        var feld = new int[n];
+        var weit = new float[n];
+        var hoechst = new float[AussenBreite * AussenLaenge];
+        for (var t = 0; t < n; t++)
+        {
+            var c = ((ecken[idx[3 * t]] + ecken[idx[(3 * t) + 1]] + ecken[idx[(3 * t) + 2]]) / 3f) - mitte;
+            var r = c.Length();
+            var br = Math.Clamp((int)((Math.Acos(Math.Clamp(c.Y / Math.Max(r, 1e-6f), -1f, 1f)) / Math.PI) * AussenBreite), 0, AussenBreite - 1);
+            var la = Math.Clamp((int)(((Math.Atan2(c.Z, c.X) / (2 * Math.PI)) + 0.5) * AussenLaenge), 0, AussenLaenge - 1);
+            feld[t] = (br * AussenLaenge) + la;
+            weit[t] = r;
+            hoechst[feld[t]] = Math.Max(hoechst[feld[t]], r);
+        }
+        var aus = new List<int>(idx.Length);
+        for (var t = 0; t < n; t++)
+        {
+            if (weit[t] >= hoechst[feld[t]] * (1f - AussenSpiel)) { aus.AddRange([idx[3 * t], idx[(3 * t) + 1], idx[(3 * t) + 2]]); }
+        }
+        return [.. aus];
+    }
+
+    /// <summary>
+    /// A 1.65.0 (Weisung P12-932 Fix B, P12-940 Punkt 4): Median je Kanal der Bildpunkte der Textur, die eine Flaeche eines Netzes
+    /// wirklich benutzt (ueber ihre UV-Dreiecke). Bezug fuer das Einfaerben von Haut und Haar: die gewaehlte Farbe geteilt durch diesen
+    /// Median ergibt den Faktor (statt des Mittels der ganzen Textur mit leeren und fremden Stellen).
+    /// </summary>
+    public static Vector3 UvMedian(Texture2D tex, Mesh netz, int flaeche)
+    {
+        var key = (netz.GetRid().Id, flaeche, tex.GetRid().Id);
+        lock (UvMedianJe)
+        {
+            if (UvMedianJe.TryGetValue(key, out var m)) { return m; }
+        }
+        var bild = tex.GetImage();
+        if (bild.IsCompressed()) { bild.Decompress(); }
+        bild.Convert(Image.Format.Rgba8);
+        var d = bild.GetData();
+        var (w, h) = (bild.GetWidth(), bild.GetHeight());
+        var ar = netz.SurfaceGetArrays(flaeche);
+        var uv = (Vector2[])ar[(int)Mesh.ArrayType.TexUV];
+        var iv = ar[(int)Mesh.ArrayType.Index];
+        int[] idx = iv.VariantType == Variant.Type.Nil ? [.. Enumerable.Range(0, uv.Length)] : iv.AsInt32Array();
+        // je Bildpunkt gewichtet mit der Flaeche, die er auf der Figur bedeckt (3D-Flaeche des Dreiecks / seine Bildpunkte): eng
+        // gepackte Stellen der Textur (viele Bildpunkte auf wenig Figur) zaehlen so nicht mehr als das, was man sieht
+        var ecken = (Vector3[])ar[(int)Mesh.ArrayType.Vertex];
+        idx = Aussen(ecken, idx);
+        var zahl = new Dictionary<(int, int, int), int>();
+        Rastern(uv, idx, w, h, (_, i0, i1, i2, _, _, _) => zahl[(i0, i1, i2)] = zahl.GetValueOrDefault((i0, i1, i2)) + 1);
+        var hist = new double[3, 256];
+        var summe = 0.0;
+        Rastern(uv, idx, w, h, (p, i0, i1, i2, _, _, _) =>
+        {
+            var g = (double)(ecken[i1] - ecken[i0]).Cross(ecken[i2] - ecken[i0]).Length() / zahl[(i0, i1, i2)];
+            for (var k = 0; k < 3; k++) { hist[k, d[(p * 4) + k]] += g; }
+            summe += g;
+        });
+        var med = Vector3.One * 0.55f;
+        if (summe > 0)
+        {
+            for (var k = 0; k < 3; k++)
+            {
+                var s = 0.0;
+                var v = 0;
+                while (v < 255 && (s += hist[k, v]) < summe / 2) { v++; }
+                med[k] = v / 255f;
+            }
+        }
+        lock (UvMedianJe) { UvMedianJe[key] = med; }
+        return med;
     }
 
     /// <summary>Durchgaenge des Ausgleichs (jeder misst die Teile neu).</summary>
@@ -301,6 +473,100 @@ public static class FigurHautTon
             finally { m.Wurzel.Free(); }
         }
         return string.Join(",\n", zeilen);
+    }
+
+    // ---------- Haar (A 1.65.0, P12-940 Punkt 4: Haarfarbe im Spielbild gleich der gewaehlten Farbe) ----------
+
+    /// <summary>Halbmesser (Bildpunkte bei 1024) des Helligkeitsfelds der Haar-Textur.</summary>
+    public const int HaarRadius = 8;
+
+    /// <summary>
+    /// Gleicht die grobe Helligkeit einer Haar-Textur aus: die Quelle hat ganze Haarstraehnen-Stuecke verschieden hell (Messung
+    /// A 1.65.0: sichtbares Haar Frau kurz 173/255, Mann kurz 130/255, Mittel 145), darum zeigte dieselbe gewaehlte Haarfarbe bei
+    /// der Frau zu hell und beim Mann zu dunkel. Jeder Bildpunkt wird durch das weiche Helligkeitsfeld (Kasten dreimal, Rand
+    /// gewichtet) geteilt und mit dem Median der ganzen Textur malgenommen: feine Straehnen bleiben, alle Stellen sind im Mittel
+    /// gleich hell. Gleicher Faktor fuer R, G und B (Farbton bleibt), Alpha bleibt.
+    /// </summary>
+    public static Image HaarAusgleichen(Image quelle)
+    {
+        var bild = (Image)quelle.Duplicate();
+        if (bild.IsCompressed()) { bild.Decompress(); }
+        bild.Convert(Image.Format.Rgba8);
+        int w = bild.GetWidth(), h = bild.GetHeight();
+        var daten = bild.GetData();
+        var hell = new float[w * h];
+        var eins = new float[w * h];
+        for (var i = 0; i < w * h; i++)
+        {
+            hell[i] = Hell(daten[(4 * i) + 0], daten[(4 * i) + 1], daten[(4 * i) + 2]) / 255f;
+            eins[i] = 1f;
+        }
+        var sortiert = (float[])hell.Clone();
+        Array.Sort(sortiert);
+        var median = sortiert[sortiert.Length / 2];
+        var feld = (float[])hell.Clone();
+        var r = Math.Max(1, HaarRadius * w / 1024);
+        for (var d = 0; d < 3; d++) { Kasten(feld, w, h, r); Kasten(eins, w, h, r); }
+        for (var i = 0; i < w * h; i++)
+        {
+            var f = feld[i] / Math.Max(1e-4f, eins[i]);
+            var faktor = median / Math.Max(0.02f, f);
+            for (var c = 0; c < 3; c++) { daten[(4 * i) + c] = (byte)Math.Clamp((int)Math.Round(daten[(4 * i) + c] * faktor), 0, 255); }
+        }
+        return Image.CreateFromData(w, h, false, Image.Format.Rgba8, daten);
+    }
+
+    /// <summary>Anteil der Richtung von der Kopfmitte in der Normale des Haars (HaarNormalen).</summary>
+    public const float HaarRund = 0.7f;
+
+    /// <summary>Kopfmitte unter dem hoechsten Punkt des Haars (Meter).</summary>
+    public const float HaarMitteUnterOben = 0.11f;
+
+    /// <summary>
+    /// Normalen des Haars runder: die Quelle hat Haarstraehnen-Flaechen, deren Normalen dort, wo man sie sieht (Tolle ueber der
+    /// Stirn Mann kurz), nach unten zeigen (Messung A 1.65.0: (0; -0,38; 0,65)); das Haar lag dann ganz im Schatten (Licht 0,78)
+    /// und zeigte die gewaehlte Farbe zu dunkel. Jede Normale wird zu 70 % (HaarRund) zur Richtung von der Kopfmitte gedreht
+    /// (wie eine Haube, gaengige Weise fuer Haar); die Seite folgt der Vorderseite der Dreiecke (innen bleibt innen). Ecken, Dreiecke, UV und Gewichte bleiben.
+    /// </summary>
+    public static ArrayMesh HaarNormalen(Mesh netz)
+    {
+        var alle = Enumerable.Range(0, netz.GetSurfaceCount()).SelectMany(k => (Vector3[])netz.SurfaceGetArrays(k)[(int)Mesh.ArrayType.Vertex]).ToArray();
+        var box = new Aabb(alle[0], Vector3.Zero);
+        foreach (var p in alle) { box = box.Expand(p); }
+        var mitte = box.GetCenter();
+        mitte.Y = Math.Max(box.Position.Y, box.End.Y - HaarMitteUnterOben);
+        var neu = new ArrayMesh { ResourceName = netz.ResourceName };
+        for (var k = 0; k < netz.GetSurfaceCount(); k++)
+        {
+            var ar = netz.SurfaceGetArrays(k);
+            var v = (Vector3[])ar[(int)Mesh.ArrayType.Vertex];
+            var n = (Vector3[])ar[(int)Mesh.ArrayType.Normal];
+            var idx = (int[])ar[(int)Mesh.ArrayType.Index];
+            // Vorderseite je Ecke aus den Dreiecken (Godot: Vorderseite im Uhrzeigersinn, also -(b-a)x(c-a)); der Shader dreht die
+            // Normale auf der Rueckseite um, darum zeigt die neue Normale zur Kopfmitte hin, wo die Vorderseite nach innen zeigt
+            var vorder = new Vector3[v.Length];
+            for (var t = 0; t + 2 < idx.Length; t += 3)
+            {
+                var g = -(v[idx[t + 1]] - v[idx[t]]).Cross(v[idx[t + 2]] - v[idx[t]]);
+                vorder[idx[t]] += g; vorder[idx[t + 1]] += g; vorder[idx[t + 2]] += g;
+            }
+            var nn = new Vector3[n.Length];
+            for (var i = 0; i < n.Length; i++)
+            {
+                var rund = (v[i] - mitte).Normalized();
+                var seite = (vorder[i].LengthSquared() > 1e-12f ? vorder[i] : n[i]).Dot(rund) >= 0f ? 1f : -1f;
+                // Normale der Quelle auf dieselbe Seite (die Stirn-Kappe hat die Normalen des Haars darueber, teils nach hinten)
+                var alt = n[i].Dot(rund * seite) >= 0f ? n[i] : -n[i];
+                var x = (alt * (1f - HaarRund)) + (rund * (HaarRund * seite));
+                nn[i] = x.LengthSquared() > 1e-8f ? x.Normalized() : alt;
+            }
+            ar[(int)Mesh.ArrayType.Normal] = nn;
+            var st = ar[(int)Mesh.ArrayType.Bones].VariantType == Variant.Type.Nil ? 4 : ((int[])ar[(int)Mesh.ArrayType.Bones]).Length / v.Length;
+            neu.AddSurfaceFromArrays(Mesh.PrimitiveType.Triangles, ar, null, null, FigurNetz.Format(netz, k, st));
+            neu.SurfaceSetMaterial(k, netz.SurfaceGetMaterial(k));
+            if (netz is ArrayMesh am) { neu.SurfaceSetName(k, am.SurfaceGetName(k)); }
+        }
+        return neu;
     }
 
     public static string Hex(Vector3 c) => string.Create(CultureInfo.InvariantCulture,

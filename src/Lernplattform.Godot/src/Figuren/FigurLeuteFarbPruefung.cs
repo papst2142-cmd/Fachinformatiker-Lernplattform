@@ -97,7 +97,7 @@ public static class FigurLeuteFarbPruefung
                 var farbe = new Vector3(f.X, f.Y, f.Z);
                 if (mat.GetShaderParameter("uMitBild").AsSingle() > 0.5f && mat.GetShaderParameter("uBild").As<Texture2D>() is { } tex)
                 {
-                    farbe *= FigurFarbPruefung.Mittel(tex);
+                    farbe *= FigurFarbPruefung.TexturBezug(mat, tex);
                 }
                 d[mat.ResourceName] = farbe;
             }
