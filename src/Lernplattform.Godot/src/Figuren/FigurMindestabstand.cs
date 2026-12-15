@@ -491,8 +491,9 @@ public static class FigurMindestabstand
                     var min = 0;
                     for (var x = 1; x < n; x++) { if (naechste[x].D < naechste[min].D) { min = x; } }
                     Vector3 s;
-                    if (naechste[min].D <= ZubehoerKontakt * ZubehoerKontakt) { s = hv[naechste[min].J].S; }
-                    else if (g.TrefferBeide(q, normalen[i][k][v], ZubehoerSuche, _ => true) is { I: >= 0 } hz)
+                    var hz = g.TrefferBeide(q, normalen[i][k][v], ZubehoerSuche, _ => true);
+                    if (hz.I < 0 && naechste[min].D <= ZubehoerKontakt * ZubehoerKontakt) { s = hv[naechste[min].J].S; }
+                    else if (hz.I >= 0)
                     {
                         var h = g.D[hz.I].Teil;
                         var (kk, ia, ib, ic) = g.Ecken[hz.I];
@@ -566,6 +567,8 @@ public static class FigurMindestabstand
                         if (d < bd) { bd = d; best = j; }
                     }
                     if (best < 0 || bd > ZubehoerKontakt * ZubehoerKontakt) { continue; }
+                    // Kante: nur Ecken ohne Hauptteil-Flaeche entlang ihrer Normale (die anderen misst die Flaechen-Regel unten)
+                    if (g.TrefferBeide(q0, normalen[i][k][v], ZubehoerSuche, t => schicht[t] == schicht[i]).I >= 0) { continue; }
                     kontakte++;
                     var diff = ((nachher[i][k][v] - q0) - (hv[best].N - hv[best].V)).Length();
                     if (diff > kontaktMax)
