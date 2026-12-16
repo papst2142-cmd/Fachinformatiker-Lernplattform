@@ -26,6 +26,18 @@
     <PublishReadyToRunExclude Include="Lernplattform.Engine.dll" />
   </ItemGroup>
 
+  <!-- Weisung L-60 (Lernteil am Mac schneller): Speicherbereinigung auf allen Kernen (Server-GC; .NET 10 schaltet dazu DATAS
+       ein, das Zahl der Bereinigungs-Faeden und Speicher an die Last anpasst). Ursache der langsamen Seitenwechsel und des
+       langsamen Nachladens am Mac waren Pausen der Speicherbereinigung: mit einem Faden kopierte jede Bereinigung der jungen
+       Objekte 30 bis 45 MB Ueberlebende (Oberflaeche, Textzeilen) und hielt das Programm lokal 100 bis 230 ms an, am Mac
+       (3 Kerne, langsamer) bis ueber 1 s. Mit allen Kernen gleiche Arbeit in einem Bruchteil der Zeit; Hintergrund-Bereinigung
+       bleibt an. Gilt nur am PC und Mac (Android hat eine andere Laufzeit). Der Start-Test prueft die Einstellung
+       (AutoMessung.Speicherbereinigung.cs). -->
+  <PropertyGroup>
+    <ServerGarbageCollection>true</ServerGarbageCollection>
+    <ConcurrentGarbageCollection>true</ConcurrentGarbageCollection>
+  </PropertyGroup>
+
   <ItemGroup>
     <PackageReference Include="Avalonia.Desktop" />
     <PackageReference Include="Velopack" />
