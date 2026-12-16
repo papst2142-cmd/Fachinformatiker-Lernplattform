@@ -25,7 +25,20 @@ public sealed class SeitenwechselZeiten
     /// danach (null = keins gemeldet), <see cref="Bild"/> = erstes Bild mit der neuen Seite.
     /// </summary>
     public sealed record Wechsel(double Zeit, string Von, string Nach, bool Erstes, double Bauen, double Ersetzen, double Aufrufe,
-        double Zeige, double? Layout, double Bild, int Gc0, int Gc1, int Gc2, long Bytes, string AlteSeite = "", double GcPause = -1);
+        double Zeige, double? Layout, double Bild, int Gc0, int Gc1, int Gc2, long Bytes, string AlteSeite = "", double GcPause = -1)
+    {
+        /// <summary>
+        /// Weisung L-65 (L-30): Zeitpunkt des ersten Bildtakts nach dem Zeigen (ms ab Beginn, null = nicht gemessen). Zwischen
+        /// ihm und <see cref="Bild"/> liegt ein ganzes Bild: Layout im Takt und das Zeichnen.
+        /// </summary>
+        public double? Takt { get; init; }
+
+        /// <summary>Weisung L-65: Ende des letzten Layouts vor dem Bild (ms ab Beginn, null = keins nach dem ersten Takt).</summary>
+        public double? LayoutLetztes { get; init; }
+
+        /// <summary>Weisung L-65: Elemente der neuen Seite im Fenster, wenn sie neu eingehaengt wurde (sonst -1).</summary>
+        public int Elemente { get; init; } = -1;
+    }
 
     private readonly List<Wechsel> _letzte = [];
     private readonly Dictionary<string, (Wechsel? Erstes, Wechsel? Langsamster, int Anzahl, double Summe)> _jeSeite =
@@ -76,8 +89,18 @@ public sealed class SeitenwechselZeiten
         var layout = w.Layout is { } l && l >= w.Zeige ? " + Layout " + Ms(l - w.Zeige) : "";
         var bisBild = w.Bild - (w.Layout is { } l2 && l2 >= w.Zeige ? l2 : w.Zeige);
         var alt = w.AlteSeite.Length > 0 ? " (alte Seite " + w.AlteSeite + ")" : "";
+        // Weisung L-65 (L-30): "bis Bild" aufgeteilt in Warten auf den ersten Bildtakt, Layout in diesem Takt und Zeichnen
+        var takt = "";
+        // (ab Ende des Zeigens; die drei Teile ergeben zusammen Layout + bis Bild)
+        if (w.Takt is { } t && t >= w.Zeige && t <= w.Bild)
+        {
+            var layoutEnde = w.LayoutLetztes is { } le && le >= t && le <= w.Bild ? le : t;
+            takt = string.Create(CultureInfo.InvariantCulture,
+                $" (ab Zeigen: Takt {Ms(t - w.Zeige)}, Layout im Takt {Ms(layoutEnde - t)}, Zeichnen {Ms(w.Bild - layoutEnde)})");
+        }
+        var elemente = w.Elemente >= 0 ? string.Create(CultureInfo.InvariantCulture, $", eingehaengt {w.Elemente} Elemente") : "";
         return string.Create(CultureInfo.InvariantCulture,
-            $"Bauen {Ms(w.Bauen)} + Ersetzen {Ms(w.Ersetzen - w.Bauen)}{alt} + Aufrufe {Ms(w.Aufrufe - w.Ersetzen)} + Rest {Ms(rest)}{layout} + bis Bild {Ms(bisBild)}; GC {w.Gc0}/{w.Gc1}/{w.Gc2}, {w.Bytes / 1024} KB{(w.GcPause >= 0 ? ", Pause " + Ms(w.GcPause) + " ms" : "")}");
+            $"Bauen {Ms(w.Bauen)} + Ersetzen {Ms(w.Ersetzen - w.Bauen)}{alt}{elemente} + Aufrufe {Ms(w.Aufrufe - w.Ersetzen)} + Rest {Ms(rest)}{layout} + bis Bild {Ms(bisBild)}{takt}; GC {w.Gc0}/{w.Gc1}/{w.Gc2}, {w.Bytes / 1024} KB{(w.GcPause >= 0 ? ", Pause " + Ms(w.GcPause) + " ms" : "")}");
     }
 
     /// <summary>Eine Zeile je Zielseite: erstes Oeffnen und langsamster Wechsel zur schon gebauten Seite (Start-Test).</summary>

@@ -27,6 +27,9 @@ internal static class SeitenwechselMessung
         public double Bauen, Ersetzen, Aufrufe, Zeige;
         public double? Layout;
         public Layoutable? Ziel;
+        // Weisung L-65 (L-30): erster Bildtakt, letztes Layout davor und neu eingehaengte Seite (nur Messung)
+        public double? Takt, LayoutLetztes;
+        public Avalonia.Visual? Seite;
     }
 
     private static readonly SeitenwechselZeiten Zeiten = new();
@@ -63,7 +66,8 @@ internal static class SeitenwechselMessung
     /// Nach dem Zeigen: Teilschritte aus <c>MainView.Zeige</c> (ms ab dessen Beginn) uebernehmen, dann auf Layout und
     /// erstes Bild warten.
     /// </summary>
-    internal static void Gezeigt(TopLevel? top, Layoutable ansicht, IReadOnlyList<(string Name, double Ms)> schritte)
+    internal static void Gezeigt(TopLevel? top, Layoutable ansicht, IReadOnlyList<(string Name, double Ms)> schritte,
+        Avalonia.Visual? seite = null)
     {
         if (_laufend is not { } w)
         {
@@ -83,23 +87,39 @@ internal static class SeitenwechselMessung
             return;
         }
         w.Ziel = ansicht;
+        w.Seite = seite;
         ansicht.LayoutUpdated += BeiLayout;
-        top.RequestAnimationFrame(_ => top.RequestAnimationFrame(_ =>
+        top.RequestAnimationFrame(_ =>
         {
             if (ReferenceEquals(_laufend, w))
             {
-                Ende(w, Ms(w.Ab));
+                w.Takt = Ms(w.Ab);
             }
-        }));
+            top.RequestAnimationFrame(_ =>
+            {
+                if (ReferenceEquals(_laufend, w))
+                {
+                    Ende(w, Ms(w.Ab));
+                }
+            });
+        });
     }
 
     private static void BeiLayout(object? sender, EventArgs e)
     {
-        if (_laufend is { Layout: null } w)
+        // Weisung L-65: bis zum Bild angemeldet bleiben; das erste Layout bleibt "Layout", jedes nach dem ersten Bildtakt
+        // zaehlt als "Layout im Takt"
+        if (_laufend is not { } w)
         {
-            w.Layout = Ms(w.Ab);
+            Abmelden();
+            return;
         }
-        Abmelden();
+        var jetzt = Ms(w.Ab);
+        w.Layout ??= jetzt;
+        if (w.Takt is not null)
+        {
+            w.LayoutLetztes = jetzt;
+        }
     }
 
     private static void Abmelden()
@@ -119,10 +139,18 @@ internal static class SeitenwechselMessung
             w.Ziel = null;
         }
         _laufend = null;
+        // Weisung L-65: wurde die Seite neu ins Fenster gehaengt (Ersetzen mindestens 20 ms), ihre Elemente zaehlen (nach dem Bild)
+        var elemente = !w.Erstes && w.Seite is { } seite && w.Ersetzen - w.Bauen >= 20
+            ? Views.SichtbarerBaum.Nachfahren(seite).Count()
+            : -1;
+        w.Seite = null;
         Zeiten.Neu(new SeitenwechselZeiten.Wechsel(Stopwatch.GetElapsedTime(Start).TotalSeconds, w.Von, w.Nach, w.Erstes,
             w.Bauen, w.Ersetzen, w.Aufrufe, w.Zeige, w.Layout, bild,
             GC.CollectionCount(0) - w.Gc0, GC.CollectionCount(1) - w.Gc1, GC.CollectionCount(2) - w.Gc2,
-            GC.GetAllocatedBytesForCurrentThread() - w.Bytes, w.Alt, (GC.GetTotalPauseDuration() - w.Pause).TotalMilliseconds));
+            GC.GetAllocatedBytesForCurrentThread() - w.Bytes, w.Alt, (GC.GetTotalPauseDuration() - w.Pause).TotalMilliseconds)
+        {
+            Takt = w.Takt, LayoutLetztes = w.LayoutLetztes, Elemente = elemente,
+        });
         if (Zeiten.Kopf.Length == 0)
         {
             Zeiten.Kopf = string.Create(CultureInfo.InvariantCulture, $"{Environment.ProcessorCount} Kerne");
