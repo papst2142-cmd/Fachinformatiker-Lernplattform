@@ -151,7 +151,7 @@ public sealed partial class Tafel
     private Control EinzelteileKarte(Spielstand stand)
     {
         var koerper = Outfits.Koerper(stand);
-        var zeilen = new List<Control?> { T(Kleidungsteile.KaufHinweis, 12, "muted") };
+        var zeilen = new List<Control?>();
         foreach (var (stelle, stelleName) in Kleidungsteile.Stellen)
         {
             zeilen.Add(Label(stelleName));
@@ -170,7 +170,7 @@ public sealed partial class Tafel
                 }, "ghost", 36)), "card_alt", "border", innen: new Thickness(12, 8)));
             }
         }
-        return Karte(Kleidungsteile.KaufUeberschrift, zeilen, "pink", Outfits.FuerDieFigur);
+        return Karte(Kleidungsteile.KaufUeberschrift, zeilen, "pink", Kleidungsteile.KaufHinweis);
     }
 
     /// <summary>
@@ -217,7 +217,7 @@ public sealed partial class Tafel
         }
         var frei = grund.Length == 0 && stand.Geld >= Kleidungsteile.Preis(koerper, m.Id, stelle);
         zeilen.Add(Reihe(Knopf(Outfits.KnopfKaufen, () => TeilKaufen(m, stelle), "primary", 46, frei), Knopf(Outfits.KnopfZurueck, () => { _teilModell = null; Neu(); }, "ghost")));
-        return Karte($"{Kleidungsteile.Name(koerper, m.Id, stelle)} ({m.Name})", zeilen, "pink", Outfits.FuerDieFigur);
+        return Karte($"{Kleidungsteile.Name(koerper, m.Id, stelle)} ({m.Name})", zeilen, "pink", Kleidungsteile.KaufHinweis);
     }
 
     private void TeilKaufen(Outfits.Modell m, string stelle)
