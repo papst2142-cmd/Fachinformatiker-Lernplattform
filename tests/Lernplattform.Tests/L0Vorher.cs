@@ -149,11 +149,18 @@ internal static class L0Vorher
     }
 
     /// <summary>Stelle eines Eintrags heute aus seiner Stelle vor L0 (null: geloescht).</summary>
-    public static int? StelleHeute(string datei, int stelleVorher)
-    {
-        var weg = LerninhalteTests.GeloeschtListe().Where(g => g.Datei == datei).Select(g => g.Stelle).ToList();
-        return weg.Contains(stelleVorher) ? null : stelleVorher - weg.Count(w => w < stelleVorher);
-    }
+    public static int? StelleHeute(string datei, int stelleVorher) => StelleHeute(GeloeschteStellen(datei), stelleVorher);
+
+    /// <summary>Stellen vor L0 der geloeschten Eintraege einer Datei (aus der Loeschliste).</summary>
+    public static IReadOnlyList<int> GeloeschteStellen(string datei) =>
+        [.. LerninhalteTests.GeloeschtListe().Where(g => g.Datei == datei).Select(g => g.Stelle)];
+
+    /// <summary>
+    /// Wie <see cref="StelleHeute(string, int)"/> mit einmal gelesener Loeschliste (SL 591, Weisung L-63 M1: die Gegenprobe der
+    /// Verneinungs-Pruefung las sie vorher fuer jeden Eintrag neu).
+    /// </summary>
+    public static int? StelleHeute(IReadOnlyList<int> weg, int stelleVorher) =>
+        weg.Contains(stelleVorher) ? null : stelleVorher - weg.Count(w => w < stelleVorher);
 
     private static string Sha(byte[] daten) => Convert.ToHexStringLower(SHA256.HashData(daten));
 }

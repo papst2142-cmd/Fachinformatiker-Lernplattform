@@ -39,6 +39,10 @@
 #   Werkzeug-Release (stadtbau_release.yml, Listen soll und soll_werkzeug) zaehlt sie voll. Jobzahlen: voll 23
 #   (Lernplattform 18 + Werkzeug 5, seit A 1.63.0), ohne-mac 16 (11 + 5), werkzeug 6 (sollwerte + 5 Werkzeug-Jobs), schnell 4 (3 + 1);
 #   dazu immer der Hinweis-Job.
+# Stand Weisungen L-63/L-64 (16.12.2026): Windows "Lernteil und Spiel" als zwei Jobs (Lernteil | Spiel, gleiche Schritte);
+#   tests (macos-15-intel, Metal) nur im vollen Lauf vor einem Release (Eingabe vor_release). Jobzahlen: voll 23 (Lernplattform
+#   18 + Werkzeug 5), voll vor Release 24 (Lernplattform 19 = Liste soll in release.yml), ohne-mac 17 (12 + 5), werkzeug 6,
+#   schnell 4. Merge-Tor (tor_gleich.py): voller Lauf 18/18 oder 19/19; Release (lauf_waehlen.py): nur 19/19.
 # Am Ende jedes Laufs sagt der Hinweis-Job "urteil (GitHub oder echt)" (immer gruen, zaehlt nicht mit), ob ein Rot nur
 #   von GitHub kommt; dann nur die roten Jobs neu starten (werkzeuge/starttest/urteil_github.py).
 # NuGet-Zwischenspeicher (actions/cache fuer ~/.nuget/packages) gemessen in Meldung P12-87: kein Gewinn (Laden so langsam
@@ -56,10 +60,17 @@ on:
   workflow_dispatch:
     inputs:
       stufe:
-        description: "Stufe: voll (alle 23 Jobs), ohne-mac (16 Jobs, Waechter ohne_mac.py), schnell oder werkzeug (nur Werkzeug, 6 Jobs)"
+        description: "Stufe: voll (23 Jobs, mit vor_release 24), ohne-mac (17 Jobs, Waechter ohne_mac.py), schnell oder werkzeug (nur Werkzeug, 6 Jobs)"
         type: choice
         options: [voll, ohne-mac, schnell, werkzeug]
         default: voll
+      # Weisung L-64 (Nico 16.12.2026 14:15 MEZ, "Nur vor Releases"): die Messung tests (macos-15-intel, Metal) laeuft nur im
+      #   vollen Lauf direkt vor einem Lernplattform-Release; release.yml verlangt sie (Liste soll), ein Lauf ohne sie reicht
+      #   dort nicht (urteil.py selbsttest, Gegenprobe). Fuer das Merge-Tor (tor_gleich.py) reicht der volle Lauf ohne sie.
+      vor_release:
+        description: "Lauf direkt vor einem Lernplattform-Release (nur mit Stufe voll): mit Messung tests (macos-15-intel, Metal)"
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -77,6 +88,8 @@ env:
   # Phase 8 W8 (Teilplan P8-15 4): Pruefstand stumm, der stille Tondienst zaehlt nur die Anlaesse
   LERNPLATTFORM_TON: "aus"
   # Weisung P12-20: Stufe dieses Laufs fuer Schritte (voll, werkzeug oder schnell; Jobs pruefen sie in ihrem if selbst)
+  # Weisung L-64: ja = voller Lauf vor einem Release (mit Intel-Mac Metal); der Hinweis-Job erwartet dann auch diesen Job
+  CI_VOR_RELEASE: ${{ github.event_name == 'workflow_dispatch' && inputs.stufe == 'voll' && inputs.vor_release && 'ja' || 'nein' }}
   CI_STUFE: ${{ ((github.event_name == 'workflow_dispatch' && inputs.stufe == 'voll') || (github.event_name == 'pull_request' && contains(github.event.pull_request.labels.*.name, 'voll'))) && 'voll' || (((github.event_name == 'workflow_dispatch' && inputs.stufe == 'ohne-mac') || (github.event_name == 'pull_request' && contains(github.event.pull_request.labels.*.name, 'ohne-mac') && !contains(github.event.pull_request.labels.*.name, 'voll'))) && 'ohne-mac' || (((github.event_name == 'workflow_dispatch' && inputs.stufe == 'werkzeug') || (github.event_name == 'pull_request' && contains(github.event.pull_request.labels.*.name, 'werkzeug') && !contains(github.event.pull_request.labels.*.name, 'voll') && !contains(github.event.pull_request.labels.*.name, 'ohne-mac'))) && 'werkzeug' || 'schnell')) }}
 
 jobs:
@@ -215,7 +228,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        include: ${{ fromJSON(((github.event_name == 'workflow_dispatch' && inputs.stufe == 'voll') || (github.event_name == 'pull_request' && contains(github.event.pull_request.labels.*.name, 'voll'))) && '[{"os":"ubuntu-latest","teil":"Einzeltests","kurz":"einzel","einzel":true},{"os":"ubuntu-latest","teil":"Lernteil und Spiel","kurz":"lernen-spiel","lernen":true,"spiel":true},{"os":"windows-latest","teil":"Einzeltests","kurz":"einzel","einzel":true},{"os":"windows-latest","teil":"Lernteil und Spiel","kurz":"lernen-spiel","lernen":true,"spiel":true},{"os":"windows-latest","teil":"Layout 100","kurz":"layout100","layout100":true},{"os":"windows-latest","teil":"Layout 150","kurz":"layout150","layout150":true},{"os":"macos-15","teil":"Einzeltests und Lernteil","kurz":"einzel-lernen","einzel":true,"lernen":true},{"os":"macos-15-intel","teil":"Einzeltests","kurz":"einzel","einzel":true},{"os":"macos-15-intel","teil":"Lernteil","kurz":"lernen","lernen":true}]' || (((github.event_name == 'workflow_dispatch' && inputs.stufe == 'ohne-mac') || (github.event_name == 'pull_request' && contains(github.event.pull_request.labels.*.name, 'ohne-mac') && !contains(github.event.pull_request.labels.*.name, 'voll'))) && '[{"os":"ubuntu-latest","teil":"Einzeltests","kurz":"einzel","einzel":true},{"os":"ubuntu-latest","teil":"Lernteil und Spiel","kurz":"lernen-spiel","lernen":true,"spiel":true},{"os":"windows-latest","teil":"Einzeltests","kurz":"einzel","einzel":true},{"os":"windows-latest","teil":"Lernteil und Spiel","kurz":"lernen-spiel","lernen":true,"spiel":true},{"os":"windows-latest","teil":"Layout 100","kurz":"layout100","layout100":true},{"os":"windows-latest","teil":"Layout 150","kurz":"layout150","layout150":true}]' || '[{"os":"ubuntu-latest","teil":"Einzeltests","kurz":"einzel","einzel":true},{"os":"ubuntu-latest","teil":"Lernteil und Spiel","kurz":"lernen-spiel","lernen":true,"spiel":true}]')) }}
+        include: ${{ fromJSON(((github.event_name == 'workflow_dispatch' && inputs.stufe == 'voll') || (github.event_name == 'pull_request' && contains(github.event.pull_request.labels.*.name, 'voll'))) && '[{"os":"ubuntu-latest","teil":"Einzeltests","kurz":"einzel","einzel":true},{"os":"ubuntu-latest","teil":"Lernteil und Spiel","kurz":"lernen-spiel","lernen":true,"spiel":true},{"os":"windows-latest","teil":"Einzeltests","kurz":"einzel","einzel":true},{"os":"windows-latest","teil":"Lernteil","kurz":"lernen","lernen":true},{"os":"windows-latest","teil":"Spiel","kurz":"spiel","spiel":true},{"os":"windows-latest","teil":"Layout 100","kurz":"layout100","layout100":true},{"os":"windows-latest","teil":"Layout 150","kurz":"layout150","layout150":true},{"os":"macos-15","teil":"Einzeltests und Lernteil","kurz":"einzel-lernen","einzel":true,"lernen":true},{"os":"macos-15-intel","teil":"Einzeltests","kurz":"einzel","einzel":true},{"os":"macos-15-intel","teil":"Lernteil","kurz":"lernen","lernen":true}]' || (((github.event_name == 'workflow_dispatch' && inputs.stufe == 'ohne-mac') || (github.event_name == 'pull_request' && contains(github.event.pull_request.labels.*.name, 'ohne-mac') && !contains(github.event.pull_request.labels.*.name, 'voll'))) && '[{"os":"ubuntu-latest","teil":"Einzeltests","kurz":"einzel","einzel":true},{"os":"ubuntu-latest","teil":"Lernteil und Spiel","kurz":"lernen-spiel","lernen":true,"spiel":true},{"os":"windows-latest","teil":"Einzeltests","kurz":"einzel","einzel":true},{"os":"windows-latest","teil":"Lernteil","kurz":"lernen","lernen":true},{"os":"windows-latest","teil":"Spiel","kurz":"spiel","spiel":true},{"os":"windows-latest","teil":"Layout 100","kurz":"layout100","layout100":true},{"os":"windows-latest","teil":"Layout 150","kurz":"layout150","layout150":true}]' || '[{"os":"ubuntu-latest","teil":"Einzeltests","kurz":"einzel","einzel":true},{"os":"ubuntu-latest","teil":"Lernteil und Spiel","kurz":"lernen-spiel","lernen":true,"spiel":true}]')) }}
     runs-on: ${{ matrix.os }}
     # Phase 11 FW10: Name der Messdateien und des Artefakts messung-<OS>-<Teil>-<Versuch>. runner.os ist auf
     # beiden Macs "macOS"; der Intel-Mac heisst darum "macOS-intel" (sonst gleicher Artefaktname).
@@ -591,7 +604,8 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        include: ${{ fromJSON('[{"os":"macos-15","teil":"Metal","kurz":"metal","metal":true},{"os":"macos-15-intel","teil":"Metal","kurz":"metal","metal":true}]') }}
+        # Weisung L-64: Intel-Mac Metal nur im Lauf vor einem Release (Eingabe vor_release); erste Liste = vor Release, zweite = sonst
+        include: ${{ fromJSON(github.event_name == 'workflow_dispatch' && inputs.vor_release && '[{"os":"macos-15","teil":"Metal","kurz":"metal","metal":true},{"os":"macos-15-intel","teil":"Metal","kurz":"metal","metal":true}]' || '[{"os":"macos-15","teil":"Metal","kurz":"metal","metal":true}]') }}
     runs-on: ${{ matrix.os }}
     env: *test_env
     steps: *test_schritte

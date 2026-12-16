@@ -34,6 +34,9 @@ import re
 import subprocess
 
 HILFSJOB = "urteil (GitHub oder echt)"
+# Weisung L-64 (Nico 16.12.2026 14:15 MEZ, "Nur vor Releases"): diese Jobs laufen nur im vollen Lauf direkt vor einem Release
+# (ci.yml Eingabe vor_release, Umgebung CI_VOR_RELEASE=ja); release.yml verlangt sie, das Merge-Tor nicht
+NUR_VOR_RELEASE = ["tests (macos-15-intel, Metal)"]
 ZEIT = re.compile(r"^\ufeff?(\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d)(?:\.\d+)?Z ?")
 FARBE = re.compile(r"\x1b\[[0-9;]*m")
 BELEG = re.compile(
@@ -198,13 +201,14 @@ def urteilen(jobs, logs, erwartet):
 
 
 def erwartete_jobs(stufe, soll_liste, release=".github/workflows/release.yml",
-                   werkzeug_release=".github/workflows/stadtbau_release.yml"):
+                   werkzeug_release=".github/workflows/stadtbau_release.yml", vor_release=False):
     """Namen der Jobs je Stufe aus den Listen der Release-Workflows (eine Quelle mit dem Merge-Tor). Seit Weisung P12-835 A
     ist der volle Lauf die Liste soll aus stadtbau_release.yml (Lernplattform plus Werkzeug-Jobs); release.yml nennt die
     Werkzeug-Jobs nicht mehr, sie laufen aber in jedem vollen Lauf und fehlen sonst unbemerkt."""
     voll = soll_liste(werkzeug_release) or []
     if stufe == "voll":
-        return voll
+        # Weisung L-64: ohne vor_release fehlt die Intel-Metal-Messung mit Absicht (kein "nicht angelegt")
+        return voll if vor_release else [n for n in voll if n not in NUR_VOR_RELEASE]
     if stufe == "ohne-mac":
         return [n for n in voll if "macos" not in n and "osx" not in n]
     if stufe == "werkzeug":
@@ -345,7 +349,8 @@ def aus_github(soll_liste):
         for j in jobs:
             if j.get("name") != HILFSJOB and j.get("conclusion") not in ("success", "skipped"):
                 logs[j["id"]] = protokoll(repo, j["id"], hinweise)
-        ergebnis, zeilen = urteilen(jobs, logs, erwartete_jobs(stufe, soll_liste))
+        ergebnis, zeilen = urteilen(jobs, logs, erwartete_jobs(stufe, soll_liste,
+                                                         vor_release=os.environ.get("CI_VOR_RELEASE") == "ja"))
         zeilen += hinweise
     except Exception as e:  # nie rot, aber sichtbar
         zeilen = ["URTEIL GITHUB: unklar (%s: %s), wie echt rot behandeln" % (type(e).__name__, e)]

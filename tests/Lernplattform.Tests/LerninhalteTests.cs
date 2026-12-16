@@ -747,10 +747,11 @@ public class LerninhalteTests
         foreach (var (art, liste, basis) in new[] { ("karteikarten", sicht.Karteikarten, alle.Bisher.Karteikarten.Count),
                      ("quizfragen", sicht.Quizfragen, alle.Bisher.Quizfragen.Count) })
         {
+            var weg = vorL0 ? L0Vorher.GeloeschteStellen(art) : [];
             foreach (var e in liste)
             {
                 var (quelle, stelle) = QuelleUndStelle(art, e.Nummer, basis);
-                var heute = vorL0 && quelle.StartsWith("lernen/", StringComparison.Ordinal) ? L0Vorher.StelleHeute(art, stelle) ?? -1 : stelle;
+                var heute = vorL0 && quelle.StartsWith("lernen/", StringComparison.Ordinal) ? L0Vorher.StelleHeute(weg, stelle) ?? -1 : stelle;
                 foreach (var o in e.Optionen.Where(o => Verneinung.IsMatch(o)))
                 {
                     if (!VerneinungLogik.Contains((quelle, heute, o)))
