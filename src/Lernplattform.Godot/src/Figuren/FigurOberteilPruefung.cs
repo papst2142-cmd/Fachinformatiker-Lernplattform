@@ -27,7 +27,11 @@ public static class FigurOberteilPruefung
     public static readonly float[] Winkel = [0f, -40f, 40f, 180f];
 
     /// <summary>InnenDurch: Unterteil im ersten Treffer, und knapp dahinter (DurchTiefe) liegt ein anderer Stoff: es liegt vor dem Oberteil.</summary>
-    public enum Zeichen : byte { Nichts, Haut, Innen, Stoff, Radler, InnenDurch }
+    /// <summary>Krawatte nur waehrend des Rasters (A 1.65.0 Teil 6, P12-939 Punkt 1 "Krawatte am Aermel"): liegt knapp hinter ihr Sakko
+    /// oder Revers, sticht sie durch (InnenDurch), sonst zaehlt sie als Stoff.</summary>
+    public enum Zeichen : byte { Nichts, Haut, Innen, Stoff, Radler, InnenDurch, Krawatte }
+
+    public static bool IstKrawatte(string material) => material.Contains("KW_krawatte_", StringComparison.Ordinal);
 
     /// <summary>
     /// So weit (m) hinter einem Treffer auf das Unterteil wird nach anderem Stoff gesucht. Fund 14.12. (Anzug schraeg 40 Grad, Hosenanzug
@@ -56,7 +60,7 @@ public static class FigurOberteilPruefung
             for (var k = 0; k < hs.Count; k++)
             {
                 var mat = mi.GetActiveMaterial(Math.Min(k, mi.Mesh.GetSurfaceCount() - 1))?.ResourceName ?? "";
-                var z = !istStoff ? Zeichen.Haut : FigurBau.IstInnen(mat) ? Zeichen.Innen : FigurBau.IstRadler(mat) ? Zeichen.Radler : Zeichen.Stoff;
+                var z = !istStoff ? Zeichen.Haut : FigurBau.IstInnen(mat) ? Zeichen.Innen : FigurBau.IstRadler(mat) ? Zeichen.Radler : IstKrawatte(mat) ? Zeichen.Krawatte : Zeichen.Stoff;
                 var idx = hs[k].Idx;
                 if (z == Zeichen.Haut && hautNur is not null)
                 {
@@ -118,14 +122,16 @@ public static class FigurOberteilPruefung
                         var t = Treffer(start, -vorn, a, b, c);
                         if (t < best) { best = t; z = tz; }
                     }
-                    if (z == Zeichen.Innen)
+                    if (z is Zeichen.Innen or Zeichen.Krawatte)
                     {
+                        var krawatte = z == Zeichen.Krawatte;
                         foreach (var (tz, a, b, c) in liste)
                         {
-                            if (tz != Zeichen.Stoff) { continue; }
+                            if (tz != Zeichen.Stoff && (krawatte || tz != Zeichen.Krawatte)) { continue; }
                             var t = Treffer(start, -vorn, a, b, c);
                             if (t > best && t <= best + (DurchTiefe * s)) { z = Zeichen.InnenDurch; break; }
                         }
+                        if (z == Zeichen.Krawatte) { z = Zeichen.Stoff; }
                     }
                     bild[y, x] = z;
                 }

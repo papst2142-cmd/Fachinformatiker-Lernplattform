@@ -200,6 +200,15 @@ public sealed class FigurBau
             }
             NahtMelden(naht, outfit, k, kleidung, "gesaess");
             if (FigurKnoechelPruefung.LangeHose(k, kleidung)) { HoseBisSchuh(outfit, kleidung); NahtMelden(naht, outfit, k, kleidung, "hose-bis-schuh"); }
+            if (FigurRock.Runden > 0)
+            {
+                // A 1.65.0 Teil 6: Rock-Gewichte gemittelt, damit der Rock beim Joggen nicht wie eine Kiste abknickt (FigurRock)
+                foreach (var rm in outfit.Where(x => FigurRock.IstRock(x.Name.ToString())))
+                {
+                    Melde($"  rock gewichte {k} {kleidung} {rm.Name}: ecken {FigurRock.Glaetten(sk, rm, FigurRock.Runden)} (runden {FigurRock.Runden})");
+                }
+                NahtMelden(naht, outfit, k, kleidung, "rock");
+            }
             SaumGlaetten(outfit, kleidung);
             NahtMelden(naht, outfit, k, kleidung, "saum");
             // A 1.65.0 Kleidungs-Anpasser Baustein 1b: Mindestabstand a (3/5/8 mm, Nico P12-939); B2VMINDEST=aus nur fuer Vergleichsbilder
@@ -518,7 +527,6 @@ public sealed class FigurBau
     /// fremde Farbe 24 -> 6 Bilder; B2VOBERGEW=0 schaltet es fuer Vergleiche ab).</summary>
     public static readonly bool ObenGewichteVomKoerper = System.Environment.GetEnvironmentVariable("B2VOBERGEW") != "0";
     /// <summary>Runden des Gewichte-Mittels entlang jedes Saums (0 = nur bewegte Ecken, Stand A 1.64.0; seit A 1.65.0 Teil 5 vorgegeben 2: Saum gruen bei Mann Alltag, Jacke, Peasant beide).</summary>
-    /// <summary>Runden des Gewichte-Mittels entlang jedes Saums (0 = nur bewegte Ecken, Stand A 1.64.0).</summary>
     public static readonly int SaumGewichtRunden = int.TryParse(System.Environment.GetEnvironmentVariable("B2VSAUMGEW"), out var sgr) ? sgr : 2;
 
     private static (long, long, long) RandSchluessel(Vector3 q) => ((long)Math.Round(q.X * 1e5), (long)Math.Round(q.Y * 1e5), (long)Math.Round(q.Z * 1e5));
