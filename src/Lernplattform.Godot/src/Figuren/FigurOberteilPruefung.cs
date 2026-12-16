@@ -48,7 +48,7 @@ public static class FigurOberteilPruefung
     /// Raster von vorn, schraeg und hinten um einen Knochen. hautNur: nur Haut-Dreiecke, deren erste Ecke am staerksten an einem
     /// Knochen haengt, dessen Name einen dieser Teile enthaelt (Knoechel: nur Bein und Fuss, nicht die Hand beim Hocken).
     /// </summary>
-    public static List<Zeichen[,]> Raster(FigurModell m, Animation anim, double zeit, string knochen = "spine_03", float unten = Unten, float oben = Oben, float breite = Breite, string[]? hautNur = null)
+    public static List<Zeichen[,]> Raster(FigurModell m, Animation anim, double zeit, string knochen = "spine_03", float unten = Unten, float oben = Oben, float breite = Breite, string[]? hautNur = null, bool strumpfAlsHaut = false)
     {
         var sk = m.Skelett;
         FigurHaltung.Setzen(sk, anim, zeit);
@@ -60,7 +60,8 @@ public static class FigurOberteilPruefung
             for (var k = 0; k < hs.Count; k++)
             {
                 var mat = mi.GetActiveMaterial(Math.Min(k, mi.Mesh.GetSurfaceCount() - 1))?.ResourceName ?? "";
-                var z = !istStoff ? Zeichen.Haut : FigurBau.IstInnen(mat) ? Zeichen.Innen : FigurBau.IstRadler(mat) ? Zeichen.Radler : IstKrawatte(mat) ? Zeichen.Krawatte : Zeichen.Stoff;
+                // A 1.65.0 (P12-945): Strumpf (Teilflaeche des Haut-Netzes) ist Stoff; strumpfAlsHaut nur fuer die Gegenprobe "Strumpf aus"
+                var z = !istStoff ? (FigurStrumpf.IstStrumpf(mat) && !strumpfAlsHaut ? Zeichen.Stoff : Zeichen.Haut) : FigurBau.IstInnen(mat) ? Zeichen.Innen : FigurBau.IstRadler(mat) ? Zeichen.Radler : IstKrawatte(mat) ? Zeichen.Krawatte : Zeichen.Stoff;
                 var idx = hs[k].Idx;
                 if (z == Zeichen.Haut && hautNur is not null)
                 {

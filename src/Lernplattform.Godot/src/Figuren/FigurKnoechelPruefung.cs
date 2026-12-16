@@ -3,6 +3,8 @@
 // Anfang und in der Mitte, je Fuss ein Raster (4 mm) um den Fussknochen von vorn, schraeg und hinten (FigurOberteilPruefung.Raster):
 // kein Strahl trifft dort Haut von Unterschenkel oder Fuss (die Hose reicht bis in den Schuh). Gegenprobe: ein Fleck Haut 3 x 3 Strahlen in das Raster gesetzt
 // wird gezaehlt.
+// A 1.65.0 (Weisung P12-945 Frage 1 = a): Frau Hosenanzug und Frau Jacke tragen einen Strumpf (FigurStrumpf, zaehlt als Stoff);
+// Gegenprobe "Strumpf aus": dieselben Bilder mit dem Strumpf als Haut sind rot (sonst Pruefung blind).
 using System;
 using System.Collections.Generic;
 using System.Globalization;
@@ -68,9 +70,31 @@ public static class FigurKnoechelPruefung
                             }
                         }
                     }
+                    // A 1.65.0 (P12-945 Frage 1 = a): Gegenprobe "Strumpf aus": dieselben Bilder mit dem Strumpf als Haut muessen rot sein
+                    var strumpfRot = -1;
+                    if (FigurStrumpf.Traegt(k, kl))
+                    {
+                        strumpfRot = 0;
+                        foreach (var bn in FigurTabelle.Bewegungen)
+                        {
+                            var a = ap.GetAnimation(bn);
+                            foreach (var t in new[] { 0.0, a.Length / 2 })
+                            {
+                                foreach (var fuss in new[] { "foot_l", "foot_r" })
+                                {
+                                    strumpfRot += Raster(m, a, t, fuss, Unten, Oben, Halb, BeinKnochen, strumpfAlsHaut: true).Count(x => Haut(x) >= MinZellen);
+                                }
+                            }
+                        }
+                        if (strumpfRot == 0) { rotListe.Add($"Gegenprobe Strumpf aus {k} {kl}: ohne Strumpf kein Bild rot (Pruefung blind oder Strumpf fehlt im Netz)"); }
+                        if (!(m.HautNetz?.Mesh is { } hn && Enumerable.Range(0, hn.GetSurfaceCount()).Any(f => FigurStrumpf.IstStrumpf(hn.SurfaceGetMaterial(f)?.ResourceName ?? ""))))
+                        {
+                            rotListe.Add($"Strumpf fehlt {k} {kl}: Haut-Netz ohne Teilflaeche Strumpf (FigurStrumpf)");
+                        }
+                    }
                     if (rot > 0) { rotListe.Add($"Haut am Knoechel {k} {kl}: {rot} von {bilder} Bildern (zuerst {erste}), groesstes {groesst} Strahlen"); }
-                    zeilen.Add(string.Create(CultureInfo.InvariantCulture, $" {{\"koerper\":\"{k}\",\"kleidung\":\"{kl}\",\"bilder\":{bilder},\"rot\":{rot},\"groesst\":{groesst}}}"));
-                    GD.Print($"FIGURPRUEFUNG knoechel {k} {kl}: rot {rot} von {bilder} bildern{(erste == "" ? "" : $" (zuerst {erste})")}, groesstes {groesst}");
+                    zeilen.Add(string.Create(CultureInfo.InvariantCulture, $" {{\"koerper\":\"{k}\",\"kleidung\":\"{kl}\",\"bilder\":{bilder},\"rot\":{rot},\"groesst\":{groesst}{(strumpfRot < 0 ? "" : $",\"strumpf_aus_rot\":{strumpfRot}")}}}"));
+                    GD.Print($"FIGURPRUEFUNG knoechel {k} {kl}: rot {rot} von {bilder} bildern{(erste == "" ? "" : $" (zuerst {erste})")}, groesstes {groesst}{(strumpfRot < 0 ? "" : $", gegenprobe strumpf aus rot {strumpfRot}")}");
                 }
                 finally
                 {
