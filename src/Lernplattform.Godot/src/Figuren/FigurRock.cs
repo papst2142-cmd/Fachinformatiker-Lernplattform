@@ -16,8 +16,8 @@ public static class FigurRock
     /// <summary>Ecken mit weniger Bein-Anteil (Oberschenkel und Wade) bleiben fest (Bund).</summary>
     public const float BundAnteil = 0.2f;
 
-    /// <summary>Runden des Mittels (0 = Gewichte der Quelle). Schalter B2VROCKGLATT nur fuer Vergleiche.</summary>
-    public static readonly int Runden = int.TryParse(System.Environment.GetEnvironmentVariable("B2VROCKGLATT"), out var r) ? r : 0;
+    /// <summary>Runden des Mittels (Nico 16.12.2026 05:45 MEZ: Versuch 1 geglaettet, 8 Runden; 0 = Gewichte der Quelle). Schalter B2VROCKGLATT nur fuer Vergleiche.</summary>
+    public static readonly int Runden = int.TryParse(System.Environment.GetEnvironmentVariable("B2VROCKGLATT"), out var r) ? r : 8;
 
     /// <summary>Anteil der Bein-Gewichte, der bleibt (Rest geht an das Becken); 1 = wie die Quelle. Schalter B2VROCKBEIN nur fuer Vergleiche.</summary>
     public static readonly float BeinAnteil = float.TryParse(System.Environment.GetEnvironmentVariable("B2VROCKBEIN"), System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out var ba) ? ba : 1f;
@@ -26,10 +26,12 @@ public static class FigurRock
 
     private static (long, long, long) Lage(Vector3 q) => ((long)Math.Round(q.X * 1e5), (long)Math.Round(q.Y * 1e5), (long)Math.Round(q.Z * 1e5));
 
-    /// <summary>Rueckgabe: Zahl der Lagen, deren Gewichte sich geaendert haben.</summary>
-    public static int Glaetten(Skeleton3D sk, MeshInstance3D m, int runden)
+    /// <summary>Gewichte je Lage: Quelle, gemittelt (Runden, BeinAnteil), feste Lagen (Bund) und Nachbarn.</summary>
+    private sealed record Rechnung(Dictionary<(long, long, long), Dictionary<int, float>> Quelle, Dictionary<(long, long, long), Dictionary<int, float>> Glatt,
+        HashSet<(long, long, long)> Fest, Dictionary<(long, long, long), HashSet<(long, long, long)>> Nachbarn);
+
+    private static Rechnung Rechnen(Skeleton3D sk, MeshInstance3D m, int runden)
     {
-        if (runden <= 0 && BeinAnteil >= 1f) { return 0; }
         var skin = m.Skin;
         var bein = new bool[skin.GetBindCount()];
         for (var i = 0; i < bein.Length; i++)
@@ -39,11 +41,9 @@ public static class FigurRock
         }
         var gew = new Dictionary<(long, long, long), Dictionary<int, float>>();
         var nachbarn = new Dictionary<(long, long, long), HashSet<(long, long, long)>>();
-        var arrays = new List<Godot.Collections.Array>();
         for (var k = 0; k < m.Mesh.GetSurfaceCount(); k++)
         {
             var ar = m.Mesh.SurfaceGetArrays(k);
-            arrays.Add(ar);
             var p = (Vector3[])ar[(int)Mesh.ArrayType.Vertex];
             var bo = (int[])ar[(int)Mesh.ArrayType.Bones];
             var we = (float[])ar[(int)Mesh.ArrayType.Weights];
@@ -74,6 +74,7 @@ public static class FigurRock
                 }
             }
         }
+        var quelle = gew;
         var becken = Enumerable.Range(0, bein.Length).FirstOrDefault(i => FigurNetz.KnochenName(sk, skin, i) == "pelvis", -1);
         var fest = gew.Where(x => x.Value.Where(w => bein[w.Key]).Sum(w => w.Value) < BundAnteil).Select(x => x.Key).ToHashSet();
         var schluessel = gew.Keys.OrderBy(x => x).ToArray();
@@ -95,6 +96,7 @@ public static class FigurRock
         }
         if (BeinAnteil < 1f && becken >= 0)
         {
+            var neu = new Dictionary<(long, long, long), Dictionary<int, float>>(gew);
             foreach (var l in schluessel)
             {
                 if (fest.Contains(l)) { continue; }
@@ -104,23 +106,29 @@ public static class FigurRock
                     if (bein[b]) { d[b] = d.GetValueOrDefault(b) + (BeinAnteil * w); d[becken] = d.GetValueOrDefault(becken) + ((1f - BeinAnteil) * w); }
                     else { d[b] = d.GetValueOrDefault(b) + w; }
                 }
-                gew[l] = d;
+                neu[l] = d;
             }
+            gew = neu;
         }
+        return new Rechnung(quelle, gew, fest, nachbarn);
+    }
+
+    /// <summary>Schreibt je Ecke die Gewichte ihrer Lage (null = unveraendert) in ein neues Netz (gleiche Ecken, gleiche Reihenfolge).</summary>
+    private static int Schreiben(MeshInstance3D m, Mesh quelle, Func<(long, long, long), Dictionary<int, float>?> gewicht)
+    {
         var geaendert = 0;
         var mesh = new ArrayMesh();
-        for (var k = 0; k < arrays.Count; k++)
+        for (var k = 0; k < quelle.GetSurfaceCount(); k++)
         {
-            var ar = arrays[k];
+            var ar = quelle.SurfaceGetArrays(k);
             var p = (Vector3[])ar[(int)Mesh.ArrayType.Vertex];
             var bo = (int[])((int[])ar[(int)Mesh.ArrayType.Bones]).Clone();
             var we = (float[])((float[])ar[(int)Mesh.ArrayType.Weights]).Clone();
             var st = bo.Length / p.Length;
             for (var v = 0; v < p.Length; v++)
             {
-                var l = Lage(p[v]);
-                if (fest.Contains(l)) { continue; }
-                var oben = gew[l].Where(x => x.Value > 1e-4f).OrderByDescending(x => x.Value).ThenBy(x => x.Key).Take(st).ToArray();
+                if (gewicht(Lage(p[v])) is not { } g) { continue; }
+                var oben = g.Where(x => x.Value > 1e-4f).OrderByDescending(x => x.Value).ThenBy(x => x.Key).Take(st).ToArray();
                 var s = oben.Sum(x => x.Value);
                 for (var q = 0; q < st; q++)
                 {
@@ -131,11 +139,80 @@ public static class FigurRock
             }
             ar[(int)Mesh.ArrayType.Bones] = bo;
             ar[(int)Mesh.ArrayType.Weights] = we;
-            mesh.AddSurfaceFromArrays(Mesh.PrimitiveType.Triangles, ar, null, null, FigurNetz.Format(m.Mesh, k, st));
-            mesh.SurfaceSetMaterial(k, m.Mesh.SurfaceGetMaterial(k));
+            mesh.AddSurfaceFromArrays(Mesh.PrimitiveType.Triangles, ar, null, null, FigurNetz.Format(quelle, k, st));
+            mesh.SurfaceSetMaterial(k, quelle.SurfaceGetMaterial(k));
         }
-        mesh.ResourceName = m.Mesh.ResourceName;
+        mesh.ResourceName = quelle.ResourceName;
         m.Mesh = mesh;
         return geaendert;
+    }
+
+    /// <summary>Rueckgabe: Zahl der Ecken, deren Gewichte sich geaendert haben.</summary>
+    public static int Glaetten(Skeleton3D sk, MeshInstance3D m, int runden)
+    {
+        if (runden <= 0 && BeinAnteil >= 1f) { return 0; }
+        var r = Rechnen(sk, m, runden);
+        return Schreiben(m, m.Mesh, l => r.Fest.Contains(l) ? null : r.Glatt[l]);
+    }
+
+    /// <summary>Anpasser an (Vorgabe); B2VROCKANPASSEN=aus nur fuer Vergleiche (dann ueberall gemittelt wie Versuch 1).</summary>
+    public static readonly bool AnpassenAn = System.Environment.GetEnvironmentVariable("B2VROCKANPASSEN") != "aus";
+
+    /// <summary>Je Runde geht der Anteil der gemittelten Gewichte an einer roten Stelle um Schritt zurueck zur Quelle.</summary>
+    public const float Schritt = 0.25f;
+
+    public const int MaxRunden = 6, TeilRunden = 3;
+
+    /// <summary>
+    /// A 1.65.0 Teil 6 (Nico 16.12.2026 05:46 MEZ: "Bau sie so um, dass wir das beste Ergebnis kriegen. Ohne dass irgendwie das Bein
+    /// durchglitscht"): so glatt wie Versuch 1, aber nur, wo das Bein in keiner Bewegung durch den Rock kommt. Erst ueberall die
+    /// gemittelten Gewichte; dann misst FigurRockPruefung (alle Bewegungen, bilderJeS) mit der geschnittenen Haut; an jeder roten Stelle
+    /// (Rock-Ecken am Durchstich, im Umkreis einer sichtbaren Schnittkante) geht der Anteil t der gemittelten Gewichte um Schritt zur
+    /// Quelle zurueck (weich ueber TeilRunden Nachbarringe), bis nichts mehr rot ist oder MaxRunden erreicht sind.
+    /// Rueckgabe: Runden, Lagen mit t kleiner 1, rote Bilder am Ende, Bilder.
+    /// </summary>
+    public static (int Runden, int Zurueck, int Rot, int Bilder) Anpassen(Skeleton3D sk, AnimationPlayer ap, MeshInstance3D m, IList<MeshInstance3D> outfit, MeshInstance3D haut, int runden, int bilderJeS, Action<string>? melde = null)
+    {
+        var quelle = m.Mesh;
+        var r = Rechnen(sk, m, runden);
+        var t = r.Glatt.Keys.Where(l => !r.Fest.Contains(l)).ToDictionary(l => l, _ => 1f);
+        Dictionary<int, float>? Mischen((long, long, long) l)
+        {
+            if (!t.TryGetValue(l, out var a)) { return null; }
+            var d = new Dictionary<int, float>();
+            foreach (var (b, w) in r.Quelle[l]) { d[b] = d.GetValueOrDefault(b) + ((1f - a) * w); }
+            foreach (var (b, w) in r.Glatt[l]) { d[b] = d.GetValueOrDefault(b) + (a * w); }
+            return d;
+        }
+        var (rotB, bilder, rr) = (0, 0, 0);
+        for (rr = 0; rr <= MaxRunden; rr++)
+        {
+            Schreiben(m, quelle, Mischen);
+            var rot = new HashSet<(long, long, long)>();
+            var e = FigurRockPruefung.Messen(sk, ap, [haut], outfit, bilderJeS, fund: (h, v) => rot.Add(Lage(h.V[v])));
+            (rotB, bilder) = (e.Rot, e.Bilder);
+            melde?.Invoke(string.Create(System.Globalization.CultureInfo.InvariantCulture, $"    rock anpassen {m.Name} runde {rr}: rot {e.Rot} von {e.Bilder} (durch {e.Durch} bis {e.MaxCm:0.00} cm, kante {e.Kante}), rote lagen {rot.Count}, t<1 {t.Count(x => x.Value < 1f)}"));
+            if (e.Rot == 0 || rr == MaxRunden) { break; }
+            var weniger = false;
+            foreach (var l in rot.Where(t.ContainsKey))
+            {
+                if (t[l] <= 0f) { continue; }
+                t[l] = Math.Max(0f, t[l] - Schritt);
+                weniger = true;
+            }
+            if (!weniger) { break; }
+            for (var w = 0; w < TeilRunden; w++)
+            {
+                var neu = new Dictionary<(long, long, long), float>(t);
+                foreach (var (l, a) in t)
+                {
+                    if (!r.Nachbarn.TryGetValue(l, out var nl)) { continue; }
+                    var nb = nl.Where(t.ContainsKey).Select(x => t[x]).ToArray();
+                    if (nb.Length > 0) { neu[l] = Math.Min(a, Math.Max(nb.Min(), (a + nb.Average()) / 2f)); }
+                }
+                t = neu;
+            }
+        }
+        return (rr, t.Count(x => x.Value < 1f), rotB, bilder);
     }
 }

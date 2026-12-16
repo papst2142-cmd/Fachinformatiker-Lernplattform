@@ -195,7 +195,7 @@ public static class FigurNetz
     /// Steckt Haut in der Oeffnung (eine Ecke von <paramref name="haut"/> naeher an der Mitte als die halbe Ausdehnung, mindestens
     /// 1 cm; z. B. Finger in einem offenen Handschuh), ist es kein Loch: dort sieht man die Haut, nicht hindurch.
     /// </summary>
-    public static List<int[]> Loecher(Vector3[] p, int[] idx, Vector3[]? haut = null, int maxEcken = LochEcken)
+    public static List<int[]> Loecher(Vector3[] p, int[] idx, Vector3[]? haut = null, int maxEcken = LochEcken, float maxGroesse = LochGroesse)
     {
         var rep = new Dictionary<(long, long, long), int>();
         var w = new int[p.Length];
@@ -244,7 +244,7 @@ public static class FigurNetz
             var box = new Aabb(p[schleife[0]], Vector3.Zero);
             foreach (var q in schleife) { box = box.Expand(p[q]); }
             var gross = box.Size[(int)box.GetLongestAxisIndex()];
-            if (gross > LochGroesse) { continue; }
+            if (gross > maxGroesse) { continue; }
             var mitte = box.GetCenter();
             var rr = Math.Max(0.01f, gross / 2f);
             if (haut is not null && haut.Any(h => h.DistanceSquaredTo(mitte) < rr * rr)) { continue; }

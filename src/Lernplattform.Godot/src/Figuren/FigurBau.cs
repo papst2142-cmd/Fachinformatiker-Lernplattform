@@ -203,9 +203,29 @@ public sealed class FigurBau
             if (FigurRock.Runden > 0 || FigurRock.BeinAnteil < 1f)
             {
                 // A 1.65.0 Teil 6: Rock-Gewichte gemittelt, damit der Rock beim Joggen nicht wie eine Kiste abknickt (FigurRock)
-                foreach (var rm in outfit.Where(x => FigurRock.IstRock(x.Name.ToString())))
+                var roecke = outfit.Where(x => FigurRock.IstRock(x.Name.ToString())).ToList();
+                if (FigurRock.AnpassenAn && roecke.Count > 0)
                 {
-                    Melde($"  rock gewichte {k} {kleidung} {rm.Name}: ecken {FigurRock.Glaetten(sk, rm, FigurRock.Runden)} (runden {FigurRock.Runden}, bein {FigurRock.BeinAnteil})");
+                    // A 1.65.0 Teil 6 (Nico 16.12.2026 05:46 MEZ): so glatt wie Versuch 1, aber nur, wo das Bein nicht durch den Rock kommt;
+                    // gemessen mit der Haut, wie sie spaeter geschnitten wird (FigurHautKw, Rock-Rand), in allen Bewegungen
+                    _ualAp ??= (_ual = Lade(_q + "ual1/UAL1_RM.glb")).FindChildren("*", "AnimationPlayer", true, false).OfType<AnimationPlayer>().First();
+                    var (probeHaut, _) = FigurHautKw.Schneiden(sk, koerper, new FigurHautKw.Stoff(sk, outfit), true);
+                    var hautMi = new MeshInstance3D { Mesh = probeHaut, Skin = koerper.Skin, Name = "Haut_probe" };
+                    _wurzel.AddChild(s);
+                    foreach (var rm in roecke)
+                    {
+                        var (ar, az, arot, ab) = FigurRock.Anpassen(sk, _ualAp, rm, outfit, hautMi, FigurRock.Runden, FigurTabelle.FussBilderJeS, Melde);
+                        Melde($"  rock gewichte {k} {kleidung} {rm.Name}: angepasst (runden {FigurRock.Runden}), anpass-runden {ar}, lagen naeher an der quelle {az}, rot {arot} von {ab}");
+                    }
+                    _wurzel.RemoveChild(s);
+                    hautMi.Free();
+                }
+                else
+                {
+                    foreach (var rm in roecke)
+                    {
+                        Melde($"  rock gewichte {k} {kleidung} {rm.Name}: ecken {FigurRock.Glaetten(sk, rm, FigurRock.Runden)} (runden {FigurRock.Runden}, bein {FigurRock.BeinAnteil})");
+                    }
                 }
                 NahtMelden(naht, outfit, k, kleidung, "rock");
             }
@@ -443,6 +463,11 @@ public sealed class FigurBau
     /// <summary>A 1.65.0 Teil 6 (Fund: Saum frau alltag 7,9 mm an einem Loch von 12 Ecken im Jeans-Bund, das der Schnitt verdeckter
     /// Dreiecke liess): neue Loecher des Schnitts bis zu so vielen Ecken (statt FigurNetz.LochEcken) bekommen ihre Dreiecke zurueck.</summary>
     public const int SchnittLochEcken = 16;
+
+    /// <summary>A 1.65.0 Teil 6 (Fund Saum mann alltag Hose 4,1 mm, Durchblick mann alltag: Loch von 8 Ecken, 7 cm lang, im Hosenbund vorn
+    /// links unter dem Pullover; 6 cm (FigurNetz.LochGroesse) liessen es offen): neue Loecher des Schnitts bis zu dieser Groesse (m)
+    /// bekommen ihre Dreiecke zurueck.</summary>
+    public const float SchnittLochGroesse = 0.10f;
 
     /// <summary>So weit (m) wird ueber einer Ecke des Unterteils nach einem anderen Stoff gesucht.</summary>
     public const float InnenSuche = 0.05f;
@@ -1270,10 +1295,10 @@ public sealed class FigurBau
                     // FigurNetz.LochEcken). Solche Dreiecke kommen zurueck, bis der Schnitt kein neues kleines Loch mehr macht; Loecher
                     // der Quelle bleiben, wie sie sind (zurueck kommen nur geschnittene Dreiecke).
                     string Zeichen(int[] l) => string.Join(";", l.Select(q => $"{Math.Round(p[q].X * 5000)},{Math.Round(p[q].Y * 5000)},{Math.Round(p[q].Z * 5000)}").Order());
-                    var vorher = FigurNetz.Loecher(p, idx, null, SchnittLochEcken).Select(Zeichen).ToHashSet();
+                    var vorher = FigurNetz.Loecher(p, idx, null, SchnittLochEcken, SchnittLochGroesse).Select(Zeichen).ToHashSet();
                     for (var runde = 0; runde < 8; runde++)
                     {
-                        var loecher = FigurNetz.Loecher(p, [.. behalten], null, SchnittLochEcken).Where(l => !vorher.Contains(Zeichen(l))).ToList();
+                        var loecher = FigurNetz.Loecher(p, [.. behalten], null, SchnittLochEcken, SchnittLochGroesse).Where(l => !vorher.Contains(Zeichen(l))).ToList();
                         if (loecher.Count == 0 || geschnitten.Count == 0) { break; }
                         var zurueck = new List<(int, int, int)>();
                         foreach (var l in loecher)
@@ -1302,7 +1327,7 @@ public sealed class FigurBau
                     // eine Ecke mit dem Loch teilen, bis kein neues Loch mehr bleibt (hoechstens 8 Runden)
                     for (var runde = 0; runde < 8; runde++)
                     {
-                        var neue = FigurNetz.Loecher(p, [.. behalten], null, SchnittLochEcken).Where(l => !vorher.Contains(Zeichen(l))).ToList();
+                        var neue = FigurNetz.Loecher(p, [.. behalten], null, SchnittLochEcken, SchnittLochGroesse).Where(l => !vorher.Contains(Zeichen(l))).ToList();
                         if (neue.Count == 0) { break; }
                         var ecken = neue.SelectMany(l => l).Select(q => Lage(p[q])).ToHashSet();
                         var zurueck = geschnitten.Where(t => ecken.Contains(Lage(p[t.Item1])) || ecken.Contains(Lage(p[t.Item2])) || ecken.Contains(Lage(p[t.Item3]))).ToList();
