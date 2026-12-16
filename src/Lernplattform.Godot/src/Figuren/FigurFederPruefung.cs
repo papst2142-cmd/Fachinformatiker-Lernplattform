@@ -1,6 +1,8 @@
 // A 1.65.0 (Weisung P12-955, Funde R3 und R4): Pruefung der Rock-Ketten (FigurFeder) in allen Bewegungen, Bild fuer Bild wie im Spiel.
 //  - "lappen" (R3): zwei Nachbarketten laufen auseinander, der Stoff dazwischen liegt als flaches Brett. Rot, wenn zwei Nachbar-Gelenke
-//    derselben Hoehe (ab Glied 2) weiter als LappenGrenze mal Ruhe-Abstand auseinander stehen.
+//    derselben Hoehe (ab Glied 2) weiter als LappenGrenze mal ihr Abstand im ruhigen Stehen auseinander stehen (Vergleich je Paar
+//    mit Idle_Loop Anfang, nicht mit der glb-Ruhelage: dort haengen die Ketten eng am Bund, im Stehen liegt der Stoff ueber
+//    Huefte und Beinen schon bis 1,8-fach weiter, erster Lauf war deshalb auch im Stehen rot).
 //    Gegenprobe: dieselben Bewegungen ohne den Zusammenhalt (FigurFederZusammen.Dehnung sehr gross) muessen rot werden.
 //  - "spitz" (R4): eine Saum-Ecke steht spitz ab. Rot, wenn am Saum-Ring (letztes Gelenk jeder Kette) der Winkel zwischen den beiden
 //    Nachbarn kleiner als SpitzGrenze ist (im Kreis 165 Grad). Gegenprobe: ein Saum-Gelenk 15 cm nach aussen geschoben muss rot werden.
@@ -15,7 +17,7 @@ namespace Lernplattform.GodotSpiel.Figuren;
 
 public static class FigurFederPruefung
 {
-    /// <summary>Lappen: groesster erlaubter Abstand zweier Nachbar-Gelenke (Vielfaches des Ruhe-Abstands derselben Hoehe).</summary>
+    /// <summary>Lappen: groesster erlaubter Abstand zweier Nachbar-Gelenke (Vielfaches ihres Abstands im ruhigen Stehen).</summary>
     public const float LappenGrenze = 1.5f;
 
     /// <summary>Spitze Saum-Ecke: kleinster erlaubter Winkel (Grad) am Saum-Ring.</summary>
@@ -37,13 +39,13 @@ public static class FigurFederPruefung
     }
 
     /// <summary>Groesste Dehnung zwischen Nachbarketten (ab Glied 2) und kleinster Saum-Winkel fuer die Gelenke <paramref name="p"/>.</summary>
-    public static (float Dehnung, float Winkel) Werte(Vector3[,] p, float[] ruhe)
+    public static (float Dehnung, float Winkel) Werte(Vector3[,] p, float[,] ruhe)
     {
         const int K = FigurFeder.Ketten, G = FigurFeder.Glieder;
         var dehnung = 0f;
         for (var g = 2; g < G; g++)
         {
-            for (var c = 0; c < K; c++) { dehnung = MathF.Max(dehnung, p[c, g].DistanceTo(p[(c + 1) % K, g]) / ruhe[g]); }
+            for (var c = 0; c < K; c++) { dehnung = MathF.Max(dehnung, p[c, g].DistanceTo(p[(c + 1) % K, g]) / ruhe[c, g]); }
         }
         var winkel = 180f;
         for (var c = 0; c < K; c++)
@@ -66,21 +68,28 @@ public static class FigurFederPruefung
         return p;
     }
 
-    private static float[] Ruhe(Skeleton3D sk, int[,] kn)
+    /// <summary>Abstand jedes Nachbar-Paars (Kette c zu c+1, Hoehe g) fuer die Gelenke <paramref name="p"/>.</summary>
+    public static float[,] Abstaende(Vector3[,] p)
     {
-        var r = new float[FigurFeder.Glieder];
-        for (var g = 0; g < FigurFeder.Glieder; g++)
+        var r = new float[FigurFeder.Ketten, FigurFeder.Glieder];
+        for (var c = 0; c < FigurFeder.Ketten; c++)
         {
-            for (var c = 0; c < FigurFeder.Ketten; c++) { r[g] += sk.GetBoneGlobalRest(kn[c, g]).Origin.DistanceTo(sk.GetBoneGlobalRest(kn[(c + 1) % FigurFeder.Ketten, g]).Origin); }
-            r[g] /= FigurFeder.Ketten;
+            for (var g = 0; g < FigurFeder.Glieder; g++) { r[c, g] = MathF.Max(1e-4f, p[c, g].DistanceTo(p[(c + 1) % FigurFeder.Ketten, g])); }
         }
         return r;
+    }
+
+    /// <summary>Vergleichs-Abstaende: ruhiges Stehen (Anfang Idle_Loop, eingeschwungen wie im Spiel).</summary>
+    private static float[,] Ruhe(Skeleton3D sk, int[,] kn, AnimationPlayer ap)
+    {
+        FigurHaltung.Setzen(sk, ap.GetAnimation("Idle_Loop"), 0);
+        return Abstaende(Gelenke(sk, kn));
     }
 
     public static Ergebnis Messen(Skeleton3D sk, AnimationPlayer ap, int bilderJeS, IEnumerable<string>? bewegungen = null, bool melden = false)
     {
         var kn = Knochen(sk);
-        var ruhe = Ruhe(sk, kn);
+        var ruhe = Ruhe(sk, kn, ap);
         int bilder = 0, lappen = 0, spitz = 0;
         float maxD = 0f, minW = 180f;
         string erstL = "", erstS = "";
@@ -131,16 +140,15 @@ public static class FigurFederPruefung
                 finally { FigurFederZusammen.Dehnung = alt; }
                 // Gegenprobe spitz: Ruhelage, ein Saum-Gelenk 15 cm nach aussen
                 var kn = Knochen(m.Skelett);
-                var ruhe = Ruhe(m.Skelett, kn);
                 var p = new Vector3[FigurFeder.Ketten, FigurFeder.Glieder];
                 for (var c = 0; c < FigurFeder.Ketten; c++)
                 {
                     for (var g = 0; g < FigurFeder.Glieder; g++) { p[c, g] = m.Skelett.GetBoneGlobalRest(kn[c, g]).Origin; }
                 }
-                var (_, wRuhe) = Werte(p, ruhe);
+                var (_, wRuhe) = Werte(p, Abstaende(p));
                 var aussen = p[0, FigurFeder.Glieder - 1] - p[FigurFeder.Ketten / 2, FigurFeder.Glieder - 1];
                 p[0, FigurFeder.Glieder - 1] += new Vector3(aussen.X, 0f, aussen.Z).Normalized() * 0.15f;
-                var (_, wProbe) = Werte(p, ruhe);
+                var (_, wProbe) = Werte(p, Abstaende(p));
                 if (e.Lappen > 0 || e.Spitz > 0)
                 {
                     rotListe.Add(string.Create(CultureInfo.InvariantCulture, $"Rock-Ketten frau {kl}: Lappen in {e.Lappen} von {e.Bilder} Bildern (Dehnung bis {e.MaxDehnung:0.00}, Grenze {LappenGrenze:0.0}, zuerst {e.ErstesLappen}), spitze Saum-Ecke in {e.Spitz} Bildern (Winkel ab {e.MinWinkel:0} Grad, Grenze {SpitzGrenze:0}, zuerst {e.ErstesSpitz})"));
