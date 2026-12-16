@@ -429,6 +429,12 @@ public partial class Haupt
         {
             ziel = sf.Modell.Skelett.GlobalTransform * sf.Modell.Skelett.GetBoneGlobalPose(b).Origin;
         }
+        // P12-954 (Beleg Netz-Stellen): "punkt:x,y,z" = Ort im Skelettraum (m) der gestellten Figur in der Bildmitte
+        if (a.Rahmen.StartsWith("punkt:", StringComparison.Ordinal) && _spielfigur is { } sfp)
+        {
+            var w = a.Rahmen[6..].Split(',').Select(x => float.Parse(x, CultureInfo.InvariantCulture)).ToArray();
+            ziel = sfp.Modell.Skelett.GlobalTransform * new Vector3(w[0], w[1], w[2]);
+        }
         var fov = Mathf.DegToRad(FpSichtfeld);
         var abstand = groesse * einheiten / (2f * MathF.Tan(fov / 2f));
         var d = Mathf.DegToRad(_fpRichtung + blick);
