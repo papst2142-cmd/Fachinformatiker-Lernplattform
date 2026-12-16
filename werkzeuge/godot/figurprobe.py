@@ -9,6 +9,8 @@
 #       jeder neue Figurbau braucht einen neuen Lauf). --gegenprobe: ein Lauf eines alten Stands, der rot sein muss (z. B.
 #       buendchen_369fdd6=<ordner>); sein Ergebnis steht im Bericht, ist er gruen, ist die Probe blind (rot).
 #   figurprobe.py selbsttest   Messregeln an gemachten Bildern (gruen bleibt gruen, jeder Fehler wird rot).
+#   figurprobe.py tiefste <godot.log der Figurpruefung --teil selbst> <plan.json>   Plan der tiefsten Netz-Stellen (P12-954/956)
+#   figurprobe.py tiefste-blaetter <ordner> <ziel>   je Stelle ein Blatt (nah/mittel, 4 Blicke, Tiefe Pruefung und im Spiel)
 #   figurprobe.py stellen <pruefung.json> <plan.json>
 #       Baustein 4: macht aus den roten Zeilen der Figurpruefung (FigurPruefung, figuren/pruefung.json) einen Plan der Pruefszene
 #       (Koerper, Outfit, Frisur, Bewegung und Zeit, Blick und Teil aus der Zeile); "messen" legt dann je rote Zeile ein Pruefbild
@@ -16,6 +18,8 @@
 #   figurprobe.py referenz <ordner> <referenzordner> <name> --bild <bild> --stand <sha> --nachweis <text> --fenster y1,y2,x1,x2
 #       [--nur-art haar,kleidung]  legt aus einem Lauf ein Referenzbild eines abgenommenen Stands ab (Baustein 6).
 #   figurprobe.py kurz <bericht.json> <ziel.json>   kurzer Bericht fuers Repo (figuren/figurprobe.json).
+#   figurprobe.py schritt <bericht.json> <bericht der gegenprobe> <ziel.json> [--figuren <ordner>]   Schritt-Probe (P12-956)
+#       zusammenfassen (figuren/figurprobe_schritt.json); jedes Bild der Gegenprobe (Chats Funde T1-T4) muss rot sein.
 #   Gegenproben (--gegenprobe name=ordner): Ordner mit Bildern eines alten, falschen Stands und erwartet.json
 #       ({"arten": [...], "stand": sha, "nachweis": text}); fehlt eine erwartete Art, ist die Probe blind (rot).
 #
@@ -34,6 +38,8 @@
 #            liegt 0,6 bis 10 mm VOR dem Stoff (Tiefenbilder der Szene), mehr als 6 Bildpunkte; (f) Aermel hohl: Innenseite des
 #            Stoffs (Rueckseite, eigene Klasse der Maske) neben der Hand, mehr als 30 mm hinter der Hand, mindestens 10 % so gross
 #            wie die Hand (man sieht in einen leeren Aermel; Nico P12-940 Punkt 1, bis dahin 20 %).
+#  schritt   (P12-956): Schritt-Lappen/Zacken, Stoff im Schritt mehr als 3,5-fach gegen die modellierte Form gedehnt, ein Stueck ab
+#            1 000 Bildpunkten (Plan "schritt": jedes Outfit mit Hose, jede Bewegung zu 4 Zeiten, Becken nah, vorn und beide Seiten).
 #  referenz  (Baustein 6): Flaeche der Referenz (Haar, Buendchen, ...) im Fenster gleich (Klassen je Bildpunkt hoechstens 2 %
 #            anders) und Farbe im Fenster gleich (Median je Kanal hoechstens 6/255 anders); sonst rot mit Bild vorher/jetzt.
 import json
@@ -465,6 +471,41 @@ def miss_rock(a, foto, kl, funde, werte, ordner=None, kl_haut=None, t=None, th=N
     werte.append(w)
 
 
+# A 1.65.0 (Weisung P12-956, Fehlerart Schritt-Lappen/Zacken T1-T4): Dehnungsbild der Schritt-Probe (Haupt.Figurprobe.cs DehnungAn):
+# je Bildpunkt der Kleidung die Dehnung der Ecke gegen die modellierte Form (laengste Kante, x 10 in Rot/Gruen) und in Blau, ob die
+# Ecke im Schritt liegt (Ruhehaltung: zwischen den Hueftgelenken, 3 cm darueber bis 25 cm darunter). Rot: im Schritt ein
+# zusammenhaengendes Stueck von mindestens SCHRITT_PX Bildpunkten, dessen Stoff mehr als SCHRITT_DEHNUNG-fach gedehnt ist (Lappen =
+# gespannte Flaeche zwischen den Beinen, Zacken = lang gezogene Kante). Geeicht an Chats Funden P12-956: T1 Mann Alltag Sprint/Joggen,
+# T2 Frau Alltag Sprung-Landung, T3 Mann Anzug Joggen, T4 Mann Jacke Sprung-Start rot (3,5-fach: 1 800 bis 17 000 Bildpunkte);
+# T6 Mann Hemd Ducken (nichts Auffaelliges) gruen (hoechstens 3,4-fach). Groesse: kleinster gesehener Fund (Mann Alltag Stehen, 1 250
+# Bildpunkte, Stoff sichtbar verschmiert) rot; duenne Nadeln von 100 bis 700 Bildpunkten waren im Foto nicht zu sehen (Stichprobe 6
+# Bilder: Hosenanzug und Peasant Stehen, Jacke Gehen, Peasant Sitzen, Mann Alltag Gehen von der Seite).
+SCHRITT_DEHNUNG, SCHRITT_PX = 3.5, 1000
+
+
+def dehnung(datei):
+    """(Dehnung je Bildpunkt, Maske "im Schritt") aus dem Dehnungsbild; Hintergrund und Haut 0."""
+    b = np.asarray(Image.open(datei).convert("RGB")).astype(int)
+    st = np.abs(b[..., :2, None] - TIEFE_STUFEN).argmin(-1)
+    return (st[..., 0] * 32 + st[..., 1]) / 10.0, b[..., 2] > 30
+
+
+def miss_schritt(a, kl, funde, werte, ordner):
+    v, im_schritt = dehnung(os.path.join(ordner, a["name"] + "_dehnung.png"))
+    stoff = np.isin(kl, [i for i, k in enumerate(a["klassen"]) if k["art"] == "kleidung"])
+    gedehnt = stoff & im_schritt & (v > SCHRITT_DEHNUNG)
+    lab, k = komponenten(gedehnt)
+    groesse = np.bincount(lab.ravel(), minlength=k + 1)
+    groesse[0] = 0
+    m = lab == int(groesse.argmax()) if k else gedehnt
+    n = int(m.sum())
+    werte.append({"bild": a["name"], "art": "schritt", "bildpunkte": n, "gedehnt": int(gedehnt.sum()), "schritt_bildpunkte": int((stoff & im_schritt).sum()),
+                  "dehnung_max": float(v[stoff & im_schritt].max()) if (stoff & im_schritt).any() else 0.0})
+    if n >= SCHRITT_PX:
+        ys, xs = np.nonzero(m)
+        funde.append(stelle(a["name"], a, "Schritt-Lappen", f"Stoff im Schritt mehr als {SCHRITT_DEHNUNG:g}-fach gedehnt (Lappen/Zacken zwischen den Beinen): {n} Bildpunkte am Stueck (Grenze {SCHRITT_PX}, gedehnt insgesamt {int(gedehnt.sum())}), hoechstens {float(v[m].max()):.1f}-fach, um y {int(np.median(ys))} x {int(np.median(xs))}", m, n))
+
+
 FREMD_PX, FREMD_ABSTAND, FREMD_FARBE = 3, 2, 40
 
 
@@ -776,6 +817,8 @@ def messen(ordner, bericht, refordner=None, figuren=None, gegenproben=(), gegenp
             miss_innen(a, kl, funde, werte)
         elif a["zweck"] == "rock":
             miss_rock(a, foto, kl, funde, werte, ordner)
+        elif a["zweck"] == "schritt":
+            miss_schritt(a, kl, funde, werte, ordner)
     # Gegenprobe der Liste gewollter Oeffnungen (P12-945): je Eintrag das erste gesehene Loch kuenstlich vergroessert -> muss rot sein
     gp_oeffnung = []
     for name in sorted({e["name"] for _, _, _, e in erlaubt_gesehen}):
@@ -817,7 +860,7 @@ def messen(ordner, bericht, refordner=None, figuren=None, gegenproben=(), gegenp
     out = {"format": 1, "renderer": d.get("renderer"), "stufe": d.get("stufe"), "bilder": len(d["aufnahmen"]), "fertig": d.get("fertig", True),
            "figuren": figuren_summen(figuren) if figuren else {}, "gegenproben": gp,
            "grenzen": {"hautton": HAUT_TON, "anschlag": HAUT_ANSCHLAG, "farbe_anteil": FARBE_ANTEIL, "farbe_zugabe": FARBE_ZUGABE,
-                       "durchstich_px": DURCHSTICH_PX, "loch_anteil": LOCH_ANTEIL, "loch_stoff": LOCH_STOFF, "loch_min": LOCH_MIN, "loch_teil": LOCH_TEIL, "tiefe_mm": [TIEFE_VON, TIEFE_BIS], "hohl_anteil": HOHL_ANTEIL, "fremd_px": FREMD_PX, "fremd_abstand": FREMD_ABSTAND, "fremd_farbe": FREMD_FARBE, "hohl_tiefe_mm": HOHL_TIEFE, "referenz_klassen": REF_KLASSEN, "referenz_farbe": REF_FARBE},
+                       "durchstich_px": DURCHSTICH_PX, "loch_anteil": LOCH_ANTEIL, "loch_stoff": LOCH_STOFF, "loch_min": LOCH_MIN, "loch_teil": LOCH_TEIL, "tiefe_mm": [TIEFE_VON, TIEFE_BIS], "hohl_anteil": HOHL_ANTEIL, "fremd_px": FREMD_PX, "fremd_abstand": FREMD_ABSTAND, "fremd_farbe": FREMD_FARBE, "hohl_tiefe_mm": HOHL_TIEFE, "referenz_klassen": REF_KLASSEN, "referenz_farbe": REF_FARBE, "schritt_dehnung": SCHRITT_DEHNUNG, "schritt_px": SCHRITT_PX},
            "rot": rot, "werte": werte, "ergebnis": "gruen" if not rot else "rot"}
     with open(bericht, "w", encoding="utf-8") as fh:
         json.dump(out, fh, ensure_ascii=False, indent=1)
@@ -870,6 +913,42 @@ def rock(bericht, gegen, ziel, figuren=None):
     print(f"ROCK gesamt rot {out['rot']} von {out['bilder']} Bildern, Gegenprobe ohne Rock rot {out['gegenprobe_rot']}" + (f", BLIND {blind}" if blind else ""))
     print("ROCK rote Bilder je Art: " + ", ".join(f"{k} {v}" for k, v in out["rot_je_art"].items()) + "; Nicos Bilder: "
           + ", ".join(f"{n} {v['soll']} {'rot' if v['rot'] else 'BLIND'}" for n, v in out["nico_bilder"].items()))
+    return 1 if blind or not out["bilder"] else 0
+
+
+def schritt(bericht, gegen, ziel, figuren=None):
+    """Schritt-Probe zusammenfassen (P12-956): je Outfit und Bewegung rote Bilder (Schritt-Lappen) von allen; Gegenprobe = Bilder
+    eines Stands mit Chats Funden T1-T4 (figurprobe_daten/gegenproben/schritt_*): jedes muss rot sein, sonst ist die Messung blind."""
+    b, g = json.load(open(bericht, encoding="utf-8")), json.load(open(gegen, encoding="utf-8"))
+    r = {}
+    for w in b["werte"]:
+        if w.get("art") != "schritt":
+            continue
+        teile = w["bild"].split("_")
+        k, kl = teile[1], next(x for x in KLEIDUNGEN if w["bild"].startswith(f"schritt_{teile[1]}_{x}_"))
+        bn = w["bild"][len(f"schritt_{k}_{kl}_"):].rsplit("_", 2)[0]
+        z = r.setdefault(f"{k}_{kl}", {}).setdefault(bn, [0, 0, 0])
+        z[0] += 1
+        z[1] += w["bildpunkte"] >= SCHRITT_PX
+        z[2] = max(z[2], w["bildpunkte"])
+    gw = [w for w in g["werte"] if w.get("art") == "schritt"]
+    blind = [w["bild"] for w in gw if w["bildpunkte"] < SCHRITT_PX] + ([] if gw else ["keine Bilder"])
+    out = {"format": 1, "renderer": b.get("renderer"), "stufe": b.get("stufe"), "fertig": b.get("fertig", True),
+           "figuren": figuren_summen(figuren) if figuren else {}, "grenze_dehnung": SCHRITT_DEHNUNG, "grenze_bildpunkte": SCHRITT_PX,
+           "outfits": {o: {bn: {"bilder": z[0], "rot": z[1], "max_bildpunkte": z[2]} for bn, z in sorted(v.items())} for o, v in sorted(r.items())},
+           "rot": sum(z[1] for v in r.values() for z in v.values()), "bilder": sum(z[0] for v in r.values() for z in v.values()),
+           "gegenprobe": {w["bild"]: w["bildpunkte"] for w in gw}, "gegenprobe_blind": blind,
+           "rot_liste": [{"bild": x["bild"], "text": x["text"], "pruefbild": os.path.basename(x["pruefbild"]) if x.get("pruefbild") else None}
+                         for x in b["rot"] if x["art"] == "Schritt-Lappen"]}
+    out["ergebnis"] = "gruen" if not out["rot"] and not blind else "rot"
+    with open(ziel, "w", encoding="utf-8") as fh:
+        json.dump(out, fh, ensure_ascii=False, indent=1)
+        fh.write("\n")
+    for o, v in out["outfits"].items():
+        rot = {bn: z for bn, z in v.items() if z["rot"]}
+        print(f"SCHRITT {o}: rot {sum(z['rot'] for z in v.values())} von {sum(z['bilder'] for z in v.values())}" + (": " + ", ".join(f"{bn} {z['rot']} (max {z['max_bildpunkte']})" for bn, z in rot.items()) if rot else ""))
+    print(f"SCHRITT gesamt rot {out['rot']} von {out['bilder']} Bildern; Gegenprobe " + ", ".join(f"{n} {p}" for n, p in out["gegenprobe"].items())
+          + (f", BLIND {blind}" if blind else ", rot wie erwartet"))
     return 1 if blind or not out["bilder"] else 0
 
 
@@ -1220,13 +1299,79 @@ def kurz(bericht, ziel, umgedreht=None):
     return 1 if blind else 0
 
 
+def tiefste(log, plan):
+    """P12-954/956: aus den Zeilen "FIGURPRUEFUNG selbst tiefste ohne gelenk" der Figurpruefung (--teil selbst) einen Plan der
+    Pruefszene: je Stelle nah (35 cm) und mittel (90 cm), Blick vorn/links/hinten/rechts. Rahmen = die Ecke der Kleidung
+    (ecke:Netz:Flaeche:Nummer), ihr Ort wird im Spiel in der echten Haltung gerechnet (T5: ein fester Punkt lag beim Kriechen neben der Figur)."""
+    import re
+    muster = re.compile(r"FIGURPRUEFUNG selbst tiefste ohne gelenk (\w+) (\w+): ([\d.]+) mm (\w+) ([\d.]+) s (\S+) ort \(([^)]*)\) ecke (\S+)")
+    auf, nr = [], {}
+    for z in open(log, encoding="utf-8", errors="replace"):
+        m = muster.search(z)
+        if not m:
+            continue
+        k, kl, mm, bn, t, netz, ort, ecke = m.groups()
+        n = nr[(k, kl)] = nr.get((k, kl), 0) + 1
+        a = {"koerper": k, "kleidung": kl, "haut": "mittel", "frisur": "lang" if k == "frau" else "kurz", "haarfarbe": "braun", "bart": "keiner", "oberteil": "cyan"}
+        # nah und mittel waagerecht; "unten": 35 Grad von unten ohne Boden (beim Kriechen liegt der Schritt am Boden, waagerecht
+        # sieht man ihn nicht, P12-956 T5)
+        for wort, gr, ng, ob in (("nah", 0.35, 0.0, False), ("mittel", 0.9, 0.0, False), ("unten", 0.6, -35.0, True)):
+            auf.append({"name": f"tief_{k}_{kl}_{n}_{bn}_{wort}", "zweck": "stelle", "aussehen": a, "tun": f"anim:{bn}@{t}", "zeit": 1.0,
+                        "blicke": [0, 90, 180, 270], "rahmen": "ecke:" + ecke, "groesse": gr, "neigung": ng, "ohne_boden": ob,
+                        "stelle": f"{mm} mm {bn} {t} s {netz} (Pruefung, Ort {ort})"})
+    with open(plan, "w", encoding="utf-8") as fh:
+        json.dump({"aufnahmen": auf}, fh, ensure_ascii=False, indent=1)
+    print(f"TIEFSTE {len(auf) // 3} Stellen, {len(auf)} Aufnahmen")
+    return 0 if auf else 1
+
+
+def tiefste_blaetter(ordner, ziel):
+    """Je Stelle ein Blatt: nah, mittel und von unten ohne Boden, je 4 Blicke (halbe Groesse), roter Kreis = Ecke in der Bildmitte; Kopf mit der
+    Tiefe aus der Pruefung und der Tiefe im Spiel (gleiche Ecke, Haltung des Spiels; Zeile "FIGURPROBE ecke" im godot.log)."""
+    import re
+    d = json.load(open(os.path.join(ordner, "aufnahmen.json"), encoding="utf-8"))
+    im_spiel = {}
+    for z in open(os.path.join(ordner, "godot.log"), encoding="utf-8", errors="replace"):
+        m = re.search(r"FIGURPROBE ecke (\S+) \S+: tiefe im spiel ([\d.]+) mm", z)
+        if m:
+            im_spiel[m.group(1)] = float(m.group(2))
+    gruppen = {}
+    for a in d["aufnahmen"]:
+        if a["aufnahme"].startswith("tief_"):
+            gruppen.setdefault(a["aufnahme"].rsplit("_", 1)[0], {}).setdefault(a["aufnahme"].rsplit("_", 1)[1], []).append(a)
+    os.makedirs(ziel, exist_ok=True)
+    s = ImageFont.truetype(SCHRIFT, 15)
+    for g, zeilen in sorted(gruppen.items()):
+        bl = Image.new("RGB", (1280, 50 + 360 * 3), (255, 255, 255))
+        dr = ImageDraw.Draw(bl)
+        for r, wort in enumerate(("nah", "mittel", "unten")):
+            for c, a in enumerate(sorted(zeilen.get(wort, []), key=lambda x: x["blick"])):
+                b = Image.open(os.path.join(ordner, a["name"] + ".png")).convert("RGB").resize((320, 360), Image.LANCZOS)
+                bl.paste(b, (c * 320, 50 + r * 360))
+                dr.ellipse((c * 320 + 150, 50 + r * 360 + 170, c * 320 + 170, 50 + r * 360 + 190), outline=(220, 0, 0), width=1)
+        a0 = zeilen["nah"][0]
+        sp = im_spiel.get(g + "_nah")
+        schreib(dr, (6, 4), f"{g}: {a0['stelle'].split(' (')[0]}, Tiefe im Spiel {sp if sp is not None else '?'} mm", fill=(0, 0, 0), font=s)
+        schreib(dr, (6, 26), "Reihen: nah (35 cm), mittel (90 cm), von unten ohne Boden; Spalten: vorn, links, hinten, rechts; roter Kreis = Stelle",
+                fill=(80, 80, 80), font=s)
+        bl.save(os.path.join(ziel, g + ".png"))
+    print(f"BLAETTER {len(gruppen)} nach {ziel}")
+    return 0
+
+
 def main(argv):
     if argv[:1] == ["selbsttest"]:
         return selbsttest()
+    if len(argv) >= 3 and argv[0] == "tiefste":
+        return tiefste(argv[1], argv[2])
+    if len(argv) >= 3 and argv[0] == "tiefste-blaetter":
+        return tiefste_blaetter(argv[1], argv[2])
     if len(argv) >= 3 and argv[0] == "stellen":
         return stellen(argv[1], argv[2])
     if len(argv) >= 4 and argv[0] == "rock":
         return rock(argv[1], argv[2], argv[3], argv[argv.index("--figuren") + 1] if "--figuren" in argv else None)
+    if len(argv) >= 4 and argv[0] == "schritt":
+        return schritt(argv[1], argv[2], argv[3], argv[argv.index("--figuren") + 1] if "--figuren" in argv else None)
     if len(argv) >= 3 and argv[0] == "kurz":
         return kurz(argv[1], argv[2], argv[argv.index("--umgedreht") + 1] if "--umgedreht" in argv else None)
     if len(argv) >= 3 and argv[0] == "messen":

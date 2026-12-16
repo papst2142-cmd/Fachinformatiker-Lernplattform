@@ -18,7 +18,7 @@ namespace Lernplattform.GodotTeil;
 /// <summary>Eine Aufnahme der Pruefszene.</summary>
 /// <param name="Punkte">Stellen im Skelettraum der Figur (Meter der Datei, wie die Pruefungen rechnen), im Bild markiert.</param>
 public sealed record FigurAufnahme(string Name, string Zweck, PyObjekt Aussehen, string Tun, float Zeit, int[] Blicke, string Rahmen,
-    string? Stelle = null, float[][]? Punkte = null, float Groesse = 0f, float Neigung = 0f);
+    string? Stelle = null, float[][]? Punkte = null, float Groesse = 0f, float Neigung = 0f, bool OhneBoden = false);
 
 public static class FigurprobePlan
 {
@@ -128,6 +128,37 @@ public static class FigurprobePlan
     }
 
     /// <summary>Aufnahmen aus einer Liste (JSON-Feld "aufnahmen", Felder wie <see cref="FigurAufnahme"/> klein geschrieben).</summary>
+    /// <summary>Blicke der Schritt-Probe: vorn und beide Seiten (Lappen zwischen den Beinen sieht man von der Seite, Zacken von vorn).</summary>
+    public static readonly int[] SchrittBlicke = [0, 90, 270];
+
+    /// <summary>Bildhoehe der Schritt-Probe (m) um das Becken: Huefte bis Knie, etwa 1,3 mm je Bildpunkt.</summary>
+    public const float SchrittGroesse = 0.9f;
+
+    /// <summary>
+    /// A 1.65.0 (Weisung P12-956, Fehlerart Schritt-Lappen/Zacken T1-T4): jedes Outfit mit Hose (alle ausser Rock und Kleid), jede
+    /// Bewegung zu vier Zeiten (Anfang, Viertel, Mitte, drei Viertel wie die Selbstpruefung), nah um das Becken, vorn und von beiden
+    /// Seiten. Wie die Rock-Probe zusaetzlich Maske und Tiefe ohne Kleidung (wo hinter dem Stoff kein Koerper ist).
+    /// </summary>
+    public static List<FigurAufnahme> Schritt()
+    {
+        var r = new List<FigurAufnahme>();
+        foreach (var k in new[] { "mann", "frau" })
+        {
+            foreach (var kl in FigurTabelle.KleidungenVon(k).Where(x => !RockKleidungen.Contains(x)))
+            {
+                foreach (var bn in FigurTabelle.Bewegungen)
+                {
+                    foreach (var teil in new[] { "0", "25", "50", "75" })
+                    {
+                        r.Add(new FigurAufnahme($"schritt_{k}_{kl}_{bn}_{teil}", "schritt", Person(k, kl, frisur: k == "frau" ? "lang" : "kurz"),
+                            $"anim:{bn}@{teil}%", 1f, SchrittBlicke, "nah:pelvis", Groesse: SchrittGroesse));
+                    }
+                }
+            }
+        }
+        return r;
+    }
+
     public static List<FigurAufnahme> Lesen(string json)
     {
         using var d = JsonDocument.Parse(json);
@@ -139,7 +170,8 @@ public static class FigurprobePlan
             var blicke = e.TryGetProperty("blicke", out var b) ? b.EnumerateArray().Select(x => x.GetInt32()).ToArray() : [0];
             float[][]? punkte = e.TryGetProperty("punkte", out var p) ? p.EnumerateArray().Select(q => q.EnumerateArray().Select(x => x.GetSingle()).ToArray()).ToArray() : null;
             r.Add(new FigurAufnahme(S("name", "bild"), S("zweck", "bild"), Py(e.GetProperty("aussehen")), S("tun", "stehen"), F("zeit", 1f), blicke,
-                S("rahmen", "ganz"), e.TryGetProperty("stelle", out var st) ? st.GetString() : null, punkte, F("groesse", 0f), F("neigung", 0f)));
+                S("rahmen", "ganz"), e.TryGetProperty("stelle", out var st) ? st.GetString() : null, punkte, F("groesse", 0f), F("neigung", 0f),
+                e.TryGetProperty("ohne_boden", out var ob) && ob.ValueKind == JsonValueKind.True));
         }
         return r;
     }

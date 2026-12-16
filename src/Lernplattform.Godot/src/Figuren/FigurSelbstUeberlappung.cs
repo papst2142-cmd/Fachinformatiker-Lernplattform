@@ -170,7 +170,7 @@ public static class FigurSelbstUeberlappung
                 try
                 {
                     var sk = m.Skelett;
-                    var teile = m.Kleidung.SelectMany(x => FigurNetz.HautVon(sk, x, null).Select(h => (Name: x.Name.ToString(), H: h))).ToList();
+                    var teile = m.Kleidung.SelectMany(x => FigurNetz.HautVon(sk, x, null).Select((h, f) => (Name: x.Name.ToString(), F: f, H: h))).ToList();
                     var netze = teile.Select(t => Netz.Von(FigurNetz.Gehaeutet(sk, t.H, sk.GetBoneGlobalRest), t.H.Idx)).ToList();
                     var ruhePaare = new List<HashSet<((int, int), int)>>();
                     var ruheZahl = 0;
@@ -183,7 +183,7 @@ public static class FigurSelbstUeberlappung
                     // Nur Zahl fuer die Meldung (keine Regel): Stellen an einer Gelenk-Falte (Kante und Dreieck haengen am staerksten an
                     // verschiedenen Knochen, z. B. Aermel gegen Rumpf in der Achsel, Wade gegen Oberschenkel in der Kniekehle)
                     var (mitFalte, ohneFalte) = (0, 0);
-                    var tiefsteOhne = new List<(float T, string Wo, Vector3 Ort)>();
+                    var tiefsteOhne = new List<(float T, string Wo, Vector3 Ort, string Ecke)>();
                     var ohneTief = 0f;
                     if (gegen < 0f) { gegen = Gegenprobe(sk, teile.Select(t => t.H).ToList(), netze); }
                     var (tiefst, wo, bilder, rot) = (0f, "", 0, 0);
@@ -216,7 +216,8 @@ public static class FigurSelbstUeberlappung
                                         else
                                         {
                                             if (gleich >= 0) { tiefsteOhne.RemoveAt(gleich); }
-                                            tiefsteOhne.Add((x.Tiefe, wo2, x.Ort));
+                                            // P12-956 T5: dazu die Ecke (Netz, Flaeche, Nummer), die Pruefszene rechnet ihren Ort in der Haltung des Spiels
+                                            tiefsteOhne.Add((x.Tiefe, wo2, x.Ort, string.Create(CultureInfo.InvariantCulture, $"{teile[i].Name}:{teile[i].F}:{x.Kante.Item1}")));
                                             tiefsteOhne.Sort((u1, u2) => u2.T.CompareTo(u1.T));
                                             if (tiefsteOhne.Count > 3) { tiefsteOhne.RemoveAt(3); }
                                         }
@@ -238,7 +239,7 @@ public static class FigurSelbstUeberlappung
                         }
                         jetzt[Lernplattform.GodotTeil.SelbstStand.Schluessel(k, kl, bn)] = new(bStellen, Lernplattform.GodotTeil.SelbstStand.Zehntel(bTiefe));
                     }
-                    foreach (var (tt, ww, oo) in tiefsteOhne) { GD.Print(string.Create(CultureInfo.InvariantCulture, $"FIGURPRUEFUNG selbst tiefste ohne gelenk {k} {kl}: {tt * 1000:0.0} mm {ww} ort ({oo.X:0.000},{oo.Y:0.000},{oo.Z:0.000})")); }
+                    foreach (var (tt, ww, oo, ee) in tiefsteOhne) { GD.Print(string.Create(CultureInfo.InvariantCulture, $"FIGURPRUEFUNG selbst tiefste ohne gelenk {k} {kl}: {tt * 1000:0.0} mm {ww} ort ({oo.X:0.000},{oo.Y:0.000},{oo.Z:0.000}) ecke {ee}")); }
                     foreach (var (dk, dv) in diag) { GD.Print(string.Create(CultureInfo.InvariantCulture, $"SELBSTDIAG {k} {kl} {dk}: {dv.N} stellen, tiefste {dv.T * 1000:0.0} mm")); }
                     // Ohne abgenommenen Stand (vor dem ersten sauberen Bau) bleibt jedes Bild mit Stelle rot (nichts gelockert)
                     if (rot > 0 && stand == null) { rotListe.Add(string.Create(CultureInfo.InvariantCulture, $"Stoff ueberlappt sich selbst {k} {kl}: {rot} von {bilder} Bildern, tiefste {tiefst * 1000:0.0} mm ({wo}), Grenze {Grenze * 1000:0.0} mm")); }

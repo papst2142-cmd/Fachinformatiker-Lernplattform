@@ -75,7 +75,7 @@ public partial class Haupt
     private void FigurprobeLaden(string plan)
     {
         if (BpWert("--figurprobe-gegenprobe") == "haut") { Figuren.FigurModell.HautGegenprobe = "kleid"; }
-        _fpPlan = plan == "voll" ? FigurprobePlan.Voll() : plan == "rock" ? FigurprobePlan.Rock() : plan == "umgedreht" ? FigurprobePlan.Umgedreht() : FigurprobePlan.Lesen(File.ReadAllText(plan));
+        _fpPlan = plan == "voll" ? FigurprobePlan.Voll() : plan == "rock" ? FigurprobePlan.Rock() : plan == "schritt" ? FigurprobePlan.Schritt() : plan == "umgedreht" ? FigurprobePlan.Umgedreht() : FigurprobePlan.Lesen(File.ReadAllText(plan));
         // Baustein 6: die Aufnahmen der Referenzbilder (werkzeuge/godot/figurprobe_daten/referenz/referenz.json) gehoeren zum vollen Plan
         if (plan == "voll" && BpWert("--figurprobe-referenz") is { } refDatei && File.Exists(refDatei))
         {
@@ -181,6 +181,11 @@ public partial class Haupt
                 {
                     var name = string.Create(CultureInfo.InvariantCulture, $"{a.Name}_b{a.Blicke[_fpBlick]:000}");
                     GetViewport().GetTexture().GetImage().SavePng(Path.Combine(_bpOrdner, name + ".png"));
+                    if (a.Rahmen.StartsWith("ecke:", StringComparison.Ordinal) && _fpBlick == 0)
+                    {
+                        // Tiefe der Selbstueberlappung an der Ecke in der Haltung dieses Fotos (die Haltung setzt sich erst nach einigen Bildern)
+                        GD.Print(string.Create(CultureInfo.InvariantCulture, $"FIGURPROBE ecke {a.Name} {a.Rahmen[5..]}: tiefe im spiel {_fpEckeTiefe:0.0} mm"));
+                    }
                     MaskeAn(true);
                     _fpWarten = 0;
                     _fpSchritt = 4;
@@ -191,6 +196,14 @@ public partial class Haupt
                 {
                     var name = string.Create(CultureInfo.InvariantCulture, $"{a.Name}_b{a.Blicke[_fpBlick]:000}");
                     GetViewport().GetTexture().GetImage().SavePng(Path.Combine(_bpOrdner, name + "_maske.png"));
+                    if (a.Zweck == "schritt")
+                    {
+                        // P12-956: Dehnung des Stoffs je Ecke (Lappen/Zacken zwischen den Beinen sind stark gedehnte Flaechen)
+                        DehnungAn();
+                        _fpWarten = 0;
+                        _fpSchritt = 8;
+                        return;
+                    }
                     if (a.Zweck is "loch" or "referenz" or "rock")
                     {
                         TiefeAn(false);
@@ -242,12 +255,26 @@ public partial class Haupt
                     FigurprobeBildFertig(a, name);
                 }
                 break;
+            case 8:
+                if (++_fpWarten < FpWarte) { return; }
+                {
+                    var name = string.Create(CultureInfo.InvariantCulture, $"{a.Name}_b{a.Blicke[_fpBlick]:000}");
+                    GetViewport().GetTexture().GetImage().SavePng(Path.Combine(_bpOrdner, name + "_dehnung.png"));
+                    MaskeAn(false);
+                    FigurprobeBildFertig(a, name);
+                }
+                break;
         }
     }
 
     /// <summary>Ein Bild fertig: Zeile in aufnahmen.json, dann naechster Blick oder naechste Aufnahme.</summary>
     private void FigurprobeBildFertig(FigurAufnahme a, string name)
     {
+        if (a.OhneBoden && _fpCullFoto is { } cull && _spielfigur is { } sfb)
+        {
+            foreach (var mi in sfb.Modell.Haut.Concat(sfb.Modell.Kleidung).Concat(sfb.Modell.Haar)) { mi.Layers &= ~FpEbene; }
+            _kamera.CullMask = cull;
+        }
         _fpZeilen.Add(Zeile(a, name));
         AufnahmenSchreiben();
         GD.Print(string.Create(CultureInfo.InvariantCulture, $"FIGURPROBE {name} {a.Zweck} figur {_spielfigur?.Knoten.GlobalPosition} auge {_kamera.GlobalPosition} ziel {_fpZiel} nah {_kamera.Near:0.0000} fern {_kamera.Far:0.0}"));
@@ -396,6 +423,91 @@ public partial class Haupt
         }
         """;
 
+    /// <summary>Dehnung je Ecke: Wert (x 10, 0..1023) steht schon in Rot und Gruen der Eckfarbe (je Stufe 8 Werte wie die Tiefe; die
+    /// Eckfarben haben nur 8 Bit), der Shader gibt sie unveraendert aus.</summary>
+    private const string FpDehnungCode = """
+        shader_type spatial;
+        render_mode unshaded, cull_disabled, fog_disabled;
+        varying flat vec4 farbe;
+        void vertex() { farbe = COLOR; }
+        void fragment() {
+            vec3 b = farbe.rgb;
+            ALBEDO = mix(b / 12.92, pow((b + 0.055) / 1.055, vec3(2.4)), step(vec3(0.04045), b));
+        }
+        """;
+
+    private Shader? _fpDehnungShader;
+
+    /// <summary>
+    /// A 1.65.0 (Weisung P12-956, Fehlerart Schritt-Lappen/Zacken): auf den Masken-Netzen (nach <see cref="MaskeAn"/>) je Ecke der
+    /// Kleidung die Dehnung in der gezeigten Haltung: laengste Kante an der Ecke im Verhaeltnis zur Ruhelage (1 = wie modelliert).
+    /// Haut und Haar 0 (sie verdecken nur). Ein Lappen zwischen den Beinen ist eine stark gedehnte Flaeche, ein Zacken eine stark
+    /// gedehnte Kante.
+    /// </summary>
+    private void DehnungAn()
+    {
+        if (_spielfigur is not { } sf || _fpGemerkt is null) { return; }
+        var mat = new ShaderMaterial { Shader = _fpDehnungShader ??= new Shader { Code = FpDehnungCode } };
+        var sk = sf.Modell.Skelett;
+        foreach (var mi in _fpGemerkt.Keys)
+        {
+            var m = mi.Mesh;
+            var stoff = sf.Modell.Kleidung.Contains(mi) && mi.Skin is not null;
+            var haeute = stoff ? FigurNetz.HautVon(sk, mi, null) : null;
+            var neu = new ArrayMesh();
+            for (var s = 0; s < m.GetSurfaceCount(); s++)
+            {
+                var ar = m.SurfaceGetArrays(s);
+                var n = ((Vector3[])ar[(int)Mesh.ArrayType.Vertex]).Length;
+                var farben = new Color[n];
+                if (haeute is not null)
+                {
+                    var h = haeute[s];
+                    // modellierte Form = Ecken der Datei (h.V); Massstab Datei -> Skelett als Median aller Kanten (fast alle Kanten
+                    // sind ungedehnt; die Ruhehaltung des Skeletts ist NICHT die modellierte Form: dort waere schon Stehen "gedehnt")
+                    var p = FigurNetz.Gehaeutet(sk, h);
+                    var q = new List<(int U, int W, float Q)>();
+                    for (var i = 0; i + 2 < h.Idx.Length; i += 3)
+                    {
+                        for (var e = 0; e < 3; e++)
+                        {
+                            var (u, w) = (h.Idx[i + e], h.Idx[i + ((e + 1) % 3)]);
+                            var lr = h.V[u].DistanceTo(h.V[w]);
+                            if (lr > 1e-6f) { q.Add((u, w, p[u].DistanceTo(p[w]) / lr)); }
+                        }
+                    }
+                    var mass = q.Count > 0 ? q.Select(x => x.Q).Order().ElementAt(q.Count / 2) : 1f;
+                    var d = new float[n];
+                    foreach (var (u, w, qq) in q)
+                    {
+                        d[u] = Math.Max(d[u], qq / mass);
+                        d[w] = Math.Max(d[w], qq / mass);
+                    }
+                    // Blau = Ecke im Schritt (1) oder nicht (0), nach ihrer Lage in der Ruhehaltung des Skeletts: zwischen den beiden
+                    // Hueftgelenken (seitlich hoechstens ein Drittel ihres Abstands von der Mitte), von 3 cm ueber bis 25 cm unter ihnen,
+                    // vorn wie hinten. Die Gewichte allein trennen nicht (beim Fantasy-Outfit haengen auch Knie-Ecken an beiden Beinen).
+                    var ruhe = FigurNetz.Gehaeutet(sk, h, sk.GetBoneGlobalRest);
+                    var (hl, hr) = (sk.GetBoneGlobalRest(sk.FindBone("thigh_l")).Origin, sk.GetBoneGlobalRest(sk.FindBone("thigh_r")).Origin);
+                    var (mitte, quer) = ((hl + hr) * 0.5f, (hl - hr).Normalized());
+                    var breite = hl.DistanceTo(hr) / 3f;
+                    for (var v = 0; v < n; v++)
+                    {
+                        var rel = ruhe[v] - mitte;
+                        var lage = Math.Abs(rel.Dot(quer)) <= breite && rel.Y <= 0.03f && rel.Y >= -0.25f ? 1 : 0;
+                        var c = (int)Math.Clamp(MathF.Round(d[v] * 10f), 0f, 1023f);
+                        farben[v] = new Color(((c / 32 * 8) + 4) / 255f, ((c % 32 * 8) + 4) / 255f, ((lage * 64) + 4) / 255f);
+                    }
+                }
+                ar[(int)Mesh.ArrayType.Color] = farben;
+                var fmt = m is ArrayMesh am ? (Mesh.ArrayFormat)((long)am.SurfaceGetFormat(s) & ~0x1FFFL) : 0;
+                neu.AddSurfaceFromArrays(Mesh.PrimitiveType.Triangles, ar, null, null, fmt);
+            }
+            mi.Mesh = neu;
+            HaeutungNeu(mi);
+            for (var s = 0; s < neu.GetSurfaceCount(); s++) { mi.SetSurfaceOverrideMaterial(s, mat); }
+        }
+    }
+
     private const string FpTiefeCode = """
         shader_type spatial;
         render_mode unshaded, cull_disabled, fog_disabled;
@@ -435,6 +547,13 @@ public partial class Haupt
             var w = a.Rahmen[6..].Split(',').Select(x => float.Parse(x, CultureInfo.InvariantCulture)).ToArray();
             ziel = sfp.Modell.Skelett.GlobalTransform * new Vector3(w[0], w[1], w[2]);
         }
+        // P12-956 T5: "ecke:<Netz>:<Flaeche>:<Nummer>" = eine Ecke der Kleidung (aus der Selbstpruefung), ihr Ort in der Haltung,
+        // die das Spiel gerade zeigt (lineare Haeutung wie der Shader); ein fester Punkt aus der Pruefung lag beim Kriechen neben der Figur
+        if (a.Rahmen.StartsWith("ecke:", StringComparison.Ordinal) && _spielfigur is { } sfe)
+        {
+            ziel = sfe.Modell.Skelett.GlobalTransform * EckeImSpiel(sfe, a.Rahmen[5..], out var mm);
+            _fpEckeTiefe = mm;
+        }
         var fov = Mathf.DegToRad(FpSichtfeld);
         var abstand = groesse * einheiten / (2f * MathF.Tan(fov / 2f));
         var d = Mathf.DegToRad(_fpRichtung + blick);
@@ -447,6 +566,27 @@ public partial class Haupt
         k.Drehung = _fpRichtung + blick;
     }
 
+    /// <summary>Ort (Skelettraum) der Ecke "Netz:Flaeche:Nummer" in der aktuellen Haltung und die tiefste Selbstueberlappung an
+    /// Kanten dieser Ecke (mm, wie FigurSelbstUeberlappung; 0 = keine). Netz fehlt = Fehler (der Plan passt nicht zur Figur).</summary>
+    private static Vector3 EckeImSpiel(Spielfigur sf, string ecke, out float tiefeMm)
+    {
+        var t = ecke.Split(':');
+        var sk = sf.Modell.Skelett;
+        var mi = sf.Modell.Kleidung.FirstOrDefault(m => m.Name.ToString() == t[0])
+            ?? throw new InvalidOperationException($"Figurprobe: Netz {t[0]} nicht an der Figur");
+        var h = FigurNetz.HautVon(sk, mi, null)[int.Parse(t[1], CultureInfo.InvariantCulture)];
+        var v = int.Parse(t[2], CultureInfo.InvariantCulture);
+        var p = FigurNetz.Gehaeutet(sk, h);
+        var netz = FigurSelbstUeberlappung.Netz.Von(FigurNetz.Gehaeutet(sk, h, sk.GetBoneGlobalRest), h.Idx);
+        tiefeMm = FigurSelbstUeberlappung.KreuzungenMitOrt(netz, p).Where(x => x.Kante.Item1 == v || x.Kante.Item2 == v)
+            .Select(x => x.Tiefe * 1000f).DefaultIfEmpty(0f).Max();
+        return p[v];
+    }
+
+    private float _fpEckeTiefe;
+
+    private uint? _fpCullFoto;
+
     private Vector3? _fpAuge;
     private Vector3 _fpZiel;
 
@@ -455,6 +595,14 @@ public partial class Haupt
     {
         if (!_fpAn || _fpAuge is not { } auge) { return; }
         _kamera.LookAtFromPosition(auge, _fpZiel, Vector3.Up);
+        // P12-956 T5: Aufnahme "ohne Boden" (Blick von unten auf Stellen am Boden, z. B. beim Kriechen): im Foto nur die Figur, Licht
+        // und Himmel wie im Spiel; die Masken setzen ihre Ebene selbst
+        _fpCullFoto ??= _kamera.CullMask;
+        if (_fpI < _fpPlan.Count && _fpPlan[_fpI].OhneBoden && _fpGemerkt is null && _spielfigur is { } sfb)
+        {
+            foreach (var mi in sfb.Modell.Haut.Concat(sfb.Modell.Kleidung).Concat(sfb.Modell.Haar)) { mi.Layers |= FpEbene; }
+            _kamera.CullMask = FpEbene;
+        }
         // ohne Versatz der Bedienelemente (die Spielkamera verschiebt das Bild um Kopfzeile und Tafel), festes Sichtfeld
         _kamera.Projection = Camera3D.ProjectionType.Perspective;
         _kamera.KeepAspect = Camera3D.KeepAspectEnum.Height;

@@ -5,10 +5,13 @@
 #           (figurprobe.py messen) mit Referenzvergleich und Gegenproben (figurprobe_daten/gegenproben); Bericht
 #           <ausgabe>/voll/bericht.json, Pruefbilder <ausgabe>/voll/pruefbilder/, kurzer Bericht nach figuren/figurprobe.json
 # stellen : Baustein 4, je rote Zeile von figuren/pruefung.json ein Pruefbild (Foto im Spiel + Teil markiert)
-# alles   : voll, stellen und rock (Vorgabe)
+# alles   : voll, stellen, rock und schritt (Vorgabe)
 # rock    : Rock-Probe (FigurprobePlan.Rock: Frau bluse_rock und kleid, jede Bewegung Anfang/Mitte/Ende, 6 Blicke 15 Grad von oben),
 #           Schnittkante der Bein-Haut ab 2 Bildpunkten rot; Gegenprobe derselbe Plan ohne Rock (muss rot sein). Bericht <ausgabe>/rock/,
 #           kurz nach figuren/figurprobe_rock.json (Weisung P12-951: ersetzt Teil (b) der geometrischen Rock-Pruefung)
+# schritt : Schritt-Probe (FigurprobePlan.Schritt, Weisung P12-956: jedes Outfit mit Hose, jede Bewegung zu 4 Zeiten, Becken nah, vorn
+#           und beide Seiten), Fehlerart Schritt-Lappen (Stoff im Schritt > 3,5-fach gedehnt, ab 1 000 Bildpunkten am Stueck); Gegenprobe
+#           figurprobe_daten/gegenproben/schritt_ze (Chats Funde T1-T4, jedes Bild muss rot sein). Kurz nach figuren/figurprobe_schritt.json
 # Laeuft wie das Spiel auf Geraeten: Renderer "mobile" (Vulkan; im Container lavapipe), Stufe mittel, Tag, 640x720.
 # Braucht ein Display (Xvfb) und python3 mit numpy und Pillow. Dauer voll etwa 90 min im Container (llvmpipe).
 set -uo pipefail
@@ -52,5 +55,12 @@ if [ "$satz" = rock ] || [ "$satz" = alles ]; then
   lauf rock "$aus/rock_gegenprobe" --figurprobe-gegenprobe rock || rc=1
   python3 -I "$hier/figurprobe.py" messen "$aus/rock_gegenprobe" "$aus/rock_gegenprobe/bericht.json" > /dev/null || true
   python3 -I "$hier/figurprobe.py" rock "$aus/rock/bericht.json" "$aus/rock_gegenprobe/bericht.json" "$fig/figurprobe_rock.json" --figuren "$fig" || rc=1
+fi
+if [ "$satz" = schritt ] || [ "$satz" = alles ]; then
+  lauf schritt "$aus/schritt" || rc=1
+  python3 -I "$hier/figurprobe.py" messen "$aus/schritt" "$aus/schritt/bericht.json" || rc=1
+  rm -rf "$aus/schritt_gegenprobe"; cp -r "$daten/gegenproben/schritt_ze" "$aus/schritt_gegenprobe"
+  python3 -I "$hier/figurprobe.py" messen "$aus/schritt_gegenprobe" "$aus/schritt_gegenprobe/bericht.json" > /dev/null || true
+  python3 -I "$hier/figurprobe.py" schritt "$aus/schritt/bericht.json" "$aus/schritt_gegenprobe/bericht.json" "$fig/figurprobe_schritt.json" --figuren "$fig" || rc=1
 fi
 exit $rc

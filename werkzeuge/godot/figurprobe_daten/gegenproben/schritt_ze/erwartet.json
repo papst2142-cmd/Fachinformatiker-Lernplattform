@@ -1,0 +1,13 @@
+{
+ "arten": [
+  "Schritt-Lappen"
+ ],
+ "stand": "Teilbau ze (Teil 8, auf rcu547 b489f0e), Frau hosenanzug/jacke/kleid zf (Teil 9)",
+ "nachweis": "Weisung P12-956: Chats Funde T1 Mann Alltag Sprint (Lappen von der Seite), T2 Frau Alltag Sprung-Landung (Zacken vorn), T3 Mann Anzug Joggen (Lappen-Linie seitlich), T4 Mann Jacke Sprung-Start (Kerbe/Flaeche vorn) muessen als Schritt-Lappen rot sein; jedes Bild einzeln.",
+ "bilder": {
+  "schritt_mann_alltag_Sprint_Loop_b090": "T1",
+  "schritt_frau_alltag_Jump_Land_b000": "T2",
+  "schritt_mann_anzug_Jog_Fwd_Loop_b090": "T3",
+  "schritt_mann_jacke_Jump_Start_b000": "T4"
+ }
+}

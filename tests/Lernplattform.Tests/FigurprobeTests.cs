@@ -163,4 +163,65 @@ public class FigurprobeTests
             Assert.True(r.GetProperty("pruefbild").ValueKind == JsonValueKind.String, "ohne Pruefbild: " + r.GetProperty("text").GetString());
         }
     }
+
+    /// <summary>
+    /// A 1.65.0 (Weisung P12-956, Fehlerart Schritt-Lappen/Zacken): der Plan "schritt" deckt jedes Outfit mit Hose (alle ausser Rock
+    /// und Kleid) beider Koerper ab, jede Bewegung des Spiels zu vier Zeiten, nah am Becken, von vorn und beiden Seiten.
+    /// </summary>
+    [Fact]
+    public void PlanSchritt_DecktHosenOutfitsBewegungenUndBlickeAb()
+    {
+        var plan = FigurprobePlan.Schritt();
+        Assert.Equal(plan.Count, plan.Select(a => a.Name).Distinct().Count());
+        foreach (var k in new[] { "mann", "frau" })
+        {
+            var hosen = FigurTabelle.KleidungenVon(k).Where(x => !FigurprobePlan.RockKleidungen.Contains(x)).ToList();
+            Assert.NotEmpty(hosen);
+            foreach (var kl in hosen)
+            {
+                foreach (var bn in FigurTabelle.Bewegungen)
+                {
+                    foreach (var t in new[] { "0%", "25%", "50%", "75%" })
+                    {
+                        var a = Assert.Single(plan, x => (string?)x.Aussehen["koerper"] == k && (string?)x.Aussehen["kleidung"] == kl && x.Tun == $"anim:{bn}@{t}");
+                        Assert.Equal("schritt", a.Zweck);
+                        Assert.Equal([0, 90, 270], a.Blicke);
+                        Assert.Equal("nah:pelvis", a.Rahmen);
+                    }
+                }
+            }
+        }
+        Assert.DoesNotContain(plan, a => FigurprobePlan.RockKleidungen.Contains((string?)a.Aussehen["kleidung"] ?? ""));
+    }
+
+    /// <summary>
+    /// Bericht der Schritt-Probe <c>figuren/figurprobe_schritt.json</c>: gehoert zu genau diesen Figurteilen, Renderer "mobile", fertig,
+    /// alle Bilder des Plans, feste Grenzen (3,5-fach, 1 000 Bildpunkte am Stueck), jedes Bild der Gegenprobe (Chats Funde T1-T4) rot, jedes Rot mit
+    /// Pruefbild.
+    /// </summary>
+    [Fact]
+    public void BerichtSchritt_PasstZuDenFigurteilen_GegenprobeRot_JedesRotMitPruefbild()
+    {
+        using var d = JsonDocument.Parse(File.ReadAllText(Path.Combine(Figuren, "figurprobe_schritt.json")));
+        var b = d.RootElement;
+        Assert.Equal(1, b.GetProperty("format").GetInt32());
+        Assert.StartsWith("mobile", b.GetProperty("renderer").GetString(), StringComparison.Ordinal);
+        Assert.True(b.GetProperty("fertig").GetBoolean(), "Lauf nicht fertig");
+        Assert.Equal(FigurprobePlan.Schritt().Sum(a => a.Blicke.Length), b.GetProperty("bilder").GetInt32());
+        Assert.Equal(3.5, b.GetProperty("grenze_dehnung").GetDouble());
+        Assert.Equal(1000, b.GetProperty("grenze_bildpunkte").GetInt32());
+        var summen = b.GetProperty("figuren").EnumerateObject().ToDictionary(x => x.Name, x => x.Value.GetString());
+        var dateien = Directory.GetFiles(Figuren, "*.glb").Select(x => Path.GetFileName(x)).Order(StringComparer.Ordinal).ToList();
+        Assert.Equal(dateien, summen.Keys.Order(StringComparer.Ordinal).ToList());
+        foreach (var f in dateien)
+        {
+            Assert.Equal(Convert.ToHexStringLower(SHA256.HashData(File.ReadAllBytes(Path.Combine(Figuren, f)))), summen[f]);
+        }
+        Assert.Empty(b.GetProperty("gegenprobe_blind").EnumerateArray());
+        Assert.Equal(4, b.GetProperty("gegenprobe").EnumerateObject().Count());
+        foreach (var r in b.GetProperty("rot_liste").EnumerateArray())
+        {
+            Assert.True(r.GetProperty("pruefbild").ValueKind == JsonValueKind.String, "ohne Pruefbild: " + r.GetProperty("text").GetString());
+        }
+    }
 }
