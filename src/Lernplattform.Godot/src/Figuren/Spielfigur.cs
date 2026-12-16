@@ -785,6 +785,17 @@ public sealed class Spielfigur
     /// A 1.64.0: Material der Kleidungswelle (<c>&lt;koerper&gt;_KW_&lt;schluessel&gt;[_xNNN]__&lt;teil&gt;</c>, farbneutral) in der Farbe seiner
     /// Gruppe mal Faktor (<see cref="Outfits.Stoff"/>, dazu NNN/100 aus dem Namen); feste Farben bleiben fest. Sonst null.
     /// </summary>
+    /// <summary>Schluessel im glTF-Extra eines Stoffs der Kleidungswelle: 1 / Mittel seiner Textur (FigurBau.Material, P12-950).</summary>
+    public const string FarbFaktorSchluessel = "farbfaktor";
+
+    /// <summary>
+    /// Faktor 1 / Mittel der Stofftextur aus dem glTF-Extra (Meta "extras"); ohne Extra 1. Seit A 1.65.0 (Weisung P12-950) steht er
+    /// nicht mehr in der Farbe, weil glTF dort nur 0..1 erlaubt.
+    /// </summary>
+    public static float FarbFaktor(Material mat) =>
+        mat.HasMeta("extras") && mat.GetMeta("extras").AsGodotDictionary() is { } ex && ex.TryGetValue(FarbFaktorSchluessel, out var f)
+            ? (float)f.AsDouble() : 1f;
+
     private static StandardMaterial3D? KwErsatz(StandardMaterial3D mat, string koerper, string modell, Func<string, string?> gruppe)
     {
         var name = mat.ResourceName;
@@ -802,7 +813,8 @@ public sealed class Spielfigur
         }
         if (Outfits.Stoff(koerper, modell, schluessel) is not { } st) { return null; }
         var m = (StandardMaterial3D)mat.Duplicate();
-        var basis = mat.AlbedoColor;
+        var basis = mat.AlbedoColor * FarbFaktor(mat);
+        basis.A = mat.AlbedoColor.A;
         if (st.Gruppe == "fest")
         {
             m.AlbedoColor = new Color(st.Fest.R * basis.R, st.Fest.G * basis.G, st.Fest.B * basis.B, basis.A);

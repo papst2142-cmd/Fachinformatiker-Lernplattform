@@ -2650,7 +2650,11 @@ public sealed class FigurBau
                 Melde(string.Create(System.Globalization.CultureInfo.InvariantCulture, $"  stoff {koerper} {mat.ResourceName}: faktor {nnn / 100f:0.00} nur aus dem Namen (Quelle trug ihn doppelt als Farbe)"));
                 a0 = new Color(1f, 1f, 1f, a0.A);
             }
-            mat.AlbedoColor = new Color(a0.R / mittel, a0.G / mittel, a0.B / mittel, a0.A);
+            // A 1.65.0 (Weisung P12-950, Fund glTF-Validator VALUE_NOT_IN_RANGE): glTF erlaubt als Farbe nur 0..1; 1 / Mittel liegt darueber
+            // (etwa 1,05). Die Farbe bleibt deshalb die der Quelle, der Faktor reist als glTF-Extra "farbfaktor" (Godot: Meta "extras")
+            // mit, Spielfigur.KwErsatz rechnet ihn wie vorher ein; das Bild im Spiel bleibt gleich.
+            mat.AlbedoColor = a0;
+            mat.SetMeta("extras", new Godot.Collections.Dictionary { [Spielfigur.FarbFaktorSchluessel] = 1f / mittel });
             Melde(string.Create(System.Globalization.CultureInfo.InvariantCulture, $"  stoff {koerper} {mat.ResourceName}: textur mittel {mittel:0.000}, farbe x {1f / mittel:0.000}"));
         }
         var grund = Datei($"{koerper}_{(mat.ResourceName != "" ? mat.ResourceName : "material")}");
