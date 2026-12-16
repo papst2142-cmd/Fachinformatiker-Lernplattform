@@ -202,6 +202,7 @@ public static class FigurAermelZu
         {
             var neu = new ArrayMesh();
             var geaendert = false;
+            var flaechen = new List<(int K, Godot.Collections.Array Ar, Vector3[] Vv, Vector3[] Wege, Transform3D[] T, FigurHaut H, bool MitGew, int[] Bo, float[] We)>();
             for (var k = 0; k < hs.Count; k++)
             {
                 var h = hs[k];
@@ -252,54 +253,78 @@ public static class FigurAermelZu
                     geaendert = true;
                     maxMm = Math.Max(maxMm, weg.Length() * 1000f);
                 }
-                // Buendchenrand als Ganzes (P12-946 Punkt 1): die Rand-Ecken im ganz engen Stueck laengs der Achse glaetten. Ein
-                // gewellter Rand der Quelle (einzelne Ecke bis 9 mm weiter zur Hand) wird nach dem Einziehen in Bewegung zum Stachel
-                // (Pruefung Zacke am Buendchen, Mann Alltag Sitting_Exit 9,8 mm)
-                if (!EngAlt && ar[(int)Mesh.ArrayType.Index].VariantType != Variant.Type.Nil && (int[])ar[(int)Mesh.ArrayType.Index] is { Length: > 0 } ixr)
+                flaechen.Add((k, ar, vv, wege, t, h, mitGew, bo, we));
+            }
+            // Buendchenrand als Ganzes (P12-946 Punkt 1): die Rand-Ecken im ganz engen Stueck laengs der Achse glaetten. Ein
+            // gewellter Rand der Quelle (einzelne Ecke bis 9 mm weiter zur Hand) wird nach dem Einziehen in Bewegung zum Stachel
+            // (Pruefung Zacke am Buendchen, Mann Alltag Sitting_Exit 9,8 mm). Ueber ALLE Teilflaechen des Kleidungsteils zusammen:
+            // je Teilflaeche ist eine Naht (Pullover_0/_1 am Buendchen) ein eigener Rand und wurde verschieden verschoben, die Naht
+            // riss bis 3,7 mm auf (Fund Haupt-Thread 16.12., Naht-Pruefung "nach arm"; gleiche Fehlerart wie SaumGlaetten 14.12.)
+            if (!EngAlt)
+            {
+                var off = new int[flaechen.Count];
+                var alle = new List<Vector3>();
+                var ixAlle = new List<int>();
+                var wo = new List<(int F, int V)>();
+                for (var fi = 0; fi < flaechen.Count; fi++)
                 {
-                    var (schleifen, rep) = FigurSaum.Schleifen(vv, ixr);
-                    var glieder = new Dictionary<int, List<int>>();
-                    for (var i = 0; i < rep.Length; i++) { (glieder.TryGetValue(rep[i], out var gl) ? gl : glieder[rep[i]] = []).Add(i); }
-                    foreach (var s in schleifen)
+                    var (k, ar, vv, _, _, _, _, _, _) = flaechen[fi];
+                    off[fi] = alle.Count;
+                    alle.AddRange(ps[k]);
+                    for (var v = 0; v < vv.Length; v++) { wo.Add((fi, v)); }
+                    if (ar[(int)Mesh.ArrayType.Index].VariantType != Variant.Type.Nil && (int[])ar[(int)Mesh.ArrayType.Index] is { Length: > 0 } ixr)
                     {
-                        var n = s.Count;
-                        var tt = new float[n];
-                        var an = new bool[n];
-                        var axe = new (Vector3 E, Vector3 D, float B)[n];
-                        for (var i = 0; i < n; i++)
-                        {
-                            var v = s[i];
-                            var bn = sk.GetBoneName(h.Knochen[h.Bo[(v * h.St) + FigurNetz.Staerkster(h, v)]]);
-                            if (FigurNetz.Gruppe(bn) is not ("unterarm" or "hand") || !achse.TryGetValue(bn.EndsWith("_l", StringComparison.Ordinal) ? "l" : "r", out var ax)) { continue; }
-                            tt[i] = (ps[k][v] + wege[v] - ax.E).Dot(ax.D);
-                            an[i] = tt[i] >= ax.B - EngLaenge;
-                            axe[i] = ax;
-                        }
-                        if (an.Count(x => x) < 3) { continue; }
-                        var neuT = (float[])tt.Clone();
-                        for (var runde = 0; runde < KanteRunden; runde++)
-                        {
-                            var alt = (float[])neuT.Clone();
-                            for (var i = 0; i < n; i++)
-                            {
-                                if (!an[i] || !an[(i + n - 1) % n] || !an[(i + 1) % n]) { continue; }
-                                neuT[i] = (alt[(i + n - 1) % n] + (2f * alt[i]) + alt[(i + 1) % n]) / 4f;
-                            }
-                        }
-                        for (var i = 0; i < n; i++)
-                        {
-                            if (!an[i] || Math.Abs(neuT[i] - tt[i]) < 1e-5f) { continue; }
-                            var d = axe[i].D * (neuT[i] - tt[i]);
-                            foreach (var g in glieder[s[i]])
-                            {
-                                vv[g] += FigurNetz.Blend(t, h, g).Basis.Inverse() * d;
-                                wege[g] += d;
-                            }
-                            kante++;
-                            geaendert = true;
-                        }
+                        ixAlle.AddRange(ixr.Select(x => x + off[fi]));
                     }
                 }
+                var (schleifen, rep) = FigurSaum.Schleifen([.. alle], [.. ixAlle]);
+                var glieder = new Dictionary<int, List<int>>();
+                for (var i = 0; i < rep.Length; i++) { (glieder.TryGetValue(rep[i], out var gl) ? gl : glieder[rep[i]] = []).Add(i); }
+                foreach (var s in schleifen)
+                {
+                    var n = s.Count;
+                    var tt = new float[n];
+                    var an = new bool[n];
+                    var axe = new (Vector3 E, Vector3 D, float B)[n];
+                    for (var i = 0; i < n; i++)
+                    {
+                        var (fi, v) = wo[s[i]];
+                        var (k, _, _, wege, _, h, _, _, _) = flaechen[fi];
+                        var bn = sk.GetBoneName(h.Knochen[h.Bo[(v * h.St) + FigurNetz.Staerkster(h, v)]]);
+                        if (FigurNetz.Gruppe(bn) is not ("unterarm" or "hand") || !achse.TryGetValue(bn.EndsWith("_l", StringComparison.Ordinal) ? "l" : "r", out var ax)) { continue; }
+                        tt[i] = (ps[k][v] + wege[v] - ax.E).Dot(ax.D);
+                        an[i] = tt[i] >= ax.B - EngLaenge;
+                        axe[i] = ax;
+                    }
+                    if (an.Count(x => x) < 3) { continue; }
+                    var neuT = (float[])tt.Clone();
+                    for (var runde = 0; runde < KanteRunden; runde++)
+                    {
+                        var alt = (float[])neuT.Clone();
+                        for (var i = 0; i < n; i++)
+                        {
+                            if (!an[i] || !an[(i + n - 1) % n] || !an[(i + 1) % n]) { continue; }
+                            neuT[i] = (alt[(i + n - 1) % n] + (2f * alt[i]) + alt[(i + 1) % n]) / 4f;
+                        }
+                    }
+                    for (var i = 0; i < n; i++)
+                    {
+                        if (!an[i] || Math.Abs(neuT[i] - tt[i]) < 1e-5f) { continue; }
+                        var d = axe[i].D * (neuT[i] - tt[i]);
+                        foreach (var g in glieder[s[i]])
+                        {
+                            var (fg, vg) = wo[g];
+                            var (_, _, vv, wege, t, h, _, _, _) = flaechen[fg];
+                            vv[vg] += FigurNetz.Blend(t, h, vg).Basis.Inverse() * d;
+                            wege[vg] += d;
+                        }
+                        kante++;
+                        geaendert = true;
+                    }
+                }
+            }
+            foreach (var (k, ar, vv, wege, _, h, mitGew, bo, we) in flaechen)
+            {
                 // Zacken-Mass: Kanten, deren Enden sich um mehr als die Kantenlaenge verschieden bewegen
                 if (ar[(int)Mesh.ArrayType.Index].VariantType != Variant.Type.Nil && (int[])ar[(int)Mesh.ArrayType.Index] is { Length: > 0 } ix)
                 {
