@@ -6,6 +6,10 @@ werkzeuge/godot/bilderprobe.sh Bildpunkt fuer Bildpunkt (ohne Fremdbibliothek: P
                                                                               (alt | neu | Unterschied rot); Rueckgabe 0 (Hinweis, kein Tor)
   python3 -I werkzeuge/godot/bilderprobe.py gegenprobe <ordner>               Satz "gegenprobe": zwei gleiche Laeufe bildgleich, die Gegenprobe
                                                                               (ohne Autos und Festgestalten) weicht ab; sonst Rueckgabe 1
+  python3 -I werkzeuge/godot/bilderprobe.py werkzeug <spiel> <werkzeug> <gegenprobe> <ziel>
+                                                                              S 0.82.0 (Weisung P12-959): Ansicht des Werkzeugs gleich dem Spiel
+                                                                              (--nur-stadt): jedes Bild 0 Bildpunkte verschieden, die Gegenprobe
+                                                                              (Kamera 1 cm versetzt) weicht in jedem Bild ab; sonst Rueckgabe 1 (Tor)
   python3 -I werkzeuge/godot/bilderprobe.py liste <bilderprobe.txt>           Uhr in Spielminuten: Name _tag 7:00-19:59, _nacht ab 20:00
   python3 -I werkzeuge/godot/bilderprobe.py selbsttest                        feste Faelle mit Gegenprobe (auch die echte Liste)
 """
@@ -150,6 +154,27 @@ def vergleich(alt, neu, ziel):
     return gleich, abweichend, fehlen
 
 
+def werkzeug(spiel, werkzeug_, gegen, ziel):
+    """S 0.82.0 (Weisung P12-959, Abnahmesatz "Bildflaeche: 0 Bildpunkte verschieden"): Tor des Bildvergleichs Werkzeug = Spiel."""
+    n = sum(len(bilder(spiel, lauf)) for lauf in laeufe(spiel)) if os.path.isdir(spiel) else 0
+    print("== Werkzeug gegen Spiel")
+    gleich, abweichend, fehlen = vergleich(spiel, werkzeug_, os.path.join(ziel, "vergleich"))
+    print("== Gegenprobe (Werkzeug-Kamera 1 cm versetzt)")
+    g_gleich, g_abweichend, g_fehlen = vergleich(spiel, gegen, os.path.join(ziel, "gegenprobe"))
+    funde = []
+    if n == 0:
+        funde.append("keine Bilder des Spiels")
+    if gleich != n or abweichend or fehlen:
+        funde.append("Werkzeug: %d von %d Bildern gleich, %d abweichend, %d ohne Spielbild" % (gleich, n, abweichend, fehlen))
+    if g_abweichend != n or g_gleich or g_fehlen:
+        funde.append("Gegenprobe nicht erkannt: %d von %d Bildern abweichend" % (g_abweichend, n))
+    for f in funde:
+        print("FEHLER: " + f)
+    if not funde:
+        print("WERKZEUG GLEICH SPIEL: %d Bilder, 0 Bildpunkte verschieden; Gegenprobe %d abweichend" % (n, g_abweichend))
+    return 1 if funde else 0
+
+
 def liste_funde(pfad):
     """Uhr (Feld 8) in Spielminuten wie Tageslicht.FesteUhr: Name _tag 420..1199, _nacht 1200..1439 (Lehre A 1.58.3: 12 war 00:12)."""
     funde = []
@@ -260,6 +285,8 @@ if __name__ == "__main__":
         sys.exit(0)
     if a[:1] == ["gegenprobe"] and len(a) == 2:
         sys.exit(gegenprobe(a[1]))
+    if a[:1] == ["werkzeug"] and len(a) == 5:
+        sys.exit(werkzeug(a[1], a[2], a[3], a[4]))
     if a[:1] == ["liste"] and len(a) == 2:
         f = liste_funde(a[1])
         for z in f:

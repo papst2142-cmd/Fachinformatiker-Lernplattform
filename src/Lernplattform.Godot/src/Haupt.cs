@@ -304,6 +304,11 @@ public partial class Haupt : StadtBild
             KachelnAnwenden(false);
         }
         InstanzenAuswaehlen();
+        // S 0.82.0 (P12-959): Bildvergleich mit dem Werkzeug, nach allem Bewegten dieses Bilds (nur mit --nur-stadt)
+        if (BilderprobeNurStadt)
+        {
+            NurStadtZeigen();
+        }
         var rid = GetViewport().GetViewportRid();
         var gpu = RenderingServer.ViewportGetMeasuredRenderTimeGpu(rid);
         var cpu = RenderingServer.ViewportGetMeasuredRenderTimeCpu(rid) + RenderingServer.GetFrameSetupTimeCpu();

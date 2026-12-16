@@ -3,6 +3,15 @@
 Das Stadtbau-Werkzeug ist ein eigenes Programm neben der Lernplattform (Windows-PC und Android-Tablet). Damit werden
 Häuser und Innenräume der Spielstadt gebaut; die fertige Datei wird geprüft und in die Lernplattform eingebaut.
 
+## S 0.82.0
+
+Erste Stufe des neuen Werkzeugs in Godot: die 3D-Ansicht kann die Stadt jetzt so zeigen wie das neue Spiel.
+
+- Unter „Einstellungen“ gibt es den Punkt „Ansicht“ mit der Wahl „Ansicht: bisher“ (Vorgabe) und „Ansicht: Godot (Test)“. Mit „bisher“ bleibt alles wie heute.
+- Mit „Godot (Test)“ öffnet der Reiter 3D-Ansicht ein eigenes Fenster, das die Stadt mit derselben Technik zeichnet wie das Spiel in der Lernplattform: gleiche Stadt, gleiche Kamera, Tag und Nacht. Oben im Fenster lassen sich jedes vorhandene Projekt und jede Fassung von Stadt 1 wählen und das Projekt speichern.
+- Gespeichert wird genau wie im bisherigen Werkzeug: die Datei ist Byte für Byte dieselbe. Nach dem Schließen des Fensters öffnet das Werkzeug das Projekt neu.
+- Bauen und Bearbeiten geht weiter nur im bisherigen Werkzeug. Das neue Fenster gibt es vorerst nur unter Windows.
+
 ## S 0.81.0
 
 Neue Städte bekommen die neue Spieluhr der Lernplattform.

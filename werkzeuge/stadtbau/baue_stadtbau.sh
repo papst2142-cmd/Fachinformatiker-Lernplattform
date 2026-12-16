@@ -38,6 +38,11 @@ windows() {
   dotnet publish "$WURZEL/src/Stadtbau.Desktop" -c Release -r win-x64 --self-contained -p:DebugType=none -o "$pub"
   if [ ! -f "$pub/Stadtbau.exe" ]; then echo "FEHLER: Stadtbau.exe fehlt im Bau"; exit 1; fi
   if [ -e "$pub/Lernplattform.exe" ]; then echo "FEHLER: Lernplattform.exe im Werkzeug"; exit 1; fi
+  # S 0.82.0 (Weisung P12-959, Werkzeug in Godot W1): die 3D-Ansicht in Godot liegt im selben Paket unter ansicht/
+  # (ein Symbol, ein Update); das Werkzeug startet sie mit "Ansicht: Godot (Test)" (AnsichtProzess.cs)
+  bash "$WURZEL/werkzeuge/godot/export.sh" windows "$pub/ansicht" werkzeug
+  if [ ! -f "$pub/ansicht/Ansicht.exe" ]; then echo "FEHLER: ansicht/Ansicht.exe fehlt im Bau"; exit 1; fi
+  if [ -e "$pub/ansicht/Spiel.exe" ]; then echo "FEHLER: Spiel.exe (Lernplattform) im Werkzeug"; exit 1; fi
   cp "$WURZEL/LICENSE.txt" "$pub/LICENSE.txt"
   "${LIZENZEN[@]}" sammeln desktop win-x64 "$pub" "$ARBEIT/vorab.json"
   "${LIZENZEN[@]}" schreiben "$ARBEIT/uebersicht.txt" "$pub/THIRD_PARTY_LICENSES.txt" "$ARBEIT/vorab.json"

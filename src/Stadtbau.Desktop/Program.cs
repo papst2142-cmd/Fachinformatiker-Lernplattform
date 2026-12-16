@@ -50,6 +50,11 @@ internal static class Program
         {
             Oberflaeche.Aktualisierung.Pruefen = Pruefen;
         }
+        // S 0.82.0 (Weisung P12-959): das Godot-Werkzeug (Test), wenn es im Paket liegt (Wahl "Ansicht" in den Einstellungen)
+        if (!auto && AnsichtProzess.Programm() is { } ansicht)
+        {
+            GodotAnsicht.Starter = a => AnsichtProzess.Starten(ansicht, a);
+        }
         if (Environment.GetEnvironmentVariable(UpdateProbe.Umgebung) is { Length: > 0 } probe)
         {
             // nur CI (Weisung P12-107 Punkt 3): Suche gegen das echte GitHub ohne Fenster

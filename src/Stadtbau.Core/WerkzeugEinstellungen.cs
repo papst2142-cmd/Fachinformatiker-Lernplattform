@@ -5,7 +5,7 @@ namespace Stadtbau.Core;
 
 /// <summary>
 /// Patch S 0.5.1 (Weisung P12-37 Punkt 2): Einstellungen des Werkzeugs in <c>einstellungen.json</c> im Werkzeugordner
-/// ("vollbild", seit S 0.9.1 "raster_zeigen" im Gebaeude-Editor, Weisung P12-52, seit S 0.17.0 "gruppe_links", seit S 0.25.1 "vollbild_bildschirm", seit S 0.27.0 "ebenen_aus"). Unbekannte Schluessel bleiben beim Schreiben erhalten. Fehlt die Datei oder ist sie kaputt,
+/// ("vollbild", seit S 0.9.1 "raster_zeigen" im Gebaeude-Editor, Weisung P12-52, seit S 0.17.0 "gruppe_links", seit S 0.25.1 "vollbild_bildschirm", seit S 0.27.0 "ebenen_aus", seit S 0.82.0 "ansicht"). Unbekannte Schluessel bleiben beim Schreiben erhalten. Fehlt die Datei oder ist sie kaputt,
 /// gilt die Vorgabe (kein Vollbild); eine kaputte Datei wird nie still ueberschrieben.
 /// </summary>
 public static class WerkzeugEinstellungen
@@ -94,6 +94,26 @@ public static class WerkzeugEinstellungen
         var menge = aus.ToHashSet();
         Aendern(o, obj => obj[Ebenen.Schluessel] = new JsonArray([.. Ebenen.Alle.Where(menge.Contains).Select(e => (JsonNode?)JsonValue.Create(Ebenen.Kennung(e)))]));
     }
+
+    /// <summary>S 0.82.0 (Weisung P12-959, W1): Schluessel der Wahl "Ansicht: bisher / Godot (Test)"; Wert "godot", fehlt = bisher.</summary>
+    public const string AnsichtSchluessel = "ansicht";
+
+    /// <summary>S 0.82.0: "Ansicht: Godot (Test)" gewaehlt? (nur der Text "godot" zaehlt; fehlt oder anderes = bisher)</summary>
+    public static bool AnsichtGodot(Werkzeugordner o) =>
+        Lesen(o, out _) is { } obj && obj[AnsichtSchluessel] is JsonValue v && v.TryGetValue<string>(out var w) && w == "godot";
+
+    /// <summary>Wahl merken: Godot = "godot", bisher = Schluessel weg (Fehler wie <see cref="VollbildSetzen"/>).</summary>
+    public static void AnsichtGodotSetzen(Werkzeugordner o, bool godot) => Aendern(o, obj =>
+    {
+        if (godot)
+        {
+            obj[AnsichtSchluessel] = "godot";
+        }
+        else
+        {
+            obj.Remove(AnsichtSchluessel);
+        }
+    });
 
     private static void Setzen(Werkzeugordner o, string schluessel, bool an) => Setzen(o, schluessel, JsonValue.Create(an));
 

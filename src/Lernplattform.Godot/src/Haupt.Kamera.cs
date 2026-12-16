@@ -71,7 +71,9 @@ public partial class Haupt
         var groesse = GetViewport().GetVisibleRect().Size;
         f.Breite = groesse.X / _punktFaktor;
         f.Hoehe = groesse.Y / _punktFaktor;
-        f.Frei = (KameraFreiBildpunkte.Oben / _punktFaktor, KameraFreiBildpunkte.Unten / _punktFaktor);
+        // S 0.82.0 (P12-959): im Bildvergleich "nur die Stadt" sind Kopfzeile und Tafel ausgeblendet, nichts verdeckt das Bild
+        // (kein Versatz; das Werkzeug hat keinen Spiel-HUD)
+        f.Frei = BilderprobeNurStadt ? (0, 0) : (KameraFreiBildpunkte.Oben / _punktFaktor, KameraFreiBildpunkte.Unten / _punktFaktor);
         f.Takt(dt);
         // linker Stick fuer das Gehen des naechsten Bilds (Haupt.Bewegen: vor = -Y), Drehung fuer die Gehrichtung
         var (vor, seit) = f.StickGehen(dt);
@@ -80,8 +82,13 @@ public partial class Haupt
         // A 1.58.1 (Sammelliste 575): Auge der Ich-Sicht nie in einem Fahrzeug (Haupt.KameraSchutz.cs)
         KameraSchutz(f);
         KameraAnwenden(f.LageJetzt(), f.Spiel.ImInnenraum ? KameraInnenUrsprung : Vector3.Zero);
-        DurchsichtNachKamera(f);
-        SchilderNachKamera(f);
+        // S 0.82.0 (P12-959): im Bildvergleich "nur die Stadt" keine Durchsicht (sie haengt an der Figur) und keine Namensschilder
+        // (Bedienelemente des Spiels)
+        if (!BilderprobeNurStadt)
+        {
+            DurchsichtNachKamera(f);
+            SchilderNachKamera(f);
+        }
         EinrichtenNachKamera(f);
         erledigt = true;
     }

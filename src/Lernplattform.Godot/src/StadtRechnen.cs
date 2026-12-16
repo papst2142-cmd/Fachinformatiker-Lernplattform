@@ -28,20 +28,24 @@ public static class StadtRechnen
     /// Kleingruen, 1 Haus, 4 Ampellicht, 5 Instanz-Satz.</summary>
     /// <remarks>Fest und Jahreszeit (Phase 2, P2-A): heute fest Winter mit Fest weihnachten wie die Probe (Tor 1); die Werte
     /// gehen auch in den Schluessel des Stadt-Zwischenspeichers (Haupt.Laden), damit ein anderes Fest nie eine alte Stadt liest.</remarks>
+    /// <remarks>S 0.82.0 (Weisung P12-959, WG-01 Frage 1a): <paramref name="fassung"/> = die Stadt eines Werkzeug-Projekts oder eine
+    /// bestimmte Fassung (Godot-Werkzeug, <c>Stadtbau.Godot</c> bindet diese Datei ein); null = die geltende Fassung aus aktiv.json
+    /// wie bisher (das Spiel ruft immer so). Alles danach ist fuer beide dieselbe Rechnung. <paramref name="szeneFertig"/> bekommt die
+    /// gebaute Szene (nur das Werkzeug; das Spiel gibt nichts mit).</remarks>
     public static Stadtdaten Rechnen(Func<string, byte[]?> lesen, Action<string>? protokoll = null, bool schere = true, bool stellen = true,
-        string? fest = Festzeit.Weihnachten, Jahreszeit jahreszeit = Jahreszeit.Winter)
+        string? fest = Festzeit.Weihnachten, Jahreszeit jahreszeit = Jahreszeit.Winter, StadtFassung? fassung = null, Action<StadtSzene>? szeneFertig = null)
     {
         var uhr = System.Diagnostics.Stopwatch.StartNew();
         byte[] Muss(string pfad) => lesen(pfad) ?? throw new FileNotFoundException(pfad);
         var lernen = Core.Inhalte.Lerninhalte.Laden(n => Muss("inhalte/" + n + ".json"));
         SpielThemen.Standard ??= new SpielThemen(lernen);
         var breit = GrundrisseBreit.Lesen(lesen);
-        var fassung = SpielRaumErsatz.Fassung(GrundrisseBreit.Fassung(AktiveFassung.Laden(lesen), breit));
-        var karte = PythonJson.Utf8(PythonJson.Standard(fassung.Karte));
+        var geltend = SpielRaumErsatz.Fassung(GrundrisseBreit.Fassung(fassung ?? AktiveFassung.Laden(lesen), breit));
+        var karte = PythonJson.Utf8(PythonJson.Standard(geltend.Karte));
         var inhalt0 = SpielInhalt.Laden(name => name == "orte" ? karte : lesen("inhalte/spiel/" + name + ".json"), null);
         var mitMoebeln = Geschaefte.NeueMoebelEinfuegen(inhalt0, Py.Lesen(Muss("inhalte_csharp/spiel/geschaefte.json")) as PyObjekt);
-        var inhalt = SpielRaumErsatz.Inhalt(GrundrisseBreit.Einsetzen(mitMoebeln, GrundrisseBreit.Inhalt, breit), fassung);
-        var stadt = fassung.StadtFuer(inhalt);
+        var inhalt = SpielRaumErsatz.Inhalt(GrundrisseBreit.Einsetzen(mitMoebeln, GrundrisseBreit.Inhalt, breit), geltend);
+        var stadt = geltend.StadtFuer(inhalt);
         var feste = Py.Lesen(Muss("inhalte_csharp/spiel/festzeiten.json")) as PyObjekt;
         var grafik = GrafikBibliothek.Laden(Muss("inhalte_csharp/grafik/modelle.bin"),
                 Encoding.UTF8.GetString(Muss("inhalte_csharp/grafik/modelle.json")),
@@ -52,6 +56,8 @@ public static class StadtRechnen
         ablauf.Profil("Probe", new PyObjekt { { "haut", "hell" }, { "frisur", "kurz" }, { "haarfarbe", "braun" }, { "oberteil", "cyan" }, { "kreis", "cyan" } }, Ereignisse.Normal);
         var ladenMs = uhr.ElapsedMilliseconds;
         var szene = StadtSzene.Bauen(stadt, ablauf.Stand, grafik, fest, feste, jahreszeit);
+        // S 0.82.0 (P12-959): das Godot-Werkzeug braucht die Szene fuer Kamera und Orte (Hoehe des Gelaendes, Tueren, Parks)
+        szeneFertig?.Invoke(szene);
         var fertig = szene.Vorbereiten();
         var grundlage = szene.GrundlageVorbereiten();
         var kacheln = Stadtteile.Alle(szene.Breite, szene.Tiefe).ToList();
@@ -61,7 +67,7 @@ public static class StadtRechnen
         var d = new Stadtdaten
         {
             Format = 2,
-            Titel = $"Stadt 1, Fassung {fassung.Nummer}, {jahreszeit}, Fest {fest ?? "keins"}, Engine-Stand {typeof(StadtSzene).Assembly.GetName().Version}",
+            Titel = $"Stadt 1, Fassung {geltend.Nummer}, {jahreszeit}, Fest {fest ?? "keins"}, Engine-Stand {typeof(StadtSzene).Assembly.GetName().Version}",
             Breite = szene.Breite,
             Tiefe = szene.Tiefe,
             Meter = StadtSzene.Meter,

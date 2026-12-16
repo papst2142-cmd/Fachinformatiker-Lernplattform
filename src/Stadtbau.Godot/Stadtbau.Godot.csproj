@@ -1,0 +1,35 @@
+<Project Sdk="Godot.NET.Sdk/4.6.3">
+  <!-- S 0.82.0 (Weisung P12-959, Plan P456-03 Stufe W1 "Ansicht + Speichern"): das Stadtbau-Werkzeug in Godot. Zeigt die Stadt
+       mit derselben Godot-Darstellung wie das Spiel (src/Lernplattform.GodotEngine, eingebunden wie im Spiel) und derselben
+       Rechnung der Stadt (StadtRechnen des Spiels, WG-01 Frage 1a); Projekte oeffnen und speichern nur ueber Stadtbau.Core (gleiche
+       Datei wie das bisherige Werkzeug). Version aus Directory.Build.props (Linie "S 0.x", Projektname beginnt mit "Stadtbau").
+       Nicht in Lernplattform.slnx: gebaut wird es von Godot (werkzeuge/godot/export.sh). -->
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <EnableDynamicLoading>true</EnableDynamicLoading>
+    <RootNamespace>Stadtbau.GodotWerkzeug</RootNamespace>
+    <AssemblyName>Stadtbau.Godot</AssemblyName>
+    <!-- Godot.NET.Sdk bringt eigene Pakete ohne zentrale Versionsliste mit -->
+    <ManagePackageVersionsCentrally>false</ManagePackageVersionsCentrally>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Remove="android/**;.godot/**" />
+    <!-- die gemeinsame Stadt-Darstellung (wie im Spiel) -->
+    <Compile Include="..\Lernplattform.GodotEngine\**\*.cs" Exclude="..\Lernplattform.GodotEngine\obj\**;..\Lernplattform.GodotEngine\bin\**;..\Lernplattform.GodotEngine\.godot\**" LinkBase="GodotEngine" />
+    <Using Include="Lernplattform.GodotEngine" />
+    <!-- dieselbe Rechnung der Stadt wie das Spiel (WG-01 Frage 1a) und die Lage der Kamera der Engine (KameraFuehrung.LageVon) -->
+    <Compile Include="..\Lernplattform.Godot\src\StadtRechnen.cs" Link="Spiel\StadtRechnen.cs" />
+    <Compile Include="..\Lernplattform.Godot\src\Logik\KameraFuehrung.cs" Link="Spiel\KameraFuehrung.cs" />
+    <ProjectReference Include="..\Stadtbau.Core\Stadtbau.Core.csproj" />
+    <!-- GP-33: Flaechen ausschneiden (Schere der Darstellung), MIT-Lizenz wie im Spiel -->
+    <PackageReference Include="LibTessDotNet" Version="1.1.15" />
+  </ItemGroup>
+  <!-- Quelldateien der Stadt im Programm selbst, gleiche Namen und gleiche Liste wie im Spiel (Lernplattform.Godot.csproj) -->
+  <ItemGroup>
+    <EmbeddedResource Include="..\..\inhalte\*.json" LogicalName="inhalte/%(Filename)%(Extension)" Visible="false" />
+    <EmbeddedResource Include="..\..\inhalte\spiel\*.json" LogicalName="inhalte/spiel/%(Filename)%(Extension)" Visible="false" />
+    <EmbeddedResource Include="..\..\inhalte_csharp\spiel\*.json" LogicalName="inhalte_csharp/spiel/%(Filename)%(Extension)" Visible="false" />
+    <EmbeddedResource Include="..\..\inhalte_csharp\spiel\stadtbau\*.*" LogicalName="inhalte_csharp/spiel/stadtbau/%(Filename)%(Extension)" Visible="false" />
+    <EmbeddedResource Include="..\..\inhalte_csharp\grafik\*.*" LogicalName="inhalte_csharp/grafik/%(Filename)%(Extension)" Visible="false" />
+  </ItemGroup>
+</Project>
