@@ -269,7 +269,7 @@ public sealed class FigurBau
                     // A 1.65.0 Teil 5: Unterteil, das in den Haltungen der Pruefung durch das Oberteil sticht, nach innen (FigurDurch)
                     _ualAp ??= (_ual = Lade(_q + "ual1/UAL1_RM.glb")).FindChildren("*", "AnimationPlayer", true, false).OfType<AnimationPlayer>().First();
                     _wurzel.AddChild(s);
-                    var (dd, dl, dm) = FigurDurch.Schieben(sk, _ualAp, outfit);
+                    var (dd, dl, dm) = FigurDurch.Schieben(sk, _ualAp, outfit, randVorher);
                     _wurzel.RemoveChild(s);
                     Melde(string.Create(CultureInfo.InvariantCulture, $"  unterteil durch {k} {kleidung}: ecken {dd}, lagen verschoben {dl}, tiefe hoechstens {dm * 1000:0.0} mm"));
                     NahtMelden(naht, outfit, k, kleidung, "unterteil-durch");
@@ -429,6 +429,10 @@ public sealed class FigurBau
     // sticht dort durch. Jede Ecke des Unterteils, ueber der (entlang ihrer Normale, bis InnenSuche) ein anderer Stoff des Outfits liegt,
     // ist verdeckt; Dreiecke aus drei verdeckten Ecken, deren Mitte auch verdeckt ist, fallen weg (man sieht sie nie). Wo das Unterteil
     // sichtbar ist (Ausschnitt, Kragen, V des Sakkos), bleibt es, wie es ist. FigurOberteilPruefung prueft es in allen Bewegungen.
+
+    /// <summary>A 1.65.0 Teil 6 (Fund: Saum frau alltag 7,9 mm an einem Loch von 12 Ecken im Jeans-Bund, das der Schnitt verdeckter
+    /// Dreiecke liess): neue Loecher des Schnitts bis zu so vielen Ecken (statt FigurNetz.LochEcken) bekommen ihre Dreiecke zurueck.</summary>
+    public const int SchnittLochEcken = 16;
 
     /// <summary>So weit (m) wird ueber einer Ecke des Unterteils nach einem anderen Stoff gesucht.</summary>
     public const float InnenSuche = 0.05f;
@@ -1256,10 +1260,10 @@ public sealed class FigurBau
                     // FigurNetz.LochEcken). Solche Dreiecke kommen zurueck, bis der Schnitt kein neues kleines Loch mehr macht; Loecher
                     // der Quelle bleiben, wie sie sind (zurueck kommen nur geschnittene Dreiecke).
                     string Zeichen(int[] l) => string.Join(";", l.Select(q => $"{Math.Round(p[q].X * 5000)},{Math.Round(p[q].Y * 5000)},{Math.Round(p[q].Z * 5000)}").Order());
-                    var vorher = FigurNetz.Loecher(p, idx).Select(Zeichen).ToHashSet();
+                    var vorher = FigurNetz.Loecher(p, idx, null, SchnittLochEcken).Select(Zeichen).ToHashSet();
                     for (var runde = 0; runde < 8; runde++)
                     {
-                        var loecher = FigurNetz.Loecher(p, [.. behalten]).Where(l => !vorher.Contains(Zeichen(l))).ToList();
+                        var loecher = FigurNetz.Loecher(p, [.. behalten], null, SchnittLochEcken).Where(l => !vorher.Contains(Zeichen(l))).ToList();
                         if (loecher.Count == 0 || geschnitten.Count == 0) { break; }
                         var zurueck = new List<(int, int, int)>();
                         foreach (var l in loecher)
@@ -1288,7 +1292,7 @@ public sealed class FigurBau
                     // eine Ecke mit dem Loch teilen, bis kein neues Loch mehr bleibt (hoechstens 8 Runden)
                     for (var runde = 0; runde < 8; runde++)
                     {
-                        var neue = FigurNetz.Loecher(p, [.. behalten]).Where(l => !vorher.Contains(Zeichen(l))).ToList();
+                        var neue = FigurNetz.Loecher(p, [.. behalten], null, SchnittLochEcken).Where(l => !vorher.Contains(Zeichen(l))).ToList();
                         if (neue.Count == 0) { break; }
                         var ecken = neue.SelectMany(l => l).Select(q => Lage(p[q])).ToHashSet();
                         var zurueck = geschnitten.Where(t => ecken.Contains(Lage(p[t.Item1])) || ecken.Contains(Lage(p[t.Item2])) || ecken.Contains(Lage(p[t.Item3]))).ToList();

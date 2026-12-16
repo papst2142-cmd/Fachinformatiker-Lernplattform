@@ -107,12 +107,15 @@ public static class FigurDurch
         return s;
     }
 
+    /// <summary>Lage wie FigurBau.RandSchluessel (1e-5 m).</summary>
+    private static (long, long, long) FeinLage(Vector3 q) => ((long)Math.Round(q.X * 1e5), (long)Math.Round(q.Y * 1e5), (long)Math.Round(q.Z * 1e5));
+
     /// <summary>Lage auf 0,2 mm (wie FigurNetz.Loecher): Ecken, die fast aufeinander liegen, bekommen denselben Schub (Fund volle
     /// Pruefung z2 16.12.: "Durchblick mann alltag 1 Loch", eine von zwei fast gleichen Ecken war verschoben).</summary>
     private static (long, long, long) Lage(Vector3 q) => ((long)Math.Round(q.X / 0.0002f), (long)Math.Round(q.Y / 0.0002f), (long)Math.Round(q.Z / 0.0002f));
 
     /// <summary>Rueckgabe (Ecken durch, Lagen verschoben, groesste Tiefe m).</summary>
-    public static (int Durch, int Lagen, float Max) Schieben(Skeleton3D sk, AnimationPlayer ap, List<MeshInstance3D> outfit)
+    public static (int Durch, int Lagen, float Max) Schieben(Skeleton3D sk, AnimationPlayer ap, List<MeshInstance3D> outfit, Dictionary<MeshInstance3D, HashSet<(long, long, long)>>? randVorher = null)
     {
         var innen = new List<(MeshInstance3D M, int K, FigurHaut H)>();
         var aussen = new List<FigurHaut>();
@@ -131,7 +134,7 @@ public static class FigurDurch
                 if (MitKrawatte && FigurOberteilPruefung.IstKrawatte(mat)) { innen.Add((m, k, hs[k])); krawatte.Add(hs[k]); }
             }
         }
-        if (innen.Count == 0 || aussen.Count == 0) { return (0, 0, 0f); }
+        if (innen.Count == 0 || aussen.Count == 0 || System.Environment.GetEnvironmentVariable("B2VDURCH") == "0") { return (0, 0, 0f); }
         var tiefe = innen.Select(x => new float[x.H.V.Length]).ToArray();
         var richtungen = FigurOberteilPruefung.Winkel.Select(w => new Vector3(MathF.Sin(Mathf.DegToRad(w)), 0f, MathF.Cos(Mathf.DegToRad(w)))).ToArray();
         foreach (var bn in FigurTabelle.Bewegungen)
@@ -238,7 +241,14 @@ public static class FigurDurch
             {
                 var ar = m.Mesh.SurfaceGetArrays(k);
                 var p = (Vector3[])ar[(int)Mesh.ArrayType.Vertex];
-                for (var v = 0; v < p.Length; v++) { if (schub.TryGetValue((m, Lage(p[v])), out var sv)) { p[v] += sv; } }
+                for (var v = 0; v < p.Length; v++)
+                {
+                    if (!schub.TryGetValue((m, Lage(p[v])), out var sv)) { continue; }
+                    // Fund 16.12. (Saum frau alltag 7,8 mm): SaumGlaetten erkennt Schnittkanten an den Rand-Lagen von vorher; eine
+                    // verschobene Rand-Ecke galt sonst als neue Schnittkante. Die neue Lage kommt zu den alten Rand-Lagen dazu.
+                    if (randVorher is not null && randVorher.TryGetValue(m, out var rv) && rv.Contains(FeinLage(p[v]))) { rv.Add(FeinLage(p[v] + sv)); }
+                    p[v] += sv;
+                }
                 ar[(int)Mesh.ArrayType.Vertex] = p;
                 var st = ar[(int)Mesh.ArrayType.Bones].VariantType == Variant.Type.Nil ? 4 : ((int[])ar[(int)Mesh.ArrayType.Bones]).Length / p.Length;
                 neu.AddSurfaceFromArrays(Mesh.PrimitiveType.Triangles, ar, null, null, FigurNetz.Format(m.Mesh, k, st));

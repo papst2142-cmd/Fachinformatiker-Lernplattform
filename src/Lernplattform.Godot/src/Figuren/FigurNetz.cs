@@ -195,7 +195,7 @@ public static class FigurNetz
     /// Steckt Haut in der Oeffnung (eine Ecke von <paramref name="haut"/> naeher an der Mitte als die halbe Ausdehnung, mindestens
     /// 1 cm; z. B. Finger in einem offenen Handschuh), ist es kein Loch: dort sieht man die Haut, nicht hindurch.
     /// </summary>
-    public static List<int[]> Loecher(Vector3[] p, int[] idx, Vector3[]? haut = null)
+    public static List<int[]> Loecher(Vector3[] p, int[] idx, Vector3[]? haut = null, int maxEcken = LochEcken)
     {
         var rep = new Dictionary<(long, long, long), int>();
         var w = new int[p.Length];
@@ -235,12 +235,12 @@ public static class FigurNetz
             if (gesehen.Contains(s)) { continue; }
             var schleife = new List<int>();
             var v = s;
-            while (gesehen.Add(v) && nach.TryGetValue(v, out var n) && schleife.Count <= LochEcken)
+            while (gesehen.Add(v) && nach.TryGetValue(v, out var n) && schleife.Count <= maxEcken)
             {
                 schleife.Add(v);
                 v = n;
             }
-            if (v != s || schleife.Count < 3 || schleife.Count > LochEcken || schleife.Any(doppelt.Contains)) { continue; }
+            if (v != s || schleife.Count < 3 || schleife.Count > maxEcken || schleife.Any(doppelt.Contains)) { continue; }
             var box = new Aabb(p[schleife[0]], Vector3.Zero);
             foreach (var q in schleife) { box = box.Expand(p[q]); }
             var gross = box.Size[(int)box.GetLongestAxisIndex()];
