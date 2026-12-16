@@ -1,5 +1,16 @@
 # Änderungen
 
+## A 1.65.0
+Im neuen Spiel (Darstellung „Godot (Test)“) mischst du deine Kleidung jetzt frei, und im Kaufhaus gibt es einzelne Stücke.
+
+- Am Kleiderschrank wählst du für Oberteil, Hose oder Rock und Schuhe je ein Stück aus deinem Schrank, zum Beispiel den Pullover zur Anzughose oder die Jacke zum Rock. Eine drehende Figur zeigt dir vorher, wie es aussieht. Ein Kleid ist Oberteil und Rock in einem; Bauer und Waldläufer trägst du weiter als ganzes Outfit.
+- Die Stücke deiner gekauften Outfits liegen einzeln im Schrank, in ihren Farben. Stücke, die noch nicht sauber zusammenpassen, sind gesperrt; der Grund steht dabei.
+- Im Kaufhaus gibt es neben den ganzen Outfits einzelne Stücke zum anteiligen Preis (Oberteil, Hose oder Rock, Schuhe), mit freier Farbwahl. Die ganzen Outfits kosten so viel wie bisher.
+- Farben heißen richtig: ein helles Rot heißt nicht mehr Rosa, ein dunkles Blau heißt Marineblau.
+- Die drehende Figur im Kaufhaus zeigt dir die Vorderseite und dreht sich nur ein Stück hin und her, statt dir lange den Rücken zu zeigen.
+- Der Lernteil ist am Mac schneller.
+- Lernstand und Spielstände bleiben erhalten; gekaufte Kleidung, Outfits und Farben bleiben, wie sie waren.
+
 ## A 1.64.0
 Im neuen Spiel (Darstellung „Godot (Test)“) gibt es im Kaufhaus ganze Outfits mit freier Farbwahl, und Haar und Kleidung sehen besser aus.
 

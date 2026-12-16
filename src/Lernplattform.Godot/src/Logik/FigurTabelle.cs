@@ -41,7 +41,13 @@ public static class FigurTabelle
     };
 
     /// <summary>Alle Kleidung eines Koerpers: die drei ersten (A 1.62.0) und die der Kleidungswelle.</summary>
-    public static string[] KleidungenVon(string koerper) => [.. Kleidungen, .. KwKleidungen(koerper)];
+    public static string[] KleidungenVon(string koerper) => PruefListe?.Invoke(koerper) ?? [.. Kleidungen, .. KwKleidungen(koerper)];
+
+    /// <summary>
+    /// A 1.65.0 (Weisung P12-958): nur fuer den Werkzeug-Lauf <c>--mischungen-pruefen</c> gesetzt: die Pruefungen je Kleidung laufen dann
+    /// ueber diese Liste (gemischte Kombinationen) statt ueber die ganzen Outfits. Im Spiel immer null.
+    /// </summary>
+    public static Func<string, string[]>? PruefListe { get; set; }
 
     /// <summary>Kleidung mit Kopfbedeckung: die Frisur kommt in der Kapuzen-Fassung (P12-858).</summary>
     public static bool MitKapuze(string kleidung) => kleidung == "ranger";

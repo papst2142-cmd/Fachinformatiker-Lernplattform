@@ -224,6 +224,71 @@ public static class FigurPruefung
         return ungedeckt.Count == 0;
     }
 
+    /// <summary>
+    /// A 1.65.0 (Weisung P12-958 Punkt 1, Pflicht: jede neue Kombination durch die Figurpruefung, alle Bewegungen): Werkzeug-Lauf
+    /// --mischungen-pruefen. Prueft die gemischten Kombinationen (FigurMischung.Alle, Teil <paramref name="teil"/> von
+    /// <paramref name="teile"/>) mit allen Pruefungen, die vom Zusammenspiel der Stellen abhaengen: sichtbare Haut und Durchblick,
+    /// fremde Farbe im Oberteil, Radler unter dem Rock, Saum, Knoechel, und am Bund (FigurBundPruefung: Luecke, fremder Stoff;
+    /// dort auch die ganzen mischbaren Outfits zum Vergleich). Kopf, Hals, Arme und Haende einer Kombination sind die des Oberteils
+    /// (gleiche Netze, gleiche Haut): Kapuze, Ich-Sicht, Nacken, Haaransatz, Hand-Luecke und Durchstich Arm pruefen die ganzen Outfits.
+    /// Der Bericht (lokal zusammengefuehrt in figuren/mischung_pruefung.json) ergibt die Sperrliste Kleidungsteile.Sperrliste.
+    /// </summary>
+    public static bool Mischungen(Node wurzel, string bericht, int teil, int teile)
+    {
+        var alle = new[] { "mann", "frau" }.SelectMany(k => FigurMischung.Alle(k).Select(kl => (k, kl))).ToList();
+        var meine = alle.Where((_, i) => i % teile == teil).ToList();
+        FigurTabelle.PruefListe = k => [.. meine.Where(x => x.k == k).Select(x => x.kl)];
+        var rot = new List<string>();
+        var sb = new StringBuilder();
+        sb.Append(CultureInfo.InvariantCulture, $"{{\"format\":1,\"teil\":{teil},\"teile\":{teile}");
+        try
+        {
+            sb.Append(",\n\"dateien\":{");
+            sb.Append(string.Join(",", FigurTabelle.Dateien().Select(d => $"\n \"{d}\":\"{Sha(d)}\"")));
+            sb.Append('}');
+            sb.Append(",\n\"kombinationen\":[").Append(string.Join(",", meine.Select(x => $"\"{x.k} {x.kl}\""))).Append(']');
+            var bew = GD.Load<PackedScene>($"res://{FigurTabelle.Ordner}/bewegungen.glb").Instantiate<Node3D>();
+            var ap = bew.FindChildren("*", "AnimationPlayer", true, false).OfType<AnimationPlayer>().First();
+            sb.Append(",\n\"figuren\":[");
+            var erst = true;
+            foreach (var (k, kl) in meine)
+            {
+                var nah = FigurModell.Bauen(k, kl, "lang", false, false);
+                var fern = FigurModell.Bauen(k, kl, "lang", false, true);
+                var sichtbar = Sichtbar(nah);
+                var sollS = FigurSoll.Sichtbar(k, kl);
+                if (!sichtbar.SetEquals(sollS)) { rot.Add($"Haut {k} {kl}: {string.Join(",", sichtbar.Order())} statt {string.Join(",", sollS.Order())}"); }
+                var loecher = Loecher(nah) + Loecher(fern);
+                if (loecher > 0) { rot.Add($"Durchblick {k} {kl}: {loecher} Loecher in der Kleidung"); }
+                if (fern.Dreiecke >= nah.Dreiecke) { rot.Add($"Fernfassung {k} {kl}: {fern.Dreiecke} nicht kleiner als {nah.Dreiecke}"); }
+                sb.Append(erst ? "\n" : ",\n").Append(CultureInfo.InvariantCulture, $" {{\"koerper\":\"{k}\",\"kleidung\":\"{kl}\",\"sichtbar\":[{string.Join(",", sichtbar.Order().Select(x => $"\"{x}\""))}],\"dreiecke_nah\":{nah.Dreiecke},\"dreiecke_fern\":{fern.Dreiecke},\"loecher\":{loecher}}}");
+                erst = false;
+                GD.Print($"FIGURPRUEFUNG figur {k} {kl} sichtbar={string.Join(",", sichtbar.Order())} dreiecke nah {nah.Dreiecke} fern {fern.Dreiecke} loecher {loecher}");
+                nah.Wurzel.Free();
+                fern.Wurzel.Free();
+            }
+            sb.Append(']');
+            sb.Append(",\n\"oberteil\":[\n").Append(FigurOberteilPruefung.Bericht(wurzel, ap, rot)).Append(']');
+            sb.Append(",\n\"radler\":[\n").Append(FigurOberteilPruefung.RadlerBericht(wurzel, ap, rot)).Append(']');
+            sb.Append(",\n\"saum\":[\n").Append(FigurSaumPruefung.Bericht(wurzel, ap, rot)).Append(']');
+            sb.Append(",\n\"knoechel\":[\n").Append(FigurKnoechelPruefung.Bericht(wurzel, ap, rot)).Append(']');
+            // am Bund: die Kombinationen, im Teil 0 dazu die ganzen mischbaren Outfits (Vergleich und Gegenprobe Alltag)
+            var bund = teil == 0 ? new[] { "mann", "frau" }.SelectMany(k => FigurMischung.Mischbar(k).Select(kl => (k, kl))).Concat(meine).ToList() : meine;
+            sb.Append(",\n\"bund\":[\n").Append(FigurBundPruefung.Bericht(wurzel, ap, bund, rot)).Append(']');
+            bew.Free();
+        }
+        finally
+        {
+            FigurTabelle.PruefListe = null;
+        }
+        sb.Append(",\n\"rot\":[").Append(string.Join(",", rot.Select(r => System.Text.Json.JsonSerializer.Serialize(r)))).Append(']');
+        sb.Append("\n}\n");
+        System.IO.File.WriteAllText(bericht, sb.ToString());
+        foreach (var r in rot) { GD.Print("FIGURPRUEFUNG ROT " + r); }
+        GD.Print($"MISCHUNGEN FERTIG teil {teil} von {teile}: {meine.Count} kombinationen, {rot.Count} rot");
+        return true;
+    }
+
     private static string Sha(string datei)
     {
         var b = Godot.FileAccess.GetFileAsBytes($"res://{FigurTabelle.Ordner}/{datei}");

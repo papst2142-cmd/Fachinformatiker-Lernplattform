@@ -35,6 +35,12 @@ public sealed partial class Tafel
     private IEnumerable<Control?> OutfitKarten(Spielstand stand)
     {
         var koerper = Outfits.Koerper(stand);
+        if (_teilModell is { } tm && _teilStelle is { } ts && Outfits.Finden(koerper, tm) is { } mt)
+        {
+            yield return TeilAnsicht(stand, mt, ts);
+            yield break;
+        }
+        _teilModell = null;
         if (_outfitModell is { } id && Outfits.Finden(koerper, id) is { } m)
         {
             yield return OutfitAnsicht(stand, m);
@@ -60,6 +66,7 @@ public sealed partial class Tafel
             }, "ghost", 36)), "card_alt", "border", innen: new Thickness(12, 8)));
         }
         yield return Karte(Outfits.Ueberschrift, zeilen, "pink", Outfits.FuerDieFigur);
+        yield return EinzelteileKarte(stand);
         if (AlteEinzelstueckeImKaufhaus && _s.Geschaefte is { } g)
         {
             yield return KleidungKarte(stand, g);
@@ -130,37 +137,176 @@ public sealed partial class Tafel
         Gekauft();
     }
 
-    /// <summary>Kleiderschrank: alles im Besitz (Modell, Farbfelder mit Namen), anziehen; keine Farbwahl.</summary>
-    private Control OutfitSchrankKarte(Spielstand stand)
+    private string? _teilModell;
+    private string? _teilStelle;
+    private PyObjekt _teilFarben = new();
+    private string _teilGruppe = "";
+
+    /// <summary>
+    /// A 1.65.0 (Weisung P12-958 Punkt 2): Einzelteile im Kaufhaus: jedes Stueck der mischbaren Outfits (Oberteil, Hose oder Rock,
+    /// Schuhe) einzeln, Preis anteilig (<see cref="Kleidungsteile.Preis"/>). Die ganzen Outfits bleiben zu unveraenderten Preisen.
+    /// </summary>
+    private Control EinzelteileKarte(Spielstand stand)
     {
         var koerper = Outfits.Koerper(stand);
-        var (traegt, traegtFarben) = Outfits.Traegt(Aussehen.Normalisieren(stand.Profil?["aussehen"]));
-        var zeilen = new List<Control?> { T(Outfits.SchrankHinweis, 12, "muted") };
-        foreach (var st in Outfits.Besitz(stand))
+        var zeilen = new List<Control?> { T(Kleidungsteile.KaufHinweis, 12, "muted") };
+        foreach (var (stelle, stelleName) in Kleidungsteile.Stellen)
         {
-            if (Outfits.Finden(koerper, st.Modell) is not { } m) { continue; }
-            var farben = new List<Control?>();
-            foreach (var (gruppe, gname, vorwahl) in m.Gruppen)
+            zeilen.Add(Label(stelleName));
+            foreach (var mo in Outfits.Modelle(koerper).Where(x => Kleidungsteile.Mischbar(x.Id) && Kleidungsteile.StellenVon(x.Id).Contains(stelle)))
             {
-                var hex = st.Farben[gruppe] as string ?? vorwahl;
-                farben.Add(Zeile(T(gname + ": " + Outfits.FarbName(hex), 12, "text_dim"), null, abstand: 6, vorne: Strich(hex, 18, 14)));
+                var name = Kleidungsteile.Name(koerper, mo.Id, stelle);
+                var text = Stapel(2, [T($"{name} ({mo.Name})", 14, "text", true), T(Euro(Kleidungsteile.Preis(koerper, mo.Id, stelle)), 12, "text_dim")]);
+                var (modell, st) = (mo, stelle);
+                zeilen.Add(Flaeche(Zeile(text, Knopf(Outfits.KnopfAnsehen, () =>
+                {
+                    _teilModell = modell.Id;
+                    _teilStelle = st;
+                    _teilFarben = Kleidungsteile.FarbenAus(koerper, modell.Id, st, null);
+                    _teilGruppe = Kleidungsteile.Gruppen(koerper, modell.Id, st).FirstOrDefault() ?? "";
+                    Neu();
+                }, "ghost", 36)), "card_alt", "border", innen: new Thickness(12, 8)));
             }
-            var an = st.Modell == traegt && Py.Gleich(st.Farben, traegtFarben);
-            var stueck = st;
-            Control rechts = an ? T(Outfits.Getragen, 12, "accent", true) : Knopf(Outfits.KnopfAnziehen, () => OutfitAnziehen(stueck), "ghost", 36);
-            // A 1.64.0 (Fund Bilder-Thread 14.12.): ein altes Einzelstueck steht mit seinem Namen da, nicht nur als Outfit
-            var titel = st.AltName is { } alt ? $"{alt} ({m.Name})" : m.Name;
-            zeilen.Add(Flaeche(Zeile(Stapel(2, [T(titel, 14, "text", true), .. farben]), rechts), "card_alt", an ? "accent" : "border", innen: new Thickness(12, 8)));
         }
-        return Karte(Outfits.SchrankUeberschrift, zeilen, "pink");
+        return Karte(Kleidungsteile.KaufUeberschrift, zeilen, "pink", Outfits.FuerDieFigur);
     }
 
-    private void OutfitAnziehen(Outfits.Stueck st)
+    /// <summary>
+    /// Ein Stueck ansehen: die Figur traegt es zu ihrer Kleidung (passt die Kombination noch nicht zusammen, zu den anderen Stuecken
+    /// seines Outfits), Farbe je Gruppe waehlen wie beim Outfit, kaufen.
+    /// </summary>
+    private Control TeilAnsicht(Spielstand stand, Outfits.Modell m, string stelle)
     {
-        if (Tun(a => a.OutfitAnziehen(st.Modell, st.Farben)) is null)
+        var koerper = Outfits.Koerper(stand);
+        var aussehen = Aussehen.Normalisieren(stand.Profil?["aussehen"]);
+        var teil = new Kleidungsteile.Teil(m.Id, stelle, Py.Flach(_teilFarben));
+        var wahl = new Dictionary<string, Kleidungsteile.Teil>(Kleidungsteile.Traegt(koerper, aussehen), StringComparer.Ordinal) { [stelle] = teil };
+        foreach (var (st, _) in Kleidungsteile.Stellen.Skip(1))
+        {
+            if (Kleidungsteile.Deckt(wahl[Kleidungsteile.Oberteil].Modell).Contains(st)) { wahl.Remove(st); }
+            else if (!wahl.ContainsKey(st)) { wahl[st] = new Kleidungsteile.Teil(m.Id, st, Kleidungsteile.FarbenAus(koerper, m.Id, st, null)); }
+        }
+        if (Kleidungsteile.Deckt(wahl[Kleidungsteile.Oberteil].Modell).Count > 2 || Kleidungsteile.Gesperrt(koerper, Kleidungsteile.Kennung(wahl)) is not null
+            || wahl.Values.Any(t => !Kleidungsteile.StellenVon(t.Modell).Contains(t.Stelle)))
+        {
+            wahl = Kleidungsteile.TeileVon(koerper, m.Id, new PyObjekt()).ToDictionary(t => t.Stelle, t => t.Stelle == stelle ? teil : t, StringComparer.Ordinal);
+        }
+        var zeilen = new List<Control?>
+        {
+            new ContentControl { Content = new FigurDreh(Kleidungsteile.MitWahl(aussehen, koerper, wahl), vornPendeln: true), HorizontalAlignment = HorizontalAlignment.Center },
+            T(Euro(Kleidungsteile.Preis(koerper, m.Id, stelle)), 14, "text", true),
+        };
+        var gruppen = Kleidungsteile.Gruppen(koerper, m.Id, stelle);
+        if (gruppen.Count > 0)
+        {
+            zeilen.Add(Pillen(gruppen.Select(g => (g, m.Gruppen.FirstOrDefault(x => x.Gruppe == g).Name ?? g)), _teilGruppe, g => { _teilGruppe = g; Neu(); }));
+            var hex = _teilFarben[_teilGruppe] as string ?? "#808080";
+            zeilen.Add(Zeile(T(Outfits.FarbName(hex), 13, "text"), null, vorne: Strich(hex, 28, 22)));
+            zeilen.AddRange(FarbWahl(hex, farbe => { Py.Setzen(_teilFarben, _teilGruppe, farbe); Neu(); }));
+        }
+        else
+        {
+            zeilen.Add(T("Dieses Stück gibt es nur in seinen eigenen Farben.", 13, "text_dim"));
+        }
+        var grund = Charakter.KaufGrund(stand);
+        if (grund.Length > 0)
+        {
+            zeilen.Add(Flaeche(T(grund, 13, "text"), "card_alt", "orange", innen: new Thickness(12, 8)));
+        }
+        var frei = grund.Length == 0 && stand.Geld >= Kleidungsteile.Preis(koerper, m.Id, stelle);
+        zeilen.Add(Reihe(Knopf(Outfits.KnopfKaufen, () => TeilKaufen(m, stelle), "primary", 46, frei), Knopf(Outfits.KnopfZurueck, () => { _teilModell = null; Neu(); }, "ghost")));
+        return Karte($"{Kleidungsteile.Name(koerper, m.Id, stelle)} ({m.Name})", zeilen, "pink", Outfits.FuerDieFigur);
+    }
+
+    private void TeilKaufen(Outfits.Modell m, string stelle)
+    {
+        var koerper = Outfits.Koerper(Stand);
+        var farben = Py.Flach(_teilFarben);
+        if (Tun(a => a.TeilKaufenKleidung(_s.Stadt, _laden!, m.Id, stelle, farben)) is null)
         {
             return;
         }
+        Hinweisen(PyFormat.Prozent("Gekauft: %s. Es hängt jetzt in deinem Kleiderschrank.", Kleidungsteile.Name(koerper, m.Id, stelle)), "green");
+        _teilModell = null;
+        Gekauft();
+    }
+
+    /// <summary>Wahl am Kleiderschrank je Stelle (null = was die Figur traegt).</summary>
+    private Dictionary<string, Kleidungsteile.Teil>? _schrankWahl;
+
+    /// <summary>
+    /// A 1.65.0 (Weisung P12-958 Punkte 1 und 5): Kleiderschrank „Deine Kleidung“: je Stelle (Oberteil, Hose oder Rock, Schuhe) ein
+    /// Stueck aus dem Besitz waehlen, Vorschau als drehende Figur (von vorn), dann anziehen. Ersetzt die Liste der ganzen Outfits
+    /// (A 1.64.0) und den alten Teile-Waehler (nur noch ein Weg). Bauer und Waldlaeufer decken als ganzes Outfit alle Stellen; das
+    /// Kleid deckt das Unterteil. Kombinationen auf der Sperrliste sind nicht waehlbar (Grund steht da).
+    /// </summary>
+    private Control SchrankKarte(Spielstand stand)
+    {
+        var koerper = Outfits.Koerper(stand);
+        var aussehen = Aussehen.Normalisieren(stand.Profil?["aussehen"]);
+        var traegt = Kleidungsteile.Traegt(koerper, aussehen);
+        var wahl = _schrankWahl ??= new Dictionary<string, Kleidungsteile.Teil>(traegt, StringComparer.Ordinal);
+        var besitz = Kleidungsteile.Besitz(stand);
+        var ober = wahl[Kleidungsteile.Oberteil];
+        var deckt = Kleidungsteile.Deckt(ober.Modell);
+        // gedeckte Stellen fallen weg; eine frei gewordene Stelle bekommt das Stueck, das die Figur traegt, sonst das des Oberteil-Modells
+        foreach (var (stelle, _) in Kleidungsteile.Stellen.Skip(1))
+        {
+            if (deckt.Contains(stelle)) { wahl.Remove(stelle); continue; }
+            if (wahl.ContainsKey(stelle)) { continue; }
+            var t = traegt.GetValueOrDefault(stelle) ?? besitz.FirstOrDefault(b => b.Stelle == stelle && b.Modell == ober.Modell) ?? besitz.FirstOrDefault(b => b.Stelle == stelle);
+            if (t is not null) { wahl[stelle] = t; }
+        }
+        var zeilen = new List<Control?> { T(Kleidungsteile.SchrankHinweis, 12, "muted") };
+        var vorschauAus = Kleidungsteile.Stellen.All(st => deckt.Contains(st.Id) && st.Id != Kleidungsteile.Oberteil || wahl.ContainsKey(st.Id))
+            ? Kleidungsteile.MitWahl(aussehen, koerper, wahl) : aussehen;
+        zeilen.Add(new ContentControl { Content = new FigurDreh(vorschauAus, vornPendeln: true), HorizontalAlignment = HorizontalAlignment.Center });
+        foreach (var (stelle, stelleName) in Kleidungsteile.Stellen)
+        {
+            if (stelle != Kleidungsteile.Oberteil && deckt.Contains(stelle))
+            {
+                continue;
+            }
+            zeilen.Add(Label(stelleName));
+            foreach (var t in besitz.Where(b => b.Stelle == stelle))
+            {
+                if (Outfits.Finden(koerper, t.Modell) is not { } m) { continue; }
+                var farben = new List<Control?>();
+                foreach (var g in Kleidungsteile.Gruppen(koerper, t.Modell, stelle))
+                {
+                    var hex = t.Farben[g] as string ?? "#808080";
+                    var gname = m.Gruppen.FirstOrDefault(x => x.Gruppe == g).Name ?? g;
+                    farben.Add(Zeile(T(gname + ": " + Outfits.FarbName(hex), 12, "text_dim"), null, abstand: 6, vorne: Strich(hex, 18, 14)));
+                }
+                var stueckName = Kleidungsteile.Name(koerper, t.Modell, stelle);
+                var titel = t.AltName is { } alt ? $"{stueckName} ({alt})" : $"{stueckName} ({m.Name})";
+                if (Kleidungsteile.Deckt(t.Modell).Count > 1 && stelle == Kleidungsteile.Oberteil && t.Modell != "kleid") { titel = m.Name + " (" + Kleidungsteile.GanzesOutfit + ")"; }
+                var gewaehlt = wahl.TryGetValue(stelle, out var w) && w.Gleich(t);
+                var stueck = t;
+                Control rechts = gewaehlt ? T(Kleidungsteile.Gewaehlt, 12, "accent", true) : Knopf(Kleidungsteile.KnopfWaehlen, () => { wahl[stelle] = stueck; Neu(); }, "ghost", 36);
+                zeilen.Add(Flaeche(Zeile(Stapel(2, [T(titel, 14, "text", true), .. farben]), rechts), "card_alt", gewaehlt ? "accent" : "border", innen: new Thickness(12, 8)));
+            }
+        }
+        var vollstaendig = Kleidungsteile.Stellen.All(st => st.Id != Kleidungsteile.Oberteil && deckt.Contains(st.Id) || wahl.ContainsKey(st.Id));
+        var sperre = vollstaendig ? Kleidungsteile.Gesperrt(koerper, Kleidungsteile.Kennung(wahl)) : null;
+        var gleich = traegt.Count == wahl.Count && traegt.All(kv => wahl.TryGetValue(kv.Key, out var x) && x.Gleich(kv.Value));
+        if (sperre is not null)
+        {
+            zeilen.Add(Flaeche(T(PyFormat.Prozent(Kleidungsteile.SperrHinweis, sperre), 13, "text"), "card_alt", "orange", innen: new Thickness(12, 8)));
+        }
+        zeilen.Add(gleich ? T(Kleidungsteile.Getragen, 13, "accent", true)
+            : Reihe(Knopf(Kleidungsteile.KnopfAnziehen, () => SchrankAnziehen(wahl), "primary", 46, vollstaendig && sperre is null),
+                Knopf(Kleidungsteile.KnopfZuruecksetzen, () => { _schrankWahl = null; Neu(); }, "ghost")));
+        return Karte(Kleidungsteile.Ueberschrift, zeilen, "pink");
+    }
+
+    private void SchrankAnziehen(Dictionary<string, Kleidungsteile.Teil> wahl)
+    {
+        if (Tun(a => a.KleidungMischen(wahl)) is null)
+        {
+            return;
+        }
+        _schrankWahl = null;
         _entwurf.Clear();
         Fortschritt();
     }

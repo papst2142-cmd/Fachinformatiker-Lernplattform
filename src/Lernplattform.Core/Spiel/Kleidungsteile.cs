@@ -36,6 +36,9 @@ public static class Kleidungsteile
     public const string KaufHinweis = "Einzelne Stücke für deine Figur. Die Farbe wählst du beim Kauf, jede Farbe ist ein eigenes Stück.";
     public const string KnopfAnziehen = "Anziehen";
     public const string Getragen = "Trägst du";
+    public const string Gewaehlt = "Gewählt";
+    public const string KnopfWaehlen = "Wählen";
+    public const string KnopfZuruecksetzen = "Wie getragen";
     public const string NichtImBesitz = "Dieses Stück hast du nicht.";
     public const string SchonGekauft = "Dieses Stück in diesen Farben hast du schon. Anziehen kannst du es an deinem Kleiderschrank.";
     public const string GanzesOutfit = "ganzes Outfit";

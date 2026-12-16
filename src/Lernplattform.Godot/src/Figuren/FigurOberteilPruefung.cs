@@ -43,8 +43,9 @@ public static class FigurOberteilPruefung
     /// <summary>
     /// Raster von vorn, schraeg und hinten um einen Knochen. hautNur: nur Haut-Dreiecke, deren erste Ecke am staerksten an einem
     /// Knochen haengt, dessen Name einen dieser Teile enthaelt (Knoechel: nur Bein und Fuss, nicht die Hand beim Hocken).
+    /// art (A 1.65.0): Zeichen je Kleidungsnetz und Material statt Innen/Radler/Stoff nach dem Material.
     /// </summary>
-    public static List<Zeichen[,]> Raster(FigurModell m, Animation anim, double zeit, string knochen = "spine_03", float unten = Unten, float oben = Oben, float breite = Breite, string[]? hautNur = null)
+    public static List<Zeichen[,]> Raster(FigurModell m, Animation anim, double zeit, string knochen = "spine_03", float unten = Unten, float oben = Oben, float breite = Breite, string[]? hautNur = null, Func<MeshInstance3D, string, Zeichen>? art = null)
     {
         var sk = m.Skelett;
         FigurHaltung.Setzen(sk, anim, zeit);
@@ -56,7 +57,8 @@ public static class FigurOberteilPruefung
             for (var k = 0; k < hs.Count; k++)
             {
                 var mat = mi.GetActiveMaterial(Math.Min(k, mi.Mesh.GetSurfaceCount() - 1))?.ResourceName ?? "";
-                var z = !istStoff ? Zeichen.Haut : FigurBau.IstInnen(mat) ? Zeichen.Innen : FigurBau.IstRadler(mat) ? Zeichen.Radler : Zeichen.Stoff;
+                // A 1.65.0 (P12-958): art legt das Zeichen der Kleidung fest (Bund: Stueck der Unterteil-Stelle = Innen)
+                var z = !istStoff ? Zeichen.Haut : art is not null ? art(mi, mat) : FigurBau.IstInnen(mat) ? Zeichen.Innen : FigurBau.IstRadler(mat) ? Zeichen.Radler : Zeichen.Stoff;
                 var idx = hs[k].Idx;
                 if (z == Zeichen.Haut && hautNur is not null)
                 {
@@ -262,7 +264,8 @@ public static class FigurOberteilPruefung
     public static string RadlerBericht(Node wurzel, AnimationPlayer ap, List<string> rotListe)
     {
         var zeilen = new List<string>();
-        foreach (var kl in new[] { "bluse_rock", "kleid" })
+        // A 1.65.0 (Weisung P12-958): jede Kleidung der Frau mit Rock (Bluse mit Rock, Kleid; im Mischungs-Lauf die Kombinationen mit Rock)
+        foreach (var kl in FigurTabelle.KleidungenVon("frau").Where(x => FigurMischung.MitRock(FigurMischung.Teile(x).Unterteil)))
         {
             var m = FigurModell.Bauen("frau", kl, "kurz", false, false);
             wurzel.AddChild(m.Wurzel);

@@ -169,7 +169,8 @@ public static class Charakter
                 (beste, name, meiste) = (Py.Str(m["id"]), Py.Str(m["name"]), plaetze);
             }
         }
-        return new Platz(beste, name, beste is null ? 0 : meiste, stand.Kleider.Count + stand.Outfits.Count);
+        // A 1.65.0 (P12-958): ein einzeln gekauftes Stueck belegt wie ein Outfit einen Platz
+        return new Platz(beste, name, beste is null ? 0 : meiste, checked(stand.Kleider.Count + stand.Outfits.Count + stand.Kleidungsteile.Count));
     }
 
     /// <summary>a hat mehr Plaetze als b (null = unbegrenzt).</summary>
