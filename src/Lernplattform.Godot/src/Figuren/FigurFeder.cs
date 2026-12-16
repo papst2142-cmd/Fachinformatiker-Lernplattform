@@ -65,8 +65,9 @@ public static class FigurFeder
     /// <summary>Glieder ab dem Bund, die als Mitte (steif, leicht) zaehlen.</summary>
     public static int OberGlieder = (int)Wert("B2FEDEROBEN", 2f);
 
-    /// <summary>Anteil der Vorgabe-Kippung am Bund (Glied 0); der Rest kippt ab Glied 1 (Hoehe Hueftgelenk).</summary>
-    public static float BundAnteil = Wert("B2FEDERBUNDANTEIL", 0.4f);
+    /// <summary>Anteil der Vorgabe-Kippung am Bund (Glied 0); der Rest kippt ab Glied 1 (Hoehe Hueftgelenk). 0,4 (6c47a4d) liess in der Hocke
+    /// den ganzen Oberschenkel seitlich am Stoff vorbei (Nico 16.12.2026 21:39 MEZ, schlechter als v3) -> wieder 1 (ganze Kette am Bund).</summary>
+    public static float BundAnteil = Wert("B2FEDERBUNDANTEIL", 1f);
 
     /// <summary>Takt der Simulation in Bau und Pruefung (s), wie das Spiel bei 30 Bildern je s.</summary>
     public const double Takt = 1.0 / 30.0;
