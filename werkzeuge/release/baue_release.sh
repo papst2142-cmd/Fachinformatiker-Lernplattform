@@ -51,6 +51,11 @@ desktop() {
       ;;
   esac
   dotnet publish "$WURZEL/src/Lernplattform.Desktop" -c Release -r "$rid" --self-contained -p:DebugType=none -o "$pub"
+  # Weisung L-67 M2: Messung Release-Bau gegen Pakete-Bau (nur mit PRUEFSUMMEN_ORDNER, vor dem Godot-Teil unter spiel/)
+  if [ -n "${PRUEFSUMMEN_ORDNER:-}" ]; then
+    mkdir -p "$PRUEFSUMMEN_ORDNER"
+    "$PY" -I "$WURZEL/werkzeuge/ci/pruefsummen.py" liste "$pub" "$PRUEFSUMMEN_ORDNER/release.txt"
+  fi
   # Phase 1 Godot (Plan GP-14 Schritt 6, Weisung GP-47): der Godot-Teil liegt im selben Paket unter spiel/ (ein Symbol, ein
   # Update); Welle 2 (Weisung GP-58): auch Linux (spiel/Spiel im AppImage) und Mac (spiel/Spiel.app je Prozessor)
   case "$rid" in

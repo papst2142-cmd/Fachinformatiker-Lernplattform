@@ -57,6 +57,11 @@ baue() { # Stufe Version
   vpk pack -u "$ID" -v "$paket" -p "$pub" -e "$EXE" \
     -i "$ICON" --packTitle "Fachinformatiker Lernplattform" \
     --releaseNotes "$NOTIZEN" ${KANAL_ARG[@]+"${KANAL_ARG[@]}"} -o "$feed"
+  # Weisung L-67 M2: Messung Pakete-Bau gegen Release-Bau (nur mit PRUEFSUMMEN_ORDNER, Liste je Stufe und Version)
+  if [ -n "${PRUEFSUMMEN_ORDNER:-}" ]; then
+    mkdir -p "$PRUEFSUMMEN_ORDNER"
+    "$PY" -I "$WURZEL/werkzeuge/ci/pruefsummen.py" liste "$pub" "$PRUEFSUMMEN_ORDNER/pakete-$stufe-$version.txt"
+  fi
   rm -rf "$pub"
   case "$RID" in
     osx-*)
