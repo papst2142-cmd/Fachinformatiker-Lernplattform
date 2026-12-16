@@ -50,9 +50,10 @@ public static class FigurFeder
 
     /// <summary>Federwerte (Godot-Einheiten): Steifheit (Zug zur Vorgabe-Lage), Bremse, Schwerkraft (konstante Geschwindigkeit nach unten).
     /// Erstes Gelenk steif (es folgt der Vorgabe), die Glieder bis OberGlieder steif und leicht (der Rock behaelt im Stehen seine Form ueber
-    /// der Huefte, sonst kaeme die Radlerhose durch), darunter weich und schwer (der Saum faellt ueber Knie und Oberschenkel).</summary>
-    public static float Steifheit = Wert("B2FEDERSTEIF", 2.0f), SteifheitMitte = Wert("B2FEDERSTEIFM", 0.6f), SteifheitUnten = Wert("B2FEDERSTEIFU", 0.3f),
-        Bremse = Wert("B2FEDERBREMSE", 0.6f), SchwereMitte = Wert("B2FEDERSCHWEREM", 0.2f), Schwere = Wert("B2FEDERSCHWERE", 0.6f);
+    /// der Huefte, sonst kaeme die Radlerhose durch), darunter weicher und schwerer (der Saum faellt ueber Knie und Oberschenkel). Unten
+    /// 0,8/0,3 statt 0,3/0,6 (P12-955 R1): seit die Pruefbilder wie im Spiel rechnen, rutschte der Stoff in der Hocke langsam vom Knie.</summary>
+    public static float Steifheit = Wert("B2FEDERSTEIF", 2.0f), SteifheitMitte = Wert("B2FEDERSTEIFM", 0.6f), SteifheitUnten = Wert("B2FEDERSTEIFU", 0.8f),
+        Bremse = Wert("B2FEDERBREMSE", 0.6f), SchwereMitte = Wert("B2FEDERSCHWEREM", 0.2f), Schwere = Wert("B2FEDERSCHWERE", 0.3f);
 
     /// <summary>Glieder ab dem Bund, die als Mitte (steif, leicht) zaehlen.</summary>
     public static int OberGlieder = (int)Wert("B2FEDEROBEN", 2f);
@@ -72,6 +73,9 @@ public static class FigurFeder
 
     public static bool HatKnochen(Skeleton3D sk) => sk.FindBone(Name(0, 0)) >= 0;
 
+    /// <summary>Radius der Knie-Kapsel (m), 0 = keine.</summary>
+    public static readonly float KnieRadius = Wert("B2FEDERKNIE", 0.12f);
+
     /// <summary>Radius der Hand-Kapsel (m), 0 = keine. Vorgabe 0 (P12-955 R2 geprueft): eine Kapsel um die Hand schiebt die Gelenke
     /// darueber nach oben, der Stoff legt sich ueber die Hand (Nico Bild 3, 13:01 MEZ; Probe 16.12. mit 2,5 und 6 cm wieder so).</summary>
     public static readonly float HandRadius = Wert("B2FEDERHAND", 0f);
@@ -89,6 +93,8 @@ public static class FigurFeder
         // Wade oben mit Knie: Mitte 1,5 cm hinter der Achse, Radius 9,6 cm (deckt vorn das Knie mit 8,1 cm, hinten die Wade mit 11,1 cm)
         ("calf_l", "foot_l", 0.096f, 0f, 0.6f, 0.015f, false), ("calf_r", "foot_r", 0.096f, 0f, 0.6f, 0.015f, false),
         ("calf_l", "foot_l", 0.065f, 0.6f, 1f, 0.01f, false), ("calf_r", "foot_r", 0.065f, 0.6f, 1f, 0.01f, false),
+        // Knie mit Zuschlag: zwischen zwei Gelenken und zwei Ketten spannt der Stoff gerade (Sehne), am runden Knie stuende er sonst durch
+        ("calf_l", "foot_l", KnieRadius, 0f, 0.12f, 0f, false), ("calf_r", "foot_r", KnieRadius, 0f, 0.12f, 0f, false),
         ("hand_l", "middle_04_leaf_l", HandRadius, 0f, 1f, 0f, false), ("hand_r", "middle_04_leaf_r", HandRadius, 0f, 1f, 0f, false),
     ];
 
@@ -433,6 +439,18 @@ public static class FigurFeder
             for (var b = 0; b < sk.GetBoneCount(); b++)
             {
                 if (IstRockKnochen(sk.GetBoneName(b))) { st.Ergebnis[b] = sk.GetBonePose(b); }
+            }
+        }
+        // wie im Spiel: dort stellt Godot die Knochen nach jedem Bild auf die Haltung vor den Modifiern zurueck (Glieder ab 1 in Ruhe, nur
+        // Glied 0 von der Vorgabe); stuenden hier noch die Ergebnisse des letzten Schritts, naehme der Simulator sie als Ziel
+        for (var c = 0; c < Ketten; c++)
+        {
+            for (var g = 1; g < Glieder; g++)
+            {
+                var b = sk.FindBone(Name(c, g));
+                var r = sk.GetBoneRest(b);
+                sk.SetBonePosePosition(b, r.Origin);
+                sk.SetBonePoseRotation(b, r.Basis.GetRotationQuaternion());
             }
         }
         sim.ModificationProcessed += Fertig;
