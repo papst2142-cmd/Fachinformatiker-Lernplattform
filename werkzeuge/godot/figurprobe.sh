@@ -35,7 +35,10 @@ if [ "$satz" = voll ] || [ "$satz" = alles ]; then
   gp=()
   for d in "$daten"/gegenproben/*/; do [ -f "$d/aufnahmen.json" ] && gp+=(--gegenprobe "$(basename "$d")=$d"); done
   python3 -I "$hier/figurprobe.py" messen "$aus/voll" "$aus/voll/bericht.json" --referenz "$daten/referenz" --figuren "$fig" "${gp[@]}" || rc=1
-  python3 -I "$hier/figurprobe.py" kurz "$aus/voll/bericht.json" "$fig/figurprobe.json" || rc=1
+  # P12-954 Punkt 1: Gegenprobe Innenseite (vorn in jedem Kleidungsnetz Dreiecke umgedreht) muss je Outfit mehr rot zeigen
+  lauf umgedreht "$aus/umgedreht" --figurprobe-gegenprobe umgedreht || rc=1
+  python3 -I "$hier/figurprobe.py" messen "$aus/umgedreht" "$aus/umgedreht/bericht.json" > /dev/null || true
+  python3 -I "$hier/figurprobe.py" kurz "$aus/voll/bericht.json" "$fig/figurprobe.json" --umgedreht "$aus/umgedreht/bericht.json" || rc=1
 fi
 if [ "$satz" = stellen ] || [ "$satz" = alles ]; then
   if python3 -I "$hier/figurprobe.py" stellen "$fig/pruefung.json" "$aus/stellen.json"; then

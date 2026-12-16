@@ -75,7 +75,7 @@ public partial class Haupt
     private void FigurprobeLaden(string plan)
     {
         if (BpWert("--figurprobe-gegenprobe") == "haut") { Figuren.FigurModell.HautGegenprobe = "kleid"; }
-        _fpPlan = plan == "voll" ? FigurprobePlan.Voll() : plan == "rock" ? FigurprobePlan.Rock() : FigurprobePlan.Lesen(File.ReadAllText(plan));
+        _fpPlan = plan == "voll" ? FigurprobePlan.Voll() : plan == "rock" ? FigurprobePlan.Rock() : plan == "umgedreht" ? FigurprobePlan.Umgedreht() : FigurprobePlan.Lesen(File.ReadAllText(plan));
         // Baustein 6: die Aufnahmen der Referenzbilder (werkzeuge/godot/figurprobe_daten/referenz/referenz.json) gehoeren zum vollen Plan
         if (plan == "voll" && BpWert("--figurprobe-referenz") is { } refDatei && File.Exists(refDatei))
         {
@@ -165,6 +165,7 @@ public partial class Haupt
                 }
                 if (BpWert("--figurprobe-gegenprobe") == "haar") { HaarGegenprobe(); }
                 if (BpWert("--figurprobe-gegenprobe") == "haut") { HautGegenprobe(); }
+                if (BpWert("--figurprobe-gegenprobe") == "umgedreht") { UmgedrehtGegenprobe(); }
                 if (BpWert("--figurprobe-gegenprobe") == "rock" && _spielfigur is { } sf3)
                 {
                     // Gegenprobe Schnittkante (Rock-Zusatz Teil 7): ohne Rock liegt die Schnittkante der Bein-Haut frei -> rot
@@ -308,6 +309,60 @@ public partial class Haupt
             _fpGeaendert.Add(mi);
         }
     }
+
+    /// <summary>Gegenprobe Innenseite (<c>--figurprobe-gegenprobe umgedreht</c>, Weisung P12-954 Punkt 1): in jedem Kleidungsnetz
+    /// die Dreiecke bis <see cref="FpUmgedrehtRadius"/> um die vorderste Stelle nahe der Mitte (Ruheform, +Z vorn) absichtlich
+    /// umgedreht (Reihenfolge der Ecken getauscht): dort zeigt die Kamera die Rueckseite des Stoffs mitten in seiner Vorderseite,
+    /// die Messung "Innenseite im Stoff" muss rot sein (sonst ist sie blind).</summary>
+    private void UmgedrehtGegenprobe()
+    {
+        if (_spielfigur is not { } sf) { return; }
+        foreach (var mi in sf.Modell.Kleidung.Where(m => !_fpGeaendert.Contains(m)))
+        {
+            var alt = mi.Mesh;
+            var neu = new ArrayMesh();
+            for (var s = 0; s < alt.GetSurfaceCount(); s++)
+            {
+                var ar = alt.SurfaceGetArrays(s);
+                var v = (Vector3[])ar[(int)Mesh.ArrayType.Vertex];
+                var idx = ar[(int)Mesh.ArrayType.Index].VariantType == Variant.Type.Nil ? null : (int[])ar[(int)Mesh.ArrayType.Index];
+                var n = idx?.Length ?? v.Length;
+                if (n >= 3 && v.Length > 0)
+                {
+                    int E(int i) => idx is null ? i : idx[i];
+                    var lo = v[0];
+                    var hi = v[0];
+                    foreach (var p in v) { lo = lo.Min(p); hi = hi.Max(p); }
+                    var mitte = (lo + hi) * 0.5f;
+                    var best = -1;
+                    var bestWert = float.NegativeInfinity;
+                    for (var t = 0; t + 2 < n; t += 3)
+                    {
+                        var c = (v[E(t)] + v[E(t + 1)] + v[E(t + 2)]) / 3f;
+                        var wert = c.Z - Math.Abs(c.X - mitte.X) - Math.Abs(c.Y - mitte.Y);
+                        if (wert > bestWert) { bestWert = wert; best = t; }
+                    }
+                    var ziel = (v[E(best)] + v[E(best + 1)] + v[E(best + 2)]) / 3f;
+                    if (idx is not null)
+                    {
+                        for (var t = 0; t + 2 < n; t += 3)
+                        {
+                            if (((v[idx[t]] + v[idx[t + 1]] + v[idx[t + 2]]) / 3f).DistanceTo(ziel) <= FpUmgedrehtRadius) { (idx[t + 1], idx[t + 2]) = (idx[t + 2], idx[t + 1]); }
+                        }
+                        ar[(int)Mesh.ArrayType.Index] = idx;
+                    }
+                }
+                var fmt = alt is ArrayMesh am ? (Mesh.ArrayFormat)((long)am.SurfaceGetFormat(s) & ~0x1FFFL) : 0;
+                neu.AddSurfaceFromArrays(Mesh.PrimitiveType.Triangles, ar, null, null, fmt);
+                neu.SurfaceSetMaterial(s, alt.SurfaceGetMaterial(s));
+            }
+            mi.Mesh = neu;
+            HaeutungNeu(mi);
+            _fpGeaendert.Add(mi);
+        }
+    }
+
+    private const float FpUmgedrehtRadius = 0.03f;
 
     private readonly HashSet<MeshInstance3D> _fpGeaendert = [];
 

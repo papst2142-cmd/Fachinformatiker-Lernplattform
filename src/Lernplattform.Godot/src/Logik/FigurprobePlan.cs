@@ -48,6 +48,10 @@ public static class FigurprobePlan
         return a;
     }
 
+    /// <summary>Gegenprobe Innenseite (Weisung P12-954 Punkt 1): die Loch-Bilder im Stehen aus dem vollen Plan (jedes Outfit, rundum),
+    /// mit <c>--figurprobe-gegenprobe umgedreht</c> aufgenommen; je Outfit muss "Innenseite im Stoff" mehr zeigen als im vollen Lauf.</summary>
+    public static List<FigurAufnahme> Umgedreht() => Voll().Where(a => a.Zweck == "loch" && a.Tun == "stehen").ToList();
+
     /// <summary>Der volle Plan (P12-931 Baustein 5 und 6).</summary>
     public static List<FigurAufnahme> Voll()
     {
