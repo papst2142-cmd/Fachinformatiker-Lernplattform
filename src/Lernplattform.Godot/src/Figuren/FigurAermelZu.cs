@@ -58,6 +58,9 @@ public static class FigurAermelZu
     /// <summary>Probe a: Breite (m) des Rings laengs der Achse, ueber den die Haut-Gewichte gemittelt werden.</summary>
     public const float RingBreite = 0.01f;
 
+    /// <summary>Probe a: Runden, in denen der Buendchenrand laengs der Achse geglaettet wird.</summary>
+    public const int KanteRunden = 3;
+
     public static readonly bool EngAlt = System.Environment.GetEnvironmentVariable("B2VBUENDCHENALT") == "an";
 
     public static readonly bool EngGewichte = System.Environment.GetEnvironmentVariable("B2VBUENDCHENGEW") != "aus";
@@ -110,6 +113,7 @@ public static class FigurAermelZu
         var bewegt = 0;
         var zacken = 0;
         var gewichte = 0;
+        var kante = 0;
         var maxMm = 0f;
         // je Seite, Scheibe laengs (5 mm) und Richtung (Teile): Haut (groesster Abstand zur Achse) und innerster Stoff
         var hautR = new Dictionary<(string, int, int), float>();
@@ -248,6 +252,54 @@ public static class FigurAermelZu
                     geaendert = true;
                     maxMm = Math.Max(maxMm, weg.Length() * 1000f);
                 }
+                // Buendchenrand als Ganzes (P12-946 Punkt 1): die Rand-Ecken im ganz engen Stueck laengs der Achse glaetten. Ein
+                // gewellter Rand der Quelle (einzelne Ecke bis 9 mm weiter zur Hand) wird nach dem Einziehen in Bewegung zum Stachel
+                // (Pruefung Zacke am Buendchen, Mann Alltag Sitting_Exit 9,8 mm)
+                if (!EngAlt && ar[(int)Mesh.ArrayType.Index].VariantType != Variant.Type.Nil && (int[])ar[(int)Mesh.ArrayType.Index] is { Length: > 0 } ixr)
+                {
+                    var (schleifen, rep) = FigurSaum.Schleifen(vv, ixr);
+                    var glieder = new Dictionary<int, List<int>>();
+                    for (var i = 0; i < rep.Length; i++) { (glieder.TryGetValue(rep[i], out var gl) ? gl : glieder[rep[i]] = []).Add(i); }
+                    foreach (var s in schleifen)
+                    {
+                        var n = s.Count;
+                        var tt = new float[n];
+                        var an = new bool[n];
+                        var axe = new (Vector3 E, Vector3 D, float B)[n];
+                        for (var i = 0; i < n; i++)
+                        {
+                            var v = s[i];
+                            var bn = sk.GetBoneName(h.Knochen[h.Bo[(v * h.St) + FigurNetz.Staerkster(h, v)]]);
+                            if (FigurNetz.Gruppe(bn) is not ("unterarm" or "hand") || !achse.TryGetValue(bn.EndsWith("_l", StringComparison.Ordinal) ? "l" : "r", out var ax)) { continue; }
+                            tt[i] = (ps[k][v] + wege[v] - ax.E).Dot(ax.D);
+                            an[i] = tt[i] >= ax.B - EngLaenge;
+                            axe[i] = ax;
+                        }
+                        if (an.Count(x => x) < 3) { continue; }
+                        var neuT = (float[])tt.Clone();
+                        for (var runde = 0; runde < KanteRunden; runde++)
+                        {
+                            var alt = (float[])neuT.Clone();
+                            for (var i = 0; i < n; i++)
+                            {
+                                if (!an[i] || !an[(i + n - 1) % n] || !an[(i + 1) % n]) { continue; }
+                                neuT[i] = (alt[(i + n - 1) % n] + (2f * alt[i]) + alt[(i + 1) % n]) / 4f;
+                            }
+                        }
+                        for (var i = 0; i < n; i++)
+                        {
+                            if (!an[i] || Math.Abs(neuT[i] - tt[i]) < 1e-5f) { continue; }
+                            var d = axe[i].D * (neuT[i] - tt[i]);
+                            foreach (var g in glieder[s[i]])
+                            {
+                                vv[g] += FigurNetz.Blend(t, h, g).Basis.Inverse() * d;
+                                wege[g] += d;
+                            }
+                            kante++;
+                            geaendert = true;
+                        }
+                    }
+                }
                 // Zacken-Mass: Kanten, deren Enden sich um mehr als die Kantenlaenge verschieden bewegen
                 if (ar[(int)Mesh.ArrayType.Index].VariantType != Variant.Type.Nil && (int[])ar[(int)Mesh.ArrayType.Index] is { Length: > 0 } ix)
                 {
@@ -266,7 +318,7 @@ public static class FigurAermelZu
             }
             if (geaendert) { neu.ResourceName = o.Mesh.ResourceName; o.Mesh = neu; }
         }
-        melde(string.Create(CultureInfo.InvariantCulture, $"  buendchen enger {kleidung}: ecken {bewegt}, hoechstens {maxMm:0.0} mm, zacken-kanten {zacken}, gewichte von der haut {gewichte}, buendchen {string.Join(" ", achse.Select(x => $"{x.Key}={x.Value.B * 100f:0.0} cm"))}"));
+        melde(string.Create(CultureInfo.InvariantCulture, $"  buendchen enger {kleidung}: ecken {bewegt}, hoechstens {maxMm:0.0} mm, zacken-kanten {zacken}, gewichte von der haut {gewichte}, rand geglaettet {kante}, buendchen {string.Join(" ", achse.Select(x => $"{x.Key}={x.Value.B * 100f:0.0} cm"))}"));
     }
 
     /// <summary>

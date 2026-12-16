@@ -86,6 +86,14 @@ public static class FigurBuendchenPruefung
     /// <summary>Groesste Zacke (m, Abstand zur Mitte der Nachbarn) an spitzen Rand-Ecken der Zone; 0 = kein Stachel.</summary>
     private static (float Zacke, string Seite) Messen(List<Rand> raender, List<Vector3[]> lagen)
     {
+        var (z, s, _) = MessenWo(raender, lagen);
+        return (z, s);
+    }
+
+    /// <summary>Wie Messen, dazu die Stelle (Rand, Ecke) der groessten Zacke.</summary>
+    private static (float Zacke, string Seite, (int R, int E) Wo) MessenWo(List<Rand> raender, List<Vector3[]> lagen)
+    {
+        var stelle = (-1, -1);
         var cosGrenze = Mathf.Cos(Mathf.DegToRad(SpitzWinkel));
         var (groesst, wo) = (0f, "");
         for (var i = 0; i < raender.Count; i++)
@@ -100,10 +108,10 @@ public static class FigurBuendchenPruefung
                 if (a.Length() < 1e-5f || b.Length() < 1e-5f) { continue; }
                 if (a.Normalized().Dot(b.Normalized()) <= cosGrenze) { continue; }
                 var d = ((a + b) * 0.5f).Length();
-                if (d > groesst) { (groesst, wo) = (d, rd.Seite[j]); }
+                if (d > groesst) { (groesst, wo, stelle) = (d, rd.Seite[j], (i, j)); }
             }
         }
-        return (groesst, wo);
+        return (groesst, wo, stelle);
     }
 
     public static string Bericht(Node wurzel, AnimationPlayer ap, List<string> rotListe)
@@ -147,7 +155,13 @@ public static class FigurBuendchenPruefung
                             FigurHaltung.Setzen(sk, a, t);
                             bilder++;
                             var lagen = zonen.Select(z => FigurNetz.Gehaeutet(sk, z.H)).ToList();
-                            var (zk, seite) = Messen(zonen, lagen);
+                            var (zk, seite, st) = MessenWo(zonen, lagen);
+                            if (zk > ZackeGrenze && System.Environment.GetEnvironmentVariable("B2BUENDCHENWO") == "an")
+                            {
+                                var ruhe = FigurNetz.Gehaeutet(sk, zonen[st.R].H, sk.GetBoneGlobalRest);
+                                var (ev, ea, eb) = zonen[st.R].Ecken[st.E];
+                                GD.Print(string.Create(CultureInfo.InvariantCulture, $"FIGURPRUEFUNG buendchen wo {bn} {t:0.00}: ecke {ruhe[ev]} nachbarn {ruhe[ea]} {ruhe[eb]} zacke {zk * 1000:0.0} mm"));
+                            }
                             if (zk > ZackeGrenze) { rot++; }
                             if (zk > groesst) { (groesst, wo) = (zk, string.Create(CultureInfo.InvariantCulture, $"Arm {seite} {bn} {t:0.00} s")); }
                         }

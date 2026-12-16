@@ -3889,7 +3889,7 @@
     "innen"
    ],
    "stand": "c69bd86",
-   "nachweis": "Ärmelbündchen Mann Alltag mit A 1.63.0 abgeschlossen (Beispiel in Weisung P12-931). Hinweis: beim Joggen sieht man auch dort in einen leeren Ärmel (Gegenprobe buendchen_369fdd6).",
+   "nachweis": "Ärmelbündchen Mann Alltag mit A 1.63.0 abgeschlossen (Beispiel in Weisung P12-931). Hinweis: beim Joggen sieht man auch dort in einen leeren Ärmel (Gegenprobe buendchen_369fdd6). | A 1.65.0 (Weisung P12-946 Punkt 5): ersetzt durch das Referenzbild nach \"Bündchen enger\"; das Bild A 1.63.0 bleibt als Datei ref_buendchen_mann_alltag_b000_A1630.png.",
    "klassen": [
     {
      "farbe": [
@@ -4367,7 +4367,9 @@
      "teil": "",
      "soll": null
     }
-   ]
+   ],
+   "ersetzt_durch": "buendchen_b000_a165",
+   "datei": "ref_buendchen_mann_alltag_b000_A1630"
   },
   {
    "name": "buendchen_b270",
@@ -4401,7 +4403,7 @@
     "innen"
    ],
    "stand": "c69bd86",
-   "nachweis": "Ärmelbündchen Mann Alltag mit A 1.63.0 abgeschlossen (Beispiel in Weisung P12-931). Hinweis: beim Joggen sieht man auch dort in einen leeren Ärmel (Gegenprobe buendchen_369fdd6).",
+   "nachweis": "Ärmelbündchen Mann Alltag mit A 1.63.0 abgeschlossen (Beispiel in Weisung P12-931). Hinweis: beim Joggen sieht man auch dort in einen leeren Ärmel (Gegenprobe buendchen_369fdd6). | A 1.65.0 (Weisung P12-946 Punkt 5): ersetzt durch das Referenzbild nach \"Bündchen enger\"; das Bild A 1.63.0 bleibt als Datei ref_buendchen_mann_alltag_b270_A1630.png.",
    "klassen": [
     {
      "farbe": [
@@ -4874,6 +4876,1132 @@
      "art": "haar",
      "netz": "Haar",
      "flaeche": 0,
+     "material": "mann_MI_Hair_1_2",
+     "gruppe": "",
+     "teil": "",
+     "soll": null
+    }
+   ],
+   "ersetzt_durch": "buendchen_b270_a165",
+   "datei": "ref_buendchen_mann_alltag_b270_A1630"
+  },
+  {
+   "name": "buendchen_b000_a165",
+   "bild": "ref_buendchen_mann_alltag_b000",
+   "aufnahme": {
+    "aufnahme": "ref_buendchen_mann_alltag",
+    "tun": "stehen",
+    "zeit": 1.0,
+    "rahmen": "nah:hand_r",
+    "groesse": 0.3,
+    "blick": 0,
+    "aussehen": {
+     "haut": "mittel",
+     "frisur": "kurz",
+     "haarfarbe": "braun",
+     "oberteil": "cyan",
+     "extra": "keins",
+     "kreis": "pink",
+     "koerper": "mann"
+    }
+   },
+   "fenster": [
+    0,
+    720,
+    0,
+    640
+   ],
+   "nur_art": [
+    "kleidung",
+    "haut",
+    "innen"
+   ],
+   "stand": "f8kcbe (Weg a, Teilbau)",
+   "nachweis": "Weisung P12-946 Punkt 5 (Chat für Nico, 15.12.2026 23:45 MEZ): Bündchen Mann Alltag nach Weg a „Bündchen enger“ ohne Zacken. Abnahme durch Nico steht aus (16.12.2026 morgens).",
+   "klassen": [
+    {
+     "farbe": [
+      128,
+      0,
+      0
+     ],
+     "art": "innen",
+     "netz": "Innenseite",
+     "flaeche": 0,
+     "material": "",
+     "gruppe": "",
+     "teil": "",
+     "soll": null
+    },
+    {
+     "farbe": [
+      255,
+      0,
+      0
+     ],
+     "art": "haut",
+     "netz": "Eyebrows",
+     "flaeche": 0,
+     "material": "mann_MI_Hair_1",
+     "gruppe": "",
+     "teil": "",
+     "soll": null
+    },
+    {
+     "farbe": [
+      64,
+      0,
+      0
+     ],
+     "art": "haut",
+     "netz": "Eyebrows",
+     "flaeche": 1,
+     "material": "mann_MI_Wimpern_1",
+     "gruppe": "",
+     "teil": "",
+     "soll": null
+    },
+    {
+     "farbe": [
+      191,
+      0,
+      0
+     ],
+     "art": "haut",
+     "netz": "Eyes",
+     "flaeche": 0,
+     "material": "mann_MI_Eyes",
+     "gruppe": "",
+     "teil": "",
+     "soll": null
+    },
+    {
+     "farbe": [
+      0,
+      191,
+      0
+     ],
+     "art": "haut",
+     "netz": "Haut_alltag",
+     "flaeche": 0,
+     "material": "mann_MI_Superhero_Male",
+     "gruppe": "unterarm",
+     "teil": "arm_l",
+     "soll": null
+    },
+    {
+     "farbe": [
+      128,
+      191,
+      0
+     ],
+     "art": "haut",
+     "netz": "Haut_alltag",
+     "flaeche": 0,
+     "material": "mann_MI_Superhero_Male",
+     "gruppe": "hand",
+     "teil": "arm_l",
+     "soll": null
+    },
+    {
+     "farbe": [
+      255,
+      191,
+      0
+     ],
+     "art": "haut",
+     "netz": "Haut_alltag",
+     "flaeche": 0,
+     "material": "mann_MI_Superhero_Male",
+     "gruppe": "unterarm",
+     "teil": "arm_r",
+     "soll": null
+    },
+    {
+     "farbe": [
+      64,
+      191,
+      0
+     ],
+     "art": "haut",
+     "netz": "Haut_alltag",
+     "flaeche": 0,
+     "material": "mann_MI_Superhero_Male",
+     "gruppe": "hand",
+     "teil": "arm_r",
+     "soll": null
+    },
+    {
+     "farbe": [
+      191,
+      191,
+      0
+     ],
+     "art": "haut",
+     "netz": "Haut_alltag",
+     "flaeche": 0,
+     "material": "mann_MI_Superhero_Male",
+     "gruppe": "hals",
+     "teil": "kopf",
+     "soll": null
+    },
+    {
+     "farbe": [
+      0,
+      64,
+      0
+     ],
+     "art": "haut",
+     "netz": "Haut_alltag",
+     "flaeche": 0,
+     "material": "mann_MI_Superhero_Male",
+     "gruppe": "kopf",
+     "teil": "kopf",
+     "soll": null
+    },
+    {
+     "farbe": [
+      128,
+      64,
+      0
+     ],
+     "art": "kleidung",
+     "netz": "Male_Alltag_Hose",
+     "flaeche": 0,
+     "material": "mann_M_Hose_0",
+     "gruppe": "",
+     "teil": "rumpf",
+     "soll": null
+    },
+    {
+     "farbe": [
+      255,
+      64,
+      0
+     ],
+     "art": "kleidung",
+     "netz": "Male_Alltag_Hose",
+     "flaeche": 0,
+     "material": "mann_M_Hose_0",
+     "gruppe": "",
+     "teil": "bein_l",
+     "soll": null
+    },
+    {
+     "farbe": [
+      64,
+      64,
+      0
+     ],
+     "art": "kleidung",
+     "netz": "Male_Alltag_Hose",
+     "flaeche": 0,
+     "material": "mann_M_Hose_0",
+     "gruppe": "",
+     "teil": "bein_r",
+     "soll": null
+    },
+    {
+     "farbe": [
+      191,
+      64,
+      0
+     ],
+     "art": "kleidung",
+     "netz": "Male_Alltag_Hose",
+     "flaeche": 1,
+     "material": "mann_M_Hose_1",
+     "gruppe": "",
+     "teil": "rumpf",
+     "soll": null
+    },
+    {
+     "farbe": [
+      0,
+      255,
+      0
+     ],
+     "art": "kleidung",
+     "netz": "Male_Alltag_Hose",
+     "flaeche": 1,
+     "material": "mann_M_Hose_1",
+     "gruppe": "",
+     "teil": "bein_l",
+     "soll": null
+    },
+    {
+     "farbe": [
+      128,
+      255,
+      0
+     ],
+     "art": "kleidung",
+     "netz": "Male_Alltag_Hose",
+     "flaeche": 1,
+     "material": "mann_M_Hose_1",
+     "gruppe": "",
+     "teil": "bein_r",
+     "soll": null
+    },
+    {
+     "farbe": [
+      255,
+      255,
+      0
+     ],
+     "art": "kleidung",
+     "netz": "Male_Alltag_Pullover",
+     "flaeche": 0,
+     "material": "mann_M_Pullover_0",
+     "gruppe": "",
+     "teil": "rumpf",
+     "soll": [
+      0.13333334,
+      0.827451,
+      0.93333334
+     ]
+    },
+    {
+     "farbe": [
+      64,
+      255,
+      0
+     ],
+     "art": "kleidung",
+     "netz": "Male_Alltag_Pullover",
+     "flaeche": 0,
+     "material": "mann_M_Pullover_0",
+     "gruppe": "",
+     "teil": "arm_r",
+     "soll": [
+      0.13333334,
+      0.827451,
+      0.93333334
+     ]
+    },
+    {
+     "farbe": [
+      191,
+      255,
+      0
+     ],
+     "art": "kleidung",
+     "netz": "Male_Alltag_Pullover",
+     "flaeche": 0,
+     "material": "mann_M_Pullover_0",
+     "gruppe": "",
+     "teil": "arm_l",
+     "soll": [
+      0.13333334,
+      0.827451,
+      0.93333334
+     ]
+    },
+    {
+     "farbe": [
+      0,
+      128,
+      0
+     ],
+     "art": "kleidung",
+     "netz": "Male_Alltag_Pullover",
+     "flaeche": 1,
+     "material": "mann_M_Pullover_1",
+     "gruppe": "",
+     "teil": "rumpf",
+     "soll": [
+      0.13333334,
+      0.827451,
+      0.93333334
+     ]
+    },
+    {
+     "farbe": [
+      128,
+      128,
+      0
+     ],
+     "art": "kleidung",
+     "netz": "Male_Alltag_Pullover",
+     "flaeche": 1,
+     "material": "mann_M_Pullover_1",
+     "gruppe": "",
+     "teil": "bein_l",
+     "soll": [
+      0.13333334,
+      0.827451,
+      0.93333334
+     ]
+    },
+    {
+     "farbe": [
+      255,
+      128,
+      0
+     ],
+     "art": "kleidung",
+     "netz": "Male_Alltag_Pullover",
+     "flaeche": 1,
+     "material": "mann_M_Pullover_1",
+     "gruppe": "",
+     "teil": "bein_r",
+     "soll": [
+      0.13333334,
+      0.827451,
+      0.93333334
+     ]
+    },
+    {
+     "farbe": [
+      64,
+      128,
+      0
+     ],
+     "art": "kleidung",
+     "netz": "Male_Alltag_Pullover",
+     "flaeche": 1,
+     "material": "mann_M_Pullover_1",
+     "gruppe": "",
+     "teil": "arm_l",
+     "soll": [
+      0.13333334,
+      0.827451,
+      0.93333334
+     ]
+    },
+    {
+     "farbe": [
+      191,
+      128,
+      0
+     ],
+     "art": "kleidung",
+     "netz": "Male_Alltag_Pullover",
+     "flaeche": 1,
+     "material": "mann_M_Pullover_1",
+     "gruppe": "",
+     "teil": "arm_r",
+     "soll": [
+      0.13333334,
+      0.827451,
+      0.93333334
+     ]
+    },
+    {
+     "farbe": [
+      0,
+      0,
+      64
+     ],
+     "art": "kleidung",
+     "netz": "Male_Alltag_Pullover",
+     "flaeche": 1,
+     "material": "mann_M_Pullover_1",
+     "gruppe": "",
+     "teil": "kopf",
+     "soll": [
+      0.13333334,
+      0.827451,
+      0.93333334
+     ]
+    },
+    {
+     "farbe": [
+      128,
+      0,
+      64
+     ],
+     "art": "kleidung",
+     "netz": "Male_Alltag_Schuhe",
+     "flaeche": 0,
+     "material": "mann_M_Schuhe_0",
+     "gruppe": "",
+     "teil": "bein_l",
+     "soll": null
+    },
+    {
+     "farbe": [
+      255,
+      0,
+      64
+     ],
+     "art": "kleidung",
+     "netz": "Male_Alltag_Schuhe",
+     "flaeche": 0,
+     "material": "mann_M_Schuhe_0",
+     "gruppe": "",
+     "teil": "bein_r",
+     "soll": null
+    },
+    {
+     "farbe": [
+      64,
+      0,
+      64
+     ],
+     "art": "kleidung",
+     "netz": "Male_Alltag_Schuhe",
+     "flaeche": 1,
+     "material": "mann_M_Schuhe_1",
+     "gruppe": "",
+     "teil": "bein_l",
+     "soll": null
+    },
+    {
+     "farbe": [
+      191,
+      0,
+      64
+     ],
+     "art": "kleidung",
+     "netz": "Male_Alltag_Schuhe",
+     "flaeche": 1,
+     "material": "mann_M_Schuhe_1",
+     "gruppe": "",
+     "teil": "bein_r",
+     "soll": null
+    },
+    {
+     "farbe": [
+      0,
+      191,
+      64
+     ],
+     "art": "kleidung",
+     "netz": "Male_Alltag_Schuhe",
+     "flaeche": 2,
+     "material": "mann_M_Schuhe_2",
+     "gruppe": "",
+     "teil": "bein_l",
+     "soll": null
+    },
+    {
+     "farbe": [
+      128,
+      191,
+      64
+     ],
+     "art": "kleidung",
+     "netz": "Male_Alltag_Schuhe",
+     "flaeche": 2,
+     "material": "mann_M_Schuhe_2",
+     "gruppe": "",
+     "teil": "bein_r",
+     "soll": null
+    },
+    {
+     "farbe": [
+      255,
+      191,
+      64
+     ],
+     "art": "kleidung",
+     "netz": "Male_Alltag_Schuhe",
+     "flaeche": 3,
+     "material": "mann_M_Schuhe_3",
+     "gruppe": "",
+     "teil": "bein_l",
+     "soll": null
+    },
+    {
+     "farbe": [
+      64,
+      191,
+      64
+     ],
+     "art": "kleidung",
+     "netz": "Male_Alltag_Schuhe",
+     "flaeche": 3,
+     "material": "mann_M_Schuhe_3",
+     "gruppe": "",
+     "teil": "bein_r",
+     "soll": null
+    },
+    {
+     "farbe": [
+      191,
+      191,
+      64
+     ],
+     "art": "haar",
+     "netz": "Haar",
+     "flaeche": 0,
+     "material": "mann_MI_Hair_1_2",
+     "gruppe": "",
+     "teil": "",
+     "soll": null
+    },
+    {
+     "farbe": [
+      0,
+      64,
+      64
+     ],
+     "art": "haar",
+     "netz": "Haar",
+     "flaeche": 1,
+     "material": "mann_MI_Hair_1_2",
+     "gruppe": "",
+     "teil": "",
+     "soll": null
+    }
+   ]
+  },
+  {
+   "name": "buendchen_b270_a165",
+   "bild": "ref_buendchen_mann_alltag_b270",
+   "aufnahme": {
+    "aufnahme": "ref_buendchen_mann_alltag",
+    "tun": "stehen",
+    "zeit": 1.0,
+    "rahmen": "nah:hand_r",
+    "groesse": 0.3,
+    "blick": 270,
+    "aussehen": {
+     "haut": "mittel",
+     "frisur": "kurz",
+     "haarfarbe": "braun",
+     "oberteil": "cyan",
+     "extra": "keins",
+     "kreis": "pink",
+     "koerper": "mann"
+    }
+   },
+   "fenster": [
+    0,
+    720,
+    0,
+    640
+   ],
+   "nur_art": [
+    "kleidung",
+    "haut",
+    "innen"
+   ],
+   "stand": "f8kcbe (Weg a, Teilbau)",
+   "nachweis": "Weisung P12-946 Punkt 5 (Chat für Nico, 15.12.2026 23:45 MEZ): Bündchen Mann Alltag nach Weg a „Bündchen enger“ ohne Zacken. Abnahme durch Nico steht aus (16.12.2026 morgens).",
+   "klassen": [
+    {
+     "farbe": [
+      128,
+      0,
+      0
+     ],
+     "art": "innen",
+     "netz": "Innenseite",
+     "flaeche": 0,
+     "material": "",
+     "gruppe": "",
+     "teil": "",
+     "soll": null
+    },
+    {
+     "farbe": [
+      255,
+      0,
+      0
+     ],
+     "art": "haut",
+     "netz": "Eyebrows",
+     "flaeche": 0,
+     "material": "mann_MI_Hair_1",
+     "gruppe": "",
+     "teil": "",
+     "soll": null
+    },
+    {
+     "farbe": [
+      64,
+      0,
+      0
+     ],
+     "art": "haut",
+     "netz": "Eyebrows",
+     "flaeche": 1,
+     "material": "mann_MI_Wimpern_1",
+     "gruppe": "",
+     "teil": "",
+     "soll": null
+    },
+    {
+     "farbe": [
+      191,
+      0,
+      0
+     ],
+     "art": "haut",
+     "netz": "Eyes",
+     "flaeche": 0,
+     "material": "mann_MI_Eyes",
+     "gruppe": "",
+     "teil": "",
+     "soll": null
+    },
+    {
+     "farbe": [
+      0,
+      191,
+      0
+     ],
+     "art": "haut",
+     "netz": "Haut_alltag",
+     "flaeche": 0,
+     "material": "mann_MI_Superhero_Male",
+     "gruppe": "unterarm",
+     "teil": "arm_l",
+     "soll": null
+    },
+    {
+     "farbe": [
+      128,
+      191,
+      0
+     ],
+     "art": "haut",
+     "netz": "Haut_alltag",
+     "flaeche": 0,
+     "material": "mann_MI_Superhero_Male",
+     "gruppe": "hand",
+     "teil": "arm_l",
+     "soll": null
+    },
+    {
+     "farbe": [
+      255,
+      191,
+      0
+     ],
+     "art": "haut",
+     "netz": "Haut_alltag",
+     "flaeche": 0,
+     "material": "mann_MI_Superhero_Male",
+     "gruppe": "unterarm",
+     "teil": "arm_r",
+     "soll": null
+    },
+    {
+     "farbe": [
+      64,
+      191,
+      0
+     ],
+     "art": "haut",
+     "netz": "Haut_alltag",
+     "flaeche": 0,
+     "material": "mann_MI_Superhero_Male",
+     "gruppe": "hand",
+     "teil": "arm_r",
+     "soll": null
+    },
+    {
+     "farbe": [
+      191,
+      191,
+      0
+     ],
+     "art": "haut",
+     "netz": "Haut_alltag",
+     "flaeche": 0,
+     "material": "mann_MI_Superhero_Male",
+     "gruppe": "hals",
+     "teil": "kopf",
+     "soll": null
+    },
+    {
+     "farbe": [
+      0,
+      64,
+      0
+     ],
+     "art": "haut",
+     "netz": "Haut_alltag",
+     "flaeche": 0,
+     "material": "mann_MI_Superhero_Male",
+     "gruppe": "kopf",
+     "teil": "kopf",
+     "soll": null
+    },
+    {
+     "farbe": [
+      128,
+      64,
+      0
+     ],
+     "art": "kleidung",
+     "netz": "Male_Alltag_Hose",
+     "flaeche": 0,
+     "material": "mann_M_Hose_0",
+     "gruppe": "",
+     "teil": "rumpf",
+     "soll": null
+    },
+    {
+     "farbe": [
+      255,
+      64,
+      0
+     ],
+     "art": "kleidung",
+     "netz": "Male_Alltag_Hose",
+     "flaeche": 0,
+     "material": "mann_M_Hose_0",
+     "gruppe": "",
+     "teil": "bein_l",
+     "soll": null
+    },
+    {
+     "farbe": [
+      64,
+      64,
+      0
+     ],
+     "art": "kleidung",
+     "netz": "Male_Alltag_Hose",
+     "flaeche": 0,
+     "material": "mann_M_Hose_0",
+     "gruppe": "",
+     "teil": "bein_r",
+     "soll": null
+    },
+    {
+     "farbe": [
+      191,
+      64,
+      0
+     ],
+     "art": "kleidung",
+     "netz": "Male_Alltag_Hose",
+     "flaeche": 1,
+     "material": "mann_M_Hose_1",
+     "gruppe": "",
+     "teil": "rumpf",
+     "soll": null
+    },
+    {
+     "farbe": [
+      0,
+      255,
+      0
+     ],
+     "art": "kleidung",
+     "netz": "Male_Alltag_Hose",
+     "flaeche": 1,
+     "material": "mann_M_Hose_1",
+     "gruppe": "",
+     "teil": "bein_l",
+     "soll": null
+    },
+    {
+     "farbe": [
+      128,
+      255,
+      0
+     ],
+     "art": "kleidung",
+     "netz": "Male_Alltag_Hose",
+     "flaeche": 1,
+     "material": "mann_M_Hose_1",
+     "gruppe": "",
+     "teil": "bein_r",
+     "soll": null
+    },
+    {
+     "farbe": [
+      255,
+      255,
+      0
+     ],
+     "art": "kleidung",
+     "netz": "Male_Alltag_Pullover",
+     "flaeche": 0,
+     "material": "mann_M_Pullover_0",
+     "gruppe": "",
+     "teil": "rumpf",
+     "soll": [
+      0.13333334,
+      0.827451,
+      0.93333334
+     ]
+    },
+    {
+     "farbe": [
+      64,
+      255,
+      0
+     ],
+     "art": "kleidung",
+     "netz": "Male_Alltag_Pullover",
+     "flaeche": 0,
+     "material": "mann_M_Pullover_0",
+     "gruppe": "",
+     "teil": "arm_r",
+     "soll": [
+      0.13333334,
+      0.827451,
+      0.93333334
+     ]
+    },
+    {
+     "farbe": [
+      191,
+      255,
+      0
+     ],
+     "art": "kleidung",
+     "netz": "Male_Alltag_Pullover",
+     "flaeche": 0,
+     "material": "mann_M_Pullover_0",
+     "gruppe": "",
+     "teil": "arm_l",
+     "soll": [
+      0.13333334,
+      0.827451,
+      0.93333334
+     ]
+    },
+    {
+     "farbe": [
+      0,
+      128,
+      0
+     ],
+     "art": "kleidung",
+     "netz": "Male_Alltag_Pullover",
+     "flaeche": 1,
+     "material": "mann_M_Pullover_1",
+     "gruppe": "",
+     "teil": "rumpf",
+     "soll": [
+      0.13333334,
+      0.827451,
+      0.93333334
+     ]
+    },
+    {
+     "farbe": [
+      128,
+      128,
+      0
+     ],
+     "art": "kleidung",
+     "netz": "Male_Alltag_Pullover",
+     "flaeche": 1,
+     "material": "mann_M_Pullover_1",
+     "gruppe": "",
+     "teil": "bein_l",
+     "soll": [
+      0.13333334,
+      0.827451,
+      0.93333334
+     ]
+    },
+    {
+     "farbe": [
+      255,
+      128,
+      0
+     ],
+     "art": "kleidung",
+     "netz": "Male_Alltag_Pullover",
+     "flaeche": 1,
+     "material": "mann_M_Pullover_1",
+     "gruppe": "",
+     "teil": "bein_r",
+     "soll": [
+      0.13333334,
+      0.827451,
+      0.93333334
+     ]
+    },
+    {
+     "farbe": [
+      64,
+      128,
+      0
+     ],
+     "art": "kleidung",
+     "netz": "Male_Alltag_Pullover",
+     "flaeche": 1,
+     "material": "mann_M_Pullover_1",
+     "gruppe": "",
+     "teil": "arm_l",
+     "soll": [
+      0.13333334,
+      0.827451,
+      0.93333334
+     ]
+    },
+    {
+     "farbe": [
+      191,
+      128,
+      0
+     ],
+     "art": "kleidung",
+     "netz": "Male_Alltag_Pullover",
+     "flaeche": 1,
+     "material": "mann_M_Pullover_1",
+     "gruppe": "",
+     "teil": "arm_r",
+     "soll": [
+      0.13333334,
+      0.827451,
+      0.93333334
+     ]
+    },
+    {
+     "farbe": [
+      0,
+      0,
+      64
+     ],
+     "art": "kleidung",
+     "netz": "Male_Alltag_Pullover",
+     "flaeche": 1,
+     "material": "mann_M_Pullover_1",
+     "gruppe": "",
+     "teil": "kopf",
+     "soll": [
+      0.13333334,
+      0.827451,
+      0.93333334
+     ]
+    },
+    {
+     "farbe": [
+      128,
+      0,
+      64
+     ],
+     "art": "kleidung",
+     "netz": "Male_Alltag_Schuhe",
+     "flaeche": 0,
+     "material": "mann_M_Schuhe_0",
+     "gruppe": "",
+     "teil": "bein_l",
+     "soll": null
+    },
+    {
+     "farbe": [
+      255,
+      0,
+      64
+     ],
+     "art": "kleidung",
+     "netz": "Male_Alltag_Schuhe",
+     "flaeche": 0,
+     "material": "mann_M_Schuhe_0",
+     "gruppe": "",
+     "teil": "bein_r",
+     "soll": null
+    },
+    {
+     "farbe": [
+      64,
+      0,
+      64
+     ],
+     "art": "kleidung",
+     "netz": "Male_Alltag_Schuhe",
+     "flaeche": 1,
+     "material": "mann_M_Schuhe_1",
+     "gruppe": "",
+     "teil": "bein_l",
+     "soll": null
+    },
+    {
+     "farbe": [
+      191,
+      0,
+      64
+     ],
+     "art": "kleidung",
+     "netz": "Male_Alltag_Schuhe",
+     "flaeche": 1,
+     "material": "mann_M_Schuhe_1",
+     "gruppe": "",
+     "teil": "bein_r",
+     "soll": null
+    },
+    {
+     "farbe": [
+      0,
+      191,
+      64
+     ],
+     "art": "kleidung",
+     "netz": "Male_Alltag_Schuhe",
+     "flaeche": 2,
+     "material": "mann_M_Schuhe_2",
+     "gruppe": "",
+     "teil": "bein_l",
+     "soll": null
+    },
+    {
+     "farbe": [
+      128,
+      191,
+      64
+     ],
+     "art": "kleidung",
+     "netz": "Male_Alltag_Schuhe",
+     "flaeche": 2,
+     "material": "mann_M_Schuhe_2",
+     "gruppe": "",
+     "teil": "bein_r",
+     "soll": null
+    },
+    {
+     "farbe": [
+      255,
+      191,
+      64
+     ],
+     "art": "kleidung",
+     "netz": "Male_Alltag_Schuhe",
+     "flaeche": 3,
+     "material": "mann_M_Schuhe_3",
+     "gruppe": "",
+     "teil": "bein_l",
+     "soll": null
+    },
+    {
+     "farbe": [
+      64,
+      191,
+      64
+     ],
+     "art": "kleidung",
+     "netz": "Male_Alltag_Schuhe",
+     "flaeche": 3,
+     "material": "mann_M_Schuhe_3",
+     "gruppe": "",
+     "teil": "bein_r",
+     "soll": null
+    },
+    {
+     "farbe": [
+      191,
+      191,
+      64
+     ],
+     "art": "haar",
+     "netz": "Haar",
+     "flaeche": 0,
+     "material": "mann_MI_Hair_1_2",
+     "gruppe": "",
+     "teil": "",
+     "soll": null
+    },
+    {
+     "farbe": [
+      0,
+      64,
+      64
+     ],
+     "art": "haar",
+     "netz": "Haar",
+     "flaeche": 1,
      "material": "mann_MI_Hair_1_2",
      "gruppe": "",
      "teil": "",
