@@ -402,7 +402,20 @@ public partial class Haupt
                     var n = ((Vector3[])ar[(int)Mesh.ArrayType.Vertex]).Length;
                     var farben = new Color[n];
                     var matName = mats[s]?.ResourceName ?? alt.SurfaceGetMaterial(s)?.ResourceName ?? "";
-                    if (haut is not null)
+                    // A 1.65.0 (P12-945): Strumpf im Haut-Netz (FigurStrumpf) ist Stoff (je Koerperteil wie die Kleidung), nie Haut
+                    var strumpf = haut is not null && FigurStrumpf.IstStrumpf(matName);
+                    if (strumpf)
+                    {
+                        var h = haut![s];
+                        var je = new Dictionary<string, Color>(StringComparer.Ordinal);
+                        for (var v = 0; v < n; v++)
+                        {
+                            var t = Teil(sf.Modell.Skelett.GetBoneName(h.Knochen[h.Bo[(v * h.St) + FigurNetz.Staerkster(h, v)]]));
+                            if (!je.TryGetValue(t, out var c)) { c = je[t] = NeueKlasse("kleidung", mi.Name, s, matName, "", null, t); }
+                            farben[v] = c;
+                        }
+                    }
+                    else if (haut is not null)
                     {
                         var h = haut[s];
                         var je = new Dictionary<string, Color>(StringComparer.Ordinal);
@@ -443,7 +456,11 @@ public partial class Haupt
                 mi.Mesh = neu;
                 HaeutungNeu(mi);
                 if (neu.GetSurfaceCount() != alt.GetSurfaceCount()) { throw new InvalidOperationException($"Maske {mi.Name}: {neu.GetSurfaceCount()} statt {alt.GetSurfaceCount()} Flaechen"); }
-                for (var s = 0; s < neu.GetSurfaceCount(); s++) { mi.SetSurfaceOverrideMaterial(s, art == "kleidung" ? matStoff : mat); }
+                for (var s = 0; s < neu.GetSurfaceCount(); s++)
+                {
+                    var stoffFl = art == "kleidung" || FigurStrumpf.IstStrumpf(mats[s]?.ResourceName ?? alt.SurfaceGetMaterial(s)?.ResourceName ?? "");
+                    mi.SetSurfaceOverrideMaterial(s, stoffFl ? matStoff : mat);
+                }
                 mi.Layers |= FpEbene;
             }
             _fpSchwarz ??= new Godot.Environment { BackgroundMode = Godot.Environment.BGMode.Color, BackgroundColor = Colors.Black, TonemapMode = Godot.Environment.ToneMapper.Linear };

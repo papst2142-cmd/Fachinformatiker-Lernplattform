@@ -259,6 +259,12 @@ public sealed class FigurBau
                 var gok = gr == 0;
                 Melde(string.Create(CultureInfo.InvariantCulture, $"  gesaess {k} {kleidung}: bilder {gb} rot {gr} max {gm * 1000:0.0} mm ({gw}) gegenprobe {(hosen.Count == 0 ? "-" : $"rot {ggr} max {ggm * 1000:0.0} mm")} {(gok ? "ok" : "ROT")}"));
             }
+            if (FigurStrumpf.Traegt(k, kleidung) && !StrumpfAus)
+            {
+                // A 1.65.0 (Weisung P12-945 Frage 1 = a): Haut an Fuss und Unterschenkel als Strumpf (FigurStrumpf), Form gleich
+                (haut, var sd) = FigurStrumpf.Anlegen(sk, haut, koerper.Skin);
+                Melde($"  strumpf {k} {kleidung}: dreiecke {sd}");
+            }
             teile.Add(($"Haut_{kleidung}", haut, koerper.Skin));
             var ez = ResourceSaver.Save(haut, Zwischen(k, kleidung));
             if (ez != Error.Ok) { throw new InvalidOperationException($"Zwischenspeicher {Zwischen(k, kleidung)}: {ez}"); }
@@ -451,21 +457,44 @@ public sealed class FigurBau
             // Lage in einer anderen Teilflaeche (Naht am Hosensaum Alltag) blieben stehen, die Naht riss bis 14,5 cm auf. Darum erst alle
             // Ziele je Lage sammeln und dann JEDE Ecke an dieser Lage in allen Teilflaechen gleich setzen.
             var zielJeLage = new Dictionary<(long, long, long), Vector3>();
+            var ohneSchuhGezogen = 0;
             for (var k = 0; k < m.Mesh.GetSurfaceCount(); k++)
             {
                 var ar = m.Mesh.SurfaceGetArrays(k);
                 var p = (Vector3[])ar[(int)Mesh.ArrayType.Vertex];
                 var (sch, _) = FigurSaum.Schleifen(p, (int[])ar[(int)Mesh.ArrayType.Index]);
-                foreach (var q in sch.Where(x => x.Average(v => (m.Transform * p[v]).Y) < KnoechelHoehe).SelectMany(x => x))
+                foreach (var schleife in sch.Where(x => x.Average(v => (m.Transform * p[v]).Y) < KnoechelHoehe))
                 {
-                    var g = m.Transform * p[q];
-                    var oben = rand.Where(r => new Vector2(r.X - g.X, r.Z - g.Z).Length() <= SchuhSuche).Select(r => r.Y).DefaultIfEmpty(float.NaN).Max();
-                    if (float.IsNaN(oben)) { continue; }
-                    var y = oben - SchuhUeberlapp;
-                    if (g.Y > y)
+                    var ohneSchuh = new List<int>();
+                    var mitZiel = new List<(Vector3 G, float Y)>();
+                    foreach (var q in schleife)
                     {
-                        weit = Math.Max(weit, g.Y - y);
-                        zielJeLage[Lage(p[q])] = inv * new Vector3(g.X, y, g.Z);
+                        var g = m.Transform * p[q];
+                        var oben = rand.Where(r => new Vector2(r.X - g.X, r.Z - g.Z).Length() <= SchuhSuche).Select(r => r.Y).DefaultIfEmpty(float.NaN).Max();
+                        if (float.IsNaN(oben)) { ohneSchuh.Add(q); continue; }
+                        var y = oben - SchuhUeberlapp;
+                        mitZiel.Add((g, Math.Min(g.Y, y)));
+                        if (g.Y > y)
+                        {
+                            weit = Math.Max(weit, g.Y - y);
+                            zielJeLage[Lage(p[q])] = inv * new Vector3(g.X, y, g.Z);
+                        }
+                    }
+                    // A 1.65.0 (Weisung P12-945 Frage 2, Fund Pruefung "Loch": Schlitz am Jeans-Saum Frau): Saum-Ecken ohne Schuh-Ecke im
+                    // Umkreis SchuhSuche (Innenseite des Beins, der Schuh ist dort schmaler) blieben bis 14,5 cm ueber ihren Nachbarn stehen;
+                    // zwischen ihnen klaffte ein Schlitz bis zum Schuh. Sie nehmen jetzt die Zielhoehe der naechsten Saum-Ecke derselben
+                    // Schleife mit Schuh (nur nach unten, nie hoeher als vorher).
+                    if (mitZiel.Count == 0) { continue; }
+                    foreach (var q in ohneSchuh)
+                    {
+                        var g = m.Transform * p[q];
+                        var y = mitZiel.MinBy(x => new Vector2(x.G.X - g.X, x.G.Z - g.Z).Length()).Y;
+                        if (g.Y > y)
+                        {
+                            weit = Math.Max(weit, g.Y - y);
+                            zielJeLage[Lage(p[q])] = inv * new Vector3(g.X, y, g.Z);
+                            ohneSchuhGezogen++;
+                        }
                     }
                 }
             }
@@ -482,7 +511,7 @@ public sealed class FigurBau
                 neu.AddSurfaceFromArrays(Mesh.PrimitiveType.Triangles, ar, null, null, FigurNetz.Format(m.Mesh, k, st));
                 neu.SurfaceSetMaterial(k, m.GetActiveMaterial(k));
             }
-            Melde(string.Create(CultureInfo.InvariantCulture, $"  hose bis schuh {kleidung} {m.Name}: ecken {bewegt}, hoechstens {weit * 100:0.0} cm tiefer"));
+            Melde(string.Create(CultureInfo.InvariantCulture, $"  hose bis schuh {kleidung} {m.Name}: ecken {bewegt} (davon ohne schuh darunter {ohneSchuhGezogen}), hoechstens {weit * 100:0.0} cm tiefer"));
             if (bewegt > 0) { neu.ResourceName = m.Mesh.ResourceName; m.Mesh = neu; }
         }
     }
@@ -873,6 +902,9 @@ public sealed class FigurBau
         }
     }
 
+    /// <summary>Nur fuer Vergleichsbilder (Schalter B2VSTRUMPF=aus): Bau ohne Strumpf (Stand vor P12-945).</summary>
+    public static bool StrumpfAus => System.Environment.GetEnvironmentVariable("B2VSTRUMPF") == "aus";
+
     /// <summary>Radlerhose unter Rock und Kleid (feste Farbe, K2).</summary>
     public static bool IstRadler(string material) => material.Contains("KW_radler_", StringComparison.Ordinal);
 
@@ -964,6 +996,9 @@ public sealed class FigurBau
 
     private void InnenVerdeckt(List<MeshInstance3D> outfit, string kleidung, Vector3 nacken)
     {
+        // oberer Rand der Schuhe (hoechste Ecke, Netz-Raum wie die Strahlen unten); ohne Schuh nie (keine Hose-Ausnahme)
+        var schuhOben = outfit.Where(x => IstSchuh(x.Name.ToString())).SelectMany(x => Enumerable.Range(0, x.Mesh.GetSurfaceCount())
+            .SelectMany(k => (Vector3[])x.Mesh.SurfaceGetArrays(k)[(int)Mesh.ArrayType.Vertex])).Select(q => q.Y).DefaultIfEmpty(float.NegativeInfinity).Max();
         var aussen = new List<(Vector3 A, Vector3 B, Vector3 C, Aabb Box)>();
         foreach (var m in outfit)
         {
@@ -1011,6 +1046,8 @@ public sealed class FigurBau
             var alle = 0;
             var zurueckGeholt = 0;
             var inselWeg = 0;
+            var saumBleibt = 0;
+            var istHose = IstHose(m.Name.ToString());
             var geschoben = 0;
             // Vorlauf (A 1.65.0): Verschiebung des Jeansbunds je Lage fuer alle Teilflaechen dieses Teils sammeln (erste Teilflaeche
             // mit dieser Lage gewinnt), damit Ecken derselben Lage in jeder Teilflaeche gleich verschoben werden
@@ -1156,7 +1193,14 @@ public sealed class FigurBau
                         // Nur Anzug: beim Hemd unter Jacke und Unterhemd unter Hemd (Lauf 14.12. 23:00 MEZ) stach die behaltene Unterschicht
                         // am Hals durch (Oberteil mann hemd 11, jacke 46 Bilder rot); dort schneidet der Schnitt wie vorher.
                         var amHals = kleidung == "anzug" && (mitte.DistanceTo(nacken) < NackenFrei || mitte.Y > nacken.Y - SchulterFrei);
-                        if (verdeckt[a] && verdeckt[b] && verdeckt[c] && mitteVerdeckt && !amHals) { weg++; geschnitten.Add((a, b, c)); continue; }
+                        // A 1.65.0 (Weisung P12-945 Frage 2, Fund Pruefung "Loch": Schlitz am Jeans-Saum Frau): HoseBisSchuh zieht den Saum bis
+                        // 14,5 cm in den Schuh; die langen Dreiecke dazwischen reichen von ueber dem Schuh bis hinein und galten als verdeckt
+                        // (Strahl trifft den Schuh). Ihr Schnitt (mit den danach weggenommenen Inselchen) riss bis 12 cm hohe Schlitze ueber dem
+                        // Schuh. Dreiecke der Hose unter KnoechelHoehe bleiben darum ganz (im Schuh sieht man sie nie); der Schnitt verdeckter
+                        // Teile ist fuer die Hose unter dem Pullover an der Taille gedacht.
+                        var ueberSchuh = istHose && schuhOben > float.NegativeInfinity && Math.Min(p[a].Y, Math.Min(p[b].Y, p[c].Y)) < KnoechelHoehe;
+                        if (ueberSchuh && verdeckt[a] && verdeckt[b] && verdeckt[c] && mitteVerdeckt) { saumBleibt++; }
+                        else if (verdeckt[a] && verdeckt[b] && verdeckt[c] && mitteVerdeckt && !amHals) { weg++; geschnitten.Add((a, b, c)); continue; }
                         behalten.Add(a);
                         behalten.Add(b);
                         behalten.Add(c);
@@ -1221,7 +1265,7 @@ public sealed class FigurBau
             if (alle > 0)
             {
                 Melde(string.Create(CultureInfo.InvariantCulture, $"  innen verdeckt {kleidung} halsansatz ({nacken.X:0.000},{nacken.Y:0.000},{nacken.Z:0.000})"));
-                Melde($"  innen verdeckt {kleidung} {m.Name}: dreiecke {alle}, weg {weg}, gegen kleine Loecher zurueck {zurueckGeholt}, inseln weg {inselWeg}, hinter den Pullover {geschoben}");
+                Melde($"  innen verdeckt {kleidung} {m.Name}: dreiecke {alle}, weg {weg}, gegen kleine Loecher zurueck {zurueckGeholt}, inseln weg {inselWeg}, hinter den Pullover {geschoben}, ueber dem schuh behalten {saumBleibt}");
                 if (weg > 0 || geschoben > 0) { neu.ResourceName = m.Mesh.ResourceName; m.Mesh = neu; }
             }
         }

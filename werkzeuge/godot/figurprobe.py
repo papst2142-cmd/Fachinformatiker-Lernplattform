@@ -53,6 +53,24 @@ LOCH_ANTEIL, LOCH_STOFF, LOCH_MIN, LOCH_TEIL = 0.004, 0.9, 3, 0.15   # Luecke Ar
 REF_KLASSEN, REF_FARBE = 0.02, 6
 UNTER = ("radler", "futter")
 SCHRIFT = "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf"
+# A 1.65.0 (Weisung P12-945 Frage 2 = a): feste Liste gewollter Oeffnungen des Quellmodells (keine Rot-Liste). Je Eintrag Koerper,
+# Outfit, Stoff am Rand (Netz), Koerperteil am Rand, Hoehe in der Figur (0 = Scheitel, 1 = Sohle) und Hoechstgroesse in Bildpunkten;
+# ein Loch passt nur, wenn alles stimmt. Neue, groessere oder anders liegende Loecher bleiben rot.
+OEFFNUNGEN_DATEI = os.path.join(os.path.dirname(os.path.abspath(__file__)), "figurprobe_daten", "oeffnungen.json")
+
+
+def oeffnungen_laden(datei=OEFFNUNGEN_DATEI):
+    if not os.path.exists(datei):
+        return []
+    liste = json.load(open(datei, encoding="utf-8"))["oeffnungen"]
+    for e in liste:
+        for f in ("name", "koerper", "kleidung", "netz", "teil", "hoehe", "max_bildpunkte", "beleg_quelle", "beleg_unser"):
+            if f not in e:
+                raise ValueError(f"oeffnungen.json: Eintrag {e.get('name')} ohne {f}")
+    return liste
+
+
+OEFFNUNGEN = oeffnungen_laden()
 
 
 def hexf(h):
@@ -146,7 +164,8 @@ def rand_von(lab, i, kl):
 
 
 def haut_idx(a, gruppe=None):
-    return [i for i, k in enumerate(a["klassen"]) if k["netz"].startswith("Haut_") and (gruppe is None or k["gruppe"] == gruppe)]
+    # A 1.65.0 (P12-945): der Strumpf liegt im Haut-Netz, ist aber Stoff (Klasse "kleidung"), nie Haut
+    return [i for i, k in enumerate(a["klassen"]) if k["netz"].startswith("Haut_") and k.get("art", "haut") == "haut" and (gruppe is None or k["gruppe"] == gruppe)]
 
 
 def maske_von(kl, idx):
@@ -212,7 +231,55 @@ def teile_am_rand(a, r):
     return {t for t, z in zahl.items() if t and z >= LOCH_TEIL * r.size}
 
 
-def miss_loch(a, foto, kl, funde, werte, ordner=None):
+def loch_info(a, m, r, fig):
+    """Lage eines Lochs: Stoff am Rand (haeufigstes Netz), Koerperteil am Rand, Hoehe der Mitte in der Figur (0 Scheitel, 1 Sohle)."""
+    zahl = {}
+    for k in r[r >= 0]:
+        n = a["klassen"][int(k)]["netz"]
+        zahl[n] = zahl.get(n, 0) + 1
+    netz = max(sorted(zahl), key=lambda x: zahl[x]) if zahl else ""
+    teile = sorted(teile_am_rand(a, r))
+    ys = np.nonzero(fig.any(1))[0]
+    y0, y1 = (int(ys[0]), int(ys[-1])) if ys.size else (0, 1)
+    my = float(np.nonzero(m)[0].mean())
+    return {"netz": netz, "teil": teile[0] if teile else "", "hoehe": round((my - y0) / max(1, y1 - y0), 3)}
+
+
+def oeffnung_passt(a, info, gr, liste=None):
+    for e in OEFFNUNGEN if liste is None else liste:
+        if (e["koerper"] == a.get("koerper") and e["kleidung"] == a.get("kleidung") and info["netz"] in e["netz"] and info["teil"] in e["teil"]
+                and e["hoehe"][0] <= info["hoehe"] <= e["hoehe"][1] and gr <= e["max_bildpunkte"]):
+            return e
+    return None
+
+
+def gegenprobe_oeffnung(a, kl, m, e):
+    """Gegenprobe P12-945: das erlaubte Loch kuenstlich groesser machen (in den Stoff hinein), bis es ueber dem Eintrag liegt; es muss rot werden."""
+    kl2 = kl.copy()
+    g = m.copy()
+    for _ in range(40):
+        if int(g.sum()) > e["max_bildpunkte"]:
+            break
+        d = g.copy()
+        d[1:, :] |= g[:-1, :]
+        d[:-1, :] |= g[1:, :]
+        d[:, 1:] |= g[:, :-1]
+        d[:, :-1] |= g[:, 1:]
+        ring = np.argwhere(d & ~g & (kl2 >= 0))
+        need = e["max_bildpunkte"] + 1 - int(g.sum())
+        # nur so viele Randpunkte dazu, wie noetig (knapp ueber dem Eintrag, nicht ueber der Loch-Grenze der Figur)
+        for y, x in ring[:max(0, need)]:
+            g[y, x] = True
+    kl2[g] = -2
+    f, w = [], []
+    miss_loch(a, None, kl2, f, w, None, gegen=True)
+    return any(x["art"] == "Loch" for x in f), int(g.sum())
+
+
+erlaubt_gesehen = []
+
+
+def miss_loch(a, foto, kl, funde, werte, ordner=None, gegen=False):
     fig = kl != -2
     flaeche = int(fig.sum())
     erlaubt = set(a["sichtbar_soll"]) | {"kopf", "hals"}
@@ -232,7 +299,16 @@ def miss_loch(a, foto, kl, funde, werte, ordner=None):
         r = rand_von(lab, i, kl)
         anteil = float(np.isin(r, list(stoff)).mean()) if r.size else 0
         if LOCH_MIN <= gr < LOCH_ANTEIL * flaeche and anteil >= LOCH_STOFF and len(teile_am_rand(a, r)) < 2:
-            funde.append(stelle(a["name"], a, "Loch", f"Hintergrund durch die Kleidung sichtbar ({gr} Bildpunkte, Rand {anteil * 100:.0f} % Stoff)", m, gr))
+            info = loch_info(a, m, r, fig)
+            e = oeffnung_passt(a, info, gr)
+            if e is not None:
+                werte.append({"bild": a["name"], "art": "loch_erlaubt", "oeffnung": e["name"], "bildpunkte": gr, "max": e["max_bildpunkte"], **info,
+                               "mitte": [int(np.nonzero(m)[1].mean()), int(np.nonzero(m)[0].mean())]})
+                if not gegen:
+                    erlaubt_gesehen.append((a, kl, m, e))
+                continue
+            funde.append(stelle(a["name"], a, "Loch", f"Hintergrund durch die Kleidung sichtbar ({gr} Bildpunkte, Rand {anteil * 100:.0f} % Stoff, "
+                                f"{info['netz']} {info['teil'] or '-'} Hoehe {info['hoehe']:.2f})", m, gr))
     # (c) Unterkleidung ganz von EINEM anderen Stoff umschlossen
     unter = [i for i in stoff if any(w in a["klassen"][i]["material"].lower() for w in UNTER)]
     for u in unter:
@@ -450,6 +526,7 @@ def figuren_summen(ordner):
 def messen(ordner, bericht, refordner=None, figuren=None, gegenproben=(), gegenprobe=None):
     d = json.load(open(os.path.join(ordner, "aufnahmen.json"), encoding="utf-8"))
     funde, werte = [], []
+    erlaubt_gesehen.clear()
     for a in d["aufnahmen"]:
         foto, kl = lade(ordner, a)
         if (kl == -1).mean() > 0.05:
@@ -463,6 +540,16 @@ def messen(ordner, bericht, refordner=None, figuren=None, gegenproben=(), gegenp
             miss_farbe(a, foto, kl, funde, werte)
         elif a["zweck"] == "loch":
             miss_loch(a, foto, kl, funde, werte, ordner)
+    # Gegenprobe der Liste gewollter Oeffnungen (P12-945): je Eintrag das erste gesehene Loch kuenstlich vergroessert -> muss rot sein
+    gp_oeffnung = []
+    for name in sorted({e["name"] for _, _, _, e in erlaubt_gesehen}):
+        a0, kl0, m0, e0 = next(x for x in erlaubt_gesehen if x[3]["name"] == name)
+        rot0, gr0 = gegenprobe_oeffnung(a0, kl0, m0, e0)
+        gp_oeffnung.append({"oeffnung": name, "bild": a0["name"], "groesser_bildpunkte": gr0, "max": e0["max_bildpunkte"], "rot": rot0})
+        if not rot0:
+            funde.append({"bild": a0["name"], "art": "Gegenprobe", "text": f"Gegenprobe Oeffnung {name}: vergroessertes Loch ({gr0} Bildpunkte) nicht rot (Liste blind)"})
+    erlaubt_gesehen.clear()
+    werte.extend({"art": "gegenprobe_oeffnung", **x} for x in gp_oeffnung)
     if refordner:
         referenzen_vergleichen(ordner, refordner, d["aufnahmen"], funde, werte, fehlend_rot=gegenprobe is None)
     rot = []
@@ -712,6 +799,28 @@ def selbsttest():
               ("durchstich", "loch", ["Durchstich"]), ("loch", "loch", ["Loch"]), ("unter", "loch", ["Unterkleidung"]), ("farbe", "farbe", ["Farbe"]),
               # P12-940 Punkt 2: Oberarm 3 mm vor dem Stoff: am aermellosen Kleid erlaubt (gruen), unter dem Alltag verdeckt (rot)
               ("tiefe", "loch", [], "kleid", ("hand", "unterarm", "oberarm", "rumpf")), ("tiefe", "loch", ["Durchstich"])]
+    # P12-945: Liste gewollter Oeffnungen: das Loch im Pullover (36 Bildpunkte) als Eintrag bis 40 erlaubt (gruen, Gegenprobe
+    # vergroessert rot), als Eintrag bis 20 zu gross (rot); anderes Outfit im Eintrag passt nicht (rot)
+    # P12-945: der Strumpf (Klasse "kleidung" im Haut-Netz) zaehlt nie als Haut
+    if haut_idx({"klassen": [{"art": "kleidung", "netz": "Haut_hosenanzug", "material": "frau_KW_strumpf__Strumpf", "gruppe": "fuss"}]}):
+        print("SELBSTTEST FEHLER strumpf als haut")
+        return 1
+    print("SELBSTTEST strumpf nicht haut OK")
+    global OEFFNUNGEN
+    alt_liste = OEFFNUNGEN
+    eintrag = {"name": "probe", "koerper": "mann", "kleidung": "alltag", "netz": ["Male_Alltag_Pullover"], "teil": [""], "hoehe": [0.0, 1.0],
+               "max_bildpunkte": 40, "beleg_quelle": "-", "beleg_unser": "-"}
+    for liste, soll in (([eintrag], []), ([dict(eintrag, max_bildpunkte=20)], ["Loch"]), ([dict(eintrag, kleidung="jacke")], ["Loch"])):
+        OEFFNUNGEN = liste
+        try:
+            faelle_liste = lauf("loch", "loch")
+        finally:
+            OEFFNUNGEN = alt_liste
+        ok = sorted(set(faelle_liste)) == sorted(soll)
+        print(f"SELBSTTEST oeffnung max {liste[0]['max_bildpunkte']} {liste[0]['kleidung']}: rot {faelle_liste} {'OK' if ok else 'FALSCH, soll ' + str(soll)}")
+        if not ok:
+            print("SELBSTTEST FEHLER oeffnung")
+            return 1
     schlecht = 0
     for fehler, zweck, soll, *wie in faelle:
         ist = lauf(fehler, zweck, *wie)

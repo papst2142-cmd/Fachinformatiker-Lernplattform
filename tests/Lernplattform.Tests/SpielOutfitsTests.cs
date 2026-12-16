@@ -98,6 +98,10 @@ public class SpielOutfitsTests
             Assert.NotNull(Outfits.Stoff("mann", "anzug", s));
         }
         Assert.Null(Outfits.Stoff("mann", "anzug", "unbekannt"));
+        // A 1.65.0 (P12-945): Strumpf nur bei Frau Hosenanzug und Frau Jacke, feste Farbe (nie die gewaehlte Hautfarbe)
+        Assert.Equal("fest", Outfits.Stoff("frau", "hosenanzug", "strumpf")!.Value.Gruppe);
+        Assert.Equal("fest", Outfits.Stoff("frau", "jacke", "strumpf")!.Value.Gruppe);
+        Assert.Null(Outfits.Stoff("frau", "kleid", "strumpf"));
         Assert.Equal("Marineblau", Outfits.FarbName("#1f2a45"));
     }
 

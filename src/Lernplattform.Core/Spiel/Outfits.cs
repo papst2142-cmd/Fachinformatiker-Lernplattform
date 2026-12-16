@@ -186,6 +186,10 @@ public static class Outfits
             (_, _, "schuh") => G("schuhe"),
             (_, _, "radler") => radler,
             ("frau", "jacke", "sohle") => F(0.4f, 0.38f, 0.36f),
+            // A 1.65.0 (P12-945 Frage 1 = a): Strumpf am Knoechel (Haut an Fuss und Unterschenkel, FigurStrumpf), feste Farbe unabhaengig
+            // von der gewaehlten Hautfarbe: Hosenanzug grau, Jacke dunkles Anthrazit
+            ("frau", "hosenanzug", "strumpf") => F(0.26f, 0.26f, 0.28f),
+            ("frau", "jacke", "strumpf") => F(0.19f, 0.18f, 0.18f),
             (_, _, "sohle") => sohle,
             _ => null,
         };

@@ -1,0 +1,29 @@
+{
+ "zweck": "A 1.65.0 (Weisung P12-945 Frage 2 = a): feste Liste gewollter Oeffnungen der Quellmodelle (Quaternius Modular Character Outfits Fantasy, CC0). KEINE Rot-Liste: nur Oeffnungen, die das Quellmodell selbst so hat (Beleg-Bild Quelle) oder die jede Faust hat (Luecke zwischen Daumen und Fingern, Beleg: dieselbe Haltung mit blosser Hand). Ein Loch passt nur, wenn Koerper, Outfit, Stoff am Rand (Netz), Koerperteil am Rand, Hoehe in der Figur (0 Scheitel, 1 Sohle) und Groesse (Bildpunkte der Pruefszene 640x720) stimmen; sonst rot. Groesse = groesster gemessener Wert (Stand 0a348b3) plus etwa 20 %. Nie erweitern ohne neues Beleg-Bild und Chat.",
+ "oeffnungen": [
+  {"name": "bauer_mann_schulterschlaufe", "koerper": "mann", "kleidung": "peasant", "netz": ["Male_Peasant_Body"], "teil": ["arm_l", "arm_r"], "hoehe": [0.2, 0.32], "max_bildpunkte": 50,
+   "text": "Lederschlaufe oben am Aermelaufschlag des Bauern (offener Bogen ueber dem Aermel)", "gemessen": [41, 6],
+   "beleg_quelle": "bilder/A1.65.0_Knoechel_Loch/2_Oeffnungen/01_bauer_mann_schulterschlaufe/quelle.png", "beleg_unser": "bilder/A1.65.0_Knoechel_Loch/2_Oeffnungen/01_bauer_mann_schulterschlaufe/unser.png"},
+  {"name": "bauer_mann_guertelschnalle", "koerper": "mann", "kleidung": "peasant", "netz": ["Male_Peasant_Body"], "teil": ["rumpf"], "hoehe": [0.4, 0.52], "max_bildpunkte": 15,
+   "text": "Rautenfoermige Guertelschnalle (Rahmen, innen offen), von der Seite sieht man durch den Rahmen", "gemessen": [3, 8, 5, 12],
+   "beleg_quelle": "bilder/A1.65.0_Knoechel_Loch/2_Oeffnungen/02_bauer_mann_guertelschnalle/quelle.png", "beleg_unser": "bilder/A1.65.0_Knoechel_Loch/2_Oeffnungen/02_bauer_mann_guertelschnalle/unser.png"},
+  {"name": "bauer_frau_faust_handschuh", "koerper": "frau", "kleidung": "peasant", "netz": ["Female_Peasant_Arms"], "teil": ["arm_l", "arm_r"], "hoehe": [0.25, 0.7], "max_bildpunkte": 48,
+   "text": "Luecke zwischen Daumen und Fingern der geballten Faust im Handschuh (wie bei blosser Hand)", "gemessen": [30, 10, 16, 4, 7, 12, 12, 33, 39, 3],
+   "beleg_quelle": "bilder/A1.65.0_Knoechel_Loch/2_Oeffnungen/03_bauer_frau_faust_handschuh/quelle.png", "beleg_unser": "bilder/A1.65.0_Knoechel_Loch/2_Oeffnungen/03_bauer_frau_faust_handschuh/unser.png"},
+  {"name": "waldlaeufer_frau_faust_handschuh", "koerper": "frau", "kleidung": "ranger", "netz": ["Female_Ranger_Arms"], "teil": ["arm_l", "arm_r"], "hoehe": [0.35, 0.48], "max_bildpunkte": 22,
+   "text": "Luecke zwischen Daumen und Fingern der geballten Faust im Handschuh (wie bei blosser Hand)", "gemessen": [5, 17],
+   "beleg_quelle": "bilder/A1.65.0_Knoechel_Loch/2_Oeffnungen/04_waldlaeufer_frau_faust_handschuh/quelle.png", "beleg_unser": "bilder/A1.65.0_Knoechel_Loch/2_Oeffnungen/04_waldlaeufer_frau_faust_handschuh/unser.png"},
+  {"name": "waldlaeufer_frau_stiefelstulpe", "koerper": "frau", "kleidung": "ranger", "netz": ["Female_Ranger_Feet_Boots"], "teil": ["bein_l", "bein_r"], "hoehe": [0.5, 0.78], "max_bildpunkte": 15,
+   "text": "Abstehende Stulpe oben am Stiefel (Knieschutz), zwischen Stulpe und Schaft sieht man durch", "gemessen": [12, 3],
+   "beleg_quelle": "bilder/A1.65.0_Knoechel_Loch/2_Oeffnungen/05_waldlaeufer_frau_stiefelstulpe/quelle.png", "beleg_unser": "bilder/A1.65.0_Knoechel_Loch/2_Oeffnungen/05_waldlaeufer_frau_stiefelstulpe/unser.png"},
+  {"name": "waldlaeufer_frau_hueftschoss", "koerper": "frau", "kleidung": "ranger", "netz": ["Female_Ranger_Legs"], "teil": ["bein_l", "bein_r"], "hoehe": [0.44, 0.55], "max_bildpunkte": 30,
+   "text": "Gesteppter Hueftschoss steht vom Bein ab, im Laufen sieht man zwischen Schoss und Bein durch", "gemessen": [24],
+   "beleg_quelle": "bilder/A1.65.0_Knoechel_Loch/2_Oeffnungen/06_waldlaeufer_frau_hueftschoss/quelle.png", "beleg_unser": "bilder/A1.65.0_Knoechel_Loch/2_Oeffnungen/06_waldlaeufer_frau_hueftschoss/unser.png"},
+  {"name": "waldlaeufer_frau_brustriemen", "koerper": "frau", "kleidung": "ranger", "netz": ["Female_Ranger_Body"], "teil": ["rumpf"], "hoehe": [0.25, 0.33], "max_bildpunkte": 5,
+   "text": "Riemen und Schnallen an der Brust (seitlich zwischen Riemen und Weste)", "gemessen": [3],
+   "beleg_quelle": "bilder/A1.65.0_Knoechel_Loch/2_Oeffnungen/07_waldlaeufer_frau_brustriemen/quelle.png", "beleg_unser": "bilder/A1.65.0_Knoechel_Loch/2_Oeffnungen/07_waldlaeufer_frau_brustriemen/unser.png"},
+  {"name": "waldlaeufer_mann_schulterstueck", "koerper": "mann", "kleidung": "ranger", "netz": ["Male_Ranger_Acc_Pauldron"], "teil": ["arm_l"], "hoehe": [0.22, 0.3], "max_bildpunkte": 5,
+   "text": "Schulterstueck mit Riemen links, zwischen Platten und Riemen", "gemessen": [3],
+   "beleg_quelle": "bilder/A1.65.0_Knoechel_Loch/2_Oeffnungen/08_waldlaeufer_mann_schulterstueck/quelle.png", "beleg_unser": "bilder/A1.65.0_Knoechel_Loch/2_Oeffnungen/08_waldlaeufer_mann_schulterstueck/unser.png"}
+ ]
+}
