@@ -84,6 +84,8 @@ jobs:
           grep -E "^FIGURPRUEFUNG|^FIGUREN" ../../ausgabe/figuren/pruefung.log | cut -c1-300
           grep -q "^FIGUREN OK" ../../ausgabe/figuren/pruefung.log
           diff figuren/pruefung.json ../../ausgabe/figuren/pruefung.json
+      - name: "glTF-Validator (A 1.65.0, Weisung P12-950: Khronos, Fehler rot, Warnungen gelistet, Selbsttest kaputte glb)"
+        run: bash werkzeuge/godot/gltf_pruefen.sh src/Lernplattform.Godot/figuren
       - name: Start-Test Linux (Software-Grafik, Grafikweg-Messung, zwei Runden)
         run: |
           set -euo pipefail

@@ -59,6 +59,11 @@ public static class FigurLicht
         #endif
         uniform sampler2D uBild : filter_linear_mipmap, repeat_enable;
         uniform float uMitBild = 0.0;
+        // A 1.65.0 (Weisung P12-951 Punkt 1, Nico 16.12.2026 12:46 MEZ "Ja, Innenseite hell, Pruefung bleibt"): Rueckseiten von Stoff
+        // wie Vorderseiten beleuchten (Normale nicht umdrehen; an Falten legt sich Stoff ueber sich selbst, die umgedrehte Normale zeigte
+        // dort vom Licht weg: dunkler Punkt). Haut und Haar bleiben wie bisher. Echte Ueberlappung prueft FigurSelbstUeberlappung im Netz.
+        uniform float uStoff = 0.0;
+        varying float vStoff;
         uniform vec4 uFarbe = vec4(1.0);
         uniform float uHell = 0.72;
         uniform float uTonR = 1.0;
@@ -74,13 +79,14 @@ public static class FigurLicht
         varying highp vec3 vWelt;
         void vertex() {
             vNormale = (MODEL_MATRIX * vec4(NORMAL, 0.0)).xyz;
+            vStoff = uStoff;
             vWelt = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
         }
         void fragment() {
             vec3 farbe = uFarbe.rgb;
             if (uMitBild > 0.5) { farbe *= texture(uBild, UV).rgb; }
             vec3 nn = normalize(vNormale);
-            if (!FRONT_FACING) { nn = -nn; }
+            if (!FRONT_FACING && vStoff < 0.5) { nn = -nn; }
             vec3 licht = normalize(vec3(0.35, 0.85, 0.45));
             float d = max(dot(nn, licht), 0.0);
             vec3 aus = farbe * min(min(1.0, FIGUR_GRUND + FIGUR_SCHRAEG * d) * uHell / FIGUR_DUNKEL, 1.0) * vec3(uTonR, uTonG, uTonB);
@@ -108,7 +114,7 @@ public static class FigurLicht
     /// </summary>
     private static readonly string AtlasCode = Code
         .Replace("uniform sampler2D uBild : filter_linear_mipmap, repeat_enable;", "uniform sampler2D uBild : filter_linear_mipmap, repeat_disable;\n        varying vec4 vKachel;\n        varying vec3 vEck;", StringComparison.Ordinal)
-        .Replace("vWelt = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;", "vWelt = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;\n            vKachel = CUSTOM0;\n            vEck = COLOR.rgb * " + Zahl(FigurZusammen.EckTeiler) + ";", StringComparison.Ordinal)
+        .Replace("vWelt = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;", "vWelt = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;\n            vKachel = CUSTOM0;\n            vStoff = (COLOR.a > 0.9 || COLOR.a < 0.4) ? 1.0 : 0.0;\n            vEck = COLOR.rgb * " + Zahl(FigurZusammen.EckTeiler) + ";", StringComparison.Ordinal)
         .Replace("if (uMitBild > 0.5) { farbe *= texture(uBild, UV).rgb; }",
             "vec2 f = mix(fract(UV), UV, step(vec2(0.0), UV) * step(UV, vec2(1.0)));\n            farbe = vEck * textureGrad(uBild, vKachel.xy + (f * vKachel.zw), dFdx(UV) * vKachel.zw, dFdy(UV) * vKachel.zw).rgb;", StringComparison.Ordinal);
 
@@ -151,11 +157,12 @@ public static class FigurLicht
         ["uHell", "uTonR", "uTonG", "uTonB", "uDunst", "uDunstVon", "uDunstBis", "uDunstR", "uDunstG", "uDunstB"];
 
     /// <summary>Material mit dem Licht der Stadt aus einem Standardmaterial (Textur und Farbe bleiben).</summary>
-    public static ShaderMaterial Aus(StandardMaterial3D mat)
+    public static ShaderMaterial Aus(StandardMaterial3D mat, bool stoff = false)
     {
         _shader ??= new Shader { Code = Code };
         var m = new ShaderMaterial { Shader = _shader, ResourceName = mat.ResourceName };
         var f = mat.AlbedoColor;
+        m.SetShaderParameter("uStoff", stoff ? 1f : 0f);
         m.SetShaderParameter("uFarbe", new Vector4(f.R, f.G, f.B, 1f));
         if (mat.AlbedoTexture is { } tex)
         {

@@ -32,7 +32,7 @@ public static partial class AutoMessung
         var inhalte = await Zustand.Inhalte;
         var ms = Zustand.InhalteLadenMs;
         var inv = CultureInfo.InvariantCulture;
-        Messwerte.Notiere(string.Create(inv, $"{InhalteAeZeile}{ms ?? -1:F3}|{Zustand.Sicht}|{Zustand.Eingebaut.MitTeilen}|{Zustand.InhalteLadenTeile}"));
+        Messwerte.Notiere(string.Create(inv, $"{InhalteAeZeile}{ms ?? -1:F3}|{Zustand.Sicht}|{Zustand.Eingebaut.MitTeilen}|{Zustand.InhalteLadenTeile}; seit Programmstart GC {GC.CollectionCount(0)}/{GC.CollectionCount(1)}/{GC.CollectionCount(2)}, Pause {GC.GetTotalPauseDuration().TotalMilliseconds:F0} ms"));
         // Welle A 1.5.0: FIAE kommt aus dem Paket im Datenordner (die App selbst traegt nur Platzhalter)
         var gut = ms is not null && inhalte is not null && Zustand.Sicht == "ae" && !Zustand.Aktuell.Fehlt("ae");
         Messwerte.Notiere(gut ? "URTEIL: gruen" : "URTEIL: rot (Inhalte laden AE)");
@@ -82,6 +82,10 @@ public static partial class AutoMessung
         start.Environment["LERNPLATTFORM_MESSUNG_AUTO"] = "1";
         start.Environment["LERNPLATTFORM_MESSUNG_TEIL"] = TeilInhalteAe;
         start.Environment["LERNPLATTFORM_MESSUNG_DATEI"] = datei;
+        // Weisung L-60: was dieser (erste) Prozess waehrend des zweiten Starts tut (Rechenzeit, Speicherbereinigung), nur Ausgabe
+        var selbst = Process.GetCurrentProcess();
+        var cpuVorher = selbst.TotalProcessorTime;
+        var (gc0, gc1, gc2) = (GC.CollectionCount(0), GC.CollectionCount(1), GC.CollectionCount(2));
         var uhr = Stopwatch.StartNew();
         using var prozess = Process.Start(start);
         if (prozess is null)
@@ -109,6 +113,9 @@ public static partial class AutoMessung
             return Fund("zweiter Programmstart meldet: " + ladefehler);
         }
         Messwerte.Notiere(string.Create(inv, $"Inhalte laden AE: zweiter Programmstart Rueckgabe {prozess.ExitCode} nach {uhr.Elapsed.TotalSeconds:F1} s"));
+        selbst.Refresh();
+        Messwerte.Notiere(string.Create(inv,
+            $"Inhalte laden AE: erster Prozess waehrenddessen Rechenzeit {(selbst.TotalProcessorTime - cpuVorher).TotalMilliseconds:F0} ms, GC {GC.CollectionCount(0) - gc0}/{GC.CollectionCount(1) - gc1}/{GC.CollectionCount(2) - gc2}"));
         if (zeile is null)
         {
             var rest = (await fehler).Trim();

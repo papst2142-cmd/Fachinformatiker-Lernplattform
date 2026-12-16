@@ -187,6 +187,8 @@ public static partial class AutoMessung
         var inv = CultureInfo.InvariantCulture;
         var funde = 0;
         UeberAbbruch.Clear();
+        // Weisung L-60: Speicherbereinigung auf allen Kernen (Fund, wenn die Einstellung im Programm fehlt)
+        funde += SpeicherbereinigungPruefen();
         // Weisung P11-35: das X oben rechts gibt es nur auf Android im schmalen Aufbau; der Start-Test zeigt es auch
         // unter Windows, Linux und macOS in den Handy-Groessen, damit Layout-, Namens- und Tab-Pruefung es erfassen
         ansicht.BeendenObenFuerTests(true);
@@ -391,6 +393,8 @@ public static partial class AutoMessung
         {
             Zeitplan("OptionenZweimalAsync");
             funde += await OptionenZweimalAsync(ansicht);
+            Zeitplan("BaumGleichPruefen");
+            funde += BaumGleichPruefen(ansicht);   // Weisung L-60: Baumsuche ohne Rekursion gleich der alten Form
         }
         Zeitplan("P11W3MesspunkteAsync");
         funde += await P11W3MesspunkteAsync(ansicht);         // Phase 11 W3: Messpunkte fuer "Problem melden"

@@ -23,6 +23,7 @@ internal static class SeitenwechselMessung
         public bool Erstes;
         public int Gc0, Gc1, Gc2;
         public long Bytes;
+        public TimeSpan Pause;
         public double Bauen, Ersetzen, Aufrufe, Zeige;
         public double? Layout;
         public Layoutable? Ziel;
@@ -54,6 +55,7 @@ internal static class SeitenwechselMessung
             Ab = Stopwatch.GetTimestamp(), Von = von, Nach = nach, Erstes = erstes, Alt = alteSeite,
             Gc0 = GC.CollectionCount(0), Gc1 = GC.CollectionCount(1), Gc2 = GC.CollectionCount(2),
             Bytes = GC.GetAllocatedBytesForCurrentThread(),
+            Pause = GC.GetTotalPauseDuration(),   // Weisung L-60: Zeit, in der die Speicherbereinigung alle Faeden anhielt
         };
     }
 
@@ -120,7 +122,7 @@ internal static class SeitenwechselMessung
         Zeiten.Neu(new SeitenwechselZeiten.Wechsel(Stopwatch.GetElapsedTime(Start).TotalSeconds, w.Von, w.Nach, w.Erstes,
             w.Bauen, w.Ersetzen, w.Aufrufe, w.Zeige, w.Layout, bild,
             GC.CollectionCount(0) - w.Gc0, GC.CollectionCount(1) - w.Gc1, GC.CollectionCount(2) - w.Gc2,
-            GC.GetAllocatedBytesForCurrentThread() - w.Bytes, w.Alt));
+            GC.GetAllocatedBytesForCurrentThread() - w.Bytes, w.Alt, (GC.GetTotalPauseDuration() - w.Pause).TotalMilliseconds));
         if (Zeiten.Kopf.Length == 0)
         {
             Zeiten.Kopf = string.Create(CultureInfo.InvariantCulture, $"{Environment.ProcessorCount} Kerne");
