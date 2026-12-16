@@ -35,6 +35,9 @@ public static class FigurHautKw
         private readonly List<(Vector3 A, Vector3 B, Vector3 C)> _d = [];
         public readonly List<string> Teil = [];
         public float RockMinY = float.PositiveInfinity;
+
+        /// <summary>Tiefste Stelle der Kleidung ohne Schuhe und Rock (Hosensaum bei langer Hose).</summary>
+        public float SaumMinY = float.PositiveInfinity;
         private readonly Dictionary<(int, int, int), List<int>> _g = [];
 
         public Stoff(Skeleton3D sk, IEnumerable<MeshInstance3D> outfit)
@@ -51,6 +54,7 @@ public static class FigurHautKw
                         _d.Add((a, b, c));
                         Teil.Add(o.Name.ToString());
                         if (o.Name.ToString().EndsWith("_Rock", StringComparison.Ordinal)) { RockMinY = Math.Min(RockMinY, Math.Min(a.Y, Math.Min(b.Y, c.Y))); }
+                        else if (!o.Name.ToString().EndsWith("_Schuhe", StringComparison.Ordinal)) { SaumMinY = Math.Min(SaumMinY, Math.Min(a.Y, Math.Min(b.Y, c.Y))); }
                         var lo = a.Min(b).Min(c);
                         var hi = a.Max(b).Max(c);
                         for (var x = Zelle(lo.X); x <= Zelle(hi.X); x++)
@@ -158,7 +162,9 @@ public static class FigurHautKw
                 if (bedeckt[v] && !(bein && vv[v].Y < rksY)) { continue; }
                 // A 1.65.0 (Weisung P12-957 N2/N3): ohne Rock auch die Wade; weite lange Hosen (Frau Hosenanzug/Jacke) liegen weiter als
                 // der Strahl (7 cm) von der Wade weg, die Haut darunter blieb ganz stehen und stach beim Kriechen/Knien durch die Hose
-                var wade = !mitRock && b0.StartsWith("calf", StringComparison.Ordinal) && !HosenRohrAus;
+                // die untersten HautRand ueber dem Saum bleiben (Strumpf am Knoechel, FigurStrumpf; voller Bau 16.12.: bei Frau Jacke fiel
+                // sonst die ganze Wade weg)
+                var wade = !mitRock && b0.StartsWith("calf", StringComparison.Ordinal) && !HosenRohrAus && vv[v].Y > stoff.SaumMinY + HautRand;
                 if (!(wade || b0.StartsWith("thigh", StringComparison.Ordinal) || b0.StartsWith("pelvis", StringComparison.Ordinal))) { continue; }
                 var hz = new Vector3(vv[v].X, 0f, vv[v].Z);
                 if (hz.LengthSquared() < 1e-8f) { continue; }
