@@ -390,4 +390,54 @@ public class FigurTeileTests
         // P12-935 (ersetzt den Ausschluss aus P12-934): jedes heutige Rot darf auf die Liste, aber nur mit Hoechstwert (Kennzahlen)
         Assert.All(liste, x => Assert.True(BekanntRot.Kennzahlen(x).Count > 0, x));
     }
+    /// <summary>A 1.65.0 (Weisung P12-954 Punkt 1): die Netz-Pruefung "selbst" wird rot, sobald eine Zahl gegenueber dem abgenommenen
+    /// Stand steigt; die Pruefsumme der Stand-Datei deckt jede Aenderung auf (Gegenproben: mehr Stellen, tiefer, neue Bewegung, Datei
+    /// von Hand geaendert).</summary>
+    [Fact]
+    public void SelbstStand_SteigenIstRot_UndPruefsumme()
+    {
+        var stand = new Dictionary<string, SelbstStand.Wert>(StringComparer.Ordinal)
+        {
+            [SelbstStand.Schluessel("mann", "alltag", "Idle_Loop")] = new(3, 25),
+            [SelbstStand.Schluessel("mann", "alltag", "Walk_Loop")] = new(0, 0),
+        };
+        Assert.Empty(SelbstStand.Gestiegen(stand, stand));
+        Assert.Empty(SelbstStand.Gestiegen(stand, new Dictionary<string, SelbstStand.Wert> { ["mann alltag Idle_Loop"] = new(2, 20) }));
+        Assert.Single(SelbstStand.Gestiegen(stand, new Dictionary<string, SelbstStand.Wert> { ["mann alltag Idle_Loop"] = new(4, 25) }));
+        Assert.Single(SelbstStand.Gestiegen(stand, new Dictionary<string, SelbstStand.Wert> { ["mann alltag Idle_Loop"] = new(3, 26) }));
+        Assert.Single(SelbstStand.Gestiegen(stand, new Dictionary<string, SelbstStand.Wert> { ["mann alltag Jump_Start"] = new(1, 1) }));
+        Assert.Equal(25, SelbstStand.Zehntel(0.00251f));
+        var pfad = Path.Combine(Path.GetTempPath(), $"selbst_stand_{Guid.NewGuid():N}.json");
+        try
+        {
+            File.WriteAllText(pfad, SelbstStand.Text(stand, "Test"));
+            var (geladen, fehler) = SelbstStand.Laden(pfad);
+            Assert.Null(fehler);
+            Assert.Equal(stand, geladen!);
+            File.WriteAllText(pfad, File.ReadAllText(pfad).Replace("[3, 25]", "[9, 25]", StringComparison.Ordinal));
+            Assert.NotNull(SelbstStand.Laden(pfad).Fehler);
+        }
+        finally { File.Delete(pfad); }
+        Assert.Equal((null, null), SelbstStand.Laden(pfad));
+    }
+
+    /// <summary>A 1.65.0 (P12-954): ab Version 1.65.0 gibt es den abgenommenen Stand (erster sauberer Bau), seine Pruefsumme stimmt und
+    /// der Bericht wurde gegen genau diesen Stand gemessen.</summary>
+    [Fact]
+    public void SelbstStand_AbVersion165_DaUndPasstZumBericht()
+    {
+        if (VorListenEnde()) { return; }
+        var pfad = Path.Combine(Ordner, SelbstStand.Datei);
+        Assert.True(File.Exists(pfad), $"{SelbstStand.Datei} fehlt (abgenommener Stand der Pruefung selbst, P12-954)");
+        var (stand, fehler) = SelbstStand.Laden(pfad);
+        Assert.Null(fehler);
+        var selbst = Bericht().GetProperty("selbst").EnumerateArray().Single(x => x.TryGetProperty("stand", out _));
+        Assert.Equal(SelbstStand.Pruefsumme(stand!), selbst.GetProperty("stand").GetString());
+        foreach (var b in selbst.GetProperty("bewegungen").EnumerateObject())
+        {
+            var w = b.Value.EnumerateArray().Select(x => x.GetInt32()).ToArray();
+            var s = stand!.TryGetValue(b.Name, out var sw) ? sw : new SelbstStand.Wert(0, 0);
+            Assert.True(w[0] <= s.Stellen && w[1] <= s.TiefeZehntelMm, $"{b.Name}: Selbstueberlappung gestiegen");
+        }
+    }
 }

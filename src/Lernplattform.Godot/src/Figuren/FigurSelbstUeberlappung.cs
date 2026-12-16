@@ -8,6 +8,7 @@
 using System;
 using System.Collections.Generic;
 using System.Globalization;
+using System.IO;
 using System.Linq;
 using Godot;
 using Lernplattform.GodotTeil;
@@ -155,6 +156,10 @@ public static class FigurSelbstUeberlappung
     public static string Bericht(Node wurzel, AnimationPlayer ap, List<string> rotListe)
     {
         var zeilen = new List<string>();
+        // P12-954: Zahlen je Koerper, Kleidung und Bewegung (Stellen, tiefste Stelle) fuer den Vergleich mit dem abgenommenen Stand
+        var jetzt = new Dictionary<string, Lernplattform.GodotTeil.SelbstStand.Wert>(StringComparer.Ordinal);
+        var standPfad = ProjectSettings.GlobalizePath($"res://{FigurTabelle.Ordner}/" + Lernplattform.GodotTeil.SelbstStand.Datei);
+        var (stand, standFehler) = Lernplattform.GodotTeil.SelbstStand.Laden(standPfad);
         foreach (var (k, _) in FigurTabelle.Koerper)
         {
             var gegen = -1f;
@@ -186,6 +191,7 @@ public static class FigurSelbstUeberlappung
                     foreach (var bn in FigurTabelle.Bewegungen)
                     {
                         var a = ap.GetAnimation(bn);
+                        var (bStellen, bTiefe) = (0, 0f);
                         foreach (var t in new[] { 0.0, a.Length / 4, a.Length / 2, a.Length * 3 / 4 })
                         {
                             FigurHaltung.Setzen(sk, a, t);
@@ -227,12 +233,15 @@ public static class FigurSelbstUeberlappung
                                 }
                             }
                             if (stellen > 0) { rot++; }
+                            (bStellen, bTiefe) = (bStellen + stellen, Math.Max(bTiefe, tf));
                             if (tf > tiefst) { (tiefst, wo) = (tf, string.Create(CultureInfo.InvariantCulture, $"{bn} {t:0.00} s, {teil}, {stellen} Stellen")); }
                         }
+                        jetzt[Lernplattform.GodotTeil.SelbstStand.Schluessel(k, kl, bn)] = new(bStellen, Lernplattform.GodotTeil.SelbstStand.Zehntel(bTiefe));
                     }
                     foreach (var (tt, ww, oo) in tiefsteOhne) { GD.Print(string.Create(CultureInfo.InvariantCulture, $"FIGURPRUEFUNG selbst tiefste ohne gelenk {k} {kl}: {tt * 1000:0.0} mm {ww} ort ({oo.X:0.000},{oo.Y:0.000},{oo.Z:0.000})")); }
                     foreach (var (dk, dv) in diag) { GD.Print(string.Create(CultureInfo.InvariantCulture, $"SELBSTDIAG {k} {kl} {dk}: {dv.N} stellen, tiefste {dv.T * 1000:0.0} mm")); }
-                    if (rot > 0) { rotListe.Add(string.Create(CultureInfo.InvariantCulture, $"Stoff ueberlappt sich selbst {k} {kl}: {rot} von {bilder} Bildern, tiefste {tiefst * 1000:0.0} mm ({wo}), Grenze {Grenze * 1000:0.0} mm")); }
+                    // Ohne abgenommenen Stand (vor dem ersten sauberen Bau) bleibt jedes Bild mit Stelle rot (nichts gelockert)
+                    if (rot > 0 && stand == null) { rotListe.Add(string.Create(CultureInfo.InvariantCulture, $"Stoff ueberlappt sich selbst {k} {kl}: {rot} von {bilder} Bildern, tiefste {tiefst * 1000:0.0} mm ({wo}), Grenze {Grenze * 1000:0.0} mm")); }
                     zeilen.Add(string.Create(CultureInfo.InvariantCulture, $" {{\"koerper\":\"{k}\",\"kleidung\":\"{kl}\",\"bilder\":{bilder},\"rot\":{rot},\"tiefe_mm\":{tiefst * 1000:0.0},\"ruhe_paare\":{ruheZahl},\"stellen_gelenk\":{mitFalte},\"stellen_ohne_gelenk\":{ohneFalte},\"tiefe_ohne_gelenk_mm\":{ohneTief * 1000:0.0}}}"));
                     GD.Print(string.Create(CultureInfo.InvariantCulture, $"FIGURPRUEFUNG selbst {k} {kl}: rot {rot} von {bilder} bildern, tiefste {tiefst * 1000:0.0} mm ({wo}), ruhe-paare {ruheZahl}; stellen an gelenk-falte {mitFalte}, ohne {ohneFalte} (tiefste {ohneTief * 1000:0.0} mm)"));
                 }
@@ -246,6 +255,20 @@ public static class FigurSelbstUeberlappung
             zeilen.Add(string.Create(CultureInfo.InvariantCulture, $" {{\"koerper\":\"{k}\",\"gegenprobe\":true,\"tiefe_mm\":{gegen * 1000:0.0}}}"));
             GD.Print(string.Create(CultureInfo.InvariantCulture, $"FIGURPRUEFUNG selbst gegenprobe {k}: tiefe {gegen * 1000:0.0} mm"));
         }
+        if (System.Environment.GetEnvironmentVariable("B2SELBSTSTAND") == "schreiben")
+        {
+            // nur auf ausdrueckliche Anweisung (Aenderung des Stands nur mit Chat, P12-954)
+            File.WriteAllText(standPfad, Lernplattform.GodotTeil.SelbstStand.Text(jetzt,
+                "Abgenommener Stand der Netz-Pruefung selbst (Weisung P12-954): je 'koerper kleidung bewegung' [Stellen ueber der Grenze, tiefste Stelle in 0,1 mm]. Steigt eine Zahl, ist die Figurpruefung rot. Aenderung nur mit Chat, Datei nur mit B2SELBSTSTAND=schreiben."));
+            GD.Print($"FIGURPRUEFUNG selbst stand geschrieben: {jetzt.Count} eintraege");
+            (stand, standFehler) = Lernplattform.GodotTeil.SelbstStand.Laden(standPfad);
+        }
+        if (standFehler != null) { rotListe.Add($"Stand Selbstueberlappung: {standFehler}"); }
+        if (stand != null)
+        {
+            foreach (var g in Lernplattform.GodotTeil.SelbstStand.Gestiegen(stand, jetzt)) { rotListe.Add("Selbstueberlappung gestiegen " + g); }
+        }
+        zeilen.Add(string.Create(CultureInfo.InvariantCulture, $" {{\"stand\":{(stand == null ? "null" : $"\"{Lernplattform.GodotTeil.SelbstStand.Pruefsumme(stand)}\"")},\"bewegungen\":{{{string.Join(",", jetzt.OrderBy(x => x.Key, StringComparer.Ordinal).Select(x => $"\"{x.Key}\":[{x.Value.Stellen},{x.Value.TiefeZehntelMm}]"))}}}}}"));
         return string.Join(",\n", zeilen);
     }
 
