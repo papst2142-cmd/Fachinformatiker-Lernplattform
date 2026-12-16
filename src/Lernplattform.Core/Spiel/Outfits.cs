@@ -76,22 +76,62 @@ public static class Outfits
     /// <summary>
     /// Weitere Farbnamen nur zum Benennen (nicht in der Farbwahl). A 1.64.0 (Fund Bilder-Thread 14.12. am Schrank mit alten Stuecken):
     /// mit der Vorwahl allein hiess Blau #3B82F6 "Cyan", Gruen #22C55E "Jeansblau", Anthrazit #3A3F47 "Dunkelgruen".
+    /// A 1.65.0 (Weisung P12-937 F1, Nico 15.12.2026 04:58: Kapuzenpulli grau hiess "Lila", T-Shirt schwarz "Marineblau", Jacke braun
+    /// "Bordeaux", Mantel grau "Jeansblau", Hemd hellblau "Hellgrau", Bluse flieder "Hellblau", Reissverschluss hellgrau "Beige"):
+    /// weitere Stuetzfarben (ein Name darf mehrere haben), der Abstand wird im Lab-Farbraum gemessen (wie das Auge), nicht in RGB.
+    /// Der Test <c>FarbName_AlleFarben_PassendeFamilie</c> prueft jede Farbe in Schritten von 5 je Kanal.
     /// </summary>
     public static readonly IReadOnlyList<(string Name, string Hex)> Benennung =
     [
         ("Blau", "#3B82F6"), ("Dunkelblau", "#1E3A8A"), ("Grün", "#22C55E"), ("Gelb", "#FACC15"), ("Orange", "#F97316"),
         ("Anthrazit", "#3A3F47"), ("Hellgrau", "#D1D5DB"), ("Dunkelrot", "#991B1B"), ("Olivgrün", "#4D5B2E"), ("Türkis", "#14B8A6"),
+        ("Dunkelgrau", "#4B5563"), ("Schwarz", "#111827"), ("Schwarz", "#000000"), ("Weiß", "#FFFFFF"), ("Braun", "#7C4A21"),
+        ("Braun", "#78350F"), ("Flieder", "#C4B5FD"), ("Violett", "#7C3AED"), ("Pink", "#EC4899"), ("Hellgrün", "#86EFAC"),
+        ("Hellgelb", "#FEF08A"), ("Dunkelgrün", "#14532D"), ("Rosa", "#FBCFE8"), ("Hellbraun", "#A16207"), ("Mittelblau", "#2563EB"),
+        ("Petrol", "#0E7490"), ("Graublau", "#5B7A99"), ("Salbeigrün", "#7A9A7E"), ("Altrosa", "#B07A80"), ("Aubergine", "#4A1D3F"),
+        ("Khaki", "#9A9A6A"), ("Dunkelbraun", "#3B1F14"), ("Lavendel", "#9A8FB5"), ("Mint", "#88CCB8"), ("Dunkelviolett", "#2E1065"),
+        ("Nachtblau", "#0B1A4A"), ("Olivgrün", "#3A3A14"), ("Graugrün", "#5A9696"), ("Hellbraun", "#B88560"), ("Hellgrün", "#DDF8D0"),
+        ("Dunkelgrau", "#404640"), ("Dunkelgrau", "#3E3832"), ("Weinrot", "#6A3840"), ("Violett", "#9C4CB4"), ("Hellgrau", "#ABB6BE"),
+        ("Eisblau", "#B0EEF6"), ("Hellgrau", "#C4B6AE"), ("Lachs", "#F0B4A4"), ("Petrol", "#0A5058"), ("Dunkelrot", "#2A0812"),
+        ("Hellpetrol", "#86BCC6"), ("Lavendel", "#C8B9E1"), ("Hellpink", "#F5A0F5"),
     ];
 
-    /// <summary>Name der naechsten Farbe aus Vorwahl und Benennung (fuer den Schrank: Farbfeld und Name).</summary>
-    public static string FarbName(string hex)
+    /// <summary>Unbunte Farbnamen (Grautoene, Schwarz, Weiss) fuer die Pruefung der Farbnamen.</summary>
+    public static readonly IReadOnlySet<string> Unbunt = new HashSet<string>(StringComparer.Ordinal)
     {
-        var (r, g, b) = Haarfarben.Rgb(hex);
+        "Schwarz", "Weiß", "Grau", "Hellgrau", "Dunkelgrau", "Anthrazit",
+    };
+
+    /// <summary>Name der naechsten Farbe aus Vorwahl und Benennung (Schrank und Kaufhaus: Farbfeld und Name), Abstand im Lab-Farbraum.</summary>
+    public static string FarbName(string hex) => FarbStuetze(hex).Name;
+
+    /// <summary>Die Stuetzfarbe (Name und Farbe), deren Name <see cref="FarbName"/> nennt.</summary>
+    public static (string Name, string Hex) FarbStuetze(string hex)
+    {
+        var l = Lab(hex);
         return Vorwahl.Concat(Benennung).MinBy(v =>
         {
-            var (r2, g2, b2) = Haarfarben.Rgb(v.Hex);
-            return ((r - r2) * (r - r2)) + ((g - g2) * (g - g2)) + ((b - b2) * (b - b2));
-        }).Name;
+            var l2 = Lab(v.Hex);
+            return ((l.L - l2.L) * (l.L - l2.L)) + ((l.A - l2.A) * (l.A - l2.A)) + ((l.B - l2.B) * (l.B - l2.B));
+        });
+    }
+
+    /// <summary>CIE-Lab (D65) einer Farbe <c>#rrggbb</c>: Helligkeit L 0..100, a (Gruen-Rot), b (Blau-Gelb).</summary>
+    public static (double L, double A, double B) Lab(string hex)
+    {
+        var (r8, g8, b8) = Haarfarben.Rgb(hex);
+        static double Lin(int c)
+        {
+            var v = c / 255.0;
+            return v <= 0.04045 ? v / 12.92 : Math.Pow((v + 0.055) / 1.055, 2.4);
+        }
+        double r = Lin(r8), g = Lin(g8), b = Lin(b8);
+        var x = ((0.4124 * r) + (0.3576 * g) + (0.1805 * b)) / 0.95047;
+        var y = (0.2126 * r) + (0.7152 * g) + (0.0722 * b);
+        var z = ((0.0193 * r) + (0.1192 * g) + (0.9505 * b)) / 1.08883;
+        static double F(double t) => t > 0.008856 ? Math.Cbrt(t) : (7.787 * t) + (16.0 / 116.0);
+        double fx = F(x), fy = F(y), fz = F(z);
+        return ((116 * fy) - 16, 500 * (fx - fy), 200 * (fy - fz));
     }
 
     /// <summary>Vorwahl-Farben eines Modells (eine je Gruppe).</summary>

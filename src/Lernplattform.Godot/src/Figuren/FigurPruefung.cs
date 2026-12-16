@@ -120,6 +120,8 @@ public static class FigurPruefung
         sb.Append(",\n\"haaransatz\":[\n").Append(FigurHaaransatzPruefung.Bericht(wurzel, ap, rot)).Append(']');
         // A 1.64.0 (Weisung P12-925 K1): Farbe der Kleidung von vorn im Licht der Figur gleich der gewaehlten Farbe, Gegenprobe Licht bis A 1.64.0
         sb.Append(",\n\"farbe\":[\n").Append(FigurFarbPruefung.Bericht(rot)).Append(']');
+        // A 1.65.0 (Weisung P12-937 F2): Vorschau im Kaufhaus zeigt die Vorderseite (pendelt), Gegenprobe Drehung rundum zeigt den Ruecken
+        sb.Append(",\n\"vorschau\":[\n").Append(FigurVorschauPruefung.Bericht(wurzel, rot)).Append(']');
         // A 1.64.0 (Weisung P12-929 Nachtrag: "Gilt fuer Spielfigur und Leute in der Stadt"): Leute (zusammengelegtes Netz, nah und fern) und
         // Wartende zeigen die gewaehlte Haut-, Haar-, Bart- und Kleidungsfarbe, Gegenprobe Licht bis A 1.64.0
         sb.Append(",\n\"leute_farbe\":[\n").Append(FigurLeuteFarbPruefung.Bericht(rot)).Append(']');
@@ -217,8 +219,8 @@ public static class FigurPruefung
         sb.Append(",\n\"ergebnis\":\"").Append(ergebnis).Append("\"\n}\n");
         bew.Free();
         System.IO.File.WriteAllText(bericht, sb.ToString());
-        foreach (var r in rot) { GD.Print((ungedeckt.Contains(r) ? "FIGURPRUEFUNG ROT " : "FIGURPRUEFUNG ROT (bekannt, Liste bis A 1.65.0) ") + r); }
-        GD.Print(rot.Count == 0 ? "FIGUREN OK" : ungedeckt.Count == 0 ? $"FIGUREN OK MIT LISTE ({rot.Count} bekannt rot bis A 1.65.0)" : $"FIGUREN ROT {ungedeckt.Count} (dazu {rot.Count - ungedeckt.Count} bekannt)");
+        foreach (var r in rot) { GD.Print((ungedeckt.Contains(r) ? "FIGURPRUEFUNG ROT " : $"FIGURPRUEFUNG ROT (bekannt, Liste bis A {Lernplattform.GodotTeil.BekanntRot.Bis}) ") + r); }
+        GD.Print(rot.Count == 0 ? "FIGUREN OK" : ungedeckt.Count == 0 ? $"FIGUREN OK MIT LISTE ({rot.Count} bekannt rot bis A {Lernplattform.GodotTeil.BekanntRot.Bis})" : $"FIGUREN ROT {ungedeckt.Count} (dazu {rot.Count - ungedeckt.Count} bekannt)");
         return ungedeckt.Count == 0;
     }
 

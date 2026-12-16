@@ -460,6 +460,13 @@ public sealed class Spielfigur
         return Knoten.GlobalTransform * (_skelZuModell * (_g[_kopfK] * _augeImKopf));
     }
 
+    /// <summary>A 1.65.0 (F2, Pruefung der Kaufhaus-Vorschau): Kopfknochen in Weltkoordinaten; Auge minus Kopf = Blick des Gesichts.</summary>
+    public Vector3 KopfWelt()
+    {
+        _gl.Global(_h, _g);
+        return Knoten.GlobalTransform * (_skelZuModell * _g[_kopfK].Origin);
+    }
+
     /// <summary>
     /// E3 (Wartende, B2P-30 F5 = a): die zusammengelegte Figur (<see cref="FigurZusammen"/>) in der Ruhehaltung (erstes Bild von
     /// Idle_Loop) als festes Netz ohne Knochen, in Metern, Fuesse auf y = 0, Blick nach +Z. Eckfarbe wie <see cref="FigurZusammen"/>
@@ -676,23 +683,32 @@ public sealed class Spielfigur
         var (oberteil, haut, haar) = FigurAnlageFarben.Kapsel(aussehen);
         // A 1.64.0 (Kurzplan B2P-42, P12-919): Farben des gekauften Outfits je Gruppe (fehlt eine: Vorwahl des Modells);
         // beim Alltag ersetzt die Farbe "oberteil" die Oberteil-Farbe der Anlage
-        var (modell, farben) = Outfits.Traegt(Aussehen.Normalisieren(aussehen));
+        var norm = Aussehen.Normalisieren(aussehen);
+        var (modell, farben) = Outfits.Traegt(norm);
         var vorwahl = Outfits.Finden(_m.Koerper, modell) is { } om ? Outfits.VorwahlFarben(om) : new PyObjekt();
         string? Gruppe(string g) => farben[g] as string ?? vorwahl[g] as string;
         if (modell == "alltag" && farben["oberteil"] is string eigen) { oberteil = eigen; }
-        var neu = new Dictionary<Material, Material>();
+        // A 1.65.0 (Weisung P12-958): gemischte Stuecke je Stelle in ihrem Modell und ihren Farben (die Hose des Anzugs hat die Farbe
+        // "Anzug" ihres Stuecks, nicht die des Oberteils)
+        var gemischt = FigurMischung.IstMischung(_m.KleidungName);
+        var wahl = gemischt ? Kleidungsteile.Traegt(_m.Koerper, norm) : null;
+        var neu = new Dictionary<(Material, string), Material>();
         foreach (var mi in _m.Haut.Concat(_m.Kleidung).Concat(_m.Haar))
         {
+            var stelle = gemischt && _m.Kleidung.Contains(mi) ? _m.StelleVon(mi) : Kleidungsteile.Oberteil;
+            var teil = wahl?.GetValueOrDefault(stelle == Kleidungsteile.Unterteil && !wahl.ContainsKey(stelle) ? Kleidungsteile.Oberteil : stelle);
+            var tModell = teil?.Modell ?? modell;
+            string? TeilGruppe(string g) => teil is null ? Gruppe(g) : teil.Farben[g] as string ?? Kleidungsteile.FarbenAus(_m.Koerper, tModell, teil.Stelle, null)[g] as string;
             for (var k = 0; k < mi.Mesh.GetSurfaceCount(); k++)
             {
                 if (mi.Mesh.SurfaceGetMaterial(k) is not StandardMaterial3D mat) { continue; }
-                if (!neu.TryGetValue(mat, out var ersatz))
+                if (!neu.TryGetValue((mat, stelle), out var ersatz))
                 {
                     // eingefaerbt, dann mit dem Licht der Stadt (FigurLicht): ein Standardmaterial bliebe im Spiel schwarz
-                    var licht = FigurLicht.Aus(KwErsatz(mat, _m.Koerper, modell, Gruppe) ?? Ersatz(mat, oberteil, haut, haar) ?? mat);
+                    var licht = FigurLicht.Aus(KwErsatz(mat, _m.Koerper, tModell, TeilGruppe) ?? Ersatz(mat, oberteil, haut, haar) ?? mat);
                     Materialien.Add(licht);
                     ersatz = licht;
-                    neu[mat] = ersatz;
+                    neu[(mat, stelle)] = ersatz;
                 }
                 mi.SetSurfaceOverrideMaterial(k, ersatz);
             }

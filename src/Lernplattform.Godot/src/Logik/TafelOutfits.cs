@@ -69,7 +69,7 @@ public sealed partial class Tafel
     private Control OutfitAnsicht(Spielstand stand, Outfits.Modell m)
     {
         var zeilen = new List<Control?>();
-        var vorschau = new ContentControl { Content = new FigurDreh(MitOutfit(m.Id, _outfitFarben)), HorizontalAlignment = HorizontalAlignment.Center };
+        var vorschau = new ContentControl { Content = new FigurDreh(MitOutfit(m.Id, _outfitFarben), vornPendeln: true), HorizontalAlignment = HorizontalAlignment.Center };
         zeilen.Add(vorschau);
         zeilen.Add(T(Euro(m.Preis), 14, "text", true));
         if (m.Gruppen.Count > 0)

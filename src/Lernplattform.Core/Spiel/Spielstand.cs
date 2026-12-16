@@ -105,6 +105,9 @@ public sealed partial class Spielstand
 
     /// <summary>A 1.64.0: getragene Kleidung der 3D-Figur aus den Zeilen profil_gesetzt (Startkleidung und Besitz ohne Kauf).</summary>
     public List<PyObjekt> KleidungGetragen = [];          // {modell, farben}
+
+    /// <summary>A 1.65.0 (Weisung P12-958): einzeln gekaufte Stuecke (kleidungsteil_gekauft) in der Reihenfolge der Zeilen.</summary>
+    public List<PyObjekt> Kleidungsteile = [];            // {modell, stelle, farben, tag}
     // nur C# (Phase 12 Welle 2, Weisung P12-8): online bestellt, noch vor der Haustuer (Stueck -> {moebel, liefertag})
     public PyDict Pakete = new();
 
@@ -321,6 +324,18 @@ public sealed partial class Spielstand
                 this.Outfits.Add(new PyObjekt { { "modell", modell }, { "farben", Py.Flach(farben) }, { "tag", heute } });
             }
         }
+        else if (art == Lernplattform.Core.Spiel.Kleidungsteile.Gekauft)
+        {
+            // A 1.65.0 (nur C#): ein einzelnes Stueck gekauft; dasselbe Stueck in denselben Farben ein zweites Mal (zwei Geraete ohne
+            // Abgleich) zaehlt nicht, kein zweites Mal Geld ab (wie outfit_gekauft)
+            if (daten["modell"] is string { Length: > 0 } teilModell && daten["stelle"] is string { Length: > 0 } stelle && daten["farben"] is PyObjekt teilFarben
+                && !Kleidungsteile.Any(o => Py.Gleich(o["modell"], teilModell) && Py.Gleich(o["stelle"], stelle) && Py.Gleich(o["farben"], teilFarben)))
+            {
+                Geld = checked(Geld + Py.Int(Get(daten, "geld", 0L)));
+                Buchen(heute, Kleidung.BuchKleidung, Get(daten, "geld", 0L));
+                Kleidungsteile.Add(new PyObjekt { { "modell", teilModell }, { "stelle", stelle }, { "farben", Py.Flach(teilFarben) }, { "tag", heute } });
+            }
+        }
         else if (art == Kleidung.Getragen)
         {
             // der juengste Eintrag gilt (wie profil_gesetzt); nicht gekaufte Stuecke uebergeht Kleidung.Angezogen
@@ -332,9 +347,13 @@ public sealed partial class Spielstand
             Profil = new PyObjekt { { "name", Get(daten, "name", "") }, { "aussehen", Aussehen.Normalisieren(daten["aussehen"]) } };
             // A 1.64.0: was die 3D-Figur je getragen hat, bleibt Besitz (auch die Startkleidung der Anlage)
             var (traegt, farbenJetzt) = Lernplattform.Core.Spiel.Outfits.Traegt((PyObjekt)Profil["aussehen"]!);
-            if (!KleidungGetragen.Any(k => Py.Gleich(k["modell"], traegt) && Py.Gleich(k["farben"], farbenJetzt)))
+            // A 1.65.0 (Weisung P12-958): gemischt getragen = mit den Stuecken (kleidung_teile), sonst wie bisher
+            var teileJetzt = ((PyObjekt)Profil["aussehen"]!)[Lernplattform.Core.Spiel.Kleidungsteile.TeileTeil] as PyObjekt;
+            if (!KleidungGetragen.Any(k => Py.Gleich(k["modell"], traegt) && Py.Gleich(k["farben"], farbenJetzt) && Py.Gleich(k[Lernplattform.Core.Spiel.Kleidungsteile.TeileTeil], teileJetzt)))
             {
-                KleidungGetragen.Add(new PyObjekt { { "modell", traegt }, { "farben", Py.Flach(farbenJetzt) } });
+                var getragen = new PyObjekt { { "modell", traegt }, { "farben", Py.Flach(farbenJetzt) } };
+                if (teileJetzt is not null) { getragen.Add(Lernplattform.Core.Spiel.Kleidungsteile.TeileTeil, Py.Kopie(teileJetzt)); }
+                KleidungGetragen.Add(getragen);
             }
         }
         else if (art is Ereignisse.Erledigt or Ereignisse.Verschoben)
