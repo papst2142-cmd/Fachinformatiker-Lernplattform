@@ -1101,6 +1101,8 @@ public sealed class Spielfigur
             Auge = null;
             _gl.Anwenden(_h);
         }
+        // A 1.65.0 (P12-953): Rock-Ketten folgen den Oberschenkeln, die Federn schwingen von dort (FigurFeder; ohne Rock nichts)
+        FigurFeder.Vorgabe(_m.Skelett);
     }
 
     /// <summary>Ballen links und rechts in Welt-Einheiten in der zuletzt gesetzten Haltung (Gleit-Pruefung).</summary>

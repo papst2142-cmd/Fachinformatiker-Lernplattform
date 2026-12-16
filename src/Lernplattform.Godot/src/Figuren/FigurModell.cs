@@ -92,6 +92,8 @@ public sealed class FigurModell
     private static List<MeshInstance3D> Uebernehmen(Skeleton3D sk, Node3D teil, Func<string, bool> nimm)
     {
         var tsk = SkelettVon(teil);
+        // A 1.65.0 (P12-953): Rock-Knochen der Kleidung an das Skelett des Koerpers (FigurFeder)
+        FigurFeder.KnochenUebernehmen(sk, tsk);
         var r = new List<MeshInstance3D>();
         foreach (var m in NetzeVon(teil))
         {
@@ -136,6 +138,8 @@ public sealed class FigurModell
         var haarName = FigurTabelle.MitKapuze(kleidung) && !rohesHaar ? "Haar_kapuze" : "Haar";
         if (frisur is not null) { mod.Haar.AddRange(Uebernehmen(sk, Neu($"frisur_{koerper}_{frisur}.glb"), n => (fern is null || IstFern(n) == fern) && Grund(n) == haarName)); }
         if (bart) { mod.Haar.AddRange(Uebernehmen(sk, Neu($"frisur_{koerper}_bart.glb"), n => (fern is null || IstFern(n) == fern) && Grund(n) == haarName)); }
+        // A 1.65.0 (P12-953): Federknochen fuer Rock und Kleid (ohne Rock-Knochen nichts)
+        FigurFeder.Einrichten(sk);
         return mod;
     }
 

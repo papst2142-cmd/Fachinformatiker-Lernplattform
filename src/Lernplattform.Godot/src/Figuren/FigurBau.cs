@@ -211,7 +211,17 @@ public sealed class FigurBau
             {
                 // A 1.65.0 Teil 6: Rock-Gewichte gemittelt, damit der Rock beim Joggen nicht wie eine Kiste abknickt (FigurRock)
                 var roecke = outfit.Where(x => FigurRock.IstRock(x.Name.ToString())).ToList();
-                if (FigurRock.AnpassenAn && roecke.Count > 0)
+                if (FigurFeder.An && roecke.Count > 0)
+                {
+                    // A 1.65.0 (Weisung P12-953, Weg A): Rock an eigenen Knochen mit Godot-Federn (FigurFeder) statt gemittelter Bein-Gewichte;
+                    // die Federn laufen ab hier in jeder Haltung des Baus (Radler, Durch) wie im Spiel mit
+                    _ualAp ??= (_ual = Lade(_q + "ual1/UAL1_RM.glb")).FindChildren("*", "AnimationPlayer", true, false).OfType<AnimationPlayer>().First();
+                    FigurFeder.Ruhe ??= _ualAp.GetAnimation("Idle_Loop");
+                    var (fk, fe, fb) = FigurFeder.Anlegen(sk, roecke);
+                    FigurFeder.Einrichten(sk);
+                    Melde($"  rock federn {k} {kleidung}: knochen {fk}, ecken {fe}, {fb}");
+                }
+                else if (FigurRock.AnpassenAn && roecke.Count > 0)
                 {
                     // A 1.65.0 Teil 6 (Nico 16.12.2026 05:46 MEZ): so glatt wie Versuch 1, aber nur, wo das Bein nicht durch den Rock kommt;
                     // gemessen mit der Haut, wie sie spaeter geschnitten wird (FigurHautKw, Rock-Rand), in allen Bewegungen
@@ -353,7 +363,7 @@ public sealed class FigurBau
             Melde($"  haut {kleidung} dreiecke {FigurNetz.Dreiecke(koerper.Mesh)} -> {FigurNetz.Dreiecke(haut)} weniger-als-halb-bedeckt={string.Join(",", sichtbar)} dreiecke-je-gruppe {jeGruppe} kopfbedeckung={(bed.Count == 0 ? "-" : string.Join(",", bed.Select(x => x.Name)))}");
             var kt = outfit.Select(m => (m.Name.ToString(), m.Mesh, m.Skin)).ToList();
             foreach (var (n, me, _) in kt) { Melde($"  kleidung {kleidung} teil {n} dreiecke {FigurNetz.Dreiecke(me)}"); }
-            Schreiben(ubcDatei, k, kt, $"kleidung_{k}_{kleidung}.glb", lochZu: true);
+            Schreiben(ubcDatei, k, kt, $"kleidung_{k}_{kleidung}.glb", lochZu: true, feder: sk);
             s.Free();
         }
         Schreiben(ubcDatei, k, teile, $"koerper_{k}.glb");
@@ -2681,10 +2691,13 @@ public sealed class FigurBau
     }
 
     // ---------- Schreiben: frische UBC-Szene (gleiches Skelett), eigene Netze daran, als glb ----------
-    private void Schreiben(string ubcDatei, string koerper, List<(string Name, Mesh Netz, Skin Skin)> teile, string datei, bool lochZu = false)
+    private void Schreiben(string ubcDatei, string koerper, List<(string Name, Mesh Netz, Skin Skin)> teile, string datei, bool lochZu = false, Skeleton3D? feder = null)
     {
         var s = Lade(ubcDatei);
         var sk = Skelett(s);
+        // Rock-Knochen (FigurFeder) aus dem Skelett des Outfits mitnehmen; der Simulator selbst kommt nicht in die Datei (FigurModell legt ihn an)
+        var fk = feder is null ? 0 : FigurFeder.KnochenUebernehmen(sk, feder);
+        if (fk > 0) { Melde($"  rock knochen in {datei}: {fk}"); }
         foreach (var m in Netze(s)) { m.GetParent().RemoveChild(m); m.Free(); }
         var nah = 0;
         var fern = 0;
@@ -2813,6 +2826,15 @@ public static class FigurHaltung
     /// <summary>Setzt die Haltung; Rueckgabe: Zahl der angewandten Spuren (0 = Bewegung passt nicht zum Skelett, Fehler).</summary>
     public static int Setzen(Skeleton3D sk, Animation a, double t)
     {
+        var n = OhneFeder(sk, a, t);
+        // A 1.65.0 (P12-953): Rock-Federknochen wie im Spiel nachziehen (FigurFeder, ohne Rock nichts)
+        FigurFeder.Folgen(sk, a, t, (x, y) => OhneFeder(sk, x, y));
+        return n;
+    }
+
+    /// <summary>Haltung der Bewegung ohne Rock-Federn (Rock-Knochen in Ruhelage).</summary>
+    public static int OhneFeder(Skeleton3D sk, Animation a, double t)
+    {
         sk.ResetBonePoses();
         var n = 0;
         for (var i = 0; i < a.GetTrackCount(); i++)
@@ -2836,6 +2858,7 @@ public static class FigurHaltung
             }
         }
         if (n == 0) { throw new InvalidOperationException($"Bewegung passt nicht zum Skelett (keine Spur angewandt): {a.ResourceName}"); }
+        FigurFeder.Vorgabe(sk);
         return n;
     }
 }

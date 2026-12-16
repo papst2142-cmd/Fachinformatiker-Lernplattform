@@ -1,0 +1,495 @@
+// A 1.65.0 (Weisung P12-953, Nico 16.12.2026 13:02 MEZ: Rock-Weg A "Rock-Knochen + Federknochen in Godot"): Rock und Kleid bekommen
+// eigene Knochen-Ketten rund um den Rock, die Godot mit SpringBoneSimulator3D (Federknochen) schwingen laesst. Kapseln an Oberschenkeln
+// und Waden schieben die Ketten weg; eine Vorgabe aus den Oberschenkeln kippt die Ketten vor einem gehobenen Bein nach aussen: der Rock
+// legt sich beim Sitzen ueber die Oberschenkel, statt wie ein steifer Reifen an der Huefte zu stehen (Bilder 3 und 4 der Rock-Probe,
+// Nico 13:01 MEZ). Keine Kapseln an Haenden und Unterarmen: sie schoben den Stoff ueber die Haende, die dann im Rock verschwanden
+// (Bild 3); ohne sie liegt der Rock unter den Haenden auf den Oberschenkeln.
+//  - Bau (FigurBau, Anlegen): Ketten * Glieder Knochen "rock_<kette>_<glied>" am Becken, im Kreis um die Mitte der Hueftgelenke, vom
+//    Bund (mindestens BundUeberHuefte ueber dem Hueftgelenk) bis zum Saum; jede Rock-Ecke unter dem Bund bekommt die Gewichte der zwei
+//    naechsten Ketten (nach Winkel) und der zwei naechsten Glieder (nach Hoehe), darueber bleiben die Gewichte der Quelle (weicher
+//    Uebergang ueber ein halbes Glied). Dreiecke und Ecken bleiben gleich (nur Knochen und Gewichte).
+//  - Spiel (FigurModell, Einrichten): haengt die Knochen der Kleidung an das Skelett des Koerpers und setzt den Simulator mit den Kapseln.
+//  - Pruefung und Bau (FigurHaltung.Setzen -> Folgen): wie im Spiel, aber Bild fuer Bild von Hand (Skeleton3D.Advance) und vor dem
+//    Messen eingeschwungen: 0,5 s Ruhehaltung, 0,5 s Uebergang in das erste Bild der Bewegung, dann die Bewegung bis zur Messzeit
+//    (bei Schleifen vorher ein ganzer Umlauf).
+using System;
+using System.Collections.Generic;
+using System.Globalization;
+using System.Linq;
+using Godot;
+
+namespace Lernplattform.GodotSpiel.Figuren;
+
+public static class FigurFeder
+{
+    /// <summary>Ketten rund um den Rock.</summary>
+    public const int Ketten = 24;
+
+    /// <summary>Knochen je Kette (der letzte sitzt am Saum und dreht nichts, er ist das Ende fuer den Simulator).</summary>
+    public const int Glieder = 6;
+
+    /// <summary>Federn im Bau an (Schalter B2VFEDER=aus nur fuer Vergleichsbilder: dann der alte Weg FigurRock).</summary>
+    public static readonly bool An = System.Environment.GetEnvironmentVariable("B2VFEDER") != "aus";
+
+    /// <summary>Ruhehaltung zum Einschwingen (Bau: aus der Quelle, sonst aus bewegungen.glb).</summary>
+    public static Animation? Ruhe;
+
+    /// <summary>Zahl der Rock-Knochen je Figur mit Rock.</summary>
+    public const int Knochen = Ketten * Glieder;
+
+    /// <summary>Radius der Gelenke (m, Dateimass): so weit bleibt der Stoff von den Kapseln weg.</summary>
+    public static float GelenkRadius = Wert("B2FEDERGELENK", 0.03f);
+
+    /// <summary>Bund (m): so weit unter der hoechsten Rock-Ecke beginnen die Ketten; mindestens BundUeberHuefte ueber dem Hueftgelenk.</summary>
+    public static float Bund = Wert("B2FEDERBUND", 0.03f), BundUeberHuefte = 0.1f;
+
+    /// <summary>Versatz der inneren Oberschenkel-Kapsel zur Mitte (m, Dateimass).</summary>
+    public static float Innen = Wert("B2FEDERINNEN", 0.06f);
+
+    /// <summary>Federwerte (Godot-Einheiten): Steifheit (Zug zur Vorgabe-Lage), Bremse, Schwerkraft (konstante Geschwindigkeit nach unten).
+    /// Erstes Gelenk steif (es folgt der Vorgabe), die Glieder bis OberGlieder steif und leicht (der Rock behaelt im Stehen seine Form ueber
+    /// der Huefte, sonst kaeme die Radlerhose durch), darunter weich und schwer (der Saum faellt ueber Knie und Oberschenkel).</summary>
+    public static float Steifheit = Wert("B2FEDERSTEIF", 2.0f), SteifheitMitte = Wert("B2FEDERSTEIFM", 0.6f), SteifheitUnten = Wert("B2FEDERSTEIFU", 0.3f),
+        Bremse = Wert("B2FEDERBREMSE", 0.6f), SchwereMitte = Wert("B2FEDERSCHWEREM", 0.2f), Schwere = Wert("B2FEDERSCHWERE", 0.6f);
+
+    /// <summary>Glieder ab dem Bund, die als Mitte (steif, leicht) zaehlen.</summary>
+    public static int OberGlieder = (int)Wert("B2FEDEROBEN", 2f);
+
+    /// <summary>Takt der Simulation in Bau und Pruefung (s), wie das Spiel bei 30 Bildern je s.</summary>
+    public const double Takt = 1.0 / 30.0;
+
+    private static float Wert(string n, float vorgabe) =>
+        float.TryParse(System.Environment.GetEnvironmentVariable(n), NumberStyles.Float, CultureInfo.InvariantCulture, out var w) ? w : vorgabe;
+
+    public static string Name(int kette, int glied) => $"rock_{kette}_{glied}";
+
+    public static bool IstRockKnochen(string n) => n.StartsWith("rock_", StringComparison.Ordinal);
+
+    public static bool HatKnochen(Skeleton3D sk) => sk.FindBone(Name(0, 0)) >= 0;
+
+    /// <summary>Kapseln: (Knochen, Ziel-Knochen fuer die Laenge oder null, Radius, Laenge) in m Dateimass. Laenge 0 = bis zum Ziel-Knochen,
+    /// -1 = bis zum Ziel, zur Mitte versetzt (innen); ohne Ziel: Laenge entlang der Knochen-Achse.</summary>
+    public static readonly (string Knochen, string? Bis, float Radius, float Laenge)[] Kapseln =
+    [
+        ("thigh_l", "calf_l", 0.085f, 0f), ("thigh_r", "calf_r", 0.085f, 0f),
+        // innen am Oberschenkel um Innen (m) zur Mitte versetzt: der Stoff spannt zwischen den Beinen, faellt nicht in die Luecke
+        ("thigh_l", "calf_l", 0.085f, -1f), ("thigh_r", "calf_r", 0.085f, -1f),
+        ("calf_l", "foot_l", 0.06f, 0f), ("calf_r", "foot_r", 0.06f, 0f),
+    ];
+
+    // ---------- Bau ----------
+
+    /// <summary>
+    /// Legt die Rock-Knochen an <paramref name="sk"/> an (Ruhelage aus dem Rock-Netz) und gibt den Rock-Netzen in <paramref name="roecke"/>
+    /// die Ketten-Gewichte. Rueckgabe: (Knochen, Ecken mit neuen Gewichten, Bericht).
+    /// </summary>
+    public static (int Knochen, int Ecken, string Bericht) Anlegen(Skeleton3D sk, IList<MeshInstance3D> roecke)
+    {
+        if (HatKnochen(sk)) { throw new InvalidOperationException("Rock-Knochen schon angelegt"); }
+        var becken = sk.FindBone("pelvis");
+        var tl = sk.GetBoneGlobalRest(sk.FindBone("thigh_l")).Origin;
+        var tr = sk.GetBoneGlobalRest(sk.FindBone("thigh_r")).Origin;
+        var mitte = (tl + tr) * 0.5f;
+        var lagen = new List<(MeshInstance3D M, List<FigurHaut> H, List<Vector3[]> P)>();
+        foreach (var m in roecke)
+        {
+            var hs = FigurNetz.HautVon(sk, m, null);
+            lagen.Add((m, hs, hs.Select(h => FigurNetz.Gehaeutet(sk, h, sk.GetBoneGlobalRest)).ToList()));
+        }
+        var alle = lagen.SelectMany(l => l.H.Zip(l.P).SelectMany(x => x.First.Punkte.Select(v => x.Second[v]))).ToList();
+        // oben: Bund des Rocks (hoechste Rock-Ecke minus Bund); die Ketten muessen ueber dem Oberschenkel im Sitzen beginnen
+        var oben = Math.Max(mitte.Y + BundUeberHuefte, alle.Max(p => p.Y) - Bund);
+        var unten = alle.Min(p => p.Y);
+        var glied = (oben - unten) / (Glieder - 1);
+        // Lage der Gelenke: je Kette und Glied mittlerer Abstand der Rock-Ecken von der Mitte in diesem Winkel und dieser Hoehe
+        var stueck = Mathf.Tau / Ketten;
+        var gelenk = new Vector3[Ketten, Glieder];
+        for (var c = 0; c < Ketten; c++)
+        {
+            var w = KettenWinkel(c);
+            for (var g = 0; g < Glieder; g++)
+            {
+                var y = oben - (g * glied);
+                var nah = alle.Where(p => MathF.Abs(WinkelAbstand(Winkel(p, mitte), w)) < stueck * 0.5f && MathF.Abs(p.Y - y) < glied * 0.5f).ToList();
+                if (nah.Count == 0) { nah = alle.OrderBy(p => MathF.Abs(WinkelAbstand(Winkel(p, mitte), w)) + MathF.Abs(p.Y - y)).Take(8).ToList(); }
+                var r = nah.Average(p => new Vector2(p.X - mitte.X, p.Z - mitte.Z).Length());
+                gelenk[c, g] = new Vector3(mitte.X + (r * MathF.Sin(w)), y, mitte.Z + (r * MathF.Cos(w)));
+            }
+        }
+        // Knochen: Glied 0 am Becken, jedes weitere am vorigen; Ruhelage ohne Drehung im Skelettraum
+        var neu = new int[Ketten, Glieder];
+        for (var c = 0; c < Ketten; c++)
+        {
+            for (var g = 0; g < Glieder; g++)
+            {
+                var eltern = g == 0 ? becken : neu[c, g - 1];
+                sk.AddBone(Name(c, g));
+                var b = sk.GetBoneCount() - 1;
+                neu[c, g] = b;
+                sk.SetBoneParent(b, eltern);
+                var global = new Transform3D(Basis.Identity, gelenk[c, g]);
+                var rest = sk.GetBoneGlobalRest(eltern).AffineInverse() * global;
+                sk.SetBoneRest(b, rest);
+                sk.SetBonePosePosition(b, rest.Origin);
+                sk.SetBonePoseRotation(b, rest.Basis.GetRotationQuaternion());
+                sk.SetBonePoseScale(b, rest.Basis.Scale);
+            }
+        }
+        // Gewichte
+        var ecken = 0;
+        foreach (var (m, hs, ps) in lagen)
+        {
+            var skin = (Skin)m.Skin.Duplicate();
+            var bind = new int[Ketten, Glieder];
+            for (var c = 0; c < Ketten; c++)
+            {
+                for (var g = 0; g < Glieder; g++)
+                {
+                    bind[c, g] = skin.GetBindCount();
+                    skin.AddNamedBind(Name(c, g), sk.GetBoneGlobalRest(neu[c, g]).AffineInverse());
+                }
+            }
+            var quelle = m.Mesh;
+            var mesh = new ArrayMesh();
+            for (var k = 0; k < quelle.GetSurfaceCount(); k++)
+            {
+                var ar = quelle.SurfaceGetArrays(k);
+                var p = ps[k];
+                var bo = (int[])((int[])ar[(int)Mesh.ArrayType.Bones]).Clone();
+                var we = (float[])((float[])ar[(int)Mesh.ArrayType.Weights]).Clone();
+                var st = bo.Length / p.Length;
+                foreach (var v in hs[k].Punkte)
+                {
+                    var q = p[v];
+                    var tau = (oben - q.Y) / glied;
+                    if (tau <= 0f) { continue; }
+                    var f = Mathf.SmoothStep(0f, 1f, Math.Min(1f, tau / 0.5f));
+                    var d = new Dictionary<int, float>();
+                    for (var s = 0; s < st; s++)
+                    {
+                        if (we[(v * st) + s] > 0f) { d[bo[(v * st) + s]] = d.GetValueOrDefault(bo[(v * st) + s]) + (we[(v * st) + s] * (1f - f)); }
+                    }
+                    var wv = (Winkel(q, mitte) / stueck) - 0.5f;
+                    var c1 = (int)MathF.Floor(wv);
+                    var a = wv - c1;
+                    c1 = ((c1 % Ketten) + Ketten) % Ketten;
+                    var c2 = (c1 + 1) % Ketten;
+                    // Glieder: Zelt um die Mitte jedes Abschnitts (Abschnitt g reicht von Gelenk g bis g+1, dreht um Gelenk g)
+                    var t = Math.Clamp(tau - 0.5f, 0f, Glieder - 2f);
+                    var g1 = Math.Min((int)MathF.Floor(t), Glieder - 2);
+                    var u = t - g1;
+                    var g2 = Math.Min(g1 + 1, Glieder - 2);
+                    void Dazu(int b, float x) { if (x > 0f) { d[b] = d.GetValueOrDefault(b) + x; } }
+                    Dazu(bind[c1, g1], f * (1f - a) * (1f - u));
+                    Dazu(bind[c1, g2], f * (1f - a) * u);
+                    Dazu(bind[c2, g1], f * a * (1f - u));
+                    Dazu(bind[c2, g2], f * a * u);
+                    var best = d.Where(x => x.Value > 1e-4f).OrderByDescending(x => x.Value).ThenBy(x => x.Key).Take(st).ToArray();
+                    var sum = best.Sum(x => x.Value);
+                    for (var s = 0; s < st; s++)
+                    {
+                        bo[(v * st) + s] = s < best.Length ? best[s].Key : 0;
+                        we[(v * st) + s] = s < best.Length ? best[s].Value / sum : 0f;
+                    }
+                    ecken++;
+                }
+                ar[(int)Mesh.ArrayType.Bones] = bo;
+                ar[(int)Mesh.ArrayType.Weights] = we;
+                mesh.AddSurfaceFromArrays(Mesh.PrimitiveType.Triangles, ar, null, null, FigurNetz.Format(quelle, k, st));
+                mesh.SurfaceSetMaterial(k, quelle.SurfaceGetMaterial(k));
+            }
+            mesh.ResourceName = quelle.ResourceName;
+            m.Mesh = mesh;
+            m.Skin = skin;
+        }
+        var bericht = string.Create(CultureInfo.InvariantCulture,
+            $"knochen {Ketten * Glieder} (ketten {Ketten} glieder {Glieder}), huefte y {oben:0.000} saum y {unten:0.000} glied {glied * 100:0.0} cm, radius oben {Enumerable.Range(0, Ketten).Average(c => new Vector2(gelenk[c, 0].X - mitte.X, gelenk[c, 0].Z - mitte.Z).Length()) * 100:0.0} cm unten {Enumerable.Range(0, Ketten).Average(c => new Vector2(gelenk[c, Glieder - 1].X - mitte.X, gelenk[c, Glieder - 1].Z - mitte.Z).Length()) * 100:0.0} cm");
+        return (Ketten * Glieder, ecken, bericht);
+    }
+
+    /// <summary>Winkel der Kette um die Mitte (0 = vorn): je ein halbes Stueck versetzt, damit vorn und hinten keine Kette in der Luecke
+    /// zwischen den Beinen haengt (der Stoff spannt dort zwischen den Ketten links und rechts wie ein echter Rock).</summary>
+    public static float KettenWinkel(int c) => (c + 0.5f) * Mathf.Tau / Ketten;
+
+    private static float Winkel(Vector3 p, Vector3 mitte) => MathF.Atan2(p.X - mitte.X, p.Z - mitte.Z) is var w && w < 0f ? w + Mathf.Tau : MathF.Atan2(p.X - mitte.X, p.Z - mitte.Z);
+
+    private static float WinkelAbstand(float a, float b)
+    {
+        var d = a - b;
+        while (d > MathF.PI) { d -= Mathf.Tau; }
+        while (d < -MathF.PI) { d += Mathf.Tau; }
+        return d;
+    }
+
+    /// <summary>Knochen der Kleidung (Skelett <paramref name="teil"/>), die <paramref name="sk"/> noch nicht hat, mit Ruhelage anhaengen.</summary>
+    public static int KnochenUebernehmen(Skeleton3D sk, Skeleton3D teil)
+    {
+        var n = 0;
+        for (var b = 0; b < teil.GetBoneCount(); b++)
+        {
+            var name = teil.GetBoneName(b);
+            if (!IstRockKnochen(name) || sk.FindBone(name) >= 0) { continue; }
+            var eltern = sk.FindBone(teil.GetBoneName(teil.GetBoneParent(b)));
+            if (eltern < 0) { throw new InvalidOperationException("Rock-Knochen ohne Eltern: " + name); }
+            sk.AddBone(name);
+            var nb = sk.GetBoneCount() - 1;
+            sk.SetBoneParent(nb, eltern);
+            var rest = teil.GetBoneRest(b);
+            sk.SetBoneRest(nb, rest);
+            sk.SetBonePosePosition(nb, rest.Origin);
+            sk.SetBonePoseRotation(nb, rest.Basis.GetRotationQuaternion());
+            sk.SetBonePoseScale(nb, rest.Basis.Scale);
+            n++;
+        }
+        return n;
+    }
+
+    // ---------- Vorgabe aus den Oberschenkeln ----------
+
+    /// <summary>Hochzahl der Naehe: Kette im Winkel d zum Bein folgt seiner Hebung mit cos(d)^Naehe.</summary>
+    public static float Naehe = Wert("B2FEDERNAEHE", 2f);
+
+    /// <summary>Hoechstens so weit (Grad) kippt die Vorgabe eine Kette nach aussen.</summary>
+    public static float VorgabeMax = Wert("B2FEDERMAX", 130f);
+
+    /// <summary>
+    /// Vorgabe der Rock-Ketten (vor den Federn, wie eine Bewegung): hebt sich ein Oberschenkel nach vorn (Sitzen, Hocke), kippt das erste
+    /// Glied der vorderen Ketten um denselben Winkel nach aussen, beim Bein nach hinten die hinteren Ketten, beim Bein zur Seite die
+    /// seitlichen. Links folgt dem linken, rechts dem rechten Oberschenkel, vorn und hinten in der Mitte beiden je nach Winkel. Die Federn
+    /// ziehen zu dieser Lage, die Kapseln halten den Stoff vom Bein weg. Ohne die Vorgabe laege das erste Gelenk vorn beim Sitzen in Hoehe
+    /// der Oberschenkel zwischen den Beinen (Lage zum Becken wie im Stehen) und der Stoff hinge zwischen den Knien.
+    /// </summary>
+    public static void Vorgabe(Skeleton3D sk)
+    {
+        var r0 = sk.FindBone(Name(0, 0));
+        if (r0 < 0) { return; }
+        var becken = sk.FindBone("pelvis");
+        // Richtung der Oberschenkel im Ruheraum des Beckens (vorn +z, links +x, unten -y)
+        var bp = sk.GetBoneGlobalPose(becken).Basis;
+        var br = sk.GetBoneGlobalRest(becken).Basis;
+        // je Oberschenkel: Richtung um die Mitte (0 = vorn) und Hebung aus der Senkrechten, beides gegen die Ruhelage
+        (float Richtung, float Hebung) Bein(string oben, string unten)
+        {
+            var d = (sk.GetBoneGlobalPose(sk.FindBone(unten)).Origin - sk.GetBoneGlobalPose(sk.FindBone(oben)).Origin).Normalized();
+            d = (br * (bp.Inverse() * d)).Normalized();
+            var ruhe = (sk.GetBoneGlobalRest(sk.FindBone(unten)).Origin - sk.GetBoneGlobalRest(sk.FindBone(oben)).Origin).Normalized();
+            var hebung = MathF.Max(0f, MathF.Acos(Math.Clamp(-d.Y, -1f, 1f)) - MathF.Acos(Math.Clamp(-ruhe.Y, -1f, 1f)));
+            return (MathF.Atan2(d.X, d.Z), hebung);
+        }
+        var beine = new[] { Bein("thigh_l", "calf_l"), Bein("thigh_r", "calf_r") };
+        var max = Mathf.DegToRad(VorgabeMax);
+        for (var c = 0; c < Ketten; c++)
+        {
+            var w = KettenWinkel(c);
+            var alpha = 0f;
+            foreach (var (richtung, hebung) in beine)
+            {
+                var k = MathF.Max(0f, MathF.Cos(WinkelAbstand(w, richtung)));
+                alpha = MathF.Max(alpha, hebung * MathF.Pow(k, Naehe));
+            }
+            alpha = MathF.Min(max, alpha);
+            var b = sk.FindBone(Name(c, 0));
+            var achse = new Vector3(MathF.Cos(w), 0f, -MathF.Sin(w));
+            sk.SetBonePoseRotation(b, sk.GetBoneRest(b).Basis.GetRotationQuaternion() * new Quaternion(achse, -alpha));
+        }
+    }
+
+    private static float Quadrat(float x) => x * x;
+
+    // ---------- Simulator ----------
+
+    public static SpringBoneSimulator3D? Von(Skeleton3D sk) => sk.GetNodeOrNull<SpringBoneSimulator3D>("RockFeder");
+
+    /// <summary>Simulator mit Kapseln an <paramref name="sk"/> (nur, wenn das Skelett Rock-Knochen hat). Rueckgabe null ohne Rock.</summary>
+    public static SpringBoneSimulator3D? Einrichten(Skeleton3D sk)
+    {
+        if (!HatKnochen(sk)) { return null; }
+        if (Von(sk) is { } da) { return da; }
+        var sim = new SpringBoneSimulator3D { Name = "RockFeder" };
+        sk.AddChild(sim);
+        foreach (var (kn, bis, r, l) in Kapseln)
+        {
+            var b = sk.FindBone(kn);
+            if (b < 0) { continue; }
+            var t = sk.GetBoneGlobalRest(b);
+            var a = t.Origin;
+            var e = bis is not null ? sk.GetBoneGlobalRest(sk.FindBone(bis)).Origin : t * new Vector3(0f, l, 0f);
+            var richtung = (e - a).Normalized();
+            var mittel = (a + e) * 0.5f;
+            if (l < 0f)
+            {
+                // innere Kapsel: zur Mitte der Hueftgelenke, senkrecht zum Oberschenkel
+                var mitteH = (sk.GetBoneGlobalRest(sk.FindBone("thigh_l")).Origin + sk.GetBoneGlobalRest(sk.FindBone("thigh_r")).Origin) * 0.5f;
+                var zur = mitteH - a;
+                zur = (zur - (richtung * zur.Dot(richtung))).Normalized();
+                mittel += zur * Innen;
+            }
+            var lokal = t.Basis.Inverse() * richtung;
+            var k = new SpringBoneCollisionCapsule3D
+            {
+                Name = "Kapsel_" + kn + (l < 0f ? "_innen" : ""), BoneName = kn, Radius = r, Height = (e - a).Length() + (2f * r),
+                PositionOffset = t.AffineInverse() * mittel, RotationOffset = new Quaternion(Vector3.Up, lokal.Normalized()),
+            };
+            sim.AddChild(k);
+        }
+        // Godot kennt das Skelett erst im Baum: dort die Ketten einrichten (Spiel: beim Eintritt; Bau und Pruefung: in Folgen)
+        if (sim.IsInsideTree()) { Konfigurieren(sim); }
+        else { sim.Ready += () => Konfigurieren(sim); }
+        return sim;
+    }
+
+    private static bool Konfiguriert(SpringBoneSimulator3D sim) =>
+        sim.SettingCount == Ketten && sim.GetJointCount(0) == Glieder && sim.IsConfigIndividual(0) && MathF.Abs(sim.GetJointRadius(0, 0) - GelenkRadius) < 1e-6f;
+
+    /// <summary>Ketten und Werte je Gelenk (nur im Baum, siehe Einrichten).</summary>
+    public static void Konfigurieren(SpringBoneSimulator3D sim)
+    {
+        if (Konfiguriert(sim)) { return; }
+        sim.SettingCount = Ketten;
+        for (var c = 0; c < Ketten; c++)
+        {
+            sim.SetRootBoneName(c, Name(c, 0));
+            sim.SetEndBoneName(c, Name(c, Glieder - 1));
+            sim.SetExtendEndBone(c, false);
+            sim.SetCenterFrom(c, SpringBoneSimulator3D.CenterFrom.Node);
+            sim.SetCenterNode(c, new NodePath(".."));
+            sim.SetEnableAllChildCollisions(c, true);
+            // Werte je Gelenk sofort setzen (Godot uebernimmt die Werte der Kette sonst erst im naechsten Bild; Bau und Pruefung
+            // laufen ohne Bild). Scharnier: jede Kette schwingt nur in ihrer Ebene (Mitte -> aussen), sie rutscht nicht seitlich unter
+            // ein Bein.
+            sim.SetIndividualConfig(c, true);
+            var w = KettenWinkel(c);
+            var achse = new Vector3(MathF.Cos(w), 0f, -MathF.Sin(w));
+            for (var j = 0; j < sim.GetJointCount(c); j++)
+            {
+                sim.SetJointRadius(c, j, GelenkRadius);
+                sim.SetJointStiffness(c, j, j == 0 ? Steifheit : j <= OberGlieder ? SteifheitMitte : SteifheitUnten);
+                sim.SetJointDrag(c, j, Bremse);
+                sim.SetJointGravity(c, j, j <= OberGlieder ? SchwereMitte : Schwere);
+                sim.SetJointGravityDirection(c, j, Vector3.Down);
+                sim.SetJointRotationAxis(c, j, SkeletonModifier3D.RotationAxis.Custom);
+                sim.SetJointRotationAxisVector(c, j, achse);
+            }
+        }
+        if (!Konfiguriert(sim)) { throw new InvalidOperationException($"Rock-Federn nicht eingerichtet (Gelenke {sim.GetJointCount(0)})"); }
+    }
+
+    // ---------- Pruefung und Bau: Bild fuer Bild ----------
+
+    private sealed class Stand
+    {
+        public Animation? A;
+        public double T;
+        public readonly Dictionary<int, Transform3D> Ergebnis = [];
+    }
+
+    private static readonly Dictionary<ulong, Stand> Staende = [];
+
+    /// <summary>Bilder (je Takt) des Uebergangs aus der Ruhehaltung in die Bewegung beim Einschwingen: 0,25 s wie Spielfigur.Takt.</summary>
+    public const int Wechsel = 8;
+
+    /// <summary>Ein Schritt der Federn mit der gesetzten Haltung; danach stehen die Rock-Knochen in der Haltung des Simulators.</summary>
+    private static void Schritt(Skeleton3D sk, SpringBoneSimulator3D sim, Stand st, double dt)
+    {
+        st.Ergebnis.Clear();
+        void Fertig()
+        {
+            for (var b = 0; b < sk.GetBoneCount(); b++)
+            {
+                if (IstRockKnochen(sk.GetBoneName(b))) { st.Ergebnis[b] = sk.GetBonePose(b); }
+            }
+        }
+        sim.ModificationProcessed += Fertig;
+        var alt = sk.ModifierCallbackModeProcess;
+        sk.ModifierCallbackModeProcess = Skeleton3D.ModifierCallbackModeProcessEnum.Manual;
+        sk.Advance(dt);
+        sk.Notification((int)Skeleton3D.NotificationUpdateSkeleton);
+        sk.ModifierCallbackModeProcess = alt;
+        sim.ModificationProcessed -= Fertig;
+        foreach (var (b, p) in st.Ergebnis)
+        {
+            sk.SetBonePosePosition(b, p.Origin);
+            sk.SetBonePoseRotation(b, p.Basis.GetRotationQuaternion());
+        }
+    }
+
+    /// <summary>
+    /// Aus FigurHaltung.Setzen (Haltung von <paramref name="a"/> zur Zeit <paramref name="t"/> ist schon gesetzt): Federn wie im Spiel
+    /// nachziehen. Folgt der Aufruf derselben Bewegung mit spaeterer Zeit (hoechstens 1 s), laufen die Federn Bild fuer Bild weiter,
+    /// sonst wird neu eingeschwungen (siehe Kopf).
+    /// </summary>
+    public static void Folgen(Skeleton3D sk, Animation a, double t, Func<Animation, double, int> setzen)
+    {
+        if (Von(sk) is not { } sim) { return; }
+        if (!sk.IsInsideTree()) { throw new InvalidOperationException("Rock-Federn: Skelett nicht im Baum (Federn brauchen den Baum)"); }
+        Konfigurieren(sim);
+        if (!Staende.TryGetValue(sk.GetInstanceId(), out var st)) { Staende[sk.GetInstanceId()] = st = new Stand(); }
+        var ziel = Haltung(sk);
+        if (st.A == a && t >= st.T && t - st.T <= 1.0)
+        {
+            var von = st.T;
+            var n = Math.Max(1, (int)Math.Ceiling(((t - von) / Takt) - 1e-6));
+            for (var i = 1; i <= n; i++)
+            {
+                var ti = von + ((t - von) * i / n);
+                setzen(a, ti);
+                Schritt(sk, sim, st, (t - von) / n);
+            }
+            if (n == 0) { Anwenden(sk, ziel); Vorgabe(sk); }
+        }
+        else
+        {
+            // neu anfangen: Godot legt die Federn beim naechsten Schritt aus der dann gesetzten Haltung neu an
+            sim.MutableBoneAxes = sim.MutableBoneAxes;
+            var ruhe = Ruhe ?? FigurBewegungen.Hole("Idle_Loop");
+            setzen(ruhe, 0);
+            var r = Haltung(sk);
+            for (var i = 0; i < 15; i++) { Anwenden(sk, r); Vorgabe(sk); Schritt(sk, sim, st, Takt); }
+            setzen(a, 0);
+            var z0 = Haltung(sk);
+            for (var i = 1; i <= Wechsel; i++) { Anwenden(sk, Mischen(r, z0, Mathf.SmoothStep(0f, 1f, i / (float)Wechsel))); Vorgabe(sk); Schritt(sk, sim, st, Takt); }
+            var start = a.LoopMode != Animation.LoopModeEnum.None ? -a.Length : 0.0;
+            var n = (int)Math.Ceiling((t - start) / Takt);
+            for (var i = 1; i <= n; i++)
+            {
+                var ti = start + ((t - start) * i / n);
+                setzen(a, ti < 0 ? ti + a.Length : ti);
+                Schritt(sk, sim, st, (t - start) / n);
+            }
+            if (n == 0) { Anwenden(sk, z0); Vorgabe(sk); Schritt(sk, sim, st, Takt); }
+        }
+        st.A = a;
+        st.T = t;
+    }
+
+    private static (Vector3[] P, Quaternion[] R, Vector3[] S) Haltung(Skeleton3D sk)
+    {
+        var n = sk.GetBoneCount();
+        var h = (new Vector3[n], new Quaternion[n], new Vector3[n]);
+        for (var b = 0; b < n; b++) { h.Item1[b] = sk.GetBonePosePosition(b); h.Item2[b] = sk.GetBonePoseRotation(b); h.Item3[b] = sk.GetBonePoseScale(b); }
+        return h;
+    }
+
+    private static void Anwenden(Skeleton3D sk, (Vector3[] P, Quaternion[] R, Vector3[] S) h)
+    {
+        for (var b = 0; b < h.P.Length; b++)
+        {
+            sk.SetBonePosePosition(b, h.P[b]);
+            sk.SetBonePoseRotation(b, h.R[b]);
+            sk.SetBonePoseScale(b, h.S[b]);
+        }
+    }
+
+    private static (Vector3[] P, Quaternion[] R, Vector3[] S) Mischen((Vector3[] P, Quaternion[] R, Vector3[] S) x, (Vector3[] P, Quaternion[] R, Vector3[] S) y, float f)
+    {
+        var n = x.P.Length;
+        var h = (new Vector3[n], new Quaternion[n], new Vector3[n]);
+        for (var b = 0; b < n; b++)
+        {
+            h.Item1[b] = x.P[b].Lerp(y.P[b], f);
+            h.Item2[b] = x.R[b].Normalized().Slerp(y.R[b].Normalized(), f);
+            h.Item3[b] = x.S[b].Lerp(y.S[b], f);
+        }
+        return h;
+    }
+}
