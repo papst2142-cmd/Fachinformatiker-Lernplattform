@@ -109,7 +109,8 @@ jobs:
           tests (windows-latest, Einzeltests)
           tests (windows-latest, Layout 100)
           tests (windows-latest, Layout 150)
-          tests (windows-latest, Lernteil und Spiel)
+          tests (windows-latest, Lernteil)
+          tests (windows-latest, Spiel)
           sollwerte (Pruefsummen)'
           soll="$(echo "$soll" | sed 's/^ *//' | sort)"
           export SOLL="$soll"

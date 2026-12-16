@@ -451,13 +451,24 @@ public sealed partial class SpielSeite
     /// <summary>Start-Test (Sammelliste 399): die Leiste (Karte unten) in Punkten der Seite.</summary>
     public Rect? LeisteRechteck() => _unten.IsVisible && _unten.TranslatePoint(default, this) is { } p ? new Rect(p, _unten.Bounds.Size) : null;
 
+    /// <summary>
+    /// Weisung L-66 Punkt 3 (Sammelliste 594): Schrift zum Messen. Haengt der Knopf gerade nicht im Fenster (Seite nach
+    /// Schriftstufe/Farbwelt ausgehaengt), erbt sein Text nicht die Schrift des Fensters und meldet "$Default"; die frei
+    /// erzeugte Messzeile damit warf in Lauf 1619 (Linux) "Could not create glyphTypeface $Default". Dann gilt die Schrift
+    /// des Fensters (<c>ContentControlThemeFontFamily</c> in App.axaml), die der Text im Fenster ohnehin hat.
+    /// </summary>
+    internal static FontFamily MessSchrift(TextBlock t) =>
+        t.FontFamily.Name != FontFamily.Default.Name ? t.FontFamily
+        : Application.Current?.TryFindResource("ContentControlThemeFontFamily", out var schrift) == true && schrift is FontFamily familie ? familie
+        : t.FontFamily;
+
     /// <summary>Breite eines Knopfs, wenn sein ganzer Text in einer Zeile steht (ohne den eigenen Rand).</summary>
-    private static double EinzeiligBreite(Button knopf)
+    internal static double EinzeiligBreite(Button knopf)
     {
         var breit = 0.0;
         foreach (var t in knopf.LogischeNachfahren().OfType<TextBlock>().Where(t => !string.IsNullOrEmpty(t.Text)))
         {
-            var mass = new TextBlock { Text = t.Text, FontFamily = t.FontFamily, FontSize = t.FontSize, FontWeight = t.FontWeight, FontStyle = t.FontStyle };
+            var mass = new TextBlock { Text = t.Text, FontFamily = MessSchrift(t), FontSize = t.FontSize, FontWeight = t.FontWeight, FontStyle = t.FontStyle };
             mass.Measure(Size.Infinity);
             breit = Math.Max(breit, mass.DesiredSize.Width + t.Margin.Left + t.Margin.Right);
         }

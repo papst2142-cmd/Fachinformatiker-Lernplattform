@@ -305,14 +305,23 @@ public static class Zustand
         var uhr = Stopwatch.StartNew();
         var nachladen = AlleInhalte.IsCompletedSuccessfully && AlleInhalte.Result is { } geladen && !geladen.HatFachrichtung(fachrichtung)
             || !AlleInhalte.IsCompleted;
-        AlleInhalte = AlleInhalte.ContinueWith(t => t.IsCompletedSuccessfully && t.Result is { } alle ? Nachladen(alle, fachrichtung) : null,
-            TaskScheduler.Default);
+        // Weisung L-60 (nur Messung): Zeitanteile des Nachladens mit Namen (Warten auf einen Faden, Nachladen, Sicht, GC-Pause)
+        var teile = new NachladenTeileUhr(uhr);
+        AlleInhalte = AlleInhalte.ContinueWith(t =>
+        {
+            teile.Begonnen();
+            var ergebnis = t.IsCompletedSuccessfully && t.Result is { } alle ? Nachladen(alle, fachrichtung) : null;
+            teile.Nachgeladen();
+            return ergebnis;
+        }, TaskScheduler.Default);
         Inhalte = AlleInhalte.ContinueWith(t =>
         {
+            teile.SichtBegonnen();
             var sicht = t.IsCompletedSuccessfully ? t.Result?.Fuer(fachrichtung) : null;
             if (nachladen && sicht is not null)
             {
                 NachladenMs[fachrichtung] = uhr.Elapsed.TotalMilliseconds;
+                NachladenTeile[fachrichtung] = teile.Text(uhr.Elapsed.TotalMilliseconds);
                 Messpunktdienst.Notieren(Core.Diagnose.Messpunkte.Punkt.FachrichtungWechseln, uhr.Elapsed.TotalMilliseconds, fachrichtung);
                 Messwerte.Notiere(string.Create(System.Globalization.CultureInfo.InvariantCulture,
                     $"Fachrichtung {fachrichtung} nachgeladen (bis die Sicht steht): {uhr.Elapsed.TotalMilliseconds:F0} ms"));
@@ -326,6 +335,33 @@ public static class Zustand
 
     /// <summary>Phase 10 W1: Messpunkt "Fachrichtung nachladen" je Fachrichtung (Wechsel bis die Sicht steht), ms.</summary>
     public static System.Collections.Concurrent.ConcurrentDictionary<string, double> NachladenMs { get; } = new(StringComparer.Ordinal);
+
+    /// <summary>Weisung L-60 (nur Messung): Zeitanteile je nachgeladener Fachrichtung als Text fuer den Start-Test.</summary>
+    public static System.Collections.Concurrent.ConcurrentDictionary<string, string> NachladenTeile { get; } = new(StringComparer.Ordinal);
+
+    /// <summary>
+    /// Weisung L-60 (nur Messung): Zeitpunkte eines Nachladens ab dem Wechsel. "Warten" = bis ein Hintergrund-Faden die Arbeit
+    /// beginnt (der Wechsel selbst und alles, was vorher in der Schlange steht), "Nachladen" = Dateien lesen, JSON und Umwandeln,
+    /// "bis Sicht" = Warten auf den naechsten Faden, "Sicht" = Sicht der Fachrichtung bilden; GC-Pause = Zeit, in der die
+    /// Speicherbereinigung alle Faeden anhielt (ganzer Vorgang).
+    /// </summary>
+    private sealed class NachladenTeileUhr(Stopwatch uhr)
+    {
+        private readonly TimeSpan _pause = GC.GetTotalPauseDuration();
+        private readonly int _gc0 = GC.CollectionCount(0), _gc1 = GC.CollectionCount(1), _gc2 = GC.CollectionCount(2);
+        private readonly int _faeden = System.Threading.ThreadPool.ThreadCount;
+        private readonly long _offen = System.Threading.ThreadPool.PendingWorkItemCount;
+        private double _begonnen = -1, _nachgeladen = -1, _sicht = -1;
+
+        public void Begonnen() => _begonnen = uhr.Elapsed.TotalMilliseconds;
+
+        public void Nachgeladen() => _nachgeladen = uhr.Elapsed.TotalMilliseconds;
+
+        public void SichtBegonnen() => _sicht = uhr.Elapsed.TotalMilliseconds;
+
+        public string Text(double ende) => string.Create(System.Globalization.CultureInfo.InvariantCulture,
+            $"Teile: Warten {_begonnen:F0} ms, Nachladen {_nachgeladen - _begonnen:F0} ms, bis Sicht {_sicht - _nachgeladen:F0} ms, Sicht {ende - _sicht:F0} ms; GC {GC.CollectionCount(0) - _gc0}/{GC.CollectionCount(1) - _gc1}/{GC.CollectionCount(2) - _gc2}, Pause {(GC.GetTotalPauseDuration() - _pause).TotalMilliseconds:F0} ms; {Environment.ProcessorCount} Kerne, beim Wechsel {_faeden} Faeden und {_offen} wartende Arbeiten");
+    }
 
     /// <summary>Phase 10 W1: Uhr des laufenden Nachladens (null = keins); die Ladeanzeige richtet sich danach.</summary>
     private static Stopwatch? NachladenUhr { get; set; }
