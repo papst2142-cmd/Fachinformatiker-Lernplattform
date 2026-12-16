@@ -115,7 +115,7 @@ public static class FigurSchuhRand
     }
 
     /// <summary>Zacken (Anzahl, tiefste in m) und je Zacke Teilflaeche, Ecke und neuer Abstand zum Umriss (Mitte der Nachbarn).</summary>
-    public static (int Zacken, float Tiefst, List<(int K, int V, float Ziel, bool Links)> Stellen) Messen(IReadOnlyList<Flaeche> f, HashSet<(int K, int V)>? nur = null, float grenze = Zacke)
+    public static (int Zacken, float Tiefst, List<(int K, int V, float Ziel, bool Links)> Stellen) Messen(IReadOnlyList<Flaeche> f, HashSet<(int K, int V)>? nur = null, float grenze = Zacke, bool mittel = false)
     {
         var stellen = new List<(int, int, float, bool)>();
         var tiefst = 0f;
@@ -135,7 +135,9 @@ public static class FigurSchuhRand
                     if (f[k].Links[v] != links) { continue; }
                     if (nur is null ? p.Y > u.Oben + Band || pa.Y > u.Oben + Band || pb.Y > u.Oben + Band : !nur.Contains((k, v)) || !nur.Contains((k, a)) || !nur.Contains((k, b))) { continue; }
                     var (o, oa, ob) = (u.Aussen(p), u.Aussen(pa), u.Aussen(pb));
-                    var tief = Math.Min(oa, ob) - o;
+                    // Bau (mittel): gegen die Mitte der Nachbarn; A 1.65.0 Teil 10: eine Rand-Ecke 3,4 mm innen neben einem Nachbarn, aber nur
+                    // 0,6 mm tiefer als der andere, blieb stehen; in Bewegung ging der andere 3 mm nach aussen (Zacke 4,8 mm, mann alltag)
+                    var tief = (mittel ? (oa + ob) * 0.5f : Math.Min(oa, ob)) - o;
                     if (tief <= grenze) { continue; }
                     stellen.Add((k, v, (oa + ob) * 0.5f, links));
                     tiefst = Math.Max(tiefst, tief);
@@ -171,8 +173,8 @@ public static class FigurSchuhRand
     /// <summary>Gewichte der Rand-Ecken von der Sohle (Vorgabe an); B2VSCHUHGEWICHT=aus nur fuer den Vergleich.</summary>
     public static readonly bool GewichteAn = System.Environment.GetEnvironmentVariable("B2VSCHUHGEWICHT") != "aus";
 
-    /// <summary>So viele naechste Sohlen-Ecken mischen die Gewichte einer Rand-Ecke (GewichteVonSohle).</summary>
-    public const int SohleNachbarn = 3;
+    /// <summary>So viele Runden werden die Rand-Gewichte entlang des Randes geglaettet (GewichteVonSohle).</summary>
+    public const int RandGlaetten = 6;
 
     /// <summary>
     /// A 1.65.0 Teil 8: in Ruhe ist der Rand nach dem Glaetten gerade, in Bewegung kamen bis 7 mm Zacken zurueck (Pruefung MessenBewegt):
@@ -202,35 +204,62 @@ public static class FigurSchuhRand
         var sohle = flaechen[so].Idx.Distinct().ToArray();
         // je Lage (alle Ecken gleicher Lage in allen Teilflaechen ausser der Sohle bekommen dieselben Gewichte: keine Naht reisst)
         static (long, long, long) Lage(Vector3 q) => ((long)Math.Round(q.X * 1e5), (long)Math.Round(q.Y * 1e5), (long)Math.Round(q.Z * 1e5));
-        // A 1.65.0 Teil 10: Mischung der SohleNachbarn naechsten Sohlen-Ecken (Kehrwert des Abstands) statt nur der naechsten; der
-        // Umriss der Sohle zwischen zwei Sohlen-Ecken mischt in Bewegung beide, eine Rand-Ecke mit den Gewichten nur einer davon
-        // wanderte beim Abrollen der Zehen bis 5 mm gegen ihn (Pruefung schuhrand ze: mann alltag 4,8 mm, frau alltag 5,2 mm)
-        var ziel = new Dictionary<(long, long, long), (int[] Bo, float[] We)>();
+        var ziel = new Dictionary<(long, long, long), int>();
         foreach (var (k, v) in band)
         {
             var p = flaechen[k].P[v];
-            if (ziel.ContainsKey(Lage(p))) { continue; }
             var links = flaechen[k].Links[v];
-            var naechste = sohle.Where(q => flaechen[so].Links[q] == links).Select(q => (q, d: flaechen[so].P[q].DistanceTo(p)))
-                .OrderBy(x => x.d).ThenBy(x => x.q).Take(SohleNachbarn).ToArray();
-            if (naechste.Length == 0) { continue; }
-            var summe = new Dictionary<int, float>();
-            var gs = 0f;
-            foreach (var (q, d) in naechste)
+            var best = -1;
+            var bd = float.MaxValue;
+            foreach (var q in sohle)
             {
-                var g = 1f / (d + 0.0005f);
-                gs += g;
-                for (var j = 0; j < sst; j++)
-                {
-                    var w = sw[(q * sst) + j];
-                    if (w > 0f) { summe[sb[(q * sst) + j]] = summe.GetValueOrDefault(sb[(q * sst) + j]) + (g * w); }
-                }
+                if (flaechen[so].Links[q] != links) { continue; }
+                var d = flaechen[so].P[q].DistanceSquaredTo(p);
+                if (d < bd) { (bd, best) = (d, q); }
             }
-            var ob = summe.OrderByDescending(x => x.Value).ThenBy(x => x.Key).Take(sst).ToArray();
-            var ws = ob.Sum(x => x.Value);
-            ziel[Lage(p)] = (ob.Select(x => x.Key).Concat(Enumerable.Repeat(0, sst - ob.Length)).ToArray(),
-                ob.Select(x => x.Value / ws).Concat(Enumerable.Repeat(0f, sst - ob.Length)).ToArray());
+            if (best >= 0) { ziel.TryAdd(Lage(p), best); }
         }
+        // A 1.65.0 Teil 10: Gewichte entlang des Randes glaetten (RandGlaetten Runden, je Ecke halb eigen, je ein Viertel die Nachbarn
+        // auf dem Rand); beim Kriechen (Zehen stark gebeugt) liefen benachbarte Rand-Ecken mit verschiedenen Sohlen-Gewichten bis 4,7 mm
+        // gegeneinander
+        var gew = new Dictionary<(long, long, long), Dictionary<int, float>>();
+        foreach (var (lage, q) in ziel)
+        {
+            var d = new Dictionary<int, float>();
+            for (var j = 0; j < sst; j++) { if (sw[(q * sst) + j] > 0f) { d[sb[(q * sst) + j]] = d.GetValueOrDefault(sb[(q * sst) + j]) + sw[(q * sst) + j]; } }
+            gew[lage] = d;
+        }
+        var nachbarn = new Dictionary<(long, long, long), HashSet<(long, long, long)>>();
+        for (var k = 0; k < flaechen.Count; k++)
+        {
+            if (k == so) { continue; }
+            foreach (var (v, a, b) in RandEcken(flaechen[k]))
+            {
+                var lv = Lage(flaechen[k].P[v]);
+                if (!gew.ContainsKey(lv)) { continue; }
+                if (!nachbarn.TryGetValue(lv, out var nb)) { nachbarn[lv] = nb = []; }
+                foreach (var x in new[] { a, b }) { var lx = Lage(flaechen[k].P[x]); if (gew.ContainsKey(lx) && lx != lv) { nb.Add(lx); } }
+            }
+        }
+        for (var r = 0; r < RandGlaetten; r++)
+        {
+            var neuG = new Dictionary<(long, long, long), Dictionary<int, float>>();
+            foreach (var (lage, d) in gew)
+            {
+                var nb = nachbarn.GetValueOrDefault(lage);
+                if (nb is null || nb.Count == 0) { neuG[lage] = d; continue; }
+                var m0 = d.ToDictionary(x => x.Key, x => x.Value * 0.5f);
+                foreach (var l in nb) { foreach (var (kn, w) in gew[l]) { m0[kn] = m0.GetValueOrDefault(kn) + (w * 0.5f / nb.Count); } }
+                neuG[lage] = m0;
+            }
+            gew = neuG;
+        }
+        var fertig = gew.ToDictionary(x => x.Key, x =>
+        {
+            var ob = x.Value.OrderByDescending(y => y.Value).ThenBy(y => y.Key).Take(sst).ToArray();
+            var ws = ob.Sum(y => y.Value);
+            return (Bo: Enumerable.Range(0, sst).Select(j => j < ob.Length ? ob[j].Key : 0).ToArray(), We: Enumerable.Range(0, sst).Select(j => j < ob.Length ? ob[j].Value / ws : 0f).ToArray());
+        });
         var zahl = 0;
         var neu = new ArrayMesh();
         for (var k = 0; k < arrays.Count; k++)
@@ -243,7 +272,7 @@ public static class FigurSchuhRand
                 var we = (float[])ar[(int)Mesh.ArrayType.Weights];
                 for (var v = 0; v < flaechen[k].P.Length; v++)
                 {
-                    if (!ziel.TryGetValue(Lage(flaechen[k].P[v]), out var best)) { continue; }
+                    if (!fertig.TryGetValue(Lage(flaechen[k].P[v]), out var best)) { continue; }
                     for (var j = 0; j < st; j++)
                     {
                         bo[(v * st) + j] = j < sst ? best.Bo[j] : 0;
@@ -286,7 +315,7 @@ public static class FigurSchuhRand
             var p = ((Vector3[])ar[(int)Mesh.ArrayType.Vertex]).Select(q => m.Transform * q).ToArray();
             flaechen.Add(new Flaeche(p, (int[])ar[(int)Mesh.ArrayType.Index], [.. p.Select(q => q.X > 0f)]));
         }
-        var (vorher, tiefVorher, stellen) = Messen(flaechen, null, BauZacke);
+        var (vorher, tiefVorher, stellen) = Messen(flaechen, null, BauZacke, true);
         if (!An || vorher == 0) { return (vorher, vorher, tiefVorher); }
         var so = Sohle(flaechen);
         var ziel = new Dictionary<(long, long, long), Vector3>();
@@ -321,7 +350,7 @@ public static class FigurSchuhRand
         }
         neu.ResourceName = m.Mesh.ResourceName;
         m.Mesh = neu;
-        return (vorher, Messen(flaechen, null, BauZacke).Zacken, tiefVorher);
+        return (vorher, Messen(flaechen, null, BauZacke, true).Zacken, tiefVorher);
     }
 
     // ---------- Pruefung ----------
