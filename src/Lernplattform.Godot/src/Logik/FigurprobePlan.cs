@@ -18,7 +18,7 @@ namespace Lernplattform.GodotTeil;
 /// <summary>Eine Aufnahme der Pruefszene.</summary>
 /// <param name="Punkte">Stellen im Skelettraum der Figur (Meter der Datei, wie die Pruefungen rechnen), im Bild markiert.</param>
 public sealed record FigurAufnahme(string Name, string Zweck, PyObjekt Aussehen, string Tun, float Zeit, int[] Blicke, string Rahmen,
-    string? Stelle = null, float[][]? Punkte = null, float Groesse = 0f);
+    string? Stelle = null, float[][]? Punkte = null, float Groesse = 0f, float Neigung = 0f);
 
 public static class FigurprobePlan
 {
@@ -92,6 +92,37 @@ public static class FigurprobePlan
         return r;
     }
 
+    /// <summary>Outfits mit Rock fuer die Rock-Probe (Frau).</summary>
+    public static readonly string[] RockKleidungen = ["bluse_rock", "kleid"];
+
+    /// <summary>Blicke der Rock-Probe: vorn, +-40, +-90, hinten (wie FigurRockPruefung.Blick).</summary>
+    public static readonly int[] RockBlicke = [0, 40, 320, 90, 270, 180];
+
+    /// <summary>Kamera der Rock-Probe 15 Grad von oben (wie FigurRockPruefung.KameraHoehe).</summary>
+    public const float RockNeigung = 15f;
+
+    /// <summary>
+    /// Rock-Probe (Zusatz zu P12-949, Nico 16.12.: das Bein darf nie aus dem Rock "durchglitschen"): je Outfit mit Rock jede Bewegung des
+    /// Spiels am Anfang, in der Mitte und am Ende, aus <see cref="RockBlicke"/> 15 Grad von oben. Die Maske markiert Bein-Haut nahe der
+    /// Schnittkante (Gruppe "schnittkante"); figurprobe.py meldet sie ab 2 Bildpunkten rot.
+    /// </summary>
+    public static List<FigurAufnahme> Rock()
+    {
+        var r = new List<FigurAufnahme>();
+        foreach (var kl in RockKleidungen)
+        {
+            foreach (var bn in FigurTabelle.Bewegungen)
+            {
+                foreach (var (teil, wort) in new[] { ("0%", "anfang"), ("50%", "mitte"), ("100%", "ende") })
+                {
+                    r.Add(new FigurAufnahme($"rock_frau_{kl}_{bn}_{wort}", "rock", Person("frau", kl), $"anim:{bn}@{teil}", 1f, RockBlicke, "ganz",
+                        Neigung: RockNeigung));
+                }
+            }
+        }
+        return r;
+    }
+
     /// <summary>Aufnahmen aus einer Liste (JSON-Feld "aufnahmen", Felder wie <see cref="FigurAufnahme"/> klein geschrieben).</summary>
     public static List<FigurAufnahme> Lesen(string json)
     {
@@ -104,7 +135,7 @@ public static class FigurprobePlan
             var blicke = e.TryGetProperty("blicke", out var b) ? b.EnumerateArray().Select(x => x.GetInt32()).ToArray() : [0];
             float[][]? punkte = e.TryGetProperty("punkte", out var p) ? p.EnumerateArray().Select(q => q.EnumerateArray().Select(x => x.GetSingle()).ToArray()).ToArray() : null;
             r.Add(new FigurAufnahme(S("name", "bild"), S("zweck", "bild"), Py(e.GetProperty("aussehen")), S("tun", "stehen"), F("zeit", 1f), blicke,
-                S("rahmen", "ganz"), e.TryGetProperty("stelle", out var st) ? st.GetString() : null, punkte, F("groesse", 0f)));
+                S("rahmen", "ganz"), e.TryGetProperty("stelle", out var st) ? st.GetString() : null, punkte, F("groesse", 0f), F("neigung", 0f)));
         }
         return r;
     }

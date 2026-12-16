@@ -343,18 +343,34 @@ public class FigurTeileTests
     [Fact]
     public void Pruefung_Buendchen_OhneZacke_GegenprobeRot()
     {
-        var liste = Bericht().GetProperty("buendchen").EnumerateArray().ToList();
+        PruefeZacken(saum: false, "Buendchen");
+    }
+
+    /// <summary>
+    /// A 1.65.0 (Weisung P12-949 W4/W5: Saum-Stufe am Pullover-Unterrand, Hosen-Spitze durch den Saum): dieselbe Zacken-Messung am Saum
+    /// (Rand-Ecken an Rumpf und Oberschenkel bis 25 cm um das Becken) jeder Kleidung in allen Bewegungen; Gegenprobe je Koerper rot.
+    /// </summary>
+    [Fact]
+    public void Pruefung_Saum_OhneZacke_GegenprobeRot()
+    {
+        PruefeZacken(saum: true, "Saum");
+    }
+
+    private static void PruefeZacken(bool saum, string wo)
+    {
+        var liste = Bericht().GetProperty("buendchen").EnumerateArray()
+            .Where(x => (x.TryGetProperty("saum", out var s) && s.GetBoolean()) == saum).ToList();
         foreach (var k in new[] { "mann", "frau" })
         {
             var g = liste.Single(x => x.GetProperty("koerper").GetString() == k && x.TryGetProperty("gegenprobe", out _));
-            Assert.True(g.GetProperty("zacke_mm").GetSingle() > 5f, $"{k}: Gegenprobe Buendchen nicht rot");
+            Assert.True(g.GetProperty("zacke_mm").GetSingle() > 5f, $"{k}: Gegenprobe {wo} nicht rot");
             Assert.Contains(liste, x => x.GetProperty("koerper").GetString() == k && x.TryGetProperty("kleidung", out var kl) && kl.GetString() == "alltag");
         }
         foreach (var e in liste.Where(x => x.TryGetProperty("kleidung", out _)))
         {
             var name = $"{e.GetProperty("koerper").GetString()} {e.GetProperty("kleidung").GetString()}";
             Assert.True(e.GetProperty("bilder").GetInt32() > 0, $"{name}: keine Bilder");
-            Assert.True(e.GetProperty("rot").GetInt32() == 0, $"{name}: Zacke am Buendchen");
+            Assert.True(e.GetProperty("rot").GetInt32() == 0, $"{name}: Zacke am {wo}");
         }
     }
 

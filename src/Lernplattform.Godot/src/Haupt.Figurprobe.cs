@@ -75,7 +75,7 @@ public partial class Haupt
     private void FigurprobeLaden(string plan)
     {
         if (BpWert("--figurprobe-gegenprobe") == "haut") { Figuren.FigurModell.HautGegenprobe = "kleid"; }
-        _fpPlan = plan == "voll" ? FigurprobePlan.Voll() : FigurprobePlan.Lesen(File.ReadAllText(plan));
+        _fpPlan = plan == "voll" ? FigurprobePlan.Voll() : plan == "rock" ? FigurprobePlan.Rock() : FigurprobePlan.Lesen(File.ReadAllText(plan));
         // Baustein 6: die Aufnahmen der Referenzbilder (werkzeuge/godot/figurprobe_daten/referenz/referenz.json) gehoeren zum vollen Plan
         if (plan == "voll" && BpWert("--figurprobe-referenz") is { } refDatei && File.Exists(refDatei))
         {
@@ -151,7 +151,11 @@ public partial class Haupt
                 if (a.Tun.StartsWith("anim:", StringComparison.Ordinal) && _spielfigur is { } sf)
                 {
                     var teil = a.Tun[5..].Split('@');
-                    FigurHaltung.Setzen(sf.Modell.Skelett, FigurBewegungen.Hole(teil[0]), double.Parse(teil.Length > 1 ? teil[1] : "0", CultureInfo.InvariantCulture));
+                    // Zeit in Sekunden oder als Anteil der Bewegung ("50%": Mitte, "100%": Ende)
+                    var an = FigurBewegungen.Hole(teil[0]);
+                    var zt = teil.Length > 1 ? teil[1] : "0";
+                    var sek = zt.EndsWith('%') ? an.Length * double.Parse(zt[..^1], CultureInfo.InvariantCulture) / 100.0 : double.Parse(zt, CultureInfo.InvariantCulture);
+                    FigurHaltung.Setzen(sf.Modell.Skelett, an, sek);
                 }
                 else if (a.Tun == "stehen" && _spielfigur is { } sf2)
                 {
@@ -161,6 +165,11 @@ public partial class Haupt
                 }
                 if (BpWert("--figurprobe-gegenprobe") == "haar") { HaarGegenprobe(); }
                 if (BpWert("--figurprobe-gegenprobe") == "haut") { HautGegenprobe(); }
+                if (BpWert("--figurprobe-gegenprobe") == "rock" && _spielfigur is { } sf3)
+                {
+                    // Gegenprobe Schnittkante (Rock-Zusatz Teil 7): ohne Rock liegt die Schnittkante der Bein-Haut frei -> rot
+                    foreach (var mi in sf3.Modell.Kleidung.Where(m => FigurRock.IstRock(m.Name.ToString()))) { mi.Visible = false; }
+                }
                 _fpBlick = 0;
                 _fpWarten = 0;
                 _fpSchritt = 3;
@@ -301,11 +310,12 @@ public partial class Haupt
         shader_type spatial;
         render_mode unshaded, cull_disabled, fog_disabled;
         uniform bool stoff = false;
-        uniform vec3 innen = vec3(1.0);
-        varying flat vec3 farbe;
-        void vertex() { farbe = COLOR.rgb; }
+        uniform vec3 innen[7];
+        varying flat vec4 farbe;
+        void vertex() { farbe = COLOR; }
         void fragment() {
-            vec3 f = (stoff && !FRONT_FACING) ? innen : farbe;
+            // Innenseite je Koerperteil: Nummer des Teils steht im Alpha der Eckfarbe (FpTeile)
+            vec3 f = (stoff && !FRONT_FACING) ? innen[clamp(int(farbe.a * 255.0 + 0.5), 0, 6)] : farbe.rgb;
             ALBEDO = mix(f / 12.92, pow((f + 0.055) / 1.055, vec3(2.4)), step(vec3(0.04045), f));
         }
         """;
@@ -347,7 +357,8 @@ public partial class Haupt
         var abstand = groesse * einheiten / (2f * MathF.Tan(fov / 2f));
         var d = Mathf.DegToRad(_fpRichtung + blick);
         _fpZiel = ziel;
-        _fpAuge = ziel + (new Vector3(MathF.Sin(d), 0f, MathF.Cos(d)) * abstand);
+        var hb = Mathf.DegToRad(a.Neigung);
+        _fpAuge = ziel + (new Vector3(MathF.Sin(d) * MathF.Cos(hb), MathF.Sin(hb), MathF.Cos(d) * MathF.Cos(hb)) * abstand);
         // die Fuehrung der Spielkamera steht ueber der Figur (Stadtteile und Schilder wie dort)
         k.Setzen(ziel.X, ziel.Z);
         k.ZielY = ziel.Y;
@@ -384,8 +395,11 @@ public partial class Haupt
             var mat = new ShaderMaterial { Shader = _fpMaskeShader ??= new Shader { Code = FpMaskeCode } };
             var matStoff = new ShaderMaterial { Shader = _fpMaskeShader };
             matStoff.SetShaderParameter("stoff", true);
-            var ic = NeueKlasse("innen", "Innenseite", 0, "", "", null, "");
-            matStoff.SetShaderParameter("innen", new Vector3(ic.R, ic.G, ic.B));
+            // A 1.65.0 (P12-948, Vorschlag angenommen: Koerperteil am Rand je Bildpunkt aus dem Knochen, genauer, nicht weicher): die
+            // Innenseite bekommt je Koerperteil eine eigene Klasse (vorher eine fuer alles: die Innenseite des Pullover-Saums an der
+            // Huefte zaehlte als "Aermel hohl", der Spalt zwischen Revers und Arm hatte am Rand nur einen Teil)
+            var ic = FpTeile.Select(t => NeueKlasse("innen", "Innenseite", 0, "", "", null, t)).Select(c => new Vector3(c.R, c.G, c.B)).ToArray();
+            matStoff.SetShaderParameter("innen", ic);
             foreach (var mi in sf.Modell.Haut.Concat(sf.Modell.Kleidung).Concat(sf.Modell.Haar))
             {
                 var alt = mi.Mesh;
@@ -412,17 +426,19 @@ public partial class Haupt
                         {
                             var t = Teil(sf.Modell.Skelett.GetBoneName(h.Knochen[h.Bo[(v * h.St) + FigurNetz.Staerkster(h, v)]]));
                             if (!je.TryGetValue(t, out var c)) { c = je[t] = NeueKlasse("kleidung", mi.Name, s, matName, "", null, t); }
-                            farben[v] = c;
+                            farben[v] = MitTeil(c, t);
                         }
                     }
                     else if (haut is not null)
                     {
                         var h = haut[s];
                         var je = new Dictionary<string, Color>(StringComparer.Ordinal);
+                        // nur in den Bildern der Rock-Probe (Zweck "rock"): sonst bliebe die Pruefszene unveraendert
+                        var kanteNah = _fpPlan[_fpI].Zweck == "rock" ? RockKanteNah(sf, haut, s) : [];
                         for (var v = 0; v < n; v++)
                         {
                             var kn = sf.Modell.Skelett.GetBoneName(h.Knochen[h.Bo[(v * h.St) + FigurNetz.Staerkster(h, v)]]);
-                            var (g, t) = (HautGruppe(kn), Teil(kn));
+                            var (g, t) = (kanteNah.Contains(v) ? "schnittkante" : HautGruppe(kn), Teil(kn));
                             if (!je.TryGetValue(g + "|" + t, out var c)) { c = je[g + "|" + t] = NeueKlasse("haut", mi.Name, s, matName, g, null, t); }
                             farben[v] = c;
                         }
@@ -439,13 +455,13 @@ public partial class Haupt
                             {
                                 var t = Teil(sf.Modell.Skelett.GetBoneName(h.Knochen[h.Bo[(v * h.St) + FigurNetz.Staerkster(h, v)]]));
                                 if (!je.TryGetValue(t, out var c)) { c = je[t] = NeueKlasse(art, mi.Name, s, matName, "", soll, t); }
-                                farben[v] = c;
+                                farben[v] = MitTeil(c, t);
                             }
                         }
                         else
                         {
                             var c = NeueKlasse(art, mi.Name, s, matName, "", art == "kleidung" ? SollStoff(sf, mats[s]) : null, "");
-                            Array.Fill(farben, c);
+                            Array.Fill(farben, MitTeil(c, ""));
                         }
                     }
                     ar[(int)Mesh.ArrayType.Color] = farben;
@@ -492,6 +508,56 @@ public partial class Haupt
         mi.Skeleton = pfad;
         mi.Skin = skin;
     }
+
+    /// <summary>Abstand (m) zur Schnittkante, bis zu dem Bein-Haut in der Maske die Klasse "schnittkante" bekommt (Rock-Zusatz Teil 7).</summary>
+    public const float RockKanteAbstand = 0.01f;
+
+    /// <summary>
+    /// Ecken der Flaeche s des Koerpers, die naeher als <see cref="RockKanteAbstand"/> an der Schnittkante der Bein-Haut liegen (nur mit Rock):
+    /// Rand-Ecken der Bein-Haut (Kante an nur einem Dreieck) in Ruhe nicht tiefer als der Rock, wie FigurRockPruefung die Kante bestimmt.
+    /// Sieht die Kamera diese Haut, kommt das Bein am Rock vorbei oder durch ihn hindurch (das Bein sieht abgeschnitten aus).
+    /// </summary>
+    private static HashSet<int> RockKanteNah(Spielfigur sf, IReadOnlyList<FigurHaut> haut, int s)
+    {
+        var r = new HashSet<int>();
+        var sk = sf.Modell.Skelett;
+        var rock = sf.Modell.Kleidung.Where(m => FigurRock.IstRock(m.Name.ToString())).SelectMany(m => FigurNetz.HautVon(sk, m, null)).ToList();
+        if (rock.Count == 0) { return r; }
+        var rockMinY = rock.SelectMany(h => h.Punkte.Select(v => h.V[v].Y)).Min();
+        static (long, long, long) Lage(Vector3 q) => ((long)Math.Round(q.X * 1e5), (long)Math.Round(q.Y * 1e5), (long)Math.Round(q.Z * 1e5));
+        var zahl = new Dictionary<((long, long, long), (long, long, long)), int>();
+        foreach (var h in haut)
+        {
+            for (var i = 0; i + 2 < h.Idx.Length; i += 3)
+            {
+                for (var j = 0; j < 3; j++)
+                {
+                    var a = Lage(h.V[h.Idx[i + j]]);
+                    var b = Lage(h.V[h.Idx[i + ((j + 1) % 3)]]);
+                    if (a == b) { continue; }
+                    var key = a.CompareTo(b) < 0 ? (a, b) : (b, a);
+                    zahl[key] = zahl.GetValueOrDefault(key) + 1;
+                }
+            }
+        }
+        var rand = zahl.Where(x => x.Value == 1).SelectMany(x => new[] { x.Key.Item1, x.Key.Item2 }).ToHashSet();
+        var kante = haut.SelectMany(h => h.Punkte.Where(v => FigurRockPruefung.IstBein(sk, h, v) && h.V[v].Y >= rockMinY && rand.Contains(Lage(h.V[v]))).Select(v => h.V[v])).ToList();
+        if (kante.Count == 0) { return r; }
+        var hs = haut[s];
+        foreach (var v in hs.Punkte)
+        {
+            if (!FigurRockPruefung.IstBein(sk, hs, v)) { continue; }
+            var q = hs.V[v];
+            if (kante.Any(k => k.DistanceTo(q) <= RockKanteAbstand)) { r.Add(v); }
+        }
+        return r;
+    }
+
+    /// <summary>Koerperteile der Innenseiten-Klassen; die Nummer steht im Alpha der Eckfarbe (0 = ohne Teil, Stoff ohne Haeutung).</summary>
+    private static readonly string[] FpTeile = ["", "arm_l", "arm_r", "bein_l", "bein_r", "rumpf", "kopf"];
+
+    /// <summary>Klassenfarbe mit der Nummer des Koerperteils im Alpha (fuer die Innenseite je Teil).</summary>
+    private static Color MitTeil(Color c, string teil) => new(c.R, c.G, c.B, Math.Max(0, Array.IndexOf(FpTeile, teil)) / 255f);
 
     /// <summary>Koerperteil eines Knochens: arm_l/arm_r, bein_l/bein_r, kopf, sonst rumpf (Seite aus der Endung _l/_r).</summary>
     private static string Teil(string knochen)
@@ -548,7 +614,7 @@ public partial class Haupt
         var (oberteil, haut, haar) = FigurAnlageFarben.Kapsel(aus);
         var sf = _spielfigur!;
         var sb = new StringBuilder();
-        sb.Append(CultureInfo.InvariantCulture, $" {{\"name\":\"{name}\",\"aufnahme\":\"{a.Name}\",\"zweck\":\"{a.Zweck}\",\"blick\":{a.Blicke[_fpBlick]},\"tun\":\"{a.Tun}\",\"zeit\":{a.Zeit:0.000},\"rahmen\":\"{a.Rahmen}\",\"groesse\":{a.Groesse:0.000}");
+        sb.Append(CultureInfo.InvariantCulture, $" {{\"name\":\"{name}\",\"aufnahme\":\"{a.Name}\",\"zweck\":\"{a.Zweck}\",\"blick\":{a.Blicke[_fpBlick]},\"tun\":\"{a.Tun}\",\"zeit\":{a.Zeit:0.000},\"rahmen\":\"{a.Rahmen}\",\"groesse\":{a.Groesse:0.000},\"neigung\":{a.Neigung:0.0}");
         sb.Append(",\"koerper\":").Append(JsonSerializer.Serialize(sf.Modell.Koerper)).Append(",\"kleidung\":").Append(JsonSerializer.Serialize(sf.Modell.KleidungName));
         sb.Append(",\"aussehen\":").Append(JsonSerializer.Serialize(aus.ToDictionary(x => x.Key, x => x.Value is PyObjekt p ? (object?)p.ToDictionary(y => y.Key, y => y.Value) : x.Value)));
         sb.Append(",\"haut\":").Append(JsonSerializer.Serialize(haut)).Append(",\"haar\":").Append(JsonSerializer.Serialize(Haarfarben.Von(aus))).Append(",\"oberteil\":").Append(JsonSerializer.Serialize(oberteil));
