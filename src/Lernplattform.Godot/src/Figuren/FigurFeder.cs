@@ -285,6 +285,25 @@ public static class FigurFeder
     /// <summary>Anteil (0..1), um den eine Kette beim Kippen zur Richtung des Beins mitgezogen wird (0 = genau nach aussen).</summary>
     public static float Mitziehen = Wert("B2FEDERMIT", 0.8f);
 
+    /// <summary>
+    /// Nico 16.12.2026 21:46 MEZ (Karte "Welchen Weg soll der Rock jetzt nehmen?", Wahl A): Rock an die Beine binden. Nach vier Runden
+    /// Federknochen kam das Bein in Hocke, Aufstehen und Kriechen weiter durch den Stoff. Jetzt folgen die Rock-Knochen fest dem Becken
+    /// und den Oberschenkeln wie eine Hose (wie in den meisten Spielen): Glied 0 (Bund) dem Becken, ab Hoehe Hueftgelenk den Oberschenkeln,
+    /// links dem linken, rechts dem rechten, vorn und hinten in der Mitte beiden je zur Haelfte (der Stoff spannt dort zwischen den
+    /// Beinen). Kein Simulator, keine Kapseln. B2FEDERBEIN=aus = alter Weg mit Federn (nur fuer Vergleiche).
+    /// </summary>
+    public static bool BeinGebunden = System.Environment.GetEnvironmentVariable("B2FEDERBEIN") != "aus";
+
+    /// <summary>Gebunden mit Federn: die Bindung ist das Ziel der Federn (sie schwingen um die Lage am Bein), Kapseln halten Knie und Bein
+    /// unter dem Stoff. B2FEDERBEINFEDER=aus = nur gebunden, ohne Federn.</summary>
+    public static bool BeinFedern = System.Environment.GetEnvironmentVariable("B2FEDERBEINFEDER") != "aus";
+
+    /// <summary>Uebergang links/rechts: Anteil linkes Bein = 0,5 + Seite * x (x = Lage der Kette links +1 bis rechts -1).</summary>
+    public static float BeinSeite = Wert("B2FEDERBEINSEITE", 1.5f);
+
+    /// <summary>Anteil der Beine je Glied (0 = nur Becken, 1 = nur Beine), von oben nach unten.</summary>
+    public static readonly float[] BeinAnteil = [0f, 0.5f, 1f, 1f, 1f, 1f];
+
     /// <summary>Hoechstens so weit (Grad) kippt die Vorgabe eine Kette nach aussen.</summary>
     public static float VorgabeMax = Wert("B2FEDERMAX", 130f);
 
@@ -299,6 +318,7 @@ public static class FigurFeder
     {
         var r0 = sk.FindBone(Name(0, 0));
         if (r0 < 0) { return; }
+        if (BeinGebunden) { Binden(sk); return; }
         var becken = sk.FindBone("pelvis");
         // Richtung der Oberschenkel im Ruheraum des Beckens (vorn +z, links +x, unten -y)
         var bp = sk.GetBoneGlobalPose(becken).Basis;
@@ -352,6 +372,39 @@ public static class FigurFeder
         }
     }
 
+    /// <summary>Rock fest an Becken und Oberschenkel (siehe <see cref="BeinGebunden"/>): jedes Rock-Gelenk bewegt sich mit, als waere es mit
+    /// diesen Anteilen an Becken, linkem und rechtem Oberschenkel gehaeutet (Lage gemittelt, Drehung gemischt).</summary>
+    public static void Binden(Skeleton3D sk)
+    {
+        var becken = sk.FindBone("pelvis");
+        var ol = sk.FindBone("thigh_l");
+        var or = sk.FindBone("thigh_r");
+        if (becken < 0 || ol < 0 || or < 0) { return; }
+        Transform3D Delta(int b) => sk.GetBoneGlobalPose(b) * sk.GetBoneGlobalRest(b).AffineInverse();
+        var dp = Delta(becken);
+        var dl = Delta(ol);
+        var dr = Delta(or);
+        for (var c = 0; c < Ketten; c++)
+        {
+            var x = MathF.Sin(KettenWinkel(c));
+            var wl = Math.Clamp(0.5f + (BeinSeite * x), 0f, 1f);
+            for (var g = 0; g < Glieder; g++)
+            {
+                var b = sk.FindBone(Name(c, g));
+                var rest = sk.GetBoneGlobalRest(b);
+                var bein = BeinAnteil[Math.Min(g, BeinAnteil.Length - 1)];
+                var tp = dp * rest;
+                var tl = dl * rest;
+                var tr = dr * rest;
+                var pos = (tp.Origin * (1f - bein)) + (((tl.Origin * wl) + (tr.Origin * (1f - wl))) * bein);
+                var qp = tp.Basis.GetRotationQuaternion();
+                var qb = tl.Basis.GetRotationQuaternion().Slerp(tr.Basis.GetRotationQuaternion(), 1f - wl);
+                var q = qp.Slerp(qb, bein).Normalized();
+                sk.SetBoneGlobalPose(b, new Transform3D(new Basis(q), pos));
+            }
+        }
+    }
+
     private static float Quadrat(float x) => x * x;
 
     // ---------- Simulator ----------
@@ -361,7 +414,7 @@ public static class FigurFeder
     /// <summary>Simulator mit Kapseln an <paramref name="sk"/> (nur, wenn das Skelett Rock-Knochen hat). Rueckgabe null ohne Rock.</summary>
     public static SpringBoneSimulator3D? Einrichten(Skeleton3D sk)
     {
-        if (!HatKnochen(sk)) { return null; }
+        if (!HatKnochen(sk) || (BeinGebunden && !BeinFedern)) { return null; }
         if (Von(sk) is { } da) { return da; }
         var sim = new SpringBoneSimulator3D { Name = "RockFeder" };
         sk.AddChild(sim);
@@ -502,6 +555,13 @@ public static class FigurFeder
     /// </summary>
     public static void Folgen(Skeleton3D sk, Animation a, double t, Func<Animation, double, int> setzen)
     {
+        if (BeinGebunden && !BeinFedern)
+        {
+            if (!HatKnochen(sk)) { return; }
+            setzen(a, t);
+            Binden(sk);
+            return;
+        }
         if (Von(sk) is not { } sim) { return; }
         if (!sk.IsInsideTree()) { throw new InvalidOperationException("Rock-Federn: Skelett nicht im Baum (Federn brauchen den Baum)"); }
         Konfigurieren(sim);
