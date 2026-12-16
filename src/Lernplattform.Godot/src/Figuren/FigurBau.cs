@@ -228,7 +228,8 @@ public sealed class FigurBau
                 (haut, sichtbar, jeGruppe) = (hn, ["kw"], hb);
             }
             else { (haut, sichtbar, jeGruppe) = HautSchnitt(sk, koerper, outfit, bed); }
-            // A 1.65.0 (P12-941 Punkt 2, Probe a, nur Schalter B2VBUENDCHEN=eng): letzte 3 cm des Aermels zum Handgelenk
+            // A 1.65.0 (P12-946, Weg a "Buendchen enger", fest): letzte 3 cm des Aermels zum Handgelenk, als Ganzes, ohne Zacken
+            // (B2VBUENDCHEN=aus nur zum Vergleich mit Versuch 1, B2VBUENDCHENALT=an Gegenprobe Stand B2P-50a)
             if (FigurAermelZu.EngAn) { FigurAermelZu.Enger(sk, outfit, haut, koerper.Skin, kleidung, Melde); }
             haut = ArmBewegt(s, sk, haut, koerper.Skin, outfit, kleidung);
             NahtMelden(naht, outfit, k, kleidung, "arm");
@@ -250,11 +251,12 @@ public sealed class FigurBau
                 // vorher = Rand jetzt, also keine Schnittkanten); erst nach allen anderen Schritten, damit nichts davor anders laeuft
                 SaumGlaetten(outfit, kleidung, RandLagen(outfit));
                 NahtMelden(naht, outfit, k, kleidung, "saum-2");
-                // A 1.65.0 (Weisung P12-940 Punkt 1): seit der ganze Unterarm unter dem Aermel bleibt, verschieben Innen-Schnitt und
-                // zweites Saum-Glaetten den Aermel ueber ihm (Pruefung Durchstich Arm Mann Anzug: 5 Bilder bis 4,4 mm); die Haut folgt
-                // dem fertigen Aermel noch einmal (meist eine Runde ohne Rest)
-                haut = ArmBewegt(s, sk, haut, koerper.Skin, outfit, kleidung);
             }
+            // A 1.65.0 (Weisung P12-940 Punkt 1): seit der ganze Unterarm unter dem Aermel bleibt, verschieben Innen-Schnitt und
+            // zweites Saum-Glaetten den Aermel ueber ihm (Pruefung Durchstich Arm Mann Anzug: 5 Bilder bis 4,4 mm); die Haut folgt
+            // dem fertigen Aermel noch einmal (meist eine Runde ohne Rest). Gilt fuer BEIDE Zweige (Kleidungswelle/Alltag und Bauer/
+            // Waldlaeufer); beim Einmischen von rcu547 0a348b3 stand der Aufruf nur im zweiten (Durchstich Arm Anzug 305 von 1359, 1,5 cm)
+            haut = ArmBewegt(s, sk, haut, koerper.Skin, outfit, kleidung);
             // A 1.65.0 (P12-941 Punkt 3, Probe c, nur Schalter B2VAERMELZU=an): Abschluss im langen Aermel, nach allen Aenderungen am Aermel
             if (FigurAermelZu.RingAn && FigurAermelZu.Bauen(sk, outfit, haut, koerper.Skin, kleidung, Melde) is { } ring) { outfit.Add(ring); }
             {

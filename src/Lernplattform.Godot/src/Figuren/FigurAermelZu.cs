@@ -36,10 +36,11 @@ public static class FigurAermelZu
 
     public static bool IstRing(string name) => name.Contains(Endung, StringComparison.Ordinal);
 
-    /// <summary>Weisung P12-941: Proben nur als Schalter (nichts fest einbauen). B2VAERMELZU=an: Ring c; B2VBUENDCHEN=eng: Probe a.</summary>
+    /// <summary>Weisung P12-941/946: Ring c nur als Schalter B2VAERMELZU=an (nicht gewaehlt).</summary>
     public static readonly bool RingAn = System.Environment.GetEnvironmentVariable("B2VAERMELZU") == "an";
 
-    public static readonly bool EngAn = System.Environment.GetEnvironmentVariable("B2VBUENDCHEN") == "eng";
+    /// <summary>Weisung P12-946: Weg a "Buendchen enger" fest; B2VBUENDCHEN=aus nur zum Vergleich (Versuch 1).</summary>
+    public static readonly bool EngAn = System.Environment.GetEnvironmentVariable("B2VBUENDCHEN") != "aus";
 
     /// <summary>Probe a: so lang (m) ist das Stueck vor dem Buendchen, das zum Handgelenk gezogen wird.</summary>
     public const float EngLaenge = 0.03f;
@@ -54,6 +55,9 @@ public static class FigurAermelZu
     public const float EngLage = 0.3f;
 
     /// <summary>Probe a: das Buendchen nimmt die Gewichte der Haut am Handgelenk mit (Schalter B2VBUENDCHENGEW, Vorgabe an; "aus" zum Vergleich).</summary>
+    /// <summary>Probe a: Breite (m) des Rings laengs der Achse, ueber den die Haut-Gewichte gemittelt werden.</summary>
+    public const float RingBreite = 0.01f;
+
     public static readonly bool EngAlt = System.Environment.GetEnvironmentVariable("B2VBUENDCHENALT") == "an";
 
     public static readonly bool EngGewichte = System.Environment.GetEnvironmentVariable("B2VBUENDCHENGEW") != "aus";
@@ -225,7 +229,7 @@ public static class FigurAermelZu
                         if (ort.R > ziel && rad.Length() > 1e-4f) { weg = -rad.Normalized() * ((ort.R - ziel) * f); }
                     }
                     var seite = bn.EndsWith("_l", StringComparison.Ordinal) ? "l" : "r";
-                    if (EngGewichte && !EngAlt && bo.Length > 0 && Mitnehmen(sk, h, bo, we, v, f, p, seite, hautGew))
+                    if (EngGewichte && !EngAlt && bo.Length > 0 && Mitnehmen(sk, h, bo, we, v, f, (p - ax.E).Dot(ax.D), seite, ax, hautGew))
                     {
                         // Ruhelage bleibt: Rohecke aus der neuen Mischung zurueckrechnen
                         h.Bo = bo; h.We = we;
@@ -266,21 +270,29 @@ public static class FigurAermelZu
     }
 
     /// <summary>
-    /// Probe a, Teil Gewichte (Kleidungs-Anpasser Schritt 1 nur am Buendchen): die Ecke uebernimmt mit Anteil f die Knochen-Gewichte der
-    /// naechsten Haut-Ecke (Unterarm/Hand derselben Seite), damit das enge Buendchen in Bewegung dem Handgelenk folgt. Knochen, die die
+    /// Probe a, Teil Gewichte (Kleidungs-Anpasser Schritt 1 nur am Buendchen): die Ecke uebernimmt mit Anteil f das Mittel der Knochen-Gewichte im
+    /// Haut-Ring gleicher Lage (Unterarm/Hand derselben Seite), damit das enge Buendchen in Bewegung dem Handgelenk folgt. Knochen, die die
     /// Kleidung nicht kennt, fallen weg. false: nichts geaendert.
     /// </summary>
-    private static bool Mitnehmen(Skeleton3D sk, FigurHaut h, int[] bo, float[] we, int v, float f, Vector3 p, string seite, List<(string S, Vector3 P, Dictionary<string, float> G)> haut)
+    private static bool Mitnehmen(Skeleton3D sk, FigurHaut h, int[] bo, float[] we, int v, float f, float tt, string seite, (Vector3 E, Vector3 D, float B) ax, List<(string S, Vector3 P, Dictionary<string, float> G)> haut)
     {
-        var best = -1;
-        var bd = float.MaxValue;
-        for (var i = 0; i < haut.Count; i++)
+        // Mittel der Haut-Gewichte im Ring um die Achse (gleiche Lage laengs, alle Richtungen): alle Ecken eines Rings bekommen dieselben
+        // Gewichte und bewegen sich darum gemeinsam (Gewichte je naechster Haut-Ecke liessen einzelne Rand-Ecken in Bewegung abstehen)
+        var naechst = float.MaxValue;
+        foreach (var x in haut)
         {
-            if (haut[i].S != seite) { continue; }
-            var d = haut[i].P.DistanceSquaredTo(p);
-            if (d < bd) { bd = d; best = i; }
+            if (x.S == seite) { naechst = Math.Min(naechst, Math.Abs((x.P - ax.E).Dot(ax.D) - tt)); }
         }
-        if (best < 0) { return false; }
+        if (naechst == float.MaxValue) { return false; }
+        var ring = new Dictionary<string, float>();
+        var anzahl = 0;
+        foreach (var x in haut)
+        {
+            if (x.S != seite || Math.Abs((x.P - ax.E).Dot(ax.D) - tt) > naechst + RingBreite) { continue; }
+            foreach (var (nm, w) in x.G) { ring[nm] = ring.GetValueOrDefault(nm) + w; }
+            anzahl++;
+        }
+        if (anzahl == 0) { return false; }
         var neu = new Dictionary<int, float>();
         for (var q = 0; q < h.St; q++)
         {
@@ -288,8 +300,9 @@ public static class FigurAermelZu
             if (w > 0f) { neu[bo[(v * h.St) + q]] = neu.GetValueOrDefault(bo[(v * h.St) + q]) + ((1f - f) * w); }
         }
         var bekannt = 0f;
-        foreach (var (nm, w) in haut[best].G)
+        foreach (var (nm, w0) in ring)
         {
+            var w = w0 / anzahl;
             var j = Array.IndexOf(h.Knochen, sk.FindBone(nm));
             if (j < 0) { continue; }
             neu[j] = neu.GetValueOrDefault(j) + (f * w);

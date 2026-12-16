@@ -1,13 +1,12 @@
 // A 1.65.0 (Weisung P12-946 Punkt 2, Fund a1 aus B2P-50a: spitze Stoffzacken am Buendchenrand nach "Buendchen enger"): Fehlerart
 // "Zacke am Buendchen" ueber alle Kleidungen mit langen Aermeln, alle Bewegungen des Spiels (je Bewegung Anfang, Viertel, Mitte,
-// Dreiviertel), beide Arme. Die Messung ist geometrisch und darum unabhaengig vom Blickwinkel: sie misst die Umrisslinie des Aermels.
-//  - Zone: Kleidungs-Ecken an Unterarm oder Hand, deren Ruhelage laengs der Unterarm-Achse in den letzten ZoneHinten vor dem Buendchen
-//    oder bis ZoneVorn dahinter liegt (Buendchen wie FigurAermelZu.Buendchen).
-//  - Je Scheibe (Scheibe m laengs, nach der Ruhelage) und Richtung (Richtungen um die Achse der aktuellen Haltung) der aeusserste
-//    Abstand zur Achse = Umriss. Zacke einer Richtung = Abstand ihres Umrisses zum Mittel der beiden Nachbar-Richtungen (nur wo beide da sind).
-//  - Grenze ZackeGrenze. Ein runder oder ovaler Aermel biegt sich von Richtung zu Richtung nur wenig; eine stehengebliebene Ecke zwischen
-//    gezogenen Nachbarn (Fund a1: bis 29 mm) steht weit heraus.
-//  - Gegenprobe je Koerper (erste Kleidung mit langen Aermeln, Ruhe): jede zweite Ecke der Zone GegenprobeZacke nach aussen: muss rot sein.
+// Dreiviertel), beide Arme. Die Messung ist geometrisch und darum unabhaengig vom Blickwinkel.
+//  - Zone: Rand-Ecken der Kleidung (Kanten nur an einem Dreieck, je Ecke genau zwei Randnachbarn) an Unterarm oder Hand, deren Ruhelage laengs der Unterarm-Achse
+//    in den letzten ZoneHinten vor dem Buendchen oder bis ZoneVorn dahinter liegt (Buendchen wie FigurAermelZu.Buendchen).
+//  - Zacke an einer Rand-Ecke: der Rand knickt dort spitzer als SpitzWinkel (Winkel zwischen den Kanten zu beiden Nachbarn) und die Ecke
+//    liegt mehr als ZackeGrenze neben der Mitte ihrer Nachbarn. Ein runder Buendchenrand knickt je Ecke nur wenig (gemessen Versuch 1:
+//    spitzester Winkel ueber 110 Grad); eine stehengebliebene Ecke zwischen gezogenen Nachbarn (Fund a1) bildet einen Stachel (bis 22 Grad).
+//  - Gegenprobe je Koerper (erste Kleidung mit langen Aermeln, Ruhe): jede zweite Rand-Ecke der Zone GegenprobeZacke nach aussen: rot.
 using System;
 using System.Collections.Generic;
 using System.Globalization;
@@ -19,8 +18,11 @@ namespace Lernplattform.GodotSpiel.Figuren;
 
 public static class FigurBuendchenPruefung
 {
-    /// <summary>Groesste erlaubte Zacke im Umriss des Aermels am Buendchen (m).</summary>
-    public const float ZackeGrenze = 0.008f;
+    /// <summary>Kleinster Abstand (m) der Zacken-Ecke zur Mitte ihrer Nachbarn, ab dem ein spitzer Knick zaehlt.</summary>
+    public const float ZackeGrenze = 0.005f;
+
+    /// <summary>Spitzer als dieser Winkel (Grad) zwischen den beiden Randkanten einer Ecke ist ein Stachel.</summary>
+    public const float SpitzWinkel = 60f;
 
     /// <summary>Zacke der Gegenprobe (m).</summary>
     public const float GegenprobeZacke = 0.02f;
@@ -31,72 +33,75 @@ public static class FigurBuendchenPruefung
     /// <summary>Zone hinter dem Buendchen (m).</summary>
     public const float ZoneVorn = 0.03f;
 
-    /// <summary>Scheibe laengs (m).</summary>
-    public const float Scheibe = 0.01f;
+    /// <summary>Rand-Ecken der Zone eines Teils: je Ecke (Vertreter gleicher Lage) ihre beiden Nachbarn auf dem Rand und die Seite.</summary>
+    private sealed record Rand(FigurHaut H, (int V, int A, int B)[] Ecken, string[] Seite);
 
-    /// <summary>Richtungen um die Achse.</summary>
-    public const int Richtungen = 16;
-
-    private sealed record Zone(string Seite, FigurHaut H, int[] Ecken, int[] Scheiben);
-
-    /// <summary>Ecken der Zone je Teil und Seite (Ruhelage).</summary>
-    private static List<Zone> Zonen(Skeleton3D sk, List<MeshInstance3D> kleidung)
+    private static List<Rand> Raender(Skeleton3D sk, List<MeshInstance3D> kleidung)
     {
         var teile = kleidung.Where(o => !FigurAermelZu.IstRing(o.Name)).ToList();
         var achse = FigurAermelZu.Buendchen(sk, teile);
-        var r = new List<Zone>();
+        var r = new List<Rand>();
+        if (achse.Count == 0) { return r; }
         foreach (var o in teile)
         {
             foreach (var h in FigurNetz.HautVon(sk, o, null))
             {
                 var ps = FigurNetz.Gehaeutet(sk, h, sk.GetBoneGlobalRest);
-                foreach (var (seite, ax) in achse)
+                // Randkanten (nur an einem Dreieck; Ecken gleicher Lage gelten als eine Ecke, wie FigurSaum)
+                var (_, w) = FigurSaum.Schleifen(h.V, h.Idx);
+                var kanten = new Dictionary<(int, int), int>();
+                for (var i = 0; i + 2 < h.Idx.Length; i += 3)
                 {
-                    var ecken = new List<int>();
-                    var scheiben = new List<int>();
-                    foreach (var v in h.Punkte)
+                    for (var q = 0; q < 3; q++)
                     {
-                        var bn = sk.GetBoneName(h.Knochen[h.Bo[(v * h.St) + FigurNetz.Staerkster(h, v)]]);
-                        if (FigurNetz.Gruppe(bn) is not ("unterarm" or "hand") || !bn.EndsWith("_" + seite, StringComparison.Ordinal)) { continue; }
-                        var tt = (ps[v] - ax.E).Dot(ax.D);
-                        if (tt < ax.B - ZoneHinten || tt > ax.B + ZoneVorn) { continue; }
-                        ecken.Add(v);
-                        scheiben.Add((int)Mathf.Floor((tt - ax.B) / Scheibe));
+                        var (a, b) = (w[h.Idx[i + q]], w[h.Idx[i + ((q + 1) % 3)]]);
+                        if (a != b) { var key = a < b ? (a, b) : (b, a); kanten[key] = kanten.GetValueOrDefault(key) + 1; }
                     }
-                    if (ecken.Count > 0) { r.Add(new Zone(seite, h, [.. ecken], [.. scheiben])); }
                 }
+                var nach = new Dictionary<int, List<int>>();
+                foreach (var ((a, b), _) in kanten.Where(x => x.Value == 1))
+                {
+                    (nach.TryGetValue(a, out var la) ? la : nach[a] = []).Add(b);
+                    (nach.TryGetValue(b, out var lb) ? lb : nach[b] = []).Add(a);
+                }
+                var ecken = new List<(int, int, int)>();
+                var seiten = new List<string>();
+                foreach (var (v, nb) in nach)
+                {
+                    if (nb.Count != 2) { continue; }
+                    var bn = sk.GetBoneName(h.Knochen[h.Bo[(v * h.St) + FigurNetz.Staerkster(h, v)]]);
+                    var se = bn.EndsWith("_l", StringComparison.Ordinal) ? "l" : "r";
+                    if (FigurNetz.Gruppe(bn) is not ("unterarm" or "hand") || !achse.TryGetValue(se, out var ax)) { continue; }
+                    var tt = (ps[v] - ax.E).Dot(ax.D);
+                    if (tt < ax.B - ZoneHinten || tt > ax.B + ZoneVorn) { continue; }
+                    ecken.Add((v, nb[0], nb[1]));
+                    seiten.Add(se);
+                }
+                if (ecken.Count > 0) { r.Add(new Rand(h, [.. ecken], [.. seiten])); }
             }
         }
         return r;
     }
 
-    /// <summary>Groesste Zacke (m) im Umriss der Zone fuer die gegebenen Ecken-Lagen je Zone (Skelettraum, aktuelle Haltung).</summary>
-    private static (float Zacke, string Seite) Messen(Skeleton3D sk, List<Zone> zonen, List<Vector3[]> lagen, Func<int, Transform3D> pose)
+    /// <summary>Groesste Zacke (m, Abstand zur Mitte der Nachbarn) an spitzen Rand-Ecken der Zone; 0 = kein Stachel.</summary>
+    private static (float Zacke, string Seite) Messen(List<Rand> raender, List<Vector3[]> lagen)
     {
-        var umriss = new Dictionary<(string, int, int), float>();
-        for (var i = 0; i < zonen.Count; i++)
-        {
-            var z = zonen[i];
-            var e = pose(sk.FindBone($"lowerarm_{z.Seite}")).Origin;
-            var d = (pose(sk.FindBone($"hand_{z.Seite}")).Origin - e).Normalized();
-            var e1 = d.Cross(Math.Abs(d.Y) < 0.9f ? Vector3.Up : Vector3.Right).Normalized();
-            var e2 = d.Cross(e1).Normalized();
-            for (var j = 0; j < z.Ecken.Length; j++)
-            {
-                var q = lagen[i][z.Ecken[j]] - e;
-                var rad = q - (d * q.Dot(d));
-                var w = Mathf.Atan2(rad.Dot(e2), rad.Dot(e1));
-                var f = ((int)Mathf.Floor((w < 0f ? w + Mathf.Tau : w) / Mathf.Tau * Richtungen)) % Richtungen;
-                var key = (z.Seite, z.Scheiben[j], f);
-                umriss[key] = Math.Max(umriss.GetValueOrDefault(key), rad.Length());
-            }
-        }
+        var cosGrenze = Mathf.Cos(Mathf.DegToRad(SpitzWinkel));
         var (groesst, wo) = (0f, "");
-        foreach (var ((s, sc, f), r) in umriss)
+        for (var i = 0; i < raender.Count; i++)
         {
-            if (!umriss.TryGetValue((s, sc, (f + 1) % Richtungen), out var a) || !umriss.TryGetValue((s, sc, (f + Richtungen - 1) % Richtungen), out var b)) { continue; }
-            var zk = Math.Abs(r - ((a + b) / 2f));
-            if (zk > groesst) { (groesst, wo) = (zk, s); }
+            var rd = raender[i];
+            for (var j = 0; j < rd.Ecken.Length; j++)
+            {
+                var (v, ia, ib) = rd.Ecken[j];
+                var p = lagen[i][v];
+                var a = lagen[i][ia] - p;
+                var b = lagen[i][ib] - p;
+                if (a.Length() < 1e-5f || b.Length() < 1e-5f) { continue; }
+                if (a.Normalized().Dot(b.Normalized()) <= cosGrenze) { continue; }
+                var d = ((a + b) * 0.5f).Length();
+                if (d > groesst) { (groesst, wo) = (d, rd.Seite[j]); }
+            }
         }
         return (groesst, wo);
     }
@@ -114,7 +119,7 @@ public static class FigurBuendchenPruefung
                 try
                 {
                     var sk = m.Skelett;
-                    var zonen = Zonen(sk, m.Kleidung);
+                    var zonen = Raender(sk, m.Kleidung);
                     if (zonen.Count == 0) { continue; }
                     if (gegen < 0f)
                     {
@@ -122,15 +127,16 @@ public static class FigurBuendchenPruefung
                         var achse = FigurAermelZu.Buendchen(sk, m.Kleidung);
                         for (var i = 0; i < zonen.Count; i++)
                         {
-                            var ax = achse[zonen[i].Seite];
                             for (var j = 0; j < zonen[i].Ecken.Length; j += 2)
                             {
-                                var p = lagen[i][zonen[i].Ecken[j]];
+                                if (!achse.TryGetValue(zonen[i].Seite[j], out var ax)) { continue; }
+                                var v = zonen[i].Ecken[j].V;
+                                var p = lagen[i][v];
                                 var c = ax.E + (ax.D * (p - ax.E).Dot(ax.D));
-                                if ((p - c).Length() > 1e-4f) { lagen[i][zonen[i].Ecken[j]] = p + ((p - c).Normalized() * GegenprobeZacke); }
+                                if ((p - c).Length() > 1e-4f) { lagen[i][v] = p + ((p - c).Normalized() * GegenprobeZacke); }
                             }
                         }
-                        gegen = Messen(sk, zonen, lagen, sk.GetBoneGlobalRest).Zacke;
+                        gegen = Messen(zonen, lagen).Zacke;
                     }
                     var (groesst, wo, bilder, rot) = (0f, "", 0, 0);
                     foreach (var bn in FigurTabelle.Bewegungen)
@@ -141,12 +147,12 @@ public static class FigurBuendchenPruefung
                             FigurHaltung.Setzen(sk, a, t);
                             bilder++;
                             var lagen = zonen.Select(z => FigurNetz.Gehaeutet(sk, z.H)).ToList();
-                            var (zk, seite) = Messen(sk, zonen, lagen, sk.GetBoneGlobalPose);
+                            var (zk, seite) = Messen(zonen, lagen);
                             if (zk > ZackeGrenze) { rot++; }
                             if (zk > groesst) { (groesst, wo) = (zk, string.Create(CultureInfo.InvariantCulture, $"Arm {seite} {bn} {t:0.00} s")); }
                         }
                     }
-                    if (rot > 0) { rotListe.Add(string.Create(CultureInfo.InvariantCulture, $"Zacke am Buendchen {k} {kl}: {rot} von {bilder} Bildern, groesste Zacke {groesst * 1000:0.0} mm ({wo}), Grenze {ZackeGrenze * 1000:0.0} mm")); }
+                    if (rot > 0) { rotListe.Add(string.Create(CultureInfo.InvariantCulture, $"Zacke am Buendchen {k} {kl}: {rot} von {bilder} Bildern, groesste Zacke {groesst * 1000:0.0} mm ({wo}), Grenze spitzer als {SpitzWinkel:0} Grad und {ZackeGrenze * 1000:0.0} mm")); }
                     zeilen.Add(string.Create(CultureInfo.InvariantCulture, $" {{\"koerper\":\"{k}\",\"kleidung\":\"{kl}\",\"bilder\":{bilder},\"rot\":{rot},\"zacke_mm\":{groesst * 1000:0.0}}}"));
                     GD.Print(string.Create(CultureInfo.InvariantCulture, $"FIGURPRUEFUNG buendchen {k} {kl}: rot {rot} von {bilder} bildern, groesste zacke {groesst * 1000:0.0} mm ({wo})"));
                 }
