@@ -190,7 +190,7 @@ public partial class Haupt
                 {
                     var name = string.Create(CultureInfo.InvariantCulture, $"{a.Name}_b{a.Blicke[_fpBlick]:000}");
                     GetViewport().GetTexture().GetImage().SavePng(Path.Combine(_bpOrdner, name + "_maske.png"));
-                    if (a.Zweck is "loch" or "referenz")
+                    if (a.Zweck is "loch" or "referenz" or "rock")
                     {
                         TiefeAn(false);
                         _fpWarten = 0;
@@ -207,7 +207,9 @@ public partial class Haupt
                 {
                     var name = string.Create(CultureInfo.InvariantCulture, $"{a.Name}_b{a.Blicke[_fpBlick]:000}");
                     GetViewport().GetTexture().GetImage().SavePng(Path.Combine(_bpOrdner, name + "_tiefe.png"));
-                    TiefeAn(true);
+                    // Rock-Probe: zweite Tiefe ohne Kleidung (Haut dahinter: Hand oder Bein im Stoff), sonst nur die Kleidung
+                    if (a.Zweck == "rock") { TiefeAn(false, ohneStoff: true); }
+                    else { TiefeAn(true); }
                     _fpWarten = 0;
                     _fpSchritt = 6;
                 }
@@ -216,7 +218,25 @@ public partial class Haupt
                 if (++_fpWarten < FpWarte) { return; }
                 {
                     var name = string.Create(CultureInfo.InvariantCulture, $"{a.Name}_b{a.Blicke[_fpBlick]:000}");
-                    GetViewport().GetTexture().GetImage().SavePng(Path.Combine(_bpOrdner, name + "_tiefe_stoff.png"));
+                    GetViewport().GetTexture().GetImage().SavePng(Path.Combine(_bpOrdner, name + (a.Zweck == "rock" ? "_tiefe_haut.png" : "_tiefe_stoff.png")));
+                    MaskeAn(false);
+                    if (a.Zweck == "rock" && _spielfigur is { } sf4)
+                    {
+                        // Rock-Probe: Maske ohne Kleidung (welche Haut liegt hinter dem Stoff: Hand oder Bein), gleiche Klassen
+                        MaskeAn(true);
+                        foreach (var mi in sf4.Modell.Kleidung) { mi.Layers &= ~FpEbene; }
+                        _fpWarten = 0;
+                        _fpSchritt = 7;
+                        return;
+                    }
+                    FigurprobeBildFertig(a, name);
+                }
+                break;
+            case 7:
+                if (++_fpWarten < FpWarte) { return; }
+                {
+                    var name = string.Create(CultureInfo.InvariantCulture, $"{a.Name}_b{a.Blicke[_fpBlick]:000}");
+                    GetViewport().GetTexture().GetImage().SavePng(Path.Combine(_bpOrdner, name + "_maske_haut.png"));
                     MaskeAn(false);
                     FigurprobeBildFertig(a, name);
                 }
@@ -292,7 +312,7 @@ public partial class Haupt
     private readonly HashSet<MeshInstance3D> _fpGeaendert = [];
 
     /// <summary>Tiefenbild: jede Flaeche der Maske zeigt ihren Abstand zur Kamera in 0,5 mm (3 Kanaele je 32 Stufen); nurStoff blendet Haut und Haar aus.</summary>
-    private void TiefeAn(bool nurStoff)
+    private void TiefeAn(bool nurStoff, bool ohneStoff = false)
     {
         if (_spielfigur is not { } sf || _fpGemerkt is null) { return; }
         _fpTiefe ??= new ShaderMaterial { Shader = new Shader { Code = FpTiefeCode } };
@@ -300,6 +320,7 @@ public partial class Haupt
         {
             for (var s = 0; s < mi.Mesh.GetSurfaceCount(); s++) { mi.SetSurfaceOverrideMaterial(s, _fpTiefe); }
             if (nurStoff && !sf.Modell.Kleidung.Contains(mi)) { mi.Layers &= ~FpEbene; }
+            if (ohneStoff && sf.Modell.Kleidung.Contains(mi)) { mi.Layers &= ~FpEbene; }
         }
     }
 

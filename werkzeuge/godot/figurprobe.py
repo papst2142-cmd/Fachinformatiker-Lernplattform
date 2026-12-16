@@ -397,14 +397,56 @@ def miss_loch(a, foto, kl, funde, werte, ordner=None, gegen=False):
 ROCK_PX = 2
 
 
-def miss_rock(a, foto, kl, funde, werte):
-    ids = [i for i, k in enumerate(a["klassen"]) if k["art"] == "haut" and k.get("gruppe") == "schnittkante"]
+# P12-953 b (Nico 16.12. 13:01 MEZ zu den Rock-Bildern: "Bild 3 glitchen die Haende in den Rock auf die Beine. Bild 4 ist schlimm was
+# das glitchen des Stoffes durch die Beine angeht"): zwei Fehlerarten aus einer zweiten Maske und Tiefe OHNE Kleidung (welche Haut liegt
+# hinter dem Stoff). "Stoff durch Bein": Stoff vor Bein-Haut, und dasselbe Bein ist in derselben Bildspalte ober- UND unterhalb des
+# Stoffs (bis ROCK_BAND Bp.) direkt zu sehen (der Stoff laeuft quer durch das Bein). "Hand durch Stoff": Hand hinter dem Stoff, die
+# dort am Bein anliegt (Bein-Haut bis 5 Bp. daneben, Tiefe bis HAND_BEIN_MM gleich): die Hand liegt im Rock statt darauf.
+ROCK_BAND, HAND_BEIN_MM = 40, 20.0
+
+
+def lade_maske(ordner, a, endung):
+    m = np.asarray(Image.open(os.path.join(ordner, a["name"] + endung)).convert("RGB")).astype(int)
+    return lade_ref_klassen(m, a["klassen"])
+
+
+def miss_rock(a, foto, kl, funde, werte, ordner=None, kl_haut=None, t=None, th=None):
+    K = a["klassen"]
+    ids = [i for i, k in enumerate(K) if k["art"] == "haut" and k.get("gruppe") == "schnittkante"]
     m = np.isin(kl, ids)
     n = int(m.sum())
-    werte.append({"bild": a["name"], "art": "schnittkante", "bildpunkte": n, "klassen": len(ids)})
+    w = {"bild": a["name"], "art": "schnittkante", "bildpunkte": n, "klassen": len(ids)}
     if n >= ROCK_PX:
         ys, xs = np.nonzero(m)
         funde.append(stelle(a["name"], a, "Schnittkante sichtbar", f"Bein-Haut an der Schnittkante sichtbar ({n} Bildpunkte, Grenze {ROCK_PX}), um y {int(np.median(ys))} x {int(np.median(xs))}", m, n))
+    if kl_haut is None and ordner and os.path.exists(os.path.join(ordner, a["name"] + "_maske_haut.png")):
+        kl_haut = lade_maske(ordner, a, "_maske_haut.png")
+        t, th = tiefe(os.path.join(ordner, a["name"] + "_tiefe.png")), tiefe(os.path.join(ordner, a["name"] + "_tiefe_haut.png"))
+    if kl_haut is not None:
+        stoff = np.isin(kl, [i for i, k in enumerate(K) if k["art"] in ("kleidung", "innen")])
+        beingr = ("oberschenkel", "wade", "schnittkante")
+        bein = np.isin(kl_haut, [i for i, k in enumerate(K) if k["art"] == "haut" and k.get("gruppe") in beingr])
+        sdb = np.zeros(kl.shape, bool)
+        for teil in ("bein_l", "bein_r"):
+            tid = [i for i, k in enumerate(K) if k["art"] == "haut" and k.get("teil") == teil and k.get("gruppe") in beingr]
+            hinten, sicht = np.isin(kl_haut, tid) & stoff, np.isin(kl, tid)
+            for y, x in np.argwhere(hinten):
+                if sicht[max(0, y - ROCK_BAND):y, x].any() and sicht[y + 1:y + 1 + ROCK_BAND, x].any():
+                    sdb[y, x] = True
+        hand = np.isin(kl_haut, [i for i, k in enumerate(K) if k["art"] == "haut" and k.get("gruppe") == "hand"])
+        hds = np.zeros(kl.shape, bool)
+        for y, x in np.argwhere(stoff & hand):
+            y1, y2, x1, x2 = max(0, y - 5), y + 6, max(0, x - 5), x + 6
+            nb = bein[y1:y2, x1:x2]
+            if nb.any() and np.nanmin(np.abs(th[y1:y2, x1:x2][nb] - th[y, x])) <= HAND_BEIN_MM:
+                hds[y, x] = True
+        w.update({"stoff_durch_bein": int(sdb.sum()), "hand_durch_stoff": int(hds.sum())})
+        for art, mm, text in (("Stoff durch Bein", sdb, "Stoff laeuft quer durch das Bein (Bein ober- und unterhalb sichtbar)"),
+                              ("Hand durch Stoff", hds, "Hand liegt im Rock am Bein statt darauf")):
+            if mm.sum() >= ROCK_PX:
+                ys, xs = np.nonzero(mm)
+                funde.append(stelle(a["name"], a, art, f"{text}: {int(mm.sum())} Bildpunkte (Grenze {ROCK_PX}), um y {int(np.median(ys))} x {int(np.median(xs))}", mm, int(mm.sum())))
+    werte.append(w)
 
 
 FREMD_PX, FREMD_ABSTAND, FREMD_FARBE = 3, 2, 40
@@ -653,7 +695,7 @@ def messen(ordner, bericht, refordner=None, figuren=None, gegenproben=(), gegenp
             miss_loch(a, foto, kl, funde, werte, ordner)
             miss_fremd(a, foto, kl, funde, werte)
         elif a["zweck"] == "rock":
-            miss_rock(a, foto, kl, funde, werte)
+            miss_rock(a, foto, kl, funde, werte, ordner)
     # Gegenprobe der Liste gewollter Oeffnungen (P12-945): je Eintrag das erste gesehene Loch kuenstlich vergroessert -> muss rot sein
     gp_oeffnung = []
     for name in sorted({e["name"] for _, _, _, e in erlaubt_gesehen}):
@@ -985,6 +1027,31 @@ def selbsttest():
         print("SELBSTTEST FEHLER strumpf als haut")
         return 1
     print("SELBSTTEST strumpf nicht haut OK")
+    # P12-953 b: Stoff durch Bein / Hand durch Stoff (Masken direkt): Stoffband quer durch das Bein rot, Rocksaum ueber dem Bein gruen;
+    # Hand im Rock am Bein rot, Hand 10 cm hinter dem Bein gruen
+    rk = [{"farbe": [0, 0, 64], "art": "haut", "netz": "Haut_kleid", "gruppe": "oberschenkel", "teil": "bein_l"},
+          {"farbe": [0, 64, 0], "art": "kleidung", "netz": "Female_Kleid_Kleid_Rock", "gruppe": "", "teil": "bein_l"},
+          {"farbe": [64, 0, 0], "art": "haut", "netz": "Haut_kleid", "gruppe": "hand", "teil": "arm_l"}]
+    ar = {"name": "r", "klassen": rk}
+    for fall, soll in (("band", ["Stoff durch Bein"]), ("saum", []), ("hand", ["Hand durch Stoff"]), ("hand_fern", [])):
+        kl, kh = np.zeros((30, 20), int), np.zeros((30, 20), int)
+        t, th = np.full((30, 20), 500.0), np.full((30, 20), 510.0)
+        if fall == "band":
+            kl[10:15, :] = 1
+        elif fall == "saum":
+            kl[10:, :] = 1
+        else:
+            kl[10:, :] = 1
+            kh[12:18, 5:10] = 2
+            if fall == "hand_fern":
+                th[12:18, 5:10] = 610.0
+        f = []
+        miss_rock(ar, None, kl, f, [], kl_haut=kh, t=t, th=th)
+        ist = sorted({x["art"] for x in f} - {"Schnittkante sichtbar"})
+        print(f"SELBSTTEST rock {fall}: rot {ist} {'OK' if ist == soll else 'FALSCH, soll ' + str(soll)}")
+        if ist != soll:
+            print("SELBSTTEST FEHLER rock")
+            return 1
     global OEFFNUNGEN
     alt_liste = OEFFNUNGEN
     eintrag = {"name": "probe", "koerper": "mann", "kleidung": "alltag", "netz": ["Male_Alltag_Pullover"], "teil": [""], "hoehe": [0.0, 1.0],
