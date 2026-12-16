@@ -32,6 +32,10 @@ public static class FigurSchuhRand
     /// <summary>Eine Ecke, die mehr als so weit (m) innen liegt als beide Nachbarn, ist eine Zacke.</summary>
     public const float Zacke = 0.003f;
 
+    /// <summary>A 1.65.0 Teil 8: der Bau glaettet schon ab 1 mm (Pruefung rot ab 3 mm): in Bewegung kamen zu Rest-Zacken von 2-2,5 mm
+    /// in Ruhe bis 1 mm dazu (Pruefung MessenBewegt, mann anzug 3,1 mm Joggen).</summary>
+    public const float BauZacke = 0.001f;
+
     /// <summary>Zacke der Gegenprobe (m).</summary>
     public const float GegenprobeZacke = 0.01f;
 
@@ -111,7 +115,7 @@ public static class FigurSchuhRand
     }
 
     /// <summary>Zacken (Anzahl, tiefste in m) und je Zacke Teilflaeche, Ecke und neuer Abstand zum Umriss (Mitte der Nachbarn).</summary>
-    public static (int Zacken, float Tiefst, List<(int K, int V, float Ziel, bool Links)> Stellen) Messen(IReadOnlyList<Flaeche> f, HashSet<(int K, int V)>? nur = null)
+    public static (int Zacken, float Tiefst, List<(int K, int V, float Ziel, bool Links)> Stellen) Messen(IReadOnlyList<Flaeche> f, HashSet<(int K, int V)>? nur = null, float grenze = Zacke)
     {
         var stellen = new List<(int, int, float, bool)>();
         var tiefst = 0f;
@@ -132,7 +136,7 @@ public static class FigurSchuhRand
                     if (nur is null ? p.Y > u.Oben + Band || pa.Y > u.Oben + Band || pb.Y > u.Oben + Band : !nur.Contains((k, v)) || !nur.Contains((k, a)) || !nur.Contains((k, b))) { continue; }
                     var (o, oa, ob) = (u.Aussen(p), u.Aussen(pa), u.Aussen(pb));
                     var tief = Math.Min(oa, ob) - o;
-                    if (tief <= Zacke) { continue; }
+                    if (tief <= grenze) { continue; }
                     stellen.Add((k, v, (oa + ob) * 0.5f, links));
                     tiefst = Math.Max(tiefst, tief);
                 }
@@ -265,7 +269,7 @@ public static class FigurSchuhRand
             var p = ((Vector3[])ar[(int)Mesh.ArrayType.Vertex]).Select(q => m.Transform * q).ToArray();
             flaechen.Add(new Flaeche(p, (int[])ar[(int)Mesh.ArrayType.Index], [.. p.Select(q => q.X > 0f)]));
         }
-        var (vorher, tiefVorher, stellen) = Messen(flaechen);
+        var (vorher, tiefVorher, stellen) = Messen(flaechen, null, BauZacke);
         if (!An || vorher == 0) { return (vorher, vorher, tiefVorher); }
         var so = Sohle(flaechen);
         var ziel = new Dictionary<(long, long, long), Vector3>();
@@ -300,7 +304,7 @@ public static class FigurSchuhRand
         }
         neu.ResourceName = m.Mesh.ResourceName;
         m.Mesh = neu;
-        return (vorher, Messen(flaechen).Zacken, tiefVorher);
+        return (vorher, Messen(flaechen, null, BauZacke).Zacken, tiefVorher);
     }
 
     // ---------- Pruefung ----------
@@ -363,6 +367,12 @@ public static class FigurSchuhRand
                     var (o, oa, ob) = (u.Aussen(zu * bewegt[k][v]), u.Aussen(zu * bewegt[k][a]), u.Aussen(zu * bewegt[k][b]));
                     var tief = Math.Min(oa, ob) - o;
                     if (tief <= Zacke) { continue; }
+                    if (Diag)
+                    {
+                        string Gw(int e) => string.Join("/", Enumerable.Range(0, hs[k].St).Where(j => hs[k].We[(e * hs[k].St) + j] > 0.01f).Select(j => string.Create(CultureInfo.InvariantCulture, $"{hs[k].Knochen[hs[k].Bo[(e * hs[k].St) + j]]}:{hs[k].We[(e * hs[k].St) + j]:0.00}")));
+                        var (r0, ra, rb) = (u.Aussen(ruhe[k].P[v]), u.Aussen(ruhe[k].P[a]), u.Aussen(ruhe[k].P[b]));
+                        GD.Print(string.Create(CultureInfo.InvariantCulture, $"SCHUHDIAG bewegt k{k} v{v} tief {tief * 1000:0.0} mm o {o * 1000:0.0}/{oa * 1000:0.0}/{ob * 1000:0.0} ruhe {r0 * 1000:0.0}/{ra * 1000:0.0}/{rb * 1000:0.0} p {ruhe[k].P[v]} gew {Gw(v)} | {Gw(a)} | {Gw(b)}"));
+                    }
                     zacken++;
                     tiefst = Math.Max(tiefst, tief);
                 }

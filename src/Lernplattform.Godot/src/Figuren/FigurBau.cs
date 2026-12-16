@@ -325,6 +325,15 @@ public sealed class FigurBau
                 SaumGlaetten(outfit, kleidung, RandLagen(outfit));
                 NahtMelden(naht, outfit, k, kleidung, "saum-2");
             }
+            // A 1.65.0 Teil 8: das Saum-Glaetten mittelt die Gewichte der Schuh-Raender und schiebt Rand-Ecken; darum Schuhrand noch
+            // einmal glaetten und die Gewichte von der Sohle danach (sonst kommen in Bewegung Zacken zurueck)
+            foreach (var sm in outfit.Where(x => FigurSchuhRand.IstSchuh(x.Name.ToString())))
+            {
+                var (zv2, zn2, _) = FigurSchuhRand.Glaetten(sm);
+                var zg2 = FigurSchuhRand.GewichteVonSohle(sm);
+                Melde(string.Create(CultureInfo.InvariantCulture, $"  schuhrand-2 {k} {kleidung} {sm.Name}: zacken {zv2} -> {zn2}, gewichte von der sohle {zg2}"));
+            }
+            NahtMelden(naht, outfit, k, kleidung, "schuhrand-2");
             // A 1.65.0 (Weisung P12-940 Punkt 1): seit der ganze Unterarm unter dem Aermel bleibt, verschieben Innen-Schnitt und
             // zweites Saum-Glaetten den Aermel ueber ihm (Pruefung Durchstich Arm Mann Anzug: 5 Bilder bis 4,4 mm); die Haut folgt
             // dem fertigen Aermel noch einmal (meist eine Runde ohne Rest). Gilt fuer BEIDE Zweige (Kleidungswelle/Alltag und Bauer/
