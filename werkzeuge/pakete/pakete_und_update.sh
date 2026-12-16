@@ -62,6 +62,12 @@ baue() { # Stufe Version
     mkdir -p "$PRUEFSUMMEN_ORDNER"
     "$PY" -I "$WURZEL/werkzeuge/ci/pruefsummen.py" liste "$pub" "$PRUEFSUMMEN_ORDNER/pakete-$stufe-$version.txt"
   fi
+  # Weisung L-67 M2 (gemessen bytegleich auf allen vier Systemen, Lauf 1620): der erste Bau (die Version im Repo) bleibt fuer
+  # den Release-Bau liegen (PUB_BEHALTEN, nur ci.yml); baue_release.sh nimmt ihn nur, wenn Stufe und Version passen
+  if [ -n "${PUB_BEHALTEN:-}" ] && [ ! -e "$PUB_BEHALTEN" ]; then
+    mv "$pub" "$PUB_BEHALTEN"
+    echo "$stufe $version" > "$PUB_BEHALTEN.version"
+  fi
   rm -rf "$pub"
   case "$RID" in
     osx-*)

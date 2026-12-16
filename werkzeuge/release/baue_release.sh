@@ -50,7 +50,15 @@ desktop() {
       icon="$ARBEIT/icon.icns"
       ;;
   esac
-  dotnet publish "$WURZEL/src/Lernplattform.Desktop" -c Release -r "$rid" --self-contained -p:DebugType=none -o "$pub"
+  # Weisung L-67 M2: in ci.yml liegt der Bau des Jobs pakete schon da (RELEASE_PUB_VON, gleiche Befehlszeile bis auf Version und
+  # Stufe als Eigenschaft, bytegleich gemessen); nur bei gleicher Stufe und Version, sonst wie bisher neu bauen
+  if [ -n "${RELEASE_PUB_VON:-}" ] && [ -d "$RELEASE_PUB_VON" ] && [ "$(cat "$RELEASE_PUB_VON.version" 2>/dev/null)" = "$(wert ANZEIGE)" ]; then
+    echo "Release-Bau $rid: Programm aus dem Pakete-Bau $(wert ANZEIGE) (L-67 M2, kein zweites dotnet publish)"
+    rm -rf "$pub"; cp -a "$RELEASE_PUB_VON" "$pub"
+  else
+    if [ -n "${RELEASE_PUB_VON:-}" ]; then echo "Release-Bau $rid: Pakete-Bau passt nicht ($(cat "$RELEASE_PUB_VON.version" 2>/dev/null || echo fehlt) statt $(wert ANZEIGE)), baue neu"; fi
+    dotnet publish "$WURZEL/src/Lernplattform.Desktop" -c Release -r "$rid" --self-contained -p:DebugType=none -o "$pub"
+  fi
   # Weisung L-67 M2: Messung Release-Bau gegen Pakete-Bau (nur mit PRUEFSUMMEN_ORDNER, vor dem Godot-Teil unter spiel/)
   if [ -n "${PRUEFSUMMEN_ORDNER:-}" ]; then
     mkdir -p "$PRUEFSUMMEN_ORDNER"

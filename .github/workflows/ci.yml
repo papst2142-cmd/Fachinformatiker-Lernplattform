@@ -149,6 +149,8 @@ jobs:
           GITHUB_TOKEN: ${{ github.token }}
           # Weisung L-67 M2: SHA-256 je Datei des Baus A 1.64.0, A 1.64.1 und B 0.1.0 (Messung, Vergleich nach dem Release-Bau)
           PRUEFSUMMEN_ORDNER: ${{ github.workspace }}/pruefsummen
+          # Weisung L-67 M2 (bytegleich gemessen, Lauf 1620): der Bau A 1.64.0 bleibt fuer den Release-Bau liegen
+          PUB_BEHALTEN: ${{ github.workspace }}/pub-release
         run: bash werkzeuge/ci/wachhund.sh 30 bash werkzeuge/pakete/pakete_und_update.sh ${{ matrix.rid }} pakete
       # Welle Fehlerpruefung Teil 2 (Weisung P12-345, Sammelliste 424): bei einem Haenger die gesicherten Stapel von crossgen2
       - uses: actions/upload-artifact@v7
@@ -176,9 +178,11 @@ jobs:
         env:
           PYTHON: python
           PRUEFSUMMEN_ORDNER: ${{ github.workspace }}/pruefsummen
+          RELEASE_PUB_VON: ${{ github.workspace }}/pub-release
         run: bash werkzeuge/release/baue_release.sh ${{ matrix.rid }} release
       # Weisung L-67 M2 (Nico 16.12.2026): sind Pakete-Bau (A 1.64.0) und Release-Bau auf diesem System bytegleich?
-      # Gegenprobe: der Bau B 0.1.0 muss sich unterscheiden. Reine Messung (Zeilen "MESSUNG M2" im Log), kein Tor.
+      # Gegenprobe: der Bau B 0.1.0 muss sich unterscheiden. Reine Messung (Zeilen "MESSUNG M2" im Log), kein Tor. Seit dem Umbau
+      # (Release nimmt den Pakete-Bau) zeigt sie, dass der Release-Bau genau die Dateien des Pakete-Baus enthaelt.
       - name: Messung Pakete-Bau gegen Release-Bau (L-67 M2)
         shell: bash
         run: |
