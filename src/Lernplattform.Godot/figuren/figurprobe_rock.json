@@ -1,0 +1,2491 @@
+{
+ "format": 1,
+ "renderer": "mobile vulkan",
+ "stufe": "mittel",
+ "fertig": true,
+ "figuren": {
+  "bewegungen.glb": "d8d19acf100b753c617ddc623d6372bd36062f7cc5f8663f12142c0849d75134",
+  "frisur_frau_bart.glb": "5d9795d14a0b2ee7b786aa132bdabab58cafabbd4febf4f9353b178e819bf77a",
+  "frisur_frau_kurz.glb": "0f905b7c7c04dce836e730e96e01c8d5a816ca15fa4be535085e107c004ef788",
+  "frisur_frau_lang.glb": "41e0fa9ff8fd835a51550cb55d87f26adae3e8ee7ca3b6df0a46c47f2aeebb2d",
+  "frisur_frau_zopf.glb": "7a54ca1a77f6788f4e7d00cb065ccb2d50d57b73b6e7c6bf2b5b0063e9a78e3c",
+  "frisur_mann_bart.glb": "38834658991b6cb7f4386f453f65659629195ba7cd669b33556ee2e4fd82d48a",
+  "frisur_mann_kurz.glb": "0aff6295d391ba0e107739a4c7565c63d314a7e0b11e99b3990116d10c12ab03",
+  "frisur_mann_lang.glb": "cfa271245493a5880aede6af11be86648a662178d529af634761e1e984a09a4f",
+  "frisur_mann_zopf.glb": "b2970c9fb4babfa1c769a11ecd815e640aff8d84b954fa889c52d72095712698",
+  "kleidung_frau_alltag.glb": "ee81f1b72122c2cafe4e2f5976c9e12f264059f3d320d6df1abfc854399f494d",
+  "kleidung_frau_bluse_rock.glb": "8fceab3d8276932df517079baee3670599af030a5997a1211dc40c36db3ee46b",
+  "kleidung_frau_hosenanzug.glb": "d319986bbe3d699ca8906140ec2733325b1bc754d06baa82bd66d52479800e51",
+  "kleidung_frau_jacke.glb": "d9d399734f4f0b18d4a338498f59d144c71b21e25ea78645d70521a984aea25c",
+  "kleidung_frau_kleid.glb": "ce89ce87f9ede1f8d11c37bb763e31c1482a9dc585fda7da16fac610f8679d90",
+  "kleidung_frau_peasant.glb": "6c4594f5c9e9c182bf47b33f965499b5197c28a58f56f2fc858200c1d37c5f60",
+  "kleidung_frau_ranger.glb": "e9c2f46974e4d06418140ef2a7414e6de70a8cc8c2a2782d42433ee6342c24c0",
+  "kleidung_mann_alltag.glb": "f10d067b2a72983a7ed1fd2d846414b15ad3ec1d1fd7f326cf2f3e75ebffb288",
+  "kleidung_mann_anzug.glb": "2d90e7b4080ddb70640a7b95e948a2a0ed740b42e3abcbeba8e73c33fc240fc0",
+  "kleidung_mann_hemd.glb": "b4ca5c0c3be088f0afc2a7c6038d6827a150c5a980e0977cb5a7258b3d7a1a31",
+  "kleidung_mann_jacke.glb": "d5ec8be270a97e189bd756314a8855a0417ecb2470e572d52c62249ee1d7a456",
+  "kleidung_mann_peasant.glb": "b769519a8aa6df99c56bee0a1f8bea46f5a80882a48884305b3509f4e7bc03b0",
+  "kleidung_mann_ranger.glb": "e0b0748f2ad2b1436fd0d406b3d9d4c18d4bc981cf4e7304ad19066e75adf018",
+  "koerper_frau.glb": "3daf8d480479a6991748582ca9bc157b59a4e99008b71b4370eb7e7e6a68af65",
+  "koerper_mann.glb": "ec799f2a3944e1c0b19267dac753de59139f6384b1d3e68c8e0bc1d8f2802198"
+ },
+ "grenze_bildpunkte": 2,
+ "abstand_cm": 1.0,
+ "outfits": {
+  "bluse_rock": {
+   "Crawl_Enter": {
+    "bilder": 18,
+    "rot": 4,
+    "max_bildpunkte": 115,
+    "gegenprobe_rot": 18
+   },
+   "Crawl_Exit": {
+    "bilder": 18,
+    "rot": 6,
+    "max_bildpunkte": 177,
+    "gegenprobe_rot": 18
+   },
+   "Crawl_Fwd_Loop": {
+    "bilder": 18,
+    "rot": 6,
+    "max_bildpunkte": 208,
+    "gegenprobe_rot": 18
+   },
+   "Crawl_Idle_Loop": {
+    "bilder": 18,
+    "rot": 12,
+    "max_bildpunkte": 128,
+    "gegenprobe_rot": 18
+   },
+   "Crouch_Fwd_Loop": {
+    "bilder": 18,
+    "rot": 9,
+    "max_bildpunkte": 298,
+    "gegenprobe_rot": 18
+   },
+   "Crouch_Idle_Loop": {
+    "bilder": 18,
+    "rot": 9,
+    "max_bildpunkte": 293,
+    "gegenprobe_rot": 18
+   },
+   "GroundSit_Enter": {
+    "bilder": 18,
+    "rot": 7,
+    "max_bildpunkte": 497,
+    "gegenprobe_rot": 18
+   },
+   "GroundSit_Exit": {
+    "bilder": 18,
+    "rot": 7,
+    "max_bildpunkte": 631,
+    "gegenprobe_rot": 18
+   },
+   "GroundSit_Idle_Loop": {
+    "bilder": 18,
+    "rot": 12,
+    "max_bildpunkte": 495,
+    "gegenprobe_rot": 18
+   },
+   "Idle_LookAround_Loop": {
+    "bilder": 18,
+    "rot": 0,
+    "max_bildpunkte": 0,
+    "gegenprobe_rot": 18
+   },
+   "Idle_Loop": {
+    "bilder": 18,
+    "rot": 0,
+    "max_bildpunkte": 0,
+    "gegenprobe_rot": 18
+   },
+   "Idle_Talking_Loop": {
+    "bilder": 18,
+    "rot": 0,
+    "max_bildpunkte": 0,
+    "gegenprobe_rot": 18
+   },
+   "Jog_Fwd_Loop": {
+    "bilder": 18,
+    "rot": 0,
+    "max_bildpunkte": 0,
+    "gegenprobe_rot": 18
+   },
+   "Jump_Land": {
+    "bilder": 18,
+    "rot": 0,
+    "max_bildpunkte": 0,
+    "gegenprobe_rot": 18
+   },
+   "Jump_Loop": {
+    "bilder": 18,
+    "rot": 0,
+    "max_bildpunkte": 0,
+    "gegenprobe_rot": 18
+   },
+   "Jump_Start": {
+    "bilder": 18,
+    "rot": 4,
+    "max_bildpunkte": 231,
+    "gegenprobe_rot": 18
+   },
+   "Sitting_Enter": {
+    "bilder": 18,
+    "rot": 6,
+    "max_bildpunkte": 287,
+    "gegenprobe_rot": 18
+   },
+   "Sitting_Exit": {
+    "bilder": 18,
+    "rot": 6,
+    "max_bildpunkte": 287,
+    "gegenprobe_rot": 18
+   },
+   "Sitting_Idle_Loop": {
+    "bilder": 18,
+    "rot": 9,
+    "max_bildpunkte": 290,
+    "gegenprobe_rot": 18
+   },
+   "Sitting_Talking_Loop": {
+    "bilder": 18,
+    "rot": 9,
+    "max_bildpunkte": 404,
+    "gegenprobe_rot": 18
+   },
+   "Sprint_Loop": {
+    "bilder": 18,
+    "rot": 0,
+    "max_bildpunkte": 0,
+    "gegenprobe_rot": 18
+   },
+   "Walk_Loop": {
+    "bilder": 18,
+    "rot": 0,
+    "max_bildpunkte": 0,
+    "gegenprobe_rot": 18
+   }
+  },
+  "kleid": {
+   "Crawl_Enter": {
+    "bilder": 18,
+    "rot": 3,
+    "max_bildpunkte": 76,
+    "gegenprobe_rot": 18
+   },
+   "Crawl_Exit": {
+    "bilder": 18,
+    "rot": 4,
+    "max_bildpunkte": 78,
+    "gegenprobe_rot": 18
+   },
+   "Crawl_Fwd_Loop": {
+    "bilder": 18,
+    "rot": 7,
+    "max_bildpunkte": 144,
+    "gegenprobe_rot": 18
+   },
+   "Crawl_Idle_Loop": {
+    "bilder": 18,
+    "rot": 9,
+    "max_bildpunkte": 76,
+    "gegenprobe_rot": 18
+   },
+   "Crouch_Fwd_Loop": {
+    "bilder": 18,
+    "rot": 9,
+    "max_bildpunkte": 263,
+    "gegenprobe_rot": 18
+   },
+   "Crouch_Idle_Loop": {
+    "bilder": 18,
+    "rot": 9,
+    "max_bildpunkte": 275,
+    "gegenprobe_rot": 18
+   },
+   "GroundSit_Enter": {
+    "bilder": 18,
+    "rot": 7,
+    "max_bildpunkte": 497,
+    "gegenprobe_rot": 18
+   },
+   "GroundSit_Exit": {
+    "bilder": 18,
+    "rot": 7,
+    "max_bildpunkte": 583,
+    "gegenprobe_rot": 18
+   },
+   "GroundSit_Idle_Loop": {
+    "bilder": 18,
+    "rot": 12,
+    "max_bildpunkte": 495,
+    "gegenprobe_rot": 18
+   },
+   "Idle_LookAround_Loop": {
+    "bilder": 18,
+    "rot": 0,
+    "max_bildpunkte": 0,
+    "gegenprobe_rot": 18
+   },
+   "Idle_Loop": {
+    "bilder": 18,
+    "rot": 0,
+    "max_bildpunkte": 0,
+    "gegenprobe_rot": 18
+   },
+   "Idle_Talking_Loop": {
+    "bilder": 18,
+    "rot": 0,
+    "max_bildpunkte": 0,
+    "gegenprobe_rot": 18
+   },
+   "Jog_Fwd_Loop": {
+    "bilder": 18,
+    "rot": 0,
+    "max_bildpunkte": 0,
+    "gegenprobe_rot": 18
+   },
+   "Jump_Land": {
+    "bilder": 18,
+    "rot": 0,
+    "max_bildpunkte": 0,
+    "gegenprobe_rot": 18
+   },
+   "Jump_Loop": {
+    "bilder": 18,
+    "rot": 0,
+    "max_bildpunkte": 0,
+    "gegenprobe_rot": 18
+   },
+   "Jump_Start": {
+    "bilder": 18,
+    "rot": 3,
+    "max_bildpunkte": 205,
+    "gegenprobe_rot": 18
+   },
+   "Sitting_Enter": {
+    "bilder": 18,
+    "rot": 6,
+    "max_bildpunkte": 283,
+    "gegenprobe_rot": 18
+   },
+   "Sitting_Exit": {
+    "bilder": 18,
+    "rot": 5,
+    "max_bildpunkte": 283,
+    "gegenprobe_rot": 18
+   },
+   "Sitting_Idle_Loop": {
+    "bilder": 18,
+    "rot": 9,
+    "max_bildpunkte": 286,
+    "gegenprobe_rot": 18
+   },
+   "Sitting_Talking_Loop": {
+    "bilder": 18,
+    "rot": 9,
+    "max_bildpunkte": 288,
+    "gegenprobe_rot": 18
+   },
+   "Sprint_Loop": {
+    "bilder": 18,
+    "rot": 0,
+    "max_bildpunkte": 0,
+    "gegenprobe_rot": 18
+   },
+   "Walk_Loop": {
+    "bilder": 18,
+    "rot": 0,
+    "max_bildpunkte": 0,
+    "gegenprobe_rot": 18
+   }
+  }
+ },
+ "rot": 205,
+ "bilder": 792,
+ "gegenprobe_rot": 792,
+ "gegenprobe_blind": [],
+ "rot_liste": [
+  {
+   "bild": "rock_frau_bluse_rock_Idle_LookAround_Loop_mitte_b000",
+   "text": "Hand liegt im Rock am Bein statt darauf: 97 Bildpunkte (Grenze 2), um y 412 x 393",
+   "pruefbild": "001_Hand_durch_Stoff_rock_frau_bluse_rock_Idle_LookAround_Loop_mitte_b000.png"
+  },
+  {
+   "bild": "rock_frau_bluse_rock_Idle_LookAround_Loop_mitte_b040",
+   "text": "Hand liegt im Rock am Bein statt darauf: 136 Bildpunkte (Grenze 2), um y 424 x 358",
+   "pruefbild": "002_Hand_durch_Stoff_rock_frau_bluse_rock_Idle_LookAround_Loop_mitte_b040.png"
+  },
+  {
+   "bild": "rock_frau_bluse_rock_Idle_LookAround_Loop_mitte_b320",
+   "text": "Hand liegt im Rock am Bein statt darauf: 98 Bildpunkte (Grenze 2), um y 394 x 388",
+   "pruefbild": "003_Hand_durch_Stoff_rock_frau_bluse_rock_Idle_LookAround_Loop_mitte_b320.png"
+  },
+  {
+   "bild": "rock_frau_bluse_rock_Idle_LookAround_Loop_mitte_b090",
+   "text": "Hand liegt im Rock am Bein statt darauf: 133 Bildpunkte (Grenze 2), um y 425 x 287",
+   "pruefbild": "004_Hand_durch_Stoff_rock_frau_bluse_rock_Idle_LookAround_Loop_mitte_b090.png"
+  },
+  {
+   "bild": "rock_frau_bluse_rock_Idle_LookAround_Loop_mitte_b270",
+   "text": "Hand liegt im Rock am Bein statt darauf: 168 Bildpunkte (Grenze 2), um y 382 x 347",
+   "pruefbild": "005_Hand_durch_Stoff_rock_frau_bluse_rock_Idle_LookAround_Loop_mitte_b270.png"
+  },
+  {
+   "bild": "rock_frau_bluse_rock_Idle_LookAround_Loop_mitte_b180",
+   "text": "Hand liegt im Rock am Bein statt darauf: 81 Bildpunkte (Grenze 2), um y 396 x 252",
+   "pruefbild": "006_Hand_durch_Stoff_rock_frau_bluse_rock_Idle_LookAround_Loop_mitte_b180.png"
+  },
+  {
+   "bild": "rock_frau_bluse_rock_Walk_Loop_anfang_b040",
+   "text": "Stoff laeuft quer durch das Bein (Bein ober- und unterhalb sichtbar): 3 Bildpunkte (Grenze 2), um y 472 x 364",
+   "pruefbild": "007_Stoff_durch_Bein_rock_frau_bluse_rock_Walk_Loop_anfang_b040.png"
+  },
+  {
+   "bild": "rock_frau_bluse_rock_Walk_Loop_mitte_b320",
+   "text": "Stoff laeuft quer durch das Bein (Bein ober- und unterhalb sichtbar): 5 Bildpunkte (Grenze 2), um y 471 x 277",
+   "pruefbild": "008_Stoff_durch_Bein_rock_frau_bluse_rock_Walk_Loop_mitte_b320.png"
+  },
+  {
+   "bild": "rock_frau_bluse_rock_Walk_Loop_ende_b040",
+   "text": "Stoff laeuft quer durch das Bein (Bein ober- und unterhalb sichtbar): 2 Bildpunkte (Grenze 2), um y 473 x 364",
+   "pruefbild": "009_Stoff_durch_Bein_rock_frau_bluse_rock_Walk_Loop_ende_b040.png"
+  },
+  {
+   "bild": "rock_frau_bluse_rock_Jog_Fwd_Loop_anfang_b320",
+   "text": "Stoff laeuft quer durch das Bein (Bein ober- und unterhalb sichtbar): 45 Bildpunkte (Grenze 2), um y 425 x 203",
+   "pruefbild": "010_Stoff_durch_Bein_rock_frau_bluse_rock_Jog_Fwd_Loop_anfang_b320.png"
+  },
+  {
+   "bild": "rock_frau_bluse_rock_Jog_Fwd_Loop_mitte_b040",
+   "text": "Stoff laeuft quer durch das Bein (Bein ober- und unterhalb sichtbar): 57 Bildpunkte (Grenze 2), um y 428 x 436",
+   "pruefbild": "011_Stoff_durch_Bein_rock_frau_bluse_rock_Jog_Fwd_Loop_mitte_b040.png"
+  },
+  {
+   "bild": "rock_frau_bluse_rock_Jog_Fwd_Loop_ende_b320",
+   "text": "Stoff laeuft quer durch das Bein (Bein ober- und unterhalb sichtbar): 44 Bildpunkte (Grenze 2), um y 425 x 203",
+   "pruefbild": "012_Stoff_durch_Bein_rock_frau_bluse_rock_Jog_Fwd_Loop_ende_b320.png"
+  },
+  {
+   "bild": "rock_frau_bluse_rock_Sprint_Loop_anfang_b320",
+   "text": "Stoff laeuft quer durch das Bein (Bein ober- und unterhalb sichtbar): 9 Bildpunkte (Grenze 2), um y 455 x 230",
+   "pruefbild": "013_Stoff_durch_Bein_rock_frau_bluse_rock_Sprint_Loop_anfang_b320.png"
+  },
+  {
+   "bild": "rock_frau_bluse_rock_Sprint_Loop_mitte_b040",
+   "text": "Stoff laeuft quer durch das Bein (Bein ober- und unterhalb sichtbar): 21 Bildpunkte (Grenze 2), um y 439 x 401",
+   "pruefbild": "014_Stoff_durch_Bein_rock_frau_bluse_rock_Sprint_Loop_mitte_b040.png"
+  },
+  {
+   "bild": "rock_frau_bluse_rock_Sprint_Loop_ende_b320",
+   "text": "Stoff laeuft quer durch das Bein (Bein ober- und unterhalb sichtbar): 10 Bildpunkte (Grenze 2), um y 453 x 230",
+   "pruefbild": "015_Stoff_durch_Bein_rock_frau_bluse_rock_Sprint_Loop_ende_b320.png"
+  },
+  {
+   "bild": "rock_frau_bluse_rock_Crouch_Idle_Loop_anfang_b000",
+   "text": "Bein-Haut an der Schnittkante sichtbar (273 Bildpunkte, Grenze 2), um y 446 x 365",
+   "pruefbild": "016_Schnittkante_sichtbar_rock_frau_bluse_rock_Crouch_Idle_Loop_anfang_b000.png"
+  },
+  {
+   "bild": "rock_frau_bluse_rock_Crouch_Idle_Loop_anfang_b040",
+   "text": "Bein-Haut an der Schnittkante sichtbar (230 Bildpunkte, Grenze 2), um y 507 x 313",
+   "pruefbild": "017_Schnittkante_sichtbar_rock_frau_bluse_rock_Crouch_Idle_Loop_anfang_b040.png"
+  },
+  {
+   "bild": "rock_frau_bluse_rock_Crouch_Idle_Loop_anfang_b320",
+   "text": "Bein-Haut an der Schnittkante sichtbar (52 Bildpunkte, Grenze 2), um y 470 x 353",
+   "pruefbild": "018_Schnittkante_sichtbar_rock_frau_bluse_rock_Crouch_Idle_Loop_anfang_b320.png"
+  },
+  {
+   "bild": "rock_frau_bluse_rock_Crouch_Idle_Loop_anfang_b090",
+   "text": "Stoff laeuft quer durch das Bein (Bein ober- und unterhalb sichtbar): 3 Bildpunkte (Grenze 2), um y 524 x 299",
+   "pruefbild": "019_Stoff_durch_Bein_rock_frau_bluse_rock_Crouch_Idle_Loop_anfang_b090.png"
+  },
+  {
+   "bild": "rock_frau_bluse_rock_Crouch_Idle_Loop_anfang_b270",
+   "text": "Stoff laeuft quer durch das Bein (Bein ober- und unterhalb sichtbar): 60 Bildpunkte (Grenze 2), um y 490 x 350",
+   "pruefbild": "020_Stoff_durch_Bein_rock_frau_bluse_rock_Crouch_Idle_Loop_anfang_b270.png"
+  },
+  {
+   "bild": "rock_frau_bluse_rock_Crouch_Idle_Loop_mitte_b000",
+   "text": "Bein-Haut an der Schnittkante sichtbar (293 Bildpunkte, Grenze 2), um y 444 x 369",
+   "pruefbild": "021_Schnittkante_sichtbar_rock_frau_bluse_rock_Crouch_Idle_Loop_mitte_b000.png"
+  },
+  {
+   "bild": "rock_frau_bluse_rock_Crouch_Idle_Loop_mitte_b040",
+   "text": "Bein-Haut an der Schnittkante sichtbar (224 Bildpunkte, Grenze 2), um y 498 x 311",
+   "pruefbild": "022_Schnittkante_sichtbar_rock_frau_bluse_rock_Crouch_Idle_Loop_mitte_b040.png"
+  },
+  {
+   "bild": "rock_frau_bluse_rock_Crouch_Idle_Loop_mitte_b320",
+   "text": "Bein-Haut an der Schnittkante sichtbar (80 Bildpunkte, Grenze 2), um y 464 x 355",
+   "pruefbild": "023_Schnittkante_sichtbar_rock_frau_bluse_rock_Crouch_Idle_Loop_mitte_b320.png"
+  },
+  {
+   "bild": "rock_frau_bluse_rock_Crouch_Idle_Loop_mitte_b270",
+   "text": "Stoff laeuft quer durch das Bein (Bein ober- und unterhalb sichtbar): 47 Bildpunkte (Grenze 2), um y 476 x 351",
+   "pruefbild": "024_Stoff_durch_Bein_rock_frau_bluse_rock_Crouch_Idle_Loop_mitte_b270.png"
+  },
+  {
+   "bild": "rock_frau_bluse_rock_Crouch_Idle_Loop_ende_b000",
+   "text": "Bein-Haut an der Schnittkante sichtbar (272 Bildpunkte, Grenze 2), um y 446 x 365",
+   "pruefbild": "025_Schnittkante_sichtbar_rock_frau_bluse_rock_Crouch_Idle_Loop_ende_b000.png"
+  },
+  {
+   "bild": "rock_frau_bluse_rock_Crouch_Idle_Loop_ende_b040",
+   "text": "Bein-Haut an der Schnittkante sichtbar (229 Bildpunkte, Grenze 2), um y 507 x 313",
+   "pruefbild": "026_Schnittkante_sichtbar_rock_frau_bluse_rock_Crouch_Idle_Loop_ende_b040.png"
+  },
+  {
+   "bild": "rock_frau_bluse_rock_Crouch_Idle_Loop_ende_b320",
+   "text": "Bein-Haut an der Schnittkante sichtbar (50 Bildpunkte, Grenze 2), um y 471 x 353",
+   "pruefbild": "027_Schnittkante_sichtbar_rock_frau_bluse_rock_Crouch_Idle_Loop_ende_b320.png"
+  },
+  {
+   "bild": "rock_frau_bluse_rock_Crouch_Idle_Loop_ende_b090",
+   "text": "Stoff laeuft quer durch das Bein (Bein ober- und unterhalb sichtbar): 3 Bildpunkte (Grenze 2), um y 524 x 299",
+   "pruefbild": "028_Stoff_durch_Bein_rock_frau_bluse_rock_Crouch_Idle_Loop_ende_b090.png"
+  },
+  {
+   "bild": "rock_frau_bluse_rock_Crouch_Idle_Loop_ende_b270",
+   "text": "Stoff laeuft quer durch das Bein (Bein ober- und unterhalb sichtbar): 59 Bildpunkte (Grenze 2), um y 490 x 350",
+   "pruefbild": "029_Stoff_durch_Bein_rock_frau_bluse_rock_Crouch_Idle_Loop_ende_b270.png"
+  },
+  {
+   "bild": "rock_frau_bluse_rock_Crouch_Fwd_Loop_anfang_b000",
+   "text": "Bein-Haut an der Schnittkante sichtbar (274 Bildpunkte, Grenze 2), um y 444 x 365",
+   "pruefbild": "030_Schnittkante_sichtbar_rock_frau_bluse_rock_Crouch_Fwd_Loop_anfang_b000.png"
+  },
+  {
+   "bild": "rock_frau_bluse_rock_Crouch_Fwd_Loop_anfang_b040",
+   "text": "Bein-Haut an der Schnittkante sichtbar (227 Bildpunkte, Grenze 2), um y 504 x 313",
+   "pruefbild": "031_Schnittkante_sichtbar_rock_frau_bluse_rock_Crouch_Fwd_Loop_anfang_b040.png"
+  },
+  {
+   "bild": "rock_frau_bluse_rock_Crouch_Fwd_Loop_anfang_b320",
+   "text": "Bein-Haut an der Schnittkante sichtbar (55 Bildpunkte, Grenze 2), um y 468 x 352",
+   "pruefbild": "032_Schnittkante_sichtbar_rock_frau_bluse_rock_Crouch_Fwd_Loop_anfang_b320.png"
+  },
+  {
+   "bild": "rock_frau_bluse_rock_Crouch_Fwd_Loop_anfang_b090",
+   "text": "Stoff laeuft quer durch das Bein (Bein ober- und unterhalb sichtbar): 7 Bildpunkte (Grenze 2), um y 523 x 300",
+   "pruefbild": "033_Stoff_durch_Bein_rock_frau_bluse_rock_Crouch_Fwd_Loop_anfang_b090.png"
+  },
+  {
+   "bild": "rock_frau_bluse_rock_Crouch_Fwd_Loop_anfang_b270",
+   "text": "Stoff laeuft quer durch das Bein (Bein ober- und unterhalb sichtbar): 73 Bildpunkte (Grenze 2), um y 489 x 350",
+   "pruefbild": "034_Stoff_durch_Bein_rock_frau_bluse_rock_Crouch_Fwd_Loop_anfang_b270.png"
+  },
+  {
+   "bild": "rock_frau_bluse_rock_Crouch_Fwd_Loop_mitte_b000",
+   "text": "Bein-Haut an der Schnittkante sichtbar (298 Bildpunkte, Grenze 2), um y 437 x 270",
+   "pruefbild": "035_Schnittkante_sichtbar_rock_frau_bluse_rock_Crouch_Fwd_Loop_mitte_b000.png"
+  },
+  {
+   "bild": "rock_frau_bluse_rock_Crouch_Fwd_Loop_mitte_b000",
+   "text": "Hand liegt im Rock am Bein statt darauf: 138 Bildpunkte (Grenze 2), um y 519 x 408",
+   "pruefbild": "036_Hand_durch_Stoff_rock_frau_bluse_rock_Crouch_Fwd_Loop_mitte_b000.png"
+  },
+  {
+   "bild": "rock_frau_bluse_rock_Crouch_Fwd_Loop_mitte_b040",
+   "text": "Bein-Haut an der Schnittkante sichtbar (31 Bildpunkte, Grenze 2), um y 471 x 295",
+   "pruefbild": "037_Schnittkante_sichtbar_rock_frau_bluse_rock_Crouch_Fwd_Loop_mitte_b040.png"
+  },
+  {
+   "bild": "rock_frau_bluse_rock_Crouch_Fwd_Loop_mitte_b040",
+   "text": "Hand liegt im Rock am Bein statt darauf: 114 Bildpunkte (Grenze 2), um y 544 x 416",
+   "pruefbild": "038_Hand_durch_Stoff_rock_frau_bluse_rock_Crouch_Fwd_Loop_mitte_b040.png"
+  },
+  {
+   "bild": "rock_frau_bluse_rock_Crouch_Fwd_Loop_mitte_b320",
+   "text": "Bein-Haut an der Schnittkante sichtbar (231 Bildpunkte, Grenze 2), um y 519 x 340",
+   "pruefbild": "039_Schnittkante_sichtbar_rock_frau_bluse_rock_Crouch_Fwd_Loop_mitte_b320.png"
+  },
+  {
+   "bild": "rock_frau_bluse_rock_Crouch_Fwd_Loop_mitte_b320",
+   "text": "Hand liegt im Rock am Bein statt darauf: 43 Bildpunkte (Grenze 2), um y 484 x 366",
+   "pruefbild": "040_Hand_durch_Stoff_rock_frau_bluse_rock_Crouch_Fwd_Loop_mitte_b320.png"
+  },
+  {
+   "bild": "rock_frau_bluse_rock_Crouch_Fwd_Loop_mitte_b090",
+   "text": "Hand liegt im Rock am Bein statt darauf: 12 Bildpunkte (Grenze 2), um y 601 x 352",
+   "pruefbild": "041_Hand_durch_Stoff_rock_frau_bluse_rock_Crouch_Fwd_Loop_mitte_b090.png"
+  },
+  {
+   "bild": "rock_frau_bluse_rock_Crouch_Fwd_Loop_mitte_b270",
+   "text": "Hand liegt im Rock am Bein statt darauf: 7 Bildpunkte (Grenze 2), um y 503 x 269",
+   "pruefbild": "042_Hand_durch_Stoff_rock_frau_bluse_rock_Crouch_Fwd_Loop_mitte_b270.png"
+  },
+  {
+   "bild": "rock_frau_bluse_rock_Crouch_Fwd_Loop_mitte_b180",
+   "text": "Hand liegt im Rock am Bein statt darauf: 98 Bildpunkte (Grenze 2), um y 542 x 228",
+   "pruefbild": "043_Hand_durch_Stoff_rock_frau_bluse_rock_Crouch_Fwd_Loop_mitte_b180.png"
+  },
+  {
+   "bild": "rock_frau_bluse_rock_Crouch_Fwd_Loop_ende_b000",
+   "text": "Bein-Haut an der Schnittkante sichtbar (274 Bildpunkte, Grenze 2), um y 445 x 365",
+   "pruefbild": "044_Schnittkante_sichtbar_rock_frau_bluse_rock_Crouch_Fwd_Loop_ende_b000.png"
+  },
+  {
+   "bild": "rock_frau_bluse_rock_Crouch_Fwd_Loop_ende_b040",
+   "text": "Bein-Haut an der Schnittkante sichtbar (225 Bildpunkte, Grenze 2), um y 505 x 313",
+   "pruefbild": "045_Schnittkante_sichtbar_rock_frau_bluse_rock_Crouch_Fwd_Loop_ende_b040.png"
+  },
+  {
+   "bild": "rock_frau_bluse_rock_Crouch_Fwd_Loop_ende_b320",
+   "text": "Bein-Haut an der Schnittkante sichtbar (55 Bildpunkte, Grenze 2), um y 469 x 352",
+   "pruefbild": "046_Schnittkante_sichtbar_rock_frau_bluse_rock_Crouch_Fwd_Loop_ende_b320.png"
+  },
+  {
+   "bild": "rock_frau_bluse_rock_Crouch_Fwd_Loop_ende_b090",
+   "text": "Stoff laeuft quer durch das Bein (Bein ober- und unterhalb sichtbar): 7 Bildpunkte (Grenze 2), um y 524 x 300",
+   "pruefbild": "047_Stoff_durch_Bein_rock_frau_bluse_rock_Crouch_Fwd_Loop_ende_b090.png"
+  },
+  {
+   "bild": "rock_frau_bluse_rock_Crouch_Fwd_Loop_ende_b270",
+   "text": "Stoff laeuft quer durch das Bein (Bein ober- und unterhalb sichtbar): 72 Bildpunkte (Grenze 2), um y 490 x 350",
+   "pruefbild": "048_Stoff_durch_Bein_rock_frau_bluse_rock_Crouch_Fwd_Loop_ende_b270.png"
+  },
+  {
+   "bild": "rock_frau_bluse_rock_Jump_Start_anfang_b000",
+   "text": "Bein-Haut an der Schnittkante sichtbar (72 Bildpunkte, Grenze 2), um y 476 x 340",
+   "pruefbild": "049_Schnittkante_sichtbar_rock_frau_bluse_rock_Jump_Start_anfang_b000.png"
+  },
+  {
+   "bild": "rock_frau_bluse_rock_Jump_Start_anfang_b000",
+   "text": "Stoff laeuft quer durch das Bein (Bein ober- und unterhalb sichtbar): 123 Bildpunkte (Grenze 2), um y 526 x 232",
+   "pruefbild": "050_Stoff_durch_Bein_rock_frau_bluse_rock_Jump_Start_anfang_b000.png"
+  },
+  {
+   "bild": "rock_frau_bluse_rock_Jump_Start_anfang_b040",
+   "text": "Bein-Haut an der Schnittkante sichtbar (231 Bildpunkte, Grenze 2), um y 478 x 278",
+   "pruefbild": "051_Schnittkante_sichtbar_rock_frau_bluse_rock_Jump_Start_anfang_b040.png"
+  },
+  {
+   "bild": "rock_frau_bluse_rock_Jump_Start_anfang_b040",
+   "text": "Stoff laeuft quer durch das Bein (Bein ober- und unterhalb sichtbar): 12 Bildpunkte (Grenze 2), um y 505 x 269",
+   "pruefbild": "052_Stoff_durch_Bein_rock_frau_bluse_rock_Jump_Start_anfang_b040.png"
+  },
+  {
+   "bild": "rock_frau_bluse_rock_Jump_Start_anfang_b320",
+   "text": "Bein-Haut an der Schnittkante sichtbar (74 Bildpunkte, Grenze 2), um y 483 x 365",
+   "pruefbild": "053_Schnittkante_sichtbar_rock_frau_bluse_rock_Jump_Start_anfang_b320.png"
+  },
+  {
+   "bild": "rock_frau_bluse_rock_Jump_Start_anfang_b320",
+   "text": "Stoff laeuft quer durch das Bein (Bein ober- und unterhalb sichtbar): 36 Bildpunkte (Grenze 2), um y 553 x 219",
+   "pruefbild": "054_Stoff_durch_Bein_rock_frau_bluse_rock_Jump_Start_anfang_b320.png"
+  },
+  {
+   "bild": "rock_frau_bluse_rock_Jump_Start_anfang_b180",
+   "text": "Hand liegt im Rock am Bein statt darauf: 10 Bildpunkte (Grenze 2), um y 469 x 243",
+   "pruefbild": "055_Hand_durch_Stoff_rock_frau_bluse_rock_Jump_Start_anfang_b180.png"
+  },
+  {
+   "bild": "rock_frau_bluse_rock_Jump_Start_mitte_b000",
+   "text": "Bein-Haut an der Schnittkante sichtbar (6 Bildpunkte, Grenze 2), um y 427 x 384",
+   "pruefbild": "056_Schnittkante_sichtbar_rock_frau_bluse_rock_Jump_Start_mitte_b000.png"
+  },
+  {
+   "bild": "rock_frau_bluse_rock_Jump_Start_mitte_b000",
+   "text": "Stoff laeuft quer durch das Bein (Bein ober- und unterhalb sichtbar): 96 Bildpunkte (Grenze 2), um y 452 x 387",
+   "pruefbild": "057_Stoff_durch_Bein_rock_frau_bluse_rock_Jump_Start_mitte_b000.png"
+  },
+  {
+   "bild": "rock_frau_bluse_rock_Sitting_Enter_mitte_b000",
+   "text": "Bein-Haut an der Schnittkante sichtbar (98 Bildpunkte, Grenze 2), um y 446 x 327",
+   "pruefbild": "058_Schnittkante_sichtbar_rock_frau_bluse_rock_Sitting_Enter_mitte_b000.png"
+  },
+  {
+   "bild": "rock_frau_bluse_rock_Sitting_Enter_mitte_b000",
+   "text": "Hand liegt im Rock am Bein statt darauf: 447 Bildpunkte (Grenze 2), um y 422 x 281",
+   "pruefbild": "059_Hand_durch_Stoff_rock_frau_bluse_rock_Sitting_Enter_mitte_b000.png"
+  },
+  {
+   "bild": "rock_frau_bluse_rock_Sitting_Enter_mitte_b040",
+   "text": "Bein-Haut an der Schnittkante sichtbar (131 Bildpunkte, Grenze 2), um y 448 x 295",
+   "pruefbild": "060_Schnittkante_sichtbar_rock_frau_bluse_rock_Sitting_Enter_mitte_b040.png"
+  },
+  {
+   "bild": "rock_frau_bluse_rock_Sitting_Enter_mitte_b040",
+   "text": "Hand liegt im Rock am Bein statt darauf: 354 Bildpunkte (Grenze 2), um y 426 x 345",
+   "pruefbild": "061_Hand_durch_Stoff_rock_frau_bluse_rock_Sitting_Enter_mitte_b040.png"
+  },
+  {
+   "bild": "rock_frau_bluse_rock_Sitting_Enter_mitte_b320",
+   "text": "Bein-Haut an der Schnittkante sichtbar (75 Bildpunkte, Grenze 2), um y 444 x 354",
+   "pruefbild": "062_Schnittkante_sichtbar_rock_frau_bluse_rock_Sitting_Enter_mitte_b320.png"
+  },
+  {
+   "bild": "rock_frau_bluse_rock_Sitting_Enter_mitte_b320",
+   "text": "Hand liegt im Rock am Bein statt darauf: 451 Bildpunkte (Grenze 2), um y 432 x 303",
+   "pruefbild": "063_Hand_durch_Stoff_rock_frau_bluse_rock_Sitting_Enter_mitte_b320.png"
+  },
+  {
+   "bild": "rock_frau_bluse_rock_Sitting_Enter_mitte_b090",
+   "text": "Hand liegt im Rock am Bein statt darauf: 290 Bildpunkte (Grenze 2), um y 434 x 294",
+   "pruefbild": "064_Hand_durch_Stoff_rock_frau_bluse_rock_Sitting_Enter_mitte_b090.png"
+  },
+  {
+   "bild": "rock_frau_bluse_rock_Sitting_Enter_mitte_b270",
+   "text": "Hand liegt im Rock am Bein statt darauf: 484 Bildpunkte (Grenze 2), um y 433 x 347",
+   "pruefbild": "065_Hand_durch_Stoff_rock_frau_bluse_rock_Sitting_Enter_mitte_b270.png"
+  },
+  {
+   "bild": "rock_frau_bluse_rock_Sitting_Enter_mitte_b180",
+   "text": "Hand liegt im Rock am Bein statt darauf: 125 Bildpunkte (Grenze 2), um y 418 x 278",
+   "pruefbild": "066_Hand_durch_Stoff_rock_frau_bluse_rock_Sitting_Enter_mitte_b180.png"
+  },
+  {
+   "bild": "rock_frau_bluse_rock_Sitting_Enter_ende_b000",
+   "text": "Bein-Haut an der Schnittkante sichtbar (184 Bildpunkte, Grenze 2), um y 444 x 301",
+   "pruefbild": "067_Schnittkante_sichtbar_rock_frau_bluse_rock_Sitting_Enter_ende_b000.png"
+  },
+  {
+   "bild": "rock_frau_bluse_rock_Sitting_Enter_ende_b000",
+   "text": "Hand liegt im Rock am Bein statt darauf: 78 Bildpunkte (Grenze 2), um y 417 x 267",
+   "pruefbild": "068_Hand_durch_Stoff_rock_frau_bluse_rock_Sitting_Enter_ende_b000.png"
+  },
+  {
+   "bild": "rock_frau_bluse_rock_Sitting_Enter_ende_b040",
+   "text": "Bein-Haut an der Schnittkante sichtbar (287 Bildpunkte, Grenze 2), um y 449 x 317",
+   "pruefbild": "069_Schnittkante_sichtbar_rock_frau_bluse_rock_Sitting_Enter_ende_b040.png"
+  },
+  {
+   "bild": "rock_frau_bluse_rock_Sitting_Enter_ende_b040",
+   "text": "Hand liegt im Rock am Bein statt darauf: 124 Bildpunkte (Grenze 2), um y 435 x 387",
+   "pruefbild": "070_Hand_durch_Stoff_rock_frau_bluse_rock_Sitting_Enter_ende_b040.png"
+  },
+  {
+   "bild": "rock_frau_bluse_rock_Sitting_Enter_ende_b320",
+   "text": "Bein-Haut an der Schnittkante sichtbar (223 Bildpunkte, Grenze 2), um y 441 x 330",
+   "pruefbild": "071_Schnittkante_sichtbar_rock_frau_bluse_rock_Sitting_Enter_ende_b320.png"
+  },
+  {
+   "bild": "rock_frau_bluse_rock_Sitting_Enter_ende_b320",
+   "text": "Hand liegt im Rock am Bein statt darauf: 206 Bildpunkte (Grenze 2), um y 432 x 265",
+   "pruefbild": "072_Hand_durch_Stoff_rock_frau_bluse_rock_Sitting_Enter_ende_b320.png"
+  },
+  {
+   "bild": "rock_frau_bluse_rock_Sitting_Enter_ende_b090",
+   "text": "Hand liegt im Rock am Bein statt darauf: 252 Bildpunkte (Grenze 2), um y 452 x 337",
+   "pruefbild": "073_Hand_durch_Stoff_rock_frau_bluse_rock_Sitting_Enter_ende_b090.png"
+  },
+  {
+   "bild": "rock_frau_bluse_rock_Sitting_Enter_ende_b270",
+   "text": "Hand liegt im Rock am Bein statt darauf: 341 Bildpunkte (Grenze 2), um y 446 x 305",
+   "pruefbild": "074_Hand_durch_Stoff_rock_frau_bluse_rock_Sitting_Enter_ende_b270.png"
+  },
+  {
+   "bild": "rock_frau_bluse_rock_Sitting_Enter_ende_b180",
+   "text": "Stoff laeuft quer durch das Bein (Bein ober- und unterhalb sichtbar): 29 Bildpunkte (Grenze 2), um y 498 x 382",
+   "pruefbild": "075_Stoff_durch_Bein_rock_frau_bluse_rock_Sitting_Enter_ende_b180.png"
+  },
+  {
+   "bild": "rock_frau_bluse_rock_Sitting_Idle_Loop_anfang_b000",
+   "text": "Bein-Haut an der Schnittkante sichtbar (180 Bildpunkte, Grenze 2), um y 445 x 300",
+   "pruefbild": "076_Schnittkante_sichtbar_rock_frau_bluse_rock_Sitting_Idle_Loop_anfang_b000.png"
+  },
+  {
+   "bild": "rock_frau_bluse_rock_Sitting_Idle_Loop_anfang_b000",
+   "text": "Hand liegt im Rock am Bein statt darauf: 82 Bildpunkte (Grenze 2), um y 418 x 267",
+   "pruefbild": "077_Hand_durch_Stoff_rock_frau_bluse_rock_Sitting_Idle_Loop_anfang_b000.png"
+  },
+  {
+   "bild": "rock_frau_bluse_rock_Sitting_Idle_Loop_anfang_b040",
+   "text": "Bein-Haut an der Schnittkante sichtbar (290 Bildpunkte, Grenze 2), um y 450 x 317",
+   "pruefbild": "078_Schnittkante_sichtbar_rock_frau_bluse_rock_Sitting_Idle_Loop_anfang_b040.png"
+  },
+  {
+   "bild": "rock_frau_bluse_rock_Sitting_Idle_Loop_anfang_b040",
+   "text": "Hand liegt im Rock am Bein statt darauf: 125 Bildpunkte (Grenze 2), um y 436 x 386",
+   "pruefbild": "079_Hand_durch_Stoff_rock_frau_bluse_rock_Sitting_Idle_Loop_anfang_b040.png"
+  },
+  {
+   "bild": "rock_frau_bluse_rock_Sitting_Idle_Loop_anfang_b320",
+   "text": "Bein-Haut an der Schnittkante sichtbar (219 Bildpunkte, Grenze 2), um y 442 x 330",
+   "pruefbild": "080_Schnittkante_sichtbar_rock_frau_bluse_rock_Sitting_Idle_Loop_anfang_b320.png"
+  },
+  {
+   "bild": "rock_frau_bluse_rock_Sitting_Idle_Loop_anfang_b320",
+   "text": "Hand liegt im Rock am Bein statt darauf: 211 Bildpunkte (Grenze 2), um y 433 x 264",
+   "pruefbild": "081_Hand_durch_Stoff_rock_frau_bluse_rock_Sitting_Idle_Loop_anfang_b320.png"
+  },
+  {
+   "bild": "rock_frau_bluse_rock_Sitting_Idle_Loop_anfang_b090",
+   "text": "Hand liegt im Rock am Bein statt darauf: 254 Bildpunkte (Grenze 2), um y 453 x 336",
+   "pruefbild": "082_Hand_durch_Stoff_rock_frau_bluse_rock_Sitting_Idle_Loop_anfang_b090.png"
+  },
+  {
+   "bild": "rock_frau_bluse_rock_Sitting_Idle_Loop_anfang_b270",
+   "text": "Hand liegt im Rock am Bein statt darauf: 341 Bildpunkte (Grenze 2), um y 448 x 304",
+   "pruefbild": "083_Hand_durch_Stoff_rock_frau_bluse_rock_Sitting_Idle_Loop_anfang_b270.png"
+  },
+  {
+   "bild": "rock_frau_bluse_rock_Sitting_Idle_Loop_anfang_b180",
+   "text": "Stoff laeuft quer durch das Bein (Bein ober- und unterhalb sichtbar): 14 Bildpunkte (Grenze 2), um y 499 x 255",
+   "pruefbild": "084_Stoff_durch_Bein_rock_frau_bluse_rock_Sitting_Idle_Loop_anfang_b180.png"
+  },
+  {
+   "bild": "rock_frau_bluse_rock_Sitting_Idle_Loop_mitte_b000",
+   "text": "Bein-Haut an der Schnittkante sichtbar (185 Bildpunkte, Grenze 2), um y 446 x 301",
+   "pruefbild": "085_Schnittkante_sichtbar_rock_frau_bluse_rock_Sitting_Idle_Loop_mitte_b000.png"
+  },
+  {
+   "bild": "rock_frau_bluse_rock_Sitting_Idle_Loop_mitte_b000",
+   "text": "Hand liegt im Rock am Bein statt darauf: 96 Bildpunkte (Grenze 2), um y 418 x 268",
+   "pruefbild": "086_Hand_durch_Stoff_rock_frau_bluse_rock_Sitting_Idle_Loop_mitte_b000.png"
+  },
+  {
+   "bild": "rock_frau_bluse_rock_Sitting_Idle_Loop_mitte_b040",
+   "text": "Bein-Haut an der Schnittkante sichtbar (283 Bildpunkte, Grenze 2), um y 450 x 317",
+   "pruefbild": "087_Schnittkante_sichtbar_rock_frau_bluse_rock_Sitting_Idle_Loop_mitte_b040.png"
+  },
+  {
+   "bild": "rock_frau_bluse_rock_Sitting_Idle_Loop_mitte_b040",
+   "text": "Hand liegt im Rock am Bein statt darauf: 125 Bildpunkte (Grenze 2), um y 437 x 386",
+   "pruefbild": "088_Hand_durch_Stoff_rock_frau_bluse_rock_Sitting_Idle_Loop_mitte_b040.png"
+  },
+  {
+   "bild": "rock_frau_bluse_rock_Sitting_Idle_Loop_mitte_b320",
+   "text": "Bein-Haut an der Schnittkante sichtbar (222 Bildpunkte, Grenze 2), um y 442 x 330",
+   "pruefbild": "089_Schnittkante_sichtbar_rock_frau_bluse_rock_Sitting_Idle_Loop_mitte_b320.png"
+  },
+  {
+   "bild": "rock_frau_bluse_rock_Sitting_Idle_Loop_mitte_b320",
+   "text": "Hand liegt im Rock am Bein statt darauf: 214 Bildpunkte (Grenze 2), um y 434 x 264",
+   "pruefbild": "090_Hand_durch_Stoff_rock_frau_bluse_rock_Sitting_Idle_Loop_mitte_b320.png"
+  },
+  {
+   "bild": "rock_frau_bluse_rock_Sitting_Idle_Loop_mitte_b090",
+   "text": "Hand liegt im Rock am Bein statt darauf: 254 Bildpunkte (Grenze 2), um y 453 x 337",
+   "pruefbild": "091_Hand_durch_Stoff_rock_frau_bluse_rock_Sitting_Idle_Loop_mitte_b090.png"
+  },
+  {
+   "bild": "rock_frau_bluse_rock_Sitting_Idle_Loop_mitte_b270",
+   "text": "Hand liegt im Rock am Bein statt darauf: 344 Bildpunkte (Grenze 2), um y 448 x 304",
+   "pruefbild": "092_Hand_durch_Stoff_rock_frau_bluse_rock_Sitting_Idle_Loop_mitte_b270.png"
+  },
+  {
+   "bild": "rock_frau_bluse_rock_Sitting_Idle_Loop_ende_b000",
+   "text": "Bein-Haut an der Schnittkante sichtbar (187 Bildpunkte, Grenze 2), um y 444 x 300",
+   "pruefbild": "093_Schnittkante_sichtbar_rock_frau_bluse_rock_Sitting_Idle_Loop_ende_b000.png"
+  },
+  {
+   "bild": "rock_frau_bluse_rock_Sitting_Idle_Loop_ende_b000",
+   "text": "Hand liegt im Rock am Bein statt darauf: 81 Bildpunkte (Grenze 2), um y 417 x 267",
+   "pruefbild": "094_Hand_durch_Stoff_rock_frau_bluse_rock_Sitting_Idle_Loop_ende_b000.png"
+  },
+  {
+   "bild": "rock_frau_bluse_rock_Sitting_Idle_Loop_ende_b040",
+   "text": "Bein-Haut an der Schnittkante sichtbar (285 Bildpunkte, Grenze 2), um y 449 x 317",
+   "pruefbild": "095_Schnittkante_sichtbar_rock_frau_bluse_rock_Sitting_Idle_Loop_ende_b040.png"
+  },
+  {
+   "bild": "rock_frau_bluse_rock_Sitting_Idle_Loop_ende_b040",
+   "text": "Hand liegt im Rock am Bein statt darauf: 126 Bildpunkte (Grenze 2), um y 435 x 387",
+   "pruefbild": "096_Hand_durch_Stoff_rock_frau_bluse_rock_Sitting_Idle_Loop_ende_b040.png"
+  },
+  {
+   "bild": "rock_frau_bluse_rock_Sitting_Idle_Loop_ende_b320",
+   "text": "Bein-Haut an der Schnittkante sichtbar (224 Bildpunkte, Grenze 2), um y 441 x 330",
+   "pruefbild": "097_Schnittkante_sichtbar_rock_frau_bluse_rock_Sitting_Idle_Loop_ende_b320.png"
+  },
+  {
+   "bild": "rock_frau_bluse_rock_Sitting_Idle_Loop_ende_b320",
+   "text": "Hand liegt im Rock am Bein statt darauf: 216 Bildpunkte (Grenze 2), um y 432 x 264",
+   "pruefbild": "098_Hand_durch_Stoff_rock_frau_bluse_rock_Sitting_Idle_Loop_ende_b320.png"
+  },
+  {
+   "bild": "rock_frau_bluse_rock_Sitting_Idle_Loop_ende_b090",
+   "text": "Hand liegt im Rock am Bein statt darauf: 254 Bildpunkte (Grenze 2), um y 452 x 337",
+   "pruefbild": "099_Hand_durch_Stoff_rock_frau_bluse_rock_Sitting_Idle_Loop_ende_b090.png"
+  },
+  {
+   "bild": "rock_frau_bluse_rock_Sitting_Idle_Loop_ende_b270",
+   "text": "Hand liegt im Rock am Bein statt darauf: 341 Bildpunkte (Grenze 2), um y 446 x 305",
+   "pruefbild": "100_Hand_durch_Stoff_rock_frau_bluse_rock_Sitting_Idle_Loop_ende_b270.png"
+  },
+  {
+   "bild": "rock_frau_bluse_rock_Sitting_Idle_Loop_ende_b180",
+   "text": "Stoff laeuft quer durch das Bein (Bein ober- und unterhalb sichtbar): 15 Bildpunkte (Grenze 2), um y 497 x 383",
+   "pruefbild": "101_Stoff_durch_Bein_rock_frau_bluse_rock_Sitting_Idle_Loop_ende_b180.png"
+  },
+  {
+   "bild": "rock_frau_bluse_rock_Sitting_Talking_Loop_anfang_b000",
+   "text": "Bein-Haut an der Schnittkante sichtbar (362 Bildpunkte, Grenze 2), um y 432 x 301",
+   "pruefbild": "102_Schnittkante_sichtbar_rock_frau_bluse_rock_Sitting_Talking_Loop_anfang_b000.png"
+  },
+  {
+   "bild": "rock_frau_bluse_rock_Sitting_Talking_Loop_anfang_b040",
+   "text": "Bein-Haut an der Schnittkante sichtbar (314 Bildpunkte, Grenze 2), um y 450 x 317",
+   "pruefbild": "103_Schnittkante_sichtbar_rock_frau_bluse_rock_Sitting_Talking_Loop_anfang_b040.png"
+  },
+  {
+   "bild": "rock_frau_bluse_rock_Sitting_Talking_Loop_anfang_b320",
+   "text": "Bein-Haut an der Schnittkante sichtbar (225 Bildpunkte, Grenze 2), um y 443 x 330",
+   "pruefbild": "104_Schnittkante_sichtbar_rock_frau_bluse_rock_Sitting_Talking_Loop_anfang_b320.png"
+  },
+  {
+   "bild": "rock_frau_bluse_rock_Sitting_Talking_Loop_mitte_b000",
+   "text": "Bein-Haut an der Schnittkante sichtbar (404 Bildpunkte, Grenze 2), um y 429 x 290",
+   "pruefbild": "105_Schnittkante_sichtbar_rock_frau_bluse_rock_Sitting_Talking_Loop_mitte_b000.png"
+  },
+  {
+   "bild": "rock_frau_bluse_rock_Sitting_Talking_Loop_mitte_b040",
+   "text": "Bein-Haut an der Schnittkante sichtbar (294 Bildpunkte, Grenze 2), um y 446 x 309",
+   "pruefbild": "106_Schnittkante_sichtbar_rock_frau_bluse_rock_Sitting_Talking_Loop_mitte_b040.png"
+  },
+  {
+   "bild": "rock_frau_bluse_rock_Sitting_Talking_Loop_mitte_b320",
+   "text": "Bein-Haut an der Schnittkante sichtbar (215 Bildpunkte, Grenze 2), um y 441 x 330",
+   "pruefbild": "107_Schnittkante_sichtbar_rock_frau_bluse_rock_Sitting_Talking_Loop_mitte_b320.png"
+  },
+  {
+   "bild": "rock_frau_bluse_rock_Sitting_Talking_Loop_ende_b000",
+   "text": "Bein-Haut an der Schnittkante sichtbar (363 Bildpunkte, Grenze 2), um y 432 x 301",
+   "pruefbild": "108_Schnittkante_sichtbar_rock_frau_bluse_rock_Sitting_Talking_Loop_ende_b000.png"
+  },
+  {
+   "bild": "rock_frau_bluse_rock_Sitting_Talking_Loop_ende_b040",
+   "text": "Bein-Haut an der Schnittkante sichtbar (315 Bildpunkte, Grenze 2), um y 449 x 317",
+   "pruefbild": "109_Schnittkante_sichtbar_rock_frau_bluse_rock_Sitting_Talking_Loop_ende_b040.png"
+  },
+  {
+   "bild": "rock_frau_bluse_rock_Sitting_Talking_Loop_ende_b320",
+   "text": "Bein-Haut an der Schnittkante sichtbar (219 Bildpunkte, Grenze 2), um y 443 x 330",
+   "pruefbild": "110_Schnittkante_sichtbar_rock_frau_bluse_rock_Sitting_Talking_Loop_ende_b320.png"
+  },
+  {
+   "bild": "rock_frau_bluse_rock_Sitting_Exit_anfang_b000",
+   "text": "Bein-Haut an der Schnittkante sichtbar (184 Bildpunkte, Grenze 2), um y 444 x 301",
+   "pruefbild": "111_Schnittkante_sichtbar_rock_frau_bluse_rock_Sitting_Exit_anfang_b000.png"
+  },
+  {
+   "bild": "rock_frau_bluse_rock_Sitting_Exit_anfang_b000",
+   "text": "Hand liegt im Rock am Bein statt darauf: 78 Bildpunkte (Grenze 2), um y 417 x 267",
+   "pruefbild": "112_Hand_durch_Stoff_rock_frau_bluse_rock_Sitting_Exit_anfang_b000.png"
+  },
+  {
+   "bild": "rock_frau_bluse_rock_Sitting_Exit_anfang_b040",
+   "text": "Bein-Haut an der Schnittkante sichtbar (287 Bildpunkte, Grenze 2), um y 449 x 317",
+   "pruefbild": "113_Schnittkante_sichtbar_rock_frau_bluse_rock_Sitting_Exit_anfang_b040.png"
+  },
+  {
+   "bild": "rock_frau_bluse_rock_Sitting_Exit_anfang_b040",
+   "text": "Hand liegt im Rock am Bein statt darauf: 124 Bildpunkte (Grenze 2), um y 435 x 387",
+   "pruefbild": "114_Hand_durch_Stoff_rock_frau_bluse_rock_Sitting_Exit_anfang_b040.png"
+  },
+  {
+   "bild": "rock_frau_bluse_rock_Sitting_Exit_anfang_b320",
+   "text": "Bein-Haut an der Schnittkante sichtbar (222 Bildpunkte, Grenze 2), um y 441 x 330",
+   "pruefbild": "115_Schnittkante_sichtbar_rock_frau_bluse_rock_Sitting_Exit_anfang_b320.png"
+  },
+  {
+   "bild": "rock_frau_bluse_rock_Sitting_Exit_anfang_b320",
+   "text": "Hand liegt im Rock am Bein statt darauf: 206 Bildpunkte (Grenze 2), um y 432 x 265",
+   "pruefbild": "116_Hand_durch_Stoff_rock_frau_bluse_rock_Sitting_Exit_anfang_b320.png"
+  },
+  {
+   "bild": "rock_frau_bluse_rock_Sitting_Exit_anfang_b090",
+   "text": "Hand liegt im Rock am Bein statt darauf: 252 Bildpunkte (Grenze 2), um y 452 x 337",
+   "pruefbild": "117_Hand_durch_Stoff_rock_frau_bluse_rock_Sitting_Exit_anfang_b090.png"
+  },
+  {
+   "bild": "rock_frau_bluse_rock_Sitting_Exit_anfang_b270",
+   "text": "Hand liegt im Rock am Bein statt darauf: 341 Bildpunkte (Grenze 2), um y 446 x 305",
+   "pruefbild": "118_Hand_durch_Stoff_rock_frau_bluse_rock_Sitting_Exit_anfang_b270.png"
+  },
+  {
+   "bild": "rock_frau_bluse_rock_Sitting_Exit_anfang_b180",
+   "text": "Stoff laeuft quer durch das Bein (Bein ober- und unterhalb sichtbar): 29 Bildpunkte (Grenze 2), um y 498 x 382",
+   "pruefbild": "119_Stoff_durch_Bein_rock_frau_bluse_rock_Sitting_Exit_anfang_b180.png"
+  },
+  {
+   "bild": "rock_frau_bluse_rock_Sitting_Exit_mitte_b000",
+   "text": "Bein-Haut an der Schnittkante sichtbar (31 Bildpunkte, Grenze 2), um y 445 x 358",
+   "pruefbild": "120_Schnittkante_sichtbar_rock_frau_bluse_rock_Sitting_Exit_mitte_b000.png"
+  },
+  {
+   "bild": "rock_frau_bluse_rock_Sitting_Exit_mitte_b000",
+   "text": "Hand liegt im Rock am Bein statt darauf: 235 Bildpunkte (Grenze 2), um y 422 x 363",
+   "pruefbild": "121_Hand_durch_Stoff_rock_frau_bluse_rock_Sitting_Exit_mitte_b000.png"
+  },
+  {
+   "bild": "rock_frau_bluse_rock_Sitting_Exit_mitte_b040",
+   "text": "Bein-Haut an der Schnittkante sichtbar (42 Bildpunkte, Grenze 2), um y 446 x 293",
+   "pruefbild": "122_Schnittkante_sichtbar_rock_frau_bluse_rock_Sitting_Exit_mitte_b040.png"
+  },
+  {
+   "bild": "rock_frau_bluse_rock_Sitting_Exit_mitte_b040",
+   "text": "Hand liegt im Rock am Bein statt darauf: 179 Bildpunkte (Grenze 2), um y 426 x 339",
+   "pruefbild": "123_Hand_durch_Stoff_rock_frau_bluse_rock_Sitting_Exit_mitte_b040.png"
+  },
+  {
+   "bild": "rock_frau_bluse_rock_Sitting_Exit_mitte_b320",
+   "text": "Bein-Haut an der Schnittkante sichtbar (27 Bildpunkte, Grenze 2), um y 442 x 355",
+   "pruefbild": "124_Schnittkante_sichtbar_rock_frau_bluse_rock_Sitting_Exit_mitte_b320.png"
+  },
+  {
+   "bild": "rock_frau_bluse_rock_Sitting_Exit_mitte_b320",
+   "text": "Hand liegt im Rock am Bein statt darauf: 247 Bildpunkte (Grenze 2), um y 418 x 365",
+   "pruefbild": "125_Hand_durch_Stoff_rock_frau_bluse_rock_Sitting_Exit_mitte_b320.png"
+  },
+  {
+   "bild": "rock_frau_bluse_rock_Sitting_Exit_mitte_b090",
+   "text": "Hand liegt im Rock am Bein statt darauf: 5 Bildpunkte (Grenze 2), um y 428 x 303",
+   "pruefbild": "126_Hand_durch_Stoff_rock_frau_bluse_rock_Sitting_Exit_mitte_b090.png"
+  },
+  {
+   "bild": "rock_frau_bluse_rock_Sitting_Exit_mitte_b270",
+   "text": "Hand liegt im Rock am Bein statt darauf: 35 Bildpunkte (Grenze 2), um y 428 x 352",
+   "pruefbild": "127_Hand_durch_Stoff_rock_frau_bluse_rock_Sitting_Exit_mitte_b270.png"
+  },
+  {
+   "bild": "rock_frau_bluse_rock_Sitting_Exit_mitte_b180",
+   "text": "Hand liegt im Rock am Bein statt darauf: 157 Bildpunkte (Grenze 2), um y 410 x 286",
+   "pruefbild": "128_Hand_durch_Stoff_rock_frau_bluse_rock_Sitting_Exit_mitte_b180.png"
+  },
+  {
+   "bild": "rock_frau_bluse_rock_GroundSit_Enter_mitte_b000",
+   "text": "Bein-Haut an der Schnittkante sichtbar (33 Bildpunkte, Grenze 2), um y 495 x 380",
+   "pruefbild": "129_Schnittkante_sichtbar_rock_frau_bluse_rock_GroundSit_Enter_mitte_b000.png"
+  },
+  {
+   "bild": "rock_frau_bluse_rock_GroundSit_Enter_mitte_b000",
+   "text": "Stoff laeuft quer durch das Bein (Bein ober- und unterhalb sichtbar): 6 Bildpunkte (Grenze 2), um y 521 x 385",
+   "pruefbild": "130_Stoff_durch_Bein_rock_frau_bluse_rock_GroundSit_Enter_mitte_b000.png"
+  },
+  {
+   "bild": "rock_frau_bluse_rock_GroundSit_Enter_mitte_b040",
+   "text": "Bein-Haut an der Schnittkante sichtbar (35 Bildpunkte, Grenze 2), um y 469 x 338",
+   "pruefbild": "131_Schnittkante_sichtbar_rock_frau_bluse_rock_GroundSit_Enter_mitte_b040.png"
+  },
+  {
+   "bild": "rock_frau_bluse_rock_GroundSit_Enter_mitte_b040",
+   "text": "Stoff laeuft quer durch das Bein (Bein ober- und unterhalb sichtbar): 24 Bildpunkte (Grenze 2), um y 528 x 380",
+   "pruefbild": "132_Stoff_durch_Bein_rock_frau_bluse_rock_GroundSit_Enter_mitte_b040.png"
+  },
+  {
+   "bild": "rock_frau_bluse_rock_GroundSit_Enter_mitte_b320",
+   "text": "Bein-Haut an der Schnittkante sichtbar (94 Bildpunkte, Grenze 2), um y 481 x 272",
+   "pruefbild": "133_Schnittkante_sichtbar_rock_frau_bluse_rock_GroundSit_Enter_mitte_b320.png"
+  },
+  {
+   "bild": "rock_frau_bluse_rock_GroundSit_Enter_mitte_b320",
+   "text": "Stoff laeuft quer durch das Bein (Bein ober- und unterhalb sichtbar): 19 Bildpunkte (Grenze 2), um y 505 x 388",
+   "pruefbild": "134_Stoff_durch_Bein_rock_frau_bluse_rock_GroundSit_Enter_mitte_b320.png"
+  },
+  {
+   "bild": "rock_frau_bluse_rock_GroundSit_Enter_mitte_b270",
+   "text": "Stoff laeuft quer durch das Bein (Bein ober- und unterhalb sichtbar): 11 Bildpunkte (Grenze 2), um y 546 x 328",
+   "pruefbild": "135_Stoff_durch_Bein_rock_frau_bluse_rock_GroundSit_Enter_mitte_b270.png"
+  },
+  {
+   "bild": "rock_frau_bluse_rock_GroundSit_Enter_ende_b000",
+   "text": "Bein-Haut an der Schnittkante sichtbar (262 Bildpunkte, Grenze 2), um y 517 x 257",
+   "pruefbild": "136_Schnittkante_sichtbar_rock_frau_bluse_rock_GroundSit_Enter_ende_b000.png"
+  },
+  {
+   "bild": "rock_frau_bluse_rock_GroundSit_Enter_ende_b040",
+   "text": "Bein-Haut an der Schnittkante sichtbar (109 Bildpunkte, Grenze 2), um y 522 x 411",
+   "pruefbild": "137_Schnittkante_sichtbar_rock_frau_bluse_rock_GroundSit_Enter_ende_b040.png"
+  },
+  {
+   "bild": "rock_frau_bluse_rock_GroundSit_Enter_ende_b320",
+   "text": "Bein-Haut an der Schnittkante sichtbar (497 Bildpunkte, Grenze 2), um y 529 x 305",
+   "pruefbild": "138_Schnittkante_sichtbar_rock_frau_bluse_rock_GroundSit_Enter_ende_b320.png"
+  },
+  {
+   "bild": "rock_frau_bluse_rock_GroundSit_Enter_ende_b270",
+   "text": "Bein-Haut an der Schnittkante sichtbar (112 Bildpunkte, Grenze 2), um y 570 x 203",
+   "pruefbild": "139_Schnittkante_sichtbar_rock_frau_bluse_rock_GroundSit_Enter_ende_b270.png"
+  },
+  {
+   "bild": "rock_frau_bluse_rock_GroundSit_Idle_Loop_anfang_b000",
+   "text": "Bein-Haut an der Schnittkante sichtbar (260 Bildpunkte, Grenze 2), um y 519 x 258",
+   "pruefbild": "140_Schnittkante_sichtbar_rock_frau_bluse_rock_GroundSit_Idle_Loop_anfang_b000.png"
+  },
+  {
+   "bild": "rock_frau_bluse_rock_GroundSit_Idle_Loop_anfang_b040",
+   "text": "Bein-Haut an der Schnittkante sichtbar (98 Bildpunkte, Grenze 2), um y 524 x 411",
+   "pruefbild": "141_Schnittkante_sichtbar_rock_frau_bluse_rock_GroundSit_Idle_Loop_anfang_b040.png"
+  },
+  {
+   "bild": "rock_frau_bluse_rock_GroundSit_Idle_Loop_anfang_b320",
+   "text": "Bein-Haut an der Schnittkante sichtbar (491 Bildpunkte, Grenze 2), um y 531 x 305",
+   "pruefbild": "142_Schnittkante_sichtbar_rock_frau_bluse_rock_GroundSit_Idle_Loop_anfang_b320.png"
+  },
+  {
+   "bild": "rock_frau_bluse_rock_GroundSit_Idle_Loop_anfang_b270",
+   "text": "Bein-Haut an der Schnittkante sichtbar (126 Bildpunkte, Grenze 2), um y 572 x 206",
+   "pruefbild": "143_Schnittkante_sichtbar_rock_frau_bluse_rock_GroundSit_Idle_Loop_anfang_b270.png"
+  },
+  {
+   "bild": "rock_frau_bluse_rock_GroundSit_Idle_Loop_mitte_b000",
+   "text": "Bein-Haut an der Schnittkante sichtbar (278 Bildpunkte, Grenze 2), um y 516 x 356",
+   "pruefbild": "144_Schnittkante_sichtbar_rock_frau_bluse_rock_GroundSit_Idle_Loop_mitte_b000.png"
+  },
+  {
+   "bild": "rock_frau_bluse_rock_GroundSit_Idle_Loop_mitte_b040",
+   "text": "Bein-Haut an der Schnittkante sichtbar (124 Bildpunkte, Grenze 2), um y 525 x 423",
+   "pruefbild": "145_Schnittkante_sichtbar_rock_frau_bluse_rock_GroundSit_Idle_Loop_mitte_b040.png"
+  },
+  {
+   "bild": "rock_frau_bluse_rock_GroundSit_Idle_Loop_mitte_b320",
+   "text": "Bein-Haut an der Schnittkante sichtbar (495 Bildpunkte, Grenze 2), um y 529 x 306",
+   "pruefbild": "146_Schnittkante_sichtbar_rock_frau_bluse_rock_GroundSit_Idle_Loop_mitte_b320.png"
+  },
+  {
+   "bild": "rock_frau_bluse_rock_GroundSit_Idle_Loop_mitte_b270",
+   "text": "Bein-Haut an der Schnittkante sichtbar (146 Bildpunkte, Grenze 2), um y 570 x 210",
+   "pruefbild": "147_Schnittkante_sichtbar_rock_frau_bluse_rock_GroundSit_Idle_Loop_mitte_b270.png"
+  },
+  {
+   "bild": "rock_frau_bluse_rock_GroundSit_Idle_Loop_ende_b000",
+   "text": "Bein-Haut an der Schnittkante sichtbar (259 Bildpunkte, Grenze 2), um y 518 x 258",
+   "pruefbild": "148_Schnittkante_sichtbar_rock_frau_bluse_rock_GroundSit_Idle_Loop_ende_b000.png"
+  },
+  {
+   "bild": "rock_frau_bluse_rock_GroundSit_Idle_Loop_ende_b040",
+   "text": "Bein-Haut an der Schnittkante sichtbar (99 Bildpunkte, Grenze 2), um y 523 x 411",
+   "pruefbild": "149_Schnittkante_sichtbar_rock_frau_bluse_rock_GroundSit_Idle_Loop_ende_b040.png"
+  },
+  {
+   "bild": "rock_frau_bluse_rock_GroundSit_Idle_Loop_ende_b320",
+   "text": "Bein-Haut an der Schnittkante sichtbar (495 Bildpunkte, Grenze 2), um y 530 x 305",
+   "pruefbild": "150_Schnittkante_sichtbar_rock_frau_bluse_rock_GroundSit_Idle_Loop_ende_b320.png"
+  },
+  {
+   "bild": "rock_frau_bluse_rock_GroundSit_Idle_Loop_ende_b270",
+   "text": "Bein-Haut an der Schnittkante sichtbar (119 Bildpunkte, Grenze 2), um y 571 x 203",
+   "pruefbild": "151_Schnittkante_sichtbar_rock_frau_bluse_rock_GroundSit_Idle_Loop_ende_b270.png"
+  },
+  {
+   "bild": "rock_frau_bluse_rock_GroundSit_Exit_anfang_b000",
+   "text": "Bein-Haut an der Schnittkante sichtbar (275 Bildpunkte, Grenze 2), um y 518 x 255",
+   "pruefbild": "152_Schnittkante_sichtbar_rock_frau_bluse_rock_GroundSit_Exit_anfang_b000.png"
+  },
+  {
+   "bild": "rock_frau_bluse_rock_GroundSit_Exit_anfang_b040",
+   "text": "Bein-Haut an der Schnittkante sichtbar (101 Bildpunkte, Grenze 2), um y 524 x 418",
+   "pruefbild": "153_Schnittkante_sichtbar_rock_frau_bluse_rock_GroundSit_Exit_anfang_b040.png"
+  },
+  {
+   "bild": "rock_frau_bluse_rock_GroundSit_Exit_anfang_b320",
+   "text": "Bein-Haut an der Schnittkante sichtbar (489 Bildpunkte, Grenze 2), um y 531 x 305",
+   "pruefbild": "154_Schnittkante_sichtbar_rock_frau_bluse_rock_GroundSit_Exit_anfang_b320.png"
+  },
+  {
+   "bild": "rock_frau_bluse_rock_GroundSit_Exit_anfang_b270",
+   "text": "Bein-Haut an der Schnittkante sichtbar (88 Bildpunkte, Grenze 2), um y 574 x 196",
+   "pruefbild": "155_Schnittkante_sichtbar_rock_frau_bluse_rock_GroundSit_Exit_anfang_b270.png"
+  },
+  {
+   "bild": "rock_frau_bluse_rock_GroundSit_Exit_mitte_b000",
+   "text": "Bein-Haut an der Schnittkante sichtbar (493 Bildpunkte, Grenze 2), um y 526 x 237",
+   "pruefbild": "156_Schnittkante_sichtbar_rock_frau_bluse_rock_GroundSit_Exit_mitte_b000.png"
+  },
+  {
+   "bild": "rock_frau_bluse_rock_GroundSit_Exit_mitte_b000",
+   "text": "Stoff laeuft quer durch das Bein (Bein ober- und unterhalb sichtbar): 380 Bildpunkte (Grenze 2), um y 559 x 379",
+   "pruefbild": "157_Stoff_durch_Bein_rock_frau_bluse_rock_GroundSit_Exit_mitte_b000.png"
+  },
+  {
+   "bild": "rock_frau_bluse_rock_GroundSit_Exit_mitte_b040",
+   "text": "Bein-Haut an der Schnittkante sichtbar (10 Bildpunkte, Grenze 2), um y 488 x 322",
+   "pruefbild": "158_Schnittkante_sichtbar_rock_frau_bluse_rock_GroundSit_Exit_mitte_b040.png"
+  },
+  {
+   "bild": "rock_frau_bluse_rock_GroundSit_Exit_mitte_b040",
+   "text": "Stoff laeuft quer durch das Bein (Bein ober- und unterhalb sichtbar): 132 Bildpunkte (Grenze 2), um y 549 x 332",
+   "pruefbild": "159_Stoff_durch_Bein_rock_frau_bluse_rock_GroundSit_Exit_mitte_b040.png"
+  },
+  {
+   "bild": "rock_frau_bluse_rock_GroundSit_Exit_mitte_b320",
+   "text": "Bein-Haut an der Schnittkante sichtbar (631 Bildpunkte, Grenze 2), um y 512 x 282",
+   "pruefbild": "160_Schnittkante_sichtbar_rock_frau_bluse_rock_GroundSit_Exit_mitte_b320.png"
+  },
+  {
+   "bild": "rock_frau_bluse_rock_GroundSit_Exit_mitte_b320",
+   "text": "Stoff laeuft quer durch das Bein (Bein ober- und unterhalb sichtbar): 359 Bildpunkte (Grenze 2), um y 585 x 254",
+   "pruefbild": "161_Stoff_durch_Bein_rock_frau_bluse_rock_GroundSit_Exit_mitte_b320.png"
+  },
+  {
+   "bild": "rock_frau_bluse_rock_GroundSit_Exit_mitte_b090",
+   "text": "Stoff laeuft quer durch das Bein (Bein ober- und unterhalb sichtbar): 188 Bildpunkte (Grenze 2), um y 527 x 237",
+   "pruefbild": "162_Stoff_durch_Bein_rock_frau_bluse_rock_GroundSit_Exit_mitte_b090.png"
+  },
+  {
+   "bild": "rock_frau_bluse_rock_Crawl_Enter_mitte_b040",
+   "text": "Stoff laeuft quer durch das Bein (Bein ober- und unterhalb sichtbar): 344 Bildpunkte (Grenze 2), um y 589 x 466",
+   "pruefbild": "163_Stoff_durch_Bein_rock_frau_bluse_rock_Crawl_Enter_mitte_b040.png"
+  },
+  {
+   "bild": "rock_frau_bluse_rock_Crawl_Enter_ende_b000",
+   "text": "Bein-Haut an der Schnittkante sichtbar (20 Bildpunkte, Grenze 2), um y 546 x 381",
+   "pruefbild": "164_Schnittkante_sichtbar_rock_frau_bluse_rock_Crawl_Enter_ende_b000.png"
+  },
+  {
+   "bild": "rock_frau_bluse_rock_Crawl_Enter_ende_b000",
+   "text": "Stoff laeuft quer durch das Bein (Bein ober- und unterhalb sichtbar): 787 Bildpunkte (Grenze 2), um y 505 x 368",
+   "pruefbild": "165_Stoff_durch_Bein_rock_frau_bluse_rock_Crawl_Enter_ende_b000.png"
+  },
+  {
+   "bild": "rock_frau_bluse_rock_Crawl_Enter_ende_b040",
+   "text": "Bein-Haut an der Schnittkante sichtbar (15 Bildpunkte, Grenze 2), um y 520 x 345",
+   "pruefbild": "166_Schnittkante_sichtbar_rock_frau_bluse_rock_Crawl_Enter_ende_b040.png"
+  },
+  {
+   "bild": "rock_frau_bluse_rock_Crawl_Enter_ende_b320",
+   "text": "Bein-Haut an der Schnittkante sichtbar (4 Bildpunkte, Grenze 2), um y 545 x 254",
+   "pruefbild": "167_Schnittkante_sichtbar_rock_frau_bluse_rock_Crawl_Enter_ende_b320.png"
+  },
+  {
+   "bild": "rock_frau_bluse_rock_Crawl_Enter_ende_b180",
+   "text": "Bein-Haut an der Schnittkante sichtbar (115 Bildpunkte, Grenze 2), um y 689 x 274",
+   "pruefbild": "168_Schnittkante_sichtbar_rock_frau_bluse_rock_Crawl_Enter_ende_b180.png"
+  },
+  {
+   "bild": "rock_frau_bluse_rock_Crawl_Idle_Loop_anfang_b000",
+   "text": "Bein-Haut an der Schnittkante sichtbar (20 Bildpunkte, Grenze 2), um y 547 x 381",
+   "pruefbild": "169_Schnittkante_sichtbar_rock_frau_bluse_rock_Crawl_Idle_Loop_anfang_b000.png"
+  },
+  {
+   "bild": "rock_frau_bluse_rock_Crawl_Idle_Loop_anfang_b000",
+   "text": "Stoff laeuft quer durch das Bein (Bein ober- und unterhalb sichtbar): 801 Bildpunkte (Grenze 2), um y 506 x 368",
+   "pruefbild": "170_Stoff_durch_Bein_rock_frau_bluse_rock_Crawl_Idle_Loop_anfang_b000.png"
+  },
+  {
+   "bild": "rock_frau_bluse_rock_Crawl_Idle_Loop_anfang_b040",
+   "text": "Bein-Haut an der Schnittkante sichtbar (18 Bildpunkte, Grenze 2), um y 520 x 345",
+   "pruefbild": "171_Schnittkante_sichtbar_rock_frau_bluse_rock_Crawl_Idle_Loop_anfang_b040.png"
+  },
+  {
+   "bild": "rock_frau_bluse_rock_Crawl_Idle_Loop_anfang_b320",
+   "text": "Bein-Haut an der Schnittkante sichtbar (5 Bildpunkte, Grenze 2), um y 545 x 254",
+   "pruefbild": "172_Schnittkante_sichtbar_rock_frau_bluse_rock_Crawl_Idle_Loop_anfang_b320.png"
+  },
+  {
+   "bild": "rock_frau_bluse_rock_Crawl_Idle_Loop_anfang_b180",
+   "text": "Bein-Haut an der Schnittkante sichtbar (109 Bildpunkte, Grenze 2), um y 690 x 274",
+   "pruefbild": "173_Schnittkante_sichtbar_rock_frau_bluse_rock_Crawl_Idle_Loop_anfang_b180.png"
+  },
+  {
+   "bild": "rock_frau_bluse_rock_Crawl_Idle_Loop_mitte_b000",
+   "text": "Bein-Haut an der Schnittkante sichtbar (17 Bildpunkte, Grenze 2), um y 549 x 379",
+   "pruefbild": "174_Schnittkante_sichtbar_rock_frau_bluse_rock_Crawl_Idle_Loop_mitte_b000.png"
+  },
+  {
+   "bild": "rock_frau_bluse_rock_Crawl_Idle_Loop_mitte_b000",
+   "text": "Stoff laeuft quer durch das Bein (Bein ober- und unterhalb sichtbar): 745 Bildpunkte (Grenze 2), um y 506 x 368",
+   "pruefbild": "175_Stoff_durch_Bein_rock_frau_bluse_rock_Crawl_Idle_Loop_mitte_b000.png"
+  },
+  {
+   "bild": "rock_frau_bluse_rock_Crawl_Idle_Loop_mitte_b040",
+   "text": "Bein-Haut an der Schnittkante sichtbar (18 Bildpunkte, Grenze 2), um y 521 x 345",
+   "pruefbild": "176_Schnittkante_sichtbar_rock_frau_bluse_rock_Crawl_Idle_Loop_mitte_b040.png"
+  },
+  {
+   "bild": "rock_frau_bluse_rock_Crawl_Idle_Loop_mitte_b320",
+   "text": "Bein-Haut an der Schnittkante sichtbar (4 Bildpunkte, Grenze 2), um y 544 x 255",
+   "pruefbild": "177_Schnittkante_sichtbar_rock_frau_bluse_rock_Crawl_Idle_Loop_mitte_b320.png"
+  },
+  {
+   "bild": "rock_frau_bluse_rock_Crawl_Idle_Loop_mitte_b180",
+   "text": "Bein-Haut an der Schnittkante sichtbar (128 Bildpunkte, Grenze 2), um y 688 x 272",
+   "pruefbild": "178_Schnittkante_sichtbar_rock_frau_bluse_rock_Crawl_Idle_Loop_mitte_b180.png"
+  },
+  {
+   "bild": "rock_frau_bluse_rock_Crawl_Idle_Loop_ende_b000",
+   "text": "Bein-Haut an der Schnittkante sichtbar (21 Bildpunkte, Grenze 2), um y 546 x 381",
+   "pruefbild": "179_Schnittkante_sichtbar_rock_frau_bluse_rock_Crawl_Idle_Loop_ende_b000.png"
+  },
+  {
+   "bild": "rock_frau_bluse_rock_Crawl_Idle_Loop_ende_b000",
+   "text": "Stoff laeuft quer durch das Bein (Bein ober- und unterhalb sichtbar): 790 Bildpunkte (Grenze 2), um y 504 x 369",
+   "pruefbild": "180_Stoff_durch_Bein_rock_frau_bluse_rock_Crawl_Idle_Loop_ende_b000.png"
+  },
+  {
+   "bild": "rock_frau_bluse_rock_Crawl_Idle_Loop_ende_b040",
+   "text": "Bein-Haut an der Schnittkante sichtbar (17 Bildpunkte, Grenze 2), um y 519 x 345",
+   "pruefbild": "181_Schnittkante_sichtbar_rock_frau_bluse_rock_Crawl_Idle_Loop_ende_b040.png"
+  },
+  {
+   "bild": "rock_frau_bluse_rock_Crawl_Idle_Loop_ende_b320",
+   "text": "Bein-Haut an der Schnittkante sichtbar (5 Bildpunkte, Grenze 2), um y 544 x 254",
+   "pruefbild": "182_Schnittkante_sichtbar_rock_frau_bluse_rock_Crawl_Idle_Loop_ende_b320.png"
+  },
+  {
+   "bild": "rock_frau_bluse_rock_Crawl_Idle_Loop_ende_b180",
+   "text": "Bein-Haut an der Schnittkante sichtbar (116 Bildpunkte, Grenze 2), um y 688 x 274",
+   "pruefbild": "183_Schnittkante_sichtbar_rock_frau_bluse_rock_Crawl_Idle_Loop_ende_b180.png"
+  },
+  {
+   "bild": "rock_frau_bluse_rock_Crawl_Fwd_Loop_anfang_b000",
+   "text": "Stoff laeuft quer durch das Bein (Bein ober- und unterhalb sichtbar): 571 Bildpunkte (Grenze 2), um y 514 x 374",
+   "pruefbild": "184_Stoff_durch_Bein_rock_frau_bluse_rock_Crawl_Fwd_Loop_anfang_b000.png"
+  },
+  {
+   "bild": "rock_frau_bluse_rock_Crawl_Fwd_Loop_anfang_b040",
+   "text": "Bein-Haut an der Schnittkante sichtbar (2 Bildpunkte, Grenze 2), um y 518 x 329",
+   "pruefbild": "185_Schnittkante_sichtbar_rock_frau_bluse_rock_Crawl_Fwd_Loop_anfang_b040.png"
+  },
+  {
+   "bild": "rock_frau_bluse_rock_Crawl_Fwd_Loop_anfang_b040",
+   "text": "Stoff laeuft quer durch das Bein (Bein ober- und unterhalb sichtbar): 437 Bildpunkte (Grenze 2), um y 506 x 340",
+   "pruefbild": "186_Stoff_durch_Bein_rock_frau_bluse_rock_Crawl_Fwd_Loop_anfang_b040.png"
+  },
+  {
+   "bild": "rock_frau_bluse_rock_Crawl_Fwd_Loop_anfang_b320",
+   "text": "Stoff laeuft quer durch das Bein (Bein ober- und unterhalb sichtbar): 302 Bildpunkte (Grenze 2), um y 581 x 140",
+   "pruefbild": "187_Stoff_durch_Bein_rock_frau_bluse_rock_Crawl_Fwd_Loop_anfang_b320.png"
+  },
+  {
+   "bild": "rock_frau_bluse_rock_Crawl_Fwd_Loop_anfang_b270",
+   "text": "Stoff laeuft quer durch das Bein (Bein ober- und unterhalb sichtbar): 95 Bildpunkte (Grenze 2), um y 634 x 162",
+   "pruefbild": "188_Stoff_durch_Bein_rock_frau_bluse_rock_Crawl_Fwd_Loop_anfang_b270.png"
+  },
+  {
+   "bild": "rock_frau_bluse_rock_Crawl_Fwd_Loop_anfang_b180",
+   "text": "Bein-Haut an der Schnittkante sichtbar (89 Bildpunkte, Grenze 2), um y 711 x 272",
+   "pruefbild": "189_Schnittkante_sichtbar_rock_frau_bluse_rock_Crawl_Fwd_Loop_anfang_b180.png"
+  },
+  {
+   "bild": "rock_frau_bluse_rock_Crawl_Fwd_Loop_mitte_b000",
+   "text": "Bein-Haut an der Schnittkante sichtbar (14 Bildpunkte, Grenze 2), um y 546 x 255",
+   "pruefbild": "190_Schnittkante_sichtbar_rock_frau_bluse_rock_Crawl_Fwd_Loop_mitte_b000.png"
+  },
+  {
+   "bild": "rock_frau_bluse_rock_Crawl_Fwd_Loop_mitte_b000",
+   "text": "Stoff laeuft quer durch das Bein (Bein ober- und unterhalb sichtbar): 967 Bildpunkte (Grenze 2), um y 505 x 268",
+   "pruefbild": "191_Stoff_durch_Bein_rock_frau_bluse_rock_Crawl_Fwd_Loop_mitte_b000.png"
+  },
+  {
+   "bild": "rock_frau_bluse_rock_Crawl_Fwd_Loop_mitte_b040",
+   "text": "Stoff laeuft quer durch das Bein (Bein ober- und unterhalb sichtbar): 150 Bildpunkte (Grenze 2), um y 584 x 505",
+   "pruefbild": "192_Stoff_durch_Bein_rock_frau_bluse_rock_Crawl_Fwd_Loop_mitte_b040.png"
+  },
+  {
+   "bild": "rock_frau_bluse_rock_Crawl_Fwd_Loop_mitte_b320",
+   "text": "Stoff laeuft quer durch das Bein (Bein ober- und unterhalb sichtbar): 230 Bildpunkte (Grenze 2), um y 508 x 300",
+   "pruefbild": "193_Stoff_durch_Bein_rock_frau_bluse_rock_Crawl_Fwd_Loop_mitte_b320.png"
+  },
+  {
+   "bild": "rock_frau_bluse_rock_Crawl_Fwd_Loop_mitte_b090",
+   "text": "Stoff laeuft quer durch das Bein (Bein ober- und unterhalb sichtbar): 287 Bildpunkte (Grenze 2), um y 636 x 483",
+   "pruefbild": "194_Stoff_durch_Bein_rock_frau_bluse_rock_Crawl_Fwd_Loop_mitte_b090.png"
+  },
+  {
+   "bild": "rock_frau_bluse_rock_Crawl_Fwd_Loop_mitte_b180",
+   "text": "Bein-Haut an der Schnittkante sichtbar (208 Bildpunkte, Grenze 2), um y 702 x 366",
+   "pruefbild": "195_Schnittkante_sichtbar_rock_frau_bluse_rock_Crawl_Fwd_Loop_mitte_b180.png"
+  },
+  {
+   "bild": "rock_frau_bluse_rock_Crawl_Fwd_Loop_ende_b000",
+   "text": "Stoff laeuft quer durch das Bein (Bein ober- und unterhalb sichtbar): 568 Bildpunkte (Grenze 2), um y 513 x 374",
+   "pruefbild": "196_Stoff_durch_Bein_rock_frau_bluse_rock_Crawl_Fwd_Loop_ende_b000.png"
+  },
+  {
+   "bild": "rock_frau_bluse_rock_Crawl_Fwd_Loop_ende_b040",
+   "text": "Bein-Haut an der Schnittkante sichtbar (3 Bildpunkte, Grenze 2), um y 518 x 329",
+   "pruefbild": "197_Schnittkante_sichtbar_rock_frau_bluse_rock_Crawl_Fwd_Loop_ende_b040.png"
+  },
+  {
+   "bild": "rock_frau_bluse_rock_Crawl_Fwd_Loop_ende_b040",
+   "text": "Stoff laeuft quer durch das Bein (Bein ober- und unterhalb sichtbar): 505 Bildpunkte (Grenze 2), um y 505 x 341",
+   "pruefbild": "198_Stoff_durch_Bein_rock_frau_bluse_rock_Crawl_Fwd_Loop_ende_b040.png"
+  },
+  {
+   "bild": "rock_frau_bluse_rock_Crawl_Fwd_Loop_ende_b320",
+   "text": "Stoff laeuft quer durch das Bein (Bein ober- und unterhalb sichtbar): 303 Bildpunkte (Grenze 2), um y 580 x 140",
+   "pruefbild": "199_Stoff_durch_Bein_rock_frau_bluse_rock_Crawl_Fwd_Loop_ende_b320.png"
+  },
+  {
+   "bild": "rock_frau_bluse_rock_Crawl_Fwd_Loop_ende_b270",
+   "text": "Stoff laeuft quer durch das Bein (Bein ober- und unterhalb sichtbar): 95 Bildpunkte (Grenze 2), um y 633 x 162",
+   "pruefbild": "200_Stoff_durch_Bein_rock_frau_bluse_rock_Crawl_Fwd_Loop_ende_b270.png"
+  },
+  {
+   "bild": "rock_frau_bluse_rock_Crawl_Fwd_Loop_ende_b180",
+   "text": "Bein-Haut an der Schnittkante sichtbar (92 Bildpunkte, Grenze 2), um y 710 x 272",
+   "pruefbild": "201_Schnittkante_sichtbar_rock_frau_bluse_rock_Crawl_Fwd_Loop_ende_b180.png"
+  },
+  {
+   "bild": "rock_frau_bluse_rock_Crawl_Exit_anfang_b000",
+   "text": "Bein-Haut an der Schnittkante sichtbar (22 Bildpunkte, Grenze 2), um y 547 x 381",
+   "pruefbild": "202_Schnittkante_sichtbar_rock_frau_bluse_rock_Crawl_Exit_anfang_b000.png"
+  },
+  {
+   "bild": "rock_frau_bluse_rock_Crawl_Exit_anfang_b000",
+   "text": "Stoff laeuft quer durch das Bein (Bein ober- und unterhalb sichtbar): 772 Bildpunkte (Grenze 2), um y 505 x 368",
+   "pruefbild": "203_Stoff_durch_Bein_rock_frau_bluse_rock_Crawl_Exit_anfang_b000.png"
+  },
+  {
+   "bild": "rock_frau_bluse_rock_Crawl_Exit_anfang_b040",
+   "text": "Bein-Haut an der Schnittkante sichtbar (16 Bildpunkte, Grenze 2), um y 520 x 345",
+   "pruefbild": "204_Schnittkante_sichtbar_rock_frau_bluse_rock_Crawl_Exit_anfang_b040.png"
+  },
+  {
+   "bild": "rock_frau_bluse_rock_Crawl_Exit_anfang_b320",
+   "text": "Bein-Haut an der Schnittkante sichtbar (5 Bildpunkte, Grenze 2), um y 545 x 254",
+   "pruefbild": "205_Schnittkante_sichtbar_rock_frau_bluse_rock_Crawl_Exit_anfang_b320.png"
+  },
+  {
+   "bild": "rock_frau_bluse_rock_Crawl_Exit_anfang_b180",
+   "text": "Bein-Haut an der Schnittkante sichtbar (113 Bildpunkte, Grenze 2), um y 689 x 274",
+   "pruefbild": "206_Schnittkante_sichtbar_rock_frau_bluse_rock_Crawl_Exit_anfang_b180.png"
+  },
+  {
+   "bild": "rock_frau_bluse_rock_Crawl_Exit_mitte_b000",
+   "text": "Bein-Haut an der Schnittkante sichtbar (5 Bildpunkte, Grenze 2), um y 413 x 352",
+   "pruefbild": "207_Schnittkante_sichtbar_rock_frau_bluse_rock_Crawl_Exit_mitte_b000.png"
+  },
+  {
+   "bild": "rock_frau_bluse_rock_Crawl_Exit_mitte_b040",
+   "text": "Bein-Haut an der Schnittkante sichtbar (177 Bildpunkte, Grenze 2), um y 423 x 356",
+   "pruefbild": "208_Schnittkante_sichtbar_rock_frau_bluse_rock_Crawl_Exit_mitte_b040.png"
+  },
+  {
+   "bild": "rock_frau_bluse_rock_Crawl_Exit_mitte_b040",
+   "text": "Stoff laeuft quer durch das Bein (Bein ober- und unterhalb sichtbar): 57 Bildpunkte (Grenze 2), um y 451 x 357",
+   "pruefbild": "209_Stoff_durch_Bein_rock_frau_bluse_rock_Crawl_Exit_mitte_b040.png"
+  },
+  {
+   "bild": "rock_frau_kleid_Idle_LookAround_Loop_mitte_b000",
+   "text": "Hand liegt im Rock am Bein statt darauf: 97 Bildpunkte (Grenze 2), um y 412 x 393",
+   "pruefbild": "210_Hand_durch_Stoff_rock_frau_kleid_Idle_LookAround_Loop_mitte_b000.png"
+  },
+  {
+   "bild": "rock_frau_kleid_Idle_LookAround_Loop_mitte_b040",
+   "text": "Hand liegt im Rock am Bein statt darauf: 136 Bildpunkte (Grenze 2), um y 424 x 358",
+   "pruefbild": "211_Hand_durch_Stoff_rock_frau_kleid_Idle_LookAround_Loop_mitte_b040.png"
+  },
+  {
+   "bild": "rock_frau_kleid_Idle_LookAround_Loop_mitte_b320",
+   "text": "Hand liegt im Rock am Bein statt darauf: 98 Bildpunkte (Grenze 2), um y 394 x 388",
+   "pruefbild": "212_Hand_durch_Stoff_rock_frau_kleid_Idle_LookAround_Loop_mitte_b320.png"
+  },
+  {
+   "bild": "rock_frau_kleid_Idle_LookAround_Loop_mitte_b090",
+   "text": "Hand liegt im Rock am Bein statt darauf: 133 Bildpunkte (Grenze 2), um y 425 x 287",
+   "pruefbild": "213_Hand_durch_Stoff_rock_frau_kleid_Idle_LookAround_Loop_mitte_b090.png"
+  },
+  {
+   "bild": "rock_frau_kleid_Idle_LookAround_Loop_mitte_b270",
+   "text": "Hand liegt im Rock am Bein statt darauf: 168 Bildpunkte (Grenze 2), um y 382 x 347",
+   "pruefbild": "214_Hand_durch_Stoff_rock_frau_kleid_Idle_LookAround_Loop_mitte_b270.png"
+  },
+  {
+   "bild": "rock_frau_kleid_Idle_LookAround_Loop_mitte_b180",
+   "text": "Hand liegt im Rock am Bein statt darauf: 81 Bildpunkte (Grenze 2), um y 396 x 252",
+   "pruefbild": "215_Hand_durch_Stoff_rock_frau_kleid_Idle_LookAround_Loop_mitte_b180.png"
+  },
+  {
+   "bild": "rock_frau_kleid_Walk_Loop_anfang_b040",
+   "text": "Stoff laeuft quer durch das Bein (Bein ober- und unterhalb sichtbar): 5 Bildpunkte (Grenze 2), um y 479 x 360",
+   "pruefbild": "216_Stoff_durch_Bein_rock_frau_kleid_Walk_Loop_anfang_b040.png"
+  },
+  {
+   "bild": "rock_frau_kleid_Walk_Loop_mitte_b320",
+   "text": "Stoff laeuft quer durch das Bein (Bein ober- und unterhalb sichtbar): 4 Bildpunkte (Grenze 2), um y 478 x 280",
+   "pruefbild": "217_Stoff_durch_Bein_rock_frau_kleid_Walk_Loop_mitte_b320.png"
+  },
+  {
+   "bild": "rock_frau_kleid_Walk_Loop_ende_b040",
+   "text": "Stoff laeuft quer durch das Bein (Bein ober- und unterhalb sichtbar): 5 Bildpunkte (Grenze 2), um y 480 x 360",
+   "pruefbild": "218_Stoff_durch_Bein_rock_frau_kleid_Walk_Loop_ende_b040.png"
+  },
+  {
+   "bild": "rock_frau_kleid_Jog_Fwd_Loop_anfang_b320",
+   "text": "Stoff laeuft quer durch das Bein (Bein ober- und unterhalb sichtbar): 26 Bildpunkte (Grenze 2), um y 428 x 202",
+   "pruefbild": "219_Stoff_durch_Bein_rock_frau_kleid_Jog_Fwd_Loop_anfang_b320.png"
+  },
+  {
+   "bild": "rock_frau_kleid_Jog_Fwd_Loop_mitte_b040",
+   "text": "Stoff laeuft quer durch das Bein (Bein ober- und unterhalb sichtbar): 13 Bildpunkte (Grenze 2), um y 431 x 438",
+   "pruefbild": "220_Stoff_durch_Bein_rock_frau_kleid_Jog_Fwd_Loop_mitte_b040.png"
+  },
+  {
+   "bild": "rock_frau_kleid_Jog_Fwd_Loop_mitte_b320",
+   "text": "Stoff laeuft quer durch das Bein (Bein ober- und unterhalb sichtbar): 4 Bildpunkte (Grenze 2), um y 423 x 254",
+   "pruefbild": "221_Stoff_durch_Bein_rock_frau_kleid_Jog_Fwd_Loop_mitte_b320.png"
+  },
+  {
+   "bild": "rock_frau_kleid_Jog_Fwd_Loop_ende_b320",
+   "text": "Stoff laeuft quer durch das Bein (Bein ober- und unterhalb sichtbar): 26 Bildpunkte (Grenze 2), um y 428 x 202",
+   "pruefbild": "222_Stoff_durch_Bein_rock_frau_kleid_Jog_Fwd_Loop_ende_b320.png"
+  },
+  {
+   "bild": "rock_frau_kleid_Sprint_Loop_anfang_b320",
+   "text": "Stoff laeuft quer durch das Bein (Bein ober- und unterhalb sichtbar): 10 Bildpunkte (Grenze 2), um y 459 x 231",
+   "pruefbild": "223_Stoff_durch_Bein_rock_frau_kleid_Sprint_Loop_anfang_b320.png"
+  },
+  {
+   "bild": "rock_frau_kleid_Sprint_Loop_mitte_b040",
+   "text": "Stoff laeuft quer durch das Bein (Bein ober- und unterhalb sichtbar): 6 Bildpunkte (Grenze 2), um y 440 x 402",
+   "pruefbild": "224_Stoff_durch_Bein_rock_frau_kleid_Sprint_Loop_mitte_b040.png"
+  },
+  {
+   "bild": "rock_frau_kleid_Sprint_Loop_mitte_b320",
+   "text": "Stoff laeuft quer durch das Bein (Bein ober- und unterhalb sichtbar): 6 Bildpunkte (Grenze 2), um y 406 x 252",
+   "pruefbild": "225_Stoff_durch_Bein_rock_frau_kleid_Sprint_Loop_mitte_b320.png"
+  },
+  {
+   "bild": "rock_frau_kleid_Sprint_Loop_ende_b320",
+   "text": "Stoff laeuft quer durch das Bein (Bein ober- und unterhalb sichtbar): 10 Bildpunkte (Grenze 2), um y 458 x 231",
+   "pruefbild": "226_Stoff_durch_Bein_rock_frau_kleid_Sprint_Loop_ende_b320.png"
+  },
+  {
+   "bild": "rock_frau_kleid_Crouch_Idle_Loop_anfang_b000",
+   "text": "Bein-Haut an der Schnittkante sichtbar (256 Bildpunkte, Grenze 2), um y 445 x 365",
+   "pruefbild": "227_Schnittkante_sichtbar_rock_frau_kleid_Crouch_Idle_Loop_anfang_b000.png"
+  },
+  {
+   "bild": "rock_frau_kleid_Crouch_Idle_Loop_anfang_b040",
+   "text": "Bein-Haut an der Schnittkante sichtbar (207 Bildpunkte, Grenze 2), um y 508 x 313",
+   "pruefbild": "228_Schnittkante_sichtbar_rock_frau_kleid_Crouch_Idle_Loop_anfang_b040.png"
+  },
+  {
+   "bild": "rock_frau_kleid_Crouch_Idle_Loop_anfang_b320",
+   "text": "Bein-Haut an der Schnittkante sichtbar (17 Bildpunkte, Grenze 2), um y 473 x 356",
+   "pruefbild": "229_Schnittkante_sichtbar_rock_frau_kleid_Crouch_Idle_Loop_anfang_b320.png"
+  },
+  {
+   "bild": "rock_frau_kleid_Crouch_Idle_Loop_anfang_b320",
+   "text": "Stoff laeuft quer durch das Bein (Bein ober- und unterhalb sichtbar): 28 Bildpunkte (Grenze 2), um y 498 x 374",
+   "pruefbild": "230_Stoff_durch_Bein_rock_frau_kleid_Crouch_Idle_Loop_anfang_b320.png"
+  },
+  {
+   "bild": "rock_frau_kleid_Crouch_Idle_Loop_anfang_b270",
+   "text": "Stoff laeuft quer durch das Bein (Bein ober- und unterhalb sichtbar): 25 Bildpunkte (Grenze 2), um y 493 x 356",
+   "pruefbild": "231_Stoff_durch_Bein_rock_frau_kleid_Crouch_Idle_Loop_anfang_b270.png"
+  },
+  {
+   "bild": "rock_frau_kleid_Crouch_Idle_Loop_mitte_b000",
+   "text": "Bein-Haut an der Schnittkante sichtbar (275 Bildpunkte, Grenze 2), um y 446 x 368",
+   "pruefbild": "232_Schnittkante_sichtbar_rock_frau_kleid_Crouch_Idle_Loop_mitte_b000.png"
+  },
+  {
+   "bild": "rock_frau_kleid_Crouch_Idle_Loop_mitte_b040",
+   "text": "Bein-Haut an der Schnittkante sichtbar (201 Bildpunkte, Grenze 2), um y 499 x 310",
+   "pruefbild": "233_Schnittkante_sichtbar_rock_frau_kleid_Crouch_Idle_Loop_mitte_b040.png"
+  },
+  {
+   "bild": "rock_frau_kleid_Crouch_Idle_Loop_mitte_b320",
+   "text": "Bein-Haut an der Schnittkante sichtbar (30 Bildpunkte, Grenze 2), um y 468 x 357",
+   "pruefbild": "234_Schnittkante_sichtbar_rock_frau_kleid_Crouch_Idle_Loop_mitte_b320.png"
+  },
+  {
+   "bild": "rock_frau_kleid_Crouch_Idle_Loop_mitte_b320",
+   "text": "Stoff laeuft quer durch das Bein (Bein ober- und unterhalb sichtbar): 21 Bildpunkte (Grenze 2), um y 494 x 377",
+   "pruefbild": "235_Stoff_durch_Bein_rock_frau_kleid_Crouch_Idle_Loop_mitte_b320.png"
+  },
+  {
+   "bild": "rock_frau_kleid_Crouch_Idle_Loop_mitte_b270",
+   "text": "Stoff laeuft quer durch das Bein (Bein ober- und unterhalb sichtbar): 11 Bildpunkte (Grenze 2), um y 477 x 357",
+   "pruefbild": "236_Stoff_durch_Bein_rock_frau_kleid_Crouch_Idle_Loop_mitte_b270.png"
+  },
+  {
+   "bild": "rock_frau_kleid_Crouch_Idle_Loop_ende_b000",
+   "text": "Bein-Haut an der Schnittkante sichtbar (254 Bildpunkte, Grenze 2), um y 446 x 365",
+   "pruefbild": "237_Schnittkante_sichtbar_rock_frau_kleid_Crouch_Idle_Loop_ende_b000.png"
+  },
+  {
+   "bild": "rock_frau_kleid_Crouch_Idle_Loop_ende_b040",
+   "text": "Bein-Haut an der Schnittkante sichtbar (202 Bildpunkte, Grenze 2), um y 508 x 313",
+   "pruefbild": "238_Schnittkante_sichtbar_rock_frau_kleid_Crouch_Idle_Loop_ende_b040.png"
+  },
+  {
+   "bild": "rock_frau_kleid_Crouch_Idle_Loop_ende_b320",
+   "text": "Bein-Haut an der Schnittkante sichtbar (18 Bildpunkte, Grenze 2), um y 473 x 355",
+   "pruefbild": "239_Schnittkante_sichtbar_rock_frau_kleid_Crouch_Idle_Loop_ende_b320.png"
+  },
+  {
+   "bild": "rock_frau_kleid_Crouch_Idle_Loop_ende_b320",
+   "text": "Stoff laeuft quer durch das Bein (Bein ober- und unterhalb sichtbar): 29 Bildpunkte (Grenze 2), um y 498 x 374",
+   "pruefbild": "240_Stoff_durch_Bein_rock_frau_kleid_Crouch_Idle_Loop_ende_b320.png"
+  },
+  {
+   "bild": "rock_frau_kleid_Crouch_Idle_Loop_ende_b270",
+   "text": "Stoff laeuft quer durch das Bein (Bein ober- und unterhalb sichtbar): 50 Bildpunkte (Grenze 2), um y 501 x 356",
+   "pruefbild": "241_Stoff_durch_Bein_rock_frau_kleid_Crouch_Idle_Loop_ende_b270.png"
+  },
+  {
+   "bild": "rock_frau_kleid_Crouch_Fwd_Loop_anfang_b000",
+   "text": "Bein-Haut an der Schnittkante sichtbar (250 Bildpunkte, Grenze 2), um y 444 x 365",
+   "pruefbild": "242_Schnittkante_sichtbar_rock_frau_kleid_Crouch_Fwd_Loop_anfang_b000.png"
+  },
+  {
+   "bild": "rock_frau_kleid_Crouch_Fwd_Loop_anfang_b040",
+   "text": "Bein-Haut an der Schnittkante sichtbar (200 Bildpunkte, Grenze 2), um y 505 x 313",
+   "pruefbild": "243_Schnittkante_sichtbar_rock_frau_kleid_Crouch_Fwd_Loop_anfang_b040.png"
+  },
+  {
+   "bild": "rock_frau_kleid_Crouch_Fwd_Loop_anfang_b320",
+   "text": "Bein-Haut an der Schnittkante sichtbar (17 Bildpunkte, Grenze 2), um y 471 x 355",
+   "pruefbild": "244_Schnittkante_sichtbar_rock_frau_kleid_Crouch_Fwd_Loop_anfang_b320.png"
+  },
+  {
+   "bild": "rock_frau_kleid_Crouch_Fwd_Loop_anfang_b320",
+   "text": "Stoff laeuft quer durch das Bein (Bein ober- und unterhalb sichtbar): 26 Bildpunkte (Grenze 2), um y 495 x 374",
+   "pruefbild": "245_Stoff_durch_Bein_rock_frau_kleid_Crouch_Fwd_Loop_anfang_b320.png"
+  },
+  {
+   "bild": "rock_frau_kleid_Crouch_Fwd_Loop_anfang_b270",
+   "text": "Stoff laeuft quer durch das Bein (Bein ober- und unterhalb sichtbar): 32 Bildpunkte (Grenze 2), um y 492 x 356",
+   "pruefbild": "246_Stoff_durch_Bein_rock_frau_kleid_Crouch_Fwd_Loop_anfang_b270.png"
+  },
+  {
+   "bild": "rock_frau_kleid_Crouch_Fwd_Loop_mitte_b000",
+   "text": "Bein-Haut an der Schnittkante sichtbar (263 Bildpunkte, Grenze 2), um y 439 x 270",
+   "pruefbild": "247_Schnittkante_sichtbar_rock_frau_kleid_Crouch_Fwd_Loop_mitte_b000.png"
+  },
+  {
+   "bild": "rock_frau_kleid_Crouch_Fwd_Loop_mitte_b000",
+   "text": "Hand liegt im Rock am Bein statt darauf: 150 Bildpunkte (Grenze 2), um y 523 x 409",
+   "pruefbild": "248_Hand_durch_Stoff_rock_frau_kleid_Crouch_Fwd_Loop_mitte_b000.png"
+  },
+  {
+   "bild": "rock_frau_kleid_Crouch_Fwd_Loop_mitte_b040",
+   "text": "Bein-Haut an der Schnittkante sichtbar (2 Bildpunkte, Grenze 2), um y 473 x 291",
+   "pruefbild": "249_Schnittkante_sichtbar_rock_frau_kleid_Crouch_Fwd_Loop_mitte_b040.png"
+  },
+  {
+   "bild": "rock_frau_kleid_Crouch_Fwd_Loop_mitte_b040",
+   "text": "Stoff laeuft quer durch das Bein (Bein ober- und unterhalb sichtbar): 2 Bildpunkte (Grenze 2), um y 494 x 276",
+   "pruefbild": "250_Stoff_durch_Bein_rock_frau_kleid_Crouch_Fwd_Loop_mitte_b040.png"
+  },
+  {
+   "bild": "rock_frau_kleid_Crouch_Fwd_Loop_mitte_b040",
+   "text": "Hand liegt im Rock am Bein statt darauf: 112 Bildpunkte (Grenze 2), um y 543 x 416",
+   "pruefbild": "251_Hand_durch_Stoff_rock_frau_kleid_Crouch_Fwd_Loop_mitte_b040.png"
+  },
+  {
+   "bild": "rock_frau_kleid_Crouch_Fwd_Loop_mitte_b320",
+   "text": "Bein-Haut an der Schnittkante sichtbar (209 Bildpunkte, Grenze 2), um y 520 x 341",
+   "pruefbild": "252_Schnittkante_sichtbar_rock_frau_kleid_Crouch_Fwd_Loop_mitte_b320.png"
+  },
+  {
+   "bild": "rock_frau_kleid_Crouch_Fwd_Loop_mitte_b320",
+   "text": "Hand liegt im Rock am Bein statt darauf: 43 Bildpunkte (Grenze 2), um y 484 x 366",
+   "pruefbild": "253_Hand_durch_Stoff_rock_frau_kleid_Crouch_Fwd_Loop_mitte_b320.png"
+  },
+  {
+   "bild": "rock_frau_kleid_Crouch_Fwd_Loop_mitte_b090",
+   "text": "Hand liegt im Rock am Bein statt darauf: 10 Bildpunkte (Grenze 2), um y 599 x 359",
+   "pruefbild": "254_Hand_durch_Stoff_rock_frau_kleid_Crouch_Fwd_Loop_mitte_b090.png"
+  },
+  {
+   "bild": "rock_frau_kleid_Crouch_Fwd_Loop_mitte_b270",
+   "text": "Hand liegt im Rock am Bein statt darauf: 7 Bildpunkte (Grenze 2), um y 503 x 269",
+   "pruefbild": "255_Hand_durch_Stoff_rock_frau_kleid_Crouch_Fwd_Loop_mitte_b270.png"
+  },
+  {
+   "bild": "rock_frau_kleid_Crouch_Fwd_Loop_mitte_b180",
+   "text": "Hand liegt im Rock am Bein statt darauf: 99 Bildpunkte (Grenze 2), um y 542 x 228",
+   "pruefbild": "256_Hand_durch_Stoff_rock_frau_kleid_Crouch_Fwd_Loop_mitte_b180.png"
+  },
+  {
+   "bild": "rock_frau_kleid_Crouch_Fwd_Loop_ende_b000",
+   "text": "Bein-Haut an der Schnittkante sichtbar (250 Bildpunkte, Grenze 2), um y 445 x 365",
+   "pruefbild": "257_Schnittkante_sichtbar_rock_frau_kleid_Crouch_Fwd_Loop_ende_b000.png"
+  },
+  {
+   "bild": "rock_frau_kleid_Crouch_Fwd_Loop_ende_b040",
+   "text": "Bein-Haut an der Schnittkante sichtbar (199 Bildpunkte, Grenze 2), um y 506 x 313",
+   "pruefbild": "258_Schnittkante_sichtbar_rock_frau_kleid_Crouch_Fwd_Loop_ende_b040.png"
+  },
+  {
+   "bild": "rock_frau_kleid_Crouch_Fwd_Loop_ende_b320",
+   "text": "Bein-Haut an der Schnittkante sichtbar (17 Bildpunkte, Grenze 2), um y 472 x 355",
+   "pruefbild": "259_Schnittkante_sichtbar_rock_frau_kleid_Crouch_Fwd_Loop_ende_b320.png"
+  },
+  {
+   "bild": "rock_frau_kleid_Crouch_Fwd_Loop_ende_b320",
+   "text": "Stoff laeuft quer durch das Bein (Bein ober- und unterhalb sichtbar): 27 Bildpunkte (Grenze 2), um y 496 x 374",
+   "pruefbild": "260_Stoff_durch_Bein_rock_frau_kleid_Crouch_Fwd_Loop_ende_b320.png"
+  },
+  {
+   "bild": "rock_frau_kleid_Crouch_Fwd_Loop_ende_b270",
+   "text": "Stoff laeuft quer durch das Bein (Bein ober- und unterhalb sichtbar): 32 Bildpunkte (Grenze 2), um y 493 x 356",
+   "pruefbild": "261_Stoff_durch_Bein_rock_frau_kleid_Crouch_Fwd_Loop_ende_b270.png"
+  },
+  {
+   "bild": "rock_frau_kleid_Jump_Start_anfang_b000",
+   "text": "Bein-Haut an der Schnittkante sichtbar (45 Bildpunkte, Grenze 2), um y 481 x 340",
+   "pruefbild": "262_Schnittkante_sichtbar_rock_frau_kleid_Jump_Start_anfang_b000.png"
+  },
+  {
+   "bild": "rock_frau_kleid_Jump_Start_anfang_b000",
+   "text": "Stoff laeuft quer durch das Bein (Bein ober- und unterhalb sichtbar): 52 Bildpunkte (Grenze 2), um y 526 x 227",
+   "pruefbild": "263_Stoff_durch_Bein_rock_frau_kleid_Jump_Start_anfang_b000.png"
+  },
+  {
+   "bild": "rock_frau_kleid_Jump_Start_anfang_b040",
+   "text": "Bein-Haut an der Schnittkante sichtbar (205 Bildpunkte, Grenze 2), um y 480 x 277",
+   "pruefbild": "264_Schnittkante_sichtbar_rock_frau_kleid_Jump_Start_anfang_b040.png"
+  },
+  {
+   "bild": "rock_frau_kleid_Jump_Start_anfang_b040",
+   "text": "Stoff laeuft quer durch das Bein (Bein ober- und unterhalb sichtbar): 13 Bildpunkte (Grenze 2), um y 501 x 262",
+   "pruefbild": "265_Stoff_durch_Bein_rock_frau_kleid_Jump_Start_anfang_b040.png"
+  },
+  {
+   "bild": "rock_frau_kleid_Jump_Start_anfang_b320",
+   "text": "Bein-Haut an der Schnittkante sichtbar (25 Bildpunkte, Grenze 2), um y 488 x 366",
+   "pruefbild": "266_Schnittkante_sichtbar_rock_frau_kleid_Jump_Start_anfang_b320.png"
+  },
+  {
+   "bild": "rock_frau_kleid_Jump_Start_anfang_b320",
+   "text": "Stoff laeuft quer durch das Bein (Bein ober- und unterhalb sichtbar): 78 Bildpunkte (Grenze 2), um y 520 x 379",
+   "pruefbild": "267_Stoff_durch_Bein_rock_frau_kleid_Jump_Start_anfang_b320.png"
+  },
+  {
+   "bild": "rock_frau_kleid_Jump_Start_anfang_b180",
+   "text": "Hand liegt im Rock am Bein statt darauf: 10 Bildpunkte (Grenze 2), um y 469 x 243",
+   "pruefbild": "268_Hand_durch_Stoff_rock_frau_kleid_Jump_Start_anfang_b180.png"
+  },
+  {
+   "bild": "rock_frau_kleid_Jump_Start_mitte_b000",
+   "text": "Stoff laeuft quer durch das Bein (Bein ober- und unterhalb sichtbar): 81 Bildpunkte (Grenze 2), um y 453 x 388",
+   "pruefbild": "269_Stoff_durch_Bein_rock_frau_kleid_Jump_Start_mitte_b000.png"
+  },
+  {
+   "bild": "rock_frau_kleid_Jump_Start_ende_b000",
+   "text": "Stoff laeuft quer durch das Bein (Bein ober- und unterhalb sichtbar): 14 Bildpunkte (Grenze 2), um y 452 x 383",
+   "pruefbild": "270_Stoff_durch_Bein_rock_frau_kleid_Jump_Start_ende_b000.png"
+  },
+  {
+   "bild": "rock_frau_kleid_Jump_Start_ende_b040",
+   "text": "Stoff laeuft quer durch das Bein (Bein ober- und unterhalb sichtbar): 10 Bildpunkte (Grenze 2), um y 452 x 396",
+   "pruefbild": "271_Stoff_durch_Bein_rock_frau_kleid_Jump_Start_ende_b040.png"
+  },
+  {
+   "bild": "rock_frau_kleid_Jump_Loop_anfang_b000",
+   "text": "Stoff laeuft quer durch das Bein (Bein ober- und unterhalb sichtbar): 12 Bildpunkte (Grenze 2), um y 454 x 383",
+   "pruefbild": "272_Stoff_durch_Bein_rock_frau_kleid_Jump_Loop_anfang_b000.png"
+  },
+  {
+   "bild": "rock_frau_kleid_Jump_Loop_anfang_b040",
+   "text": "Stoff laeuft quer durch das Bein (Bein ober- und unterhalb sichtbar): 10 Bildpunkte (Grenze 2), um y 455 x 396",
+   "pruefbild": "273_Stoff_durch_Bein_rock_frau_kleid_Jump_Loop_anfang_b040.png"
+  },
+  {
+   "bild": "rock_frau_kleid_Jump_Loop_mitte_b040",
+   "text": "Stoff laeuft quer durch das Bein (Bein ober- und unterhalb sichtbar): 6 Bildpunkte (Grenze 2), um y 457 x 402",
+   "pruefbild": "274_Stoff_durch_Bein_rock_frau_kleid_Jump_Loop_mitte_b040.png"
+  },
+  {
+   "bild": "rock_frau_kleid_Jump_Loop_ende_b000",
+   "text": "Stoff laeuft quer durch das Bein (Bein ober- und unterhalb sichtbar): 12 Bildpunkte (Grenze 2), um y 453 x 383",
+   "pruefbild": "275_Stoff_durch_Bein_rock_frau_kleid_Jump_Loop_ende_b000.png"
+  },
+  {
+   "bild": "rock_frau_kleid_Jump_Loop_ende_b040",
+   "text": "Stoff laeuft quer durch das Bein (Bein ober- und unterhalb sichtbar): 10 Bildpunkte (Grenze 2), um y 454 x 396",
+   "pruefbild": "276_Stoff_durch_Bein_rock_frau_kleid_Jump_Loop_ende_b040.png"
+  },
+  {
+   "bild": "rock_frau_kleid_Sitting_Enter_mitte_b000",
+   "text": "Bein-Haut an der Schnittkante sichtbar (43 Bildpunkte, Grenze 2), um y 451 x 298",
+   "pruefbild": "277_Schnittkante_sichtbar_rock_frau_kleid_Sitting_Enter_mitte_b000.png"
+  },
+  {
+   "bild": "rock_frau_kleid_Sitting_Enter_mitte_b000",
+   "text": "Hand liegt im Rock am Bein statt darauf: 539 Bildpunkte (Grenze 2), um y 424 x 282",
+   "pruefbild": "278_Hand_durch_Stoff_rock_frau_kleid_Sitting_Enter_mitte_b000.png"
+  },
+  {
+   "bild": "rock_frau_kleid_Sitting_Enter_mitte_b040",
+   "text": "Bein-Haut an der Schnittkante sichtbar (34 Bildpunkte, Grenze 2), um y 452 x 294",
+   "pruefbild": "279_Schnittkante_sichtbar_rock_frau_kleid_Sitting_Enter_mitte_b040.png"
+  },
+  {
+   "bild": "rock_frau_kleid_Sitting_Enter_mitte_b040",
+   "text": "Hand liegt im Rock am Bein statt darauf: 444 Bildpunkte (Grenze 2), um y 428 x 342",
+   "pruefbild": "280_Hand_durch_Stoff_rock_frau_kleid_Sitting_Enter_mitte_b040.png"
+  },
+  {
+   "bild": "rock_frau_kleid_Sitting_Enter_mitte_b320",
+   "text": "Bein-Haut an der Schnittkante sichtbar (22 Bildpunkte, Grenze 2), um y 447 x 354",
+   "pruefbild": "281_Schnittkante_sichtbar_rock_frau_kleid_Sitting_Enter_mitte_b320.png"
+  },
+  {
+   "bild": "rock_frau_kleid_Sitting_Enter_mitte_b320",
+   "text": "Hand liegt im Rock am Bein statt darauf: 522 Bildpunkte (Grenze 2), um y 432 x 305",
+   "pruefbild": "282_Hand_durch_Stoff_rock_frau_kleid_Sitting_Enter_mitte_b320.png"
+  },
+  {
+   "bild": "rock_frau_kleid_Sitting_Enter_mitte_b090",
+   "text": "Hand liegt im Rock am Bein statt darauf: 293 Bildpunkte (Grenze 2), um y 434 x 294",
+   "pruefbild": "283_Hand_durch_Stoff_rock_frau_kleid_Sitting_Enter_mitte_b090.png"
+  },
+  {
+   "bild": "rock_frau_kleid_Sitting_Enter_mitte_b270",
+   "text": "Hand liegt im Rock am Bein statt darauf: 484 Bildpunkte (Grenze 2), um y 433 x 347",
+   "pruefbild": "284_Hand_durch_Stoff_rock_frau_kleid_Sitting_Enter_mitte_b270.png"
+  },
+  {
+   "bild": "rock_frau_kleid_Sitting_Enter_mitte_b180",
+   "text": "Hand liegt im Rock am Bein statt darauf: 125 Bildpunkte (Grenze 2), um y 418 x 278",
+   "pruefbild": "285_Hand_durch_Stoff_rock_frau_kleid_Sitting_Enter_mitte_b180.png"
+  },
+  {
+   "bild": "rock_frau_kleid_Sitting_Enter_ende_b000",
+   "text": "Bein-Haut an der Schnittkante sichtbar (154 Bildpunkte, Grenze 2), um y 446 x 349",
+   "pruefbild": "286_Schnittkante_sichtbar_rock_frau_kleid_Sitting_Enter_ende_b000.png"
+  },
+  {
+   "bild": "rock_frau_kleid_Sitting_Enter_ende_b000",
+   "text": "Hand liegt im Rock am Bein statt darauf: 119 Bildpunkte (Grenze 2), um y 419 x 270",
+   "pruefbild": "287_Hand_durch_Stoff_rock_frau_kleid_Sitting_Enter_ende_b000.png"
+  },
+  {
+   "bild": "rock_frau_kleid_Sitting_Enter_ende_b040",
+   "text": "Bein-Haut an der Schnittkante sichtbar (283 Bildpunkte, Grenze 2), um y 449 x 317",
+   "pruefbild": "288_Schnittkante_sichtbar_rock_frau_kleid_Sitting_Enter_ende_b040.png"
+  },
+  {
+   "bild": "rock_frau_kleid_Sitting_Enter_ende_b040",
+   "text": "Hand liegt im Rock am Bein statt darauf: 167 Bildpunkte (Grenze 2), um y 437 x 384",
+   "pruefbild": "289_Hand_durch_Stoff_rock_frau_kleid_Sitting_Enter_ende_b040.png"
+  },
+  {
+   "bild": "rock_frau_kleid_Sitting_Enter_ende_b320",
+   "text": "Bein-Haut an der Schnittkante sichtbar (191 Bildpunkte, Grenze 2), um y 443 x 330",
+   "pruefbild": "290_Schnittkante_sichtbar_rock_frau_kleid_Sitting_Enter_ende_b320.png"
+  },
+  {
+   "bild": "rock_frau_kleid_Sitting_Enter_ende_b320",
+   "text": "Stoff laeuft quer durch das Bein (Bein ober- und unterhalb sichtbar): 10 Bildpunkte (Grenze 2), um y 486 x 352",
+   "pruefbild": "291_Stoff_durch_Bein_rock_frau_kleid_Sitting_Enter_ende_b320.png"
+  },
+  {
+   "bild": "rock_frau_kleid_Sitting_Enter_ende_b320",
+   "text": "Hand liegt im Rock am Bein statt darauf: 242 Bildpunkte (Grenze 2), um y 433 x 268",
+   "pruefbild": "292_Hand_durch_Stoff_rock_frau_kleid_Sitting_Enter_ende_b320.png"
+  },
+  {
+   "bild": "rock_frau_kleid_Sitting_Enter_ende_b090",
+   "text": "Hand liegt im Rock am Bein statt darauf: 303 Bildpunkte (Grenze 2), um y 453 x 332",
+   "pruefbild": "293_Hand_durch_Stoff_rock_frau_kleid_Sitting_Enter_ende_b090.png"
+  },
+  {
+   "bild": "rock_frau_kleid_Sitting_Enter_ende_b270",
+   "text": "Hand liegt im Rock am Bein statt darauf: 380 Bildpunkte (Grenze 2), um y 447 x 307",
+   "pruefbild": "294_Hand_durch_Stoff_rock_frau_kleid_Sitting_Enter_ende_b270.png"
+  },
+  {
+   "bild": "rock_frau_kleid_Sitting_Idle_Loop_anfang_b000",
+   "text": "Bein-Haut an der Schnittkante sichtbar (154 Bildpunkte, Grenze 2), um y 447 x 349",
+   "pruefbild": "295_Schnittkante_sichtbar_rock_frau_kleid_Sitting_Idle_Loop_anfang_b000.png"
+  },
+  {
+   "bild": "rock_frau_kleid_Sitting_Idle_Loop_anfang_b000",
+   "text": "Hand liegt im Rock am Bein statt darauf: 128 Bildpunkte (Grenze 2), um y 420 x 270",
+   "pruefbild": "296_Hand_durch_Stoff_rock_frau_kleid_Sitting_Idle_Loop_anfang_b000.png"
+  },
+  {
+   "bild": "rock_frau_kleid_Sitting_Idle_Loop_anfang_b040",
+   "text": "Bein-Haut an der Schnittkante sichtbar (286 Bildpunkte, Grenze 2), um y 450 x 317",
+   "pruefbild": "297_Schnittkante_sichtbar_rock_frau_kleid_Sitting_Idle_Loop_anfang_b040.png"
+  },
+  {
+   "bild": "rock_frau_kleid_Sitting_Idle_Loop_anfang_b040",
+   "text": "Hand liegt im Rock am Bein statt darauf: 164 Bildpunkte (Grenze 2), um y 438 x 384",
+   "pruefbild": "298_Hand_durch_Stoff_rock_frau_kleid_Sitting_Idle_Loop_anfang_b040.png"
+  },
+  {
+   "bild": "rock_frau_kleid_Sitting_Idle_Loop_anfang_b320",
+   "text": "Bein-Haut an der Schnittkante sichtbar (187 Bildpunkte, Grenze 2), um y 444 x 330",
+   "pruefbild": "299_Schnittkante_sichtbar_rock_frau_kleid_Sitting_Idle_Loop_anfang_b320.png"
+  },
+  {
+   "bild": "rock_frau_kleid_Sitting_Idle_Loop_anfang_b320",
+   "text": "Stoff laeuft quer durch das Bein (Bein ober- und unterhalb sichtbar): 8 Bildpunkte (Grenze 2), um y 487 x 352",
+   "pruefbild": "300_Stoff_durch_Bein_rock_frau_kleid_Sitting_Idle_Loop_anfang_b320.png"
+  },
+  {
+   "bild": "rock_frau_kleid_Sitting_Idle_Loop_anfang_b320",
+   "text": "Hand liegt im Rock am Bein statt darauf: 247 Bildpunkte (Grenze 2), um y 434 x 267",
+   "pruefbild": "301_Hand_durch_Stoff_rock_frau_kleid_Sitting_Idle_Loop_anfang_b320.png"
+  },
+  {
+   "bild": "rock_frau_kleid_Sitting_Idle_Loop_anfang_b090",
+   "text": "Hand liegt im Rock am Bein statt darauf: 304 Bildpunkte (Grenze 2), um y 454 x 332",
+   "pruefbild": "302_Hand_durch_Stoff_rock_frau_kleid_Sitting_Idle_Loop_anfang_b090.png"
+  },
+  {
+   "bild": "rock_frau_kleid_Sitting_Idle_Loop_anfang_b270",
+   "text": "Hand liegt im Rock am Bein statt darauf: 380 Bildpunkte (Grenze 2), um y 448 x 307",
+   "pruefbild": "303_Hand_durch_Stoff_rock_frau_kleid_Sitting_Idle_Loop_anfang_b270.png"
+  },
+  {
+   "bild": "rock_frau_kleid_Sitting_Idle_Loop_mitte_b000",
+   "text": "Bein-Haut an der Schnittkante sichtbar (157 Bildpunkte, Grenze 2), um y 448 x 349",
+   "pruefbild": "304_Schnittkante_sichtbar_rock_frau_kleid_Sitting_Idle_Loop_mitte_b000.png"
+  },
+  {
+   "bild": "rock_frau_kleid_Sitting_Idle_Loop_mitte_b000",
+   "text": "Hand liegt im Rock am Bein statt darauf: 140 Bildpunkte (Grenze 2), um y 420 x 270",
+   "pruefbild": "305_Hand_durch_Stoff_rock_frau_kleid_Sitting_Idle_Loop_mitte_b000.png"
+  },
+  {
+   "bild": "rock_frau_kleid_Sitting_Idle_Loop_mitte_b040",
+   "text": "Bein-Haut an der Schnittkante sichtbar (279 Bildpunkte, Grenze 2), um y 450 x 317",
+   "pruefbild": "306_Schnittkante_sichtbar_rock_frau_kleid_Sitting_Idle_Loop_mitte_b040.png"
+  },
+  {
+   "bild": "rock_frau_kleid_Sitting_Idle_Loop_mitte_b040",
+   "text": "Hand liegt im Rock am Bein statt darauf: 163 Bildpunkte (Grenze 2), um y 438 x 384",
+   "pruefbild": "307_Hand_durch_Stoff_rock_frau_kleid_Sitting_Idle_Loop_mitte_b040.png"
+  },
+  {
+   "bild": "rock_frau_kleid_Sitting_Idle_Loop_mitte_b320",
+   "text": "Bein-Haut an der Schnittkante sichtbar (189 Bildpunkte, Grenze 2), um y 444 x 330",
+   "pruefbild": "308_Schnittkante_sichtbar_rock_frau_kleid_Sitting_Idle_Loop_mitte_b320.png"
+  },
+  {
+   "bild": "rock_frau_kleid_Sitting_Idle_Loop_mitte_b320",
+   "text": "Stoff laeuft quer durch das Bein (Bein ober- und unterhalb sichtbar): 10 Bildpunkte (Grenze 2), um y 488 x 351",
+   "pruefbild": "309_Stoff_durch_Bein_rock_frau_kleid_Sitting_Idle_Loop_mitte_b320.png"
+  },
+  {
+   "bild": "rock_frau_kleid_Sitting_Idle_Loop_mitte_b320",
+   "text": "Hand liegt im Rock am Bein statt darauf: 252 Bildpunkte (Grenze 2), um y 434 x 267",
+   "pruefbild": "310_Hand_durch_Stoff_rock_frau_kleid_Sitting_Idle_Loop_mitte_b320.png"
+  },
+  {
+   "bild": "rock_frau_kleid_Sitting_Idle_Loop_mitte_b090",
+   "text": "Hand liegt im Rock am Bein statt darauf: 300 Bildpunkte (Grenze 2), um y 454 x 333",
+   "pruefbild": "311_Hand_durch_Stoff_rock_frau_kleid_Sitting_Idle_Loop_mitte_b090.png"
+  },
+  {
+   "bild": "rock_frau_kleid_Sitting_Idle_Loop_mitte_b270",
+   "text": "Hand liegt im Rock am Bein statt darauf: 385 Bildpunkte (Grenze 2), um y 448 x 306",
+   "pruefbild": "312_Hand_durch_Stoff_rock_frau_kleid_Sitting_Idle_Loop_mitte_b270.png"
+  },
+  {
+   "bild": "rock_frau_kleid_Sitting_Idle_Loop_ende_b000",
+   "text": "Bein-Haut an der Schnittkante sichtbar (157 Bildpunkte, Grenze 2), um y 446 x 349",
+   "pruefbild": "313_Schnittkante_sichtbar_rock_frau_kleid_Sitting_Idle_Loop_ende_b000.png"
+  },
+  {
+   "bild": "rock_frau_kleid_Sitting_Idle_Loop_ende_b000",
+   "text": "Hand liegt im Rock am Bein statt darauf: 126 Bildpunkte (Grenze 2), um y 418 x 270",
+   "pruefbild": "314_Hand_durch_Stoff_rock_frau_kleid_Sitting_Idle_Loop_ende_b000.png"
+  },
+  {
+   "bild": "rock_frau_kleid_Sitting_Idle_Loop_ende_b040",
+   "text": "Bein-Haut an der Schnittkante sichtbar (281 Bildpunkte, Grenze 2), um y 449 x 317",
+   "pruefbild": "315_Schnittkante_sichtbar_rock_frau_kleid_Sitting_Idle_Loop_ende_b040.png"
+  },
+  {
+   "bild": "rock_frau_kleid_Sitting_Idle_Loop_ende_b040",
+   "text": "Hand liegt im Rock am Bein statt darauf: 168 Bildpunkte (Grenze 2), um y 437 x 384",
+   "pruefbild": "316_Hand_durch_Stoff_rock_frau_kleid_Sitting_Idle_Loop_ende_b040.png"
+  },
+  {
+   "bild": "rock_frau_kleid_Sitting_Idle_Loop_ende_b320",
+   "text": "Bein-Haut an der Schnittkante sichtbar (188 Bildpunkte, Grenze 2), um y 443 x 330",
+   "pruefbild": "317_Schnittkante_sichtbar_rock_frau_kleid_Sitting_Idle_Loop_ende_b320.png"
+  },
+  {
+   "bild": "rock_frau_kleid_Sitting_Idle_Loop_ende_b320",
+   "text": "Stoff laeuft quer durch das Bein (Bein ober- und unterhalb sichtbar): 8 Bildpunkte (Grenze 2), um y 485 x 352",
+   "pruefbild": "318_Stoff_durch_Bein_rock_frau_kleid_Sitting_Idle_Loop_ende_b320.png"
+  },
+  {
+   "bild": "rock_frau_kleid_Sitting_Idle_Loop_ende_b320",
+   "text": "Hand liegt im Rock am Bein statt darauf: 253 Bildpunkte (Grenze 2), um y 433 x 267",
+   "pruefbild": "319_Hand_durch_Stoff_rock_frau_kleid_Sitting_Idle_Loop_ende_b320.png"
+  },
+  {
+   "bild": "rock_frau_kleid_Sitting_Idle_Loop_ende_b090",
+   "text": "Hand liegt im Rock am Bein statt darauf: 301 Bildpunkte (Grenze 2), um y 452 x 333",
+   "pruefbild": "320_Hand_durch_Stoff_rock_frau_kleid_Sitting_Idle_Loop_ende_b090.png"
+  },
+  {
+   "bild": "rock_frau_kleid_Sitting_Idle_Loop_ende_b270",
+   "text": "Hand liegt im Rock am Bein statt darauf: 379 Bildpunkte (Grenze 2), um y 447 x 307",
+   "pruefbild": "321_Hand_durch_Stoff_rock_frau_kleid_Sitting_Idle_Loop_ende_b270.png"
+  },
+  {
+   "bild": "rock_frau_kleid_Sitting_Talking_Loop_anfang_b000",
+   "text": "Bein-Haut an der Schnittkante sichtbar (229 Bildpunkte, Grenze 2), um y 443 x 350",
+   "pruefbild": "322_Schnittkante_sichtbar_rock_frau_kleid_Sitting_Talking_Loop_anfang_b000.png"
+  },
+  {
+   "bild": "rock_frau_kleid_Sitting_Talking_Loop_anfang_b040",
+   "text": "Bein-Haut an der Schnittkante sichtbar (288 Bildpunkte, Grenze 2), um y 451 x 317",
+   "pruefbild": "323_Schnittkante_sichtbar_rock_frau_kleid_Sitting_Talking_Loop_anfang_b040.png"
+  },
+  {
+   "bild": "rock_frau_kleid_Sitting_Talking_Loop_anfang_b320",
+   "text": "Bein-Haut an der Schnittkante sichtbar (193 Bildpunkte, Grenze 2), um y 445 x 330",
+   "pruefbild": "324_Schnittkante_sichtbar_rock_frau_kleid_Sitting_Talking_Loop_anfang_b320.png"
+  },
+  {
+   "bild": "rock_frau_kleid_Sitting_Talking_Loop_anfang_b320",
+   "text": "Stoff laeuft quer durch das Bein (Bein ober- und unterhalb sichtbar): 9 Bildpunkte (Grenze 2), um y 489 x 352",
+   "pruefbild": "325_Stoff_durch_Bein_rock_frau_kleid_Sitting_Talking_Loop_anfang_b320.png"
+  },
+  {
+   "bild": "rock_frau_kleid_Sitting_Talking_Loop_mitte_b000",
+   "text": "Bein-Haut an der Schnittkante sichtbar (250 Bildpunkte, Grenze 2), um y 443 x 349",
+   "pruefbild": "326_Schnittkante_sichtbar_rock_frau_kleid_Sitting_Talking_Loop_mitte_b000.png"
+  },
+  {
+   "bild": "rock_frau_kleid_Sitting_Talking_Loop_mitte_b040",
+   "text": "Bein-Haut an der Schnittkante sichtbar (281 Bildpunkte, Grenze 2), um y 447 x 308",
+   "pruefbild": "327_Schnittkante_sichtbar_rock_frau_kleid_Sitting_Talking_Loop_mitte_b040.png"
+  },
+  {
+   "bild": "rock_frau_kleid_Sitting_Talking_Loop_mitte_b040",
+   "text": "Stoff laeuft quer durch das Bein (Bein ober- und unterhalb sichtbar): 3 Bildpunkte (Grenze 2), um y 484 x 285",
+   "pruefbild": "328_Stoff_durch_Bein_rock_frau_kleid_Sitting_Talking_Loop_mitte_b040.png"
+  },
+  {
+   "bild": "rock_frau_kleid_Sitting_Talking_Loop_mitte_b320",
+   "text": "Bein-Haut an der Schnittkante sichtbar (170 Bildpunkte, Grenze 2), um y 443 x 330",
+   "pruefbild": "329_Schnittkante_sichtbar_rock_frau_kleid_Sitting_Talking_Loop_mitte_b320.png"
+  },
+  {
+   "bild": "rock_frau_kleid_Sitting_Talking_Loop_mitte_b320",
+   "text": "Stoff laeuft quer durch das Bein (Bein ober- und unterhalb sichtbar): 9 Bildpunkte (Grenze 2), um y 486 x 352",
+   "pruefbild": "330_Stoff_durch_Bein_rock_frau_kleid_Sitting_Talking_Loop_mitte_b320.png"
+  },
+  {
+   "bild": "rock_frau_kleid_Sitting_Talking_Loop_ende_b000",
+   "text": "Bein-Haut an der Schnittkante sichtbar (229 Bildpunkte, Grenze 2), um y 443 x 350",
+   "pruefbild": "331_Schnittkante_sichtbar_rock_frau_kleid_Sitting_Talking_Loop_ende_b000.png"
+  },
+  {
+   "bild": "rock_frau_kleid_Sitting_Talking_Loop_ende_b040",
+   "text": "Bein-Haut an der Schnittkante sichtbar (288 Bildpunkte, Grenze 2), um y 451 x 317",
+   "pruefbild": "332_Schnittkante_sichtbar_rock_frau_kleid_Sitting_Talking_Loop_ende_b040.png"
+  },
+  {
+   "bild": "rock_frau_kleid_Sitting_Talking_Loop_ende_b320",
+   "text": "Bein-Haut an der Schnittkante sichtbar (187 Bildpunkte, Grenze 2), um y 445 x 330",
+   "pruefbild": "333_Schnittkante_sichtbar_rock_frau_kleid_Sitting_Talking_Loop_ende_b320.png"
+  },
+  {
+   "bild": "rock_frau_kleid_Sitting_Talking_Loop_ende_b320",
+   "text": "Stoff laeuft quer durch das Bein (Bein ober- und unterhalb sichtbar): 8 Bildpunkte (Grenze 2), um y 487 x 352",
+   "pruefbild": "334_Stoff_durch_Bein_rock_frau_kleid_Sitting_Talking_Loop_ende_b320.png"
+  },
+  {
+   "bild": "rock_frau_kleid_Sitting_Exit_anfang_b000",
+   "text": "Bein-Haut an der Schnittkante sichtbar (154 Bildpunkte, Grenze 2), um y 446 x 349",
+   "pruefbild": "335_Schnittkante_sichtbar_rock_frau_kleid_Sitting_Exit_anfang_b000.png"
+  },
+  {
+   "bild": "rock_frau_kleid_Sitting_Exit_anfang_b000",
+   "text": "Hand liegt im Rock am Bein statt darauf: 119 Bildpunkte (Grenze 2), um y 419 x 270",
+   "pruefbild": "336_Hand_durch_Stoff_rock_frau_kleid_Sitting_Exit_anfang_b000.png"
+  },
+  {
+   "bild": "rock_frau_kleid_Sitting_Exit_anfang_b040",
+   "text": "Bein-Haut an der Schnittkante sichtbar (283 Bildpunkte, Grenze 2), um y 449 x 317",
+   "pruefbild": "337_Schnittkante_sichtbar_rock_frau_kleid_Sitting_Exit_anfang_b040.png"
+  },
+  {
+   "bild": "rock_frau_kleid_Sitting_Exit_anfang_b040",
+   "text": "Hand liegt im Rock am Bein statt darauf: 167 Bildpunkte (Grenze 2), um y 437 x 384",
+   "pruefbild": "338_Hand_durch_Stoff_rock_frau_kleid_Sitting_Exit_anfang_b040.png"
+  },
+  {
+   "bild": "rock_frau_kleid_Sitting_Exit_anfang_b320",
+   "text": "Bein-Haut an der Schnittkante sichtbar (190 Bildpunkte, Grenze 2), um y 443 x 330",
+   "pruefbild": "339_Schnittkante_sichtbar_rock_frau_kleid_Sitting_Exit_anfang_b320.png"
+  },
+  {
+   "bild": "rock_frau_kleid_Sitting_Exit_anfang_b320",
+   "text": "Stoff laeuft quer durch das Bein (Bein ober- und unterhalb sichtbar): 10 Bildpunkte (Grenze 2), um y 486 x 352",
+   "pruefbild": "340_Stoff_durch_Bein_rock_frau_kleid_Sitting_Exit_anfang_b320.png"
+  },
+  {
+   "bild": "rock_frau_kleid_Sitting_Exit_anfang_b320",
+   "text": "Hand liegt im Rock am Bein statt darauf: 242 Bildpunkte (Grenze 2), um y 433 x 268",
+   "pruefbild": "341_Hand_durch_Stoff_rock_frau_kleid_Sitting_Exit_anfang_b320.png"
+  },
+  {
+   "bild": "rock_frau_kleid_Sitting_Exit_anfang_b090",
+   "text": "Hand liegt im Rock am Bein statt darauf: 303 Bildpunkte (Grenze 2), um y 453 x 332",
+   "pruefbild": "342_Hand_durch_Stoff_rock_frau_kleid_Sitting_Exit_anfang_b090.png"
+  },
+  {
+   "bild": "rock_frau_kleid_Sitting_Exit_anfang_b270",
+   "text": "Hand liegt im Rock am Bein statt darauf: 380 Bildpunkte (Grenze 2), um y 447 x 307",
+   "pruefbild": "343_Hand_durch_Stoff_rock_frau_kleid_Sitting_Exit_anfang_b270.png"
+  },
+  {
+   "bild": "rock_frau_kleid_Sitting_Exit_mitte_b000",
+   "text": "Bein-Haut an der Schnittkante sichtbar (6 Bildpunkte, Grenze 2), um y 450 x 327",
+   "pruefbild": "344_Schnittkante_sichtbar_rock_frau_kleid_Sitting_Exit_mitte_b000.png"
+  },
+  {
+   "bild": "rock_frau_kleid_Sitting_Exit_mitte_b000",
+   "text": "Hand liegt im Rock am Bein statt darauf: 239 Bildpunkte (Grenze 2), um y 422 x 363",
+   "pruefbild": "345_Hand_durch_Stoff_rock_frau_kleid_Sitting_Exit_mitte_b000.png"
+  },
+  {
+   "bild": "rock_frau_kleid_Sitting_Exit_mitte_b040",
+   "text": "Hand liegt im Rock am Bein statt darauf: 180 Bildpunkte (Grenze 2), um y 426 x 339",
+   "pruefbild": "346_Hand_durch_Stoff_rock_frau_kleid_Sitting_Exit_mitte_b040.png"
+  },
+  {
+   "bild": "rock_frau_kleid_Sitting_Exit_mitte_b320",
+   "text": "Bein-Haut an der Schnittkante sichtbar (2 Bildpunkte, Grenze 2), um y 447 x 357",
+   "pruefbild": "347_Schnittkante_sichtbar_rock_frau_kleid_Sitting_Exit_mitte_b320.png"
+  },
+  {
+   "bild": "rock_frau_kleid_Sitting_Exit_mitte_b320",
+   "text": "Hand liegt im Rock am Bein statt darauf: 247 Bildpunkte (Grenze 2), um y 418 x 365",
+   "pruefbild": "348_Hand_durch_Stoff_rock_frau_kleid_Sitting_Exit_mitte_b320.png"
+  },
+  {
+   "bild": "rock_frau_kleid_Sitting_Exit_mitte_b090",
+   "text": "Hand liegt im Rock am Bein statt darauf: 5 Bildpunkte (Grenze 2), um y 428 x 303",
+   "pruefbild": "349_Hand_durch_Stoff_rock_frau_kleid_Sitting_Exit_mitte_b090.png"
+  },
+  {
+   "bild": "rock_frau_kleid_Sitting_Exit_mitte_b270",
+   "text": "Hand liegt im Rock am Bein statt darauf: 35 Bildpunkte (Grenze 2), um y 428 x 352",
+   "pruefbild": "350_Hand_durch_Stoff_rock_frau_kleid_Sitting_Exit_mitte_b270.png"
+  },
+  {
+   "bild": "rock_frau_kleid_Sitting_Exit_mitte_b180",
+   "text": "Hand liegt im Rock am Bein statt darauf: 157 Bildpunkte (Grenze 2), um y 410 x 286",
+   "pruefbild": "351_Hand_durch_Stoff_rock_frau_kleid_Sitting_Exit_mitte_b180.png"
+  },
+  {
+   "bild": "rock_frau_kleid_GroundSit_Enter_mitte_b000",
+   "text": "Bein-Haut an der Schnittkante sichtbar (78 Bildpunkte, Grenze 2), um y 489 x 375",
+   "pruefbild": "352_Schnittkante_sichtbar_rock_frau_kleid_GroundSit_Enter_mitte_b000.png"
+  },
+  {
+   "bild": "rock_frau_kleid_GroundSit_Enter_mitte_b000",
+   "text": "Stoff laeuft quer durch das Bein (Bein ober- und unterhalb sichtbar): 71 Bildpunkte (Grenze 2), um y 516 x 231",
+   "pruefbild": "353_Stoff_durch_Bein_rock_frau_kleid_GroundSit_Enter_mitte_b000.png"
+  },
+  {
+   "bild": "rock_frau_kleid_GroundSit_Enter_mitte_b040",
+   "text": "Bein-Haut an der Schnittkante sichtbar (21 Bildpunkte, Grenze 2), um y 473 x 335",
+   "pruefbild": "354_Schnittkante_sichtbar_rock_frau_kleid_GroundSit_Enter_mitte_b040.png"
+  },
+  {
+   "bild": "rock_frau_kleid_GroundSit_Enter_mitte_b040",
+   "text": "Stoff laeuft quer durch das Bein (Bein ober- und unterhalb sichtbar): 47 Bildpunkte (Grenze 2), um y 526 x 378",
+   "pruefbild": "355_Stoff_durch_Bein_rock_frau_kleid_GroundSit_Enter_mitte_b040.png"
+  },
+  {
+   "bild": "rock_frau_kleid_GroundSit_Enter_mitte_b320",
+   "text": "Bein-Haut an der Schnittkante sichtbar (24 Bildpunkte, Grenze 2), um y 485 x 272",
+   "pruefbild": "356_Schnittkante_sichtbar_rock_frau_kleid_GroundSit_Enter_mitte_b320.png"
+  },
+  {
+   "bild": "rock_frau_kleid_GroundSit_Enter_mitte_b320",
+   "text": "Stoff laeuft quer durch das Bein (Bein ober- und unterhalb sichtbar): 106 Bildpunkte (Grenze 2), um y 502 x 392",
+   "pruefbild": "357_Stoff_durch_Bein_rock_frau_kleid_GroundSit_Enter_mitte_b320.png"
+  },
+  {
+   "bild": "rock_frau_kleid_GroundSit_Enter_mitte_b270",
+   "text": "Stoff laeuft quer durch das Bein (Bein ober- und unterhalb sichtbar): 3 Bildpunkte (Grenze 2), um y 538 x 334",
+   "pruefbild": "358_Stoff_durch_Bein_rock_frau_kleid_GroundSit_Enter_mitte_b270.png"
+  },
+  {
+   "bild": "rock_frau_kleid_GroundSit_Enter_ende_b000",
+   "text": "Bein-Haut an der Schnittkante sichtbar (262 Bildpunkte, Grenze 2), um y 517 x 257",
+   "pruefbild": "359_Schnittkante_sichtbar_rock_frau_kleid_GroundSit_Enter_ende_b000.png"
+  },
+  {
+   "bild": "rock_frau_kleid_GroundSit_Enter_ende_b040",
+   "text": "Bein-Haut an der Schnittkante sichtbar (84 Bildpunkte, Grenze 2), um y 514 x 316",
+   "pruefbild": "360_Schnittkante_sichtbar_rock_frau_kleid_GroundSit_Enter_ende_b040.png"
+  },
+  {
+   "bild": "rock_frau_kleid_GroundSit_Enter_ende_b320",
+   "text": "Bein-Haut an der Schnittkante sichtbar (497 Bildpunkte, Grenze 2), um y 529 x 305",
+   "pruefbild": "361_Schnittkante_sichtbar_rock_frau_kleid_GroundSit_Enter_ende_b320.png"
+  },
+  {
+   "bild": "rock_frau_kleid_GroundSit_Enter_ende_b270",
+   "text": "Bein-Haut an der Schnittkante sichtbar (201 Bildpunkte, Grenze 2), um y 539 x 258",
+   "pruefbild": "362_Schnittkante_sichtbar_rock_frau_kleid_GroundSit_Enter_ende_b270.png"
+  },
+  {
+   "bild": "rock_frau_kleid_GroundSit_Idle_Loop_anfang_b000",
+   "text": "Bein-Haut an der Schnittkante sichtbar (261 Bildpunkte, Grenze 2), um y 519 x 258",
+   "pruefbild": "363_Schnittkante_sichtbar_rock_frau_kleid_GroundSit_Idle_Loop_anfang_b000.png"
+  },
+  {
+   "bild": "rock_frau_kleid_GroundSit_Idle_Loop_anfang_b040",
+   "text": "Bein-Haut an der Schnittkante sichtbar (77 Bildpunkte, Grenze 2), um y 517 x 333",
+   "pruefbild": "364_Schnittkante_sichtbar_rock_frau_kleid_GroundSit_Idle_Loop_anfang_b040.png"
+  },
+  {
+   "bild": "rock_frau_kleid_GroundSit_Idle_Loop_anfang_b320",
+   "text": "Bein-Haut an der Schnittkante sichtbar (491 Bildpunkte, Grenze 2), um y 531 x 305",
+   "pruefbild": "365_Schnittkante_sichtbar_rock_frau_kleid_GroundSit_Idle_Loop_anfang_b320.png"
+  },
+  {
+   "bild": "rock_frau_kleid_GroundSit_Idle_Loop_anfang_b270",
+   "text": "Bein-Haut an der Schnittkante sichtbar (208 Bildpunkte, Grenze 2), um y 541 x 259",
+   "pruefbild": "366_Schnittkante_sichtbar_rock_frau_kleid_GroundSit_Idle_Loop_anfang_b270.png"
+  },
+  {
+   "bild": "rock_frau_kleid_GroundSit_Idle_Loop_mitte_b000",
+   "text": "Bein-Haut an der Schnittkante sichtbar (280 Bildpunkte, Grenze 2), um y 516 x 356",
+   "pruefbild": "367_Schnittkante_sichtbar_rock_frau_kleid_GroundSit_Idle_Loop_mitte_b000.png"
+  },
+  {
+   "bild": "rock_frau_kleid_GroundSit_Idle_Loop_mitte_b040",
+   "text": "Bein-Haut an der Schnittkante sichtbar (82 Bildpunkte, Grenze 2), um y 516 x 311",
+   "pruefbild": "368_Schnittkante_sichtbar_rock_frau_kleid_GroundSit_Idle_Loop_mitte_b040.png"
+  },
+  {
+   "bild": "rock_frau_kleid_GroundSit_Idle_Loop_mitte_b320",
+   "text": "Bein-Haut an der Schnittkante sichtbar (495 Bildpunkte, Grenze 2), um y 529 x 306",
+   "pruefbild": "369_Schnittkante_sichtbar_rock_frau_kleid_GroundSit_Idle_Loop_mitte_b320.png"
+  },
+  {
+   "bild": "rock_frau_kleid_GroundSit_Idle_Loop_mitte_b270",
+   "text": "Bein-Haut an der Schnittkante sichtbar (213 Bildpunkte, Grenze 2), um y 540 x 259",
+   "pruefbild": "370_Schnittkante_sichtbar_rock_frau_kleid_GroundSit_Idle_Loop_mitte_b270.png"
+  },
+  {
+   "bild": "rock_frau_kleid_GroundSit_Idle_Loop_ende_b000",
+   "text": "Bein-Haut an der Schnittkante sichtbar (259 Bildpunkte, Grenze 2), um y 518 x 258",
+   "pruefbild": "371_Schnittkante_sichtbar_rock_frau_kleid_GroundSit_Idle_Loop_ende_b000.png"
+  },
+  {
+   "bild": "rock_frau_kleid_GroundSit_Idle_Loop_ende_b040",
+   "text": "Bein-Haut an der Schnittkante sichtbar (77 Bildpunkte, Grenze 2), um y 516 x 334",
+   "pruefbild": "372_Schnittkante_sichtbar_rock_frau_kleid_GroundSit_Idle_Loop_ende_b040.png"
+  },
+  {
+   "bild": "rock_frau_kleid_GroundSit_Idle_Loop_ende_b320",
+   "text": "Bein-Haut an der Schnittkante sichtbar (495 Bildpunkte, Grenze 2), um y 530 x 305",
+   "pruefbild": "373_Schnittkante_sichtbar_rock_frau_kleid_GroundSit_Idle_Loop_ende_b320.png"
+  },
+  {
+   "bild": "rock_frau_kleid_GroundSit_Idle_Loop_ende_b270",
+   "text": "Bein-Haut an der Schnittkante sichtbar (206 Bildpunkte, Grenze 2), um y 540 x 258",
+   "pruefbild": "374_Schnittkante_sichtbar_rock_frau_kleid_GroundSit_Idle_Loop_ende_b270.png"
+  },
+  {
+   "bild": "rock_frau_kleid_GroundSit_Exit_anfang_b000",
+   "text": "Bein-Haut an der Schnittkante sichtbar (275 Bildpunkte, Grenze 2), um y 518 x 255",
+   "pruefbild": "375_Schnittkante_sichtbar_rock_frau_kleid_GroundSit_Exit_anfang_b000.png"
+  },
+  {
+   "bild": "rock_frau_kleid_GroundSit_Exit_anfang_b040",
+   "text": "Bein-Haut an der Schnittkante sichtbar (71 Bildpunkte, Grenze 2), um y 503 x 335",
+   "pruefbild": "376_Schnittkante_sichtbar_rock_frau_kleid_GroundSit_Exit_anfang_b040.png"
+  },
+  {
+   "bild": "rock_frau_kleid_GroundSit_Exit_anfang_b320",
+   "text": "Bein-Haut an der Schnittkante sichtbar (489 Bildpunkte, Grenze 2), um y 531 x 305",
+   "pruefbild": "377_Schnittkante_sichtbar_rock_frau_kleid_GroundSit_Exit_anfang_b320.png"
+  },
+  {
+   "bild": "rock_frau_kleid_GroundSit_Exit_anfang_b270",
+   "text": "Bein-Haut an der Schnittkante sichtbar (139 Bildpunkte, Grenze 2), um y 539 x 259",
+   "pruefbild": "378_Schnittkante_sichtbar_rock_frau_kleid_GroundSit_Exit_anfang_b270.png"
+  },
+  {
+   "bild": "rock_frau_kleid_GroundSit_Exit_mitte_b000",
+   "text": "Bein-Haut an der Schnittkante sichtbar (448 Bildpunkte, Grenze 2), um y 528 x 238",
+   "pruefbild": "379_Schnittkante_sichtbar_rock_frau_kleid_GroundSit_Exit_mitte_b000.png"
+  },
+  {
+   "bild": "rock_frau_kleid_GroundSit_Exit_mitte_b000",
+   "text": "Stoff laeuft quer durch das Bein (Bein ober- und unterhalb sichtbar): 589 Bildpunkte (Grenze 2), um y 557 x 377",
+   "pruefbild": "380_Stoff_durch_Bein_rock_frau_kleid_GroundSit_Exit_mitte_b000.png"
+  },
+  {
+   "bild": "rock_frau_kleid_GroundSit_Exit_mitte_b040",
+   "text": "Bein-Haut an der Schnittkante sichtbar (28 Bildpunkte, Grenze 2), um y 484 x 252",
+   "pruefbild": "381_Schnittkante_sichtbar_rock_frau_kleid_GroundSit_Exit_mitte_b040.png"
+  },
+  {
+   "bild": "rock_frau_kleid_GroundSit_Exit_mitte_b040",
+   "text": "Stoff laeuft quer durch das Bein (Bein ober- und unterhalb sichtbar): 140 Bildpunkte (Grenze 2), um y 547 x 328",
+   "pruefbild": "382_Stoff_durch_Bein_rock_frau_kleid_GroundSit_Exit_mitte_b040.png"
+  },
+  {
+   "bild": "rock_frau_kleid_GroundSit_Exit_mitte_b320",
+   "text": "Bein-Haut an der Schnittkante sichtbar (583 Bildpunkte, Grenze 2), um y 513 x 281",
+   "pruefbild": "383_Schnittkante_sichtbar_rock_frau_kleid_GroundSit_Exit_mitte_b320.png"
+  },
+  {
+   "bild": "rock_frau_kleid_GroundSit_Exit_mitte_b320",
+   "text": "Stoff laeuft quer durch das Bein (Bein ober- und unterhalb sichtbar): 788 Bildpunkte (Grenze 2), um y 579 x 251",
+   "pruefbild": "384_Stoff_durch_Bein_rock_frau_kleid_GroundSit_Exit_mitte_b320.png"
+  },
+  {
+   "bild": "rock_frau_kleid_GroundSit_Exit_mitte_b090",
+   "text": "Stoff laeuft quer durch das Bein (Bein ober- und unterhalb sichtbar): 75 Bildpunkte (Grenze 2), um y 523 x 230",
+   "pruefbild": "385_Stoff_durch_Bein_rock_frau_kleid_GroundSit_Exit_mitte_b090.png"
+  },
+  {
+   "bild": "rock_frau_kleid_Crawl_Enter_mitte_b040",
+   "text": "Stoff laeuft quer durch das Bein (Bein ober- und unterhalb sichtbar): 112 Bildpunkte (Grenze 2), um y 592 x 467",
+   "pruefbild": "386_Stoff_durch_Bein_rock_frau_kleid_Crawl_Enter_mitte_b040.png"
+  },
+  {
+   "bild": "rock_frau_kleid_Crawl_Enter_mitte_b320",
+   "text": "Stoff laeuft quer durch das Bein (Bein ober- und unterhalb sichtbar): 25 Bildpunkte (Grenze 2), um y 560 x 213",
+   "pruefbild": "387_Stoff_durch_Bein_rock_frau_kleid_Crawl_Enter_mitte_b320.png"
+  },
+  {
+   "bild": "rock_frau_kleid_Crawl_Enter_ende_b000",
+   "text": "Bein-Haut an der Schnittkante sichtbar (20 Bildpunkte, Grenze 2), um y 546 x 381",
+   "pruefbild": "388_Schnittkante_sichtbar_rock_frau_kleid_Crawl_Enter_ende_b000.png"
+  },
+  {
+   "bild": "rock_frau_kleid_Crawl_Enter_ende_b000",
+   "text": "Stoff laeuft quer durch das Bein (Bein ober- und unterhalb sichtbar): 423 Bildpunkte (Grenze 2), um y 507 x 373",
+   "pruefbild": "389_Stoff_durch_Bein_rock_frau_kleid_Crawl_Enter_ende_b000.png"
+  },
+  {
+   "bild": "rock_frau_kleid_Crawl_Enter_ende_b040",
+   "text": "Bein-Haut an der Schnittkante sichtbar (8 Bildpunkte, Grenze 2), um y 519 x 346",
+   "pruefbild": "390_Schnittkante_sichtbar_rock_frau_kleid_Crawl_Enter_ende_b040.png"
+  },
+  {
+   "bild": "rock_frau_kleid_Crawl_Enter_ende_b270",
+   "text": "Stoff laeuft quer durch das Bein (Bein ober- und unterhalb sichtbar): 6 Bildpunkte (Grenze 2), um y 573 x 109",
+   "pruefbild": "391_Stoff_durch_Bein_rock_frau_kleid_Crawl_Enter_ende_b270.png"
+  },
+  {
+   "bild": "rock_frau_kleid_Crawl_Enter_ende_b180",
+   "text": "Bein-Haut an der Schnittkante sichtbar (76 Bildpunkte, Grenze 2), um y 694 x 275",
+   "pruefbild": "392_Schnittkante_sichtbar_rock_frau_kleid_Crawl_Enter_ende_b180.png"
+  },
+  {
+   "bild": "rock_frau_kleid_Crawl_Idle_Loop_anfang_b000",
+   "text": "Bein-Haut an der Schnittkante sichtbar (21 Bildpunkte, Grenze 2), um y 547 x 381",
+   "pruefbild": "393_Schnittkante_sichtbar_rock_frau_kleid_Crawl_Idle_Loop_anfang_b000.png"
+  },
+  {
+   "bild": "rock_frau_kleid_Crawl_Idle_Loop_anfang_b000",
+   "text": "Stoff laeuft quer durch das Bein (Bein ober- und unterhalb sichtbar): 411 Bildpunkte (Grenze 2), um y 508 x 374",
+   "pruefbild": "394_Stoff_durch_Bein_rock_frau_kleid_Crawl_Idle_Loop_anfang_b000.png"
+  },
+  {
+   "bild": "rock_frau_kleid_Crawl_Idle_Loop_anfang_b040",
+   "text": "Bein-Haut an der Schnittkante sichtbar (9 Bildpunkte, Grenze 2), um y 520 x 346",
+   "pruefbild": "395_Schnittkante_sichtbar_rock_frau_kleid_Crawl_Idle_Loop_anfang_b040.png"
+  },
+  {
+   "bild": "rock_frau_kleid_Crawl_Idle_Loop_anfang_b270",
+   "text": "Stoff laeuft quer durch das Bein (Bein ober- und unterhalb sichtbar): 4 Bildpunkte (Grenze 2), um y 574 x 109",
+   "pruefbild": "396_Stoff_durch_Bein_rock_frau_kleid_Crawl_Idle_Loop_anfang_b270.png"
+  },
+  {
+   "bild": "rock_frau_kleid_Crawl_Idle_Loop_anfang_b180",
+   "text": "Bein-Haut an der Schnittkante sichtbar (73 Bildpunkte, Grenze 2), um y 695 x 275",
+   "pruefbild": "397_Schnittkante_sichtbar_rock_frau_kleid_Crawl_Idle_Loop_anfang_b180.png"
+  },
+  {
+   "bild": "rock_frau_kleid_Crawl_Idle_Loop_mitte_b000",
+   "text": "Bein-Haut an der Schnittkante sichtbar (18 Bildpunkte, Grenze 2), um y 548 x 379",
+   "pruefbild": "398_Schnittkante_sichtbar_rock_frau_kleid_Crawl_Idle_Loop_mitte_b000.png"
+  },
+  {
+   "bild": "rock_frau_kleid_Crawl_Idle_Loop_mitte_b000",
+   "text": "Stoff laeuft quer durch das Bein (Bein ober- und unterhalb sichtbar): 384 Bildpunkte (Grenze 2), um y 508 x 373",
+   "pruefbild": "399_Stoff_durch_Bein_rock_frau_kleid_Crawl_Idle_Loop_mitte_b000.png"
+  },
+  {
+   "bild": "rock_frau_kleid_Crawl_Idle_Loop_mitte_b040",
+   "text": "Bein-Haut an der Schnittkante sichtbar (10 Bildpunkte, Grenze 2), um y 520 x 346",
+   "pruefbild": "400_Schnittkante_sichtbar_rock_frau_kleid_Crawl_Idle_Loop_mitte_b040.png"
+  },
+  {
+   "bild": "rock_frau_kleid_Crawl_Idle_Loop_mitte_b180",
+   "text": "Bein-Haut an der Schnittkante sichtbar (72 Bildpunkte, Grenze 2), um y 694 x 272",
+   "pruefbild": "401_Schnittkante_sichtbar_rock_frau_kleid_Crawl_Idle_Loop_mitte_b180.png"
+  },
+  {
+   "bild": "rock_frau_kleid_Crawl_Idle_Loop_ende_b000",
+   "text": "Bein-Haut an der Schnittkante sichtbar (21 Bildpunkte, Grenze 2), um y 546 x 381",
+   "pruefbild": "402_Schnittkante_sichtbar_rock_frau_kleid_Crawl_Idle_Loop_ende_b000.png"
+  },
+  {
+   "bild": "rock_frau_kleid_Crawl_Idle_Loop_ende_b000",
+   "text": "Stoff laeuft quer durch das Bein (Bein ober- und unterhalb sichtbar): 412 Bildpunkte (Grenze 2), um y 507 x 374",
+   "pruefbild": "403_Stoff_durch_Bein_rock_frau_kleid_Crawl_Idle_Loop_ende_b000.png"
+  },
+  {
+   "bild": "rock_frau_kleid_Crawl_Idle_Loop_ende_b040",
+   "text": "Bein-Haut an der Schnittkante sichtbar (10 Bildpunkte, Grenze 2), um y 518 x 346",
+   "pruefbild": "404_Schnittkante_sichtbar_rock_frau_kleid_Crawl_Idle_Loop_ende_b040.png"
+  },
+  {
+   "bild": "rock_frau_kleid_Crawl_Idle_Loop_ende_b270",
+   "text": "Stoff laeuft quer durch das Bein (Bein ober- und unterhalb sichtbar): 9 Bildpunkte (Grenze 2), um y 572 x 109",
+   "pruefbild": "405_Stoff_durch_Bein_rock_frau_kleid_Crawl_Idle_Loop_ende_b270.png"
+  },
+  {
+   "bild": "rock_frau_kleid_Crawl_Idle_Loop_ende_b180",
+   "text": "Bein-Haut an der Schnittkante sichtbar (76 Bildpunkte, Grenze 2), um y 693 x 275",
+   "pruefbild": "406_Schnittkante_sichtbar_rock_frau_kleid_Crawl_Idle_Loop_ende_b180.png"
+  },
+  {
+   "bild": "rock_frau_kleid_Crawl_Fwd_Loop_anfang_b000",
+   "text": "Bein-Haut an der Schnittkante sichtbar (8 Bildpunkte, Grenze 2), um y 557 x 381",
+   "pruefbild": "407_Schnittkante_sichtbar_rock_frau_kleid_Crawl_Fwd_Loop_anfang_b000.png"
+  },
+  {
+   "bild": "rock_frau_kleid_Crawl_Fwd_Loop_anfang_b000",
+   "text": "Stoff laeuft quer durch das Bein (Bein ober- und unterhalb sichtbar): 569 Bildpunkte (Grenze 2), um y 515 x 374",
+   "pruefbild": "408_Stoff_durch_Bein_rock_frau_kleid_Crawl_Fwd_Loop_anfang_b000.png"
+  },
+  {
+   "bild": "rock_frau_kleid_Crawl_Fwd_Loop_anfang_b040",
+   "text": "Stoff laeuft quer durch das Bein (Bein ober- und unterhalb sichtbar): 246 Bildpunkte (Grenze 2), um y 508 x 332",
+   "pruefbild": "409_Stoff_durch_Bein_rock_frau_kleid_Crawl_Fwd_Loop_anfang_b040.png"
+  },
+  {
+   "bild": "rock_frau_kleid_Crawl_Fwd_Loop_anfang_b320",
+   "text": "Stoff laeuft quer durch das Bein (Bein ober- und unterhalb sichtbar): 169 Bildpunkte (Grenze 2), um y 587 x 134",
+   "pruefbild": "410_Stoff_durch_Bein_rock_frau_kleid_Crawl_Fwd_Loop_anfang_b320.png"
+  },
+  {
+   "bild": "rock_frau_kleid_Crawl_Fwd_Loop_anfang_b270",
+   "text": "Stoff laeuft quer durch das Bein (Bein ober- und unterhalb sichtbar): 143 Bildpunkte (Grenze 2), um y 637 x 162",
+   "pruefbild": "411_Stoff_durch_Bein_rock_frau_kleid_Crawl_Fwd_Loop_anfang_b270.png"
+  },
+  {
+   "bild": "rock_frau_kleid_Crawl_Fwd_Loop_anfang_b180",
+   "text": "Bein-Haut an der Schnittkante sichtbar (48 Bildpunkte, Grenze 2), um y 714 x 274",
+   "pruefbild": "412_Schnittkante_sichtbar_rock_frau_kleid_Crawl_Fwd_Loop_anfang_b180.png"
+  },
+  {
+   "bild": "rock_frau_kleid_Crawl_Fwd_Loop_mitte_b000",
+   "text": "Bein-Haut an der Schnittkante sichtbar (32 Bildpunkte, Grenze 2), um y 546 x 255",
+   "pruefbild": "413_Schnittkante_sichtbar_rock_frau_kleid_Crawl_Fwd_Loop_mitte_b000.png"
+  },
+  {
+   "bild": "rock_frau_kleid_Crawl_Fwd_Loop_mitte_b000",
+   "text": "Stoff laeuft quer durch das Bein (Bein ober- und unterhalb sichtbar): 913 Bildpunkte (Grenze 2), um y 506 x 266",
+   "pruefbild": "414_Stoff_durch_Bein_rock_frau_kleid_Crawl_Fwd_Loop_mitte_b000.png"
+  },
+  {
+   "bild": "rock_frau_kleid_Crawl_Fwd_Loop_mitte_b040",
+   "text": "Stoff laeuft quer durch das Bein (Bein ober- und unterhalb sichtbar): 46 Bildpunkte (Grenze 2), um y 589 x 511",
+   "pruefbild": "415_Stoff_durch_Bein_rock_frau_kleid_Crawl_Fwd_Loop_mitte_b040.png"
+  },
+  {
+   "bild": "rock_frau_kleid_Crawl_Fwd_Loop_mitte_b320",
+   "text": "Stoff laeuft quer durch das Bein (Bein ober- und unterhalb sichtbar): 175 Bildpunkte (Grenze 2), um y 508 x 305",
+   "pruefbild": "416_Stoff_durch_Bein_rock_frau_kleid_Crawl_Fwd_Loop_mitte_b320.png"
+  },
+  {
+   "bild": "rock_frau_kleid_Crawl_Fwd_Loop_mitte_b090",
+   "text": "Stoff laeuft quer durch das Bein (Bein ober- und unterhalb sichtbar): 326 Bildpunkte (Grenze 2), um y 640 x 483",
+   "pruefbild": "417_Stoff_durch_Bein_rock_frau_kleid_Crawl_Fwd_Loop_mitte_b090.png"
+  },
+  {
+   "bild": "rock_frau_kleid_Crawl_Fwd_Loop_mitte_b180",
+   "text": "Bein-Haut an der Schnittkante sichtbar (144 Bildpunkte, Grenze 2), um y 707 x 365",
+   "pruefbild": "418_Schnittkante_sichtbar_rock_frau_kleid_Crawl_Fwd_Loop_mitte_b180.png"
+  },
+  {
+   "bild": "rock_frau_kleid_Crawl_Fwd_Loop_mitte_b180",
+   "text": "Stoff laeuft quer durch das Bein (Bein ober- und unterhalb sichtbar): 2 Bildpunkte (Grenze 2), um y 689 x 210",
+   "pruefbild": "419_Stoff_durch_Bein_rock_frau_kleid_Crawl_Fwd_Loop_mitte_b180.png"
+  },
+  {
+   "bild": "rock_frau_kleid_Crawl_Fwd_Loop_ende_b000",
+   "text": "Bein-Haut an der Schnittkante sichtbar (8 Bildpunkte, Grenze 2), um y 556 x 381",
+   "pruefbild": "420_Schnittkante_sichtbar_rock_frau_kleid_Crawl_Fwd_Loop_ende_b000.png"
+  },
+  {
+   "bild": "rock_frau_kleid_Crawl_Fwd_Loop_ende_b000",
+   "text": "Stoff laeuft quer durch das Bein (Bein ober- und unterhalb sichtbar): 591 Bildpunkte (Grenze 2), um y 514 x 373",
+   "pruefbild": "421_Stoff_durch_Bein_rock_frau_kleid_Crawl_Fwd_Loop_ende_b000.png"
+  },
+  {
+   "bild": "rock_frau_kleid_Crawl_Fwd_Loop_ende_b040",
+   "text": "Bein-Haut an der Schnittkante sichtbar (2 Bildpunkte, Grenze 2), um y 518 x 329",
+   "pruefbild": "422_Schnittkante_sichtbar_rock_frau_kleid_Crawl_Fwd_Loop_ende_b040.png"
+  },
+  {
+   "bild": "rock_frau_kleid_Crawl_Fwd_Loop_ende_b040",
+   "text": "Stoff laeuft quer durch das Bein (Bein ober- und unterhalb sichtbar): 247 Bildpunkte (Grenze 2), um y 507 x 332",
+   "pruefbild": "423_Stoff_durch_Bein_rock_frau_kleid_Crawl_Fwd_Loop_ende_b040.png"
+  },
+  {
+   "bild": "rock_frau_kleid_Crawl_Fwd_Loop_ende_b320",
+   "text": "Stoff laeuft quer durch das Bein (Bein ober- und unterhalb sichtbar): 166 Bildpunkte (Grenze 2), um y 586 x 134",
+   "pruefbild": "424_Stoff_durch_Bein_rock_frau_kleid_Crawl_Fwd_Loop_ende_b320.png"
+  },
+  {
+   "bild": "rock_frau_kleid_Crawl_Fwd_Loop_ende_b270",
+   "text": "Stoff laeuft quer durch das Bein (Bein ober- und unterhalb sichtbar): 142 Bildpunkte (Grenze 2), um y 636 x 162",
+   "pruefbild": "425_Stoff_durch_Bein_rock_frau_kleid_Crawl_Fwd_Loop_ende_b270.png"
+  },
+  {
+   "bild": "rock_frau_kleid_Crawl_Fwd_Loop_ende_b180",
+   "text": "Bein-Haut an der Schnittkante sichtbar (50 Bildpunkte, Grenze 2), um y 714 x 274",
+   "pruefbild": "426_Schnittkante_sichtbar_rock_frau_kleid_Crawl_Fwd_Loop_ende_b180.png"
+  },
+  {
+   "bild": "rock_frau_kleid_Crawl_Exit_anfang_b000",
+   "text": "Bein-Haut an der Schnittkante sichtbar (22 Bildpunkte, Grenze 2), um y 547 x 381",
+   "pruefbild": "427_Schnittkante_sichtbar_rock_frau_kleid_Crawl_Exit_anfang_b000.png"
+  },
+  {
+   "bild": "rock_frau_kleid_Crawl_Exit_anfang_b000",
+   "text": "Stoff laeuft quer durch das Bein (Bein ober- und unterhalb sichtbar): 421 Bildpunkte (Grenze 2), um y 507 x 373",
+   "pruefbild": "428_Stoff_durch_Bein_rock_frau_kleid_Crawl_Exit_anfang_b000.png"
+  },
+  {
+   "bild": "rock_frau_kleid_Crawl_Exit_anfang_b040",
+   "text": "Bein-Haut an der Schnittkante sichtbar (11 Bildpunkte, Grenze 2), um y 519 x 346",
+   "pruefbild": "429_Schnittkante_sichtbar_rock_frau_kleid_Crawl_Exit_anfang_b040.png"
+  },
+  {
+   "bild": "rock_frau_kleid_Crawl_Exit_anfang_b270",
+   "text": "Stoff laeuft quer durch das Bein (Bein ober- und unterhalb sichtbar): 5 Bildpunkte (Grenze 2), um y 574 x 109",
+   "pruefbild": "430_Stoff_durch_Bein_rock_frau_kleid_Crawl_Exit_anfang_b270.png"
+  },
+  {
+   "bild": "rock_frau_kleid_Crawl_Exit_anfang_b180",
+   "text": "Bein-Haut an der Schnittkante sichtbar (78 Bildpunkte, Grenze 2), um y 694 x 275",
+   "pruefbild": "431_Schnittkante_sichtbar_rock_frau_kleid_Crawl_Exit_anfang_b180.png"
+  },
+  {
+   "bild": "rock_frau_kleid_Crawl_Exit_mitte_b040",
+   "text": "Bein-Haut an der Schnittkante sichtbar (73 Bildpunkte, Grenze 2), um y 426 x 356",
+   "pruefbild": "432_Schnittkante_sichtbar_rock_frau_kleid_Crawl_Exit_mitte_b040.png"
+  },
+  {
+   "bild": "rock_frau_kleid_Crawl_Exit_mitte_b040",
+   "text": "Stoff laeuft quer durch das Bein (Bein ober- und unterhalb sichtbar): 26 Bildpunkte (Grenze 2), um y 452 x 354",
+   "pruefbild": "433_Stoff_durch_Bein_rock_frau_kleid_Crawl_Exit_mitte_b040.png"
+  }
+ ],
+ "rot_je_art": {
+  "Hand durch Stoff": 100,
+  "Schnittkante sichtbar": 205,
+  "Stoff durch Bein": 128
+ },
+ "nico_bilder": {
+  "rock_frau_bluse_rock_Sitting_Idle_Loop_mitte_b000": {
+   "soll": "Hand durch Stoff",
+   "rot": true
+  },
+  "rock_frau_kleid_GroundSit_Exit_mitte_b000": {
+   "soll": "Stoff durch Bein",
+   "rot": true
+  }
+ },
+ "ergebnis": "rot"
+}

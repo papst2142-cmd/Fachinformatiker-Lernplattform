@@ -90,7 +90,8 @@ UMLAUTE = [("Pruef", "Prüf"), ("pruef", "prüf"), ("Flaeche", "Fläche"), ("fla
            ("gruen", "grün"), ("Gruen", "Grün"), ("Rueck", "Rück"), ("rueck", "rück"), ("Zoepfe", "Zöpfe"), ("zoepfe", "zöpfe"),
            ("Buendchen", "Bündchen"), ("buendchen", "bündchen"), ("Abnahme-Nachweis", "Abnahme-Nachweis"), ("Staende", "Stände"),
            ("Stoff", "Stoff"), ("waehl", "wähl"), ("Waehl", "Wähl"), ("Hoehe", "Höhe"), ("Oeffnung", "Öffnung"), ("oeffnung", "öffnung"),
-           ("Saeum", "Säum"), ("dicke", "dicke"), ("Ruecken", "Rücken"), ("Schluessel", "Schlüssel"), ("muess", "müss"), ("Muetze", "Mütze")]
+           ("Saeum", "Säum"), ("dicke", "dicke"), ("Ruecken", "Rücken"), ("Schluessel", "Schlüssel"), ("muess", "müss"), ("Muetze", "Mütze"),
+           ("laeuft", "läuft"), ("Rueckseite", "Rückseite"), ("groesstes", "größtes"), ("Stuecke", "Stücke"), ("Stueck", "Stück")]
 
 
 def umlaute(t):
@@ -338,6 +339,10 @@ def miss_loch(a, foto, kl, funde, werte, ordner=None, gegen=False):
             funde.append(stelle(a["name"], a, "Haut durch Stoff", f"Haut ({', '.join(g)}) ringsum von Stoff umschlossen ({gr} Bildpunkte, Rand {anteil * 100:.0f} % Stoff)", m, gr))
     # (f) hohl: Innenseite des Stoffs neben der Hand mindestens HOHL_ANTEIL so gross wie die Hand (man sieht in einen leeren Aermel)
     innen = [i for i, k in enumerate(a["klassen"]) if k["art"] == "innen"]
+    # A 1.65.0 (P12-948 Koerperteil je Bildpunkt aus dem Knochen): nur die Innenseite des Arms ist ein Aermel (die Innenseite des
+    # Pullover-Saums an der Huefte neben der Hand war "Aermel hohl"); Laeufe ohne Teil je Innenseite (vor A 1.65.0) zaehlen alles
+    if any(a["klassen"][i].get("teil") for i in innen):
+        innen = [i for i in innen if a["klassen"][i].get("teil") in ("arm_l", "arm_r")]
     hand = maske_von(kl, [i for i in haut_idx(a) if a["klassen"][i]["gruppe"] == "hand"])
     tf0 = os.path.join(ordner or "", a["name"] + "_tiefe.png")
     if innen and hand.any() and ordner and os.path.exists(tf0):
@@ -378,6 +383,233 @@ def miss_loch(a, foto, kl, funde, werte, ordner=None, gegen=False):
         if nah.sum() > DURCHSTICH_PX:
             funde.append(stelle(a["name"], a, "Durchstich", f"Haut liegt {TIEFE_VON}-{TIEFE_BIS:.0f} mm vor dem Stoff, sticht durch ({int(nah.sum())} Bildpunkte)", nah, int(nah.sum())))
     werte.append({"bild": a["name"], "art": "figur", "bildpunkte": flaeche})
+
+
+# A 1.65.0 (Weisung P12-949 W1-W3): fremde Einzelbildpunkte. Je Bildpunkt sagt die Maske, welcher Stoff (Netz), welche Innenseite
+# oder welche Haut (Arm, Bein, Rumpf) dort liegt. Ein Stueck aus hoechstens FREMD_PX Bildpunkten (8er-Nachbarschaft) eines Stoffs,
+# das ringsum von anderem umgeben ist, ist fremd: ein dunkler Punkt im Pullover (Innenseite oder Hose sticht durch), ein
+# Aermel-Punkt in der Faust, ein Splitter neben dem Buendchen. Am Umriss zaehlt ein Stoff-Stueck nur, wenn es vom eigenen Stoff
+# abgeloest ist (kein Bildpunkt desselben Stoffs in FREMD_ABSTAND). Rot, wenn das Stueck im Foto sichtbar anders ist als der Stoff
+# ringsum (ein Kanal um mindestens FREMD_FARBE von 255): das Foto zeichnet Rueckseiten nicht, die Maske schon, und Grenzen zweier
+# Koerperteile desselben Stoffs sind gleich gefaerbt. Kopf, Haar, Augen und Brauen bleiben aussen vor (feine Teile des Gesichts).
+# Rock-Schnittkante (Zusatz Teil 7 zu P12-949, Nico 16.12.: das Bein darf nie aus dem Rock "durchglitschen"): die Maske gibt Bein-Haut
+# naeher als 1 cm an der Schnittkante (Rand der Bein-Haut ueber dem Rocksaum) die Gruppe "schnittkante". Sieht die Kamera davon
+# ROCK_PX Bildpunkte oder mehr, kommt das Bein am Rock vorbei oder durch ihn: rot. Gegenprobe: dieselben Bilder ohne Rock muessen rot sein.
+ROCK_PX = 2
+
+
+# P12-953 b (Nico 16.12. 13:01 MEZ zu den Rock-Bildern: "Bild 3 glitchen die Haende in den Rock auf die Beine. Bild 4 ist schlimm was
+# das glitchen des Stoffes durch die Beine angeht"): zwei Fehlerarten aus einer zweiten Maske und Tiefe OHNE Kleidung (welche Haut liegt
+# hinter dem Stoff). "Stoff durch Bein": Stoff vor Bein-Haut, und dasselbe Bein ist in derselben Bildspalte ober- UND unterhalb des
+# Stoffs (bis ROCK_BAND Bp.) direkt zu sehen (der Stoff laeuft quer durch das Bein). "Hand durch Stoff": Hand hinter dem Stoff, die
+# dort am Bein anliegt (Bein-Haut bis 5 Bp. daneben, Tiefe bis HAND_BEIN_MM gleich): die Hand liegt im Rock statt darauf.
+ROCK_BAND, HAND_BEIN_MM = 40, 20.0
+ROCK_NICO_ROT = [("rock_frau_bluse_rock_Sitting_Idle_Loop_mitte_b000", "Hand durch Stoff"),
+                 ("rock_frau_kleid_GroundSit_Exit_mitte_b000", "Stoff durch Bein")]
+
+
+def lade_maske(ordner, a, endung):
+    m = np.asarray(Image.open(os.path.join(ordner, a["name"] + endung)).convert("RGB")).astype(int)
+    return lade_ref_klassen(m, a["klassen"])
+
+
+def miss_rock(a, foto, kl, funde, werte, ordner=None, kl_haut=None, t=None, th=None):
+    K = a["klassen"]
+    ids = [i for i, k in enumerate(K) if k["art"] == "haut" and k.get("gruppe") == "schnittkante"]
+    m = np.isin(kl, ids)
+    n = int(m.sum())
+    w = {"bild": a["name"], "art": "schnittkante", "bildpunkte": n, "klassen": len(ids)}
+    if n >= ROCK_PX:
+        ys, xs = np.nonzero(m)
+        funde.append(stelle(a["name"], a, "Schnittkante sichtbar", f"Bein-Haut an der Schnittkante sichtbar ({n} Bildpunkte, Grenze {ROCK_PX}), um y {int(np.median(ys))} x {int(np.median(xs))}", m, n))
+    if kl_haut is None and ordner and os.path.exists(os.path.join(ordner, a["name"] + "_maske_haut.png")):
+        kl_haut = lade_maske(ordner, a, "_maske_haut.png")
+        t, th = tiefe(os.path.join(ordner, a["name"] + "_tiefe.png")), tiefe(os.path.join(ordner, a["name"] + "_tiefe_haut.png"))
+    if kl_haut is not None:
+        # nur der Rock selbst (Netz endet auf _Rock, wie FigurRock.IstRock) und Innenseite bis 3 Bp. neben ihm; Radler und Schuhe
+        # liegen absichtlich eng am Bein (Gegenprobe ohne Rock: sonst 157 Fehlalarme an der Radlerhose, 62 an Innenseiten der Schuhe)
+        rockm = np.isin(kl, [i for i, k in enumerate(K) if k["art"] == "kleidung" and k["netz"].endswith("_Rock")])
+        nah = rockm.copy()
+        for _ in range(3):
+            nah[1:] |= nah[:-1].copy(); nah[:-1] |= nah[1:].copy(); nah[:, 1:] |= nah[:, :-1].copy(); nah[:, :-1] |= nah[:, 1:].copy()
+        stoff = rockm | (nah & np.isin(kl, [i for i, k in enumerate(K) if k["art"] == "innen"]))
+        beingr = ("oberschenkel", "wade", "schnittkante")
+        bein = np.isin(kl_haut, [i for i, k in enumerate(K) if k["art"] == "haut" and k.get("gruppe") in beingr])
+        sdb = np.zeros(kl.shape, bool)
+        for teil in ("bein_l", "bein_r"):
+            tid = [i for i, k in enumerate(K) if k["art"] == "haut" and k.get("teil") == teil and k.get("gruppe") in beingr]
+            hinten, sicht = np.isin(kl_haut, tid) & stoff, np.isin(kl, tid)
+            # sichtbares Bein zaehlt erst ab 3 Bildpunkten am Stueck in der Spalte (ein Randpunkt am Umriss ist kein Bein)
+            lauf = sicht.copy()
+            lauf[2:] &= sicht[1:-1] & sicht[:-2]
+            lauf[:2] = False
+            c = np.vstack([np.zeros((1, kl.shape[1]), int), np.cumsum(lauf, 0)])
+            y = np.arange(kl.shape[0])
+            # oberhalb: ein Lauf endet in [y-BAND, y-1]; unterhalb: ein Lauf endet in [y+3, y+BAND+2] (beginnt also unter y)
+            oben = (c[y] - c[np.maximum(0, y - ROCK_BAND)]) > 0
+            unten = (c[np.minimum(kl.shape[0], y + ROCK_BAND + 3)] - c[np.minimum(kl.shape[0], y + 3)]) > 0
+            sdb |= hinten & oben & unten
+        hand = np.isin(kl_haut, [i for i, k in enumerate(K) if k["art"] == "haut" and k.get("gruppe") == "hand"])
+        hds = np.zeros(kl.shape, bool)
+        for y, x in np.argwhere(stoff & hand):
+            y1, y2, x1, x2 = max(0, y - 5), y + 6, max(0, x - 5), x + 6
+            nb = bein[y1:y2, x1:x2]
+            if nb.any() and np.nanmin(np.abs(th[y1:y2, x1:x2][nb] - th[y, x])) <= HAND_BEIN_MM:
+                hds[y, x] = True
+        w.update({"stoff_durch_bein": int(sdb.sum()), "hand_durch_stoff": int(hds.sum())})
+        for art, mm, text in (("Stoff durch Bein", sdb, "Stoff laeuft quer durch das Bein (Bein ober- und unterhalb sichtbar)"),
+                              ("Hand durch Stoff", hds, "Hand liegt im Rock am Bein statt darauf")):
+            if mm.sum() >= ROCK_PX:
+                ys, xs = np.nonzero(mm)
+                funde.append(stelle(a["name"], a, art, f"{text}: {int(mm.sum())} Bildpunkte (Grenze {ROCK_PX}), um y {int(np.median(ys))} x {int(np.median(xs))}", mm, int(mm.sum())))
+    werte.append(w)
+
+
+FREMD_PX, FREMD_ABSTAND, FREMD_FARBE = 3, 2, 40
+
+
+def material(k):
+    if k["art"] == "innen":
+        return "innen"
+    if k["art"] == "kleidung":
+        return "stoff:" + k["netz"]
+    if k["art"] == "haut" and k["netz"].startswith("Haut") and k.get("gruppe") not in ("kopf", "hals"):
+        return "haut"
+    if k["art"] == "haut" and k["netz"].startswith("Haut"):
+        return "hals"   # Haut an Kopf und Hals: kein fremdes Stueck darin gesucht, zaehlt aber als Haut fuer die Grenzlinie
+    return "kopf"
+
+
+def stoffig(m):
+    return m == "innen" or m.startswith("stoff:")
+
+
+def miss_fremd(a, foto, kl, funde, werte):
+    mk = np.array([material(k) for k in a["klassen"]] + ["grund"])
+    M = mk[np.where(kl < 0, len(a["klassen"]), kl)]
+    h, w = M.shape
+    P = np.pad(M, 1, constant_values="grund")
+    gleich = sum((P[1 + dy:1 + dy + h, 1 + dx:1 + dx + w] == M).astype(int) for dy in (-1, 0, 1) for dx in (-1, 0, 1))
+    gesehen = np.zeros(M.shape, bool)
+    alle = {"mitten": np.zeros(M.shape, bool), "umriss": np.zeros(M.shape, bool), "grenze": np.zeros(M.shape, bool)}
+    liste = {"mitten": [], "umriss": [], "grenze": []}
+    zahl = {"mitten": 0, "umriss": 0, "grenze": 0}
+    for y0, x0 in np.argwhere((gleich <= FREMD_PX) & (M != "grund") & (M != "kopf") & (M != "hals")):
+        if gesehen[y0, x0]:
+            continue
+        m = M[y0, x0]
+        st, teil = [(y0, x0)], [(y0, x0)]
+        gesehen[y0, x0] = True
+        while st and len(teil) <= FREMD_PX:
+            y, x = st.pop()
+            for yy in range(max(0, y - 1), min(h, y + 2)):
+                for xx in range(max(0, x - 1), min(w, x + 2)):
+                    if M[yy, xx] == m and not gesehen[yy, xx]:
+                        gesehen[yy, xx] = True
+                        st.append((yy, xx))
+                        teil.append((yy, xx))
+        if len(teil) > FREMD_PX:
+            continue
+        ys, xs = np.array([t[0] for t in teil]), np.array([t[1] for t in teil])
+        y1, y2, x1, x2 = max(0, ys.min() - 1), ys.max() + 2, max(0, xs.min() - 1), xs.max() + 2
+        ring = M[y1:y2, x1:x2]
+        andere = ring[ring != m]
+        if andere.size == 0:
+            continue
+        if (andere == "grund").any():
+            if m == "haut":
+                continue
+            r = FREMD_ABSTAND + 1
+            fern = M[max(0, ys.min() - r):ys.max() + r + 1, max(0, xs.min() - r):xs.max() + r + 1]
+            if int((fern == m).sum()) > len(teil):
+                continue
+        werte_ = [v for v in andere if v != "grund"] or ["grund"]
+        dom = max(sorted(set(werte_)), key=werte_.count)
+        sel = ring == dom
+        f = foto[y1:y2, x1:x2, :3].astype(float)
+        d = float(np.abs(foto[ys, xs, :3].astype(float).mean(0) - np.median(f[sel], 0)).max()) if foto is not None else 255.0
+        if d < FREMD_FARBE:
+            continue
+        # mitten: ringsum nur EIN anderer Stoff (Punkt im Pullover); am Umriss: das Stueck liegt auf der Grenze zweier Flaechen und
+        # beruehrt beide (Linie von 1 Bildpunkt am Rand von Buendchen, Kragen, Bund, die ohne Kantenglaettung in Punkte zerfaellt)
+        wo = "mitten" if len(set(andere.tolist())) == 1 else "umriss"
+        # P12-952 (Nico 16.12. 12:49 MEZ): ein Stueck genau auf der Grenzlinie zwischen Stoff und Haut, das beide Flaechen beruehrt,
+        # ist kein Fehler (Kante ohne Kantenglaettung); mitten im Stoff oder in der Haut bleibt rot
+        ums = set(andere.tolist()) - {"grund"}
+        if wo == "umriss" and any(stoffig(x) for x in ums) and {"haut", "hals"} & ums:
+            wo = "grenze"
+        zahl[wo] += 1
+        alle[wo][ys, xs] = True
+        liste[wo].append(f"{m.split(':', 1)[-1]} in {dom.split(':', 1)[-1]} ({len(teil)} Bp., y {int(ys[0])} x {int(xs[0])}, Farbe {d:.0f})")
+    werte.append({"bild": a["name"], "art": "fremd", "mitten": zahl["mitten"], "umriss": zahl["umriss"], "grenze": zahl["grenze"],
+                  "liste": liste["mitten"] + liste["umriss"], "grenze_liste": liste["grenze"]})
+    for wo, art in (("mitten", "Fremder Bildpunkt"), ("umriss", "Fremder Bildpunkt am Umriss")):
+        if zahl[wo]:
+            # ein Fund je Bild und Art (alle Stuecke markiert), sonst wird jedes Stueck ein eigenes Pruefbild
+            funde.append(stelle(a["name"], a, art, f"{zahl[wo]} fremde Stuecke: " + "; ".join(liste[wo][:4]) + (" ..." if zahl[wo] > 4 else ""), alle[wo], zahl[wo]))
+
+
+# A 1.65.0 (Weisung P12-954 Punkt 1, Selbstueberlappung): rot entscheidet die Maske, nicht das Licht. Ein Stueck Innenseite
+# (Rueckseite eines Stoffs, eigene Klasse je Koerperteil), das ringsum NUR von einem Stoff umgeben ist (kein Grund, keine Haut, kein
+# Haar, kein zweiter Stoff), liegt mitten in der Vorderseite: der Stoff legt sich ueber sich selbst. Grenze wie bei Fund B (Punkt aus 1 bis 2
+# Bildpunkten im Pullover): ab INNEN_PX Bildpunkten rot, jede Groesse. Die Farbe im Foto zaehlt nicht (Rueckseiten sind seit
+# FigurLicht uStoff hell). Gegenprobe: --figurprobe-gegenprobe umgedreht (Dreiecke vorn in jedem Kleidungsnetz umgedreht) muss rot sein.
+INNEN_PX = 1
+
+
+def innen_im_stoff(a, kl):
+    """Stuecke der Innenseite (8er-Nachbarschaft), ringsum nur Stoff: Liste (Bildpunkte, ys, xs, Stoffe ringsum)."""
+    mk = np.array([material(k) for k in a["klassen"]] + ["grund"])
+    M = mk[np.where(kl < 0, len(a["klassen"]), kl)]
+    h, w = M.shape
+    inn = M == "innen"
+    ges = np.zeros(inn.shape, bool)
+    r = []
+    for y0, x0 in np.argwhere(inn):
+        if ges[y0, x0]:
+            continue
+        st, teil = [(y0, x0)], [(y0, x0)]
+        ges[y0, x0] = True
+        while st:
+            y, x = st.pop()
+            for yy in range(max(0, y - 1), min(h, y + 2)):
+                for xx in range(max(0, x - 1), min(w, x + 2)):
+                    if inn[yy, xx] and not ges[yy, xx]:
+                        ges[yy, xx] = True
+                        st.append((yy, xx))
+                        teil.append((yy, xx))
+        ys, xs = np.array([t[0] for t in teil]), np.array([t[1] for t in teil])
+        y1, y2, x1, x2 = ys.min() - 1, ys.max() + 2, xs.min() - 1, xs.max() + 2
+        P = np.pad(M, 1, constant_values="grund")[y1 + 1:y2 + 1, x1 + 1:x2 + 1]
+        c = np.zeros(P.shape, bool)
+        c[ys - y1, xs - x1] = True
+        d = np.zeros(P.shape, bool)
+        for dy in (-1, 0, 1):
+            for dx in (-1, 0, 1):
+                d |= np.roll(np.roll(c, dy, 0), dx, 1)
+        ring = P[d & ~c]
+        # ringsum nur EIN Stoff (seine Vorderseite); zwei Stoffe ringsum = Blick zwischen zwei Lagen (Innenseite des Saums ueber der
+        # Hose, Futter zwischen Revers und Hemd): so gebaut, kein Fehler
+        if ring.size and all(v.startswith("stoff:") for v in ring.tolist()) and len(set(ring.tolist())) == 1:
+            r.append((len(teil), ys, xs, sorted(set(v.split(":", 1)[1] for v in ring.tolist()))))
+    return r
+
+
+def miss_innen(a, kl, funde, werte):
+    st = innen_im_stoff(a, kl)
+    m = np.zeros(kl.shape, bool)
+    n = 0
+    for gr, ys, xs, _ in st:
+        if gr >= INNEN_PX:
+            m[ys, xs] = True
+            n += gr
+    werte.append({"bild": a["name"], "art": "innen_im_stoff", "stuecke": len(st), "bildpunkte": n,
+                  "liste": [f"{gr} Bp. in {'/'.join(s)} (y {int(ys.mean())} x {int(xs.mean())})" for gr, ys, xs, s in sorted(st, key=lambda t: -t[0])[:6]]})
+    if n:
+        ys, xs = np.nonzero(m)
+        gr0, _, _, s0 = max(st, key=lambda t: t[0])
+        funde.append(stelle(a["name"], a, "Innenseite im Stoff", f"Rueckseite des Stoffs mitten in der Vorderseite sichtbar: {len(st)} Stuecke, "
+                            f"{n} Bildpunkte (Grenze {INNEN_PX}), groesstes {gr0} Bp. in {'/'.join(s0)}, um y {int(np.median(ys))} x {int(np.median(xs))}", m, n))
 
 
 # Tiefenbild der Pruefszene: 3 Kanaele je 32 Stufen (0,5 mm); dunkle Stufen kommen durch sRGB verschoben an, daher feste Tabelle
@@ -540,6 +772,10 @@ def messen(ordner, bericht, refordner=None, figuren=None, gegenproben=(), gegenp
             miss_farbe(a, foto, kl, funde, werte)
         elif a["zweck"] == "loch":
             miss_loch(a, foto, kl, funde, werte, ordner)
+            miss_fremd(a, foto, kl, funde, werte)
+            miss_innen(a, kl, funde, werte)
+        elif a["zweck"] == "rock":
+            miss_rock(a, foto, kl, funde, werte, ordner)
     # Gegenprobe der Liste gewollter Oeffnungen (P12-945): je Eintrag das erste gesehene Loch kuenstlich vergroessert -> muss rot sein
     gp_oeffnung = []
     for name in sorted({e["name"] for _, _, _, e in erlaubt_gesehen}):
@@ -581,7 +817,7 @@ def messen(ordner, bericht, refordner=None, figuren=None, gegenproben=(), gegenp
     out = {"format": 1, "renderer": d.get("renderer"), "stufe": d.get("stufe"), "bilder": len(d["aufnahmen"]), "fertig": d.get("fertig", True),
            "figuren": figuren_summen(figuren) if figuren else {}, "gegenproben": gp,
            "grenzen": {"hautton": HAUT_TON, "anschlag": HAUT_ANSCHLAG, "farbe_anteil": FARBE_ANTEIL, "farbe_zugabe": FARBE_ZUGABE,
-                       "durchstich_px": DURCHSTICH_PX, "loch_anteil": LOCH_ANTEIL, "loch_stoff": LOCH_STOFF, "loch_min": LOCH_MIN, "loch_teil": LOCH_TEIL, "tiefe_mm": [TIEFE_VON, TIEFE_BIS], "hohl_anteil": HOHL_ANTEIL, "hohl_tiefe_mm": HOHL_TIEFE, "referenz_klassen": REF_KLASSEN, "referenz_farbe": REF_FARBE},
+                       "durchstich_px": DURCHSTICH_PX, "loch_anteil": LOCH_ANTEIL, "loch_stoff": LOCH_STOFF, "loch_min": LOCH_MIN, "loch_teil": LOCH_TEIL, "tiefe_mm": [TIEFE_VON, TIEFE_BIS], "hohl_anteil": HOHL_ANTEIL, "fremd_px": FREMD_PX, "fremd_abstand": FREMD_ABSTAND, "fremd_farbe": FREMD_FARBE, "hohl_tiefe_mm": HOHL_TIEFE, "referenz_klassen": REF_KLASSEN, "referenz_farbe": REF_FARBE},
            "rot": rot, "werte": werte, "ergebnis": "gruen" if not rot else "rot"}
     with open(bericht, "w", encoding="utf-8") as fh:
         json.dump(out, fh, ensure_ascii=False, indent=1)
@@ -590,6 +826,51 @@ def messen(ordner, bericht, refordner=None, figuren=None, gegenproben=(), gegenp
         arten[r["art"]] = arten.get(r["art"], 0) + 1
     print(f"FIGURPROBE {len(d['aufnahmen'])} Bilder, rot {len(rot)} {arten}")
     return 0 if not rot else 1
+
+
+def rock(bericht, gegen, ziel, figuren=None):
+    """Rock-Probe zusammenfassen: je Outfit und Bewegung rote Bilder (Schnittkante sichtbar) von allen, dazu die Gegenprobe ohne Rock
+    (je Outfit muss sie rot sein, sonst ist die Probe blind)."""
+    def je(b):
+        r = {}
+        for w in b["werte"]:
+            if w.get("art") != "schnittkante":
+                continue
+            kl = "bluse_rock" if w["bild"].startswith("rock_frau_bluse_rock_") else "kleid"
+            rest = w["bild"][len(f"rock_frau_{kl}_"):]
+            bn = rest.rsplit("_", 2)[0]
+            z = r.setdefault(kl, {}).setdefault(bn, [0, 0, 0])
+            z[0] += 1
+            z[1] += w["bildpunkte"] >= ROCK_PX
+            z[2] = max(z[2], w["bildpunkte"])
+        return r
+    b, g = json.load(open(bericht, encoding="utf-8")), json.load(open(gegen, encoding="utf-8"))
+    jb, jg = je(b), je(g)
+    blind = [kl for kl in jb if sum(x[1] for x in jg.get(kl, {}).values()) == 0]
+    out = {"format": 1, "renderer": b.get("renderer"), "stufe": b.get("stufe"), "fertig": b.get("fertig", True) and g.get("fertig", True),
+           "figuren": figuren_summen(figuren) if figuren else {}, "grenze_bildpunkte": ROCK_PX, "abstand_cm": 1.0,
+           "outfits": {kl: {bn: {"bilder": z[0], "rot": z[1], "max_bildpunkte": z[2], "gegenprobe_rot": jg.get(kl, {}).get(bn, [0, 0, 0])[1]} for bn, z in sorted(v.items())} for kl, v in sorted(jb.items())},
+           "rot": sum(z[1] for v in jb.values() for z in v.values()), "bilder": sum(z[0] for v in jb.values() for z in v.values()),
+           "gegenprobe_rot": sum(z[1] for v in jg.values() for z in v.values()), "gegenprobe_blind": blind,
+           "rot_liste": [{"bild": r["bild"], "text": r["text"], "pruefbild": os.path.basename(r["pruefbild"]) if r.get("pruefbild") else None} for r in b["rot"]]}
+    # P12-953 b: die neuen Fehlerarten brauchen den Rock (ohne Rock sind sie leer); Gegenprobe sind Nicos rote Bilder vom 16.12.
+    # (Bild 3 Haende im Rock, Bild 4 Stoff durch die Beine): diese muessen ihre Art rot zeigen, sonst ist die Messung blind
+    arten = {}
+    for r in b["rot"]:
+        arten.setdefault(r["art"], set()).add(r["bild"])
+    out["rot_je_art"] = {k: len(v) for k, v in sorted(arten.items())}
+    out["nico_bilder"] = {n: {"soll": art, "rot": n in arten.get(art, set())} for n, art in ROCK_NICO_ROT}
+    blind += [f"{n}: {art}" for n, art in ROCK_NICO_ROT if n not in arten.get(art, set()) and any(w.get("bild") == n for w in b["werte"])]
+    out["gegenprobe_blind"] = blind
+    out["ergebnis"] = "gruen" if not out["rot"] and not blind else "rot"
+    with open(ziel, "w", encoding="utf-8") as fh:
+        json.dump(out, fh, ensure_ascii=False, indent=1)
+    for kl, v in out["outfits"].items():
+        print(f"ROCK {kl}: " + ", ".join(f"{bn} {z['rot']}/{z['bilder']} (max {z['max_bildpunkte']}, ohne Rock {z['gegenprobe_rot']})" for bn, z in v.items()))
+    print(f"ROCK gesamt rot {out['rot']} von {out['bilder']} Bildern, Gegenprobe ohne Rock rot {out['gegenprobe_rot']}" + (f", BLIND {blind}" if blind else ""))
+    print("ROCK rote Bilder je Art: " + ", ".join(f"{k} {v}" for k, v in out["rot_je_art"].items()) + "; Nicos Bilder: "
+          + ", ".join(f"{n} {v['soll']} {'rot' if v['rot'] else 'BLIND'}" for n, v in out["nico_bilder"].items()))
+    return 1 if blind or not out["bilder"] else 0
 
 
 def referenz(ordner, refordner, name, stand, nachweis, bild, fenster, nur_art):
@@ -739,6 +1020,11 @@ def selbsttest():
         {"farbe": [0, 64, 0], "art": "kleidung", "netz": "Male_Alltag_Pullover", "flaeche": 0, "material": "x_M_Pullover_0", "gruppe": "", "soll": [0.5, 0.25, 0.25]},
         {"farbe": [255, 64, 0], "art": "kleidung", "netz": "Female_Bluse_Rock_Radler", "flaeche": 0, "material": "x_KW_radler__Radler", "gruppe": "", "soll": None},
         {"farbe": [64, 191, 0], "art": "haut", "netz": "Haut_alltag", "flaeche": 0, "material": "x_MI_Superhero", "gruppe": "oberarm", "soll": None},
+        # P12-948: Innenseite je Koerperteil (nur die des Arms ist ein Aermel)
+        {"farbe": [64, 0, 191], "art": "innen", "netz": "Innenseite", "flaeche": 0, "material": "", "gruppe": "", "teil": "arm_r", "soll": None},
+        {"farbe": [191, 0, 64], "art": "innen", "netz": "Innenseite", "flaeche": 0, "material": "", "gruppe": "", "teil": "rumpf", "soll": None},
+        # Rock-Probe: Bein-Haut naeher als 1 cm an der Schnittkante
+        {"farbe": [255, 191, 64], "art": "haut", "netz": "Haut_bluse_rock", "flaeche": 0, "material": "x_MI_Superhero", "gruppe": "schnittkante", "teil": "bein_l", "soll": None},
     ]
     haut = "#D9A47E"
     ht = (hexf(haut) * 255).astype(np.uint8)
@@ -766,6 +1052,22 @@ def selbsttest():
             foto[50:150, 50:150] = [60, 60, 200]
         if fehler == "tiefe":
             setz(60, 70, 60, 70, 5, ht)       # Oberarm-Haut 3 mm vor dem Stoff (Tiefenbilder in lauf)
+        if fehler == "fremd":
+            setz(70, 71, 70, 71, 2, ht)       # P12-949 W2: ein hautfarbener Einzelpunkt mitten im Pullover
+        if fehler in ("grenze", "grenze_2"):
+            # P12-952: Punkt der Innenseite genau auf der Grenze Pullover/Hand (beruehrt beide) bzw. 2 Bildpunkte in den Pullover
+            x = 50 if fehler == "grenze" else 52
+            setz(108, 109, x, x + 1, 7, [40, 20, 20])
+        if fehler == "innen":
+            setz(80, 82, 100, 102, 7, [120, 60, 60])   # P12-954: Rueckseite mitten im Pullover, im Foto gleich hell wie der Stoff
+        if fehler == "innen_rand":
+            setz(80, 82, 148, 150, 7, [120, 60, 60])   # Rueckseite am Umriss (Grund daneben): Blick in eine Oeffnung, kein Fehler
+        if fehler in ("kante_1", "kante_2"):
+            setz(150, 151, 60, 60 + int(fehler[-1]), 8, ht)   # unter dem Pullover 1 bzw. 2 Bildpunkte Schnittkante
+        if fehler in ("hohl_arm", "hohl_rumpf"):
+            # Innenseite neben der Hand, 100 mm dahinter, 90 Bildpunkte (22 % der Hand): am Arm ein leerer Aermel (rot), am Rumpf
+            # die Innenseite des Pullover-Saums an der Huefte (gruen)
+            setz(100, 115, 50, 56, 6 if fehler == "hohl_arm" else 7, [40, 20, 20])
         return foto, maske
 
     def tiefe_bild(mm):
@@ -784,6 +1086,12 @@ def selbsttest():
                 vor[60:70, 60:70] = True
                 Image.fromarray(tiefe_bild(np.where(fig, 500.0, np.nan))).save(os.path.join(t, "b_tiefe.png"))
                 Image.fromarray(tiefe_bild(np.where(fig, np.where(vor, 503.0, 500.0), np.nan))).save(os.path.join(t, "b_tiefe_stoff.png"))
+            if fehler.startswith("hohl"):
+                fig = maske.sum(-1) > 0
+                hinten = np.zeros(fig.shape, bool)
+                hinten[100:115, 50:56] = True
+                Image.fromarray(tiefe_bild(np.where(fig, np.where(hinten, 600.0, 500.0), np.nan))).save(os.path.join(t, "b_tiefe.png"))
+                Image.fromarray(tiefe_bild(np.where(fig, 500.0, np.nan))).save(os.path.join(t, "b_tiefe_stoff.png"))
             a = {"name": "b", "aufnahme": "b", "zweck": zweck, "blick": 0, "tun": "stehen", "zeit": 1.0, "rahmen": "ganz", "koerper": "mann",
                  "kleidung": kleidung, "haut": haut, "haar": "#6B4226", "sichtbar_soll": list(sichtbar), "klassen": klassen}
             json.dump({"aufnahmen": [a]}, open(os.path.join(t, "aufnahmen.json"), "w"))
@@ -798,7 +1106,17 @@ def selbsttest():
     faelle = [("", "hautbild", []), ("", "loch", []), ("", "farbe", []), ("hautton", "hautbild", ["Hautton"]), ("anschlag", "hautbild", ["Hautton Anschlag"]),
               ("durchstich", "loch", ["Durchstich"]), ("loch", "loch", ["Loch"]), ("unter", "loch", ["Unterkleidung"]), ("farbe", "farbe", ["Farbe"]),
               # P12-940 Punkt 2: Oberarm 3 mm vor dem Stoff: am aermellosen Kleid erlaubt (gruen), unter dem Alltag verdeckt (rot)
-              ("tiefe", "loch", [], "kleid", ("hand", "unterarm", "oberarm", "rumpf")), ("tiefe", "loch", ["Durchstich"])]
+              ("tiefe", "loch", [], "kleid", ("hand", "unterarm", "oberarm", "rumpf")), ("tiefe", "loch", ["Durchstich"]),
+              # P12-948: Innenseite des Arms neben der Hand = Aermel hohl (rot), Innenseite des Rumpfs (Saum an der Huefte) nicht
+              ("hohl_arm", "loch", ["Aermel hohl"]), ("hohl_rumpf", "loch", []),
+              # P12-949 W1-W3: fremder Einzelbildpunkt mitten im Stoff
+              ("fremd", "loch", ["Fremder Bildpunkt"]),
+              # Rock-Probe: Schnittkante ab 2 Bildpunkten rot, 1 Bildpunkt gruen
+              ("kante_1", "rock", []), ("kante_2", "rock", ["Schnittkante sichtbar"]),
+              # P12-952 Grenzlinie: auf der Grenze Stoff/Haut kein Fehler, Gegenprobe 2 Bildpunkte in den Stoff rot
+              ("grenze", "loch", []), ("grenze_2", "loch", ["Fremder Bildpunkt", "Innenseite im Stoff"]),
+              # P12-954 Punkt 1: Rueckseite ringsum nur Stoff rot, auch bei gleicher Farbe im Foto; am Umriss gruen
+              ("innen", "loch", ["Innenseite im Stoff"]), ("innen_rand", "loch", [])]
     # P12-945: Liste gewollter Oeffnungen: das Loch im Pullover (36 Bildpunkte) als Eintrag bis 40 erlaubt (gruen, Gegenprobe
     # vergroessert rot), als Eintrag bis 20 zu gross (rot); anderes Outfit im Eintrag passt nicht (rot)
     # P12-945: der Strumpf (Klasse "kleidung" im Haut-Netz) zaehlt nie als Haut
@@ -806,6 +1124,31 @@ def selbsttest():
         print("SELBSTTEST FEHLER strumpf als haut")
         return 1
     print("SELBSTTEST strumpf nicht haut OK")
+    # P12-953 b: Stoff durch Bein / Hand durch Stoff (Masken direkt): Stoffband quer durch das Bein rot, Rocksaum ueber dem Bein gruen;
+    # Hand im Rock am Bein rot, Hand 10 cm hinter dem Bein gruen
+    rk = [{"farbe": [0, 0, 64], "art": "haut", "netz": "Haut_kleid", "gruppe": "oberschenkel", "teil": "bein_l"},
+          {"farbe": [0, 64, 0], "art": "kleidung", "netz": "Female_Kleid_Kleid_Rock", "gruppe": "", "teil": "bein_l"},
+          {"farbe": [64, 0, 0], "art": "haut", "netz": "Haut_kleid", "gruppe": "hand", "teil": "arm_l"}]
+    ar = {"name": "r", "klassen": rk}
+    for fall, soll in (("band", ["Stoff durch Bein"]), ("saum", []), ("hand", ["Hand durch Stoff"]), ("hand_fern", [])):
+        kl, kh = np.zeros((30, 20), int), np.zeros((30, 20), int)
+        t, th = np.full((30, 20), 500.0), np.full((30, 20), 510.0)
+        if fall == "band":
+            kl[10:15, :] = 1
+        elif fall == "saum":
+            kl[10:, :] = 1
+        else:
+            kl[10:, :] = 1
+            kh[12:18, 5:10] = 2
+            if fall == "hand_fern":
+                th[12:18, 5:10] = 610.0
+        f = []
+        miss_rock(ar, None, kl, f, [], kl_haut=kh, t=t, th=th)
+        ist = sorted({x["art"] for x in f} - {"Schnittkante sichtbar"})
+        print(f"SELBSTTEST rock {fall}: rot {ist} {'OK' if ist == soll else 'FALSCH, soll ' + str(soll)}")
+        if ist != soll:
+            print("SELBSTTEST FEHLER rock")
+            return 1
     global OEFFNUNGEN
     alt_liste = OEFFNUNGEN
     eintrag = {"name": "probe", "koerper": "mann", "kleidung": "alltag", "netz": ["Male_Alltag_Pullover"], "teil": [""], "hoehe": [0.0, 1.0],
@@ -831,8 +1174,22 @@ def selbsttest():
     return 0 if not schlecht else 1
 
 
-def kurz(bericht, ziel):
-    """Kurzer Bericht fuer das Repo (figuren/figurprobe.json): ohne Einzelwerte, Pruefbilder nur als Name."""
+def innen_je_outfit(b, nur_stehen=False):
+    """Innenseite im Stoff je Outfit (koerper_kleidung): Bilder, rote Bilder, Bildpunkte."""
+    r = {}
+    for w in b["werte"]:
+        if w.get("art") != "innen_im_stoff" or not w["bild"].startswith("loch_") or (nur_stehen and "_stehen_" not in w["bild"]):
+            continue
+        z = r.setdefault("_".join(w["bild"].split("_")[1:3]), [0, 0, 0])
+        z[0] += 1
+        z[1] += 1 if w["bildpunkte"] >= INNEN_PX else 0
+        z[2] += w["bildpunkte"]
+    return r
+
+
+def kurz(bericht, ziel, umgedreht=None):
+    """Kurzer Bericht fuer das Repo (figuren/figurprobe.json): ohne Einzelwerte, Pruefbilder nur als Name. umgedreht: Bericht der
+    Gegenprobe Innenseite (P12-954); je Outfit muss sie im Stehen mehr Bildpunkte "Innenseite im Stoff" zeigen als der volle Lauf."""
     b = json.load(open(bericht, encoding="utf-8"))
     arten = {}
     for r in b["rot"]:
@@ -841,11 +1198,26 @@ def kurz(bericht, ziel):
     out["rot_je_art"] = arten
     out["rot"] = [{"art": r["art"], "bild": r["bild"], "text": r["text"], "pruefbild": os.path.basename(r["pruefbild"]) if r.get("pruefbild") else None} for r in b["rot"]]
     out["referenzen"] = [w for w in b["werte"] if w.get("art") == "referenz"]
+    voll = innen_je_outfit(b)
+    out["innen_im_stoff"] = {k: {"bilder": z[0], "rot": z[1], "bildpunkte": z[2]} for k, z in sorted(voll.items())}
+    blind = []
+    if umgedreht:
+        st, gg = innen_je_outfit(b, True), innen_je_outfit(json.load(open(umgedreht, encoding="utf-8")))
+        out["gegenprobe_umgedreht"] = {k: {"stehen_bildpunkte": st.get(k, [0, 0, 0])[2], "umgedreht_bildpunkte": gg.get(k, [0, 0, 0])[2],
+                                           "umgedreht_rot": gg.get(k, [0, 0, 0])[1]} for k in sorted(set(st) | set(gg))}
+        blind = [k for k, v in out["gegenprobe_umgedreht"].items() if v["umgedreht_bildpunkte"] <= v["stehen_bildpunkte"] or not v["umgedreht_rot"]]
+        out["gegenprobe_umgedreht_blind"] = blind
+        if blind and out["ergebnis"] == "gruen":
+            out["ergebnis"] = "rot"
     with open(ziel, "w", encoding="utf-8") as fh:
         json.dump(out, fh, ensure_ascii=False, indent=1)
         fh.write("\n")
-    print(f"KURZ {ziel}: {b['bilder']} Bilder, ergebnis {b['ergebnis']}, rot {arten}")
-    return 0
+    print(f"KURZ {ziel}: {b['bilder']} Bilder, ergebnis {out['ergebnis']}, rot {arten}")
+    print("INNENSEITE IM STOFF je Outfit (Bilder rot/alle, Bildpunkte): " + ", ".join(f"{k} {v['rot']}/{v['bilder']} {v['bildpunkte']}" for k, v in out["innen_im_stoff"].items()))
+    if umgedreht:
+        print("GEGENPROBE UMGEDREHT (Stehen vorher -> umgedreht): " + ", ".join(f"{k} {v['stehen_bildpunkte']}->{v['umgedreht_bildpunkte']}" for k, v in out["gegenprobe_umgedreht"].items())
+              + (f", BLIND {blind}" if blind else ", nicht blind"))
+    return 1 if blind else 0
 
 
 def main(argv):
@@ -853,8 +1225,10 @@ def main(argv):
         return selbsttest()
     if len(argv) >= 3 and argv[0] == "stellen":
         return stellen(argv[1], argv[2])
+    if len(argv) >= 4 and argv[0] == "rock":
+        return rock(argv[1], argv[2], argv[3], argv[argv.index("--figuren") + 1] if "--figuren" in argv else None)
     if len(argv) >= 3 and argv[0] == "kurz":
-        return kurz(argv[1], argv[2])
+        return kurz(argv[1], argv[2], argv[argv.index("--umgedreht") + 1] if "--umgedreht" in argv else None)
     if len(argv) >= 3 and argv[0] == "messen":
         ref = argv[argv.index("--referenz") + 1] if "--referenz" in argv else None
         fig = argv[argv.index("--figuren") + 1] if "--figuren" in argv else None
