@@ -148,6 +148,7 @@ public static class FigurPruefung
         // A 1.65.0 Teil 6 (Nico 16.12.2026 05:46 MEZ): Bein im Rock: kein Bein sticht durch Rock oder Kleid, die Schnittkante der Bein-Haut
         // kommt nie aus dem Rock, alle Bewegungen (30 Bilder je s), Gegenproben Bein 1 cm aussen und ohne Rock
         sb.Append(",\n\"rock\":[\n").Append(Abschnitt("rock", () => FigurRockPruefung.Bericht(wurzel, ap, rot))).Append(']');
+        sb.Append(",\n\"feder\":[\n").Append(Abschnitt("feder", () => FigurFederPruefung.Bericht(wurzel, ap, rot))).Append(']');
         // A 1.64.0 (Weisung P12-927 Nachtrag): kein gezackter Saum (Hals, Bund, Aermel, Hosensaum), alle Kleidungen und Bewegungen
         sb.Append(",\n\"saum\":[\n").Append(Abschnitt("saum", () => FigurSaumPruefung.Bericht(wurzel, ap, rot))).Append(']');
         // A 1.64.0 (Weisung P12-927 F-03/04): keine Haut zwischen Hosensaum und Schuh, alle Kleidungen mit langer Hose und Bewegungen

@@ -37,9 +37,10 @@ public static class FigurFeder
     /// <summary>Zahl der Rock-Knochen je Figur mit Rock.</summary>
     public const int Knochen = Ketten * Glieder;
 
-    /// <summary>Radius der Gelenke (m, Dateimass): so weit bleibt der Stoff von den Kapseln weg. 1,5 cm statt 3 cm (Nico 16.12.2026 15:12 MEZ:
-    /// die Haende sanken beim Sitzen in den Stoff, der Stoff lag zu hoch ueber dem Oberschenkel).</summary>
-    public static float GelenkRadius = Wert("B2FEDERGELENK", 0.015f);
+    /// <summary>Radius der Gelenke (m, Dateimass): so weit bleibt der Stoff von den Kapseln weg. 4 mm statt 3 cm (Nico 16.12.2026 15:12 MEZ
+    /// und P12-955 R2: die Haende sanken beim Sitzen in den Stoff, der Stoff lag zu hoch ueber dem Oberschenkel; die Kapseln haben jetzt
+    /// die gemessene Dicke des Beins, ein Zuschlag ist nicht mehr noetig).</summary>
+    public static float GelenkRadius = Wert("B2FEDERGELENK", 0.004f);
 
     /// <summary>Bund (m): so weit unter der hoechsten Rock-Ecke beginnen die Ketten; mindestens BundUeberHuefte ueber dem Hueftgelenk.</summary>
     public static float Bund = Wert("B2FEDERBUND", 0.03f), BundUeberHuefte = 0.1f;
@@ -59,6 +60,9 @@ public static class FigurFeder
     /// <summary>Takt der Simulation in Bau und Pruefung (s), wie das Spiel bei 30 Bildern je s.</summary>
     public const double Takt = 1.0 / 30.0;
 
+    /// <summary>Wert aus der Umgebung (Probe) oder Vorgabe.</summary>
+    public static float WertVon(string n, float vorgabe) => Wert(n, vorgabe);
+
     private static float Wert(string n, float vorgabe) =>
         float.TryParse(System.Environment.GetEnvironmentVariable(n), NumberStyles.Float, CultureInfo.InvariantCulture, out var w) ? w : vorgabe;
 
@@ -68,14 +72,24 @@ public static class FigurFeder
 
     public static bool HatKnochen(Skeleton3D sk) => sk.FindBone(Name(0, 0)) >= 0;
 
-    /// <summary>Kapseln: (Knochen, Ziel-Knochen fuer die Laenge oder null, Radius, Laenge) in m Dateimass. Laenge 0 = bis zum Ziel-Knochen,
-    /// -1 = bis zum Ziel, zur Mitte versetzt (innen); ohne Ziel: Laenge entlang der Knochen-Achse.</summary>
-    public static readonly (string Knochen, string? Bis, float Radius, float Laenge)[] Kapseln =
+    /// <summary>Radius der Hand-Kapsel (m), 0 = keine. Vorgabe 0 (P12-955 R2 geprueft): eine Kapsel um die Hand schiebt die Gelenke
+    /// darueber nach oben, der Stoff legt sich ueber die Hand (Nico Bild 3, 13:01 MEZ; Probe 16.12. mit 2,5 und 6 cm wieder so).</summary>
+    public static readonly float HandRadius = Wert("B2FEDERHAND", 0f);
+
+    /// <summary>Kapseln: (Knochen, Ziel-Knochen fuer die Laenge, Radius, Von, Bis (Anteil der Strecke Knochen -> Ziel), Hinten (m zur
+    /// Ruhe-Rueckseite versetzt), Innen (zur Mitte der Hueftgelenke um <see cref="Innen"/> versetzt)) in m Dateimass. Radien am Netz
+    /// gemessen (Weisung P12-955 R1, Koerper frau in Ruhe, Abstand der Haut-Ecken von der Achse, 95-%-Wert): Oberschenkel 9,2-9,9 cm,
+    /// Knie 7,7-8,1 cm, Wade oben 8,1-11,1 cm um die Achse (Mitte 1,5-2,8 cm hinter der Achse, darum 9,1 cm), Wade unten 4,8-6,4 cm.
+    /// Vorher Oberschenkel 8,5 cm und Wade 6 cm: das Knie stand in der Hocke 2-5 cm durch die Kapsel und damit durch den Stoff.</summary>
+    public static readonly (string Knochen, string Bis, float Radius, float Von, float BisT, float Hinten, bool InnenSeite)[] Kapseln =
     [
-        ("thigh_l", "calf_l", 0.085f, 0f), ("thigh_r", "calf_r", 0.085f, 0f),
+        ("thigh_l", "calf_l", 0.099f, 0f, 1f, 0f, false), ("thigh_r", "calf_r", 0.099f, 0f, 1f, 0f, false),
         // innen am Oberschenkel um Innen (m) zur Mitte versetzt: der Stoff spannt zwischen den Beinen, faellt nicht in die Luecke
-        ("thigh_l", "calf_l", 0.085f, -1f), ("thigh_r", "calf_r", 0.085f, -1f),
-        ("calf_l", "foot_l", 0.06f, 0f), ("calf_r", "foot_r", 0.06f, 0f),
+        ("thigh_l", "calf_l", 0.085f, 0f, 1f, 0f, true), ("thigh_r", "calf_r", 0.085f, 0f, 1f, 0f, true),
+        // Wade oben mit Knie: Mitte 1,5 cm hinter der Achse, Radius 9,6 cm (deckt vorn das Knie mit 8,1 cm, hinten die Wade mit 11,1 cm)
+        ("calf_l", "foot_l", 0.096f, 0f, 0.6f, 0.015f, false), ("calf_r", "foot_r", 0.096f, 0f, 0.6f, 0.015f, false),
+        ("calf_l", "foot_l", 0.065f, 0.6f, 1f, 0.01f, false), ("calf_r", "foot_r", 0.065f, 0.6f, 1f, 0.01f, false),
+        ("hand_l", "middle_04_leaf_l", HandRadius, 0f, 1f, 0f, false), ("hand_r", "middle_04_leaf_r", HandRadius, 0f, 1f, 0f, false),
     ];
 
     // ---------- Bau ----------
@@ -320,16 +334,23 @@ public static class FigurFeder
         if (Von(sk) is { } da) { return da; }
         var sim = new SpringBoneSimulator3D { Name = "RockFeder" };
         sk.AddChild(sim);
-        foreach (var (kn, bis, r, l) in Kapseln)
+        foreach (var (kn, bis, r, von, bisT, hinten, innenSeite) in Kapseln)
         {
             var b = sk.FindBone(kn);
-            if (b < 0) { continue; }
+            var z = sk.FindBone(bis);
+            if (b < 0 || z < 0 || r <= 0f) { continue; }
             var t = sk.GetBoneGlobalRest(b);
-            var a = t.Origin;
-            var e = bis is not null ? sk.GetBoneGlobalRest(sk.FindBone(bis)).Origin : t * new Vector3(0f, l, 0f);
+            var o = t.Origin;
+            var ziel = sk.GetBoneGlobalRest(z).Origin;
+            var a = o + ((ziel - o) * von);
+            var e = o + ((ziel - o) * bisT);
             var richtung = (e - a).Normalized();
             var mittel = (a + e) * 0.5f;
-            if (l < 0f)
+            // hinten: Ruhe-Rueckseite (-z), senkrecht zur Achse
+            var zurueck = new Vector3(0f, 0f, -1f);
+            zurueck = (zurueck - (richtung * zurueck.Dot(richtung))).Normalized();
+            mittel += zurueck * hinten;
+            if (innenSeite)
             {
                 // innere Kapsel: zur Mitte der Hueftgelenke, senkrecht zum Oberschenkel
                 var mitteH = (sk.GetBoneGlobalRest(sk.FindBone("thigh_l")).Origin + sk.GetBoneGlobalRest(sk.FindBone("thigh_r")).Origin) * 0.5f;
@@ -340,11 +361,13 @@ public static class FigurFeder
             var lokal = t.Basis.Inverse() * richtung;
             var k = new SpringBoneCollisionCapsule3D
             {
-                Name = "Kapsel_" + kn + (l < 0f ? "_innen" : ""), BoneName = kn, Radius = r, Height = (e - a).Length() + (2f * r),
+                Name = "Kapsel_" + kn + (innenSeite ? "_innen" : von > 0f ? "_unten" : ""), BoneName = kn, Radius = r, Height = (e - a).Length() + (2f * r),
                 PositionOffset = t.AffineInverse() * mittel, RotationOffset = new Quaternion(Vector3.Up, lokal.Normalized()),
             };
             sim.AddChild(k);
         }
+        // direkt nach dem Simulator: Nachbarketten zusammenhalten (P12-955 R3)
+        sk.AddChild(new FigurFederZusammen { Name = "RockZusammen" });
         // Godot kennt das Skelett erst im Baum: dort die Ketten einrichten (Spiel: beim Eintritt; Bau und Pruefung: in Folgen)
         if (sim.IsInsideTree()) { Konfigurieren(sim); }
         else { sim.Ready += () => Konfigurieren(sim); }
@@ -424,6 +447,8 @@ public static class FigurFeder
             sk.SetBonePosePosition(b, p.Origin);
             sk.SetBonePoseRotation(b, p.Basis.GetRotationQuaternion());
         }
+        // Nachbarketten zusammenhalten wie im Spiel (dort laeuft der Schritt im Skelett nach dem Simulator)
+        FigurFederZusammen.Von(sk)?.Jetzt(sk);
     }
 
     /// <summary>
