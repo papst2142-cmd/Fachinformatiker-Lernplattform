@@ -188,9 +188,19 @@ public sealed class SpielKleidungsteileTests
         Assert.False(wahl.ContainsKey(Kleidungsteile.Unterteil));
         spiel.KleidungMischen(wahl);
         Assert.Equal("kleid+kleid+alltag", Kleidungsteile.Kennung(Kleidungsteile.Traegt("frau", Aussehen(spiel))));
-        // Pullover mit dem Rock
-        spiel.KleidungMischen(Kleidungsteile.Wahl("frau", besitz.Single(t => t.Modell == "alltag" && t.Stelle == Kleidungsteile.Oberteil), rock, schuhe));
-        Assert.Equal("alltag+bluse_rock+alltag", Kleidungsteile.Kennung(Kleidungsteile.Traegt("frau", Aussehen(spiel))));
+        // Pullover mit dem Rock: gesperrt (Mischungs-Pruefung rot), mit Grund
+        var pullover = besitz.Single(t => t.Modell == "alltag" && t.Stelle == Kleidungsteile.Oberteil);
+        Assert.NotNull(Kleidungsteile.Gesperrt("frau", "alltag+bluse_rock+alltag"));
+        Assert.Equal(PyFormat.Prozent(Kleidungsteile.SperrHinweis, Kleidungsteile.Gesperrt("frau", "alltag+bluse_rock+alltag")!),
+            Assert.Throws<SpielFehler>(() => spiel.KleidungMischen(Kleidungsteile.Wahl("frau", pullover, rock, schuhe))).Message);
+        Assert.Equal("kleid+kleid+alltag", Kleidungsteile.Kennung(Kleidungsteile.Traegt("frau", Aussehen(spiel))));
+        // Jacke mit dem Rock: erlaubt
+        spiel.TeilKaufenKleidung(stadt, Kleidung.Laden, "jacke", Kleidungsteile.Oberteil,
+            Kleidungsteile.FarbenAus("frau", "jacke", Kleidungsteile.Oberteil, Outfits.VorwahlFarben(Outfits.Finden("frau", "jacke")!)));
+        var jacke = Kleidungsteile.Besitz(spiel.Stand).Single(t => t.Modell == "jacke" && t.Stelle == Kleidungsteile.Oberteil);
+        Assert.Null(Kleidungsteile.Gesperrt("frau", "jacke+bluse_rock+alltag"));
+        spiel.KleidungMischen(Kleidungsteile.Wahl("frau", jacke, rock, schuhe));
+        Assert.Equal("jacke+bluse_rock+alltag", Kleidungsteile.Kennung(Kleidungsteile.Traegt("frau", Aussehen(spiel))));
     }
 
     [Fact]

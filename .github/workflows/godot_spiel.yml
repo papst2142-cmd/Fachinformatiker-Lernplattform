@@ -84,6 +84,15 @@ jobs:
           grep -E "^FIGURPRUEFUNG|^FIGUREN" ../../ausgabe/figuren/pruefung.log | cut -c1-300
           grep -q "^FIGUREN OK" ../../ausgabe/figuren/pruefung.log
           diff figuren/pruefung.json ../../ausgabe/figuren/pruefung.json
+      - name: "Gemischte Kleidung pruefen (A 1.65.0, Weisung P12-961 Frage 3 = a: feste Stichprobe von 8 Kombinationen)"
+        working-directory: src/Lernplattform.Godot
+        run: |
+          set -euo pipefail
+          # rechnet die 8 Kombinationen aus FigurMischung.Stichprobe neu; rote Zeilen und Figurdateien muessen gleich figuren/mischung_pruefung.json sein
+          mkdir -p ../../ausgabe/figuren
+          timeout 1800 "$GODOT" --headless --path . -- --mischungen-pruefen ../../ausgabe/figuren/mischung_stichprobe.json stichprobe > ../../ausgabe/figuren/mischung_stichprobe.log 2>&1 || true
+          grep -E "^FIGURPRUEFUNG ROT|^MISCHUNGEN" ../../ausgabe/figuren/mischung_stichprobe.log | cut -c1-300
+          grep -q "^MISCHUNGEN STICHPROBE OK" ../../ausgabe/figuren/mischung_stichprobe.log
       - name: Start-Test Linux (Software-Grafik, Grafikweg-Messung, zwei Runden)
         run: |
           set -euo pipefail

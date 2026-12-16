@@ -146,6 +146,16 @@ public static class FigurMischung
     public static string Kennung(string oberteil, string unterteil, string schuhe) =>
         oberteil == unterteil && unterteil == schuhe ? oberteil : $"{oberteil}+{unterteil}+{schuhe}";
 
+    /// <summary>
+    /// A 1.65.0 (Weisung P12-961 Frage 3 = a): feste Stichprobe, die godot_spiel in jedem Lauf nachrechnet (je Koerper zwei gesperrte und
+    /// zwei erlaubte Kombinationen, "koerper kennung").
+    /// </summary>
+    public static readonly string[] Stichprobe =
+    [
+        "mann hemd+alltag+alltag", "mann jacke+anzug+anzug", "mann alltag+anzug+alltag", "mann anzug+jacke+hemd",
+        "frau hosenanzug+bluse_rock+alltag", "frau jacke+alltag+jacke", "frau bluse_rock+hosenanzug+alltag", "frau kleid+kleid+jacke",
+    ];
+
     /// <summary>Hat das Unterteil einen Rock (Beine bleiben Haut)?</summary>
     public static bool MitRock(string unterteil) => unterteil is "bluse_rock" or "kleid";
 

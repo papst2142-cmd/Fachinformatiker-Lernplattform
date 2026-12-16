@@ -39,6 +39,8 @@ public static class Kleidungsteile
     public const string Gewaehlt = "Gewählt";
     public const string KnopfWaehlen = "Wählen";
     public const string KnopfZuruecksetzen = "Wie getragen";
+    public const string GanzeOutfits = "Ganze Outfits";
+    public const string KnopfGanzesOutfit = "Ganzes Outfit anziehen";
     public const string NichtImBesitz = "Dieses Stück hast du nicht.";
     public const string SchonGekauft = "Dieses Stück in diesen Farben hast du schon. Anziehen kannst du es an deinem Kleiderschrank.";
     public const string GanzesOutfit = "ganzes Outfit";
@@ -141,6 +143,11 @@ public static class Kleidungsteile
     /// <summary>Die Farben eines Stuecks aus den Farben seines Outfits (Vorwahl fuer fehlende Gruppen), sortiert wie die Gruppen.</summary>
     public static PyObjekt FarbenAus(string koerper, string modell, string stelle, PyObjekt? outfitFarben)
     {
+        // Pullover der Startkleidung ohne eigene Farbe: er traegt die Oberteil-Farbe der Anlage (Aussehen "oberteil"), keine Vorwahl
+        if (modell == "alltag" && stelle == Oberteil && outfitFarben?["oberteil"] is not string)
+        {
+            return new PyObjekt();
+        }
         var vorwahl = Outfits.Finden(koerper, modell) is { } m ? Outfits.VorwahlFarben(m) : new PyObjekt();
         var r = new PyObjekt();
         foreach (var g in Gruppen(koerper, modell, stelle))
@@ -192,6 +199,90 @@ public static class Kleidungsteile
     /// </summary>
     public static readonly IReadOnlyDictionary<string, string> Sperrliste = new Dictionary<string, string>(StringComparer.Ordinal)
     {
+        ["frau alltag+alltag+bluse_rock"] = "zwischen Hose und Schuh ist Haut zu sehen",
+        ["frau alltag+alltag+hosenanzug"] = "zwischen Hose und Schuh ist Haut zu sehen",
+        ["frau alltag+alltag+kleid"] = "zwischen Hose und Schuh ist Haut zu sehen",
+        ["frau alltag+bluse_rock+alltag"] = "die Hose sticht am Bund durch",
+        ["frau alltag+bluse_rock+bluse_rock"] = "die Hose sticht am Bund durch",
+        ["frau alltag+bluse_rock+hosenanzug"] = "die Hose sticht am Bund durch",
+        ["frau alltag+bluse_rock+jacke"] = "die Hose sticht am Bund durch",
+        ["frau alltag+bluse_rock+kleid"] = "die Hose sticht am Bund durch",
+        ["frau alltag+hosenanzug+alltag"] = "die Hose sticht am Bund durch",
+        ["frau alltag+hosenanzug+bluse_rock"] = "zwischen Hose und Schuh ist Haut zu sehen, die Hose sticht am Bund durch",
+        ["frau alltag+hosenanzug+hosenanzug"] = "die Hose sticht am Bund durch",
+        ["frau alltag+hosenanzug+jacke"] = "die Hose sticht am Bund durch",
+        ["frau alltag+hosenanzug+kleid"] = "zwischen Hose und Schuh ist Haut zu sehen, die Hose sticht am Bund durch",
+        ["frau alltag+jacke+alltag"] = "zwischen Hose und Schuh ist Haut zu sehen, die Hose sticht am Bund durch",
+        ["frau alltag+jacke+bluse_rock"] = "zwischen Hose und Schuh ist Haut zu sehen, die Hose sticht am Bund durch",
+        ["frau alltag+jacke+hosenanzug"] = "die Hose sticht am Bund durch",
+        ["frau alltag+jacke+jacke"] = "die Hose sticht am Bund durch",
+        ["frau alltag+jacke+kleid"] = "zwischen Hose und Schuh ist Haut zu sehen, die Hose sticht am Bund durch",
+        ["frau bluse_rock+alltag+alltag"] = "das Unterteil sticht durch das Oberteil, die Hose sticht am Bund durch",
+        ["frau bluse_rock+alltag+bluse_rock"] = "das Unterteil sticht durch das Oberteil, zwischen Hose und Schuh ist Haut zu sehen, die Hose sticht am Bund durch",
+        ["frau bluse_rock+alltag+hosenanzug"] = "das Unterteil sticht durch das Oberteil, zwischen Hose und Schuh ist Haut zu sehen, die Hose sticht am Bund durch",
+        ["frau bluse_rock+alltag+jacke"] = "das Unterteil sticht durch das Oberteil, die Hose sticht am Bund durch",
+        ["frau bluse_rock+alltag+kleid"] = "das Unterteil sticht durch das Oberteil, zwischen Hose und Schuh ist Haut zu sehen, die Hose sticht am Bund durch",
+        ["frau bluse_rock+hosenanzug+bluse_rock"] = "zwischen Hose und Schuh ist Haut zu sehen",
+        ["frau bluse_rock+hosenanzug+kleid"] = "zwischen Hose und Schuh ist Haut zu sehen",
+        ["frau bluse_rock+jacke+alltag"] = "zwischen Hose und Schuh ist Haut zu sehen, die Hose sticht am Bund durch",
+        ["frau bluse_rock+jacke+bluse_rock"] = "zwischen Hose und Schuh ist Haut zu sehen, die Hose sticht am Bund durch",
+        ["frau bluse_rock+jacke+hosenanzug"] = "die Hose sticht am Bund durch",
+        ["frau bluse_rock+jacke+jacke"] = "die Hose sticht am Bund durch",
+        ["frau bluse_rock+jacke+kleid"] = "zwischen Hose und Schuh ist Haut zu sehen, die Hose sticht am Bund durch",
+        ["frau hosenanzug+alltag+alltag"] = "die Hose sticht am Bund durch",
+        ["frau hosenanzug+alltag+bluse_rock"] = "zwischen Hose und Schuh ist Haut zu sehen, die Hose sticht am Bund durch",
+        ["frau hosenanzug+alltag+hosenanzug"] = "zwischen Hose und Schuh ist Haut zu sehen, die Hose sticht am Bund durch",
+        ["frau hosenanzug+alltag+jacke"] = "die Hose sticht am Bund durch",
+        ["frau hosenanzug+alltag+kleid"] = "zwischen Hose und Schuh ist Haut zu sehen, die Hose sticht am Bund durch",
+        ["frau hosenanzug+bluse_rock+alltag"] = "ein Saum ist gezackt, die Hose sticht am Bund durch",
+        ["frau hosenanzug+bluse_rock+bluse_rock"] = "ein Saum ist gezackt, die Hose sticht am Bund durch",
+        ["frau hosenanzug+bluse_rock+hosenanzug"] = "ein Saum ist gezackt, die Hose sticht am Bund durch",
+        ["frau hosenanzug+bluse_rock+jacke"] = "ein Saum ist gezackt, die Hose sticht am Bund durch",
+        ["frau hosenanzug+bluse_rock+kleid"] = "ein Saum ist gezackt, die Hose sticht am Bund durch",
+        ["frau hosenanzug+hosenanzug+bluse_rock"] = "zwischen Hose und Schuh ist Haut zu sehen",
+        ["frau hosenanzug+hosenanzug+kleid"] = "zwischen Hose und Schuh ist Haut zu sehen",
+        ["frau hosenanzug+jacke+alltag"] = "die Hose sticht am Bund durch",
+        ["frau hosenanzug+jacke+bluse_rock"] = "zwischen Hose und Schuh ist Haut zu sehen, die Hose sticht am Bund durch",
+        ["frau hosenanzug+jacke+hosenanzug"] = "die Hose sticht am Bund durch",
+        ["frau hosenanzug+jacke+jacke"] = "die Hose sticht am Bund durch",
+        ["frau hosenanzug+jacke+kleid"] = "zwischen Hose und Schuh ist Haut zu sehen, die Hose sticht am Bund durch",
+        ["frau jacke+alltag+alltag"] = "das Unterteil sticht durch das Oberteil",
+        ["frau jacke+alltag+bluse_rock"] = "das Unterteil sticht durch das Oberteil, zwischen Hose und Schuh ist Haut zu sehen",
+        ["frau jacke+alltag+hosenanzug"] = "das Unterteil sticht durch das Oberteil, zwischen Hose und Schuh ist Haut zu sehen",
+        ["frau jacke+alltag+jacke"] = "das Unterteil sticht durch das Oberteil",
+        ["frau jacke+alltag+kleid"] = "das Unterteil sticht durch das Oberteil, zwischen Hose und Schuh ist Haut zu sehen",
+        ["frau jacke+hosenanzug+alltag"] = "die Hose sticht am Bund durch",
+        ["frau jacke+hosenanzug+bluse_rock"] = "zwischen Hose und Schuh ist Haut zu sehen, die Hose sticht am Bund durch",
+        ["frau jacke+hosenanzug+hosenanzug"] = "die Hose sticht am Bund durch",
+        ["frau jacke+hosenanzug+jacke"] = "die Hose sticht am Bund durch",
+        ["frau jacke+hosenanzug+kleid"] = "zwischen Hose und Schuh ist Haut zu sehen, die Hose sticht am Bund durch",
+        ["frau jacke+jacke+alltag"] = "zwischen Hose und Schuh ist Haut zu sehen",
+        ["frau jacke+jacke+bluse_rock"] = "zwischen Hose und Schuh ist Haut zu sehen",
+        ["frau jacke+jacke+kleid"] = "zwischen Hose und Schuh ist Haut zu sehen",
+        ["mann anzug+alltag+alltag"] = "das Unterteil sticht durch das Oberteil, die Hose sticht am Bund durch",
+        ["mann anzug+alltag+anzug"] = "das Unterteil sticht durch das Oberteil, die Hose sticht am Bund durch",
+        ["mann anzug+alltag+hemd"] = "das Unterteil sticht durch das Oberteil, die Hose sticht am Bund durch",
+        ["mann anzug+alltag+jacke"] = "das Unterteil sticht durch das Oberteil, die Hose sticht am Bund durch",
+        ["mann hemd+alltag+alltag"] = "das Unterteil sticht durch das Oberteil, die Hose sticht am Bund durch",
+        ["mann hemd+alltag+anzug"] = "das Unterteil sticht durch das Oberteil, die Hose sticht am Bund durch",
+        ["mann hemd+alltag+hemd"] = "das Unterteil sticht durch das Oberteil, die Hose sticht am Bund durch",
+        ["mann hemd+alltag+jacke"] = "das Unterteil sticht durch das Oberteil, die Hose sticht am Bund durch",
+        ["mann hemd+anzug+alltag"] = "die Hose sticht am Bund durch",
+        ["mann hemd+anzug+anzug"] = "die Hose sticht am Bund durch",
+        ["mann hemd+anzug+hemd"] = "die Hose sticht am Bund durch",
+        ["mann hemd+anzug+jacke"] = "die Hose sticht am Bund durch",
+        ["mann hemd+jacke+alltag"] = "die Hose sticht am Bund durch",
+        ["mann hemd+jacke+anzug"] = "die Hose sticht am Bund durch",
+        ["mann hemd+jacke+hemd"] = "die Hose sticht am Bund durch",
+        ["mann hemd+jacke+jacke"] = "die Hose sticht am Bund durch",
+        ["mann jacke+alltag+alltag"] = "das Unterteil sticht durch das Oberteil, die Hose sticht am Bund durch",
+        ["mann jacke+alltag+anzug"] = "das Unterteil sticht durch das Oberteil, die Hose sticht am Bund durch",
+        ["mann jacke+alltag+hemd"] = "das Unterteil sticht durch das Oberteil, die Hose sticht am Bund durch",
+        ["mann jacke+alltag+jacke"] = "das Unterteil sticht durch das Oberteil, die Hose sticht am Bund durch",
+        ["mann jacke+anzug+alltag"] = "die Hose sticht am Bund durch",
+        ["mann jacke+anzug+anzug"] = "die Hose sticht am Bund durch",
+        ["mann jacke+anzug+hemd"] = "die Hose sticht am Bund durch",
+        ["mann jacke+anzug+jacke"] = "die Hose sticht am Bund durch",
     };
 
     /// <summary>Grund, warum die Kombination nicht waehlbar ist (null = waehlbar).</summary>

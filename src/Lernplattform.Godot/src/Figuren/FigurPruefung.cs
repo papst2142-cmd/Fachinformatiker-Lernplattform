@@ -228,24 +228,27 @@ public static class FigurPruefung
     /// A 1.65.0 (Weisung P12-958 Punkt 1, Pflicht: jede neue Kombination durch die Figurpruefung, alle Bewegungen): Werkzeug-Lauf
     /// --mischungen-pruefen. Prueft die gemischten Kombinationen (FigurMischung.Alle, Teil <paramref name="teil"/> von
     /// <paramref name="teile"/>) mit allen Pruefungen, die vom Zusammenspiel der Stellen abhaengen: sichtbare Haut und Durchblick,
-    /// fremde Farbe im Oberteil, Radler unter dem Rock, Saum, Knoechel, und am Bund (FigurBundPruefung: Luecke, fremder Stoff;
+    /// fremde Farbe im Oberteil, Radler unter dem Rock, Saum, Knoechel, und am Bund (FigurBundPruefung: fremder Stoff am Bund;
     /// dort auch die ganzen mischbaren Outfits zum Vergleich). Kopf, Hals, Arme und Haende einer Kombination sind die des Oberteils
     /// (gleiche Netze, gleiche Haut): Kapuze, Ich-Sicht, Nacken, Haaransatz, Hand-Luecke und Durchstich Arm pruefen die ganzen Outfits.
     /// Der Bericht (lokal zusammengefuehrt in figuren/mischung_pruefung.json) ergibt die Sperrliste Kleidungsteile.Sperrliste.
     /// </summary>
-    public static bool Mischungen(Node wurzel, string bericht, int teil, int teile)
+    public static bool Mischungen(Node wurzel, string bericht, int teil, int teile, bool stichprobe = false)
     {
         var alle = new[] { "mann", "frau" }.SelectMany(k => FigurMischung.Alle(k).Select(kl => (k, kl))).ToList();
-        var meine = alle.Where((_, i) => i % teile == teil).ToList();
-        FigurTabelle.PruefListe = k => [.. meine.Where(x => x.k == k).Select(x => x.kl)];
+        var meine = stichprobe
+            ? [.. FigurMischung.Stichprobe.Select(x => (k: x.Split(' ')[0], kl: x.Split(' ')[1]))]
+            : alle.Where((_, i) => i % teile == teil).ToList();
         var rot = new List<string>();
         var sb = new StringBuilder();
         sb.Append(CultureInfo.InvariantCulture, $"{{\"format\":1,\"teil\":{teil},\"teile\":{teile}");
+        // Pruefsummen der echten Dateien (vor der Pruefliste: Dateien() geht ueber KleidungenVon)
+        sb.Append(",\n\"dateien\":{");
+        sb.Append(string.Join(",", FigurTabelle.Dateien().Select(d => $"\n \"{d}\":\"{Sha(d)}\"")));
+        sb.Append('}');
+        FigurTabelle.PruefListe = k => [.. meine.Where(x => x.k == k).Select(x => x.kl)];
         try
         {
-            sb.Append(",\n\"dateien\":{");
-            sb.Append(string.Join(",", FigurTabelle.Dateien().Select(d => $"\n \"{d}\":\"{Sha(d)}\"")));
-            sb.Append('}');
             sb.Append(",\n\"kombinationen\":[").Append(string.Join(",", meine.Select(x => $"\"{x.k} {x.kl}\""))).Append(']');
             var bew = GD.Load<PackedScene>($"res://{FigurTabelle.Ordner}/bewegungen.glb").Instantiate<Node3D>();
             var ap = bew.FindChildren("*", "AnimationPlayer", true, false).OfType<AnimationPlayer>().First();
@@ -273,7 +276,7 @@ public static class FigurPruefung
             sb.Append(",\n\"saum\":[\n").Append(FigurSaumPruefung.Bericht(wurzel, ap, rot)).Append(']');
             sb.Append(",\n\"knoechel\":[\n").Append(FigurKnoechelPruefung.Bericht(wurzel, ap, rot)).Append(']');
             // am Bund: die Kombinationen, im Teil 0 dazu die ganzen mischbaren Outfits (Vergleich und Gegenprobe Alltag)
-            var bund = teil == 0 ? new[] { "mann", "frau" }.SelectMany(k => FigurMischung.Mischbar(k).Select(kl => (k, kl))).Concat(meine).ToList() : meine;
+            var bund = teil == 0 && !stichprobe ? new[] { "mann", "frau" }.SelectMany(k => FigurMischung.Mischbar(k).Select(kl => (k, kl))).Concat(meine).ToList() : meine;
             sb.Append(",\n\"bund\":[\n").Append(FigurBundPruefung.Bericht(wurzel, ap, bund, rot)).Append(']');
             bew.Free();
         }
@@ -286,7 +289,39 @@ public static class FigurPruefung
         System.IO.File.WriteAllText(bericht, sb.ToString());
         foreach (var r in rot) { GD.Print("FIGURPRUEFUNG ROT " + r); }
         GD.Print($"MISCHUNGEN FERTIG teil {teil} von {teile}: {meine.Count} kombinationen, {rot.Count} rot");
-        return true;
+        return !stichprobe || StichprobeGleich(bericht, meine);
+    }
+
+    /// <summary>
+    /// A 1.65.0 (Weisung P12-961 Frage 3 = a): die feste Stichprobe (FigurMischung.Stichprobe) neu gerechnet muss genau die roten Zeilen
+    /// des eingecheckten Berichts figuren/mischung_pruefung.json haben (je Kombination), und der Bericht passt zu den Dateien.
+    /// </summary>
+    private static bool StichprobeGleich(string bericht, List<(string k, string kl)> meine)
+    {
+        using var neu = System.Text.Json.JsonDocument.Parse(System.IO.File.ReadAllText(bericht));
+        using var alt = System.Text.Json.JsonDocument.Parse(Godot.FileAccess.GetFileAsString($"res://{FigurTabelle.Ordner}/{MischungSperre.Datei}"));
+        var ok = true;
+        foreach (var d in alt.RootElement.GetProperty("dateien").EnumerateObject())
+        {
+            if (d.Value.GetString() != Sha(d.Name)) { GD.Print($"MISCHUNGEN STICHPROBE ROT Bericht passt nicht zu {d.Name}"); ok = false; }
+        }
+        List<string> Zeilen(System.Text.Json.JsonElement r, string k, string kl) =>
+            [.. r.GetProperty("rot").EnumerateArray().Select(x => x.GetString()!).Where(x => Lernplattform.GodotTeil.BekanntRot.Schluessel(x).EndsWith($" {k} {kl}", StringComparison.Ordinal)).Order(StringComparer.Ordinal)];
+        foreach (var (k, kl) in meine)
+        {
+            var (a, n) = (Zeilen(alt.RootElement, k, kl), Zeilen(neu.RootElement, k, kl));
+            if (!a.SequenceEqual(n))
+            {
+                ok = false;
+                GD.Print($"MISCHUNGEN STICHPROBE ROT {k} {kl}: eingecheckt [{string.Join(" | ", a)}] neu [{string.Join(" | ", n)}]");
+            }
+            else
+            {
+                GD.Print($"MISCHUNGEN STICHPROBE {k} {kl}: {n.Count} rote Zeilen wie eingecheckt, {(Lernplattform.Core.Spiel.Kleidungsteile.Gesperrt(k, kl) is { } g ? "gesperrt (" + g + ")" : "erlaubt")}");
+            }
+        }
+        GD.Print(ok ? "MISCHUNGEN STICHPROBE OK" : "MISCHUNGEN STICHPROBE ROT");
+        return ok;
     }
 
     private static string Sha(string datei)

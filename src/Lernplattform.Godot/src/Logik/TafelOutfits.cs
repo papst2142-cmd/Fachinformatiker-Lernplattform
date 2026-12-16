@@ -15,8 +15,10 @@ public sealed partial class Tafel
     /// <summary>
     /// Kennzeichen (Weisung P12-928, Nico 14.12.2026 13:38, ersetzt P12-920 Frage 5): die alten Einzelstuecke mit Form bietet das
     /// Kaufhaus zum alten Preis an; gekauft haengen sie als Outfit in ihrer Farbe im Schrank (<see cref="Outfits.AlteStuecke"/>).
+    /// A 1.65.0 (Weisung P12-961 Frage 4 = a): die Karte „Einzelteile“ ersetzt die alten Einzelstuecke im Kaufhaus; alte Kaeufe bleiben
+    /// Besitz in ihrer Farbe.
     /// </summary>
-    private const bool AlteEinzelstueckeImKaufhaus = true;
+    private const bool AlteEinzelstueckeImKaufhaus = false;
 
     private string? _outfitModell;
     private PyObjekt _outfitFarben = new();
@@ -162,7 +164,7 @@ public sealed partial class Tafel
                 {
                     _teilModell = modell.Id;
                     _teilStelle = st;
-                    _teilFarben = Kleidungsteile.FarbenAus(koerper, modell.Id, st, null);
+                    _teilFarben = Kleidungsteile.FarbenAus(koerper, modell.Id, st, Outfits.VorwahlFarben(modell));
                     _teilGruppe = Kleidungsteile.Gruppen(koerper, modell.Id, st).FirstOrDefault() ?? "";
                     Neu();
                 }, "ghost", 36)), "card_alt", "border", innen: new Thickness(12, 8)));
@@ -274,8 +276,14 @@ public sealed partial class Tafel
                 var farben = new List<Control?>();
                 foreach (var g in Kleidungsteile.Gruppen(koerper, t.Modell, stelle))
                 {
-                    var hex = t.Farben[g] as string ?? "#808080";
                     var gname = m.Gruppen.FirstOrDefault(x => x.Gruppe == g).Name ?? g;
+                    if (t.Farben[g] is not string hex)
+                    {
+                        // Pullover der Startkleidung: Farbe der Anlage (Aussehen "oberteil")
+                        var anlage = Aussehen.WahlFuer("oberteil").FirstOrDefault(x => x.Kennung == Aussehen.Wert(aussehen, "oberteil")).Name ?? "";
+                        farben.Add(T(gname + ": " + anlage, 12, "text_dim"));
+                        continue;
+                    }
                     farben.Add(Zeile(T(gname + ": " + Outfits.FarbName(hex), 12, "text_dim"), null, abstand: 6, vorne: Strich(hex, 18, 14)));
                 }
                 var stueckName = Kleidungsteile.Name(koerper, t.Modell, stelle);
@@ -285,6 +293,22 @@ public sealed partial class Tafel
                 var stueck = t;
                 Control rechts = gewaehlt ? T(Kleidungsteile.Gewaehlt, 12, "accent", true) : Knopf(Kleidungsteile.KnopfWaehlen, () => { wahl[stelle] = stueck; Neu(); }, "ghost", 36);
                 zeilen.Add(Flaeche(Zeile(Stapel(2, [T(titel, 14, "text", true), .. farben]), rechts), "card_alt", gewaehlt ? "accent" : "border", innen: new Thickness(12, 8)));
+            }
+        }
+        // A 1.65.0 (Weisung P12-961 Zusatz): je Outfit im Besitz ein Knopf, der alle Stellen auf dieses Outfit setzt und es anzieht
+        var ganze = Outfits.Besitz(stand).Where(o => Outfits.Finden(koerper, o.Modell) is not null).ToList();
+        if (ganze.Count > 0)
+        {
+            zeilen.Add(Label(Kleidungsteile.GanzeOutfits));
+            foreach (var o in ganze)
+            {
+                var m = Outfits.Finden(koerper, o.Modell)!;
+                var teile = Kleidungsteile.TeileVon(koerper, o.Modell, o.Farben).ToDictionary(t => t.Stelle, t => t, StringComparer.Ordinal);
+                var traegtEs = traegt.Count == teile.Count && traegt.All(kv => teile.TryGetValue(kv.Key, out var x) && x.Gleich(kv.Value));
+                var farbText = string.Join(", ", m.Gruppen.Where(g => o.Farben[g.Gruppe] is string).Select(g => g.Name + ": " + Outfits.FarbName((string)o.Farben[g.Gruppe]!)));
+                var titel = o.AltName is { } alt ? $"{alt} ({m.Name})" : m.Name;
+                Control rechts = traegtEs ? T(Kleidungsteile.Getragen, 12, "accent", true) : Knopf(Kleidungsteile.KnopfGanzesOutfit, () => SchrankAnziehen(teile), "ghost", 36);
+                zeilen.Add(Flaeche(Zeile(Stapel(2, [T(titel, 14, "text", true), farbText.Length > 0 ? T(farbText, 12, "text_dim") : null]), rechts), "card_alt", traegtEs ? "accent" : "border", innen: new Thickness(12, 8)));
             }
         }
         var vollstaendig = Kleidungsteile.Stellen.All(st => st.Id != Kleidungsteile.Oberteil && deckt.Contains(st.Id) || wahl.ContainsKey(st.Id));

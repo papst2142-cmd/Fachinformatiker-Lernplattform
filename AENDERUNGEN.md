@@ -3,7 +3,7 @@
 ## A 1.65.0
 Im neuen Spiel (Darstellung „Godot (Test)“) mischst du deine Kleidung jetzt frei, und im Kaufhaus gibt es einzelne Stücke.
 
-- Am Kleiderschrank wählst du für Oberteil, Hose oder Rock und Schuhe je ein Stück aus deinem Schrank, zum Beispiel den Pullover zur Anzughose oder die Jacke zum Rock. Eine drehende Figur zeigt dir vorher, wie es aussieht. Ein Kleid ist Oberteil und Rock in einem; Bauer und Waldläufer trägst du weiter als ganzes Outfit.
+- Am Kleiderschrank wählst du für Oberteil, Hose oder Rock und Schuhe je ein Stück aus deinem Schrank, zum Beispiel den Pullover zur Anzughose oder die Jacke zum Rock. Eine drehende Figur zeigt dir vorher, wie es aussieht. Ein Kleid ist Oberteil und Rock in einem; Bauer und Waldläufer trägst du weiter als ganzes Outfit. Mit „Ganzes Outfit anziehen“ ziehst du ein gekauftes Outfit mit einem Knopf wieder komplett an.
 - Die Stücke deiner gekauften Outfits liegen einzeln im Schrank, in ihren Farben. Stücke, die noch nicht sauber zusammenpassen, sind gesperrt; der Grund steht dabei.
 - Im Kaufhaus gibt es neben den ganzen Outfits einzelne Stücke zum anteiligen Preis (Oberteil, Hose oder Rock, Schuhe), mit freier Farbwahl. Die ganzen Outfits kosten so viel wie bisher.
 - Farben heißen richtig: ein helles Rot heißt nicht mehr Rosa, ein dunkles Blau heißt Marineblau.

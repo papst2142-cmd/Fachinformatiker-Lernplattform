@@ -2,6 +2,7 @@
 //   -- --figuren-bauen <quellen> <ziel>      fertige Figurteile bauen (FigurBau)
 //   -- --figuren-pruefen <bericht.json>      Figurteile aus res://figuren pruefen (FigurPruefung: Haut, Frisur, Durchstich)
 //   -- --mischungen-pruefen <bericht.json> [teil teile]  gemischte Kombinationen pruefen (A 1.65.0, FigurPruefung.Mischungen)
+//   -- --mischungen-pruefen <bericht.json> stichprobe    feste Stichprobe nachrechnen, gleich dem eingecheckten Bericht (godot_spiel)
 using System;
 using System.Linq;
 using Godot;
@@ -23,9 +24,13 @@ public static class FigurWerkzeug
             if (i >= 0) { FigurBau.Ausfuehren(wurzel, a[i + 1], a[i + 2]); }
             else if (mi >= 0)
             {
+                if (a.Length > mi + 2 && a[mi + 2] == "stichprobe") { ok = FigurPruefung.Mischungen(wurzel, a[mi + 1], 0, 1, stichprobe: true); }
+                else
+                {
                 var teil = a.Length > mi + 3 ? int.Parse(a[mi + 2], System.Globalization.CultureInfo.InvariantCulture) : 0;
                 var teile = a.Length > mi + 3 ? int.Parse(a[mi + 3], System.Globalization.CultureInfo.InvariantCulture) : 1;
                 ok = FigurPruefung.Mischungen(wurzel, a[mi + 1], teil, teile);
+                }
             }
             else { ok = FigurPruefung.Ausfuehren(wurzel, a[j + 1]); }
         }
