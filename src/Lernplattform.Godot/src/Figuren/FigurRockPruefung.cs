@@ -42,7 +42,7 @@ public static class FigurRockPruefung
 
     private static readonly bool Diag = System.Environment.GetEnvironmentVariable("B2ROCKDIAG") == "1";
 
-    private static int _diagD, _diagK;
+    private static int _diagD, _diagGross;
 
     private const float Zelle = 0.03f;
 
@@ -116,6 +116,23 @@ public static class FigurRockPruefung
             }
         }
         var beinEcken = bein.Sum(x => x.P.Length);
+        // Strecken der Schnittkante (Randkanten der Haut, beide Ecken auf der Kante): gegen sie misst das Kamera-Raster den Abstand
+        var kantenLagen = kante.Select(x => Lage(x.H.V[x.V])).ToHashSet();
+        var strecken = new List<(FigurHaut H, int A, int B)>();
+        foreach (var h in hautAlle)
+        {
+            var gesehenS = new HashSet<((long, long, long), (long, long, long))>();
+            for (var i = 0; i + 2 < h.Idx.Length; i += 3)
+            {
+                for (var e = 0; e < 3; e++)
+                {
+                    var (va, vb) = (h.Idx[i + e], h.Idx[i + ((e + 1) % 3)]);
+                    var (la, lb) = (Lage(h.V[va]), Lage(h.V[vb]));
+                    if (la == lb || !kantenLagen.Contains(la) || !kantenLagen.Contains(lb)) { continue; }
+                    if (gesehenS.Add(la.CompareTo(lb) < 0 ? (la, lb) : (lb, la))) { strecken.Add((h, va, vb)); }
+                }
+            }
+        }
         // Saum und Bund des Rocks (offene Kanten, RandRinge Ringe): dort endet der Stoff, ein Bein darunter oder daneben ist kein Durchstich
         var rockKanten = new Dictionary<((long, long, long), (long, long, long)), int>();
         var rockNachbarn = new Dictionary<(long, long, long), HashSet<(long, long, long)>>();
@@ -217,8 +234,8 @@ public static class FigurRockPruefung
                 }
                 var durch = 0;
                 Strahlnetz? netzAnderer = null;
-                Dictionary<(int, int, int), List<Vector3>>? rockPunkte = null;
-                Strahlnetz? netzHaut = null;
+                Strahlnetz? netzStoff = null;
+                Strahlnetz? netzHautS = null;
                 foreach (var (h, punkte) in bein)
                 {
                     var p = G(h);
@@ -256,6 +273,13 @@ public static class FigurRockPruefung
                         // unter einem anderen Stoff (Bluse ueber dem Rockbund) sieht man es nicht
                         netzAnderer ??= Strahlnetz.Aus(anderer.Select(x => (x, G(x))));
                         if (Strahlnetz.Erster(netzAnderer, q, bestN, Sicht) < Sicht) { continue; }
+                        // A 1.65.0 Teil 7: nur was eine Kamera sieht (Fund: beim Sitzen drueckt der Oberschenkel unten in den Rock, dort sieht
+                        // man nie hin; Fotos sauber). Sichtbar: in mindestens einer Blickrichtung trifft der Strahl weder Stoff noch Haut
+                        netzStoff ??= Strahlnetz.Aus(alle.Select(x => (x, G(x))));
+                        netzHautS ??= Strahlnetz.Aus(hautAlle.Select(x => (x, G(x))));
+                        // Gegenprobe "1 cm aussen": die Ecke liegt dann wirklich um schubAussen weiter aussen (vor dem Stoff)
+                        var qs = schubAussen > 0f ? q + (bestN * (schubAussen + Abstand)) : q;
+                        if (!richtungen.Any(dd => Strahlnetz.Erster(netzStoff, qs + (dd * Abstand), dd, Sicht) >= Sicht && Strahlnetz.Erster(netzHautS, qs + (dd * HautAbstand), dd, Sicht) >= Sicht)) { continue; }
                         durch++;
                         maxCm = Math.Max(maxCm, bestD * 100f);
                         if (Diag && _diagD++ < 12)
@@ -274,60 +298,30 @@ public static class FigurRockPruefung
                 var sichtbar = 0;
                 if (kante.Count > 0)
                 {
-                    var netz = Strahlnetz.Aus(alle.Select(h => (h, G(h))));
-                    rockPunkte = Punktgitter(rock.SelectMany(x => x.Punkte.Select(pv => G(x)[pv])));
-                    netzHaut = Strahlnetz.Aus(hautAlle.Select(h => (h, G(h))));
-                    foreach (var (h, v) in kante)
+                    // (b) als Kamera-Raster (A 1.65.0 Teil 7, Fund Teil 6: Strahlen von der Kante aus meldeten beim Joggen 15 Bilder, deren
+                    // Fotos sauber sind): je Blickrichtung ein Raster (Zelle) um die Schnittkante; rot, wenn der vorderste Treffer einer Zelle
+                    // Bein-Haut ist, die naeher als KanteNah an der Schnittkante liegt (das sieht die Kamera wirklich)
+                    var treffer = KanteRaster(alle.Select(h => (h, G(h))), hautAlle.Select(h => (h, G(h))), strecken.Select(x => (G(x.H)[x.A], G(x.H)[x.B])).ToList(), kante.Select(x => G(x.H)[x.V]).ToList(), richtungen);
+                    sichtbar = treffer.Count;
+                    if (Diag)
                     {
-                        var q = G(h)[v];
-                        if (!richtungen.Any(d => Strahlnetz.Erster(netz, q + (d * Abstand), d, Sicht) >= Sicht && Strahlnetz.Erster(netzHaut!, q + (d * HautAbstand), d, Sicht) >= Sicht && (ohneRock || !DurchSpalt(rockPunkte!, q, d)))) { continue; }
-                        sichtbar++;
-                        if (Diag && _diagK++ < 12)
+                        foreach (var q in treffer.Take(2))
                         {
-                            var dd = richtungen.First(d => Strahlnetz.Erster(netz, q + (d * Abstand), d, Sicht) >= Sicht && Strahlnetz.Erster(netzHaut!, q + (d * HautAbstand), d, Sicht) >= Sicht && (ohneRock || !DurchSpalt(rockPunkte!, q, d)));
-                            GD.Print(string.Create(CultureInfo.InvariantCulture, $"ROCKDIAG kante {bn} q ({q.X:0.000},{q.Y:0.000},{q.Z:0.000}) ruhe ({h.V[v].X:0.000},{h.V[v].Y:0.000},{h.V[v].Z:0.000}) frei nach ({dd.X:0.00},{dd.Z:0.00}) rockMinY {rockMinY:0.000} rock-strahl {Strahlnetz.Erster(Strahlnetz.Aus(rock.Select(x => (x, G(x)))), q + (dd * Abstand), dd, Sicht):0.000} rock-ecke naechste {rock.SelectMany(x => x.Punkte.Select(pv => G(x)[pv].DistanceTo(q))).Min():0.000} rock-dreiecke {rock.Sum(x => x.Idx.Length / 3)} alle {alle.Count} rock-teile {rock.Count} gewichte {string.Join(" ", Enumerable.Range(0, h.St).Where(qq => h.We[(v * h.St) + qq] > 0f).Select(qq => sk.GetBoneName(h.Knochen[h.Bo[(v * h.St) + qq]]) + ":" + h.We[(v * h.St) + qq].ToString("0.00", CultureInfo.InvariantCulture)))} rock-alle {string.Join(" ", richtungen.Select(d2 => Strahlnetz.Erster(Strahlnetz.Aus(rock.Select(x => (x, G(x)))), q + (d2 * Abstand), d2, Sicht)).Select(x => x >= Sicht ? "-" : x.ToString("0.00", CultureInfo.InvariantCulture)))} rock-y {rock.SelectMany(x => x.Punkte.Select(pv => G(x)[pv])).Where(pp => new Vector2(pp.X - q.X, pp.Z - q.Z).Length() < 0.05f).Select(pp => pp.Y).DefaultIfEmpty(-1f).Min():0.000}"));
-                            if (_diagK == 1)
-                            {
-                                var sbd = new System.Text.StringBuilder();
-                                sbd.Append(string.Create(CultureInfo.InvariantCulture, $"{{\"q\":[{q.X},{q.Y},{q.Z}],\"d\":[{dd.X},{dd.Y},{dd.Z}],\"rock\":["));
-                                var erstD = true;
-                                foreach (var rh in rock)
-                                {
-                                    var rp = G(rh);
-                                    for (var j = 0; j + 2 < rh.Idx.Length; j += 3)
-                                    {
-                                        var (pa, pb, pc) = (rp[rh.Idx[j]], rp[rh.Idx[j + 1]], rp[rh.Idx[j + 2]]);
-                                        if (pa.DistanceTo(q) > 0.25f) { continue; }
-                                        sbd.Append(erstD ? "" : ",").Append(string.Create(CultureInfo.InvariantCulture, $"[{pa.X},{pa.Y},{pa.Z},{pb.X},{pb.Y},{pb.Z},{pc.X},{pc.Y},{pc.Z}]"));
-                                        erstD = false;
-                                    }
-                                }
-                                sbd.Append("],\"haut\":[");
-                                erstD = true;
-                                foreach (var (bh, bp) in bein)
-                                {
-                                    var hp = G(bh);
-                                    for (var j = 0; j + 2 < bh.Idx.Length; j += 3)
-                                    {
-                                        var (pa, pb, pc) = (hp[bh.Idx[j]], hp[bh.Idx[j + 1]], hp[bh.Idx[j + 2]]);
-                                        if (pa.DistanceTo(q) > 0.25f) { continue; }
-                                        sbd.Append(erstD ? "" : ",").Append(string.Create(CultureInfo.InvariantCulture, $"[{pa.X},{pa.Y},{pa.Z},{pb.X},{pb.Y},{pb.Z},{pc.X},{pc.Y},{pc.Z}]"));
-                                        erstD = false;
-                                    }
-                                }
-                                sbd.Append("]}");
-                                System.IO.File.WriteAllText("/tmp/b2/rockdump.json", sbd.ToString());
-                            }
-                            var (nh, nv) = rock.SelectMany(x => x.Punkte.Select(pv => (x, pv))).MinBy(x => x.x.V[x.pv].DistanceTo(h.V[v]));
-                            GD.Print(string.Create(CultureInfo.InvariantCulture, $"ROCKDIAG   naechste rock-ecke in ruhe ({nh.V[nv].X:0.000},{nh.V[nv].Y:0.000},{nh.V[nv].Z:0.000}) abstand ruhe {nh.V[nv].DistanceTo(h.V[v]):0.000} pose ({G(nh)[nv].X:0.000},{G(nh)[nv].Y:0.000},{G(nh)[nv].Z:0.000}) abstand pose {G(nh)[nv].DistanceTo(q):0.000} gewichte {string.Join(" ", Enumerable.Range(0, nh.St).Where(qq => nh.We[(nv * nh.St) + qq] > 0f).Select(qq => sk.GetBoneName(nh.Knochen[nh.Bo[(nv * nh.St) + qq]]) + ":" + nh.We[(nv * nh.St) + qq].ToString("0.00", CultureInfo.InvariantCulture)))} st {nh.St}"));
+                            var st = strecken.Select(x => (G(x.H)[x.A], G(x.H)[x.B], x.H.V[x.A], x.H.V[x.B])).MinBy(x => Abstand2(q, x.Item1, x.Item2));
+                            GD.Print(string.Create(CultureInfo.InvariantCulture, $"ROCKDIAG kante {bn} {t:0.00} sichtbar ({q.X:0.000},{q.Y:0.000},{q.Z:0.000}) strecke {st.Item1} {st.Item2} ruhe {st.Item3} {st.Item4} abstand {MathF.Sqrt(Abstand2(q, st.Item1, st.Item2)) * 1000:0.0} mm"));
                         }
-                        if (fund is null) { continue; }
-                        foreach (var rh in rock)
+                    }
+                    if (fund is not null)
+                    {
+                        foreach (var q in treffer)
                         {
-                            var rp = G(rh);
-                            foreach (var rv in rh.Punkte)
+                            foreach (var rh in rock)
                             {
-                                if (rp[rv].DistanceTo(q) <= Umkreis) { fund(rh, rv); }
+                                var rp = G(rh);
+                                foreach (var rv in rh.Punkte)
+                                {
+                                    if (rp[rv].DistanceTo(q) <= Umkreis) { fund(rh, rv); }
+                                }
                             }
                         }
                     }
@@ -388,6 +382,91 @@ public static class FigurRockPruefung
         return true;
     }
 
+    /// <summary>Haut so nah (m) an der Schnittkante zaehlt als Kante; Rasterzelle (m) und Umkreis der Zellen um jede Kanten-Ecke (Zellen).</summary>
+    public const float KanteNah = 0.01f, RasterZelle = 0.004f;
+
+    public const int RasterUmkreis = 3, MinZellen = 2;
+
+    private static float Abstand2(Vector3 p, Vector3 a, Vector3 b)
+    {
+        var ab = b - a;
+        var t = ab.LengthSquared() < 1e-12f ? 0f : Math.Clamp((p - a).Dot(ab) / ab.LengthSquared(), 0f, 1f);
+        return (a + (ab * t)).DistanceSquaredTo(p);
+    }
+
+    /// <summary>
+    /// Kamera-Raster je Richtung (Kamera bei +d, schaut nach -d): nur Zellen bis RasterUmkreis um die Kanten-Ecken. Je Zelle der vorderste
+    /// Treffer (groesste Tiefe entlang d) aller Dreiecke von Stoff und Haut. Rueckgabe: Lagen der Zellen, deren vorderster Treffer Haut
+    /// naeher als KanteNah an einer Strecke der Schnittkante ist (nicht je Dreieck: die Dreiecke an der Kante reichen bis unter den Saum),
+    /// wenn eine Richtung mindestens MinZellen solche Zellen hat.
+    /// </summary>
+    private static List<Vector3> KanteRaster(IEnumerable<(FigurHaut H, Vector3[] P)> stoff, IEnumerable<(FigurHaut H, Vector3[] P)> haut, List<(Vector3 A, Vector3 B)> strecken, List<Vector3> kante, Vector3[] richtungen)
+    {
+        var dreiecke = new List<(Vector3 A, Vector3 B, Vector3 C, bool Rot)>();
+        foreach (var (h, p) in stoff)
+        {
+            for (var i = 0; i + 2 < h.Idx.Length; i += 3) { dreiecke.Add((p[h.Idx[i]], p[h.Idx[i + 1]], p[h.Idx[i + 2]], false)); }
+        }
+        foreach (var (h, p) in haut)
+        {
+            for (var i = 0; i + 2 < h.Idx.Length; i += 3) { dreiecke.Add((p[h.Idx[i]], p[h.Idx[i + 1]], p[h.Idx[i + 2]], true)); }
+        }
+        var r = new List<Vector3>();
+        foreach (var d in richtungen)
+        {
+            var rechts = Vector3.Up.Cross(d).Normalized();
+            var hoch = d.Cross(rechts).Normalized();
+            (int, int) Zelle(Vector3 q) => ((int)MathF.Floor(q.Dot(rechts) / RasterZelle), (int)MathF.Floor(q.Dot(hoch) / RasterZelle));
+            var zellen = new Dictionary<(int, int), (float Tiefe, bool Rot, Vector3 Q)>();
+            var stoffT = new Dictionary<(int, int), (float T, int N)>();
+            foreach (var q in kante)
+            {
+                var (cx, cy) = Zelle(q);
+                for (var x = -RasterUmkreis; x <= RasterUmkreis; x++)
+                {
+                    for (var y = -RasterUmkreis; y <= RasterUmkreis; y++) { zellen[(cx + x, cy + y)] = (float.NegativeInfinity, false, Vector3.Zero); }
+                }
+            }
+            foreach (var (a, b, c, rot) in dreiecke)
+            {
+                var (ax, ay, bx, by, cx, cy) = (a.Dot(rechts), a.Dot(hoch), b.Dot(rechts), b.Dot(hoch), c.Dot(rechts), c.Dot(hoch));
+                var det = ((bx - ax) * (cy - ay)) - ((cx - ax) * (by - ay));
+                if (MathF.Abs(det) < 1e-12f) { continue; }
+                var x0 = (int)MathF.Floor(MathF.Min(ax, MathF.Min(bx, cx)) / RasterZelle);
+                var x1 = (int)MathF.Floor(MathF.Max(ax, MathF.Max(bx, cx)) / RasterZelle);
+                var y0 = (int)MathF.Floor(MathF.Min(ay, MathF.Min(by, cy)) / RasterZelle);
+                var y1 = (int)MathF.Floor(MathF.Max(ay, MathF.Max(by, cy)) / RasterZelle);
+                if ((x1 - x0 + 1) * (y1 - y0 + 1) > 4000) { _diagGross++; continue; }
+                for (var x = x0; x <= x1; x++)
+                {
+                    for (var y = y0; y <= y1; y++)
+                    {
+                        if (!zellen.TryGetValue((x, y), out var alt)) { continue; }
+                        var (px, py) = ((x + 0.5f) * RasterZelle, (y + 0.5f) * RasterZelle);
+                        var u = (((px - ax) * (cy - ay)) - ((cx - ax) * (py - ay))) / det;
+                        var v = (((bx - ax) * (py - ay)) - ((px - ax) * (by - ay))) / det;
+                        if (u < 0f || v < 0f || u + v > 1f) { continue; }
+                        var q = a + ((b - a) * u) + ((c - a) * v);
+                        var tiefe = q.Dot(d);
+                        if (tiefe > alt.Tiefe) { zellen[(x, y)] = (tiefe, rot, q); }
+                        if (Diag && !rot) { var st0 = stoffT.GetValueOrDefault((x, y), (float.NegativeInfinity, 0)); stoffT[(x, y)] = (Math.Max(st0.Item1, tiefe), st0.Item2 + 1); }
+                    }
+                }
+            }
+            var rotZ = zellen.Values.Where(z => z.Rot && strecken.Any(st => Abstand2(z.Q, st.A, st.B) < KanteNah * KanteNah)).Select(z => z.Q).ToList();
+            if (rotZ.Count >= MinZellen) { r.AddRange(rotZ); }
+            if (Diag && rotZ.Count >= MinZellen)
+            {
+                var k0 = zellen.First(z => z.Value.Rot && z.Value.Q == rotZ[0]);
+                var sT = stoffT.GetValueOrDefault(k0.Key, (float.NegativeInfinity, 0));
+                GD.Print(string.Create(CultureInfo.InvariantCulture, $"ROCKDIAG raster dreiecke {dreiecke.Count} stoff {dreiecke.Count(x => !x.Rot)} zu gross {_diagGross} zellen {zellen.Count} stoff-zellen {stoffT.Count}"));
+                GD.Print(string.Create(CultureInfo.InvariantCulture, $"ROCKDIAG raster zelle haut-tiefe {k0.Value.Tiefe:0.000} stoff-tiefe {sT.Item1:0.000} stoff-dreiecke {sT.Item2}"));
+            }
+            if (Diag && rotZ.Count >= MinZellen) { GD.Print(string.Create(CultureInfo.InvariantCulture, $"ROCKDIAG raster richtung ({d.X:0.00},{d.Y:0.00},{d.Z:0.00}) zellen {rotZ.Count} erste ({rotZ[0].X:0.000},{rotZ[0].Y:0.000},{rotZ[0].Z:0.000})")); }
+        }
+        return r;
+    }
+
     private static bool Innen(Vector3 s, Vector3 a, Vector3 b, Vector3 c, Vector3 n) =>
         (b - a).Cross(s - a).Dot(n) >= -1e-9f && (c - b).Cross(s - b).Dot(n) >= -1e-9f && (a - c).Cross(s - c).Dot(n) >= -1e-9f;
 
@@ -403,7 +482,7 @@ public static class FigurRockPruefung
                 wurzel.AddChild(m.Wurzel);
                 try
                 {
-                    var e = Messen(m.Skelett, ap, m.Haut, m.Kleidung, FigurTabelle.FussBilderJeS, melden: true);
+                    var e = Messen(m.Skelett, ap, m.Haut, m.Kleidung, FigurTabelle.FussBilderJeS, Diag && System.Environment.GetEnvironmentVariable("B2ROCKBEW") is { Length: > 0 } nurB ? nurB.Split(',') : null, melden: true);
                     var ga = Messen(m.Skelett, ap, m.Haut, m.Kleidung, 10, ProbeBewegungen, schubAussen: Probe);
                     var gb = Messen(m.Skelett, ap, m.Haut, m.Kleidung, 10, ProbeBewegungen, ohneRock: true);
                     if (e.Bilder == 0 || e.BeinEcken == 0 || e.Rot > 0)

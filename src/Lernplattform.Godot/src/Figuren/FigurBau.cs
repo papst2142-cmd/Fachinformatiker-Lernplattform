@@ -199,6 +199,13 @@ public sealed class FigurBau
                 Melde($"  gesaess oben {kleidung}: ecken {obenE} ({string.Join(",", oben.Select(x => x.Name))})");
             }
             NahtMelden(naht, outfit, k, kleidung, "gesaess");
+            // A 1.65.0 Teil 7 (Weisung P12-948 K1): Zickzack der Schuh-Unterkante ueber der Sohle glaetten (FigurSchuhRand)
+            foreach (var sm in outfit.Where(x => FigurSchuhRand.IstSchuh(x.Name.ToString())))
+            {
+                var (zv, zn, ztief) = FigurSchuhRand.Glaetten(sm);
+                Melde(string.Create(CultureInfo.InvariantCulture, $"  schuhrand {k} {kleidung} {sm.Name}: zacken {zv} (tiefste {ztief * 1000:0.0} mm) -> {zn}"));
+            }
+            NahtMelden(naht, outfit, k, kleidung, "schuhrand");
             if (FigurKnoechelPruefung.LangeHose(k, kleidung)) { HoseBisSchuh(outfit, kleidung); NahtMelden(naht, outfit, k, kleidung, "hose-bis-schuh"); }
             if (FigurRock.Runden > 0 || FigurRock.BeinAnteil < 1f)
             {

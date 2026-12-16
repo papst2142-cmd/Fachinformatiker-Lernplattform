@@ -152,6 +152,9 @@ public static class FigurPruefung
         sb.Append(",\n\"saum\":[\n").Append(Abschnitt("saum", () => FigurSaumPruefung.Bericht(wurzel, ap, rot))).Append(']');
         // A 1.64.0 (Weisung P12-927 F-03/04): keine Haut zwischen Hosensaum und Schuh, alle Kleidungen mit langer Hose und Bewegungen
         sb.Append(",\n\"knoechel\":[\n").Append(Abschnitt("knoechel", () => FigurKnoechelPruefung.Bericht(wurzel, ap, rot))).Append(']');
+        // A 1.65.0 Teil 7 (Weisung P12-948 K1): kein Saegezahn an der Kante Schuh/Sohle, alle Kleidungen mit eigener Sohle und Bewegungen,
+        // Gegenprobe jede zweite Rand-Ecke 1 cm nach innen
+        sb.Append(",\n\"schuhrand\":[\n").Append(Abschnitt("schuhrand", () => FigurSchuhRand.Bericht(wurzel, ap, rot))).Append(']');
         // A 1.65.0 (Weisung P12-939 Punkt 3, Nico-Fund 15.12.): Gesaess bleibt in allen Bewegungen (Huefte von der Seite nicht flach),
         // alle Kleidungen (Zeilen "gesaess" des Bauberichts), Gegenprobe Gewichte der Quelle
         sb.Append(",\n\"huefte\":[\n").Append(Abschnitt("huefte", () => FigurHueftePruefung.Bericht(rot))).Append(']');
