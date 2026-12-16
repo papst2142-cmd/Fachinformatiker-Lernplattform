@@ -200,12 +200,12 @@ public sealed class FigurBau
             }
             NahtMelden(naht, outfit, k, kleidung, "gesaess");
             if (FigurKnoechelPruefung.LangeHose(k, kleidung)) { HoseBisSchuh(outfit, kleidung); NahtMelden(naht, outfit, k, kleidung, "hose-bis-schuh"); }
-            if (FigurRock.Runden > 0)
+            if (FigurRock.Runden > 0 || FigurRock.BeinAnteil < 1f)
             {
                 // A 1.65.0 Teil 6: Rock-Gewichte gemittelt, damit der Rock beim Joggen nicht wie eine Kiste abknickt (FigurRock)
                 foreach (var rm in outfit.Where(x => FigurRock.IstRock(x.Name.ToString())))
                 {
-                    Melde($"  rock gewichte {k} {kleidung} {rm.Name}: ecken {FigurRock.Glaetten(sk, rm, FigurRock.Runden)} (runden {FigurRock.Runden})");
+                    Melde($"  rock gewichte {k} {kleidung} {rm.Name}: ecken {FigurRock.Glaetten(sk, rm, FigurRock.Runden)} (runden {FigurRock.Runden}, bein {FigurRock.BeinAnteil})");
                 }
                 NahtMelden(naht, outfit, k, kleidung, "rock");
             }
@@ -247,6 +247,13 @@ public sealed class FigurBau
                 Dictionary<MeshInstance3D, Mesh>? radlerVorher = null;
                 InnenVerdeckt(outfit, kleidung, NackenImNetz(sk, outfit));
                 NahtMelden(naht, outfit, k, kleidung, "innen-verdeckt");
+                if (outfit.Any(x => Enumerable.Range(0, x.Mesh.GetSurfaceCount()).Any(q => FigurOberteilPruefung.IstKrawatte(x.GetActiveMaterial(q)?.ResourceName ?? ""))))
+                {
+                    // A 1.65.0 Teil 6: Krawatte unter dem Sakko weg (FigurKrawatte)
+                    var (ka, kw) = FigurKrawatte.Schneiden(outfit);
+                    Melde($"  krawatte verdeckt {k} {kleidung}: dreiecke {ka}, weg {kw}");
+                    NahtMelden(naht, outfit, k, kleidung, "krawatte");
+                }
                 if (kleidung is "bluse_rock" or "kleid")
                 {
                     // A 1.65.0 Teil 5: Radlerhose nur, wo sie in den Haltungen der Pruefung bedeckt ist (FigurRadler)

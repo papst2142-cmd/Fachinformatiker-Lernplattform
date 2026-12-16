@@ -72,7 +72,9 @@ public static class FigurDurch
         return s;
     }
 
-    private static (long, long, long) Lage(Vector3 q) => ((long)Math.Round(q.X * 1e5), (long)Math.Round(q.Y * 1e5), (long)Math.Round(q.Z * 1e5));
+    /// <summary>Lage auf 0,2 mm (wie FigurNetz.Loecher): Ecken, die fast aufeinander liegen, bekommen denselben Schub (Fund volle
+    /// Pruefung z2 16.12.: "Durchblick mann alltag 1 Loch", eine von zwei fast gleichen Ecken war verschoben).</summary>
+    private static (long, long, long) Lage(Vector3 q) => ((long)Math.Round(q.X / 0.0002f), (long)Math.Round(q.Y / 0.0002f), (long)Math.Round(q.Z / 0.0002f));
 
     /// <summary>Rueckgabe (Ecken durch, Lagen verschoben, groesste Tiefe m).</summary>
     public static (int Durch, int Lagen, float Max) Schieben(Skeleton3D sk, AnimationPlayer ap, List<MeshInstance3D> outfit)
@@ -80,6 +82,7 @@ public static class FigurDurch
         var innen = new List<(MeshInstance3D M, int K, FigurHaut H)>();
         var aussen = new List<FigurHaut>();
         var krawatte = new HashSet<FigurHaut>();
+        var revers = new HashSet<FigurHaut>();
         foreach (var m in outfit)
         {
             var hs = FigurNetz.HautVon(sk, m, null);
@@ -89,6 +92,7 @@ public static class FigurDurch
                 if (FigurBau.IstInnen(mat)) { innen.Add((m, k, hs[k])); }
                 else if (!FigurBau.IstRadler(mat)) { aussen.Add(hs[k]); }
                 // A 1.65.0 Teil 6 (P12-939 Punkt 1): die Krawatte liegt unter Sakko und Revers wie ein Unterteil; fuer das Hemd bleibt sie Oberteil
+                if (FigurOberteilPruefung.IstRevers(mat)) { revers.Add(hs[k]); }
                 if (MitKrawatte && FigurOberteilPruefung.IstKrawatte(mat)) { innen.Add((m, k, hs[k])); krawatte.Add(hs[k]); }
             }
         }
@@ -103,7 +107,7 @@ public static class FigurDurch
                 FigurHaltung.Setzen(sk, a, t);
                 var gehaeutet = aussen.ToDictionary(h => h, h => FigurNetz.Gehaeutet(sk, h));
                 var da = Dreiecke(aussen.Select(h => (h, gehaeutet[h])));
-                var daOhneKrawatte = Dreiecke(aussen.Where(h => !krawatte.Contains(h)).Select(h => (h, gehaeutet[h])));
+                var daOhneKrawatte = Dreiecke(aussen.Where(h => !krawatte.Contains(h) && !revers.Contains(h)).Select(h => (h, gehaeutet[h])));
                 var alle = Dreiecke(innen.Select(x => (x.H, FigurNetz.Gehaeutet(sk, x.H))).Concat(aussen.Select(h => (h, FigurNetz.Gehaeutet(sk, h)))));
                 for (var r = 0; r < innen.Count; r++)
                 {
@@ -125,7 +129,7 @@ public static class FigurDurch
         sk.ResetBonePoses();
         // Ruhe: Schub je Lage (groesste Tiefe dieser Lage), nur unter dem Oberteil
         var daRuhe = Dreiecke(aussen.Select(h => (h, h.V)));
-        var daRuheOhneKrawatte = Dreiecke(aussen.Where(h => !krawatte.Contains(h)).Select(h => (h, h.V)));
+        var daRuheOhneKrawatte = Dreiecke(aussen.Where(h => !krawatte.Contains(h) && !revers.Contains(h)).Select(h => (h, h.V)));
         var schub = new Dictionary<(MeshInstance3D, (long, long, long)), Vector3>();
         var (durch, max) = (0, 0f);
         // je Teil: roher Schub je Lage (groesste Tiefe plus Luft), dann weich zu den Nachbarn verteilen (GlattRunden)
@@ -139,7 +143,8 @@ public static class FigurDurch
                 var h = innen[r].H;
                 foreach (var v in h.Punkte)
                 {
-                    if (tiefe[r][v] <= 0f) { continue; }
+                    // nur am Rumpf (Fund z2: im Schuh schob es den Jeans-Saum, Saum frau alltag 7,9 mm)
+                    if (tiefe[r][v] <= 0f || h.V[v].Y <= FigurBau.AlltagDurchAb) { continue; }
                     durch++;
                     max = Math.Max(max, tiefe[r][v]);
                     var l = Lage(h.V[v]);

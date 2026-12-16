@@ -29,9 +29,12 @@ public static class FigurOberteilPruefung
     /// <summary>InnenDurch: Unterteil im ersten Treffer, und knapp dahinter (DurchTiefe) liegt ein anderer Stoff: es liegt vor dem Oberteil.</summary>
     /// <summary>Krawatte nur waehrend des Rasters (A 1.65.0 Teil 6, P12-939 Punkt 1 "Krawatte am Aermel"): liegt knapp hinter ihr Sakko
     /// oder Revers, sticht sie durch (InnenDurch), sonst zaehlt sie als Stoff.</summary>
-    public enum Zeichen : byte { Nichts, Haut, Innen, Stoff, Radler, InnenDurch, Krawatte }
+    public enum Zeichen : byte { Nichts, Haut, Innen, Stoff, Radler, InnenDurch, Krawatte, Revers }
 
     public static bool IstKrawatte(string material) => material.Contains("KW_krawatte_", StringComparison.Ordinal);
+
+    /// <summary>Das Revers liegt in der Quelle unter der Krawatte (Fund 16.12.: 72 von 95 Proben im V); hinter der Krawatte zaehlt es nicht.</summary>
+    public static bool IstRevers(string material) => material.Contains("KW_revers_", StringComparison.Ordinal);
 
     /// <summary>
     /// So weit (m) hinter einem Treffer auf das Unterteil wird nach anderem Stoff gesucht. Fund 14.12. (Anzug schraeg 40 Grad, Hosenanzug
@@ -61,7 +64,7 @@ public static class FigurOberteilPruefung
             {
                 var mat = mi.GetActiveMaterial(Math.Min(k, mi.Mesh.GetSurfaceCount() - 1))?.ResourceName ?? "";
                 // A 1.65.0 (P12-945): Strumpf (Teilflaeche des Haut-Netzes) ist Stoff; strumpfAlsHaut nur fuer die Gegenprobe "Strumpf aus"
-                var z = !istStoff ? (FigurStrumpf.IstStrumpf(mat) && !strumpfAlsHaut ? Zeichen.Stoff : Zeichen.Haut) : FigurBau.IstInnen(mat) ? Zeichen.Innen : FigurBau.IstRadler(mat) ? Zeichen.Radler : IstKrawatte(mat) ? Zeichen.Krawatte : Zeichen.Stoff;
+                var z = !istStoff ? (FigurStrumpf.IstStrumpf(mat) && !strumpfAlsHaut ? Zeichen.Stoff : Zeichen.Haut) : FigurBau.IstInnen(mat) ? Zeichen.Innen : FigurBau.IstRadler(mat) ? Zeichen.Radler : IstKrawatte(mat) ? Zeichen.Krawatte : IstRevers(mat) ? Zeichen.Revers : Zeichen.Stoff;
                 var idx = hs[k].Idx;
                 if (z == Zeichen.Haut && hautNur is not null)
                 {
@@ -128,12 +131,13 @@ public static class FigurOberteilPruefung
                         var krawatte = z == Zeichen.Krawatte;
                         foreach (var (tz, a, b, c) in liste)
                         {
-                            if (tz != Zeichen.Stoff && (krawatte || tz != Zeichen.Krawatte)) { continue; }
+                            if (tz != Zeichen.Stoff && (krawatte || tz is not (Zeichen.Krawatte or Zeichen.Revers))) { continue; }
                             var t = Treffer(start, -vorn, a, b, c);
                             if (t > best && t <= best + (DurchTiefe * s)) { z = Zeichen.InnenDurch; break; }
                         }
                         if (z == Zeichen.Krawatte) { z = Zeichen.Stoff; }
                     }
+                    if (z == Zeichen.Revers) { z = Zeichen.Stoff; }
                     bild[y, x] = z;
                 }
             }

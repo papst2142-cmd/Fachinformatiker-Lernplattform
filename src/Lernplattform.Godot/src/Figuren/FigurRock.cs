@@ -19,6 +19,9 @@ public static class FigurRock
     /// <summary>Runden des Mittels (0 = Gewichte der Quelle). Schalter B2VROCKGLATT nur fuer Vergleiche.</summary>
     public static readonly int Runden = int.TryParse(System.Environment.GetEnvironmentVariable("B2VROCKGLATT"), out var r) ? r : 0;
 
+    /// <summary>Anteil der Bein-Gewichte, der bleibt (Rest geht an das Becken); 1 = wie die Quelle. Schalter B2VROCKBEIN nur fuer Vergleiche.</summary>
+    public static readonly float BeinAnteil = float.TryParse(System.Environment.GetEnvironmentVariable("B2VROCKBEIN"), System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out var ba) ? ba : 1f;
+
     public static bool IstRock(string name) => name.EndsWith("_Rock", StringComparison.Ordinal);
 
     private static (long, long, long) Lage(Vector3 q) => ((long)Math.Round(q.X * 1e5), (long)Math.Round(q.Y * 1e5), (long)Math.Round(q.Z * 1e5));
@@ -26,7 +29,7 @@ public static class FigurRock
     /// <summary>Rueckgabe: Zahl der Lagen, deren Gewichte sich geaendert haben.</summary>
     public static int Glaetten(Skeleton3D sk, MeshInstance3D m, int runden)
     {
-        if (runden <= 0) { return 0; }
+        if (runden <= 0 && BeinAnteil >= 1f) { return 0; }
         var skin = m.Skin;
         var bein = new bool[skin.GetBindCount()];
         for (var i = 0; i < bein.Length; i++)
@@ -71,6 +74,7 @@ public static class FigurRock
                 }
             }
         }
+        var becken = Enumerable.Range(0, bein.Length).FirstOrDefault(i => FigurNetz.KnochenName(sk, skin, i) == "pelvis", -1);
         var fest = gew.Where(x => x.Value.Where(w => bein[w.Key]).Sum(w => w.Value) < BundAnteil).Select(x => x.Key).ToHashSet();
         var schluessel = gew.Keys.OrderBy(x => x).ToArray();
         for (var rr = 0; rr < runden; rr++)
@@ -88,6 +92,20 @@ public static class FigurRock
                 neu[l] = d;
             }
             gew = neu;
+        }
+        if (BeinAnteil < 1f && becken >= 0)
+        {
+            foreach (var l in schluessel)
+            {
+                if (fest.Contains(l)) { continue; }
+                var d = new Dictionary<int, float>();
+                foreach (var (b, w) in gew[l])
+                {
+                    if (bein[b]) { d[b] = d.GetValueOrDefault(b) + (BeinAnteil * w); d[becken] = d.GetValueOrDefault(becken) + ((1f - BeinAnteil) * w); }
+                    else { d[b] = d.GetValueOrDefault(b) + w; }
+                }
+                gew[l] = d;
+            }
         }
         var geaendert = 0;
         var mesh = new ArrayMesh();
