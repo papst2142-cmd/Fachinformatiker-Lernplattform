@@ -368,7 +368,10 @@ public static partial class AutoMessung
                 Pruefe("Vollbild", false, "kein Schalter");
             }
             // Patch A 0.37.0 (Sammelliste 205): "Bildschirm für Vollbild" nur ab zwei Bildschirmen (hier einer), mit zwei
-            // vorgetaeuschten sichtbar, mit Namen, Wahl gespeichert und wieder Vorgabe
+            // vorgetaeuschten sichtbar, mit Namen, Wahl gespeichert und wieder Vorgabe. Weisung L-65 (L-30): die Karte offen
+            // (eine zugeklappte Gruppe haengt ihren Inhalt nicht ins Fenster, die Karte liest Bildschirme erst beim Oeffnen neu)
+            optionen.OeffneBereich(Core.Texte.Optionen.Vollbild, false);
+            await ansicht.BildFertigAsync();
             Pruefe("Bildschirm für Vollbild bei einem Bildschirm verborgen", optionen.BildschirmZeile is { IsVisible: false },
                 $"{Vollbild.AlleBildschirme().Count} Bildschirm(e), Zeile sichtbar {optionen.BildschirmZeile?.IsVisible}");
             Vollbild.BildschirmeFuerTests = [new Bildschirm(0, 0, 1920, 1080, true, "A"), new Bildschirm(1920, 0, 2560, 1440, false, "B")];

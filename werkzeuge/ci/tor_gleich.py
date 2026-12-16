@@ -34,6 +34,14 @@ import urllib.request
 HILFSJOB = "urteil (GitHub oder echt)"
 WERKZEUG_JOB = "werkzeug ("
 REPO = "papst2142-cmd/Fachinformatiker-Lernplattform"
+# Weisung L-64 (Nico 16.12.2026 14:15 MEZ, "Nur vor Releases"): diese Messung laeuft nur im vollen Lauf vor einem Release
+# (ci.yml Eingabe vor_release); fuer das Merge-Tor reicht ein Lauf ohne sie, release.yml verlangt sie (lauf_waehlen.py)
+NUR_VOR_RELEASE = ["tests (macos-15-intel, Metal)"]
+
+
+def ohne_vor_release(liste):
+    """Liste ohne die Jobs, die nur vor einem Release laufen (L-64); None bleibt None."""
+    return None if liste is None else [n for n in liste if n not in NUR_VOR_RELEASE]
 
 
 def git(*args, cwd=None):
@@ -80,7 +88,7 @@ def lauf_urteil(laeufe, soll, soll_werkzeug=None, soll_werkzeug_voll=None):
         if werkzeug_stand:
             if lauf["fazit"] != "success":
                 zeilen.append("Lauf %s ist nicht gruen (%s)" % (lauf["nummer"], lauf["fazit"]))
-            elif soll_werkzeug_voll is not None and gruen == soll_werkzeug_voll:
+            elif soll_werkzeug_voll is not None and gruen in (soll_werkzeug_voll, ohne_vor_release(soll_werkzeug_voll)):
                 zeilen.append("Lauf %s: %d/%d gruen (voll mit Werkzeug-Jobs, reiner Werkzeug-Stand)" % (lauf["nummer"], len(gruen), len(gruen)))
                 return lauf, zeilen
             elif gruen == soll_werkzeug:
@@ -95,7 +103,10 @@ def lauf_urteil(laeufe, soll, soll_werkzeug=None, soll_werkzeug_voll=None):
         rot_werkzeug = sorted(n for n, e in lauf["jobs"].items() if e != "success" and n.startswith(WERKZEUG_JOB))
         if lauf["fazit"] not in ("success", "failure"):
             zeilen.append("Lauf %s ist nicht gruen (%s)" % (lauf["nummer"], lauf["fazit"]))
-        elif lp == soll:
+        elif lp in (soll, ohne_vor_release(soll)):
+            if lp != soll:
+                zeilen.append("Lauf %s ohne %s (Messung nur im Lauf vor einem Release, Weisung L-64; release.yml verlangt "
+                              "dafuer einen eigenen vollen Lauf mit vor_release)" % (lauf["nummer"], ", ".join(NUR_VOR_RELEASE)))
             zusatz = (", Werkzeug-Jobs rot (zaehlen fuer die Lernplattform nicht, stehen in der Meldung): %s" % ", ".join(rot_werkzeug)
                       if rot_werkzeug else "")
             zeilen.append("Lauf %s: %d/%d gruen (voll, ohne Werkzeug-Jobs)%s" % (lauf["nummer"], len(lp), len(soll), zusatz))
@@ -254,7 +265,7 @@ def selbsttest():
         if ok:
             melde("Gegenprobe ohne Aenderung als Werkzeug-Stand erkannt (%s)" % zeile)
 
-    soll = sorted("job%02d" % i for i in range(18))
+    soll = sorted(["job%02d" % i for i in range(18)] + NUR_VOR_RELEASE)
     mac = {"job%02d" % i for i in range(10, 18)}
     werkzeug_jobs = sorted("werkzeug (w%d)" % i for i in range(7))
 
@@ -277,6 +288,9 @@ def selbsttest():
         ("P12-835: ohne Werkzeug-Jobs", [lauf(10, mit_werkzeug=False)], 10),
         ("P12-835 Gegenprobe: abgebrochener Lauf", [lauf(11, fazit="cancelled")], None),
         ("P12-835 Gegenprobe: Lernplattform und Werkzeug rot", [lauf(12, fazit="failure", rot_jobs={"job00"}, werkzeug_rot={"werkzeug (w0)"})], None),
+        # Weisung L-64: ohne die Intel-Metal-Messung reicht der Lauf fuers Merge-Tor; ohne einen anderen Job nicht
+        ("L-64: ohne Intel-Metal (nur vor Release)", [lauf(13, fehlt={NUR_VOR_RELEASE[0]})], 13),
+        ("L-64 Gegenprobe: ohne Intel-Metal und ohne einen anderen Job", [lauf(14, fehlt={NUR_VOR_RELEASE[0], "job05"})], None),
     ]
     for name, laeufe, erwartet in faelle:
         gew, zeilen = lauf_urteil(laeufe, soll)
@@ -287,6 +301,8 @@ def selbsttest():
             melde("%s ohne FEHLER-Zeile" % name)
         if ist == 9 and "werkzeug (w2)" not in zeilen[-1]:
             melde("roter Werkzeug-Job nicht in der Zeile genannt (nie still)")
+        if ist == 13 and not any("Weisung L-64" in z for z in zeilen):
+            melde("Lauf ohne Intel-Metal nicht in einer Zeile genannt (nie still)")
     # Sammelliste 440 / Weisung P12-835 A: reiner Werkzeug-Stand: voller Lauf mit allen Werkzeug-Jobs (25) oder Stufe werkzeug
     # (6); Gegenproben: ohne Werkzeug-Stand, ohne-mac, ein Job zu wenig, ein Job zu viel, rot, voll mit rotem Werkzeug-Job
     werkzeug_soll = sorted(soll[:1] + werkzeug_jobs[:5])
@@ -306,6 +322,7 @@ def selbsttest():
         ("Gegenprobe werkzeug rot", [wlauf(26, werkzeug_soll, fazit="failure")], werkzeug_soll, None),
         ("Gegenprobe P12-835: Werkzeug-Stand, voll mit rotem Werkzeug-Job", [lauf(27, fazit="failure", werkzeug_rot={"werkzeug (w6)"})], werkzeug_soll, None),
         ("Gegenprobe P12-835: Werkzeug-Stand, voll ohne Werkzeug-Jobs", [lauf(28, mit_werkzeug=False)], werkzeug_soll, None),
+        ("L-64: Werkzeug-Stand, voll ohne Intel-Metal", [lauf(29, fehlt={NUR_VOR_RELEASE[0]})], werkzeug_soll, 29),
     ]
     for name, laeufe, wsoll, erwartet in faelle_w:
         gew, zeilen = lauf_urteil(laeufe, soll, wsoll, voll_w if wsoll else None)
@@ -317,17 +334,18 @@ def selbsttest():
     faelle += faelle_w
     if os.path.exists(".github/workflows/release.yml"):
         liste = soll_liste()
-        # Weisung P12-369: ubuntu in zwei Jobs, voll 19 (vorher 18); Weisung P12-835 A: ohne werkzeug (pakete win-x64) 18
-        if not liste or len(liste) != 18 or any(n.startswith(WERKZEUG_JOB) for n in liste):
-            melde("Liste soll in release.yml nicht 18 Jobs ohne Werkzeug-Jobs (%s)" % (len(liste) if liste else "keine"))
+        # Weisung P12-369: ubuntu in zwei Jobs, voll 19 (vorher 18); Weisung P12-835 A: ohne werkzeug (pakete win-x64) 18;
+        # Weisung L-63 (M5): Windows Lernteil | Spiel als zwei Jobs, 19 (mit Intel-Metal, den release.yml verlangt, L-64)
+        if not liste or len(liste) != 19 or any(n.startswith(WERKZEUG_JOB) for n in liste) or not set(NUR_VOR_RELEASE) <= set(liste):
+            melde("Liste soll in release.yml nicht 19 Jobs ohne Werkzeug-Jobs mit %s (%s)" % (NUR_VOR_RELEASE, len(liste) if liste else "keine"))
     if os.path.exists(".github/workflows/stadtbau_release.yml"):
         wliste = soll_werkzeug_liste()
         wvoll = soll_werkzeug_liste(name="soll")
         if not wliste or len(wliste) != 6 or not wvoll or not set(wliste) < set(wvoll):
             melde("Liste soll_werkzeug in stadtbau_release.yml nicht 6 Jobs aus der vollen Liste (%s)" % (len(wliste) if wliste else "keine"))
-        # A 1.63.0 (Weisung P12-901): ohne die zwei Werkzeug-Tests am Mac 23 = 18 + 5
-        if not wvoll or len(wvoll) != 23 or sorted(n for n in wvoll if not n.startswith(WERKZEUG_JOB)) != (soll_liste() or []):
-            melde("Liste soll in stadtbau_release.yml nicht 23 Jobs = Lernplattform + 5 Werkzeug-Jobs (%s)" % (len(wvoll) if wvoll else "keine"))
+        # A 1.63.0 (Weisung P12-901): ohne die zwei Werkzeug-Tests am Mac 23 = 18 + 5; Weisung L-63 (M5): 24 = 19 + 5
+        if not wvoll or len(wvoll) != 24 or sorted(n for n in wvoll if not n.startswith(WERKZEUG_JOB)) != (soll_liste() or []):
+            melde("Liste soll in stadtbau_release.yml nicht 24 Jobs = Lernplattform + 5 Werkzeug-Jobs (%s)" % (len(wvoll) if wvoll else "keine"))
     print("Selbsttest tor_gleich (ein Lauf statt zwei, P12-835 A ohne Werkzeug-Jobs): %d Lauf-Faelle, 5 Baum-Faelle, 4 Werkzeug-Faelle, %s" % (len(faelle), "rot" if rot else "gruen"))
     return rot
 

@@ -362,12 +362,118 @@ def job_block(text, kennung):
     return None
 
 
-def mac_kurz_liste(text):
-    """Weisung P12-369: Eintraege der Matrix des Jobs tests-mac-kurz ([] ohne den Job)."""
+def mac_kurz_listen(text):
+    """Weisung L-64: (Eintraege vor Release, Eintraege sonst) der Matrix des Jobs tests-mac-kurz; None, wenn die Matrix nicht
+    genau diese zwei Listen hat, gewaehlt ueber die Eingabe vor_release (erste Liste = vor Release)."""
     import json
     block = job_block(text, MAC_KURZ)
-    zeile = re.search(r"include: \$\{\{ fromJSON\('(\[\{.*?\}\])'\) \}\}", block or "")
-    return json.loads(zeile.group(1)) if zeile else []
+    zeile = re.search(r"include: \$\{\{ fromJSON\((.*)\) \}\}", block or "")
+    if not zeile:
+        return None
+    listen = re.findall(r"'(\[\{.*?\}\])'", zeile.group(1))
+    bedingung = zeile.group(1).split(" && '[", 1)[0]
+    if len(listen) != 2 or bedingung != "github.event_name == 'workflow_dispatch' && inputs.vor_release":
+        return None
+    return json.loads(listen[0]), json.loads(listen[1])
+
+
+def mac_kurz_liste(text):
+    """Weisung P12-369: Eintraege der Matrix des Jobs tests-mac-kurz ([] ohne den Job); seit Weisung L-64 die Liste des
+    Laufs vor einem Release (alle Jobs, die release.yml verlangt)."""
+    listen = mac_kurz_listen(text)
+    return listen[0] if listen else []
+
+
+def nur_vor_release(ci=".github/workflows/ci.yml", texte=None, still=False):
+    """Weisung L-64 (Nico 16.12.2026 14:15 MEZ, "Nur vor Releases"): tests (macos-15-intel, Metal) steht in tests-mac-kurz nur
+    in der Liste vor Release, die Liste sonst ist dieselbe ohne ihn; ci.yml hat die Eingabe vor_release (boolean, Vorgabe
+    false) und CI_VOR_RELEASE; release.yml, paket_release.yml und stadtbau_release.yml verlangen den Job (Liste soll), und
+    lauf_waehlen.py lehnt einen sonst gruenen Lauf ohne ihn ab, nimmt ihn mit ihm. texte = {Pfad: Text} nur fuer Gegenproben."""
+    import json
+    pfade = [ci, ".github/workflows/release.yml", PAKET_RELEASE, ".github/workflows/stadtbau_release.yml"]
+    if texte is None:
+        if not all(os.path.exists(p) for p in pfade):
+            return 0
+        texte = {}
+        for p in pfade:
+            with open(p, encoding="utf-8") as f:
+                texte[p] = f.read()
+    funde = []
+    listen = mac_kurz_listen(texte[ci])
+    if listen is None:
+        funde.append("tests-mac-kurz ohne die zwei Listen (vor Release / sonst) ueber inputs.vor_release")
+    else:
+        vor, sonst = ([tests_name(e) for e in l] for l in listen)
+        if not set(urteil_github.NUR_VOR_RELEASE) <= set(vor):
+            funde.append("Liste vor Release ohne %s" % urteil_github.NUR_VOR_RELEASE)
+        if sonst != [n for n in vor if n not in urteil_github.NUR_VOR_RELEASE]:
+            funde.append("Liste sonst ist nicht die Liste vor Release ohne %s: %s" % (urteil_github.NUR_VOR_RELEASE, sonst))
+    if not re.search(r"\n      vor_release:\n        description: .+\n        type: boolean\n        default: false\n", texte[ci]):
+        funde.append("ci.yml ohne Eingabe vor_release (boolean, Vorgabe false)")
+    if "  CI_VOR_RELEASE: ${{ github.event_name == 'workflow_dispatch' && inputs.stufe == 'voll' && inputs.vor_release && 'ja' || 'nein' }}" not in texte[ci]:
+        funde.append("ci.yml ohne CI_VOR_RELEASE fuer den Hinweis-Job")
+    # Hinweis-Job: ohne vor_release fehlt die Messung mit Absicht (kein "nicht angelegt"), mit vor_release wird sie erwartet
+    lesen = lambda pfad, name="soll": [z.strip() for z in (re.search(r"(?<![A-Za-z_])" + name + r"='(.*?)'", texte[pfad], re.S)
+                                                         or re.match("()", "")).group(1).splitlines() if z.strip()]
+    mit = urteil_github.erwartete_jobs("voll", lesen, vor_release=True)
+    ohne_vr = urteil_github.erwartete_jobs("voll", lesen)
+    if not set(urteil_github.NUR_VOR_RELEASE) <= set(mit) or set(urteil_github.NUR_VOR_RELEASE) & set(ohne_vr) \
+            or sorted(set(mit) - set(ohne_vr)) != sorted(urteil_github.NUR_VOR_RELEASE):
+        funde.append("Hinweis-Job erwartet die Messung falsch (mit vor_release %d, ohne %d Jobs)" % (len(mit), len(ohne_vr)))
+    spec = importlib.util.spec_from_file_location("lauf_waehlen", os.path.join("werkzeuge", "release", "lauf_waehlen.py"))
+    lw = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(lw)
+    for p in pfade[1:]:
+        block = re.search(r"(?<![A-Za-z_])soll='(.*?)'", texte[p], re.S)
+        soll = sorted(z.strip() for z in block.group(1).splitlines() if z.strip()) if block else []
+        if not set(urteil_github.NUR_VOR_RELEASE) <= set(soll):
+            funde.append("%s verlangt %s nicht" % (os.path.basename(p), urteil_github.NUR_VOR_RELEASE))
+            continue
+        # Gegenprobe am echten Werkzeug: gleicher Stand, ein Lauf ohne die Messung wird abgelehnt, einer mit ihr genommen
+        m, t = "a" * 40, "b" * 40
+        def lauf(nr, jobs):
+            return {"id": nr, "nummer": nr, "sha": m, "tree": t, "fazit": "success", "jobs": sorted(jobs) + [urteil_github.HILFSJOB]}
+        ohne = [n for n in soll if n not in urteil_github.NUR_VOR_RELEASE]
+        with contextlib.redirect_stdout(io.StringIO()):
+            abgelehnt = lw.waehlen(m, t, [lauf(1, ohne)], {"voll": soll})[0] is None
+            genommen = lw.waehlen(m, t, [lauf(2, soll)], {"voll": soll})[0] is not None
+        if not abgelehnt or not genommen:
+            funde.append("%s: lauf_waehlen.py nimmt einen Lauf ohne Intel-Metal (%s) oder lehnt den vollen ab (%s)"
+                         % (os.path.basename(p), not abgelehnt, not genommen))
+    if not still:
+        for z in funde:
+            print("FEHLER: Selbsttest nur vor Release (L-64): " + z)
+        if not funde:
+            print("Selbsttest nur vor Release (L-64): %s nur mit vor_release, drei Release-Workflows verlangen ihn, "
+                  "lauf_waehlen.py lehnt einen Lauf ohne ihn ab" % ", ".join(urteil_github.NUR_VOR_RELEASE))
+    return 1 if funde else 0
+
+
+def nur_vor_release_gegenprobe(ci=".github/workflows/ci.yml"):
+    """Gegenproben L-64: Intel-Metal wieder in jedem vollen Lauf, release.yml ohne Intel-Metal, ohne Eingabe vor_release = rot."""
+    pfade = [ci, ".github/workflows/release.yml", PAKET_RELEASE, ".github/workflows/stadtbau_release.yml"]
+    if not all(os.path.exists(p) for p in pfade):
+        return 0
+    texte = {}
+    for p in pfade:
+        with open(p, encoding="utf-8") as f:
+            texte[p] = f.read()
+    intel = '{"os":"macos-15-intel","teil":"Metal","kurz":"metal","metal":true}'
+    sonst = "|| '[{\"os\":\"macos-15\",\"teil\":\"Metal\",\"kurz\":\"metal\",\"metal\":true}]'"
+    gegen = [
+        ("Intel-Metal in jedem vollen Lauf", ci, texte[ci].replace(sonst, sonst[:-2] + "," + intel + "]'", 1)),
+        ("release.yml ohne Intel-Metal", ".github/workflows/release.yml",
+         texte[".github/workflows/release.yml"].replace("          tests (macos-15-intel, Metal)\n", "", 1)),
+        ("ohne Eingabe vor_release", ci, texte[ci].replace("      vor_release:\n", "      vor_releasx:\n", 1)),
+    ]
+    rot = 0
+    for name, pfad, geaendert in gegen:
+        if geaendert == texte[pfad] or nur_vor_release(ci, dict(texte, **{pfad: geaendert}), still=True) != 1:
+            print("FEHLER: Selbsttest nur vor Release (L-64): Gegenprobe '%s' nicht rot" % name)
+            rot = 1
+    if not rot:
+        print("Selbsttest nur vor Release (L-64): %d Gegenproben rot" % len(gegen))
+    return rot
 
 
 def mac_ordnung(ci=".github/workflows/ci.yml", text=None, still=False):
@@ -479,8 +585,8 @@ def mac_ordnung_gegenprobe(ci=".github/workflows/ci.yml"):
     with open(ci, encoding="utf-8") as f:
         text = f.read()
     gegen = [
-        ("ubuntu in tests-mac-kurz", text.replace("fromJSON('[{\"os\":\"macos-15\",\"teil\":\"Metal\"",
-                                                 "fromJSON('[{\"os\":\"ubuntu-latest\",\"teil\":\"X\",\"kurz\":\"x\"},{\"os\":\"macos-15\",\"teil\":\"Metal\"", 1)),
+        ("ubuntu in tests-mac-kurz", text.replace("vor_release && '[{\"os\":\"macos-15\",\"teil\":\"Metal\"",
+                                                 "vor_release && '[{\"os\":\"ubuntu-latest\",\"teil\":\"X\",\"kurz\":\"x\"},{\"os\":\"macos-15\",\"teil\":\"Metal\"", 1)),
         ("pakete-mac ohne needs", text.replace("    needs: " + MAC_KURZ + "\n", "", 1)),
         ("pakete-mac ohne !cancelled()", text.replace('    if: "!cancelled() && (github.event.action != \'labeled\' || github.event.label.name == \'voll\') && ((github.event_name',
                                                        '    if: "(github.event.action != \'labeled\' || github.event.label.name == \'voll\') && ((github.event_name', 1)),
@@ -615,8 +721,9 @@ def werkzeug_listen_getrennt(texte=None, still=False):
             funde.append("%s ohne %s" % (os.path.basename(pfade[k]), SCHALTER_OHNE_WERKZEUG))
         if l != lp:
             funde.append("%s hat eine andere Liste als release.yml" % os.path.basename(pfade[k]))
-    if len(lp) != 18:
-        funde.append("release.yml verlangt %d statt 18 Jobs" % len(lp))
+    # Weisung L-63 (M5): Windows Lernteil | Spiel als zwei Jobs, darum 19 (vorher 18); Intel-Metal (L-64) steht weiter darin
+    if len(lp) != 19:
+        funde.append("release.yml verlangt %d statt 19 Jobs" % len(lp))
     w = liste(pfade["werkzeug"]) or []
     if voll_w is not None and w != sorted(lp + voll_w):
         funde.append("stadtbau_release.yml soll ist nicht Lernplattform + Werkzeug-Jobs (fehlen %s, zu viel %s)"
@@ -826,8 +933,9 @@ def ohne_mac_stufe(ci=".github/workflows/ci.yml", release=".github/workflows/rel
         funde.append("Matrix werkzeug fehlt oder hat in voll/ohne-mac/werkzeug einen Mac-Eintrag")
     erwartet = urteil_github.erwartete_jobs("ohne-mac", soll_liste, release)
     # Weisung P12-369 (Nico 1a): ubuntu in zwei Jobs, darum 12 (vorher 11); Weisung P12-835 A: 11 Lernplattform + 5 Werkzeug
-    if len(erwartet) != 16:
-        funde.append("Stufe ohne-mac hat %d statt 16 Jobs: %s" % (len(erwartet), erwartet))
+    # Weisung L-63 (M5): Windows Lernteil | Spiel als zwei Jobs, darum 12 + 5 = 17
+    if len(erwartet) != 17:
+        funde.append("Stufe ohne-mac hat %d statt 17 Jobs: %s" % (len(erwartet), erwartet))
     for name, block in job_bloecke(text):
         if name != urteil_github.HILFSJOB and "ohne_mac.py pruefen" not in block:
             funde.append("Job %s ohne Waechter ohne_mac.py" % name)
@@ -1234,6 +1342,8 @@ def selbsttest():
     # Weisung P12-369 (Nico 2a): Mac-Ordnung (tests-mac-kurz, pakete wartet, Werkzeug-Tests im kuerzeren Job)
     rot |= mac_ordnung()
     rot |= mac_ordnung_gegenprobe()
+    rot |= nur_vor_release()  # Weisung L-64
+    rot |= nur_vor_release_gegenprobe()
     rot |= hilfsjob_zaehlt_nicht(".github/workflows/release.yml")
     rot |= hilfsjob_zaehlt_nicht(".github/workflows/stadtbau_release.yml")
     rot |= hilfsjob_gegenprobe()
