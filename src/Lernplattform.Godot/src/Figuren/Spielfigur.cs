@@ -701,7 +701,8 @@ public sealed class Spielfigur
                 {
                     // eingefaerbt, dann mit dem Licht der Stadt (FigurLicht): ein Standardmaterial bliebe im Spiel schwarz
                     Vector3? bezug = haarFlaeche ? FigurHautTon.UvMedian(mat.AlbedoTexture!, mi.Mesh, k) : null;
-                    var licht = FigurLicht.Aus(KwErsatz(mat, _m.Koerper, modell, Gruppe) ?? Ersatz(mat, oberteil, haut, haar, bezug) ?? mat);
+                    var licht = FigurLicht.Aus(KwErsatz(mat, _m.Koerper, modell, Gruppe) ?? Ersatz(mat, oberteil, haut, haar, bezug) ?? mat,
+                        stoff: !IstHaut(mat.ResourceName) && !IstHaar(mat.ResourceName));
                     if (IstHaut(mat.ResourceName) && mat.AlbedoTexture is { } ht) { licht.SetMeta(Bezug, HautBezug(_m.Koerper, ht)); }
                     if (bezug is { } b) { licht.SetMeta(Bezug, b); }
                     Materialien.Add(licht);

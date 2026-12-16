@@ -7,8 +7,9 @@
 //    Sohle liegt und mehr als Zacke weiter innen als BEIDE Nachbarn auf dem Rand, kommt auf die Mitte ihrer Nachbarn (Abstand zum
 //    Umriss); alle Ecken derselben Lage in allen Teilflaechen gleich (keine Naht reisst). Schalter B2VSCHUHRAND=aus nur fuer die Gegenprobe.
 //  - Pruefung (Bericht, Abschnitt "schuhrand"): dieselbe Messung ueber alle Kleidungen mit eigener Sohle, alle Bewegungen des Spiels
-//    (Anfang, Viertel, Mitte, Dreiviertel), beide Fuesse; die Ecken werden je Fuss in die Ruhelage des Fussknochens zurueckgerechnet
-//    (der Schuh haengt am Fuss), so ist "oben" immer die Sohlen-Normale. Rot: eine Zacke tiefer als Zacke. Gegenprobe je Koerper: jede
+//    (Anfang, Viertel, Mitte, Dreiviertel), beide Fuesse; seit Teil 8 je Rand-Ecke mit ihrer eigenen Haeutung in die Ruhelage
+//    zurueckgerechnet (MessenBewegt; die Spitze haengt am Ballen, nicht am Fuss), nur die Rand-Ecken im Band der Ruhelage
+//    (BandEcken). Rot: eine Zacke tiefer als Zacke. Gegenprobe je Koerper: jede
 //    zweite Rand-Ecke im Band GegenprobeZacke nach innen: rot. Kleidungen ohne eigene Sohlen-Teilflaeche (Bauer, Waldlaeufer: ein Netz
 //    mit Textur) stehen mit "ohne sohle" im Bericht und werden per Nahaufnahme geprueft.
 using System;
@@ -110,7 +111,7 @@ public static class FigurSchuhRand
     }
 
     /// <summary>Zacken (Anzahl, tiefste in m) und je Zacke Teilflaeche, Ecke und neuer Abstand zum Umriss (Mitte der Nachbarn).</summary>
-    public static (int Zacken, float Tiefst, List<(int K, int V, float Ziel, bool Links)> Stellen) Messen(IReadOnlyList<Flaeche> f)
+    public static (int Zacken, float Tiefst, List<(int K, int V, float Ziel, bool Links)> Stellen) Messen(IReadOnlyList<Flaeche> f, HashSet<(int K, int V)>? nur = null)
     {
         var stellen = new List<(int, int, float, bool)>();
         var tiefst = 0f;
@@ -127,7 +128,8 @@ public static class FigurSchuhRand
                 foreach (var (v, a, b) in RandEcken(f[k]))
                 {
                     var (p, pa, pb) = (f[k].P[v], f[k].P[a], f[k].P[b]);
-                    if (f[k].Links[v] != links || p.Y > u.Oben + Band || pa.Y > u.Oben + Band || pb.Y > u.Oben + Band) { continue; }
+                    if (f[k].Links[v] != links) { continue; }
+                    if (nur is null ? p.Y > u.Oben + Band || pa.Y > u.Oben + Band || pb.Y > u.Oben + Band : !nur.Contains((k, v)) || !nur.Contains((k, a)) || !nur.Contains((k, b))) { continue; }
                     var (o, oa, ob) = (u.Aussen(p), u.Aussen(pa), u.Aussen(pb));
                     var tief = Math.Min(oa, ob) - o;
                     if (tief <= Zacke) { continue; }
@@ -137,6 +139,99 @@ public static class FigurSchuhRand
             }
         }
         return (stellen.Count, tiefst, stellen);
+    }
+
+    /// <summary>Rand-Ecken im Band ueber der Sohle in der Ruhelage (Teilflaeche, Ecke). In Bewegung werden genau diese Ecken gemessen:
+    /// beugen sich die Zehen, steigt die Oberkante der Sohle, und das Band wuerde Rand-Ecken der Zunge und der Schnuerung erfassen,
+    /// die keine Kante zwischen Schuh und Sohle sind (A 1.65.0 Teil 8, Fehlalarm 12-84 mm in Crawl/Walk/Sitting).</summary>
+    public static HashSet<(int K, int V)> BandEcken(IReadOnlyList<Flaeche> f)
+    {
+        var r = new HashSet<(int, int)>();
+        var so = Sohle(f);
+        if (so < 0) { return r; }
+        foreach (var links in new[] { true, false })
+        {
+            if (UmrissVon(f[so], links) is not { } u) { continue; }
+            for (var k = 0; k < f.Count; k++)
+            {
+                if (k == so) { continue; }
+                foreach (var (v, _, _) in RandEcken(f[k]))
+                {
+                    if (f[k].Links[v] == links && f[k].P[v].Y <= u.Oben + Band) { r.Add((k, v)); }
+                }
+            }
+        }
+        return r;
+    }
+
+    /// <summary>Gewichte der Rand-Ecken von der Sohle (Vorgabe an); B2VSCHUHGEWICHT=aus nur fuer den Vergleich.</summary>
+    public static readonly bool GewichteAn = System.Environment.GetEnvironmentVariable("B2VSCHUHGEWICHT") != "aus";
+
+    /// <summary>
+    /// A 1.65.0 Teil 8: in Ruhe ist der Rand nach dem Glaetten gerade, in Bewegung kamen bis 7 mm Zacken zurueck (Pruefung MessenBewegt):
+    /// die Rand-Ecken des Schuh-Oberteils hatten etwas andere Gewichte als die Sohle darunter (Ballen/Fuss bis 0,23 Unterschied) und
+    /// wanderten gegen sie. Jetzt bekommt jede Rand-Ecke im Band (<see cref="BandEcken"/>) Knochen und Gewichte der naechsten Sohlen-Ecke
+    /// desselben Fusses; so bewegen sich Kante und Sohle gleich. Rueckgabe: Zahl der Ecken.
+    /// </summary>
+    public static int GewichteVonSohle(MeshInstance3D m)
+    {
+        if (!GewichteAn) { return 0; }
+        var flaechen = new List<Flaeche>();
+        var arrays = new List<Godot.Collections.Array>();
+        for (var k = 0; k < m.Mesh.GetSurfaceCount(); k++)
+        {
+            var ar = m.Mesh.SurfaceGetArrays(k);
+            arrays.Add(ar);
+            var p = ((Vector3[])ar[(int)Mesh.ArrayType.Vertex]).Select(q => m.Transform * q).ToArray();
+            flaechen.Add(new Flaeche(p, (int[])ar[(int)Mesh.ArrayType.Index], [.. p.Select(q => q.X > 0f)]));
+        }
+        var so = Sohle(flaechen);
+        if (so < 0 || arrays[so][(int)Mesh.ArrayType.Bones].VariantType == Variant.Type.Nil) { return 0; }
+        var band = BandEcken(flaechen);
+        if (band.Count == 0) { return 0; }
+        var sb = (int[])arrays[so][(int)Mesh.ArrayType.Bones];
+        var sw = (float[])arrays[so][(int)Mesh.ArrayType.Weights];
+        var sst = sb.Length / flaechen[so].P.Length;
+        var sohle = flaechen[so].Idx.Distinct().ToArray();
+        var zahl = 0;
+        var neu = new ArrayMesh();
+        for (var k = 0; k < arrays.Count; k++)
+        {
+            var ar = arrays[k];
+            var st = ar[(int)Mesh.ArrayType.Bones].VariantType == Variant.Type.Nil ? 4 : ((int[])ar[(int)Mesh.ArrayType.Bones]).Length / flaechen[k].P.Length;
+            if (k != so && ar[(int)Mesh.ArrayType.Bones].VariantType != Variant.Type.Nil)
+            {
+                var bo = (int[])ar[(int)Mesh.ArrayType.Bones];
+                var we = (float[])ar[(int)Mesh.ArrayType.Weights];
+                foreach (var (kk, v) in band.Where(x => x.K == k))
+                {
+                    var p = flaechen[k].P[v];
+                    var links = flaechen[k].Links[v];
+                    var best = -1;
+                    var bd = float.MaxValue;
+                    foreach (var q in sohle)
+                    {
+                        if (flaechen[so].Links[q] != links) { continue; }
+                        var d = flaechen[so].P[q].DistanceSquaredTo(p);
+                        if (d < bd) { (bd, best) = (d, q); }
+                    }
+                    if (best < 0) { continue; }
+                    for (var j = 0; j < st; j++)
+                    {
+                        bo[(v * st) + j] = j < sst ? sb[(best * sst) + j] : 0;
+                        we[(v * st) + j] = j < sst ? sw[(best * sst) + j] : 0f;
+                    }
+                    zahl++;
+                }
+                ar[(int)Mesh.ArrayType.Bones] = bo;
+                ar[(int)Mesh.ArrayType.Weights] = we;
+            }
+            neu.AddSurfaceFromArrays(Mesh.PrimitiveType.Triangles, ar, null, null, FigurNetz.Format(m.Mesh, k, st));
+            neu.SurfaceSetMaterial(k, m.GetActiveMaterial(k));
+        }
+        neu.ResourceName = m.Mesh.ResourceName;
+        m.Mesh = neu;
+        return zahl;
     }
 
     // ---------- Bau ----------
@@ -225,6 +320,50 @@ public static class FigurSchuhRand
         return r;
     }
 
+    /// <summary>Haeutungs-Matrizen je Bind (wie FigurNetz.Gehaeutet).</summary>
+    private static Transform3D[] Matrizen(Skeleton3D sk, FigurHaut h, bool ruhe)
+    {
+        var t = new Transform3D[h.Knochen.Length];
+        for (var i = 0; i < t.Length; i++) { t[i] = (ruhe ? sk.GetBoneGlobalRest(h.Knochen[i]) : sk.GetBoneGlobalPose(h.Knochen[i])) * h.Bind[i]; }
+        return t;
+    }
+
+    /// <summary>
+    /// A 1.65.0 Teil 8: Messung in Bewegung. Teil 7 rechnete alle Ecken mit dem Fussknochen in die Ruhelage zurueck; die Spitze des Schuhs
+    /// haengt aber am Ballen (ball_l/r) und knickt beim Gehen und Kriechen ab: Sohle und Oberteil lagen dann schraeg im Faecher-Umriss, der
+    /// Umriss (groesster Abstand je Winkel ueber alle Hoehen der Sohle) passte nicht mehr zur Kante, Fehlalarm bis 84 mm. Jetzt wird je
+    /// Rand-Ecke v ihre Nachbarn a, b mit der Haeutung von v in die Ruhelage zurueckgerechnet (Ruhe(v) * Pose(v)^-1); v selbst landet so
+    /// genau auf seiner Ruhelage, a und b dort, wo sie relativ zu v in der Bewegung liegen. Gemessen wird gegen den Umriss der Sohle in Ruhe.
+    /// Eine Zacke, die erst in der Bewegung entsteht (Nachbarn mit anderen Gewichten wandern gegen v), wird so gefunden; die Haltung des
+    /// ganzen Schuhs zaehlt nicht. Nur Ecken aus <see cref="BandEcken"/>.
+    /// </summary>
+    public static (int Zacken, float Tiefst) MessenBewegt(IReadOnlyList<Flaeche> ruhe, IReadOnlyList<Vector3[]> bewegt, IReadOnlyList<Transform3D[]> tRuhe,
+        IReadOnlyList<Transform3D[]> tBewegt, IReadOnlyList<FigurHaut> hs, HashSet<(int K, int V)> band)
+    {
+        var (zacken, tiefst) = (0, 0f);
+        var so = Sohle(ruhe);
+        if (so < 0) { return (0, 0f); }
+        foreach (var links in new[] { true, false })
+        {
+            if (UmrissVon(ruhe[so], links) is not { } u) { continue; }
+            for (var k = 0; k < ruhe.Count; k++)
+            {
+                if (k == so) { continue; }
+                foreach (var (v, a, b) in RandEcken(ruhe[k]))
+                {
+                    if (ruhe[k].Links[v] != links || !band.Contains((k, v)) || !band.Contains((k, a)) || !band.Contains((k, b))) { continue; }
+                    var zu = FigurNetz.Blend(tRuhe[k], hs[k], v) * FigurNetz.Blend(tBewegt[k], hs[k], v).AffineInverse();
+                    var (o, oa, ob) = (u.Aussen(zu * bewegt[k][v]), u.Aussen(zu * bewegt[k][a]), u.Aussen(zu * bewegt[k][b]));
+                    var tief = Math.Min(oa, ob) - o;
+                    if (tief <= Zacke) { continue; }
+                    zacken++;
+                    tiefst = Math.Max(tiefst, tief);
+                }
+            }
+        }
+        return (zacken, tiefst);
+    }
+
     public static string Bericht(Node wurzel, AnimationPlayer ap, List<string> rotListe)
     {
         var zeilen = new List<string>();
@@ -249,6 +388,7 @@ public static class FigurSchuhRand
                     {
                         // Gegenprobe: jede zweite Rand-Ecke im Band nach innen
                         var f = Lagen(sk, schuhe[0], true);
+                        var bandG = BandEcken(f);
                         var so = Sohle(f);
                         var zaehl = 0;
                         foreach (var links in new[] { true, false })
@@ -266,8 +406,13 @@ public static class FigurSchuhRand
                                 }
                             }
                         }
-                        gegen = Messen(f).Zacken;
+                        // derselbe Weg wie in Bewegung (MessenBewegt, Ruhe-Matrizen: Rueckrechnung = 1), Umriss der unveraenderten Sohle
+                        var tR = schuhe[0].Select(h => Matrizen(sk, h, true)).ToList();
+                        gegen = MessenBewegt(Lagen(sk, schuhe[0], true), f.Select(x => x.P).ToList(), tR, tR, schuhe[0], bandG).Zacken;
                     }
+                    var ruheF = schuhe.Select(s => Lagen(sk, s, true)).ToList();
+                    var band = ruheF.Select(BandEcken).ToList();
+                    var tRuhe = schuhe.Select(s => s.Select(h => Matrizen(sk, h, true)).ToList()).ToList();
                     var (tiefst, wo, bilder, rot) = (0f, "", 0, 0);
                     foreach (var bn in FigurTabelle.Bewegungen)
                     {
@@ -277,9 +422,11 @@ public static class FigurSchuhRand
                             FigurHaltung.Setzen(sk, a, t);
                             bilder++;
                             var (zacken, tf) = (0, 0f);
-                            foreach (var s in schuhe)
+                            for (var si = 0; si < schuhe.Count; si++)
                             {
-                                var (z, ti, _) = Messen(Lagen(sk, s, false));
+                                var bew = schuhe[si].Select(h => FigurNetz.Gehaeutet(sk, h)).ToList();
+                                var tBew = schuhe[si].Select(h => Matrizen(sk, h, false)).ToList();
+                                var (z, ti) = MessenBewegt(ruheF[si], bew, tRuhe[si], tBew, schuhe[si], band[si]);
                                 zacken += z;
                                 tf = Math.Max(tf, ti);
                             }

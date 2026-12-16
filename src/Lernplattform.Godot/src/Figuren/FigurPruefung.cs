@@ -155,6 +155,9 @@ public static class FigurPruefung
         // A 1.65.0 Teil 7 (Weisung P12-948 K1): kein Saegezahn an der Kante Schuh/Sohle, alle Kleidungen mit eigener Sohle und Bewegungen,
         // Gegenprobe jede zweite Rand-Ecke 1 cm nach innen
         sb.Append(",\n\"schuhrand\":[\n").Append(Abschnitt("schuhrand", () => FigurSchuhRand.Bericht(wurzel, ap, rot))).Append(']');
+        // A 1.65.0 Teil 8 (Weisung P12-951 Punkt 1, Nico 12:46 MEZ): Stoff-Rueckseiten werden hell beleuchtet; dafuer prueft das Netz, dass
+        // sich kein Stoff selbst tiefer als 2 mm ueberlappt, alle Kleidungen und Bewegungen, Gegenprobe Ecke 5 mm hinter ein nahes Dreieck
+        sb.Append(",\n\"selbst\":[\n").Append(Abschnitt("selbst", () => FigurSelbstUeberlappung.Bericht(wurzel, ap, rot))).Append(']');
         // A 1.65.0 (Weisung P12-939 Punkt 3, Nico-Fund 15.12.): Gesaess bleibt in allen Bewegungen (Huefte von der Seite nicht flach),
         // alle Kleidungen (Zeilen "gesaess" des Bauberichts), Gegenprobe Gewichte der Quelle
         sb.Append(",\n\"huefte\":[\n").Append(Abschnitt("huefte", () => FigurHueftePruefung.Bericht(rot))).Append(']');
