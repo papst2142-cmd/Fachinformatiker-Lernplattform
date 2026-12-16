@@ -30,6 +30,10 @@ internal static class SeitenwechselMessung
         // Weisung L-65 (L-30): erster Bildtakt, letztes Layout davor und neu eingehaengte Seite (nur Messung)
         public double? Takt, LayoutLetztes;
         public Avalonia.Visual? Seite;
+        // Weisung L-66 Punkt 2: der Zeichenfaden hat das Bild des ersten Takts verarbeitet bzw. gezeichnet (ms ab Beginn)
+        public double? Verarbeitet, Gezeichnet;
+        public Task? GezeichnetFertig;
+        public string Lage = "";
     }
 
     private static readonly SeitenwechselZeiten Zeiten = new();
@@ -94,6 +98,16 @@ internal static class SeitenwechselMessung
             if (ReferenceEquals(_laufend, w))
             {
                 w.Takt = Ms(w.Ab);
+                // Weisung L-66 Punkt 2: wann der Zeichenfaden das Bild dieses Takts (mit der neuen Seite) verarbeitet und
+                // gezeichnet hat; nur Messung, aendert kein Bild
+                if (Views.MainView.AutoModus && Avalonia.Rendering.Composition.ElementComposition.GetElementVisual(top)?.Compositor is { } c)
+                {
+                    var stapel = c.RequestCompositionBatchCommitAsync();
+                    stapel.Processed.ContinueWith(_ => { w.Verarbeitet = Ms(w.Ab); }, TaskScheduler.Default);
+                    w.GezeichnetFertig = stapel.Rendered.ContinueWith(_ => { w.Gezeichnet = Ms(w.Ab); }, TaskScheduler.Default);
+                    w.Lage = string.Create(CultureInfo.InvariantCulture,
+                        $"Schrift {Design.Schrift.Faktor:0.00}, Fenster {top.ClientSize.Width:0}x{top.ClientSize.Height:0}");
+                }
             }
             top.RequestAnimationFrame(_ =>
             {
@@ -144,18 +158,45 @@ internal static class SeitenwechselMessung
             ? Views.SichtbarerBaum.Nachfahren(seite).Count()
             : -1;
         w.Seite = null;
-        Zeiten.Neu(new SeitenwechselZeiten.Wechsel(Stopwatch.GetElapsedTime(Start).TotalSeconds, w.Von, w.Nach, w.Erstes,
+        var wechsel = new SeitenwechselZeiten.Wechsel(Stopwatch.GetElapsedTime(Start).TotalSeconds, w.Von, w.Nach, w.Erstes,
             w.Bauen, w.Ersetzen, w.Aufrufe, w.Zeige, w.Layout, bild,
             GC.CollectionCount(0) - w.Gc0, GC.CollectionCount(1) - w.Gc1, GC.CollectionCount(2) - w.Gc2,
             GC.GetAllocatedBytesForCurrentThread() - w.Bytes, w.Alt, (GC.GetTotalPauseDuration() - w.Pause).TotalMilliseconds)
         {
             Takt = w.Takt, LayoutLetztes = w.LayoutLetztes, Elemente = elemente,
-        });
+        };
+        Zeiten.Neu(wechsel);
+        if (Views.MainView.AutoModus && bild > 400)
+        {
+            LangsamNotieren(w, wechsel);
+        }
         if (Zeiten.Kopf.Length == 0)
         {
             Zeiten.Kopf = string.Create(CultureInfo.InvariantCulture, $"{Environment.ProcessorCount} Kerne");
         }
         SchreibenPlanen();
+    }
+
+    /// <summary>
+    /// Weisung L-66 Punkt 2 (nur Start-Test): jeder Wechsel ueber 400 ms mit allen Teilen, Schriftstufe, Fenstergroesse und den
+    /// Zeitpunkten, zu denen der Zeichenfaden das Bild des ersten Takts verarbeitet und gezeichnet hat (Ursache Mac-Zeichnen).
+    /// </summary>
+    private static void LangsamNotieren(Laufend w, SeitenwechselZeiten.Wechsel wechsel)
+    {
+        void Notieren()
+        {
+            string Zeit(double? ms) => ms is { } m ? m.ToString("F0", CultureInfo.InvariantCulture) : "-";
+            Messung.Messwerte.Notiere(string.Create(CultureInfo.InvariantCulture,
+                $"  Langsamer Wechsel (L-66) {wechsel.Von} -> {wechsel.Nach}: {wechsel.Bild:F0} ms ({SeitenwechselZeiten.Teile(wechsel)}); {w.Lage}; Zeichenfaden: Takt {Zeit(w.Takt)}, verarbeitet {Zeit(w.Verarbeitet)}, gezeichnet {Zeit(w.Gezeichnet)}, Bild {wechsel.Bild:F0}"));
+        }
+        if (w.GezeichnetFertig is { IsCompleted: false } fertig)
+        {
+            _ = fertig.ContinueWith(_ => Dispatcher.UIThread.Post(Notieren), TaskScheduler.Default);
+        }
+        else
+        {
+            Notieren();
+        }
     }
 
     /// <summary>Datei in einer Sekunde schreiben (hoechstens einmal je Sekunde; der Start-Test wechselt tausendfach). Weisung

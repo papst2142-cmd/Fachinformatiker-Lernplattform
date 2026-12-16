@@ -394,6 +394,8 @@ public static partial class AutoMessung
         {
             Zeitplan("OptionenZweimalAsync");
             funde += await OptionenZweimalAsync(ansicht);
+            Zeitplan("KlappGruppePruefenAsync");
+            funde += await KlappGruppePruefenAsync(ansicht);   // Weisung L-66 Punkt 1: Gruppen der Optionen mit Tastatur und Suche
             Zeitplan("BaumGleichPruefen");
             funde += BaumGleichPruefen(ansicht);   // Weisung L-60: Baumsuche ohne Rekursion gleich der alten Form
         }
