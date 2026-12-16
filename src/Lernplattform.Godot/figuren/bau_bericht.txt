@@ -23,6 +23,7 @@ koerper mann (Male) knochen 65 hoehe 1.8196 m
   hautton oberarm: median #A97350 ziel #AA7451 faktor 1.006/1.009/1.013
   hautton rumpf: median #AA7450 ziel #AA7451 faktor 1.000/1.000/1.013
   hautton unterarm: median #AA7451 ziel #AA7451 faktor 1.000/1.000/1.000
+  hautton farbton rest: hals 1.000/1.000/1.000, hand 1.000/1.000/1.005, kopf 1.000/1.000/1.000, oberarm 1.000/1.000/1.000, rumpf 1.000/1.000/1.000, unterarm 1.000/1.000/1.000
   hautton farbton ortsweise: radius 48, ziel #AA7451
   gesaess alltag: koerper-ecken 84, hosen-ecken 6774 (Male_Alltag_Hose)
   naht mann alltag nach gesaess: naehte 3736 offen 0 max 0.000 mm gewicht 0.0000 ok
@@ -387,6 +388,7 @@ koerper frau (Female) knochen 65 hoehe 1.7751 m
   hautton oberarm: median #AB7753 ziel #AB7853 faktor 1.000/1.008/1.000
   hautton rumpf: median #AB7753 ziel #AB7853 faktor 1.000/1.008/1.000
   hautton unterarm: median #AB7853 ziel #AB7853 faktor 1.000/1.000/1.000
+  hautton farbton rest: hals 1.000/1.000/1.000, hand 1.000/1.000/1.000, kopf 1.000/1.000/1.000, oberarm 1.000/1.000/1.000, rumpf 1.000/1.000/1.000, unterarm 1.000/1.000/1.000
   hautton farbton ortsweise: radius 48, ziel #AB7853
   gesaess alltag: koerper-ecken 66, hosen-ecken 6684 (Female_Alltag_Jeans)
   naht frau alltag nach gesaess: naehte 3965 offen 0 max 0.000 mm gewicht 0.0000 ok

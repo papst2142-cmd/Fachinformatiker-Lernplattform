@@ -106,7 +106,8 @@ public static class FigurHautTon
     /// <summary>Median je Kanal der Bildpunkte je Teil (nur Dreiecke, deren drei Ecken im selben Teil liegen).</summary>
     public static Dictionary<string, Vector3> Mediane(Image bild, Mesh netz, string[] teile)
     {
-        if (bild.IsCompressed()) { bild.Decompress(); }
+        // Kopie: ohne Grafikchip (--headless) gibt GetImage das gespeicherte Bild selbst zurueck, Aendern veraenderte die Textur (A 1.65.0)
+        if (bild.IsCompressed()) { bild = (Image)bild.Duplicate(); bild.Decompress(); }
         var ar = netz.SurfaceGetArrays(0);
         var uv = (Vector2[])ar[(int)Mesh.ArrayType.TexUV];
         var idx = (int[])ar[(int)Mesh.ArrayType.Index];
@@ -332,7 +333,8 @@ public static class FigurHautTon
         {
             if (UvMedianJe.TryGetValue(key, out var m)) { return m; }
         }
-        var bild = tex.GetImage();
+        // Kopie: ohne Grafikchip (--headless) gibt GetImage das gespeicherte Bild selbst zurueck, Aendern veraenderte die Textur (A 1.65.0)
+        var bild = (Image)tex.GetImage().Duplicate();
         if (bild.IsCompressed()) { bild.Decompress(); }
         bild.Convert(Image.Format.Rgba8);
         var d = bild.GetData();

@@ -44,7 +44,8 @@ public static class FigurFarbPruefung
     {
         var id = tex.GetRid().Id;
         if (MittelCache.TryGetValue(id, out var m)) { return m; }
-        var bild = tex.GetImage();
+        // Kopie: ohne Grafikchip (--headless) gibt GetImage das gespeicherte Bild selbst zurueck, Aendern veraenderte die Textur (A 1.65.0)
+        var bild = (Image)tex.GetImage().Duplicate();
         if (bild.IsCompressed()) { bild.Decompress(); }
         var (w, h) = (bild.GetWidth(), bild.GetHeight());
         var schritt = Math.Max(1, Math.Min(w, h) / 256);

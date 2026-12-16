@@ -84,6 +84,13 @@ public class FigurTeileTests
             Assert.Contains("compress/mode=2", imp, StringComparison.Ordinal);
             Assert.Contains("mipmaps/generate=true", imp, StringComparison.Ordinal);
             Assert.Contains(png.Contains("normal", StringComparison.OrdinalIgnoreCase) ? "compress/normal_map=1" : "compress/normal_map=2", imp, StringComparison.Ordinal);
+            // A 1.65.0 (P12-932 Hautton): die Haut-Texturen (Farbe) mit hoher Guete (BPTC/ASTC); die einfache Kompression (S3TC/ETC2,
+            // Blau mit 5 Bit) verschiebt den Median eines Koerperteils um bis zu 1,3 % (gemessen Mann Hals 2,5 % -> 3,8 %, Grenze 3 %)
+            var name = Path.GetFileName(png);
+            if (name.StartsWith("T_Superhero_", StringComparison.Ordinal) && !name.Contains("Normal", StringComparison.Ordinal) && !name.Contains("Roughness", StringComparison.Ordinal))
+            {
+                Assert.Contains("compress/high_quality=true", imp, StringComparison.Ordinal);
+            }
         }
     }
 

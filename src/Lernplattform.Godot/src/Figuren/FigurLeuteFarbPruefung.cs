@@ -37,7 +37,8 @@ public static class FigurLeuteFarbPruefung
     {
         var schl = (atlas.GetRid().Id, r);
         if (KachelCache.TryGetValue(schl, out var m)) { return m; }
-        var bild = atlas.GetImage();
+        // Kopie: ohne Grafikchip (--headless) gibt GetImage das gespeicherte Bild selbst zurueck, Aendern veraenderte die Textur (A 1.65.0)
+        var bild = (Image)atlas.GetImage().Duplicate();
         if (bild.IsCompressed()) { bild.Decompress(); }
         var (w, h) = (bild.GetWidth(), bild.GetHeight());
         var x0 = (int)Math.Round(r.Position.X * w);

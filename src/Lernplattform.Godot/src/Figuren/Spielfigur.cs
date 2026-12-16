@@ -865,7 +865,8 @@ public sealed class Spielfigur
     {
         var pfad = tex.ResourcePath;
         if (Grau.TryGetValue(pfad, out var fertig)) { return fertig; }
-        var bild = tex.GetImage();
+        // Kopie: ohne Grafikchip (--headless) gibt GetImage das gespeicherte Bild selbst zurueck, Aendern veraenderte die Textur (A 1.65.0)
+        var bild = (Image)tex.GetImage().Duplicate();
         if (bild.IsCompressed()) { bild.Decompress(); }
         bild.Convert(Image.Format.Rgba8);
         // nur die oberste Stufe (sonst passt die Datenlaenge nicht zu Breite mal Hoehe und die Textur bleibt leer)
