@@ -40,6 +40,10 @@
 #            wie die Hand (man sieht in einen leeren Aermel; Nico P12-940 Punkt 1, bis dahin 20 %).
 #  schritt   (P12-956): Schritt-Lappen/Zacken, Stoff im Schritt mehr als 3,5-fach gegen die modellierte Form gedehnt, ein Stueck ab
 #            1 000 Bildpunkten (Plan "schritt": jedes Outfit mit Hose, jede Bewegung zu 4 Zeiten, Becken nah, vorn und beide Seiten).
+#  bein      (P12-957 N2/N3): Bein durch Hose, ein Stueck Bein-Haut (Oberschenkel, Wade) oder Strumpf-Zone des Haut-Netzes, ringsum
+#            (90 %) von der langen Hose umgeben (Hose, Jeans, Legs oder Innenseite), ab 4 Bildpunkten. Nur Outfits mit langer Hose.
+#  bund      (P12-957 N1): fremder Stoff am Bund, Rueckseite eines Stoffs am Rumpf (Innenseite, Teil rumpf) ringsum nur von der Hose
+#            umgeben (man sieht durch einen Spalt am Bund in die Hose auf den Pullover); zaehlt zusaetzlich zu "Innenseite im Stoff".
 #  referenz  (Baustein 6): Flaeche der Referenz (Haar, Buendchen, ...) im Fenster gleich (Klassen je Bildpunkt hoechstens 2 %
 #            anders) und Farbe im Fenster gleich (Median je Kanal hoechstens 6/255 anders); sonst rot mit Bild vorher/jetzt.
 import json
@@ -58,6 +62,9 @@ DURCHSTICH_PX = 6
 LOCH_ANTEIL, LOCH_STOFF, LOCH_MIN, LOCH_TEIL = 0.004, 0.9, 3, 0.15   # Luecke Arm/Koerper hat Haut am Rand (< 90 % Stoff); unter 3 Bildpunkten Kantenrauschen
 REF_KLASSEN, REF_FARBE = 0.02, 6
 UNTER = ("radler", "futter")
+HOSE = ("_Hose", "_Jeans", "_Legs")   # lange Hose (P12-957): Netz endet so
+BEIN_PX, BEIN_HOSE = 4, 0.9
+KAMERA_INNEN = 0.5   # Blaetter tiefste Stellen: Kachel mit mehr Innenseite als Figur-Anteil = Kamera in der Figur (P12-957 N4)
 SCHRIFT = "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf"
 # A 1.65.0 (Weisung P12-945 Frage 2 = a): feste Liste gewollter Oeffnungen des Quellmodells (keine Rot-Liste). Je Eintrag Koerper,
 # Outfit, Stoff am Rand (Netz), Koerperteil am Rand, Hoehe in der Figur (0 = Scheitel, 1 = Sohle) und Hoechstgroesse in Bildpunkten;
@@ -636,6 +643,42 @@ def innen_im_stoff(a, kl):
     return r
 
 
+def hose_idx(a):
+    return [i for i, k in enumerate(a["klassen"]) if k["art"] == "kleidung" and k["netz"].endswith(HOSE)]
+
+
+def miss_bein(a, kl, funde, werte):
+    """P12-957 N2/N3: Bein durch Hose. Bein-Haut (Oberschenkel, Wade) und die Strumpf-Zone des Haut-Netzes (Klasse "kleidung") liegen
+    unter einer langen Hose immer verdeckt; ein Stueck davon, das ringsum (BEIN_HOSE) nur Hose oder Innenseite als Nachbarn hat, sticht
+    durch die Hose (Frau Hosenanzug/Jacke Kriechen). Am Knoechel grenzt der Strumpf an Schuh und Grund, dort nie rot."""
+    hose = hose_idx(a)
+    if not hose:
+        return
+    innen = [i for i, k in enumerate(a["klassen"]) if k["art"] == "innen"]
+    bein = [i for i, k in enumerate(a["klassen"]) if k["netz"].startswith("Haut_")
+            and ((k["art"] == "haut" and k["gruppe"] in ("oberschenkel", "wade")) or k["art"] == "kleidung")]
+    lab, n = komponenten(maske_von(kl, bein))
+    m = np.zeros(kl.shape, bool)
+    stuecke = []
+    for i in range(1, n + 1):
+        mi = lab == i
+        gr = int(mi.sum())
+        if gr < BEIN_PX:
+            continue
+        r = rand_von(lab, i, kl)
+        anteil = float(np.isin(r, hose + innen).mean()) if r.size else 0
+        if anteil >= BEIN_HOSE:
+            m |= mi
+            g = sorted({(a["klassen"][int(k)]["gruppe"] or "strumpf") for k in np.unique(kl[mi])})
+            stuecke.append((gr, anteil, g))
+    werte.append({"bild": a["name"], "art": "bein_durch_hose", "stuecke": len(stuecke), "bildpunkte": int(m.sum())})
+    if stuecke:
+        gr0, an0, g0 = max(stuecke)
+        netz = a["klassen"][hose[0]]["netz"]
+        funde.append(stelle(a["name"], a, "Bein durch Hose", f"Bein ({', '.join(g0)}) sticht durch {netz}: {len(stuecke)} Stuecke, {int(m.sum())} "
+                            f"Bildpunkte, groesstes {gr0} Bp. (Rand {an0 * 100:.0f} % Hose; Grenze {BEIN_PX} Bp.)", m, int(m.sum())))
+
+
 def miss_innen(a, kl, funde, werte):
     st = innen_im_stoff(a, kl)
     m = np.zeros(kl.shape, bool)
@@ -651,6 +694,16 @@ def miss_innen(a, kl, funde, werte):
         gr0, _, _, s0 = max(st, key=lambda t: t[0])
         funde.append(stelle(a["name"], a, "Innenseite im Stoff", f"Rueckseite des Stoffs mitten in der Vorderseite sichtbar: {len(st)} Stuecke, "
                             f"{n} Bildpunkte (Grenze {INNEN_PX}), groesstes {gr0} Bp. in {'/'.join(s0)}, um y {int(np.median(ys))} x {int(np.median(xs))}", m, n))
+    # P12-957 N1: fremder Stoff am Bund, Rueckseite am Rumpf ringsum nur Hose (Spalt am Bund, Pullover in der Hose zu sehen)
+    hosen = {a["klassen"][i]["netz"] for i in hose_idx(a)}
+    mb = np.zeros(kl.shape, bool)
+    for gr, ys, xs, s in st:
+        if gr >= INNEN_PX and set(s) <= hosen and any(a["klassen"][int(k)]["teil"] == "rumpf" for k in np.unique(kl[ys, xs])):
+            mb[ys, xs] = True
+    if mb.any():
+        ys, xs = np.nonzero(mb)
+        funde.append(stelle(a["name"], a, "Fremder Stoff am Bund", f"Rueckseite am Rumpf mitten in der Hose ({', '.join(sorted(hosen))}): "
+                            f"{int(mb.sum())} Bildpunkte, um y {int(np.median(ys))} x {int(np.median(xs))}", mb, int(mb.sum())))
 
 
 # Tiefenbild der Pruefszene: 3 Kanaele je 32 Stufen (0,5 mm); dunkle Stufen kommen durch sRGB verschoben an, daher feste Tabelle
@@ -815,6 +868,7 @@ def messen(ordner, bericht, refordner=None, figuren=None, gegenproben=(), gegenp
             miss_loch(a, foto, kl, funde, werte, ordner)
             miss_fremd(a, foto, kl, funde, werte)
             miss_innen(a, kl, funde, werte)
+            miss_bein(a, kl, funde, werte)
         elif a["zweck"] == "rock":
             miss_rock(a, foto, kl, funde, werte, ordner)
         elif a["zweck"] == "schritt":
@@ -860,7 +914,7 @@ def messen(ordner, bericht, refordner=None, figuren=None, gegenproben=(), gegenp
     out = {"format": 1, "renderer": d.get("renderer"), "stufe": d.get("stufe"), "bilder": len(d["aufnahmen"]), "fertig": d.get("fertig", True),
            "figuren": figuren_summen(figuren) if figuren else {}, "gegenproben": gp,
            "grenzen": {"hautton": HAUT_TON, "anschlag": HAUT_ANSCHLAG, "farbe_anteil": FARBE_ANTEIL, "farbe_zugabe": FARBE_ZUGABE,
-                       "durchstich_px": DURCHSTICH_PX, "loch_anteil": LOCH_ANTEIL, "loch_stoff": LOCH_STOFF, "loch_min": LOCH_MIN, "loch_teil": LOCH_TEIL, "tiefe_mm": [TIEFE_VON, TIEFE_BIS], "hohl_anteil": HOHL_ANTEIL, "fremd_px": FREMD_PX, "fremd_abstand": FREMD_ABSTAND, "fremd_farbe": FREMD_FARBE, "hohl_tiefe_mm": HOHL_TIEFE, "referenz_klassen": REF_KLASSEN, "referenz_farbe": REF_FARBE, "schritt_dehnung": SCHRITT_DEHNUNG, "schritt_px": SCHRITT_PX},
+                       "durchstich_px": DURCHSTICH_PX, "loch_anteil": LOCH_ANTEIL, "loch_stoff": LOCH_STOFF, "loch_min": LOCH_MIN, "loch_teil": LOCH_TEIL, "tiefe_mm": [TIEFE_VON, TIEFE_BIS], "hohl_anteil": HOHL_ANTEIL, "fremd_px": FREMD_PX, "fremd_abstand": FREMD_ABSTAND, "fremd_farbe": FREMD_FARBE, "hohl_tiefe_mm": HOHL_TIEFE, "referenz_klassen": REF_KLASSEN, "referenz_farbe": REF_FARBE, "schritt_dehnung": SCHRITT_DEHNUNG, "schritt_px": SCHRITT_PX, "bein_px": BEIN_PX, "bein_hose": BEIN_HOSE},
            "rot": rot, "werte": werte, "ergebnis": "gruen" if not rot else "rot"}
     with open(bericht, "w", encoding="utf-8") as fh:
         json.dump(out, fh, ensure_ascii=False, indent=1)
@@ -1349,6 +1403,13 @@ def tiefste_blaetter(ordner, ziel):
                 b = Image.open(os.path.join(ordner, a["name"] + ".png")).convert("RGB").resize((320, 360), Image.LANCZOS)
                 bl.paste(b, (c * 320, 50 + r * 360))
                 dr.ellipse((c * 320 + 150, 50 + r * 360 + 170, c * 320 + 170, 50 + r * 360 + 190), outline=(220, 0, 0), width=1)
+                # P12-957 N4: mehr als die Haelfte der Figur Innenseite = die Kamera steht in der Figur (Nahbild beim Kriechen im
+                # Oberkoerper); was man dann sieht, ist kein Bild aus dem Spiel. Unter Rock und Kleid ist viel Innenseite von unten gewollt.
+                _, kl = lade(ordner, a)
+                inn = float(np.isin(kl, [i for i, k in enumerate(a["klassen"]) if k["art"] == "innen"]).sum()) / max(1, int((kl >= 0).sum()))
+                if inn > KAMERA_INNEN and not any(k["netz"].endswith(("_Rock", "Kleid_Rock")) for k in a["klassen"]):
+                    dr.rectangle((c * 320 + 2, 50 + r * 360 + 2, c * 320 + 318, 50 + r * 360 + 22), fill=(255, 255, 200))
+                    schreib(dr, (c * 320 + 6, 50 + r * 360 + 4), f"Kamera in der Figur ({inn * 100:.0f} % Innenseite)", fill=(160, 0, 0), font=s)
         a0 = zeilen["nah"][0]
         sp = im_spiel.get(g + "_nah")
         schreib(dr, (6, 4), f"{g}: {a0['stelle'].split(' (')[0]}, Tiefe im Spiel {sp if sp is not None else '?'} mm", fill=(0, 0, 0), font=s)
