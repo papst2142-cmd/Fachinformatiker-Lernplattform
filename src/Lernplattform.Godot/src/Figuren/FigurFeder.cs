@@ -37,8 +37,9 @@ public static class FigurFeder
     /// <summary>Zahl der Rock-Knochen je Figur mit Rock.</summary>
     public const int Knochen = Ketten * Glieder;
 
-    /// <summary>Radius der Gelenke (m, Dateimass): so weit bleibt der Stoff von den Kapseln weg.</summary>
-    public static float GelenkRadius = Wert("B2FEDERGELENK", 0.03f);
+    /// <summary>Radius der Gelenke (m, Dateimass): so weit bleibt der Stoff von den Kapseln weg. 1,5 cm statt 3 cm (Nico 16.12.2026 15:12 MEZ:
+    /// die Haende sanken beim Sitzen in den Stoff, der Stoff lag zu hoch ueber dem Oberschenkel).</summary>
+    public static float GelenkRadius = Wert("B2FEDERGELENK", 0.015f);
 
     /// <summary>Bund (m): so weit unter der hoechsten Rock-Ecke beginnen die Ketten; mindestens BundUeberHuefte ueber dem Hueftgelenk.</summary>
     public static float Bund = Wert("B2FEDERBUND", 0.03f), BundUeberHuefte = 0.1f;
@@ -246,8 +247,12 @@ public static class FigurFeder
 
     // ---------- Vorgabe aus den Oberschenkeln ----------
 
-    /// <summary>Hochzahl der Naehe: Kette im Winkel d zum Bein folgt seiner Hebung mit cos(d)^Naehe.</summary>
-    public static float Naehe = Wert("B2FEDERNAEHE", 2f);
+    /// <summary>Hochzahl der Naehe: Kette im Winkel d zum Bein folgt seiner Hebung mit cos(d)^Naehe (0,5: auch die Ketten neben dem Bein
+    /// heben sich fast ganz mit, sonst geht das Bein seitlich zwischen ihnen durch).</summary>
+    public static float Naehe = Wert("B2FEDERNAEHE", 0.5f);
+
+    /// <summary>Anteil (0..1), um den eine Kette beim Kippen zur Richtung des Beins mitgezogen wird (0 = genau nach aussen).</summary>
+    public static float Mitziehen = Wert("B2FEDERMIT", 0.8f);
 
     /// <summary>Hoechstens so weit (Grad) kippt die Vorgabe eine Kette nach aussen.</summary>
     public static float VorgabeMax = Wert("B2FEDERMAX", 130f);
@@ -280,16 +285,24 @@ public static class FigurFeder
         var max = Mathf.DegToRad(VorgabeMax);
         for (var c = 0; c < Ketten; c++)
         {
+            // Nico 16.12.2026 15:12-15:16 MEZ: in der Hocke und beim Aufstehen aus Hocke und Sitzen ging das linke Knie durch den Stoff. Die
+            // Ketten neben einem zur Seite gestellten Bein kippten genau nach aussen (zur Seite, wie ein Fluegel), die Ketten ueber dem Bein
+            // nach vorn: dazwischen klaffte der Stoff am Knie. Jetzt kippt jede Kette in eine Richtung zwischen ihrer eigenen und der des
+            // Beins (Anteil Mitziehen): der Stoff bleibt ueber dem Bein zusammen.
             var w = KettenWinkel(c);
             var alpha = 0f;
+            var kipp = w;
             foreach (var (richtung, hebung) in beine)
             {
                 var k = MathF.Max(0f, MathF.Cos(WinkelAbstand(w, richtung)));
-                alpha = MathF.Max(alpha, hebung * MathF.Pow(k, Naehe));
+                var a = hebung * MathF.Pow(k, Naehe);
+                if (a <= alpha) { continue; }
+                alpha = a;
+                kipp = w - (Mitziehen * WinkelAbstand(w, richtung));
             }
             alpha = MathF.Min(max, alpha);
             var b = sk.FindBone(Name(c, 0));
-            var achse = new Vector3(MathF.Cos(w), 0f, -MathF.Sin(w));
+            var achse = new Vector3(MathF.Cos(kipp), 0f, -MathF.Sin(kipp));
             sk.SetBonePoseRotation(b, sk.GetBoneRest(b).Basis.GetRotationQuaternion() * new Quaternion(achse, -alpha));
         }
     }
