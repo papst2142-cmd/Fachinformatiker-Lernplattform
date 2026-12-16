@@ -1,0 +1,142 @@
+// A 1.65.0 Teil 10 (Nico 16.12.2026 17:33 MEZ: "Anhalten aus vollem Rennen: die Beine flippen nach vorn weg, als ob man die Figur an
+// den Schultern nach hinten zieht"; Fund Rock-Thread: Schuhe verschwinden kurz beim Uebergang ins Sitzen und beim Aufstehen aus der
+// Hocke). Pruefung der Uebergaenge mit der echten Spielfigur (Spielfigur.Takt wie das Spiel, 60 Bilder je Sekunde, Auslauf beim
+// Loslassen wie Haupt.Spiel ueber FigurGang.Auslauf):
+//  a) Anhalten aus Gehen, ruhigem Laufschritt und Hoechsttempo; b) Stehen -> Hocken -> Stehen; c) Stehen -> Sitzen -> Stehen.
+// Gemessen je Bild: Fuesse (Ballen, Fussknochen) unter dem Boden (Schuh im Boden = "verschwindet") und Ruck der Fuesse gegenueber dem
+// Becken (waagrecht, Aenderung der Geschwindigkeit von einem Bild zum naechsten, "flippt"); beim Anhalten beides nur nach dem Loslassen. Mit B2UEBERGANGDIAG=1 schreibt sie jedes Bild (nur Probe).
+using System;
+using System.Collections.Generic;
+using System.Globalization;
+using System.Linq;
+using Godot;
+using Lernplattform.Core.Daten;
+using Lernplattform.Core.Spiel.Probe;
+using Lernplattform.GodotTeil;
+
+namespace Lernplattform.GodotSpiel.Figuren;
+
+public static class FigurUebergangPruefung
+{
+    public readonly record struct Ergebnis(float TiefCm, string TiefWo, float SprungCm, string SprungWo, float HaltCm);
+
+    /// <summary>Grenzen: Fuesse hoechstens UnterCm unter dem Boden des Stehens; beim Anhalten rueckt kein Fuss gegenueber dem Becken
+    /// mehr als SprungCm (Ruck je Bild) (Halt = groesste Verschiebung durch den Fuss-Halt, nur gemeldet).</summary>
+    public const float UnterCm = 1f, SprungCm = 8f;
+
+    /// <summary>Nur die Gegenprobe: Uebergaenge wie bis Teil 9 (kein Mischen der Hoehe, keine Boden-Regel, kein Loesen des Fuss-Halts;
+    /// AsyncLocal, Sammelliste 307).</summary>
+    public static readonly System.Threading.AsyncLocal<bool> AlteUebergaengeFuerPruefung = new();
+
+    private static bool Diag => System.Environment.GetEnvironmentVariable("B2UEBERGANGDIAG") == "1";
+
+    /// <summary>Ein Ablauf: Liste von (Dauer s, Tun, Wunsch-Tempo m/s); Tempo 0 bei Stehen = loslassen (Auslauf).</summary>
+    public static Ergebnis Pruefen(Node wurzel, PyObjekt aussehen, string name, (float Dauer, FigurTun Tun, float Ms)[] ablauf)
+    {
+        var sf = new Spielfigur(aussehen);
+        wurzel.AddChild(sf.Knoten);
+        var sk = sf.Modell.Skelett;
+        var kn = new[] { "ball_l", "ball_r", "foot_l", "foot_r" }.Select(sk.FindBone).ToArray();
+        var becken = sk.FindBone("pelvis");
+        const float dt = 1f / 60f;
+        var einheiten = 1f;
+        var ort = Vector3.Zero;
+        var gehMs = 0f;
+        var auslauf = 0f;
+        float? ruheTief = null;
+        var (tief, tiefWo, sprung, sprungWo, halt) = (0f, "-", 0f, "-", 0f);
+        var letzter = ablauf.Length - 1;
+        var nr = -1;
+        Vector3[]? alt = null;
+        Vector3[]? alt2 = null;
+        var t = 0f;
+        foreach (var (dauer, tun, wunsch) in ablauf)
+        {
+            nr++;
+            var bilder = (int)MathF.Round(dauer / dt);
+            for (var i = 0; i < bilder; i++, t += dt)
+            {
+                var gehend = tun == FigurTun.Gehen;
+                if (gehend && wunsch > 0f) { gehMs = FigurGang.Naeher(Math.Max(gehMs, FigurGang.Anlauf), wunsch, dt); auslauf = 0f; }
+                else if (tun == FigurTun.Gehen || tun == FigurTun.Stehen)
+                {
+                    (gehMs, auslauf) = FigurGang.Auslauf(gehMs, auslauf, dt, sf.KannStehen);
+                }
+                else { gehMs = 0f; auslauf = 0f; }
+                ort += new Vector3(0f, 0f, gehMs * dt);
+                var tunJetzt = tun == FigurTun.Sitzen ? FigurTun.Sitzen : tun == FigurTun.Ducken ? FigurTun.Ducken : FigurTun.Gehen;
+                (Vector3, float, float)? haltung = tun == FigurTun.Sitzen ? (ort, 0f, Innenraum.FigurHoehe / Innenraum.Meter) : null;
+                sf.Takt(dt, ort, 0f, einheiten, gehMs, tunJetzt, haltung);
+                var p = kn.Select(k => sk.GlobalTransform * sk.GetBoneGlobalPose(k).Origin).ToArray();
+                var b = sk.GlobalTransform * sk.GetBoneGlobalPose(becken).Origin;
+                var tiefst = p.Min(q => q.Y) - ort.Y;
+                ruheTief ??= tiefst;
+                var unter = (ruheTief.Value - tiefst) * 100f;
+                var rel = p.Select(q => new Vector3(q.X - b.X, 0f, q.Z - b.Z)).ToArray();
+                // Ruck: Aenderung der Fuss-Geschwindigkeit gegenueber dem Becken von einem Bild zum naechsten (zweite Differenz); im
+                // Laufen bewegt sich der Fuss gleichmaessig schnell (bei 6 m/s rund 10 cm je Bild), ein Sprung aendert sie auf einmal
+                var sp = alt is null || alt2 is null ? 0f : Enumerable.Range(0, rel.Length).Max(i => (rel[i] - (2f * alt[i]) + alt2[i]).Length()) * 100f;
+                alt2 = alt;
+                alt = rel;
+                var (_, _, art) = sf.Stand;
+                var wo = string.Create(CultureInfo.InvariantCulture, $"{name} {t:0.00} s {art}");
+                // unter dem Boden: nicht im Laufen (dort drueckt der Ballen beim Abstossen natuerlich tiefer als im Stehen)
+                if (unter > tief && art != "gang") { (tief, tiefWo) = (unter, wo); }
+                // Sprung und Halt nur im letzten Abschnitt (Anhalten; im Laufen bewegt sich der schwingende Fuss natuerlich schnell)
+                if (nr == letzter && sp > sprung) { (sprung, sprungWo) = (sp, wo); }
+                if (nr == letzter) { halt = Math.Max(halt, sf.HaltVerschub * 100f); }
+                if (Diag)
+                {
+                    GD.Print(string.Create(CultureInfo.InvariantCulture,
+                        $"UEBERGANGDIAG {name} t {t:0.000} {art} ms {gehMs:0.00} m {sf.Stand.Mischung:0.00} becken {b.Y - ort.Y:0.000} {b.Z - ort.Z:0.000} ballL {rel[0].Z:0.000} ballR {rel[1].Z:0.000} tief {tiefst:0.000} unter {unter:0.0} sprung {sp:0.0} phase {sf.Stand.Phase:0.000} halt {sf.HaltVerschub:0.000} ballLy {p[0].Y - ort.Y:0.000} ballRy {p[1].Y - ort.Y:0.000} knoten {sf.Knoten.Position.Y - ort.Y:0.000}"));
+                }
+            }
+        }
+        sf.Knoten.QueueFree();
+        return new Ergebnis(tief, tiefWo, sprung, sprungWo, halt);
+    }
+
+    /// <summary>Teil des Berichts (pruefung.json) und rote Funde: je Koerper die Ablaeufe, jetzt und Gegenprobe (alter Stand).</summary>
+    public static string Bericht(Node wurzel, List<string> rotListe)
+    {
+        var zeilen = new List<string>();
+        var gegen = new Dictionary<string, bool>();
+        foreach (var (k, _) in FigurTabelle.Koerper)
+        {
+            var aus = new PyObjekt { { "koerper", k }, { "kleidung", "alltag" }, { "frisur", "kurz" }, { "haarfarbe", "braun" }, { "haut", "hell" }, { "bart", "keiner" }, { "oberteil", "cyan" } };
+            var ablaeufe = new (string, (float, FigurTun, float)[])[]
+            {
+                ("anhalten_gehen", [(3f, FigurTun.Gehen, 0.98f), (3f, FigurTun.Stehen, 0f)]),
+                ("anhalten_ruhig", [(3f, FigurTun.Gehen, FigurGang.RuhigMs), (3f, FigurTun.Stehen, 0f)]),
+                ("anhalten_hoechst", [(3f, FigurTun.Gehen, FigurGang.HoechstMs), (3f, FigurTun.Stehen, 0f)]),
+                ("hocken", [(1f, FigurTun.Stehen, 0f), (2f, FigurTun.Ducken, 0f), (2f, FigurTun.Stehen, 0f)]),
+                ("sitzen", [(1f, FigurTun.Stehen, 0f), (2f, FigurTun.Sitzen, 0f), (2f, FigurTun.Stehen, 0f)]),
+            };
+            foreach (var (name, ab) in ablaeufe)
+            {
+                if (System.Environment.GetEnvironmentVariable("B2UEBERGANGNUR") is { Length: > 0 } nur && nur != name) { continue; }
+                foreach (var alt in new[] { false, true })
+                {
+                    AlteUebergaengeFuerPruefung.Value = alt;
+                    Ergebnis e;
+                    try { e = Pruefen(wurzel, aus, name, ab); }
+                    finally { AlteUebergaengeFuerPruefung.Value = false; }
+                    var anhalten = name.StartsWith("anhalten", StringComparison.Ordinal);
+                    var r = e.TiefCm > UnterCm || (anhalten && e.SprungCm > SprungCm);
+                    var art = alt ? "gegenprobe" : "jetzt";
+                    if (!alt && r) { rotListe.Add(string.Create(CultureInfo.InvariantCulture, $"Uebergang {k} {name}: unter Boden {e.TiefCm:0.0} cm (Grenze {UnterCm}), Sprung {e.SprungCm:0.0} cm (Grenze {SprungCm})")); }
+                    zeilen.Add(string.Create(CultureInfo.InvariantCulture, $" {{\"koerper\":\"{k}\",\"ablauf\":\"{name}\",\"stand\":\"{art}\",\"unter_boden_cm\":{e.TiefCm:0.0},\"wo\":\"{e.TiefWo}\",\"sprung_cm\":{e.SprungCm:0.0},\"sprung_wo\":\"{e.SprungWo}\",\"halt_cm\":{e.HaltCm:0.0},\"rot\":{(r ? "true" : "false")}}}"));
+                    GD.Print(string.Create(CultureInfo.InvariantCulture, $"FIGURPRUEFUNG uebergang {k} {name} {art}: unter boden {e.TiefCm:0.0} cm ({e.TiefWo}) sprung {e.SprungCm:0.0} cm ({e.SprungWo}) halt {e.HaltCm:0.0} cm {(r ? "ROT" : "ok")}"));
+                    if (alt) { gegen[name] = gegen.GetValueOrDefault(name) || r; }
+                }
+            }
+        }
+        // Gegenprobe: der alte Stand ist beim Hocken, Sitzen und Anhalten aus dem Hoechsttempo bei mindestens einem Koerper rot (sonst ist
+        // die Pruefung blind)
+        foreach (var (n, g) in gegen.Where(x => !x.Value && x.Key is "hocken" or "sitzen" or "anhalten_hoechst"))
+        {
+            rotListe.Add($"Gegenprobe Uebergang {n}: alter Stand nicht rot (Pruefung blind)");
+        }
+        return string.Join(",\n", zeilen);
+    }
+}

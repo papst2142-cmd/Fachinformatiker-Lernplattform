@@ -201,9 +201,9 @@ public partial class Haupt
         {
             // Auslauf (Fuss-Halt beim Anhalten): langsamer werden und erst stehen bleiben, wenn der schwingende Fuss neben dem
             // stehenden ist; so rutscht beim Anhalten kein Fuss (hoechstens AuslaufHoechstens Sekunden)
-            _auslauf += dt;
-            _gehMs = Math.Max(FigurGang.Anlauf, FigurGang.Naeher(_gehMs, 0f, dt * FigurGang.Bremsen / FigurGang.Beschleunigung));
-            if (_gehMs <= FigurGang.Anlauf + 1e-3f && _spielfigur?.KannStehen != false)
+            // (gleiche Rechnung wie die Pruefung der Uebergaenge: FigurGang.Auslauf)
+            (_gehMs, _auslauf) = FigurGang.Auslauf(_gehMs, _auslauf, dt, _spielfigur?.KannStehen != false);
+            if (_gehMs <= 0f)
             {
                 _gehMs = 0f;
                 spiel.TempoFaktor = FigurGang.WegFaktor(innen);

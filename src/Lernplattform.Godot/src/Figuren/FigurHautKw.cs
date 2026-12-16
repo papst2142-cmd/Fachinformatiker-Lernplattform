@@ -4,7 +4,7 @@
 //  a) STRAHL: eine Haut-Ecke (alle Knochen ausser Head) gilt als bedeckt, wenn ein Strahl in Normalenrichtung (Start 2 mm innen)
 //     bis 7 cm Stoff trifft; am Hals (neck_01) nur bis 8 mm (HALSLANG, A 1.63.0 P12-897: sonst fiel der Nacken bis weit ueber dem
 //     Kragen weg und hinten ueber dem Kragen entstand ein dunkles Band)
-//  c) ROCKROHR: Ecken an Oberschenkel/Becken, deren Strahl waagrecht von der Koerperachse bis 20 cm Stoff trifft, sind bedeckt;
+//  c) ROCKROHR: Ecken an Oberschenkel/Becken (ohne Rock auch Wade, A 1.65.0 P12-957), deren Strahl waagrecht von der Koerperachse bis 20 cm Stoff trifft, sind bedeckt;
 //     unter dem Rock (bis 14 cm ueber seinem tiefsten Saum) wird die Haut von Oberschenkel und Wade nie geschnitten, sondern
 //     bis 3 cm eingezogen (je nach Rocktiefe darunter)
 //  b) INSEL: freie Haut-Inseln am Rumpf unter 400 Ecken und an den Beinen unter 20 Ecken gelten als bedeckt
@@ -24,6 +24,9 @@ public static class FigurHautKw
     public const float Strahl = 0.07f, HalsLang = 0.008f, Rohr = 0.2f, RksBis = 0.14f, Einzug = 0.03f;
     public const float HautRand = 0.06f, HalsRand = 0.015f, HautRandBeinRock = 0.18f, RandZug = 0.006f;
     public const int Insel = 400, InselBein = 20;
+
+    /// <summary>Nur fuer Vergleich/Gegenprobe (Schalter B2VHOSENROHR=aus): Rohr ohne Wade (Stand vor P12-957).</summary>
+    public static bool HosenRohrAus => System.Environment.GetEnvironmentVariable("B2VHOSENROHR") == "aus";
 
     /// <summary>Stoff der Kleidung als Dreiecke in Ruhe (mit Gitter fuer Strahlen).</summary>
     public sealed class Stoff
@@ -153,12 +156,15 @@ public static class FigurHautKw
                 var b0 = bn[v];
                 var bein = b0.StartsWith("thigh", StringComparison.Ordinal) || b0.StartsWith("calf", StringComparison.Ordinal);
                 if (bedeckt[v] && !(bein && vv[v].Y < rksY)) { continue; }
-                if (!(b0.StartsWith("thigh", StringComparison.Ordinal) || b0.StartsWith("pelvis", StringComparison.Ordinal))) { continue; }
+                // A 1.65.0 (Weisung P12-957 N2/N3): ohne Rock auch die Wade; weite lange Hosen (Frau Hosenanzug/Jacke) liegen weiter als
+                // der Strahl (7 cm) von der Wade weg, die Haut darunter blieb ganz stehen und stach beim Kriechen/Knien durch die Hose
+                var wade = !mitRock && b0.StartsWith("calf", StringComparison.Ordinal) && !HosenRohrAus;
+                if (!(wade || b0.StartsWith("thigh", StringComparison.Ordinal) || b0.StartsWith("pelvis", StringComparison.Ordinal))) { continue; }
                 var hz = new Vector3(vv[v].X, 0f, vv[v].Z);
                 if (hz.LengthSquared() < 1e-8f) { continue; }
                 var rr = hz.Normalized();
                 var t = stoff.Treffer(vv[v], rr, Rohr);
-                if (t < 0) { continue; }
+                if (t < 0 || (wade && stoff.Teil[t].EndsWith("_Schuhe", StringComparison.Ordinal))) { continue; }
                 if (bein && stoff.Teil[t].EndsWith("_Rock", StringComparison.Ordinal))
                 {
                     var z = 0;

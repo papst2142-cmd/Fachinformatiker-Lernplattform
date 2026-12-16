@@ -38,6 +38,19 @@ public static class FigurGang
     /// <summary>So lange laeuft die Figur nach dem Loslassen hoechstens aus (s), dann steht sie.</summary>
     public const float AuslaufHoechstens = 1.2f;
 
+    /// <summary>
+    /// Ein Bild Auslauf nach dem Loslassen (Fuss-Halt beim Anhalten): langsamer werden und erst stehen bleiben, wenn der schwingende Fuss
+    /// neben dem stehenden ist (<paramref name="kannStehen"/>), hoechstens <see cref="AuslaufHoechstens"/> Sekunden. Rueckgabe: neues Tempo
+    /// (0 = steht) und Auslauf-Zeit. Gleiche Rechnung im Spiel (Haupt.Spiel) und in der Pruefung der Uebergaenge.
+    /// </summary>
+    public static (float Ms, float Auslauf) Auslauf(float gehMs, float auslauf, float dt, bool kannStehen)
+    {
+        if (gehMs <= 0f || auslauf >= AuslaufHoechstens) { return (0f, 0f); }
+        auslauf += dt;
+        gehMs = Math.Max(Anlauf, Naeher(gehMs, 0f, dt * Bremsen / Beschleunigung));
+        return gehMs <= Anlauf + 1e-3f && kannStehen ? (0f, auslauf) : (gehMs, auslauf);
+    }
+
     /// <summary>Unter diesem Anteil der Eingabe (Stick, Tasten) steht die Figur.</summary>
     public const float Totzone = 0.1f;
 

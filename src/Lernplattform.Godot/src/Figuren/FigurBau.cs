@@ -185,7 +185,13 @@ public sealed class FigurBau
             var gesaessK = FigurGesaess.KoerperGewichte(sk, koerper);
             var hosen = outfit.Where(m => FigurGesaess.IstHose(m.Name)).ToList();
             foreach (var hm in hosen) { gesaessQuelle[hm] = hm.Mesh; }
+            // A 1.65.0 Teil 10 (Weisung P12-956 T1-T4): Schritt der Hose an den Schritt des Koerpers heben (FigurSchritt), vor den Gewichten
+            var (sv, sn, sz, se) = FigurSchritt.Heben(sk, koerper, hosen);
+            Melde(string.Create(CultureInfo.InvariantCulture, $"  schritt heben {k} {kleidung}: mitte ab {sv:0.000} -> {sn:0.000} m (ziel {sz:0.000}), ecken {se}"));
             var gesaessH = hosen.Sum(hm => FigurGesaess.HoseGewichte(sk, koerper, hm));
+            // A 1.65.0 (P12-956 T1-T4): Schritt-Mitte mit den Gewichten der Koerper-Mitte
+            var schrittG = FigurSchritt.MitteGewichte(sk, koerper, hosen);
+            Melde($"  schritt gewichte {k} {kleidung}: ecken {schrittG}");
             Melde($"  gesaess {kleidung}: koerper-ecken {gesaessK}, hosen-ecken {gesaessH} ({string.Join(",", hosen.Select(x => x.Name))})");
             if (ObenGewichteVomKoerper)
             {
@@ -197,6 +203,10 @@ public sealed class FigurBau
                     && !TeilWorte(m.Name.ToString()).Any(x => x is "Rock" or "Kleid" or "Radler")).ToList();
                 var obenE = oben.Sum(om => FigurGesaess.HoseGewichte(sk, koerper, om));
                 Melde($"  gesaess oben {kleidung}: ecken {obenE} ({string.Join(",", oben.Select(x => x.Name))})");
+                // A 1.65.0 (Weisung P12-957 N1): Bund unter dem Pullover mit dessen Gewichten (nur Alltag: dort liegt der Pullover-Saum
+                // ueber dem Bund; Hemd und Sakko der anderen Outfits liegen in bzw. weit ueber der Hose)
+                var bundE = kleidung == "alltag" ? hosen.Sum(hm => FigurGesaess.Bund(sk, hm, oben)) : 0;
+                Melde($"  bund unter oberteil {kleidung}: ecken {bundE}");
             }
             NahtMelden(naht, outfit, k, kleidung, "gesaess");
             // A 1.65.0 Teil 7 (Weisung P12-948 K1): Zickzack der Schuh-Unterkante ueber der Sohle glaetten (FigurSchuhRand)
@@ -347,6 +357,9 @@ public sealed class FigurBau
                 _wurzel.AddChild(s);
                 var (gb, gr, gm, gw) = hosen.Count > 0 ? FigurGesaess.Pruefen(sk, _ualAp!, koerper, hosen, null) : (0, 0, 0f, "");
                 var (_, ggr, ggm, _) = hosen.Count > 0 ? FigurGesaess.Pruefen(sk, _ualAp!, koerper, hosen, gesaessQuelle) : (0, 0, 0f, "");
+                var sj = FigurSchritt.Pruefen(sk, _ualAp!, koerper, hosen, null);
+                var sg = hosen.Count > 0 ? FigurSchritt.Pruefen(sk, _ualAp!, koerper, hosen, gesaessQuelle) : ((float, int, int, float, string)?)null;
+                Melde("  " + FigurSchritt.Zeile(k, kleidung, sj, sg, hosen.Count));
                 _wurzel.RemoveChild(s);
                 var gok = gr == 0;
                 Melde(string.Create(CultureInfo.InvariantCulture, $"  gesaess {k} {kleidung}: bilder {gb} rot {gr} max {gm * 1000:0.0} mm ({gw}) gegenprobe {(hosen.Count == 0 ? "-" : $"rot {ggr} max {ggm * 1000:0.0} mm")} {(gok ? "ok" : "ROT")}"));

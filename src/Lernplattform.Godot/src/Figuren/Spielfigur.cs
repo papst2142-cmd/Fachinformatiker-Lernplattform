@@ -236,6 +236,12 @@ public sealed class Spielfigur
     private float _mischung;
     private float _wechsel = 1f;
     private bool _vonGang;
+    // A 1.65.0 Teil 10 (Fund Schuhe beim Hocken/Sitzen): Hoehe und Lage der alten Haltung beim Wechsel, weich in die neue gemischt
+    private float _hebungVon;
+    private float _hebungZuletzt;
+    private Transform3D? _lageVon;
+    private float _bodenVon;
+    private bool _vonLiegen;
     private float _wechselDauer = 0.25f;
     private bool _ruheSchritt;
     private bool? _ruheErster;
@@ -979,6 +985,12 @@ public sealed class Spielfigur
             // Uebergang: die letzte Haltung in 0,25 s in die neue mischen; aus dem Gehen ins Stehen 0,6 s mit Ruheschritt
             _von.Von(_h);
             _vonGang = _art == "gang";
+            // Hoehe und Lage der alten Haltung (Wechsel ins/aus dem Sitzen und Liegen: ganze Lage; sonst nur die Hoehe), sonst springt
+            // die Figur beim ersten Bild auf die Hoehe der neuen Haltung, waehrend die Beine noch in der alten stehen (Schuhe im Boden)
+            _hebungVon = _hebungZuletzt;
+            _vonLiegen = _art == "liegen";
+            _bodenVon = Knoten.Transform.Origin.Y + (Knoten.Transform.Basis.Y.Length() * TiefsterPunkt(_h));
+            _lageVon = _art != "" && (art is "Sitting_Idle_Loop" or "liegen" || _art is "Sitting_Idle_Loop" or "liegen") ? Knoten.Transform : null;
             _wechsel = _art == "" ? 1f : 0f;
             _wechselDauer = 0.25f;
             _ruheSchritt = false;
@@ -1046,6 +1058,10 @@ public sealed class Spielfigur
             }
         }
         FigurGelenke.Mischen(_von, _hB, Glatt(_wechsel), _h);
+        var hebungZiel = hebung;
+        var alteUebergaenge = FigurUebergangPruefung.AlteUebergaengeFuerPruefung.Value;
+        if (_wechsel < 1f && art != "gang" && !_vonGang && !alteUebergaenge) { hebung = Mathf.Lerp(_hebungVon, hebung, Glatt(_wechsel)); }
+        _hebungZuletzt = hebung;
         // Lage der Figur
         var basis = new Basis(Vector3.Up, _drehung - _vornWinkel).Scaled(new Vector3(skala, skala, skala));
         var lage = ort + new Vector3(0, hebung * skala, 0);
@@ -1053,7 +1069,19 @@ public sealed class Spielfigur
         {
             (basis, lage) = HaltungLage(hl, skala, tun == FigurTun.Liegen, einheiten, bett);
         }
-        Knoten.Transform = new Transform3D(basis, lage);
+        Knoten.Transform = _lageVon is { } lv && _wechsel < 1f && !alteUebergaenge
+            ? lv.InterpolateWith(new Transform3D(basis, lage), Glatt(_wechsel))
+            : new Transform3D(basis, lage);
+        if (_wechsel < 1f && art is not ("gang" or "liegen") && _art != "" && !_vonGang && !_vonLiegen && !alteUebergaenge)
+        {
+            // A 1.65.0 Teil 10 (Fund Schuhe beim Hocken/Sitzen): waehrend des Wechsels liegt der tiefste Fusspunkt nie unter dem Boden
+            // der alten und der neuen Haltung (das Mischen der Gelenke allein senkte die Fuesse beim Aufstehen bis 12 cm in den Boden)
+            var sitztLage = haltung is not null && tun is FigurTun.Sitzen or FigurTun.Liegen;
+            var zu = lage.Y + (sitztLage ? 0f : (hebungZiel - hebung) * skala) + (skala * TiefsterPunkt(_hB));
+            var jetzt = Knoten.Transform.Origin.Y + (Knoten.Transform.Basis.Y.Length() * TiefsterPunkt(_h));
+            var boden = Math.Min(_bodenVon, zu);
+            if (jetzt < boden) { Knoten.Transform = Knoten.Transform with { Origin = Knoten.Transform.Origin + new Vector3(0f, boden - jetzt, 0f) }; }
+        }
         if (_ruheSchritt && _wechsel < 1f)
         {
             RuheSchritt(einheiten);
@@ -1169,6 +1197,9 @@ public sealed class Spielfigur
     /// Stelle, an der er aufgesetzt hat (Zwei-Knochen-Halt); hebt er ab, laeuft der Rest in 0,1 s aus. Bei einer Drehung ueber
     /// 25 Grad setzt er neu auf. <paramref name="neu"/> = false: nur bestehende Halte weiterfuehren (Uebergang ins Stehen).
     /// </summary>
+    /// <summary>Hebt der Fuss-Halt einen Fuss hoeher als so (m) ueber seine Stelle (Bein zu kurz), loest er sich.</summary>
+    public const float HaltHoch = 0.03f;
+
     private void FussHalt(float dt, float skala, float boden, float einheiten, bool neu)
     {
         _gl.Global(_h, _g);
@@ -1180,7 +1211,8 @@ public sealed class Spielfigur
             var f = links ? _links : _rechts;
             var ball = welt * _g[links ? _ballL : _ballR].Origin;
             var ueber = (ball.Y - boden) / einheiten;
-            var steht = f.Haelt ? ueber <= 0.03f : neu && ueber <= 0.02f;
+            // nach dem Loesen (HaltHoch) erst wieder halten, wenn der Rest ausgelaufen ist (sonst spraenge der Fuss zurueck)
+            var steht = f.Haelt ? ueber <= 0.03f : neu && ueber <= 0.02f && (f.RestZeit <= 0f || FigurUebergangPruefung.AlteUebergaengeFuerPruefung.Value);
             Vector3 verschub;
             if (steht)
             {
@@ -1211,6 +1243,13 @@ public sealed class Spielfigur
             HaltVerschub = Math.Max(HaltVerschub, verschub.Length() / einheiten);
             _gl.BeinHalt(_h, _g, links ? _obenL : _obenR, links ? _knieL : _knieR, links ? _fussL : _fussR, inv * verschub);
             _gl.Global(_h, _g);
+            if (f.Haelt && !FigurUebergangPruefung.AlteUebergaengeFuerPruefung.Value && (welt * _g[links ? _ballL : _ballR].Origin).Y - f.Anker.Y > HaltHoch * einheiten)
+            {
+                // A 1.65.0 Teil 10 (Nico 16.12. 17:33 MEZ, Anhalten aus dem Rennen): erreicht das Bein den gehaltenen Fuss nicht mehr (der
+                // Fuss hebt sich), loest sich der Halt und der Fuss laeuft wie beim Abheben in 0,1 s in die Bewegung zurueck. Bisher blieb der
+                // hintere Fuss beim Bremsen bis 24 cm hinter seiner Stelle, hob sich 9 cm und sprang dann in einem Bild nach vorn.
+                f.Haelt = false;
+            }
         }
     }
 

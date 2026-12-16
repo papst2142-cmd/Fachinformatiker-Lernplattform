@@ -129,6 +129,103 @@ public static class FigurGesaess
         return geaendert;
     }
 
+    /// <summary>Bund unter dem Oberteil (A 1.65.0, Weisung P12-957 N1): Hosen-Ecken, die so weit (m) ueber dem Saum des Oberteils
+    /// darueber liegen, bekommen voll die Gewichte der naechsten Oberteil-Ecke (BundRand weicher Uebergang darunter); Oberteil-Ecke
+    /// hoechstens BundNah entfernt. Saum je Richtung um die Koerperachse (BundSektoren).</summary>
+    public const float BundVoll = 0.03f, BundNah = 0.05f;
+    public const int BundSektoren = 48;
+
+    /// <summary>Nur fuer Vergleich/Gegenprobe (Schalter B2VBUND=aus): Bund behaelt seine Gewichte (Stand vor P12-957).</summary>
+    public static bool BundAus => System.Environment.GetEnvironmentVariable("B2VBUND") == "aus";
+
+    /// <summary>
+    /// Schritt 3 (nach HoseGewichte fuer Hose und Oberteil): der Bund unter dem Oberteil bekommt dessen Gewichte, damit beide Schichten
+    /// in jeder Haltung gleich laufen (Fund N1: beim Rennen stieg der Bund hinten ueber den Pullover-Saum, Pulli-Fetzen in der Hose).
+    /// Gleiche Gewichte = gleiche Verformung: der Abstand der Schichten aus der Ruhe bleibt. Rueckgabe: Zahl geaenderter Ecken.
+    /// </summary>
+    public static int Bund(Skeleton3D sk, MeshInstance3D hose, IEnumerable<MeshInstance3D> oben)
+    {
+        if (BundAus) { return 0; }
+        var op = new List<Vector3>();
+        var ow = new List<Dictionary<int, float>>();
+        foreach (var om in oben)
+        {
+            foreach (var h in FigurNetz.HautVon(sk, om, null))
+            {
+                foreach (var v in h.Punkte)
+                {
+                    op.Add(h.V[v]);
+                    ow.Add(Gewichte(h, v));
+                }
+            }
+        }
+        if (op.Count == 0) { return 0; }
+        var mitte = op.Aggregate(Vector3.Zero, (a, b) => a + b) / op.Count;
+        int Sektor(Vector3 q) => (int)MathF.Floor(((MathF.Atan2(q.Z - mitte.Z, q.X - mitte.X) / MathF.Tau) + 1f) * BundSektoren) % BundSektoren;
+        var saum = Enumerable.Repeat(float.PositiveInfinity, BundSektoren).ToArray();
+        foreach (var q in op) { var s0 = Sektor(q); saum[s0] = Math.Min(saum[s0], q.Y); }
+        return Uebernehmen(sk, hose, r =>
+        {
+            var f = Glatt(0f, BundVoll, r.Y - saum[Sektor(r)]);
+            if (f <= 0f) { return (0f, null); }
+            var (ni, nd) = (-1, float.PositiveInfinity);
+            for (var i = 0; i < op.Count; i++)
+            {
+                var d2 = op[i].DistanceSquaredTo(r);
+                if (d2 < nd) { (ni, nd) = (i, d2); }
+            }
+            return nd > BundNah * BundNah ? (0f, null) : (f, ow[ni]);
+        });
+    }
+
+    /// <summary>Gewichte einer Ecke (Knochen des Skeletts -> Gewicht).</summary>
+    public static Dictionary<int, float> Gewichte(FigurHaut h, int v)
+    {
+        var d = new Dictionary<int, float>();
+        for (var q = 0; q < h.St; q++)
+        {
+            var w = h.We[(v * h.St) + q];
+            if (w > 0f) { d[h.Knochen[h.Bo[(v * h.St) + q]]] = d.GetValueOrDefault(h.Knochen[h.Bo[(v * h.St) + q]]) + w; }
+        }
+        return d;
+    }
+
+    /// <summary>
+    /// Mischt in jede Ecke von <paramref name="ziel"/> die Gewichte, die <paramref name="wahl"/> fuer ihre Ruhelage nennt, mit dem
+    /// Anteil F (0 = eigene bleiben, 1 = ganz uebernehmen). Rueckgabe: Zahl geaenderter Ecken.
+    /// </summary>
+    public static int Uebernehmen(Skeleton3D sk, MeshInstance3D ziel, Func<Vector3, (float F, Dictionary<int, float>? W)> wahl)
+    {
+        var je = new List<(int[], float[])>();
+        var geaendert = 0;
+        foreach (var h in FigurNetz.HautVon(sk, ziel, null))
+        {
+            var bo = (int[])h.Bo.Clone();
+            var we = (float[])h.We.Clone();
+            var bindVon = new Dictionary<int, int>();
+            for (var i = 0; i < h.Knochen.Length; i++) { bindVon.TryAdd(h.Knochen[i], i); }
+            foreach (var v in h.Punkte)
+            {
+                var (f, fremd) = wahl(h.V[v]);
+                if (f <= 0f || fremd is null) { continue; }
+                var misch = new Dictionary<int, float>();
+                foreach (var (kn, w) in fremd) { misch[kn] = misch.GetValueOrDefault(kn) + (f * w); }
+                foreach (var (kn, w) in Gewichte(h, v)) { misch[kn] = misch.GetValueOrDefault(kn) + ((1f - f) * w); }
+                var ob = misch.Where(x => bindVon.ContainsKey(x.Key) && x.Value > 1e-4f).OrderByDescending(x => x.Value).ThenBy(x => x.Key).Take(h.St).ToArray();
+                var ws = ob.Sum(x => x.Value);
+                for (var q = 0; q < h.St; q++)
+                {
+                    bo[(v * h.St) + q] = q < ob.Length ? bindVon[ob[q].Key] : 0;
+                    we[(v * h.St) + q] = q < ob.Length ? ob[q].Value / ws : 0f;
+                }
+                geaendert++;
+            }
+            je.Add((bo, we));
+        }
+        if (geaendert > 0) { ziel.Mesh = NeuMitGewichten(ziel, je); }
+        return geaendert;
+    }
+
     /// <summary>Schritt 2: Hosen-Ecken im Hueftbereich mit den Gewichten des Koerpers. Rueckgabe: Zahl geaenderter Ecken.</summary>
     public static int HoseGewichte(Skeleton3D sk, MeshInstance3D koerper, MeshInstance3D hose)
     {

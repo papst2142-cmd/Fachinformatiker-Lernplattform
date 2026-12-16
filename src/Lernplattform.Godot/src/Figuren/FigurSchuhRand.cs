@@ -171,6 +171,9 @@ public static class FigurSchuhRand
     /// <summary>Gewichte der Rand-Ecken von der Sohle (Vorgabe an); B2VSCHUHGEWICHT=aus nur fuer den Vergleich.</summary>
     public static readonly bool GewichteAn = System.Environment.GetEnvironmentVariable("B2VSCHUHGEWICHT") != "aus";
 
+    /// <summary>So viele naechste Sohlen-Ecken mischen die Gewichte einer Rand-Ecke (GewichteVonSohle).</summary>
+    public const int SohleNachbarn = 3;
+
     /// <summary>
     /// A 1.65.0 Teil 8: in Ruhe ist der Rand nach dem Glaetten gerade, in Bewegung kamen bis 7 mm Zacken zurueck (Pruefung MessenBewegt):
     /// die Rand-Ecken des Schuh-Oberteils hatten etwas andere Gewichte als die Sohle darunter (Ballen/Fuss bis 0,23 Unterschied) und
@@ -199,20 +202,34 @@ public static class FigurSchuhRand
         var sohle = flaechen[so].Idx.Distinct().ToArray();
         // je Lage (alle Ecken gleicher Lage in allen Teilflaechen ausser der Sohle bekommen dieselben Gewichte: keine Naht reisst)
         static (long, long, long) Lage(Vector3 q) => ((long)Math.Round(q.X * 1e5), (long)Math.Round(q.Y * 1e5), (long)Math.Round(q.Z * 1e5));
-        var ziel = new Dictionary<(long, long, long), int>();
+        // A 1.65.0 Teil 10: Mischung der SohleNachbarn naechsten Sohlen-Ecken (Kehrwert des Abstands) statt nur der naechsten; der
+        // Umriss der Sohle zwischen zwei Sohlen-Ecken mischt in Bewegung beide, eine Rand-Ecke mit den Gewichten nur einer davon
+        // wanderte beim Abrollen der Zehen bis 5 mm gegen ihn (Pruefung schuhrand ze: mann alltag 4,8 mm, frau alltag 5,2 mm)
+        var ziel = new Dictionary<(long, long, long), (int[] Bo, float[] We)>();
         foreach (var (k, v) in band)
         {
             var p = flaechen[k].P[v];
+            if (ziel.ContainsKey(Lage(p))) { continue; }
             var links = flaechen[k].Links[v];
-            var best = -1;
-            var bd = float.MaxValue;
-            foreach (var q in sohle)
+            var naechste = sohle.Where(q => flaechen[so].Links[q] == links).Select(q => (q, d: flaechen[so].P[q].DistanceTo(p)))
+                .OrderBy(x => x.d).ThenBy(x => x.q).Take(SohleNachbarn).ToArray();
+            if (naechste.Length == 0) { continue; }
+            var summe = new Dictionary<int, float>();
+            var gs = 0f;
+            foreach (var (q, d) in naechste)
             {
-                if (flaechen[so].Links[q] != links) { continue; }
-                var d = flaechen[so].P[q].DistanceSquaredTo(p);
-                if (d < bd) { (bd, best) = (d, q); }
+                var g = 1f / (d + 0.0005f);
+                gs += g;
+                for (var j = 0; j < sst; j++)
+                {
+                    var w = sw[(q * sst) + j];
+                    if (w > 0f) { summe[sb[(q * sst) + j]] = summe.GetValueOrDefault(sb[(q * sst) + j]) + (g * w); }
+                }
             }
-            if (best >= 0) { ziel.TryAdd(Lage(p), best); }
+            var ob = summe.OrderByDescending(x => x.Value).ThenBy(x => x.Key).Take(sst).ToArray();
+            var ws = ob.Sum(x => x.Value);
+            ziel[Lage(p)] = (ob.Select(x => x.Key).Concat(Enumerable.Repeat(0, sst - ob.Length)).ToArray(),
+                ob.Select(x => x.Value / ws).Concat(Enumerable.Repeat(0f, sst - ob.Length)).ToArray());
         }
         var zahl = 0;
         var neu = new ArrayMesh();
@@ -229,8 +246,8 @@ public static class FigurSchuhRand
                     if (!ziel.TryGetValue(Lage(flaechen[k].P[v]), out var best)) { continue; }
                     for (var j = 0; j < st; j++)
                     {
-                        bo[(v * st) + j] = j < sst ? sb[(best * sst) + j] : 0;
-                        we[(v * st) + j] = j < sst ? sw[(best * sst) + j] : 0f;
+                        bo[(v * st) + j] = j < sst ? best.Bo[j] : 0;
+                        we[(v * st) + j] = j < sst ? best.We[j] : 0f;
                     }
                     zahl++;
                 }
