@@ -1,0 +1,180 @@
+// A 1.65.0 Teil 5 (Weisung P12-942: Liste bekannt_rot leer; Eintrag "Fremde Farbe im Oberteil mann/frau alltag", Pruefung
+// FigurOberteilPruefung): das Unterteil (Jeans unter dem Pullover, Hemd unter der Jacke) sticht in Bewegung durch das Oberteil. Bis hier
+// wurde es nur in RUHE hinter das Oberteil geschoben (AlltagSchieben). Hier wird es in genau den Haltungen der Pruefung (alle Bewegungen,
+// Anfang und Mitte) und Blickwinkeln (vorn, 40 Grad links/rechts, hinten) gemessen: eine Ecke des Unterteils, die zur Kamera hin frei
+// liegt und hinter der knapp (DurchTiefe) das Oberteil liegt, sticht durch. Solche Ecken gehen in Ruhe um die groesste gemessene Tiefe
+// plus Luft nach innen (hoechstens MaxSchub), aber nur, wo das Oberteil sie in Ruhe ueberdeckt (nicht im Ausschnitt oder im V des Sakkos).
+// Gleiche Lage = gleiche Verschiebung in allen Teilflaechen (Naehte bleiben zu).
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using Godot;
+using Lernplattform.GodotTeil;
+
+namespace Lernplattform.GodotSpiel.Figuren;
+
+public static class FigurDurch
+{
+    public const float DurchTiefe = 0.015f, Luft = 0.004f, MaxSchub = 0.015f, Ueber = 0.05f, Sicht = 0.6f;
+
+    private static (long, long, long) Lage(Vector3 q) => ((long)Math.Round(q.X * 1e5), (long)Math.Round(q.Y * 1e5), (long)Math.Round(q.Z * 1e5));
+
+    /// <summary>Rueckgabe (Ecken durch, Lagen verschoben, groesste Tiefe m).</summary>
+    public static (int Durch, int Lagen, float Max) Schieben(Skeleton3D sk, AnimationPlayer ap, List<MeshInstance3D> outfit)
+    {
+        var innen = new List<(MeshInstance3D M, int K, FigurHaut H)>();
+        var aussen = new List<FigurHaut>();
+        foreach (var m in outfit)
+        {
+            var hs = FigurNetz.HautVon(sk, m, null);
+            for (var k = 0; k < hs.Count; k++)
+            {
+                var mat = m.GetActiveMaterial(k)?.ResourceName ?? "";
+                if (FigurBau.IstInnen(mat)) { innen.Add((m, k, hs[k])); }
+                else if (!FigurBau.IstRadler(mat)) { aussen.Add(hs[k]); }
+            }
+        }
+        if (innen.Count == 0 || aussen.Count == 0) { return (0, 0, 0f); }
+        var tiefe = innen.Select(x => new float[x.H.V.Length]).ToArray();
+        var richtungen = FigurOberteilPruefung.Winkel.Select(w => new Vector3(MathF.Sin(Mathf.DegToRad(w)), 0f, MathF.Cos(Mathf.DegToRad(w)))).ToArray();
+        foreach (var bn in FigurTabelle.Bewegungen)
+        {
+            var a = ap.GetAnimation(bn);
+            foreach (var t in new[] { 0.0, a.Length / 2 })
+            {
+                FigurHaltung.Setzen(sk, a, t);
+                var da = Dreiecke(aussen.Select(h => (h, FigurNetz.Gehaeutet(sk, h))));
+                var alle = Dreiecke(innen.Select(x => (x.H, FigurNetz.Gehaeutet(sk, x.H))).Concat(aussen.Select(h => (h, FigurNetz.Gehaeutet(sk, h)))));
+                for (var r = 0; r < innen.Count; r++)
+                {
+                    var h = innen[r].H;
+                    var p = FigurNetz.Gehaeutet(sk, h);
+                    foreach (var v in h.Punkte)
+                    {
+                        foreach (var d in richtungen)
+                        {
+                            var hinten = Erster(da, p[v], -d, DurchTiefe);
+                            if (hinten >= DurchTiefe) { continue; }
+                            if (Erster(alle, p[v], d, Sicht) < Sicht) { continue; }
+                            tiefe[r][v] = Math.Max(tiefe[r][v], hinten);
+                        }
+                    }
+                }
+            }
+        }
+        sk.ResetBonePoses();
+        // Ruhe: Schub je Lage (groesste Tiefe dieser Lage), nur unter dem Oberteil
+        var daRuhe = Dreiecke(aussen.Select(h => (h, h.V)));
+        var schub = new Dictionary<(MeshInstance3D, (long, long, long)), Vector3>();
+        var (durch, max) = (0, 0f);
+        for (var r = 0; r < innen.Count; r++)
+        {
+            var (m, _, h) = innen[r];
+            var nach = new Dictionary<(long, long, long), Vector3>();
+            for (var i = 0; i + 2 < h.Idx.Length; i += 3)
+            {
+                var n = (h.V[h.Idx[i + 1]] - h.V[h.Idx[i]]).Cross(h.V[h.Idx[i + 2]] - h.V[h.Idx[i]]);
+                for (var j = 0; j < 3; j++) { nach[Lage(h.V[h.Idx[i + j]])] = nach.GetValueOrDefault(Lage(h.V[h.Idx[i + j]])) + n; }
+            }
+            foreach (var v in h.Punkte)
+            {
+                if (tiefe[r][v] <= 0f) { continue; }
+                durch++;
+                var n = nach.GetValueOrDefault(Lage(h.V[v]));
+                if (n.LengthSquared() < 1e-14f) { continue; }
+                n = n.Normalized();
+                var rq = new Vector3(h.V[v].X, 0f, h.V[v].Z);
+                if (n.Dot(rq) < 0f) { n = -n; }
+                if (Erster(daRuhe, h.V[v], n, Ueber) >= Ueber) { continue; }
+                var s = Math.Min(MaxSchub, tiefe[r][v] + Luft);
+                max = Math.Max(max, tiefe[r][v]);
+                var key = (m, Lage(h.V[v]));
+                if (!schub.TryGetValue(key, out var alt) || alt.Length() < s) { schub[key] = -n * s; }
+            }
+        }
+        foreach (var m in innen.Select(x => x.M).Distinct())
+        {
+            var neu = new ArrayMesh();
+            for (var k = 0; k < m.Mesh.GetSurfaceCount(); k++)
+            {
+                var ar = m.Mesh.SurfaceGetArrays(k);
+                var p = (Vector3[])ar[(int)Mesh.ArrayType.Vertex];
+                for (var v = 0; v < p.Length; v++) { if (schub.TryGetValue((m, Lage(p[v])), out var sv)) { p[v] += sv; } }
+                ar[(int)Mesh.ArrayType.Vertex] = p;
+                var st = ar[(int)Mesh.ArrayType.Bones].VariantType == Variant.Type.Nil ? 4 : ((int[])ar[(int)Mesh.ArrayType.Bones]).Length / p.Length;
+                neu.AddSurfaceFromArrays(Mesh.PrimitiveType.Triangles, ar, null, null, FigurNetz.Format(m.Mesh, k, st));
+                neu.SurfaceSetMaterial(k, m.GetActiveMaterial(k));
+            }
+            neu.ResourceName = m.Mesh.ResourceName;
+            m.Mesh = neu;
+        }
+        return (durch, schub.Count, max);
+    }
+
+    /// <summary>Dreiecke in einem Gitter (Zelle Zelle m), damit ein Strahl nur die Dreiecke seiner Zellen prueft.</summary>
+    private sealed class Netz
+    {
+        public const float Zelle = 0.03f;
+        public readonly List<(Vector3 A, Vector3 B, Vector3 C)> D = [];
+        public readonly Dictionary<(int, int, int), List<int>> Z = [];
+        public static (int, int, int) Z3(Vector3 q) => ((int)MathF.Floor(q.X / Zelle), (int)MathF.Floor(q.Y / Zelle), (int)MathF.Floor(q.Z / Zelle));
+        public void Add(Vector3 a, Vector3 b, Vector3 c)
+        {
+            var i = D.Count;
+            D.Add((a, b, c));
+            var lo = Z3(new Vector3(MathF.Min(a.X, MathF.Min(b.X, c.X)), MathF.Min(a.Y, MathF.Min(b.Y, c.Y)), MathF.Min(a.Z, MathF.Min(b.Z, c.Z))));
+            var hi = Z3(new Vector3(MathF.Max(a.X, MathF.Max(b.X, c.X)), MathF.Max(a.Y, MathF.Max(b.Y, c.Y)), MathF.Max(a.Z, MathF.Max(b.Z, c.Z))));
+            for (var x = lo.Item1; x <= hi.Item1; x++)
+            {
+                for (var y = lo.Item2; y <= hi.Item2; y++)
+                {
+                    for (var z = lo.Item3; z <= hi.Item3; z++)
+                    {
+                        if (!Z.TryGetValue((x, y, z), out var l)) { Z[(x, y, z)] = l = []; }
+                        l.Add(i);
+                    }
+                }
+            }
+        }
+    }
+
+    private static Netz Dreiecke(IEnumerable<(FigurHaut H, Vector3[] P)> teile)
+    {
+        var l = new Netz();
+        foreach (var (h, p) in teile)
+        {
+            for (var i = 0; i + 2 < h.Idx.Length; i += 3) { l.Add(p[h.Idx[i]], p[h.Idx[i + 1]], p[h.Idx[i + 2]]); }
+        }
+        return l;
+    }
+
+    private static float Erster(Netz netz, Vector3 o, Vector3 d, float weit)
+    {
+        var best = float.MaxValue;
+        var kand = new HashSet<int>();
+        var schritte = (int)MathF.Ceiling(weit / (Netz.Zelle * 0.5f));
+        for (var s = 0; s <= schritte; s++)
+        {
+            if (netz.Z.TryGetValue(Netz.Z3(o + (d * Math.Min(weit, s * Netz.Zelle * 0.5f))), out var l)) { kand.UnionWith(l); }
+        }
+        foreach (var di in kand)
+        {
+            var (a, b, c) = netz.D[di];
+            var e1 = b - a;
+            var e2 = c - a;
+            var pv = d.Cross(e2);
+            var det = e1.Dot(pv);
+            if (MathF.Abs(det) < 1e-12f) { continue; }
+            var inv = 1f / det;
+            var tv = o - a;
+            var uu = tv.Dot(pv) * inv;
+            if (uu < 0f || uu > 1f) { continue; }
+            var qv = tv.Cross(e1);
+            var vv = d.Dot(qv) * inv;
+            if (vv < 0f || uu + vv > 1f) { continue; }
+            var t = e2.Dot(qv) * inv;
+            if (t > 0.0005f && t < best) { best = t; }
+        }
+        return best;
+    }
+}

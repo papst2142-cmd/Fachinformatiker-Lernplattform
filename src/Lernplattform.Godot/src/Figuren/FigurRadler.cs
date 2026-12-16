@@ -34,6 +34,8 @@ public static class FigurRadler
         }
         if (radler.Count == 0) { return (0, 0, 0); }
         var frei = radler.Select(r => new bool[r.H.V.Length]).ToArray();
+        // auch die Mitte jedes Dreiecks (Fund Teil 5: bluse_rock 2 Strahlen auf ein Dreieck, dessen Ecken alle bedeckt waren)
+        var dFrei = radler.Select(r => new bool[r.H.Idx.Length / 3]).ToArray();
         var richtungen = FigurOberteilPruefung.Winkel.Select(w => new Vector3(MathF.Sin(Mathf.DegToRad(w)), 0f, MathF.Cos(Mathf.DegToRad(w)))).ToArray();
         foreach (var bn in FigurOberteilPruefung.RadlerBewegungen)
         {
@@ -63,6 +65,15 @@ public static class FigurRadler
                             if (!Bedeckt(dreiecke, p[v], d)) { frei[r][v] = true; break; }
                         }
                     }
+                    for (var tri = 0; tri < dFrei[r].Length; tri++)
+                    {
+                        if (dFrei[r][tri]) { continue; }
+                        var mi = (p[h.Idx[3 * tri]] + p[h.Idx[(3 * tri) + 1]] + p[h.Idx[(3 * tri) + 2]]) / 3f;
+                        foreach (var d in richtungen)
+                        {
+                            if (!Bedeckt(dreiecke, mi, d)) { dFrei[r][tri] = true; break; }
+                        }
+                    }
                 }
             }
         }
@@ -84,8 +95,28 @@ public static class FigurRadler
                     var behalten = new List<int>();
                     for (var i = 0; i + 2 < idx.Length; i += 3)
                     {
-                        if (frei[ri][idx[i]] || frei[ri][idx[i + 1]] || frei[ri][idx[i + 2]]) { weg++; continue; }
+                        if (frei[ri][idx[i]] || frei[ri][idx[i + 1]] || frei[ri][idx[i + 2]] || dFrei[ri][i / 3]) { weg++; continue; }
                         behalten.AddRange([idx[i], idx[i + 1], idx[i + 2]]);
+                    }
+                    // Fund Teilpruefung Teil 5 (Durchblick frau kleid 4 Loecher): wo mitten in der bedeckten Radlerhose einzelne Ecken frei
+                    // waren, blieb ein kleines Loch. Solche neuen Loecher wachsen (Dreiecke an ihrem Rand kommen mit weg), bis keins mehr da
+                    // ist; zurueck kommt nichts (das waere wieder sichtbar).
+                    var pv = (Vector3[])ar[(int)Mesh.ArrayType.Vertex];
+                    string Zeichen(int[] l) => string.Join(";", l.Select(q => $"{Math.Round(pv[q].X * 5000)},{Math.Round(pv[q].Y * 5000)},{Math.Round(pv[q].Z * 5000)}").Order());
+                    var vorher = FigurNetz.Loecher(pv, idx).Select(Zeichen).ToHashSet();
+                    for (var runde = 0; runde < 20; runde++)
+                    {
+                        var neuL = FigurNetz.Loecher(pv, [.. behalten]).Where(l => !vorher.Contains(Zeichen(l))).ToList();
+                        if (neuL.Count == 0) { break; }
+                        var rand = neuL.SelectMany(l => l.Select(q => (Math.Round(pv[q].X * 5000), Math.Round(pv[q].Y * 5000), Math.Round(pv[q].Z * 5000)))).ToHashSet();
+                        bool AmRand(int q) => rand.Contains((Math.Round(pv[q].X * 5000), Math.Round(pv[q].Y * 5000), Math.Round(pv[q].Z * 5000)));
+                        var b2 = new List<int>();
+                        for (var i = 0; i + 2 < behalten.Count; i += 3)
+                        {
+                            if (AmRand(behalten[i]) || AmRand(behalten[i + 1]) || AmRand(behalten[i + 2])) { weg++; continue; }
+                            b2.AddRange([behalten[i], behalten[i + 1], behalten[i + 2]]);
+                        }
+                        behalten = b2;
                     }
                     ar[(int)Mesh.ArrayType.Index] = behalten.ToArray();
                     if (behalten.Count == 0) { continue; }
@@ -98,6 +129,57 @@ public static class FigurRadler
             m.Mesh = neu;
         }
         return (ecken, freiN, weg);
+    }
+
+    /// <summary>Nach dem Glaetten der Saeume (Ecken ruecken zusammen und verschweissen): kleine Loecher der Radlerhose, die es in
+    /// <paramref name="vorher"/> (Radler-Netz vor dem Schnitt) nicht gab, wachsen weiter, bis keins mehr da ist. Rueckgabe Dreiecke weg.</summary>
+    public static int LoecherWachsen(List<MeshInstance3D> outfit, Dictionary<MeshInstance3D, Mesh> vorher)
+    {
+        var weg = 0;
+        foreach (var m in outfit.Where(vorher.ContainsKey))
+        {
+            var neu = new ArrayMesh();
+            var geaendert = false;
+            for (var k = 0; k < m.Mesh.GetSurfaceCount(); k++)
+            {
+                var ar = m.Mesh.SurfaceGetArrays(k);
+                if (FigurBau.IstRadler(m.GetActiveMaterial(k)?.ResourceName ?? ""))
+                {
+                    var pv = (Vector3[])ar[(int)Mesh.ArrayType.Vertex];
+                    string Zeichen(Vector3[] pp, int[] l) => string.Join(";", l.Select(q => $"{Math.Round(pp[q].X * 1000)},{Math.Round(pp[q].Y * 1000)},{Math.Round(pp[q].Z * 1000)}").Order());
+                    var alt = new HashSet<string>();
+                    var vm = vorher[m];
+                    for (var j = 0; j < vm.GetSurfaceCount(); j++)
+                    {
+                        var a0 = vm.SurfaceGetArrays(j);
+                        var p0 = (Vector3[])a0[(int)Mesh.ArrayType.Vertex];
+                        foreach (var l in FigurNetz.Loecher(p0, (int[])a0[(int)Mesh.ArrayType.Index])) { alt.Add(Zeichen(p0, l)); }
+                    }
+                    var behalten = ((int[])ar[(int)Mesh.ArrayType.Index]).ToList();
+                    for (var runde = 0; runde < 20; runde++)
+                    {
+                        var neuL = FigurNetz.Loecher(pv, [.. behalten]).Where(l => !alt.Contains(Zeichen(pv, l))).ToList();
+                        if (neuL.Count == 0) { break; }
+                        var rand = neuL.SelectMany(l => l.Select(q => (Math.Round(pv[q].X * 5000), Math.Round(pv[q].Y * 5000), Math.Round(pv[q].Z * 5000)))).ToHashSet();
+                        bool AmRand(int q) => rand.Contains((Math.Round(pv[q].X * 5000), Math.Round(pv[q].Y * 5000), Math.Round(pv[q].Z * 5000)));
+                        var b2 = new List<int>();
+                        for (var i = 0; i + 2 < behalten.Count; i += 3)
+                        {
+                            if (AmRand(behalten[i]) || AmRand(behalten[i + 1]) || AmRand(behalten[i + 2])) { weg++; geaendert = true; continue; }
+                            b2.AddRange([behalten[i], behalten[i + 1], behalten[i + 2]]);
+                        }
+                        behalten = b2;
+                    }
+                    ar[(int)Mesh.ArrayType.Index] = behalten.ToArray();
+                    if (behalten.Count == 0) { geaendert = true; continue; }
+                }
+                var st = ar[(int)Mesh.ArrayType.Bones].VariantType == Variant.Type.Nil ? 4 : ((int[])ar[(int)Mesh.ArrayType.Bones]).Length / ((Vector3[])ar[(int)Mesh.ArrayType.Vertex]).Length;
+                neu.AddSurfaceFromArrays(Mesh.PrimitiveType.Triangles, ar, null, null, FigurNetz.Format(m.Mesh, k, st));
+                neu.SurfaceSetMaterial(neu.GetSurfaceCount() - 1, m.GetActiveMaterial(k));
+            }
+            if (geaendert) { neu.ResourceName = m.Mesh.ResourceName; m.Mesh = neu; }
+        }
+        return weg;
     }
 
     private static bool Bedeckt(List<(Vector3 A, Vector3 B, Vector3 C, Aabb Box)> dreiecke, Vector3 o, Vector3 d)
