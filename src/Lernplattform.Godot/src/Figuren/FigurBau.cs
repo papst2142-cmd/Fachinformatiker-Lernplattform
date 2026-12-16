@@ -250,8 +250,8 @@ public sealed class FigurBau
                 if (outfit.Any(x => Enumerable.Range(0, x.Mesh.GetSurfaceCount()).Any(q => FigurOberteilPruefung.IstKrawatte(x.GetActiveMaterial(q)?.ResourceName ?? ""))))
                 {
                     // A 1.65.0 Teil 6: Krawatte unter dem Sakko weg (FigurKrawatte)
-                    var (ka, kw) = FigurKrawatte.Schneiden(outfit);
-                    Melde($"  krawatte verdeckt {k} {kleidung}: dreiecke {ka}, weg {kw}");
+                    var (ka, kw, kg) = FigurKrawatte.Schneiden(outfit);
+                    Melde($"  krawatte verdeckt {k} {kleidung}: dreiecke {ka}, weg {kw}, lagen hinter das sakko {kg}");
                     NahtMelden(naht, outfit, k, kleidung, "krawatte");
                 }
                 if (kleidung is "bluse_rock" or "kleid")
@@ -278,6 +278,10 @@ public sealed class FigurBau
                 // (Saum-Zacken bis 17 mm); er wird wie jeder Saum geglaettet
                 SaumGlaetten(outfit, kleidung, randVorher);
                 NahtMelden(naht, outfit, k, kleidung, "saum-2");
+                // A 1.65.0 Teil 6 (Fund volle Pruefung z2: "Durchblick mann alltag", Loch im Hosenbund 8 Ecken an der Huefte): nach
+                // Schnitt, Schub und Glaetten neu entstandene kleine Loecher wie in der Quelle schliessen
+                LoecherSchliessen(outfit, haut, kleidung);
+                NahtMelden(naht, outfit, k, kleidung, "loecher-2");
                 if (radlerVorher is not null)
                 {
                     Melde($"  radler loecher nach saum-2 {k} {kleidung}: dreiecke weg {FigurRadler.LoecherWachsen(outfit, radlerVorher)}");

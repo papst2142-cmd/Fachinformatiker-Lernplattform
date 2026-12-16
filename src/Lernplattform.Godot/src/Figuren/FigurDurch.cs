@@ -26,6 +26,41 @@ public static class FigurDurch
 
     public static readonly int GlattRunden = int.TryParse(System.Environment.GetEnvironmentVariable("B2VDURCHGLATT"), out var gr) ? gr : 4;
 
+    public const int RandRunden = 6;
+
+    /// <summary>Je Rand-Lage (Kante an nur einem Dreieck, ueber alle Teilflaechen) die Nachbarlagen am Rand.</summary>
+    public static Dictionary<(long, long, long), List<(long, long, long)>> RandNachbarn(Mesh mesh)
+    {
+        var kanten = new Dictionary<((long, long, long), (long, long, long)), int>();
+        for (var k = 0; k < mesh.GetSurfaceCount(); k++)
+        {
+            var ar = mesh.SurfaceGetArrays(k);
+            var p = (Vector3[])ar[(int)Mesh.ArrayType.Vertex];
+            var idx = (int[])ar[(int)Mesh.ArrayType.Index];
+            for (var i = 0; i + 2 < idx.Length; i += 3)
+            {
+                for (var j = 0; j < 3; j++)
+                {
+                    var a = Lage(p[idx[i + j]]);
+                    var b = Lage(p[idx[i + ((j + 1) % 3)]]);
+                    if (a == b) { continue; }
+                    var key = a.CompareTo(b) < 0 ? (a, b) : (b, a);
+                    kanten[key] = kanten.GetValueOrDefault(key) + 1;
+                }
+            }
+        }
+        var r = new Dictionary<(long, long, long), List<(long, long, long)>>();
+        foreach (var ((a, b), n) in kanten.OrderBy(x => x.Key))
+        {
+            if (n != 1) { continue; }
+            if (!r.TryGetValue(a, out var la)) { r[a] = la = []; }
+            if (!r.TryGetValue(b, out var lb)) { r[b] = lb = []; }
+            la.Add(b);
+            lb.Add(a);
+        }
+        return r;
+    }
+
     /// <summary>Nachbarlagen je Lage eines Teils (ueber alle Teilflaechen).</summary>
     public static Dictionary<(long, long, long), HashSet<(long, long, long)>> Nachbarn(Mesh mesh)
     {
@@ -175,6 +210,25 @@ public static class FigurDurch
                 if (Erster(krawatte.Contains(h) ? daRuheOhneKrawatte : daRuhe, h.V[v], n, Ueber) >= Ueber) { continue; }
                 var key = (m, Lage(h.V[v]));
                 if (!schub.TryGetValue(key, out var alt) || alt.Length() < s) { schub[key] = -n * s; }
+            }
+        }
+        // Rand (Bund, Saum): Schub entlang der Randschleife mitteln (RandRunden mal eigener Wert und Mittel der beiden Nachbarn am Rand),
+        // sonst bleibt eine einzelne verschobene Rand-Ecke als Zacke (Fund Teilpruefung 16.12.: Jeans-Bund Frau Alltag schon in Ruhe 5,9 mm)
+        foreach (var m in innen.Select(x => x.M).Distinct())
+        {
+            var rand = RandNachbarn(m.Mesh);
+            for (var rr = 0; rr < RandRunden; rr++)
+            {
+                var neu = new Dictionary<(long, long, long), Vector3>();
+                foreach (var (l, nb) in rand.OrderBy(x => x.Key))
+                {
+                    var eigen = schub.GetValueOrDefault((m, l));
+                    var mittel = nb.Aggregate(Vector3.Zero, (a, q) => a + schub.GetValueOrDefault((m, q))) / Math.Max(1, nb.Count);
+                    var w = (eigen + mittel) / 2f;
+                    if (w.LengthSquared() > 1e-12f) { neu[l] = w; }
+                }
+                foreach (var l in rand.Keys) { schub.Remove((m, l)); }
+                foreach (var (l, w) in neu) { schub[(m, l)] = w; }
             }
         }
         foreach (var m in innen.Select(x => x.M).Distinct())
