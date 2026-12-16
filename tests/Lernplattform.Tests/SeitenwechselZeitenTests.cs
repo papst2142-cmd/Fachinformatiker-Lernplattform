@@ -23,6 +23,16 @@ public class SeitenwechselZeitenTests
     }
 
     [Fact]
+    public void Teile_MitGcPause_NenntDiePause()
+    {
+        // Weisung L-60: die Zeit, in der die Speicherbereinigung alle Faeden anhielt, steht mit Namen in der Zeile;
+        // Gegenprobe: ohne Angabe (-1, aeltere Messung) fehlt sie wie bisher
+        var t = SeitenwechselZeiten.Teile(W("notebook", true, 120) with { GcPause = 12.4 });
+        Assert.EndsWith("; GC 1/0/0, 2048 KB, Pause 12 ms", t);
+        Assert.DoesNotContain("Pause", SeitenwechselZeiten.Teile(W("notebook", true, 120)));
+    }
+
+    [Fact]
     public void JeSeite_ErstesOeffnenUndLangsamsterGebauterWechsel()
     {
         var z = new SeitenwechselZeiten();

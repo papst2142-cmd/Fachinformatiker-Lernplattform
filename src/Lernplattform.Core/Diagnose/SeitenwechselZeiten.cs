@@ -25,7 +25,7 @@ public sealed class SeitenwechselZeiten
     /// danach (null = keins gemeldet), <see cref="Bild"/> = erstes Bild mit der neuen Seite.
     /// </summary>
     public sealed record Wechsel(double Zeit, string Von, string Nach, bool Erstes, double Bauen, double Ersetzen, double Aufrufe,
-        double Zeige, double? Layout, double Bild, int Gc0, int Gc1, int Gc2, long Bytes, string AlteSeite = "");
+        double Zeige, double? Layout, double Bild, int Gc0, int Gc1, int Gc2, long Bytes, string AlteSeite = "", double GcPause = -1);
 
     private readonly List<Wechsel> _letzte = [];
     private readonly Dictionary<string, (Wechsel? Erstes, Wechsel? Langsamster, int Anzahl, double Summe)> _jeSeite =
@@ -77,7 +77,7 @@ public sealed class SeitenwechselZeiten
         var bisBild = w.Bild - (w.Layout is { } l2 && l2 >= w.Zeige ? l2 : w.Zeige);
         var alt = w.AlteSeite.Length > 0 ? " (alte Seite " + w.AlteSeite + ")" : "";
         return string.Create(CultureInfo.InvariantCulture,
-            $"Bauen {Ms(w.Bauen)} + Ersetzen {Ms(w.Ersetzen - w.Bauen)}{alt} + Aufrufe {Ms(w.Aufrufe - w.Ersetzen)} + Rest {Ms(rest)}{layout} + bis Bild {Ms(bisBild)}; GC {w.Gc0}/{w.Gc1}/{w.Gc2}, {w.Bytes / 1024} KB");
+            $"Bauen {Ms(w.Bauen)} + Ersetzen {Ms(w.Ersetzen - w.Bauen)}{alt} + Aufrufe {Ms(w.Aufrufe - w.Ersetzen)} + Rest {Ms(rest)}{layout} + bis Bild {Ms(bisBild)}; GC {w.Gc0}/{w.Gc1}/{w.Gc2}, {w.Bytes / 1024} KB{(w.GcPause >= 0 ? ", Pause " + Ms(w.GcPause) + " ms" : "")}");
     }
 
     /// <summary>Eine Zeile je Zielseite: erstes Oeffnen und langsamster Wechsel zur schon gebauten Seite (Start-Test).</summary>
