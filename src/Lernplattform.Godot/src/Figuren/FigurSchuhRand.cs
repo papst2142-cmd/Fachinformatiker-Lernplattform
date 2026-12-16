@@ -193,6 +193,23 @@ public static class FigurSchuhRand
         var sw = (float[])arrays[so][(int)Mesh.ArrayType.Weights];
         var sst = sb.Length / flaechen[so].P.Length;
         var sohle = flaechen[so].Idx.Distinct().ToArray();
+        // je Lage (alle Ecken gleicher Lage in allen Teilflaechen ausser der Sohle bekommen dieselben Gewichte: keine Naht reisst)
+        static (long, long, long) Lage(Vector3 q) => ((long)Math.Round(q.X * 1e5), (long)Math.Round(q.Y * 1e5), (long)Math.Round(q.Z * 1e5));
+        var ziel = new Dictionary<(long, long, long), int>();
+        foreach (var (k, v) in band)
+        {
+            var p = flaechen[k].P[v];
+            var links = flaechen[k].Links[v];
+            var best = -1;
+            var bd = float.MaxValue;
+            foreach (var q in sohle)
+            {
+                if (flaechen[so].Links[q] != links) { continue; }
+                var d = flaechen[so].P[q].DistanceSquaredTo(p);
+                if (d < bd) { (bd, best) = (d, q); }
+            }
+            if (best >= 0) { ziel.TryAdd(Lage(p), best); }
+        }
         var zahl = 0;
         var neu = new ArrayMesh();
         for (var k = 0; k < arrays.Count; k++)
@@ -203,19 +220,9 @@ public static class FigurSchuhRand
             {
                 var bo = (int[])ar[(int)Mesh.ArrayType.Bones];
                 var we = (float[])ar[(int)Mesh.ArrayType.Weights];
-                foreach (var (kk, v) in band.Where(x => x.K == k))
+                for (var v = 0; v < flaechen[k].P.Length; v++)
                 {
-                    var p = flaechen[k].P[v];
-                    var links = flaechen[k].Links[v];
-                    var best = -1;
-                    var bd = float.MaxValue;
-                    foreach (var q in sohle)
-                    {
-                        if (flaechen[so].Links[q] != links) { continue; }
-                        var d = flaechen[so].P[q].DistanceSquaredTo(p);
-                        if (d < bd) { (bd, best) = (d, q); }
-                    }
-                    if (best < 0) { continue; }
+                    if (!ziel.TryGetValue(Lage(flaechen[k].P[v]), out var best)) { continue; }
                     for (var j = 0; j < st; j++)
                     {
                         bo[(v * st) + j] = j < sst ? sb[(best * sst) + j] : 0;
