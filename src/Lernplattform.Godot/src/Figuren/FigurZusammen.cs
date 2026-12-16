@@ -219,7 +219,8 @@ public static class FigurZusammen
         Setzen(Weiss, weiss);
         for (var i = 0; i < bilder.Count; i++)
         {
-            var b = bilder[i].GetImage();
+            // Kopie: ohne Grafikchip (--headless) gibt GetImage das gespeicherte Bild selbst zurueck, Aendern veraenderte die Textur (A 1.65.0)
+            var b = (Image)bilder[i].GetImage().Duplicate();
             if (b.IsCompressed()) { b.Decompress(); }
             if (b.HasMipmaps()) { b.ClearMipmaps(); }
             b.Convert(Image.Format.Rgba8);

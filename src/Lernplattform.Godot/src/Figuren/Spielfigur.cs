@@ -687,23 +687,64 @@ public sealed class Spielfigur
         var vorwahl = Outfits.Finden(_m.Koerper, modell) is { } om ? Outfits.VorwahlFarben(om) : new PyObjekt();
         string? Gruppe(string g) => farben[g] as string ?? vorwahl[g] as string;
         if (modell == "alltag" && farben["oberteil"] is string eigen) { oberteil = eigen; }
-        var neu = new Dictionary<Material, Material>();
+        var neu = new Dictionary<(Material, Mesh?, int), Material>();
         foreach (var mi in _m.Haut.Concat(_m.Kleidung).Concat(_m.Haar))
         {
             for (var k = 0; k < mi.Mesh.GetSurfaceCount(); k++)
             {
                 if (mi.Mesh.SurfaceGetMaterial(k) is not StandardMaterial3D mat) { continue; }
-                if (!neu.TryGetValue(mat, out var ersatz))
+                // A 1.65.0 (P12-940 Punkt 4): Haar je Flaeche eingefaerbt (Haar, Bart und Brauen liegen auf verschiedenen Stellen der
+                // gemeinsamen Haar-Textur, die verschieden hell sind)
+                var haarFlaeche = IstHaar(mat.ResourceName) && mat.AlbedoTexture is not null;
+                var schluessel = (mat, haarFlaeche ? mi.Mesh : null, haarFlaeche ? k : -1);
+                if (!neu.TryGetValue(schluessel, out var ersatz))
                 {
                     // eingefaerbt, dann mit dem Licht der Stadt (FigurLicht): ein Standardmaterial bliebe im Spiel schwarz
-                    var licht = FigurLicht.Aus(KwErsatz(mat, _m.Koerper, modell, Gruppe) ?? Ersatz(mat, oberteil, haut, haar) ?? mat);
+                    Vector3? bezug = haarFlaeche ? FigurHautTon.UvMedian(mat.AlbedoTexture!, mi.Mesh, k) : null;
+                    var licht = FigurLicht.Aus(KwErsatz(mat, _m.Koerper, modell, Gruppe) ?? Ersatz(mat, oberteil, haut, haar, bezug) ?? mat);
+                    if (IstHaut(mat.ResourceName) && mat.AlbedoTexture is { } ht) { licht.SetMeta(Bezug, HautBezug(_m.Koerper, ht)); }
+                    if (bezug is { } b) { licht.SetMeta(Bezug, b); }
                     Materialien.Add(licht);
                     ersatz = licht;
-                    neu[mat] = ersatz;
+                    neu[schluessel] = ersatz;
                 }
                 mi.SetSurfaceOverrideMaterial(k, ersatz);
             }
         }
+    }
+
+    /// <summary>
+    /// Name der Meta-Angabe am Material von Haut und Haar: die Farbe der Textur, auf die sich der Faktor der gewaehlten Farbe bezieht
+    /// (<see cref="FigurHautTon.UvMedian"/>); die Farbpruefungen rechnen damit statt mit dem Mittel der ganzen Textur.
+    /// </summary>
+    public static readonly StringName Bezug = "bezug";
+
+    private static bool IstHaut(string name) => name.Contains("Superhero", StringComparison.Ordinal);
+
+    private static bool IstHaar(string name) => name.Contains("Hair", StringComparison.Ordinal);
+
+    private static readonly Dictionary<ulong, Vector3> HautBezugJe = [];
+
+    /// <summary>
+    /// A 1.65.0 (Weisung P12-932 Fix B): Bezug der Haut = Median der Haut-Bildpunkte (UV-Dreiecke des ganzen Koerpers, Alltag), nicht
+    /// das Mittel der ganzen Textur (mit Lippen, Brauen, dunklen Raendern und leeren Stellen: Mann #9F6D4E statt Haut #AA7451, Faktor
+    /// rund 7 % zu gross). Je Textur einmal gerechnet; gleich fuer jedes Outfit, damit die Haut beim Umziehen gleich bleibt.
+    /// </summary>
+    public static Vector3 HautBezug(string koerper, Texture2D tex)
+    {
+        lock (HautBezugJe)
+        {
+            if (HautBezugJe.TryGetValue(tex.GetRid().Id, out var b)) { return b; }
+        }
+        var m = FigurModell.Bauen(koerper, "alltag", "kurz", false, false);
+        try
+        {
+            var netz = m.HautNetz ?? throw new InvalidOperationException("Haut-Netz fehlt: " + koerper);
+            var wert = FigurHautTon.UvMedian(tex, netz.Mesh, 0);
+            lock (HautBezugJe) { HautBezugJe[tex.GetRid().Id] = wert; }
+            return wert;
+        }
+        finally { m.Wurzel.Free(); }
     }
 
     /// <summary>
@@ -775,22 +816,27 @@ public sealed class Spielfigur
         return m;
     }
 
-    private static StandardMaterial3D? Ersatz(StandardMaterial3D mat, string oberteil, string haut, string haar)
+    private static StandardMaterial3D? Ersatz(StandardMaterial3D mat, string oberteil, string haut, string haar, Vector3? haarBezug = null)
     {
         var name = mat.ResourceName;
-        if (name.Contains("Superhero", StringComparison.Ordinal))
+        if (IstHaut(name))
         {
             var m = (StandardMaterial3D)mat.Duplicate();
-            // Mittel genau der Textur dieses Materials (je Koerper eigene Haut-Textur)
-            var f = HautFaktor(Hex(haut), mat.AlbedoTexture is { } hautTex ? FigurFarbPruefung.Mittel(hautTex) : HautMittel(name.Contains("Female", StringComparison.Ordinal) ? "frau" : "mann"));
+            // A 1.65.0 (P12-932 Fix B): Bezug = Median der Haut-Bildpunkte dieser Textur (je Koerper eigene Haut-Textur)
+            var koerper = name.Contains("Female", StringComparison.Ordinal) ? "frau" : "mann";
+            var f = HautFaktor(Hex(haut), mat.AlbedoTexture is { } hautTex ? HautBezug(koerper, hautTex) : HautMittel(koerper));
             m.AlbedoColor = new Color(f.X, f.Y, f.Z);
             return m;
         }
-        if (name.Contains("Hair", StringComparison.Ordinal))
+        if (IstHaar(name))
         {
             var z = Hex(haar);
             var m = (StandardMaterial3D)mat.Duplicate();
-            m.AlbedoColor = new Color(Math.Min(2f, z.R / HaarMittel), Math.Min(2f, z.G / HaarMittel), Math.Min(2f, z.B / HaarMittel));
+            // A 1.65.0 (Weisung P12-940 Punkt 4: Frauenhaar bis 30/255 zu hell, Maennerhaar zu dunkel): Bezug = Median der Bildpunkte,
+            // die diese Flaeche der Haar-Textur wirklich benutzt (Frau-Haar liegt auf einer hellen, Mann-Haar auf einer dunklen Stelle
+            // der gemeinsamen Textur; bis A 1.64.0 fest das Mittel der ganzen Textur 141/255)
+            var b = haarBezug ?? new Vector3(HaarMittel, HaarMittel, HaarMittel);
+            m.AlbedoColor = new Color(Math.Min(HautHoechst, z.R / b.X), Math.Min(HautHoechst, z.G / b.Y), Math.Min(HautHoechst, z.B / b.Z));
             return m;
         }
         if (IstAlltagOberteil(name) && mat.AlbedoTexture is { } tex)
@@ -819,7 +865,8 @@ public sealed class Spielfigur
     {
         var pfad = tex.ResourcePath;
         if (Grau.TryGetValue(pfad, out var fertig)) { return fertig; }
-        var bild = tex.GetImage();
+        // Kopie: ohne Grafikchip (--headless) gibt GetImage das gespeicherte Bild selbst zurueck, Aendern veraenderte die Textur (A 1.65.0)
+        var bild = (Image)tex.GetImage().Duplicate();
         if (bild.IsCompressed()) { bild.Decompress(); }
         bild.Convert(Image.Format.Rgba8);
         // nur die oberste Stufe (sonst passt die Datenlaenge nicht zu Breite mal Hoehe und die Textur bleibt leer)

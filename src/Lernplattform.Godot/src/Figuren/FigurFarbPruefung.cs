@@ -44,7 +44,8 @@ public static class FigurFarbPruefung
     {
         var id = tex.GetRid().Id;
         if (MittelCache.TryGetValue(id, out var m)) { return m; }
-        var bild = tex.GetImage();
+        // Kopie: ohne Grafikchip (--headless) gibt GetImage das gespeicherte Bild selbst zurueck, Aendern veraenderte die Textur (A 1.65.0)
+        var bild = (Image)tex.GetImage().Duplicate();
         if (bild.IsCompressed()) { bild.Decompress(); }
         var (w, h) = (bild.GetWidth(), bild.GetHeight());
         var schritt = Math.Max(1, Math.Min(w, h) / 256);
@@ -62,6 +63,13 @@ public static class FigurFarbPruefung
         MittelCache[id] = m;
         return m;
     }
+
+    /// <summary>
+    /// Farbe der Textur, auf die sich die Farbe des Materials bezieht: bei Haut und Haar der Bezug aus dem Einfaerben (Median der
+    /// benutzten Bildpunkte, <see cref="Spielfigur.Bezug"/>, A 1.65.0), sonst das Mittel der Textur.
+    /// </summary>
+    public static Vector3 TexturBezug(Material mat, Texture2D tex) =>
+        mat.HasMeta(Spielfigur.Bezug) ? mat.GetMeta(Spielfigur.Bezug).AsVector3() : Mittel(tex);
 
     /// <summary>Ergebnis je Material: gezeigte Farbe, Sollfarbe.</summary>
     public readonly record struct Stelle(string Koerper, string Modell, string Farbe, string Material, Vector3 Ist, Vector3 IstAlt, Vector3 Soll);
@@ -94,9 +102,9 @@ public static class FigurFarbPruefung
                             var farbe = new Vector3(f.X, f.Y, f.Z);
                             if (mat.GetShaderParameter("uMitBild").AsSingle() > 0.5f && mat.GetShaderParameter("uBild").As<Texture2D>() is { } tex)
                             {
-                                farbe *= Mittel(tex);
+                                farbe *= TexturBezug(mat, tex);
                             }
-                            var ist = farbe * FigurLicht.Faktor(VornLicht, hell);
+                            var ist = FigurLicht.Kappen(farbe * FigurLicht.Faktor(VornLicht, hell));
                             var istAlt = farbe * FigurLicht.FaktorAlt(VornLicht, hell);
                             liste.Add(new Stelle(k, om.Id, hex, mat.ResourceName, ist, istAlt, soll));
                         }
@@ -152,10 +160,10 @@ public static class FigurFarbPruefung
                     var farbe = new Vector3(f.X, f.Y, f.Z);
                     if (mat.GetShaderParameter("uMitBild").AsSingle() > 0.5f && mat.GetShaderParameter("uBild").As<Texture2D>() is { } tex)
                     {
-                        farbe *= Mittel(tex);
+                        farbe *= TexturBezug(mat, tex);
                     }
                     var soll = new Vector3(wahl.R, wahl.G, wahl.B);
-                    liste.Add(new Stelle(k, art, sollHex, name, farbe * FigurLicht.Faktor(VornLicht, hell), farbe * FigurLicht.FaktorAlt(VornLicht, hell), soll));
+                    liste.Add(new Stelle(k, art, sollHex, name, FigurLicht.Kappen(farbe * FigurLicht.Faktor(VornLicht, hell)), farbe * FigurLicht.FaktorAlt(VornLicht, hell), soll));
                 }
             }
             finally { sf.Knoten.Free(); }
