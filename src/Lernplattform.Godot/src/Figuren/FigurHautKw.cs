@@ -10,6 +10,7 @@
 //  b) INSEL: freie Haut-Inseln am Rumpf unter 400 Ecken und an den Beinen unter 20 Ecken gelten als bedeckt
 //  d) HAUTRAND: bedeckte Haut naeher als 6 cm an freier Haut bleibt (Hals 1,5 cm, Oberschenkel bei Rock/Kleid 18 cm) und wird
 //     bis 6 mm nach innen gezogen
+//  e) UNTERARM (A 1.65.0, P12-940 Punkt 1): bedeckter Unterarm bleibt ganz (bis zum Ellbogen) und wird RandZug nach innen gezogen
 // Ein Dreieck bleibt nur, wenn alle drei Ecken bleiben (wie der Haut-Schnitt der anderen Kleidung).
 using System;
 using System.Collections.Generic;
@@ -72,9 +73,12 @@ public static class FigurHautKw
         public bool Trifft(Vector3 p, Vector3 r, float len) => Treffer(p, r, len) >= 0;
 
         /// <summary>Naechster Treffer des Strahls p + t*r (0 &lt;= t &lt;= len), beide Seiten der Dreiecke, sonst -1.</summary>
-        public int Treffer(Vector3 p, Vector3 r, float len)
+        public int Treffer(Vector3 p, Vector3 r, float len) => Treffer(p, r, len, out _);
+
+        /// <summary>Wie <see cref="Treffer(Vector3, Vector3, float)"/>, dazu der Abstand zum Treffer (A 1.65.0, Unterarm im Aermel fuellen).</summary>
+        public int Treffer(Vector3 p, Vector3 r, float len, out float bestT)
         {
-            var bestT = float.PositiveInfinity;
+            bestT = float.PositiveInfinity;
             var best = -1;
             var e = p + (r * len);
             var lo = p.Min(e);
@@ -258,6 +262,16 @@ public static class FigurHautKw
                 }
             }
             bedeckt = neuB;
+            // A 1.65.0 (Weisung P12-940 Punkt 1, Pruefszene "Aermel hohl"): der Unterarm bleibt unter dem Aermel ganz (bis zum
+            // Ellbogen) und wird wie der Hautrand RandZug nach innen gezogen. Bis dahin blieb nur der Rand bis HautRand (6 cm) hinter der
+            // Hand; beim Joggen sah man hinter der Hand in einen leeren Aermel
+            for (var v = 0; v < n; v++)
+            {
+                if (!bedeckt[v] || !bn[v].StartsWith("lowerarm", StringComparison.Ordinal)) { continue; }
+                bedeckt[v] = false;
+                zug[v] = RandZug;
+                d++;
+            }
             // Verschieben (Normalen bleiben): Einzug unter dem Rock, dann Randzug
             var vneu = (Vector3[])vv.Clone();
             foreach (var (v, f) in einz) { vneu[v] -= nn[v].Normalized() * Einzug * f; }

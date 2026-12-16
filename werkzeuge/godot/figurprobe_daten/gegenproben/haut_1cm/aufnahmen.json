@@ -1,0 +1,1740 @@
+{
+ "format": 1,
+ "renderer": "mobile vulkan",
+ "stufe": "mittel",
+ "fertig": true,
+ "aufnahmen": [
+  {
+   "name": "loch_frau_alltag_stehen_1.00_b000",
+   "aufnahme": "loch_frau_alltag_stehen_1.00",
+   "zweck": "loch",
+   "blick": 0,
+   "tun": "stehen",
+   "zeit": 1.0,
+   "rahmen": "ganz",
+   "groesse": 0.0,
+   "koerper": "frau",
+   "kleidung": "alltag",
+   "aussehen": {
+    "haut": "mittel",
+    "frisur": "lang",
+    "haarfarbe": "braun",
+    "oberteil": "cyan",
+    "extra": "keins",
+    "kreis": "pink",
+    "koerper": "frau"
+   },
+   "haut": "#D9A47E",
+   "haar": "#6B4226",
+   "oberteil": "#22D3EE",
+   "sichtbar_soll": [
+    "hand",
+    "unterarm"
+   ],
+   "klassen": [
+    {
+     "farbe": [
+      128,
+      0,
+      0
+     ],
+     "art": "innen",
+     "netz": "Innenseite",
+     "flaeche": 0,
+     "material": "",
+     "gruppe": "",
+     "teil": "",
+     "soll": null
+    },
+    {
+     "farbe": [
+      255,
+      0,
+      0
+     ],
+     "art": "haut",
+     "netz": "Eyebrows",
+     "flaeche": 0,
+     "material": "frau_MI_Hair_2",
+     "gruppe": "",
+     "teil": "",
+     "soll": null
+    },
+    {
+     "farbe": [
+      64,
+      0,
+      0
+     ],
+     "art": "haut",
+     "netz": "Eyebrows",
+     "flaeche": 1,
+     "material": "frau_MI_Wimpern_2",
+     "gruppe": "",
+     "teil": "",
+     "soll": null
+    },
+    {
+     "farbe": [
+      191,
+      0,
+      0
+     ],
+     "art": "haut",
+     "netz": "Eyes",
+     "flaeche": 0,
+     "material": "frau_MI_Eyes",
+     "gruppe": "",
+     "teil": "",
+     "soll": null
+    },
+    {
+     "farbe": [
+      0,
+      191,
+      0
+     ],
+     "art": "haut",
+     "netz": "Haut_kleid",
+     "flaeche": 0,
+     "material": "frau_MI_Superhero_Female",
+     "gruppe": "fuss",
+     "teil": "bein_l",
+     "soll": null
+    },
+    {
+     "farbe": [
+      128,
+      191,
+      0
+     ],
+     "art": "haut",
+     "netz": "Haut_kleid",
+     "flaeche": 0,
+     "material": "frau_MI_Superhero_Female",
+     "gruppe": "wade",
+     "teil": "bein_l",
+     "soll": null
+    },
+    {
+     "farbe": [
+      255,
+      191,
+      0
+     ],
+     "art": "haut",
+     "netz": "Haut_kleid",
+     "flaeche": 0,
+     "material": "frau_MI_Superhero_Female",
+     "gruppe": "oberschenkel",
+     "teil": "bein_l",
+     "soll": null
+    },
+    {
+     "farbe": [
+      64,
+      191,
+      0
+     ],
+     "art": "haut",
+     "netz": "Haut_kleid",
+     "flaeche": 0,
+     "material": "frau_MI_Superhero_Female",
+     "gruppe": "fuss",
+     "teil": "bein_r",
+     "soll": null
+    },
+    {
+     "farbe": [
+      191,
+      191,
+      0
+     ],
+     "art": "haut",
+     "netz": "Haut_kleid",
+     "flaeche": 0,
+     "material": "frau_MI_Superhero_Female",
+     "gruppe": "wade",
+     "teil": "bein_r",
+     "soll": null
+    },
+    {
+     "farbe": [
+      0,
+      64,
+      0
+     ],
+     "art": "haut",
+     "netz": "Haut_kleid",
+     "flaeche": 0,
+     "material": "frau_MI_Superhero_Female",
+     "gruppe": "oberschenkel",
+     "teil": "bein_r",
+     "soll": null
+    },
+    {
+     "farbe": [
+      128,
+      64,
+      0
+     ],
+     "art": "haut",
+     "netz": "Haut_kleid",
+     "flaeche": 0,
+     "material": "frau_MI_Superhero_Female",
+     "gruppe": "rumpf",
+     "teil": "rumpf",
+     "soll": null
+    },
+    {
+     "farbe": [
+      255,
+      64,
+      0
+     ],
+     "art": "haut",
+     "netz": "Haut_kleid",
+     "flaeche": 0,
+     "material": "frau_MI_Superhero_Female",
+     "gruppe": "kopf",
+     "teil": "kopf",
+     "soll": null
+    },
+    {
+     "farbe": [
+      64,
+      64,
+      0
+     ],
+     "art": "haut",
+     "netz": "Haut_kleid",
+     "flaeche": 0,
+     "material": "frau_MI_Superhero_Female",
+     "gruppe": "oberarm",
+     "teil": "arm_l",
+     "soll": null
+    },
+    {
+     "farbe": [
+      191,
+      64,
+      0
+     ],
+     "art": "haut",
+     "netz": "Haut_kleid",
+     "flaeche": 0,
+     "material": "frau_MI_Superhero_Female",
+     "gruppe": "oberarm",
+     "teil": "arm_r",
+     "soll": null
+    },
+    {
+     "farbe": [
+      0,
+      255,
+      0
+     ],
+     "art": "haut",
+     "netz": "Haut_kleid",
+     "flaeche": 0,
+     "material": "frau_MI_Superhero_Female",
+     "gruppe": "unterarm",
+     "teil": "arm_l",
+     "soll": null
+    },
+    {
+     "farbe": [
+      128,
+      255,
+      0
+     ],
+     "art": "haut",
+     "netz": "Haut_kleid",
+     "flaeche": 0,
+     "material": "frau_MI_Superhero_Female",
+     "gruppe": "hand",
+     "teil": "arm_l",
+     "soll": null
+    },
+    {
+     "farbe": [
+      255,
+      255,
+      0
+     ],
+     "art": "haut",
+     "netz": "Haut_kleid",
+     "flaeche": 0,
+     "material": "frau_MI_Superhero_Female",
+     "gruppe": "unterarm",
+     "teil": "arm_r",
+     "soll": null
+    },
+    {
+     "farbe": [
+      64,
+      255,
+      0
+     ],
+     "art": "haut",
+     "netz": "Haut_kleid",
+     "flaeche": 0,
+     "material": "frau_MI_Superhero_Female",
+     "gruppe": "hand",
+     "teil": "arm_r",
+     "soll": null
+    },
+    {
+     "farbe": [
+      191,
+      255,
+      0
+     ],
+     "art": "haut",
+     "netz": "Haut_kleid",
+     "flaeche": 0,
+     "material": "frau_MI_Superhero_Female",
+     "gruppe": "hals",
+     "teil": "kopf",
+     "soll": null
+    },
+    {
+     "farbe": [
+      0,
+      128,
+      0
+     ],
+     "art": "kleidung",
+     "netz": "Female_Alltag_Jeans",
+     "flaeche": 0,
+     "material": "frau_M_Jeans_0",
+     "gruppe": "",
+     "teil": "rumpf",
+     "soll": null
+    },
+    {
+     "farbe": [
+      128,
+      128,
+      0
+     ],
+     "art": "kleidung",
+     "netz": "Female_Alltag_Jeans",
+     "flaeche": 0,
+     "material": "frau_M_Jeans_0",
+     "gruppe": "",
+     "teil": "bein_r",
+     "soll": null
+    },
+    {
+     "farbe": [
+      255,
+      128,
+      0
+     ],
+     "art": "kleidung",
+     "netz": "Female_Alltag_Jeans",
+     "flaeche": 0,
+     "material": "frau_M_Jeans_0",
+     "gruppe": "",
+     "teil": "bein_l",
+     "soll": null
+    },
+    {
+     "farbe": [
+      64,
+      128,
+      0
+     ],
+     "art": "kleidung",
+     "netz": "Female_Alltag_Jeans",
+     "flaeche": 1,
+     "material": "frau_M_Jeans_1",
+     "gruppe": "",
+     "teil": "bein_l",
+     "soll": null
+    },
+    {
+     "farbe": [
+      191,
+      128,
+      0
+     ],
+     "art": "kleidung",
+     "netz": "Female_Alltag_Jeans",
+     "flaeche": 1,
+     "material": "frau_M_Jeans_1",
+     "gruppe": "",
+     "teil": "rumpf",
+     "soll": null
+    },
+    {
+     "farbe": [
+      0,
+      0,
+      64
+     ],
+     "art": "kleidung",
+     "netz": "Female_Alltag_Jeans",
+     "flaeche": 1,
+     "material": "frau_M_Jeans_1",
+     "gruppe": "",
+     "teil": "bein_r",
+     "soll": null
+    },
+    {
+     "farbe": [
+      128,
+      0,
+      64
+     ],
+     "art": "kleidung",
+     "netz": "Female_Alltag_Oberteil",
+     "flaeche": 0,
+     "material": "frau_M_Oberteil_0",
+     "gruppe": "",
+     "teil": "rumpf",
+     "soll": [
+      0.13333334,
+      0.827451,
+      0.93333334
+     ]
+    },
+    {
+     "farbe": [
+      255,
+      0,
+      64
+     ],
+     "art": "kleidung",
+     "netz": "Female_Alltag_Oberteil",
+     "flaeche": 0,
+     "material": "frau_M_Oberteil_0",
+     "gruppe": "",
+     "teil": "arm_l",
+     "soll": [
+      0.13333334,
+      0.827451,
+      0.93333334
+     ]
+    },
+    {
+     "farbe": [
+      64,
+      0,
+      64
+     ],
+     "art": "kleidung",
+     "netz": "Female_Alltag_Oberteil",
+     "flaeche": 0,
+     "material": "frau_M_Oberteil_0",
+     "gruppe": "",
+     "teil": "arm_r",
+     "soll": [
+      0.13333334,
+      0.827451,
+      0.93333334
+     ]
+    },
+    {
+     "farbe": [
+      191,
+      0,
+      64
+     ],
+     "art": "kleidung",
+     "netz": "Female_Alltag_Oberteil",
+     "flaeche": 1,
+     "material": "frau_M_Oberteil_1",
+     "gruppe": "",
+     "teil": "rumpf",
+     "soll": [
+      0.13333334,
+      0.827451,
+      0.93333334
+     ]
+    },
+    {
+     "farbe": [
+      0,
+      191,
+      64
+     ],
+     "art": "kleidung",
+     "netz": "Female_Alltag_Oberteil",
+     "flaeche": 1,
+     "material": "frau_M_Oberteil_1",
+     "gruppe": "",
+     "teil": "kopf",
+     "soll": [
+      0.13333334,
+      0.827451,
+      0.93333334
+     ]
+    },
+    {
+     "farbe": [
+      128,
+      191,
+      64
+     ],
+     "art": "kleidung",
+     "netz": "Female_Alltag_Oberteil",
+     "flaeche": 1,
+     "material": "frau_M_Oberteil_1",
+     "gruppe": "",
+     "teil": "arm_l",
+     "soll": [
+      0.13333334,
+      0.827451,
+      0.93333334
+     ]
+    },
+    {
+     "farbe": [
+      255,
+      191,
+      64
+     ],
+     "art": "kleidung",
+     "netz": "Female_Alltag_Oberteil",
+     "flaeche": 1,
+     "material": "frau_M_Oberteil_1",
+     "gruppe": "",
+     "teil": "arm_r",
+     "soll": [
+      0.13333334,
+      0.827451,
+      0.93333334
+     ]
+    },
+    {
+     "farbe": [
+      64,
+      191,
+      64
+     ],
+     "art": "kleidung",
+     "netz": "Female_Alltag_Schuhe",
+     "flaeche": 0,
+     "material": "frau_M_Schuhe_0",
+     "gruppe": "",
+     "teil": "bein_l",
+     "soll": null
+    },
+    {
+     "farbe": [
+      191,
+      191,
+      64
+     ],
+     "art": "kleidung",
+     "netz": "Female_Alltag_Schuhe",
+     "flaeche": 0,
+     "material": "frau_M_Schuhe_0",
+     "gruppe": "",
+     "teil": "bein_r",
+     "soll": null
+    },
+    {
+     "farbe": [
+      0,
+      64,
+      64
+     ],
+     "art": "kleidung",
+     "netz": "Female_Alltag_Schuhe",
+     "flaeche": 1,
+     "material": "frau_M_Schuhe_1",
+     "gruppe": "",
+     "teil": "bein_l",
+     "soll": null
+    },
+    {
+     "farbe": [
+      128,
+      64,
+      64
+     ],
+     "art": "kleidung",
+     "netz": "Female_Alltag_Schuhe",
+     "flaeche": 1,
+     "material": "frau_M_Schuhe_1",
+     "gruppe": "",
+     "teil": "bein_r",
+     "soll": null
+    },
+    {
+     "farbe": [
+      255,
+      64,
+      64
+     ],
+     "art": "kleidung",
+     "netz": "Female_Alltag_Schuhe",
+     "flaeche": 2,
+     "material": "frau_M_Schuhe_2",
+     "gruppe": "",
+     "teil": "bein_l",
+     "soll": null
+    },
+    {
+     "farbe": [
+      64,
+      64,
+      64
+     ],
+     "art": "kleidung",
+     "netz": "Female_Alltag_Schuhe",
+     "flaeche": 2,
+     "material": "frau_M_Schuhe_2",
+     "gruppe": "",
+     "teil": "bein_r",
+     "soll": null
+    },
+    {
+     "farbe": [
+      191,
+      64,
+      64
+     ],
+     "art": "haar",
+     "netz": "Haar",
+     "flaeche": 0,
+     "material": "frau_MI_Hair_2_2",
+     "gruppe": "",
+     "teil": "",
+     "soll": null
+    }
+   ]
+  },
+  {
+   "name": "loch_frau_alltag_joggen_1.00_b000",
+   "aufnahme": "loch_frau_alltag_joggen_1.00",
+   "zweck": "loch",
+   "blick": 0,
+   "tun": "joggen",
+   "zeit": 1.0,
+   "rahmen": "ganz",
+   "groesse": 0.0,
+   "koerper": "frau",
+   "kleidung": "alltag",
+   "aussehen": {
+    "haut": "mittel",
+    "frisur": "lang",
+    "haarfarbe": "braun",
+    "oberteil": "cyan",
+    "extra": "keins",
+    "kreis": "pink",
+    "koerper": "frau"
+   },
+   "haut": "#D9A47E",
+   "haar": "#6B4226",
+   "oberteil": "#22D3EE",
+   "sichtbar_soll": [
+    "hand",
+    "unterarm"
+   ],
+   "klassen": [
+    {
+     "farbe": [
+      128,
+      0,
+      0
+     ],
+     "art": "innen",
+     "netz": "Innenseite",
+     "flaeche": 0,
+     "material": "",
+     "gruppe": "",
+     "teil": "",
+     "soll": null
+    },
+    {
+     "farbe": [
+      255,
+      0,
+      0
+     ],
+     "art": "haut",
+     "netz": "Eyebrows",
+     "flaeche": 0,
+     "material": "frau_MI_Hair_2",
+     "gruppe": "",
+     "teil": "",
+     "soll": null
+    },
+    {
+     "farbe": [
+      64,
+      0,
+      0
+     ],
+     "art": "haut",
+     "netz": "Eyebrows",
+     "flaeche": 1,
+     "material": "frau_MI_Wimpern_2",
+     "gruppe": "",
+     "teil": "",
+     "soll": null
+    },
+    {
+     "farbe": [
+      191,
+      0,
+      0
+     ],
+     "art": "haut",
+     "netz": "Eyes",
+     "flaeche": 0,
+     "material": "frau_MI_Eyes",
+     "gruppe": "",
+     "teil": "",
+     "soll": null
+    },
+    {
+     "farbe": [
+      0,
+      191,
+      0
+     ],
+     "art": "haut",
+     "netz": "Haut_kleid",
+     "flaeche": 0,
+     "material": "frau_MI_Superhero_Female",
+     "gruppe": "fuss",
+     "teil": "bein_l",
+     "soll": null
+    },
+    {
+     "farbe": [
+      128,
+      191,
+      0
+     ],
+     "art": "haut",
+     "netz": "Haut_kleid",
+     "flaeche": 0,
+     "material": "frau_MI_Superhero_Female",
+     "gruppe": "wade",
+     "teil": "bein_l",
+     "soll": null
+    },
+    {
+     "farbe": [
+      255,
+      191,
+      0
+     ],
+     "art": "haut",
+     "netz": "Haut_kleid",
+     "flaeche": 0,
+     "material": "frau_MI_Superhero_Female",
+     "gruppe": "oberschenkel",
+     "teil": "bein_l",
+     "soll": null
+    },
+    {
+     "farbe": [
+      64,
+      191,
+      0
+     ],
+     "art": "haut",
+     "netz": "Haut_kleid",
+     "flaeche": 0,
+     "material": "frau_MI_Superhero_Female",
+     "gruppe": "fuss",
+     "teil": "bein_r",
+     "soll": null
+    },
+    {
+     "farbe": [
+      191,
+      191,
+      0
+     ],
+     "art": "haut",
+     "netz": "Haut_kleid",
+     "flaeche": 0,
+     "material": "frau_MI_Superhero_Female",
+     "gruppe": "wade",
+     "teil": "bein_r",
+     "soll": null
+    },
+    {
+     "farbe": [
+      0,
+      64,
+      0
+     ],
+     "art": "haut",
+     "netz": "Haut_kleid",
+     "flaeche": 0,
+     "material": "frau_MI_Superhero_Female",
+     "gruppe": "oberschenkel",
+     "teil": "bein_r",
+     "soll": null
+    },
+    {
+     "farbe": [
+      128,
+      64,
+      0
+     ],
+     "art": "haut",
+     "netz": "Haut_kleid",
+     "flaeche": 0,
+     "material": "frau_MI_Superhero_Female",
+     "gruppe": "rumpf",
+     "teil": "rumpf",
+     "soll": null
+    },
+    {
+     "farbe": [
+      255,
+      64,
+      0
+     ],
+     "art": "haut",
+     "netz": "Haut_kleid",
+     "flaeche": 0,
+     "material": "frau_MI_Superhero_Female",
+     "gruppe": "kopf",
+     "teil": "kopf",
+     "soll": null
+    },
+    {
+     "farbe": [
+      64,
+      64,
+      0
+     ],
+     "art": "haut",
+     "netz": "Haut_kleid",
+     "flaeche": 0,
+     "material": "frau_MI_Superhero_Female",
+     "gruppe": "oberarm",
+     "teil": "arm_l",
+     "soll": null
+    },
+    {
+     "farbe": [
+      191,
+      64,
+      0
+     ],
+     "art": "haut",
+     "netz": "Haut_kleid",
+     "flaeche": 0,
+     "material": "frau_MI_Superhero_Female",
+     "gruppe": "oberarm",
+     "teil": "arm_r",
+     "soll": null
+    },
+    {
+     "farbe": [
+      0,
+      255,
+      0
+     ],
+     "art": "haut",
+     "netz": "Haut_kleid",
+     "flaeche": 0,
+     "material": "frau_MI_Superhero_Female",
+     "gruppe": "unterarm",
+     "teil": "arm_l",
+     "soll": null
+    },
+    {
+     "farbe": [
+      128,
+      255,
+      0
+     ],
+     "art": "haut",
+     "netz": "Haut_kleid",
+     "flaeche": 0,
+     "material": "frau_MI_Superhero_Female",
+     "gruppe": "hand",
+     "teil": "arm_l",
+     "soll": null
+    },
+    {
+     "farbe": [
+      255,
+      255,
+      0
+     ],
+     "art": "haut",
+     "netz": "Haut_kleid",
+     "flaeche": 0,
+     "material": "frau_MI_Superhero_Female",
+     "gruppe": "unterarm",
+     "teil": "arm_r",
+     "soll": null
+    },
+    {
+     "farbe": [
+      64,
+      255,
+      0
+     ],
+     "art": "haut",
+     "netz": "Haut_kleid",
+     "flaeche": 0,
+     "material": "frau_MI_Superhero_Female",
+     "gruppe": "hand",
+     "teil": "arm_r",
+     "soll": null
+    },
+    {
+     "farbe": [
+      191,
+      255,
+      0
+     ],
+     "art": "haut",
+     "netz": "Haut_kleid",
+     "flaeche": 0,
+     "material": "frau_MI_Superhero_Female",
+     "gruppe": "hals",
+     "teil": "kopf",
+     "soll": null
+    },
+    {
+     "farbe": [
+      0,
+      128,
+      0
+     ],
+     "art": "kleidung",
+     "netz": "Female_Alltag_Jeans",
+     "flaeche": 0,
+     "material": "frau_M_Jeans_0",
+     "gruppe": "",
+     "teil": "rumpf",
+     "soll": null
+    },
+    {
+     "farbe": [
+      128,
+      128,
+      0
+     ],
+     "art": "kleidung",
+     "netz": "Female_Alltag_Jeans",
+     "flaeche": 0,
+     "material": "frau_M_Jeans_0",
+     "gruppe": "",
+     "teil": "bein_r",
+     "soll": null
+    },
+    {
+     "farbe": [
+      255,
+      128,
+      0
+     ],
+     "art": "kleidung",
+     "netz": "Female_Alltag_Jeans",
+     "flaeche": 0,
+     "material": "frau_M_Jeans_0",
+     "gruppe": "",
+     "teil": "bein_l",
+     "soll": null
+    },
+    {
+     "farbe": [
+      64,
+      128,
+      0
+     ],
+     "art": "kleidung",
+     "netz": "Female_Alltag_Jeans",
+     "flaeche": 1,
+     "material": "frau_M_Jeans_1",
+     "gruppe": "",
+     "teil": "bein_l",
+     "soll": null
+    },
+    {
+     "farbe": [
+      191,
+      128,
+      0
+     ],
+     "art": "kleidung",
+     "netz": "Female_Alltag_Jeans",
+     "flaeche": 1,
+     "material": "frau_M_Jeans_1",
+     "gruppe": "",
+     "teil": "rumpf",
+     "soll": null
+    },
+    {
+     "farbe": [
+      0,
+      0,
+      64
+     ],
+     "art": "kleidung",
+     "netz": "Female_Alltag_Jeans",
+     "flaeche": 1,
+     "material": "frau_M_Jeans_1",
+     "gruppe": "",
+     "teil": "bein_r",
+     "soll": null
+    },
+    {
+     "farbe": [
+      128,
+      0,
+      64
+     ],
+     "art": "kleidung",
+     "netz": "Female_Alltag_Oberteil",
+     "flaeche": 0,
+     "material": "frau_M_Oberteil_0",
+     "gruppe": "",
+     "teil": "rumpf",
+     "soll": [
+      0.13333334,
+      0.827451,
+      0.93333334
+     ]
+    },
+    {
+     "farbe": [
+      255,
+      0,
+      64
+     ],
+     "art": "kleidung",
+     "netz": "Female_Alltag_Oberteil",
+     "flaeche": 0,
+     "material": "frau_M_Oberteil_0",
+     "gruppe": "",
+     "teil": "arm_l",
+     "soll": [
+      0.13333334,
+      0.827451,
+      0.93333334
+     ]
+    },
+    {
+     "farbe": [
+      64,
+      0,
+      64
+     ],
+     "art": "kleidung",
+     "netz": "Female_Alltag_Oberteil",
+     "flaeche": 0,
+     "material": "frau_M_Oberteil_0",
+     "gruppe": "",
+     "teil": "arm_r",
+     "soll": [
+      0.13333334,
+      0.827451,
+      0.93333334
+     ]
+    },
+    {
+     "farbe": [
+      191,
+      0,
+      64
+     ],
+     "art": "kleidung",
+     "netz": "Female_Alltag_Oberteil",
+     "flaeche": 1,
+     "material": "frau_M_Oberteil_1",
+     "gruppe": "",
+     "teil": "rumpf",
+     "soll": [
+      0.13333334,
+      0.827451,
+      0.93333334
+     ]
+    },
+    {
+     "farbe": [
+      0,
+      191,
+      64
+     ],
+     "art": "kleidung",
+     "netz": "Female_Alltag_Oberteil",
+     "flaeche": 1,
+     "material": "frau_M_Oberteil_1",
+     "gruppe": "",
+     "teil": "kopf",
+     "soll": [
+      0.13333334,
+      0.827451,
+      0.93333334
+     ]
+    },
+    {
+     "farbe": [
+      128,
+      191,
+      64
+     ],
+     "art": "kleidung",
+     "netz": "Female_Alltag_Oberteil",
+     "flaeche": 1,
+     "material": "frau_M_Oberteil_1",
+     "gruppe": "",
+     "teil": "arm_l",
+     "soll": [
+      0.13333334,
+      0.827451,
+      0.93333334
+     ]
+    },
+    {
+     "farbe": [
+      255,
+      191,
+      64
+     ],
+     "art": "kleidung",
+     "netz": "Female_Alltag_Oberteil",
+     "flaeche": 1,
+     "material": "frau_M_Oberteil_1",
+     "gruppe": "",
+     "teil": "arm_r",
+     "soll": [
+      0.13333334,
+      0.827451,
+      0.93333334
+     ]
+    },
+    {
+     "farbe": [
+      64,
+      191,
+      64
+     ],
+     "art": "kleidung",
+     "netz": "Female_Alltag_Schuhe",
+     "flaeche": 0,
+     "material": "frau_M_Schuhe_0",
+     "gruppe": "",
+     "teil": "bein_l",
+     "soll": null
+    },
+    {
+     "farbe": [
+      191,
+      191,
+      64
+     ],
+     "art": "kleidung",
+     "netz": "Female_Alltag_Schuhe",
+     "flaeche": 0,
+     "material": "frau_M_Schuhe_0",
+     "gruppe": "",
+     "teil": "bein_r",
+     "soll": null
+    },
+    {
+     "farbe": [
+      0,
+      64,
+      64
+     ],
+     "art": "kleidung",
+     "netz": "Female_Alltag_Schuhe",
+     "flaeche": 1,
+     "material": "frau_M_Schuhe_1",
+     "gruppe": "",
+     "teil": "bein_l",
+     "soll": null
+    },
+    {
+     "farbe": [
+      128,
+      64,
+      64
+     ],
+     "art": "kleidung",
+     "netz": "Female_Alltag_Schuhe",
+     "flaeche": 1,
+     "material": "frau_M_Schuhe_1",
+     "gruppe": "",
+     "teil": "bein_r",
+     "soll": null
+    },
+    {
+     "farbe": [
+      255,
+      64,
+      64
+     ],
+     "art": "kleidung",
+     "netz": "Female_Alltag_Schuhe",
+     "flaeche": 2,
+     "material": "frau_M_Schuhe_2",
+     "gruppe": "",
+     "teil": "bein_l",
+     "soll": null
+    },
+    {
+     "farbe": [
+      64,
+      64,
+      64
+     ],
+     "art": "kleidung",
+     "netz": "Female_Alltag_Schuhe",
+     "flaeche": 2,
+     "material": "frau_M_Schuhe_2",
+     "gruppe": "",
+     "teil": "bein_r",
+     "soll": null
+    },
+    {
+     "farbe": [
+      191,
+      64,
+      64
+     ],
+     "art": "haar",
+     "netz": "Haar",
+     "flaeche": 0,
+     "material": "frau_MI_Hair_2_2",
+     "gruppe": "",
+     "teil": "",
+     "soll": null
+    }
+   ]
+  },
+  {
+   "name": "loch_frau_jacke_stehen_1.00_b000",
+   "aufnahme": "loch_frau_jacke_stehen_1.00",
+   "zweck": "loch",
+   "blick": 0,
+   "tun": "stehen",
+   "zeit": 1.0,
+   "rahmen": "ganz",
+   "groesse": 0.0,
+   "koerper": "frau",
+   "kleidung": "jacke",
+   "aussehen": {
+    "haut": "mittel",
+    "frisur": "lang",
+    "haarfarbe": "braun",
+    "oberteil": "cyan",
+    "extra": "keins",
+    "kreis": "pink",
+    "koerper": "frau",
+    "kleidung": "jacke"
+   },
+   "haut": "#D9A47E",
+   "haar": "#6B4226",
+   "oberteil": "#22D3EE",
+   "sichtbar_soll": [
+    "hand",
+    "oberschenkel",
+    "rumpf",
+    "unterarm",
+    "wade"
+   ],
+   "klassen": [
+    {
+     "farbe": [
+      128,
+      0,
+      0
+     ],
+     "art": "innen",
+     "netz": "Innenseite",
+     "flaeche": 0,
+     "material": "",
+     "gruppe": "",
+     "teil": "",
+     "soll": null
+    },
+    {
+     "farbe": [
+      255,
+      0,
+      0
+     ],
+     "art": "haut",
+     "netz": "Eyebrows",
+     "flaeche": 0,
+     "material": "frau_MI_Hair_2",
+     "gruppe": "",
+     "teil": "",
+     "soll": null
+    },
+    {
+     "farbe": [
+      64,
+      0,
+      0
+     ],
+     "art": "haut",
+     "netz": "Eyebrows",
+     "flaeche": 1,
+     "material": "frau_MI_Wimpern_2",
+     "gruppe": "",
+     "teil": "",
+     "soll": null
+    },
+    {
+     "farbe": [
+      191,
+      0,
+      0
+     ],
+     "art": "haut",
+     "netz": "Eyes",
+     "flaeche": 0,
+     "material": "frau_MI_Eyes",
+     "gruppe": "",
+     "teil": "",
+     "soll": null
+    },
+    {
+     "farbe": [
+      0,
+      191,
+      0
+     ],
+     "art": "haut",
+     "netz": "Haut_kleid",
+     "flaeche": 0,
+     "material": "frau_MI_Superhero_Female",
+     "gruppe": "fuss",
+     "teil": "bein_l",
+     "soll": null
+    },
+    {
+     "farbe": [
+      128,
+      191,
+      0
+     ],
+     "art": "haut",
+     "netz": "Haut_kleid",
+     "flaeche": 0,
+     "material": "frau_MI_Superhero_Female",
+     "gruppe": "wade",
+     "teil": "bein_l",
+     "soll": null
+    },
+    {
+     "farbe": [
+      255,
+      191,
+      0
+     ],
+     "art": "haut",
+     "netz": "Haut_kleid",
+     "flaeche": 0,
+     "material": "frau_MI_Superhero_Female",
+     "gruppe": "oberschenkel",
+     "teil": "bein_l",
+     "soll": null
+    },
+    {
+     "farbe": [
+      64,
+      191,
+      0
+     ],
+     "art": "haut",
+     "netz": "Haut_kleid",
+     "flaeche": 0,
+     "material": "frau_MI_Superhero_Female",
+     "gruppe": "fuss",
+     "teil": "bein_r",
+     "soll": null
+    },
+    {
+     "farbe": [
+      191,
+      191,
+      0
+     ],
+     "art": "haut",
+     "netz": "Haut_kleid",
+     "flaeche": 0,
+     "material": "frau_MI_Superhero_Female",
+     "gruppe": "wade",
+     "teil": "bein_r",
+     "soll": null
+    },
+    {
+     "farbe": [
+      0,
+      64,
+      0
+     ],
+     "art": "haut",
+     "netz": "Haut_kleid",
+     "flaeche": 0,
+     "material": "frau_MI_Superhero_Female",
+     "gruppe": "oberschenkel",
+     "teil": "bein_r",
+     "soll": null
+    },
+    {
+     "farbe": [
+      128,
+      64,
+      0
+     ],
+     "art": "haut",
+     "netz": "Haut_kleid",
+     "flaeche": 0,
+     "material": "frau_MI_Superhero_Female",
+     "gruppe": "rumpf",
+     "teil": "rumpf",
+     "soll": null
+    },
+    {
+     "farbe": [
+      255,
+      64,
+      0
+     ],
+     "art": "haut",
+     "netz": "Haut_kleid",
+     "flaeche": 0,
+     "material": "frau_MI_Superhero_Female",
+     "gruppe": "kopf",
+     "teil": "kopf",
+     "soll": null
+    },
+    {
+     "farbe": [
+      64,
+      64,
+      0
+     ],
+     "art": "haut",
+     "netz": "Haut_kleid",
+     "flaeche": 0,
+     "material": "frau_MI_Superhero_Female",
+     "gruppe": "oberarm",
+     "teil": "arm_l",
+     "soll": null
+    },
+    {
+     "farbe": [
+      191,
+      64,
+      0
+     ],
+     "art": "haut",
+     "netz": "Haut_kleid",
+     "flaeche": 0,
+     "material": "frau_MI_Superhero_Female",
+     "gruppe": "oberarm",
+     "teil": "arm_r",
+     "soll": null
+    },
+    {
+     "farbe": [
+      0,
+      255,
+      0
+     ],
+     "art": "haut",
+     "netz": "Haut_kleid",
+     "flaeche": 0,
+     "material": "frau_MI_Superhero_Female",
+     "gruppe": "unterarm",
+     "teil": "arm_l",
+     "soll": null
+    },
+    {
+     "farbe": [
+      128,
+      255,
+      0
+     ],
+     "art": "haut",
+     "netz": "Haut_kleid",
+     "flaeche": 0,
+     "material": "frau_MI_Superhero_Female",
+     "gruppe": "hand",
+     "teil": "arm_l",
+     "soll": null
+    },
+    {
+     "farbe": [
+      255,
+      255,
+      0
+     ],
+     "art": "haut",
+     "netz": "Haut_kleid",
+     "flaeche": 0,
+     "material": "frau_MI_Superhero_Female",
+     "gruppe": "unterarm",
+     "teil": "arm_r",
+     "soll": null
+    },
+    {
+     "farbe": [
+      64,
+      255,
+      0
+     ],
+     "art": "haut",
+     "netz": "Haut_kleid",
+     "flaeche": 0,
+     "material": "frau_MI_Superhero_Female",
+     "gruppe": "hand",
+     "teil": "arm_r",
+     "soll": null
+    },
+    {
+     "farbe": [
+      191,
+      255,
+      0
+     ],
+     "art": "haut",
+     "netz": "Haut_kleid",
+     "flaeche": 0,
+     "material": "frau_MI_Superhero_Female",
+     "gruppe": "hals",
+     "teil": "kopf",
+     "soll": null
+    },
+    {
+     "farbe": [
+      0,
+      128,
+      0
+     ],
+     "art": "kleidung",
+     "netz": "Female_Jacke_Jacke",
+     "flaeche": 0,
+     "material": "frau_KW_grund__Jacke",
+     "gruppe": "",
+     "teil": "kopf",
+     "soll": null
+    },
+    {
+     "farbe": [
+      128,
+      128,
+      0
+     ],
+     "art": "kleidung",
+     "netz": "Female_Jacke_Jacke",
+     "flaeche": 0,
+     "material": "frau_KW_grund__Jacke",
+     "gruppe": "",
+     "teil": "rumpf",
+     "soll": null
+    },
+    {
+     "farbe": [
+      255,
+      128,
+      0
+     ],
+     "art": "kleidung",
+     "netz": "Female_Jacke_Jacke",
+     "flaeche": 0,
+     "material": "frau_KW_grund__Jacke",
+     "gruppe": "",
+     "teil": "arm_r",
+     "soll": null
+    },
+    {
+     "farbe": [
+      64,
+      128,
+      0
+     ],
+     "art": "kleidung",
+     "netz": "Female_Jacke_Jacke",
+     "flaeche": 0,
+     "material": "frau_KW_grund__Jacke",
+     "gruppe": "",
+     "teil": "arm_l",
+     "soll": null
+    },
+    {
+     "farbe": [
+      191,
+      128,
+      0
+     ],
+     "art": "kleidung",
+     "netz": "Female_Jacke_Reissverschluss",
+     "flaeche": 0,
+     "material": "frau_KW_zipper__Reissverschluss",
+     "gruppe": "",
+     "teil": "rumpf",
+     "soll": null
+    },
+    {
+     "farbe": [
+      0,
+      0,
+      64
+     ],
+     "art": "kleidung",
+     "netz": "Female_Jacke_Hose",
+     "flaeche": 0,
+     "material": "frau_KW_hose__Hose",
+     "gruppe": "",
+     "teil": "bein_l",
+     "soll": null
+    },
+    {
+     "farbe": [
+      128,
+      0,
+      64
+     ],
+     "art": "kleidung",
+     "netz": "Female_Jacke_Hose",
+     "flaeche": 0,
+     "material": "frau_KW_hose__Hose",
+     "gruppe": "",
+     "teil": "rumpf",
+     "soll": null
+    },
+    {
+     "farbe": [
+      255,
+      0,
+      64
+     ],
+     "art": "kleidung",
+     "netz": "Female_Jacke_Hose",
+     "flaeche": 0,
+     "material": "frau_KW_hose__Hose",
+     "gruppe": "",
+     "teil": "bein_r",
+     "soll": null
+    },
+    {
+     "farbe": [
+      64,
+      0,
+      64
+     ],
+     "art": "kleidung",
+     "netz": "Female_Jacke_Kragen",
+     "flaeche": 0,
+     "material": "frau_KW_grund__Kragen",
+     "gruppe": "",
+     "teil": "kopf",
+     "soll": null
+    },
+    {
+     "farbe": [
+      191,
+      0,
+      64
+     ],
+     "art": "kleidung",
+     "netz": "Female_Jacke_Schuhe",
+     "flaeche": 0,
+     "material": "frau_KW_sohle__Schuhe_2",
+     "gruppe": "",
+     "teil": "bein_l",
+     "soll": null
+    },
+    {
+     "farbe": [
+      0,
+      191,
+      64
+     ],
+     "art": "kleidung",
+     "netz": "Female_Jacke_Schuhe",
+     "flaeche": 0,
+     "material": "frau_KW_sohle__Schuhe_2",
+     "gruppe": "",
+     "teil": "bein_r",
+     "soll": null
+    },
+    {
+     "farbe": [
+      128,
+      191,
+      64
+     ],
+     "art": "kleidung",
+     "netz": "Female_Jacke_Schuhe",
+     "flaeche": 1,
+     "material": "frau_KW_schuh__Schuhe_2",
+     "gruppe": "",
+     "teil": "bein_l",
+     "soll": null
+    },
+    {
+     "farbe": [
+      255,
+      191,
+      64
+     ],
+     "art": "kleidung",
+     "netz": "Female_Jacke_Schuhe",
+     "flaeche": 1,
+     "material": "frau_KW_schuh__Schuhe_2",
+     "gruppe": "",
+     "teil": "bein_r",
+     "soll": null
+    },
+    {
+     "farbe": [
+      64,
+      191,
+      64
+     ],
+     "art": "kleidung",
+     "netz": "Female_Jacke_Schuhe",
+     "flaeche": 2,
+     "material": "frau_KW_schuh_x072__Schuhe",
+     "gruppe": "",
+     "teil": "bein_l",
+     "soll": null
+    },
+    {
+     "farbe": [
+      191,
+      191,
+      64
+     ],
+     "art": "kleidung",
+     "netz": "Female_Jacke_Schuhe",
+     "flaeche": 2,
+     "material": "frau_KW_schuh_x072__Schuhe",
+     "gruppe": "",
+     "teil": "bein_r",
+     "soll": null
+    },
+    {
+     "farbe": [
+      0,
+      64,
+      64
+     ],
+     "art": "haar",
+     "netz": "Haar",
+     "flaeche": 0,
+     "material": "frau_MI_Hair_2_2",
+     "gruppe": "",
+     "teil": "",
+     "soll": null
+    }
+   ]
+  }
+ ]
+}

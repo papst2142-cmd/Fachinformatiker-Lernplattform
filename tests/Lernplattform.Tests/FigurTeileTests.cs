@@ -336,6 +336,28 @@ public class FigurTeileTests
         }
     }
 
+    /// <summary>
+    /// A 1.65.0 (Weisung P12-946 Punkt 2): Buendchen ohne Zacke (kein spitzer Stachel am Buendchenrand) bei jeder Kleidung mit langen
+    /// Aermeln in allen Bewegungen; Gegenprobe (jede zweite Rand-Ecke 2 cm nach aussen) je Koerper rot.
+    /// </summary>
+    [Fact]
+    public void Pruefung_Buendchen_OhneZacke_GegenprobeRot()
+    {
+        var liste = Bericht().GetProperty("buendchen").EnumerateArray().ToList();
+        foreach (var k in new[] { "mann", "frau" })
+        {
+            var g = liste.Single(x => x.GetProperty("koerper").GetString() == k && x.TryGetProperty("gegenprobe", out _));
+            Assert.True(g.GetProperty("zacke_mm").GetSingle() > 5f, $"{k}: Gegenprobe Buendchen nicht rot");
+            Assert.Contains(liste, x => x.GetProperty("koerper").GetString() == k && x.TryGetProperty("kleidung", out var kl) && kl.GetString() == "alltag");
+        }
+        foreach (var e in liste.Where(x => x.TryGetProperty("kleidung", out _)))
+        {
+            var name = $"{e.GetProperty("koerper").GetString()} {e.GetProperty("kleidung").GetString()}";
+            Assert.True(e.GetProperty("bilder").GetInt32() > 0, $"{name}: keine Bilder");
+            Assert.True(e.GetProperty("rot").GetInt32() == 0, $"{name}: Zacke am Buendchen");
+        }
+    }
+
     private static string ListenPfad => Path.Combine(Ordner, BekanntRot.Datei);
 
     private static bool VorListenEnde() =>

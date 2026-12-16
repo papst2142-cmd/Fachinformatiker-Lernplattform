@@ -237,6 +237,9 @@ public sealed class FigurBau
                 (haut, sichtbar, jeGruppe) = (hn, ["kw"], hb);
             }
             else { (haut, sichtbar, jeGruppe) = HautSchnitt(sk, koerper, outfit, bed); }
+            // A 1.65.0 (P12-946, Weg a "Buendchen enger", fest): letzte 3 cm des Aermels zum Handgelenk, als Ganzes, ohne Zacken
+            // (B2VBUENDCHEN=aus nur zum Vergleich mit Versuch 1, B2VBUENDCHENALT=an Gegenprobe Stand B2P-50a)
+            if (FigurAermelZu.EngAn) { FigurAermelZu.Enger(sk, outfit, haut, koerper.Skin, kleidung, Melde); }
             haut = ArmBewegt(s, sk, haut, koerper.Skin, outfit, kleidung);
             NahtMelden(naht, outfit, k, kleidung, "arm");
             LoecherSchliessen(outfit, haut, kleidung);
@@ -294,6 +297,13 @@ public sealed class FigurBau
                 SaumGlaetten(outfit, kleidung, RandLagen(outfit));
                 NahtMelden(naht, outfit, k, kleidung, "saum-2");
             }
+            // A 1.65.0 (Weisung P12-940 Punkt 1): seit der ganze Unterarm unter dem Aermel bleibt, verschieben Innen-Schnitt und
+            // zweites Saum-Glaetten den Aermel ueber ihm (Pruefung Durchstich Arm Mann Anzug: 5 Bilder bis 4,4 mm); die Haut folgt
+            // dem fertigen Aermel noch einmal (meist eine Runde ohne Rest). Gilt fuer BEIDE Zweige (Kleidungswelle/Alltag und Bauer/
+            // Waldlaeufer); beim Einmischen von rcu547 0a348b3 stand der Aufruf nur im zweiten (Durchstich Arm Anzug 305 von 1359, 1,5 cm)
+            haut = ArmBewegt(s, sk, haut, koerper.Skin, outfit, kleidung);
+            // A 1.65.0 (P12-941 Punkt 3, Probe c, nur Schalter B2VAERMELZU=an): Abschluss im langen Aermel, nach allen Aenderungen am Aermel
+            if (FigurAermelZu.RingAn && FigurAermelZu.Bauen(sk, outfit, haut, koerper.Skin, kleidung, Melde) is { } ring) { outfit.Add(ring); }
             {
                 // Pruefung Gesaess (FigurGesaess.Pruefen, Zeile "gesaess" liest FigurHueftePruefung); Gegenprobe: Gewichte der Quelle (je Koerper
                 // muss mindestens eine Kleidung in der Gegenprobe rot sein, das prueft FigurHueftePruefung)
@@ -1339,8 +1349,10 @@ public sealed class FigurBau
         return e2.Dot(qv) * inv;
     }
 
-    /// <summary>So weit reicht die Haut des Unterarms in den Aermel (P12-885: 6 cm, vorher 2 cm).</summary>
-    public const float Aermeltiefe = 0.06f;
+    /// <summary>So weit reicht die Haut des Unterarms in den Aermel (P12-885: 6 cm, vorher 2 cm). A 1.65.0 (Weisung P12-940 Punkt 1,
+    /// Pruefszene "Aermel hohl"): der ganze Unterarm bis zum Ellbogen bleibt unter dem Aermel. Mit 6 cm sah man beim Joggen (Arm
+    /// angewinkelt, Blick in die Aermeloeffnung) hinter der Hand in einen leeren Aermel bis zum Ellbogen (seit A 1.63.0).</summary>
+    public const float Aermeltiefe = 1f;
 
     // ---------- Haut-Schnitt (P12-852 Hand/Unterarm automatisch, Kopf/Hals immer; P12-855 Kopfhaut unter Kopfbedeckung) ----------
     private static (ArrayMesh Netz, string[] Sichtbar, string JeGruppe) HautSchnitt(Skeleton3D sk, MeshInstance3D m, List<MeshInstance3D> outfit, List<MeshInstance3D> haube)
