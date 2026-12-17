@@ -1,6 +1,5 @@
 using System.Diagnostics;
 using Avalonia.Controls;
-using Avalonia.Threading;
 
 namespace Lernplattform.Messung;
 
@@ -32,21 +31,41 @@ public static partial class AutoMessung
         top.RequestAnimationFrame(Takt);
         await ende1.Task;
         var abstand = takte.Zip(takte.Skip(1), (a, b) => b - a).ToList();
-        // (2) einzelne Anforderung, Wartezeit bis zum Takt
+        // (2) einzelne Anforderung: Wartezeit bis zum Takt (UI-Faden) und bis der Zeichenfaden den Stapel verarbeitet und gezeichnet
+        // hat. Avalonia 12 (MediaContext) wartet vor jedem weiteren Takt, bis der letzte Stapel verarbeitet ist; der Zeichenfaden
+        // verarbeitet ihn in seinem eigenen Takt (am Mac Bildschirm-Takt des Systems).
         var warte = new List<double>();
+        var verarbeitet = new List<double>();
+        var gezeichnet = new List<double>();
+        var compositor = Avalonia.Rendering.Composition.ElementComposition.GetElementVisual(top)?.Compositor;
         var start2 = uhr.Elapsed.TotalSeconds;
         while (uhr.Elapsed.TotalSeconds - start2 < 30)
         {
             var an = uhr.Elapsed.TotalMilliseconds;
             var da = new TaskCompletionSource<double>();
-            top.RequestAnimationFrame(_ => da.TrySetResult(uhr.Elapsed.TotalMilliseconds - an));
+            Task? stapelV = null, stapelG = null;
+            double v = -1, g = -1;
+            top.RequestAnimationFrame(_ =>
+            {
+                da.TrySetResult(uhr.Elapsed.TotalMilliseconds - an);
+                if (compositor is not null)
+                {
+                    var stapel = compositor.RequestCompositionBatchCommitAsync();
+                    stapelV = stapel.Processed.ContinueWith(_ => { v = uhr.Elapsed.TotalMilliseconds - an; }, TaskScheduler.Default);
+                    stapelG = stapel.Rendered.ContinueWith(_ => { g = uhr.Elapsed.TotalMilliseconds - an; }, TaskScheduler.Default);
+                }
+            });
             var fertig = await Task.WhenAny(da.Task, Task.Delay(5000));
             warte.Add(fertig == da.Task ? da.Task.Result : 5000);
+            if (stapelG is not null) { await Task.WhenAny(Task.WhenAll(stapelV!, stapelG), Task.Delay(5000)); }
+            if (v >= 0) { verarbeitet.Add(v); }
+            if (g >= 0) { gezeichnet.Add(g); }
             await Task.Delay(250);
-            await Dispatcher.UIThread.InvokeAsync(() => { }, DispatcherPriority.Background);
         }
         Messwerte.Notiere($"Bildtakt (L-69) Takt an Takt 30 s: {Kurz(abstand)}");
-        Messwerte.Notiere($"Bildtakt (L-69) einzeln angefordert alle 250 ms, Wartezeit bis zum Takt: {Kurz(warte)}");
+        Messwerte.Notiere($"Bildtakt (L-69) einzeln angefordert alle 250 ms, bis zum Takt: {Kurz(warte)}");
+        Messwerte.Notiere($"Bildtakt (L-69) einzeln angefordert, bis der Zeichenfaden den Stapel verarbeitet hat: {Kurz(verarbeitet)}");
+        Messwerte.Notiere($"Bildtakt (L-69) einzeln angefordert, bis gezeichnet: {Kurz(gezeichnet)}");
         return 0;
     }
 
