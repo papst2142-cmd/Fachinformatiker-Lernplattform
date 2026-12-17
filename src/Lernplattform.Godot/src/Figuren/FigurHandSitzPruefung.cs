@@ -3,6 +3,9 @@
 // einer Sitzstelle, 2 s sitzen (Wechsel fertig), dann je Hand die groesste Tiefe einer Hand-Ecke unter der Oberflaeche der sichtbaren
 // Kleidung (mm). Rot ueber TiefeMm. Zur Information auch der Stand ohne Heben (vorher).
 // Gegenprobe je Koerper: dieselbe Figur mit den Haenden GegenprobeTieferMm tiefer als die Spielfigur sie legt: rot.
+// A 1.68.0 Teil 17 (Fund Pruefbilder 4: nach dem Heben schwebte die linke Hand 1-4 cm ueber dem Stoff): Fehlerart "Hand schwebt": liegt
+// keine Hand-Ecke im Stoff, ist der kleinste Abstand einer Hand-Ecke zum Stoff hoechstens SchwebtMm (nur wo Stoff im Umkreis ist);
+// Gegenprobe Haende GegenprobeTieferMm hoeher: rot.
 using System;
 using System.Collections.Generic;
 using System.Globalization;
@@ -17,9 +20,11 @@ namespace Lernplattform.GodotSpiel.Figuren;
 public static class FigurHandSitzPruefung
 {
     /// <summary>Grenze (mm) und Gegenprobe (mm tiefer).</summary>
-    public const float TiefeMm = 4f, GegenprobeTieferMm = 25f;
+    public const float TiefeMm = 4f, GegenprobeTieferMm = 25f, SchwebtMm = 8f;
 
-    public readonly record struct Ergebnis(float L, float R, string Wo);
+    public readonly record struct Ergebnis(float L, float R, string Wo, float FreiL = float.NaN, float FreiR = float.NaN);
+
+    private static bool Schwebt(Ergebnis e) => e.FreiL > SchwebtMm || e.FreiR > SchwebtMm;
 
     /// <summary>Teil des Berichts (pruefung.json) und rote Funde.</summary>
     public static string Bericht(Node wurzel, List<string> rot)
@@ -33,15 +38,20 @@ public static class FigurHandSitzPruefung
                 var aus = new PyObjekt { { "koerper", k }, { "kleidung", kl }, { "frisur", "kurz" }, { "haarfarbe", "braun" }, { "haut", "hell" }, { "bart", "keiner" }, { "oberteil", "cyan" } };
                 var e = Messen(wurzel, aus, 0f, false);
                 var v = Messen(wurzel, aus, 0f, true);
-                var r = Math.Max(e.L, e.R) > TiefeMm;
-                if (r)
+                var r = Math.Max(e.L, e.R) > TiefeMm || Schwebt(e);
+                if (Math.Max(e.L, e.R) > TiefeMm)
                 {
                     rot.Add(string.Create(CultureInfo.InvariantCulture,
                         $"Hand im Stoff beim Sitzen {k} {kl}: links {e.L:0} mm, rechts {e.R:0} mm (Grenze {TiefeMm}, {e.Wo})"));
                 }
+                if (Schwebt(e))
+                {
+                    rot.Add(string.Create(CultureInfo.InvariantCulture,
+                        $"Hand schwebt beim Sitzen {k} {kl}: links {e.FreiL:0} mm, rechts {e.FreiR:0} mm ueber dem Stoff (Grenze {SchwebtMm}, {e.Wo})"));
+                }
                 zeilen.Add(string.Create(CultureInfo.InvariantCulture,
-                    $" {{\"koerper\":\"{k}\",\"kleidung\":\"{kl}\",\"links_mm\":{e.L:0},\"rechts_mm\":{e.R:0},\"wo\":\"{e.Wo}\",\"vorher_links_mm\":{v.L:0},\"vorher_rechts_mm\":{v.R:0},\"rot\":{(r ? "true" : "false")}}}"));
-                GD.Print(string.Create(CultureInfo.InvariantCulture, $"FIGURPRUEFUNG handsitz {k} {kl}: links {e.L:0} rechts {e.R:0} mm ({e.Wo}), vorher {v.L:0}/{v.R:0} mm {(r ? "ROT" : "ok")}"));
+                    $" {{\"koerper\":\"{k}\",\"kleidung\":\"{kl}\",\"links_mm\":{e.L:0},\"rechts_mm\":{e.R:0},\"frei_links_mm\":{Zahl(e.FreiL)},\"frei_rechts_mm\":{Zahl(e.FreiR)},\"wo\":\"{e.Wo}\",\"vorher_links_mm\":{v.L:0},\"vorher_rechts_mm\":{v.R:0},\"rot\":{(r ? "true" : "false")}}}"));
+                GD.Print(string.Create(CultureInfo.InvariantCulture, $"FIGURPRUEFUNG handsitz {k} {kl}: links {e.L:0} rechts {e.R:0} mm, frei {Zahl(e.FreiL)}/{Zahl(e.FreiR)} mm ({e.Wo}), vorher {v.L:0}/{v.R:0} mm {(r ? "ROT" : "ok")}"));
                 if (!erste) { continue; }
                 erste = false;
                 var g = Messen(wurzel, aus, -GegenprobeTieferMm / 1000f, false);
@@ -53,10 +63,21 @@ public static class FigurHandSitzPruefung
                 zeilen.Add(string.Create(CultureInfo.InvariantCulture,
                     $" {{\"koerper\":\"{k}\",\"kleidung\":\"{kl}\",\"gegenprobe\":true,\"links_mm\":{g.L:0},\"rechts_mm\":{g.R:0},\"wo\":\"{g.Wo}\"}}"));
                 GD.Print(string.Create(CultureInfo.InvariantCulture, $"FIGURPRUEFUNG handsitz gegenprobe {k}: {g.L:0}/{g.R:0} mm"));
+                var gs = Messen(wurzel, aus, GegenprobeTieferMm / 1000f, false);
+                if (!Schwebt(gs))
+                {
+                    rot.Add(string.Create(CultureInfo.InvariantCulture,
+                        $"Gegenprobe Hand schwebt {k}: Haende {GegenprobeTieferMm} mm hoeher nicht rot (frei {Zahl(gs.FreiL)}/{Zahl(gs.FreiR)} mm, Pruefung blind)"));
+                }
+                zeilen.Add(string.Create(CultureInfo.InvariantCulture,
+                    $" {{\"koerper\":\"{k}\",\"kleidung\":\"{kl}\",\"gegenprobe_schwebt\":true,\"frei_links_mm\":{Zahl(gs.FreiL)},\"frei_rechts_mm\":{Zahl(gs.FreiR)}}}"));
+                GD.Print(string.Create(CultureInfo.InvariantCulture, $"FIGURPRUEFUNG handsitz gegenprobe schwebt {k}: frei {Zahl(gs.FreiL)}/{Zahl(gs.FreiR)} mm"));
             }
         }
         return string.Join(",\n", zeilen);
     }
+
+    private static string Zahl(float x) => float.IsNaN(x) ? "null" : x.ToString("0", CultureInfo.InvariantCulture);
 
     /// <summary>Figur 2 s sitzen lassen, dann messen; <paramref name="zusatz"/> (m) Haende zusaetzlich heben (negativ = tiefer, Gegenprobe).</summary>
     public static Ergebnis Messen(Node wurzel, PyObjekt aussehen, float zusatz, bool ohneHeben)
@@ -75,7 +96,7 @@ public static class FigurHandSitzPruefung
             var sk = sf.Modell.Skelett;
             var t = FigurHandSitz.Messen(sk, sf.Modell.Haut, sf.Modell.Kleidung, sk.GetBoneGlobalPose, Vector3.Zero);
             var mm = sk.GlobalTransform.Basis.Y.Length() * 1000f;
-            return new Ergebnis(t.L * mm, t.R * mm, $"links {t.WoL}, rechts {t.WoR}");
+            return new Ergebnis(t.L * mm, t.R * mm, $"links {t.WoL}, rechts {t.WoR}", t.FreiL * mm, t.FreiR * mm);
         }
         finally
         {

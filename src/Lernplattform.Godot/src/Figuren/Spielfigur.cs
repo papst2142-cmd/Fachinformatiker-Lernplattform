@@ -245,6 +245,20 @@ public sealed class Spielfigur
     private Transform3D? _lageVon;
     private float _bodenVon;
     private bool _vonLiegen;
+
+    /// <summary>A 1.68.0 Teil 17: Aufstehen aus dem Liegen (0 = aus, 1 = laeuft), Zeit, Sitzstelle an der Bettkante (null = Boden).</summary>
+    private int _auf;
+    private float _aufZeit, _aufBlickGrad;
+    private (Vector3 Ort, float Blick, float AlteGroesse)? _aufSitz, _liegeHl;
+    private (float X1, float Z1, float X2, float Z2)? _liegeBett;
+
+    /// <summary>Dauer (s) des Aufsetzens, Halten im Sitzen, Huefte so weit (m) innen von der Bettkante.</summary>
+    public const float AufSitzS = 1.0f, AufHaltS = 0.3f, AufKanteM = 0.12f;
+
+    public static bool AufstehenAn => System.Environment.GetEnvironmentVariable("B2AUFSTEHEN") != "aus" && !FigurUebergangPruefung.AlteUebergaengeFuerPruefung.Value;
+
+    /// <summary>Laeuft gerade das Aufstehen aus dem Liegen (Pruefung, Probe-Video).</summary>
+    public bool StehtAuf => _auf > 0;
     private float _wechselDauer = 0.25f;
     private bool _ruheSchritt;
     private bool? _ruheErster;
@@ -1005,8 +1019,55 @@ public sealed class Spielfigur
         var diff = Mathf.Wrap(ziel - _drehung, -Mathf.Pi, Mathf.Pi);
         var max = Mathf.DegToRad(540f) * dt;
         _drehung += Math.Clamp(diff, -max, max);
+        // A 1.68.0 Teil 17 (Nico 17.12.2026 22:26 MEZ: "Aufstehen aus dem Liegen schoener: zur Seite, Sitzen, Stehen"): Ablauf statt
+        // 0,25 s Mischung vom Liegen ins Stehen. Bett: 1 s zur Bettkante drehen und aufsetzen (Sitzen an der Kante zur Stelle, an der die
+        // Figur danach steht), kurz sitzen, dann das Aufstehen aus dem Sitzen (Ruheschritt). Boden (kein Bett): 1 s aufsetzen (am Boden
+        // sitzen, Blick zu den Fuessen), dann die Bewegung GroundSit_Exit, dann Stehen. Bewegt sich die Figur oder legt sie sich wieder
+        // hin, endet der Ablauf sofort. B2AUFSTEHEN=aus = Stand bis Teil 16.
+        if (tun == FigurTun.Liegen) { _auf = 0; _liegeHl = haltung; _liegeBett = bett; }
+        else if (_auf == 0 && _art == "liegen" && tun is FigurTun.Stehen or FigurTun.Gehen && ms <= 0.05f && AufstehenAn && _liegeHl is { } lh)
+        {
+            _auf = 1;
+            _aufZeit = 0f;
+            if (_liegeBett is { } bt)
+            {
+                // Sitzstelle: naechster Punkt der Bettkante zur Stelle nach dem Aufstehen, AufKanteM nach innen; Blick nach aussen
+                var x = Math.Clamp(ort.X, Math.Min(bt.X1, bt.X2), Math.Max(bt.X1, bt.X2));
+                var z = Math.Clamp(ort.Z, Math.Min(bt.Z1, bt.Z2), Math.Max(bt.Z1, bt.Z2));
+                var d = new[] { (Math.Abs(x - Math.Min(bt.X1, bt.X2)), new Vector2(Math.Min(bt.X1, bt.X2), z), new Vector2(-1, 0)), (Math.Abs(x - Math.Max(bt.X1, bt.X2)), new Vector2(Math.Max(bt.X1, bt.X2), z), new Vector2(1, 0)),
+                    (Math.Abs(z - Math.Min(bt.Z1, bt.Z2)), new Vector2(x, Math.Min(bt.Z1, bt.Z2)), new Vector2(0, -1)), (Math.Abs(z - Math.Max(bt.Z1, bt.Z2)), new Vector2(x, Math.Max(bt.Z1, bt.Z2)), new Vector2(0, 1)) }
+                    .OrderBy(q => q.Item1).First();
+                var sitz = d.Item2 - (d.Item3 * (AufKanteM * einheiten));
+                var matratze = lh.Ort.Y - ((Figur.LiegenRuecken + Figur.LiegenUeber) * lh.AlteGroesse);
+                _aufSitz = (new Vector3(sitz.X, matratze - ((Figur.SitzUnten + Figur.SitzSpalt) * lh.AlteGroesse), sitz.Y), MathF.Atan2(d.Item3.X, d.Item3.Y), lh.AlteGroesse);
+            }
+            else
+            {
+                // am Boden: sitzen mit Blick zu den Fuessen (gegen die Laengsachse der liegenden Figur)
+                _aufSitz = null;
+                _aufBlickGrad = Mathf.RadToDeg(lh.Blick);
+            }
+        }
+        if (_auf > 0 && (ms > 0.05f || tun is not (FigurTun.Stehen or FigurTun.Gehen))) { _auf = 0; }
+        string? aufArt = null;
+        if (_auf > 0)
+        {
+            _aufZeit += dt;
+            if (_aufSitz is { } sz)
+            {
+                if (_aufZeit < AufSitzS + AufHaltS) { tun = FigurTun.Sitzen; haltung = sz; aufArt = "Sitting_Idle_Loop"; _drehung = sz.Blick; }
+                else { _auf = 0; }
+            }
+            else
+            {
+                var exit = FigurBewegungen.Hole("GroundSit_Exit").Length;
+                if (_aufZeit < AufSitzS + AufHaltS) { aufArt = "GroundSit_Idle_Loop"; _drehung = Mathf.DegToRad(_aufBlickGrad); }
+                else if (_aufZeit < AufSitzS + AufHaltS + exit) { aufArt = "GroundSit_Exit"; _drehung = Mathf.DegToRad(_aufBlickGrad); }
+                else { _auf = 0; }
+            }
+        }
         var gehend = tun is FigurTun.Stehen or FigurTun.Gehen && ms > 0.05f;
-        var art = tun switch
+        var art = aufArt ?? tun switch
         {
             FigurTun.Stehen or FigurTun.Gehen => gehend ? "gang" : "Idle_Loop",
             FigurTun.Ducken => ms > 0.05f ? "Crouch_Fwd_Loop" : "Crouch_Idle_Loop",
@@ -1064,6 +1125,8 @@ public sealed class Spielfigur
                 _wechselDauer = 0.6f;
             }
             if (art != "gang") { _zeit = ZeitVersatz; }
+            if (_auf > 0 && _art == "liegen") { _wechselDauer = AufSitzS; }
+            if (art == "GroundSit_Exit") { _zeit = 0f; }
             _art = art;
         }
         _wechsel = Math.Min(1f, _wechsel + (dt / _wechselDauer));
@@ -1084,7 +1147,7 @@ public sealed class Spielfigur
         {
             var a = FigurBewegungen.Hole(art);
             var tempo = ms > 0.05f && art.Contains("_Fwd_", StringComparison.Ordinal) ? ms / _m.Skala / BewegungTempo(art) : 1f;
-            _zeit = (_zeit + (dt * tempo)) % a.Length;
+            _zeit = art == "GroundSit_Exit" ? Math.Min(_zeit + dt, a.Length - 1e-3f) : (_zeit + (dt * tempo)) % a.Length;
             _gl.Abtasten(a, _zeit, _hB);
             hebung = FigurFusshoehe.Bei(FigurModell.Tabelle().Fuss[_m.Koerper][art], _zeit);
             if (art == "Sitting_Idle_Loop") { HaendeUeberKleidung(_hB); }
@@ -1533,22 +1596,34 @@ public sealed class Spielfigur
         if (_handHeben is null && HandHebenVorrat.TryGetValue(schluessel, out var gemerkt)) { _handHeben = gemerkt; }
         if (_handHeben is null)
         {
-            // Winkel je Hand schrittweise: messen, um die Tiefe + Spalt heben, nachmessen (die Hand wandert beim Heben etwas den
-            // Oberschenkel entlang), hoechstens 4 Runden
+            // Winkel je Hand schrittweise: messen, so heben, dass die tiefste Ecke Spalt ueber dem Stoff liegt, nachmessen. A 1.68.0 Teil 17
+            // (Fund Pruefbilder 4: linke Hand schwebte nach dem Heben 1-4 cm ueber dem Stoff, weil die Fingerspitze weiter vom Ellbogen liegt als
+            // das Handgelenk und jede Runde nur hob): Ziel ist der Abstand Spalt (Fehler e = Tiefe + Spalt, ueber dem Stoff negativ), nach der
+            // ersten Runde Sekante, nie tiefer als die Bewegung (Winkel >= 0), hoechstens 6 Runden.
             var (wl, wr) = (0f, 0f);
+            var (vl, vr, el0, er0) = (float.NaN, float.NaN, float.NaN, float.NaN);
             _hT ??= _gl.Neu();
-            for (var runde = 0; runde < 4; runde++)
+            float Fehler(float tiefe, float frei) => float.IsNaN(frei) ? 0f : ((tiefe > 0f ? tiefe : -frei) * MeterJeSkelett) + FigurHandSitz.Spalt;
+            float Schritt(float w, float e, ref float wv, ref float ev, int ell, int hand)
+            {
+                var neuW = !float.IsNaN(ev) && Math.Abs(e - ev) > 1e-5f ? w - (e * (w - wv) / (e - ev)) : w + WinkelFuer(_hT!, ell, hand, e);
+                (wv, ev) = (w, e);
+                return Math.Clamp(neuW, 0f, Mathf.DegToRad(25f));
+            }
+            for (var runde = 0; runde < 6; runde++)
             {
                 _hT.Von(h);
                 Heben(_hT, wl, wr);
                 _gl.Global(_hT, _g);
                 var t = FigurHandSitz.Messen(_m.Skelett, _m.Haut, _m.Kleidung, i => _g[i], Vector3.Zero);
                 if (runde == 0) { HandTiefe = t; }
-                var (ml, mr) = (t.L * MeterJeSkelett, t.R * MeterJeSkelett);
-                if (diag) { GD.Print(string.Create(System.Globalization.CultureInfo.InvariantCulture, $"HANDSITZ runde {runde} tiefe {ml * 1000:0.0}/{mr * 1000:0.0} mm winkel {Mathf.RadToDeg(wl):0.0}/{Mathf.RadToDeg(wr):0.0} ({t.WoL}; {t.WoR})")); }
-                if (ml <= 0f && mr <= 0f) { break; }
-                if (ml > 0f) { wl += WinkelFuer(_hT, _ellL, _handL, ml + FigurHandSitz.Spalt); }
-                if (mr > 0f) { wr += WinkelFuer(_hT, _ellR, _handR, mr + FigurHandSitz.Spalt); }
+                var (el, er) = (Fehler(t.L, t.FreiL), Fehler(t.R, t.FreiR));
+                if (diag) { GD.Print(string.Create(System.Globalization.CultureInfo.InvariantCulture, $"HANDSITZ runde {runde} tiefe {t.L * MeterJeSkelett * 1000:0.0}/{t.R * MeterJeSkelett * 1000:0.0} frei {t.FreiL * MeterJeSkelett * 1000:0.0}/{t.FreiR * MeterJeSkelett * 1000:0.0} mm winkel {Mathf.RadToDeg(wl):0.0}/{Mathf.RadToDeg(wr):0.0} ({t.WoL}; {t.WoR})")); }
+                var fertigL = Math.Abs(el) < 0.001f || (el < 0f && wl <= 0f);
+                var fertigR = Math.Abs(er) < 0.001f || (er < 0f && wr <= 0f);
+                if (fertigL && fertigR) { break; }
+                if (!fertigL) { wl = Schritt(wl, el, ref vl, ref el0, _ellL, _handL); }
+                if (!fertigR) { wr = Schritt(wr, er, ref vr, ref er0, _ellR, _handR); }
             }
             _handHeben = (wl, wr);
             HandHebenVorrat[schluessel] = (wl, wr);

@@ -25,8 +25,9 @@ public static class FigurFutterDeckel
     /// <summary>So hoch (m) ueber dem Saum des Oberteils liegt der Rand der Scheibe.</summary>
     public const float Hoehe = 0.10f;
 
-    /// <summary>So weit (m) innerhalb des Oberteils liegt der Rand.</summary>
-    public const float Einzug = 0.004f;
+    /// <summary>So weit (m) innerhalb des Oberteils liegt der Rand (Fund Pruefbilder 4 mit 4 mm: im Stehen und Sitzen ragte der Rand seitlich
+    /// an der Huefte bis 122 Bildpunkte aus dem Blazer, dort bewegt sich der Stoff mit den Armen).</summary>
+    public const float Einzug = 0.015f;
 
     /// <summary>Pruefung: so weit (m) darf der Blick unter den Saum hoechstens frei sein.</summary>
     public const float Frei = 0.20f;

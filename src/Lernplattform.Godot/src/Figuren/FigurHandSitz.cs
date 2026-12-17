@@ -29,7 +29,10 @@ public static class FigurHandSitz
     /// <summary>Pruefung (Vorher-Stand): die Spielfigur hebt die Haende nicht.</summary>
     public static readonly System.Threading.AsyncLocal<bool> AusFuerPruefung = new();
 
-    public readonly record struct Tiefe(float L, float R, string WoL, string WoR);
+    /// <summary>L/R: groesste Tiefe einer Hand-Ecke im Stoff (0 = keine im Stoff). FreiL/FreiR (A 1.68.0 Teil 17, Fund Pruefbilder 4 "linke
+    /// Hand schwebt"): liegt keine Ecke im Stoff, der kleinste Abstand einer Hand-Ecke ueber dem Stoff (0, wenn eine im Stoff liegt; NaN, wenn
+    /// kein Stoff im Umkreis ist).</summary>
+    public readonly record struct Tiefe(float L, float R, string WoL, string WoR, float FreiL = float.NaN, float FreiR = float.NaN);
 
     /// <summary>
     /// Tiefe (Skelettraum-Einheiten) der Hand-Ecken unter der Kleidung, Knochen in der Haltung <paramref name="pose"/>.
@@ -52,7 +55,7 @@ public static class FigurHandSitz
                 }
             }
         }
-        if (hand.Count == 0) { return new Tiefe(0f, 0f, "-", "-"); }
+        if (hand.Count == 0) { return new Tiefe(0f, 0f, "-", "-", float.NaN, float.NaN); }
         var min = hand.Aggregate(hand[0].P, (a, x) => new Vector3(Math.Min(a.X, x.P.X), Math.Min(a.Y, x.P.Y), Math.Min(a.Z, x.P.Z))) - (Vector3.One * Umkreis);
         var max = hand.Aggregate(hand[0].P, (a, x) => new Vector3(Math.Max(a.X, x.P.X), Math.Max(a.Y, x.P.Y), Math.Max(a.Z, x.P.Z))) + (Vector3.One * Umkreis);
         var stoff = new List<(Vector3 P, Vector3 N, string Wo)>();
@@ -84,7 +87,7 @@ public static class FigurHandSitz
                 }
             }
         }
-        var (tl, tr, wl, wr) = (0f, 0f, "-", "-");
+        var (tl, tr, wl, wr) = (float.NegativeInfinity, float.NegativeInfinity, "-", "-");
         foreach (var (p, links) in hand)
         {
             var (best, bd) = (-1, Umkreis * Umkreis);
@@ -98,6 +101,7 @@ public static class FigurHandSitz
             if (links && t > tl) { (tl, wl) = (t, stoff[best].Wo); }
             if (!links && t > tr) { (tr, wr) = (t, stoff[best].Wo); }
         }
-        return new Tiefe(tl, tr, wl, wr);
+        static float Frei(float t) => float.IsNegativeInfinity(t) ? float.NaN : Math.Max(0f, -t);
+        return new Tiefe(Math.Max(0f, tl), Math.Max(0f, tr), wl, wr, Frei(tl), Frei(tr));
     }
 }
