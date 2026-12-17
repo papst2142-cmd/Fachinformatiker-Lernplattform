@@ -126,7 +126,34 @@ public class GodotAnsichtTests
     public void Argumente_NennenDatenordnerUndProjekt()
     {
         var o = Daten.NeueAblage();
-        Assert.Equal(["--", "--daten", o.Wurzel], GodotAnsicht.Argumente(o, null));
-        Assert.Equal(["--", "--daten", o.Wurzel, "--projekt", "a.fisbau"], GodotAnsicht.Argumente(o, "a.fisbau"));
+        string[] vorgabe = ["--uhr", "tag", "--jahreszeit", "sommer", "--fest", "kein", "--skalierung", "1"];
+        Assert.Equal(["--", "--daten", o.Wurzel, .. vorgabe], GodotAnsicht.Argumente(o, null));
+        Assert.Equal(["--", "--daten", o.Wurzel, "--projekt", "a.fisbau", .. vorgabe], GodotAnsicht.Argumente(o, "a.fisbau"));
+    }
+
+    /// <summary>Weisung P12-964 G1/G3: die Vorschau des bisherigen Werkzeugs (Tag/Nacht, Jahreszeit, Fest) und seine Skalierung gehen
+    /// mit; das Godot-Werkzeug liest dieselben Werte zurueck (jede Jahreszeit, jedes Fest), unbekannte Werte sind ein Fehler.</summary>
+    [Fact]
+    public void Argumente_VorschauUndSkalierung_HinUndZurueck()
+    {
+        var o = Daten.NeueAblage();
+        var a = GodotAnsicht.Argumente(o, null, new Ansicht3D.Einstellung(true, Jahreszeit.Winter, Festzeit.Halloween), 1.5);
+        Assert.Equal(["--", "--daten", o.Wurzel, "--uhr", "nacht", "--jahreszeit", "winter", "--fest", "halloween", "--skalierung", "1.5"], a);
+        foreach (var (_, j) in GodotAnsicht.Jahreszeiten)
+        {
+            var w = GodotAnsicht.Argumente(o, null, new Ansicht3D.Einstellung(false, j, null));
+            Assert.Equal(j, GodotAnsicht.JahreszeitAus(w[w.IndexOf("--jahreszeit") + 1]));
+        }
+        foreach (var (_, f) in GodotAnsicht.Feste)
+        {
+            var w = GodotAnsicht.Argumente(o, null, new Ansicht3D.Einstellung(false, Jahreszeit.Sommer, f));
+            Assert.Equal(f, GodotAnsicht.FestAus(w[w.IndexOf("--fest") + 1]));
+        }
+        Assert.Equal(4, GodotAnsicht.Jahreszeiten.Count);
+        Assert.Equal(Jahreszeit.Sommer, GodotAnsicht.JahreszeitAus(null));
+        Assert.Null(GodotAnsicht.FestAus(null));
+        Assert.Throws<ArgumentException>(() => GodotAnsicht.JahreszeitAus("sommmer"));
+        Assert.Throws<ArgumentException>(() => GodotAnsicht.FestAus("karneval"));
+        Assert.Equal("4", GodotAnsicht.Argumente(o, null, null, 9)[^1]);
     }
 }

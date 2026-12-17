@@ -39,6 +39,7 @@ public partial class Ansicht : StadtBild
         _vorrat = new Spieldatenvorrat(Quelle.Lesen);
         UmgebungUndKameraBauen();
         _g.Laden(AlleArgs());
+        _minute = NachtGewaehlt() ? Nacht : Tag;
         SonneBauen();
         OberflaecheBauen();
         if (Wert("--projekt") is { } datei)
@@ -64,24 +65,18 @@ public partial class Ansicht : StadtBild
         return i >= 0 && i + 1 < a.Length ? a[i + 1] : null;
     }
 
-    /// <summary>Fest der Stadt: wie die Bilderprobe des Spiels nach <c>--fest</c>, sonst wie das Spiel fest Weihnachten.</summary>
-    private static string? Fest() => Wert("--fest") switch
-    {
-        null or "weihnachten" => Festzeit.Weihnachten,
-        "kein" => null,
-        "ostern" => Festzeit.Ostern,
-        "halloween" => Festzeit.Halloween,
-        var w => throw new ArgumentException("--fest unbekannt: " + w),
-    };
+    /// <summary>Fest der Stadt nach <c>--fest</c> (Vorschau des bisherigen Werkzeugs, Weisung P12-964 G1); ohne: kein Fest.</summary>
+    private static string? Fest() => GodotAnsicht.FestAus(Wert("--fest"));
 
-    /// <summary>Jahreszeit: wie die Bilderprobe des Spiels nach <c>--jahreszeit</c>, sonst wie das Spiel Winter.</summary>
-    private static Jahreszeit Jahreszeit() => Wert("--jahreszeit") switch
+    /// <summary>Jahreszeit nach <c>--jahreszeit</c> (Vorschau des bisherigen Werkzeugs, Weisung P12-964 G1); ohne: Sommer.</summary>
+    private static Jahreszeit Jahreszeit() => GodotAnsicht.JahreszeitAus(Wert("--jahreszeit"));
+
+    /// <summary>Uhr nach <c>--uhr tag|nacht</c>; ohne: Tag (die Bilderprobe setzt die Uhr je Zeile).</summary>
+    private static bool NachtGewaehlt() => Wert("--uhr") switch
     {
-        null or "winter" => Lernplattform.Core.Spiel.Jahreszeit.Winter,
-        "fruehling" => Lernplattform.Core.Spiel.Jahreszeit.Fruehling,
-        "sommer" => Lernplattform.Core.Spiel.Jahreszeit.Sommer,
-        "herbst" => Lernplattform.Core.Spiel.Jahreszeit.Herbst,
-        var w => throw new ArgumentException("--jahreszeit unbekannt: " + w),
+        null or "tag" => false,
+        "nacht" => true,
+        var w => throw new ArgumentException("--uhr unbekannt: " + w),
     };
 
     private void ProjektOeffnen(string datei)
@@ -101,9 +96,12 @@ public partial class Ansicht : StadtBild
         }
     }
 
+    private long? _fassung;
+
     private void FassungOeffnen(long nummer)
     {
         _projekt = null;
+        _fassung = nummer;
         _speichern.Disabled = true;
         AuswahlZeigen(null, nummer);
         Rechnen(GodotAnsicht.Fassung(Quelle.Lesen, nummer), "Stadt 1, Fassung " + nummer.ToString(CultureInfo.InvariantCulture));
@@ -116,10 +114,13 @@ public partial class Ansicht : StadtBild
         _titel = titel;
         var fest = Fest();
         var jahreszeit = Jahreszeit();
+        // Weisung P12-964 G1: die erzeugten Shader tragen fest Winter (wie das Godot-Spiel); hier die gewaehlte Jahreszeit (JZ =
+        // Reihenfolge der Jahreszeiten: 0 Fruehling, 1 Sommer, 2 Herbst, 3 Winter)
+        _shaderJahreszeit = (int)jahreszeit;
         _rechnen = Task.Run(() =>
         {
             StadtSzene? szene = null;
-            var d = StadtRechnen.Rechnen(Quelle.Lesen, GD.Print, true, true, fest, jahreszeit, fassung, s => szene = s);
+            var d = StadtRechnen.Rechnen(Quelle.Lesen, GD.Print, true, true, fest, jahreszeit, fassung, s => szene = s, alleOrte: true);
             return (d, szene ?? throw new InvalidOperationException("keine Szene"));
         });
     }
@@ -167,6 +168,12 @@ public partial class Ansicht : StadtBild
         _zeit += delta;
         BilderprobeSchritt();
         KameraSetzen();
+        // Weisung P12-964 G2: Stadtteile um das Ziel der Kamera nachladen (die Kamera des Werkzeugs ist frei; im Spiel folgt sie der
+        // Figur, dort laedt es um die Figur). Vorher blieb der Ort am Start, aus der Hoehe ueber der Mitte fehlten dann Haeuser.
+        if (_k is not null && _d is not null)
+        {
+            _ort = new Vector3(_k.ZielX, _d.BodenAn(_k.ZielX, _k.ZielZ), _k.ZielZ);
+        }
         KachelnAnwenden(false);
         InstanzenAuswaehlen();
         AugeUndZeitSetzen();

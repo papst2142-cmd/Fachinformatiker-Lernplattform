@@ -19,20 +19,37 @@ public partial class Ansicht
     private readonly List<(string? Datei, long? Fassung)> _eintraege = [];
     private bool _rechts, _links;
 
+    private OptionButton _lichtWahl = null!, _jahrWahl = null!, _festWahl = null!;
+
+    /// <summary>Weisung P12-964 G3: Groesse der Leiste nach der Systemskalierung wie das bisherige Werkzeug (es uebergibt seine
+    /// Skalierung mit <c>--skalierung</c>; allein gestartet die des Bildschirms, mindestens 1).</summary>
+    private static float Skalierung()
+    {
+        if (Wert("--skalierung") is { } w)
+        {
+            return Math.Clamp(float.Parse(w, CultureInfo.InvariantCulture), 1f, 4f);
+        }
+        var s = DisplayServer.ScreenGetScale();
+        return float.IsFinite(s) ? Math.Clamp(s, 1f, 4f) : 1f;
+    }
+
     private void OberflaecheBauen()
     {
         _oberflaeche = new CanvasLayer { Layer = 2 };
         AddChild(_oberflaeche);
+        var sk = Skalierung();
         var schrift = GD.Load<FontFile>("res://schrift/Roboto-Regular.ttf");
-        var thema = new Theme { DefaultFont = schrift, DefaultFontSize = 18 };
+        var thema = new Theme { DefaultFont = schrift, DefaultFontSize = (int)Math.Round(18 * sk) };
         var leiste = new PanelContainer { Theme = thema };
         leiste.SetAnchorsPreset(Control.LayoutPreset.TopWide);
         _oberflaeche.AddChild(leiste);
-        var reihe = new HBoxContainer();
-        reihe.AddThemeConstantOverride("separation", 8);
+        // Weisung P12-964 G3/G4: die Leiste bricht um, wenn das Fenster schmal ist (vorher ragten Teile rechts aus dem Fenster)
+        var reihe = new HFlowContainer();
+        reihe.AddThemeConstantOverride("h_separation", (int)Math.Round(8 * sk));
+        reihe.AddThemeConstantOverride("v_separation", (int)Math.Round(4 * sk));
         leiste.AddChild(reihe);
         reihe.AddChild(new Label { Text = Werkzeug.Name + " " + Werkzeug.Anzeige + " · Godot (Test)" });
-        _liste = new OptionButton { CustomMinimumSize = new Vector2(320, 40), FocusMode = Control.FocusModeEnum.None };
+        _liste = new OptionButton { CustomMinimumSize = new Vector2(320, 40) * sk, FocusMode = Control.FocusModeEnum.None };
         reihe.AddChild(_liste);
         _oeffnen = new Button { Text = Texte.Oeffnen, FocusMode = Control.FocusModeEnum.None };
         _oeffnen.Pressed += AuswahlOeffnen;
@@ -40,9 +57,60 @@ public partial class Ansicht
         _speichern = new Button { Text = Texte.Speichern, FocusMode = Control.FocusModeEnum.None, Disabled = true };
         _speichern.Pressed += Speichern;
         reihe.AddChild(_speichern);
+        // Weisung P12-964 G1: Vorschau wie im bisherigen Werkzeug (Tag/Nacht, Jahreszeit, Fest; gleiche Woerter). Tag/Nacht wirkt
+        // sofort; Jahreszeit und Fest rechnen die Stadt neu (wie das Spiel je Programmlauf eine Stadt): das Werkzeug startet sich
+        // dafuer mit der offenen Stadt und der neuen Wahl neu
+        _lichtWahl = Wahl(reihe, [Texte.Tag, Texte.Nacht], NachtGewaehlt() ? 1 : 0, sk);
+        _lichtWahl.ItemSelected += i =>
+        {
+            _minute = i == 1 ? Nacht : Tag;
+            LichtSetzen();
+        };
+        _jahrWahl = Wahl(reihe, [.. GodotAnsicht.Jahreszeiten.Select(j => j.Name)], GodotAnsicht.Jahreszeiten.Select(j => j.Wert).ToList().IndexOf(Jahreszeit()), sk);
+        _jahrWahl.ItemSelected += _ => VorschauNeu();
+        _festWahl = Wahl(reihe, [.. GodotAnsicht.Feste.Select(f => f.Name)], GodotAnsicht.Feste.Select(f => f.Wert).ToList().IndexOf(Fest()), sk);
+        _festWahl.ItemSelected += _ => VorschauNeu();
         _meldung = new Label { SizeFlagsHorizontal = Control.SizeFlags.ExpandFill };
         reihe.AddChild(_meldung);
         ListeFuellen();
+    }
+
+    private static OptionButton Wahl(HFlowContainer reihe, string[] namen, int start, float sk)
+    {
+        var w = new OptionButton { FocusMode = Control.FocusModeEnum.None, CustomMinimumSize = new Vector2(0, 40) * sk };
+        foreach (var n in namen)
+        {
+            w.AddItem(n);
+        }
+        w.Select(start);
+        reihe.AddChild(w);
+        return w;
+    }
+
+    /// <summary>Jahreszeit oder Fest gewechselt: mit der offenen Stadt und der neuen Wahl neu starten (vorher nichts offen: nur merken,
+    /// die naechste geoeffnete Stadt nimmt sie).</summary>
+    private void VorschauNeu()
+    {
+        if (_d is null && _rechnen is null)
+        {
+            return;
+        }
+        NeuStarten(_projekt?.Datei, _projekt is null ? _fassung : null);
+    }
+
+    /// <summary>Das Werkzeug mit dieser Stadt (Projekt oder Fassung) und der Wahl der Leiste neu starten; dieses Fenster endet.</summary>
+    private void NeuStarten(string? datei, long? fassung)
+    {
+        var o = _ordner;
+        var vorschau = new Ansicht3D.Einstellung(_lichtWahl.Selected == 1, GodotAnsicht.Jahreszeiten[Math.Max(_jahrWahl.Selected, 0)].Wert,
+            GodotAnsicht.Feste[Math.Max(_festWahl.Selected, 0)].Wert);
+        var neu = GodotAnsicht.Argumente(o, datei, vorschau, Skalierung());
+        if (datei is null && fassung is { } n)
+        {
+            neu.AddRange(["--fassung", n.ToString(CultureInfo.InvariantCulture)]);
+        }
+        OS.CreateProcess(OS.GetExecutablePath(), [.. OS.GetCmdlineArgs().TakeWhile(a => a != "--"), .. neu]);
+        GetTree().Quit(0);
     }
 
     /// <summary>Projekte des Datenordners (wie "Projekt öffnen") und danach die Fassungen von Stadt 1 (nur ansehen).</summary>
@@ -92,10 +160,7 @@ public partial class Ansicht
         {
             // eine andere Stadt: das Werkzeug startet sich mit ihr neu (die Darstellung baut je Programmlauf genau eine Stadt auf,
             // wie das Spiel); dieses Fenster endet danach
-            var neu = new List<string> { "--", "--daten", _ordner.Wurzel };
-            neu.AddRange(datei is not null ? ["--projekt", datei] : ["--fassung", fassung!.Value.ToString(CultureInfo.InvariantCulture)]);
-            OS.CreateProcess(OS.GetExecutablePath(), [.. OS.GetCmdlineArgs().TakeWhile(a => a != "--"), .. neu]);
-            GetTree().Quit(0);
+            NeuStarten(datei, fassung);
             return;
         }
         if (datei is not null)

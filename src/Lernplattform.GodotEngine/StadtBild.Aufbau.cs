@@ -36,8 +36,8 @@ public partial class StadtBild
         _d = d;
         var farbe = GD.Load<TextureLayered>("res://daten/texturen_farbe.png");
         var normal = GD.Load<TextureLayered>("res://daten/texturen_normal.png");
-        var stadtShader = GD.Load<Shader>("res://daten/stadt.gdshader");
-        var instanzShader = GD.Load<Shader>("res://daten/instanz.gdshader");
+        var stadtShader = MitJahreszeit(GD.Load<Shader>("res://daten/stadt.gdshader"));
+        var instanzShader = MitJahreszeit(GD.Load<Shader>("res://daten/instanz.gdshader"));
         _stadtShader = stadtShader;
         _instanzShader = instanzShader;
         TeileLaden(stadtShader, instanzShader);

@@ -43,7 +43,7 @@ public partial class Ansicht
         _bpBild = 0;
         _bpErstesBild = true;
         _oberflaeche.Visible = false;
-        GD.Print($"BILDERPROBE start {_bpListe.Length} Bilder, Fest {Wert("--fest") ?? "weihnachten"}, Jahreszeit {Wert("--jahreszeit") ?? "winter"}, Stufe {Grafik.StufenNamen[Math.Clamp(_g.Stufe, 0, 3)]}");
+        GD.Print($"BILDERPROBE start {_bpListe.Length} Bilder, Fest {Fest() ?? "kein"}, Jahreszeit {Jahreszeit()}, Stufe {Grafik.StufenNamen[Math.Clamp(_g.Stufe, 0, 3)]}");
     }
 
     private void BilderprobeSchritt()

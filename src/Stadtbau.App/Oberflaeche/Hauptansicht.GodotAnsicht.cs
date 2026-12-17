@@ -10,6 +10,7 @@ namespace Stadtbau.Oberflaeche;
 /// "nicht verfügbar", WG-01 Frage 5a, Weisung P12-962) und der Start des
 /// Godot-Werkzeugs am Knopf "3D-Ansicht": vorher speichern, dann im eigenen Fenster mit dem offenen Projekt starten und warten
 /// (nie zwei Programme, die dieselbe Projektdatei schreiben), danach das Projekt neu laden. Mit "bisher" bleibt alles wie heute.
+/// Weisung P12-964: das Godot-Werkzeug bekommt die Vorschau (Tag/Nacht, Jahreszeit, Fest) und die Skalierung dieses Fensters mit.
 /// </summary>
 public partial class Hauptansicht
 {
@@ -60,7 +61,7 @@ public partial class Hauptansicht
                 _projekt.Speichern(vonHand: false);
             }
             Melden(Texte.AnsichtGodotLaeuft);
-            var rueck = await starter(GodotAnsicht.Argumente(_ordner, _projekt.NurLesen ? null : datei));
+            var rueck = await starter(GodotAnsicht.Argumente(_ordner, _projekt.NurLesen ? null : datei, _einstellung, TopLevel.GetTopLevel(this)?.RenderScaling ?? 1.0));
             if (rueck != 0)
             {
                 _ordner.Fehler("Godot-Ansicht endete mit " + rueck);

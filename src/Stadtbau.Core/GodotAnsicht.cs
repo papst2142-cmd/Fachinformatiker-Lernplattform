@@ -29,8 +29,10 @@ public static class GodotAnsicht
     /// <summary>Abzweig am Knopf "3D-Ansicht": Godot-Werkzeug statt der bisherigen 3D-Ansicht (gewaehlt und vorhanden).</summary>
     public static bool StattBisher(Werkzeugordner o) => Verfuegbar && WerkzeugEinstellungen.AnsichtGodot(o);
 
-    /// <summary>Befehlszeile fuer das Godot-Werkzeug (nach <c>--</c>): Datenordner und Projektdatei (null = Projektliste).</summary>
-    public static List<string> Argumente(Werkzeugordner o, string? projektDatei)
+    /// <summary>Befehlszeile fuer das Godot-Werkzeug (nach <c>--</c>): Datenordner und Projektdatei (null = Projektliste). Weisung
+    /// P12-964: dazu die Vorschau des bisherigen Werkzeugs (Tag/Nacht, Jahreszeit, Fest; <paramref name="vorschau"/>, Vorgabe wie
+    /// dort Tag, Sommer, kein Fest) und seine Skalierung (Schriftgroesse der Leiste nach der Systemskalierung, G3).</summary>
+    public static List<string> Argumente(Werkzeugordner o, string? projektDatei, Ansicht3D.Einstellung? vorschau = null, double skalierung = 1.0)
     {
         var a = new List<string> { "--", "--daten", o.Wurzel };
         if (projektDatei is not null)
@@ -38,8 +40,39 @@ public static class GodotAnsicht
             a.Add("--projekt");
             a.Add(projektDatei);
         }
+        var v = vorschau ?? Ansicht3D.Einstellung.Standard;
+        a.AddRange(["--uhr", v.Nacht ? "nacht" : "tag", "--jahreszeit", JahreszeitArg(v.Jahreszeit), "--fest", v.Fest ?? KeinFest,
+            "--skalierung", Math.Clamp(skalierung, 1.0, 4.0).ToString("0.###", System.Globalization.CultureInfo.InvariantCulture)]);
         return a;
     }
+
+    /// <summary>Wert von <c>--fest</c> ohne Fest.</summary>
+    public const string KeinFest = "kein";
+
+    /// <summary>Wahl "Jahreszeit" (gleiche Woerter wie die Vorschau des bisherigen Werkzeugs) mit dem Wert der Befehlszeile.</summary>
+    public static readonly IReadOnlyList<(string Name, Lernplattform.Core.Spiel.Jahreszeit Wert)> Jahreszeiten =
+    [
+        ("Frühling", Lernplattform.Core.Spiel.Jahreszeit.Fruehling), ("Sommer", Lernplattform.Core.Spiel.Jahreszeit.Sommer),
+        ("Herbst", Lernplattform.Core.Spiel.Jahreszeit.Herbst), ("Winter", Lernplattform.Core.Spiel.Jahreszeit.Winter),
+    ];
+
+    /// <summary>Wahl "Fest" (gleiche Woerter wie die Vorschau des bisherigen Werkzeugs); Wert null = kein Fest.</summary>
+    public static readonly IReadOnlyList<(string Name, string? Wert)> Feste =
+    [
+        (Texte.KeinFest, null), ("Ostern", Lernplattform.Core.Spiel.Festzeit.Ostern), ("Halloween", Lernplattform.Core.Spiel.Festzeit.Halloween),
+        ("Weihnachten", Lernplattform.Core.Spiel.Festzeit.Weihnachten), ("Silvester", Lernplattform.Core.Spiel.Festzeit.Silvester),
+    ];
+
+    public static string JahreszeitArg(Lernplattform.Core.Spiel.Jahreszeit j) => j.ToString().ToLowerInvariant();
+
+    /// <summary>Jahreszeit aus <c>--jahreszeit</c>; null = Vorgabe Sommer (wie die Vorschau des bisherigen Werkzeugs).</summary>
+    public static Lernplattform.Core.Spiel.Jahreszeit JahreszeitAus(string? arg) => arg is null ? Ansicht3D.Einstellung.Standard.Jahreszeit
+        : Jahreszeiten.Select(j => j.Wert).Cast<Lernplattform.Core.Spiel.Jahreszeit?>().FirstOrDefault(j => JahreszeitArg(j!.Value) == arg)
+          ?? throw new ArgumentException("--jahreszeit unbekannt: " + arg);
+
+    /// <summary>Fest aus <c>--fest</c> ("kein" = keins); null = Vorgabe kein Fest.</summary>
+    public static string? FestAus(string? arg) => arg is null or KeinFest ? null
+        : Feste.Any(f => f.Wert == arg) ? arg : throw new ArgumentException("--fest unbekannt: " + arg);
 
     /// <summary>Projekt oeffnen wie "Projekt öffnen" des bisherigen Werkzeugs (Spieldaten nach seiner Basis-Fassung).</summary>
     public static Projekt Oeffnen(string datei, Spieldatenvorrat vorrat, Werkzeugordner ablage) =>

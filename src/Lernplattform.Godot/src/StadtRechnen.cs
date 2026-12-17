@@ -32,8 +32,11 @@ public static class StadtRechnen
     /// bestimmte Fassung (Godot-Werkzeug, <c>Stadtbau.Godot</c> bindet diese Datei ein); null = die geltende Fassung aus aktiv.json
     /// wie bisher (das Spiel ruft immer so). Alles danach ist fuer beide dieselbe Rechnung. <paramref name="szeneFertig"/> bekommt die
     /// gebaute Szene (nur das Werkzeug; das Spiel gibt nichts mit).</remarks>
+    /// <remarks>Weisung P12-964 G2: <paramref name="alleOrte"/> = Probestand des Werkzeugs (alle Orte sichtbar, <see cref="StadtbauSpiel.Probestand"/>);
+    /// das Spiel ruft ohne (neuer Stand wie bisher).</remarks>
     public static Stadtdaten Rechnen(Func<string, byte[]?> lesen, Action<string>? protokoll = null, bool schere = true, bool stellen = true,
-        string? fest = Festzeit.Weihnachten, Jahreszeit jahreszeit = Jahreszeit.Winter, StadtFassung? fassung = null, Action<StadtSzene>? szeneFertig = null)
+        string? fest = Festzeit.Weihnachten, Jahreszeit jahreszeit = Jahreszeit.Winter, StadtFassung? fassung = null, Action<StadtSzene>? szeneFertig = null,
+        bool alleOrte = false)
     {
         var uhr = System.Diagnostics.Stopwatch.StartNew();
         byte[] Muss(string pfad) => lesen(pfad) ?? throw new FileNotFoundException(pfad);
@@ -52,8 +55,18 @@ public static class StadtRechnen
                 Encoding.UTF8.GetString(Muss("inhalte_csharp/grafik/zuordnung.json")))
             .Mit(GrafikBibliothek.KatalogLaden(Muss("inhalte_csharp/grafik/katalog_verbaut.bin"),
                 Encoding.UTF8.GetString(Muss("inhalte_csharp/grafik/katalog_verbaut.json"))));
-        var ablauf = new Spielablauf(stadt.Inhalt);
-        ablauf.Profil("Probe", new PyObjekt { { "haut", "hell" }, { "frisur", "kurz" }, { "haarfarbe", "braun" }, { "oberteil", "cyan" }, { "kreis", "cyan" } }, Ereignisse.Normal);
+        // Weisung P12-964 G2: mit alleOrte (nur Werkzeug und Bildvergleich --nur-stadt) der Probestand des Werkzeugs, in dem alle Orte
+        // zu sehen sind (Lokschuppen, Gewerbehof, Filiale ...); das Spiel rechnet wie bisher mit einem neuen Stand
+        Spielablauf ablauf;
+        if (alleOrte)
+        {
+            ablauf = StadtbauSpiel.Probestand(stadt.Inhalt);
+        }
+        else
+        {
+            ablauf = new Spielablauf(stadt.Inhalt);
+            ablauf.Profil("Probe", new PyObjekt { { "haut", "hell" }, { "frisur", "kurz" }, { "haarfarbe", "braun" }, { "oberteil", "cyan" }, { "kreis", "cyan" } }, Ereignisse.Normal);
+        }
         var ladenMs = uhr.ElapsedMilliseconds;
         var szene = StadtSzene.Bauen(stadt, ablauf.Stand, grafik, fest, feste, jahreszeit);
         // S 0.82.0 (P12-959): das Godot-Werkzeug braucht die Szene fuer Kamera und Orte (Hoehe des Gelaendes, Tueren, Parks)
