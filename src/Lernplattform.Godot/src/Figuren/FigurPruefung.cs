@@ -32,8 +32,36 @@ public static class FigurPruefung
 
     private static bool Teil(string name) => _teile is null || _teile.Contains(name);
 
+    /// <summary>
+    /// Weisung L-67 M4 (Nico 16.12.2026): die Pruefung laeuft in godot_spiel auf 3 Rechnern (Teilpruefungen, je Teil gleiche
+    /// Pruefungen und Grenzen) und FigurPruefungZusammen setzt daraus den vollen Bericht und die eine FIGUREN-Zeile zusammen.
+    /// "kern" = die Bloecke ohne eigenen Abschnitt (Fusshoehen, figuren, durchstich, gegenproben), "arm_mann"/"arm_frau" = Durchstich
+    /// Arm je Koerper. Je Abschnitt
+    /// merkt sich die Pruefung die roten Zeilen in Reihenfolge (nur der Teilbericht schreibt sie, der volle Bericht bleibt gleich).
+    /// </summary>
+    private static (string Schluessel, string Ubc)[] KernKoerper() => Teil("kern") ? FigurTabelle.Koerper : [];
+
+    private static List<string> _rot = [];
+    private static readonly List<(string Name, List<string> Rot)> _rotJe = [];
+    private static int _rotBis;
+    private static readonly System.Diagnostics.Stopwatch _uhr = new();
+
+    /// <summary>Rote Zeilen seit der letzten Grenze gehoeren zu <paramref name="name"/>; die Zeit des Abschnitts steht im Log.</summary>
+    private static void Grenze(string name)
+    {
+        _rotJe.Add((name, _rot.Skip(_rotBis).ToList()));
+        _rotBis = _rot.Count;
+        if (Teil(name == "kern_2" ? "kern" : name)) { GD.Print(string.Create(CultureInfo.InvariantCulture, $"FIGURPRUEFUNG zeit {name}: {_uhr.Elapsed.TotalSeconds:0.0} s")); }
+        _uhr.Restart();
+    }
+
     /// <summary>Ein Abschnitt des Berichts (in der Teilpruefung leer, wenn nicht gewaehlt).</summary>
-    private static string Abschnitt(string name, Func<string> bericht) => Teil(name) ? bericht() : "";
+    private static string Abschnitt(string name, Func<string> bericht)
+    {
+        var text = Teil(name) ? bericht() : "";
+        Grenze(name);
+        return text;
+    }
 
     public static bool Ausfuehren(Node wurzel, string bericht, string? teile = null, string? kleidungen = null)
     {
@@ -41,6 +69,10 @@ public static class FigurPruefung
         FigurTabelle.NurKleidungen.Value = kleidungen?.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
         var teilpruefung = _teile is not null || kleidungen is not null;
         var rot = new List<string>();
+        _rot = rot;
+        _rotJe.Clear();
+        _rotBis = 0;
+        _uhr.Restart();
         var sb = new StringBuilder();
         sb.Append("{\"format\":1");
         // Pruefsummen der Dateien (der Test vergleicht sie mit den eingecheckten Dateien: Bericht passt zu den Teilen)
@@ -54,7 +86,7 @@ public static class FigurPruefung
         if (!liste.SequenceEqual(soll)) { rot.Add($"Bewegungen {string.Join(",", liste)} statt {string.Join(",", soll)}"); }
         sb.Append(",\n\"bewegungen\":[").Append(string.Join(",", liste.Select(x => $"\"{x}\""))).Append(']');
         var daten = FigurModell.Tabelle();
-        foreach (var (k, _) in FigurTabelle.Koerper)
+        foreach (var (k, _) in KernKoerper())
         {
             foreach (var n in FigurTabelle.Bewegungen)
             {
@@ -66,7 +98,7 @@ public static class FigurPruefung
         // 1. und 4.: Haut, Frisur und Dreiecke je Figur
         sb.Append(",\n\"figuren\":[");
         var erst = true;
-        foreach (var (k, _) in FigurTabelle.Koerper)
+        foreach (var (k, _) in KernKoerper())
         {
             foreach (var kl in FigurTabelle.KleidungenVon(k))
             {
@@ -105,7 +137,7 @@ public static class FigurPruefung
         // 3.: Durchstich unter der Kapuze in allen Bewegungen
         sb.Append(",\n\"durchstich\":[");
         erst = true;
-        foreach (var (k, _) in FigurTabelle.Koerper)
+        foreach (var (k, _) in KernKoerper())
         {
             foreach (var (f, _) in FigurTabelle.Frisuren(k))
             {
@@ -121,6 +153,7 @@ public static class FigurPruefung
             }
         }
         sb.Append("]");
+        Grenze("kern");
         // A 1.63.0 (Weisung P12-902 Punkt 1): Ich-Sicht dreht die ganze Figur, nie Kopf, Haar, Kapuze oder Kragen im Bild
         // (FigurIchPruefung, mit Gegenprobe Stand A 1.62.0)
         sb.Append(",\n\"ich_sicht\":[\n").Append(Abschnitt("ich_sicht", () => FigurIchPruefung.Bericht(wurzel, rot))).Append(']');
@@ -176,8 +209,10 @@ public static class FigurPruefung
         // und keinem Bild (30 je s) liegt eine Haut-Ecke mehr als 2 mm ausserhalb des Aermels (je Figur mit freiem Unterarm, FigurAermel)
         sb.Append(",\n\"durchstich_arm\":[");
         erst = true;
+        // L-67 M4: der laengste Block (rund 40 % der Pruefung) je Koerper ein eigener Teil "arm_<koerper>"
         foreach (var (k, _) in FigurTabelle.Koerper)
         {
+            if (!Teil("arm_" + k)) { Grenze("arm_" + k); continue; }
             foreach (var kl in FigurTabelle.KleidungenVon(k))
             {
                 var m = FigurModell.Bauen(k, kl, "kurz", false, false);
@@ -209,12 +244,13 @@ public static class FigurPruefung
                 GD.Print(string.Create(CultureInfo.InvariantCulture, $"FIGURPRUEFUNG durchstich arm {k} {kl}: bilder {bilder} rot {rotB} ecken im aermel hoechstens {ecken} max {maxCm:0.00} cm, gegenprobe {probeCm} cm rot {rotG} (max {maxG:0.00} cm), gegenprobe unter dem aermel {unterCm} cm rot {rotU} von {bilderU} bildern mit haut darunter (max {maxU:0.00} cm)"));
                 m.Wurzel.Free();
             }
+            Grenze("arm_" + k);
         }
         sb.Append("]");
         // Gegenprobe: rohe Frisur (nicht die Kapuzen-Fassung) unter der Kapuze muss durchstechen (Pruefung sieht den Fehler)
         sb.Append(",\n\"gegenprobe\":[");
         erst = true;
-        foreach (var (k, _) in FigurTabelle.Koerper)
+        foreach (var (k, _) in KernKoerper())
         {
             var m = FigurModell.Bauen(k, "ranger", "lang", false, false, rohesHaar: true);
             wurzel.AddChild(m.Wurzel);
@@ -229,6 +265,7 @@ public static class FigurPruefung
         sb.Append("]");
         // Gegenprobe Durchblick: das Loch der Quelle wieder auf (das Dreieck der Hose, dessen Mitte der Stelle des Lochs in der
         // Quaternius-Datei am naechsten liegt, faellt weg); die Pruefung muss es finden (sieht Loecher)
+        if (Teil("kern"))
         {
             var m = FigurModell.Bauen("mann", "peasant", "kurz", false, false);
             var hose = m.Kleidung.First(x => x.Name.ToString().Contains("Legs", StringComparison.Ordinal));
@@ -249,18 +286,35 @@ public static class FigurPruefung
         // A 1.64.0 (Weisung P12-934): befristete Liste "bekannt rot bis A 1.65.0" (BekanntRot). Alle roten Zeilen stehen im Bericht;
         // "gruen_mit_liste" nur, wenn jede rote Zeile von einem Eintrag gedeckt ist (gleiche Art und Figur, keine Kennzahl groesser).
         var bekannt = Lernplattform.GodotTeil.BekanntRot.Laden(ProjectSettings.GlobalizePath($"res://{FigurTabelle.Ordner}/" + Lernplattform.GodotTeil.BekanntRot.Datei));
-        var ungedeckt = Lernplattform.GodotTeil.BekanntRot.Ungedeckt(rot, bekannt);
+        // A 1.66.0 Teil 11 (Weisung P12-968 Punkt 1, Fund Thread L): "ungedeckt" rechnet erst Abschluss aus der fertigen Liste "rot";
+        // vorher stand die Rechnung vor der Naht-Pruefung, eine rote Naht-Zeile blieb ungedeckt unbemerkt ("FIGUREN OK MIT LISTE")
         // A 1.65.0 (Baustein 8): Naht-Pruefung des Baus (Zeilen "naht ..." in bau_bericht.txt, FigurNaht)
+        Grenze("kern_2");
         if (Teil("naht")) { sb.Append(",\n\"naht\":[\n").Append(NahtBericht(rot)).Append(']'); }
+        Grenze("naht");
+        bew.Free();
+        return Abschluss(sb, rot, bekannt, teilpruefung ? $"{teile ?? "alle"} | {kleidungen ?? "alle"}" : null, teilpruefung ? _rotJe : null, bericht);
+    }
+
+    /// <summary>
+    /// Ende des Berichts (rot, rot_ungedeckt, ergebnis), Datei schreiben, ROT- und FIGUREN-Zeilen. Gemeinsam fuer die volle Pruefung
+    /// und FigurPruefungZusammen (L-67 M4), damit der zusammengesetzte Bericht bytegleich dem der vollen Pruefung ist.
+    /// </summary>
+    internal static bool Abschluss(StringBuilder sb, List<string> rot, IReadOnlyList<string> bekannt, string? teil, List<(string Name, List<string> Rot)>? rotJe, string bericht)
+    {
+        var ungedeckt = Lernplattform.GodotTeil.BekanntRot.Ungedeckt(rot, bekannt);
         var ergebnis = rot.Count == 0 ? "gruen" : ungedeckt.Count == 0 ? "gruen_mit_liste" : "rot";
-        if (teilpruefung) { ergebnis = "teil_" + ergebnis; sb.Append(",\n\"teil\":").Append(System.Text.Json.JsonSerializer.Serialize($"{teile ?? "alle"} | {kleidungen ?? "alle"}")); }
+        if (rotJe is not null)
+        {
+            sb.Append(",\n\"rot_je\":[").Append(string.Join(",", rotJe.Select(x => $"\n [{System.Text.Json.JsonSerializer.Serialize(x.Name)},[{string.Join(",", x.Rot.Select(r => System.Text.Json.JsonSerializer.Serialize(r)))}]]"))).Append(']');
+        }
+        if (teil is not null) { ergebnis = "teil_" + ergebnis; sb.Append(",\n\"teil\":").Append(System.Text.Json.JsonSerializer.Serialize(teil)); }
         sb.Append(",\n\"rot\":[").Append(string.Join(",", rot.Select(r => System.Text.Json.JsonSerializer.Serialize(r)))).Append(']');
         sb.Append(",\n\"rot_ungedeckt\":[").Append(string.Join(",", ungedeckt.Select(r => System.Text.Json.JsonSerializer.Serialize(r)))).Append(']');
         sb.Append(",\n\"ergebnis\":\"").Append(ergebnis).Append("\"\n}\n");
-        bew.Free();
         System.IO.File.WriteAllText(bericht, sb.ToString());
         foreach (var r in rot) { GD.Print((ungedeckt.Contains(r) ? "FIGURPRUEFUNG ROT " : "FIGURPRUEFUNG ROT (bekannt, Liste bis A 1.65.0) ") + r); }
-        GD.Print((teilpruefung ? "FIGUREN TEILPRUEFUNG " : "") + (rot.Count == 0 ? "FIGUREN OK" : ungedeckt.Count == 0 ? $"FIGUREN OK MIT LISTE ({rot.Count} bekannt rot bis A 1.65.0)" : $"FIGUREN ROT {ungedeckt.Count} (dazu {rot.Count - ungedeckt.Count} bekannt)"));
+        GD.Print((teil is not null ? "FIGUREN TEILPRUEFUNG " : "") + (rot.Count == 0 ? "FIGUREN OK" : ungedeckt.Count == 0 ? $"FIGUREN OK MIT LISTE ({rot.Count} bekannt rot bis A 1.65.0)" : $"FIGUREN ROT {ungedeckt.Count} (dazu {rot.Count - ungedeckt.Count} bekannt)"));
         return ungedeckt.Count == 0;
     }
 

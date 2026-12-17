@@ -74,16 +74,7 @@ jobs:
           set -euo pipefail
           dotnet build Pruefbau.csproj -c Debug 2>&1 | tee /tmp/pruefbau.log | grep -E " error |Build succeeded" | sort -u
           grep -q "Build succeeded" /tmp/pruefbau.log
-      - name: "Figurteile pruefen (A 1.62.0, Weisung P12-861 E1: Haut, Frisur unter der Kapuze, Durchstich in allen Bewegungen)"
-        working-directory: src/Lernplattform.Godot
-        run: |
-          set -euo pipefail
-          # dieselbe Pruefung wie beim Bau; der neue Bericht muss gleich dem eingecheckten figuren/pruefung.json sein
-          mkdir -p ../../ausgabe/figuren
-          timeout 1800 "$GODOT" --headless --path . -- --figuren-pruefen ../../ausgabe/figuren/pruefung.json > ../../ausgabe/figuren/pruefung.log 2>&1 || true
-          grep -E "^FIGURPRUEFUNG|^FIGUREN" ../../ausgabe/figuren/pruefung.log | cut -c1-300
-          grep -q "^FIGUREN OK" ../../ausgabe/figuren/pruefung.log
-          diff figuren/pruefung.json ../../ausgabe/figuren/pruefung.json
+      # "Figurteile pruefen" steht seit Weisung L-67 M4 in den Jobs figuren-teil (3 Rechner) und figuren (zusammen)
       - name: "glTF-Validator (A 1.65.0, Weisung P12-950: Khronos, Fehler rot, Warnungen gelistet, Selbsttest kaputte glb)"
         run: bash werkzeuge/godot/gltf_pruefen.sh src/Lernplattform.Godot/figuren
       - name: Start-Test Linux (Software-Grafik, Grafikweg-Messung, zwei Runden)
@@ -585,4 +576,122 @@ jobs:
         with:
           name: godot-release-${{ matrix.rid }}
           path: ausgabe/mac_paket/
+          if-no-files-found: warn
+
+  figuren-teil:
+    # Weisung L-67 M4 (Nico 16.12.2026): "Figurteile pruefen" (A 1.62.0, Weisung P12-861 E1: Haut, Frisur unter der Kapuze,
+    # Durchstich in allen Bewegungen und alle spaeteren Abschnitte) lief in einem Schritt und riss die 30-min-Grenze. Jetzt drei
+    # Teilpruefungen auf drei Rechnern, je Teil dieselben Pruefungen und dieselbe Grenze (timeout 1800 s); jeder Abschnitt laeuft in
+    # genau einem Teil (prueft der Job figuren). Aufteilung nach den Zeiten je Abschnitt (Zeilen "FIGURPRUEFUNG zeit"):
+    # Durchstich Arm je Koerper ein Teil (rund 40 % der Pruefung). Ein neuer Abschnitt in FigurPruefung muss hier in einen Teil,
+    # sonst ist der Job figuren rot ("in 0 Teilen").
+    name: figuren (Teil ${{ matrix.teil }} von 3)
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - teil: 1
+            abschnitte: "arm_mann,nacken"
+          - teil: 2
+            abschnitte: "arm_frau,rock,oberteil,ich_ruhig,vorschau,gang,farbe,leute_farbe,hautton,radler,saum,schuhrand,huefte,uebergang,schritt,buendchen,naht"
+          - teil: 3
+            abschnitte: "kern,selbst,ich_sicht,hand_luecke,haaransatz,knoechel"
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-dotnet@v5
+        with:
+          global-json-file: global.json
+      - name: Godot zwischenspeichern
+        id: godot-cache
+        uses: actions/cache@v5
+        with:
+          path: |
+            ~/godot
+            ~/.local/share/godot/export_templates
+          key: godot-${{ env.GODOT_VERSION }}-mono-spiel-v1
+      - name: Godot und Vorlagen laden (Pruefsummen fest eingetragen)
+        if: steps.godot-cache.outputs.cache-hit != 'true'
+        run: bash werkzeuge/godot/holen.sh
+      - name: Godot-Pfad
+        run: echo "GODOT=$HOME/godot/Godot_v${GODOT_VERSION}-stable_mono_linux_x86_64/Godot_v${GODOT_VERSION}-stable_mono_linux.x86_64" >> "$GITHUB_ENV"
+      - name: Bauen (Erzeuger, Godot-Import, dotnet build)
+        run: |
+          set -euo pipefail
+          dotnet run --project werkzeuge/godot/erzeuger -c Release -- . src/Lernplattform.Godot/daten
+          cd src/Lernplattform.Godot
+          timeout 1800 "$GODOT" --headless --import 2>&1 | grep -E "ERROR|SHADER" | grep -v "EditorSettings not" || true
+          dotnet build -c Debug 2>&1 | grep -E " error |Build succeeded" | sort -u
+      - name: Figurteile pruefen (Teil ${{ matrix.teil }})
+        working-directory: src/Lernplattform.Godot
+        run: |
+          set -euo pipefail
+          mkdir -p ../../ausgabe/figuren
+          s=$(date +%s)
+          timeout 1800 "$GODOT" --headless --path . -- --figuren-pruefen ../../ausgabe/figuren/teil${{ matrix.teil }}.json --teil "${{ matrix.abschnitte }}" > ../../ausgabe/figuren/teil${{ matrix.teil }}.log 2>&1 || true
+          echo "Teil ${{ matrix.teil }}: $(( $(date +%s) - s )) s"
+          grep -E "^FIGURPRUEFUNG|^FIGUREN" ../../ausgabe/figuren/teil${{ matrix.teil }}.log | cut -c1-300
+          # Teil zu Ende gelaufen (eine Teilpruefung endet nie mit "FIGUREN OK"; das Ergebnis macht der Job figuren)
+          grep -q "^FIGUREN TEILPRUEFUNG" ../../ausgabe/figuren/teil${{ matrix.teil }}.log
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: figuren-teil-${{ matrix.teil }}
+          path: ausgabe/figuren/
+          if-no-files-found: warn
+
+  figuren:
+    # Weisung L-67 M4: die drei Teilberichte zum vollen Bericht (FigurPruefungZusammen, gleiche Rechnung mit bekannt_rot.json wie die
+    # volle Pruefung) und genau eine FIGUREN-Zeile; der Bericht muss wie bisher gleich dem eingecheckten figuren/pruefung.json sein.
+    # Rot auch, wenn ein Teil fehlt, ein Abschnitt in keinem oder mehreren Teilen lief oder die Teile verschiedene Dateien sahen.
+    name: figuren (Teile zusammen, Figurteile pruefen)
+    needs: figuren-teil
+    if: "!cancelled()"
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-dotnet@v5
+        with:
+          global-json-file: global.json
+      - name: Godot zwischenspeichern
+        id: godot-cache
+        uses: actions/cache@v5
+        with:
+          path: |
+            ~/godot
+            ~/.local/share/godot/export_templates
+          key: godot-${{ env.GODOT_VERSION }}-mono-spiel-v1
+      - name: Godot und Vorlagen laden (Pruefsummen fest eingetragen)
+        if: steps.godot-cache.outputs.cache-hit != 'true'
+        run: bash werkzeuge/godot/holen.sh
+      - name: Godot-Pfad
+        run: echo "GODOT=$HOME/godot/Godot_v${GODOT_VERSION}-stable_mono_linux_x86_64/Godot_v${GODOT_VERSION}-stable_mono_linux.x86_64" >> "$GITHUB_ENV"
+      - name: Bauen (Erzeuger, Godot-Import, dotnet build)
+        run: |
+          set -euo pipefail
+          dotnet run --project werkzeuge/godot/erzeuger -c Release -- . src/Lernplattform.Godot/daten
+          cd src/Lernplattform.Godot
+          timeout 1800 "$GODOT" --headless --import 2>&1 | grep -E "ERROR|SHADER" | grep -v "EditorSettings not" || true
+          dotnet build -c Debug 2>&1 | grep -E " error |Build succeeded" | sort -u
+      - uses: actions/download-artifact@v8
+        with:
+          pattern: figuren-teil-*
+          path: ausgabe/figuren
+          merge-multiple: true
+      - name: "Figurteile pruefen (A 1.62.0, Weisung P12-861 E1; seit L-67 M4 aus 3 Teilen zusammengesetzt)"
+        working-directory: src/Lernplattform.Godot
+        run: |
+          set -euo pipefail
+          a=../../ausgabe/figuren
+          timeout 600 "$GODOT" --headless --path . -- --figuren-zusammen $a/pruefung.json $a/teil1.json $a/teil2.json $a/teil3.json > $a/pruefung.log 2>&1 || true
+          grep -E "^FIGURPRUEFUNG|^FIGUREN" $a/pruefung.log | cut -c1-300
+          grep -q "^FIGUREN OK" $a/pruefung.log
+          diff figuren/pruefung.json $a/pruefung.json
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: figuren-pruefung
+          path: ausgabe/figuren/
           if-no-files-found: warn
