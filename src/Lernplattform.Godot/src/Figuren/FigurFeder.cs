@@ -73,11 +73,55 @@ public static class FigurFeder
 
     public static bool HatKnochen(Skeleton3D sk) => sk.FindBone(Name(0, 0)) >= 0;
 
+    /// <summary>So weit (m, Dateimass) wird die Radlerhose unter einem Rock mit Federknochen nach innen gezogen (Rock 2: die schwarze
+    /// Radlerhose stach an der Huefte als dunkles Loch durch den Stoff, Nico Bild v5 Gehen 0:05 und Aufstehen; mit 2 cm keine mehr).</summary>
+    public static readonly float RadlerEin = Wert("B2FEDERRADLER", 0.02f);
+
+    private static readonly Dictionary<Mesh, ArrayMesh> Eingezogen = [];
+
+    /// <summary>Radlerhose eines Rocks mit Federknochen um <see cref="RadlerEin"/> entlang der Normalen nach innen ziehen (Netz einmal je
+    /// Quelle neu, Gewichte und Flaechen bleiben).</summary>
+    public static int RadlerEinziehen(Skeleton3D sk, IEnumerable<MeshInstance3D> kleidung)
+    {
+        if (!HatKnochen(sk) || RadlerEin <= 0f) { return 0; }
+        var n = 0;
+        foreach (var x in kleidung.Where(x => x.Name.ToString().Contains("Radler", StringComparison.OrdinalIgnoreCase) && x.Mesh is ArrayMesh))
+        {
+            var q = (ArrayMesh)x.Mesh;
+            if (!Eingezogen.TryGetValue(q, out var am))
+            {
+                am = new ArrayMesh();
+                for (var i = 0; i < q.GetSurfaceCount(); i++)
+                {
+                    var arr = q.SurfaceGetArrays(i);
+                    var v = arr[(int)Mesh.ArrayType.Vertex].AsVector3Array();
+                    var nn = arr[(int)Mesh.ArrayType.Normal].AsVector3Array();
+                    for (var j = 0; j < v.Length; j++) { v[j] -= nn[j] * RadlerEin; }
+                    arr[(int)Mesh.ArrayType.Vertex] = v;
+                    am.AddSurfaceFromArrays(Mesh.PrimitiveType.Triangles, arr, flags: q.SurfaceGetFormat(i));
+                    am.SurfaceSetMaterial(i, q.SurfaceGetMaterial(i));
+                    am.SurfaceSetName(i, q.SurfaceGetName(i));
+                }
+                am.ResourceName = q.ResourceName;
+                Eingezogen[q] = am;
+            }
+            x.Mesh = am;
+            n++;
+        }
+        return n;
+    }
+
     /// <summary>Radius der Knie-Kapsel (m), 0 = keine.</summary>
     public static readonly float KnieRadius = Wert("B2FEDERKNIE", 0.12f);
 
     /// <summary>Radius der Hand-Kapsel (m), 0 = keine. Vorgabe 0 (P12-955 R2 geprueft): eine Kapsel um die Hand schiebt die Gelenke
     /// darueber nach oben, der Stoff legt sich ueber die Hand (Nico Bild 3, 13:01 MEZ; Probe 16.12. mit 2,5 und 6 cm wieder so).</summary>
+    /// <summary>Oberschenkel-Kapseln (Rock 2, Nico 17.12.2026 06:45 MEZ: zurueck auf v3 und dessen Funde beheben): 1 cm dicker als gemessen
+    /// (der Oberschenkel stach beim Laufen vorn kurz durch den Stoff, zwischen zwei Gelenken spannt der Stoff gerade) und erst ab 30 % der
+    /// Strecke Huefte -> Knie (die Kugel am Hueftgelenk reichte bis zum Bund und drueckte die oberen Gelenke nach aussen, der Stoff knickte
+    /// an der Huefte ein). Lochzaehler Rundum-Video Kleid: 87 -> 31 Bilder mit Haut im Stoff.</summary>
+    public static readonly float OberZu = Wert("B2FEDEROBERZU", 0.01f), OberVon = Wert("B2FEDEROBERVON", 0.3f);
+
     public static readonly float HandRadius = Wert("B2FEDERHAND", 0f);
 
     /// <summary>Kapseln: (Knochen, Ziel-Knochen fuer die Laenge, Radius, Von, Bis (Anteil der Strecke Knochen -> Ziel), Hinten (m zur
@@ -87,9 +131,9 @@ public static class FigurFeder
     /// Vorher Oberschenkel 8,5 cm und Wade 6 cm: das Knie stand in der Hocke 2-5 cm durch die Kapsel und damit durch den Stoff.</summary>
     public static readonly (string Knochen, string Bis, float Radius, float Von, float BisT, float Hinten, bool InnenSeite)[] Kapseln =
     [
-        ("thigh_l", "calf_l", 0.099f, 0f, 1f, 0f, false), ("thigh_r", "calf_r", 0.099f, 0f, 1f, 0f, false),
+        ("thigh_l", "calf_l", 0.099f + OberZu, OberVon, 1f, 0f, false), ("thigh_r", "calf_r", 0.099f + OberZu, OberVon, 1f, 0f, false),
         // innen am Oberschenkel um Innen (m) zur Mitte versetzt: der Stoff spannt zwischen den Beinen, faellt nicht in die Luecke
-        ("thigh_l", "calf_l", 0.085f, 0f, 1f, 0f, true), ("thigh_r", "calf_r", 0.085f, 0f, 1f, 0f, true),
+        ("thigh_l", "calf_l", 0.085f + OberZu, OberVon, 1f, 0f, true), ("thigh_r", "calf_r", 0.085f + OberZu, OberVon, 1f, 0f, true),
         // Wade oben mit Knie: Mitte 1,5 cm hinter der Achse, Radius 9,6 cm (deckt vorn das Knie mit 8,1 cm, hinten die Wade mit 11,1 cm)
         ("calf_l", "foot_l", 0.096f, 0f, 0.6f, 0.015f, false), ("calf_r", "foot_r", 0.096f, 0f, 0.6f, 0.015f, false),
         ("calf_l", "foot_l", 0.065f, 0.6f, 1f, 0.01f, false), ("calf_r", "foot_r", 0.065f, 0.6f, 1f, 0.01f, false),
@@ -284,6 +328,12 @@ public static class FigurFeder
     /// ziehen zu dieser Lage, die Kapseln halten den Stoff vom Bein weg. Ohne die Vorgabe laege das erste Gelenk vorn beim Sitzen in Hoehe
     /// der Oberschenkel zwischen den Beinen (Lage zum Becken wie im Stehen) und der Stoff hinge zwischen den Knien.
     /// </summary>
+    /// <summary>Glaettung der Vorgabe je Bild (0 = keine): Anteil der letzten Kipp-Lage, der bleibt (Rock 2: 0,5; der Uebergang Sitzen ->
+    /// Stehen dauert im Spiel nur wenige Bilder, ohne Glaettung schlug der Stoff in einem Bild um).</summary>
+    public static float Glatt = Wert("B2FEDERGLATT", 0.5f);
+
+    private static readonly System.Runtime.CompilerServices.ConditionalWeakTable<Skeleton3D, Quaternion[]> Letzte = new();
+
     public static void Vorgabe(Skeleton3D sk)
     {
         var r0 = sk.FindBone(Name(0, 0));
@@ -302,6 +352,7 @@ public static class FigurFeder
             return (MathF.Atan2(d.X, d.Z), hebung);
         }
         var beine = new[] { Bein("thigh_l", "calf_l"), Bein("thigh_r", "calf_r") };
+        var alt = Glatt > 0f ? Letzte.GetValue(sk, _ => new Quaternion[Ketten]) : null;
         var max = Mathf.DegToRad(VorgabeMax);
         for (var c = 0; c < Ketten; c++)
         {
@@ -323,7 +374,10 @@ public static class FigurFeder
             alpha = MathF.Min(max, alpha);
             var b = sk.FindBone(Name(c, 0));
             var achse = new Vector3(MathF.Cos(kipp), 0f, -MathF.Sin(kipp));
-            sk.SetBonePoseRotation(b, sk.GetBoneRest(b).Basis.GetRotationQuaternion() * new Quaternion(achse, -alpha));
+            var ziel = new Quaternion(achse, -alpha);
+            if (Glatt > 0f && alt is not null && alt[c] is var q0 && q0 != default) { ziel = q0.Slerp(ziel, 1f - Glatt); }
+            if (alt is not null) { alt[c] = ziel; }
+            sk.SetBonePoseRotation(b, sk.GetBoneRest(b).Basis.GetRotationQuaternion() * ziel);
         }
     }
 

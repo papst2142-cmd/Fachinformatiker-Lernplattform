@@ -140,6 +140,7 @@ public sealed class FigurModell
         if (bart) { mod.Haar.AddRange(Uebernehmen(sk, Neu($"frisur_{koerper}_bart.glb"), n => (fern is null || IstFern(n) == fern) && Grund(n) == haarName)); }
         // A 1.65.0 (P12-953): Federknochen fuer Rock und Kleid (ohne Rock-Knochen nichts)
         FigurFeder.Einrichten(sk);
+        FigurFeder.RadlerEinziehen(sk, mod.Kleidung);
         return mod;
     }
 
