@@ -144,4 +144,47 @@ public class FarbNamenTests
         Assert.Equal("Anthrazit", Outfits.FarbName("#3a3f47"));
         Assert.Equal("Beige", AltRgb("#b8b8b8").Name);
     }
+
+    /// <summary>
+    /// A 1.65.0 (Weisung P12-969 N1): die festen Farben der Stuecke ohne Farbwahl (Kleidungsteile.FesteFarbe) heissen wie ihre Farbe;
+    /// strenger als das Raster: ab Buntheit 10 kein unbunter Name (Alltag-Hose Mann #5a5241, braungrau, hiess "Dunkelgrau").
+    /// Gegenprobe: ohne die Stuetze "Graubraun" ist die Hose wieder "Dunkelgrau" und rot.
+    /// </summary>
+    [Fact]
+    public void FarbName_FesteFarben_KeinGrauFuerBraun()
+    {
+        static List<string> Funde(Func<string, (string Name, string Hex)> namen)
+        {
+            var funde = new List<string>();
+            foreach (var koerper in new[] { "mann", "frau" })
+            {
+                foreach (var (stelle, _) in Kleidungsteile.Stellen)
+                {
+                    if (Kleidungsteile.FesteFarbe(koerper, "alltag", stelle) is not { } hex) { continue; }
+                    var s = namen(hex);
+                    var (c, _) = Ch(Outfits.Lab(hex));
+                    if (Passt(hex, s) is { } grund) { funde.Add($"{koerper} {stelle} {hex} {s.Name}: {grund}"); }
+                    else if (c >= 10 && Outfits.Unbunt.Contains(s.Name)) { funde.Add($"{koerper} {stelle} {hex} {s.Name}: braun/bunt heisst grau"); }
+                }
+            }
+            return funde;
+        }
+        var funde = Funde(Outfits.FarbStuetze);
+        Assert.True(funde.Count == 0, string.Join("\n", funde));
+        Assert.Equal("Graubraun", Outfits.FarbName(Kleidungsteile.FesteFarbe("mann", "alltag", Kleidungsteile.Unterteil)!));
+        Assert.Equal("Braun", Outfits.FarbName(Kleidungsteile.FesteFarbe("mann", "alltag", Kleidungsteile.Schuhe)!));
+        Assert.Equal("Jeansblau", Outfits.FarbName(Kleidungsteile.FesteFarbe("frau", "alltag", Kleidungsteile.Unterteil)!));
+        Assert.Equal("Hellgrau", Outfits.FarbName(Kleidungsteile.FesteFarbe("frau", "alltag", Kleidungsteile.Schuhe)!));
+        // Gegenprobe: die Stuetzen ohne "Graubraun" (Stand Kopf a6d2608)
+        (string Name, string Hex) OhneGraubraun(string hex)
+        {
+            var l = Outfits.Lab(hex);
+            return Outfits.Vorwahl.Concat(Outfits.Benennung).Where(v => v.Name != "Graubraun").MinBy(v =>
+            {
+                var l2 = Outfits.Lab(v.Hex);
+                return ((l.L - l2.L) * (l.L - l2.L)) + ((l.A - l2.A) * (l.A - l2.A)) + ((l.B - l2.B) * (l.B - l2.B));
+            });
+        }
+        Assert.Contains("mann " + Kleidungsteile.Unterteil + " #5a5241 Dunkelgrau: braun/bunt heisst grau", Funde(OhneGraubraun));
+    }
 }
