@@ -66,7 +66,7 @@ HOSE = ("_Hose", "_Jeans", "_Legs")   # lange Hose (P12-957): Netz endet so
 BEIN_PX, BEIN_HOSE = 4, 0.9
 BUND_ZUBEHOER = ("Belt", "Kneepad", "KneePad", "Feet", "Acc_", "Bracer", "Pauldron", "Schuhe", "Krawatte")
 BUND_FARBE, BUND_ABSTAND = 1.0, 60   # fremder Stoff am Bund: Farbe im Foto naeher an einem Oberteil als an der Hose; Oberteil mindestens 60 (Summe RGB) anders als die Hose
-BUND_SCHLIESS, BUND_PX = 12, 30   # P12-974 a: Hose um 12 Bp. geschlossen; Oberteil darin ab 30 Bp. = Oberteil sticht durch den Bund
+BUND_SCHLIESS, BUND_PX, BUND_HINTERGRUND, BUND_RUMPF = 12, 100, 0.1, 0.5   # P12-974 a: Hose um 12 Bp. geschlossen; Oberteil darin ab 100 Bp. (kleiner: Kerben am Saum, Stichprobe 17.12. 35-58 Bp. alle unsichtbar) = Oberteil sticht durch den Bund (Rand hoechstens 10 % Hintergrund)
 DURCHBLICK_PX, DURCHBLICK_RAND = 30, 0.85   # P12-974 a: Haut (Kopf, Hals, Rumpf) ab 30 Bp., Rand zu 85 % Stoff/Innenseite/Haar (mind. halb Stoff) = Blick ins hohle Oberteil
 DURCHBLICK_HOSE = 0.1   # ... und mindestens 10 % des Rands Hose (Blick durch den Spalt zwischen Hose und Oberteil)
 KAMERA_INNEN = 0.5   # Blaetter tiefste Stellen: Kachel mit mehr Innenseite als Figur-Anteil = Kamera in der Figur (P12-957 N4)
@@ -800,7 +800,17 @@ def miss_oberteil_bund(a, foto, kl, funde, werte):
     st = []
     for i in range(1, n + 1):
         mi = lab == i
-        if mi.sum() >= BUND_PX:
+        if mi.sum() < BUND_PX:
+            continue
+        # am Umriss (Rand ueber BUND_HINTERGRUND Hintergrund) schliesst sich die Hose ueber eine Kerbe zwischen Saum und Hintergrund:
+        # dort haengt das Oberteil sichtbar AUSSEN, kein Durchstich
+        r = rand_von(lab, i, kl)
+        if not r.size or (r == -2).mean() > BUND_HINTERGRUND:
+            continue
+        # zwischen den Beinen (Hose ringsum Hosenbein, Stichprobe 17.12.: Hemd/Shirt haengt von unten gesehen zwischen den Oberschenkeln)
+        # ist das Oberteil sichtbar, aber nicht durch den Bund gestochen; rot nur, wenn die Hose daneben zur Haelfte Bund/Gesaess ist
+        hr = r[np.isin(r, hi)]
+        if hr.size and np.mean([a["klassen"][int(v)].get("teil") == "rumpf" for v in hr]) >= BUND_RUMPF:
             m |= mi
             st.append(int(mi.sum()))
     werte.append({"bild": a["name"], "art": "oberteil_bund", "stuecke": len(st), "bildpunkte": int(m.sum())})
