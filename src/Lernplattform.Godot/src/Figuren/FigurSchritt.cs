@@ -83,6 +83,19 @@ public static class FigurSchritt
         return tief;
     }
 
+    /// <summary>
+    /// A 1.66.0 Teil 11: Schritt-Kern (Ruhe, Ort im Modell), den der Mindestabstand nicht verschiebt: bis KernBreite neben der Mitte,
+    /// von 3 cm unter bis 1 cm ueber dem Ziel des Hebens. Fund Frau Jacke (Schritt ruhe 60,6 mm): der Mindestabstand schob die gehobene
+    /// Mitte wieder 5 cm nach unten; ein zweites Heben danach hob dafuer den Stoff vorn in der Leiste in den Koerper (Haut Mann Anzug
+    /// im Schritt sichtbar, Pruefszene "Durchstich" schon im Stehen).
+    /// </summary>
+    public static Func<Vector3, bool> Kern(Skeleton3D sk, MeshInstance3D koerper)
+    {
+        var (_, ks, _, _, _) = Koerper(sk, koerper);
+        var ziel = ks.Y - SchrittLuft;
+        return p => Math.Abs(p.X) < KernBreite && p.Y > ziel - 0.03f && p.Y < ziel + 0.01f;
+    }
+
     private static IEnumerable<Vector3[]> Dreiecke(List<FigurHaut> hs)
     {
         foreach (var h in hs)

@@ -219,7 +219,7 @@ public static class FigurMindestabstand
     }
 
     /// <summary>Versuch anwenden (nur mit Schalter). Teil-Index -1 = Haut.</summary>
-    public static void Anwenden(List<MeshInstance3D> outfit, MeshInstance3D koerper, string variante, string kleidung, Action<string> melde)
+    public static void Anwenden(List<MeshInstance3D> outfit, MeshInstance3D koerper, string variante, string kleidung, Action<string> melde, Func<Vector3, bool>? schrittFest = null)
     {
         var teile = outfit.Select(m => TeilVon(m.Name.ToString())).ToArray();
         var schicht = teile.Select(t => Schicht(t, kleidung)).ToArray();
@@ -305,6 +305,9 @@ public static class FigurMindestabstand
                         var l = Lage(q);
                         if (noetig.ContainsKey(l)) { continue; }
                         teilVon[l] = i;
+                        // A 1.66.0 Teil 11: die gehobene Schritt-Mitte der Hose (FigurSchritt.Kern) bleibt, wo sie ist, und laeuft auch nicht aus;
+                        // der Abstand zum Koerper-Schritt ist dort schon SchrittLuft (Fund Frau Jacke: sonst sank die Mitte um 5 cm)
+                        if (s == 0 && schrittFest is not null && schrittFest(q)) { verdeckt.Add(l); noetig[l] = 0f; continue; }
                         var n = nor[l].N;
                         if (n.LengthSquared() < 1e-12f) { noetig[l] = 0f; continue; }
                         n = n.Normalized();

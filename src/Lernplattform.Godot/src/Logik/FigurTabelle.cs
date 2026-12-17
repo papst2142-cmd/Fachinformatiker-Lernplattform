@@ -220,7 +220,9 @@ public static class FigurSoll
         // A 1.63.0 Kleidungswelle (KW, Haut-Regel FigurHautKw): bedeckte Haut bis 6 cm an freier Haut bleibt (HAUTRAND, eingezogen),
         // darum behalten Fuss (Hosensaum), Rumpf (Kragen), Unterarm (Manschette) und unter Rock/Kleid die Beine Haut-Ecken
         ("mann", "anzug" or "hemd" or "jacke") => new HashSet<string> { "fuss", "hand", "rumpf", "unterarm" },
-        ("frau", "bluse_rock" or "hosenanzug") => new HashSet<string> { "fuss", "hand", "oberschenkel", "rumpf", "unterarm", "wade" },
+        ("frau", "bluse_rock") => new HashSet<string> { "fuss", "hand", "oberschenkel", "rumpf", "unterarm", "wade" },
+        // A 1.66.0 Teil 11: Frau Hosenanzug ohne Oberschenkel (unter der langen Hose bleibt seit Teil 10 keine Haut, Fund P12-957 N2)
+        ("frau", "hosenanzug") => new HashSet<string> { "fuss", "hand", "rumpf", "unterarm", "wade" },
         // A 1.66.0 Teil 11: Frau Jacke wie die Hosen-Outfits des Mannes mit Fuss (Strumpf-Ring am Knoechel unter dem Hosensaum, Teil 10),
         // ohne Oberschenkel (unter der langen Hose bleibt dort seit Teil 10 keine Haut, Fund P12-957 N2/N3)
         ("frau", "jacke") => new HashSet<string> { "fuss", "hand", "rumpf", "unterarm", "wade" },
