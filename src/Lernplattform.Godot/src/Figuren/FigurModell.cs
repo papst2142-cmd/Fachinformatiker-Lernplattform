@@ -18,6 +18,15 @@ public sealed class FigurModell
     public required string Koerper { get; init; }
     public required string KleidungName { get; init; }
 
+    private readonly Dictionary<MeshInstance3D, string> _stelle = [];
+    private readonly Dictionary<MeshInstance3D, string> _modell = [];
+
+    /// <summary>A 1.65.0: Stelle eines Kleidungsnetzes (oberteil, unterteil, schuhe); ohne Mischung nach dem Namen.</summary>
+    public string StelleVon(MeshInstance3D netz) => _stelle.TryGetValue(netz, out var s) ? s : FigurMischung.Stelle(KleidungName, netz.Name.ToString());
+
+    /// <summary>A 1.65.0: Modell, aus dem ein Kleidungsnetz kommt (ohne Mischung die Kleidung).</summary>
+    public string ModellVon(MeshInstance3D netz) => _modell.TryGetValue(netz, out var m) ? m : KleidungName;
+
     /// <summary>Hoehe der UBC-Datei in Metern (Ruhehaltung, groesstes Netz), fuer die Spielgroesse.</summary>
     public float DateiHoehe { get; init; }
 
@@ -124,19 +133,93 @@ public sealed class FigurModell
         // Dateihoehe wie in den Proben (groesstes Netz der Ruhehaltung vor dem Haut-Schnitt), vom Bau-Werkzeug gemessen
         var hoehe = Tabelle().Hoehe[koerper];
         var mod = new FigurModell { Wurzel = w, Skelett = sk, Koerper = koerper, KleidungName = kleidung, DateiHoehe = hoehe };
+        // A 1.65.0 (Weisung P12-958): gemischte Kleidung nimmt die Haut aller beteiligten Modelle und setzt sie je Koerpergruppe zusammen
+        var mischung = FigurMischung.IstMischung(kleidung);
+        var (mo, mu, ms) = FigurMischung.Teile(kleidung);
+        var hautVon = mischung ? new HashSet<string> { mo, mu, ms } : [kleidung];
+        var quellen = new List<MeshInstance3D>();
         foreach (var m in NetzeVon(w))
         {
             var n = m.Name.ToString();
-            var behalten = (fern is null || IstFern(n) == fern) && (!Grund(n).StartsWith("Haut_", StringComparison.Ordinal) || Grund(n) == "Haut_" + (HautGegenprobe ?? kleidung));
+            var haut = Grund(n).StartsWith("Haut_", StringComparison.Ordinal);
+            var behalten = (fern is null || IstFern(n) == fern) && (!haut || (HautGegenprobe is { } hg ? Grund(n) == "Haut_" + hg : hautVon.Contains(Grund(n)[5..])));
             if (!behalten) { m.GetParent().RemoveChild(m); m.Free(); continue; }
+            if (mischung && haut) { quellen.Add(m); continue; }
             mod.Haut.Add(m);
         }
-        mod.Kleidung.AddRange(Uebernehmen(sk, Neu($"kleidung_{koerper}_{kleidung}.glb"), n => fern is null || IstFern(n) == fern));
+        if (mischung)
+        {
+            foreach (var f in new bool[] { false, true }.Where(x => fern is null || fern == x))
+            {
+                mod.Haut.Add(HautMischen(sk, kleidung, quellen.Where(q => IstFern(q.Name.ToString()) == f).ToList(), f));
+            }
+            foreach (var q in quellen) { q.GetParent().RemoveChild(q); q.Free(); }
+            foreach (var modell in new[] { mo, mu, ms }.Distinct())
+            {
+                var mm = modell;
+                foreach (var netz in Uebernehmen(sk, Neu($"kleidung_{koerper}_{modell}.glb"), n => (fern is null || IstFern(n) == fern) && FigurMischung.Nimmt(kleidung, mm, n)))
+                {
+                    mod.Kleidung.Add(netz);
+                    mod._stelle[netz] = FigurMischung.Stelle(mm, netz.Name.ToString());
+                    mod._modell[netz] = mm;
+                }
+            }
+        }
+        else
+        {
+            mod.Kleidung.AddRange(Uebernehmen(sk, Neu($"kleidung_{koerper}_{kleidung}.glb"), n => fern is null || IstFern(n) == fern));
+        }
         // rohesHaar nur fuer die Gegenprobe der Pruefung: Frisur unveraendert auch unter der Kapuze (sticht durch)
         var haarName = FigurTabelle.MitKapuze(kleidung) && !rohesHaar ? "Haar_kapuze" : "Haar";
         if (frisur is not null) { mod.Haar.AddRange(Uebernehmen(sk, Neu($"frisur_{koerper}_{frisur}.glb"), n => (fern is null || IstFern(n) == fern) && Grund(n) == haarName)); }
         if (bart) { mod.Haar.AddRange(Uebernehmen(sk, Neu($"frisur_{koerper}_bart.glb"), n => (fern is null || IstFern(n) == fern) && Grund(n) == haarName)); }
         return mod;
+    }
+
+    /// <summary>
+    /// A 1.65.0 (Weisung P12-958): Haut einer gemischten Kleidung aus den gebauten Hauten der Modelle (gleiches Koerpernetz, gleiche
+    /// Knochen-Bindung): jedes Dreieck nach der Koerpergruppe seiner ersten Ecke (wie die Pruefung der sichtbaren Haut) aus der Haut
+    /// des Stuecks, das diese Gruppe bedeckt (<see cref="FigurMischung.HautQuelle"/>). Nichts wird neu geschnitten oder verschoben.
+    /// </summary>
+    private static MeshInstance3D HautMischen(Skeleton3D sk, string kleidung, List<MeshInstance3D> quellen, bool fern)
+    {
+        var netz = new ArrayMesh();
+        Skin? skin = null;
+        foreach (var q in quellen)
+        {
+            var modell = Grund(q.Name.ToString())[5..];
+            if (skin is null) { skin = q.Skin; }
+            else if (skin.GetBindCount() != q.Skin.GetBindCount()
+                || Enumerable.Range(0, skin.GetBindCount()).Any(i => FigurNetz.KnochenName(sk, skin, i) != FigurNetz.KnochenName(sk, q.Skin, i)))
+            {
+                throw new InvalidOperationException("Haut mit anderer Knochen-Bindung: " + q.Name);
+            }
+            for (var k = 0; k < q.Mesh.GetSurfaceCount(); k++)
+            {
+                var ar = q.Mesh.SurfaceGetArrays(k);
+                var idx = (int[])ar[(int)Mesh.ArrayType.Index];
+                var bo = (int[])ar[(int)Mesh.ArrayType.Bones];
+                var we = (float[])ar[(int)Mesh.ArrayType.Weights];
+                var st = bo.Length / ((Vector3[])ar[(int)Mesh.ArrayType.Vertex]).Length;
+                var neu = new List<int>();
+                for (var t = 0; t + 2 < idx.Length; t += 3)
+                {
+                    var v = idx[t];
+                    var best = 0;
+                    for (var j = 1; j < st; j++) { if (we[(v * st) + j] > we[(v * st) + best]) { best = j; } }
+                    var g = FigurNetz.Gruppe(FigurNetz.KnochenName(sk, q.Skin, bo[(v * st) + best]));
+                    if (FigurMischung.HautQuelle(kleidung, g) == modell) { neu.Add(idx[t]); neu.Add(idx[t + 1]); neu.Add(idx[t + 2]); }
+                }
+                if (neu.Count == 0) { continue; }
+                FigurNetz.Kompakt(ar, [.. neu]);
+                netz.AddSurfaceFromArrays(Mesh.PrimitiveType.Triangles, ar, null, null, FigurNetz.Format(q.Mesh, k, st));
+                netz.SurfaceSetMaterial(netz.GetSurfaceCount() - 1, q.Mesh.SurfaceGetMaterial(k));
+            }
+        }
+        var mi = new MeshInstance3D { Name = "Haut_" + kleidung + (fern ? "_fern" : ""), Mesh = netz, Skin = skin, CustomAabb = Sichtbox };
+        sk.AddChild(mi);
+        mi.Skeleton = new NodePath("..");
+        return mi;
     }
 
     /// <summary>Skala fuer die Spielgroesse (ganze Figur gleichmaessig, B2P-30 Abschnitt 1).</summary>

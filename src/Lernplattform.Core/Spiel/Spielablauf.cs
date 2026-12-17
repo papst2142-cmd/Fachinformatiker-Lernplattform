@@ -645,6 +645,13 @@ public sealed class Spielablauf
     /// <summary>A 1.64.0: ein Outfit aus dem Besitz am Kleiderschrank anziehen (profil_gesetzt).</summary>
     public PyObjekt OutfitAnziehen(string modell, PyObjekt farben) => Ausfuehren(Outfits.Anziehen(Stand, modell, farben));
 
+    /// <summary>A 1.65.0 (Weisung P12-958): ein einzelnes Stueck mit Farben im Kaufhaus kaufen (kommt in den Schrank).</summary>
+    public PyObjekt TeilKaufenKleidung(Stadt stadt, string laden, string modell, string stelle, PyObjekt farben) =>
+        Ausfuehren(Kleidungsteile.Kaufen(stadt, Stand, laden, modell, stelle, farben));
+
+    /// <summary>A 1.65.0 (Weisung P12-958): am Kleiderschrank je Stelle ein Stueck aus dem Besitz anziehen (profil_gesetzt).</summary>
+    public PyObjekt KleidungMischen(IReadOnlyDictionary<string, Kleidungsteile.Teil> wahl) => Ausfuehren(Kleidungsteile.Anziehen(Stand, wahl));
+
     /// <summary>Phase 12 Welle 1 (Nico 3b): Name und Aussehen am Kleiderschrank (gesperrte Teile bleiben, profil_gesetzt).</summary>
     public PyObjekt AmSchrank(string? name, object? aussehen) => Ausfuehren(Charakter.AmSchrank(Stand, name, aussehen));
 

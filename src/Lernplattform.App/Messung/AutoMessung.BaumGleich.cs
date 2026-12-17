@@ -16,6 +16,22 @@ public static partial class AutoMessung
     /// </summary>
     private static int BaumGleichPruefen(MainView ansicht)
     {
+        // Weisung L-65 (L-30): zugeklappte Gruppen der Optionen haengen ihren Inhalt nicht mehr ins Fenster; fuer einen
+        // grossen Baum wie bisher alle Gruppen offen, danach wieder zu
+        var optionen = ansicht.GebauteSeiten.GetValueOrDefault(Seiten.Optionen) as OptionenSeite;
+        optionen?.AlleGruppenAufFuerTests();
+        try
+        {
+            return BaumGleichVergleichen(ansicht);
+        }
+        finally
+        {
+            optionen?.GruppenZu();
+        }
+    }
+
+    private static int BaumGleichVergleichen(MainView ansicht)
+    {
         var oben = (Visual)TopLevel.GetTopLevel(ansicht)!;
         var neu = oben.Nachfahren().ToList();
         var alt = AlteNachfahren(oben).ToList();

@@ -345,6 +345,7 @@ public static partial class AutoMessung
             funde += await Umbau3cAsync(ansicht);              // Welle A 1.10.0: Karton und Hinweis nach Umbau der Wohnung (Nico 3c, 1a)
             Zeitplan("LeisteUebersichtAsync");
             funde += await LeisteUebersichtAsync(ansicht);     // Welle A 0.81.0: Uebersicht im Handy, Leiste schlank (Sammelliste 350)
+            funde += MessSchriftPruefen();   // Weisung L-66 Punkt 3: Knopfbreite im Spiel mit Fensterschrift (Sammelliste 594)
             Zeitplan("Startbild478Async");
             funde += await Startbild478Async(ansicht);         // Patch A 1.22.1: vor der Spielstand-Auswahl nichts vom alten Menue (Sammelliste 478)
             Zeitplan("PaketStaedteAsync");
@@ -393,6 +394,8 @@ public static partial class AutoMessung
         {
             Zeitplan("OptionenZweimalAsync");
             funde += await OptionenZweimalAsync(ansicht);
+            Zeitplan("KlappGruppePruefenAsync");
+            funde += await KlappGruppePruefenAsync(ansicht);   // Weisung L-66 Punkt 1: Gruppen der Optionen mit Tastatur und Suche
             Zeitplan("BaumGleichPruefen");
             funde += BaumGleichPruefen(ansicht);   // Weisung L-60: Baumsuche ohne Rekursion gleich der alten Form
         }

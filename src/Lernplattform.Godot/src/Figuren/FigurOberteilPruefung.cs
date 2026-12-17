@@ -50,11 +50,13 @@ public static class FigurOberteilPruefung
     /// <summary>
     /// Raster von vorn, schraeg und hinten um einen Knochen. hautNur: nur Haut-Dreiecke, deren erste Ecke am staerksten an einem
     /// Knochen haengt, dessen Name einen dieser Teile enthaelt (Knoechel: nur Bein und Fuss, nicht die Hand beim Hocken).
+    /// art (A 1.65.0): Zeichen je Kleidungsnetz und Material statt Innen/Radler/Stoff nach dem Material.
     /// </summary>
-    public static List<Zeichen[,]> Raster(FigurModell m, Animation anim, double zeit, string knochen = "spine_03", float unten = Unten, float oben = Oben, float breite = Breite, string[]? hautNur = null, bool strumpfAlsHaut = false)
+    public static List<Zeichen[,]> Raster(FigurModell m, Animation? anim, double zeit, string knochen = "spine_03", float unten = Unten, float oben = Oben, float breite = Breite, string[]? hautNur = null, bool strumpfAlsHaut = false, Func<MeshInstance3D, string, Zeichen>? art = null)
     {
         var sk = m.Skelett;
-        FigurHaltung.Setzen(sk, anim, zeit);
+        // A 1.65.0 (P12-965 M3): ohne Bewegung gilt die schon gesetzte Haltung (Spielfigur.Takt, Haltung wie im Spiel)
+        if (anim is not null) { FigurHaltung.Setzen(sk, anim, zeit); }
         var teile = new List<(Zeichen Z, Vector3[] P, int[] Idx)>();
         foreach (var mi in m.Haut.Concat(m.Kleidung).Where(x => x.Visible && !x.Name.ToString().Contains("Eye", StringComparison.Ordinal)))
         {
@@ -64,7 +66,8 @@ public static class FigurOberteilPruefung
             {
                 var mat = mi.GetActiveMaterial(Math.Min(k, mi.Mesh.GetSurfaceCount() - 1))?.ResourceName ?? "";
                 // A 1.65.0 (P12-945): Strumpf (Teilflaeche des Haut-Netzes) ist Stoff; strumpfAlsHaut nur fuer die Gegenprobe "Strumpf aus"
-                var z = !istStoff ? (FigurStrumpf.IstStrumpf(mat) && !strumpfAlsHaut ? Zeichen.Stoff : Zeichen.Haut) : FigurBau.IstInnen(mat) ? Zeichen.Innen : FigurBau.IstRadler(mat) ? Zeichen.Radler : IstKrawatte(mat) ? Zeichen.Krawatte : IstRevers(mat) ? Zeichen.Revers : Zeichen.Stoff;
+                // A 1.65.0 (P12-958): art legt das Zeichen der Kleidung fest (Bund: Stueck der Unterteil-Stelle = Innen)
+                var z = !istStoff ? (FigurStrumpf.IstStrumpf(mat) && !strumpfAlsHaut ? Zeichen.Stoff : Zeichen.Haut) : art is not null ? art(mi, mat) : FigurBau.IstInnen(mat) ? Zeichen.Innen : FigurBau.IstRadler(mat) ? Zeichen.Radler : IstKrawatte(mat) ? Zeichen.Krawatte : IstRevers(mat) ? Zeichen.Revers : Zeichen.Stoff;
                 var idx = hs[k].Idx;
                 if (z == Zeichen.Haut && hautNur is not null)
                 {
@@ -273,7 +276,8 @@ public static class FigurOberteilPruefung
     public static string RadlerBericht(Node wurzel, AnimationPlayer ap, List<string> rotListe)
     {
         var zeilen = new List<string>();
-        foreach (var kl in new[] { "bluse_rock", "kleid" })
+        // A 1.65.0 (Weisung P12-958): jede Kleidung der Frau mit Rock (Bluse mit Rock, Kleid; im Mischungs-Lauf die Kombinationen mit Rock)
+        foreach (var kl in FigurTabelle.KleidungenVon("frau").Where(x => FigurMischung.MitRock(FigurMischung.Teile(x).Unterteil)))
         {
             var m = FigurModell.Bauen("frau", kl, "kurz", false, false);
             wurzel.AddChild(m.Wurzel);

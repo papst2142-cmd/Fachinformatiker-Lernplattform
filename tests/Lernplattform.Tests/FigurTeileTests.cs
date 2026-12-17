@@ -380,9 +380,12 @@ public class FigurTeileTests
         new Version(typeof(FigurTeileTests).Assembly.GetCustomAttributes(typeof(System.Reflection.AssemblyInformationalVersionAttribute), false)
             .Cast<System.Reflection.AssemblyInformationalVersionAttribute>().First().InformationalVersion.Split('+', '-')[0]) < new Version(BekanntRot.Bis);
 
-    /// <summary>A 1.64.0 (Weisung P12-934): die Liste "bekannt rot" ist befristet; ab Version 1.65.0 muss sie leer sein.</summary>
+    /// <summary>
+    /// A 1.64.0 (Weisung P12-934): die Liste "bekannt rot" ist befristet; ab Version 1.66.0 muss sie leer sein (A 1.65.0, Weisung P12-958:
+    /// Frist von 1.65.0 auf 1.66.0, gleiche Pruefung).
+    /// </summary>
     [Fact]
-    public void BekanntRot_AbVersion165_Leer()
+    public void BekanntRot_AbVersion166_Leer()
     {
         var liste = BekanntRot.Laden(ListenPfad);
         Assert.True(VorListenEnde() || liste.Count == 0, $"Liste bekannt rot hat noch {liste.Count} Eintraege, Version >= {BekanntRot.Bis}");

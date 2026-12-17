@@ -94,6 +94,8 @@ public static class Outfits
         ("Dunkelgrau", "#404640"), ("Dunkelgrau", "#3E3832"), ("Weinrot", "#6A3840"), ("Violett", "#9C4CB4"), ("Hellgrau", "#ABB6BE"),
         ("Eisblau", "#B0EEF6"), ("Hellgrau", "#C4B6AE"), ("Lachs", "#F0B4A4"), ("Petrol", "#0A5058"), ("Dunkelrot", "#2A0812"),
         ("Hellpetrol", "#86BCC6"), ("Lavendel", "#C8B9E1"), ("Hellpink", "#F5A0F5"),
+        // A 1.65.0 (Weisung P12-969 N1): warmes dunkles Grau-Braun (Alltag-Hose Mann #5a5241) hiess "Dunkelgrau" (Stuetze #404640, gruenlich)
+        ("Graubraun", "#605230"),
     ];
 
     /// <summary>Unbunte Farbnamen (Grautoene, Schwarz, Weiss) fuer die Pruefung der Farbnamen.</summary>

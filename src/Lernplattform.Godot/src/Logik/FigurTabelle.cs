@@ -31,7 +31,7 @@ public static class FigurTabelle
     public static string[] KwKleidungen(string koerper) => koerper == "frau" ? ["bluse_rock", "hosenanzug", "jacke", "kleid"] : ["anzug", "hemd", "jacke"];
 
     /// <summary>Ist die Kleidung eine der Kleidungswelle (Haut-Regel FigurHautKw statt Haut-Schnitt)?</summary>
-    public static bool IstKw(string kleidung) => kleidung is "anzug" or "hemd" or "jacke" or "bluse_rock" or "hosenanzug" or "kleid";
+    public static bool IstKw(string kleidung) => FigurMischung.Teile(kleidung).Oberteil is "anzug" or "hemd" or "jacke" or "bluse_rock" or "hosenanzug" or "kleid";
 
     /// <summary>Name der KW-Quelle (<c>&lt;W&gt;_&lt;Name&gt;_Neutral.gltf</c>).</summary>
     public static string KwName(string kleidung) => kleidung switch
@@ -41,14 +41,20 @@ public static class FigurTabelle
     };
 
     /// <summary>Alle Kleidung eines Koerpers: die drei ersten (A 1.62.0) und die der Kleidungswelle.</summary>
-    public static string[] KleidungenVon(string koerper) =>
-        NurKleidungen.Value is { } nur ? Kleidungen.Concat(KwKleidungen(koerper)).Where(nur.Contains).ToArray() : [.. Kleidungen, .. KwKleidungen(koerper)];
+    public static string[] KleidungenVon(string koerper) => PruefListe?.Invoke(koerper)
+        ?? (NurKleidungen.Value is { } nur ? Kleidungen.Concat(KwKleidungen(koerper)).Where(nur.Contains).ToArray() : [.. Kleidungen, .. KwKleidungen(koerper)]);
 
     /// <summary>
     /// A 1.65.0 (B2P-44 Baustein 3): Teilpruefung der Figurteile nur fuer diese Kleidungen (null = alle). Nur das Werkzeug
     /// (--figuren-pruefen --kleidung) setzt es; AsyncLocal wie jeder Schalter, der ein Ergebnis aendert (Sammelliste 307).
     /// </summary>
     public static readonly System.Threading.AsyncLocal<string[]?> NurKleidungen = new();
+
+    /// <summary>
+    /// A 1.65.0 (Weisung P12-958): nur fuer den Werkzeug-Lauf <c>--mischungen-pruefen</c> gesetzt: die Pruefungen je Kleidung laufen dann
+    /// ueber diese Liste (gemischte Kombinationen) statt ueber die ganzen Outfits. Im Spiel immer null.
+    /// </summary>
+    public static Func<string, string[]>? PruefListe { get; set; }
 
     /// <summary>Kleidung mit Kopfbedeckung: die Frisur kommt in der Kapuzen-Fassung (P12-858).</summary>
     public static bool MitKapuze(string kleidung) => kleidung == "ranger";
@@ -119,6 +125,100 @@ public static class FigurTabelle
         }
         yield return "bewegungen.glb";
         yield return "fusshoehe.json";
+    }
+}
+
+/// <summary>
+/// A 1.65.0 (Weisung P12-958, Plan B2P-51): gemischte Kleidung aus den vorhandenen Stuecken. Kennung "oberteil+unterteil+schuhe"
+/// (Modelle; das Kleid deckt das Unterteil: "kleid+kleid+schuhe"), ein Modell allein heisst wie bisher. Die Figur nimmt je Stelle
+/// die Netze dieses Modells und je Koerpergruppe die schon gebaute Haut des Stuecks, das die Gruppe bedeckt (<see cref="HautQuelle"/>).
+/// </summary>
+public static class FigurMischung
+{
+    /// <summary>Modelle mit mischbaren Stuecken je Koerper (wie Kleidungsteile.Mischbar).</summary>
+    public static string[] Mischbar(string koerper) => koerper == "frau" ? ["alltag", "bluse_rock", "hosenanzug", "jacke", "kleid"] : ["alltag", "anzug", "hemd", "jacke"];
+
+    public static bool IstMischung(string kleidung) => kleidung.Contains('+', StringComparison.Ordinal);
+
+    /// <summary>Modelle je Stelle (kein Gemisch: dreimal dasselbe).</summary>
+    public static (string Oberteil, string Unterteil, string Schuhe) Teile(string kleidung)
+    {
+        if (!IstMischung(kleidung)) { return (kleidung, kleidung, kleidung); }
+        var t = kleidung.Split('+');
+        if (t.Length != 3) { throw new ArgumentException("Mischung: " + kleidung); }
+        return (t[0], t[1], t[2]);
+    }
+
+    /// <summary>Kennung einer Kombination (wie Kleidungsteile.Kennung).</summary>
+    public static string Kennung(string oberteil, string unterteil, string schuhe) =>
+        oberteil == unterteil && unterteil == schuhe ? oberteil : $"{oberteil}+{unterteil}+{schuhe}";
+
+    /// <summary>
+    /// A 1.65.0 (Weisung P12-961 Frage 3 = a): feste Stichprobe, die godot_spiel in jedem Lauf nachrechnet (je Koerper zwei gesperrte und
+    /// zwei erlaubte Kombinationen, "koerper kennung").
+    /// </summary>
+    public static readonly string[] Stichprobe =
+    [
+        "mann hemd+alltag+alltag", "mann jacke+anzug+anzug", "mann alltag+anzug+alltag", "mann anzug+jacke+hemd",
+        // frau bluse_rock+hosenanzug+alltag = Fund M3 (Weisung P12-965, Bund im Spiel stehend hinten), seit B2P-51b gesperrt
+        "frau hosenanzug+bluse_rock+alltag", "frau bluse_rock+hosenanzug+alltag", "frau jacke+bluse_rock+alltag", "frau kleid+kleid+jacke",
+    ];
+
+    /// <summary>Hat das Unterteil einen Rock (Beine bleiben Haut)?</summary>
+    public static bool MitRock(string unterteil) => unterteil is "bluse_rock" or "kleid";
+
+    /// <summary>Alle gemischten Kombinationen eines Koerpers (ohne die neun ganzen Outfits), fuer die Mischungs-Pruefung.</summary>
+    public static IEnumerable<string> Alle(string koerper)
+    {
+        var m = Mischbar(koerper);
+        foreach (var o in m)
+        {
+            foreach (var u in o == "kleid" ? ["kleid"] : m.Where(x => x != "kleid"))
+            {
+                foreach (var s in m)
+                {
+                    var k = Kennung(o, u, s);
+                    if (IstMischung(k)) { yield return k; }
+                }
+            }
+        }
+    }
+
+    /// <summary>Stelle eines Kleidungsnetzes nach seinem Namen (<c>Male_Hemd_Hose</c>, <c>Female_Bluse_Rock_Rock</c>, auch <c>_fern</c>).</summary>
+    public static string Stelle(string modell, string netz)
+    {
+        var n = netz.EndsWith("_fern", StringComparison.Ordinal) ? netz[..^5] : netz;
+        if (n.EndsWith("_Schuhe", StringComparison.Ordinal)) { return "schuhe"; }
+        if (modell == "kleid") { return "oberteil"; }
+        return n.EndsWith("_Hose", StringComparison.Ordinal) || n.EndsWith("_Jeans", StringComparison.Ordinal) || n.EndsWith("_Rock", StringComparison.Ordinal)
+            || n.EndsWith("_Radler", StringComparison.Ordinal) ? "unterteil" : "oberteil";
+    }
+
+    /// <summary>Stelle eines Netzes in der Kombination (welches Modell es liefert, steht in <paramref name="kleidung"/>).</summary>
+    public static bool Nimmt(string kleidung, string modell, string netz)
+    {
+        var (o, u, s) = Teile(kleidung);
+        return Stelle(modell, netz) switch
+        {
+            "schuhe" => s == modell,
+            "unterteil" => u == modell,
+            _ => o == modell,
+        };
+    }
+
+    /// <summary>
+    /// Haut je Koerpergruppe (FigurNetz.Gruppen, Kopf und Hals = ""): Arme, Rumpf, Kopf vom Oberteil, Beine vom Unterteil, Fuss vom
+    /// Schuh; beim Rock der Fuss vom Rock-Modell (seine Haut laesst den Knoechel frei).
+    /// </summary>
+    public static string HautQuelle(string kleidung, string gruppe)
+    {
+        var (o, u, s) = Teile(kleidung);
+        return gruppe switch
+        {
+            "oberschenkel" or "wade" => u,
+            "fuss" => MitRock(u) ? u : s,
+            _ => o,
+        };
     }
 }
 
@@ -212,7 +312,10 @@ public static class FigurFusshoehe
 /// </summary>
 public static class FigurSoll
 {
-    public static IReadOnlySet<string> Sichtbar(string koerper, string kleidung) => (koerper, kleidung) switch
+    public static IReadOnlySet<string> Sichtbar(string koerper, string kleidung) => FigurMischung.IstMischung(kleidung)
+        ? new HashSet<string>(new[] { "hand", "unterarm", "oberarm", "rumpf", "oberschenkel", "wade", "fuss" }
+            .Where(g => Sichtbar(koerper, FigurMischung.HautQuelle(kleidung, g)).Contains(g)))
+        : (koerper, kleidung) switch
     {
         // A 1.64.0 (P12-918 Punkt 8): Frau Alltag mit Unterarm bis 6 cm in den Aermel (vorher nur die Hand: Luecke am Handgelenk)
         ("mann", "peasant") or (_, "alltag") => new HashSet<string> { "hand", "unterarm" },

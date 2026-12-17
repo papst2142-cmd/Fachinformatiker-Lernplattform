@@ -158,10 +158,15 @@ public static partial class AutoMessung
             await ansicht.ZeigeAsync(Seiten.Optionen);
             if (ansicht.GebauteSeiten.GetValueOrDefault(Seiten.Optionen) is OptionenSeite optionen)
             {
-                optionen.OeffneBereich(Core.Texte.Optionen.Ausbildung, false);
-                optionen.OeffneBereich(Core.Texte.Optionen.Pakete, false);
-                await ansicht.BildFertigAsync();
-                var sichtbar = optionen.Nachfahren().OfType<TextBlock>().Select(x => x.Text ?? "").Where(x => x.Length > 0).ToList();   // LernText zeichnet ueber TextBlock
+                // Weisung L-65 (L-30): eine zugeklappte Gruppe haengt ihren Inhalt nicht mehr ins Fenster; darum jeden Bereich
+                // offen lesen (vorher stand der Text der Ausbildung unsichtbar im Baum, wenn die Pakete ihre Gruppe zuklappten)
+                var sichtbar = new List<string>();
+                foreach (var bereichId in new[] { Core.Texte.Optionen.Ausbildung, Core.Texte.Optionen.Pakete })
+                {
+                    optionen.OeffneBereich(bereichId, false);
+                    await ansicht.BildFertigAsync();
+                    sichtbar.AddRange(optionen.Nachfahren().OfType<TextBlock>().Select(x => x.Text ?? "").Where(x => x.Length > 0));   // LernText zeichnet ueber TextBlock
+                }
                 var alt = sichtbar.Where(s => System.Text.RegularExpressions.Regex.IsMatch(s, @"(?<![\p{L}\p{N}_])(SI|AE|DPA|DV)(?![\p{L}\p{N}_])")).ToList();
                 var fehlt = FachrichtungTexte.Kuerzel.Values.Where(k => !sichtbar.Any(s => s.Contains("(" + k + ")", StringComparison.Ordinal))).ToList();
                 fehlt.AddRange(FachrichtungsPaket.Fachrichtungen.Select(f => PaketTexte.Format(PaketTexte.FrName, PaketTexte.Fr(f))).Where(n => !sichtbar.Any(s => s.StartsWith(n, StringComparison.Ordinal))));
