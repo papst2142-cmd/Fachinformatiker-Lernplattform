@@ -3,6 +3,17 @@
 Das Stadtbau-Werkzeug ist ein eigenes Programm neben der Lernplattform (Windows-PC und Android-Tablet). Damit werden
 Häuser und Innenräume der Spielstadt gebaut; die fertige Datei wird geprüft und in die Lernplattform eingebaut.
 
+## S 0.83.0
+
+Im neuen Godot-Fenster des Werkzeugs lässt sich jetzt in 3D bauen, entwerfen und einrichten, nicht nur ansehen.
+
+- Bauen in 3D: Bäume, Wege, Straßen, Häuser und alles andere aus dem Katalog lassen sich im Godot-Fenster setzen, verschieben, drehen, kopieren und löschen, mit denselben Leisten und Wörtern wie in der bisherigen 3D-Ansicht. Nach jeder Änderung zeigt das Fenster die Stadt neu, genau so, als hätte man das Projekt frisch geöffnet.
+- Auch Hügel malen, Laternen verteilen, Blueprints setzen und „Grenzen messen“ gehen im Godot-Fenster.
+- „Gebäude entwerfen“ öffnet den Entwurf jetzt auch im Godot-Fenster: Teile setzen, Eingang festlegen und als Blueprint speichern; die Vorschau baut sich kurz nach jeder Änderung neu.
+- Innenräume lassen sich im Godot-Fenster in 3D öffnen (Doppelklick auf ein Haus oder „In 3D ansehen“) und einrichten: Möbel aus dem Katalog setzen, wählen, verschieben, drehen, kopieren und löschen. Innenräume sind wie im Spiel immer hell, Wände zur Kamera werden halb durchsichtig.
+- Im Godot-Fenster gibt es keine Spielfigur: die Kamera ist überall frei beweglich.
+- Die bisherige 3D-Ansicht bleibt unverändert und ist weiter die Vorgabe. Das neue Fenster gibt es vorerst nur am PC.
+
 ## S 0.82.0
 
 Erste Stufe des neuen Werkzeugs in Godot: die 3D-Ansicht kann die Stadt jetzt so zeigen wie das neue Spiel.
