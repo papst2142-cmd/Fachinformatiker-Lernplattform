@@ -1480,6 +1480,29 @@ public sealed class FigurBau
         return saum;
     }
 
+    /// <summary>A 1.66.0 (Gegenprobe Durchblick blind auf zj): oberer Rand der unteren Teile (Hose, Beine, Rock: reicht unter
+    /// UntenBis, ohne Schuh und Kopfbedeckung, Stoffe nicht innen) je Richtung, nur Rumpf-Naehe; -unendlich = kein unteres Teil.</summary>
+    private static float[] BundTabelle(List<MeshInstance3D> outfit)
+    {
+        var bund = Enumerable.Repeat(float.NegativeInfinity, SaumSektoren).ToArray();
+        foreach (var m in outfit.Where(x => !IstSchuh(x.Name.ToString()) && !FigurNetz.IstKopfbedeckung(x.Name)))
+        {
+            var lagen = Enumerable.Range(0, m.Mesh.GetSurfaceCount())
+                .Where(k => !IstInnen(m.GetActiveMaterial(k)?.ResourceName ?? "") && !IstRadler(m.GetActiveMaterial(k)?.ResourceName ?? ""))
+                .SelectMany(k => (Vector3[])m.Mesh.SurfaceGetArrays(k)[(int)Mesh.ArrayType.Vertex]).ToList();
+            if (lagen.Count == 0 || lagen.Min(q => q.Y) >= UntenBis) { continue; }
+            foreach (var q in lagen.Where(q => new Vector2(q.X, q.Z).Length() <= SaumRumpf))
+            {
+                var s0 = SaumSektor(q);
+                bund[s0] = Math.Max(bund[s0], q.Y);
+            }
+        }
+        return bund;
+    }
+
+    /// <summary>Ein Teil, das tiefer als diese Hoehe reicht, ist ein unteres Teil (Hose, Beine, Rock) fuer die BundTabelle.</summary>
+    private const float UntenBis = 0.6f;
+
     /// <summary>Richtung (Sektor) einer Lage um die senkrechte Koerperachse.</summary>
     private static int SaumSektor(Vector3 q) => (int)MathF.Floor(((MathF.Atan2(q.Z, q.X) / MathF.Tau) + 1f) * SaumSektoren) % SaumSektoren;
 
@@ -1597,6 +1620,7 @@ public sealed class FigurBau
         var stoffRuhe = outfit.SelectMany(o => FigurNetz.HautVon(sk, o, null)).Select(x => (x, FigurNetz.Gehaeutet(sk, x, sk.GetBoneGlobalRest))).ToList();
         var aermel = new[] { "l", "r" }.ToDictionary(x => x, x => FigurAermel.Bauen(sk, stoffRuhe, x, i => sk.GetBoneGlobalRest(i).Origin));
         var saumH = SaumTabelle(outfit);
+        var bundH = BundTabelle(outfit);
         var amSaum = 0;
         var gezogen = 0;
         var gewichte = 0;
@@ -1624,8 +1648,10 @@ public sealed class FigurBau
             bool ImSaumBand(int v)
             {
                 if (HautSaumAus || FigurNetz.Gruppe(sk.GetBoneName(h.Knochen[h.Bo[v * h.St]])) != "rumpf") { return false; }
-                var su = saumH[SaumSektor(h.V[v])];
-                return h.V[v].Y > su - HautSaumUnten;
+                // nur ueber dem Bund des unteren Teils (bis HautSaumUnten hinein): darunter deckt die Hose die Haut, und ein Loch in
+                // der Hose muss hohl bleiben, damit die Pruefung "Durchblick" es sieht (Gegenprobe Loch beim Bauern)
+                var se = SaumSektor(h.V[v]);
+                return h.V[v].Y > saumH[se] - HautSaumUnten && h.V[v].Y > bundH[se] - HautSaumUnten;
             }
             var li = new List<int>();
             for (var t = 0; t < h.Idx.Length; t += 3)
