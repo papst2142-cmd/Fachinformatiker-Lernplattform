@@ -254,6 +254,12 @@ public sealed class FigurBau
             {
                 FigurMindestabstand.Anwenden(outfit, koerper, mv, k + " " + kleidung, Melde);
                 NahtMelden(naht, outfit, k, kleidung, "mindestabstand");
+                // A 1.66.0 Teil 11 (Fund Teilbau Frau Jacke, Schritt ruhe 60,6 mm): der Mindestabstand schiebt die gehobene Schritt-Mitte
+                // dort, wo sie am Oberschenkel anliegt, wieder nach unten (gemessen 0,861 -> 0,811 m). Darum nach ihm noch einmal heben
+                // (gleiche Rechnung wie oben; wo nichts mehr zu tief liegt, aendert sich nichts).
+                var (nv, nn, nz, ne) = FigurSchritt.Heben(sk, koerper, hosen);
+                Melde(string.Create(CultureInfo.InvariantCulture, $"  schritt nachheben {k} {kleidung}: mitte ab {nv:0.000} -> {nn:0.000} m (ziel {nz:0.000}), ecken {ne}"));
+                NahtMelden(naht, outfit, k, kleidung, "schritt-nachheben");
             }
             if (hosen.Count > 0)
             {
