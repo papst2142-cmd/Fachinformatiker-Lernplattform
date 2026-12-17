@@ -33,8 +33,10 @@ public static class StadtSpeicher
 
     public static string Datei(string ordner, string schluessel) => Path.Combine(ordner, Vorsatz + schluessel + ".bin");
 
-    /// <summary>Schreibt die Stadt (erst in eine Nebendatei, dann umbenennen); alte Staende mit anderem Schluessel werden entfernt.</summary>
-    public static void Schreiben(string ordner, string schluessel, Stadtdaten d)
+    /// <summary>Schreibt die Stadt (erst in eine Nebendatei, dann umbenennen); alte Staende mit anderem Schluessel werden entfernt,
+    /// ausser denen in <paramref name="behalten"/> (Umstieg Godot, GU-02 L2: die Stadt eines neuen Spielstands und die mit den
+    /// freigespielten Orten des Spielers liegen nebeneinander, sonst rechnete jeder Start eine der beiden neu).</summary>
+    public static void Schreiben(string ordner, string schluessel, Stadtdaten d, params string[] behalten)
     {
         Directory.CreateDirectory(ordner);
         using var inhalt = new MemoryStream();
@@ -58,10 +60,37 @@ public static class StadtSpeicher
         File.Move(neu, ziel, true);
         foreach (var alt in Directory.EnumerateFiles(ordner, Vorsatz + "*.bin"))
         {
-            if (!string.Equals(alt, ziel, StringComparison.Ordinal))
+            if (!string.Equals(alt, ziel, StringComparison.Ordinal) && !behalten.Any(b => string.Equals(alt, Datei(ordner, b), StringComparison.Ordinal)))
             {
                 File.Delete(alt);
             }
+        }
+    }
+
+    /// <summary>Umstieg Godot (GU-02, L2): Datei mit der zuletzt gezeigten Stadt mit freigespielten Orten (Zeilen: Grund-Schluessel,
+    /// Schluessel dieser Stadt, Kennung ihrer Orte). So zeigt der naechste Start gleich die Stadt des Spielers.</summary>
+    public const string ZuletztName = Vorsatz + "orte_zuletzt.txt";
+
+    /// <summary>Merkt die Stadt mit den Orten des Spielers (<paramref name="schluessel"/>) zum Grund-Schluessel <paramref name="basis"/>.</summary>
+    public static void ZuletztSchreiben(string ordner, string basis, string schluessel, string kennung)
+    {
+        Directory.CreateDirectory(ordner);
+        var ziel = Path.Combine(ordner, ZuletztName);
+        File.WriteAllText(ziel + ".neu", basis + "\n" + schluessel + "\n" + kennung + "\n");
+        File.Move(ziel + ".neu", ziel, true);
+    }
+
+    /// <summary>Schluessel und Kennung der zuletzt gezeigten Stadt mit Orten, wenn sie zum Grund-Schluessel passt; sonst null.</summary>
+    public static (string Schluessel, string Kennung)? ZuletztLesen(string ordner, string basis)
+    {
+        try
+        {
+            var z = File.ReadAllLines(Path.Combine(ordner, ZuletztName));
+            return z.Length >= 3 && z[0] == basis && z[1].Length > 0 && z[2].Length > 0 ? (z[1], z[2]) : null;
+        }
+        catch (Exception f) when (f is IOException or UnauthorizedAccessException)
+        {
+            return null;
         }
     }
 

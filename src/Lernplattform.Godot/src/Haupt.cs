@@ -151,10 +151,16 @@ public partial class Haupt : StadtBild
         var schluessel = alleOrte
             ? StadtSpeicher.Schluessel(StadtRechnen.Rechner, "schere=" + schere, "stellen=" + stellen, "fest=" + fest, "jahreszeit=" + jahreszeit, "alleorte=True")
             : StadtSpeicher.Schluessel(StadtRechnen.Rechner, "schere=" + schere, "stellen=" + stellen, "fest=" + fest, "jahreszeit=" + jahreszeit);
+        // Umstieg Godot (GU-02, L2): Eingaben fuer die Stadt mit den Orten des Spielstands (Haupt.Orte.cs); beim Start gleich die
+        // zuletzt gezeigte Stadt mit Orten, wenn sie zum Grund-Schluessel passt (sonst wie bisher die Stadt des neuen Stands)
+        string[] teile = ["schere=" + schere, "stellen=" + stellen, "fest=" + fest, "jahreszeit=" + jahreszeit];
+        _stadtEingaben = (teile, schluessel, speicher, schere, stellen, fest, jahreszeit);
+        var zuletzt = speicher is not null && !alleOrte && !OrteAus ? StadtSpeicher.ZuletztLesen(speicher, schluessel) : null;
+        string[] behalten = zuletzt is { } zb ? [zb.Schluessel] : [];
         _rechnen = Task.Run(() =>
         {
             var uhr = Stopwatch.StartNew();
-            if (speicher is not null && StadtSpeicher.Lesen(speicher, schluessel) is { } fertig)
+            if (speicher is not null && (OrteZuletzt(speicher, zuletzt) ?? StadtSpeicher.Lesen(speicher, schluessel)) is { } fertig)
             {
                 _ausSpeicherMs = uhr.Elapsed.TotalMilliseconds;
                 GD.Print(string.Create(CultureInfo.InvariantCulture, $"Stadt aus dem Zwischenspeicher: {fertig.Titel}; gelesen in {_ausSpeicherMs:0} ms (erstes Rechnen {fertig.GesamtMs} ms), Schluessel {schluessel}"));
@@ -201,7 +207,7 @@ public partial class Haupt : StadtBild
                 {
                     try
                     {
-                        StadtSpeicher.Schreiben(speicher, schluessel, neu);
+                        StadtSpeicher.Schreiben(speicher, schluessel, neu, behalten);
                         GD.Print("Stadt im Zwischenspeicher abgelegt: " + StadtSpeicher.Datei(speicher, schluessel));
                     }
                     catch (Exception f) when (f is IOException or UnauthorizedAccessException)
@@ -259,13 +265,26 @@ public partial class Haupt : StadtBild
     private protected override void NachDenSaetzen()
     {
         // A 1.62.0 (Weisung P12-861 E2): die Spielfigur als 3D-Modell statt der Kapsel (GP-37), Haupt.Spielfigur.cs
+        // Umstieg Godot (GU-02, L2): beim Tausch der Stadt bleibt die Figur (gleiche Stelle im Baum: nach den neuen Saetzen)
+        if (TauschLaeuft && _figur is not null && IsInstanceValid(_figur))
+        {
+            MoveChild(_figur, GetChildCount() - 1);
+            return;
+        }
         _figur = new Node3D { Name = "Figur" };
         AddChild(_figur);
     }
 
     private protected override void MaterialFuerBewegtes(Func<Shader, int, ShaderMaterial> material) => BewegtMaterialMerken(material);
 
-    private protected override void AufbauFertig() => VorwaermenStarten();
+    /// <remarks>Umstieg Godot (GU-02, L2): nach einem Tausch der Stadt kein Vorwaermen (gleiche Programme, die Figur ist schon unterwegs).</remarks>
+    private protected override void AufbauFertig()
+    {
+        if (!TauschLaeuft)
+        {
+            VorwaermenStarten();
+        }
+    }
 
     public override void _Process(double delta)
     {
@@ -310,6 +329,8 @@ public partial class Haupt : StadtBild
         SpielHakenTakt(delta);
         KameraSetzen((float)delta);
         VorwaermSchritt();
+        // Umstieg Godot (GU-02, L2): freigespielte Orte des Spielstands (Haupt.Orte.cs)
+        OrteTakt();
         // Wunsch P2-D (GP-49/GP-56): drinnen steht _ort in Raumkoordinaten und die Stadt ist nicht sichtbar, also keine Stadtteile nachladen
         // S 0.82.0 (Weisung P12-964 G2): im Bildvergleich mit dem Werkzeug (nur --nur-stadt) Stadtteile um das Ziel der Kamera
         // wie das Werkzeug (die Kamera des Werkzeugs ist frei, im Spiel folgt sie der Figur); ohne den Schalter unveraendert

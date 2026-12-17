@@ -28,7 +28,7 @@ public partial class StadtBild
     {
     }
 
-    private protected void Aufbauen(Stadtdaten d)
+    private protected void Aufbauen(Stadtdaten d, bool tausch = false)
     {
         var uhr = Stopwatch.StartNew();
         var lesenMs = (double)d.LadenMs;
@@ -36,13 +36,22 @@ public partial class StadtBild
         _d = d;
         var farbe = GD.Load<TextureLayered>("res://daten/texturen_farbe.png");
         var normal = GD.Load<TextureLayered>("res://daten/texturen_normal.png");
-        var stadtShader = MitJahreszeit(GD.Load<Shader>("res://daten/stadt.gdshader"));
-        var instanzShader = MitJahreszeit(GD.Load<Shader>("res://daten/instanz.gdshader"));
-        _stadtShader = stadtShader;
-        _instanzShader = instanzShader;
-        TeileLaden(stadtShader, instanzShader);
-        SparenLaden(GodotObject.IsInstanceValid(farbe), d.LichtRg is not null);
-        TexturenMerken(farbe, normal);
+        Shader stadtShader, instanzShader;
+        if (tausch && _stadtShader is { } schonStadt && _instanzShader is { } schonInstanz)
+        {
+            // Umstieg Godot (GU-02, L2): beim Tausch der Stadt dieselben Programme (keine neue Uebersetzung, gleiches Bild)
+            (stadtShader, instanzShader) = (schonStadt, schonInstanz);
+        }
+        else
+        {
+            stadtShader = MitJahreszeit(GD.Load<Shader>("res://daten/stadt.gdshader"));
+            instanzShader = MitJahreszeit(GD.Load<Shader>("res://daten/instanz.gdshader"));
+            _stadtShader = stadtShader;
+            _instanzShader = instanzShader;
+            TeileLaden(stadtShader, instanzShader);
+            SparenLaden(GodotObject.IsInstanceValid(farbe), d.LichtRg is not null);
+            TexturenMerken(farbe, normal);
+        }
         var texMs = uhr.Elapsed.TotalMilliseconds;
         ImageTexture? schatten = null;
         if (d.LichtRg is { } rg)
@@ -152,7 +161,11 @@ public partial class StadtBild
         }
         // A 1.61.0: hier haengt das Spiel seine Figur an (gleiche Stelle im Baum wie bis A 1.60.0, gleiche Zeichenreihenfolge)
         NachDenSaetzen();
-        _ort = new Vector3(d.StartX, d.BodenAn(d.StartX, d.StartZ), d.StartZ);
+        // Umstieg Godot (GU-02, L2): beim Tausch der Stadt bleibt die Figur, wo sie ist
+        if (!tausch)
+        {
+            _ort = new Vector3(d.StartX, d.BodenAn(d.StartX, d.StartZ), d.StartZ);
+        }
         GD.Print(string.Create(CultureInfo.InvariantCulture, $"Start {_ort.X:R} {_ort.Y:R} {_ort.Z:R}"));
         var gesamt = uhr.Elapsed.TotalMilliseconds;
         _aufbauMs = gesamt;
