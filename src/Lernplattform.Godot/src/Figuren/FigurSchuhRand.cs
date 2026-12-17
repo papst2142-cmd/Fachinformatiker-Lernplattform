@@ -202,7 +202,7 @@ public static class FigurSchuhRand
         var sw = (float[])arrays[so][(int)Mesh.ArrayType.Weights];
         var sst = sb.Length / flaechen[so].P.Length;
         var sohle = flaechen[so].Idx.Distinct().ToArray();
-        // je Lage (alle Ecken gleicher Lage in allen Teilflaechen ausser der Sohle bekommen dieselben Gewichte: keine Naht reisst)
+        // je Lage (alle Ecken gleicher Lage in allen Teilflaechen, auch der Sohle, bekommen dieselben Gewichte: keine Naht reisst)
         static (long, long, long) Lage(Vector3 q) => ((long)Math.Round(q.X * 1e5), (long)Math.Round(q.Y * 1e5), (long)Math.Round(q.Z * 1e5));
         var ziel = new Dictionary<(long, long, long), int>();
         foreach (var (k, v) in band)
@@ -266,7 +266,10 @@ public static class FigurSchuhRand
         {
             var ar = arrays[k];
             var st = ar[(int)Mesh.ArrayType.Bones].VariantType == Variant.Type.Nil ? 4 : ((int[])ar[(int)Mesh.ArrayType.Bones]).Length / flaechen[k].P.Length;
-            if (k != so && ar[(int)Mesh.ArrayType.Bones].VariantType != Variant.Type.Nil)
+            // A 1.66.0 Teil 11 (Fund voller Bau zg: Naht am Schuh offen nach "schuhrand" in allen Outfits mit Schuhen, z. B. mann alltag
+            // 135 offene Naehte, Gewicht bis 0,22): seit die Rand-Gewichte entlang des Randes geglaettet werden (Teil 10), bekommen auch
+            // die Sohlen-Ecken an derselben Lage die geglaetteten Gewichte (vorher behielten sie ihre eigenen, die Naht zur Sohle riss)
+            if (ar[(int)Mesh.ArrayType.Bones].VariantType != Variant.Type.Nil)
             {
                 var bo = (int[])ar[(int)Mesh.ArrayType.Bones];
                 var we = (float[])ar[(int)Mesh.ArrayType.Weights];
