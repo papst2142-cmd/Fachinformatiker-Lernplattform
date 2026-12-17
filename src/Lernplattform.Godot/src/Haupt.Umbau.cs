@@ -30,7 +30,7 @@ public partial class Haupt
             return;
         }
         var zuhause = spiel.ImInnenraum && spiel.Innen?.Ansicht == SpielDaten.OrtZuhause;
-        switch (_umbau.Takt(zuhause, spiel.Ablauf.Stand, UmbauWerte))
+        switch (_umbau.Takt(zuhause, spiel.Ablauf.Stand, EinstellungWerte))
         {
             case UmbauHinweis.Schritt.Zeigen:
                 UmbauBlaseZeigen();
@@ -45,8 +45,8 @@ public partial class Haupt
         }
     }
 
-    /// <summary>einstellungen.json (nur gelesen; ohne Datenordner, etwa im Spieltest, leer = Hinweis offen).</summary>
-    private System.Text.Json.Nodes.JsonObject UmbauWerte() =>
+    /// <summary>einstellungen.json (nur gelesen; ohne Datenordner, etwa im Spieltest, leer = Vorgaben: Umbau-Hinweis offen, Anpassung an).</summary>
+    private System.Text.Json.Nodes.JsonObject EinstellungWerte() =>
         _tafelSitzung?.Werte ?? (Datenordner() is { } ordner ? new Einstellungen(ordner).Laden() : []);
 
     private void UmbauBlaseZeigen()

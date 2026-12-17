@@ -405,6 +405,7 @@ public partial class Haupt : StadtBild
         BildLogSchritt(jetzt, abstand, Stopwatch.GetElapsedTime(_logikAb).TotalMilliseconds, cpu, gpu);
         FotoSchritt();
         GrafikwegSchritt(jetzt, abstand, gpu, cpu, dreiecke, aufrufe);
+        AnpassungTakt(jetzt, abstand, gpu); // Umstieg Godot GU-02 L5
         if (_messlauf)
         {
             MesslaufSchritt(jetzt);
