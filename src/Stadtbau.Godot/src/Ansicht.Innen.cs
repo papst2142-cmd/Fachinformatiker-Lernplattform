@@ -690,7 +690,7 @@ public partial class Ansicht : IInnenBild
         }
         if (d.SchattenText is { } text)
         {
-            Schild(c, text, new Vector2(16, GetViewport().GetVisibleRect().Size.Y - 32 - (_innenKamera.Size.Y + 8)),
+            Schild(c, text, new Vector2(_innenLinks.Size.X + 16, GetViewport().GetVisibleRect().Size.Y - 32 - (_innenKamera.Size.Y + 8)),
                 d.Passt == false ? new Color(0x7F / 255f, 0x1D / 255f, 0x1D / 255f, 0.9f) : new Color(Dunkel, 0.8f));
         }
     }
