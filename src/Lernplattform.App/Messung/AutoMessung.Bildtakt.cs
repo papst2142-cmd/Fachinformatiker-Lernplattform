@@ -66,6 +66,13 @@ public static partial class AutoMessung
         Messwerte.Notiere($"Bildtakt (L-69) einzeln angefordert alle 250 ms, bis zum Takt: {Kurz(warte)}");
         Messwerte.Notiere($"Bildtakt (L-69) einzeln angefordert, bis der Zeichenfaden den Stapel verarbeitet hat: {Kurz(verarbeitet)}");
         Messwerte.Notiere($"Bildtakt (L-69) einzeln angefordert, bis gezeichnet: {Kurz(gezeichnet)}");
+        // Weisung L-71 (Vergleich OpenGL gegen Metal): mit welchem Zeichenweg die Oberflaeche wirklich zeichnet. Die Vorgabe am Mac
+        // ist OpenGL mit Rueckfall Metal (Program.cs); ohne diese Zeile sieht man im Bericht nur den gewuenschten Weg, nicht den
+        // tatsaechlichen. AvaloniaLocator.Current ist nicht oeffentlich: ueber Reflexion wie in VulkanFensterProbe, nur um den Namen zu nennen.
+        var aufloeser = typeof(Avalonia.AvaloniaLocator).GetProperty("Current", System.Reflection.BindingFlags.Static
+            | System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.NonPublic)?.GetValue(null);
+        var grafik = aufloeser?.GetType().GetMethod("GetService", [typeof(Type)])?.Invoke(aufloeser, [typeof(Avalonia.Platform.IPlatformGraphics)]);
+        Messwerte.Notiere("Bildtakt (L-71) Zeichenweg der Oberflaeche: " + (grafik?.GetType().FullName ?? "Software (keine Grafikkarte)"));
         return 0;
     }
 
