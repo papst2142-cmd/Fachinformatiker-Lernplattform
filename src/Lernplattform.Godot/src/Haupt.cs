@@ -134,10 +134,15 @@ public partial class Haupt : StadtBild
         // Phase 2 (GP-59 Antwort 3a): aus der App gestartet die fertige Stadt im Austausch-Ordner des Datenordners zwischenspeichern
         // und beim naechsten Start nur lesen (StadtSpeicher; Gegenprobe --ohne-speicher rechnet immer neu)
         var speicher = AustauschOrdner() is { } ordner && !args.Contains("--ohne-speicher") ? ordner : null;
-        // P2-A: Fest und Jahreszeit stehen im Schluessel (heute fest wie die Probe; ein anderer Wert rechnet die Stadt neu)
-        // A 1.58.3: die Rueckschritt-Bilderprobe waehlt beide (--fest, --jahreszeit), sonst bleibt es Weihnachten im Winter
-        var fest = BilderprobeFest();
-        var jahreszeit = BilderprobeJahreszeit();
+        // P2-A: Fest und Jahreszeit stehen im Schluessel (ein anderer Wert rechnet die Stadt neu)
+        // A 1.58.3: die Rueckschritt-Bilderprobe waehlt beide (--fest, --jahreszeit). Umstieg Godot (GU-02, L1, Sammelliste 595):
+        // das Spiel nimmt beide vom Datum wie die App (vorher immer Weihnachten im Winter), der Messlauf bleibt Weihnachten im Winter;
+        // die Shader bekommen die Jahreszeit (vorher fest #define JZ 3, Schnee auch im Sommer)
+        var (fest, jahreszeit) = StadtJahreszeit.Fuer(BilderprobeAn ? StadtJahreszeit.Anlass.Bilderprobe
+            : Arg("--messlauf") ? StadtJahreszeit.Anlass.Messlauf : StadtJahreszeit.Anlass.Spiel,
+            BilderprobeFest(), BilderprobeJahreszeit(), Festzeit.Heute, Jahreszeiten.Heute);
+        _shaderJahreszeit = StadtJahreszeit.ShaderNummer(jahreszeit, innen: false);
+        GD.Print($"Stadt: Fest {fest ?? "kein"}, Jahreszeit {jahreszeit} (Shader JZ {_shaderJahreszeit})");
         // S 0.82.0 (Weisung P12-964 G2): im Bildvergleich mit dem Werkzeug (--nur-stadt) alle Orte wie das Werkzeug; der Schluessel
         // bleibt ohne den Schalter unveraendert (alter Zwischenspeicher gilt weiter)
         var alleOrte = BilderprobeNurStadt;

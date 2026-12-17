@@ -24,8 +24,8 @@ public partial class StadtBild : Node3D
     private protected float[]? _lichtSpiel;
 
     /// <summary>S 0.82.0 (Weisung P12-964 G1): Jahreszeit der Shader (JZ: 0 Fruehling, 1 Sommer, 2 Herbst, 3 Winter). Die erzeugten
-    /// Shader tragen fest Winter (<c>#define JZ 3</c>, wie das Godot-Spiel heute); das Werkzeug setzt hier vor dem Aufbau die gewaehlte
-    /// Jahreszeit. Das Spiel setzt nichts: Shader und Bild bleiben unveraendert.</summary>
+    /// Shader tragen fest Winter (<c>#define JZ 3</c>); das Werkzeug setzt hier vor dem Aufbau die gewaehlte Jahreszeit, das Spiel
+    /// seit Umstieg Godot (GU-02, L1) die Jahreszeit des Datums (Bilderprobe: ihre Wahl; Messlauf: Winter).</summary>
     private protected int _shaderJahreszeit = 3;
 
     /// <summary>S 0.82.0 (Weisung P12-978, Nico 17.12.2026 08:42 MEZ): das Werkzeug zeichnet ohne Dunst ("ich muss die Stadt ja schon
@@ -34,9 +34,13 @@ public partial class StadtBild : Node3D
 
     /// <summary>Shader mit der Jahreszeit <see cref="_shaderJahreszeit"/>; bei Winter derselbe Shader. Fehlt die Zeile
     /// <c>#define JZ 3</c> genau einmal, ist das ein Fehler (nie still Winter zeigen, wenn eine andere Jahreszeit gewaehlt ist).</summary>
-    private protected Shader MitJahreszeit(Shader s)
+    private protected Shader MitJahreszeit(Shader s) => MitJahreszeit(s, _shaderJahreszeit);
+
+    /// <summary>Umstieg Godot (GU-02, L1): Shader mit einer bestimmten Jahreszeit (Innenraeume immer Sommer wie im alten Spiel); bei
+    /// Winter derselbe Shader, sonst gleiche Pruefung wie oben.</summary>
+    private protected static Shader MitJahreszeit(Shader s, int jahreszeit)
     {
-        if (_shaderJahreszeit == 3)
+        if (jahreszeit == 3)
         {
             return s;
         }
@@ -47,7 +51,7 @@ public partial class StadtBild : Node3D
         {
             throw new InvalidOperationException("Shader ohne genau eine Zeile '#define JZ 3': " + s.ResourcePath);
         }
-        return new Shader { Code = code.Remove(i, Winter.Length).Insert(i, "#define JZ " + _shaderJahreszeit.ToString(System.Globalization.CultureInfo.InvariantCulture) + "\n") };
+        return new Shader { Code = code.Remove(i, Winter.Length).Insert(i, "#define JZ " + jahreszeit.ToString(System.Globalization.CultureInfo.InvariantCulture) + "\n") };
     }
 
     // GP-27 Takt: die Argumente aendern sich waehrend des Laufs nicht; einmal holen (vorher je Abfrage neue Felder, mehrmals je Bild)
