@@ -1144,7 +1144,7 @@ public sealed partial class SpielSeite
         public readonly record struct Text(string Inhalt, double Groesse, Rect Rahmen);
 
         private static FormattedText Format(string inhalt, double groesse) => new(inhalt, CultureInfo.CurrentCulture, FlowDirection.LeftToRight,
-            Typeface.Default, groesse, new SolidColorBrush(Color.FromArgb(235, 255, 255, 255))) { TextAlignment = TextAlignment.Center };
+            Design.SchriftVorladen.SystemOderFenster(), groesse, new SolidColorBrush(Color.FromArgb(235, 255, 255, 255))) { TextAlignment = TextAlignment.Center };
 
         private static Rect Pille(FormattedText ft, double x, double obenY) => new(x - (ft.Width / 2) - 2, obenY, ft.Width + 4, ft.Height);
 
@@ -1196,7 +1196,7 @@ public sealed partial class SpielSeite
         }
 
         private static FormattedText StickFormat() => new(SpielProbeTexte.PlatzFuerStick, CultureInfo.CurrentCulture, FlowDirection.LeftToRight,
-            Typeface.Default, 11, new SolidColorBrush(Color.FromArgb(220, 255, 255, 255))) { TextAlignment = TextAlignment.Center };
+            Design.SchriftVorladen.SystemOderFenster(), 11, new SolidColorBrush(Color.FromArgb(220, 255, 255, 255))) { TextAlignment = TextAlignment.Center };
 
         public void Setzen(Stand stand)
         {
