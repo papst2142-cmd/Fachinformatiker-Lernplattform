@@ -148,6 +148,11 @@ public partial class Haupt
             {
                 d.Shader = soll;
             }
+            // A 1.66.0 (GU-09, selbst gefunden): GrafikAnwenden setzt allen Materialien den Rang 0 (auch dieser Variante); hier wieder vorn
+            if (d.RenderPriority != DurchRaster.Rang)
+            {
+                d.RenderPriority = DurchRaster.Rang;
+            }
         }
     }
 
@@ -162,6 +167,11 @@ public partial class Haupt
         }
         // A 1.58.3 (Sammelliste 579, P12-844): Raster 4x4 statt Schachbrett 1x1 (DurchRaster)
         var code = DurchRaster.Einsetzen(s.Code.Replace("const float uDurch = 0.0;", "const float uDurch = 1.0;", StringComparison.Ordinal));
+        // A 1.66.0 (Weisung GU-09): Tiefen-Vorpass in Bildern mit Durchsicht (DurchRaster.Vorpass); Gegenprobe --durch-ohne-vorpass
+        if (!Arg("--durch-ohne-vorpass"))
+        {
+            code = DurchRaster.MitVorpass(code);
+        }
         d = new Shader { Code = code };
         _durchShader[s] = d;
         return d;
