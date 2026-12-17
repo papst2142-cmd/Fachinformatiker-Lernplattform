@@ -15,6 +15,7 @@ namespace Stadtbau.GodotWerkzeug;
 /// <c>--projekt &lt;datei&gt; --innenprobe &lt;ordner&gt; --innenprobe-frisch</c>: derselbe Raum frisch geoeffnet (<c>i2_frisch.png</c>).
 /// Bild 1 und 2 muessen gleich sein (0 Bildpunkte), Bild 0 anders. Gegenprobe <c>--innenprobe-ohne-neubau</c>: nach dem Klick baut der
 /// Raum nicht neu (Bild 1 zeigt den alten Stand, rot). Die Bilder zeigen nur die Bildflaeche (ohne Leisten).
+/// Mit <c>--innenprobe-zweimal</c> danach zurueck zur Stadt und derselbe Raum noch einmal ganz neu (Zeile „zweites Oeffnen“).
 /// Mit <c>--innenprobe-leisten</c> danach ein Bild mit Leisten und Auswahl fuer Chat (<c>i3_leisten.png</c>).
 /// </summary>
 public partial class Ansicht
@@ -92,12 +93,26 @@ public partial class Ansicht
                 Speichern(ordner, "i1_nach_aenderung.png");
                 p.Speichern(vonHand: true);
                 GD.Print(string.Create(CultureInfo.InvariantCulture, $"INNENPROBE OK Projekt {p.Datei}, Raum nach Aenderung {InnenMs:0} ms"));
+                if (AlleArgs().Contains("--innenprobe-zweimal"))
+                {
+                    // Messung: derselbe Raum noch einmal ganz neu (zurueck zur Stadt, wieder oeffnen, ohne gebauten Stand)
+                    var ortJetzt = _innenOrt!;
+                    InnenSchliessen();
+                    InnenOeffnen(ortJetzt);
+                    _ip = 10;
+                    _ipWarte = 0;
+                    return;
+                }
                 if (!AlleArgs().Contains("--innenprobe-leisten"))
                 {
                     GetTree().Quit(0);
                     return;
                 }
                 IpWeiter();
+                return;
+            case 10 when InnenRuhig && IpGewartet(30):
+                GD.Print(string.Create(CultureInfo.InvariantCulture, $"INNENPROBE zweites Oeffnen {InnenMs:0} ms"));
+                GetTree().Quit(0);
                 return;
             case 3 when IpGewartet(30):
                 // die gesetzte Stelle wieder waehlen (Auswahl rechts, Kasten im Bild)

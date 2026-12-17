@@ -159,6 +159,7 @@ public partial class Ansicht : StadtBild
         _k = SpielKamera.Draussen(d.StartX, d.StartZ, szene.Breite, szene.Tiefe);
         _k.ZielY = szene.Gelaende is null ? 0f : szene.BodenHoehe(d.StartX, d.StartZ);
         Melden(_titel + (_projekt is null ? " (nur ansehen)" : ""));
+        InnenVorwaermen();
         BilderprobeStarten();
         return _d is null;
     }

@@ -1,5 +1,6 @@
 using System.Globalization;
 using Godot;
+using Lernplattform.Core.Spiel.Probe;
 using Lernplattform.Core.Stadtbau;
 using Stadtbau.Core;
 
@@ -11,6 +12,9 @@ namespace Stadtbau.GodotWerkzeug;
 /// neue Vorschau (<c>e1_nach_aenderung.png</c>), speichert den Entwurf als Blueprint, geht zurueck zur Stadt, oeffnet den Blueprint
 /// frisch (<c>e2_frisch.png</c>). Beide Bilder muessen gleich sein (0 Bildpunkte), das leere Raster (<c>e0_leer.png</c>) anders.
 /// Gegenprobe <c>--entwurfprobe-ohne-neubau</c>: nach dem Klick baut die Vorschau nicht neu (Bild 1 zeigt das leere Raster, rot).
+/// Mit <c>--entwurfprobe-farbe</c> danach (Weisung P12-1008): Fassade rot, Bild <c>e6_farbe.png</c>, als Blueprint gespeichert und frisch
+/// geoeffnet <c>e7_farbe_frisch.png</c>: gleich (0 Bildpunkte), e6 anders als e2; Gegenprobe <c>--entwurfprobe-farbe-ohne-neubau</c>
+/// (Vorschau baut nach der Farbe nicht neu, wie das bisherige Werkzeug): e6 gleich e2, e6 gegen e7 rot.
 /// Mit <c>--entwurfprobe-leisten</c> danach Bilder mit Leisten fuer Chat (Schatten, Auswahl, Nacht).
 /// </summary>
 public partial class Ansicht
@@ -40,7 +44,7 @@ public partial class Ansicht
             _ep = 0;
             _epWarte = 0;
         }
-        var leisten = _ep >= 6;
+        var leisten = _ep is >= 6 and < 20;
         _oberflaeche.Visible = leisten;
         _zeichen.Visible = leisten;
         switch (_ep)
@@ -109,6 +113,21 @@ public partial class Ansicht
             case 5 when EntwurfRuhig && Gewartet(180):
                 Speichern(ordner, "e2_frisch.png");
                 GD.Print(string.Create(CultureInfo.InvariantCulture, $"ENTWURFPROBE OK Teile {_entwurf!.Entwurf.Teile.Count}, Vorschau {EntwurfMs:0} ms"));
+                if (AlleArgs().Contains("--entwurfprobe-farbe"))
+                {
+                    // P12-1008: die Vorschau uebernimmt eine Farbaenderung (Fassade rot), Bild wie frisch geoeffnet
+                    _farbTeil = Gebaeudefarben.Teile[0];
+                    FarbeWaehlen(Gebaeudefarben.Feste[3].Wert);
+                    if (AlleArgs().Contains("--entwurfprobe-farbe-ohne-neubau"))
+                    {
+                        // Gegenprobe: die Vorschau baut nach der Farbaenderung nicht neu (wie das bisherige Werkzeug)
+                        _entwurfBau = null;
+                        _entwurfGebaut = _entwurfStand;
+                    }
+                    _ep = 20;
+                    _epWarte = 0;
+                    return;
+                }
                 if (!AlleArgs().Contains("--entwurfprobe-leisten"))
                 {
                     GetTree().Quit(0);
@@ -123,6 +142,30 @@ public partial class Ansicht
                     _entwurfDrei!.Bewegen(1, s.X, s.Y, true);
                 }
                 Weiter();
+                return;
+            case 20 when EntwurfRuhig && Gewartet(120):
+                Speichern(ordner, "e6_farbe.png");
+                if (EntwurfSpeichern("Entwurfprobe Farbe") is { } grundFarbe)
+                {
+                    Fehler("Speichern mit Farbe: " + grundFarbe);
+                    return;
+                }
+                EntwurfSchliessen();
+                Weiter();
+                return;
+            case 21 when Gewartet(60):
+                if (EntwurfAblauf.EigeneBlueprints(_ordner).FirstOrDefault(x => x.Name == "Entwurfprobe Farbe") is not { } bpFarbe)
+                {
+                    Fehler("Blueprint mit Farbe nicht gefunden");
+                    return;
+                }
+                EntwurfOeffnen(bpFarbe);
+                Weiter();
+                return;
+            case 22 when EntwurfRuhig && Gewartet(180):
+                Speichern(ordner, "e7_farbe_frisch.png");
+                GD.Print("ENTWURFPROBE OK Farbe");
+                GetTree().Quit(0);
                 return;
             case 6 when Gewartet(60):
                 Speichern(ordner, "e3_schatten.png");

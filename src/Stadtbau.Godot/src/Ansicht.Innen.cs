@@ -28,8 +28,10 @@ public partial class Ansicht : IInnenBild
     private Innen3D.Ergebnis? _innenLetzt;
     private readonly StadtSzene.Vorrat _innenVorrat = new();
     private Task<Innen3D.Ergebnis>? _innenBau;
+    private Task<Innen3D.Ergebnis?>? _innenVorwaerm;
     private int _innenWunsch, _innenGebaut = -1, _innenBauWunsch;
     private long _innenAenderung;
+    private double _innenRechenMs;
     private Kamera? _kStadt, _kInnen;
     private string? _innenKameraOrt;
     private Node3D? _innenKnoten;
@@ -106,6 +108,38 @@ public partial class Ansicht : IInnenBild
         Melden(Texte.Innen3DKnopf + ": " + p.OrtName(ort));
     }
 
+    /// <summary>
+    /// S 0.83.0 (Weisung P12-1008, Ursache Messpunkt „Innenraum 3D öffnen“ 2,8-4,2 s gegen 400 ms): beim ersten Raum musste das
+    /// Werkzeug das Spiel draussen (Ansicht3D, fuer Spielstand, Grafik und Geschaefte des Raums) erst bauen, mit kaltem Programmcode
+    /// (das bisherige Werkzeug ist vorab uebersetzt, ReadyToRun; der Godot-Teil nicht). Gemessen: zweites Oeffnen 331 ms. Darum baut
+    /// das Werkzeug gleich nach dem Laden einer Stadt im Hintergrund das Spiel mit dem ersten Raum, der in 3D geht; das erste
+    /// Oeffnen nimmt es (oder wartet auf den Rest). Aendert sich draussen etwas, baut Innen3D.Bauen das Spiel wie bisher neu.
+    /// </summary>
+    private void InnenVorwaermen()
+    {
+        _innenVorwaerm = null;
+        if (_projekt is not { } p || p.Innenorte.FirstOrDefault(o => Innen3D.Nicht(o) is null) is not { } ort)
+        {
+            return;
+        }
+        var auftrag = Innen3D.Vorbereiten(p, ort);
+        _innenVorwaerm = Task.Run(() =>
+        {
+            try
+            {
+                var uhr = Stopwatch.StartNew();
+                var e = Innen3D.Bauen(auftrag, null, _innenVorrat);
+                GD.Print(string.Create(CultureInfo.InvariantCulture, $"INNENRAUM vorgewaermt ({ort}) in {uhr.Elapsed.TotalMilliseconds:0} ms"));
+                return (Innen3D.Ergebnis?)e;
+            }
+            catch (Exception f) when (f is InvalidDataException or InvalidOperationException)
+            {
+                // nur Vorwaermen: der echte Bau beim Oeffnen zeigt den Fehler wie bisher
+                return null;
+            }
+        });
+    }
+
     /// <summary>„Zurück“: zur Stadt (ihre Kamera wie vorher).</summary>
     internal void InnenSchliessen()
     {
@@ -153,9 +187,23 @@ public partial class Ansicht : IInnenBild
         }
         var auftrag = Innen3D.Vorbereiten(p, ort);
         var vorher = _innenLetzt;
+        var warm = vorher is null ? _innenVorwaerm : null;
         _innenBauWunsch = _innenWunsch;
         _innenStatus.Text = Texte.Innen3DBaut;
-        _innenBau = Task.Run(() => Innen3D.Bauen(auftrag, vorher, _innenVorrat));
+        _innenBau = Task.Run(async () =>
+        {
+            var uhr = Stopwatch.StartNew();
+            // erster Raum nach dem Oeffnen: das vorgewaermte Spiel (nur gleich, wenn draussen nichts geaendert ist; sonst baut
+            // Innen3D.Bauen es neu, wie ohne Vorwaermen)
+            if (warm is not null)
+            {
+                await ((Task)warm).ConfigureAwait(ConfigureAwaitOptions.SuppressThrowing);
+                vorher = warm.IsCompletedSuccessfully ? warm.Result : null;
+            }
+            var e = Innen3D.Bauen(auftrag, vorher, _innenVorrat);
+            _innenRechenMs = uhr.Elapsed.TotalMilliseconds;
+            return e;
+        });
     }
 
     /// <summary>Je Bild: ist der Raum fertig, ihn in diesem Bild aufbauen (im selben Raum bleibt die Kamera).</summary>
@@ -200,7 +248,7 @@ public partial class Ansicht : IInnenBild
             _k = _kInnen;
             _innenStatus.Text = "";
             InnenMs = Stopwatch.GetElapsedTime(_innenAenderung).TotalMilliseconds;
-            GD.Print(string.Create(CultureInfo.InvariantCulture, $"INNENRAUM {ort} gebaut in {InnenMs:0} ms, Waende {_innenWaende.Count}"));
+            GD.Print(string.Create(CultureInfo.InvariantCulture, $"INNENRAUM {ort} gebaut in {InnenMs:0} ms (davon Rechnen {_innenRechenMs:0} ms, Stadt neu {e.SpielNeu}), Waende {_innenWaende.Count}"));
             _innenDrei?.StandGeaendert();
         }
         InnenBauen();

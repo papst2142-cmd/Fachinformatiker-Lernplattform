@@ -33,7 +33,7 @@ public partial class Ansicht : IEntwurfBild
     private Control _entwurfLinks = null!, _entwurfOben = null!, _entwurfRechts = null!, _entwurfKamera = null!;
     private Label _entwurfTitel = null!, _entwurfStatus = null!, _entwurfGrenzText = null!;
     private ProgressBar _entwurfGrenzBalken = null!;
-    private HFlowContainer _entwurfEbenen = null!;
+    private HBoxContainer _entwurfEbenen = null!;
     private VBoxContainer _entwurfAuswahl = null!, _entwurfPruefungen = null!, _entwurfFarbe = null!;
     private readonly Dictionary<string, Button> _teilKnoepfe = [];
     private Button _entwerfenKnopf = null!;
@@ -237,7 +237,7 @@ public partial class Ansicht : IEntwurfBild
         {
             StadtSzene? szene = null;
             var fassung = EntwurfAnsicht3D.Stadt(kopie, ebene, daten);
-            var d = StadtRechnen.Rechnen(Quelle.Lesen, _ => { }, true, true, null, Lernplattform.Core.Spiel.Jahreszeit.Sommer, fassung, s => szene = s);
+            var d = StadtRechnen.Rechnen(Quelle.Lesen, z => { if (z.StartsWith("Stadt gerechnet", StringComparison.Ordinal)) { GD.Print("ENTWURF " + z); } }, true, true, null, Lernplattform.Core.Spiel.Jahreszeit.Sommer, fassung, s => szene = s);
             return (d, szene ?? throw new InvalidOperationException("keine Szene"));
         });
         _entwurfBauStand = stand;
@@ -267,6 +267,7 @@ public partial class Ansicht : IEntwurfBild
         }
         var (d, szene) = t.Result;
         var erstes = _k is null;
+        var aufbauUhr = Stopwatch.StartNew();
         StadtAbbauen();
         _szene = szene;
         _shaderJahreszeit = (int)Lernplattform.Core.Spiel.Jahreszeit.Sommer;
@@ -282,7 +283,7 @@ public partial class Ansicht : IEntwurfBild
         _entwurfGebaut = _entwurfBauStand;
         _entwurfStatus.Text = "";
         EntwurfMs = Stopwatch.GetElapsedTime(_entwurfAenderung).TotalMilliseconds;
-        GD.Print(string.Create(CultureInfo.InvariantCulture, $"ENTWURF gebaut in {EntwurfMs:0} ms, Teile {_entwurf.Entwurf.Teile.Count}"));
+        GD.Print(string.Create(CultureInfo.InvariantCulture, $"ENTWURF gebaut in {EntwurfMs:0} ms (davon Rechnen {d.GesamtMs} ms, Aufbau {aufbauUhr.Elapsed.TotalMilliseconds:0} ms), Teile {_entwurf.Entwurf.Teile.Count}"));
         _zeichen.QueueRedraw();
         EntwurfBauen();
     }
@@ -297,14 +298,6 @@ public partial class Ansicht : IEntwurfBild
             k.Pressed += a;
             wohin.AddChild(k);
             return k;
-        }
-        HFlowContainer Reihe(Container wohin)
-        {
-            var r = new HFlowContainer();
-            r.AddThemeConstantOverride("h_separation", (int)(4 * sk));
-            r.AddThemeConstantOverride("v_separation", (int)(4 * sk));
-            wohin.AddChild(r);
-            return r;
         }
         Label Titel(string text, Container wohin)
         {
@@ -360,16 +353,25 @@ public partial class Ansicht : IEntwurfBild
         oben.GrowHorizontal = Control.GrowDirection.Both;
         _oberflaeche.AddChild(oben);
         _entwurfOben = oben;
-        var obenSpalte = new VBoxContainer { CustomMinimumSize = new Vector2(420, 0) * sk };
+        // S 0.83.0 (eigene Bildpruefung WG-10): die Leiste oben ist niedrig (zwei Zeilen ohne Umbruch, Hinweis unten an der
+        // Kamera-Leiste); vorher verdeckte sie mit fuenf Zeilen das Gebaeude in der Mitte (1280 x 720)
+        var obenSpalte = new VBoxContainer();
         oben.AddChild(obenSpalte);
-        _entwurfTitel = Titel(Texte.EntwurfTitel(Texte.EntwurfTitelNeu), obenSpalte);
-        obenSpalte.AddChild(new Label { Text = Texte.EntwurfHinweis, AutowrapMode = TextServer.AutowrapMode.WordSmart, Modulate = new Color(1, 1, 1, 0.75f) });
-        var knoepfe = Reihe(obenSpalte);
+        HBoxContainer Zeile(Container wohin)
+        {
+            var r = new HBoxContainer();
+            r.AddThemeConstantOverride("separation", (int)(4 * sk));
+            wohin.AddChild(r);
+            return r;
+        }
+        var knoepfe = Zeile(obenSpalte);
+        _entwurfTitel = Titel(Texte.EntwurfTitel(Texte.EntwurfTitelNeu), knoepfe);
+        _entwurfTitel.SizeFlagsVertical = Control.SizeFlags.ShrinkCenter;
         Knopf(Texte.EntwurfSpeichern, Texte.TippEntwurfSpeichern, EntwurfSpeichernFragen, knoepfe);
         Knopf(Texte.EntwurfZurueck, Texte.TippEntwurfZurueck, EntwurfZurueckFragen, knoepfe);
-        var ebenen = Reihe(obenSpalte);
-        ebenen.AddChild(new Label { Text = Texte.EntwurfEbene + ":", TooltipText = Texte.TippEntwurfEbene, MouseFilter = Control.MouseFilterEnum.Pass });
-        _entwurfEbenen = Reihe(ebenen);
+        var ebenen = Zeile(obenSpalte);
+        ebenen.AddChild(new Label { Text = Texte.EntwurfEbene + ":", TooltipText = Texte.TippEntwurfEbene, MouseFilter = Control.MouseFilterEnum.Pass, SizeFlagsVertical = Control.SizeFlags.ShrinkCenter });
+        _entwurfEbenen = Zeile(ebenen);
         _entwurfStatus = new Label();
         obenSpalte.AddChild(_entwurfStatus);
         void Lage()
@@ -387,8 +389,11 @@ public partial class Ansicht : IEntwurfBild
         kameraLeiste.GrowVertical = Control.GrowDirection.Begin;
         _oberflaeche.AddChild(kameraLeiste);
         _entwurfKamera = kameraLeiste;
+        var kameraSpalte = new VBoxContainer { CustomMinimumSize = new Vector2(440, 0) * sk };
+        kameraLeiste.AddChild(kameraSpalte);
+        kameraSpalte.AddChild(new Label { Text = Texte.EntwurfHinweis, AutowrapMode = TextServer.AutowrapMode.WordSmart, Modulate = new Color(1, 1, 1, 0.75f) });
         var kamera = new HBoxContainer();
-        kameraLeiste.AddChild(kamera);
+        kameraSpalte.AddChild(kamera);
         Knopf("+", Texte.Vergroessern + ": " + Texte.ZoomTipp, () => _entwurfDrei?.Zoomen(1.25f), kamera);
         Knopf("−", Texte.Verkleinern + ": " + Texte.ZoomTipp, () => _entwurfDrei?.Zoomen(0.8f), kamera);
         Knopf(Texte.EntwurfKameraDrehen, Texte.TippEntwurfKamera, () => _entwurfDrei?.Drehen(45), kamera);

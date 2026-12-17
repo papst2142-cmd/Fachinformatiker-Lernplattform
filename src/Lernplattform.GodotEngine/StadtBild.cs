@@ -40,6 +40,14 @@ public partial class StadtBild : Node3D
         {
             return s;
         }
+        // S 0.83.0 (Weisung P12-1008, Ursache Messpunkt Entwurf/Neubau): je Shader-Datei und Jahreszeit nur einmal ein neuer Shader;
+        // vorher bekam jeder Aufbau (Vorschau des Entwurfs, Neubau nach jeder Aenderung) neue Shader, die Godot jedes Mal neu
+        // uebersetzte. Gleicher Code, gleiches Bild. Das Spiel ruft nur mit Winter (oben) und merkt nichts.
+        var schluessel = (s.ResourcePath, _shaderJahreszeit);
+        if (s.ResourcePath.Length > 0 && JahreszeitShader.TryGetValue(schluessel, out var schon))
+        {
+            return schon;
+        }
         const string Winter = "#define JZ 3\n";
         var code = s.Code.Replace("\r", "", StringComparison.Ordinal);
         var i = code.IndexOf(Winter, StringComparison.Ordinal);
@@ -47,8 +55,16 @@ public partial class StadtBild : Node3D
         {
             throw new InvalidOperationException("Shader ohne genau eine Zeile '#define JZ 3': " + s.ResourcePath);
         }
-        return new Shader { Code = code.Remove(i, Winter.Length).Insert(i, "#define JZ " + _shaderJahreszeit.ToString(System.Globalization.CultureInfo.InvariantCulture) + "\n") };
+        var neu = new Shader { Code = code.Remove(i, Winter.Length).Insert(i, "#define JZ " + _shaderJahreszeit.ToString(System.Globalization.CultureInfo.InvariantCulture) + "\n") };
+        if (s.ResourcePath.Length > 0)
+        {
+            JahreszeitShader[schluessel] = neu;
+        }
+        return neu;
     }
+
+    /// <summary>Shader mit anderer Jahreszeit als Winter je (Datei, Jahreszeit), siehe <see cref="MitJahreszeit"/>.</summary>
+    private static readonly Dictionary<(string Pfad, int Jahreszeit), Shader> JahreszeitShader = [];
 
     // GP-27 Takt: die Argumente aendern sich waehrend des Laufs nicht; einmal holen (vorher je Abfrage neue Felder, mehrmals je Bild)
     private protected static string[]? _alleArgs;

@@ -116,6 +116,7 @@ public partial class Ansicht : IDreiBild
         else if (!_neubauNoetig)
         {
             var (d, szene) = t.Result;
+            var aufbauUhr = Stopwatch.StartNew();
             StadtAbbauen();
             _szene = szene;
             Aufbauen(d);
@@ -124,7 +125,7 @@ public partial class Ansicht : IDreiBild
             _neubauten++;
             _neubauMs = _neubauUhr?.Elapsed.TotalMilliseconds ?? -1;
             _neubauUhr = null;
-            GD.Print(string.Create(CultureInfo.InvariantCulture, $"NEUBAU {_neubauten} fertig in {_neubauMs:0} ms"));
+            GD.Print(string.Create(CultureInfo.InvariantCulture, $"NEUBAU {_neubauten} fertig in {_neubauMs:0} ms (Inhalt {d.LadenMs} ms, Bauen {d.BauenMs} ms, Schere {d.SchereMs} ms, Rechnen {d.GesamtMs} ms, Aufbau {aufbauUhr.Elapsed.TotalMilliseconds:0} ms)"));
             _drei.StandGeaendert();
         }
         if (_neubauNoetig)
