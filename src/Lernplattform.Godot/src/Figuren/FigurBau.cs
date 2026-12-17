@@ -345,7 +345,7 @@ public sealed class FigurBau
             {
                 // Rock 3 (Nico 17.12.2026 11:11 MEZ "Huefte muss zu sein"): Oberteil unter dem Guertel bis an den Guertel (FigurBund)
                 var (be, bg, bm) = FigurBund.Fuellen(sk, outfit);
-                Melde(string.Create(CultureInfo.InvariantCulture, $"  bund {k} {kleidung}: oberteil-ecken {be}, guertel-ecken {bg}, hoechstens {bm * 1000:0.0} mm"));
+                Melde(string.Create(CultureInfo.InvariantCulture, $"  bund {k} {kleidung}: oberteil-ecken {be}, guertel-ecken {bg}, hoechstens {bm * 1000:0.0} mm, bund gerade {FigurBund.GeradeMax * 1000:0.0} mm"));
                 NahtMelden(naht, outfit, k, kleidung, "bund");
             }
             {

@@ -30,6 +30,78 @@ public static class FigurBund
     /// dachte ich, laeuft die gefuellte Bluse nicht mit dem Bund). Probe ohne Wirkung auf das Durchblitzen, darum nur mit B2BUNDROCK=an.</summary>
     public static readonly bool MitRock = System.Environment.GetEnvironmentVariable("B2BUNDROCK") == "an";
 
+    /// <summary>Probe Rock 4: Dreiecke der Bluse ganz unter dem Guertel bekommen den Stoff des Guertels (dunkel); durch Spalten im Bund
+    /// blitzt dann kein Weiss mehr. Nur mit B2BUNDDUNKEL=an.</summary>
+    public static readonly bool Dunkel = System.Environment.GetEnvironmentVariable("B2BUNDDUNKEL") == "an";
+
+    /// <summary>Rock 4 (Nico 17.12.2026 17:56 MEZ "Die Kuhle kann auf jeden Fall weg"): hinten kippte der Bund oben bis 5 cm nach innen
+    /// (in Ruhe unten 13,9 cm, oben 8,8 cm von der Mitte; das Ausgangsmodell folgte dem Hohlkreuz). Dort blitzte die gefuellte Bluse in
+    /// Bewegung durch den Bund. Jetzt wird der Bund vor dem Fuellen senkrecht gestellt: in jedem Winkel-Abschnitt, in dem die obere
+    /// Haelfte weiter innen liegt als die untere, wandert jede Bund-Ecke um diesen Unterschied mal ihre Hoehe im Bund (0 unten, 1 oben)
+    /// nach aussen; der Unterschied wird ueber 5 Nachbar-Abschnitte geglaettet. Unterkante, Rock und Gewichte bleiben. B2BUNDGERADE=aus
+    /// nur fuer Vergleiche.</summary>
+    public static readonly bool Gerade = System.Environment.GetEnvironmentVariable("B2BUNDGERADE") != "aus";
+
+    /// <summary>Bund senkrecht stellen (siehe <see cref="Gerade"/>). Rueckgabe: groesste Verschiebung (m).</summary>
+    public static float Geradestellen(IList<MeshInstance3D> outfit)
+    {
+        var max = 0f;
+        foreach (var x in outfit.Where(x => FigurRock.IstRock(x.Name.ToString()) && x.Mesh is ArrayMesh))
+        {
+            var q = (ArrayMesh)x.Mesh;
+            var bund = Enumerable.Range(0, q.GetSurfaceCount()).Where(i => IstGuertel(q.SurfaceGetMaterial(i)?.ResourceName ?? "")).ToArray();
+            if (bund.Length == 0) { continue; }
+            var alle = bund.SelectMany(i => q.SurfaceGetArrays(i)[(int)Mesh.ArrayType.Vertex].AsVector3Array()).ToArray();
+            var cx = alle.Average(v => v.X);
+            var cz = alle.Average(v => v.Z);
+            const int N = Abschnitte;
+            int Ab(Vector3 v) => ((((int)MathF.Floor((MathF.Atan2(v.X - cx, v.Z - cz) + MathF.PI) / Mathf.Tau * N)) % N) + N) % N;
+            var y0 = Enumerable.Repeat(float.MaxValue, N).ToArray();
+            var y1 = Enumerable.Repeat(float.MinValue, N).ToArray();
+            foreach (var v in alle) { var b = Ab(v); y0[b] = MathF.Min(y0[b], v.Y); y1[b] = MathF.Max(y1[b], v.Y); }
+            var ru = Enumerable.Repeat(float.MaxValue, N).ToArray();
+            var ro = Enumerable.Repeat(float.MaxValue, N).ToArray();
+            foreach (var v in alle)
+            {
+                var b = Ab(v);
+                var r = new Vector2(v.X - cx, v.Z - cz).Length();
+                if (v.Y > (y0[b] + y1[b]) * 0.5f) { ro[b] = MathF.Min(ro[b], r); } else { ru[b] = MathF.Min(ru[b], r); }
+            }
+            var kipp = new float[N];
+            for (var b = 0; b < N; b++) { kipp[b] = ru[b] < float.MaxValue && ro[b] < float.MaxValue ? MathF.Max(0f, ru[b] - ro[b]) : 0f; }
+            var glatt = new float[N];
+            for (var b = 0; b < N; b++) { glatt[b] = Enumerable.Range(-2, 5).Average(o => kipp[(b + o + N) % N]); }
+            var am = new ArrayMesh();
+            for (var i = 0; i < q.GetSurfaceCount(); i++)
+            {
+                var arr = q.SurfaceGetArrays(i);
+                if (bund.Contains(i))
+                {
+                    var v = arr[(int)Mesh.ArrayType.Vertex].AsVector3Array();
+                    for (var j = 0; j < v.Length; j++)
+                    {
+                        var b = Ab(v[j]);
+                        var h = Math.Clamp((v[j].Y - y0[b]) / MathF.Max(1e-4f, y1[b] - y0[b]), 0f, 1f);
+                        var d = new Vector2(v[j].X - cx, v[j].Z - cz);
+                        var r = d.Length();
+                        if (r < 1e-4f || glatt[b] <= 0f) { continue; }
+                        var rn = r + (glatt[b] * h);
+                        max = MathF.Max(max, rn - r);
+                        v[j] = new Vector3(cx + (d.X / r * rn), v[j].Y, cz + (d.Y / r * rn));
+                    }
+                    arr[(int)Mesh.ArrayType.Vertex] = v;
+                }
+                var st = ((int[])arr[(int)Mesh.ArrayType.Bones]).Length / arr[(int)Mesh.ArrayType.Vertex].AsVector3Array().Length;
+                am.AddSurfaceFromArrays(Mesh.PrimitiveType.Triangles, arr, null, null, FigurNetz.Format(q, i, st));
+                am.SurfaceSetMaterial(i, q.SurfaceGetMaterial(i));
+                am.SurfaceSetName(i, q.SurfaceGetName(i));
+            }
+            am.ResourceName = q.ResourceName;
+            x.Mesh = am;
+        }
+        return max;
+    }
+
     public static readonly bool GewichtVoll = System.Environment.GetEnvironmentVariable("B2BUNDGEWVOLL") == "1";
 
     private static float Wert(string n, float v) =>
@@ -41,6 +113,9 @@ public static class FigurBund
     /// <summary>Winkel-Abschnitte um die Mitte des Guertels.</summary>
     public const int Abschnitte = 72;
 
+    /// <summary>Groesste Verschiebung des letzten <see cref="Geradestellen"/> (m), fuer die Bau-Meldung.</summary>
+    public static float GeradeMax;
+
     public static bool IstGuertel(string material) =>
         material.Contains("guertel", StringComparison.OrdinalIgnoreCase) || material.Contains("bund", StringComparison.OrdinalIgnoreCase);
 
@@ -51,14 +126,17 @@ public static class FigurBund
     /// Verschiebung m).</summary>
     public static (int Ecken, int Guertel, float Max) Fuellen(Skeleton3D sk, IList<MeshInstance3D> outfit)
     {
+        if (Gerade) { GeradeMax = Geradestellen(outfit); }
         var guertel = new List<Vector3>();
         var gGewichte = new List<Dictionary<string, float>>();
         var rockBind = new Dictionary<string, Transform3D>();
+        Material? bundStoff = null;
         foreach (var x in outfit.Where(x => FigurRock.IstRock(x.Name.ToString())))
         {
             for (var i = 0; i < x.Mesh.GetSurfaceCount(); i++)
             {
                 if (!IstGuertel(x.Mesh.SurfaceGetMaterial(i)?.ResourceName ?? "")) { continue; }
+                bundStoff ??= x.Mesh.SurfaceGetMaterial(i);
                 var ar = x.Mesh.SurfaceGetArrays(i);
                 var gv = ar[(int)Mesh.ArrayType.Vertex].AsVector3Array();
                 var gb = (int[])ar[(int)Mesh.ArrayType.Bones];
@@ -119,6 +197,7 @@ public static class FigurBund
                 var bo = (int[])((int[])arr[(int)Mesh.ArrayType.Bones]).Clone();
                 var we = (float[])((float[])arr[(int)Mesh.ArrayType.Weights]).Clone();
                 var st = bo.Length / v.Length;
+                var voll = new bool[v.Length];
                 for (var j = 0; j < v.Length; j++)
                 {
                     var b = Abschnitt(v[j]);
@@ -149,14 +228,34 @@ public static class FigurBund
                         bo[(j * st) + t] = t < beste.Length ? beste[t].Key : 0;
                         we[(j * st) + t] = t < beste.Length ? beste[t].Value / summe : 0f;
                     }
+                    voll[j] = s >= 0.999f;
                     n++;
                 }
                 arr[(int)Mesh.ArrayType.Vertex] = v;
                 arr[(int)Mesh.ArrayType.Bones] = bo;
                 arr[(int)Mesh.ArrayType.Weights] = we;
+                int[]? dunkelIdx = null;
+                if (Dunkel && bundStoff is not null && arr[(int)Mesh.ArrayType.Index].VariantType != Variant.Type.Nil && (int[])arr[(int)Mesh.ArrayType.Index] is { Length: > 0 } ix)
+                {
+                    var hell = new List<int>();
+                    var dunkel = new List<int>();
+                    for (var t = 0; t + 2 < ix.Length; t += 3)
+                    {
+                        var ziel = voll[ix[t]] && voll[ix[t + 1]] && voll[ix[t + 2]] ? dunkel : hell;
+                        ziel.Add(ix[t]); ziel.Add(ix[t + 1]); ziel.Add(ix[t + 2]);
+                    }
+                    if (dunkel.Count > 0 && hell.Count > 0) { arr[(int)Mesh.ArrayType.Index] = hell.ToArray(); dunkelIdx = dunkel.ToArray(); }
+                }
                 am.AddSurfaceFromArrays(Mesh.PrimitiveType.Triangles, arr, null, null, FigurNetz.Format(q, i, st));
-                am.SurfaceSetMaterial(i, q.SurfaceGetMaterial(i));
-                am.SurfaceSetName(i, q.SurfaceGetName(i));
+                am.SurfaceSetMaterial(am.GetSurfaceCount() - 1, q.SurfaceGetMaterial(i));
+                am.SurfaceSetName(am.GetSurfaceCount() - 1, q.SurfaceGetName(i));
+                if (dunkelIdx is not null)
+                {
+                    arr[(int)Mesh.ArrayType.Index] = dunkelIdx;
+                    am.AddSurfaceFromArrays(Mesh.PrimitiveType.Triangles, arr, null, null, FigurNetz.Format(q, i, st));
+                    am.SurfaceSetMaterial(am.GetSurfaceCount() - 1, bundStoff);
+                    am.SurfaceSetName(am.GetSurfaceCount() - 1, q.SurfaceGetName(i) + "_bund");
+                }
             }
             am.ResourceName = q.ResourceName;
             x.Mesh = am;
