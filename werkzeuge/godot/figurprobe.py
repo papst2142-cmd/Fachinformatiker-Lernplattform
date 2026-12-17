@@ -64,6 +64,8 @@ REF_KLASSEN, REF_FARBE = 0.02, 6
 UNTER = ("radler", "futter")
 HOSE = ("_Hose", "_Jeans", "_Legs")   # lange Hose (P12-957): Netz endet so
 BEIN_PX, BEIN_HOSE = 4, 0.9
+BUND_ZUBEHOER = ("Belt", "Kneepad", "KneePad", "Feet", "Acc_", "Bracer", "Pauldron", "Schuhe", "Krawatte")
+BUND_FARBE, BUND_ABSTAND = 1.0, 60   # fremder Stoff am Bund: Farbe im Foto naeher an einem Oberteil als an der Hose; Oberteil mindestens 60 (Summe RGB) anders als die Hose
 KAMERA_INNEN = 0.5   # Blaetter tiefste Stellen: Kachel mit mehr Innenseite als Figur-Anteil = Kamera in der Figur (P12-957 N4)
 SCHRIFT = "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf"
 # A 1.65.0 (Weisung P12-945 Frage 2 = a): feste Liste gewollter Oeffnungen des Quellmodells (keine Rot-Liste). Je Eintrag Koerper,
@@ -679,7 +681,7 @@ def miss_bein(a, kl, funde, werte):
                             f"Bildpunkte, groesstes {gr0} Bp. (Rand {an0 * 100:.0f} % Hose; Grenze {BEIN_PX} Bp.)", m, int(m.sum())))
 
 
-def miss_innen(a, kl, funde, werte):
+def miss_innen(a, kl, funde, werte, foto=None):
     st = innen_im_stoff(a, kl)
     m = np.zeros(kl.shape, bool)
     n = 0
@@ -695,11 +697,44 @@ def miss_innen(a, kl, funde, werte):
         funde.append(stelle(a["name"], a, "Innenseite im Stoff", f"Rueckseite des Stoffs mitten in der Vorderseite sichtbar: {len(st)} Stuecke, "
                             f"{n} Bildpunkte (Grenze {INNEN_PX}), groesstes {gr0} Bp. in {'/'.join(s0)}, um y {int(np.median(ys))} x {int(np.median(xs))}", m, n))
     # P12-957 N1: fremder Stoff am Bund, Rueckseite am Rumpf ringsum nur Hose (Spalt am Bund, Pullover in der Hose zu sehen)
+    # Seit dem Schritt-Fix (Teil 10: Schritt-Mitte mit Gewichten der Koerper-Mitte) hat auch die Rueckseite der Hose im Schritt den Teil
+    # rumpf; ob das Stueck die Hose selbst oder fremder Stoff ist, sagt die Farbe im Foto: naeher am Oberteil als an der Hose = fremd
     hosen = {a["klassen"][i]["netz"] for i in hose_idx(a)}
     mb = np.zeros(kl.shape, bool)
-    for gr, ys, xs, s in st:
-        if gr >= INNEN_PX and set(s) <= hosen and any(a["klassen"][int(k)]["teil"] == "rumpf" for k in np.unique(kl[ys, xs])):
-            mb[ys, xs] = True
+    if foto is not None:
+        hm = maske_von(kl, hose_idx(a))
+        ober = {}
+        for i, k in enumerate(a["klassen"]):
+            if k["art"] == "kleidung" and not k["netz"].endswith(HOSE) and not k["netz"].startswith("Haut_") and k["netz"] not in hosen:
+                ober.setdefault(k["netz"], []).append(i)
+        if hm.any():
+            hf = foto[hm].mean(0)
+            # nur Oberteile, deren Farbe sich deutlich von der Hose unterscheidet (Blazer und Hose gleich dunkelblau: nicht pruefbar)
+            farben = {n: foto[maske_von(kl, ix)].mean(0) for n, ix in ober.items() if maske_von(kl, ix).sum() >= 50}
+            farben = {n: f for n, f in farben.items() if np.abs(f - hf).sum() >= BUND_ABSTAND}
+
+            def fremd(ys, xs):
+                pf = foto[ys, xs].astype(float).mean(0)
+                return any(np.abs(pf - f).sum() < BUND_FARBE * np.abs(pf - hf).sum() for f in farben.values())
+            for gr, ys, xs, s in st:
+                if gr >= INNEN_PX and set(s) <= hosen and any(a["klassen"][int(k)]["teil"] == "rumpf" for k in np.unique(kl[ys, xs])) and fremd(ys, xs):
+                    mb[ys, xs] = True
+            # dazu Vorderseite eines Oberteils als Insel in der Hose (ringsum Hose oder Innenseite, W5 Hosen-Spitze umgekehrt)
+            innen = [i for i, k in enumerate(a["klassen"]) if k["art"] == "innen"]
+            flaeche = int((kl != -2).sum())
+            for n, ix in ober.items():
+                # Guertel, Knieschoner, Stiefel und Zubehoer liegen absichtlich auf der Hose
+                if n not in farben or any(w in n for w in BUND_ZUBEHOER):
+                    continue
+                ix = [i for i in ix if a["klassen"][i]["teil"] == "rumpf"]
+                lab, k_ = komponenten(maske_von(kl, ix))
+                for i in range(1, k_ + 1):
+                    mi = lab == i
+                    if not BEIN_PX <= mi.sum() < LOCH_ANTEIL * flaeche:
+                        continue
+                    r = rand_von(lab, i, kl)
+                    if r.size and np.isin(r, hose_idx(a)).mean() > 0.5 and np.isin(r, hose_idx(a) + innen).mean() >= BEIN_HOSE:
+                        mb |= mi
     if mb.any():
         ys, xs = np.nonzero(mb)
         funde.append(stelle(a["name"], a, "Fremder Stoff am Bund", f"Rueckseite am Rumpf mitten in der Hose ({', '.join(sorted(hosen))}): "
@@ -867,7 +902,7 @@ def messen(ordner, bericht, refordner=None, figuren=None, gegenproben=(), gegenp
         elif a["zweck"] == "loch":
             miss_loch(a, foto, kl, funde, werte, ordner)
             miss_fremd(a, foto, kl, funde, werte)
-            miss_innen(a, kl, funde, werte)
+            miss_innen(a, kl, funde, werte, foto)
             miss_bein(a, kl, funde, werte)
         elif a["zweck"] == "rock":
             miss_rock(a, foto, kl, funde, werte, ordner)
