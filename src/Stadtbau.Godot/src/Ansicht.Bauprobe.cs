@@ -156,6 +156,37 @@ public partial class Ansicht
                 }
                 Speichern(ordner, "4_auswahl.png");
                 GD.Print("BAUPROBE Auswahl " + _ablauf.Auswahl);
+                if (Jahreszeit() != Ansicht3D.Einstellung.Grenzen.Jahreszeit || Fest() != Ansicht3D.Einstellung.Grenzen.Fest)
+                {
+                    // „Grenzen messen“ startete hier neu (Winter, Weihnachten): die Probe endet, Bild 5 nur mit --jahreszeit/--fest
+                    GD.Print("BAUPROBE Grenzen nur mit Winter und Weihnachten");
+                    GetTree().Quit(0);
+                    return;
+                }
+                _bauSchritt = 5;
+                _bauWarte = 0;
+                _ = GrenzenMessenAsync();
+                return;
+            case 5:
+                // „Grenzen messen“ fertig, linke Leiste ganz nach unten (Gebaeude, Blueprints)
+                if (GrenzenDraussen is null && ++_bauWarte < 600)
+                {
+                    return;
+                }
+                if (_links.GetChild(0) is ScrollContainer rollen)
+                {
+                    rollen.ScrollVertical = 100000;
+                }
+                _bauSchritt = 6;
+                _bauWarte = 0;
+                return;
+            case 6:
+                if (++_bauWarte < 30)
+                {
+                    return;
+                }
+                Speichern(ordner, "5_grenzen.png");
+                GD.Print("BAUPROBE Grenzen " + GrenzenDraussen + " " + _grenzText.Text);
                 GetTree().Quit(0);
                 return;
         }

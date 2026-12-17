@@ -25,11 +25,7 @@ public class GodotGegenlisteTests
     };
 
     /// <summary>Folgt in S 0.83.0 (Schritt 1, zweiter Teil): darf nur kleiner werden.</summary>
-    internal static readonly string[] NochOffen =
-    [
-        "GruppeGebaeude", "TippGruppeGebaeude", "HausOhneOrt", "TippHausOhneOrt", "HausSetzen", "Modell", "MeineBlueprints", "TippMeineBlueprints",
-        "BlueprintsHinweis", "HuegelSetzen", "HuegelGenug", "HuegelGenugKurz", "LaternenVerteilen", "LaternenVerteilenTipp", "GrenzenGesamt", "GrenzenMessen",
-    ];
+    internal static readonly string[] NochOffen = [];
 
     private static HashSet<string> TexteIn(string code) => [.. Regex.Matches(code, @"Texte\.([A-Z]\w+)").Select(m => m.Groups[1].Value)];
 

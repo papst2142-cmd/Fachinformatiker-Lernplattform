@@ -1,4 +1,5 @@
 using Godot;
+using Lernplattform.Core.Spiel.Probe;
 using Lernplattform.Core.Stadtbau;
 using Stadtbau.Core;
 
@@ -19,6 +20,78 @@ public partial class Ansicht
     private Button _rueck = null!, _vor = null!, _einrasten = null!, _mehrere = null!, _massband = null!, _setzenEnde = null!;
     private readonly List<Button> _stueckKnoepfe = [];
     private Label _pinselGroesse = null!;
+    private Button? _huegelKnopf;
+    private Label _huegelGrund = null!;
+    private OptionButton _modellWahl = null!;
+    private readonly List<string> _modellListe = [];
+    private VBoxContainer _blueprintListe = null!;
+    private Func<string, Blueprint, Button> _blueprintKnopf = null!;
+    private Projekt? _modelleVon;
+    private ProgressBar _grenzBalken = null!;
+    private bool _grenzenNachNeustart = AlleArgs().Contains("--grenzen-messen");
+
+    /// <summary>Nach dem Neustart fuer „Grenzen messen“: einmal messen, sobald die Stadt steht.</summary>
+    private void GrenzenNachNeustart()
+    {
+        if (_grenzenNachNeustart && _szene is not null && _k is not null)
+        {
+            _grenzenNachNeustart = false;
+            _ = GrenzenMessenAsync();
+        }
+    }
+    private Label _grenzText = null!;
+
+    /// <summary>Letzte Messung „Grenzen gesamt“ (Dreiecke, Aufrufe der 3D-Szene), null = noch nicht gemessen.</summary>
+    internal (long Dreiecke, int Aufrufe)? GrenzenDraussen { get; private set; }
+
+    /// <summary>
+    /// „Grenzen messen“ wie im bisherigen Werkzeug: Nacht, Kamera ganz weit weg ueber der Mitte mit der Neigung des Spiels, zwei
+    /// Bilder, dann Dreiecke und Zeichenaufrufe der 3D-Szene (ohne Bedienelemente, wie GP-10/11 im Spiel). Danach wie vorher.
+    /// Gemessen wird wie bisher in Winter und Weihnachten: Jahreszeit und Fest wechseln im Godot-Werkzeug nur mit Neustart, darum
+    /// startet der Knopf bei anderer Wahl mit Winter und Weihnachten neu und misst gleich nach dem Laden (die Wahl bleibt danach).
+    /// </summary>
+    internal async Task GrenzenMessenAsync()
+    {
+        if (_szene is null || _k is not { } k)
+        {
+            return;
+        }
+        var soll = Ansicht3D.Einstellung.Grenzen;
+        if (Jahreszeit() != soll.Jahreszeit || Fest() != soll.Fest)
+        {
+            _jahrWahl.Select(GodotAnsicht.Jahreszeiten.Select(j => j.Wert).ToList().IndexOf(soll.Jahreszeit));
+            _festWahl.Select(GodotAnsicht.Feste.Select(f => f.Wert).ToList().IndexOf(soll.Fest));
+            NeuStarten(_projekt?.Datei, _projekt is null ? _fassung : null, "--grenzen-messen");
+            return;
+        }
+        var (ax, az, ab, an, minute) = (k.ZielX, k.ZielZ, k.Abstand, k.Neigung, _minute);
+        _minute = Nacht;
+        LichtSetzen();
+        k.Neigung = Bauen3D.NeigungSpiel;
+        k.Zoomen(k.Abstand / Kamera.AbstandMax);
+        k.Setzen(_szene.Breite / 2, _szene.Tiefe / 2);
+        _zeichen.Visible = false;
+        for (var i = 0; i < 3; i++)
+        {
+            await ToSignal(RenderingServer.Singleton, RenderingServer.SignalName.FramePostDraw);
+        }
+        var rid = GetViewport().GetViewportRid();
+        var sicht = RenderingServer.ViewportRenderInfoType.Visible;
+        var dreiecke = RenderingServer.ViewportGetRenderInfo(rid, sicht, RenderingServer.ViewportRenderInfo.PrimitivesInFrame);
+        var aufrufe = (int)RenderingServer.ViewportGetRenderInfo(rid, sicht, RenderingServer.ViewportRenderInfo.DrawCallsInFrame);
+        GrenzenDraussen = (dreiecke, aufrufe);
+        _zeichen.Visible = true;
+        k.Setzen(ax, az);
+        k.Zoomen(k.Abstand / ab);
+        k.Neigung = an;
+        _minute = minute;
+        LichtSetzen();
+        var anteil = StadtbauGrenzen.Anteil(dreiecke, aufrufe);
+        _grenzBalken.Value = Math.Min(100, anteil * 100);
+        _grenzBalken.Modulate = anteil > 1 ? new Color("#F87171") : anteil >= StadtbauPruefung.GelbAb ? new Color("#FBBF24") : new Color("#34D399");
+        _grenzText.Text = Texte.Grenzzeile(dreiecke, aufrufe, StadtbauGrenzen.Dreiecke, StadtbauGrenzen.Aufrufe);
+        Melden(Texte.GrenzenGesamt + ": " + _grenzText.Text);
+    }
 
     private void LeistenBauen()
     {
@@ -125,7 +198,12 @@ public partial class Ansicht
         Setzen(Texte.Park, AussenArt.Park, null, natur);
         Setzen(Texte.Beet, AussenArt.Beet, null, natur);
         Setzen(Texte.Laterne, AussenArt.Laterne, null, natur);
-        Setzen(Texte.Huegel, AussenArt.Huegel, null, natur, Texte.HuegelTipp);
+        // „Laternen neu verteilen“ mit Rueckfrage wie bisher (Zahlen im Hintergrund, Vorgabe „Abbrechen“), dann ein Schritt
+        Knopf(Texte.LaternenVerteilen, LaternenVerteilenFragen, natur).TooltipText = Texte.LaternenVerteilenTipp;
+        _huegelKnopf = Setzen(Texte.Huegel, AussenArt.Huegel, null, natur, Texte.HuegelTipp);
+        // bei der Hoechstzahl Huegel grau, der Grund steht gleich darunter (wie bisher)
+        _huegelGrund = new Label { Text = Texte.HuegelGenug(Gelaende.HuegelHoechstens), AutowrapMode = TextServer.AutowrapMode.WordSmart, Visible = false };
+        spalte.AddChild(_huegelGrund);
         Titel(Texte.Pinsel, spalte).TooltipText = Texte.PinselTipp;
         var pinsel = Reihe(spalte);
         foreach (var (art, name) in new[] { (PinselArt.Heben, Texte.PinselHeben), (PinselArt.Senken, Texte.PinselSenken), (PinselArt.Glaetten, Texte.PinselGlaetten) })
@@ -158,6 +236,26 @@ public partial class Ansicht
         Setzen(Texte.TeichRund, AussenArt.Teich, "rund", wasser, Texte.TeichRundTipp);
         Setzen(Texte.Steg, AussenArt.Steg, null, wasser, Texte.StegTipp);
 
+        // Gebaeude: Haus ohne Ort (Modell waehlen, „Haus setzen“) und „Meine Blueprints“ (antippen = setzen)
+        Titel(Texte.GruppeGebaeude, spalte).TooltipText = Texte.TippGruppeGebaeude;
+        Titel(Texte.HausOhneOrt, spalte).TooltipText = Texte.TippHausOhneOrt;
+        spalte.AddChild(new Label { Text = Texte.Modell });
+        _modellWahl = new OptionButton { FocusMode = Control.FocusModeEnum.None, CustomMinimumSize = new Vector2(0, 44) * sk, FitToLongestItem = false };
+        spalte.AddChild(_modellWahl);
+        var haus = Reihe(spalte);
+        Knopf(Texte.HausSetzen, () =>
+        {
+            if (_modellWahl.Selected >= 0)
+            {
+                SetzenWaehlen(AussenArt.Gebaeude, _modellListe[_modellWahl.Selected]);
+            }
+        }, haus).TooltipText = Texte.SetzenKnopfTipp;
+        Titel(Texte.MeineBlueprints, spalte).TooltipText = Texte.TippMeineBlueprints;
+        spalte.AddChild(new Label { Text = Texte.BlueprintsHinweis, AutowrapMode = TextServer.AutowrapMode.WordSmart });
+        _blueprintListe = new VBoxContainer();
+        spalte.AddChild(_blueprintListe);
+        _blueprintKnopf = (text, b) => Knopf(text, () => BlueprintWaehlen(b), _blueprintListe);
+
         // ---- rechts: Ausgewähltes Stück, Rückgängig/Wiederholen ----
         _rechts = new PanelContainer { Theme = thema };
         _rechts.SetAnchorsPreset(Control.LayoutPreset.TopRight);
@@ -165,6 +263,14 @@ public partial class Ansicht
         _rechts.OffsetLeft = -280 * sk;
         _rechts.GrowHorizontal = Control.GrowDirection.Begin;
         _oberflaeche.AddChild(_rechts);
+        // die Kopfleiste bricht im schmalen Fenster um: beide Leisten beginnen immer unter ihr (sonst verdecken sie Fest und Meldung)
+        void UnterKopf()
+        {
+            _links.OffsetTop = _kopf.Size.Y + 4 * sk;
+            _rechts.OffsetTop = _kopf.Size.Y + 4 * sk;
+        }
+        _kopf.Resized += UnterKopf;
+        Callable.From(UnterKopf).CallDeferred();
         var rechts = new VBoxContainer();
         _rechts.AddChild(rechts);
         var verlauf = Reihe(rechts);
@@ -219,6 +325,14 @@ public partial class Ansicht
                 _ablauf.TuerSetzenStarten(s);
             }
         }, stueck));
+
+        // „Grenzen gesamt“ wie bisher: Nacht, Kamera wie die Gesamtansicht des Spiels, Dreiecke und Aufrufe der 3D-Szene
+        Titel(Texte.GrenzenGesamt, rechts);
+        _grenzBalken = new ProgressBar { MaxValue = 100, ShowPercentage = false, CustomMinimumSize = new Vector2(0, 12) * sk };
+        rechts.AddChild(_grenzBalken);
+        _grenzText = new Label { AutowrapMode = TextServer.AutowrapMode.WordSmart, CustomMinimumSize = new Vector2(240, 0) * sk };
+        rechts.AddChild(_grenzText);
+        Knopf(Texte.GrenzenMessen, () => _ = GrenzenMessenAsync(), Reihe(rechts));
 
         // ---- unten: Kamera ----
         _kameraLeiste = new PanelContainer { Theme = thema };
@@ -311,5 +425,134 @@ public partial class Ansicht
         {
             k.Disabled = gewaehlt.Count == 0;
         }
+        if (_huegelKnopf is { } hk)
+        {
+            var voll = _ablauf.Projekt is { } hp && AussenBearbeitung.HuegelVoll(hp.AussenStand);
+            hk.Disabled = voll;
+            hk.TooltipText = voll ? Texte.HuegelGenug(Gelaende.HuegelHoechstens) : Texte.HuegelTipp + " " + Texte.SetzenKnopfTipp;
+            _huegelGrund.Visible = voll;
+            hk.AccessibilityName = voll ? Texte.HuegelSetzen + ", " + Texte.HuegelGenugKurz : Texte.HuegelSetzen;
+            if (voll && _ablauf.SetzenArt == AussenArt.Huegel)
+            {
+                _ablauf.SetzenBeenden();
+                Melden(Texte.HuegelGenug(Gelaende.HuegelHoechstens));
+            }
+        }
+        if (!ReferenceEquals(_modelleVon, _ablauf.Projekt))
+        {
+            ModelleUndBlueprintsZeigen();
+        }
+    }
+
+    /// <summary>Neues Projekt: Hausmodelle (deutscher Name, Kennung im Tipp) und die eigenen Blueprints neu listen.</summary>
+    private void ModelleUndBlueprintsZeigen()
+    {
+        _modelleVon = _ablauf.Projekt;
+        _modellWahl.Clear();
+        _modellListe.Clear();
+        if (_ablauf.Projekt is { } p)
+        {
+            foreach (var m in AussenBearbeitung.HausModelle(p.AussenStand))
+            {
+                _modellWahl.AddItem(ModellNamen.Anzeige(p.AussenStand, m));
+                _modellWahl.SetItemTooltip(_modellListe.Count, Texte.ModellTipp(m));
+                _modellListe.Add(m);
+            }
+        }
+        _modellWahl.Select(_modellListe.Count > 0 ? 0 : -1);
+        foreach (var c in _blueprintListe.GetChildren())
+        {
+            c.QueueFree();
+        }
+        List<Blueprint.Eintrag> alle;
+        try
+        {
+            alle = Blueprint.Alle(_ordner);
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+        {
+            _ordner.Fehler("Blueprints lesen: " + e.GetType().Name + ": " + e.Message);
+            alle = [];
+        }
+        if (alle.Count == 0)
+        {
+            _blueprintListe.AddChild(new Label { Text = Texte.KeineBlueprints, AutowrapMode = TextServer.AutowrapMode.WordSmart });
+        }
+        foreach (var e in alle)
+        {
+            if (e.Vorlage is { } b)
+            {
+                _blueprintKnopf(e.Name, b).TooltipText = Texte.BlueprintSetzen + " „" + e.Name + "“";
+            }
+            else
+            {
+                _blueprintListe.AddChild(new Label { Text = e.Name + ": " + e.Fehler, AutowrapMode = TextServer.AutowrapMode.WordSmart });
+            }
+        }
+    }
+
+    private void BlueprintWaehlen(Blueprint b)
+    {
+        if (_projekt is null || _projekt.NurLesen)
+        {
+            return;
+        }
+        _ablauf.GelaendePinsel = null;
+        _ablauf.SetzenArt = AussenArt.Blueprint;
+        _ablauf.SetzenBlueprint = b;
+        _ablauf.SetzenModell = null;
+    }
+
+    /// <summary>„Laternen neu verteilen“: Zahlen im Hintergrund, bei verschwindenden Laternen Rueckfrage (Vorgabe „Abbrechen“).</summary>
+    private void LaternenVerteilenFragen()
+    {
+        if (_projekt is not { NurLesen: false } projekt)
+        {
+            return;
+        }
+        Task.Run(projekt.LaternenVorherSagen).ContinueWith(t => Callable.From(() =>
+        {
+            if (!ReferenceEquals(projekt, _projekt) || t.IsFaulted)
+            {
+                return;
+            }
+            var (verschwinden, neu) = t.Result;
+            if (verschwinden == 0)
+            {
+                LaternenVerteilenJetzt();
+                return;
+            }
+            var frage = new ConfirmationDialog
+            {
+                Title = Texte.LaternenVerteilenTitel,
+                DialogText = Texte.LaternenVerteilenFrage(verschwinden, neu),
+                OkButtonText = Texte.LaternenVerteilenJa,
+                CancelButtonText = Texte.Abbrechen,
+                DialogAutowrap = true,
+            };
+            frage.Confirmed += LaternenVerteilenJetzt;
+            frage.VisibilityChanged += () =>
+            {
+                if (!frage.Visible)
+                {
+                    frage.QueueFree();
+                }
+            };
+            _oberflaeche.AddChild(frage);
+            frage.PopupCentered(new Vector2I(520, 200));
+            frage.GetCancelButton().GrabFocus();
+        }).CallDeferred());
+    }
+
+    private void LaternenVerteilenJetzt()
+    {
+        if (_projekt is not { NurLesen: false } p)
+        {
+            return;
+        }
+        var (dazu, weg) = p.LaternenVerteilen();
+        _ablauf.Waehlen(null);
+        Melden(Texte.LaternenVerteilt(dazu, weg));
+        LeistenZeigen();
     }
 }

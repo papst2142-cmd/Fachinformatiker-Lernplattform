@@ -15,6 +15,7 @@ public partial class Ansicht
     private OptionButton _liste = null!;
     private Button _oeffnen = null!, _speichern = null!;
     private Label _meldung = null!;
+    private PanelContainer _kopf = null!;
     private readonly List<(string? Datei, long? Fassung)> _eintraege = [];
 
     private OptionButton _lichtWahl = null!, _jahrWahl = null!, _festWahl = null!;
@@ -40,6 +41,7 @@ public partial class Ansicht
         var thema = new Theme { DefaultFont = schrift, DefaultFontSize = (int)Math.Round(18 * sk) };
         var leiste = new PanelContainer { Theme = thema };
         leiste.SetAnchorsPreset(Control.LayoutPreset.TopWide);
+        _kopf = leiste;
         _oberflaeche.AddChild(leiste);
         // Weisung P12-964 G3/G4: die Leiste bricht um, wenn das Fenster schmal ist (vorher ragten Teile rechts aus dem Fenster)
         var reihe = new HFlowContainer();
@@ -97,7 +99,7 @@ public partial class Ansicht
     }
 
     /// <summary>Das Werkzeug mit dieser Stadt (Projekt oder Fassung) und der Wahl der Leiste neu starten; dieses Fenster endet.</summary>
-    private void NeuStarten(string? datei, long? fassung)
+    private void NeuStarten(string? datei, long? fassung, params string[] dazu)
     {
         var o = _ordner;
         var vorschau = new Ansicht3D.Einstellung(_lichtWahl.Selected == 1, GodotAnsicht.Jahreszeiten[Math.Max(_jahrWahl.Selected, 0)].Wert,
@@ -107,6 +109,7 @@ public partial class Ansicht
         {
             neu.AddRange(["--fassung", n.ToString(CultureInfo.InvariantCulture)]);
         }
+        neu.AddRange(dazu);
         OS.CreateProcess(OS.GetExecutablePath(), [.. OS.GetCmdlineArgs().TakeWhile(a => a != "--"), .. neu]);
         GetTree().Quit(0);
     }

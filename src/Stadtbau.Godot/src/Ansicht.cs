@@ -170,6 +170,7 @@ public partial class Ansicht : StadtBild
             return;
         }
         NeubauPruefen();
+        GrenzenNachNeustart();
         _zeichen.QueueRedraw();
         delta = BauprobeTakt(BilderprobeTakt(delta));
         BauprobeSchritt();
