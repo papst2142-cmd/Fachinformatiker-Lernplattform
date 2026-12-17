@@ -271,7 +271,7 @@ public sealed class FigurBau
             if (FigurTabelle.IstKw(kleidung))
             {
                 // A 1.63.0: Haut-Regel der Kleidungswelle (FigurHautKw), Rock/Kleid mit breitem Rand am Oberschenkel
-                var (hn, hb) = FigurHautKw.Schneiden(sk, koerper, new FigurHautKw.Stoff(sk, outfit), kleidung is "bluse_rock" or "kleid");
+                var (hn, hb) = FigurHautKw.Schneiden(sk, koerper, new FigurHautKw.Stoff(sk, outfit), kleidung is "bluse_rock" or "kleid", FigurStrumpf.Traegt(k, kleidung) && !StrumpfAus);
                 (haut, sichtbar, jeGruppe) = (hn, ["kw"], hb);
             }
             else { (haut, sichtbar, jeGruppe) = HautSchnitt(sk, koerper, outfit, bed); }

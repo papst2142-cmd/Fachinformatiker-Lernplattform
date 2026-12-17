@@ -128,7 +128,7 @@ public static class FigurHautKw
     /// Haut einer KW-Kleidung: <paramref name="m"/> Koerpernetz (Ruhe), <paramref name="mitRock"/> = Rock oder Kleid (Oberschenkel-Rand
     /// 18 cm). Rueckgabe: neues Netz (nur die bleibenden Dreiecke, eingezogene Ecken verschoben) und Zahlen fuer den Bericht.
     /// </summary>
-    public static (ArrayMesh Netz, string Bericht) Schneiden(Skeleton3D sk, MeshInstance3D m, Stoff stoff, bool mitRock)
+    public static (ArrayMesh Netz, string Bericht) Schneiden(Skeleton3D sk, MeshInstance3D m, Stoff stoff, bool mitRock, bool strumpf = false)
     {
         var neu = new ArrayMesh();
         var bericht = new List<string>();
@@ -162,9 +162,9 @@ public static class FigurHautKw
                 if (bedeckt[v] && !(bein && vv[v].Y < rksY)) { continue; }
                 // A 1.65.0 (Weisung P12-957 N2/N3): ohne Rock auch die Wade; weite lange Hosen (Frau Hosenanzug/Jacke) liegen weiter als
                 // der Strahl (7 cm) von der Wade weg, die Haut darunter blieb ganz stehen und stach beim Kriechen/Knien durch die Hose
-                // die untersten HautRand ueber dem Saum bleiben (Strumpf am Knoechel, FigurStrumpf; voller Bau 16.12.: bei Frau Jacke fiel
-                // sonst die ganze Wade weg)
-                var wade = !mitRock && b0.StartsWith("calf", StringComparison.Ordinal) && !HosenRohrAus && vv[v].Y > stoff.SaumMinY + HautRand;
+                // die untersten 2 x HautRand ueber dem Saum bleiben frei (Strumpf am Knoechel, FigurStrumpf, haelt ueber den Hautrand die Haut
+                // am Fuss; voller Bau 16.12.: bei Frau Jacke fiel sonst die ganze Wade weg)
+                var wade = !mitRock && b0.StartsWith("calf", StringComparison.Ordinal) && !HosenRohrAus && vv[v].Y > stoff.SaumMinY + (2f * HautRand);
                 if (!(wade || b0.StartsWith("thigh", StringComparison.Ordinal) || b0.StartsWith("pelvis", StringComparison.Ordinal))) { continue; }
                 var hz = new Vector3(vv[v].X, 0f, vv[v].Z);
                 if (hz.LengthSquared() < 1e-8f) { continue; }
@@ -180,6 +180,16 @@ public static class FigurHautKw
                     ce++;
                 }
                 else { bedeckt[v] = true; c++; }
+            }
+            // A 1.65.0 (P12-957 N2/N3): mit Strumpf (FigurStrumpf.Traegt) bleibt die Wade bis 2 x HautRand ueber dem tiefsten Saum immer stehen (Strumpf am
+            // Knoechel, FigurStrumpf); dort darf in Bewegung zwischen Hose und Schuh nichts offen sein (Bau 16.12.: bei Frau Jacke war die
+            // Wade ganz bedeckt und fiel samt Fuss weg)
+            if (strumpf && !mitRock && !HosenRohrAus)
+            {
+                for (var v = 0; v < n; v++)
+                {
+                    if (bn[v].StartsWith("calf", StringComparison.Ordinal) && vv[v].Y <= stoff.SaumMinY + (2f * HautRand)) { bedeckt[v] = false; }
+                }
             }
             // b) Inseln (Kanten und Naht-Doppelecken verbinden)
             var nb = new List<int>[n];
