@@ -437,6 +437,7 @@ public partial class Haupt
             var r = new Rueckgabe(AktuellerWeg(), _d is null ? 0 : _d.GesamtMs + _aufbauMs, e?.BilderJeS ?? 0, e?.Mitte ?? 0, e?.P95 ?? 0, grund)
             {
                 LernWeg = _lernWeg,
+                UmbauGesehen = _umbau.Gesehen,
             };
             Austausch.Schreiben(Path.Combine(ordner, Austausch.RueckgabeDatei), r.Json());
             Austausch.Schreiben(Path.Combine(ordner, Austausch.EndeDatei), DateTimeOffset.UtcNow.ToUnixTimeMilliseconds().ToString(CultureInfo.InvariantCulture));

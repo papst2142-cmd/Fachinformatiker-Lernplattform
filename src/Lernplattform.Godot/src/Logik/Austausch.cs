@@ -234,6 +234,12 @@ public sealed record Rueckgabe(string Weg, double LadenMs, double BilderJeS, dou
     /// </summary>
     public LernWeg? LernWeg { get; init; }
 
+    /// <summary>
+    /// Umstieg Godot (GU-02, L9): Kennung des Wohnungsumbaus, dessen Hinweis das Spiel in dieser Runde gezeigt hat
+    /// (<see cref="UmbauHinweis"/>); die App merkt ihn in einstellungen.json (<c>Wohnung.UmbauGesehen</c>). null = keiner.
+    /// </summary>
+    public string? UmbauGesehen { get; init; }
+
     public string Json()
     {
         var o = new JsonObject
@@ -250,6 +256,10 @@ public sealed record Rueckgabe(string Weg, double LadenMs, double BilderJeS, dou
         {
             o["lernweg"] = w.Json();
         }
+        if (UmbauGesehen is { Length: > 0 } u)
+        {
+            o["umbau_gesehen"] = u;
+        }
         return Austausch.Text(o);
     }
 
@@ -261,6 +271,7 @@ public sealed record Rueckgabe(string Weg, double LadenMs, double BilderJeS, dou
                 Austausch.Kommazahl(o, "bildabstand_mitte_ms"), Austausch.Kommazahl(o, "bildabstand_95_ms"), Austausch.Txt(o, "hinweis"))
             {
                 LernWeg = LernWeg.Lesen(o["lernweg"] as JsonObject),
+                UmbauGesehen = Austausch.Txt(o, "umbau_gesehen") is { Length: > 0 } u ? u : null,
             };
     }
 

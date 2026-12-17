@@ -351,6 +351,8 @@ public partial class Haupt
         HudSticksTakt();
         // Umstieg Godot (GU-02, L8): Stadtteil-Schild unter Kopfzeile und Hinweis (oberer freier Rand aus dem letzten Legen)
         StadtteilSchildTakt(dt, spiel, KameraFreiBildpunkte.Oben);
+        // Umstieg Godot (GU-02, L9): Umbau-Hinweis ueber dem Kartonstapel in der eigenen Wohnung
+        UmbauHinweisTakt(spiel, KameraFreiBildpunkte);
     }
 
     private readonly HudStand _hudStand = new();

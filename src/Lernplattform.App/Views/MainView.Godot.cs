@@ -44,6 +44,11 @@ public partial class MainView
             SpeicherFreigeben();
             var rueckgabe = await GodotStart.RundeImHintergrund(Core.Daten.Ablage.Datenordner(), uebergabe);
             NachDerRunde(Lernplattform.Spiel.SpielStart.Aktiv);
+            // Umstieg Godot (GU-02, L9): den Umbau-Hinweis, den das Spiel gezeigt hat, merkt die App wie bisher (nur ueber Einstellungen.Aendern)
+            if (rueckgabe?.UmbauGesehen is { } umbau)
+            {
+                Programm.Zustand.Aendere(w => Core.Spiel.Wohnung.UmbauGesehen(w, umbau));
+            }
             // Phase 2 (Wunsch P2-C, Meldung GP-50): Weg aus der Tafel des Godot-Teils in den Lernteil, wie SpielWege der App
             if (rueckgabe?.LernWeg is { } weg)
             {
