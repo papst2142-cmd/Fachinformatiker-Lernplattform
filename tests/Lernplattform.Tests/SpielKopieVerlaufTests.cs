@@ -99,7 +99,7 @@ public sealed class SpielKopieVerlaufTests
             }
             Assert.True(spiel.FreiOffen);
             var zahl = spiel.Ablauf.Stand.Verlauf.Count;
-            var b0 = GC.GetAllocatedBytesForCurrentThread();
+            var b0 = SpeicherZaehler.Start();
             spiel.FreiHalt();
             var kb = (GC.GetAllocatedBytesForCurrentThread() - b0) / 1024.0;
             Assert.Equal(zahl + 1, spiel.Ablauf.Stand.Verlauf.Count);

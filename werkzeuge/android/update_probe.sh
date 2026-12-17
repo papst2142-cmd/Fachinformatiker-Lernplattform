@@ -69,20 +69,30 @@ installiert() { adb shell dumpsys package "$PAKET" | grep -m 1 -oE "versionCode=
 
 starten() {
   # Sammelliste 270 (Weisung P12-144): direkt nach einem Update kann der Start ueber monkey ins Leere gehen (Paket noch
-  # nicht fertig eingerichtet), ohne dass etwas im Protokoll steht. Darum: Start pruefen (Prozess da?), bis zu 6 Versuche
+  # nicht fertig eingerichtet), ohne dass etwas im Protokoll steht. Darum: Start pruefen (Activity vorn?), bis zu 6 Versuche
   # im Abstand von 5 s, jeden Versuch mit der Antwort von monkey festhalten. Die Wartezeiten danach bleiben gleich.
   adb logcat -c
   adb shell am force-stop "$PAKET" > /dev/null 2>&1 || true
-  local v aus pid
+  # Weisung L-80 G7 (Lauf 1641, werkzeug android): ein Prozess allein belegt den Start nicht. Direkt nach dem Update startet
+  # Android das Paket auch fuer den ProfileInstallReceiver; der monkey-Start ging ins Leere, vorn blieb der Launcher, und
+  # "n+1 meldet nicht seine Version" war die Folge. Darum gilt ein Versuch erst, wenn eine Activity des Pakets vorn ist
+  # (bis 10 s nach dem monkey-Aufruf); sonst der naechste Versuch.
+  local v aus pid vorn w
   for v in 1 2 3 4 5 6; do
     aus=$(adb shell monkey -p "$PAKET" -c android.intent.category.LAUNCHER 1 2>&1 | tr -d '\r')
-    sleep 2
+    vorn=""
+    for w in 1 2 3 4 5; do
+      sleep 2
+      vorn=$(adb shell dumpsys activity activities 2>/dev/null | tr -d '\r' | grep -m 1 -E "topResumedActivity=|mResumedActivity:" || true)
+      case "$vorn" in *"$PAKET/"*) break ;; esac
+    done
     pid=$(adb shell pidof "$PAKET" 2>/dev/null | tr -d '\r')
-    if [ -n "$pid" ]; then
-      zeile "Start: Versuch $v, Prozess $pid"
-      return 0
-    fi
-    zeile "Start: Versuch $v ohne Prozess (monkey: $(echo "$aus" | grep -iE 'abort|error|no activities|injected|exception' | head -n 3 | tr '\n' ' '))"
+    case "$vorn" in
+      *"$PAKET/"*)
+        zeile "Start: Versuch $v, Prozess $pid, Activity vorn"
+        return 0 ;;
+    esac
+    zeile "Start: Versuch $v ohne Activity vorn (Prozess: ${pid:-keiner}; vorn: $(echo "$vorn" | sed 's/^ *//' | cut -c1-160); monkey: $(echo "$aus" | grep -iE 'abort|error|no activities|injected|exception' | head -n 3 | tr '\n' ' '))"
     sleep 3
   done
   zeile "FEHLER: App startet nicht (6 Versuche)"

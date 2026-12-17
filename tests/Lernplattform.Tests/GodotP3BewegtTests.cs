@@ -78,7 +78,7 @@ public sealed class GodotP3BewegtTests
             takt.Weiter(1.0 / 60, 30f, 30f, true);
         }
         _ = takt.Messwerte();
-        var vor = GC.GetAllocatedBytesForCurrentThread();
+        var vor = SpeicherZaehler.Start();
         for (var i = 0; i < 6000; i++)
         {
             takt.Weiter(1.0 / 60, 30f, 30f, true);

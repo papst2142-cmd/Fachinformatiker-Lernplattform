@@ -13,6 +13,11 @@
 # Der Befehl laeuft unveraendert weiter (keine Grenze, kein Beenden); kommt <minuten> lang keine neue Ausgabe, schreibt der
 # Wachhund "WACHHUND STILL: ..." mit Prozessbaum und (macOS) Faden-Stapeln der Godot- bzw. juengsten Nachkommen ins Protokoll,
 # danach wieder nach jeweils <minuten> ohne Ausgabe. Rueckgabe = Rueckgabe des Befehls. Selbsttest mit Gegenprobe.
+# Weisung L-80 (G1, SL 592/597): Modus "grenze": wachhund.sh grenze <sekunden> <befehl ...> = Zeitgrenze wie `timeout`, auch
+# dort, wo es kein `timeout` gibt (macOS). Nach <sekunden>: Zeile "FEHLER: ZEITGRENZE", Prozessbaum und (macOS) Faden-Stapel
+# (Zeilen mit "Wachhund| " davor), dann den ganzen Prozessbaum beenden, Rueckgabe 124 (wie timeout). Sonst Rueckgabe des Befehls.
+# Immer der eigene Weg, auch wo es `timeout` gibt: `timeout` beendet nur den direkten Kindprozess (Gegenprobe im Selbsttest:
+# ein Enkel wie Godots Unterprozess lebte weiter); hier endet der ganze Prozessbaum.
 set -u
 
 nachkommen() {
@@ -146,6 +151,33 @@ still_laufen() {
   return "$rc"
 }
 
+grenze_laufen() {
+  local sekunden=$1 wurzel t=0
+  shift
+  "$@" &
+  wurzel=$!
+  while kill -0 "$wurzel" 2>/dev/null; do
+    if [ "$t" -ge "$sekunden" ]; then
+      echo "FEHLER: ZEITGRENZE: nach $sekunden s nicht fertig, wird beendet (Wachhund, ganzer Prozessbaum): $*"
+      still_angaben "$wurzel" 2>&1 | sed 's/^/Wachhund| /'
+      beenden "$wurzel"
+      wait "$wurzel" 2>/dev/null
+      return 124
+    fi
+    sleep 1
+    t=$((t + 1))
+  done
+  wait "$wurzel"
+}
+
+if [ "${1:-}" = "grenze" ]; then
+  shift
+  sekunden=${1:?Sekunden fehlen}
+  shift
+  grenze_laufen "$sekunden" "$@"
+  exit $?
+fi
+
 if [ "${1:-}" = "still" ]; then
   shift
   minuten=${1:?Minuten fehlen}
@@ -194,6 +226,29 @@ if [ "${1:-}" = "selbsttest" ]; then
   [ "$(ls "$ordner/s" | wc -l | tr -d ' ')" = 1 ] || { echo "Selbsttest rot: Stapel-Datei auch fuer andere Prozesse: $(ls "$ordner/s")"; exit 1; }
   if kill -0 "$cg" 2>/dev/null; then echo "Selbsttest rot: crossgen2 $cg lebt noch"; exit 1; fi
   rm -rf "$ordner" "$kindpid"
+  # Weisung L-80 (G1), Modus grenze, je mit und ohne timeout: Befehl rechtzeitig fertig = seine Rueckgabe; Gegenprobe
+  # haengender Befehl = Rueckgabe 124, Zeile FEHLER: ZEITGRENZE, Kind beendet
+  for ohne in 1; do
+    grenze_laufen 5 bash -c 'exit 6'
+    [ $? -eq 6 ] || { echo "Selbsttest rot: grenze gibt Rueckgabe des Befehls nicht"; exit 1; }
+    kindpid=$(mktemp)
+    ausgabe=$(grenze_laufen 2 bash -c "sleep 300 & echo \$! > $kindpid; wait")
+    rc=$?
+    [ $rc -eq 124 ] || { echo "Selbsttest rot: grenze Haenger gibt $rc statt 124"; exit 1; }
+    echo "$ausgabe" | grep -q "^FEHLER: ZEITGRENZE" || { echo "Selbsttest rot: grenze ohne Zeile FEHLER: ZEITGRENZE"; echo "$ausgabe"; exit 1; }
+    [ -n "$ohne" ] && { echo "$ausgabe" | grep -q "^Wachhund| Wachhund: Prozessbaum" || { echo "Selbsttest rot: grenze ohne Prozessbaum"; echo "$ausgabe"; exit 1; }; }
+    sleep 1
+    if kill -0 "$(cat "$kindpid")" 2>/dev/null; then echo "Selbsttest rot: grenze Kind lebt noch"; exit 1; fi
+    rm -f "$kindpid"
+  done
+  # Gegenprobe zum Grund des eigenen Wegs: GNU timeout laesst den Enkel leben (nur wo timeout da ist)
+  if command -v timeout >/dev/null 2>&1; then
+    kindpid=$(mktemp)
+    timeout 2 bash -c "sleep 300 & echo \$! > $kindpid; wait" >/dev/null 2>&1
+    sleep 1
+    if kill -0 "$(cat "$kindpid")" 2>/dev/null; then kill "$(cat "$kindpid")"; echo "Gegenprobe: timeout liess den Enkel leben (darum eigener Weg)"; fi
+    rm -f "$kindpid"
+  fi
   echo "Selbsttest gruen: Wachhund"
   exit 0
 fi

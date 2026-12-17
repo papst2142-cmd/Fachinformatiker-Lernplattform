@@ -203,7 +203,7 @@ public sealed class GodotP3LeuteTests
         // einschwingen
         _ = LeuteAnsicht.WartendeLagen(v, szene.Grafik!, true, lagen);
         _ = LeuteAnsicht.PersonLage(innen, innen.Personen[0], 1f, 1f);
-        var vorher = GC.GetAllocatedBytesForCurrentThread();
+        var vorher = SpeicherZaehler.Start();
         var summe = 0f;
         for (var i = 0; i < 1000; i++)
         {

@@ -140,11 +140,22 @@ public static class FachrichtungsPaket
             return (null, PaketTexte.Format(PaketTexte.DateiFehlt, dateien.ContainsKey(LernenDatei) ? SaetzeDatei : LernenDatei), OhneGrund);
         }
         // Weisung P12-498 Punkt 3: der Abschnitt spiel (spiel.json, wahlweise) wird beim Lesen des Pakets mitgeprueft (Aufbau und
-        // die neuen Aufgabenformen); ein Fehler macht das ganze Paket ungueltig, nie still weg
+        // die neuen Aufgabenformen); ein Fehler macht das ganze Paket ungueltig, nie still weg.
+        // Weisung L-80/L-82 G3 ("Inhalte laden AE" am Mac knapp): spiel.json und uebungen_2026.json haengen nicht voneinander ab;
+        // beide werden darum gleichzeitig auf eigenen Faeden gelesen (vorher nacheinander, lokal unter Last 110 bis 190 ms plus
+        // 70 bis 110 ms). Gewertet wird in derselben Reihenfolge wie bisher (erst spiel.json, dann uebungen_2026.json; das Ergebnis
+        // von uebungen_2026.json wird erst angesehen, wenn spiel.json gut ist), Ergebnis und Gruende bleiben gleich.
+        // L-82 G3: die Saetze beginnen ebenfalls sofort (vorher erst nach spiel.json und uebungen_2026.json); ihr Ergebnis wird
+        // wie bisher erst nach lernen.json angesehen
+        var satzAufgabe = Task.Run(() => SaetzeLesen(saetze, fachrichtung, mitLadepruefung));
         Spiel.FachrichtungsSpiel.Abschnitt? spielAbschnitt = null;
-        if (dateien.TryGetValue(Spiel.FachrichtungsSpiel.Datei, out var spiel))
+        var spielAufgabe = dateien.TryGetValue(Spiel.FachrichtungsSpiel.Datei, out var spiel)
+            ? Task.Run(() => Spiel.FachrichtungsSpiel.Lesen(spiel, fachrichtung)) : null;
+        var uebungAufgabe = dateien.TryGetValue(Pruefung.Echt.Uebung2026.PaketDatei, out var uebungDatei)
+            ? Task.Run(() => Pruefung.Echt.Uebung2026.PaketLesen(uebungDatei, fachrichtung, mitLadepruefung)) : null;
+        if (spielAufgabe is not null)
         {
-            var (abschnitt, spielGruende) = Spiel.FachrichtungsSpiel.Lesen(spiel, fachrichtung);
+            var (abschnitt, spielGruende) = spielAufgabe.GetAwaiter().GetResult();
             if (spielGruende is [var erster, ..])
             {
                 var vorsatz = Spiel.FachrichtungsSpiel.Datei + ": ";
@@ -157,9 +168,9 @@ public static class FachrichtungsPaket
         // Fachrichtung, Ladepruefung jeder Aufgabe, Kennungen einmalig); ein Fehler macht das ganze Paket ungueltig, nie still weg.
         // U525 Schritt 7: ohne mitLadepruefung (Paket mit diesen Pruefsummen schon ganz gut) wie bei den Saetzen nur der Aufbau
         IReadOnlyDictionary<string, byte[]> uebungen = new Dictionary<string, byte[]>(StringComparer.Ordinal);
-        if (dateien.TryGetValue(Pruefung.Echt.Uebung2026.PaketDatei, out var uebungDatei))
+        if (uebungAufgabe is not null)
         {
-            var (teile, uebungGrund) = Pruefung.Echt.Uebung2026.PaketLesen(uebungDatei, fachrichtung, mitLadepruefung);
+            var (teile, uebungGrund) = uebungAufgabe.GetAwaiter().GetResult();
             if (uebungGrund is not null)
             {
                 return (null, PaketTexte.Format(PaketTexte.LernenAufbau, Pruefung.Echt.Uebung2026.PaketDatei, uebungGrund), OhneGrund);
@@ -169,7 +180,6 @@ public static class FachrichtungsPaket
         // Welle A 1.5.0 (Weisung P12-358): FIAE, FIDP und FIDV kommen beim Start nur noch aus den Paketen; die Saetze (Aufbau, danach
         // die Ladepruefung) werden darum neben der grossen Datei lernen.json gelesen, nicht danach. Die Reihenfolge der Gruende
         // bleibt: erst lernen.json, dann der Aufbau der Saetze, dann ihre Ausschluesse, zuletzt die Ladepruefung.
-        var satzAufgabe = Task.Run(() => SaetzeLesen(saetze, fachrichtung, mitLadepruefung));
         try
         {
             var l = JsonDocument.Parse(lernen).RootElement;

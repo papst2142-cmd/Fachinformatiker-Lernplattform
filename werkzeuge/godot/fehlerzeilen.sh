@@ -10,7 +10,7 @@ zeigen() {
   local log=$1 n=${2:-15}
   if [ ! -f "$log" ]; then echo "Fehlerzeilen: $log fehlt"; return 0; fi
   echo "Fehlerzeilen aus $log ($(wc -l < "$log" | tr -d ' ') Zeilen):"
-  grep -anE "What went wrong|FAILURE:|BUILD FAILED|error:|ERROR|Exception|Caused by|Execution failed" "$log" \
+  grep -anE "What went wrong|FEHLER: ZEITGRENZE|^Wachhund\\| Wachhund:|FAILURE:|BUILD FAILED|error:|ERROR|Exception|Caused by|Execution failed" "$log" \
     | grep -av "project icon\|EditorSettings not\|include_filter\|exclude_filter" | head -n 40 | cut -c1-400 || true
   if grep -aq "What went wrong" "$log"; then
     echo "Fehlerzeilen: je \"What went wrong\" die folgenden $n Zeilen:"
