@@ -170,22 +170,26 @@ public partial class Ansicht : StadtBild
             return;
         }
         NeubauPruefen();
+        EntwurfPruefen();
+        InnenPruefen();
         GrenzenNachNeustart();
         _zeichen.QueueRedraw();
-        delta = BauprobeTakt(BilderprobeTakt(delta));
+        delta = EntwurfprobeTakt(BauprobeTakt(BilderprobeTakt(delta)));
         BauprobeSchritt();
+        EntwurfprobeSchritt();
         _zeit += delta;
         BilderprobeSchritt();
         KameraSetzen();
         // Weisung P12-964 G2: Stadtteile um das Ziel der Kamera nachladen (die Kamera des Werkzeugs ist frei; im Spiel folgt sie der
         // Figur, dort laedt es um die Figur). Vorher blieb der Ort am Start, aus der Hoehe ueber der Mitte fehlten dann Haeuser.
-        if (_k is not null && _d is not null)
+        if (_k is not null && _d is not null && !InnenOffen)
         {
             _ort = new Vector3(_k.ZielX, _d.BodenAn(_k.ZielX, _k.ZielZ), _k.ZielZ);
         }
         KachelnAnwenden(false);
         InstanzenAuswaehlen();
         AugeUndZeitSetzen();
+        InnenTakt();
     }
 
     /// <summary>Godot-Kamera genau auf die Lage der Engine-Kamera (wie <c>Haupt.KameraAnwenden</c> des Spiels).</summary>
@@ -198,7 +202,8 @@ public partial class Ansicht : StadtBild
         var groesse = GetViewport().GetVisibleRect().Size;
         var l = KameraFuehrung.LageVon(_k, groesse.X / Math.Max(groesse.Y, 1f));
         var basis = new Basis(Gd3(l.Rechts), Gd3(l.Hoch), Gd3(l.Zurueck));
-        _kamera.GlobalTransform = new Transform3D(basis, Gd3(l.Auge));
+        // S 0.83.0 Schritt 3: der Innenraum liegt wie im Godot-Spiel um InnenAnsicht.Tiefe unter der Stadt
+        _kamera.GlobalTransform = new Transform3D(basis, Gd3(l.Auge) + (InnenOffen ? new Vector3(0, InnenAnsicht.Tiefe, 0) : Vector3.Zero));
         if (l.Versatz == 0f)
         {
             _kamera.Projection = Camera3D.ProjectionType.Perspective;

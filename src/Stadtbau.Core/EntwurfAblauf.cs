@@ -116,4 +116,102 @@ public sealed class EntwurfAblauf
     public bool Verschieben(int i, int dx, int dy) => Entwurf.Verschieben(i, dx, dy);
 
     public bool EingangFestlegen(int i) => Entwurf.EingangFestlegen(i);
+
+    // ---- S 0.83.0 Schritt 2: Funde und Speichern ohne Oberflaeche (vorher in EntwurfAnsicht und Hauptansicht.Entwurf) -----------
+
+    /// <summary>Teil eines Funds: Feld aus der Stelle und Ebene aus dem Anfang des Texts (Texte.EntwurfStelle), sonst -1.</summary>
+    public int TeilVon(StadtbauFund f)
+    {
+        if (f.X is not { } x || f.Y is not { } y)
+        {
+            return -1;
+        }
+        var teile = Entwurf.Teile;
+        for (var i = 0; i < teile.Count; i++)
+        {
+            var t = teile[i];
+            var feld = Bauteile.Feld(Bauteile.IstHalle(teile));
+            if (Math.Abs(((t.X + 0.5) * feld) - x) < 1e-6 && Math.Abs(((t.Y + 0.5) * feld) - y) < 1e-6
+                && f.Text.StartsWith(Texte.EntwurfStelle(t.Stockwerk, t.X, t.Y), StringComparison.Ordinal))
+            {
+                return i;
+            }
+        }
+        return -1;
+    }
+
+    /// <summary>Eigene Gebaeude (Blueprints im Format 2) zum Weiterbauen (Lesefehler: leer, Eintrag in fehler.log).</summary>
+    public static List<Blueprint> EigeneBlueprints(Werkzeugordner ordner)
+    {
+        try
+        {
+            return Blueprint.Alle(ordner).Select(e => e.Vorlage).Where(b => b?.Bauteile is not null).Select(b => b!).ToList();
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+        {
+            ordner.Fehler("Blueprints lesen: " + e.GetType().Name + ": " + e.Message);
+            return [];
+        }
+    }
+
+    /// <summary>
+    /// Als Blueprint speichern: null = gespeichert (<paramref name="meldung"/> = Text fuer die Statuszeile), sonst der Grund.
+    /// Weiterbauen unter demselben Namen ersetzt die Datei (Sicherung vorher), sonst ein neuer Blueprint.
+    /// </summary>
+    public string? Speichern(string name, Werkzeugordner ordner, Projekt? projekt, DateTime jetzt, out string meldung)
+    {
+        meldung = "";
+        if (!Blueprint.NameGueltig(name))
+        {
+            return Texte.NameUngueltig;
+        }
+        var e = Entwurf;
+        bool grundrissNeu;
+        int etagenNeu;
+        try
+        {
+            var b = e.AlsBlueprint(name, Katalog.Bauteil, projekt?.Name ?? "", projekt?.Basis.StadtId ?? "", out grundrissNeu, out etagenNeu);
+            if (e.Datei is { } datei && File.Exists(datei) && string.Equals(e.Name, name, StringComparison.OrdinalIgnoreCase))
+            {
+                b.Ersetzen(ordner, datei, jetzt);
+            }
+            else
+            {
+                b.Speichern(ordner, jetzt);
+            }
+        }
+        catch (StadtbauFehler f)
+        {
+            return Texte.EntwurfRotSpeichern + " " + string.Join(" ", f.Funde);
+        }
+        catch (Exception x) when (x is IOException or UnauthorizedAccessException)
+        {
+            return x.Message;
+        }
+        Gespeichert();
+        meldung = Texte.EntwurfGespeichert + ": „" + name + "“" + (grundrissNeu ? " " + Texte.EntwurfGrundrissNeu : "")
+            + (etagenNeu > 0 ? " " + Texte.EntwurfEtagenAngelegt(etagenNeu) : "");
+        return null;
+    }
+
+    /// <summary>Gruppen der Teile links (Reihenfolge der Anzeige).</summary>
+    public static readonly (string Name, string Tipp, Func<Bauteile.Ausrichtung, bool> Passt)[] Gruppen =
+    [
+        (Texte.EntwurfGruppeWaende, Texte.TippEntwurfWaende, a => a.Art is Bauteile.Art.Wand or Bauteile.Art.Block),
+        (Texte.EntwurfGruppeEcken, Texte.TippEntwurfEcken, a => a.Art == Bauteile.Art.Ecke),
+        (Texte.EntwurfGruppeTueren, Texte.TippEntwurfTueren, a => a.Art == Bauteile.Art.Tuer),
+        (Texte.EntwurfGruppeDaecher, Texte.TippEntwurfDaecher, a => a.Art == Bauteile.Art.Dach),
+        (Texte.EntwurfGruppeDetails, Texte.TippEntwurfDetails, a => a.Art is Bauteile.Art.Detail or Bauteile.Art.DachDetail),
+    ];
+
+    /// <summary>Alle Gruppen links mit ihren Teilen (Kennung, Ausrichtung), je Gruppe nach dem Anzeigenamen; zuletzt Industrie und Aufsaetze.</summary>
+    public static List<(string Name, string Tipp, List<(string Id, Bauteile.Ausrichtung A)> Teile)> TeileNachGruppen()
+    {
+        static List<(string, Bauteile.Ausrichtung)> Sortiert(IEnumerable<(string Id, Bauteile.Ausrichtung A)> t) =>
+            [.. t.OrderBy(p => p.A.Anzeige, StringComparer.CurrentCulture)];
+        var aus = Gruppen.Select(g => (g.Name, g.Tipp, Sortiert(Bauteile.Tabelle.Where(p => g.Passt(p.Value)).Select(p => (Bauteile.Praefix + p.Key, p.Value))))).ToList();
+        aus.Add((Texte.EntwurfGruppeIndustrie, Texte.TippEntwurfIndustrie, Sortiert(Bauteile.TabelleHalle.Select(p => (Bauteile.PraefixHalle + p.Key, p.Value)))));
+        aus.Add((Texte.EntwurfGruppeAufsaetze, Texte.TippEntwurfAufsaetze, Sortiert(Bauteile.TabelleAufsatz.Select(p => (Bauteile.PraefixAufsatz + p.Key, p.Value)))));
+        return aus;
+    }
 }

@@ -72,7 +72,9 @@ public partial class Ansicht : IDreiBild
         if (!p.NurLesen)
         {
             p.Geaendert += NeubauAnstossen;
+            p.Geaendert += InnenProjektGeaendert;
         }
+        OrteFuellen();
     }
 
     /// <summary>Eine Aenderung am Projekt: die Stadt im Hintergrund neu rechnen (laeuft schon eine Rechnung, danach noch einmal).</summary>
@@ -223,6 +225,16 @@ public partial class Ansicht : IDreiBild
     {
         if (_k is null || _d is null)
         {
+            return;
+        }
+        if (EntwurfOffen)
+        {
+            EntwurfZeichnen(c);
+            return;
+        }
+        if (InnenOffen)
+        {
+            InnenZeichnen(c);
             return;
         }
         var hoehe = GetViewport().GetVisibleRect().Size.Y;

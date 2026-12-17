@@ -187,26 +187,16 @@ public sealed class EntwurfAnsicht : Grid
         return k;
     }
 
-    /// <summary>Gruppen der Teile links (Reihenfolge der Anzeige).</summary>
-    public static readonly (string Name, string Tipp, Func<Bauteile.Ausrichtung, bool> Passt)[] Gruppen =
-    [
-        (Texte.EntwurfGruppeWaende, Texte.TippEntwurfWaende, a => a.Art is Bauteile.Art.Wand or Bauteile.Art.Block),
-        (Texte.EntwurfGruppeEcken, Texte.TippEntwurfEcken, a => a.Art == Bauteile.Art.Ecke),
-        (Texte.EntwurfGruppeTueren, Texte.TippEntwurfTueren, a => a.Art == Bauteile.Art.Tuer),
-        (Texte.EntwurfGruppeDaecher, Texte.TippEntwurfDaecher, a => a.Art == Bauteile.Art.Dach),
-        (Texte.EntwurfGruppeDetails, Texte.TippEntwurfDetails, a => a.Art is Bauteile.Art.Detail or Bauteile.Art.DachDetail),
-    ];
+    /// <summary>Gruppen der Teile links (Reihenfolge der Anzeige; S 0.83.0 Schritt 2: Tabelle in <see cref="EntwurfAblauf.Gruppen"/>).</summary>
+    public static IReadOnlyList<(string Name, string Tipp, Func<Bauteile.Ausrichtung, bool> Passt)> Gruppen => EntwurfAblauf.Gruppen;
 
     private Control Links()
     {
         var gruppen = new StackPanel { Spacing = 8 };
-        var alle = Gruppen.Select(g => (g.Name, g.Tipp, Teile: Bauteile.Tabelle.Where(p => g.Passt(p.Value)).Select(p => (Bauteile.Praefix + p.Key, p.Value))))
-            .Append((Texte.EntwurfGruppeIndustrie, Texte.TippEntwurfIndustrie, Teile: Bauteile.TabelleHalle.Select(p => (Bauteile.PraefixHalle + p.Key, p.Value))))
-            .Append((Texte.EntwurfGruppeAufsaetze, Texte.TippEntwurfAufsaetze, Teile: Bauteile.TabelleAufsatz.Select(p => (Bauteile.PraefixAufsatz + p.Key, p.Value))));
-        foreach (var (name, tipp, teile) in alle)
+        foreach (var (name, tipp, teile) in EntwurfAblauf.TeileNachGruppen())
         {
             var liste = new StackPanel { Spacing = 4 };
-            foreach (var (id, a) in teile.OrderBy(p => p.Value.Anzeige, StringComparer.CurrentCulture))
+            foreach (var (id, a) in teile)
             {
                 liste.Children.Add(TeilKnopf(id, a));
             }
@@ -459,25 +449,7 @@ public sealed class EntwurfAnsicht : Grid
     }
 
     /// <summary>Teil eines Funds: Feld aus der Stelle und Ebene aus dem Anfang des Texts (Texte.EntwurfStelle), sonst -1.</summary>
-    internal int TeilVon(StadtbauFund f)
-    {
-        if (f.X is not { } x || f.Y is not { } y)
-        {
-            return -1;
-        }
-        var teile = Entwurf.Teile;
-        for (var i = 0; i < teile.Count; i++)
-        {
-            var t = teile[i];
-            var feld = Bauteile.Feld(Bauteile.IstHalle(teile));
-            if (Math.Abs(((t.X + 0.5) * feld) - x) < 1e-6 && Math.Abs(((t.Y + 0.5) * feld) - y) < 1e-6
-                && f.Text.StartsWith(Texte.EntwurfStelle(t.Stockwerk, t.X, t.Y), StringComparison.Ordinal))
-            {
-                return i;
-            }
-        }
-        return -1;
-    }
+    internal int TeilVon(StadtbauFund f) => Ablauf.TeilVon(f);
 
     /// <summary>Fund im Editor antippen: Ebene des Teils zeigen und das Teil waehlen.</summary>
     internal void ZuFund(StadtbauFund f)

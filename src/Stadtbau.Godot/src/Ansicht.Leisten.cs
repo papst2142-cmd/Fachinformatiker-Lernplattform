@@ -352,6 +352,9 @@ public partial class Ansicht
         _hilfe = new AcceptDialog { Title = Texte.Hilfe3D, DialogText = Texte.Ansicht3DHinweis, DialogAutowrap = true, Size = new Vector2I(520, 300) * (int)Math.Ceiling(sk) };
         _oberflaeche.AddChild(_hilfe);
 
+        EntwurfLeistenBauen(thema, sk);
+        InnenLeistenBauen(thema, sk);
+        _ablauf.OrtGewaehlt += InnenOeffnen;
         _ablauf.AuswahlGeaendert += LeistenZeigen;
         _ablauf.SetzenGeaendert += LeistenZeigen;
         _ablauf.MehrereGeaendert += LeistenZeigen;
@@ -395,7 +398,7 @@ public partial class Ansicht
         {
             return;
         }
-        var bauen = _ablauf.Projekt is not null;
+        var bauen = _ablauf.Projekt is not null && !EntwurfOffen && !InnenOffen;
         _links.Visible = _rechts.Visible = bauen;
         _rueck.Disabled = _projekt is null || _projekt.NurLesen;
         _vor.Disabled = _rueck.Disabled;

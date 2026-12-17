@@ -133,7 +133,10 @@ public static class StadtRechnen
                 protokoll?.Invoke("Modelle: " + d.Modelle);
                 // A 1.58.2 (Sammelliste 567): je Stadtteil der Flicken fuer das Loch im Boden unter seinen Schichten (Art 24,
                 // Name wie der Stadtteil); der Godot-Teil zeigt ihn nur, solange der Stadtteil nicht geladen ist
-                var ohneNetz = kachelInfo.ToDictionary(k => k.Ohne, k => k.K);
+                // S 0.83.0 Schritt 2: gleiche Netze kommen nur einmal in die Liste (Feld); in einer kleinen Stadt (Vorschau des
+                // Gebaeude-Editors) haben mehrere leere Stadtteile dasselbe Netz. Der Flicken gehoert dann zum ersten (die Stadt 1 hat
+                // keine gleichen Stadtteile, ihr Ergebnis bleibt gleich)
+                var ohneNetz = kachelInfo.GroupBy(k => k.Ohne).ToDictionary(g => g.Key, g => g.First().K);
                 foreach (var f in zaehlung.Flicken)
                 {
                     var k = ohneNetz[f.Nr];

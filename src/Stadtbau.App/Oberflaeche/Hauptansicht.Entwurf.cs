@@ -29,18 +29,7 @@ public sealed partial class Hauptansicht
     public bool KopfKnopfFrei(string name) => _kopf[name].IsEnabled;
 
     /// <summary>Eigene Gebaeude (Blueprints im Format 2) zum Weiterbauen.</summary>
-    public List<Blueprint> EigeneBlueprints()
-    {
-        try
-        {
-            return Blueprint.Alle(_ordner).Select(e => e.Vorlage).Where(b => b?.Bauteile is not null).Select(b => b!).ToList();
-        }
-        catch (Exception e) when (e is IOException or UnauthorizedAccessException)
-        {
-            _ordner.Fehler("Blueprints lesen: " + e.GetType().Name + ": " + e.Message);
-            return [];
-        }
-    }
+    public List<Blueprint> EigeneBlueprints() => EntwurfAblauf.EigeneBlueprints(_ordner);
 
     private async Task EntwerfenAsync()
     {
@@ -143,37 +132,13 @@ public sealed partial class Hauptansicht
         {
             return Texte.BlueprintNurHaus;
         }
-        if (!Blueprint.NameGueltig(name))
+        // S 0.83.0 Schritt 2: derselbe Schritt wie im Godot-Werkzeug (EntwurfAblauf.Speichern)
+        if (a.Ablauf.Speichern(name, _ordner, _projekt, Jetzt, out var meldung) is { } grund)
         {
-            return Texte.NameUngueltig;
-        }
-        var e = a.Entwurf;
-        bool grundrissNeu;
-        int etagenNeu;
-        try
-        {
-            var b = e.AlsBlueprint(name, Katalog.Bauteil, _projekt?.Name ?? "", _projekt?.Basis.StadtId ?? "", out grundrissNeu, out etagenNeu);
-            // Weiterbauen unter demselben Namen ersetzt die Datei (Sicherung vorher), sonst ein neuer Blueprint
-            if (e.Datei is { } datei && File.Exists(datei) && string.Equals(e.Name, name, StringComparison.OrdinalIgnoreCase))
-            {
-                b.Ersetzen(_ordner, datei, Jetzt);
-            }
-            else
-            {
-                b.Speichern(_ordner, Jetzt);
-            }
-        }
-        catch (StadtbauFehler f)
-        {
-            return Texte.EntwurfRotSpeichern + " " + string.Join(" ", f.Funde);
-        }
-        catch (Exception x) when (x is IOException or UnauthorizedAccessException)
-        {
-            return x.Message;
+            return grund;
         }
         a.Gespeichert(name);
-        Melden(Texte.EntwurfGespeichert + ": „" + name + "“" + (grundrissNeu ? " " + Texte.EntwurfGrundrissNeu : "")
-            + (etagenNeu > 0 ? " " + Texte.EntwurfEtagenAngelegt(etagenNeu) : ""));
+        Melden(meldung);
         return null;
     }
 

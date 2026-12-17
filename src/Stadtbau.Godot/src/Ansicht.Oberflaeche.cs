@@ -20,6 +20,9 @@ public partial class Ansicht
 
     private OptionButton _lichtWahl = null!, _jahrWahl = null!, _festWahl = null!;
 
+    /// <summary>Reihe der Kopfleiste (S 0.83.0: dort steht auch „Gebäude entwerfen“).</summary>
+    private HFlowContainer _kopfReihe = null!;
+
     /// <summary>Weisung P12-964 G3: Groesse der Leiste nach der Systemskalierung wie das bisherige Werkzeug (es uebergibt seine
     /// Skalierung mit <c>--skalierung</c>; allein gestartet die des Bildschirms, mindestens 1).</summary>
     private static float Skalierung()
@@ -48,6 +51,7 @@ public partial class Ansicht
         reihe.AddThemeConstantOverride("h_separation", (int)Math.Round(8 * sk));
         reihe.AddThemeConstantOverride("v_separation", (int)Math.Round(4 * sk));
         leiste.AddChild(reihe);
+        _kopfReihe = reihe;
         reihe.AddChild(new Label { Text = Werkzeug.Name + " " + Werkzeug.Anzeige + " · Godot (Test)" });
         _liste = new OptionButton { CustomMinimumSize = new Vector2(320, 40) * sk, FocusMode = Control.FocusModeEnum.None };
         reihe.AddChild(_liste);
@@ -218,6 +222,18 @@ public partial class Ansicht
     {
         if (_k is null || BilderprobeAn)
         {
+            return;
+        }
+        // S 0.83.0 Schritt 2: im Editor „Gebäude entwerfen“ an dessen Auswertung (EntwurfDreiAblauf, Stadtbau.Core)
+        if (EntwurfOffen)
+        {
+            EingabeAnEntwurf(e);
+            return;
+        }
+        // S 0.83.0 Schritt 3: im Innenraum an dessen Auswertung (InnenDreiAblauf, Stadtbau.Core)
+        if (InnenOffen)
+        {
+            EingabeAnInnen(e);
             return;
         }
         // S 0.83.0 Schritt 1: Maus und Finger wie die 3D-Ansicht des bisherigen Werkzeugs (DreiAblauf, Stadtbau.Core)

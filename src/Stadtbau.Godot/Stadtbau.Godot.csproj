@@ -20,6 +20,8 @@
     <!-- dieselbe Rechnung der Stadt wie das Spiel (WG-01 Frage 1a) und die Lage der Kamera der Engine (KameraFuehrung.LageVon) -->
     <Compile Include="..\Lernplattform.Godot\src\StadtRechnen.cs" Link="Spiel\StadtRechnen.cs" />
     <Compile Include="..\Lernplattform.Godot\src\Logik\KameraFuehrung.cs" Link="Spiel\KameraFuehrung.cs" />
+    <Compile Include="..\Lernplattform.Godot\src\Logik\InnenAnsicht.cs" Link="Spiel\InnenAnsicht.cs" />
+    <Compile Include="..\Lernplattform.Godot\src\Logik\Kapsel.cs" Link="Spiel\Kapsel.cs" />
     <ProjectReference Include="..\Stadtbau.Core\Stadtbau.Core.csproj" />
     <!-- GP-33: Flaechen ausschneiden (Schere der Darstellung), MIT-Lizenz wie im Spiel -->
     <PackageReference Include="LibTessDotNet" Version="1.1.15" />
