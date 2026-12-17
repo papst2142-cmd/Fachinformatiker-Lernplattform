@@ -1170,22 +1170,7 @@ public sealed class FigurBau
         // A 1.66.0 (Weisung P12-974, Fund Nico: Hosenbund zackig, Pullover sticht in Streifen unten heraus): unterer Saum der deckenden
         // Teile (Stoffe nicht innen, ohne Hose, Schuh, Kopfbedeckung, nur Rumpf-Naehe) je Richtung um die Koerperachse. Dicht ueber diesem
         // Saum (SaumFrei) wird nichts geschnitten: in Bewegung hebt sich der Saum, die Schnittkante darunter waere sichtbar.
-        var saumUnten = Enumerable.Repeat(float.PositiveInfinity, SaumSektoren).ToArray();
-        static int SaumSektor(Vector3 q) => (int)MathF.Floor(((MathF.Atan2(q.Z, q.X) / MathF.Tau) + 1f) * SaumSektoren) % SaumSektoren;
-        foreach (var m in outfit.Where(x => !IstSchuh(x.Name.ToString()) && !FigurNetz.IstKopfbedeckung(x.Name) && !IstHose(x.Name.ToString())))
-        {
-            for (var k = 0; k < m.Mesh.GetSurfaceCount(); k++)
-            {
-                var mn = m.GetActiveMaterial(k)?.ResourceName ?? "";
-                if (IstInnen(mn) || IstRadler(mn)) { continue; }
-                foreach (var q in (Vector3[])m.Mesh.SurfaceGetArrays(k)[(int)Mesh.ArrayType.Vertex])
-                {
-                    if (new Vector2(q.X, q.Z).Length() > SaumRumpf) { continue; }
-                    var sk0 = SaumSektor(q);
-                    saumUnten[sk0] = Math.Min(saumUnten[sk0], q.Y);
-                }
-            }
-        }
+        var saumUnten = SaumTabelle(outfit);
         foreach (var m in outfit)
         {
             var amSaum = 0;
@@ -1444,6 +1429,40 @@ public sealed class FigurBau
     /// angewinkelt, Blick in die Aermeloeffnung) hinter der Hand in einen leeren Aermel bis zum Ellbogen (seit A 1.63.0).</summary>
     public const float Aermeltiefe = 1f;
 
+    /// <summary>A 1.66.0 (P12-974): unterer Saum (m, Ruhe) der deckenden Teile je Richtung um die Koerperachse (Stoffe nicht innen,
+    /// ohne Hose, Schuh, Kopfbedeckung, nur Ecken bis SaumRumpf von der Achse); ohne deckendes Teil +unendlich.</summary>
+    private static float[] SaumTabelle(List<MeshInstance3D> outfit)
+    {
+        var saum = Enumerable.Repeat(float.PositiveInfinity, SaumSektoren).ToArray();
+        foreach (var m in outfit.Where(x => !IstSchuh(x.Name.ToString()) && !FigurNetz.IstKopfbedeckung(x.Name) && !IstHose(x.Name.ToString())))
+        {
+            for (var k = 0; k < m.Mesh.GetSurfaceCount(); k++)
+            {
+                var mn = m.GetActiveMaterial(k)?.ResourceName ?? "";
+                if (IstInnen(mn) || IstRadler(mn)) { continue; }
+                foreach (var q in (Vector3[])m.Mesh.SurfaceGetArrays(k)[(int)Mesh.ArrayType.Vertex])
+                {
+                    if (new Vector2(q.X, q.Z).Length() > SaumRumpf) { continue; }
+                    var s0 = SaumSektor(q);
+                    saum[s0] = Math.Min(saum[s0], q.Y);
+                }
+            }
+        }
+        return saum;
+    }
+
+    /// <summary>Richtung (Sektor) einer Lage um die senkrechte Koerperachse.</summary>
+    private static int SaumSektor(Vector3 q) => (int)MathF.Floor(((MathF.Atan2(q.Z, q.X) / MathF.Tau) + 1f) * SaumSektoren) % SaumSektoren;
+
+    /// <summary>A 1.66.0 (Weisung P12-974 Punkt 2, Fund Nico: "von unten sieht man in den Pullover hinein, Haut und Innenseite"): die Haut des
+    /// Rumpfs (erster Knochen der Ecke im Rumpf, wie die Pruefung "Haut") bleibt unter den deckenden Teilen ab HautSaumUnten unter ihrem Saum
+    /// ganz stehen und wird HautSaumZug zur Koerperachse gezogen. Bis A 1.65.0 fiel der ganze bedeckte Rumpf weg, der Pullover war von unten
+    /// hohl (Blick bis zum Hals); ein Hautring nur am Saum (Probe 17.12., 10 cm) liess den Blick durch den Ring offen.</summary>
+    public const float HautSaumUnten = 0.03f, HautSaumZug = 0.012f;
+
+    /// <summary>Nur fuer Gegenprobe/Vergleich (B2HAUTSAUM=aus): Rumpf-Haut wie bis A 1.65.0.</summary>
+    private static bool HautSaumAus => System.Environment.GetEnvironmentVariable("B2HAUTSAUM") == "aus";
+
     // ---------- Haut-Schnitt (P12-852 Hand/Unterarm automatisch, Kopf/Hals immer; P12-855 Kopfhaut unter Kopfbedeckung) ----------
     private static (ArrayMesh Netz, string[] Sichtbar, string JeGruppe) HautSchnitt(Skeleton3D sk, MeshInstance3D m, List<MeshInstance3D> outfit, List<MeshInstance3D> haube)
     {
@@ -1548,6 +1567,8 @@ public sealed class FigurBau
         // Bindungen: beim Bauern liegen die rohen Ecken bis 6,3 cm, im Mittel 2,4 cm neben der Ruhelage; Haut roh = Ruhelage)
         var stoffRuhe = outfit.SelectMany(o => FigurNetz.HautVon(sk, o, null)).Select(x => (x, FigurNetz.Gehaeutet(sk, x, sk.GetBoneGlobalRest))).ToList();
         var aermel = new[] { "l", "r" }.ToDictionary(x => x, x => FigurAermel.Bauen(sk, stoffRuhe, x, i => sk.GetBoneGlobalRest(i).Origin));
+        var saumH = SaumTabelle(outfit);
+        var amSaum = 0;
         var gezogen = 0;
         var gewichte = 0;
         var neu = new ArrayMesh();
@@ -1568,7 +1589,14 @@ public sealed class FigurBau
                 if (gg == "hand" && sichtbar.Contains("hand") && sichtbar.Contains("unterarm")) { return true; }
                 if (frei.Contains(gg) && !ersetzt.Contains(gg) && !Bedeckt(h.V[v])) { return true; }
                 if (kf is not null && bn == "Head" && kf.Ueber(gh![v]) > -0.004f) { return false; }
+                if (ImSaumBand(v)) { return true; }
                 return behalte.Contains(bn);
+            }
+            bool ImSaumBand(int v)
+            {
+                if (HautSaumAus || FigurNetz.Gruppe(sk.GetBoneName(h.Knochen[h.Bo[v * h.St]])) != "rumpf") { return false; }
+                var su = saumH[SaumSektor(h.V[v])];
+                return h.V[v].Y > su - HautSaumUnten;
             }
             var li = new List<int>();
             for (var t = 0; t < h.Idx.Length; t += 3)
@@ -1580,6 +1608,17 @@ public sealed class FigurBau
                     if (gk == "") { gk = "kopf"; }
                     jeGr[gk] = jeGr.GetValueOrDefault(gk) + 1;
                 }
+            }
+            {
+                var vb = (Vector3[])ar[(int)Mesh.ArrayType.Vertex];
+                foreach (var v in li.Distinct())
+                {
+                    if (!ImSaumBand(v)) { continue; }
+                    var rr = new Vector3(vb[v].X, 0f, vb[v].Z);
+                    if (rr.Length() > 1e-3f) { vb[v] -= rr.Normalized() * HautSaumZug; }
+                    amSaum++;
+                }
+                ar[(int)Mesh.ArrayType.Vertex] = vb;
             }
             if (sichtbar.Contains("unterarm"))
             {
