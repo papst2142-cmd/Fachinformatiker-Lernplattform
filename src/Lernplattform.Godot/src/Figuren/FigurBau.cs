@@ -1536,6 +1536,9 @@ public sealed class FigurBau
     /// <summary>A 1.66.0 Teil 14 (P12-989 N1): so hoch (m) ueber dem Saum des Oberteils reicht das Haut-Band unter dem Saum.</summary>
     public const float HautSaumOben = 0.12f;
 
+    /// <summary>A 1.66.0 Teil 14 (Nico 19:47, Hals schwebt): so weit (m) unter dem Hals bleibt die Rumpf-Haut als Kragen-Band.</summary>
+    public const float HautKragenUnten = 0.06f;
+
     /// <summary>A 1.66.0 Teil 12: Luft (m) von einer Rumpf-Haut-Ecke waagerecht nach aussen bis zum ersten Stoff-Dreieck (auch negativ: Stoff
     /// bis HautStoffNaehe innerhalb der Haut); kein Stoff in HautStoffNaehe innen bis 0,10 m aussen = unendlich.</summary>
     private static float LuftZumStoff(List<(Vector3 A, Vector3 B, Vector3 C)> stoff, Vector3 q0, Vector3? richtung = null)
@@ -1702,6 +1705,10 @@ public sealed class FigurBau
             var ar = m.Mesh.SurfaceGetArrays(k);
             var h = hk[k];
             var gh = kf is null ? null : FigurNetz.Gehaeutet(sk, h);
+            // A 1.66.0 Teil 14 (Nico 17.12.2026 19:47 MEZ zu Bild 2 N1: "der Hals schwebt", Luecke zwischen Hals und Kragen): unterer Rand des
+            // Halses (tiefste Ecke, die am staerksten an neck_01 haengt) fuer das Kragen-Band
+            var halsUnten = float.PositiveInfinity;
+            foreach (var v in h.Punkte) { if (sk.GetBoneName(h.Knochen[h.Bo[(v * h.St) + FigurNetz.Staerkster(h, v)]]) == "neck_01") { halsUnten = MathF.Min(halsUnten, h.V[v].Y); } }
             bool Bleibt(int v)
             {
                 var bn = sk.GetBoneName(h.Knochen[h.Bo[(v * h.St) + FigurNetz.Staerkster(h, v)]]);
@@ -1714,6 +1721,7 @@ public sealed class FigurBau
                 if (frei.Contains(gg) && !ersetzt.Contains(gg) && !Bedeckt(h.V[v])) { return true; }
                 if (kf is not null && bn == "Head" && kf.Ueber(gh![v]) > -0.004f) { return false; }
                 if (ImSaumBand(v)) { HautDiag(v, "saumband"); return true; }
+                if (ImKragenBand(v)) { HautDiag(v, "kragenband"); return true; }
                 if (behalte.Contains(bn)) { HautDiag(v, "behalte " + bn); }
                 return behalte.Contains(bn);
             }
@@ -1722,6 +1730,10 @@ public sealed class FigurBau
                 if (System.Environment.GetEnvironmentVariable("B2HAUTDIAG") != "an" || h.V[v].Y < 1.25f) { return; }
                 GD.Print(string.Create(CultureInfo.InvariantCulture, $"HAUTDIAG {m.Name} v{v} {h.V[v]} {warum} luft {Luft(v) * 1000:0.0} mm"));
             }
+            // Kragen-Band: Rumpf-Haut bis HautKragenUnten unter dem Hals bleibt (sonst endet der Hals ueber dem Kragen und schwebt) und
+            // geht wie das Saum-Band HautSaumZug unter den engsten Stoff. VERWORFEN (Pruefbilder 3: Durchstich 61 -> 79, Haut an Schultern), nur Versuch mit B2HAUTKRAGEN=an.
+            bool ImKragenBand(int v) => System.Environment.GetEnvironmentVariable("B2HAUTKRAGEN") == "an" && float.IsFinite(halsUnten)
+                && FigurNetz.Gruppe(sk.GetBoneName(h.Knochen[h.Bo[v * h.St]])) == "rumpf" && h.V[v].Y > halsUnten - HautKragenUnten && h.V[v].Y <= halsUnten + 0.02f && float.IsFinite(Luft(v));
             bool ImSaumBand(int v)
             {
                 if (HautSaumAus || FigurNetz.Gruppe(sk.GetBoneName(h.Knochen[h.Bo[v * h.St]])) != "rumpf") { return false; }
@@ -1771,7 +1783,7 @@ public sealed class FigurBau
                 var vb = (Vector3[])ar[(int)Mesh.ArrayType.Vertex];
                 foreach (var v in li.Distinct())
                 {
-                    if (!ImSaumBand(v)) { continue; }
+                    if (!ImSaumBand(v) && !ImKragenBand(v)) { continue; }
                     var rr = new Vector3(vb[v].X, 0f, vb[v].Z);
                     if (rr.Length() > 1e-3f)
                     {
