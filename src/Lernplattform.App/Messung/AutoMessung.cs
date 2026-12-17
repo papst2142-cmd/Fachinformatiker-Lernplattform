@@ -396,6 +396,8 @@ public static partial class AutoMessung
             funde += await OptionenZweimalAsync(ansicht);
             Zeitplan("KlappGruppePruefenAsync");
             funde += await KlappGruppePruefenAsync(ansicht);   // Weisung L-66 Punkt 1: Gruppen der Optionen mit Tastatur und Suche
+            Zeitplan("BildtaktMessenAsync");
+            funde += await BildtaktMessenAsync(ansicht);   // Weisung L-69 Frage 1 = a: Abstand der Bildtakte im Leerlauf (Mac)
             Zeitplan("BaumGleichPruefen");
             funde += BaumGleichPruefen(ansicht);   // Weisung L-60: Baumsuche ohne Rekursion gleich der alten Form
         }

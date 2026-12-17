@@ -1,0 +1,9 @@
+# erzeugt von werkzeuge/godot/erzeuger (CI und lokal), nie einchecken; nur die Import-Einstellungen der Texturen bleiben
+daten/*
+!daten/*.png.import
+.godot/
+android/
+.mono/
+bin/
+obj/
+*.uid

@@ -662,7 +662,23 @@ public static partial class Texte
         [MenueEinstellungen] = TippMenueEinstellungen,
         [Tastenkuerzel] = TippTastenkuerzel,
         [UpdateSuchen] = "Fragt bei GitHub nach, ob es eine neuere Version des Werkzeugs gibt, deine Projekte bleiben dabei erhalten.",
+        [AnsichtWahl] = TippAnsichtWahl,
     };
+
+    // ---- S 0.82.0 (Weisung P12-959, Plan P456-03 Stufe W1, Nico 2a): Wahl "Ansicht: bisher / Godot (Test)" ----
+    /// <summary>Eintrag im Menue Einstellungen (Schluessel; die Beschriftung zeigt die Wahl, <see cref="AnsichtText"/>).</summary>
+    public const string AnsichtWahl = "Ansicht";
+    public const string AnsichtBisher = "Ansicht: bisher";
+    public const string AnsichtGodot = "Ansicht: Godot (Test)";
+    public const string TippAnsichtWahl = "Wählt, womit die 3D-Ansicht die Stadt zeigt: wie bisher oder mit Godot wie das neue Spiel (Test, eigenes Fenster, nur ansehen und speichern).";
+    public static string AnsichtText(bool godot) => godot ? AnsichtGodot : AnsichtBisher;
+    /// <summary>WG-01 Frage 5a (Weisung P12-962): ohne Godot-Werkzeug im Paket (Android, W1 nur Windows) ausgegraut.</summary>
+    public const string AnsichtNichtVerfuegbar = "Ansicht: Godot (Test) · nicht verfügbar";
+    /// <summary>Weisung P12-976 W2: Auswahlfeld der Godot-Ansicht, solange keine Stadt aus der Liste offen ist (nie ein leerer Kasten).</summary>
+    public const string AnsichtStadtWaehlen = "Projekt oder Fassung wählen …";
+    public const string AnsichtGodotLaeuft = "Die 3D-Ansicht läuft im eigenen Fenster (Godot, Test). Das Werkzeug wartet, bis du das Fenster schließt.";
+    public const string AnsichtGodotFertig = "Godot-Fenster geschlossen, Projekt neu geladen.";
+    public const string AnsichtGodotFehler = "Die Godot-Ansicht ließ sich nicht starten. Die bisherige 3D-Ansicht bleibt nutzbar (Einstellungen: Ansicht: bisher).";
 
     /// <summary>Tipp je Gruppe der Liste links (Stadt von oben und Innenräume).</summary>
     public const string TippAussenKatalog = "Einfache Stücke für die Stadt: antippen, dann die Stelle auf der Karte antippen.";

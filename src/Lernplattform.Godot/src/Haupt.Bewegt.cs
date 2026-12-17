@@ -123,6 +123,20 @@ public partial class Haupt
     private void BewegtLicht(double dt)
     {
         _bewegtZeit += dt;
+        // S 0.82.0 (Weisung P12-959): im Bildvergleich "nur die Stadt" das Licht der Uhr ohne Ueberblenden genau aus der Lichttabelle
+        // der Stadt (wie das Werkzeug; das Ueberblenden ist Spiel-Logik und laesst je nach Bildtakt Rundungsreste von 1/2^24).
+        // Ohne den Schalter unveraendert.
+        if (BilderprobeNurStadt)
+        {
+            var minute = checked((int)(Tageslicht.FesteUhr ?? _minute));
+            if (_lichtSpiel is not null || minute != _minute)
+            {
+                _lichtSpiel = null;
+                _minute = minute;
+                LichtSetzen();
+            }
+            return;
+        }
         var l = _lichtUhr!.Takt(_bewegtZeit);
         var stabil = l == _lichtZuletzt;
         _lichtZuletzt = l;

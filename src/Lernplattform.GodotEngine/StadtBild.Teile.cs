@@ -31,8 +31,8 @@ public partial class StadtBild
         for (var t = 1; t < 4; t++)
         {
             var endung = "_" + TeilNamen[t].ToLowerInvariant();
-            _stadtTeile[t] = ResourceLoader.Exists("res://daten/stadt" + endung + ".gdshader") ? GD.Load<Shader>("res://daten/stadt" + endung + ".gdshader") : stadt;
-            _instanzTeile[t] = ResourceLoader.Exists("res://daten/instanz" + endung + ".gdshader") ? GD.Load<Shader>("res://daten/instanz" + endung + ".gdshader") : instanz;
+            _stadtTeile[t] = ResourceLoader.Exists("res://daten/stadt" + endung + ".gdshader") ? MitJahreszeit(GD.Load<Shader>("res://daten/stadt" + endung + ".gdshader")) : stadt;
+            _instanzTeile[t] = ResourceLoader.Exists("res://daten/instanz" + endung + ".gdshader") ? MitJahreszeit(GD.Load<Shader>("res://daten/instanz" + endung + ".gdshader")) : instanz;
             if (_stadtTeile[t] == stadt || _instanzTeile[t] == instanz)
             {
                 fehlt.Add(TeilNamen[t]);

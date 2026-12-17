@@ -1,0 +1,239 @@
+using System.Globalization;
+using Godot;
+using Lernplattform.Core.Spiel;
+using Lernplattform.Core.Spiel.Probe;
+using Lernplattform.Core.Stadtbau;
+using Lernplattform.GodotSpiel;
+using Lernplattform.GodotTeil;
+using Stadtbau.Core;
+
+namespace Stadtbau.GodotWerkzeug;
+
+/// <summary>
+/// S 0.82.0 (Weisung P12-959, Plan P456-03 Stufe W1 "Ansicht + Speichern"): das Stadtbau-Werkzeug in Godot (Test). Oeffnet ein
+/// Projekt (<c>--projekt &lt;datei&gt;</c>, vom bisherigen Werkzeug uebergeben) oder eine Fassung von Stadt 1 (<c>--fassung &lt;n&gt;</c>),
+/// sonst zeigt es die Projektliste. Die Stadt rechnet es mit derselben Rechnung wie das Godot-Spiel (<see cref="StadtRechnen"/>,
+/// WG-01 Frage 1a und 3a) und zeigt sie mit derselben Darstellung (<see cref="StadtBild"/>) und der Kamera der Engine
+/// (<see cref="SpielKamera.Draussen"/>, Lage ueber <see cref="KameraFuehrung.LageVon"/> wie im Spiel). "Projekt speichern" geht
+/// ueber <see cref="GodotAnsicht.Speichern"/> (dieselbe Datei wie das bisherige Werkzeug). Keine Bearbeitung (ab W2).
+/// </summary>
+public partial class Ansicht : StadtBild
+{
+    private Werkzeugordner _ordner = null!;
+    private Spieldatenvorrat _vorrat = null!;
+    private Projekt? _projekt;
+    private Task<(Stadtdaten Daten, StadtSzene Szene)>? _rechnen;
+    private StadtSzene? _szene;
+    private Kamera? _k;
+    private double _zeit;
+    private bool _augeGesetzt;
+    private Vector3 _letztesAuge;
+    private float _letzteZeit;
+    private static readonly StringName NameAugeX = "uAugeX", NameAugeY = "uAugeY", NameAugeZ = "uAugeZ", NameZeit = "uZeit";
+
+    public override void _Ready()
+    {
+        // wie das Godot-Spiel (Haupt._Ready, Welle A 1.58.0): neue Schranke am Bahnuebergang, die Rechnung der Stadt ist dieselbe
+        Bahnuebergang.NeuImProzess();
+        // Weisung P12-978 (Nico): das Werkzeug zeichnet ohne Dunst
+        _ohneDunst = true;
+        _ordner = Wert("--daten") is { } w ? new Werkzeugordner(w) : Werkzeugordner.Standard();
+        _vorrat = new Spieldatenvorrat(Quelle.Lesen);
+        UmgebungUndKameraBauen();
+        _g.Laden(AlleArgs());
+        _minute = NachtGewaehlt() ? Nacht : Tag;
+        SonneBauen();
+        OberflaecheBauen();
+        if (Wert("--projekt") is { } datei)
+        {
+            ProjektOeffnen(datei);
+        }
+        else if (Wert("--fassung") is { } n)
+        {
+            FassungOeffnen(long.Parse(n, CultureInfo.InvariantCulture));
+        }
+        else
+        {
+            ListeZeigen();
+        }
+        GD.Print("STADTBAU_GODOT bereit " + Werkzeug.Kennzeile + " args=" + string.Join(" ", AlleArgs()));
+    }
+
+    /// <summary>Wert nach einem Schalter der Befehlszeile (null = fehlt).</summary>
+    private static string? Wert(string schalter)
+    {
+        var a = AlleArgs();
+        var i = Array.IndexOf(a, schalter);
+        return i >= 0 && i + 1 < a.Length ? a[i + 1] : null;
+    }
+
+    /// <summary>Fest der Stadt nach <c>--fest</c> (Vorschau des bisherigen Werkzeugs, Weisung P12-964 G1); ohne: kein Fest.</summary>
+    private static string? Fest() => GodotAnsicht.FestAus(Wert("--fest"));
+
+    /// <summary>Jahreszeit nach <c>--jahreszeit</c> (Vorschau des bisherigen Werkzeugs, Weisung P12-964 G1); ohne: Sommer.</summary>
+    private static Jahreszeit Jahreszeit() => GodotAnsicht.JahreszeitAus(Wert("--jahreszeit"));
+
+    /// <summary>Uhr nach <c>--uhr tag|nacht</c>; ohne: Tag (die Bilderprobe setzt die Uhr je Zeile).</summary>
+    private static bool NachtGewaehlt() => Wert("--uhr") switch
+    {
+        null or "tag" => false,
+        "nacht" => true,
+        var w => throw new ArgumentException("--uhr unbekannt: " + w),
+    };
+
+    private void ProjektOeffnen(string datei)
+    {
+        try
+        {
+            _projekt = GodotAnsicht.Oeffnen(datei, _vorrat, _ordner);
+            _speichern.Disabled = _projekt.NurLesen;
+            AuswahlZeigen(datei, null);
+            Rechnen(GodotAnsicht.Stadt(_projekt), "Projekt „" + _projekt.Name + "“");
+        }
+        catch (Exception f) when (f is IOException or UnauthorizedAccessException or InvalidDataException)
+        {
+            Melden(f is StadtbauFehler sf ? string.Join(" ", sf.Funde) : f.Message);
+            GD.PrintErr("STADTBAU_GODOT_FEHLER " + f);
+            ListeZeigen();
+        }
+    }
+
+    private long? _fassung;
+
+    private void FassungOeffnen(long nummer)
+    {
+        _projekt = null;
+        _fassung = nummer;
+        _speichern.Disabled = true;
+        AuswahlZeigen(null, nummer);
+        Rechnen(GodotAnsicht.Fassung(Quelle.Lesen, nummer), "Stadt 1, Fassung " + nummer.ToString(CultureInfo.InvariantCulture));
+    }
+
+    /// <summary>Die Stadt im Hintergrund rechnen (wie das Spiel); das Bild bleibt bedienbar.</summary>
+    private void Rechnen(StadtFassung fassung, string titel)
+    {
+        Melden(Texte.Ansicht3DBaut);
+        _titel = titel;
+        var fest = Fest();
+        var jahreszeit = Jahreszeit();
+        // Weisung P12-964 G1: die erzeugten Shader tragen fest Winter (wie das Godot-Spiel); hier die gewaehlte Jahreszeit (JZ =
+        // Reihenfolge der Jahreszeiten: 0 Fruehling, 1 Sommer, 2 Herbst, 3 Winter)
+        _shaderJahreszeit = (int)jahreszeit;
+        _rechnen = Task.Run(() =>
+        {
+            StadtSzene? szene = null;
+            var d = StadtRechnen.Rechnen(Quelle.Lesen, GD.Print, true, true, fest, jahreszeit, fassung, s => szene = s, alleOrte: true);
+            return (d, szene ?? throw new InvalidOperationException("keine Szene"));
+        });
+    }
+
+    private string _titel = "";
+
+    /// <summary>Prueft je Bild, ob die Stadt fertig ist, und baut sie dann auf (einmal je Stadt).</summary>
+    private bool NochAmRechnen()
+    {
+        if (_d is not null)
+        {
+            return false;
+        }
+        if (_rechnen is not { IsCompleted: true } r)
+        {
+            return true;
+        }
+        _rechnen = null;
+        if (r.IsFaulted)
+        {
+            var f = r.Exception?.GetBaseException();
+            Melden(Texte.Ansicht3DFehler);
+            GD.PrintErr("STADTBAU_GODOT_FEHLER Stadt rechnen: " + f);
+            return true;
+        }
+        var (d, szene) = r.Result;
+        _szene = szene;
+        Aufbauen(d);
+        // Stadtteile laden um den Startpunkt der Stadt (wie das Spiel um die Figur am Start)
+        _ort = new Vector3(d.StartX, d.BodenAn(d.StartX, d.StartZ), d.StartZ);
+        _k = SpielKamera.Draussen(d.StartX, d.StartZ, szene.Breite, szene.Tiefe);
+        _k.ZielY = szene.Gelaende is null ? 0f : szene.BodenHoehe(d.StartX, d.StartZ);
+        Melden(_titel + (_projekt is null ? " (nur ansehen)" : ""));
+        BilderprobeStarten();
+        return _d is null;
+    }
+
+    public override void _Process(double delta)
+    {
+        if (NochAmRechnen())
+        {
+            return;
+        }
+        delta = BilderprobeTakt(delta);
+        _zeit += delta;
+        BilderprobeSchritt();
+        KameraSetzen();
+        // Weisung P12-964 G2: Stadtteile um das Ziel der Kamera nachladen (die Kamera des Werkzeugs ist frei; im Spiel folgt sie der
+        // Figur, dort laedt es um die Figur). Vorher blieb der Ort am Start, aus der Hoehe ueber der Mitte fehlten dann Haeuser.
+        if (_k is not null && _d is not null)
+        {
+            _ort = new Vector3(_k.ZielX, _d.BodenAn(_k.ZielX, _k.ZielZ), _k.ZielZ);
+        }
+        KachelnAnwenden(false);
+        InstanzenAuswaehlen();
+        AugeUndZeitSetzen();
+    }
+
+    /// <summary>Godot-Kamera genau auf die Lage der Engine-Kamera (wie <c>Haupt.KameraAnwenden</c> des Spiels).</summary>
+    private void KameraSetzen()
+    {
+        if (_k is null)
+        {
+            return;
+        }
+        var groesse = GetViewport().GetVisibleRect().Size;
+        var l = KameraFuehrung.LageVon(_k, groesse.X / Math.Max(groesse.Y, 1f));
+        var basis = new Basis(Gd3(l.Rechts), Gd3(l.Hoch), Gd3(l.Zurueck));
+        _kamera.GlobalTransform = new Transform3D(basis, Gd3(l.Auge));
+        if (l.Versatz == 0f)
+        {
+            _kamera.Projection = Camera3D.ProjectionType.Perspective;
+            _kamera.KeepAspect = Camera3D.KeepAspectEnum.Height;
+            _kamera.Fov = l.Sichtfeld;
+            _kamera.Near = l.Nah;
+        }
+        else
+        {
+            var (g, versatzY) = KameraFuehrung.Frustum(l);
+            _kamera.KeepAspect = Camera3D.KeepAspectEnum.Height;
+            _kamera.SetFrustum(g, new Vector2(0, versatzY), l.Nah, _kamera.Far);
+        }
+    }
+
+    private static Vector3 Gd3(System.Numerics.Vector3 v) => new(v.X, v.Y, v.Z);
+
+    /// <summary>Auge und Uhr der Shader je Bild, nur wenn sie sich aendern (wie das Spiel, <c>Haupt._Process</c>).</summary>
+    private void AugeUndZeitSetzen()
+    {
+        var auge = _kamera.GlobalPosition;
+        var zeitWert = _g.Stufe == 0 ? 0f : (float)(_zeit % 3600.0);
+        var augeNeu = !_augeGesetzt || auge != _letztesAuge;
+        var zeitNeu = !_augeGesetzt || zeitWert != _letzteZeit;
+        if (augeNeu || zeitNeu)
+        {
+            foreach (var m in _materialien)
+            {
+                if (augeNeu)
+                {
+                    m.SetShaderParameter(NameAugeX, auge.X);
+                    m.SetShaderParameter(NameAugeY, auge.Y);
+                    m.SetShaderParameter(NameAugeZ, auge.Z);
+                }
+                if (zeitNeu)
+                {
+                    m.SetShaderParameter(NameZeit, zeitWert);
+                }
+            }
+        }
+        _letztesAuge = auge;
+        _letzteZeit = zeitWert;
+        _augeGesetzt = _materialien.Count > 0;
+    }
+}

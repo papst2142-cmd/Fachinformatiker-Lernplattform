@@ -138,7 +138,14 @@ public partial class Haupt : StadtBild
         // A 1.58.3: die Rueckschritt-Bilderprobe waehlt beide (--fest, --jahreszeit), sonst bleibt es Weihnachten im Winter
         var fest = BilderprobeFest();
         var jahreszeit = BilderprobeJahreszeit();
-        var schluessel = StadtSpeicher.Schluessel(StadtRechnen.Rechner, "schere=" + schere, "stellen=" + stellen, "fest=" + fest, "jahreszeit=" + jahreszeit);
+        // S 0.82.0 (Weisung P12-964 G2): im Bildvergleich mit dem Werkzeug (--nur-stadt) alle Orte wie das Werkzeug; der Schluessel
+        // bleibt ohne den Schalter unveraendert (alter Zwischenspeicher gilt weiter)
+        var alleOrte = BilderprobeNurStadt;
+        // Weisung P12-978: im Bildvergleich mit dem Werkzeug (nur --nur-stadt) auch ohne Dunst wie das Werkzeug
+        _ohneDunst = alleOrte;
+        var schluessel = alleOrte
+            ? StadtSpeicher.Schluessel(StadtRechnen.Rechner, "schere=" + schere, "stellen=" + stellen, "fest=" + fest, "jahreszeit=" + jahreszeit, "alleorte=True")
+            : StadtSpeicher.Schluessel(StadtRechnen.Rechner, "schere=" + schere, "stellen=" + stellen, "fest=" + fest, "jahreszeit=" + jahreszeit);
         _rechnen = Task.Run(() =>
         {
             var uhr = Stopwatch.StartNew();
@@ -181,7 +188,7 @@ public partial class Haupt : StadtBild
                 fertig.GesamtMs = (long)Math.Ceiling(_ausSpeicherMs);
                 return fertig;
             }
-            var neu = StadtRechnen.Rechnen(Quelle.Lesen, GD.Print, schere, stellen, fest, jahreszeit);
+            var neu = StadtRechnen.Rechnen(Quelle.Lesen, GD.Print, schere, stellen, fest, jahreszeit, alleOrte: alleOrte);
             if (speicher is not null)
             {
                 // im Hintergrund schreiben (die Stadt wird danach nur noch gelesen); ein Fehler kostet nur den schnellen Start
@@ -299,11 +306,22 @@ public partial class Haupt : StadtBild
         KameraSetzen((float)delta);
         VorwaermSchritt();
         // Wunsch P2-D (GP-49/GP-56): drinnen steht _ort in Raumkoordinaten und die Stadt ist nicht sichtbar, also keine Stadtteile nachladen
+        // S 0.82.0 (Weisung P12-964 G2): im Bildvergleich mit dem Werkzeug (nur --nur-stadt) Stadtteile um das Ziel der Kamera
+        // wie das Werkzeug (die Kamera des Werkzeugs ist frei, im Spiel folgt sie der Figur); ohne den Schalter unveraendert
+        if (BilderprobeNurStadt && _kameraFuehrung?.Aktuell is { } nk && _d is not null)
+        {
+            _ort = new Vector3(nk.ZielX, _d.BodenAn(nk.ZielX, nk.ZielZ), nk.ZielZ);
+        }
         if (_kern?.Spiel?.ImInnenraum != true)
         {
             KachelnAnwenden(false);
         }
         InstanzenAuswaehlen();
+        // S 0.82.0 (P12-959): Bildvergleich mit dem Werkzeug, nach allem Bewegten dieses Bilds (nur mit --nur-stadt)
+        if (BilderprobeNurStadt)
+        {
+            NurStadtZeigen();
+        }
         var rid = GetViewport().GetViewportRid();
         var gpu = RenderingServer.ViewportGetMeasuredRenderTimeGpu(rid);
         var cpu = RenderingServer.ViewportGetMeasuredRenderTimeCpu(rid) + RenderingServer.GetFrameSetupTimeCpu();

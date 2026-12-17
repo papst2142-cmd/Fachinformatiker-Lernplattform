@@ -1,0 +1,17 @@
+# S 0.82.0 (Weisung P12-959, W1): Bildvergleich Godot-Werkzeug = Godot-Spiel (Spiel mit --nur-stadt). Gleiche Blicke wie
+# bilderprobe.txt ohne die Zug-Bilder (der Zug faehrt nur im Spiel, die Wartezeit auf ihn verschiebt sonst die Uhr der Wellen).
+# Zeile: name ort x z drehung abstand neigung uhr  (ort: xz | mitte | ort:<id> | park:<n>; x z = Versatz). Nur anhaengen.
+1_zuhause_nah_tag ort:zuhause 0 0 30 8 20 720
+1_zuhause_nah_nacht ort:zuhause 0 0 30 8 20 1320
+2_bitweiche_tag ort:bitweiche 0 0 210 22 30 720
+2_bitweiche_nacht ort:bitweiche 0 0 210 22 30 1320
+3_moebelhaus_tag ort:moebelhaus 0 0 120 20 30 720
+3_moebelhaus_nacht ort:moebelhaus 0 0 120 20 30 1320
+4_talheim_tag ort:talheim 0 0 300 18 30 720
+4_talheim_nacht ort:talheim 0 0 300 18 30 1320
+5_park_tag park:0 0 0 45 14 35 720
+5_park_nacht park:0 0 0 45 14 35 1320
+7_mitte_oben_tag mitte 0 0 0 60 55 720
+7_mitte_oben_nacht mitte 0 0 0 60 55 1320
+8_mitte_flach_tag mitte 0 0 180 35 25 720
+8_mitte_flach_nacht mitte 0 0 180 35 25 1320
