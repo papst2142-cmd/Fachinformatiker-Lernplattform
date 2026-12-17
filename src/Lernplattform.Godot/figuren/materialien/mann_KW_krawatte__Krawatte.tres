@@ -5,6 +5,8 @@
 [resource]
 resource_name = "mann_KW_krawatte__Krawatte"
 cull_mode = 2
-albedo_color = Color(1.0438604, 1.0438604, 1.0438604, 1)
 albedo_texture = ExtResource("1")
 roughness = 0.6
+metadata/extras = {
+"farbfaktor": 1.0438604
+}

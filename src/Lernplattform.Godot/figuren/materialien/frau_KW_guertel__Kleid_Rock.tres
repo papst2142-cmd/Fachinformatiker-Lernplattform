@@ -5,6 +5,8 @@
 [resource]
 resource_name = "frau_KW_guertel__Kleid_Rock"
 cull_mode = 2
-albedo_color = Color(1.052089, 1.052089, 1.052089, 1)
 albedo_texture = ExtResource("1")
 roughness = 0.9
+metadata/extras = {
+"farbfaktor": 1.052089
+}

@@ -318,8 +318,10 @@ public static class FigurSoll
         : (koerper, kleidung) switch
     {
         // A 1.64.0 (P12-918 Punkt 8): Frau Alltag mit Unterarm bis 6 cm in den Aermel (vorher nur die Hand: Luecke am Handgelenk)
-        ("mann", "peasant") or (_, "alltag") => new HashSet<string> { "hand", "unterarm" },
-        (_, "ranger") or ("frau", "peasant") => new HashSet<string>(),
+        // A 1.66.0 Teil 13 (Uebergabe Haupt 13 F3, E1): Rumpf-Haut bleibt unter weitem Stoff, wo mindestens 15 mm Luft bis zum Stoff
+        // ist (FigurBau HautLuft, Teil 12; sonst Durchblick in den Pullover von unten, P12-974); darum "rumpf" bei Alltag, Bauer, Ranger
+        ("mann", "peasant") or (_, "alltag") => new HashSet<string> { "hand", "rumpf", "unterarm" },
+        (_, "ranger") or ("frau", "peasant") => new HashSet<string> { "rumpf" },
         // A 1.63.0 Kleidungswelle (KW, Haut-Regel FigurHautKw): bedeckte Haut bis 6 cm an freier Haut bleibt (HAUTRAND, eingezogen),
         // darum behalten Fuss (Hosensaum), Rumpf (Kragen), Unterarm (Manschette) und unter Rock/Kleid die Beine Haut-Ecken
         ("mann", "anzug" or "hemd" or "jacke") => new HashSet<string> { "fuss", "hand", "rumpf", "unterarm" },

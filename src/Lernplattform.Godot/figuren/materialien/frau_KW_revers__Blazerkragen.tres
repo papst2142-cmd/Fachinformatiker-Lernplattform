@@ -5,6 +5,8 @@
 [resource]
 resource_name = "frau_KW_revers__Blazerkragen"
 cull_mode = 2
-albedo_color = Color(1.0475596, 1.0475596, 1.0475596, 1)
 albedo_texture = ExtResource("1")
 roughness = 0.9
+metadata/extras = {
+"farbfaktor": 1.0475596
+}

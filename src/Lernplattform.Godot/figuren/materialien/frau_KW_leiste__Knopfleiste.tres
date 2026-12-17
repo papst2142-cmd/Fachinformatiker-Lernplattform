@@ -5,6 +5,8 @@
 [resource]
 resource_name = "frau_KW_leiste__Knopfleiste"
 cull_mode = 2
-albedo_color = Color(1.0448599, 1.0448599, 1.0448599, 1)
 albedo_texture = ExtResource("1")
 roughness = 0.8
+metadata/extras = {
+"farbfaktor": 1.0448599
+}
