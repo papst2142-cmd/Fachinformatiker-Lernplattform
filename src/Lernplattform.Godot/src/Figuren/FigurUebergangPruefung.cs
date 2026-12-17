@@ -25,7 +25,7 @@ public static class FigurUebergangPruefung
     public const float UnterCm = 1f, SprungCm = 8f;
 
     /// <summary>A 1.66.0 Teil 15 (Nico 17.12.2026 21:28 MEZ, Rundum-Video Hosenanzug Sekunde 24: "wenn die Dame beim Rennen aufhoert,
-    /// glitschen die Beine nochmal"): beim Anhalten rutscht kein Fuss, der am Boden steht (Ballen hoechstens BodenCm ueber dem Boden
+    /// glitschen die Beine nochmal"): beim Anhalten und Aufstehen (letzter Abschnitt jedes Ablaufs) rutscht kein Fuss, der am Boden steht (Ballen hoechstens BodenCm ueber dem Boden
     /// des Stehens), waagrecht in der Welt um mehr als RutschCm (wie FigurGangPruefung.RutschenCm) waehrend er steht. Gegenprobe:
     /// derselbe Ablauf, aber die Figur gleitet nach dem Loslassen noch GegenprobeGleitenMs weiter (muss rot sein).</summary>
     public const float RutschCm = 2f, BodenCm = 2f, GegenprobeGleitenMs = 0.5f;
@@ -142,7 +142,7 @@ public static class FigurUebergangPruefung
                     try { e = Pruefen(wurzel, aus, name, ab); }
                     finally { AlteUebergaengeFuerPruefung.Value = false; }
                     var anhalten = name.StartsWith("anhalten", StringComparison.Ordinal);
-                    var r = e.TiefCm > UnterCm || (anhalten && (e.SprungCm > SprungCm || e.RutschCm > RutschCm));
+                    var r = e.TiefCm > UnterCm || e.RutschCm > RutschCm || (anhalten && e.SprungCm > SprungCm);
                     var art = alt ? "gegenprobe" : "jetzt";
                     if (!alt && r) { rotListe.Add(string.Create(CultureInfo.InvariantCulture, $"Uebergang {k} {name}: unter Boden {e.TiefCm:0.0} cm (Grenze {UnterCm}), Sprung {e.SprungCm:0.0} cm (Grenze {SprungCm}), Rutschen {e.RutschCm:0.0} cm (Grenze {RutschCm}, {e.RutschWo})")); }
                     zeilen.Add(string.Create(CultureInfo.InvariantCulture, $" {{\"koerper\":\"{k}\",\"ablauf\":\"{name}\",\"stand\":\"{art}\",\"unter_boden_cm\":{e.TiefCm:0.0},\"wo\":\"{e.TiefWo}\",\"sprung_cm\":{e.SprungCm:0.0},\"sprung_wo\":\"{e.SprungWo}\",\"halt_cm\":{e.HaltCm:0.0},\"rutsch_cm\":{e.RutschCm:0.0},\"rutsch_wo\":\"{e.RutschWo}\",\"rot\":{(r ? "true" : "false")}}}"));

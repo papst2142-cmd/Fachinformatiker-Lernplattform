@@ -1040,7 +1040,9 @@ public sealed class Spielfigur
                     }
                 }
             }
-            if (art == "Idle_Loop" && _vonGang)
+            // A 1.66.0 Teil 15 (Pruefung Rutschen): auch aus dem Hocken und Sitzen setzen die Fuesse beim Aufstehen nacheinander um
+            // (bisher rutschte ein Fuss 37 cm (Hocken) bzw. 55 cm (Sitzen) flach ueber den Boden in die Ruhehaltung)
+            if (art == "Idle_Loop" && (_vonGang || (!FigurUebergangPruefung.AlteUebergaengeFuerPruefung.Value && _art is "Crouch_Idle_Loop" or "Crouch_Fwd_Loop" or "Sitting_Idle_Loop")))
             {
                 _gl.Global(_h, _g);
                 var welt = Knoten.Transform * _skelZuModell;
