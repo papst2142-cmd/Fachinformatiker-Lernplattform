@@ -37,17 +37,10 @@ public static class FigurFeder
     /// <summary>Zahl der Rock-Knochen je Figur mit Rock.</summary>
     public const int Knochen = Ketten * Glieder;
 
-    /// <summary>Radius der Gelenke (m, Dateimass) bei gehobenem Bein (Sitzen, Hocke): so weit bleibt der Stoff von den Kapseln weg. Erst 3 cm
-    /// (Haende sanken beim Sitzen in den Stoff, Nico 16.12.2026 15:12 MEZ, P12-955 R2), dann 4 mm mit gemessenen Kapseln.</summary>
+    /// <summary>Radius der Gelenke (m, Dateimass): so weit bleibt der Stoff von den Kapseln weg. 4 mm statt 3 cm (Nico 16.12.2026 15:12 MEZ
+    /// und P12-955 R2: die Haende sanken beim Sitzen in den Stoff, der Stoff lag zu hoch ueber dem Oberschenkel; die Kapseln haben jetzt
+    /// die gemessene Dicke des Beins, ein Zuschlag ist nicht mehr noetig).</summary>
     public static float GelenkRadius = Wert("B2FEDERGELENK", 0.004f);
-
-    /// <summary>Radius der Gelenke bei haengendem Bein (Stehen, Gehen, Laufen). Nico 16.12.2026 17:41 MEZ: kleine Hautflecken mitten auf dem
-    /// Oberschenkel (der Stoff sinkt zwischen zwei Ketten ein). Rock-Pruefung Bluse+Rock: 4 mm durch 2418 Ecken, 12 mm 1813, 20 mm 1218.
-    /// 20 mm auch im Sitzen hob den Stoff ueber die Haende, deshalb gleitet der Radius je Kette mit der Vorgabe-Kippung (GelenkWinkel).</summary>
-    public static float GelenkRadiusLos = Wert("B2FEDERGELENKLOS", 0.02f);
-
-    /// <summary>Kippung der Kette (Grad), ab der der kleine Gelenkradius gilt.</summary>
-    public static float GelenkWinkel = Wert("B2FEDERGELENKW", 70f);
 
     /// <summary>Bund (m): so weit unter der hoechsten Rock-Ecke beginnen die Ketten; mindestens BundUeberHuefte ueber dem Hueftgelenk.</summary>
     public static float Bund = Wert("B2FEDERBUND", 0.03f), BundUeberHuefte = 0.1f;
@@ -64,10 +57,6 @@ public static class FigurFeder
 
     /// <summary>Glieder ab dem Bund, die als Mitte (steif, leicht) zaehlen.</summary>
     public static int OberGlieder = (int)Wert("B2FEDEROBEN", 2f);
-
-    /// <summary>Anteil der Vorgabe-Kippung am Bund (Glied 0); der Rest kippt ab Glied 1 (Hoehe Hueftgelenk). 0,4 (6c47a4d) liess in der Hocke
-    /// den ganzen Oberschenkel seitlich am Stoff vorbei (Nico 16.12.2026 21:39 MEZ, schlechter als v3) -> wieder 1 (ganze Kette am Bund).</summary>
-    public static float BundAnteil = Wert("B2FEDERBUNDANTEIL", 1f);
 
     /// <summary>Takt der Simulation in Bau und Pruefung (s), wie das Spiel bei 30 Bildern je s.</summary>
     public const double Takt = 1.0 / 30.0;
@@ -285,25 +274,6 @@ public static class FigurFeder
     /// <summary>Anteil (0..1), um den eine Kette beim Kippen zur Richtung des Beins mitgezogen wird (0 = genau nach aussen).</summary>
     public static float Mitziehen = Wert("B2FEDERMIT", 0.8f);
 
-    /// <summary>
-    /// Nico 16.12.2026 21:46 MEZ (Karte "Welchen Weg soll der Rock jetzt nehmen?", Wahl A): Rock an die Beine binden. Nach vier Runden
-    /// Federknochen kam das Bein in Hocke, Aufstehen und Kriechen weiter durch den Stoff. Jetzt folgen die Rock-Knochen fest dem Becken
-    /// und den Oberschenkeln wie eine Hose (wie in den meisten Spielen): Glied 0 (Bund) dem Becken, ab Hoehe Hueftgelenk den Oberschenkeln,
-    /// links dem linken, rechts dem rechten, vorn und hinten in der Mitte beiden je zur Haelfte (der Stoff spannt dort zwischen den
-    /// Beinen). Kein Simulator, keine Kapseln. B2FEDERBEIN=aus = alter Weg mit Federn (nur fuer Vergleiche).
-    /// </summary>
-    public static bool BeinGebunden = System.Environment.GetEnvironmentVariable("B2FEDERBEIN") != "aus";
-
-    /// <summary>Gebunden mit Federn: die Bindung ist das Ziel der Federn (sie schwingen um die Lage am Bein), Kapseln halten Knie und Bein
-    /// unter dem Stoff. B2FEDERBEINFEDER=aus = nur gebunden, ohne Federn.</summary>
-    public static bool BeinFedern = System.Environment.GetEnvironmentVariable("B2FEDERBEINFEDER") != "aus";
-
-    /// <summary>Uebergang links/rechts: Anteil linkes Bein = 0,5 + Seite * x (x = Lage der Kette links +1 bis rechts -1).</summary>
-    public static float BeinSeite = Wert("B2FEDERBEINSEITE", 1.5f);
-
-    /// <summary>Anteil der Beine je Glied (0 = nur Becken, 1 = nur Beine), von oben nach unten.</summary>
-    public static readonly float[] BeinAnteil = [0f, 0.5f, 1f, 1f, 1f, 1f];
-
     /// <summary>Hoechstens so weit (Grad) kippt die Vorgabe eine Kette nach aussen.</summary>
     public static float VorgabeMax = Wert("B2FEDERMAX", 130f);
 
@@ -318,7 +288,6 @@ public static class FigurFeder
     {
         var r0 = sk.FindBone(Name(0, 0));
         if (r0 < 0) { return; }
-        if (BeinGebunden) { Binden(sk); return; }
         var becken = sk.FindBone("pelvis");
         // Richtung der Oberschenkel im Ruheraum des Beckens (vorn +z, links +x, unten -y)
         var bp = sk.GetBoneGlobalPose(becken).Basis;
@@ -334,7 +303,6 @@ public static class FigurFeder
         }
         var beine = new[] { Bein("thigh_l", "calf_l"), Bein("thigh_r", "calf_r") };
         var max = Mathf.DegToRad(VorgabeMax);
-        var sim = Von(sk);
         for (var c = 0; c < Ketten; c++)
         {
             // Nico 16.12.2026 15:12-15:16 MEZ: in der Hocke und beim Aufstehen aus Hocke und Sitzen ging das linke Knie durch den Stoff. Die
@@ -353,55 +321,9 @@ public static class FigurFeder
                 kipp = w - (Mitziehen * WinkelAbstand(w, richtung));
             }
             alpha = MathF.Min(max, alpha);
-            // Nico 16.12.2026 17:33 MEZ: von vorn oben sah man am Bund in den Rock hinein (Haut), der Bund muss an der Huefte bleiben.
-            // Kippte die ganze Kette am Bund, stand der Stoff schon dort vom Koerper ab. Jetzt kippt Glied 0 (Bund bis Hueftgelenk) nur
-            // um den Anteil BundAnteil, der Rest erst ab Glied 1 (Hoehe Hueftgelenk, dort wo der Oberschenkel nach vorn geht).
-            if (sim is not null && sim.SettingCount == Ketten)
-            {
-                var r = Mathf.Lerp(GelenkRadiusLos, GelenkRadius, Math.Clamp(alpha / Mathf.DegToRad(GelenkWinkel), 0f, 1f));
-                if (MathF.Abs(sim.GetJointRadius(c, 0) - r) > 1e-4f)
-                {
-                    for (var j = 0; j < sim.GetJointCount(c); j++) { sim.SetJointRadius(c, j, r); }
-                }
-            }
             var b = sk.FindBone(Name(c, 0));
-            var b1 = sk.FindBone(Name(c, 1));
             var achse = new Vector3(MathF.Cos(kipp), 0f, -MathF.Sin(kipp));
-            sk.SetBonePoseRotation(b, sk.GetBoneRest(b).Basis.GetRotationQuaternion() * new Quaternion(achse, -alpha * BundAnteil));
-            sk.SetBonePoseRotation(b1, sk.GetBoneRest(b1).Basis.GetRotationQuaternion() * new Quaternion(achse, -alpha * (1f - BundAnteil)));
-        }
-    }
-
-    /// <summary>Rock fest an Becken und Oberschenkel (siehe <see cref="BeinGebunden"/>): jedes Rock-Gelenk bewegt sich mit, als waere es mit
-    /// diesen Anteilen an Becken, linkem und rechtem Oberschenkel gehaeutet (Lage gemittelt, Drehung gemischt).</summary>
-    public static void Binden(Skeleton3D sk)
-    {
-        var becken = sk.FindBone("pelvis");
-        var ol = sk.FindBone("thigh_l");
-        var or = sk.FindBone("thigh_r");
-        if (becken < 0 || ol < 0 || or < 0) { return; }
-        Transform3D Delta(int b) => sk.GetBoneGlobalPose(b) * sk.GetBoneGlobalRest(b).AffineInverse();
-        var dp = Delta(becken);
-        var dl = Delta(ol);
-        var dr = Delta(or);
-        for (var c = 0; c < Ketten; c++)
-        {
-            var x = MathF.Sin(KettenWinkel(c));
-            var wl = Math.Clamp(0.5f + (BeinSeite * x), 0f, 1f);
-            for (var g = 0; g < Glieder; g++)
-            {
-                var b = sk.FindBone(Name(c, g));
-                var rest = sk.GetBoneGlobalRest(b);
-                var bein = BeinAnteil[Math.Min(g, BeinAnteil.Length - 1)];
-                var tp = dp * rest;
-                var tl = dl * rest;
-                var tr = dr * rest;
-                var pos = (tp.Origin * (1f - bein)) + (((tl.Origin * wl) + (tr.Origin * (1f - wl))) * bein);
-                var qp = tp.Basis.GetRotationQuaternion();
-                var qb = tl.Basis.GetRotationQuaternion().Slerp(tr.Basis.GetRotationQuaternion(), 1f - wl);
-                var q = qp.Slerp(qb, bein).Normalized();
-                sk.SetBoneGlobalPose(b, new Transform3D(new Basis(q), pos));
-            }
+            sk.SetBonePoseRotation(b, sk.GetBoneRest(b).Basis.GetRotationQuaternion() * new Quaternion(achse, -alpha));
         }
     }
 
@@ -414,7 +336,7 @@ public static class FigurFeder
     /// <summary>Simulator mit Kapseln an <paramref name="sk"/> (nur, wenn das Skelett Rock-Knochen hat). Rueckgabe null ohne Rock.</summary>
     public static SpringBoneSimulator3D? Einrichten(Skeleton3D sk)
     {
-        if (!HatKnochen(sk) || (BeinGebunden && !BeinFedern)) { return null; }
+        if (!HatKnochen(sk)) { return null; }
         if (Von(sk) is { } da) { return da; }
         var sim = new SpringBoneSimulator3D { Name = "RockFeder" };
         sk.AddChild(sim);
@@ -459,7 +381,7 @@ public static class FigurFeder
     }
 
     private static bool Konfiguriert(SpringBoneSimulator3D sim) =>
-        sim.SettingCount == Ketten && sim.GetJointCount(0) == Glieder && sim.IsConfigIndividual(0) && sim.GetJointRadius(0, 0) >= MathF.Min(GelenkRadius, GelenkRadiusLos) - 1e-6f && sim.GetJointRadius(0, 0) <= MathF.Max(GelenkRadius, GelenkRadiusLos) + 1e-6f;
+        sim.SettingCount == Ketten && sim.GetJointCount(0) == Glieder && sim.IsConfigIndividual(0) && MathF.Abs(sim.GetJointRadius(0, 0) - GelenkRadius) < 1e-6f;
 
     /// <summary>Ketten und Werte je Gelenk (nur im Baum, siehe Einrichten).</summary>
     public static void Konfigurieren(SpringBoneSimulator3D sim)
@@ -482,7 +404,7 @@ public static class FigurFeder
             var achse = new Vector3(MathF.Cos(w), 0f, -MathF.Sin(w));
             for (var j = 0; j < sim.GetJointCount(c); j++)
             {
-                sim.SetJointRadius(c, j, GelenkRadiusLos);
+                sim.SetJointRadius(c, j, GelenkRadius);
                 sim.SetJointStiffness(c, j, j == 0 ? Steifheit : j <= OberGlieder ? SteifheitMitte : SteifheitUnten);
                 sim.SetJointDrag(c, j, Bremse);
                 sim.SetJointGravity(c, j, j <= OberGlieder ? SchwereMitte : Schwere);
@@ -519,8 +441,8 @@ public static class FigurFeder
                 if (IstRockKnochen(sk.GetBoneName(b))) { st.Ergebnis[b] = sk.GetBonePose(b); }
             }
         }
-        // wie im Spiel: dort stellt Godot die Knochen nach jedem Bild auf die Haltung vor den Modifiern zurueck (Glieder ab 2 in Ruhe,
-        // Glied 0 und 1 von der Vorgabe); stuenden hier noch die Ergebnisse des letzten Schritts, naehme der Simulator sie als Ziel
+        // wie im Spiel: dort stellt Godot die Knochen nach jedem Bild auf die Haltung vor den Modifiern zurueck (Glieder ab 1 in Ruhe, nur
+        // Glied 0 von der Vorgabe); stuenden hier noch die Ergebnisse des letzten Schritts, naehme der Simulator sie als Ziel
         for (var c = 0; c < Ketten; c++)
         {
             for (var g = 1; g < Glieder; g++)
@@ -531,7 +453,6 @@ public static class FigurFeder
                 sk.SetBonePoseRotation(b, r.Basis.GetRotationQuaternion());
             }
         }
-        Vorgabe(sk);
         sim.ModificationProcessed += Fertig;
         var alt = sk.ModifierCallbackModeProcess;
         sk.ModifierCallbackModeProcess = Skeleton3D.ModifierCallbackModeProcessEnum.Manual;
@@ -555,13 +476,6 @@ public static class FigurFeder
     /// </summary>
     public static void Folgen(Skeleton3D sk, Animation a, double t, Func<Animation, double, int> setzen)
     {
-        if (BeinGebunden && !BeinFedern)
-        {
-            if (!HatKnochen(sk)) { return; }
-            setzen(a, t);
-            Binden(sk);
-            return;
-        }
         if (Von(sk) is not { } sim) { return; }
         if (!sk.IsInsideTree()) { throw new InvalidOperationException("Rock-Federn: Skelett nicht im Baum (Federn brauchen den Baum)"); }
         Konfigurieren(sim);

@@ -68,19 +68,15 @@ public sealed partial class FigurFederZusammen : SkeletonModifier3D
         }
         // Kapseln des Simulators im Skelettraum (Strecke und Radius plus Gelenkradius)
         var kaps = new List<(Vector3 A, Vector3 E, float R)>();
-        // Gelenkradius je Kette wie im Simulator (gleitet mit der Vorgabe, FigurFeder.GelenkRadiusLos)
-        var gr = new float[K];
-        for (var c = 0; c < K; c++) { gr[c] = FigurFeder.GelenkRadius; }
         if (FigurFeder.Von(sk) is { } sim)
         {
-            if (sim.SettingCount == K) { for (var c = 0; c < K; c++) { gr[c] = sim.GetJointRadius(c, 0); } }
             foreach (var k in sim.GetChildren().OfType<SpringBoneCollisionCapsule3D>())
             {
                 var b = sk.FindBone(k.BoneName);
                 if (b < 0) { continue; }
                 var t = sk.GetBoneGlobalPose(b) * new Transform3D(new Basis(k.RotationOffset), k.PositionOffset);
                 var h = (k.Height * 0.5f) - k.Radius;
-                kaps.Add((t * new Vector3(0f, -h, 0f), t * new Vector3(0f, h, 0f), k.Radius));
+                kaps.Add((t * new Vector3(0f, -h, 0f), t * new Vector3(0f, h, 0f), k.Radius + FigurFeder.GelenkRadius));
             }
         }
         var bewegt = false;
@@ -113,9 +109,8 @@ public sealed partial class FigurFederZusammen : SkeletonModifier3D
                         var nah = a + (ab * tt);
                         var v = p[c, g] - nah;
                         var l = v.Length();
-                        var rr = r + gr[c];
-                        if (l >= rr || l < 1e-6f) { continue; }
-                        p[c, g] = nah + (v * (rr / l));
+                        if (l >= r || l < 1e-6f) { continue; }
+                        p[c, g] = nah + (v * (r / l));
                     }
                 }
             }
