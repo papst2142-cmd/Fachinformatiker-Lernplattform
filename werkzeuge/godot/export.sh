@@ -122,11 +122,11 @@ case "$WAS" in
       fi
       sleep 5
     done
-    if kill -0 "$pid" 2>/dev/null; then echo "FEHLER: Godot-Export nach 900 s nicht fertig"; kill -9 "$pid" || true; tail -40 "$log"; exit 1; fi
+    if kill -0 "$pid" 2>/dev/null; then echo "FEHLER: Godot-Export nach 900 s nicht fertig"; kill -9 "$pid" || true; bash "$WURZEL/werkzeuge/godot/fehlerzeilen.sh" "$log"; tail -40 "$log"; exit 1; fi
     wait "$pid" 2>/dev/null || true
-    grep -a "DONE" "$log" | grep -aq "savepack" || { echo "FEHLER: Godot-Export ohne savepack DONE"; tail -40 "$log"; exit 1; }
+    grep -a "DONE" "$log" | grep -aq "savepack" || { echo "FEHLER: Godot-Export ohne savepack DONE"; bash "$WURZEL/werkzeuge/godot/fehlerzeilen.sh" "$log"; tail -40 "$log"; exit 1; }
     grep -aE "ERROR|WARNING" "$log" | grep -av "include_filter\|exclude_filter\|EditorSettings not" || true
-    test -f "$ZIEL/$NAME.exe" || { echo "FEHLER: $NAME.exe fehlt"; tail -40 "$log"; exit 1; }
+    test -f "$ZIEL/$NAME.exe" || { echo "FEHLER: $NAME.exe fehlt"; bash "$WURZEL/werkzeuge/godot/fehlerzeilen.sh" "$log"; tail -40 "$log"; exit 1; }
     test -f "$ZIEL/data_${PROJEKT}_windows_x86_64/$PROJEKT.dll" || { echo "FEHLER: .NET-Teil von $NAME fehlt"; exit 1; }
     ;;
   android)
@@ -139,7 +139,8 @@ case "$WAS" in
       "$ANDROID_HOME" "${JAVA_HOME_17_X64:-$JAVA_HOME}" > "$HOME/.config/godot/editor_settings-4.6.tres"
     rm -rf android
     timeout 2400 "$GODOT" --headless --install-android-build-template --export-release "Android" "$ZIEL/Spiel.apk" > "$LAGER/export_android.log" 2>&1 || true
-    grep -nE "ERROR|error:|What went wrong|Exception" "$LAGER/export_android.log" | grep -v "project icon\|EditorSettings not" | head -30 || true
+    # Weisung L-77: Fehlerzeilen samt den Zeilen nach "What went wrong" (Gradle) direkt ins Protokoll
+    bash "$WURZEL/werkzeuge/godot/fehlerzeilen.sh" "$LAGER/export_android.log"
     test -f "$ZIEL/Spiel.apk" || { echo "FEHLER: Spiel.apk fehlt"; tail -40 "$LAGER/export_android.log"; exit 1; }
     cp android/build/libs/release/godot-lib.template_release.aar "$ZIEL/"
     rm -rf "$schl"
@@ -147,7 +148,7 @@ case "$WAS" in
   linux)
     grenze 1800 "$GODOT" --headless --export-release "Linux" "$ZIEL/$NAME" > "$LAGER/export_linux_$NAME.log" 2>&1 || true
     grep -aE "ERROR|WARNING" "$LAGER/export_linux_$NAME.log" | grep -av "include_filter\|exclude_filter\|EditorSettings not" || true
-    test -x "$ZIEL/$NAME" || { echo "FEHLER: $NAME fehlt oder ist nicht ausfuehrbar"; tail -40 "$LAGER/export_linux_$NAME.log"; exit 1; }
+    test -x "$ZIEL/$NAME" || { echo "FEHLER: $NAME fehlt oder ist nicht ausfuehrbar"; bash "$WURZEL/werkzeuge/godot/fehlerzeilen.sh" "$LAGER/export_linux_$NAME.log"; tail -40 "$LAGER/export_linux_$NAME.log"; exit 1; }
     test -f "$ZIEL/data_${PROJEKT}_linuxbsd_x86_64/$PROJEKT.dll" || { echo "FEHLER: .NET-Teil von $NAME fehlt"; exit 1; }
     ;;
   osx-arm64|osx-x64)
@@ -156,7 +157,7 @@ case "$WAS" in
     grep -aE "ERROR|WARNING" "$LAGER/export_macos.log" | grep -av "include_filter\|exclude_filter\|EditorSettings not" || true
     inhalt="$ZIEL/Spiel.app/Contents"
     prog=$(find "$inhalt/MacOS" -maxdepth 1 -type f | head -n 1)
-    test -n "$prog" && test -x "$prog" || { echo "FEHLER: Programm im Spiel.app fehlt"; tail -40 "$LAGER/export_macos.log"; exit 1; }
+    test -n "$prog" && test -x "$prog" || { echo "FEHLER: Programm im Spiel.app fehlt"; bash "$WURZEL/werkzeuge/godot/fehlerzeilen.sh" "$LAGER/export_macos.log"; tail -40 "$LAGER/export_macos.log"; exit 1; }
     case "$WAS" in osx-arm64) arch=arm64; anders=x86_64 ;; *) arch=x86_64; anders=arm64 ;; esac
     test -f "$inhalt/Resources/data_Lernplattform.Godot_macos_${arch}/Lernplattform.Godot.dll" || { echo "FEHLER: .NET-Teil ($arch) fehlt"; exit 1; }
     # nur der .NET-Teil des eigenen Prozessors ins Paket (der andere waere rund 110 MB Ballast)
