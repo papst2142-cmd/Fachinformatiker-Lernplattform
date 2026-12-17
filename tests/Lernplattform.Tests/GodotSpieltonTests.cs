@@ -50,10 +50,11 @@ public sealed class GodotSpieltonTests
     private static Stadtlage Lage(float fluss = 0.5f) => new(fluss, true, []);
 
     [Fact]
-    public void Draussen_Schleifen_Innen_Still()
+    public async Task Draussen_Schleifen_Innen_Still()
     {
         var (ton, p) = Neu();
         ton.Betreten(Jahreszeit.Sommer, 0);
+        await ton.Bereit.WaitAsync(TimeSpan.FromSeconds(10), TestContext.Current.CancellationToken);
         Assert.True(ton.Laeuft);
         Assert.Equal(2, p.Starts); // Tonwahl.Oeffnen startet einmal zur Probe, Betreten dann wirklich
         ton.Takt(false, Lage(), 0.1);
@@ -69,10 +70,11 @@ public sealed class GodotSpieltonTests
     }
 
     [Fact]
-    public void Schritt_Hintergrund_Verlassen()
+    public async Task Schritt_Hintergrund_Verlassen()
     {
         var (ton, p) = Neu();
         ton.Betreten(Jahreszeit.Sommer, 0);
+        await ton.Bereit.WaitAsync(TimeSpan.FromSeconds(10), TestContext.Current.CancellationToken);
         ton.Anlass(new Tonanlass(Anlass.Schritt, Untergrund.Stein));
         Assert.Equal(1, ton.Mischer.Stimmen);
         ton.Hintergrund(true);
@@ -110,10 +112,11 @@ public sealed class GodotSpieltonTests
     }
 
     [Fact]
-    public void Vogelrufe_JeJahreszeit_ImWinterKeine()
+    public async Task Vogelrufe_JeJahreszeit_ImWinterKeine()
     {
         var (sommer, _) = Neu();
         sommer.Betreten(Jahreszeit.Sommer, 0);
+        await sommer.Bereit.WaitAsync(TimeSpan.FromSeconds(10), TestContext.Current.CancellationToken);
         sommer.Takt(false, Lage(), 0);
         for (var s = 0; s <= 200; s++)
         {
@@ -123,6 +126,7 @@ public sealed class GodotSpieltonTests
         Assert.True(sommer.Anlaesse.GetValueOrDefault("vogelruf") > 0);
         var (winter, _) = Neu();
         winter.Betreten(Jahreszeit.Winter, 0);
+        await winter.Bereit.WaitAsync(TimeSpan.FromSeconds(10), TestContext.Current.CancellationToken);
         for (var s = 0; s <= 200; s++)
         {
             winter.Takt(false, Lage(), s);

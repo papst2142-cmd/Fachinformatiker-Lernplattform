@@ -42,7 +42,9 @@ public partial class Haupt
             _ton = new Spielton(() => new GodotTonausgabe(this), () => TonGodot.Lesen(Quelle.Lesen), lieder, schalter: schalter);
             _ton.Regler(TonEinstellungen.Lesen(EinstellungWerte()));
             _ton.Betreten(Jahreszeiten.Heute(), jetzt);
-            GD.Print("TON " + _ton.Zeile + (_ton.GeladenMs >= 0 ? " geladen " + _ton.GeladenMs.ToString("F0", System.Globalization.CultureInfo.InvariantCulture) + " ms" : ""));
+            var ton = _ton;
+            GD.Print("TON " + ton.Zeile);
+            ton.Bereit.ContinueWith(_ => GD.Print("TON geladen " + ton.GeladenMs.ToString("F0", System.Globalization.CultureInfo.InvariantCulture) + " ms"), TaskScheduler.Default);
         }
         var spiel = _kern?.Spiel;
         if (!ReferenceEquals(spiel, _tonSpiel))

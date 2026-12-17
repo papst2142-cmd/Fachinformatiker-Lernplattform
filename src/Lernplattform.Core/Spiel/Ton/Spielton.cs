@@ -71,6 +71,9 @@ public sealed class Spielton
     /// <summary>Zeile fuer Diagnose und Proben (Ausgabe oder warum still).</summary>
     public string Zeile { get; private set; } = "";
 
+    /// <summary>Fertig, sobald alle Toene gelesen sind (im Hintergrund; bis dahin klingen nur die Zaehler).</summary>
+    public Task Bereit { get; private set; } = Task.CompletedTask;
+
     /// <summary>Wie lange das Lesen aller Toene dauerte (ms; -1 = nie).</summary>
     public double GeladenMs { get; private set; } = -1;
 
@@ -281,17 +284,26 @@ public sealed class Spielton
         {
             return;
         }
-        var uhr = System.Diagnostics.Stopwatch.StartNew();
-        try
+        // Lesen und Entpacken aller Toene im Hintergrund (im Container ~750 ms; auf dem Faden des Spiels waere das ein Haenger)
+        Bereit = Task.Run(() =>
         {
-            _toene = _lesen();
-        }
-        catch (Exception fehler)
-        {
-            Diagnose.Fehlerprotokoll.Schreiben("Ton: Toene nicht lesbar: " + fehler.GetType().Name);
-            _toene = new Dictionary<string, List<TonDaten>>(StringComparer.Ordinal);
-        }
-        GeladenMs = uhr.Elapsed.TotalMilliseconds;
+            var uhr = System.Diagnostics.Stopwatch.StartNew();
+            Dictionary<string, List<TonDaten>> toene;
+            try
+            {
+                toene = _lesen();
+            }
+            catch (Exception fehler)
+            {
+                Diagnose.Fehlerprotokoll.Schreiben("Ton: Toene nicht lesbar: " + fehler.GetType().Name);
+                toene = new Dictionary<string, List<TonDaten>>(StringComparer.Ordinal);
+            }
+            lock (_sperre)
+            {
+                _toene = toene;
+                GeladenMs = uhr.Elapsed.TotalMilliseconds;
+            }
+        });
         // erst klingen, wenn das Spiel betreten ist
         _ausgabe.Anhalten();
     }
