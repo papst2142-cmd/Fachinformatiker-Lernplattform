@@ -15,7 +15,9 @@ namespace Lernplattform.GodotSpiel.Figuren;
 
 public static class FigurDurch
 {
-    public const float DurchTiefe = 0.015f, Luft = 0.004f, MaxSchub = 0.015f, Ueber = 0.05f, Sicht = 0.6f;
+    /// <summary>A 1.66.0 Teil 12: MaxSchub 15 -> 25 mm (Pruefung zj: fremde Farbe im Oberteil Alltag noch in GroundSit_Enter 1,25 s; seit der
+    /// Hosenbund unter dem Pullover nicht mehr geschnitten wird (SaumFrei), erreichte der Schub bei Mann Alltag die Grenze 15,0 mm).</summary>
+    public const float DurchTiefe = 0.015f, Luft = 0.004f, MaxSchub = 0.025f, Ueber = 0.05f, Sicht = 0.6f;
 
     /// <summary>A 1.65.0 Teil 6 (Fund Teilpruefung z15: Saum mann alltag Hose 7,5 mm, frau alltag Jeans 2,2 mm): benachbarte Ecken
     /// bekamen sehr verschiedene Schuebe (eine Ecke 15 mm, die naechste 0), am Bund wurde daraus eine Zacke. Jetzt wird der Schub je Teil

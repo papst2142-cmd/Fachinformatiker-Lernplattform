@@ -1516,6 +1516,9 @@ public sealed class FigurBau
     /// <summary>A 1.66.0 Teil 12: Stoff hoechstens so weit (m) von einer Rumpf-Haut-Ecke zaehlt beim Einziehen; Schalter B2HAUTSTOFF=aus.</summary>
     public const float HautStoffNaehe = 0.03f;
 
+    /// <summary>A 1.66.0 Teil 12: so viel Luft (m) muss zwischen Rumpf-Haut und naechstem Stoff sein, damit die Haut unter dem Saum bleibt.</summary>
+    public const float HautLuft = 0.015f;
+
     private static bool HautStoffAus => System.Environment.GetEnvironmentVariable("B2HAUTSTOFF") == "aus";
 
     private static bool HautSaumAus => System.Environment.GetEnvironmentVariable("B2HAUTSAUM") == "aus";
@@ -1661,7 +1664,22 @@ public sealed class FigurBau
                 // nur ueber dem Bund des unteren Teils (bis HautSaumUnten hinein): darunter deckt die Hose die Haut, und ein Loch in
                 // der Hose muss hohl bleiben, damit die Pruefung "Durchblick" es sieht (Gegenprobe Loch beim Bauern)
                 var se = SaumSektor(h.V[v]);
-                return h.V[v].Y > saumH[se] - HautSaumUnten && h.V[v].Y > bundH[se] - HautSaumUnten;
+                if (!(h.V[v].Y > saumH[se] - HautSaumUnten && h.V[v].Y > bundH[se] - HautSaumUnten)) { return false; }
+                // A 1.66.0 Teil 12 (Fund Pruefbilder 3 auf zk: Bauer Ruecken, Waldlaeuferin Brust stachen weiter durch): unter engem Stoff
+                // (weniger als HautLuft zwischen Haut und naechstem Stoff) faellt die Haut weg wie bis A 1.65.0; dort gibt es keinen Spalt,
+                // durch den man von unten hineinsieht
+                return HautStoffAus || Luft(h.V[v]) >= HautLuft;
+            }
+            float Luft(Vector3 q0)
+            {
+                var r0 = new Vector2(q0.X, q0.Z).Length();
+                var l = float.PositiveInfinity;
+                foreach (var q in stoffNah)
+                {
+                    if (q.DistanceSquaredTo(q0) > HautStoffNaehe * HautStoffNaehe) { continue; }
+                    l = MathF.Min(l, new Vector2(q.X, q.Z).Length() - r0);
+                }
+                return l;
             }
             var li = new List<int>();
             for (var t = 0; t < h.Idx.Length; t += 3)
