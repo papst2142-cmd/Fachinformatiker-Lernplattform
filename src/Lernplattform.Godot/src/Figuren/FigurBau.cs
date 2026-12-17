@@ -1513,11 +1513,38 @@ public sealed class FigurBau
     public const float HautSaumUnten = 0.03f, HautSaumZug = 0.012f;
 
     /// <summary>Nur fuer Gegenprobe/Vergleich (B2HAUTSAUM=aus): Rumpf-Haut wie bis A 1.65.0.</summary>
-    /// <summary>A 1.66.0 Teil 12: Stoff hoechstens so weit (m) von einer Rumpf-Haut-Ecke zaehlt beim Einziehen; Schalter B2HAUTSTOFF=aus.</summary>
-    public const float HautStoffNaehe = 0.03f;
+    /// <summary>A 1.66.0 Teil 12: so weit (m) innerhalb der Rumpf-Haut beginnt die Suche nach dem Stoff (Stoff kann in der Quelle tief in der Brust liegen); Schalter B2HAUTSTOFF=aus.</summary>
+    public const float HautStoffNaehe = 0.06f;
 
     /// <summary>A 1.66.0 Teil 12: so viel Luft (m) muss zwischen Rumpf-Haut und naechstem Stoff sein, damit die Haut unter dem Saum bleibt.</summary>
     public const float HautLuft = 0.015f;
+
+    /// <summary>A 1.66.0 Teil 12: Luft (m) von einer Rumpf-Haut-Ecke waagerecht nach aussen bis zum ersten Stoff-Dreieck (auch negativ: Stoff
+    /// bis HautStoffNaehe innerhalb der Haut); kein Stoff in HautStoffNaehe innen bis 0,10 m aussen = unendlich.</summary>
+    private static float LuftZumStoff(List<(Vector3 A, Vector3 B, Vector3 C)> stoff, Vector3 q0)
+    {
+        var d = new Vector3(q0.X, 0f, q0.Z);
+        if (d.Length() < 1e-4f) { return float.PositiveInfinity; }
+        d = d.Normalized();
+        var o = q0 - (d * HautStoffNaehe);
+        var best = float.PositiveInfinity;
+        foreach (var (a, b, c) in stoff)
+        {
+            var e1 = b - a; var e2 = c - a;
+            var pv = d.Cross(e2);
+            var det = e1.Dot(pv);
+            if (MathF.Abs(det) < 1e-9f) { continue; }
+            var tv = o - a;
+            var u = tv.Dot(pv) / det;
+            if (u < 0f || u > 1f) { continue; }
+            var qv = tv.Cross(e1);
+            var w = d.Dot(qv) / det;
+            if (w < 0f || u + w > 1f) { continue; }
+            var t = e2.Dot(qv) / det;
+            if (t >= 0f && t <= HautStoffNaehe + 0.10f) { best = MathF.Min(best, t - HautStoffNaehe); }
+        }
+        return best;
+    }
 
     private static bool HautStoffAus => System.Environment.GetEnvironmentVariable("B2HAUTSTOFF") == "aus";
 
@@ -1630,10 +1657,24 @@ public sealed class FigurBau
         var saumH = SaumTabelle(outfit);
         var bundH = BundTabelle(outfit);
         // A 1.66.0 Teil 12: Stoff-Lagen in Ruhe (ohne Innenseiten) fuer das Einziehen der Rumpf-Haut unter den engsten Stoff
-        var stoffNah = outfit.SelectMany(o => Enumerable.Range(0, o.Mesh.GetSurfaceCount())
-                .Where(k => !IstInnen(o.GetActiveMaterial(k)?.ResourceName ?? ""))
-                .SelectMany(k => (Vector3[])o.Mesh.SurfaceGetArrays(k)[(int)Mesh.ArrayType.Vertex]))
-            .Where(q => new Vector2(q.X, q.Z).Length() <= SaumRumpf).ToArray();
+        // (Dreiecke, Teil 12 Probe 3: der Abstand zu den naechsten Stoff-ECKEN taeuschte bei grossen Dreiecken an der Brust)
+        var stoffNah = new List<(Vector3 A, Vector3 B, Vector3 C)>();
+        foreach (var o in outfit)
+        {
+            for (var k = 0; k < o.Mesh.GetSurfaceCount(); k++)
+            {
+                if (IstInnen(o.GetActiveMaterial(k)?.ResourceName ?? "")) { continue; }
+                var sa = o.Mesh.SurfaceGetArrays(k);
+                var pv = (Vector3[])sa[(int)Mesh.ArrayType.Vertex];
+                var ix = (int[])sa[(int)Mesh.ArrayType.Index];
+                for (var t = 0; t + 2 < ix.Length; t += 3)
+                {
+                    var (ta, tb, tc) = (pv[ix[t]], pv[ix[t + 1]], pv[ix[t + 2]]);
+                    if (new Vector2(ta.X, ta.Z).Length() > SaumRumpf + 0.1f) { continue; }
+                    stoffNah.Add((ta, tb, tc));
+                }
+            }
+        }
         var amSaum = 0;
         var gezogen = 0;
         var gewichte = 0;
@@ -1668,17 +1709,12 @@ public sealed class FigurBau
                 // A 1.66.0 Teil 12 (Fund Pruefbilder 3 auf zk: Bauer Ruecken, Waldlaeuferin Brust stachen weiter durch): unter engem Stoff
                 // (weniger als HautLuft zwischen Haut und naechstem Stoff) faellt die Haut weg wie bis A 1.65.0; dort gibt es keinen Spalt,
                 // durch den man von unten hineinsieht
-                return HautStoffAus || Luft(h.V[v]) >= HautLuft;
+                return HautStoffAus || Luft(v) >= HautLuft;
             }
-            float Luft(Vector3 q0)
+            var luftJe = new Dictionary<int, float>();
+            float Luft(int v0)
             {
-                var r0 = new Vector2(q0.X, q0.Z).Length();
-                var l = float.PositiveInfinity;
-                foreach (var q in stoffNah)
-                {
-                    if (q.DistanceSquaredTo(q0) > HautStoffNaehe * HautStoffNaehe) { continue; }
-                    l = MathF.Min(l, new Vector2(q.X, q.Z).Length() - r0);
-                }
+                if (!luftJe.TryGetValue(v0, out var l)) { luftJe[v0] = l = LuftZumStoff(stoffNah, h.V[v0]); }
                 return l;
             }
             var li = new List<int>();
@@ -1704,14 +1740,7 @@ public sealed class FigurBau
                         // durch das enge Hemd): die Haut geht HautSaumZug unter den engsten Stoff in ihrer Naehe (HautStoffNaehe), nicht nur
                         // HautSaumZug unter ihre eigene Lage; Schalter B2HAUTSTOFF=aus = nur HautSaumZug (Gegenprobe)
                         var ziel = rr.Length() - HautSaumZug;
-                        if (!HautStoffAus)
-                        {
-                            foreach (var q in stoffNah)
-                            {
-                                if (q.DistanceSquaredTo(vb[v]) > HautStoffNaehe * HautStoffNaehe) { continue; }
-                                ziel = MathF.Min(ziel, new Vector2(q.X, q.Z).Length() - HautSaumZug);
-                            }
-                        }
+                        if (!HautStoffAus) { ziel = MathF.Min(ziel, rr.Length() + LuftZumStoff(stoffNah, vb[v]) - HautSaumZug); }
                         ziel = MathF.Max(ziel, 0.01f);
                         vb[v] = new Vector3(0f, vb[v].Y, 0f) + (rr.Normalized() * ziel);
                     }
