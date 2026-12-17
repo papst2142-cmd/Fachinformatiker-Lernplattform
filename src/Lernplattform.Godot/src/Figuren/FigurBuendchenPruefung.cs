@@ -52,6 +52,10 @@ public static class FigurBuendchenPruefung
     {
         /// <summary>Wert derselben Ecke in der Datei-Form (m), je Ecke; 0 = keine Spitze in der Quelle.</summary>
         public float[] Basis { get; set; } = new float[Ecken.Length];
+
+        /// <summary>P12-991: groesste Absenkung derselben Ecke in der Datei-Form ueber Ruhe und alle Bewegungen des Spiels (m), je Ecke;
+        /// 0 = kein Eintrag (zaehlt voll).</summary>
+        public float[] BasisAbsenk { get; set; } = new float[Ecken.Length];
     }
 
     /// <summary>Zweite Gegenprobe am Saum (P12-983): so weit (m) wird die groesste Spitze der Datei-Form verlaengert.</summary>
@@ -161,12 +165,18 @@ public static class FigurBuendchenPruefung
         var (groesst, wo) = (0f, "");
         for (var i = 0; i < raender.Count; i++)
         {
-            var werte = Werte(raender[i], lagen[i], stufe);
+            // P12-991: Spitze/Stufe zaehlen ueber die Datei-Form in Ruhe (Basis), die Absenkung ueber die groesste Absenkung derselben Ecke
+            // der Datei-Form in allen Bewegungen (BasisAbsenk): die natuerliche Biegung des Saums beim Hocken/Kriechen hat die Quelle auch
+            var werte = Werte(raender[i], lagen[i], stufe, false);
+            var hoehe = stufe && !StufeAlt && System.Environment.GetEnvironmentVariable("B2ABSENKAUS") != "an" ? AbsenkungVon(raender[i], lagen[i]) : null;
             for (var j = 0; j < werte.Length; j++)
             {
-                var (d, istStufe) = werte[j];
+                var (d, istStufe, _) = werte[j];
                 d -= raender[i].Basis[j];
                 if (d > groesst) { (groesst, wo, stelle) = (d, raender[i].Seite[j] + (istStufe ? " Stufe" : ""), (i, j)); }
+                if (hoehe is null) { continue; }
+                var ds = hoehe[j] - raender[i].BasisAbsenk[j];
+                if (ds > groesst) { (groesst, wo, stelle) = (ds, raender[i].Seite[j] + " Absenkung", (i, j)); }
             }
         }
         return (groesst, wo, stelle);
@@ -174,10 +184,10 @@ public static class FigurBuendchenPruefung
 
     /// <summary>Wert je Rand-Ecke (m): Spitze (Knick spitzer als SpitzWinkel, Abstand zur Mitte der Nachbarn) und, mit stufe, die Stufe an
     /// der Kante zum zweiten Nachbarn; der groessere zaehlt.</summary>
-    private static (float Wert, bool Stufe)[] Werte(Rand rd, Vector3[] p, bool stufe)
+    private static (float Wert, bool Stufe, bool Senke)[] Werte(Rand rd, Vector3[] p, bool stufe, bool absenk = true)
     {
         var cosGrenze = Mathf.Cos(Mathf.DegToRad(SpitzWinkel));
-        var r = new (float, bool)[rd.Ecken.Length];
+        var r = new (float, bool, bool)[rd.Ecken.Length];
         for (var j = 0; j < rd.Ecken.Length; j++)
         {
             var (v, ia, ib) = rd.Ecken[j];
@@ -185,7 +195,7 @@ public static class FigurBuendchenPruefung
             var b = p[ib] - p[v];
             if (a.Length() < 1e-5f || b.Length() < 1e-5f) { continue; }
             if (a.Normalized().Dot(b.Normalized()) <= cosGrenze) { continue; }
-            r[j] = (((a + b) * 0.5f).Length(), false);
+            r[j] = (((a + b) * 0.5f).Length(), false, false);
         }
         if (!stufe) { return r; }
         // Stufe (P12-949 W4): eine Randkante steiler als 45 Grad und hoeher als ZackeGrenze zwischen zwei flacheren Kanten
@@ -200,7 +210,72 @@ public static class FigurBuendchenPruefung
             if (!Steil(p[ib] - p[v], out var hoch) || hoch <= ZackeGrenze) { continue; }
             var weiter = nb.A == v ? nb.B : nb.A;
             if (Steil(p[ia] - p[v], out _) || Steil(p[weiter] - p[ib], out _)) { continue; }
-            if (hoch > r[j].Item1) { r[j] = (hoch, true); }
+            // A 1.66.0 Teil 14 (Nico 17.12.2026 18:52 MEZ, Weisung P12-991 Punkt 1): Knick-Regel. Eine Stufe zaehlt nur, wenn der Rand an
+            // BEIDEN Enden der steilen Kante um mehr als KnickWinkel die Richtung wechselt. Eine gleichmaessige Schraeglage des Saums beim
+            // Kriechen/Sitzen (Kanten um 45 Grad, mal knapp steiler, mal knapp flacher) war bisher eine "Stufe" (Bilder 1a-1c: nichts zu sehen).
+            // Was die Knick-Regel nicht mehr faengt (Rampe), misst die Absenkung unten. Schalter B2STUFEALT=an = Stand zk.
+            if (System.Environment.GetEnvironmentVariable("B2KNICKDIAG") == "an" && hoch > 0.01f) { GD.Print(string.Create(CultureInfo.InvariantCulture, $"KNICKDIAG hoch {hoch * 1000:0.0} knick {Knick(p[v] - p[ia], p[ib] - p[v]):0} {Knick(p[ib] - p[v], p[weiter] - p[ib]):0} p {p[v]}")); }
+            if (!StufeAlt && (Knick(p[v] - p[ia], p[ib] - p[v]) <= KnickWinkel || Knick(p[ib] - p[v], p[weiter] - p[ib]) <= KnickWinkel)) { continue; }
+            if (hoch > r[j].Item1) { r[j] = (hoch, true, false); }
+        }
+        if (StufeAlt || !absenk) { return r; }
+        // Absenkung (P12-991 Punkt 1, Pflicht-Gegenprobe Rampe): Hoehe der Ecke gegen die Gerade durch die Randpunkte AbsenkFenster vor und
+        // hinter ihr (laengs des Randes); eine gleichmaessige Schraeglage liegt auf der Geraden (0), eine Rampe oder ein Durchhaengen nicht
+        var hoehe = Absenkung(rd, p, nach);
+        for (var j = 0; j < rd.Ecken.Length; j++)
+        {
+            if (hoehe[j] > r[j].Item1) { r[j] = (hoehe[j], true, true); }
+        }
+        return r;
+    }
+
+    /// <summary>Knick-Regel (P12-991): so viel Grad muss der Rand an beiden Enden einer Stufe die Richtung wechseln.</summary>
+    public const float KnickWinkel = 45f;
+
+    /// <summary>Absenkung (P12-991): Fenster laengs des Randes (m) vor und hinter der Ecke.</summary>
+    public static readonly float AbsenkFenster = float.TryParse(System.Environment.GetEnvironmentVariable("B2ABSENKFENSTER"), System.Globalization.NumberStyles.Float, CultureInfo.InvariantCulture, out var f) ? f : 0.04f;
+
+    /// <summary>Nur Vergleich: B2STUFEALT=an = Stufe ohne Knick-Regel und ohne Absenkung (Stand zk).</summary>
+    public static bool StufeAlt => System.Environment.GetEnvironmentVariable("B2STUFEALT") == "an";
+
+    /// <summary>Richtungswechsel (Grad) zwischen zwei aufeinander folgenden Randkanten.</summary>
+    private static float Knick(Vector3 e1, Vector3 e2)
+    {
+        if (e1.Length() < 1e-6f || e2.Length() < 1e-6f) { return 0f; }
+        return Mathf.RadToDeg(MathF.Acos(Math.Clamp(e1.Normalized().Dot(e2.Normalized()), -1f, 1f)));
+    }
+
+    /// <summary>Absenkung je Rand-Ecke (m): senkrechter Abstand der Ecke von der Geraden durch die Randpunkte AbsenkFenster vor und hinter
+    /// ihr; 0, wo der Rand der Zone vorher endet.</summary>
+    private static float[] AbsenkungVon(Rand rd, Vector3[] p)
+    {
+        var nach = new Dictionary<int, (int A, int B)>();
+        foreach (var (v, ia, ib) in rd.Ecken) { nach[v] = (ia, ib); }
+        return Absenkung(rd, p, nach);
+    }
+
+    private static float[] Absenkung(Rand rd, Vector3[] p, Dictionary<int, (int A, int B)> nach)
+    {
+        var r = new float[rd.Ecken.Length];
+        Vector3? Punkt(int start, int erster)
+        {
+            var (vor, jetzt, rest) = (start, erster, AbsenkFenster);
+            while (true)
+            {
+                var kante = (p[jetzt] - p[vor]).Length();
+                if (kante >= rest) { return p[vor] + ((p[jetzt] - p[vor]) * (rest / Math.Max(kante, 1e-6f))); }
+                rest -= kante;
+                if (!nach.TryGetValue(jetzt, out var nb)) { return null; }
+                var weiter = nb.A == vor ? nb.B : nb.A;
+                if (weiter == start) { return null; }
+                (vor, jetzt) = (jetzt, weiter);
+            }
+        }
+        for (var j = 0; j < rd.Ecken.Length; j++)
+        {
+            var (v, ia, ib) = rd.Ecken[j];
+            if (Punkt(v, ia) is not { } pa || Punkt(v, ib) is not { } pb) { continue; }
+            r[j] = MathF.Abs(p[v].Y - ((pa.Y + pb.Y) * 0.5f));
         }
         return r;
     }
@@ -212,7 +287,7 @@ public static class FigurBuendchenPruefung
         var r = new SortedDictionary<string, float>(StringComparer.Ordinal);
         foreach (var rd in Raender(sk, kleidung, true))
         {
-            var werte = Werte(rd, FigurNetz.Gehaeutet(sk, rd.H, sk.GetBoneGlobalRest), true);
+            var werte = Werte(rd, FigurNetz.Gehaeutet(sk, rd.H, sk.GetBoneGlobalRest), true, false);
             for (var j = 0; j < werte.Length; j++)
             {
                 if (werte[j].Wert <= 0.0001f) { continue; }
@@ -224,6 +299,36 @@ public static class FigurBuendchenPruefung
                 {
                     if (rd.Schluessel[x] != "") { r[rd.Schluessel[x]] = Math.Max(r.GetValueOrDefault(rd.Schluessel[x]), werte[j].Wert); }
                 }
+            }
+        }
+        return r;
+    }
+
+    /// <summary>P12-991: groesste Absenkung je Saum-Ecke der Datei-Form ueber Ruhe und alle Bewegungen des Spiels (je Anfang, Viertel,
+    /// Mitte, Dreiviertel wie die Pruefung); Schluessel wie FormWerte mit Zusatz "|a", nur Werte ueber 0,1 mm.</summary>
+    public static SortedDictionary<string, float> FormAbsenkung(Skeleton3D sk, List<MeshInstance3D> kleidung, AnimationPlayer ap)
+    {
+        var r = new SortedDictionary<string, float>(StringComparer.Ordinal);
+        var zonen = Raender(sk, kleidung, true);
+        void Nimm(Rand rd, Vector3[] p)
+        {
+            var h = AbsenkungVon(rd, p);
+            for (var j = 0; j < h.Length; j++)
+            {
+                if (h[j] <= 0.0001f || rd.Schluessel[j] == "") { continue; }
+                var key = rd.Schluessel[j] + "|a";
+                r[key] = Math.Max(r.GetValueOrDefault(key), h[j]);
+            }
+        }
+        foreach (var rd in zonen) { Nimm(rd, FigurNetz.Gehaeutet(sk, rd.H, sk.GetBoneGlobalRest)); }
+        foreach (var bn in FigurTabelle.Bewegungen)
+        {
+            var a = ap.GetAnimation(bn);
+            foreach (var t in new[] { 0.0, a.Length / 4, a.Length / 2, a.Length * 3 / 4 })
+            {
+                var nT = FigurHaltung.Setzen(sk, a, t);
+                foreach (var rd in zonen) { Nimm(rd, FigurNetz.Gehaeutet(sk, rd.H)); }
+                if (System.Environment.GetEnvironmentVariable("B2SAUMFORMDIAG") == "an") { GD.Print(string.Create(CultureInfo.InvariantCulture, $"SAUMFORMDIAG {bn} {t:0.00} spuren {nT} p0 {FigurNetz.Gehaeutet(sk, zonen[0].H)[zonen[0].Ecken[0].V]} max {AbsenkungVon(zonen[0], FigurNetz.Gehaeutet(sk, zonen[0].H)).Max() * 1000:0.0}")); }
             }
         }
         return r;
@@ -265,7 +370,11 @@ public static class FigurBuendchenPruefung
                         if (zonen.Count == 0) { continue; }
                         if (saum && form.TryGetValue($"{k}_{kl}", out var fw))
                         {
-                            foreach (var z in zonen) { z.Basis = z.Schluessel.Select(x => fw.GetValueOrDefault(x)).ToArray(); }
+                            foreach (var z in zonen)
+                            {
+                                z.Basis = z.Schluessel.Select(x => fw.GetValueOrDefault(x)).ToArray();
+                                z.BasisAbsenk = z.Schluessel.Select(x => x == "" ? 0f : fw.GetValueOrDefault(x + "|a")).ToArray();
+                            }
                         }
                         if (saum && gegenSpitze < 0f && zonen.Any(z => z.Basis.Any(x => x > ZackeGrenze))) { gegenSpitze = GegenprobeSpitzeMessen(sk, zonen); }
                         if (gegen < 0f) { gegen = Gegenprobe(sk, m.Kleidung, zonen, saum); }
@@ -283,7 +392,7 @@ public static class FigurBuendchenPruefung
                                 {
                                     var ruhe = FigurNetz.Gehaeutet(sk, zonen[st.R].H, sk.GetBoneGlobalRest);
                                     var (ev, ea, eb) = zonen[st.R].Ecken[st.E];
-                                    GD.Print(string.Create(CultureInfo.InvariantCulture, $"FIGURPRUEFUNG {name.ToLowerInvariant()} wo {k} {kl} {bn} {t:0.00}: ecke {ruhe[ev]} nachbarn {ruhe[ea]} {ruhe[eb]} zacke {zk * 1000:0.0} mm"));
+                                    GD.Print(string.Create(CultureInfo.InvariantCulture, $"FIGURPRUEFUNG {name.ToLowerInvariant()} wo {k} {kl} {bn} {t:0.00}: ecke {ruhe[ev]} nachbarn {ruhe[ea]} {ruhe[eb]} zacke {zk * 1000:0.0} mm ({seite})"));
                                 }
                                 if (zk > ZackeGrenze) { rot++; }
                                 if (zk > groesst) { (groesst, wo) = (zk, string.Create(CultureInfo.InvariantCulture, $"{(saum ? "" : "Arm ")}{seite} {bn} {t:0.00} s")); }
@@ -300,6 +409,13 @@ public static class FigurBuendchenPruefung
                     }
                 }
                 if (gegen >= 0f && gegen <= ZackeGrenze) { rotListe.Add($"Gegenprobe {name} {k}: gesetzte Zacken nicht gefunden (Pruefung blind)"); }
+                if (saum && gegen >= 0f)
+                {
+                    // P12-991 (Nico): Pflicht-Gegenprobe Rampe, muss rot sein
+                    if (GegenRampe <= ZackeGrenze) { rotListe.Add(string.Create(CultureInfo.InvariantCulture, $"Gegenprobe Saum-Rampe {k}: allmaehlich abgesackter Saum nicht gefunden ({GegenRampe * 1000:0.0} mm)")); }
+                    zeilen.Add(string.Create(CultureInfo.InvariantCulture, $" {{\"koerper\":\"{k}\",\"saum\":true,\"gegenprobe_rampe\":true,\"zacke_mm\":{GegenRampe * 1000:0.0}}}"));
+                    GD.Print(string.Create(CultureInfo.InvariantCulture, $"FIGURPRUEFUNG saum gegenprobe rampe {k}: {GegenRampe * 1000:0.0} mm"));
+                }
                 if (saum)
                 {
                     // P12-983: ohne Spitze in der Datei-Form keine zweite Gegenprobe moeglich (dann fehlt saum_form.json): rot
@@ -348,7 +464,35 @@ public static class FigurBuendchenPruefung
             }
         }
         GegenStufe = Messen(zonen, st, true).Zacke;
+        GegenRampe = StufeAlt ? GegenprobeRampeZacke : RampeMessen(sk, zonen);
         return Math.Min(zacke, GegenStufe);
+    }
+
+    /// <summary>Pflicht-Gegenprobe Rampe (P12-991, Nico): so tief (m) sackt das Saumstueck ab.</summary>
+    public const float GegenprobeRampeZacke = 0.02f;
+
+    /// <summary>Ergebnis der letzten Rampen-Gegenprobe (m), fuer den Bericht.</summary>
+    public static float GegenRampe;
+
+    /// <summary>Gegenprobe Rampe (Ruhe): im laengsten Rand der Zone ab der vordersten Ecke sackt der Saum ueber 3 Kanten allmaehlich
+    /// GegenprobeRampeZacke ab (je ein Drittel), bleibt 3 Ecken unten und steigt ueber 3 Kanten wieder an; die Messung muss rot sein.</summary>
+    private static float RampeMessen(Skeleton3D sk, List<Rand> zonen)
+    {
+        var lagen = zonen.Select(z => FigurNetz.Gehaeutet(sk, z.H, sk.GetBoneGlobalRest)).ToList();
+        var bi = Enumerable.Range(0, zonen.Count).MaxBy(i => zonen[i].Ecken.Length);
+        var z = zonen[bi];
+        var p = lagen[bi];
+        var nach = z.Ecken.ToDictionary(e => e.V, e => (e.A, e.B));
+        var start = z.Ecken.MaxBy(e => p[e.V].Z);
+        var (vor, jetzt) = (start.A, start.V);
+        float[] tief = [0f, 1f / 3f, 2f / 3f, 1f, 1f, 1f, 2f / 3f, 1f / 3f, 0f];
+        foreach (var t in tief)
+        {
+            p[jetzt] += Vector3.Down * GegenprobeRampeZacke * t;
+            if (!nach.TryGetValue(jetzt, out var nb)) { break; }
+            (vor, jetzt) = (jetzt, nb.A == vor ? nb.B : nb.A);
+        }
+        return MessenWo([z], [p], true).Zacke;
     }
 
     /// <summary>P12-983 zweite Gegenprobe (Ruhe): die Ecke mit der groessten Spitze der Datei-Form GegenprobeSpitze weiter von der Mitte
@@ -362,7 +506,7 @@ public static class FigurBuendchenPruefung
         var (bi, bj, bw, bs) = (-1, -1, 0f, false);
         for (var i = 0; i < zonen.Count; i++)
         {
-            var werte = Werte(zonen[i], lagen[i], true);
+            var werte = Werte(zonen[i], lagen[i], true, false);
             for (var j = 0; j < zonen[i].Basis.Length; j++)
             {
                 if (werte[j].Wert > ZackeGrenze && zonen[i].Basis[j] > bw) { (bi, bj, bw, bs) = (i, j, zonen[i].Basis[j], werte[j].Stufe); }

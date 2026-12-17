@@ -178,12 +178,48 @@ public static class FigurSchuhRand
     /// ihre Nachbarn mit 0,02-0,05 anderen Gewichten wanderten in Bewegung 3 mm nach aussen).
     public const int RandGlaetten = 12;
 
+    /// <summary>A 1.66.0 Teil 14: Rand-Gewichte nach der Laenge des Fusses (Breite des Mittels laengs, m); B2VSCHUHLAENGS=aus = Stand zk.</summary>
+    public static readonly float LaengsBreite = float.TryParse(System.Environment.GetEnvironmentVariable("B2VSCHUHBREITE"), System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out var f) ? f : 0.01f;
+
+    public static readonly bool LaengsAn = System.Environment.GetEnvironmentVariable("B2VSCHUHLAENGS") != "aus";
+
     /// <summary>
     /// A 1.65.0 Teil 8: in Ruhe ist der Rand nach dem Glaetten gerade, in Bewegung kamen bis 7 mm Zacken zurueck (Pruefung MessenBewegt):
     /// die Rand-Ecken des Schuh-Oberteils hatten etwas andere Gewichte als die Sohle darunter (Ballen/Fuss bis 0,23 Unterschied) und
     /// wanderten gegen sie. Jetzt bekommt jede Rand-Ecke im Band (<see cref="BandEcken"/>) Knochen und Gewichte der naechsten Sohlen-Ecke
     /// desselben Fusses; so bewegen sich Kante und Sohle gleich. Rueckgabe: Zahl der Ecken.
     /// </summary>
+    /// <summary>Versuch 3 (P12-989 N4): Rand-Gewichte von der Sohle genau darunter (B2VSCHUHFLAECHE=an).</summary>
+    public static readonly bool FlaecheAn = System.Environment.GetEnvironmentVariable("B2VSCHUHFLAECHE") == "an";
+
+    /// <summary>Ecken und Anteile des Sohlen-Dreiecks unter p (von oben, X/Z); liegt p ausserhalb, das naechste Dreieck mit dem naechsten
+    /// Punkt darauf.</summary>
+    private static (int, float)[]? SohlePunkt(Flaeche so, Vector3 p, bool links)
+    {
+        (int, float)[]? best = null;
+        var bd = float.MaxValue;
+        var q = new Vector2(p.X, p.Z);
+        for (var i = 0; i + 2 < so.Idx.Length; i += 3)
+        {
+            var (ia, ib, ic) = (so.Idx[i], so.Idx[i + 1], so.Idx[i + 2]);
+            if (so.Links[ia] != links) { continue; }
+            var (a, b, c) = (new Vector2(so.P[ia].X, so.P[ia].Z), new Vector2(so.P[ib].X, so.P[ib].Z), new Vector2(so.P[ic].X, so.P[ic].Z));
+            var (v0, v1, v2) = (b - a, c - a, q - a);
+            var den = (v0.X * v1.Y) - (v1.X * v0.Y);
+            if (MathF.Abs(den) < 1e-10f) { continue; }
+            var w1 = ((v2.X * v1.Y) - (v1.X * v2.Y)) / den;
+            var w2 = ((v0.X * v2.Y) - (v2.X * v0.Y)) / den;
+            var w0 = 1f - w1 - w2;
+            // ausserhalb: auf das Dreieck klemmen (Abstand als Guete)
+            var (c0, c1, c2) = (Math.Max(0f, w0), Math.Max(0f, w1), Math.Max(0f, w2));
+            var cs = c0 + c1 + c2;
+            (c0, c1, c2) = (c0 / cs, c1 / cs, c2 / cs);
+            var d = ((a * c0) + (b * c1) + (c * c2)).DistanceSquaredTo(q);
+            if (d < bd - 1e-12f) { (bd, best) = (d, [(ia, c0), (ib, c1), (ic, c2)]); }
+        }
+        return best;
+    }
+
     public static int GewichteVonSohle(MeshInstance3D m)
     {
         if (!GewichteAn) { return 0; }
@@ -225,9 +261,41 @@ public static class FigurSchuhRand
         // auf dem Rand); beim Kriechen (Zehen stark gebeugt) liefen benachbarte Rand-Ecken mit verschiedenen Sohlen-Gewichten bis 4,7 mm
         // gegeneinander
         var gew = new Dictionary<(long, long, long), Dictionary<int, float>>();
+        var lagePunkt = new Dictionary<(long, long, long), (Vector3 P, bool Links)>();
+        foreach (var (k, v) in band) { lagePunkt.TryAdd(Lage(flaechen[k].P[v]), (flaechen[k].P[v], flaechen[k].Links[v])); }
         foreach (var (lage, q) in ziel)
         {
             var d = new Dictionary<int, float>();
+            if (FlaecheAn && lagePunkt.TryGetValue(lage, out var lf) && SohlePunkt(flaechen[so], lf.P, lf.Links) is { } sp)
+            {
+                // Versuch 3 (P12-989 N4): Gewichte der Sohle genau unter der Rand-Ecke (Dreieck der Sohle von oben gesehen, Mischung nach
+                // Flaechenanteilen); Kante und Sohle verformen sich dann wie ein Stueck, ohne Glaetten laengs des Randes
+                foreach (var (q2, g) in sp)
+                {
+                    for (var j = 0; j < sst; j++) { if (sw[(q2 * sst) + j] > 0f) { d[sb[(q2 * sst) + j]] = d.GetValueOrDefault(sb[(q2 * sst) + j]) + (g * sw[(q2 * sst) + j]); } }
+                }
+                gew[lage] = d;
+                continue;
+            }
+            if (LaengsAn && lagePunkt.TryGetValue(lage, out var lp))
+            {
+                // A 1.66.0 Teil 14 (Weisung P12-989 N4): Gewichte nach der Laenge des Fusses (Mittel der Sohle im Abstand LaengsBreite
+                // laengs, quer egal): benachbarte Rand-Ecken bekommen Gewichte, die laengs des Fusses gleichmaessig zu- oder abnehmen. Mit der
+                // naechsten Sohlen-Ecke je Rand-Ecke wechselten die Gewichte am Rand hin und her (Mann Hemd: 0,90 zwischen 0,86 und 0,92), beim
+                // Kriechen blieb die mittlere Ecke zurueck (Zacke 3,9 mm). Schalter B2VSCHUHLAENGS=aus = Stand zk.
+                var gs = 0f;
+                foreach (var q2 in sohle)
+                {
+                    if (flaechen[so].Links[q2] != lp.Links) { continue; }
+                    var dz = (flaechen[so].P[q2].Z - lp.P.Z) / LaengsBreite;
+                    if (dz * dz > 9f) { continue; }
+                    var g = MathF.Exp(-dz * dz);
+                    gs += g;
+                    for (var j = 0; j < sst; j++) { if (sw[(q2 * sst) + j] > 0f) { d[sb[(q2 * sst) + j]] = d.GetValueOrDefault(sb[(q2 * sst) + j]) + (g * sw[(q2 * sst) + j]); } }
+                }
+                if (gs > 0f) { gew[lage] = d.ToDictionary(x => x.Key, x => x.Value / gs); continue; }
+                d.Clear();
+            }
             for (var j = 0; j < sst; j++) { if (sw[(q * sst) + j] > 0f) { d[sb[(q * sst) + j]] = d.GetValueOrDefault(sb[(q * sst) + j]) + sw[(q * sst) + j]; } }
             gew[lage] = d;
         }
@@ -243,7 +311,7 @@ public static class FigurSchuhRand
                 foreach (var x in new[] { a, b }) { var lx = Lage(flaechen[k].P[x]); if (gew.ContainsKey(lx) && lx != lv) { nb.Add(lx); } }
             }
         }
-        for (var r = 0; r < RandGlaetten; r++)
+        for (var r = 0; r < (FlaecheAn ? 0 : RandGlaetten); r++)
         {
             var neuG = new Dictionary<(long, long, long), Dictionary<int, float>>();
             foreach (var (lage, d) in gew)

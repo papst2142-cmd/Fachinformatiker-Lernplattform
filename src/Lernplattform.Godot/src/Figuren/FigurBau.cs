@@ -95,6 +95,9 @@ public sealed class FigurBau
     public static void SaumForm(Node wurzel, string quellen, string datei)
     {
         var b = new FigurBau(wurzel, quellen, System.IO.Path.GetTempPath());
+        // P12-991: Bewegungen des Spiels aus der Quelle (wie der Bau) fuer die groesste Absenkung je Saum-Ecke der Datei-Form
+        var bew = Lade(b._q + "ual1/UAL1_RM.glb");
+        var ap = bew.FindChildren("*", "AnimationPlayer", true, false).OfType<AnimationPlayer>().First();
         var sb = new StringBuilder("{\"kleidung\":{");
         var erste = true;
         foreach (var (k, w) in FigurTabelle.Koerper)
@@ -104,7 +107,12 @@ public sealed class FigurBau
             {
                 var s = Lade(ubcDatei);
                 var sk = Skelett(s);
-                var werte = FigurBuendchenPruefung.FormWerte(sk, Anhaengen(sk, b.OutfitDatei(w, kleidung)));
+                var teile = Anhaengen(sk, b.OutfitDatei(w, kleidung));
+                var werte = FigurBuendchenPruefung.FormWerte(sk, teile);
+                // Bewegt: das Skelett braucht den Baum, sonst bleibt die globale Knochenlage auf Ruhe stehen
+                wurzel.AddChild(s);
+                foreach (var (x, y) in FigurBuendchenPruefung.FormAbsenkung(sk, teile, ap)) { werte[x] = y; }
+                wurzel.RemoveChild(s);
                 sb.Append(erste ? "" : ",").Append('"').Append(k).Append('_').Append(kleidung).Append("\":{");
                 sb.Append(string.Join(",", werte.Select(x => string.Create(CultureInfo.InvariantCulture, $"\"{x.Key}\":{x.Value:0.000000}"))));
                 sb.Append('}');
@@ -113,6 +121,7 @@ public sealed class FigurBau
                 s.Free();
             }
         }
+        bew.Free();
         sb.Append("}}\n");
         System.IO.File.WriteAllText(datei, sb.ToString());
         GD.Print("FIGURBAU saumform fertig: " + datei);
@@ -237,7 +246,12 @@ public sealed class FigurBau
                 Melde($"  gesaess oben {kleidung}: ecken {obenE} ({string.Join(",", oben.Select(x => x.Name))})");
                 // A 1.65.0 (Weisung P12-957 N1): Bund unter dem Pullover mit dessen Gewichten (nur Alltag: dort liegt der Pullover-Saum
                 // ueber dem Bund; Hemd und Sakko der anderen Outfits liegen in bzw. weit ueber der Hose)
-                var bundE = kleidung == "alltag" ? hosen.Sum(hm => FigurGesaess.Bund(sk, hm, oben)) : 0;
+                // A 1.66.0 Teil 14 (Weisung P12-989 N3, Bund Frau Hosenanzug beim Hocken 3 -> 20 Bilder seit "Blazer nur anliegend"): auch beim
+                // Hosenanzug laeuft der Bund mit dem Oberteil darueber (Top unter dem Blazer); Schalter B2VBUNDHA=aus = Stand zk
+                // Versuch 3: beim Hosenanzug nur der Blazer als Oberteil (aeusserste Schicht; B2VBUNDHA=alle = Versuch 2 mit Top)
+                var vba = System.Environment.GetEnvironmentVariable("B2VBUNDHA");
+                var bundOben = kleidung == "hosenanzug" && vba != "alle" ? oben.Where(om => TeilWorte(om.Name.ToString()).Contains("Blazer")).ToList() : oben;
+                var bundE = kleidung == "alltag" || (kleidung == "hosenanzug" && vba != "aus") ? hosen.Sum(hm => FigurGesaess.Bund(sk, hm, bundOben)) : 0;
                 Melde($"  bund unter oberteil {kleidung}: ecken {bundE}");
             }
             NahtMelden(naht, outfit, k, kleidung, "gesaess");
@@ -1519,11 +1533,14 @@ public sealed class FigurBau
     /// <summary>A 1.66.0 Teil 12: so viel Luft (m) muss zwischen Rumpf-Haut und naechstem Stoff sein, damit die Haut unter dem Saum bleibt.</summary>
     public const float HautLuft = 0.015f;
 
+    /// <summary>A 1.66.0 Teil 14 (P12-989 N1): so hoch (m) ueber dem Saum des Oberteils reicht das Haut-Band unter dem Saum.</summary>
+    public const float HautSaumOben = 0.12f;
+
     /// <summary>A 1.66.0 Teil 12: Luft (m) von einer Rumpf-Haut-Ecke waagerecht nach aussen bis zum ersten Stoff-Dreieck (auch negativ: Stoff
     /// bis HautStoffNaehe innerhalb der Haut); kein Stoff in HautStoffNaehe innen bis 0,10 m aussen = unendlich.</summary>
-    private static float LuftZumStoff(List<(Vector3 A, Vector3 B, Vector3 C)> stoff, Vector3 q0)
+    private static float LuftZumStoff(List<(Vector3 A, Vector3 B, Vector3 C)> stoff, Vector3 q0, Vector3? richtung = null)
     {
-        var d = new Vector3(q0.X, 0f, q0.Z);
+        var d = richtung ?? new Vector3(q0.X, 0f, q0.Z);
         if (d.Length() < 1e-4f) { return float.PositiveInfinity; }
         d = d.Normalized();
         var o = q0 - (d * HautStoffNaehe);
@@ -1696,8 +1713,14 @@ public sealed class FigurBau
                 if (gg == "hand" && sichtbar.Contains("hand") && sichtbar.Contains("unterarm")) { return true; }
                 if (frei.Contains(gg) && !ersetzt.Contains(gg) && !Bedeckt(h.V[v])) { return true; }
                 if (kf is not null && bn == "Head" && kf.Ueber(gh![v]) > -0.004f) { return false; }
-                if (ImSaumBand(v)) { return true; }
+                if (ImSaumBand(v)) { HautDiag(v, "saumband"); return true; }
+                if (behalte.Contains(bn)) { HautDiag(v, "behalte " + bn); }
                 return behalte.Contains(bn);
+            }
+            void HautDiag(int v, string warum)
+            {
+                if (System.Environment.GetEnvironmentVariable("B2HAUTDIAG") != "an" || h.V[v].Y < 1.25f) { return; }
+                GD.Print(string.Create(CultureInfo.InvariantCulture, $"HAUTDIAG {m.Name} v{v} {h.V[v]} {warum} luft {Luft(v) * 1000:0.0} mm"));
             }
             bool ImSaumBand(int v)
             {
@@ -1706,6 +1729,10 @@ public sealed class FigurBau
                 // der Hose muss hohl bleiben, damit die Pruefung "Durchblick" es sieht (Gegenprobe Loch beim Bauern)
                 var se = SaumSektor(h.V[v]);
                 if (!(h.V[v].Y > saumH[se] - HautSaumUnten && h.V[v].Y > bundH[se] - HautSaumUnten)) { return false; }
+                // A 1.66.0 Teil 14 (Weisung P12-989 N1, Pruefbilder 3: Frau Bauer Rumpf-Haut an Schultern und Stehkragen vor Bluse/Mieder):
+                // das Band reicht nur HautSaumOben ueber den Saum; hoeher sieht man von unten nicht hinein, dort gelten die alten Regeln.
+                // Bis zk hatte das Band keine Obergrenze (Brust und Schultern blieben, wo waagerecht Luft war). B2HAUTSAUMOBEN=aus = Stand zk.
+                if (System.Environment.GetEnvironmentVariable("B2HAUTSAUMOBEN") != "aus" && h.V[v].Y > saumH[se] + HautSaumOben) { return false; }
                 // A 1.66.0 Teil 12 (Fund Pruefbilder 3 auf zk: Bauer Ruecken, Waldlaeuferin Brust stachen weiter durch): unter engem Stoff
                 // (weniger als HautLuft zwischen Haut und naechstem Stoff) faellt die Haut weg wie bis A 1.65.0; dort gibt es keinen Spalt,
                 // durch den man von unten hineinsieht
@@ -1714,9 +1741,19 @@ public sealed class FigurBau
                 return HautStoffAus || (Luft(v) >= HautLuft && float.IsFinite(Luft(v)));
             }
             var luftJe = new Dictionary<int, float>();
+            var normalen = ar[(int)Mesh.ArrayType.Normal].VariantType == Variant.Type.Nil ? null : (Vector3[])ar[(int)Mesh.ArrayType.Normal];
             float Luft(int v0)
             {
-                if (!luftJe.TryGetValue(v0, out var l)) { luftJe[v0] = l = LuftZumStoff(stoffNah, h.V[v0]); }
+                if (!luftJe.TryGetValue(v0, out var l))
+                {
+                    l = LuftZumStoff(stoffNah, h.V[v0]);
+                    // A 1.66.0 Teil 14 (Weisung P12-989 N1/N2, Pruefbilder 3: Frau Bauer Rumpf-Haut 0,6-10 mm VOR dem Mieder an Schultern und
+                    // Stehkragen, Mann Anzug Haut durch das Hemd am Kragen): die Luft zaehlt auch laengs der Haut-Normale. Waagerecht nach aussen
+                    // lag an Schulter und Kragen kein Stoff nah (der Stoff liegt dort ueber der Haut, nicht neben ihr), die Haut blieb stehen.
+                    // Schalter B2HAUTNORMALE=aus = Stand zk.
+                    if (normalen is not null && System.Environment.GetEnvironmentVariable("B2HAUTNORMALE") != "aus") { l = MathF.Min(l, LuftZumStoff(stoffNah, h.V[v0], normalen[v0])); }
+                    luftJe[v0] = l;
+                }
                 return l;
             }
             var li = new List<int>();

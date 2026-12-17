@@ -92,10 +92,12 @@ public static class FigurOberteilPruefung
         var nx = (int)Math.Round(2 * breite / Schritt) + 1;
         var ny = (int)Math.Round((oben - unten) / Schritt) + 1;
         var r = new List<Zeichen[,]>();
+        LetzteAchsen.Clear();
         foreach (var w in Winkel)
         {
             var vorn = vorn0.Rotated(Vector3.Up, Mathf.DegToRad(w));
             var seite = Vector3.Up.Cross(vorn).Normalized();
+            LetzteAchsen.Add((brust.Origin, seite, vorn, s, unten, oben, breite));
             // Dreiecke nach ihrer Lage im Raster in Faecher (schnell): je Fach die Dreiecke, deren Rechteck es beruehrt
             var fach = new List<(Zeichen, Vector3, Vector3, Vector3)>[ny, nx];
             foreach (var (tz, p, idx) in teile)
@@ -152,6 +154,14 @@ public static class FigurOberteilPruefung
     /// <summary>Stuecke Unterteil, die ringsum nur an anderen Stoff grenzen (fremde Farbe im Oberteil); groesstes in Strahlen.</summary>
     public static (int Fremd, int Groesst) Bewerten(Zeichen[,] b)
     {
+        var (f, g, _, _) = BewertenWo(b);
+        return (f, g);
+    }
+
+    /// <summary>Wie Bewerten, dazu die Mitte (Zeile, Spalte im Raster) des groessten Stuecks (A 1.66.0, P12-991 Punkt 2: Ort ausgeben).</summary>
+    public static (int Fremd, int Groesst, float Y, float X) BewertenWo(Zeichen[,] b)
+    {
+        var (my, mx) = (0f, 0f);
         var (ny, nx) = (b.GetLength(0), b.GetLength(1));
         var gesehen = new bool[ny, nx];
         var (fremd, groesst) = (0, 0);
@@ -165,10 +175,11 @@ public static class FigurOberteilPruefung
                 gesehen[y, x] = true;
                 var zellen = 0;
                 var frei = false;
+                var (sy, sx) = (0, 0);
                 while (offen.Count > 0)
                 {
                     var (cy, cx) = offen.Pop();
-                    if (b[cy, cx] == Zeichen.InnenDurch) { zellen++; }
+                    if (b[cy, cx] == Zeichen.InnenDurch) { zellen++; sy += cy; sx += cx; }
                     foreach (var (dy, dx) in new[] { (1, 0), (-1, 0), (0, 1), (0, -1) })
                     {
                         var (qy, qx) = (cy + dy, cx + dx);
@@ -180,10 +191,14 @@ public static class FigurOberteilPruefung
                         offen.Push((qy, qx));
                     }
                 }
-                if (!frei && zellen >= MinZellen) { fremd++; groesst = Math.Max(groesst, zellen); }
+                if (!frei && zellen >= MinZellen)
+                {
+                    fremd++;
+                    if (zellen > groesst) { (groesst, my, mx) = (zellen, sy / (float)zellen, sx / (float)zellen); }
+                }
             }
         }
-        return (fremd, groesst);
+        return (fremd, groesst, my, mx);
     }
 
     /// <summary>Gegenprobe: 3 x 3 Strahlen Unterteil mitten in den anderen Stoff (Stelle mit 5 x 5 Stoff ringsum).</summary>
@@ -211,6 +226,26 @@ public static class FigurOberteilPruefung
         return null;
     }
 
+    /// <summary>Lage je Bild des letzten Rasters (Ursprung am Knochen, Seite, Blick, Skala, Raster unten/oben/breite), fuer OrtVon.</summary>
+    public static readonly List<(Vector3 O, Vector3 Seite, Vector3 Vorn, float S, float Unten, float Oben, float Breite)> LetzteAchsen = [];
+
+    /// <summary>A 1.66.0 (Weisung P12-991 Punkt 2, Nico 18:52 MEZ: "Ort der Strahlen ausgeben"): Stelle eines Stuecks im Bild i des letzten
+    /// Rasters als Text: naechster Knochen (Lage in der Haltung), Hoehe ueber/unter dem Raster-Knochen und seitlich (cm, vom Blick aus),
+    /// gemessen in der Haltung des Bildes, auf der Ebene durch den Raster-Knochen quer zum Blick.</summary>
+    public static string OrtVon(Skeleton3D sk, int i, float y, float x)
+    {
+        var (o, seite, _, s, _, oben, breite) = LetzteAchsen[i];
+        var (dx, dy) = (-breite + (x * Schritt), oben - (y * Schritt));
+        var p = o + (((seite * dx) + (Vector3.Up * dy)) * s);
+        var (bn, bd) = ("", float.MaxValue);
+        for (var b = 0; b < sk.GetBoneCount(); b++)
+        {
+            var d = (sk.GetBoneGlobalPose(b).Origin - p).Length();
+            if (d < bd) { (bn, bd) = (sk.GetBoneName(b), d); }
+        }
+        return string.Create(CultureInfo.InvariantCulture, $"naechster Knochen {bn}, {dy * 100:0.0} cm {(dy >= 0 ? "ueber" : "unter")} und {Math.Abs(dx) * 100:0.0} cm {(dx >= 0 ? "rechts" : "links")} der Brust im Bild");
+    }
+
     public static string Bericht(Node wurzel, AnimationPlayer ap, List<string> rotListe)
     {
         var zeilen = new List<string>();
@@ -225,6 +260,7 @@ public static class FigurOberteilPruefung
                 var (bilder, rotB, groesst) = (0, 0, 0);
                 var gegen = -1;
                 var erste = "";
+                var ort = "";
                 foreach (var n in FigurTabelle.Bewegungen)
                 {
                     var a = ap.GetAnimation(n);
@@ -234,10 +270,11 @@ public static class FigurOberteilPruefung
                         for (var i = 0; i < r.Count; i++)
                         {
                             bilder++;
-                            var (f, g) = Bewerten(r[i]);
+                            var (f, g, wy, wx) = BewertenWo(r[i]);
                             if (f > 0)
                             {
                                 rotB++;
+                                if (g > groesst) { ort = string.Create(CultureInfo.InvariantCulture, $"{n} {t:0.00} s blick {Winkel[i]:0}: {OrtVon(m.Skelett, i, wy, wx)}"); }
                                 groesst = Math.Max(groesst, g);
                                 if (erste == "") { erste = string.Create(CultureInfo.InvariantCulture, $"{n} {t:0.00} s blick {Winkel[i]:0}"); }
                             }
@@ -245,10 +282,10 @@ public static class FigurOberteilPruefung
                         }
                     }
                 }
-                if (bilder == 0 || rotB > 0) { rotListe.Add($"Fremde Farbe im Oberteil {k} {kl}: {rotB} von {bilder} Bildern (zuerst {erste}), groesstes Stueck {groesst} Strahlen"); }
+                if (bilder == 0 || rotB > 0) { rotListe.Add($"Fremde Farbe im Oberteil {k} {kl}: {rotB} von {bilder} Bildern (zuerst {erste}), groesstes Stueck {groesst} Strahlen{(ort == "" ? "" : $", Ort des groessten Stuecks: {ort}")}"); }
                 if (gegen <= 0) { rotListe.Add($"Gegenprobe fremde Farbe im Oberteil {k} {kl}: Stueck Unterteil im Stoff nicht gefunden (Pruefung blind)"); }
-                zeilen.Add(string.Create(CultureInfo.InvariantCulture, $" {{\"koerper\":\"{k}\",\"kleidung\":\"{kl}\",\"bilder\":{bilder},\"rot\":{rotB},\"groesst\":{groesst},\"gegenprobe\":{gegen}}}"));
-                GD.Print($"FIGURPRUEFUNG oberteil {k} {kl}: {rotB} von {bilder} bildern mit fremder farbe{(erste == "" ? "" : $" (zuerst {erste})")}, groesstes {groesst}, gegenprobe {gegen}");
+                zeilen.Add(string.Create(CultureInfo.InvariantCulture, $" {{\"koerper\":\"{k}\",\"kleidung\":\"{kl}\",\"bilder\":{bilder},\"rot\":{rotB},\"groesst\":{groesst},\"gegenprobe\":{gegen}{(ort == "" ? "" : $",\"ort\":\"{ort}\"")}}}"));
+                GD.Print($"FIGURPRUEFUNG oberteil {k} {kl}: {rotB} von {bilder} bildern mit fremder farbe{(erste == "" ? "" : $" (zuerst {erste})")}, groesstes {groesst}, gegenprobe {gegen}{(ort == "" ? "" : $", ort {ort}")}");
             }
             finally
             {
