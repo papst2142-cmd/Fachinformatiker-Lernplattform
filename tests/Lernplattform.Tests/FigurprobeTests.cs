@@ -39,8 +39,15 @@ public class FigurprobeTests
             {
                 // jedes Outfit in jeder Bewegung rundum (vorn, links, hinten, rechts)
                 var loch = plan.Where(a => a.Zweck == "loch" && (string?)a.Aussehen["kleidung"] == kl && (string?)a.Aussehen["koerper"] == k).ToList();
-                Assert.Equal(FigurprobePlan.LochBewegungen.Length, loch.Count);
-                Assert.All(loch, a => Assert.Equal(FigurprobePlan.Rundum, a.Blicke));
+                Assert.Equal(FigurprobePlan.LochBewegungen.Length + 2 * FigurprobePlan.Haltungen.Length, loch.Count);
+                Assert.All(loch, a => Assert.Equal(a.Name.StartsWith("haltung_", StringComparison.Ordinal) && a.Rahmen != "ganz"
+                    ? FigurprobePlan.HaltungRumpfBlicke(kl, a.Tun[5..]) : FigurprobePlan.Rundum, a.Blicke));
+                // P12-992: jede Haltung (Sitzen, Hocke, Kriechen) ganz und Rumpf nah
+                foreach (var h in FigurprobePlan.Haltungen)
+                {
+                    Assert.Contains(loch, a => a.Tun == "anim:" + h && a.Rahmen == "ganz");
+                    Assert.Contains(loch, a => a.Tun == "anim:" + h && a.Rahmen == "nah:spine_02");
+                }
             }
         }
         Assert.Contains(plan, a => a.Zweck == "farbe" && a.Name.StartsWith("haar_", StringComparison.Ordinal));

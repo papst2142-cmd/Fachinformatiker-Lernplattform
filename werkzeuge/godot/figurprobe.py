@@ -862,6 +862,79 @@ OFFEN = {"hals", "fuss", "kopf"}
 TIEFE_GRUPPEN = {"unterarm", "oberarm", "rumpf", "oberschenkel"}   # Waden und Fuesse stehen in Schuhoeffnungen knapp vor dem Schuh
 
 
+# A 1.66.0 (Weisung P12-992, Nicos Dauerregel 17.12.: jeder Fund wird Fehlerart): "Zacke am Saum". Funde B2P-50n: Kerbe der Jeans im
+# Schritt (Frau Alltag, Hinsetzen), zackiger Saum Pullover/Hose (Mann Alltag), Zacken Hosenanzug in der Hocke; Gegenprobe Saegezahn
+# (jede zweite Saum-Ecke 40 mm tiefer). An der Grenze Oberteil/Unterteil (Netz-Endung) wird jede schmale Spitze gezaehlt, die beim
+# Oeffnen der Flaeche (ZACKE_R Bildpunkte schrumpfen, dann wachsen) wegfaellt: mindestens ZACKE_PX Bildpunkte, ZACKE_LANG lang und zu
+# mindestens 60 % von anderer Figur umgeben (nicht Himmel). Ein glatter Saum hat 0 bis 3 solcher Spitzen (Falten, Kanten ohne
+# Glaettung); ab ZACKE_ANZAHL je Bild ist der Saum zackig -> rot. Modellierte schmale Teile (Kragen, Leisten, Guertel) zaehlen nicht,
+# nur die Paare Oberteil/Unterteil.
+ZACKE_R, ZACKE_PX, ZACKE_LANG, ZACKE_ANZAHL = 3, 12, 8, 5
+ZACKE_UNTEN = {"Hose", "Jeans", "Legs"}
+ZACKE_OBEN = {"Pullover", "Oberteil", "Blazer", "Hemd", "Body", "Jacke", "Bluse", "Top", "Sakko"}
+
+
+def _wachs(m, n):
+    m = m.copy()
+    for _ in range(n):
+        d = m.copy()
+        d[1:] |= m[:-1]
+        d[:-1] |= m[1:]
+        d[:, 1:] |= m[:, :-1]
+        d[:, :-1] |= m[:, 1:]
+        m = d
+    return m
+
+
+def zacken_am_saum(a, kl):
+    """Spitzen an der Grenze Oberteil/Unterteil: Liste (Stoff, Nachbar, Bildpunkte, Laenge, y, x) und Maske aller Spitzen."""
+    mk = np.array([material(k) for k in a["klassen"]] + ["grund"])
+    M = mk[np.where(kl < 0, len(a["klassen"]), kl)]
+    teil = lambda m: m.rsplit("_", 1)[-1]
+    liste, alle = [], np.zeros(M.shape, bool)
+    for m in sorted(set(M.ravel().tolist())):
+        if not m.startswith("stoff:") or teil(m) not in ZACKE_UNTEN | ZACKE_OBEN:
+            continue
+        A = M == m
+        if A.sum() < 50:
+            continue
+        sp = A & ~_wachs(schrumpf(A, ZACKE_R), ZACKE_R + 1)
+        if not sp.any():
+            continue
+        lab, n = komponenten(sp)
+        for i in range(1, n + 1):
+            t = lab == i
+            px = int(t.sum())
+            if px < ZACKE_PX:
+                continue
+            ys, xs = np.nonzero(t)
+            lang = int(max(np.ptp(ys), np.ptp(xs))) + 1
+            if lang < ZACKE_LANG:
+                continue
+            ring = M[_wachs(t, 1) & ~A]
+            frei = ring[ring != "grund"]
+            if ring.size == 0 or frei.size < 0.6 * ring.size:
+                continue
+            w = frei.tolist()
+            dom = max(sorted(set(w)), key=w.count)
+            if not ((teil(m) in ZACKE_UNTEN and teil(dom) in ZACKE_OBEN) or (teil(m) in ZACKE_OBEN and teil(dom) in ZACKE_UNTEN)):
+                continue
+            if not dom.startswith("stoff:"):
+                continue
+            liste.append((m.split(":", 1)[-1], dom.split(":", 1)[-1], px, lang, int(np.median(ys)), int(np.median(xs))))
+            alle |= t
+    return liste, alle
+
+
+def miss_zacke(a, kl, funde, werte):
+    liste, alle = zacken_am_saum(a, kl)
+    werte.append({"bild": a["name"], "art": "zacke", "anzahl": len(liste), "bildpunkte": int(alle.sum()),
+                  "liste": [f"{s} in {d} ({p} Bp., {l} lang, y {y} x {x})" for s, d, p, l, y, x in liste]})
+    if len(liste) >= ZACKE_ANZAHL:
+        funde.append(stelle(a["name"], a, "Zacke am Saum", f"Saum Oberteil/Unterteil zackig: {len(liste)} Spitzen (Grenze {ZACKE_ANZAHL}), "
+                            f"{int(alle.sum())} Bildpunkte, z. B. " + "; ".join(f"{s} in {d} ({p} Bp., y {y} x {x})" for s, d, p, l, y, x in liste[:3]), alle, len(liste)))
+
+
 def tiefe(datei):
     b = np.asarray(Image.open(datei).convert("RGB")).astype(int)
     st = np.abs(b[..., None] - TIEFE_STUFEN).argmin(-1)
@@ -1019,6 +1092,7 @@ def messen(ordner, bericht, refordner=None, figuren=None, gegenproben=(), gegenp
             miss_bein(a, kl, funde, werte)
             miss_oberteil_bund(a, foto, kl, funde, werte)
             miss_durchblick(a, foto, kl, funde, werte)
+            miss_zacke(a, kl, funde, werte)
         elif a["zweck"] == "rock":
             miss_rock(a, foto, kl, funde, werte, ordner)
         elif a["zweck"] == "schritt":
@@ -1064,7 +1138,7 @@ def messen(ordner, bericht, refordner=None, figuren=None, gegenproben=(), gegenp
     out = {"format": 1, "renderer": d.get("renderer"), "stufe": d.get("stufe"), "bilder": len(d["aufnahmen"]), "fertig": d.get("fertig", True),
            "figuren": figuren_summen(figuren) if figuren else {}, "gegenproben": gp,
            "grenzen": {"hautton": HAUT_TON, "anschlag": HAUT_ANSCHLAG, "farbe_anteil": FARBE_ANTEIL, "farbe_zugabe": FARBE_ZUGABE,
-                       "durchstich_px": DURCHSTICH_PX, "loch_anteil": LOCH_ANTEIL, "loch_stoff": LOCH_STOFF, "loch_min": LOCH_MIN, "loch_teil": LOCH_TEIL, "tiefe_mm": [TIEFE_VON, TIEFE_BIS], "hohl_anteil": HOHL_ANTEIL, "fremd_px": FREMD_PX, "fremd_abstand": FREMD_ABSTAND, "fremd_farbe": FREMD_FARBE, "hohl_tiefe_mm": HOHL_TIEFE, "referenz_klassen": REF_KLASSEN, "referenz_farbe": REF_FARBE, "schritt_dehnung": SCHRITT_DEHNUNG, "schritt_px": SCHRITT_PX, "bein_px": BEIN_PX, "bein_hose": BEIN_HOSE},
+                       "durchstich_px": DURCHSTICH_PX, "loch_anteil": LOCH_ANTEIL, "loch_stoff": LOCH_STOFF, "loch_min": LOCH_MIN, "loch_teil": LOCH_TEIL, "tiefe_mm": [TIEFE_VON, TIEFE_BIS], "hohl_anteil": HOHL_ANTEIL, "fremd_px": FREMD_PX, "fremd_abstand": FREMD_ABSTAND, "fremd_farbe": FREMD_FARBE, "hohl_tiefe_mm": HOHL_TIEFE, "referenz_klassen": REF_KLASSEN, "referenz_farbe": REF_FARBE, "schritt_dehnung": SCHRITT_DEHNUNG, "schritt_px": SCHRITT_PX, "bein_px": BEIN_PX, "bein_hose": BEIN_HOSE, "zacke": [ZACKE_R, ZACKE_PX, ZACKE_LANG, ZACKE_ANZAHL]},
            "rot": rot, "werte": werte, "ergebnis": "gruen" if not rot else "rot"}
     with open(bericht, "w", encoding="utf-8") as fh:
         json.dump(out, fh, ensure_ascii=False, indent=1)

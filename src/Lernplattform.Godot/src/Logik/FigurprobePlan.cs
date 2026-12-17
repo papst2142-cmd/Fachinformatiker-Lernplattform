@@ -32,6 +32,24 @@ public static class FigurprobePlan
         ("stehen", 1.0f), ("gehen", 1.0f), ("joggen", 1.0f), ("joggen", 1.17f), ("ducken", 1.0f),
     ];
 
+    /// <summary>
+    /// A 1.66.0 (Weisung P12-992, Nicos Dauerregel 17.12.: jeder Fund wird Fehlerart): feste Haltungen, in denen die Funde aus B2P-50n
+    /// lagen und die die Loch-Pruefung vorher nie sah (Sitzen, Hocke, Kriechen): Hinsetzen 1,25 s (Pullover-Ecke am Hals, Kerbe im
+    /// Schritt), Sitzen, Hocke (Zacken Hosenanzug), Kriechen Anfang 1,07 s (Sohle Mann Hemd), Kriechen Mitte. Je Outfit ganz und Rumpf
+    /// nah (Huefte bis Brust), rundum, mit allen Messungen der Loch-Pruefung.
+    /// </summary>
+    public static readonly string[] Haltungen = ["GroundSit_Enter@1.25", "GroundSit_Idle_Loop@0%", "Crouch_Idle_Loop@0%", "Crawl_Enter@1.07", "Crawl_Fwd_Loop@50%"];
+
+    /// <summary>Bildhoehe (m) der Rumpf-Aufnahme einer Haltung (um spine_02, Huefte bis Brust).</summary>
+    public const float HaltungRumpf = 0.6f;
+
+    /// <summary>Blicke der Rumpf-Aufnahme: rundum; beim Kriechen im Rock nicht von hinten (die Kamera stuende im Rock).</summary>
+    public static int[] HaltungRumpfBlicke(string kleidung, string haltung) =>
+        RockKleidungen.Contains(kleidung) && haltung.StartsWith("Crawl", StringComparison.Ordinal) ? [0, 90, 270] : Rundum;
+
+    /// <summary>Name einer Haltung im Bildnamen (ohne @, % und Punkt).</summary>
+    public static string HaltungName(string h) => h.Replace("@", "_", StringComparison.Ordinal).Replace("%", "", StringComparison.Ordinal).Replace(".", "", StringComparison.Ordinal);
+
     /// <summary>Blicke rundum (0 = von vorn, 90 = von links der Figur, 180 = von hinten).</summary>
     public static readonly int[] Rundum = [0, 90, 180, 270];
 
@@ -90,6 +108,13 @@ public static class FigurprobePlan
                 {
                     var a = Person(k, kl, frisur: k == "frau" ? "lang" : "kurz");
                     r.Add(new FigurAufnahme(string.Create(CultureInfo.InvariantCulture, $"loch_{k}_{kl}_{tun}_{zeit:0.00}"), "loch", a, tun, zeit, Rundum, "ganz"));
+                }
+                // P12-992: dieselben Messungen in Sitzen, Hocke und Kriechen (ganz und Rumpf nah)
+                foreach (var h in Haltungen)
+                {
+                    var a = Person(k, kl, frisur: k == "frau" ? "lang" : "kurz");
+                    r.Add(new FigurAufnahme($"haltung_{k}_{kl}_{HaltungName(h)}_ganz", "loch", a, $"anim:{h}", 1f, Rundum, "ganz"));
+                    r.Add(new FigurAufnahme($"haltung_{k}_{kl}_{HaltungName(h)}_rumpf", "loch", a, $"anim:{h}", 1f, HaltungRumpfBlicke(kl, h), "nah:spine_02", Groesse: HaltungRumpf));
                 }
             }
         }
