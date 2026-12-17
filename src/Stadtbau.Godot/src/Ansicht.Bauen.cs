@@ -1,6 +1,7 @@
 using System.Diagnostics;
 using System.Globalization;
 using Godot;
+using Lernplattform.Core.Stadtbau;
 using Lernplattform.Core.Spiel.Probe;
 using Lernplattform.GodotSpiel;
 using Stadtbau.Core;
@@ -18,6 +19,14 @@ namespace Stadtbau.GodotWerkzeug;
 /// </summary>
 public partial class Ansicht : IDreiBild
 {
+    /// <summary>
+    /// S 0.83.0 (Weisung P12-1008, Fund der Farb-Probe des Entwurfs): Stuecke aus dem Katalog, die noch nicht ins Spiel eingebaut sind,
+    /// und selbst gebaute Gebaeude zeichnet das Godot-Werkzeug wie die bisherige 3D-Ansicht (dieselben zwei Schritte wie
+    /// <see cref="Ansicht3D.Bauen"/>); vorher zeigte es dafuer nur einen schlichten Block, Farben des Entwurfs waren nicht zu sehen.
+    /// </summary>
+    internal static Func<GrafikBibliothek, GrafikBibliothek> GrafikDazu(StadtFassung stand) =>
+        g => Ansicht3D.MitGebaeuden(Katalog.Aktiv?.MitStuecken(g, stand) ?? g, stand) ?? g;
+
     private readonly AussenAblauf _ablauf = new();
     private DreiAblauf _drei = null!;
     private Zeichenflaeche _zeichen = null!;
@@ -95,7 +104,7 @@ public partial class Ansicht : IDreiBild
         _neubau = Task.Run(() =>
         {
             StadtSzene? szene = null;
-            var d = StadtRechnen.Rechnen(Quelle.Lesen, _ => { }, true, true, fest, jahreszeit, fassung, s => szene = s, alleOrte: true);
+            var d = StadtRechnen.Rechnen(Quelle.Lesen, _ => { }, true, true, fest, jahreszeit, fassung, s => szene = s, alleOrte: true, grafikDazu: GrafikDazu(fassung));
             return (d, szene ?? throw new InvalidOperationException("keine Szene"));
         });
     }

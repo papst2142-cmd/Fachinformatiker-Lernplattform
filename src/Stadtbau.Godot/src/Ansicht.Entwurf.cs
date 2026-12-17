@@ -237,7 +237,7 @@ public partial class Ansicht : IEntwurfBild
         {
             StadtSzene? szene = null;
             var fassung = EntwurfAnsicht3D.Stadt(kopie, ebene, daten);
-            var d = StadtRechnen.Rechnen(Quelle.Lesen, z => { if (z.StartsWith("Stadt gerechnet", StringComparison.Ordinal)) { GD.Print("ENTWURF " + z); } }, true, true, null, Lernplattform.Core.Spiel.Jahreszeit.Sommer, fassung, s => szene = s);
+            var d = StadtRechnen.Rechnen(Quelle.Lesen, z => { if (z.StartsWith("Stadt gerechnet", StringComparison.Ordinal)) { GD.Print("ENTWURF " + z); } }, true, true, null, Lernplattform.Core.Spiel.Jahreszeit.Sommer, fassung, s => szene = s, grafikDazu: GrafikDazu(fassung));
             return (d, szene ?? throw new InvalidOperationException("keine Szene"));
         });
         _entwurfBauStand = stand;

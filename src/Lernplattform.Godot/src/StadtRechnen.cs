@@ -34,9 +34,10 @@ public static class StadtRechnen
     /// gebaute Szene (nur das Werkzeug; das Spiel gibt nichts mit).</remarks>
     /// <remarks>Weisung P12-964 G2: <paramref name="alleOrte"/> = Probestand des Werkzeugs (alle Orte sichtbar, <see cref="StadtbauSpiel.Probestand"/>);
     /// das Spiel ruft ohne (neuer Stand wie bisher).</remarks>
+    /// <remarks>S 0.83.0 (P12-1008): <paramref name="grafikDazu"/> = Stuecke aus dem Katalog und selbst gebaute Gebaeude (nur Werkzeug).</remarks>
     public static Stadtdaten Rechnen(Func<string, byte[]?> lesen, Action<string>? protokoll = null, bool schere = true, bool stellen = true,
         string? fest = Festzeit.Weihnachten, Jahreszeit jahreszeit = Jahreszeit.Winter, StadtFassung? fassung = null, Action<StadtSzene>? szeneFertig = null,
-        bool alleOrte = false)
+        bool alleOrte = false, Func<GrafikBibliothek, GrafikBibliothek>? grafikDazu = null)
     {
         var uhr = System.Diagnostics.Stopwatch.StartNew();
         byte[] Muss(string pfad) => lesen(pfad) ?? throw new FileNotFoundException(pfad);
@@ -55,6 +56,12 @@ public static class StadtRechnen
                 Encoding.UTF8.GetString(Muss("inhalte_csharp/grafik/zuordnung.json")))
             .Mit(GrafikBibliothek.KatalogLaden(Muss("inhalte_csharp/grafik/katalog_verbaut.bin"),
                 Encoding.UTF8.GetString(Muss("inhalte_csharp/grafik/katalog_verbaut.json"))));
+        // S 0.83.0 (Weisung P12-1008, Fund der Farb-Probe): das Werkzeug zeichnet auch noch nicht eingebaute Stuecke aus dem Katalog
+        // und selbst gebaute Gebaeude (wie die bisherige 3D-Ansicht, Ansicht3D.Bauen); das Spiel gibt nichts mit
+        if (grafikDazu is not null)
+        {
+            grafik = grafikDazu(grafik);
+        }
         // Weisung P12-964 G2: mit alleOrte (nur Werkzeug und Bildvergleich --nur-stadt) der Probestand des Werkzeugs, in dem alle Orte
         // zu sehen sind (Lokschuppen, Gewerbehof, Filiale ...); das Spiel rechnet wie bisher mit einem neuen Stand
         Spielablauf ablauf;

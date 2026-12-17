@@ -12,9 +12,9 @@ namespace Stadtbau.GodotWerkzeug;
 /// neue Vorschau (<c>e1_nach_aenderung.png</c>), speichert den Entwurf als Blueprint, geht zurueck zur Stadt, oeffnet den Blueprint
 /// frisch (<c>e2_frisch.png</c>). Beide Bilder muessen gleich sein (0 Bildpunkte), das leere Raster (<c>e0_leer.png</c>) anders.
 /// Gegenprobe <c>--entwurfprobe-ohne-neubau</c>: nach dem Klick baut die Vorschau nicht neu (Bild 1 zeigt das leere Raster, rot).
-/// Mit <c>--entwurfprobe-farbe</c> danach (Weisung P12-1008): Fassade rot, Bild <c>e6_farbe.png</c>, als Blueprint gespeichert und frisch
+/// Mit <c>--entwurfprobe-farbe</c> danach (Weisung P12-1008): Wand neben die Tuer (<c>e6a_wand.png</c>), Fassade rot, Bild <c>e6_farbe.png</c>, als Blueprint gespeichert und frisch
 /// geoeffnet <c>e7_farbe_frisch.png</c>: gleich (0 Bildpunkte), e6 anders als e2; Gegenprobe <c>--entwurfprobe-farbe-ohne-neubau</c>
-/// (Vorschau baut nach der Farbe nicht neu, wie das bisherige Werkzeug): e6 gleich e2, e6 gegen e7 rot.
+/// (Vorschau baut nach der Farbe nicht neu, wie das bisherige Werkzeug): e6 gleich e6a, e6 gegen e7 rot.
 /// Mit <c>--entwurfprobe-leisten</c> danach Bilder mit Leisten fuer Chat (Schatten, Auswahl, Nacht).
 /// </summary>
 public partial class Ansicht
@@ -23,6 +23,7 @@ public partial class Ansicht
 
     private int _ep = -1, _epWarte;
     private string? _epTeil;
+    private bool _epGanz;
 
     private static double EntwurfprobeTakt(double delta) => EntwurfprobeOrdner is null ? delta : 1.0 / 60;
 
@@ -44,7 +45,7 @@ public partial class Ansicht
             _ep = 0;
             _epWarte = 0;
         }
-        var leisten = _ep is >= 6 and < 20;
+        var leisten = _ep is >= 6 and < 19;
         _oberflaeche.Visible = leisten;
         _zeichen.Visible = leisten;
         switch (_ep)
@@ -115,16 +116,17 @@ public partial class Ansicht
                 GD.Print(string.Create(CultureInfo.InvariantCulture, $"ENTWURFPROBE OK Teile {_entwurf!.Entwurf.Teile.Count}, Vorschau {EntwurfMs:0} ms"));
                 if (AlleArgs().Contains("--entwurfprobe-farbe"))
                 {
-                    // P12-1008: die Vorschau uebernimmt eine Farbaenderung (Fassade rot), Bild wie frisch geoeffnet
-                    _farbTeil = Gebaeudefarben.Teile[0];
-                    FarbeWaehlen(Gebaeudefarben.Feste[3].Wert);
-                    if (AlleArgs().Contains("--entwurfprobe-farbe-ohne-neubau"))
+                    // P12-1008: die Vorschau uebernimmt eine Farbaenderung. Die Fassade faerbt nur Wandteile: erst eine Wand neben die Tuer
+                    var wand = EntwurfAblauf.TeileNachGruppen().First(g => g.Name == Texte.EntwurfGruppeWaende).Teile[0].Id;
+                    _entwurf!.TeilSetzen(wand);
+                    var feldTuer = _entwurf.Entwurf.Teile[0];
+                    if (_entwurf.SetzenAn(feldTuer.X + 1, feldTuer.Y) < 0)
                     {
-                        // Gegenprobe: die Vorschau baut nach der Farbaenderung nicht neu (wie das bisherige Werkzeug)
-                        _entwurfBau = null;
-                        _entwurfGebaut = _entwurfStand;
+                        Fehler("keine Wand gesetzt");
+                        return;
                     }
-                    _ep = 20;
+                    _entwurf.TeilSetzen(null);
+                    _ep = 19;
                     _epWarte = 0;
                     return;
                 }
@@ -140,6 +142,27 @@ public partial class Ansicht
                 if (_k!.Bildpunkt(feld, gr.X, gr.Y) is { } s)
                 {
                     _entwurfDrei!.Bewegen(1, s.X, s.Y, true);
+                }
+                Weiter();
+                return;
+            case 19 when EntwurfRuhig && Gewartet(120):
+                if (!_epGanz)
+                {
+                    // dieselbe Kamera wie beim frischen Oeffnen (ganz zeigen)
+                    _entwurfDrei!.GanzZeigen();
+                    _epGanz = true;
+                    _epWarte = 0;
+                    return;
+                }
+                Speichern(ordner, "e6a_wand.png");
+                _farbTeil = Gebaeudefarben.Teile[0];
+                FarbeWaehlen(Gebaeudefarben.Feste[3].Wert);
+                GD.Print("ENTWURFPROBE Farbe gesetzt: " + string.Join(", ", _entwurf!.Entwurf.Farben.Select(f => f.Key + "=" + f.Value)));
+                if (AlleArgs().Contains("--entwurfprobe-farbe-ohne-neubau"))
+                {
+                    // Gegenprobe: die Vorschau baut nach der Farbaenderung nicht neu (wie das bisherige Werkzeug)
+                    _entwurfBau = null;
+                    _entwurfGebaut = _entwurfStand;
                 }
                 Weiter();
                 return;
