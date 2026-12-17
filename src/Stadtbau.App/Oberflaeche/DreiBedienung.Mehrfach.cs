@@ -1,8 +1,6 @@
-using System.Diagnostics;
 using System.Globalization;
 using System.Numerics;
 using Avalonia;
-using Avalonia.Input;
 using Avalonia.Media;
 using Lernplattform.Core.Daten;
 using Lernplattform.Core.Spiel.Probe;
@@ -13,213 +11,18 @@ using Texte = Stadtbau.Core.Texte;
 namespace Stadtbau.Oberflaeche;
 
 /// <summary>
-/// Welle W-B S 0.30.0 (Weisung P12-136): Mehrfachauswahl und Reihe in der 3D-Ansicht, gleiche Schritte wie die Draufsicht
-/// (<see cref="KartenFlaeche"/>). Maus: Umschalt+Klick nimmt dazu oder heraus, Umschalt+Ziehen ueber freie Flaeche zieht
-/// einen Rahmen im Bild (gewaehlt wird, dessen Mitte im Rahmen liegt), Ziehen an einem gewaehlten Stueck schiebt die
-/// ganze Gruppe (Schatten gruen/rot wie beim einzelnen Stueck). Finger: mit „Mehrere wählen“ dasselbe mit einem Finger,
-/// zwei Finger bewegen die Kamera wie immer. Reihe: Tipp Anfang, Tipp Ende oder ein Finger zieht in einem Zug.
+/// Welle W-B S 0.30.0 (Weisung P12-136): Mehrfachauswahl und Reihe in der 3D-Ansicht zeichnen. Die Auswertung (Umschalt+Klick,
+/// Rahmen, Gruppe ziehen, Reihe) steht seit S 0.83.0 in <see cref="DreiAblauf"/> (Stadtbau.Core).
 /// </summary>
 public sealed partial class DreiBedienung
 {
-    private sealed record MehrDruck(AussenStelle? Stueck, bool Umschalten, Point Start, Vector2? Boden);
-
-    private MehrDruck? _mehr;
-    private Point? _mehrRahmenEnde;
-    private bool _gruppeZiehen;
-    private bool _reiheAnfangHier;
-
     /// <summary>Rahmen beim letzten Zeichnen in Bildpunkten (Start-Test).</summary>
     public Rect RahmenBild { get; private set; }
 
-    /// <summary>Druck mit mehreren Stuecken? (Umschalt mit der Maus, „Mehrere wählen“, ein Stueck der Gruppe)</summary>
-    private bool MehrDrucken(PointerPressedEventArgs e, AussenStelle? s, Point p)
-    {
-        var umschalt = e.KeyModifiers.HasFlag(KeyModifiers.Shift) && e.Pointer.Type == PointerType.Mouse;
-        var inGruppe = s is not null && _karte.GruppeAktiv && _karte.Gruppe.Contains(AussenBearbeitung.Ganz(s));
-        if (!_karte.MehrereWaehlen && !umschalt && !inGruppe)
-        {
-            _mehr = null;
-            return false;
-        }
-        _mehr = new MehrDruck(s, _karte.MehrereWaehlen || umschalt, p, BodenAn(p));
-        _mehrRahmenEnde = null;
-        return true;
-    }
-
-    private (double X, double Y)? BildVon(double x, double y) =>
-        Kamera is { } k && k.Bildpunkt(new Vector3((float)x, Bauen3D.SchattenHoehe, (float)y), (float)Bounds.Width, (float)Bounds.Height) is { } b
-            ? (b.X, b.Y) : null;
-
-    /// <summary>Fingerauswertung eines Drucks mit mehreren Stuecken (true = verarbeitet).</summary>
-    private bool MehrAnwenden(Fingergeste.Schritt s)
-    {
-        if (_mehr is not { } md)
-        {
-            return false;
-        }
-        switch (s.Art)
-        {
-            case Fingergeste.Art.Tippen:
-                _mehr = null;
-                if (md.Stueck is { } st)
-                {
-                    if (md.Umschalten)
-                    {
-                        _karte.UmschaltenMitMeldung(st);
-                    }
-                    else
-                    {
-                        _karte.WaehlenMitMeldung(st);
-                    }
-                }
-                else if (md.Umschalten && md.Boden is { } boden)
-                {
-                    // S 0.51.0: Umschalt+Klick auf gemalten Boden nimmt den ganzen Bereich dazu oder heraus
-                    _karte.BereichUmschalten(boden.X, boden.Y);
-                }
-                return true;
-            case Fingergeste.Art.StueckZiehen when md.Stueck is { } zst:
-            {
-                if (Projekt is not { NurLesen: false } proj || md.Boden is not { } a || BodenAn(new Point(s.X, s.Y)) is not { } b)
-                {
-                    return true;
-                }
-                if (!_gruppeZiehen && !_karte.Gewaehlt.Contains(AussenBearbeitung.Ganz(zst)))
-                {
-                    _karte.GruppeSetzen(AussenBearbeitung.Umschalten(_karte.Gewaehlt, zst));
-                }
-                _gruppeZiehen = true;
-                GruppeVorschau(proj, b.X - a.X, b.Y - a.Y);
-                return true;
-            }
-            case Fingergeste.Art.StueckZiehen:
-                _mehrRahmenEnde = new Point(s.X, s.Y);
-                InvalidateVisual();
-                return true;
-            case Fingergeste.Art.StueckFertig when _gruppeZiehen:
-            {
-                _mehr = null;
-                _gruppeZiehen = false;
-                _ziehen = false;
-                var (dx, dy) = _ziehDelta;
-                SchattenWeg();
-                _karte.GruppeVerschieben(dx, dy);
-                return true;
-            }
-            case Fingergeste.Art.StueckFertig:
-                _mehr = null;
-                if (_mehrRahmenEnde is { } ende && Projekt is { } p)
-                {
-                    var drin = AussenBearbeitung.ImBildRahmen(p.AussenStand, BildVon, md.Start.X, md.Start.Y, ende.X, ende.Y);
-                    _karte.RahmenWaehlen(drin, md.Umschalten);
-                }
-                _mehrRahmenEnde = null;
-                InvalidateVisual();
-                return true;
-            case Fingergeste.Art.StueckAbbrechen:
-                _mehr = null;
-                _mehrRahmenEnde = null;
-                if (_gruppeZiehen)
-                {
-                    _gruppeZiehen = false;
-                    _ziehen = false;
-                    SchattenWeg();
-                }
-                InvalidateVisual();
-                return true;
-            default:
-                return false;
-        }
-    }
-
-    /// <summary>Schatten der verschobenen Gruppe (gleich dem Schritt, ohne Einrasten), Pruefung im Hintergrund.</summary>
-    private void GruppeVorschau(Projekt proj, double dx, double dy)
-    {
-        _ziehen = true;
-        _ziehDelta = (dx, dy);
-        var schluessel = Runden(dx, dy);
-        if (_schluessel == schluessel && _vorschau is not null)
-        {
-            return;
-        }
-        _schluessel = schluessel;
-        var uhr = Stopwatch.StartNew();
-        _vorschau = Bauen3D.GruppeVerschieben(proj.AussenStand, _karte.Gewaehlt, dx, dy, _karte.Raster);
-        SchattenMs = uhr.Elapsed.TotalMilliseconds;
-        PruefungAnstossen();
-    }
-
-    // ---- Reihe --------------------------------------------------------------------------------------
-
-    private bool Reiht => _karte.ReiheAktiv && !FigurLaufen && Projekt is { NurLesen: false };
-
-    /// <summary>Tippen und Ziehen beim Setzen einer Reihe (true = verarbeitet).</summary>
-    private bool ReiheAnwenden(Fingergeste.Schritt s)
-    {
-        var b = BodenAn(new Point(s.X, s.Y));
-        switch (s.Art)
-        {
-            case Fingergeste.Art.Tippen when b is { } t:
-                ReiheTippen(t);
-                return true;
-            case Fingergeste.Art.StueckZiehen:
-                if (_karte.ReiheAnfang is null && BodenAn(new Point(s.X - s.Dx, s.Y - s.Dy)) is { } start)
-                {
-                    _karte.ReiheAnfangSetzen(start.X, start.Y);
-                    _reiheAnfangHier = true;
-                }
-                if (b is { } z)
-                {
-                    _karte.ReiheZielSetzen(z.X, z.Y);
-                }
-                return true;
-            case Fingergeste.Art.StueckFertig when b is { } f:
-                _karte.ReiheBis(f.X, f.Y);
-                return true;
-            case Fingergeste.Art.StueckAbbrechen:
-                if (_reiheAnfangHier)
-                {
-                    _karte.ReiheAbbrechen();
-                }
-                return true;
-            default:
-                return false;
-        }
-    }
-
-    /// <summary>Erster Tipp = Anfang, zweiter = Reihe setzen (auch fuer den Start-Test).</summary>
-    internal void ReiheTippen(Vector2 b)
-    {
-        if (_karte.ReiheAnfang is null)
-        {
-            _karte.ReiheAnfangSetzen(b.X, b.Y);
-        }
-        else
-        {
-            _karte.ReiheBis(b.X, b.Y);
-        }
-    }
-
-    /// <summary>Start-Test: Tipp der Reihe an einem Bildpunkt.</summary>
-    internal void ReiheTippenFuerTests(Point p)
-    {
-        if (BodenAn(p) is { } b)
-        {
-            ReiheTippen(b);
-        }
-    }
-
-    /// <summary>Start-Test: Maus schwebt beim Setzen einer Reihe (Vorschau bis hier).</summary>
-    internal void ReiheSchwebenFuerTests(Point p)
-    {
-        if (BodenAn(p) is { } b)
-        {
-            _karte.ReiheZielSetzen(b.X, b.Y);
-        }
-    }
-
     /// <summary>Rahmen der Vorschau einer Reihe beim letzten Zeichnen (Start-Test).</summary>
     public Rect ReiheRahmen { get; private set; }
+
+    private (double X, double Y)? BildVon(double x, double y) => Ablauf.Bildpunkt(x, y) is { } b ? (b.X, b.Y) : null;
 
     // ---- Zeichnen -----------------------------------------------------------------------------------
 
@@ -227,7 +30,7 @@ public sealed partial class DreiBedienung
     {
         RahmenBild = default;
         var akzent = new SolidColorBrush(Color.Parse(Lernplattform.Design.FarbenAnwenden.Aktuell.Farben["accent"]));
-        if (_karte.GruppeAktiv && !_ziehen)
+        if (_karte.GruppeAktiv && !Ablauf.ZiehtStueck)
         {
             var stift = new Pen(akzent, 3);
             var huelle = default(Rect?);
@@ -251,9 +54,9 @@ public sealed partial class DreiBedienung
                 Anzeigen.Zeichnen(ctx, ft, Texte.GruppeGewaehlt(_karte.Gruppe.Count), ort, new Size(5, 2), akzent, null, 4, Verdeckt, Bounds.Size, _anzeigen);
             }
         }
-        if (_mehr is { Stueck: null } md && _mehrRahmenEnde is { } ende)
+        if (Ablauf.MehrRahmen is { } mr)
         {
-            var r = new Rect(md.Start, ende).Normalize();
+            var r = new Rect(new Point(mr.Start.X, mr.Start.Y), new Point(mr.Ende.X, mr.Ende.Y)).Normalize();
             ctx.DrawRectangle(new SolidColorBrush(akzent.Color, 0.12), new Pen(akzent, 2, new DashStyle([6, 4], 0)), r);
             RahmenBild = r;
         }
@@ -279,17 +82,11 @@ public sealed partial class DreiBedienung
             return;
         }
         var rahmen = default(Rect?);
-        foreach (var st in plan.Stuecke)
+        foreach (var (vieleck, frei) in Ablauf.ReiheStuecke())
         {
-            var (hw, ht) = _karte.SetzenArt == AussenArt.Baum ? (AussenBearbeitung.ReiheBaumRadius, AussenBearbeitung.ReiheBaumRadius) : (st.W / 2, st.T / 2);
-            Vector2[] vieleck =
-            [
-                new((float)(st.X - hw), (float)(st.Y - ht)), new((float)(st.X + hw), (float)(st.Y - ht)),
-                new((float)(st.X + hw), (float)(st.Y + ht)), new((float)(st.X - hw), (float)(st.Y + ht)),
-            ];
             if (Geometrie(k, vieleck) is { } g)
             {
-                ctx.DrawGeometry(st.Frei ? Gruen : Rot, RandDunkel, g);
+                ctx.DrawGeometry(frei ? Gruen : Rot, RandDunkel, g);
                 rahmen = rahmen is { } r ? r.Union(g.Bounds) : g.Bounds;
             }
         }
