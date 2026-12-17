@@ -22,6 +22,20 @@ public static class FigurBund
     /// <summary>So weit (m) bleibt das gefuellte Oberteil innen vor dem Guertel (Mindestabstand Schicht 0).</summary>
     public static readonly float Abstand = Wert("B2BUNDAB", 0.003f);
 
+    /// <summary>Rock 6: Abstand (m) an der Oberkante des Guertels beim Kleid (unten <see cref="Abstand"/>, dazwischen nach der Hoehe im
+    /// Guertel). Mit 3 mm oben stach das Kleid in Bewegung an der Oberkante 0-1 Bildpunkt ueber den Guertel (feine rote Zacken, Stand 5:
+    /// 790 Bildpunkte in 79 Rundum-Bildern, v7 5). Mit 4,5 mm: 0; mit 6 mm auch 0, aber mehr Einblick am Bund (Huefte 1946 -> 2706,
+    /// 4,5 mm: 2264). Bei Bluse+Rock war die Oberkante schon sauber (0), dort machte der groessere Abstand den Einblick schlechter
+    /// (20171 -> 22319), darum gilt er nur fuer das Kleid. B2BUNDABOBEN fuer Vergleiche.</summary>
+    public static readonly float AbstandOben = Wert("B2BUNDABOBEN", 0.0045f);
+
+    /// <summary>Abstand oben fuer ein Outfit: <see cref="AbstandOben"/> beim Kleid, sonst <see cref="Abstand"/>.</summary>
+    private static float AbstandObenFuer(IList<MeshInstance3D> outfit) => IstKleid(outfit) ? AbstandOben : Abstand;
+
+    private static float AbstandBei(float hoch, float oben) => Mathf.Lerp(Abstand, oben, Math.Clamp(hoch, 0f, 1f));
+
+    private static bool IstKleid(IList<MeshInstance3D> outfit) => outfit.Any(x => x.Name.ToString().Contains("Kleid_Oberteil", StringComparison.Ordinal));
+
     /// <summary>Ab diesem Anteil der Guertelhoehe (0 = Unterkante, 1 = Oberkante) wird gefuellt; 0 = ganzer Guertel (Probe Rock 4).</summary>
     public static readonly float Von = Wert("B2BUNDVON", 0f);
 
@@ -35,6 +49,12 @@ public static class FigurBund
     /// durch (Teilbau Bluse+Rock mit geradem Bund, helle Bildpunkte gegen ohne: Hocke 15035 -> 6126, Kriechen 10631 -> 2287; v7 4382
     /// und 2234). Die Rampe ueber dem Guertel bleibt im Stoff des Oberteils. B2BUNDDUNKEL=aus nur fuer Vergleiche.</summary>
     public static readonly bool Dunkel = System.Environment.GetEnvironmentVariable("B2BUNDDUNKEL") != "aus";
+
+    /// <summary>Rock 6: Oberteil auch unter der Unterkante des Guertels (im Rock gesteckt) im Guertel-Stoff, nicht nur im Guertel. Sonst
+    /// blieben die Dreiecke an der Unterkante weiss und blitzten in Sitzen und Kriechen durch den offenen Bund (Bluse+Rock, helle
+    /// Bildpunkte am Bund Rundum: Sitzen 4192 -> 3749 (v7 3934), Kriechen 3375 -> 2252 (v7 2234)). Form und Bewegung bleiben gleich
+    /// (alle anderen Pruefwerte bytegleich). B2BUNDDUNKELUNTEN=aus fuer Vergleiche.</summary>
+    public static readonly bool DunkelUnten = System.Environment.GetEnvironmentVariable("B2BUNDDUNKELUNTEN") != "aus";
 
     /// <summary>Rock 4 (Nico 17.12.2026 17:56 MEZ "Die Kuhle kann auf jeden Fall weg"): hinten kippte der Bund oben bis 5 cm nach innen
     /// (in Ruhe unten 13,9 cm, oben 8,8 cm von der Mitte; das Ausgangsmodell folgte dem Hohlkreuz). Dort blitzte die gefuellte Bluse in
@@ -66,6 +86,7 @@ public static class FigurBund
     /// <summary>Bund auf das Oberteil ziehen (siehe <see cref="Enger"/>). Rueckgabe: groesste Bewegung nach innen (m).</summary>
     public static float Engerstellen(IList<MeshInstance3D> outfit)
     {
+        var abOben = AbstandObenFuer(outfit);
         var rocke = outfit.Where(x => (FigurRock.IstRock(x.Name.ToString()) || IstFutter(x.Name.ToString())) && x.Mesh is ArrayMesh).ToList();
         var alle = new List<Vector3>();
         foreach (var x in rocke.Where(x => FigurRock.IstRock(x.Name.ToString())))
@@ -149,7 +170,7 @@ public static class FigurBund
         for (var b = 0; b < N; b++)
         {
             su0[b] = Math.Clamp(obU[b] + Abstand - ru[b], -0.06f, 0.01f);
-            so0[b] = Math.Clamp(obO[b] + Abstand - ro[b], -0.06f, 0.01f);
+            so0[b] = Math.Clamp(obO[b] + abOben - ro[b], -0.06f, 0.01f);
         }
         // geglaettet nur nach der vorsichtigen Seite: je Abschnitt die kleinste Bewegung nach innen der 5 Nachbarn (Mittelwert zog den
         // Guertel in Abschnitten mit wenig Platz zu weit hinein)
@@ -181,7 +202,8 @@ public static class FigurBund
                     var r = R(v[j]);
                     if (r < 1e-4f || MathF.Abs(sh) < 1e-5f) { continue; }
                     var rn = r + sh;
-                    if (sh < 0f && Innen(b, v[j].Y) is var inn && inn > float.MinValue) { rn = MathF.Max(rn, MathF.Min(r, inn + Abstand)); }
+                    var abH = AbstandBei((v[j].Y - y0[b]) / MathF.Max(1e-4f, y1[b] - y0[b]), abOben);
+                    if (sh < 0f && Innen(b, v[j].Y) is var inn && inn > float.MinValue) { rn = MathF.Max(rn, MathF.Min(r, inn + abH)); }
                     max = MathF.Max(max, r - rn);
                     v[j] = new Vector3(cx + ((v[j].X - cx) / r * rn), v[j].Y, cz + ((v[j].Z - cz) / r * rn));
                 }
@@ -421,6 +443,7 @@ public static class FigurBund
     {
         GeradeMax = 0f;
         EngerMax = 0f;
+        var abOben = AbstandObenFuer(outfit);
         if (Enger) { EngerMax = Engerstellen(outfit); }
         else if (Gerade) { GeradeMax = Geradestellen(outfit); }
         var guertel = new List<Vector3>();
@@ -522,6 +545,17 @@ public static class FigurBund
                 var we = (float[])((float[])arr[(int)Mesh.ArrayType.Weights]).Clone();
                 var st = bo.Length / v.Length;
                 var voll = new bool[v.Length];
+                // Rock 6: auch alles unter dem Guertel (in den Rock gesteckt) traegt den Guertel-Stoff, sonst blieben die Dreiecke an der
+                // Unterkante weiss und blitzten in Hocke, Kriechen und Sitzen durch den offenen Bund
+                if (DunkelUnten)
+                {
+                    for (var j = 0; j < v.Length; j++)
+                    {
+                        var b = Abschnitt(v[j]);
+                        voll[j] = y1[b] != float.MinValue && rOben[b] != float.MaxValue && v[j].Y < y0[b] - 0.005f
+                            && new Vector2(v[j].X - cx, v[j].Z - cz).Length() < rOben[b] + 0.03f;
+                    }
+                }
                 for (var j = 0; j < v.Length; j++)
                 {
                     var b = Abschnitt(v[j]);
@@ -531,7 +565,7 @@ public static class FigurBund
                     var hoch = Math.Clamp((v[j].Y - y0[b]) / MathF.Max(1e-4f, y1[b] - y0[b]), 0f, 1f);
                     if (Von > 0f && (v[j].Y - y0[b]) / MathF.Max(1e-4f, y1[b] - y0[b]) < Von) { continue; }
                     var innen = rUnten[b] == float.MaxValue ? rOben[b] : Mathf.Lerp(rUnten[b], rOben[b], hoch);
-                    var ziel = innen - Abstand;
+                    var ziel = innen - AbstandBei(hoch, abOben);
                     if (r < 1e-4f) { continue; }
                     var s = v[j].Y <= y1[b] ? 1f : Mathf.SmoothStep(0f, 1f, 1f - ((v[j].Y - y1[b]) / Rampe));
                     // Ecken, die schon am Guertel liegen (seit dem engeren Guertel die meisten), bleiben, wo sie sind, bekommen aber ebenso
