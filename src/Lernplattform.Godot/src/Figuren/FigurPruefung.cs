@@ -194,6 +194,9 @@ public static class FigurPruefung
         // A 1.65.0 (Weisung P12-939 Punkt 3, Nico-Fund 15.12.): Gesaess bleibt in allen Bewegungen (Huefte von der Seite nicht flach),
         // alle Kleidungen (Zeilen "gesaess" des Bauberichts), Gegenprobe Gewichte der Quelle
         sb.Append(",\n\"huefte\":[\n").Append(Abschnitt("huefte", () => FigurHueftePruefung.Bericht(rot))).Append(']');
+        // A 1.68.0 Teil 17 (Nico 22:25 MEZ, Blick unter den Blazer beim Liegen): unter dem Saum jedes Oberteils hoechstens 20 cm frei
+        // (Futter-Deckel), alle Kleidungen (Zeilen "blick-saum" des Bauberichts), Gegenprobe ohne Deckel beim Hosenanzug rot
+        sb.Append(",\n\"blicksaum\":[\n").Append(Abschnitt("blicksaum", () => FigurBlickSaumPruefung.Bericht(rot))).Append(']');
         // A 1.65.0 Teil 10 (Weisung P12-956 T1-T4): kein Schritt-Lappen (Hose kreuzt die Mitte nicht tief unter dem Koerper-Schritt), alle
         // Kleidungen (Zeilen "schritt" des Bauberichts) und Bewegungen, Gegenprobe Netze der Quelle
         // A 1.65.0 Teil 10 (Nico 16.12. 17:33 MEZ Anhalten aus dem Rennen, Fund Schuhe beim Sitzen/Hocken): Uebergaenge mit der echten Spielfigur

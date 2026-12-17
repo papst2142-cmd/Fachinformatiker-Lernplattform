@@ -410,6 +410,10 @@ public sealed class FigurBau
             haut = ArmBewegt(s, sk, haut, koerper.Skin, outfit, kleidung);
             // A 1.65.0 (P12-941 Punkt 3, Probe c, nur Schalter B2VAERMELZU=an): Abschluss im langen Aermel, nach allen Aenderungen am Aermel
             if (FigurAermelZu.RingAn && FigurAermelZu.Bauen(sk, outfit, haut, koerper.Skin, kleidung, Melde) is { } ring) { outfit.Add(ring); }
+            // A 1.68.0 Teil 17 (Nico 22:25, Blick unter den Blazer beim Liegen): Futter-Deckel im Oberteil und Pruefung "blick-saum"
+            // (Zeile liest FigurBlickSaumPruefung; Gegenprobe = ohne Deckel)
+            if (FigurFutterDeckel.Bauen(sk, outfit, kleidung, Melde) is { } deckel) { outfit.Add(deckel); }
+            Melde("  " + FigurFutterDeckel.Zeile(k, kleidung, FigurFutterDeckel.Pruefen(sk, outfit, haut, koerper.Skin, true), FigurFutterDeckel.Pruefen(sk, outfit, haut, koerper.Skin, false)));
             {
                 // Pruefung Gesaess (FigurGesaess.Pruefen, Zeile "gesaess" liest FigurHueftePruefung); Gegenprobe: Gewichte der Quelle (je Koerper
                 // muss mindestens eine Kleidung in der Gegenprobe rot sein, das prueft FigurHueftePruefung)

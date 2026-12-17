@@ -34,7 +34,7 @@ public static class FigurAermelZu
     /// <summary>Ecken je Rand.</summary>
     public const int Teile = 24;
 
-    public static bool IstRing(string name) => name.Contains(Endung, StringComparison.Ordinal);
+    public static bool IstRing(string name) => name.Contains(Endung, StringComparison.Ordinal) || FigurFutterDeckel.IstDeckel(name);
 
     /// <summary>Weisung P12-941/946: Ring c nur als Schalter B2VAERMELZU=an (nicht gewaehlt).</summary>
     public static readonly bool RingAn = System.Environment.GetEnvironmentVariable("B2VAERMELZU") == "an";
