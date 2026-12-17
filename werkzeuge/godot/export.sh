@@ -29,9 +29,11 @@ SHA_WIN=87e265d354f3f71971a90eab70bcb18bcaf1698686c403051c57e30d6a8478cb670e2534
 SHA_MAC=8c4c1c83a7a3e1cfc845e0fd4b4cdefd6f1cc662f63378c22a551b50f31965f2a633b7bf7c84ab530847e0fddb5dadc1128e04e87918618dd76c75d66eb67bb9
 MAC=0
 case "$(uname -s)" in MINGW*|MSYS*|CYGWIN*) WIN=1 ;; Darwin) WIN=0; MAC=1 ;; *) WIN=0 ;; esac
-# macOS hat kein sha512sum und kein timeout (Bordmittel: shasum; ohne timeout laeuft der Befehl ohne Grenze)
+# macOS hat kein sha512sum und kein timeout (Bordmittel: shasum). Weisung L-80 (G1, SL 592/597): bis A 1.66.0 lief der Befehl
+# am Mac darum ohne Grenze (Godot-Import hing in godot_spiel 56/60/70/71/72 bis zur Jobgrenze); jetzt ueberall der Wachhund
+# (Rueckgabe 124, Prozessbaum und Faden-Stapel ins Protokoll, ganzer Prozessbaum beendet)
 sha512() { if command -v sha512sum >/dev/null; then sha512sum -c -; else shasum -a 512 -c -; fi; }
-grenze() { local s=$1; shift; if command -v timeout >/dev/null; then timeout "$s" "$@"; else "$@"; fi; }
+grenze() { bash "$WURZEL/werkzeuge/ci/wachhund.sh" grenze "$@"; }
 LAGER=${GODOT_LAGER:-$HOME/godot_lager}
 mkdir -p "$LAGER" "$ZIEL"
 # Godot ist auf Windows ein natives Programm: Pfade als Windows-Pfade uebergeben
@@ -54,7 +56,7 @@ if [ -z "${GODOT:-}" ]; then
   if [ "$WIN" = 1 ]; then
     z="Godot_v${V}-stable_mono_win64.zip"
     if [ ! -d "$LAGER/win" ]; then
-      curl -sSfL -o "$LAGER/$z" "$U/$z"
+      bash "$WURZEL/werkzeuge/godot/laden.sh" "$LAGER/$z" "$U/$z"
       echo "$SHA_WIN  $LAGER/$z" | sha512
       auspacken "$LAGER/$z" "$LAGER/win"; rm "$LAGER/$z"
     fi
@@ -62,7 +64,7 @@ if [ -z "${GODOT:-}" ]; then
   elif [ "$MAC" = 1 ]; then
     z="Godot_v${V}-stable_mono_macos.universal.zip"
     if [ ! -d "$LAGER/mac" ]; then
-      curl -sSfL -o "$LAGER/$z" "$U/$z"
+      bash "$WURZEL/werkzeuge/godot/laden.sh" "$LAGER/$z" "$U/$z"
       echo "$SHA_MAC  $LAGER/$z" | sha512
       auspacken "$LAGER/$z" "$LAGER/mac"; rm "$LAGER/$z"
     fi
@@ -84,7 +86,7 @@ esac
 fehlt=0
 for n in "${noetig[@]}"; do [ -f "$VORLAGEN_ORT/${n#templates/}" ] || fehlt=1; done
 if [ "$fehlt" = 1 ]; then
-  curl -sSfL -o "$LAGER/$VORLAGEN" "$U/$VORLAGEN"
+  bash "$WURZEL/werkzeuge/godot/laden.sh" "$LAGER/$VORLAGEN" "$U/$VORLAGEN"
   echo "$SHA_VORLAGEN  $LAGER/$VORLAGEN" | sha512
   rm -rf "$LAGER/vorlagen"; auspacken "$LAGER/$VORLAGEN" "$LAGER/vorlagen" "${noetig[@]}"; rm "$LAGER/$VORLAGEN"
   mkdir -p "$VORLAGEN_ORT"; cp "$LAGER"/vorlagen/templates/* "$VORLAGEN_ORT/"
@@ -94,7 +96,9 @@ echo "Godot: $GODOT; Vorlagen: $(ls "$VORLAGEN_ORT" | tr '\n' ' ')"
 s=$SECONDS
 dotnet run --project "$WURZEL/werkzeuge/godot/erzeuger" -c Release -- "$WURZEL" "$WURZEL/src/$PROJEKT/daten"
 cd "$WURZEL/src/$PROJEKT"
-grenze 1800 "$GODOT" --headless --import 2>&1 | grep -E "ERROR|SHADER" | grep -v "EditorSettings not" || true
+# Weisung L-80: Import-Grenze 600 s (vorher 1800, am Mac ohne Wirkung; normal 1-4 Minuten); ein Haenger ist rot mit Stapeln
+{ grenze 600 "$GODOT" --headless --import 2>&1; echo "$?" > "$LAGER/import_rc"; } | grep -aE "ERROR|SHADER|^FEHLER|^Wachhund" | grep -av "EditorSettings not" || true
+if [ "$(cat "$LAGER/import_rc")" = 124 ]; then echo "FEHLER: Godot-Import nach 600 s nicht fertig (Haenger, SL 592)"; exit 1; fi
 dotnet build -c Debug 2>&1 | grep -E " error |Build succeeded" | sort -u
 echo "Erzeuger und Import: $((SECONDS - s)) s"
 

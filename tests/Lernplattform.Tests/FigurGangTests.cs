@@ -73,7 +73,7 @@ public class FigurGangTests
         var m = new FigurWahl.SchluesselMerker();
         var s1 = m.Schluessel(aus);
         Assert.Equal(FigurWahl.Schluessel(aus), s1);
-        var vorher = GC.GetAllocatedBytesForCurrentThread();
+        var vorher = SpeicherZaehler.Start();
         for (var i = 0; i < 1000; i++) { Assert.Same(s1, m.Schluessel(aus)); }
         Assert.True(GC.GetAllocatedBytesForCurrentThread() - vorher < 1000, "Speicher je Aufruf");
         Assert.Equal(1, m.Gerechnet);

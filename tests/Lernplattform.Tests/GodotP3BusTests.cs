@@ -165,7 +165,7 @@ public sealed class GodotP3BusTests
             takt.Weiter(Dt, 30f, 30f, true);
             ansicht.Rechnen(takt.Verkehr, spiel);
         }
-        var vor = GC.GetAllocatedBytesForCurrentThread();
+        var vor = SpeicherZaehler.Start();
         for (var i = 0; i < 6000; i++)
         {
             ansicht.Rechnen(takt.Verkehr, spiel);

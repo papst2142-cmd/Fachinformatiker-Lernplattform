@@ -213,7 +213,9 @@ public partial class Haupt
                 var grund = Waechter.Grund(w.HaengenderWeg);
                 try
                 {
-                    if (!File.Exists(datei))
+                    // L-80 G8: eine waechter.txt eines frueheren Haengers (anderer Weg) nie stehen lassen, sonst traegt der
+                    // naechste Start den falschen Grund ein; gleicher Grund (App-Waechter war schneller) bleibt unberuehrt
+                    if (Austausch.Lesen(datei)?.Trim() != grund)
                     {
                         Austausch.Schreiben(datei, grund);
                     }

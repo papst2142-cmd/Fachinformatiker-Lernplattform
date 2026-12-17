@@ -346,6 +346,7 @@ public static partial class AutoMessung
             Zeitplan("LeisteUebersichtAsync");
             funde += await LeisteUebersichtAsync(ansicht);     // Welle A 0.81.0: Uebersicht im Handy, Leiste schlank (Sammelliste 350)
             funde += MessSchriftPruefen();   // Weisung L-66 Punkt 3: Knopfbreite im Spiel mit Fensterschrift (Sammelliste 594)
+            funde += SystemOderFensterPruefen();   // Weisung L-80 G5: Anordnen-Texte ohne Absturz bei fehlender Systemschrift (SL 540)
             Zeitplan("Startbild478Async");
             funde += await Startbild478Async(ansicht);         // Patch A 1.22.1: vor der Spielstand-Auswahl nichts vom alten Menue (Sammelliste 478)
             Zeitplan("PaketStaedteAsync");

@@ -291,7 +291,7 @@ public sealed class GodotP3VerkehrTests
             fest.LagenSetzen(i % 2 == 0);
             _ = VerkehrAnsicht.AmpelAn(i % Ampeln.Gruppen, takt.Verkehr);
         }
-        var vor = GC.GetAllocatedBytesForCurrentThread();
+        var vor = SpeicherZaehler.Start();
         for (var i = 0; i < 6000; i++)
         {
             autos.LagenSetzen(i % 2 == 0);

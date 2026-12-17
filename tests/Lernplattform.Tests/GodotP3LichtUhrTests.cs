@@ -49,7 +49,7 @@ public sealed class GodotP3LichtUhrTests
         Assert.Equal(licht.Ziel, licht.Takt(10 + Tageslicht.Ueberblenden.TotalSeconds));
 
         // je Bild keine neuen Objekte
-        var vorher = GC.GetAllocatedBytesForCurrentThread();
+        var vorher = SpeicherZaehler.Start();
         for (var i = 0; i < 6000; i++)
         {
             licht.Takt(20 + (i / 60.0));
