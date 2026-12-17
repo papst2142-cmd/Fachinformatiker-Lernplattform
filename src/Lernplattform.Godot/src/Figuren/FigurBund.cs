@@ -104,6 +104,144 @@ public static class FigurBund
         return max;
     }
 
+    /// <summary>Rock 5: Dreiecke des Oberteils, die ueber die Oberkante des Guertels reichen, werden dort geschnitten (neue Ecken auf der
+    /// Oberkante, Schnitt je Kante, darum ohne Risse). Grund: die Dreiecke von Bluse und Kleid sind bis 3,2 cm hoch, der Guertel nur
+    /// 2,4-3,5 cm; fast jedes Dreieck im Bund ragte ueber die Oberkante und war darum nur halb gefuellt und halb mit dem Guertel
+    /// verbunden (Bluse: 26 von 154 Dreiecken im Bund ganz darunter). In Bewegung stachen diese Dreiecke durch den Bund (Bluse blitzt
+    /// weiss, Kleid feine rote Striche). Nach dem Schnitt liegt alles unter der Oberkante ganz am Guertel, laeuft ganz mit ihm und
+    /// traegt seinen Stoff. Einige hundert Dreiecke mehr. B2BUNDSCHNITT=aus nur fuer Vergleiche.</summary>
+    public static readonly bool Schnitt = System.Environment.GetEnvironmentVariable("B2BUNDSCHNITT") != "aus";
+
+    /// <summary>Neue Dreiecke durch <see cref="Schnitt"/> beim letzten <see cref="Fuellen"/>, fuer die Bau-Meldung.</summary>
+    public static int SchnittDreiecke;
+
+    /// <summary>Schneidet die Dreiecke einer Flaeche auf der Hoehe <paramref name="hoehe"/> (je Lage), nur Kanten, deren beide Ecken
+    /// <paramref name="nahe"/> sind. Jede Kante wird genau einmal geschnitten (alle Dreiecke an ihr teilen die neue Ecke). Alle Daten der
+    /// Ecke werden zwischen den beiden Enden geteilt (Gewichte: die staerksten Knochen beider Enden). Rueckgabe: neue Dreiecke.</summary>
+    private static int Schneiden(Godot.Collections.Array arr, int st, Func<Vector3, float> hoehe, Func<Vector3, bool> nahe)
+    {
+        if (arr[(int)Mesh.ArrayType.Index].VariantType == Variant.Type.Nil) { return 0; }
+        for (var c = (int)Mesh.ArrayType.Custom0; c <= (int)Mesh.ArrayType.Custom3; c++) { if (arr[c].VariantType != Variant.Type.Nil) { return 0; } }
+        var ix = (int[])arr[(int)Mesh.ArrayType.Index];
+        var v = arr[(int)Mesh.ArrayType.Vertex].AsVector3Array();
+        var nv0 = v.Length;
+        var neu = new List<(int A, int B, float T)>();
+        var kante = new Dictionary<(int, int), int>();
+        int Punkt(int a, int b)
+        {
+            var key = a < b ? (a, b) : (b, a);
+            if (kante.TryGetValue(key, out var k)) { return k; }
+            var pa = v[key.Item1];
+            var pb = v[key.Item2];
+            float F(float t) { var q = pa.Lerp(pb, t); return q.Y - hoehe(q); }
+            k = -1;
+            var fa = F(0f);
+            if (nahe(pa) && nahe(pb) && (fa < 0f) != (F(1f) < 0f))
+            {
+                // Schnittpunkt mit der (stetigen) Oberkante: Halbieren
+                float lo = 0f, hi = 1f;
+                for (var it = 0; it < 24; it++) { var m = (lo + hi) * 0.5f; if ((F(m) < 0f) == (fa < 0f)) { lo = m; } else { hi = m; } }
+                k = nv0 + neu.Count;
+                neu.Add((key.Item1, key.Item2, Math.Clamp((lo + hi) * 0.5f, 0.02f, 0.98f)));
+            }
+            kante[key] = k;
+            return k;
+        }
+        var aus = new List<int>(ix.Length + 64);
+        var dazu = 0;
+        for (var t = 0; t + 2 < ix.Length; t += 3)
+        {
+            int[] e = [ix[t], ix[t + 1], ix[t + 2]];
+            int[] p = [Punkt(e[0], e[1]), Punkt(e[1], e[2]), Punkt(e[2], e[0])];
+            var n = p.Count(x => x >= 0);
+            if (n == 0) { aus.AddRange(e); continue; }
+            if (n == 3)
+            {
+                aus.AddRange([e[0], p[0], p[2], p[0], e[1], p[1], p[2], p[1], e[2], p[0], p[1], p[2]]);
+                dazu += 3;
+                continue;
+            }
+            // drehen: bei einem Schnitt liegt er auf Kante 0-1, bei zweien auf 0-1 und 2-0 (Ecke 0 gemeinsam)
+            var r = n == 1 ? Array.FindIndex(p, x => x >= 0) : Array.FindIndex(p, x => x < 0) switch { 1 => 0, 2 => 1, _ => 2 };
+            int E(int i) => e[(i + r) % 3];
+            int P(int i) => p[(i + r) % 3];
+            if (n == 1) { aus.AddRange([E(0), P(0), E(2), P(0), E(1), E(2)]); dazu += 1; }
+            else { aus.AddRange([E(0), P(0), P(2), P(0), E(1), E(2), P(0), E(2), P(2)]); dazu += 2; }
+        }
+        if (neu.Count == 0) { return 0; }
+        Vector3 L3(Vector3[] a, (int A, int B, float T) q) => a[q.A].Lerp(a[q.B], q.T);
+        arr[(int)Mesh.ArrayType.Vertex] = v.Concat(neu.Select(q => L3(v, q))).ToArray();
+        if (arr[(int)Mesh.ArrayType.Normal].VariantType != Variant.Type.Nil)
+        {
+            var no = arr[(int)Mesh.ArrayType.Normal].AsVector3Array();
+            arr[(int)Mesh.ArrayType.Normal] = no.Concat(neu.Select(q => L3(no, q).Normalized())).ToArray();
+        }
+        if (arr[(int)Mesh.ArrayType.Tangent].VariantType != Variant.Type.Nil)
+        {
+            var ta = arr[(int)Mesh.ArrayType.Tangent].AsFloat32Array().ToList();
+            foreach (var q in neu)
+            {
+                var a = new Vector3(ta[q.A * 4], ta[(q.A * 4) + 1], ta[(q.A * 4) + 2]);
+                var b = new Vector3(ta[q.B * 4], ta[(q.B * 4) + 1], ta[(q.B * 4) + 2]);
+                var m = a.Lerp(b, q.T).Normalized();
+                ta.AddRange([m.X, m.Y, m.Z, ta[(q.A * 4) + 3]]);
+            }
+            arr[(int)Mesh.ArrayType.Tangent] = ta.ToArray();
+        }
+        if (arr[(int)Mesh.ArrayType.Color].VariantType != Variant.Type.Nil)
+        {
+            var co = arr[(int)Mesh.ArrayType.Color].AsColorArray();
+            arr[(int)Mesh.ArrayType.Color] = co.Concat(neu.Select(q => co[q.A].Lerp(co[q.B], q.T))).ToArray();
+        }
+        foreach (var u in new[] { (int)Mesh.ArrayType.TexUV, (int)Mesh.ArrayType.TexUV2 })
+        {
+            if (arr[u].VariantType == Variant.Type.Nil) { continue; }
+            var uv = arr[u].AsVector2Array();
+            arr[u] = uv.Concat(neu.Select(q => uv[q.A].Lerp(uv[q.B], q.T))).ToArray();
+        }
+        var bo = ((int[])arr[(int)Mesh.ArrayType.Bones]).ToList();
+        var we = ((float[])arr[(int)Mesh.ArrayType.Weights]).ToList();
+        foreach (var q in neu)
+        {
+            var d = new Dictionary<int, float>();
+            for (var k = 0; k < st; k++)
+            {
+                d[bo[(q.A * st) + k]] = d.GetValueOrDefault(bo[(q.A * st) + k]) + (we[(q.A * st) + k] * (1f - q.T));
+                d[bo[(q.B * st) + k]] = d.GetValueOrDefault(bo[(q.B * st) + k]) + (we[(q.B * st) + k] * q.T);
+            }
+            var beste = d.Where(x => x.Value > 1e-5f).OrderByDescending(x => x.Value).ThenBy(x => x.Key).Take(st).ToArray();
+            var summe = beste.Sum(x => x.Value);
+            for (var k = 0; k < st; k++)
+            {
+                bo.Add(k < beste.Length ? beste[k].Key : 0);
+                we.Add(k < beste.Length ? beste[k].Value / summe : 0f);
+            }
+        }
+        arr[(int)Mesh.ArrayType.Bones] = bo.ToArray();
+        arr[(int)Mesh.ArrayType.Weights] = we.ToArray();
+        arr[(int)Mesh.ArrayType.Index] = aus.ToArray();
+        return dazu;
+    }
+
+    /// <summary>Leere Abschnitte (Wert <paramref name="leer"/>) bekommen den Wert zwischen dem naechsten vollen Abschnitt links und rechts
+    /// (im Kreis, linear nach Abstand). Ganz leer: bleibt.</summary>
+    private static void LueckenFuellen(float[] a, float leer)
+    {
+        var n = a.Length;
+        var voll = Enumerable.Range(0, n).Where(i => a[i] != leer).ToArray();
+        if (voll.Length == 0 || voll.Length == n) { return; }
+        var alt = (float[])a.Clone();
+        for (var i = 0; i < n; i++)
+        {
+            if (alt[i] != leer) { continue; }
+            var l = 1;
+            while (alt[(i - l + n) % n] == leer) { l++; }
+            var r = 1;
+            while (alt[(i + r) % n] == leer) { r++; }
+            a[i] = Mathf.Lerp(alt[(i - l + n) % n], alt[(i + r) % n], l / (float)(l + r));
+        }
+    }
+
     public static readonly bool GewichtVoll = System.Environment.GetEnvironmentVariable("B2BUNDGEWVOLL") == "1";
 
     private static float Wert(string n, float v) =>
@@ -157,6 +295,7 @@ public static class FigurBund
                 }
             }
         }
+        SchnittDreiecke = 0;
         if (guertel.Count == 0) { return (0, 0, 0f); }
         var cx = guertel.Average(v => v.X);
         var cz = guertel.Average(v => v.Z);
@@ -173,6 +312,20 @@ public static class FigurBund
             var b = Abschnitt(v);
             var r = new Vector2(v.X - cx, v.Z - cz).Length();
             if (v.Y > (y0[b] + y1[b]) * 0.5f) { rOben[b] = MathF.Min(rOben[b], r); } else { rUnten[b] = MathF.Min(rUnten[b], r); }
+        }
+        // Rock 5: beim Kleid hat der Guertel nur ~48 Ecken im Umfang (7,5 Grad), 22 der 72 Abschnitte (5 Grad) hatten keine Ecke. Dort
+        // wurde das Kleid-Oberteil weder gefuellt noch mit dem Guertel verbunden: in Bewegung feine rote Striche durch den Guertel.
+        // Leere Abschnitte bekommen jetzt die Werte zwischen den naechsten vollen Nachbarn (linear).
+        LueckenFuellen(y0, float.MaxValue);
+        LueckenFuellen(y1, float.MinValue);
+        LueckenFuellen(rOben, float.MaxValue);
+        LueckenFuellen(rUnten, float.MaxValue);
+        // Oberkante stetig im Winkel (zwischen den Mitten zweier Abschnitte linear): Schnitt und "gefuellt" nach derselben Linie
+        float Oberkante(Vector3 p)
+        {
+            var w = ((MathF.Atan2(p.X - cx, p.Z - cz) + MathF.PI) / Mathf.Tau * N) - 0.5f;
+            var i0 = (int)MathF.Floor(w);
+            return Mathf.Lerp(y1[((i0 % N) + N) % N], y1[(((i0 + 1) % N) + N) % N], w - i0);
         }
         var n = 0;
         var max = 0f;
@@ -195,6 +348,19 @@ public static class FigurBund
             for (var i = 0; i < q.GetSurfaceCount(); i++)
             {
                 var arr = q.SurfaceGetArrays(i);
+                if (Schnitt)
+                {
+                    var st0 = ((int[])arr[(int)Mesh.ArrayType.Bones]).Length / arr[(int)Mesh.ArrayType.Vertex].AsVector3Array().Length;
+                    bool Nahe(Vector3 p)
+                    {
+                        var b = Abschnitt(p);
+                        // 6 cm um die Oberkante: die Dreiecke sind bis 3,8 cm hoch, der Guertel nur 2,4 cm (mit Guertel+Rampe als Grenze blieben
+                        // 80 von 108, mit 6 cm nur nach oben noch 76 von 106 Dreiecken ungeschnitten)
+                        return y1[b] != float.MinValue && rOben[b] != float.MaxValue && MathF.Abs(p.Y - y1[b]) <= 0.06f
+                            && new Vector2(p.X - cx, p.Z - cz).Length() < rOben[b] + 0.03f;
+                    }
+                    SchnittDreiecke += Schneiden(arr, st0, Oberkante, Nahe);
+                }
                 var v = arr[(int)Mesh.ArrayType.Vertex].AsVector3Array();
                 var bo = (int[])((int[])arr[(int)Mesh.ArrayType.Bones]).Clone();
                 var we = (float[])((float[])arr[(int)Mesh.ArrayType.Weights]).Clone();
@@ -230,7 +396,7 @@ public static class FigurBund
                         bo[(j * st) + t] = t < beste.Length ? beste[t].Key : 0;
                         we[(j * st) + t] = t < beste.Length ? beste[t].Value / summe : 0f;
                     }
-                    voll[j] = s >= 0.999f;
+                    voll[j] = s >= 0.999f || v[j].Y <= Oberkante(v[j]) + 0.002f;
                     n++;
                 }
                 arr[(int)Mesh.ArrayType.Vertex] = v;
