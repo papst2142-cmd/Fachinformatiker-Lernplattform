@@ -109,7 +109,20 @@ public static class FigurBund
             var ob = IstOberteil(x.Name.ToString());
             for (var i = 0; i < x.Mesh.GetSurfaceCount(); i++)
             {
-                foreach (var v in x.Mesh.SurfaceGetArrays(i)[(int)Mesh.ArrayType.Vertex].AsVector3Array())
+                // Rock 5: Punkte auf den Dreiecken (nicht nur Ecken): die Dreiecke sind bis 3,8 cm gross, viele Abschnitte (5 Grad, gut
+                // 1 cm) hatten keine Ecke, dort fehlte die Grenze und der Guertel ging bis 2,8 cm in die Bluse (Stand 3, weisse Flecken)
+                var sa = x.Mesh.SurfaceGetArrays(i);
+                var sv = sa[(int)Mesh.ArrayType.Vertex].AsVector3Array();
+                var si = sa[(int)Mesh.ArrayType.Index].VariantType == Variant.Type.Nil ? Enumerable.Range(0, sv.Length).ToArray() : (int[])sa[(int)Mesh.ArrayType.Index];
+                var punkte = new List<Vector3>();
+                const int S = 8;
+                for (var t = 0; t + 2 < si.Length; t += 3)
+                {
+                    var (pa, pb, pc) = (sv[si[t]], sv[si[t + 1]], sv[si[t + 2]]);
+                    if (MathF.Max(pa.Y, MathF.Max(pb.Y, pc.Y)) < hMin || MathF.Min(pa.Y, MathF.Min(pb.Y, pc.Y)) > y1.Max() + 0.02f) { continue; }
+                    for (var u = 0; u <= S; u++) { for (var w = 0; u + w <= S; w++) { punkte.Add(pa + ((pb - pa) * (u / (float)S)) + ((pc - pa) * (w / (float)S))); } }
+                }
+                foreach (var v in punkte)
                 {
                     var b = Ab(v);
                     var r = R(v);
@@ -136,8 +149,10 @@ public static class FigurBund
             su0[b] = Math.Clamp(obU[b] + Abstand - ru[b], -0.06f, 0.01f);
             so0[b] = Math.Clamp(obO[b] + Abstand - ro[b], -0.06f, 0.01f);
         }
-        var su = Enumerable.Range(0, N).Select(b => Enumerable.Range(-2, 5).Average(o => su0[(b + o + N) % N])).ToArray();
-        var so = Enumerable.Range(0, N).Select(b => Enumerable.Range(-2, 5).Average(o => so0[(b + o + N) % N])).ToArray();
+        // geglaettet nur nach der vorsichtigen Seite: je Abschnitt die kleinste Bewegung nach innen der 5 Nachbarn (Mittelwert zog den
+        // Guertel in Abschnitten mit wenig Platz zu weit hinein)
+        var su = Enumerable.Range(0, N).Select(b => Enumerable.Range(-2, 5).Max(o => su0[(b + o + N) % N])).ToArray();
+        var so = Enumerable.Range(0, N).Select(b => Enumerable.Range(-2, 5).Max(o => so0[(b + o + N) % N])).ToArray();
         float Innen(int b, float y)
         {
             var k = (int)MathF.Floor((y - hMin) / Stufe);
@@ -515,11 +530,16 @@ public static class FigurBund
                     if (Von > 0f && (v[j].Y - y0[b]) / MathF.Max(1e-4f, y1[b] - y0[b]) < Von) { continue; }
                     var innen = rUnten[b] == float.MaxValue ? rOben[b] : Mathf.Lerp(rUnten[b], rOben[b], hoch);
                     var ziel = innen - Abstand;
-                    if (r >= ziel || r < 1e-4f) { continue; }
+                    if (r < 1e-4f) { continue; }
                     var s = v[j].Y <= y1[b] ? 1f : Mathf.SmoothStep(0f, 1f, 1f - ((v[j].Y - y1[b]) / Rampe));
-                    var rn = r + (s * (ziel - r));
-                    max = MathF.Max(max, rn - r);
-                    v[j] = new Vector3(cx + (d.X / r * rn), v[j].Y, cz + (d.Y / r * rn));
+                    // Ecken, die schon am Guertel liegen (seit dem engeren Guertel die meisten), bleiben, wo sie sind, bekommen aber ebenso
+                    // die Guertel-Gewichte und zaehlen als gefuellt (sonst blieben sie hell und liefen mit dem Ruecken)
+                    if (r < ziel)
+                    {
+                        var rn = r + (s * (ziel - r));
+                        max = MathF.Max(max, rn - r);
+                        v[j] = new Vector3(cx + (d.X / r * rn), v[j].Y, cz + (d.Y / r * rn));
+                    }
                     // Gewichte der naechsten Guertel-Ecke im Mass s dazu (nur Knochen, die das Oberteil kennt)
                     var bestG = 0;
                     var bestA = float.MaxValue;
