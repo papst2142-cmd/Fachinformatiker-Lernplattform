@@ -30,9 +30,11 @@ public static class FigurBund
     /// dachte ich, laeuft die gefuellte Bluse nicht mit dem Bund). Probe ohne Wirkung auf das Durchblitzen, darum nur mit B2BUNDROCK=an.</summary>
     public static readonly bool MitRock = System.Environment.GetEnvironmentVariable("B2BUNDROCK") == "an";
 
-    /// <summary>Probe Rock 4: Dreiecke der Bluse ganz unter dem Guertel bekommen den Stoff des Guertels (dunkel); durch Spalten im Bund
-    /// blitzt dann kein Weiss mehr. Nur mit B2BUNDDUNKEL=an.</summary>
-    public static readonly bool Dunkel = System.Environment.GetEnvironmentVariable("B2BUNDDUNKEL") == "an";
+    /// <summary>Rock 5: Dreiecke des Oberteils ganz unter dem Guertel (voll gefuellt) bekommen den Stoff des Guertels. Die Fuellung
+    /// bleibt (Nico mag das Ausfuellen), sie ist nur nicht mehr weiss: wo der Bund in Bewegung einen Spalt hat, blitzt kein Weiss mehr
+    /// durch (Teilbau Bluse+Rock mit geradem Bund, helle Bildpunkte gegen ohne: Hocke 15035 -> 6126, Kriechen 10631 -> 2287; v7 4382
+    /// und 2234). Die Rampe ueber dem Guertel bleibt im Stoff des Oberteils. B2BUNDDUNKEL=aus nur fuer Vergleiche.</summary>
+    public static readonly bool Dunkel = System.Environment.GetEnvironmentVariable("B2BUNDDUNKEL") != "aus";
 
     /// <summary>Rock 4 (Nico 17.12.2026 17:56 MEZ "Die Kuhle kann auf jeden Fall weg"): hinten kippte der Bund oben bis 5 cm nach innen
     /// (in Ruhe unten 13,9 cm, oben 8,8 cm von der Mitte; das Ausgangsmodell folgte dem Hohlkreuz). Dort blitzte die gefuellte Bluse in
