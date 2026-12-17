@@ -65,7 +65,7 @@ public static partial class AutoMessung
             if (Zustand.NachladenMs.TryGetValue(fr, out var nachgeladen))
             {
                 funde += Ergebnis("Fachrichtung nachladen " + name + " (Wechsel bis die Sicht steht, einmalig)",
-                    Messwiederholung.Einmal(nachgeladen, Geraetegrenze));
+                    Messwiederholung.Einmal(nachgeladen, Geraetegrenze), Zustand.NachladenTeile.GetValueOrDefault(fr));
             }
             else
             {

@@ -288,11 +288,23 @@ public sealed class Spielfigur
     /// dahinter die Fernfassung (B2P-30 Abschnitt 5).</param>
     /// <param name="nurFern">mit <paramref name="zusammen"/>: nur die Fernfassung (Wartende, <see cref="RuheNetz"/>).</param>
     public Spielfigur(PyObjekt? aussehen, bool zusammen = false, float nahBis = 0f, bool nurFern = false)
+        : this(FigurModell.Bauen(FigurWahl.Koerper(aussehen), FigurWahl.Kleidung(aussehen), FigurWahl.Frisur(aussehen), FigurWahl.Bart(aussehen),
+            zusammen && nurFern ? true : zusammen && nahBis > 0f ? null : false), aussehen, zusammen, nahBis, einfaerben: true)
+    {
+    }
+
+    /// <summary>
+    /// A 1.65.0 (Weisung P12-965 M3): Spielfigur um ein schon gebautes Modell (noch ohne Eltern), ohne Einfaerben. Fuer Pruefungen,
+    /// die die Figur in genau der Haltung des Spiels brauchen (Stehen = entspannt, Gehen/Joggen/Rennen gemischt), nicht nur in der
+    /// rohen Bewegungsdatei.
+    /// </summary>
+    public static Spielfigur UmModell(FigurModell m) => new(m, null, false, 0f, einfaerben: false);
+
+    private Spielfigur(FigurModell modell, PyObjekt? aussehen, bool zusammen, float nahBis, bool einfaerben)
     {
         Schluessel = FigurWahl.Schluessel(aussehen);
-        _m = FigurModell.Bauen(FigurWahl.Koerper(aussehen), FigurWahl.Kleidung(aussehen), FigurWahl.Frisur(aussehen), FigurWahl.Bart(aussehen),
-            zusammen && nurFern ? true : zusammen && nahBis > 0f ? null : false);
-        Einfaerben(aussehen);
+        _m = modell;
+        if (einfaerben) { Einfaerben(aussehen); }
         if (zusammen)
         {
             var mat = FigurZusammen.Machen(_m, nahBis);
@@ -458,6 +470,13 @@ public sealed class Spielfigur
     {
         _gl.Global(_h, _g);
         return Knoten.GlobalTransform * (_skelZuModell * (_g[_kopfK] * _augeImKopf));
+    }
+
+    /// <summary>A 1.65.0 (F2, Pruefung der Kaufhaus-Vorschau): Kopfknochen in Weltkoordinaten; Auge minus Kopf = Blick des Gesichts.</summary>
+    public Vector3 KopfWelt()
+    {
+        _gl.Global(_h, _g);
+        return Knoten.GlobalTransform * (_skelZuModell * _g[_kopfK].Origin);
     }
 
     /// <summary>
@@ -676,23 +695,32 @@ public sealed class Spielfigur
         var (oberteil, haut, haar) = FigurAnlageFarben.Kapsel(aussehen);
         // A 1.64.0 (Kurzplan B2P-42, P12-919): Farben des gekauften Outfits je Gruppe (fehlt eine: Vorwahl des Modells);
         // beim Alltag ersetzt die Farbe "oberteil" die Oberteil-Farbe der Anlage
-        var (modell, farben) = Outfits.Traegt(Aussehen.Normalisieren(aussehen));
+        var norm = Aussehen.Normalisieren(aussehen);
+        var (modell, farben) = Outfits.Traegt(norm);
         var vorwahl = Outfits.Finden(_m.Koerper, modell) is { } om ? Outfits.VorwahlFarben(om) : new PyObjekt();
         string? Gruppe(string g) => farben[g] as string ?? vorwahl[g] as string;
         if (modell == "alltag" && farben["oberteil"] is string eigen) { oberteil = eigen; }
-        var neu = new Dictionary<Material, Material>();
+        // A 1.65.0 (Weisung P12-958): gemischte Stuecke je Stelle in ihrem Modell und ihren Farben (die Hose des Anzugs hat die Farbe
+        // "Anzug" ihres Stuecks, nicht die des Oberteils)
+        var gemischt = FigurMischung.IstMischung(_m.KleidungName);
+        var wahl = gemischt ? Kleidungsteile.Traegt(_m.Koerper, norm) : null;
+        var neu = new Dictionary<(Material, string), Material>();
         foreach (var mi in _m.Haut.Concat(_m.Kleidung).Concat(_m.Haar))
         {
+            var stelle = gemischt && _m.Kleidung.Contains(mi) ? _m.StelleVon(mi) : Kleidungsteile.Oberteil;
+            var teil = wahl?.GetValueOrDefault(stelle == Kleidungsteile.Unterteil && !wahl.ContainsKey(stelle) ? Kleidungsteile.Oberteil : stelle);
+            var tModell = teil?.Modell ?? modell;
+            string? TeilGruppe(string g) => teil is null ? Gruppe(g) : teil.Farben[g] as string ?? Kleidungsteile.FarbenAus(_m.Koerper, tModell, teil.Stelle, null)[g] as string;
             for (var k = 0; k < mi.Mesh.GetSurfaceCount(); k++)
             {
                 if (mi.Mesh.SurfaceGetMaterial(k) is not StandardMaterial3D mat) { continue; }
-                if (!neu.TryGetValue(mat, out var ersatz))
+                if (!neu.TryGetValue((mat, stelle), out var ersatz))
                 {
                     // eingefaerbt, dann mit dem Licht der Stadt (FigurLicht): ein Standardmaterial bliebe im Spiel schwarz
-                    var licht = FigurLicht.Aus(KwErsatz(mat, _m.Koerper, modell, Gruppe) ?? Ersatz(mat, oberteil, haut, haar) ?? mat);
+                    var licht = FigurLicht.Aus(KwErsatz(mat, _m.Koerper, tModell, TeilGruppe) ?? Ersatz(mat, oberteil, haut, haar) ?? mat);
                     Materialien.Add(licht);
                     ersatz = licht;
-                    neu[mat] = ersatz;
+                    neu[(mat, stelle)] = ersatz;
                 }
                 mi.SetSurfaceOverrideMaterial(k, ersatz);
             }

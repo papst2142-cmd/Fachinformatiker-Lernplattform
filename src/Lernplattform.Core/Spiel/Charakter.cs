@@ -123,7 +123,9 @@ public static class Charakter
     public static readonly IReadOnlyList<string> GesperrteTeile = ["koerper", "haut", "frisur", "haarfarbe", Haarfarben.Teil, "bart"];
 
     /// <summary>A 1.64.0 (P12-879): Teile, die der Schrank nicht frei aendert (Kleidung nur aus dem Besitz, keine Farbwahl).</summary>
-    public static readonly IReadOnlyList<string> SchrankFest = ["kleidung", "oberteil", Aussehen.KleidungsfarbenTeil];
+    /// <remarks>A 1.65.0 (Weisung P12-965 S8): auch die gemischten Stuecke (kleidung_teile); sie aendert nur „Anziehen“ in „Deine
+    /// Kleidung“ (Kleidungsteile.Mischen mit Besitz- und Sperrlisten-Pruefung), nie „Speichern“.</remarks>
+    public static readonly IReadOnlyList<string> SchrankFest = ["kleidung", "oberteil", Aussehen.KleidungsfarbenTeil, Aussehen.KleidungsteileTeil];
 
     /// <summary>Ist <paramref name="wert"/> ein gueltiger Wert fuer "plaetze" (ganze Zahl &gt; 0 oder "unbegrenzt")?</summary>
     public static bool PlaetzeGueltig(object? wert) => wert is Unbegrenzt || (Py.IstNurInt(wert) && Py.Int(wert) > 0);
@@ -169,7 +171,8 @@ public static class Charakter
                 (beste, name, meiste) = (Py.Str(m["id"]), Py.Str(m["name"]), plaetze);
             }
         }
-        return new Platz(beste, name, beste is null ? 0 : meiste, stand.Kleider.Count + stand.Outfits.Count);
+        // A 1.65.0 (P12-958): ein einzeln gekauftes Stueck belegt wie ein Outfit einen Platz
+        return new Platz(beste, name, beste is null ? 0 : meiste, checked(stand.Kleider.Count + stand.Outfits.Count + stand.Kleidungsteile.Count));
     }
 
     /// <summary>a hat mehr Plaetze als b (null = unbegrenzt).</summary>

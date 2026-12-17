@@ -1128,6 +1128,12 @@ public partial class MainView : UserControl
             neueSeite.AttachedToLogicalTree += neueLogik;
             neueSeite.AttachedToVisualTree += neueSicht;
         }
+        if (gebaut && neueSeite is OptionenSeite zuVor)
+        {
+            // Weisung L-65 (L-30): die Gruppen schon vor dem Einsetzen zu (sonst erst in Gezeigt): haengt die Seite nach
+            // Schriftstufe oder Farbwelt neu ins Fenster, kommen so nur die Gruppenkoepfe mit, nicht alle Karten
+            zuVor.GruppenZu();
+        }
         SeiteImStapel(neueSeite);
         if (ZeigeGenau)
         {
@@ -1459,7 +1465,7 @@ public partial class MainView : UserControl
         {
             Core.Diagnose.Haenger.Vorgang(vorgang);
         }
-        Programm.SeitenwechselMessung.Gezeigt(TopLevel.GetTopLevel(this), this, ZeigeSchritte);
+        Programm.SeitenwechselMessung.Gezeigt(TopLevel.GetTopLevel(this), this, ZeigeSchritte, GezeigteSeite);
         var bauen = uhr.Elapsed.TotalMilliseconds;
         await BildFertigAsync();
         var ms = uhr.Elapsed.TotalMilliseconds;

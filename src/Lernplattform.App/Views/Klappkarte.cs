@@ -162,23 +162,20 @@ public static class Klappkarte
                 BorderThickness = new Thickness(1),
             }.Farbe(Button.BackgroundProperty, "Pinsel.card_hi").Farbe(Button.BorderBrushProperty, "Pinsel.border");
             kopf.Click += (_, _) => e.IsExpanded = !e.IsExpanded;
-            var koerper = new ContentPresenter
-            {
-                Name = "PART_ContentPresenter",
-                Margin = new Thickness(0, 10, 0, 4),
-                [!ContentPresenter.ContentProperty] = e[!ContentControl.ContentProperty],
-                [!ContentPresenter.ContentTemplateProperty] = e[!ContentControl.ContentTemplateProperty],
-                HorizontalContentAlignment = HorizontalAlignment.Stretch,
-            };
+            // Weisung L-65 (L-30): der Inhalt einer zugeklappten Gruppe haengt nicht im Fenster (bleibt aber im logischen Baum
+            // der Gruppe, siehe GruppenKoerper)
+            var koerper = new GruppenKoerper { Margin = new Thickness(0, 10, 0, 4) };
             void Zeigen()
             {
                 pfeil.Text = Symbole.Text(e.IsExpanded ? "ARROW_DROP_DOWN" : "ARROW_RIGHT");
                 zustand.Text = e.IsExpanded ? KlappTexte.Zuklappen : KlappTexte.Aufklappen;
+                koerper.Setzen(e.IsExpanded ? e.Content as Control : null);
                 koerper.IsVisible = e.IsExpanded;
                 Avalonia.Automation.AutomationProperties.SetName(kopf, KlappTexte.Name(titel, e.IsExpanded));
             }
             Zeigen();
             e.GetObservable(Expander.IsExpandedProperty).Subscribe(new Beobachter(Zeigen));
+            e.GetObservable(ContentControl.ContentProperty).Subscribe(new Beobachter<object?>(Zeigen));
             return new StackPanel { Children = { kopf, koerper } };
         });
         Avalonia.Automation.AutomationProperties.SetName(klappe, titel);
@@ -190,5 +187,61 @@ public static class Klappkarte
         public void OnCompleted() { }
         public void OnError(Exception error) { }
         public void OnNext(bool value) => aktion();
+    }
+
+    private sealed class Beobachter<T>(Action aktion) : IObserver<T>
+    {
+        public void OnCompleted() { }
+        public void OnError(Exception error) { }
+        public void OnNext(T value) => aktion();
+    }
+
+    /// <summary>
+    /// Weisung L-65 (L-30): Koerper einer Gruppe der Optionen. Haengt den Inhalt nur ins Fenster (Bildbaum), solange die
+    /// Gruppe offen ist; logisch bleibt er Kind der Gruppe (<see cref="ContentControl"/> fuehrt ihn, kein
+    /// <c>PART_ContentPresenter</c>), so gelten Farben, Schrift und Suche im logischen Baum wie bisher. Grund (gemessen am
+    /// Mac): Avalonia zeichnet beim Einhaengen jedes Element vor, auch unsichtbare (<c>CompositingRenderer.UpdateCore</c>
+    /// ruft <c>Render</c> fuer alle neuen Elemente); eine nur unsichtbare Gruppe kostete darum beim Wiedereinhaengen der
+    /// Seite (nach Schriftstufe oder Farbwelt) das Zeichnen aller Karten aller Gruppen.
+    /// </summary>
+    internal sealed class GruppenKoerper : Control
+    {
+        private Control? _kind;
+
+        internal Control? Kind => _kind;
+
+        internal void Setzen(Control? kind)
+        {
+            if (ReferenceEquals(kind, _kind))
+            {
+                return;
+            }
+            if (_kind is not null)
+            {
+                VisualChildren.Remove(_kind);
+            }
+            _kind = kind;
+            if (kind is not null)
+            {
+                VisualChildren.Add(kind);
+            }
+            InvalidateMeasure();
+        }
+
+        protected override Size MeasureOverride(Size availableSize)
+        {
+            if (_kind is null)
+            {
+                return default;
+            }
+            _kind.Measure(availableSize);
+            return _kind.DesiredSize;
+        }
+
+        protected override Size ArrangeOverride(Size finalSize)
+        {
+            _kind?.Arrange(new Rect(finalSize));
+            return finalSize;
+        }
     }
 }

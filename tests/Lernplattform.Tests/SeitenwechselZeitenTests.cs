@@ -23,6 +23,32 @@ public class SeitenwechselZeitenTests
     }
 
     [Fact]
+    public void Teile_MitGcPause_NenntDiePause()
+    {
+        // Weisung L-60: die Zeit, in der die Speicherbereinigung alle Faeden anhielt, steht mit Namen in der Zeile;
+        // Gegenprobe: ohne Angabe (-1, aeltere Messung) fehlt sie wie bisher
+        var t = SeitenwechselZeiten.Teile(W("notebook", true, 120) with { GcPause = 12.4 });
+        Assert.EndsWith("; GC 1/0/0, 2048 KB, Pause 12 ms", t);
+        Assert.DoesNotContain("Pause", SeitenwechselZeiten.Teile(W("notebook", true, 120)));
+    }
+
+    [Fact]
+    public void Teile_MitTaktUndElementen_TeiltBisBildAuf()
+    {
+        // Weisung L-65 (L-30): ab Ende des Zeigens (75) erster Bildtakt 95, letztes Layout im Takt 105, Bild 120:
+        // Takt 20 + Layout im Takt 10 + Zeichnen 15 = Layout 15 + bis Bild 30; neu eingehaengte Seite mit Elementzahl.
+        // Gegenprobe: ohne Angaben (aeltere Messung) bleibt die Zeile wie bisher
+        var t = SeitenwechselZeiten.Teile(W("settings", false, 120) with { Takt = 95, LayoutLetztes = 105, Elemente = 4321 });
+        Assert.Equal("Bauen 0 + Ersetzen 60 (alte Seite OptionenSeite), eingehaengt 4321 Elemente + Aufrufe 10 + Rest 5 + Layout 15"
+            + " + bis Bild 30 (ab Zeigen: Takt 20, Layout im Takt 10, Zeichnen 15); GC 1/0/0, 2048 KB", t);
+        var ohneLayout = SeitenwechselZeiten.Teile(W("settings", false, 120) with { Takt = 95 });
+        Assert.Contains("(ab Zeigen: Takt 20, Layout im Takt 0, Zeichnen 25)", ohneLayout);
+        var alt = SeitenwechselZeiten.Teile(W("settings", false, 120));
+        Assert.DoesNotContain("Takt", alt);
+        Assert.DoesNotContain("eingehaengt", alt);
+    }
+
+    [Fact]
     public void JeSeite_ErstesOeffnenUndLangsamsterGebauterWechsel()
     {
         var z = new SeitenwechselZeiten();
