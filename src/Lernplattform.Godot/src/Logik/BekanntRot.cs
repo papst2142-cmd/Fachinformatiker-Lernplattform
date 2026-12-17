@@ -17,8 +17,11 @@ public static class BekanntRot
 {
     public const string Datei = "bekannt_rot.json";
 
-    /// <summary>Ab dieser Version muss die Liste leer sein.</summary>
-    public const string Bis = "1.65.0";
+    /// <summary>
+    /// Ab dieser Version muss die Liste leer sein. A 1.65.0 (Weisung P12-958, Nico 16.12.2026 22:30 MEZ: Kleidung kommt jetzt in
+    /// A 1.66.0): Frist von 1.65.0 auf 1.66.0, sonst nichts an der Liste.
+    /// </summary>
+    public const string Bis = "1.66.0";
 
     private static readonly Regex Zahl = new(@"(?<![A-Za-z_\d.])\d+(?:\.\d+)?", RegexOptions.CultureInvariant);
 

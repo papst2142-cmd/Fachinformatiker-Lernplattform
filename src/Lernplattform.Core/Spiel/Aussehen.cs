@@ -36,6 +36,12 @@ public static class Aussehen
     /// <summary>A 1.64.0 (Kurzplan B2P-42): Teil mit den Farben des getragenen Outfits {gruppe: "#rrggbb"} (nur C#-Linie).</summary>
     public const string KleidungsfarbenTeil = "kleidungsfarben";
 
+    /// <summary>
+    /// A 1.65.0 (Weisung P12-958, Plan B2P-51): Teil mit gemischten Stuecken {stelle: {modell, farben}} (nur C#-Linie, siehe
+    /// <see cref="Kleidungsteile"/>); steht nur, wenn ein Stueck nicht vom Oberteil-Modell in seinen Farben kommt.
+    /// </summary>
+    public const string KleidungsteileTeil = "kleidung_teile";
+
     /// <summary>A 1.64.0: alle Werte von "kleidung" (die drei der Anlage und die Outfits des Kaufhauses, beide Koerper).</summary>
     public static readonly IReadOnlyList<string> KleidungAlle = ["alltag", "peasant", "ranger", "anzug", "hemd", "jacke", "bluse_rock", "hosenanzug", "kleid"];
 
@@ -96,6 +102,11 @@ public static class Aussehen
         {
             ergebnis.Add(KleidungsfarbenTeil, Py.Flach(farben));
         }
+        // A 1.65.0 (Weisung P12-958): gemischte Stuecke nur mit gueltigen Stellen, Modellen und Farben
+        if (quelle[KleidungsteileTeil] is PyObjekt teile && teile.Count > 0 && teile.All(TeilGueltig))
+        {
+            ergebnis.Add(KleidungsteileTeil, (PyObjekt)Py.Kopie(teile)!);
+        }
         // A 1.62.0 (Weisung P12-877): freie Haarfarbe "#rrggbb" nur mit gueltigem Wert
         if (HaartonGueltig(quelle[HaartonTeil]))
         {
@@ -103,4 +114,8 @@ public static class Aussehen
         }
         return ergebnis;
     }
+
+    private static bool TeilGueltig(KeyValuePair<string, object?> t) =>
+        t.Key is "unterteil" or "schuhe" && t.Value is PyObjekt w && w.Count == 2 && w["modell"] is string m && KleidungAlle.Contains(m)
+        && w["farben"] is PyObjekt f && f.All(x => x.Key.Length > 0 && HaartonGueltig(x.Value));
 }

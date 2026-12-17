@@ -120,6 +120,8 @@ public static class FigurPruefung
         sb.Append(",\n\"haaransatz\":[\n").Append(FigurHaaransatzPruefung.Bericht(wurzel, ap, rot)).Append(']');
         // A 1.64.0 (Weisung P12-925 K1): Farbe der Kleidung von vorn im Licht der Figur gleich der gewaehlten Farbe, Gegenprobe Licht bis A 1.64.0
         sb.Append(",\n\"farbe\":[\n").Append(FigurFarbPruefung.Bericht(rot)).Append(']');
+        // A 1.65.0 (Weisung P12-937 F2): Vorschau im Kaufhaus zeigt die Vorderseite (pendelt), Gegenprobe Drehung rundum zeigt den Ruecken
+        sb.Append(",\n\"vorschau\":[\n").Append(FigurVorschauPruefung.Bericht(wurzel, rot)).Append(']');
         // A 1.64.0 (Weisung P12-929 Nachtrag: "Gilt fuer Spielfigur und Leute in der Stadt"): Leute (zusammengelegtes Netz, nah und fern) und
         // Wartende zeigen die gewaehlte Haut-, Haar-, Bart- und Kleidungsfarbe, Gegenprobe Licht bis A 1.64.0
         sb.Append(",\n\"leute_farbe\":[\n").Append(FigurLeuteFarbPruefung.Bericht(rot)).Append(']');
@@ -217,9 +219,109 @@ public static class FigurPruefung
         sb.Append(",\n\"ergebnis\":\"").Append(ergebnis).Append("\"\n}\n");
         bew.Free();
         System.IO.File.WriteAllText(bericht, sb.ToString());
-        foreach (var r in rot) { GD.Print((ungedeckt.Contains(r) ? "FIGURPRUEFUNG ROT " : "FIGURPRUEFUNG ROT (bekannt, Liste bis A 1.65.0) ") + r); }
-        GD.Print(rot.Count == 0 ? "FIGUREN OK" : ungedeckt.Count == 0 ? $"FIGUREN OK MIT LISTE ({rot.Count} bekannt rot bis A 1.65.0)" : $"FIGUREN ROT {ungedeckt.Count} (dazu {rot.Count - ungedeckt.Count} bekannt)");
+        foreach (var r in rot) { GD.Print((ungedeckt.Contains(r) ? "FIGURPRUEFUNG ROT " : $"FIGURPRUEFUNG ROT (bekannt, Liste bis A {Lernplattform.GodotTeil.BekanntRot.Bis}) ") + r); }
+        GD.Print(rot.Count == 0 ? "FIGUREN OK" : ungedeckt.Count == 0 ? $"FIGUREN OK MIT LISTE ({rot.Count} bekannt rot bis A {Lernplattform.GodotTeil.BekanntRot.Bis})" : $"FIGUREN ROT {ungedeckt.Count} (dazu {rot.Count - ungedeckt.Count} bekannt)");
         return ungedeckt.Count == 0;
+    }
+
+    /// <summary>
+    /// A 1.65.0 (Weisung P12-958 Punkt 1, Pflicht: jede neue Kombination durch die Figurpruefung, alle Bewegungen): Werkzeug-Lauf
+    /// --mischungen-pruefen. Prueft die gemischten Kombinationen (FigurMischung.Alle, Teil <paramref name="teil"/> von
+    /// <paramref name="teile"/>) mit allen Pruefungen, die vom Zusammenspiel der Stellen abhaengen: sichtbare Haut und Durchblick,
+    /// fremde Farbe im Oberteil, Radler unter dem Rock, Saum, Knoechel, und am Bund (FigurBundPruefung: fremder Stoff am Bund;
+    /// dort auch die ganzen mischbaren Outfits zum Vergleich). Kopf, Hals, Arme und Haende einer Kombination sind die des Oberteils
+    /// (gleiche Netze, gleiche Haut): Kapuze, Ich-Sicht, Nacken, Haaransatz, Hand-Luecke und Durchstich Arm pruefen die ganzen Outfits.
+    /// Der Bericht (lokal zusammengefuehrt in figuren/mischung_pruefung.json) ergibt die Sperrliste Kleidungsteile.Sperrliste.
+    /// </summary>
+    public static bool Mischungen(Node wurzel, string bericht, int teil, int teile, bool stichprobe = false)
+    {
+        var alle = new[] { "mann", "frau" }.SelectMany(k => FigurMischung.Alle(k).Select(kl => (k, kl))).ToList();
+        var meine = stichprobe
+            ? [.. FigurMischung.Stichprobe.Select(x => (k: x.Split(' ')[0], kl: x.Split(' ')[1]))]
+            : alle.Where((_, i) => i % teile == teil).ToList();
+        var rot = new List<string>();
+        var sb = new StringBuilder();
+        sb.Append(CultureInfo.InvariantCulture, $"{{\"format\":1,\"teil\":{teil},\"teile\":{teile}");
+        // Pruefsummen der echten Dateien (vor der Pruefliste: Dateien() geht ueber KleidungenVon)
+        sb.Append(",\n\"dateien\":{");
+        sb.Append(string.Join(",", FigurTabelle.Dateien().Select(d => $"\n \"{d}\":\"{Sha(d)}\"")));
+        sb.Append('}');
+        FigurTabelle.PruefListe = k => [.. meine.Where(x => x.k == k).Select(x => x.kl)];
+        try
+        {
+            sb.Append(",\n\"kombinationen\":[").Append(string.Join(",", meine.Select(x => $"\"{x.k} {x.kl}\""))).Append(']');
+            var bew = GD.Load<PackedScene>($"res://{FigurTabelle.Ordner}/bewegungen.glb").Instantiate<Node3D>();
+            var ap = bew.FindChildren("*", "AnimationPlayer", true, false).OfType<AnimationPlayer>().First();
+            sb.Append(",\n\"figuren\":[");
+            var erst = true;
+            foreach (var (k, kl) in meine)
+            {
+                var nah = FigurModell.Bauen(k, kl, "lang", false, false);
+                var fern = FigurModell.Bauen(k, kl, "lang", false, true);
+                var sichtbar = Sichtbar(nah);
+                var sollS = FigurSoll.Sichtbar(k, kl);
+                if (!sichtbar.SetEquals(sollS)) { rot.Add($"Haut {k} {kl}: {string.Join(",", sichtbar.Order())} statt {string.Join(",", sollS.Order())}"); }
+                var loecher = Loecher(nah) + Loecher(fern);
+                if (loecher > 0) { rot.Add($"Durchblick {k} {kl}: {loecher} Loecher in der Kleidung"); }
+                if (fern.Dreiecke >= nah.Dreiecke) { rot.Add($"Fernfassung {k} {kl}: {fern.Dreiecke} nicht kleiner als {nah.Dreiecke}"); }
+                sb.Append(erst ? "\n" : ",\n").Append(CultureInfo.InvariantCulture, $" {{\"koerper\":\"{k}\",\"kleidung\":\"{kl}\",\"sichtbar\":[{string.Join(",", sichtbar.Order().Select(x => $"\"{x}\""))}],\"dreiecke_nah\":{nah.Dreiecke},\"dreiecke_fern\":{fern.Dreiecke},\"loecher\":{loecher}}}");
+                erst = false;
+                GD.Print($"FIGURPRUEFUNG figur {k} {kl} sichtbar={string.Join(",", sichtbar.Order())} dreiecke nah {nah.Dreiecke} fern {fern.Dreiecke} loecher {loecher}");
+                nah.Wurzel.Free();
+                fern.Wurzel.Free();
+            }
+            sb.Append(']');
+            sb.Append(",\n\"oberteil\":[\n").Append(FigurOberteilPruefung.Bericht(wurzel, ap, rot)).Append(']');
+            sb.Append(",\n\"radler\":[\n").Append(FigurOberteilPruefung.RadlerBericht(wurzel, ap, rot)).Append(']');
+            sb.Append(",\n\"saum\":[\n").Append(FigurSaumPruefung.Bericht(wurzel, ap, rot)).Append(']');
+            sb.Append(",\n\"knoechel\":[\n").Append(FigurKnoechelPruefung.Bericht(wurzel, ap, rot)).Append(']');
+            // am Bund: die Kombinationen, im Teil 0 dazu die ganzen mischbaren Outfits (Vergleich und Gegenprobe Alltag)
+            var bund = teil == 0 && !stichprobe ? new[] { "mann", "frau" }.SelectMany(k => FigurMischung.Mischbar(k).Select(kl => (k, kl))).Concat(meine).ToList() : meine;
+            sb.Append(",\n\"bund\":[\n").Append(FigurBundPruefung.Bericht(wurzel, ap, bund, rot)).Append(']');
+            bew.Free();
+        }
+        finally
+        {
+            FigurTabelle.PruefListe = null;
+        }
+        sb.Append(",\n\"rot\":[").Append(string.Join(",", rot.Select(r => System.Text.Json.JsonSerializer.Serialize(r)))).Append(']');
+        sb.Append("\n}\n");
+        System.IO.File.WriteAllText(bericht, sb.ToString());
+        foreach (var r in rot) { GD.Print("FIGURPRUEFUNG ROT " + r); }
+        GD.Print($"MISCHUNGEN FERTIG teil {teil} von {teile}: {meine.Count} kombinationen, {rot.Count} rot");
+        return !stichprobe || StichprobeGleich(bericht, meine);
+    }
+
+    /// <summary>
+    /// A 1.65.0 (Weisung P12-961 Frage 3 = a): die feste Stichprobe (FigurMischung.Stichprobe) neu gerechnet muss genau die roten Zeilen
+    /// des eingecheckten Berichts figuren/mischung_pruefung.json haben (je Kombination), und der Bericht passt zu den Dateien.
+    /// </summary>
+    private static bool StichprobeGleich(string bericht, List<(string k, string kl)> meine)
+    {
+        using var neu = System.Text.Json.JsonDocument.Parse(System.IO.File.ReadAllText(bericht));
+        using var alt = System.Text.Json.JsonDocument.Parse(Godot.FileAccess.GetFileAsString($"res://{FigurTabelle.Ordner}/{MischungSperre.Datei}"));
+        var ok = true;
+        foreach (var d in alt.RootElement.GetProperty("dateien").EnumerateObject())
+        {
+            if (d.Value.GetString() != Sha(d.Name)) { GD.Print($"MISCHUNGEN STICHPROBE ROT Bericht passt nicht zu {d.Name}"); ok = false; }
+        }
+        List<string> Zeilen(System.Text.Json.JsonElement r, string k, string kl) =>
+            [.. r.GetProperty("rot").EnumerateArray().Select(x => x.GetString()!).Where(x => Lernplattform.GodotTeil.BekanntRot.Schluessel(x).EndsWith($" {k} {kl}", StringComparison.Ordinal)).Order(StringComparer.Ordinal)];
+        foreach (var (k, kl) in meine)
+        {
+            var (a, n) = (Zeilen(alt.RootElement, k, kl), Zeilen(neu.RootElement, k, kl));
+            if (!a.SequenceEqual(n))
+            {
+                ok = false;
+                GD.Print($"MISCHUNGEN STICHPROBE ROT {k} {kl}: eingecheckt [{string.Join(" | ", a)}] neu [{string.Join(" | ", n)}]");
+            }
+            else
+            {
+                GD.Print($"MISCHUNGEN STICHPROBE {k} {kl}: {n.Count} rote Zeilen wie eingecheckt, {(Lernplattform.Core.Spiel.Kleidungsteile.Gesperrt(k, kl) is { } g ? "gesperrt (" + g + ")" : "erlaubt")}");
+            }
+        }
+        GD.Print(ok ? "MISCHUNGEN STICHPROBE OK" : "MISCHUNGEN STICHPROBE ROT");
+        return ok;
     }
 
     private static string Sha(string datei)
