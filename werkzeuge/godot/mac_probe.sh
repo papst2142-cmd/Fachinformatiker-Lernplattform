@@ -29,6 +29,13 @@ import json, os, subprocess, sys, time
 a, grenze, prog = sys.argv[1], float(sys.argv[2]), os.environ["PROBE_PROG"]
 namen = {"opengl": "OpenGL", "vulkan": "Vulkan"}
 waechter = os.path.join(a, "waechter.txt")
+def lesen(p):
+    try:
+        return open(p).read().strip()
+    except OSError:
+        return None
+def grund_fuer(m):
+    return "Haenger: %s kam waehrend der Messung 20 s lang nicht weiter (Waechter der App)" % namen.get(m, m)
 start = time.monotonic(); messung, zaehler, seit, lebt_zuletzt = "", None, start, start
 while time.monotonic() - start < grenze:
     if os.path.exists(os.path.join(a, "ende.txt")):
@@ -51,8 +58,9 @@ while time.monotonic() - start < grenze:
         messung, zaehler, seit = "", z, jetzt
     elif g["laeuft"] != messung or z != zaehler:
         messung, zaehler, seit = g["laeuft"], z, jetzt
-    elif jetzt - seit >= 20 and not os.path.exists(waechter):
-        grund = "Haenger: %s kam waehrend der Messung 20 s lang nicht weiter (Waechter der App)" % namen.get(messung, messung)
+    elif jetzt - seit >= 20 and lesen(waechter) != grund_fuer(messung):
+        # L-80 G8: eine waechter.txt eines frueheren Haengers (anderer Weg) zaehlt nicht fuer diese Messung
+        grund = grund_fuer(messung)
         open(waechter, "w").write(grund)
         print("WAECHTER (Probe): " + grund)
         subprocess.run(["pkill", "-9", "-f", prog])
@@ -62,8 +70,30 @@ sys.exit(1)
 PY
 }
 
+# L-80 G8: Godot startet sich am Mac fuer die Messung ueber das System neu; die Ausgabe dieser Prozesse steht nicht in
+# <runde>.log, nur in Godots eigenen Protokollen (user://logs, je Prozess eine Datei). Je Runde vorher leeren, danach ins
+# Artefakt kopieren und die wichtigen Zeilen jedes Prozesses ins Job-Protokoll schreiben (bei Rot die letzten Zeilen).
+GLOGS="$HOME/Library/Application Support/Godot/app_userdata/Fachinformatiker Lernplattform Spiel/logs"
+godot_protokolle() { # $1 Name, $2 rot|gruen
+  local f n=0
+  mkdir -p "$AUS/$1_godotlogs"
+  for f in "$GLOGS"/*.log; do
+    [ -f "$f" ] || continue
+    n=$((n + 1)); cp "$f" "$AUS/$1_godotlogs/"
+    echo "== Godot-Protokoll $1 $(basename "$f")"
+    if [ "$2" = rot ]; then
+      grep -aE "GRAFIKWEG|UEBERNAHME|LADEFOLGE|ERROR|Vulkan|OpenGL" "$f" | cut -c1-300 | head -30
+      echo "-- letzte Zeilen:"; tail -25 "$f" | cut -c1-300
+    else
+      grep -aE "GRAFIKWEG plan|GRAFIKWEG waechter |UEBERNAHME" "$f" | cut -c1-300 | head -8
+    fi
+  done
+  echo "Godot-Protokolle $1: $n (Ordner $1_godotlogs im Artefakt)"
+}
+
 runde() { # $1 Name, $2 kopflos|fenster
   rm -f "$A/ende.txt" "$A/rueckgabe.json" "$A/waechter.txt" "$A/lebt.txt"
+  rm -f "$GLOGS"/*.log
   local s=$SECONDS log="$AUS/$1.log" zusatz=(--headless) rc
   [ "$2" = fenster ] && zusatz=(--resolution 1280x720)
   ("$PROG" "${zusatz[@]}" -- --austausch "$A" --ende-nach 5 >> "$log" 2>&1 &)
@@ -82,8 +112,11 @@ runde() { # $1 Name, $2 kopflos|fenster
   grep -hE "GRAFIKWEG|Stadt gerechnet|^BAU |STADT_FEHLER|ERROR|plan=" "$log" | cut -c1-300 | head -20
   if [ "$ok" != da ] || ! grep -q "^BAU release " "$log" || [ ! -f "$A/rueckgabe.json" ]; then
     echo "FEHLER: Runde $1 unvollstaendig"; tail -40 "$log"; fehler=1
+    echo "== grafikweg.json nach $1"; cat "$A/grafikweg.json" 2>/dev/null; echo
+    godot_protokolle "$1" rot
   else
     cat "$A/rueckgabe.json"; echo
+    godot_protokolle "$1" gruen
   fi
 }
 

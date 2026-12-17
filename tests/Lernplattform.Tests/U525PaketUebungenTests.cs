@@ -98,6 +98,31 @@ public sealed class U525PaketUebungenTests
         Assert.Contains(Uebung2026.PaketDatei, fehler);
     }
 
+    /// <summary>
+    /// Weisung L-80/L-82 G3: spiel.json und uebungen_2026.json werden gleichzeitig gelesen; die Reihenfolge der Gruende bleibt
+    /// (erst spiel.json, dann uebungen_2026.json). Gegenprobe: nur uebungen_2026.json kaputt nennt diese Datei.
+    /// </summary>
+    [Fact]
+    public void G3_GleichzeitigGelesen_ReihenfolgeDerGruendeBleibt()
+    {
+        var ohne = EchtesPaket("dv", 5);
+        var beide = new Dictionary<string, byte[]>(ohne)
+        {
+            [Lernplattform.Core.Spiel.FachrichtungsSpiel.Datei] = Encoding.UTF8.GetBytes("{"),
+            [Uebung2026.PaketDatei] = Bytes(Uebungen(fr: "ae")),
+        };
+        for (var i = 0; i < 20; i++)
+        {
+            var (keins, grund, _) = FachrichtungsPaket.LesenOffen(beide, "dv", 5, false);
+            Assert.Null(keins);
+            Assert.Contains(Lernplattform.Core.Spiel.FachrichtungsSpiel.Datei, grund);
+            Assert.DoesNotContain(Uebung2026.PaketDatei, grund);
+        }
+        var nurUebungen = new Dictionary<string, byte[]>(ohne) { [Uebung2026.PaketDatei] = Bytes(Uebungen(fr: "ae")) };
+        var (_, g2, _) = FachrichtungsPaket.LesenOffen(nurUebungen, "dv", 5, false);
+        Assert.Contains(Uebung2026.PaketDatei, g2);
+    }
+
     /// <summary>Merker wie <see cref="PaketAblage"/> (nur im Speicher).</summary>
     private sealed class Merker : IPaketPruefMerker
     {

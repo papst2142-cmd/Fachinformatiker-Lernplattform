@@ -231,7 +231,7 @@ public sealed class GodotP3ZugTests
             sch.Weiter(BewegtTakt.Schritt, bahn.Durchzug(t));
             a.Rechnen(bahn.Durchzug(t), sch, true);
         }
-        var vor = GC.GetAllocatedBytesForCurrentThread();
+        var vor = SpeicherZaehler.Start();
         for (var t = 5.0; t < 60; t += BewegtTakt.Schritt)
         {
             var vorne = bahn.Durchzug(t);
