@@ -210,7 +210,8 @@ def erwartete_jobs(stufe, soll_liste, release=".github/workflows/release.yml",
         # Weisung L-64: ohne vor_release fehlt die Intel-Metal-Messung mit Absicht (kein "nicht angelegt")
         return voll if vor_release else [n for n in voll if n not in NUR_VOR_RELEASE]
     if stufe == "ohne-mac":
-        return [n for n in voll if "macos" not in n and "osx" not in n]
+        # Weisung GU-04: die Jobs godot_spiel laufen nur im vollen Lauf (Godot-Dateien machen ihn noetig, ohne_mac.py)
+        return [n for n in voll if "macos" not in n and "osx" not in n and not n.startswith(GODOT_PRAEFIX)]
     if stufe == "werkzeug":
         return soll_liste(werkzeug_release, "soll_werkzeug") or []
     # Weisung P12-369 (Nico 1a): ubuntu auch in der Stufe schnell in zwei Jobs; Weisung P12-835 A: dazu der Werkzeug-Job ubuntu
@@ -219,6 +220,8 @@ def erwartete_jobs(stufe, soll_liste, release=".github/workflows/release.yml",
 
 
 GODOT_WORKFLOW = ".github/workflows/godot_spiel.yml"
+# Weisung GU-04: so heissen die Jobs von godot_spiel.yml im vollen Lauf von ci.yml (Job godot-spiel, name godot_spiel)
+GODOT_PRAEFIX = "godot_spiel / "
 
 
 def godot_jobs(pfad=GODOT_WORKFLOW, text=None):

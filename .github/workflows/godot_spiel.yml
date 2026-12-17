@@ -3,6 +3,12 @@
 # Baut den Godot-Teil (Erzeuger, Export Windows/Android), prueft ihn unter Linux (Start-Test mit Grafikweg-Messung) und
 # Windows (kopflos), baut die Lernplattform-APK mit Activity "Spiel" (Probe-Kennung ...lernplattform.probe, eigener
 # Probe-Schluessel, nie Nicos Release-Schluessel) und prueft im Emulator App -> Godot -> App.
+# Weisung GU-04 (Nico 17.12.2026 21:01 MEZ, GU-02 Frage 1 = a): ab dem Umstieg A 1.66.0 ruft ci.yml diese Datei im vollen Lauf
+#   als Job "godot_spiel" auf (workflow_call, Eingabe aus_ci): ein Lauf, ein Merge- und Release-Tor (Jobnamen dort
+#   "godot_spiel / <Name>", Listen soll in release.yml, paket_release.yml, stadtbau_release.yml; urteil.py selbsttest prueft sie).
+#   Lange Ketten zuerst: die kurzen Release-Jobs und die Mac-Jobs warten auf den Job godot (laufen aber auch, wenn er rot ist),
+#   damit beim Start die Rechner an die langen Ketten gehen (Bilderprobe, Figurteile, Linux-Start-Test, Mac-Tests in ci.yml).
+#   Von Hand (workflow_dispatch) laeuft die Datei weiter allein, mit eigenem Hinweis-Job.
 name: godot_spiel
 
 on:
@@ -10,14 +16,21 @@ on:
     branches: ["claude/project-thread-6wfp4y"]
     paths: ["src/**", "werkzeuge/godot/**", "werkzeuge/release/**", "werkzeuge/lizenzen/**", "inhalte_csharp/**", ".github/workflows/godot_spiel.yml"]
   workflow_dispatch:
+  workflow_call:
+    inputs:
+      aus_ci:
+        description: "Aufruf aus ci.yml (voller Lauf): kein eigener Hinweis-Job, den macht ci.yml fuer alle Jobs"
+        type: boolean
+        default: false
 
 permissions:
   contents: read
 
 concurrency:
   # GP-58: drei GP-Threads parallel; je Zweig eine eigene Gruppe, sonst bricht ein Lauf den eines anderen Zweigs ab
-  group: godot-spiel-${{ github.ref }}
-  cancel-in-progress: true
+  # GU-04: aus ci.yml je Lauf eine eigene Gruppe (zwei volle Laeufe auf demselben Zweig brechen sich nie gegenseitig ab)
+  group: ${{ inputs.aus_ci && format('godot-spiel-ci-{0}', github.run_id) || format('godot-spiel-{0}', github.ref) }}
+  cancel-in-progress: ${{ !inputs.aus_ci }}
 
 env:
   GODOT_VERSION: "4.6.3"
@@ -474,6 +487,9 @@ jobs:
   # ci.yml (pakete win-x64 "Release-Dateien bauen", android "Release-APK bauen") und release.yml; vor dem Diff an Chat
   release-windows:
     name: release (win-x64 mit Godot-Teil, wie ci.yml)
+    # GU-04: lange Ketten zuerst (wartet auf godot, laeuft auch, wenn er rot ist)
+    needs: godot
+    if: "!cancelled()"
     runs-on: windows-latest
     timeout-minutes: 60
     steps:
@@ -499,6 +515,9 @@ jobs:
 
   release-android:
     name: release (android mit Godot-Teil, wie ci.yml)
+    # GU-04: lange Ketten zuerst (wartet auf godot, laeuft auch, wenn er rot ist)
+    needs: godot
+    if: "!cancelled()"
     runs-on: ubuntu-latest
     timeout-minutes: 60
     steps:
@@ -533,6 +552,9 @@ jobs:
   # (Grafikweg-Messung mit Neustart, wie aus der App). Ohne echten Mac ist das der Beleg bis zu Nicos MacBook-Test.
   mac:
     name: godot (Mac ${{ matrix.rid }}, Export und Runden)
+    # GU-04: lange Ketten zuerst (wartet auf godot, laeuft auch, wenn er rot ist)
+    needs: godot
+    if: "!cancelled()"
     strategy:
       fail-fast: false
       matrix:
@@ -570,6 +592,9 @@ jobs:
   # danach der Godot-Teil aus dem fertigen Paket-Ordner eine Runde kopflos
   release-linux:
     name: release (linux-x64 mit Godot-Teil, wie ci.yml)
+    # GU-04: lange Ketten zuerst (wartet auf godot, laeuft auch, wenn er rot ist)
+    needs: godot
+    if: "!cancelled()"
     runs-on: ubuntu-latest
     timeout-minutes: 60
     steps:
@@ -606,6 +631,9 @@ jobs:
 
   release-mac:
     name: release (${{ matrix.rid }} mit Godot-Teil, wie ci.yml)
+    # GU-04: lange Ketten zuerst (wartet auf godot, laeuft auch, wenn er rot ist)
+    needs: godot
+    if: "!cancelled()"
     strategy:
       fail-fast: false
       matrix:
@@ -790,7 +818,8 @@ jobs:
     # (werkzeuge/starttest/urteil_github.py), erwartet sind alle Jobs aus dieser Datei (urteil_github.godot_jobs).
     name: urteil (GitHub oder echt)
     needs: [godot, bilderprobe-neu, bilderprobe-alt, bilderprobe, windows, android, emulator, release-windows, release-android, mac, release-linux, release-mac, figuren-teil, figuren]
-    if: "!cancelled()"
+    # GU-04: aus ci.yml macht der Hinweis-Job von ci.yml das Urteil fuer alle Jobs
+    if: "!cancelled() && !inputs.aus_ci"
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:

@@ -745,7 +745,10 @@ jobs:
     # Weisung P12-835 A: Name werkzeug (pakete win-x64) (vorher pakete (stadtbau win-x64)), zaehlt nicht fuer das Release
     # der Lernplattform, voll fuer stadtbau_release.yml. Stufen voll, ohne-mac und werkzeug wie bisher.
     name: werkzeug (pakete win-x64)
-    if: (github.event.action != 'labeled' || github.event.label.name == 'voll' || github.event.label.name == 'werkzeug' || github.event.label.name == 'ohne-mac') && (((github.event_name == 'workflow_dispatch' && inputs.stufe == 'voll') || (github.event_name == 'pull_request' && contains(github.event.pull_request.labels.*.name, 'voll'))) || ((github.event_name == 'workflow_dispatch' && inputs.stufe == 'ohne-mac') || (github.event_name == 'pull_request' && contains(github.event.pull_request.labels.*.name, 'ohne-mac') && !contains(github.event.pull_request.labels.*.name, 'voll'))) || ((github.event_name == 'workflow_dispatch' && inputs.stufe == 'werkzeug') || (github.event_name == 'pull_request' && contains(github.event.pull_request.labels.*.name, 'werkzeug') && !contains(github.event.pull_request.labels.*.name, 'voll') && !contains(github.event.pull_request.labels.*.name, 'ohne-mac'))))
+    # Weisung GU-04 (lange Ketten zuerst): wartet auf sollwerte (20 s, auch bei Rot), damit beim Start die 20 Rechner des Kontos
+    #   an die langen Ketten gehen (seit A 1.66.0 laufen die Godot-Jobs im selben Lauf)
+    needs: sollwerte
+    if: "!cancelled() && (github.event.action != 'labeled' || github.event.label.name == 'voll' || github.event.label.name == 'werkzeug' || github.event.label.name == 'ohne-mac') && (((github.event_name == 'workflow_dispatch' && inputs.stufe == 'voll') || (github.event_name == 'pull_request' && contains(github.event.pull_request.labels.*.name, 'voll'))) || ((github.event_name == 'workflow_dispatch' && inputs.stufe == 'ohne-mac') || (github.event_name == 'pull_request' && contains(github.event.pull_request.labels.*.name, 'ohne-mac') && !contains(github.event.pull_request.labels.*.name, 'voll'))) || ((github.event_name == 'workflow_dispatch' && inputs.stufe == 'werkzeug') || (github.event_name == 'pull_request' && contains(github.event.pull_request.labels.*.name, 'werkzeug') && !contains(github.event.pull_request.labels.*.name, 'voll') && !contains(github.event.pull_request.labels.*.name, 'ohne-mac'))))"
     runs-on: windows-latest
     timeout-minutes: 30
     # BEFRISTET bis 1.0 (Weisung P11-29/P11-30): Schluessel fuer "An CC senden" nur im Dispatch-Lauf, nie in PR-Laeufen
@@ -1035,6 +1038,9 @@ jobs:
     # mit Konfig-Probe (werkzeuge/android/emulator_proben.sh, erstes Argument "skipped" = ohne die Probe der Lernplattform).
     # Stufen voll, ohne-mac und werkzeug; zaehlt nicht fuer das Release der Lernplattform, voll fuer stadtbau_release.yml.
     name: werkzeug (android, APK und Update-Probe)
+    # Weisung GU-04 (lange Ketten zuerst): wartet auf sollwerte (20 s, auch bei Rot), damit beim Start die 20 Rechner des Kontos
+    #   an die langen Ketten gehen (seit A 1.66.0 laufen die Godot-Jobs im selben Lauf)
+    needs: sollwerte
     if: "!cancelled() && (github.event.action != 'labeled' || github.event.label.name == 'voll' || github.event.label.name == 'werkzeug' || github.event.label.name == 'ohne-mac') && (((github.event_name == 'workflow_dispatch' && inputs.stufe == 'voll') || (github.event_name == 'pull_request' && contains(github.event.pull_request.labels.*.name, 'voll'))) || ((github.event_name == 'workflow_dispatch' && inputs.stufe == 'ohne-mac') || (github.event_name == 'pull_request' && contains(github.event.pull_request.labels.*.name, 'ohne-mac') && !contains(github.event.pull_request.labels.*.name, 'voll'))) || ((github.event_name == 'workflow_dispatch' && inputs.stufe == 'werkzeug') || (github.event_name == 'pull_request' && contains(github.event.pull_request.labels.*.name, 'werkzeug') && !contains(github.event.pull_request.labels.*.name, 'voll') && !contains(github.event.pull_request.labels.*.name, 'ohne-mac'))))"
     runs-on: ubuntu-latest
     # BEFRISTET bis 1.0 (Weisung P11-29/P11-30): Schluessel fuer "An CC senden" nur im Dispatch-Lauf, nie in PR-Laeufen
@@ -1242,6 +1248,21 @@ jobs:
             stadtbau/release.md
           if-no-files-found: ignore
 
+  godot-spiel:
+    # Weisung GU-04 (Nico 17.12.2026 21:01 MEZ, GU-02 Frage 1 = a, ab dem Umstieg A 1.66.0): die Pruefung des Godot-Spiels
+    #   (.github/workflows/godot_spiel.yml, alle Jobs, Schritte und Grenzen unveraendert) laeuft im vollen Lauf mit: ein Lauf,
+    #   ein Merge- und Release-Tor. Jobnamen "godot_spiel / <Name>"; sie stehen in der Liste soll von release.yml,
+    #   paket_release.yml und stadtbau_release.yml (urteil.py selbsttest prueft das gegen godot_spiel.yml). Nur Stufe voll
+    #   (Godot-Dateien machen den vollen Lauf noetig: werkzeuge/ci/ohne_mac.py); den Hinweis gibt der Job urteil unten.
+    name: godot_spiel
+    if: "(github.event.action != 'labeled' || github.event.label.name == 'voll') && ((github.event_name == 'workflow_dispatch' && inputs.stufe == 'voll') || (github.event_name == 'pull_request' && contains(github.event.pull_request.labels.*.name, 'voll')))"
+    permissions:
+      contents: read
+      actions: read
+    uses: ./.github/workflows/godot_spiel.yml
+    with:
+      aus_ci: true
+
   urteil:
     # Welle CI schneller 2 (Meldung P12-84 Punkt 2, Nico Frage 1 = a, Weisung P12-131): liest am Ende des Laufs die Jobs und
     # die Protokolle der roten Jobs (nur Lesen) und sagt, ob ein Rot nur von GitHub kommt (kein Rechner, Abfragebremse,
@@ -1252,7 +1273,7 @@ jobs:
     # Werkzeug-Jobs fuer die Lernplattform, mit ihnen fuer das Werkzeug), urteil.py selbsttest
     # prueft das. Regeln und feste Faelle mit Gegenproben: werkzeuge/starttest/urteil_github.py.
     name: urteil (GitHub oder echt)
-    needs: [tests, tests-mac-kurz, pakete, pakete-mac, pakete-stadtbau, sollwerte, android, release-entwurf, werkzeug, android-werkzeug, release-werkzeug]
+    needs: [tests, tests-mac-kurz, pakete, pakete-mac, pakete-stadtbau, sollwerte, android, release-entwurf, werkzeug, android-werkzeug, release-werkzeug, godot-spiel]
     if: "!cancelled() && (github.event.action != 'labeled' || github.event.label.name == 'voll' || github.event.label.name == 'werkzeug' || github.event.label.name == 'ohne-mac')"
     runs-on: ubuntu-latest
     timeout-minutes: 10

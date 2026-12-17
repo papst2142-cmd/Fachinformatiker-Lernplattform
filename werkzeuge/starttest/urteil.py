@@ -721,9 +721,11 @@ def werkzeug_listen_getrennt(texte=None, still=False):
             funde.append("%s ohne %s" % (os.path.basename(pfade[k]), SCHALTER_OHNE_WERKZEUG))
         if l != lp:
             funde.append("%s hat eine andere Liste als release.yml" % os.path.basename(pfade[k]))
-    # Weisung L-63 (M5): Windows Lernteil | Spiel als zwei Jobs, darum 19 (vorher 18); Intel-Metal (L-64) steht weiter darin
-    if len(lp) != 19:
-        funde.append("release.yml verlangt %d statt 19 Jobs" % len(lp))
+    # Weisung L-63 (M5): Windows Lernteil | Spiel als zwei Jobs, darum 19 (vorher 18); Intel-Metal (L-64) steht weiter darin;
+    # Weisung GU-04: dazu die Jobs godot_spiel (prueft godot_im_tor einzeln)
+    ohne_godot = [j for j in lp if not j.startswith(urteil_github.GODOT_PRAEFIX)]
+    if len(ohne_godot) != 19:
+        funde.append("release.yml verlangt %d statt 19 Jobs (ohne godot_spiel)" % len(ohne_godot))
     w = liste(pfade["werkzeug"]) or []
     if voll_w is not None and w != sorted(lp + voll_w):
         funde.append("stadtbau_release.yml soll ist nicht Lernplattform + Werkzeug-Jobs (fehlen %s, zu viel %s)"
@@ -737,6 +739,104 @@ def werkzeug_listen_getrennt(texte=None, still=False):
             print("Selbsttest Werkzeug-Tor (P12-835 A): Lernplattform %d Jobs ohne Werkzeug, Werkzeug-Release %d Jobs (mit %d Werkzeug-Jobs)"
                   % (len(lp), len(w), len(voll_w)))
     return 1 if funde else 0
+
+
+# Weisung GU-04: Name des Jobs godot-spiel in ci.yml (Aufruf von godot_spiel.yml, Vorsatz der Jobnamen "godot_spiel / ")
+GODOT_AUFRUF = "godot_spiel"
+
+
+def godot_im_tor(texte=None, still=False):
+    """Weisung GU-04 (Nico 17.12.2026, GU-02 Frage 1 = a): ab A 1.66.0 ein Lauf, ein Tor. ci.yml ruft im vollen Lauf
+    godot_spiel.yml auf (Job godot-spiel, name godot_spiel, uses, Eingabe aus_ci, nur Stufe voll, der Hinweis-Job wartet auf
+    ihn); godot_spiel.yml kennt workflow_call und laesst seinen eigenen Hinweis-Job aus ci.yml weg; die Liste soll von
+    release.yml, paket_release.yml und stadtbau_release.yml nennt genau alle Jobs von godot_spiel.yml mit "godot_spiel / ".
+    texte = {Pfad: Text} nur fuer Gegenproben."""
+    pfade = {"ci": ".github/workflows/ci.yml", "godot": urteil_github.GODOT_WORKFLOW, "lp": ".github/workflows/release.yml",
+             "paket": PAKET_RELEASE, "werkzeug": ".github/workflows/stadtbau_release.yml"}
+    if texte is None:
+        if not all(os.path.exists(p) for p in pfade.values()):
+            return 0
+        texte = {}
+        for p in pfade.values():
+            with open(p, encoding="utf-8") as f:
+                texte[p] = f.read()
+    funde = []
+    try:
+        soll = sorted(urteil_github.GODOT_PRAEFIX + n for n in urteil_github.godot_jobs(text=texte[pfade["godot"]]))
+    except (ValueError, KeyError) as e:
+        soll = []
+        funde.append("Jobs von godot_spiel.yml nicht lesbar (%s)" % e)
+    if not soll:
+        funde.append("godot_spiel.yml ohne Jobs")
+    ruf = job_block(texte[pfade["ci"]], "godot-spiel") or ""
+    if not ruf:
+        funde.append("ci.yml ruft godot_spiel.yml nicht auf (Job godot-spiel fehlt)")
+    else:
+        if "    uses: ./.github/workflows/godot_spiel.yml\n" not in ruf:
+            funde.append("Job godot-spiel in ci.yml nutzt nicht ./.github/workflows/godot_spiel.yml")
+        if not re.search(r"^    name: godot_spiel$", ruf, re.M):
+            funde.append("Job godot-spiel in ci.yml heisst nicht godot_spiel (Jobnamen der Listen)")
+        if not re.search(r"^      aus_ci: true$", ruf, re.M):
+            funde.append("Job godot-spiel in ci.yml ohne aus_ci: true")
+        b = re.search(r"^    if: (.+)$", ruf, re.M)
+        if not b or "inputs.stufe == 'voll'" not in b.group(1) or "'ohne-mac'" in b.group(1) or "'werkzeug'" in b.group(1):
+            funde.append("Job godot-spiel in ci.yml laeuft nicht genau in der Stufe voll")
+    hinweis = re.search(r"^    needs: \[(.*)\]$", job_block(texte[pfade["ci"]], "urteil") or "", re.M)
+    if not hinweis or "godot-spiel" not in {n.strip() for n in hinweis.group(1).split(",")}:
+        funde.append("Hinweis-Job urteil in ci.yml wartet nicht auf godot-spiel")
+    g = texte[pfade["godot"]]
+    if not re.search(r"^  workflow_call:\n    inputs:\n      aus_ci:\n", g, re.M):
+        funde.append("godot_spiel.yml ohne workflow_call mit Eingabe aus_ci")
+    if not re.search(r'^    if: "!cancelled\(\) && !inputs\.aus_ci"$', job_block(g, "urteil") or "", re.M):
+        funde.append("Hinweis-Job von godot_spiel.yml laeuft auch aus ci.yml (doppeltes Urteil)")
+    for k in ("lp", "paket", "werkzeug"):
+        block = re.search(r"(?<![A-Za-z_])soll='(.*?)'", texte[pfade[k]], re.S)
+        ist = sorted(z.strip() for z in block.group(1).splitlines() if z.strip().startswith(urteil_github.GODOT_PRAEFIX)) if block else []
+        if ist != soll:
+            funde.append("%s: Jobs godot_spiel nicht gleich godot_spiel.yml (fehlen %s, zu viel %s)"
+                         % (os.path.basename(pfade[k]), sorted(set(soll) - set(ist))[:2], sorted(set(ist) - set(soll))[:2]))
+    if not still:
+        for z in funde:
+            print("FEHLER: Selbsttest Godot-Tor: " + z)
+        if not funde:
+            print("Selbsttest Godot-Tor (GU-04): ci.yml ruft godot_spiel.yml (nur voll), %d Jobs godot_spiel in allen drei Listen" % len(soll))
+    return 1 if funde else 0
+
+
+def godot_im_tor_gegenprobe():
+    """Gegenproben GU-04: ein Godot-Job fehlt in release.yml, ein neuer Job in godot_spiel.yml fehlt in den Listen, ci.yml
+    ohne den Aufruf, Aufruf auch in ohne-mac, Hinweis-Job ohne godot-spiel, eigener Hinweis-Job auch aus ci.yml = rot."""
+    pfade = [".github/workflows/ci.yml", urteil_github.GODOT_WORKFLOW, ".github/workflows/release.yml", PAKET_RELEASE,
+             ".github/workflows/stadtbau_release.yml"]
+    if not all(os.path.exists(p) for p in pfade):
+        return 0
+    texte = {}
+    for p in pfade:
+        with open(p, encoding="utf-8") as f:
+            texte[p] = f.read()
+    ci, godot, lp = pfade[0], pfade[1], pfade[2]
+
+    def mit(pfad, alt, neu):
+        d = dict(texte)
+        d[pfad] = texte[pfad].replace(alt, neu, 1)
+        return d if d[pfad] != texte[pfad] else None
+    faelle = [
+        ("release.yml ohne Godot-Emulator", mit(lp, "          godot_spiel / android (Emulator, App -> Godot -> App)\n", "")),
+        ("neuer Job in godot_spiel.yml", mit(godot, "\n  urteil:\n", "\n  neu:\n    name: neu (Probe)\n    runs-on: ubuntu-latest\n\n  urteil:\n")),
+        ("ci.yml ohne Aufruf", mit(ci, "    uses: ./.github/workflows/godot_spiel.yml\n", "")),
+        ("Aufruf auch ohne-mac", mit(ci, "    name: godot_spiel\n    if: \"(github.event.action != 'labeled' || github.event.label.name == 'voll')",
+                                     "    name: godot_spiel\n    if: \"(github.event.action != 'labeled' || github.event.label.name == 'voll' || github.event.label.name == 'ohne-mac')")),
+        ("Hinweis-Job ohne godot-spiel", mit(ci, ", release-werkzeug, godot-spiel]", ", release-werkzeug]")),
+        ("Hinweis-Job godot_spiel auch aus ci.yml", mit(godot, '"!cancelled() && !inputs.aus_ci"', '"!cancelled()"')),
+    ]
+    rot = 0
+    for name, geaendert in faelle:
+        if geaendert is None or godot_im_tor(geaendert, still=True) != 1:
+            print("FEHLER: Selbsttest Godot-Tor: Gegenprobe '%s' nicht rot" % name)
+            rot = 1
+    if not rot:
+        print("Selbsttest Godot-Tor: %d Gegenproben rot" % len(faelle))
+    return rot
 
 
 def werkzeug_listen_gegenprobe():
@@ -826,16 +926,18 @@ def feste_jobs_gleich_release(ci=".github/workflows/ci.yml", release=".github/wo
     with open(ci, encoding="utf-8") as f:
         # Weisung P12-835 A: die Werkzeug-Jobs (feste Namen werkzeug (...)) prueft werkzeug_listen_getrennt
         fest = sorted(set(m.strip() for m in re.findall(r"^    name: (.+)$", f.read(), re.M)
-                          if "${{" not in m and m.strip() != urteil_github.HILFSJOB and not ist_werkzeug_job(m.strip())))
+                          if "${{" not in m and m.strip() != urteil_github.HILFSJOB and not ist_werkzeug_job(m.strip())
+                          and m.strip() != GODOT_AUFRUF))
     liste = soll_liste(release)
     if liste is None:
         print("FEHLER: Selbsttest feste Jobs: Liste soll='...' in " + release + " nicht gefunden")
         return 1
     # Matrix-Jobs (tests (...), pakete (<rid>)) prueft tests_jobs_gleich_release bzw. die Matrix; feste Namen wie
     # "sollwerte (Pruefsummen)" zaehlen hier mit; die Werkzeug-Jobs (seit Weisung P12-835 A, vorher "pakete (stadtbau win-x64)")
-    # prueft werkzeug_listen_getrennt
+    # prueft werkzeug_listen_getrennt; die Jobs godot_spiel (Weisung GU-04, Aufruf von godot_spiel.yml) prueft godot_im_tor
     soll = sorted(z for z in liste
-                  if not z.startswith("tests (") and not re.fullmatch(r"pakete \([a-z0-9-]+\)", z) and not ist_werkzeug_job(z))
+                  if not z.startswith("tests (") and not re.fullmatch(r"pakete \([a-z0-9-]+\)", z) and not ist_werkzeug_job(z)
+                  and not z.startswith(urteil_github.GODOT_PRAEFIX))
     if fest != soll:
         print("FEHLER: Selbsttest feste Jobs: ci.yml %s, release.yml %s" % (fest, soll))
         return 1
@@ -937,7 +1039,8 @@ def ohne_mac_stufe(ci=".github/workflows/ci.yml", release=".github/workflows/rel
     if len(erwartet) != 17:
         funde.append("Stufe ohne-mac hat %d statt 17 Jobs: %s" % (len(erwartet), erwartet))
     for name, block in job_bloecke(text):
-        if name != urteil_github.HILFSJOB and "ohne_mac.py pruefen" not in block:
+        # Weisung GU-04: der Aufruf von godot_spiel.yml hat keine eigenen Schritte und laeuft nur in voll (prueft godot_im_tor)
+        if name not in (urteil_github.HILFSJOB, GODOT_AUFRUF) and "ohne_mac.py pruefen" not in block:
             funde.append("Job %s ohne Waechter ohne_mac.py" % name)
     if not still:
         for z in funde:
@@ -1336,6 +1439,8 @@ def selbsttest():
     # Weisung P12-835 A: Werkzeug-Jobs zaehlen nicht fuer die Lernplattform, voll fuer den Werkzeug-Release (mit Gegenproben)
     rot |= werkzeug_listen_getrennt()
     rot |= werkzeug_listen_gegenprobe()
+    rot |= godot_im_tor()
+    rot |= godot_im_tor_gegenprobe()
     # Welle CI schneller 2 (Weisung P12-131): Stufe ohne-mac, Hinweis-Job urteil, Urteil GitHub oder echt (je mit Gegenproben)
     rot |= ohne_mac_stufe()
     rot |= ohne_mac_gegenprobe()
