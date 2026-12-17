@@ -20,8 +20,6 @@ namespace Stadtbau.Oberflaeche;
 /// </summary>
 public sealed class GrundrissFlaeche : Control
 {
-    private Projekt? _projekt;
-    private string? _ort;
     private double _zoom = 30;
     private Point _versatz;
     private bool _eingepasst;
@@ -39,28 +37,59 @@ public sealed class GrundrissFlaeche : Control
     /// <summary>Nur Start-Test (Gegenprobe): Fingerauswertung wie vor S 0.5.1.</summary>
     public bool GesteAltFuerTests { set => _geste = new Fingergeste(altFuerTests: value); }
 
+    /// <summary>S 0.83.0 (P12-995 Schritt 0): der Ablauf im Grundriss steht in <see cref="InnenAblauf"/> (Stadtbau.Core); diese Flaeche
+    /// zeichnet, wertet Maus und Finger aus und reicht weiter (dieselben Schritte nutzt das Godot-Werkzeug).</summary>
+    public InnenAblauf Ablauf { get; } = new();
+
+    private Projekt? _projekt => Ablauf.Projekt;
+
+    private string? _ort => Ablauf.Ort;
+
+    public Stelle? Auswahl => Ablauf.Auswahl;
+
+    public string? SetzenTyp { get => Ablauf.SetzenTyp; set => Ablauf.SetzenTyp = value; }
+
+    public bool Raster { get => Ablauf.Raster; set => Ablauf.Raster = value; }
+
+    public IReadOnlyList<StadtbauFund> Funde { get => Ablauf.Funde; set => Ablauf.Funde = value; }
+
+    public event Action? AuswahlGeaendert { add => Ablauf.AuswahlGeaendert += value; remove => Ablauf.AuswahlGeaendert -= value; }
+
+    public event Action<string>? Gemeldet { add => Ablauf.Gemeldet += value; remove => Ablauf.Gemeldet -= value; }
+
+    public bool Gesperrt => Ablauf.Gesperrt;
+
+    private PyObjekt? Gebaeude => Ablauf.GebaeudeJetzt;
+
+    public void Waehlen(Stelle? stelle) => Ablauf.Waehlen(stelle);
+
+    public Stelle? VerschiebenUm(double dx, double dy) => Ablauf.VerschiebenUm(dx, dy);
+
+    internal Projekt? Projekt => Ablauf.Projekt;
+
+    internal string? Ort => Ablauf.Ort;
+
+    internal PyObjekt? GebaeudeJetzt => Ablauf.GebaeudeJetzt;
+
+    public void Drehen() => Ablauf.Drehen();
+
+    public void Kopieren() => Ablauf.Kopieren();
+
+    public void Loeschen() => Ablauf.Loeschen();
+
+    public Stelle? SetzenAn(double x, double y) => Ablauf.SetzenAn(x, y);
+
+    private static bool Gueltig(PyObjekt g, Stelle s) => InnenAblauf.Gueltig(g, s);
+
+    private void AnkunftAblegen(string id, double x, double y) => Ablauf.AnkunftAblegen(id, x, y);
+
     public GrundrissFlaeche()
     {
         Focusable = true;
         ClipToBounds = true;
+        Ablauf.NeuZeichnen += InvalidateVisual;
     }
 
-    /// <summary>Stueck, das gerade gewaehlt ist (Feld rechts zeigt es).</summary>
-    public Stelle? Auswahl { get; private set; }
-
-    /// <summary>Typ aus dem Katalog, der beim naechsten Tippen gesetzt wird (null = waehlen und schieben).</summary>
-    public string? SetzenTyp { get; set; }
-
-    /// <summary>Auf dem Raster 0,5 schieben (aus: 0,1).</summary>
-    public bool Raster { get; set; } = true;
-
-    /// <summary>Funde der letzten Pruefung (mit Stelle als Markierung im Grundriss).</summary>
-    public IReadOnlyList<StadtbauFund> Funde { get; set; } = [];
-
-    public event Action? AuswahlGeaendert;
-
-    /// <summary>Text fuer Screenreader und Statuszeile nach einer Aenderung.</summary>
-    public event Action<string>? Gemeldet;
 
     public double Zoom => _zoom;
 
@@ -72,33 +101,14 @@ public sealed class GrundrissFlaeche : Control
 
     public void Zeigen(Projekt? projekt, string? ort)
     {
-        var anderer = !ReferenceEquals(projekt, _projekt) || ort != _ort;
-        _projekt = projekt;
-        _ort = ort;
-        if (anderer)
+        if (Ablauf.Zeigen(projekt, ort))
         {
-            Waehlen(null);
             _eingepasst = false;
             Einpassen();
         }
         InvalidateVisual();
     }
 
-    /// <summary>
-    /// Nur ansehen: Projekt nur zum Lesen oder ein Raum des Spiels (Welle S 0.60.0, <see cref="SpielRaeume"/>); dann waehlt ein
-    /// Tipp nur, nichts wird verschoben, gesetzt, gedreht, kopiert oder geloescht.
-    /// </summary>
-    /// <remarks>Seit S 0.64.0 (Weisung P12-381): ein Raum des Spiels nur, solange „Ändern“ aus ist.</remarks>
-    public bool Gesperrt => _projekt is null || _projekt.NurLesen || (SpielRaeume.Ist(_ort) && !_projekt.SpielRaumInBearbeitung(_ort!));
-
-    private PyObjekt? Gebaeude => _projekt is not null && _ort is not null ? _projekt.Grundriss(_ort) : null;
-
-    public void Waehlen(Stelle? stelle)
-    {
-        Auswahl = stelle;
-        AuswahlGeaendert?.Invoke();
-        InvalidateVisual();
-    }
 
     // ---- Ansicht ---------------------------------------------------------------------------------
 
@@ -558,18 +568,6 @@ public sealed class GrundrissFlaeche : Control
         }
     }
 
-    private static bool Gueltig(PyObjekt g, Stelle s)
-    {
-        try
-        {
-            _ = Bearbeitung.Deko(g, s);
-            return true;
-        }
-        catch (Exception e) when (e is ArgumentException or InvalidOperationException or InvalidCastException or NullReferenceException)
-        {
-            return false;
-        }
-    }
 
     // ---- Bedienung -------------------------------------------------------------------------------
 
@@ -747,7 +745,7 @@ public sealed class GrundrissFlaeche : Control
                     Key.Up => (0.0, -schritt),
                     _ => (0.0, schritt),
                 };
-                Waehlen(_projekt.Aendern(_ort, "Verschieben", g => Bearbeitung.Verschieben(g, a, dx, dy, Raster)));
+                Ablauf.VerschiebenStill(dx, dy);
                 return true;
             case Key.R when mod == KeyModifiers.None:
                 Drehen();
@@ -766,76 +764,6 @@ public sealed class GrundrissFlaeche : Control
         }
     }
 
-    /// <summary>
-    /// Das gewaehlte Stueck um (dx, dy) verschieben (ganze Rasterschritte) und neu waehlen; ein Schritt im Verlauf. S 0.50.0:
-    /// derselbe Schritt fuer das Ziehen im Grundriss und in 3D (<see cref="InnenDreiBedienung"/>).
-    /// </summary>
-    public Stelle? VerschiebenUm(double dx, double dy)
-    {
-        if (_projekt is null || _ort is null || Auswahl is not { } a || Gesperrt)
-        {
-            return null;
-        }
-        var neu = _projekt.Aendern(_ort, "Verschieben", g => Bearbeitung.Verschieben(g, a, dx, dy, Raster));
-        Waehlen(neu);
-        Gemeldet?.Invoke("Verschoben");
-        return neu;
-    }
-
-    /// <summary>S 0.50.0: das Projekt dieser Flaeche (die 3D-Bedienung des Innenraums arbeitet auf demselben).</summary>
-    internal Projekt? Projekt => _projekt;
-
-    /// <summary>S 0.50.0: offener Innenraum oder Etage „ort@k“ (null = keiner).</summary>
-    internal string? Ort => _ort;
-
-    /// <summary>S 0.50.0: Grundriss des offenen Innenraums (null = keiner).</summary>
-    internal PyObjekt? GebaeudeJetzt => Gebaeude;
-
-    public void Drehen()
-    {
-        if (_projekt is not null && _ort is not null && Auswahl is { } a && !Gesperrt)
-        {
-            _projekt.Aendern(_ort, "Drehen", g => Bearbeitung.Drehen(g, a));
-            Waehlen(a);
-            Gemeldet?.Invoke("Gedreht");
-        }
-    }
-
-    public void Kopieren()
-    {
-        if (_projekt is not null && _ort is not null && Auswahl is { } a && !Gesperrt)
-        {
-            Waehlen(_projekt.Aendern(_ort, "Kopie", g => Bearbeitung.Kopieren(g, a)));
-            Gemeldet?.Invoke("Kopie angelegt");
-        }
-    }
-
-    public void Loeschen()
-    {
-        if (_projekt is not null && _ort is not null && Auswahl is { } a && !Gesperrt)
-        {
-            _projekt.Aendern(_ort, "Löschen", g => Bearbeitung.Loeschen(g, a));
-            Waehlen(null);
-            Gemeldet?.Invoke("Gelöscht");
-        }
-    }
-
-    /// <summary>Das Stueck aus dem Katalog (<see cref="SetzenTyp"/>) mit der Mitte bei (x, y) setzen und waehlen.</summary>
-    public Stelle? SetzenAn(double x, double y)
-    {
-        if (_projekt is null || _ort is null || SetzenTyp is not { } typ || Gesperrt)
-        {
-            return null;
-        }
-        var neu = _projekt.Aendern(_ort, "Setzen", g => Bearbeitung.Setzen(g, typ, x, y, Raster));
-        SetzenTyp = null;
-        if (neu is not null)
-        {
-            Waehlen(neu);
-            Gemeldet?.Invoke(Bearbeitung.TeilName(typ) + " gesetzt");
-        }
-        return neu;
-    }
 
     /// <summary>Fuer Tests und Start-Test: Stueck an einer Weltstelle antippen wie mit dem Finger.</summary>
     public Point BildPunkt(double x, double y) => new(_versatz.X + (x * _zoom), _versatz.Y + (y * _zoom));
@@ -864,19 +792,6 @@ public sealed class GrundrissFlaeche : Control
         Ankuenfte().Where(a => Math.Sqrt(((a.X - x) * (a.X - x)) + ((a.Y - y) * (a.Y - y))) <= AnkunftGreifen)
             .OrderBy(a => ((a.X - x) * (a.X - x)) + ((a.Y - y) * (a.Y - y))).Select(a => a.Id).FirstOrDefault();
 
-    private void AnkunftAblegen(string id, double x, double y)
-    {
-        if (_projekt is null || _ort is null || Gesperrt)
-        {
-            InvalidateVisual();
-            return;
-        }
-        var r = Raster ? Bearbeitung.RasterFein : 0.01;
-        var (nx, ny) = (Bearbeitung.AufRaster(x, r), Bearbeitung.AufRaster(y, r));
-        _projekt.EtagenAendern(_ort, Texte.AnkunftVerschoben, (g, k) => EtagenBearbeitung.AnkunftSetzen(g, id, k, nx, ny));
-        InvalidateVisual();
-        Gemeldet?.Invoke(Texte.AnkunftVerschoben);
-    }
 
     /// <summary>Start-Test und Tests: Pfeil der Ankunft an eine Weltstelle ziehen wie mit dem Finger.</summary>
     public void AnkunftZiehenFuerTests(string id, double x, double y) => AnkunftAblegen(id, x, y);

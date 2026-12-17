@@ -108,7 +108,7 @@ public sealed partial class KartenFlaeche
         }
         _arbeitZiehen = false;
         InvalidateVisual();
-        Gemeldet?.Invoke(Texte.QuestArbeitsortZiehenAbgebrochen);
+        Ablauf.Melden(Texte.QuestArbeitsortZiehenAbgebrochen);
         return true;
     }
 
