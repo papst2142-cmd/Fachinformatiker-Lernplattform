@@ -341,6 +341,13 @@ public sealed class FigurBau
             haut = ArmBewegt(s, sk, haut, koerper.Skin, outfit, kleidung);
             // A 1.65.0 (P12-941 Punkt 3, Probe c, nur Schalter B2VAERMELZU=an): Abschluss im langen Aermel, nach allen Aenderungen am Aermel
             if (FigurAermelZu.RingAn && FigurAermelZu.Bauen(sk, outfit, haut, koerper.Skin, kleidung, Melde) is { } ring) { outfit.Add(ring); }
+            if (FigurBund.An && kleidung is "bluse_rock" or "kleid")
+            {
+                // Rock 3 (Nico 17.12.2026 11:11 MEZ "Huefte muss zu sein"): Oberteil unter dem Guertel bis an den Guertel (FigurBund)
+                var (be, bg, bm) = FigurBund.Fuellen(sk, outfit);
+                Melde(string.Create(CultureInfo.InvariantCulture, $"  bund {k} {kleidung}: oberteil-ecken {be}, guertel-ecken {bg}, hoechstens {bm * 1000:0.0} mm"));
+                NahtMelden(naht, outfit, k, kleidung, "bund");
+            }
             {
                 // Pruefung Gesaess (FigurGesaess.Pruefen, Zeile "gesaess" liest FigurHueftePruefung); Gegenprobe: Gewichte der Quelle (je Koerper
                 // muss mindestens eine Kleidung in der Gegenprobe rot sein, das prueft FigurHueftePruefung)
