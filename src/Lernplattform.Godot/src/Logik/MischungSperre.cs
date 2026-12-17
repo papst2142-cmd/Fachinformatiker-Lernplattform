@@ -12,11 +12,14 @@ public static class MischungSperre
 {
     public const string Datei = "mischung_pruefung.json";
 
-    /// <summary>Grund fuer den Spieler je Art der roten Zeile (Anfang der Zeile), in dieser Reihenfolge gesucht.</summary>
+    /// <summary>
+    /// Grund fuer den Spieler je Art der roten Zeile (Anfang der Zeile), in dieser Reihenfolge gesucht. %u = das Unterteil der Kombination
+    /// mit Artikel (A 1.65.0, Weisung P12-965 S7: Pullover + Rock hiess "die Hose sticht am Bund durch").
+    /// </summary>
     public static readonly IReadOnlyList<(string Anfang, string Grund)> Gruende =
     [
-        ("Fremder Stoff am Bund", "die Hose sticht am Bund durch"),
-        ("Fremde Farbe im Oberteil", "das Unterteil sticht durch das Oberteil"),
+        ("Fremder Stoff am Bund", "%u sticht am Bund durch"),
+        ("Fremde Farbe im Oberteil", "%u sticht durch das Oberteil"),
         ("Radlerhose sichtbar", "die Radlerhose ist zu sehen"),
         ("Saum gezackt", "ein Saum ist gezackt"),
         ("Haut am Knoechel", "zwischen Hose und Schuh ist Haut zu sehen"),
@@ -44,10 +47,19 @@ public static class MischungSperre
                 return bekannt.Any(e => BekanntRot.Deckt(e, r2)) || ganz.Any(e => BekanntRot.Deckt(e, r2));
             });
             if (gedeckt) { continue; }
-            var grund = Gruende.First(g => r.StartsWith(g.Anfang, StringComparison.Ordinal)).Grund;
+            var grund = Gruende.First(g => r.StartsWith(g.Anfang, StringComparison.Ordinal)).Grund.Replace("%u", Unterteil(k, kl), StringComparison.Ordinal);
             var liste = gruende.TryGetValue($"{k} {kl}", out var l) ? l : gruende[$"{k} {kl}"] = [];
             if (!liste.Contains(grund)) { liste.Add(grund); }
         }
         return new SortedDictionary<string, string>(gruende.ToDictionary(x => x.Key, x => string.Join(", ", x.Value)), StringComparer.Ordinal);
+    }
+
+    /// <summary>Unterteil einer Kombination ("oberteil+unterteil+schuhe") mit Artikel, so wie es der Spieler im Schrank sieht.</summary>
+    public static string Unterteil(string koerper, string kennung)
+    {
+        var u = kennung.Split('+')[1];
+        if (u == "kleid") { return "das Kleid"; }
+        var name = Lernplattform.Core.Spiel.Kleidungsteile.Name(koerper, u, Lernplattform.Core.Spiel.Kleidungsteile.Unterteil);
+        return (name == "Rock" ? "der " : "die ") + name;
     }
 }

@@ -153,7 +153,8 @@ public static class FigurMischung
     public static readonly string[] Stichprobe =
     [
         "mann hemd+alltag+alltag", "mann jacke+anzug+anzug", "mann alltag+anzug+alltag", "mann anzug+jacke+hemd",
-        "frau hosenanzug+bluse_rock+alltag", "frau jacke+alltag+jacke", "frau bluse_rock+hosenanzug+alltag", "frau kleid+kleid+jacke",
+        // frau bluse_rock+hosenanzug+alltag = Fund M3 (Weisung P12-965, Bund im Spiel stehend hinten), seit B2P-51b gesperrt
+        "frau hosenanzug+bluse_rock+alltag", "frau bluse_rock+hosenanzug+alltag", "frau jacke+bluse_rock+alltag", "frau kleid+kleid+jacke",
     ];
 
     /// <summary>Hat das Unterteil einen Rock (Beine bleiben Haut)?</summary>

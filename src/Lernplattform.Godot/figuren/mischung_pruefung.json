@@ -4830,7 +4830,7 @@
   {
    "koerper": "mann",
    "kleidung": "alltag",
-   "fremd_bilder": 176,
+   "fremd_bilder": 240,
    "fremd_rot": 0,
    "fremd_groesst": 0,
    "fremd_gegenprobe": 1
@@ -4838,7 +4838,7 @@
   {
    "koerper": "mann",
    "kleidung": "anzug",
-   "fremd_bilder": 176,
+   "fremd_bilder": 240,
    "fremd_rot": 0,
    "fremd_groesst": 0,
    "fremd_gegenprobe": 1
@@ -4846,7 +4846,7 @@
   {
    "koerper": "mann",
    "kleidung": "hemd",
-   "fremd_bilder": 176,
+   "fremd_bilder": 240,
    "fremd_rot": 1,
    "fremd_groesst": 26,
    "fremd_gegenprobe": 1
@@ -4854,7 +4854,7 @@
   {
    "koerper": "mann",
    "kleidung": "jacke",
-   "fremd_bilder": 176,
+   "fremd_bilder": 240,
    "fremd_rot": 0,
    "fremd_groesst": 0,
    "fremd_gegenprobe": 1
@@ -4862,15 +4862,15 @@
   {
    "koerper": "frau",
    "kleidung": "alltag",
-   "fremd_bilder": 176,
-   "fremd_rot": 30,
-   "fremd_groesst": 35,
+   "fremd_bilder": 240,
+   "fremd_rot": 47,
+   "fremd_groesst": 37,
    "fremd_gegenprobe": 1
   },
   {
    "koerper": "frau",
    "kleidung": "bluse_rock",
-   "fremd_bilder": 176,
+   "fremd_bilder": 240,
    "fremd_rot": 4,
    "fremd_groesst": 6,
    "fremd_gegenprobe": 1
@@ -4878,7 +4878,7 @@
   {
    "koerper": "frau",
    "kleidung": "hosenanzug",
-   "fremd_bilder": 176,
+   "fremd_bilder": 240,
    "fremd_rot": 3,
    "fremd_groesst": 5,
    "fremd_gegenprobe": 1
@@ -4886,7 +4886,7 @@
   {
    "koerper": "frau",
    "kleidung": "jacke",
-   "fremd_bilder": 176,
+   "fremd_bilder": 240,
    "fremd_rot": 0,
    "fremd_groesst": 0,
    "fremd_gegenprobe": 1
@@ -4894,7 +4894,7 @@
   {
    "koerper": "frau",
    "kleidung": "kleid",
-   "fremd_bilder": 176,
+   "fremd_bilder": 240,
    "fremd_rot": 0,
    "fremd_groesst": 0,
    "fremd_gegenprobe": 1
@@ -4902,7 +4902,7 @@
   {
    "koerper": "mann",
    "kleidung": "alltag+alltag+anzug",
-   "fremd_bilder": 176,
+   "fremd_bilder": 240,
    "fremd_rot": 0,
    "fremd_groesst": 0,
    "fremd_gegenprobe": 1
@@ -4910,7 +4910,7 @@
   {
    "koerper": "mann",
    "kleidung": "alltag+anzug+anzug",
-   "fremd_bilder": 176,
+   "fremd_bilder": 240,
    "fremd_rot": 0,
    "fremd_groesst": 0,
    "fremd_gegenprobe": 1
@@ -4918,7 +4918,7 @@
   {
    "koerper": "mann",
    "kleidung": "alltag+hemd+anzug",
-   "fremd_bilder": 176,
+   "fremd_bilder": 240,
    "fremd_rot": 0,
    "fremd_groesst": 0,
    "fremd_gegenprobe": 1
@@ -4926,7 +4926,7 @@
   {
    "koerper": "mann",
    "kleidung": "alltag+jacke+anzug",
-   "fremd_bilder": 176,
+   "fremd_bilder": 240,
    "fremd_rot": 0,
    "fremd_groesst": 0,
    "fremd_gegenprobe": 1
@@ -4934,15 +4934,15 @@
   {
    "koerper": "mann",
    "kleidung": "anzug+alltag+anzug",
-   "fremd_bilder": 176,
-   "fremd_rot": 13,
-   "fremd_groesst": 22,
+   "fremd_bilder": 240,
+   "fremd_rot": 37,
+   "fremd_groesst": 44,
    "fremd_gegenprobe": 1
   },
   {
    "koerper": "mann",
    "kleidung": "anzug+anzug+hemd",
-   "fremd_bilder": 176,
+   "fremd_bilder": 240,
    "fremd_rot": 0,
    "fremd_groesst": 0,
    "fremd_gegenprobe": 1
@@ -4950,7 +4950,7 @@
   {
    "koerper": "mann",
    "kleidung": "anzug+hemd+hemd",
-   "fremd_bilder": 176,
+   "fremd_bilder": 240,
    "fremd_rot": 0,
    "fremd_groesst": 0,
    "fremd_gegenprobe": 1
@@ -4958,7 +4958,7 @@
   {
    "koerper": "mann",
    "kleidung": "anzug+jacke+hemd",
-   "fremd_bilder": 176,
+   "fremd_bilder": 240,
    "fremd_rot": 0,
    "fremd_groesst": 0,
    "fremd_gegenprobe": 1
@@ -4966,7 +4966,7 @@
   {
    "koerper": "mann",
    "kleidung": "hemd+alltag+hemd",
-   "fremd_bilder": 176,
+   "fremd_bilder": 240,
    "fremd_rot": 13,
    "fremd_groesst": 11,
    "fremd_gegenprobe": 1
@@ -4974,15 +4974,15 @@
   {
    "koerper": "mann",
    "kleidung": "hemd+anzug+hemd",
-   "fremd_bilder": 176,
-   "fremd_rot": 62,
+   "fremd_bilder": 240,
+   "fremd_rot": 87,
    "fremd_groesst": 380,
    "fremd_gegenprobe": 2
   },
   {
    "koerper": "mann",
    "kleidung": "hemd+hemd+jacke",
-   "fremd_bilder": 176,
+   "fremd_bilder": 240,
    "fremd_rot": 1,
    "fremd_groesst": 26,
    "fremd_gegenprobe": 1
@@ -4990,31 +4990,31 @@
   {
    "koerper": "mann",
    "kleidung": "hemd+jacke+jacke",
-   "fremd_bilder": 176,
-   "fremd_rot": 85,
+   "fremd_bilder": 240,
+   "fremd_rot": 130,
    "fremd_groesst": 78,
    "fremd_gegenprobe": 3
   },
   {
    "koerper": "mann",
    "kleidung": "jacke+alltag+jacke",
-   "fremd_bilder": 176,
-   "fremd_rot": 10,
+   "fremd_bilder": 240,
+   "fremd_rot": 11,
    "fremd_groesst": 18,
    "fremd_gegenprobe": 1
   },
   {
    "koerper": "mann",
    "kleidung": "jacke+anzug+jacke",
-   "fremd_bilder": 176,
-   "fremd_rot": 32,
+   "fremd_bilder": 240,
+   "fremd_rot": 43,
    "fremd_groesst": 494,
    "fremd_gegenprobe": 1
   },
   {
    "koerper": "mann",
    "kleidung": "jacke+hemd+jacke",
-   "fremd_bilder": 176,
+   "fremd_bilder": 240,
    "fremd_rot": 0,
    "fremd_groesst": 0,
    "fremd_gegenprobe": 1
@@ -5022,15 +5022,15 @@
   {
    "koerper": "frau",
    "kleidung": "alltag+alltag+bluse_rock",
-   "fremd_bilder": 176,
-   "fremd_rot": 30,
-   "fremd_groesst": 35,
+   "fremd_bilder": 240,
+   "fremd_rot": 47,
+   "fremd_groesst": 37,
    "fremd_gegenprobe": 1
   },
   {
    "koerper": "frau",
    "kleidung": "alltag+bluse_rock+alltag",
-   "fremd_bilder": 176,
+   "fremd_bilder": 240,
    "fremd_rot": 6,
    "fremd_groesst": 139,
    "fremd_gegenprobe": 1
@@ -5038,7 +5038,7 @@
   {
    "koerper": "frau",
    "kleidung": "alltag+bluse_rock+kleid",
-   "fremd_bilder": 176,
+   "fremd_bilder": 240,
    "fremd_rot": 6,
    "fremd_groesst": 139,
    "fremd_gegenprobe": 1
@@ -5046,31 +5046,31 @@
   {
    "koerper": "frau",
    "kleidung": "alltag+hosenanzug+jacke",
-   "fremd_bilder": 176,
-   "fremd_rot": 10,
+   "fremd_bilder": 240,
+   "fremd_rot": 23,
    "fremd_groesst": 2,
    "fremd_gegenprobe": 1
   },
   {
    "koerper": "frau",
    "kleidung": "alltag+jacke+hosenanzug",
-   "fremd_bilder": 176,
-   "fremd_rot": 15,
+   "fremd_bilder": 240,
+   "fremd_rot": 16,
    "fremd_groesst": 71,
    "fremd_gegenprobe": 1
   },
   {
    "koerper": "frau",
    "kleidung": "bluse_rock+alltag+bluse_rock",
-   "fremd_bilder": 176,
-   "fremd_rot": 8,
-   "fremd_groesst": 3,
+   "fremd_bilder": 240,
+   "fremd_rot": 25,
+   "fremd_groesst": 8,
    "fremd_gegenprobe": 1
   },
   {
    "koerper": "frau",
    "kleidung": "bluse_rock+bluse_rock+alltag",
-   "fremd_bilder": 176,
+   "fremd_bilder": 240,
    "fremd_rot": 4,
    "fremd_groesst": 6,
    "fremd_gegenprobe": 1
@@ -5078,31 +5078,31 @@
   {
    "koerper": "frau",
    "kleidung": "bluse_rock+hosenanzug+alltag",
-   "fremd_bilder": 176,
-   "fremd_rot": 0,
-   "fremd_groesst": 0,
+   "fremd_bilder": 240,
+   "fremd_rot": 4,
+   "fremd_groesst": 10,
    "fremd_gegenprobe": 1
   },
   {
    "koerper": "frau",
    "kleidung": "bluse_rock+hosenanzug+kleid",
-   "fremd_bilder": 176,
-   "fremd_rot": 0,
-   "fremd_groesst": 0,
+   "fremd_bilder": 240,
+   "fremd_rot": 4,
+   "fremd_groesst": 10,
    "fremd_gegenprobe": 1
   },
   {
    "koerper": "frau",
    "kleidung": "bluse_rock+jacke+jacke",
-   "fremd_bilder": 176,
-   "fremd_rot": 24,
+   "fremd_bilder": 240,
+   "fremd_rot": 26,
    "fremd_groesst": 7,
    "fremd_gegenprobe": 1
   },
   {
    "koerper": "frau",
    "kleidung": "hosenanzug+alltag+hosenanzug",
-   "fremd_bilder": 176,
+   "fremd_bilder": 240,
    "fremd_rot": 2,
    "fremd_groesst": 36,
    "fremd_gegenprobe": 1
@@ -5110,15 +5110,15 @@
   {
    "koerper": "frau",
    "kleidung": "hosenanzug+bluse_rock+bluse_rock",
-   "fremd_bilder": 176,
-   "fremd_rot": 65,
+   "fremd_bilder": 240,
+   "fremd_rot": 90,
    "fremd_groesst": 290,
    "fremd_gegenprobe": 1
   },
   {
    "koerper": "frau",
    "kleidung": "hosenanzug+hosenanzug+alltag",
-   "fremd_bilder": 176,
+   "fremd_bilder": 240,
    "fremd_rot": 3,
    "fremd_groesst": 5,
    "fremd_gegenprobe": 1
@@ -5126,7 +5126,7 @@
   {
    "koerper": "frau",
    "kleidung": "hosenanzug+jacke+alltag",
-   "fremd_bilder": 176,
+   "fremd_bilder": 240,
    "fremd_rot": 3,
    "fremd_groesst": 40,
    "fremd_gegenprobe": 1
@@ -5134,7 +5134,7 @@
   {
    "koerper": "frau",
    "kleidung": "hosenanzug+jacke+kleid",
-   "fremd_bilder": 176,
+   "fremd_bilder": 240,
    "fremd_rot": 3,
    "fremd_groesst": 40,
    "fremd_gegenprobe": 1
@@ -5142,15 +5142,15 @@
   {
    "koerper": "frau",
    "kleidung": "jacke+alltag+jacke",
-   "fremd_bilder": 176,
-   "fremd_rot": 2,
-   "fremd_groesst": 2,
+   "fremd_bilder": 240,
+   "fremd_rot": 16,
+   "fremd_groesst": 18,
    "fremd_gegenprobe": 1
   },
   {
    "koerper": "frau",
    "kleidung": "jacke+bluse_rock+hosenanzug",
-   "fremd_bilder": 176,
+   "fremd_bilder": 240,
    "fremd_rot": 4,
    "fremd_groesst": 6,
    "fremd_gegenprobe": 1
@@ -5158,15 +5158,15 @@
   {
    "koerper": "frau",
    "kleidung": "jacke+hosenanzug+bluse_rock",
-   "fremd_bilder": 176,
-   "fremd_rot": 3,
+   "fremd_bilder": 240,
+   "fremd_rot": 9,
    "fremd_groesst": 2,
    "fremd_gegenprobe": 1
   },
   {
    "koerper": "frau",
    "kleidung": "jacke+jacke+alltag",
-   "fremd_bilder": 176,
+   "fremd_bilder": 240,
    "fremd_rot": 0,
    "fremd_groesst": 0,
    "fremd_gegenprobe": 1
@@ -5174,7 +5174,7 @@
   {
    "koerper": "frau",
    "kleidung": "kleid+kleid+alltag",
-   "fremd_bilder": 176,
+   "fremd_bilder": 240,
    "fremd_rot": 0,
    "fremd_groesst": 0,
    "fremd_gegenprobe": 1
@@ -5182,7 +5182,7 @@
   {
    "koerper": "mann",
    "kleidung": "alltag+alltag+hemd",
-   "fremd_bilder": 176,
+   "fremd_bilder": 240,
    "fremd_rot": 0,
    "fremd_groesst": 0,
    "fremd_gegenprobe": 1
@@ -5190,7 +5190,7 @@
   {
    "koerper": "mann",
    "kleidung": "alltag+anzug+hemd",
-   "fremd_bilder": 176,
+   "fremd_bilder": 240,
    "fremd_rot": 0,
    "fremd_groesst": 0,
    "fremd_gegenprobe": 1
@@ -5198,7 +5198,7 @@
   {
    "koerper": "mann",
    "kleidung": "alltag+hemd+hemd",
-   "fremd_bilder": 176,
+   "fremd_bilder": 240,
    "fremd_rot": 0,
    "fremd_groesst": 0,
    "fremd_gegenprobe": 1
@@ -5206,7 +5206,7 @@
   {
    "koerper": "mann",
    "kleidung": "alltag+jacke+hemd",
-   "fremd_bilder": 176,
+   "fremd_bilder": 240,
    "fremd_rot": 0,
    "fremd_groesst": 0,
    "fremd_gegenprobe": 1
@@ -5214,15 +5214,15 @@
   {
    "koerper": "mann",
    "kleidung": "anzug+alltag+hemd",
-   "fremd_bilder": 176,
-   "fremd_rot": 13,
-   "fremd_groesst": 22,
+   "fremd_bilder": 240,
+   "fremd_rot": 37,
+   "fremd_groesst": 44,
    "fremd_gegenprobe": 1
   },
   {
    "koerper": "mann",
    "kleidung": "anzug+anzug+jacke",
-   "fremd_bilder": 176,
+   "fremd_bilder": 240,
    "fremd_rot": 0,
    "fremd_groesst": 0,
    "fremd_gegenprobe": 1
@@ -5230,7 +5230,7 @@
   {
    "koerper": "mann",
    "kleidung": "anzug+hemd+jacke",
-   "fremd_bilder": 176,
+   "fremd_bilder": 240,
    "fremd_rot": 0,
    "fremd_groesst": 0,
    "fremd_gegenprobe": 1
@@ -5238,7 +5238,7 @@
   {
    "koerper": "mann",
    "kleidung": "anzug+jacke+jacke",
-   "fremd_bilder": 176,
+   "fremd_bilder": 240,
    "fremd_rot": 0,
    "fremd_groesst": 0,
    "fremd_gegenprobe": 1
@@ -5246,7 +5246,7 @@
   {
    "koerper": "mann",
    "kleidung": "hemd+alltag+jacke",
-   "fremd_bilder": 176,
+   "fremd_bilder": 240,
    "fremd_rot": 13,
    "fremd_groesst": 11,
    "fremd_gegenprobe": 1
@@ -5254,39 +5254,39 @@
   {
    "koerper": "mann",
    "kleidung": "hemd+anzug+jacke",
-   "fremd_bilder": 176,
-   "fremd_rot": 62,
+   "fremd_bilder": 240,
+   "fremd_rot": 87,
    "fremd_groesst": 380,
    "fremd_gegenprobe": 2
   },
   {
    "koerper": "mann",
    "kleidung": "hemd+jacke+alltag",
-   "fremd_bilder": 176,
-   "fremd_rot": 85,
+   "fremd_bilder": 240,
+   "fremd_rot": 130,
    "fremd_groesst": 78,
    "fremd_gegenprobe": 3
   },
   {
    "koerper": "mann",
    "kleidung": "jacke+alltag+alltag",
-   "fremd_bilder": 176,
-   "fremd_rot": 10,
+   "fremd_bilder": 240,
+   "fremd_rot": 11,
    "fremd_groesst": 18,
    "fremd_gegenprobe": 1
   },
   {
    "koerper": "mann",
    "kleidung": "jacke+anzug+alltag",
-   "fremd_bilder": 176,
-   "fremd_rot": 32,
+   "fremd_bilder": 240,
+   "fremd_rot": 43,
    "fremd_groesst": 494,
    "fremd_gegenprobe": 1
   },
   {
    "koerper": "mann",
    "kleidung": "jacke+hemd+alltag",
-   "fremd_bilder": 176,
+   "fremd_bilder": 240,
    "fremd_rot": 0,
    "fremd_groesst": 0,
    "fremd_gegenprobe": 1
@@ -5294,7 +5294,7 @@
   {
    "koerper": "mann",
    "kleidung": "jacke+jacke+alltag",
-   "fremd_bilder": 176,
+   "fremd_bilder": 240,
    "fremd_rot": 0,
    "fremd_groesst": 0,
    "fremd_gegenprobe": 1
@@ -5302,15 +5302,15 @@
   {
    "koerper": "frau",
    "kleidung": "alltag+alltag+hosenanzug",
-   "fremd_bilder": 176,
-   "fremd_rot": 30,
-   "fremd_groesst": 35,
+   "fremd_bilder": 240,
+   "fremd_rot": 47,
+   "fremd_groesst": 37,
    "fremd_gegenprobe": 1
   },
   {
    "koerper": "frau",
    "kleidung": "alltag+bluse_rock+bluse_rock",
-   "fremd_bilder": 176,
+   "fremd_bilder": 240,
    "fremd_rot": 6,
    "fremd_groesst": 139,
    "fremd_gegenprobe": 1
@@ -5318,39 +5318,39 @@
   {
    "koerper": "frau",
    "kleidung": "alltag+hosenanzug+alltag",
-   "fremd_bilder": 176,
-   "fremd_rot": 10,
+   "fremd_bilder": 240,
+   "fremd_rot": 23,
    "fremd_groesst": 2,
    "fremd_gegenprobe": 1
   },
   {
    "koerper": "frau",
    "kleidung": "alltag+hosenanzug+kleid",
-   "fremd_bilder": 176,
-   "fremd_rot": 10,
+   "fremd_bilder": 240,
+   "fremd_rot": 23,
    "fremd_groesst": 2,
    "fremd_gegenprobe": 1
   },
   {
    "koerper": "frau",
    "kleidung": "alltag+jacke+jacke",
-   "fremd_bilder": 176,
-   "fremd_rot": 15,
+   "fremd_bilder": 240,
+   "fremd_rot": 16,
    "fremd_groesst": 71,
    "fremd_gegenprobe": 1
   },
   {
    "koerper": "frau",
    "kleidung": "bluse_rock+alltag+hosenanzug",
-   "fremd_bilder": 176,
-   "fremd_rot": 8,
-   "fremd_groesst": 3,
+   "fremd_bilder": 240,
+   "fremd_rot": 25,
+   "fremd_groesst": 8,
    "fremd_gegenprobe": 1
   },
   {
    "koerper": "frau",
    "kleidung": "bluse_rock+bluse_rock+hosenanzug",
-   "fremd_bilder": 176,
+   "fremd_bilder": 240,
    "fremd_rot": 4,
    "fremd_groesst": 6,
    "fremd_gegenprobe": 1
@@ -5358,31 +5358,31 @@
   {
    "koerper": "frau",
    "kleidung": "bluse_rock+hosenanzug+bluse_rock",
-   "fremd_bilder": 176,
-   "fremd_rot": 0,
-   "fremd_groesst": 0,
+   "fremd_bilder": 240,
+   "fremd_rot": 4,
+   "fremd_groesst": 10,
    "fremd_gegenprobe": 1
   },
   {
    "koerper": "frau",
    "kleidung": "bluse_rock+jacke+alltag",
-   "fremd_bilder": 176,
-   "fremd_rot": 24,
+   "fremd_bilder": 240,
+   "fremd_rot": 26,
    "fremd_groesst": 7,
    "fremd_gegenprobe": 1
   },
   {
    "koerper": "frau",
    "kleidung": "bluse_rock+jacke+kleid",
-   "fremd_bilder": 176,
-   "fremd_rot": 24,
+   "fremd_bilder": 240,
+   "fremd_rot": 26,
    "fremd_groesst": 7,
    "fremd_gegenprobe": 1
   },
   {
    "koerper": "frau",
    "kleidung": "hosenanzug+alltag+jacke",
-   "fremd_bilder": 176,
+   "fremd_bilder": 240,
    "fremd_rot": 2,
    "fremd_groesst": 36,
    "fremd_gegenprobe": 1
@@ -5390,15 +5390,15 @@
   {
    "koerper": "frau",
    "kleidung": "hosenanzug+bluse_rock+hosenanzug",
-   "fremd_bilder": 176,
-   "fremd_rot": 65,
+   "fremd_bilder": 240,
+   "fremd_rot": 90,
    "fremd_groesst": 290,
    "fremd_gegenprobe": 1
   },
   {
    "koerper": "frau",
    "kleidung": "hosenanzug+hosenanzug+bluse_rock",
-   "fremd_bilder": 176,
+   "fremd_bilder": 240,
    "fremd_rot": 3,
    "fremd_groesst": 5,
    "fremd_gegenprobe": 1
@@ -5406,7 +5406,7 @@
   {
    "koerper": "frau",
    "kleidung": "hosenanzug+jacke+bluse_rock",
-   "fremd_bilder": 176,
+   "fremd_bilder": 240,
    "fremd_rot": 3,
    "fremd_groesst": 40,
    "fremd_gegenprobe": 1
@@ -5414,23 +5414,23 @@
   {
    "koerper": "frau",
    "kleidung": "jacke+alltag+alltag",
-   "fremd_bilder": 176,
-   "fremd_rot": 2,
-   "fremd_groesst": 2,
+   "fremd_bilder": 240,
+   "fremd_rot": 16,
+   "fremd_groesst": 18,
    "fremd_gegenprobe": 1
   },
   {
    "koerper": "frau",
    "kleidung": "jacke+alltag+kleid",
-   "fremd_bilder": 176,
-   "fremd_rot": 2,
-   "fremd_groesst": 2,
+   "fremd_bilder": 240,
+   "fremd_rot": 16,
+   "fremd_groesst": 18,
    "fremd_gegenprobe": 1
   },
   {
    "koerper": "frau",
    "kleidung": "jacke+bluse_rock+jacke",
-   "fremd_bilder": 176,
+   "fremd_bilder": 240,
    "fremd_rot": 4,
    "fremd_groesst": 6,
    "fremd_gegenprobe": 1
@@ -5438,15 +5438,15 @@
   {
    "koerper": "frau",
    "kleidung": "jacke+hosenanzug+hosenanzug",
-   "fremd_bilder": 176,
-   "fremd_rot": 3,
+   "fremd_bilder": 240,
+   "fremd_rot": 9,
    "fremd_groesst": 2,
    "fremd_gegenprobe": 1
   },
   {
    "koerper": "frau",
    "kleidung": "jacke+jacke+bluse_rock",
-   "fremd_bilder": 176,
+   "fremd_bilder": 240,
    "fremd_rot": 0,
    "fremd_groesst": 0,
    "fremd_gegenprobe": 1
@@ -5454,7 +5454,7 @@
   {
    "koerper": "frau",
    "kleidung": "kleid+kleid+bluse_rock",
-   "fremd_bilder": 176,
+   "fremd_bilder": 240,
    "fremd_rot": 0,
    "fremd_groesst": 0,
    "fremd_gegenprobe": 1
@@ -5462,7 +5462,7 @@
   {
    "koerper": "mann",
    "kleidung": "alltag+alltag+jacke",
-   "fremd_bilder": 176,
+   "fremd_bilder": 240,
    "fremd_rot": 0,
    "fremd_groesst": 0,
    "fremd_gegenprobe": 1
@@ -5470,7 +5470,7 @@
   {
    "koerper": "mann",
    "kleidung": "alltag+anzug+jacke",
-   "fremd_bilder": 176,
+   "fremd_bilder": 240,
    "fremd_rot": 0,
    "fremd_groesst": 0,
    "fremd_gegenprobe": 1
@@ -5478,7 +5478,7 @@
   {
    "koerper": "mann",
    "kleidung": "alltag+hemd+jacke",
-   "fremd_bilder": 176,
+   "fremd_bilder": 240,
    "fremd_rot": 0,
    "fremd_groesst": 0,
    "fremd_gegenprobe": 1
@@ -5486,7 +5486,7 @@
   {
    "koerper": "mann",
    "kleidung": "alltag+jacke+jacke",
-   "fremd_bilder": 176,
+   "fremd_bilder": 240,
    "fremd_rot": 0,
    "fremd_groesst": 0,
    "fremd_gegenprobe": 1
@@ -5494,15 +5494,15 @@
   {
    "koerper": "mann",
    "kleidung": "anzug+alltag+jacke",
-   "fremd_bilder": 176,
-   "fremd_rot": 13,
-   "fremd_groesst": 22,
+   "fremd_bilder": 240,
+   "fremd_rot": 37,
+   "fremd_groesst": 44,
    "fremd_gegenprobe": 1
   },
   {
    "koerper": "mann",
    "kleidung": "anzug+hemd+alltag",
-   "fremd_bilder": 176,
+   "fremd_bilder": 240,
    "fremd_rot": 0,
    "fremd_groesst": 0,
    "fremd_gegenprobe": 1
@@ -5510,7 +5510,7 @@
   {
    "koerper": "mann",
    "kleidung": "anzug+jacke+alltag",
-   "fremd_bilder": 176,
+   "fremd_bilder": 240,
    "fremd_rot": 0,
    "fremd_groesst": 0,
    "fremd_gegenprobe": 1
@@ -5518,7 +5518,7 @@
   {
    "koerper": "mann",
    "kleidung": "hemd+alltag+alltag",
-   "fremd_bilder": 176,
+   "fremd_bilder": 240,
    "fremd_rot": 13,
    "fremd_groesst": 11,
    "fremd_gegenprobe": 1
@@ -5526,15 +5526,15 @@
   {
    "koerper": "mann",
    "kleidung": "hemd+anzug+alltag",
-   "fremd_bilder": 176,
-   "fremd_rot": 62,
+   "fremd_bilder": 240,
+   "fremd_rot": 87,
    "fremd_groesst": 380,
    "fremd_gegenprobe": 2
   },
   {
    "koerper": "mann",
    "kleidung": "hemd+hemd+alltag",
-   "fremd_bilder": 176,
+   "fremd_bilder": 240,
    "fremd_rot": 1,
    "fremd_groesst": 26,
    "fremd_gegenprobe": 1
@@ -5542,31 +5542,31 @@
   {
    "koerper": "mann",
    "kleidung": "hemd+jacke+anzug",
-   "fremd_bilder": 176,
-   "fremd_rot": 85,
+   "fremd_bilder": 240,
+   "fremd_rot": 130,
    "fremd_groesst": 78,
    "fremd_gegenprobe": 3
   },
   {
    "koerper": "mann",
    "kleidung": "jacke+alltag+anzug",
-   "fremd_bilder": 176,
-   "fremd_rot": 10,
+   "fremd_bilder": 240,
+   "fremd_rot": 11,
    "fremd_groesst": 18,
    "fremd_gegenprobe": 1
   },
   {
    "koerper": "mann",
    "kleidung": "jacke+anzug+anzug",
-   "fremd_bilder": 176,
-   "fremd_rot": 32,
+   "fremd_bilder": 240,
+   "fremd_rot": 43,
    "fremd_groesst": 494,
    "fremd_gegenprobe": 1
   },
   {
    "koerper": "mann",
    "kleidung": "jacke+hemd+anzug",
-   "fremd_bilder": 176,
+   "fremd_bilder": 240,
    "fremd_rot": 0,
    "fremd_groesst": 0,
    "fremd_gegenprobe": 1
@@ -5574,7 +5574,7 @@
   {
    "koerper": "mann",
    "kleidung": "jacke+jacke+anzug",
-   "fremd_bilder": 176,
+   "fremd_bilder": 240,
    "fremd_rot": 0,
    "fremd_groesst": 0,
    "fremd_gegenprobe": 1
@@ -5582,15 +5582,15 @@
   {
    "koerper": "frau",
    "kleidung": "alltag+alltag+jacke",
-   "fremd_bilder": 176,
-   "fremd_rot": 30,
-   "fremd_groesst": 35,
+   "fremd_bilder": 240,
+   "fremd_rot": 47,
+   "fremd_groesst": 37,
    "fremd_gegenprobe": 1
   },
   {
    "koerper": "frau",
    "kleidung": "alltag+bluse_rock+hosenanzug",
-   "fremd_bilder": 176,
+   "fremd_bilder": 240,
    "fremd_rot": 6,
    "fremd_groesst": 139,
    "fremd_gegenprobe": 1
@@ -5598,39 +5598,39 @@
   {
    "koerper": "frau",
    "kleidung": "alltag+hosenanzug+bluse_rock",
-   "fremd_bilder": 176,
-   "fremd_rot": 10,
+   "fremd_bilder": 240,
+   "fremd_rot": 23,
    "fremd_groesst": 2,
    "fremd_gegenprobe": 1
   },
   {
    "koerper": "frau",
    "kleidung": "alltag+jacke+alltag",
-   "fremd_bilder": 176,
-   "fremd_rot": 15,
+   "fremd_bilder": 240,
+   "fremd_rot": 16,
    "fremd_groesst": 71,
    "fremd_gegenprobe": 1
   },
   {
    "koerper": "frau",
    "kleidung": "alltag+jacke+kleid",
-   "fremd_bilder": 176,
-   "fremd_rot": 15,
+   "fremd_bilder": 240,
+   "fremd_rot": 16,
    "fremd_groesst": 71,
    "fremd_gegenprobe": 1
   },
   {
    "koerper": "frau",
    "kleidung": "bluse_rock+alltag+jacke",
-   "fremd_bilder": 176,
-   "fremd_rot": 8,
-   "fremd_groesst": 3,
+   "fremd_bilder": 240,
+   "fremd_rot": 25,
+   "fremd_groesst": 8,
    "fremd_gegenprobe": 1
   },
   {
    "koerper": "frau",
    "kleidung": "bluse_rock+bluse_rock+jacke",
-   "fremd_bilder": 176,
+   "fremd_bilder": 240,
    "fremd_rot": 4,
    "fremd_groesst": 6,
    "fremd_gegenprobe": 1
@@ -5638,23 +5638,23 @@
   {
    "koerper": "frau",
    "kleidung": "bluse_rock+hosenanzug+hosenanzug",
-   "fremd_bilder": 176,
-   "fremd_rot": 0,
-   "fremd_groesst": 0,
+   "fremd_bilder": 240,
+   "fremd_rot": 4,
+   "fremd_groesst": 10,
    "fremd_gegenprobe": 1
   },
   {
    "koerper": "frau",
    "kleidung": "bluse_rock+jacke+bluse_rock",
-   "fremd_bilder": 176,
-   "fremd_rot": 24,
+   "fremd_bilder": 240,
+   "fremd_rot": 26,
    "fremd_groesst": 7,
    "fremd_gegenprobe": 1
   },
   {
    "koerper": "frau",
    "kleidung": "hosenanzug+alltag+alltag",
-   "fremd_bilder": 176,
+   "fremd_bilder": 240,
    "fremd_rot": 2,
    "fremd_groesst": 36,
    "fremd_gegenprobe": 1
@@ -5662,7 +5662,7 @@
   {
    "koerper": "frau",
    "kleidung": "hosenanzug+alltag+kleid",
-   "fremd_bilder": 176,
+   "fremd_bilder": 240,
    "fremd_rot": 2,
    "fremd_groesst": 36,
    "fremd_gegenprobe": 1
@@ -5670,15 +5670,15 @@
   {
    "koerper": "frau",
    "kleidung": "hosenanzug+bluse_rock+jacke",
-   "fremd_bilder": 176,
-   "fremd_rot": 65,
+   "fremd_bilder": 240,
+   "fremd_rot": 90,
    "fremd_groesst": 290,
    "fremd_gegenprobe": 1
   },
   {
    "koerper": "frau",
    "kleidung": "hosenanzug+hosenanzug+jacke",
-   "fremd_bilder": 176,
+   "fremd_bilder": 240,
    "fremd_rot": 3,
    "fremd_groesst": 5,
    "fremd_gegenprobe": 1
@@ -5686,7 +5686,7 @@
   {
    "koerper": "frau",
    "kleidung": "hosenanzug+jacke+hosenanzug",
-   "fremd_bilder": 176,
+   "fremd_bilder": 240,
    "fremd_rot": 3,
    "fremd_groesst": 40,
    "fremd_gegenprobe": 1
@@ -5694,15 +5694,15 @@
   {
    "koerper": "frau",
    "kleidung": "jacke+alltag+bluse_rock",
-   "fremd_bilder": 176,
-   "fremd_rot": 2,
-   "fremd_groesst": 2,
+   "fremd_bilder": 240,
+   "fremd_rot": 16,
+   "fremd_groesst": 18,
    "fremd_gegenprobe": 1
   },
   {
    "koerper": "frau",
    "kleidung": "jacke+bluse_rock+alltag",
-   "fremd_bilder": 176,
+   "fremd_bilder": 240,
    "fremd_rot": 4,
    "fremd_groesst": 6,
    "fremd_gegenprobe": 1
@@ -5710,7 +5710,7 @@
   {
    "koerper": "frau",
    "kleidung": "jacke+bluse_rock+kleid",
-   "fremd_bilder": 176,
+   "fremd_bilder": 240,
    "fremd_rot": 4,
    "fremd_groesst": 6,
    "fremd_gegenprobe": 1
@@ -5718,15 +5718,15 @@
   {
    "koerper": "frau",
    "kleidung": "jacke+hosenanzug+jacke",
-   "fremd_bilder": 176,
-   "fremd_rot": 3,
+   "fremd_bilder": 240,
+   "fremd_rot": 9,
    "fremd_groesst": 2,
    "fremd_gegenprobe": 1
   },
   {
    "koerper": "frau",
    "kleidung": "jacke+jacke+hosenanzug",
-   "fremd_bilder": 176,
+   "fremd_bilder": 240,
    "fremd_rot": 0,
    "fremd_groesst": 0,
    "fremd_gegenprobe": 1
@@ -5734,7 +5734,7 @@
   {
    "koerper": "frau",
    "kleidung": "kleid+kleid+hosenanzug",
-   "fremd_bilder": 176,
+   "fremd_bilder": 240,
    "fremd_rot": 0,
    "fremd_groesst": 0,
    "fremd_gegenprobe": 1
@@ -5742,7 +5742,7 @@
   {
    "koerper": "mann",
    "kleidung": "alltag+anzug+alltag",
-   "fremd_bilder": 176,
+   "fremd_bilder": 240,
    "fremd_rot": 0,
    "fremd_groesst": 0,
    "fremd_gegenprobe": 1
@@ -5750,7 +5750,7 @@
   {
    "koerper": "mann",
    "kleidung": "alltag+hemd+alltag",
-   "fremd_bilder": 176,
+   "fremd_bilder": 240,
    "fremd_rot": 0,
    "fremd_groesst": 0,
    "fremd_gegenprobe": 1
@@ -5758,7 +5758,7 @@
   {
    "koerper": "mann",
    "kleidung": "alltag+jacke+alltag",
-   "fremd_bilder": 176,
+   "fremd_bilder": 240,
    "fremd_rot": 0,
    "fremd_groesst": 0,
    "fremd_gegenprobe": 1
@@ -5766,15 +5766,15 @@
   {
    "koerper": "mann",
    "kleidung": "anzug+alltag+alltag",
-   "fremd_bilder": 176,
-   "fremd_rot": 13,
-   "fremd_groesst": 22,
+   "fremd_bilder": 240,
+   "fremd_rot": 37,
+   "fremd_groesst": 44,
    "fremd_gegenprobe": 1
   },
   {
    "koerper": "mann",
    "kleidung": "anzug+anzug+alltag",
-   "fremd_bilder": 176,
+   "fremd_bilder": 240,
    "fremd_rot": 0,
    "fremd_groesst": 0,
    "fremd_gegenprobe": 1
@@ -5782,7 +5782,7 @@
   {
    "koerper": "mann",
    "kleidung": "anzug+hemd+anzug",
-   "fremd_bilder": 176,
+   "fremd_bilder": 240,
    "fremd_rot": 0,
    "fremd_groesst": 0,
    "fremd_gegenprobe": 1
@@ -5790,7 +5790,7 @@
   {
    "koerper": "mann",
    "kleidung": "anzug+jacke+anzug",
-   "fremd_bilder": 176,
+   "fremd_bilder": 240,
    "fremd_rot": 0,
    "fremd_groesst": 0,
    "fremd_gegenprobe": 1
@@ -5798,7 +5798,7 @@
   {
    "koerper": "mann",
    "kleidung": "hemd+alltag+anzug",
-   "fremd_bilder": 176,
+   "fremd_bilder": 240,
    "fremd_rot": 13,
    "fremd_groesst": 11,
    "fremd_gegenprobe": 1
@@ -5806,15 +5806,15 @@
   {
    "koerper": "mann",
    "kleidung": "hemd+anzug+anzug",
-   "fremd_bilder": 176,
-   "fremd_rot": 62,
+   "fremd_bilder": 240,
+   "fremd_rot": 87,
    "fremd_groesst": 380,
    "fremd_gegenprobe": 2
   },
   {
    "koerper": "mann",
    "kleidung": "hemd+hemd+anzug",
-   "fremd_bilder": 176,
+   "fremd_bilder": 240,
    "fremd_rot": 1,
    "fremd_groesst": 26,
    "fremd_gegenprobe": 1
@@ -5822,31 +5822,31 @@
   {
    "koerper": "mann",
    "kleidung": "hemd+jacke+hemd",
-   "fremd_bilder": 176,
-   "fremd_rot": 85,
+   "fremd_bilder": 240,
+   "fremd_rot": 130,
    "fremd_groesst": 78,
    "fremd_gegenprobe": 3
   },
   {
    "koerper": "mann",
    "kleidung": "jacke+alltag+hemd",
-   "fremd_bilder": 176,
-   "fremd_rot": 10,
+   "fremd_bilder": 240,
+   "fremd_rot": 11,
    "fremd_groesst": 18,
    "fremd_gegenprobe": 1
   },
   {
    "koerper": "mann",
    "kleidung": "jacke+anzug+hemd",
-   "fremd_bilder": 176,
-   "fremd_rot": 32,
+   "fremd_bilder": 240,
+   "fremd_rot": 43,
    "fremd_groesst": 494,
    "fremd_gegenprobe": 1
   },
   {
    "koerper": "mann",
    "kleidung": "jacke+hemd+hemd",
-   "fremd_bilder": 176,
+   "fremd_bilder": 240,
    "fremd_rot": 0,
    "fremd_groesst": 0,
    "fremd_gegenprobe": 1
@@ -5854,7 +5854,7 @@
   {
    "koerper": "mann",
    "kleidung": "jacke+jacke+hemd",
-   "fremd_bilder": 176,
+   "fremd_bilder": 240,
    "fremd_rot": 0,
    "fremd_groesst": 0,
    "fremd_gegenprobe": 1
@@ -5862,15 +5862,15 @@
   {
    "koerper": "frau",
    "kleidung": "alltag+alltag+kleid",
-   "fremd_bilder": 176,
-   "fremd_rot": 30,
-   "fremd_groesst": 35,
+   "fremd_bilder": 240,
+   "fremd_rot": 47,
+   "fremd_groesst": 37,
    "fremd_gegenprobe": 1
   },
   {
    "koerper": "frau",
    "kleidung": "alltag+bluse_rock+jacke",
-   "fremd_bilder": 176,
+   "fremd_bilder": 240,
    "fremd_rot": 6,
    "fremd_groesst": 139,
    "fremd_gegenprobe": 1
@@ -5878,39 +5878,39 @@
   {
    "koerper": "frau",
    "kleidung": "alltag+hosenanzug+hosenanzug",
-   "fremd_bilder": 176,
-   "fremd_rot": 10,
+   "fremd_bilder": 240,
+   "fremd_rot": 23,
    "fremd_groesst": 2,
    "fremd_gegenprobe": 1
   },
   {
    "koerper": "frau",
    "kleidung": "alltag+jacke+bluse_rock",
-   "fremd_bilder": 176,
-   "fremd_rot": 15,
+   "fremd_bilder": 240,
+   "fremd_rot": 16,
    "fremd_groesst": 71,
    "fremd_gegenprobe": 1
   },
   {
    "koerper": "frau",
    "kleidung": "bluse_rock+alltag+alltag",
-   "fremd_bilder": 176,
-   "fremd_rot": 8,
-   "fremd_groesst": 3,
+   "fremd_bilder": 240,
+   "fremd_rot": 25,
+   "fremd_groesst": 8,
    "fremd_gegenprobe": 1
   },
   {
    "koerper": "frau",
    "kleidung": "bluse_rock+alltag+kleid",
-   "fremd_bilder": 176,
-   "fremd_rot": 8,
-   "fremd_groesst": 3,
+   "fremd_bilder": 240,
+   "fremd_rot": 25,
+   "fremd_groesst": 8,
    "fremd_gegenprobe": 1
   },
   {
    "koerper": "frau",
    "kleidung": "bluse_rock+bluse_rock+kleid",
-   "fremd_bilder": 176,
+   "fremd_bilder": 240,
    "fremd_rot": 4,
    "fremd_groesst": 6,
    "fremd_gegenprobe": 1
@@ -5918,23 +5918,23 @@
   {
    "koerper": "frau",
    "kleidung": "bluse_rock+hosenanzug+jacke",
-   "fremd_bilder": 176,
-   "fremd_rot": 0,
-   "fremd_groesst": 0,
+   "fremd_bilder": 240,
+   "fremd_rot": 4,
+   "fremd_groesst": 10,
    "fremd_gegenprobe": 1
   },
   {
    "koerper": "frau",
    "kleidung": "bluse_rock+jacke+hosenanzug",
-   "fremd_bilder": 176,
-   "fremd_rot": 24,
+   "fremd_bilder": 240,
+   "fremd_rot": 26,
    "fremd_groesst": 7,
    "fremd_gegenprobe": 1
   },
   {
    "koerper": "frau",
    "kleidung": "hosenanzug+alltag+bluse_rock",
-   "fremd_bilder": 176,
+   "fremd_bilder": 240,
    "fremd_rot": 2,
    "fremd_groesst": 36,
    "fremd_gegenprobe": 1
@@ -5942,23 +5942,23 @@
   {
    "koerper": "frau",
    "kleidung": "hosenanzug+bluse_rock+alltag",
-   "fremd_bilder": 176,
-   "fremd_rot": 65,
+   "fremd_bilder": 240,
+   "fremd_rot": 90,
    "fremd_groesst": 290,
    "fremd_gegenprobe": 1
   },
   {
    "koerper": "frau",
    "kleidung": "hosenanzug+bluse_rock+kleid",
-   "fremd_bilder": 176,
-   "fremd_rot": 65,
+   "fremd_bilder": 240,
+   "fremd_rot": 90,
    "fremd_groesst": 290,
    "fremd_gegenprobe": 1
   },
   {
    "koerper": "frau",
    "kleidung": "hosenanzug+hosenanzug+kleid",
-   "fremd_bilder": 176,
+   "fremd_bilder": 240,
    "fremd_rot": 3,
    "fremd_groesst": 5,
    "fremd_gegenprobe": 1
@@ -5966,7 +5966,7 @@
   {
    "koerper": "frau",
    "kleidung": "hosenanzug+jacke+jacke",
-   "fremd_bilder": 176,
+   "fremd_bilder": 240,
    "fremd_rot": 3,
    "fremd_groesst": 40,
    "fremd_gegenprobe": 1
@@ -5974,15 +5974,15 @@
   {
    "koerper": "frau",
    "kleidung": "jacke+alltag+hosenanzug",
-   "fremd_bilder": 176,
-   "fremd_rot": 2,
-   "fremd_groesst": 2,
+   "fremd_bilder": 240,
+   "fremd_rot": 16,
+   "fremd_groesst": 18,
    "fremd_gegenprobe": 1
   },
   {
    "koerper": "frau",
    "kleidung": "jacke+bluse_rock+bluse_rock",
-   "fremd_bilder": 176,
+   "fremd_bilder": 240,
    "fremd_rot": 4,
    "fremd_groesst": 6,
    "fremd_gegenprobe": 1
@@ -5990,23 +5990,23 @@
   {
    "koerper": "frau",
    "kleidung": "jacke+hosenanzug+alltag",
-   "fremd_bilder": 176,
-   "fremd_rot": 3,
+   "fremd_bilder": 240,
+   "fremd_rot": 9,
    "fremd_groesst": 2,
    "fremd_gegenprobe": 1
   },
   {
    "koerper": "frau",
    "kleidung": "jacke+hosenanzug+kleid",
-   "fremd_bilder": 176,
-   "fremd_rot": 3,
+   "fremd_bilder": 240,
+   "fremd_rot": 9,
    "fremd_groesst": 2,
    "fremd_gegenprobe": 1
   },
   {
    "koerper": "frau",
    "kleidung": "jacke+jacke+kleid",
-   "fremd_bilder": 176,
+   "fremd_bilder": 240,
    "fremd_rot": 0,
    "fremd_groesst": 0,
    "fremd_gegenprobe": 1
@@ -6014,7 +6014,7 @@
   {
    "koerper": "frau",
    "kleidung": "kleid+kleid+jacke",
-   "fremd_bilder": 176,
+   "fremd_bilder": 240,
    "fremd_rot": 0,
    "fremd_groesst": 0,
    "fremd_gegenprobe": 1
@@ -6067,33 +6067,35 @@
   "Haut am Knoechel frau hosenanzug+jacke+kleid: 217 von 352 Bildern (zuerst Idle_Loop 0.00 s foot_l blick 0), groesstes 261 Strahlen",
   "Haut am Knoechel frau jacke+hosenanzug+bluse_rock: 209 von 352 Bildern (zuerst Idle_Loop 0.00 s foot_l blick 0), groesstes 306 Strahlen",
   "Haut am Knoechel frau jacke+jacke+alltag: 15 von 352 Bildern (zuerst Jog_Fwd_Loop 0.00 s foot_r blick 0), groesstes 258 Strahlen",
-  "Fremder Stoff am Bund mann hemd: 1 von 176 Bildern (zuerst Crawl_Enter 1.07 s blick -40), groesstes Stueck 26 Strahlen",
-  "Fremder Stoff am Bund frau alltag: 30 von 176 Bildern (zuerst Idle_Loop 0.00 s blick 0), groesstes Stueck 35 Strahlen",
-  "Fremder Stoff am Bund frau bluse_rock: 4 von 176 Bildern (zuerst GroundSit_Enter 1.25 s blick -40), groesstes Stueck 6 Strahlen",
-  "Fremder Stoff am Bund frau hosenanzug: 3 von 176 Bildern (zuerst Jump_Start 0.00 s blick 40), groesstes Stueck 5 Strahlen",
-  "Fremder Stoff am Bund mann anzug+alltag+anzug: 13 von 176 Bildern (zuerst Walk_Loop 0.00 s blick 0), groesstes Stueck 22 Strahlen",
-  "Fremder Stoff am Bund mann hemd+alltag+hemd: 13 von 176 Bildern (zuerst Jog_Fwd_Loop 0.00 s blick 0), groesstes Stueck 11 Strahlen",
-  "Fremder Stoff am Bund mann hemd+anzug+hemd: 62 von 176 Bildern (zuerst Idle_Loop 0.00 s blick 0), groesstes Stueck 380 Strahlen",
-  "Fremder Stoff am Bund mann hemd+hemd+jacke: 1 von 176 Bildern (zuerst Crawl_Enter 1.07 s blick -40), groesstes Stueck 26 Strahlen",
-  "Fremder Stoff am Bund mann hemd+jacke+jacke: 85 von 176 Bildern (zuerst Idle_Loop 0.00 s blick 0), groesstes Stueck 78 Strahlen",
-  "Fremder Stoff am Bund mann jacke+alltag+jacke: 10 von 176 Bildern (zuerst Jump_Start 0.67 s blick 0), groesstes Stueck 18 Strahlen",
-  "Fremder Stoff am Bund mann jacke+anzug+jacke: 32 von 176 Bildern (zuerst Walk_Loop 0.00 s blick 0), groesstes Stueck 494 Strahlen",
-  "Fremder Stoff am Bund frau alltag+alltag+bluse_rock: 30 von 176 Bildern (zuerst Idle_Loop 0.00 s blick 0), groesstes Stueck 35 Strahlen",
-  "Fremder Stoff am Bund frau alltag+bluse_rock+alltag: 6 von 176 Bildern (zuerst GroundSit_Enter 1.25 s blick 0), groesstes Stueck 139 Strahlen",
-  "Fremder Stoff am Bund frau alltag+bluse_rock+kleid: 6 von 176 Bildern (zuerst GroundSit_Enter 1.25 s blick 0), groesstes Stueck 139 Strahlen",
-  "Fremder Stoff am Bund frau alltag+hosenanzug+jacke: 10 von 176 Bildern (zuerst Idle_Loop 0.00 s blick 40), groesstes Stueck 2 Strahlen",
-  "Fremder Stoff am Bund frau alltag+jacke+hosenanzug: 15 von 176 Bildern (zuerst Crouch_Idle_Loop 1.47 s blick -40), groesstes Stueck 71 Strahlen",
-  "Fremder Stoff am Bund frau bluse_rock+alltag+bluse_rock: 8 von 176 Bildern (zuerst Idle_Loop 0.00 s blick -40), groesstes Stueck 3 Strahlen",
-  "Fremder Stoff am Bund frau bluse_rock+bluse_rock+alltag: 4 von 176 Bildern (zuerst GroundSit_Enter 1.25 s blick -40), groesstes Stueck 6 Strahlen",
-  "Fremder Stoff am Bund frau bluse_rock+jacke+jacke: 24 von 176 Bildern (zuerst Crouch_Idle_Loop 0.00 s blick 180), groesstes Stueck 7 Strahlen",
-  "Fremder Stoff am Bund frau hosenanzug+alltag+hosenanzug: 2 von 176 Bildern (zuerst GroundSit_Enter 1.25 s blick 0), groesstes Stueck 36 Strahlen",
-  "Fremder Stoff am Bund frau hosenanzug+bluse_rock+bluse_rock: 65 von 176 Bildern (zuerst Idle_Loop 0.00 s blick 180), groesstes Stueck 290 Strahlen",
-  "Fremder Stoff am Bund frau hosenanzug+hosenanzug+alltag: 3 von 176 Bildern (zuerst Jump_Start 0.00 s blick 40), groesstes Stueck 5 Strahlen",
-  "Fremder Stoff am Bund frau hosenanzug+jacke+alltag: 3 von 176 Bildern (zuerst Jump_Start 0.00 s blick 40), groesstes Stueck 40 Strahlen",
-  "Fremder Stoff am Bund frau hosenanzug+jacke+kleid: 3 von 176 Bildern (zuerst Jump_Start 0.00 s blick 40), groesstes Stueck 40 Strahlen",
-  "Fremder Stoff am Bund frau jacke+alltag+jacke: 2 von 176 Bildern (zuerst Jump_Loop 1.25 s blick 0), groesstes Stueck 2 Strahlen",
-  "Fremder Stoff am Bund frau jacke+bluse_rock+hosenanzug: 4 von 176 Bildern (zuerst GroundSit_Enter 1.25 s blick -40), groesstes Stueck 6 Strahlen",
-  "Fremder Stoff am Bund frau jacke+hosenanzug+bluse_rock: 3 von 176 Bildern (zuerst Walk_Loop 0.00 s blick 180), groesstes Stueck 2 Strahlen",
+  "Fremder Stoff am Bund mann hemd: 1 von 240 Bildern (zuerst Crawl_Enter 1.07 s blick -40), groesstes Stueck 26 Strahlen",
+  "Fremder Stoff am Bund frau alltag: 47 von 240 Bildern (zuerst Idle_Loop 0.00 s blick 0), groesstes Stueck 37 Strahlen",
+  "Fremder Stoff am Bund frau bluse_rock: 4 von 240 Bildern (zuerst GroundSit_Enter 1.25 s blick -40), groesstes Stueck 6 Strahlen",
+  "Fremder Stoff am Bund frau hosenanzug: 3 von 240 Bildern (zuerst Jump_Start 0.00 s blick 40), groesstes Stueck 5 Strahlen",
+  "Fremder Stoff am Bund mann anzug+alltag+anzug: 37 von 240 Bildern (zuerst Walk_Loop 0.00 s blick 0), groesstes Stueck 44 Strahlen",
+  "Fremder Stoff am Bund mann hemd+alltag+hemd: 13 von 240 Bildern (zuerst Jog_Fwd_Loop 0.00 s blick 0), groesstes Stueck 11 Strahlen",
+  "Fremder Stoff am Bund mann hemd+anzug+hemd: 87 von 240 Bildern (zuerst Idle_Loop 0.00 s blick 0), groesstes Stueck 380 Strahlen",
+  "Fremder Stoff am Bund mann hemd+hemd+jacke: 1 von 240 Bildern (zuerst Crawl_Enter 1.07 s blick -40), groesstes Stueck 26 Strahlen",
+  "Fremder Stoff am Bund mann hemd+jacke+jacke: 130 von 240 Bildern (zuerst Idle_Loop 0.00 s blick 0), groesstes Stueck 78 Strahlen",
+  "Fremder Stoff am Bund mann jacke+alltag+jacke: 11 von 240 Bildern (zuerst Jump_Start 0.67 s blick 0), groesstes Stueck 18 Strahlen",
+  "Fremder Stoff am Bund mann jacke+anzug+jacke: 43 von 240 Bildern (zuerst Walk_Loop 0.00 s blick 0), groesstes Stueck 494 Strahlen",
+  "Fremder Stoff am Bund frau alltag+alltag+bluse_rock: 47 von 240 Bildern (zuerst Idle_Loop 0.00 s blick 0), groesstes Stueck 37 Strahlen",
+  "Fremder Stoff am Bund frau alltag+bluse_rock+alltag: 6 von 240 Bildern (zuerst GroundSit_Enter 1.25 s blick 0), groesstes Stueck 139 Strahlen",
+  "Fremder Stoff am Bund frau alltag+bluse_rock+kleid: 6 von 240 Bildern (zuerst GroundSit_Enter 1.25 s blick 0), groesstes Stueck 139 Strahlen",
+  "Fremder Stoff am Bund frau alltag+hosenanzug+jacke: 23 von 240 Bildern (zuerst Idle_Loop 0.00 s blick 40), groesstes Stueck 2 Strahlen",
+  "Fremder Stoff am Bund frau alltag+jacke+hosenanzug: 16 von 240 Bildern (zuerst Crouch_Idle_Loop 1.47 s blick -40), groesstes Stueck 71 Strahlen",
+  "Fremder Stoff am Bund frau bluse_rock+alltag+bluse_rock: 25 von 240 Bildern (zuerst Idle_Loop 0.00 s blick -40), groesstes Stueck 8 Strahlen",
+  "Fremder Stoff am Bund frau bluse_rock+bluse_rock+alltag: 4 von 240 Bildern (zuerst GroundSit_Enter 1.25 s blick -40), groesstes Stueck 6 Strahlen",
+  "Fremder Stoff am Bund frau bluse_rock+hosenanzug+alltag: 4 von 240 Bildern (zuerst spiel stehen 1.25 s blick 180), groesstes Stueck 10 Strahlen",
+  "Fremder Stoff am Bund frau bluse_rock+hosenanzug+kleid: 4 von 240 Bildern (zuerst spiel stehen 1.25 s blick 180), groesstes Stueck 10 Strahlen",
+  "Fremder Stoff am Bund frau bluse_rock+jacke+jacke: 26 von 240 Bildern (zuerst Crouch_Idle_Loop 0.00 s blick 180), groesstes Stueck 7 Strahlen",
+  "Fremder Stoff am Bund frau hosenanzug+alltag+hosenanzug: 2 von 240 Bildern (zuerst GroundSit_Enter 1.25 s blick 0), groesstes Stueck 36 Strahlen",
+  "Fremder Stoff am Bund frau hosenanzug+bluse_rock+bluse_rock: 90 von 240 Bildern (zuerst Idle_Loop 0.00 s blick 180), groesstes Stueck 290 Strahlen",
+  "Fremder Stoff am Bund frau hosenanzug+hosenanzug+alltag: 3 von 240 Bildern (zuerst Jump_Start 0.00 s blick 40), groesstes Stueck 5 Strahlen",
+  "Fremder Stoff am Bund frau hosenanzug+jacke+alltag: 3 von 240 Bildern (zuerst Jump_Start 0.00 s blick 40), groesstes Stueck 40 Strahlen",
+  "Fremder Stoff am Bund frau hosenanzug+jacke+kleid: 3 von 240 Bildern (zuerst Jump_Start 0.00 s blick 40), groesstes Stueck 40 Strahlen",
+  "Fremder Stoff am Bund frau jacke+alltag+jacke: 16 von 240 Bildern (zuerst Jump_Loop 1.25 s blick 0), groesstes Stueck 18 Strahlen",
+  "Fremder Stoff am Bund frau jacke+bluse_rock+hosenanzug: 4 von 240 Bildern (zuerst GroundSit_Enter 1.25 s blick -40), groesstes Stueck 6 Strahlen",
+  "Fremder Stoff am Bund frau jacke+hosenanzug+bluse_rock: 9 von 240 Bildern (zuerst Walk_Loop 0.00 s blick 180), groesstes Stueck 2 Strahlen",
   "Fremde Farbe im Oberteil mann anzug+alltag+hemd: 4 von 176 Bildern (zuerst Jump_Start 0.67 s blick 0), groesstes Stueck 10 Strahlen",
   "Fremde Farbe im Oberteil mann hemd+alltag+jacke: 7 von 176 Bildern (zuerst Jog_Fwd_Loop 0.00 s blick 0), groesstes Stueck 8 Strahlen",
   "Fremde Farbe im Oberteil mann jacke+alltag+alltag: 11 von 176 Bildern (zuerst Jump_Start 0.67 s blick 0), groesstes Stueck 17 Strahlen",
@@ -6139,29 +6141,30 @@
   "Haut am Knoechel frau jacke+alltag+kleid: 289 von 352 Bildern (zuerst Idle_Loop 0.00 s foot_l blick 0), groesstes 234 Strahlen",
   "Haut am Knoechel frau jacke+hosenanzug+hosenanzug: 194 von 352 Bildern (zuerst Idle_Loop 0.00 s foot_l blick 0), groesstes 306 Strahlen",
   "Haut am Knoechel frau jacke+jacke+bluse_rock: 217 von 352 Bildern (zuerst Idle_Loop 0.00 s foot_l blick 0), groesstes 261 Strahlen",
-  "Fremder Stoff am Bund mann anzug+alltag+hemd: 13 von 176 Bildern (zuerst Walk_Loop 0.00 s blick 0), groesstes Stueck 22 Strahlen",
-  "Fremder Stoff am Bund mann hemd+alltag+jacke: 13 von 176 Bildern (zuerst Jog_Fwd_Loop 0.00 s blick 0), groesstes Stueck 11 Strahlen",
-  "Fremder Stoff am Bund mann hemd+anzug+jacke: 62 von 176 Bildern (zuerst Idle_Loop 0.00 s blick 0), groesstes Stueck 380 Strahlen",
-  "Fremder Stoff am Bund mann hemd+jacke+alltag: 85 von 176 Bildern (zuerst Idle_Loop 0.00 s blick 0), groesstes Stueck 78 Strahlen",
-  "Fremder Stoff am Bund mann jacke+alltag+alltag: 10 von 176 Bildern (zuerst Jump_Start 0.67 s blick 0), groesstes Stueck 18 Strahlen",
-  "Fremder Stoff am Bund mann jacke+anzug+alltag: 32 von 176 Bildern (zuerst Walk_Loop 0.00 s blick 0), groesstes Stueck 494 Strahlen",
-  "Fremder Stoff am Bund frau alltag+alltag+hosenanzug: 30 von 176 Bildern (zuerst Idle_Loop 0.00 s blick 0), groesstes Stueck 35 Strahlen",
-  "Fremder Stoff am Bund frau alltag+bluse_rock+bluse_rock: 6 von 176 Bildern (zuerst GroundSit_Enter 1.25 s blick 0), groesstes Stueck 139 Strahlen",
-  "Fremder Stoff am Bund frau alltag+hosenanzug+alltag: 10 von 176 Bildern (zuerst Idle_Loop 0.00 s blick 40), groesstes Stueck 2 Strahlen",
-  "Fremder Stoff am Bund frau alltag+hosenanzug+kleid: 10 von 176 Bildern (zuerst Idle_Loop 0.00 s blick 40), groesstes Stueck 2 Strahlen",
-  "Fremder Stoff am Bund frau alltag+jacke+jacke: 15 von 176 Bildern (zuerst Crouch_Idle_Loop 1.47 s blick -40), groesstes Stueck 71 Strahlen",
-  "Fremder Stoff am Bund frau bluse_rock+alltag+hosenanzug: 8 von 176 Bildern (zuerst Idle_Loop 0.00 s blick -40), groesstes Stueck 3 Strahlen",
-  "Fremder Stoff am Bund frau bluse_rock+bluse_rock+hosenanzug: 4 von 176 Bildern (zuerst GroundSit_Enter 1.25 s blick -40), groesstes Stueck 6 Strahlen",
-  "Fremder Stoff am Bund frau bluse_rock+jacke+alltag: 24 von 176 Bildern (zuerst Crouch_Idle_Loop 0.00 s blick 180), groesstes Stueck 7 Strahlen",
-  "Fremder Stoff am Bund frau bluse_rock+jacke+kleid: 24 von 176 Bildern (zuerst Crouch_Idle_Loop 0.00 s blick 180), groesstes Stueck 7 Strahlen",
-  "Fremder Stoff am Bund frau hosenanzug+alltag+jacke: 2 von 176 Bildern (zuerst GroundSit_Enter 1.25 s blick 0), groesstes Stueck 36 Strahlen",
-  "Fremder Stoff am Bund frau hosenanzug+bluse_rock+hosenanzug: 65 von 176 Bildern (zuerst Idle_Loop 0.00 s blick 180), groesstes Stueck 290 Strahlen",
-  "Fremder Stoff am Bund frau hosenanzug+hosenanzug+bluse_rock: 3 von 176 Bildern (zuerst Jump_Start 0.00 s blick 40), groesstes Stueck 5 Strahlen",
-  "Fremder Stoff am Bund frau hosenanzug+jacke+bluse_rock: 3 von 176 Bildern (zuerst Jump_Start 0.00 s blick 40), groesstes Stueck 40 Strahlen",
-  "Fremder Stoff am Bund frau jacke+alltag+alltag: 2 von 176 Bildern (zuerst Jump_Loop 1.25 s blick 0), groesstes Stueck 2 Strahlen",
-  "Fremder Stoff am Bund frau jacke+alltag+kleid: 2 von 176 Bildern (zuerst Jump_Loop 1.25 s blick 0), groesstes Stueck 2 Strahlen",
-  "Fremder Stoff am Bund frau jacke+bluse_rock+jacke: 4 von 176 Bildern (zuerst GroundSit_Enter 1.25 s blick -40), groesstes Stueck 6 Strahlen",
-  "Fremder Stoff am Bund frau jacke+hosenanzug+hosenanzug: 3 von 176 Bildern (zuerst Walk_Loop 0.00 s blick 180), groesstes Stueck 2 Strahlen",
+  "Fremder Stoff am Bund mann anzug+alltag+hemd: 37 von 240 Bildern (zuerst Walk_Loop 0.00 s blick 0), groesstes Stueck 44 Strahlen",
+  "Fremder Stoff am Bund mann hemd+alltag+jacke: 13 von 240 Bildern (zuerst Jog_Fwd_Loop 0.00 s blick 0), groesstes Stueck 11 Strahlen",
+  "Fremder Stoff am Bund mann hemd+anzug+jacke: 87 von 240 Bildern (zuerst Idle_Loop 0.00 s blick 0), groesstes Stueck 380 Strahlen",
+  "Fremder Stoff am Bund mann hemd+jacke+alltag: 130 von 240 Bildern (zuerst Idle_Loop 0.00 s blick 0), groesstes Stueck 78 Strahlen",
+  "Fremder Stoff am Bund mann jacke+alltag+alltag: 11 von 240 Bildern (zuerst Jump_Start 0.67 s blick 0), groesstes Stueck 18 Strahlen",
+  "Fremder Stoff am Bund mann jacke+anzug+alltag: 43 von 240 Bildern (zuerst Walk_Loop 0.00 s blick 0), groesstes Stueck 494 Strahlen",
+  "Fremder Stoff am Bund frau alltag+alltag+hosenanzug: 47 von 240 Bildern (zuerst Idle_Loop 0.00 s blick 0), groesstes Stueck 37 Strahlen",
+  "Fremder Stoff am Bund frau alltag+bluse_rock+bluse_rock: 6 von 240 Bildern (zuerst GroundSit_Enter 1.25 s blick 0), groesstes Stueck 139 Strahlen",
+  "Fremder Stoff am Bund frau alltag+hosenanzug+alltag: 23 von 240 Bildern (zuerst Idle_Loop 0.00 s blick 40), groesstes Stueck 2 Strahlen",
+  "Fremder Stoff am Bund frau alltag+hosenanzug+kleid: 23 von 240 Bildern (zuerst Idle_Loop 0.00 s blick 40), groesstes Stueck 2 Strahlen",
+  "Fremder Stoff am Bund frau alltag+jacke+jacke: 16 von 240 Bildern (zuerst Crouch_Idle_Loop 1.47 s blick -40), groesstes Stueck 71 Strahlen",
+  "Fremder Stoff am Bund frau bluse_rock+alltag+hosenanzug: 25 von 240 Bildern (zuerst Idle_Loop 0.00 s blick -40), groesstes Stueck 8 Strahlen",
+  "Fremder Stoff am Bund frau bluse_rock+bluse_rock+hosenanzug: 4 von 240 Bildern (zuerst GroundSit_Enter 1.25 s blick -40), groesstes Stueck 6 Strahlen",
+  "Fremder Stoff am Bund frau bluse_rock+hosenanzug+bluse_rock: 4 von 240 Bildern (zuerst spiel stehen 1.25 s blick 180), groesstes Stueck 10 Strahlen",
+  "Fremder Stoff am Bund frau bluse_rock+jacke+alltag: 26 von 240 Bildern (zuerst Crouch_Idle_Loop 0.00 s blick 180), groesstes Stueck 7 Strahlen",
+  "Fremder Stoff am Bund frau bluse_rock+jacke+kleid: 26 von 240 Bildern (zuerst Crouch_Idle_Loop 0.00 s blick 180), groesstes Stueck 7 Strahlen",
+  "Fremder Stoff am Bund frau hosenanzug+alltag+jacke: 2 von 240 Bildern (zuerst GroundSit_Enter 1.25 s blick 0), groesstes Stueck 36 Strahlen",
+  "Fremder Stoff am Bund frau hosenanzug+bluse_rock+hosenanzug: 90 von 240 Bildern (zuerst Idle_Loop 0.00 s blick 180), groesstes Stueck 290 Strahlen",
+  "Fremder Stoff am Bund frau hosenanzug+hosenanzug+bluse_rock: 3 von 240 Bildern (zuerst Jump_Start 0.00 s blick 40), groesstes Stueck 5 Strahlen",
+  "Fremder Stoff am Bund frau hosenanzug+jacke+bluse_rock: 3 von 240 Bildern (zuerst Jump_Start 0.00 s blick 40), groesstes Stueck 40 Strahlen",
+  "Fremder Stoff am Bund frau jacke+alltag+alltag: 16 von 240 Bildern (zuerst Jump_Loop 1.25 s blick 0), groesstes Stueck 18 Strahlen",
+  "Fremder Stoff am Bund frau jacke+alltag+kleid: 16 von 240 Bildern (zuerst Jump_Loop 1.25 s blick 0), groesstes Stueck 18 Strahlen",
+  "Fremder Stoff am Bund frau jacke+bluse_rock+jacke: 4 von 240 Bildern (zuerst GroundSit_Enter 1.25 s blick -40), groesstes Stueck 6 Strahlen",
+  "Fremder Stoff am Bund frau jacke+hosenanzug+hosenanzug: 9 von 240 Bildern (zuerst Walk_Loop 0.00 s blick 180), groesstes Stueck 2 Strahlen",
   "Fremde Farbe im Oberteil mann anzug+alltag+jacke: 4 von 176 Bildern (zuerst Jump_Start 0.67 s blick 0), groesstes Stueck 10 Strahlen",
   "Fremde Farbe im Oberteil mann hemd+alltag+alltag: 7 von 176 Bildern (zuerst Jog_Fwd_Loop 0.00 s blick 0), groesstes Stueck 12 Strahlen",
   "Fremde Farbe im Oberteil mann jacke+alltag+anzug: 11 von 176 Bildern (zuerst Jump_Start 0.67 s blick 0), groesstes Stueck 17 Strahlen",
@@ -6207,30 +6210,31 @@
   "Haut am Knoechel frau jacke+alltag+bluse_rock: 289 von 352 Bildern (zuerst Idle_Loop 0.00 s foot_l blick 0), groesstes 234 Strahlen",
   "Haut am Knoechel frau jacke+hosenanzug+jacke: 16 von 352 Bildern (zuerst Jog_Fwd_Loop 0.00 s foot_r blick 0), groesstes 306 Strahlen",
   "Haut am Knoechel frau jacke+jacke+hosenanzug: 190 von 352 Bildern (zuerst Idle_Loop 0.00 s foot_l blick 0), groesstes 258 Strahlen",
-  "Fremder Stoff am Bund mann anzug+alltag+jacke: 13 von 176 Bildern (zuerst Walk_Loop 0.00 s blick 0), groesstes Stueck 22 Strahlen",
-  "Fremder Stoff am Bund mann hemd+alltag+alltag: 13 von 176 Bildern (zuerst Jog_Fwd_Loop 0.00 s blick 0), groesstes Stueck 11 Strahlen",
-  "Fremder Stoff am Bund mann hemd+anzug+alltag: 62 von 176 Bildern (zuerst Idle_Loop 0.00 s blick 0), groesstes Stueck 380 Strahlen",
-  "Fremder Stoff am Bund mann hemd+hemd+alltag: 1 von 176 Bildern (zuerst Crawl_Enter 1.07 s blick -40), groesstes Stueck 26 Strahlen",
-  "Fremder Stoff am Bund mann hemd+jacke+anzug: 85 von 176 Bildern (zuerst Idle_Loop 0.00 s blick 0), groesstes Stueck 78 Strahlen",
-  "Fremder Stoff am Bund mann jacke+alltag+anzug: 10 von 176 Bildern (zuerst Jump_Start 0.67 s blick 0), groesstes Stueck 18 Strahlen",
-  "Fremder Stoff am Bund mann jacke+anzug+anzug: 32 von 176 Bildern (zuerst Walk_Loop 0.00 s blick 0), groesstes Stueck 494 Strahlen",
-  "Fremder Stoff am Bund frau alltag+alltag+jacke: 30 von 176 Bildern (zuerst Idle_Loop 0.00 s blick 0), groesstes Stueck 35 Strahlen",
-  "Fremder Stoff am Bund frau alltag+bluse_rock+hosenanzug: 6 von 176 Bildern (zuerst GroundSit_Enter 1.25 s blick 0), groesstes Stueck 139 Strahlen",
-  "Fremder Stoff am Bund frau alltag+hosenanzug+bluse_rock: 10 von 176 Bildern (zuerst Idle_Loop 0.00 s blick 40), groesstes Stueck 2 Strahlen",
-  "Fremder Stoff am Bund frau alltag+jacke+alltag: 15 von 176 Bildern (zuerst Crouch_Idle_Loop 1.47 s blick -40), groesstes Stueck 71 Strahlen",
-  "Fremder Stoff am Bund frau alltag+jacke+kleid: 15 von 176 Bildern (zuerst Crouch_Idle_Loop 1.47 s blick -40), groesstes Stueck 71 Strahlen",
-  "Fremder Stoff am Bund frau bluse_rock+alltag+jacke: 8 von 176 Bildern (zuerst Idle_Loop 0.00 s blick -40), groesstes Stueck 3 Strahlen",
-  "Fremder Stoff am Bund frau bluse_rock+bluse_rock+jacke: 4 von 176 Bildern (zuerst GroundSit_Enter 1.25 s blick -40), groesstes Stueck 6 Strahlen",
-  "Fremder Stoff am Bund frau bluse_rock+jacke+bluse_rock: 24 von 176 Bildern (zuerst Crouch_Idle_Loop 0.00 s blick 180), groesstes Stueck 7 Strahlen",
-  "Fremder Stoff am Bund frau hosenanzug+alltag+alltag: 2 von 176 Bildern (zuerst GroundSit_Enter 1.25 s blick 0), groesstes Stueck 36 Strahlen",
-  "Fremder Stoff am Bund frau hosenanzug+alltag+kleid: 2 von 176 Bildern (zuerst GroundSit_Enter 1.25 s blick 0), groesstes Stueck 36 Strahlen",
-  "Fremder Stoff am Bund frau hosenanzug+bluse_rock+jacke: 65 von 176 Bildern (zuerst Idle_Loop 0.00 s blick 180), groesstes Stueck 290 Strahlen",
-  "Fremder Stoff am Bund frau hosenanzug+hosenanzug+jacke: 3 von 176 Bildern (zuerst Jump_Start 0.00 s blick 40), groesstes Stueck 5 Strahlen",
-  "Fremder Stoff am Bund frau hosenanzug+jacke+hosenanzug: 3 von 176 Bildern (zuerst Jump_Start 0.00 s blick 40), groesstes Stueck 40 Strahlen",
-  "Fremder Stoff am Bund frau jacke+alltag+bluse_rock: 2 von 176 Bildern (zuerst Jump_Loop 1.25 s blick 0), groesstes Stueck 2 Strahlen",
-  "Fremder Stoff am Bund frau jacke+bluse_rock+alltag: 4 von 176 Bildern (zuerst GroundSit_Enter 1.25 s blick -40), groesstes Stueck 6 Strahlen",
-  "Fremder Stoff am Bund frau jacke+bluse_rock+kleid: 4 von 176 Bildern (zuerst GroundSit_Enter 1.25 s blick -40), groesstes Stueck 6 Strahlen",
-  "Fremder Stoff am Bund frau jacke+hosenanzug+jacke: 3 von 176 Bildern (zuerst Walk_Loop 0.00 s blick 180), groesstes Stueck 2 Strahlen",
+  "Fremder Stoff am Bund mann anzug+alltag+jacke: 37 von 240 Bildern (zuerst Walk_Loop 0.00 s blick 0), groesstes Stueck 44 Strahlen",
+  "Fremder Stoff am Bund mann hemd+alltag+alltag: 13 von 240 Bildern (zuerst Jog_Fwd_Loop 0.00 s blick 0), groesstes Stueck 11 Strahlen",
+  "Fremder Stoff am Bund mann hemd+anzug+alltag: 87 von 240 Bildern (zuerst Idle_Loop 0.00 s blick 0), groesstes Stueck 380 Strahlen",
+  "Fremder Stoff am Bund mann hemd+hemd+alltag: 1 von 240 Bildern (zuerst Crawl_Enter 1.07 s blick -40), groesstes Stueck 26 Strahlen",
+  "Fremder Stoff am Bund mann hemd+jacke+anzug: 130 von 240 Bildern (zuerst Idle_Loop 0.00 s blick 0), groesstes Stueck 78 Strahlen",
+  "Fremder Stoff am Bund mann jacke+alltag+anzug: 11 von 240 Bildern (zuerst Jump_Start 0.67 s blick 0), groesstes Stueck 18 Strahlen",
+  "Fremder Stoff am Bund mann jacke+anzug+anzug: 43 von 240 Bildern (zuerst Walk_Loop 0.00 s blick 0), groesstes Stueck 494 Strahlen",
+  "Fremder Stoff am Bund frau alltag+alltag+jacke: 47 von 240 Bildern (zuerst Idle_Loop 0.00 s blick 0), groesstes Stueck 37 Strahlen",
+  "Fremder Stoff am Bund frau alltag+bluse_rock+hosenanzug: 6 von 240 Bildern (zuerst GroundSit_Enter 1.25 s blick 0), groesstes Stueck 139 Strahlen",
+  "Fremder Stoff am Bund frau alltag+hosenanzug+bluse_rock: 23 von 240 Bildern (zuerst Idle_Loop 0.00 s blick 40), groesstes Stueck 2 Strahlen",
+  "Fremder Stoff am Bund frau alltag+jacke+alltag: 16 von 240 Bildern (zuerst Crouch_Idle_Loop 1.47 s blick -40), groesstes Stueck 71 Strahlen",
+  "Fremder Stoff am Bund frau alltag+jacke+kleid: 16 von 240 Bildern (zuerst Crouch_Idle_Loop 1.47 s blick -40), groesstes Stueck 71 Strahlen",
+  "Fremder Stoff am Bund frau bluse_rock+alltag+jacke: 25 von 240 Bildern (zuerst Idle_Loop 0.00 s blick -40), groesstes Stueck 8 Strahlen",
+  "Fremder Stoff am Bund frau bluse_rock+bluse_rock+jacke: 4 von 240 Bildern (zuerst GroundSit_Enter 1.25 s blick -40), groesstes Stueck 6 Strahlen",
+  "Fremder Stoff am Bund frau bluse_rock+hosenanzug+hosenanzug: 4 von 240 Bildern (zuerst spiel stehen 1.25 s blick 180), groesstes Stueck 10 Strahlen",
+  "Fremder Stoff am Bund frau bluse_rock+jacke+bluse_rock: 26 von 240 Bildern (zuerst Crouch_Idle_Loop 0.00 s blick 180), groesstes Stueck 7 Strahlen",
+  "Fremder Stoff am Bund frau hosenanzug+alltag+alltag: 2 von 240 Bildern (zuerst GroundSit_Enter 1.25 s blick 0), groesstes Stueck 36 Strahlen",
+  "Fremder Stoff am Bund frau hosenanzug+alltag+kleid: 2 von 240 Bildern (zuerst GroundSit_Enter 1.25 s blick 0), groesstes Stueck 36 Strahlen",
+  "Fremder Stoff am Bund frau hosenanzug+bluse_rock+jacke: 90 von 240 Bildern (zuerst Idle_Loop 0.00 s blick 180), groesstes Stueck 290 Strahlen",
+  "Fremder Stoff am Bund frau hosenanzug+hosenanzug+jacke: 3 von 240 Bildern (zuerst Jump_Start 0.00 s blick 40), groesstes Stueck 5 Strahlen",
+  "Fremder Stoff am Bund frau hosenanzug+jacke+hosenanzug: 3 von 240 Bildern (zuerst Jump_Start 0.00 s blick 40), groesstes Stueck 40 Strahlen",
+  "Fremder Stoff am Bund frau jacke+alltag+bluse_rock: 16 von 240 Bildern (zuerst Jump_Loop 1.25 s blick 0), groesstes Stueck 18 Strahlen",
+  "Fremder Stoff am Bund frau jacke+bluse_rock+alltag: 4 von 240 Bildern (zuerst GroundSit_Enter 1.25 s blick -40), groesstes Stueck 6 Strahlen",
+  "Fremder Stoff am Bund frau jacke+bluse_rock+kleid: 4 von 240 Bildern (zuerst GroundSit_Enter 1.25 s blick -40), groesstes Stueck 6 Strahlen",
+  "Fremder Stoff am Bund frau jacke+hosenanzug+jacke: 9 von 240 Bildern (zuerst Walk_Loop 0.00 s blick 180), groesstes Stueck 2 Strahlen",
   "Fremde Farbe im Oberteil mann anzug+alltag+alltag: 4 von 176 Bildern (zuerst Jump_Start 0.67 s blick 0), groesstes Stueck 12 Strahlen",
   "Fremde Farbe im Oberteil mann hemd+alltag+anzug: 7 von 176 Bildern (zuerst Jog_Fwd_Loop 0.00 s blick 0), groesstes Stueck 8 Strahlen",
   "Fremde Farbe im Oberteil mann jacke+alltag+hemd: 11 von 176 Bildern (zuerst Jump_Start 0.67 s blick 0), groesstes Stueck 17 Strahlen",
@@ -6277,29 +6281,30 @@
   "Haut am Knoechel frau jacke+hosenanzug+alltag: 17 von 352 Bildern (zuerst Jog_Fwd_Loop 0.00 s foot_r blick 0), groesstes 306 Strahlen",
   "Haut am Knoechel frau jacke+hosenanzug+kleid: 209 von 352 Bildern (zuerst Idle_Loop 0.00 s foot_l blick 0), groesstes 306 Strahlen",
   "Haut am Knoechel frau jacke+jacke+kleid: 217 von 352 Bildern (zuerst Idle_Loop 0.00 s foot_l blick 0), groesstes 261 Strahlen",
-  "Fremder Stoff am Bund mann anzug+alltag+alltag: 13 von 176 Bildern (zuerst Walk_Loop 0.00 s blick 0), groesstes Stueck 22 Strahlen",
-  "Fremder Stoff am Bund mann hemd+alltag+anzug: 13 von 176 Bildern (zuerst Jog_Fwd_Loop 0.00 s blick 0), groesstes Stueck 11 Strahlen",
-  "Fremder Stoff am Bund mann hemd+anzug+anzug: 62 von 176 Bildern (zuerst Idle_Loop 0.00 s blick 0), groesstes Stueck 380 Strahlen",
-  "Fremder Stoff am Bund mann hemd+hemd+anzug: 1 von 176 Bildern (zuerst Crawl_Enter 1.07 s blick -40), groesstes Stueck 26 Strahlen",
-  "Fremder Stoff am Bund mann hemd+jacke+hemd: 85 von 176 Bildern (zuerst Idle_Loop 0.00 s blick 0), groesstes Stueck 78 Strahlen",
-  "Fremder Stoff am Bund mann jacke+alltag+hemd: 10 von 176 Bildern (zuerst Jump_Start 0.67 s blick 0), groesstes Stueck 18 Strahlen",
-  "Fremder Stoff am Bund mann jacke+anzug+hemd: 32 von 176 Bildern (zuerst Walk_Loop 0.00 s blick 0), groesstes Stueck 494 Strahlen",
-  "Fremder Stoff am Bund frau alltag+alltag+kleid: 30 von 176 Bildern (zuerst Idle_Loop 0.00 s blick 0), groesstes Stueck 35 Strahlen",
-  "Fremder Stoff am Bund frau alltag+bluse_rock+jacke: 6 von 176 Bildern (zuerst GroundSit_Enter 1.25 s blick 0), groesstes Stueck 139 Strahlen",
-  "Fremder Stoff am Bund frau alltag+hosenanzug+hosenanzug: 10 von 176 Bildern (zuerst Idle_Loop 0.00 s blick 40), groesstes Stueck 2 Strahlen",
-  "Fremder Stoff am Bund frau alltag+jacke+bluse_rock: 15 von 176 Bildern (zuerst Crouch_Idle_Loop 1.47 s blick -40), groesstes Stueck 71 Strahlen",
-  "Fremder Stoff am Bund frau bluse_rock+alltag+alltag: 8 von 176 Bildern (zuerst Idle_Loop 0.00 s blick -40), groesstes Stueck 3 Strahlen",
-  "Fremder Stoff am Bund frau bluse_rock+alltag+kleid: 8 von 176 Bildern (zuerst Idle_Loop 0.00 s blick -40), groesstes Stueck 3 Strahlen",
-  "Fremder Stoff am Bund frau bluse_rock+bluse_rock+kleid: 4 von 176 Bildern (zuerst GroundSit_Enter 1.25 s blick -40), groesstes Stueck 6 Strahlen",
-  "Fremder Stoff am Bund frau bluse_rock+jacke+hosenanzug: 24 von 176 Bildern (zuerst Crouch_Idle_Loop 0.00 s blick 180), groesstes Stueck 7 Strahlen",
-  "Fremder Stoff am Bund frau hosenanzug+alltag+bluse_rock: 2 von 176 Bildern (zuerst GroundSit_Enter 1.25 s blick 0), groesstes Stueck 36 Strahlen",
-  "Fremder Stoff am Bund frau hosenanzug+bluse_rock+alltag: 65 von 176 Bildern (zuerst Idle_Loop 0.00 s blick 180), groesstes Stueck 290 Strahlen",
-  "Fremder Stoff am Bund frau hosenanzug+bluse_rock+kleid: 65 von 176 Bildern (zuerst Idle_Loop 0.00 s blick 180), groesstes Stueck 290 Strahlen",
-  "Fremder Stoff am Bund frau hosenanzug+hosenanzug+kleid: 3 von 176 Bildern (zuerst Jump_Start 0.00 s blick 40), groesstes Stueck 5 Strahlen",
-  "Fremder Stoff am Bund frau hosenanzug+jacke+jacke: 3 von 176 Bildern (zuerst Jump_Start 0.00 s blick 40), groesstes Stueck 40 Strahlen",
-  "Fremder Stoff am Bund frau jacke+alltag+hosenanzug: 2 von 176 Bildern (zuerst Jump_Loop 1.25 s blick 0), groesstes Stueck 2 Strahlen",
-  "Fremder Stoff am Bund frau jacke+bluse_rock+bluse_rock: 4 von 176 Bildern (zuerst GroundSit_Enter 1.25 s blick -40), groesstes Stueck 6 Strahlen",
-  "Fremder Stoff am Bund frau jacke+hosenanzug+alltag: 3 von 176 Bildern (zuerst Walk_Loop 0.00 s blick 180), groesstes Stueck 2 Strahlen",
-  "Fremder Stoff am Bund frau jacke+hosenanzug+kleid: 3 von 176 Bildern (zuerst Walk_Loop 0.00 s blick 180), groesstes Stueck 2 Strahlen"
+  "Fremder Stoff am Bund mann anzug+alltag+alltag: 37 von 240 Bildern (zuerst Walk_Loop 0.00 s blick 0), groesstes Stueck 44 Strahlen",
+  "Fremder Stoff am Bund mann hemd+alltag+anzug: 13 von 240 Bildern (zuerst Jog_Fwd_Loop 0.00 s blick 0), groesstes Stueck 11 Strahlen",
+  "Fremder Stoff am Bund mann hemd+anzug+anzug: 87 von 240 Bildern (zuerst Idle_Loop 0.00 s blick 0), groesstes Stueck 380 Strahlen",
+  "Fremder Stoff am Bund mann hemd+hemd+anzug: 1 von 240 Bildern (zuerst Crawl_Enter 1.07 s blick -40), groesstes Stueck 26 Strahlen",
+  "Fremder Stoff am Bund mann hemd+jacke+hemd: 130 von 240 Bildern (zuerst Idle_Loop 0.00 s blick 0), groesstes Stueck 78 Strahlen",
+  "Fremder Stoff am Bund mann jacke+alltag+hemd: 11 von 240 Bildern (zuerst Jump_Start 0.67 s blick 0), groesstes Stueck 18 Strahlen",
+  "Fremder Stoff am Bund mann jacke+anzug+hemd: 43 von 240 Bildern (zuerst Walk_Loop 0.00 s blick 0), groesstes Stueck 494 Strahlen",
+  "Fremder Stoff am Bund frau alltag+alltag+kleid: 47 von 240 Bildern (zuerst Idle_Loop 0.00 s blick 0), groesstes Stueck 37 Strahlen",
+  "Fremder Stoff am Bund frau alltag+bluse_rock+jacke: 6 von 240 Bildern (zuerst GroundSit_Enter 1.25 s blick 0), groesstes Stueck 139 Strahlen",
+  "Fremder Stoff am Bund frau alltag+hosenanzug+hosenanzug: 23 von 240 Bildern (zuerst Idle_Loop 0.00 s blick 40), groesstes Stueck 2 Strahlen",
+  "Fremder Stoff am Bund frau alltag+jacke+bluse_rock: 16 von 240 Bildern (zuerst Crouch_Idle_Loop 1.47 s blick -40), groesstes Stueck 71 Strahlen",
+  "Fremder Stoff am Bund frau bluse_rock+alltag+alltag: 25 von 240 Bildern (zuerst Idle_Loop 0.00 s blick -40), groesstes Stueck 8 Strahlen",
+  "Fremder Stoff am Bund frau bluse_rock+alltag+kleid: 25 von 240 Bildern (zuerst Idle_Loop 0.00 s blick -40), groesstes Stueck 8 Strahlen",
+  "Fremder Stoff am Bund frau bluse_rock+bluse_rock+kleid: 4 von 240 Bildern (zuerst GroundSit_Enter 1.25 s blick -40), groesstes Stueck 6 Strahlen",
+  "Fremder Stoff am Bund frau bluse_rock+hosenanzug+jacke: 4 von 240 Bildern (zuerst spiel stehen 1.25 s blick 180), groesstes Stueck 10 Strahlen",
+  "Fremder Stoff am Bund frau bluse_rock+jacke+hosenanzug: 26 von 240 Bildern (zuerst Crouch_Idle_Loop 0.00 s blick 180), groesstes Stueck 7 Strahlen",
+  "Fremder Stoff am Bund frau hosenanzug+alltag+bluse_rock: 2 von 240 Bildern (zuerst GroundSit_Enter 1.25 s blick 0), groesstes Stueck 36 Strahlen",
+  "Fremder Stoff am Bund frau hosenanzug+bluse_rock+alltag: 90 von 240 Bildern (zuerst Idle_Loop 0.00 s blick 180), groesstes Stueck 290 Strahlen",
+  "Fremder Stoff am Bund frau hosenanzug+bluse_rock+kleid: 90 von 240 Bildern (zuerst Idle_Loop 0.00 s blick 180), groesstes Stueck 290 Strahlen",
+  "Fremder Stoff am Bund frau hosenanzug+hosenanzug+kleid: 3 von 240 Bildern (zuerst Jump_Start 0.00 s blick 40), groesstes Stueck 5 Strahlen",
+  "Fremder Stoff am Bund frau hosenanzug+jacke+jacke: 3 von 240 Bildern (zuerst Jump_Start 0.00 s blick 40), groesstes Stueck 40 Strahlen",
+  "Fremder Stoff am Bund frau jacke+alltag+hosenanzug: 16 von 240 Bildern (zuerst Jump_Loop 1.25 s blick 0), groesstes Stueck 18 Strahlen",
+  "Fremder Stoff am Bund frau jacke+bluse_rock+bluse_rock: 4 von 240 Bildern (zuerst GroundSit_Enter 1.25 s blick -40), groesstes Stueck 6 Strahlen",
+  "Fremder Stoff am Bund frau jacke+hosenanzug+alltag: 9 von 240 Bildern (zuerst Walk_Loop 0.00 s blick 180), groesstes Stueck 2 Strahlen",
+  "Fremder Stoff am Bund frau jacke+hosenanzug+kleid: 9 von 240 Bildern (zuerst Walk_Loop 0.00 s blick 180), groesstes Stueck 2 Strahlen"
  ]
 }

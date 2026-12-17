@@ -209,6 +209,10 @@ public sealed partial class Tafel
         else
         {
             zeilen.Add(T("Dieses Stück gibt es nur in seinen eigenen Farben.", 13, "text_dim"));
+            if (Kleidungsteile.FesteFarbe(koerper, m.Id, stelle) is { } fest)
+            {
+                zeilen.Add(Zeile(T(Outfits.FarbName(fest) + Kleidungsteile.FestZusatz, 13, "text"), null, vorne: Strich(fest, 28, 22)));
+            }
         }
         var grund = Charakter.KaufGrund(stand);
         if (grund.Length > 0)
@@ -279,12 +283,17 @@ public sealed partial class Tafel
                     var gname = m.Gruppen.FirstOrDefault(x => x.Gruppe == g).Name ?? g;
                     if (t.Farben[g] is not string hex)
                     {
-                        // Pullover der Startkleidung: Farbe der Anlage (Aussehen "oberteil")
+                        // Pullover der Startkleidung: Farbe der Anlage (Aussehen "oberteil"), mit Farbfeld wie alle (P12-965 S2)
                         var anlage = Aussehen.WahlFuer("oberteil").FirstOrDefault(x => x.Kennung == Aussehen.Wert(aussehen, "oberteil")).Name ?? "";
-                        farben.Add(T(gname + ": " + anlage, 12, "text_dim"));
+                        farben.Add(Zeile(T(gname + ": " + anlage, 12, "text_dim"), null, abstand: 6, vorne: Strich(FigurAnlageFarben.Kapsel(aussehen).Koerper, 18, 14)));
                         continue;
                     }
                     farben.Add(Zeile(T(gname + ": " + Outfits.FarbName(hex), 12, "text_dim"), null, abstand: 6, vorne: Strich(hex, 18, 14)));
+                }
+                // A 1.65.0 (Weisung P12-965 S2): Stuecke ohne Farbwahl (Alltag Hose/Jeans, Turnschuhe) zeigen ihre feste Farbe ebenso
+                if (farben.Count == 0 && Kleidungsteile.FesteFarbe(koerper, t.Modell, stelle) is { } fest)
+                {
+                    farben.Add(Zeile(T(Kleidungsteile.Name(koerper, t.Modell, stelle) + ": " + Outfits.FarbName(fest) + Kleidungsteile.FestZusatz, 12, "text_dim"), null, abstand: 6, vorne: Strich(fest, 18, 14)));
                 }
                 var stueckName = Kleidungsteile.Name(koerper, t.Modell, stelle);
                 var titel = t.AltName is { } alt ? $"{stueckName} ({alt})" : $"{stueckName} ({m.Name})";
@@ -295,6 +304,17 @@ public sealed partial class Tafel
                 zeilen.Add(Flaeche(Zeile(Stapel(2, [T(titel, 14, "text", true), .. farben]), rechts), "card_alt", gewaehlt ? "accent" : "border", innen: new Thickness(12, 8)));
             }
         }
+        // Sperre und Knoepfe gehoeren zur Wahl je Stelle, darum direkt unter ihr (A 1.65.0, Weisung P12-965 S3: unter "Ganze Outfits"
+        // stand sonst ein verwaister Text "Trägst du"); traegt die Figur die Wahl schon, sind beide Knoepfe aus
+        var vollstaendig = Kleidungsteile.Stellen.All(st => st.Id != Kleidungsteile.Oberteil && deckt.Contains(st.Id) || wahl.ContainsKey(st.Id));
+        var sperre = vollstaendig ? Kleidungsteile.Gesperrt(koerper, Kleidungsteile.Kennung(wahl)) : null;
+        var gleich = traegt.Count == wahl.Count && traegt.All(kv => wahl.TryGetValue(kv.Key, out var x) && x.Gleich(kv.Value));
+        if (sperre is not null)
+        {
+            zeilen.Add(Flaeche(T(PyFormat.Prozent(Kleidungsteile.SperrHinweis, sperre), 13, "text"), "card_alt", "orange", innen: new Thickness(12, 8)));
+        }
+        zeilen.Add(Reihe(Knopf(Kleidungsteile.KnopfAnziehen, () => SchrankAnziehen(wahl), "primary", 46, !gleich && vollstaendig && sperre is null),
+            Knopf(Kleidungsteile.KnopfZuruecksetzen, () => { _schrankWahl = null; Neu(); }, "ghost", 46, !gleich)));
         // A 1.65.0 (Weisung P12-961 Zusatz): je Outfit im Besitz ein Knopf, der alle Stellen auf dieses Outfit setzt und es anzieht
         var ganze = Outfits.Besitz(stand).Where(o => Outfits.Finden(koerper, o.Modell) is not null).ToList();
         if (ganze.Count > 0)
@@ -311,16 +331,6 @@ public sealed partial class Tafel
                 zeilen.Add(Flaeche(Zeile(Stapel(2, [T(titel, 14, "text", true), farbText.Length > 0 ? T(farbText, 12, "text_dim") : null]), rechts), "card_alt", traegtEs ? "accent" : "border", innen: new Thickness(12, 8)));
             }
         }
-        var vollstaendig = Kleidungsteile.Stellen.All(st => st.Id != Kleidungsteile.Oberteil && deckt.Contains(st.Id) || wahl.ContainsKey(st.Id));
-        var sperre = vollstaendig ? Kleidungsteile.Gesperrt(koerper, Kleidungsteile.Kennung(wahl)) : null;
-        var gleich = traegt.Count == wahl.Count && traegt.All(kv => wahl.TryGetValue(kv.Key, out var x) && x.Gleich(kv.Value));
-        if (sperre is not null)
-        {
-            zeilen.Add(Flaeche(T(PyFormat.Prozent(Kleidungsteile.SperrHinweis, sperre), 13, "text"), "card_alt", "orange", innen: new Thickness(12, 8)));
-        }
-        zeilen.Add(gleich ? T(Kleidungsteile.Getragen, 13, "accent", true)
-            : Reihe(Knopf(Kleidungsteile.KnopfAnziehen, () => SchrankAnziehen(wahl), "primary", 46, vollstaendig && sperre is null),
-                Knopf(Kleidungsteile.KnopfZuruecksetzen, () => { _schrankWahl = null; Neu(); }, "ghost")));
         return Karte(Kleidungsteile.Ueberschrift, zeilen, "pink");
     }
 

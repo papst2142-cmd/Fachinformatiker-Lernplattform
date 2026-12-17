@@ -194,6 +194,22 @@ public sealed class SpielKleidungsteileTests
         Assert.Equal(PyFormat.Prozent(Kleidungsteile.SperrHinweis, Kleidungsteile.Gesperrt("frau", "alltag+bluse_rock+alltag")!),
             Assert.Throws<SpielFehler>(() => spiel.KleidungMischen(Kleidungsteile.Wahl("frau", pullover, rock, schuhe))).Message);
         Assert.Equal("kleid+kleid+alltag", Kleidungsteile.Kennung(Kleidungsteile.Traegt("frau", Aussehen(spiel))));
+        // A 1.65.0 (Weisung P12-965 S8): "Speichern" am Schrank (Name, Accessoire) speichert nie eine gesperrte Mischung. Die Figur traegt
+        // Pullover + Jeans; ein Aussehen, das nur in den Stuecken (kleidung_teile) auf Pullover + Rock wechselt, wird abgelehnt
+        var jeans = besitz.Single(t => t.Modell == "alltag" && t.Stelle == Kleidungsteile.Unterteil);
+        spiel.KleidungMischen(Kleidungsteile.Wahl("frau", pullover, jeans, schuhe));
+        var vorher = Aussehen(spiel);
+        var gesperrt = Kleidungsteile.MitWahl(vorher, "frau", Kleidungsteile.Wahl("frau", pullover, rock, schuhe));
+        // Alltag ist die Vorgabe: steht "kleidung" im getragenen Aussehen nicht, fehlt es auch hier (sonst schlaegt schon "kleidung" an)
+        if (vorher["kleidung"] is null) { gesperrt.RemoveAll(kv => kv.Key == "kleidung"); }
+        Assert.True(Py.Gleich(vorher["kleidung"], gesperrt["kleidung"]));
+        Assert.Equal("alltag+bluse_rock+alltag", Kleidungsteile.Kennung(Kleidungsteile.Traegt("frau", gesperrt)));
+        var name = Py.Str(spiel.Stand.Profil!["name"]);
+        Assert.Equal(Outfits.KeineFarbeAmSchrank, Assert.Throws<SpielFehler>(() => spiel.AmSchrank(name, gesperrt)).Message);
+        Assert.True(Py.Gleich(vorher, Aussehen(spiel)));
+        // Speichern mit dem getragenen Aussehen bleibt moeglich und aendert die Kleidung nicht
+        spiel.AmSchrank(name, vorher);
+        Assert.Equal("alltag", Kleidungsteile.Kennung(Kleidungsteile.Traegt("frau", Aussehen(spiel))));
         // Jacke mit dem Rock: erlaubt
         spiel.TeilKaufenKleidung(stadt, Kleidung.Laden, "jacke", Kleidungsteile.Oberteil,
             Kleidungsteile.FarbenAus("frau", "jacke", Kleidungsteile.Oberteil, Outfits.VorwahlFarben(Outfits.Finden("frau", "jacke")!)));

@@ -288,11 +288,23 @@ public sealed class Spielfigur
     /// dahinter die Fernfassung (B2P-30 Abschnitt 5).</param>
     /// <param name="nurFern">mit <paramref name="zusammen"/>: nur die Fernfassung (Wartende, <see cref="RuheNetz"/>).</param>
     public Spielfigur(PyObjekt? aussehen, bool zusammen = false, float nahBis = 0f, bool nurFern = false)
+        : this(FigurModell.Bauen(FigurWahl.Koerper(aussehen), FigurWahl.Kleidung(aussehen), FigurWahl.Frisur(aussehen), FigurWahl.Bart(aussehen),
+            zusammen && nurFern ? true : zusammen && nahBis > 0f ? null : false), aussehen, zusammen, nahBis, einfaerben: true)
+    {
+    }
+
+    /// <summary>
+    /// A 1.65.0 (Weisung P12-965 M3): Spielfigur um ein schon gebautes Modell (noch ohne Eltern), ohne Einfaerben. Fuer Pruefungen,
+    /// die die Figur in genau der Haltung des Spiels brauchen (Stehen = entspannt, Gehen/Joggen/Rennen gemischt), nicht nur in der
+    /// rohen Bewegungsdatei.
+    /// </summary>
+    public static Spielfigur UmModell(FigurModell m) => new(m, null, false, 0f, einfaerben: false);
+
+    private Spielfigur(FigurModell modell, PyObjekt? aussehen, bool zusammen, float nahBis, bool einfaerben)
     {
         Schluessel = FigurWahl.Schluessel(aussehen);
-        _m = FigurModell.Bauen(FigurWahl.Koerper(aussehen), FigurWahl.Kleidung(aussehen), FigurWahl.Frisur(aussehen), FigurWahl.Bart(aussehen),
-            zusammen && nurFern ? true : zusammen && nahBis > 0f ? null : false);
-        Einfaerben(aussehen);
+        _m = modell;
+        if (einfaerben) { Einfaerben(aussehen); }
         if (zusammen)
         {
             var mat = FigurZusammen.Machen(_m, nahBis);

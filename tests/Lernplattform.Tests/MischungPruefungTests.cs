@@ -59,6 +59,38 @@ public class MischungPruefungTests
         Assert.Equal(FigurMischung.Kennung("alltag", "anzug", "alltag"), Kleidungsteile.Kennung("alltag", "anzug", "alltag"));
     }
 
+    /// <summary>
+    /// A 1.65.0 (Weisung P12-965 M3, Gegenprobe): Frau Bluse + Anzughose + Turnschuhe, im Spiel stehend von hinten (Bild
+    /// 5_Chat_Funde_P12-965/M3_Frau_Bluse_Anzughose_Bund.png): der Bund sticht durch die Bluse. Die Pruefung muss genau dieses Bild rot
+    /// finden (Haltung wie im Spiel, Blick 180 Grad = von hinten), und die Mischung ist gesperrt, mit dem echten Stueck im Grund.
+    /// </summary>
+    [Fact]
+    public void Gegenprobe_M3_BundImSpielStehendHintenRot_Gesperrt()
+    {
+        var zeile = Bericht().GetProperty("rot").EnumerateArray().Select(x => x.GetString()!)
+            .Single(x => x.StartsWith("Fremder Stoff am Bund frau bluse_rock+hosenanzug+alltag:", StringComparison.Ordinal));
+        Assert.Contains("(zuerst spiel stehen ", zeile, StringComparison.Ordinal);
+        Assert.Contains(" blick 180)", zeile, StringComparison.Ordinal);
+        Assert.Contains("die Anzughose sticht am Bund durch", Kleidungsteile.Gesperrt("frau", "bluse_rock+hosenanzug+alltag"), StringComparison.Ordinal);
+    }
+
+    /// <summary>A 1.65.0 (Weisung P12-965 S7): der Grund nennt das echte Unterteil (Rock, Jeans, Anzughose, Hose), nie pauschal "die Hose".</summary>
+    [Fact]
+    public void Grund_NenntDasEchteUnterteil()
+    {
+        Assert.Equal("der Rock", MischungSperre.Unterteil("frau", "alltag+bluse_rock+alltag"));
+        Assert.Equal("die Jeans", MischungSperre.Unterteil("frau", "jacke+alltag+jacke"));
+        Assert.Equal("die Anzughose", MischungSperre.Unterteil("mann", "hemd+anzug+alltag"));
+        Assert.Equal("die Hose", MischungSperre.Unterteil("mann", "alltag+jacke+alltag"));
+        Assert.Equal("das Kleid", MischungSperre.Unterteil("frau", "kleid+kleid+alltag"));
+        var bekannt = BekanntRot.Laden(Path.Combine(Ordner, BekanntRot.Datei));
+        var g = MischungSperre.Berechnen(["Fremder Stoff am Bund frau alltag+bluse_rock+jacke: 9 von 240 Bildern (zuerst Walk_Loop 0.00 s blick 0), groesstes Stueck 99 Strahlen"], bekannt);
+        Assert.Equal("der Rock sticht am Bund durch", g["frau alltag+bluse_rock+jacke"]);
+        Assert.All(Kleidungsteile.Sperrliste, kv => Assert.DoesNotContain("%u", kv.Value, StringComparison.Ordinal));
+        Assert.All(Kleidungsteile.Sperrliste.Where(kv => kv.Key.Contains("+bluse_rock+", StringComparison.Ordinal)),
+            kv => Assert.DoesNotContain("die Hose", kv.Value, StringComparison.Ordinal));
+    }
+
     [Fact]
     public void Stichprobe_JeKoerperZweiGesperrteUndZweiErlaubte()
     {

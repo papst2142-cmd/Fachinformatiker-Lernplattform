@@ -74,6 +74,18 @@ jobs:
           set -euo pipefail
           dotnet build Pruefbau.csproj -c Debug 2>&1 | tee /tmp/pruefbau.log | grep -E " error |Build succeeded" | sort -u
           grep -q "Build succeeded" /tmp/pruefbau.log
+      # A 1.65.0 (Weisung P12-967 Frage 1 = b): vor den Figurteilen und immer (if: always()), damit die Stichprobe auch laeuft, wenn
+      # ein Schritt davor rot ist; die Zeitgrenze der Figurteile bleibt
+      - name: "Gemischte Kleidung pruefen (A 1.65.0, Weisung P12-961 Frage 3 = a: feste Stichprobe von 8 Kombinationen)"
+        if: always()
+        working-directory: src/Lernplattform.Godot
+        run: |
+          set -euo pipefail
+          # rechnet die 8 Kombinationen aus FigurMischung.Stichprobe neu; rote Zeilen und Figurdateien muessen gleich figuren/mischung_pruefung.json sein
+          mkdir -p ../../ausgabe/figuren
+          timeout 1800 "$GODOT" --headless --path . -- --mischungen-pruefen ../../ausgabe/figuren/mischung_stichprobe.json stichprobe > ../../ausgabe/figuren/mischung_stichprobe.log 2>&1 || true
+          grep -E "^FIGURPRUEFUNG ROT|^MISCHUNGEN" ../../ausgabe/figuren/mischung_stichprobe.log | cut -c1-300
+          grep -q "^MISCHUNGEN STICHPROBE OK" ../../ausgabe/figuren/mischung_stichprobe.log
       - name: "Figurteile pruefen (A 1.62.0, Weisung P12-861 E1: Haut, Frisur unter der Kapuze, Durchstich in allen Bewegungen)"
         working-directory: src/Lernplattform.Godot
         run: |
@@ -84,15 +96,6 @@ jobs:
           grep -E "^FIGURPRUEFUNG|^FIGUREN" ../../ausgabe/figuren/pruefung.log | cut -c1-300
           grep -q "^FIGUREN OK" ../../ausgabe/figuren/pruefung.log
           diff figuren/pruefung.json ../../ausgabe/figuren/pruefung.json
-      - name: "Gemischte Kleidung pruefen (A 1.65.0, Weisung P12-961 Frage 3 = a: feste Stichprobe von 8 Kombinationen)"
-        working-directory: src/Lernplattform.Godot
-        run: |
-          set -euo pipefail
-          # rechnet die 8 Kombinationen aus FigurMischung.Stichprobe neu; rote Zeilen und Figurdateien muessen gleich figuren/mischung_pruefung.json sein
-          mkdir -p ../../ausgabe/figuren
-          timeout 1800 "$GODOT" --headless --path . -- --mischungen-pruefen ../../ausgabe/figuren/mischung_stichprobe.json stichprobe > ../../ausgabe/figuren/mischung_stichprobe.log 2>&1 || true
-          grep -E "^FIGURPRUEFUNG ROT|^MISCHUNGEN" ../../ausgabe/figuren/mischung_stichprobe.log | cut -c1-300
-          grep -q "^MISCHUNGEN STICHPROBE OK" ../../ausgabe/figuren/mischung_stichprobe.log
       - name: Start-Test Linux (Software-Grafik, Grafikweg-Messung, zwei Runden)
         run: |
           set -euo pipefail

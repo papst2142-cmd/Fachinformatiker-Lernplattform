@@ -259,7 +259,9 @@ public sealed partial class Tafel
         {
             Py.Setzen(aussehen, "koerper", "mann");
         }
-        var vorschau = new ContentControl { Content = new FigurDreh(aussehen), HorizontalAlignment = HorizontalAlignment.Center };
+        // A 1.65.0 (Weisung P12-965 S1): am Kleiderschrank pendelt die Vorschau um die Ansicht von vorn (wie "Deine Kleidung" und das
+        // Kaufhaus); beim Anlegen dreht sie weiter ganz herum (Frisur von hinten)
+        var vorschau = new ContentControl { Content = new FigurDreh(aussehen, vornPendeln: schrank), HorizontalAlignment = HorizontalAlignment.Center };
         var name = Eingabe(Get(_entwurf, "name") as string ?? Py.Str(profil["name"]), "Wie heißt deine Figur?",
             text => Py.Setzen(_entwurf, "name", text));
         var teile = new List<Control?> { vorschau, Label("Name"), name };
@@ -303,7 +305,7 @@ public sealed partial class Tafel
             teile.Add(Pillen(wahl.Where(w => teil != "koerper" || w.Kennung != "offen").Select(w => (w.Kennung, w.Name)), Aussehen.Wert(aussehen, teil), wert =>
             {
                 Py.Setzen(aussehen, teil, wert);
-                vorschau.Content = new FigurDreh(aussehen);
+                vorschau.Content = new FigurDreh(aussehen, vornPendeln: schrank);
             }));
         }
         var knoepfe = new List<Control?>

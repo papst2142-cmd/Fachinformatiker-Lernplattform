@@ -45,10 +45,11 @@ public static class FigurOberteilPruefung
     /// Knochen haengt, dessen Name einen dieser Teile enthaelt (Knoechel: nur Bein und Fuss, nicht die Hand beim Hocken).
     /// art (A 1.65.0): Zeichen je Kleidungsnetz und Material statt Innen/Radler/Stoff nach dem Material.
     /// </summary>
-    public static List<Zeichen[,]> Raster(FigurModell m, Animation anim, double zeit, string knochen = "spine_03", float unten = Unten, float oben = Oben, float breite = Breite, string[]? hautNur = null, Func<MeshInstance3D, string, Zeichen>? art = null)
+    public static List<Zeichen[,]> Raster(FigurModell m, Animation? anim, double zeit, string knochen = "spine_03", float unten = Unten, float oben = Oben, float breite = Breite, string[]? hautNur = null, Func<MeshInstance3D, string, Zeichen>? art = null)
     {
         var sk = m.Skelett;
-        FigurHaltung.Setzen(sk, anim, zeit);
+        // A 1.65.0 (P12-965 M3): ohne Bewegung gilt die schon gesetzte Haltung (Spielfigur.Takt, Haltung wie im Spiel)
+        if (anim is not null) { FigurHaltung.Setzen(sk, anim, zeit); }
         var teile = new List<(Zeichen Z, Vector3[] P, int[] Idx)>();
         foreach (var mi in m.Haut.Concat(m.Kleidung).Where(x => x.Visible && !x.Name.ToString().Contains("Eye", StringComparison.Ordinal)))
         {
