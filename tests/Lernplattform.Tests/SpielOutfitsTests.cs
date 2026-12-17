@@ -106,6 +106,31 @@ public class SpielOutfitsTests
     }
 
     [Fact]
+    public void Hose_EigeneFarbe_AlteStueckeTragenDieOberteilFarbe()
+    {
+        // A 1.68.0 (Nico 17.12.2026 23:29 MEZ): jedes Stueck eigene Farbe; die Hose von Anzug und Hosenanzug hat die Gruppe "hose"
+        Assert.Equal("hose", Outfits.Stoff("frau", "hosenanzug", "grund", "Hose")!.Value.Gruppe);
+        Assert.Equal("oberteil", Outfits.Stoff("frau", "hosenanzug", "grund", "Blazer")!.Value.Gruppe);
+        Assert.Equal("hose", Outfits.Stoff("mann", "anzug", "grund", "Hose")!.Value.Gruppe);
+        Assert.Equal("oberteil", Outfits.Stoff("mann", "anzug", "grund", "Sakko")!.Value.Gruppe);
+        Assert.Equal(["hose"], Kleidungsteile.Gruppen("frau", "hosenanzug", Kleidungsteile.Unterteil));
+        Assert.Equal(["hose"], Kleidungsteile.Gruppen("mann", "anzug", Kleidungsteile.Unterteil));
+        // Grundfarbe im Kaufhaus = Entwurf C (Nico 23:30 MEZ)
+        var c = Outfits.VorwahlFarben(Outfits.Finden("frau", "hosenanzug")!);
+        Assert.Equal("#11182a", c["oberteil"]);
+        Assert.Equal("#1f2a44", c["hose"]);
+        Assert.Equal("#f2f2f2", c["unterhemd"]);
+        Assert.Equal("#11182a", c["schuhe"]);
+        // alter Kauf ohne Hosenfarbe: die Hose traegt die Farbe des Oberteils (nicht die neue Grundfarbe)
+        var alt = new PyObjekt { { "oberteil", "#7a1f2b" }, { "unterhemd", "#f2f2f2" }, { "schuhe", "#1a1a1a" } };
+        Assert.Equal("#7a1f2b", Outfits.Farbe(alt, "hosenanzug", "hose"));
+        Assert.Equal("#7a1f2b", Kleidungsteile.FarbenAus("frau", "hosenanzug", Kleidungsteile.Unterteil, alt)["hose"]);
+        Assert.Equal("#7a1f2b", Kleidungsteile.FarbenAus("mann", "anzug", Kleidungsteile.Unterteil, alt)["hose"]);
+        // Gegenprobe: andere Modelle fallen nicht auf das Oberteil zurueck
+        Assert.Null(Outfits.Farbe(alt, "jacke", "hose"));
+    }
+
+    [Fact]
     public void Kaufen_MitFarbe_ZweiFarbenZweiStuecke_GleicheFarbeNurEinmal()
     {
         var stadt = NeueStadt();

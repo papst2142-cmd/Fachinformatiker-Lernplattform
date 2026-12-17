@@ -67,7 +67,7 @@ public static class Kleidungsteile
 
     /// <summary>
     /// Farbgruppen des Outfits, die das Stueck an der Stelle traegt (nach den Stoffen seiner Netze, <see cref="Outfits.Stoff"/>;
-    /// die Hose des Anzugs und des Hosenanzugs hat die Gruppe "oberteil", die Farbe des Anzugs).
+    /// seit A 1.68.0 hat die Hose von Anzug und Hosenanzug die eigene Gruppe "hose", Nico 17.12.2026 23:29 MEZ; bis dahin "oberteil").
     /// </summary>
     public static IReadOnlyList<string> Gruppen(string koerper, string modell, string stelle) => (koerper, modell, stelle) switch
     {
@@ -75,12 +75,12 @@ public static class Kleidungsteile
         (_, "alltag", _) => [],
         (_, "peasant" or "ranger", _) => [],
         ("mann", "anzug", Oberteil) => ["oberteil", "unterhemd", "zubehoer"],
-        ("mann", "anzug", Unterteil) => ["oberteil"],
+        ("mann", "anzug", Unterteil) => ["hose"],
         ("mann", "hemd", Oberteil) => ["oberteil", "unterhemd"],
         ("mann", "jacke", Oberteil) => ["oberteil", "unterhemd", "zubehoer"],
         ("frau", "bluse_rock", Oberteil) => ["oberteil"],
         ("frau", "hosenanzug", Oberteil) => ["oberteil", "unterhemd"],
-        ("frau", "hosenanzug", Unterteil) => ["oberteil"],
+        ("frau", "hosenanzug", Unterteil) => ["hose"],
         ("frau", "jacke", Oberteil) => ["oberteil", "zubehoer"],
         ("frau", "kleid", Oberteil) => ["oberteil", "zubehoer"],
         (_, _, Unterteil) => ["hose"],
@@ -169,7 +169,7 @@ public static class Kleidungsteile
         var r = new PyObjekt();
         foreach (var g in Gruppen(koerper, modell, stelle))
         {
-            if ((outfitFarben?[g] as string ?? vorwahl[g] as string) is { } hex) { r.Add(g, hex); }
+            if ((Outfits.Farbe(outfitFarben, modell, g) ?? vorwahl[g] as string) is { } hex) { r.Add(g, hex); }
         }
         return r;
     }

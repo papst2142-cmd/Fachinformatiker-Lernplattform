@@ -100,7 +100,7 @@ public sealed class SpielKleidungsteileTests
         var stadt = NeueStadt();
         var spiel = NeuesSpiel();
         InsKaufhaus(stadt, spiel);
-        var hose = new PyObjekt { { "oberteil", "#1f2a44" } };
+        var hose = new PyObjekt { { "hose", "#1f2a44" } };
         // ohne Schrank: abgelehnt, nichts geschrieben
         var zeilen = spiel.Stand.Verlauf.Count;
         Assert.Equal(Charakter.OhneSchrankKaufen, Assert.Throws<SpielFehler>(() => spiel.TeilKaufenKleidung(stadt, Kleidung.Laden, "anzug", Kleidungsteile.Unterteil, hose)).Message);
@@ -139,12 +139,13 @@ public sealed class SpielKleidungsteileTests
         var anzug = Outfits.Finden("mann", "anzug")!;
         var farben = Outfits.VorwahlFarben(anzug);
         Py.Setzen(farben, "oberteil", "#7a1f2b");
+        Py.Setzen(farben, "hose", "#7a1f2b");
         spiel.OutfitKaufen(stadt, Kleidung.Laden, "anzug", farben);
         var besitz = Kleidungsteile.Besitz(spiel.Stand);
         var pulli = besitz.Single(t => t.Modell == "alltag" && t.Stelle == Kleidungsteile.Oberteil);
         var anzughose = besitz.Single(t => t.Modell == "anzug" && t.Stelle == Kleidungsteile.Unterteil);
         var turnschuhe = besitz.Single(t => t.Modell == "alltag" && t.Stelle == Kleidungsteile.Schuhe);
-        Assert.Equal("#7a1f2b", anzughose.Farben["oberteil"]);
+        Assert.Equal("#7a1f2b", anzughose.Farben["hose"]);
         var wahl = Kleidungsteile.Wahl("mann", pulli, anzughose, turnschuhe);
         // Schrank im Karton: nicht anziehen
         Assert.Equal(Charakter.KeinSchrankAufgestellt, Assert.Throws<SpielFehler>(() => spiel.KleidungMischen(wahl)).Message);

@@ -191,7 +191,7 @@ public static class FigurFarbPruefung
             faktor = nnn / 100f;
             schluessel = schluessel[..x];
         }
-        if (Outfits.Stoff(koerper, modell, schluessel) is not { } st || st.Gruppe == "fest") { return null; }
+        if (Outfits.Stoff(koerper, modell, schluessel, ende >= 0 ? rest[(ende + 2)..] : null) is not { } st || st.Gruppe == "fest") { return null; }
         var s = st.Faktor * faktor;
         return new Vector3(wahl.R * s, wahl.G * s, wahl.B * s);
     }

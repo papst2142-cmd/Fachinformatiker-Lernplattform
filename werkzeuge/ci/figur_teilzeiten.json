@@ -1,5 +1,5 @@
 {
-  "_quelle": "Weisung L-77: Sekunden je Abschnitt der Figurpruefung, Mittel aus godot_spiel 71 (dd76219) und 72 (99b6381), Zeilen 'FIGURPRUEFUNG zeit <abschnitt>' der Jobs 'figuren (Teil n von 3)'; kern = kern + kern_2. Neuer Abschnitt in FigurPruefung.cs: hier mit gemessener Zeit eintragen (figurteile.py pruefen ist sonst rot). Weisung P12-993 (Haupt A 1.66.0, rcu547): buendchen, huefte, naht, rock, schritt, schuhrand, selbst, uebergang gemessen in der vollen Pruefung zk (Teil 13, 17.12.2026, Container, Zeilen 'FIGURPRUEFUNG zeit'). Teil 15: aermel_weite (alle 13 Kleidungen) und liegen gemessen im Container (17.12.2026, Zeilen 'FIGURPRUEFUNG zeit'). Teil 16: handsitz gemessen im Container (17.12.2026, alle 13 Kleidungen, 5,8 s).",
+  "_quelle": "Weisung L-77: Sekunden je Abschnitt der Figurpruefung, Mittel aus godot_spiel 71 (dd76219) und 72 (99b6381), Zeilen 'FIGURPRUEFUNG zeit <abschnitt>' der Jobs 'figuren (Teil n von 3)'; kern = kern + kern_2. Neuer Abschnitt in FigurPruefung.cs: hier mit gemessener Zeit eintragen (figurteile.py pruefen ist sonst rot). Weisung P12-993 (Haupt A 1.66.0, rcu547): buendchen, huefte, naht, rock, schritt, schuhrand, selbst, uebergang gemessen in der vollen Pruefung zk (Teil 13, 17.12.2026, Container, Zeilen 'FIGURPRUEFUNG zeit'). Teil 17: blicksaum und hoseknick lesen nur Zeilen des Bauberichts (0,1 wie huefte, im Endbau nachmessen). Teil 15: aermel_weite (alle 13 Kleidungen) und liegen gemessen im Container (17.12.2026, Zeilen 'FIGURPRUEFUNG zeit'). Teil 16: handsitz gemessen im Container (17.12.2026, alle 13 Kleidungen, 5,8 s).",
   "aermel_weite": 0.6,
   "arm_frau": 539.4,
   "arm_mann": 691.4,
@@ -10,6 +10,8 @@
   "hand_luecke": 138.0,
   "hautton": 0.1,
   "huefte": 0.1,
+  "blicksaum": 0.1,
+  "hoseknick": 0.1,
   "ich_ruhig": 1.5,
   "ich_sicht": 205.1,
   "kern": 200.1,

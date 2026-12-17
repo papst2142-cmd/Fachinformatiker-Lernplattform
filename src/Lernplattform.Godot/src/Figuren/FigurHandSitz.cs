@@ -58,48 +58,83 @@ public static class FigurHandSitz
         if (hand.Count == 0) { return new Tiefe(0f, 0f, "-", "-", float.NaN, float.NaN); }
         var min = hand.Aggregate(hand[0].P, (a, x) => new Vector3(Math.Min(a.X, x.P.X), Math.Min(a.Y, x.P.Y), Math.Min(a.Z, x.P.Z))) - (Vector3.One * Umkreis);
         var max = hand.Aggregate(hand[0].P, (a, x) => new Vector3(Math.Max(a.X, x.P.X), Math.Max(a.Y, x.P.Y), Math.Max(a.Z, x.P.Z))) + (Vector3.One * Umkreis);
-        var stoff = new List<(Vector3 P, Vector3 N, string Wo)>();
+        // A 1.68.0 Teil 17 (Fund Pruefbilder 4 haende2: linke Hand schwebte sichtbar 2-4 cm ueber dem Oberschenkel, die alte Messung sagte
+        // 8,7 mm frei, weil die naechste Stoff-Ecke seitlich am Oberschenkel lag; beim Kleid steckte der kleine Finger 29 mm im Rock, weil die
+        // naechste Rock-Ecke mit ihrer Normale nach aussen zeigte): senkrechte Strahlen je Hand-Ecke gegen die Stoff-DREIECKE. Erster Treffer
+        // nach oben ist eine nach oben zeigende Flaeche = Ecke liegt unter der Oberflaeche (Tiefe = Abstand); erster Treffer nach unten ist eine
+        // nach oben zeigende Flaeche = Ecke liegt darueber (frei = Abstand). "Oben" = Welt-Oben im Skelettraum.
+        var oben = (sk.IsInsideTree() ? sk.GlobalTransform.Basis.Inverse() * Vector3.Up : Vector3.Up).Normalized();
+        var ua = oben.Cross(Mathf.Abs(oben.X) < 0.9f ? Vector3.Right : Vector3.Forward).Normalized();
+        var wa = oben.Cross(ua).Normalized();
+        var dr = new List<(Vector2 A, Vector2 B, Vector2 C, float Ha, float Hb, float Hc, bool Auf, string Wo)>();
         foreach (var m in kleidung.Where(m => m.Visible && m.Mesh is not null && m.Skin is not null))
         {
             foreach (var h in FigurNetz.HautVon(sk, m, null))
             {
                 var g = FigurNetz.Gehaeutet(sk, h, pose);
-                var n = new Vector3[g.Length];
+                var nv = new Vector3[g.Length];
                 for (var i = 0; i + 2 < h.Idx.Length; i += 3)
                 {
                     var (a, b, c) = (h.Idx[i], h.Idx[i + 1], h.Idx[i + 2]);
                     var f = (g[b] - g[a]).Cross(g[c] - g[a]);
-                    n[a] += f;
-                    n[b] += f;
-                    n[c] += f;
+                    nv[a] += f;
+                    nv[b] += f;
+                    nv[c] += f;
                 }
                 // Wicklung des Netzes unbekannt: die Normalen zeigen im Mittel vom Schwerpunkt weg (aussen)
                 var mitte = h.Punkte.Aggregate(Vector3.Zero, (s, v) => s + g[v]) / Math.Max(1, h.Punkte.Length);
-                var vz = h.Punkte.Sum(v => n[v].Normalized().Dot(g[v] - mitte)) >= 0f ? 1f : -1f;
-                foreach (var v in h.Punkte)
+                var vz = h.Punkte.Sum(v => nv[v].LengthSquared() < 1e-20f ? 0f : nv[v].Normalized().Dot(g[v] - mitte)) >= 0f ? 1f : -1f;
+                for (var i = 0; i + 2 < h.Idx.Length; i += 3)
                 {
+                    var (a, b, c) = (h.Idx[i], h.Idx[i + 1], h.Idx[i + 2]);
                     // eigene Aermel zaehlen nicht (das Handgelenk steckt richtig im Aermel; seine Innenseite ist keine Oberflaeche zum Draufliegen)
-                    var sb = sk.GetBoneName(h.Knochen[h.Bo[(v * h.St) + FigurNetz.Staerkster(h, v)]]).ToString();
+                    var sb = sk.GetBoneName(h.Knochen[h.Bo[(a * h.St) + FigurNetz.Staerkster(h, a)]]).ToString();
                     if (FigurNetz.Gruppe(sb) is "hand" or "unterarm" or "oberarm") { continue; }
-                    var p = g[v];
-                    if (p.X < min.X || p.Y < min.Y || p.Z < min.Z || p.X > max.X || p.Y > max.Y || p.Z > max.Z || n[v].LengthSquared() < 1e-14f) { continue; }
-                    stoff.Add((p, n[v].Normalized() * vz, m.Name.ToString()));
+                    var (pa, pb, pc) = (g[a], g[b], g[c]);
+                    var lo = new Vector3(Math.Min(pa.X, Math.Min(pb.X, pc.X)), Math.Min(pa.Y, Math.Min(pb.Y, pc.Y)), Math.Min(pa.Z, Math.Min(pb.Z, pc.Z)));
+                    var hi = new Vector3(Math.Max(pa.X, Math.Max(pb.X, pc.X)), Math.Max(pa.Y, Math.Max(pb.Y, pc.Y)), Math.Max(pa.Z, Math.Max(pb.Z, pc.Z)));
+                    if (hi.X < min.X || hi.Y < min.Y || hi.Z < min.Z || lo.X > max.X || lo.Y > max.Y || lo.Z > max.Z) { continue; }
+                    var n = (pb - pa).Cross(pc - pa) * vz;
+                    if (n.LengthSquared() < 1e-20f) { continue; }
+                    var ny = n.Normalized().Dot(oben);
+                    if (Math.Abs(ny) < 0.05f) { continue; }
+                    // Dreieck-Normale gegen die Ecken-Normalen pruefen (gemischte Wicklung im Netz): Mehrheit der Ecken entscheidet
+                    var en = (nv[a] + nv[b] + nv[c]) * vz;
+                    if (en.LengthSquared() > 1e-20f && en.Dot(n) < 0f) { n = -n; ny = -ny; }
+                    Vector2 P2(Vector3 q) => new(q.Dot(ua), q.Dot(wa));
+                    dr.Add((P2(pa), P2(pb), P2(pc), pa.Dot(oben), pb.Dot(oben), pc.Dot(oben), ny > 0f, m.Name.ToString()));
                 }
             }
         }
         var (tl, tr, wl, wr) = (float.NegativeInfinity, float.NegativeInfinity, "-", "-");
         foreach (var (p, links) in hand)
         {
-            var (best, bd) = (-1, Umkreis * Umkreis);
-            for (var i = 0; i < stoff.Count; i++)
+            var q = new Vector2(p.Dot(ua), p.Dot(wa));
+            var hp = p.Dot(oben);
+            var (darueber, drunter) = (float.PositiveInfinity, float.PositiveInfinity);
+            var (aufOben, aufUnten, woO, woU) = (false, false, "-", "-");
+            foreach (var d in dr)
             {
-                var d = stoff[i].P.DistanceSquaredTo(p);
-                if (d < bd) { (best, bd) = (i, d); }
+                var v0 = d.B - d.A;
+                var v1 = d.C - d.A;
+                var v2 = q - d.A;
+                var den = (v0.X * v1.Y) - (v1.X * v0.Y);
+                if (Math.Abs(den) < 1e-14f) { continue; }
+                var bb = ((v2.X * v1.Y) - (v1.X * v2.Y)) / den;
+                var cc = ((v0.X * v2.Y) - (v2.X * v0.Y)) / den;
+                if (bb < 0f || cc < 0f || bb + cc > 1f) { continue; }
+                var y = (d.Ha * (1f - bb - cc)) + (d.Hb * bb) + (d.Hc * cc) - hp;
+                if (y >= 0f && y < darueber) { (darueber, aufOben, woO) = (y, d.Auf, d.Wo); }
+                if (y < 0f && -y < drunter) { (drunter, aufUnten, woU) = (-y, d.Auf, d.Wo); }
             }
-            if (best < 0) { continue; }
-            var t = (stoff[best].P - p).Dot(stoff[best].N);
-            if (links && t > tl) { (tl, wl) = (t, stoff[best].Wo); }
-            if (!links && t > tr) { (tr, wr) = (t, stoff[best].Wo); }
+            // Tiefe > 0: Ecke unter der Oberflaeche; Tiefe < 0: frei darueber (-Abstand); nichts: keine Wertung
+            float t;
+            string wo;
+            if (aufOben && darueber <= Umkreis) { (t, wo) = (darueber, woO); }
+            else if (aufUnten && drunter <= Umkreis * 2f) { (t, wo) = (-drunter, woU); }
+            else { continue; }
+            if (links && t > tl) { (tl, wl) = (t, wo); }
+            if (!links && t > tr) { (tr, wr) = (t, wo); }
         }
         static float Frei(float t) => float.IsNegativeInfinity(t) ? float.NaN : Math.Max(0f, -t);
         return new Tiefe(Math.Max(0f, tl), Math.Max(0f, tr), wl, wr, Frei(tl), Frei(tr));

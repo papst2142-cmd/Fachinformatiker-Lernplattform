@@ -47,13 +47,16 @@ public static class Outfits
     public static IReadOnlyList<Modell> Modelle(string koerper) => koerper == "frau"
         ? [
             new("bluse_rock", "Bluse mit Rock", 90, [("oberteil", "Bluse", "#F0EEEA"), ("hose", "Rock", "#202226"), ("schuhe", "Schuhe", "#1A1A1A")]),
-            new("hosenanzug", "Hosenanzug", 170, [("oberteil", "Hosenanzug", "#1F2A44"), ("unterhemd", "Top", "#F2F2F2"), ("schuhe", "Schuhe", "#1A1A1A")]),
+            // A 1.68.0 (Nico 17.12.2026 23:29 MEZ: jedes Stueck farblich selbst waehlen, Oberteil und Unterteil getrennt, im Kaufhaus erst
+            // die Grundfarbe): Hose mit eigener Farbe; Grundfarbe = Entwurf C (Nico 21:36/21:59 MEZ: Blazer und Schuhe #11182A, Hose #1F2A44)
+            new("hosenanzug", "Hosenanzug", 170, [("oberteil", "Blazer", "#11182A"), ("hose", "Hose", "#1F2A44"), ("unterhemd", "Top", "#F2F2F2"), ("schuhe", "Schuhe", "#11182A")]),
             new("jacke", "Jacke mit Hose", 120, [("oberteil", "Jacke", "#6B4E71"), ("hose", "Hose", "#2E4A6B"), ("zubehoer", "Reißverschluss", "#B8B8B8"), ("schuhe", "Schuhe", "#2A2A2A")]),
             new("kleid", "Kleid", 110, [("oberteil", "Kleid", "#9B2335"), ("zubehoer", "Gürtel", "#2A2A2A"), ("schuhe", "Schuhe", "#1A1A1A")]),
             Alltag, Bauer, Waldlaeufer,
         ]
         : [
-            new("anzug", "Anzug", 180, [("oberteil", "Anzug", "#1F2A44"), ("unterhemd", "Hemd", "#F2F2F2"), ("zubehoer", "Krawatte", "#7A1F2B"), ("schuhe", "Schuhe", "#1A1A1A")]),
+            // A 1.68.0 (Nico 23:29 MEZ): Hose mit eigener Farbe (Grundfarbe wie bisher: gleich dem Sakko)
+            new("anzug", "Anzug", 180, [("oberteil", "Sakko", "#1F2A44"), ("hose", "Hose", "#1F2A44"), ("unterhemd", "Hemd", "#F2F2F2"), ("zubehoer", "Krawatte", "#7A1F2B"), ("schuhe", "Schuhe", "#1A1A1A")]),
             new("hemd", "Hemd mit Hose", 90, [("oberteil", "Hemd", "#A9C4E0"), ("hose", "Hose", "#3A3F47"), ("unterhemd", "Unterhemd", "#F2F2F2"), ("schuhe", "Schuhe", "#4A3121")]),
             new("jacke", "Jacke mit Hose", 120, [("oberteil", "Jacke", "#2F4A3A"), ("hose", "Hose", "#2E4A6B"), ("unterhemd", "Shirt", "#8A8F96"), ("zubehoer", "Reißverschluss", "#B8B8B8"), ("schuhe", "Schuhe", "#2A2A2A")]),
             Alltag, Bauer, Waldlaeufer,
@@ -170,7 +173,7 @@ public static class Outfits
     /// Farbgruppe je Stoff-Schluessel der KW-Materialien (<c>&lt;koerper&gt;_KW_&lt;schluessel&gt;[_xNNN]__&lt;teil&gt;</c>, KW-06/KW-09):
     /// Gruppe und Faktor (Spielfarbe = Wahl der Gruppe mal Faktor mal NNN/100), "fest" = feste Farbe ohne Wahl.
     /// </summary>
-    public static (string Gruppe, float Faktor, (float R, float G, float B) Fest)? Stoff(string koerper, string modell, string schluessel)
+    public static (string Gruppe, float Faktor, (float R, float G, float B) Fest)? Stoff(string koerper, string modell, string schluessel, string? teil = null)
     {
         (string, float, (float, float, float)) G(string g, float f = 1f) => (g, f, (0f, 0f, 0f));
         (string, float, (float, float, float)) F(float r, float g, float b) => ("fest", 1f, (r, g, b));
@@ -178,6 +181,8 @@ public static class Outfits
         var radler = F(0.08f, 0.08f, 0.08f);
         (string, float, (float, float, float))? e = (koerper, modell, schluessel) switch
         {
+            // A 1.68.0 (Nico 23:29 MEZ): die Hose von Anzug und Hosenanzug (Stoff "grund" wie das Sakko) hat eine eigene Farbe
+            (_, "anzug" or "hosenanzug", "grund") when teil == "Hose" => G("hose"),
             (_, _, "grund") => G("oberteil"),
             (_, _, "revers") => G("oberteil", 0.85f),
             (_, _, "leiste") => G("oberteil", 0.94f),
@@ -197,6 +202,13 @@ public static class Outfits
         };
         return e;
     }
+
+    /// <summary>
+    /// A 1.68.0: Farbe einer Gruppe aus gespeicherten Farben. Stuecke von Anzug und Hosenanzug von vor A 1.68.0 haben keine eigene
+    /// Hosenfarbe (die Hose trug die Farbe "oberteil"): dann gilt fuer "hose" weiter die Farbe des Oberteils. null = nicht gespeichert.
+    /// </summary>
+    public static string? Farbe(PyObjekt? farben, string modell, string gruppe) =>
+        farben?[gruppe] as string ?? (gruppe == "hose" && modell is "anzug" or "hosenanzug" ? farben?["oberteil"] as string : null);
 
     /// <summary>Ein Stueck im Besitz: Modell, Farben (leer = Vorwahl bzw. feste Farben), Tag des Kaufs (null = ohne Kauf).</summary>
     public sealed record Stueck(string Modell, PyObjekt Farben, long? Tag)
