@@ -20,10 +20,23 @@ public static class FigurBund
     public static readonly bool An = System.Environment.GetEnvironmentVariable("B2VBUND") != "aus";
 
     /// <summary>So weit (m) bleibt das gefuellte Oberteil innen vor dem Guertel (Mindestabstand Schicht 0).</summary>
-    public const float Abstand = 0.003f;
+    public static readonly float Abstand = Wert("B2BUNDAB", 0.003f);
+
+    /// <summary>Ab diesem Anteil der Guertelhoehe (0 = Unterkante, 1 = Oberkante) wird gefuellt; 0 = ganzer Guertel (Probe Rock 4).</summary>
+    public static readonly float Von = Wert("B2BUNDVON", 0f);
+
+    /// <summary>Probe Rock 4: Gewichte der Guertel-Ecke auch in der Rampe voll (1) statt im Mass der Verschiebung.</summary>
+    /// <summary>Rock 4: Gewichte der Guertel-Ecke mit ihren Rock-Knochen uebernehmen (der Bund haengt zu ~20 % an den Rock-Ketten; ohne
+    /// dachte ich, laeuft die gefuellte Bluse nicht mit dem Bund). Probe ohne Wirkung auf das Durchblitzen, darum nur mit B2BUNDROCK=an.</summary>
+    public static readonly bool MitRock = System.Environment.GetEnvironmentVariable("B2BUNDROCK") == "an";
+
+    public static readonly bool GewichtVoll = System.Environment.GetEnvironmentVariable("B2BUNDGEWVOLL") == "1";
+
+    private static float Wert(string n, float v) =>
+        float.TryParse(System.Environment.GetEnvironmentVariable(n), System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out var w) ? w : v;
 
     /// <summary>Hoehe (m) ueber der Guertel-Oberkante, auf der das Oberteil in seine eigene Form zurueckgeht.</summary>
-    public const float Rampe = 0.012f;
+    public static readonly float Rampe = Wert("B2BUNDRAMPE", 0.012f);
 
     /// <summary>Winkel-Abschnitte um die Mitte des Guertels.</summary>
     public const int Abschnitte = 72;
@@ -40,6 +53,7 @@ public static class FigurBund
     {
         var guertel = new List<Vector3>();
         var gGewichte = new List<Dictionary<string, float>>();
+        var rockBind = new Dictionary<string, Transform3D>();
         foreach (var x in outfit.Where(x => FigurRock.IstRock(x.Name.ToString())))
         {
             for (var i = 0; i < x.Mesh.GetSurfaceCount(); i++)
@@ -50,6 +64,7 @@ public static class FigurBund
                 var gb = (int[])ar[(int)Mesh.ArrayType.Bones];
                 var gw = (float[])ar[(int)Mesh.ArrayType.Weights];
                 var gst = gb.Length / gv.Length;
+                for (var bi = 0; bi < x.Skin.GetBindCount(); bi++) { rockBind.TryAdd(FigurNetz.KnochenName(sk, x.Skin, bi), x.Skin.GetBindPose(bi)); }
                 for (var j = 0; j < gv.Length; j++)
                 {
                     var d = new Dictionary<string, float>();
@@ -84,8 +99,18 @@ public static class FigurBund
         foreach (var x in outfit.Where(x => IstOberteil(x.Name.ToString()) && x.Mesh is ArrayMesh))
         {
             var q = (ArrayMesh)x.Mesh;
+            if (MitRock) { x.Skin = (Skin)x.Skin.Duplicate(); }
             var bindVon = new Dictionary<string, int>();
             for (var bi = 0; bi < x.Skin.GetBindCount(); bi++) { bindVon.TryAdd(FigurNetz.KnochenName(sk, x.Skin, bi), bi); }
+            int? Bind(string kn)
+            {
+                if (bindVon.TryGetValue(kn, out var bi)) { return bi; }
+                if (!MitRock || !FigurFeder.IstRockKnochen(kn) || !rockBind.TryGetValue(kn, out var pose)) { return null; }
+                bi = x.Skin.GetBindCount();
+                x.Skin.AddNamedBind(kn, pose);
+                bindVon[kn] = bi;
+                return bi;
+            }
             var am = new ArrayMesh();
             for (var i = 0; i < q.GetSurfaceCount(); i++)
             {
@@ -101,6 +126,7 @@ public static class FigurBund
                     var d = new Vector2(v[j].X - cx, v[j].Z - cz);
                     var r = d.Length();
                     var hoch = Math.Clamp((v[j].Y - y0[b]) / MathF.Max(1e-4f, y1[b] - y0[b]), 0f, 1f);
+                    if (Von > 0f && (v[j].Y - y0[b]) / MathF.Max(1e-4f, y1[b] - y0[b]) < Von) { continue; }
                     var innen = rUnten[b] == float.MaxValue ? rOben[b] : Mathf.Lerp(rUnten[b], rOben[b], hoch);
                     var ziel = innen - Abstand;
                     if (r >= ziel || r < 1e-4f) { continue; }
@@ -112,9 +138,10 @@ public static class FigurBund
                     var bestG = 0;
                     var bestA = float.MaxValue;
                     for (var g = 0; g < guertel.Count; g++) { var a = guertel[g].DistanceSquaredTo(v[j]); if (a < bestA) { bestA = a; bestG = g; } }
+                    var sg = GewichtVoll ? 1f : s;
                     var neu = new Dictionary<int, float>();
-                    for (var t = 0; t < st; t++) { if (we[(j * st) + t] > 0f) { neu[bo[(j * st) + t]] = neu.GetValueOrDefault(bo[(j * st) + t]) + (we[(j * st) + t] * (1f - s)); } }
-                    foreach (var (kn, w) in gGewichte[bestG]) { if (bindVon.TryGetValue(kn, out var bi)) { neu[bi] = neu.GetValueOrDefault(bi) + (w * s); } }
+                    for (var t = 0; t < st; t++) { if (we[(j * st) + t] > 0f) { neu[bo[(j * st) + t]] = neu.GetValueOrDefault(bo[(j * st) + t]) + (we[(j * st) + t] * (1f - sg)); } }
+                    foreach (var (kn, w) in gGewichte[bestG]) { if (Bind(kn) is { } bi) { neu[bi] = neu.GetValueOrDefault(bi) + (w * sg); } }
                     var beste = neu.Where(e => e.Value > 1e-4f).OrderByDescending(e => e.Value).ThenBy(e => e.Key).Take(st).ToArray();
                     var summe = beste.Sum(e => e.Value);
                     for (var t = 0; t < st; t++)

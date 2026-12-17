@@ -392,6 +392,7 @@ public static class FigurFeder
     {
         if (!HatKnochen(sk)) { return null; }
         if (Von(sk) is { } da) { return da; }
+        if (FigurFederSchwung.Ziel > 0f || FigurFederSchwung.Log) { sk.AddChild(new FigurFederSchwung { Name = "RockSchwung" }); }
         var sim = new SpringBoneSimulator3D { Name = "RockFeder" };
         sk.AddChild(sim);
         foreach (var (kn, bis, r, von, bisT, hinten, innenSeite) in Kapseln)
