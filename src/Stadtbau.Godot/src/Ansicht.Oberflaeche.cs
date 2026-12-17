@@ -128,6 +128,8 @@ public partial class Ansicht
             _liste.AddItem("Stadt 1, Fassung " + n.ToString(CultureInfo.InvariantCulture));
             _eintraege.Add((null, n));
         }
+        _liste.Select(-1);
+        LeerBeschriften();
     }
 
     /// <summary>Die Auswahlliste zeigt die offene Stadt (Projekt oder Fassung); nicht in der Liste: keine Auswahl.</summary>
@@ -137,6 +139,17 @@ public partial class Ansicht
         _liste.Select(_eintraege.FindIndex(e => voll is not null
             ? e.Datei is not null && string.Equals(Path.GetFullPath(e.Datei), voll, StringComparison.Ordinal)
             : e.Fassung == fassung));
+        LeerBeschriften();
+    }
+
+    /// <summary>Weisung P12-976 W2: ohne Auswahl (keine Stadt offen oder nicht in der Liste) steht im Feld, was es tut, statt eines
+    /// leeren Kastens mit Pfeil.</summary>
+    private void LeerBeschriften()
+    {
+        if (_liste.Selected < 0)
+        {
+            _liste.Text = Texte.AnsichtStadtWaehlen;
+        }
     }
 
     private void ListeZeigen()

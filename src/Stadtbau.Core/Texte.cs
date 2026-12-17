@@ -674,6 +674,8 @@ public static partial class Texte
     public static string AnsichtText(bool godot) => godot ? AnsichtGodot : AnsichtBisher;
     /// <summary>WG-01 Frage 5a (Weisung P12-962): ohne Godot-Werkzeug im Paket (Android, W1 nur Windows) ausgegraut.</summary>
     public const string AnsichtNichtVerfuegbar = "Ansicht: Godot (Test) · nicht verfügbar";
+    /// <summary>Weisung P12-976 W2: Auswahlfeld der Godot-Ansicht, solange keine Stadt aus der Liste offen ist (nie ein leerer Kasten).</summary>
+    public const string AnsichtStadtWaehlen = "Projekt oder Fassung wählen …";
     public const string AnsichtGodotLaeuft = "Die 3D-Ansicht läuft im eigenen Fenster (Godot, Test). Das Werkzeug wartet, bis du das Fenster schließt.";
     public const string AnsichtGodotFertig = "Godot-Fenster geschlossen, Projekt neu geladen.";
     public const string AnsichtGodotFehler = "Die Godot-Ansicht ließ sich nicht starten. Die bisherige 3D-Ansicht bleibt nutzbar (Einstellungen: Ansicht: bisher).";
