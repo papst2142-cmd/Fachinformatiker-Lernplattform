@@ -218,6 +218,47 @@ def erwartete_jobs(stufe, soll_liste, release=".github/workflows/release.yml",
             "werkzeug (ubuntu-latest, Tests und Start-Test)"]
 
 
+GODOT_WORKFLOW = ".github/workflows/godot_spiel.yml"
+
+
+def godot_jobs(pfad=GODOT_WORKFLOW, text=None):
+    """Weisung L-77 (2c): Namen aller Jobs von godot_spiel.yml (ohne den Hinweis-Job), Matrix ausgeschrieben (include-Liste
+    oder einfache Liste). Ein Job, den GitHub nicht anlegt, zaehlt wie in ci.yml als "nicht angelegt"."""
+    if text is None:
+        with open(pfad, encoding="utf-8") as f:
+            text = f.read()
+    rumpf = ("\n" + text)[("\n" + text).index("\njobs:\n") + 7:]
+    bloecke = re.split(r"\n(?=  [A-Za-z0-9_-]+:\n)", "\n" + rumpf)
+    namen = []
+    for b in bloecke:
+        m = re.search(r"^    name: (.+)$", b, re.M)
+        if not m:
+            continue
+        name = m.group(1).strip().strip('"')
+        if name == HILFSJOB:
+            continue
+        felder = re.findall(r"\$\{\{ matrix\.([a-z_]+) \}\}", name)
+        if not felder:
+            namen.append(name)
+            continue
+        werte = []
+        inc = re.search(r"^        include: (\[.*\])\s*$", b, re.M)
+        if inc:
+            werte = [dict(re.findall(r'"([a-z_]+)": "([^"]*)"', e)) for e in re.findall(r"\{[^}]*\}", inc.group(1))]
+        else:
+            liste = re.search(r"^        %s: \[([^\]]*)\]\s*$" % felder[0], b, re.M)
+            if liste:
+                werte = [{felder[0]: w.strip().strip('"')} for w in liste.group(1).split(",") if w.strip()]
+        if not werte:
+            raise ValueError("Matrix von %s nicht lesbar" % name)
+        for w in werte:
+            n = name
+            for f in felder:
+                n = n.replace("${{ matrix.%s }}" % f, w[f])
+            namen.append(n)
+    return namen
+
+
 def gh(pfad, *zusatz):
     return subprocess.run(["gh", "api", *zusatz, pfad], check=True, capture_output=True, text=True, encoding="utf-8",
                           errors="replace").stdout
@@ -339,18 +380,21 @@ def protokoll(repo, job_id, hinweise, wege=None, warten=None):
     return None
 
 
-def aus_github(soll_liste):
+def aus_github(soll_liste, art="ci"):
     """Liest Jobs und Protokolle des laufenden Laufs ueber gh (GH_TOKEN), schreibt das Urteil in urteil_github.txt und
-    in die Zusammenfassung. Nie rot: jeder Fehler ergibt "unklar" (= wie echt rot behandeln)."""
+    in die Zusammenfassung. Nie rot: jeder Fehler ergibt "unklar" (= wie echt rot behandeln). art "godot" (Weisung L-77 2c):
+    gleiche Regeln fuer den Lauf godot_spiel, erwartet sind alle Jobs aus godot_spiel.yml."""
     repo, lauf, stufe = os.environ.get("GITHUB_REPOSITORY"), os.environ.get("GITHUB_RUN_ID"), os.environ.get("CI_STUFE", "schnell")
+    if art == "godot":
+        stufe = "godot_spiel"
     try:
         jobs = json.loads(gh("repos/%s/actions/runs/%s/jobs?filter=latest&per_page=100" % (repo, lauf)))["jobs"]
         logs, hinweise = {}, []
         for j in jobs:
             if j.get("name") != HILFSJOB and j.get("conclusion") not in ("success", "skipped"):
                 logs[j["id"]] = protokoll(repo, j["id"], hinweise)
-        ergebnis, zeilen = urteilen(jobs, logs, erwartete_jobs(stufe, soll_liste,
-                                                         vor_release=os.environ.get("CI_VOR_RELEASE") == "ja"))
+        erwartet = godot_jobs() if art == "godot" else erwartete_jobs(stufe, soll_liste, vor_release=os.environ.get("CI_VOR_RELEASE") == "ja")
+        ergebnis, zeilen = urteilen(jobs, logs, erwartet)
         zeilen += hinweise
     except Exception as e:  # nie rot, aber sichtbar
         zeilen = ["URTEIL GITHUB: unklar (%s: %s), wie echt rot behandeln" % (type(e).__name__, e)]
@@ -558,8 +602,39 @@ def _selbsttest_protokoll():
     return rot
 
 
+def _selbsttest_godot():
+    """Weisung L-77 (2c): Jobliste aus godot_spiel.yml (Matrix ausgeschrieben, Hinweis-Job nicht dabei); Gegenproben: ein
+    fehlender Figurteil zaehlt als nicht angelegt, ein echt roter Figurteil bleibt echt rot."""
+    rot = 0
+    namen = godot_jobs() if os.path.exists(GODOT_WORKFLOW) else []
+    for soll in ["figuren (Teil 1 von 3)", "figuren (Teil 3 von 3)", "release (osx-x64 mit Godot-Teil, wie ci.yml)",
+                 "godot (Mac osx-arm64, Export und Runden)", "figuren (Teile zusammen, Figurteile pruefen)"]:
+        if namen and soll not in namen:
+            print("FEHLER: Selbsttest godot_spiel: Job %s fehlt in der Liste %s" % (soll, namen))
+            rot = 1
+    if HILFSJOB in namen or len(namen) != len(set(namen)):
+        print("FEHLER: Selbsttest godot_spiel: Liste mit Hinweis-Job oder doppelt: %s" % namen)
+        rot = 1
+    probe = ("jobs:\n  a:\n    name: figuren (Teil ${{ matrix.teil }} von 3)\n    strategy:\n      matrix:\n        teil: [1, 2, 3]\n"
+             "  b:\n    name: release (${{ matrix.rid }} x)\n    strategy:\n      matrix:\n        include: [{\"os\": \"m\", \"rid\": \"osx-arm64\"}, {\"os\": \"n\", \"rid\": \"osx-x64\"}]\n"
+             "  u:\n    name: %s\n" % HILFSJOB)
+    soll = ["figuren (Teil 1 von 3)", "figuren (Teil 2 von 3)", "figuren (Teil 3 von 3)", "release (osx-arm64 x)", "release (osx-x64 x)"]
+    if godot_jobs(text=probe) != soll:
+        print("FEHLER: Selbsttest godot_spiel: Probe ergibt %s" % godot_jobs(text=probe))
+        rot = 1
+    fall_fehlt = urteilen([_job(70, "figuren (Teil 1 von 3)", [OK], "success")], {}, soll[:3])[0]
+    fall_echt = urteilen([_job(71, "figuren (Teil 2 von 3)", [OK, ("Figurteile pruefen (Teil 2)", "failure", T1, T3)])],
+                         {71: _log((T3, "##[error]Process completed with exit code 1."), (T3, "FEHLER: Figur rot"))}, soll[1:2])[0]
+    if fall_fehlt != "nur GitHub" or fall_echt != "echt rot":
+        print("FEHLER: Selbsttest godot_spiel: fehlender Teil %s (soll nur GitHub), roter Teil %s (soll echt rot)" % (fall_fehlt, fall_echt))
+        rot = 1
+    print("Selbsttest godot_spiel: %d Jobs, Probe und 2 Faelle, %s" % (len(namen), "rot" if rot else "gruen"))
+    return rot
+
+
 def selbsttest():
     rot = _selbsttest_protokoll()
+    rot = _selbsttest_godot() or rot
     rot = _selbsttest_steuerzeichen() or rot
     for name, jobs, logs, erwartet, soll in FAELLE + FAELLE_389:
         ist, zeilen = urteilen(jobs, logs, erwartet)

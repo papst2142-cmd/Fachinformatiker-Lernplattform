@@ -1,0 +1,20 @@
+{
+  "_quelle": "Weisung L-77: Sekunden je Abschnitt der Figurpruefung, Mittel aus godot_spiel 71 (dd76219) und 72 (99b6381), Zeilen 'FIGURPRUEFUNG zeit <abschnitt>' der Jobs 'figuren (Teil n von 3)'; kern = kern + kern_2. Neuer Abschnitt in FigurPruefung.cs: hier mit gemessener Zeit eintragen (figurteile.py pruefen ist sonst rot).",
+  "arm_frau": 539.4,
+  "arm_mann": 691.4,
+  "farbe": 0.7,
+  "gang": 0.7,
+  "haaransatz": 83.4,
+  "hand_luecke": 138.0,
+  "hautton": 0.1,
+  "ich_ruhig": 1.5,
+  "ich_sicht": 205.1,
+  "kern": 200.1,
+  "knoechel": 53.9,
+  "leute_farbe": 1.3,
+  "nacken": 634.2,
+  "oberteil": 56.7,
+  "radler": 8.5,
+  "saum": 2.2,
+  "vorschau": 0.7
+}

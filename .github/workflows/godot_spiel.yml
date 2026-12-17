@@ -153,7 +153,8 @@ jobs:
             local s=$(date +%s)
             timeout 2400 "$GODOT" --headless $4 --export-release "$1" "$2" > "$3" 2>&1 || true
             echo "Export $1: $(( $(date +%s) - s )) s, APK da: $(test -f "$2" && echo ja || echo nein)"
-            grep -nE "ERROR|error:|What went wrong|Exception" "$3" | grep -v "project icon\|EditorSettings not" | head -30 || true
+            # Weisung L-77: Fehlerzeilen samt den Zeilen nach "What went wrong" (Gradle) direkt ins Job-Protokoll
+            bash ../../werkzeuge/godot/fehlerzeilen.sh "$3"
             test -f "$2"
           }
           aus "Android" ../../ausgabe/godot/android/Spiel.apk ../../ausgabe/godot/android_export.log --install-android-build-template
@@ -553,7 +554,8 @@ jobs:
       - name: Export macOS
         run: |
           s=$(date +%s)
-          bash werkzeuge/godot/export.sh ${{ matrix.rid }} ausgabe/godot/mac
+          # Weisung L-77 (SL 592/597): nach 5 Minuten ohne Ausgabe Prozessbaum und Faden-Stapel ins Protokoll, der Export laeuft weiter
+          bash werkzeuge/ci/wachhund.sh still 5 bash werkzeuge/godot/export.sh ${{ matrix.rid }} ausgabe/godot/mac
           echo "Export: $(( $(date +%s) - s )) s"; du -sh ausgabe/godot/mac/Spiel.app ausgabe/godot/mac/Spiel.app/Contents/*/* | head -20
       - name: Runden wie aus der App (kopflos zwei, mit Fenster eine mit Messung)
         run: bash werkzeuge/godot/mac_probe.sh ausgabe/godot/mac/Spiel.app ausgabe/mac_probe
@@ -632,7 +634,9 @@ jobs:
           PYTHON: python
         run: |
           s=$SECONDS
-          bash werkzeuge/release/baue_release.sh ${{ matrix.rid }} release
+          # Weisung L-77 (SL 592/597: Lauf 70 hing hier 54 Min stumm nach "ENDE"): nach 5 Minuten ohne Ausgabe Prozessbaum und
+          # Faden-Stapel ins Protokoll, der Bau laeuft weiter bis zur Jobgrenze (keine Grenze geaendert)
+          bash werkzeuge/ci/wachhund.sh still 5 bash werkzeuge/release/baue_release.sh ${{ matrix.rid }} release
           echo "Bauteil ${{ matrix.rid }}: $((SECONDS - s)) s"; ls -la release/release-${{ matrix.rid }}/
           python -I -c "import json,collections;d=json.load(open('release/release-${{ matrix.rid }}/lizenzen-${{ matrix.rid }}.json',encoding='utf-8'));print(collections.Counter(v for k,v in d['dateien'].items() if 'spiel/' in k))"
       - name: Paket installieren (Nur fuer mich), Godot-Teil aus der installierten App
@@ -662,22 +666,17 @@ jobs:
     # Weisung L-67 M4 (Nico 16.12.2026): "Figurteile pruefen" (A 1.62.0, Weisung P12-861 E1: Haut, Frisur unter der Kapuze,
     # Durchstich in allen Bewegungen und alle spaeteren Abschnitte) lief in einem Schritt und riss die 30-min-Grenze. Jetzt drei
     # Teilpruefungen auf drei Rechnern, je Teil dieselben Pruefungen und dieselbe Grenze (timeout 1800 s); jeder Abschnitt laeuft in
-    # genau einem Teil (prueft der Job figuren). Aufteilung nach den Zeiten je Abschnitt (Zeilen "FIGURPRUEFUNG zeit"):
-    # Durchstich Arm je Koerper ein Teil (rund 40 % der Pruefung). Ein neuer Abschnitt in FigurPruefung muss hier in einen Teil,
-    # sonst ist der Job figuren rot ("in 0 Teilen").
+    # genau einem Teil (prueft der Job figuren). Weisung L-77 (Nico 17.12.2026, alle Teile gleich viel Luft): die Listen je Teil
+    # stehen nicht mehr von Hand hier, sondern rechnet werkzeuge/ci/figurteile.py aus den gemessenen Zeiten je Abschnitt
+    # (werkzeuge/ci/figur_teilzeiten.json, Zeilen "FIGURPRUEFUNG zeit"); ein neuer Abschnitt in FigurPruefung.cs braucht dort
+    # seine Zeit, sonst ist "figurteile.py pruefen" rot.
     name: figuren (Teil ${{ matrix.teil }} von 3)
     runs-on: ubuntu-latest
     timeout-minutes: 60
     strategy:
       fail-fast: false
       matrix:
-        include:
-          - teil: 1
-            abschnitte: "arm_mann,nacken"
-          - teil: 2
-            abschnitte: "arm_frau,oberteil,ich_ruhig,vorschau,gang,farbe,leute_farbe,hautton,radler,saum"
-          - teil: 3
-            abschnitte: "kern,ich_sicht,hand_luecke,haaransatz,knoechel"
+        teil: [1, 2, 3]
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-dotnet@v5
@@ -703,13 +702,22 @@ jobs:
           cd src/Lernplattform.Godot
           timeout 1800 "$GODOT" --headless --import 2>&1 | grep -E "ERROR|SHADER" | grep -v "EditorSettings not" || true
           dotnet build -c Debug 2>&1 | grep -E " error |Build succeeded" | sort -u
+      - name: Teilliste rechnen (figurteile.py, Weisung L-77)
+        run: |
+          set -euo pipefail
+          python3 -I werkzeuge/ci/figurteile.py selbsttest
+          python3 -I werkzeuge/ci/figurteile.py pruefen
+          liste=$(python3 -I werkzeuge/ci/figurteile.py teil ${{ matrix.teil }})
+          test -n "$liste"
+          echo "Teil ${{ matrix.teil }}: $liste"
+          echo "FIGUR_TEIL_LISTE=$liste" >> "$GITHUB_ENV"
       - name: Figurteile pruefen (Teil ${{ matrix.teil }})
         working-directory: src/Lernplattform.Godot
         run: |
           set -euo pipefail
           mkdir -p ../../ausgabe/figuren
           s=$(date +%s)
-          timeout 1800 "$GODOT" --headless --path . -- --figuren-pruefen ../../ausgabe/figuren/teil${{ matrix.teil }}.json --teil "${{ matrix.abschnitte }}" > ../../ausgabe/figuren/teil${{ matrix.teil }}.log 2>&1 || true
+          timeout 1800 "$GODOT" --headless --path . -- --figuren-pruefen ../../ausgabe/figuren/teil${{ matrix.teil }}.json --teil "$FIGUR_TEIL_LISTE" > ../../ausgabe/figuren/teil${{ matrix.teil }}.log 2>&1 || true
           echo "Teil ${{ matrix.teil }}: $(( $(date +%s) - s )) s"
           grep -E "^FIGURPRUEFUNG|^FIGUREN" ../../ausgabe/figuren/teil${{ matrix.teil }}.log | cut -c1-300
           # Teil zu Ende gelaufen (eine Teilpruefung endet nie mit "FIGUREN OK"; das Ergebnis macht der Job figuren)
@@ -774,4 +782,32 @@ jobs:
         with:
           name: figuren-pruefung
           path: ausgabe/figuren/
+          if-no-files-found: warn
+
+  urteil:
+    # Weisung L-77 (2c): Hinweis-Job wie in ci.yml (immer gruen, zaehlt nicht mit): sagt am Ende des Laufs, ob ein Rot nur von
+    # GitHub kommt (dann nur die roten Jobs neu starten) oder echt ist; gleiche Regeln und Belege wie ci.yml
+    # (werkzeuge/starttest/urteil_github.py), erwartet sind alle Jobs aus dieser Datei (urteil_github.godot_jobs).
+    name: urteil (GitHub oder echt)
+    needs: [godot, bilderprobe-neu, bilderprobe-alt, bilderprobe, windows, android, emulator, release-windows, release-android, mac, release-linux, release-mac, figuren-teil, figuren]
+    if: "!cancelled()"
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      actions: read
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - name: Urteil GitHub oder echt (urteil.py github godot)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python -I werkzeuge/starttest/urteil.py github godot
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: urteil-github-${{ github.run_attempt }}
+          path: urteil_github.txt
           if-no-files-found: warn

@@ -9,6 +9,10 @@
 # Nachkommen gesichert, dessen Befehl "crossgen2" enthaelt (Lauf 1162: dotnet publish hing 29 min in crossgen2 bei 0 % CPU).
 # Datei je Prozess in $WACHHUND_STAPEL (Vorgabe wachhund_stapel/), Anfang im Log; die CI laedt den Ordner bei Rot hoch.
 # Nur Diagnose: keine Zeit und keine Grenze geaendert.
+# Weisung L-77 (SL 592/597, Mac-Export haengt stumm bis zur Jobgrenze): Modus "still": wachhund.sh still <minuten> <befehl ...>.
+# Der Befehl laeuft unveraendert weiter (keine Grenze, kein Beenden); kommt <minuten> lang keine neue Ausgabe, schreibt der
+# Wachhund "WACHHUND STILL: ..." mit Prozessbaum und (macOS) Faden-Stapeln der Godot- bzw. juengsten Nachkommen ins Protokoll,
+# danach wieder nach jeweils <minuten> ohne Ausgabe. Rueckgabe = Rueckgabe des Befehls. Selbsttest mit Gegenprobe.
 set -u
 
 nachkommen() {
@@ -95,7 +99,75 @@ laufen() {
   wait "$wurzel"
 }
 
+still_angaben() {
+  local wurzel=$1 liste p befehl n=0
+  angaben "$wurzel"
+  [ "$(uname)" = "Darwin" ] && command -v sample >/dev/null 2>&1 || return 0
+  liste=$(nachkommen "$wurzel")
+  for p in $liste; do
+    befehl=$(ps -o command= -p "$p" 2>/dev/null)
+    case "$(echo "$befehl" | tr '[:upper:]' '[:lower:]')" in *godot*|*dotnet*|*msbuild*) ;; *) continue ;; esac
+    n=$((n + 1)); [ "$n" -le 3 ] || break
+    echo "Wachhund: Faden-Stapel von $p ($(echo "$befehl" | cut -c1-120)) (sample, 3 s):"
+    sample "$p" 3 -mayDie 2>/dev/null | head -n 200 || true
+  done
+}
+
+still_laufen() {
+  local minuten=$1 sekunden aus folger wurzel groesse g ruhe=0 meldungen=0 rc
+  shift
+  sekunden=$(( minuten * 60 ))
+  [ -n "${WACHHUND_SEKUNDEN_FUER_TESTS:-}" ] && sekunden=$WACHHUND_SEKUNDEN_FUER_TESTS
+  aus=$(mktemp)
+  # Ausgabe in eine Datei, ein Mitleser gibt sie sofort weiter (das Protokoll bleibt wie ohne Wachhund)
+  "$@" > "$aus" 2>&1 &
+  wurzel=$!
+  tail -n +1 -f "$aus" &
+  folger=$!
+  groesse=0
+  while kill -0 "$wurzel" 2>/dev/null; do
+    sleep 1
+    g=$(wc -c < "$aus" | tr -d ' ')
+    if [ "$g" != "$groesse" ]; then groesse=$g; ruhe=0; continue; fi
+    ruhe=$((ruhe + 1))
+    if [ "$ruhe" -ge "$sekunden" ] && kill -0 "$wurzel" 2>/dev/null; then
+      meldungen=$((meldungen + 1))
+      echo "WACHHUND STILL: $((ruhe / 60)) Minuten ($ruhe s) ohne neue Ausgabe, Befehl laeuft weiter (Meldung $meldungen, keine Grenze geaendert): $*"
+      still_angaben "$wurzel"
+      ruhe=0
+    fi
+  done
+  wait "$wurzel"
+  rc=$?
+  sleep 2
+  kill "$folger" 2>/dev/null
+  wait "$folger" 2>/dev/null
+  rm -f "$aus"
+  return "$rc"
+}
+
+if [ "${1:-}" = "still" ]; then
+  shift
+  minuten=${1:?Minuten fehlen}
+  shift
+  still_laufen "$minuten" "$@"
+  exit $?
+fi
+
 if [ "${1:-}" = "selbsttest" ]; then
+  # Weisung L-77, Modus still: stiller Befehl wird gemeldet und laeuft zu Ende (Rueckgabe des Befehls, Ausgabe vollstaendig);
+  # Gegenprobe: ein Befehl mit laufender Ausgabe bekommt keine Meldung
+  ausgabe=$(WACHHUND_SEKUNDEN_FUER_TESTS=2 still_laufen 1 bash -c 'echo anfang; sleep 5; echo ende; exit 5')
+  rc=$?
+  [ $rc -eq 5 ] || { echo "Selbsttest rot: still gibt $rc statt 5"; exit 1; }
+  echo "$ausgabe" | grep -q "^WACHHUND STILL: " || { echo "Selbsttest rot: still ohne Meldung"; echo "$ausgabe"; exit 1; }
+  echo "$ausgabe" | grep -q "^anfang$" && echo "$ausgabe" | grep -q "^ende$" || { echo "Selbsttest rot: still verliert Ausgabe"; echo "$ausgabe"; exit 1; }
+  echo "$ausgabe" | grep -q "^Wachhund: Prozessbaum" || { echo "Selbsttest rot: still ohne Prozessbaum"; exit 1; }
+  ausgabe=$(WACHHUND_SEKUNDEN_FUER_TESTS=3 still_laufen 1 bash -c 'for i in 1 2 3 4 5 6; do echo z$i; sleep 1; done')
+  rc=$?
+  [ $rc -eq 0 ] || { echo "Selbsttest rot: still (Gegenprobe) gibt $rc statt 0"; exit 1; }
+  if echo "$ausgabe" | grep -q "WACHHUND STILL"; then echo "Selbsttest rot: Meldung trotz laufender Ausgabe"; echo "$ausgabe"; exit 1; fi
+  [ "$(echo "$ausgabe" | grep -c '^z[1-6]$')" = 6 ] || { echo "Selbsttest rot: Gegenprobe verliert Ausgabe"; echo "$ausgabe"; exit 1; }
   # Gegenproben: Befehl endet rechtzeitig (Rueckgabe des Befehls), Befehl haengt (Rueckgabe 4, Zeile FEHLER, Kind beendet)
   WACHHUND_SEKUNDEN_FUER_TESTS=3 laufen 1 bash -c 'exit 7'
   [ $? -eq 7 ] || { echo "Selbsttest rot: Rueckgabe des Befehls fehlt"; exit 1; }
