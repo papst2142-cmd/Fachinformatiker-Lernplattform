@@ -355,6 +355,7 @@ public static class FigurBuendchenPruefung
         foreach (var k in new[] { "mann", "frau" })
         {
             var gegenSpitze = -1f;
+            var gegenBewegung = -1f;
             foreach (var saum in new[] { false, true })
             {
                 var name = saum ? "Saum" : "Buendchen";
@@ -378,7 +379,7 @@ public static class FigurBuendchenPruefung
                         }
                         if (saum && gegenSpitze < 0f && zonen.Any(z => z.Basis.Any(x => x > ZackeGrenze))) { gegenSpitze = GegenprobeSpitzeMessen(sk, zonen); }
                         if (gegen < 0f) { gegen = Gegenprobe(sk, m.Kleidung, zonen, saum); }
-                        if (saum && RampeBewegungAn && !_rampeBewegungGemessen.Contains(k)) { _rampeBewegungGemessen.Add(k); RampeBewegungMessen(sk, zonen, ap, k, kl); }
+                        if (saum && gegenBewegung < 0f) { gegenBewegung = RampeBewegungMessen(sk, zonen, ap, k, kl); }
                         var (groesst, wo, bilder, rot) = (0f, "", 0, 0);
                         foreach (var bn in FigurTabelle.Bewegungen)
                         {
@@ -416,6 +417,13 @@ public static class FigurBuendchenPruefung
                     if (GegenRampe <= ZackeGrenze) { rotListe.Add(string.Create(CultureInfo.InvariantCulture, $"Gegenprobe Saum-Rampe {k}: allmaehlich abgesackter Saum nicht gefunden ({GegenRampe * 1000:0.0} mm)")); }
                     zeilen.Add(string.Create(CultureInfo.InvariantCulture, $" {{\"koerper\":\"{k}\",\"saum\":true,\"gegenprobe_rampe\":true,\"zacke_mm\":{GegenRampe * 1000:0.0}}}"));
                     GD.Print(string.Create(CultureInfo.InvariantCulture, $"FIGURPRUEFUNG saum gegenprobe rampe {k}: {GegenRampe * 1000:0.0} mm"));
+                }
+                if (saum)
+                {
+                    // P12-998/1003 (Nico 17.12.2026 20:30 MEZ, Absenkung b): Pflicht-Gegenprobe "Absacken nur in Bewegung", muss rot sein
+                    if (gegenBewegung <= ZackeGrenze) { rotListe.Add(string.Create(CultureInfo.InvariantCulture, $"Gegenprobe Saum-Absacken in Bewegung {k}: allmaehlich abgesackter Saum nur in einer Bewegung nicht gefunden ({Math.Max(0f, gegenBewegung) * 1000:0.0} mm)")); }
+                    zeilen.Add(string.Create(CultureInfo.InvariantCulture, $" {{\"koerper\":\"{k}\",\"saum\":true,\"gegenprobe_bewegung\":true,\"zacke_mm\":{Math.Max(0f, gegenBewegung) * 1000:0.0}}}"));
+                    GD.Print(string.Create(CultureInfo.InvariantCulture, $"FIGURPRUEFUNG saum gegenprobe bewegung {k}: {gegenBewegung * 1000:0.0} mm"));
                 }
                 if (saum)
                 {
@@ -496,12 +504,11 @@ public static class FigurBuendchenPruefung
         return MessenWo([z], [p], true).Zacke;
     }
 
-    /// <summary>Nur vorbereitet (Weisung P12-998 Punkt 2, Variante a "Absenkung nur in Ruhe"), Schalter B2RAMPEBEWEGUNG=an, nicht
-    /// eingebaut: Pflicht-Gegenprobe "Absacken nur in Bewegung". Dieselbe Rampe wie RampeMessen (GegenprobeRampeZacke ueber 3 Kanten ab,
+    /// <summary>Pflicht-Gegenprobe "Absacken nur in Bewegung" (Weisung P12-998 Punkt 2, fest seit P12-1003, Nico: Absenkung b). Dieselbe Rampe wie RampeMessen (GegenprobeRampeZacke ueber 3 Kanten ab,
     /// 3 Ecken unten, 3 Kanten an), aber NUR in einem Bild einer Bewegung (GroundSit_Enter, Bild 1,25 s bzw. das naechste Pruefbild);
     /// in Ruhe bleibt alles unveraendert. Gemessen wird wie die Pruefung in Bewegung bei Variante a (Spitze, Saegezahn, Knick-Stufe,
-    /// ohne Absenkung) und zum Vergleich mit Absenkung (Variante b).</summary>
-    private static void RampeBewegungMessen(Skeleton3D sk, List<Rand> zonen, AnimationPlayer ap, string k, string kl)
+    /// ohne Absenkung, nur im Log) und wie die Pruefung (mit Absenkung, Variante b, Rueckgabe in m, muss ueber ZackeGrenze liegen).</summary>
+    private static float RampeBewegungMessen(Skeleton3D sk, List<Rand> zonen, AnimationPlayer ap, string k, string kl)
     {
         var bn = System.Environment.GetEnvironmentVariable("B2RAMPEBEWEGUNGBN") ?? "GroundSit_Enter";
         var an = ap.GetAnimation(bn);
@@ -525,12 +532,8 @@ public static class FigurBuendchenPruefung
         var (a, wa, _) = MessenWo(zonen, lagen, true, false);
         var (b, wb, _) = MessenWo(zonen, lagen, true, true);
         GD.Print(string.Create(CultureInfo.InvariantCulture, $"FIGURPRUEFUNG saum gegenprobe rampe bewegung {k} {kl} {bn} {t:0.00} s: ohne rampe {vorher * 1000:0.0} mm, variante a (ohne absenkung) {a * 1000:0.0} mm ({wa}) {(a > ZackeGrenze ? "ROT" : "GRUEN")}, variante b (mit absenkung) {b * 1000:0.0} mm ({wb}) {(b > ZackeGrenze ? "ROT" : "GRUEN")}"));
+        return b;
     }
-
-    private static readonly HashSet<string> _rampeBewegungGemessen = [];
-
-    /// <summary>Schalter der vorbereiteten Gegenprobe "Absacken nur in Bewegung" (P12-998 Punkt 2).</summary>
-    private static bool RampeBewegungAn => System.Environment.GetEnvironmentVariable("B2RAMPEBEWEGUNG") == "an";
 
     /// <summary>P12-983 zweite Gegenprobe (Ruhe): die Ecke mit der groessten Spitze der Datei-Form GegenprobeSpitze weiter von der Mitte
     /// ihrer Nachbarn weg; Rueckgabe der gemessene Zuwachs (m), muss ueber ZackeGrenze liegen.</summary>

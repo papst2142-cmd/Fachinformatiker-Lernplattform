@@ -91,7 +91,8 @@ public sealed class FigurBau
 
     /// <summary>A 1.66.0 (P12-983): --figuren-saumform <quellen> <datei>: Saum-Ecken jeder Kleidung in der Datei-Form (Quelle vor dem
     /// Anpasser, Ruhehaltung) nach saum_form.json schreiben (FigurBuendchenPruefung.FormWerte). Die Pruefung "Zacke am Saum" zaehlt eine
-    /// Ecke nur, soweit sie ueber dieselbe Ecke dieser Datei hinausgeht. Baut nichts um; die Datei liegt im Figurenordner neben den glb.</summary>
+    /// Ecke nur, soweit sie ueber dieselbe Ecke dieser Datei hinausgeht. Baut nichts um; die Datei liegt im Figurenordner neben den glb.
+    /// A 1.66.0 Teil 15: daneben arm_haut.json (nackter Arm je Koerper, FigurAermelWeitePruefung).</summary>
     public static void SaumForm(Node wurzel, string quellen, string datei)
     {
         var b = new FigurBau(wurzel, quellen, System.IO.Path.GetTempPath());
@@ -100,9 +101,14 @@ public sealed class FigurBau
         var ap = bew.FindChildren("*", "AnimationPlayer", true, false).OfType<AnimationPlayer>().First();
         var sb = new StringBuilder("{\"kleidung\":{");
         var erste = true;
+        var arm = new StringBuilder("{");
         foreach (var (k, w) in FigurTabelle.Koerper)
         {
             var ubcDatei = b.UbcDir + $"Base Characters/Godot - UE/Superhero_{w}_FullBody.gltf";
+            // A 1.66.0 Teil 15 (Nico-Fund Aermel steht ab, P12-992): nackter Arm des Koerpers (Quelle, Ruhe) fuer FigurAermelWeitePruefung
+            var s0 = Lade(ubcDatei);
+            arm.Append(arm.Length == 1 ? "" : ",").Append('"').Append(k).Append("\":").Append(FigurAermelWeitePruefung.ArmJson(Skelett(s0), Netze(s0).First(m => FigurNetz.IstKoerper(m.Name))));
+            s0.Free();
             foreach (var kleidung in FigurTabelle.KleidungenVon(k))
             {
                 var s = Lade(ubcDatei);
@@ -125,6 +131,9 @@ public sealed class FigurBau
         sb.Append("}}\n");
         System.IO.File.WriteAllText(datei, sb.ToString());
         GD.Print("FIGURBAU saumform fertig: " + datei);
+        var armDatei = System.IO.Path.Combine(System.IO.Path.GetDirectoryName(System.IO.Path.GetFullPath(datei)) ?? ".", FigurAermelWeitePruefung.Datei);
+        System.IO.File.WriteAllText(armDatei, arm.Append("}\n").ToString());
+        GD.Print("FIGURBAU armhaut fertig: " + armDatei);
     }
 
     private void Melde(string s)
@@ -217,6 +226,8 @@ public sealed class FigurBau
             var bed = outfit.Where(m => FigurNetz.IstKopfbedeckung(m.Name)).ToList();
             var koerper = Netze(s).First(m => FigurNetz.IstKoerper(m.Name));
             HautTon(k, sk, koerper);
+            // A 1.66.0 Teil 15 (Nico-Fund Aermel steht ab): abstehende Aermel der Quelle zuerst an den Arm ziehen (FigurAermelWeitePruefung.Enger)
+            FigurAermelWeitePruefung.Enger(sk, outfit, koerper, kleidung, Melde);
             // A 1.65.0 (P12-939 Punkt 3, Nico-Fund Huefte): Gesaess des Koerpers weich vom Becken zum Oberschenkel, Hosen an der Huefte
             // mit den Gewichten des Koerpers (Baustein 1a des Kleidungs-Anpassers, FigurGesaess)
             var gesaessQuelle = new Dictionary<MeshInstance3D, Mesh> { [koerper] = koerper.Mesh };

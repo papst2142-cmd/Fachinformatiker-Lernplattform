@@ -365,12 +365,40 @@ public class FigurTeileTests
             var g = liste.Single(x => x.GetProperty("koerper").GetString() == k && x.TryGetProperty("gegenprobe", out _));
             Assert.True(g.GetProperty("zacke_mm").GetSingle() > 5f, $"{k}: Gegenprobe {wo} nicht rot");
             Assert.Contains(liste, x => x.GetProperty("koerper").GetString() == k && x.TryGetProperty("kleidung", out var kl) && kl.GetString() == "alltag");
+            if (!saum) { continue; }
+            // A 1.66.0 (P12-983, P12-991, P12-998/1003 Nico: Absenkung b): Pflicht-Gegenproben am Saum je Koerper rot (Spitze verlaengert,
+            // Rampe in Ruhe, Absacken nur in einer Bewegung)
+            foreach (var art in new[] { "gegenprobe_spitze", "gegenprobe_rampe", "gegenprobe_bewegung" })
+            {
+                var gp = liste.Single(x => x.GetProperty("koerper").GetString() == k && x.TryGetProperty(art, out _));
+                Assert.True(gp.GetProperty("zacke_mm").GetSingle() > 5f, $"{k}: {art} am Saum nicht rot");
+            }
         }
         foreach (var e in liste.Where(x => x.TryGetProperty("kleidung", out _)))
         {
             var name = $"{e.GetProperty("koerper").GetString()} {e.GetProperty("kleidung").GetString()}";
             Assert.True(e.GetProperty("bilder").GetInt32() > 0, $"{name}: keine Bilder");
             Assert.True(e.GetProperty("rot").GetInt32() == 0, $"{name}: Zacke am {wo}");
+        }
+    }
+
+    /// <summary>
+    /// A 1.66.0 Teil 15 (Nico-Fund 17.12.2026: Aermel Frau Hosenanzug steht ab, P12-992): kein Aermel steht ab (Median Stoff - Haut je
+    /// Armstueck in Ruhe hoechstens 20 mm, nackter Arm aus arm_haut.json); Gegenprobe (Aermel 15 mm weiter) je Koerper rot.
+    /// </summary>
+    [Fact]
+    public void Pruefung_Aermel_StehtNichtAb_GegenprobeRot()
+    {
+        var liste = Bericht().GetProperty("aermel_weite").EnumerateArray().ToList();
+        foreach (var k in new[] { "mann", "frau" })
+        {
+            var g = liste.Single(x => x.GetProperty("koerper").GetString() == k && x.TryGetProperty("gegenprobe", out _));
+            Assert.True(g.GetProperty("median_mm").GetSingle() > 20f, $"{k}: Gegenprobe Aermel steht ab nicht rot");
+            Assert.Contains(liste, x => x.GetProperty("koerper").GetString() == k && x.TryGetProperty("stueck", out _));
+        }
+        foreach (var e in liste.Where(x => x.TryGetProperty("stueck", out _)))
+        {
+            Assert.True(e.GetProperty("median_mm").GetSingle() <= 20f, $"{e.GetProperty("koerper").GetString()} {e.GetProperty("kleidung").GetString()} {e.GetProperty("stueck").GetString()}: Aermel steht ab");
         }
     }
 

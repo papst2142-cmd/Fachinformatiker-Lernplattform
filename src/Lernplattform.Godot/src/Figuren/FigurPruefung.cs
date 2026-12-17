@@ -204,6 +204,9 @@ public static class FigurPruefung
         // A 1.65.0 (Weisung P12-946 Punkt 2): Buendchen ohne Zacken im Umriss, alle Kleidungen mit langen Aermeln und Bewegungen,
         // Gegenprobe jede zweite Ecke 2 cm nach aussen
         sb.Append(",\n\"buendchen\":[\n").Append(Abschnitt("buendchen", () => FigurBuendchenPruefung.Bericht(wurzel, ap, rot))).Append(']');
+        // A 1.66.0 Teil 15 (Nico-Fund 17.12.2026 20:00 MEZ, P12-992): Aermel steht nicht ab (Median Stoff - Haut je Armstueck in Ruhe),
+        // Gegenprobe Aermel 15 mm weiter
+        sb.Append(",\n\"aermel_weite\":[\n").Append(Abschnitt("aermel_weite", () => FigurAermelWeitePruefung.Bericht(wurzel, rot))).Append(']');
         sb.Append(",\n\"hand_luecke\":[\n").Append(Abschnitt("hand_luecke", () => FigurHandLueckePruefung.Bericht(wurzel, ap, rot))).Append(']');
         // P12-885 (Nico B2P-34a F2 = a): Durchstich Arm: die Haut des Unterarms reicht 6 cm in den Aermel; in keiner Bewegung
         // und keinem Bild (30 je s) liegt eine Haut-Ecke mehr als 2 mm ausserhalb des Aermels (je Figur mit freiem Unterarm, FigurAermel)
