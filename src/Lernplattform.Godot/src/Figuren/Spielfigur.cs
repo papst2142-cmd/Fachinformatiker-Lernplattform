@@ -1623,37 +1623,85 @@ public sealed class Spielfigur
             // das Handgelenk und jede Runde nur hob): Ziel ist der Abstand Spalt (Fehler e = Tiefe + Spalt, ueber dem Stoff negativ), nach der
             // ersten Runde Sekante, hoechstens 6 Runden. Nach haende2 (Hand schwebte weiter, weil die Bewegung selbst sie zu hoch haelt): auch
             // senken erlaubt (Winkel -25..25 Grad); Tiefe und frei misst FigurHandSitz jetzt senkrecht gegen die Stoff-Dreiecke.
-            var (wl, wr) = (0f, 0f);
-            var (vl, vr, el0, er0) = (float.NaN, float.NaN, float.NaN, float.NaN);
+            // Rest-Fund Pruefung handsitz (Kleid rechts): die Tiefe aenderte sich zwischen 0 und 10 Grad kaum (Finger in einer Rockfalte), die
+            // Sekante sprang ans Ende. Jetzt mit Klammer: unten = noch im Stoff (oder neben dem Bein ohne Stoff), oben = frei (oder ueber 8 cm ohne
+            // Stoff); sobald beide Seiten bekannt sind, Regula falsi in der Klammer, sonst Halbierung. Hoechstens 8 Runden; ohne Treffer der beste
+            // freie Winkel.
             _hT ??= _gl.Neu();
-            float Fehler(float tiefe, float frei) => float.IsNaN(frei) ? 0f : ((tiefe > 0f ? tiefe : -frei) * MeterJeSkelett) + FigurHandSitz.Spalt;
-            float Schritt(float w, float e, ref float wv, ref float ev, int ell, int hand)
-            {
-                var neuW = !float.IsNaN(ev) && Math.Abs(e - ev) > 1e-5f ? w - (e * (w - wv) / (e - ev)) : w + WinkelFuer(_hT!, ell, hand, e);
-                (wv, ev) = (w, e);
-                return Math.Clamp(neuW, -Mathf.DegToRad(25f), Mathf.DegToRad(25f));
-            }
-            for (var runde = 0; runde < 6; runde++)
+            float Fehler(float tiefe, float frei) => ((tiefe > 0f ? tiefe : -frei) * MeterJeSkelett) + FigurHandSitz.Spalt;
+            var max = Mathf.DegToRad(25f);
+            var such = new[] { new HandSuche(-max, max), new HandSuche(-max, max) };
+            for (var runde = 0; runde < 8 && !(such[0].Fertig && such[1].Fertig); runde++)
             {
                 _hT.Von(h);
-                Heben(_hT, wl, wr);
+                Heben(_hT, such[0].W, such[1].W);
                 _gl.Global(_hT, _g);
                 var t = FigurHandSitz.Messen(_m.Skelett, _m.Haut, _m.Kleidung, i => _g[i], Vector3.Zero);
                 if (runde == 0) { HandTiefe = t; }
-                var (el, er) = (Fehler(t.L, t.FreiL), Fehler(t.R, t.FreiR));
-                if (diag) { GD.Print(string.Create(System.Globalization.CultureInfo.InvariantCulture, $"HANDSITZ runde {runde} tiefe {t.L * MeterJeSkelett * 1000:0.0}/{t.R * MeterJeSkelett * 1000:0.0} frei {t.FreiL * MeterJeSkelett * 1000:0.0}/{t.FreiR * MeterJeSkelett * 1000:0.0} mm winkel {Mathf.RadToDeg(wl):0.0}/{Mathf.RadToDeg(wr):0.0} ({t.WoL}; {t.WoR})")); }
-                var fertigL = Math.Abs(el) < 0.001f;
-                var fertigR = Math.Abs(er) < 0.001f;
-                if (fertigL && fertigR) { break; }
-                if (!fertigL) { wl = Schritt(wl, el, ref vl, ref el0, _ellL, _handL); }
-                if (!fertigR) { wr = Schritt(wr, er, ref vr, ref er0, _ellR, _handR); }
+                if (diag) { GD.Print(string.Create(System.Globalization.CultureInfo.InvariantCulture, $"HANDSITZ runde {runde} tiefe {t.L * MeterJeSkelett * 1000:0.0}/{t.R * MeterJeSkelett * 1000:0.0} frei {t.FreiL * MeterJeSkelett * 1000:0.0}/{t.FreiR * MeterJeSkelett * 1000:0.0} mm winkel {Mathf.RadToDeg(such[0].W):0.0}/{Mathf.RadToDeg(such[1].W):0.0} ({t.WoL}; {t.WoR})")); }
+                for (var s = 0; s < 2; s++)
+                {
+                    var (tiefe, frei, ell, hand) = s == 0 ? (t.L, t.FreiL, _ellL, _handL) : (t.R, t.FreiR, _ellR, _handR);
+                    if (such[s].Fertig) { continue; }
+                    // ohne Stoff in Reichweite: bei 0 Grad (Bewegung) nichts zu tun; gehoben = zu hoch, gesenkt = neben das Bein gerutscht
+                    if (float.IsNaN(frei) && tiefe <= 0f)
+                    {
+                        if (such[s].W == 0f) { such[s].Fertig = true; continue; }
+                        such[s].Weiter(float.NaN, such[s].W > 0f, w => w);
+                        continue;
+                    }
+                    var e = Fehler(tiefe, frei);
+                    if (Math.Abs(e) < 0.001f) { such[s].Fertig = true; continue; }
+                    var schritt = WinkelFuer(_hT, ell, hand, e);
+                    such[s].Weiter(e, e < 0f, w => w + schritt);
+                }
             }
+            var (wl, wr) = (such[0].Ende, such[1].Ende);
             _handHeben = (wl, wr);
             HandHebenVorrat[schluessel] = (wl, wr);
         }
         var (l, r) = _handHeben.Value;
         var zusatz = FigurHandSitz.ZusatzFuerPruefung.Value;
         Heben(h, l + (zusatz != 0f ? WinkelFuer(h, _ellL, _handL, zusatz) : 0f), r + (zusatz != 0f ? WinkelFuer(h, _ellR, _handR, zusatz) : 0f));
+    }
+
+    /// <summary>Suche des Hebe-Winkels einer Hand mit Klammer (unten = im Stoff, oben = frei).</summary>
+    private sealed class HandSuche
+    {
+        public HandSuche(float min, float max) => (_min, _max, _unten, _oben) = (min, max, min, max);
+
+        private readonly float _min, _max;
+        public float W;
+        public bool Fertig;
+        private float _unten, _oben, _eUnten = float.NaN, _eOben = float.NaN, _besterFrei = float.NaN, _bestesE = float.NegativeInfinity;
+        private bool _hatUnten, _hatOben;
+
+        public float Ende => Fertig ? W : (!float.IsNaN(_besterFrei) ? _besterFrei : W);
+
+        /// <summary>Messung beim Winkel W einordnen und den naechsten Winkel waehlen (<paramref name="frei"/> = zu hoch).</summary>
+        public void Weiter(float e, bool frei, Func<float, float> ohneKlammer)
+        {
+            if (frei)
+            {
+                (_oben, _eOben, _hatOben) = (W, e, true);
+                if (!float.IsNaN(e) && e > _bestesE) { (_bestesE, _besterFrei) = (e, W); }
+            }
+            else { (_unten, _eUnten, _hatUnten) = (W, e, true); }
+            float neu;
+            if (_hatUnten && _hatOben)
+            {
+                neu = !float.IsNaN(_eUnten) && !float.IsNaN(_eOben) && _eUnten - _eOben > 1e-6f
+                    ? _unten + ((_oben - _unten) * _eUnten / (_eUnten - _eOben))
+                    : (_unten + _oben) / 2f;
+                // nie an den Rand der Klammer kleben (Regula falsi kann einseitig kriechen)
+                var rand = (_oben - _unten) * 0.1f;
+                neu = Math.Clamp(neu, _unten + rand, _oben - rand);
+            }
+            else if (float.IsNaN(e)) { neu = (W + (frei ? _unten : _oben)) / 2f; }
+            else { neu = Math.Clamp(ohneKlammer(W), _min, _max); }
+            if (Math.Abs(neu - W) < 1e-4f) { Fertig = true; }
+            W = neu;
+        }
     }
 
     private Haltung? _hT;

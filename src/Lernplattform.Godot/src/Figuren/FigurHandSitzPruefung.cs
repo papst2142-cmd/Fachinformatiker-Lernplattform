@@ -20,7 +20,7 @@ namespace Lernplattform.GodotSpiel.Figuren;
 public static class FigurHandSitzPruefung
 {
     /// <summary>Grenze (mm) und Gegenprobe (mm tiefer).</summary>
-    public const float TiefeMm = 4f, GegenprobeTieferMm = 25f, SchwebtMm = 8f;
+    public const float TiefeMm = 4f, GegenprobeTieferMm = 25f, SchwebtMm = 8f, GegenprobeOhneM = 0.30f;
 
     public readonly record struct Ergebnis(float L, float R, string Wo, float FreiL = float.NaN, float FreiR = float.NaN);
 
@@ -43,6 +43,13 @@ public static class FigurHandSitzPruefung
                 {
                     rot.Add(string.Create(CultureInfo.InvariantCulture,
                         $"Hand im Stoff beim Sitzen {k} {kl}: links {e.L:0} mm, rechts {e.R:0} mm (Grenze {TiefeMm}, {e.Wo})"));
+                }
+                // Hand ohne Stoff: vorher lag Stoff unter/um die Hand, nach dem Anpassen nicht mehr (Hand vom Oberschenkel gerutscht)
+                var ohne = (L: float.IsNaN(e.FreiL) && (v.L > 0f || !float.IsNaN(v.FreiL)), R: float.IsNaN(e.FreiR) && (v.R > 0f || !float.IsNaN(v.FreiR)));
+                if (ohne.L || ohne.R)
+                {
+                    r = true;
+                    rot.Add($"Hand ohne Stoff darunter beim Sitzen {k} {kl}: {(ohne.L ? "links " : "")}{(ohne.R ? "rechts" : "")} (vorher lag sie auf, {e.Wo})");
                 }
                 if (Schwebt(e))
                 {
@@ -72,6 +79,17 @@ public static class FigurHandSitzPruefung
                 zeilen.Add(string.Create(CultureInfo.InvariantCulture,
                     $" {{\"koerper\":\"{k}\",\"kleidung\":\"{kl}\",\"gegenprobe_schwebt\":true,\"frei_links_mm\":{Zahl(gs.FreiL)},\"frei_rechts_mm\":{Zahl(gs.FreiR)}}}"));
                 GD.Print(string.Create(CultureInfo.InvariantCulture, $"FIGURPRUEFUNG handsitz gegenprobe schwebt {k}: frei {Zahl(gs.FreiL)}/{Zahl(gs.FreiR)} mm"));
+                // Gegenprobe "ohne Stoff": Haende 30 cm hoeher (Winkel bis 25 Grad) haben nichts mehr in Reichweite unter sich und muessen als
+                // "ohne Stoff" zaehlen (sonst haelt die Spielfigur eine weggerutschte Hand fuer fertig, Fund Kleid rechts -25 Grad)
+                var go = Messen(wurzel, aus, GegenprobeOhneM, false);
+                if (!float.IsNaN(go.FreiL) || !float.IsNaN(go.FreiR))
+                {
+                    rot.Add(string.Create(CultureInfo.InvariantCulture,
+                        $"Gegenprobe Hand ohne Stoff {k}: Haende {GegenprobeOhneM * 100f:0} cm hoeher haben noch Stoff darunter (frei {Zahl(go.FreiL)}/{Zahl(go.FreiR)} mm, Pruefung blind)"));
+                }
+                zeilen.Add(string.Create(CultureInfo.InvariantCulture,
+                    $" {{\"koerper\":\"{k}\",\"kleidung\":\"{kl}\",\"gegenprobe_ohne_stoff\":true,\"frei_links_mm\":{Zahl(go.FreiL)},\"frei_rechts_mm\":{Zahl(go.FreiR)}}}"));
+                GD.Print(string.Create(CultureInfo.InvariantCulture, $"FIGURPRUEFUNG handsitz gegenprobe ohne stoff {k}: frei {Zahl(go.FreiL)}/{Zahl(go.FreiR)} mm"));
             }
         }
         return string.Join(",\n", zeilen);
