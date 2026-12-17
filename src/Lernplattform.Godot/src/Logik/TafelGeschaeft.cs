@@ -143,16 +143,6 @@ public sealed partial class Tafel
         Gekauft();
     }
 
-    /// <summary>Kleidung anziehen oder ablegen (stueck null), seit Phase 12 Welle 1 nur am Kleiderschrank.</summary>
-    private void KleidungAnziehen(string slot, string? stueck)
-    {
-        if (_s.Geschaefte is not { } g || Tun(a => a.KleidungAnziehen(g, slot, stueck)) is null)
-        {
-            return;
-        }
-        Gekauft();
-    }
-
     private void MoebelKaufen(Ware ware)
     {
         if (Tun(a => new PyObjekt { { "stueck", a.MoebelKaufen(_s.Geschaefte!, _s.Stadt, _laden!, ware.Id) } }) is null)

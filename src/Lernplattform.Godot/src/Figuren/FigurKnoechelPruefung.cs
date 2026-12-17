@@ -22,7 +22,7 @@ public static class FigurKnoechelPruefung
     /// <summary>Haut nur von Unterschenkel und Fuss (calf, foot, ball), nicht Hand oder Knie beim Hocken.</summary>
     public static readonly string[] BeinKnochen = ["calf", "foot", "ball"];
 
-    public static bool LangeHose(string koerper, string kleidung) => kleidung is not ("bluse_rock" or "kleid");
+    public static bool LangeHose(string koerper, string kleidung) => !FigurMischung.MitRock(FigurMischung.Teile(kleidung).Unterteil);
 
     public static int Haut(Zeichen[,] b) => b.Cast<Zeichen>().Count(z => z == Zeichen.Haut);
 

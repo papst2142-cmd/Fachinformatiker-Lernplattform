@@ -85,7 +85,7 @@ public partial class Haupt
             M.Schieber sc => SchieberZeichnen(sc),
             M.Balken b => BalkenZeichnen(b),
             M.Avatar a => FigurZeichnen(a.Aussehen, a.Groesse),
-            M.FigurDreh d => new FigurDrehGodot(d.Aussehen, Px(d.Groesse)),
+            M.FigurDreh d => new FigurDrehGodot(d.Aussehen, Px(d.Groesse), d.VornPendeln),
             M.Formen f => FormenZeichnen(f),
             M.Symbol s => SymbolZeichnen(s),
             M.Pfeil p => PfeilZeichnen(p),

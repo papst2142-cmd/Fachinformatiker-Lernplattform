@@ -259,7 +259,9 @@ public sealed partial class Tafel
         {
             Py.Setzen(aussehen, "koerper", "mann");
         }
-        var vorschau = new ContentControl { Content = new FigurDreh(aussehen), HorizontalAlignment = HorizontalAlignment.Center };
+        // A 1.65.0 (Weisung P12-965 S1): am Kleiderschrank pendelt die Vorschau um die Ansicht von vorn (wie "Deine Kleidung" und das
+        // Kaufhaus); beim Anlegen dreht sie weiter ganz herum (Frisur von hinten)
+        var vorschau = new ContentControl { Content = new FigurDreh(aussehen, vornPendeln: schrank), HorizontalAlignment = HorizontalAlignment.Center };
         var name = Eingabe(Get(_entwurf, "name") as string ?? Py.Str(profil["name"]), "Wie heißt deine Figur?",
             text => Py.Setzen(_entwurf, "name", text));
         var teile = new List<Control?> { vorschau, Label("Name"), name };
@@ -303,7 +305,7 @@ public sealed partial class Tafel
             teile.Add(Pillen(wahl.Where(w => teil != "koerper" || w.Kennung != "offen").Select(w => (w.Kennung, w.Name)), Aussehen.Wert(aussehen, teil), wert =>
             {
                 Py.Setzen(aussehen, teil, wert);
-                vorschau.Content = new FigurDreh(aussehen);
+                vorschau.Content = new FigurDreh(aussehen, vornPendeln: schrank);
             }));
         }
         var knoepfe = new List<Control?>
@@ -331,42 +333,14 @@ public sealed partial class Tafel
         yield return Karte(schrank ? Charakter.Ueberschrift : "Deine Spielfigur", teile, "accent");
         if (schrank)
         {
-            yield return OutfitSchrankKarte(stand);
-        }
-        if (schrank && stand.Kleider.Count > 0 && _s.Geschaefte is { } g)
-        {
-            yield return KleidungTragenKarte(stand, g);
+            // A 1.65.0 (Weisung P12-958 Punkt 5): nur noch ein Weg, je Stelle aus dem Besitz waehlen (alter Teile-Waehler entfaellt)
+            yield return SchrankKarte(stand);
         }
         if (stand.Profil is null && stand.Schwierigkeitsgrad is null)
         {
             yield return SchwierigkeitKarte();
         }
         yield return Reihe(knoepfe);
-    }
-
-    /// <summary>
-    /// Phase 8 W5 (Weisung P8-8c, Nico 3a): gekaufte Kleidung je Slot anziehen oder ablegen ("nichts"), gilt sofort
-    /// (eigener Schritt kleidung_getragen, unabhaengig von "Speichern").
-    /// </summary>
-    private Control KleidungTragenKarte(Spielstand stand, Geschaefte g)
-    {
-        const string ohne = "-";
-        var angezogen = Kleidung.Angezogen(stand, g.Daten);
-        var zeilen = new List<Control?>();
-        foreach (var stelle in Kleidung.Stellen(g.Daten))
-        {
-            var eigene = Kleidung.Alle(g.Daten).Where(k => k.Slot == stelle.Id && stand.Kleider.ContainsKey(k.Id)).ToList();
-            if (eigene.Count == 0)
-            {
-                continue;
-            }
-            zeilen.Add(Label(stelle.Name));
-            var wahl = new List<(string, string)> { (ohne, Kleidung.Nichts) };
-            wahl.AddRange(eigene.Select(k => (k.Id, k.Name)));
-            zeilen.Add(Pillen(wahl, angezogen.TryGetValue(stelle.Id, out var traegt) ? traegt.Id : ohne,
-                wert => KleidungAnziehen(stelle.Id, wert == ohne ? null : wert)));
-        }
-        return Karte(Kleidung.Ueberschrift, zeilen, "pink");
     }
 
     /// <summary>_difficulty_card: Schwierigkeitsgrad beim Spielstart (fest fuer den Durchgang).</summary>
@@ -459,6 +433,7 @@ public sealed partial class Tafel
     private void FigurAbbrechen()
     {
         _entwurf.Clear();
+        _schrankWahl = null;
         Zeichnen();
     }
 

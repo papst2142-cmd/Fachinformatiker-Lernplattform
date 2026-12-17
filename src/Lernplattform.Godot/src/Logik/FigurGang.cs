@@ -116,8 +116,17 @@ public static class FigurWahl
     /// <remarks>A 1.64.0: ein Outfit, das es fuer diesen Koerper nicht gibt (nur bei kaputten Daten), zeigt Alltag.</remarks>
     public static string Kleidung(PyObjekt? aussehen)
     {
-        var kl = Aussehen.Wert(Aussehen.Normalisieren(aussehen), "kleidung");
-        return FigurTabelle.KleidungenVon(Koerper(aussehen)).Contains(kl) ? kl : "alltag";
+        var a = Aussehen.Normalisieren(aussehen);
+        var kl = Aussehen.Wert(a, "kleidung");
+        var k = Koerper(aussehen);
+        if (!FigurTabelle.KleidungenVon(k).Contains(kl)) { return "alltag"; }
+        // A 1.65.0 (Weisung P12-958): gemischte Stuecke (kleidung_teile) ergeben die Kennung der Kombination
+        if (a[Lernplattform.Core.Spiel.Kleidungsteile.TeileTeil] is null) { return kl; }
+        var w = Lernplattform.Core.Spiel.Kleidungsteile.Traegt(k, a);
+        var kennung = Lernplattform.Core.Spiel.Kleidungsteile.Kennung(w);
+        var (o, u, s) = FigurMischung.Teile(kennung);
+        var m = FigurMischung.Mischbar(k);
+        return m.Contains(o) && m.Contains(u) && m.Contains(s) ? kennung : kl;
     }
 
     public static string? Frisur(PyObjekt? aussehen) => FigurTabelle.FrisurZu(Aussehen.Wert(Aussehen.Normalisieren(aussehen), "frisur"));
@@ -171,6 +180,10 @@ public static class FigurWahl
     public static string Schluessel(PyObjekt? aussehen)
     {
         var (o, h, r) = FigurAnlageFarben.Kapsel(aussehen);
-        return string.Join('|', Koerper(aussehen), Kleidung(aussehen), Frisur(aussehen) ?? "-", Bart(aussehen) ? "bart" : "-", o, h, r);
+        // A 1.65.0: Farben der gemischten Stuecke gehoeren zum Schluessel (andere Farbe = andere Figur)
+        var teile = Aussehen.Normalisieren(aussehen)[Lernplattform.Core.Spiel.Kleidungsteile.TeileTeil] is Lernplattform.Core.Daten.PyObjekt t
+            ? string.Join(';', t.Select(x => x.Key + "=" + (x.Value is Lernplattform.Core.Daten.PyObjekt w ? w["modell"] + ":" + string.Join(',', ((w["farben"] as Lernplattform.Core.Daten.PyObjekt) ?? []).Select(f => f.Key + f.Value)) : "")))
+            : "-";
+        return string.Join('|', Koerper(aussehen), Kleidung(aussehen), Frisur(aussehen) ?? "-", Bart(aussehen) ? "bart" : "-", o, h, r, teile);
     }
 }
