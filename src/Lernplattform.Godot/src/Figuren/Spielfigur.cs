@@ -221,7 +221,10 @@ public sealed class Spielfigur
     private readonly Transform3D _skelZuModell;
     private readonly Haltung _h, _hA, _hB, _von;
     private readonly Transform3D[] _g;
-    private readonly int _ballL, _ballR, _obenL, _knieL, _fussL, _obenR, _knieR, _fussR, _kopfK;
+    private readonly int _ballL, _ballR, _obenL, _knieL, _fussL, _obenR, _knieR, _fussR, _kopfK, _armL, _armR;
+
+    /// <summary>Teil 15: tiefster Punkt von Haut und Kleidung beim Liegen (Modell-Einheiten gegen die Bauchseite, ab der Sohlen-Mitte).</summary>
+    private float? _liegeTief;
     private readonly float[][] _fussFolge;
     private readonly float _vornWinkel;
     private readonly Dictionary<string, float> _bewegungTempo = new(StringComparer.Ordinal);
@@ -339,6 +342,8 @@ public sealed class Spielfigur
         _knieR = _gl.Knochen("calf_r");
         _fussR = _gl.Knochen("foot_r");
         _kopfK = _gl.Knochen("Head");
+        _armL = _gl.Knochen("upperarm_l");
+        _armR = _gl.Knochen("upperarm_r");
         _halsK = HalsWurzel(_m.Skelett, _kopfK);
         _gang = FigurGangDaten.Fuer(_m.Koerper, _gl, _skelZuModell);
         var fuss = FigurModell.Tabelle().Fuss[_m.Koerper];
@@ -1019,6 +1024,7 @@ public sealed class Spielfigur
             _wechsel = _art == "" ? 1f : 0f;
             _wechselDauer = 0.25f;
             _ruheSchritt = false;
+            _liegeTief = null;
             if (art == "gang" && _art != "gang")
             {
                 _mischung = MischungZu(ms);
@@ -1511,7 +1517,44 @@ public sealed class Spielfigur
     }
 
     /// <summary>P12-873 Fund 3: Hoehe der Koerperachse ueber der Matratze und Verschub zum Kopfende (Meter), gemessen im Bild.</summary>
-    private const float LiegeAchseM = 0.12f, LiegeZurueckM = 0.08f, SitzHuefteM = -0.03f;
+    private const float LiegeZurueckM = 0.08f, SitzHuefteM = -0.03f;
+
+    /// <summary>
+    /// Liegen (Teil 15, Nico 17.12.2026 21:31 MEZ "liegt schraeg"): Sohlen-Mitte, Laengsachse (Sohle -> Kopf) und Bauchseite im
+    /// Modellraum. Die Bauchseite steht senkrecht auf der Linie zwischen den Schultern und Hueften (nicht mehr "vorn" der Gangdaten:
+    /// die Ruhehaltung ist gegen sie um etwa 18 Grad gedreht, die Figur lag darum um ihre Laengsachse gekippt).
+    /// </summary>
+    private (Vector3 Sohle, Vector3 Achse, Vector3 Vorn) LiegeAchsen(Transform3D[] g)
+    {
+        var fussL = _skelZuModell * g[_fussL].Origin;
+        var fussR = _skelZuModell * g[_fussR].Origin;
+        var sohle = new Vector3((fussL.X + fussR.X) / 2f, 0f, (fussL.Z + fussR.Z) / 2f);
+        var achse = ((_skelZuModell * g[_kopfK].Origin) - sohle).Normalized();
+        var quer = (_skelZuModell * g[_obenR].Origin) - (_skelZuModell * g[_obenL].Origin)
+            + (_skelZuModell * g[_armR].Origin) - (_skelZuModell * g[_armL].Origin);
+        quer -= achse * quer.Dot(achse);
+        var vorn = quer.LengthSquared() > 1e-10f ? achse.Cross(quer).Normalized() : (_gang.Vorn - (achse * _gang.Vorn.Dot(achse))).Normalized();
+        if (vorn.Dot(_gang.Vorn) < 0f) { vorn = -vorn; }
+        return (sohle, achse, vorn);
+    }
+
+    /// <summary>Tiefster Punkt (gegen die Bauchseite) aller sichtbaren Netze in der Liegehaltung (Endhaltung _hB, gerade Beine).</summary>
+    private float LiegeTiefe()
+    {
+        var g = new Transform3D[_gl.Anzahl];
+        _gl.Global(_hB, g);
+        var (sohle, _, vorn) = LiegeAchsen(g);
+        var tief = 0f;
+        foreach (var m in _m.Haut.Concat(_m.Kleidung).Concat(_m.Haar).Where(m => m.Visible && m.Mesh is not null && m.Skin is not null))
+        {
+            foreach (var h in FigurNetz.HautVon(_m.Skelett, m, null))
+            {
+                var p = FigurNetz.Gehaeutet(_m.Skelett, h, i => g[i]);
+                foreach (var v in h.Punkte) { tief = Math.Min(tief, ((_skelZuModell * p[v]) - sohle).Dot(vorn)); }
+            }
+        }
+        return tief;
+    }
 
     private (Basis, Vector3) HaltungLage((Vector3 Ort, float Blick, float AlteGroesse) hl, float skala, bool liegt, float meter,
         (float X1, float Z1, float X2, float Z2)? bett = null)
@@ -1534,19 +1577,19 @@ public sealed class Spielfigur
             _gl.Global(_h, _g);
             var fussL = _skelZuModell * _g[_fussL].Origin;
             var fussR = _skelZuModell * _g[_fussR].Origin;
-            var sohle = new Vector3((fussL.X + fussR.X) / 2f, 0f, (fussL.Z + fussR.Z) / 2f);
-            var achse = ((_skelZuModell * _g[_kopfK].Origin) - sohle).Normalized();
-            var vorn0 = _gang.Vorn - (achse * _gang.Vorn.Dot(achse));
-            var vornM = vorn0.Normalized();
+            var (sohle, achse, vornM) = LiegeAchsen(_g);
             var modell = new Basis(achse, vornM, achse.Cross(vornM));
             var gegenBlick = -new Vector3(MathF.Sin(hl.Blick), 0f, MathF.Cos(hl.Blick));
             var welt0 = new Basis(gegenBlick, Vector3.Up, gegenBlick.Cross(Vector3.Up));
             var lageB = (welt0 * modell.Transposed()).Scaled(new Vector3(skala, skala, skala));
             // Hoehe: der Kern legt die Fuss-Stelle auf die Mittellinie der alten Figur (LiegenRuecken + LiegenUeber ueber der
-            // Matratze); die neue Figur liegt mit dem Ruecken auf der Matratze (Koerperachse LiegeAchseM ueber ihr). Laenge: Kopf zum
+            // Matratze); die neue Figur liegt mit dem Ruecken auf der Matratze (bis Teil 14 fest 12 cm Koerperachse ueber ihr). Laenge: Kopf zum
             // Kissen um LiegeZurueckM, damit die Fussspitzen nicht ueber das Bettende ragen.
             var matratze = hl.Ort.Y - ((Figur.LiegenRuecken + Figur.LiegenUeber) * hl.AlteGroesse);
-            var ort = new Vector3(hl.Ort.X, matratze + (LiegeAchseM * meter), hl.Ort.Z) + (gegenBlick * (LiegeZurueckM * meter));
+            // A 1.66.0 Teil 15 (Nico 17.12.2026 21:31 MEZ: Arm und Gesaess im Boden): die Hoehe nicht mehr fest (12 cm), sondern
+            // so, dass der tiefste Punkt von Haut und Kleidung (Ruecken, Gesaess, Arme) genau auf der Matratze liegt
+            _liegeTief ??= LiegeTiefe();
+            var ort = new Vector3(hl.Ort.X, matratze - (_liegeTief.Value * skala), hl.Ort.Z) + (gegenBlick * (LiegeZurueckM * meter));
             var lage0 = ort - (lageB * sohle);
             if (!float.IsNaN(vonKopf))
             {
