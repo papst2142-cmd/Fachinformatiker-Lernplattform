@@ -89,6 +89,35 @@ public sealed class FigurBau
         GD.Print(b._nur is null ? "FIGURBAU fertig" : "FIGURBAU teilbau fertig: " + string.Join(",", b._nur.Order(StringComparer.Ordinal)));
     }
 
+    /// <summary>A 1.66.0 (P12-983): --figuren-saumform <quellen> <datei>: Saum-Ecken jeder Kleidung in der Datei-Form (Quelle vor dem
+    /// Anpasser, Ruhehaltung) nach saum_form.json schreiben (FigurBuendchenPruefung.FormWerte). Die Pruefung "Zacke am Saum" zaehlt eine
+    /// Ecke nur, soweit sie ueber dieselbe Ecke dieser Datei hinausgeht. Baut nichts um; die Datei liegt im Figurenordner neben den glb.</summary>
+    public static void SaumForm(Node wurzel, string quellen, string datei)
+    {
+        var b = new FigurBau(wurzel, quellen, System.IO.Path.GetTempPath());
+        var sb = new StringBuilder("{\"kleidung\":{");
+        var erste = true;
+        foreach (var (k, w) in FigurTabelle.Koerper)
+        {
+            var ubcDatei = b.UbcDir + $"Base Characters/Godot - UE/Superhero_{w}_FullBody.gltf";
+            foreach (var kleidung in FigurTabelle.KleidungenVon(k))
+            {
+                var s = Lade(ubcDatei);
+                var sk = Skelett(s);
+                var werte = FigurBuendchenPruefung.FormWerte(sk, Anhaengen(sk, b.OutfitDatei(w, kleidung)));
+                sb.Append(erste ? "" : ",").Append('"').Append(k).Append('_').Append(kleidung).Append("\":{");
+                sb.Append(string.Join(",", werte.Select(x => string.Create(CultureInfo.InvariantCulture, $"\"{x.Key}\":{x.Value:0.000000}"))));
+                sb.Append('}');
+                erste = false;
+                GD.Print(string.Create(CultureInfo.InvariantCulture, $"FIGURBAU saumform {k} {kleidung}: ecken {werte.Count} max {(werte.Count > 0 ? werte.Values.Max() * 1000 : 0):0.0} mm"));
+                s.Free();
+            }
+        }
+        sb.Append("}}\n");
+        System.IO.File.WriteAllText(datei, sb.ToString());
+        GD.Print("FIGURBAU saumform fertig: " + datei);
+    }
+
     private void Melde(string s)
     {
         GD.Print("FIGURBAU " + s);
