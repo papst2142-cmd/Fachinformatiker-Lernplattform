@@ -25,8 +25,9 @@ public static class FigurFeder
     /// <summary>Ketten rund um den Rock.</summary>
     public const int Ketten = 24;
 
-    /// <summary>Knochen je Kette (der letzte sitzt am Saum und dreht nichts, er ist das Ende fuer den Simulator).</summary>
-    public const int Glieder = 6;
+    /// <summary>Knochen je Kette (der letzte sitzt am Saum und dreht nichts, er ist das Ende fuer den Simulator).
+    /// Rock v9 (Nico 17.12.2026 09:45 MEZ: Saum ging durch Ferse und Knie): 8 statt 6, die Gelenke liegen enger.</summary>
+    public static readonly int Glieder = (int)Wert("B2FEDERGLIEDER", 8f);
 
     /// <summary>Federn im Bau an (Schalter B2VFEDER=aus nur fuer Vergleichsbilder: dann der alte Weg FigurRock).</summary>
     public static readonly bool An = System.Environment.GetEnvironmentVariable("B2VFEDER") != "aus";
@@ -35,7 +36,7 @@ public static class FigurFeder
     public static Animation? Ruhe;
 
     /// <summary>Zahl der Rock-Knochen je Figur mit Rock.</summary>
-    public const int Knochen = Ketten * Glieder;
+    public static int Knochen => Ketten * Glieder;
 
     /// <summary>Radius der Gelenke (m, Dateimass): so weit bleibt der Stoff von den Kapseln weg. 4 mm statt 3 cm (Nico 16.12.2026 15:12 MEZ
     /// und P12-955 R2: die Haende sanken beim Sitzen in den Stoff, der Stoff lag zu hoch ueber dem Oberschenkel; die Kapseln haben jetzt
@@ -44,6 +45,14 @@ public static class FigurFeder
 
     /// <summary>Bund (m): so weit unter der hoechsten Rock-Ecke beginnen die Ketten; mindestens BundUeberHuefte ueber dem Hueftgelenk.</summary>
     public static float Bund = Wert("B2FEDERBUND", 0.03f), BundUeberHuefte = 0.1f;
+
+    /// <summary>Passe (Rock v9, Nico 17.12.2026 09:45 MEZ: am Bund oeffnete sich beim Sitzen und Kriechen ein Schlitz, weil der Stoff
+    /// schon 2 cm unter dem Guertel an den Federknochen hing): die Ketten beginnen erst so weit (m) ueber dem Hueftgelenk, darueber
+    /// behaelt der Rock die Gewichte des Koerpers und liegt wie eine Passe eng an. Kleiner 0 = alter Weg (Bund unter der hoechsten Ecke).</summary>
+    public static float Passe = Wert("B2FEDERPASSE", 0.03f);
+
+    /// <summary>Passe mit den Gewichten des Koerpers an der Huefte (FigurGesaess.HoseGewichte), Schalter B2FEDERPASSEGEW=0 = aus.</summary>
+    public static readonly bool PasseGewichte = System.Environment.GetEnvironmentVariable("B2FEDERPASSEGEW") != "0";
 
     /// <summary>Versatz der inneren Oberschenkel-Kapsel zur Mitte (m, Dateimass).</summary>
     public static float Innen = Wert("B2FEDERINNEN", 0.06f);
@@ -168,7 +177,7 @@ public static class FigurFeder
         }
         var alle = lagen.SelectMany(l => l.H.Zip(l.P).SelectMany(x => x.First.Punkte.Select(v => x.Second[v]))).ToList();
         // oben: Bund des Rocks (hoechste Rock-Ecke minus Bund); die Ketten muessen ueber dem Oberschenkel im Sitzen beginnen
-        var oben = Math.Max(mitte.Y + BundUeberHuefte, alle.Max(p => p.Y) - Bund);
+        var oben = Passe >= 0f ? Math.Min(mitte.Y + Passe, alle.Max(p => p.Y) - Bund) : Math.Max(mitte.Y + BundUeberHuefte, alle.Max(p => p.Y) - Bund);
         var unten = alle.Min(p => p.Y);
         var glied = (oben - unten) / (Glieder - 1);
         // Lage der Gelenke: je Kette und Glied mittlerer Abstand der Rock-Ecken von der Mitte in diesem Winkel und dieser Hoehe
@@ -348,14 +357,13 @@ public static class FigurFeder
         var bp = sk.GetBoneGlobalPose(becken).Basis;
         var br = sk.GetBoneGlobalRest(becken).Basis;
         // je Oberschenkel: Richtung um die Mitte (0 = vorn) und Hebung aus der Senkrechten, beides gegen die Ruhelage
-        (float Richtung, float Hebung, float Hoehe) Bein(string oben, string unten)
+        (float Richtung, float Hebung) Bein(string oben, string unten)
         {
             var d = (sk.GetBoneGlobalPose(sk.FindBone(unten)).Origin - sk.GetBoneGlobalPose(sk.FindBone(oben)).Origin).Normalized();
-            var hoehe = (sk.IsInsideTree() ? (sk.GlobalTransform.Basis * d).Normalized() : d).Y;
             d = (br * (bp.Inverse() * d)).Normalized();
             var ruhe = (sk.GetBoneGlobalRest(sk.FindBone(unten)).Origin - sk.GetBoneGlobalRest(sk.FindBone(oben)).Origin).Normalized();
             var hebung = MathF.Max(0f, MathF.Acos(Math.Clamp(-d.Y, -1f, 1f)) - MathF.Acos(Math.Clamp(-ruhe.Y, -1f, 1f)));
-            return (MathF.Atan2(d.X, d.Z), hebung, hoehe);
+            return (MathF.Atan2(d.X, d.Z), hebung);
         }
         var beine = new[] { Bein("thigh_l", "calf_l"), Bein("thigh_r", "calf_r") };
         var alt = Glatt > 0f ? Letzte.GetValue(sk, _ => new Quaternion[Ketten]) : null;
@@ -369,59 +377,22 @@ public static class FigurFeder
             var w = KettenWinkel(c);
             var alpha = 0f;
             var kipp = w;
-            var beinHoehe = -1f;
-            var naehe = 0f;
-            foreach (var (richtung, hebung, hoehe) in beine)
+            foreach (var (richtung, hebung) in beine)
             {
                 var k = MathF.Max(0f, MathF.Cos(WinkelAbstand(w, richtung)));
                 var a = hebung * MathF.Pow(k, Naehe);
                 if (a <= alpha) { continue; }
                 alpha = a;
-                beinHoehe = hoehe;
-                naehe = k;
                 kipp = w - (Mitziehen * WinkelAbstand(w, richtung));
             }
             alpha = MathF.Min(max, alpha);
             var b = sk.FindBone(Name(c, 0));
             var achse = new Vector3(MathF.Cos(kipp), 0f, -MathF.Sin(kipp));
-            if (Hoch < 1f && alpha > 0f) { alpha = NichtHoch(sk, c, b, achse, alpha, Hoch + ((MathF.Max(Hoch, beinHoehe + HochBein) - Hoch) * naehe)); }
             var ziel = new Quaternion(achse, -alpha);
             if (Glatt > 0f && alt is not null && alt[c] is var q0 && q0 != default) { ziel = q0.Slerp(ziel, 1f - Glatt); }
             if (alt is not null) { alt[c] = ziel; }
             sk.SetBonePoseRotation(b, sk.GetBoneRest(b).Basis.GetRotationQuaternion() * ziel);
         }
-    }
-
-    /// <summary>Rock 2 (Nico 17.12.2026 08:34 MEZ, Kriechen): lag die Figur auf dem Bauch und zog ein Bein zur Seite, kippten die Ketten
-    /// neben dem Bein gegen die Schwerkraft nach oben, der Stoff stand wie eine Kiste ueber dem Gesaess ab und am Bund sah man auf die Haut.
-    /// Jetzt kippt eine Kette hoechstens so weit, dass sie (Sinus des Winkels ueber der Waagrechten) nicht hoeher als Hoch zeigt; je
-    /// naeher sie am Bein liegt, desto mehr darf sie bis HochBein ueber das Bein hinaus (der Stoff muss das Bein noch bedecken). Im Stehen, Sitzen und in der Hocke zeigen die Ketten nach unten oder liegen auf dem Bein: dort aendert sich
-    /// nichts.</summary>
-    public static float Hoch = Wert("B2FEDERHOCH", 0f), HochBein = Wert("B2FEDERHOCHBEIN", 0.17f);
-
-    /// <summary>Hoehe (Sinus) der ungekippten Kette, ab der die Figur als liegend gilt (darunter haengt die Kette nach unten).</summary>
-    public static float Liegen = Wert("B2FEDERLIEGEN", -0.7f);
-
-    private static float NichtHoch(Skeleton3D sk, int c, int b, Vector3 achse, float alpha, float grenze)
-    {
-        var b1 = sk.FindBone(Name(c, 1));
-        var eltern = sk.GetBoneParent(b);
-        if (b1 < 0 || eltern < 0) { return alpha; }
-        // in Weltlage (die Figur kann als Ganzes gedreht liegen), ausserhalb des Baums in Skelett-Lage
-        var welt = sk.IsInsideTree() ? sk.GlobalTransform.Basis : Basis.Identity;
-        var rahmen = welt * sk.GetBoneGlobalPose(eltern).Basis * sk.GetBoneRest(b).Basis;
-        var weg = sk.GetBoneRest(b1).Origin;
-        float Hoehe(float a) => (rahmen * new Basis(new Quaternion(achse, -a)) * weg).Normalized().Y;
-        // nur, wenn die Kette ungekippt nicht nach unten haengt (Figur liegt); Stehen, Sitzen und Hocke bleiben wie vorher
-        if (Hoehe(0f) < Liegen || Hoehe(alpha) <= grenze) { return alpha; }
-        if (Hoehe(0f) > grenze) { return 0f; }
-        float lo = 0f, hi = alpha;
-        for (var i = 0; i < 8; i++)
-        {
-            var m = (lo + hi) * 0.5f;
-            if (Hoehe(m) > grenze) { hi = m; } else { lo = m; }
-        }
-        return lo;
     }
 
     private static float Quadrat(float x) => x * x;
