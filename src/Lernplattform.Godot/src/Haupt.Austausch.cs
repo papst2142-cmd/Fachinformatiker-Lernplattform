@@ -477,12 +477,19 @@ public partial class Haupt
             {
                 return;
             }
+            TonEnde();
             AustauschEnde("zurueck");
             GetTree().Quit();
         }
         else if (what == NotificationWMCloseRequest)
         {
+            TonEnde();
             AustauschEnde("fenster");
+        }
+        else if (what == NotificationApplicationPaused || what == NotificationApplicationResumed)
+        {
+            // Umstieg Godot (L3): Handy im Hintergrund = Ton aus, zurueck an derselben Stelle weiter (wie OnPause/OnResume der App)
+            TonHintergrund(what == NotificationApplicationPaused);
         }
         else if (what == NotificationApplicationFocusOut)
         {

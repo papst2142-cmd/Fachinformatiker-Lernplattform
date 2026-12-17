@@ -68,6 +68,8 @@ public partial class Haupt
         // Phase 3 T0: Zug, Schranken, Verkehr, Mitfahrt in festen Schritten, dann zeichnen die Teile (Haupt.Bewegt.cs)
         BewegtSchritt(dt);
         BusVorabTakt();
+        // Umstieg Godot (GU-02, Luecke L3): Ton und Musik nach dem Gehen (Haupt.Ton.cs)
+        TonTakt();
     }
 
     /// <summary>Alle Eingabe-Haken (aus Haupt.cs); true = verbraucht.</summary>

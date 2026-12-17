@@ -28,5 +28,7 @@
     <EmbeddedResource Include="..\..\inhalte_csharp\spiel\*.json" LogicalName="inhalte_csharp/spiel/%(Filename)%(Extension)" Visible="false" />
     <EmbeddedResource Include="..\..\inhalte_csharp\spiel\stadtbau\*.*" LogicalName="inhalte_csharp/spiel/stadtbau/%(Filename)%(Extension)" Visible="false" />
     <EmbeddedResource Include="..\..\inhalte_csharp\grafik\*.*" LogicalName="inhalte_csharp/grafik/%(Filename)%(Extension)" Visible="false" />
+    <!-- Umstieg Godot (GU-02, Luecke L3): dieselben Toene wie die App (CC0, toene.json), gelesen von TonGodot.Lesen -->
+    <EmbeddedResource Include="..\Lernplattform.App\Assets\Toene\*.*" LogicalName="toene/%(Filename)%(Extension)" Visible="false" />
   </ItemGroup>
 </Project>
