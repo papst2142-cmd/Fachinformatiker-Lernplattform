@@ -228,6 +228,8 @@ public sealed class FigurBau
             HautTon(k, sk, koerper);
             // A 1.66.0 Teil 15 (Nico-Fund Aermel steht ab): abstehende Aermel der Quelle zuerst an den Arm ziehen (FigurAermelWeitePruefung.Enger)
             FigurAermelWeitePruefung.Enger(sk, outfit, koerper, kleidung, Melde);
+            // A 1.66.0 Teil 16 (Nico 21:36 MEZ, Entwurf B): Hose des Hosenanzugs ab Mitte Oberschenkel fest enger (FigurHoseEnger)
+            FigurHoseEnger.Enger(sk, outfit, koerper, kleidung, Melde);
             // A 1.65.0 (P12-939 Punkt 3, Nico-Fund Huefte): Gesaess des Koerpers weich vom Becken zum Oberschenkel, Hosen an der Huefte
             // mit den Gewichten des Koerpers (Baustein 1a des Kleidungs-Anpassers, FigurGesaess)
             var gesaessQuelle = new Dictionary<MeshInstance3D, Mesh> { [koerper] = koerper.Mesh };

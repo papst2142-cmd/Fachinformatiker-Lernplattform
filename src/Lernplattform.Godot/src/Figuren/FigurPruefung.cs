@@ -199,6 +199,7 @@ public static class FigurPruefung
         // A 1.65.0 Teil 10 (Nico 16.12. 17:33 MEZ Anhalten aus dem Rennen, Fund Schuhe beim Sitzen/Hocken): Uebergaenge mit der echten Spielfigur
         sb.Append(",\n\"uebergang\":[\n").Append(Abschnitt("uebergang", () => FigurUebergangPruefung.Bericht(wurzel, rot))).Append(']');
         sb.Append(",\n\"liegen\":[\n").Append(Abschnitt("liegen", () => FigurLiegenPruefung.Bericht(wurzel, rot))).Append(']');
+        sb.Append(",\n\"handsitz\":[\n").Append(Abschnitt("handsitz", () => FigurHandSitzPruefung.Bericht(wurzel, rot))).Append(']');
         sb.Append(",\n\"schritt\":[\n").Append(Abschnitt("schritt", () => FigurSchrittPruefung.Bericht(rot))).Append(']');
         // A 1.64.0 (Weisung P12-918 Punkt 8): zwischen Hand und Buendchen kein Loch (kein Hintergrund, keine Hose), alle Kleidungen und
         // Bewegungen, Gegenprobe ohne Unterarm-Haut (Stand bis A 1.63.0)

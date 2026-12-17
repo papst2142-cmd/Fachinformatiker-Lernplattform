@@ -221,7 +221,7 @@ public sealed class Spielfigur
     private readonly Transform3D _skelZuModell;
     private readonly Haltung _h, _hA, _hB, _von;
     private readonly Transform3D[] _g;
-    private readonly int _ballL, _ballR, _obenL, _knieL, _fussL, _obenR, _knieR, _fussR, _kopfK, _armL, _armR;
+    private readonly int _ballL, _ballR, _obenL, _knieL, _fussL, _obenR, _knieR, _fussR, _kopfK, _armL, _armR, _handL, _handR, _ellL, _ellR;
 
     /// <summary>Teil 15: tiefster Punkt von Haut und Kleidung beim Liegen (Modell-Einheiten gegen die Bauchseite, ab der Sohlen-Mitte).</summary>
     private float? _liegeTief;
@@ -344,6 +344,10 @@ public sealed class Spielfigur
         _kopfK = _gl.Knochen("Head");
         _armL = _gl.Knochen("upperarm_l");
         _armR = _gl.Knochen("upperarm_r");
+        _handL = _gl.Knochen("hand_l");
+        _ellL = _gl.Knochen("lowerarm_l");
+        _ellR = _gl.Knochen("lowerarm_r");
+        _handR = _gl.Knochen("hand_r");
         _halsK = HalsWurzel(_m.Skelett, _kopfK);
         _gang = FigurGangDaten.Fuer(_m.Koerper, _gl, _skelZuModell);
         var fuss = FigurModell.Tabelle().Fuss[_m.Koerper];
@@ -1019,6 +1023,7 @@ public sealed class Spielfigur
             // die Figur beim ersten Bild auf die Hoehe der neuen Haltung, waehrend die Beine noch in der alten stehen (Schuhe im Boden)
             _hebungVon = _hebungZuletzt;
             _vonLiegen = _art == "liegen";
+            _handHeben = null;
             _bodenVon = Knoten.Transform.Origin.Y + (Knoten.Transform.Basis.Y.Length() * TiefsterPunkt(_h));
             _lageVon = _art != "" && (art is "Sitting_Idle_Loop" or "liegen" || _art is "Sitting_Idle_Loop" or "liegen") ? Knoten.Transform : null;
             _wechsel = _art == "" ? 1f : 0f;
@@ -1082,6 +1087,7 @@ public sealed class Spielfigur
             _zeit = (_zeit + (dt * tempo)) % a.Length;
             _gl.Abtasten(a, _zeit, _hB);
             hebung = FigurFusshoehe.Bei(FigurModell.Tabelle().Fuss[_m.Koerper][art], _zeit);
+            if (art == "Sitting_Idle_Loop") { HaendeUeberKleidung(_hB); }
             if (art == "Idle_Loop")
             {
                 // P12-882 F1 = a: entspannt stehen; die Sohle bleibt auf der Hoehe der Ruhehaltung (die geraden Beine heben das Becken)
@@ -1501,6 +1507,85 @@ public sealed class Spielfigur
             Drehen(oben, new Quaternion(achse, winkel));
             Drehen(knie, new Quaternion(achse, -2f * winkel));
             Drehen(fuss, new Quaternion(achse, winkel));
+        }
+    }
+
+    /// <summary>Hebung (Skelettraum) je Hand beim Sitzen, gemessen beim ersten Bild jedes Sitzens (null = noch nicht gemessen).</summary>
+    private (float L, float R)? _handHeben;
+
+    /// <summary>Meter (Spielgroesse) je Einheit des Skelettraums.</summary>
+    private float MeterJeSkelett => _skelZuModell.Basis.Y.Length() * _m.Skala;
+
+    /// <summary>Zuletzt gemessene Tiefe der Haende in der Kleidung (Skelettraum, vor dem Heben), fuer die Pruefung.</summary>
+    public FigurHandSitz.Tiefe? HandTiefe { get; private set; }
+
+    /// <summary>
+    /// A 1.68.0 (Nico 17.12.2026 21:21 MEZ, Haende in der Hose beim Sitzen, FigurHandSitz): die Sitz-Bewegung legt die Haende auf die
+    /// nackten Oberschenkel. Beim ersten Bild des Sitzens misst die Figur mit ihrer sichtbaren Kleidung, wie tief jede Hand im Stoff
+    /// steckt, und hebt sie danach um Tiefe + Spalt: Unterarm um den Ellbogen so gedreht, dass das Handgelenk steigt (der Unterarm liegt
+    /// beim Sitzen fast waagrecht; um die Schulter gedreht schwang die Hand bei haengendem Oberarm nur nach vorn, 6 statt 42 mm hoeher).
+    /// </summary>
+    private void HaendeUeberKleidung(Haltung h)
+    {
+        if (FigurHandSitz.AusFuerPruefung.Value) { return; }
+        var diag = System.Environment.GetEnvironmentVariable("B2HANDDIAG") == "1";
+        var schluessel = _m.Koerper + "|" + string.Join(",", _m.Kleidung.Where(k => k.Visible).Select(k => k.Name.ToString()).Order(StringComparer.Ordinal));
+        if (_handHeben is null && HandHebenVorrat.TryGetValue(schluessel, out var gemerkt)) { _handHeben = gemerkt; }
+        if (_handHeben is null)
+        {
+            // Winkel je Hand schrittweise: messen, um die Tiefe + Spalt heben, nachmessen (die Hand wandert beim Heben etwas den
+            // Oberschenkel entlang), hoechstens 4 Runden
+            var (wl, wr) = (0f, 0f);
+            _hT ??= _gl.Neu();
+            for (var runde = 0; runde < 4; runde++)
+            {
+                _hT.Von(h);
+                Heben(_hT, wl, wr);
+                _gl.Global(_hT, _g);
+                var t = FigurHandSitz.Messen(_m.Skelett, _m.Haut, _m.Kleidung, i => _g[i], Vector3.Zero);
+                if (runde == 0) { HandTiefe = t; }
+                var (ml, mr) = (t.L * MeterJeSkelett, t.R * MeterJeSkelett);
+                if (diag) { GD.Print(string.Create(System.Globalization.CultureInfo.InvariantCulture, $"HANDSITZ runde {runde} tiefe {ml * 1000:0.0}/{mr * 1000:0.0} mm winkel {Mathf.RadToDeg(wl):0.0}/{Mathf.RadToDeg(wr):0.0} ({t.WoL}; {t.WoR})")); }
+                if (ml <= 0f && mr <= 0f) { break; }
+                if (ml > 0f) { wl += WinkelFuer(_hT, _ellL, _handL, ml + FigurHandSitz.Spalt); }
+                if (mr > 0f) { wr += WinkelFuer(_hT, _ellR, _handR, mr + FigurHandSitz.Spalt); }
+            }
+            _handHeben = (wl, wr);
+            HandHebenVorrat[schluessel] = (wl, wr);
+        }
+        var (l, r) = _handHeben.Value;
+        var zusatz = FigurHandSitz.ZusatzFuerPruefung.Value;
+        Heben(h, l + (zusatz != 0f ? WinkelFuer(h, _ellL, _handL, zusatz) : 0f), r + (zusatz != 0f ? WinkelFuer(h, _ellR, _handR, zusatz) : 0f));
+    }
+
+    private Haltung? _hT;
+
+    /// <summary>Gemessene Winkel je Koerper und sichtbarer Kleidung (die Messung kostet einige Millisekunden; Leute mit gleicher Kleidung teilen sie).</summary>
+    private static readonly System.Collections.Concurrent.ConcurrentDictionary<string, (float L, float R)> HandHebenVorrat = new(StringComparer.Ordinal);
+
+    /// <summary>Winkel (Bogenmass) um den Ellbogen, der das Handgelenk um <paramref name="meter"/> hebt (Bogen, Unterarm-Laenge).</summary>
+    private float WinkelFuer(Haltung h, int ell, int hand, float meter)
+    {
+        _gl.Global(h, _g);
+        var len = (_g[hand].Origin - _g[ell].Origin).Length() * MeterJeSkelett;
+        var w = Math.Clamp(meter / Math.Max(0.05f, len), -1f, 1f);
+        var max = Mathf.DegToRad(25f);
+        return Math.Clamp(w, -max, max);
+    }
+
+    /// <summary>Beide Unterarme um den Ellbogen in der senkrechten Ebene durch den Unterarm um die Winkel nach oben drehen.</summary>
+    private void Heben(Haltung h, float wl, float wr)
+    {
+        var oben = (_skelZuModell.Basis.Inverse() * Vector3.Up).Normalized();
+        foreach (var (ell, hand, w) in new[] { (_ellL, _handL, wl), (_ellR, _handR, wr) })
+        {
+            if (Math.Abs(w) < 1e-6f) { continue; }
+            _gl.Global(h, _g);
+            var arm = _g[hand].Origin - _g[ell].Origin;
+            var achse = arm.Cross(oben);
+            if (achse.LengthSquared() < 1e-12f) { continue; }
+            // positive Drehung um arm x oben hebt die Hand (Rechte-Hand-Regel: arm dreht zu oben)
+            Drehen(h, ell, new Quaternion(achse.Normalized(), w));
         }
     }
 
