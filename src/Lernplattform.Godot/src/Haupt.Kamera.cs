@@ -57,6 +57,8 @@ public partial class Haupt
             Ichwackeln.Uebernehmen(werte);
             Blickfeldbedienung.Uebernehmen(werte);
             Empfindlichkeit.AlleUebernehmen(werte);
+            // Luecke L4: eigene Anordnung, ausgeblendete Knoepfe und Raster aus den Optionen „Knöpfe anordnen“ (wie App.axaml.cs)
+            KnopfAnordnung.Uebernehmen(werte);
         }
         catch (Exception f) when (f is IOException or UnauthorizedAccessException or System.Text.Json.JsonException)
         {

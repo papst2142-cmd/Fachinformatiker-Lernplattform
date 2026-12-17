@@ -439,7 +439,9 @@ public partial class Haupt
             var ng = _hudName!.GetCombinedMinimumSize();
             nameGroesse = (ng.X / m, ng.Y / m);
         }
-        var lage = hud.Lage(breite, hoehe, kopfUnten, nameGroesse);
+        // Luecke L4: eigene Anordnung der Knoepfe aus den Optionen (null = Standard), dieselbe fuer Handlung, Haltungen und Sticks
+        _hudEigene = hud.Eigene(new Sticks.Bereich(breite, hoehe, kopfUnten, 0), HudSicher(m));
+        var lage = hud.Lage(breite, hoehe, kopfUnten, nameGroesse, _hudEigene);
         _hudHandlung!.Visible = knoepfeAn && hud.Daumen && haupt is not null && lage.Handlung is not null;
         if (_hudHandlung.Visible && haupt is { } h && lage.Handlung is { } lh)
         {
@@ -716,12 +718,35 @@ public partial class Haupt
         }
     }
 
+    /// <summary>Luecke L4: wirksame eigene Anordnung der Knoepfe in diesem Bild (null = Standard).</summary>
+    private Dictionary<KnopfAnordnung.Knopf, KnopfAnordnung.Platz>? _hudEigene;
+
+    /// <summary>
+    /// Luecke L4: sicherer Rand des Geraets (Kerbe, Systemleisten) in Punkten der Spielflaeche, wie <c>SpielSeite.SicherRand</c> der App;
+    /// am PC und ohne Angabe 0.
+    /// </summary>
+    private (double L, double O, double R, double U) HudSicher(float m)
+    {
+        if (_hud is not { Daumen: true } || m <= 0)
+        {
+            return default;
+        }
+        var fenster = DisplayServer.WindowGetSize();
+        var sicher = DisplayServer.GetDisplaySafeArea();
+        if (sicher.Size.X <= 0 || sicher.Size.Y <= 0 || fenster.X <= 0 || fenster.Y <= 0)
+        {
+            return default;
+        }
+        return (Math.Max(0, sicher.Position.X) / m, Math.Max(0, sicher.Position.Y) / m,
+            Math.Max(0, fenster.X - sicher.End.X) / m, Math.Max(0, fenster.Y - sicher.End.Y) / m);
+    }
+
     /// <summary>Haltungs-Knoepfe, Tastenschilder und Sticks legen (wie DaumenSetzen und SticksZeichnen der App).</summary>
     private void HudHaltungenLegen(StadtSpiel spiel, double breite, double hoehe, double oben, double unten, float m, bool knoepfeAn)
     {
         var hud = _hud!;
         HudHaltungTakt(spiel);
-        var bilder = knoepfeAn ? hud.Haltungen(spiel, breite, hoehe, oben) : [];
+        var bilder = knoepfeAn ? hud.Haltungen(spiel, breite, hoehe, oben, _hudEigene) : [];
         foreach (var (art, rund) in _hudHaltungen)
         {
             var bild = bilder.FirstOrDefault(x => x.Art == art);
@@ -754,7 +779,7 @@ public partial class Haupt
         }
         // Sticks: Bereich an P2-B, feste Sticks in Ruhe oder laufende unter dem Daumen
         var grund = new Sticks.Bereich(breite, hoehe, oben, unten);
-        var bereich = hud.StickBereich(grund, bilder.Count > 0, _hudIch is { Visible: true }, _hudHandy is { Visible: true });
+        var bereich = hud.StickBereich(grund, bilder.Count > 0, _hudIch is { Visible: true }, _hudHandy is { Visible: true }, _hudEigene);
         KameraStickBereichSetzen(bereich);
         _hudStickBereich = (bereich, m);
     }
