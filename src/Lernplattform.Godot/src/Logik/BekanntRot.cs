@@ -19,9 +19,10 @@ public static class BekanntRot
 
     /// <summary>
     /// Ab dieser Version muss die Liste leer sein. A 1.65.0 (Weisung P12-958, Nico 16.12.2026 22:30 MEZ: Kleidung kommt jetzt in
-    /// A 1.66.0): Frist von 1.65.0 auf 1.66.0, sonst nichts an der Liste.
+    /// A 1.66.0): Frist von 1.65.0 auf 1.66.0, sonst nichts an der Liste. Weisung GU-11 (GU-05 Frage = a, Nico verschiebt die
+    /// Kleidung auf A 1.68.0): Frist auf 1.68.0; die Liste waechst nie, kein Eintrag dazu.
     /// </summary>
-    public const string Bis = "1.66.0";
+    public const string Bis = "1.68.0";
 
     private static readonly Regex Zahl = new(@"(?<![A-Za-z_\d.])\d+(?:\.\d+)?", RegexOptions.CultureInvariant);
 
