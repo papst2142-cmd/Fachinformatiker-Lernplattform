@@ -296,7 +296,8 @@ public partial class Ansicht : IDreiBild
                     Rand(c, p, Dunkel, 1.5f);
                 }
             }
-            Schild(c, text, new Vector2(16, hoehe - 32), _drei.Passt == false ? new Color(0x7F / 255f, 0x1D / 255f, 0x1D / 255f, 0.9f) : new Color(Dunkel, 0.8f));
+            // Schild rechts neben der linken Leiste und ueber der Kamera-Leiste (sonst lag es unter den Leisten, Bildpruefung WG-10)
+            Schild(c, text, SchildStelle(hoehe), _drei.Passt == false ? new Color(0x7F / 255f, 0x1D / 255f, 0x1D / 255f, 0.9f) : new Color(Dunkel, 0.8f));
         }
         if (_drei.MehrRahmen is { } r)
         {
@@ -372,5 +373,13 @@ public partial class Ansicht : IDreiBild
         public Action<Control>? Zeichner { get; set; }
 
         public override void _Draw() => Zeichner?.Invoke(this);
+    }
+
+    /// <summary>Ort des Schildes zum Schatten: frei von linker Leiste und Kamera-Leiste.</summary>
+    private Vector2 SchildStelle(float hoehe)
+    {
+        var x = (_links is { Visible: true } ? _links.Size.X : 0) + 16;
+        var unten = _kameraLeiste is { Visible: true } ? _kameraLeiste.Size.Y + 8 : 0;
+        return new Vector2(x, hoehe - 32 - unten);
     }
 }
