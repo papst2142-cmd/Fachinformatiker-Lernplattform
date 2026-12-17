@@ -26,6 +26,9 @@ public sealed class SpielHud
     /// <summary>Groesse des X „Spiel verlassen“ oben rechts (Punkte) und sein Abstand links, wie die App.</summary>
     public const double XGroesse = 40;
 
+    /// <summary>Schrift des Tastenschilds unter den Haltungs-Knoepfen am PC: fest 12 Punkte wie die App (waechst nicht mit der Schriftstufe).</summary>
+    public const double TastenSchildSchrift = 12;
+
     public const double XAbstand = 8;
 
     /// <summary>Rand der Seite (Punkte) fuer Kopfzeile und X, wie <c>SpielSeite.Rand</c>.</summary>

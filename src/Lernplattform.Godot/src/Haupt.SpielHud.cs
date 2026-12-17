@@ -222,6 +222,9 @@ public partial class Haupt
             _hudHaltungen[art] = rund;
             _hudWurzel.AddChild(rund);
             var tasteText = HudLabel("", "Klein", fett: true);
+            // wie die App (SpielSeite.Daumen.cs: TextBlock FontSize = 12, ohne Schriftstufe): das Tastenschild waechst nicht mit der
+            // Schrift; bei "riesig" ueberdeckte "Leertaste" sonst das Schild "C" und ragte aus dem Bild (Umstieg Godot GU-02, L6)
+            tasteText.AddThemeFontSizeOverride("font_size", TastenSchildPunkte());
             var schild = HudKarte(tasteText, 6, 1, 5, rand: true);
             ((StyleBoxFlat)schild.GetThemeStylebox("panel")).BorderColor = HudFarbe("text");
             schild.MouseFilter = Control.MouseFilterEnum.Ignore;
@@ -965,6 +968,9 @@ public partial class Haupt
     private bool HudUebersichtMoeglich() => _spielTafel is { HatFigur: true };
 
     // ---------- Bausteine ----------
+
+    /// <summary>Feste Schrift des Tastenschilds (12 Punkte wie die App, nur mit dem Massstab der Tafel, ohne Schriftstufe).</summary>
+    private int TastenSchildPunkte() => Math.Max(1, (int)MathF.Round((float)SpielHud.TastenSchildSchrift * TafelMassstab));
 
     private Label HudLabel(string text, string groesse, bool fett = false, string farbe = "text")
     {
