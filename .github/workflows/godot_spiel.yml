@@ -238,6 +238,12 @@ jobs:
           cd src/Lernplattform.Godot
           timeout 1800 "$GODOT" --headless --import 2>&1 | grep -E "ERROR|SHADER" | grep -v "EditorSettings not" || true
           dotnet build -c Debug 2>&1 | grep -E " error |Build succeeded" | sort -u
+      # S 0.82.0 (Weisung P12-959, Werkzeug in Godot W1): die Ansicht des Stadtbau-Werkzeugs (Export wie im Paket) zeigt die
+      #   aktive Fassung bildpunktgleich zum Spiel (--nur-stadt); Tor: 0 Bildpunkte verschieden, Gegenprobe in jedem Bild erkannt
+      - name: Werkzeug-Ansicht gleich Spiel (S 0.82.0, Tor)
+        run: |
+          set -euo pipefail
+          xvfb-run -a -s "-screen 0 1400x900x24" bash werkzeuge/godot/werkzeug_vergleich.sh "$GODOT" ausgabe/werkzeug_vergleich
       - name: Gegenprobe (zwei gleiche Laeufe bildgleich, ohne Autos und Festgestalten abweichend)
         run: |
           set -euo pipefail
@@ -334,6 +340,8 @@ jobs:
             ausgabe/bilderprobe/vergleich/
             ausgabe/bilderprobe/vorversion.txt
             ausgabe/bilderprobe/gegenprobe/*/godot.log
+            ausgabe/werkzeug_vergleich/ergebnis/
+            ausgabe/werkzeug_vergleich/*/godot.log
 
   windows:
     name: godot (Windows, kopflos aus dem Paket-Ordner)

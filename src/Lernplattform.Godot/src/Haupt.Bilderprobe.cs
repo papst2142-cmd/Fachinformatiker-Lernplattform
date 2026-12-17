@@ -123,6 +123,10 @@ public partial class Haupt
     /// <summary>Gegenprobe der Bilderprobe: Autos und Festgestalten nicht zeichnen.</summary>
     private static bool BilderprobeGegenprobe => BilderprobeAn && AlleArgs().Contains("--bilderprobe-gegenprobe");
 
+    /// <summary>S 0.82.0 (Weisung P12-959, WG-01 Frage 2a): nur die Stadt zeigen (ohne Figur, Bewegtes, Leute und Durchsicht),
+    /// fuer den Bildvergleich mit dem Godot-Werkzeug (StadtBild.NurStadt). Ohne den Schalter unveraendert.</summary>
+    private static bool BilderprobeNurStadt => BilderprobeAn && AlleArgs().Contains("--nur-stadt");
+
     /// <summary>Ohne Bedienelemente und Tafel zeichnen (nur die Stadt).</summary>
     private bool BilderprobeOhneTafel => _bpBild >= 0;
 
@@ -141,6 +145,10 @@ public partial class Haupt
         foreach (var ebene in GetChildren().OfType<CanvasLayer>())
         {
             ebene.Visible = false;
+        }
+        if (BilderprobeNurStadt)
+        {
+            NurStadtZeigen();
         }
         if (_bpBild < BpVorlauf)
         {
@@ -190,7 +198,7 @@ public partial class Haupt
         }
         var datei = Path.Combine(_bpOrdner, e[0] + ".png");
         GetViewport().GetTexture().GetImage().SavePng(datei);
-        GD.Print(string.Create(CultureInfo.InvariantCulture, $"BILDERPROBE {e[0]} ziel {x:F2} {z:F2} abst {k.Abstand:F2} neig {k.Neigung:F1} dreh {k.Drehung:F0} uhr {Tageslicht.FesteUhr} kacheln {string.Join(",", _geladen.Order())}"));
+        GD.Print(string.Create(CultureInfo.InvariantCulture, $"BILDERPROBE {e[0]} ziel {x:F2} {z:F2} abst {k.Abstand:F2} neig {k.Neigung:F1} dreh {k.Drehung:F0} uhr {Tageslicht.FesteUhr} kacheln {string.Join(",", _geladen.Order())} zeit {_zeit:R} kamera {_kamera.GlobalTransform} fov {_kamera.Fov:R} nah {_kamera.Near:R} proj {_kamera.Projection} frustum {_kamera.Size:R}/{_kamera.FrustumOffset} licht {string.Join(";", (_lichtSpiel ?? _d!.LichtUm(_minute)).Select(v => v.ToString("R", CultureInfo.InvariantCulture)))}"));
         _bpNr++;
         _bpWarte = 0;
         _bpZugGerufen = false;

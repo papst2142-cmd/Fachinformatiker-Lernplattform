@@ -36,8 +36,8 @@ public partial class StadtBild
         _d = d;
         var farbe = GD.Load<TextureLayered>("res://daten/texturen_farbe.png");
         var normal = GD.Load<TextureLayered>("res://daten/texturen_normal.png");
-        var stadtShader = GD.Load<Shader>("res://daten/stadt.gdshader");
-        var instanzShader = GD.Load<Shader>("res://daten/instanz.gdshader");
+        var stadtShader = MitJahreszeit(GD.Load<Shader>("res://daten/stadt.gdshader"));
+        var instanzShader = MitJahreszeit(GD.Load<Shader>("res://daten/instanz.gdshader"));
         _stadtShader = stadtShader;
         _instanzShader = instanzShader;
         TeileLaden(stadtShader, instanzShader);
@@ -166,6 +166,8 @@ public partial class StadtBild
         var fernMaterial = Material(stadtShader);
         _bodenMaterialien.Add(fernMaterial);
         FernVorbereiten(fernMaterial);
+        // S 0.82.0 (P12-959): Koerper der Stadt merken (Bildvergleich Werkzeug = Spiel, StadtBild.NurStadt; das Bild bleibt gleich)
+        StadtKoerperMerken();
         // Phase 3 T0: Material fuer alles Bewegte (im Spiel Haupt.Bewegt.cs)
         MaterialFuerBewegtes((s, t) => Material(s, t));
         GrafikAnwenden();
