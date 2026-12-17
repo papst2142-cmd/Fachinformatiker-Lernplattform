@@ -1,0 +1,37 @@
+; S 0.82.0 (Weisung P12-959, Plan P456-03 Stufe W1): das Stadtbau-Werkzeug in Godot (Test), Ansicht und Speichern.
+; Darstellung und Grafik-Einstellungen wie das Spiel (src/Lernplattform.Godot/project.godot), damit das Bild gleich ist.
+config_version=5
+
+[application]
+
+config/name="Fachinformatiker Stadtbau Ansicht"
+config/description="Das Stadtbau-Werkzeug in Godot (Test): Stadt in 3D ansehen und das Projekt speichern"
+run/main_scene="res://Ansicht.tscn"
+config/features=PackedStringArray("4.6", "C#", "Mobile")
+config/project_settings_override="user://renderer.cfg"
+boot_splash/bg_color=Color(0.0706, 0.0353, 0.1412, 1)
+boot_splash/show_image=false
+
+[display]
+
+window/size/viewport_width=1280
+window/size/viewport_height=720
+window/stretch/mode="disabled"
+
+[dotnet]
+
+project/assembly_name="Stadtbau.Godot"
+
+[input_devices]
+
+pointing/emulate_touch_from_mouse=false
+
+[rendering]
+
+renderer/rendering_method="mobile"
+renderer/rendering_method.mobile="mobile"
+; Vulkan auch unter Windows (Godot nimmt sonst Direct3D 12), wie das Spiel
+rendering_device/driver.windows="vulkan"
+textures/vram_compression/import_etc2_astc=true
+textures/default_filters/anisotropic_filtering_level=2
+anti_aliasing/quality/msaa_3d=0

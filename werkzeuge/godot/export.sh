@@ -8,12 +8,19 @@
 #   export.sh osx-arm64|osx-x64 <zielordner> -> <zielordner>/Spiel.app (Welle 2, GP-58): Godot liefert fuer macOS nur eine
 #     Vorlage fuer beide Prozessoren (universal); auf einem Mac wird das Programm danach auf den Prozessor des Pakets
 #     verkleinert (lipo -thin), der .NET-Teil des anderen Prozessors entfernt und das Buendel neu (ad hoc) signiert.
+#   S 0.82.0 (Weisung P12-959): dritter Wert "werkzeug" exportiert statt des Spiels die 3D-Ansicht des Stadtbau-Werkzeugs
+#     (src/Stadtbau.Godot): <zielordner>/Ansicht.exe bzw. Ansicht und data_Stadtbau.Godot_<system>_x86_64/ (nur windows, linux).
 # Holt Godot 4.6.3 (.NET) und die Vorlagen selbst (Pruefsummen fest in holen.sh bzw. hier), wenn GODOT nicht gesetzt ist.
 # Die Android-Spender-APK wird mit einem Wegwerf-Schluessel signiert: einbauen.sh nimmt nur assets/ und lib/ heraus und
 # signiert die fertige Lernplattform-APK mit dem Schluessel der Lernplattform (Release-Schluessel oder Testschluessel).
 set -euo pipefail
 WAS=$1; mkdir -p "$2"; ZIEL=$(cd "$2" && pwd)   # macOS kennt realpath -m nicht
 WURZEL=$(cd "$(dirname "$0")/../.." && pwd)
+PROJEKT=Lernplattform.Godot; NAME=Spiel
+if [ "${3:-}" = "werkzeug" ]; then
+  PROJEKT=Stadtbau.Godot; NAME=Ansicht
+  case "$1" in windows|linux) ;; *) echo "FEHLER: die Ansicht des Werkzeugs gibt es nur fuer windows und linux"; exit 1 ;; esac
+elif [ -n "${3:-}" ]; then echo "FEHLER: unbekannt ${3} (nur werkzeug)"; exit 1; fi
 V=4.6.3
 U="https://github.com/godotengine/godot/releases/download/${V}-stable"
 VORLAGEN="Godot_v${V}-stable_mono_export_templates.tpz"
@@ -85,8 +92,8 @@ fi
 echo "Godot: $GODOT; Vorlagen: $(ls "$VORLAGEN_ORT" | tr '\n' ' ')"
 
 s=$SECONDS
-dotnet run --project "$WURZEL/werkzeuge/godot/erzeuger" -c Release -- "$WURZEL" "$WURZEL/src/Lernplattform.Godot/daten"
-cd "$WURZEL/src/Lernplattform.Godot"
+dotnet run --project "$WURZEL/werkzeuge/godot/erzeuger" -c Release -- "$WURZEL" "$WURZEL/src/$PROJEKT/daten"
+cd "$WURZEL/src/$PROJEKT"
 grenze 1800 "$GODOT" --headless --import 2>&1 | grep -E "ERROR|SHADER" | grep -v "EditorSettings not" || true
 dotnet build -c Debug 2>&1 | grep -E " error |Build succeeded" | sort -u
 echo "Erzeuger und Import: $((SECONDS - s)) s"
@@ -97,13 +104,13 @@ case "$WAS" in
     # Lauf 48172415648: der Export war fertig (Dateien vollstaendig), aber Godot beendete sich unter Windows nicht und lief
     # bis zur Zeitgrenze (1800 s; erster Lauf 17 s). Darum: im Hintergrund starten, auf "[ DONE ] savepack" und eine
     # 10 s lang unveraenderte Spiel.exe warten, dann Godot beenden; hoechstens 900 s.
-    log="$LAGER/export_windows.log"; rm -f "$log"
-    "$GODOT" --headless --export-release "Windows" "$(nativ "$ZIEL/Spiel.exe")" > "$log" 2>&1 &
+    log="$LAGER/export_windows_$NAME.log"; rm -f "$log"
+    "$GODOT" --headless --export-release "Windows" "$(nativ "$ZIEL/$NAME.exe")" > "$log" 2>&1 &
     pid=$!; groesse=-1; still=0
     for ((t = 0; t < 900; t += 5)); do
       kill -0 "$pid" 2>/dev/null || break
-      if grep -a "DONE" "$log" | grep -aq "savepack" && [ -f "$ZIEL/Spiel.exe" ]; then
-        g=$(stat -c %s "$ZIEL/Spiel.exe")
+      if grep -a "DONE" "$log" | grep -aq "savepack" && [ -f "$ZIEL/$NAME.exe" ]; then
+        g=$(stat -c %s "$ZIEL/$NAME.exe")
         if [ "$g" = "$groesse" ]; then still=$((still + 5)); else still=0; groesse=$g; fi
         if [ "$still" -ge 10 ]; then
           echo "Godot-Export fertig nach $t s, Godot endet nicht von selbst: beenden"
@@ -119,8 +126,8 @@ case "$WAS" in
     wait "$pid" 2>/dev/null || true
     grep -a "DONE" "$log" | grep -aq "savepack" || { echo "FEHLER: Godot-Export ohne savepack DONE"; tail -40 "$log"; exit 1; }
     grep -aE "ERROR|WARNING" "$log" | grep -av "include_filter\|exclude_filter\|EditorSettings not" || true
-    test -f "$ZIEL/Spiel.exe" || { echo "FEHLER: Spiel.exe fehlt"; tail -40 "$log"; exit 1; }
-    test -f "$ZIEL/data_Lernplattform.Godot_windows_x86_64/Lernplattform.Godot.dll" || { echo "FEHLER: .NET-Teil des Spiels fehlt"; exit 1; }
+    test -f "$ZIEL/$NAME.exe" || { echo "FEHLER: $NAME.exe fehlt"; tail -40 "$log"; exit 1; }
+    test -f "$ZIEL/data_${PROJEKT}_windows_x86_64/$PROJEKT.dll" || { echo "FEHLER: .NET-Teil von $NAME fehlt"; exit 1; }
     ;;
   android)
     schl=$(mktemp -d)
@@ -138,10 +145,10 @@ case "$WAS" in
     rm -rf "$schl"
     ;;
   linux)
-    grenze 1800 "$GODOT" --headless --export-release "Linux" "$ZIEL/Spiel" > "$LAGER/export_linux.log" 2>&1 || true
-    grep -aE "ERROR|WARNING" "$LAGER/export_linux.log" | grep -av "include_filter\|exclude_filter\|EditorSettings not" || true
-    test -x "$ZIEL/Spiel" || { echo "FEHLER: Spiel fehlt oder ist nicht ausfuehrbar"; tail -40 "$LAGER/export_linux.log"; exit 1; }
-    test -f "$ZIEL/data_Lernplattform.Godot_linuxbsd_x86_64/Lernplattform.Godot.dll" || { echo "FEHLER: .NET-Teil des Spiels fehlt"; exit 1; }
+    grenze 1800 "$GODOT" --headless --export-release "Linux" "$ZIEL/$NAME" > "$LAGER/export_linux_$NAME.log" 2>&1 || true
+    grep -aE "ERROR|WARNING" "$LAGER/export_linux_$NAME.log" | grep -av "include_filter\|exclude_filter\|EditorSettings not" || true
+    test -x "$ZIEL/$NAME" || { echo "FEHLER: $NAME fehlt oder ist nicht ausfuehrbar"; tail -40 "$LAGER/export_linux_$NAME.log"; exit 1; }
+    test -f "$ZIEL/data_${PROJEKT}_linuxbsd_x86_64/$PROJEKT.dll" || { echo "FEHLER: .NET-Teil von $NAME fehlt"; exit 1; }
     ;;
   osx-arm64|osx-x64)
     rm -rf "$ZIEL/Spiel.app"

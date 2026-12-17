@@ -162,9 +162,12 @@ def zuordnung_deps(ordner, rid, datei=None):
 # Phase 1 Godot (Plan GP-14 Schritt 7): der Godot-Teil liegt im Paket unter spiel/ (Windows) bzw. in den Assets der APK
 # (.godot/mono/publish/<abi>/). Seine .NET-Pakete ordnet die deps.json des Godot-Teils zu, eigene Baugruppen sind "eigen",
 # das Godot-Programm (Spiel.exe, Projektdaten) der Bestandteil "Godot Engine" aus bestandteile.json.
-SPIEL_DESKTOP = re.compile(r"(^|/)spiel/")
+# S 0.82.0 (Weisung P12-959): ebenso die 3D-Ansicht des Werkzeugs in Godot unter ansicht/ (deps.json Stadtbau.Godot).
+SPIEL_DESKTOP = re.compile(r"(^|/)(spiel|ansicht)/")
 GODOT_DEPS = "Lernplattform.Godot.deps.json"
-GODOT_EIGEN = re.compile(r"^Lernplattform\.(Godot|Core|Engine|Grundlagen)\.(dll|pdb)$|^Lernplattform\.Godot\.(deps|runtimeconfig)\.json$")
+GODOT_DEPS_WERKZEUG = "Stadtbau.Godot.deps.json"
+GODOT_EIGEN = re.compile(r"^Lernplattform\.(Godot|Core|Engine|Grundlagen)\.(dll|pdb)$|^Lernplattform\.Godot\.(deps|runtimeconfig)\.json$"
+                         r"|^Stadtbau\.(Godot|Core)\.(dll|pdb)$|^Stadtbau\.Godot\.(deps|runtimeconfig)\.json$")
 
 
 GODOT_PROJEKT = os.path.join(HIER, "..", "..", "src", "Lernplattform.Godot")
@@ -194,8 +197,9 @@ def zuordnung_godot_apk(z):
 def zuordnung_godot(ordner, rid):
     """Karte des Godot-Teils (leer, wenn das Paket keinen hat)."""
     for wurzel, _, dateien in os.walk(ordner):
-        if GODOT_DEPS in dateien:
-            return zuordnung_deps(ordner, rid, os.path.join(wurzel, GODOT_DEPS))
+        for deps in (GODOT_DEPS, GODOT_DEPS_WERKZEUG):
+            if deps in dateien:
+                return zuordnung_deps(ordner, rid, os.path.join(wurzel, deps))
     return {}
 
 

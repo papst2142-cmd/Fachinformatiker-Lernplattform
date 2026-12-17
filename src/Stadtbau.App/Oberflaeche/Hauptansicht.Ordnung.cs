@@ -110,6 +110,8 @@ public sealed partial class Hauptansicht
         // S 0.25.1 (Sammelliste 252): nur am PC ab zwei Bildschirmen (beim Oeffnen des Menues neu bestimmt)
         BildschirmEintrag = Eintrag(_einstellungenMenue, Texte.MenueEinstellungen, Texte.VollbildBildschirm, () => _ = BildschirmWaehlenAsync());
         BildschirmEintrag.IsVisible = WerkzeugVollbild.WahlZeigen;
+        // S 0.82.0 (Weisung P12-959, Nico 2a): Wahl "Ansicht: bisher / Godot (Test)", nur wo das Godot-Werkzeug im Paket liegt
+        AnsichtEintragBauen(Eintrag(_einstellungenMenue, Texte.MenueEinstellungen, Texte.AnsichtWahl, AnsichtUmschalten));
         var update = Eintrag(_einstellungenMenue, Texte.MenueEinstellungen, Texte.UpdateSuchen, () => _ = Aktualisierung.VonHandAsync(_ordner.Fehler));
         // nur wo es ein Update gibt (PC aus der Installation, Tablet, Start-Test), wie der Knopf auf der Startseite
         update.IsVisible = Aktualisierung.Pruefen is not null;
@@ -307,7 +309,15 @@ public sealed partial class Hauptansicht
         }
         else if (name == Texte.Ansicht3D)
         {
-            DreiZeigen();
+            // S 0.82.0 (P12-959): mit "Ansicht: Godot (Test)" oeffnet die 3D-Ansicht das Godot-Werkzeug (Hauptansicht.GodotAnsicht.cs)
+            if (_projekt is not null && GodotAnsicht.StattBisher(_ordner))
+            {
+                _ = GodotAnsichtAsync();
+            }
+            else
+            {
+                DreiZeigen();
+            }
         }
         else if (name == Texte.Spielgeschichte)
         {
