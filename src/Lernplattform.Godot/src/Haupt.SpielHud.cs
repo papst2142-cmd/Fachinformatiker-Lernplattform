@@ -332,8 +332,13 @@ public partial class Haupt
         {
             HudKopfSetzen(hud.Kopf(spiel, (bilder, 0, aufrufe), HudGrafik()));
         }
-        // Hinweis (neuer Text: Bildschirmleser liest vor, wie die App; Godot hat dafuer DisplayServer.TtsSpeak, nur wenn an)
-        hud.HinweisTakt(spiel, jetzt);
+        // Hinweis (neuer Text: Bildschirmleser liest vor, wie die App)
+        // Umstieg Godot (GU-02, L5, Sammelliste 550): wie die App jeder neue Text ganz (nicht beim Einrichten, dort kein Hinweis oben)
+        if (hud.HinweisTakt(spiel, jetzt) && !spiel.Einrichten)
+        {
+            HudVorlesen(hud.HinweisText);
+        }
+        VorlesenTakt(spiel);
         // Handlung: gehalten -> Auswahl
         hud.HaltenTakt(spiel, jetzt);
         var bild = GetViewport().GetVisibleRect().Size;
@@ -673,10 +678,10 @@ public partial class Haupt
     }
 
     /// <summary>
-    /// Haltung ueber den Kern (Taste oder Knopf). Die Ansage des Hinweises (App: Ansage.Sagen fuer den Bildschirmleser) kommt mit dem
-    /// Vorlesen (Sammelliste 550, GP-60 Frage 3a).
+    /// Haltung ueber den Kern (Taste oder Knopf); der Hinweis (gelungen oder warum nicht) geht wie in der App an den Bildschirmleser
+    /// (Umstieg Godot GU-02 L5, Sammelliste 550).
     /// </summary>
-    private void HudHaltung(StadtSpiel spiel, string aufgabe) => _ = SpielHud.HaltungAusfuehren(spiel, aufgabe);
+    private void HudHaltung(StadtSpiel spiel, string aufgabe) => HudVorlesen(SpielHud.HaltungAusfuehren(spiel, aufgabe) ?? "");
 
     /// <summary>Haltungs-Knopf losgelassen: kurz = tippen; lang oder nach unten gewischt hat <see cref="HudHaltungTakt"/> schon ausgeloest.</summary>
     private void HudHaltungLoslassen(HaltungKnopf.Knopf art)

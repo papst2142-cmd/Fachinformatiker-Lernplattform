@@ -35,6 +35,8 @@ public partial class Haupt
         {
             EinstellungenDerKameraLesen(_kern);
             _kameraFuehrung = new KameraFuehrung(spiel);
+            // Umstieg Godot (GU-02, L5): Ich-Sicht an/aus und Blickrichtung an den Bildschirmleser wie die App (IchAnsage)
+            _kameraFuehrung.IchAnsage += (_, text) => HudVorlesen(text);
             // Punkte wie Tafel und HUD (TafelMassstab, P2-C/P2-C2): Finger, Sticks, freier Bereich und Schilder in denselben Punkten
             _punktFaktor = TafelMassstab;
             GD.Print($"KAMERA wie im Spiel, Punktfaktor {_punktFaktor:0.00}");

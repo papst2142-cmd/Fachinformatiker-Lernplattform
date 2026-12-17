@@ -359,6 +359,8 @@ public partial class Haupt
         _hinweisKasten.Size = groesseKasten;
         _hinweisKasten.Position = new Vector2((bild.X - breite) / 2, bild.Y - (24 * s) - groesseKasten.Y);
         _hinweisRest = 4.0;
+        // wie Kurzhinweis.Zeigen der App (Phase 11 W2): der Bildschirmleser liest den Hinweis (Umstieg Godot GU-02, L5)
+        HudVorlesen(text);
     }
 
     private CanvasLayer? _hinweisEbene;
