@@ -1,0 +1,66 @@
+using System.Text.RegularExpressions;
+using Xunit;
+
+namespace Stadtbau.Tests;
+
+/// <summary>
+/// S 0.83.0 Schritt 1 (WG-08 Abschnitt 3, "Gegenliste Bedienung"; Nico P12-996 Frage 1 = a, gleiche Woerter): jeder Text, den das
+/// bisherige Werkzeug in den Leisten der 3D-Teile zeigt (Katalog links <c>KarteBauen</c>, Leisten der 3D-Ansicht <c>DreiBauen</c>),
+/// kommt im Godot-Werkzeug vor. Ausnahmen nur in den festen Tabellen: <see cref="Fest"/> (begruendet, bleibt) und <see cref="NochOffen"/>
+/// (folgt in diesem Patch; die Liste darf nur kleiner werden, der Test zeigt jeden Eintrag, der schon da ist).
+/// </summary>
+public class GodotGegenlisteTests
+{
+    /// <summary>Feste, begruendete Ausnahmen.</summary>
+    internal static readonly Dictionary<string, string> Fest = new(StringComparer.Ordinal)
+    {
+        ["FigurLaufen"] = "Nico 17.12.2026 (P12-996): keine Figur im Werkzeug, freie Kamera ueberall",
+        ["ProbeLaufenHinweis"] = "Hinweis zu „Figur laufen lassen“ (P12-996)",
+        ["Ansicht3D"] = "Name der Ebene fuer den Screenreader der Avalonia-Ansicht; das Godot-Fenster ist die 3D-Ansicht",
+        ["Ok"] = "Knopf im Hilfe-Fenster (Godot: eigener Knopf des Fensters)",
+        ["Vorschau"] = "Ueberschrift der Gruppe; die Wahl Tag/Nacht, Jahreszeit, Fest steht im Godot-Werkzeug in der Kopfzeile (S 0.82.0)",
+        ["Jahreszeit"] = "Beschriftung der Wahl; Godot-Kopfzeile zeigt die Wahl selbst (S 0.82.0)",
+        ["Fest"] = "Beschriftung der Wahl; Godot-Kopfzeile zeigt die Wahl selbst (S 0.82.0)",
+        ["KeinFest"] = "Eintrag der Wahl kommt im Godot-Werkzeug aus GodotAnsicht.Feste (S 0.82.0)",
+    };
+
+    /// <summary>Folgt in S 0.83.0 (Schritt 1, zweiter Teil): darf nur kleiner werden.</summary>
+    internal static readonly string[] NochOffen =
+    [
+        "GruppeGebaeude", "TippGruppeGebaeude", "HausOhneOrt", "TippHausOhneOrt", "HausSetzen", "Modell", "MeineBlueprints", "TippMeineBlueprints",
+        "BlueprintsHinweis", "HuegelSetzen", "HuegelGenug", "HuegelGenugKurz", "LaternenVerteilen", "LaternenVerteilenTipp", "GrenzenGesamt", "GrenzenMessen",
+    ];
+
+    private static HashSet<string> TexteIn(string code) => [.. Regex.Matches(code, @"Texte\.([A-Z]\w+)").Select(m => m.Groups[1].Value)];
+
+    private static string Abschnitt(string code, string von, string bis)
+    {
+        var a = code.IndexOf(von, StringComparison.Ordinal);
+        var b = code.IndexOf(bis, a + 1, StringComparison.Ordinal);
+        Assert.True(a >= 0 && b > a, "Abschnitt nicht gefunden: " + von);
+        return code[a..b];
+    }
+
+    [Fact]
+    public void JederTextDerAlten3DTeile_KommtImGodotWerkzeugVor()
+    {
+        var alt = File.ReadAllText(Path.Combine(Daten.Wurzel, "src", "Stadtbau.App", "Oberflaeche", "Hauptansicht.cs"));
+        var soll = TexteIn(Abschnitt(alt, "    private Control KarteBauen()", "        var vollerKatalog"));
+        soll.UnionWith(TexteIn(Abschnitt(alt, "    private Control DreiBauen()", "    private void DreiTeileZeigen")));
+        soll.UnionWith(TexteIn(Abschnitt(alt, "    private WrapPanel ZiehenBaustein()", "    internal string AussenHinweisText")));
+        var huegel = File.ReadAllText(Path.Combine(Daten.Wurzel, "src", "Stadtbau.App", "Oberflaeche", "Hauptansicht.Huegel.cs"));
+        soll.UnionWith(TexteIn(Abschnitt(huegel, "    private Control HuegelGrundBauen()", "    private static string PinselName")));
+        soll.UnionWith(TexteIn(Abschnitt(huegel, "    private Control PinselBaustein()", "    private void PinselGroesseSchritt")));
+        var godot = string.Concat(Directory.GetFiles(Path.Combine(Daten.Wurzel, "src", "Stadtbau.Godot", "src"), "*.cs").Order().Select(File.ReadAllText));
+        var da = TexteIn(godot);
+        var fehlt = soll.Where(t => !da.Contains(t) && !Fest.ContainsKey(t) && !NochOffen.Contains(t)).Order().ToList();
+        Assert.Empty(fehlt);
+        // eine Ausnahme, die schon da ist, muss aus der Liste (die Liste wird nur kleiner)
+        Assert.Equal([], NochOffen.Where(da.Contains).ToList());
+        Assert.Equal([], Fest.Keys.Where(da.Contains).ToList());
+        // Gegenprobe: ohne die Godot-Quellen fehlen die Texte (der Vergleich sieht sie)
+        Assert.True(soll.Count(t => !Fest.ContainsKey(t) && !NochOffen.Contains(t) && !TexteIn("").Contains(t)) > 40);
+        Assert.Contains("Steiler", soll);
+        Assert.Contains("StrasseZiehen", soll);
+    }
+}

@@ -44,7 +44,9 @@ public partial class Ansicht : StadtBild
         _minute = NachtGewaehlt() ? Nacht : Tag;
         SonneBauen();
         OberflaecheBauen();
-        if (Wert("--projekt") is { } datei)
+        BauenEinrichten();
+        LeistenBauen();
+        if ((Wert("--projekt") ?? BauprobeProjektAnlegen()) is { } datei)
         {
             ProjektOeffnen(datei);
         }
@@ -87,6 +89,7 @@ public partial class Ansicht : StadtBild
         {
             _projekt = GodotAnsicht.Oeffnen(datei, _vorrat, _ordner);
             _speichern.Disabled = _projekt.NurLesen;
+            BauenMitProjekt(_projekt);
             AuswahlZeigen(datei, null);
             Rechnen(GodotAnsicht.Stadt(_projekt), "Projekt „" + _projekt.Name + "“");
         }
@@ -166,7 +169,10 @@ public partial class Ansicht : StadtBild
         {
             return;
         }
-        delta = BilderprobeTakt(delta);
+        NeubauPruefen();
+        _zeichen.QueueRedraw();
+        delta = BauprobeTakt(BilderprobeTakt(delta));
+        BauprobeSchritt();
         _zeit += delta;
         BilderprobeSchritt();
         KameraSetzen();

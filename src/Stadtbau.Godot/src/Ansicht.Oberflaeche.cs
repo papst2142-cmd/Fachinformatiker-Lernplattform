@@ -7,8 +7,7 @@ namespace Stadtbau.GodotWerkzeug;
 /// <summary>
 /// S 0.82.0 (W1): Bedienleiste oben wie die Kopfzeile des bisherigen Werkzeugs, nur die Teile von W1 (Texte aus
 /// <see cref="Texte"/>, gleiche Woerter): Projektliste mit "Projekt öffnen", Fassungen von Stadt 1 zum Ansehen, "Projekt speichern"
-/// und eine Meldezeile. Kamera mit der Maus wie die 3D-Ansicht des Werkzeugs (Texte.Ansicht3DHinweis): rechte Taste drehen und
-/// kippen, linke Taste ziehen verschiebt, Rad zoomt (Regeln der Engine, <see cref="Lernplattform.Core.Spiel.Kamerabedienung"/>).
+/// und eine Meldezeile. Seit S 0.83.0 gehen Maus und Finger an die Auswertung der 3D-Ansicht (Ansicht.Bauen.cs).
 /// </summary>
 public partial class Ansicht
 {
@@ -17,7 +16,6 @@ public partial class Ansicht
     private Button _oeffnen = null!, _speichern = null!;
     private Label _meldung = null!;
     private readonly List<(string? Datei, long? Fassung)> _eintraege = [];
-    private bool _rechts, _links;
 
     private OptionButton _lichtWahl = null!, _jahrWahl = null!, _festWahl = null!;
 
@@ -219,25 +217,7 @@ public partial class Ansicht
         {
             return;
         }
-        var hoehe = GetViewport().GetVisibleRect().Size.Y;
-        switch (e)
-        {
-            case InputEventMouseButton { ButtonIndex: MouseButton.WheelUp or MouseButton.WheelDown, Pressed: true } rad:
-                Lernplattform.Core.Spiel.Kamerabedienung.Mausrad(_k, (rad.ButtonIndex == MouseButton.WheelUp ? 1 : -1) * (rad.Factor > 0 ? rad.Factor : 1f));
-                break;
-            case InputEventMouseButton { ButtonIndex: MouseButton.Right } m:
-                _rechts = m.Pressed;
-                break;
-            case InputEventMouseButton { ButtonIndex: MouseButton.Left } m:
-                _links = m.Pressed;
-                break;
-            case InputEventMouseMotion mm when _rechts:
-                _k.Drehen(-mm.Relative.X * Lernplattform.Core.Spiel.Probe.Kameragriff.GradJePunkt);
-                Lernplattform.Core.Spiel.SpielKamera.Neigen(_k, -mm.Relative.Y * Lernplattform.Core.Spiel.SpielKamera.NeigenJePunkt);
-                break;
-            case InputEventMouseMotion mm when _links:
-                Lernplattform.Core.Spiel.Kamerabedienung.Ziehen(_k, false, mm.Relative.X, mm.Relative.Y, hoehe);
-                break;
-        }
+        // S 0.83.0 Schritt 1: Maus und Finger wie die 3D-Ansicht des bisherigen Werkzeugs (DreiAblauf, Stadtbau.Core)
+        EingabeAnDrei(e);
     }
 }
