@@ -128,7 +128,9 @@ public static class FigurBund
                     var r = R(v);
                     var k = (int)MathF.Floor((v.Y - hMin) / Stufe);
                     if (k >= 0 && k < stufen) { innen[b, k] = MathF.Max(innen[b, k], r); }
-                    if (!ob || v.Y < y0[b] - 0.005f || v.Y > y1[b] + 0.005f) { continue; }
+                    // oben bis eine Rampe ueber den Guertel: dort ist die Bluse/das Kleid oft weiter als im Guertel, sonst steht sie ueber
+                    // der Oberkante vor (Stand 4 Kleid: rote Zacken auf dem Guertel)
+                    if (!ob || v.Y < y0[b] - 0.005f || v.Y > y1[b] + Rampe) { continue; }
                     if (v.Y <= (y0[b] + y1[b]) * 0.5f) { obU[b] = MathF.Max(obU[b], r); } else { obO[b] = MathF.Max(obO[b], r); }
                 }
             }
