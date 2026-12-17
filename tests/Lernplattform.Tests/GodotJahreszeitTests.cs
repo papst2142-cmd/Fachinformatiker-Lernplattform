@@ -6,7 +6,7 @@ namespace Lernplattform.Tests;
 
 /// <summary>
 /// Umstieg Godot (Weisung GU-02, Luecke L1, Sammelliste 595): das Godot-Spiel zeigt Fest und Jahreszeit des Datums wie das alte
-/// Spiel der App (Sommer ohne Schnee, Weihnachten nur im Dezember), innen immer Sommer. Gegenprobe: bis A 1.66.0 immer Weihnachten im
+/// Spiel der App (Sommer ohne Schnee, Weihnachten nur im Dezember), innen immer Sommer. Gegenprobe: bis A 1.65.0 immer Weihnachten im
 /// Winter (<see cref="StadtJahreszeit.AlterWeg"/>).
 /// </summary>
 public sealed class GodotJahreszeitTests
@@ -55,7 +55,7 @@ public sealed class GodotJahreszeitTests
     }
 
     /// <summary>Der Godot-Teil nutzt die Regel: Stadt mit Fest/Jahreszeit des Anlasses, Shader mit der Jahreszeit, Innenraum Sommer.
-    /// Gegenprobe: die Zeile bis A 1.66.0 (Bilderprobe-Werte auch im Spiel) steht nicht mehr da.</summary>
+    /// Gegenprobe: die Zeile bis A 1.65.0 (Bilderprobe-Werte auch im Spiel) steht nicht mehr da.</summary>
     [Fact]
     public void GodotTeil_NutztDieRegel()
     {

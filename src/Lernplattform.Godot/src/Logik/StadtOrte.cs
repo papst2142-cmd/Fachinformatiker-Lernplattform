@@ -7,7 +7,7 @@ using Lernplattform.Core.Spiel.Probe;
 namespace Lernplattform.GodotTeil;
 
 /// <summary>
-/// Umstieg Godot (Weisung GU-02, Luecke L2, Sammelliste 596): freigespielte Orte im Godot-Spiel. Bis A 1.66.0 rechnete das
+/// Umstieg Godot (Weisung GU-02, Luecke L2, Sammelliste 596): freigespielte Orte im Godot-Spiel. Bis A 1.65.0 rechnete das
 /// Godot-Spiel die Stadt immer mit einem neuen Spielstand: freigespielte Orte (etwa nach einer Quest) und Modellteile mit Bedingung
 /// (neue Wohnung nach dem Umzug) fehlten, auch nach einem Neustart. Das alte Spiel der App baut die Szene mit dem Spielstand des
 /// Spielers und baut sie neu, sobald sich ihre Signatur aendert (<see cref="StadtSzene.SignaturFuer"/>). Hier dieselbe Regel: die
@@ -51,7 +51,7 @@ public static class StadtOrte
     /// <summary>Spieltag, mit dem die Szene geparkte Autos zieht (wie <c>StadtSzene.Bauen</c>).</summary>
     public static long Spieltag(Stadt stadt, Spielstand stand) => stadt.VerkehrTag ?? stand.Tag;
 
-    /// <summary>Der neue Spielstand, mit dem das Spiel die Stadt bis A 1.66.0 immer rechnete (Profil "Probe", keine Ereignisse;
+    /// <summary>Der neue Spielstand, mit dem das Spiel die Stadt bis A 1.65.0 immer rechnete (Profil "Probe", keine Ereignisse;
     /// <c>StadtRechnen.Rechnen</c> ohne Stand).</summary>
     public static Spielstand NeuerStand(Stadt stadt)
     {
@@ -60,6 +60,6 @@ public static class StadtOrte
         return ablauf.Stand;
     }
 
-    /// <summary>Gegenprobe: so rechnete das Spiel bis A 1.66.0 (immer der neue Stand, nie ein Tausch).</summary>
+    /// <summary>Gegenprobe: so rechnete das Spiel bis A 1.65.0 (immer der neue Stand, nie ein Tausch).</summary>
     public static Schritt AlterWeg(string gezeigt, string soll, string neu) => Schritt.Passt;
 }

@@ -3,7 +3,7 @@ using Lernplattform.Core.Spiel;
 namespace Lernplattform.GodotTeil;
 
 /// <summary>
-/// Umstieg Godot (Weisung GU-02, Luecke L1, Sammelliste 595): Fest und Jahreszeit der Stadt im Godot-Spiel. Bis A 1.66.0 zeigte das
+/// Umstieg Godot (Weisung GU-02, Luecke L1, Sammelliste 595): Fest und Jahreszeit der Stadt im Godot-Spiel. Bis A 1.65.0 zeigte das
 /// Godot-Spiel immer Weihnachten im Winter (Schnee auch im Juli); das alte Spiel der App nimmt beides vom Datum
 /// (<see cref="Festzeit.Heute"/>, <see cref="Jahreszeiten.Heute"/>, Schalter <c>LERNPLATTFORM_DATUM</c>). Jetzt gilt im Spiel dasselbe;
 /// die Rueckschritt-Bilderprobe waehlt beides selbst (<c>--fest</c>, <c>--jahreszeit</c>), der Messlauf (Tor 1) bleibt fest Weihnachten
@@ -33,7 +33,7 @@ public static class StadtJahreszeit
             _ => (heuteFest(), heuteJahreszeit()),
         };
 
-    /// <summary>Gegenprobe: so stand es bis A 1.66.0 ausserhalb der Bilderprobe (immer Weihnachten im Winter).</summary>
+    /// <summary>Gegenprobe: so stand es bis A 1.65.0 ausserhalb der Bilderprobe (immer Weihnachten im Winter).</summary>
     public static (string? Fest, Jahreszeit Jahreszeit) AlterWeg => (Festzeit.Weihnachten, Jahreszeit.Winter);
 
     /// <summary>Nummer der Jahreszeit im Shader (<c>#define JZ</c>: 0 Fruehling, 1 Sommer, 2 Herbst, 3 Winter) wie im alten Spiel

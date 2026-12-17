@@ -1,5 +1,17 @@
 # Änderungen
 
+## A 1.66.0
+Das neue Spiel (Darstellung „Godot (Test)“) kann jetzt alles, was das bisherige Spiel konnte. (Stand in Arbeit, wird bis zur Veröffentlichung ergänzt.)
+
+- Die Stadt zeigt Fest und Jahreszeit des heutigen Datums: Schnee im Winter, Weihnachtsschmuck nur im Dezember, in Innenräumen immer Sommerlicht.
+- Orte, die du im Spiel freigespielt hast, stehen auch in der Stadt; ändert sich etwas, wechselt die Stadt ohne Ladebild.
+- Der Name des Stadtteils erscheint als Schild, wie im bisherigen Spiel.
+- Der Hinweis zum Umbau am Kartonstapel erscheint wie gewohnt einmal und liegt immer neben dem Stapel, nie darüber.
+- Ein Bildschirmleser liest Hinweise, Haltungen und Fenster des Spiels vor.
+- Die Option „Grafik an Wärme und Last anpassen“ gilt auch im neuen Spiel: bei Dauerlast senkt es Auflösung und Bildrate.
+- Schriftgröße und Farbwelt der Optionen gelten im Spiel; das Schild unter den Haltungs-Knöpfen bleibt auch bei großer Schrift lesbar.
+- Lernstand und Spielstände bleiben erhalten.
+
 ## A 1.65.0
 Im neuen Spiel (Darstellung „Godot (Test)“) mischst du deine Kleidung jetzt frei, und im Kaufhaus gibt es einzelne Stücke.
 

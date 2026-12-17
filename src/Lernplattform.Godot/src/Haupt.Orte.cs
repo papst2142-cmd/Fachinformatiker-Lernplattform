@@ -14,7 +14,7 @@ namespace Lernplattform.GodotSpiel;
 /// zuletzt gezeigte Stadt mit Orten, sonst die des neuen Stands); sobald der Spielstand offen ist und bei jeder neuen Szene des Kerns
 /// vergleicht das Spiel die Kennungen. Weichen sie ab, rechnet es die Stadt mit einer Kopie des Spielstands im Hintergrund (oder liest
 /// sie aus dem Zwischenspeicher) und tauscht sie draussen ohne Ladebild (<see cref="StadtBild.StadtTauschen"/>). Nie in Bilderprobe
-/// und Messlauf (feste Stadt), nie in Paket-Staedten (Luecke L7). Gegenprobe <c>--orte-alt</c> (wie bis A 1.66.0: nie ein Tausch).
+/// und Messlauf (feste Stadt), nie in Paket-Staedten (Luecke L7). Gegenprobe <c>--orte-alt</c> (wie bis A 1.65.0: nie ein Tausch).
 /// </summary>
 public partial class Haupt
 {
