@@ -1,6 +1,8 @@
 // A 1.62.0 (Weisung P12-861, Schritt E1): Werkzeug-Laeufe der Figurteile aus der Befehlszeile (nie im normalen Spiel):
 //   -- --figuren-bauen <quellen> <ziel>      fertige Figurteile bauen (FigurBau)
 //   -- --figuren-pruefen <bericht.json>      Figurteile aus res://figuren pruefen (FigurPruefung: Haut, Frisur, Durchstich)
+//        [--teil <abschnitte>]   Teilpruefung (L-67 M4): nur diese Abschnitte, nie einchecken
+//   -- --figuren-zusammen <bericht.json> <teil.json>...   Teilberichte zum vollen Bericht und einer FIGUREN-Zeile (L-67 M4)
 //   -- --mischungen-pruefen <bericht.json> [teil teile]  gemischte Kombinationen pruefen (A 1.65.0, FigurPruefung.Mischungen)
 //   -- --mischungen-pruefen <bericht.json> stichprobe    feste Stichprobe nachrechnen, gleich dem eingecheckten Bericht (godot_spiel)
 using System;
@@ -17,11 +19,13 @@ public static class FigurWerkzeug
         var i = Array.IndexOf(a, "--figuren-bauen");
         var j = Array.IndexOf(a, "--figuren-pruefen");
         var mi = Array.IndexOf(a, "--mischungen-pruefen");
-        if (i < 0 && j < 0 && mi < 0) { return false; }
+        var z = Array.IndexOf(a, "--figuren-zusammen");
+        if (i < 0 && j < 0 && mi < 0 && z < 0) { return false; }
         var ok = true;
         try
         {
-            if (i >= 0) { FigurBau.Ausfuehren(wurzel, a[i + 1], a[i + 2]); }
+            if (z >= 0) { ok = FigurPruefungZusammen.Ausfuehren(a[z + 1], a[(z + 2)..]); }
+            else if (i >= 0) { FigurBau.Ausfuehren(wurzel, a[i + 1], a[i + 2]); }
             else if (mi >= 0)
             {
                 if (a.Length > mi + 2 && a[mi + 2] == "stichprobe") { ok = FigurPruefung.Mischungen(wurzel, a[mi + 1], 0, 1, stichprobe: true); }
@@ -32,7 +36,11 @@ public static class FigurWerkzeug
                 ok = FigurPruefung.Mischungen(wurzel, a[mi + 1], teil, teile);
                 }
             }
-            else { ok = FigurPruefung.Ausfuehren(wurzel, a[j + 1]); }
+            else
+            {
+                var t = Array.IndexOf(a, "--teil");
+                ok = FigurPruefung.Ausfuehren(wurzel, a[j + 1], t >= 0 ? a[t + 1] : null);
+            }
         }
         catch (Exception e)
         {
