@@ -233,7 +233,7 @@ public sealed class FigurBau
                 // Rock und Kleid nicht (sie sollen nicht wie eine Hose den Beinen folgen)
                 var oben = outfit.Where(m => !FigurGesaess.IstHose(m.Name) && !IstSchuh(m.Name.ToString()) && !FigurNetz.IstKopfbedeckung(m.Name)
                     && !TeilWorte(m.Name.ToString()).Any(x => x is "Rock" or "Kleid" or "Radler")).ToList();
-                var obenE = oben.Sum(om => FigurGesaess.HoseGewichte(sk, koerper, om));
+                var obenE = oben.Sum(om => FigurGesaess.HoseGewichte(sk, koerper, om, TeilWorte(om.Name.ToString()).Any(x => x is "Blazer" or "Sakko" or "Jacke")));
                 Melde($"  gesaess oben {kleidung}: ecken {obenE} ({string.Join(",", oben.Select(x => x.Name))})");
                 // A 1.65.0 (Weisung P12-957 N1): Bund unter dem Pullover mit dessen Gewichten (nur Alltag: dort liegt der Pullover-Saum
                 // ueber dem Bund; Hemd und Sakko der anderen Outfits liegen in bzw. weit ueber der Hose)
@@ -1513,6 +1513,11 @@ public sealed class FigurBau
     public const float HautSaumUnten = 0.03f, HautSaumZug = 0.012f;
 
     /// <summary>Nur fuer Gegenprobe/Vergleich (B2HAUTSAUM=aus): Rumpf-Haut wie bis A 1.65.0.</summary>
+    /// <summary>A 1.66.0 Teil 12: Stoff hoechstens so weit (m) von einer Rumpf-Haut-Ecke zaehlt beim Einziehen; Schalter B2HAUTSTOFF=aus.</summary>
+    public const float HautStoffNaehe = 0.03f;
+
+    private static bool HautStoffAus => System.Environment.GetEnvironmentVariable("B2HAUTSTOFF") == "aus";
+
     private static bool HautSaumAus => System.Environment.GetEnvironmentVariable("B2HAUTSAUM") == "aus";
 
     // ---------- Haut-Schnitt (P12-852 Hand/Unterarm automatisch, Kopf/Hals immer; P12-855 Kopfhaut unter Kopfbedeckung) ----------
@@ -1621,6 +1626,11 @@ public sealed class FigurBau
         var aermel = new[] { "l", "r" }.ToDictionary(x => x, x => FigurAermel.Bauen(sk, stoffRuhe, x, i => sk.GetBoneGlobalRest(i).Origin));
         var saumH = SaumTabelle(outfit);
         var bundH = BundTabelle(outfit);
+        // A 1.66.0 Teil 12: Stoff-Lagen in Ruhe (ohne Innenseiten) fuer das Einziehen der Rumpf-Haut unter den engsten Stoff
+        var stoffNah = outfit.SelectMany(o => Enumerable.Range(0, o.Mesh.GetSurfaceCount())
+                .Where(k => !IstInnen(o.GetActiveMaterial(k)?.ResourceName ?? ""))
+                .SelectMany(k => (Vector3[])o.Mesh.SurfaceGetArrays(k)[(int)Mesh.ArrayType.Vertex]))
+            .Where(q => new Vector2(q.X, q.Z).Length() <= SaumRumpf).ToArray();
         var amSaum = 0;
         var gezogen = 0;
         var gewichte = 0;
@@ -1670,7 +1680,23 @@ public sealed class FigurBau
                 {
                     if (!ImSaumBand(v)) { continue; }
                     var rr = new Vector3(vb[v].X, 0f, vb[v].Z);
-                    if (rr.Length() > 1e-3f) { vb[v] -= rr.Normalized() * HautSaumZug; }
+                    if (rr.Length() > 1e-3f)
+                    {
+                        // A 1.66.0 Teil 12 (Fund Pruefbilder 3 auf zj: bei Bauer und Ranger stach die Rumpf-Haut schon im Stehen an der Brust
+                        // durch das enge Hemd): die Haut geht HautSaumZug unter den engsten Stoff in ihrer Naehe (HautStoffNaehe), nicht nur
+                        // HautSaumZug unter ihre eigene Lage; Schalter B2HAUTSTOFF=aus = nur HautSaumZug (Gegenprobe)
+                        var ziel = rr.Length() - HautSaumZug;
+                        if (!HautStoffAus)
+                        {
+                            foreach (var q in stoffNah)
+                            {
+                                if (q.DistanceSquaredTo(vb[v]) > HautStoffNaehe * HautStoffNaehe) { continue; }
+                                ziel = MathF.Min(ziel, new Vector2(q.X, q.Z).Length() - HautSaumZug);
+                            }
+                        }
+                        ziel = MathF.Max(ziel, 0.01f);
+                        vb[v] = new Vector3(0f, vb[v].Y, 0f) + (rr.Normalized() * ziel);
+                    }
                     amSaum++;
                 }
                 ar[(int)Mesh.ArrayType.Vertex] = vb;

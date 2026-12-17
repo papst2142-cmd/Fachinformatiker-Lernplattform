@@ -227,7 +227,17 @@ public static class FigurGesaess
     }
 
     /// <summary>Schritt 2: Hosen-Ecken im Hueftbereich mit den Gewichten des Koerpers. Rueckgabe: Zahl geaenderter Ecken.</summary>
-    public static int HoseGewichte(Skeleton3D sk, MeshInstance3D koerper, MeshInstance3D hose)
+    /// <summary>A 1.66.0 Teil 12 (P12-983, Saum-Zacken in Bewegung): offene Oberteile, die von den Schultern haengen (Blazer, Sakko, Jacke;
+    /// bei Bauer und Waldlaeufer machte es die Saum-Stufen groesser, dort bleiben die Koerper-Gewichte), bekommen die
+    /// Koerper-Gewichte nur, wo sie am Koerper anliegen: voll bis AnliegendVoll Abstand zur naechsten Koerper-Ecke, keine ab AnliegendNull.
+    /// Ein frei haengender Saum (Blazer vorn zwischen den Beinen, Sakko-Seite ueber dem Oberschenkel) folgte sonst dem naechsten
+    /// Oberschenkel: Mitte blieb beim Sitzen am Becken, die Nachbarn gingen mit den Beinen hoch (Spitze 12 mm), die Seite kippte beim
+    /// Sprint mit dem Bein (Stufe 44,5 mm). Schalter B2OBENANLIEGEND=aus = alt (Gegenprobe).</summary>
+    public const float AnliegendVoll = 0.015f, AnliegendNull = 0.04f;
+
+    public static bool AnliegendAus => System.Environment.GetEnvironmentVariable("B2OBENANLIEGEND") == "aus";
+
+    public static int HoseGewichte(Skeleton3D sk, MeshInstance3D koerper, MeshInstance3D hose, bool nurAnliegend = false)
     {
         var kh = FigurNetz.HautVon(sk, koerper, null);
         var gel = Gelenke(sk, kh[0]);
@@ -271,6 +281,7 @@ public static class FigurGesaess
                 if (!cache.TryGetValue(key, out var fertig))
                 {
                     var naechste = Enumerable.Range(0, kp.Count).Select(i => (i, d: kp[i].DistanceSquaredTo(r[v]))).OrderBy(x => x.d).ThenBy(x => x.i).Take(Nachbarn).ToArray();
+                    if (nurAnliegend && !AnliegendAus && naechste.Length > 0) { f *= 1f - Glatt(AnliegendVoll, AnliegendNull, MathF.Sqrt(naechste[0].d)); }
                     var summe = new Dictionary<int, float>();
                     var gs = 0f;
                     foreach (var (i, d2) in naechste)

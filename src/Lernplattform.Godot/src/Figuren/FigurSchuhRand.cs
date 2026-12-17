@@ -174,7 +174,9 @@ public static class FigurSchuhRand
     public static readonly bool GewichteAn = System.Environment.GetEnvironmentVariable("B2VSCHUHGEWICHT") != "aus";
 
     /// <summary>So viele Runden werden die Rand-Gewichte entlang des Randes geglaettet (GewichteVonSohle).</summary>
-    public const int RandGlaetten = 6;
+    /// A 1.66.0 Teil 12: 6 -> 12 Runden (Pruefung zj: Schuhrand 3,3-3,7 mm bei 5 Outfits; die Rand-Ecke kehrt in die Ruhelage zurueck,
+    /// ihre Nachbarn mit 0,02-0,05 anderen Gewichten wanderten in Bewegung 3 mm nach aussen).
+    public const int RandGlaetten = 12;
 
     /// <summary>
     /// A 1.65.0 Teil 8: in Ruhe ist der Rand nach dem Glaetten gerade, in Bewegung kamen bis 7 mm Zacken zurueck (Pruefung MessenBewegt):
