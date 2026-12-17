@@ -6,7 +6,8 @@ namespace Stadtbau.Tests;
 /// <summary>
 /// S 0.83.0 Schritt 1 (WG-08 Abschnitt 3, "Gegenliste Bedienung"; Nico P12-996 Frage 1 = a, gleiche Woerter): jeder Text, den das
 /// bisherige Werkzeug in den Leisten der 3D-Teile zeigt (Katalog links <c>KarteBauen</c>, Leisten der 3D-Ansicht <c>DreiBauen</c>),
-/// kommt im Godot-Werkzeug vor. Ausnahmen nur in den festen Tabellen: <see cref="Fest"/> (begruendet, bleibt) und <see cref="NochOffen"/>
+/// kommt im Godot-Werkzeug vor; seit Schritt 2/3 auch jeder Text des Editors „Gebäude entwerfen“ (<c>EntwurfAnsicht.cs</c>,
+/// <c>Hauptansicht.Entwurf.cs</c>) und des Innenraums in 3D (<c>Hauptansicht.Innen3D.cs</c>). Ausnahmen nur in den festen Tabellen: <see cref="Fest"/> (begruendet, bleibt) und <see cref="NochOffen"/>
 /// (folgt in diesem Patch; die Liste darf nur kleiner werden, der Test zeigt jeden Eintrag, der schon da ist).
 /// </summary>
 public class GodotGegenlisteTests
@@ -22,10 +23,16 @@ public class GodotGegenlisteTests
         ["Jahreszeit"] = "Beschriftung der Wahl; Godot-Kopfzeile zeigt die Wahl selbst (S 0.82.0)",
         ["Fest"] = "Beschriftung der Wahl; Godot-Kopfzeile zeigt die Wahl selbst (S 0.82.0)",
         ["KeinFest"] = "Eintrag der Wahl kommt im Godot-Werkzeug aus GodotAnsicht.Feste (S 0.82.0)",
+        ["Innen3DFigurTipp"] = "Tipp am Knopf „Figur laufen lassen“ im Innenraum (P12-996: keine Figur)",
+        ["Ansicht3DOhneGrafik"] = "Meldung der Avalonia-Ansicht ohne 3D-Grafik; das Godot-Fenster startet nur mit Grafik (sonst bleibt die bisherige Ansicht)",
+        ["EntwurfStelle"] = "steht in EntwurfAnsicht.cs nur im Kommentar (der Text kommt aus EntwurfAblauf in Stadtbau.Core)",
     };
 
     /// <summary>Folgt in S 0.83.0 (Schritt 1, zweiter Teil): darf nur kleiner werden.</summary>
     internal static readonly string[] NochOffen = [];
+
+    /// <summary>Dateien des Editors „Gebäude entwerfen“ und des Innenraums in 3D (ganz, S 0.83.0 Schritt 2/3).</summary>
+    internal static readonly string[] EntwurfUndInnen = ["EntwurfAnsicht.cs", "Hauptansicht.Entwurf.cs", "Hauptansicht.Innen3D.cs"];
 
     private static HashSet<string> TexteIn(string code) => [.. Regex.Matches(code, @"Texte\.([A-Z]\w+)").Select(m => m.Groups[1].Value)];
 
@@ -47,6 +54,10 @@ public class GodotGegenlisteTests
         var huegel = File.ReadAllText(Path.Combine(Daten.Wurzel, "src", "Stadtbau.App", "Oberflaeche", "Hauptansicht.Huegel.cs"));
         soll.UnionWith(TexteIn(Abschnitt(huegel, "    private Control HuegelGrundBauen()", "    private static string PinselName")));
         soll.UnionWith(TexteIn(Abschnitt(huegel, "    private Control PinselBaustein()", "    private void PinselGroesseSchritt")));
+        foreach (var datei in EntwurfUndInnen)
+        {
+            soll.UnionWith(TexteIn(File.ReadAllText(Path.Combine(Daten.Wurzel, "src", "Stadtbau.App", "Oberflaeche", datei))));
+        }
         var godot = string.Concat(Directory.GetFiles(Path.Combine(Daten.Wurzel, "src", "Stadtbau.Godot", "src"), "*.cs").Order().Select(File.ReadAllText));
         var da = TexteIn(godot);
         var fehlt = soll.Where(t => !da.Contains(t) && !Fest.ContainsKey(t) && !NochOffen.Contains(t)).Order().ToList();
@@ -58,5 +69,7 @@ public class GodotGegenlisteTests
         Assert.True(soll.Count(t => !Fest.ContainsKey(t) && !NochOffen.Contains(t) && !TexteIn("").Contains(t)) > 40);
         Assert.Contains("Steiler", soll);
         Assert.Contains("StrasseZiehen", soll);
+        Assert.Contains("EntwurfZurueck", soll);
+        Assert.Contains("Innen3DZurueck", soll);
     }
 }

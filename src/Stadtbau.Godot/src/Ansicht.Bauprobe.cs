@@ -32,7 +32,7 @@ public partial class Ansicht
     /// <summary>Vor dem Oeffnen: neues Projekt fuer die Probe anlegen (nur ohne <c>--projekt</c>); gibt die Datei zurueck.</summary>
     private string? BauprobeProjektAnlegen()
     {
-        if (BauprobeOrdner is null || Wert("--projekt") is not null)
+        if ((BauprobeOrdner ?? InnenprobeOrdner) is null || Wert("--projekt") is not null)
         {
             return null;
         }

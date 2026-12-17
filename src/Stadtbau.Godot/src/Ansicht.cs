@@ -174,9 +174,10 @@ public partial class Ansicht : StadtBild
         InnenPruefen();
         GrenzenNachNeustart();
         _zeichen.QueueRedraw();
-        delta = EntwurfprobeTakt(BauprobeTakt(BilderprobeTakt(delta)));
+        delta = InnenprobeTakt(EntwurfprobeTakt(BauprobeTakt(BilderprobeTakt(delta))));
         BauprobeSchritt();
         EntwurfprobeSchritt();
+        InnenprobeSchritt();
         _zeit += delta;
         BilderprobeSchritt();
         KameraSetzen();
