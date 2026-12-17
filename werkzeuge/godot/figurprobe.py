@@ -66,6 +66,9 @@ HOSE = ("_Hose", "_Jeans", "_Legs")   # lange Hose (P12-957): Netz endet so
 BEIN_PX, BEIN_HOSE = 4, 0.9
 BUND_ZUBEHOER = ("Belt", "Kneepad", "KneePad", "Feet", "Acc_", "Bracer", "Pauldron", "Schuhe", "Krawatte")
 BUND_FARBE, BUND_ABSTAND = 1.0, 60   # fremder Stoff am Bund: Farbe im Foto naeher an einem Oberteil als an der Hose; Oberteil mindestens 60 (Summe RGB) anders als die Hose
+BUND_SCHLIESS, BUND_PX, BUND_HINTERGRUND, BUND_RUMPF = 12, 100, 0.1, 0.5   # P12-974 a: Hose um 12 Bp. geschlossen; Oberteil darin ab 100 Bp. (kleiner: Kerben am Saum, Stichprobe 17.12. 35-58 Bp. alle unsichtbar) = Oberteil sticht durch den Bund (Rand hoechstens 10 % Hintergrund)
+DURCHBLICK_PX, DURCHBLICK_RAND = 30, 0.85   # P12-974 a: Haut (Kopf, Hals, Rumpf) ab 30 Bp., Rand zu 85 % Stoff/Innenseite/Haar (mind. halb Stoff) = Blick ins hohle Oberteil
+DURCHBLICK_HOSE = 0.1   # ... und mindestens 10 % des Rands Hose (Blick durch den Spalt zwischen Hose und Oberteil)
 KAMERA_INNEN = 0.5   # Blaetter tiefste Stellen: Kachel mit mehr Innenseite als Figur-Anteil = Kamera in der Figur (P12-957 N4)
 SCHRIFT = "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf"
 # A 1.65.0 (Weisung P12-945 Frage 2 = a): feste Liste gewollter Oeffnungen des Quellmodells (keine Rot-Liste). Je Eintrag Koerper,
@@ -741,6 +744,116 @@ def miss_innen(a, kl, funde, werte, foto=None):
                             f"{int(mb.sum())} Bildpunkte, um y {int(np.median(ys))} x {int(np.median(xs))}", mb, int(mb.sum())))
 
 
+def _schieb(m, dy, dx):
+    o = np.zeros_like(m)
+    h, w = m.shape
+    o[max(0, dy):h + min(0, dy), max(0, dx):w + min(0, dx)] = m[max(0, -dy):h + min(0, -dy), max(0, -dx):w + min(0, -dx)]
+    return o
+
+
+def _dehnen(m, r):
+    o = m.copy()
+    for k in range(1, r + 1):
+        o |= _schieb(m, 0, k) | _schieb(m, 0, -k)
+    p = o.copy()
+    for k in range(1, r + 1):
+        p |= _schieb(o, k, 0) | _schieb(o, -k, 0)
+    return p
+
+
+def oberteile(a, kl, foto, hf):
+    """Oberteil-Netze am Rumpf (ohne Hose, Haut, Zubehoer, Koerper-/Arm-Netze), deren Farbe im Foto deutlich von der Hose abweicht."""
+    hosen = {a["klassen"][i]["netz"] for i in hose_idx(a)}
+    ober = {}
+    for i, k in enumerate(a["klassen"]):
+        n = k["netz"]
+        if k["art"] == "kleidung" and k.get("teil") == "rumpf" and n not in hosen and not n.endswith(HOSE) and not n.startswith("Haut_") \
+                and not any(w in n for w in BUND_ZUBEHOER + ("_Body", "_Arms")):
+            ober.setdefault(n, []).append(i)
+    farben = {n: foto[maske_von(kl, ix)].mean(0) for n, ix in ober.items() if maske_von(kl, ix).sum() >= 50}
+    return {n: f for n, f in farben.items() if np.abs(f - hf).sum() >= BUND_ABSTAND}, ober
+
+
+def miss_oberteil_bund(a, foto, kl, funde, werte):
+    """P12-974 a (Nicos Fund 17.12.): Oberteil sticht durch den Bund. Die Hose (Vorder- und Rueckseite, Rueckseite nach Farbe) wird um
+    BUND_SCHLIESS Bildpunkte geschlossen; was darin vom Oberteil zu sehen ist (Pullover-Zacken unter dem Bund, Streifen in der Hose von
+    unten), ist rot. Ein Oberteil, das ueber der Hose haengt, liegt am Rand der Hose und nicht in ihrer geschlossenen Flaeche."""
+    hi = hose_idx(a)
+    hm = maske_von(kl, hi)
+    if not hi or not hm.any():
+        return
+    hf = foto[hm].mean(0)
+    farben, ober = oberteile(a, kl, foto, hf)
+    if not farben:
+        werte.append({"bild": a["name"], "art": "oberteil_bund", "pruefbar": False})
+        return
+    om = maske_von(kl, [i for n in farben for i in ober[n]])
+    inn = maske_von(kl, [i for i, k in enumerate(a["klassen"]) if k["art"] == "innen" and k.get("teil") == "rumpf"])
+    F = foto.astype(float)
+    dh = np.abs(F - hf).sum(-1)
+    do = np.min([np.abs(F - f).sum(-1) for f in farben.values()], 0)
+    om2, hm2 = om | (inn & (do < dh)), hm | (inn & (dh <= do))
+    r = BUND_SCHLIESS   # Rand: ausserhalb des Bilds ist keine Hose (sonst schliesst sich die Hose gegen den Bildrand)
+    zu = ~_dehnen(~_dehnen(np.pad(hm2, r), r), r)[r:-r, r:-r]
+    lab, n = komponenten(om2 & zu & ~hm2)
+    m = np.zeros(kl.shape, bool)
+    st = []
+    for i in range(1, n + 1):
+        mi = lab == i
+        if mi.sum() < BUND_PX:
+            continue
+        # am Umriss (Rand ueber BUND_HINTERGRUND Hintergrund) schliesst sich die Hose ueber eine Kerbe zwischen Saum und Hintergrund:
+        # dort haengt das Oberteil sichtbar AUSSEN, kein Durchstich
+        r = rand_von(lab, i, kl)
+        if not r.size or (r == -2).mean() > BUND_HINTERGRUND:
+            continue
+        # zwischen den Beinen (Hose ringsum Hosenbein, Stichprobe 17.12.: Hemd/Shirt haengt von unten gesehen zwischen den Oberschenkeln)
+        # ist das Oberteil sichtbar, aber nicht durch den Bund gestochen; rot nur, wenn die Hose daneben zur Haelfte Bund/Gesaess ist
+        hr = r[np.isin(r, hi)]
+        if hr.size and np.mean([a["klassen"][int(v)].get("teil") == "rumpf" for v in hr]) >= BUND_RUMPF:
+            m |= mi
+            st.append(int(mi.sum()))
+    werte.append({"bild": a["name"], "art": "oberteil_bund", "stuecke": len(st), "bildpunkte": int(m.sum())})
+    if st:
+        ys, xs = np.nonzero(m)
+        funde.append(stelle(a["name"], a, "Oberteil sticht durch Bund", f"{'/'.join(sorted(farben))} in der Hose sichtbar: {len(st)} Stuecke, "
+                            f"{int(m.sum())} Bildpunkte, groesstes {max(st)} Bp. (Grenze {BUND_PX}), um y {int(np.median(ys))} x {int(np.median(xs))}",
+                            m, int(m.sum())))
+
+
+def miss_durchblick(a, foto, kl, funde, werte):
+    """P12-974 a (Nicos Fund 17.12.): Durchblick ins Oberteil von unten. Haut (Kopf, Hals, Rumpf), die ringsum zu DURCHBLICK_RAND nur
+    Oberteil oder Innenseite als Nachbarn hat, ist durch das hohle Oberteil zu sehen (Kopf von unten durch den Pullover)."""
+    hm = maske_von(kl, hose_idx(a))
+    hf = foto[hm].mean(0) if hm.any() else np.array([-999.0, -999, -999])
+    farben, ober = oberteile(a, kl, foto, hf)
+    if not ober:
+        return
+    # Rand: Stoff (Hose, Oberteil) oder Innenseite, dazu Haar (der Kopf von unten grenzt an sein Haar); Hintergrund kaum
+    stoff = [i for i, k in enumerate(a["klassen"]) if (k["art"] == "kleidung" and not k["netz"].startswith("Haut_")) or k["art"] == "innen"]
+    rand_ok = stoff + [i for i, k in enumerate(a["klassen"]) if k["art"] == "haar"]
+    haut = [i for i, k in enumerate(a["klassen"]) if k["netz"].startswith("Haut_") and k["art"] == "haut" and k.get("gruppe") in ("kopf", "hals", "rumpf")]
+    lab, n = komponenten(maske_von(kl, haut))
+    m = np.zeros(kl.shape, bool)
+    st = []
+    for i in range(1, n + 1):
+        mi = lab == i
+        if mi.sum() < DURCHBLICK_PX:
+            continue
+        r = rand_von(lab, i, kl)
+        # dazu grenzt die Haut an die Hose: Hals im Kragen und Brust im Ausschnitt grenzen nur an das Oberteil (so gebaut, kein Fehler)
+        if r.size and np.isin(r, rand_ok).mean() >= DURCHBLICK_RAND and np.isin(r, stoff).mean() >= 0.5 \
+                and np.isin(r, hose_idx(a)).mean() >= DURCHBLICK_HOSE:
+            m |= mi
+            st.append(int(mi.sum()))
+    werte.append({"bild": a["name"], "art": "durchblick", "stuecke": len(st), "bildpunkte": int(m.sum())})
+    if st:
+        ys, xs = np.nonzero(m)
+        funde.append(stelle(a["name"], a, "Durchblick ins Oberteil", f"Haut durch das hohle Oberteil zu sehen: {len(st)} Stuecke, {int(m.sum())} "
+                            f"Bildpunkte, groesstes {max(st)} Bp. (Grenze {DURCHBLICK_PX}, Rand {DURCHBLICK_RAND * 100:.0f} % Stoff/Haar), "
+                            f"um y {int(np.median(ys))} x {int(np.median(xs))}", m, int(m.sum())))
+
+
 # Tiefenbild der Pruefszene: 3 Kanaele je 32 Stufen (0,5 mm); dunkle Stufen kommen durch sRGB verschoben an, daher feste Tabelle
 TIEFE_STUFEN = np.array([0, 6, 18, 25, 36, 42, 51, 60, 67, 76, 84, 91, 100, 108] + [8 * k + 4 for k in range(14, 32)])
 TIEFE_VON, TIEFE_BIS = 0.6, 10.0
@@ -904,6 +1017,8 @@ def messen(ordner, bericht, refordner=None, figuren=None, gegenproben=(), gegenp
             miss_fremd(a, foto, kl, funde, werte)
             miss_innen(a, kl, funde, werte, foto)
             miss_bein(a, kl, funde, werte)
+            miss_oberteil_bund(a, foto, kl, funde, werte)
+            miss_durchblick(a, foto, kl, funde, werte)
         elif a["zweck"] == "rock":
             miss_rock(a, foto, kl, funde, werte, ordner)
         elif a["zweck"] == "schritt":
