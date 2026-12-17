@@ -502,6 +502,16 @@ public sealed class FigurBau
     /// bekommen ihre Dreiecke zurueck.</summary>
     public const float SchnittLochGroesse = 0.10f;
 
+    /// <summary>A 1.66.0 (Weisung P12-974): so weit (m) ueber dem unteren Saum der deckenden Teile wird nichts Verdecktes geschnitten.</summary>
+    public const float SaumFrei = 0.10f;
+
+    /// <summary>Saum-Tabelle: Richtungen um die Koerperachse und Abstand (m) zur Achse, bis zu dem eine Ecke zum Rumpf zaehlt (ohne Arme).</summary>
+    public const int SaumSektoren = 48;
+    public const float SaumRumpf = 0.30f;
+
+    /// <summary>Nur fuer Gegenprobe/Vergleich (B2SAUMFREI=aus): Schnitt wie bis A 1.65.0.</summary>
+    private static bool SaumFreiAus => System.Environment.GetEnvironmentVariable("B2SAUMFREI") == "aus";
+
     /// <summary>So weit (m) wird ueber einer Ecke des Unterteils nach einem anderen Stoff gesucht.</summary>
     public const float InnenSuche = 0.05f;
 
@@ -1157,8 +1167,28 @@ public sealed class FigurBau
             }
             return best;
         }
+        // A 1.66.0 (Weisung P12-974, Fund Nico: Hosenbund zackig, Pullover sticht in Streifen unten heraus): unterer Saum der deckenden
+        // Teile (Stoffe nicht innen, ohne Hose, Schuh, Kopfbedeckung, nur Rumpf-Naehe) je Richtung um die Koerperachse. Dicht ueber diesem
+        // Saum (SaumFrei) wird nichts geschnitten: in Bewegung hebt sich der Saum, die Schnittkante darunter waere sichtbar.
+        var saumUnten = Enumerable.Repeat(float.PositiveInfinity, SaumSektoren).ToArray();
+        static int SaumSektor(Vector3 q) => (int)MathF.Floor(((MathF.Atan2(q.Z, q.X) / MathF.Tau) + 1f) * SaumSektoren) % SaumSektoren;
+        foreach (var m in outfit.Where(x => !IstSchuh(x.Name.ToString()) && !FigurNetz.IstKopfbedeckung(x.Name) && !IstHose(x.Name.ToString())))
+        {
+            for (var k = 0; k < m.Mesh.GetSurfaceCount(); k++)
+            {
+                var mn = m.GetActiveMaterial(k)?.ResourceName ?? "";
+                if (IstInnen(mn) || IstRadler(mn)) { continue; }
+                foreach (var q in (Vector3[])m.Mesh.SurfaceGetArrays(k)[(int)Mesh.ArrayType.Vertex])
+                {
+                    if (new Vector2(q.X, q.Z).Length() > SaumRumpf) { continue; }
+                    var sk0 = SaumSektor(q);
+                    saumUnten[sk0] = Math.Min(saumUnten[sk0], q.Y);
+                }
+            }
+        }
         foreach (var m in outfit)
         {
+            var amSaum = 0;
             var neu = new ArrayMesh();
             var weg = 0;
             var alle = 0;
@@ -1318,6 +1348,8 @@ public sealed class FigurBau
                         // Teile ist fuer die Hose unter dem Pullover an der Taille gedacht.
                         var ueberSchuh = istHose && schuhOben > float.NegativeInfinity && Math.Min(p[a].Y, Math.Min(p[b].Y, p[c].Y)) < KnoechelHoehe;
                         if (ueberSchuh && verdeckt[a] && verdeckt[b] && verdeckt[c] && mitteVerdeckt) { saumBleibt++; }
+                        else if (verdeckt[a] && verdeckt[b] && verdeckt[c] && mitteVerdeckt && !amHals
+                            && Math.Min(p[a].Y, Math.Min(p[b].Y, p[c].Y)) < saumUnten[SaumSektor(mitte)] + SaumFrei && !SaumFreiAus) { amSaum++; }
                         else if (verdeckt[a] && verdeckt[b] && verdeckt[c] && mitteVerdeckt && !amHals) { weg++; geschnitten.Add((a, b, c)); continue; }
                         behalten.Add(a);
                         behalten.Add(b);
@@ -1383,7 +1415,7 @@ public sealed class FigurBau
             if (alle > 0)
             {
                 Melde(string.Create(CultureInfo.InvariantCulture, $"  innen verdeckt {kleidung} halsansatz ({nacken.X:0.000},{nacken.Y:0.000},{nacken.Z:0.000})"));
-                Melde($"  innen verdeckt {kleidung} {m.Name}: dreiecke {alle}, weg {weg}, gegen kleine Loecher zurueck {zurueckGeholt}, inseln weg {inselWeg}, hinter den Pullover {geschoben}, ueber dem schuh behalten {saumBleibt}");
+                Melde($"  innen verdeckt {kleidung} {m.Name}: dreiecke {alle}, weg {weg}, gegen kleine Loecher zurueck {zurueckGeholt}, inseln weg {inselWeg}, hinter den Pullover {geschoben}, ueber dem schuh behalten {saumBleibt}, am saum behalten {amSaum}");
                 if (weg > 0 || geschoben > 0) { neu.ResourceName = m.Mesh.ResourceName; m.Mesh = neu; }
             }
         }
