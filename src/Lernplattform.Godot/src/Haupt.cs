@@ -141,6 +141,8 @@ public partial class Haupt : StadtBild
         // S 0.82.0 (Weisung P12-964 G2): im Bildvergleich mit dem Werkzeug (--nur-stadt) alle Orte wie das Werkzeug; der Schluessel
         // bleibt ohne den Schalter unveraendert (alter Zwischenspeicher gilt weiter)
         var alleOrte = BilderprobeNurStadt;
+        // Weisung P12-978: im Bildvergleich mit dem Werkzeug (nur --nur-stadt) auch ohne Dunst wie das Werkzeug
+        _ohneDunst = alleOrte;
         var schluessel = alleOrte
             ? StadtSpeicher.Schluessel(StadtRechnen.Rechner, "schere=" + schere, "stellen=" + stellen, "fest=" + fest, "jahreszeit=" + jahreszeit, "alleorte=True")
             : StadtSpeicher.Schluessel(StadtRechnen.Rechner, "schere=" + schere, "stellen=" + stellen, "fest=" + fest, "jahreszeit=" + jahreszeit);

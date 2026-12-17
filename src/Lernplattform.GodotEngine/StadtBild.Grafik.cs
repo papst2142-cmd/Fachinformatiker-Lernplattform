@@ -167,7 +167,7 @@ public partial class StadtBild
         env.GlowBloom = 0f;
         env.GlowHdrThreshold = 0.5f;
         env.GlowBlendMode = Godot.Environment.GlowBlendModeEnum.Additive;
-        env.FogEnabled = v3 && _g.Nebel;
+        env.FogEnabled = v3 && _g.Nebel && !_ohneDunst;
         // Nebel nach Abstand (wie der Dunst des Spiels: nah nichts, ab 12 zunehmend, an der Sichtweite voll)
         env.FogMode = Godot.Environment.FogModeEnum.Depth;
         env.FogDensity = 1f;
@@ -199,7 +199,7 @@ public partial class StadtBild
         var himmel = new Color(l[5], l[6], l[7]);
         // GP-08 Fund V2/V3-2: V3 nimmt die Abdunklung je Flaeche von V1 (Gehweg erkennbar), nur Godot-Merkmale dazu
         var v1 = _g.Variante != 2;
-        var dunst = _g.Variante == 1 || (_g.Variante == 3 && !_g.Nebel);
+        var dunst = !_ohneDunst && (_g.Variante == 1 || (_g.Variante == 3 && !_g.Nebel));
         // wie StadtFlaeche.Rechnen nach B-12 (Nico: Tag-Himmel immer hellblau): Himmel nach Tagesanteil mit dem Tag-Himmel
         // von Tageslicht.Tag (0,73/0,85/0,95) gemischt, nicht mehr mit dem Hintergrund der Farbwelt (GP-31 F1)
         var tagAnteil = Math.Clamp((l[0] - 0.42f) / 0.58f, 0f, 1f);

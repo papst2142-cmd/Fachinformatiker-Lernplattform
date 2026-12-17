@@ -28,6 +28,10 @@ public partial class StadtBild : Node3D
     /// Jahreszeit. Das Spiel setzt nichts: Shader und Bild bleiben unveraendert.</summary>
     private protected int _shaderJahreszeit = 3;
 
+    /// <summary>S 0.82.0 (Weisung P12-978, Nico 17.12.2026 08:42 MEZ): das Werkzeug zeichnet ohne Dunst ("ich muss die Stadt ja schon
+    /// so sehen, wie ich sie mir vorstelle"); das Spiel setzt nichts und behaelt den Dunst.</summary>
+    private protected bool _ohneDunst;
+
     /// <summary>Shader mit der Jahreszeit <see cref="_shaderJahreszeit"/>; bei Winter derselbe Shader. Fehlt die Zeile
     /// <c>#define JZ 3</c> genau einmal, ist das ein Fehler (nie still Winter zeigen, wenn eine andere Jahreszeit gewaehlt ist).</summary>
     private protected Shader MitJahreszeit(Shader s)

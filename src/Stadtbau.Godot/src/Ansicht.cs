@@ -35,6 +35,8 @@ public partial class Ansicht : StadtBild
     {
         // wie das Godot-Spiel (Haupt._Ready, Welle A 1.58.0): neue Schranke am Bahnuebergang, die Rechnung der Stadt ist dieselbe
         Bahnuebergang.NeuImProzess();
+        // Weisung P12-978 (Nico): das Werkzeug zeichnet ohne Dunst
+        _ohneDunst = true;
         _ordner = Wert("--daten") is { } w ? new Werkzeugordner(w) : Werkzeugordner.Standard();
         _vorrat = new Spieldatenvorrat(Quelle.Lesen);
         UmgebungUndKameraBauen();

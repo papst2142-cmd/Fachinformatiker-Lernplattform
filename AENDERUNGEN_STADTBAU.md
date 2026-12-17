@@ -10,7 +10,8 @@ Erste Stufe des neuen Werkzeugs in Godot: die 3D-Ansicht kann die Stadt jetzt so
 - Unter „Einstellungen“ gibt es den Punkt „Ansicht“ mit der Wahl „Ansicht: bisher“ (Vorgabe) und „Ansicht: Godot (Test)“. Mit „bisher“ bleibt alles wie heute.
 - Mit „Godot (Test)“ öffnet der Reiter 3D-Ansicht ein eigenes Fenster, das die Stadt mit derselben Technik zeichnet wie das Spiel in der Lernplattform: gleiche Stadt, gleiche Kamera, Tag und Nacht. Oben im Fenster lassen sich jedes vorhandene Projekt und jede Fassung von Stadt 1 wählen und das Projekt speichern.
 - Oben im Fenster lassen sich wie in der bisherigen Vorschau Tag oder Nacht, die Jahreszeit und ein Fest wählen. Beim Öffnen übernimmt das Fenster die Wahl aus der Vorschau des bisherigen Werkzeugs (Vorgabe: Tag, Sommer, kein Fest). Die Leiste wächst mit der Skalierung von Windows mit.
-- Das Fenster zeigt alle Gebäude der Stadt wie die bisherige 3D-Ansicht, auch die, die im Spiel erst später dazukommen (zum Beispiel Lokschuppen, Gewerbehof und Filiale), und lädt die Stadtteile um die Stelle, auf die die Kamera blickt.
+- Das Fenster zeigt alle Gebäude der Stadt wie die bisherige 3D-Ansicht, auch die, die im Spiel erst später dazukommen (zum Beispiel Lokschuppen, Gewerbehof und Filiale), und lädt alle Stadtteile.
+- Das Fenster zeichnet die Stadt ohne Dunst, damit man beim Bauen auch in der Ferne alles klar sieht. Das Spiel behält seinen Dunst.
 - Gespeichert wird genau wie im bisherigen Werkzeug: die Datei ist Byte für Byte dieselbe. Nach dem Schließen des Fensters öffnet das Werkzeug das Projekt neu.
 - Bauen und Bearbeiten geht weiter nur im bisherigen Werkzeug. Das neue Fenster gibt es vorerst nur unter Windows.
 

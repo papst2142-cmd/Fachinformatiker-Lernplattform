@@ -92,7 +92,7 @@ public partial class Ansicht
             return;
         }
         GetViewport().GetTexture().GetImage().SavePng(Path.Combine(_bpOrdner, e[0] + ".png"));
-        GD.Print(string.Create(CultureInfo.InvariantCulture, $"BILDERPROBE {e[0]} ziel {x:F2} {z:F2} abst {k.Abstand:F2} neig {k.Neigung:F1} dreh {k.Drehung:F0} uhr {_minute} kacheln {string.Join(",", _geladen.Order())} zeit {_zeit:R} kamera {_kamera.GlobalTransform} fov {_kamera.Fov:R} nah {_kamera.Near:R} proj {_kamera.Projection} frustum {_kamera.Size:R}/{_kamera.FrustumOffset} licht {string.Join(";", (_lichtSpiel ?? _d!.LichtUm(_minute)).Select(v => v.ToString("R", CultureInfo.InvariantCulture)))}"));
+        GD.Print(string.Create(CultureInfo.InvariantCulture, $"BILDERPROBE {e[0]} ziel {x:F2} {z:F2} abst {k.Abstand:F2} neig {k.Neigung:F1} dreh {k.Drehung:F0} uhr {_minute} kacheln {string.Join(",", _geladen.Order())} dreiecke {RenderingServer.ViewportGetRenderInfo(GetViewport().GetViewportRid(), RenderingServer.ViewportRenderInfoType.Visible, RenderingServer.ViewportRenderInfo.PrimitivesInFrame)} aufrufe {RenderingServer.ViewportGetRenderInfo(GetViewport().GetViewportRid(), RenderingServer.ViewportRenderInfoType.Visible, RenderingServer.ViewportRenderInfo.DrawCallsInFrame)} zeit {_zeit:R} kamera {_kamera.GlobalTransform} fov {_kamera.Fov:R} nah {_kamera.Near:R} proj {_kamera.Projection} frustum {_kamera.Size:R}/{_kamera.FrustumOffset} licht {string.Join(";", (_lichtSpiel ?? _d!.LichtUm(_minute)).Select(v => v.ToString("R", CultureInfo.InvariantCulture)))}"));
         _bpNr++;
         _bpWarte = 0;
     }

@@ -278,7 +278,8 @@ public partial class StadtBild
         var geaendert = neu || _gruenAngewandt != _g.Gruen || _teilAngewandt != _g.Teil;
         for (var i = 0; i < _d.Kacheln.Count; i++)
         {
-            var a = _d.Kacheln[i].Abstand(_ort.X, _ort.Z);
+            // Weisung P12-978: ohne Dunst laedt das Werkzeug alle Stadtteile (sonst stuenden in der Ferne graue Fernkaesten)
+            var a = _ohneDunst ? 0f : _d.Kacheln[i].Abstand(_ort.X, _ort.Z);
             if (a <= _d.Nah && _geladen.Add(i))
             {
                 geaendert = true;
