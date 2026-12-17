@@ -41,7 +41,7 @@ public static class FigurFederPruefung
     /// <summary>Groesste Dehnung zwischen Nachbarketten (ab Glied 2) und kleinster Saum-Winkel fuer die Gelenke <paramref name="p"/>.</summary>
     public static (float Dehnung, float Winkel) Werte(Vector3[,] p, float[,] ruhe)
     {
-        int K = FigurFeder.Ketten, G = FigurFeder.Glieder;
+        const int K = FigurFeder.Ketten, G = FigurFeder.Glieder;
         var dehnung = 0f;
         for (var g = 2; g < G; g++)
         {

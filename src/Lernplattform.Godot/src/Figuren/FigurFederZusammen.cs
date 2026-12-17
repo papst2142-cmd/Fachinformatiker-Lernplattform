@@ -60,7 +60,7 @@ public sealed partial class FigurFederZusammen : SkeletonModifier3D
     /// <summary>Ausgleich (auch fuer Bau und Pruefung, die das Skelett Bild fuer Bild selbst rechnen).</summary>
     public static void Ausgleichen(Skeleton3D sk, int[,] kn, float[] ruhe)
     {
-        int K = FigurFeder.Ketten, G = FigurFeder.Glieder;
+        const int K = FigurFeder.Ketten, G = FigurFeder.Glieder;
         var p = new Vector3[K, G];
         for (var c = 0; c < K; c++)
         {

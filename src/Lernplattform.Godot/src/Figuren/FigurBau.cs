@@ -217,13 +217,6 @@ public sealed class FigurBau
                     // die Federn laufen ab hier in jeder Haltung des Baus (Radler, Durch) wie im Spiel mit
                     _ualAp ??= (_ual = Lade(_q + "ual1/UAL1_RM.glb")).FindChildren("*", "AnimationPlayer", true, false).OfType<AnimationPlayer>().First();
                     FigurFeder.Ruhe ??= _ualAp.GetAnimation("Idle_Loop");
-                    if (FigurFeder.Passe >= 0f && FigurFeder.PasseGewichte)
-                    {
-                        // Rock v9 (Nico 17.12.2026 09:45 MEZ): die Passe ueber den Federn laeuft mit den Gewichten des Koerpers wie eine Hose,
-                        // sonst stach das Gesaess beim Kriechen durch den Stoff
-                        var pe = roecke.Sum(r => FigurGesaess.HoseGewichte(sk, koerper, r));
-                        Melde($"  rock passe {k} {kleidung}: ecken mit koerper-gewichten {pe}");
-                    }
                     var (fk, fe, fb) = FigurFeder.Anlegen(sk, roecke);
                     FigurFeder.Einrichten(sk);
                     Melde($"  rock federn {k} {kleidung}: knochen {fk}, ecken {fe}, {fb}");
