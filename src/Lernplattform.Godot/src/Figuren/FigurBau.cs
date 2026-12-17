@@ -1709,7 +1709,9 @@ public sealed class FigurBau
                 // A 1.66.0 Teil 12 (Fund Pruefbilder 3 auf zk: Bauer Ruecken, Waldlaeuferin Brust stachen weiter durch): unter engem Stoff
                 // (weniger als HautLuft zwischen Haut und naechstem Stoff) faellt die Haut weg wie bis A 1.65.0; dort gibt es keinen Spalt,
                 // durch den man von unten hineinsieht
-                return HautStoffAus || Luft(v) >= HautLuft;
+                // kein Stoff waagerecht davor (Schulter, oberer Rand des Mieders): die Haut bleibt nur nach den alten Regeln (Fund Pruefbilder 3,
+                // Frau Bauer: Linie am Schulterblatt)
+                return HautStoffAus || (Luft(v) >= HautLuft && float.IsFinite(Luft(v)));
             }
             var luftJe = new Dictionary<int, float>();
             float Luft(int v0)
