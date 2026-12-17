@@ -664,7 +664,8 @@ jobs:
     # Teilpruefungen auf drei Rechnern, je Teil dieselben Pruefungen und dieselbe Grenze (timeout 1800 s); jeder Abschnitt laeuft in
     # genau einem Teil (prueft der Job figuren). Aufteilung nach den Zeiten je Abschnitt (Zeilen "FIGURPRUEFUNG zeit"):
     # Durchstich Arm je Koerper ein Teil (rund 40 % der Pruefung). Ein neuer Abschnitt in FigurPruefung muss hier in einen Teil,
-    # sonst ist der Job figuren rot ("in 0 Teilen").
+    # sonst ist der Job figuren rot ("in 0 Teilen"). Weisung L-76: neu verteilt nach den Zeiten aus godot_spiel 71 (Teil 1 hatte
+    # 1511 s von 1800 s): nacken (694 s) zu kern/ich_sicht, hand_luecke und knoechel zu arm_mann, haaransatz zu arm_frau.
     name: figuren (Teil ${{ matrix.teil }} von 3)
     runs-on: ubuntu-latest
     timeout-minutes: 60
@@ -673,11 +674,11 @@ jobs:
       matrix:
         include:
           - teil: 1
-            abschnitte: "arm_mann,nacken"
+            abschnitte: "arm_mann,hand_luecke,knoechel"
           - teil: 2
-            abschnitte: "arm_frau,oberteil,ich_ruhig,vorschau,gang,farbe,leute_farbe,hautton,radler,saum"
+            abschnitte: "arm_frau,oberteil,ich_ruhig,vorschau,gang,farbe,leute_farbe,hautton,radler,saum,haaransatz"
           - teil: 3
-            abschnitte: "kern,ich_sicht,hand_luecke,haaransatz,knoechel"
+            abschnitte: "kern,ich_sicht,nacken"
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-dotnet@v5
