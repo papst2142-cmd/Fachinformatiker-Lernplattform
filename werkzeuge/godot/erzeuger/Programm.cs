@@ -1,10 +1,9 @@
-// Phase 1 (Weisungen GP-31 B, GP-32): Erzeuger fuer den Godot-Teil (Plan GP-14 Schritt 2). Schreibt aus dem Spiel der App
-// 1:1 die Shader (StadtFlaeche.Quellen, voll und Teilprogramme Boden/Haus/Baum, als Godot-Shader), die Merkmal-Tabelle der
+// Phase 1 (Weisungen GP-31 B, GP-32): Erzeuger fuer den Godot-Teil (Plan GP-14 Schritt 2). Schreibt aus der Engine
+// 1:1 die Shader (StadtShaderQuellen.Quellen, bis GU-02 StadtFlaeche.Quellen der App, voll und Teilprogramme Boden/Haus/Baum, als Godot-Shader), die Merkmal-Tabelle der
 // Teilprogramme und die Texturen als Bildgitter fuer Godots Texture2DArray nach src/Lernplattform.Godot/daten/ (nie
 // eingecheckt). Die Stadt selbst rechnet der Godot-Teil beim Start (StadtRechnen.cs). Nur Bauwerkzeug, nicht ausgeliefert.
 // Uebernommen aus dem Ausleser der Godot-Probe (Zweig GP), ohne Netze, Schere und Auflagen.
 using System.Numerics;
-using System.Reflection;
 using Lernplattform.Core.Spiel.Probe;
 using Lernplattform.Core.Stadtbau;
 using SkiaSharp;
@@ -33,22 +32,17 @@ public static class Programm
         return 0;
     }
 
-    /// <summary>Holt die Shader-Quelle des Spiels (StadtFlaeche.Quellen, intern) per Reflexion aus Lernplattform.App.</summary>
+    /// <summary>Holt die Shader-Quelle der Stadt aus der Engine (<see cref="StadtShaderQuellen"/>; Umstieg Godot GU-02: vorher per
+    /// Reflexion aus StadtFlaeche.Quellen der App, Text gleich). OpenGL ES 3.0 wie bisher.</summary>
     private static void ShaderSchreiben(string ziel)
     {
-        var app = Assembly.Load("Lernplattform.App");
-        var typ = app.GetType("Lernplattform.Spiel.StadtFlaeche", throwOnError: true)!;
-        var quellen = typ.GetMethod("Quellen", BindingFlags.NonPublic | BindingFlags.Static)!;
-        var version = new Avalonia.OpenGL.GlVersion(Avalonia.OpenGL.GlProfileType.OpenGLES, 3, 0);
         // GP-16 (Compatibility zuerst): Teilprogramme Boden/Haus/Baum wie das Spiel ab A 1.53.3 (B-08, ShaderTeile): je Teil
         // ein eigener Shader, der nur den Code seiner Materialien traegt; "voll" bleibt der bisherige Shader (Dateiname gleich)
         var teile = new[] { (ShaderTeil.Voll, ""), (ShaderTeil.Boden, "_boden"), (ShaderTeil.Haus, "_haus"), (ShaderTeil.Baum, "_baum") };
         foreach (var (name0, instanzen, teil, endung) in new[] { ("stadt", false), ("instanz", true) }.SelectMany(a => teile.Select(t => (a.Item1, a.Item2, t.Item1, t.Item2))))
         {
             var name = name0 + endung;
-            var t = quellen.Invoke(null, [true, version, false, instanzen, false, 3, teil])!;
-            var ecke = (string)t.GetType().GetField("Item1")!.GetValue(t)!;
-            var pixel = (string)t.GetType().GetField("Item2")!.GetValue(t)!;
+            var (ecke, pixel) = StadtShaderQuellen.Quellen(true, 3, 0, false, instanzen, false, 3, teil);
             if (endung.Length == 0)
             {
                 File.WriteAllText(Path.Combine(ziel, "spiel_" + name + "_ecke.glsl.txt"), ecke);
