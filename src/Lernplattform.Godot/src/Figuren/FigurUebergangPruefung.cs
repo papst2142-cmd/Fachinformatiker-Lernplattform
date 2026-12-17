@@ -18,11 +18,17 @@ namespace Lernplattform.GodotSpiel.Figuren;
 
 public static class FigurUebergangPruefung
 {
-    public readonly record struct Ergebnis(float TiefCm, string TiefWo, float SprungCm, string SprungWo, float HaltCm);
+    public readonly record struct Ergebnis(float TiefCm, string TiefWo, float SprungCm, string SprungWo, float HaltCm, float RutschCm = 0f, string RutschWo = "-");
 
     /// <summary>Grenzen: Fuesse hoechstens UnterCm unter dem Boden des Stehens; beim Anhalten rueckt kein Fuss gegenueber dem Becken
     /// mehr als SprungCm (Ruck je Bild) (Halt = groesste Verschiebung durch den Fuss-Halt, nur gemeldet).</summary>
     public const float UnterCm = 1f, SprungCm = 8f;
+
+    /// <summary>A 1.66.0 Teil 15 (Nico 17.12.2026 21:28 MEZ, Rundum-Video Hosenanzug Sekunde 24: "wenn die Dame beim Rennen aufhoert,
+    /// glitschen die Beine nochmal"): beim Anhalten rutscht kein Fuss, der am Boden steht (Ballen hoechstens BodenCm ueber dem Boden
+    /// des Stehens), waagrecht in der Welt um mehr als RutschCm (wie FigurGangPruefung.RutschenCm) waehrend er steht. Gegenprobe:
+    /// derselbe Ablauf, aber die Figur gleitet nach dem Loslassen noch GegenprobeGleitenMs weiter (muss rot sein).</summary>
+    public const float RutschCm = 2f, BodenCm = 2f, GegenprobeGleitenMs = 0.5f;
 
     /// <summary>Nur die Gegenprobe: Uebergaenge wie bis Teil 9 (kein Mischen der Hoehe, keine Boden-Regel, kein Loesen des Fuss-Halts;
     /// AsyncLocal, Sammelliste 307).</summary>
@@ -31,7 +37,7 @@ public static class FigurUebergangPruefung
     private static bool Diag => System.Environment.GetEnvironmentVariable("B2UEBERGANGDIAG") == "1";
 
     /// <summary>Ein Ablauf: Liste von (Dauer s, Tun, Wunsch-Tempo m/s); Tempo 0 bei Stehen = loslassen (Auslauf).</summary>
-    public static Ergebnis Pruefen(Node wurzel, PyObjekt aussehen, string name, (float Dauer, FigurTun Tun, float Ms)[] ablauf)
+    public static Ergebnis Pruefen(Node wurzel, PyObjekt aussehen, string name, (float Dauer, FigurTun Tun, float Ms)[] ablauf, float gleiten = 0f)
     {
         var sf = new Spielfigur(aussehen);
         wurzel.AddChild(sf.Knoten);
@@ -50,6 +56,9 @@ public static class FigurUebergangPruefung
         Vector3[]? alt = null;
         Vector3[]? alt2 = null;
         var t = 0f;
+        var (rutsch, rutschWo) = (0f, "-");
+        var stand = new Vector3?[2];
+        var amBoden = new int[2];
         foreach (var (dauer, tun, wunsch) in ablauf)
         {
             nr++;
@@ -63,7 +72,7 @@ public static class FigurUebergangPruefung
                     (gehMs, auslauf) = FigurGang.Auslauf(gehMs, auslauf, dt, sf.KannStehen);
                 }
                 else { gehMs = 0f; auslauf = 0f; }
-                ort += new Vector3(0f, 0f, gehMs * dt);
+                ort += new Vector3(0f, 0f, (gehMs + (nr == letzter ? gleiten : 0f)) * dt);
                 var tunJetzt = tun == FigurTun.Sitzen ? FigurTun.Sitzen : tun == FigurTun.Ducken ? FigurTun.Ducken : FigurTun.Gehen;
                 (Vector3, float, float)? haltung = tun == FigurTun.Sitzen ? (ort, 0f, Innenraum.FigurHoehe / Innenraum.Meter) : null;
                 sf.Takt(dt, ort, 0f, einheiten, gehMs, tunJetzt, haltung);
@@ -85,6 +94,17 @@ public static class FigurUebergangPruefung
                 // Sprung und Halt nur im letzten Abschnitt (Anhalten; im Laufen bewegt sich der schwingende Fuss natuerlich schnell)
                 if (nr == letzter && sp > sprung) { (sprung, sprungWo) = (sp, wo); }
                 if (nr == letzter) { halt = Math.Max(halt, sf.HaltVerschub * 100f); }
+                // Rutschen beim Anhalten (Teil 15): ein Ballen, der zwei Bilder hintereinander am Boden steht, bleibt waagrecht an seinem Platz
+                for (var f = 0; f < 2; f++)
+                {
+                    var amB = (p[f].Y - ort.Y - ruheTief.Value) * 100f <= BodenCm;
+                    amBoden[f] = amB ? amBoden[f] + 1 : 0;
+                    if (amBoden[f] < 2 || nr != letzter) { stand[f] = amBoden[f] >= 1 ? p[f] : null; continue; }
+                    stand[f] ??= p[f];
+                    var w = new Vector2(p[f].X - stand[f]!.Value.X, p[f].Z - stand[f]!.Value.Z).Length() * 100f;
+                    if (w > rutsch) { (rutsch, rutschWo) = (w, wo + (f == 0 ? " ball_l" : " ball_r")); }
+                    if (Diag) { GD.Print(string.Create(CultureInfo.InvariantCulture, $"RUTSCHDIAG {wo} f{f} w {w:0.0} y {(p[f].Y - ort.Y - ruheTief.Value) * 100f:0.0} x {p[f].X:0.000} z {p[f].Z:0.000}")); }
+                }
                 if (Diag)
                 {
                     GD.Print(string.Create(CultureInfo.InvariantCulture,
@@ -93,7 +113,7 @@ public static class FigurUebergangPruefung
             }
         }
         sf.Knoten.QueueFree();
-        return new Ergebnis(tief, tiefWo, sprung, sprungWo, halt);
+        return new Ergebnis(tief, tiefWo, sprung, sprungWo, halt, rutsch, rutschWo);
     }
 
     /// <summary>Teil des Berichts (pruefung.json) und rote Funde: je Koerper die Ablaeufe, jetzt und Gegenprobe (alter Stand).</summary>
@@ -122,14 +142,24 @@ public static class FigurUebergangPruefung
                     try { e = Pruefen(wurzel, aus, name, ab); }
                     finally { AlteUebergaengeFuerPruefung.Value = false; }
                     var anhalten = name.StartsWith("anhalten", StringComparison.Ordinal);
-                    var r = e.TiefCm > UnterCm || (anhalten && e.SprungCm > SprungCm);
+                    var r = e.TiefCm > UnterCm || (anhalten && (e.SprungCm > SprungCm || e.RutschCm > RutschCm));
                     var art = alt ? "gegenprobe" : "jetzt";
-                    if (!alt && r) { rotListe.Add(string.Create(CultureInfo.InvariantCulture, $"Uebergang {k} {name}: unter Boden {e.TiefCm:0.0} cm (Grenze {UnterCm}), Sprung {e.SprungCm:0.0} cm (Grenze {SprungCm})")); }
-                    zeilen.Add(string.Create(CultureInfo.InvariantCulture, $" {{\"koerper\":\"{k}\",\"ablauf\":\"{name}\",\"stand\":\"{art}\",\"unter_boden_cm\":{e.TiefCm:0.0},\"wo\":\"{e.TiefWo}\",\"sprung_cm\":{e.SprungCm:0.0},\"sprung_wo\":\"{e.SprungWo}\",\"halt_cm\":{e.HaltCm:0.0},\"rot\":{(r ? "true" : "false")}}}"));
-                    GD.Print(string.Create(CultureInfo.InvariantCulture, $"FIGURPRUEFUNG uebergang {k} {name} {art}: unter boden {e.TiefCm:0.0} cm ({e.TiefWo}) sprung {e.SprungCm:0.0} cm ({e.SprungWo}) halt {e.HaltCm:0.0} cm {(r ? "ROT" : "ok")}"));
+                    if (!alt && r) { rotListe.Add(string.Create(CultureInfo.InvariantCulture, $"Uebergang {k} {name}: unter Boden {e.TiefCm:0.0} cm (Grenze {UnterCm}), Sprung {e.SprungCm:0.0} cm (Grenze {SprungCm}), Rutschen {e.RutschCm:0.0} cm (Grenze {RutschCm}, {e.RutschWo})")); }
+                    zeilen.Add(string.Create(CultureInfo.InvariantCulture, $" {{\"koerper\":\"{k}\",\"ablauf\":\"{name}\",\"stand\":\"{art}\",\"unter_boden_cm\":{e.TiefCm:0.0},\"wo\":\"{e.TiefWo}\",\"sprung_cm\":{e.SprungCm:0.0},\"sprung_wo\":\"{e.SprungWo}\",\"halt_cm\":{e.HaltCm:0.0},\"rutsch_cm\":{e.RutschCm:0.0},\"rutsch_wo\":\"{e.RutschWo}\",\"rot\":{(r ? "true" : "false")}}}"));
+                    GD.Print(string.Create(CultureInfo.InvariantCulture, $"FIGURPRUEFUNG uebergang {k} {name} {art}: unter boden {e.TiefCm:0.0} cm ({e.TiefWo}) sprung {e.SprungCm:0.0} cm ({e.SprungWo}) rutsch {e.RutschCm:0.0} cm ({e.RutschWo}) halt {e.HaltCm:0.0} cm {(r ? "ROT" : "ok")}"));
                     if (alt) { gegen[name] = gegen.GetValueOrDefault(name) || r; }
                 }
             }
+        }
+        // Gegenprobe Rutschen (Teil 15): Anhalten aus dem Hoechsttempo, die Figur gleitet nach dem Loslassen noch weiter: rot je Koerper
+        foreach (var (k, _) in FigurTabelle.Koerper)
+        {
+            if (System.Environment.GetEnvironmentVariable("B2UEBERGANGNUR") is { Length: > 0 } nur2 && nur2 != "anhalten_hoechst") { continue; }
+            var aus = new PyObjekt { { "koerper", k }, { "kleidung", "alltag" }, { "frisur", "kurz" }, { "haarfarbe", "braun" }, { "haut", "hell" }, { "bart", "keiner" }, { "oberteil", "cyan" } };
+            var g = Pruefen(wurzel, aus, "gegenprobe_rutschen", [(3f, FigurTun.Gehen, FigurGang.HoechstMs), (3f, FigurTun.Stehen, 0f)], GegenprobeGleitenMs);
+            if (g.RutschCm <= RutschCm) { rotListe.Add(string.Create(CultureInfo.InvariantCulture, $"Gegenprobe Uebergang Rutschen {k}: gleitende Figur nicht rot ({g.RutschCm:0.0} cm, Pruefung blind)")); }
+            zeilen.Add(string.Create(CultureInfo.InvariantCulture, $" {{\"koerper\":\"{k}\",\"ablauf\":\"anhalten_hoechst\",\"stand\":\"gegenprobe_rutschen\",\"rutsch_cm\":{g.RutschCm:0.0},\"rutsch_wo\":\"{g.RutschWo}\"}}"));
+            GD.Print(string.Create(CultureInfo.InvariantCulture, $"FIGURPRUEFUNG uebergang {k} gegenprobe_rutschen: rutsch {g.RutschCm:0.0} cm ({g.RutschWo})"));
         }
         // Gegenprobe: der alte Stand ist beim Hocken, Sitzen und Anhalten aus dem Hoechsttempo bei mindestens einem Koerper rot (sonst ist
         // die Pruefung blind)

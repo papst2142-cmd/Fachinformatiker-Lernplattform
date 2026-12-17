@@ -258,6 +258,10 @@ public sealed class Spielfigur
         public float Drehung;
         public Vector3 Rest;
         public float RestZeit;
+        /// <summary>Teil 15: nach dem Loesen (HaltHoch) setzt der Fuss angehoben nach statt zu schleifen.</summary>
+        public bool Nachsetzen;
+        /// <summary>Teil 15: Stelle (Welt), an der der nachsetzende Fuss aufsetzt (fest ab 70 % des Nachsetzens).</summary>
+        public Vector3? Landung;
     }
 
     /// <summary>Gehtempo (m/s) dieses Koerpers im Original (Phase nach dem Standfuss): bis hier geht die Figur.</summary>
@@ -1221,17 +1225,41 @@ public sealed class Spielfigur
     /// <summary>Hebt der Fuss-Halt einen Fuss hoeher als so (m) ueber seine Stelle (Bein zu kurz), loest er sich.</summary>
     public const float HaltHoch = 0.03f;
 
+    /// <summary>Nachsetzen nach dem Loesen (Teil 15): Dauer (s) und hoechste Hebung (m).</summary>
+    public const float NachsetzenZeit = 0.2f, NachsetzenHub = 0.04f;
+
+    /// <summary>Hoehe des tieferen Ballens ueber dem Boden (m) im ersten Bild der Ruhehaltung, wie im Takt gehoben (Teil 15).</summary>
+    private float? _ballBoden;
+
+    private float BallStand()
+    {
+        var h = _gl.Neu();
+        var g = new Transform3D[_gl.Anzahl];
+        _gl.Abtasten(FigurBewegungen.Hole("Idle_Loop"), 0f, h);
+        var hebung = FigurFusshoehe.Bei(FigurModell.Tabelle().Fuss[_m.Koerper]["Idle_Loop"], 0f);
+        var vorher = TiefsterPunkt(h);
+        Entspannt(h);
+        hebung += vorher - TiefsterPunkt(h);
+        _gl.Global(h, g);
+        var ball = Math.Min((_skelZuModell * g[_ballL].Origin).Y, (_skelZuModell * g[_ballR].Origin).Y);
+        return Math.Max(0f, (ball + hebung) * _m.Skala);
+    }
+
     private void FussHalt(float dt, float skala, float boden, float einheiten, bool neu)
     {
         _gl.Global(_h, _g);
         var welt = Knoten.Transform * _skelZuModell;
         var inv = welt.Basis.Inverse();
         HaltVerschub = 0f;
+        _ballBoden ??= BallStand();
         foreach (var links in new[] { true, false })
         {
             var f = links ? _links : _rechts;
             var ball = welt * _g[links ? _ballL : _ballR].Origin;
-            var ueber = (ball.Y - boden) / einheiten;
+            // A 1.66.0 Teil 15 (Nico 17.12.2026 21:28 MEZ, Beine glitschen beim Anhalten aus dem Rennen): "ueber dem Boden" zaehlt ab der
+            // Hoehe des Ballens im Stand (BallStand, rund 1,7 cm), nicht ab der Sohle; bisher griff der
+            // Halt nach dem Loesen erst wieder bei 0,3 cm ueber der Standhoehe, der Fuss schliff 2 cm hoch bis 20 cm ueber den Boden
+            var ueber = ((ball.Y - boden) / einheiten) - _ballBoden.Value;
             // nach dem Loesen (HaltHoch) erst wieder halten, wenn der Rest ausgelaufen ist (sonst spraenge der Fuss zurueck)
             var steht = f.Haelt ? ueber <= 0.03f : neu && ueber <= 0.02f && (f.RestZeit <= 0f || FigurUebergangPruefung.AlteUebergaengeFuerPruefung.Value);
             Vector3 verschub;
@@ -1258,7 +1286,40 @@ public sealed class Spielfigur
             {
                 f.Haelt = false;
                 f.RestZeit = Math.Max(0f, f.RestZeit - dt);
-                verschub = f.Rest * (f.RestZeit / 0.1f);
+                if (f.Nachsetzen)
+                {
+                    // A 1.66.0 Teil 15 (Nico 17.12.2026 21:28 MEZ, Beine glitschen beim Anhalten aus dem Rennen): der geloeste Fuss gleitet
+                    // nicht ueber den Boden in die Bewegung zurueck, sondern setzt in NachsetzenZeit angehoben (bis NachsetzenHub) nach,
+                    // waagrecht weich (wie RuheSchritt)
+                    // (erst heben, dann vor; die letzten 30 % senkt er sich nur noch an der festen Landestelle und haelt dort sofort)
+                    var e = 1f - (f.RestZeit / NachsetzenZeit);
+                    var hub = new Vector3(0f, NachsetzenHub * einheiten * MathF.Sin(MathF.PI * e), 0f);
+                    if (e < 0.7f)
+                    {
+                        verschub = (f.Rest * (1f - Glatt(Math.Clamp((e - 0.15f) / 0.55f, 0f, 1f)))) + hub;
+                    }
+                    else
+                    {
+                        if (f.Landung is null) { f.Landung = ball; }
+                        verschub = f.Landung.Value - ball;
+                        verschub.Y = 0f;
+                        verschub += hub;
+                    }
+                    if (f.RestZeit <= 0f)
+                    {
+                        f.Nachsetzen = false;
+                        if (f.Landung is { } la && neu)
+                        {
+                            f.Haelt = true;
+                            f.Anker = la;
+                            f.Drehung = _drehung;
+                            verschub = la - ball;
+                            verschub.Y = 0f;
+                        }
+                        f.Landung = null;
+                    }
+                }
+                else { verschub = f.Rest * (f.RestZeit / 0.1f); }
             }
             if (verschub.LengthSquared() < 1e-12f) { continue; }
             HaltVerschub = Math.Max(HaltVerschub, verschub.Length() / einheiten);
@@ -1270,6 +1331,9 @@ public sealed class Spielfigur
                 // Fuss hebt sich), loest sich der Halt und der Fuss laeuft wie beim Abheben in 0,1 s in die Bewegung zurueck. Bisher blieb der
                 // hintere Fuss beim Bremsen bis 24 cm hinter seiner Stelle, hob sich 9 cm und sprang dann in einem Bild nach vorn.
                 f.Haelt = false;
+                f.Nachsetzen = true;
+                f.Landung = null;
+                f.RestZeit = NachsetzenZeit;
             }
         }
     }
@@ -1332,12 +1396,14 @@ public sealed class Spielfigur
             var erst = links == _ruheErster;
             var e = Math.Clamp((_wechsel - (erst ? 0f : 0.5f)) / 0.5f, 0f, 1f);
             var ee = Glatt(e);
+            // Teil 15: erst heben, dann vor, zuletzt nur senken (sonst schleift der Fuss am Anfang und Ende flach ueber den Boden)
+            var ew = Glatt(Math.Clamp((e - 0.15f) / 0.7f, 0f, 1f));
             var anker = links ? _ankerL : _ankerR;
             var ziel = links ? zielL : zielR;
             var weg = ziel - anker;
             weg.Y = 0;
             var hub = weg.Length() > 0.02f * einheiten ? 0.05f * einheiten * MathF.Sin(MathF.PI * ee) : 0f;
-            var soll = anker.Lerp(ziel, ee) + new Vector3(0, hub, 0);
+            var soll = anker.Lerp(ziel, ew) + new Vector3(0, hub, 0);
             var ball = welt * _g[links ? _ballL : _ballR].Origin;
             var verschub = soll - ball;
             if (verschub.LengthSquared() < 1e-12f) { continue; }
