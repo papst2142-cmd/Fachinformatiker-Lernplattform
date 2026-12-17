@@ -290,8 +290,7 @@ public static class FigurPruefung
         // vorher stand die Rechnung vor der Naht-Pruefung, eine rote Naht-Zeile blieb ungedeckt unbemerkt ("FIGUREN OK MIT LISTE")
         // A 1.65.0 (Baustein 8): Naht-Pruefung des Baus (Zeilen "naht ..." in bau_bericht.txt, FigurNaht)
         Grenze("kern_2");
-        if (Teil("naht")) { sb.Append(",\n\"naht\":[\n").Append(NahtBericht(rot)).Append(']'); }
-        Grenze("naht");
+        sb.Append(",\n\"naht\":[\n").Append(Abschnitt("naht", () => NahtBericht(rot))).Append(']');
         bew.Free();
         return Abschluss(sb, rot, bekannt, teilpruefung ? $"{teile ?? "alle"} | {kleidungen ?? "alle"}" : null, teilpruefung ? _rotJe : null, bericht);
     }

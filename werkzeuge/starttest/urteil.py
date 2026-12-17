@@ -1388,6 +1388,8 @@ def main():
         return selbsttest()
     if len(sys.argv) == 2 and sys.argv[1] == "github":
         return urteil_github.aus_github(soll_liste)
+    if len(sys.argv) == 3 and sys.argv[1] == "github" and sys.argv[2] == "godot":
+        return urteil_github.aus_github(soll_liste, "godot")
     if len(sys.argv) == 5 and sys.argv[1] == "lauf2":
         return lauf2(int(sys.argv[2]), sys.argv[3], sys.argv[4])
     print(__doc__)
