@@ -88,28 +88,48 @@ public partial class Haupt
         HudVorlesen(Wohnung.UmbauTitel + " " + _umbau.Text);
     }
 
-    /// <summary>Ueber den Kartonstapel (wie UmbauBlaseSetzen der App), sonst oben in der Mitte; immer im freien Bereich.</summary>
+    /// <summary>Hoehe des Kartonstapels (zwei Lagen, Innenraum.Deko.Kartons: 0,5 + 0,4 Meter des Innenraums).</summary>
+    private const float KartonHoehe = 0.9f * Innenraum.Meter;
+
+    /// <summary>
+    /// Weisung GU-07 (Nico): neben den Kartonstapel, nie auf ihn (<see cref="UmbauLage"/>). Umriss des Stapels im Bild = Rechteck um die
+    /// acht Ecken seines Kastens (Grundflaeche aus "kartons", Hoehe <see cref="KartonHoehe"/>); Ecken hinter der Kamera zaehlen nicht.
+    /// </summary>
     private void UmbauBlaseSetzen(PanelContainer blase, Spielstand stand, (float Oben, float Unten) frei)
     {
         var bild = GetViewport().GetVisibleRect().Size;
         blase.Size = Vector2.Zero;
         var gross = blase.GetCombinedMinimumSize();
         blase.Size = gross;
-        var links = (bild.X - gross.X) / 2;
-        var oben = frei.Oben + HudP(8);
+        BildRechteck? stapel = null;
         if (Wohnung.Bleibe(stand.Wohnung, stand.Inhalt) is { } bleibe && SpielDaten.Get(bleibe, "kartons") is List<object?> { Count: 4 } k)
         {
             // der Raum liegt senkrecht unter der Stadt (InnenAnsicht.Tiefe), Boden auf dieser Hoehe
-            var punkt = new Vector3((float)(Py.F(k[0]) + (Py.F(k[2]) / 2)), InnenAnsicht.Tiefe + 1.6f, (float)(Py.F(k[1]) + (Py.F(k[3]) / 2)));
-            if (!_kamera.IsPositionBehind(punkt))
+            var (x0, z0) = ((float)Py.F(k[0]), (float)Py.F(k[1]));
+            var (x1, z1) = (x0 + (float)Py.F(k[2]), z0 + (float)Py.F(k[3]));
+            var ecken = new List<(double, double)>();
+            foreach (var x in (float[])[x0, x1])
             {
-                var p = _kamera.UnprojectPosition(punkt);
-                links = p.X - (gross.X / 2);
-                oben = p.Y - gross.Y - HudP(8);
+                foreach (var z in (float[])[z0, z1])
+                {
+                    foreach (var y in (float[])[InnenAnsicht.Tiefe, InnenAnsicht.Tiefe + KartonHoehe])
+                    {
+                        var punkt = new Vector3(x, y, z);
+                        if (!_kamera.IsPositionBehind(punkt))
+                        {
+                            var p = _kamera.UnprojectPosition(punkt);
+                            ecken.Add((p.X, p.Y));
+                        }
+                    }
+                }
             }
+            stapel = BildRechteck.Um(ecken);
         }
-        links = Math.Clamp(links, HudP(4), Math.Max(HudP(4), bild.X - gross.X - HudP(4)));
-        oben = Math.Clamp(oben, frei.Oben + HudP(4), Math.Max(frei.Oben + HudP(4), bild.Y - frei.Unten - gross.Y - HudP(4)));
-        blase.Position = new Vector2(links, oben);
+        var (links, oben) = UmbauLage.Lage(bild.X, bild.Y, frei.Oben, frei.Unten, (gross.X, gross.Y), stapel, HudP(1));
+        blase.Position = new Vector2((float)links, (float)oben);
+        UmbauStapelZuletzt = stapel;
     }
+
+    /// <summary>Umriss des Stapels beim letzten Setzen (Proben).</summary>
+    internal BildRechteck? UmbauStapelZuletzt { get; private set; }
 }
