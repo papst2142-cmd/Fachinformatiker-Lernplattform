@@ -100,7 +100,7 @@ public sealed class GodotLadeFolgeTests
         var aufbauen = haupt[haupt.IndexOf("private bool NochAmRechnen()", StringComparison.Ordinal)..haupt.IndexOf("public override void _Process(", StringComparison.Ordinal)]
             + File.ReadAllText(Path.Combine(Pfade.Wurzel, "src", "Lernplattform.GodotEngine", "StadtBild.Aufbau.cs"));
         Assert.Contains("private protected override void NachDenSaetzen()", aufbauen);
-        Assert.Contains("void Aufbauen(Stadtdaten d)", aufbauen);
+        Assert.Contains("void Aufbauen(Stadtdaten d, bool tausch = false)", aufbauen);
         Assert.DoesNotContain("SpielKernStarten();", aufbauen);
         var ready = haupt[haupt.IndexOf("public override void _Ready()", StringComparison.Ordinal)..haupt.IndexOf("private void NachDemAufbau()", StringComparison.Ordinal)];
         Assert.Contains("SpielKernStarten();", ready);
