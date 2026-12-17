@@ -44,6 +44,142 @@ public static class FigurBund
     /// nur fuer Vergleiche.</summary>
     public static readonly bool Gerade = System.Environment.GetEnvironmentVariable("B2BUNDGERADE") != "aus";
 
+    /// <summary>Rock 5 (Nico 17.12.2026 20:54 MEZ: "Du haettest beim Rock die Huefte, da wo der Guertel ist, schmaler werden lassen
+    /// muessen ... jetzt ist es ein Rettungsring geworden"): statt den Bund nach aussen zu stellen und das Oberteil bis an ihn
+    /// aufzufuellen, wird der Bund auf das Oberteil gezogen. Je Winkel-Abschnitt: Abstand Guertel-Innenseite zum Oberteil unten und
+    /// oben im Guertel; jede Guertel-Ecke wandert um diesen Abstand minus <see cref="Abstand"/> (zwischen unten und oben nach ihrer
+    /// Hoehe), Rock und Futter darunter auf 8 cm sanft auslaufend mit. Nie naeher als <see cref="Abstand"/> an Oberteil oder Radler.
+    /// Ersetzt <see cref="Gerade"/> (die Kuhle verschwindet mit, weil oben und unten je auf das Oberteil gehen). B2BUNDENGER=aus
+    /// fuer Vergleiche.</summary>
+    public static readonly bool Enger = System.Environment.GetEnvironmentVariable("B2BUNDENGER") != "aus";
+
+    /// <summary>Auslauf (m) unter dem Guertel, auf dem Rock und Futter der Bewegung des Bunds folgen.</summary>
+    public static readonly float EngerAuslauf = Wert("B2BUNDAUSLAUF", 0.08f);
+
+    /// <summary>Groesste Bewegung nach innen beim letzten <see cref="Engerstellen"/> (m), fuer die Bau-Meldung.</summary>
+    public static float EngerMax;
+
+    private static bool IstFutter(string name) => name.EndsWith("_Futter", StringComparison.Ordinal);
+
+    private static bool IstRadler(string name) => name.EndsWith("_Radler", StringComparison.Ordinal);
+
+    /// <summary>Bund auf das Oberteil ziehen (siehe <see cref="Enger"/>). Rueckgabe: groesste Bewegung nach innen (m).</summary>
+    public static float Engerstellen(IList<MeshInstance3D> outfit)
+    {
+        var rocke = outfit.Where(x => (FigurRock.IstRock(x.Name.ToString()) || IstFutter(x.Name.ToString())) && x.Mesh is ArrayMesh).ToList();
+        var alle = new List<Vector3>();
+        foreach (var x in rocke.Where(x => FigurRock.IstRock(x.Name.ToString())))
+        {
+            for (var i = 0; i < x.Mesh.GetSurfaceCount(); i++)
+            {
+                if (IstGuertel(x.Mesh.SurfaceGetMaterial(i)?.ResourceName ?? "")) { alle.AddRange(x.Mesh.SurfaceGetArrays(i)[(int)Mesh.ArrayType.Vertex].AsVector3Array()); }
+            }
+        }
+        if (alle.Count == 0) { return 0f; }
+        var cx = alle.Average(v => v.X);
+        var cz = alle.Average(v => v.Z);
+        const int N = Abschnitte;
+        int Ab(Vector3 v) => ((((int)MathF.Floor((MathF.Atan2(v.X - cx, v.Z - cz) + MathF.PI) / Mathf.Tau * N)) % N) + N) % N;
+        float R(Vector3 v) => new Vector2(v.X - cx, v.Z - cz).Length();
+        var y0 = Enumerable.Repeat(float.MaxValue, N).ToArray();
+        var y1 = Enumerable.Repeat(float.MinValue, N).ToArray();
+        foreach (var v in alle) { var b = Ab(v); y0[b] = MathF.Min(y0[b], v.Y); y1[b] = MathF.Max(y1[b], v.Y); }
+        var ru = Enumerable.Repeat(float.MaxValue, N).ToArray();
+        var ro = Enumerable.Repeat(float.MaxValue, N).ToArray();
+        foreach (var v in alle)
+        {
+            var b = Ab(v);
+            if (v.Y > (y0[b] + y1[b]) * 0.5f) { ro[b] = MathF.Min(ro[b], R(v)); } else { ru[b] = MathF.Min(ru[b], R(v)); }
+        }
+        LueckenFuellen(y0, float.MaxValue);
+        LueckenFuellen(y1, float.MinValue);
+        LueckenFuellen(ro, float.MaxValue);
+        LueckenFuellen(ru, float.MaxValue);
+        for (var b = 0; b < N; b++) { if (ru[b] == float.MaxValue) { ru[b] = ro[b]; } }
+        // Innen-Schichten (Oberteil, Radler): groesster Abstand je Abschnitt und Hoehen-Stufe (1 cm), dazu Oberteil unten/oben im Guertel
+        var hMin = y0.Min() - EngerAuslauf - 0.01f;
+        const float Stufe = 0.01f;
+        var stufen = (int)MathF.Ceiling((y1.Max() + 0.01f - hMin) / Stufe) + 1;
+        var innen = new float[N, stufen];
+        for (var b = 0; b < N; b++) { for (var k = 0; k < stufen; k++) { innen[b, k] = float.MinValue; } }
+        var obU = Enumerable.Repeat(float.MinValue, N).ToArray();
+        var obO = Enumerable.Repeat(float.MinValue, N).ToArray();
+        foreach (var x in outfit.Where(x => (IstOberteil(x.Name.ToString()) || IstRadler(x.Name.ToString())) && x.Mesh is not null))
+        {
+            var ob = IstOberteil(x.Name.ToString());
+            for (var i = 0; i < x.Mesh.GetSurfaceCount(); i++)
+            {
+                foreach (var v in x.Mesh.SurfaceGetArrays(i)[(int)Mesh.ArrayType.Vertex].AsVector3Array())
+                {
+                    var b = Ab(v);
+                    var r = R(v);
+                    var k = (int)MathF.Floor((v.Y - hMin) / Stufe);
+                    if (k >= 0 && k < stufen) { innen[b, k] = MathF.Max(innen[b, k], r); }
+                    if (!ob || v.Y < y0[b] - 0.005f || v.Y > y1[b] + 0.005f) { continue; }
+                    if (v.Y <= (y0[b] + y1[b]) * 0.5f) { obU[b] = MathF.Max(obU[b], r); } else { obO[b] = MathF.Max(obO[b], r); }
+                }
+            }
+        }
+        LueckenFuellen(obU, float.MinValue);
+        LueckenFuellen(obO, float.MinValue);
+        if (obU.All(x => x == float.MinValue) && obO.All(x => x == float.MinValue)) { return 0f; }
+        for (var b = 0; b < N; b++)
+        {
+            if (obU[b] == float.MinValue) { obU[b] = obO[b]; }
+            if (obO[b] == float.MinValue) { obO[b] = obU[b]; }
+        }
+        // Verschiebung je Abschnitt (negativ = nach innen), ueber 5 Abschnitte geglaettet; nach aussen hoechstens 1 cm
+        var su0 = new float[N];
+        var so0 = new float[N];
+        for (var b = 0; b < N; b++)
+        {
+            su0[b] = Math.Clamp(obU[b] + Abstand - ru[b], -0.06f, 0.01f);
+            so0[b] = Math.Clamp(obO[b] + Abstand - ro[b], -0.06f, 0.01f);
+        }
+        var su = Enumerable.Range(0, N).Select(b => Enumerable.Range(-2, 5).Average(o => su0[(b + o + N) % N])).ToArray();
+        var so = Enumerable.Range(0, N).Select(b => Enumerable.Range(-2, 5).Average(o => so0[(b + o + N) % N])).ToArray();
+        float Innen(int b, float y)
+        {
+            var k = (int)MathF.Floor((y - hMin) / Stufe);
+            var m = float.MinValue;
+            for (var q = k - 1; q <= k + 1; q++) { if (q >= 0 && q < stufen) { m = MathF.Max(m, innen[b, q]); } }
+            return m;
+        }
+        var max = 0f;
+        foreach (var x in rocke)
+        {
+            var q = (ArrayMesh)x.Mesh;
+            var am = new ArrayMesh();
+            for (var i = 0; i < q.GetSurfaceCount(); i++)
+            {
+                var arr = q.SurfaceGetArrays(i);
+                var v = arr[(int)Mesh.ArrayType.Vertex].AsVector3Array();
+                for (var j = 0; j < v.Length; j++)
+                {
+                    var b = Ab(v[j]);
+                    if (v[j].Y < y0[b] - EngerAuslauf || v[j].Y > y1[b] + 0.005f) { continue; }
+                    float sh;
+                    if (v[j].Y >= y0[b]) { sh = Mathf.Lerp(su[b], so[b], Math.Clamp((v[j].Y - y0[b]) / MathF.Max(1e-4f, y1[b] - y0[b]), 0f, 1f)); }
+                    else { sh = su[b] * Mathf.SmoothStep(0f, 1f, 1f - ((y0[b] - v[j].Y) / EngerAuslauf)); }
+                    var r = R(v[j]);
+                    if (r < 1e-4f || MathF.Abs(sh) < 1e-5f) { continue; }
+                    var rn = r + sh;
+                    if (sh < 0f && Innen(b, v[j].Y) is var inn && inn > float.MinValue) { rn = MathF.Max(rn, MathF.Min(r, inn + Abstand)); }
+                    max = MathF.Max(max, r - rn);
+                    v[j] = new Vector3(cx + ((v[j].X - cx) / r * rn), v[j].Y, cz + ((v[j].Z - cz) / r * rn));
+                }
+                arr[(int)Mesh.ArrayType.Vertex] = v;
+                var st = ((int[])arr[(int)Mesh.ArrayType.Bones]).Length / v.Length;
+                am.AddSurfaceFromArrays(Mesh.PrimitiveType.Triangles, arr, null, null, FigurNetz.Format(q, i, st));
+                am.SurfaceSetMaterial(i, q.SurfaceGetMaterial(i));
+                am.SurfaceSetName(i, q.SurfaceGetName(i));
+            }
+            am.ResourceName = q.ResourceName;
+            x.Mesh = am;
+        }
+        return max;
+    }
+
     /// <summary>Bund senkrecht stellen (siehe <see cref="Gerade"/>). Rueckgabe: groesste Verschiebung (m).</summary>
     public static float Geradestellen(IList<MeshInstance3D> outfit)
     {
@@ -266,7 +402,10 @@ public static class FigurBund
     /// Verschiebung m).</summary>
     public static (int Ecken, int Guertel, float Max) Fuellen(Skeleton3D sk, IList<MeshInstance3D> outfit)
     {
-        if (Gerade) { GeradeMax = Geradestellen(outfit); }
+        GeradeMax = 0f;
+        EngerMax = 0f;
+        if (Enger) { EngerMax = Engerstellen(outfit); }
+        else if (Gerade) { GeradeMax = Geradestellen(outfit); }
         var guertel = new List<Vector3>();
         var gGewichte = new List<Dictionary<string, float>>();
         var rockBind = new Dictionary<string, Transform3D>();
