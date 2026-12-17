@@ -159,7 +159,7 @@ public static class FigurBuendchenPruefung
 
     /// <summary>Wie Messen, dazu die Stelle (Rand, Ecke) der groessten Zacke. Am Saum zaehlt je Ecke nur der Zuwachs ueber die Basis
     /// (Datei-Form, P12-983).</summary>
-    private static (float Zacke, string Seite, (int R, int E) Wo) MessenWo(List<Rand> raender, List<Vector3[]> lagen, bool stufe = false)
+    private static (float Zacke, string Seite, (int R, int E) Wo) MessenWo(List<Rand> raender, List<Vector3[]> lagen, bool stufe = false, bool mitAbsenk = true)
     {
         var stelle = (-1, -1);
         var (groesst, wo) = (0f, "");
@@ -168,7 +168,7 @@ public static class FigurBuendchenPruefung
             // P12-991: Spitze/Stufe zaehlen ueber die Datei-Form in Ruhe (Basis), die Absenkung ueber die groesste Absenkung derselben Ecke
             // der Datei-Form in allen Bewegungen (BasisAbsenk): die natuerliche Biegung des Saums beim Hocken/Kriechen hat die Quelle auch
             var werte = Werte(raender[i], lagen[i], stufe, false);
-            var hoehe = stufe && !StufeAlt && System.Environment.GetEnvironmentVariable("B2ABSENKAUS") != "an" ? AbsenkungVon(raender[i], lagen[i]) : null;
+            var hoehe = stufe && mitAbsenk && !StufeAlt && System.Environment.GetEnvironmentVariable("B2ABSENKAUS") != "an" ? AbsenkungVon(raender[i], lagen[i]) : null;
             for (var j = 0; j < werte.Length; j++)
             {
                 var (d, istStufe, _) = werte[j];
@@ -378,6 +378,7 @@ public static class FigurBuendchenPruefung
                         }
                         if (saum && gegenSpitze < 0f && zonen.Any(z => z.Basis.Any(x => x > ZackeGrenze))) { gegenSpitze = GegenprobeSpitzeMessen(sk, zonen); }
                         if (gegen < 0f) { gegen = Gegenprobe(sk, m.Kleidung, zonen, saum); }
+                        if (saum && RampeBewegungAn && !_rampeBewegungGemessen.Contains(k)) { _rampeBewegungGemessen.Add(k); RampeBewegungMessen(sk, zonen, ap, k, kl); }
                         var (groesst, wo, bilder, rot) = (0f, "", 0, 0);
                         foreach (var bn in FigurTabelle.Bewegungen)
                         {
@@ -494,6 +495,42 @@ public static class FigurBuendchenPruefung
         }
         return MessenWo([z], [p], true).Zacke;
     }
+
+    /// <summary>Nur vorbereitet (Weisung P12-998 Punkt 2, Variante a "Absenkung nur in Ruhe"), Schalter B2RAMPEBEWEGUNG=an, nicht
+    /// eingebaut: Pflicht-Gegenprobe "Absacken nur in Bewegung". Dieselbe Rampe wie RampeMessen (GegenprobeRampeZacke ueber 3 Kanten ab,
+    /// 3 Ecken unten, 3 Kanten an), aber NUR in einem Bild einer Bewegung (GroundSit_Enter, Bild 1,25 s bzw. das naechste Pruefbild);
+    /// in Ruhe bleibt alles unveraendert. Gemessen wird wie die Pruefung in Bewegung bei Variante a (Spitze, Saegezahn, Knick-Stufe,
+    /// ohne Absenkung) und zum Vergleich mit Absenkung (Variante b).</summary>
+    private static void RampeBewegungMessen(Skeleton3D sk, List<Rand> zonen, AnimationPlayer ap, string k, string kl)
+    {
+        var bn = System.Environment.GetEnvironmentVariable("B2RAMPEBEWEGUNGBN") ?? "GroundSit_Enter";
+        var an = ap.GetAnimation(bn);
+        var t = new[] { 0.0, an.Length / 4, an.Length / 2, an.Length * 3 / 4 }.MinBy(x => Math.Abs(x - 1.25));
+        FigurHaltung.Setzen(sk, an, t);
+        var lagen = zonen.Select(z => FigurNetz.Gehaeutet(sk, z.H)).ToList();
+        var vorher = MessenWo(zonen, lagen, true, false).Zacke;
+        var bi = Enumerable.Range(0, zonen.Count).MaxBy(i => zonen[i].Ecken.Length);
+        var z = zonen[bi];
+        var p = lagen[bi];
+        var nach = z.Ecken.ToDictionary(e => e.V, e => (e.A, e.B));
+        var start = z.Ecken.MaxBy(e => p[e.V].Z);
+        var (vor, jetzt) = (start.A, start.V);
+        float[] tief = [0f, 1f / 3f, 2f / 3f, 1f, 1f, 1f, 2f / 3f, 1f / 3f, 0f];
+        foreach (var f in tief)
+        {
+            p[jetzt] += Vector3.Down * GegenprobeRampeZacke * f;
+            if (!nach.TryGetValue(jetzt, out var nb)) { break; }
+            (vor, jetzt) = (jetzt, nb.A == vor ? nb.B : nb.A);
+        }
+        var (a, wa, _) = MessenWo(zonen, lagen, true, false);
+        var (b, wb, _) = MessenWo(zonen, lagen, true, true);
+        GD.Print(string.Create(CultureInfo.InvariantCulture, $"FIGURPRUEFUNG saum gegenprobe rampe bewegung {k} {kl} {bn} {t:0.00} s: ohne rampe {vorher * 1000:0.0} mm, variante a (ohne absenkung) {a * 1000:0.0} mm ({wa}) {(a > ZackeGrenze ? "ROT" : "GRUEN")}, variante b (mit absenkung) {b * 1000:0.0} mm ({wb}) {(b > ZackeGrenze ? "ROT" : "GRUEN")}"));
+    }
+
+    private static readonly HashSet<string> _rampeBewegungGemessen = [];
+
+    /// <summary>Schalter der vorbereiteten Gegenprobe "Absacken nur in Bewegung" (P12-998 Punkt 2).</summary>
+    private static bool RampeBewegungAn => System.Environment.GetEnvironmentVariable("B2RAMPEBEWEGUNG") == "an";
 
     /// <summary>P12-983 zweite Gegenprobe (Ruhe): die Ecke mit der groessten Spitze der Datei-Form GegenprobeSpitze weiter von der Mitte
     /// ihrer Nachbarn weg; Rueckgabe der gemessene Zuwachs (m), muss ueber ZackeGrenze liegen.</summary>
