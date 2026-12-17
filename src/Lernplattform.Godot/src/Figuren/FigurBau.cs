@@ -190,7 +190,10 @@ public sealed class FigurBau
             Melde(string.Create(CultureInfo.InvariantCulture, $"  schritt heben {k} {kleidung}: mitte ab {sv:0.000} -> {sn:0.000} m (ziel {sz:0.000}), ecken {se}"));
             var gesaessH = hosen.Sum(hm => FigurGesaess.HoseGewichte(sk, koerper, hm));
             // A 1.65.0 (P12-956 T1-T4): Schritt-Mitte mit den Gewichten der Koerper-Mitte
-            var schrittG = FigurSchritt.MitteGewichte(sk, koerper, hosen);
+            // A 1.66.0 Teil 11 (Fund Pruefbilder 2 auf zg: "Stoff ueberlappt sich selbst" stieg bei Frau Ranger 360 -> 800 Stellen, mit
+            // B2VSCHRITTGEW=aus wieder 360): nur wo das Heben einen Schritt-Lappen gefunden hat; Hosen, deren Beine schon getrennt sind
+            // (Ranger, Bauer, Frau Alltag), behalten ihre Gewichte an der Mitte
+            var schrittG = se > 0 ? FigurSchritt.MitteGewichte(sk, koerper, hosen) : 0;
             Melde($"  schritt gewichte {k} {kleidung}: ecken {schrittG}");
             Melde($"  gesaess {kleidung}: koerper-ecken {gesaessK}, hosen-ecken {gesaessH} ({string.Join(",", hosen.Select(x => x.Name))})");
             if (ObenGewichteVomKoerper)
