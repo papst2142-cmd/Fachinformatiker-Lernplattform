@@ -345,10 +345,7 @@ public partial class Haupt : StadtBild
         // A 1.58.4 (P12-863 Punkt 2): bis alles geladen ist (Stadt, Spielstand, erstes Bild des Menues) geht keine Eingabe ins Spiel
         if (LadenFertig())
         {
-            using (Zeitbuch.Abschnitt("Logik/Bewegen"))
-            {
-                Bewegen((float)delta);
-            }
+            Bewegen((float)delta);
         }
         using (Zeitbuch.Abschnitt("Logik/Haken"))
         {
@@ -469,6 +466,8 @@ public partial class Haupt : StadtBild
 
     private void Bewegen(float dt)
     {
+        // GU-16: Abschnitt der Zerlegung (nur im Start-Test gemessen)
+        using var zeitbuch = Zeitbuch.Abschnitt("Logik/Bewegen");
         if (_d is null || _messlauf)
         {
             return;
