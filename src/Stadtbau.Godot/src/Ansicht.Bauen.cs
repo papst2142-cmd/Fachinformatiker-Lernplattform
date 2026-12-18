@@ -117,6 +117,9 @@ public partial class Ansicht : IDreiBild
                 _teilbau.Pruefen = BauprobeOhneTeilbau;
                 // P12-1024 B5 Gegenprobe der Teilbauprobe: der Inhalt behaelt die Karte der ersten Rechnung (Bytes muessen ungleich werden)
                 _teilbau.KarteAltFuerProbe = AlleArgs().Contains("--teilbau-karte-alt");
+                // P12-1026 Gegenproben der Schere bitgleich: ohne Schnitt-Vorrat (alles neu geschnitten) und falscher Vorrat (Bytes muessen ungleich werden)
+                Schere.SchnitteAusFuerProbe = AlleArgs().Contains("--schnitte-aus");
+                Schere.SchnittVorrat.FalschFuerProbe = AlleArgs().Contains("--schnitte-falsch");
                 d = StadtRechnen.Rechnen(Quelle.Lesen, _ => { }, true, true, fest, jahreszeit, fassung, s => szene = s, alleOrte: true, grafikDazu: GrafikDazu(fassung),
                     teilbau: BauprobeOhneTeilbau ? null : _teilbau);
             }
@@ -156,7 +159,7 @@ public partial class Ansicht : IDreiBild
             // P12-1012: die Zeit zaehlt bis das neue Bild gezeichnet ist (naechster Aufruf nach dem Zeichnen, NeubauPruefen oben)
             _bildUhr = _neubauUhr;
             _neubauUhr = null;
-            GD.Print(string.Create(CultureInfo.InvariantCulture, $"NEUBAU {_neubauten} aufgebaut nach {_bildUhr?.Elapsed.TotalMilliseconds ?? -1:0} ms (Inhalt {d.LadenMs} ms, Bauen {d.BauenMs} ms, Schere {d.SchereMs} ms, Rechnen {d.GesamtMs} ms, Aufbau {aufbauUhr.Elapsed.TotalMilliseconds:0} ms; Teilbau: Stadtteile neu {_teilbau.Szene.KachelnNeu}, Hausnetze neu {_teilbau.Szene.KachelHaeuserNeu}, Schere neu {_teilbau.Schere.Neu} von {_teilbau.Schere.Neu + _teilbau.Schere.Uebernommen}, Bodenstuecke neu {_teilbau.Schere.BodenNeu} von {_teilbau.Schere.BodenNeu + _teilbau.Schere.BodenUebernommen})"));
+            GD.Print(string.Create(CultureInfo.InvariantCulture, $"NEUBAU {_neubauten} aufgebaut nach {_bildUhr?.Elapsed.TotalMilliseconds ?? -1:0} ms (Inhalt {d.LadenMs} ms, Bauen {d.BauenMs} ms, Schere {d.SchereMs} ms, Rechnen {d.GesamtMs} ms, Aufbau {aufbauUhr.Elapsed.TotalMilliseconds:0} ms; Teilbau: Stadtteile neu {_teilbau.Szene.KachelnNeu}, Hausnetze neu {_teilbau.Szene.KachelHaeuserNeu}, Schere neu {_teilbau.Schere.Neu} von {_teilbau.Schere.Neu + _teilbau.Schere.Uebernommen}, Bodenstuecke neu {_teilbau.Schere.BodenNeu} von {_teilbau.Schere.BodenNeu + _teilbau.Schere.BodenUebernommen}, Schnitte neu {_teilbau.Schere.SchnitteNeu} von {_teilbau.Schere.SchnitteNeu + _teilbau.Schere.SchnitteUebernommen})"));
             _drei.StandGeaendert();
         }
         if (_neubauNoetig)

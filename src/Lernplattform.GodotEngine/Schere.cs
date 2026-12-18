@@ -134,6 +134,9 @@ public static class Schere
     /// <summary>P12-1015 Gegenprobe: der Boden wie bis S 0.83.0 als ein Stueck geschnitten (nicht je Stadtteil).</summary>
     public static bool BodenGanzFuerProbe { get; set; }
 
+    /// <summary>P12-1026 Gegenprobe: ohne Vorrat der Schnitte (jeder Schnitt eines neu geschnittenen Stadtteils wird gerechnet).</summary>
+    public static bool SchnitteAusFuerProbe { get; set; }
+
     /// <summary>Hoehe einer flachen Schicht nach der Schere (Gehweg und Pflaster-Wege eine Bordsteinhoehe ueber dem Boden).</summary>
     private static float NeuY(float y, Vector3 farbe, bool schraeg) =>
         Math.Abs(y - GehwegY) < 0.0005f || WegHoch(y, farbe, schraeg) ? BodenY + Bordstein : Ziel(y, farbe);
@@ -265,6 +268,8 @@ public static class Schere
         // P12-1015: die Stadtteile (Raster des Nachladens, 16 x 16) aus den Namen ihrer Netze, in deren Reihenfolge
         var kacheln = BodenGanzFuerProbe ? [] : StadtteileAus(netze);
         var bodenVorrat = vorrat is null ? null : new BodenVorrat(vorrat.Boden, vorrat.Pruefen);
+        // P12-1026: Vorrat der Schnitte je Stadtteil (Name des Netzes); nur die neu geschnittenen Stadtteile bekommen einen neuen
+        var schnittVorraete = new SchnittVorrat?[arbeit.Length];
         var zuSchneiden = new List<int>();
         for (var k = 0; k < arbeit.Length; k++)
         {
@@ -288,7 +293,9 @@ public static class Schere
             var ix = indizes[n];
             var z = teilZaehlung[k] = new Zaehlung();
             var r = art == 10 ? BodenSchneiden(e, ix, gitter[13], kacheln, z, bodenVorrat)
-                : StadtteilSchneiden(e, ix, gitter[art], stellen ? stellHoehen[art] : null, z, z.Fuesse[art], herkunft, modelle);
+                : StadtteilSchneiden(e, ix, gitter[art], stellen ? stellHoehen[art] : null, z, z.Fuesse[art], herkunft, modelle,
+                    schnittVorraete[k] = vorrat is null || SchnitteAusFuerProbe ? null
+                        : new SchnittVorrat(vorrat.Schnitte.GetValueOrDefault(netze[n].Name) ?? new(StringComparer.Ordinal)));
             ergebnisse[k] = new Ergebnis(n, r.Ecken, r.Indizes);
             if (DingeDatei is not null)
             {
@@ -359,6 +366,24 @@ public static class Schere
                 (vorrat.BodenNeu, vorrat.BodenUebernommen) = (0, vorrat.Boden.Count);
             }
             vorrat.Uebernommen = arbeit.Length - zuSchneiden.Count;
+            // P12-1026: neu geschnittene Stadtteile behalten nur die Schnitte dieses Baus, uebernommene ihre alten; weggefallene Netze entfallen
+            var schnitte = new Dictionary<string, Dictionary<string, SchnittStueck>>(StringComparer.Ordinal);
+            (vorrat.SchnitteNeu, vorrat.SchnitteUebernommen) = (0, 0);
+            for (var k = 0; k < arbeit.Length; k++)
+            {
+                var name = netze[arbeit[k]].Name;
+                if (schnittVorraete[k] is { } sv)
+                {
+                    schnitte[name] = new Dictionary<string, SchnittStueck>(sv.Neu, StringComparer.Ordinal);
+                    vorrat.SchnitteNeu += sv.Geschnitten;
+                    vorrat.SchnitteUebernommen += sv.Uebernommen;
+                }
+                else if (!neuGeschnitten[k] && vorrat.Schnitte.TryGetValue(name, out var alteSchnitte))
+                {
+                    schnitte[name] = alteSchnitte;
+                }
+            }
+            vorrat.Schnitte = schnitte;
         }
         return (aus, stellHoehen[13], zaehlung);
     }
@@ -441,10 +466,58 @@ public static class Schere
         /// <summary>Pruefzeilen rechnen (Flaeche des Lochs fuer "Bodenflicken"); aus im Teilbau nach einer Aenderung.</summary>
         public bool Pruefen { get; set; } = true;
 
+        /// <summary>P12-1026: Schnitte (Schicht-Gruppe oder Dreieck minus Decken) des letzten Baus, je Eingabe (Bit fuer Bit).</summary>
+        internal Dictionary<string, Dictionary<string, SchnittStueck>> Schnitte = new(StringComparer.Ordinal);
+
+        /// <summary>P12-1026: Schnitte im letzten Bau neu gerechnet und aus dem Vorrat uebernommen.</summary>
+        public int SchnitteNeu { get; internal set; }
+
+        public int SchnitteUebernommen { get; internal set; }
+
         /// <summary>Zaehlung des letzten Schnitts: neu geschnittene und uebernommene Netze.</summary>
         public int Neu { get; internal set; }
 
         public int Uebernommen { get; internal set; }
+    }
+
+    /// <summary>P12-1026: ein Schnitt mit seiner Eingabe (Schluessel) und genau den Ecken, Schicht-Hoehen und Indizes (ab 0), die er
+    /// an die Ausgabe gehaengt hat, dazu die Stuecke, die er zurueckgab.</summary>
+    internal sealed record SchnittStueck(byte[] Eingabe, float[] Ecken, float[] Alt, uint[] Indizes, List<(Vector2 A, Vector2 B, Vector2 C)> Stuecke);
+
+    /// <summary>
+    /// P12-1026 (Teilbau, Schere nur fuer Neues, Bit fuer Bit gleich): Vorrat der Schnitte eines Stadtteils. Ein Schnitt (Schicht-Gruppe
+    /// minus Decken, Gehweg-Flaeche, einzelnes Dreieck minus Decken) haengt nur von seiner Eingabe ab (Lage der Dreiecke und Decken in
+    /// derselben Reihenfolge, Zielhoehe, Farbe, Schicht-Hoehe, Mitte, Umlauf) und schreibt nur angehaengte Ecken. Ist die Eingabe Bit fuer
+    /// Bit dieselbe wie im letzten Bau, werden genau dieselben Ecken wieder angehaengt; sonst wird neu geschnitten.
+    /// </summary>
+    internal sealed class SchnittVorrat(Dictionary<string, SchnittStueck> alt)
+    {
+        public readonly System.Collections.Concurrent.ConcurrentDictionary<string, SchnittStueck> Neu = new(StringComparer.Ordinal);
+
+        public int Uebernommen, Geschnitten;
+
+        /// <summary>Gegenprobe P12-1026: jeder Schnitt aus dem Vorrat bekommt die Ecken des ERSTEN Eintrags (falsche Wiederverwendung).</summary>
+        public static bool FalschFuerProbe { get; set; }
+
+        public bool Suchen(byte[] eingabe, out string schluessel, out SchnittStueck? stueck)
+        {
+            schluessel = Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(eingabe));
+            if (alt.TryGetValue(schluessel, out var a) && a.Eingabe.AsSpan().SequenceEqual(eingabe))
+            {
+                Interlocked.Increment(ref Uebernommen);
+                Neu[schluessel] = a;
+                stueck = FalschFuerProbe ? alt.Values.First() : a;
+                return true;
+            }
+            stueck = null;
+            return false;
+        }
+
+        public void Merken(string schluessel, SchnittStueck stueck)
+        {
+            Interlocked.Increment(ref Geschnitten);
+            Neu[schluessel] = stueck;
+        }
     }
 
     /// <summary>
@@ -1087,9 +1160,9 @@ public static class Schere
     /// <summary>Ein Stadtteil: Schichten im Absenk-Band verlieren, was hoehere Schichten bedecken, und kommen auf den Boden
     /// (Gehweg eine Bordsteinhoehe hoeher, mit Kante); Rand- und Seitenflaechen der Schichten fallen weg; alles andere bleibt.</summary>
     private static (float[] Ecken, uint[] Indizes) StadtteilSchneiden(float[] e, uint[] ix, Gitter decken, Schichten? stellen, Zaehlung zaehlung,
-        List<(Vector2 Fuss, float Unten)> fuesse, Modelle? herkunft, Modelle? modelle)
+        List<(Vector2 Fuss, float Unten)> fuesse, Modelle? herkunft, Modelle? modelle, SchnittVorrat? schnitte = null)
     {
-        var o = new Ausgabe(stellen?.Rampe);
+        var o = new Ausgabe(stellen?.Rampe) { Vorrat = schnitte };
         var rest = new List<int>();
         var gehweg = new List<(Vector2 A, Vector2 B, Vector2 C, Vector3 Farbe)>();
         var belag = stellen is { Rampe.Da: true } ? BelagHoehen(e, ix, decken) : [];
@@ -1893,6 +1966,63 @@ public static class Schere
         /// <summary>Alte Hoehe der Schicht, die gerade ausgegeben wird.</summary>
         public float Alt = float.NaN;
 
+        /// <summary>P12-1026: Vorrat der Schnitte (nur im Teilbau des Werkzeugs, sonst null).</summary>
+        public SchnittVorrat? Vorrat;
+
+        private sealed class Schluessel
+        {
+            private readonly MemoryStream _m = new();
+            private readonly BinaryWriter _w;
+
+            public Schluessel(char art) { _w = new BinaryWriter(_m); _w.Write(art); }
+
+            public Schluessel F(float f) { _w.Write(f); return this; }
+
+            public Schluessel V(Vector2 v) { _w.Write(v.X); _w.Write(v.Y); return this; }
+
+            public Schluessel V3(Vector3 v) { _w.Write(v.X); _w.Write(v.Y); _w.Write(v.Z); return this; }
+
+            public Schluessel I(int i) { _w.Write(i); return this; }
+
+            public Schluessel D(IReadOnlyCollection<Dreieck> l)
+            {
+                _w.Write(l.Count);
+                foreach (var d in l)
+                {
+                    V(d.P0).V(d.P1).V(d.P2);
+                }
+                return this;
+            }
+
+            public byte[] Bytes() { _w.Flush(); return _m.ToArray(); }
+        }
+
+        /// <summary>P12-1026: Schnitt aus dem Vorrat (gleiche Eingabe = dieselben angehaengten Ecken) oder neu rechnen und merken.</summary>
+        private List<(Vector2 A, Vector2 B, Vector2 C)> Gemerkt(Schluessel? k, Func<List<(Vector2 A, Vector2 B, Vector2 C)>> rechnen)
+        {
+            if (Vorrat is null || k is null)
+            {
+                return rechnen();
+            }
+            var eingabe = k.F(Alt).Bytes();
+            if (Vorrat.Suchen(eingabe, out var name, out var s))
+            {
+                var basis = (uint)(_e.Count / Z);
+                _e.AddRange(s!.Ecken);
+                _alt.AddRange(s.Alt);
+                foreach (var i in s.Indizes)
+                {
+                    _i.Add(basis + i);
+                }
+                return [.. s.Stuecke];
+            }
+            int e0 = _e.Count, a0 = _alt.Count, i0 = _i.Count;
+            var b0 = (uint)(e0 / Z);
+            var r = rechnen();
+            Vorrat.Merken(name, new SchnittStueck(eingabe, [.. _e.Skip(e0)], [.. _alt.Skip(a0)], [.. _i.Skip(i0).Select(i => i - b0)], [.. r]));
+            return r;
+        }
+
         private uint Ecke(Vector3 p, Vector3 n, Vector3 f)
         {
             var nr = (uint)(_e.Count / Z);
@@ -1968,7 +2098,12 @@ public static class Schere
 
         /// <summary>Dreieck d minus alle Decken (Tesselierung mit Umlaufzahl &gt; 0), Ecken auf Hoehe y, Farbe aus d (baryzentrisch).
         /// Rueckgabe: die neuen Dreiecke (fuer den Bordstein-Umriss).</summary>
-        public List<(Vector2 A, Vector2 B, Vector2 C)> Minus(float[] e, Dreieck d, List<Dreieck> decken, float y)
+        public List<(Vector2 A, Vector2 B, Vector2 C)> Minus(float[] e, Dreieck d, List<Dreieck> decken, float y) =>
+            Gemerkt(Vorrat is null ? null : new Schluessel('M').V(d.P0).V(d.P1).V(d.P2)
+                .V3(new(e[(d.A * Z) + 6], e[(d.A * Z) + 7], e[(d.A * Z) + 8])).V3(new(e[(d.B * Z) + 6], e[(d.B * Z) + 7], e[(d.B * Z) + 8]))
+                .V3(new(e[(d.C * Z) + 6], e[(d.C * Z) + 7], e[(d.C * Z) + 8])).D(decken).F(y), () => MinusRechnen(e, d, decken, y));
+
+        private List<(Vector2 A, Vector2 B, Vector2 C)> MinusRechnen(float[] e, Dreieck d, List<Dreieck> decken, float y)
         {
             var neu = new List<(Vector2, Vector2, Vector2)>();
             var flaeche = Flaeche(d.P0, d.P1, d.P2);
@@ -2049,6 +2184,31 @@ public static class Schere
         /// dieser Rechtecke; <paramref name="mitte"/> und <paramref name="vorzeichen"/> von der ganzen Platte (gleiche Zahlen an jeder Naht).
         /// </summary>
         public List<(Vector2 A, Vector2 B, Vector2 C)> MinusGruppe(List<Dreieck> gruppe, List<Dreieck> decken, float y, Vector3 farbe,
+            Vector2? mitte, int? vorzeichen, Vector2[]? nurIn, List<Vector2[]>? ausser)
+        {
+            Schluessel? k = null;
+            if (Vorrat is not null)
+            {
+                k = new Schluessel('G').D(gruppe).D(decken).F(y).V3(farbe).I(mitte is null ? 0 : 1).V(mitte ?? default).I(vorzeichen ?? 0)
+                    .I(nurIn?.Length ?? -1);
+                foreach (var v in nurIn ?? [])
+                {
+                    k.V(v);
+                }
+                k.I(ausser?.Count ?? -1);
+                foreach (var r in ausser ?? [])
+                {
+                    k.I(r.Length);
+                    foreach (var v in r)
+                    {
+                        k.V(v);
+                    }
+                }
+            }
+            return Gemerkt(k, () => MinusGruppeRechnen(gruppe, decken, y, farbe, mitte, vorzeichen, nurIn, ausser));
+        }
+
+        private List<(Vector2 A, Vector2 B, Vector2 C)> MinusGruppeRechnen(List<Dreieck> gruppe, List<Dreieck> decken, float y, Vector3 farbe,
             Vector2? mitte, int? vorzeichen, Vector2[]? nurIn, List<Vector2[]>? ausser)
         {
             var neu = new List<(Vector2, Vector2, Vector2)>();
