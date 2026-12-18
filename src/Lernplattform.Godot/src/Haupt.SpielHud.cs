@@ -1295,8 +1295,13 @@ public static class HudZeichnen
             }
             // Godot legt bei geglaetteten Linien einen halb durchsichtigen Saum von etwa 1 Bildpunkt an: Kern um ihn schmaler,
             // damit die Linie so dick wirkt wie in der App (Vergleichsbild GP-64, Figur 1,5fach zu dick)
-            var dicke = Math.Max(1f, ((float)t.Dicke * k) - 1f);
+            // GU-13 F1: kleine Symbole (Knopf unter etwa 70 %) nicht dicker als in der App (SpielHudSymbole.Linie)
+            var (dicke, kappen) = SpielHudSymbole.Linie(t.Dicke, k);
             c.DrawPolyline(punkte, farbe, dicke, true);
+            if (!kappen)
+            {
+                continue;
+            }
             // runde Enden und Ecken wie die App (StrokeLineCap/Join Round)
             foreach (var p in punkte)
             {

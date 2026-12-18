@@ -1,5 +1,6 @@
 using System.Globalization;
 using Godot;
+using Lernplattform.GodotTeil;
 
 namespace Lernplattform.GodotSpiel;
 
@@ -8,11 +9,16 @@ namespace Lernplattform.GodotSpiel;
 /// Richtung): Compatibility (OpenGL) uebersetzt einen Shader erst, wenn ein Netz damit zum ersten Mal gezeichnet wird. Darum
 /// beim Laden einige Bilder lang ALLE Netze, Saetze und Fernkaesten von oben ins Bild nehmen (jeder Teil-Shader, mit und ohne
 /// Instancing, wird so einmal gezeichnet und uebersetzt), danach die Sicht wie vorher. Das Spielbild danach ist unveraendert.
+/// GU-12 Punkt 5 (L11/L12): nicht mehr alles in einem Bild, sondern in Teilen (<see cref="VorwaermTeile"/>), damit kein
+/// Vorwaerm-Bild auf einem Rechner ohne Grafikchip ueber die Grenze des Waechters kommt.
 /// </summary>
 public partial class Haupt
 {
-    /// <summary>Bilder, in denen vorgewaermt wird (Godot zeichnet ab dem ersten Bild; 3 Bilder fangen verzoegertes Hochladen ab).</summary>
-    private const int VorwaermBilder = 3;
+    /// <summary>Bilder des laufenden Vorwaermens (Teile * <see cref="VorwaermTeile.BilderJeTeil"/>); fuer den Ring der Tafel.</summary>
+    private int _vorwaermBilder = 1;
+
+    /// <summary>Netz-Teile des laufenden Vorwaermens (Index in <c>_netzKnoten</c>); danach ein Teil Saetze und Fern.</summary>
+    private List<List<int>> _vorwaermTeile = [];
 
     private int _vorwaermen = -1;
     private (bool Kosten, bool Kaufhaus)? _messlaufWartet;
@@ -30,7 +36,14 @@ public partial class Haupt
         {
             return;
         }
-        _vorwaermen = VorwaermBilder;
+        var dreiecke = new long[_netzKnoten.Length];
+        for (var i = 0; i < dreiecke.Length; i++)
+        {
+            dreiecke[i] = _netzKnoten[i]?.Mesh is not null && _d is not null && i < _d.Netze.Count ? _d.Netze[i].Indizes.Length / 3 : -1;
+        }
+        _vorwaermTeile = VorwaermTeile.Einteilen(dreiecke);
+        _vorwaermBilder = VorwaermTeile.Bilder(_vorwaermTeile.Count);
+        _vorwaermen = _vorwaermBilder;
         _vorwaermUhr.Restart();
         // Sichtbarkeit vorher merken (auch Netze, die KachelnAnwenden nicht schaltet), danach genau so zurueck
         _vorSichtbar.Clear();
@@ -84,29 +97,60 @@ public partial class Haupt
             }
             return;
         }
+        var teil = VorwaermTeile.TeilFuer(_vorwaermen, _vorwaermTeile.Count);
         _vorwaermen--;
+        // nur dieser Teil sichtbar (die uebrigen Netze, Saetze und Fern aus), Kamera ueber genau diesen Teil
         var box = new Aabb();
         var erste = true;
-        foreach (var k in _netzKnoten)
+        void Dazu(Aabb b)
         {
-            if (k?.Mesh is { } m)
+            box = erste ? b : box.Merge(b);
+            erste = false;
+        }
+        var netze = teil < _vorwaermTeile.Count ? _vorwaermTeile[teil] : [];
+        var zeigen = new HashSet<int>(netze);
+        for (var i = 0; i < _netzKnoten.Length; i++)
+        {
+            if (_netzKnoten[i] is { } k)
             {
-                k.Visible = true;
-                var b = k.GlobalTransform * m.GetAabb();
-                box = erste ? b : box.Merge(b);
-                erste = false;
+                k.Visible = zeigen.Contains(i);
+                if (k.Visible && k.Mesh is { } m)
+                {
+                    Dazu(k.GlobalTransform * m.GetAabb());
+                }
             }
         }
+        var saetze = teil == _vorwaermTeile.Count;
         foreach (var (knoten, _) in _saetzeKnoten)
         {
             if (knoten is not null)
             {
-                knoten.Visible = true;
+                knoten.Visible = saetze;
+                if (saetze)
+                {
+                    Dazu(knoten.GlobalTransform * knoten.GetAabb());
+                }
             }
         }
         if (_fern is not null)
         {
-            _fern.Visible = true;
+            _fern.Visible = saetze;
+            if (saetze)
+            {
+                Dazu(_fern.GlobalTransform * _fern.GetAabb());
+            }
+        }
+        // Protokoll je Bild (Intel-Mac-Haenger GU-12: welches Bild wie lange); Abstand zweier Zeilen = Dauer eines Bilds
+        long teilDreiecke = 0;
+        foreach (var i in netze)
+        {
+            teilDreiecke += _d.Netze[i].Indizes.Length / 3;
+        }
+        GD.Print(string.Create(CultureInfo.InvariantCulture,
+            $"GPBERICHT vorwaermen teil={teil + 1}/{_vorwaermTeile.Count + 1} netze={netze.Count} dreiecke={teilDreiecke}{(saetze ? " saetze+fern" : "")} ab_start_ms={_vorwaermUhr.Elapsed.TotalMilliseconds:0}"));
+        if (erste)
+        {
+            return;
         }
         var mitte = box.GetCenter();
         var hoehe = Math.Max(box.Size.X, box.Size.Z) * 1.5f + 1f;
@@ -117,6 +161,6 @@ public partial class Haupt
     }
 
     private string VorwaermZeile() => _vorwaermAlle.Count > 0
-        ? string.Create(CultureInfo.InvariantCulture, $"Shader vorgewaermt ({VorwaermBilder} Bilder je Mal; GP-18/27): beim Laden {_vorwaermAlle[0]:0} ms{(_vorwaermAlle.Count > 1 ? ", danach vor Messlaeufen " + string.Join(" / ", _vorwaermAlle.Skip(1).Select(v => v.ToString("0", CultureInfo.InvariantCulture))) + " ms" : "")} (die erste uebersetzt alle Programme der Stufe, spaetere nur neue)")
+        ? string.Create(CultureInfo.InvariantCulture, $"Shader vorgewaermt ({_vorwaermTeile.Count + 1} Teile zu je {VorwaermTeile.BilderJeTeil} Bildern, hoechstens {VorwaermTeile.Grenze} Dreiecke je Bild; GP-18/27, GU-12): beim Laden {_vorwaermAlle[0]:0} ms{(_vorwaermAlle.Count > 1 ? ", danach vor Messlaeufen " + string.Join(" / ", _vorwaermAlle.Skip(1).Select(v => v.ToString("0", CultureInfo.InvariantCulture))) + " ms" : "")} (die erste uebersetzt alle Programme der Stufe, spaetere nur neue)")
         : "Shader nicht vorgewaermt";
 }
