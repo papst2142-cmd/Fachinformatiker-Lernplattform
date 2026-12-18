@@ -9,7 +9,8 @@
 # Grenzen (Nico, Weisung GU-17): Start bis Stadt gerechnet 2 000 ms, bis erste Tafel 6 000 ms, Gehen Einzelbild 400 ms, Mitte
 # 100 ms; Testkarte Stadt gerechnet 2 000 ms und Gehen ebenso. Gegenprobe mit --startmessung-grenzen-gegenprobe (ein Hundertstel).
 # Tafel-Schritte noch ohne Grenze (GU-16, GU-22). GU-23: Runde "pruefzeilen" (Pruefzeilen laufen im Hintergrund, nur Gehen-Grenzen).
-# GU-19: Runde "vorher" mit --ohne-vorwaermen-extra --bewegt-ein-teil-je-bild (nur Angabe).
+# GU-19: Runde "vorher" mit --ohne-vorwaermen-extra --bewegt-ein-teil-je-bild (nur Angabe, auch ohne Nachwaermen GU-25).
+# GU-25: gezaehlte Runden nur mit Nachwaermen (Zeile "GPBERICHT nachwaermen fertig" im Log; ob vor dem ersten Gehen: Angabe).
 # Rot ausserdem bei Haenger, fehlendem Wert oder Layout-Fund.
 # 4) Luecke L12, nur mit Testkarte (4. Wert): Stadt aus der Testkarte 256 x 256 rechnen und aufbauen, Gang ueber die ganze Karte
 #    (--testkarte, ohne Spielstand, Tempo ueber dem schnellsten Joggen); kalter und zweiter Start mit Gegenproben (unten).
@@ -83,6 +84,20 @@ grep -E "^BILDREIHE|^FEHLER|^STARTMESSUNG" "$aus/pruefzeilen.txt" 2>/dev/null ||
 echo "== Gegenprobe (muss rot sein)"; grep -E "ragt ueber den Rand|Grenze:|^STARTMESSUNG" "$aus/gegenprobe.txt" 2>/dev/null | head -8
 ok=1
 for f in startmessung startmessung2 startmessung3 pruefzeilen; do grep -q "^STARTMESSUNG gruen" "$aus/$f.txt" 2>/dev/null || ok=0; done
+# GU-25 F2: in jeder gezaehlten Runde muss das Nachwaermen gelaufen sein (Durchsicht bei 100 %, mit Anpassung alle Programme bei 75 %,
+# Haupt.Nachwaermen.cs); fehlt die Zeile ganz, ist das rot. Ob es vor dem ersten Gehen fertig war, ist nur Angabe (die Gehen-Grenzen
+# urteilen selbst; die Messung klickt die Tafel schneller durch als ein Mensch); die Runde "vorher" (Stand GU-14) darf es nicht haben
+for f in messung messung2 messung3 pruefzeilen; do
+  if ! grep -aq "^GPBERICHT nachwaermen fertig" "$aus/$f.log" 2>/dev/null; then
+    echo "FEHLER: Nachwaermen in Runde $f nicht gelaufen"; ok=0; continue
+  fi
+  z=$(grep -anE "^GPBERICHT nachwaermen fertig|^STARTMESSUNG gehen " "$aus/$f.log" | head -1)
+  case "$z" in
+    *"nachwaermen fertig"*) echo "Nachwaermen $f vor dem ersten Gehen fertig: ${z#*GPBERICHT nachwaermen fertig }" ;;
+    *) echo "HINWEIS: Nachwaermen $f erst nach Beginn des ersten Gehens fertig: $(grep -a "^GPBERICHT nachwaermen fertig" "$aus/$f.log" | head -1)" ;;
+  esac
+done
+grep -aq "^GPBERICHT nachwaermen fertig" "$aus/vorher.log" 2>/dev/null && { echo "FEHLER: Runde vorher mit Nachwaermen (Gegenprobe wirkt nicht)"; ok=0; }
 grep -q "^STARTMESSUNG rot" "$aus/gegenprobe.txt" 2>/dev/null && grep -q "ragt ueber den Rand" "$aus/gegenprobe.txt" || ok=0
 # GU-17: jede Grenze muss in der Gegenprobe (Grenzen ein Hundertstel) rot werden
 for g in "Grenze: Start bis Stadt gerechnet" "Grenze: Start bis erste Tafel" "Grenze: Gehen hoechstes Einzelbild" "Grenze: Gehen Mitte je Bild"; do

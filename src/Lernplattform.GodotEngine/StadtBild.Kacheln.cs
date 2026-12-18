@@ -276,7 +276,7 @@ public partial class StadtBild
     /// <summary>Je Stadtteil: sind seine Netze fertig gerechnet (null = alle, z. B. Werkzeug oder ganz gerechnete Stadt)?</summary>
     private protected bool[]? _teilDa;
 
-    private ShaderMaterial[] _stadtTeileMat = [];
+    private protected ShaderMaterial[] _stadtTeileMat = [];
     private bool _schattenAn;
     private readonly HashSet<int> _kachelNetze = [];
 

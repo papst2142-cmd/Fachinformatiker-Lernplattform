@@ -79,8 +79,11 @@ public partial class StadtBild
             _stadtFest[0][t] = FestShader(_stadtTeile[t], texAn, schattenAn, false, false);
             _instanzFest[1][t] = FestShader(_instanzTeile[t], texAn, schattenAn, true, false);
             _instanzFest[0][t] = FestShader(_instanzTeile[t], texAn, schattenAn, false, false);
-            _bewegtFest[1][t] = FestShader(_instanzTeile[t], texAn, false, true, false);
-            _bewegtFest[0][t] = FestShader(_instanzTeile[t], texAn, false, false, false);
+            // A 1.66.0 (Weisung GU-25 F2): ohne gebackenes Licht (schattenAn aus) ist die Fest-Fassung fuer Bewegtes Zeichen fuer Zeichen
+            // die der Instanz-Saetze; dann dasselbe Shader-Objekt. Godot (Compatibility) uebersetzt je Shader-Objekt: zwei Objekte mit
+            // gleichem Text kosteten jede Fassung zweimal (lokal belegt: dasselbe Programm beim ersten Gehen noch einmal uebersetzt)
+            _bewegtFest[1][t] = Gleich(FestShader(_instanzTeile[t], texAn, false, true, false), _instanzFest[1][t]);
+            _bewegtFest[0][t] = Gleich(FestShader(_instanzTeile[t], texAn, false, false, false), _instanzFest[0][t]);
             _stadtFestDurch[1][t] = FestShader(_stadtTeile[t], texAn, schattenAn, true, false, true);
             _stadtFestDurch[0][t] = FestShader(_stadtTeile[t], texAn, schattenAn, false, false, true);
             _instanzFestDurch[1][t] = FestShader(_instanzTeile[t], texAn, schattenAn, true, false, true);
@@ -89,6 +92,9 @@ public partial class StadtBild
         GD.Print("GPBERICHT " + SparZeile());
         GD.Print("GPBERICHT " + FestZeile());
     }
+
+    /// <summary><paramref name="vorhanden"/>, wenn sein Text gleich dem von <paramref name="neu"/> ist, sonst <paramref name="neu"/>.</summary>
+    private static Shader Gleich(Shader neu, Shader vorhanden) => string.Equals(neu.Code, vorhanden.Code, StringComparison.Ordinal) ? vorhanden : neu;
 
     // ---------- GP-22: Schalter-Uniforms als feste Werte ----------
     // Nicos Lenovo (Bericht 08:33): "nur Boden ohne Normal-Map" (tg = 0.0 fest) war 5,4 ms schneller, obwohl die Normal-Map in
@@ -151,7 +157,7 @@ public partial class StadtBild
         + (_festGefunden == 6 ? "" : " (FEHLT: nicht alle gefunden)");
 
     /// <summary>Shader fuer ein Material nach den Gegenproben-Schaltern und der Stufe.</summary>
-    private Shader ShaderFuer(bool instanz, int teil, bool bewegt = false)
+    private protected Shader ShaderFuer(bool instanz, int teil, bool bewegt = false)
     {
         if (_g.OhneSparen)
         {

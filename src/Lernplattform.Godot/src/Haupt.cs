@@ -365,6 +365,8 @@ public partial class Haupt : StadtBild
         using (Zeitbuch.Abschnitt("Logik/Vorwaermen"))
         {
             VorwaermSchritt();
+            // GU-25 F2: zweite Fassung der Programme fuer 75 % (Haupt.Nachwaermen.cs)
+            NachwaermSchritt();
         }
         // Umstieg Godot (GU-02, L2): freigespielte Orte des Spielstands (Haupt.Orte.cs)
         using (Zeitbuch.Abschnitt("Logik/Orte"))
