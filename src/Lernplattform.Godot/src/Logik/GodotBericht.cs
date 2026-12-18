@@ -296,6 +296,9 @@ public sealed class StartZeiten
 
     public bool Hat(string name) => _teile.Exists(t => t.Name == name);
 
+    /// <summary>Umstieg Godot (L11): ms ab Prozessstart eines Abschnitts (null = noch nicht erreicht), fuer den Start-Test.</summary>
+    public double? Ms(string name) => _teile.FindIndex(t => t.Name == name) is >= 0 and var i ? _teile[i].Ms : null;
+
     public string Zeile() => string.Join(", ", _teile.Select(t => t.Name + " " + t.Ms.ToString("0", CultureInfo.InvariantCulture)));
 }
 

@@ -65,6 +65,13 @@ public partial class Haupt
         {
             _vorSichtbar.Add((_fern, _fern.Visible));
         }
+        // Umstieg Godot (L11/L12, Lauf godot_spiel 79 Intel-Mac): das Bild, in dem die Stadt aufgebaut wird, zeigte bis hier alle
+        // sichtbaren Netze vor dem ersten Teil (ab_start_ms 9637 bis zum ersten Teil, also uebersetzte schon dieses Bild fast alle
+        // Programme). Jetzt ist ab hier bis zum ersten Teil nichts davon sichtbar: kein Bild zeigt mehr als einen Teil.
+        foreach (var (knoten, _) in _vorSichtbar)
+        {
+            knoten.Visible = false;
+        }
     }
 
     /// <summary>Im Bild nach KameraSetzen: solange vorgewaermt wird, Kamera hoch ueber die Stadt und alles sichtbar.</summary>
@@ -156,7 +163,8 @@ public partial class Haupt
         var hoehe = Math.Max(box.Size.X, box.Size.Z) * 1.5f + 1f;
         _kamera.Near = 0.3f;
         _kamera.Far = hoehe * 3f;
-        _kamera.Position = mitte + new Vector3(0f, hoehe, 0.001f);
+        // L11/L12: 1 % schraeg statt 0,001 (senkrecht nach unten waren Blick und "oben" fast gleich: Warnung "colinear" je Teil)
+        _kamera.Position = mitte + new Vector3(0f, hoehe, hoehe * 0.01f);
         _kamera.LookAt(mitte, Vector3.Up);
     }
 

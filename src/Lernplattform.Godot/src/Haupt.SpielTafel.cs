@@ -122,6 +122,8 @@ public partial class Haupt
         }
         KurzhinweisTakt(dt);
         TafelSchrittTakt(dt);
+        // Umstieg Godot (L11): Start-Test des Godot-Spiels (nur mit --startmessung, Haupt.StartMessung.cs)
+        StartmessungTakt();
         HudTakt(dt);
     }
 
