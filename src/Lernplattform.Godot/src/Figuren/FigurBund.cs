@@ -73,37 +73,6 @@ public static class FigurBund
     /// fuer Vergleiche.</summary>
     public static readonly bool Enger = System.Environment.GetEnvironmentVariable("B2BUNDENGER") != "aus";
 
-    /// <summary>Rock 7 (Nico 18.12.2026 07:50 MEZ: "die Kuhle hinten ist wieder da ... hinten sollte es oben gerade werden"): beim
-    /// Engerstellen folgte die Oberkante des Bunds hinten dem Hohlkreuz der Bluse nach innen, die Unterkante nicht; der Bund kippte oben
-    /// wieder nach innen (wie v7), in Bewegung stand die Kante als Zacke ab. Jetzt wird hinten (Winkel zur Rueckenmitte bis
-    /// <see cref="HintenWinkel"/>, zum Rand weich auslaufend) die Oberkante nie weiter nach innen gezogen als die Unterkante: der Bund
-    /// steht senkrecht. B2BUNDSENK=aus fuer Vergleiche.</summary>
-    public static readonly bool Senkrecht = System.Environment.GetEnvironmentVariable("B2BUNDSENK") != "aus";
-
-    /// <summary>Rock 7: hinten (Rueckenbereich) den Bund nicht nach innen ziehen (nur senkrecht stellen wie Rock 4): das Engerstellen
-    /// zog Bund und Rock hinten ins Hohlkreuz, darunter stand der Rock wieder ab; von der Seite ein Knick (Kuhle). Vorn und an den Seiten
-    /// bleibt der Bund eng (kein Rettungsring). Proben Rock 7 (Nahbilder Seite/hinten, Joggen und Ruhe gegen v7): nur senkrecht oder nur
-    /// Gewichte der Bluse an der Kante liessen die Stufe stehen (Gewichte: Zacken an der Kante), mit 45 Grad Rueckenbereich blieb die
-    /// Stufe; 70 Grad mit 3 cm Rampe: Linie hinten gerade, Ecke in Ruhe weg, keine weissen Flecken am Bund. B2BUNDHINTENFREI=aus fuer
-    /// Vergleiche.</summary>
-    public static readonly bool HintenFrei = System.Environment.GetEnvironmentVariable("B2BUNDHINTENFREI") != "aus";
-
-    /// <summary>Halber Winkel (Grad) des Rueckenbereichs fuer <see cref="Senkrecht"/> und <see cref="RampeHinten"/>.</summary>
-    public static readonly float HintenWinkel = Wert("B2BUNDHWINKEL", 70f);
-
-    /// <summary>Rock 7: Rampe (m) ueber dem Guertel in der Rueckenmitte: dort liegt die Bluse im Hohlkreuz weit innen, auf 12 mm fiel sie
-    /// hinter der Bund-Kante in eine Stufe (Kuhle). Zum Rand des Rueckenbereichs auf <see cref="Rampe"/> auslaufend.</summary>
-    public static readonly float RampeHinten = Wert("B2BUNDRAMPEH", 0.03f);
-
-    /// <summary>Anteil Ruecken (1 = Rueckenmitte, 0 = ausserhalb <see cref="HintenWinkel"/>) fuer einen Abschnitt.</summary>
-    private static float HintenAnteil(int b)
-    {
-        // Abschnitt 0 und Abschnitte-1 liegen an atan2 = -pi/+pi (z < 0, Ruecken)
-        var w = ((b + 0.5f) / Abschnitte * 360f) - 180f;
-        var vonRuecken = 180f - MathF.Abs(w);
-        return Mathf.SmoothStep(0f, 1f, 1f - (vonRuecken / HintenWinkel));
-    }
-
     /// <summary>Auslauf (m) unter dem Guertel, auf dem Rock und Futter der Bewegung des Bunds folgen.</summary>
     public static readonly float EngerAuslauf = Wert("B2BUNDAUSLAUF", 0.08f);
 
@@ -207,25 +176,6 @@ public static class FigurBund
         // Guertel in Abschnitten mit wenig Platz zu weit hinein)
         var su = Enumerable.Range(0, N).Select(b => Enumerable.Range(-2, 5).Max(o => su0[(b + o + N) % N])).ToArray();
         var so = Enumerable.Range(0, N).Select(b => Enumerable.Range(-2, 5).Max(o => so0[(b + o + N) % N])).ToArray();
-        if (HintenFrei)
-        {
-            for (var b = 0; b < N; b++)
-            {
-                var h = HintenAnteil(b);
-                if (su[b] < 0f) { su[b] *= 1f - h; }
-                if (so[b] < 0f) { so[b] *= 1f - h; }
-            }
-        }
-        if (Senkrecht)
-        {
-            for (var b = 0; b < N; b++)
-            {
-                var h = HintenAnteil(b);
-                if (h <= 0f) { continue; }
-                var minOben = ru[b] + su[b] - ro[b];
-                if (so[b] < minOben) { so[b] = Mathf.Lerp(so[b], minOben, h); }
-            }
-        }
         float Innen(int b, float y)
         {
             var k = (int)MathF.Floor((y - hMin) / Stufe);
@@ -609,8 +559,7 @@ public static class FigurBund
                 for (var j = 0; j < v.Length; j++)
                 {
                     var b = Abschnitt(v[j]);
-                    var rampe = Mathf.Lerp(Rampe, MathF.Max(Rampe, RampeHinten), HintenAnteil(b));
-                    if (y1[b] == float.MinValue || rOben[b] == float.MaxValue || v[j].Y < y0[b] - 0.005f || v[j].Y > y1[b] + rampe) { continue; }
+                    if (y1[b] == float.MinValue || rOben[b] == float.MaxValue || v[j].Y < y0[b] - 0.005f || v[j].Y > y1[b] + Rampe) { continue; }
                     var d = new Vector2(v[j].X - cx, v[j].Z - cz);
                     var r = d.Length();
                     var hoch = Math.Clamp((v[j].Y - y0[b]) / MathF.Max(1e-4f, y1[b] - y0[b]), 0f, 1f);
@@ -618,7 +567,7 @@ public static class FigurBund
                     var innen = rUnten[b] == float.MaxValue ? rOben[b] : Mathf.Lerp(rUnten[b], rOben[b], hoch);
                     var ziel = innen - AbstandBei(hoch, abOben);
                     if (r < 1e-4f) { continue; }
-                    var s = v[j].Y <= y1[b] ? 1f : Mathf.SmoothStep(0f, 1f, 1f - ((v[j].Y - y1[b]) / rampe));
+                    var s = v[j].Y <= y1[b] ? 1f : Mathf.SmoothStep(0f, 1f, 1f - ((v[j].Y - y1[b]) / Rampe));
                     // Ecken, die schon am Guertel liegen (seit dem engeren Guertel die meisten), bleiben, wo sie sind, bekommen aber ebenso
                     // die Guertel-Gewichte und zaehlen als gefuellt (sonst blieben sie hell und liefen mit dem Ruecken)
                     if (r < ziel)
