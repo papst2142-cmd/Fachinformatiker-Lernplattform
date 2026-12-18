@@ -344,6 +344,21 @@ public sealed class Spielfigur
     /// die Ferse rutscht nach dem Aufsetzen mit, bis der Ballen am Boden ist (AsyncLocal).</summary>
     public static readonly System.Threading.AsyncLocal<bool> FersenHaltAusFuerPruefung = new();
 
+    /// <summary>Gegenprobe (Pruefung Anhalten aus dem Rennen): beim Bremsen aus dem Joggen/Rennen wie bis Teil 22 erst stehen, wenn die
+    /// Fuesse nebeneinander sind.</summary>
+    public static readonly System.Threading.AsyncLocal<bool> BremsStehenAltFuerPruefung = new();
+
+    /// <summary>Gegenprobe (Pruefung Anhalten): Hoehe beim Wechsel aus dem Gehen ins Stehen springt wie bis Teil 22 im ersten Bild.</summary>
+    public static readonly System.Threading.AsyncLocal<bool> HebungSprungAltFuerPruefung = new();
+
+    /// <summary>Nur die Gegenprobe (Teil 22 Punkt 2): beim Nachsetzen haelt die Landestelle den Fuss ab e = 0,7 fest, auch wenn er
+    /// noch in der Luft ist (Stand bis Teil 21; AsyncLocal).</summary>
+    public static readonly System.Threading.AsyncLocal<bool> NachsetzenLandungAltFuerPruefung = new();
+
+    /// <summary>Nur die Gegenprobe (Teil 22, Anhalten aus dem Sprint): beim Ruheschritt wartet der zweite Fuss die erste Haelfte in der
+    /// Luft (Stand bis Teil 21; AsyncLocal).</summary>
+    public static readonly System.Threading.AsyncLocal<bool> RuheZweiterWartetFuerPruefung = new();
+
     /// <summary>Teil 22: ein Punkt der Sohle gilt als aufgesetzt bis so hoch (m) ueber dem Boden; die Ferse laesst los ab FerseLosM.</summary>
     public const float FerseBodenM = 0.01f, FerseLosM = 0.02f, LuftM = 0.03f;
 
@@ -425,6 +440,19 @@ public sealed class Spielfigur
     private float _wechselDauer = 0.25f;
     private bool _ruheSchritt;
     private bool? _ruheErster;
+
+    /// <summary>Teil 22: Tempo im letzten Gang-Bild und ob die Figur gerade bremst (Auslauf).</summary>
+    private float _msLetzt;
+    private bool _bremst;
+
+    /// <summary>Teil 22: Mischung beim Beginn des Bremsens (ab BremsVonMischung = aus dem Joggen/Rennen).</summary>
+    private float _bremsMischung;
+
+    private const float BremsVonMischung = 0.5f;
+
+    /// <summary>Teil 22: so viel (Welt) fehlt dem Becken beim weichen Wechsel aus dem Gehen noch bis zur Hoehe der Ruhehaltung; die Ziele
+    /// des Ruheschritts liegen um so viel hoeher (sonst setzten die Fuesse unter dem Boden auf).</summary>
+    private float _ruheHoehe;
     private Vector3 _ankerL, _ankerR;
     // Teil 20: Stelle der Figur am Ende des Ruheschritts (Anhalten nach dem Aufstehen: die Wurzel folgt dem Becken noch), sonst null
     private Transform3D? _ruheEnde;
@@ -1580,6 +1608,8 @@ public sealed class Spielfigur
             _liegeTief = null;
             if (art == "gang" && _art != "gang")
             {
+                _bremst = false;
+                _msLetzt = ms;
                 _mischung = MischungZu(ms);
                 _phase = _art == "" ? 0f : PassendePhase();
                 _wechselDauer = 0.4f;
@@ -1659,7 +1689,11 @@ public sealed class Spielfigur
         FigurGelenke.Mischen(_von, _hB, Glatt(_wechsel), _h);
         var hebungZiel = hebung;
         var alteUebergaenge = FigurUebergangPruefung.AlteUebergaengeFuerPruefung.Value;
-        if (_wechsel < 1f && art != "gang" && !_vonGang && !alteUebergaenge) { hebung = Mathf.Lerp(_hebungVon, hebung, Glatt(_wechsel)); }
+        // A 1.68.0 Teil 22 (Nico 18.12.2026 11:58 MEZ, Anhalten aus dem Rennen: "das Knie drueckt nach vorne durch"): aus dem Gehen sprang
+        // das Becken im ersten Bild des Stehens um bis 22 mm auf die Hoehe der Ruhehaltung, das Standbein streckte sich in einem Bild durch
+        // (Knie 27 -> 3 Grad); jetzt geht auch aus dem Gehen die Hoehe weich in die Ruhehaltung ueber
+        if (_wechsel < 1f && art != "gang" && (!_vonGang || !HebungSprungAltFuerPruefung.Value) && !alteUebergaenge) { hebung = Mathf.Lerp(_hebungVon, hebung, Glatt(_wechsel)); }
+        _ruheHoehe = _vonGang && art != "gang" ? (hebungZiel - hebung) * skala : 0f;
         _hebungZuletzt = hebung;
         // Lage der Figur
         var basis = new Basis(Vector3.Up, _drehung - _vornWinkel).Scaled(new Vector3(skala, skala, skala));
@@ -1832,6 +1866,11 @@ public sealed class Spielfigur
                 schritt = Math.Clamp(schritt - (fehler / steigung), 0.5f * nominal, 2f * nominal);
             }
         }
+        // Teil 22: bremst die Figur (Auslauf)? Mischung beim Beginn merken (KannStehen)
+        var bremstJetzt = ms < _msLetzt - 1e-4f || (_bremst && ms <= _msLetzt + 1e-4f);
+        if (bremstJetzt && !_bremst) { _bremsMischung = _mischung; }
+        _bremst = bremstJetzt;
+        _msLetzt = ms;
         _phase = (_phase + schritt) % 1f;
         g.Abtasten(_gl, m, _phase, _hA, _hB, _hB);
         // Fusshoehe (P12-851 a) gemischt, in der Mischung zusaetzlich so hoch, dass kein Ballen tiefer als im Gehen steht
@@ -1908,7 +1947,9 @@ public sealed class Spielfigur
             // glitschen"): der Halt griff erst, wenn der Ballen am Boden war; beim Aufsetzen setzt aber die Ferse zuerst auf und rutschte bis
             // dahin 0,1 s mit 1,2-1,7 m/s ueber den Boden (10-15 cm), dann stand der Fuss ruckartig still. Jetzt haelt der Punkt der Sohle, der
             // zuerst aufsetzt, seine Stelle, bis der Ballen-Halt uebernimmt (dieser beginnt genau an der gehaltenen Stelle).
-            var fersePunkte = !FersenHaltAusFuerPruefung.Value && neu && _sohle is { } so ? so[links ? 0 : 1] : null;
+            // (Punkt 2: nur im Gehen; im Joggen und Rennen (Mischung ab 1) setzt der Fuss laut Bewegung mit bis 7 m/s auf, der Fersen-Halt
+            // sammelte bis 22 cm Versatz, der Ballen-Halt setzte dann neu auf und der Fuss sprang 30 cm, Pruefung uebergang anhalten_zeit8)
+            var fersePunkte = !FersenHaltAusFuerPruefung.Value && neu && _mischung < 1f && _sohle is { } so ? so[links ? 0 : 1] : null;
             var ferseVerschub = Vector3.Zero;
             if (fersePunkte is { Length: > 0 })
             {
@@ -2006,7 +2047,13 @@ public sealed class Spielfigur
                     // (erst heben, dann vor; die letzten 30 % senkt er sich nur noch an der festen Landestelle und haelt dort sofort)
                     var e = 1f - (f.RestZeit / NachsetzenZeit);
                     var hub = new Vector3(0f, NachsetzenHub * einheiten * MathF.Sin(MathF.PI * e), 0f);
-                    if (e < 0.7f || f.AnlaufNach)
+                    // A 1.68.0 Teil 22 (Nico 18.12.2026 11:03 MEZ Punkt 2, "das Bein beim Stehenbleiben aus dem Rennen ist nicht behoben"):
+                    // die feste Landestelle nur, wenn der Fuss dort auch am Boden ist; beim Bremsen aus dem Rennen (Spiel-Tempo RennMs) war
+                    // der Fuss bei e = 0,7 noch 18 cm hoch im Schwung, die Landestelle hielt ihn dort in der Luft fest, die Figur lief weiter,
+                    // nach 0,07 s hing er 78 cm hinter dem Bein, der Halt loeste sich und er sprang 80-94 cm in einem Bild nach vorn
+                    // (Pruefung uebergang anhalten_zeit1..10). Ist er noch in der Luft, schwingt er mit der Bewegung weiter (Rest ist hier 0).
+                    var landen = f.Landung is not null || ueber <= HaltHoch || NachsetzenLandungAltFuerPruefung.Value;
+                    if (e < 0.7f || f.AnlaufNach || !landen)
                     {
                         verschub = (f.Rest * (1f - Glatt(Math.Clamp((e - 0.15f) / 0.55f, 0f, 1f)))) + hub;
                     }
@@ -2103,8 +2150,8 @@ public sealed class Spielfigur
         var welt = Knoten.Transform * _skelZuModell;
         var inv = welt.Basis.Inverse();
         var weltZiel = _ruheEnde is { } re ? re * _skelZuModell : welt;
-        var zielL = weltZiel * _g2[_ballL].Origin;
-        var zielR = weltZiel * _g2[_ballR].Origin;
+        var zielL = weltZiel * _g2[_ballL].Origin + new Vector3(0f, _ruheHoehe, 0f);
+        var zielR = weltZiel * _g2[_ballR].Origin + new Vector3(0f, _ruheHoehe, 0f);
         if (_ruheErster is null)
         {
             var wl = _ankerL - zielL;
@@ -2123,6 +2170,11 @@ public sealed class Spielfigur
         foreach (var links in new[] { true, false })
         {
             var erst = links == _ruheErster;
+            // A 1.68.0 Teil 22 (Nico 18.12.2026 11:58 MEZ: "aus dem Sprint ins Stehen knickt das Bein nach hinten weg, das Knie drueckt
+            // durch, dann wird das Bein hinterhergezogen"): sind beim Halt beide Fuesse in der Luft, hing der zweite bisher die erste Haelfte
+            // des Ruheschritts (0,3 s) still in der Luft, bis 50 cm vor oder hinter dem Koerper (das Bein erreicht den Boden dort nicht, das
+            // Knie streckt sich durch); jetzt setzt er gleichzeitig mit dem ersten auf seine Stelle um
+            if (!erst && !RuheZweiterWartetFuerPruefung.Value && ((links ? _ankerL : _ankerR).Y - (links ? zielL : zielR).Y) / einheiten > RuheLuftM) { erst = true; }
             var e = Math.Clamp((_wechsel - (erst ? 0f : 0.5f)) / 0.5f, 0f, 1f);
             var ee = Glatt(e);
             // Teil 15: erst heben, dann vor, zuletzt nur senken (sonst schleift der Fuss am Anfang und Ende flach ueber den Boden)
@@ -2201,6 +2253,12 @@ public sealed class Spielfigur
         get
         {
             if (_art != "gang") { return true; }
+            // A 1.68.0 Teil 22 (Nico 18.12.2026 12:40 MEZ, Anhalten aus dem Rennen: "das Bein knickt komplett nach hinten durch, dann ist es
+            // wie ein C, dann fiedelt es sich hin"): beim Bremsen aus dem Joggen/Rennen wartete der Auslauf bei 0,3 m/s, bis die Fuesse
+            // nebeneinander waren; der Schritt lief dabei in Zeitlupe, der schwingende Fuss hing bis 0,5 s mit 87 Grad Knie hinter dem
+            // Koerper in der Luft. Jetzt darf die Figur stehen, sobald ein Fuss steht und der andere in der Luft ist: der Ruheschritt setzt
+            // den Fuss in der Luft zuerst neben den stehenden (Gehen unveraendert)
+            if (_bremst && _bremsMischung >= BremsVonMischung && !BremsStehenAltFuerPruefung.Value && _links.Haelt != _rechts.Haelt) { return true; }
             if (_mischung > 0.05f) { return false; }
             return Math.Abs((_gang.Ballen(true, _phase, 0f) - _gang.Ballen(false, _phase, 0f)).Dot(_gang.Vorn)) * _m.Skala <= 0.12f;
         }

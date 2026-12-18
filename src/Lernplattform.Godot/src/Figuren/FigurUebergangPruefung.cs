@@ -18,7 +18,7 @@ namespace Lernplattform.GodotSpiel.Figuren;
 
 public static class FigurUebergangPruefung
 {
-    public readonly record struct Ergebnis(float TiefCm, string TiefWo, float SprungCm, string SprungWo, float HaltCm, float RutschCm = 0f, string RutschWo = "-", float LuftS = 0f, string LuftWo = "-", float BallMm = 0f, string BallWo = "-");
+    public readonly record struct Ergebnis(float TiefCm, string TiefWo, float SprungCm, string SprungWo, float HaltCm, float RutschCm = 0f, string RutschWo = "-", float LuftS = 0f, string LuftWo = "-", float BallMm = 0f, string BallWo = "-", float BremsLuftS = 0f, string BremsLuftWo = "-", float BeckenCm = 0f, string BeckenWo = "-");
 
     /// <summary>Grenzen: Fuesse hoechstens UnterCm unter dem Boden des Stehens; beim Anhalten rueckt kein Fuss gegenueber dem Becken
     /// mehr als SprungCm (Ruck je Bild) (Halt = groesste Verschiebung durch den Fuss-Halt, nur gemeldet).</summary>
@@ -36,6 +36,21 @@ public static class FigurUebergangPruefung
     /// Ruheschritt dauert je Fuss 0,3 s). Gegenprobe: Ruheschritt wie Teil 21 (Spielfigur.RuheErsterNachWegFuerPruefung), anhalten_hoechst
     /// bei mindestens einem Koerper rot.</summary>
     public const float LuftCm = 7f, LuftS = 0.3f;
+
+    /// <summary>A 1.68.0 Teil 22 Punkt 2: so viele Haltezeiten (je 1/30 s nach 3 s Rennen) prueft die Fehlerart "Fuss in der Luft"
+    /// zusaetzlich (Ablaeufe anhalten_zeit1..n).</summary>
+    public const int AnhaltenZeiten = 10;
+
+    /// <summary>A 1.68.0 Teil 22 (Nico 18.12.2026 12:40 MEZ, Anhalten aus dem Rennen: "das Bein knickt komplett nach hinten durch, dann ist
+    /// es wie ein C ... das Knie drueckt nach vorne durch"): zwei Fehlerarten beim Anhalten (letzter Abschnitt):
+    /// "Bein haengt beim Bremsen" (aus dem Joggen/Rennen, nicht anhalten_gehen): im Auslauf (noch "gang", Tempo unter dem eigenen Gehtempo) liegt kein Ballen laenger als LuftS am Stueck
+    /// mehr als LuftCm ueber dem Boden (bisher bis 0,5 s, der Schritt lief in Zeitlupe); Gegenprobe Spielfigur.BremsStehenAltFuerPruefung.
+    /// "Becken springt": nach dem Wechsel ins Stehen aendert sich die Hoehe des Beckens von einem Bild zum naechsten um hoechstens
+    /// BeckenRuckCm mehr als im Bild davor (zweite Differenz, das Bild des Wechsels zaehlt mit; bisher 22 mm im ersten Bild des Stehens, das
+    /// Standbein streckte sich in einem Bild durch); Grenze wie UnterCm;
+    /// Gegenprobe Spielfigur.HebungSprungAltFuerPruefung. Geprueft in anhalten_hoechst und anhalten_brems1..n (Hoechsttempo, Halt zu
+    /// AnhaltenZeiten Zeitpunkten im Schritt); Gegenprobe = beide alt, bei anhalten_brems bei mindestens einem Koerper rot.</summary>
+    public const float BeckenRuckCm = UnterCm;
 
     /// <summary>A 1.68.0 Teil 22 (Sammelliste 599: beim gewoehnlichen Losgehen aus dem Stehen sprang ein Fuss 26 cm in einem Bild):
     /// Fehlerart "Ballen springt" in allen Ablaeufen und jedem Abschnitt: kein STEHENDER Ballen (im Bild davor hoechstens BodenCm ueber dem
@@ -75,11 +90,17 @@ public static class FigurUebergangPruefung
         var luftSeit = new float[2];
         var (ball, ballWo) = (0f, "-");
         Vector3[]? ballAlt = null, ballAlt2 = null;
+        var (bremsLuft, bremsLuftWo) = (0f, "-");
+        var bremsSeit = new float[2];
+        var (beckenRuck, beckenWo) = (0f, "-");
+        float? beckenAlt = null, beckenAlt2 = null;
         var stand = new Vector3?[2];
         var amBoden = new int[2];
-        foreach (var (dauer, tun, wunsch) in ablauf)
+        foreach (var (dauer, tun, wunsch0) in ablauf)
         {
             nr++;
+            // Teil 22: Tempo -1 = Rennen wie im Spiel (Spielfigur.RennMs, Frau 7,67 m/s; schneller als FigurGang.HoechstMs)
+            var wunsch = wunsch0 < 0f ? sf.RennMs : wunsch0;
             var bilder = (int)MathF.Round(dauer / dt);
             for (var i = 0; i < bilder; i++, t += dt)
             {
@@ -134,6 +155,21 @@ public static class FigurUebergangPruefung
                     luftSeit[f] = hoch ? luftSeit[f] + dt : 0f;
                     if (luftSeit[f] > luft) { (luft, luftWo) = (luftSeit[f], wo + (f == 0 ? " ball_l" : " ball_r")); }
                 }
+                // Teil 22 (Nico 12:40 MEZ): Bein haengt beim Bremsen (Auslauf, noch im Gang unter dem eigenen Gehtempo) und Becken springt
+                for (var f = 0; f < 2; f++)
+                {
+                    var hoch = nr == letzter && art == "gang" && gehMs < sf.GehMs && (p[f].Y - ort.Y - ruheTief.Value) * 100f > LuftCm;
+                    bremsSeit[f] = hoch ? bremsSeit[f] + dt : 0f;
+                    if (bremsSeit[f] > bremsLuft) { (bremsLuft, bremsLuftWo) = (bremsSeit[f], wo + (f == 0 ? " ball_l" : " ball_r")); }
+                }
+                var bh = b.Y - ort.Y;
+                if (nr == letzter && art != "gang" && beckenAlt is { } ba && beckenAlt2 is { } ba2)
+                {
+                    var br = Math.Abs(bh - (2f * ba) + ba2) * 100f;
+                    if (br > beckenRuck) { (beckenRuck, beckenWo) = (br, wo); }
+                }
+                beckenAlt2 = beckenAlt;
+                beckenAlt = bh;
                 // Rutschen beim Anhalten (Teil 15): ein Ballen, der zwei Bilder hintereinander am Boden steht, bleibt waagrecht an seinem Platz
                 for (var f = 0; f < 2; f++)
                 {
@@ -160,7 +196,7 @@ public static class FigurUebergangPruefung
             }
         }
         sf.Knoten.QueueFree();
-        return new Ergebnis(tief, tiefWo, sprung, sprungWo, halt, rutsch, rutschWo, luft, luftWo, ball, ballWo);
+        return new Ergebnis(tief, tiefWo, sprung, sprungWo, halt, rutsch, rutschWo, luft, luftWo, ball, ballWo, bremsLuft, bremsLuftWo, beckenRuck, beckenWo);
     }
 
     /// <summary>Teil des Berichts (pruefung.json) und rote Funde: je Koerper die Ablaeufe, jetzt und Gegenprobe (alter Stand).</summary>
@@ -181,22 +217,50 @@ public static class FigurUebergangPruefung
                 ("losgehen", [(1f, FigurTun.Stehen, 0f), (2f, FigurTun.Gehen, FigurGang.HoechstMs)]),
                 ("losgehen_ruhig", [(1f, FigurTun.Stehen, 0f), (2f, FigurTun.Gehen, FigurGang.RuhigMs)]),
             };
+            // A 1.68.0 Teil 22 (Nico 18.12.2026 11:03 MEZ, Punkt 2 "Bein beim Anhalten aus dem Rennen"; Pruefbilder 5: bei 7 von 10
+            // Haltezeiten haengt ein Bein 0,5 s in der Luft): Anhalten aus dem Rennen wie im Spiel (RennMs) zu AnhaltenZeiten Zeitpunkten im Schritt
+            // (je ein Bild bei 30 Bildern/s nach 3 s), auch wenn beide Fuesse in der Luft sind
+            ablaeufe = [.. ablaeufe, .. Enumerable.Range(1, AnhaltenZeiten).Select(i => ($"anhalten_zeit{i}", new (float, FigurTun, float)[] { (3f + (i / 30f), FigurTun.Gehen, -1f), (3f, FigurTun.Stehen, 0f) }))];
+            // Teil 22 (Nico 12:40 MEZ): Anhalten aus dem Hoechsttempo des Spiels zu AnhaltenZeiten Zeitpunkten im Schritt (Bein haengt beim
+            // Bremsen, Becken springt); Gegenprobe = Bremsen und Wechsel ins Stehen wie bis Teil 22
+            ablaeufe = [.. ablaeufe, .. Enumerable.Range(1, AnhaltenZeiten).Select(i => ($"anhalten_brems{i}", new (float, FigurTun, float)[] { (3f + (i / 30f), FigurTun.Gehen, FigurGang.HoechstMs), (3f, FigurTun.Stehen, 0f) }))];
             foreach (var (name, ab) in ablaeufe)
             {
-                if (System.Environment.GetEnvironmentVariable("B2UEBERGANGNUR") is { Length: > 0 } nur && nur != name) { continue; }
+                if (System.Environment.GetEnvironmentVariable("B2UEBERGANGNUR") is { Length: > 0 } nur && !name.StartsWith(nur, StringComparison.Ordinal)) { continue; }
+                // Teil 22 Punkt 2: Gegenprobe der Haltezeiten = Ruheschritt wie bis Teil 21 (zweiter Fuss wartet in der Luft,
+                // Spielfigur.RuheZweiterWartetFuerPruefung), dazu Bremsen und Wechsel ins Stehen wie bis Teil 22 (Nico 12:40 MEZ)
+                var zeit = name.StartsWith("anhalten_zeit", StringComparison.Ordinal);
+                var brems = name.StartsWith("anhalten_brems", StringComparison.Ordinal);
                 foreach (var alt in new[] { false, true })
                 {
-                    AlteUebergaengeFuerPruefung.Value = alt;
+                    AlteUebergaengeFuerPruefung.Value = alt && !zeit && !brems;
+                    Spielfigur.RuheZweiterWartetFuerPruefung.Value = alt && zeit;
+                    Spielfigur.BremsStehenAltFuerPruefung.Value = alt && (brems || zeit);
+                    Spielfigur.HebungSprungAltFuerPruefung.Value = alt && (brems || zeit);
                     Ergebnis e;
                     try { e = Pruefen(wurzel, aus, name, ab); }
-                    finally { AlteUebergaengeFuerPruefung.Value = false; }
+                    finally
+                    {
+                        AlteUebergaengeFuerPruefung.Value = false;
+                        Spielfigur.RuheZweiterWartetFuerPruefung.Value = false;
+                        Spielfigur.BremsStehenAltFuerPruefung.Value = false;
+                        Spielfigur.HebungSprungAltFuerPruefung.Value = false;
+                    }
                     var anhalten = name.StartsWith("anhalten", StringComparison.Ordinal);
-                    var r = e.TiefCm > UnterCm || e.RutschCm > RutschCm || (anhalten && e.SprungCm > SprungCm) || (anhalten && e.LuftS > LuftS) || e.BallMm > BallSprungMm;
+                    // (Haltezeiten im Spiel-Renntempo: Fehlerart "Fuss in der Luft" und "unter dem Boden"; Sprung, Rutschen und Ballen im
+                    // Renntempo RennMs sind Sammelliste 601, auch in Rock-Version 7 so)
+                    // (Bein haengt beim Bremsen: nur aus dem Joggen/Rennen, das Anhalten aus dem Gehen bleibt wie es ist, Nico 11:58 MEZ)
+                    var bremsRot = anhalten && ((name != "anhalten_gehen" && e.BremsLuftS > LuftS) || e.BeckenCm > BeckenRuckCm);
+                    // (anhalten_brems: nur die beiden Fehlerarten von Nico 12:40 MEZ und unter dem Boden; die uebrigen prueft anhalten_hoechst)
+                    var r = brems ? e.TiefCm > UnterCm || bremsRot
+                        : zeit ? e.TiefCm > UnterCm || e.LuftS > LuftS || bremsRot
+                        : e.TiefCm > UnterCm || e.RutschCm > RutschCm || (anhalten && e.SprungCm > SprungCm) || (anhalten && e.LuftS > LuftS) || e.BallMm > BallSprungMm || bremsRot;
                     var art = alt ? "gegenprobe" : "jetzt";
-                    if (!alt && r) { rotListe.Add(string.Create(CultureInfo.InvariantCulture, $"Uebergang {k} {name}: unter Boden {e.TiefCm:0.0} cm (Grenze {UnterCm}), Sprung {e.SprungCm:0.0} cm (Grenze {SprungCm}), Rutschen {e.RutschCm:0.0} cm (Grenze {RutschCm}, {e.RutschWo}), Fuss in der Luft {e.LuftS:0.00} s (Grenze {LuftS}, {e.LuftWo}), Ballen springt {e.BallMm:0} mm (Grenze {BallSprungMm}, {e.BallWo})")); }
-                    zeilen.Add(string.Create(CultureInfo.InvariantCulture, $" {{\"koerper\":\"{k}\",\"ablauf\":\"{name}\",\"stand\":\"{art}\",\"unter_boden_cm\":{e.TiefCm:0.0},\"wo\":\"{e.TiefWo}\",\"sprung_cm\":{e.SprungCm:0.0},\"sprung_wo\":\"{e.SprungWo}\",\"halt_cm\":{e.HaltCm:0.0},\"rutsch_cm\":{e.RutschCm:0.0},\"rutsch_wo\":\"{e.RutschWo}\",\"luft_s\":{e.LuftS:0.00},\"luft_wo\":\"{e.LuftWo}\",\"ballen_mm\":{e.BallMm:0},\"ballen_wo\":\"{e.BallWo}\",\"rot\":{(r ? "true" : "false")}}}"));
-                    GD.Print(string.Create(CultureInfo.InvariantCulture, $"FIGURPRUEFUNG uebergang {k} {name} {art}: unter boden {e.TiefCm:0.0} cm ({e.TiefWo}) sprung {e.SprungCm:0.0} cm ({e.SprungWo}) rutsch {e.RutschCm:0.0} cm ({e.RutschWo}) halt {e.HaltCm:0.0} cm luft {e.LuftS:0.00} s ({e.LuftWo}) ballen {e.BallMm:0} mm ({e.BallWo}) {(r ? "ROT" : "ok")}"));
-                    if (alt) { gegen[name] = gegen.GetValueOrDefault(name) || r; }
+                    if (!alt && r) { rotListe.Add(string.Create(CultureInfo.InvariantCulture, $"Uebergang {k} {name}: unter Boden {e.TiefCm:0.0} cm (Grenze {UnterCm}), Sprung {e.SprungCm:0.0} cm (Grenze {SprungCm}), Rutschen {e.RutschCm:0.0} cm (Grenze {RutschCm}, {e.RutschWo}), Fuss in der Luft {e.LuftS:0.00} s (Grenze {LuftS}, {e.LuftWo}), Ballen springt {e.BallMm:0} mm (Grenze {BallSprungMm}, {e.BallWo}), Bein haengt beim Bremsen {e.BremsLuftS:0.00} s (Grenze {LuftS}, {e.BremsLuftWo}), Becken springt {e.BeckenCm:0.0} cm (Grenze {BeckenRuckCm}, {e.BeckenWo})")); }
+                    zeilen.Add(string.Create(CultureInfo.InvariantCulture, $" {{\"koerper\":\"{k}\",\"ablauf\":\"{name}\",\"stand\":\"{art}\",\"unter_boden_cm\":{e.TiefCm:0.0},\"wo\":\"{e.TiefWo}\",\"sprung_cm\":{e.SprungCm:0.0},\"sprung_wo\":\"{e.SprungWo}\",\"halt_cm\":{e.HaltCm:0.0},\"rutsch_cm\":{e.RutschCm:0.0},\"rutsch_wo\":\"{e.RutschWo}\",\"luft_s\":{e.LuftS:0.00},\"luft_wo\":\"{e.LuftWo}\",\"ballen_mm\":{e.BallMm:0},\"ballen_wo\":\"{e.BallWo}\",\"brems_luft_s\":{e.BremsLuftS:0.00},\"brems_luft_wo\":\"{e.BremsLuftWo}\",\"becken_cm\":{e.BeckenCm:0.0},\"becken_wo\":\"{e.BeckenWo}\",\"rot\":{(r ? "true" : "false")}}}"));
+                    GD.Print(string.Create(CultureInfo.InvariantCulture, $"FIGURPRUEFUNG uebergang {k} {name} {art}: unter boden {e.TiefCm:0.0} cm ({e.TiefWo}) sprung {e.SprungCm:0.0} cm ({e.SprungWo}) rutsch {e.RutschCm:0.0} cm ({e.RutschWo}) halt {e.HaltCm:0.0} cm luft {e.LuftS:0.00} s ({e.LuftWo}) ballen {e.BallMm:0} mm ({e.BallWo}) bremsluft {e.BremsLuftS:0.00} s ({e.BremsLuftWo}) becken {e.BeckenCm:0.0} cm ({e.BeckenWo}) {(r ? "ROT" : "ok")}"));
+                    var gk = zeit ? "anhalten_zeit" : brems ? "anhalten_brems" : name;
+                    if (alt) { gegen[gk] = gegen.GetValueOrDefault(gk) || r; }
                 }
             }
         }
@@ -219,10 +283,20 @@ public static class FigurUebergangPruefung
             foreach (var (k, _) in FigurTabelle.Koerper)
             {
                 var aus = new PyObjekt { { "koerper", k }, { "kleidung", "alltag" }, { "frisur", "kurz" }, { "haarfarbe", "braun" }, { "haut", "hell" }, { "bart", "keiner" }, { "oberteil", "cyan" } };
+                // (Stand wie Teil 21: auch zweiter Fuss wartet, Bremsen und Wechsel ins Stehen wie bis Teil 22, sonst setzt der Fuss schon im Auslauf auf)
                 Spielfigur.RuheErsterNachWegFuerPruefung.Value = true;
+                Spielfigur.RuheZweiterWartetFuerPruefung.Value = true;
+                Spielfigur.BremsStehenAltFuerPruefung.Value = true;
+                Spielfigur.HebungSprungAltFuerPruefung.Value = true;
                 Ergebnis g;
                 try { g = Pruefen(wurzel, aus, "gegenprobe_luft", [(3f, FigurTun.Gehen, FigurGang.HoechstMs), (3f, FigurTun.Stehen, 0f)]); }
-                finally { Spielfigur.RuheErsterNachWegFuerPruefung.Value = false; }
+                finally
+                {
+                    Spielfigur.RuheErsterNachWegFuerPruefung.Value = false;
+                    Spielfigur.RuheZweiterWartetFuerPruefung.Value = false;
+                    Spielfigur.BremsStehenAltFuerPruefung.Value = false;
+                    Spielfigur.HebungSprungAltFuerPruefung.Value = false;
+                }
                 luftRot |= g.LuftS > LuftS;
                 luftText += string.Create(CultureInfo.InvariantCulture, $" {k} {g.LuftS:0.00} s;");
                 zeilen.Add(string.Create(CultureInfo.InvariantCulture, $" {{\"koerper\":\"{k}\",\"ablauf\":\"anhalten_hoechst\",\"stand\":\"gegenprobe_luft\",\"luft_s\":{g.LuftS:0.00},\"luft_wo\":\"{g.LuftWo}\"}}"));
@@ -232,7 +306,7 @@ public static class FigurUebergangPruefung
         }
         // Gegenprobe: der alte Stand ist beim Hocken, Sitzen und Anhalten aus dem Hoechsttempo bei mindestens einem Koerper rot (sonst ist
         // die Pruefung blind)
-        foreach (var (n, g) in gegen.Where(x => !x.Value && x.Key is "hocken" or "sitzen" or "anhalten_hoechst" or "losgehen"))
+        foreach (var (n, g) in gegen.Where(x => !x.Value && x.Key is "hocken" or "sitzen" or "anhalten_hoechst" or "losgehen" or "anhalten_zeit" or "anhalten_brems"))
         {
             rotListe.Add($"Gegenprobe Uebergang {n}: alter Stand nicht rot (Pruefung blind)");
         }
