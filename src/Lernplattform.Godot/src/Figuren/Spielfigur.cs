@@ -379,6 +379,19 @@ public sealed class Spielfigur
     /// sich das Bein (bisher bis 80 Grad, in 2 Bildern beim Losgehen ganz abgeknickt).</summary>
     public const float ZehMaxGrad = 35f;
 
+    /// <summary>Teil 24 (Nico 18.12.2026 18:32 MEZ zum Video Zehen 35 Grad: "er flippt noch mal ein bisschen nach oben ... wenn man das
+    /// noch ein bisschen abschwaechen koennte, dann gerne"): die Zehen-Hebung aendert sich hoechstens so schnell (Grad je Sekunde; bisher
+    /// in einem Bild von 6,6 auf 35 Grad, 28 Grad je Bild bei 30 Bildern/s); was beim Heben dann noch fehlt, hebt das Bein.</summary>
+    public const float ZehGradJeS = 300f;
+
+    /// <summary>Nur die Gegenprobe (Teil 24): Zehen-Hebung ohne Tempo-Grenze wie Teil 23 (AsyncLocal).</summary>
+    public static readonly System.Threading.AsyncLocal<bool> ZehSprungAltFuerPruefung = new();
+
+    /// <summary>Teil 24: Zehen-Hebung (Grad) je Fuss (0 links, 1 rechts) in diesem Bild (fuer die Pruefung "Zehen springen").</summary>
+    public float[] ZehGrad { get; } = new float[2];
+
+    private readonly Vector3[] _zehAchse = new Vector3[2];
+
     private static bool SohleDrehFuss => System.Environment.GetEnvironmentVariable("B2SOHLEFUSS") == "an";
 
     /// <summary>Teil 22: so lange (s) nach dem Wechsel ins Gehen gilt das Anlaufen (erster Schritt).</summary>
@@ -1802,8 +1815,9 @@ public sealed class Spielfigur
         if (!SohleAltFuerPruefung.Value && tun is not (FigurTun.Sitzen or FigurTun.Liegen) && art is not ("liegen" or "Sitting_Idle_Loop")
             && !art.StartsWith("GroundSit", StringComparison.Ordinal))
         {
-            SohleUeberBoden(ort.Y);
+            SohleUeberBoden(ort.Y, dt);
         }
+        else { ZehGrad[0] = ZehGrad[1] = 0f; }
         if (ichSicht != _ichZuletzt)
         {
             // P12-902: Haar und Kopfbedeckung (Kapuze, Hut) zeichnet die Ich-Sicht nicht (auch nicht ihre Teile auf den Schultern)
@@ -3091,7 +3105,7 @@ public sealed class Spielfigur
     /// Abrollen); liegt dann noch ein Punkt unter dem Boden (Ferse), den Fuss um den Knoechel so drehen, dass der tiefste Punkt am hoechsten
     /// liegt; zuletzt das Bein (Fuss mit seiner Drehung) so weit heben. Die Punkte werden wie beim Haeuten mit allen Gewichten gerechnet.
     /// </summary>
-    private void SohleUeberBoden(float boden)
+    private void SohleUeberBoden(float boden, float dt)
     {
         if (_sohle is null) { SohleZugabe(); }
         if (_sohle is null) { return; }
@@ -3116,9 +3130,26 @@ public sealed class Spielfigur
                 foreach (var p in punkte) { var q = Lage(p, _g); var y = (welt * q).Y; if (y < t) { (t, w) = (y, q); } }
                 return w;
             }
+            var zehVorher = ZehGrad[seite];
+            ZehGrad[seite] = 0f;
             foreach (var (knochen, bis) in SohleDrehFuss ? new[] { (ball, ZehMaxGrad), (fuss, 30f) } : new[] { (ball, ZehMaxGrad) })
             {
-                if (Tiefst(-1, null, default) >= boden - spiel) { break; }
+                var zehTempo = knochen == ball && !ZehSprungAltFuerPruefung.Value;
+                if (Tiefst(-1, null, default) >= boden - spiel)
+                {
+                    // Teil 24: die Zehen senken sich nur mit der Tempo-Grenze wieder (um die zuletzt benutzte Achse)
+                    if (zehTempo && zehVorher > 0f && _zehAchse[seite] != Vector3.Zero)
+                    {
+                        var rest = Math.Max(0f, zehVorher - (ZehGradJeS * dt));
+                        if (rest > 0f)
+                        {
+                            _h.R[knochen] = (new Quaternion(_zehAchse[seite], Mathf.DegToRad(rest)) * _h.R[knochen]).Normalized();
+                            _gl.Global(_h, _g);
+                            ZehGrad[seite] = rest;
+                        }
+                    }
+                    break;
+                }
                 var mitte = _g[knochen].Origin;
                 var oben2 = (zuSkel * Vector3.Up).Normalized();
                 var achse = (TiefsterPunkt() - mitte).Cross(oben2);
@@ -3133,12 +3164,20 @@ public sealed class Spielfigur
                     if (w > besterWert + 1e-6f) { (bester, besterWert) = (a, w); }
                     if (w >= boden) { break; }
                 }
+                if (zehTempo)
+                {
+                    // Teil 24: hoechstens ZehGradJeS je Sekunde mehr oder weniger als im Bild davor; den Rest hebt das Bein
+                    var grad = Mathf.RadToDeg(bester);
+                    grad = Math.Clamp(grad, Math.Max(0f, zehVorher - (ZehGradJeS * dt)), zehVorher + (ZehGradJeS * dt));
+                    bester = Mathf.DegToRad(Math.Min(grad, bis));
+                }
                 if (bester <= 0f) { continue; }
                 var eltern = _gl.Eltern(knochen);
                 var elternB = eltern >= 0 ? _g[eltern].Basis.Orthonormalized() : Basis.Identity;
                 var achseLokal = (elternB.Inverse() * achse).Normalized();
                 _h.R[knochen] = (new Quaternion(achseLokal, bester) * _h.R[knochen]).Normalized();
                 _gl.Global(_h, _g);
+                if (knochen == ball) { (ZehGrad[seite], _zehAchse[seite]) = (Mathf.RadToDeg(bester), achseLokal); }
             }
             var unten = Tiefst(-1, null, default);
             if (unten < boden - spiel)

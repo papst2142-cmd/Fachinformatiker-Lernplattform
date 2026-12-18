@@ -18,7 +18,7 @@ namespace Lernplattform.GodotSpiel.Figuren;
 
 public static class FigurUebergangPruefung
 {
-    public readonly record struct Ergebnis(float TiefCm, string TiefWo, float SprungCm, string SprungWo, float HaltCm, float RutschCm = 0f, string RutschWo = "-", float LuftS = 0f, string LuftWo = "-", float BallMm = 0f, string BallWo = "-", float BremsLuftS = 0f, string BremsLuftWo = "-", float BeckenCm = 0f, string BeckenWo = "-");
+    public readonly record struct Ergebnis(float TiefCm, string TiefWo, float SprungCm, string SprungWo, float HaltCm, float RutschCm = 0f, string RutschWo = "-", float LuftS = 0f, string LuftWo = "-", float BallMm = 0f, string BallWo = "-", float BremsLuftS = 0f, string BremsLuftWo = "-", float BeckenCm = 0f, string BeckenWo = "-", float ZehGradS = 0f, string ZehWo = "-");
 
     /// <summary>Grenzen: Fuesse hoechstens UnterCm unter dem Boden des Stehens; beim Anhalten rueckt kein Fuss gegenueber dem Becken
     /// mehr als SprungCm (Ruck je Bild) (Halt = groesste Verschiebung durch den Fuss-Halt, nur gemeldet).</summary>
@@ -63,6 +63,12 @@ public static class FigurUebergangPruefung
     /// AsyncLocal, Sammelliste 307).</summary>
     public static readonly System.Threading.AsyncLocal<bool> AlteUebergaengeFuerPruefung = new();
 
+    /// <summary>A 1.68.0 Teil 24 (Nico 18.12.2026 18:32 MEZ, Zehen "flippen noch ein bisschen nach oben"): Fehlerart "Zehen springen"
+    /// in allen Ablaeufen: die Zehen-Hebung gegen den Boden (Spielfigur.ZehGrad) aendert sich schneller als Spielfigur.ZehGradJeS (Grad je
+    /// Sekunde, plus 1 Grad je Sekunde fuer Rundung). Gegenprobe: Losgehen mit Zehen-Hebung ohne Tempo-Grenze wie Teil 23 bei mindestens
+    /// einem Koerper rot.</summary>
+    public const float ZehSprungZugabe = 1f;
+
     private static bool Diag => System.Environment.GetEnvironmentVariable("B2UEBERGANGDIAG") == "1";
 
     /// <summary>Ein Ablauf: Liste von (Dauer s, Tun, Wunsch-Tempo m/s); Tempo 0 bei Stehen = loslassen (Auslauf).</summary>
@@ -95,6 +101,8 @@ public static class FigurUebergangPruefung
         var (beckenRuck, beckenWo) = (0f, "-");
         float? beckenAlt = null, beckenAlt2 = null;
         var stand = new Vector3?[2];
+        var zehAlt = new float[2];
+        var (zehS, zehWo) = (0f, "-");
         var amBoden = new int[2];
         foreach (var (dauer, tun, wunsch0) in ablauf)
         {
@@ -115,6 +123,12 @@ public static class FigurUebergangPruefung
                 var tunJetzt = tun == FigurTun.Sitzen ? FigurTun.Sitzen : tun == FigurTun.Ducken ? FigurTun.Ducken : FigurTun.Gehen;
                 (Vector3, float, float)? haltung = tun == FigurTun.Sitzen ? (ort, 0f, Innenraum.FigurHoehe / Innenraum.Meter) : null;
                 sf.Takt(dt, ort, 0f, einheiten, gehMs, tunJetzt, haltung);
+                for (var zs = 0; zs < 2; zs++)
+                {
+                    var zg = Math.Abs(sf.ZehGrad[zs] - zehAlt[zs]) / dt;
+                    if (zg > zehS) { (zehS, zehWo) = (zg, string.Create(CultureInfo.InvariantCulture, $"{name} {t:0.00} s {(zs == 0 ? "links" : "rechts")} {zehAlt[zs]:0.0} -> {sf.ZehGrad[zs]:0.0} Grad")); }
+                    zehAlt[zs] = sf.ZehGrad[zs];
+                }
                 var p = kn.Select(k => sk.GlobalTransform * sk.GetBoneGlobalPose(k).Origin).ToArray();
                 var b = sk.GlobalTransform * sk.GetBoneGlobalPose(becken).Origin;
                 var tiefst = p.Min(q => q.Y) - ort.Y;
@@ -196,7 +210,7 @@ public static class FigurUebergangPruefung
             }
         }
         sf.Knoten.QueueFree();
-        return new Ergebnis(tief, tiefWo, sprung, sprungWo, halt, rutsch, rutschWo, luft, luftWo, ball, ballWo, bremsLuft, bremsLuftWo, beckenRuck, beckenWo);
+        return new Ergebnis(tief, tiefWo, sprung, sprungWo, halt, rutsch, rutschWo, luft, luftWo, ball, ballWo, bremsLuft, bremsLuftWo, beckenRuck, beckenWo, zehS, zehWo);
     }
 
     /// <summary>Teil des Berichts (pruefung.json) und rote Funde: je Koerper die Ablaeufe, jetzt und Gegenprobe (alter Stand).</summary>
@@ -252,13 +266,14 @@ public static class FigurUebergangPruefung
                     // (Bein haengt beim Bremsen: nur aus dem Joggen/Rennen, das Anhalten aus dem Gehen bleibt wie es ist, Nico 11:58 MEZ)
                     var bremsRot = anhalten && ((name != "anhalten_gehen" && e.BremsLuftS > LuftS) || e.BeckenCm > BeckenRuckCm);
                     // (anhalten_brems: nur die beiden Fehlerarten von Nico 12:40 MEZ und unter dem Boden; die uebrigen prueft anhalten_hoechst)
-                    var r = brems ? e.TiefCm > UnterCm || bremsRot
+                    var zehRot = e.ZehGradS > Spielfigur.ZehGradJeS + ZehSprungZugabe;
+                    var r = zehRot || (brems ? e.TiefCm > UnterCm || bremsRot
                         : zeit ? e.TiefCm > UnterCm || e.LuftS > LuftS || bremsRot
-                        : e.TiefCm > UnterCm || e.RutschCm > RutschCm || (anhalten && e.SprungCm > SprungCm) || (anhalten && e.LuftS > LuftS) || e.BallMm > BallSprungMm || bremsRot;
+                        : e.TiefCm > UnterCm || e.RutschCm > RutschCm || (anhalten && e.SprungCm > SprungCm) || (anhalten && e.LuftS > LuftS) || e.BallMm > BallSprungMm || bremsRot);
                     var art = alt ? "gegenprobe" : "jetzt";
-                    if (!alt && r) { rotListe.Add(string.Create(CultureInfo.InvariantCulture, $"Uebergang {k} {name}: unter Boden {e.TiefCm:0.0} cm (Grenze {UnterCm}), Sprung {e.SprungCm:0.0} cm (Grenze {SprungCm}), Rutschen {e.RutschCm:0.0} cm (Grenze {RutschCm}, {e.RutschWo}), Fuss in der Luft {e.LuftS:0.00} s (Grenze {LuftS}, {e.LuftWo}), Ballen springt {e.BallMm:0} mm (Grenze {BallSprungMm}, {e.BallWo}), Bein haengt beim Bremsen {e.BremsLuftS:0.00} s (Grenze {LuftS}, {e.BremsLuftWo}), Becken springt {e.BeckenCm:0.0} cm (Grenze {BeckenRuckCm}, {e.BeckenWo})")); }
-                    zeilen.Add(string.Create(CultureInfo.InvariantCulture, $" {{\"koerper\":\"{k}\",\"ablauf\":\"{name}\",\"stand\":\"{art}\",\"unter_boden_cm\":{e.TiefCm:0.0},\"wo\":\"{e.TiefWo}\",\"sprung_cm\":{e.SprungCm:0.0},\"sprung_wo\":\"{e.SprungWo}\",\"halt_cm\":{e.HaltCm:0.0},\"rutsch_cm\":{e.RutschCm:0.0},\"rutsch_wo\":\"{e.RutschWo}\",\"luft_s\":{e.LuftS:0.00},\"luft_wo\":\"{e.LuftWo}\",\"ballen_mm\":{e.BallMm:0},\"ballen_wo\":\"{e.BallWo}\",\"brems_luft_s\":{e.BremsLuftS:0.00},\"brems_luft_wo\":\"{e.BremsLuftWo}\",\"becken_cm\":{e.BeckenCm:0.0},\"becken_wo\":\"{e.BeckenWo}\",\"rot\":{(r ? "true" : "false")}}}"));
-                    GD.Print(string.Create(CultureInfo.InvariantCulture, $"FIGURPRUEFUNG uebergang {k} {name} {art}: unter boden {e.TiefCm:0.0} cm ({e.TiefWo}) sprung {e.SprungCm:0.0} cm ({e.SprungWo}) rutsch {e.RutschCm:0.0} cm ({e.RutschWo}) halt {e.HaltCm:0.0} cm luft {e.LuftS:0.00} s ({e.LuftWo}) ballen {e.BallMm:0} mm ({e.BallWo}) bremsluft {e.BremsLuftS:0.00} s ({e.BremsLuftWo}) becken {e.BeckenCm:0.0} cm ({e.BeckenWo}) {(r ? "ROT" : "ok")}"));
+                    if (!alt && r) { rotListe.Add(string.Create(CultureInfo.InvariantCulture, $"Uebergang {k} {name}: unter Boden {e.TiefCm:0.0} cm (Grenze {UnterCm}), Sprung {e.SprungCm:0.0} cm (Grenze {SprungCm}), Rutschen {e.RutschCm:0.0} cm (Grenze {RutschCm}, {e.RutschWo}), Fuss in der Luft {e.LuftS:0.00} s (Grenze {LuftS}, {e.LuftWo}), Ballen springt {e.BallMm:0} mm (Grenze {BallSprungMm}, {e.BallWo}), Bein haengt beim Bremsen {e.BremsLuftS:0.00} s (Grenze {LuftS}, {e.BremsLuftWo}), Becken springt {e.BeckenCm:0.0} cm (Grenze {BeckenRuckCm}, {e.BeckenWo}), Zehen springen {e.ZehGradS:0} Grad/s (Grenze {Spielfigur.ZehGradJeS + ZehSprungZugabe:0}, {e.ZehWo})")); }
+                    zeilen.Add(string.Create(CultureInfo.InvariantCulture, $" {{\"koerper\":\"{k}\",\"ablauf\":\"{name}\",\"stand\":\"{art}\",\"unter_boden_cm\":{e.TiefCm:0.0},\"wo\":\"{e.TiefWo}\",\"sprung_cm\":{e.SprungCm:0.0},\"sprung_wo\":\"{e.SprungWo}\",\"halt_cm\":{e.HaltCm:0.0},\"rutsch_cm\":{e.RutschCm:0.0},\"rutsch_wo\":\"{e.RutschWo}\",\"luft_s\":{e.LuftS:0.00},\"luft_wo\":\"{e.LuftWo}\",\"ballen_mm\":{e.BallMm:0},\"ballen_wo\":\"{e.BallWo}\",\"brems_luft_s\":{e.BremsLuftS:0.00},\"brems_luft_wo\":\"{e.BremsLuftWo}\",\"becken_cm\":{e.BeckenCm:0.0},\"becken_wo\":\"{e.BeckenWo}\",\"zeh_grad_s\":{e.ZehGradS:0},\"zeh_wo\":\"{e.ZehWo}\",\"rot\":{(r ? "true" : "false")}}}"));
+                    GD.Print(string.Create(CultureInfo.InvariantCulture, $"FIGURPRUEFUNG uebergang {k} {name} {art}: unter boden {e.TiefCm:0.0} cm ({e.TiefWo}) sprung {e.SprungCm:0.0} cm ({e.SprungWo}) rutsch {e.RutschCm:0.0} cm ({e.RutschWo}) halt {e.HaltCm:0.0} cm luft {e.LuftS:0.00} s ({e.LuftWo}) ballen {e.BallMm:0} mm ({e.BallWo}) bremsluft {e.BremsLuftS:0.00} s ({e.BremsLuftWo}) becken {e.BeckenCm:0.0} cm ({e.BeckenWo}) zehen {e.ZehGradS:0} grad/s ({e.ZehWo}) {(r ? "ROT" : "ok")}"));
                     var gk = zeit ? "anhalten_zeit" : brems ? "anhalten_brems" : name;
                     if (alt) { gegen[gk] = gegen.GetValueOrDefault(gk) || r; }
                 }
@@ -303,6 +318,25 @@ public static class FigurUebergangPruefung
                 GD.Print(string.Create(CultureInfo.InvariantCulture, $"FIGURPRUEFUNG uebergang {k} gegenprobe_luft: luft {g.LuftS:0.00} s ({g.LuftWo})"));
             }
             if (!luftRot) { rotListe.Add($"Gegenprobe Uebergang Fuss in der Luft: Ruheschritt wie Teil 21 nicht rot (Pruefung blind;{luftText})"); }
+        }
+        // Gegenprobe Teil 24: Losgehen mit Zehen-Hebung ohne Tempo-Grenze wie Teil 23 ist bei mindestens einem Koerper rot
+        if (System.Environment.GetEnvironmentVariable("B2UEBERGANGNUR") is not { Length: > 0 } nur4 || "losgehen".StartsWith(nur4, StringComparison.Ordinal))
+        {
+            var zehRotG = false;
+            var zehText = "";
+            foreach (var (k, _) in FigurTabelle.Koerper)
+            {
+                var aus = new PyObjekt { { "koerper", k }, { "kleidung", "alltag" }, { "frisur", "kurz" }, { "haarfarbe", "braun" }, { "haut", "hell" }, { "bart", "keiner" }, { "oberteil", "cyan" } };
+                Spielfigur.ZehSprungAltFuerPruefung.Value = true;
+                Ergebnis g;
+                try { g = Pruefen(wurzel, aus, "gegenprobe_zehen", [(1f, FigurTun.Stehen, 0f), (2f, FigurTun.Gehen, 0.98f), (3f, FigurTun.Stehen, 0f)]); }
+                finally { Spielfigur.ZehSprungAltFuerPruefung.Value = false; }
+                zehRotG |= g.ZehGradS > Spielfigur.ZehGradJeS + ZehSprungZugabe;
+                zehText += string.Create(CultureInfo.InvariantCulture, $" {k} {g.ZehGradS:0} Grad/s;");
+                zeilen.Add(string.Create(CultureInfo.InvariantCulture, $" {{\"koerper\":\"{k}\",\"ablauf\":\"losgehen\",\"stand\":\"gegenprobe_zehen\",\"zeh_grad_s\":{g.ZehGradS:0},\"zeh_wo\":\"{g.ZehWo}\"}}"));
+                GD.Print(string.Create(CultureInfo.InvariantCulture, $"FIGURPRUEFUNG uebergang {k} gegenprobe_zehen: zehen {g.ZehGradS:0} grad/s ({g.ZehWo})"));
+            }
+            if (!zehRotG) { rotListe.Add($"Gegenprobe Uebergang Zehen springen: Zehen-Hebung wie Teil 23 nicht rot (Pruefung blind;{zehText})"); }
         }
         // Gegenprobe: der alte Stand ist beim Hocken, Sitzen und Anhalten aus dem Hoechsttempo bei mindestens einem Koerper rot (sonst ist
         // die Pruefung blind)
