@@ -24,6 +24,9 @@ public sealed class FigurBau
     private readonly string _q, _ziel;
     private readonly StringBuilder _bericht = new();
 
+    /// <summary>Teil 25: gemerkte Umrisse der Sohle (Schluessel "koerper kleidung netz", Wert JSON des Umrisses).</summary>
+    private readonly Dictionary<string, string> _umriss = new(StringComparer.Ordinal);
+
     private FigurBau(Node wurzel, string quellen, string ziel, string? nur = null, string? gegenprobe = null)
     {
         _gegenprobe = gegenprobe ?? "";
@@ -31,6 +34,30 @@ public sealed class FigurBau
         _q = quellen.TrimEnd('/') + "/";
         _ziel = ziel.TrimEnd('/') + "/";
         _nur = nur is null ? null : new HashSet<string>(nur.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries), StringComparer.Ordinal);
+    }
+
+    /// <summary>Teil 25: Datei der gemerkten Umrisse schreiben (mit Pruefsumme der fertigen glb). Teilbau: Eintraege der nicht gebauten
+    /// Kleidungen bleiben aus der Datei des letzten Baus.</summary>
+    private void UmrissSchreiben()
+    {
+        var pfad = _ziel + FigurSchuhRand.UmrissDatei;
+        var alle = new Dictionary<string, (string Sha, string Umriss)>(StringComparer.Ordinal);
+        if (_nur is not null && System.IO.File.Exists(pfad))
+        {
+            foreach (var (key, e) in FigurSchuhRand.DateiLesen(System.IO.File.ReadAllText(pfad)))
+            {
+                var t = key.Split(' ');
+                if (!BautKleidung(t[0], t[1])) { alle[key] = (e.Sha, e.Json); }
+            }
+        }
+        foreach (var (key, json) in _umriss)
+        {
+            var t = key.Split(' ');
+            var sha = Convert.ToHexStringLower(System.Security.Cryptography.SHA256.HashData(System.IO.File.ReadAllBytes(_ziel + $"kleidung_{t[0]}_{t[1]}.glb")));
+            alle[key] = (sha, json);
+        }
+        System.IO.File.WriteAllText(pfad, FigurSchuhRand.DateiJson(alle));
+        Melde($"datei {FigurSchuhRand.UmrissDatei} schuhe {alle.Count}");
     }
 
     // ---------- Teilbau (A 1.65.0, Weisung P12-937 / B2P-44 Baustein 3) ----------
@@ -85,6 +112,7 @@ public sealed class FigurBau
         }
         b._ual?.Free();
         if (b._nur is null) { b.Bewegungen(); }
+        b.UmrissSchreiben();
         System.IO.File.WriteAllText(b._ziel + (b._nur is null ? "bau_bericht.txt" : "bau_bericht_teil.txt"), b._bericht.ToString());
         GD.Print(b._nur is null ? "FIGURBAU fertig" : "FIGURBAU teilbau fertig: " + string.Join(",", b._nur.Order(StringComparer.Ordinal)));
     }
@@ -403,6 +431,23 @@ public sealed class FigurBau
                 Melde(string.Create(CultureInfo.InvariantCulture, $"  schuhrand-2 {k} {kleidung} {sm.Name}: zacken {zv2} -> {zn2}, gewichte von der sohle {zg2}"));
             }
             NahtMelden(naht, outfit, k, kleidung, "schuhrand-2");
+            // A 1.68.0 Teil 24 (Nico 18.12.2026 16:06 MEZ, schwarzes Dreieck am Schuh): Sohle vor dem Oberteil weg (FigurSchuhRand)
+            foreach (var sm in outfit.Where(x => FigurSchuhRand.IstSchuh(x.Name.ToString())))
+            {
+                // Teil 25 (Nico 21:45 MEZ "Erst Pruefung umbauen"): Umriss der Sohle vor BrueckenWeg/KeileWeg merken; die Pruefung misst das
+                // Leder gegen ihn (FigurSchuhRand.UmrissDatei), nur fuer Schuhe, an denen sich die Sohle aendert
+                var umrissVorher = FigurSchuhRand.UmrissMerken(sm);
+                var (bv, bn, bg) = FigurSchuhRand.BrueckenWeg(sm);
+                Melde(string.Create(CultureInfo.InvariantCulture, $"  sohle-vor {k} {kleidung} {sm.Name}: dreiecke {bv} (bis {bg * 1000:0.0} mm) -> {bn}"));
+                // Teil 24 (Nico 21:18 MEZ, Bild-OK 21:22 MEZ): Absatz-Ecke hinter das Leder
+                var (kv, kn, kg) = FigurSchuhRand.KeileWeg(sm);
+                Melde(string.Create(CultureInfo.InvariantCulture, $"  absatz-ecke {k} {kleidung} {sm.Name}: ecken {kv} (bis {kg * 1000:0.0} mm) -> {kn}"));
+                if (umrissVorher is not null && ((FigurSchuhRand.BrueckeAn && bv > 0) || (FigurSchuhRand.KeilAn && kv > 0)))
+                {
+                    _umriss[$"{k} {kleidung} {sm.Name}"] = FigurSchuhRand.UmrissJson(umrissVorher);
+                    Melde($"  umriss gemerkt {k} {kleidung} {sm.Name}");
+                }
+            }
             // A 1.65.0 (Weisung P12-940 Punkt 1): seit der ganze Unterarm unter dem Aermel bleibt, verschieben Innen-Schnitt und
             // zweites Saum-Glaetten den Aermel ueber ihm (Pruefung Durchstich Arm Mann Anzug: 5 Bilder bis 4,4 mm); die Haut folgt
             // dem fertigen Aermel noch einmal (meist eine Runde ohne Rest). Gilt fuer BEIDE Zweige (Kleidungswelle/Alltag und Bauer/

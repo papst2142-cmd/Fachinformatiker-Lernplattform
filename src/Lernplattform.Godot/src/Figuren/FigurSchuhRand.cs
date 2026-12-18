@@ -71,7 +71,7 @@ public static class FigurSchuhRand
         return [.. nach.Where(x => x.Value.Count == 2).OrderBy(x => x.Key).Select(x => (x.Key, x.Value[0], x.Value[1]))];
     }
 
-    private sealed class Umriss
+    public sealed class Umriss
     {
         public Vector2 Mitte;
         public float Oben;
@@ -150,14 +150,14 @@ public static class FigurSchuhRand
     /// <summary>Rand-Ecken im Band ueber der Sohle in der Ruhelage (Teilflaeche, Ecke). In Bewegung werden genau diese Ecken gemessen:
     /// beugen sich die Zehen, steigt die Oberkante der Sohle, und das Band wuerde Rand-Ecken der Zunge und der Schnuerung erfassen,
     /// die keine Kante zwischen Schuh und Sohle sind (A 1.65.0 Teil 8, Fehlalarm 12-84 mm in Crawl/Walk/Sitting).</summary>
-    public static HashSet<(int K, int V)> BandEcken(IReadOnlyList<Flaeche> f)
+    public static HashSet<(int K, int V)> BandEcken(IReadOnlyList<Flaeche> f, IReadOnlyDictionary<bool, Umriss>? gemerkt = null)
     {
         var r = new HashSet<(int, int)>();
         var so = Sohle(f);
         if (so < 0) { return r; }
         foreach (var links in new[] { true, false })
         {
-            if (UmrissVon(f[so], links) is not { } u) { continue; }
+            if ((gemerkt is null ? UmrissVon(f[so], links) : gemerkt.GetValueOrDefault(links)) is not { } u) { continue; }
             for (var k = 0; k < f.Count; k++)
             {
                 if (k == so) { continue; }
@@ -426,6 +426,433 @@ public static class FigurSchuhRand
         return (vorher, Messen(flaechen, null, BauZacke, true).Zacken, tiefVorher);
     }
 
+    // ---------- A 1.68.0 Teil 24: Sohle vor dem Oberteil (Nico 18.12.2026 16:06 MEZ, "kleines schwarzes Dreieck am Schuh") ----------
+
+    /// <summary>Teil 24: Ursache des schwarzen Dreiecks (Mann Alltag, an allen vier Flanken vor dem Absatz): ein flaches Sohlen-Dreieck
+    /// spannt von der Absatz-Oberkante zur Sohlenkante ueber eine nach innen gewoelbte Stelle des Oberteils und liegt dort 1,2 bis 2,2 mm
+    /// VOR dem Oberteil (Leder). Fehlerart: steiles Sohlen-Dreieck (Normale mit |y| unter BrueckeSteil), vom Schwerpunkt gegen die Normale
+    /// (nach innen) liegt das Oberteil nach mehr als BrueckeVorMin und hoechstens BrueckeVorMax; Dreiecke an der Ferse (weniger als
+    /// BrueckeFerse vor dem hinteren Ende der Sohle des Fusses) zaehlen nicht (dort ist die Sohle gewollt sichtbar). Fix im Bau: diese
+    /// Dreiecke weg; dahinter liegt das Oberteil, es entsteht kein Loch.</summary>
+    public const float BrueckeVorMin = 0.0002f, BrueckeVorMax = 0.003f, BrueckeSteil = 0.7f, BrueckeFerse = 0.025f;
+
+    /// <summary>Teil 24, Gegenprobe: so weit (m) wird ein Oberteil-Dreieck vor das Oberteil in die Sohle kopiert.</summary>
+    public const float GegenprobeBruecke = 0.001f;
+
+    /// <summary>Fix im Bau an (Vorgabe); B2VSCHUHBRUECKE=aus nur fuer den Vergleich mit dem alten Stand.</summary>
+    public static readonly bool BrueckeAn = System.Environment.GetEnvironmentVariable("B2VSCHUHBRUECKE") != "aus";
+
+    /// <summary>Abstand (m) vom Punkt o in Richtung d bis zum ersten getroffenen Dreieck, sonst unendlich.</summary>
+    private static float Strahl(Vector3 o, Vector3 d, List<(Vector3 A, Vector3 B, Vector3 C)> tris)
+    {
+        var best = float.PositiveInfinity;
+        foreach (var (v0, v1, v2) in tris)
+        {
+            var e1 = v1 - v0;
+            var e2 = v2 - v0;
+            var h = d.Cross(e2);
+            var a = e1.Dot(h);
+            if (Math.Abs(a) < 1e-12f) { continue; }
+            var f = 1f / a;
+            var sv = o - v0;
+            var u = f * sv.Dot(h);
+            if (u < 0f || u > 1f) { continue; }
+            var q = sv.Cross(e1);
+            var v = f * d.Dot(q);
+            if (v < 0f || u + v > 1f) { continue; }
+            var t = f * e2.Dot(q);
+            if (t > 0f && t < best) { best = t; }
+        }
+        return best;
+    }
+
+    /// <summary>
+    /// Teil 24: Normale nach aussen. Die Wicklung der Sohlen-Dreiecke ist nicht einheitlich (Mann Alltag: Flanken-Dreiecke zeigen mit
+    /// ihrer Vorderseite nach innen), darum wird die Normale am Fuss ausgerichtet: waagerecht weg von der Mitte der Sohle dieses Fusses.
+    /// </summary>
+    private static Vector3 Aussen(Vector3 a, Vector3 b, Vector3 c, Vector3 fussMitte)
+    {
+        var n = (c - a).Cross(b - a);
+        var weg = ((a + b + c) / 3f) - fussMitte;
+        return (n.X * weg.X) + (n.Z * weg.Z) < 0f ? -n : n;
+    }
+
+    /// <summary>Mitte der Sohle je Fuss (Links = true/false).</summary>
+    private static Dictionary<bool, Vector3> FussMitte(Flaeche s)
+    {
+        var r = new Dictionary<bool, Vector3>();
+        foreach (var l in new[] { true, false })
+        {
+            var p = Enumerable.Range(0, s.P.Length).Where(v => s.Links[v] == l).Select(v => s.P[v]).ToList();
+            r[l] = p.Count == 0 ? Vector3.Zero : p.Aggregate(Vector3.Zero, (x, y) => x + y) / p.Count;
+        }
+        return r;
+    }
+
+    /// <summary>Lagen im Dreieck (Schwerpunkt und zu den Ecken hin), an denen der Abstand zum Oberteil gemessen wird.</summary>
+    private static readonly (float A, float B, float C)[] Proben =
+        [(1f / 3f, 1f / 3f, 1f / 3f), (0.6f, 0.2f, 0.2f), (0.2f, 0.6f, 0.2f), (0.2f, 0.2f, 0.6f)];
+
+    /// <summary>
+    /// Teil 24: Sohlen-Dreiecke vor dem Oberteil (Rueckgabe: Startindex im Idx der Sohle und kleinster Abstand zum Oberteil in m).
+    /// Gemessen an vier Lagen je Dreieck (das Oberteil endet oft mitten ueber einem Sohlen-Dreieck).
+    /// </summary>
+    public static List<(int I, float Vor)> Bruecken(IReadOnlyList<Flaeche> f)
+    {
+        var r = new List<(int, float)>();
+        var so = Sohle(f);
+        if (so < 0) { return r; }
+        var s = f[so];
+        var ob = new List<(Vector3, Vector3, Vector3)>();
+        for (var k = 0; k < f.Count; k++)
+        {
+            if (k == so) { continue; }
+            for (var i = 0; i + 2 < f[k].Idx.Length; i += 3) { ob.Add((f[k].P[f[k].Idx[i]], f[k].P[f[k].Idx[i + 1]], f[k].P[f[k].Idx[i + 2]])); }
+        }
+        var mitteFuss = FussMitte(s);
+        var hinten = new Dictionary<bool, float> { [true] = float.MaxValue, [false] = float.MaxValue };
+        for (var v = 0; v < s.P.Length; v++) { hinten[s.Links[v]] = Math.Min(hinten[s.Links[v]], s.P[v].Z); }
+        for (var i = 0; i + 2 < s.Idx.Length; i += 3)
+        {
+            var (a, b, c) = (s.P[s.Idx[i]], s.P[s.Idx[i + 1]], s.P[s.Idx[i + 2]]);
+            var links = s.Links[s.Idx[i]];
+            var n = Aussen(a, b, c, mitteFuss[links]);
+            if (n.LengthSquared() < 1e-20f) { continue; }
+            n = n.Normalized();
+            if (Math.Abs(n.Y) >= BrueckeSteil) { continue; }
+            var mitte = (a + b + c) / 3f;
+            if (mitte.Z - hinten[links] < BrueckeFerse) { continue; }
+            var t = Proben.Min(q => Strahl((a * q.A) + (b * q.B) + (c * q.C), -n, ob));
+            if (t > BrueckeVorMin && t <= BrueckeVorMax) { r.Add((i, t)); }
+        }
+        return r;
+    }
+
+    /// <summary>Teil 24, Gegenprobe: das erste steile Oberteil-Dreieck vor dem Absatz GegenprobeBruecke vor das Oberteil (entlang seiner
+    /// Normalen) als zusaetzliches Dreieck in die Sohle kopiert; Rueckgabe die so veraenderten Flaechen.</summary>
+    public static List<Flaeche> BrueckeGegenprobe(IReadOnlyList<Flaeche> f)
+    {
+        var r = f.ToList();
+        var so = Sohle(f);
+        if (so < 0) { return r; }
+        var s = f[so];
+        var hinten = s.P.Length == 0 ? 0f : s.P.Min(p => p.Z);
+        var mitteFuss = FussMitte(s);
+        for (var k = 0; k < f.Count; k++)
+        {
+            if (k == so) { continue; }
+            for (var i = 0; i + 2 < f[k].Idx.Length; i += 3)
+            {
+                var (a, b, c) = (f[k].P[f[k].Idx[i]], f[k].P[f[k].Idx[i + 1]], f[k].P[f[k].Idx[i + 2]]);
+                var n = Aussen(a, b, c, mitteFuss[f[k].Links[f[k].Idx[i]]]);
+                if (n.LengthSquared() < 1e-12f) { continue; }
+                n = n.Normalized();
+                var mitte = (a + b + c) / 3f;
+                if (Math.Abs(n.Y) >= BrueckeSteil || mitte.Z - hinten < BrueckeFerse * 2f) { continue; }
+                var d = n * GegenprobeBruecke;
+                var p = s.P.Concat([a + d, b + d, c + d]).ToArray();
+                var links = s.Links.Concat([f[k].Links[f[k].Idx[i]], f[k].Links[f[k].Idx[i]], f[k].Links[f[k].Idx[i]]]).ToArray();
+                var idx = s.Idx.Concat([s.P.Length, s.P.Length + 1, s.P.Length + 2]).ToArray();
+                r[so] = new Flaeche(p, idx, links);
+                return r;
+            }
+        }
+        return r;
+    }
+
+    /// <summary>Teil 24: Sohlen-Dreiecke vor dem Oberteil im Bau entfernen (Ruhelage); Rueckgabe Anzahl vorher und nachher, groesster Abstand vorher.</summary>
+    public static (int Vorher, int Nachher, float GroesstVorher) BrueckenWeg(MeshInstance3D m)
+    {
+        var flaechen = new List<Flaeche>();
+        var arrays = new List<Godot.Collections.Array>();
+        for (var k = 0; k < m.Mesh.GetSurfaceCount(); k++)
+        {
+            var ar = m.Mesh.SurfaceGetArrays(k);
+            arrays.Add(ar);
+            var p = ((Vector3[])ar[(int)Mesh.ArrayType.Vertex]).Select(q => m.Transform * q).ToArray();
+            flaechen.Add(new Flaeche(p, (int[])ar[(int)Mesh.ArrayType.Index], [.. p.Select(q => q.X > 0f)]));
+        }
+        var b = Bruecken(flaechen);
+        var groesst = b.Count == 0 ? 0f : b.Max(x => x.Vor);
+        if (!BrueckeAn || b.Count == 0) { return (b.Count, b.Count, groesst); }
+        var so = Sohle(flaechen);
+        var weg = b.Select(x => x.I).ToHashSet();
+        var neu = new ArrayMesh();
+        for (var k = 0; k < arrays.Count; k++)
+        {
+            var ar = arrays[k];
+            if (k == so)
+            {
+                var idx = (int[])ar[(int)Mesh.ArrayType.Index];
+                var rest = new List<int>(idx.Length);
+                for (var i = 0; i + 2 < idx.Length; i += 3)
+                {
+                    if (!weg.Contains(i)) { rest.Add(idx[i]); rest.Add(idx[i + 1]); rest.Add(idx[i + 2]); }
+                }
+                ar[(int)Mesh.ArrayType.Index] = rest.ToArray();
+                flaechen[k] = flaechen[k] with { Idx = [.. rest] };
+            }
+            var n = ((Vector3[])ar[(int)Mesh.ArrayType.Vertex]).Length;
+            var st = ar[(int)Mesh.ArrayType.Bones].VariantType == Variant.Type.Nil ? 4 : ((int[])ar[(int)Mesh.ArrayType.Bones]).Length / n;
+            neu.AddSurfaceFromArrays(Mesh.PrimitiveType.Triangles, ar, null, null, FigurNetz.Format(m.Mesh, k, st));
+            neu.SurfaceSetMaterial(k, m.GetActiveMaterial(k));
+        }
+        neu.ResourceName = m.Mesh.ResourceName;
+        m.Mesh = neu;
+        return (b.Count, Bruecken(flaechen).Count, groesst);
+    }
+
+    // ---------- A 1.68.0 Teil 24: Absatz-Ecke vor dem Leder (Nico 18.12.2026 21:18 MEZ, "kleines schwarzes Dreieck", Bild-OK 21:22 MEZ) ----------
+
+    /// <summary>Teil 24: nach BrueckenWeg bleibt am Mann-Alltag-Schuh ein kleiner schwarzer Keil direkt ueber der Sohle: die obere Ecke der
+    /// Absatz-Flanke ragt bis 3,4 mm vor das Leder. Fehlerart: Ecke der Sohle hoeher als KeilHoehe ueber der Sohlen-Oberkante vorn (hoechster
+    /// Sohlenpunkt der vorderen Fusshaelfte), nicht in den hinteren BrueckeFerse der Sohle; entlang waagerecht nach innen (zur Fussmitte) oder
+    /// gegen die Normale eines steilen Sohlen-Dreiecks an dieser Stelle liegt das Leder nach mehr als BrueckeVorMin und hoechstens KeilVorMax.
+    /// Fix im Bau: diese Ecke (alle Ecken an derselben Stelle) um Abstand + KeilZug hinter das Leder schieben; die Sohlenkante bleibt.</summary>
+    public const float KeilHoehe = 0.005f, KeilVorMax = 0.0035f, KeilZug = 0.0015f;
+
+    /// <summary>Teil 24, Gegenprobe: so weit (m) wird ein Leder-Dreieck ueber der Sohle vor das Leder in die Sohle kopiert.</summary>
+    public const float GegenprobeKeil = 0.0015f;
+
+    /// <summary>Fix im Bau an (Vorgabe); B2VSCHUHKEIL=aus nur fuer den Vergleich mit dem alten Stand.</summary>
+    public static readonly bool KeilAn = System.Environment.GetEnvironmentVariable("B2VSCHUHKEIL") != "aus";
+
+    private static (long, long, long) LageK(Vector3 q) => ((long)Math.Round(q.X * 1e5), (long)Math.Round(q.Y * 1e5), (long)Math.Round(q.Z * 1e5));
+
+    /// <summary>Je Fuss: Sohlen-Oberkante vorn (hoechstes y der vorderen Haelfte) und hinteres Ende (kleinstes z).</summary>
+    private static (Dictionary<bool, float> Vorn, Dictionary<bool, float> Hinten) KeilGrenzen(Flaeche s, Dictionary<bool, Vector3> mitte)
+    {
+        var vorn = new Dictionary<bool, float> { [true] = float.MinValue, [false] = float.MinValue };
+        var hinten = new Dictionary<bool, float> { [true] = float.MaxValue, [false] = float.MaxValue };
+        for (var v = 0; v < s.P.Length; v++)
+        {
+            var l = s.Links[v];
+            hinten[l] = Math.Min(hinten[l], s.P[v].Z);
+            if (s.P[v].Z > mitte[l].Z) { vorn[l] = Math.Max(vorn[l], s.P[v].Y); }
+        }
+        return (vorn, hinten);
+    }
+
+    /// <summary>
+    /// Teil 24: Absatz-Ecken vor dem Leder (Rueckgabe: Ecke im P der Sohle, Richtung nach aussen, Abstand zum Leder in m). Jede Ecke einzeln
+    /// (auch doppelte Ecken an derselben Stelle), damit der Fix alle verschiebt.
+    /// </summary>
+    public static List<(int V, Vector3 Aussen, float Vor)> Keile(IReadOnlyList<Flaeche> f)
+    {
+        var r = new List<(int, Vector3, float)>();
+        var so = Sohle(f);
+        if (so < 0) { return r; }
+        var s = f[so];
+        var ob = new List<(Vector3, Vector3, Vector3)>();
+        for (var k = 0; k < f.Count; k++)
+        {
+            if (k == so) { continue; }
+            for (var i = 0; i + 2 < f[k].Idx.Length; i += 3) { ob.Add((f[k].P[f[k].Idx[i]], f[k].P[f[k].Idx[i + 1]], f[k].P[f[k].Idx[i + 2]])); }
+        }
+        var mitte = FussMitte(s);
+        var (vorn, hinten) = KeilGrenzen(s, mitte);
+        // Normalen der steilen Sohlen-Dreiecke je Stelle (nach aussen ausgerichtet)
+        var nrm = new Dictionary<(long, long, long), List<Vector3>>();
+        for (var i = 0; i + 2 < s.Idx.Length; i += 3)
+        {
+            var (a, b, c) = (s.P[s.Idx[i]], s.P[s.Idx[i + 1]], s.P[s.Idx[i + 2]]);
+            var n = Aussen(a, b, c, mitte[s.Links[s.Idx[i]]]);
+            if (n.LengthSquared() < 1e-20f) { continue; }
+            n = n.Normalized();
+            if (Math.Abs(n.Y) >= BrueckeSteil) { continue; }
+            foreach (var v in new[] { s.Idx[i], s.Idx[i + 1], s.Idx[i + 2] })
+            {
+                var key = LageK(s.P[v]);
+                if (!nrm.TryGetValue(key, out var liste)) { nrm[key] = liste = []; }
+                liste.Add(n);
+            }
+        }
+        for (var v = 0; v < s.P.Length; v++)
+        {
+            var p = s.P[v];
+            var l = s.Links[v];
+            if (p.Y < vorn[l] + KeilHoehe || p.Z - hinten[l] < BrueckeFerse) { continue; }
+            var w = new Vector3(p.X - mitte[l].X, 0f, p.Z - mitte[l].Z);
+            if (w.LengthSquared() < 1e-12f) { continue; }
+            w = w.Normalized();
+            var (best, richtung) = (float.PositiveInfinity, w);
+            foreach (var d in nrm.TryGetValue(LageK(p), out var ns) ? ns.Prepend(w) : [w])
+            {
+                var t = Strahl(p, -d, ob);
+                if (t > BrueckeVorMin && t <= KeilVorMax && t < best) { (best, richtung) = (t, d); }
+            }
+            if (best < float.PositiveInfinity) { r.Add((v, richtung, best)); }
+        }
+        return r;
+    }
+
+    /// <summary>Teil 24, Gegenprobe: das erste steile Leder-Dreieck ueber KeilHoehe vor dem Absatz GegenprobeKeil vor das Leder als
+    /// zusaetzliches Dreieck in die Sohle kopiert; Rueckgabe die so veraenderten Flaechen.</summary>
+    public static List<Flaeche> KeilGegenprobe(IReadOnlyList<Flaeche> f)
+    {
+        var r = f.ToList();
+        var so = Sohle(f);
+        if (so < 0) { return r; }
+        var s = f[so];
+        var mitte = FussMitte(s);
+        var (vorn, hinten) = KeilGrenzen(s, mitte);
+        for (var k = 0; k < f.Count; k++)
+        {
+            if (k == so) { continue; }
+            for (var i = 0; i + 2 < f[k].Idx.Length; i += 3)
+            {
+                var (a, b, c) = (f[k].P[f[k].Idx[i]], f[k].P[f[k].Idx[i + 1]], f[k].P[f[k].Idx[i + 2]]);
+                var l = f[k].Links[f[k].Idx[i]];
+                var n = Aussen(a, b, c, mitte[l]);
+                if (n.LengthSquared() < 1e-12f) { continue; }
+                n = n.Normalized();
+                var tief = Math.Min(a.Y, Math.Min(b.Y, c.Y));
+                var hint = Math.Min(a.Z, Math.Min(b.Z, c.Z));
+                if (Math.Abs(n.Y) >= BrueckeSteil || tief < vorn[l] + KeilHoehe + 0.002f || hint - hinten[l] < BrueckeFerse * 2f) { continue; }
+                var d = n * GegenprobeKeil;
+                var p = s.P.Concat([a + d, b + d, c + d]).ToArray();
+                var links = s.Links.Concat([l, l, l]).ToArray();
+                var idx = s.Idx.Concat([s.P.Length, s.P.Length + 1, s.P.Length + 2]).ToArray();
+                r[so] = new Flaeche(p, idx, links);
+                return r;
+            }
+        }
+        return r;
+    }
+
+    /// <summary>Teil 24: Absatz-Ecken vor dem Leder im Bau hinter das Leder schieben (Ruhelage); Rueckgabe Ecken vorher und nachher,
+    /// groesster Abstand vorher.</summary>
+    public static (int Vorher, int Nachher, float GroesstVorher) KeileWeg(MeshInstance3D m)
+    {
+        var flaechen = new List<Flaeche>();
+        var arrays = new List<Godot.Collections.Array>();
+        for (var k = 0; k < m.Mesh.GetSurfaceCount(); k++)
+        {
+            var ar = m.Mesh.SurfaceGetArrays(k);
+            arrays.Add(ar);
+            var p = ((Vector3[])ar[(int)Mesh.ArrayType.Vertex]).Select(q => m.Transform * q).ToArray();
+            flaechen.Add(new Flaeche(p, (int[])ar[(int)Mesh.ArrayType.Index], [.. p.Select(q => q.X > 0f)]));
+        }
+        var kl = Keile(flaechen);
+        var groesst = kl.Count == 0 ? 0f : kl.Max(x => x.Vor);
+        if (!KeilAn || kl.Count == 0) { return (kl.Count, kl.Count, groesst); }
+        var so = Sohle(flaechen);
+        var inv = m.Transform.AffineInverse();
+        var pw = flaechen[so].P.ToArray();
+        foreach (var (v, d, t) in kl) { pw[v] -= d * (t + KeilZug); }
+        flaechen[so] = flaechen[so] with { P = pw };
+        var neu = new ArrayMesh();
+        for (var k = 0; k < arrays.Count; k++)
+        {
+            var ar = arrays[k];
+            if (k == so) { ar[(int)Mesh.ArrayType.Vertex] = pw.Select(q => inv * q).ToArray(); }
+            var n = ((Vector3[])ar[(int)Mesh.ArrayType.Vertex]).Length;
+            var st = ar[(int)Mesh.ArrayType.Bones].VariantType == Variant.Type.Nil ? 4 : ((int[])ar[(int)Mesh.ArrayType.Bones]).Length / n;
+            neu.AddSurfaceFromArrays(Mesh.PrimitiveType.Triangles, ar, null, null, FigurNetz.Format(m.Mesh, k, st));
+            neu.SurfaceSetMaterial(k, m.GetActiveMaterial(k));
+        }
+        neu.ResourceName = m.Mesh.ResourceName;
+        m.Mesh = neu;
+        return (kl.Count, Keile(flaechen).Count, groesst);
+    }
+
+    // ---------- A 1.68.0 Teil 25: gemerkter Umriss der Sohle (Nico 18.12.2026 21:45 MEZ, "Erst Pruefung umbauen") ----------
+
+    /// <summary>
+    /// Teil 25: die Zacken-Messung rechnet die Rand-Ecken des Leders gegen den Umriss der Sohle (je Winkel). BrueckenWeg und KeileWeg
+    /// aendern nur die Sohle (Dreiecke weg, Absatz-Ecken nach innen), am Leder aendert sich nichts; der aus der fertigen Sohle neu
+    /// gerechnete Umriss springt aber (Ecken ohne Dreieck fallen weg, verschobene Ecken), und die Pruefung meldete am Mann-Alltag-Schuh
+    /// 88/88 Bilder rot, obwohl das Leder gleich blieb (Fehlalarm). Jetzt merkt sich der Bau fuer jeden Schuh, an dem BrueckenWeg oder
+    /// KeileWeg etwas aendern, den Umriss der Sohle VOR dieser Aenderung (Datei <see cref="UmrissDatei"/>, mit der Pruefsumme der glb);
+    /// die Pruefung misst das Leder gegen diesen Umriss. Alle anderen Schuhe rechnen wie bisher. Passt die Pruefsumme nicht zur glb,
+    /// ist die Pruefung rot (kein stilles Weiterrechnen mit einem alten Umriss).
+    /// </summary>
+    public const string UmrissDatei = "schuh_umriss.json";
+
+    private static List<Flaeche> FlaechenVon(MeshInstance3D m)
+    {
+        var r = new List<Flaeche>();
+        for (var k = 0; k < m.Mesh.GetSurfaceCount(); k++)
+        {
+            var ar = m.Mesh.SurfaceGetArrays(k);
+            var p = ((Vector3[])ar[(int)Mesh.ArrayType.Vertex]).Select(q => m.Transform * q).ToArray();
+            r.Add(new Flaeche(p, (int[])ar[(int)Mesh.ArrayType.Index], [.. p.Select(q => q.X > 0f)]));
+        }
+        return r;
+    }
+
+    /// <summary>Teil 25: Umriss der Sohle je Fuss (Bau, Ruhelage) zum Merken; null ohne eigene Sohle.</summary>
+    public static Dictionary<bool, Umriss>? UmrissMerken(MeshInstance3D m) => UmrisseVon(FlaechenVon(m));
+
+    /// <summary>Teil 25: Umriss der Sohle je Fuss aus Teilflaechen; null ohne eigene Sohle.</summary>
+    public static Dictionary<bool, Umriss>? UmrisseVon(IReadOnlyList<Flaeche> f)
+    {
+        var so = Sohle(f);
+        if (so < 0) { return null; }
+        var r = new Dictionary<bool, Umriss>();
+        foreach (var links in new[] { true, false }) { if (UmrissVon(f[so], links) is { } u) { r[links] = u; } }
+        return r;
+    }
+
+    /// <summary>Teil 25: groesster Unterschied (m) zweier Umrisse (Mitte, Oben, je Fach), fuer den Vergleich Bau-Raum und Pruef-Raum.</summary>
+    public static float Unterschied(IReadOnlyDictionary<bool, Umriss> a, IReadOnlyDictionary<bool, Umriss> b)
+    {
+        if (a.Count != b.Count || a.Keys.Any(x => !b.ContainsKey(x))) { return float.PositiveInfinity; }
+        var d = 0f;
+        foreach (var (l, u) in a)
+        {
+            var v = b[l];
+            d = Math.Max(d, Math.Max((u.Mitte - v.Mitte).Length(), Math.Abs(u.Oben - v.Oben)));
+            for (var i = 0; i < Faecher; i++) { d = Math.Max(d, Math.Abs(u.R[i] - v.R[i])); }
+        }
+        return d;
+    }
+
+    private static string F(float x) => x.ToString("R", CultureInfo.InvariantCulture);
+
+    /// <summary>Teil 25: ein Eintrag der Datei (je Fuss Mitte, Oben und R je Fach, Zahlen rundungsfest).</summary>
+    public static string UmrissJson(IReadOnlyDictionary<bool, Umriss> u) => "{" + string.Join(",", u.OrderByDescending(x => x.Key).Select(x =>
+        $"\"{(x.Key ? "links" : "rechts")}\":{{\"mitte\":[{F(x.Value.Mitte.X)},{F(x.Value.Mitte.Y)}],\"oben\":{F(x.Value.Oben)},\"r\":[{string.Join(",", x.Value.R.Select(F))}]}}")) + "}";
+
+    /// <summary>Teil 25: ganze Datei; Eintraege (Schluessel "koerper kleidung netz") mit Pruefsumme der glb je Kleidung.</summary>
+    public static string DateiJson(IReadOnlyDictionary<string, (string Sha, string Umriss)> eintraege) =>
+        "{\"format\":1,\"schuhe\":{" + string.Join(",", eintraege.OrderBy(x => x.Key, StringComparer.Ordinal).Select(x =>
+            $"\n \"{x.Key}\":{{\"glb_sha256\":\"{x.Value.Sha}\",\"umriss\":{x.Value.Umriss}}}")) + "\n}}\n";
+
+    /// <summary>Teil 25: Datei lesen (Schluessel, Pruefsumme, Umriss je Fuss; Umriss als JSON-Text fuer das Zurueckschreiben im Teilbau).</summary>
+    public static Dictionary<string, (string Sha, Dictionary<bool, Umriss> Umriss, string Json)> DateiLesen(string text)
+    {
+        var r = new Dictionary<string, (string, Dictionary<bool, Umriss>, string)>(StringComparer.Ordinal);
+        using var doc = System.Text.Json.JsonDocument.Parse(text);
+        if (doc.RootElement.GetProperty("format").GetInt32() != 1) { throw new InvalidOperationException($"{UmrissDatei}: unbekanntes Format"); }
+        foreach (var e in doc.RootElement.GetProperty("schuhe").EnumerateObject())
+        {
+            var u = new Dictionary<bool, Umriss>();
+            foreach (var fuss in e.Value.GetProperty("umriss").EnumerateObject())
+            {
+                var m = fuss.Value.GetProperty("mitte");
+                var rr = fuss.Value.GetProperty("r").EnumerateArray().Select(x => x.GetSingle()).ToArray();
+                if (rr.Length != Faecher) { throw new InvalidOperationException($"{UmrissDatei}: {e.Name} {fuss.Name}: {rr.Length} Faecher statt {Faecher}"); }
+                u[fuss.Name == "links"] = new Umriss { Mitte = new Vector2(m[0].GetSingle(), m[1].GetSingle()), Oben = fuss.Value.GetProperty("oben").GetSingle(), R = rr };
+            }
+            r[e.Name] = (e.Value.GetProperty("glb_sha256").GetString() ?? "", u, e.Value.GetProperty("umriss").GetRawText());
+        }
+        return r;
+    }
+
+    private static Dictionary<string, (string Sha, Dictionary<bool, Umriss> Umriss, string Json)>? _gemerkt;
+
+    /// <summary>Teil 25: gemerkte Umrisse aus res://figuren (leer, wenn die Datei fehlt).</summary>
+    private static Dictionary<string, (string Sha, Dictionary<bool, Umriss> Umriss, string Json)> Gemerkt()
+    {
+        if (_gemerkt is null)
+        {
+            var pfad = $"res://{FigurTabelle.Ordner}/{UmrissDatei}";
+            _gemerkt = Godot.FileAccess.FileExists(pfad) ? DateiLesen(Godot.FileAccess.GetFileAsString(pfad)) : new(StringComparer.Ordinal);
+        }
+        return _gemerkt;
+    }
+
     // ---------- Pruefung ----------
 
     /// <summary>Teilflaechen des Schuhs in der aktuellen Haltung, je Fuss in die Ruhelage des Fussknochens zurueckgerechnet.</summary>
@@ -468,14 +895,14 @@ public static class FigurSchuhRand
     /// ganzen Schuhs zaehlt nicht. Nur Ecken aus <see cref="BandEcken"/>.
     /// </summary>
     public static (int Zacken, float Tiefst) MessenBewegt(IReadOnlyList<Flaeche> ruhe, IReadOnlyList<Vector3[]> bewegt, IReadOnlyList<Transform3D[]> tRuhe,
-        IReadOnlyList<Transform3D[]> tBewegt, IReadOnlyList<FigurHaut> hs, HashSet<(int K, int V)> band)
+        IReadOnlyList<Transform3D[]> tBewegt, IReadOnlyList<FigurHaut> hs, HashSet<(int K, int V)> band, IReadOnlyDictionary<bool, Umriss>? gemerkt = null)
     {
         var (zacken, tiefst) = (0, 0f);
         var so = Sohle(ruhe);
         if (so < 0) { return (0, 0f); }
         foreach (var links in new[] { true, false })
         {
-            if (UmrissVon(ruhe[so], links) is not { } u) { continue; }
+            if ((gemerkt is null ? UmrissVon(ruhe[so], links) : gemerkt.GetValueOrDefault(links)) is not { } u) { continue; }
             for (var k = 0; k < ruhe.Count; k++)
             {
                 if (k == so) { continue; }
@@ -506,6 +933,8 @@ public static class FigurSchuhRand
         foreach (var k in new[] { "mann", "frau" })
         {
             var gegen = -1;
+            var gegenBruecke = -1;
+            var gegenKeil = -1;
             foreach (var kl in FigurTabelle.KleidungenVon(k))
             {
                 var m = FigurModell.Bauen(k, kl, "kurz", false, false);
@@ -513,23 +942,39 @@ public static class FigurSchuhRand
                 try
                 {
                     var sk = m.Skelett;
-                    var schuhe = m.Kleidung.Where(x => IstSchuh(x.Name.ToString())).Select(x => FigurNetz.HautVon(sk, x, null)).Where(x => x.Count >= 2).ToList();
+                    var schuhNetze = m.Kleidung.Where(x => IstSchuh(x.Name.ToString())).Select(x => (Name: x.Name.ToString(), Haut: FigurNetz.HautVon(sk, x, null))).Where(x => x.Haut.Count >= 2).ToList();
+                    var schuhe = schuhNetze.Select(x => x.Haut).ToList();
+                    var schuhNamen = schuhNetze.Select(x => x.Name).ToList();
                     if (schuhe.Count == 0)
                     {
                         zeilen.Add($" {{\"koerper\":\"{k}\",\"kleidung\":\"{kl}\",\"ohne_sohle\":true}}");
                         GD.Print($"FIGURPRUEFUNG schuhrand {k} {kl}: ohne sohle (ein Netz mit Textur, Pruefung per Nahaufnahme)");
                         continue;
                     }
+                    // Teil 25: gemerkter Umriss der Sohle vor BrueckenWeg/KeileWeg (nur Schuhe mit Eintrag; Pruefsumme muss zur glb passen)
+                    var datei = $"kleidung_{k}_{kl}.glb";
+                    var sha = Convert.ToHexStringLower(System.Security.Cryptography.SHA256.HashData(Godot.FileAccess.GetFileAsBytes($"res://{FigurTabelle.Ordner}/{datei}")));
+                    var gem = new List<Dictionary<bool, Umriss>?>();
+                    foreach (var n in schuhNamen)
+                    {
+                        if (!Gemerkt().TryGetValue($"{k} {kl} {n}", out var e)) { gem.Add(null); continue; }
+                        if (e.Sha != sha) { rotListe.Add($"Gemerkter Umriss der Sohle {k} {kl} {n}: Pruefsumme passt nicht zu {datei} ({UmrissDatei} neu bauen)"); }
+                        gem.Add(e.Umriss);
+                    }
+                    foreach (var n in Gemerkt().Keys.Where(x => x.StartsWith($"{k} {kl} ", StringComparison.Ordinal) && !schuhNamen.Contains(x[$"{k} {kl} ".Length..])))
+                    {
+                        rotListe.Add($"Gemerkter Umriss der Sohle {n}: kein Schuh-Netz dieses Namens in {datei} ({UmrissDatei} neu bauen)");
+                    }
                     if (gegen < 0)
                     {
                         // Gegenprobe: jede zweite Rand-Ecke im Band nach innen
                         var f = Lagen(sk, schuhe[0], true);
-                        var bandG = BandEcken(f);
+                        var bandG = BandEcken(f, gem[0]);
                         var so = Sohle(f);
                         var zaehl = 0;
                         foreach (var links in new[] { true, false })
                         {
-                            if (UmrissVon(f[so], links) is not { } u) { continue; }
+                            if ((gem[0] is null ? UmrissVon(f[so], links) : gem[0]!.GetValueOrDefault(links)) is not { } u) { continue; }
                             for (var q = 0; q < f.Count; q++)
                             {
                                 if (q == so) { continue; }
@@ -544,10 +989,19 @@ public static class FigurSchuhRand
                         }
                         // derselbe Weg wie in Bewegung (MessenBewegt, Ruhe-Matrizen: Rueckrechnung = 1), Umriss der unveraenderten Sohle
                         var tR = schuhe[0].Select(h => Matrizen(sk, h, true)).ToList();
-                        gegen = MessenBewegt(Lagen(sk, schuhe[0], true), f.Select(x => x.P).ToList(), tR, tR, schuhe[0], bandG).Zacken;
+                        gegen = MessenBewegt(Lagen(sk, schuhe[0], true), f.Select(x => x.P).ToList(), tR, tR, schuhe[0], bandG, gem[0]).Zacken;
                     }
                     var ruheF = schuhe.Select(s => Lagen(sk, s, true)).ToList();
-                    var band = ruheF.Select(BandEcken).ToList();
+                    // Teil 24: Sohle vor dem Oberteil (Ruhelage)
+                    if (gegenBruecke < 0) { gegenBruecke = Bruecken(BrueckeGegenprobe(ruheF[0])).Count; }
+                    var bruecken = ruheF.SelectMany(Bruecken).ToList();
+                    var brueckeMm = bruecken.Count == 0 ? 0f : bruecken.Max(x => x.Vor) * 1000f;
+                    if (gegenKeil < 0) { gegenKeil = Keile(KeilGegenprobe(ruheF[0])).Count; }
+                    var keile = ruheF.SelectMany(Keile).ToList();
+                    var keilMm = keile.Count == 0 ? 0f : keile.Max(x => x.Vor) * 1000f;
+                    if (keile.Count > 0) { rotListe.Add(string.Create(CultureInfo.InvariantCulture, $"Absatz-Ecke vor dem Leder {k} {kl}: {keile.Count} Ecken, bis {keilMm:0.0} mm vor dem Leder (Grenze {BrueckeVorMin * 1000:0.0} mm)")); }
+                    if (bruecken.Count > 0) { rotListe.Add(string.Create(CultureInfo.InvariantCulture, $"Sohle vor dem Oberteil {k} {kl}: {bruecken.Count} Dreiecke, bis {brueckeMm:0.0} mm vor dem Oberteil (Grenze {BrueckeVorMin * 1000:0.0} mm)")); }
+                    var band = ruheF.Select((x, i) => BandEcken(x, gem[i])).ToList();
                     var tRuhe = schuhe.Select(s => s.Select(h => Matrizen(sk, h, true)).ToList()).ToList();
                     var (tiefst, wo, bilder, rot) = (0f, "", 0, 0);
                     foreach (var bn in FigurTabelle.Bewegungen)
@@ -562,7 +1016,7 @@ public static class FigurSchuhRand
                             {
                                 var bew = schuhe[si].Select(h => FigurNetz.Gehaeutet(sk, h)).ToList();
                                 var tBew = schuhe[si].Select(h => Matrizen(sk, h, false)).ToList();
-                                var (z, ti) = MessenBewegt(ruheF[si], bew, tRuhe[si], tBew, schuhe[si], band[si]);
+                                var (z, ti) = MessenBewegt(ruheF[si], bew, tRuhe[si], tBew, schuhe[si], band[si], gem[si]);
                                 zacken += z;
                                 tf = Math.Max(tf, ti);
                             }
@@ -571,8 +1025,8 @@ public static class FigurSchuhRand
                         }
                     }
                     if (rot > 0) { rotListe.Add(string.Create(CultureInfo.InvariantCulture, $"Zacke am Schuhrand {k} {kl}: {rot} von {bilder} Bildern, tiefste Zacke {tiefst * 1000:0.0} mm ({wo}), Grenze {Zacke * 1000:0.0} mm")); }
-                    zeilen.Add(string.Create(CultureInfo.InvariantCulture, $" {{\"koerper\":\"{k}\",\"kleidung\":\"{kl}\",\"bilder\":{bilder},\"rot\":{rot},\"zacke_mm\":{tiefst * 1000:0.0}}}"));
-                    GD.Print(string.Create(CultureInfo.InvariantCulture, $"FIGURPRUEFUNG schuhrand {k} {kl}: rot {rot} von {bilder} bildern, tiefste zacke {tiefst * 1000:0.0} mm ({wo})"));
+                    zeilen.Add(string.Create(CultureInfo.InvariantCulture, $" {{\"koerper\":\"{k}\",\"kleidung\":\"{kl}\",\"bilder\":{bilder},\"rot\":{rot},\"zacke_mm\":{tiefst * 1000:0.0},\"sohle_vor\":{bruecken.Count},\"sohle_vor_mm\":{brueckeMm:0.0},\"keil\":{keile.Count},\"keil_mm\":{keilMm:0.0}{(gem.Any(x => x is not null) ? ",\"umriss_gemerkt\":true" : "")}}}"));
+                    GD.Print(string.Create(CultureInfo.InvariantCulture, $"FIGURPRUEFUNG schuhrand {k} {kl}: rot {rot} von {bilder} bildern, tiefste zacke {tiefst * 1000:0.0} mm ({wo}), sohle vor dem oberteil {bruecken.Count} (bis {brueckeMm:0.0} mm), absatz-ecke vor dem leder {keile.Count} (bis {keilMm:0.0} mm){(gem.Any(x => x is not null) ? ", umriss der sohle gemerkt" : "")}"));
                 }
                 finally
                 {
@@ -581,8 +1035,10 @@ public static class FigurSchuhRand
                 }
             }
             if (gegen == 0) { rotListe.Add($"Gegenprobe Schuhrand {k}: gesetzte Zacken nicht gefunden (Pruefung blind)"); }
-            zeilen.Add($" {{\"koerper\":\"{k}\",\"gegenprobe\":true,\"zacken\":{gegen}}}");
-            GD.Print($"FIGURPRUEFUNG schuhrand gegenprobe {k}: zacken {gegen}");
+            if (gegenBruecke == 0) { rotListe.Add($"Gegenprobe Sohle vor dem Oberteil {k}: kopiertes Dreieck nicht gefunden (Pruefung blind)"); }
+            if (gegenKeil == 0) { rotListe.Add($"Gegenprobe Absatz-Ecke vor dem Leder {k}: kopiertes Dreieck nicht gefunden (Pruefung blind)"); }
+            zeilen.Add($" {{\"koerper\":\"{k}\",\"gegenprobe\":true,\"zacken\":{gegen},\"sohle_vor\":{gegenBruecke},\"keil\":{gegenKeil}}}");
+            GD.Print($"FIGURPRUEFUNG schuhrand gegenprobe {k}: zacken {gegen}, sohle vor dem oberteil {gegenBruecke}, absatz-ecke vor dem leder {gegenKeil}");
         }
         return string.Join(",\n", zeilen);
     }
