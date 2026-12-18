@@ -228,6 +228,143 @@ public static class FigurBund
         return max;
     }
 
+    /// <summary>Rock 7 Schritt 3 (Nico 18.12.2026 12:37 und 13:23 MEZ: "Knubbel hinten am Po", "geht gerade nach oben wie ein Trichter,
+    /// nicht ran an den Koerper"; auch gestern): unter dem Guertel stand der Rock als Wulst ab, darunter lief er wieder ein und erst
+    /// ueber dem Po wieder hinaus. Jetzt laeuft der Rock in jedem Winkel-Abschnitt von der Unterkante des Guertels bis zur weitesten
+    /// Stelle darunter (Huefte/Po, hoechstens <see cref="GlattLaenge"/>) gerade: was ueber diese Linie hinaussteht, wandert nach innen
+    /// (Rock und Futter, nie naeher als <see cref="Abstand"/> an Radler oder Oberteil). Nur nach innen. B2BUNDGLATT=aus fuer Vergleiche.</summary>
+    public static readonly bool Glatt = System.Environment.GetEnvironmentVariable("B2BUNDGLATT") != "aus";
+
+    /// <summary>Strecke (m) unter dem Guertel, in der die weiteste Stelle gesucht wird.</summary>
+    public static readonly float GlattLaenge = Wert("B2BUNDGLATTL", 0.18f);
+
+    /// <summary>Strecke (m) unter der Unterkante des Guertels, in der ein Wulst nach innen gezogen wird; darunter (Huefte, Po) bleibt alles.</summary>
+    public static readonly float GlattAb = Wert("B2BUNDGLATTAB", 0.05f);
+
+    /// <summary>Groesste Bewegung nach innen beim letzten <see cref="Glattstellen"/> (m).</summary>
+    public static float GlattMax;
+
+    /// <summary>Rock unter dem Guertel gerade ziehen (siehe <see cref="Glatt"/>). Rueckgabe: groesste Bewegung nach innen (m).</summary>
+    public static float Glattstellen(IList<MeshInstance3D> outfit)
+    {
+        var rocke = outfit.Where(x => (FigurRock.IstRock(x.Name.ToString()) || IstFutter(x.Name.ToString())) && x.Mesh is ArrayMesh).ToList();
+        var guertel = new List<Vector3>();
+        foreach (var x in rocke.Where(x => FigurRock.IstRock(x.Name.ToString())))
+        {
+            for (var i = 0; i < x.Mesh.GetSurfaceCount(); i++)
+            {
+                if (IstGuertel(x.Mesh.SurfaceGetMaterial(i)?.ResourceName ?? "")) { guertel.AddRange(x.Mesh.SurfaceGetArrays(i)[(int)Mesh.ArrayType.Vertex].AsVector3Array()); }
+            }
+        }
+        if (guertel.Count == 0) { return 0f; }
+        var cx = guertel.Average(v => v.X);
+        var cz = guertel.Average(v => v.Z);
+        const int N = Abschnitte;
+        const float Stufe = 0.01f;
+        var K = (int)MathF.Ceiling(GlattLaenge / Stufe);
+        int Ab(Vector3 v) => ((((int)MathF.Floor((MathF.Atan2(v.X - cx, v.Z - cz) + MathF.PI) / Mathf.Tau * N)) % N) + N) % N;
+        float R(Vector3 v) => new Vector2(v.X - cx, v.Z - cz).Length();
+        var y0 = Enumerable.Repeat(float.MaxValue, N).ToArray();
+        foreach (var v in guertel) { var b = Ab(v); y0[b] = MathF.Min(y0[b], v.Y); }
+        LueckenFuellen(y0, float.MaxValue);
+        int Stufe0(int b, float y) => (int)MathF.Floor((y0[b] - y) / Stufe);
+        // Umriss des Rocks (ohne Guertel) und innerste erlaubte Lage (Radler, Oberteil) je Abschnitt und Stufe
+        var umriss = new float[N, K + 1];
+        var innen = new float[N, K + 1];
+        for (var b = 0; b < N; b++) { for (var k = 0; k <= K; k++) { umriss[b, k] = float.MinValue; innen[b, k] = float.MinValue; } }
+        foreach (var x in rocke.Where(x => FigurRock.IstRock(x.Name.ToString())))
+        {
+            for (var i = 0; i < x.Mesh.GetSurfaceCount(); i++)
+            {
+                if (IstGuertel(x.Mesh.SurfaceGetMaterial(i)?.ResourceName ?? "")) { continue; }
+                foreach (var v in x.Mesh.SurfaceGetArrays(i)[(int)Mesh.ArrayType.Vertex].AsVector3Array())
+                {
+                    var b = Ab(v);
+                    var k = Stufe0(b, v.Y);
+                    if (k >= 0 && k <= K) { umriss[b, k] = MathF.Max(umriss[b, k], R(v)); }
+                }
+            }
+        }
+        foreach (var x in outfit.Where(x => (IstOberteil(x.Name.ToString()) || IstRadler(x.Name.ToString())) && x.Mesh is not null))
+        {
+            for (var i = 0; i < x.Mesh.GetSurfaceCount(); i++)
+            {
+                foreach (var v in x.Mesh.SurfaceGetArrays(i)[(int)Mesh.ArrayType.Vertex].AsVector3Array())
+                {
+                    var b = Ab(v);
+                    var k = Stufe0(b, v.Y);
+                    for (var q = k - 1; q <= k + 1; q++) { if (q >= 0 && q <= K) { innen[b, q] = MathF.Max(innen[b, q], R(v)); } }
+                }
+            }
+        }
+        // Umriss vorsichtig ueber die Nachbar-Abschnitte (groesster Abstand der 5 Nachbarn; leere Abschnitte zaehlen nicht, das
+        // Netz ist duenn). In den ersten GlattAb unter der Unterkante des Guertels (Stufe k0) darf der Rock nicht ueber die steilste
+        // gerade Linie von k0 zu einer tieferen Stufe (ab k0 + GlattAb) hinausstehen (obere Huelle); die Linie gilt je Ecke an ihrer
+        // genauen Hoehe.
+        var ab = Math.Max(1, (int)MathF.Round(GlattAb / Stufe));
+        var um5 = new float[N, K + 1];
+        for (var b = 0; b < N; b++) { for (var k = 0; k <= K; k++) { um5[b, k] = Enumerable.Range(-2, 5).Max(o => umriss[(b + o + N) % N, k]); } }
+        var k0s = new int[N];
+        for (var b = 0; b < N; b++) { k0s[b] = Enumerable.Range(0, K + 1).FirstOrDefault(k => um5[b, k] > float.MinValue, -1); }
+        float Soll(int b, float t)
+        {
+            var k0 = k0s[b];
+            if (k0 < 0 || t <= k0 || t >= k0 + ab) { return float.MaxValue; }
+            var soll = float.MinValue;
+            for (var j = k0 + ab; j <= K; j++)
+            {
+                if (um5[b, j] == float.MinValue) { continue; }
+                soll = MathF.Max(soll, Mathf.Lerp(um5[b, k0], um5[b, j], (t - k0) / (j - k0)));
+            }
+            return soll > float.MinValue ? soll : float.MaxValue;
+        }
+        if (System.Environment.GetEnvironmentVariable("B2GLATTDIAG") == "1")
+        {
+            foreach (var b in new[] { 70, 71, 0, 1, 2, 36, 54 })
+            {
+                GD.Print($"GLATTDIAG b {b} k0 {k0s[b]} um5 {string.Join(" ", Enumerable.Range(0, K + 1).Select(k => um5[b, k] == float.MinValue ? "-" : (um5[b, k] * 100).ToString("F1")))}");
+                GD.Print($"GLATTDIAG b {b} soll {string.Join(" ", Enumerable.Range(0, 2 * ab + 2).Select(h => Soll(b, (k0s[b] + (h * 0.5f))) is var q && q < 1e9f ? (q * 100).ToString("F1") : "-"))}");
+            }
+        }
+        var max = 0f;
+        foreach (var x in rocke)
+        {
+            var q = (ArrayMesh)x.Mesh;
+            var am = new ArrayMesh();
+            for (var i = 0; i < q.GetSurfaceCount(); i++)
+            {
+                var arr = q.SurfaceGetArrays(i);
+                var v = arr[(int)Mesh.ArrayType.Vertex].AsVector3Array();
+                if (!IstGuertel(q.SurfaceGetMaterial(i)?.ResourceName ?? ""))
+                {
+                    for (var j = 0; j < v.Length; j++)
+                    {
+                        var b = Ab(v[j]);
+                        var t = (y0[b] - v[j].Y) / Stufe;
+                        var k = (int)MathF.Floor(t);
+                        if (k < 0 || k >= K) { continue; }
+                        var r = R(v[j]);
+                        var s = Soll(b, t) - r;
+                        if (s > -1e-5f) { continue; }
+                        var grenze = MathF.Max(innen[b, k], innen[b, k + 1]) + Abstand;
+                        var rn = MathF.Max(r + s, MathF.Min(r, grenze));
+                        if (rn >= r || r < 1e-4f) { continue; }
+                        max = MathF.Max(max, r - rn);
+                        v[j] = new Vector3(cx + ((v[j].X - cx) / r * rn), v[j].Y, cz + ((v[j].Z - cz) / r * rn));
+                    }
+                }
+                arr[(int)Mesh.ArrayType.Vertex] = v;
+                var st = ((int[])arr[(int)Mesh.ArrayType.Bones]).Length / v.Length;
+                am.AddSurfaceFromArrays(Mesh.PrimitiveType.Triangles, arr, null, null, FigurNetz.Format(q, i, st));
+                am.SurfaceSetMaterial(i, q.SurfaceGetMaterial(i));
+                am.SurfaceSetName(i, q.SurfaceGetName(i));
+            }
+            am.ResourceName = q.ResourceName;
+            x.Mesh = am;
+        }
+        return max;
+    }
+
     /// <summary>Rock 7 (Nico 18.12.2026 10:57 MEZ, Kleid Rennen 0:37 und Bluse+Rock Joggen 0:25 "Kuhle hinten im Ruecken", auch v7):
     /// beim Engerstellen lief der Guertel hinten in das Hohlkreuz des Oberteils hinein; von schraeg oben sah man ihn dort als S-Kurve
     /// (Knick). Gewichte waren nicht die Ursache (Probe Guertel nur am Becken: gleiches Bild). Jetzt wird der Umriss des Guertels
@@ -544,7 +681,8 @@ public static class FigurBund
         var abOben = AbstandObenFuer(outfit);
         if (Enger) { EngerMax = Engerstellen(outfit); }
         if (Steif) { Steifstellen(sk, outfit); }
-        else if (Gerade) { GeradeMax = Geradestellen(outfit); }
+        if (Gerade) { GeradeMax = Geradestellen(outfit); }
+        if (Glatt) { GlattMax = Glattstellen(outfit); }
         var guertel = new List<Vector3>();
         var gGewichte = new List<Dictionary<string, float>>();
         var rockBind = new Dictionary<string, Transform3D>();

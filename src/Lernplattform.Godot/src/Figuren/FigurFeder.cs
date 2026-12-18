@@ -42,6 +42,14 @@ public static class FigurFeder
     /// die gemessene Dicke des Beins, ein Zuschlag ist nicht mehr noetig).</summary>
     public static float GelenkRadius = Wert("B2FEDERGELENK", 0.004f);
 
+    /// <summary>Rock 7 Schritt 2 (Nico 18.12.2026 12:35 MEZ, Rennen: Knie und Wade des hinteren Beins durch den Stoff am Saum): Radius
+    /// der Gelenke ab Glied <see cref="GelenkUntenAb"/> (Saum). 1,2 cm fuer alle Gelenke machte den Saum sauber, liess aber beim Sitzen
+    /// die Finger tiefer in den Stoff sinken; darum nur unten. Probe laeuft.</summary>
+    public static float GelenkUnten = Wert("B2FEDERGELENKU", 0.004f);
+
+    /// <summary>Erstes Glied mit <see cref="GelenkUnten"/>.</summary>
+    public static int GelenkUntenAb = (int)Wert("B2FEDERGELENKAB", 4f);
+
     /// <summary>Bund (m): so weit unter der hoechsten Rock-Ecke beginnen die Ketten; mindestens BundUeberHuefte ueber dem Hueftgelenk.</summary>
     public static float Bund = Wert("B2FEDERBUND", 0.03f), BundUeberHuefte = 0.1f;
 
@@ -122,6 +130,11 @@ public static class FigurFeder
     /// an der Huefte ein). Lochzaehler Rundum-Video Kleid: 87 -> 31 Bilder mit Haut im Stoff.</summary>
     public static readonly float OberZu = Wert("B2FEDEROBERZU", 0.01f), OberVon = Wert("B2FEDEROBERVON", 0.3f);
 
+    /// <summary>Rock 7 Schritt 2 (Nico 18.12.2026 12:35 MEZ, Kleid Rennen: hinteres Bein an Knie und Wade durch den Stoff, auch v7):
+    /// Zuschlag (m) auf die obere Waden-Kapsel (<see cref="WadeZu"/>) und auf den Oberschenkel kurz vor dem Knie (<see cref="KnieZu"/>
+    /// ab <see cref="KnieVon"/>). 0 = wie bisher. Probe laeuft.</summary>
+    public static readonly float WadeZu = Wert("B2FEDERWADEZU", 0f), KnieZu = Wert("B2FEDERKNIEZU", 0f), KnieVon = Wert("B2FEDERKNIEVON", 0.75f);
+
     public static readonly float HandRadius = Wert("B2FEDERHAND", 0f);
 
     /// <summary>Kapseln: (Knochen, Ziel-Knochen fuer die Laenge, Radius, Von, Bis (Anteil der Strecke Knochen -> Ziel), Hinten (m zur
@@ -132,10 +145,11 @@ public static class FigurFeder
     public static readonly (string Knochen, string Bis, float Radius, float Von, float BisT, float Hinten, bool InnenSeite)[] Kapseln =
     [
         ("thigh_l", "calf_l", 0.099f + OberZu, OberVon, 1f, 0f, false), ("thigh_r", "calf_r", 0.099f + OberZu, OberVon, 1f, 0f, false),
+        ("thigh_l", "calf_l", 0.099f + OberZu + KnieZu, KnieVon, 1f, 0f, false), ("thigh_r", "calf_r", 0.099f + OberZu + KnieZu, KnieVon, 1f, 0f, false),
         // innen am Oberschenkel um Innen (m) zur Mitte versetzt: der Stoff spannt zwischen den Beinen, faellt nicht in die Luecke
         ("thigh_l", "calf_l", 0.085f + OberZu, OberVon, 1f, 0f, true), ("thigh_r", "calf_r", 0.085f + OberZu, OberVon, 1f, 0f, true),
         // Wade oben mit Knie: Mitte 1,5 cm hinter der Achse, Radius 9,6 cm (deckt vorn das Knie mit 8,1 cm, hinten die Wade mit 11,1 cm)
-        ("calf_l", "foot_l", 0.096f, 0f, 0.6f, 0.015f, false), ("calf_r", "foot_r", 0.096f, 0f, 0.6f, 0.015f, false),
+        ("calf_l", "foot_l", 0.096f + WadeZu, 0f, 0.6f, 0.015f, false), ("calf_r", "foot_r", 0.096f + WadeZu, 0f, 0.6f, 0.015f, false),
         ("calf_l", "foot_l", 0.065f, 0.6f, 1f, 0.01f, false), ("calf_r", "foot_r", 0.065f, 0.6f, 1f, 0.01f, false),
         // Knie mit Zuschlag: zwischen zwei Gelenken und zwei Ketten spannt der Stoff gerade (Sehne), am runden Knie stuende er sonst durch
         ("calf_l", "foot_l", KnieRadius, 0f, 0.12f, 0f, false), ("calf_r", "foot_r", KnieRadius, 0f, 0.12f, 0f, false),
@@ -422,7 +436,7 @@ public static class FigurFeder
             var lokal = t.Basis.Inverse() * richtung;
             var k = new SpringBoneCollisionCapsule3D
             {
-                Name = "Kapsel_" + kn + (innenSeite ? "_innen" : von > 0f ? "_unten" : ""), BoneName = kn, Radius = r, Height = (e - a).Length() + (2f * r),
+                Name = "Kapsel_" + kn + (innenSeite ? "_innen" : von >= KnieVon && kn.StartsWith("thigh", StringComparison.Ordinal) ? "_knie" : von > 0f ? "_unten" : ""), BoneName = kn, Radius = r, Height = (e - a).Length() + (2f * r),
                 PositionOffset = t.AffineInverse() * mittel, RotationOffset = new Quaternion(Vector3.Up, lokal.Normalized()),
             };
             sim.AddChild(k);
@@ -459,7 +473,7 @@ public static class FigurFeder
             var achse = new Vector3(MathF.Cos(w), 0f, -MathF.Sin(w));
             for (var j = 0; j < sim.GetJointCount(c); j++)
             {
-                sim.SetJointRadius(c, j, GelenkRadius);
+                sim.SetJointRadius(c, j, j >= GelenkUntenAb ? GelenkUnten : GelenkRadius);
                 sim.SetJointStiffness(c, j, j == 0 ? Steifheit : j <= OberGlieder ? SteifheitMitte : SteifheitUnten);
                 sim.SetJointDrag(c, j, Bremse);
                 sim.SetJointGravity(c, j, j <= OberGlieder ? SchwereMitte : Schwere);
