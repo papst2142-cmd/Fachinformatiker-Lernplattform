@@ -10,7 +10,7 @@ namespace Lernplattform.GodotSpiel;
 /// Umstieg Godot (Weisung GU-02, Luecke L3): Ton und Musik im Godot-Teil. Regeln wie in der App (<see cref="Spielton"/>): Schritte je
 /// Boden, Tueren, Kasse und Melodien aus den Ereignissen des Spielkerns (<see cref="StadtSpiel.Ton"/>), Grundklang je Jahreszeit,
 /// Fluss und Autos nach Naehe zur Bildmitte (nur draussen, Autos nur, solange Autos fahren und keine Festgestalten), Vogelrufe,
-/// eigene Lieder aus dem Datenordner (<c>musik</c>). Regler aus einstellungen.json (Optionen der App, jede Sekunde neu gelesen).
+/// eigene Lieder aus dem Datenordner (<c>musik</c>; OGG/WAV selbst, MP3/FLAC ueber <see cref="Lernplattform.Spiel.SoundFlowLeser"/>). Regler aus einstellungen.json (Optionen der App, jede Sekunde neu gelesen).
 /// Ausgegeben wird ueber einen <see cref="AudioStreamGenerator"/>, den ein eigener Faden aus dem <see cref="Mischer"/> fuellt (so reisst
 /// der Ton auch bei langen Bildern, etwa beim Tausch der Stadt, nicht ab). Still mit <c>LERNPLATTFORM_TON=aus</c>, im Messlauf, in
 /// der Bilderprobe und ohne Audiogeraet (nur gezaehlt, Probe <c>--tonprobe</c>).
@@ -38,6 +38,8 @@ public partial class Haupt
         {
             var still = _messlauf || BilderprobeAn || Arg("--ohne-ton");
             var schalter = still ? "aus" : System.Environment.GetEnvironmentVariable(Tonwahl.Schalter);
+            // GU-11 Punkt 2: eigene Lieder als MP3/FLAC wie in der App (SoundFlow/miniaudio, nur Lesen, Godot spielt ab)
+            Lernplattform.Spiel.SoundFlowLeser.OhneGeraetAnmelden();
             var lieder = Datenordner() is { } ordner ? new EigeneLieder(ordner) : null;
             _ton = new Spielton(() => new GodotTonausgabe(this), () => TonGodot.Lesen(Quelle.Lesen), lieder, schalter: schalter);
             _ton.Regler(TonEinstellungen.Lesen(EinstellungWerte()));
