@@ -1,0 +1,242 @@
+using System.Collections.Concurrent;
+using System.Diagnostics;
+using System.Globalization;
+using Godot;
+using Lernplattform.Core.Stadtbau;
+using Lernplattform.GodotEngine;
+
+namespace Lernplattform.GodotSpiel;
+
+/// <summary>
+/// GU-15 Schritt 3/4 (Nachladen, Weisungen GU-17/GU-23/GU-24): die Stadt kommt in zwei Teilen. Vor "Stadt gerechnet" die Grundlage
+/// (<see cref="StadtRechnen.Vorbereiten"/>) und die Stadtteile im Ring <c>Ladeplan.Vor</c> um den Start (parallel); die uebrigen
+/// Stadtteile schneidet danach ein Hintergrund-Strang (zwei Kerne bleiben frei), immer der zur Figur naechste zuerst. Fertige
+/// Stadtteile setzt das Bild je Bild ein (<see cref="NachladenSchritt"/>), gebaut werden sie erst nahe der Figur
+/// (<c>StadtBild.KachelnNachladen</c>). Sind alle da: Pruefzeilen und Zwischenspeicher im Hintergrund wie bis Schritt 2.
+/// Ergebnis bitgleich mit dem Bau der ganzen Stadt (Probe <c>--stadtteile-pruefen</c>).
+/// </summary>
+public partial class Haupt
+{
+    private Nachladen? _nachArbeit;
+    private readonly ConcurrentQueue<Nachladen.Teil> _nachFertig = new();
+    private TaskCompletionSource? _nachHintergrund;
+    private (string? Speicher, string Schluessel, string[] Behalten) _nachSpeicher;
+    private volatile float _nachOrtX, _nachOrtZ;
+    private int _nachVergeben = -1;
+    private bool[] _nachGenommen = [];
+    private readonly object _nachSperre = new();
+    private double _nachHoechstMs, _nachSummeMs;
+    private int _nachZahl;
+    private bool _pruefsummenOffen;
+
+    /// <summary>Im Rechen-Strang (Laden): Stadtteile um den Start schneiden, den Rest dem Hintergrund geben (mit <paramref name="alles"/> alles vorab).</summary>
+    private void NachladenBeginnen(Stadtdaten d, Nachladen arbeit, string? speicher, string schluessel, string[] behalten, bool alles)
+    {
+        var uhr = Stopwatch.StartNew();
+        _nachSpeicher = (speicher, schluessel, behalten);
+        _nachHintergrund = new TaskCompletionSource();
+        // --ende-nach und das Testkarten-Ende warten auf Pruefzeilen und Zwischenspeicher (also auch auf alle Stadtteile)
+        _pruefzeilen = _nachHintergrund.Task;
+        _nachGenommen = new bool[arbeit.Anzahl];
+        var vorab = Enumerable.Range(0, arbeit.Anzahl)
+            .Where(k => alles || d.Kacheln[k].Abstand(d.StartX, d.StartZ) <= Ladeplan.Vor).ToArray();
+        var teile = new Nachladen.Teil[vorab.Length];
+        Parallel.For(0, vorab.Length, i => teile[i] = arbeit.Schneiden(vorab[i]));
+        foreach (var t in teile)
+        {
+            arbeit.Einsetzen(t);
+            _nachGenommen[t.Kachel] = true;
+            Merken(t.Ms);
+        }
+        d.SchereMs += uhr.ElapsedMilliseconds;
+        GD.Print(string.Create(CultureInfo.InvariantCulture,
+            $"NACHLADEN vor dem Start: {vorab.Length} von {arbeit.Anzahl} Stadtteilen in {uhr.ElapsedMilliseconds} ms (Ring {Ladeplan.Vor} um den Start){(alles ? ", alle vorab" : "")}"));
+        _nachArbeit = arbeit;
+        _nachOrtX = d.StartX;
+        _nachOrtZ = d.StartZ;
+        if (arbeit.AlleDa)
+        {
+            Abschliessen(d, arbeit);
+            return;
+        }
+        // Hintergrund: so viele Straenge, dass zwei Kerne frei bleiben (mindestens einer)
+        var straenge = Math.Max(1, System.Environment.ProcessorCount - 2);
+        for (var s = 0; s < straenge; s++)
+        {
+            var strang = new System.Threading.Thread(() => HintergrundStrang(d, arbeit)) { IsBackground = true, Name = "Nachladen", Priority = System.Threading.ThreadPriority.BelowNormal };
+            strang.Start();
+        }
+    }
+
+    private void Merken(double ms)
+    {
+        lock (_nachSperre)
+        {
+            _nachHoechstMs = Math.Max(_nachHoechstMs, ms);
+            _nachSummeMs += ms;
+            _nachZahl++;
+        }
+    }
+
+    /// <summary>Nimmt immer den noch freien Stadtteil, der der Figur am naechsten ist.</summary>
+    private void HintergrundStrang(Stadtdaten d, Nachladen arbeit)
+    {
+        try
+        {
+            while (true)
+            {
+                int k = -1;
+                lock (_nachSperre)
+                {
+                    float best = float.MaxValue;
+                    for (var i = 0; i < _nachGenommen.Length; i++)
+                    {
+                        if (_nachGenommen[i])
+                        {
+                            continue;
+                        }
+                        var a = d.Kacheln[i].Abstand(_nachOrtX, _nachOrtZ);
+                        if (a < best)
+                        {
+                            (best, k) = (a, i);
+                        }
+                    }
+                    if (k < 0)
+                    {
+                        return;
+                    }
+                    _nachGenommen[k] = true;
+                }
+                var t = arbeit.Schneiden(k);
+                Merken(t.Ms);
+                _nachFertig.Enqueue(t);
+            }
+        }
+        catch (Exception f)
+        {
+            GD.PrintErr("STADT_FEHLER Nachladen: " + f);
+            Fehler.Melden("Stadt nachladen: " + f);
+            _nachHintergrund?.TrySetException(f);
+        }
+    }
+
+    /// <summary>Je Bild (Hauptstrang): fertige Stadtteile einsetzen; sind alle da, Pruefzeilen und Zwischenspeicher starten.</summary>
+    private void NachladenSchritt()
+    {
+        if (_nachArbeit is not { } arbeit || _d is null)
+        {
+            return;
+        }
+        _nachOrtX = _ort.X;
+        _nachOrtZ = _ort.Z;
+        if (arbeit.AlleDa)
+        {
+            return;
+        }
+        while (_nachFertig.TryDequeue(out var t))
+        {
+            arbeit.Einsetzen(t);
+            if (_teilDa is { } da)
+            {
+                da[t.Kachel] = true;
+            }
+        }
+        if (arbeit.AlleDa)
+        {
+            GD.Print(string.Create(CultureInfo.InvariantCulture,
+                $"NACHLADEN alle {arbeit.Anzahl} Stadtteile geschnitten: je Stadtteil hoechstens {_nachHoechstMs:0} ms, Mitte {(_nachZahl > 0 ? _nachSummeMs / _nachZahl : 0):0} ms"));
+            _teilDa = null;
+            PruefsummenSchreiben(_d);
+            var d = _d;
+            Task.Run(() => Abschliessen(d, arbeit));
+        }
+    }
+
+    /// <summary>Wie bis GU-15 Schritt 2 nach dem Rechnen: Pruefzeilen im Hintergrund, danach Zwischenspeicher.</summary>
+    private void Abschliessen(Stadtdaten d, Nachladen arbeit)
+    {
+        try
+        {
+            Action? pruefzeilen = null;
+            arbeit.Abschliessen(GD.Print, a => pruefzeilen = a);
+            if (Arg("--stadtteile-pruefen"))
+            {
+                d.Teilbau = arbeit.TeilbauPruefen();
+                GD.Print("Teilbau: " + d.Teilbau);
+            }
+            var u = Stopwatch.StartNew();
+            _pruefzeilenAktiv = pruefzeilen is not null;
+            pruefzeilen?.Invoke();
+            _pruefzeilenAktiv = false;
+            GD.Print(string.Create(CultureInfo.InvariantCulture, $"Pruefzeilen im Hintergrund fertig in {u.ElapsedMilliseconds} ms"));
+            // GU-23 (F2 = a, Beleg): mit --pruefzeilen-dauernd rechnen die Pruefzeilen danach immer wieder, bis die Runde endet, damit
+            // sie sicher waehrend des Gehens laufen (Runde "pruefzeilen" im Start-Test: Gehen-Grenzen muessen trotzdem halten)
+            if (pruefzeilen is not null && Arg("--pruefzeilen-dauernd"))
+            {
+                _ = Task.Run(() =>
+                {
+                    while (!Volatile.Read(ref _smFertig))
+                    {
+                        _pruefzeilenAktiv = true;
+                        pruefzeilen();
+                        Interlocked.Increment(ref _pruefzeilenLaeufe);
+                    }
+                    _pruefzeilenAktiv = false;
+                });
+            }
+            var (speicher, schluessel, behalten) = _nachSpeicher;
+            if (speicher is not null)
+            {
+                try
+                {
+                    StadtSpeicher.Schreiben(speicher, schluessel, d, behalten);
+                    GD.Print("Stadt im Zwischenspeicher abgelegt: " + StadtSpeicher.Datei(speicher, schluessel));
+                }
+                catch (Exception f) when (f is IOException or UnauthorizedAccessException)
+                {
+                    GD.PrintErr("STADT_SPEICHER_FEHLER " + f.Message);
+                }
+            }
+            _nachHintergrund?.TrySetResult();
+        }
+        catch (Exception f)
+        {
+            GD.PrintErr("STADT_FEHLER Abschliessen: " + f);
+            _nachHintergrund?.TrySetException(f);
+        }
+    }
+
+    /// <summary>--pruefsummen: Pruefsummen aller Netze, sobald alle Stadtteile da sind (beim Lesen aus dem Speicher sofort).</summary>
+    private void PruefsummenSchreiben(Stadtdaten d)
+    {
+        var pi = Array.IndexOf(AlleArgs(), "--pruefsummen");
+        if (pi < 0 || pi + 1 >= AlleArgs().Length)
+        {
+            return;
+        }
+        if (_nachArbeit is { AlleDa: false })
+        {
+            _pruefsummenOffen = true;
+            return;
+        }
+        File.WriteAllText(AlleArgs()[pi + 1], StadtRechnen.Pruefsummen(d));
+        GD.Print("PRUEFSUMMEN geschrieben " + AlleArgs()[pi + 1]);
+        _pruefsummenOffen = false;
+    }
+
+    /// <summary>StadtBild: freigegebene Hausnetze aus der Durchsicht nehmen (beim naechsten Bau setzt die Durchsicht sie neu).</summary>
+    private protected override void KachelFreigegeben(List<int> netze)
+    {
+        foreach (var nr in netze)
+        {
+            foreach (var key in _durchVorher.Keys.Where(x => x.Netz == nr).ToList())
+            {
+                _durchVorher.Remove(key);
+            }
+        }
+        if (netze.Count > 0)
+        {
+            _durchGesetzt.Clear();
+        }
+    }
+}

@@ -90,6 +90,18 @@ public partial class StadtBild
         // Strassen und Gelaende verdecken, rechnet die Grafik dann nicht mehr; gleiches Bild)
         var bodenTeile = new[] { Material(stadtShader), Material(_stadtTeile[1], 1), Material(_stadtTeile[2], 2), Material(_stadtTeile[3], 3) };
         _bodenMaterialien.UnionWith(bodenTeile);
+        _stadtTeileMat = stadtTeile;
+        // GU-15 Schritt 4 (Nachladen): mit _nachladen baut die Stadt die Netze der Stadtteile (fest mit/ohne Kleingruen, Haeuser)
+        // erst, wenn der Stadtteil nahe ist (KachelnNachladen); hier nur die im Nahkreis um den Start
+        _kachelNetze.Clear();
+        _gebaut.Clear();
+        if (_nachladen)
+        {
+            for (var k = 0; k < d.Kacheln.Count; k++)
+            {
+                _kachelNetze.UnionWith(KachelNetze(k));
+            }
+        }
         var meshes = new ArrayMesh?[d.Netze.Count];
         _netzKnoten = new MeshInstance3D?[d.Netze.Count];
         _flickenKachel.Clear();
@@ -97,6 +109,10 @@ public partial class StadtBild
         for (var i = 0; i < d.Netze.Count; i++)
         {
             var n = d.Netze[i];
+            if (_kachelNetze.Contains(i) && d.Netze[i].Art != 5)
+            {
+                continue;
+            }
             (meshes[i], var flaechenTeile) = Netz(n, i);
             dreiecke += n.Indizes.Length / 3;
             // GP-10: Boden (10) und Ampellichter (4) immer; Stadtteil-Netze (12 mit, 13 ohne Kleingruen, 1 Haus) schaltet
@@ -161,6 +177,18 @@ public partial class StadtBild
         }
         // A 1.61.0: hier haengt das Spiel seine Figur an (gleiche Stelle im Baum wie bis A 1.60.0, gleiche Zeichenreihenfolge)
         NachDenSaetzen();
+        // GU-15 Schritt 4: die fertigen Stadtteile im Nahkreis um den Start gleich bauen (erstes Bild ohne Loch)
+        if (_nachladen)
+        {
+            var start = tausch ? (_ort.X, _ort.Z) : (d.StartX, d.StartZ);
+            for (var k = 0; k < d.Kacheln.Count; k++)
+            {
+                if (KachelBereit(k) && d.Kacheln[k].Abstand(start.Item1, start.Item2) <= d.Nah)
+                {
+                    KachelBauen(k);
+                }
+            }
+        }
         // Umstieg Godot (GU-02, L2): beim Tausch der Stadt bleibt die Figur, wo sie ist
         if (!tausch)
         {

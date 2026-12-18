@@ -1,4 +1,5 @@
 using Godot;
+using Lernplattform.Core.Stadtbau;
 
 namespace Lernplattform.GodotEngine;
 
@@ -267,6 +268,126 @@ public partial class StadtBild
         _koerper.Add(_fern);
     }
 
+    // ---------- GU-15 Schritt 4 (Nachladen, Weisung GU-23): Netze der Stadtteile erst bauen, wenn sie nahe sind ----------
+
+    /// <summary>Netze der Stadtteile erst bei Bedarf bauen (Spiel); aus = alles beim Aufbau wie bisher (Werkzeug).</summary>
+    private protected bool _nachladen;
+
+    /// <summary>Je Stadtteil: sind seine Netze fertig gerechnet (null = alle, z. B. Werkzeug oder ganz gerechnete Stadt)?</summary>
+    private protected bool[]? _teilDa;
+
+    private ShaderMaterial[] _stadtTeileMat = [];
+    private bool _schattenAn;
+    private readonly HashSet<int> _kachelNetze = [];
+
+    /// <summary>Stadtteile, deren Netze auf der Grafikkarte liegen.</summary>
+    private protected readonly HashSet<int> _gebaut = [];
+
+    /// <summary>Dauer jedes Baus eines Stadtteils (ms, Bericht "Kachel bauen").</summary>
+    private protected readonly List<double> _kachelBauMs = [];
+
+    private protected bool KachelBereit(int k) => _teilDa is null || _teilDa[k];
+
+    private IEnumerable<int> KachelNetze(int k)
+    {
+        var kk = _d!.Kacheln[k];
+        return ((int[])[kk.FestMit, kk.FestOhne]).Concat(kk.HausMit).Concat(kk.HausOhne);
+    }
+
+    /// <summary>Baut die Netze eines fertigen Stadtteils (unsichtbar; KachelnAnwenden schaltet sie).</summary>
+    private protected void KachelBauen(int k)
+    {
+        if (_d is null || !_gebaut.Add(k))
+        {
+            return;
+        }
+        var uhr = System.Diagnostics.Stopwatch.StartNew();
+        foreach (var nr in KachelNetze(k))
+        {
+            if (_netzKnoten[nr] is not null)
+            {
+                continue;
+            }
+            var (mesh, flaechenTeile) = Netz(_d.Netze[nr], nr);
+            if (mesh is null)
+            {
+                continue;
+            }
+            var mi = new MeshInstance3D { Mesh = mesh, CastShadow = _schattenAn ? GeometryInstance3D.ShadowCastingSetting.On : GeometryInstance3D.ShadowCastingSetting.Off, Visible = false };
+            for (var f = 0; f < flaechenTeile.Length; f++)
+            {
+                mi.SetSurfaceOverrideMaterial(f, _stadtTeileMat[flaechenTeile[f]]);
+                _teilZahl[flaechenTeile[f]]++;
+            }
+            AddChild(mi);
+            _koerper.Add(mi);
+            _netzKnoten[nr] = mi;
+        }
+        _kachelBauMs.Add(uhr.Elapsed.TotalMilliseconds);
+    }
+
+    /// <summary>Gibt die Netze eines Stadtteils frei (nur Netze, die kein anderer gebauter Stadtteil braucht).</summary>
+    private protected void KachelFrei(int k)
+    {
+        if (_d is null || !_gebaut.Remove(k))
+        {
+            return;
+        }
+        var andere = _gebaut.SelectMany(KachelNetze).ToHashSet();
+        var frei = new List<int>();
+        foreach (var nr in KachelNetze(k))
+        {
+            if (andere.Contains(nr) || _netzKnoten[nr] is not { } mi)
+            {
+                continue;
+            }
+            _koerper.Remove(mi);
+            mi.QueueFree();
+            _netzKnoten[nr] = null;
+            frei.Add(nr);
+        }
+        KachelFreigegeben(frei);
+    }
+
+    /// <summary>Nach dem Freigeben (Spiel: Durchsicht dieser Netze vergessen).</summary>
+    private protected virtual void KachelFreigegeben(List<int> netze)
+    {
+    }
+
+    /// <summary>
+    /// Je Bild vor <see cref="KachelnAnwenden"/>: hoechstens einen fertigen Stadtteil im Ring <c>Ladeplan.Vor</c> um die Figur bauen
+    /// (der naechste zuerst) und hoechstens einen ueber <c>Ladeplan.VorWeg</c> freigeben (wie der Nachlader der App).
+    /// </summary>
+    private protected void KachelnNachladen()
+    {
+        if (!_nachladen || _d is null)
+        {
+            return;
+        }
+        int bauen = -1, frei = -1;
+        float bauenAb = float.MaxValue;
+        for (var i = 0; i < _d.Kacheln.Count; i++)
+        {
+            var a = _ohneDunst ? 0f : _d.Kacheln[i].Abstand(_ort.X, _ort.Z);
+            if (!_gebaut.Contains(i) && a <= Ladeplan.Vor && KachelBereit(i) && a < bauenAb)
+            {
+                (bauen, bauenAb) = (i, a);
+            }
+            else if (frei < 0 && _gebaut.Contains(i) && a > Ladeplan.VorWeg)
+            {
+                frei = i;
+            }
+        }
+        if (bauen >= 0)
+        {
+            KachelBauen(bauen);
+        }
+        if (frei >= 0)
+        {
+            KachelFrei(frei);
+        }
+    }
+
     /// <summary>Geladene Stadtteile nach der Figur nachfuehren und die Netze schalten (nur bei Aenderung, oder mit
     /// <paramref name="neu"/> nach einer Grafik-Aenderung).</summary>
     private protected void KachelnAnwenden(bool neu)
@@ -280,11 +401,12 @@ public partial class StadtBild
         {
             // Weisung P12-978: ohne Dunst laedt das Werkzeug alle Stadtteile (sonst stuenden in der Ferne graue Fernkaesten)
             var a = _ohneDunst ? 0f : _d.Kacheln[i].Abstand(_ort.X, _ort.Z);
-            if (a <= _d.Nah && _geladen.Add(i))
+            // GU-15 Schritt 4: geladen nur, wenn die Netze gebaut sind (sonst zeigt er Boden, Flicken und Fernkaesten)
+            if (a <= _d.Nah && (!_nachladen || _gebaut.Contains(i)) && _geladen.Add(i))
             {
                 geaendert = true;
             }
-            else if (a > _d.NahWeg && _geladen.Remove(i))
+            else if ((a > _d.NahWeg || (_nachladen && !_gebaut.Contains(i))) && _geladen.Remove(i))
             {
                 geaendert = true;
             }

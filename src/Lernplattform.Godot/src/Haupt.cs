@@ -216,48 +216,11 @@ public partial class Haupt : StadtBild
             // Umstieg Godot (L12): mit --testkarte die Stadt aus dieser Datei (Nachlade-Probe, Haupt.Testkarte.cs); im Hintergrund
             // gelesen, damit ein Lesefehler wie jeder Rechenfehler als STADT_FEHLER endet
             var testkarte = TestkarteFassung();
-            // GU-15 Schritt 1: die Pruefzeilen (Wege-Stoss & Co.) nicht vor "Stadt gerechnet", sondern danach im Hintergrund
-            Action? pruefzeilen = null;
-            var neu = StadtRechnen.Rechnen(Quelle.Lesen, GD.Print, schere, stellen, fest, jahreszeit, fassung: testkarte, alleOrte: alleOrte,
-                pruefenSpaeter: arbeit => pruefzeilen = arbeit, teilbauPruefen: Arg("--stadtteile-pruefen"));
-            // im Hintergrund pruefen und danach schreiben (der Zwischenspeicher haelt die Pruefzeilen; die Stadt wird danach nur
-            // noch gelesen); ein Fehler kostet nur den schnellen Start
-            _pruefzeilen = Task.Run(() =>
-            {
-                var u = Stopwatch.StartNew();
-                _pruefzeilenAktiv = pruefzeilen is not null;
-                pruefzeilen?.Invoke();
-                _pruefzeilenAktiv = false;
-                GD.Print(string.Create(CultureInfo.InvariantCulture, $"Pruefzeilen im Hintergrund fertig in {u.ElapsedMilliseconds} ms"));
-                // GU-23 (F2 = a, Beleg): mit --pruefzeilen-dauernd rechnen die Pruefzeilen danach immer wieder, bis die Runde endet, damit
-                // sie sicher waehrend des Gehens laufen (Runde "pruefzeilen" im Start-Test: Gehen-Grenzen muessen trotzdem halten)
-                if (pruefzeilen is not null && Arg("--pruefzeilen-dauernd"))
-                {
-                    _ = Task.Run(() =>
-                    {
-                        while (!Volatile.Read(ref _smFertig))
-                        {
-                            _pruefzeilenAktiv = true;
-                            pruefzeilen();
-                            Interlocked.Increment(ref _pruefzeilenLaeufe);
-                        }
-                        _pruefzeilenAktiv = false;
-                    });
-                }
-                if (speicher is null)
-                {
-                    return;
-                }
-                try
-                {
-                    StadtSpeicher.Schreiben(speicher, schluessel, neu, behalten);
-                    GD.Print("Stadt im Zwischenspeicher abgelegt: " + StadtSpeicher.Datei(speicher, schluessel));
-                }
-                catch (Exception f) when (f is IOException or UnauthorizedAccessException)
-                {
-                    GD.PrintErr("STADT_SPEICHER_FEHLER " + f.Message);
-                }
-            });
+            // GU-15 Schritt 3/4 (Nachladen): die Grundlage und die Stadtteile um den Start rechnen, der Rest im Hintergrund nach
+            // dem Ladeplan (Haupt.Nachladen.cs); Pruefzeilen und Zwischenspeicher danach. Mit --stadtteile-pruefen (Probe) oder
+            // --ohne-nachladen alles vorab wie bis GU-15 Schritt 2
+            var (neu, arbeit) = StadtRechnen.Vorbereiten(Quelle.Lesen, GD.Print, schere, stellen, fest, jahreszeit, fassung: testkarte, alleOrte: alleOrte);
+            NachladenBeginnen(neu, arbeit, speicher, schluessel, behalten, alles: Arg("--stadtteile-pruefen") || Arg("--ohne-nachladen"));
             return neu;
         });
     }
@@ -288,13 +251,11 @@ public partial class Haupt : StadtBild
         }
         _rechnen = null;
         StartAbschnitt("Stadt gerechnet");
-        // Beleg "bytegleich" (Tests/CI): Pruefsummen je Netz wie stadt1_pruefsummen.txt des Auslesers der Probe
-        var pi = Array.IndexOf(AlleArgs(), "--pruefsummen");
-        if (pi >= 0 && pi + 1 < AlleArgs().Length)
-        {
-            File.WriteAllText(AlleArgs()[pi + 1], StadtRechnen.Pruefsummen(r.Result));
-            GD.Print("PRUEFSUMMEN geschrieben " + AlleArgs()[pi + 1]);
-        }
+        // Beleg "bytegleich" (Tests/CI): Pruefsummen je Netz wie stadt1_pruefsummen.txt des Auslesers der Probe; GU-15 Schritt 4:
+        // erst wenn alle Stadtteile da sind (PruefsummenSchreiben, Haupt.Nachladen.cs)
+        _teilDa = _nachArbeit is { } na && !na.AlleDa ? Enumerable.Range(0, na.Anzahl).Select(na.Da).ToArray() : null;
+        _nachladen = !Arg("--ohne-nachladen");
+        PruefsummenSchreiben(r.Result);
         Aufbauen(r.Result);
         StartAbschnitt("aufgebaut");
         SpieltestStarten();
@@ -413,6 +374,8 @@ public partial class Haupt : StadtBild
         {
             using (Zeitbuch.Abschnitt("Logik/Kacheln"))
             {
+                NachladenSchritt();
+                KachelnNachladen();
                 KachelnAnwenden(false);
             }
         }
