@@ -63,12 +63,18 @@ print("Modelle: " + ("im Band %s, geschnitten %s" % mo[-1] if mo else "keine Zei
 bf = re.findall(r"Bodenflicken: Stadtteile (\d+), Loch ([\d.]+) m2, Flicken ([\d.]+) m2", r2)
 flicken_ok = bool(bf) and int(bf[-1][0]) > 0 and float(bf[-1][1]) > 0 and abs(float(bf[-1][1]) - float(bf[-1][2])) <= 0.01
 print("Bodenflicken: " + ("Stadtteile %s, Loch %s m2, Flicken %s m2" % bf[-1] if bf else "keine Zeile"))
+# P12-1015 (Boden je Stadtteil, Raster des Nachladens): mehrere Stuecke, Ecken auf den Naehten, keine offene Naht-Ecke (T-Stoss),
+# Flaeche der obersten Platte als Summe der Stuecke = als ein Stueck geschnitten (auf 0,01 m2); Gegenprobe Schere.BodenGanzFuerProbe
+# (Stuecke 0)
+bj = re.findall(r"Boden je Stadtteil: Stuecke (\d+), Naht-Ecken (\d+), offen (\d+), Flaeche Stuecke ([\d.]+) m2, ganz ([\d.]+) m2", r2)
+boden_ok = bool(bj) and int(bj[-1][0]) > 1 and int(bj[-1][1]) > 0 and bj[-1][2] == "0" and abs(float(bj[-1][3]) - float(bj[-1][4])) <= 0.01
+print("Boden je Stadtteil: " + ("Stuecke %s, Naht-Ecken %s, offen %s, Flaeche Stuecke %s m2, ganz %s m2" % bj[-1] if bj else "keine Zeile"))
 # A 1.58.3 (Sammelliste 580, Parks nicht eingelassen): jede Parkflaeche genau auf dem Boden, keine Seite; Gegenprobe
 # Schere.ParkAltFuerProbe (ueber dem Boden > 0)
 pk = re.findall(r"Parks: Parks (\d+), Flaechenstuecke (\d+), ueber dem Boden (\d+), Seiten (\d+)", r2)
 parks_ok = bool(pk) and int(pk[-1][0]) > 0 and int(pk[-1][1]) > 0 and pk[-1][2:] == ("0", "0")
 print("Parks: " + ("Parks %s, Flaechenstuecke %s, ueber dem Boden %s, Seiten %s" % pk[-1] if pk else "keine Zeile"))
-ok = parks_ok and flicken_ok and modelle_ok and schere_ok and tuerplatten_ok and tuerwege_ok and wegestoss_ok and (g["weg"] in ("opengl", "vulkan") and g["laeuft"] == "" and g["opengl"] is not None and g["vulkan"] is not None
+ok = boden_ok and parks_ok and flicken_ok and modelle_ok and schere_ok and tuerplatten_ok and tuerwege_ok and wegestoss_ok and (g["weg"] in ("opengl", "vulkan") and g["laeuft"] == "" and g["opengl"] is not None and g["vulkan"] is not None
       and r is not None and r["weg"] == g["weg"] and "plan=Spielen" in r2 and "plan=Messen" not in r2
       and os.path.exists(os.path.join(aus, "pruefsummen.txt")))
 print(f"Weg {g['weg']}, OpenGL {g['opengl']}, Vulkan {g['vulkan']}; Runde 2 ohne Messung: {'plan=Spielen' in r2}")
