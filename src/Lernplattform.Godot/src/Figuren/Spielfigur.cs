@@ -257,6 +257,10 @@ public sealed class Spielfigur
     private float? _grundTief, _aufKnie;
     private Vector3? _aufGang, _aufSteh;
     private float _aufGangMs, _aufStehZeit;
+    private bool _aufGangLos;
+    private Vector3? _aufRest;
+    private float _aufRestZeit, _aufRestBlick, _aufUeber;
+    private Vector2 _aufRichtung;
     private (Vector3 Ort, float Blick, float AlteGroesse)? _aufSitz, _liegeHl;
     private (float X1, float Z1, float X2, float Z2)? _liegeBett;
 
@@ -269,6 +273,44 @@ public sealed class Spielfigur
 
     /// <summary>Teil 18: Abstand (m) der Sitzstelle von den Bettecken; Dauer (s) des Aufstehens von der Bettkante, bevor sie zur Steh-Stelle geht.</summary>
     public const float AufEckeM = 0.3f, AufStehS = 0.8f;
+
+    /// <summary>A 1.68.0 Teil 19: Abstand (m) der Aufsteh-Stelle (Wurzel, 9 cm vor dem Becken) von der Bettkante, mindestens (bei 25 cm streifte
+    /// das Hosenbein des Mann-Anzugs beim Drehen die Bettseite, bei 30 cm beim ersten Schritt das schwingende Knie der Frau, 24 cm seitlich).</summary>
+    public const float AufKanteAbstandM = 0.35f;
+
+    /// <summary>Teil 19: anhalten erst, wenn die Fuesse nebeneinander sind, hoechstens so weit (m) vor der Steh-Stelle; den Rest gleicht die
+    /// Figur in AufRestS Sekunden waehrend des Wechsels ins Stehen aus.</summary>
+    public const float AufRestM = 0.08f, AufRestS = 0.6f;
+
+    /// <summary>Teil 19: weicht die Richtung zur Steh-Stelle mehr als so viele Grad vom Blick ab, dreht die Figur erst im Stehen.</summary>
+    public const float AufGangDrehGrad = 30f;
+
+    /// <summary>Nur die Gegenprobe der Pruefung Aufstehen (Rueckweg): aufstehen immer an der Stelle der Fuesse wie Teil 18 (AsyncLocal).</summary>
+    public static readonly System.Threading.AsyncLocal<bool> AufstehenAnFuessenFuerPruefung = new();
+
+    /// <summary>A 1.68.0 Teil 19 (Fund Probe-Video aufstehen3: der Mann stand an der Stelle seiner Fuesse auf, 20 cm hinter der Steh-Stelle,
+    /// drehte sich um und ging zurueck, der hintere Schuh streifte die Bettseite): aufstehen auf der Strecke von der Sitz-Wurzel zu den
+    /// Fuessen an dem Punkt, der der Steh-Stelle am naechsten ist (die Fuesse setzen mit dem Ruheschritt darunter), aber mindestens
+    /// AufKanteAbstandM vor der Bettkante. Liegt die Steh-Stelle weiter vorn, steht die Figur an den Fuessen auf (wie Teil 18), liegen die Fuesse
+    /// naeher als AufKanteAbstandM an der Kante, etwas vor ihnen.</summary>
+    private static Vector2 AufstehStelle(Vector2 sitz, Vector2 fuss, Vector2 ziel, (Vector3 Ort, float Blick, float AlteGroesse) sz, float einheiten)
+    {
+        var ab = fuss - sitz;
+        var l2 = ab.LengthSquared();
+        if (l2 < 1e-8f) { return fuss; }
+        var n = new Vector2(MathF.Sin(sz.Blick), MathF.Cos(sz.Blick));
+        var t = (ziel - sitz).Dot(ab) / l2;
+        var vor = ab.Dot(n);
+        var tMin = 0f;
+        if (vor > 1e-6f)
+        {
+            var kante = new Vector2(sz.Ort.X, sz.Ort.Z).Dot(n) + (AufKanteM * einheiten);
+            // stehen die Fuesse naeher an der Kante (Frau: 31 cm), steht sie mit einem kleinen Ruheschritt nach vorn auf (hoechstens 1,5-mal
+            // der Weg zu den Fuessen; Fund Pruefung bett_nah: sonst streifte beim ersten Schritt das schwingende Knie die Bettseite)
+            tMin = Math.Clamp((kante + (AufKanteAbstandM * einheiten) - sitz.Dot(n)) / vor, 0f, 1.5f);
+        }
+        return sitz + (ab * Math.Clamp(t, tMin, Math.Max(1f, tMin)));
+    }
 
     /// <summary>Nur die Gegenprobe der Pruefung Aufstehen: Ablauf wie Teil 17 (AsyncLocal, Sammelliste 307).</summary>
     public static readonly System.Threading.AsyncLocal<bool> AufstehenTeil17FuerPruefung = new();
@@ -1045,7 +1087,7 @@ public sealed class Spielfigur
         // A 1.68.0 Teil 18: bewegt sich die Figur oder legt/setzt sie sich, endet das Aufstehen aus dem Liegen sofort. Nach dem Aufstehen am
         // Boden geht sie von der Aufsteh-Stelle zur Steh-Stelle (Fund Probe-Video v2: Sprung 878 mm in einem Bild); das Tempo steigt und
         // faellt weich (hoechstens AufGangMs, AufGangA), die Fuesse setzen wie im Gehen auf.
-        if (_auf > 0 && (ms > 0.05f || tun is not (FigurTun.Stehen or FigurTun.Gehen))) { _auf = 0; _aufGang = null; _aufSteh = null; }
+        if (_auf > 0 && (ms > 0.05f || tun is not (FigurTun.Stehen or FigurTun.Gehen))) { _auf = 0; _aufGang = null; _aufSteh = null; _aufRest = null; }
         if (_auf > 0 && _aufSteh is { } st)
         {
             // Bett: von der Kante aufstehen an der Stelle der Fuesse, danach zur Steh-Stelle gehen
@@ -1053,22 +1095,74 @@ public sealed class Spielfigur
             if (_aufStehZeit >= AufStehS)
             {
                 _aufSteh = null;
-                if (new Vector2(ort.X - st.X, ort.Z - st.Z).Length() / einheiten >= 0.05f) { _aufGang = st; _aufGangMs = FigurGang.Anlauf; }
+                if (new Vector2(ort.X - st.X, ort.Z - st.Z).Length() / einheiten >= 0.05f) { _aufGang = st; _aufGangMs = FigurGang.Anlauf; _aufGangLos = false; _aufUeber = 0f; }
                 else { _auf = 0; }
             }
             else { ort = st with { Y = ort.Y }; ms = 0f; tun = FigurTun.Stehen; if (_aufSitz is { } sb) { richtung = Mathf.RadToDeg(sb.Blick); } }
         }
-        if (_auf > 0 && _aufGang is { } gp)
+        if (_auf > 0 && _aufRest is { } ar)
+        {
+            // Teil 19: angehalten; die letzten Zentimeter zur Steh-Stelle gleicht die Figur waehrend des Wechsels ins Stehen (Ruheschritt) aus
+            _aufRestZeit += dt;
+            if (_aufRestZeit >= AufRestS) { _auf = 0; _aufRest = null; _aufGang = null; }
+            else
+            {
+                ort = ar.Lerp(ort with { Y = ar.Y }, Glatt(_aufRestZeit / AufRestS)) with { Y = ort.Y };
+                ms = 0f;
+                tun = FigurTun.Stehen;
+                richtung = Mathf.RadToDeg(_aufRestBlick);
+            }
+        }
+        if (_auf > 0 && _aufRest is null && _aufGang is { } gp)
         {
             var hin = new Vector2(ort.X - gp.X, ort.Z - gp.Z);
             var rest = hin.Length() / einheiten;
-            if (rest < 0.01f) { _auf = 0; _aufGang = null; }
+            var alt = AufstehenAnFuessenFuerPruefung.Value;
+            if (alt && rest < 0.01f) { _auf = 0; _aufGang = null; }
+            else if (!alt && _aufGangLos && ((rest < AufRestM && KannStehen) || _aufUeber >= AufRestM))
+            {
+                // Teil 19 (Fund Pruefung aufstehen: blieb die Figur genau an der Steh-Stelle stehen, mitten im Schritt, hob sich das Becken in
+                // einem Bild um 44 mm; das Spiel haelt nur an, wenn die Fuesse nebeneinander sind, FigurGang.Auslauf): anhalten, sobald die
+                // Fuesse nebeneinander sind und die Steh-Stelle hoechstens AufRestM entfernt ist (oder AufRestM darueber hinaus)
+                _aufRest = gp;
+                _aufRestZeit = 0f;
+                _aufRestBlick = _drehung;
+                ort = gp;
+                ms = 0f;
+                tun = FigurTun.Stehen;
+                richtung = Mathf.RadToDeg(_drehung);
+            }
+            else if (!alt && _aufGangLos && (rest < 0.01f || _aufUeber > 0f))
+            {
+                // an der Steh-Stelle, die Fuesse noch nicht nebeneinander: langsam in derselben Richtung weiter (hoechstens AufRestM)
+                var schritt = FigurGang.Anlauf * dt;
+                _aufUeber += schritt;
+                var r = _aufRichtung * (schritt * einheiten);
+                _aufGang = new Vector3(gp.X + r.X, ort.Y, gp.Z + r.Y);
+                _aufGangMs = FigurGang.Anlauf;
+                richtung = Mathf.RadToDeg(MathF.Atan2(_aufRichtung.X, _aufRichtung.Y));
+                ort = _aufGang.Value;
+                ms = FigurGang.Anlauf;
+                tun = FigurTun.Gehen;
+            }
+            else if (!_aufGangLos && !alt
+                && Math.Abs(Mathf.Wrap(MathF.Atan2(hin.X, hin.Y) - _drehung, -Mathf.Pi, Mathf.Pi)) > Mathf.DegToRad(AufGangDrehGrad))
+            {
+                // Teil 19 (Fund Pruefung aufstehen, Szene bett_nah: der erste Schritt quer zur Blickrichtung setzte den hinteren Fuss in die
+                // Bettseite): erst im Stehen zur Steh-Stelle drehen, dann losgehen
+                ort = gp;
+                ms = 0f;
+                tun = FigurTun.Stehen;
+                richtung = Mathf.RadToDeg(MathF.Atan2(hin.X, hin.Y));
+            }
             else
             {
+                _aufGangLos = true;
                 // wie das Anhalten im Spiel (FigurGang.Auslauf): nie langsamer als FigurGang.Anlauf, dann stehen
                 var v = Math.Max(FigurGang.Anlauf, Math.Min(AufGangMs, Math.Min(MathF.Sqrt(2f * AufGangA * rest), _aufGangMs + (AufGangA * dt))));
                 var schritt = Math.Min(rest, v * dt);
-                var r = hin.Normalized() * (schritt * einheiten);
+                _aufRichtung = hin.Normalized();
+                var r = _aufRichtung * (schritt * einheiten);
                 _aufGang = new Vector3(gp.X + r.X, ort.Y, gp.Z + r.Y);
                 _aufGangMs = v;
                 richtung = Mathf.RadToDeg(MathF.Atan2(hin.X, hin.Y));
@@ -1089,7 +1183,7 @@ public sealed class Spielfigur
         // Bettkante drehen (Sitzen an der Kante zur Stelle, an der die Figur danach steht), kurz sitzen, dann das Aufstehen aus dem Sitzen
         // (Ruheschritt). Boden (kein Bett): 1 s an der Liegestelle aufsetzen, dann die Bewegung GroundSit_Exit, dann Stehen mit Ruheschritt. Bewegt sich die Figur oder legt sie sich wieder
         // hin, endet der Ablauf sofort. B2AUFSTEHEN=aus = Stand bis Teil 16.
-        if (tun == FigurTun.Liegen) { _auf = 0; _aufGang = null; _aufSteh = null; _liegeHl = haltung; _liegeBett = bett; }
+        if (tun == FigurTun.Liegen) { _auf = 0; _aufGang = null; _aufSteh = null; _aufRest = null; _liegeHl = haltung; _liegeBett = bett; }
         else if (_auf == 0 && _art == "liegen" && tun is FigurTun.Stehen or FigurTun.Gehen && ms <= 0.05f && AufstehenAn && _liegeHl is { } lh)
         {
             _auf = 1;
@@ -1097,6 +1191,8 @@ public sealed class Spielfigur
             _aufWurzel = null;
             _aufGang = null;
             _aufSteh = null;
+            _aufRest = null;
+            _aufUeber = 0f;
             _aufGangMs = 0f;
             _grundTief = null;
             _aufKnie = null;
@@ -1153,11 +1249,14 @@ public sealed class Spielfigur
                 else if (_aufZeit < t3 + AufKanteS + AufHaltS) { tun = FigurTun.Sitzen; haltung = sz; aufArt = "Sitting_Idle_Loop"; _drehung = sz.Blick; }
                 else
                 {
-                    // aufstehen dort, wo die Fuesse stehen (Mitte der Ballen und Fussknochen der Sitzhaltung)
+                    // Mitte der Ballen und Fussknochen der Sitzhaltung
                     _gl.Global(_h, _g);
                     var welt = Knoten.Transform * _skelZuModell;
                     var fuss = (welt * _g[_ballL].Origin + welt * _g[_ballR].Origin + welt * _g[_fussL].Origin + welt * _g[_fussR].Origin) / 4f;
-                    _aufSteh = new Vector3(fuss.X, ort.Y, fuss.Z);
+                    // Teil 19: auf der Strecke Sitz-Wurzel -> Fuesse moeglichst nah an der Steh-Stelle (AufstehStelle)
+                    var stelle = AufstehenAnFuessenFuerPruefung.Value ? new Vector2(fuss.X, fuss.Z)
+                        : AufstehStelle(new Vector2(Knoten.Position.X, Knoten.Position.Z), new Vector2(fuss.X, fuss.Z), new Vector2(ort.X, ort.Z), sz, einheiten);
+                    _aufSteh = new Vector3(stelle.X, ort.Y, stelle.Y);
                     _aufStehZeit = 0f;
                     ort = _aufSteh.Value;
                     _drehung = sz.Blick;
@@ -1181,6 +1280,9 @@ public sealed class Spielfigur
                     // Teil 18: ab hier zur Steh-Stelle gehen (erstes Bild hier, die weiteren oben)
                     _aufGang = new Vector3(aw.X, ort.Y, aw.Y);
                     _aufGangMs = FigurGang.Anlauf;
+                    _aufGangLos = true;
+                    _aufUeber = 0f;
+                    _aufRichtung = new Vector2(ort.X - aw.X, ort.Z - aw.Y).Normalized();
                     ort = _aufGang.Value;
                     ms = FigurGang.Anlauf;
                     tun = FigurTun.Gehen;
