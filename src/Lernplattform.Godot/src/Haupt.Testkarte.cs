@@ -39,7 +39,17 @@ public partial class Haupt
     /// <summary>Je Bild vor dem Nachladen der Stadtteile (aus _Process).</summary>
     private void TestkarteSchritt(double dt)
     {
-        if (_tkFertig || TestkarteDatei() is null || StartmessungDatei() is not { } datei || _d is null || !_startZeiten.Hat("vorgewaermt"))
+        if (_tkFertig)
+        {
+            // GU-24: erst beenden, wenn der Zwischenspeicher geschrieben ist (nach den Pruefzeilen), damit der zweite Start nur liest
+            if (_tkEndeWarten && _pruefzeilen is null or { IsCompleted: true })
+            {
+                _tkEndeWarten = false;
+                GetTree().Quit();
+            }
+            return;
+        }
+        if (TestkarteDatei() is null || StartmessungDatei() is not { } datei || _d is null || !_startZeiten.Hat("vorgewaermt"))
         {
             return;
         }
@@ -145,8 +155,10 @@ public partial class Haupt
         var bericht = _sm.Bericht();
         GD.Print(bericht);
         File.WriteAllText(datei, bericht);
-        GetTree().Quit();
+        _tkEndeWarten = true;
     }
+
+    private bool _tkEndeWarten;
 
     /// <summary>Stadt nicht gerechnet: mit --testkarte Bericht mit Fehler schreiben und beenden (sonst nichts).</summary>
     private void TestkarteAbbruch(string grund)

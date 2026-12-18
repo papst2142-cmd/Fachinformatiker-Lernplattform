@@ -141,7 +141,45 @@ public static class Schere
     /// (Probe <c>--stadtteile-pruefen</c>). Das Boden-Netz selbst wird nicht ersetzt, nur seine Stuecke je Stadtteil
     /// (<see cref="Zaehlung.BodenTeile"/>) gerechnet; Flicken nur fuer die Stadtteile in <paramref name="Nur"/>.
     /// </summary>
-    public sealed record Teilbau(IReadOnlySet<int> Nur, bool GleisDa);
+    /// <remarks>GU-15 Schritt 3: <paramref name="PruefwerteSpaeter"/> = die Pruefwerte der ganzen Bodenplatte (Loch und Platte als
+    /// ein Stueck, Pruefzeile "Bodenflicken"; ueber 10 s bei der Testkarte) nicht hier, sondern spaeter mit <see cref="BodenPruefwerte"/>.</remarks>
+    public sealed record Teilbau(IReadOnlySet<int> Nur, bool GleisDa, bool PruefwerteSpaeter = false);
+
+    /// <summary>GU-15 Schritt 3: die Pruefwerte der ganzen Bodenplatte (<see cref="Zaehlung.LochFlaeche"/>, <see cref="Zaehlung.BodenGanzFlaeche"/>)
+    /// nachtraeglich, wie <see cref="Bauen"/> sie ohne <see cref="Teilbau.PruefwerteSpaeter"/> rechnet (gleiche Decken, gleiche Rechnung).</summary>
+    public static void BodenPruefwerte(IReadOnlyList<(string Name, int Art, float[] Ecken, int[] Indizes)> netze, Modelle? modelle, Zaehlung zaehlung)
+    {
+        var herkunft = HerkunftAltFuerProbe ? null : modelle;
+        var deckenJeNetz = new Dictionary<int, List<Dreieck>>();
+        for (var n = 0; n < netze.Count; n++)
+        {
+            var (_, art, e, ixInt) = netze[n];
+            if (art != 13)
+            {
+                continue;
+            }
+            var ix = MemoryMarshal.Cast<int, uint>(ixInt.AsSpan()).ToArray();
+            foreach (var d in Flache(e, ix, DeckeVon, DeckeBis))
+            {
+                if (herkunft?.Enthaelt(e, d.A, d.B, d.C) == true)
+                {
+                    continue;
+                }
+                if (!deckenJeNetz.TryGetValue(n, out var jeNetz))
+                {
+                    deckenJeNetz[n] = jeNetz = [];
+                }
+                jeNetz.Add(d);
+            }
+        }
+        for (var n = 0; n < netze.Count; n++)
+        {
+            if (netze[n].Art == 10)
+            {
+                BodenFlicken(netze[n].Ecken, MemoryMarshal.Cast<int, uint>(netze[n].Indizes.AsSpan()).ToArray(), deckenJeNetz, zaehlung, flicken: false);
+            }
+        }
+    }
 
     /// <summary>GU-15 Schritt 2: Gibt es im Satz einen Gleisbereich (wie <see cref="Bauen"/> ihn findet)? Fuer <see cref="Teilbau.GleisDa"/>.</summary>
     public static bool GleisDa(IReadOnlyList<(string Name, int Art, float[] Ecken, int[] Indizes)> netze, Modelle? modelle = null)
@@ -285,10 +323,10 @@ public static class Schere
         var stellHoehen = new Dictionary<int, Schichten> { [12] = new Schichten(schichten[12], rampe, sockel[12]), [13] = new Schichten(schichten[13], rampe, sockel[13]) };
         // je Netz unabhaengig (Decken und Schichten nur gelesen, jede Tesselierung mit eigenem Speicher): parallel
         // GU-15 Schritt 2: im Teilbau nur die Stadtteile in teil.Nur (das Boden-Netz nur fuer seine Stuecke, unten)
-        var arbeit = Enumerable.Range(0, netze.Count).Where(n => teil is null ? netze[n].Art is 10 or 12 or 13 : netze[n].Art is 12 or 13 && teil.Nur.Contains(n)).ToArray();
+        var arbeit = Enumerable.Range(0, netze.Count).Where(n => netze[n].Art is 10 or 12 or 13 && (teil is null || teil.Nur.Contains(n))).ToArray();
         // P12-1015: die Stadtteile (Raster des Nachladens, 16 x 16) aus den Namen ihrer Netze, in deren Reihenfolge
         var kacheln = BodenGanzFuerProbe ? [] : StadtteileAus(netze);
-        if (teil is not null)
+        if (teil is not null && !arbeit.Any(n => netze[n].Art == 10))
         {
             // GU-15 Schritt 2: je Stadtteil in teil.Nur sein Stueck jeder Bodenplatte (haengt nur von Decken an seinem Rechteck ab)
             var nurKacheln = StadtteileAus([.. teil.Nur.Order().Select(n => netze[n])]);
@@ -351,7 +389,10 @@ public static class Schere
                 if (netze[n].Art == 10)
                 {
                     // GU-15 Schritt 2: im Teilbau nur die Flicken der Stadtteile in teil.Nur, ohne die Pruefwerte der ganzen Platte
-                    BodenFlicken(netze[n].Ecken, indizes[n], teil is null ? deckenJeNetz : deckenJeNetz.Where(x => teil.Nur.Contains(x.Key)).ToDictionary(), zaehlung, ganz: teil is null);
+                    // (Grundlage des Nachladens: Teilbau mit dem Boden-Netz in teil.Nur = Boden und alle Flicken wie im ganzen Bau)
+                    var alleFlicken = teil is null || teil.Nur.Contains(n);
+                    BodenFlicken(netze[n].Ecken, indizes[n], alleFlicken ? deckenJeNetz : deckenJeNetz.Where(x => teil!.Nur.Contains(x.Key)).ToDictionary(), zaehlung,
+                        ganz: alleFlicken && teil?.PruefwerteSpaeter != true);
                 }
             }
         }
@@ -903,7 +944,7 @@ public static class Schere
     /// nicht geladen ist (Haupt.Kacheln). Untere Platten liegen ganz unter der obersten (BodenSchneiden), die oberste ist ohne
     /// Luecke: so deckt der Flicken genau das Loch (Pruefzeile "Bodenflicken": Loch = Flicken).
     /// </summary>
-    private static void BodenFlicken(float[] e, uint[] ix, Dictionary<int, List<Dreieck>> deckenJeNetz, Zaehlung zaehlung, bool ganz = true)
+    private static void BodenFlicken(float[] e, uint[] ix, Dictionary<int, List<Dreieck>> deckenJeNetz, Zaehlung zaehlung, bool ganz = true, bool flicken = true)
     {
         var gruppen = new Dictionary<(int Y, Vector3 F), List<Dreieck>>();
         for (var t = 0; t < ix.Length; t += 3)
@@ -929,7 +970,7 @@ public static class Schere
         {
             var y = liste[0].Y;
             var gitter = new Gitter(liste);
-            foreach (var (netz, decken) in deckenJeNetz.OrderBy(x => x.Key))
+            foreach (var (netz, decken) in flicken ? deckenJeNetz.OrderBy(x => x.Key) : Enumerable.Empty<KeyValuePair<int, List<Dreieck>>>())
             {
                 var unter = new HashSet<Dreieck>();
                 foreach (var d in decken)

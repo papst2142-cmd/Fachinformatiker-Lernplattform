@@ -140,8 +140,8 @@ public partial class Haupt : StadtBild
         var stellen = !args.Contains("--schere-ohne-stellen");
         // Phase 2 (GP-59 Antwort 3a): aus der App gestartet die fertige Stadt im Austausch-Ordner des Datenordners zwischenspeichern
         // und beim naechsten Start nur lesen (StadtSpeicher; Gegenprobe --ohne-speicher rechnet immer neu)
-        // L12: die Testkarte nie in den Zwischenspeicher (gleicher Schluessel wie die Stadt des Spiels)
-        var speicher = AustauschOrdner() is { } ordner && !args.Contains("--ohne-speicher") && TestkarteDatei() is null ? ordner : null;
+        // L12 / GU-24: die Testkarte mit eigenem Schluessel (Pruefsumme der Datei), damit ihr zweiter Start wie bei Stadt 1 nur liest
+        var speicher = AustauschOrdner() is { } ordner && !args.Contains("--ohne-speicher") ? ordner : null;
         // P2-A: Fest und Jahreszeit stehen im Schluessel (ein anderer Wert rechnet die Stadt neu)
         // A 1.58.3: die Rueckschritt-Bilderprobe waehlt beide (--fest, --jahreszeit). Umstieg Godot (GU-02, L1, Sammelliste 595):
         // das Spiel nimmt beide vom Datum wie die App (vorher immer Weihnachten im Winter), der Messlauf bleibt Weihnachten im Winter;
@@ -161,9 +161,14 @@ public partial class Haupt : StadtBild
             : StadtSpeicher.Schluessel(StadtRechnen.Rechner, "schere=" + schere, "stellen=" + stellen, "fest=" + fest, "jahreszeit=" + jahreszeit);
         // Umstieg Godot (GU-02, L2): Eingaben fuer die Stadt mit den Orten des Spielstands (Haupt.Orte.cs); beim Start gleich die
         // zuletzt gezeigte Stadt mit Orten, wenn sie zum Grund-Schluessel passt (sonst wie bisher die Stadt des neuen Stands)
+        if (TestkarteDatei() is { } tkDatei)
+        {
+            schluessel = StadtSpeicher.Schluessel(StadtRechnen.Rechner, "schere=" + schere, "stellen=" + stellen, "fest=" + fest, "jahreszeit=" + jahreszeit,
+                "testkarte=" + Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(File.ReadAllBytes(tkDatei))));
+        }
         string[] teile = ["schere=" + schere, "stellen=" + stellen, "fest=" + fest, "jahreszeit=" + jahreszeit];
         _stadtEingaben = (teile, schluessel, speicher, schere, stellen, fest, jahreszeit);
-        var zuletzt = speicher is not null && !alleOrte && !OrteAus ? StadtSpeicher.ZuletztLesen(speicher, schluessel) : null;
+        var zuletzt = speicher is not null && !alleOrte && !OrteAus && TestkarteDatei() is null ? StadtSpeicher.ZuletztLesen(speicher, schluessel) : null;
         string[] behalten = zuletzt is { } zb ? [zb.Schluessel] : [];
         _rechnen = Task.Run(() =>
         {

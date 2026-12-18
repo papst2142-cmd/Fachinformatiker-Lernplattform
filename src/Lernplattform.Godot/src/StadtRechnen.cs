@@ -48,6 +48,42 @@ public static class StadtRechnen
         bool alleOrte = false, Spielstand? stand = null, Action<Action>? pruefenSpaeter = null, bool teilbauPruefen = false)
     {
         var uhr = System.Diagnostics.Stopwatch.StartNew();
+        var (d, arbeit) = Vorbereiten(lesen, protokoll, schere, stellen, fest, jahreszeit, fassung, szeneFertig, alleOrte, stand);
+        // GU-15 Schritt 3: ohne Nachladen (Werkzeug, Tests, Proben) alle Stadtteile sofort, parallel, eingesetzt in ihrer Reihenfolge
+        var vorTeile = uhr.ElapsedMilliseconds;
+        var teile = new Nachladen.Teil[arbeit.Anzahl];
+        Parallel.For(0, teile.Length, k => teile[k] = arbeit.Schneiden(k));
+        foreach (var t in teile)
+        {
+            arbeit.Einsetzen(t);
+        }
+        d.SchereMs += uhr.ElapsedMilliseconds - vorTeile;
+        arbeit.Abschliessen(protokoll, pruefenSpaeter);
+        // GU-15 Schritt 2/3 (Nachladen): Probe "jeder Stadtteil einzeln mit Nachbarn = Bau der ganzen Stadt" (bitgleich), dazu der Weg
+        // des Spiels (Grundlage + je Stadtteil) gegen den Bau der ganzen Stadt in einem Stueck
+        if (teilbauPruefen && arbeit.Schere)
+        {
+            d.Teilbau = arbeit.TeilbauPruefen();
+            protokoll?.Invoke("Teilbau: " + d.Teilbau);
+        }
+        d.GesamtMs = uhr.ElapsedMilliseconds;
+        protokoll?.Invoke(string.Create(CultureInfo.InvariantCulture,
+            $"Stadt gerechnet: {d.Titel}; Inhalt {d.LadenMs} ms, Bauen {d.BauenMs} ms, Schere {d.SchereMs} ms, zusammen {d.GesamtMs} ms, Netze {d.Netze.Count}, Haeuser {arbeit.Szene.Haeuser.Count}"));
+        return d;
+    }
+
+    /// <summary>
+    /// GU-15 Schritt 3 (Nachladen, Weisung GU-23): die Stadt ohne die Netze der Stadtteile (Art 12/13 bleiben leer, bis
+    /// <see cref="Nachladen.Einsetzen"/> sie fuellt): Inhalt, Planung, Packen, Boden mit Flicken (Schere mit dem Boden-Netz),
+    /// Schichten der ganzen Stadt (Hoehe von Dingen, Lichtern, Figur), Fernkaesten, Instanzen, Laufraster, Licht. Die Stadtteile
+    /// schneidet danach <see cref="Nachladen.Schneiden"/> einzeln (Spiel: nahe zuerst, der Rest im Hintergrund). Zusammen
+    /// bitgleich mit dem Bau der ganzen Stadt (Probe <c>--stadtteile-pruefen</c>). Parameter wie <see cref="Rechnen"/>.
+    /// </summary>
+    public static (Stadtdaten D, Nachladen Arbeit) Vorbereiten(Func<string, byte[]?> lesen, Action<string>? protokoll = null, bool schere = true, bool stellen = true,
+        string? fest = Festzeit.Weihnachten, Jahreszeit jahreszeit = Jahreszeit.Winter, StadtFassung? fassung = null, Action<StadtSzene>? szeneFertig = null,
+        bool alleOrte = false, Spielstand? stand = null)
+    {
+        var uhr = System.Diagnostics.Stopwatch.StartNew();
         byte[] Muss(string pfad) => lesen(pfad) ?? throw new FileNotFoundException(pfad);
         var lernen = Core.Inhalte.Lerninhalte.Laden(n => Muss("inhalte/" + n + ".json"));
         SpielThemen.Standard ??= new SpielThemen(lernen);
@@ -112,31 +148,35 @@ public static class StadtRechnen
                 [.. pm.Haeuser.Select(h => Netz(name + ":haus:" + h.Haus.Id, 1, h.Netz))],
                 [.. po.Haeuser.Select(h => Netz(name + ":haus_ohne:" + h.Haus.Id, 1, h.Netz))]));
         }
-        // GP-33 Schere: Boden und Stadtteile ersetzen (Name und Art bleiben), Dinge darauf mit herunter
+        // GP-33 Schere: Boden und Stadtteile ersetzen (Name und Art bleiben), Dinge darauf mit herunter. GU-15 Schritt 3: hier nur der
+        // Boden mit allen Flicken und die Schichten der ganzen Stadt; die Stadtteile schneidet Nachladen.Schneiden (Teilbau)
         Schere.Schichten? schichten = null;
+        var arbeit = new Nachladen { Szene = szene, D = d, Schere = schere, Stellen = stellen };
         if (schere)
         {
             var vorSchere = uhr.ElapsedMilliseconds;
             // A 1.57.1 (Sammelliste 561): Herkunft der Dreiecke, Modellteile schneidet die Schere nie
             var modelle = Schere.Modelle.Aus(szene);
             var eingang = d.Netze.Select(n => (n.Name, n.Art, n.Ecken, n.Indizes)).ToList();
-            var (neu, sch, zaehlung) = Schere.Bauen(eingang, stellen, protokoll, modelle);
-            // GU-15 Schritt 2 (Nachladen): Probe "jeder Stadtteil einzeln mit Nachbarn = Bau der ganzen Stadt" (bitgleich)
-            if (teilbauPruefen)
-            {
-                d.Teilbau = Schere.TeilbauPruefen(eingang, stellen, modelle, neu, zaehlung);
-                protokoll?.Invoke("Teilbau: " + d.Teilbau);
-            }
+            var gleisDa = Schere.GleisDa(eingang, modelle);
+            var boden = Enumerable.Range(0, eingang.Count).Where(n => eingang[n].Art == 10).ToHashSet();
+            var (neu, sch, zaehlung) = Schere.Bauen(eingang, stellen, protokoll, modelle, new Schere.Teilbau(boden, gleisDa, PruefwerteSpaeter: true));
             foreach (var r in neu)
             {
                 d.Netze[r.Nr] = d.Netze[r.Nr] with { Ecken = r.Ecken, Indizes = MemoryMarshal.Cast<uint, int>(r.Indizes.AsSpan()).ToArray() };
             }
+            // die Stadtteile bleiben leer, bis ihr Schnitt eingesetzt ist (nie ungeschnitten zeigen)
+            for (var n = 0; n < d.Netze.Count; n++)
+            {
+                if (d.Netze[n].Art is 12 or 13)
+                {
+                    d.Netze[n] = d.Netze[n] with { Ecken = [], Indizes = [] };
+                }
+            }
+            (arbeit.Eingang, arbeit.Modelle, arbeit.GleisDa, arbeit.Grund) = (eingang, modelle, gleisDa, zaehlung);
             if (stellen)
             {
-                schichten = sch;
-                // A 1.57.1: Pruefzeile "Modelle" (soll: im Band > 0, geschnitten 0; Gegenprobe Schere.HerkunftAltFuerProbe)
-                d.Modelle = Modellzeile(zaehlung);
-                protokoll?.Invoke("Modelle: " + d.Modelle);
+                schichten = arbeit.Schichten = sch;
                 // A 1.58.2 (Sammelliste 567): je Stadtteil der Flicken fuer das Loch im Boden unter seinen Schichten (Art 24,
                 // Name wie der Stadtteil); der Godot-Teil zeigt ihn nur, solange der Stadtteil nicht geladen ist
                 // Umstieg Godot (L12): zwei Stadtteile koennen dasselbe Netz haben (bytegleich, z. B. leere Stadtteile der Testkarte:
@@ -151,36 +191,6 @@ public static class StadtRechnen
                 {
                     var k = ohneNetz[f.Nr];
                     Feld($"kachel:{k.Spalte},{k.Reihe}:flicken", 24, f.Ecken, MemoryMarshal.Cast<uint, int>(f.Indizes.AsSpan()).ToArray());
-                }
-                d.Bodenflicken = Flickenzeile(zaehlung);
-                protokoll?.Invoke("Bodenflicken: " + d.Bodenflicken);
-                // GU-15 Schritt 1: die Pruefzeilen lesen nur die fertigen Netze der Stadtteile (Art 12/13) und die Szene
-                var fuesse = zaehlung.Fuesse[13];
-                void Pruefzeilen()
-                {
-                    d.Abgesenkt = Pruefen(szene, sch, fuesse);
-                    protokoll?.Invoke("Abgesenkt (soll/ist): " + d.Abgesenkt);
-                    d.Tuerwege = TuerwegePruefen(szene, d);
-                    protokoll?.Invoke("Tuerwege: " + d.Tuerwege);
-                    // A 1.58.3 (Sammelliste 580): Parks genau auf Bodenhoehe, ohne Seiten (Gegenprobe Schere.ParkAltFuerProbe)
-                    d.Parks = ParksPruefen(szene, d);
-                    protokoll?.Invoke("Parks: " + d.Parks);
-                    // GP-72: Wege-Stoesse (Strich, Spalt, Stufe); ganze Liste nur auf Wunsch (GP_WEGESTOSS_LISTE = Datei)
-                    var (stoss, stoesse) = WegeStoss.Pruefen(szene, d);
-                    d.WegeStoss = stoss;
-                    protokoll?.Invoke("Wege-Stoss: " + d.WegeStoss);
-                    if (Environment.GetEnvironmentVariable("GP_WEGESTOSS_LISTE") is { Length: > 0 } liste)
-                    {
-                        File.WriteAllText(liste, WegeStoss.Liste(stoesse));
-                    }
-                }
-                if (pruefenSpaeter is null)
-                {
-                    Pruefzeilen();
-                }
-                else
-                {
-                    pruefenSpaeter(Pruefzeilen);
                 }
             }
             d.SchereMs = uhr.ElapsedMilliseconds - vorSchere;
@@ -292,9 +302,8 @@ public static class StadtRechnen
         d.Tuerplatten = TuerplattenPruefen(szene);
         protokoll?.Invoke("Tuerplatten: " + d.Tuerplatten);
         d.GesamtMs = uhr.ElapsedMilliseconds;
-        protokoll?.Invoke(string.Create(CultureInfo.InvariantCulture,
-            $"Stadt gerechnet: {d.Titel}; Inhalt {ladenMs} ms, Bauen {bauMs} ms, Schere {d.SchereMs} ms, zusammen {d.GesamtMs} ms, Netze {d.Netze.Count}, Haeuser {szene.Haeuser.Count}"));
-        return d;
+        arbeit.Vorbereitet();
+        return (d, arbeit);
     }
 
     /// <summary>A 1.58.2: Pruefzeile "Bodenflicken": Stadtteile mit Flicken, Flaeche des Lochs (Boden unter den Schichten) und
@@ -320,7 +329,7 @@ public static class StadtRechnen
     /// <summary>GP-33 Pruefung "nichts schwebt": je Art (Laternen, Ampelmasten, Haltestellen) wie viele auf einer absinkenden
     /// Schicht stehen (soll) und wie viele davon nach der Schere auf ihr stehen oder in den Boden reichen (ist: ein Ding mit Fuss
     /// hoechstens 30 cm entfernt und Unterkante hoechstens 1,5 mm ueber der neuen Schicht).</summary>
-    private static string Pruefen(StadtSzene szene, Schere.Schichten s, List<(Vector2 Fuss, float Unten)> fuesse)
+    internal static string Pruefen(StadtSzene szene, Schere.Schichten s, List<(Vector2 Fuss, float Unten)> fuesse)
     {
         var fehlt = new List<string>();
         string Art(string name, IEnumerable<Vector2> orte)
@@ -476,5 +485,235 @@ public static class StadtRechnen
             s.Append(Convert.ToHexString(sha.GetHashAndReset())).Append(' ').Append(n.Name).Append('\n');
         }
         return s.ToString();
+    }
+}
+
+/// <summary>
+/// GU-15 Schritt 3 (Nachladen, Weisung GU-23): Schnitt der Stadtteile nach <see cref="StadtRechnen.Vorbereiten"/>. Jeder Stadtteil
+/// wird mit den Netzen seiner 8 Nachbarn geschnitten (<see cref="Schere.Teilbau"/>), unabhaengig von allen anderen (darf parallel und
+/// im Hintergrund laufen); <see cref="Einsetzen"/> legt das Ergebnis in die Netze der Stadt (nur ein Strang zugleich). Ein Netz, das
+/// zwei Stadtteile teilen (gleiche Bytes, z. B. leere Stadtteile der Testkarte), schneidet nur der erste (wie der ganze Bau).
+/// </summary>
+public sealed class Nachladen
+{
+    /// <summary>Ergebnis eines Stadtteils: Nummer in <see cref="Stadtdaten.Kacheln"/>, geschnittene Netze (Nummer in
+    /// <see cref="Stadtdaten.Netze"/>), Zaehlung fuer die Pruefzeilen, Dauer.</summary>
+    public sealed record Teil(int Kachel, List<(int Nr, float[] Ecken, int[] Indizes)> Netze, Schere.Zaehlung Zaehlung, double Ms);
+
+    internal StadtSzene Szene = null!;
+    internal Stadtdaten D = null!;
+    internal bool Schere, Stellen, GleisDa;
+    internal List<(string Name, int Art, float[] Ecken, int[] Indizes)> Eingang = [];
+    internal Schere.Modelle? Modelle;
+    internal Schere.Schichten? Schichten;
+    internal Schere.Zaehlung? Grund;
+    private int[][] _eigene = [];
+    private int[][] _nachbarNetze = [];
+    private Schere.Zaehlung?[] _zaehlung = [];
+    private bool[] _da = [];
+    private int _fehlen;
+
+    /// <summary>Zahl der Stadtteile.</summary>
+    public int Anzahl => D.Kacheln.Count;
+
+    /// <summary>Ist der Stadtteil eingesetzt?</summary>
+    public bool Da(int kachel) => _da[kachel];
+
+    /// <summary>Sind alle Stadtteile eingesetzt?</summary>
+    public bool AlleDa => _fehlen == 0;
+
+    internal void Vorbereitet()
+    {
+        var n = D.Kacheln.Count;
+        _eigene = new int[n][];
+        _nachbarNetze = new int[n][];
+        _zaehlung = new Schere.Zaehlung?[n];
+        _da = new bool[n];
+        _fehlen = n;
+        var besitzer = new Dictionary<int, int>();
+        for (var k = 0; k < n; k++)
+        {
+            var kk = D.Kacheln[k];
+            var eigene = new List<int>();
+            foreach (var nr in (int[])[kk.FestMit, kk.FestOhne])
+            {
+                if (besitzer.TryAdd(nr, k))
+                {
+                    eigene.Add(nr);
+                }
+            }
+            _eigene[k] = [.. eigene];
+        }
+        for (var k = 0; k < n; k++)
+        {
+            var kk = D.Kacheln[k];
+            _nachbarNetze[k] = [.. D.Kacheln.Where(x => Math.Abs(x.Spalte - kk.Spalte) <= 1 && Math.Abs(x.Reihe - kk.Reihe) <= 1)
+                .SelectMany(x => (int[])[x.FestMit, x.FestOhne]).Distinct().Order()];
+        }
+        if (!Schere)
+        {
+            // ohne Schere sind die Stadtteile schon fertig (Gegenprobe --ohne-schere)
+            for (var k = 0; k < n; k++)
+            {
+                _da[k] = true;
+                _zaehlung[k] = new Schere.Zaehlung();
+            }
+            _fehlen = 0;
+        }
+    }
+
+    /// <summary>Schneidet einen Stadtteil (liest nur, darf parallel laufen).</summary>
+    public Teil Schneiden(int kachel)
+    {
+        var uhr = System.Diagnostics.Stopwatch.StartNew();
+        if (!Schere || _eigene[kachel].Length == 0)
+        {
+            return new Teil(kachel, [], new Schere.Zaehlung(), 0);
+        }
+        var satzNr = _nachbarNetze[kachel];
+        var satz = satzNr.Select(i => Eingang[i]).ToList();
+        var nur = new HashSet<int>();
+        for (var i = 0; i < satzNr.Length; i++)
+        {
+            if (_eigene[kachel].Contains(satzNr[i]))
+            {
+                nur.Add(i);
+            }
+        }
+        var (neu, _, z) = Lernplattform.GodotEngine.Schere.Bauen(satz, Stellen, null, Modelle, new Schere.Teilbau(nur, GleisDa));
+        var netze = neu.Select(r => (satzNr[r.Nr], r.Ecken, MemoryMarshal.Cast<uint, int>(r.Indizes.AsSpan()).ToArray())).ToList();
+        return new Teil(kachel, netze, z, uhr.Elapsed.TotalMilliseconds);
+    }
+
+    /// <summary>Setzt den Schnitt eines Stadtteils in die Netze der Stadt (nur ein Strang zugleich).</summary>
+    public void Einsetzen(Teil t)
+    {
+        foreach (var (nr, e, ix) in t.Netze)
+        {
+            D.Netze[nr] = D.Netze[nr] with { Ecken = e, Indizes = ix };
+        }
+        _zaehlung[t.Kachel] = t.Zaehlung;
+        if (!_da[t.Kachel])
+        {
+            _da[t.Kachel] = true;
+            _fehlen--;
+        }
+    }
+
+    /// <summary>Zaehlung aller Stadtteile in der Reihenfolge ihrer Netze (wie der Bau der ganzen Stadt).</summary>
+    private Schere.Zaehlung Summe()
+    {
+        var s = new Schere.Zaehlung();
+        foreach (var z in _zaehlung)
+        {
+            if (z is null)
+            {
+                continue;
+            }
+            s.Dinge += z.Dinge;
+            s.Abgesenkt += z.Abgesenkt;
+            s.ModellBand += z.ModellBand;
+            s.ModellGeschnitten += z.ModellGeschnitten;
+            foreach (var (name, zahl) in z.GeschnittenJeModell)
+            {
+                s.GeschnittenJeModell[name] = s.GeschnittenJeModell.GetValueOrDefault(name) + zahl;
+            }
+            s.Fuesse[12].AddRange(z.Fuesse[12]);
+            s.Fuesse[13].AddRange(z.Fuesse[13]);
+        }
+        return s;
+    }
+
+    /// <summary>
+    /// Nach dem letzten Stadtteil: Pruefzeile "Modelle" und die Pruefzeilen (Abgesenkt, Tuerwege, Parks, Wege-Stoss; lesen alle
+    /// Stadtteile), sofort oder als Arbeit fuer <paramref name="pruefenSpaeter"/> (GU-15 Schritt 1).
+    /// </summary>
+    public void Abschliessen(Action<string>? protokoll, Action<Action>? pruefenSpaeter)
+    {
+        if (!AlleDa)
+        {
+            throw new InvalidOperationException("Nachladen.Abschliessen: noch nicht alle Stadtteile geschnitten");
+        }
+        if (!Schere || !Stellen || Schichten is not { } sch)
+        {
+            return;
+        }
+        var zaehlung = Summe();
+        var d = D;
+        var szene = Szene;
+        // A 1.57.1: Pruefzeile "Modelle" (soll: im Band > 0, geschnitten 0; Gegenprobe Schere.HerkunftAltFuerProbe)
+        d.Modelle = StadtRechnen.Modellzeile(zaehlung);
+        protokoll?.Invoke("Modelle: " + d.Modelle);
+        // GU-15 Schritt 1: die Pruefzeilen lesen nur die fertigen Netze der Stadtteile (Art 12/13) und die Szene
+        var fuesse = zaehlung.Fuesse[13];
+        var grund = Grund!;
+        var eingang = Eingang;
+        var modelle = Modelle;
+        void Pruefzeilen()
+        {
+            // GU-15 Schritt 3: Pruefwerte der ganzen Bodenplatte (vorher im Start, ueber 10 s bei der Testkarte) hier
+            if (double.IsNaN(grund.BodenGanzFlaeche))
+            {
+                Lernplattform.GodotEngine.Schere.BodenPruefwerte(eingang, modelle, grund);
+            }
+            d.Bodenflicken = StadtRechnen.Flickenzeile(grund);
+            protokoll?.Invoke("Bodenflicken: " + d.Bodenflicken);
+            d.Abgesenkt = StadtRechnen.Pruefen(szene, sch, fuesse);
+            protokoll?.Invoke("Abgesenkt (soll/ist): " + d.Abgesenkt);
+            d.Tuerwege = StadtRechnen.TuerwegePruefen(szene, d);
+            protokoll?.Invoke("Tuerwege: " + d.Tuerwege);
+            // A 1.58.3 (Sammelliste 580): Parks genau auf Bodenhoehe, ohne Seiten (Gegenprobe Schere.ParkAltFuerProbe)
+            d.Parks = StadtRechnen.ParksPruefen(szene, d);
+            protokoll?.Invoke("Parks: " + d.Parks);
+            // GP-72: Wege-Stoesse (Strich, Spalt, Stufe); ganze Liste nur auf Wunsch (GP_WEGESTOSS_LISTE = Datei)
+            var (stoss, stoesse) = WegeStoss.Pruefen(szene, d);
+            d.WegeStoss = stoss;
+            protokoll?.Invoke("Wege-Stoss: " + d.WegeStoss);
+            if (Environment.GetEnvironmentVariable("GP_WEGESTOSS_LISTE") is { Length: > 0 } liste)
+            {
+                File.WriteAllText(liste, WegeStoss.Liste(stoesse));
+            }
+        }
+        if (pruefenSpaeter is null)
+        {
+            Pruefzeilen();
+        }
+        else
+        {
+            pruefenSpaeter(Pruefzeilen);
+        }
+    }
+
+    /// <summary>
+    /// GU-15 Schritt 2/3, Probe: (1) jeder Stadtteil einzeln mit Nachbarn gegen den Bau der ganzen Stadt (<see cref="Schere.TeilbauPruefen"/>),
+    /// (2) der Weg des Spiels (Boden aus der Grundlage + Stadtteile aus <see cref="Schneiden"/>) gegen den Bau der ganzen Stadt in einem
+    /// Stueck: Boden, jedes Stadtteil-Netz und jeder Flicken bitgleich.
+    /// </summary>
+    public string TeilbauPruefen()
+    {
+        var (ganz, _, z) = Lernplattform.GodotEngine.Schere.Bauen(Eingang, Stellen, null, Modelle);
+        var einzeln = Lernplattform.GodotEngine.Schere.TeilbauPruefen(Eingang, Stellen, Modelle, ganz, z);
+        int gleich = 0, alle = 0;
+        var abweichend = new List<string>();
+        foreach (var r in ganz)
+        {
+            alle++;
+            var n = D.Netze[r.Nr];
+            if (n.Ecken.AsSpan().SequenceEqual(r.Ecken) && MemoryMarshal.Cast<int, uint>(n.Indizes.AsSpan()).SequenceEqual(r.Indizes))
+            {
+                gleich++;
+            }
+            else
+            {
+                abweichend.Add(n.Name);
+            }
+        }
+        var flicken = D.Netze.Where(n => n.Art == 24).ToList();
+        var flickenGleich = flicken.Count == z.Flicken.Count && flicken.Zip(z.Flicken).All(p => p.First.Ecken.AsSpan().SequenceEqual(p.Second.Ecken)
+            && MemoryMarshal.Cast<int, uint>(p.First.Indizes.AsSpan()).SequenceEqual(p.Second.Indizes));
+        var ok = abweichend.Count == 0 && flickenGleich && alle > 0;
+        return einzeln + string.Create(CultureInfo.InvariantCulture,
+            $"; Spiel-Weg {(ok ? "gleich" : "FEHLER")}: Netze {gleich}/{alle}, Flicken {(flickenGleich ? "gleich" : "FEHLER")} {flicken.Count}/{z.Flicken.Count}")
+            + (abweichend.Count > 0 ? ", abweichend: " + string.Join(" ", abweichend.Take(12)) : "");
     }
 }
