@@ -32,6 +32,18 @@ public static class FigurHandSitz
     /// <summary>Pruefung (Gegenprobe Teil 18): Finger gekruemmt wie in der Sitz-Bewegung (Kralle).</summary>
     public static readonly System.Threading.AsyncLocal<bool> KralleFuerPruefung = new();
 
+    /// <summary>Teil 19: kleinster Abstand (m) der Gelenke beider Haende nach dem Schwenken.</summary>
+    public const float HaendeMinM = 0.04f;
+
+    /// <summary>Pruefung (Gegenprobe Teil 19): die Spielfigur kruemmt die Finger nicht auf den Stoff (Stand Teil 18).</summary>
+    public static readonly System.Threading.AsyncLocal<bool> OhneFingerFuerPruefung = new();
+
+    /// <summary>Pruefung (Gegenprobe Teil 19): Schwenk ohne Abstand der Haende (Stand Teil 18).</summary>
+    public static readonly System.Threading.AsyncLocal<bool> OhneAbstandFuerPruefung = new();
+
+    /// <summary>Nur die Gegenprobe (Teil 20): ohne Nachpruefung ueber die Sitz-Schleife (Spielfigur.SchleifeNachpruefen; AsyncLocal).</summary>
+    public static readonly System.Threading.AsyncLocal<bool> OhneSchleifeFuerPruefung = new();
+
     /// <summary>Pruefung (Vorher-Stand): die Spielfigur hebt die Haende nicht.</summary>
     public static readonly System.Threading.AsyncLocal<bool> AusFuerPruefung = new();
 
@@ -47,6 +59,30 @@ public static class FigurHandSitz
     public static Tiefe Messen(Skeleton3D sk, IEnumerable<MeshInstance3D> haut, IEnumerable<MeshInstance3D> kleidung, Func<int, Transform3D> pose,
         Vector3 verschub) => Stoff.Bauen(sk, haut, kleidung, pose).Messen(pose, verschub);
 
+    /// <summary>A 1.68.0 Teil 19: Namen der vier Finger (ohne Daumen), Reihenfolge wie in <see cref="Stoff.FingerFrei"/>.</summary>
+    public static readonly string[] FingerNamen = ["index", "middle", "ring", "pinky"];
+
+    /// <summary>A 1.68.0 Teil 19: Abstand je Finger ueber dem Stoff (siehe <see cref="Stoff.FingerFrei"/>).</summary>
+    public static float[] FingerFrei(Skeleton3D sk, IEnumerable<MeshInstance3D> haut, IEnumerable<MeshInstance3D> kleidung, Func<int, Transform3D> pose) =>
+        Stoff.Bauen(sk, haut, kleidung, pose).FingerFrei(pose);
+
+    /// <summary>A 1.68.0 Teil 19 (Fund haende4: linke Fingerspitzen neben/ueber den rechten, der linke Daumen drueckt in die rechte Hand):
+    /// kleinster Abstand (Skelettraum) zwischen den Gelenken der linken und der rechten Hand (Hand, alle Finger- und Daumenglieder).</summary>
+    public static float HaendeAbstand(Skeleton3D sk, Func<int, Transform3D> pose)
+    {
+        var (l, r) = (new List<Vector3>(), new List<Vector3>());
+        for (var i = 0; i < sk.GetBoneCount(); i++)
+        {
+            var n = sk.GetBoneName(i).ToString();
+            if (FigurNetz.Gruppe(n) != "hand") { continue; }
+            if (n.EndsWith("_l", StringComparison.Ordinal)) { l.Add(pose(i).Origin); }
+            else if (n.EndsWith("_r", StringComparison.Ordinal)) { r.Add(pose(i).Origin); }
+        }
+        var min = float.PositiveInfinity;
+        foreach (var a in l) { foreach (var b in r) { min = Math.Min(min, (a - b).Length()); } }
+        return min;
+    }
+
     /// <summary>
     /// A 1.68.0 Teil 18 (Suche beim ersten Sitzen dauerte mit der Messung gegen die naechste Flaeche bis 19 s): Stoff-Dreiecke (ohne Aermel)
     /// und Hand-Ecken einmal je Suche lesen und hauten; je Messung nur die Hand-Ecken neu hauten, Dreiecke ueber ein Raster suchen.
@@ -55,7 +91,7 @@ public static class FigurHandSitz
     public sealed class Stoff
     {
         private readonly Skeleton3D _sk;
-        private readonly List<(FigurHaut H, int[] Ecken, bool[] Links)> _hand = [];
+        private readonly List<(FigurHaut H, int[] Ecken, bool[] Links, int[] Finger)> _hand = [];
         private readonly Vector3 _oben, _ua, _wa;
         private readonly List<(Vector2 A, Vector2 B, Vector2 C, float Ha, float Hb, float Hc, bool Auf, string Wo)> _dr = [];
         private readonly List<(Vector3 A, Vector3 B, Vector3 C, Vector3 N, string Wo)> _dr3 = [];
@@ -80,14 +116,16 @@ public static class FigurHandSitz
                 {
                     var ecken = new List<int>();
                     var links = new List<bool>();
+                    var finger = new List<int>();
                     foreach (var v in h.Punkte)
                     {
                         var bn = sk.GetBoneName(h.Knochen[h.Bo[(v * h.St) + FigurNetz.Staerkster(h, v)]]).ToString();
                         if (FigurNetz.Gruppe(bn) != "hand") { continue; }
                         ecken.Add(v);
                         links.Add(bn.EndsWith("_l", StringComparison.Ordinal));
+                        finger.Add(FingerVon(bn));
                     }
-                    if (ecken.Count > 0) { s._hand.Add((h, [.. ecken], [.. links])); }
+                    if (ecken.Count > 0) { s._hand.Add((h, [.. ecken], [.. links], [.. finger])); }
                 }
             }
             // A 1.68.0 Teil 17 (Fund Pruefbilder 4 haende2: linke Hand schwebte sichtbar 2-4 cm ueber dem Oberschenkel, die alte Messung sagte
@@ -172,11 +210,115 @@ public static class FigurHandSitz
 
         private static (int, int, int) Zelle3(Vector3 q) => ((int)MathF.Floor(q.X / Umkreis), (int)MathF.Floor(q.Y / Umkreis), (int)MathF.Floor(q.Z / Umkreis));
 
+        /// <summary>A 1.68.0 Teil 19: Wert eines Punkts (Skelettraum): &gt; 0 = so tief im Stoff, &lt; 0 = so weit frei darueber,
+        /// NegativeInfinity = kein Stoff im Umkreis.</summary>
+        public float Punkt(Vector3 p) => Wert(p, [], out _, out _);
+
+        /// <param name="naechst">Abstand zum naechsten Stoff-Dreieck (alle Neigungen, hoechstens Umkreis).</param>
+        private float Wert(Vector3 p, HashSet<int> gesehen, out string wo, out float naechst)
+        {
+            var q = P2(p);
+            var hp = p.Dot(_oben);
+            var (darueber, drunter) = (float.PositiveInfinity, float.PositiveInfinity);
+            var (aufOben, aufUnten, woO, woU) = (false, false, "-", "-");
+            if (_raster2.TryGetValue(Zelle2Von(q), out var kandidaten))
+            {
+                foreach (var k in kandidaten)
+                {
+                    var d = _dr[k];
+                    var v0 = d.B - d.A;
+                    var v1 = d.C - d.A;
+                    var v2 = q - d.A;
+                    var den = (v0.X * v1.Y) - (v1.X * v0.Y);
+                    if (Math.Abs(den) < 1e-14f) { continue; }
+                    var bb = ((v2.X * v1.Y) - (v1.X * v2.Y)) / den;
+                    var cc = ((v0.X * v2.Y) - (v2.X * v0.Y)) / den;
+                    if (bb < 0f || cc < 0f || bb + cc > 1f) { continue; }
+                    var y = (d.Ha * (1f - bb - cc)) + (d.Hb * bb) + (d.Hc * cc) - hp;
+                    if (y >= 0f && y < darueber) { (darueber, aufOben, woO) = (y, d.Auf, d.Wo); }
+                    if (y < 0f && -y < drunter) { (drunter, aufUnten, woU) = (-y, d.Auf, d.Wo); }
+                }
+            }
+            // Tiefe > 0: Ecke unter der Oberflaeche; Tiefe < 0: frei darueber (-Abstand); nichts: keine Wertung
+            float t;
+            if (aufOben && darueber <= Umkreis) { (t, wo) = (darueber, woO); }
+            else if (aufUnten && drunter <= Umkreis * 2f) { (t, wo) = (-drunter, woU); }
+            else { (t, wo) = (float.NegativeInfinity, "-"); }
+            // naechstes Stoff-Dreieck: Innenseite = im Stoff
+            var (nd, nInnen, nWo) = (Umkreis, false, "-");
+            var z = Zelle3(p);
+            gesehen.Clear();
+            for (var x = z.Item1 - 1; x <= z.Item1 + 1; x++)
+            {
+                for (var y = z.Item2 - 1; y <= z.Item2 + 1; y++)
+                {
+                    for (var w = z.Item3 - 1; w <= z.Item3 + 1; w++)
+                    {
+                        if (!_raster3.TryGetValue((x, y, w), out var l)) { continue; }
+                        foreach (var k in l)
+                        {
+                            if (!gesehen.Add(k)) { continue; }
+                            var d = _dr3[k];
+                            var c = Naechster(p, d.A, d.B, d.C);
+                            var ab = (p - c).Length();
+                            if (ab < nd) { (nd, nInnen, nWo) = (ab, (p - c).Dot(d.N) < 0f, d.Wo); }
+                        }
+                    }
+                }
+            }
+            if (nInnen && nd > t) { (t, wo) = (nd, nWo + " (naechste Flaeche)"); }
+            naechst = nd;
+            return t;
+        }
+
+        /// <summary>A 1.68.0 Teil 19 (Fund Pruefbilder 4 haende4: Zeigefinger gestreckt in der Luft, Hand auf der Kleinfinger-Kante): je
+        /// Finger (links Zeige-, Mittel-, Ring-, kleiner Finger, dann rechts) der kleinste Abstand einer Ecke der Fingerglieder 02-04 zum
+        /// Stoff: senkrecht darueber oder zur naechsten Stoff-Flaeche, das kleinere (ein Finger seitlich am Oberschenkel liegt an; Skelettraum,
+        /// 0 wenn eine Ecke im Stoff liegt, NaN ohne Stoff im Umkreis).</summary>
+        public float[] FingerFrei(Func<int, Transform3D> pose)
+        {
+            var frei = Enumerable.Repeat(float.NaN, 8).ToArray();
+            var gesehen = new HashSet<int>();
+            foreach (var (h, ecken, links, finger) in _hand)
+            {
+                var t = new Transform3D[h.Knochen.Length];
+                for (var i = 0; i < t.Length; i++) { t[i] = pose(h.Knochen[i]) * h.Bind[i]; }
+                for (var e = 0; e < ecken.Length; e++)
+                {
+                    if (finger[e] < 0) { continue; }
+                    var v = ecken[e];
+                    var p = Vector3.Zero;
+                    var sw = 0f;
+                    for (var q = 0; q < h.St; q++)
+                    {
+                        var w = h.We[(v * h.St) + q];
+                        if (w <= 0f) { continue; }
+                        p += w * (t[h.Bo[(v * h.St) + q]] * h.V[v]);
+                        sw += w;
+                    }
+                    var wert = Wert(sw > 0f ? p / sw : h.V[v], gesehen, out _, out var naechst);
+                    // frei = senkrecht ueber dem Stoff oder (Finger seitlich am Oberschenkel) Abstand zur naechsten Stoff-Flaeche
+                    if (float.IsNegativeInfinity(wert) && naechst >= Umkreis) { continue; }
+                    var i2 = (links[e] ? 0 : 4) + finger[e];
+                    var f = wert > 0f ? 0f : Math.Min(float.IsNegativeInfinity(wert) ? float.PositiveInfinity : -wert, naechst);
+                    if (float.IsNaN(frei[i2]) || f < frei[i2]) { frei[i2] = f; }
+                }
+            }
+            return frei;
+        }
+
+        /// <summary>Finger der Ecke (0 Zeige-, 1 Mittel-, 2 Ring-, 3 kleiner Finger) fuer die Glieder 02-04, sonst -1.</summary>
+        private static int FingerVon(string knochen)
+        {
+            var i = Array.FindIndex(FingerNamen, f => knochen.StartsWith(f, StringComparison.Ordinal));
+            return i >= 0 && !knochen.Contains("_01_", StringComparison.Ordinal) ? i : -1;
+        }
+
         /// <summary>Messung mit den Knochen der Haltung <paramref name="pose"/> (nur die Hand-Ecken werden neu gehautet).</summary>
         public Tiefe Messen(Func<int, Transform3D> pose, Vector3 verschub, int nur = -1)
         {
             var hand = new List<(Vector3 P, bool Links)>();
-            foreach (var (h, ecken, links) in _hand)
+            foreach (var (h, ecken, links, _) in _hand)
             {
                 var t = new Transform3D[h.Knochen.Length];
                 for (var i = 0; i < t.Length; i++) { t[i] = pose(h.Knochen[i]) * h.Bind[i]; }
@@ -202,57 +344,7 @@ public static class FigurHandSitz
             var gesehen = new HashSet<int>();
             foreach (var (p, links) in hand)
             {
-                var q = P2(p);
-                var hp = p.Dot(_oben);
-                var (darueber, drunter) = (float.PositiveInfinity, float.PositiveInfinity);
-                var (aufOben, aufUnten, woO, woU) = (false, false, "-", "-");
-                if (_raster2.TryGetValue(Zelle2Von(q), out var kandidaten))
-                {
-                    foreach (var k in kandidaten)
-                    {
-                        var d = _dr[k];
-                        var v0 = d.B - d.A;
-                        var v1 = d.C - d.A;
-                        var v2 = q - d.A;
-                        var den = (v0.X * v1.Y) - (v1.X * v0.Y);
-                        if (Math.Abs(den) < 1e-14f) { continue; }
-                        var bb = ((v2.X * v1.Y) - (v1.X * v2.Y)) / den;
-                        var cc = ((v0.X * v2.Y) - (v2.X * v0.Y)) / den;
-                        if (bb < 0f || cc < 0f || bb + cc > 1f) { continue; }
-                        var y = (d.Ha * (1f - bb - cc)) + (d.Hb * bb) + (d.Hc * cc) - hp;
-                        if (y >= 0f && y < darueber) { (darueber, aufOben, woO) = (y, d.Auf, d.Wo); }
-                        if (y < 0f && -y < drunter) { (drunter, aufUnten, woU) = (-y, d.Auf, d.Wo); }
-                    }
-                }
-                // Tiefe > 0: Ecke unter der Oberflaeche; Tiefe < 0: frei darueber (-Abstand); nichts: keine Wertung
-                float t;
-                string wo;
-                if (aufOben && darueber <= Umkreis) { (t, wo) = (darueber, woO); }
-                else if (aufUnten && drunter <= Umkreis * 2f) { (t, wo) = (-drunter, woU); }
-                else { (t, wo) = (float.NegativeInfinity, "-"); }
-                // naechstes Stoff-Dreieck: Innenseite = im Stoff
-                var (nd, nInnen, nWo) = (Umkreis, false, "-");
-                var z = Zelle3(p);
-                gesehen.Clear();
-                for (var x = z.Item1 - 1; x <= z.Item1 + 1; x++)
-                {
-                    for (var y = z.Item2 - 1; y <= z.Item2 + 1; y++)
-                    {
-                        for (var w = z.Item3 - 1; w <= z.Item3 + 1; w++)
-                        {
-                            if (!_raster3.TryGetValue((x, y, w), out var l)) { continue; }
-                            foreach (var k in l)
-                            {
-                                if (!gesehen.Add(k)) { continue; }
-                                var d = _dr3[k];
-                                var c = Naechster(p, d.A, d.B, d.C);
-                                var ab = (p - c).Length();
-                                if (ab < nd) { (nd, nInnen, nWo) = (ab, (p - c).Dot(d.N) < 0f, d.Wo); }
-                            }
-                        }
-                    }
-                }
-                if (nInnen && nd > t) { (t, wo) = (nd, nWo + " (naechste Flaeche)"); }
+                var t = Wert(p, gesehen, out var wo, out _);
                 if (float.IsNegativeInfinity(t)) { continue; }
                 if (links && t > tl) { (tl, wl) = (t, wo); }
                 if (!links && t > tr) { (tr, wr) = (t, wo); }
