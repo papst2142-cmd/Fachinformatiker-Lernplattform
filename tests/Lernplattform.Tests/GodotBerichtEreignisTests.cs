@@ -34,4 +34,33 @@ public sealed class GodotBerichtEreignisTests
         Assert.StartsWith("Ereignisse (Zeit wie die Bildzeiten, die ersten 5 weggelassen): 00:00:05,0 E5;", z, StringComparison.Ordinal);
         Assert.EndsWith("E" + (GodotBildLog.EreignisseMax + 4), z, StringComparison.Ordinal);
     }
+
+    /// <summary>GU-22 Punkt 3: Knopf bis Ergebnis im Bericht (Anzahl, Mitte, hoechstes, zuletzt); ohne Knopf keine Zeile.</summary>
+    [Fact]
+    public void KnopfZeiten_ImText()
+    {
+        var log = new GodotBildLog();
+        Assert.Null(log.Knoepfe.Zeile());
+        Assert.DoesNotContain("Knopf bis Ergebnis", log.Text(), StringComparison.Ordinal);
+        log.Knoepfe.Aufnehmen("Starten", 520.4);
+        log.Knoepfe.Aufnehmen("Uebersicht", 300);
+        log.Knoepfe.Aufnehmen("Uebersicht", 120);
+        log.Knoepfe.Aufnehmen("Uebersicht", 900);
+        log.Knoepfe.Aufnehmen("Uebersicht", -1);
+        Assert.Equal("Knopf bis Ergebnis (ms, keine Grenze bis zum Lenovo-Test): Starten 1x Mitte 520 hoechstes 520 zuletzt 520; Uebersicht 3x Mitte 300 hoechstes 900 zuletzt 900",
+            log.Knoepfe.Zeile());
+        Assert.Contains(log.Knoepfe.Zeile()!, log.Text(), StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void KnopfZeiten_HoechstensMax()
+    {
+        var k = new KnopfZeiten();
+        for (var i = 0; i < KnopfZeiten.KnoepfeMax + 3; i++)
+        {
+            k.Aufnehmen("K" + i, i);
+        }
+        Assert.EndsWith("; weitere 3x", k.Zeile(), StringComparison.Ordinal);
+        Assert.DoesNotContain("K" + KnopfZeiten.KnoepfeMax + " ", k.Zeile(), StringComparison.Ordinal);
+    }
 }

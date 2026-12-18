@@ -130,6 +130,7 @@ public partial class Haupt
         TafelSchrittTakt(dt);
         // Umstieg Godot (L11): Start-Test des Godot-Spiels (nur mit --startmessung, Haupt.StartMessung.cs)
         StartmessungTakt();
+        KnopfZeitTakt();
         using (Zeitbuch.Abschnitt("Logik/Haken/Bildtakt/Hud"))
         {
             HudTakt(dt);
