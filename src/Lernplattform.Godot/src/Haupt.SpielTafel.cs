@@ -113,18 +113,27 @@ public partial class Haupt
         if (_kernNeuOeffnen)
         {
             _kernNeuOeffnen = false;
-            SpielKernNeuOeffnen();
+            using (Zeitbuch.Abschnitt("Logik/Haken/Bildtakt/Kern neu oeffnen"))
+            {
+                SpielKernNeuOeffnen();
+            }
         }
         if (_spielTafel is { } t && (_tafelNeuZeichnen || t.Fassung != _tafelGezeichnet))
         {
             _tafelNeuZeichnen = false;
-            TafelNeuZeichnen();
+            using (Zeitbuch.Abschnitt("Logik/Haken/Bildtakt/Tafel zeichnen"))
+            {
+                TafelNeuZeichnen();
+            }
         }
         KurzhinweisTakt(dt);
         TafelSchrittTakt(dt);
         // Umstieg Godot (L11): Start-Test des Godot-Spiels (nur mit --startmessung, Haupt.StartMessung.cs)
         StartmessungTakt();
-        HudTakt(dt);
+        using (Zeitbuch.Abschnitt("Logik/Haken/Bildtakt/Hud"))
+        {
+            HudTakt(dt);
+        }
     }
 
     /// <summary>Eingabe (Haken): ist die Tafel offen, nimmt sie alles (Escape = Zurück); sonst P2-C2.</summary>

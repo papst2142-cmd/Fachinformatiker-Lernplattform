@@ -84,6 +84,7 @@ public partial class Haupt
         if (_bewegt is null || !ReferenceEquals(_bewegt.Spiel, spiel) || !ReferenceEquals(_bewegt.Szene, spiel.Szene))
         {
             BewegtEntfernen();
+            using var neuMessen = Zeitbuch.Abschnitt("Logik/Haken/Bewegt/Takt neu");
             _bewegt = new BewegtTakt(spiel.Szene, spiel);
             _lichtUhr = new LichtUhr(spiel);
             _bewegtZeit = 0;
@@ -96,12 +97,15 @@ public partial class Haupt
         // wenn er gebaut ist (die Zeichnen-Teile pruefen das selbst).
         if (_bewegtAufbau < BewegtTeile)
         {
-            switch (_bewegtAufbau++)
+            using (Zeitbuch.Abschnitt("Logik/Haken/Bewegt/Aufbau " + _bewegtAufbau))
             {
-                case 0: BewegtVerkehrNeu(_bewegt); break;
-                case 1: BewegtBusNeu(_bewegt); break;
-                case 2: BewegtZugNeu(_bewegt); break;
-                default: BewegtLeuteNeu(_bewegt); break;
+                switch (_bewegtAufbau++)
+                {
+                    case 0: BewegtVerkehrNeu(_bewegt); break;
+                    case 1: BewegtBusNeu(_bewegt); break;
+                    case 2: BewegtZugNeu(_bewegt); break;
+                    default: BewegtLeuteNeu(_bewegt); break;
+                }
             }
         }
         _bewegt.Weiter(dt, spiel.FigurX, spiel.FigurZ, !spiel.ImInnenraum);

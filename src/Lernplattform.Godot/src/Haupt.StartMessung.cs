@@ -23,7 +23,39 @@ public partial class Haupt
     private (string Name, Func<bool> Fertig, double Ab, bool Seite)? _smJetzt;
     private bool _smAngekommen, _smGestartet, _smFertig;
     private string? _smZiel;
+    private readonly List<string> _smZerlegung = [];
+    private double _smFigurAb = -1;
     private double _smLetztesBild = -1;
+
+    // GU-16 Punkt 1: Zerlegung je Schritt (Bilder mit Abschnitten, Zeitbuch)
+    private readonly List<Zeitbuch.Bild> _smBilder = [];
+    private Zeitbuch.Bild? _zbLetztesBild;
+    private double _zbAb = -1;
+    private long _zbPipelines = -1;
+
+    private static long ZbPipelines() =>
+        (long)(Performance.GetMonitor(Performance.Monitor.PipelineCompilationsCanvas) + Performance.GetMonitor(Performance.Monitor.PipelineCompilationsMesh)
+        + Performance.GetMonitor(Performance.Monitor.PipelineCompilationsSurface) + Performance.GetMonitor(Performance.Monitor.PipelineCompilationsDraw)
+        + Performance.GetMonitor(Performance.Monitor.PipelineCompilationsSpecialization));
+
+    /// <summary>Am Anfang jedes _Process: das vorige Bild (Abstand der Bildanfaenge, Abschnitte, neue Shader) abschliessen.</summary>
+    private void ZeitbuchBildAnfang()
+    {
+        if (!Zeitbuch.An)
+        {
+            if (StartmessungDatei() is null)
+            {
+                return;
+            }
+            Zeitbuch.An = true;
+        }
+        var jetzt = SmJetzt();
+        var p = ZbPipelines();
+        var teile = Zeitbuch.BildNehmen();
+        _zbLetztesBild = _zbAb > 0 ? new Zeitbuch.Bild(jetzt - _zbAb, teile, _zbPipelines >= 0 ? p - _zbPipelines : 0) : null;
+        _zbAb = jetzt;
+        _zbPipelines = p;
+    }
 
     private string? StartmessungDatei()
     {
@@ -56,6 +88,17 @@ public partial class Haupt
             _sm.Bild("Gehen", jetzt - _smLetztesBild);
         }
         _smLetztesBild = jetzt;
+        // GU-16: ehrlicher Endpunkt nach "Los geht's": erst wenn auch Verkehr, Bus, Zug und Leute gebaut sind (diese Teile baut das
+        // Spiel je Bild einen nach dem Tafelbild, Haupt.Bewegt.cs); Zusatz-Messpunkt, der Tafel-Messpunkt bleibt wie er war
+        if (_smFigurAb > 0 && _bewegt is not null && _bewegtAufbau >= BewegtTeile)
+        {
+            _sm.Punkt("Figur anlegen bis alles Bewegte gebaut", jetzt - _smFigurAb);
+            _smFigurAb = -1;
+        }
+        if (_smJetzt is not null && _zbLetztesBild is { } zb)
+        {
+            _smBilder.Add(zb);
+        }
         if (!_smGestartet)
         {
             // erst wenn Stadt, Vorwaermen und erste Tafel da sind
@@ -97,6 +140,13 @@ public partial class Haupt
                 return;
             }
             _sm.Punkt(s.Name, jetzt - s.Ab);
+            // beim Gehen nur die langen Bilder (ab 100 ms) zerlegen, sonst waeren es ueber tausend Eintraege
+            var z = s.Name.StartsWith("Gehen", StringComparison.Ordinal)
+                ? Zeitbuch.Zerlegung(s.Name + " (nur Bilder ab 100 ms)", _smBilder.Where(b => b.Ms >= 100).ToList())
+                : Zeitbuch.Zerlegung(s.Name, _smBilder);
+            _smZerlegung.Add(z);
+            GD.Print(z);
+            _smBilder.Clear();
             if (s.Seite)
             {
                 SmLayout(s.Name);
@@ -113,9 +163,17 @@ public partial class Haupt
         var (name, tun, fertig) = _smSchritte.Dequeue();
         try
         {
-            tun();
-            TafelBedient();
+            using (Zeitbuch.Abschnitt("Logik/Handlung"))
+            {
+                tun();
+                TafelBedient();
+            }
+            _smBilder.Clear();
             _smJetzt = (name, fertig, SmJetzt(), name.StartsWith("Tafel", StringComparison.Ordinal));
+            if (name == "Tafel Figur anlegen: Los geht's")
+            {
+                _smFigurAb = _smJetzt.Value.Ab;
+            }
         }
         catch (Exception f)
         {
@@ -230,6 +288,11 @@ public partial class Haupt
             _sm?.Fehlt(fehler);
         }
         var bericht = (_sm ?? new StartMessung()).Bericht();
+        // GU-16: Zerlegung nur als Angabe hinter dem Ergebnis (kein Messpunkt, aendert gruen/rot nicht)
+        if (_smZerlegung.Count > 0)
+        {
+            bericht += string.Join('\n', _smZerlegung) + "\n" + string.Create(CultureInfo.InvariantCulture, $"ZERLEGUNG Spielkern oeffnen (Hintergrund, zuletzt): {_kernOeffnenMs:0} ms\n");
+        }
         GD.Print(bericht);
         File.WriteAllText(StartmessungDatei()!, bericht);
         CallDeferred(nameof(TafelZurueckZurApp));

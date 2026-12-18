@@ -294,6 +294,16 @@ public partial class Haupt : StadtBild
 
     public override void _Process(double delta)
     {
+        // Umstieg Godot (GU-16 Punkt 1): Zerlegung der Bildzeit im Start-Test (nur Messung, Haupt.StartMessung.cs)
+        ZeitbuchBildAnfang();
+        using (Zeitbuch.Abschnitt("Logik"))
+        {
+            ProzessInnen(delta);
+        }
+    }
+
+    private void ProzessInnen(double delta)
+    {
         // A 1.58.1 (P12-814 Punkt 1 (1)): Beginn der Spiel-Logik dieses Bilds (Spalte "Logik" im Godot-Bericht)
         _logikAb = Stopwatch.GetTimestamp();
         LebtSchritt();
@@ -310,7 +320,10 @@ public partial class Haupt : StadtBild
             LadeBildMelden();
         }
         UebernahmeSchritt();
-        TafelSchritt();
+        using (Zeitbuch.Abschnitt("Logik/TafelSchritt"))
+        {
+            TafelSchritt();
+        }
         if (NochAmRechnen())
         {
             return;
@@ -332,13 +345,28 @@ public partial class Haupt : StadtBild
         // A 1.58.4 (P12-863 Punkt 2): bis alles geladen ist (Stadt, Spielstand, erstes Bild des Menues) geht keine Eingabe ins Spiel
         if (LadenFertig())
         {
-            Bewegen((float)delta);
+            using (Zeitbuch.Abschnitt("Logik/Bewegen"))
+            {
+                Bewegen((float)delta);
+            }
         }
-        SpielHakenTakt(delta);
-        KameraSetzen((float)delta);
-        VorwaermSchritt();
+        using (Zeitbuch.Abschnitt("Logik/Haken"))
+        {
+            SpielHakenTakt(delta);
+        }
+        using (Zeitbuch.Abschnitt("Logik/Kamera"))
+        {
+            KameraSetzen((float)delta);
+        }
+        using (Zeitbuch.Abschnitt("Logik/Vorwaermen"))
+        {
+            VorwaermSchritt();
+        }
         // Umstieg Godot (GU-02, L2): freigespielte Orte des Spielstands (Haupt.Orte.cs)
-        OrteTakt();
+        using (Zeitbuch.Abschnitt("Logik/Orte"))
+        {
+            OrteTakt();
+        }
         // Wunsch P2-D (GP-49/GP-56): drinnen steht _ort in Raumkoordinaten und die Stadt ist nicht sichtbar, also keine Stadtteile nachladen
         // S 0.82.0 (Weisung P12-964 G2): im Bildvergleich mit dem Werkzeug (nur --nur-stadt) Stadtteile um das Ziel der Kamera
         // wie das Werkzeug (die Kamera des Werkzeugs ist frei, im Spiel folgt sie der Figur); ohne den Schalter unveraendert
@@ -348,9 +376,15 @@ public partial class Haupt : StadtBild
         }
         if (_kern?.Spiel?.ImInnenraum != true)
         {
-            KachelnAnwenden(false);
+            using (Zeitbuch.Abschnitt("Logik/Kacheln"))
+            {
+                KachelnAnwenden(false);
+            }
         }
-        InstanzenAuswaehlen();
+        using (Zeitbuch.Abschnitt("Logik/Instanzen"))
+        {
+            InstanzenAuswaehlen();
+        }
         // S 0.82.0 (P12-959): Bildvergleich mit dem Werkzeug, nach allem Bewegten dieses Bilds (nur mit --nur-stadt)
         if (BilderprobeNurStadt)
         {
