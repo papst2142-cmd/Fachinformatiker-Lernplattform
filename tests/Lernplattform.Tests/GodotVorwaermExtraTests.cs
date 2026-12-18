@@ -1,9 +1,8 @@
 namespace Lernplattform.Tests;
 
 /// <summary>
-/// Umstieg Godot (Weisung GU-19 Punkte 2 und 3): Quelltext-Pruefung, dass das Vorwaermen auch die Tafel-Zeichenarten (Liniendiagramm
-/// der Firma, Flaechen) und die Innenraum-Materialien uebersetzt und danach wieder entfernt, dass die Leinwand verdeckt unter dem
-/// Startbild liegt, dass Verkehr, Bus, Zug und Leute mindestens einen Teil je Bild bauen (Budget nur fuer weitere Teile) und dass der
+/// Umstieg Godot (Weisung GU-19 Punkte 2 und 3): Quelltext-Pruefung, dass das Vorwaermen auch die Innenraum-Materialien uebersetzt
+/// und das Dreieck danach wieder entfernt, dass Verkehr, Bus, Zug und Leute mindestens einen Teil je Bild bauen (Budget nur fuer weitere Teile) und dass der
 /// Start-Test die Vergleichsrunde "vorher" mit beiden Gegenproben-Schaltern faehrt. Die Zeiten selbst belegt der Start-Test
 /// (startmessung.sh, Runden 1 bis 3 gegen "vorher"), die Bildgleichheit die Bilderprobe.
 /// </summary>
@@ -26,22 +25,19 @@ public sealed class GodotVorwaermExtraTests
     }
 
     [Fact]
-    public void Extra_NutztDieEchtenZeichenwege_UndLiegtUnterDemStartbild()
+    public void Extra_WaermtBeideInnenMaterialien_MitDemEckformatDesInnenraums()
     {
         var x = Lesen(Ordner + "Haupt.VorwaermExtra.cs");
-        Assert.Contains("DiagrammZeichnen(d)", x, StringComparison.Ordinal);
-        Assert.Contains("TafelMalen.Flaeche(", x, StringComparison.Ordinal);
         Assert.Contains("InnenMaterial(0f)", x, StringComparison.Ordinal);
         Assert.Contains("InnenMaterial(1f)", x, StringComparison.Ordinal);
-        Assert.Contains("VorwaermLeinwandEbene = StartbildEbene - 1", x, StringComparison.Ordinal);
-        // nur solange das Startbild steht (sonst waere die Leinwand zu sehen)
-        Assert.Contains("_vorwaermLeinwand is null && _startbild is not null", x, StringComparison.Ordinal);
         Assert.Contains("--ohne-vorwaermen-extra", x, StringComparison.Ordinal);
         // gleiches Eckformat wie der Innenraum (sonst andere Programme)
         var innen = Lesen(Ordner + "Haupt.Innenraum.cs");
         const string format = "(Mesh.ArrayFormat)((long)Mesh.ArrayCustomFormat.RgbFloat << (int)Mesh.ArrayFormat.FormatCustom0Shift)";
         Assert.Contains(format, innen, StringComparison.Ordinal);
         Assert.Contains(format, x, StringComparison.Ordinal);
+        // Innen-Materialien sind fest auf Tageslicht (sonst duerfte man sie nicht vorab anlegen)
+        Assert.Contains("var tag = Tageslicht.Tag;", innen, StringComparison.Ordinal);
     }
 
     [Fact]
@@ -55,6 +51,8 @@ public sealed class GodotVorwaermExtraTests
         Assert.True(teil > schleife && budget > teil, "das Budget darf erst nach dem ersten Teil des Bilds pruefen");
         Assert.Contains("bisherMs < BewegtBudgetMs && !Arg(\"--bewegt-ein-teil-je-bild\")", b, StringComparison.Ordinal);
         Assert.Contains("public const double BewegtBudgetMs = 40;", b, StringComparison.Ordinal);
+        // im ersten Spielbild nur ein Teil (Los geht's bleibt wie vorher)
+        Assert.Contains("if (erstesBild || !BewegtWeiterImSelbenBild(", b, StringComparison.Ordinal);
     }
 
     /// <summary>Lauf 90 (Emulator Runde 2 rot): "--ende-nach" endet erst nach dem fertigen Laden bis zum Menue (spaetestens nach der Frist).</summary>
@@ -70,6 +68,8 @@ public sealed class GodotVorwaermExtraTests
     public void StartTest_FaehrtVorherRunde_MitBeidenSchaltern()
     {
         var s = Lesen("werkzeuge/godot/startmessung.sh");
-        Assert.Contains("runde vorher \"$aus/vorher\" --startmessung \"$aus/vorher.txt\" --ohne-vorwaermen-extra --bewegt-ein-teil-je-bild", s, StringComparison.Ordinal);
+        // frischer Shader-Speicher fuer die Runde vorher
+        Assert.Contains("[ -d \"$sc\" ] && mv \"$sc\" \"$sc.vorher\"", s, StringComparison.Ordinal);
+        Assert.Contains("MESA_SHADER_CACHE_DISABLE=true runde vorher \"$aus/vorher\" --startmessung \"$aus/vorher.txt\" --ohne-vorwaermen-extra --bewegt-ein-teil-je-bild", s, StringComparison.Ordinal);
     }
 }

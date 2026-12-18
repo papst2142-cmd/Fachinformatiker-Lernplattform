@@ -108,6 +108,7 @@ public partial class Haupt
         // BewegtBudgetMs, gleich der naechste Teil (gleiche Arbeit, nur in weniger Bildern, wenn der Rechner schnell genug ist; auf
         // einem langsamen Handy bleibt es bei einem Teil je Bild). Gegenprobe --bewegt-ein-teil-je-bild (wie bis GU-14).
         var aufbauAb = Time.GetTicksUsec();
+        var erstesBild = _bewegtAufbau == 0;
         while (_bewegtAufbau < BewegtTeile)
         {
             using (Zeitbuch.Abschnitt("Logik/Haken/Bewegt/Aufbau " + _bewegtAufbau))
@@ -120,7 +121,8 @@ public partial class Haupt
                     default: BewegtLeuteNeu(_bewegt); break;
                 }
             }
-            if (!BewegtWeiterImSelbenBild((Time.GetTicksUsec() - aufbauAb) / 1000.0))
+            // im ersten Spielbild (Figur und Kopfzeile kommen dazu) nur ein Teil wie bisher, damit "Los geht's" nicht laenger wird
+            if (erstesBild || !BewegtWeiterImSelbenBild((Time.GetTicksUsec() - aufbauAb) / 1000.0))
             {
                 break;
             }

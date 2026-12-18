@@ -39,8 +39,13 @@ runde messung "$aus/daten" --startmessung "$aus/startmessung.txt"
 leer() { mkdir -p "$aus/$1/austausch/godot"; cp "$aus/daten/austausch/godot/grafikweg.json" "$aus/daten/austausch/godot/"stadt_*.bin "$aus/$1/austausch/godot/" 2>/dev/null; }
 # GU-16 Punkt 1: drei Messungen je Lauf (Messung 2 und 3 in eigenem leeren Datenordner); gruen/rot zaehlt jede
 for n in 2 3; do leer "daten$n"; runde "messung$n" "$aus/daten$n" --startmessung "$aus/startmessung$n.txt"; done
-# GU-19: Vergleichsrunde "vorher" (Stand GU-14: ohne Tafel-/Innenraum-Vorwaermen, ein Bewegt-Teil je Bild); nur Angabe, zaehlt nicht
-leer vorher; runde vorher "$aus/vorher" --startmessung "$aus/vorher.txt" --ohne-vorwaermen-extra --bewegt-ein-teil-je-bild
+# GU-19: Vergleichsrunde "vorher" (Stand GU-14: ohne Innenraum-Vorwaermen, ein Bewegt-Teil je Bild); nur Angabe, zaehlt nicht
+# mit frischem Shader-Speicher wie Messung 1 auf einem neuen CI-Rechner (sonst waeren die Programme der Runden davor schon da):
+# Godots Speicher weggeschoben, der des Treibers (Mesa) fuer diese Runde abgeschaltet
+sc="$HOME/.local/share/godot/app_userdata/Fachinformatiker Lernplattform Spiel/shader_cache"
+rm -rf "$sc.vorher"; [ -d "$sc" ] && mv "$sc" "$sc.vorher"
+leer vorher; MESA_SHADER_CACHE_DISABLE=true runde vorher "$aus/vorher" --startmessung "$aus/vorher.txt" --ohne-vorwaermen-extra --bewegt-ein-teil-je-bild
+rm -rf "$sc"; [ -d "$sc.vorher" ] && mv "$sc.vorher" "$sc"
 leer gegenprobe
 runde gegenprobe "$aus/gegenprobe" --startmessung "$aus/gegenprobe.txt" --startmessung-gegenprobe --startmessung-grenzen-gegenprobe
 if [ -n "$tk" ]; then

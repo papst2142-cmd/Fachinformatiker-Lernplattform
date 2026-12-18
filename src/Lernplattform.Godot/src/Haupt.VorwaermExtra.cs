@@ -1,69 +1,37 @@
 using Godot;
-using M = Lernplattform.GodotTeil.TafelModell;
 
 namespace Lernplattform.GodotSpiel;
 
 /// <summary>
-/// Umstieg Godot (Weisung GU-19 Punkt 2, Lauf 89 Runde 1 mit frischem Shader-Speicher: Tafel Firma 1 952 ms und Innenraum betreten
-/// 748 ms reine Godot-Zeit): Compatibility uebersetzt ein Programm erst, wenn zum ersten Mal damit gezeichnet wird. Die Netze der
-/// Stadt waermt <see cref="VorwaermSchritt"/> schon vor; dazu jetzt im letzten Teil (Saetze und Fern) auch
-/// <list type="bullet">
-/// <item>die Zeichenarten der Tafel, die erst spaeter vorkommen (Liniendiagramm der Firma mit geglaetteter Linie und Punkten,
-/// Verlauf-Flaeche, runde Flaeche, Schrift), mit genau den Zeichen-Aufrufen der Tafel (<see cref="DiagrammZeichnen"/>,
-/// <see cref="TafelMalen.Flaeche"/>), auf einer Ebene direkt unter dem Startbild (verdeckt, der Spieler sieht sie nie);</item>
-/// <item>die beiden Materialien des Innenraums (<see cref="InnenMaterial"/>, Sommer-Shader innen, mit und ohne Durchsicht) auf
-/// einem kleinen Dreieck in der Mitte des Teils, mit demselben Eckformat wie <see cref="InnenNetz"/>.</item>
-/// </list>
-/// Danach wird alles wieder entfernt; die Innen-Materialien bleiben (sie sind fest auf Tageslicht und werden beim Betreten ohnehin
-/// so angelegt). Gegenprobe: <c>--ohne-vorwaermen-extra</c> (wie bis GU-14).
+/// Umstieg Godot (Weisung GU-19 Punkt 2, Lauf 89 Runde 1 mit frischem Shader-Speicher: Innenraum betreten 748 ms reine Godot-Zeit):
+/// Compatibility uebersetzt ein Programm erst, wenn zum ersten Mal damit gezeichnet wird. Die Netze der Stadt waermt
+/// <see cref="VorwaermSchritt"/> schon vor; dazu jetzt im letzten Teil (Saetze und Fern) auch die beiden Materialien des Innenraums
+/// (<see cref="InnenMaterial"/>, Sommer-Shader innen, mit und ohne Durchsicht) auf einem kleinen Dreieck in der Mitte des Teils, mit
+/// demselben Eckformat wie <see cref="InnenNetz"/>. Danach wird das Dreieck entfernt; die Materialien bleiben (sie sind fest auf
+/// Tageslicht und werden beim Betreten ohnehin so angelegt). Gegenprobe: <c>--ohne-vorwaermen-extra</c> (wie bis GU-14).
+/// Lokal mit ganz leerem Shader-Speicher (Godot und Treiber): Innenraum betreten 1 073 ms ohne, 415-432 ms mit.
 /// </summary>
 public partial class Haupt
 {
-    private CanvasLayer? _vorwaermLeinwand;
     private Node3D? _vorwaermInnen;
-
-    /// <summary>Ebene der Vorwaerm-Leinwand: direkt unter dem Startbild, ueber allen Spiel-Ebenen (Tafel 6, Hinweise 7, Dialoge 8).</summary>
-    public const int VorwaermLeinwandEbene = StartbildEbene - 1;
 
     private bool VorwaermExtraAn => !Arg("--ohne-vorwaermen-extra");
 
-    /// <summary>Im letzten Vorwaerm-Teil: Tafel-Zeichenarten (nur unter dem Startbild) und Innenraum-Materialien an <paramref name="mitte"/>.</summary>
+    /// <summary>Im letzten Vorwaerm-Teil: Innenraum-Materialien an <paramref name="mitte"/> zeigen.</summary>
     private void VorwaermExtraZeigen(Vector3 mitte)
     {
-        if (!VorwaermExtraAn)
+        if (!VorwaermExtraAn || _vorwaermInnen is not null || _stadtShader is null || _materialien.Count == 0)
         {
             return;
         }
-        if (_vorwaermLeinwand is null && _startbild is not null)
+        _innenMat ??= InnenMaterial(0f);
+        _innenMatDurch ??= InnenMaterial(1f);
+        _vorwaermInnen = new Node3D { Name = "VorwaermInnen", Position = mitte };
+        AddChild(_vorwaermInnen);
+        var i = 0;
+        foreach (var m in (ShaderMaterial[])[_innenMat, _innenMatDurch])
         {
-            _vorwaermLeinwand = new CanvasLayer { Layer = VorwaermLeinwandEbene, Name = "VorwaermLeinwand" };
-            var reihe = new VBoxContainer { Position = new Vector2(16, 16), Size = new Vector2(320, 240) };
-            var d = new M.LinienDiagramm(120, "green");
-            d.Daten(["Tag 1", "Tag 3"], "Geld", [1.0, 3.0, 2.0]);
-            var diagramm = DiagrammZeichnen(d);
-            diagramm.CustomMinimumSize = new Vector2(300, Px(d.Hoehe));
-            reihe.AddChild(diagramm);
-            var flaechen = new Zeichenflaeche { CustomMinimumSize = new Vector2(300, 60) };
-            flaechen.Malen = f =>
-            {
-                TafelMalen.Flaeche(f, new Rect2(0, 0, 140, 50), TafelFarbe("panel"), TafelFarbe("accent"), TafelFarbe("border"), 1, 8);
-                TafelMalen.Flaeche(f, new Rect2(150, 0, 140, 50), TafelFarbe("panel"), null, TafelFarbe("border"), 1, 8);
-            };
-            reihe.AddChild(flaechen);
-            _vorwaermLeinwand.AddChild(reihe);
-            AddChild(_vorwaermLeinwand);
-        }
-        if (_vorwaermInnen is null && _stadtShader is not null && _materialien.Count > 0)
-        {
-            _innenMat ??= InnenMaterial(0f);
-            _innenMatDurch ??= InnenMaterial(1f);
-            _vorwaermInnen = new Node3D { Name = "VorwaermInnen", Position = mitte };
-            AddChild(_vorwaermInnen);
-            var i = 0;
-            foreach (var m in (ShaderMaterial[])[_innenMat, _innenMatDurch])
-            {
-                _vorwaermInnen.AddChild(VorwaermDreieck(m, i++));
-            }
+            _vorwaermInnen.AddChild(VorwaermDreieck(m, i++));
         }
     }
 
@@ -86,11 +54,9 @@ public partial class Haupt
         return new MeshInstance3D { Mesh = mesh, MaterialOverride = material, CastShadow = GeometryInstance3D.ShadowCastingSetting.Off };
     }
 
-    /// <summary>Nach dem letzten Vorwaerm-Bild: Leinwand und Dreiecke entfernen.</summary>
+    /// <summary>Nach dem letzten Vorwaerm-Bild: Dreiecke entfernen.</summary>
     private void VorwaermExtraEntfernen()
     {
-        _vorwaermLeinwand?.QueueFree();
-        _vorwaermLeinwand = null;
         _vorwaermInnen?.QueueFree();
         _vorwaermInnen = null;
     }

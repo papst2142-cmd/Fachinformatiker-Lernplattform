@@ -163,7 +163,7 @@ public partial class Haupt
         var mitte = box.GetCenter();
         if (saetze)
         {
-            // GU-19 Punkt 2: Tafel-Zeichenarten und Innenraum-Materialien mit uebersetzen (Haupt.VorwaermExtra.cs)
+            // GU-19 Punkt 2: Innenraum-Materialien mit uebersetzen (Haupt.VorwaermExtra.cs)
             VorwaermExtraZeigen(mitte);
         }
         var hoehe = Math.Max(box.Size.X, box.Size.Z) * 1.5f + 1f;
