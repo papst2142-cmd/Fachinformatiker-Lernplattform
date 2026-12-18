@@ -25,7 +25,7 @@ public partial class Ansicht : IEntwurfBild
     private EntwurfDreiAblauf? _entwurfDrei;
     private List<StadtbauFund> _entwurfFunde = [];
     private (Stadtdaten D, StadtSzene? Szene, Kamera? K, int Jahreszeit)? _stadtVorEntwurf;
-    private Task<(Stadtdaten Daten, StadtSzene Szene)>? _entwurfBau;
+    private Task<(Stadtdaten Daten, StadtSzene Szene, StadtFassung Fassung)>? _entwurfBau;
     private int _entwurfStand, _entwurfGebaut = -1;
     private long _entwurfAenderung;
     private bool _entwurfNacht;
@@ -233,17 +233,34 @@ public partial class Ansicht : IEntwurfBild
         var daten = _projekt?.Daten ?? _vorrat.Aktiv;
         var stand = _entwurfStand;
         _entwurfStatus.Text = Texte.Ansicht3DBaut;
+        var ohneVorrat = EntwurfOhneVorrat;
         _entwurfBau = Task.Run(() =>
         {
             StadtSzene? szene = null;
             var fassung = EntwurfAnsicht3D.Stadt(kopie, ebene, daten);
-            var d = StadtRechnen.Rechnen(Quelle.Lesen, z => { if (z.StartsWith("Stadt gerechnet", StringComparison.Ordinal)) { GD.Print("ENTWURF " + z); } }, true, true, null, Lernplattform.Core.Spiel.Jahreszeit.Sommer, fassung, s => szene = s, grafikDazu: GrafikDazu(fassung));
-            return (d, szene ?? throw new InvalidOperationException("keine Szene"));
+            Stadtdaten d;
+            // P12-1020 B4: mit eigenem Vorrat der Entwurfs-Stadt (Grafik, Festzeiten, Geschaefte nur einmal lesen, unveraenderte Orte
+            // und Stadtteile aus dem letzten Bau); das Ergebnis ist dasselbe wie frisch gerechnet (Entwurfprobe: Bytes und Bild)
+            lock (_entwurfTeilbau)
+            {
+                _entwurfTeilbau.Pruefen = _entwurfTeilbauErstes;
+                d = StadtRechnen.Rechnen(Quelle.Lesen, z => { if (z.StartsWith("Stadt gerechnet", StringComparison.Ordinal)) { GD.Print("ENTWURF " + z); } }, true, true, null, Lernplattform.Core.Spiel.Jahreszeit.Sommer, fassung, s => szene = s, grafikDazu: GrafikDazu(fassung),
+                    teilbau: ohneVorrat ? null : _entwurfTeilbau);
+                _entwurfTeilbauErstes = false;
+            }
+            return (d, szene ?? throw new InvalidOperationException("keine Szene"), fassung);
         });
         _entwurfBauStand = stand;
     }
 
     private int _entwurfBauStand;
+
+    /// <summary>P12-1020 B4: Vorrat der Entwurfs-Stadt fuer die ganze Sitzung (eigener, nie der Vorrat der Projekt-Stadt).</summary>
+    private readonly StadtRechnen.Teilbau _entwurfTeilbau = new();
+    private bool _entwurfTeilbauErstes = true;
+
+    /// <summary>Gegenprobe und Messung „vorher“: <c>--entwurf-ohne-vorrat</c> rechnet die Vorschau jedes Mal frisch (wie bis S 0.82.0).</summary>
+    private static bool EntwurfOhneVorrat => AlleArgs().Contains("--entwurf-ohne-vorrat");
 
     /// <summary>Je Bild: ist die Vorschau fertig, sie in diesem Bild aufbauen (die Kamera bleibt; beim ersten Mal ganz zeigen).</summary>
     private void EntwurfPruefen()
@@ -265,8 +282,9 @@ public partial class Ansicht : IEntwurfBild
             _entwurfGebaut = _entwurfBauStand;
             return;
         }
-        var (d, szene) = t.Result;
+        var (d, szene, gerechnet) = t.Result;
         var erstes = _k is null;
+        EntwurfBytesPruefen(d, gerechnet);
         var aufbauUhr = Stopwatch.StartNew();
         StadtAbbauen();
         _szene = szene;

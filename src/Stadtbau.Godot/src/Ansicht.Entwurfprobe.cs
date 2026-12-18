@@ -2,6 +2,7 @@ using System.Globalization;
 using Godot;
 using Lernplattform.Core.Spiel.Probe;
 using Lernplattform.Core.Stadtbau;
+using Lernplattform.GodotSpiel;
 using Stadtbau.Core;
 
 namespace Stadtbau.GodotWerkzeug;
@@ -31,7 +32,7 @@ public partial class Ansicht
     private static double EntwurfprobeTakt(double delta) => EntwurfprobeOrdner is null ? delta : 1.0 / 60;
 
     /// <summary>Vorschau fertig gebaut und kein Bau mehr offen?</summary>
-    private bool EntwurfRuhig => _entwurf is not null && _entwurfBau is null && _entwurfGebaut == _entwurfStand && _k is not null;
+    private bool EntwurfRuhig => _entwurf is not null && _entwurfBau is null && _entwurfGebaut == _entwurfStand && _k is not null && _entwurfBytes.Count == 0;
 
     private bool Gewartet(int bilder) => ++_epWarte >= bilder;
 
@@ -42,6 +43,7 @@ public partial class Ansicht
             return;
         }
         _zeit = 0;
+        EntwurfBytesAbholen();
         if (_ep < 0)
         {
             Directory.CreateDirectory(ordner);
@@ -135,7 +137,7 @@ public partial class Ansicht
                 }
                 if (!AlleArgs().Contains("--entwurfprobe-leisten"))
                 {
-                    GetTree().Quit(0);
+                    EntwurfprobeEnde();
                     return;
                 }
                 // Weisung P12-1010 N1: eine Wand neben die Tuer, damit das Gebaeude aus zwei Teilen besteht (sonst ist der Umriss des
@@ -149,10 +151,12 @@ public partial class Ansicht
                     return;
                 }
                 _entwurf.TeilSetzen(null);
-                _ep = 22;
+                // P12-1020 (selbst gefunden): eigene Nummer 30; vorher 22 wie der letzte Schritt der Farbprobe, darum lief
+                // --entwurfprobe-farbe nach e6 in die Leisten-Bilder und e7 (frisch geoeffnet) wurde nie verglichen
+                _ep = 30;
                 _epWarte = 0;
                 return;
-            case 22 when EntwurfRuhig && Gewartet(120):
+            case 30 when EntwurfRuhig && Gewartet(120):
             {
                 // Weisung P12-1010 N3: Schatten einer Tuer schraeg links vor der Tuer (Maus schwebt): geht nicht (rot) und liegt ganz
                 // frei; Gegenprobe --entwurfprobe-schatten-alt: das bisherige Feld rechts (zur Haelfte unter der rechten Leiste, rot)
@@ -213,7 +217,7 @@ public partial class Ansicht
             case 22 when EntwurfRuhig && Gewartet(180):
                 Speichern(ordner, "e7_farbe_frisch.png");
                 GD.Print("ENTWURFPROBE OK Farbe");
-                GetTree().Quit(0);
+                EntwurfprobeEnde();
                 return;
             case 6 when Gewartet(60):
                 Speichern(ordner, "e3_schatten.png");
@@ -252,9 +256,70 @@ public partial class Ansicht
                     return;
                 }
                 GD.Print("ENTWURFPROBE Bilder mit Leisten fertig");
-                GetTree().Quit(0);
+                EntwurfprobeEnde();
                 return;
         }
+    }
+
+    // ---- P12-1020 B4: Bytes der Vorschau gegen eine frische Rechnung ------------------------------------
+
+    private readonly List<Task<string>> _entwurfBytes = [];
+    private StadtFassung? _entwurfVorige;
+    private int _entwurfBytesGleich, _entwurfBytesUngleich;
+
+    /// <summary>Gegenprobe <c>--entwurfprobe-bytes-gegenprobe</c>: vergleicht mit der frischen Rechnung des VORIGEN Stands (so saehe
+    /// ein Vorrat aus, der die Aenderung verpasst): muss ungleich sein, sonst sieht der Vergleich nichts.</summary>
+    private static bool EntwurfBytesGegenprobe => AlleArgs().Contains("--entwurfprobe-bytes-gegenprobe");
+
+    /// <summary>In der Entwurfprobe nach jedem Bau der Vorschau: dieselbe Entwurfs-Stadt frisch ohne Vorrat rechnen (eigene Rechnung,
+    /// nie derselbe Vorrat) und Netze, Saetze, Licht, Stadtteile und Laufraster vergleichen (Zeile <c>ENTWURF BYTES</c>).</summary>
+    private void EntwurfBytesPruefen(Stadtdaten d, StadtFassung fassung)
+    {
+        var vorige = _entwurfVorige;
+        _entwurfVorige = fassung;
+        if (EntwurfprobeOrdner is null || (EntwurfBytesGegenprobe ? vorige : fassung) is not { } gegen)
+        {
+            return;
+        }
+        _entwurfBytes.Add(Task.Run(() =>
+        {
+            var frisch = StadtRechnen.Rechnen(Quelle.Lesen, _ => { }, true, true, null, Lernplattform.Core.Spiel.Jahreszeit.Sommer, gegen, _ => { }, grafikDazu: GrafikDazu(gegen));
+            return Unterschied(d, frisch);
+        }));
+    }
+
+    private void EntwurfBytesAbholen()
+    {
+        // in der Reihenfolge der Bauten (jeder Bau bekommt seinen Vergleich, auch wenn der vorige noch rechnet)
+        while (_entwurfBytes.Count > 0 && _entwurfBytes[0].IsCompleted)
+        {
+            var t = _entwurfBytes[0];
+            _entwurfBytes.RemoveAt(0);
+            EntwurfBytesZeile(t);
+        }
+    }
+
+    private void EntwurfBytesZeile(Task<string> t)
+    {
+        var u = t.IsFaulted ? "Fehler " + t.Exception?.GetBaseException().Message : t.Result;
+        if (u.Length == 0)
+        {
+            _entwurfBytesGleich++;
+        }
+        else
+        {
+            _entwurfBytesUngleich++;
+        }
+        GD.Print("ENTWURF BYTES " + (u.Length == 0 ? "gleich" : "UNGLEICH: " + u) + (EntwurfBytesGegenprobe ? " (Gegenprobe gegen den vorigen Stand)" : ""));
+    }
+
+    /// <summary>Ende der Entwurfprobe: Zusammenfassung der Bytes; ungleich = rot (Gegenprobe: alle gleich = rot).</summary>
+    private void EntwurfprobeEnde()
+    {
+        var rot = EntwurfBytesGegenprobe ? _entwurfBytesUngleich == 0 : _entwurfBytesUngleich > 0 || _entwurfBytesGleich == 0;
+        GD.Print(string.Create(CultureInfo.InvariantCulture,
+            $"ENTWURF BYTES ERGEBNIS {_entwurfBytesGleich + _entwurfBytesUngleich} Vergleiche, gleich {_entwurfBytesGleich}, ungleich {_entwurfBytesUngleich}{(EntwurfOhneVorrat ? " (ohne Vorrat)" : "")}{(rot ? " ROT" : "")}"));
+        GetTree().Quit(rot ? 1 : 0);
     }
 
     private void Weiter()
