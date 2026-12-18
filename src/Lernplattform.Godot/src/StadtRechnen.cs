@@ -500,6 +500,17 @@ public sealed class Nachladen
     /// <see cref="Stadtdaten.Netze"/>), Zaehlung fuer die Pruefzeilen, Dauer.</summary>
     public sealed record Teil(int Kachel, List<(int Nr, float[] Ecken, int[] Indizes)> Netze, Schere.Zaehlung Zaehlung, double Ms);
 
+    /// <summary>GU-15 Schritt 5: Stadtteile aus dem Zwischenspeicher lesen statt schneiden (zweiter Start).</summary>
+    public static Nachladen AusSpeicher(Stadtdaten d, Func<int, List<(int Nr, float[] Ecken, int[] Indizes)>?> lesen)
+    {
+        var n = new Nachladen { D = d, Schere = true, Leser = lesen };
+        n.Vorbereitet();
+        return n;
+    }
+
+    /// <summary>Gesetzt: die Stadtteile kommen aus dem Zwischenspeicher (keine Pruefzeilen, kein Schreiben).</summary>
+    public Func<int, List<(int Nr, float[] Ecken, int[] Indizes)>?>? Leser { get; private init; }
+
     internal StadtSzene Szene = null!;
     internal Stadtdaten D = null!;
     internal bool Schere, Stellen, GleisDa;
@@ -566,6 +577,11 @@ public sealed class Nachladen
     public Teil Schneiden(int kachel)
     {
         var uhr = System.Diagnostics.Stopwatch.StartNew();
+        if (Leser is not null)
+        {
+            var gelesen = Leser(kachel) ?? throw new InvalidDataException("Stadtteil " + kachel + " im Zwischenspeicher fehlt oder ist kaputt");
+            return new Teil(kachel, gelesen, new Schere.Zaehlung(), uhr.Elapsed.TotalMilliseconds);
+        }
         if (!Schere || _eigene[kachel].Length == 0)
         {
             return new Teil(kachel, [], new Schere.Zaehlung(), 0);

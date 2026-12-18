@@ -141,7 +141,9 @@ public partial class Haupt : StadtBild
         // Phase 2 (GP-59 Antwort 3a): aus der App gestartet die fertige Stadt im Austausch-Ordner des Datenordners zwischenspeichern
         // und beim naechsten Start nur lesen (StadtSpeicher; Gegenprobe --ohne-speicher rechnet immer neu)
         // L12 / GU-24: die Testkarte mit eigenem Schluessel (Pruefsumme der Datei), damit ihr zweiter Start wie bei Stadt 1 nur liest
-        var speicher = AustauschOrdner() is { } ordner && !args.Contains("--ohne-speicher") ? ordner : null;
+        // GU-24: die Testkarten-Probe gibt ihren Ordner mit --stadt-speicher (ohne den Ablauf der App)
+        var sp = Array.IndexOf(args, "--stadt-speicher");
+        var speicher = (AustauschOrdner() ?? (sp >= 0 && sp + 1 < args.Length ? args[sp + 1] : null)) is { } ordner && !args.Contains("--ohne-speicher") ? ordner : null;
         // P2-A: Fest und Jahreszeit stehen im Schluessel (ein anderer Wert rechnet die Stadt neu)
         // A 1.58.3: die Rueckschritt-Bilderprobe waehlt beide (--fest, --jahreszeit). Umstieg Godot (GU-02, L1, Sammelliste 595):
         // das Spiel nimmt beide vom Datum wie die App (vorher immer Weihnachten im Winter), der Messlauf bleibt Weihnachten im Winter;
@@ -174,8 +176,14 @@ public partial class Haupt : StadtBild
         {
             var uhr = Stopwatch.StartNew();
             // GU-15 Schritt 2: die Teilbau-Probe (--stadtteile-pruefen, Start-Test Runde 1) rechnet immer
-            if (speicher is not null && !Arg("--stadtteile-pruefen") && (OrteZuletzt(speicher, zuletzt) ?? StadtSpeicher.Lesen(speicher, schluessel)) is { } fertig)
+            // GU-15 Schritt 5: die Stadt des Spiels liegt je Stadtteil im Speicher (Grundlage + nahe Stadtteile jetzt, Rest im Hintergrund)
+            Stadtdaten? jeTeil = null;
+            if (speicher is not null && !Arg("--stadtteile-pruefen") && (OrteZuletzt(speicher, zuletzt) ?? (jeTeil = StadtSpeicher.GrundlageLesen(speicher, schluessel)) ?? StadtSpeicher.Lesen(speicher, schluessel)) is { } fertig)
             {
+                if (jeTeil is not null && ReferenceEquals(jeTeil, fertig))
+                {
+                    NachladenAusSpeicher(fertig, speicher, schluessel);
+                }
                 _ausSpeicherMs = uhr.Elapsed.TotalMilliseconds;
                 GD.Print(string.Create(CultureInfo.InvariantCulture, $"Stadt aus dem Zwischenspeicher: {fertig.Titel}; gelesen in {_ausSpeicherMs:0} ms (erstes Rechnen {fertig.GesamtMs} ms), Schluessel {schluessel}"));
                 if (fertig.Abgesenkt.Length > 0)

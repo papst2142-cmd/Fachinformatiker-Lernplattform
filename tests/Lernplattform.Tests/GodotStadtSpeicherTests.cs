@@ -111,7 +111,7 @@ public sealed class GodotStadtSpeicherTests
     {
         string[] gespeichert = ["Format", "Kacheln", "SatzGruen", "Nah", "NahWeg", "Titel", "Breite", "Tiefe", "Meter", "Netze", "Saetze", "Lampen",
             "LichtRg", "LichtBreite", "LichtHoehe", "LichtX", "LichtZ", "LichtZelle", "Schritt", "Spalten", "Zeilen", "Frei", "Boden", "StartX",
-            "StartZ", "Tageslicht", "LadenMs", "BauenMs", "GesamtMs", "SchereMs", "Abgesenkt", "Tuerwege", "Tuerplatten", "WegeStoss", "Modelle", "Bodenflicken", "Parks"];
+            "StartZ", "Tageslicht", "LadenMs", "BauenMs", "GesamtMs", "SchereMs", "Abgesenkt", "Tuerwege", "Tuerplatten", "WegeStoss", "Modelle", "Bodenflicken", "Parks", "Teilbau"];
         var felder = typeof(Stadtdaten).GetFields(BindingFlags.Public | BindingFlags.Instance).Select(f => f.Name).Order(StringComparer.Ordinal);
         Assert.Equal(gespeichert.Order(StringComparer.Ordinal), felder);
         Assert.DoesNotContain(typeof(Stadtdaten).GetProperties(BindingFlags.Public | BindingFlags.Instance), p => p.CanWrite);

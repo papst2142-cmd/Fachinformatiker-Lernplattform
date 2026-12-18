@@ -29,6 +29,17 @@ public partial class Haupt
     private int _nachZahl;
     private bool _pruefsummenOffen;
 
+    /// <summary>GU-15 Schritt 5 (zweiter Start): Grundlage gelesen; die Stadtteile im Ring Vor um den Start jetzt aus ihren Dateien,
+    /// den Rest im Hintergrund (gleiche Reihenfolge wie beim Schneiden).</summary>
+    private void NachladenAusSpeicher(Stadtdaten d, string speicher, string schluessel)
+    {
+        var arbeit = Nachladen.AusSpeicher(d, k => StadtSpeicher.TeilLesen(speicher, schluessel, k));
+        _nachAusSpeicher = true;
+        NachladenBeginnen(d, arbeit, null, schluessel, [], alles: false);
+    }
+
+    private bool _nachAusSpeicher;
+
     /// <summary>Im Rechen-Strang (Laden): Stadtteile um den Start schneiden, den Rest dem Hintergrund geben (mit <paramref name="alles"/> alles vorab).</summary>
     private void NachladenBeginnen(Stadtdaten d, Nachladen arbeit, string? speicher, string schluessel, string[] behalten, bool alles)
     {
@@ -48,9 +59,12 @@ public partial class Haupt
             _nachGenommen[t.Kachel] = true;
             Merken(t.Ms);
         }
-        d.SchereMs += uhr.ElapsedMilliseconds;
+        if (!_nachAusSpeicher)
+        {
+            d.SchereMs += uhr.ElapsedMilliseconds;
+        }
         GD.Print(string.Create(CultureInfo.InvariantCulture,
-            $"NACHLADEN vor dem Start: {vorab.Length} von {arbeit.Anzahl} Stadtteilen in {uhr.ElapsedMilliseconds} ms (Ring {Ladeplan.Vor} um den Start){(alles ? ", alle vorab" : "")}"));
+            $"NACHLADEN vor dem Start: {vorab.Length} von {arbeit.Anzahl} Stadtteilen in {uhr.ElapsedMilliseconds} ms (Ring {Ladeplan.Vor} um den Start){(alles ? ", alle vorab" : "")}{(_nachAusSpeicher ? ", aus dem Zwischenspeicher" : "")}"));
         _nachArbeit = arbeit;
         _nachOrtX = d.StartX;
         _nachOrtZ = d.StartZ;
@@ -115,6 +129,11 @@ public partial class Haupt
         catch (Exception f)
         {
             GD.PrintErr("STADT_FEHLER Nachladen: " + f);
+            // kaputter Zwischenspeicher: beim naechsten Start neu rechnen
+            if (_nachAusSpeicher && _stadtEingaben is { } e && e.Speicher is { } sp)
+            {
+                try { File.Delete(StadtSpeicher.Datei(sp, e.Grund)); } catch (IOException) { }
+            }
             Fehler.Melden("Stadt nachladen: " + f);
             _nachHintergrund?.TrySetException(f);
         }
@@ -157,6 +176,12 @@ public partial class Haupt
     {
         try
         {
+            if (_nachAusSpeicher)
+            {
+                // zweiter Start: Pruefzeilen stehen in der Grundlage, nichts zu schreiben
+                _nachHintergrund?.TrySetResult();
+                return;
+            }
             Action? pruefzeilen = null;
             arbeit.Abschliessen(GD.Print, a => pruefzeilen = a);
             if (Arg("--stadtteile-pruefen"))
@@ -189,7 +214,7 @@ public partial class Haupt
             {
                 try
                 {
-                    StadtSpeicher.Schreiben(speicher, schluessel, d, behalten);
+                    StadtSpeicher.SchreibenJeStadtteil(speicher, schluessel, d, behalten);
                     GD.Print("Stadt im Zwischenspeicher abgelegt: " + StadtSpeicher.Datei(speicher, schluessel));
                 }
                 catch (Exception f) when (f is IOException or UnauthorizedAccessException)
