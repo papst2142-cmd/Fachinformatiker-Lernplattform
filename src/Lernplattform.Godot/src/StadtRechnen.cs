@@ -279,7 +279,11 @@ public static class StadtRechnen
     {
         var m2 = StadtSzene.Meter * StadtSzene.Meter;
         return string.Create(CultureInfo.InvariantCulture,
-            $"Stadtteile {z.Flicken.Select(f => f.Nr).Distinct().Count()}, Loch {z.LochFlaeche / m2:0.00} m2, Flicken {z.FlickenFlaeche / m2:0.00} m2");
+            $"Stadtteile {z.Flicken.Select(f => f.Nr).Distinct().Count()}, Loch {z.LochFlaeche / m2:0.00} m2, Flicken {z.FlickenFlaeche / m2:0.00} m2")
+            // P12-1015 (Boden je Stadtteil): Stuecke, Ecken auf den Naehten, offene (T-Stoss, soll 0), Flaeche der obersten Platte als
+            // Summe der Stuecke und als ein Stueck geschnitten (soll gleich auf 0,01 m2)
+            + string.Create(CultureInfo.InvariantCulture,
+                $"; Boden je Stadtteil: Stuecke {z.BodenStuecke}, Naht-Ecken {z.NahtEcken}, offen {z.NahtOffen}, Flaeche Stuecke {z.BodenStueckFlaeche / m2:0.00} m2, ganz {z.BodenGanzFlaeche / m2:0.00} m2");
     }
 
     /// <summary>A 1.57.1 (Sammelliste 561): Pruefzeile "Modelle": Dreiecke von Modellen im Hoehenband der Schichten und davon
