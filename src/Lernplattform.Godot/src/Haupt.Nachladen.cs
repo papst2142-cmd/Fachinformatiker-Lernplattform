@@ -92,14 +92,53 @@ public partial class Haupt
         var straenge = _nachLangsam ? 1 : Math.Max(1, System.Environment.ProcessorCount - 2);
         for (var s = 0; s < straenge; s++)
         {
-            var strang = new System.Threading.Thread(() => HintergrundStrang(d, arbeit)) { IsBackground = true, Name = "Nachladen", Priority = System.Threading.ThreadPriority.BelowNormal };
-            strang.Start();
+            NiedrigStarten("Nachladen", () => HintergrundStrang(d, arbeit));
         }
     }
 
     /// <summary>Je Stadtteil: Schneiden bzw. Lesen aus dem Zwischenspeicher (ms), fuer den Messpunkt "Kachel bauen".</summary>
     private double[] _nachTeilMs = [];
     private bool _nachLangsam;
+
+    // A 1.66.0 (GU-25, Testkarte kalt Mitte 101,6/102,3 ms in den Laeufen 94/97): die Pruefzeilen rechnen im Hintergrund lange
+    // (Testkarte lokal 95 s, davon Wege-Stoss 80 s) und liefen auf einem Strang mit gewoehnlichem Vorrang. Unter Linux und Android
+    // wirkt ThreadPriority in .NET nicht; jeder Strang hier bekommt darum selbst den geringsten Vorrang des Systems (nice 19), so
+    // dass Bild- und Zeichen-Straenge zuerst rechnen. Lokal gemessen (Testkarte kalt, Bild Mitte): mit Pruefzeilen 61-64 ms,
+    // ohne Pruefzeilen 53 ms. Gegenprobe --hintergrund-normal (wie vorher). Nie fuer Straenge des Thread-Pools (bliebe haengen).
+    private static int _niedrigZahl;
+    private static bool HintergrundNormal => Arg("--hintergrund-normal");
+
+    [System.Runtime.InteropServices.DllImport("libc", EntryPoint = "setpriority", SetLastError = true)]
+    private static extern int SetPriority(int welche, int wer, int vorrang);
+
+    [System.Runtime.InteropServices.DllImport("libc", EntryPoint = "gettid")]
+    private static extern int GetTid();
+
+    /// <summary>Eigener Hintergrund-Strang mit geringstem Vorrang (Linux/Android nice 19, sonst ThreadPriority.Lowest).</summary>
+    private static void NiedrigStarten(string name, Action arbeit)
+    {
+        var strang = new System.Threading.Thread(() =>
+        {
+            if (!HintergrundNormal && (OperatingSystem.IsLinux() || OperatingSystem.IsAndroid()))
+            {
+                try
+                {
+                    // PRIO_PROCESS (0) mit der Kennung des Strangs setzt unter Linux nur diesen Strang
+                    if (SetPriority(0, GetTid(), 19) == 0)
+                    {
+                        Interlocked.Increment(ref _niedrigZahl);
+                    }
+                }
+                catch (Exception f) when (f is DllNotFoundException or EntryPointNotFoundException)
+                {
+                    GD.Print("NACHLADEN Vorrang nicht gesenkt: " + f.GetType().Name);
+                }
+            }
+            arbeit();
+        })
+        { IsBackground = true, Name = name, Priority = HintergrundNormal ? System.Threading.ThreadPriority.BelowNormal : System.Threading.ThreadPriority.Lowest };
+        strang.Start();
+    }
 
     private void Merken(double ms)
     {
@@ -192,7 +231,7 @@ public partial class Haupt
             _teilDa = null;
             PruefsummenSchreiben(_d);
             var d = _d;
-            Task.Run(() => Abschliessen(d, arbeit));
+            NiedrigStarten("Pruefzeilen", () => Abschliessen(d, arbeit));
         }
     }
 
@@ -218,12 +257,12 @@ public partial class Haupt
             _pruefzeilenAktiv = pruefzeilen is not null;
             pruefzeilen?.Invoke();
             _pruefzeilenAktiv = false;
-            GD.Print(string.Create(CultureInfo.InvariantCulture, $"Pruefzeilen im Hintergrund fertig in {u.ElapsedMilliseconds} ms"));
+            GD.Print(string.Create(CultureInfo.InvariantCulture, $"Pruefzeilen im Hintergrund fertig in {u.ElapsedMilliseconds} ms, Straenge mit geringstem Vorrang {Volatile.Read(ref _niedrigZahl)}"));
             // GU-23 (F2 = a, Beleg): mit --pruefzeilen-dauernd rechnen die Pruefzeilen danach immer wieder, bis die Runde endet, damit
             // sie sicher waehrend des Gehens laufen (Runde "pruefzeilen" im Start-Test: Gehen-Grenzen muessen trotzdem halten)
             if (pruefzeilen is not null && Arg("--pruefzeilen-dauernd"))
             {
-                _ = Task.Run(() =>
+                NiedrigStarten("Pruefzeilen dauernd", () =>
                 {
                     while (!Volatile.Read(ref _smFertig))
                     {
