@@ -3,6 +3,7 @@ using Godot;
 using Lernplattform.Core.Design;
 using Lernplattform.Core.Spiel;
 using Lernplattform.Core.Spiel.Probe;
+using Lernplattform.Core.Texte;
 using Lernplattform.GodotTeil;
 using Bau = Lernplattform.GodotTeil.TafelModell.Bau;
 
@@ -313,9 +314,11 @@ public partial class Haupt
         }
         HudHandyLegen();
         var an = !TafelOffen;
-        if (_hudWurzel.Visible != an)
+        // Luecke L4 Teil 2: im Bearbeiten-Modus „Knöpfe anordnen“ ist das HUD weg, gelegt wird weiter (Bereich fuer den Modus)
+        var zeigen = an && _anordnen is null;
+        if (_hudWurzel.Visible != zeigen)
         {
-            _hudWurzel.Visible = an;
+            _hudWurzel.Visible = zeigen;
         }
         if (!an)
         {
@@ -357,6 +360,8 @@ public partial class Haupt
             HudLegen(spiel);
         }
         HudSticksTakt();
+        // Luecke L4 Teil 2: Bearbeiten-Modus „Knöpfe anordnen“ (Haupt.Anordnen.cs) mit dem Bereich aus dem letzten Legen
+        AnordnenTakt();
         // Umstieg Godot (GU-02, L8): Stadtteil-Schild unter Kopfzeile und Hinweis (oberer freier Rand aus dem letzten Legen)
         StadtteilSchildTakt(dt, spiel, KameraFreiBildpunkte.Oben);
         // Umstieg Godot (GU-02, L9): Umbau-Hinweis ueber dem Kartonstapel in der eigenen Wohnung
@@ -439,8 +444,16 @@ public partial class Haupt
             var ng = _hudName!.GetCombinedMinimumSize();
             nameGroesse = (ng.X / m, ng.Y / m);
         }
-        // Luecke L4: eigene Anordnung der Knoepfe aus den Optionen (null = Standard), dieselbe fuer Handlung, Haltungen und Sticks
-        _hudEigene = hud.Eigene(new Sticks.Bereich(breite, hoehe, kopfUnten, 0), HudSicher(m));
+        // Luecke L4: eigene Anordnung der Knoepfe aus den Optionen (null = Standard), dieselbe fuer Handlung, Haltungen und Sticks.
+        // L4 Teil 2: die untere Tafel beim Einrichten zaehlt wie Frei.Unten und LeisteX der App (GrundBereich) mit: eine eigene
+        // Anordnung, die auf der Leiste laege, gilt dann nicht (Standard und einmal der Hinweis „passt hier nicht“)
+        var einrichtenOben = HudEinrichtenLegen(spiel, bild, modus);
+        _hudGrund = einrichtenOben is { } eo && _hudUnten is { } leiste
+            ? new Sticks.Bereich(breite, hoehe, kopfUnten, (bild.Y - eo) / m, leiste.Position.X / m, (leiste.Position.X + leiste.Size.X) / m)
+            : new Sticks.Bereich(breite, hoehe, kopfUnten, 0);
+        _hudSicherRand = HudSicher(m);
+        _hudEigene = hud.Eigene(_hudGrund, _hudSicherRand);
+        HudPasstNichtTakt(hud.PasstNicht, bild);
         var lage = hud.Lage(breite, hoehe, kopfUnten, nameGroesse, _hudEigene);
         _hudHandlung!.Visible = knoepfeAn && hud.Daumen && haupt is not null && lage.Handlung is not null;
         if (_hudHandlung.Visible && haupt is { } h && lage.Handlung is { } lh)
@@ -468,9 +481,9 @@ public partial class Haupt
             }
             HudRundLegen(_hudIch, li, m);
         }
-        // untere Tafel beim Einrichten vor den Sticks legen: ihr Platz zaehlt wie Frei.Unten der App nicht zum Bereich der Sticks
-        var einrichtenOben = HudEinrichtenLegen(spiel, bild, modus);
-        HudHaltungenLegen(spiel, breite, hoehe, kopfUnten, einrichtenOben is { } eo ? (bild.Y - eo) / m : 0, m, knoepfeAn);
+        // untere Tafel beim Einrichten (oben vor der eigenen Anordnung gelegt): ihr Platz zaehlt wie Frei.Unten der App nicht zum
+        // Bereich der Sticks
+        HudHaltungenLegen(spiel, breite, hoehe, m, knoepfeAn);
         var zahl = hud.OffenZahl(spiel);
         _hudHandy!.Visible = knoepfeAn && lage.Telefon is not null;
         if (_hudHandy.Visible && lage.Telefon is { } lt)
@@ -540,9 +553,11 @@ public partial class Haupt
         }
     }
 
-    private static void HudRundLegen(HudRund knopf, SpielHud.Rund r, float m)
+    private void HudRundLegen(HudRund knopf, SpielHud.Rund r, float m)
     {
         var d = (float)r.D * m;
+        // L4 Teil 2: mit eigener Anordnung bleibt die Trefferflaeche mindestens 40 Punkte (wie Treffer der App, Frage 1a A 1.9.0)
+        knopf.Treffer = _hudEigene is not null && _hud is { Daumen: true } ? (float)KnopfAnordnung.Treffer(r.D) * m : 0f;
         knopf.Position = new Vector2(((float)r.X * m) - (d / 2), ((float)r.Y * m) - (d / 2));
         knopf.Size = new Vector2(d, d);
         if (knopf.Massstab != m)
@@ -718,6 +733,60 @@ public partial class Haupt
         }
     }
 
+    /// <summary>L4 Teil 2: freier Bereich dieses Bilds in Punkten wie GrundBereich der App (Kopfzeile, untere Tafel beim Einrichten).</summary>
+    private Sticks.Bereich _hudGrund;
+
+    /// <summary>L4 Teil 2: sicherer Rand dieses Bilds (fuer den Bearbeiten-Modus).</summary>
+    private (double L, double O, double R, double U) _hudSicherRand;
+
+    private PanelContainer? _hudPasstNicht;
+    private bool _hudPasstNichtGezeigt;
+    private double _hudPasstNichtBis;
+
+    /// <summary>
+    /// L4 Teil 2: passt die gemerkte Anordnung hier nicht (es gilt der Standard), steht einmal je Runde 4 Sekunden lang mittig der
+    /// Hinweis „Deine Knöpfe passen hier nicht hin …“ (wie PasstNichtZeigen der App; dunkle Pille, weisser Text, nicht antippbar).
+    /// </summary>
+    private void HudPasstNichtTakt(bool passtNicht, Vector2 bild)
+    {
+        var jetzt = HudJetzt.TotalSeconds;
+        // erst, wenn das Spiel zu sehen ist (nicht hinter dem Startbild, sonst liefen die 4 Sekunden ungesehen ab)
+        if (passtNicht && !_hudPasstNichtGezeigt && _ladeFertig && _startbild is null)
+        {
+            _hudPasstNichtGezeigt = true;
+            _hudPasstNichtBis = jetzt + 4;
+            if (_hudPasstNicht is null)
+            {
+                var text = HudLabel(SpielProbeTexte.AnordnenPasstNicht, "Klein");
+                text.AddThemeColorOverride("font_color", Colors.White);
+                text.HorizontalAlignment = HorizontalAlignment.Center;
+                text.AutowrapMode = TextServer.AutowrapMode.WordSmart;
+                _hudPasstNicht = HudKarte(text, 14, 6, 16, rand: false);
+                ((StyleBoxFlat)_hudPasstNicht.GetThemeStylebox("panel")).BgColor = new Color(20 / 255f, 28 / 255f, 36 / 255f, 200 / 255f);
+                _hudPasstNicht.MouseFilter = Control.MouseFilterEnum.Ignore;
+                _hudWurzel!.AddChild(_hudPasstNicht);
+            }
+        }
+        var sichtbar = _hudPasstNicht is not null && jetzt < _hudPasstNichtBis;
+        if (_hudPasstNicht is not { } p)
+        {
+            return;
+        }
+        p.Visible = sichtbar;
+        if (sichtbar)
+        {
+            var breite = Math.Min(HudP(560), bild.X - HudP(32));
+            ((Label)p.GetChild(0)).CustomMinimumSize = new Vector2(breite - HudP(28), 0);
+            p.Size = Vector2.Zero;
+            var g = p.GetCombinedMinimumSize();
+            p.Size = g;
+            p.Position = (bild - g) / 2;
+        }
+    }
+
+    /// <summary>Start-Test und Bilder: der Hinweis „passt hier nicht“ wurde in dieser Runde gezeigt.</summary>
+    internal bool HudPasstNichtGezeigt => _hudPasstNichtGezeigt;
+
     /// <summary>Luecke L4: wirksame eigene Anordnung der Knoepfe in diesem Bild (null = Standard).</summary>
     private Dictionary<KnopfAnordnung.Knopf, KnopfAnordnung.Platz>? _hudEigene;
 
@@ -742,9 +811,10 @@ public partial class Haupt
     }
 
     /// <summary>Haltungs-Knoepfe, Tastenschilder und Sticks legen (wie DaumenSetzen und SticksZeichnen der App).</summary>
-    private void HudHaltungenLegen(StadtSpiel spiel, double breite, double hoehe, double oben, double unten, float m, bool knoepfeAn)
+    private void HudHaltungenLegen(StadtSpiel spiel, double breite, double hoehe, float m, bool knoepfeAn)
     {
         var hud = _hud!;
+        var oben = _hudGrund.Oben;
         HudHaltungTakt(spiel);
         var bilder = knoepfeAn ? hud.Haltungen(spiel, breite, hoehe, oben, _hudEigene) : [];
         foreach (var (art, rund) in _hudHaltungen)
@@ -778,7 +848,7 @@ public partial class Haupt
             }
         }
         // Sticks: Bereich an P2-B, feste Sticks in Ruhe oder laufende unter dem Daumen
-        var grund = new Sticks.Bereich(breite, hoehe, oben, unten);
+        var grund = _hudGrund;
         var bereich = hud.StickBereich(grund, bilder.Count > 0, _hudIch is { Visible: true }, _hudHandy is { Visible: true }, _hudEigene);
         KameraStickBereichSetzen(bereich);
         _hudStickBereich = (bereich, m);
@@ -1079,6 +1149,18 @@ public partial class HudRund : Control
     /// <summary>Bildpunkte je Punkt (TafelMassstab) fuer Masse in Punkten wie den Schein.</summary>
     public float Massstab { get; set; } = 1f;
 
+    /// <summary>
+    /// L4 Teil 2: Trefferflaeche (Durchmesser in Bildpunkten) um die Mitte, wenn sie groesser als der Knopf ist (eigene Anordnung:
+    /// mindestens 40 Punkte, <c>KnopfAnordnung.Treffer</c>); 0 = nur der Knopf selbst.
+    /// </summary>
+    public float Treffer { get; set; }
+
+    /// <summary>Liegt der Punkt (im Knopf gemessen) auf dem Knopf oder in seiner Trefferflaeche?</summary>
+    public bool Trifft(Vector2 p) =>
+        new Rect2(Vector2.Zero, Size).HasPoint(p) || (Treffer > 0 && p.DistanceTo(Size / 2) <= Treffer / 2);
+
+    public override bool _HasPoint(Vector2 point) => Trifft(point);
+
     public event Action? Getippt;
 
     public event Action? Gedrueckt;
@@ -1126,7 +1208,7 @@ public partial class HudRund : Control
             {
                 _unten = false;
                 Losgelassen?.Invoke();
-                if (new Rect2(Vector2.Zero, Size).HasPoint(m.Position) && (!WischenDurch || m.GlobalPosition.DistanceTo(_druckBei) < 12))
+                if (Trifft(m.Position) && (!WischenDurch || m.GlobalPosition.DistanceTo(_druckBei) < 12))
                 {
                     Getippt?.Invoke();
                 }

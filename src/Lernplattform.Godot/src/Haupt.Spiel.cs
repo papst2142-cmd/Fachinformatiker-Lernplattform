@@ -75,6 +75,11 @@ public partial class Haupt
     /// <summary>Alle Eingabe-Haken (aus Haupt.cs); true = verbraucht.</summary>
     private bool SpielHakenEingabe(InputEvent e)
     {
+        // Luecke L4 Teil 2: im Bearbeiten-Modus „Knöpfe anordnen“ geht keine Eingabe ins Spiel (Escape = Abbrechen)
+        if (AnordnenEingabe(e))
+        {
+            return true;
+        }
         var verbraucht = false;
         EingabeVorherTafel(e, ref verbraucht);
         if (!verbraucht)

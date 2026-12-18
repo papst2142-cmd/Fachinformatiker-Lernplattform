@@ -440,6 +440,7 @@ public partial class Haupt
             {
                 LernWeg = _lernWeg,
                 UmbauGesehen = _umbau.Gesehen,
+                Knoepfe = _anordnenErgebnis,
             };
             Austausch.Schreiben(Path.Combine(ordner, Austausch.RueckgabeDatei), r.Json());
             Austausch.Schreiben(Path.Combine(ordner, Austausch.EndeDatei), DateTimeOffset.UtcNow.ToUnixTimeMilliseconds().ToString(CultureInfo.InvariantCulture));
@@ -477,6 +478,12 @@ public partial class Haupt
         {
             if (TafelZurueckTaste())
             {
+                return;
+            }
+            // Luecke L4 Teil 2: im Bearbeiten-Modus = „Abbrechen“ (Rueckfrage offen: nur die Rueckfrage zu)
+            if (_anordnen is not null)
+            {
+                AnordnenEingabe(new InputEventKey { Pressed = true, Keycode = Key.Escape });
                 return;
             }
             TonEnde();

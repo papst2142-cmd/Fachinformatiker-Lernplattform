@@ -105,6 +105,12 @@ public sealed record Uebergabe(string Stufe, string Datum, string Geraet, string
     public FensterLage? Fenster { get; init; }
 
     /// <summary>
+    /// Luecke L4 Teil 2 (Umstieg Godot): Optionen &gt; Steuerung &gt; „Knöpfe anordnen“. true = das Spiel oeffnet gleich den
+    /// Bearbeiten-Modus (<see cref="AnordnenSitzung"/>); „Fertig“ und „Abbrechen“ beenden die Runde, die App zeigt wieder die Optionen.
+    /// </summary>
+    public bool Anordnen { get; init; }
+
+    /// <summary>
     /// Phase 2 (Kurzplan GP-44 A4, Meldung GP-45 Teil P2-A): je Fachrichtung (ae, dpa, dv) der Stand des Fachrichtungs-Pakets,
     /// dessen Spielaufgaben (spiel.json) die App geprueft und angenommen hat, mit der Zahl dieser Aufgaben. Der Godot-Teil liest
     /// genau diese Datei aus der Paket-Ablage (gleicher Leser wie die App) und spielt nur, wenn die Zahl stimmt. Leer = keine.
@@ -131,6 +137,10 @@ public sealed record Uebergabe(string Stufe, string Datum, string Geraet, string
         if (Vollbild)
         {
             o["vollbild"] = true;
+        }
+        if (Anordnen)
+        {
+            o["anordnen"] = true;
         }
         if (Fenster is { } f)
         {
@@ -174,6 +184,7 @@ public sealed record Uebergabe(string Stufe, string Datum, string Geraet, string
                 RingB = Farbe(Austausch.Txt(o, "ring_b")),
                 RingGrund = Farbe(Austausch.Txt(o, "ring_grund")),
                 Vollbild = o["vollbild"] is JsonValue v && v.TryGetValue<bool>(out var vb) && vb,
+                Anordnen = o["anordnen"] is JsonValue an && an.TryGetValue<bool>(out var anb) && anb,
                 Fenster = FensterLage.Lesen(Austausch.Txt(o, "fenster")),
                 SpielPakete = SpielPaket.Lesen(o["spiel_pakete"] as JsonObject),
             };
@@ -240,6 +251,12 @@ public sealed record Rueckgabe(string Weg, double LadenMs, double BilderJeS, dou
     /// </summary>
     public string? UmbauGesehen { get; init; }
 
+    /// <summary>
+    /// Luecke L4 Teil 2: Ergebnis von „Knöpfe anordnen“ (<see cref="AnordnenSitzung.Ergebnis"/>); die App setzt es mit
+    /// <see cref="AnordnenSitzung.Anwenden"/> in einstellungen.json. null = nichts zu speichern.
+    /// </summary>
+    public JsonObject? Knoepfe { get; init; }
+
     public string Json()
     {
         var o = new JsonObject
@@ -260,6 +277,10 @@ public sealed record Rueckgabe(string Weg, double LadenMs, double BilderJeS, dou
         {
             o["umbau_gesehen"] = u;
         }
+        if (Knoepfe is { } k)
+        {
+            o["knoepfe"] = k.DeepClone();
+        }
         return Austausch.Text(o);
     }
 
@@ -272,6 +293,7 @@ public sealed record Rueckgabe(string Weg, double LadenMs, double BilderJeS, dou
             {
                 LernWeg = LernWeg.Lesen(o["lernweg"] as JsonObject),
                 UmbauGesehen = Austausch.Txt(o, "umbau_gesehen") is { Length: > 0 } u ? u : null,
+                Knoepfe = o["knoepfe"] is JsonObject k ? (JsonObject)k.DeepClone() : null,
             };
     }
 
