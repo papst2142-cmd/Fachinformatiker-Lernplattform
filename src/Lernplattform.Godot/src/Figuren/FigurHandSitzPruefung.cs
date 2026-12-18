@@ -19,6 +19,15 @@
 // A 1.68.0 Teil 22 (Fund haende5: Zeigefinger gestreckt in der Luft): Fehlerart "Finger steht ab": keine Fingerspitze eines Fingers in
 // der Luft (mehr als SchwebtMm ueber dem Stoff oder ohne Stoff im Umkreis) mehr als SchwebtMm hoeher als die Spitzen beider Nachbarfinger (FigurHandSitz.FingerUeber, jedes gemessene Bild); Gegenprobe Finger ohne Stoff gestreckt
 // (FigurHandSitz.OhneNachbarnFuerPruefung, Stand Teil 21): bei mindestens einer Kleidung rot.
+// A 1.68.0 Teil 23 (Fund Pruefbilder 5 "Daumen 6-28 mm im eigenen Oberteil", Diagnose 34/36 mm Frau Jacke; die Pruefung liess die eigenen
+// Aermel ganz aus und war dafuer blind): nachgemessen laengs des Unterarms endet das Buendchen 17-21 mm VOR dem Handgelenk und die Haut des
+// Daumens liegt fast ganz davor (Frau Jacke 2 von 45 Ecken, hoechstens 0,8 mm unter dem Aermel). Die Messung "naechste Flaeche" zaehlte
+// Punkte vor dem offenen Aermelende und Ecken am Handgelenk (die richtig im Aermel stecken) als tief im Stoff. Nico 18.12.2026 15:01 MEZ:
+// Daumen bleibt so. Fehlerart "Finger im Aermel": jede Ecke eines Finger- oder Daumenglieds ab 02 (sichtbare Finger), die laengs der
+// Unterarm-Achse vor dem Ende des eigenen Aermels liegt und naeher an der Achse als der Aermel dort (innerster Aermel-Ecke im Abschnitt von
+// AbschnittMm), zaehlt mit der Tiefe min(Abstand zur Aermelwand, Abstand zum Aermelende); jedes gemessene Bild, rot ueber TiefeMm
+// (dieselbe Grenze wie "Hand im Stoff"). Gegenprobe je Koerper (erste Kleidung): Hand-Ecken GegenprobeAermelMm laengs des Unterarms in den
+// Aermel geschoben, Abstand zur Achse x GegenprobeRadial: rot.
 using System;
 using System.Collections.Generic;
 using System.Globalization;
@@ -35,8 +44,15 @@ public static class FigurHandSitzPruefung
     /// <summary>Grenze (mm) und Gegenprobe (mm tiefer).</summary>
     public const float TiefeMm = 4f, GegenprobeTieferMm = 25f, SchwebtMm = 8f, GegenprobeOhneM = 0.30f;
 
+    /// <summary>Teil 23: so weit (mm) schiebt die Gegenprobe "Finger im Aermel" die Hand-Ecken laengs des Unterarms Richtung Ellbogen und
+    /// verkleinert ihren Abstand zur Achse auf GegenprobeRadial (die
+    /// Daumenglieder 02 beginnen 18-64 mm hinter dem Handgelenk, das Buendchen endet bis 21 mm davor); Abschnitt (mm) laengs der Achse, in
+    /// dem die Aermel-Ecken den Aermel-Radius an einer Stelle bestimmen.</summary>
+    public const float GegenprobeAermelMm = 120f, AbschnittMm = 5f, GegenprobeRadial = 0.3f;
+
     public readonly record struct Ergebnis(float L, float R, string Wo, float FreiL = float.NaN, float FreiR = float.NaN, float[]? Finger = null,
-        float HaendeMm = float.NaN, float UeberL = float.NaN, float UeberR = float.NaN, string UeberWo = "-");
+        float HaendeMm = float.NaN, float UeberL = float.NaN, float UeberR = float.NaN, string UeberWo = "-",
+        float AermelL = 0f, float AermelR = 0f, string AermelWo = "-", float AermelGegenL = 0f, float AermelGegenR = 0f);
 
     /// <summary>Teil 19: Finger-Abstaende als Text (links Zeige/Mittel/Ring/klein | rechts ...), mm.</summary>
     private static string FingerText(Ergebnis e) => e.Finger is { } f ? string.Join("/", f.Take(4).Select(Zahl)) + " | " + string.Join("/", f.Skip(4).Select(Zahl)) : "-";
@@ -124,6 +140,13 @@ public static class FigurHandSitzPruefung
                     ohneAbstandText += string.Create(CultureInfo.InvariantCulture, $" {k} {kl} {oa.HaendeMm:0} mm;");
                     GD.Print(string.Create(CultureInfo.InvariantCulture, $"FIGURPRUEFUNG handsitz gegenprobe ohne abstand {k} {kl}: haende {oa.HaendeMm:0} mm {(ohneAbstandRot ? "rot" : "nicht rot")}"));
                 }
+                // Teil 23: Finger im eigenen Aermel
+                if (Math.Max(e.AermelL, e.AermelR) > TiefeMm)
+                {
+                    r = true;
+                    rot.Add(string.Create(CultureInfo.InvariantCulture,
+                        $"Finger im Aermel beim Sitzen {k} {kl}: links {e.AermelL:0} mm, rechts {e.AermelR:0} mm (Grenze {TiefeMm}, {e.AermelWo})"));
+                }
                 if (Math.Max(e.L, e.R) > TiefeMm)
                 {
                     rot.Add(string.Create(CultureInfo.InvariantCulture,
@@ -142,10 +165,19 @@ public static class FigurHandSitzPruefung
                         $"Hand schwebt beim Sitzen {k} {kl}: links {e.FreiL:0} mm, rechts {e.FreiR:0} mm ueber dem Stoff (Grenze {SchwebtMm}, {e.Wo})"));
                 }
                 zeilen.Add(string.Create(CultureInfo.InvariantCulture,
-                    $" {{\"koerper\":\"{k}\",\"kleidung\":\"{kl}\",\"links_mm\":{e.L:0},\"rechts_mm\":{e.R:0},\"frei_links_mm\":{Zahl(e.FreiL)},\"frei_rechts_mm\":{Zahl(e.FreiR)},\"wo\":\"{e.Wo}\",\"vorher_links_mm\":{v.L:0},\"vorher_rechts_mm\":{v.R:0},\"messung_teil17_links_mm\":{e17.L:0},\"messung_teil17_rechts_mm\":{e17.R:0},\"ohne_schwenken_links_mm\":{os.L:0},\"ohne_schwenken_rechts_mm\":{os.R:0},\"ohne_schwenken_frei_links_mm\":{Zahl(os.FreiL)},\"ohne_schwenken_frei_rechts_mm\":{Zahl(os.FreiR)},\"ohne_schleife_links_mm\":{oz.L:0},\"ohne_schleife_rechts_mm\":{oz.R:0},\"suche_ms\":{suchMs:0},\"haende_mm\":{Zahl(e.HaendeMm)},\"finger_ueber_links_mm\":{Zahl(e.UeberL)},\"finger_ueber_rechts_mm\":{Zahl(e.UeberR)},\"rot\":{(r ? "true" : "false")}}}"));
-                GD.Print(string.Create(CultureInfo.InvariantCulture, $"FIGURPRUEFUNG handsitz {k} {kl}: links {e.L:0} rechts {e.R:0} mm, frei {Zahl(e.FreiL)}/{Zahl(e.FreiR)} mm ({e.Wo}), vorher {v.L:0}/{v.R:0} mm, Messung Teil 17 {e17.L:0}/{e17.R:0} mm, ohne Schwenken {os.L:0}/{os.R:0} mm frei {Zahl(os.FreiL)}/{Zahl(os.FreiR)}, ohne Schleife {oz.L:0}/{oz.R:0} mm, Suche {suchMs:0} ms, finger {FingerText(e)} mm, haende {e.HaendeMm:0} mm, finger ueber nachbarn {Zahl(e.UeberL)}/{Zahl(e.UeberR)} mm ({e.UeberWo}) {(r ? "ROT" : "ok")}"));
+                    $" {{\"koerper\":\"{k}\",\"kleidung\":\"{kl}\",\"links_mm\":{e.L:0},\"rechts_mm\":{e.R:0},\"frei_links_mm\":{Zahl(e.FreiL)},\"frei_rechts_mm\":{Zahl(e.FreiR)},\"wo\":\"{e.Wo}\",\"vorher_links_mm\":{v.L:0},\"vorher_rechts_mm\":{v.R:0},\"messung_teil17_links_mm\":{e17.L:0},\"messung_teil17_rechts_mm\":{e17.R:0},\"ohne_schwenken_links_mm\":{os.L:0},\"ohne_schwenken_rechts_mm\":{os.R:0},\"ohne_schwenken_frei_links_mm\":{Zahl(os.FreiL)},\"ohne_schwenken_frei_rechts_mm\":{Zahl(os.FreiR)},\"ohne_schleife_links_mm\":{oz.L:0},\"ohne_schleife_rechts_mm\":{oz.R:0},\"suche_ms\":{suchMs:0},\"haende_mm\":{Zahl(e.HaendeMm)},\"finger_ueber_links_mm\":{Zahl(e.UeberL)},\"finger_ueber_rechts_mm\":{Zahl(e.UeberR)},\"finger_im_aermel_links_mm\":{e.AermelL:0.0},\"finger_im_aermel_rechts_mm\":{e.AermelR:0.0},\"rot\":{(r ? "true" : "false")}}}"));
+                GD.Print(string.Create(CultureInfo.InvariantCulture, $"FIGURPRUEFUNG handsitz {k} {kl}: links {e.L:0} rechts {e.R:0} mm, frei {Zahl(e.FreiL)}/{Zahl(e.FreiR)} mm ({e.Wo}), vorher {v.L:0}/{v.R:0} mm, Messung Teil 17 {e17.L:0}/{e17.R:0} mm, ohne Schwenken {os.L:0}/{os.R:0} mm frei {Zahl(os.FreiL)}/{Zahl(os.FreiR)}, ohne Schleife {oz.L:0}/{oz.R:0} mm, Suche {suchMs:0} ms, finger {FingerText(e)} mm, haende {e.HaendeMm:0} mm, finger ueber nachbarn {Zahl(e.UeberL)}/{Zahl(e.UeberR)} mm ({e.UeberWo}), finger im aermel {e.AermelL:0.0}/{e.AermelR:0.0} mm ({e.AermelWo}) {(r ? "ROT" : "ok")}"));
                 if (!erste) { continue; }
                 erste = false;
+                // Gegenprobe Teil 23: Hand in den Aermel geschoben muss rot sein (beide Haende)
+                if (Math.Min(e.AermelGegenL, e.AermelGegenR) <= TiefeMm)
+                {
+                    rot.Add(string.Create(CultureInfo.InvariantCulture,
+                        $"Gegenprobe Finger im Aermel {k}: Hand-Ecken {GegenprobeAermelMm} mm in den Aermel geschoben nicht rot ({e.AermelGegenL:0}/{e.AermelGegenR:0} mm, Pruefung blind)"));
+                }
+                zeilen.Add(string.Create(CultureInfo.InvariantCulture,
+                    $" {{\"koerper\":\"{k}\",\"kleidung\":\"{kl}\",\"gegenprobe_aermel\":true,\"links_mm\":{e.AermelGegenL:0},\"rechts_mm\":{e.AermelGegenR:0}}}"));
+                GD.Print(string.Create(CultureInfo.InvariantCulture, $"FIGURPRUEFUNG handsitz gegenprobe aermel {k} {kl}: {e.AermelGegenL:0}/{e.AermelGegenR:0} mm"));
                 var g = Messen(wurzel, aus, -GegenprobeTieferMm / 1000f, false);
                 if (Math.Max(g.L, g.R) <= TiefeMm)
                 {
@@ -196,6 +228,78 @@ public static class FigurHandSitzPruefung
         return string.Join(",\n", zeilen);
     }
 
+    /// <summary>Teil 23: je Hand (mm) die tiefste Ecke eines Finger- oder Daumenglieds ab 02 im eigenen Aermel (siehe Kopf), Hand-Ecken
+    /// <paramref name="inAermelMm"/> laengs des Unterarms Richtung Ellbogen verschoben (Gegenprobe, sonst 0); <paramref name="mm"/> = mm je
+    /// Einheit des Skelettraums.</summary>
+    private static readonly System.Runtime.CompilerServices.ConditionalWeakTable<MeshInstance3D, List<FigurHaut>> Netze = new();
+
+    public static (float L, float R, string WoL, string WoR) FingerImAermel(Skeleton3D sk, IEnumerable<MeshInstance3D> haut,
+        IEnumerable<MeshInstance3D> kleidung, Func<int, Transform3D> pose, float mm, float inAermelMm)
+    {
+        var erg = new (float T, string Wo)[2];
+        var hautNetze = haut.Where(m => m.Visible && m.Mesh is not null && m.Skin is not null).ToList();
+        var stoffNetze = kleidung.Where(m => m.Visible && m.Mesh is not null && m.Skin is not null && !FigurAermelZu.IstRing(m.Name)).ToList();
+        for (var s = 0; s < 2; s++)
+        {
+            erg[s] = (0f, "-");
+            var seite = s == 0 ? "_l" : "_r";
+            var (u, hnd) = (sk.FindBone("lowerarm" + seite), sk.FindBone("hand" + seite));
+            if (u < 0 || hnd < 0) { continue; }
+            var (el, ha) = (pose(u).Origin, pose(hnd).Origin);
+            var ax = (ha - el).Normalized();
+            float T(Vector3 p) => (p - ha).Dot(ax);
+            float R(Vector3 p) { var d = p - ha; return (d - (ax * d.Dot(ax))).Length(); }
+            bool Seite(string b) => b.EndsWith(seite, StringComparison.Ordinal);
+            // Aermel-Ecken dieser Seite (staerkster Knochen am Unterarm): Lage laengs, Abstand zur Achse, Kleidung
+            var aermel = new List<(float T, float R, string Name)>();
+            foreach (var m in stoffNetze)
+            {
+                foreach (var h in Netze.GetValue(m, x => FigurNetz.HautVon(sk, x, null)))
+                {
+                    var g = FigurNetz.Gehaeutet(sk, h, pose);
+                    foreach (var v in h.Punkte)
+                    {
+                        var bn = sk.GetBoneName(h.Knochen[h.Bo[(v * h.St) + FigurNetz.Staerkster(h, v)]]).ToString();
+                        if (FigurNetz.Gruppe(bn) == "unterarm" && Seite(bn)) { aermel.Add((T(g[v]), R(g[v]), m.Name.ToString())); }
+                    }
+                }
+            }
+            if (aermel.Count == 0) { continue; }
+            var schieb = -ax * (inAermelMm / mm);
+            var abschnitt = AbschnittMm / mm;
+            foreach (var m in hautNetze)
+            {
+                foreach (var h in Netze.GetValue(m, x => FigurNetz.HautVon(sk, x, null)))
+                {
+                    var g = FigurNetz.Gehaeutet(sk, h, pose);
+                    foreach (var v in h.Punkte)
+                    {
+                        var bn = sk.GetBoneName(h.Knochen[h.Bo[(v * h.St) + FigurNetz.Staerkster(h, v)]]).ToString();
+                        if (FigurNetz.Gruppe(bn) != "hand" || !Seite(bn) || bn.StartsWith("hand", StringComparison.Ordinal) || bn.Contains("_01_", StringComparison.Ordinal)) { continue; }
+                        // Gegenprobe: laengs in den Aermel schieben und den Abstand zur Achse auf GegenprobeRadial verkleinern (die Hand
+                        // ist beim Sitzen abgeknickt; nur geschoben laegen die Finger neben dem Aermel)
+                        var p = g[v];
+                        if (inAermelMm > 0f) { var d = p - ha; var laengs = ax * d.Dot(ax); p = ha + laengs + ((d - laengs) * GegenprobeRadial) + schieb; }
+                        var (tp, rp) = (T(p), R(p));
+                        // Aermel an dieser Stelle laengs: innerste Aermel-Ecke und Ende des Aermels (vorderste Ecke derselben Kleidung)
+                        foreach (var grp in aermel.GroupBy(a => a.Name))
+                        {
+                            var ende = grp.Max(a => a.T);
+                            if (tp >= ende) { continue; }
+                            var ring = grp.Where(a => Math.Abs(a.T - tp) < abschnitt).ToList();
+                            if (ring.Count == 0) { continue; }
+                            var ra = ring.Min(a => a.R);
+                            if (rp >= ra) { continue; }
+                            var tief = Math.Min(ra - rp, ende - tp) * mm;
+                            if (tief > erg[s].T) { erg[s] = (tief, $"{bn} in {grp.Key}"); }
+                        }
+                    }
+                }
+            }
+        }
+        return (erg[0].T, erg[1].T, erg[0].Wo, erg[1].Wo);
+    }
+
     private static float Null(float x) => float.IsNaN(x) ? 0f : x;
 
     private static string Zahl(float x) => float.IsNaN(x) ? "null" : x.ToString("0", CultureInfo.InvariantCulture);
@@ -228,6 +332,20 @@ public static class FigurHandSitzPruefung
             var st = FigurHandSitz.Stoff.Bauen(sk, sf.Modell.Haut, sf.Modell.Kleidung, sk.GetBoneGlobalPose);
             var t = st.Messen(sk.GetBoneGlobalPose, Vector3.Zero);
             var mm = sk.GlobalTransform.Basis.Y.Length() * 1000f;
+            // Teil 23: Finger im eigenen Aermel (schlechtestes Bild) und Gegenprobe (Hand in den Aermel geschoben)
+            var (al, ar, awl, awr) = (0f, 0f, "-", "-");
+            // nur in der eigentlichen Messung (nicht in den Gegenproben der anderen Fehlerarten; spart Zeit im CI-Teil der Figurpruefung)
+            var aermelMessen = zusatz == 0f && !ohneHeben && !FigurHandSitz.OhneSchwenkenFuerPruefung.Value && !FigurHandSitz.OhneSchleifeFuerPruefung.Value
+                && !FigurHandSitz.OhneNaechsteFuerPruefung.Value && !FigurHandSitz.OhneNachbarnFuerPruefung.Value && !FigurHandSitz.OhneAbstandFuerPruefung.Value;
+            void Aermel()
+            {
+                if (!aermelMessen) { return; }
+                var a = FingerImAermel(sk, sf.Modell.Haut, sf.Modell.Kleidung, sk.GetBoneGlobalPose, mm, 0f);
+                if (a.L > al) { (al, awl) = (a.L, a.WoL); }
+                if (a.R > ar) { (ar, awr) = (a.R, a.WoR); }
+            }
+            Aermel();
+            var gegenA = !aermelMessen ? (L: 0f, R: 0f, WoL: "-", WoR: "-") : FingerImAermel(sk, sf.Modell.Haut, sf.Modell.Kleidung, sk.GetBoneGlobalPose, mm, GegenprobeAermelMm);
             var haende = FigurHandSitz.HaendeAbstand(sk, sk.GetBoneGlobalPose);
             var ueber = FigurHandSitz.FingerUeberNachbarn(sk, sk.GetBoneGlobalPose, st.FingerFrei(sk.GetBoneGlobalPose), SchwebtMm / mm);
             // Teil 20: eine ganze Sitz-Schleife weiter, jedes zweite Bild; das schlechteste Bild zaehlt (tiefste Hand, groesster Abstand)
@@ -240,6 +358,7 @@ public static class FigurHandSitzPruefung
                 var ti = sti.Messen(sk.GetBoneGlobalPose, Vector3.Zero);
                 haende = Math.Min(haende, FigurHandSitz.HaendeAbstand(sk, sk.GetBoneGlobalPose));
                 var ui = FigurHandSitz.FingerUeberNachbarn(sk, sk.GetBoneGlobalPose, sti.FingerFrei(sk.GetBoneGlobalPose), SchwebtMm / mm);
+                Aermel();
                 for (var q = 0; q < 2; q++) { if (!float.IsNaN(ui[q].Wert) && (float.IsNaN(ueber[q].Wert) || ui[q].Wert > ueber[q].Wert)) { ueber[q] = ui[q]; } }
                 static float Mehr(float a, float b) => float.IsNaN(a) ? b : float.IsNaN(b) ? a : Math.Max(a, b);
                 t = t with
@@ -249,7 +368,8 @@ public static class FigurHandSitzPruefung
                 };
             }
             var finger = FigurHandSitz.FingerFrei(sk, sf.Modell.Haut, sf.Modell.Kleidung, sk.GetBoneGlobalPose).Select(x => x * mm).ToArray();
-            return new Ergebnis(t.L * mm, t.R * mm, $"links {t.WoL}, rechts {t.WoR}", t.FreiL * mm, t.FreiR * mm, finger, haende * mm, ueber[0].Wert * mm, ueber[1].Wert * mm, $"links {ueber[0].Finger}, rechts {ueber[1].Finger}");
+            return new Ergebnis(t.L * mm, t.R * mm, $"links {t.WoL}, rechts {t.WoR}", t.FreiL * mm, t.FreiR * mm, finger, haende * mm, ueber[0].Wert * mm, ueber[1].Wert * mm, $"links {ueber[0].Finger}, rechts {ueber[1].Finger}",
+                al, ar, $"links {awl}, rechts {awr}", gegenA.L, gegenA.R);
         }
         finally
         {
