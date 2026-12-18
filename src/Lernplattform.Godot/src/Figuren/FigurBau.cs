@@ -453,6 +453,10 @@ public sealed class FigurBau
             var s = Lade(ubcDatei);
             var sk = Skelett(s);
             var haar = Anhaengen(sk, HaarDir + datei + ".gltf");
+            // A 1.68.0 (Nico 18.12. 19:26 MEZ, heller Fleck am Hinterkopf beim Rennen): Haar nah an der Kopfhaut mit deren Gewichten
+            // (Mann kurz: die Frisur ohne Kapuze kommt unten neu aus der Quelle mit Kappe, dort bekommt sie die Gewichte)
+            var kappeOhneKapuze = HaarKappeAn && k == "mann" && frisur == "kurz";
+            if (frisur != "bart" && !kappeOhneKapuze) { HaarAnHaut(s, sk, Netze(s).First(m => FigurNetz.IstKoerper(m.Name)), haar, frisur); }
             var ht = haar.Select(m => (m.Name.ToString(), m.Mesh, m.Skin)).ToList();
             s.Free();
             // Kapuzen-Fassung: Frisur unter der Kopfbedeckung der Ranger-Kleidung (P12-858)
@@ -464,12 +468,13 @@ public sealed class FigurBau
             HaarKapuze(sk2, haar2, bed, k == "mann" ? 0.035f : 0f, frisur);
             KapuzeBewegt(s2, sk2, haar2, bed, frisur);
             if (HaarKappeAn && frisur != "bart") { HaarKappe(sk2, haar2, ht, bed, frisur, k); }
-            if (HaarKappeAn && k == "mann" && frisur == "kurz")
+            if (kappeOhneKapuze)
             {
                 // A 1.65.0 (Weisung P12-939, Nico P12-923 "Haarlinie in der Mitte auffuellen, ruhig gerade, kein Knick"): bis hier lag die
                 // Kappe nur in der Kapuzen-Fassung; ohne Kapuze war Mann kurz wie A 1.63.0. Die Frisur ohne Kapuze bekommt eine eigene
                 // Kappe, die nur die Luecke der Haarlinie in der Stirnmitte schliesst (Kopfmitte wie bei der Kapuzen-Fassung).
                 var haar3 = Anhaengen(sk2, HaarDir + datei + ".gltf");
+                HaarAnHaut(s2, sk2, Netze(s2).First(m => FigurNetz.IstKoerper(m.Name)), haar3, frisur);
                 HaarKappe(sk2, haar3, ht, bed, frisur, k, ohneKapuze: true);
                 for (var i = 0; i < ht.Count; i++)
                 {
@@ -2033,6 +2038,51 @@ public sealed class FigurBau
 
     private AnimationPlayer? _ualAp;
     private Node3D? _ual;
+
+    /// <summary>
+    /// A 1.68.0 (FigurHaarGewichte): Haar-Ecken nah an der Kopfhaut bekommen deren Gewichte; danach in jeder Bewegung des Spiels
+    /// pruefen, dass keine bedeckte Kopfhaut vor dem Haar liegt (Zeile "haar-haut"), Gegenprobe mit den Gewichten der Quelle (rot).
+    /// </summary>
+    private void HaarAnHaut(Node3D s, Skeleton3D sk, MeshInstance3D koerper, List<MeshInstance3D> haar, string frisur)
+    {
+        if (_ualAp == null)
+        {
+            _ual = Lade(_q + "ual1/UAL1_RM.glb");
+            _ualAp = _ual.FindChildren("*", "AnimationPlayer", true, false).OfType<AnimationPlayer>().First();
+        }
+        _wurzel.AddChild(s);
+        try
+        {
+            foreach (var m in haar)
+            {
+                if (!FigurHaarGewichte.GleicheBindung(sk, koerper, m))
+                {
+                    Melde($"  haar-haut {frisur} {m.Name}: andere Bindung als der Koerper, Gewichte bleiben");
+                    continue;
+                }
+                // erst die Quelle messen: nur wo dort Kopfhaut durch das Haar sticht, bekommt das Haar die Gewichte der Haut
+                // (Frisur kurz beider Koerper); sonst bleibt die Frisur unveraendert (Nico: nichts sonst aendern)
+                var quelle = m.Mesh;
+                var (gb, gr, gmx, gwo, _) = FigurHaarGewichte.Messen(sk, _ualAp, koerper, quelle, m.Skin);
+                if (gr == 0)
+                {
+                    Melde(string.Create(CultureInfo.InvariantCulture, $"  haar-haut {frisur} {m.Name}: quelle gruen (bilder {gb}, max {gmx * 1000f:0.00} mm), Gewichte bleiben"));
+                    if (frisur == "kurz") { throw new InvalidOperationException($"Frisur {frisur}: Gegenprobe Haar-Haut nicht rot (Pruefung blind)"); }
+                    continue;
+                }
+                var n = FigurHaarGewichte.Uebernehmen(sk, koerper, m);
+                var (b, r, mx, wo, ru) = FigurHaarGewichte.Messen(sk, _ualAp, koerper, m.Mesh, m.Skin);
+                Melde(string.Create(CultureInfo.InvariantCulture,
+                    $"  haar-haut {frisur} {m.Name}: ecken mit haut-gewichten {n}, bilder {b}, rot {r}, max {mx * 1000f:0.00} mm ({wo}), ruhe {ru * 1000f:0.00} mm; gegenprobe quelle rot {gr}, max {gmx * 1000f:0.00} mm ({gwo})"));
+                if (FigurHaarGewichte.Aus) { continue; }
+                if (r > 0) { throw new InvalidOperationException($"Frisur {frisur}: Kopfhaut vor dem Haar in {r} Bildern"); }
+            }
+        }
+        finally
+        {
+            _wurzel.RemoveChild(s);
+        }
+    }
 
     /// <summary>
     /// Kapuzen-Frisur in Bewegung (P12-855: kein Durchstich in jeder Bewegung des Spiels): wie die feste Pruefung je Bild
