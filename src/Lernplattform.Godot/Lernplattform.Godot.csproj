@@ -10,6 +10,12 @@
     <AssemblyName>Lernplattform.Godot</AssemblyName>
     <!-- Godot.NET.Sdk bringt eigene Pakete ohne zentrale Versionsliste mit -->
     <ManagePackageVersionsCentrally>false</ManagePackageVersionsCentrally>
+    <!-- Umstieg Godot (GU-23 F3, kein Bild ueber 400 ms auch beim kalten Start): die Speicherbereinigung des Arbeitsplatz-Modus
+         hielt das Bild an, waehrend die Nachlade-Straenge viel Speicher belegen (Testkarte kalt lokal bis 713 ms); die
+         Server-Bereinigung raeumt mit mehreren Straengen (lokal hoechstens 334 ms). Gegenprobe: Umgebung DOTNET_gcServer=0.
+         Android (Mono) liest das nicht. -->
+    <ServerGarbageCollection>true</ServerGarbageCollection>
+    <ConcurrentGarbageCollection>true</ConcurrentGarbageCollection>
   </PropertyGroup>
   <ItemGroup>
     <Compile Remove="android/**;.godot/**" />

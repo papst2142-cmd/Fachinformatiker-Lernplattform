@@ -324,7 +324,11 @@ public partial class StadtBild
             _netzKnoten[nr] = mi;
         }
         _kachelBauMs.Add(uhr.Elapsed.TotalMilliseconds);
+        _kachelBauJe[k] = Math.Max(_kachelBauJe.GetValueOrDefault(k), uhr.Elapsed.TotalMilliseconds);
     }
+
+    /// <summary>GU-23 F3: laengstes Bauen je Stadtteil (ms), fuer den Messpunkt "Kachel bauen" der Testkarte.</summary>
+    private protected readonly Dictionary<int, double> _kachelBauJe = [];
 
     /// <summary>Gibt die Netze eines Stadtteils frei (nur Netze, die kein anderer gebauter Stadtteil braucht).</summary>
     private protected void KachelFrei(int k)

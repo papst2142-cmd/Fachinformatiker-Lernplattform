@@ -49,6 +49,8 @@ public partial class Haupt
         // --ende-nach und das Testkarten-Ende warten auf Pruefzeilen und Zwischenspeicher (also auch auf alle Stadtteile)
         _pruefzeilen = _nachHintergrund.Task;
         _nachGenommen = new bool[arbeit.Anzahl];
+        _nachTeilMs = new double[arbeit.Anzahl];
+        _nachLangsam = Arg("--nachladen-gegenprobe-langsam");
         var vorab = Enumerable.Range(0, arbeit.Anzahl)
             .Where(k => alles || d.Kacheln[k].Abstand(d.StartX, d.StartZ) <= Ladeplan.Vor).ToArray();
         var teile = new Nachladen.Teil[vorab.Length];
@@ -58,6 +60,7 @@ public partial class Haupt
             arbeit.Einsetzen(t);
             _nachGenommen[t.Kachel] = true;
             Merken(t.Ms);
+            _nachTeilMs[t.Kachel] = t.Ms;
         }
         if (!_nachAusSpeicher)
         {
@@ -65,6 +68,8 @@ public partial class Haupt
         }
         GD.Print(string.Create(CultureInfo.InvariantCulture,
             $"NACHLADEN vor dem Start: {vorab.Length} von {arbeit.Anzahl} Stadtteilen in {uhr.ElapsedMilliseconds} ms (Ring {Ladeplan.Vor} um den Start){(alles ? ", alle vorab" : "")}{(_nachAusSpeicher ? ", aus dem Zwischenspeicher" : "")}"));
+        // GU-23 F3: Art der Speicherbereinigung ins Protokoll (der Start-Test aus dem Export verlangt "Server")
+        GD.Print($"NACHLADEN Speicherbereinigung: {(System.Runtime.GCSettings.IsServerGC ? "Server" : "Arbeitsplatz")}");
         _nachArbeit = arbeit;
         _nachOrtX = d.StartX;
         _nachOrtZ = d.StartZ;
@@ -73,14 +78,28 @@ public partial class Haupt
             Abschliessen(d, arbeit);
             return;
         }
-        // Hintergrund: so viele Straenge, dass zwei Kerne frei bleiben (mindestens einer)
-        var straenge = Math.Max(1, System.Environment.ProcessorCount - 2);
+        // GU-23 F3 (kein Bild ueber 400 ms auch kalt): die Hintergrund-Straenge belegen viel Speicher; eine blockierende
+        // Speicherbereinigung der Generation 2 hielt das Bild bis 494 ms an (lokal gemessen, Testkarte kalt). Bis Pruefzeilen und
+        // Zwischenspeicher fertig sind, nur noch Bereinigung im Hintergrund (SustainedLowLatency), danach wie vorher.
+        // Gegenprobe --nachladen-gc-alt (ohne den Schalter).
+        if (!Arg("--nachladen-gc-alt"))
+        {
+            var vorher = System.Runtime.GCSettings.LatencyMode;
+            System.Runtime.GCSettings.LatencyMode = System.Runtime.GCLatencyMode.SustainedLowLatency;
+            _nachHintergrund.Task.ContinueWith(_ => System.Runtime.GCSettings.LatencyMode = vorher, TaskScheduler.Default);
+        }
+        // Hintergrund: so viele Straenge, dass zwei Kerne frei bleiben (mindestens einer; in der Gegenprobe genau einer)
+        var straenge = _nachLangsam ? 1 : Math.Max(1, System.Environment.ProcessorCount - 2);
         for (var s = 0; s < straenge; s++)
         {
             var strang = new System.Threading.Thread(() => HintergrundStrang(d, arbeit)) { IsBackground = true, Name = "Nachladen", Priority = System.Threading.ThreadPriority.BelowNormal };
             strang.Start();
         }
     }
+
+    /// <summary>Je Stadtteil: Schneiden bzw. Lesen aus dem Zwischenspeicher (ms), fuer den Messpunkt "Kachel bauen".</summary>
+    private double[] _nachTeilMs = [];
+    private bool _nachLangsam;
 
     private void Merken(double ms)
     {
@@ -121,8 +140,14 @@ public partial class Haupt
                     }
                     _nachGenommen[k] = true;
                 }
+                // Gegenprobe der Loch-Pruefung (GU-23 F3): Hintergrund kuenstlich langsam, dann muss die Testkarte ein Loch finden
+                if (_nachLangsam)
+                {
+                    System.Threading.Thread.Sleep(1000);
+                }
                 var t = arbeit.Schneiden(k);
                 Merken(t.Ms);
+                _nachTeilMs[k] = t.Ms;
                 _nachFertig.Enqueue(t);
             }
         }

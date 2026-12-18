@@ -26,9 +26,9 @@ runde runde2
 grep -hE "GRAFIKWEG|AUSTAUSCH|Stadt gerechnet|^Schere|Abgesenkt|Tuerplatten|Tuerwege|Wege-Stoss|Modelle:|Bodenflicken:|Teilbau:|Parks:|Laden \(ms\)|STADT_FEHLER|ERROR" "$aus"/runde*.log | cut -c1-400
 echo "== grafikweg.json"; cat "$a/grafikweg.json"; echo; echo "== rueckgabe.json"; cat "$a/rueckgabe.json"; echo
 echo "== Netze: $(wc -l < "$aus/pruefsummen.txt" 2>/dev/null)"
-python3 -I - "$a" "$aus" <<'PY'
+python3 -I - "$a" "$aus" "$2" <<'PY'
 import json, os, sys
-a, aus = sys.argv[1], sys.argv[2]
+a, aus, export = sys.argv[1], sys.argv[2], sys.argv[3] == "-"
 g = json.load(open(os.path.join(a, "grafikweg.json")))
 r = json.load(open(os.path.join(a, "rueckgabe.json"))) if os.path.exists(os.path.join(a, "rueckgabe.json")) else None
 r2 = open(os.path.join(aus, "runde2.log")).read()
@@ -81,7 +81,12 @@ print("Teilbau: " + (" ".join(tb[-1]) if tb else "keine Zeile"))
 pk = re.findall(r"Parks: Parks (\d+), Flaechenstuecke (\d+), ueber dem Boden (\d+), Seiten (\d+)", r2)
 parks_ok = bool(pk) and int(pk[-1][0]) > 0 and int(pk[-1][1]) > 0 and pk[-1][2:] == ("0", "0")
 print("Parks: " + ("Parks %s, Flaechenstuecke %s, ueber dem Boden %s, Seiten %s" % pk[-1] if pk else "keine Zeile"))
-ok = teilbau_ok and boden_ok and parks_ok and flicken_ok and modelle_ok and schere_ok and tuerplatten_ok and tuerwege_ok and wegestoss_ok and (g["weg"] in ("opengl", "vulkan") and g["laeuft"] == "" and g["opengl"] is not None and g["vulkan"] is not None
+# GU-23 F3 (kein Bild ueber 400 ms auch beim kalten Start): das exportierte Spiel nutzt die Server-Speicherbereinigung
+# (Lernplattform.Godot.csproj, runtimeconfig.json im Export); Godot aus dem Editor (--path) liest sie nicht, dort nur Angabe
+sb = re.findall(r"NACHLADEN Speicherbereinigung: (\w+)", r1 + r2)
+sb_ok = (not export) or (bool(sb) and all(x == "Server" for x in sb))
+print("Speicherbereinigung: " + (", ".join(sb) if sb else "keine Zeile") + (" (Export: Server verlangt)" if export else ""))
+ok = sb_ok and teilbau_ok and boden_ok and parks_ok and flicken_ok and modelle_ok and schere_ok and tuerplatten_ok and tuerwege_ok and wegestoss_ok and (g["weg"] in ("opengl", "vulkan") and g["laeuft"] == "" and g["opengl"] is not None and g["vulkan"] is not None
       and r is not None and r["weg"] == g["weg"] and "plan=Spielen" in r2 and "plan=Messen" not in r2
       and os.path.exists(os.path.join(aus, "pruefsummen.txt")))
 print(f"Weg {g['weg']}, OpenGL {g['opengl']}, Vulkan {g['vulkan']}; Runde 2 ohne Messung: {'plan=Spielen' in r2}")

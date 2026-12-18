@@ -12,7 +12,7 @@
 # GU-19: Runde "vorher" mit --ohne-vorwaermen-extra --bewegt-ein-teil-je-bild (nur Angabe).
 # Rot ausserdem bei Haenger, fehlendem Wert oder Layout-Fund.
 # 4) Luecke L12, nur mit Testkarte (4. Wert): Stadt aus der Testkarte 256 x 256 rechnen und aufbauen, Gang ueber die ganze Karte
-#    (--testkarte, ohne Spielstand); Bericht testkarte.txt, rot nur, wenn ein Stadtteil nie oder im Nahkreis nicht geladen war.
+#    (--testkarte, ohne Spielstand, Tempo ueber dem schnellsten Joggen); kalter und zweiter Start mit Gegenproben (unten).
 #   startmessung.sh <godot> <projektordner> <ausgabeordner> [<testkarte.fistadt>]
 set -uo pipefail
 G=$1; p=$(realpath "$2"); aus=$(realpath -m "$3")
@@ -55,11 +55,26 @@ runde pruefzeilen "$aus/pruefzeilen" --startmessung "$aus/pruefzeilen.txt" --ohn
 leer gegenprobe
 runde gegenprobe "$aus/gegenprobe" --startmessung "$aus/gegenprobe.txt" --startmessung-gegenprobe --startmessung-grenzen-gegenprobe
 if [ -n "$tk" ]; then
-  s=$SECONDS
-  (cd "$p" && timeout 1800 "$G" --path . --resolution 1280x720 -- --testkarte "$tk" --startmessung "$aus/testkarte.txt" > "$aus/testkarte.log" 2>&1)
-  echo "testkarte: $((SECONDS - s)) s"
-  grep -aE "Stadt gerechnet|STADT_FEHLER|vorwaermen fertig|^TESTKARTE" "$aus/testkarte.log" | cut -c1-300 | head -8
-  [ -f "$aus/testkarte.txt" ] || { echo "-- letzte Zeilen testkarte.log:"; tail -15 "$aus/testkarte.log" | cut -c1-300; }
+  # GU-15/GU-23/GU-24: vier Runden mit der Testkarte. Speicherbereinigung wie im exportierten Spiel (Server, csproj; Godot aus dem
+  # Editor liest die runtimeconfig.json nicht, darum die Umgebung). Eigener Zwischenspeicher-Ordner (--stadt-speicher).
+  #  testkarte        kalter Start (Speicher leer): Startzeiten nur Angabe; scharf Gehen 400/100 ms und kein Loch im Nahkreis
+  #  testkarte_zweit  zweiter Start (Speicher aus der Runde davor): alle Grenzen scharf, dazu Kachel bauen hoechstens 200 ms
+  #  testkarte_loch   Gegenprobe kalt: Hintergrund kuenstlich langsam (ein Strang, 1 s je Stadtteil), Grenzen ein Hundertstel:
+  #                   muss rot sein mit Loch im Nahkreis und Gehen-Grenze
+  #  testkarte_zweit_gegenprobe  zweiter Start mit Grenzen ein Hundertstel: muss rot sein mit Startzeit und Kachel bauen
+  tkrunde() { # $1 Name, weitere: Schalter
+    local name=$1; shift; local s=$SECONDS
+    (cd "$p" && DOTNET_gcServer=1 timeout 1800 "$G" --path . --resolution 1280x720 -- --testkarte "$tk" --startmessung "$aus/$name.txt" "$@" > "$aus/$name.log" 2>&1)
+    echo "$name: $((SECONDS - s)) s"
+    grep -aE "Stadt gerechnet|STADT_FEHLER|vorwaermen fertig|^TESTKARTE|NACHLADEN" "$aus/$name.log" | cut -c1-300 | head -12
+    [ -f "$aus/$name.txt" ] || { echo "-- letzte Zeilen $name.log:"; tail -15 "$aus/$name.log" | cut -c1-300; }
+  }
+  rm -rf "$aus/tk_speicher"
+  tkrunde testkarte --stadt-speicher "$aus/tk_speicher"
+  tkrunde testkarte_zweit --stadt-speicher "$aus/tk_speicher" --testkarte-zweit
+  tkrunde testkarte_loch --nachladen-gegenprobe-langsam --startmessung-grenzen-gegenprobe
+  tkrunde testkarte_zweit_gegenprobe --stadt-speicher "$aus/tk_speicher" --testkarte-zweit --startmessung-grenzen-gegenprobe
+  du -sh "$aus/tk_speicher" 2>/dev/null; rm -rf "$aus/tk_speicher"   # nicht ins Artefakt (rund 400 MB)
 fi
 for f in startmessung startmessung2 startmessung3; do echo "== Messung $f"; cat "$aus/$f.txt" 2>/dev/null || echo "kein Bericht"; done
 echo "== Vorher (GU-19, nur Angabe)"; grep -E "^MESSPUNKT|^BILDREIHE" "$aus/vorher.txt" 2>/dev/null || echo "kein Bericht"
@@ -74,8 +89,20 @@ for g in "Grenze: Start bis Stadt gerechnet" "Grenze: Start bis erste Tafel" "Gr
   grep -q "$g" "$aus/gegenprobe.txt" 2>/dev/null || { echo "FEHLER: Gegenprobe ohne '$g'"; ok=0; }
 done
 if [ -n "$tk" ]; then
-  echo "== Testkarte"; grep -h "^TESTKARTE" "$aus/testkarte.log"; cat "$aus/testkarte.txt" 2>/dev/null || echo "kein Bericht"
-  grep -q "^STARTMESSUNG gruen" "$aus/testkarte.txt" 2>/dev/null || ok=0
+  for f in testkarte testkarte_zweit; do
+    echo "== Testkarte $f"; grep -h "^TESTKARTE" "$aus/$f.log"; cat "$aus/$f.txt" 2>/dev/null || echo "kein Bericht"
+    grep -q "^STARTMESSUNG gruen" "$aus/$f.txt" 2>/dev/null || ok=0
+  done
+  echo "== Testkarte Gegenproben (muessen rot sein)"
+  grep -hE "^FEHLER|^STARTMESSUNG" "$aus/testkarte_loch.txt" "$aus/testkarte_zweit_gegenprobe.txt" 2>/dev/null | cut -c1-200 | head -12
+  grep -q "^STARTMESSUNG rot" "$aus/testkarte_loch.txt" 2>/dev/null || { echo "FEHLER: Gegenprobe testkarte_loch nicht rot"; ok=0; }
+  for g in "im Nahkreis nicht geladen" "Grenze: Testkarte Gang hoechstes Einzelbild"; do
+    grep -q "$g" "$aus/testkarte_loch.txt" 2>/dev/null || { echo "FEHLER: Gegenprobe testkarte_loch ohne '$g'"; ok=0; }
+  done
+  grep -q "^STARTMESSUNG rot" "$aus/testkarte_zweit_gegenprobe.txt" 2>/dev/null || { echo "FEHLER: Gegenprobe testkarte_zweit nicht rot"; ok=0; }
+  for g in "Grenze: Testkarte: Start bis Stadt gerechnet" "Grenze: Testkarte: Kachel bauen" "Grenze: Testkarte Gang hoechstes Einzelbild" "Grenze: Testkarte Gang Mitte je Bild"; do
+    grep -q "$g" "$aus/testkarte_zweit_gegenprobe.txt" 2>/dev/null || { echo "FEHLER: Gegenprobe testkarte_zweit ohne '$g'"; ok=0; }
+  done
 fi
 echo "ERGEBNIS: $([ $ok = 1 ] && echo gruen || echo rot)"
 [ $ok = 1 ]

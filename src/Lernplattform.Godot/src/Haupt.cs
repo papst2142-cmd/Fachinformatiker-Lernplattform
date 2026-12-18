@@ -382,9 +382,18 @@ public partial class Haupt : StadtBild
         {
             using (Zeitbuch.Abschnitt("Logik/Kacheln"))
             {
-                NachladenSchritt();
-                KachelnNachladen();
-                KachelnAnwenden(false);
+                using (Zeitbuch.Abschnitt("Logik/Kacheln/Einsetzen"))
+                {
+                    NachladenSchritt();
+                }
+                using (Zeitbuch.Abschnitt("Logik/Kacheln/Bauen"))
+                {
+                    KachelnNachladen();
+                }
+                using (Zeitbuch.Abschnitt("Logik/Kacheln/Anwenden"))
+                {
+                    KachelnAnwenden(false);
+                }
             }
         }
         using (Zeitbuch.Abschnitt("Logik/Instanzen"))

@@ -15,8 +15,15 @@ namespace Lernplattform.GodotSpiel;
 /// </summary>
 public partial class Haupt
 {
-    /// <summary>GU-17: Grenzen der Testkarte; true erst mit dem echten Nachladen (Meldung GU-13).</summary>
-    private static readonly bool TestkarteGrenzenScharf = false;
+    /// <summary>
+    /// GU-17/GU-24: Grenzen der Testkarte scharf (seit dem echten Nachladen, GU-15 Schritte 2-5). Zweiter Start (Stadt aus dem
+    /// Zwischenspeicher, Schalter --testkarte-zweit): alle Grenzen und "Kachel bauen" hoechstens 200 ms. Kalter Start: nur die
+    /// Gehen-Grenzen (400/100 ms) und kein Loch im Nahkreis, die Startzeiten nur Angabe (GU-23 F3, GU-24).
+    /// </summary>
+    private static readonly bool TestkarteGrenzenScharf = true;
+
+    /// <summary>GU-23 F3 = a: Grenze eines Stadtteils aus dem Zwischenspeicher (lesen und bauen), ms.</summary>
+    internal const double KachelBauenGrenzeMs = 200;
 
     private List<(float X, float Z)>? _tkWeg;
     private int _tkI;
@@ -24,6 +31,7 @@ public partial class Haupt
     private int _tkWechsel, _tkGeladenVorher = -1, _tkLoecher;
     private readonly HashSet<int> _tkJemals = [];
     private bool _tkFertig;
+    private double _tkGcPause;
 
     private string? TestkarteDatei()
     {
@@ -77,6 +85,14 @@ public partial class Haupt
         else
         {
             _sm!.Bild("Testkarte Gang", jetzt - _tkLetztes);
+            // GU-23 F3: langsame Bilder des Gangs zerlegt ins Protokoll (nur Angabe, Ursache finden)
+            var gcPause = GC.GetTotalPauseDuration().TotalMilliseconds;
+            if (_zbLetztesBild is { Ms: >= 200 } lb)
+            {
+                GD.Print(Zeitbuch.Zerlegung(string.Create(CultureInfo.InvariantCulture,
+                    $"Testkarte langsames Bild (Speicherbereinigung {gcPause - _tkGcPause:0} ms, Gen2 {GC.CollectionCount(2)})"), [lb]));
+            }
+            _tkGcPause = gcPause;
         }
         _tkLetztes = jetzt;
         // Stadtteile des letzten Bilds: Wechsel zaehlen, jeder im Nahkreis muss geladen sein (Wunsch: nie ein Loch vor der Figur)
@@ -93,6 +109,8 @@ public partial class Haupt
                 _tkLoecher++;
             }
         }
+        // Gegenprobe der Loch-Pruefung: beim ersten Loch fertig (der Rest des Gangs zeigt nichts Neues)
+        var lochGegenprobe = Arg("--nachladen-gegenprobe-langsam") && _tkLoecher > 0;
         // weiter auf dem Weg
         var schritt = (float)Math.Min(dt, 0.25) * 3f * StadtSpiel.Tempo;
         var pos = new Vector2(_ort.X, _ort.Z);
@@ -113,13 +131,37 @@ public partial class Haupt
             }
         }
         _ort = new Vector3(pos.X, _d.BodenAn(pos.X, pos.Y), pos.Y);
-        if (_tkI < _tkWeg.Count && jetzt - _tkAb < 30 * 60_000)
+        if (_tkI < _tkWeg.Count && jetzt - _tkAb < 30 * 60_000 && !lochGegenprobe)
         {
             return;
         }
         _tkFertig = true;
         _sm!.Punkt("Testkarte: Gang ueber die ganze Karte", jetzt - _tkAb);
-        if (_tkI < _tkWeg.Count)
+        var zweit = Arg("--testkarte-zweit");
+        // GU-23 F3: Tempo des Gangs mindestens schnellstes Joggen (6,0 m/s): kein Loch im Nahkreis auch beim Joggen
+        var gangMs = 3f * StadtSpiel.Tempo / StadtSzene.Meter;
+        GD.Print(string.Create(CultureInfo.InvariantCulture, $"TESTKARTE Tempo des Gangs {gangMs:0.0} m/s (schnellstes Joggen {FigurGang.HoechstMs:0.0} m/s), {(zweit ? "zweiter Start" : "kalter Start")}{(_nachAusSpeicher ? ", Stadt aus dem Zwischenspeicher" : "")}"));
+        if (gangMs < FigurGang.HoechstMs)
+        {
+            _sm.Fehlt($"Testkarte: Gang langsamer als schnellstes Joggen ({gangMs:0.0} m/s)");
+        }
+        if (zweit && !_nachAusSpeicher)
+        {
+            _sm.Fehlt("Testkarte: zweiter Start las die Stadt nicht aus dem Zwischenspeicher");
+        }
+        // GU-23 F3 = a: Kachel bauen = Stadtteil lesen (kalt: schneiden) und bauen, hoechster Wert ueber alle gebauten Stadtteile
+        if (_kachelBauJe.Count > 0)
+        {
+            var (kHoch, msHoch) = _kachelBauJe.Select(kv => (kv.Key, kv.Value + (kv.Key < _nachTeilMs.Length ? _nachTeilMs[kv.Key] : 0)))
+                .MaxBy(x => x.Item2);
+            _sm.Punkt(zweit ? "Testkarte: Kachel bauen (lesen und bauen, hoechstens)" : "Testkarte: Kachel bauen kalt (schneiden und bauen, hoechstens)", msHoch);
+            GD.Print(string.Create(CultureInfo.InvariantCulture, $"TESTKARTE Kachel bauen: {_kachelBauJe.Count} Stadtteile gebaut, hoechstens {msHoch:0.0} ms (Stadtteil {kHoch}, davon bauen {_kachelBauJe[kHoch]:0.0} ms)"));
+        }
+        else
+        {
+            _sm.Fehlt("Testkarte: kein Stadtteil nachgebaut (Messpunkt Kachel bauen fehlt)");
+        }
+        if (_tkI < _tkWeg.Count && !lochGegenprobe)
         {
             _sm.Fehlt($"Testkarte: Gang nach 30 Minuten nicht fertig (Wegpunkt {_tkI} von {_tkWeg.Count})");
         }
@@ -134,9 +176,15 @@ public partial class Haupt
         // GU-17 Frage 4 = b: Stadt gerechnet hoechstens 2 s und Gehen 400/100 ms auch mit der Testkarte. Scharf erst mit dem
         // echten Nachladen (TestkarteGrenzenScharf, Meldung GU-13): heute rechnet Godot alle 256 Stadtteile vorab (195 s), die
         // Grenze waere in jedem Lauf rot und braeche die Probe vor den folgenden Schritten ab; bis dahin nur Angabe im Protokoll
+        var faktor = Arg("--startmessung-grenzen-gegenprobe") ? 0.01 : 1;
         if (TestkarteGrenzenScharf)
         {
-            _sm.GrenzenPruefen("Testkarte: ", false, "Testkarte Gang", true, Arg("--startmessung-grenzen-gegenprobe") ? 0.01 : 1);
+            _sm.GrenzenPruefen("Testkarte: ", false, "Testkarte Gang", true, faktor, nurGehen: !zweit);
+            if (zweit && _sm.Punkte.FirstOrDefault(p => p.Name.StartsWith("Testkarte: Kachel bauen (", StringComparison.Ordinal)) is { Name: not null } kb
+                && kb.Ms > KachelBauenGrenzeMs * faktor)
+            {
+                _sm.Fehlt(string.Create(CultureInfo.InvariantCulture, $"Grenze: {kb.Name} {kb.Ms:0} ms ueber {KachelBauenGrenzeMs * faktor:0} ms"));
+            }
         }
         else
         {
@@ -156,6 +204,12 @@ public partial class Haupt
         GD.Print(bericht);
         File.WriteAllText(datei, bericht);
         _tkEndeWarten = true;
+        if (lochGegenprobe)
+        {
+            // Gegenprobe: nicht auf Pruefzeilen und Zwischenspeicher warten (der langsame Hintergrund braeuchte Minuten)
+            _tkEndeWarten = false;
+            GetTree().Quit();
+        }
     }
 
     private bool _tkEndeWarten;
