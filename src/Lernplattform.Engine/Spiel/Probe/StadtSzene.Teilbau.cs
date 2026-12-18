@@ -46,6 +46,17 @@ public sealed partial class StadtSzene
 
         public int NeuGebaut { get; internal set; }
 
+        /// <summary>P12-1020 B3: weitere Tueren in Wandfarbe je Haus aus dem letzten Bau (<see cref="WeitereTuerenMitVorrat"/>).</summary>
+        internal Dictionary<WeitereEingang, WeitereErgebnis> Weitere = [];
+
+        /// <summary>Zaehlung des letzten Baus: weitere Tueren uebernommen und neu gerechnet (je Haus mit Tuer).</summary>
+        public int WeitereUebernommen { get; internal set; }
+
+        public int WeitereNeu { get; internal set; }
+
+        /// <summary>Nur fuer die Gegenprobe der Tests: jedes Haus bekommt das erste gemerkte Ergebnis, auch bei anderen Eingaben.</summary>
+        internal bool WeitereFalschFuerTests { get; set; }
+
         /// <summary>Nur fuer die Gegenprobe der Tests: der erste Ort wird auch bei geaenderten Eingaben uebernommen.</summary>
         internal bool FalschUebernehmenFuerTests { get; set; }
 
@@ -58,9 +69,12 @@ public sealed partial class StadtSzene
                 Paket = null;
                 Kacheln = [];
                 KachelHaeuser = [];
+                Weitere = [];
                 Grafik = grafik;
             }
             Uebernommen = 0;
+            WeitereUebernommen = 0;
+            WeitereNeu = 0;
             NeuGebaut = 0;
         }
     }

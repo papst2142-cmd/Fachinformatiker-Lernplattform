@@ -1075,6 +1075,7 @@ public sealed partial class StadtSzene
         // Breite) und an beiden Seiten in Wandfarbe, auch wo die Tuer des Modells die Tuer ist (Lindenau, Anbau des Gewerbehofs); nach dem Faerben der
         // Gebaeude (sonst aendert die neue Wandfarbe den Hauptton, nach dem sie das ganze Modell umfaerben)
         var weitereVorher = new Dictionary<int, GrafikModell?>();
+        var weitereNeu = new Dictionary<WeitereEingang, WeitereErgebnis>();
         if (grafik is not null)
         {
             foreach (var t in tueren)
@@ -1084,10 +1085,23 @@ public sealed partial class StadtSzene
                         && t.Mitte.X <= x.Max.X + 0.05f && x.Min.Z - 0.05f <= t.Mitte.Y && t.Mitte.Y <= x.Max.Z + 0.05f);
                 if (h is not null && !h.Fein.Aktiv)
                 {
-                    StadtTueren.WeitereTuerenWeg(stuecke, h.StueckeVon, h.StueckeBis, grafik, umgefaerbt, t.Mitte, t.Aussen, h.Min, h.Max, t.Modell,
-                        weitereVorher);
+                    // P12-1020 B3: im Werkzeug mit Vorrat (gleiche Eingaben = Ergebnis des letzten Baus), das Spiel rechnet wie bisher
+                    if (vorrat is not null)
+                    {
+                        WeitereTuerenMitVorrat(vorrat, weitereNeu, stuecke, h.StueckeVon, h.StueckeBis, grafik, umgefaerbt, t.Mitte, t.Aussen, h.Min, h.Max, t.Modell,
+                            weitereVorher);
+                    }
+                    else
+                    {
+                        StadtTueren.WeitereTuerenWeg(stuecke, h.StueckeVon, h.StueckeBis, grafik, umgefaerbt, t.Mitte, t.Aussen, h.Min, h.Max, t.Modell,
+                            weitereVorher);
+                    }
                 }
             }
+        }
+        if (vorrat is not null)
+        {
+            vorrat.Weitere = weitereNeu;
         }
         // Engine-Welle A 1.4.0: das Laufraster entsteht neben der Grundlage weiter (die Eingaben stehen jetzt fest, keine wird
         // danach geaendert); wer Laufraster liest, wartet darauf (der Reihe nach: sofort hier wie bisher)
