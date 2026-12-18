@@ -25,6 +25,7 @@ public partial class Haupt
     private string? _smZiel;
     private readonly List<string> _smZerlegung = [];
     private double _smFigurAb = -1;
+    private readonly List<Zeitbuch.Bild> _smFigurBilder = [];
     private double _smLetztesBild = -1;
 
     // GU-16 Punkt 1: Zerlegung je Schritt (Bilder mit Abschnitten, Zeitbuch)
@@ -90,9 +91,16 @@ public partial class Haupt
         _smLetztesBild = jetzt;
         // GU-16: ehrlicher Endpunkt nach "Los geht's": erst wenn auch Verkehr, Bus, Zug und Leute gebaut sind (diese Teile baut das
         // Spiel je Bild einen nach dem Tafelbild, Haupt.Bewegt.cs); Zusatz-Messpunkt, der Tafel-Messpunkt bleibt wie er war
+        // GU-19 Punkt 3: Zerlegung auch dieses Endpunkts (alle Bilder ab "Los geht's", Schritte der Tafel eingeschlossen)
+        if (_smFigurAb > 0 && _zbLetztesBild is { } fb)
+        {
+            _smFigurBilder.Add(fb);
+        }
         if (_smFigurAb > 0 && _bewegt is not null && _bewegtAufbau >= BewegtTeile)
         {
             _sm.Punkt("Figur anlegen bis alles Bewegte gebaut", jetzt - _smFigurAb);
+            _smZerlegung.Add(Zeitbuch.Zerlegung("Figur anlegen bis alles Bewegte gebaut", _smFigurBilder));
+            _smFigurBilder.Clear();
             _smFigurAb = -1;
         }
         if (_smJetzt is not null && _zbLetztesBild is { } zb)

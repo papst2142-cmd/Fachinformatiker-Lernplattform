@@ -93,6 +93,7 @@ public partial class Haupt
                 knoten.Visible = sichtbar;
             }
             _vorSichtbar.Clear();
+            VorwaermExtraEntfernen();
             KachelnAnwenden(true);
             KameraSetzen();
             _instanzenNeu = true;
@@ -160,6 +161,11 @@ public partial class Haupt
             return;
         }
         var mitte = box.GetCenter();
+        if (saetze)
+        {
+            // GU-19 Punkt 2: Tafel-Zeichenarten und Innenraum-Materialien mit uebersetzen (Haupt.VorwaermExtra.cs)
+            VorwaermExtraZeigen(mitte);
+        }
         var hoehe = Math.Max(box.Size.X, box.Size.Z) * 1.5f + 1f;
         _kamera.Near = 0.3f;
         _kamera.Far = hoehe * 3f;
