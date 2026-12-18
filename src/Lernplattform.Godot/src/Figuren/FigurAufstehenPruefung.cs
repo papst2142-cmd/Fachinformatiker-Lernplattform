@@ -7,6 +7,8 @@
 //     Bett Unterschenkel und Fuesse unter der Matratze-Oberseite (Ecken waagrecht innerhalb der Matratze, 1 cm Rand); im Stehen und Gehen nur
 //     gemeldet, mit dem Vergleichslauf (gewoehnlich gehen und anhalten): dort liegt die Sohle schon im ganzen Spiel tiefer (eigener Fund);
 //  c) Ziel: am Ende steht die Figur an der Steh-Stelle (Wurzel hoechstens ZielMm daneben, Haltung Stehen).
+// A 1.68.0 Teil 22 (Sammelliste 588): Fehlerart "Schuh im Boden beim Gehen/Stehen" im Vergleichslauf mit fester Grenze UnterMm;
+// Gegenprobe je Koerper (erste Kleidung): Sohle wie Teil 21 (Spielfigur.SohleAltFuerPruefung) muss rot sein.
 // Gegenprobe je Koerper: der Ablauf von Teil 17 (Spielfigur.AufstehenTeil17FuerPruefung) muss im Bett in b) und am Boden in a) rot sein.
 // Teil 19 (Funde Probe-Video aufstehen3: der Mann stand 20 cm hinter der Steh-Stelle auf, drehte sich um und ging zurueck, der hintere
 // Schuh streifte 11 Bilder die Bettseite): zweite Bett-Szene "bett_nah" mit der Steh-Stelle nah vor der Sitzstelle; gemessen
@@ -120,6 +122,23 @@ public static class FigurAufstehenPruefung
                 var ballGrenze30 = BallSprungMm;
                 GD.Print(string.Create(CultureInfo.InvariantCulture, $"FIGURPRUEFUNG aufstehen {k} {kl} vergleich_gehen_30: ballen {vergleich30.BallMm:0} mm ({vergleich30.BallWo})"));
                 GD.Print(string.Create(CultureInfo.InvariantCulture, $"FIGURPRUEFUNG aufstehen {k} {kl} vergleich_gehen: gang {vergleich.GangMm:0} mm ({vergleich.GangWo}) stehen {vergleich.StehMm:0} mm ({vergleich.StehWo}) sprung {vergleich.SprungMm:0} mm ({vergleich.SprungWo}) rutsch {vergleich.RutschMm:0} mm ({vergleich.RutschWo}) dreh {vergleich.DrehGrad:0} Grad/s ballen {vergleich.BallMm:0} mm ({vergleich.BallWo})"));
+                // A 1.68.0 Teil 22 (Sammelliste 588): Fehlerart "Schuh im Boden beim Gehen/Stehen": im gewoehnlichen Gehen und Anhalten liegt
+                // keine Ecke von Haut oder Kleidung mehr als UnterMm unter dem Boden (bis Teil 21 nur gemeldet: Mann Alltag 56/86 mm)
+                if (vergleich.GangMm > UnterMm || vergleich.StehMm > UnterMm)
+                {
+                    rot.Add(string.Create(CultureInfo.InvariantCulture, $"aufstehen {k} {kl} vergleich_gehen: Schuh im Boden beim Gehen {vergleich.GangMm:0} mm ({vergleich.GangWo}) / Stehen {vergleich.StehMm:0} mm ({vergleich.StehWo}), Grenze {UnterMm:0} mm"));
+                }
+                if (erste)
+                {
+                    // Gegenprobe: Sohle wie bis Teil 21 (Spielfigur.SohleAltFuerPruefung) muss rot sein
+                    Spielfigur.SohleAltFuerPruefung.Value = true;
+                    Ergebnis alt;
+                    try { alt = Messen(wurzel, aus, false, true); }
+                    finally { Spielfigur.SohleAltFuerPruefung.Value = false; }
+                    var altRot = alt.GangMm > UnterMm || alt.StehMm > UnterMm;
+                    GD.Print(string.Create(CultureInfo.InvariantCulture, $"FIGURPRUEFUNG aufstehen {k} {kl} gegenprobe_sohle: gang {alt.GangMm:0} mm ({alt.GangWo}) stehen {alt.StehMm:0} mm ({alt.StehWo}) {(altRot ? "ROT" : "ok")}"));
+                    if (!altRot) { rot.Add($"aufstehen {k} {kl} gegenprobe_sohle: Sohle wie Teil 21 nicht rot (Fehlerart Schuh im Boden blind)"); }
+                }
                 zeilen.Add(string.Create(CultureInfo.InvariantCulture, $" {{\"koerper\":\"{k}\",\"kleidung\":\"{kl}\",\"ort\":\"vergleich_gehen\",\"gang_mm\":{vergleich.GangMm:0},\"gang_wo\":\"{vergleich.GangWo}\",\"steh_mm\":{vergleich.StehMm:0},\"steh_wo\":\"{vergleich.StehWo}\",\"sprung_mm\":{vergleich.SprungMm:0},\"sprung_wo\":\"{vergleich.SprungWo}\"}}"));
                 foreach (var ort in new[] { "bett", "bett_nah", "bett_vorn", "boden", "mitte_seitlich", "mitte_vorn" })
                 {
@@ -182,14 +201,17 @@ public static class FigurAufstehenPruefung
                         // Gegenprobe Teil 20 (aufstehen6): Ablauf wie fa190fa
                         if (ort is "boden" or "mitte_vorn")
                         {
+                            // Teil 23: fa190fa hatte noch die alte Sohle (ohne Zugabe und ohne gehobene Zehen); mit der neuen Sohle hob das Bein
+                            // den springenden Ballen beim Losgehen in "mitte_vorn" (Mann) unter die Grenze, die Gegenprobe war blind
                             Spielfigur.AufstehenV6FuerPruefung.Value = true;
+                            Spielfigur.SohleAltFuerPruefung.Value = true;
                             Ergebnis g6, g630;
                             try
                             {
                                 g6 = Messen(wurzel, aus, imBett, mitte: mitte);
                                 g630 = Messen(wurzel, aus, imBett, mitte: mitte, bilderJeS: 30);
                             }
-                            finally { Spielfigur.AufstehenV6FuerPruefung.Value = false; }
+                            finally { Spielfigur.AufstehenV6FuerPruefung.Value = false; Spielfigur.SohleAltFuerPruefung.Value = false; }
                             // Teil 21: in "mitte_vorn" faengt j) den Fusssprung bei 60 oder bei 30 Bildern je s (Frau nur bei 30)
                             var springt6 = g6.BallMm > _ballGrenze || g630.BallMm > ballGrenze30;
                             var blind6 = ort == "boden" ? g6.DrehGrad <= DrehGradS && !springt6 : !springt6;

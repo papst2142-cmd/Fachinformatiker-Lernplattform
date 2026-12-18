@@ -364,9 +364,22 @@ public sealed class Spielfigur
 
     /// <summary>Teil 22: die Ferse haelt beim Aufsetzen nur, wenn die Bewegung den Fuss in diesem Anteil des Umlaufs stehen laesst.</summary>
     public const float AufsetzenPhase = 0.2f;
+    /// <summary>Nur die Gegenprobe (Teil 22, Sammelliste 588): Schuhsohle wie bis Teil 21 (Figur ohne Sohlen-Zugabe, Zehen und Fuss
+    /// nicht ueber den Boden gehoben; AsyncLocal).</summary>
+    public static readonly System.Threading.AsyncLocal<bool> SohleAltFuerPruefung = new();
+
+    /// <summary>Teil 22: so tief (m) darf ein Punkt der Sohle unter dem Boden liegen, bevor Zehen oder Fuss gehoben werden.</summary>
+    public const float SohleSpielM = 0.001f;
 
     /// <summary>Teil 22: Sohlenpunkte (unterste Punkte von Schuh und Fuss) nur auf diesem Raster (m) je Knochen gesammelt.</summary>
     private const float SohleRasterM = 0.01f;
+
+    /// <summary>Teil 23 (Nico 18.12.2026 16:06 MEZ, Video Schuh-Fix beim Losgehen: "wenn mein Fuss sich so bewegen wuerde, haette ich
+    /// mir den Fuss gebrochen"): die Zehen heben sich hoechstens so weit (Grad, wie ein Fuss beim Abrollen); reicht das nicht, hebt
+    /// sich das Bein (bisher bis 80 Grad, in 2 Bildern beim Losgehen ganz abgeknickt).</summary>
+    public const float ZehMaxGrad = 35f;
+
+    private static bool SohleDrehFuss => System.Environment.GetEnvironmentVariable("B2SOHLEFUSS") == "an";
 
     /// <summary>Teil 22: so lange (s) nach dem Wechsel ins Gehen gilt das Anlaufen (erster Schritt).</summary>
     private const float AnlaufZeit = 0.6f;
@@ -1686,6 +1699,9 @@ public sealed class Spielfigur
                 hebung += vorher - TiefsterPunkt(_hB);
             }
         }
+        // A 1.68.0 Teil 22 (Sammelliste 588): die Fusshoehe stellt den Ballen-Knochen wie beim Original ohne Schuh; die Schuhsohle lag
+        // darunter (Mann Alltag 12 mm, Hosenanzug 10 mm im Boden). Die Figur steht um die Dicke der Sohle hoeher.
+        if (art != "liegen" && !SohleAltFuerPruefung.Value) { hebung += SohleZugabe(); }
         FigurGelenke.Mischen(_von, _hB, Glatt(_wechsel), _h);
         var hebungZiel = hebung;
         var alteUebergaenge = FigurUebergangPruefung.AlteUebergaengeFuerPruefung.Value;
@@ -1782,6 +1798,11 @@ public sealed class Spielfigur
         {
             _links.Haelt = _rechts.Haelt = false;
             HaltVerschub = 0f;
+        }
+        if (!SohleAltFuerPruefung.Value && tun is not (FigurTun.Sitzen or FigurTun.Liegen) && art is not ("liegen" or "Sitting_Idle_Loop")
+            && !art.StartsWith("GroundSit", StringComparison.Ordinal))
+        {
+            SohleUeberBoden(ort.Y);
         }
         if (ichSicht != _ichZuletzt)
         {
@@ -1916,8 +1937,13 @@ public sealed class Spielfigur
         hebung += vorher - TiefsterPunkt(h);
         _gl.Global(h, g);
         var ball = Math.Min((_skelZuModell * g[_ballL].Origin).Y, (_skelZuModell * g[_ballR].Origin).Y);
-        return Math.Max(0f, (ball + hebung) * _m.Skala);
+        // Teil 23 (Sammelliste 588): die Figur steht um die Sohlen-Zugabe hoeher, der Ballen im Stand also auch
+        return Math.Max(0f, (ball + hebung + SohleZugabeHalt()) * _m.Skala);
     }
+
+    /// <summary>Teil 23 (Sammelliste 588): Sohlen-Zugabe (Datei-Einheiten), um die Ballen- und Fersen-Halt ihre Hoehen ueber dem Boden
+    /// verschieben, damit sie wie bis Teil 22 greifen (sonst setzte die Ferse der Frau beim Losgehen 1 Bild frueher auf, Rutschen 2,7 cm).</summary>
+    private float SohleZugabeHalt() => SohleAltFuerPruefung.Value ? 0f : SohleZugabe();
 
     private void FussHalt(float dt, float skala, float boden, float einheiten, bool neu)
     {
@@ -1961,12 +1987,13 @@ public sealed class Spielfigur
                     lagen[q] = welt * Lage(fersePunkte[q], _g);
                     if (lagen[q].Y < tief) { (tief, tiefIdx) = (lagen[q].Y, q); }
                 }
-                var hoch = (tief - boden) / einheiten;
+                var zug = SohleZugabeHalt() * _m.Skala;
+                var hoch = ((tief - boden) / einheiten) - zug;
                 if (hoch > LuftM) { f.WarInLuft = true; }
                 if (f.Haelt || f.Nachsetzen || (anlauf && !_gang.Steht(links, _phase, _mischung) && !Rueckwaerts(links))) { f.FerseIdx = null; }
                 else if (f.FerseIdx is { } fi)
                 {
-                    if ((lagen[fi].Y - boden) / einheiten > FerseLosM) { f.FerseIdx = null; }
+                    if (((lagen[fi].Y - boden) / einheiten) - zug > FerseLosM) { f.FerseIdx = null; }
                 }
                 else if (f.WarInLuft && hoch <= FerseBodenM && _gang.Steht(links, (_phase + AufsetzenPhase) % 1f, _mischung))
                 {
@@ -3055,6 +3082,70 @@ public sealed class Spielfigur
         }).ToArray();
         _sohleZugabe = tief == float.MaxValue ? 0f : Math.Max(0f, -(hebung + tief));
         return _sohleZugabe.Value;
+    }
+
+    /// <summary>
+    /// Teil 22 (Sammelliste 588, Fund Pruefbilder 4: Schuh beim Gehen bis 55 mm, beim Anhalten bis 86 mm im Boden): die Zehen der
+    /// Bewegungsdatei zeigen beim Abrollen und im Ruheschritt nach unten, mit den laengeren Schuhen reicht die Spitze unter den Boden.
+    /// Je Fuss: zuerst die Zehen (Ballen-Knochen) um das Ballengelenk hoch drehen, bis die Sohle auf dem Boden liegt (wie ein Fuss beim
+    /// Abrollen); liegt dann noch ein Punkt unter dem Boden (Ferse), den Fuss um den Knoechel so drehen, dass der tiefste Punkt am hoechsten
+    /// liegt; zuletzt das Bein (Fuss mit seiner Drehung) so weit heben. Die Punkte werden wie beim Haeuten mit allen Gewichten gerechnet.
+    /// </summary>
+    private void SohleUeberBoden(float boden)
+    {
+        if (_sohle is null) { SohleZugabe(); }
+        if (_sohle is null) { return; }
+        var welt = Knoten.Transform * _skelZuModell;
+        var spiel = SohleSpielM * Knoten.Transform.Basis.Y.Length() / Math.Max(_m.Skala, 1e-6f);
+        var zuSkel = welt.Basis.Inverse();
+        foreach (var (seite, ball, fuss, oben, knie) in new[] { (0, _ballL, _fussL, _obenL, _knieL), (1, _ballR, _fussR, _obenR, _knieR) })
+        {
+            var punkte = _sohle[seite];
+            if (punkte.Length == 0) { continue; }
+            _gl.Global(_h, _g);
+            // im Skelettraum rechnen: Hoehe ueber dem Boden = Weltlage y
+            float Tiefst(int dreh, Basis? um, Vector3 mitte)
+            {
+                var t = float.MaxValue;
+                foreach (var p in punkte) { t = Math.Min(t, (welt * Lage(p, _g, dreh, um, mitte)).Y); }
+                return t;
+            }
+            Vector3 TiefsterPunkt()
+            {
+                var (t, w) = (float.MaxValue, Vector3.Zero);
+                foreach (var p in punkte) { var q = Lage(p, _g); var y = (welt * q).Y; if (y < t) { (t, w) = (y, q); } }
+                return w;
+            }
+            foreach (var (knochen, bis) in SohleDrehFuss ? new[] { (ball, ZehMaxGrad), (fuss, 30f) } : new[] { (ball, ZehMaxGrad) })
+            {
+                if (Tiefst(-1, null, default) >= boden - spiel) { break; }
+                var mitte = _g[knochen].Origin;
+                var oben2 = (zuSkel * Vector3.Up).Normalized();
+                var achse = (TiefsterPunkt() - mitte).Cross(oben2);
+                if (achse.LengthSquared() < 1e-12f) { continue; }
+                achse = achse.Normalized();
+                // groesster tiefster Punkt ueber dem Winkel (beim Fuss heben sich Ferse und senkt sich die Spitze)
+                var (bester, besterWert) = (0f, Tiefst(-1, null, default));
+                for (var i = 1; i <= 32; i++)
+                {
+                    var a = Mathf.DegToRad(bis * i / 32f);
+                    var w = Tiefst(knochen, new Basis(achse, a), mitte);
+                    if (w > besterWert + 1e-6f) { (bester, besterWert) = (a, w); }
+                    if (w >= boden) { break; }
+                }
+                if (bester <= 0f) { continue; }
+                var eltern = _gl.Eltern(knochen);
+                var elternB = eltern >= 0 ? _g[eltern].Basis.Orthonormalized() : Basis.Identity;
+                var achseLokal = (elternB.Inverse() * achse).Normalized();
+                _h.R[knochen] = (new Quaternion(achseLokal, bester) * _h.R[knochen]).Normalized();
+                _gl.Global(_h, _g);
+            }
+            var unten = Tiefst(-1, null, default);
+            if (unten < boden - spiel)
+            {
+                _gl.BeinHalt(_h, _g, oben, knie, fuss, zuSkel * new Vector3(0f, boden - unten, 0f));
+            }
+        }
     }
 
     private float GrundTiefe()
