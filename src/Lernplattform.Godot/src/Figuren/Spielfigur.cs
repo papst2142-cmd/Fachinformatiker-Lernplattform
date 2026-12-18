@@ -251,11 +251,29 @@ public sealed class Spielfigur
     private float _aufZeit, _aufBlickGrad, _aufBoden;
     private Vector3 _aufHuefte;
     private Vector2? _aufWurzel;
+    // A 1.68.0 Teil 18: Huefte der Sitzhaltung an der Bettkante (Welt, waagrecht), tiefster Punkt von Haut und Kleidung im Sitzen am
+    // Boden (Datei-Einheiten, je Figur einmal), Gang nach GroundSit_Exit zur Steh-Stelle (Lage, Tempo)
+    private Vector2 _aufKante;
+    private float? _grundTief, _aufKnie;
+    private Vector3? _aufGang, _aufSteh;
+    private float _aufGangMs, _aufStehZeit;
     private (Vector3 Ort, float Blick, float AlteGroesse)? _aufSitz, _liegeHl;
     private (float X1, float Z1, float X2, float Z2)? _liegeBett;
 
     /// <summary>Dauer (s) des Aufsetzens, Halten im Sitzen, Huefte so weit (m) innen von der Bettkante.</summary>
     public const float AufSitzS = 1.0f, AufDrehS = 0.8f, AufHaltS = 0.3f, AufKanteM = 0.12f;
+
+    /// <summary>A 1.68.0 Teil 18: Dauer (s) des Rueckens im Sitzen zur Bettkante und des Wechsels ins Sitzen an der Kante; Gang zur
+    /// Steh-Stelle nach dem Aufstehen am Boden: hoechstens so schnell (m/s), Beschleunigung und Bremsen (m/s^2).</summary>
+    public const float AufRueckS = 0.7f, AufKanteS = 0.6f, AufGangMs = 0.9f, AufGangA = 1.5f;
+
+    /// <summary>Teil 18: Abstand (m) der Sitzstelle von den Bettecken; Dauer (s) des Aufstehens von der Bettkante, bevor sie zur Steh-Stelle geht.</summary>
+    public const float AufEckeM = 0.3f, AufStehS = 0.8f;
+
+    /// <summary>Nur die Gegenprobe der Pruefung Aufstehen: Ablauf wie Teil 17 (AsyncLocal, Sammelliste 307).</summary>
+    public static readonly System.Threading.AsyncLocal<bool> AufstehenTeil17FuerPruefung = new();
+
+    private static bool AufstehenV3 => !AufstehenTeil17FuerPruefung.Value && System.Environment.GetEnvironmentVariable("B2AUFSTEHEN") != "v2";
 
     public static bool AufstehenAn => System.Environment.GetEnvironmentVariable("B2AUFSTEHEN") != "aus" && !FigurUebergangPruefung.AlteUebergaengeFuerPruefung.Value;
 
@@ -1014,6 +1032,41 @@ public sealed class Spielfigur
         bool ichSicht = false)
     {
         var skala = _m.Skala * einheiten;
+        // A 1.68.0 Teil 18: bewegt sich die Figur oder legt/setzt sie sich, endet das Aufstehen aus dem Liegen sofort. Nach dem Aufstehen am
+        // Boden geht sie von der Aufsteh-Stelle zur Steh-Stelle (Fund Probe-Video v2: Sprung 878 mm in einem Bild); das Tempo steigt und
+        // faellt weich (hoechstens AufGangMs, AufGangA), die Fuesse setzen wie im Gehen auf.
+        if (_auf > 0 && (ms > 0.05f || tun is not (FigurTun.Stehen or FigurTun.Gehen))) { _auf = 0; _aufGang = null; _aufSteh = null; }
+        if (_auf > 0 && _aufSteh is { } st)
+        {
+            // Bett: von der Kante aufstehen an der Stelle der Fuesse, danach zur Steh-Stelle gehen
+            _aufStehZeit += dt;
+            if (_aufStehZeit >= AufStehS)
+            {
+                _aufSteh = null;
+                if (new Vector2(ort.X - st.X, ort.Z - st.Z).Length() / einheiten >= 0.05f) { _aufGang = st; _aufGangMs = FigurGang.Anlauf; }
+                else { _auf = 0; }
+            }
+            else { ort = st with { Y = ort.Y }; ms = 0f; tun = FigurTun.Stehen; if (_aufSitz is { } sb) { richtung = Mathf.RadToDeg(sb.Blick); } }
+        }
+        if (_auf > 0 && _aufGang is { } gp)
+        {
+            var hin = new Vector2(ort.X - gp.X, ort.Z - gp.Z);
+            var rest = hin.Length() / einheiten;
+            if (rest < 0.01f) { _auf = 0; _aufGang = null; }
+            else
+            {
+                // wie das Anhalten im Spiel (FigurGang.Auslauf): nie langsamer als FigurGang.Anlauf, dann stehen
+                var v = Math.Max(FigurGang.Anlauf, Math.Min(AufGangMs, Math.Min(MathF.Sqrt(2f * AufGangA * rest), _aufGangMs + (AufGangA * dt))));
+                var schritt = Math.Min(rest, v * dt);
+                var r = hin.Normalized() * (schritt * einheiten);
+                _aufGang = new Vector3(gp.X + r.X, ort.Y, gp.Z + r.Y);
+                _aufGangMs = v;
+                richtung = Mathf.RadToDeg(MathF.Atan2(hin.X, hin.Y));
+                ort = _aufGang.Value;
+                ms = v;
+                tun = FigurTun.Gehen;
+            }
+        }
         // Drehung weich nachfuehren (hoechstens 540 Grad je Sekunde), beim ersten Bild sofort; in der Ich-Sicht sofort
         // (P12-902: die ganze Figur dreht mit dem Blick, das Auge bleibt vor dem Gesicht)
         var ziel = Mathf.DegToRad(richtung);
@@ -1026,12 +1079,17 @@ public sealed class Spielfigur
         // Bettkante drehen (Sitzen an der Kante zur Stelle, an der die Figur danach steht), kurz sitzen, dann das Aufstehen aus dem Sitzen
         // (Ruheschritt). Boden (kein Bett): 1 s an der Liegestelle aufsetzen, dann die Bewegung GroundSit_Exit, dann Stehen mit Ruheschritt. Bewegt sich die Figur oder legt sie sich wieder
         // hin, endet der Ablauf sofort. B2AUFSTEHEN=aus = Stand bis Teil 16.
-        if (tun == FigurTun.Liegen) { _auf = 0; _liegeHl = haltung; _liegeBett = bett; }
+        if (tun == FigurTun.Liegen) { _auf = 0; _aufGang = null; _aufSteh = null; _liegeHl = haltung; _liegeBett = bett; }
         else if (_auf == 0 && _art == "liegen" && tun is FigurTun.Stehen or FigurTun.Gehen && ms <= 0.05f && AufstehenAn && _liegeHl is { } lh)
         {
             _auf = 1;
             _aufZeit = 0f;
             _aufWurzel = null;
+            _aufGang = null;
+            _aufSteh = null;
+            _aufGangMs = 0f;
+            _grundTief = null;
+            _aufKnie = null;
             _aufBlickGrad = Mathf.RadToDeg(lh.Blick);
             // Huefte der liegenden Figur (Welt): dort setzt sie sich auf (Fund Probe-Video: am Boden glitt sie 0,8 m zur Steh-Stelle)
             _gl.Global(_h, _g);
@@ -1045,9 +1103,20 @@ public sealed class Spielfigur
                 var d = new[] { (Math.Abs(x - Math.Min(bt.X1, bt.X2)), new Vector2(Math.Min(bt.X1, bt.X2), z), new Vector2(-1, 0)), (Math.Abs(x - Math.Max(bt.X1, bt.X2)), new Vector2(Math.Max(bt.X1, bt.X2), z), new Vector2(1, 0)),
                     (Math.Abs(z - Math.Min(bt.Z1, bt.Z2)), new Vector2(x, Math.Min(bt.Z1, bt.Z2)), new Vector2(0, -1)), (Math.Abs(z - Math.Max(bt.Z1, bt.Z2)), new Vector2(x, Math.Max(bt.Z1, bt.Z2)), new Vector2(0, 1)) }
                     .OrderBy(q => q.Item1).First();
-                var sitz = d.Item2 - (d.Item3 * (AufKanteM * einheiten));
+                var kante = d.Item2;
+                if (AufstehenV3)
+                {
+                    // Teil 18: an der Kante zur Steh-Stelle, aber auf Hoehe der Huefte der liegenden Figur (kurzer Weg im Sitzen; den Rest zur
+                    // Steh-Stelle geht sie nach dem Aufstehen), mit AufEckeM Abstand von den Ecken
+                    var rand = AufEckeM * einheiten;
+                    float An(float w, float a, float b) => Math.Clamp(w, Math.Min(a, b) + rand, Math.Max(Math.Min(a, b) + rand, Math.Max(a, b) - rand));
+                    kante = d.Item3.X != 0f ? new Vector2(kante.X, An(_aufHuefte.Z, bt.Z1, bt.Z2)) : new Vector2(An(_aufHuefte.X, bt.X1, bt.X2), kante.Y);
+                }
+                var sitz = kante - (d.Item3 * (AufKanteM * einheiten));
                 var matratze = lh.Ort.Y - ((Figur.LiegenRuecken + Figur.LiegenUeber) * lh.AlteGroesse);
                 _aufSitz = (new Vector3(sitz.X, matratze - ((Figur.SitzUnten + Figur.SitzSpalt) * lh.AlteGroesse), sitz.Y), MathF.Atan2(d.Item3.X, d.Item3.Y), lh.AlteGroesse);
+                // Teil 18: Huefte der Sitzhaltung (HaltungLage: SitzHuefteM vor der Sitzstelle), dorthin rueckt die Figur im Sitzen am Boden
+                _aufKante = sitz + (d.Item3 * (SitzHuefteM * einheiten));
             }
             else
             {
@@ -1055,17 +1124,41 @@ public sealed class Spielfigur
                 _aufSitz = null;
             }
         }
-        if (_auf > 0 && (ms > 0.05f || tun is not (FigurTun.Stehen or FigurTun.Gehen))) { _auf = 0; }
         string? aufArt = null;
-        if (_auf > 0)
+        if (_auf > 0 && _aufGang is null && _aufSteh is null)
         {
             _aufZeit += dt;
-            if (_aufSitz is { } sz)
+            if (_aufSitz is { } sz && AufstehenV3)
+            {
+                // Teil 18 (Fund Probe-Video v2: im Sitzen an der Kante rutschte die Figur 36 cm zur Kante, Schuhe bis 318 mm durch die
+                // Matratze): aufsetzen, im Sitzen auf der Matratze zur Kante drehen (Beine waagrecht ueber der Matratze), zur Kante ruecken
+                // (Beine ragen waagrecht ueber die Kante), erst dann ins Sitzen an der Kante (die Unterschenkel fallen ausserhalb des Betts)
+                var t1 = AufSitzS;
+                var t2 = t1 + AufDrehS;
+                var t3 = t2 + AufRueckS;
+                var von = Mathf.DegToRad(_aufBlickGrad);
+                if (_aufZeit < t1) { aufArt = "GroundSit_Idle_Loop"; _drehung = von; }
+                else if (_aufZeit < t2) { aufArt = "GroundSit_Idle_Loop"; _drehung = von + (Mathf.Wrap(sz.Blick - von, -Mathf.Pi, Mathf.Pi) * Glatt((_aufZeit - t1) / AufDrehS)); }
+                else if (_aufZeit < t3) { aufArt = "GroundSit_Idle_Loop"; _drehung = sz.Blick; }
+                else if (_aufZeit < t3 + AufKanteS + AufHaltS) { tun = FigurTun.Sitzen; haltung = sz; aufArt = "Sitting_Idle_Loop"; _drehung = sz.Blick; }
+                else
+                {
+                    // aufstehen dort, wo die Fuesse stehen (Mitte der Ballen und Fussknochen der Sitzhaltung)
+                    _gl.Global(_h, _g);
+                    var welt = Knoten.Transform * _skelZuModell;
+                    var fuss = (welt * _g[_ballL].Origin + welt * _g[_ballR].Origin + welt * _g[_fussL].Origin + welt * _g[_fussR].Origin) / 4f;
+                    _aufSteh = new Vector3(fuss.X, ort.Y, fuss.Z);
+                    _aufStehZeit = 0f;
+                    ort = _aufSteh.Value;
+                    _drehung = sz.Blick;
+                }
+            }
+            else if (_aufSitz is { } sz2)
             {
                 // Bett (Fund Probe-Video: beim direkten Drehen zur Kante schwangen die Unterschenkel bis 23 cm durch die Matratze): erst auf
                 // der Matratze aufsetzen (am Boden sitzen, Knie oben), dann zur Kante drehen und die Beine ueber die Kante ins Sitzen
                 if (_aufZeit < AufSitzS) { aufArt = "GroundSit_Idle_Loop"; _drehung = Mathf.DegToRad(_aufBlickGrad); }
-                else if (_aufZeit < AufSitzS + AufDrehS + AufHaltS) { tun = FigurTun.Sitzen; haltung = sz; aufArt = "Sitting_Idle_Loop"; _drehung = sz.Blick; }
+                else if (_aufZeit < AufSitzS + AufDrehS + AufHaltS) { tun = FigurTun.Sitzen; haltung = sz2; aufArt = "Sitting_Idle_Loop"; _drehung = sz2.Blick; }
                 else { _auf = 0; }
             }
             else
@@ -1073,6 +1166,15 @@ public sealed class Spielfigur
                 var exit = FigurBewegungen.Hole("GroundSit_Exit").Length;
                 if (_aufZeit < AufSitzS + AufHaltS) { aufArt = "GroundSit_Idle_Loop"; _drehung = Mathf.DegToRad(_aufBlickGrad); }
                 else if (_aufZeit < AufSitzS + AufHaltS + exit) { aufArt = "GroundSit_Exit"; _drehung = Mathf.DegToRad(_aufBlickGrad); }
+                else if (AufstehenV3 && _aufWurzel is { } aw && new Vector2(ort.X - aw.X, ort.Z - aw.Y).Length() / einheiten >= 0.05f)
+                {
+                    // Teil 18: ab hier zur Steh-Stelle gehen (erstes Bild hier, die weiteren oben)
+                    _aufGang = new Vector3(aw.X, ort.Y, aw.Y);
+                    _aufGangMs = FigurGang.Anlauf;
+                    ort = _aufGang.Value;
+                    ms = FigurGang.Anlauf;
+                    tun = FigurTun.Gehen;
+                }
                 else { _auf = 0; }
             }
         }
@@ -1136,7 +1238,7 @@ public sealed class Spielfigur
             }
             if (art != "gang") { _zeit = ZeitVersatz; }
             if (_auf > 0 && _art == "liegen") { _wechselDauer = AufSitzS; }
-            if (_auf > 0 && _art == "GroundSit_Idle_Loop" && art == "Sitting_Idle_Loop") { _wechselDauer = AufDrehS; }
+            if (_auf > 0 && _art == "GroundSit_Idle_Loop" && art == "Sitting_Idle_Loop") { _wechselDauer = AufstehenV3 ? AufKanteS : AufDrehS; }
             if (art == "GroundSit_Exit") { _zeit = 0f; }
             _art = art;
         }
@@ -1162,6 +1264,8 @@ public sealed class Spielfigur
             _gl.Abtasten(a, _zeit, _hB);
             hebung = FigurFusshoehe.Bei(FigurModell.Tabelle().Fuss[_m.Koerper][art], _zeit);
             if (art == "Sitting_Idle_Loop") { HaendeUeberKleidung(_hB); }
+            // Teil 18: an der Bettkante reichen lange Beine unter den Boden (Mann 31 mm bei 45 cm Matratze): Unterschenkel nach vorn strecken
+            if (art == "Sitting_Idle_Loop" && _auf > 0 && _aufKnie is > 0f and var kw) { KnieStrecken(_hB, kw); }
             if (art == "Idle_Loop")
             {
                 // P12-882 F1 = a: entspannt stehen; die Sohle bleibt auf der Hoehe der Ruhehaltung (die geraden Beine heben das Becken)
@@ -1181,6 +1285,46 @@ public sealed class Spielfigur
         if (haltung is { } hl && tun is FigurTun.Sitzen or FigurTun.Liegen)
         {
             (basis, lage) = HaltungLage(hl, skala, tun == FigurTun.Liegen, einheiten, bett);
+            if (_auf > 0 && AufstehenV3 && tun == FigurTun.Sitzen && _aufKnie is null)
+            {
+                // Teil 18: einmal je Aufstehen messen, wie weit Schuhe und Haut der Sitzhaltung unter dem Boden (ort) liegen, und daraus den
+                // Winkel, um den die Unterschenkel nach vorn gehen (Hebung = Knie bis tiefster Punkt mal (1 - cos)), hoechstens 50 Grad
+                // Hoehe der fertigen Sitzhaltung wie HaltungLage, aber aus der Zielhaltung _hB (die gemischte Haltung _h ist im ersten Bild
+                // noch die Haltung am Boden)
+                var tief = GrundTiefe();
+                _gl.Global(_hB, _g);
+                var knieY = Math.Min((_skelZuModell * _g[_knieL].Origin).Y, (_skelZuModell * _g[_knieR].Origin).Y);
+                var huefteY = (_skelZuModell * ((_g[_obenL].Origin + _g[_obenR].Origin) / 2f)).Y;
+                var knieMitte = (_skelZuModell * ((_g[_knieL].Origin + _g[_knieR].Origin) / 2f)).Y;
+                var gesaess = Math.Min(huefteY, knieMitte) - (0.05f * _m.DateiHoehe);
+                var sitzY = hl.Ort.Y + ((Figur.SitzUnten + Figur.SitzSpalt) * hl.AlteGroesse) - (gesaess * skala);
+                var fehlt = ort.Y - (sitzY + (skala * tief));
+                var lang = skala * (knieY - tief);
+                _aufKnie = fehlt > 0f && lang > 1e-4f ? MathF.Acos(Math.Clamp(1f - (fehlt / lang), MathF.Cos(Mathf.DegToRad(50f)), 1f)) : 0f;
+                if (System.Environment.GetEnvironmentVariable("B2AUFSTEHENDIAG") == "1") { GD.Print($"AUFKNIE fehlt {fehlt:0.000} lang {lang:0.000} winkel {Mathf.RadToDeg(_aufKnie.Value):0.0}"); }
+            }
+        }
+        else if (_auf > 0 && AufstehenV3 && art is "GroundSit_Idle_Loop" or "GroundSit_Exit")
+        {
+            // Teil 18: im Sitzen am Boden bleibt die Huefte an ihrer Stelle (ueber der Huefte der liegenden Figur, im Bett beim Ruecken
+            // weich zur Huefte der Sitzhaltung an der Kante); der tiefste Punkt von Haut und Kleidung liegt genau auf Boden bzw. Matratze
+            // (Fund v2: Schuhe bis 27 mm im Boden). Beim GroundSit_Exit bleibt die Wurzel stehen, die Hoehe geht weich in die des Stehens.
+            _grundTief ??= GrundTiefe();
+            var sitzY = _aufBoden - (_grundTief.Value * skala);
+            if (art == "GroundSit_Idle_Loop" || _aufWurzel is null)
+            {
+                var hz = new Vector2(_aufHuefte.X, _aufHuefte.Z);
+                if (_aufSitz is not null) { hz = hz.Lerp(_aufKante, Glatt(Math.Clamp((_aufZeit - AufSitzS - AufDrehS) / AufRueckS, 0f, 1f))); }
+                _gl.Global(_hB, _g);
+                var off = basis * (_skelZuModell * ((_g[_obenL].Origin + _g[_obenR].Origin) / 2f));
+                _aufWurzel = new Vector2(hz.X - off.X, hz.Y - off.Z);
+                lage = new Vector3(_aufWurzel.Value.X, sitzY, _aufWurzel.Value.Y);
+            }
+            else
+            {
+                var w = Glatt(Math.Clamp((float)(_zeit / FigurBewegungen.Hole("GroundSit_Exit").Length), 0f, 1f));
+                lage = new Vector3(_aufWurzel.Value.X, Mathf.Lerp(sitzY, _aufBoden + (hebung * skala), w), _aufWurzel.Value.Y);
+            }
         }
         else if (_auf > 0 && art is "GroundSit_Idle_Loop" or "GroundSit_Exit")
         {
@@ -1735,6 +1879,24 @@ public sealed class Spielfigur
         }
     }
 
+    /// <summary>A 1.68.0 Teil 18: beide Unterschenkel um <paramref name="winkel"/> (Bogenmass) um das Knie nach vorn strecken, der Fuss
+    /// behaelt seine Richtung (die Sohle bleibt waagrecht).</summary>
+    private void KnieStrecken(Haltung h, float winkel)
+    {
+        foreach (var (knie, fuss) in new[] { (_knieL, _fussL), (_knieR, _fussR) })
+        {
+            _gl.Global(h, _g);
+            var b0 = _g[knie].Origin;
+            var c0 = _g[fuss].Origin;
+            var vorn = (_skelZuModell.Basis.Inverse() * _gang.Vorn).Normalized();
+            var achse = (c0 - b0).Cross(vorn).Normalized();
+            var q = new Quaternion(achse, winkel);
+            if ((q * (c0 - b0)).Dot(vorn) < (c0 - b0).Dot(vorn)) { q = new Quaternion(achse, -winkel); }
+            Drehen(h, knie, q);
+            Drehen(h, fuss, q.Inverse());
+        }
+    }
+
     /// <summary>Knochen <paramref name="i"/> im Skelettraum um <paramref name="q"/> drehen (Kinder drehen mit).</summary>
     private void Drehen(int i, Quaternion q) => Drehen(_h, i, q);
 
@@ -1785,6 +1947,24 @@ public sealed class Spielfigur
             }
         }
         return tief;
+    }
+
+    /// <summary>A 1.68.0 Teil 18: tiefster Punkt (y, Datei-Einheiten im Raum des Figur-Knotens) aller sichtbaren Netze in der Haltung _hB
+    /// (Sitzen am Boden).</summary>
+    private float GrundTiefe()
+    {
+        var g = new Transform3D[_gl.Anzahl];
+        _gl.Global(_hB, g);
+        var tief = float.MaxValue;
+        foreach (var m in _m.Haut.Concat(_m.Kleidung).Where(m => m.Visible && m.Mesh is not null && m.Skin is not null))
+        {
+            foreach (var h in FigurNetz.HautVon(_m.Skelett, m, null))
+            {
+                var p = FigurNetz.Gehaeutet(_m.Skelett, h, i => g[i]);
+                foreach (var v in h.Punkte) { tief = Math.Min(tief, (_skelZuModell * p[v]).Y); }
+            }
+        }
+        return tief == float.MaxValue ? TiefsterPunkt(_hB) : tief;
     }
 
     private (Basis, Vector3) HaltungLage((Vector3 Ort, float Blick, float AlteGroesse) hl, float skala, bool liegt, float meter,
