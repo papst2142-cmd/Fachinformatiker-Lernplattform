@@ -158,8 +158,6 @@ public partial class Haupt : StadtBild
         _stadtEingaben = (teile, schluessel, speicher, schere, stellen, fest, jahreszeit);
         var zuletzt = speicher is not null && !alleOrte && !OrteAus ? StadtSpeicher.ZuletztLesen(speicher, schluessel) : null;
         string[] behalten = zuletzt is { } zb ? [zb.Schluessel] : [];
-        // Umstieg Godot (L12): mit --testkarte die Stadt aus dieser Datei (Nachlade-Probe, Haupt.Testkarte.cs)
-        var testkarte = TestkarteFassung();
         _rechnen = Task.Run(() =>
         {
             var uhr = Stopwatch.StartNew();
@@ -202,6 +200,9 @@ public partial class Haupt : StadtBild
                 fertig.GesamtMs = (long)Math.Ceiling(_ausSpeicherMs);
                 return fertig;
             }
+            // Umstieg Godot (L12): mit --testkarte die Stadt aus dieser Datei (Nachlade-Probe, Haupt.Testkarte.cs); im Hintergrund
+            // gelesen, damit ein Lesefehler wie jeder Rechenfehler als STADT_FEHLER endet
+            var testkarte = TestkarteFassung();
             var neu = StadtRechnen.Rechnen(Quelle.Lesen, GD.Print, schere, stellen, fest, jahreszeit, fassung: testkarte, alleOrte: alleOrte);
             if (speicher is not null)
             {
@@ -243,6 +244,8 @@ public partial class Haupt : StadtBild
             GD.PrintErr("STADT_FEHLER " + f);
             Fehler.Melden("Stadt rechnen: " + f);
             _rechnen = null;
+            // L12: mit --testkarte gleich mit Bericht beenden (Lauf 82 hing sonst bis zum Zeitlimit)
+            TestkarteAbbruch("Stadt rechnen: " + f?.GetType().Name + " " + f?.Message);
             return true;
         }
         _rechnen = null;

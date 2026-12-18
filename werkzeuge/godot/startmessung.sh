@@ -10,6 +10,11 @@
 #   startmessung.sh <godot> <projektordner> <ausgabeordner> [<testkarte.fistadt>]
 set -uo pipefail
 G=$1; p=$(realpath "$2"); aus=$(realpath -m "$3")
+# Testkarte vor jedem cd aufloesen (Lauf 82: realpath nach "cd $p" fand den relativen Pfad nicht, Godot bekam "" und hing 45 min)
+tk=""
+if [ -n "${4:-}" ]; then
+  tk=$(realpath -e "$4") || { echo "FEHLER: Testkarte $4 fehlt"; exit 1; }
+fi
 rm -rf "$aus"; mkdir -p "$aus"
 runde() { # $1 Name, $2 Datenordner, weitere: Schalter
   local name=$1 d=$2; shift 2
@@ -28,17 +33,19 @@ runde messung "$aus/daten" --startmessung "$aus/startmessung.txt"
 # Gegenprobe in eigenem Datenordner (leer, damit die Platzwahl wieder "Starten" zeigt), Grafikweg wie gemessen
 mkdir -p "$aus/gegenprobe/austausch/godot"; cp "$aus/daten/austausch/godot/grafikweg.json" "$aus/daten/austausch/godot/"stadt_*.bin "$aus/gegenprobe/austausch/godot/" 2>/dev/null
 runde gegenprobe "$aus/gegenprobe" --startmessung "$aus/gegenprobe.txt" --startmessung-gegenprobe
-if [ -n "${4:-}" ]; then
+if [ -n "$tk" ]; then
   s=$SECONDS
-  (cd "$p" && timeout 2700 "$G" --path . --resolution 1280x720 -- --testkarte "$(realpath "$4")" --startmessung "$aus/testkarte.txt" > "$aus/testkarte.log" 2>&1)
+  (cd "$p" && timeout 1800 "$G" --path . --resolution 1280x720 -- --testkarte "$tk" --startmessung "$aus/testkarte.txt" > "$aus/testkarte.log" 2>&1)
   echo "testkarte: $((SECONDS - s)) s"
+  grep -aE "Stadt gerechnet|STADT_FEHLER|vorwaermen fertig|^TESTKARTE" "$aus/testkarte.log" | cut -c1-300 | head -8
+  [ -f "$aus/testkarte.txt" ] || { echo "-- letzte Zeilen testkarte.log:"; tail -15 "$aus/testkarte.log" | cut -c1-300; }
 fi
 echo "== Messung"; cat "$aus/startmessung.txt" 2>/dev/null || echo "kein Bericht"
 echo "== Gegenprobe (muss rot sein)"; grep -E "ragt ueber den Rand|^STARTMESSUNG" "$aus/gegenprobe.txt" 2>/dev/null | head -3
 ok=1
 grep -q "^STARTMESSUNG gruen" "$aus/startmessung.txt" 2>/dev/null || ok=0
 grep -q "^STARTMESSUNG rot" "$aus/gegenprobe.txt" 2>/dev/null && grep -q "ragt ueber den Rand" "$aus/gegenprobe.txt" || ok=0
-if [ -n "${4:-}" ]; then
+if [ -n "$tk" ]; then
   echo "== Testkarte"; grep -h "^TESTKARTE" "$aus/testkarte.log"; cat "$aus/testkarte.txt" 2>/dev/null || echo "kein Bericht"
   grep -q "^STARTMESSUNG gruen" "$aus/testkarte.txt" 2>/dev/null || ok=0
 fi

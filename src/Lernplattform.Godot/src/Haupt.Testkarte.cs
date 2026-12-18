@@ -125,6 +125,20 @@ public partial class Haupt
         GetTree().Quit();
     }
 
+    /// <summary>Stadt nicht gerechnet: mit --testkarte Bericht mit Fehler schreiben und beenden (sonst nichts).</summary>
+    private void TestkarteAbbruch(string grund)
+    {
+        if (TestkarteDatei() is null || StartmessungDatei() is not { } datei || _tkFertig)
+        {
+            return;
+        }
+        _tkFertig = true;
+        var m = new StartMessung();
+        m.Fehlt("Testkarte: " + grund);
+        File.WriteAllText(datei, m.Bericht());
+        GetTree().Quit(1);
+    }
+
     /// <summary>Weg wie <c>Nachladeprobe.Schlange</c> der App: Reihen im Abstand <paramref name="reihen"/>, Rand <paramref name="rand"/>.</summary>
     internal static List<(float X, float Z)> Schlange(float breite, float tiefe, float reihen, float rand)
     {
