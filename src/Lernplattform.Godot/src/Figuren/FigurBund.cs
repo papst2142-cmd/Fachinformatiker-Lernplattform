@@ -176,6 +176,15 @@ public static class FigurBund
         // Guertel in Abschnitten mit wenig Platz zu weit hinein)
         var su = Enumerable.Range(0, N).Select(b => Enumerable.Range(-2, 5).Max(o => su0[(b + o + N) % N])).ToArray();
         var so = Enumerable.Range(0, N).Select(b => Enumerable.Range(-2, 5).Max(o => so0[(b + o + N) % N])).ToArray();
+        if (Konvex)
+        {
+            // Rock 7: der Guertel spannt ueber Mulden des Oberteils (Hohlkreuz hinten), statt hineinzulaufen (siehe Konvex)
+            var zu = Enumerable.Range(0, N).Select(b => ru[b] + su[b]).ToArray();
+            var zo = Enumerable.Range(0, N).Select(b => ro[b] + so[b]).ToArray();
+            KonvexStellen(zu);
+            KonvexStellen(zo);
+            for (var b = 0; b < N; b++) { su[b] = zu[b] - ru[b]; so[b] = zo[b] - ro[b]; }
+        }
         float Innen(int b, float y)
         {
             var k = (int)MathF.Floor((y - hMin) / Stufe);
@@ -217,6 +226,95 @@ public static class FigurBund
             x.Mesh = am;
         }
         return max;
+    }
+
+    /// <summary>Rock 7 (Nico 18.12.2026 10:57 MEZ, Kleid Rennen 0:37 und Bluse+Rock Joggen 0:25 "Kuhle hinten im Ruecken", auch v7):
+    /// beim Engerstellen lief der Guertel hinten in das Hohlkreuz des Oberteils hinein; von schraeg oben sah man ihn dort als S-Kurve
+    /// (Knick). Gewichte waren nicht die Ursache (Probe Guertel nur am Becken: gleiches Bild). Jetzt wird der Umriss des Guertels
+    /// (Soll-Abstand je Winkel-Abschnitt, oben und unten) nach aussen konvex gemacht: er spannt gerade ueber die Mulde, bleibt sonst
+    /// eng an der Taille. Nur nach aussen. B2BUNDKONVEX=aus fuer Vergleiche.</summary>
+    public static readonly bool Konvex = System.Environment.GetEnvironmentVariable("B2BUNDKONVEX") != "aus";
+
+    /// <summary>Abstaende je Winkel-Abschnitt (Mitte des Abschnitts) nach aussen konvex machen: liegt ein Punkt innerhalb der Strecke
+    /// zwischen seinen Nachbarn, wandert er auf sie; wiederholt bis nichts mehr wandert.</summary>
+    private static void KonvexStellen(float[] r)
+    {
+        var n = r.Length;
+        Vector2 P(int b, float rr) { var w = ((b + 0.5f) / n * Mathf.Tau) - MathF.PI; return new Vector2(MathF.Sin(w), MathF.Cos(w)) * rr; }
+        for (var runde = 0; runde < 4 * n; runde++)
+        {
+            var geaendert = false;
+            for (var b = 0; b < n; b++)
+            {
+                var a = P((b + n - 1) % n, r[(b + n - 1) % n]);
+                var c = P((b + 1) % n, r[(b + 1) % n]);
+                var d = P(b, 1f);
+                // Strahl t*d trifft Strecke a + u*(c - a)
+                var e = c - a;
+                var nenner = (d.X * e.Y) - (d.Y * e.X);
+                if (MathF.Abs(nenner) < 1e-9f) { continue; }
+                var t = ((a.X * e.Y) - (a.Y * e.X)) / nenner;
+                if (t > r[b] + 1e-5f) { r[b] = t; geaendert = true; }
+            }
+            if (!geaendert) { break; }
+        }
+    }
+
+    /// <summary>Rock 7 (Nico 18.12.2026, Kleid Rennen 0:37 und Joggen 0:25: Guertel knickt hinten, auch in v7): die Guertel-Ecken hingen
+    /// zu 2-3 % an den Oberschenkeln (Ausgangsmodell). Beim Rennen schwingt das Bein weit nach hinten, 20 cm ueber dem Hueftgelenk
+    /// zieht das den Guertel auf der Seite des hinteren Beins nach unten: Knick. Jetzt haengt der Guertel nur an Becken und
+    /// Wirbelsaeule (Anteile der Beine entfernt, Rest auf 1 gerechnet). Probe ohne sichtbare Wirkung, darum nur mit B2BUNDSTEIF=an.</summary>
+    public static readonly bool Steif = System.Environment.GetEnvironmentVariable("B2BUNDSTEIF") == "an";
+
+    /// <summary>Probe Rock 7: B2BUNDBECKEN=an haengt den Guertel ganz an das Becken (ohne Wirbelsaeule).</summary>
+    public static readonly bool NurBecken = System.Environment.GetEnvironmentVariable("B2BUNDBECKEN") == "an";
+
+    private static bool IstBein(string kn) => kn.StartsWith("thigh", StringComparison.Ordinal) || kn.StartsWith("calf", StringComparison.Ordinal)
+        || kn.StartsWith("foot", StringComparison.Ordinal) || kn.StartsWith("ball", StringComparison.Ordinal);
+
+    /// <summary>Beine aus den Gewichten des Guertels nehmen (siehe <see cref="Steif"/>).</summary>
+    public static void Steifstellen(Skeleton3D sk, IList<MeshInstance3D> outfit)
+    {
+        foreach (var x in outfit.Where(x => FigurRock.IstRock(x.Name.ToString()) && x.Mesh is ArrayMesh))
+        {
+            var q = (ArrayMesh)x.Mesh;
+            var bein = Enumerable.Range(0, x.Skin.GetBindCount()).Select(bi => IstBein(FigurNetz.KnochenName(sk, x.Skin, bi))).ToArray();
+            var becken = Enumerable.Range(0, x.Skin.GetBindCount()).FirstOrDefault(bi => FigurNetz.KnochenName(sk, x.Skin, bi) == "pelvis", -1);
+            var am = new ArrayMesh();
+            for (var i = 0; i < q.GetSurfaceCount(); i++)
+            {
+                var arr = q.SurfaceGetArrays(i);
+                var v = arr[(int)Mesh.ArrayType.Vertex].AsVector3Array();
+                var bo = (int[])((int[])arr[(int)Mesh.ArrayType.Bones]).Clone();
+                var st = bo.Length / v.Length;
+                if (IstGuertel(q.SurfaceGetMaterial(i)?.ResourceName ?? ""))
+                {
+                    var we = (float[])((float[])arr[(int)Mesh.ArrayType.Weights]).Clone();
+                    for (var j = 0; j < v.Length; j++)
+                    {
+                        var rest = 0f;
+                        for (var k = 0; k < st; k++)
+                        {
+                            if (bo[(j * st) + k] < bein.Length && bein[bo[(j * st) + k]]) { we[(j * st) + k] = 0f; } else { rest += we[(j * st) + k]; }
+                        }
+                        if (NurBecken && becken >= 0)
+                        {
+                            for (var k = 0; k < st; k++) { bo[(j * st) + k] = k == 0 ? becken : bo[(j * st) + k]; we[(j * st) + k] = k == 0 ? 1f : 0f; }
+                            continue;
+                        }
+                        if (rest <= 1e-6f) { continue; }
+                        for (var k = 0; k < st; k++) { we[(j * st) + k] /= rest; }
+                    }
+                    arr[(int)Mesh.ArrayType.Weights] = we;
+                    arr[(int)Mesh.ArrayType.Bones] = bo;
+                }
+                am.AddSurfaceFromArrays(Mesh.PrimitiveType.Triangles, arr, null, null, FigurNetz.Format(q, i, st));
+                am.SurfaceSetMaterial(i, q.SurfaceGetMaterial(i));
+                am.SurfaceSetName(i, q.SurfaceGetName(i));
+            }
+            am.ResourceName = q.ResourceName;
+            x.Mesh = am;
+        }
     }
 
     /// <summary>Bund senkrecht stellen (siehe <see cref="Gerade"/>). Rueckgabe: groesste Verschiebung (m).</summary>
@@ -445,6 +543,7 @@ public static class FigurBund
         EngerMax = 0f;
         var abOben = AbstandObenFuer(outfit);
         if (Enger) { EngerMax = Engerstellen(outfit); }
+        if (Steif) { Steifstellen(sk, outfit); }
         else if (Gerade) { GeradeMax = Geradestellen(outfit); }
         var guertel = new List<Vector3>();
         var gGewichte = new List<Dictionary<string, float>>();
