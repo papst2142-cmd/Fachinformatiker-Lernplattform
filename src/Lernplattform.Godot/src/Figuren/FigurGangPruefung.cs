@@ -5,6 +5,9 @@
 //     hoechstens RutschenCm;
 //  b) Takt: die Bewegung laeuft hoechstens TaktBis und mindestens TaktAb mal so schnell wie ihr eigener Takt (gemischte Laenge der
 //     zwei Bewegungen der Mischung); sonst wirkt das Laufen wie Zeitlupe (Nicos Fund A 1.62.0) oder wie Trippeln.
+// A 1.68.0 Teil 22 (Nico 18.12.2026 11:03 MEZ "das normale Gehen ruckelt wie ein Stottern"): zusaetzlich c) Aufsetzen rutscht: der Punkt
+// der Schuhsohle, der nach dem Schwung zuerst den Boden beruehrt, wandert in den ersten AufsetzenS hoechstens RutschenCm (der Ballen allein
+// sah die zuerst aufsetzende Ferse nicht); Gegenprobe Aufsetzen wie Teil 21 (FersenHaltAusFuerPruefung) muss rot sein.
 // Gegenprobe: die Mischung bis A 1.62.0 (hoechstens 60 % Joggen, nie Rennen) im Hoechsttempo muss im Takt rot sein.
 using System;
 using System.Collections.Generic;
@@ -29,11 +32,17 @@ public static class FigurGangPruefung
     /// <summary>Mischung bis A 1.62.0: Gehtempo 0, ab 3,0 m/s 60 % Joggen.</summary>
     public static float AlteMischung(float ms, float gehMs) => Math.Clamp((ms - gehMs) / (FigurGang.RuhigMs - gehMs), 0f, 1f) * FigurGang.RuhigMischung;
 
-    public readonly record struct Ergebnis(float Ms, float Mischung, float Takt, float MaxRutschenCm, float SchritteJeS);
+    public readonly record struct Ergebnis(float Ms, float Mischung, float Takt, float MaxRutschenCm, float SchritteJeS, float SohleCm = 0f, string SohleWo = "-");
 
-    public static Ergebnis Pruefen(Node wurzel, PyObjekt aussehen, float ms, bool alt)
+    /// <summary>Teil 22 (Nico 18.12.2026 10:49 MEZ "die Beine glitschen jetzt schon beim normalen Gehen"): Aufsetzen: nach dem Schwung (Sohle
+    /// hoeher als LuftCm) beruehrt der erste Punkt der Sohle den Boden (hoechstens SohleBodenCm) und bleibt die ersten AufsetzenS an seiner
+    /// Stelle. Der Ballen-Knochen allein sah die zuerst aufsetzende Ferse nicht (sie rutschte 10-15 cm).</summary>
+    public const float SohleBodenCm = 1f, LuftCm = 3f, AufsetzenS = 0.15f;
+
+    public static Ergebnis Pruefen(Node wurzel, PyObjekt aussehen, float ms, bool alt, bool ferseAus = false)
     {
         AlteMischungFuerPruefung.Value = alt;
+        Spielfigur.FersenHaltAusFuerPruefung.Value = ferseAus;
         try
         {
             var sf = new Spielfigur(aussehen);
@@ -50,10 +59,39 @@ public static class FigurGangPruefung
             var zaehler = 0;
             var phaseAlt = 0f;
             float phasenWeg = 0f;
+            // Teil 22: Aufsetzen: der Punkt der Sohle, der nach dem Schwung (alle Punkte hoeher als LuftCm) zuerst den Boden beruehrt
+            // (hoechstens SohleBodenCm), bleibt in den ersten AufsetzenS an seiner Stelle (waagrechter Abstand zur Stelle der Beruehrung)
+            var inLuft = new bool[2];
+            var auf = new (int Idx, Vector3 Stelle, int Bild)?[2];
+            var (sohleMax, sohleWo) = (0f, "-");
             for (var i = 0; i < Bilder; i++)
             {
                 ort += new Vector3(0f, 0f, ms * dt);
                 sf.Takt(dt, ort, 0f, 1f, ms, FigurTun.Gehen);
+                if (i >= 120 && sf.Stand.Art == "gang")
+                {
+                    var (sl, sr) = sf.SohleWelt();
+                    for (var s = 0; s < 2; s++)
+                    {
+                        var pk = s == 0 ? sl : sr;
+                        if (pk.Length == 0) { continue; }
+                        var qi = 0;
+                        for (var q = 1; q < pk.Length; q++) { if (pk[q].Y < pk[qi].Y) { qi = q; } }
+                        var hoch = (pk[qi].Y - ort.Y) * 100f;
+                        if (hoch > LuftCm) { inLuft[s] = true; auf[s] = null; }
+                        else if (inLuft[s] && hoch <= SohleBodenCm) { inLuft[s] = false; auf[s] = (qi, pk[qi], i); }
+                        if (auf[s] is { } a)
+                        {
+                            if (i - a.Bild > (int)MathF.Round(AufsetzenS / dt) || (pk[a.Idx].Y - ort.Y) * 100f > LuftCm) { auf[s] = null; }
+                            else
+                            {
+                                var d = pk[a.Idx] - a.Stelle;
+                                d.Y = 0f;
+                                if (d.Length() * 100f > sohleMax) { (sohleMax, sohleWo) = (d.Length() * 100f, string.Create(CultureInfo.InvariantCulture, $"{(i * dt):0.00} s {(s == 0 ? "links" : "rechts")}")); }
+                            }
+                        }
+                    }
+                }
                 var (m, phase, art) = sf.Stand;
                 if (i < 120 || art != "gang") { phaseAlt = phase; continue; } // 2 s Anlauf (Mischung folgt dem Tempo)
                 var dp = ((phase - phaseAlt) % 1f + 1f) % 1f;
@@ -81,11 +119,12 @@ public static class FigurGangPruefung
             }
             sf.Knoten.QueueFree();
             var takt = zaehler > 0 ? taktSumme / zaehler : 0f;
-            return new Ergebnis(ms, zaehler > 0 ? mSumme / zaehler : 0f, takt, maxR, zaehler > 0 ? 2f * phasenWeg / (zaehler * dt) : 0f);
+            return new Ergebnis(ms, zaehler > 0 ? mSumme / zaehler : 0f, takt, maxR, zaehler > 0 ? 2f * phasenWeg / (zaehler * dt) : 0f, sohleMax, sohleWo);
         }
         finally
         {
             AlteMischungFuerPruefung.Value = false;
+            Spielfigur.FersenHaltAusFuerPruefung.Value = false;
         }
     }
 
@@ -100,14 +139,18 @@ public static class FigurGangPruefung
             {
                 var e = Pruefen(wurzel, aus, ms, alt);
                 var taktRot = e.Takt < TaktAb || e.Takt > TaktBis;
-                if (!alt && (taktRot || e.MaxRutschenCm > RutschenCm))
+                if (!alt && (taktRot || e.MaxRutschenCm > RutschenCm || (art == "gehen" && e.SohleCm > RutschenCm)))
                 {
-                    rotListe.Add(string.Create(CultureInfo.InvariantCulture, $"Gang {k} {art} {ms:0.00} m/s: Takt {e.Takt:0.00} (erlaubt {TaktAb}-{TaktBis}), Rutschen bis {e.MaxRutschenCm:0.0} cm (erlaubt {RutschenCm})"));
+                    rotListe.Add(string.Create(CultureInfo.InvariantCulture, $"Gang {k} {art} {ms:0.00} m/s: Takt {e.Takt:0.00} (erlaubt {TaktAb}-{TaktBis}), Rutschen bis {e.MaxRutschenCm:0.0} cm, Aufsetzen rutscht {e.SohleCm:0.0} cm ({e.SohleWo}) (erlaubt {RutschenCm})"));
                 }
                 if (alt && !taktRot) { rotListe.Add(string.Create(CultureInfo.InvariantCulture, $"Gegenprobe Gang {k}: alte Mischung im Hoechsttempo Takt {e.Takt:0.00} nicht rot (Pruefung blind)")); }
                 zeilen.Add(string.Create(CultureInfo.InvariantCulture, $" {{\"koerper\":\"{k}\",\"bewegung\":\"{art}\",\"ms\":{ms:0.00},\"mischung\":{e.Mischung:0.000},\"takt\":{e.Takt:0.000},\"schritte_je_s\":{e.SchritteJeS:0.00},\"rutschen_cm\":{e.MaxRutschenCm:0.00}}}"));
-                GD.Print(string.Create(CultureInfo.InvariantCulture, $"FIGURPRUEFUNG gang {k} {art} {ms:0.00} m/s: mischung {e.Mischung:0.000} takt {e.Takt:0.000} schritte/s {e.SchritteJeS:0.00} rutschen {e.MaxRutschenCm:0.00} cm"));
+                GD.Print(string.Create(CultureInfo.InvariantCulture, $"FIGURPRUEFUNG gang {k} {art} {ms:0.00} m/s: mischung {e.Mischung:0.000} takt {e.Takt:0.000} schritte/s {e.SchritteJeS:0.00} rutschen {e.MaxRutschenCm:0.00} cm aufsetzen {e.SohleCm:0.00} cm ({e.SohleWo})"));
             }
+            // Teil 22: Gegenprobe Sohle rutscht: Aufsetzen wie bis Teil 21 (Spielfigur.FersenHaltAusFuerPruefung) muss im Gehen rot sein
+            var gf = Pruefen(wurzel, aus, 0.98f, false, ferseAus: true);
+            GD.Print(string.Create(CultureInfo.InvariantCulture, $"FIGURPRUEFUNG gang {k} gegenprobe_ferse 0.98 m/s: aufsetzen {gf.SohleCm:0.00} cm ({gf.SohleWo}) {(gf.SohleCm > RutschenCm ? "ROT" : "ok")}"));
+            if (gf.SohleCm <= RutschenCm) { rotListe.Add(string.Create(CultureInfo.InvariantCulture, $"Gegenprobe Gang {k}: Aufsetzen wie Teil 21, Ferse rutscht nur {gf.SohleCm:0.0} cm, nicht rot (Pruefung blind)")); }
         }
         return string.Join(",\n", zeilen);
     }

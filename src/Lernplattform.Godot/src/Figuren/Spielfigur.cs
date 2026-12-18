@@ -259,6 +259,12 @@ public sealed class Spielfigur
     // Boden (Datei-Einheiten, je Figur einmal), Gang nach GroundSit_Exit zur Steh-Stelle (Lage, Tempo)
     private Vector2 _aufKante;
     private float? _grundTief, _aufKnie;
+
+    /// <summary>Teil 22: Hebung der Figur (Datei-Einheiten), damit die Schuhsohle im Stehen auf dem Boden steht und nicht darunter.</summary>
+    private float? _sohleZugabe;
+
+    /// <summary>Teil 22: unterste Punkte von Schuh und Fuss je Knochen (Ballen, Fuss) im Raum des Knochens.</summary>
+    private SohlePunkt[][]? _sohle;
     private Vector3? _aufGang, _aufSteh;
     private float _aufGangMs, _aufStehZeit;
     private bool _aufGangLos;
@@ -333,6 +339,19 @@ public sealed class Spielfigur
     /// <summary>Nur die Gegenprobe (Teil 22): beim Ruheschritt setzt immer zuerst der Fuss mit dem weiteren Weg um, auch wenn der andere
     /// noch in der Luft haengt (Stand Teil 21; AsyncLocal).</summary>
     public static readonly System.Threading.AsyncLocal<bool> RuheErsterNachWegFuerPruefung = new();
+
+    /// <summary>Nur die Gegenprobe (Teil 22, Nico 18.12.2026 11:03 MEZ "das normale Gehen ruckelt, wie ein Stottern"): Aufsetzen wie bis Teil 21,
+    /// die Ferse rutscht nach dem Aufsetzen mit, bis der Ballen am Boden ist (AsyncLocal).</summary>
+    public static readonly System.Threading.AsyncLocal<bool> FersenHaltAusFuerPruefung = new();
+
+    /// <summary>Teil 22: ein Punkt der Sohle gilt als aufgesetzt bis so hoch (m) ueber dem Boden; die Ferse laesst los ab FerseLosM.</summary>
+    public const float FerseBodenM = 0.01f, FerseLosM = 0.02f, LuftM = 0.03f;
+
+    /// <summary>Teil 22: die Ferse haelt beim Aufsetzen nur, wenn die Bewegung den Fuss in diesem Anteil des Umlaufs stehen laesst.</summary>
+    public const float AufsetzenPhase = 0.2f;
+
+    /// <summary>Teil 22: Sohlenpunkte (unterste Punkte von Schuh und Fuss) nur auf diesem Raster (m) je Knochen gesammelt.</summary>
+    private const float SohleRasterM = 0.01f;
 
     /// <summary>Teil 22: so lange (s) nach dem Wechsel ins Gehen gilt das Anlaufen (erster Schritt).</summary>
     private const float AnlaufZeit = 0.6f;
@@ -429,6 +448,16 @@ public sealed class Spielfigur
         public bool AnlaufNach;
         /// <summary>Teil 15: Stelle (Welt), an der der nachsetzende Fuss aufsetzt (fest ab 70 % des Nachsetzens).</summary>
         public Vector3? Landung;
+
+        /// <summary>Teil 22: der Fuss war seit dem letzten Halt in der Luft (nur dann haelt die Ferse beim Aufsetzen).</summary>
+        public bool WarInLuft;
+
+        /// <summary>Teil 22: Punkt der Sohle, der beim Aufsetzen zuerst den Boden beruehrt hat, und seine Stelle (Welt).</summary>
+        public int? FerseIdx;
+        public Vector3 FerseAnker;
+
+        /// <summary>Teil 22: zuletzt angewandter waagrechter Versatz des Fersen-Halts (Welt).</summary>
+        public Vector3 FerseVerschub;
     }
 
     /// <summary>Gehtempo (m/s) dieses Koerpers im Original (Phase nach dem Standfuss): bis hier geht die Figur.</summary>
@@ -1859,6 +1888,7 @@ public sealed class Spielfigur
         var inv = welt.Basis.Inverse();
         HaltVerschub = 0f;
         _ballBoden ??= BallStand();
+        if (_sohle is null && neu && !FersenHaltAusFuerPruefung.Value) { SohleZugabe(); }
         foreach (var links in new[] { true, false })
         {
             var f = links ? _links : _rechts;
@@ -1874,15 +1904,58 @@ public sealed class Spielfigur
             // (nicht beim Weggehen nach dem Aufstehen: dort gilt das eigene Nachsetzen von Teil 21, Pruefung aufstehen)
             var anlauf = _anlaufRest > 0f && neu && _auf <= 0 && !FigurUebergangPruefung.AlteUebergaengeFuerPruefung.Value;
             if (anlauf && !f.Haelt && !_gang.Steht(links, _phase, _mischung) && !Rueckwaerts(links)) { steht = false; }
+            // A 1.68.0 Teil 22 (Nico 18.12.2026 11:03 MEZ, Rock-Video 0:10-0:22: "das normale Gehen ruckelt, wie ein Stottern, die Beine
+            // glitschen"): der Halt griff erst, wenn der Ballen am Boden war; beim Aufsetzen setzt aber die Ferse zuerst auf und rutschte bis
+            // dahin 0,1 s mit 1,2-1,7 m/s ueber den Boden (10-15 cm), dann stand der Fuss ruckartig still. Jetzt haelt der Punkt der Sohle, der
+            // zuerst aufsetzt, seine Stelle, bis der Ballen-Halt uebernimmt (dieser beginnt genau an der gehaltenen Stelle).
+            var fersePunkte = !FersenHaltAusFuerPruefung.Value && neu && _sohle is { } so ? so[links ? 0 : 1] : null;
+            var ferseVerschub = Vector3.Zero;
+            if (fersePunkte is { Length: > 0 })
+            {
+                var tief = float.MaxValue;
+                var tiefIdx = 0;
+                var lagen = new Vector3[fersePunkte.Length];
+                for (var q = 0; q < lagen.Length; q++)
+                {
+                    lagen[q] = welt * Lage(fersePunkte[q], _g);
+                    if (lagen[q].Y < tief) { (tief, tiefIdx) = (lagen[q].Y, q); }
+                }
+                var hoch = (tief - boden) / einheiten;
+                if (hoch > LuftM) { f.WarInLuft = true; }
+                if (f.Haelt || f.Nachsetzen || (anlauf && !_gang.Steht(links, _phase, _mischung) && !Rueckwaerts(links))) { f.FerseIdx = null; }
+                else if (f.FerseIdx is { } fi)
+                {
+                    if ((lagen[fi].Y - boden) / einheiten > FerseLosM) { f.FerseIdx = null; }
+                }
+                else if (f.WarInLuft && hoch <= FerseBodenM && _gang.Steht(links, (_phase + AufsetzenPhase) % 1f, _mischung))
+                {
+                    // (nur kurz vor dem Stand laut Bewegung: im Laufen streift der schwingende Fuss mitten im Schwung den Boden, der soll
+                    // weiterschwingen und nicht festgehalten werden)
+                    f.FerseIdx = tiefIdx;
+                    f.FerseAnker = lagen[tiefIdx];
+                    f.WarInLuft = false;
+                }
+                if (f.FerseIdx is { } fj)
+                {
+                    ferseVerschub = f.FerseAnker - lagen[fj];
+                    ferseVerschub.Y = 0f;
+                    if (ferseVerschub.Length() > 0.25f * einheiten) { f.FerseIdx = null; ferseVerschub = Vector3.Zero; }
+                }
+            }
             Vector3 verschub;
             if (steht)
             {
                 if (!f.Haelt || Math.Abs(Mathf.Wrap(_drehung - f.Drehung, -Mathf.Pi, Mathf.Pi)) > Mathf.DegToRad(25f))
                 {
+                    // Teil 22: hielt bis hier die Ferse, beginnt der Ballen-Halt an der gehaltenen Stelle (sonst spraenge der Fuss zurueck)
+                    // (Versatz der Ferse in diesem Bild, damit der Fuss beim Wechsel nicht springt)
+                    f.Anker = ball + (f.FerseIdx is not null && !f.Haelt ? ferseVerschub : Vector3.Zero);
                     f.Haelt = true;
-                    f.Anker = ball;
                     f.Drehung = _drehung;
+                    f.WarInLuft = false;
                 }
+                f.FerseVerschub = Vector3.Zero;
+                f.FerseIdx = null;
                 verschub = f.Anker - ball;
                 verschub.Y = 0;
                 var nachsetzen = false;
@@ -1959,6 +2032,8 @@ public sealed class Spielfigur
                     }
                 }
                 else { verschub = f.Rest * (f.RestZeit / 0.1f); }
+                if (f.FerseIdx is not null) { verschub += ferseVerschub; }
+                f.FerseVerschub = f.FerseIdx is not null ? ferseVerschub : Vector3.Zero;
                 // Teil 22 (Sammelliste 599): im ersten Schritt senkt das Mischen aus dem Stehen den schwingenden Fuss (das Stehen hat beide Fuesse
                 // am Boden), er schliff bis 44 cm flach ueber den Boden; ein freier Fuss, den die Bewegung schwingen laesst, hat hier mindestens
                 // die Hoehe, die er in der Bewegung haette
@@ -2841,6 +2916,89 @@ public sealed class Spielfigur
 
     /// <summary>A 1.68.0 Teil 18: tiefster Punkt (y, Datei-Einheiten im Raum des Figur-Knotens) aller sichtbaren Netze in der Haltung _hB
     /// (Sitzen am Boden).</summary>
+    /// <summary>Teil 22: ein Punkt der Sohle mit seinen Knochen, Gewichten und Lagen im Raum jedes Knochens (wie das Haeuten).</summary>
+    private readonly record struct SohlePunkt(int[] B, float[] W, Vector3[] L);
+
+    private static Vector3 Lage(SohlePunkt p, Transform3D[] g, int dreh = -1, Basis? um = null, Vector3 mitte = default)
+    {
+        var s = Vector3.Zero;
+        for (var i = 0; i < p.B.Length; i++)
+        {
+            var q = g[p.B[i]] * p.L[i];
+            if (p.B[i] == dreh && um is { } b) { q = mitte + (b * (q - mitte)); }
+            s += p.W[i] * q;
+        }
+        return s;
+    }
+
+    /// <summary>Teil 22 (Pruefung): Punkte der Sohle beider Fuesse (links, rechts) in Welt-Einheiten in der zuletzt gesetzten Haltung.</summary>
+    public (Vector3[] Links, Vector3[] Rechts) SohleWelt()
+    {
+        if (_sohle is null) { SohleZugabe(); }
+        var g = new Transform3D[_gl.Anzahl];
+        _gl.Global(_h, g);
+        var welt = Knoten.GlobalTransform * _skelZuModell;
+        Vector3[] Seite(int s) => _sohle is null ? [] : _sohle[s].Select(p => welt * Lage(p, g)).ToArray();
+        return (Seite(0), Seite(1));
+    }
+
+    /// <summary>Teil 22: so weit (Datei-Einheiten) liegt die Schuhsohle im entspannten Stehen unter dem Boden (einmal je Figur).</summary>
+    private float SohleZugabe()
+    {
+        if (_sohleZugabe is { } z) { return z; }
+        var h = _gl.Neu();
+        _gl.Abtasten(FigurBewegungen.Hole("Idle_Loop"), 0f, h);
+        var hebung = FigurFusshoehe.Bei(FigurModell.Tabelle().Fuss[_m.Koerper]["Idle_Loop"], 0f);
+        var vorher = TiefsterPunkt(h);
+        Entspannt(h);
+        hebung += vorher - TiefsterPunkt(h);
+        var g = new Transform3D[_gl.Anzahl];
+        _gl.Global(h, g);
+        var tief = float.MaxValue;
+        var links = new HashSet<int> { _ballL, _fussL };
+        var rechts = new HashSet<int> { _ballR, _fussR };
+        var roh = new[] { new List<(Vector3 Modell, SohlePunkt P)>(), new List<(Vector3 Modell, SohlePunkt P)>() };
+        foreach (var m in _m.Haut.Concat(_m.Kleidung).Where(m => m.Visible && m.Mesh is not null && m.Skin is not null))
+        {
+            foreach (var hv in FigurNetz.HautVon(_m.Skelett, m, null))
+            {
+                var p = FigurNetz.Gehaeutet(_m.Skelett, hv, i => g[i]);
+                foreach (var v in hv.Punkte)
+                {
+                    var k = hv.Knochen[hv.Bo[(v * hv.St) + FigurNetz.Staerkster(hv, v)]];
+                    var seite = links.Contains(k) ? 0 : rechts.Contains(k) ? 1 : -1;
+                    if (seite < 0) { continue; }
+                    var (bs, ws, ls, sw) = (new List<int>(), new List<float>(), new List<Vector3>(), 0f);
+                    for (var q = 0; q < hv.St; q++)
+                    {
+                        var w = hv.We[(v * hv.St) + q];
+                        if (w <= 0f) { continue; }
+                        var bi = hv.Bo[(v * hv.St) + q];
+                        bs.Add(hv.Knochen[bi]);
+                        ws.Add(w);
+                        ls.Add(hv.Bind[bi] * hv.V[v]);
+                        sw += w;
+                    }
+                    var modell = _skelZuModell * p[v];
+                    roh[seite].Add((modell, new SohlePunkt(bs.ToArray(), ws.Select(w => w / sw).ToArray(), ls.ToArray())));
+                    tief = Math.Min(tief, modell.Y);
+                }
+            }
+        }
+        // je Seite die Punkte bis 6 cm ueber dem tiefsten, auf einem Raster von SohleRasterM (auch in der Hoehe: Ferse und Spitze sind
+        // hochgezogen und werden erst tiefster Punkt, wenn der Fuss kippt) je der tiefste; Modell-Einheiten = Datei-Meter
+        _sohle = roh.Select(liste =>
+        {
+            if (liste.Count == 0) { return Array.Empty<SohlePunkt>(); }
+            var unten = liste.Min(x => x.Modell.Y);
+            return liste.Where(x => x.Modell.Y <= unten + 0.06f)
+                .GroupBy(x => ((int)MathF.Floor(x.Modell.X / SohleRasterM), (int)MathF.Floor(x.Modell.Y / SohleRasterM), (int)MathF.Floor(x.Modell.Z / SohleRasterM)))
+                .Select(gr => gr.MinBy(x => x.Modell.Y).P).ToArray();
+        }).ToArray();
+        _sohleZugabe = tief == float.MaxValue ? 0f : Math.Max(0f, -(hebung + tief));
+        return _sohleZugabe.Value;
+    }
+
     private float GrundTiefe()
     {
         var g = new Transform3D[_gl.Anzahl];
