@@ -3,6 +3,8 @@
 # 1) Runde wie aus der App mit Grafikweg-Messung (Godot startet sich dafuer selbst neu), Ende nach 8 s.
 # 2) Messrunde (--startmessung): Platzwahl, Figur anlegen, 7 Tafelseiten mit Layoutpruefung, Tafel zu, Gehen hin und zurueck,
 #    Innenraum betreten und verlassen; Bericht startmessung.txt (MESSPUNKT/BILDREIHE/FEHLER, STARTMESSUNG gruen|rot).
+#    GU-16: drei Messrunden je Lauf (startmessung.txt, startmessung2.txt, startmessung3.txt), je mit Zeilen ZERLEGUNG (wo die Zeit
+#    eines Schritts bleibt: Abschnitte der Spiel-Logik je Bild, Rest = Godot zeichnen/Treiber).
 # 3) Gegenprobe (--startmessung-gegenprobe, Rahmen 200 Punkte schmaler): muss rot sein und "ragt ueber den Rand" finden.
 # Grenzwerte gibt es noch keine (Entscheidung Nico mit den Messwerten); rot heute nur bei Haenger, fehlendem Wert oder Layout-Fund.
 # 4) Luecke L12, nur mit Testkarte (4. Wert): Stadt aus der Testkarte 256 x 256 rechnen und aufbauen, Gang ueber die ganze Karte
@@ -30,8 +32,11 @@ runde() { # $1 Name, $2 Datenordner, weitere: Schalter
 rm -f "$HOME/.local/share/godot/app_userdata/Fachinformatiker Lernplattform Spiel/renderer.cfg"
 runde runde1 "$aus/daten" --ende-nach 8
 runde messung "$aus/daten" --startmessung "$aus/startmessung.txt"
-# Gegenprobe in eigenem Datenordner (leer, damit die Platzwahl wieder "Starten" zeigt), Grafikweg wie gemessen
-mkdir -p "$aus/gegenprobe/austausch/godot"; cp "$aus/daten/austausch/godot/grafikweg.json" "$aus/daten/austausch/godot/"stadt_*.bin "$aus/gegenprobe/austausch/godot/" 2>/dev/null
+# Weitere Datenordner (leer, damit die Platzwahl wieder "Starten" zeigt), Grafikweg und Stadt wie gemessen
+leer() { mkdir -p "$aus/$1/austausch/godot"; cp "$aus/daten/austausch/godot/grafikweg.json" "$aus/daten/austausch/godot/"stadt_*.bin "$aus/$1/austausch/godot/" 2>/dev/null; }
+# GU-16 Punkt 1: drei Messungen je Lauf (Messung 2 und 3 in eigenem leeren Datenordner); gruen/rot zaehlt jede
+for n in 2 3; do leer "daten$n"; runde "messung$n" "$aus/daten$n" --startmessung "$aus/startmessung$n.txt"; done
+leer gegenprobe
 runde gegenprobe "$aus/gegenprobe" --startmessung "$aus/gegenprobe.txt" --startmessung-gegenprobe
 if [ -n "$tk" ]; then
   s=$SECONDS
@@ -40,10 +45,10 @@ if [ -n "$tk" ]; then
   grep -aE "Stadt gerechnet|STADT_FEHLER|vorwaermen fertig|^TESTKARTE" "$aus/testkarte.log" | cut -c1-300 | head -8
   [ -f "$aus/testkarte.txt" ] || { echo "-- letzte Zeilen testkarte.log:"; tail -15 "$aus/testkarte.log" | cut -c1-300; }
 fi
-echo "== Messung"; cat "$aus/startmessung.txt" 2>/dev/null || echo "kein Bericht"
+for f in startmessung startmessung2 startmessung3; do echo "== Messung $f"; cat "$aus/$f.txt" 2>/dev/null || echo "kein Bericht"; done
 echo "== Gegenprobe (muss rot sein)"; grep -E "ragt ueber den Rand|^STARTMESSUNG" "$aus/gegenprobe.txt" 2>/dev/null | head -3
 ok=1
-grep -q "^STARTMESSUNG gruen" "$aus/startmessung.txt" 2>/dev/null || ok=0
+for f in startmessung startmessung2 startmessung3; do grep -q "^STARTMESSUNG gruen" "$aus/$f.txt" 2>/dev/null || ok=0; done
 grep -q "^STARTMESSUNG rot" "$aus/gegenprobe.txt" 2>/dev/null && grep -q "ragt ueber den Rand" "$aus/gegenprobe.txt" || ok=0
 if [ -n "$tk" ]; then
   echo "== Testkarte"; grep -h "^TESTKARTE" "$aus/testkarte.log"; cat "$aus/testkarte.txt" 2>/dev/null || echo "kein Bericht"

@@ -23,6 +23,7 @@ public partial class Haupt
     public const double ZugBalkenBreite = 320;
 
     private ZugAnsicht? _zugAnsicht;
+    private ZugAnsicht? _zugVorab;
     private BewegtGruppe?[] _zugWagen = [];
     private BewegtGruppe?[] _zugBaeume = [];
     private BewegtGruppe? _zugLichtAnTag;
@@ -39,7 +40,9 @@ public partial class Haupt
 
     partial void BewegtZugNeu(BewegtTakt takt)
     {
-        var a = new ZugAnsicht(takt.Szene);
+        // GU-16: im Strang des Oeffnens schon gerechnet (nur fuer genau diese Szene), sonst wie bisher hier
+        var a = _zugVorab is { } z && ReferenceEquals(z.Szene, takt.Szene) ? z : new ZugAnsicht(takt.Szene);
+        _zugVorab = null;
         _zugAnsicht = a;
         GD.Print($"Zug-Ebenen: Paare vorher {a.EbenenPaareVorher}, nachher {a.Wagen.Sum(ZugEbenen.Paare)}");
         _zugWagen = new BewegtGruppe?[a.Wagen.Count];

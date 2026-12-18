@@ -131,6 +131,9 @@ public partial class Haupt
     /// <summary>GU-16: beim Start ohne Figur im Hintergrund gebaute Szene fuer die neue Figur (<see cref="SpielAnbindung.SzeneFuerNeueFigur"/>).</summary>
     private StadtSzene? _szeneNeueFigur;
 
+    /// <summary>GU-16: im Strang des Oeffnens gerechneter Verkehr und Zug fuer genau diese Szene (nimmt BewegtSchritt einmal).</summary>
+    private (StadtSzene Szene, Verkehr Verkehr, ZugAnsicht Zug)? _bewegtVorab;
+
     /// <summary>GU-16: Dauer des letzten Oeffnens im Hintergrund (nur Angabe im Start-Test).</summary>
     private double _kernOeffnenMs;
 
@@ -193,6 +196,15 @@ public partial class Haupt
             if (a.Spiel is { } sp)
             {
                 GD.Print("SPIELKERN Szene vorbereitet genommen: " + (sp.ZielVorbereitetGenommen ? "ja" : "nein"));
+                // GU-16: die reinen Rechnungen fuer Verkehr und Zug (vorher im ersten Spielbild auf dem Haupt-Strang, 76 und 130 ms)
+                // gleich hier im Strang des Oeffnens; das Spiel wartet auf ihn, die Zeit steht im Messpunkt. Gleiches Ergebnis: beide
+                // haengen nur von der Szene ab (BewegtSchritt nimmt sie nur fuer genau diese Szene)
+                if (!ohneVorbereitung)
+                {
+                    var vorabAb = uhr.Elapsed.TotalMilliseconds;
+                    _bewegtVorab = (sp.Szene, Verkehr.Fuer(sp.Szene), new ZugAnsicht(sp.Szene));
+                    GD.Print($"SPIELKERN Verkehr und Zug vorab in {uhr.Elapsed.TotalMilliseconds - vorabAb:0} ms");
+                }
             }
             GD.Print($"SPIELKERN offen in {uhr.ElapsedMilliseconds} ms (Inhalte laden {ladenMs:0} ms), nur ansehen: {a.NurAnsehen ?? "nein"}");
             _kernOeffnenMs = uhr.Elapsed.TotalMilliseconds;

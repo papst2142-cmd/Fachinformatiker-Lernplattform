@@ -85,7 +85,10 @@ public partial class Haupt
         {
             BewegtEntfernen();
             using var neuMessen = Zeitbuch.Abschnitt("Logik/Haken/Bewegt/Takt neu");
-            _bewegt = new BewegtTakt(spiel.Szene, spiel);
+            var vorab = _bewegtVorab is { } v && ReferenceEquals(v.Szene, spiel.Szene) ? v : ((StadtSzene, Verkehr, ZugAnsicht)?)null;
+            _bewegtVorab = null;
+            _zugVorab = vorab?.Item3;
+            _bewegt = new BewegtTakt(spiel.Szene, spiel, vorab?.Item2);
             _lichtUhr = new LichtUhr(spiel);
             _bewegtZeit = 0;
             _lichtZuletzt = default;
