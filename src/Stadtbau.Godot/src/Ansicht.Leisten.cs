@@ -97,6 +97,7 @@ public partial class Ansicht
     {
         var sk = Skalierung();
         var thema = new Theme { DefaultFont = GD.Load<FontFile>("res://schrift/Roboto-Regular.ttf"), DefaultFontSize = (int)Math.Round(16 * sk) };
+        LeistenDeckend(thema);
         Button Knopf(string text, Action a, Container wohin)
         {
             var k = new Button { Text = text, FocusMode = Control.FocusModeEnum.None, CustomMinimumSize = new Vector2(0, 44) * sk };

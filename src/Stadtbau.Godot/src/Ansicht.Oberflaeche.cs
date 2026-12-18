@@ -42,6 +42,7 @@ public partial class Ansicht
         var sk = Skalierung();
         var schrift = GD.Load<FontFile>("res://schrift/Roboto-Regular.ttf");
         var thema = new Theme { DefaultFont = schrift, DefaultFontSize = (int)Math.Round(18 * sk) };
+        LeistenDeckend(thema);
         var leiste = new PanelContainer { Theme = thema };
         leiste.SetAnchorsPreset(Control.LayoutPreset.TopWide);
         _kopf = leiste;

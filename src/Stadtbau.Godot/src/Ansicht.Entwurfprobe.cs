@@ -199,11 +199,23 @@ public partial class Ansicht
                 return;
             case 7 when Gewartet(60):
                 Speichern(ordner, "e4_auswahl.png");
+                _epTagBild = GetViewport().GetTexture().GetImage();
                 _entwurfNachtKnopf.ButtonPressed = true;
                 Weiter();
                 return;
             case 8 when Gewartet(60):
                 Speichern(ordner, "e5_nacht.png");
+                // Weisung P12-1009 F4: die Leisten haengen nicht vom Szenenlicht ab (Tag = Nacht in allen Leisten, nur der
+                // Nacht-Haken selbst darf sich aendern). Gegenprobe: mit --leisten-durchsichtig (Standard-Thema) rot.
+                var leistenAnders = LeistenUnterschied(_epTagBild!, GetViewport().GetTexture().GetImage(),
+                    [_kopf, _entwurfLinks, _entwurfOben, _entwurfRechts, _entwurfKamera], _entwurfNachtKnopf);
+                GD.Print($"ENTWURFPROBE LEISTEN Tag=Nacht {leistenAnders} Bildpunkte verschieden");
+                if (leistenAnders != 0)
+                {
+                    GD.PrintErr("ENTWURFPROBE FEHLER: Leisten aendern sich mit dem Szenenlicht");
+                    GetTree().Quit(1);
+                    return;
+                }
                 GD.Print("ENTWURFPROBE Bilder mit Leisten fertig");
                 GetTree().Quit(0);
                 return;
@@ -220,5 +232,36 @@ public partial class Ansicht
     {
         GD.PrintErr("ENTWURFPROBE FEHLER " + text);
         GetTree().Quit(1);
+    }
+
+    private Image? _epTagBild;
+
+    /// <summary>Bildpunkte, die sich in den Rechtecken der Leisten zwischen zwei Bildern unterscheiden (ohne das Rechteck
+    /// <paramref name="ausser"/>).</summary>
+    private static int LeistenUnterschied(Image a, Image b, Control[] leisten, Control ausser)
+    {
+        var weg = ausser.GetGlobalRect();
+        var n = 0;
+        foreach (var l in leisten)
+        {
+            if (!l.Visible)
+            {
+                continue;
+            }
+            var r = l.GetGlobalRect();
+            var x1 = Math.Min((int)r.End.X, a.GetWidth());
+            var y1 = Math.Min((int)r.End.Y, a.GetHeight());
+            for (var y = Math.Max(0, (int)r.Position.Y); y < y1; y++)
+            {
+                for (var x = Math.Max(0, (int)r.Position.X); x < x1; x++)
+                {
+                    if (!weg.HasPoint(new Vector2(x + 0.5f, y + 0.5f)) && a.GetPixel(x, y) != b.GetPixel(x, y))
+                    {
+                        n++;
+                    }
+                }
+            }
+        }
+        return n;
     }
 }

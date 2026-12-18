@@ -397,6 +397,7 @@ public partial class Ansicht : IInnenBild
         };
         _kopfReihe.AddChild(_innen3DKnopf);
         _kopfReihe.MoveChild(_innen3DKnopf, _ortWahl.GetIndex() + 1);
+        OrteFuellen();
 
         // ---- links: Katalog ----
         var links = new PanelContainer { Theme = thema, Visible = false };
@@ -484,8 +485,13 @@ public partial class Ansicht : IInnenBild
     private void OrteFuellen()
     {
         _ortWahl.Clear();
-        if (_projekt is not { } p)
+        // Weisung P12-1009 F5: ohne Projekt oder ohne Innenraeume steht wie im bisherigen Werkzeug "Keine Innenraeume" im Feld
+        // (vorher leer und nicht als Ort-Wahl erkennbar)
+        if (_projekt is not { } p || p.Innenorte.Count == 0)
         {
+            _ortWahl.AddItem(Texte.KeineInnenraeume);
+            _ortWahl.SetItemMetadata(0, "");
+            _ortWahl.Select(0);
             _ortWahl.Disabled = _innen3DKnopf.Disabled = true;
             return;
         }
@@ -494,7 +500,7 @@ public partial class Ansicht : IInnenBild
             _ortWahl.AddItem(p.OrtName(o));
             _ortWahl.SetItemMetadata(_ortWahl.ItemCount - 1, o);
         }
-        _ortWahl.Disabled = _innen3DKnopf.Disabled = p.Innenorte.Count == 0;
+        _ortWahl.Disabled = _innen3DKnopf.Disabled = false;
     }
 
     private void InnenLeistenZeigen()
