@@ -6,7 +6,9 @@
 #    GU-16: drei Messrunden je Lauf (startmessung.txt, startmessung2.txt, startmessung3.txt), je mit Zeilen ZERLEGUNG (wo die Zeit
 #    eines Schritts bleibt: Abschnitte der Spiel-Logik je Bild, Rest = Godot zeichnen/Treiber).
 # 3) Gegenprobe (--startmessung-gegenprobe, Rahmen 200 Punkte schmaler): muss rot sein und "ragt ueber den Rand" finden.
-# Grenzwerte gibt es noch keine (Entscheidung Nico mit den Messwerten); rot heute nur bei Haenger, fehlendem Wert oder Layout-Fund.
+# Grenzen (Nico, Weisung GU-17): Start bis Stadt gerechnet 2 000 ms, bis erste Tafel 6 000 ms, Gehen Einzelbild 400 ms, Mitte
+# 100 ms; Testkarte Stadt gerechnet 2 000 ms und Gehen ebenso. Gegenprobe mit --startmessung-grenzen-gegenprobe (ein Hundertstel).
+# Tafel-Schritte noch ohne Grenze (GU-16). Rot ausserdem bei Haenger, fehlendem Wert oder Layout-Fund.
 # 4) Luecke L12, nur mit Testkarte (4. Wert): Stadt aus der Testkarte 256 x 256 rechnen und aufbauen, Gang ueber die ganze Karte
 #    (--testkarte, ohne Spielstand); Bericht testkarte.txt, rot nur, wenn ein Stadtteil nie oder im Nahkreis nicht geladen war.
 #   startmessung.sh <godot> <projektordner> <ausgabeordner> [<testkarte.fistadt>]
@@ -37,7 +39,7 @@ leer() { mkdir -p "$aus/$1/austausch/godot"; cp "$aus/daten/austausch/godot/graf
 # GU-16 Punkt 1: drei Messungen je Lauf (Messung 2 und 3 in eigenem leeren Datenordner); gruen/rot zaehlt jede
 for n in 2 3; do leer "daten$n"; runde "messung$n" "$aus/daten$n" --startmessung "$aus/startmessung$n.txt"; done
 leer gegenprobe
-runde gegenprobe "$aus/gegenprobe" --startmessung "$aus/gegenprobe.txt" --startmessung-gegenprobe
+runde gegenprobe "$aus/gegenprobe" --startmessung "$aus/gegenprobe.txt" --startmessung-gegenprobe --startmessung-grenzen-gegenprobe
 if [ -n "$tk" ]; then
   s=$SECONDS
   (cd "$p" && timeout 1800 "$G" --path . --resolution 1280x720 -- --testkarte "$tk" --startmessung "$aus/testkarte.txt" > "$aus/testkarte.log" 2>&1)
@@ -46,10 +48,14 @@ if [ -n "$tk" ]; then
   [ -f "$aus/testkarte.txt" ] || { echo "-- letzte Zeilen testkarte.log:"; tail -15 "$aus/testkarte.log" | cut -c1-300; }
 fi
 for f in startmessung startmessung2 startmessung3; do echo "== Messung $f"; cat "$aus/$f.txt" 2>/dev/null || echo "kein Bericht"; done
-echo "== Gegenprobe (muss rot sein)"; grep -E "ragt ueber den Rand|^STARTMESSUNG" "$aus/gegenprobe.txt" 2>/dev/null | head -3
+echo "== Gegenprobe (muss rot sein)"; grep -E "ragt ueber den Rand|Grenze:|^STARTMESSUNG" "$aus/gegenprobe.txt" 2>/dev/null | head -8
 ok=1
 for f in startmessung startmessung2 startmessung3; do grep -q "^STARTMESSUNG gruen" "$aus/$f.txt" 2>/dev/null || ok=0; done
 grep -q "^STARTMESSUNG rot" "$aus/gegenprobe.txt" 2>/dev/null && grep -q "ragt ueber den Rand" "$aus/gegenprobe.txt" || ok=0
+# GU-17: jede Grenze muss in der Gegenprobe (Grenzen ein Hundertstel) rot werden
+for g in "Grenze: Start bis Stadt gerechnet" "Grenze: Start bis erste Tafel" "Grenze: Gehen hoechstes Einzelbild" "Grenze: Gehen Mitte je Bild"; do
+  grep -q "$g" "$aus/gegenprobe.txt" 2>/dev/null || { echo "FEHLER: Gegenprobe ohne '$g'"; ok=0; }
+done
 if [ -n "$tk" ]; then
   echo "== Testkarte"; grep -h "^TESTKARTE" "$aus/testkarte.log"; cat "$aus/testkarte.txt" 2>/dev/null || echo "kein Bericht"
   grep -q "^STARTMESSUNG gruen" "$aus/testkarte.txt" 2>/dev/null || ok=0

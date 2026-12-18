@@ -287,6 +287,9 @@ public partial class Haupt
         {
             _sm?.Fehlt(fehler);
         }
+        // GU-17: Nicos Grenzen (Start 2 s / erste Tafel 6 s, Gehen 400/100 ms); Gegenprobe --startmessung-grenzen-gegenprobe =
+        // Grenzen auf ein Hundertstel, jede muss rot werden
+        _sm?.GrenzenPruefen("", true, "Gehen", fehler is null, Arg("--startmessung-grenzen-gegenprobe") ? 0.01 : 1);
         var bericht = (_sm ?? new StartMessung()).Bericht();
         // GU-16: Zerlegung nur als Angabe hinter dem Ergebnis (kein Messpunkt, aendert gruen/rot nicht)
         if (_smZerlegung.Count > 0)

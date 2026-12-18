@@ -103,6 +103,64 @@ public sealed class StartMessung
         return funde;
     }
 
+    /// <summary>
+    /// Grenzwerte von Nico (Weisung GU-17, GU-12 Fragen 2 und 3 = a, 18.12.2026): Programmstart bis die Stadt gerechnet ist
+    /// hoechstens 2 000 ms, bis zur ersten Tafel hoechstens 6 000 ms; beim Gehen jedes Einzelbild hoechstens 400 ms und die Mitte
+    /// (Median) je Bild hoechstens 100 ms. Gelten fuer das Spiel und die Testkarte (Frage 4 = b). Grenzen der Tafel-Schritte
+    /// (Frage 1) gibt es noch keine (GU-16). Nie lockern.
+    /// </summary>
+    public static readonly IReadOnlyList<(string Name, double Ms)> Grenzen =
+        [("Start bis Stadt gerechnet", 2_000), ("Start bis erste Tafel", 6_000)];
+
+    /// <summary>Gehen: Hoechstwert und Median je Bild (GU-17 Frage 3 = a).</summary>
+    public const double GehenHoechstMs = 400, GehenMitteMs = 100;
+
+    /// <summary>
+    /// Prueft die Grenzen (<see cref="Grenzen"/>, Gehen); jede Ueberschreitung wird ein Fehler "Grenze: ...". Ein Messpunkt, der
+    /// eine Grenze hat, aber fehlt, ist ebenfalls ein Fehler (sonst waere ein fehlender Wert gruen). <paramref name="faktor"/> &lt; 1
+    /// nur fuer die Gegenprobe (Grenzen kleiner, jede muss rot werden).
+    /// </summary>
+    /// <param name="vorsatz">Vorsatz der Messpunkt-Namen ("" im Spiel, "Testkarte: " in der Nachlade-Probe).</param>
+    /// <param name="mitTafel">false = ohne "Start bis erste Tafel" (die Testkarte zeigt keine Tafel).</param>
+    /// <param name="gehReihe">Name der Bildreihe des Gehens.</param>
+    public void GrenzenPruefen(string vorsatz, bool mitTafel, string gehReihe, bool gehenNoetig = true, double faktor = 1)
+    {
+        var inv = CultureInfo.InvariantCulture;
+        foreach (var (grund, grenze) in Grenzen)
+        {
+            if (!mitTafel && grund == "Start bis erste Tafel")
+            {
+                continue;
+            }
+            var name = vorsatz + grund;
+            var g = grenze * faktor;
+            var treffer = _punkte.Where(p => p.Name == name).ToList();
+            if (treffer.Count == 0)
+            {
+                Fehlt("Grenze: Messpunkt fehlt: " + name);
+            }
+            foreach (var (_, ms) in treffer.Where(p => p.Ms > g))
+            {
+                Fehlt(string.Create(inv, $"Grenze: {name} {ms:0} ms ueber {g:0} ms"));
+            }
+        }
+        if (Reihe(gehReihe) is { } r)
+        {
+            if (r.Max > GehenHoechstMs * faktor)
+            {
+                Fehlt(string.Create(inv, $"Grenze: {gehReihe} hoechstes Einzelbild {r.Max:0.0} ms ueber {GehenHoechstMs * faktor:0} ms"));
+            }
+            if (r.Median > GehenMitteMs * faktor)
+            {
+                Fehlt(string.Create(inv, $"Grenze: {gehReihe} Mitte je Bild {r.Median:0.0} ms ueber {GehenMitteMs * faktor:0} ms"));
+            }
+        }
+        else if (gehenNoetig)
+        {
+            Fehlt("Grenze: Bildreihe fehlt: " + gehReihe);
+        }
+    }
+
     private static string Kurz(string s) => s.Length <= 40 ? s : s[..40] + "…";
 
     /// <summary>Bericht: je Messpunkt eine Zeile <c>MESSPUNKT name ms</c>, je Reihe <c>BILDREIHE</c>, je Fehler <c>FEHLER:</c>,

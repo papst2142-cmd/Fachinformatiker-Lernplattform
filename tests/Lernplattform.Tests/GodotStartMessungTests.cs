@@ -61,4 +61,49 @@ public sealed class GodotStartMessungTests
         Assert.Null(m.Reihe("fehlt"));
         Assert.Contains("BILDREIHE Gehen: 100 Bilder, Median 51.0 ms, 95 % 95.0 ms, Hoechstwert 100.0 ms", m.Bericht(), StringComparison.Ordinal);
     }
+
+    /// <summary>GU-17: Nicos Grenzen; knapp darunter gruen, knapp darueber rot (je Grenze eine Gegenprobe), fehlender Wert rot.</summary>
+    [Fact]
+    public void Grenzen_GU17_JeGrenzeRotUeberUndGruenDarunter()
+    {
+        StartMessung Mit(double stadt, double tafel, double hoechst, double mitte, string vorsatz = "")
+        {
+            var m = new StartMessung();
+            m.Punkt(vorsatz + "Start bis Stadt gerechnet", stadt);
+            m.Punkt(vorsatz + "Start bis erste Tafel", tafel);
+            m.Bild("G", hoechst);
+            m.Bild("G", mitte);
+            m.Bild("G", mitte);
+            return m;
+        }
+        var gut = Mit(2_000, 6_000, 400, 100);
+        gut.GrenzenPruefen("", true, "G");
+        Assert.True(gut.Gruen, string.Join(" | ", gut.Fehler));
+        var faelle = new (StartMessung M, string Text)[]
+        {
+            (Mit(2_001, 6_000, 400, 100), "Grenze: Start bis Stadt gerechnet 2001 ms ueber 2000 ms"),
+            (Mit(2_000, 6_001, 400, 100), "Grenze: Start bis erste Tafel 6001 ms ueber 6000 ms"),
+            (Mit(2_000, 6_000, 400.2, 100), "Grenze: G hoechstes Einzelbild 400.2 ms ueber 400 ms"),
+            (Mit(2_000, 6_000, 400, 100.2), "Grenze: G Mitte je Bild 100.2 ms ueber 100 ms"),
+        };
+        foreach (var (m, text) in faelle)
+        {
+            m.GrenzenPruefen("", true, "G");
+            Assert.False(m.Gruen);
+            Assert.Contains(text, m.Fehler);
+        }
+        // Testkarte: Vorsatz, ohne erste Tafel; fehlende Werte sind rot
+        var tk = Mit(2_500, 99_999, 400, 100, "Testkarte: ");
+        tk.GrenzenPruefen("Testkarte: ", false, "G");
+        Assert.Equal(["Grenze: Testkarte: Start bis Stadt gerechnet 2500 ms ueber 2000 ms"], tk.Fehler);
+        var leer = new StartMessung();
+        leer.Punkt("etwas", 1);
+        leer.GrenzenPruefen("", true, "G");
+        Assert.Contains("Grenze: Messpunkt fehlt: Start bis Stadt gerechnet", leer.Fehler);
+        Assert.Contains("Grenze: Bildreihe fehlt: G", leer.Fehler);
+        // Gegenprobe des CI-Laufs (ein Hundertstel): alle vier rot
+        var gp = Mit(671, 3_205, 236, 37);
+        gp.GrenzenPruefen("", true, "G", faktor: 0.01);
+        Assert.Equal(4, gp.Fehler.Count);
+    }
 }
