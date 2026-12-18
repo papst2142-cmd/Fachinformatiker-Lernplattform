@@ -120,7 +120,10 @@ public static class FigurFeder
     /// (der Oberschenkel stach beim Laufen vorn kurz durch den Stoff, zwischen zwei Gelenken spannt der Stoff gerade) und erst ab 30 % der
     /// Strecke Huefte -> Knie (die Kugel am Hueftgelenk reichte bis zum Bund und drueckte die oberen Gelenke nach aussen, der Stoff knickte
     /// an der Huefte ein). Lochzaehler Rundum-Video Kleid: 87 -> 31 Bilder mit Haut im Stoff.</summary>
-    public static readonly float OberZu = Wert("B2FEDEROBERZU", 0.01f), OberVon = Wert("B2FEDEROBERVON", 0.3f);
+    /// Rock 7 (Nico 18.12.2026 07:50 MEZ, Kleid Hocke 1:15 "Knie sticht durch den Rock"): 2,5 statt 1 cm. Zwischen zwei Ketten spannt
+    /// der Stoff in der Hocke gerade ueber das Knie; mit 1 cm stach die Haut an zwei Stellen durch (auch in v7), mit 2,5 cm keine
+    /// (Nahbilder Hocke 9 Blickwinkel); Knie-Kapsel 15 cm statt 12 schob den Rock vom Knie (Bein frei), darum nur der Oberschenkel.
+    public static readonly float OberZu = Wert("B2FEDEROBERZU", 0.025f), OberVon = Wert("B2FEDEROBERVON", 0.3f);
 
     public static readonly float HandRadius = Wert("B2FEDERHAND", 0f);
 
