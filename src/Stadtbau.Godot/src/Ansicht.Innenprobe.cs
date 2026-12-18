@@ -135,17 +135,40 @@ public partial class Ansicht
             InnenFehler("Innenraum nicht offen");
             return false;
         }
-        var typ = InnenKatalog.Teile[0].Typ;
+        // Weisung P12-1009 F6: ein kleines Stueck (Pflanze) an die freie Bodenstelle, die der Bildmitte am naechsten liegt und um die
+        // herum (+-40 Bildpunkte) kein Moebel getroffen wird; vorher lag das 3 m lange Absperrband ueber dem Bett am Bildrand
+        var typ = InnenKatalog.Teile.FirstOrDefault(t => t.Typ == "pflanze")?.Typ ?? InnenKatalog.Teile[0].Typ;
         var groesse = GetViewport().GetVisibleRect().Size;
         _ipSchritte = p.SchritteZurueck;
         var gesetzt = false;
-        for (var y = 60f; y < groesse.Y - 60 && !gesetzt; y += 12)
+        var punkte = new List<Vector2>();
+        for (var y = 100f; y < groesse.Y - 100; y += 12)
         {
-            for (var x = 80f; x < groesse.X - 80 && !gesetzt; x += 12)
+            for (var x = 340f; x < groesse.X - 340; x += 12)
             {
-                if (d.TrefferAn(new Punkt(x, y)) is not null
-                    || k.Boden(x, y, groesse.X, groesse.Y) is not { } boden
-                    || Bearbeitung.BereichBei(p.Grundriss(ort), boden.X, boden.Y) is null)
+                punkte.Add(new Vector2(x, y));
+            }
+        }
+        var mitte = groesse / 2;
+        foreach (var pt in punkte.OrderBy(q => q.DistanceSquaredTo(mitte)))
+        {
+            if (gesetzt)
+            {
+                break;
+            }
+            var (x, y) = (pt.X, pt.Y);
+            {
+                var frei = true;
+                for (var dy = -40; dy <= 40 && frei; dy += 20)
+                {
+                    for (var dx = -40; dx <= 40 && frei; dx += 20)
+                    {
+                        frei = d.TrefferAn(new Punkt(x + dx, y + dy)) is null
+                            && k.Boden(x + dx, y + dy, groesse.X, groesse.Y) is { } b
+                            && Bearbeitung.BereichBei(p.Grundriss(ort), b.X, b.Y) is not null;
+                    }
+                }
+                if (!frei)
                 {
                     continue;
                 }

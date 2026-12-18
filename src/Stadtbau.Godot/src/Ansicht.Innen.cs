@@ -240,8 +240,9 @@ public partial class Ansicht : IInnenBild
             // eine andere Etage beginnt an der Stelle der Figur (wie bisher, nur ohne Figur)
             if (_innenKameraOrt != ort || _kInnen is null)
             {
+                // Weisung P12-1009 F6: ohne Figur auf den ganzen Raum (Mitte, Abstand nach der Raumgroesse wie SpielKamera.Drinnen).
+                // Vorher Setzen(Figur.X, Figur.Y): Y ist die Hoehe, nicht die Tiefe; das Ziel lag am Rand und der Raum nur oben rechts.
                 _kInnen = SpielKamera.Drinnen(e.Innen.Breite, e.Innen.Tiefe, false);
-                _kInnen.Setzen(e.Figur.X, e.Figur.Y);
                 _kInnen.ZielY = 0f;
                 _innenKameraOrt = ort;
             }
