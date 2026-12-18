@@ -115,11 +115,12 @@ jobs:
           grep -E "SPIELTEST|SPIELKERN|Stadt gerechnet" ../../ausgabe/spieltest/spieltest.log | cut -c1-300
           grep -q "^SPIELTEST OK" ../../ausgabe/spieltest/spieltest.log
       # Umstieg Godot (GU-01 Frage 3a, GU-08 Punkt 3, Luecke L11): Start-Test des Godot-Spiels mit Messpunkten (Tafel, Gehen,
-      # Innenraum) und Layoutpruefung der Tafel, Gegenprobe muss rot sein; Grenzwerte entscheidet Nico (bis dahin nur Angabe)
-      - name: Start-Test Spiel (Messpunkte und Tafel-Layout, L11) mit Gegenprobe
+      # Innenraum) und Layoutpruefung der Tafel, Gegenprobe muss rot sein, dazu L12 Gang ueber die Testkarte 256 x 256; Grenzwerte
+      # entscheidet Nico (bis dahin nur Angabe)
+      - name: Start-Test Spiel (Messpunkte und Tafel-Layout L11, Testkarte L12) mit Gegenprobe
         run: |
           set -euo pipefail
-          xvfb-run -a -s "-screen 0 1280x800x24" bash werkzeuge/godot/startmessung.sh "$GODOT" src/Lernplattform.Godot ausgabe/startmessung
+          xvfb-run -a -s "-screen 0 1280x800x24" bash werkzeuge/godot/startmessung.sh "$GODOT" src/Lernplattform.Godot ausgabe/startmessung tests/Lernplattform.Tests/Testdaten/testkarte_256.fistadt
       - name: Handy-Probe im Godot-Prozess (A 1.64.0, P12-916) mit Gegenprobe
         working-directory: src/Lernplattform.Godot
         run: |

@@ -5,7 +5,9 @@
 #    Innenraum betreten und verlassen; Bericht startmessung.txt (MESSPUNKT/BILDREIHE/FEHLER, STARTMESSUNG gruen|rot).
 # 3) Gegenprobe (--startmessung-gegenprobe, Rahmen 200 Punkte schmaler): muss rot sein und "ragt ueber den Rand" finden.
 # Grenzwerte gibt es noch keine (Entscheidung Nico mit den Messwerten); rot heute nur bei Haenger, fehlendem Wert oder Layout-Fund.
-#   startmessung.sh <godot> <projektordner> <ausgabeordner>
+# 4) Luecke L12, nur mit Testkarte (4. Wert): Stadt aus der Testkarte 256 x 256 rechnen und aufbauen, Gang ueber die ganze Karte
+#    (--testkarte, ohne Spielstand); Bericht testkarte.txt, rot nur, wenn ein Stadtteil nie oder im Nahkreis nicht geladen war.
+#   startmessung.sh <godot> <projektordner> <ausgabeordner> [<testkarte.fistadt>]
 set -uo pipefail
 G=$1; p=$(realpath "$2"); aus=$(realpath -m "$3")
 rm -rf "$aus"; mkdir -p "$aus"
@@ -26,10 +28,19 @@ runde messung "$aus/daten" --startmessung "$aus/startmessung.txt"
 # Gegenprobe in eigenem Datenordner (leer, damit die Platzwahl wieder "Starten" zeigt), Grafikweg wie gemessen
 mkdir -p "$aus/gegenprobe/austausch/godot"; cp "$aus/daten/austausch/godot/grafikweg.json" "$aus/daten/austausch/godot/"stadt_*.bin "$aus/gegenprobe/austausch/godot/" 2>/dev/null
 runde gegenprobe "$aus/gegenprobe" --startmessung "$aus/gegenprobe.txt" --startmessung-gegenprobe
+if [ -n "${4:-}" ]; then
+  s=$SECONDS
+  (cd "$p" && timeout 2700 "$G" --path . --resolution 1280x720 -- --testkarte "$(realpath "$4")" --startmessung "$aus/testkarte.txt" > "$aus/testkarte.log" 2>&1)
+  echo "testkarte: $((SECONDS - s)) s"
+fi
 echo "== Messung"; cat "$aus/startmessung.txt" 2>/dev/null || echo "kein Bericht"
 echo "== Gegenprobe (muss rot sein)"; grep -E "ragt ueber den Rand|^STARTMESSUNG" "$aus/gegenprobe.txt" 2>/dev/null | head -3
 ok=1
 grep -q "^STARTMESSUNG gruen" "$aus/startmessung.txt" 2>/dev/null || ok=0
 grep -q "^STARTMESSUNG rot" "$aus/gegenprobe.txt" 2>/dev/null && grep -q "ragt ueber den Rand" "$aus/gegenprobe.txt" || ok=0
+if [ -n "${4:-}" ]; then
+  echo "== Testkarte"; grep -h "^TESTKARTE" "$aus/testkarte.log"; cat "$aus/testkarte.txt" 2>/dev/null || echo "kein Bericht"
+  grep -q "^STARTMESSUNG gruen" "$aus/testkarte.txt" 2>/dev/null || ok=0
+fi
 echo "ERGEBNIS: $([ $ok = 1 ] && echo gruen || echo rot)"
 [ $ok = 1 ]

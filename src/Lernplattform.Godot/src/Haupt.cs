@@ -133,7 +133,8 @@ public partial class Haupt : StadtBild
         var stellen = !args.Contains("--schere-ohne-stellen");
         // Phase 2 (GP-59 Antwort 3a): aus der App gestartet die fertige Stadt im Austausch-Ordner des Datenordners zwischenspeichern
         // und beim naechsten Start nur lesen (StadtSpeicher; Gegenprobe --ohne-speicher rechnet immer neu)
-        var speicher = AustauschOrdner() is { } ordner && !args.Contains("--ohne-speicher") ? ordner : null;
+        // L12: die Testkarte nie in den Zwischenspeicher (gleicher Schluessel wie die Stadt des Spiels)
+        var speicher = AustauschOrdner() is { } ordner && !args.Contains("--ohne-speicher") && TestkarteDatei() is null ? ordner : null;
         // P2-A: Fest und Jahreszeit stehen im Schluessel (ein anderer Wert rechnet die Stadt neu)
         // A 1.58.3: die Rueckschritt-Bilderprobe waehlt beide (--fest, --jahreszeit). Umstieg Godot (GU-02, L1, Sammelliste 595):
         // das Spiel nimmt beide vom Datum wie die App (vorher immer Weihnachten im Winter), der Messlauf bleibt Weihnachten im Winter;
@@ -157,6 +158,8 @@ public partial class Haupt : StadtBild
         _stadtEingaben = (teile, schluessel, speicher, schere, stellen, fest, jahreszeit);
         var zuletzt = speicher is not null && !alleOrte && !OrteAus ? StadtSpeicher.ZuletztLesen(speicher, schluessel) : null;
         string[] behalten = zuletzt is { } zb ? [zb.Schluessel] : [];
+        // Umstieg Godot (L12): mit --testkarte die Stadt aus dieser Datei (Nachlade-Probe, Haupt.Testkarte.cs)
+        var testkarte = TestkarteFassung();
         _rechnen = Task.Run(() =>
         {
             var uhr = Stopwatch.StartNew();
@@ -199,7 +202,7 @@ public partial class Haupt : StadtBild
                 fertig.GesamtMs = (long)Math.Ceiling(_ausSpeicherMs);
                 return fertig;
             }
-            var neu = StadtRechnen.Rechnen(Quelle.Lesen, GD.Print, schere, stellen, fest, jahreszeit, alleOrte: alleOrte);
+            var neu = StadtRechnen.Rechnen(Quelle.Lesen, GD.Print, schere, stellen, fest, jahreszeit, fassung: testkarte, alleOrte: alleOrte);
             if (speicher is not null)
             {
                 // im Hintergrund schreiben (die Stadt wird danach nur noch gelesen); ein Fehler kostet nur den schnellen Start
@@ -321,6 +324,8 @@ public partial class Haupt : StadtBild
         delta = BilderprobeTakt(delta);
         _zeit += delta;
         SpieltestSchritt(delta);
+        // Umstieg Godot (L12): Gang ueber die Testkarte (nur mit --testkarte)
+        TestkarteSchritt(delta);
         // A 1.58.4 (P12-863 Punkt 2): bis alles geladen ist (Stadt, Spielstand, erstes Bild des Menues) geht keine Eingabe ins Spiel
         if (LadenFertig())
         {

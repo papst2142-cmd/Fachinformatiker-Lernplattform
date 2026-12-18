@@ -128,7 +128,14 @@ public static class StadtRechnen
                 protokoll?.Invoke("Modelle: " + d.Modelle);
                 // A 1.58.2 (Sammelliste 567): je Stadtteil der Flicken fuer das Loch im Boden unter seinen Schichten (Art 24,
                 // Name wie der Stadtteil); der Godot-Teil zeigt ihn nur, solange der Stadtteil nicht geladen ist
-                var ohneNetz = kachelInfo.ToDictionary(k => k.Ohne, k => k.K);
+                // Umstieg Godot (L12): zwei Stadtteile koennen dasselbe Netz haben (bytegleich, z. B. leere Stadtteile der Testkarte:
+                // Feld() legt gleiche Netze nur einmal an); bis hier brach ToDictionary dann ab. Gleiche Bytes = gleiche Lage, darum
+                // gilt der erste Stadtteil (Stadt 1 hat keine zwei gleichen Netze, unveraendert)
+                var ohneNetz = new Dictionary<int, Stadtteile.Kachel>();
+                foreach (var ki in kachelInfo)
+                {
+                    ohneNetz.TryAdd(ki.Ohne, ki.K);
+                }
                 foreach (var f in zaehlung.Flicken)
                 {
                     var k = ohneNetz[f.Nr];
