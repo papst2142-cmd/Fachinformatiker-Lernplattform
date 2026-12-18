@@ -120,12 +120,21 @@ public static class FigurFeder
     /// (der Oberschenkel stach beim Laufen vorn kurz durch den Stoff, zwischen zwei Gelenken spannt der Stoff gerade) und erst ab 30 % der
     /// Strecke Huefte -> Knie (die Kugel am Hueftgelenk reichte bis zum Bund und drueckte die oberen Gelenke nach aussen, der Stoff knickte
     /// an der Huefte ein). Lochzaehler Rundum-Video Kleid: 87 -> 31 Bilder mit Haut im Stoff.</summary>
-    /// Rock 7 (Nico 18.12.2026 07:50 MEZ, Kleid Hocke 1:15 "Knie sticht durch den Rock"): 2,5 statt 1 cm. Zwischen zwei Ketten spannt
-    /// der Stoff in der Hocke gerade ueber das Knie; mit 1 cm stach die Haut an zwei Stellen durch (auch in v7), mit 2,5 cm keine
-    /// (Nahbilder Hocke 9 Blickwinkel); Knie-Kapsel 15 cm statt 12 schob den Rock vom Knie (Bein frei), darum nur der Oberschenkel.
-    public static readonly float OberZu = Wert("B2FEDEROBERZU", 0.025f), OberVon = Wert("B2FEDEROBERVON", 0.3f);
+    public static readonly float OberZu = Wert("B2FEDEROBERZU", 0.01f), OberVon = Wert("B2FEDEROBERVON", 0.3f);
 
     public static readonly float HandRadius = Wert("B2FEDERHAND", 0f);
+
+    /// <summary>Rock 7 (Nico 18.12.2026 07:50 MEZ, Kleid Hocke 1:15 "Knie sticht durch den Rock", auch in v7): zusaetzliche Kapsel am
+    /// Oberschenkel nur kurz vor dem Knie (ab <see cref="KnieVon"/> der Strecke Huefte -> Knie), <see cref="KnieZu"/> dicker als gemessen.
+    /// Zwischen zwei Ketten spannte der Stoff in der Hocke gerade ueber das Knie, die Haut stach an zwei Stellen durch. Probe ganzer
+    /// Oberschenkel 2,5 cm dicker: Knie sauber, aber der Stoff lag beim Sitzen hoeher und die Haende sanken wieder ein; Knie-Kapsel
+    /// 15 cm statt 12: Rock rutschte vom Knie (Bein frei).</summary>
+    public static readonly float KnieZu = Wert("B2FEDERKNIEZU", 0.025f), KnieVon = Wert("B2FEDERKNIEVON", 0.75f);
+
+    /// <summary>Rock 7 (Nico 18.12.2026, Kleid Hocke 1:21 "Schuh durch den Saum", auch in v7): Kapsel um den Fuss (Knoechel bis Ballen).
+    /// Ohne sie stand der Schuh in der Hocke von innen durch den Saum; mit 6 cm unveraendert, mit 9 cm liegt der Saum ueber der Ferse
+    /// (Nahbilder Hocke 4 Blickwinkel). 0 = keine.</summary>
+    public static readonly float FussRadius = Wert("B2FEDERFUSS", 0.09f);
 
     /// <summary>Kapseln: (Knochen, Ziel-Knochen fuer die Laenge, Radius, Von, Bis (Anteil der Strecke Knochen -> Ziel), Hinten (m zur
     /// Ruhe-Rueckseite versetzt), Innen (zur Mitte der Hueftgelenke um <see cref="Innen"/> versetzt)) in m Dateimass. Radien am Netz
@@ -135,6 +144,7 @@ public static class FigurFeder
     public static readonly (string Knochen, string Bis, float Radius, float Von, float BisT, float Hinten, bool InnenSeite)[] Kapseln =
     [
         ("thigh_l", "calf_l", 0.099f + OberZu, OberVon, 1f, 0f, false), ("thigh_r", "calf_r", 0.099f + OberZu, OberVon, 1f, 0f, false),
+        ("thigh_l", "calf_l", 0.099f + KnieZu, KnieVon, 1f, 0f, false), ("thigh_r", "calf_r", 0.099f + KnieZu, KnieVon, 1f, 0f, false),
         // innen am Oberschenkel um Innen (m) zur Mitte versetzt: der Stoff spannt zwischen den Beinen, faellt nicht in die Luecke
         ("thigh_l", "calf_l", 0.085f + OberZu, OberVon, 1f, 0f, true), ("thigh_r", "calf_r", 0.085f + OberZu, OberVon, 1f, 0f, true),
         // Wade oben mit Knie: Mitte 1,5 cm hinter der Achse, Radius 9,6 cm (deckt vorn das Knie mit 8,1 cm, hinten die Wade mit 11,1 cm)
@@ -142,6 +152,8 @@ public static class FigurFeder
         ("calf_l", "foot_l", 0.065f, 0.6f, 1f, 0.01f, false), ("calf_r", "foot_r", 0.065f, 0.6f, 1f, 0.01f, false),
         // Knie mit Zuschlag: zwischen zwei Gelenken und zwei Ketten spannt der Stoff gerade (Sehne), am runden Knie stuende er sonst durch
         ("calf_l", "foot_l", KnieRadius, 0f, 0.12f, 0f, false), ("calf_r", "foot_r", KnieRadius, 0f, 0.12f, 0f, false),
+        // Rock 7 (Nico 18.12.2026, Kleid Hocke 1:21 "Schuh durch den Saum"): Fuss bis zum Ballen
+        ("foot_l", "ball_l", FussRadius, 0f, 1f, 0f, false), ("foot_r", "ball_r", FussRadius, 0f, 1f, 0f, false),
         ("hand_l", "middle_04_leaf_l", HandRadius, 0f, 1f, 0f, false), ("hand_r", "middle_04_leaf_r", HandRadius, 0f, 1f, 0f, false),
     ];
 
@@ -425,7 +437,7 @@ public static class FigurFeder
             var lokal = t.Basis.Inverse() * richtung;
             var k = new SpringBoneCollisionCapsule3D
             {
-                Name = "Kapsel_" + kn + (innenSeite ? "_innen" : von > 0f ? "_unten" : ""), BoneName = kn, Radius = r, Height = (e - a).Length() + (2f * r),
+                Name = "Kapsel_" + kn + (innenSeite ? "_innen" : von >= KnieVon && kn.StartsWith("thigh", StringComparison.Ordinal) ? "_knie" : von > 0f ? "_unten" : ""), BoneName = kn, Radius = r, Height = (e - a).Length() + (2f * r),
                 PositionOffset = t.AffineInverse() * mittel, RotationOffset = new Quaternion(Vector3.Up, lokal.Normalized()),
             };
             sim.AddChild(k);
