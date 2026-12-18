@@ -683,6 +683,7 @@ public static class FigurBund
         if (Steif) { Steifstellen(sk, outfit); }
         if (Gerade) { GeradeMax = Geradestellen(outfit); }
         if (Glatt) { GlattMax = Glattstellen(outfit); }
+        TailleMax = Taille ? Taillieren(outfit) : 0f;
         var guertel = new List<Vector3>();
         var gGewichte = new List<Dictionary<string, float>>();
         var rockBind = new Dictionary<string, Transform3D>();
@@ -861,5 +862,180 @@ public static class FigurBund
             x.Mesh = am;
         }
         return (n, guertel.Count, max);
+    }
+
+    /// <summary>Rock 9 (Nico 18.12.2026 19:54 und 20:09 MEZ, Skizze auf der Nahaufnahme von vorn: "der Guertel steht gerade nach oben wie
+    /// ein Kessel, er muesste wie eine Kante abgeflacht zur Taille hochgehen", im Stehen und im Sitzen): seitlich stand der Guertel als
+    /// waagerechte Kante ueber die Linie Taille -> Huefte hinaus. Jetzt laeuft in jedem Winkel-Abschnitt eine gerade Linie vom Oberteil
+    /// <see cref="TailleOben"/> ueber der Oberkante des Guertels bis zum Rock <see cref="TailleUnten"/> unter der Unterkante; Guertel,
+    /// Rock, Futter und Oberteil, die darueber hinausstehen, wandern nach innen (das Oberteil im Guertel um <see cref="Abstand"/> weiter,
+    /// damit es unter dem Guertel bleibt; nie naeher als <see cref="Abstand"/> an den Radler). Nur nach innen. B2BUNDTAILLE=aus fuer
+    /// Vergleiche.</summary>
+    public static readonly bool Taille = System.Environment.GetEnvironmentVariable("B2BUNDTAILLE") != "aus";
+
+    public static readonly float TailleOben = Wert("B2TAILLEOBEN", 0.03f), TailleUnten = Wert("B2TAILLEUNTEN", 0.015f);
+
+    public static float TailleMax, TailleRadlerMax;
+
+    /// <summary>Ab welchem |sin| des Winkels (0 vorn/hinten, 1 Seite) abgeflacht wird; bis zum doppelten Rest weich auf voll.</summary>
+    public static readonly float TailleSeiteAb = Wert("B2TAILLESEITE", 0.4f);
+
+    public static float Taillieren(IList<MeshInstance3D> outfit)
+    {
+        var guertel = new List<Vector3>();
+        foreach (var x in outfit.Where(x => FigurRock.IstRock(x.Name.ToString()) && x.Mesh is not null))
+        {
+            for (var i = 0; i < x.Mesh.GetSurfaceCount(); i++)
+            {
+                if (IstGuertel(x.Mesh.SurfaceGetMaterial(i)?.ResourceName ?? "")) { guertel.AddRange(x.Mesh.SurfaceGetArrays(i)[(int)Mesh.ArrayType.Vertex].AsVector3Array()); }
+            }
+        }
+        if (guertel.Count == 0) { return 0f; }
+        var cx = guertel.Average(v => v.X);
+        var cz = guertel.Average(v => v.Z);
+        const int N = Abschnitte;
+        int Ab(Vector3 v) => ((((int)MathF.Floor((MathF.Atan2(v.X - cx, v.Z - cz) + MathF.PI) / Mathf.Tau * N)) % N) + N) % N;
+        float R(Vector3 v) => new Vector2(v.X - cx, v.Z - cz).Length();
+        var y0 = Enumerable.Repeat(float.MaxValue, N).ToArray();
+        var y1 = Enumerable.Repeat(float.MinValue, N).ToArray();
+        foreach (var v in guertel) { var b = Ab(v); y0[b] = MathF.Min(y0[b], v.Y); y1[b] = MathF.Max(y1[b], v.Y); }
+        LueckenFuellen(y0, float.MaxValue);
+        LueckenFuellen(y1, float.MinValue);
+        // Stuetzpunkte: Oberteil oben (Band +-5 mm um y1 + TailleOben), Rock unten (Band um y0 - TailleUnten), je groesster Abstand
+        var rA0 = Enumerable.Repeat(float.MinValue, N).ToArray();
+        var rB0 = Enumerable.Repeat(float.MinValue, N).ToArray();
+        var radler = new List<Vector3>();
+        foreach (var x in outfit.Where(x => x.Mesh is not null))
+        {
+            var n = x.Name.ToString();
+            var ob = IstOberteil(n);
+            var rock = FigurRock.IstRock(n);
+            if (IstRadler(n)) { continue; }
+            if (!ob && !rock) { continue; }
+            for (var i = 0; i < x.Mesh.GetSurfaceCount(); i++)
+            {
+                if (rock && IstGuertel(x.Mesh.SurfaceGetMaterial(i)?.ResourceName ?? "")) { continue; }
+                // Punkte auf den Dreiecken (das Netz ist grob, Ecken oft 2 cm auseinander; wie Engerstellen)
+                var sa = x.Mesh.SurfaceGetArrays(i);
+                var sv = sa[(int)Mesh.ArrayType.Vertex].AsVector3Array();
+                var si = sa[(int)Mesh.ArrayType.Index].VariantType == Variant.Type.Nil ? Enumerable.Range(0, sv.Length).ToArray() : (int[])sa[(int)Mesh.ArrayType.Index];
+                var punkte = new List<Vector3>();
+                const int S = 8;
+                for (var t = 0; t + 2 < si.Length; t += 3)
+                {
+                    var (pa, pb, pc) = (sv[si[t]], sv[si[t + 1]], sv[si[t + 2]]);
+                    for (var u = 0; u <= S; u++) { for (var w = 0; u + w <= S; w++) { punkte.Add(pa + ((pb - pa) * (u / (float)S)) + ((pc - pa) * (w / (float)S))); } }
+                }
+                foreach (var v in punkte)
+                {
+                    var b = Ab(v);
+                    if (ob && MathF.Abs(v.Y - (y1[b] + TailleOben)) < 0.005f) { rA0[b] = MathF.Max(rA0[b], R(v)); }
+                    if (rock && MathF.Abs(v.Y - (y0[b] - TailleUnten)) < 0.005f) { rB0[b] = MathF.Max(rB0[b], R(v)); }
+                }
+            }
+        }
+        var rA = Enumerable.Range(0, N).Select(b => Enumerable.Range(-2, 5).Max(o => rA0[(b + o + N) % N])).ToArray();
+        var rB = Enumerable.Range(0, N).Select(b => Enumerable.Range(-2, 5).Max(o => rB0[(b + o + N) % N])).ToArray();
+        var radlerMax = 0f;
+        foreach (var x in outfit.Where(x => x.Mesh is ArrayMesh && IstRadler(x.Name.ToString())))
+        {
+            var q = (ArrayMesh)x.Mesh;
+            var am = new ArrayMesh();
+            for (var i = 0; i < q.GetSurfaceCount(); i++)
+            {
+                var arr = q.SurfaceGetArrays(i);
+                var v = arr[(int)Mesh.ArrayType.Vertex].AsVector3Array();
+                for (var j = 0; j < v.Length; j++)
+                {
+                    var b = Ab(v[j]);
+                    var soll = Linie(b, v[j].Y);
+                    if (soll == float.MaxValue) { continue; }
+                    soll -= 2f * Abstand;
+                    var r = R(v[j]);
+                    if (r <= soll || r < 1e-4f) { continue; }
+                    // unten am Ende der Linie weich auslaufen (sonst Stufe im Radler)
+                    var auslauf = Mathf.Clamp((v[j].Y - (y0[b] - TailleUnten)) / 0.02f, 0f, 1f);
+                    var rn = Mathf.Lerp(r, soll, Seite(b) * auslauf);
+                    radlerMax = MathF.Max(radlerMax, r - rn);
+                    v[j] = new Vector3(cx + ((v[j].X - cx) / r * rn), v[j].Y, cz + ((v[j].Z - cz) / r * rn));
+                }
+                arr[(int)Mesh.ArrayType.Vertex] = v;
+                radler.AddRange(v);
+                var st = ((int[])arr[(int)Mesh.ArrayType.Bones]).Length / v.Length;
+                am.AddSurfaceFromArrays(Mesh.PrimitiveType.Triangles, arr, null, null, FigurNetz.Format(q, i, st));
+                am.SurfaceSetMaterial(i, q.SurfaceGetMaterial(i));
+                am.SurfaceSetName(i, q.SurfaceGetName(i));
+            }
+            am.ResourceName = q.ResourceName;
+            x.Mesh = am;
+        }
+        TailleRadlerMax = radlerMax;
+        // Radler: groesster Abstand je Abschnitt und Hoehen-Stufe (1 cm)
+        var hMin = y0.Min() - TailleUnten - 0.02f;
+        const float Stufe = 0.01f;
+        var stufen = (int)MathF.Ceiling((y1.Max() + TailleOben + 0.02f - hMin) / Stufe) + 1;
+        var rad = new float[N, stufen];
+        for (var b = 0; b < N; b++) { for (var k = 0; k < stufen; k++) { rad[b, k] = float.MinValue; } }
+        foreach (var v in radler)
+        {
+            var k = (int)MathF.Floor((v.Y - hMin) / Stufe);
+            if (k >= 0 && k < stufen) { rad[Ab(v), k] = MathF.Max(rad[Ab(v), k], R(v)); }
+        }
+        // an den Seiten und hinten (Nico: Guertel-Enden links und rechts, Po); vorn bleibt alles, dazwischen weich (sin des Winkels)
+        // Nico 21:40 MEZ: hinten am Po stand der Guertel auch noch gerade hoch -> hintere Haelfte voll, nur vorn (Bauch) weich ausgenommen
+        float Seite(int b)
+        {
+            var w = ((b + 0.5f) / N * Mathf.Tau) - MathF.PI;
+            return MathF.Cos(w) <= 0f ? 1f : Mathf.Clamp((MathF.Abs(MathF.Sin(w)) - TailleSeiteAb) / (1f - TailleSeiteAb) * 2f, 0f, 1f);
+        }
+        float Linie(int b, float y)
+        {
+            if (rA[b] == float.MinValue || rB[b] == float.MinValue || Seite(b) <= 0f) { return float.MaxValue; }
+            var ya = y1[b] + TailleOben;
+            var yb = y0[b] - TailleUnten;
+            if (y < yb || y > ya) { return float.MaxValue; }
+            return Mathf.Lerp(rB[b], rA[b], (y - yb) / (ya - yb));
+        }
+        float Rad(int b, float y)
+        {
+            var k = (int)MathF.Floor((y - hMin) / Stufe);
+            var m = float.MinValue;
+            for (var q = k - 1; q <= k + 1; q++) { if (q >= 0 && q < stufen) { m = MathF.Max(m, rad[b, q]); } }
+            return m;
+        }
+        var max = 0f;
+        foreach (var x in outfit.Where(x => x.Mesh is ArrayMesh && (FigurRock.IstRock(x.Name.ToString()) || IstFutter(x.Name.ToString()) || IstOberteil(x.Name.ToString()))))
+        {
+            var ob = IstOberteil(x.Name.ToString());
+            var q = (ArrayMesh)x.Mesh;
+            var am = new ArrayMesh();
+            for (var i = 0; i < q.GetSurfaceCount(); i++)
+            {
+                var arr = q.SurfaceGetArrays(i);
+                var v = arr[(int)Mesh.ArrayType.Vertex].AsVector3Array();
+                for (var j = 0; j < v.Length; j++)
+                {
+                    var b = Ab(v[j]);
+                    var soll = Linie(b, v[j].Y);
+                    if (soll == float.MaxValue) { continue; }
+                    // Oberteil im Guertel und darunter: um den Abstand weiter innen, damit es nicht durch den Guertel kommt
+                    if (ob && v[j].Y <= y1[b] + 0.002f) { soll -= 2f * Abstand; }
+                    var r = R(v[j]);
+                    if (r <= soll || r < 1e-4f) { continue; }
+                    var rn = Mathf.Lerp(r, soll, Seite(b));
+                    if (Rad(b, v[j].Y) is var rr && rr > float.MinValue) { rn = MathF.Max(rn, MathF.Min(r, rr + Abstand)); }
+                    max = MathF.Max(max, r - rn);
+                    v[j] = new Vector3(cx + ((v[j].X - cx) / r * rn), v[j].Y, cz + ((v[j].Z - cz) / r * rn));
+                }
+                arr[(int)Mesh.ArrayType.Vertex] = v;
+                var st = ((int[])arr[(int)Mesh.ArrayType.Bones]).Length / v.Length;
+                am.AddSurfaceFromArrays(Mesh.PrimitiveType.Triangles, arr, null, null, FigurNetz.Format(q, i, st));
+                am.SurfaceSetMaterial(i, q.SurfaceGetMaterial(i));
+                am.SurfaceSetName(i, q.SurfaceGetName(i));
+            }
+            am.ResourceName = q.ResourceName;
+            x.Mesh = am;
+        }
+        return max;
     }
 }
