@@ -1,7 +1,7 @@
 // A 1.68.0 Teil 18 (Nico 17.12.2026 22:26 MEZ: "Aufstehen aus dem Liegen schoener: zur Seite, Sitzen, Stehen"; Funde Probe-Video v2:
 // im Bett rutschte die Figur im Sitzen 36 cm zur Kante, Schuhe bis 318 mm durch die Matratze; am Boden Sprung 878 mm in einem Bild
 // zur Steh-Stelle, Schuhe bis 27 mm im Boden). Pruefung mit der echten Spielfigur (Spielfigur.Takt wie das Spiel, 60 Bilder je s):
-// 3 s liegen (im Bett 1,0 x 2,15 m, Matratze 0,45 m hoch, bzw. am Boden), dann 8 s Stehen an der Steh-Stelle neben dem Bett. Gemessen:
+// 3 s liegen (im Bett 1,0 x 2,15 m, Matratze 0,45 m hoch, bzw. am Boden), dann 8 s (seit Teil 20: 9 s, die Drehung ist langsamer) Stehen an der Steh-Stelle neben dem Bett. Gemessen:
 //  a) Sprung: das Becken bewegt sich in keinem Bild weiter als SprungMm (Welt) bzw. als beim gewoehnlichen Anhalten plus SprungZugabeMm;
 //  b) unter der Flaeche: im Sitzen (am Boden, an der Bettkante) keine Ecke von Haut oder Kleidung mehr als UnterMm unter dem Boden bzw. im
 //     Bett Unterschenkel und Fuesse unter der Matratze-Oberseite (Ecken waagrecht innerhalb der Matratze, 1 cm Rand); im Stehen und Gehen nur
@@ -24,6 +24,15 @@
 // (Mann; bei der Frau stehen die Fuesse naeher an der Kante als die Steh-Stelle, dort gibt es die Fehlerart nicht, nur gemeldet).
 // Teil 19 (Fund Pruefung aufstehen, Szene bett: am Ende drehte die Figur um die Ballen in den Blick des Spiels, das Becken ging 8 cm
 // zurueck): Gegenprobe Enddrehung um die Ballen (Spielfigur.AufEndeUmBallenFuerPruefung) muss beim Mann in "bett" in d) oder f) rot sein.
+// A 1.68.0 Teil 20 (Funde Probe-Video aufstehen5: die Enddrehung von 90 Grad dauerte 0,2 s, die Fuesse drehten und rutschten ohne
+// Schritt, das Becken rueckte bis 25 mm je Bild; nach dem Gang zur Steh-Stelle schoss das Becken 3-5 cm ueber das Ziel und trat
+// zurueck): zwei Szenen wie im Video (Huefte in der Bettmitte, Bett z -2,0..0,15: "mitte_seitlich" Steh-Stelle (0,8 / -0,9) direkt an der
+// Sitzstelle, "mitte_vorn" (0,8 / 0,06) 0,9 m am Bett entlang); gemessen in jeder Szene nach dem Aufstehen
+//  g) Drehtempo: die Figur dreht im Stehen hoechstens DrehGradS Grad je Sekunde;
+//  h) Fuss rutscht: ein Ballen, der am Boden steht (hoechstens BodenM hoch), wandert im Stehen ohne Anheben hoechstens RutschMm waagrecht;
+//  i) Becken tritt zurueck: nach dem Gang geht das Becken in der letzten Gehrichtung hoechstens ZurueckMm zurueck.
+// Gegenprobe je Koerper (erste Kleidung): der Ablauf von 8da18a3 (Spielfigur.AufstehenV5FuerPruefung) muss in "mitte_seitlich" in g) oder
+// h) und in "boden" oder "mitte_vorn" in i) rot sein.
 using System;
 using System.Collections.Generic;
 using System.Globalization;
@@ -40,6 +49,13 @@ public static class FigurAufstehenPruefung
     /// <summary>Grenzen: Sprung des Beckens je Bild (mm, 60 Bilder je s), Tiefe unter Boden/Matratze (mm), Abstand zur Steh-Stelle am Ende (mm).</summary>
     public const float SprungMm = 40f, UnterMm = 5f, ZielMm = 20f, RueckMm = 30f, HinMm = 30f;
 
+    /// <summary>Teil 20: Drehtempo im Stehen (Grad je s), Rutschen eines stehenden Ballens (mm, Ballen hoechstens BodenM ueber dem Boden),
+    /// Zuruecktreten des Beckens nach dem Gang (mm).</summary>
+    public const float DrehGradS = 180f, RutschMm = 20f, BodenM = 0.03f, ZurueckMm = 15f;
+
+    /// <summary>Teil 20: Szenen wie im Probe-Video aufstehen5 (Huefte in der Bettmitte): Bett, Steh-Stellen.</summary>
+    public const float MitteZ1 = -2.0f, MitteZ2 = 0.15f, MitteSeitZ = -0.9f, MitteVornZ = 0.06f;
+
     /// <summary>Bett (Welt, Meter): Grundflaeche und Hoehe der Matratze-Oberseite; Steh-Stelle wie im Probe-Video v2.</summary>
     public const float BettX = 0.5f, BettZ = 1.075f, MatratzeM = 0.45f, StehX = 0.8f, StehZ = -0.9f;
 
@@ -51,7 +67,8 @@ public static class FigurAufstehenPruefung
 
     /// <summary>Unter = Sitzen (am Boden, an der Bettkante), Steh = Stehen und GroundSit_Exit, Gang = Gehen zur Steh-Stelle.</summary>
     public readonly record struct Ergebnis(float SprungMm, string SprungWo, float UnterMm, string UnterWo, float ZielMm, string Art, float GangMm, string GangWo,
-        float StehMm, string StehWo, float RueckMm = 0f, float SeiteMm = 0f, string SeiteWo = "-", float HinMm = 0f, string HinWo = "-");
+        float StehMm, string StehWo, float RueckMm = 0f, float SeiteMm = 0f, string SeiteWo = "-", float HinMm = 0f, string HinWo = "-",
+        float DrehGrad = 0f, string DrehWo = "-", float RutschMm = 0f, string RutschWo = "-", float ZurueckMm = 0f, string ZurueckWo = "-");
 
     /// <summary>Im Stehen und Gehen liegt die Schuhsohle schon im gewoehnlichen Spiel unter dem Boden (Hosenanzug im Stehen 10 mm, beim
     /// Abstossen und Anhalten tiefer): dort gilt als Grenze der Vergleichslauf derselben Figur (gewoehnlich gehen mit AufGangMs und anhalten)
@@ -78,25 +95,55 @@ public static class FigurAufstehenPruefung
                 var gangGrenze = vergleich.GangMm + ZugabeMm;
                 var stehGrenze = vergleich.StehMm + ZugabeMm;
                 var sprungGrenze = Math.Max(SprungMm, vergleich.SprungMm + SprungZugabeMm);
-                GD.Print(string.Create(CultureInfo.InvariantCulture, $"FIGURPRUEFUNG aufstehen {k} {kl} vergleich_gehen: gang {vergleich.GangMm:0} mm ({vergleich.GangWo}) stehen {vergleich.StehMm:0} mm ({vergleich.StehWo}) sprung {vergleich.SprungMm:0} mm ({vergleich.SprungWo})"));
+                GD.Print(string.Create(CultureInfo.InvariantCulture, $"FIGURPRUEFUNG aufstehen {k} {kl} vergleich_gehen: gang {vergleich.GangMm:0} mm ({vergleich.GangWo}) stehen {vergleich.StehMm:0} mm ({vergleich.StehWo}) sprung {vergleich.SprungMm:0} mm ({vergleich.SprungWo}) rutsch {vergleich.RutschMm:0} mm ({vergleich.RutschWo}) dreh {vergleich.DrehGrad:0} Grad/s"));
                 zeilen.Add(string.Create(CultureInfo.InvariantCulture, $" {{\"koerper\":\"{k}\",\"kleidung\":\"{kl}\",\"ort\":\"vergleich_gehen\",\"gang_mm\":{vergleich.GangMm:0},\"gang_wo\":\"{vergleich.GangWo}\",\"steh_mm\":{vergleich.StehMm:0},\"steh_wo\":\"{vergleich.StehWo}\",\"sprung_mm\":{vergleich.SprungMm:0},\"sprung_wo\":\"{vergleich.SprungWo}\"}}"));
-                foreach (var ort in new[] { "bett", "bett_nah", "bett_vorn", "boden" })
+                foreach (var ort in new[] { "bett", "bett_nah", "bett_vorn", "boden", "mitte_seitlich", "mitte_vorn" })
                 {
                     var imBett = ort != "boden";
                     var nah = ort == "bett_nah";
                     var vorn = ort == "bett_vorn";
-                    var e = Messen(wurzel, aus, imBett, nah: nah, vorn: vorn);
+                    var mitte = ort.StartsWith("mitte", StringComparison.Ordinal) ? ort : null;
+                    if (System.Environment.GetEnvironmentVariable("B2AUFSTEHENORT") is { Length: > 0 } nurOrt && nurOrt != ort) { continue; }
+                    var e = Messen(wurzel, aus, imBett, nah: nah, vorn: vorn, mitte: mitte);
                     var rueckGrenze = RueckMm;
                     // Stehen und Gehen: nur gemeldet (die Sohle liegt schon beim gewoehnlichen Anhalten tief im Boden, eigener Fund)
-                    var r = e.SprungMm > sprungGrenze || e.UnterMm > UnterMm || e.ZielMm > ZielMm || e.Art != "Idle_Loop" || e.RueckMm > rueckGrenze || e.HinMm > HinMm || e.SeiteMm > UnterMm;
+                    var r = e.SprungMm > sprungGrenze || e.UnterMm > UnterMm || e.ZielMm > ZielMm || e.Art != "Idle_Loop" || e.RueckMm > rueckGrenze || e.HinMm > HinMm || e.SeiteMm > UnterMm
+                        || Teil20Rot(e);
                     if (r)
                     {
                         rot.Add(string.Create(CultureInfo.InvariantCulture,
-                            $"Aufstehen {k} {kl} {ort}: Sprung {e.SprungMm:0} mm (Grenze {sprungGrenze:0}, {e.SprungWo}), unter der Flaeche {e.UnterMm:0} mm (Grenze {UnterMm}, {e.UnterWo}), im Gehen {e.GangMm:0} mm (Grenze {gangGrenze:0}, {e.GangWo}), im Stehen {e.StehMm:0} mm (Grenze {stehGrenze:0}, {e.StehWo}), Ziel {e.ZielMm:0} mm (Grenze {ZielMm}, {e.Art}), Rueckweg {e.RueckMm:0} mm (Grenze {rueckGrenze:0}), Bettseite {e.SeiteMm:0} mm (Grenze {UnterMm}, {e.SeiteWo}), hin und zurueck {e.HinMm:0} mm (Grenze {HinMm}, {e.HinWo})"));
+                            $"Aufstehen {k} {kl} {ort}: Sprung {e.SprungMm:0} mm (Grenze {sprungGrenze:0}, {e.SprungWo}), unter der Flaeche {e.UnterMm:0} mm (Grenze {UnterMm}, {e.UnterWo}), im Gehen {e.GangMm:0} mm (Grenze {gangGrenze:0}, {e.GangWo}), im Stehen {e.StehMm:0} mm (Grenze {stehGrenze:0}, {e.StehWo}), Ziel {e.ZielMm:0} mm (Grenze {ZielMm}, {e.Art}), Rueckweg {e.RueckMm:0} mm (Grenze {rueckGrenze:0}), Bettseite {e.SeiteMm:0} mm (Grenze {UnterMm}, {e.SeiteWo}), hin und zurueck {e.HinMm:0} mm (Grenze {HinMm}, {e.HinWo}), Drehtempo {e.DrehGrad:0} Grad/s (Grenze {DrehGradS}, {e.DrehWo}), Fuss rutscht {e.RutschMm:0} mm (Grenze {RutschMm}, {e.RutschWo}), Becken tritt zurueck {e.ZurueckMm:0} mm (Grenze {ZurueckMm}, {e.ZurueckWo})"));
                     }
                     zeilen.Add(Zeile(k, kl, ort, "jetzt", e, r));
                     GD.Print(Druck(k, kl, ort, "jetzt", e, r));
                     if (!erste) { continue; }
+                    if (mitte is not null || ort == "boden")
+                    {
+                        // Gegenprobe Teil 20: Ablauf wie 8da18a3 (Enddrehung 540 Grad/s ohne Schritt, Anhalten an der Wurzel)
+                        Spielfigur.AufstehenV5FuerPruefung.Value = true;
+                        Ergebnis g5;
+                        try { g5 = Messen(wurzel, aus, imBett, mitte: mitte); }
+                        finally { Spielfigur.AufstehenV5FuerPruefung.Value = false; }
+                        _v5Rot[(k, ort)] = g5;
+                        zeilen.Add(Zeile(k, kl, ort, "gegenprobe_8da18a3", g5, Teil20Rot(g5)));
+                        GD.Print(Druck(k, kl, ort, "gegenprobe_8da18a3", g5, Teil20Rot(g5)));
+                        if (ort == "mitte_vorn" && _v5Rot.TryGetValue((k, "mitte_seitlich"), out var s5) && _v5Rot.TryGetValue((k, "boden"), out var b5))
+                        {
+                            var blindDreh = s5.DrehGrad <= DrehGradS && s5.RutschMm <= RutschMm;
+                            var blindZur = b5.ZurueckMm <= ZurueckMm && g5.ZurueckMm <= ZurueckMm;
+                            if (blindDreh)
+                            {
+                                rot.Add(string.Create(CultureInfo.InvariantCulture,
+                                    $"Gegenprobe Aufstehen {k} mitte_seitlich: Ablauf 8da18a3 nicht rot (Drehtempo {s5.DrehGrad:0} Grad/s, Fuss rutscht {s5.RutschMm:0} mm, Pruefung blind)"));
+                            }
+                            if (blindZur)
+                            {
+                                rot.Add(string.Create(CultureInfo.InvariantCulture,
+                                    $"Gegenprobe Aufstehen {k} boden/mitte_vorn: Ablauf 8da18a3 nicht rot (Becken tritt zurueck {b5.ZurueckMm:0}/{g5.ZurueckMm:0} mm, Pruefung blind)"));
+                            }
+                        }
+                        if (mitte is not null) { continue; }
+                    }
                     if (vorn)
                     {
                         // Gegenprobe f): Aufsteh-Stelle wie f951b71
@@ -169,11 +216,15 @@ public static class FigurAufstehenPruefung
         return string.Join(",\n", zeilen);
     }
 
+    private static readonly Dictionary<(string, string), Ergebnis> _v5Rot = [];
+
+    private static bool Teil20Rot(Ergebnis e) => e.DrehGrad > DrehGradS || e.RutschMm > RutschMm || e.ZurueckMm > ZurueckMm;
+
     private static string Zeile(string k, string kl, string ort, string stand, Ergebnis e, bool r) => string.Create(CultureInfo.InvariantCulture,
-        $" {{\"koerper\":\"{k}\",\"kleidung\":\"{kl}\",\"ort\":\"{ort}\",\"stand\":\"{stand}\",\"sprung_mm\":{e.SprungMm:0},\"sprung_wo\":\"{e.SprungWo}\",\"unter_mm\":{e.UnterMm:0},\"unter_wo\":\"{e.UnterWo}\",\"gang_mm\":{e.GangMm:0},\"gang_wo\":\"{e.GangWo}\",\"steh_mm\":{e.StehMm:0},\"steh_wo\":\"{e.StehWo}\",\"ziel_mm\":{e.ZielMm:0},\"art\":\"{e.Art}\",\"rueck_mm\":{e.RueckMm:0},\"seite_mm\":{e.SeiteMm:0},\"seite_wo\":\"{e.SeiteWo}\",\"hin_mm\":{e.HinMm:0},\"hin_wo\":\"{e.HinWo}\",\"rot\":{(r ? "true" : "false")}}}");
+        $" {{\"koerper\":\"{k}\",\"kleidung\":\"{kl}\",\"ort\":\"{ort}\",\"stand\":\"{stand}\",\"sprung_mm\":{e.SprungMm:0},\"sprung_wo\":\"{e.SprungWo}\",\"unter_mm\":{e.UnterMm:0},\"unter_wo\":\"{e.UnterWo}\",\"gang_mm\":{e.GangMm:0},\"gang_wo\":\"{e.GangWo}\",\"steh_mm\":{e.StehMm:0},\"steh_wo\":\"{e.StehWo}\",\"ziel_mm\":{e.ZielMm:0},\"art\":\"{e.Art}\",\"rueck_mm\":{e.RueckMm:0},\"seite_mm\":{e.SeiteMm:0},\"seite_wo\":\"{e.SeiteWo}\",\"hin_mm\":{e.HinMm:0},\"hin_wo\":\"{e.HinWo}\",\"dreh_grad_s\":{e.DrehGrad:0},\"dreh_wo\":\"{e.DrehWo}\",\"rutsch_mm\":{e.RutschMm:0},\"rutsch_wo\":\"{e.RutschWo}\",\"zurueck_mm\":{e.ZurueckMm:0},\"zurueck_wo\":\"{e.ZurueckWo}\",\"rot\":{(r ? "true" : "false")}}}");
 
     private static string Druck(string k, string kl, string ort, string stand, Ergebnis e, bool r) => string.Create(CultureInfo.InvariantCulture,
-        $"FIGURPRUEFUNG aufstehen {k} {kl} {ort} {stand}: sprung {e.SprungMm:0} mm ({e.SprungWo}) unter {e.UnterMm:0} mm ({e.UnterWo}) gang {e.GangMm:0} mm ({e.GangWo}) stehen {e.StehMm:0} mm ({e.StehWo}) ziel {e.ZielMm:0} mm {e.Art} rueck {e.RueckMm:0} mm seite {e.SeiteMm:0} mm ({e.SeiteWo}) hin {e.HinMm:0} mm ({e.HinWo}) {(r ? "ROT" : "ok")}");
+        $"FIGURPRUEFUNG aufstehen {k} {kl} {ort} {stand}: sprung {e.SprungMm:0} mm ({e.SprungWo}) unter {e.UnterMm:0} mm ({e.UnterWo}) gang {e.GangMm:0} mm ({e.GangWo}) stehen {e.StehMm:0} mm ({e.StehWo}) ziel {e.ZielMm:0} mm {e.Art} rueck {e.RueckMm:0} mm seite {e.SeiteMm:0} mm ({e.SeiteWo}) hin {e.HinMm:0} mm ({e.HinWo}) dreh {e.DrehGrad:0} Grad/s ({e.DrehWo}) rutsch {e.RutschMm:0} mm ({e.RutschWo}) zurueck {e.ZurueckMm:0} mm ({e.ZurueckWo}) {(r ? "ROT" : "ok")}");
 
     private static bool Unterbein(Skeleton3D sk, FigurHaut h, int v)
     {
@@ -197,22 +248,32 @@ public static class FigurAufstehenPruefung
     }
 
     /// <summary>Ein Ablauf: liegen, dann stehen; misst je Bild (Tiefe jedes zweite Bild, Haut und Kleidung).</summary>
-    public static Ergebnis Messen(Node wurzel, PyObjekt aussehen, bool imBett, bool gehen = false, bool nah = false, bool vorn = false)
+    public static Ergebnis Messen(Node wurzel, PyObjekt aussehen, bool imBett, bool gehen = false, bool nah = false, bool vorn = false, string? mitte = null)
     {
         var sf = new Spielfigur(aussehen);
         wurzel.AddChild(sf.Knoten);
         try
         {
+            var sk = sf.Modell.Skelett;
+            var becken = sk.FindBone("pelvis");
             const float dt = 1f / 60f;
             var alte = Innenraum.FigurHoehe / Innenraum.Meter;
             var flaeche = imBett ? MatratzeM : 0f;
-            var hl = (Ort: new Vector3(0f, flaeche + ((Figur.LiegenRuecken + Figur.LiegenUeber) * alte), 0.8f), Blick: 0f, AlteGroesse: alte);
-            (float, float, float, float)? bett = imBett ? (-BettX, -BettZ, BettX, BettZ) : null;
-            var steh = nah ? new Vector3(NahX, 0f, NahZ) : vorn ? new Vector3(VornX, 0f, VornZ) : new Vector3(StehX, 0f, StehZ);
+            var hl = (Ort: new Vector3(0f, flaeche + ((Figur.LiegenRuecken + Figur.LiegenUeber) * alte), mitte is null ? 0.8f : 0f), Blick: 0f, AlteGroesse: alte);
+            var (bx1, bz1, bx2, bz2) = mitte is null ? (-BettX, -BettZ, BettX, BettZ) : (-BettX, MitteZ1, BettX, MitteZ2);
+            (float, float, float, float)? bett = imBett ? (bx1, bz1, bx2, bz2) : null;
+            var steh = mitte == "mitte_seitlich" ? new Vector3(StehX, 0f, MitteSeitZ) : mitte == "mitte_vorn" ? new Vector3(StehX, 0f, MitteVornZ)
+                : nah ? new Vector3(NahX, 0f, NahZ) : vorn ? new Vector3(VornX, 0f, VornZ) : new Vector3(StehX, 0f, StehZ);
+            // Teil 20: Drehtempo, Rutschen der stehenden Ballen, Zuruecktreten des Beckens nach dem Gang
+            var (drehMax, drehWo, rutschMax, rutschWo, zurueck, zurueckWo) = (0f, "-", 0f, "-", 0f, "-");
+            float? gierAlt = null;
+            var ballK = new[] { sk.FindBone("ball_l"), sk.FindBone("ball_r") };
+            var ballAlt = new Vector3?[2];
+            Vector2? gehRicht = null;
+            Vector3? wurzelAlt = null;
+            float? weitVor = null;
             // f) Becken-Lagen nach dem Aufstehen (waagrecht), am Ende gegen die Lage im letzten Bild gewertet
             var beckenNach = new List<(float T, Vector2 B)>();
-            var sk = sf.Modell.Skelett;
-            var becken = sk.FindBone("pelvis");
             var netze = sf.Modell.Haut.Concat(sf.Modell.Kleidung).Where(m => m.Visible && m.Mesh is not null && m.Skin is not null).ToArray();
             var (sprung, sprungWo, unter, unterWo, gang, gangWo, stehT, stehWo) = (0f, "-", 0f, "-", 0f, "-", 0f, "-");
             Vector3? alt = null;
@@ -221,7 +282,8 @@ public static class FigurAufstehenPruefung
             var (rueck, seite, seiteWo, gestanden) = (0f, 0f, "-", false);
             float? weitestX = null, weitestB = null;
             var rueckGang = 0f;
-            var bilder = (int)MathF.Round((gehen ? VergleichDauer : 3f + 8f) / dt);
+            float? letzterGang = null;
+            var bilder = (int)MathF.Round((gehen ? VergleichDauer : 3f + 9f) / dt);
             for (var i = 0; i < bilder; i++)
             {
                 var t = i * dt;
@@ -248,6 +310,44 @@ public static class FigurAufstehenPruefung
                     if (d > sprung) { (sprung, sprungWo) = (d, wo); }
                 }
                 alt = b;
+                if (!liegt)
+                {
+                    // Teil 20: g) Drehtempo im Stehen, h) Rutschen der stehenden Ballen, i) Zuruecktreten des Beckens nach dem Gang
+                    var bzA = sf.Knoten.Transform.Basis.Z;
+                    var gier = MathF.Atan2(bzA.X, bzA.Z);
+                    var nachAuf = gehen ? t > 1f : t > 3.5f;
+                    if (gierAlt is { } ga && art == "Idle_Loop" && nachAuf)
+                    {
+                        var gs = Mathf.RadToDeg(Math.Abs(Mathf.Wrap(gier - ga, -Mathf.Pi, Mathf.Pi))) / dt;
+                        if (gs > drehMax) { (drehMax, drehWo) = (gs, wo); }
+                    }
+                    gierAlt = gier;
+                    for (var f = 0; f < 2; f++)
+                    {
+                        var bp = sk.GlobalTransform * sk.GetBoneGlobalPose(ballK[f]).Origin;
+                        // Weg von der Stelle, an der der Ballen aufsetzte (nicht die Summe: die Ruhebewegung wiegt ihn um Bruchteile von mm)
+                        if (art == "Idle_Loop" && nachAuf && bp.Y <= BodenM && ballAlt[f] is { } bo)
+                        {
+                            var wegF = new Vector2(bp.X - bo.X, bp.Z - bo.Z).Length() * 1000f;
+                            if (wegF > rutschMax) { (rutschMax, rutschWo) = (wegF, $"{wo} {(f == 0 ? "ball_l" : "ball_r")}"); }
+                        }
+                        else { ballAlt[f] = art == "Idle_Loop" && nachAuf && bp.Y <= BodenM ? bp : null; }
+                    }
+                    var wp = sf.Knoten.Position;
+                    if (art == "gang" && wurzelAlt is { } wa && new Vector2(wp.X - wa.X, wp.Z - wa.Z).Length() > 1e-5f)
+                    {
+                        gehRicht = new Vector2(wp.X - wa.X, wp.Z - wa.Z).Normalized();
+                        weitVor = null;
+                    }
+                    else if (art != "gang" && gehRicht is { } gr && nachAuf)
+                    {
+                        var vor = new Vector2(b.X, b.Z).Dot(gr);
+                        weitVor = Math.Max(weitVor ?? vor, vor);
+                        var zr = (weitVor.Value - vor) * 1000f;
+                        if (zr > zurueck) { (zurueck, zurueckWo) = (zr, wo); }
+                    }
+                    wurzelAlt = wp;
+                }
                 if (!liegt && !gehen && imBett)
                 {
                     // nach dem ersten Stehen (Aufstehen von der Kante): Rueckgang zum Bett hin. Teil 19: im Gehen jeder Schritt zurueck an
@@ -258,7 +358,13 @@ public static class FigurAufstehenPruefung
                     if (gestanden)
                     {
                         var wx2 = sf.Knoten.Position.X;
-                        if (art == "gang")
+                        // Teil 20 (Szene mitte_vorn: beim Anhalten nach dem Gang laengs der Kante kehrte das Becken aus dem seitlichen Wiegen des
+                        // Schritts 3 cm zur Mitte zurueck, je nach Schritt zum Bett hin oder weg): auch im Anhalten danach (AufRestS) zaehlt wie im
+                        // Gehen die Wurzel; das Becken erst danach, von seiner Lage am Ende des Anhaltens an
+                        if (art == "gang") { letzterGang = t; }
+                        var anhalten = letzterGang is { } lg && art != "gang" && t - lg <= Spielfigur.AufRestS;
+                        if (letzterGang is { } lg2 && art != "gang" && !anhalten && t - lg2 <= Spielfigur.AufRestS + dt + 1e-4f) { weitestB = null; }
+                        if (art == "gang" || anhalten)
                         {
                             if (weitestX is { } vx2 && wx2 < vx2) { rueckGang += (vx2 - wx2) * 1000f; }
                             weitestX = wx2;
@@ -275,7 +381,7 @@ public static class FigurAufstehenPruefung
                 if (Diag && !liegt)
                 {
                     Vector3 W(string n) => sk.GlobalTransform * sk.GetBoneGlobalPose(sk.FindBone(n)).Origin;
-                    GD.Print(string.Create(CultureInfo.InvariantCulture, $"AUFSTEHENDIAG {(imBett ? "bett" : "boden")} {t - 3f:0.000} {art} becken {b.X:0.000} {b.Y:0.000} {b.Z:0.000} wurzel {sf.Knoten.Position.X:0.000} {sf.Knoten.Position.Z:0.000} knieL {W("calf_l").X:0.000} {W("calf_l").Y:0.000} ballL {W("ball_l").X:0.000} {W("ball_l").Y:0.000} {W("ball_l").Z:0.000}"));
+                    GD.Print(string.Create(CultureInfo.InvariantCulture, $"AUFSTEHENDIAG {(imBett ? "bett" : "boden")} {t - 3f:0.000} {art} gier {Mathf.RadToDeg(gierAlt ?? 0f):0.0} becken {b.X:0.000} {b.Y:0.000} {b.Z:0.000} wurzel {sf.Knoten.Position.X:0.000} {sf.Knoten.Position.Z:0.000} knieL {W("calf_l").X:0.000} {W("calf_l").Y:0.000} ballL {W("ball_l").X:0.000} {W("ball_l").Y:0.000} {W("ball_l").Z:0.000}"));
                 }
                 if (liegt || (i % 2) != 0) { continue; }
                 var bildTief = 0f;
@@ -290,12 +396,12 @@ public static class FigurAufstehenPruefung
                             // Matratze nur fuer Unterschenkel und Fuesse (der Fund); Gesaess und Rock liegen beim Sitzen auf der Kante wie auf jedem
                             // Stuhl auf der Sitzflaeche (Regel HaltungLage), unter ihr sind sie von aussen nicht zu sehen
                             var bein = Unterbein(sk, h, v);
-                            var innen = imBett && bein && Math.Abs(p.X) < BettX - 0.01f && Math.Abs(p.Z) < BettZ - 0.01f;
+                            var innen = imBett && bein && p.X > bx1 + 0.01f && p.X < bx2 - 0.01f && p.Z > bz1 + 0.01f && p.Z < bz2 - 0.01f;
                             var u = ((innen ? flaeche : 0f) - p.Y) * 1000f;
                             bildTief = Math.Max(bildTief, u);
                             var klasse = art == "gang" ? 2 : art is "Idle_Loop" or "GroundSit_Exit" ? 1 : 0;
                             // Bettseite: wie weit (waagrecht) die Ecke unter der Matratze-Oberseite in der Bett-Grundflaeche steckt
-                            var seiteU = Math.Min(BettX - Math.Abs(p.X), BettZ - Math.Abs(p.Z)) * 1000f;
+                            var seiteU = Math.Min(Math.Min(p.X - bx1, bx2 - p.X), Math.Min(p.Z - bz1, bz2 - p.Z)) * 1000f;
                             if (Diag && innen && klasse != 0 && u > 0f) { GD.Print(string.Create(CultureInfo.InvariantCulture, $"SEITEDIAG {t - 3f:0.000} {m.Name} {p.X:0.000} {p.Y:0.000} {p.Z:0.000} tief {u:0} seite {seiteU:0}")); }
                             if (innen && klasse != 0 && u > 0f && seiteU > seite)
                             {
@@ -327,7 +433,8 @@ public static class FigurAufstehenPruefung
                     if (d - minD > hin) { (hin, hinWo) = (d - minD, string.Create(CultureInfo.InvariantCulture, $"{tb:0.00} s")); }
                 }
             }
-            return new Ergebnis(sprung, sprungWo, unter, unterWo, ziel, sf.Stand.Art, gang, gangWo, stehT, stehWo, rueck, seite, seiteWo, hin, hinWo);
+            return new Ergebnis(sprung, sprungWo, unter, unterWo, ziel, sf.Stand.Art, gang, gangWo, stehT, stehWo, rueck, seite, seiteWo, hin, hinWo,
+                drehMax, drehWo, rutschMax, rutschWo, zurueck, zurueckWo);
         }
         finally
         {

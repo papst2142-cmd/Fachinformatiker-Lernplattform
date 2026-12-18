@@ -221,6 +221,7 @@ public sealed class Spielfigur
     private readonly Transform3D _skelZuModell;
     private readonly Haltung _h, _hA, _hB, _von;
     private readonly Transform3D[] _g;
+    private readonly int _beckenK;
     private readonly int _ballL, _ballR, _obenL, _knieL, _fussL, _obenR, _knieR, _fussR, _kopfK, _armL, _armR, _handL, _handR, _ellL, _ellR;
 
     /// <summary>Teil 15: tiefster Punkt von Haut und Kleidung beim Liegen (Modell-Einheiten gegen die Bauchseite, ab der Sohlen-Mitte).</summary>
@@ -314,6 +315,23 @@ public sealed class Spielfigur
     /// <summary>Teil 19: so weit (m) rueckt das Becken beim Drehen vor dem Gang von der Bettkante weg.</summary>
     public const float AufDrehWegM = 0.05f;
 
+    /// <summary>A 1.68.0 Teil 20 (Fund Probe-Video aufstehen5: die Enddrehung von 90 Grad dauerte 0,2 s, die Fuesse drehten und rutschten
+    /// ohne Schritt): beim Drehen im Stehen nach dem Aufstehen hoechstens AufDrehGradS Grad je Sekunde, weich mit AufDrehA Grad je s^2
+    /// an- und abschwellend; die Fuesse setzen dabei nacheinander auf ihre Stelle nach der Drehung um (DrehSchritt).</summary>
+    public const float AufDrehGradS = 160f, AufDrehA = 480f;
+
+    /// <summary>Nur die Gegenprobe der Pruefung Aufstehen (Teil 20): Drehen und Anhalten wie 8da18a3 (540 Grad/s ohne Schritt, Anhalten an
+    /// der Wurzel; AsyncLocal).</summary>
+    public static readonly System.Threading.AsyncLocal<bool> AufstehenV5FuerPruefung = new();
+
+    // Teil 20: Drehschritt (Stelle der Figur nach der Drehung, Anteil der Drehung, Winkel zu Beginn), Anker der Ballen, erster Fuss,
+    // Drehtempo; Anhalten am Becken (Becken beim Anhalten, Becken-Ziel)
+    private (Transform3D Ende, float P, float Von)? _ds;
+    private Vector3 _dsAnkerL, _dsAnkerR;
+    private bool? _dsErster;
+    private float _aufDrehV;
+    private (Vector2 Von, Vector2 Ziel)? _aufRestB;
+
     /// <summary>Nur die Gegenprobe der Pruefung Aufstehen (Rueckweg): aufstehen immer an der Stelle der Fuesse wie Teil 18 (AsyncLocal).</summary>
     public static readonly System.Threading.AsyncLocal<bool> AufstehenAnFuessenFuerPruefung = new();
 
@@ -339,7 +357,14 @@ public sealed class Spielfigur
             var abstand = AufstehenV4FuerPruefung.Value ? 0.35f : AufKanteAbstandM;
             tMin = Math.Clamp((kante + (abstand * einheiten) - sitz.Dot(n)) / vor, 0f, 1.5f);
         }
-        var stelle = sitz + (ab * Math.Clamp(t, tMin, Math.Max(1f, tMin)));
+        var bis = Math.Max(1f, tMin);
+        if (!AufstehenV5FuerPruefung.Value && !AufstehenV4FuerPruefung.Value && vor > 1e-6f)
+        {
+            // Teil 20 (Szene mitte_vorn: die Steh-Stelle lag 0,9 m am Bett entlang; der Weg laengs zaehlte in t mit, die Figur stand an den
+            // Fuessen 5 cm weiter draussen auf und ging schraeg zum Bett zurueck): nie weiter von der Kante als die Steh-Stelle
+            bis = Math.Max(tMin, Math.Min(bis, (ziel - sitz).Dot(n) / vor));
+        }
+        var stelle = sitz + (ab * Math.Clamp(t, tMin, bis));
         // Teil 19 (Fund Probe-Video aufstehen4: die Steh-Stelle lag 5 cm hinter der Aufsteh-Stelle; die Figur drehte sich zum Bett, ging
         // zurueck und drehte sich wieder um, das Becken schwang 14-18 cm hin und her): liegt die Steh-Stelle hoechstens AufDirektM entfernt
         // und mindestens AufDirektKanteM vor der Kante, steht die Figur gleich dort auf (die Fuesse setzen mit dem Ruheschritt darunter)
@@ -364,6 +389,8 @@ public sealed class Spielfigur
     private bool _ruheSchritt;
     private bool? _ruheErster;
     private Vector3 _ankerL, _ankerR;
+    // Teil 20: Stelle der Figur am Ende des Ruheschritts (Anhalten nach dem Aufstehen: die Wurzel folgt dem Becken noch), sonst null
+    private Transform3D? _ruheEnde;
     private Transform3D[]? _g2;
     private float _drehung;
     private bool _gedreht;
@@ -450,6 +477,7 @@ public sealed class Spielfigur
         _g = new Transform3D[_gl.Anzahl];
         _ballL = _gl.Knochen("ball_l");
         _ballR = _gl.Knochen("ball_r");
+        _beckenK = _gl.Knochen("pelvis");
         _obenL = _gl.Knochen("thigh_l");
         _knieL = _gl.Knochen("calf_l");
         _fussL = _gl.Knochen("foot_l");
@@ -1125,6 +1153,8 @@ public sealed class Spielfigur
         var skala = _m.Skala * einheiten;
         var spielBlick = Mathf.DegToRad(richtung);
         var neuEnde = !AufEndeUmBallenFuerPruefung.Value && !AufstehenV4FuerPruefung.Value;
+        var neu20 = neuEnde && !AufstehenV5FuerPruefung.Value;
+        _ruheEnde = null;
         // A 1.68.0 Teil 18: bewegt sich die Figur oder legt/setzt sie sich, endet das Aufstehen aus dem Liegen sofort. Nach dem Aufstehen am
         // Boden geht sie von der Aufsteh-Stelle zur Steh-Stelle (Fund Probe-Video v2: Sprung 878 mm in einem Bild); das Tempo steigt und
         // faellt weich (hoechstens AufGangMs, AufGangA), die Fuesse setzen wie im Gehen auf.
@@ -1154,9 +1184,34 @@ public sealed class Spielfigur
                 _aufGang = wz with { Y = ort.Y };
                 var vs = Dreh(of0, _drehung);
                 _aufMitte = (new Vector2(wz.X, wz.Z) - vs, vs, _drehung);
+                if (neu20)
+                {
+                    // Teil 20 (Pruefung aufstehen, Frau am Boden: das Becken trat bei der Enddrehung 16 mm zurueck): die Drehung beginnt am
+                    // gemessenen Becken, nicht an seiner Lage aus dem Versatz zu Beginn des Gangs
+                    _gl.Global(_h, _g);
+                    var hbE = BeckenWelt(neu20);
+                    var vsE = new Vector2(wz.X - hbE.X, wz.Z - hbE.Z);
+                    _aufMitte = (new Vector2(hbE.X, hbE.Z), vsE, _drehung);
+                }
                 _aufEnde = (new Vector2(ort.X, ort.Z) - Dreh(of0, spielBlick), Math.Max(Math.Abs(Mathf.Wrap(spielBlick - _drehung, -Mathf.Pi, Mathf.Pi)), 1e-4f));
             }
             else if (_aufRestZeit >= AufRestS) { _auf = 0; _aufRest = null; _aufGang = null; }
+            else if (neu20 && _aufRestB is { } rb)
+            {
+                // Teil 20 (Fund Probe-Video aufstehen5: nach dem Gang schoss das Becken 3-5 cm ueber das Ziel und trat zurueck; im Gehen
+                // liegt das Becken 4 cm weiter vorn ueber der Wurzel als im Stehen): das Becken geht weich vom Anhalten zu seinem Ziel, die
+                // Wurzel folgt ihm (Lage des Beckens aus dem letzten Bild), so tritt es beim Wechsel ins Stehen nicht zurueck
+                _gl.Global(_h, _g);
+                var hbR = BeckenWelt(neu20);
+                var soll = rb.Von.Lerp(rb.Ziel, Glatt(_aufRestZeit / AufRestS));
+                var wo = new Vector2(Knoten.Position.X, Knoten.Position.Z) + (soll - new Vector2(hbR.X, hbR.Z));
+                ort = new Vector3(wo.X, ort.Y, wo.Y);
+                // die Fuesse setzen gleich auf ihre Stelle am Ende (sonst rutschten sie nach dem Aufsetzen mit der Wurzel mit)
+                _ruheEnde = new Transform3D(Knoten.Transform.Basis, new Vector3(wz.X, Knoten.Position.Y, wz.Z));
+                ms = 0f;
+                tun = FigurTun.Stehen;
+                richtung = Mathf.RadToDeg(_aufRestBlick);
+            }
             else
             {
                 ort = ar.Lerp(wz, Glatt(_aufRestZeit / AufRestS)) with { Y = ort.Y };
@@ -1186,7 +1241,7 @@ public sealed class Spielfigur
             {
                 // Teil 19: Gangziel, von dem aus die Enddrehung um das Becken genau an der Steh-Stelle (ort) endet
                 _gl.Global(_h, _g);
-                var hb0 = Knoten.Transform * (_skelZuModell * ((_g[_obenL].Origin + _g[_obenR].Origin) / 2f));
+                var hb0 = BeckenWelt(neu20);
                 var of = Dreh(new Vector2(gp.X - hb0.X, gp.Z - hb0.Z), -_drehung);
                 _aufOff = of;
                 var z = new Vector2(ort.X, ort.Z);
@@ -1212,10 +1267,24 @@ public sealed class Spielfigur
             var hin = new Vector2(ort.X - gp.X, ort.Z - gp.Z);
             var rest = hin.Length() / einheiten;
             var alt = AufstehenAnFuessenFuerPruefung.Value;
+            // Teil 20: anhalten nach dem Weg des Beckens zu seinem Ziel (vor der Enddrehung), nicht der Wurzel (im Gehen liegt das Becken
+            // weiter vorn; sonst schoss es ueber das Ziel und trat beim Wechsel ins Stehen zurueck)
+            var restB = rest;
+            Vector2? beckenJetzt = null, beckenZiel = null;
+            if (neu20 && _aufOff is { } ofB && _aufGangLos && _aufEnde is null && rest > 1e-4f)
+            {
+                _gl.Global(_h, _g);
+                var hbG = BeckenWelt(neu20);
+                var aG = MathF.Atan2(hin.X, hin.Y);
+                beckenJetzt = new Vector2(hbG.X, hbG.Z);
+                beckenZiel = new Vector2(ort.X, ort.Z) - Dreh(ofB, aG);
+                restB = (beckenZiel.Value - beckenJetzt.Value).Dot(hin / (rest * einheiten)) / einheiten;
+            }
             if (_aufEnde is not null) { drehMitte = true; ort = gp; ms = 0f; tun = FigurTun.Stehen; }
             else if (alt && rest < 0.01f) { _auf = 0; _aufGang = null; }
-            else if (!alt && ((_aufGangLos && rest < AufRestM && KannStehen) || rest < 0.01f))
+            else if (!alt && ((_aufGangLos && restB < AufRestM && KannStehen) || rest < 0.01f || restB < 0.005f))
             {
+                _aufRestB = beckenJetzt is { } bj && beckenZiel is { } bzl ? (bj, bzl) : null;
                 // Teil 19 (Fund Pruefung aufstehen: blieb die Figur genau an der Steh-Stelle stehen, mitten im Schritt, hob sich das Becken in
                 // einem Bild um 44 mm; das Spiel haelt nur an, wenn die Fuesse nebeneinander sind, FigurGang.Auslauf): anhalten, sobald die
                 // Fuesse nebeneinander sind und die Steh-Stelle hoechstens AufRestM entfernt ist (sonst an der Steh-Stelle)
@@ -1237,7 +1306,7 @@ public sealed class Spielfigur
                 if (_aufDreh is null)
                 {
                     _gl.Global(_h, _g);
-                    var hb = Knoten.Transform * (_skelZuModell * ((_g[_obenL].Origin + _g[_obenR].Origin) / 2f));
+                    var hb = BeckenWelt(neu20);
                     var vs = new Vector2(gp.X - hb.X, gp.Z - hb.Z);
                     var a = MathF.Atan2(hin.X, hin.Y);
                     _aufMitte = (new Vector2(hb.X, hb.Z), vs, _drehung);
@@ -1273,6 +1342,15 @@ public sealed class Spielfigur
         if (!_gedreht || ichSicht) { _drehung = ziel; _gedreht = true; }
         var diff = Mathf.Wrap(ziel - _drehung, -Mathf.Pi, Mathf.Pi);
         var max = Mathf.DegToRad(540f) * dt;
+        var drehVor = _drehung;
+        if (drehMitte && neu20)
+        {
+            // Teil 20: im Stehen nach dem Aufstehen langsam und weich drehen (AufDrehGradS, AufDrehA)
+            var a = Mathf.DegToRad(AufDrehA);
+            _aufDrehV = Math.Max(Mathf.DegToRad(5f), Math.Min(Mathf.DegToRad(AufDrehGradS), Math.Min(MathF.Sqrt(2f * a * Math.Abs(diff)), _aufDrehV + (a * dt))));
+            max = _aufDrehV * dt;
+        }
+        else { _aufDrehV = 0f; }
         _drehung += Math.Clamp(diff, -max, max);
         if (drehMitte && _aufMitte is { } am)
         {
@@ -1284,7 +1362,27 @@ public sealed class Spielfigur
             var neu = mitte + Dreh(am.Versatz, d);
             ort = new Vector3(neu.X, ort.Y, neu.Y);
             _aufGang = ort;
+            if (neu20 && (_aufEnde is not null || _aufDreh is not null))
+            {
+                // Teil 20: Stelle der Figur nach der Drehung (Becken-Ziel, Wurzel darum gedreht) fuer den Drehschritt der Fuesse
+                var (f, mEnd) = _aufEnde is { } ae3 ? (spielBlick, ae3.Ziel) : (_aufDreh!.Value.A, _aufDreh.Value.Ziel);
+                var rEnd = mEnd + Dreh(am.Versatz, f - am.Blick);
+                var ende = new Transform3D(new Basis(Vector3.Up, f - _vornWinkel).Scaled(new Vector3(skala, skala, skala)), new Vector3(rEnd.X, Knoten.Position.Y, rEnd.Y));
+                if (_ds is null)
+                {
+                    _gl.Global(_h, _g);
+                    var weltA = Knoten.Transform * _skelZuModell;
+                    _dsAnkerL = weltA * _g[_ballL].Origin;
+                    _dsAnkerR = weltA * _g[_ballR].Origin;
+                    _dsErster = null;
+                    _ds = (ende, 0f, Math.Max(Math.Abs(Mathf.Wrap(f - drehVor, -Mathf.Pi, Mathf.Pi)), 1e-4f));
+                }
+                var von = _ds.Value.Von;
+                _ds = (ende, Math.Clamp(1f - (Math.Abs(Mathf.Wrap(f - _drehung, -Mathf.Pi, Mathf.Pi)) / von), 0f, 1f), von);
+            }
+            else { _ds = null; }
         }
+        else { _ds = null; }
         // A 1.68.0 Teil 17 (Nico 17.12.2026 22:26 MEZ: "Aufstehen aus dem Liegen schoener: zur Seite, Sitzen, Stehen"): Ablauf statt
         // 0,25 s Mischung vom Liegen ins Stehen. Bett: 1 s auf der Matratze aufsetzen (am Boden sitzen, Blick zu den Fuessen), 0,8 s zur
         // Bettkante drehen (Sitzen an der Kante zur Stelle, an der die Figur danach steht), kurz sitzen, dann das Aufstehen aus dem Sitzen
@@ -1577,7 +1675,11 @@ public sealed class Spielfigur
             var boden = Math.Min(_bodenVon, zu);
             if (jetzt < boden) { Knoten.Transform = Knoten.Transform with { Origin = Knoten.Transform.Origin + new Vector3(0f, boden - jetzt, 0f) }; }
         }
-        if (_ruheSchritt && _wechsel < 1f)
+        if (_ds is not null)
+        {
+            DrehSchritt(einheiten);
+        }
+        else if (_ruheSchritt && _wechsel < 1f)
         {
             RuheSchritt(einheiten);
         }
@@ -1850,8 +1952,9 @@ public sealed class Spielfigur
         _gl.Global(_hB, _g2);
         var welt = Knoten.Transform * _skelZuModell;
         var inv = welt.Basis.Inverse();
-        var zielL = welt * _g2[_ballL].Origin;
-        var zielR = welt * _g2[_ballR].Origin;
+        var weltZiel = _ruheEnde is { } re ? re * _skelZuModell : welt;
+        var zielL = weltZiel * _g2[_ballL].Origin;
+        var zielR = weltZiel * _g2[_ballR].Origin;
         if (_ruheErster is null)
         {
             var wl = _ankerL - zielL;
@@ -1869,6 +1972,56 @@ public sealed class Spielfigur
             // Teil 15: erst heben, dann vor, zuletzt nur senken (sonst schleift der Fuss am Anfang und Ende flach ueber den Boden)
             var ew = Glatt(Math.Clamp((e - 0.15f) / 0.7f, 0f, 1f));
             var anker = links ? _ankerL : _ankerR;
+            var ziel = links ? zielL : zielR;
+            var weg = ziel - anker;
+            weg.Y = 0;
+            var hub = weg.Length() > 0.02f * einheiten ? 0.05f * einheiten * MathF.Sin(MathF.PI * ee) : 0f;
+            var soll = anker.Lerp(ziel, ew) + new Vector3(0, hub, 0);
+            var ball = welt * _g[links ? _ballL : _ballR].Origin;
+            var verschub = soll - ball;
+            if (verschub.LengthSquared() < 1e-12f) { continue; }
+            HaltVerschub = Math.Max(HaltVerschub, verschub.Length() / einheiten);
+            _gl.BeinHalt(_h, _g, links ? _obenL : _obenR, links ? _knieL : _knieR, links ? _fussL : _fussR, inv * verschub);
+            _gl.Global(_h, _g);
+        }
+    }
+
+    /// <summary>Becken (Welt) der Haltung aus dem letzten Bild (_g muss aus _h stammen): Teil 19 die Mitte der Hueftgelenke; Teil 20 der
+    /// Knochen pelvis (Fund Pruefung aufstehen, Frau am Boden: um die Hueftgelenke gedreht rueckte pelvis 16 mm zurueck).</summary>
+    private Vector3 BeckenWelt(bool neu20) => Knoten.Transform * (_skelZuModell * (neu20 ? _g[_beckenK].Origin : (_g[_obenL].Origin + _g[_obenR].Origin) / 2f));
+
+    /// <summary>
+    /// A 1.68.0 Teil 20: Drehen im Stehen nach dem Aufstehen (Fund Probe-Video aufstehen5: die Fuesse drehten und rutschten ohne Schritt):
+    /// die Ballen bleiben, wo sie standen, und setzen nacheinander auf ihre Stelle nach der Drehung um (erst der mit dem weiteren Weg in der
+    /// ersten Haelfte der Drehung, der andere in der zweiten; angehoben bis 5 cm wie beim Ruheschritt).
+    /// </summary>
+    private void DrehSchritt(float einheiten)
+    {
+        var ds = _ds!.Value;
+        _g2 ??= new Transform3D[_gl.Anzahl];
+        _gl.Global(_h, _g);
+        _gl.Global(_hB, _g2);
+        var welt = Knoten.Transform * _skelZuModell;
+        var inv = welt.Basis.Inverse();
+        var weltEnde = ds.Ende * _skelZuModell;
+        var zielL = weltEnde * _g2[_ballL].Origin;
+        var zielR = weltEnde * _g2[_ballR].Origin;
+        if (_dsErster is null)
+        {
+            var wl = _dsAnkerL - zielL;
+            var wr = _dsAnkerR - zielR;
+            wl.Y = 0;
+            wr.Y = 0;
+            _dsErster = wl.LengthSquared() >= wr.LengthSquared();
+        }
+        HaltVerschub = 0f;
+        foreach (var links in new[] { true, false })
+        {
+            var erst = links == _dsErster;
+            var e = Math.Clamp((ds.P - (erst ? 0f : 0.5f)) / 0.5f, 0f, 1f);
+            var ee = Glatt(e);
+            var ew = Glatt(Math.Clamp((e - 0.15f) / 0.7f, 0f, 1f));
+            var anker = links ? _dsAnkerL : _dsAnkerR;
             var ziel = links ? zielL : zielR;
             var weg = ziel - anker;
             weg.Y = 0;
