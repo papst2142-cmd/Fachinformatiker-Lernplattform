@@ -105,5 +105,12 @@ public sealed class GodotStartMessungTests
         var gp = Mit(671, 3_205, 236, 37);
         gp.GrenzenPruefen("", true, "G", faktor: 0.01);
         Assert.Equal(4, gp.Fehler.Count);
+        // GU-23: Runde mit laufenden Pruefzeilen (Stadt frisch gerechnet): nur die Gehen-Grenzen zaehlen; Gegenprobe Gehen zu langsam
+        var nurGehen = Mit(9_000, 15_000, 400, 100);
+        nurGehen.GrenzenPruefen("", true, "G", nurGehen: true);
+        Assert.True(nurGehen.Gruen, string.Join(" | ", nurGehen.Fehler));
+        var nurGehenRot = Mit(9_000, 15_000, 401, 100);
+        nurGehenRot.GrenzenPruefen("", true, "G", nurGehen: true);
+        Assert.Equal(["Grenze: G hoechstes Einzelbild 401.0 ms ueber 400 ms"], nurGehenRot.Fehler);
     }
 }

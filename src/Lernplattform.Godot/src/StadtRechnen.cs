@@ -38,9 +38,14 @@ public static class StadtRechnen
     /// <remarks>Umstieg Godot (GU-02, L2, Sammelliste 596): <paramref name="stand"/> = der Spielstand des Spielers (eine Kopie);
     /// dann zeigt die Stadt seine freigespielten Orte und Modellteile wie die App (<c>StadtSzene.Bauen(stadt, Ablauf.Stand, ...)</c>).
     /// Ohne Stand wie bisher ein neuer Stand (<see cref="StadtOrte.NeuerStand"/>).</remarks>
+    /// <remarks>Umstieg Godot (Meldung GU-15, Plan Nachladen Schritt 1): <paramref name="pruefenSpaeter"/> bekommt die Pruefzeilen
+    /// (Abgesenkt, Tuerwege, Parks, Wege-Stoss; zusammen ueber 20 s bei der Testkarte) als Arbeit, statt sie vor der Rueckgabe zu
+    /// rechnen; der Aufrufer rechnet sie im Hintergrund nach dem Start (das Spiel), danach stehen sie in den Feldern von
+    /// <see cref="Stadtdaten"/>. Kein Bild haengt von ihnen ab. Ohne (Werkzeug, Tests) wie bisher sofort. Die ganze Szene ("Vorbereiten",
+    /// ein Netz der ganzen Stadt) rechnet das Spiel nicht mehr: davon wurde nur die Zahl der Haeuser im Protokoll gebraucht.</remarks>
     public static Stadtdaten Rechnen(Func<string, byte[]?> lesen, Action<string>? protokoll = null, bool schere = true, bool stellen = true,
         string? fest = Festzeit.Weihnachten, Jahreszeit jahreszeit = Jahreszeit.Winter, StadtFassung? fassung = null, Action<StadtSzene>? szeneFertig = null,
-        bool alleOrte = false, Spielstand? stand = null)
+        bool alleOrte = false, Spielstand? stand = null, Action<Action>? pruefenSpaeter = null)
     {
         var uhr = System.Diagnostics.Stopwatch.StartNew();
         byte[] Muss(string pfad) => lesen(pfad) ?? throw new FileNotFoundException(pfad);
@@ -66,7 +71,6 @@ public static class StadtRechnen
         var szene = StadtSzene.Bauen(stadt, spielstand, grafik, fest, feste, jahreszeit);
         // S 0.82.0 (P12-959): das Godot-Werkzeug braucht die Szene fuer Kamera und Orte (Hoehe des Gelaendes, Tueren, Parks)
         szeneFertig?.Invoke(szene);
-        var fertig = szene.Vorbereiten();
         var grundlage = szene.GrundlageVorbereiten();
         var kacheln = Stadtteile.Alle(szene.Breite, szene.Tiefe).ToList();
         var (mitPakete, ohnePakete) = szene.KachelnPacken(kacheln);
@@ -143,20 +147,33 @@ public static class StadtRechnen
                 }
                 d.Bodenflicken = Flickenzeile(zaehlung);
                 protokoll?.Invoke("Bodenflicken: " + d.Bodenflicken);
-                d.Abgesenkt = Pruefen(szene, sch, zaehlung.Fuesse[13]);
-                protokoll?.Invoke("Abgesenkt (soll/ist): " + d.Abgesenkt);
-                d.Tuerwege = TuerwegePruefen(szene, d);
-                protokoll?.Invoke("Tuerwege: " + d.Tuerwege);
-                // A 1.58.3 (Sammelliste 580): Parks genau auf Bodenhoehe, ohne Seiten (Gegenprobe Schere.ParkAltFuerProbe)
-                d.Parks = ParksPruefen(szene, d);
-                protokoll?.Invoke("Parks: " + d.Parks);
-                // GP-72: Wege-Stoesse (Strich, Spalt, Stufe); ganze Liste nur auf Wunsch (GP_WEGESTOSS_LISTE = Datei)
-                var (stoss, stoesse) = WegeStoss.Pruefen(szene, d);
-                d.WegeStoss = stoss;
-                protokoll?.Invoke("Wege-Stoss: " + d.WegeStoss);
-                if (Environment.GetEnvironmentVariable("GP_WEGESTOSS_LISTE") is { Length: > 0 } liste)
+                // GU-15 Schritt 1: die Pruefzeilen lesen nur die fertigen Netze der Stadtteile (Art 12/13) und die Szene
+                var fuesse = zaehlung.Fuesse[13];
+                void Pruefzeilen()
                 {
-                    File.WriteAllText(liste, WegeStoss.Liste(stoesse));
+                    d.Abgesenkt = Pruefen(szene, sch, fuesse);
+                    protokoll?.Invoke("Abgesenkt (soll/ist): " + d.Abgesenkt);
+                    d.Tuerwege = TuerwegePruefen(szene, d);
+                    protokoll?.Invoke("Tuerwege: " + d.Tuerwege);
+                    // A 1.58.3 (Sammelliste 580): Parks genau auf Bodenhoehe, ohne Seiten (Gegenprobe Schere.ParkAltFuerProbe)
+                    d.Parks = ParksPruefen(szene, d);
+                    protokoll?.Invoke("Parks: " + d.Parks);
+                    // GP-72: Wege-Stoesse (Strich, Spalt, Stufe); ganze Liste nur auf Wunsch (GP_WEGESTOSS_LISTE = Datei)
+                    var (stoss, stoesse) = WegeStoss.Pruefen(szene, d);
+                    d.WegeStoss = stoss;
+                    protokoll?.Invoke("Wege-Stoss: " + d.WegeStoss);
+                    if (Environment.GetEnvironmentVariable("GP_WEGESTOSS_LISTE") is { Length: > 0 } liste)
+                    {
+                        File.WriteAllText(liste, WegeStoss.Liste(stoesse));
+                    }
+                }
+                if (pruefenSpaeter is null)
+                {
+                    Pruefzeilen();
+                }
+                else
+                {
+                    pruefenSpaeter(Pruefzeilen);
                 }
             }
             d.SchereMs = uhr.ElapsedMilliseconds - vorSchere;
@@ -269,7 +286,7 @@ public static class StadtRechnen
         protokoll?.Invoke("Tuerplatten: " + d.Tuerplatten);
         d.GesamtMs = uhr.ElapsedMilliseconds;
         protokoll?.Invoke(string.Create(CultureInfo.InvariantCulture,
-            $"Stadt gerechnet: {d.Titel}; Inhalt {ladenMs} ms, Bauen {bauMs} ms, Schere {d.SchereMs} ms, zusammen {d.GesamtMs} ms, Netze {d.Netze.Count}, Haeuser {fertig.Haeuser.Count}"));
+            $"Stadt gerechnet: {d.Titel}; Inhalt {ladenMs} ms, Bauen {bauMs} ms, Schere {d.SchereMs} ms, zusammen {d.GesamtMs} ms, Netze {d.Netze.Count}, Haeuser {szene.Haeuser.Count}"));
         return d;
     }
 

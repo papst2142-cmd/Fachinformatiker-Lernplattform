@@ -27,6 +27,7 @@ public partial class Haupt
     private double _smFigurAb = -1;
     private readonly List<Zeitbuch.Bild> _smFigurBilder = [];
     private double _smLetztesBild = -1;
+    private int _smGehenMitPruefzeilen;
 
     // GU-16 Punkt 1: Zerlegung je Schritt (Bilder mit Abschnitten, Zeitbuch)
     private readonly List<Zeitbuch.Bild> _smBilder = [];
@@ -87,6 +88,10 @@ public partial class Haupt
         if (_smJetzt is { Name: "Gehen zum fernsten Ort" or "Gehen nach Hause" } && _smLetztesBild > 0)
         {
             _sm.Bild("Gehen", jetzt - _smLetztesBild);
+            if (_pruefzeilenAktiv)
+            {
+                _smGehenMitPruefzeilen++;
+            }
         }
         _smLetztesBild = jetzt;
         // GU-16: ehrlicher Endpunkt nach "Los geht's": erst wenn auch Verkehr, Bus, Zug und Leute gebaut sind (diese Teile baut das
@@ -297,7 +302,18 @@ public partial class Haupt
         }
         // GU-17: Nicos Grenzen (Start 2 s / erste Tafel 6 s, Gehen 400/100 ms); Gegenprobe --startmessung-grenzen-gegenprobe =
         // Grenzen auf ein Hundertstel, jede muss rot werden
-        _sm?.GrenzenPruefen("", true, "Gehen", fehler is null, Arg("--startmessung-grenzen-gegenprobe") ? 0.01 : 1);
+        // GU-23 (F2 = a): Runde mit laufenden Pruefzeilen (--pruefzeilen-dauernd, Stadt frisch gerechnet): nur die Gehen-Grenzen, und
+        // die Pruefzeilen muessen wirklich waehrend des Gehens gerechnet haben (sonst belegt die Runde nichts)
+        var dauernd = Arg("--pruefzeilen-dauernd");
+        if (dauernd)
+        {
+            GD.Print(string.Create(CultureInfo.InvariantCulture, $"PRUEFZEILEN DAUERND: fertige Laeufe {_pruefzeilenLaeufe}, Gehen-Bilder mit laufenden Pruefzeilen {_smGehenMitPruefzeilen}"));
+            if (_smGehenMitPruefzeilen == 0)
+            {
+                _sm?.Fehlt("Pruefzeilen liefen nie waehrend des Gehens (Runde belegt nichts)");
+            }
+        }
+        _sm?.GrenzenPruefen("", true, "Gehen", fehler is null, Arg("--startmessung-grenzen-gegenprobe") ? 0.01 : 1, nurGehen: dauernd);
         var bericht = (_sm ?? new StartMessung()).Bericht();
         // GU-16: Zerlegung nur als Angabe hinter dem Ergebnis (kein Messpunkt, aendert gruen/rot nicht)
         if (_smZerlegung.Count > 0)

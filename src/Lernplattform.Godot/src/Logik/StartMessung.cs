@@ -123,10 +123,12 @@ public sealed class StartMessung
     /// <param name="vorsatz">Vorsatz der Messpunkt-Namen ("" im Spiel, "Testkarte: " in der Nachlade-Probe).</param>
     /// <param name="mitTafel">false = ohne "Start bis erste Tafel" (die Testkarte zeigt keine Tafel).</param>
     /// <param name="gehReihe">Name der Bildreihe des Gehens.</param>
-    public void GrenzenPruefen(string vorsatz, bool mitTafel, string gehReihe, bool gehenNoetig = true, double faktor = 1)
+    /// <remarks>GU-23 (F2 = a): <paramref name="nurGehen"/> = nur die Gehen-Grenzen (Runde mit laufenden Pruefzeilen und frisch
+    /// gerechneter Stadt: dort gilt "Start bis Stadt gerechnet" nicht, die Startzeiten stehen nur als Angabe im Bericht).</remarks>
+    public void GrenzenPruefen(string vorsatz, bool mitTafel, string gehReihe, bool gehenNoetig = true, double faktor = 1, bool nurGehen = false)
     {
         var inv = CultureInfo.InvariantCulture;
-        foreach (var (grund, grenze) in Grenzen)
+        foreach (var (grund, grenze) in nurGehen ? [] : Grenzen)
         {
             if (!mitTafel && grund == "Start bis erste Tafel")
             {

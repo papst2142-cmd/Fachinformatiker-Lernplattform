@@ -122,6 +122,13 @@ public partial class Haupt : StadtBild
 
     private Task<Stadtdaten>? _rechnen;
 
+    /// <summary>GU-15 Schritt 1: Pruefzeilen und Schreiben des Zwischenspeichers nach dem Rechnen (null = aus dem Speicher gelesen).</summary>
+    private Task? _pruefzeilen;
+
+    /// <summary>GU-23: Pruefzeilen rechnen gerade (Hintergrund) und wie oft sie mit --pruefzeilen-dauernd fertig wurden.</summary>
+    private volatile bool _pruefzeilenAktiv;
+    private int _pruefzeilenLaeufe;
+
     /// <summary>Phase 1 (Frage 2a): die Stadt im Hintergrund mit unserer Engine rechnen; das Bild bleibt waehrenddessen
     /// bedienbar (kein schwarzer Bildschirm). Fertig baut <see cref="Aufbauen"/> die Szene im naechsten Bild.</summary>
     private void Laden()
@@ -203,23 +210,48 @@ public partial class Haupt : StadtBild
             // Umstieg Godot (L12): mit --testkarte die Stadt aus dieser Datei (Nachlade-Probe, Haupt.Testkarte.cs); im Hintergrund
             // gelesen, damit ein Lesefehler wie jeder Rechenfehler als STADT_FEHLER endet
             var testkarte = TestkarteFassung();
-            var neu = StadtRechnen.Rechnen(Quelle.Lesen, GD.Print, schere, stellen, fest, jahreszeit, fassung: testkarte, alleOrte: alleOrte);
-            if (speicher is not null)
+            // GU-15 Schritt 1: die Pruefzeilen (Wege-Stoss & Co.) nicht vor "Stadt gerechnet", sondern danach im Hintergrund
+            Action? pruefzeilen = null;
+            var neu = StadtRechnen.Rechnen(Quelle.Lesen, GD.Print, schere, stellen, fest, jahreszeit, fassung: testkarte, alleOrte: alleOrte,
+                pruefenSpaeter: arbeit => pruefzeilen = arbeit);
+            // im Hintergrund pruefen und danach schreiben (der Zwischenspeicher haelt die Pruefzeilen; die Stadt wird danach nur
+            // noch gelesen); ein Fehler kostet nur den schnellen Start
+            _pruefzeilen = Task.Run(() =>
             {
-                // im Hintergrund schreiben (die Stadt wird danach nur noch gelesen); ein Fehler kostet nur den schnellen Start
-                _ = Task.Run(() =>
+                var u = Stopwatch.StartNew();
+                _pruefzeilenAktiv = pruefzeilen is not null;
+                pruefzeilen?.Invoke();
+                _pruefzeilenAktiv = false;
+                GD.Print(string.Create(CultureInfo.InvariantCulture, $"Pruefzeilen im Hintergrund fertig in {u.ElapsedMilliseconds} ms"));
+                // GU-23 (F2 = a, Beleg): mit --pruefzeilen-dauernd rechnen die Pruefzeilen danach immer wieder, bis die Runde endet, damit
+                // sie sicher waehrend des Gehens laufen (Runde "pruefzeilen" im Start-Test: Gehen-Grenzen muessen trotzdem halten)
+                if (pruefzeilen is not null && Arg("--pruefzeilen-dauernd"))
                 {
-                    try
+                    _ = Task.Run(() =>
                     {
-                        StadtSpeicher.Schreiben(speicher, schluessel, neu, behalten);
-                        GD.Print("Stadt im Zwischenspeicher abgelegt: " + StadtSpeicher.Datei(speicher, schluessel));
-                    }
-                    catch (Exception f) when (f is IOException or UnauthorizedAccessException)
-                    {
-                        GD.PrintErr("STADT_SPEICHER_FEHLER " + f.Message);
-                    }
-                });
-            }
+                        while (!Volatile.Read(ref _smFertig))
+                        {
+                            _pruefzeilenAktiv = true;
+                            pruefzeilen();
+                            Interlocked.Increment(ref _pruefzeilenLaeufe);
+                        }
+                        _pruefzeilenAktiv = false;
+                    });
+                }
+                if (speicher is null)
+                {
+                    return;
+                }
+                try
+                {
+                    StadtSpeicher.Schreiben(speicher, schluessel, neu, behalten);
+                    GD.Print("Stadt im Zwischenspeicher abgelegt: " + StadtSpeicher.Datei(speicher, schluessel));
+                }
+                catch (Exception f) when (f is IOException or UnauthorizedAccessException)
+                {
+                    GD.PrintErr("STADT_SPEICHER_FEHLER " + f.Message);
+                }
+            });
             return neu;
         });
     }
