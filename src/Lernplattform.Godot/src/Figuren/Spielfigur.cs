@@ -643,6 +643,16 @@ public sealed class Spielfigur
         }
     }
 
+    private void FingerOeffnen(Haltung h)
+    {
+        _ruheFinger ??= _gl.Neu();
+        foreach (var k in FingerKnochen())
+        {
+            _gl.Ruhe(_ruheFinger, k);
+            h.R[k] = h.R[k].Normalized().Slerp(_ruheFinger.R[k].Normalized(), FingerOffen);
+        }
+    }
+
     private Quaternion? _aufrichten;
     private Haltung? _ruheFinger;
     private int[]? _finger;
@@ -1197,6 +1207,7 @@ public sealed class Spielfigur
             _hebungVon = _hebungZuletzt;
             _vonLiegen = _art == "liegen";
             _handHeben = null;
+            _handSchwenk = null;
             _bodenVon = Knoten.Transform.Origin.Y + (Knoten.Transform.Basis.Y.Length() * TiefsterPunkt(_h));
             _lageVon = _art != "" && (art is "Sitting_Idle_Loop" or "liegen" || _art is "Sitting_Idle_Loop" or "liegen") ? Knoten.Transform : null;
             _wechsel = _art == "" ? 1f : 0f;
@@ -1263,7 +1274,13 @@ public sealed class Spielfigur
             _zeit = art == "GroundSit_Exit" ? Math.Min(_zeit + dt, a.Length - 1e-3f) : (_zeit + (dt * tempo)) % a.Length;
             _gl.Abtasten(a, _zeit, _hB);
             hebung = FigurFusshoehe.Bei(FigurModell.Tabelle().Fuss[_m.Koerper][art], _zeit);
-            if (art == "Sitting_Idle_Loop") { HaendeUeberKleidung(_hB); }
+            if (art == "Sitting_Idle_Loop")
+            {
+                // A 1.68.0 Teil 18 (Fund Pruefbilder 4 haende3: Zeige- und Mittelfinger standen wie eine Kralle in der Luft): die Finger der
+                // Sitz-Bewegung sind gekruemmt; im Sitzen wie im entspannten Stehen offen (FingerOffen der Ruhelage), die Hand liegt flach auf
+                if (!FigurHandSitz.AusFuerPruefung.Value && !FigurHandSitz.KralleFuerPruefung.Value) { FingerOeffnen(_hB); }
+                HaendeUeberKleidung(_hB);
+            }
             // Teil 18: an der Bettkante reichen lange Beine unter den Boden (Mann 31 mm bei 45 cm Matratze): Unterschenkel nach vorn strecken
             if (art == "Sitting_Idle_Loop" && _auf > 0 && _aufKnie is > 0f and var kw) { KnieStrecken(_hB, kw); }
             if (art == "Idle_Loop")
@@ -1758,8 +1775,10 @@ public sealed class Spielfigur
     {
         if (FigurHandSitz.AusFuerPruefung.Value) { return; }
         var diag = System.Environment.GetEnvironmentVariable("B2HANDDIAG") == "1";
-        var schluessel = _m.Koerper + "|" + string.Join(",", _m.Kleidung.Where(k => k.Visible).Select(k => k.Name.ToString()).Order(StringComparer.Ordinal));
-        if (_handHeben is null && HandHebenVorrat.TryGetValue(schluessel, out var gemerkt)) { _handHeben = gemerkt; }
+        var schluessel = _m.Koerper + "|" + string.Join(",", _m.Kleidung.Where(k => k.Visible).Select(k => k.Name.ToString()).Order(StringComparer.Ordinal))
+            + (FigurHandSitz.OhneSchwenkenFuerPruefung.Value ? "|ohne_schwenken" : "") + (FigurHandSitz.OhneNaechsteFuerPruefung.Value ? "|ohne_naechste" : "")
+            + (FigurHandSitz.KralleFuerPruefung.Value ? "|kralle" : "");
+        if (_handHeben is null && HandHebenVorrat.TryGetValue(schluessel, out var gemerkt)) { (_handHeben, _handSchwenk) = ((gemerkt.L, gemerkt.R), (gemerkt.SL, gemerkt.SR)); }
         if (_handHeben is null)
         {
             // Winkel je Hand schrittweise: messen, so heben, dass die tiefste Ecke Spalt ueber dem Stoff liegt, nachmessen. A 1.68.0 Teil 17
@@ -1772,38 +1791,43 @@ public sealed class Spielfigur
             // Stoff); sobald beide Seiten bekannt sind, Regula falsi in der Klammer, sonst Halbierung. Hoechstens 8 Runden; ohne Treffer der beste
             // freie Winkel.
             _hT ??= _gl.Neu();
-            float Fehler(float tiefe, float frei) => ((tiefe > 0f ? tiefe : -frei) * MeterJeSkelett) + FigurHandSitz.Spalt;
-            var max = Mathf.DegToRad(25f);
-            var such = new[] { new HandSuche(-max, max), new HandSuche(-max, max) };
-            for (var runde = 0; runde < 8 && !(such[0].Fertig && such[1].Fertig); runde++)
+            _hS ??= _gl.Neu();
+            var uhr = System.Diagnostics.Stopwatch.StartNew();
+            _gl.Global(h, _g);
+            var gStoff = (Transform3D[])_g.Clone();
+            _stoff = FigurHandSitz.Stoff.Bauen(_m.Skelett, _m.Haut, _m.Kleidung, i => gStoff[i]);
+            _hSuchStart = h;
+            var basis = Suchen(h, diag);
+            // A 1.68.0 Teil 18 (Fund Pruefbilder 4 haende3: linke Hand mit dem kleinen Finger seitlich im Rock bzw. danach 12 mm darueber):
+            // bleibt eine Hand nach dem Heben im Stoff oder schwebt, liegt sie am Rand des Oberschenkels; dann den Unterarm um den Ellbogen
+            // waagrecht schwenken (SchwenkGrad, beide Richtungen) und erneut heben, das beste Ergebnis gilt (Bewertung Guete)
+            var schwenk = (L: 0f, R: 0f);
+            var ergebnis = basis;
+            for (var s = 0; s < 2; s++)
             {
-                _hT.Von(h);
-                Heben(_hT, such[0].W, such[1].W);
-                _gl.Global(_hT, _g);
-                var t = FigurHandSitz.Messen(_m.Skelett, _m.Haut, _m.Kleidung, i => _g[i], Vector3.Zero);
-                if (runde == 0) { HandTiefe = t; }
-                if (diag) { GD.Print(string.Create(System.Globalization.CultureInfo.InvariantCulture, $"HANDSITZ runde {runde} tiefe {t.L * MeterJeSkelett * 1000:0.0}/{t.R * MeterJeSkelett * 1000:0.0} frei {t.FreiL * MeterJeSkelett * 1000:0.0}/{t.FreiR * MeterJeSkelett * 1000:0.0} mm winkel {Mathf.RadToDeg(such[0].W):0.0}/{Mathf.RadToDeg(such[1].W):0.0} ({t.WoL}; {t.WoR})")); }
-                for (var s = 0; s < 2; s++)
+                if (!LiegtNicht(basis[s]) || FigurHandSitz.OhneSchwenkenFuerPruefung.Value) { continue; }
+                foreach (var grad in SchwenkGrad)
                 {
-                    var (tiefe, frei, ell, hand) = s == 0 ? (t.L, t.FreiL, _ellL, _handL) : (t.R, t.FreiR, _ellR, _handR);
-                    if (such[s].Fertig) { continue; }
-                    // ohne Stoff in Reichweite: bei 0 Grad (Bewegung) nichts zu tun; gehoben = zu hoch, gesenkt = neben das Bein gerutscht
-                    if (float.IsNaN(frei) && tiefe <= 0f)
+                    _hS.Von(h);
+                    Schwenken(_hS, s == 0 ? Mathf.DegToRad(grad) : 0f, s == 1 ? Mathf.DegToRad(grad) : 0f);
+                    var v = Suchen(_hS, diag, s);
+                    if (diag) { GD.Print(string.Create(System.Globalization.CultureInfo.InvariantCulture, $"HANDSITZ schwenk {(s == 0 ? "l" : "r")} {grad:0} Grad: tiefe {v[s].T * 1000:0.0} frei {v[s].F * 1000:0.0} mm guete {Guete(v[s]):0.0000}")); }
+                    if (Guete(v[s]) < Guete(ergebnis[s]))
                     {
-                        if (such[s].W == 0f) { such[s].Fertig = true; continue; }
-                        such[s].Weiter(float.NaN, such[s].W > 0f, w => w);
-                        continue;
+                        ergebnis[s] = v[s];
+                        schwenk = s == 0 ? (Mathf.DegToRad(grad), schwenk.R) : (schwenk.L, Mathf.DegToRad(grad));
                     }
-                    var e = Fehler(tiefe, frei);
-                    if (Math.Abs(e) < 0.001f) { such[s].Fertig = true; continue; }
-                    var schritt = WinkelFuer(_hT, ell, hand, e);
-                    such[s].Weiter(e, e < 0f, w => w + schritt);
+                    // gut genug (hoechstens 1 mm neben dem Ziel-Spalt): nicht weiter schwenken
+                    if (Guete(ergebnis[s]) <= 0.001f) { break; }
                 }
             }
-            var (wl, wr) = (such[0].Ende, such[1].Ende);
-            _handHeben = (wl, wr);
-            HandHebenVorrat[schluessel] = (wl, wr);
+            _handHeben = (ergebnis[0].W, ergebnis[1].W);
+            _handSchwenk = schwenk;
+            HandHebenVorrat[schluessel] = (ergebnis[0].W, ergebnis[1].W, schwenk.L, schwenk.R);
+            HandSucheMs = uhr.Elapsed.TotalMilliseconds;
+            _stoff = null;
         }
+        if (_handSchwenk is { } sw && (sw.L != 0f || sw.R != 0f)) { Schwenken(h, sw.L, sw.R); }
         var (l, r) = _handHeben.Value;
         var zusatz = FigurHandSitz.ZusatzFuerPruefung.Value;
         Heben(h, l + (zusatz != 0f ? WinkelFuer(h, _ellL, _handL, zusatz) : 0f), r + (zusatz != 0f ? WinkelFuer(h, _ellR, _handR, zusatz) : 0f));
@@ -1851,7 +1875,90 @@ public sealed class Spielfigur
     private Haltung? _hT;
 
     /// <summary>Gemessene Winkel je Koerper und sichtbarer Kleidung (die Messung kostet einige Millisekunden; Leute mit gleicher Kleidung teilen sie).</summary>
-    private static readonly System.Collections.Concurrent.ConcurrentDictionary<string, (float L, float R)> HandHebenVorrat = new(StringComparer.Ordinal);
+    private static readonly System.Collections.Concurrent.ConcurrentDictionary<string, (float L, float R, float SL, float SR)> HandHebenVorrat = new(StringComparer.Ordinal);
+
+    /// <summary>A 1.68.0 Teil 18: Schwenk je Hand (Bogenmass, waagrecht um den Ellbogen).</summary>
+    private (float L, float R)? _handSchwenk;
+
+    private Haltung? _hS;
+
+    /// <summary>Schwenk-Winkel (Grad), die versucht werden, wenn eine Hand nach dem Heben im Stoff bleibt oder schwebt.</summary>
+    private static readonly float[] SchwenkGrad = [-4f, 4f, -8f, 8f, -12f, 12f, -16f, 16f];
+
+    /// <summary>Bewertung einer Hand (kleiner = besser): im Stoff (ueber 4 mm) 1 + Tiefe mal 10, sonst Abstand des freien Spalts vom Ziel
+    /// FigurHandSitz.Spalt (Meter); ohne Stoff darunter (NaN): 0.</summary>
+    private static float Guete((float W, float T, float F) e) => e.T > 0.004f ? 1f + (e.T * 10f) : float.IsNaN(e.F) ? 0f : Math.Abs(e.F - FigurHandSitz.Spalt);
+
+    /// <summary>Hand liegt nicht richtig auf (Grenzen der Pruefung handsitz: mehr als 4 mm im Stoff oder mehr als 8 mm darueber).</summary>
+    private static bool LiegtNicht((float W, float T, float F) e) => e.T > 0.004f || (!float.IsNaN(e.F) && e.F > 0.008f);
+
+    /// <summary>
+    /// Hebe-Winkel je Hand ab der Haltung <paramref name="basis"/> suchen (Klammer, hoechstens 8 Runden) und am Ende nachmessen: Winkel,
+    /// Tiefe und frei (Meter; frei NaN ohne Stoff).
+    /// </summary>
+    private (float W, float T, float F)[] Suchen(Haltung basis, bool diag, int nur = -1)
+    {
+        // Winkel je Hand schrittweise: messen, so heben, dass die tiefste Ecke Spalt ueber dem Stoff liegt, nachmessen. A 1.68.0 Teil 17
+        // (Fund Pruefbilder 4: linke Hand schwebte nach dem Heben 1-4 cm ueber dem Stoff, weil die Fingerspitze weiter vom Ellbogen liegt als
+        // das Handgelenk und jede Runde nur hob): Ziel ist der Abstand Spalt (Fehler e = Tiefe + Spalt, ueber dem Stoff negativ), nach der
+        // ersten Runde Sekante. Nach haende2 (Hand schwebte weiter, weil die Bewegung selbst sie zu hoch haelt): auch senken erlaubt
+        // (Winkel -25..25 Grad); Tiefe und frei misst FigurHandSitz senkrecht gegen die Stoff-Dreiecke (seit Teil 18 auch gegen die naechste
+        // Flaeche). Rest-Fund Pruefung handsitz (Kleid rechts): die Tiefe aenderte sich zwischen 0 und 10 Grad kaum (Finger in einer Rockfalte),
+        // die Sekante sprang ans Ende. Jetzt mit Klammer: unten = noch im Stoff (oder neben dem Bein ohne Stoff), oben = frei (oder ueber 8 cm
+        // ohne Stoff); sobald beide Seiten bekannt sind, Regula falsi in der Klammer, sonst Halbierung. Hoechstens 8 Runden; ohne Treffer der
+        // beste freie Winkel.
+        float Fehler(float tiefe, float frei) => ((tiefe > 0f ? tiefe : -frei) * MeterJeSkelett) + FigurHandSitz.Spalt;
+        var max = Mathf.DegToRad(25f);
+        var such = new[] { new HandSuche(-max, max), new HandSuche(-max, max) };
+        // nur eine Hand (Schwenken): die andere bleibt in der Bewegung und wird nicht gemessen
+        if (nur >= 0) { such[1 - nur].Fertig = true; }
+        for (var runde = 0; runde < 8 && !(such[0].Fertig && such[1].Fertig); runde++)
+        {
+            _hT!.Von(basis);
+            Heben(_hT, such[0].W, such[1].W);
+            _gl.Global(_hT, _g);
+            var t = _stoff!.Messen(i => _g[i], Vector3.Zero, nur);
+            if (runde == 0 && ReferenceEquals(basis, _hSuchStart)) { HandTiefe = t; }
+            if (diag) { GD.Print(string.Create(System.Globalization.CultureInfo.InvariantCulture, $"HANDSITZ runde {runde} tiefe {t.L * MeterJeSkelett * 1000:0.0}/{t.R * MeterJeSkelett * 1000:0.0} frei {t.FreiL * MeterJeSkelett * 1000:0.0}/{t.FreiR * MeterJeSkelett * 1000:0.0} mm winkel {Mathf.RadToDeg(such[0].W):0.0}/{Mathf.RadToDeg(such[1].W):0.0} ({t.WoL}; {t.WoR})")); }
+            for (var s = 0; s < 2; s++)
+            {
+                var (tiefe, frei, ell, hand) = s == 0 ? (t.L, t.FreiL, _ellL, _handL) : (t.R, t.FreiR, _ellR, _handR);
+                if (such[s].Fertig) { continue; }
+                // ohne Stoff in Reichweite: bei 0 Grad (Bewegung) nichts zu tun; gehoben = zu hoch, gesenkt = neben das Bein gerutscht
+                if (float.IsNaN(frei) && tiefe <= 0f)
+                {
+                    if (such[s].W == 0f) { such[s].Fertig = true; continue; }
+                    such[s].Weiter(float.NaN, such[s].W > 0f, w => w);
+                    continue;
+                }
+                var e = Fehler(tiefe, frei);
+                if (Math.Abs(e) < 0.001f) { such[s].Fertig = true; continue; }
+                var schritt = WinkelFuer(_hT, ell, hand, e);
+                such[s].Weiter(e, e < 0f, w => w + schritt);
+            }
+        }
+        var (wl, wr) = (such[0].Ende, such[1].Ende);
+        _hT!.Von(basis);
+        Heben(_hT, wl, wr);
+        _gl.Global(_hT, _g);
+        var z = _stoff!.Messen(i => _g[i], Vector3.Zero, nur);
+        var m = MeterJeSkelett;
+        return [(wl, z.L * m, z.FreiL * m), (wr, z.R * m, z.FreiR * m)];
+    }
+
+    private Haltung? _hSuchStart;
+    private FigurHandSitz.Stoff? _stoff;
+
+    /// <summary>Dauer (ms) der letzten Suche der Handlage beim ersten Sitzen (Pruefung handsitz meldet sie).</summary>
+    public static double HandSucheMs { get; private set; }
+
+    /// <summary>Beide Unterarme um den Ellbogen waagrecht (um Welt-Oben) um die Winkel schwenken.</summary>
+    private void Schwenken(Haltung h, float wl, float wr)
+    {
+        var oben = (_skelZuModell.Basis.Inverse() * Vector3.Up).Normalized();
+        if (Math.Abs(wl) > 1e-6f) { Drehen(h, _ellL, new Quaternion(oben, wl)); }
+        if (Math.Abs(wr) > 1e-6f) { Drehen(h, _ellR, new Quaternion(oben, wr)); }
+    }
 
     /// <summary>Winkel (Bogenmass) um den Ellbogen, der das Handgelenk um <paramref name="meter"/> hebt (Bogen, Unterarm-Laenge).</summary>
     private float WinkelFuer(Haltung h, int ell, int hand, float meter)

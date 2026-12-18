@@ -6,6 +6,10 @@
 // A 1.68.0 Teil 17 (Fund Pruefbilder 4: nach dem Heben schwebte die linke Hand 1-4 cm ueber dem Stoff): Fehlerart "Hand schwebt": liegt
 // keine Hand-Ecke im Stoff, ist der kleinste Abstand einer Hand-Ecke zum Stoff hoechstens SchwebtMm (nur wo Stoff im Umkreis ist);
 // Gegenprobe Haende GegenprobeTieferMm hoeher: rot.
+// A 1.68.0 Teil 18 (Fund Pruefbilder 4 haende3: kleiner Finger 28 mm seitlich im Rock, Pruefung sagte 0): FigurHandSitz misst zusaetzlich
+// gegen die naechste Stoff-Flaeche (alle Neigungen); zum Vergleich steht die Messung von Teil 17 im Bericht (messung_teil17_*). Bleibt eine
+// Hand nach dem Heben im Stoff oder schwebt, schwenkt die Spielfigur den Unterarm (Spielfigur.Schwenken); Gegenprobe ohne Schwenken: bei
+// mindestens einer Kleidung rot (Bluse/Rock, Kleid).
 using System;
 using System.Collections.Generic;
 using System.Globalization;
@@ -30,6 +34,7 @@ public static class FigurHandSitzPruefung
     public static string Bericht(Node wurzel, List<string> rot)
     {
         var zeilen = new List<string>();
+        var ohneSchwenkenRot = false;
         foreach (var (k, _) in FigurTabelle.Koerper)
         {
             var erste = true;
@@ -37,7 +42,20 @@ public static class FigurHandSitzPruefung
             {
                 var aus = new PyObjekt { { "koerper", k }, { "kleidung", kl }, { "frisur", "kurz" }, { "haarfarbe", "braun" }, { "haut", "hell" }, { "bart", "keiner" }, { "oberteil", "cyan" } };
                 var e = Messen(wurzel, aus, 0f, false);
+                var suchMs = Spielfigur.HandSucheMs;
                 var v = Messen(wurzel, aus, 0f, true);
+                // Gegenprobe Teil 18: ohne Schwenken (Stand Teil 17 plus neue Messung) muss mindestens eine Kleidung rot sein
+                FigurHandSitz.OhneSchwenkenFuerPruefung.Value = true;
+                Ergebnis os;
+                try { os = Messen(wurzel, aus, 0f, false); }
+                finally { FigurHandSitz.OhneSchwenkenFuerPruefung.Value = false; }
+                var osRot = Math.Max(os.L, os.R) > TiefeMm || Schwebt(os);
+                ohneSchwenkenRot |= osRot;
+                // A 1.68.0 Teil 18: zum Vergleich die Messung von Teil 17 (nur senkrechte Strahlen; sah den kleinen Finger seitlich im Rock nicht)
+                FigurHandSitz.OhneNaechsteFuerPruefung.Value = true;
+                Ergebnis e17;
+                try { e17 = Messen(wurzel, aus, 0f, false); }
+                finally { FigurHandSitz.OhneNaechsteFuerPruefung.Value = false; }
                 var r = Math.Max(e.L, e.R) > TiefeMm || Schwebt(e);
                 if (Math.Max(e.L, e.R) > TiefeMm)
                 {
@@ -57,8 +75,8 @@ public static class FigurHandSitzPruefung
                         $"Hand schwebt beim Sitzen {k} {kl}: links {e.FreiL:0} mm, rechts {e.FreiR:0} mm ueber dem Stoff (Grenze {SchwebtMm}, {e.Wo})"));
                 }
                 zeilen.Add(string.Create(CultureInfo.InvariantCulture,
-                    $" {{\"koerper\":\"{k}\",\"kleidung\":\"{kl}\",\"links_mm\":{e.L:0},\"rechts_mm\":{e.R:0},\"frei_links_mm\":{Zahl(e.FreiL)},\"frei_rechts_mm\":{Zahl(e.FreiR)},\"wo\":\"{e.Wo}\",\"vorher_links_mm\":{v.L:0},\"vorher_rechts_mm\":{v.R:0},\"rot\":{(r ? "true" : "false")}}}"));
-                GD.Print(string.Create(CultureInfo.InvariantCulture, $"FIGURPRUEFUNG handsitz {k} {kl}: links {e.L:0} rechts {e.R:0} mm, frei {Zahl(e.FreiL)}/{Zahl(e.FreiR)} mm ({e.Wo}), vorher {v.L:0}/{v.R:0} mm {(r ? "ROT" : "ok")}"));
+                    $" {{\"koerper\":\"{k}\",\"kleidung\":\"{kl}\",\"links_mm\":{e.L:0},\"rechts_mm\":{e.R:0},\"frei_links_mm\":{Zahl(e.FreiL)},\"frei_rechts_mm\":{Zahl(e.FreiR)},\"wo\":\"{e.Wo}\",\"vorher_links_mm\":{v.L:0},\"vorher_rechts_mm\":{v.R:0},\"messung_teil17_links_mm\":{e17.L:0},\"messung_teil17_rechts_mm\":{e17.R:0},\"ohne_schwenken_links_mm\":{os.L:0},\"ohne_schwenken_rechts_mm\":{os.R:0},\"ohne_schwenken_frei_links_mm\":{Zahl(os.FreiL)},\"ohne_schwenken_frei_rechts_mm\":{Zahl(os.FreiR)},\"suche_ms\":{suchMs:0},\"rot\":{(r ? "true" : "false")}}}"));
+                GD.Print(string.Create(CultureInfo.InvariantCulture, $"FIGURPRUEFUNG handsitz {k} {kl}: links {e.L:0} rechts {e.R:0} mm, frei {Zahl(e.FreiL)}/{Zahl(e.FreiR)} mm ({e.Wo}), vorher {v.L:0}/{v.R:0} mm, Messung Teil 17 {e17.L:0}/{e17.R:0} mm, ohne Schwenken {os.L:0}/{os.R:0} mm frei {Zahl(os.FreiL)}/{Zahl(os.FreiR)}, Suche {suchMs:0} ms {(r ? "ROT" : "ok")}"));
                 if (!erste) { continue; }
                 erste = false;
                 var g = Messen(wurzel, aus, -GegenprobeTieferMm / 1000f, false);
@@ -91,6 +109,10 @@ public static class FigurHandSitzPruefung
                     $" {{\"koerper\":\"{k}\",\"kleidung\":\"{kl}\",\"gegenprobe_ohne_stoff\":true,\"frei_links_mm\":{Zahl(go.FreiL)},\"frei_rechts_mm\":{Zahl(go.FreiR)}}}"));
                 GD.Print(string.Create(CultureInfo.InvariantCulture, $"FIGURPRUEFUNG handsitz gegenprobe ohne stoff {k}: frei {Zahl(go.FreiL)}/{Zahl(go.FreiR)} mm"));
             }
+        }
+        if (!ohneSchwenkenRot && System.Environment.GetEnvironmentVariable("B2HANDSITZKL") is not { Length: > 0 })
+        {
+            rot.Add("Gegenprobe Hand ohne Schwenken: keine Kleidung rot (Pruefung blind fuer die Hand am Rand des Oberschenkels)");
         }
         return string.Join(",\n", zeilen);
     }

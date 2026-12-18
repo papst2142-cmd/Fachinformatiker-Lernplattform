@@ -26,6 +26,12 @@ public static class FigurHandSitz
     /// <summary>Pruefung (Gegenprobe): die Haende zusaetzlich so weit (m) tiefer (negativ) als die Spielfigur sie hebt.</summary>
     public static readonly System.Threading.AsyncLocal<float> ZusatzFuerPruefung = new();
 
+    /// <summary>Pruefung (Gegenprobe Teil 18): die Spielfigur schwenkt eine Hand nicht zur Seite, auch wenn sie nach dem Heben im Stoff bleibt.</summary>
+    public static readonly System.Threading.AsyncLocal<bool> OhneSchwenkenFuerPruefung = new();
+
+    /// <summary>Pruefung (Gegenprobe Teil 18): Finger gekruemmt wie in der Sitz-Bewegung (Kralle).</summary>
+    public static readonly System.Threading.AsyncLocal<bool> KralleFuerPruefung = new();
+
     /// <summary>Pruefung (Vorher-Stand): die Spielfigur hebt die Haende nicht.</summary>
     public static readonly System.Threading.AsyncLocal<bool> AusFuerPruefung = new();
 
@@ -39,104 +45,250 @@ public static class FigurHandSitz
     /// <paramref name="verschub"/>: Hand-Ecken zusaetzlich verschoben (Gegenprobe), sonst Null.
     /// </summary>
     public static Tiefe Messen(Skeleton3D sk, IEnumerable<MeshInstance3D> haut, IEnumerable<MeshInstance3D> kleidung, Func<int, Transform3D> pose,
-        Vector3 verschub)
+        Vector3 verschub) => Stoff.Bauen(sk, haut, kleidung, pose).Messen(pose, verschub);
+
+    /// <summary>
+    /// A 1.68.0 Teil 18 (Suche beim ersten Sitzen dauerte mit der Messung gegen die naechste Flaeche bis 19 s): Stoff-Dreiecke (ohne Aermel)
+    /// und Hand-Ecken einmal je Suche lesen und hauten; je Messung nur die Hand-Ecken neu hauten, Dreiecke ueber ein Raster suchen.
+    /// Die Dreiecke gelten fuer die Haltung beim Bauen (die Suche bewegt nur Unterarme und Haende, deren Stoff nicht zaehlt).
+    /// </summary>
+    public sealed class Stoff
     {
-        var hand = new List<(Vector3 P, bool Links)>();
-        foreach (var m in haut.Where(m => m.Visible && m.Mesh is not null && m.Skin is not null))
+        private readonly Skeleton3D _sk;
+        private readonly List<(FigurHaut H, int[] Ecken, bool[] Links)> _hand = [];
+        private readonly Vector3 _oben, _ua, _wa;
+        private readonly List<(Vector2 A, Vector2 B, Vector2 C, float Ha, float Hb, float Hc, bool Auf, string Wo)> _dr = [];
+        private readonly List<(Vector3 A, Vector3 B, Vector3 C, Vector3 N, string Wo)> _dr3 = [];
+        private readonly Dictionary<(int, int), List<int>> _raster2 = [];
+        private readonly Dictionary<(int, int, int), List<int>> _raster3 = [];
+        private const float Zelle2 = 0.02f;
+
+        private Stoff(Skeleton3D sk)
         {
-            foreach (var h in FigurNetz.HautVon(sk, m, null))
+            _sk = sk;
+            _oben = (sk.IsInsideTree() ? sk.GlobalTransform.Basis.Inverse() * Vector3.Up : Vector3.Up).Normalized();
+            _ua = _oben.Cross(Mathf.Abs(_oben.X) < 0.9f ? Vector3.Right : Vector3.Forward).Normalized();
+            _wa = _oben.Cross(_ua).Normalized();
+        }
+
+        public static Stoff Bauen(Skeleton3D sk, IEnumerable<MeshInstance3D> haut, IEnumerable<MeshInstance3D> kleidung, Func<int, Transform3D> pose)
+        {
+            var s = new Stoff(sk);
+            foreach (var m in haut.Where(m => m.Visible && m.Mesh is not null && m.Skin is not null))
             {
-                var g = FigurNetz.Gehaeutet(sk, h, pose);
-                foreach (var v in h.Punkte)
+                foreach (var h in FigurNetz.HautVon(sk, m, null))
                 {
-                    var bn = sk.GetBoneName(h.Knochen[h.Bo[(v * h.St) + FigurNetz.Staerkster(h, v)]]).ToString();
-                    if (FigurNetz.Gruppe(bn) != "hand") { continue; }
-                    hand.Add((g[v] + verschub, bn.EndsWith("_l", StringComparison.Ordinal)));
+                    var ecken = new List<int>();
+                    var links = new List<bool>();
+                    foreach (var v in h.Punkte)
+                    {
+                        var bn = sk.GetBoneName(h.Knochen[h.Bo[(v * h.St) + FigurNetz.Staerkster(h, v)]]).ToString();
+                        if (FigurNetz.Gruppe(bn) != "hand") { continue; }
+                        ecken.Add(v);
+                        links.Add(bn.EndsWith("_l", StringComparison.Ordinal));
+                    }
+                    if (ecken.Count > 0) { s._hand.Add((h, [.. ecken], [.. links])); }
                 }
             }
-        }
-        if (hand.Count == 0) { return new Tiefe(0f, 0f, "-", "-", float.NaN, float.NaN); }
-        var min = hand.Aggregate(hand[0].P, (a, x) => new Vector3(Math.Min(a.X, x.P.X), Math.Min(a.Y, x.P.Y), Math.Min(a.Z, x.P.Z))) - (Vector3.One * Umkreis);
-        var max = hand.Aggregate(hand[0].P, (a, x) => new Vector3(Math.Max(a.X, x.P.X), Math.Max(a.Y, x.P.Y), Math.Max(a.Z, x.P.Z))) + (Vector3.One * Umkreis);
-        // A 1.68.0 Teil 17 (Fund Pruefbilder 4 haende2: linke Hand schwebte sichtbar 2-4 cm ueber dem Oberschenkel, die alte Messung sagte
-        // 8,7 mm frei, weil die naechste Stoff-Ecke seitlich am Oberschenkel lag; beim Kleid steckte der kleine Finger 29 mm im Rock, weil die
-        // naechste Rock-Ecke mit ihrer Normale nach aussen zeigte): senkrechte Strahlen je Hand-Ecke gegen die Stoff-DREIECKE. Erster Treffer
-        // nach oben ist eine nach oben zeigende Flaeche = Ecke liegt unter der Oberflaeche (Tiefe = Abstand); erster Treffer nach unten ist eine
-        // nach oben zeigende Flaeche = Ecke liegt darueber (frei = Abstand). "Oben" = Welt-Oben im Skelettraum.
-        var oben = (sk.IsInsideTree() ? sk.GlobalTransform.Basis.Inverse() * Vector3.Up : Vector3.Up).Normalized();
-        var ua = oben.Cross(Mathf.Abs(oben.X) < 0.9f ? Vector3.Right : Vector3.Forward).Normalized();
-        var wa = oben.Cross(ua).Normalized();
-        var dr = new List<(Vector2 A, Vector2 B, Vector2 C, float Ha, float Hb, float Hc, bool Auf, string Wo)>();
-        foreach (var m in kleidung.Where(m => m.Visible && m.Mesh is not null && m.Skin is not null))
-        {
-            foreach (var h in FigurNetz.HautVon(sk, m, null))
+            // A 1.68.0 Teil 17 (Fund Pruefbilder 4 haende2: linke Hand schwebte sichtbar 2-4 cm ueber dem Oberschenkel, die alte Messung sagte
+            // 8,7 mm frei, weil die naechste Stoff-Ecke seitlich am Oberschenkel lag; beim Kleid steckte der kleine Finger 29 mm im Rock, weil die
+            // naechste Rock-Ecke mit ihrer Normale nach aussen zeigte): senkrechte Strahlen je Hand-Ecke gegen die Stoff-DREIECKE. Erster Treffer
+            // nach oben ist eine nach oben zeigende Flaeche = Ecke liegt unter der Oberflaeche (Tiefe = Abstand); erster Treffer nach unten ist eine
+            // nach oben zeigende Flaeche = Ecke liegt darueber (frei = Abstand). "Oben" = Welt-Oben im Skelettraum.
+            // A 1.68.0 Teil 18 (Fund Pruefbilder 4 haende3: kleiner Finger 28 mm seitlich im Rock, Pruefung sagte 0): an steilen Stoff-Flaechen
+            // (Rock an der Seite des Oberschenkels) ist der senkrechte Weg zur Oberflaeche laenger als der Umkreis bzw. die Flaeche zaehlt nicht.
+            // Darum zusaetzlich: naechster Punkt auf einem Stoff-Dreieck (alle Neigungen); liegt die Ecke auf der Innenseite seiner Aussennormale,
+            // steckt sie im Stoff (Tiefe = Abstand).
+            foreach (var m in kleidung.Where(m => m.Visible && m.Mesh is not null && m.Skin is not null))
             {
-                var g = FigurNetz.Gehaeutet(sk, h, pose);
-                var nv = new Vector3[g.Length];
-                for (var i = 0; i + 2 < h.Idx.Length; i += 3)
+                foreach (var h in FigurNetz.HautVon(sk, m, null))
                 {
-                    var (a, b, c) = (h.Idx[i], h.Idx[i + 1], h.Idx[i + 2]);
-                    var f = (g[b] - g[a]).Cross(g[c] - g[a]);
-                    nv[a] += f;
-                    nv[b] += f;
-                    nv[c] += f;
-                }
-                // Wicklung des Netzes unbekannt: die Normalen zeigen im Mittel vom Schwerpunkt weg (aussen)
-                var mitte = h.Punkte.Aggregate(Vector3.Zero, (s, v) => s + g[v]) / Math.Max(1, h.Punkte.Length);
-                var vz = h.Punkte.Sum(v => nv[v].LengthSquared() < 1e-20f ? 0f : nv[v].Normalized().Dot(g[v] - mitte)) >= 0f ? 1f : -1f;
-                for (var i = 0; i + 2 < h.Idx.Length; i += 3)
-                {
-                    var (a, b, c) = (h.Idx[i], h.Idx[i + 1], h.Idx[i + 2]);
-                    // eigene Aermel zaehlen nicht (das Handgelenk steckt richtig im Aermel; seine Innenseite ist keine Oberflaeche zum Draufliegen)
-                    var sb = sk.GetBoneName(h.Knochen[h.Bo[(a * h.St) + FigurNetz.Staerkster(h, a)]]).ToString();
-                    if (FigurNetz.Gruppe(sb) is "hand" or "unterarm" or "oberarm") { continue; }
-                    var (pa, pb, pc) = (g[a], g[b], g[c]);
-                    var lo = new Vector3(Math.Min(pa.X, Math.Min(pb.X, pc.X)), Math.Min(pa.Y, Math.Min(pb.Y, pc.Y)), Math.Min(pa.Z, Math.Min(pb.Z, pc.Z)));
-                    var hi = new Vector3(Math.Max(pa.X, Math.Max(pb.X, pc.X)), Math.Max(pa.Y, Math.Max(pb.Y, pc.Y)), Math.Max(pa.Z, Math.Max(pb.Z, pc.Z)));
-                    if (hi.X < min.X || hi.Y < min.Y || hi.Z < min.Z || lo.X > max.X || lo.Y > max.Y || lo.Z > max.Z) { continue; }
-                    var n = (pb - pa).Cross(pc - pa) * vz;
-                    if (n.LengthSquared() < 1e-20f) { continue; }
-                    var ny = n.Normalized().Dot(oben);
-                    if (Math.Abs(ny) < 0.05f) { continue; }
-                    // Dreieck-Normale gegen die Ecken-Normalen pruefen (gemischte Wicklung im Netz): Mehrheit der Ecken entscheidet
-                    var en = (nv[a] + nv[b] + nv[c]) * vz;
-                    if (en.LengthSquared() > 1e-20f && en.Dot(n) < 0f) { n = -n; ny = -ny; }
-                    Vector2 P2(Vector3 q) => new(q.Dot(ua), q.Dot(wa));
-                    dr.Add((P2(pa), P2(pb), P2(pc), pa.Dot(oben), pb.Dot(oben), pc.Dot(oben), ny > 0f, m.Name.ToString()));
+                    var g = FigurNetz.Gehaeutet(sk, h, pose);
+                    var nv = new Vector3[g.Length];
+                    for (var i = 0; i + 2 < h.Idx.Length; i += 3)
+                    {
+                        var (a, b, c) = (h.Idx[i], h.Idx[i + 1], h.Idx[i + 2]);
+                        var f = (g[b] - g[a]).Cross(g[c] - g[a]);
+                        nv[a] += f;
+                        nv[b] += f;
+                        nv[c] += f;
+                    }
+                    // Wicklung des Netzes unbekannt: die Normalen zeigen im Mittel vom Schwerpunkt weg (aussen)
+                    var mitte = h.Punkte.Aggregate(Vector3.Zero, (q, v) => q + g[v]) / Math.Max(1, h.Punkte.Length);
+                    var vz = h.Punkte.Sum(v => nv[v].LengthSquared() < 1e-20f ? 0f : nv[v].Normalized().Dot(g[v] - mitte)) >= 0f ? 1f : -1f;
+                    for (var i = 0; i + 2 < h.Idx.Length; i += 3)
+                    {
+                        var (a, b, c) = (h.Idx[i], h.Idx[i + 1], h.Idx[i + 2]);
+                        // eigene Aermel zaehlen nicht (das Handgelenk steckt richtig im Aermel; seine Innenseite ist keine Oberflaeche zum Draufliegen)
+                        var sb = sk.GetBoneName(h.Knochen[h.Bo[(a * h.St) + FigurNetz.Staerkster(h, a)]]).ToString();
+                        if (FigurNetz.Gruppe(sb) is "hand" or "unterarm" or "oberarm") { continue; }
+                        var (pa, pb, pc) = (g[a], g[b], g[c]);
+                        var n = (pb - pa).Cross(pc - pa) * vz;
+                        if (n.LengthSquared() < 1e-20f) { continue; }
+                        var ny = n.Normalized().Dot(s._oben);
+                        // Dreieck-Normale gegen die Ecken-Normalen pruefen (gemischte Wicklung im Netz): Mehrheit der Ecken entscheidet
+                        var en = (nv[a] + nv[b] + nv[c]) * vz;
+                        if (en.LengthSquared() > 1e-20f && en.Dot(n) < 0f) { n = -n; ny = -ny; }
+                        var name = m.Name.ToString();
+                        if (!OhneNaechsteFuerPruefung.Value)
+                        {
+                            s._dr3.Add((pa, pb, pc, n.Normalized(), name));
+                            var lo = Zelle3(new Vector3(Math.Min(pa.X, Math.Min(pb.X, pc.X)), Math.Min(pa.Y, Math.Min(pb.Y, pc.Y)), Math.Min(pa.Z, Math.Min(pb.Z, pc.Z))));
+                            var hi = Zelle3(new Vector3(Math.Max(pa.X, Math.Max(pb.X, pc.X)), Math.Max(pa.Y, Math.Max(pb.Y, pc.Y)), Math.Max(pa.Z, Math.Max(pb.Z, pc.Z))));
+                            for (var x = lo.Item1; x <= hi.Item1; x++)
+                            {
+                                for (var y = lo.Item2; y <= hi.Item2; y++)
+                                {
+                                    for (var z = lo.Item3; z <= hi.Item3; z++)
+                                    {
+                                        if (!s._raster3.TryGetValue((x, y, z), out var l)) { s._raster3[(x, y, z)] = l = []; }
+                                        l.Add(s._dr3.Count - 1);
+                                    }
+                                }
+                            }
+                        }
+                        if (Math.Abs(ny) < 0.05f) { continue; }
+                        var (A, B, C) = (s.P2(pa), s.P2(pb), s.P2(pc));
+                        s._dr.Add((A, B, C, pa.Dot(s._oben), pb.Dot(s._oben), pc.Dot(s._oben), ny > 0f, name));
+                        var lo2 = Zelle2Von(new Vector2(Math.Min(A.X, Math.Min(B.X, C.X)), Math.Min(A.Y, Math.Min(B.Y, C.Y))));
+                        var hi2 = Zelle2Von(new Vector2(Math.Max(A.X, Math.Max(B.X, C.X)), Math.Max(A.Y, Math.Max(B.Y, C.Y))));
+                        for (var x = lo2.Item1; x <= hi2.Item1; x++)
+                        {
+                            for (var y = lo2.Item2; y <= hi2.Item2; y++)
+                            {
+                                if (!s._raster2.TryGetValue((x, y), out var l)) { s._raster2[(x, y)] = l = []; }
+                                l.Add(s._dr.Count - 1);
+                            }
+                        }
+                    }
                 }
             }
+            return s;
         }
-        var (tl, tr, wl, wr) = (float.NegativeInfinity, float.NegativeInfinity, "-", "-");
-        foreach (var (p, links) in hand)
+
+        private Vector2 P2(Vector3 q) => new(q.Dot(_ua), q.Dot(_wa));
+
+        private static (int, int) Zelle2Von(Vector2 q) => ((int)MathF.Floor(q.X / Zelle2), (int)MathF.Floor(q.Y / Zelle2));
+
+        private static (int, int, int) Zelle3(Vector3 q) => ((int)MathF.Floor(q.X / Umkreis), (int)MathF.Floor(q.Y / Umkreis), (int)MathF.Floor(q.Z / Umkreis));
+
+        /// <summary>Messung mit den Knochen der Haltung <paramref name="pose"/> (nur die Hand-Ecken werden neu gehautet).</summary>
+        public Tiefe Messen(Func<int, Transform3D> pose, Vector3 verschub, int nur = -1)
         {
-            var q = new Vector2(p.Dot(ua), p.Dot(wa));
-            var hp = p.Dot(oben);
-            var (darueber, drunter) = (float.PositiveInfinity, float.PositiveInfinity);
-            var (aufOben, aufUnten, woO, woU) = (false, false, "-", "-");
-            foreach (var d in dr)
+            var hand = new List<(Vector3 P, bool Links)>();
+            foreach (var (h, ecken, links) in _hand)
             {
-                var v0 = d.B - d.A;
-                var v1 = d.C - d.A;
-                var v2 = q - d.A;
-                var den = (v0.X * v1.Y) - (v1.X * v0.Y);
-                if (Math.Abs(den) < 1e-14f) { continue; }
-                var bb = ((v2.X * v1.Y) - (v1.X * v2.Y)) / den;
-                var cc = ((v0.X * v2.Y) - (v2.X * v0.Y)) / den;
-                if (bb < 0f || cc < 0f || bb + cc > 1f) { continue; }
-                var y = (d.Ha * (1f - bb - cc)) + (d.Hb * bb) + (d.Hc * cc) - hp;
-                if (y >= 0f && y < darueber) { (darueber, aufOben, woO) = (y, d.Auf, d.Wo); }
-                if (y < 0f && -y < drunter) { (drunter, aufUnten, woU) = (-y, d.Auf, d.Wo); }
+                var t = new Transform3D[h.Knochen.Length];
+                for (var i = 0; i < t.Length; i++) { t[i] = pose(h.Knochen[i]) * h.Bind[i]; }
+                for (var e = 0; e < ecken.Length; e++)
+                {
+                    // nur eine Seite (0 = links, 1 = rechts)
+                    if (nur >= 0 && links[e] != (nur == 0)) { continue; }
+                    var v = ecken[e];
+                    var p = Vector3.Zero;
+                    var sw = 0f;
+                    for (var q = 0; q < h.St; q++)
+                    {
+                        var w = h.We[(v * h.St) + q];
+                        if (w <= 0f) { continue; }
+                        p += w * (t[h.Bo[(v * h.St) + q]] * h.V[v]);
+                        sw += w;
+                    }
+                    hand.Add(((sw > 0f ? p / sw : h.V[v]) + verschub, links[e]));
+                }
             }
-            // Tiefe > 0: Ecke unter der Oberflaeche; Tiefe < 0: frei darueber (-Abstand); nichts: keine Wertung
-            float t;
-            string wo;
-            if (aufOben && darueber <= Umkreis) { (t, wo) = (darueber, woO); }
-            else if (aufUnten && drunter <= Umkreis * 2f) { (t, wo) = (-drunter, woU); }
-            else { continue; }
-            if (links && t > tl) { (tl, wl) = (t, wo); }
-            if (!links && t > tr) { (tr, wr) = (t, wo); }
+            if (hand.Count == 0) { return new Tiefe(0f, 0f, "-", "-", float.NaN, float.NaN); }
+            var (tl, tr, wl, wr) = (float.NegativeInfinity, float.NegativeInfinity, "-", "-");
+            var gesehen = new HashSet<int>();
+            foreach (var (p, links) in hand)
+            {
+                var q = P2(p);
+                var hp = p.Dot(_oben);
+                var (darueber, drunter) = (float.PositiveInfinity, float.PositiveInfinity);
+                var (aufOben, aufUnten, woO, woU) = (false, false, "-", "-");
+                if (_raster2.TryGetValue(Zelle2Von(q), out var kandidaten))
+                {
+                    foreach (var k in kandidaten)
+                    {
+                        var d = _dr[k];
+                        var v0 = d.B - d.A;
+                        var v1 = d.C - d.A;
+                        var v2 = q - d.A;
+                        var den = (v0.X * v1.Y) - (v1.X * v0.Y);
+                        if (Math.Abs(den) < 1e-14f) { continue; }
+                        var bb = ((v2.X * v1.Y) - (v1.X * v2.Y)) / den;
+                        var cc = ((v0.X * v2.Y) - (v2.X * v0.Y)) / den;
+                        if (bb < 0f || cc < 0f || bb + cc > 1f) { continue; }
+                        var y = (d.Ha * (1f - bb - cc)) + (d.Hb * bb) + (d.Hc * cc) - hp;
+                        if (y >= 0f && y < darueber) { (darueber, aufOben, woO) = (y, d.Auf, d.Wo); }
+                        if (y < 0f && -y < drunter) { (drunter, aufUnten, woU) = (-y, d.Auf, d.Wo); }
+                    }
+                }
+                // Tiefe > 0: Ecke unter der Oberflaeche; Tiefe < 0: frei darueber (-Abstand); nichts: keine Wertung
+                float t;
+                string wo;
+                if (aufOben && darueber <= Umkreis) { (t, wo) = (darueber, woO); }
+                else if (aufUnten && drunter <= Umkreis * 2f) { (t, wo) = (-drunter, woU); }
+                else { (t, wo) = (float.NegativeInfinity, "-"); }
+                // naechstes Stoff-Dreieck: Innenseite = im Stoff
+                var (nd, nInnen, nWo) = (Umkreis, false, "-");
+                var z = Zelle3(p);
+                gesehen.Clear();
+                for (var x = z.Item1 - 1; x <= z.Item1 + 1; x++)
+                {
+                    for (var y = z.Item2 - 1; y <= z.Item2 + 1; y++)
+                    {
+                        for (var w = z.Item3 - 1; w <= z.Item3 + 1; w++)
+                        {
+                            if (!_raster3.TryGetValue((x, y, w), out var l)) { continue; }
+                            foreach (var k in l)
+                            {
+                                if (!gesehen.Add(k)) { continue; }
+                                var d = _dr3[k];
+                                var c = Naechster(p, d.A, d.B, d.C);
+                                var ab = (p - c).Length();
+                                if (ab < nd) { (nd, nInnen, nWo) = (ab, (p - c).Dot(d.N) < 0f, d.Wo); }
+                            }
+                        }
+                    }
+                }
+                if (nInnen && nd > t) { (t, wo) = (nd, nWo + " (naechste Flaeche)"); }
+                if (float.IsNegativeInfinity(t)) { continue; }
+                if (links && t > tl) { (tl, wl) = (t, wo); }
+                if (!links && t > tr) { (tr, wr) = (t, wo); }
+            }
+            static float Frei(float t) => float.IsNegativeInfinity(t) ? float.NaN : Math.Max(0f, -t);
+            return new Tiefe(Math.Max(0f, tl), Math.Max(0f, tr), wl, wr, Frei(tl), Frei(tr));
         }
-        static float Frei(float t) => float.IsNegativeInfinity(t) ? float.NaN : Math.Max(0f, -t);
-        return new Tiefe(Math.Max(0f, tl), Math.Max(0f, tr), wl, wr, Frei(tl), Frei(tr));
+    }
+
+    /// <summary>Nur die Gegenprobe: Messung wie Teil 17 (nur senkrechte Strahlen, ohne naechste Flaeche; AsyncLocal, Sammelliste 307).</summary>
+    public static readonly System.Threading.AsyncLocal<bool> OhneNaechsteFuerPruefung = new();
+
+    /// <summary>Naechster Punkt des Dreiecks a, b, c zum Punkt p (Ericson, Real-Time Collision Detection 5.1.5).</summary>
+    private static Vector3 Naechster(Vector3 p, Vector3 a, Vector3 b, Vector3 c)
+    {
+        var ab = b - a;
+        var ac = c - a;
+        var ap = p - a;
+        var d1 = ab.Dot(ap);
+        var d2 = ac.Dot(ap);
+        if (d1 <= 0f && d2 <= 0f) { return a; }
+        var bp = p - b;
+        var d3 = ab.Dot(bp);
+        var d4 = ac.Dot(bp);
+        if (d3 >= 0f && d4 <= d3) { return b; }
+        var vc = (d1 * d4) - (d3 * d2);
+        if (vc <= 0f && d1 >= 0f && d3 <= 0f) { return a + (ab * (d1 / (d1 - d3))); }
+        var cp = p - c;
+        var d5 = ab.Dot(cp);
+        var d6 = ac.Dot(cp);
+        if (d6 >= 0f && d5 <= d6) { return c; }
+        var vb = (d5 * d2) - (d1 * d6);
+        if (vb <= 0f && d2 >= 0f && d6 <= 0f) { return a + (ac * (d2 / (d2 - d6))); }
+        var va = (d3 * d6) - (d5 * d4);
+        if (va <= 0f && (d4 - d3) >= 0f && (d5 - d6) >= 0f) { return b + ((c - b) * ((d4 - d3) / ((d4 - d3) + (d5 - d6)))); }
+        var den = 1f / (va + vb + vc);
+        return a + (ab * (vb * den)) + (ac * (vc * den));
     }
 }
