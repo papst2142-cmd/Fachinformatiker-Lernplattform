@@ -170,6 +170,8 @@ public partial class Ansicht : StadtBild
         {
             return;
         }
+        // S 0.83.1 (P12-1008): nur Emulator-Probe Android (--ende-nach mit --austausch), sonst ohne Wirkung
+        EndeNachPruefen();
         NeubauPruefen();
         EntwurfPruefen();
         InnenPruefen();

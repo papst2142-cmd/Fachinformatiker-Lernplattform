@@ -58,4 +58,6 @@
     <TexturenGeraet>handy</TexturenGeraet>
   </PropertyGroup>
   <Import Project="../../werkzeuge/texturen/Texturen.targets" />
+  <!-- S 0.83.1 (Weisung P12-1008): 3D-Ansicht in Godot als Activity "Ansicht" (nur mit -p:GodotAar=..., sonst wie bisher) -->
+  <Import Project="Godot/Godot.targets" />
 </Project>

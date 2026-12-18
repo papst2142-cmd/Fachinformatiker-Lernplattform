@@ -3,6 +3,15 @@
 Das Stadtbau-Werkzeug ist ein eigenes Programm neben der Lernplattform (Windows-PC und Android-Tablet). Damit werden
 Häuser und Innenräume der Spielstadt gebaut; die fertige Datei wird geprüft und in die Lernplattform eingebaut.
 
+## S 0.83.1
+
+Das neue Godot-Fenster des Werkzeugs gibt es jetzt auch auf dem Android-Tablet.
+
+- Auf dem Tablet lässt sich unter „Einstellungen“ jetzt ebenfalls „Ansicht: Godot (Test)“ wählen. Dann öffnet der Reiter 3D-Ansicht das Godot-Fenster mit dem offenen Projekt, wie am PC: ansehen, bauen, entwerfen und Innenräume einrichten in 3D.
+- Das Godot-Fenster läuft auf dem Tablet im Vollbild und quer. Mit der Zurück-Taste des Tablets kommt man zurück ins Werkzeug; das Werkzeug öffnet das Projekt danach neu. Gespeichert wird wie am PC mit „Projekt speichern“ im Godot-Fenster.
+- Stürzt das Godot-Fenster ab, wartet das Werkzeug nicht endlos, sondern meldet es und arbeitet weiter.
+- Mit „Ansicht: bisher“ (Vorgabe) bleibt alles wie bisher. Das Werkzeug mit Godot-Fenster braucht auf dem Tablet mindestens Android 7.
+
 ## S 0.83.0
 
 Im neuen Godot-Fenster des Werkzeugs lässt sich jetzt in 3D bauen, entwerfen und einrichten, nicht nur ansehen.

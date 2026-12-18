@@ -170,8 +170,9 @@ GODOT_EIGEN = re.compile(r"^Lernplattform\.(Godot|Core|Engine|Grundlagen)\.(dll|
                          r"|^Stadtbau\.(Godot|Core)\.(dll|pdb)$|^Stadtbau\.Godot\.(deps|runtimeconfig)\.json$")
 
 
-GODOT_PROJEKT = os.path.join(HIER, "..", "..", "src", "Lernplattform.Godot")
-GODOT_ASSETS_DEPS = "assets/.godot/mono/publish/arm64/" + GODOT_DEPS
+# S 0.83.1 (Weisung P12-1008): die Werkzeug-APK traegt die 3D-Ansicht des Werkzeugs in Godot (Projekt src/Stadtbau.Godot)
+GODOT_PROJEKT = os.path.join(HIER, "..", "..", "src", "Stadtbau.Godot" if PROGRAMM == "Stadtbau" else "Lernplattform.Godot")
+GODOT_ASSETS_DEPS = "assets/.godot/mono/publish/arm64/" + (GODOT_DEPS_WERKZEUG if PROGRAMM == "Stadtbau" else GODOT_DEPS)
 
 
 def godot_assets_wurzeln():
@@ -188,7 +189,7 @@ def zuordnung_godot_apk(z):
         return {}
     import tempfile
     with tempfile.TemporaryDirectory() as ordner:
-        arbeit = os.path.join(ordner, GODOT_DEPS)
+        arbeit = os.path.join(ordner, os.path.basename(GODOT_ASSETS_DEPS))
         with open(arbeit, "wb") as d:
             d.write(z.read(GODOT_ASSETS_DEPS))
         return zuordnung_deps(None, "android-arm64", arbeit)

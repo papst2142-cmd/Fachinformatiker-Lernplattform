@@ -21,7 +21,7 @@ public static class GodotAnsicht
     public const string DateiLinux = "Ansicht";
 
     /// <summary>Startet das Godot-Werkzeug mit den Argumenten und wartet auf sein Ende; null = auf diesem System nicht
-    /// verfuegbar (fehlt im Paket, Android bis W5): Wahl ausgegraut, kein toter Knopf.</summary>
+    /// verfuegbar (fehlt im Paket, Android-APK ohne Godot-Teil): Wahl ausgegraut, kein toter Knopf.</summary>
     public static Func<IReadOnlyList<string>, Task<int>>? Starter { get; set; }
 
     public static bool Verfuegbar => Starter is not null;
@@ -44,6 +44,43 @@ public static class GodotAnsicht
         a.AddRange(["--uhr", v.Nacht ? "nacht" : "tag", "--jahreszeit", JahreszeitArg(v.Jahreszeit), "--fest", v.Fest ?? KeinFest,
             "--skalierung", Math.Clamp(skalierung, 1.0, 4.0).ToString("0.###", System.Globalization.CultureInfo.InvariantCulture)]);
         return a;
+    }
+
+    /// <summary>S 0.83.1 (Weisung P12-1008, Android): Schalter <c>--austausch &lt;ordner&gt;</c>. Auf Android laeuft das Godot-Werkzeug als
+    /// Activity im Prozess ":ansicht" derselben APK (kein Prozess, auf dessen Ende das Werkzeug warten kann); es schreibt beim
+    /// Beenden (Zurueck-Taste, Fenster zu) <see cref="EndeDatei"/> in den Ordner, die App wartet darauf. Am PC fehlt der Schalter.</summary>
+    public const string AustauschSchalter = "--austausch";
+
+    /// <summary>Datei, die das Godot-Werkzeug beim Beenden in den Austausch-Ordner schreibt (Inhalt: Uhrzeit in ms).</summary>
+    public const string EndeDatei = "ende.txt";
+
+    /// <summary>Unterordner des Austauschs im Datenordner des Werkzeugs (nur Android).</summary>
+    public const string AustauschOrdnername = "ansicht_austausch";
+
+    /// <summary>Austausch-Ordner im Datenordner <paramref name="wurzel"/> (nur Android).</summary>
+    public static string AustauschOrdner(string wurzel) => Path.Combine(wurzel, AustauschOrdnername);
+
+    /// <summary>Datenordner aus der Befehlszeile (Wert nach <c>--daten</c>) oder null.</summary>
+    public static string? DatenAus(IReadOnlyList<string> argumente)
+    {
+        for (var i = 0; i + 1 < argumente.Count; i++)
+        {
+            if (argumente[i] == "--daten")
+            {
+                return argumente[i + 1];
+            }
+        }
+        return null;
+    }
+
+    /// <summary>ende.txt schreiben: erst Nebendatei, dann umbenennen (die App sieht nie eine halbe Datei).</summary>
+    public static void EndeSchreiben(string ordner, long uhrMs)
+    {
+        Directory.CreateDirectory(ordner);
+        var ziel = Path.Combine(ordner, EndeDatei);
+        var neu = ziel + ".neu";
+        File.WriteAllText(neu, uhrMs.ToString(System.Globalization.CultureInfo.InvariantCulture));
+        File.Move(neu, ziel, true);
     }
 
     /// <summary>Wert von <c>--fest</c> ohne Fest.</summary>

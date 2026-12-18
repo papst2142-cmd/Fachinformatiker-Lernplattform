@@ -17,6 +17,9 @@ boot_splash/show_image=false
 window/size/viewport_width=1280
 window/size/viewport_height=720
 window/stretch/mode="disabled"
+; S 0.83.1 (P12-1008): am Tablet quer und echtes Vollbild wie das Godot-Spiel (wirkt nur auf Android)
+window/handheld/orientation=4
+window/size/mode.android=3
 
 [dotnet]
 
