@@ -1418,6 +1418,7 @@ public sealed class Spielfigur
             _vonLiegen = _art == "liegen";
             _handHeben = null;
             _handSchwenk = null;
+            _fingerKruemmen = null;
             _bodenVon = Knoten.Transform.Origin.Y + (Knoten.Transform.Basis.Y.Length() * TiefsterPunkt(_h));
             _lageVon = _art != "" && (art is "Sitting_Idle_Loop" or "liegen" || _art is "Sitting_Idle_Loop" or "liegen") ? Knoten.Transform : null;
             _wechsel = _art == "" ? 1f : 0f;
@@ -1987,8 +1988,13 @@ public sealed class Spielfigur
         var diag = System.Environment.GetEnvironmentVariable("B2HANDDIAG") == "1";
         var schluessel = _m.Koerper + "|" + string.Join(",", _m.Kleidung.Where(k => k.Visible).Select(k => k.Name.ToString()).Order(StringComparer.Ordinal))
             + (FigurHandSitz.OhneSchwenkenFuerPruefung.Value ? "|ohne_schwenken" : "") + (FigurHandSitz.OhneNaechsteFuerPruefung.Value ? "|ohne_naechste" : "")
-            + (FigurHandSitz.KralleFuerPruefung.Value ? "|kralle" : "");
-        if (_handHeben is null && HandHebenVorrat.TryGetValue(schluessel, out var gemerkt)) { (_handHeben, _handSchwenk) = ((gemerkt.L, gemerkt.R), (gemerkt.SL, gemerkt.SR)); }
+            + (FigurHandSitz.KralleFuerPruefung.Value ? "|kralle" : "") + (FigurHandSitz.OhneFingerFuerPruefung.Value ? "|ohne_finger" : "")
+            + (FigurHandSitz.OhneAbstandFuerPruefung.Value ? "|ohne_abstand" : "");
+        if (_handHeben is null && HandHebenVorrat.TryGetValue(schluessel, out var gemerkt))
+        {
+            (_handHeben, _handSchwenk) = ((gemerkt.L, gemerkt.R), (gemerkt.SL, gemerkt.SR));
+            _fingerKruemmen = FingerVorrat.TryGetValue(schluessel, out var fk) ? fk : null;
+        }
         if (_handHeben is null)
         {
             // Winkel je Hand schrittweise: messen, so heben, dass die tiefste Ecke Spalt ueber dem Stoff liegt, nachmessen. A 1.68.0 Teil 17
@@ -2021,6 +2027,48 @@ public sealed class Spielfigur
                     _hS.Von(h);
                     Schwenken(_hS, s == 0 ? Mathf.DegToRad(grad) : 0f, s == 1 ? Mathf.DegToRad(grad) : 0f);
                     var v = Suchen(_hS, diag, s);
+                    // Teil 19 (Fund haende4: die geschwenkte linke Hand kam bis an die rechte, Daumen in der rechten Hand): Schwenk nur, wenn
+                    // die Haende danach mindestens HaendeMinM auseinander bleiben; gemessen in der Haltung wie danach im Spiel (beide Haende
+                    // gehoben, die andere mit ihrem Ergebnis; Fund Pruefung handsitz: mit nur einer gehobenen Hand gemessen, Bluse 8 mm)
+                    _hAb ??= _gl.Neu();
+                    _hAb.Von(h);
+                    var kandidat = s == 0 ? (Mathf.DegToRad(grad), schwenk.R) : (schwenk.L, Mathf.DegToRad(grad));
+                    Schwenken(_hAb, kandidat.Item1, kandidat.Item2);
+                    Heben(_hAb, s == 0 ? v[0].W : ergebnis[0].W, s == 1 ? v[1].W : ergebnis[1].W);
+                    var abstandA = Abstand(_hAb);
+                    if (!FigurHandSitz.OhneAbstandFuerPruefung.Value && abstandA < FigurHandSitz.HaendeMinM)
+                    {
+                        // die andere Hand um denselben Winkel mitschwenken (beide Richtungen) und neu heben, wenn sie dabei so gut liegt wie
+                        // vorher (Fund Pruefung handsitz: Kleid und Bluse, die linke Hand fand neben der rechten keinen Platz)
+                        var o = 1 - s;
+                        var mit = false;
+                        foreach (var og in new[] { grad, -grad })
+                        {
+                            var sl = s == 0 ? Mathf.DegToRad(grad) : Mathf.DegToRad(og);
+                            var sr = s == 0 ? Mathf.DegToRad(og) : Mathf.DegToRad(grad);
+                            _hS.Von(h);
+                            Schwenken(_hS, sl, sr);
+                            var vo = Suchen(_hS, diag, o);
+                            if (Guete(vo[o]) > Guete(ergebnis[o]) + 0.001f) { continue; }
+                            _hAb.Von(h);
+                            Schwenken(_hAb, sl, sr);
+                            Heben(_hAb, s == 0 ? v[0].W : vo[0].W, s == 1 ? v[1].W : vo[1].W);
+                            var ab2 = Abstand(_hAb);
+                            if (ab2 < FigurHandSitz.HaendeMinM) { continue; }
+                            if (diag) { GD.Print(string.Create(System.Globalization.CultureInfo.InvariantCulture, $"HANDSITZ schwenk {(s == 0 ? "l" : "r")} {grad:0} Grad, andere {og:0} Grad: Haende {ab2 * 1000:0} mm, guete {Guete(v[s]):0.0000}/{Guete(vo[o]):0.0000}")); }
+                            if (Guete(v[s]) < Guete(ergebnis[s]))
+                            {
+                                ergebnis[s] = v[s];
+                                ergebnis[o] = vo[o];
+                                schwenk = (sl, sr);
+                                mit = true;
+                            }
+                            break;
+                        }
+                        if (diag && !mit) { GD.Print(string.Create(System.Globalization.CultureInfo.InvariantCulture, $"HANDSITZ schwenk {(s == 0 ? "l" : "r")} {grad:0} Grad: Haende {abstandA * 1000:0} mm, verworfen")); }
+                        if (Guete(ergebnis[s]) <= 0.001f) { break; }
+                        continue;
+                    }
                     if (diag) { GD.Print(string.Create(System.Globalization.CultureInfo.InvariantCulture, $"HANDSITZ schwenk {(s == 0 ? "l" : "r")} {grad:0} Grad: tiefe {v[s].T * 1000:0.0} frei {v[s].F * 1000:0.0} mm guete {Guete(v[s]):0.0000}")); }
                     if (Guete(v[s]) < Guete(ergebnis[s]))
                     {
@@ -2034,6 +2082,12 @@ public sealed class Spielfigur
             _handHeben = (ergebnis[0].W, ergebnis[1].W);
             _handSchwenk = schwenk;
             HandHebenVorrat[schluessel] = (ergebnis[0].W, ergebnis[1].W, schwenk.L, schwenk.R);
+            // Teil 19 (Fund haende4: Zeigefinger gestreckt in der Luft): je Finger so weit kruemmen, dass er auf dem Stoff aufliegt
+            _hT!.Von(h);
+            if (Math.Abs(schwenk.L) > 1e-6f || Math.Abs(schwenk.R) > 1e-6f) { Schwenken(_hT, schwenk.L, schwenk.R); }
+            Heben(_hT, ergebnis[0].W, ergebnis[1].W);
+            _fingerKruemmen = FigurHandSitz.OhneFingerFuerPruefung.Value ? null : FingerSuchen(_hT, diag);
+            if (_fingerKruemmen is { } fs) { FingerVorrat[schluessel] = fs; }
             HandSucheMs = uhr.Elapsed.TotalMilliseconds;
             _stoff = null;
         }
@@ -2041,6 +2095,137 @@ public sealed class Spielfigur
         var (l, r) = _handHeben.Value;
         var zusatz = FigurHandSitz.ZusatzFuerPruefung.Value;
         Heben(h, l + (zusatz != 0f ? WinkelFuer(h, _ellL, _handL, zusatz) : 0f), r + (zusatz != 0f ? WinkelFuer(h, _ellR, _handR, zusatz) : 0f));
+        if (_fingerKruemmen is { } fk2 && !FigurHandSitz.OhneFingerFuerPruefung.Value) { Rollen(h, fk2[8], fk2[9]); FingerKruemmen(h, fk2); }
+    }
+
+    /// <summary>Teil 19: Kruemmung je Finger (Bogenmass, links Zeige-, Mittel-, Ring-, kleiner Finger, dann rechts).</summary>
+    private float[]? _fingerKruemmen;
+
+    private static readonly System.Collections.Concurrent.ConcurrentDictionary<string, float[]> FingerVorrat = new(StringComparer.Ordinal);
+
+    /// <summary>Teil 19: Ziel-Abstand (m) eines Fingers ueber dem Stoff, Schritt und groesste Kruemmung (Grad), Anteile der drei Glieder.</summary>
+    private const float FingerZielM = 0.003f, FingerSchrittGrad = 3f, FingerMaxGrad = 60f;
+    private static readonly float[] FingerAnteil = [0.45f, 0.35f, 0.2f];
+
+    /// <summary>Kleinster Abstand (Meter) der Gelenke beider Haende in der Haltung <paramref name="h"/>.</summary>
+    private float Abstand(Haltung h)
+    {
+        _gl.Global(h, _g);
+        var g = (Transform3D[])_g.Clone();
+        return FigurHandSitz.HaendeAbstand(_m.Skelett, i => g[i]) * MeterJeSkelett;
+    }
+
+    /// <summary>
+    /// Teil 19: je Finger (ohne Daumen) die Kruemmung suchen, bei der er auf dem Stoff aufliegt: alle noch freien Finger schrittweise
+    /// (FingerSchrittGrad) nach unten kruemmen, bis ihr Abstand hoechstens FingerZielM ist (oder FingerMaxGrad); Finger ohne Stoff darunter
+    /// bleiben gestreckt.
+    /// </summary>
+    private float[] FingerSuchen(Haltung basis, bool diag)
+    {
+        var w = new float[10];
+        var fertig = new bool[8];
+        _hF ??= _gl.Neu();
+        _hR ??= _gl.Neu();
+        var m0 = MeterJeSkelett;
+        // Tiefe der Haende im Stoff ohne Rollen und Kruemmen: Rollen und Kruemmen duerfen keine Hand tiefer in den Stoff bringen (Fund
+        // Pruefung handsitz: Kleid 37 mm, Bauernhose 5 mm nach dem Kruemmen)
+        _gl.Global(basis, _g);
+        var t0 = _stoff!.Messen(i => _g[i], Vector3.Zero);
+        var grenzeL = Math.Max(t0.L * m0, 0f) + FingerTiefeZugabeM;
+        var grenzeR = Math.Max(t0.R * m0, 0f) + FingerTiefeZugabeM;
+        // 1. je Hand um den Unterarm rollen (Fund haende4: Hand auf der Kleinfinger-Kante, Zeigefinger in der Luft): der Winkel mit der
+        //    kleinsten Summe der Finger-Abstaende (je Finger hoechstens 4 cm), ohne dass die Hand tiefer als 4 mm in den Stoff kommt
+        for (var s = 0; s < 2; s++)
+        {
+            var (bester, besteGuete) = (0f, float.PositiveInfinity);
+            foreach (var grad in RollGrad)
+            {
+                _hR.Von(basis);
+                Rollen(_hR, s == 0 ? Mathf.DegToRad(grad) : 0f, s == 1 ? Mathf.DegToRad(grad) : 0f);
+                _gl.Global(_hR, _g);
+                var frei = _stoff!.FingerFrei(i => _g[i]);
+                var tiefe = _stoff.Messen(i => _g[i], Vector3.Zero, s);
+                var t = (s == 0 ? tiefe.L : tiefe.R) * m0;
+                var summe = 0f;
+                for (var i = 0; i < 4; i++) { var x = frei[(s * 4) + i]; summe += float.IsNaN(x) ? 0f : Math.Min(x * m0, 0.04f); }
+                // gleich gut: der kleinere Winkel (weniger Drehung als die Bewegung); tiefer im Stoff als ohne Rollen: nie
+                if (t > (s == 0 ? grenzeL : grenzeR)) { continue; }
+                var guete = summe + (Math.Abs(grad) * 1e-5f);
+                if (diag) { GD.Print(string.Create(System.Globalization.CultureInfo.InvariantCulture, $"HANDSITZ rollen {(s == 0 ? "l" : "r")} {grad:0} Grad: finger {summe * 1000:0} mm, tiefe {t * 1000:0.0} mm")); }
+                if (guete < besteGuete) { (bester, besteGuete) = (Mathf.DegToRad(grad), guete); }
+            }
+            w[8 + s] = bester;
+        }
+        // 2. noch freie Finger kruemmen; kaeme eine Hand dabei tiefer in den Stoff als ohne, bleiben ihre noch freien Finger beim letzten
+        //    Winkel davor
+        var letzte = new float[8];
+        for (var grad = 0f; grad <= FingerMaxGrad + 0.01f; grad += FingerSchrittGrad)
+        {
+            _hF.Von(basis);
+            Rollen(_hF, w[8], w[9]);
+            var probe = new float[8];
+            for (var i = 0; i < 8; i++) { probe[i] = fertig[i] ? w[i] : Mathf.DegToRad(grad); }
+            FingerKruemmen(_hF, probe);
+            _gl.Global(_hF, _g);
+            var frei = _stoff!.FingerFrei(i => _g[i]);
+            var m = MeterJeSkelett;
+            var tk = _stoff.Messen(i => _g[i], Vector3.Zero);
+            for (var i = 0; i < 8; i++)
+            {
+                if (fertig[i]) { continue; }
+                if ((i < 4 ? tk.L * m > grenzeL : tk.R * m > grenzeR)) { (w[i], fertig[i]) = (letzte[i], true); continue; }
+                letzte[i] = probe[i];
+                if (float.IsNaN(frei[i])) { if (grad == 0f) { fertig[i] = true; } continue; }
+                if (frei[i] * m <= FingerZielM) { (w[i], fertig[i]) = (probe[i], true); }
+            }
+            if (diag) { GD.Print(string.Create(System.Globalization.CultureInfo.InvariantCulture, $"HANDSITZ finger {grad:0} Grad: frei {string.Join("/", frei.Select(x => (x * m * 1000).ToString("0", System.Globalization.CultureInfo.InvariantCulture)))} mm")); }
+            if (fertig.All(x => x)) { break; }
+        }
+        return w;
+    }
+
+    private Haltung? _hF, _hR, _hAb;
+
+    /// <summary>Teil 19: so viel (m) tiefer als ohne Rollen und Kruemmen darf eine Hand dabei in den Stoff kommen.</summary>
+    private const float FingerTiefeZugabeM = 0.0005f;
+
+    /// <summary>Teil 19: versuchte Roll-Winkel (Grad) der Hand um den Unterarm.</summary>
+    private static readonly float[] RollGrad = [0f, -6f, 6f, -12f, 12f, -18f, 18f, -24f, 24f, -30f, 30f, -36f, 36f];
+
+    /// <summary>Teil 19: beide Haende um die Achse Ellbogen-Handgelenk rollen (Bogenmass).</summary>
+    private void Rollen(Haltung h, float wl, float wr)
+    {
+        foreach (var (ell, hand, w) in new[] { (_ellL, _handL, wl), (_ellR, _handR, wr) })
+        {
+            if (Math.Abs(w) < 1e-6f) { continue; }
+            _gl.Global(h, _g);
+            var achse = _g[hand].Origin - _g[ell].Origin;
+            if (achse.LengthSquared() < 1e-12f) { continue; }
+            Drehen(h, hand, new Quaternion(achse.Normalized(), w));
+        }
+    }
+
+    /// <summary>Teil 19: Finger um die Querachse (Finger-Richtung x Welt-Unten) kruemmen, verteilt auf die Glieder 01-03.</summary>
+    private void FingerKruemmen(Haltung h, float[] w)
+    {
+        var unten = -(_skelZuModell.Basis.Inverse() * Vector3.Up).Normalized();
+        for (var i = 0; i < 8; i++)
+        {
+            if (Math.Abs(w[i]) < 1e-6f) { continue; }
+            var seite = i < 4 ? "_l" : "_r";
+            var name = FigurHandSitz.FingerNamen[i % 4];
+            for (var g = 0; g < 3; g++)
+            {
+                var k = _m.Skelett.FindBone($"{name}_0{g + 1}{seite}");
+                var spitze = _m.Skelett.FindBone($"{name}_04_leaf{seite}");
+                if (k < 0 || spitze < 0) { break; }
+                _gl.Global(h, _g);
+                var richtung = _g[spitze].Origin - _g[k].Origin;
+                var achse = richtung.Cross(unten);
+                if (achse.LengthSquared() < 1e-12f) { continue; }
+                Drehen(h, k, new Quaternion(achse.Normalized(), w[i] * FingerAnteil[g]));
+            }
+        }
     }
 
     /// <summary>Suche des Hebe-Winkels einer Hand mit Klammer (unten = im Stoff, oben = frei).</summary>

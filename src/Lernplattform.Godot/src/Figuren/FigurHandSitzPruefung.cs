@@ -26,7 +26,11 @@ public static class FigurHandSitzPruefung
     /// <summary>Grenze (mm) und Gegenprobe (mm tiefer).</summary>
     public const float TiefeMm = 4f, GegenprobeTieferMm = 25f, SchwebtMm = 8f, GegenprobeOhneM = 0.30f;
 
-    public readonly record struct Ergebnis(float L, float R, string Wo, float FreiL = float.NaN, float FreiR = float.NaN);
+    public readonly record struct Ergebnis(float L, float R, string Wo, float FreiL = float.NaN, float FreiR = float.NaN, float[]? Finger = null,
+        float HaendeMm = float.NaN);
+
+    /// <summary>Teil 19: Finger-Abstaende als Text (links Zeige/Mittel/Ring/klein | rechts ...), mm.</summary>
+    private static string FingerText(Ergebnis e) => e.Finger is { } f ? string.Join("/", f.Take(4).Select(Zahl)) + " | " + string.Join("/", f.Skip(4).Select(Zahl)) : "-";
 
     private static bool Schwebt(Ergebnis e) => e.FreiL > SchwebtMm || e.FreiR > SchwebtMm;
 
@@ -76,7 +80,7 @@ public static class FigurHandSitzPruefung
                 }
                 zeilen.Add(string.Create(CultureInfo.InvariantCulture,
                     $" {{\"koerper\":\"{k}\",\"kleidung\":\"{kl}\",\"links_mm\":{e.L:0},\"rechts_mm\":{e.R:0},\"frei_links_mm\":{Zahl(e.FreiL)},\"frei_rechts_mm\":{Zahl(e.FreiR)},\"wo\":\"{e.Wo}\",\"vorher_links_mm\":{v.L:0},\"vorher_rechts_mm\":{v.R:0},\"messung_teil17_links_mm\":{e17.L:0},\"messung_teil17_rechts_mm\":{e17.R:0},\"ohne_schwenken_links_mm\":{os.L:0},\"ohne_schwenken_rechts_mm\":{os.R:0},\"ohne_schwenken_frei_links_mm\":{Zahl(os.FreiL)},\"ohne_schwenken_frei_rechts_mm\":{Zahl(os.FreiR)},\"suche_ms\":{suchMs:0},\"rot\":{(r ? "true" : "false")}}}"));
-                GD.Print(string.Create(CultureInfo.InvariantCulture, $"FIGURPRUEFUNG handsitz {k} {kl}: links {e.L:0} rechts {e.R:0} mm, frei {Zahl(e.FreiL)}/{Zahl(e.FreiR)} mm ({e.Wo}), vorher {v.L:0}/{v.R:0} mm, Messung Teil 17 {e17.L:0}/{e17.R:0} mm, ohne Schwenken {os.L:0}/{os.R:0} mm frei {Zahl(os.FreiL)}/{Zahl(os.FreiR)}, Suche {suchMs:0} ms {(r ? "ROT" : "ok")}"));
+                GD.Print(string.Create(CultureInfo.InvariantCulture, $"FIGURPRUEFUNG handsitz {k} {kl}: links {e.L:0} rechts {e.R:0} mm, frei {Zahl(e.FreiL)}/{Zahl(e.FreiR)} mm ({e.Wo}), vorher {v.L:0}/{v.R:0} mm, Messung Teil 17 {e17.L:0}/{e17.R:0} mm, ohne Schwenken {os.L:0}/{os.R:0} mm frei {Zahl(os.FreiL)}/{Zahl(os.FreiR)}, Suche {suchMs:0} ms, finger {FingerText(e)} mm, haende {e.HaendeMm:0} mm {(r ? "ROT" : "ok")}"));
                 if (!erste) { continue; }
                 erste = false;
                 var g = Messen(wurzel, aus, -GegenprobeTieferMm / 1000f, false);
@@ -136,7 +140,9 @@ public static class FigurHandSitzPruefung
             var sk = sf.Modell.Skelett;
             var t = FigurHandSitz.Messen(sk, sf.Modell.Haut, sf.Modell.Kleidung, sk.GetBoneGlobalPose, Vector3.Zero);
             var mm = sk.GlobalTransform.Basis.Y.Length() * 1000f;
-            return new Ergebnis(t.L * mm, t.R * mm, $"links {t.WoL}, rechts {t.WoR}", t.FreiL * mm, t.FreiR * mm);
+            var finger = FigurHandSitz.FingerFrei(sk, sf.Modell.Haut, sf.Modell.Kleidung, sk.GetBoneGlobalPose).Select(x => x * mm).ToArray();
+            var haende = FigurHandSitz.HaendeAbstand(sk, sk.GetBoneGlobalPose) * mm;
+            return new Ergebnis(t.L * mm, t.R * mm, $"links {t.WoL}, rechts {t.WoR}", t.FreiL * mm, t.FreiR * mm, finger, haende);
         }
         finally
         {
