@@ -60,7 +60,8 @@ public sealed class GodotVorwaermExtraTests
     public void EndeNach_WartetAufFertigesLaden()
     {
         var a = Lesen(Ordner + "Haupt.Austausch.cs");
-        Assert.Contains("&& (_ladeFertig || jetzt >= _endeNachMs + EndeNachSpaetestensMs))", a, StringComparison.Ordinal);
+        // GU-15 Schritt 1 (54c79e9): --ende-nach wartet auch auf die Pruefzeilen im Hintergrund (und damit auf den Zwischenspeicher)
+        Assert.Contains("&& ((_ladeFertig && _pruefzeilen is null or { IsCompleted: true }) || jetzt >= _endeNachMs + EndeNachSpaetestensMs))", a, StringComparison.Ordinal);
         Assert.Contains("private const double EndeNachSpaetestensMs = 120_000;", a, StringComparison.Ordinal);
     }
 
