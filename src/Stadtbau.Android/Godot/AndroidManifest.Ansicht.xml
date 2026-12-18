@@ -12,7 +12,7 @@
         android:launchMode="singleTask"
         android:taskAffinity=":ansicht"
         android:exported="false"
-        android:screenOrientation="sensorLandscape"
+        android:screenOrientation="landscape"
         android:configChanges="layoutDirection|locale|orientation|keyboardHidden|screenSize|smallestScreenSize|density|keyboard|navigation|screenLayout|uiMode"
         android:resizeableActivity="false" />
     <!-- eigene Aufgabe auch fuer Godots Neustart (ProcessPhoenix), sonst raeumt er die Activity der App mit ab (godot_spiel Lauf 12) -->

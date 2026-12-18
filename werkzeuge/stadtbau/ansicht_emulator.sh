@@ -39,6 +39,12 @@ sleep 2
 adb logcat -d > "$aus/logcat.txt" 2>/dev/null
 echo "== ps je Runde"; cat "$aus"/ps_*.txt 2>/dev/null
 echo "== STADTBAU_ANSICHT / STADTBAU_GODOT"; grep -E "STADTBAU_ANSICHT|STADTBAU_GODOT" "$aus/logcat.txt" | cut -c1-400
+# Lauf 1660: Artefakte sind ausserhalb von GitHub nicht ladbar; darum die Zeilen der Ansicht-Prozesse ins Protokoll
+for p in $(grep -oE "ansicht_start pid=[0-9]+" "$aus/logcat.txt" | grep -oE "[0-9]+$" | sort -u); do
+  echo "== Ansicht-Prozess $p (Zeilen ohne SwiftShader, hoechstens 120)"
+  grep -E "^[0-9-]+ [0-9:.]+ +$p " "$aus/logcat.txt" | grep -v "SwiftShader\|VkPhysicalDevice" | cut -c1-300 | head -120
+done
+echo "== Android zu Activity und Prozessen (Auszug)"; grep -E "(ActivityManager|ActivityTaskManager|WindowManager).*(stadtbau|Ansicht)" "$aus/logcat.txt" | cut -c1-300 | tail -40
 echo "== Fehler (Auszug)"; grep -E " (E|F) (AndroidRuntime|DEBUG|libc|mono|monodroid|godot|GODOT)|FATAL|UnsatisfiedLink|STADTBAU_GODOT_FEHLER" "$aus/logcat.txt" | head -40
 python3 -I - "$aus/logcat.txt" "$n" <<'PY'
 import re, sys

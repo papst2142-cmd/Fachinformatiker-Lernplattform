@@ -44,7 +44,7 @@ internal static class GodotAnsichtStart
 
     /// <summary>
     /// Emulator-Probe (CI): Start mit <c>--ei ansicht_runden n</c> oeffnet n-mal Werkzeug -> Godot-Werkzeug (Stadt 1, Fassung 0, nur
-    /// ansehen) -> Werkzeug; das Godot-Werkzeug endet je Runde 8 s nach dem Aufbau der Stadt wie die Zurueck-Taste. Zeilen
+    /// ansehen, Grafikstufe niedrig wie die Emulator-Probe des Spiels) -> Werkzeug; das Godot-Werkzeug endet je Runde 8 s nach dem Aufbau der Stadt wie die Zurueck-Taste. Zeilen
     /// "STADTBAU_ANSICHT runde=..." im Systemprotokoll (werkzeuge/stadtbau/ansicht_emulator.sh). Ohne den Zusatz geschieht nichts.
     /// </summary>
     public static void Probe(global::Android.App.Activity a)
@@ -72,7 +72,7 @@ internal static class GodotAnsichtStart
             for (var r = 1; r <= n; r++)
             {
                 var uhr = System.Diagnostics.Stopwatch.StartNew();
-                var rueck = await starter(["--", "--daten", wurzel, "--fassung", "0"]).ConfigureAwait(false);
+                var rueck = await starter(["--", "--daten", wurzel, "--fassung", "0", "--stufe", "niedrig"]).ConfigureAwait(false);
                 var pid = global::Android.OS.Process.MyPid();
                 global::Android.Util.Log.Info(Tag, $"runde={r} ms={uhr.ElapsedMilliseconds} pid={pid} rueckgabe={rueck}");
                 await Task.Delay(3000).ConfigureAwait(false);
