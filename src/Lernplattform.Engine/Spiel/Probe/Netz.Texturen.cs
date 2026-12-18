@@ -243,6 +243,8 @@ public sealed partial class Netz
                 }
             }
         }
+        // Weisung P12-1030 Punkt 3: die Wand-Textur gilt je Flaeche (gleiche Ebene, gleiche Farbe), nicht je Dreieck
+        var flaeche = wand >= 0 && fassade is not null && !WandJeDreieck.Value ? FlaechenFarben(gesperrt) : null;
         for (var d = 0; d + 2 < _indizes.Count; d += 3)
         {
             int e0 = (int)_indizes[d], e1 = (int)_indizes[d + 1], e2 = (int)_indizes[d + 2];
@@ -252,6 +254,7 @@ public sealed partial class Netz
             }
             var fm = (Ohne(e0) + Ohne(e1) + Ohne(e2)) / 3f;
             var ny = _ecken[(e0 * Zahlen) + 4];
+            var fw = flaeche is { } fl && fl[d / 3] is { } ff ? ff : fm;
             if (fm.X >= 3.5f && fm.X < 5.5f)
             {
                 if (StadtTueren.IstGlas(fm - new Vector3(Nachtlicht.Marke)))
@@ -259,8 +262,8 @@ public sealed partial class Netz
                     Setzen(e0, e1, e2, Texturen.Glas);
                 }
             }
-            else if (wand >= 0 && fassade is { } fa && fm.X < 1.5f && fm.Y < 1.5f && (MathF.Abs(ny) < 0.3f || wieWand[e0]) && Hell(fm) >= 0.1f
-                && Vector3.Distance(fm, fa) <= FassadenAbstand)
+            else if (wand >= 0 && fassade is { } fa && fm.X < 1.5f && fm.Y < 1.5f && (MathF.Abs(ny) < 0.3f || wieWand[e0]) && Hell(fw) >= 0.1f
+                && Vector3.Distance(fw, fa) <= FassadenAbstand)
             {
                 Setzen(e0, e1, e2, wand);
             }
@@ -296,6 +299,96 @@ public sealed partial class Netz
                 Setzen(e0, e1, e2, schicht);
             }
         }
+    }
+
+    /// <summary>Gegenprobe Weisung P12-1030 Punkt 3: Wand-Textur je Dreieck wie bis S 0.83.0 (nur Tests, je Ablauf).</summary>
+    public static bool WandJeDreieckFuerTests { get => WandJeDreieck.Value; set => WandJeDreieck.Value = value; }
+    private static readonly AsyncLocal<bool> WandJeDreieck = new();
+
+    /// <summary>Weisung P12-1030 Punkt 3: hoechster Farbabstand zweier Dreiecke derselben Flaeche (Farbverlauf eines Modells: wenige Stufen).</summary>
+    public const float FlaecheFarbAbstand = 0.02f;
+
+    /// <summary>
+    /// Weisung P12-1030 Punkt 3 (Nico: schraeger Sturz ueber der Tuer von Zuhause): Farbe je Flaeche fuer die Wand-Textur. Eine Flaeche
+    /// = Dreiecke, die ueber gemeinsame Kanten verbunden sind, in derselben Ebene liegen (Normalen fast gleich) und fast dieselbe
+    /// Farbe haben (bis <see cref="FlaecheFarbAbstand"/>); ihre Farbe = Mittel nach Flaeche. Vorher entschied jedes Dreieck allein:
+    /// der dunkle Tuerrahmen von Zuhause lag mit 0,2198 und 0,2214 genau an der Grenze <see cref="FassadenAbstand"/>, ein Dreieck
+    /// bekam die Wand-Textur, sein Nachbar nicht, und die gemeinsame Diagonale sah aus wie ein schraeger Sturz. Je Dreieck die
+    /// Farbe seiner Flaeche; null = Dreieck allein oder ohne Flaeche (gesperrt, Glas, Marke).
+    /// </summary>
+    private Vector3?[] FlaechenFarben(bool[] gesperrt)
+    {
+        var zahl = _indizes.Count / 3;
+        var farbe = new Vector3[zahl];
+        var gewicht = new float[zahl];
+        var mit = new bool[zahl];
+        var eltern = new int[zahl];
+        Vector3 P(int e) => new(_ecken[e * Zahlen], _ecken[(e * Zahlen) + 1], _ecken[(e * Zahlen) + 2]);
+        Vector3 N(int e) => new(_ecken[(e * Zahlen) + 3], _ecken[(e * Zahlen) + 4], _ecken[(e * Zahlen) + 5]);
+        Vector3 F(int e) => new(_ecken[(e * Zahlen) + 6], _ecken[(e * Zahlen) + 7], _ecken[(e * Zahlen) + 8]);
+        (long, long, long) K(int e) => ((long)MathF.Round(_ecken[e * Zahlen] * 1e4f), (long)MathF.Round(_ecken[(e * Zahlen) + 1] * 1e4f),
+            (long)MathF.Round(_ecken[(e * Zahlen) + 2] * 1e4f));
+        int Wurzel(int t)
+        {
+            while (eltern[t] != t)
+            {
+                eltern[t] = eltern[eltern[t]];
+                t = eltern[t];
+            }
+            return t;
+        }
+        // je Kante alle Dreiecke (an einer Ecke des Hauses teilen auch Flaechen anderer Ebenen und Rueckseiten die Kante)
+        var kanten = new Dictionary<((long, long, long), (long, long, long)), List<int>>();
+        for (var t = 0; t < zahl; t++)
+        {
+            eltern[t] = t;
+            int e0 = (int)_indizes[t * 3], e1 = (int)_indizes[(t * 3) + 1], e2 = (int)_indizes[(t * 3) + 2];
+            var f = (F(e0) + F(e1) + F(e2)) / 3f;
+            if (gesperrt[e0] || gesperrt[e1] || gesperrt[e2] || f.X >= 1.5f || f.Y >= 1.5f)
+            {
+                continue;
+            }
+            (mit[t], farbe[t]) = (true, f);
+            gewicht[t] = Vector3.Cross(P(e1) - P(e0), P(e2) - P(e0)).Length() / 2;
+            var k = (K(e0), K(e1), K(e2));
+            foreach (var (a, b) in (ReadOnlySpan<((long, long, long), (long, long, long))>)[(k.Item1, k.Item2), (k.Item2, k.Item3), (k.Item3, k.Item1)])
+            {
+                var kante = a.CompareTo(b) <= 0 ? (a, b) : (b, a);
+                if (!kanten.TryGetValue(kante, out var liste))
+                {
+                    kanten[kante] = liste = [];
+                }
+                foreach (var u in liste)
+                {
+                    if (Vector3.Dot(N(e0), N((int)_indizes[u * 3])) > 0.999f && Vector3.Distance(f, farbe[u]) <= FlaecheFarbAbstand)
+                    {
+                        eltern[Wurzel(t)] = Wurzel(u);
+                    }
+                }
+                liste.Add(t);
+            }
+        }
+        var summe = new Dictionary<int, (Vector3 Farbe, float Gewicht, int Zahl)>();
+        for (var t = 0; t < zahl; t++)
+        {
+            if (mit[t])
+            {
+                var w = Wurzel(t);
+                var (sf, sg, sz) = summe.GetValueOrDefault(w);
+                summe[w] = (sf + (farbe[t] * gewicht[t]), sg + gewicht[t], sz + 1);
+            }
+        }
+        var ergebnis = new Vector3?[zahl];
+        for (var t = 0; t < zahl; t++)
+        {
+            if (mit[t])
+            {
+                var (sf, sg, sz) = summe[Wurzel(t)];
+                // ein Dreieck allein entscheidet wie bisher (null: Farbe aus HausMarkieren)
+                ergebnis[t] = sz == 1 || sg <= 0 ? null : sf / sg;
+            }
+        }
+        return ergebnis;
     }
 
     /// <summary>
