@@ -33,13 +33,22 @@ public sealed partial class StadtSzene
             }
             for (var i = 0; i < Objekte.Count; i++)
             {
-                if (!ReferenceEquals(Objekte[i], b.Objekte[i]))
+                if (!ReferenceEquals(Objekte[i], b.Objekte[i]) && !InhaltGleich(Objekte[i], b.Objekte[i]))
                 {
                     return false;
                 }
             }
             return true;
         }
+
+        /// <summary>
+        /// Weisung P12-1020 (B2): ein Modell, das fuer dieselbe Stelle neu entstand (Ersatzbaum, Fernform), ist nicht dasselbe Objekt,
+        /// zeichnet aber genau dasselbe, wenn Name, Ecken und Farben Zahl fuer Zahl gleich sind (mehr liest der Bau nicht aus dem
+        /// Modell). Muster (<see cref="Netz"/>) bleiben beim Vergleich des Objekts.
+        /// </summary>
+        internal static bool InhaltGleich(object? a, object? b) =>
+            a is GrafikModell x && b is GrafikModell y && x.Name == y.Name && x.Ecken.AsSpan().SequenceEqual(y.Ecken)
+            && x.Farben.AsSpan().SequenceEqual(y.Farben) && (x.EckFarben is null ? y.EckFarben is null : y.EckFarben is not null && x.EckFarben.AsSpan().SequenceEqual(y.EckFarben));
 
         internal void Zahl(int v) => Roh(v);
 
@@ -164,6 +173,39 @@ public sealed partial class StadtSzene
             v.KachelnNeu = kacheln.Count - uebernommen;
         }
         return (mit, ohne);
+    }
+
+    /// <summary>Gegenprobe B2 (P12-1020): Laternen im Abdruck wieder mit dem grosszuegigen Umkreis (AsyncLocal, Sammelliste 307).</summary>
+    public static bool KachelAbdruckGrosszuegigFuerTests
+    {
+        get => KachelAbdruckGrosszuegig.Value;
+        set => KachelAbdruckGrosszuegig.Value = value;
+    }
+
+    private static readonly AsyncLocal<bool> KachelAbdruckGrosszuegig = new();
+
+    /// <summary>Rahmen (x, z) aller Ecken, die <see cref="Nachtlicht.Hinzu"/> fuer die Laterne nah baut (wie im Paket-Netz der Kachel),
+    /// und dieses Netz; in der Gegenprobe oder ohne Modell der Umkreis wie beim Bau und kein Netz.</summary>
+    private (float MinX, float MaxX, float MinZ, float MaxZ, Netz? Netz) LaterneRahmen(Nachtlicht.Laterne l)
+    {
+        var umkreis = (l.Ort.X - LaterneUmkreis, l.Ort.X + LaterneUmkreis, l.Ort.Y - LaterneUmkreis, l.Ort.Y + LaterneUmkreis, (Netz?)null);
+        if (KachelAbdruckGrosszuegig.Value || Grafik is null)
+        {
+            return umkreis;
+        }
+        var n = new Netz();
+        Nachtlicht.Hinzu(n, Grafik, l, fern: false);
+        if (n.AnzahlEcken == 0)
+        {
+            return umkreis;
+        }
+        float minX = float.MaxValue, maxX = float.MinValue, minZ = float.MaxValue, maxZ = float.MinValue;
+        for (var e = 0; e < n.AnzahlEcken; e++)
+        {
+            var p = n.Ort(e);
+            (minX, maxX, minZ, maxZ) = (MathF.Min(minX, p.X), MathF.Max(maxX, p.X), MathF.Min(minZ, p.Z), MathF.Max(maxZ, p.Z));
+        }
+        return (minX, maxX, minZ, maxZ, n);
     }
 
     /// <summary>Paket aus dem Vorrat: festes Netz von vorher, Haeuser von heute (Rechnung der Bytes wie <see cref="Nachlader.Packen(KachelNetze, bool)"/>).</summary>
@@ -433,14 +475,21 @@ public sealed partial class StadtSzene
             Trenner('L');
             foreach (var l in Laternen)
             {
-                Verteilen(l.Ort.X, l.Ort.X, l.Ort.Y, l.Ort.Y, LaterneUmkreis, au => Beruehrt(au, au.Kachel!.Value, l.Ort.X, l.Ort.X, l.Ort.Y, l.Ort.Y, LaterneUmkreis), x =>
+                // Weisung P12-1020 (B2): nur Kacheln, in denen nach dem Zuschneiden (Netz.NurKachel, je Dreieck fuer sich) wirklich ein
+                // Dreieck der Laterne bleibt. Der Bau nimmt die Laterne mit dem grosszuegigen Umkreis; bleibt beim Zuschneiden keines
+                // ihrer Dreiecke in der Kachel, aendert sie deren Netz nicht (vorher: Nachbar-Kachel neu gepackt)
+                var (lx0, lx1, lz0, lz1, laterne) = LaterneRahmen(l);
+                Verteilen(lx0, lx1, lz0, lz1, 0f, au => laterne is null
+                    ? Beruehrt(au, au.Kachel!.Value, l.Ort.X, l.Ort.X, l.Ort.Y, l.Ort.Y, LaterneUmkreis)
+                    : Netz.Beruehrt(au.Kachel!.Value, lx0, lx1, lz0, lz1, Breite, Tiefe) && laterne.NurKachel(au.Kachel!.Value, Breite, Tiefe).Indizes.Count > 0, x =>
                 {
                     // Weisung P12-1012 (Teilbau): ohne die Nummer, das Netz der Laterne nimmt sie nicht (Nachtlicht.Hinzu); eine neue
                     // Laterne nummerte sonst alle spaeteren um und jede Kachel mit einer solchen wurde neu gepackt
+                    // P12-1020 (B2): ohne das Ziel aus der Skizze, das Netz nimmt nur Ort, Art und Richtung (Nachtlicht.Hinzu, Lage);
+                    // das Ziel braucht nur die Pruefung "verschoben" (eine Laterne nebenan rueckte sonst ihr Ziel und packte neu)
                     x.Roh(l.Ort);
                     x.Wahr(l.Doppelt);
                     x.Roh(l.Richtung);
-                    x.Roh(l.Ziel);
                 });
             }
         }
