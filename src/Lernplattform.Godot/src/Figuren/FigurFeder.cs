@@ -441,12 +441,68 @@ public static class FigurFeder
             };
             sim.AddChild(k);
         }
+        // Rock 8: Sitzflaeche (beim Sitzen unter den Oberschenkeln, sonst weit weg), siehe Sitzflaeche
+        for (var i = 0; i < SitzRollen; i++)
+        {
+            sim.AddChild(new SpringBoneCollisionCapsule3D { Name = "Sitz_" + i, Radius = SitzRadius, Height = 1f, Position = new Vector3(0f, -100f, 0f) });
+        }
         // direkt nach dem Simulator: Nachbarketten zusammenhalten (P12-955 R3)
         sk.AddChild(new FigurFederZusammen { Name = "RockZusammen" });
         // Godot kennt das Skelett erst im Baum: dort die Ketten einrichten (Spiel: beim Eintritt; Bau und Pruefung: in Folgen)
         if (sim.IsInsideTree()) { Konfigurieren(sim); }
         else { sim.Ready += () => Konfigurieren(sim); }
         return sim;
+    }
+
+    /// <summary>Rock 8 (Nico 18.12.2026 16:00 und 16:17 MEZ: auf Kiste und Sessel glitschte das Kleid durch den Sitz; es soll mit den
+    /// Beinen die L-Form bilden): der Stoff kannte bis dahin nur die Kapseln an den Beinen, keine Moebel. Beim Sitzen liegt jetzt eine
+    /// Sitzflaeche aus waagerechten Rollen (quer, Radius <see cref="SitzRadius"/>) unter den Oberschenkeln: Oberkante
+    /// <see cref="SitzUnter"/> unter den Oberschenkel-Achsen, vorn bis <see cref="SitzVorKnie"/> vor dem Knie (runde Polsterkante, dort
+    /// faellt der Stoff), hinten bis <see cref="SitzHinter"/> hinter die Hueftgelenke, <see cref="SitzBreiteZu"/> breiter als die Huefte.
+    /// Nur beim Sitzen und nur, wenn die Oberschenkel fast waagerecht liegen (Hinsetzen: erst wenn das Gesaess unten ist); sonst liegen
+    /// die Rollen weit unter der Figur. B2SITZFLAECHE=aus fuer Vergleiche (spaeter: Drehhocker ohne Flaeche).</summary>
+    public static readonly bool SitzAn = System.Environment.GetEnvironmentVariable("B2SITZFLAECHE") != "aus";
+
+    public const int SitzRollen = 8;
+    public static readonly float SitzRadius = Wert("B2SITZR", 0.06f), SitzUnter = Wert("B2SITZUNTER", 0.115f), SitzVorKnie = Wert("B2SITZVOR", -0.03f),
+        SitzHinter = Wert("B2SITZHINTER", 0.2f), SitzBreiteZu = Wert("B2SITZBREITE", 0.3f), SitzNeigung = Wert("B2SITZNEIG", 0.5f);
+
+    /// <summary>Sitzflaeche je Bild setzen (siehe <see cref="SitzAn"/>); <paramref name="sitzt"/>: die Figur sitzt (FigurTun.Sitzen).
+    /// Rueckgabe: Flaeche liegt unter der Figur.</summary>
+    public static bool Sitzflaeche(Skeleton3D sk, bool sitzt)
+    {
+        if (Von(sk) is not { } sim) { return false; }
+        Vector3 P(string n) => sk.GetBoneGlobalPose(sk.FindBone(n)).Origin;
+        var (hl, hr, kl, kr) = (P("thigh_l"), P("thigh_r"), P("calf_l"), P("calf_r"));
+        var huefte = (hl + hr) * 0.5f;
+        var knie = (kl + kr) * 0.5f;
+        var bein = knie - huefte;
+        var vorn = new Vector3(bein.X, 0f, bein.Z);
+        var an = SitzAn && sitzt && vorn.Length() > 1e-3f && bein.Y / bein.Length() > -SitzNeigung;
+        var seite = (hl - hr) with { Y = 0f };
+        if (an && seite.Length() < 1e-3f) { an = false; }
+        float vornLaenge = 0f, breite = 0f, oben = 0f;
+        if (an)
+        {
+            vorn = vorn.Normalized();
+            seite = (seite - (vorn * seite.Dot(vorn))).Normalized();
+            vornLaenge = (knie - huefte).Dot(vorn);
+            breite = (hl - hr).Length() + SitzBreiteZu;
+            oben = MathF.Min(huefte.Y, knie.Y) - SitzUnter;
+        }
+        var laenge = vornLaenge + SitzHinter + SitzVorKnie - SitzRadius;
+        for (var i = 0; i < SitzRollen; i++)
+        {
+            if (sim.GetNodeOrNull<SpringBoneCollisionCapsule3D>("Sitz_" + i) is not { } k) { continue; }
+            if (!an) { k.Position = new Vector3(0f, -100f, 0f); continue; }
+            // von vorn (Polsterkante) nach hinten, gleichmaessig ueber die Tiefe
+            var weg = (vornLaenge + SitzVorKnie - SitzRadius) - (laenge * i / (SitzRollen - 1));
+            var mitte = huefte + (vorn * weg);
+            k.Radius = SitzRadius;
+            k.Height = breite + (2f * SitzRadius);
+            k.Transform = new Transform3D(new Basis(seite.Cross(vorn), seite, vorn), new Vector3(mitte.X, oben - SitzRadius, mitte.Z));
+        }
+        return an;
     }
 
     private static bool Konfiguriert(SpringBoneSimulator3D sim) =>

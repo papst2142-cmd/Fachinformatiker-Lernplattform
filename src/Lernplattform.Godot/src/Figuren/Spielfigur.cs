@@ -1103,6 +1103,8 @@ public sealed class Spielfigur
         }
         // A 1.65.0 (P12-953): Rock-Ketten folgen den Oberschenkeln, die Federn schwingen von dort (FigurFeder; ohne Rock nichts)
         FigurFeder.Vorgabe(_m.Skelett);
+        // Rock 8: beim Sitzen liegt der Stoff auf der Sitzflaeche (L-Form), statt durch den Sitz zu fallen
+        FigurFeder.Sitzflaeche(_m.Skelett, tun == FigurTun.Sitzen);
     }
 
     /// <summary>Ballen links und rechts in Welt-Einheiten in der zuletzt gesetzten Haltung (Gleit-Pruefung).</summary>
