@@ -45,7 +45,7 @@ public static class StadtRechnen
     /// ein Netz der ganzen Stadt) rechnet das Spiel nicht mehr: davon wurde nur die Zahl der Haeuser im Protokoll gebraucht.</remarks>
     public static Stadtdaten Rechnen(Func<string, byte[]?> lesen, Action<string>? protokoll = null, bool schere = true, bool stellen = true,
         string? fest = Festzeit.Weihnachten, Jahreszeit jahreszeit = Jahreszeit.Winter, StadtFassung? fassung = null, Action<StadtSzene>? szeneFertig = null,
-        bool alleOrte = false, Spielstand? stand = null, Action<Action>? pruefenSpaeter = null)
+        bool alleOrte = false, Spielstand? stand = null, Action<Action>? pruefenSpaeter = null, bool teilbauPruefen = false)
     {
         var uhr = System.Diagnostics.Stopwatch.StartNew();
         byte[] Muss(string pfad) => lesen(pfad) ?? throw new FileNotFoundException(pfad);
@@ -119,7 +119,14 @@ public static class StadtRechnen
             var vorSchere = uhr.ElapsedMilliseconds;
             // A 1.57.1 (Sammelliste 561): Herkunft der Dreiecke, Modellteile schneidet die Schere nie
             var modelle = Schere.Modelle.Aus(szene);
-            var (neu, sch, zaehlung) = Schere.Bauen([.. d.Netze.Select(n => (n.Name, n.Art, n.Ecken, n.Indizes))], stellen, protokoll, modelle);
+            var eingang = d.Netze.Select(n => (n.Name, n.Art, n.Ecken, n.Indizes)).ToList();
+            var (neu, sch, zaehlung) = Schere.Bauen(eingang, stellen, protokoll, modelle);
+            // GU-15 Schritt 2 (Nachladen): Probe "jeder Stadtteil einzeln mit Nachbarn = Bau der ganzen Stadt" (bitgleich)
+            if (teilbauPruefen)
+            {
+                d.Teilbau = Schere.TeilbauPruefen(eingang, stellen, modelle, neu, zaehlung);
+                protokoll?.Invoke("Teilbau: " + d.Teilbau);
+            }
             foreach (var r in neu)
             {
                 d.Netze[r.Nr] = d.Netze[r.Nr] with { Ecken = r.Ecken, Indizes = MemoryMarshal.Cast<uint, int>(r.Indizes.AsSpan()).ToArray() };

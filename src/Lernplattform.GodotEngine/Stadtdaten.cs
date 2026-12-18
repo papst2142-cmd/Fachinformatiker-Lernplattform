@@ -65,6 +65,10 @@ public sealed class Stadtdaten
     /// aller Flicken), leer ohne Schere.</summary>
     public string Bodenflicken = "";
 
+    /// <summary>GU-15 Schritt 2 (Nachladen): Probe "jeder Stadtteil einzeln mit Nachbarn = ganze Stadt" (<see cref="Schere.TeilbauPruefen"/>),
+    /// nur mit <c>--stadtteile-pruefen</c>, sonst leer; nicht im Zwischenspeicher.</summary>
+    public string Teilbau = "";
+
     /// <summary>A 1.58.3 (Sammelliste 580): Pruefzeile "Parks" (Parkflaechen, davon ueber dem Boden, Seitenflaechen), leer ohne
     /// Schere.</summary>
     public string Parks = "";

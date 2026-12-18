@@ -168,7 +168,8 @@ public partial class Haupt : StadtBild
         _rechnen = Task.Run(() =>
         {
             var uhr = Stopwatch.StartNew();
-            if (speicher is not null && (OrteZuletzt(speicher, zuletzt) ?? StadtSpeicher.Lesen(speicher, schluessel)) is { } fertig)
+            // GU-15 Schritt 2: die Teilbau-Probe (--stadtteile-pruefen, Start-Test Runde 1) rechnet immer
+            if (speicher is not null && !Arg("--stadtteile-pruefen") && (OrteZuletzt(speicher, zuletzt) ?? StadtSpeicher.Lesen(speicher, schluessel)) is { } fertig)
             {
                 _ausSpeicherMs = uhr.Elapsed.TotalMilliseconds;
                 GD.Print(string.Create(CultureInfo.InvariantCulture, $"Stadt aus dem Zwischenspeicher: {fertig.Titel}; gelesen in {_ausSpeicherMs:0} ms (erstes Rechnen {fertig.GesamtMs} ms), Schluessel {schluessel}"));
@@ -213,7 +214,7 @@ public partial class Haupt : StadtBild
             // GU-15 Schritt 1: die Pruefzeilen (Wege-Stoss & Co.) nicht vor "Stadt gerechnet", sondern danach im Hintergrund
             Action? pruefzeilen = null;
             var neu = StadtRechnen.Rechnen(Quelle.Lesen, GD.Print, schere, stellen, fest, jahreszeit, fassung: testkarte, alleOrte: alleOrte,
-                pruefenSpaeter: arbeit => pruefzeilen = arbeit);
+                pruefenSpaeter: arbeit => pruefzeilen = arbeit, teilbauPruefen: Arg("--stadtteile-pruefen"));
             // im Hintergrund pruefen und danach schreiben (der Zwischenspeicher haelt die Pruefzeilen; die Stadt wird danach nur
             // noch gelesen); ein Fehler kostet nur den schnellen Start
             _pruefzeilen = Task.Run(() =>
