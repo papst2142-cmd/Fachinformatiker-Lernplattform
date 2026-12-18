@@ -125,7 +125,13 @@ public partial class Ansicht : StadtBild
         _rechnen = Task.Run(() =>
         {
             StadtSzene? szene = null;
-            var d = StadtRechnen.Rechnen(Quelle.Lesen, GD.Print, true, true, fest, jahreszeit, fassung, s => szene = s, alleOrte: true, grafikDazu: GrafikDazu(fassung));
+            Stadtdaten d;
+            lock (_teilbau)
+            {
+                _teilbau.Pruefen = true;
+                d = StadtRechnen.Rechnen(Quelle.Lesen, GD.Print, true, true, fest, jahreszeit, fassung, s => szene = s, alleOrte: true, grafikDazu: GrafikDazu(fassung),
+                    teilbau: BauprobeOhneTeilbau ? null : _teilbau);
+            }
             return (d, szene ?? throw new InvalidOperationException("keine Szene"));
         });
     }

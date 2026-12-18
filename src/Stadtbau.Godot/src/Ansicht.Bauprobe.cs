@@ -24,6 +24,9 @@ public partial class Ansicht
 
     private static bool BauprobeOhneNeubau => AlleArgs().Contains("--bauprobe-ohne-neubau");
 
+    /// <summary>Gegenprobe P12-1012: jede Rechnung ganz ohne Vorrat (wie bis S 0.83.0 Schritt 3; Neubau ueber der Grenze).</summary>
+    private static bool BauprobeOhneTeilbau => AlleArgs().Contains("--ohne-teilbau");
+
     private int _bauBild = -1;
     private int _bauSchritt;
     private int _bauVersuch;
@@ -112,6 +115,11 @@ public partial class Ansicht
             }
             case 2:
                 if (++_bauWarte < BauVorlauf)
+                {
+                    return;
+                }
+                // P12-1012: weitere Aenderungsarten mit Zeit und Bytes (Ansicht.Teilbauprobe)
+                if (TeilbauFolge && !TeilbauFolgeSchritt())
                 {
                     return;
                 }

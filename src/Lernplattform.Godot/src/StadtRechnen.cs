@@ -37,30 +37,45 @@ public static class StadtRechnen
     /// <remarks>S 0.83.0 (P12-1008): <paramref name="grafikDazu"/> = Stuecke aus dem Katalog und selbst gebaute Gebaeude (nur Werkzeug).</remarks>
     public static Stadtdaten Rechnen(Func<string, byte[]?> lesen, Action<string>? protokoll = null, bool schere = true, bool stellen = true,
         string? fest = Festzeit.Weihnachten, Jahreszeit jahreszeit = Jahreszeit.Winter, StadtFassung? fassung = null, Action<StadtSzene>? szeneFertig = null,
-        bool alleOrte = false, Func<GrafikBibliothek, GrafikBibliothek>? grafikDazu = null)
+        bool alleOrte = false, Func<GrafikBibliothek, GrafikBibliothek>? grafikDazu = null, Teilbau? teilbau = null)
     {
         var uhr = System.Diagnostics.Stopwatch.StartNew();
         byte[] Muss(string pfad) => lesen(pfad) ?? throw new FileNotFoundException(pfad);
-        var lernen = Core.Inhalte.Lerninhalte.Laden(n => Muss("inhalte/" + n + ".json"));
-        SpielThemen.Standard ??= new SpielThemen(lernen);
+        // S 0.83.0 (P12-1012 Teilbau): mit Vorrat nur, solange die Themen noch fehlen (die Lerninhalte dienen nur ihnen)
+        if (teilbau is null || SpielThemen.Standard is null)
+        {
+            var lernen = Core.Inhalte.Lerninhalte.Laden(n => Muss("inhalte/" + n + ".json"));
+            SpielThemen.Standard ??= new SpielThemen(lernen);
+        }
         var breit = GrundrisseBreit.Lesen(lesen);
         var geltend = SpielRaumErsatz.Fassung(GrundrisseBreit.Fassung(fassung ?? AktiveFassung.Laden(lesen), breit));
         var karte = PythonJson.Utf8(PythonJson.Standard(geltend.Karte));
         var inhalt0 = SpielInhalt.Laden(name => name == "orte" ? karte : lesen("inhalte/spiel/" + name + ".json"), null);
-        var mitMoebeln = Geschaefte.NeueMoebelEinfuegen(inhalt0, Py.Lesen(Muss("inhalte_csharp/spiel/geschaefte.json")) as PyObjekt);
+        var mitMoebeln = Geschaefte.NeueMoebelEinfuegen(inhalt0, teilbau is null ? Py.Lesen(Muss("inhalte_csharp/spiel/geschaefte.json")) as PyObjekt
+            : teilbau.Geschaefte ??= Py.Lesen(Muss("inhalte_csharp/spiel/geschaefte.json")) as PyObjekt);
         var inhalt = SpielRaumErsatz.Inhalt(GrundrisseBreit.Einsetzen(mitMoebeln, GrundrisseBreit.Inhalt, breit), geltend);
         var stadt = geltend.StadtFuer(inhalt);
-        var feste = Py.Lesen(Muss("inhalte_csharp/spiel/festzeiten.json")) as PyObjekt;
-        var grafik = GrafikBibliothek.Laden(Muss("inhalte_csharp/grafik/modelle.bin"),
+        var feste = teilbau is null ? Py.Lesen(Muss("inhalte_csharp/spiel/festzeiten.json")) as PyObjekt
+            : teilbau.Feste ??= Py.Lesen(Muss("inhalte_csharp/spiel/festzeiten.json")) as PyObjekt;
+        var grafik = teilbau?.Basis ?? GrafikBibliothek.Laden(Muss("inhalte_csharp/grafik/modelle.bin"),
                 Encoding.UTF8.GetString(Muss("inhalte_csharp/grafik/modelle.json")),
                 Encoding.UTF8.GetString(Muss("inhalte_csharp/grafik/zuordnung.json")))
             .Mit(GrafikBibliothek.KatalogLaden(Muss("inhalte_csharp/grafik/katalog_verbaut.bin"),
                 Encoding.UTF8.GetString(Muss("inhalte_csharp/grafik/katalog_verbaut.json"))));
         // S 0.83.0 (Weisung P12-1008, Fund der Farb-Probe): das Werkzeug zeichnet auch noch nicht eingebaute Stuecke aus dem Katalog
         // und selbst gebaute Gebaeude (wie die bisherige 3D-Ansicht, Ansicht3D.Bauen); das Spiel gibt nichts mit
+        if (teilbau is not null)
+        {
+            teilbau.Basis = grafik;
+        }
         if (grafikDazu is not null)
         {
             grafik = grafikDazu(grafik);
+        }
+        // P12-1012: gleiche Modelle = dieselbe Bibliothek wie beim letzten Bau (der Vorrat der Szene haengt an ihr)
+        if (teilbau is not null)
+        {
+            grafik = teilbau.GleicheGrafik(grafik);
         }
         // Weisung P12-964 G2: mit alleOrte (nur Werkzeug und Bildvergleich --nur-stadt) der Probestand des Werkzeugs, in dem alle Orte
         // zu sehen sind (Lokschuppen, Gewerbehof, Filiale ...); das Spiel rechnet wie bisher mit einem neuen Stand
@@ -75,10 +90,12 @@ public static class StadtRechnen
             ablauf.Profil("Probe", new PyObjekt { { "haut", "hell" }, { "frisur", "kurz" }, { "haarfarbe", "braun" }, { "oberteil", "cyan" }, { "kreis", "cyan" } }, Ereignisse.Normal);
         }
         var ladenMs = uhr.ElapsedMilliseconds;
-        var szene = StadtSzene.Bauen(stadt, ablauf.Stand, grafik, fest, feste, jahreszeit);
+        var szene = StadtSzene.Bauen(stadt, ablauf.Stand, grafik, fest, feste, jahreszeit, teilbau?.Szene);
         // S 0.82.0 (P12-959): das Godot-Werkzeug braucht die Szene fuer Kamera und Orte (Hoehe des Gelaendes, Tueren, Parks)
         szeneFertig?.Invoke(szene);
-        var fertig = szene.Vorbereiten();
+        // P12-1012 Teilbau: die Netze der ganzen Stadt aus Vorbereiten nutzt der Godot-Teil nicht (er nimmt die Stadtteile);
+        // das Werkzeug laesst sie mit Teilbau weg, das Spiel rechnet sie wie bisher
+        var fertig = teilbau is null ? szene.Vorbereiten() : null;
         var grundlage = szene.GrundlageVorbereiten();
         var kacheln = Stadtteile.Alle(szene.Breite, szene.Tiefe).ToList();
         var (mitPakete, ohnePakete) = szene.KachelnPacken(kacheln);
@@ -127,7 +144,11 @@ public static class StadtRechnen
             var vorSchere = uhr.ElapsedMilliseconds;
             // A 1.57.1 (Sammelliste 561): Herkunft der Dreiecke, Modellteile schneidet die Schere nie
             var modelle = Schere.Modelle.Aus(szene);
-            var (neu, sch, zaehlung) = Schere.Bauen([.. d.Netze.Select(n => (n.Name, n.Art, n.Ecken, n.Indizes))], stellen, protokoll, modelle);
+            if (teilbau is not null)
+            {
+                teilbau.Schere.Pruefen = teilbau.Pruefen;
+            }
+            var (neu, sch, zaehlung) = Schere.Bauen([.. d.Netze.Select(n => (n.Name, n.Art, n.Ecken, n.Indizes))], stellen, protokoll, modelle, teilbau?.Schere);
             foreach (var r in neu)
             {
                 d.Netze[r.Nr] = d.Netze[r.Nr] with { Ecken = r.Ecken, Indizes = MemoryMarshal.Cast<uint, int>(r.Indizes.AsSpan()).ToArray() };
@@ -151,6 +172,11 @@ public static class StadtRechnen
                 }
                 d.Bodenflicken = Flickenzeile(zaehlung);
                 protokoll?.Invoke("Bodenflicken: " + d.Bodenflicken);
+                if (teilbau is { Pruefen: false })
+                {
+                    // P12-1012: im Teilbau (Werkzeug nach einer Aenderung) fallen die Pruefzeilen des Spiels weg (das Bild bleibt gleich)
+                    goto OhnePruefung;
+                }
                 d.Abgesenkt = Pruefen(szene, sch, zaehlung.Fuesse[13]);
                 protokoll?.Invoke("Abgesenkt (soll/ist): " + d.Abgesenkt);
                 d.Tuerwege = TuerwegePruefen(szene, d);
@@ -166,6 +192,7 @@ public static class StadtRechnen
                 {
                     File.WriteAllText(liste, WegeStoss.Liste(stoesse));
                 }
+            OhnePruefung:;
             }
             d.SchereMs = uhr.ElapsedMilliseconds - vorSchere;
         }
@@ -273,12 +300,73 @@ public static class StadtRechnen
         d.NahWeg = Ladeplan.NahWeg;
         d.LadenMs = ladenMs;
         d.BauenMs = bauMs;
-        d.Tuerplatten = TuerplattenPruefen(szene);
+        d.Tuerplatten = teilbau is { Pruefen: false } ? "" : TuerplattenPruefen(szene);
         protokoll?.Invoke("Tuerplatten: " + d.Tuerplatten);
         d.GesamtMs = uhr.ElapsedMilliseconds;
         protokoll?.Invoke(string.Create(CultureInfo.InvariantCulture,
-            $"Stadt gerechnet: {d.Titel}; Inhalt {ladenMs} ms, Bauen {bauMs} ms, Schere {d.SchereMs} ms, zusammen {d.GesamtMs} ms, Netze {d.Netze.Count}, Haeuser {fertig.Haeuser.Count}"));
+            $"Stadt gerechnet: {d.Titel}; Inhalt {ladenMs} ms, Bauen {bauMs} ms, Schere {d.SchereMs} ms, zusammen {d.GesamtMs} ms, Netze {d.Netze.Count}, Haeuser {szene.Haeuser.Count}"));
         return d;
+    }
+
+    /// <summary>
+    /// S 0.83.0 (Weisung P12-1012, Teilbau): Vorrat des Godot-Werkzeugs zwischen zwei Rechnungen derselben Stadt. Unveraenderliches
+    /// (Grafik, Festzeiten, Geschaefte) wird nur einmal gelesen, die Szene baut mit <see cref="StadtSzene.Vorrat"/> (unveraenderte
+    /// Orte und Hausnetze aus dem letzten Bau). Das Ergebnis ist dasselbe wie ohne Vorrat (Teilbauprobe des Werkzeugs, Bytes je Netz
+    /// gegen einen frischen Bau). Das Spiel rechnet ohne.
+    /// </summary>
+    public sealed class Teilbau
+    {
+        internal GrafikBibliothek? Basis;
+        internal PyObjekt? Feste;
+        internal PyObjekt? Geschaefte;
+        private GrafikBibliothek? _letzte;
+
+        public StadtSzene.Vorrat Szene { get; } = new();
+
+        /// <summary>Vorrat der Schere (nur geaenderte Stadtteile neu schneiden).</summary>
+        public Schere.Vorrat Schere { get; } = new();
+
+        /// <summary>Pruefzeilen des Spiels rechnen (Abgesenkt, Tuerwege, Parks, Wege-Stoss, Tuerplatten); aus nach dem ersten Bau.</summary>
+        public bool Pruefen { get; set; } = true;
+
+        /// <summary>Hat <paramref name="neu"/> dieselben Modelle (gleiche Namen, gleiche Daten) wie die letzte Bibliothek, gilt die letzte.</summary>
+        internal GrafikBibliothek GleicheGrafik(GrafikBibliothek neu)
+        {
+            if (_letzte is { } alt && !ReferenceEquals(alt, neu) && Gleich(alt, neu))
+            {
+                return alt;
+            }
+            _letzte = neu;
+            return neu;
+        }
+
+        private static bool Gleich(GrafikBibliothek a, GrafikBibliothek b)
+        {
+            if (!ReferenceEquals(a.Stamm, b.Stamm) || a.Modelle.Count != b.Modelle.Count || a.Bloecke.Count != b.Bloecke.Count)
+            {
+                return false;
+            }
+            foreach (var (k, v) in a.Bloecke)
+            {
+                if (!b.Bloecke.TryGetValue(k, out var w) || w != v)
+                {
+                    return false;
+                }
+            }
+            foreach (var m in a.Modelle)
+            {
+                if (b.Modell(m.Name) is not { } n)
+                {
+                    return false;
+                }
+                if (!ReferenceEquals(m, n) && !(m.Ecken.AsSpan().SequenceEqual(n.Ecken) && m.Farben.AsSpan().SequenceEqual(n.Farben)
+                    && (m.EckFarben ?? []).AsSpan().SequenceEqual(n.EckFarben ?? [])))
+                {
+                    return false;
+                }
+            }
+            return true;
+        }
     }
 
     /// <summary>A 1.58.2: Pruefzeile "Bodenflicken": Stadtteile mit Flicken, Flaeche des Lochs (Boden unter den Schichten) und

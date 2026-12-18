@@ -72,6 +72,9 @@ public sealed partial class StadtSzene
     {
         /// <summary>A 1.56.1 (GP-74 T1): Teile der Tuerplatte (<see cref="PlattenTeile"/>), relativ zum Anfang des Orts.</summary>
         public int[] Platten { get; init; } = [];
+
+        /// <summary>P12-1012: jedes Setzen eines Baums beim Bau des Orts (Eingabe und Ergebnis), siehe <c>BaumPlaner.GleichGesetzt</c>.</summary>
+        public (float X, float Z, float R, Vector2 P)[] Setzungen { get; init; } = [];
     }
 
     /// <summary>Eingaben eines Hausnetzes (siehe <see cref="HausNetz"/>).</summary>
@@ -138,24 +141,9 @@ public sealed partial class StadtSzene
 
     private static string Bits(Vector2 v) => Bits(v.X) + "," + Bits(v.Y);
 
-    /// <summary>Pruefsumme der Baum-Sperren (Linien und Abstand): Baeume in einem Haus weichen ihnen aus.</summary>
-    private static string SperrenText(List<(IReadOnlyList<Vector2> Linie, float Halb)> sperren)
-    {
-        var sb = new StringBuilder();
-        foreach (var (linie, halb) in sperren)
-        {
-            sb.Append(Bits(halb)).Append(':');
-            foreach (var p in linie)
-            {
-                sb.Append(Bits(p)).Append(';');
-            }
-            sb.Append('|');
-        }
-        return Convert.ToHexStringLower(SHA256.HashData(Encoding.UTF8.GetBytes(sb.ToString())));
-    }
-
-    /// <summary>Alle Eingaben eines Orts als Text (Inhalt des Orts, sichtbare Teile seines Modells, Fussweg, Tuer, Sperren).</summary>
-    private static string OrtSchluessel(IStadtSicht stadt, PyObjekt ort, string id, List<(int Nr, PyObjekt Teil)> sichtbar, float? modellTuer, bool sichtbarerWeg, string sperren)
+    /// <summary>Alle Eingaben eines Orts als Text (Inhalt des Orts, sichtbare Teile seines Modells, Fussweg, Tuer); die Sperren der Baeume
+    /// prueft seit P12-1012 das Nachrechnen der Setzungen (<see cref="OrtBau.Setzungen"/>).</summary>
+    private static string OrtSchluessel(IStadtSicht stadt, PyObjekt ort, string id, List<(int Nr, PyObjekt Teil)> sichtbar, float? modellTuer, bool sichtbarerWeg)
     {
         var sb = new StringBuilder();
         sb.Append(PythonJson.Standard(ort)).Append('\n');
@@ -166,7 +154,7 @@ public sealed partial class StadtSzene
         sb.Append(SpielDaten.Get(stadt.Zugaenge, id) is PyObjekt zugang ? PythonJson.Standard(zugang) : "-").Append('\n');
         sb.Append(stadt.Tuer(id) is { } zelle ? zelle.Item1.ToString(CultureInfo.InvariantCulture) + "," + zelle.Item2.ToString(CultureInfo.InvariantCulture) : "-");
         sb.Append('|').Append(BitConverter.DoubleToInt64Bits(stadt.Zelle).ToString(CultureInfo.InvariantCulture));
-        sb.Append('|').Append(modellTuer is { } v ? Bits(v) : "-").Append('|').Append(sichtbarerWeg).Append('|').Append(sperren);
+        sb.Append('|').Append(modellTuer is { } v ? Bits(v) : "-").Append('|').Append(sichtbarerWeg);
         // Welle E: die Drehung steht nicht am Ort, sondern in stadtdaten.darstellung.hausdreh
         sb.Append("|dreh").Append(Hausdrehung.VonOrt(stadt.Daten, id).ToString(CultureInfo.InvariantCulture));
         // S 0.31.0: Farbe der Tuer (die Farben von Fassade, Dach, Rahmen kommen erst nach dem Teilbau dazu)

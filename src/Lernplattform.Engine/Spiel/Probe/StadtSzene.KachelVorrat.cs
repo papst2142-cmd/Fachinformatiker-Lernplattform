@@ -24,6 +24,7 @@ public sealed partial class StadtSzene
 
         internal readonly List<object?> Objekte = [];
 
+
         public bool GleichWie(KachelAbdruck b)
         {
             if (Objekte.Count != b.Objekte.Count || !CollectionsMarshal.AsSpan(Bytes).SequenceEqual(CollectionsMarshal.AsSpan(b.Bytes)))
@@ -434,7 +435,8 @@ public sealed partial class StadtSzene
             {
                 Verteilen(l.Ort.X, l.Ort.X, l.Ort.Y, l.Ort.Y, LaterneUmkreis, au => Beruehrt(au, au.Kachel!.Value, l.Ort.X, l.Ort.X, l.Ort.Y, l.Ort.Y, LaterneUmkreis), x =>
                 {
-                    x.Zahl(l.Nr);
+                    // Weisung P12-1012 (Teilbau): ohne die Nummer, das Netz der Laterne nimmt sie nicht (Nachtlicht.Hinzu); eine neue
+                    // Laterne nummerte sonst alle spaeteren um und jede Kachel mit einer solchen wurde neu gepackt
                     x.Roh(l.Ort);
                     x.Wahr(l.Doppelt);
                     x.Roh(l.Richtung);

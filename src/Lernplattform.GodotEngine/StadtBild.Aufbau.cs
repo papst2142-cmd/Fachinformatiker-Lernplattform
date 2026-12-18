@@ -1,5 +1,6 @@
 using System.Diagnostics;
 using System.Globalization;
+using System.Runtime.InteropServices;
 using Godot;
 
 namespace Lernplattform.GodotEngine;
@@ -88,7 +89,7 @@ public partial class StadtBild
         for (var i = 0; i < d.Netze.Count; i++)
         {
             var n = d.Netze[i];
-            (meshes[i], var flaechenTeile) = Netz(n, i);
+            (meshes[i], var flaechenTeile) = NetzMitVorrat(n, i);
             dreiecke += n.Indizes.Length / 3;
             // GP-10: Boden (10) und Ampellichter (4) immer; Stadtteil-Netze (12 mit, 13 ohne Kleingruen, 1 Haus) schaltet
             // KachelnAnwenden wie das Nachladen des Spiels; Fernkaesten (11) als ein Netz der nicht geladenen Stadtteile
@@ -172,6 +173,31 @@ public partial class StadtBild
         MaterialFuerBewegtes((s, t) => Material(s, t));
         GrafikAnwenden();
         AufbauFertig();
+    }
+
+    /// <summary>
+    /// P12-1012 (Teilbau unter 400 ms): das Werkzeug baut die Stadt nach jeder Aenderung neu auf. Ein Netz mit gleichem Namen, gleicher
+    /// Art und Bit fuer Bit gleichen Ecken und Indizes (bei gleicher Merkmal-Tabelle der Shader-Teile) bekommt sein Godot-Netz vom letzten
+    /// Aufbau wieder, statt es neu anzulegen und hochzuladen. Gleiche Daten, gleiches Bild (Bauprobe gegen frisch geoeffnet, 0
+    /// Bildpunkte). Das Spiel baut einmal auf und merkt nichts.
+    /// </summary>
+    private readonly Dictionary<string, (int Art, float[] Ecken, int[] Indizes, int[] Merkmale, ArrayMesh? Mesh, int[] Teile)> _netzVorrat = [];
+
+    private protected (ArrayMesh?, int[]) NetzMitVorrat(Stadtdaten.NetzDaten n, int nr)
+    {
+        var schluessel = n.Name;
+        if (_netzVorrat.TryGetValue(schluessel, out var alt) && alt.Art == n.Art && MemoryMarshal.AsBytes(alt.Ecken.AsSpan()).SequenceEqual(MemoryMarshal.AsBytes(n.Ecken.AsSpan()))
+            && alt.Indizes.AsSpan().SequenceEqual(n.Indizes) && alt.Merkmale.AsSpan().SequenceEqual(_merkmale))
+        {
+            if (alt.Mesh is not null)
+            {
+                _flaechenTeile[nr] = alt.Teile;
+            }
+            return (alt.Mesh, alt.Teile);
+        }
+        var (mesh, teile) = Netz(n, nr);
+        _netzVorrat[schluessel] = (n.Art, n.Ecken, n.Indizes, _merkmale, mesh, teile);
+        return (mesh, teile);
     }
 
     private protected (ArrayMesh?, int[]) Netz(Stadtdaten.NetzDaten n, int nr)

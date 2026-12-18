@@ -127,6 +127,53 @@ public class TeilbauTests
     }
 
     [Fact]
+    public void Haus_Schieben_Drehen_BautNurSeinHausNeu()
+    {
+        // P12-1012 (Teilbau unter 400 ms): der Weg zur Tuer eines Hauses ist eine Baum-Sperre; bis S 0.83.0 stand die Pruefsumme
+        // aller Sperren im Schluessel jedes Orts, schieben oder drehen eines Hauses baute so alle Orte neu
+        var p = Projekt.Neu("Teilbau Haus", D, Daten.NeueAblage());
+        var vorrat = new StadtSzene.Vorrat();
+        var e = Ansicht3D.Einstellung.Standard;
+        Pruefen(p, e, vorrat);
+        var haus = AussenBearbeitung.Alle(p.AussenStand).First(x => x.Stelle.Art == AussenArt.Haus).Stelle;
+        List<string> NeueOrte(Action aendern)
+        {
+            var vorher = vorrat.Orte.ToDictionary();
+            aendern();
+            Pruefen(p, e, vorrat);
+            return [.. vorrat.Orte.Where(o => !vorher.TryGetValue(o.Key, out var alt) || !ReferenceEquals(alt, o.Value)).Select(o => o.Key)];
+        }
+        Assert.True(vorrat.Orte.Count > 5, $"Orte {vorrat.Orte.Count}");
+        Assert.Equal([haus.Ort!], NeueOrte(() => p.AussenAendern("Haus schieben", x => AussenBearbeitung.Verschieben(x, haus, 0.5, 0))));
+        Assert.Equal([haus.Ort!], NeueOrte(() => p.AussenAendern("Haus drehen", x => AussenBearbeitung.Drehen(x, haus))));
+    }
+
+    [Fact]
+    public void Gegenprobe_SetzenNichtNachgerechnet_IstAnders()
+    {
+        // P12-1012: ohne das Nachrechnen der Baum-Setzungen kaeme ein Ort aus dem Vorrat, dessen Baum heute einer neuen Sperre
+        // ausweichen muss; eine Strasse durch den Baum eines Orts verschiebt ihn
+        var p = Projekt.Neu("Teilbau Setzen", D, Daten.NeueAblage());
+        var vorrat = new StadtSzene.Vorrat();
+        var e = Ansicht3D.Einstellung.Standard;
+        Ansicht3D.Bauen(p.Stand(), D, e, vorrat);
+        var ortBaum = vorrat.Orte.Values.SelectMany(o => o.Setzungen).First().P;
+        Assert.NotNull(p.AussenAendern("Strasse durch den Baum eines Orts", x => AussenBearbeitung.Setzen(x, AussenArt.Strasse, ortBaum.X, ortBaum.Y, raster: false)));
+        StadtSzene.SetzungenNichtPruefenFuerTests = true;
+        try
+        {
+            var falsch = Ansicht3D.Bauen(p.Stand(), D, e, vorrat).Szene;
+            var voll = Ansicht3D.Bauen(p.Stand(), D, e).Szene;
+            Assert.NotEqual(StadtSzeneHash.Stadt(voll), StadtSzeneHash.Stadt(falsch));
+        }
+        finally
+        {
+            StadtSzene.SetzungenNichtPruefenFuerTests = false;
+        }
+        Pruefen(p, e, vorrat);
+    }
+
+    [Fact]
     public void Gegenprobe_FalschUebernommenerOrt_IstAnders()
     {
         var p = Projekt.Neu("Teilbau Gegenprobe", D, Daten.NeueAblage());

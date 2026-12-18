@@ -63,12 +63,34 @@ public partial class StadtBild
         {
             _sparenGefunden = n;
         }
-        return n == 0 ? s : new Shader { Code = code };
+        return n == 0 ? s : ShaderVomVorrat(code);
+    }
+
+    /// <summary>
+    /// P12-1012 (Teilbau unter 400 ms): das Werkzeug baut die Stadt nach jeder Aenderung neu auf. Jeder Aufruf in
+    /// <see cref="SparenLaden"/> (feste Reihenfolge, Nummer <see cref="_shaderNr"/>) bekommt seinen Shader vom letzten Aufbau wieder,
+    /// wenn der Code genau gleich ist; vorher war es jedes Mal ein neuer Shader, den Godot vor dem ersten Bild neu uebersetzte.
+    /// Gleicher Code, gleiches Bild; verschiedene Aufrufe bleiben verschiedene Shader wie bisher. Das Spiel baut einmal auf.
+    /// </summary>
+    private readonly Dictionary<int, (string Code, Shader Shader)> _shaderVorrat = [];
+    private int _shaderNr;
+
+    private Shader ShaderVomVorrat(string code)
+    {
+        var nr = _shaderNr++;
+        if (_shaderVorrat.TryGetValue(nr, out var alt) && string.Equals(alt.Code, code, StringComparison.Ordinal))
+        {
+            return alt.Shader;
+        }
+        var neu = new Shader { Code = code };
+        _shaderVorrat[nr] = (code, neu);
+        return neu;
     }
 
     /// <summary>Nach TeileLaden: Originale merken, Teile durch die Spar-Fassung ersetzen, dazu die Fest-Fassungen (GP-22).</summary>
     private protected void SparenLaden(bool texAn, bool schattenAn)
     {
+        _shaderNr = 0;
         for (var t = 0; t < 4; t++)
         {
             _stadtOrig[t] = _stadtTeile[t];
@@ -144,7 +166,7 @@ public partial class StadtBild
             _festGefunden = n;
             _festWerte = string.Join(", ", werte.Where(w => w.Name != "uTiefeAn").Select(w => w.Name + "=" + (w.Wert > 0.5f ? "1" : "0")));
         }
-        return n == 0 ? s : new Shader { Code = code };
+        return n == 0 ? s : ShaderVomVorrat(code);
     }
 
     private protected string FestZeile() => $"Festwerte (GP-22, gleiches Bild): {_festGefunden} von 6 Schaltern im Stadt-Shader fest ({_festWerte}; uTiefeAn je Stufe: Mittel/Hoch 1, Niedrig 0){(_durchWeg ? "; Schachbrett-discard entfernt" : "; Schachbrett-discard NICHT entfernt")}"

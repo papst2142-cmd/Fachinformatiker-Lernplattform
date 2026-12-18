@@ -656,7 +656,6 @@ public sealed partial class StadtSzene
         }
         var orte = new List<StadtOrt>();
         // Phase 13 W3 (Weisung P12-21): mit Vorrat (nur Werkzeug) kommt ein Ort mit genau gleichen Eingaben aus dem letzten Bau
-        var sperrenText = vorrat is null ? "" : SperrenText(baeume.Sperren);
         var orteNeu = new Dictionary<string, OrtBau>();
         // Welle A 0.58.0 (Weisung P12-148 Frage 1 = a): Bloecke je Ort, auf deren Wand das Spiel die Tuer setzt (nur lesend fuer das Werkzeug)
         var ortBloecke = new Dictionary<string, IReadOnlyList<(double X1, double Z1, double X2, double Z2)>>();
@@ -673,8 +672,10 @@ public sealed partial class StadtSzene
                 Hausdrehung.GradVonOrt(stadt.Daten, id));
             if (vorrat is not null && !ortFein.Aktiv)
             {
-                ortSchluessel = OrtSchluessel(stadt, ort, id, sichtbar, StadtTueren.ModellVersatz(stadt, id), sichtbareOrte.Contains(id), sperrenText);
-                if (vorrat.Orte.TryGetValue(id, out var alt) && (alt.Schluessel == ortSchluessel || (vorrat.FalschUebernehmenFuerTests && orteNeu.Count == 0)))
+                ortSchluessel = OrtSchluessel(stadt, ort, id, sichtbar, StadtTueren.ModellVersatz(stadt, id), sichtbareOrte.Contains(id));
+                // P12-1012: statt aller Sperren der Stadt im Schluessel wird das Setzen der Baeume dieses Orts nachgerechnet
+                if (vorrat.Orte.TryGetValue(id, out var alt) && ((alt.Schluessel == ortSchluessel && baeume.GleichGesetzt(alt.Setzungen))
+                    || (vorrat.FalschUebernehmenFuerTests && orteNeu.Count == 0)))
                 {
                     OrtEinsetzen(alt, teile, stuecke, hindernisse, baeume, alleFenster, umgefaerbt, tueren, haeuser, orte, signatur, plattenTeile);
                     orteNeu[id] = alt;
@@ -683,6 +684,7 @@ public sealed partial class StadtSzene
                     continue;
                 }
                 vorrat.NeuGebaut++;
+                baeume.Aufzeichnung = [];
             }
             float ox = (float)Py.F(ort["x"]), oz = (float)Py.F(ort["y"]);
             var rolle = ort["rolle"] as string ?? "";
@@ -769,7 +771,8 @@ public sealed partial class StadtSzene
             if (ortSchluessel is not null)
             {
                 orteNeu[id] = OrtFesthalten(ortSchluessel, ortTv, ortSv, ortHv, ortBv, ortFv, ortTuer, ortHaus, teile, stuecke, hindernisse, baeume,
-                    alleFenster, umgefaerbt, tueren, haeuser, orte, signatur, plattenTeile);
+                    alleFenster, umgefaerbt, tueren, haeuser, orte, signatur, plattenTeile) with { Setzungen = [.. baeume.Aufzeichnung ?? []] };
+                baeume.Aufzeichnung = null;
             }
         }
         if (vorrat is not null)

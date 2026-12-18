@@ -15,13 +15,56 @@ public sealed partial class StadtSzene
     /// Nachtrag 1 zu P7-13 (Wunsch 1): schiebt einen Baum, dessen Krone eine gesperrte Linie beruehrt, quer
     /// von ihr weg, bis er frei steht (z. B. der Baum der Wohnung, der sonst auf der Kreuzung stand).
     /// </summary>
+    /// <summary>Gegenprobe P12-1012: Orte kommen aus dem Vorrat, ohne ihr Setzen der Baeume nachzurechnen (Test muss rot werden).</summary>
+    public static bool SetzungenNichtPruefenFuerTests
+    {
+        get => SetzungenNichtPruefen.Value;
+        set => SetzungenNichtPruefen.Value = value;
+    }
+
+    private static readonly AsyncLocal<bool> SetzungenNichtPruefen = new();
+
     private sealed class BaumPlaner(List<(IReadOnlyList<Vector2> Linie, float Halb)> sperren)
     {
         public List<(IReadOnlyList<Vector2> Linie, float Halb)> Sperren { get; } = sperren;
 
         public List<(Vector2 Mitte, float R)> Gesetzt { get; } = [];
 
+        /// <summary>
+        /// P12-1012 (Teilbau unter 400 ms): waehrend ein Ort gebaut wird, haelt der Planer jedes Setzen fest (Eingabe und Ergebnis).
+        /// Ein Ort kommt nur aus dem Vorrat, wenn jedes festgehaltene Setzen mit den heutigen Sperren genau dasselbe ergibt
+        /// (<see cref="GleichGesetzt"/>); so haengt sein Schluessel nicht mehr an allen Sperren der Stadt.
+        /// </summary>
+        public List<(float X, float Z, float R, Vector2 P)>? Aufzeichnung { get; set; }
+
         public Vector2 Setzen(float x, float z, float r)
+        {
+            var p = Rechnen(x, z, r);
+            Gesetzt.Add((p, r));
+            Aufzeichnung?.Add((x, z, r, p));
+            return p;
+        }
+
+        /// <summary>Jedes festgehaltene Setzen ergibt mit den heutigen Sperren dieselbe Stelle (Bit fuer Bit).</summary>
+        public bool GleichGesetzt(IReadOnlyList<(float X, float Z, float R, Vector2 P)> setzungen)
+        {
+            if (SetzungenNichtPruefen.Value)
+            {
+                return true;
+            }
+            foreach (var (x, z, r, p) in setzungen)
+            {
+                var q = Rechnen(x, z, r);
+                if (BitConverter.SingleToInt32Bits(q.X) != BitConverter.SingleToInt32Bits(p.X)
+                    || BitConverter.SingleToInt32Bits(q.Y) != BitConverter.SingleToInt32Bits(p.Y))
+                {
+                    return false;
+                }
+            }
+            return true;
+        }
+
+        private Vector2 Rechnen(float x, float z, float r)
         {
             var p = new Vector2(x, z);
             for (var runde = 0; runde < 20; runde++)
@@ -45,7 +88,6 @@ public sealed partial class StadtSzene
                 }
                 p += weg;
             }
-            Gesetzt.Add((p, r));
             return p;
         }
 

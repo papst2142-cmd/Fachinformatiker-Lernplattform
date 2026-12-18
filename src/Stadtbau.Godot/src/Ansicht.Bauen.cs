@@ -28,6 +28,9 @@ public partial class Ansicht : IDreiBild
         g => Ansicht3D.MitGebaeuden(Katalog.Aktiv?.MitStuecken(g, stand) ?? g, stand) ?? g;
 
     private readonly AussenAblauf _ablauf = new();
+
+    /// <summary>S 0.83.0 (Weisung P12-1012): Vorrat zwischen den Rechnungen der Stadt dieses Projekts (Oeffnen und jede Aenderung).</summary>
+    private StadtRechnen.Teilbau _teilbau = new();
     private DreiAblauf _drei = null!;
     private Zeichenflaeche _zeichen = null!;
     private Task<(Stadtdaten Daten, StadtSzene Szene)>? _neubau;
@@ -36,6 +39,9 @@ public partial class Ansicht : IDreiBild
 
     /// <summary>Zeit vom letzten Schritt bis zum neu aufgebauten Bild in ms (Messung „3D nach Änderung“).</summary>
     private double _neubauMs = -1;
+
+    /// <summary>P12-1012: Uhr des letzten Neubaus bis zum ersten gezeichneten Bild danach.</summary>
+    private Stopwatch? _bildUhr;
 
     /// <summary>Anzahl Neubauten seit dem Oeffnen (Bauprobe).</summary>
     private int _neubauten;
@@ -104,7 +110,14 @@ public partial class Ansicht : IDreiBild
         _neubau = Task.Run(() =>
         {
             StadtSzene? szene = null;
-            var d = StadtRechnen.Rechnen(Quelle.Lesen, _ => { }, true, true, fest, jahreszeit, fassung, s => szene = s, alleOrte: true, grafikDazu: GrafikDazu(fassung));
+            Stadtdaten d;
+            lock (_teilbau)
+            {
+                // P12-1012: nach einer Aenderung ohne die Pruefzeilen des Spiels (die rechnet das Oeffnen)
+                _teilbau.Pruefen = BauprobeOhneTeilbau;
+                d = StadtRechnen.Rechnen(Quelle.Lesen, _ => { }, true, true, fest, jahreszeit, fassung, s => szene = s, alleOrte: true, grafikDazu: GrafikDazu(fassung),
+                    teilbau: BauprobeOhneTeilbau ? null : _teilbau);
+            }
             return (d, szene ?? throw new InvalidOperationException("keine Szene"));
         });
     }
@@ -112,6 +125,12 @@ public partial class Ansicht : IDreiBild
     /// <summary>Je Bild: ist die neue Stadt fertig, sie in diesem Bild abbauen und neu aufbauen (Kamera bleibt).</summary>
     private void NeubauPruefen()
     {
+        if (_bildUhr is { } bild)
+        {
+            _neubauMs = bild.Elapsed.TotalMilliseconds;
+            _bildUhr = null;
+            GD.Print(string.Create(CultureInfo.InvariantCulture, $"NEUBAU {_neubauten} Bild gezeichnet nach {_neubauMs:0} ms"));
+        }
         if (_neubau is not { IsCompleted: true } t)
         {
             return;
@@ -132,9 +151,10 @@ public partial class Ansicht : IDreiBild
             // die neuen Materialien brauchen Auge und Uhr der Shader (sonst setzt AugeUndZeitSetzen sie erst bei der naechsten Bewegung)
             _augeGesetzt = false;
             _neubauten++;
-            _neubauMs = _neubauUhr?.Elapsed.TotalMilliseconds ?? -1;
+            // P12-1012: die Zeit zaehlt bis das neue Bild gezeichnet ist (naechster Aufruf nach dem Zeichnen, NeubauPruefen oben)
+            _bildUhr = _neubauUhr;
             _neubauUhr = null;
-            GD.Print(string.Create(CultureInfo.InvariantCulture, $"NEUBAU {_neubauten} fertig in {_neubauMs:0} ms (Inhalt {d.LadenMs} ms, Bauen {d.BauenMs} ms, Schere {d.SchereMs} ms, Rechnen {d.GesamtMs} ms, Aufbau {aufbauUhr.Elapsed.TotalMilliseconds:0} ms)"));
+            GD.Print(string.Create(CultureInfo.InvariantCulture, $"NEUBAU {_neubauten} aufgebaut nach {_bildUhr?.Elapsed.TotalMilliseconds ?? -1:0} ms (Inhalt {d.LadenMs} ms, Bauen {d.BauenMs} ms, Schere {d.SchereMs} ms, Rechnen {d.GesamtMs} ms, Aufbau {aufbauUhr.Elapsed.TotalMilliseconds:0} ms; Teilbau: Stadtteile neu {_teilbau.Szene.KachelnNeu}, Schere neu {_teilbau.Schere.Neu} von {_teilbau.Schere.Neu + _teilbau.Schere.Uebernommen}, Bodenstuecke neu {_teilbau.Schere.BodenNeu} von {_teilbau.Schere.BodenNeu + _teilbau.Schere.BodenUebernommen})"));
             _drei.StandGeaendert();
         }
         if (_neubauNoetig)
