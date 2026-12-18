@@ -1,4 +1,4 @@
-Das neue Spiel (Darstellung „Godot (Test)“) kann jetzt alles, was das bisherige Spiel konnte. (Stand in Arbeit, wird bis zur Veröffentlichung ergänzt.)
+Das neue Spiel (Darstellung „Godot (Test)“) kann jetzt fast alles, was das bisherige Spiel konnte, und läuft ruhiger. Nur die Zugreise in andere Städte fehlt noch; sie kommt in einer späteren Version.
 
 - Die Stadt zeigt Fest und Jahreszeit des heutigen Datums: Schnee im Winter, Weihnachtsschmuck nur im Dezember, in Innenräumen immer Sommerlicht.
 - Orte, die du im Spiel freigespielt hast, stehen auch in der Stadt; ändert sich etwas, wechselt die Stadt ohne Ladebild.
@@ -7,6 +7,13 @@ Das neue Spiel (Darstellung „Godot (Test)“) kann jetzt alles, was das bisher
 - Ein Bildschirmleser liest Hinweise, Haltungen und Fenster des Spiels vor.
 - Die Option „Grafik an Wärme und Last anpassen“ gilt auch im neuen Spiel: bei Dauerlast senkt es Auflösung und Bildrate.
 - Schriftgröße und Farbwelt der Optionen gelten im Spiel; das Schild unter den Haltungs-Knöpfen bleibt auch bei großer Schrift lesbar.
+- Ton und Musik spielen auch im neuen Spiel, auch deine eigenen Lieder als MP3 oder FLAC.
+- Deine eigene Anordnung der Knöpfe aus den Optionen gilt auch im Spiel; kleine Symbole sehen aus wie in der App.
+- Durch Häuser hindurchsehen ruckelt auf Handys und Tablets mit Mali-, Adreno- oder PowerVR-Grafik nicht mehr so stark.
+- Das erste Bild nach dem Start hängt nicht mehr fast eine Sekunde, und beim ersten Losgehen ruckelt es nicht mehr, weil die Grafik vorher vorbereitet wird.
+- Die Stadt wird in Stadtteile geteilt und nur rund um deine Figur gebaut. Ab dem zweiten Start lädt sie aus einem Zwischenspeicher und steht deutlich schneller.
+- Weniger kurze Hänger beim Gehen, weil Vorbereitungen im Hintergrund mit niedrigem Vorrang laufen.
+- Direkt nach dem Start können einzelne Schritte an der Tafel etwas länger dauern, solange im Hintergrund noch vorbereitet wird.
 - Lernstand und Spielstände bleiben erhalten.
 
 ### Herunterladen
