@@ -3,7 +3,6 @@ using SoundFlow.Abstracts;
 using SoundFlow.Abstracts.Devices;
 using SoundFlow.Backends.MiniAudio;
 using SoundFlow.Enums;
-using SoundFlow.Interfaces;
 using SoundFlow.Structs;
 
 namespace Lernplattform.Spiel;
@@ -30,7 +29,7 @@ public sealed class SoundFlowAusgabe : ITonausgabe
             _geraet.MasterMixer.AddComponent(new Komponente(_engine, format, mischer));
             var engine = _engine;
             // MP3 und FLAC (eigene Lieder) liest miniaudio
-            Tondekoder.Weitere = (stream, _) => new Strom(engine.CreateDecoder(stream, out var gelesen, null), gelesen, stream);
+            Tondekoder.Weitere = (stream, _) => SoundFlowLeser.Oeffnen(engine, stream);
         }
         _geraet.Start();
     }
@@ -60,21 +59,5 @@ public sealed class SoundFlowAusgabe : ITonausgabe
         public override string Name { get; set; } = "Lernplattform";
 
         protected override void GenerateAudio(Span<float> buffer, int channels) => mischer.Fuellen(buffer, channels);
-    }
-
-    /// <summary>Strom aus einem miniaudio-Decoder (eigene Lieder als MP3 oder FLAC).</summary>
-    private sealed class Strom(ISoundDecoder decoder, AudioFormat format, Stream stream) : ITonStrom
-    {
-        public int Rate => format.SampleRate;
-
-        public int Kanaele => Math.Max(1, format.Channels);
-
-        public int Lesen(float[] puffer, int anzahl) => decoder.Decode(puffer.AsSpan(0, anzahl - (anzahl % Kanaele)));
-
-        public void Dispose()
-        {
-            decoder.Dispose();
-            stream.Dispose();
-        }
     }
 }

@@ -390,6 +390,12 @@ public partial class MainView : UserControl
     /// </summary>
     public async Task KnoepfeAnordnenAsync()
     {
+        // Luecke L4 Teil 2 (Umstieg Godot): bei „Godot (Test)“ im Godot-Teil; die App bleibt auf den Optionen
+        if (Lernplattform.Spiel.Godot.GodotStart.StattSpielseite(Programm.Zustand.Werte))
+        {
+            await GodotSpielAsync(anordnen: true);
+            return;
+        }
         await OhneGodotAsync(() => ZeigeAsync(Seiten.Spiel));
         if (!_seiten.TryGetValue(Seiten.Spiel, out var seite) || seite is not Lernplattform.Spiel.SpielSeite spiel)
         {

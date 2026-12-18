@@ -148,6 +148,7 @@ public partial class StadtBild
         }
         _sonne.Visible = v3;
         var schatten = v3 && _g.Schatten > 0;
+        _schattenAn = schatten;
         _sonne.ShadowEnabled = schatten;
         if (schatten)
         {

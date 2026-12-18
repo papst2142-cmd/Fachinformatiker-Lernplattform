@@ -61,10 +61,12 @@ public sealed class SpielAnbindung
     /// (<see cref="Festzeit.Heute"/>, <see cref="Jahreszeiten.Heute"/>; das Datum kommt im Godot-Teil aus der Uebergabe).
     /// <paramref name="sperre"/>: wie die Verwaltung die Vorgangssperre holt (Vorgabe ohne Warten wie in der App; Tests warten,
     /// weil andere Tests desselben Prozesses die Sperre kurz halten).
+    /// <paramref name="vorbereitet"/> (Weisung GU-16): eine schon gebaute Szene (<see cref="SzeneFuerNeueFigur"/>); der Kern nimmt
+    /// sie nur, wenn sie genau passt (Fest, Jahreszeit, Spieltag, Signatur, <c>StadtSpiel.Passend</c>), sonst baut er wie bisher.
     /// </summary>
     public static SpielAnbindung Oeffnen(string datenordner, string geraet, SpielGrundlage.Daten g, Func<string?>? festzeit = null,
         Func<Jahreszeit>? jahreszeit = null, string? fehlerLog = null, Func<IDisposable?>? sperre = null,
-        IReadOnlyDictionary<string, SpielPaket>? pakete = null)
+        IReadOnlyDictionary<string, SpielPaket>? pakete = null, StadtSzene? vorbereitet = null)
     {
         var schreiber = new LernstandSchreiber(new Lernstand(Path.Combine(datenordner, Lernstand.DateiName)));
         var schlange = new Spielschlange();
@@ -98,12 +100,22 @@ public sealed class SpielAnbindung
         }
         else
         {
-            spiel = new StadtSpiel(g.Stadt, ablauf, g.Grafik, g.Innenraeume, g.Geschaefte, g.Feste, festzeit, jahreszeit, fehlerLog: fehlerLog);
+            spiel = new StadtSpiel(g.Stadt, ablauf, g.Grafik, g.Innenraeume, g.Geschaefte, g.Feste, festzeit, jahreszeit, fehlerLog: fehlerLog,
+                vorbereitet: vorbereitet);
         }
         var anbindung = new SpielAnbindung(schreiber, schlange, verwaltung, spiel, grund);
         schlange.Fehler += _ => anbindung.Schreibfehler++;
         return anbindung;
     }
+
+    /// <summary>
+    /// Weisung GU-16 (Figur anlegen ohne Doppelarbeit): die Szene, die der Kern nach dem Anlegen einer neuen Figur baut
+    /// (<c>StadtSzene.Bauen</c> mit einem neuen Spielstand, Fest und Jahreszeit von jetzt). Der Godot-Teil baut sie beim Start im
+    /// Hintergrund, wenn noch keine Figur da ist (das Startbild wartet darauf, die Zeit steht in "Start bis erste Tafel"), und
+    /// gibt sie nach dem Anlegen an <see cref="Oeffnen"/>; passt sie nicht genau, baut der Kern selbst wie bisher.
+    /// </summary>
+    public static StadtSzene SzeneFuerNeueFigur(SpielGrundlage.Daten g, Func<string?>? festzeit = null, Func<Jahreszeit>? jahreszeit = null) =>
+        StadtSzene.Bauen(g.Stadt, StadtOrte.NeuerStand(g.Stadt), g.Grafik, festzeit?.Invoke(), g.Feste, jahreszeit?.Invoke() ?? Jahreszeit.Sommer);
 
     /// <summary>
     /// Ein Bild: gehaltene Gehrichtung (<paramref name="vor"/>, <paramref name="seit"/> je -1..1, wie Tasten und linker Stick der

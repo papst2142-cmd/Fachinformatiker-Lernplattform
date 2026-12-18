@@ -59,6 +59,8 @@ public partial class Haupt
         var breite = Math.Min(GetViewport().GetVisibleRect().Size.X - Px(32), Px(560));
         c.CustomMinimumSize = new Vector2(breite, 0);
         mitte.AddChild(c);
+        // wie Dialog.Zeigen der App (Phase 11 W2): der Bildschirmleser liest Titel und Text (Umstieg Godot GU-02, L5)
+        HudVorlesen(Vorlesen.Dialogtext(titel, inhalt));
         return fertig.Task;
     }
 }

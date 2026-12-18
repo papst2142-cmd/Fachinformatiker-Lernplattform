@@ -398,6 +398,9 @@ public partial class Haupt
 
     private double _endeNachMs = -2;
 
+    /// <summary>So lange wartet <c>--ende-nach</c> nach seiner Zeit hoechstens noch auf das fertige Laden bis zum Menue.</summary>
+    private const double EndeNachSpaetestensMs = 120_000;
+
     /// <summary>Tests (Start-Test, Emulator): <c>--ende-nach &lt;s&gt;</c> beendet die Runde s Sekunden nach dem Aufbau wie
     /// "Zurueck" (nicht waehrend einer Grafikweg-Messung).</summary>
     private void EndeNachPruefen(double jetzt)
@@ -407,7 +410,13 @@ public partial class Haupt
             var i = Array.IndexOf(AlleArgs(), "--ende-nach");
             _endeNachMs = i >= 0 && i + 1 < AlleArgs().Length ? jetzt + (double.Parse(AlleArgs()[i + 1], CultureInfo.InvariantCulture) * 1000) : -1;
         }
-        if (_endeNachMs > 0 && jetzt >= _endeNachMs && _messPhase < 0 && _vorwaermen < 0)
+        // Umstieg Godot (Lauf godot_spiel 90, Emulator Runde 2 rot "keine Zeile LADEFOLGE menue_gezeichnet"): die Runde endete gleich
+        // nach dem Vorwaermen, bevor der Spielstand offen und sein Menue gezeichnet war (auf dem Emulator ist der Spielstand seit der
+        // Figur-Szene im Start-Strang spaeter da als das Vorwaermen fertig ist). Jetzt endet sie erst, wenn auch das Laden bis zum
+        // Menue fertig ist (LadenFertig); hoechstens EndeNachSpaetestensMs spaeter auf jeden Fall (kein Haengen ohne Bild).
+        // GU-15 Schritt 1: auch die Pruefzeilen im Hintergrund samt Zwischenspeicher (sonst fehlte er der naechsten Runde)
+        if (_endeNachMs > 0 && jetzt >= _endeNachMs && _messPhase < 0 && _vorwaermen < 0
+            && ((_ladeFertig && _pruefzeilen is null or { IsCompleted: true }) || jetzt >= _endeNachMs + EndeNachSpaetestensMs))
         {
             _endeNachMs = -1;
             Zurueck();
@@ -439,6 +448,8 @@ public partial class Haupt
             var r = new Rueckgabe(AktuellerWeg(), _d is null ? 0 : _d.GesamtMs + _aufbauMs, e?.BilderJeS ?? 0, e?.Mitte ?? 0, e?.P95 ?? 0, grund)
             {
                 LernWeg = _lernWeg,
+                UmbauGesehen = _umbau.Gesehen,
+                Knoepfe = _anordnenErgebnis,
             };
             Austausch.Schreiben(Path.Combine(ordner, Austausch.RueckgabeDatei), r.Json());
             Austausch.Schreiben(Path.Combine(ordner, Austausch.EndeDatei), DateTimeOffset.UtcNow.ToUnixTimeMilliseconds().ToString(CultureInfo.InvariantCulture));
@@ -478,12 +489,25 @@ public partial class Haupt
             {
                 return;
             }
+            // Luecke L4 Teil 2: im Bearbeiten-Modus = „Abbrechen“ (Rueckfrage offen: nur die Rueckfrage zu)
+            if (_anordnen is not null)
+            {
+                AnordnenEingabe(new InputEventKey { Pressed = true, Keycode = Key.Escape });
+                return;
+            }
+            TonEnde();
             AustauschEnde("zurueck");
             GetTree().Quit();
         }
         else if (what == NotificationWMCloseRequest)
         {
+            TonEnde();
             AustauschEnde("fenster");
+        }
+        else if (what == NotificationApplicationPaused || what == NotificationApplicationResumed)
+        {
+            // Umstieg Godot (L3): Handy im Hintergrund = Ton aus, zurueck an derselben Stelle weiter (wie OnPause/OnResume der App)
+            TonHintergrund(what == NotificationApplicationPaused);
         }
         else if (what == NotificationApplicationFocusOut)
         {

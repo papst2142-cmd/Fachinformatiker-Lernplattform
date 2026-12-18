@@ -122,6 +122,13 @@ public partial class Haupt : StadtBild
 
     private Task<Stadtdaten>? _rechnen;
 
+    /// <summary>GU-15 Schritt 1: Pruefzeilen und Schreiben des Zwischenspeichers nach dem Rechnen (null = aus dem Speicher gelesen).</summary>
+    private Task? _pruefzeilen;
+
+    /// <summary>GU-23: Pruefzeilen rechnen gerade (Hintergrund) und wie oft sie mit --pruefzeilen-dauernd fertig wurden.</summary>
+    private volatile bool _pruefzeilenAktiv;
+    private int _pruefzeilenLaeufe;
+
     /// <summary>Phase 1 (Frage 2a): die Stadt im Hintergrund mit unserer Engine rechnen; das Bild bleibt waehrenddessen
     /// bedienbar (kein schwarzer Bildschirm). Fertig baut <see cref="Aufbauen"/> die Szene im naechsten Bild.</summary>
     private void Laden()
@@ -133,11 +140,19 @@ public partial class Haupt : StadtBild
         var stellen = !args.Contains("--schere-ohne-stellen");
         // Phase 2 (GP-59 Antwort 3a): aus der App gestartet die fertige Stadt im Austausch-Ordner des Datenordners zwischenspeichern
         // und beim naechsten Start nur lesen (StadtSpeicher; Gegenprobe --ohne-speicher rechnet immer neu)
-        var speicher = AustauschOrdner() is { } ordner && !args.Contains("--ohne-speicher") ? ordner : null;
-        // P2-A: Fest und Jahreszeit stehen im Schluessel (heute fest wie die Probe; ein anderer Wert rechnet die Stadt neu)
-        // A 1.58.3: die Rueckschritt-Bilderprobe waehlt beide (--fest, --jahreszeit), sonst bleibt es Weihnachten im Winter
-        var fest = BilderprobeFest();
-        var jahreszeit = BilderprobeJahreszeit();
+        // L12 / GU-24: die Testkarte mit eigenem Schluessel (Pruefsumme der Datei), damit ihr zweiter Start wie bei Stadt 1 nur liest
+        // GU-24: die Testkarten-Probe gibt ihren Ordner mit --stadt-speicher (ohne den Ablauf der App)
+        var sp = Array.IndexOf(args, "--stadt-speicher");
+        var speicher = (AustauschOrdner() ?? (sp >= 0 && sp + 1 < args.Length ? args[sp + 1] : null)) is { } ordner && !args.Contains("--ohne-speicher") ? ordner : null;
+        // P2-A: Fest und Jahreszeit stehen im Schluessel (ein anderer Wert rechnet die Stadt neu)
+        // A 1.58.3: die Rueckschritt-Bilderprobe waehlt beide (--fest, --jahreszeit). Umstieg Godot (GU-02, L1, Sammelliste 595):
+        // das Spiel nimmt beide vom Datum wie die App (vorher immer Weihnachten im Winter), der Messlauf bleibt Weihnachten im Winter;
+        // die Shader bekommen die Jahreszeit (vorher fest #define JZ 3, Schnee auch im Sommer)
+        var (fest, jahreszeit) = StadtJahreszeit.Fuer(BilderprobeAn ? StadtJahreszeit.Anlass.Bilderprobe
+            : Arg("--messlauf") ? StadtJahreszeit.Anlass.Messlauf : StadtJahreszeit.Anlass.Spiel,
+            BilderprobeFest(), BilderprobeJahreszeit(), Festzeit.Heute, Jahreszeiten.Heute);
+        _shaderJahreszeit = StadtJahreszeit.ShaderNummer(jahreszeit, innen: false);
+        GD.Print($"Stadt: Fest {fest ?? "kein"}, Jahreszeit {jahreszeit} (Shader JZ {_shaderJahreszeit})");
         // S 0.82.0 (Weisung P12-964 G2): im Bildvergleich mit dem Werkzeug (--nur-stadt) alle Orte wie das Werkzeug; der Schluessel
         // bleibt ohne den Schalter unveraendert (alter Zwischenspeicher gilt weiter)
         var alleOrte = BilderprobeNurStadt;
@@ -146,11 +161,29 @@ public partial class Haupt : StadtBild
         var schluessel = alleOrte
             ? StadtSpeicher.Schluessel(StadtRechnen.Rechner, "schere=" + schere, "stellen=" + stellen, "fest=" + fest, "jahreszeit=" + jahreszeit, "alleorte=True")
             : StadtSpeicher.Schluessel(StadtRechnen.Rechner, "schere=" + schere, "stellen=" + stellen, "fest=" + fest, "jahreszeit=" + jahreszeit);
+        // Umstieg Godot (GU-02, L2): Eingaben fuer die Stadt mit den Orten des Spielstands (Haupt.Orte.cs); beim Start gleich die
+        // zuletzt gezeigte Stadt mit Orten, wenn sie zum Grund-Schluessel passt (sonst wie bisher die Stadt des neuen Stands)
+        if (TestkarteDatei() is { } tkDatei)
+        {
+            schluessel = StadtSpeicher.Schluessel(StadtRechnen.Rechner, "schere=" + schere, "stellen=" + stellen, "fest=" + fest, "jahreszeit=" + jahreszeit,
+                "testkarte=" + Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(File.ReadAllBytes(tkDatei))));
+        }
+        string[] teile = ["schere=" + schere, "stellen=" + stellen, "fest=" + fest, "jahreszeit=" + jahreszeit];
+        _stadtEingaben = (teile, schluessel, speicher, schere, stellen, fest, jahreszeit);
+        var zuletzt = speicher is not null && !alleOrte && !OrteAus && TestkarteDatei() is null ? StadtSpeicher.ZuletztLesen(speicher, schluessel) : null;
+        string[] behalten = zuletzt is { } zb ? [zb.Schluessel] : [];
         _rechnen = Task.Run(() =>
         {
             var uhr = Stopwatch.StartNew();
-            if (speicher is not null && StadtSpeicher.Lesen(speicher, schluessel) is { } fertig)
+            // GU-15 Schritt 2: die Teilbau-Probe (--stadtteile-pruefen, Start-Test Runde 1) rechnet immer
+            // GU-15 Schritt 5: die Stadt des Spiels liegt je Stadtteil im Speicher (Grundlage + nahe Stadtteile jetzt, Rest im Hintergrund)
+            Stadtdaten? jeTeil = null;
+            if (speicher is not null && !Arg("--stadtteile-pruefen") && (OrteZuletzt(speicher, zuletzt) ?? (jeTeil = StadtSpeicher.GrundlageLesen(speicher, schluessel)) ?? StadtSpeicher.Lesen(speicher, schluessel)) is { } fertig)
             {
+                if (jeTeil is not null && ReferenceEquals(jeTeil, fertig))
+                {
+                    NachladenAusSpeicher(fertig, speicher, schluessel);
+                }
                 _ausSpeicherMs = uhr.Elapsed.TotalMilliseconds;
                 GD.Print(string.Create(CultureInfo.InvariantCulture, $"Stadt aus dem Zwischenspeicher: {fertig.Titel}; gelesen in {_ausSpeicherMs:0} ms (erstes Rechnen {fertig.GesamtMs} ms), Schluessel {schluessel}"));
                 if (fertig.Abgesenkt.Length > 0)
@@ -188,23 +221,14 @@ public partial class Haupt : StadtBild
                 fertig.GesamtMs = (long)Math.Ceiling(_ausSpeicherMs);
                 return fertig;
             }
-            var neu = StadtRechnen.Rechnen(Quelle.Lesen, GD.Print, schere, stellen, fest, jahreszeit, alleOrte: alleOrte);
-            if (speicher is not null)
-            {
-                // im Hintergrund schreiben (die Stadt wird danach nur noch gelesen); ein Fehler kostet nur den schnellen Start
-                _ = Task.Run(() =>
-                {
-                    try
-                    {
-                        StadtSpeicher.Schreiben(speicher, schluessel, neu);
-                        GD.Print("Stadt im Zwischenspeicher abgelegt: " + StadtSpeicher.Datei(speicher, schluessel));
-                    }
-                    catch (Exception f) when (f is IOException or UnauthorizedAccessException)
-                    {
-                        GD.PrintErr("STADT_SPEICHER_FEHLER " + f.Message);
-                    }
-                });
-            }
+            // Umstieg Godot (L12): mit --testkarte die Stadt aus dieser Datei (Nachlade-Probe, Haupt.Testkarte.cs); im Hintergrund
+            // gelesen, damit ein Lesefehler wie jeder Rechenfehler als STADT_FEHLER endet
+            var testkarte = TestkarteFassung();
+            // GU-15 Schritt 3/4 (Nachladen): die Grundlage und die Stadtteile um den Start rechnen, der Rest im Hintergrund nach
+            // dem Ladeplan (Haupt.Nachladen.cs); Pruefzeilen und Zwischenspeicher danach. Mit --stadtteile-pruefen (Probe) oder
+            // --ohne-nachladen alles vorab wie bis GU-15 Schritt 2
+            var (neu, arbeit) = StadtRechnen.Vorbereiten(Quelle.Lesen, GD.Print, schere, stellen, fest, jahreszeit, fassung: testkarte, alleOrte: alleOrte);
+            NachladenBeginnen(neu, arbeit, speicher, schluessel, behalten, alles: Arg("--stadtteile-pruefen") || Arg("--ohne-nachladen"));
             return neu;
         });
     }
@@ -229,17 +253,17 @@ public partial class Haupt : StadtBild
             GD.PrintErr("STADT_FEHLER " + f);
             Fehler.Melden("Stadt rechnen: " + f);
             _rechnen = null;
+            // L12: mit --testkarte gleich mit Bericht beenden (Lauf 82 hing sonst bis zum Zeitlimit)
+            TestkarteAbbruch("Stadt rechnen: " + f?.GetType().Name + " " + f?.Message);
             return true;
         }
         _rechnen = null;
         StartAbschnitt("Stadt gerechnet");
-        // Beleg "bytegleich" (Tests/CI): Pruefsummen je Netz wie stadt1_pruefsummen.txt des Auslesers der Probe
-        var pi = Array.IndexOf(AlleArgs(), "--pruefsummen");
-        if (pi >= 0 && pi + 1 < AlleArgs().Length)
-        {
-            File.WriteAllText(AlleArgs()[pi + 1], StadtRechnen.Pruefsummen(r.Result));
-            GD.Print("PRUEFSUMMEN geschrieben " + AlleArgs()[pi + 1]);
-        }
+        // Beleg "bytegleich" (Tests/CI): Pruefsummen je Netz wie stadt1_pruefsummen.txt des Auslesers der Probe; GU-15 Schritt 4:
+        // erst wenn alle Stadtteile da sind (PruefsummenSchreiben, Haupt.Nachladen.cs)
+        _teilDa = _nachArbeit is { } na && !na.AlleDa ? Enumerable.Range(0, na.Anzahl).Select(na.Da).ToArray() : null;
+        _nachladen = !Arg("--ohne-nachladen");
+        PruefsummenSchreiben(r.Result);
         Aufbauen(r.Result);
         StartAbschnitt("aufgebaut");
         SpieltestStarten();
@@ -254,15 +278,38 @@ public partial class Haupt : StadtBild
     private protected override void NachDenSaetzen()
     {
         // A 1.62.0 (Weisung P12-861 E2): die Spielfigur als 3D-Modell statt der Kapsel (GP-37), Haupt.Spielfigur.cs
+        // Umstieg Godot (GU-02, L2): beim Tausch der Stadt bleibt die Figur (gleiche Stelle im Baum: nach den neuen Saetzen)
+        if (TauschLaeuft && _figur is not null && IsInstanceValid(_figur))
+        {
+            MoveChild(_figur, GetChildCount() - 1);
+            return;
+        }
         _figur = new Node3D { Name = "Figur" };
         AddChild(_figur);
     }
 
     private protected override void MaterialFuerBewegtes(Func<Shader, int, ShaderMaterial> material) => BewegtMaterialMerken(material);
 
-    private protected override void AufbauFertig() => VorwaermenStarten();
+    /// <remarks>Umstieg Godot (GU-02, L2): nach einem Tausch der Stadt kein Vorwaermen (gleiche Programme, die Figur ist schon unterwegs).</remarks>
+    private protected override void AufbauFertig()
+    {
+        if (!TauschLaeuft)
+        {
+            VorwaermenStarten();
+        }
+    }
 
     public override void _Process(double delta)
+    {
+        // Umstieg Godot (GU-16 Punkt 1): Zerlegung der Bildzeit im Start-Test (nur Messung, Haupt.StartMessung.cs)
+        ZeitbuchBildAnfang();
+        using (Zeitbuch.Abschnitt("Logik"))
+        {
+            ProzessInnen(delta);
+        }
+    }
+
+    private void ProzessInnen(double delta)
     {
         // A 1.58.1 (P12-814 Punkt 1 (1)): Beginn der Spiel-Logik dieses Bilds (Spalte "Logik" im Godot-Bericht)
         _logikAb = Stopwatch.GetTimestamp();
@@ -280,7 +327,10 @@ public partial class Haupt : StadtBild
             LadeBildMelden();
         }
         UebernahmeSchritt();
-        TafelSchritt();
+        using (Zeitbuch.Abschnitt("Logik/TafelSchritt"))
+        {
+            TafelSchritt();
+        }
         if (NochAmRechnen())
         {
             return;
@@ -297,14 +347,32 @@ public partial class Haupt : StadtBild
         delta = BilderprobeTakt(delta);
         _zeit += delta;
         SpieltestSchritt(delta);
+        // Umstieg Godot (L12): Gang ueber die Testkarte (nur mit --testkarte)
+        TestkarteSchritt(delta);
         // A 1.58.4 (P12-863 Punkt 2): bis alles geladen ist (Stadt, Spielstand, erstes Bild des Menues) geht keine Eingabe ins Spiel
         if (LadenFertig())
         {
             Bewegen((float)delta);
         }
-        SpielHakenTakt(delta);
-        KameraSetzen((float)delta);
-        VorwaermSchritt();
+        using (Zeitbuch.Abschnitt("Logik/Haken"))
+        {
+            SpielHakenTakt(delta);
+        }
+        using (Zeitbuch.Abschnitt("Logik/Kamera"))
+        {
+            KameraSetzen((float)delta);
+        }
+        using (Zeitbuch.Abschnitt("Logik/Vorwaermen"))
+        {
+            VorwaermSchritt();
+            // GU-25 F2: zweite Fassung der Programme fuer 75 % (Haupt.Nachwaermen.cs)
+            NachwaermSchritt();
+        }
+        // Umstieg Godot (GU-02, L2): freigespielte Orte des Spielstands (Haupt.Orte.cs)
+        using (Zeitbuch.Abschnitt("Logik/Orte"))
+        {
+            OrteTakt();
+        }
         // Wunsch P2-D (GP-49/GP-56): drinnen steht _ort in Raumkoordinaten und die Stadt ist nicht sichtbar, also keine Stadtteile nachladen
         // S 0.82.0 (Weisung P12-964 G2): im Bildvergleich mit dem Werkzeug (nur --nur-stadt) Stadtteile um das Ziel der Kamera
         // wie das Werkzeug (die Kamera des Werkzeugs ist frei, im Spiel folgt sie der Figur); ohne den Schalter unveraendert
@@ -314,9 +382,26 @@ public partial class Haupt : StadtBild
         }
         if (_kern?.Spiel?.ImInnenraum != true)
         {
-            KachelnAnwenden(false);
+            using (Zeitbuch.Abschnitt("Logik/Kacheln"))
+            {
+                using (Zeitbuch.Abschnitt("Logik/Kacheln/Einsetzen"))
+                {
+                    NachladenSchritt();
+                }
+                using (Zeitbuch.Abschnitt("Logik/Kacheln/Bauen"))
+                {
+                    KachelnNachladen();
+                }
+                using (Zeitbuch.Abschnitt("Logik/Kacheln/Anwenden"))
+                {
+                    KachelnAnwenden(false);
+                }
+            }
         }
-        InstanzenAuswaehlen();
+        using (Zeitbuch.Abschnitt("Logik/Instanzen"))
+        {
+            InstanzenAuswaehlen();
+        }
         // S 0.82.0 (P12-959): Bildvergleich mit dem Werkzeug, nach allem Bewegten dieses Bilds (nur mit --nur-stadt)
         if (BilderprobeNurStadt)
         {
@@ -379,6 +464,7 @@ public partial class Haupt : StadtBild
         BildLogSchritt(jetzt, abstand, Stopwatch.GetElapsedTime(_logikAb).TotalMilliseconds, cpu, gpu);
         FotoSchritt();
         GrafikwegSchritt(jetzt, abstand, gpu, cpu, dreiecke, aufrufe);
+        AnpassungTakt(jetzt, abstand, gpu); // Umstieg Godot GU-02 L5
         if (_messlauf)
         {
             MesslaufSchritt(jetzt);
@@ -400,6 +486,8 @@ public partial class Haupt : StadtBild
 
     private void Bewegen(float dt)
     {
+        // GU-16: Abschnitt der Zerlegung (nur im Start-Test gemessen)
+        using var zeitbuch = Zeitbuch.Abschnitt("Logik/Bewegen");
         if (_d is null || _messlauf)
         {
             return;

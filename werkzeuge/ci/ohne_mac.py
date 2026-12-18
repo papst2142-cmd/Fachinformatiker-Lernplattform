@@ -14,6 +14,8 @@ alle Workflows, Lizenzliste, Unit-Tests zu Mac, Haenger, Update, Paketen, Releas
   werkzeuge/lizenzen/**, werkzeuge/ci/**, .github/**, Directory.*, global.json, nuget.config,
   werkzeuge/texturen/** und inhalte_csharp/texturen/** (Welle G5a: Texturen werden beim Bau in die Pakete gepackt),
   tests/Lernplattform.Tests/** mit Mac, Haenger, Update, Paket, Release, Vollbild oder Ton im Dateinamen.
+  Weisung GU-04 (ab A 1.66.0 laeuft godot_spiel nur im vollen Lauf): src/Lernplattform.Godot/**,
+  src/Lernplattform.GodotEngine/**, werkzeuge/godot/** (Godot-Spiel mit Mac-Export und Mac-Runden).
 Jede solche Datei macht die Stufe sofort rot mit der Zeile "Mac-Teile noetig: <Datei>".
 
 Aufruf:
@@ -44,6 +46,9 @@ MAC_NOETIG = (
     re.compile(r"^global\.json$"),
     re.compile(r"^nuget\.config$", re.I),
     re.compile(r"^tests/Lernplattform\.Tests/(.*/)?[^/]*(Mac|Haenger|Update|Paket|Release|Vollbild|Ton)[^/]*$"),
+    # Weisung GU-04: die Jobs godot_spiel laufen nur im vollen Lauf (mit Mac-Export und Mac-Runden)
+    re.compile(r"^src/Lernplattform\.Godot(Engine)?/"),
+    re.compile(r"^werkzeuge/godot/"),
 )
 
 
@@ -123,6 +128,10 @@ FAELLE = [
     ("Gegenprobe Test Update", ["tests/Lernplattform.Tests/UpdateStoerungTests.cs"], True),
     ("Gegenprobe Test Release", ["tests/Lernplattform.Tests/ReleaseTests.cs"], True),
     ("Gegenprobe Test Ton", ["tests/Lernplattform.Tests/SpielTonTests.cs"], True),
+    ("Gegenprobe Godot-Spiel (GU-04)", ["src/Lernplattform.Godot/src/Haupt.cs"], True),
+    ("Gegenprobe Godot-Engine (GU-04)", ["src/Lernplattform.GodotEngine/Stadt/StadtFlaeche.cs"], True),
+    ("Gegenprobe Godot-Werkzeuge (GU-04)", ["werkzeuge/godot/export.sh"], True),
+    ("Werkzeug in Godot bleibt ohne Mac", ["src/Stadtbau.Godot/src/Ansicht.cs"], False),
     ("Gegenprobe Test Vollbild", ["tests/Lernplattform.Tests/VollbildBildschirmTests.cs"], True),
     ("Gegenprobe gemischt", ["inhalte/quizfragen.json", "src/Lernplattform.App/Views/Dialog.cs"], True),
 ]

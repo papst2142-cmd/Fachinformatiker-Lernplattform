@@ -15,7 +15,7 @@ public class SpielUmbauKartonTests
     private static PyObjekt Inhalt => SpielInhaltTests.Inhalt;
 
     /// <summary>Inhalte mit einem Regal mitten auf dem Platz der Startmatratze (wie eine im Werkzeug gezogene Wand).</summary>
-    private static PyObjekt Umgebaut()
+    internal static PyObjekt Umgebaut()
     {
         var inhalt = (PyObjekt)Py.Kopie(Inhalt)!;
         var bleibe = Wohnung.Bleibe("apartment", inhalt)!;

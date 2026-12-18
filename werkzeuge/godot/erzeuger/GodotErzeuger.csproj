@@ -1,6 +1,6 @@
 <Project Sdk="Microsoft.NET.Sdk">
-  <!-- Phase 1 (GP-31 B): erzeugt Shader und Texturen fuer src/Lernplattform.Godot aus dem Spiel der App. Nur Bauwerkzeug,
-       wird nicht ausgeliefert (SkiaSharp nur hier, die App hat es ohnehin ueber Avalonia). -->
+  <!-- Phase 1 (GP-31 B): erzeugt Shader und Texturen fuer src/Lernplattform.Godot aus der Engine. Nur Bauwerkzeug,
+       wird nicht ausgeliefert (SkiaSharp nur hier). Umstieg Godot (GU-02): Engine statt Lernplattform.App. -->
   <PropertyGroup>
     <OutputType>Exe</OutputType>
     <TargetFramework>net10.0</TargetFramework>
@@ -9,8 +9,8 @@
     <ManagePackageVersionsCentrally>false</ManagePackageVersionsCentrally>
   </PropertyGroup>
   <ItemGroup>
-    <!-- nur fuer die Shader-Quelle des Spiels (StadtFlaeche.Quellen, intern, per Reflexion) -->
-    <ProjectReference Include="..\..\..\src\Lernplattform.App\Lernplattform.App.csproj" />
+    <!-- Shader-Quellen (StadtShaderQuellen), Texturen, ShaderTeile -->
+    <ProjectReference Include="..\..\..\src\Lernplattform.Engine\Lernplattform.Engine.csproj" />
     <PackageReference Include="SkiaSharp" Version="3.119.4" />
     <PackageReference Include="SkiaSharp.NativeAssets.Linux.NoDependencies" Version="3.119.4" />
   </ItemGroup>

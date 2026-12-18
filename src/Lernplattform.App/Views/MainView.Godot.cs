@@ -10,7 +10,7 @@ namespace Lernplattform.Views;
 /// "Godot (Test)" gewaehlt und der Godot-Teil auf diesem System vorhanden (<see cref="GodotStart.Verfuegbar"/>), startet
 /// jeder Weg ins Spiel (Leiste, Dashboard, Handy-Uebersicht) eine Runde des Godot-Teils statt der bisherigen Spielseite;
 /// die App bleibt auf der Seite, von der aus das Spiel gestartet wurde. Ohne Wahl (Vorgabe "bisher") aendert sich nichts.
-/// "Knöpfe anordnen" (Optionen) bleibt in der bisherigen Darstellung: der Godot-Teil hat in Phase 1 keine Knopf-Anordnung.
+/// "Knöpfe anordnen" (Optionen) oeffnet seit Luecke L4 Teil 2 (Umstieg Godot) bei "Godot (Test)" den Bearbeiten-Modus im Godot-Teil.
 /// </summary>
 public partial class MainView
 {
@@ -29,7 +29,7 @@ public partial class MainView
     /// Druck, waehrend der Godot-Teil laeuft, startet nichts neu. Scheitert der Start (Datei fehlt, System verweigert), oeffnet
     /// die App die bisherige Spielseite, damit der Spiel-Knopf nie tot ist; der Grund steht im Fehlerprotokoll.
     /// </summary>
-    private async Task GodotSpielAsync()
+    private async Task GodotSpielAsync(bool anordnen = false)
     {
         if (Interlocked.Exchange(ref _godotLaeuft, 1) == 1)
         {
@@ -40,10 +40,20 @@ public partial class MainView
         {
             var version = typeof(MainView).Assembly.GetName().Version?.ToString(3) ?? "";
             var uebergabe = GodotStart.UebergabeFuer(Programm.Zustand.Werte, OperatingSystem.IsAndroid(), version).MitRingFarben();
-            uebergabe = MitFenster(uebergabe).MitSpielPaketen();
+            uebergabe = MitFenster(uebergabe).MitSpielPaketen() with { Anordnen = anordnen };
             SpeicherFreigeben();
             var rueckgabe = await GodotStart.RundeImHintergrund(Core.Daten.Ablage.Datenordner(), uebergabe);
             NachDerRunde(Lernplattform.Spiel.SpielStart.Aktiv);
+            // Umstieg Godot (GU-02, L9): den Umbau-Hinweis, den das Spiel gezeigt hat, merkt die App wie bisher (nur ueber Einstellungen.Aendern)
+            if (rueckgabe?.UmbauGesehen is { } umbau)
+            {
+                Programm.Zustand.Aendere(w => Core.Spiel.Wohnung.UmbauGesehen(w, umbau));
+            }
+            // Luecke L4 Teil 2: Ergebnis von „Knöpfe anordnen“ wie die alte Spielseite nur ueber Einstellungen.Aendern merken
+            if (rueckgabe?.Knoepfe is { } knoepfe)
+            {
+                await KnoepfeMerkenAsync(knoepfe);
+            }
             // Phase 2 (Wunsch P2-C, Meldung GP-50): Weg aus der Tafel des Godot-Teils in den Lernteil, wie SpielWege der App
             if (rueckgabe?.LernWeg is { } weg)
             {
@@ -62,6 +72,29 @@ public partial class MainView
         if (fehler)
         {
             await OhneGodotAsync(() => ZeigeAsync(Seiten.Spiel));
+        }
+    }
+
+    /// <summary>
+    /// Luecke L4 Teil 2: das Ergebnis des Bearbeiten-Modus im Godot-Teil speichern (<see cref="AnordnenSitzung.Anwenden"/>) und
+    /// sofort gelten lassen. Ein ungueltiger Eintrag steht im Fehlerprotokoll; scheitert das Speichern, sagt es ein Fenster
+    /// (nichts geht still verloren, wie die alte Spielseite, die dann offen blieb).
+    /// </summary>
+    private static async Task KnoepfeMerkenAsync(System.Text.Json.Nodes.JsonObject knoepfe)
+    {
+        var gueltig = true;
+        var ok = Programm.Zustand.Aendere(w => gueltig = AnordnenSitzung.Anwenden(w, knoepfe));
+        if (!gueltig)
+        {
+            Core.Diagnose.Fehlerprotokoll.Schreiben(new InvalidDataException("Knoepfe anordnen: ungueltiger Eintrag in der Rueckgabe " + knoepfe.ToJsonString()));
+        }
+        if (ok)
+        {
+            Core.Spiel.KnopfAnordnung.Uebernehmen(Programm.Zustand.Werte);
+        }
+        else
+        {
+            await Dialog.Zeigen(Core.Texte.SpielProbeTexte.KnoepfeAnordnen, Core.Texte.ProjektTexte.SpeichernFehlgeschlagen, Dialog.Ok);
         }
     }
 

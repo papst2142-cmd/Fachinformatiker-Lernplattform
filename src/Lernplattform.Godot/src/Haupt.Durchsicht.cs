@@ -148,10 +148,33 @@ public partial class Haupt
             {
                 d.Shader = soll;
             }
+            // A 1.66.0 (GU-09, selbst gefunden): GrafikAnwenden setzt allen Materialien den Rang 0 (auch dieser Variante); hier wieder vorn
+            if (d.RenderPriority != DurchRaster.Rang)
+            {
+                d.RenderPriority = DurchRaster.Rang;
+            }
         }
     }
 
     private readonly Dictionary<Shader, Shader> _durchShader = [];
+    private bool? _durchVorpass;
+
+    /// <summary>GU-12 Punkt 2: Vorpass-Zeile fuer dieses Geraet (<see cref="DurchRaster.VorpassNoetig"/>, Godots eigene Liste), einmal je Lauf.</summary>
+    private bool VorpassFuerDurchsicht()
+    {
+        if (_durchVorpass is { } schon)
+        {
+            return schon;
+        }
+        var treiber = RenderingServer.GetCurrentRenderingDriverName();
+        var adapter = RenderingServer.GetVideoAdapterName();
+        var an = (bool)ProjectSettings.GetSetting("rendering/driver/depth_prepass/enable", true);
+        var liste = (string)ProjectSettings.GetSetting("rendering/driver/depth_prepass/disable_for_vendors", "");
+        var noetig = Arg("--durch-mit-vorpass") || (!Arg("--durch-ohne-vorpass") && DurchRaster.VorpassNoetig(treiber, adapter, an, liste));
+        GD.Print("DURCHSICHT Vorpass " + (noetig ? "an" : "aus") + " (Treiber " + treiber + ", Chip " + adapter + ", Liste " + liste + ")");
+        _durchVorpass = noetig;
+        return noetig;
+    }
 
     /// <summary>Programm <paramref name="s"/> mit Raster (<see cref="DurchRaster"/>): uDurch fest 1 (oder als Uniform = 1), Block am Anfang von fragment().</summary>
     private Shader DurchVariante(Shader s)
@@ -162,6 +185,12 @@ public partial class Haupt
         }
         // A 1.58.3 (Sammelliste 579, P12-844): Raster 4x4 statt Schachbrett 1x1 (DurchRaster)
         var code = DurchRaster.Einsetzen(s.Code.Replace("const float uDurch = 0.0;", "const float uDurch = 1.0;", StringComparison.Ordinal));
+        // A 1.66.0 (Weisung GU-09): Tiefen-Vorpass in Bildern mit Durchsicht (DurchRaster.Vorpass); seit GU-12 Punkt 2 nur dort, wo Godot
+        // den Vorpass abschaltet (Mali, Adreno, PowerVR, Apple). Gegenproben --durch-ohne-vorpass (nie) und --durch-mit-vorpass (immer)
+        if (VorpassFuerDurchsicht())
+        {
+            code = DurchRaster.MitVorpass(code);
+        }
         d = new Shader { Code = code };
         _durchShader[s] = d;
         return d;

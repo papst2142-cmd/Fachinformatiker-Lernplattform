@@ -59,20 +59,45 @@ public partial class Haupt
         if (_kern?.Spiel is { } spiel && spiel.ImInnenraum != _warDrinnen)
         {
             _warDrinnen = spiel.ImInnenraum;
-            SzeneGewechselt(_warDrinnen);
-            KameraSzeneGewechselt(_warDrinnen);
+            using (Zeitbuch.Abschnitt("Logik/Haken/Szene gewechselt"))
+            {
+                SzeneGewechselt(_warDrinnen);
+                KameraSzeneGewechselt(_warDrinnen);
+            }
         }
-        SpielBildTakt(dt);
+        using (Zeitbuch.Abschnitt("Logik/Haken/Bildtakt"))
+        {
+            SpielBildTakt(dt);
+        }
         BilderprobeSchritt();
-        InnenraumTakt(dt);
+        using (Zeitbuch.Abschnitt("Logik/Haken/Innenraum"))
+        {
+            InnenraumTakt(dt);
+        }
         // Phase 3 T0: Zug, Schranken, Verkehr, Mitfahrt in festen Schritten, dann zeichnen die Teile (Haupt.Bewegt.cs)
-        BewegtSchritt(dt);
-        BusVorabTakt();
+        using (Zeitbuch.Abschnitt("Logik/Haken/Bewegt"))
+        {
+            BewegtSchritt(dt);
+        }
+        using (Zeitbuch.Abschnitt("Logik/Haken/Bus"))
+        {
+            BusVorabTakt();
+        }
+        // Umstieg Godot (GU-02, Luecke L3): Ton und Musik nach dem Gehen (Haupt.Ton.cs)
+        using (Zeitbuch.Abschnitt("Logik/Haken/Ton"))
+        {
+            TonTakt();
+        }
     }
 
     /// <summary>Alle Eingabe-Haken (aus Haupt.cs); true = verbraucht.</summary>
     private bool SpielHakenEingabe(InputEvent e)
     {
+        // Luecke L4 Teil 2: im Bearbeiten-Modus „Knöpfe anordnen“ geht keine Eingabe ins Spiel (Escape = Abbrechen)
+        if (AnordnenEingabe(e))
+        {
+            return true;
+        }
         var verbraucht = false;
         EingabeVorherTafel(e, ref verbraucht);
         if (!verbraucht)
@@ -89,6 +114,9 @@ public partial class Haupt
     /// <summary>Den Spielstand neu oeffnen (nach Figur-Anlage, Platzwahl, Fachrichtungswechsel): schreibt alles, oeffnet neu.</summary>
     private void SpielKernNeuOeffnen()
     {
+        // GU-16: hatte der alte Kern kein Spiel (ohne Figur, Platzwahl), hat niemand die Inhalte benutzt: der neue nimmt dieselben
+        // (vorher las er alle Dateien ein zweites Mal); mit Spiel wie bisher neu gelesen
+        _datenUnbenutzt = _kern is { Spiel: null } ? _spielDaten : null;
         SpielKernBeenden();
         _kern = null;
         _kernGemeldet = false;
@@ -96,6 +124,18 @@ public partial class Haupt
     }
 
     private bool _kernGemeldet;
+
+    /// <summary>GU-16: Inhalte, die ein Kern ohne Spiel geladen hat (nur fuer das naechste Oeffnen).</summary>
+    private SpielGrundlage.Daten? _datenUnbenutzt;
+
+    /// <summary>GU-16: beim Start ohne Figur im Hintergrund gebaute Szene fuer die neue Figur (<see cref="SpielAnbindung.SzeneFuerNeueFigur"/>).</summary>
+    private StadtSzene? _szeneNeueFigur;
+
+    /// <summary>GU-16: im Strang des Oeffnens gerechneter Verkehr und Zug fuer genau diese Szene (nimmt BewegtSchritt einmal).</summary>
+    private (StadtSzene Szene, Verkehr Verkehr, ZugAnsicht Zug)? _bewegtVorab;
+
+    /// <summary>GU-16: Dauer des letzten Oeffnens im Hintergrund (nur Angabe im Start-Test).</summary>
+    private double _kernOeffnenMs;
 
     private SpielAnbindung? _kern;
     private Task<(SpielAnbindung Kern, SpielGrundlage.Daten Daten)>? _kernLaden;
@@ -128,6 +168,12 @@ public partial class Haupt
         // nur Proben (Bildfolge, ladefolge.py): --spielkern-verzoegern <ms> oeffnet so langsam wie am Lenovo (dort mehrere
         // Sekunden), damit die Gegenprobe --ladefolge-alt die Luecke zwischen Stadt und Menue im Bild zeigt
         var verzoegern = ArgZahl("--spielkern-verzoegern");
+        var vorhanden = _datenUnbenutzt;
+        _datenUnbenutzt = null;
+        var vorbereitet = _szeneNeueFigur;
+        _szeneNeueFigur = null;
+        // Gegenprobe GU-16: --figur-ohne-vorbereitung = wie bisher (Inhalte neu lesen, Szene erst nach "Los geht's" bauen)
+        var ohneVorbereitung = Arg("--figur-ohne-vorbereitung");
         _kernLaden = Task.Run(() =>
         {
             var uhr = Stopwatch.StartNew();
@@ -135,10 +181,33 @@ public partial class Haupt
             {
                 Thread.Sleep(verzoegern);
             }
-            var daten = SpielGrundlage.Laden(Quelle.Lesen);
+            var daten = !ohneVorbereitung && vorhanden is not null ? vorhanden : SpielGrundlage.Laden(Quelle.Lesen);
+            var ladenMs = uhr.Elapsed.TotalMilliseconds;
             var a = SpielAnbindung.Oeffnen(datenordner, geraet, daten, Festzeit.Heute, Jahreszeiten.Heute, fehlerLog,
-                pakete: _uebergabe?.SpielPakete);
-            GD.Print($"SPIELKERN offen in {uhr.ElapsedMilliseconds} ms, nur ansehen: {a.NurAnsehen ?? "nein"}");
+                pakete: _uebergabe?.SpielPakete, vorbereitet: ohneVorbereitung ? null : vorbereitet);
+            // GU-16: noch keine Figur: die Szene der neuen Figur gleich hier bauen (dieser Strang gehoert zum Start, das Startbild
+            // wartet auf ihn), damit "Los geht's" sie nicht ein zweites Mal rechnen muss
+            if (!ohneVorbereitung && a.NurAnsehen == SpielAnbindung.GrundOhneFigur)
+            {
+                var szeneAb = uhr.Elapsed.TotalMilliseconds;
+                _szeneNeueFigur = SpielAnbindung.SzeneFuerNeueFigur(daten, Festzeit.Heute, Jahreszeiten.Heute);
+                GD.Print($"SPIELKERN Szene fuer neue Figur gebaut in {uhr.Elapsed.TotalMilliseconds - szeneAb:0} ms");
+            }
+            if (a.Spiel is { } sp)
+            {
+                GD.Print("SPIELKERN Szene vorbereitet genommen: " + (sp.ZielVorbereitetGenommen ? "ja" : "nein"));
+                // GU-16: die reinen Rechnungen fuer Verkehr und Zug (vorher im ersten Spielbild auf dem Haupt-Strang, 76 und 130 ms)
+                // gleich hier im Strang des Oeffnens; das Spiel wartet auf ihn, die Zeit steht im Messpunkt. Gleiches Ergebnis: beide
+                // haengen nur von der Szene ab (BewegtSchritt nimmt sie nur fuer genau diese Szene)
+                if (!ohneVorbereitung)
+                {
+                    var vorabAb = uhr.Elapsed.TotalMilliseconds;
+                    _bewegtVorab = (sp.Szene, Verkehr.Fuer(sp.Szene), new ZugAnsicht(sp.Szene));
+                    GD.Print($"SPIELKERN Verkehr und Zug vorab in {uhr.Elapsed.TotalMilliseconds - vorabAb:0} ms");
+                }
+            }
+            GD.Print($"SPIELKERN offen in {uhr.ElapsedMilliseconds} ms (Inhalte laden {ladenMs:0} ms), nur ansehen: {a.NurAnsehen ?? "nein"}");
+            _kernOeffnenMs = uhr.Elapsed.TotalMilliseconds;
             return (a, daten);
         });
     }
@@ -176,7 +245,10 @@ public partial class Haupt
         if (_kern is { } k && !_kernGemeldet && _d is not null)
         {
             _kernGemeldet = true;
-            SpielKernGeoeffnet(k);
+            using (Zeitbuch.Abschnitt("Logik/Bewegen/Kern geoeffnet"))
+            {
+                SpielKernGeoeffnet(k);
+            }
         }
         return _kern?.Spiel is not null;
     }

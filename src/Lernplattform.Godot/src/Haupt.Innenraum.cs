@@ -1,4 +1,5 @@
 using Godot;
+using Lernplattform.Core.Spiel;
 using Lernplattform.Core.Spiel.Probe;
 using Lernplattform.GodotTeil;
 
@@ -16,6 +17,7 @@ public partial class Haupt
 {
     private Node3D? _innenKnoten;
     private InnenAnsicht? _innen;
+    private Shader? _innenShader;
     private ShaderMaterial? _innenMat;
     private ShaderMaterial? _innenMatDurch;
     private MeshInstance3D? _innenTueren;
@@ -138,7 +140,9 @@ public partial class Haupt
     private ShaderMaterial InnenMaterial(float durch)
     {
         var m = (ShaderMaterial)_materialien[0].Duplicate();
-        m.Shader = _stadtShader;
+        // Umstieg Godot (GU-02, L1): innen immer der Sommer-Shader wie im alten Spiel (StadtFlaeche.Jahreszeitnummer); vorher der
+        // Shader der Stadt (Winter, auch innen Schnee-Regeln)
+        m.Shader = _innenShader ??= MitJahreszeit(GD.Load<Shader>("res://daten/stadt.gdshader"), StadtJahreszeit.ShaderNummer(Jahreszeit.Sommer, innen: true));
         var tag = Tageslicht.Tag;
         m.SetShaderParameter("uHell", (_g.Variante != 2 ? DunkelFaktor : 1f) * tag.Hell);
         m.SetShaderParameter("uTag", tag.Hell);

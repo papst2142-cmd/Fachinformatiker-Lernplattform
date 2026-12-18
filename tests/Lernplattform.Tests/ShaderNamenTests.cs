@@ -34,8 +34,10 @@ public sealed partial class ShaderNamenTests
     public void KeineVariable_MitReserviertemNamen()
     {
         var ordner = Path.Combine(Pfade.Wurzel, "src", "Lernplattform.App", "Spiel");
-        var dateien = Directory.GetFiles(ordner, "*.cs").Where(d => File.ReadAllText(d).Contains("\"\"\"", StringComparison.Ordinal)).ToList();
-        Assert.Contains(dateien, d => d.EndsWith("StadtFlaeche.Shader.cs", StringComparison.Ordinal));
+        // Umstieg Godot (GU-02): die Shader-Quellen der Stadt liegen in der Engine (StadtShaderQuellen.cs)
+        var dateien = Directory.GetFiles(ordner, "*.cs").Append(Path.Combine(Pfade.Wurzel, "src", "Lernplattform.Engine", "Spiel", "Probe", "StadtShaderQuellen.cs"))
+            .Where(d => File.ReadAllText(d).Contains("\"\"\"", StringComparison.Ordinal)).ToList();
+        Assert.Contains(dateien, d => d.EndsWith("StadtShaderQuellen.cs", StringComparison.Ordinal));
         foreach (var d in dateien)
         {
             var funde = Funde(File.ReadAllText(d));

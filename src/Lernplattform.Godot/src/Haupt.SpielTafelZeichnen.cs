@@ -352,6 +352,7 @@ public partial class Haupt
         {
             k.Klick = () =>
             {
+                KnopfGedrueckt(b.Text);
                 klick();
                 TafelBedient();
             };
@@ -452,6 +453,7 @@ public partial class Haupt
             k.MouseDefaultCursorShape = Godot.Control.CursorShape.PointingHand;
             k.Klick = () =>
             {
+                KnopfGedrueckt("Feld");
                 klick();
                 TafelBedient();
             };

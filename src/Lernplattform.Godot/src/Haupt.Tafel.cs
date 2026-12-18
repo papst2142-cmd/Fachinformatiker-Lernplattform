@@ -121,7 +121,7 @@ public partial class Haupt
         }
         if (_vorwaermen >= 0 || _messPhase == 0)
         {
-            return 50 + (20.0 * (VorwaermBilder - Math.Max(0, _vorwaermen)) / VorwaermBilder);
+            return 50 + (20.0 * (_vorwaermBilder - Math.Max(0, _vorwaermen)) / _vorwaermBilder);
         }
         return _messPhase switch
         {

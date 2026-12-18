@@ -113,16 +113,28 @@ public partial class Haupt
         if (_kernNeuOeffnen)
         {
             _kernNeuOeffnen = false;
-            SpielKernNeuOeffnen();
+            using (Zeitbuch.Abschnitt("Logik/Haken/Bildtakt/Kern neu oeffnen"))
+            {
+                SpielKernNeuOeffnen();
+            }
         }
         if (_spielTafel is { } t && (_tafelNeuZeichnen || t.Fassung != _tafelGezeichnet))
         {
             _tafelNeuZeichnen = false;
-            TafelNeuZeichnen();
+            using (Zeitbuch.Abschnitt("Logik/Haken/Bildtakt/Tafel zeichnen"))
+            {
+                TafelNeuZeichnen();
+            }
         }
         KurzhinweisTakt(dt);
         TafelSchrittTakt(dt);
-        HudTakt(dt);
+        // Umstieg Godot (L11): Start-Test des Godot-Spiels (nur mit --startmessung, Haupt.StartMessung.cs)
+        StartmessungTakt();
+        KnopfZeitTakt();
+        using (Zeitbuch.Abschnitt("Logik/Haken/Bildtakt/Hud"))
+        {
+            HudTakt(dt);
+        }
     }
 
     /// <summary>Eingabe (Haken): ist die Tafel offen, nimmt sie alles (Escape = Zurück); sonst P2-C2.</summary>
@@ -359,6 +371,8 @@ public partial class Haupt
         _hinweisKasten.Size = groesseKasten;
         _hinweisKasten.Position = new Vector2((bild.X - breite) / 2, bild.Y - (24 * s) - groesseKasten.Y);
         _hinweisRest = 4.0;
+        // wie Kurzhinweis.Zeigen der App (Phase 11 W2): der Bildschirmleser liest den Hinweis (Umstieg Godot GU-02, L5)
+        HudVorlesen(text);
     }
 
     private CanvasLayer? _hinweisEbene;

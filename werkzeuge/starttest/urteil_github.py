@@ -12,6 +12,9 @@ Ein roter Job zaehlt nur dann als GitHub-Ursache, wenn ein fester Beleg im Proto
     Fehlerzeile; WIEDERHOLUNG-Zeilen (Wiederholung, die danach gelang) zaehlen dabei NIE als Beleg;
   - Netzfehler beim Hoch-/Herunterladen (ENOTFOUND, ECONNRESET, ETIMEDOUT, EAI_AGAIN, socket hang up);
   - Rechner verloren ("lost communication with the server", "runner has received a shutdown signal").
+  - Maven/Gradle-Abfragebremse (GU-12 Punkt 3, eng): genau "Could not GET 'https://repo.maven.apache.org|repo1.maven.org|
+    plugins.gradle.org/...'. Received status code 429 from server: Too Many Requests", ohne anderen Status und ohne anderen
+    Gradle-Fehler im Schritt; nur dann zaehlen "FEHLER: Spiel.apk fehlt" und der Abbruch von export.sh android als Folge.
 Jeder rote Schritt eines Jobs braucht so einen Beleg. Echt rot bleibt der Job, sobald im roten Schritt
   - eine FEHLER-Zeile ohne Beleg steht, die nicht in der festen Liste der Folgezeilen steht
     (FOLGE: "Feed ... nennt nicht", "... laut GitHub-API", "pakete ... nicht gruen" / "android nicht gruen" = Job, von
@@ -53,6 +56,17 @@ TESTFEHLER = re.compile(r"\[FAIL\]|Test Run Failed|\berror (CS|MSB|NU|NETSDK)\d+
 FEHLERZEILE = re.compile(r"FEHLER|##\[error\]")
 INFO_INTEL = re.compile(r"INFO Intel-Mac \(Ausnahme P11-19, zaehlt nicht\): ")
 EXIT = re.compile(r"^##\[error\]Process completed with exit code \d+\.?$")
+# Weisung GU-12 Punkt 3 (Frage 2 = a, eng): Maven/Gradle-Abfragebremse beim Android-Bau des Godot-Teils (Lauf 1656). Beleg ist
+# NUR die genaue Gradle-Zeile mit Status 429 von repo.maven.apache.org, repo1.maven.org oder plugins.gradle.org. Echt rot bleibt der
+# Schritt, sobald ein anderer Status ("Received status code" ungleich 429, z. B. 401/403/404) oder ein anderer Gradle-Fehler steht
+# (jeder Block "* What went wrong:" muss mit "> Could not resolve all ... for configuration" weitergehen). Folgezeilen des Exports
+# ("FEHLER: Spiel.apk fehlt", Abbruch von export.sh android) zaehlen nur mit diesem Beleg im selben Schritt.
+MAVEN_429 = re.compile(r"Could not (?:GET|HEAD) 'https://(?:repo\.maven\.apache\.org|repo1\.maven\.org|plugins\.gradle\.org)/[^']*'\. "
+                       r"Received status code 429 from server: Too Many Requests")
+STATUS_ANDERS = re.compile(r"Received status code (?!429\b)\d{3}\b")
+GRADLE_GRUND = re.compile(r"^\s*(?:\|\s*)?(?:\d+:)?(\* What went wrong:|> .*)")
+GRADLE_AUFLOESEN = re.compile(r"^> Could not resolve all (?:artifacts|files|dependencies) for configuration ")
+FOLGE_MAVEN = re.compile(r'^FEHLER: (Spiel\.apk fehlt|Abbruch in Zeile \d+ \(Rueckgabe \d+\): bash "\$WURZEL/werkzeuge/godot/export\.sh" android )')
 
 
 EINE_SEKUNDE = datetime.timedelta(seconds=1)
@@ -104,9 +118,38 @@ def schrittzeilen(log, schritt):
     return zeilen
 
 
+def maven_429(zeilen):
+    """GU-12 Punkt 3: (Beleg|None, Grund echt|None). Beleg = erste genaue Maven/Gradle-429-Zeile; echt, wenn daneben ein anderer
+    Status oder ein anderer Gradle-Fehler steht."""
+    beleg = next((z[:160] for z in zeilen if MAVEN_429.search(z)), None)
+    if beleg is None:
+        return None, None
+    for z in zeilen:
+        if STATUS_ANDERS.search(z):
+            return None, "Maven-429 neben anderem Status: " + z[:160]
+    offen = False
+    for z in zeilen:
+        m = GRADLE_GRUND.match(z)
+        if not m:
+            continue
+        if m.group(1) == "* What went wrong:":
+            offen = True
+        elif offen:
+            offen = False
+            if not GRADLE_AUFLOESEN.match(m.group(1)):
+                return None, "anderer Gradle-Fehler neben Maven-429: " + m.group(1)[:160]
+    if offen:
+        return None, "Gradle-Fehler ohne Grund neben Maven-429"
+    return beleg, None
+
+
 def schritt_urteil(zeilen):
     """('github', Beleg) | ('echt', Grund) | ('folge', Name des pakete-Jobs) fuer die Zeilen eines roten Schritts."""
     beleg, folge = None, None
+    maven, maven_echt = maven_429(zeilen)
+    if maven_echt:
+        return "echt", maven_echt
+    beleg = maven
     for z in zeilen:
         if z.startswith("WIEDERHOLUNG"):
             continue
@@ -124,7 +167,7 @@ def schritt_urteil(zeilen):
             folge = f.group(1)
             continue
         if FEHLERZEILE.search(z):
-            if FOLGE.search(z):
+            if FOLGE.search(z) or (maven and FOLGE_MAVEN.match(z)):
                 continue
             return "echt", "Fehler ohne GitHub-Beleg: " + z[:160]
     if beleg:
@@ -210,7 +253,8 @@ def erwartete_jobs(stufe, soll_liste, release=".github/workflows/release.yml",
         # Weisung L-64: ohne vor_release fehlt die Intel-Metal-Messung mit Absicht (kein "nicht angelegt")
         return voll if vor_release else [n for n in voll if n not in NUR_VOR_RELEASE]
     if stufe == "ohne-mac":
-        return [n for n in voll if "macos" not in n and "osx" not in n]
+        # Weisung GU-04: die Jobs godot_spiel laufen nur im vollen Lauf (Godot-Dateien machen ihn noetig, ohne_mac.py)
+        return [n for n in voll if "macos" not in n and "osx" not in n and not n.startswith(GODOT_PRAEFIX)]
     if stufe == "werkzeug":
         return soll_liste(werkzeug_release, "soll_werkzeug") or []
     # Weisung P12-369 (Nico 1a): ubuntu auch in der Stufe schnell in zwei Jobs; Weisung P12-835 A: dazu der Werkzeug-Job ubuntu
@@ -219,6 +263,8 @@ def erwartete_jobs(stufe, soll_liste, release=".github/workflows/release.yml",
 
 
 GODOT_WORKFLOW = ".github/workflows/godot_spiel.yml"
+# Weisung GU-04: so heissen die Jobs von godot_spiel.yml im vollen Lauf von ci.yml (Job godot-spiel, name godot_spiel)
+GODOT_PRAEFIX = "godot_spiel / "
 
 
 def godot_jobs(pfad=GODOT_WORKFLOW, text=None):
@@ -569,6 +615,49 @@ FAELLE = [
 ]
 
 
+# GU-12 Punkt 3: Zeilen aus Lauf 1656 (Run 50177768632, Job "godot_spiel / release (android mit Godot-Teil, wie ci.yml)", Versuch 1,
+# gekuerzt auf die Fehlerzeilen) und Gegenproben: anderer Status, anderer Gradle-Fehler, anderer Server, ohne 429, fremde FEHLER-Zeile
+G_ANDROID = "godot_spiel / release (android mit Godot-Teil, wie ci.yml)"
+G_SCHRITT = ("Release-Bauteil android mit Godot-Teil", "failure", T1, T3)
+M429 = ("Could not GET 'https://repo.maven.apache.org/maven2/org/jetbrains/kotlin/kotlin-gradle-plugin/2.1.21/"
+        "kotlin-gradle-plugin-2.1.21.pom'. Received status code 429 from server: Too Many Requests")
+G_1656 = [
+    "Fehlerzeilen aus /home/runner/godot_lager/export_android.log (718 Zeilen):",
+    "25:ERROR: Export: Building of Android project failed, check output for the error:",
+    "41:FAILURE: Build failed with an exception.", "43:* What went wrong:", "706:BUILD FAILED in 4m 3s",
+    'Fehlerzeilen: je "What went wrong" die folgenden 15 Zeilen:', "  ---", "  | * What went wrong:",
+    "  | A problem occurred configuring root project 'build'.",
+    "  | > Could not resolve all artifacts for configuration 'classpath'.",
+    "  |    > Could not resolve org.jetbrains.kotlin:kotlin-gradle-plugin:2.1.21.",
+    "  |             > " + M429,
+    "FEHLER: Spiel.apk fehlt",
+    "            > Could not GET 'https://repo.maven.apache.org/maven2/com/squareup/javawriter/2.5.0/javawriter-2.5.0.pom'. "
+    "Received status code 429 from server: Too Many Requests",
+    "> There are 15 more failures with identical causes.", "* Try:", "> Run with --stacktrace option to get the stack trace.",
+    "BUILD FAILED in 4m 3s", 'ERROR: Project export for preset "Android" failed.',
+    'FEHLER: Abbruch in Zeile 135 (Rueckgabe 1): bash "$WURZEL/werkzeuge/godot/export.sh" android "$ARBEIT/godot"',
+    "Bauteil android: 400 s, Rueckgabe 1", "##[error]Process completed with exit code 1."]
+
+
+def _g_fall(name, zeilen, soll):
+    return (name, [_job(80, G_ANDROID, [OK, G_SCHRITT])], {80: _log(*[(T3, z) for z in zeilen])}, [G_ANDROID], soll)
+
+
+FAELLE_429 = [
+    _g_fall("Maven 429 beim Android-Bau (Lauf 1656)", G_1656, "nur GitHub"),
+    _g_fall("Gegenprobe Maven 404 statt 429", [z.replace("status code 429", "status code 404") if z.endswith(M429) else z for z in G_1656],
+            "echt rot"),
+    _g_fall("Gegenprobe 429 neben Status 403", G_1656 + ["      > Could not GET 'https://dl.google.com/x.pom'. Received status code 403 from server: Forbidden"],
+            "echt rot"),
+    _g_fall("Gegenprobe anderer Gradle-Fehler neben 429",
+            [z.replace("> Could not resolve all artifacts for configuration 'classpath'.", "> Execution failed for task ':compileReleaseJavaWithJavac'.")
+             for z in G_1656], "echt rot"),
+    _g_fall("Gegenprobe 429 von anderem Server", [z.replace("https://repo.maven.apache.org/", "https://dl.google.com/") for z in G_1656], "echt rot"),
+    _g_fall("Gegenprobe ohne 429 (nur Spiel.apk fehlt)", [z for z in G_1656 if "status code 429" not in z], "echt rot"),
+    _g_fall("Gegenprobe 429 und fremde FEHLER-Zeile", G_1656 + ["FEHLER: Godot-Export ohne savepack DONE"], "echt rot"),
+    _g_fall("Gegenprobe 429 und Testfehler", G_1656 + ["[FAIL] Lernplattform.Tests.X"], "echt rot"),
+]
+
 def _selbsttest_protokoll():
     """Sammelliste 486: ein Protokoll, das erst im 3. Versuch abrufbar ist, wird gelesen und der Folgefehler zaehlt als
     GitHub. Gegenprobe: nur ein Versuch (wie bis A 1.52.0) = nicht lesbar = echt rot; nie lesbar = echt rot."""
@@ -636,12 +725,13 @@ def selbsttest():
     rot = _selbsttest_protokoll()
     rot = _selbsttest_godot() or rot
     rot = _selbsttest_steuerzeichen() or rot
-    for name, jobs, logs, erwartet, soll in FAELLE + FAELLE_389:
+    for name, jobs, logs, erwartet, soll in FAELLE + FAELLE_389 + FAELLE_429:
         ist, zeilen = urteilen(jobs, logs, erwartet)
         if ist != soll:
             print("\n".join(zeilen))
             print("FEHLER: Selbsttest GitHub-Urteil Fall '%s': %s statt %s" % (name, ist, soll))
             rot = 1
     print("Selbsttest GitHub-Urteil: %d Faelle (davon %d Gegenproben echt rot), %s"
-          % (len(FAELLE + FAELLE_389), sum(1 for f in FAELLE + FAELLE_389 if f[4] == "echt rot"), "rot" if rot else "gruen"))
+          % (len(FAELLE + FAELLE_389 + FAELLE_429), sum(1 for f in FAELLE + FAELLE_389 + FAELLE_429 if f[4] == "echt rot"),
+             "rot" if rot else "gruen"))
     return rot

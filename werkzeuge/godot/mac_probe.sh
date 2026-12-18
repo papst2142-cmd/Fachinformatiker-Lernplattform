@@ -87,6 +87,9 @@ godot_protokolle() { # $1 Name, $2 rot|gruen
     else
       grep -aE "GRAFIKWEG plan|GRAFIKWEG waechter |UEBERNAHME" "$f" | cut -c1-300 | head -8
     fi
+    # Weisung GU-14 Punkt 3: Dauer je Vorwaerm-Bild auch bei Gruen im Protokoll (Abstand zweier Zeilen = ein Bild; die
+    # Artefakte sind aus dem Container nicht lesbar)
+    grep -aE "GPBERICHT vorwaermen|waechter_blick" "$f" | cut -c1-200 | head -30
   done
   echo "Godot-Protokolle $1: $n (Ordner $1_godotlogs im Artefakt)"
 }

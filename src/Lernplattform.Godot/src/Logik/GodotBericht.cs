@@ -61,6 +61,9 @@ public sealed class GodotBildLog
     }
 
     public const int EreignisseMax = 400;
+
+    /// <summary>Umstieg Godot (Weisung GU-22 Punkt 3): Zeit vom Knopfdruck auf der Tafel bis zum gezeichneten Ergebnis, im echten Spiel.</summary>
+    public KnopfZeiten Knoepfe { get; } = new();
     private readonly List<(double ZeitS, string Text)> _ereignisse = [];
     private int _ereignisseWeg;
 
@@ -200,6 +203,10 @@ public sealed class GodotBildLog
         {
             _zeiten.Probe.Add(m);
         }
+        if (Knoepfe.Zeile() is { } k)
+        {
+            _zeiten.Probe.Add(k);
+        }
         if (EreignisZeile() is { } e)
         {
             _zeiten.Probe.Add(e);
@@ -295,6 +302,9 @@ public sealed class StartZeiten
     }
 
     public bool Hat(string name) => _teile.Exists(t => t.Name == name);
+
+    /// <summary>Umstieg Godot (L11): ms ab Prozessstart eines Abschnitts (null = noch nicht erreicht), fuer den Start-Test.</summary>
+    public double? Ms(string name) => _teile.FindIndex(t => t.Name == name) is >= 0 and var i ? _teile[i].Ms : null;
 
     public string Zeile() => string.Join(", ", _teile.Select(t => t.Name + " " + t.Ms.ToString("0", CultureInfo.InvariantCulture)));
 }
@@ -410,5 +420,57 @@ public sealed class DurchsichtAbschnitte
         var teile = alle.Select(a => string.Create(CultureInfo.InvariantCulture,
             $"{TimeSpan.FromSeconds(a.Ab):hh\\:mm\\:ss} {100.0 * a.Mit / (a.Mit + a.Ohne):0} % ({a.Mit} von {a.Mit + a.Ohne} Bildern), {a.Teile} Hausteile, {a.Dreiecke} Dreiecke, B/s mit {Bs(a.Mit, a.MsMit)} ohne {Bs(a.Ohne, a.MsOhne)}"));
         return "Durchsicht je 10 s" + (_weg > 0 ? $" (die ersten {_weg} weggelassen)" : "") + ": " + string.Join("; ", teile);
+    }
+}
+
+/// <summary>
+/// Umstieg Godot (Weisung GU-22 Punkt 3, Nico 18.12.2026 "Erst Lenovo-Test abwarten"): im echten Spiel je Knopf der Tafel die Zeit
+/// vom Druck bis zum gezeichneten Ergebnis (wie die Tafel-Schritte des Start-Tests: Uebersicht, Platzwahl, Firma, Innenraum,
+/// Los geht's), dazu nach "Los geht's" die Zeit bis alles Bewegte gebaut ist. Nur Messen und Anzeigen im Bericht, keine Grenze.
+/// Je Knopf Anzahl, Mitte, hoechstes und letztes Mal; hoechstens <see cref="KnoepfeMax"/> verschiedene Knoepfe (weitere zaehlen
+/// unter "weitere").
+/// </summary>
+public sealed class KnopfZeiten
+{
+    public const int KnoepfeMax = 40;
+    private readonly Dictionary<string, List<double>> _je = new(StringComparer.Ordinal);
+    private readonly List<string> _folge = [];
+    private int _weitere;
+
+    public void Aufnehmen(string knopf, double ms)
+    {
+        if (ms < 0)
+        {
+            return;
+        }
+        if (!_je.TryGetValue(knopf, out var l))
+        {
+            if (_je.Count >= KnoepfeMax)
+            {
+                _weitere++;
+                return;
+            }
+            _je[knopf] = l = [];
+            _folge.Add(knopf);
+        }
+        l.Add(ms);
+    }
+
+    /// <summary>Zeile fuer den Bericht (null = kein Knopf gedrueckt).</summary>
+    public string? Zeile()
+    {
+        if (_folge.Count == 0)
+        {
+            return null;
+        }
+        string Ein(string k)
+        {
+            var l = _je[k];
+            var o = l.Order().ToList();
+            var mitte = o[(o.Count - 1) / 2];
+            return string.Create(CultureInfo.InvariantCulture, $"{k} {l.Count}x Mitte {mitte:0} hoechstes {o[^1]:0} zuletzt {l[^1]:0}");
+        }
+        return "Knopf bis Ergebnis (ms, keine Grenze bis zum Lenovo-Test): " + string.Join("; ", _folge.Select(Ein))
+            + (_weitere > 0 ? string.Create(CultureInfo.InvariantCulture, $"; weitere {_weitere}x") : "");
     }
 }

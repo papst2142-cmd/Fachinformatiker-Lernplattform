@@ -2,7 +2,7 @@
 """Welle Grafik G4b (A 1.52.0, Weisung P12-684): SPIR-V fuer den Vulkan-Weg aus derselben Shader-Quelle wie OpenGL.
 
 Ablauf:
-  python3 -I werkzeuge/shader/spirv.py schreiben   # nach jeder Aenderung an StadtFlaeche.Shader.cs (Desktop vorher bauen)
+  python3 -I werkzeuge/shader/spirv.py schreiben   # nach jeder Aenderung an StadtShaderQuellen.cs der Engine (Desktop vorher bauen)
   python3 -I werkzeuge/shader/spirv.py pruefen     # passt das eingecheckte SPIR-V zur Quelle? (ohne glslang)
 
 A 1.53.1 (Weisung P12-698/701, Shader-Budget): "schreiben" zaehlt je Programm im Pixel-Shader nach `spirv-opt -O`

@@ -26,6 +26,9 @@ public sealed class SpielHud
     /// <summary>Groesse des X „Spiel verlassen“ oben rechts (Punkte) und sein Abstand links, wie die App.</summary>
     public const double XGroesse = 40;
 
+    /// <summary>Schrift des Tastenschilds unter den Haltungs-Knoepfen am PC: fest 12 Punkte wie die App (waechst nicht mit der Schriftstufe).</summary>
+    public const double TastenSchildSchrift = 12;
+
     public const double XAbstand = 8;
 
     /// <summary>Rand der Seite (Punkte) fuer Kopfzeile und X, wie <c>SpielSeite.Rand</c>.</summary>
@@ -59,6 +62,38 @@ public sealed class SpielHud
 
     /// <summary>Handy und Tablet: runde Knoepfe am Daumen; sonst PC.</summary>
     public bool Daumen { get; }
+
+    // ---------- eigene Anordnung der Knoepfe (Luecke L4 Teil 1, Umstieg Godot) ----------
+
+    /// <summary>
+    /// Luecke L4 (Umstieg Godot): die in den Optionen „Knöpfe anordnen“ gespeicherte Anordnung (Lage und Groesse je Knopf, ausgeblendete
+    /// Knoepfe, Sammelliste 450/481) gilt auch im Godot-Spiel, genau wie <c>SpielSeite.EigeneLagen</c> der App: nur Handy und Tablet,
+    /// <see cref="KnopfAnordnung.Wirksam"/> fuer den freien Bereich und den sicheren Rand des Geraets; null = Standard. Passt die
+    /// gemerkte Anordnung hier nicht, gilt der Standard und <see cref="PasstNicht"/> ist einmal true.
+    /// </summary>
+    public Dictionary<KnopfAnordnung.Knopf, KnopfAnordnung.Platz>? Eigene(Sticks.Bereich grund, (double L, double O, double R, double U) sicher = default)
+    {
+        if (!Daumen || KnopfAnordnung.Gespeichert is not { Count: > 0 } g || grund.Breite <= 1 || grund.Hoehe <= 1)
+        {
+            return null;
+        }
+        if (_eigeneCache is { } c && c.B == grund && c.S == sicher && ReferenceEquals(c.G, g))
+        {
+            return c.A;
+        }
+        var a = KnopfAnordnung.Wirksam(grund, sicher, out var passtNicht);
+        _eigeneCache = (grund, sicher, g, a);
+        PasstNicht |= passtNicht;
+        return a;
+    }
+
+    private (Sticks.Bereich B, (double L, double O, double R, double U) S, object G, Dictionary<KnopfAnordnung.Knopf, KnopfAnordnung.Platz>? A)? _eigeneCache;
+
+    /// <summary>Die gemerkte Anordnung passte in dieser Sitzung einmal nicht (dann gilt der Standard, wie die App).</summary>
+    public bool PasstNicht { get; private set; }
+
+    /// <summary>Ist der Knopf am Handy ausgeblendet (Optionen „Knöpfe anordnen“, Sammelliste 481)? Am PC nie.</summary>
+    public bool Aus(KnopfAnordnung.Knopf k) => Daumen && KnopfAnordnung.Ausgeblendet.Contains(k);
 
     public Optionen Werte => _o;
 
@@ -409,23 +444,42 @@ public sealed class SpielHud
     /// PC die Ich-Sicht unten links und das Handy-Symbol rechts daneben. <paramref name="oben"/> = Unterkante der Kopfzeile,
     /// <paramref name="name"/> = Groesse des Namensschilds (Breite, Hoehe). Alles in Punkten.
     /// </summary>
-    public Lagen Lage(double breite, double hoehe, double oben, (double Breite, double Hoehe) name)
+    public Lagen Lage(double breite, double hoehe, double oben, (double Breite, double Hoehe) name,
+        IReadOnlyDictionary<KnopfAnordnung.Knopf, KnopfAnordnung.Platz>? eigene = null)
     {
         var bereich = new Sticks.Bereich(breite, hoehe, oben, 0);
         var (g, k) = HandlungKnopf.Groesse(breite, hoehe);
+        if (Daumen && eigene is not null)
+        {
+            // Luecke L4: Lage und Groesse je Knopf aus der eigenen Anordnung, der Name frei neben den Knoepfen (wie die App)
+            Rund R(KnopfAnordnung.Knopf kn) => new(eigene[kn].X, eigene[kn].Y, KnopfAnordnung.Durchmesser(kn, bereich, eigene[kn].Prozent));
+            var hd = R(KnopfAnordnung.Knopf.Handlung);
+            var ich = R(KnopfAnordnung.Knopf.Ich);
+            var nameLage = HandlungKnopf.NameFrei(bereich, name.Breite, name.Hoehe, ((hd.X, hd.Y), hd.D), ((ich.X, ich.Y), ich.D),
+                KnopfAnordnung.Alle.Select(kn => ((eigene[kn].X, eigene[kn].Y), KnopfAnordnung.Durchmesser(kn, bereich, eigene[kn].Prozent))).ToList());
+            return Ohne(new Lagen(hd, ich, R(KnopfAnordnung.Knopf.Telefon), nameLage is { } nl ? nl.Ecke : null));
+        }
         if (Daumen)
         {
             if (HandlungKnopf.Lage(bereich) is not { } l)
             {
-                return new Lagen(null, null, HandlungKnopf.Telefon(bereich) is { } t0 ? new Rund(t0.X, t0.Y, k) : null, null);
+                return Ohne(new Lagen(null, null, HandlungKnopf.Telefon(bereich) is { } t0 ? new Rund(t0.X, t0.Y, k) : null, null));
             }
             var telefon = HandlungKnopf.Telefon(bereich) is { } t ? new Rund(t.X, t.Y, k) : (Rund?)null;
             var ecke = HandlungKnopf.Name(bereich, name.Breite, name.Hoehe) is { } n ? n.Ecke : ((double, double)?)null;
-            return new Lagen(new Rund(l.Handlung.X, l.Handlung.Y, g), new Rund(l.Ich.X, l.Ich.Y, k), telefon, ecke);
+            return Ohne(new Lagen(new Rund(l.Handlung.X, l.Handlung.Y, g), new Rund(l.Ich.X, l.Ich.Y, k), telefon, ecke));
         }
         var x = 16 + (k / 2);
         var y = hoehe - 16 - (k / 2);
         return new Lagen(null, new Rund(x, y, k), new Rund(x + k + 8, y, k), null);
+    }
+
+    /// <summary>Luecke L4: ausgeblendete Knoepfe fehlen (wie die App, Sammelliste 481); ohne Handlungsknopf auch kein Name.</summary>
+    private Lagen Ohne(Lagen l)
+    {
+        var handlung = Aus(KnopfAnordnung.Knopf.Handlung) ? null : l.Handlung;
+        return new Lagen(handlung, Aus(KnopfAnordnung.Knopf.Ich) ? null : l.Ich, Aus(KnopfAnordnung.Knopf.Telefon) ? null : l.Telefon,
+            handlung is null ? null : l.Name);
     }
 
     /// <summary>
@@ -472,35 +526,49 @@ public sealed class SpielHud
     /// mit weisser Figur; das Symbol zeigt die naechste Haltung, die aktuelle leuchtet. Leer, wenn der Koerper gerade nicht kann
     /// (<see cref="StadtSpiel.KoerperMoeglich"/>) oder kein Platz ist.
     /// </summary>
-    public IReadOnlyList<HaltungBild> Haltungen(StadtSpiel spiel, double breite, double hoehe, double oben)
+    public IReadOnlyList<HaltungBild> Haltungen(StadtSpiel spiel, double breite, double hoehe, double oben,
+        IReadOnlyDictionary<KnopfAnordnung.Knopf, KnopfAnordnung.Platz>? eigene = null)
     {
         if (!spiel.KoerperMoeglich)
         {
             return [];
         }
         var b = new Sticks.Bereich(breite, hoehe, oben, 0);
-        if ((Daumen ? HaltungKnopf.Lage(b) : HaltungKnopf.LageTasten(b)) is not { } l)
+        // Luecke L4: eigene Anordnung (Lage je Knopf) wie SpielSeite.DaumenSetzen der App
+        var mitEigener = Daumen && eigene is not null;
+        (double X, double Y) M(KnopfAnordnung.Knopf kn) => (eigene![kn].X, eigene[kn].Y);
+        var lage = mitEigener
+            ? new HaltungKnopf.Lagen(M(KnopfAnordnung.Knopf.Springen), M(KnopfAnordnung.Knopf.Knien), M(KnopfAnordnung.Knopf.Liegen))
+            : Daumen ? HaltungKnopf.Lage(b) : HaltungKnopf.LageTasten(b);
+        if (lage is not { } l)
         {
             return [];
         }
         var (g, k) = Daumen ? HaltungKnopf.Groessen(breite, hoehe) : HaltungKnopf.GroessenTasten;
+        double D(KnopfAnordnung.Knopf kn, double standard) => mitEigener ? KnopfAnordnung.Durchmesser(kn, b, eigene![kn].Prozent) : standard;
         var koerper = spiel.Koerper;
         string? Taste(string aufgabe) => Daumen ? null : _o.Tasten.Tasten(aufgabe).Count > 0 ? _o.Tasten.AnzeigeFuer(aufgabe) : "–";
         var liste = new List<HaltungBild>
         {
-            new(HaltungKnopf.Knopf.Springen, new Rund(l.Springen.X, l.Springen.Y, g), "springen", false, SpielProbeTexte.KnopfSpringen,
-                Taste(Tastenbelegung.Springen)),
+            new(HaltungKnopf.Knopf.Springen, new Rund(l.Springen.X, l.Springen.Y, D(KnopfAnordnung.Knopf.Springen, g)), "springen", false,
+                SpielProbeTexte.KnopfSpringen, Taste(Tastenbelegung.Springen)),
         };
         var (knienAuf, knienLeuchtet) = HaltungKnopf.Zustand(HaltungKnopf.Knopf.Knien, koerper);
-        liste.Add(new(HaltungKnopf.Knopf.Knien, new Rund(l.Knien.X, l.Knien.Y, k), knienAuf ? "aufstehen" : "knien", knienLeuchtet,
-            knienAuf ? SpielProbeTexte.KnopfAufstehen : SpielProbeTexte.KnopfHinknien, Taste(Tastenbelegung.Ducken)));
+        liste.Add(new(HaltungKnopf.Knopf.Knien, new Rund(l.Knien.X, l.Knien.Y, D(KnopfAnordnung.Knopf.Knien, k)), knienAuf ? "aufstehen" : "knien",
+            knienLeuchtet, knienAuf ? SpielProbeTexte.KnopfAufstehen : SpielProbeTexte.KnopfHinknien, Taste(Tastenbelegung.Ducken)));
         if (l.Liegen is { } li)
         {
             var (liegenAuf, liegenLeuchtet) = HaltungKnopf.Zustand(HaltungKnopf.Knopf.Liegen, koerper);
-            liste.Add(new(HaltungKnopf.Knopf.Liegen, new Rund(li.X, li.Y, k), liegenAuf ? "aufstehen" : "liegen", liegenLeuchtet,
-                liegenAuf ? SpielProbeTexte.KnopfAufstehen : SpielProbeTexte.KnopfHinlegen, Taste(Tastenbelegung.Kriechen)));
+            liste.Add(new(HaltungKnopf.Knopf.Liegen, new Rund(li.X, li.Y, D(KnopfAnordnung.Knopf.Liegen, k)), liegenAuf ? "aufstehen" : "liegen",
+                liegenLeuchtet, liegenAuf ? SpielProbeTexte.KnopfAufstehen : SpielProbeTexte.KnopfHinlegen, Taste(Tastenbelegung.Kriechen)));
         }
-        return liste;
+        // Luecke L4: ausgeblendete Knoepfe fehlen im Spiel (Sammelliste 481)
+        return liste.Where(h => !Aus(h.Art switch
+        {
+            HaltungKnopf.Knopf.Springen => KnopfAnordnung.Knopf.Springen,
+            HaltungKnopf.Knopf.Knien => KnopfAnordnung.Knopf.Knien,
+            _ => KnopfAnordnung.Knopf.Liegen,
+        })).ToList();
     }
 
     /// <summary>Aufgabe eines Haltungs-Knopfs (kurz getippt oder lang/nach unten gewischt) wie <c>HaltungRundAusfuehren</c> der App.</summary>
@@ -532,19 +600,31 @@ public sealed class SpielHud
     /// Handy (<see cref="HandlungKnopf.TelefonSperre"/>); am Handy und Tablet stehen beide Sticks fest sichtbar an ihrem Platz
     /// (<see cref="KnopfAnordnung.Standard"/>). <paramref name="grund"/> = freier Bereich (Breite, Hoehe, Kopfzeile oben, unten).
     /// </summary>
-    public Sticks.Bereich StickBereich(Sticks.Bereich grund, bool haltungSichtbar, bool linksSichtbar, bool telefonSichtbar)
+    public Sticks.Bereich StickBereich(Sticks.Bereich grund, bool haltungSichtbar, bool linksSichtbar, bool telefonSichtbar,
+        IReadOnlyDictionary<KnopfAnordnung.Knopf, KnopfAnordnung.Platz>? eigene = null)
     {
         if (!Daumen)
         {
             return grund;
         }
         var b = grund;
-        b = haltungSichtbar ? b with { Sperre = HaltungKnopf.Sperre(b) } : b;
-        b = linksSichtbar ? b with { SperreLinks = HandlungKnopf.Sperre(b) } : b;
-        b = telefonSichtbar ? b with { SperreTelefon = HandlungKnopf.TelefonSperre(b) } : b;
-        var lagen = KnopfAnordnung.Standard(grund);
+        // Luecke L4 (wie SpielSeite.SticksAnlegen der App): mit eigener Anordnung oder einem ausgeblendeten Knopf haelt jeder sichtbare
+        // Knopf seine eigene Flaeche frei; sonst die drei festen Sperren wie bisher
+        var flaechen = eigene ?? (KnopfAnordnung.KnopfAusgeblendet() ? KnopfAnordnung.Standard(grund) : null);
+        if (flaechen is not null)
+        {
+            b = b with { Flaechen = KnopfAnordnung.Sperren(KnopfAnordnung.Sichtbare(flaechen), b) };
+        }
+        else
+        {
+            b = haltungSichtbar ? b with { Sperre = HaltungKnopf.Sperre(b) } : b;
+            b = linksSichtbar ? b with { SperreLinks = HandlungKnopf.Sperre(b) } : b;
+            b = telefonSichtbar ? b with { SperreTelefon = HandlungKnopf.TelefonSperre(b) } : b;
+        }
+        var lagen = eigene ?? KnopfAnordnung.Standard(grund);
+        // Luecke L4: ein ausgeblendeter Stick erscheint erst unter dem Daumen (Sammelliste 481 N4)
         (double X, double Y, double R)? Fest(KnopfAnordnung.Knopf k) =>
-            lagen.TryGetValue(k, out var p) ? (p.X, p.Y, KnopfAnordnung.Durchmesser(k, grund, p.Prozent) / 2) : null;
+            KnopfAnordnung.StickSichtbar(k) && lagen.TryGetValue(k, out var p) ? (p.X, p.Y, KnopfAnordnung.Durchmesser(k, grund, p.Prozent) / 2) : null;
         return b with { FestLinks = Fest(KnopfAnordnung.Knopf.StickLinks), FestRechts = Fest(KnopfAnordnung.Knopf.StickRechts) };
     }
 

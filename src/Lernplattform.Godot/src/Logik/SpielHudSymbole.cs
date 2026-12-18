@@ -12,6 +12,27 @@ public static class SpielHudSymbole
     /// <summary>Ein Teil eines Symbols: Linienzug (Punkte, Dicke, geschlossen) oder gefuellter Kreis (Punkte = [Mitte], Halbmesser).</summary>
     public sealed record Teil(IReadOnlyList<(double X, double Y)> Punkte, double Dicke, bool Kreis = false, double Halbmesser = 0);
 
+    /// <summary>
+    /// Weisung GU-13 F1 (Ich-Sicht 50 %: das Auge war ein gefuellter Fleck, die App zeigt Umriss und Pupille): wie dick Godot eine
+    /// Linie der Dicke <paramref name="dicke"/> (Raster 24) beim Massstab <paramref name="k"/> (Bildpunkte je Rastereinheit) zeichnet.
+    /// Godot legt um geglaettete Linien einen Saum von etwa 1 Bildpunkt, darum Kern = echte Dicke - 1 (GP-64). Bisher galt
+    /// mindestens 1 (dazu runde Kappen an jedem Punkt): unter 2 Bildpunkten echter Dicke wurde die Linie so bis doppelt so dick wie
+    /// in der App. Jetzt: Kern unter 1 ohne Kappen (unter 0,05 die duenne Linie von Godot, Breite -1); ab echter Dicke 2 wie bisher.
+    /// </summary>
+    public static (float Breite, bool Kappen) Linie(double dicke, double k)
+    {
+        var echt = dicke * k;
+        var kern = echt - 1;
+        if (kern >= 1)
+        {
+            return ((float)kern, true);
+        }
+        return kern < 0.05 ? (-1f, false) : ((float)kern, false);
+    }
+
+    /// <summary>Sichtbare Breite einer Linie aus <see cref="Linie"/> (Kern + Saum 1; duenne Linie 1 Bildpunkt).</summary>
+    public static double Sichtbar((float Breite, bool Kappen) linie) => linie.Breite < 0 ? 1 : linie.Breite + 1;
+
     /// <summary>Pfade wie <c>DaumenKnopf.Zeichnen</c> der App (Text, Dicke); Kreise als „K x,y,r“.</summary>
     private static readonly Dictionary<string, (string Daten, double Dicke)[]> Pfade = new(StringComparer.Ordinal)
     {
