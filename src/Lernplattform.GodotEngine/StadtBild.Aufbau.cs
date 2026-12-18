@@ -111,6 +111,13 @@ public partial class StadtBild
             var n = d.Netze[i];
             if (_kachelNetze.Contains(i) && d.Netze[i].Art != 5)
             {
+                // Platzhalter an derselben Stelle im Baum wie der fertige Bau (KachelBauen setzt nur noch das Netz): die Grafik
+                // zeichnet gleich tiefe Flaechen in der Reihenfolge des Baums (Fund Godot-Lauf 93: Bach und Wege fehlten im Bild,
+                // wenn ein Stadtteil hinten angehaengt war)
+                var platz = new MeshInstance3D { CastShadow = GeometryInstance3D.ShadowCastingSetting.Off, Visible = false };
+                AddChild(platz);
+                _koerper.Add(platz);
+                _netzKnoten[i] = platz;
                 continue;
             }
             (meshes[i], var flaechenTeile) = Netz(n, i);

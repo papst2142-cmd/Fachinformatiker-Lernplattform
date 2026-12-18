@@ -288,7 +288,7 @@ public partial class StadtBild
 
     private protected bool KachelBereit(int k) => _teilDa is null || _teilDa[k];
 
-    private IEnumerable<int> KachelNetze(int k)
+    private protected IEnumerable<int> KachelNetze(int k)
     {
         var kk = _d!.Kacheln[k];
         return ((int[])[kk.FestMit, kk.FestOhne]).Concat(kk.HausMit).Concat(kk.HausOhne);
@@ -304,7 +304,8 @@ public partial class StadtBild
         var uhr = System.Diagnostics.Stopwatch.StartNew();
         foreach (var nr in KachelNetze(k))
         {
-            if (_netzKnoten[nr] is not null)
+            // Platzhalter aus dem Aufbau (Stelle im Baum wie ohne Nachladen); schon gebaut (mit anderem Stadtteil geteilt): weiter
+            if (_netzKnoten[nr] is not { } mi || mi.Mesh is not null)
             {
                 continue;
             }
@@ -313,15 +314,13 @@ public partial class StadtBild
             {
                 continue;
             }
-            var mi = new MeshInstance3D { Mesh = mesh, CastShadow = _schattenAn ? GeometryInstance3D.ShadowCastingSetting.On : GeometryInstance3D.ShadowCastingSetting.Off, Visible = false };
+            mi.Mesh = mesh;
+            mi.CastShadow = _schattenAn ? GeometryInstance3D.ShadowCastingSetting.On : GeometryInstance3D.ShadowCastingSetting.Off;
             for (var f = 0; f < flaechenTeile.Length; f++)
             {
                 mi.SetSurfaceOverrideMaterial(f, _stadtTeileMat[flaechenTeile[f]]);
                 _teilZahl[flaechenTeile[f]]++;
             }
-            AddChild(mi);
-            _koerper.Add(mi);
-            _netzKnoten[nr] = mi;
         }
         _kachelBauMs.Add(uhr.Elapsed.TotalMilliseconds);
         _kachelBauJe[k] = Math.Max(_kachelBauJe.GetValueOrDefault(k), uhr.Elapsed.TotalMilliseconds);
@@ -341,13 +340,13 @@ public partial class StadtBild
         var frei = new List<int>();
         foreach (var nr in KachelNetze(k))
         {
-            if (andere.Contains(nr) || _netzKnoten[nr] is not { } mi)
+            if (andere.Contains(nr) || _netzKnoten[nr] is not { Mesh: not null } mi)
             {
                 continue;
             }
-            _koerper.Remove(mi);
-            mi.QueueFree();
-            _netzKnoten[nr] = null;
+            // der Platzhalter bleibt an seiner Stelle im Baum, nur das Netz geht
+            mi.Mesh = null;
+            mi.Visible = false;
             frei.Add(nr);
         }
         KachelFreigegeben(frei);
@@ -359,8 +358,9 @@ public partial class StadtBild
     }
 
     /// <summary>
-    /// Je Bild vor <see cref="KachelnAnwenden"/>: hoechstens einen fertigen Stadtteil im Ring <c>Ladeplan.Vor</c> um die Figur bauen
-    /// (der naechste zuerst) und hoechstens einen ueber <c>Ladeplan.VorWeg</c> freigeben (wie der Nachlader der App).
+    /// Je Bild vor <see cref="KachelnAnwenden"/>: jeden fertigen Stadtteil im Nahkreis sofort, sonst hoechstens einen fertigen im
+    /// Ring <c>Ladeplan.Vor</c> um die Figur bauen (der naechste zuerst) und hoechstens einen ueber <c>Ladeplan.VorWeg</c> freigeben
+    /// (wie der Nachlader der App).
     /// </summary>
     private protected void KachelnNachladen()
     {
@@ -370,14 +370,25 @@ public partial class StadtBild
         }
         int bauen = -1, frei = -1;
         float bauenAb = float.MaxValue;
+        // Ringe nie enger als der Nahkreis (im Bildvergleich --nur-stadt ist er weiter als Ladeplan.Vor): sonst baute er einen
+        // Stadtteil im Nahkreis und gaebe ihn im selben Bild wieder frei (Fund Godot-Lauf 93, Werkzeug gegen Spiel)
+        var vor = Math.Max(Ladeplan.Vor, _d.Nah);
+        var vorWeg = Math.Max(Ladeplan.VorWeg, _d.NahWeg);
         for (var i = 0; i < _d.Kacheln.Count; i++)
         {
             var a = _ohneDunst ? 0f : _d.Kacheln[i].Abstand(_ort.X, _ort.Z);
-            if (!_gebaut.Contains(i) && a <= Ladeplan.Vor && KachelBereit(i) && a < bauenAb)
+            // fertig, aber schon im Nahkreis und nicht gebaut (Sprung der Figur: Tuer, Bilderprobe, Ort-Wechsel): sofort bauen,
+            // sonst stuende dort ein Loch (Boden und Flicken statt Haeusern); im Gehen baut der Ring Vor sie vorher
+            if (!_gebaut.Contains(i) && a <= _d.Nah && KachelBereit(i))
+            {
+                KachelBauen(i);
+                continue;
+            }
+            if (!_gebaut.Contains(i) && a <= vor && KachelBereit(i) && a < bauenAb)
             {
                 (bauen, bauenAb) = (i, a);
             }
-            else if (frei < 0 && _gebaut.Contains(i) && a > Ladeplan.VorWeg)
+            else if (frei < 0 && _gebaut.Contains(i) && a > vorWeg)
             {
                 frei = i;
             }

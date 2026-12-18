@@ -32,6 +32,8 @@ public partial class Haupt
     private readonly HashSet<int> _tkJemals = [];
     private bool _tkFertig;
     private double _tkGcPause;
+    private int _tkGebautVorher = -1, _tkGebautZahl;
+    private long _tkGebautBytes;
 
     private string? TestkarteDatei()
     {
@@ -102,6 +104,17 @@ public partial class Haupt
             _tkGeladenVorher = _geladen.Count;
         }
         _tkJemals.UnionWith(_geladen);
+        // GU-15 Schritt 4: ferne Stadtteile entladen; hoechste Zahl gleichzeitig gebauter Stadtteile und ihre Netzdaten
+        if (_gebaut.Count != _tkGebautVorher)
+        {
+            _tkGebautVorher = _gebaut.Count;
+            var netze = _gebaut.SelectMany(KachelNetze).ToHashSet();
+            var bytes = netze.Sum(nr => ((long)_d.Netze[nr].Ecken.Length + _d.Netze[nr].Indizes.Length) * 4);
+            if (bytes > _tkGebautBytes)
+            {
+                (_tkGebautBytes, _tkGebautZahl) = (bytes, _gebaut.Count);
+            }
+        }
         for (var i = 0; i < _d.Kacheln.Count; i++)
         {
             if (_d.Kacheln[i].Abstand(_ort.X, _ort.Z) <= _d.Nah && !_geladen.Contains(i) && _tkI > 1)
@@ -199,6 +212,7 @@ public partial class Haupt
                 GD.Print("TESTKARTE GRENZE (noch nicht scharf, wartet auf Nachladen): " + f);
             }
         }
+        GD.Print(string.Create(CultureInfo.InvariantCulture, $"TESTKARTE gebaut hoechstens {_tkGebautZahl} von {_d.Kacheln.Count} Stadtteilen gleichzeitig, Netzdaten {_tkGebautBytes / 1048576.0:0.0} MB (alle Netze der Stadt {_d.Netze.Sum(n => ((long)n.Ecken.Length + n.Indizes.Length) * 4) / 1048576.0:0.0} MB)"));
         GD.Print($"TESTKARTE Wechsel der Stadtteile {_tkWechsel}, je geladen {_tkJemals.Count} von {_d.Kacheln.Count}, Loecher {_tkLoecher}");
         var bericht = _sm.Bericht();
         GD.Print(bericht);
