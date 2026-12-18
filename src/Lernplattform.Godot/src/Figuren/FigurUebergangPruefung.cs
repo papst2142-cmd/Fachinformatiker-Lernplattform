@@ -18,7 +18,7 @@ namespace Lernplattform.GodotSpiel.Figuren;
 
 public static class FigurUebergangPruefung
 {
-    public readonly record struct Ergebnis(float TiefCm, string TiefWo, float SprungCm, string SprungWo, float HaltCm, float RutschCm = 0f, string RutschWo = "-");
+    public readonly record struct Ergebnis(float TiefCm, string TiefWo, float SprungCm, string SprungWo, float HaltCm, float RutschCm = 0f, string RutschWo = "-", float LuftS = 0f, string LuftWo = "-", float BallMm = 0f, string BallWo = "-");
 
     /// <summary>Grenzen: Fuesse hoechstens UnterCm unter dem Boden des Stehens; beim Anhalten rueckt kein Fuss gegenueber dem Becken
     /// mehr als SprungCm (Ruck je Bild) (Halt = groesste Verschiebung durch den Fuss-Halt, nur gemeldet).</summary>
@@ -29,6 +29,20 @@ public static class FigurUebergangPruefung
     /// des Stehens), waagrecht in der Welt um mehr als RutschCm (wie FigurGangPruefung.RutschenCm) waehrend er steht. Gegenprobe:
     /// derselbe Ablauf, aber die Figur gleitet nach dem Loslassen noch GegenprobeGleitenMs weiter (muss rot sein).</summary>
     public const float RutschCm = 2f, BodenCm = 2f, GegenprobeGleitenMs = 0.5f;
+
+    /// <summary>A 1.68.0 Teil 22 (Nico 18.12.2026 07:51 MEZ, Rock-Video Sekunde 44: beim Stehenbleiben nach dem Rennen knickt das linke Bein
+    /// hart nach): Fehlerart "Fuss haengt in der Luft": nach dem Wechsel ins Stehen (Anhalten, letzter Abschnitt, nicht "gang") liegt kein
+    /// Ballen laenger als LuftS am Stueck mehr als LuftCm (Hub eines Ruheschritts 5 cm plus BodenCm) ueber dem Boden des Stehens (ein
+    /// Ruheschritt dauert je Fuss 0,3 s). Gegenprobe: Ruheschritt wie Teil 21 (Spielfigur.RuheErsterNachWegFuerPruefung), anhalten_hoechst
+    /// bei mindestens einem Koerper rot.</summary>
+    public const float LuftCm = 7f, LuftS = 0.3f;
+
+    /// <summary>A 1.68.0 Teil 22 (Sammelliste 599: beim gewoehnlichen Losgehen aus dem Stehen sprang ein Fuss 26 cm in einem Bild):
+    /// Fehlerart "Ballen springt" in allen Ablaeufen und jedem Abschnitt: kein STEHENDER Ballen (im Bild davor hoechstens BodenCm ueber dem
+    /// Boden des Stehens und waagrecht hoechstens BallStehMm bewegt, auch jetzt am Boden) bewegt sich in einem Bild waagrecht weiter als BallSprungMm (wie
+    /// FigurAufstehenPruefung j). Neue Ablaeufe "losgehen" (Stehen, dann Gehen im Hoechsttempo) und "losgehen_ruhig"; Gegenprobe: alter Stand
+    /// (AlteUebergaengeFuerPruefung, ohne Nachsetzen im ersten Schritt) bei "losgehen" bei mindestens einem Koerper rot.</summary>
+    public const float BallSprungMm = FigurAufstehenPruefung.BallSprungMm, BallStehMm = FigurAufstehenPruefung.BallStehMm;
 
     /// <summary>Nur die Gegenprobe: Uebergaenge wie bis Teil 9 (kein Mischen der Hoehe, keine Boden-Regel, kein Loesen des Fuss-Halts;
     /// AsyncLocal, Sammelliste 307).</summary>
@@ -57,6 +71,10 @@ public static class FigurUebergangPruefung
         Vector3[]? alt2 = null;
         var t = 0f;
         var (rutsch, rutschWo) = (0f, "-");
+        var (luft, luftWo) = (0f, "-");
+        var luftSeit = new float[2];
+        var (ball, ballWo) = (0f, "-");
+        Vector3[]? ballAlt = null, ballAlt2 = null;
         var stand = new Vector3?[2];
         var amBoden = new int[2];
         foreach (var (dauer, tun, wunsch) in ablauf)
@@ -94,6 +112,28 @@ public static class FigurUebergangPruefung
                 // Sprung und Halt nur im letzten Abschnitt (Anhalten; im Laufen bewegt sich der schwingende Fuss natuerlich schnell)
                 if (nr == letzter && sp > sprung) { (sprung, sprungWo) = (sp, wo); }
                 if (nr == letzter) { halt = Math.Max(halt, sf.HaltVerschub * 100f); }
+                // Teil 22: stehender Ballen springt (Sammelliste 599)
+                if (ballAlt is not null && ballAlt2 is not null)
+                {
+                    for (var f = 0; f < 2; f++)
+                    {
+                        // am Boden im Bild davor UND jetzt (Abstossen im Rennen: der Ballen hebt ab und beschleunigt, 7 cm im ersten Bild)
+                        var amB = (ballAlt[f].Y - ort.Y - ruheTief.Value) * 100f <= BodenCm && (p[f].Y - ort.Y - ruheTief.Value) * 100f <= BodenCm;
+                        var still = new Vector2(ballAlt[f].X - ballAlt2[f].X, ballAlt[f].Z - ballAlt2[f].Z).Length() * 1000f <= BallStehMm;
+                        if (!amB || !still) { continue; }
+                        var w = new Vector2(p[f].X - ballAlt[f].X, p[f].Z - ballAlt[f].Z).Length() * 1000f;
+                        if (w > ball) { (ball, ballWo) = (w, wo + (f == 0 ? " ball_l" : " ball_r")); }
+                    }
+                }
+                ballAlt2 = ballAlt;
+                ballAlt = [p[0], p[1]];
+                // Teil 22: Fuss haengt nach dem Wechsel ins Stehen in der Luft
+                for (var f = 0; f < 2; f++)
+                {
+                    var hoch = nr == letzter && art != "gang" && (p[f].Y - ort.Y - ruheTief.Value) * 100f > LuftCm;
+                    luftSeit[f] = hoch ? luftSeit[f] + dt : 0f;
+                    if (luftSeit[f] > luft) { (luft, luftWo) = (luftSeit[f], wo + (f == 0 ? " ball_l" : " ball_r")); }
+                }
                 // Rutschen beim Anhalten (Teil 15): ein Ballen, der zwei Bilder hintereinander am Boden steht, bleibt waagrecht an seinem Platz
                 for (var f = 0; f < 2; f++)
                 {
@@ -107,13 +147,20 @@ public static class FigurUebergangPruefung
                 }
                 if (Diag)
                 {
+                    float Knie(string seite)
+                    {
+                        var (o, u, f) = (sk.GetBoneGlobalPose(sk.FindBone("thigh" + seite)).Origin, sk.GetBoneGlobalPose(sk.FindBone("calf" + seite)).Origin, sk.GetBoneGlobalPose(sk.FindBone("foot" + seite)).Origin);
+                        return Mathf.RadToDeg((u - o).AngleTo(f - u));
+                    }
+                    GD.Print(string.Create(CultureInfo.InvariantCulture,
+                        $"KNIEDIAG {name} t {t:0.000} {art} ms {gehMs:0.00} knieL {Knie("_l"):0.0} knieR {Knie("_r"):0.0} ballLy {p[0].Y - ort.Y:0.000} ballRy {p[1].Y - ort.Y:0.000} footLy {p[2].Y - ort.Y:0.000} footRy {p[3].Y - ort.Y:0.000}"));
                     GD.Print(string.Create(CultureInfo.InvariantCulture,
                         $"UEBERGANGDIAG {name} t {t:0.000} {art} ms {gehMs:0.00} m {sf.Stand.Mischung:0.00} becken {b.Y - ort.Y:0.000} {b.Z - ort.Z:0.000} ballL {rel[0].Z:0.000} ballR {rel[1].Z:0.000} tief {tiefst:0.000} unter {unter:0.0} sprung {sp:0.0} phase {sf.Stand.Phase:0.000} halt {sf.HaltVerschub:0.000} ballLy {p[0].Y - ort.Y:0.000} ballRy {p[1].Y - ort.Y:0.000} knoten {sf.Knoten.Position.Y - ort.Y:0.000}"));
                 }
             }
         }
         sf.Knoten.QueueFree();
-        return new Ergebnis(tief, tiefWo, sprung, sprungWo, halt, rutsch, rutschWo);
+        return new Ergebnis(tief, tiefWo, sprung, sprungWo, halt, rutsch, rutschWo, luft, luftWo, ball, ballWo);
     }
 
     /// <summary>Teil des Berichts (pruefung.json) und rote Funde: je Koerper die Ablaeufe, jetzt und Gegenprobe (alter Stand).</summary>
@@ -131,6 +178,8 @@ public static class FigurUebergangPruefung
                 ("anhalten_hoechst", [(3f, FigurTun.Gehen, FigurGang.HoechstMs), (3f, FigurTun.Stehen, 0f)]),
                 ("hocken", [(1f, FigurTun.Stehen, 0f), (2f, FigurTun.Ducken, 0f), (2f, FigurTun.Stehen, 0f)]),
                 ("sitzen", [(1f, FigurTun.Stehen, 0f), (2f, FigurTun.Sitzen, 0f), (2f, FigurTun.Stehen, 0f)]),
+                ("losgehen", [(1f, FigurTun.Stehen, 0f), (2f, FigurTun.Gehen, FigurGang.HoechstMs)]),
+                ("losgehen_ruhig", [(1f, FigurTun.Stehen, 0f), (2f, FigurTun.Gehen, FigurGang.RuhigMs)]),
             };
             foreach (var (name, ab) in ablaeufe)
             {
@@ -142,11 +191,11 @@ public static class FigurUebergangPruefung
                     try { e = Pruefen(wurzel, aus, name, ab); }
                     finally { AlteUebergaengeFuerPruefung.Value = false; }
                     var anhalten = name.StartsWith("anhalten", StringComparison.Ordinal);
-                    var r = e.TiefCm > UnterCm || e.RutschCm > RutschCm || (anhalten && e.SprungCm > SprungCm);
+                    var r = e.TiefCm > UnterCm || e.RutschCm > RutschCm || (anhalten && e.SprungCm > SprungCm) || (anhalten && e.LuftS > LuftS) || e.BallMm > BallSprungMm;
                     var art = alt ? "gegenprobe" : "jetzt";
-                    if (!alt && r) { rotListe.Add(string.Create(CultureInfo.InvariantCulture, $"Uebergang {k} {name}: unter Boden {e.TiefCm:0.0} cm (Grenze {UnterCm}), Sprung {e.SprungCm:0.0} cm (Grenze {SprungCm}), Rutschen {e.RutschCm:0.0} cm (Grenze {RutschCm}, {e.RutschWo})")); }
-                    zeilen.Add(string.Create(CultureInfo.InvariantCulture, $" {{\"koerper\":\"{k}\",\"ablauf\":\"{name}\",\"stand\":\"{art}\",\"unter_boden_cm\":{e.TiefCm:0.0},\"wo\":\"{e.TiefWo}\",\"sprung_cm\":{e.SprungCm:0.0},\"sprung_wo\":\"{e.SprungWo}\",\"halt_cm\":{e.HaltCm:0.0},\"rutsch_cm\":{e.RutschCm:0.0},\"rutsch_wo\":\"{e.RutschWo}\",\"rot\":{(r ? "true" : "false")}}}"));
-                    GD.Print(string.Create(CultureInfo.InvariantCulture, $"FIGURPRUEFUNG uebergang {k} {name} {art}: unter boden {e.TiefCm:0.0} cm ({e.TiefWo}) sprung {e.SprungCm:0.0} cm ({e.SprungWo}) rutsch {e.RutschCm:0.0} cm ({e.RutschWo}) halt {e.HaltCm:0.0} cm {(r ? "ROT" : "ok")}"));
+                    if (!alt && r) { rotListe.Add(string.Create(CultureInfo.InvariantCulture, $"Uebergang {k} {name}: unter Boden {e.TiefCm:0.0} cm (Grenze {UnterCm}), Sprung {e.SprungCm:0.0} cm (Grenze {SprungCm}), Rutschen {e.RutschCm:0.0} cm (Grenze {RutschCm}, {e.RutschWo}), Fuss in der Luft {e.LuftS:0.00} s (Grenze {LuftS}, {e.LuftWo}), Ballen springt {e.BallMm:0} mm (Grenze {BallSprungMm}, {e.BallWo})")); }
+                    zeilen.Add(string.Create(CultureInfo.InvariantCulture, $" {{\"koerper\":\"{k}\",\"ablauf\":\"{name}\",\"stand\":\"{art}\",\"unter_boden_cm\":{e.TiefCm:0.0},\"wo\":\"{e.TiefWo}\",\"sprung_cm\":{e.SprungCm:0.0},\"sprung_wo\":\"{e.SprungWo}\",\"halt_cm\":{e.HaltCm:0.0},\"rutsch_cm\":{e.RutschCm:0.0},\"rutsch_wo\":\"{e.RutschWo}\",\"luft_s\":{e.LuftS:0.00},\"luft_wo\":\"{e.LuftWo}\",\"ballen_mm\":{e.BallMm:0},\"ballen_wo\":\"{e.BallWo}\",\"rot\":{(r ? "true" : "false")}}}"));
+                    GD.Print(string.Create(CultureInfo.InvariantCulture, $"FIGURPRUEFUNG uebergang {k} {name} {art}: unter boden {e.TiefCm:0.0} cm ({e.TiefWo}) sprung {e.SprungCm:0.0} cm ({e.SprungWo}) rutsch {e.RutschCm:0.0} cm ({e.RutschWo}) halt {e.HaltCm:0.0} cm luft {e.LuftS:0.00} s ({e.LuftWo}) ballen {e.BallMm:0} mm ({e.BallWo}) {(r ? "ROT" : "ok")}"));
                     if (alt) { gegen[name] = gegen.GetValueOrDefault(name) || r; }
                 }
             }
@@ -161,9 +210,29 @@ public static class FigurUebergangPruefung
             zeilen.Add(string.Create(CultureInfo.InvariantCulture, $" {{\"koerper\":\"{k}\",\"ablauf\":\"anhalten_hoechst\",\"stand\":\"gegenprobe_rutschen\",\"rutsch_cm\":{g.RutschCm:0.0},\"rutsch_wo\":\"{g.RutschWo}\"}}"));
             GD.Print(string.Create(CultureInfo.InvariantCulture, $"FIGURPRUEFUNG uebergang {k} gegenprobe_rutschen: rutsch {g.RutschCm:0.0} cm ({g.RutschWo})"));
         }
+        // Gegenprobe Teil 22: Ruheschritt wie Teil 21 (erst der Fuss mit dem weiteren Weg), Anhalten aus dem Hoechsttempo: bei mindestens
+        // einem Koerper haengt ein Fuss laenger als LuftS in der Luft
+        if (System.Environment.GetEnvironmentVariable("B2UEBERGANGNUR") is not { Length: > 0 } nur3 || nur3 == "anhalten_hoechst")
+        {
+            var luftRot = false;
+            var luftText = "";
+            foreach (var (k, _) in FigurTabelle.Koerper)
+            {
+                var aus = new PyObjekt { { "koerper", k }, { "kleidung", "alltag" }, { "frisur", "kurz" }, { "haarfarbe", "braun" }, { "haut", "hell" }, { "bart", "keiner" }, { "oberteil", "cyan" } };
+                Spielfigur.RuheErsterNachWegFuerPruefung.Value = true;
+                Ergebnis g;
+                try { g = Pruefen(wurzel, aus, "gegenprobe_luft", [(3f, FigurTun.Gehen, FigurGang.HoechstMs), (3f, FigurTun.Stehen, 0f)]); }
+                finally { Spielfigur.RuheErsterNachWegFuerPruefung.Value = false; }
+                luftRot |= g.LuftS > LuftS;
+                luftText += string.Create(CultureInfo.InvariantCulture, $" {k} {g.LuftS:0.00} s;");
+                zeilen.Add(string.Create(CultureInfo.InvariantCulture, $" {{\"koerper\":\"{k}\",\"ablauf\":\"anhalten_hoechst\",\"stand\":\"gegenprobe_luft\",\"luft_s\":{g.LuftS:0.00},\"luft_wo\":\"{g.LuftWo}\"}}"));
+                GD.Print(string.Create(CultureInfo.InvariantCulture, $"FIGURPRUEFUNG uebergang {k} gegenprobe_luft: luft {g.LuftS:0.00} s ({g.LuftWo})"));
+            }
+            if (!luftRot) { rotListe.Add($"Gegenprobe Uebergang Fuss in der Luft: Ruheschritt wie Teil 21 nicht rot (Pruefung blind;{luftText})"); }
+        }
         // Gegenprobe: der alte Stand ist beim Hocken, Sitzen und Anhalten aus dem Hoechsttempo bei mindestens einem Koerper rot (sonst ist
         // die Pruefung blind)
-        foreach (var (n, g) in gegen.Where(x => !x.Value && x.Key is "hocken" or "sitzen" or "anhalten_hoechst"))
+        foreach (var (n, g) in gegen.Where(x => !x.Value && x.Key is "hocken" or "sitzen" or "anhalten_hoechst" or "losgehen"))
         {
             rotListe.Add($"Gegenprobe Uebergang {n}: alter Stand nicht rot (Pruefung blind)");
         }

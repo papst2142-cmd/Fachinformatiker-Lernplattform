@@ -117,6 +117,9 @@ public sealed class FigurGangDaten
 
     public bool Steht(bool links, float phase, float m) => Ballen(links, phase, m).Y <= Lin(links ? TiefL : TiefR, m) + Kontakt;
 
+    /// <summary>Teil 22: Hoehe des Ballens ueber seiner tiefsten Stelle in der Bewegung (Modell-Einheiten).</summary>
+    public float Hoehe(bool links, float phase, float m) => Ballen(links, phase, m).Y - Lin(links ? TiefL : TiefR, m);
+
     private static readonly Dictionary<string, FigurGangDaten> Fertig = new(StringComparer.Ordinal);
 
     public static FigurGangDaten Fuer(string koerper, FigurGelenke gl, Transform3D skelZuModell)
@@ -327,6 +330,18 @@ public sealed class Spielfigur
     /// <summary>Nur die Gegenprobe der Pruefung Aufstehen (Teil 20, aufstehen6): Uebergaenge wie fa190fa (AsyncLocal).</summary>
     public static readonly System.Threading.AsyncLocal<bool> AufstehenV6FuerPruefung = new();
 
+    /// <summary>Nur die Gegenprobe (Teil 22): beim Ruheschritt setzt immer zuerst der Fuss mit dem weiteren Weg um, auch wenn der andere
+    /// noch in der Luft haengt (Stand Teil 21; AsyncLocal).</summary>
+    public static readonly System.Threading.AsyncLocal<bool> RuheErsterNachWegFuerPruefung = new();
+
+    /// <summary>Teil 22: so lange (s) nach dem Wechsel ins Gehen gilt das Anlaufen (erster Schritt).</summary>
+    private const float AnlaufZeit = 0.6f;
+
+    private float _anlaufRest;
+
+    /// <summary>Teil 22: liegt ein Ballen beim Wechsel ins Stehen so viel (m) hoeher als der andere, haengt er in der Luft.</summary>
+    private const float RuheLuftM = 0.03f;
+
     // Teil 20: Drehschritt (Stelle der Figur nach der Drehung, Anteil der Drehung, Winkel zu Beginn), Anker der Ballen, erster Fuss,
     // Drehtempo; Anhalten am Becken (Becken beim Anhalten, Becken-Ziel)
     private (Transform3D Ende, float P, float Von)? _ds;
@@ -408,6 +423,10 @@ public sealed class Spielfigur
         public float RestZeit;
         /// <summary>Teil 15: nach dem Loesen (HaltHoch) setzt der Fuss angehoben nach statt zu schleifen.</summary>
         public bool Nachsetzen;
+
+        /// <summary>Teil 22: Nachsetzen im ersten Schritt (Sammelliste 599): der Fuss laeuft in die Bewegung zurueck, ohne an einer Landestelle
+        /// neu gehalten zu werden.</summary>
+        public bool AnlaufNach;
         /// <summary>Teil 15: Stelle (Welt), an der der nachsetzende Fuss aufsetzt (fest ab 70 % des Nachsetzens).</summary>
         public Vector3? Landung;
     }
@@ -1535,6 +1554,7 @@ public sealed class Spielfigur
                 _mischung = MischungZu(ms);
                 _phase = _art == "" ? 0f : PassendePhase();
                 _wechselDauer = 0.4f;
+                _anlaufRest = _art == "" ? 0f : AnlaufZeit;
                 if (_art != "")
                 {
                     // die Ballen halten ab dem letzten Bild der alten Haltung (kein Sprung beim ersten Gang-Bild)
@@ -1811,6 +1831,9 @@ public sealed class Spielfigur
     /// <summary>Nachsetzen nach dem Loesen (Teil 15): Dauer (s) und hoechste Hebung (m).</summary>
     public const float NachsetzenZeit = 0.2f, NachsetzenHub = 0.04f;
 
+    /// <summary>Teil 22: ab so viel (m) Zug am gehaltenen Fuss setzt er im ersten Schritt nach.</summary>
+    private const float AnlaufLosM = 0.02f;
+
     /// <summary>Hoehe des tieferen Ballens ueber dem Boden (m) im ersten Bild der Ruhehaltung, wie im Takt gehoben (Teil 15).</summary>
     private float? _ballBoden;
 
@@ -1830,6 +1853,7 @@ public sealed class Spielfigur
 
     private void FussHalt(float dt, float skala, float boden, float einheiten, bool neu)
     {
+        _anlaufRest = Math.Max(0f, _anlaufRest - dt);
         _gl.Global(_h, _g);
         var welt = Knoten.Transform * _skelZuModell;
         var inv = welt.Basis.Inverse();
@@ -1845,6 +1869,11 @@ public sealed class Spielfigur
             var ueber = ((ball.Y - boden) / einheiten) - _ballBoden.Value;
             // nach dem Loesen (HaltHoch) erst wieder halten, wenn der Rest ausgelaufen ist (sonst spraenge der Fuss zurueck)
             var steht = f.Haelt ? ueber <= 0.03f : neu && ueber <= 0.02f && (f.RestZeit <= 0f || FigurUebergangPruefung.AlteUebergaengeFuerPruefung.Value);
+            // Teil 22 (Sammelliste 599): im ersten Schritt keinen Fuss neu halten, den die Bewegung schwingen laesst (im langsamen Anlaufen
+            // bleibt er unter 2 cm hoch, der Halt hielte ihn fest, bis er 25 cm hinter dem Bein laege)
+            // (nicht beim Weggehen nach dem Aufstehen: dort gilt das eigene Nachsetzen von Teil 21, Pruefung aufstehen)
+            var anlauf = _anlaufRest > 0f && neu && _auf <= 0 && !FigurUebergangPruefung.AlteUebergaengeFuerPruefung.Value;
+            if (anlauf && !f.Haelt && !_gang.Steht(links, _phase, _mischung) && !Rueckwaerts(links)) { steht = false; }
             Vector3 verschub;
             if (steht)
             {
@@ -1857,7 +1886,14 @@ public sealed class Spielfigur
                 verschub = f.Anker - ball;
                 verschub.Y = 0;
                 var nachsetzen = false;
-                if (verschub.Length() > 0.25f * einheiten)
+                if (anlauf && verschub.Length() > AnlaufLosM * einheiten && !_gang.Steht(links, _phase, _mischung) && !Rueckwaerts(links))
+                {
+                    // A 1.68.0 Teil 22 (Sammelliste 599: beim Losgehen aus dem Stehen hielt der Fuss-Halt den Fuss, den die Bewegung schon
+                    // vorschwang, weil er im langsamen Anlaufen unter 3 cm hoch bleibt; bei 25 cm loeste er sich und sprang 26-29 cm in einem
+                    // Bild): im ersten Schritt setzt ein gehaltener Fuss, den die Bewegung schwingen laesst, angehoben nach (wie beim Aufstehen)
+                    nachsetzen = true;
+                }
+                else if (verschub.Length() > 0.25f * einheiten)
                 {
                     if (_auf > 0 && !AufstehenV6FuerPruefung.Value && !FigurUebergangPruefung.AlteUebergaengeFuerPruefung.Value && verschub.Length() <= NachsetzenMaxM * einheiten)
                     {
@@ -1880,6 +1916,7 @@ public sealed class Spielfigur
                 {
                     f.Haelt = false;
                     f.Nachsetzen = true;
+                    f.AnlaufNach = anlauf;
                     f.Landung = null;
                     f.RestZeit = NachsetzenZeit;
                 }
@@ -1896,7 +1933,7 @@ public sealed class Spielfigur
                     // (erst heben, dann vor; die letzten 30 % senkt er sich nur noch an der festen Landestelle und haelt dort sofort)
                     var e = 1f - (f.RestZeit / NachsetzenZeit);
                     var hub = new Vector3(0f, NachsetzenHub * einheiten * MathF.Sin(MathF.PI * e), 0f);
-                    if (e < 0.7f)
+                    if (e < 0.7f || f.AnlaufNach)
                     {
                         verschub = (f.Rest * (1f - Glatt(Math.Clamp((e - 0.15f) / 0.55f, 0f, 1f)))) + hub;
                     }
@@ -1910,7 +1947,7 @@ public sealed class Spielfigur
                     if (f.RestZeit <= 0f)
                     {
                         f.Nachsetzen = false;
-                        if (f.Landung is { } la && neu)
+                        if (f.Landung is { } la && neu && (!anlauf || _gang.Steht(links, _phase, _mischung) || Rueckwaerts(links)))
                         {
                             f.Haelt = true;
                             f.Anker = la;
@@ -1922,6 +1959,14 @@ public sealed class Spielfigur
                     }
                 }
                 else { verschub = f.Rest * (f.RestZeit / 0.1f); }
+                // Teil 22 (Sammelliste 599): im ersten Schritt senkt das Mischen aus dem Stehen den schwingenden Fuss (das Stehen hat beide Fuesse
+                // am Boden), er schliff bis 44 cm flach ueber den Boden; ein freier Fuss, den die Bewegung schwingen laesst, hat hier mindestens
+                // die Hoehe, die er in der Bewegung haette
+                if (anlauf && !f.Nachsetzen && !_gang.Steht(links, _phase, _mischung) && !Rueckwaerts(links))
+                {
+                    var soll = _gang.Hoehe(links, _phase, _mischung) * _m.Skala;
+                    if (soll > ueber) { verschub += new Vector3(0f, (soll - ueber) * einheiten, 0f); }
+                }
             }
             if (verschub.LengthSquared() < 1e-12f) { continue; }
             HaltVerschub = Math.Max(HaltVerschub, verschub.Length() / einheiten);
@@ -1992,6 +2037,12 @@ public sealed class Spielfigur
             wl.Y = 0;
             wr.Y = 0;
             _ruheErster = wl.LengthSquared() >= wr.LengthSquared();
+            // A 1.68.0 Teil 22 (Nico 18.12.2026 07:51 MEZ, Rock-Video Sekunde 44: "wenn sie stehen bleibt, knickt das linke Bein auf
+            // einmal nach"): beim Anhalten aus dem Rennen ist der schwingende Fuss beim Wechsel ins Stehen noch 15 cm in der Luft; bisher
+            // setzte erst der andere Fuss um (weiterer Weg), der Fuss in der Luft hing 0,3 s still und fiel dann mit 500 Grad/s Knie.
+            // Haengt ein Fuss in der Luft, setzt er zuerst auf.
+            var hoeher = (_ankerL.Y - _ankerR.Y) / einheiten;
+            if (Math.Abs(hoeher) > RuheLuftM && !RuheErsterNachWegFuerPruefung.Value) { _ruheErster = hoeher > 0f; }
         }
         HaltVerschub = 0f;
         foreach (var links in new[] { true, false })
@@ -2171,7 +2222,8 @@ public sealed class Spielfigur
         var schluessel = _m.Koerper + "|" + string.Join(",", _m.Kleidung.Where(k => k.Visible).Select(k => k.Name.ToString()).Order(StringComparer.Ordinal))
             + (FigurHandSitz.OhneSchwenkenFuerPruefung.Value ? "|ohne_schwenken" : "") + (FigurHandSitz.OhneNaechsteFuerPruefung.Value ? "|ohne_naechste" : "")
             + (FigurHandSitz.KralleFuerPruefung.Value ? "|kralle" : "") + (FigurHandSitz.OhneFingerFuerPruefung.Value ? "|ohne_finger" : "")
-            + (FigurHandSitz.OhneAbstandFuerPruefung.Value ? "|ohne_abstand" : "") + (FigurHandSitz.OhneSchleifeFuerPruefung.Value ? "|ohne_schleife" : "");
+            + (FigurHandSitz.OhneAbstandFuerPruefung.Value ? "|ohne_abstand" : "") + (FigurHandSitz.OhneSchleifeFuerPruefung.Value ? "|ohne_schleife" : "")
+            + (FigurHandSitz.OhneNachbarnFuerPruefung.Value ? "|ohne_nachbarn" : "");
         if (_handHeben is null && HandHebenVorrat.TryGetValue(schluessel, out var gemerkt))
         {
             (_handHeben, _handSchwenk) = ((gemerkt.L, gemerkt.R), (gemerkt.SL, gemerkt.SR));
@@ -2400,6 +2452,9 @@ public sealed class Spielfigur
 
     /// <summary>Teil 19: Ziel-Abstand (m) eines Fingers ueber dem Stoff, Schritt und groesste Kruemmung (Grad), Anteile der drei Glieder.</summary>
     private const float FingerZielM = 0.003f, FingerSchrittGrad = 3f, FingerMaxGrad = 60f;
+
+    /// <summary>Teil 22: groesste Kruemmung (Grad) eines Fingers ohne Auflage, der sich an seine Nachbarn anlegt (Faust-Haltung ~90 Grad).</summary>
+    private const float FingerNachbarMaxGrad = 90f;
     private static readonly float[] FingerAnteil = [0.45f, 0.35f, 0.2f];
 
     /// <summary>Kleinster Abstand (Meter) der Gelenke beider Haende in der Haltung <paramref name="h"/>.</summary>
@@ -2454,6 +2509,7 @@ public sealed class Spielfigur
         // 2. noch freie Finger kruemmen; kaeme eine Hand dabei tiefer in den Stoff als ohne, bleiben ihre noch freien Finger beim letzten
         //    Winkel davor
         var letzte = new float[8];
+        var ohneStoff = new bool[8];
         for (var grad = 0f; grad <= FingerMaxGrad + 0.01f; grad += FingerSchrittGrad)
         {
             _hF.Von(basis);
@@ -2474,7 +2530,44 @@ public sealed class Spielfigur
                 if (frei[i] * m <= FingerZielM) { (w[i], fertig[i]) = (probe[i], true); }
             }
             if (diag) { GD.Print(string.Create(System.Globalization.CultureInfo.InvariantCulture, $"HANDSITZ finger {grad:0} Grad: frei {string.Join("/", frei.Select(x => (x * m * 1000).ToString("0", System.Globalization.CultureInfo.InvariantCulture)))} mm")); }
+            if (grad == 0f) { for (var i = 0; i < 8; i++) { ohneStoff[i] = float.IsNaN(frei[i]); } }
             if (fertig.All(x => x)) { break; }
+        }
+        // 3. Teil 22 (Fund haende5: der Zeigefinger ohne Stoff darunter blieb gestreckt und stand 16-24 mm ueber den gekruemmten Nachbarn in
+        //    der Luft; Mann Peasant 72 mm: der Stoff lag tiefer, als FingerMaxGrad reicht, der Finger blieb ganz gestreckt): Finger ohne Stoff
+        //    darunter oder ohne Auflage bis FingerMaxGrad kruemmen, bis ihre Spitze hoechstens FingerZielM ueber der Spitze eines Nachbarfingers
+        //    liegt (oder FingerNachbarMaxGrad, Peasant: Zeigefinger brauchte mehr als 60 Grad); auch hier nie eine Hand tiefer in den Stoff
+        for (var i = 0; i < 8; i++) { ohneStoff[i] |= !fertig[i]; }
+        if (!FigurHandSitz.OhneNachbarnFuerPruefung.Value && ohneStoff.Any(x => x))
+        {
+            var offen = (bool[])ohneStoff.Clone();
+            var besteUeber = Enumerable.Repeat(float.PositiveInfinity, 8).ToArray();
+            for (var grad = FingerSchrittGrad; grad <= FingerNachbarMaxGrad + 0.01f && offen.Any(x => x); grad += FingerSchrittGrad)
+            {
+                _hF.Von(basis);
+                Rollen(_hF, w[8], w[9]);
+                var probe = (float[])w.Clone();
+                for (var i = 0; i < 8; i++) { if (offen[i]) { probe[i] = Mathf.DegToRad(grad); } }
+                FingerKruemmen(_hF, probe);
+                _gl.Global(_hF, _g);
+                var tk = _stoff!.Messen(i => _g[i], Vector3.Zero);
+                var m = MeterJeSkelett;
+                var ueber = FigurHandSitz.FingerUeber(_m.Skelett, i => _g[i]);
+                var freiN = _stoff.FingerFrei(i => _g[i]);
+                for (var i = 0; i < 8; i++)
+                {
+                    if (!offen[i]) { continue; }
+                    if (i < 4 ? tk.L * m > grenzeL : tk.R * m > grenzeR) { offen[i] = false; continue; }
+                    // liegt der Finger jetzt auf dem Stoff (Peasant: Stoff tiefer, als FingerMaxGrad reicht), ist er fertig
+                    if (!float.IsNaN(freiN[i]) && freiN[i] * m <= FingerZielM) { (w[i], offen[i]) = (probe[i], false); continue; }
+                    if (float.IsNaN(ueber[i])) { (w[i], offen[i]) = (probe[i], false); continue; }
+                    // der beste Winkel gilt (Peasant: ab 75 Grad kam die Spitze wieder hoeher, die Kruemmung lief unter der Hand durch)
+                    if (ueber[i] < besteUeber[i]) { (w[i], besteUeber[i]) = (probe[i], ueber[i]); }
+                    else if (ueber[i] > besteUeber[i] + (0.5f * FingerZielM / m)) { offen[i] = false; }
+                    if (ueber[i] * m <= FingerZielM) { offen[i] = false; }
+                }
+                if (diag) { GD.Print(string.Create(System.Globalization.CultureInfo.InvariantCulture, $"HANDSITZ finger ohne stoff {grad:0} Grad: ueber {string.Join("/", ueber.Select(x => (x * m * 1000).ToString("0", System.Globalization.CultureInfo.InvariantCulture)))} mm, frei {string.Join("/", freiN.Select(x => (x * m * 1000).ToString("0", System.Globalization.CultureInfo.InvariantCulture)))} mm")); }
+            }
         }
         return w;
     }

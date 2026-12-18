@@ -83,6 +83,62 @@ public static class FigurHandSitz
         return min;
     }
 
+    /// <summary>A 1.68.0 Teil 22 (Fund haende5 Pruefbilder 4: bei 8 Outfits steht der linke Zeigefinger gestreckt ueber den anderen Fingern in
+    /// der Luft): je Hand (0 links, 1 rechts) wie weit (Skelettraum, entlang Welt-Oben) die Spitze eines Fingers (ohne Daumen) hoeher liegt
+    /// als die Spitzen BEIDER Nachbarfinger (Zeigefinger: nur Mittelfinger, kleiner Finger: nur Ringfinger); das Hoechste je Hand und der
+    /// Finger.</summary>
+    /// Finger, die auf dem Stoff liegen (<paramref name="frei"/> hoechstens <paramref name="auf"/>, Skelettraum), zaehlen nicht (ein
+    /// aufliegender Finger auf gewoelbtem Oberschenkel liegt natuerlich hoeher als ein Nachbar, der ueber die Kante greift).
+    public static (float Wert, string Finger)[] FingerUeberNachbarn(Skeleton3D sk, Func<int, Transform3D> pose, float[]? frei = null, float auf = 0f)
+    {
+        var u = FingerUeber(sk, pose);
+        if (frei is not null) { for (var i = 0; i < 8; i++) { if (!float.IsNaN(frei[i]) && frei[i] <= auf) { u[i] = float.NaN; } } }
+        var erg = new (float, string)[2];
+        for (var s = 0; s < 2; s++)
+        {
+            var (best, wo) = (float.NaN, "-");
+            for (var i = 0; i < 4; i++)
+            {
+                var x = u[(s * 4) + i];
+                if (!float.IsNaN(x) && (float.IsNaN(best) || x > best)) { (best, wo) = (x, FingerNamen[i]); }
+            }
+            erg[s] = (best, wo);
+        }
+        return erg;
+    }
+
+    /// <summary>Teil 22: je Finger (links Zeige-, Mittel-, Ring-, kleiner Finger, dann rechts) wie weit (Skelettraum) seine Spitze hoeher
+    /// liegt als die Spitzen beider Nachbarfinger (NaN ohne Knochen).</summary>
+    public static float[] FingerUeber(Skeleton3D sk, Func<int, Transform3D> pose)
+    {
+        var oben = (sk.IsInsideTree() ? sk.GlobalTransform.Basis.Inverse() * Vector3.Up : Vector3.Up).Normalized();
+        var u = Enumerable.Repeat(float.NaN, 8).ToArray();
+        for (var s = 0; s < 2; s++)
+        {
+            var seite = s == 0 ? "_l" : "_r";
+            var h = new float[4];
+            var ok = true;
+            for (var i = 0; i < 4; i++)
+            {
+                var b = sk.FindBone($"{FingerNamen[i]}_04_leaf{seite}");
+                if (b < 0) { ok = false; break; }
+                h[i] = pose(b).Origin.Dot(oben);
+            }
+            if (!ok) { continue; }
+            for (var i = 0; i < 4; i++)
+            {
+                var ueber = float.PositiveInfinity;
+                if (i > 0) { ueber = Math.Min(ueber, h[i] - h[i - 1]); }
+                if (i < 3) { ueber = Math.Min(ueber, h[i] - h[i + 1]); }
+                u[(s * 4) + i] = ueber;
+            }
+        }
+        return u;
+    }
+
+    /// <summary>Pruefung (Gegenprobe Teil 22): Finger ohne Stoff darunter bleiben gestreckt (Stand Teil 21).</summary>
+    public static readonly System.Threading.AsyncLocal<bool> OhneNachbarnFuerPruefung = new();
+
     /// <summary>
     /// A 1.68.0 Teil 18 (Suche beim ersten Sitzen dauerte mit der Messung gegen die naechste Flaeche bis 19 s): Stoff-Dreiecke (ohne Aermel)
     /// und Hand-Ecken einmal je Suche lesen und hauten; je Messung nur die Hand-Ecken neu hauten, Dreiecke ueber ein Raster suchen.

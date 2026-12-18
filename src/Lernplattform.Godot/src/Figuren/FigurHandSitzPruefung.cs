@@ -14,6 +14,11 @@
 // 37 mm unter den Rock, gemessen war nur ein Bild): gemessen wird nach 2 s Sitzen ueber eine ganze Sitz-Schleife (jedes zweite Bild), es
 // zaehlt das schlechteste Bild (tiefste Hand, groesster Abstand ueber dem Stoff). Gegenprobe ohne Nachpruefung ueber die Schleife
 // (FigurHandSitz.OhneSchleifeFuerPruefung): bei mindestens einer Kleidung rot.
+// A 1.68.0 Teil 22: Fehlerart "Haende zu nah" (Fund haende4 Teil 19): kleinster Abstand der Gelenke beider Haende in jedem gemessenen Bild
+// der Schleife mindestens HaendeMm; Gegenprobe Schwenk ohne Abstand (FigurHandSitz.OhneAbstandFuerPruefung): bei mindestens einer Kleidung rot.
+// A 1.68.0 Teil 22 (Fund haende5: Zeigefinger gestreckt in der Luft): Fehlerart "Finger steht ab": keine Fingerspitze eines Fingers in
+// der Luft (mehr als SchwebtMm ueber dem Stoff oder ohne Stoff im Umkreis) mehr als SchwebtMm hoeher als die Spitzen beider Nachbarfinger (FigurHandSitz.FingerUeber, jedes gemessene Bild); Gegenprobe Finger ohne Stoff gestreckt
+// (FigurHandSitz.OhneNachbarnFuerPruefung, Stand Teil 21): bei mindestens einer Kleidung rot.
 using System;
 using System.Collections.Generic;
 using System.Globalization;
@@ -31,10 +36,13 @@ public static class FigurHandSitzPruefung
     public const float TiefeMm = 4f, GegenprobeTieferMm = 25f, SchwebtMm = 8f, GegenprobeOhneM = 0.30f;
 
     public readonly record struct Ergebnis(float L, float R, string Wo, float FreiL = float.NaN, float FreiR = float.NaN, float[]? Finger = null,
-        float HaendeMm = float.NaN);
+        float HaendeMm = float.NaN, float UeberL = float.NaN, float UeberR = float.NaN, string UeberWo = "-");
 
     /// <summary>Teil 19: Finger-Abstaende als Text (links Zeige/Mittel/Ring/klein | rechts ...), mm.</summary>
     private static string FingerText(Ergebnis e) => e.Finger is { } f ? string.Join("/", f.Take(4).Select(Zahl)) + " | " + string.Join("/", f.Skip(4).Select(Zahl)) : "-";
+
+    /// <summary>Teil 22: kleinster Abstand (mm) der Gelenke beider Haende beim Sitzen (= FigurHandSitz.HaendeMinM).</summary>
+    public const float HaendeMm = FigurHandSitz.HaendeMinM * 1000f;
 
     private static bool Schwebt(Ergebnis e) => e.FreiL > SchwebtMm || e.FreiR > SchwebtMm;
 
@@ -44,6 +52,10 @@ public static class FigurHandSitzPruefung
         var zeilen = new List<string>();
         var ohneSchwenkenRot = false;
         var ohneSchleifeRot = false;
+        var ohneAbstandRot = false;
+        var ohneAbstandText = "";
+        var ohneNachbarnRot = false;
+        var ohneNachbarnText = "";
         foreach (var (k, _) in FigurTabelle.Koerper)
         {
             var erste = true;
@@ -73,6 +85,45 @@ public static class FigurHandSitzPruefung
                 try { e17 = Messen(wurzel, aus, 0f, false); }
                 finally { FigurHandSitz.OhneNaechsteFuerPruefung.Value = false; }
                 var r = Math.Max(e.L, e.R) > TiefeMm || Schwebt(e);
+                // A 1.68.0 Teil 22 (Fehlerart zu Fund haende4 Teil 19: Fingerspitzen der einen Hand an/in der anderen Hand): kleinster Abstand
+                // der Gelenke beider Haende mindestens HaendeMinM (wie die Spielfigur beim Schwenken)
+                if (e.HaendeMm < HaendeMm)
+                {
+                    r = true;
+                    rot.Add(string.Create(CultureInfo.InvariantCulture,
+                        $"Haende zu nah beim Sitzen {k} {kl}: {e.HaendeMm:0} mm (Grenze {HaendeMm:0} mm)"));
+                }
+                // A 1.68.0 Teil 22 (Fund haende5: Zeigefinger gestreckt ueber den gekruemmten Nachbarn in der Luft): keine Fingerspitze mehr als
+                // SchwebtMm hoeher als beide Nachbarfinger, in jedem gemessenen Bild der Schleife
+                if (Math.Max(Null(e.UeberL), Null(e.UeberR)) > SchwebtMm)
+                {
+                    r = true;
+                    rot.Add(string.Create(CultureInfo.InvariantCulture,
+                        $"Finger steht ab beim Sitzen {k} {kl}: links {Zahl(e.UeberL)} mm, rechts {Zahl(e.UeberR)} mm ueber den Nachbarfingern (Grenze {SchwebtMm}, {e.UeberWo})"));
+                }
+                // Gegenprobe Teil 22: Finger ohne Stoff darunter gestreckt (Stand Teil 21) muss bei mindestens einer Kleidung abstehen
+                if (!ohneNachbarnRot)
+                {
+                    FigurHandSitz.OhneNachbarnFuerPruefung.Value = true;
+                    Ergebnis on;
+                    try { on = Messen(wurzel, aus, 0f, false); }
+                    finally { FigurHandSitz.OhneNachbarnFuerPruefung.Value = false; }
+                    ohneNachbarnRot = Math.Max(Null(on.UeberL), Null(on.UeberR)) > SchwebtMm;
+                    ohneNachbarnText += string.Create(CultureInfo.InvariantCulture, $" {k} {kl} {Zahl(on.UeberL)}/{Zahl(on.UeberR)} mm;");
+                    GD.Print(string.Create(CultureInfo.InvariantCulture, $"FIGURPRUEFUNG handsitz gegenprobe finger ohne nachbarn {k} {kl}: {Zahl(on.UeberL)}/{Zahl(on.UeberR)} mm {(ohneNachbarnRot ? "rot" : "nicht rot")}"));
+                }
+                // Gegenprobe Teil 22: Schwenk ohne Abstand der Haende (Stand Teil 18) muss bei mindestens einer Kleidung zu nah sein; nur wo die
+                // Haende schon nah beieinander liegen (unter 1,5 x Grenze, Bluse/Rock und Kleid; spart Zeit im CI-Teil der Figurpruefung)
+                if (!ohneAbstandRot && e.HaendeMm < 1.5f * HaendeMm)
+                {
+                    FigurHandSitz.OhneAbstandFuerPruefung.Value = true;
+                    Ergebnis oa;
+                    try { oa = Messen(wurzel, aus, 0f, false); }
+                    finally { FigurHandSitz.OhneAbstandFuerPruefung.Value = false; }
+                    ohneAbstandRot = oa.HaendeMm < HaendeMm;
+                    ohneAbstandText += string.Create(CultureInfo.InvariantCulture, $" {k} {kl} {oa.HaendeMm:0} mm;");
+                    GD.Print(string.Create(CultureInfo.InvariantCulture, $"FIGURPRUEFUNG handsitz gegenprobe ohne abstand {k} {kl}: haende {oa.HaendeMm:0} mm {(ohneAbstandRot ? "rot" : "nicht rot")}"));
+                }
                 if (Math.Max(e.L, e.R) > TiefeMm)
                 {
                     rot.Add(string.Create(CultureInfo.InvariantCulture,
@@ -91,8 +142,8 @@ public static class FigurHandSitzPruefung
                         $"Hand schwebt beim Sitzen {k} {kl}: links {e.FreiL:0} mm, rechts {e.FreiR:0} mm ueber dem Stoff (Grenze {SchwebtMm}, {e.Wo})"));
                 }
                 zeilen.Add(string.Create(CultureInfo.InvariantCulture,
-                    $" {{\"koerper\":\"{k}\",\"kleidung\":\"{kl}\",\"links_mm\":{e.L:0},\"rechts_mm\":{e.R:0},\"frei_links_mm\":{Zahl(e.FreiL)},\"frei_rechts_mm\":{Zahl(e.FreiR)},\"wo\":\"{e.Wo}\",\"vorher_links_mm\":{v.L:0},\"vorher_rechts_mm\":{v.R:0},\"messung_teil17_links_mm\":{e17.L:0},\"messung_teil17_rechts_mm\":{e17.R:0},\"ohne_schwenken_links_mm\":{os.L:0},\"ohne_schwenken_rechts_mm\":{os.R:0},\"ohne_schwenken_frei_links_mm\":{Zahl(os.FreiL)},\"ohne_schwenken_frei_rechts_mm\":{Zahl(os.FreiR)},\"ohne_schleife_links_mm\":{oz.L:0},\"ohne_schleife_rechts_mm\":{oz.R:0},\"suche_ms\":{suchMs:0},\"rot\":{(r ? "true" : "false")}}}"));
-                GD.Print(string.Create(CultureInfo.InvariantCulture, $"FIGURPRUEFUNG handsitz {k} {kl}: links {e.L:0} rechts {e.R:0} mm, frei {Zahl(e.FreiL)}/{Zahl(e.FreiR)} mm ({e.Wo}), vorher {v.L:0}/{v.R:0} mm, Messung Teil 17 {e17.L:0}/{e17.R:0} mm, ohne Schwenken {os.L:0}/{os.R:0} mm frei {Zahl(os.FreiL)}/{Zahl(os.FreiR)}, ohne Schleife {oz.L:0}/{oz.R:0} mm, Suche {suchMs:0} ms, finger {FingerText(e)} mm, haende {e.HaendeMm:0} mm {(r ? "ROT" : "ok")}"));
+                    $" {{\"koerper\":\"{k}\",\"kleidung\":\"{kl}\",\"links_mm\":{e.L:0},\"rechts_mm\":{e.R:0},\"frei_links_mm\":{Zahl(e.FreiL)},\"frei_rechts_mm\":{Zahl(e.FreiR)},\"wo\":\"{e.Wo}\",\"vorher_links_mm\":{v.L:0},\"vorher_rechts_mm\":{v.R:0},\"messung_teil17_links_mm\":{e17.L:0},\"messung_teil17_rechts_mm\":{e17.R:0},\"ohne_schwenken_links_mm\":{os.L:0},\"ohne_schwenken_rechts_mm\":{os.R:0},\"ohne_schwenken_frei_links_mm\":{Zahl(os.FreiL)},\"ohne_schwenken_frei_rechts_mm\":{Zahl(os.FreiR)},\"ohne_schleife_links_mm\":{oz.L:0},\"ohne_schleife_rechts_mm\":{oz.R:0},\"suche_ms\":{suchMs:0},\"haende_mm\":{Zahl(e.HaendeMm)},\"finger_ueber_links_mm\":{Zahl(e.UeberL)},\"finger_ueber_rechts_mm\":{Zahl(e.UeberR)},\"rot\":{(r ? "true" : "false")}}}"));
+                GD.Print(string.Create(CultureInfo.InvariantCulture, $"FIGURPRUEFUNG handsitz {k} {kl}: links {e.L:0} rechts {e.R:0} mm, frei {Zahl(e.FreiL)}/{Zahl(e.FreiR)} mm ({e.Wo}), vorher {v.L:0}/{v.R:0} mm, Messung Teil 17 {e17.L:0}/{e17.R:0} mm, ohne Schwenken {os.L:0}/{os.R:0} mm frei {Zahl(os.FreiL)}/{Zahl(os.FreiR)}, ohne Schleife {oz.L:0}/{oz.R:0} mm, Suche {suchMs:0} ms, finger {FingerText(e)} mm, haende {e.HaendeMm:0} mm, finger ueber nachbarn {Zahl(e.UeberL)}/{Zahl(e.UeberR)} mm ({e.UeberWo}) {(r ? "ROT" : "ok")}"));
                 if (!erste) { continue; }
                 erste = false;
                 var g = Messen(wurzel, aus, -GegenprobeTieferMm / 1000f, false);
@@ -130,12 +181,22 @@ public static class FigurHandSitzPruefung
         {
             rot.Add("Gegenprobe Hand ohne Nachpruefung ueber die Sitz-Schleife: keine Kleidung rot (Pruefung blind fuer die Hand im Lauf der Sitz-Bewegung)");
         }
+        if (!ohneNachbarnRot && System.Environment.GetEnvironmentVariable("B2HANDSITZKL") is not { Length: > 0 })
+        {
+            rot.Add($"Gegenprobe Finger ohne Stoff gestreckt: keine Kleidung rot (Pruefung blind fuer abstehende Finger;{ohneNachbarnText})");
+        }
+        if (!ohneAbstandRot && System.Environment.GetEnvironmentVariable("B2HANDSITZKL") is not { Length: > 0 })
+        {
+            rot.Add($"Gegenprobe Haende ohne Abstand: keine Kleidung zu nah (Pruefung blind fuer Haende aneinander;{ohneAbstandText})");
+        }
         if (!ohneSchwenkenRot && System.Environment.GetEnvironmentVariable("B2HANDSITZKL") is not { Length: > 0 })
         {
             rot.Add("Gegenprobe Hand ohne Schwenken: keine Kleidung rot (Pruefung blind fuer die Hand am Rand des Oberschenkels)");
         }
         return string.Join(",\n", zeilen);
     }
+
+    private static float Null(float x) => float.IsNaN(x) ? 0f : x;
 
     private static string Zahl(float x) => float.IsNaN(x) ? "null" : x.ToString("0", CultureInfo.InvariantCulture);
 
@@ -164,15 +225,22 @@ public static class FigurHandSitzPruefung
                     GD.Print(string.Create(CultureInfo.InvariantCulture, $"HANDSITZTAKT {i + 1}: links {td.L * mmd:0.0} frei {td.FreiL * mmd:0.0} ({td.WoL}) rechts {td.R * mmd:0.0} frei {td.FreiR * mmd:0.0}"));
                 }
             }
-            var t = FigurHandSitz.Messen(sk, sf.Modell.Haut, sf.Modell.Kleidung, sk.GetBoneGlobalPose, Vector3.Zero);
+            var st = FigurHandSitz.Stoff.Bauen(sk, sf.Modell.Haut, sf.Modell.Kleidung, sk.GetBoneGlobalPose);
+            var t = st.Messen(sk.GetBoneGlobalPose, Vector3.Zero);
             var mm = sk.GlobalTransform.Basis.Y.Length() * 1000f;
+            var haende = FigurHandSitz.HaendeAbstand(sk, sk.GetBoneGlobalPose);
+            var ueber = FigurHandSitz.FingerUeberNachbarn(sk, sk.GetBoneGlobalPose, st.FingerFrei(sk.GetBoneGlobalPose), SchwebtMm / mm);
             // Teil 20: eine ganze Sitz-Schleife weiter, jedes zweite Bild; das schlechteste Bild zaehlt (tiefste Hand, groesster Abstand)
             var schleife = (int)MathF.Ceiling(FigurBewegungen.Hole("Sitting_Idle_Loop").Length / dt);
             for (var i = 0; i < schleife; i++)
             {
                 sf.Takt(dt, hl.Ort, 0f, 1f, 0f, FigurTun.Sitzen, hl);
                 if (i % 2 != 1) { continue; }
-                var ti = FigurHandSitz.Messen(sk, sf.Modell.Haut, sf.Modell.Kleidung, sk.GetBoneGlobalPose, Vector3.Zero);
+                var sti = FigurHandSitz.Stoff.Bauen(sk, sf.Modell.Haut, sf.Modell.Kleidung, sk.GetBoneGlobalPose);
+                var ti = sti.Messen(sk.GetBoneGlobalPose, Vector3.Zero);
+                haende = Math.Min(haende, FigurHandSitz.HaendeAbstand(sk, sk.GetBoneGlobalPose));
+                var ui = FigurHandSitz.FingerUeberNachbarn(sk, sk.GetBoneGlobalPose, sti.FingerFrei(sk.GetBoneGlobalPose), SchwebtMm / mm);
+                for (var q = 0; q < 2; q++) { if (!float.IsNaN(ui[q].Wert) && (float.IsNaN(ueber[q].Wert) || ui[q].Wert > ueber[q].Wert)) { ueber[q] = ui[q]; } }
                 static float Mehr(float a, float b) => float.IsNaN(a) ? b : float.IsNaN(b) ? a : Math.Max(a, b);
                 t = t with
                 {
@@ -181,8 +249,7 @@ public static class FigurHandSitzPruefung
                 };
             }
             var finger = FigurHandSitz.FingerFrei(sk, sf.Modell.Haut, sf.Modell.Kleidung, sk.GetBoneGlobalPose).Select(x => x * mm).ToArray();
-            var haende = FigurHandSitz.HaendeAbstand(sk, sk.GetBoneGlobalPose) * mm;
-            return new Ergebnis(t.L * mm, t.R * mm, $"links {t.WoL}, rechts {t.WoR}", t.FreiL * mm, t.FreiR * mm, finger, haende);
+            return new Ergebnis(t.L * mm, t.R * mm, $"links {t.WoL}, rechts {t.WoR}", t.FreiL * mm, t.FreiR * mm, finger, haende * mm, ueber[0].Wert * mm, ueber[1].Wert * mm, $"links {ueber[0].Finger}, rechts {ueber[1].Finger}");
         }
         finally
         {
