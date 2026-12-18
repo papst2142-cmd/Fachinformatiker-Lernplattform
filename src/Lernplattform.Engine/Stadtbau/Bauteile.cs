@@ -291,6 +291,36 @@ public static class Bauteile
     /// <summary>Lage des Tuerblatts im Tuerteil (Drehung 0, Masse des Pakets): Vorderseite buendig mit der Aussenseite z = 1,5.</summary>
     public const float HallenTuerZ = 1.35f;
 
+    /// <summary>
+    /// Weisung P12-1030 Punkt 2 / P12-1013 (Nico: echtes Tuerblatt statt blauer Glasflaeche): CC0-Tuer (Kenney Modular
+    /// <c>door-brown</c>, genau so gross wie die Glasoeffnung), die in die Glastuer der Teile „Tür“ und „Tür mit Rahmen“ kommt.
+    /// </summary>
+    public const string TuerblattTeil = Praefix + "door-brown";
+
+    /// <summary>Die Teile, die das Tuerblatt bekommen (nur Glastuer ohne Fenster daneben, Weisung P12-1030 Punkt 2).</summary>
+    public static bool MitTuerblatt(string id) => id is Praefix + "building-door" or Praefix + "building-edges-door";
+
+    /// <summary>Vorderseite der Fassade der Tuerteile (Masse des Pakets, Drehung 0): das Tuerblatt schliesst buendig ab (keine Laibung ohne Boden).</summary>
+    public const float TuerblattVorn = 0.5f;
+
+    /// <summary>
+    /// P12-1029 F3: Klinke in Handhoehe auf dem Tuerblatt (Masse des Pakets, Drehung 0): Mitte quer bei x = -0,04 (Seite wie
+    /// <see cref="StadtTueren.TuerblattSetzen"/>: 0,06 vor der Kante), Unterkante 0,45 der Tuerhoehe, Groesse wie die Klinke des Spiels.
+    /// </summary>
+    public static readonly Vector3 KlinkeMin = new(-0.04f - (StadtTueren.KlinkeBreit / 2), 0.225f, TuerblattVorn);
+
+    /// <summary>Gegenprobe Weisung P12-1030 Punkt 2: Tuerteile mit Glastuer wie bis S 0.83.0 (kein Tuerblatt, keine Klinke; nur Tests, je Ablauf).</summary>
+    public static bool TuerblattTeilAltFuerTests { get => TuerblattTeilAlt.Value; set => TuerblattTeilAlt.Value = value; }
+    private static readonly AsyncLocal<bool> TuerblattTeilAlt = new();
+
+    /// <summary>Gegenprobe P12-1031: Tuerblatt in seinen eigenen Farben (vom Spiel nicht als Tuerblatt erkannt; nur Tests, je Ablauf).</summary>
+    public static bool TuerblattEigeneFarbenFuerTests { get => TuerblattEigeneFarben.Value; set => TuerblattEigeneFarben.Value = value; }
+    private static readonly AsyncLocal<bool> TuerblattEigeneFarben = new();
+
+    /// <summary>Dreiecke, die <see cref="Zusammensetzen"/> fuer das Tuerblatt eines Tuerteils anhaengt (Tuerblatt und Klinke).</summary>
+    private static int TuerblattDreiecke(string id, Func<string, GrafikModell?> modell) =>
+        !TuerblattTeilAlt.Value && MitTuerblatt(id) ? (modell(TuerblattTeil)?.Dreiecke ?? 0) + 12 : 0;
+
     /// <summary>Dachaufsaetze (fuer Wohnbau und Halle): liegen auf dem Dach, belegen kein Feld, Massstab 1 wie im Katalog.</summary>
     public static readonly IReadOnlyDictionary<string, Ausrichtung> TabelleAufsatz = new Dictionary<string, Ausrichtung>(StringComparer.Ordinal)
     {
@@ -583,13 +613,46 @@ public static class Bauteile
                 var tuer = modell(HallenTuer) ?? throw new InvalidDataException("Teil fehlt: " + HallenTuer);
                 Hinzu(tuer, Matrix4x4.CreateTranslation(0, 0, HallenTuerZ) * lage, true);
             }
+            // Weisung P12-1030 Punkt 2: Tuerblatt buendig vorn in die Glastuer, in der Farbe des Tuerblatts wie die Tuer der Halle
+            // (P12-1031: so erkennt die Stadt es als eigene Tuer und faerbt es in der gewaehlten Tuer-Farbe), dazu die Klinke
+            if (!TuerblattTeilAlt.Value && MitTuerblatt(t.Id))
+            {
+                var blatt = modell(TuerblattTeil) ?? throw new InvalidDataException("Teil fehlt: " + TuerblattTeil);
+                Hinzu(blatt, Matrix4x4.CreateTranslation(0, 0, TuerblattVorn - blatt.Max.Z) * lage, !TuerblattEigeneFarben.Value);
+                Quader(KlinkeMin, KlinkeMin + new Vector3(StadtTueren.KlinkeBreit, StadtTueren.KlinkeHoch, StadtTueren.KlinkeVor), lage, StadtTueren.Klinke);
+            }
         }
         return new GrafikModell(name, [.. ecken], [.. farben], [.. eckFarben]);
+
+        // ein Kasten (12 Dreiecke, Umlauf nach aussen) in einer Farbe
+        void Quader(Vector3 a, Vector3 b, Matrix4x4 lage, Vector3 farbe)
+        {
+            var c = new byte[] { (byte)MathF.Round(farbe.X * 255), (byte)MathF.Round(farbe.Y * 255), (byte)MathF.Round(farbe.Z * 255) };
+            Vector3 P(int i) => new((i & 1) == 0 ? a.X : b.X, (i & 2) == 0 ? a.Y : b.Y, (i & 4) == 0 ? a.Z : b.Z);
+            // je Seite vier Ecken gegen den Uhrzeigersinn von aussen gesehen
+            int[][] seiten = [[0, 4, 6, 2], [1, 3, 7, 5], [0, 1, 5, 4], [2, 6, 7, 3], [0, 2, 3, 1], [4, 5, 7, 6]];
+            foreach (var q in seiten)
+            {
+                foreach (var (i, j, k) in (ReadOnlySpan<(int, int, int)>)[(q[0], q[1], q[2]), (q[0], q[2], q[3])])
+                {
+                    foreach (var e in (ReadOnlySpan<int>)[i, j, k])
+                    {
+                        var p = Vector3.Transform(P(e), lage);
+                        ecken.Add(p.X);
+                        ecken.Add(p.Y);
+                        ecken.Add(p.Z);
+                        eckFarben.AddRange(c);
+                    }
+                    farben.AddRange(c);
+                }
+            }
+        }
     }
 
     /// <summary>Dreiecke aller Teile (unbekannte oder fehlende zaehlen 0).</summary>
     public static int Dreiecke(IEnumerable<Teil> teile, Func<string, GrafikModell?> modell) =>
-        teile.Sum(t => t.Art is null ? 0 : (modell(t.Id)?.Dreiecke ?? 0) + (IstHalle(t.Id) && t.Art.Tuer ? modell(HallenTuer)?.Dreiecke ?? 0 : 0));
+        teile.Sum(t => t.Art is null ? 0 : (modell(t.Id)?.Dreiecke ?? 0) + (IstHalle(t.Id) && t.Art.Tuer ? modell(HallenTuer)?.Dreiecke ?? 0 : 0)
+            + TuerblattDreiecke(t.Id, modell));
 
     /// <summary>
     /// Das Modell der Stadt (<c>karte.modelle</c>): ein Block genau ueber dem Kasten des zusammengesetzten Gebaeudes. Das

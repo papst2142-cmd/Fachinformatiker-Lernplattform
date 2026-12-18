@@ -600,6 +600,23 @@ public static partial class StadtTueren
             farben[(d * 3) + 2] = (byte)MathF.Round(blatt.Z * 255);
         }
         umgefaerbt[tuer.Stueck] = gm.MitFarben(farben);
+        // Weisung P12-1030 Punkt 2: das Tuerteil bringt seine Klinke schon mit (Werkzeug und Spiel gleich), keine zweite
+        var klinke = new byte[] { (byte)MathF.Round(Klinke.X * 255), (byte)MathF.Round(Klinke.Y * 255), (byte)MathF.Round(Klinke.Z * 255) };
+        for (var d = 0; d < gm.Dreiecke; d++)
+        {
+            if (gm.Farben.AsSpan(d * 3, 3).SequenceEqual(klinke))
+            {
+                var (a, b, c) = Ecken(gm, d, stuecke[tuer.Stueck].Lage);
+                var m = (a + b + c) / 3;
+                var r = new Vector2(m.X, m.Z) - wand;
+                var t = -Vector2.Dot(r, aussen);
+                if (Vector2.Dot(r, quer) is var q && q >= tuer.A1 - 0.05f && q <= tuer.A2 + 0.05f && t >= tuer.Tiefe - 0.1f && t <= tuer.Tiefe + 0.15f
+                    && m.Y <= tuer.Oben + 0.1f)
+                {
+                    return;
+                }
+            }
+        }
         // Klinke 0,06 vor der Kante, auf der Seite, auf der weniger Tuer liegt (Kenney-Tueren sind mittig: Seite +quer)
         var seite = tuer.A2 - 0.06f - (KlinkeBreit / 2);
         var mitte = wand + (quer * seite) - (aussen * tuer.Tiefe);
