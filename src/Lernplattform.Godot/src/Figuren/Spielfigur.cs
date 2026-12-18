@@ -2358,29 +2358,37 @@ public sealed class Spielfigur
         var zl = new float[SchleifeBilder];
         var zr = new float[SchleifeBilder];
         var schritt = Mathf.DegToRad(SchleifeFeinGrad / 2f);
+        // schnell (Fund Teil 21: 15 Winkel je Bild kosteten beim Hinsetzen 1,6-5,9 s): vom besten Winkel des Bilds davor aus (die Bewegung
+        // ist stetig) in SchleifeFeinGrad-Schritten nach beiden Seiten, solange es besser wird (hoechstens -SchleifeMinGrad..SchleifeMaxSucheGrad)
+        var (minZ, maxZ) = (Mathf.DegToRad(-SchleifeMinGrad), Mathf.DegToRad(SchleifeMaxSucheGrad));
         for (var k = 0; k < SchleifeBilder; k++)
         {
-            var (bl, br) = Guete(k, 0f, 0f);
-            // schon gut (hoechstens SchleifeTiefeM tief und SchleifeFreiM frei): nicht suchen
-            if (bl <= 0f && br <= 0f) { continue; }
-            // fein (Fund Pruefung handsitz, Hemd links: 3 Grad heben die Hand schon um 10 mm): in SchleifeFeinGrad zwischen -SchleifeMinGrad
-            // und SchleifeMaxSucheGrad
-            for (var grad = -SchleifeMinGrad; grad <= SchleifeMaxSucheGrad + 1e-3f; grad += SchleifeFeinGrad)
+            var (sl0, sr0) = k > 0 ? (zl[k - 1], zr[k - 1]) : (0f, 0f);
+            var (bl, br) = Guete(k, sl0, sr0);
+            (zl[k], zr[k]) = (sl0, sr0);
+            var proben = 1;
+            if (bl > 0f || br > 0f || k == 0)
             {
-                if (Math.Abs(grad) < 1e-3f) { continue; }
-                var z = Mathf.DegToRad(grad);
-                var (ql, qr) = Guete(k, bl > 0f ? z : zl[k], br > 0f ? z : zr[k]);
-                if (bl > 0f && ql < bl - 1e-5f) { (bl, zl[k]) = (ql, z); }
-                if (br > 0f && qr < br - 1e-5f) { (br, zr[k]) = (qr, z); }
+                // je Seite: Richtung suchen, dann laufen, solange es besser wird
+                foreach (var richt in new[] { schritt, -schritt })
+                {
+                    var (gehL, gehR) = (true, true);
+                    var (cl, cr) = (zl[k], zr[k]);
+                    while (gehL || gehR)
+                    {
+                        var nl = gehL ? Math.Clamp(cl + richt, minZ, maxZ) : cl;
+                        var nr = gehR ? Math.Clamp(cr + richt, minZ, maxZ) : cr;
+                        if (Math.Abs(nl - cl) < 1e-6f) { gehL = false; }
+                        if (Math.Abs(nr - cr) < 1e-6f) { gehR = false; }
+                        if (!gehL && !gehR) { break; }
+                        var (ql, qr) = Guete(k, nl, nr);
+                        proben++;
+                        if (gehL) { if (ql < bl - 1e-5f) { (bl, zl[k], cl) = (ql, nl, nl); } else { gehL = false; } }
+                        if (gehR) { if (qr < br - 1e-5f) { (br, zr[k], cr) = (qr, nr, nr); } else { gehR = false; } }
+                    }
+                }
             }
-            var (zl1, zr1) = (zl[k], zr[k]);
-            foreach (var d in new[] { -schritt, schritt })
-            {
-                var (ql, qr) = Guete(k, zl1 + d, zr1 + d);
-                if (ql < bl - 1e-5f) { (bl, zl[k]) = (ql, zl1 + d); }
-                if (qr < br - 1e-5f) { (br, zr[k]) = (qr, zr1 + d); }
-            }
-            if (diag) { GD.Print(string.Create(System.Globalization.CultureInfo.InvariantCulture, $"HANDSITZ schleife bild {k}: zusaetzlich {Mathf.RadToDeg(zl[k]):0.0}/{Mathf.RadToDeg(zr[k]):0.0} Grad, Guete {bl * 1000:0.0}/{br * 1000:0.0} mm")); }
+            if (diag) { GD.Print(string.Create(System.Globalization.CultureInfo.InvariantCulture, $"HANDSITZ schleife bild {k}: zusaetzlich {Mathf.RadToDeg(zl[k]):0.0}/{Mathf.RadToDeg(zr[k]):0.0} Grad, Guete {bl * 1000:0.0}/{br * 1000:0.0} mm, {proben} Proben")); }
         }
         return (zl, zr);
     }
