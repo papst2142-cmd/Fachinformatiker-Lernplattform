@@ -47,10 +47,12 @@ public static class StadtRechnen
             var lernen = Core.Inhalte.Lerninhalte.Laden(n => Muss("inhalte/" + n + ".json"));
             SpielThemen.Standard ??= new SpielThemen(lernen);
         }
-        var breit = GrundrisseBreit.Lesen(lesen);
+        // P12-1024 B5: mit Vorrat die breiten Grundrisse und den Spiel-Inhalt ohne Karte nur einmal lesen (je Rechnung eine Kopie)
+        var breit = teilbau is null ? GrundrisseBreit.Lesen(lesen) : teilbau.Breit ??= GrundrisseBreit.Lesen(lesen);
         var geltend = SpielRaumErsatz.Fassung(GrundrisseBreit.Fassung(fassung ?? AktiveFassung.Laden(lesen), breit));
         var karte = PythonJson.Utf8(PythonJson.Standard(geltend.Karte));
-        var inhalt0 = SpielInhalt.Laden(name => name == "orte" ? karte : lesen("inhalte/spiel/" + name + ".json"), null);
+        var inhalt0 = teilbau is null ? SpielInhalt.Laden(name => name == "orte" ? karte : lesen("inhalte/spiel/" + name + ".json"), null)
+            : teilbau.InhaltMitKarte(karte, () => SpielInhalt.Laden(name => name == "orte" ? null : lesen("inhalte/spiel/" + name + ".json"), null));
         var mitMoebeln = Geschaefte.NeueMoebelEinfuegen(inhalt0, teilbau is null ? Py.Lesen(Muss("inhalte_csharp/spiel/geschaefte.json")) as PyObjekt
             : teilbau.Geschaefte ??= Py.Lesen(Muss("inhalte_csharp/spiel/geschaefte.json")) as PyObjekt);
         var inhalt = SpielRaumErsatz.Inhalt(GrundrisseBreit.Einsetzen(mitMoebeln, GrundrisseBreit.Inhalt, breit), geltend);
@@ -319,6 +321,28 @@ public static class StadtRechnen
         internal GrafikBibliothek? Basis;
         internal PyObjekt? Feste;
         internal PyObjekt? Geschaefte;
+        internal GrundrisseBreit.Daten? Breit;
+        private PyObjekt? _inhaltOhneKarte;
+
+        /// <summary>Gegenprobe P12-1024 (nur Probe/Tests): die Karte nicht einsetzen (der Inhalt behaelt die Orte der ersten Rechnung).</summary>
+        internal bool KarteAltFuerProbe { get; set; }
+
+        private PyObjekt? _ersteKarte;
+
+        /// <summary>
+        /// P12-1024 B5: Spiel-Inhalt wie <c>SpielInhalt.Laden</c> mit der Karte <paramref name="karte"/> als "orte". Alles ausser der Karte
+        /// wird nur einmal gelesen (<paramref name="ohneKarte"/>, "orte" dort leer); jede Rechnung bekommt davon eine eigene tiefe Kopie
+        /// (die Rechnung haengt Moebel an und setzt Raeume ein) und die Karte an derselben Stelle wie beim Laden.
+        /// </summary>
+        internal PyObjekt InhaltMitKarte(byte[] karte, Func<PyObjekt> ohneKarte)
+        {
+            _inhaltOhneKarte ??= ohneKarte();
+            var inhalt = (PyObjekt)Py.Kopie(_inhaltOhneKarte)!;
+            var orte = Py.Lesen(karte);
+            _ersteKarte ??= orte as PyObjekt;
+            Py.Setzen(inhalt, "orte", KarteAltFuerProbe ? Py.Kopie(_ersteKarte) : orte);
+            return inhalt;
+        }
         private GrafikBibliothek? _letzte;
 
         public StadtSzene.Vorrat Szene { get; } = new();

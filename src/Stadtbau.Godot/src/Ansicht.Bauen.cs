@@ -115,6 +115,8 @@ public partial class Ansicht : IDreiBild
             {
                 // P12-1012: nach einer Aenderung ohne die Pruefzeilen des Spiels (die rechnet das Oeffnen)
                 _teilbau.Pruefen = BauprobeOhneTeilbau;
+                // P12-1024 B5 Gegenprobe der Teilbauprobe: der Inhalt behaelt die Karte der ersten Rechnung (Bytes muessen ungleich werden)
+                _teilbau.KarteAltFuerProbe = AlleArgs().Contains("--teilbau-karte-alt");
                 d = StadtRechnen.Rechnen(Quelle.Lesen, _ => { }, true, true, fest, jahreszeit, fassung, s => szene = s, alleOrte: true, grafikDazu: GrafikDazu(fassung),
                     teilbau: BauprobeOhneTeilbau ? null : _teilbau);
             }
