@@ -41,6 +41,9 @@ public sealed partial class StadtSzene
 
         public int KachelnNeu { get; internal set; }
 
+        /// <summary>P12-1022: Hausnetze, die das letzte Packen neu gebaut hat (die anderen kamen aus dem Vorrat).</summary>
+        public int KachelHaeuserNeu { get; internal set; }
+
         /// <summary>Zaehlung des letzten Baus: uebernommene und neu gebaute Teile (Orte, Hausnetze, Paket-Netz).</summary>
         public int Uebernommen { get; internal set; }
 
@@ -98,7 +101,9 @@ public sealed partial class StadtSzene
         /// <summary>A 1.56.1 (GP-74 T1): je Teil des Hauses, ob es zu einer Tuerplatte gehoert (ohne Schnee, Wand-Textur auch oben).</summary>
         public bool[] Platten { get; init; } = [];
 
-        public bool GleichWie(HausEingang b) => Id == b.Id && StueckeVon == b.StueckeVon && Jahreszeit == b.Jahreszeit && Questgeber == b.Questgeber && Textur == b.Textur
+        // P12-1022 (B1): die Saat des Fensterlichts zaehlt die Stuecke im Haus; die Stelle des Hauses in der Liste der Stadt aendert
+        // das Netz dann nicht mehr (nur mit der Gegenprobe GlasWieBisherFuerTests wie bisher)
+        public bool GleichWie(HausEingang b) => Id == b.Id && (StueckeVon == b.StueckeVon || !GlasWieBisher.Value) && Jahreszeit == b.Jahreszeit && Questgeber == b.Questgeber && Textur == b.Textur
             && TeileGleich(Teile, b.Teile) && Licht.AsSpan().SequenceEqual(b.Licht) && Platten.AsSpan().SequenceEqual(b.Platten)
             && StueckeGleich(Stuecke, b.Stuecke) && ModelleGleich(Modelle, b.Modelle);
     }

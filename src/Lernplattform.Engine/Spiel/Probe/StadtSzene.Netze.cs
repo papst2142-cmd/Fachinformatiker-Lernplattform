@@ -391,7 +391,7 @@ public sealed partial class StadtSzene
                     var flaechen = new List<Vector3>();
                     netz.Hinzu(modell, Stuecke[i].Lage, null, flaechen);
                     OhneTexturMerken(ohne, Stuecke[i].Name, ecken, netz.AnzahlEcken);
-                    Nachtlicht.GlasMarkieren(netz, von, haus.Id + "|" + i.ToString(CultureInfo.InvariantCulture), flaechen);
+                    Nachtlicht.GlasMarkieren(netz, von, GlasSaat(haus, i), flaechen);
                 }
             }
             if (!mitTexturen)
@@ -425,7 +425,7 @@ public sealed partial class StadtSzene
                 // A 1.51.0 (P12-644): Baeume im Hausnetz bleiben wie heute, auch in der Faerbung (gebackenes Licht unveraendert)
                 gefaerbt.Hinzu(modell, Stuecke[i].Lage, ModellFaerbungHeute(modell, Stuecke[i].Lage, art), flaechen);
                 OhneTexturMerken(ohne, Stuecke[i].Name, ecken, gefaerbt.AnzahlEcken);
-                Nachtlicht.GlasMarkieren(gefaerbt, von, haus.Id + "|" + i.ToString(CultureInfo.InvariantCulture), flaechen);
+                Nachtlicht.GlasMarkieren(gefaerbt, von, GlasSaat(haus, i), flaechen);
             }
         }
         if (!mitTexturen)
@@ -830,4 +830,22 @@ public sealed partial class StadtSzene
             netz.Hinzu(new Teil(TeilArt.Quader, unten.X - b, h == 0 ? unten.Y : mitte, unten.Z - b, unten.X + b, h == 0 ? mitte : oben.Y, unten.Z + b, summe[h] / zahl[h]));
         }
     }
+    /// <summary>
+    /// S 0.83.0 (Weisung P12-1022, Nico 18.12.2026 „Ja, jedes Haus wuerfelt selbst“; P12-1023): Saat des Leucht-Wuerfels der Glasscheiben
+    /// eines Modells am Haus aus dem Namen des Hauses (enthaelt den Ort) und der Nummer des Stuecks IM HAUS. Bis S 0.82.0 war es die
+    /// Nummer in der Liste der ganzen Stadt: ein Baum mehr oder weniger verschob sie, dann leuchteten nachts in vielen Haeusern andere
+    /// Scheiben und der Teilbau des Werkzeugs musste diese Hausnetze neu bauen. Die Abwechslung je Haus bleibt (Name des Hauses in der
+    /// Saat, Test <c>GlasWuerfel_JedesHausWuerfeltSelbst</c>). Spiel und Werkzeug gleich.
+    /// </summary>
+    internal static string GlasSaat(StadtHaus haus, int i) => GlasWieBisher.Value
+        ? haus.Id + "|" + i.ToString(CultureInfo.InvariantCulture)
+        : (GlasOhneHaus.Value ? "" : haus.Id) + "|" + (i - haus.StueckeVon).ToString(CultureInfo.InvariantCulture);
+
+    /// <summary>Gegenprobe P12-1022: Saat wie bis S 0.82.0 (Nummer in der ganzen Stadt; nur die festen Szenen-Werte und Tests, je Ablauf).</summary>
+    public static bool GlasWieBisherFuerTests { get => GlasWieBisher.Value; set => GlasWieBisher.Value = value; }
+    private static readonly AsyncLocal<bool> GlasWieBisher = new();
+
+    /// <summary>Gegenprobe P12-1023: Saat ohne Namen des Hauses (gleiche Muster in gleichen Haeusern; nur Tests, je Ablauf).</summary>
+    public static bool GlasOhneHausFuerTests { get => GlasOhneHaus.Value; set => GlasOhneHaus.Value = value; }
+    private static readonly AsyncLocal<bool> GlasOhneHaus = new();
 }

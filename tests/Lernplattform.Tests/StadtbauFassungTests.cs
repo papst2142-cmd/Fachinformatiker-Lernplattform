@@ -267,12 +267,16 @@ public sealed class StadtbauFassungTests
         Laubersatz.AusFuerTests = true;
         // A 1.51.0 (P12-648): Kaesten an der Kante des Hauskastens (eigene Probe in TuerenNicoStadtTests)
         StadtSzene.TorAltFuerTests = true;
+        // S 0.83.0 (P12-1022 F2 = a): Fensterlicht-Wuerfel wie bis S 0.82.0 (eigene Probe in GlasWuerfelTests und
+        // GlasWuerfel_Fassung0_FesterWert)
+        StadtSzene.GlasWieBisherFuerTests = true;
         try
         {
             SzeneRechnerunabhaengigAlt();
         }
         finally
         {
+            StadtSzene.GlasWieBisherFuerTests = false;
             StadtSzene.TorAltFuerTests = false;
             Laubersatz.AusFuerTests = false;
             Tannenersatz.AusFuerTests = false;
@@ -414,18 +418,50 @@ public sealed class StadtbauFassungTests
         Tannenmodelle.AltFuerTests = true;
         // A 1.51.0: feste Werte mit der Darstellung bis A 1.50.0 (Fenster b, Baeume B, Daecher haben eigene Proben)
         using var stand = new StandA150();
+        // S 0.83.0 (P12-1022 F2 = a): Fensterlicht-Wuerfel wie bis S 0.82.0 (eigene Probe in GlasWuerfelTests)
+        StadtSzene.GlasWieBisherFuerTests = true;
         try
         {
             SzeneFernAlt();
         }
         finally
         {
+            StadtSzene.GlasWieBisherFuerTests = false;
             Tannenmodelle.AltFuerTests = false;
             StadtSzene.ZugImFestnetzFuerTests = false;
             StadtSzene.TexturenAusFuerTests = false;
             StadtSzene.WegHochAltFuerTests = false;
         }
     }
+
+    /// <summary>
+    /// S 0.83.0 (P12-1022 F2 = a): fester Wert des Fensterlichts je Haus (Wuerfel je Haus) in Fassung 0, Sommer: je Haus die Zahl der
+    /// leuchtenden Ecken nah. Gegenprobe: mit dem Wuerfel wie bisher (Nummer in der ganzen Stadt) ein anderer Wert.
+    /// </summary>
+    [Fact]
+    public void GlasWuerfel_Fassung0_FesterWert()
+    {
+        static string Wert()
+        {
+            var szene = SzeneAusFassung(null, Jahreszeit.Sommer);
+            return string.Join(", ", szene.Haeuser.Select(h => (h.Id, An: Leuchtend(szene.HausNetz(h)))).Where(x => x.An > 0)
+                .Select(x => x.Id + " " + x.An.ToString(CultureInfo.InvariantCulture)));
+        }
+        static int Leuchtend(Netz n) => Enumerable.Range(0, n.AnzahlEcken).Count(e => Nachtlicht.Leuchtet(n.FarbeAn(e)));
+        var neu = Wert();
+        Assert.Equal(GlasJeHausFassung0, neu);
+        StadtSzene.GlasWieBisherFuerTests = true;
+        try
+        {
+            Assert.NotEqual(GlasJeHausFassung0, Wert());
+        }
+        finally
+        {
+            StadtSzene.GlasWieBisherFuerTests = false;
+        }
+    }
+
+    private const string GlasJeHausFassung0 = "stellwerk#0 12, zuhause 120, bitweiche 168, talheim 106, moebelhaus 72, elektromarkt 300, amt 12, bank 84, kaufhaus 108";
 
     private static void SzeneFernAlt()
     {

@@ -126,6 +126,13 @@ public sealed partial class StadtSzene
         var jeHaus = new (HausEingang Ein, Netz Netz)?[Haeuser.Count];
         var hausKachel = Haeuser.Select(KachelVon).ToArray();
         var uebernommen = 0;
+        var haeuserNeu = 0;
+        // P12-1022: Zaehlung der neu gebauten Hausnetze (Beleg B1: Baum setzen/loeschen baut kein Haus mehr neu)
+        Netz HausNeu(StadtHaus haus)
+        {
+            Interlocked.Increment(ref haeuserNeu);
+            return HausNetz(haus);
+        }
         Parallel.For(0, kacheln.Count, i =>
         {
             var k = kacheln[i];
@@ -138,7 +145,7 @@ public sealed partial class StadtSzene
                 }
                 var haus = Haeuser[h];
                 var ein = HausEingangFuer(haus);
-                var netz = altHaeuser.TryGetValue(haus.Id, out var a) && a.Ein.GleichWie(ein) ? a.Netz : HausNetz(haus);
+                var netz = altHaeuser.TryGetValue(haus.Id, out var a) && a.Ein.GleichWie(ein) ? a.Netz : HausNeu(haus);
                 jeHaus[h] = (ein, netz);
                 haeuser.Add((haus, netz));
             }
@@ -171,6 +178,7 @@ public sealed partial class StadtSzene
             (v.Kacheln, v.KachelHaeuser) = (neu, neuHaeuser);
             v.KachelnUebernommen = uebernommen;
             v.KachelnNeu = kacheln.Count - uebernommen;
+            v.KachelHaeuserNeu = haeuserNeu;
         }
         return (mit, ohne);
     }

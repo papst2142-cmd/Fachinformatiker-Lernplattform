@@ -154,7 +154,7 @@ public partial class Ansicht : IDreiBild
             // P12-1012: die Zeit zaehlt bis das neue Bild gezeichnet ist (naechster Aufruf nach dem Zeichnen, NeubauPruefen oben)
             _bildUhr = _neubauUhr;
             _neubauUhr = null;
-            GD.Print(string.Create(CultureInfo.InvariantCulture, $"NEUBAU {_neubauten} aufgebaut nach {_bildUhr?.Elapsed.TotalMilliseconds ?? -1:0} ms (Inhalt {d.LadenMs} ms, Bauen {d.BauenMs} ms, Schere {d.SchereMs} ms, Rechnen {d.GesamtMs} ms, Aufbau {aufbauUhr.Elapsed.TotalMilliseconds:0} ms; Teilbau: Stadtteile neu {_teilbau.Szene.KachelnNeu}, Schere neu {_teilbau.Schere.Neu} von {_teilbau.Schere.Neu + _teilbau.Schere.Uebernommen}, Bodenstuecke neu {_teilbau.Schere.BodenNeu} von {_teilbau.Schere.BodenNeu + _teilbau.Schere.BodenUebernommen})"));
+            GD.Print(string.Create(CultureInfo.InvariantCulture, $"NEUBAU {_neubauten} aufgebaut nach {_bildUhr?.Elapsed.TotalMilliseconds ?? -1:0} ms (Inhalt {d.LadenMs} ms, Bauen {d.BauenMs} ms, Schere {d.SchereMs} ms, Rechnen {d.GesamtMs} ms, Aufbau {aufbauUhr.Elapsed.TotalMilliseconds:0} ms; Teilbau: Stadtteile neu {_teilbau.Szene.KachelnNeu}, Hausnetze neu {_teilbau.Szene.KachelHaeuserNeu}, Schere neu {_teilbau.Schere.Neu} von {_teilbau.Schere.Neu + _teilbau.Schere.Uebernommen}, Bodenstuecke neu {_teilbau.Schere.BodenNeu} von {_teilbau.Schere.BodenNeu + _teilbau.Schere.BodenUebernommen})"));
             _drei.StandGeaendert();
         }
         if (_neubauNoetig)
