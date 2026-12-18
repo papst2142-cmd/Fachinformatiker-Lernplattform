@@ -62,6 +62,35 @@ public static class DurchRaster
         return e < 0 ? code : code.Insert(e + 2, Vorpass);
     }
 
+    /// <summary>
+    /// Weisung GU-12 Punkt 2 (Frage 1 = a): braucht dieses Geraet <see cref="Vorpass"/>? Genau dann, wenn Godot den Tiefen-Vorpass abschaltet,
+    /// mit derselben Regel und derselben Liste wie Godot (<c>drivers/gles3/storage/config.cpp</c>, zur Laufzeit gelesen, nicht doppelt
+    /// gepflegt): nur im Compatibility-Weg (Treiber <c>opengl3*</c>; Vulkan, Metal und D3D12 kennen die Liste nicht), wenn
+    /// <c>rendering/driver/depth_prepass/enable</c> aus ist oder der Name des Grafikchips (GL_RENDERER) einen Eintrag aus
+    /// <c>rendering/driver/depth_prepass/disable_for_vendors</c> enthaelt (Gross/klein egal, Leerzeichen am Rand weg, leere Eintraege nicht).
+    /// Am PC (Vorpass laeuft ohnehin) bleibt die Durchsicht-Variante damit wie vor GU-09.
+    /// </summary>
+    public static bool VorpassNoetig(string treiber, string adapter, bool vorpassAn, string liste)
+    {
+        if (!treiber.StartsWith("opengl3", StringComparison.Ordinal))
+        {
+            return false;
+        }
+        if (!vorpassAn)
+        {
+            return true;
+        }
+        foreach (var eintrag in liste.Split(','))
+        {
+            var v = eintrag.Trim();
+            if (v.Length > 0 && adapter.Contains(v, StringComparison.OrdinalIgnoreCase))
+            {
+                return true;
+            }
+        }
+        return false;
+    }
+
     /// <summary>Faellt das Pixel (x, y) bei Durchsicht weg? Gleiche Rechnung wie <see cref="Block"/>.</summary>
     public static bool Weg(int x, int y) => ((x / Feld) + (y / Feld)) % 2 == 0;
 }

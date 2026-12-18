@@ -7,7 +7,8 @@ namespace Lernplattform.Tests;
 /// Mali, Adreno, PowerVR und Apple weg und zeichnet ihn nur, wenn eine undurchsichtige Flaeche in den Schablonenpuffer schreibt. Die
 /// Durchsicht-Variante bekommt darum genau diese Zeile; geprueft: Zeile direkt nach render_mode, einmal, ohne render_mode unveraendert,
 /// das Spiel setzt sie (nur die Gegenprobe --durch-ohne-vorpass laesst sie weg), und der Rang -128 wird je Bild wieder gesetzt
-/// (GrafikAnwenden setzt allen Materialien 0). Gegenprobe: Variante wie bis A 1.65.0 (ohne Zeile) ist rot.
+/// (GrafikAnwenden setzt allen Materialien 0). Gegenprobe: Variante wie bis A 1.65.0 (ohne Zeile) ist rot. Seit GU-12 Punkt 2 nur auf den
+/// Chips, fuer die Godot den Vorpass abschaltet (Godots Liste zur Laufzeit, <see cref="DurchRaster.VorpassNoetig"/>); am PC bleibt die Variante wie vorher.
 /// </summary>
 public sealed class GodotDurchsichtVorpassTests
 {
@@ -34,5 +35,46 @@ public sealed class GodotDurchsichtVorpassTests
     }
 
     private static bool Gesetzt(string quelle) =>
-        quelle.Contains("if (!Arg(\"--durch-ohne-vorpass\"))\n        {\n            code = DurchRaster.MitVorpass(code);", StringComparison.Ordinal);
+        quelle.Contains("if (VorpassFuerDurchsicht())\n        {\n            code = DurchRaster.MitVorpass(code);", StringComparison.Ordinal);
+
+    /// <summary>Godots Vorgabe fuer <c>rendering/driver/depth_prepass/disable_for_vendors</c> (4.6.3, servers/rendering/rendering_server.cpp).</summary>
+    private const string GodotListe = "PowerVR,Mali,Adreno,Apple";
+
+    [Theory]
+    [InlineData("opengl3_es", "Mali-G57 MC2", true, GodotListe, true)]
+    [InlineData("opengl3_es", "Adreno (TM) 610", true, GodotListe, true)]
+    [InlineData("opengl3_es", "PowerVR Rogue GE8320", true, GodotListe, true)]
+    [InlineData("opengl3", "Apple M1", true, GodotListe, true)]
+    [InlineData("opengl3", "mali-g52 (klein geschrieben)", true, GodotListe, true)]
+    [InlineData("opengl3", "Mali-G52", true, " Mali , ,", true)]
+    [InlineData("opengl3", "llvmpipe (LLVM 19.1.1, 256 bits)", true, GodotListe, false)]
+    [InlineData("opengl3", "NVIDIA GeForce RTX 3060/PCIe/SSE2", true, GodotListe, false)]
+    [InlineData("opengl3_angle", "ANGLE (Intel, Intel(R) UHD Graphics 620 Direct3D11)", true, GodotListe, false)]
+    [InlineData("opengl3", "NVIDIA GeForce RTX 3060", false, GodotListe, true)]
+    [InlineData("opengl3", "Mali-G57", true, "", false)]
+    [InlineData("vulkan", "Mali-G57 MC2", true, GodotListe, false)]
+    [InlineData("metal", "Apple M1", true, GodotListe, false)]
+    [InlineData("d3d12", "Adreno X1-85", true, GodotListe, false)]
+    public void VorpassNoetig_WieGodot(string treiber, string adapter, bool an, string liste, bool soll) =>
+        Assert.Equal(soll, DurchRaster.VorpassNoetig(treiber, adapter, an, liste));
+
+    [Fact]
+    public void Liste_AusGodotGelesen_NichtDoppelt_GegenprobeImmer()
+    {
+        var quelle = File.ReadAllText(Path.Combine(Pfade.Wurzel, "src", "Lernplattform.Godot", "src", "Haupt.Durchsicht.cs")).Replace("\r", "", StringComparison.Ordinal);
+        Assert.Contains("ProjectSettings.GetSetting(\"rendering/driver/depth_prepass/disable_for_vendors\"", quelle, StringComparison.Ordinal);
+        Assert.Contains("ProjectSettings.GetSetting(\"rendering/driver/depth_prepass/enable\"", quelle, StringComparison.Ordinal);
+        Assert.Contains("RenderingServer.GetVideoAdapterName()", quelle, StringComparison.Ordinal);
+        Assert.Contains("RenderingServer.GetCurrentRenderingDriverName()", quelle, StringComparison.Ordinal);
+        // die Liste der Chips steht nirgends im eigenen Code (nur Godot pflegt sie)
+        foreach (var datei in new[] { quelle, File.ReadAllText(Path.Combine(Pfade.Wurzel, "src", "Lernplattform.GodotEngine", "Logik", "DurchRaster.cs")) })
+        {
+            Assert.DoesNotContain("\"Mali", datei, StringComparison.Ordinal);
+            Assert.DoesNotContain("\"Adreno", datei, StringComparison.Ordinal);
+        }
+        Assert.DoesNotContain("disable_for_vendors", File.ReadAllText(Path.Combine(Pfade.Wurzel, "src", "Lernplattform.Godot", "project.godot")), StringComparison.Ordinal);
+        // Gegenprobe: der Stand GU-09 (Zeile immer, auch am PC) faellt durch
+        Assert.False(Gesetzt(quelle.Replace("if (VorpassFuerDurchsicht())", "if (!Arg(\"--durch-ohne-vorpass\"))", StringComparison.Ordinal)));
+        Assert.False(DurchRaster.VorpassNoetig("opengl3", "llvmpipe (LLVM 19.1.1, 256 bits)", true, GodotListe));
+    }
 }
