@@ -2,6 +2,8 @@ Im neuen Spiel (Darstellung „Godot (Test)“) hängt das Bild nicht mehr, wenn
 
 - Auf Handys und Tablets mit Mali-, Adreno- oder PowerVR-Grafik bereitet das Spiel jetzt kurz nach dem Start auch die Grafik vor, die es nur beim Durchsehen durch Häuser braucht. Vorher wurde sie erst beim ersten durchsichtigen Haus vorbereitet, und das Bild stand dabei kurz still.
 - Durch Häuser hindurchsehen sieht genauso aus wie bisher.
+- Für eine Messung auf schwächeren Tablets wechselt das Spiel beim Durchsehen alle 10 Sekunden still zwischen vier gleich aussehenden Zeichenarten. Bei „Bericht senden“ steht für jede Art, wie flüssig das Bild war; daran sehen wir, welche am schnellsten ist. Das Bild sieht dabei immer gleich aus.
+- Der Bericht zeigt für die ersten 30 Sekunden im Spiel, wo die Zeit bei einem stockenden Bild bleibt.
 - Lernstand und Spielstände bleiben erhalten.
 
 ### Herunterladen

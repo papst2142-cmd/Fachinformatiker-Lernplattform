@@ -138,7 +138,7 @@ public partial class Haupt
         d.RenderPriority = DurchRaster.Rang;
         if (quelle.Shader is { } s)
         {
-            d.Shader = DurchVariante(s);
+            d.Shader = DurchVariante(s, DurchWegeJetzt().Jetzt.Vorpass);
         }
         _matTeil[d] = _matTeil.TryGetValue(quelle, out var teil) ? teil : 0;
         _materialien.Add(d);
@@ -149,23 +149,62 @@ public partial class Haupt
 
     /// <summary>GrafikAnwenden setzt allen Materialien ihr Programm ohne Schachbrett: hier je Bild wieder die Variante mit
     /// Schachbrett zum aktuellen Programm der Quelle (nach Stufe, Festwerten, Gegenproben).</summary>
+    /// <remarks>A 1.66.1 (Weisung GU-29 Punkt 1): Programm (mit/ohne Vorpass-Zeile) und Rang nach dem Weg der Mess-Fassung
+    /// (<see cref="DurchWege"/>); Weg 1 ist der Weg ohne Messung (Vorpass wie <see cref="VorpassFuerDurchsicht"/>, Rang vorn).</remarks>
     private void DurchShaderNachziehen()
     {
+        var weg = DurchWegeJetzt().Jetzt;
+        var rang = weg.RangVorn ? DurchRaster.Rang : 0;
         foreach (var (quelle, d) in _durchJeQuelle)
         {
-            if (quelle.Shader is { } s && DurchVariante(s) is var soll && d.Shader != soll)
+            if (quelle.Shader is { } s && DurchVariante(s, weg.Vorpass) is var soll && d.Shader != soll)
             {
                 d.Shader = soll;
             }
-            // A 1.66.0 (GU-09, selbst gefunden): GrafikAnwenden setzt allen Materialien den Rang 0 (auch dieser Variante); hier wieder vorn
-            if (d.RenderPriority != DurchRaster.Rang)
+            // A 1.66.0 (GU-09, selbst gefunden): GrafikAnwenden setzt allen Materialien den Rang 0 (auch dieser Variante); hier wieder
+            // der Rang des Wegs (Weg 1: vorn)
+            if (d.RenderPriority != rang)
             {
-                d.RenderPriority = DurchRaster.Rang;
+                d.RenderPriority = rang;
             }
         }
     }
 
-    private readonly Dictionary<Shader, Shader> _durchShader = [];
+    private DurchWege? _durchWege;
+
+    /// <summary>
+    /// Je Bild (nach dem Bericht): Bildzeit dem Weg zuordnen, nach 10 s mit Durchsicht der naechste Weg (wirkt im naechsten Bild ueber
+    /// <see cref="DurchShaderNachziehen"/>). Erst wenn es eine Durchsicht-Variante gibt; ohne Durchsicht nur Vergleichszahlen.
+    /// </summary>
+    private void DurchWegTakt(double abstandMs)
+    {
+        if (_durchWege is not { } w || _durchJeQuelle.Count == 0)
+        {
+            return;
+        }
+        if (w.Bild(abstandMs, DurchsichtZahl > 0))
+        {
+            BerichtEreignis("Durchsicht Weg " + (w.Aktuell + 1) + " (" + w.Jetzt.Name + ")");
+        }
+    }
+
+    /// <summary>
+    /// A 1.66.1 (Weisung GU-29 Punkt 1): Wege der Mess-Fassung, einmal je Lauf. Im echten Spiel Wechsel alle 10 s mit Durchsicht; im
+    /// Start-Test und in der Bilderprobe fest Weg 1 (oder <c>--durch-weg &lt;n&gt;</c>), damit deren Messpunkte und Bilder gleich bleiben.
+    /// Auf Geraeten ohne Vorpass der Durchsicht nur die beiden Raenge (Godot macht dort den Vorpass selbst).
+    /// </summary>
+    private DurchWege DurchWegeJetzt()
+    {
+        if (_durchWege is null)
+        {
+            var fest = DurchWege.FesterWeg(AlleArgs()) ?? (StartmessungDatei() is not null || BilderprobeAn ? 0 : null);
+            _durchWege = new DurchWege(VorpassFuerDurchsicht(), fest);
+            GD.Print("DURCHSICHT Wege " + _durchWege.Wege.Count + (fest is { } f ? ", fest Weg " + (f + 1) : ", Wechsel alle 10 s"));
+        }
+        return _durchWege;
+    }
+
+    private readonly Dictionary<(Shader Quelle, bool Vorpass), Shader> _durchShader = [];
     private bool? _durchVorpass;
 
     /// <summary>GU-12 Punkt 2: Vorpass-Zeile fuer dieses Geraet (<see cref="DurchRaster.VorpassNoetig"/>, Godots eigene Liste), einmal je Lauf.</summary>
@@ -185,10 +224,12 @@ public partial class Haupt
         return noetig;
     }
 
-    /// <summary>Programm <paramref name="s"/> mit Raster (<see cref="DurchRaster"/>): uDurch fest 1 (oder als Uniform = 1), Block am Anfang von fragment().</summary>
-    private Shader DurchVariante(Shader s)
+    /// <summary>Programm <paramref name="s"/> mit Raster (<see cref="DurchRaster"/>): uDurch fest 1 (oder als Uniform = 1), Block am Anfang von
+    /// fragment(); mit Vorpass-Zeile nur, wenn das Geraet sie braucht und der Weg sie will (<paramref name="wegVorpass"/>, GU-29).</summary>
+    private Shader DurchVariante(Shader s, bool wegVorpass)
     {
-        if (_durchShader.TryGetValue(s, out var d))
+        var vorpass = wegVorpass && VorpassFuerDurchsicht();
+        if (_durchShader.TryGetValue((s, vorpass), out var d))
         {
             return d;
         }
@@ -196,12 +237,12 @@ public partial class Haupt
         var code = DurchRaster.Einsetzen(s.Code.Replace("const float uDurch = 0.0;", "const float uDurch = 1.0;", StringComparison.Ordinal));
         // A 1.66.0 (Weisung GU-09): Tiefen-Vorpass in Bildern mit Durchsicht (DurchRaster.Vorpass); seit GU-12 Punkt 2 nur dort, wo Godot
         // den Vorpass abschaltet (Mali, Adreno, PowerVR, Apple). Gegenproben --durch-ohne-vorpass (nie) und --durch-mit-vorpass (immer)
-        if (VorpassFuerDurchsicht())
+        if (vorpass)
         {
             code = DurchRaster.MitVorpass(code);
         }
         d = new Shader { Code = code };
-        _durchShader[s] = d;
+        _durchShader[(s, vorpass)] = d;
         return d;
     }
 }

@@ -96,6 +96,8 @@ public partial class Haupt
             var (mitte, p95) = b.Messwerte();
             _bildLog.Bewegtes = GodotBildLog.BewegtesZeile(mitte, p95, b.Gemessen);
         }
+        _bildLog.DurchWegeZeilen = _durchWege?.Zeilen() ?? [];
+        _bildLog.ZeitbuchZeilen = _zeitbuchStart.Zeilen();
         try
         {
             Austausch.Schreiben(Path.Combine(ordner, GodotBildLog.DateiName), _bildLog.Text());

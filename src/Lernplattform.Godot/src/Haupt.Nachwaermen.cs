@@ -143,6 +143,23 @@ public partial class Haupt
                 }
             }
         }
+        // A 1.66.1 (Weisung GU-29 Punkt 1): auf Geraeten mit Vorpass wechselt die Mess-Fassung auch auf die Durchsicht-Variante OHNE
+        // Vorpass-Zeile (DurchWege); deren Programme hier ebenfalls, damit der Wechsel kein Programm uebersetzt (Probe "Durchsicht Wegwechsel")
+        var ohneVorpass = new List<ShaderMaterial>();
+        // Gegenprobe --ohne-nachwaermen-wege (der Wechsel auf Weg 3 muss dann am Lenovo-Weg rot sein)
+        if (!Arg("--ohne-durchsicht") && !Arg("--ohne-nachwaermen-wege") && VorpassFuerDurchsicht())
+        {
+            foreach (var (quelle, d) in _durchJeQuelle)
+            {
+                if (quelle.Shader is { } qs)
+                {
+                    var d2 = (ShaderMaterial)d.Duplicate();
+                    d2.Shader = DurchVariante(qs, false);
+                    ohneVorpass.Add(d2);
+                    _nachwaermListe.Add((d2, NachwaermArt.Netz, 1f));
+                }
+            }
+        }
         // A 1.66.1 (GU-28 Punkt 1a): Geraete mit Vorpass der Durchsicht (Mali, Adreno, PowerVR, Apple; DurchRaster.VorpassNoetig) zeichnen in
         // Bildern mit Durchsicht zuerst die Tiefe aller undurchsichtigen Flaechen, mit einer eigenen Fassung jedes Programms (Godot
         // PASS_MODE_DEPTH, andere Festwerte). Ohne Durchsicht macht Godot dort nie einen Vorpass: diese Fassungen gab es bis zum ersten
@@ -160,6 +177,10 @@ public partial class Haupt
         if (_anpassung.An)
         {
             JedesProgramm(NachwaermSkala);
+            foreach (var d2 in ohneVorpass)
+            {
+                _nachwaermListe.Add((d2, NachwaermArt.Netz, NachwaermSkala));
+            }
         }
         if (_nachwaermListe.Count == 0)
         {

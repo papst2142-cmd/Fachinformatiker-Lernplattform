@@ -55,8 +55,10 @@ leer pruefzeilen
 runde pruefzeilen "$aus/pruefzeilen" --startmessung "$aus/pruefzeilen.txt" --ohne-speicher --pruefzeilen-dauernd
 # A 1.66.1 (GU-28 Punkt 3): Durchsicht auf dem Weg wie am Lenovo (Mali): Godot ohne Tiefen-Vorpass (override.cfg im Projekt nur fuer
 # diese Runden), frischer Shader-Speicher (Godot und Mesa). Schritt "Durchsicht" (Haupt.DurchsichtProbe.cs): erstes Durchsicht-Bild
-# hoechstens Mitte mit + 100 ms, Mitte mit hoechstens 1,25 x Mitte ohne (Vorschlag CC). Gegenprobe ohne das Nachwaermen der
-# Tiefen-Fassungen (--ohne-nachwaermen-vorpass): muss rot sein mit "Grenze: Durchsicht erstes Bild".
+# hoechstens Mitte mit + 100 ms, Mitte mit hoechstens 1,25 x Mitte ohne (Nico, Weisung GU-29 Nachtrag, nie lockern). Gegenprobe ohne
+# das Nachwaermen der Tiefen-Fassungen (--ohne-nachwaermen-vorpass): muss rot sein mit "Grenze: Durchsicht erstes Bild".
+# A 1.66.1 (GU-29 Punkt 1): danach jeder weitere Weg der Mess-Fassung (DurchWege), erstes Bild nach dem Wechsel hoechstens Mitte mit
+# + 100 ms; Gegenprobe ohne Nachwaermen der Wege (--ohne-nachwaermen-wege): muss rot sein mit "Grenze: Durchsicht Wegwechsel Weg 3".
 mali() { # $1 Name, weitere: Schalter
   local name=$1; shift
   local rc="$HOME/.local/share/godot/app_userdata/Fachinformatiker Lernplattform Spiel/renderer.cfg"
@@ -81,6 +83,7 @@ PY
 }
 mali durchsicht_mali
 mali durchsicht_mali_gegenprobe --ohne-nachwaermen-vorpass
+mali durchsicht_wege_gegenprobe --ohne-nachwaermen-wege
 leer gegenprobe
 runde gegenprobe "$aus/gegenprobe" --startmessung "$aus/gegenprobe.txt" --startmessung-gegenprobe --startmessung-grenzen-gegenprobe
 if [ -n "$tk" ]; then
@@ -113,12 +116,24 @@ echo "== Durchsicht wie am Lenovo (GU-28)"; grep -ahE "DURCHSICHT Vorpass|DURCHS
 grep -E "^MESSPUNKT Durchsicht|^FEHLER|^STARTMESSUNG" "$aus/durchsicht_mali.txt" 2>/dev/null || echo "kein Bericht"
 echo "== Durchsicht Gegenprobe ohne Nachwaermen der Tiefen-Fassungen (muss rot sein)"
 grep -E "^MESSPUNKT Durchsicht erstes|^FEHLER|^STARTMESSUNG" "$aus/durchsicht_mali_gegenprobe.txt" 2>/dev/null || echo "kein Bericht"
+echo "== Durchsicht-Wege Gegenprobe ohne Nachwaermen der Wege (muss rot sein)"
+grep -E "^MESSPUNKT Durchsicht Weg|^FEHLER|^STARTMESSUNG" "$aus/durchsicht_wege_gegenprobe.txt" 2>/dev/null || echo "kein Bericht"
+echo "== Bericht: Durchsicht-Wege (durchsicht_mali) und Zeitbuch Start (messung)"
+grep -E "^Durchsicht-Wege|^  Weg |^  ohne Durchsicht" "$aus/durchsicht_mali/austausch/godot/godot_bilder.log" 2>/dev/null || echo "keine Wege-Zeilen"
+grep -E "^Zeitbuch Start" "$aus/daten/austausch/godot/godot_bilder.log" 2>/dev/null || echo "keine Zeitbuch-Zeile"
 echo "== Gegenprobe (muss rot sein)"; grep -E "ragt ueber den Rand|Grenze:|^STARTMESSUNG" "$aus/gegenprobe.txt" 2>/dev/null | head -8
 ok=1
 for f in startmessung startmessung2 startmessung3 pruefzeilen durchsicht_mali; do grep -q "^STARTMESSUNG gruen" "$aus/$f.txt" 2>/dev/null || ok=0; done
 grep -aq "^DURCHSICHT Vorpass an" "$aus/durchsicht_mali.log" 2>/dev/null || { echo "FEHLER: Runde durchsicht_mali ohne Vorpass der Durchsicht (Weg wie Lenovo nicht nachgestellt)"; ok=0; }
 grep -aq "^DURCHSICHT Vorpass an" "$aus/durchsicht_mali_gegenprobe.log" 2>/dev/null || { echo "FEHLER: Runde durchsicht_mali_gegenprobe ohne Vorpass der Durchsicht (Weg wie Lenovo nicht nachgestellt)"; ok=0; }
 grep -q "Grenze: Durchsicht erstes Bild" "$aus/durchsicht_mali_gegenprobe.txt" 2>/dev/null || { echo "FEHLER: Gegenprobe durchsicht_mali_gegenprobe ohne 'Grenze: Durchsicht erstes Bild'"; ok=0; }
+# A 1.66.1 (GU-29 Punkt 1): vier Wege am Lenovo-Weg je mit Zahlen im Bericht, Gegenprobe rot, Zeitbuch-Zeilen im Bericht (Punkt 2)
+for w in 1 2 3 4; do
+  grep -qE "^  Weg $w \(.*\): [0-9]+ Bilder" "$aus/durchsicht_mali/austausch/godot/godot_bilder.log" 2>/dev/null || { echo "FEHLER: Bericht durchsicht_mali ohne Zahlen fuer Weg $w"; ok=0; }
+done
+grep -aq "^DURCHSICHT Vorpass an" "$aus/durchsicht_wege_gegenprobe.log" 2>/dev/null || { echo "FEHLER: Runde durchsicht_wege_gegenprobe ohne Vorpass der Durchsicht"; ok=0; }
+grep -q "Grenze: Durchsicht Wegwechsel Weg 3" "$aus/durchsicht_wege_gegenprobe.txt" 2>/dev/null || { echo "FEHLER: Gegenprobe durchsicht_wege_gegenprobe ohne 'Grenze: Durchsicht Wegwechsel Weg 3'"; ok=0; }
+grep -qE "^Zeitbuch Start \(erste 30 s ab erstem Stadtbild, [0-9]+ Bilder" "$aus/daten/austausch/godot/godot_bilder.log" 2>/dev/null || { echo "FEHLER: Bericht der Runde messung ohne Zeitbuch Start"; ok=0; }
 # GU-25 F2: in jeder gezaehlten Runde muss das Nachwaermen gelaufen sein (Durchsicht bei 100 %, mit Anpassung alle Programme bei 75 %,
 # Haupt.Nachwaermen.cs); fehlt die Zeile ganz, ist das rot. Ob es vor dem ersten Gehen fertig war, ist nur Angabe (die Gehen-Grenzen
 # urteilen selbst; die Messung klickt die Tafel schneller durch als ein Mensch); die Runde "vorher" (Stand GU-14) darf es nicht haben
@@ -135,7 +150,7 @@ done
 grep -aq "^GPBERICHT nachwaermen fertig" "$aus/vorher.log" 2>/dev/null && { echo "FEHLER: Runde vorher mit Nachwaermen (Gegenprobe wirkt nicht)"; ok=0; }
 grep -q "^STARTMESSUNG rot" "$aus/gegenprobe.txt" 2>/dev/null && grep -q "ragt ueber den Rand" "$aus/gegenprobe.txt" || ok=0
 # GU-17: jede Grenze muss in der Gegenprobe (Grenzen ein Hundertstel) rot werden
-for g in "Grenze: Start bis Stadt gerechnet" "Grenze: Start bis erste Tafel" "Grenze: Gehen hoechstes Einzelbild" "Grenze: Gehen Mitte je Bild" "Grenze: Durchsicht erstes Bild" "Grenze: Durchsicht Mitte mit"; do
+for g in "Grenze: Start bis Stadt gerechnet" "Grenze: Start bis erste Tafel" "Grenze: Gehen hoechstes Einzelbild" "Grenze: Gehen Mitte je Bild" "Grenze: Durchsicht erstes Bild" "Grenze: Durchsicht Mitte mit" "Grenze: Durchsicht Wegwechsel"; do
   grep -q "$g" "$aus/gegenprobe.txt" 2>/dev/null || { echo "FEHLER: Gegenprobe ohne '$g'"; ok=0; }
 done
 if [ -n "$tk" ]; then

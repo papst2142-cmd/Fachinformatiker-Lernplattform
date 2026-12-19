@@ -109,7 +109,7 @@ public sealed class GodotNachwaermenTests
         Assert.Contains("mali durchsicht_mali\n", s, StringComparison.Ordinal);
         Assert.Contains("mali durchsicht_mali_gegenprobe --ohne-nachwaermen-vorpass", s, StringComparison.Ordinal);
         Assert.Contains("for f in startmessung startmessung2 startmessung3 pruefzeilen durchsicht_mali; do", s, StringComparison.Ordinal);
-        Assert.Contains("\"Grenze: Durchsicht erstes Bild\" \"Grenze: Durchsicht Mitte mit\"; do", s, StringComparison.Ordinal);
+        Assert.Contains("\"Grenze: Durchsicht erstes Bild\" \"Grenze: Durchsicht Mitte mit\" \"Grenze: Durchsicht Wegwechsel\"; do", s, StringComparison.Ordinal);
         Assert.Contains("grep -q \"Grenze: Durchsicht erstes Bild\" \"$aus/durchsicht_mali_gegenprobe.txt\"", s, StringComparison.Ordinal);
     }
 

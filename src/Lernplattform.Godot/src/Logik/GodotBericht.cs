@@ -112,6 +112,12 @@ public sealed class GodotBildLog
     public static string BewegtesZeile(double mitte, double p95, long bilder) => string.Create(CultureInfo.InvariantCulture,
         $"Bewegtes ms (Zug, Schranken, Verkehr je Bild, ganze Runde): Mitte {mitte:0.000}, 95 % {p95:0.000} ({bilder} Bilder)");
 
+    /// <summary>A 1.66.1 (Weisung GU-29 Punkt 1): Zeilen der Mess-Fassung der Durchsicht (<see cref="DurchWege.Zeilen"/>).</summary>
+    public IReadOnlyList<string> DurchWegeZeilen { get; set; } = [];
+
+    /// <summary>A 1.66.1 (Weisung GU-29 Punkt 2): Zeilen der Zeitbuch-Zerlegung im Spiel (<see cref="ZeitbuchStart.Zeilen"/>).</summary>
+    public IReadOnlyList<string> ZeitbuchZeilen { get; set; } = [];
+
     /// <summary>Kopfzeilen (Godot-Version, Grafikweg, Fensterart, Stufe), stehen ueber den Bildzeiten.</summary>
     public List<string> Kopf { get; } = [];
 
@@ -199,6 +205,10 @@ public sealed class GodotBildLog
         {
             _zeiten.Probe.Add(dz);
         }
+        // A 1.66.1 (Weisung GU-29 Punkt 1): je Weg der Mess-Fassung eine eigene Zeile
+        _zeiten.Probe.AddRange(DurchWegeZeilen);
+        // A 1.66.1 (Weisung GU-29 Punkt 2): Zerlegung der langsamen Bilder der ersten 30 s im Spiel
+        _zeiten.Probe.AddRange(ZeitbuchZeilen);
         if (MessSchalterZeile() is { } m)
         {
             _zeiten.Probe.Add(m);

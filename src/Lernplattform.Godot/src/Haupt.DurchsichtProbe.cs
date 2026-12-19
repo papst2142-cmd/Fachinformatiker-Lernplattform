@@ -10,7 +10,7 @@ namespace Lernplattform.GodotSpiel;
 /// <see cref="DpBilder"/> Bilder ohne Durchsicht (alle Haeuser undurchsichtig erzwungen), dann wird das Haus, das der Kamera am
 /// naechsten im Bild steht, durchsichtig erzwungen (wie wenn es zwischen Kamera und Figur stuende): das erste Bild damit (hoechstes der
 /// ersten <see cref="DpErsteBilder"/> Bilder) und danach <see cref="DpBilder"/> Bilder mit Durchsicht. Messpunkte "Durchsicht erstes
-/// Bild", "Durchsicht Mitte ohne", "Durchsicht Mitte mit"; Grenzen (Vorschlag CC, Nico entscheidet) in <see cref="SmDurchsichtGrenzen"/>.
+/// Bild", "Durchsicht Mitte ohne", "Durchsicht Mitte mit"; Grenzen (Nico, Weisung GU-29 Nachtrag) in <see cref="SmDurchsichtGrenzen"/>.
 /// Mit <c>--nur-durchsicht</c> nur Platzwahl, Figur, Tafel zu und dieser Schritt (Runde "durchsicht_mali" in startmessung.sh, Weg wie
 /// am Lenovo: Godot ohne Tiefen-Vorpass, frischer Shader-Speicher).
 /// </summary>
@@ -22,10 +22,12 @@ public partial class Haupt
     /// <summary>So viele Bilder nach dem Umschalten zaehlen als "erstes Bild" (das Umschalten wirkt im Bild danach).</summary>
     private const int DpErsteBilder = 3;
 
-    /// <summary>Vorschlag CC: das erste Durchsicht-Bild darf hoechstens so viel laenger sein als die Mitte mit Durchsicht.</summary>
+    /// <summary>Nico 19.12.2026 13:28 MEZ (Weisung GU-29 Nachtrag, fest, nie lockern): das erste Durchsicht-Bild darf hoechstens so viel
+    /// laenger sein als die Mitte mit Durchsicht.</summary>
     public const double DpErstesZuschlagMs = 100;
 
-    /// <summary>Vorschlag CC: Mitte je Bild mit Durchsicht hoechstens so viel mal die Mitte ohne (1,25 = 80 % der Bilder/s).</summary>
+    /// <summary>Nico 19.12.2026 13:28 MEZ (Weisung GU-29 Nachtrag, fest, nie lockern): Mitte je Bild mit Durchsicht hoechstens so viel
+    /// mal die Mitte ohne (1,25 = mindestens 80 % der Bilder/s).</summary>
     public const double DpMitFaktor = 1.25;
 
     /// <summary>Erzwungene Durchsicht der Probe: null = keine Probe, "" = kein Haus durchsichtig, sonst die Haus-Kennung.</summary>
@@ -139,12 +141,79 @@ public partial class Haupt
                 _dpDreieckeMit.Add(Performance.GetMonitor(Performance.Monitor.RenderTotalPrimitivesInFrame));
                 if (_dpMit.Count >= DpBilder)
                 {
-                    _dpPhase = 3;
-                    _durchErzwungen = null;
                     SmDurchsichtGrenzen();
+                    // A 1.66.1 (Weisung GU-29 Punkt 1): danach jeder weitere Weg der Mess-Fassung (DurchWege)
+                    if (DurchWegeJetzt().Wege.Count > 1)
+                    {
+                        (_dpPhase, _dpWeg, _dpBilder, _dpWegErstes) = (4, 1, 0, 0);
+                        _dpWegMs.Clear();
+                        DurchWegeJetzt().Setzen(_dpWeg);
+                    }
+                    else
+                    {
+                        SmDurchsichtEnde();
+                    }
                 }
                 break;
+            case 4:
+                SmDurchsichtWegTakt(abstand);
+                break;
         }
+    }
+
+    /// <summary>A 1.66.1 (GU-29): Bilder je Weg nach dem Wechsel (die ersten <see cref="DpErsteBilder"/> zaehlen als "erstes Bild").</summary>
+    private const int DpWegBilder = 30;
+
+    private int _dpWeg;
+    private double _dpWegErstes, _dpMitte0;
+    private readonly List<double> _dpWegMs = [];
+
+    private void SmDurchsichtEnde()
+    {
+        _dpPhase = 3;
+        _durchErzwungen = null;
+    }
+
+    /// <summary>
+    /// A 1.66.1 (Weisung GU-29 Punkt 1): Wechsel auf jeden weiteren Weg der Mess-Fassung, je Weg das erste Bild nach dem Wechsel und
+    /// die Mitte von <see cref="DpWegBilder"/> Bildern. Grenze wie das erste Durchsicht-Bild (Nico GU-29 Nachtrag): erstes Bild nach dem
+    /// Wechsel hoechstens Mitte mit (Weg 1) + <see cref="DpErstesZuschlagMs"/> ms (sonst uebersetzt der Wechsel am Geraet ein Programm
+    /// und die Mess-Fassung selbst wuerde alle 10 s stocken). Am Ende wieder Weg 1.
+    /// </summary>
+    private void SmDurchsichtWegTakt(double abstand)
+    {
+        var w = DurchWegeJetzt();
+        if (++_dpBilder <= DpErsteBilder)
+        {
+            _dpWegErstes = Math.Max(_dpWegErstes, abstand);
+            return;
+        }
+        _dpWegMs.Add(abstand);
+        if (_dpWegMs.Count < DpWegBilder)
+        {
+            return;
+        }
+        var inv = CultureInfo.InvariantCulture;
+        var mitte = DpMitte(_dpWegMs);
+        var name = w.Wege[_dpWeg].Name;
+        GD.Print(string.Create(inv, $"DURCHSICHTPROBE Weg {_dpWeg + 1} ({name}): erstes nach Wechsel {_dpWegErstes:0.0} ms, Mitte {mitte:0.0} ms ({1000 / mitte:0.0} B/s)"));
+        _sm!.Punkt("Durchsicht Weg " + (_dpWeg + 1) + " erstes Bild", _dpWegErstes);
+        _sm.Punkt("Durchsicht Weg " + (_dpWeg + 1) + " Mitte", mitte);
+        var faktor = Arg("--startmessung-grenzen-gegenprobe") ? 0.01 : 1;
+        var grenze = (_dpMitte0 + DpErstesZuschlagMs) * faktor;
+        if (_dpWegErstes > grenze)
+        {
+            _sm.Fehlt(string.Create(inv, $"Grenze: Durchsicht Wegwechsel Weg {_dpWeg + 1} ({name}) erstes Bild {_dpWegErstes:0.0} ms > {grenze:0.0} ms (Mitte mit Weg 1 + {DpErstesZuschlagMs * faktor:0.##} ms)"));
+        }
+        if (++_dpWeg < w.Wege.Count)
+        {
+            (_dpBilder, _dpWegErstes) = (0, 0);
+            _dpWegMs.Clear();
+            w.Setzen(_dpWeg);
+            return;
+        }
+        w.Setzen(0);
+        SmDurchsichtEnde();
     }
 
     private static double DpMitte(List<double> l)
@@ -159,6 +228,7 @@ public partial class Haupt
         var faktor = Arg("--startmessung-grenzen-gegenprobe") ? 0.01 : 1;
         var ohne = DpMitte(_dpOhne);
         var mit = DpMitte(_dpMit);
+        _dpMitte0 = mit;
         _sm!.Punkt("Durchsicht erstes Bild", _dpErstes);
         _sm.Punkt("Durchsicht Mitte ohne", ohne);
         _sm.Punkt("Durchsicht Mitte mit", mit);

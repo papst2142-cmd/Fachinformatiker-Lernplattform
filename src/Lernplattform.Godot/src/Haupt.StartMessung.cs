@@ -45,7 +45,8 @@ public partial class Haupt
     {
         if (!Zeitbuch.An)
         {
-            if (StartmessungDatei() is null)
+            // A 1.66.1 (Weisung GU-29 Punkt 2): auch im echten Spiel (aus der App) die ersten 30 s ab dem ersten Stadtbild
+            if (StartmessungDatei() is null && (!AusApp || _zeitbuchStart.Fertig))
             {
                 return;
             }
@@ -57,7 +58,18 @@ public partial class Haupt
         _zbLetztesBild = _zbAb > 0 ? new Zeitbuch.Bild(jetzt - _zbAb, teile, _zbPipelines >= 0 ? p - _zbPipelines : 0) : null;
         _zbAb = jetzt;
         _zbPipelines = p;
+        if (_zbLetztesBild is { } b && _ersteBildMs >= 0 && !_zeitbuchStart.Fertig)
+        {
+            var ticks = Time.GetTicksMsec();
+            if (!_zeitbuchStart.Bild(ticks / 1000.0, (ticks - _ersteBildMs) / 1000.0, b) && StartmessungDatei() is null)
+            {
+                Zeitbuch.An = false;
+            }
+        }
     }
+
+    /// <summary>A 1.66.1 (Weisung GU-29 Punkt 2): langsame Bilder der ersten 30 s im Spiel, zerlegt fuer den Bericht.</summary>
+    private readonly ZeitbuchStart _zeitbuchStart = new();
 
     private string? StartmessungDatei()
     {
