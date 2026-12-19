@@ -53,6 +53,20 @@ rm -rf "$sc"; [ -d "$sc.vorher" ] && mv "$sc.vorher" "$sc"
 # waehrend des Gehens gelaufen sein
 leer pruefzeilen
 runde pruefzeilen "$aus/pruefzeilen" --startmessung "$aus/pruefzeilen.txt" --ohne-speicher --pruefzeilen-dauernd
+# A 1.66.1 (GU-28 Punkt 3): Durchsicht auf dem Weg wie am Lenovo (Mali): Godot ohne Tiefen-Vorpass (override.cfg im Projekt nur fuer
+# diese Runden), frischer Shader-Speicher (Godot und Mesa). Schritt "Durchsicht" (Haupt.DurchsichtProbe.cs): erstes Durchsicht-Bild
+# hoechstens Mitte mit + 100 ms, Mitte mit hoechstens 1,25 x Mitte ohne (Vorschlag CC). Gegenprobe ohne das Nachwaermen der
+# Tiefen-Fassungen (--ohne-nachwaermen-vorpass): muss rot sein mit "Grenze: Durchsicht erstes Bild".
+mali() { # $1 Name, weitere: Schalter
+  local name=$1; shift
+  printf '[rendering]\n\ndriver/depth_prepass/enable=false\n' > "$p/override.cfg"
+  rm -rf "$sc.vorher"; [ -d "$sc" ] && mv "$sc" "$sc.vorher"
+  leer "$name"; MESA_SHADER_CACHE_DISABLE=true runde "$name" "$aus/$name" --startmessung "$aus/$name.txt" --nur-durchsicht "$@"
+  rm -rf "$sc"; [ -d "$sc.vorher" ] && mv "$sc.vorher" "$sc"
+  rm -f "$p/override.cfg"
+}
+mali durchsicht_mali
+mali durchsicht_mali_gegenprobe --ohne-nachwaermen-vorpass
 leer gegenprobe
 runde gegenprobe "$aus/gegenprobe" --startmessung "$aus/gegenprobe.txt" --startmessung-gegenprobe --startmessung-grenzen-gegenprobe
 if [ -n "$tk" ]; then
@@ -81,9 +95,15 @@ for f in startmessung startmessung2 startmessung3; do echo "== Messung $f"; cat 
 echo "== Vorher (GU-19, nur Angabe)"; grep -E "^MESSPUNKT|^BILDREIHE" "$aus/vorher.txt" 2>/dev/null || echo "kein Bericht"
 echo "== Pruefzeilen im Hintergrund (GU-23, nur Gehen-Grenzen)"; grep -aE "PRUEFZEILEN DAUERND|Pruefzeilen im Hintergrund fertig" "$aus/pruefzeilen.log" | head -3
 grep -E "^BILDREIHE|^FEHLER|^STARTMESSUNG" "$aus/pruefzeilen.txt" 2>/dev/null || echo "kein Bericht"
+echo "== Durchsicht wie am Lenovo (GU-28)"; grep -ahE "DURCHSICHT Vorpass|DURCHSICHTPROBE" "$aus/durchsicht_mali.log" | head -4
+grep -E "^MESSPUNKT Durchsicht|^FEHLER|^STARTMESSUNG" "$aus/durchsicht_mali.txt" 2>/dev/null || echo "kein Bericht"
+echo "== Durchsicht Gegenprobe ohne Nachwaermen der Tiefen-Fassungen (muss rot sein)"
+grep -E "^MESSPUNKT Durchsicht erstes|^FEHLER|^STARTMESSUNG" "$aus/durchsicht_mali_gegenprobe.txt" 2>/dev/null || echo "kein Bericht"
 echo "== Gegenprobe (muss rot sein)"; grep -E "ragt ueber den Rand|Grenze:|^STARTMESSUNG" "$aus/gegenprobe.txt" 2>/dev/null | head -8
 ok=1
-for f in startmessung startmessung2 startmessung3 pruefzeilen; do grep -q "^STARTMESSUNG gruen" "$aus/$f.txt" 2>/dev/null || ok=0; done
+for f in startmessung startmessung2 startmessung3 pruefzeilen durchsicht_mali; do grep -q "^STARTMESSUNG gruen" "$aus/$f.txt" 2>/dev/null || ok=0; done
+grep -aq "^DURCHSICHT Vorpass an" "$aus/durchsicht_mali.log" 2>/dev/null || { echo "FEHLER: Runde durchsicht_mali ohne Vorpass der Durchsicht (Weg wie Lenovo nicht nachgestellt)"; ok=0; }
+grep -q "Grenze: Durchsicht erstes Bild" "$aus/durchsicht_mali_gegenprobe.txt" 2>/dev/null || { echo "FEHLER: Gegenprobe durchsicht_mali_gegenprobe ohne 'Grenze: Durchsicht erstes Bild'"; ok=0; }
 # GU-25 F2: in jeder gezaehlten Runde muss das Nachwaermen gelaufen sein (Durchsicht bei 100 %, mit Anpassung alle Programme bei 75 %,
 # Haupt.Nachwaermen.cs); fehlt die Zeile ganz, ist das rot. Ob es vor dem ersten Gehen fertig war, ist nur Angabe (die Gehen-Grenzen
 # urteilen selbst; die Messung klickt die Tafel schneller durch als ein Mensch); die Runde "vorher" (Stand GU-14) darf es nicht haben
@@ -100,7 +120,7 @@ done
 grep -aq "^GPBERICHT nachwaermen fertig" "$aus/vorher.log" 2>/dev/null && { echo "FEHLER: Runde vorher mit Nachwaermen (Gegenprobe wirkt nicht)"; ok=0; }
 grep -q "^STARTMESSUNG rot" "$aus/gegenprobe.txt" 2>/dev/null && grep -q "ragt ueber den Rand" "$aus/gegenprobe.txt" || ok=0
 # GU-17: jede Grenze muss in der Gegenprobe (Grenzen ein Hundertstel) rot werden
-for g in "Grenze: Start bis Stadt gerechnet" "Grenze: Start bis erste Tafel" "Grenze: Gehen hoechstes Einzelbild" "Grenze: Gehen Mitte je Bild"; do
+for g in "Grenze: Start bis Stadt gerechnet" "Grenze: Start bis erste Tafel" "Grenze: Gehen hoechstes Einzelbild" "Grenze: Gehen Mitte je Bild" "Grenze: Durchsicht erstes Bild" "Grenze: Durchsicht Mitte mit"; do
   grep -q "$g" "$aus/gegenprobe.txt" 2>/dev/null || { echo "FEHLER: Gegenprobe ohne '$g'"; ok=0; }
 done
 if [ -n "$tk" ]; then

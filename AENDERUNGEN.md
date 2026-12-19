@@ -1,5 +1,12 @@
 # Änderungen
 
+## A 1.66.1
+Im neuen Spiel (Darstellung „Godot (Test)“) hängt das Bild nicht mehr, wenn zum ersten Mal ein Haus durchsichtig wird.
+
+- Auf Handys und Tablets mit Mali-, Adreno- oder PowerVR-Grafik bereitet das Spiel jetzt kurz nach dem Start auch die Grafik vor, die es nur beim Durchsehen durch Häuser braucht. Vorher wurde sie erst beim ersten durchsichtigen Haus vorbereitet, und das Bild stand dabei kurz still.
+- Durch Häuser hindurchsehen sieht genauso aus wie bisher.
+- Lernstand und Spielstände bleiben erhalten.
+
 ## A 1.66.0
 Das neue Spiel (Darstellung „Godot (Test)“) kann jetzt fast alles, was das bisherige Spiel konnte, und läuft ruhiger. Nur die Zugreise in andere Städte fehlt noch; sie kommt in einer späteren Version.
 

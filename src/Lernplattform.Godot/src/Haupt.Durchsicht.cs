@@ -55,6 +55,15 @@ public partial class Haupt
         {
             _durchNeu.Add(h.Id);
         }
+        // A 1.66.1 (GU-28 Punkt 3): Start-Test-Schritt "Durchsicht" erzwingt kein oder genau ein Haus (Haupt.DurchsichtProbe.cs)
+        if (_durchErzwungen is { } erzwungen)
+        {
+            _durchNeu.Clear();
+            if (erzwungen.Length > 0)
+            {
+                _durchNeu.Add(erzwungen);
+            }
+        }
         if (_durchNeu.SetEquals(_durchGesetzt))
         {
             return;
