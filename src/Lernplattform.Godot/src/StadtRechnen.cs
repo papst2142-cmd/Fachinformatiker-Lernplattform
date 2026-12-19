@@ -186,6 +186,16 @@ public static class StadtRechnen
                 // A 1.58.3 (Sammelliste 580): Parks genau auf Bodenhoehe, ohne Seiten (Gegenprobe Schere.ParkAltFuerProbe)
                 d.Parks = ParksPruefen(szene, d);
                 protokoll?.Invoke("Parks: " + d.Parks);
+                // P12-1042 Punkt 2 (Nico): Baeume und Dinge am Gelaende duerfen tief im Hang stecken; Fehler nur, wenn eine Kante in den
+                // Hang hineingeht und an anderer Stelle sichtbar wieder herauskommt (soll 0). Steht in der Zeile Bodenflicken (Zwischenspeicher).
+                if (szene.Gelaende is { } gel)
+                {
+                    var hp = HangPruefung.Pruefen(gel, d.Netze.Where(n => n.Art is 12 or 1).Select(n => (n.Ecken, n.Indizes)));
+                    d.Bodenflicken += string.Create(CultureInfo.InvariantCulture,
+                        $"; Hang-Dinge: Kanten am Gelaende {hp.KantenAmGelaende}, im Hang {hp.KantenImHang}, rein und wieder raus {hp.KantenReinRaus}")
+                        + (hp.Beispiele.Count == 0 ? "" : " (" + string.Join("; ", hp.Beispiele.Select(b => string.Create(CultureInfo.InvariantCulture, $"{b.X:0.##},{b.Y:0.###},{b.Z:0.##}"))) + ")");
+                    protokoll?.Invoke("Bodenflicken: " + d.Bodenflicken);
+                }
                 // GP-72: Wege-Stoesse (Strich, Spalt, Stufe); ganze Liste nur auf Wunsch (GP_WEGESTOSS_LISTE = Datei)
                 var (stoss, stoesse) = WegeStoss.Pruefen(szene, d);
                 d.WegeStoss = stoss;
@@ -403,7 +413,11 @@ public static class StadtRechnen
             // P12-1015 (Boden je Stadtteil): Stuecke, Ecken auf den Naehten, offene (T-Stoss, soll 0), Flaeche der obersten Platte als
             // Summe der Stuecke und als ein Stueck geschnitten (soll gleich auf 0,01 m2)
             + string.Create(CultureInfo.InvariantCulture,
-                $"; Boden je Stadtteil: Stuecke {z.BodenStuecke}, Naht-Ecken {z.NahtEcken}, offen {z.NahtOffen}, Flaeche Stuecke {z.BodenStueckFlaeche / m2:0.00} m2, ganz {z.BodenGanzFlaeche / m2:0.00} m2");
+                $"; Boden je Stadtteil: Stuecke {z.BodenStuecke}, Naht-Ecken {z.NahtEcken}, offen {z.NahtOffen}, Flaeche Stuecke {z.BodenStueckFlaeche / m2:0.00} m2, ganz {z.BodenGanzFlaeche / m2:0.00} m2")
+            // P12-1042 (Nico: Boden unter dem Hang wegschneiden): Zellen des Gelaendes, innere Zellen, Bodendreiecke unter inneren
+            // Zellen (soll 0; Gegenprobe Schere.HangAltFuerProbe) und unter dem ganzen Gelaende (Auskunft, der Rand behaelt den Boden)
+            + (z.HangZellen < 0 ? "" : string.Create(CultureInfo.InvariantCulture,
+                $"; Hang: Zellen {z.HangZellen}, innen {z.HangInnen}, Boden unter innen {z.HangBodenInnen}, unter Gelaende {z.HangBodenGanz}"));
     }
 
     /// <summary>A 1.57.1 (Sammelliste 561): Pruefzeile "Modelle": Dreiecke von Modellen im Hoehenband der Schichten und davon

@@ -63,6 +63,10 @@ public static class Schere
     private static bool WegHoch(float y, Vector3 farbe, bool schraeg = false) =>
         ((schraeg && !WegAltFuerProbe) || !Bleibt(y)) && y >= AbsenkenVon - 0.03f && farbe.Y > 15.5f && ((int)MathF.Floor(farbe.Y / 16f)) - 1 == 10;
 
+    /// <summary>P12-1042 Gegenprobe der Pruefzeile "Hang": der Boden bleibt unter dem Gelaende wie bis S 0.83.0 (Zeile zeigt dann
+    /// Bodendreiecke unter inneren Zellen).</summary>
+    public static bool HangAltFuerProbe { get; set; } = Environment.GetEnvironmentVariable("GP_HANG_ALT") == "1";
+
     /// <summary>A 1.58.3 Gegenprobe der Pruefzeile "Parks" (Sammelliste 580): Park bleibt auf seiner Hoehe wie bis A 1.58.2.</summary>
     public static bool ParkAltFuerProbe { get; set; }
 
@@ -113,6 +117,12 @@ public static class Schere
         /// als Schicht oder Schicht-Kante behandelt wurden (geschnitten, flach gelegt oder weggelassen; soll 0).</summary>
         public long ModellBand, ModellGeschnitten;
 
+        /// <summary>P12-1042 (Nico: Boden unter dem Hang wegschneiden): Zellen des Gelaendes im Boden-Netz, davon innen (alle acht
+        /// Nachbarn auch Gelaende; nur unter ihnen faellt der Boden weg) und Bodendreiecke, die nach dem Schneiden noch unter einer
+        /// inneren Zelle liegen (soll 0; Gegenprobe <see cref="HangAltFuerProbe"/>), dazu unter irgendeiner Zelle des Gelaendes
+        /// (nur Auskunft: der Rand des Gelaendes behaelt den Boden).</summary>
+        public int HangZellen = -1, HangInnen, HangBodenInnen, HangBodenGanz;
+
         /// <summary>A 1.57.1: je Modell (Name) die geschnittenen Dreiecke (nur fuer die Pruefzeile und die Meldung).</summary>
         public readonly Dictionary<string, long> GeschnittenJeModell = new(StringComparer.Ordinal);
 
@@ -147,7 +157,7 @@ public static class Schere
         // A 1.57.1: ohne Modell-Liste (Gegenprobe HerkunftAltFuerProbe) wie bis A 1.57.0 nur nach Hoehe
         var herkunft = HerkunftAltFuerProbe ? null : modelle;
         // S 0.83.0 (P12-1012 Teilbau): mit Vorrat nur, was sich geaendert hat (siehe Vorrat); Gegenproben-Schalter schalten ihn ab
-        if (vorrat is not null && (HerkunftAltFuerProbe || SockelAltFuerProbe || FlickenAltFuerProbe || ParkAltFuerProbe || WegAltFuerProbe || DingeDatei is not null))
+        if (vorrat is not null && (HangAltFuerProbe || HerkunftAltFuerProbe || SockelAltFuerProbe || FlickenAltFuerProbe || ParkAltFuerProbe || WegAltFuerProbe || DingeDatei is not null))
         {
             vorrat = null;
         }
@@ -323,6 +333,10 @@ public static class Schere
             zaehlung.BodenStuecke += z.BodenStuecke;
             zaehlung.NahtEcken += z.NahtEcken;
             zaehlung.NahtOffen += z.NahtOffen;
+            if (z.HangZellen >= 0)
+            {
+                (zaehlung.HangZellen, zaehlung.HangInnen, zaehlung.HangBodenInnen, zaehlung.HangBodenGanz) = (z.HangZellen, z.HangInnen, z.HangBodenInnen, z.HangBodenGanz);
+            }
             if (!double.IsNaN(z.BodenStueckFlaeche))
             {
                 zaehlung.BodenStueckFlaeche = z.BodenStueckFlaeche;
@@ -817,6 +831,13 @@ public static class Schere
     {
         var o = new Ausgabe();
         var gruppen = new Dictionary<(int Y, Vector3 F), List<Dreieck>>();
+        // P12-1042: die Flaechen des Gelaendes (Huegel, Hang) im Boden-Netz decken den Boden wie eine Schicht; nur die inneren Zellen
+        // (Rand des Gelaendes behaelt den Boden, sonst sieht man flach am Hangfuss unter das Gelaende)
+        var (hang, _) = HangDecken(e, ix);
+        if (HangAltFuerProbe)
+        {
+            hang = [];
+        }
         for (var t = 0; t < ix.Length; t += 3)
         {
             int a = (int)ix[t], b = (int)ix[t + 1], c = (int)ix[t + 2];
@@ -867,6 +888,7 @@ public static class Schere
             // statt jede Strasse noch einmal auszuschneiden (halb so viele Schnittkanten)
             var y = liste[0].Y;
             var hoeherAlle = gruppen.Values.Where(h => h[0].Y > y + 0.0005f).SelectMany(h => h).ToList();
+            hoeherAlle.AddRange(hang);
             if (kacheln.Count == 0)
             {
                 var ueber = new HashSet<Dreieck>();
@@ -895,7 +917,124 @@ public static class Schere
                 z.BodenStueckFlaeche = (double.IsNaN(z.BodenStueckFlaeche) ? 0 : z.BodenStueckFlaeche) + stuecke.Sum(StueckFlaeche);
             }
         }
-        return o.Fertig();
+        var fertig = o.Fertig();
+        if (bv is not { Pruefen: false })
+        {
+            HangPruefen(e, ix, fertig.Ecken, fertig.Indizes, z);
+        }
+        return fertig;
+    }
+
+    /// <summary>Raster der Zellen des Gelaendes im Boden-Netz (wie Gelaende.Raster in der Naehe).</summary>
+    private const float HangRaster = 0.5f;
+
+    /// <summary>
+    /// P12-1042: die Dreiecke des Gelaendes im Boden-Netz (je Zelle des Rasters 0,5 zwei, Normale nach oben, nicht auf der Hoehe
+    /// einer Bodenplatte) und davon die der inneren Zellen (alle acht Nachbarzellen auch Gelaende). Nur unter den inneren Zellen
+    /// faellt der Boden weg: der Rand des Gelaendes liegt 1,2 cm ueber dem Boden (Gelaende.Ueber), dort sah man sonst flach unter
+    /// das Gelaende (Spalt am Hangfuss).
+    /// </summary>
+    internal static (List<Dreieck> Innen, HashSet<(int, int)> Zellen) HangDecken(float[] e, uint[] ix)
+    {
+        var jeZelle = new Dictionary<(int, int), List<Dreieck>>();
+        for (var t = 0; t + 2 < ix.Length; t += 3)
+        {
+            int a = (int)ix[t], b = (int)ix[t + 1], c = (int)ix[t + 2];
+            if (IstFlach(e, a, b, c, -0.0005f, BodenY + 0.0005f, out _) || e[(a * Z) + 4] <= 0f || e[(b * Z) + 4] <= 0f || e[(c * Z) + 4] <= 0f)
+            {
+                continue;
+            }
+            var y = Math.Max(e[(a * Z) + 1], Math.Max(e[(b * Z) + 1], e[(c * Z) + 1]));
+            var d = Neu(e, a, b, c, y);
+            var groesse = d.Max - d.Min;
+            var i = MathF.Round(d.Min.X / HangRaster);
+            var j = MathF.Round(d.Min.Y / HangRaster);
+            // nur Dreiecke einer Zelle (halbe Zelle, Ecken auf dem Raster; am Kartenrand schmaler)
+            if (groesse.X < 0.01f || groesse.Y < 0.01f || groesse.X > HangRaster + 0.001f || groesse.Y > HangRaster + 0.001f
+                || MathF.Abs(d.Min.X - (i * HangRaster)) > 0.001f || MathF.Abs(d.Min.Y - (j * HangRaster)) > 0.001f
+                || MathF.Abs(Flaeche(d.P0, d.P1, d.P2)) < 1e-6f)
+            {
+                continue;
+            }
+            var k = ((int)i, (int)j);
+            if (!jeZelle.TryGetValue(k, out var l))
+            {
+                jeZelle[k] = l = [];
+            }
+            l.Add(d);
+        }
+        var zellen = new HashSet<(int, int)>(jeZelle.Where(x => x.Value.Count == 2).Select(x => x.Key));
+        var innen = new List<Dreieck>();
+        foreach (var ((i, j), l) in jeZelle.OrderBy(x => x.Key.Item2).ThenBy(x => x.Key.Item1))
+        {
+            var ganz = true;
+            for (var di = -1; di <= 1 && ganz; di++)
+            {
+                for (var dj = -1; dj <= 1 && ganz; dj++)
+                {
+                    ganz = zellen.Contains((i + di, j + dj));
+                }
+            }
+            if (ganz)
+            {
+                innen.AddRange(l);
+            }
+        }
+        return (innen, zellen);
+    }
+
+    /// <summary>P12-1042 Pruefzeile "Hang": Bodendreiecke (Hoehe einer Bodenplatte) nach dem Schneiden, die noch unter einer inneren
+    /// Zelle des Gelaendes liegen (soll 0), und unter irgendeiner Zelle (Auskunft). Stichproben je Dreieck (Raster 1/8 der Kanten),
+    /// eine Stichprobe zaehlt nur echt im Innern einer Zelle (1 mm Abstand zum Rand).</summary>
+    private static void HangPruefen(float[] e0, uint[] ix0, float[] e, uint[] ix, Zaehlung z)
+    {
+        var (innen, zellen) = HangDecken(e0, ix0);
+        var innenZellen = new HashSet<(int, int)>(innen.Select(d => ((int)MathF.Round(d.Min.X / HangRaster), (int)MathF.Round(d.Min.Y / HangRaster))));
+        z.HangZellen = zellen.Count;
+        z.HangInnen = innenZellen.Count;
+        z.HangBodenInnen = 0;
+        z.HangBodenGanz = 0;
+        if (zellen.Count == 0)
+        {
+            return;
+        }
+        const int S = 8;
+        for (var t = 0; t + 2 < ix.Length; t += 3)
+        {
+            int a = (int)ix[t], b = (int)ix[t + 1], c = (int)ix[t + 2];
+            if (!IstFlach(e, a, b, c, -0.0005f, BodenY + 0.0005f, out _))
+            {
+                continue;
+            }
+            bool imInnern = false, imGanzen = false;
+            for (var p = 0; p <= S && !imInnern; p++)
+            {
+                for (var q = 0; q <= S - p && !imInnern; q++)
+                {
+                    var r = S - p - q;
+                    var x = ((e[a * Z] * p) + (e[b * Z] * q) + (e[c * Z] * r)) / S;
+                    var y = ((e[(a * Z) + 2] * p) + (e[(b * Z) + 2] * q) + (e[(c * Z) + 2] * r)) / S;
+                    var i = (int)MathF.Floor(x / HangRaster);
+                    var j = (int)MathF.Floor(y / HangRaster);
+                    var fx = x - (i * HangRaster);
+                    var fy = y - (j * HangRaster);
+                    if (fx < 0.001f || fx > HangRaster - 0.001f || fy < 0.001f || fy > HangRaster - 0.001f)
+                    {
+                        continue;
+                    }
+                    imGanzen |= zellen.Contains((i, j));
+                    imInnern |= innenZellen.Contains((i, j));
+                }
+            }
+            if (imInnern)
+            {
+                z.HangBodenInnen++;
+            }
+            if (imGanzen || imInnern)
+            {
+                z.HangBodenGanz++;
+            }
+        }
     }
 
     /// <summary>Flaeche eines Stuecks (von oben).</summary>
@@ -1153,7 +1292,12 @@ public static class Schere
             var rest = new Ausgabe().MinusGruppe(liste, [.. liste.SelectMany(d => alle.Ueber(d, _ => true)).Distinct()], y, farbe);
             zaehlung.LochFlaeche += liste.Sum(d => Math.Abs((double)Flaeche(d.P0, d.P1, d.P2)) / 2) - rest.Sum(q => Math.Abs((double)Flaeche(q.A, q.B, q.C)) / 2);
             // P12-1015: dieselbe Platte als ein Stueck geschnitten (Vergleich mit der Summe der Stuecke je Stadtteil)
-            zaehlung.BodenGanzFlaeche = (double.IsNaN(zaehlung.BodenGanzFlaeche) ? 0 : zaehlung.BodenGanzFlaeche) + rest.Sum(q => Math.Abs((double)Flaeche(q.A, q.B, q.C)) / 2);
+            // P12-1042: wie BodenSchneiden auch ohne die inneren Zellen des Gelaendes (das Loch unter dem Hang braucht keinen Flicken,
+            // das Gelaende liegt im Boden-Netz und ist immer geladen)
+            var (hang, _) = HangDecken(e, ix);
+            var ganz = hang.Count == 0 || HangAltFuerProbe ? rest
+                : new Ausgabe().MinusGruppe(liste, [.. liste.SelectMany(d => alle.Ueber(d, _ => true)).Distinct(), .. hang], y, farbe);
+            zaehlung.BodenGanzFlaeche = (double.IsNaN(zaehlung.BodenGanzFlaeche) ? 0 : zaehlung.BodenGanzFlaeche) + ganz.Sum(q => Math.Abs((double)Flaeche(q.A, q.B, q.C)) / 2);
         }
     }
 
