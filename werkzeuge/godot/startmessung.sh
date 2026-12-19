@@ -59,10 +59,24 @@ runde pruefzeilen "$aus/pruefzeilen" --startmessung "$aus/pruefzeilen.txt" --ohn
 # Tiefen-Fassungen (--ohne-nachwaermen-vorpass): muss rot sein mit "Grenze: Durchsicht erstes Bild".
 mali() { # $1 Name, weitere: Schalter
   local name=$1; shift
+  local rc="$HOME/.local/share/godot/app_userdata/Fachinformatiker Lernplattform Spiel/renderer.cfg"
   printf '[rendering]\n\ndriver/depth_prepass/enable=false\n' > "$p/override.cfg"
   rm -rf "$sc.vorher"; [ -d "$sc" ] && mv "$sc" "$sc.vorher"
-  leer "$name"; MESA_SHADER_CACHE_DISABLE=true runde "$name" "$aus/$name" --startmessung "$aus/$name.txt" --nur-durchsicht "$@"
+  rm -f "$rc.vorher"; [ -f "$rc" ] && cp "$rc" "$rc.vorher"
+  leer "$name"
+  # Lauf 1666: der CI-Rechner hat Vulkan (llvmpipe), die Grafikweg-Messung waehlt dort Vulkan, und der Vorpass-Weg gilt nur fuer
+  # OpenGL (Compatibility) wie am Lenovo. Darum den Weg dieser Runden fest auf OpenGL setzen (Godot startet einmal neu);
+  # renderer.cfg danach wie vorher, damit die folgenden Runden ihren gemessenen Weg behalten
+  python3 -I - "$aus/$name/austausch/godot/grafikweg.json" <<'PY'
+import json, sys
+p = sys.argv[1]
+d = json.load(open(p, encoding="utf-8"))
+d["weg"] = "opengl"; d["laeuft"] = ""; d["mess_beginn"] = False; d["neustarts"] = 0
+json.dump(d, open(p, "w", encoding="utf-8"), ensure_ascii=False)
+PY
+  MESA_SHADER_CACHE_DISABLE=true runde "$name" "$aus/$name" --startmessung "$aus/$name.txt" --nur-durchsicht "$@"
   rm -rf "$sc"; [ -d "$sc.vorher" ] && mv "$sc.vorher" "$sc"
+  rm -f "$rc"; [ -f "$rc.vorher" ] && mv "$rc.vorher" "$rc"
   rm -f "$p/override.cfg"
 }
 mali durchsicht_mali
@@ -103,6 +117,7 @@ echo "== Gegenprobe (muss rot sein)"; grep -E "ragt ueber den Rand|Grenze:|^STAR
 ok=1
 for f in startmessung startmessung2 startmessung3 pruefzeilen durchsicht_mali; do grep -q "^STARTMESSUNG gruen" "$aus/$f.txt" 2>/dev/null || ok=0; done
 grep -aq "^DURCHSICHT Vorpass an" "$aus/durchsicht_mali.log" 2>/dev/null || { echo "FEHLER: Runde durchsicht_mali ohne Vorpass der Durchsicht (Weg wie Lenovo nicht nachgestellt)"; ok=0; }
+grep -aq "^DURCHSICHT Vorpass an" "$aus/durchsicht_mali_gegenprobe.log" 2>/dev/null || { echo "FEHLER: Runde durchsicht_mali_gegenprobe ohne Vorpass der Durchsicht (Weg wie Lenovo nicht nachgestellt)"; ok=0; }
 grep -q "Grenze: Durchsicht erstes Bild" "$aus/durchsicht_mali_gegenprobe.txt" 2>/dev/null || { echo "FEHLER: Gegenprobe durchsicht_mali_gegenprobe ohne 'Grenze: Durchsicht erstes Bild'"; ok=0; }
 # GU-25 F2: in jeder gezaehlten Runde muss das Nachwaermen gelaufen sein (Durchsicht bei 100 %, mit Anpassung alle Programme bei 75 %,
 # Haupt.Nachwaermen.cs); fehlt die Zeile ganz, ist das rot. Ob es vor dem ersten Gehen fertig war, ist nur Angabe (die Gehen-Grenzen
