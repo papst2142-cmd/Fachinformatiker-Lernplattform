@@ -328,7 +328,10 @@ public static class Schere
                 : StadtteilSchneiden(e, ix, gitter[art], stellen ? stellHoehen[art] : null, z, z.Fuesse[art], herkunft, modelle,
                     schnittVorraete[k] = vorrat is null || SchnitteAusFuerProbe ? null
                         : new SchnittVorrat(vorrat.Schnitte.GetValueOrDefault(netze[n].Name) ?? new(StringComparer.Ordinal)),
-                    flaechenVorraete[k] = vorrat is null ? null : new FlaechenVorrat(UmfeldGleich(n) ? vorrat.Flaechen.GetValueOrDefault(netze[n].Name) : null));
+                    flaechenVorraete[k] = vorrat is null ? null : new FlaechenVorrat(FlaechenVorrat.FalschFuerProbe
+                        // Gegenprobe: Flaechen-Teil eines anderen Stadtteils, ohne Blick auf die Umgebung (Bytes muessen ungleich werden)
+                        ? vorrat.Flaechen.Where(x => x.Key != netze[n].Name).Select(x => x.Value).FirstOrDefault()
+                        : UmfeldGleich(n) ? vorrat.Flaechen.GetValueOrDefault(netze[n].Name) : null));
             ergebnisse[k] = new Ergebnis(n, r.Ecken, r.Indizes);
             if (DingeDatei is not null)
             {

@@ -120,6 +120,9 @@ public partial class Ansicht : IDreiBild
                 // P12-1026 Gegenproben der Schere bitgleich: ohne Schnitt-Vorrat (alles neu geschnitten) und falscher Vorrat (Bytes muessen ungleich werden)
                 Schere.SchnitteAusFuerProbe = AlleArgs().Contains("--schnitte-aus");
                 Schere.SchnittVorrat.FalschFuerProbe = AlleArgs().Contains("--schnitte-falsch");
+                // P12-1049 Gegenproben: falscher Flaechen-Vorrat (Bytes muessen ungleich werden), Laternen-Rahmen ohne Vorrat (Bytes gleich)
+                Schere.FlaechenVorrat.FalschFuerProbe = AlleArgs().Contains("--flaechen-falsch");
+                StadtSzene.LaterneVorratAusFuerTests = AlleArgs().Contains("--laternen-vorrat-aus");
                 d = StadtRechnen.Rechnen(Quelle.Lesen, _ => { }, true, true, fest, jahreszeit, fassung, s => szene = s, alleOrte: true, grafikDazu: GrafikDazu(fassung),
                     teilbau: BauprobeOhneTeilbau ? null : _teilbau);
             }
