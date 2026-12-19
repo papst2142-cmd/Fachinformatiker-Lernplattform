@@ -244,6 +244,11 @@ public sealed partial class Netz
             }
             Vector3 Farbe(Vector3 f) => faerbung is null ? f : faerbung(d, f, oben, hoehe);
             dreiecksfarben?.Add(Farbe(grund));
+            // S 0.83.0 (Weisung P12-1045, Nico "Heller zeichnen"): jedes Tuerblatt (feste und eigene Tuer-Farbe, Editor-Haeuser und
+            // Stadt-Modelle) ohne den DunkelFaktor: seine Ecken bekommen die Marke wie Schnee (der Shader nimmt dann uTag statt
+            // uHell, kein neuer Zeichenaufruf). Die Farbe zum Erkennen (dreiecksfarben: Glas, Licht, Texturen) bleibt ohne Marke.
+            var hell = !TuerDunkelAlt.Value && StadtTueren.IstTuerblatt(grund);
+            Vector3 Gezeichnet(Vector3 f) => hell && f.X < Jahreszeitfarben.SchneeMarke - 0.5f ? f + new Vector3(Jahreszeitfarben.SchneeMarke) : f;
             if (lokal)
             {
                 a = new Vector3(e[d * 9], e[(d * 9) + 1], e[(d * 9) + 2]);
@@ -252,14 +257,18 @@ public sealed partial class Netz
             }
             if (modell.EckFarben is null)
             {
-                Dreieck(a, b, c, Farbe(grund));
+                Dreieck(a, b, c, Gezeichnet(Farbe(grund)));
             }
             else
             {
-                Dreieck(a, b, c, Farbe(modell.EckFarbe(d, 0)), Farbe(modell.EckFarbe(d, 1)), Farbe(modell.EckFarbe(d, 2)));
+                Dreieck(a, b, c, Gezeichnet(Farbe(modell.EckFarbe(d, 0))), Gezeichnet(Farbe(modell.EckFarbe(d, 1))), Gezeichnet(Farbe(modell.EckFarbe(d, 2))));
             }
         }
     }
+
+    /// <summary>Gegenprobe P12-1045: Tuerblatt wie bis S 0.83.0 mit DunkelFaktor (ohne Marke; nur Tests, je Ablauf).</summary>
+    public static bool TuerDunkelAltFuerTests { get => TuerDunkelAlt.Value; set => TuerDunkelAlt.Value = value; }
+    private static readonly AsyncLocal<bool> TuerDunkelAlt = new();
 
     /// <summary>Gegenprobe P12-640 Runde 4: umgeklappte Vierecke enger Wegkurven wie bis dahin (nur Tests, je Ablauf).</summary>
     public static bool WegKurveAltFuerTests { get => WegKurveAlt.Value; set => WegKurveAlt.Value = value; }

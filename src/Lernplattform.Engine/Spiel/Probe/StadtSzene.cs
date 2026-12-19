@@ -213,6 +213,9 @@ public sealed partial class StadtSzene
     /// </summary>
     public IReadOnlyList<(Vector2 Mitte, float R)> Baeume { get; private init; } = [];
 
+    /// <summary>S 0.83.0 (Weisung P12-1044): Index in <see cref="Stuecke"/> -> Mitte des gesetzten Baums (Pruefung am Hang).</summary>
+    public IReadOnlyDictionary<int, Vector2> BaumStuecke { get; private init; } = new Dictionary<int, Vector2>();
+
     /// <summary>Phase 8 W8 (Toene): Parks als Rechtecke (Schritte auf Gras, Vogelrufe).</summary>
     public IReadOnlyList<(float X1, float Z1, float X2, float Z2)> Parks { get; private init; } = [];
 
@@ -242,6 +245,23 @@ public sealed partial class StadtSzene
             }
         }
     }
+
+    /// <summary>S 0.83.0 (P12-1044): hebt einen gesetzten Baum auf <see cref="Gelaende.BaumFuss"/> seiner Mitte.</summary>
+    private static void BaumAnheben(Gelaende gelaende, List<ModellStueck> stuecke, int i, Vector2 mitte)
+    {
+        var lage = stuecke[i].Lage;
+        var h = gelaende.BaumFuss(mitte.X, mitte.Y);
+        if (h > 0f)
+        {
+            lage.M42 += h;
+            stuecke[i] = stuecke[i] with { Lage = lage };
+        }
+    }
+
+    private static readonly AsyncLocal<bool> BaumFussAlt = new();
+
+    /// <summary>S 0.83.0 (P12-1044): Gegenprobe, gesetzte Baeume wie bisher auf der Hoehe an der Mitte des Stuecks (nur Tests).</summary>
+    public static bool BaumFussAltFuerTests { get => BaumFussAlt.Value; set => BaumFussAlt.Value = value; }
 
     private static Teil Anheben(Gelaende gelaende, Teil t)
     {

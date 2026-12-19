@@ -353,6 +353,10 @@ public class TuerFarbeTests
         {
             var o = k * Netz.Zahlen;
             var (schicht, farbe) = Texturen.Lesen(new Vector3(e[o + 6], e[o + 7], e[o + 8]));
+            if (Jahreszeitfarben.IstSchnee(farbe))
+            {
+                farbe -= new Vector3(Jahreszeitfarben.SchneeMarke);   // P12-1045: Tuerblatt traegt die Marke wie Schnee
+            }
             if (Vector2.Distance(new Vector2(e[o], e[o + 2]), t.Mitte) < 0.3f && Vector3.Distance(farbe, soll) < 1.5f / 255f)
             {
                 alle++;
@@ -389,5 +393,115 @@ public class TuerFarbeTests
         {
             StadtSzene.TuerTexturAltFuerTests = false;
         }
+    }
+
+    /// <summary>
+    /// Weisung P12-1045 (Nico 19.12.2026 12:28 MEZ, Variante b): das Tuerblatt jedes Editor-Hauses (feste und eigene Farbe, Sommer und
+    /// Winter) wird ohne den DunkelFaktor gezeichnet: seine Ecken tragen die Marke wie Schnee (Shader: uTag statt uHell = 0,72 * uTag,
+    /// also 1/0,72 heller), kein neuer Zeichenaufruf. Wand, Weg und Fenster bleiben bitgleich zu heute. Gegenprobe
+    /// (<see cref="Netz.TuerDunkelAltFuerTests"/>): wie bis S 0.83.0 ohne Marke. Die Stadt-Modelle prueft <c>TuerHellTests</c>.
+    /// </summary>
+    [Fact]
+    public void P12_1045_Tuerblatt_OhneDunkelFaktor_SonstBitgleich_Gegenprobe()
+    {
+        foreach (var j in (Jahreszeit[])[Jahreszeit.Sommer, Jahreszeit.Winter])
+        {
+            foreach (var wert in (string[])["weiss", "braun", "blau", "grau", "#3C8A3C"])
+            {
+                var (p, _) = Gesetzt("Hell " + wert.TrimStart('#') + j, wert);
+                var sz = Szene(p, j);
+                var t = Assert.Single(sz.Tueren);
+                var haus = Assert.Single(sz.Haeuser, h => h.Id.StartsWith(Bauteile.ModellPraefix, StringComparison.Ordinal));
+                var neu = sz.HausNetz(haus);
+                Netz alt;
+                Netz.TuerDunkelAltFuerTests = true;
+                try
+                {
+                    alt = sz.HausNetz(haus);
+                }
+                finally
+                {
+                    Netz.TuerDunkelAltFuerTests = false;
+                }
+                Assert.Equal(alt.Ecken.Count, neu.Ecken.Count);
+                Assert.Equal(alt.Indizes, neu.Indizes);
+                var markiert = 0;
+                for (var k = 0; k < neu.AnzahlEcken; k++)
+                {
+                    var o = k * Netz.Zahlen;
+                    var anders = Enumerable.Range(0, Netz.Zahlen).Where(i => BitConverter.SingleToInt32Bits(neu.Ecken[o + i]) != BitConverter.SingleToInt32Bits(alt.Ecken[o + i])).ToList();
+                    if (anders.Count == 0)
+                    {
+                        continue;
+                    }
+                    // nur die drei Farbanteile, genau um die Marke, nur am Tuerblatt in der Tuer-Farbe
+                    Assert.Equal([6, 7, 8], anders);
+                    Assert.All(anders, i => Assert.Equal(Jahreszeitfarben.SchneeMarke, neu.Ecken[o + i] - alt.Ecken[o + i], 1e-5f));
+                    Assert.True(Vector2.Distance(new Vector2(neu.Ecken[o], neu.Ecken[o + 2]), t.Mitte) < 0.6f, wert + ": markierte Ecke ausserhalb der Tuer");
+                    var (_, farbe) = Texturen.Lesen(new Vector3(alt.Ecken[o + 6], alt.Ecken[o + 7], alt.Ecken[o + 8]));
+                    Assert.True(Vector3.Distance(farbe, Soll(wert)) < 1.5f / 255f, wert + ": markierte Ecke nicht in der Tuer-Farbe");
+                    markiert++;
+                }
+                Assert.True(markiert >= 6, $"{wert} {j}: Tuerblatt hell ({markiert} Ecken)");
+            }
+        }
+    }
+
+    /// <summary>
+    /// P12-1045 an Stadt-Modellen: Stadt 1 im Werkzeug, je Ort mit Modell-Tuer die Tuer-Farbe Weiss gewaehlt (Sammelliste 292: dann
+    /// traegt die Tuer des Stadt-Modells das Tuerblatt). Mindestens zwei Stadt-Modelle bekommen helle Tuerblatt-Ecken (nur die drei
+    /// Farbanteile, genau um die Marke, nahe der Tuer); alles andere jedes Hausnetzes ist bitgleich zur Gegenprobe.
+    /// </summary>
+    [Fact]
+    public void P12_1045_StadtModelle_MitTuerFarbe_TuerblattHell_SonstBitgleich()
+    {
+        var p = Projekt.Neu("Hell Stadt", D, Daten.NeueAblage());
+        var orte = Szene(p).Tueren.Where(t => t.Modell).Select(t => t.Ort).Distinct().ToList();
+        Assert.True(orte.Count >= 2, "Stadt 1 hat Stadt-Modelle mit eigener Tuer");
+        p.AussenAendern("Tür", a =>
+        {
+            foreach (var o in orte)
+            {
+                AussenBearbeitung.FarbeSetzen(a, o, Gebaeudefarben.TuerSchluessel, "weiss");
+            }
+        });
+        var sz = Szene(p);
+        var hell = new List<string>();
+        foreach (var haus in sz.Haeuser)
+        {
+            var neu = sz.HausNetz(haus);
+            Netz alt;
+            Netz.TuerDunkelAltFuerTests = true;
+            try
+            {
+                alt = sz.HausNetz(haus);
+            }
+            finally
+            {
+                Netz.TuerDunkelAltFuerTests = false;
+            }
+            Assert.Equal(alt.Ecken.Count, neu.Ecken.Count);
+            Assert.Equal(alt.Indizes, neu.Indizes);
+            var markiert = 0;
+            for (var k = 0; k < neu.AnzahlEcken; k++)
+            {
+                var o = k * Netz.Zahlen;
+                var anders = Enumerable.Range(0, Netz.Zahlen).Where(i => BitConverter.SingleToInt32Bits(neu.Ecken[o + i]) != BitConverter.SingleToInt32Bits(alt.Ecken[o + i])).ToList();
+                if (anders.Count == 0)
+                {
+                    continue;
+                }
+                Assert.Equal([6, 7, 8], anders);
+                Assert.All(anders, i => Assert.Equal(Jahreszeitfarben.SchneeMarke, neu.Ecken[o + i] - alt.Ecken[o + i], 1e-5f));
+                var ort = new Vector2(neu.Ecken[o], neu.Ecken[o + 2]);
+                Assert.True(sz.Tueren.Any(t => Vector2.Distance(ort, t.Mitte) < 1f), haus.Id + ": markierte Ecke ausserhalb einer Tuer");
+                markiert++;
+            }
+            if (markiert > 0)
+            {
+                hell.Add(haus.Id);
+            }
+        }
+        Assert.True(hell.Count >= 2, "Stadt-Modelle mit hellem Tuerblatt: " + string.Join(", ", hell));
     }
 }

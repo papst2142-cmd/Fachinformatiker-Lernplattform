@@ -2,6 +2,7 @@ using System.Numerics;
 using Lernplattform.Core.Spiel;
 using Lernplattform.Core.Spiel.Probe;
 using Lernplattform.Core.Texte;
+using Lernplattform.GodotEngine;
 
 namespace Lernplattform.GodotTeil;
 
@@ -93,6 +94,8 @@ public sealed class KameraFuehrung
             InnenPruefen();
             var k = _kameras[Spiel.FlaecheId];
             k.Versatz = SpielKamera.FreiVersatz(Hoehe, Frei.Oben, Frei.Unten);
+            // S 0.83.0 (P12-1043 H3): naechste Ebene nie im Huegel
+            k.HangBoden = KameraHang.Fuer(Spiel.Szene.Gelaende, Spiel.ImInnenraum);
             if (Spiel.ImInnenraum)
             {
                 SpielKamera.InnenBereich(k, Hoehe, Frei.Oben, Frei.Unten, Innenraum.FigurHoehe);

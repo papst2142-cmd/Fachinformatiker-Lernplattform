@@ -17,7 +17,7 @@ namespace Lernplattform.Core.Stadtbau;
 /// <item>Saum: naeher als <see cref="Gelaende.Saum"/> an Haus, Strasse, Fussweg, Gleis, Wasser, Platz, Haltestelle, Zebrastreifen oder Ampel;</item>
 /// <item>eine Laterne oder ein Questgeber steht auf einem Huegel;</item>
 /// <item>ein Katalog-Stueck steht zu schief (schwebt an einer Ecke mehr als <see cref="SchiefSchwebt"/> oder sinkt mehr als <see cref="SchiefSinkt"/> ein);</item>
-/// <item>ein Baum steht zu schief (Fuss am Stamm mehr als <see cref="Gelaende.FussSpiel"/> neben dem Hang);</item>
+/// <item>ein Baum geht in den Hang hinein und kommt daneben wieder heraus (S 0.83.0, P12-1044; bis S 0.82.0 „zu schief“);</item>
 /// <item>unerreichbar: ein Ort, ein Questgeber oder eine Haltestelle ist nur wegen eines zu steilen Hangs nicht zu Fuss erreichbar.</item>
 /// </list>
 /// Fassung 0 (ohne <c>gelaende</c>) hat hier keinen Fund.
@@ -30,8 +30,24 @@ public static partial class StadtbauPruefung
     /// <summary>So weit darf ein Katalog-Stueck an einer Ecke im Hang einsinken.</summary>
     public const float SchiefSinkt = 0.25f;
 
-    /// <summary>Halbe Breite des Stamms, an deren Rand der Fuss eines Baums gemessen wird (E1).</summary>
-    public const float BaumStamm = 0.08f;
+    /// <summary>Halbe Breite des Stamms, an deren Rand der Fuss eines Baums gemessen wird (E1; S 0.83.0 = <see cref="Gelaende.StammRand"/>).</summary>
+    public const float BaumStamm = Gelaende.StammRand;
+
+    private static readonly AsyncLocal<bool> BaumRegelAlt = new();
+
+    /// <summary>S 0.83.0 (P12-1044): Gegenprobe, Regel 7 wie bis S 0.82.0 ("Baum zu schief am Hang", nur Tests).</summary>
+    public static bool BaumRegelAltFuerTests { get => BaumRegelAlt.Value; set => BaumRegelAlt.Value = value; }
+
+    /// <summary>S 0.83.0 (P12-1044): Kanten des Baums <paramref name="m"/> an <paramref name="lage"/>, die in den Hang hinein- und
+    /// wieder herausgehen, und Ecken, die von der Achse aus hinter einem Stueck Hang wieder draussen liegen (<see cref="HangPruefung"/>).</summary>
+    public static long BaumReinRaus(Gelaende g, GrafikModell m, Matrix4x4 lage, Vector2 mitte)
+    {
+        var n = new Netz();
+        n.Hinzu(m, lage);
+        var e = n.EckenFeld.ToArray();
+        return HangPruefung.Pruefen(g, [(e, System.Runtime.InteropServices.MemoryMarshal.Cast<uint, int>(n.IndizesFeld).ToArray())]).KantenReinRaus
+            + HangPruefung.StrahlenReinRaus(g, e, mitte);
+    }
 
     private static string Zg(double w) => w.ToString("0.##", CultureInfo.GetCultureInfo("de-DE"));
 
@@ -287,12 +303,24 @@ public static partial class StadtbauPruefung
                 funde.Add(new StadtbauFund("Ein Katalog-Stück steht zu schief am Hang.", "Stück auf flachen Boden schieben oder den Hügel flacher machen.", true, k.X, k.Z));
             }
         }
-        // Regel 7: Baum zu schief (gesetzte Baeume; Kleingruen meidet schiefe Stellen von selbst)
-        foreach (var (mitte, _) in szene.Baeume)
+        // Regel 7 (S 0.83.0, Weisung P12-1044, Nico: Baeume am Hang setzen): tief im Hang stecken ist erlaubt (der Fuss steht am
+        // tiefsten Punkt des Stammrands); rot nur, wenn eine Kante des gezeichneten Baums in den Hang hineingeht und an anderer
+        // Stelle wieder herauskommt (HangPruefung "Rein-und-wieder-raus"). Bis S 0.82.0: "zu schief" (Fuss mehr als
+        // Gelaende.FussSpiel neben dem Hang), Gegenprobe BaumRegelAltFuerTests.
+        foreach (var (i, mitte) in szene.BaumStuecke.OrderBy(p => p.Key))
         {
-            if (g.Hoehe(mitte.X, mitte.Y) > 0f && !g.Flach(mitte.X, mitte.Y, BaumStamm))
+            if (BaumRegelAlt.Value)
             {
-                funde.Add(new StadtbauFund("Ein Baum steht zu schief am Hang.", "Baum auf flacheren Boden schieben oder den Hügel flacher machen.", true, mitte.X, mitte.Y));
+                if (g.Hoehe(mitte.X, mitte.Y) > 0f && !g.Flach(mitte.X, mitte.Y, BaumStamm))
+                {
+                    funde.Add(new StadtbauFund("Ein Baum steht zu schief am Hang.", "Baum auf flacheren Boden schieben oder den Hügel flacher machen.", true, mitte.X, mitte.Y));
+                }
+                continue;
+            }
+            if (i < szene.Stuecke.Count && szene.ZeichenAn(i) is { } m && BaumReinRaus(g, m, szene.Stuecke[i].Lage, mitte) > 0)
+            {
+                funde.Add(new StadtbauFund("Ein Baum geht in den Hang hinein und kommt daneben wieder heraus.",
+                    "Baum tiefer in den Hang oder auf flacheren Boden schieben oder den Hügel flacher machen.", true, mitte.X, mitte.Y));
             }
         }
         // Regel 8: unerreichbar nur wegen eines steilen Hangs

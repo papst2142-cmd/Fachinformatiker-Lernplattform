@@ -30,6 +30,9 @@ public sealed partial class StadtSzene
 
         public List<(Vector2 Mitte, float R)> Gesetzt { get; } = [];
 
+        /// <summary>S 0.83.0 (P12-1044): Index in den Stuecken -> Mitte des gesetzten Baums (fuer den Fuss am Hang).</summary>
+        public Dictionary<int, Vector2> BaumStuecke { get; } = [];
+
         /// <summary>
         /// P12-1012 (Teilbau unter 400 ms): waehrend ein Ort gebaut wird, haelt der Planer jedes Setzen fest (Eingabe und Ergebnis).
         /// Ein Ort kommt nur aus dem Vorrat, wenn jedes festgehaltene Setzen mit den heutigen Sperren genau dasselbe ergibt
@@ -333,6 +336,16 @@ public sealed partial class StadtSzene
     private static void Baum(List<Teil> teile, List<ModellStueck> stuecke, GrafikBibliothek? grafik, BaumPlaner planer, float x, float z, float r)
     {
         (x, z) = planer.Setzen(x, z, r) is var p ? (p.X, p.Y) : default;
+        var vor = stuecke.Count;
+        BaumStueck(teile, stuecke, grafik, x, z, r);
+        for (var i = vor; i < stuecke.Count; i++)
+        {
+            planer.BaumStuecke[i] = new Vector2(x, z);
+        }
+    }
+
+    private static void BaumStueck(List<Teil> teile, List<ModellStueck> stuecke, GrafikBibliothek? grafik, float x, float z, float r)
+    {
         if (grafik is not null && Tanne(x, z) is { } tname)
         {
             // Phase 8 W11 (Sammelliste 160): etwa jeder dritte Baum eine Tanne aus dem Graveyard Kit (eigenes Netz,

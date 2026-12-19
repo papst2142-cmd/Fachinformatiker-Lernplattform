@@ -123,6 +123,9 @@ public sealed class Kamera
         _ichNeigung = k._ichNeigung;
         _ichNeigungBereich = k._ichNeigungBereich;
         Versatz = k.Versatz;
+        HangBoden = k.HangBoden;
+        (_hangGelaende, _hangZiel, _hangDrehung, _hangNeigung, _hangAbstandWunsch, _hangVersatz, _hangAbstand, _hangNeigungSicht) =
+            (k._hangGelaende, k._hangZiel, k._hangDrehung, k._hangNeigung, k._hangAbstandWunsch, k._hangVersatz, k._hangAbstand, k._hangNeigungSicht);
     }
 
     /// <summary>Welle Grafik G2b: nur das Ziel (X, Y, Z) von <paramref name="k"/> uebernehmen (Kamera folgte im Zwischenbild).</summary>
@@ -213,10 +216,11 @@ public sealed class Kamera
     {
         get
         {
-            var n = Neigung * MathF.PI / 180f;
+            var a = AbstandSicht;
+            var n = _hangNeigungSicht * MathF.PI / 180f;
             var d = Drehung * MathF.PI / 180f;
-            var waagrecht = Abstand * MathF.Cos(n);
-            return Ziel + new Vector3(MathF.Sin(d) * waagrecht, Abstand * MathF.Sin(n), MathF.Cos(d) * waagrecht);
+            var waagrecht = a * MathF.Cos(n);
+            return Ziel + new Vector3(MathF.Sin(d) * waagrecht, a * MathF.Sin(n), MathF.Cos(d) * waagrecht);
         }
     }
 
@@ -322,7 +326,7 @@ public sealed class Kamera
         var normalAuge = AugeNormal;
         if (anteil <= 0f)
         {
-            return (Ziel, Vector3.Normalize(Ziel - normalAuge), Abstand);
+            return (Ziel, Vector3.Normalize(Ziel - normalAuge), AbstandSicht);
         }
         var s = Weich(anteil);
         var d = Drehung * MathF.PI / 180f;
@@ -390,8 +394,133 @@ public sealed class Kamera
     /// dem Abstand (bei 5 wie bisher 1,5), damit die Kamera nah an die kleinere Figur kann, ohne vorn etwas
     /// abzuschneiden, und weit weg der Tiefenpuffer genau bleibt.
     /// </summary>
-    public float Nah => IchAnteilBild <= 0f ? Math.Max(0.3f, Abstand * 0.3f)
+    public float Nah => IchAnteilBild <= 0f ? NahBei(AbstandSicht)
         : Math.Clamp(Abstand * (1f - IchAnteilBild) * 0.3f, IchNah, Math.Max(0.3f, Abstand * 0.3f));
+
+    /// <summary>Naechste Ebene der normalen Kamera beim Abstand <paramref name="abstand"/> (wie seit A 0.80.0: 0,3 x Abstand, mindestens 0,3).</summary>
+    public static float NahBei(float abstand) => Math.Max(0.3f, abstand * 0.3f);
+
+    // ---- S 0.83.0 (Weisung P12-1043 Fund H3, Sammelliste 608): Kamera nie im Gelaende ---------------------------------------
+
+    /// <summary>
+    /// S 0.83.0 (P12-1043 H3): Gelaende, ueber dem die naechste Ebene der normalen Kamera bleiben muss (Spiel draussen und Werkzeug
+    /// setzen es; null = wie bisher). Seit der Boden unter dem Hang weggeschnitten ist (P12-1042), saehe eine Kamera, deren naechste
+    /// Ebene im Huegel liegt, statt Boden den Hintergrund. Dann rueckt die Kamera auf ihrem Strahl zum Ziel naeher heran
+    /// (<see cref="AbstandSicht"/>), bei sehr flachem Blick steigt sie hoeher (<see cref="NeigungSicht"/>); Ziel, Drehung und die
+    /// gewaehlten <see cref="Abstand"/> und <see cref="Neigung"/> bleiben. In den Bereichen des
+    /// Spiels und des Werkzeugs (Abstand 7 bis 9, Neigung 35 bis 70) liegt die naechste Ebene nie im Gelaende (Test), dort aendert
+    /// sich nichts; nur freie Kameras (Bilderprobe, Messungen) kommen so tief.
+    /// </summary>
+    public Gelaende? HangBoden { get; set; }
+
+    /// <summary>S 0.83.0: so weit muss jeder Punkt der naechsten Ebene ueber dem Gelaende liegen.</summary>
+    public const float HangLuft = 0.02f;
+
+    /// <summary>S 0.83.0: breitestes Seitenverhaeltnis, fuer das die naechste Ebene geprueft wird (Breite durch Hoehe).</summary>
+    public const float HangSeitenMax = 2.4f;
+
+    // Zwischenspeicher von AbstandSicht: fuer welche Lage (Ziel, Drehung, Neigung, Abstand, Versatz, Gelaende) er gilt
+    private Vector3 _hangZiel;
+    private float _hangDrehung, _hangNeigung, _hangAbstandWunsch = -1f, _hangVersatz, _hangAbstand, _hangNeigungSicht = 52f;
+    private Gelaende? _hangGelaende;
+
+    /// <summary>
+    /// S 0.83.0 (P12-1043 H3): Abstand, mit dem die normale Kamera gezeichnet wird: <see cref="Abstand"/>, ausser die naechste Ebene
+    /// laege dann im <see cref="HangBoden"/>; dann der groesste kuerzere Abstand bis zu einem Viertel (Schritte 1/64), bei dem sie
+    /// frei ist. Reicht das nicht (sehr flacher Blick auf eine Kuppe), bleibt der Abstand und die Kamera steigt in Schritten von
+    /// 1 Grad hoeher (<see cref="NeigungSicht"/>), bis die Ebene frei ist. Rechnet zugleich <see cref="NeigungSicht"/>.
+    /// </summary>
+    public float AbstandSicht
+    {
+        get
+        {
+            if (HangBoden is not { } g)
+            {
+                _hangNeigungSicht = Neigung;
+                return Abstand;
+            }
+            if (ReferenceEquals(_hangGelaende, g) && _hangZiel == Ziel && _hangDrehung == Drehung && _hangNeigung == Neigung
+                && _hangAbstandWunsch == Abstand && _hangVersatz == Versatz)
+            {
+                return _hangAbstand;
+            }
+            var (a, n) = HangLage(g);
+            (_hangGelaende, _hangZiel, _hangDrehung, _hangNeigung, _hangAbstandWunsch, _hangVersatz) = (g, Ziel, Drehung, Neigung, Abstand, Versatz);
+            (_hangAbstand, _hangNeigungSicht) = (a, n);
+            return a;
+        }
+    }
+
+    /// <summary>S 0.83.0: Neigung, mit der die normale Kamera gezeichnet wird (<see cref="Neigung"/>, ausser am Hang, siehe
+    /// <see cref="AbstandSicht"/>).</summary>
+    public float NeigungSicht
+    {
+        get
+        {
+            _ = AbstandSicht;
+            return _hangNeigungSicht;
+        }
+    }
+
+    private (float Abstand, float Neigung) HangLage(Gelaende g)
+    {
+        for (var i = 0; i < 48; i++)
+        {
+            var a = Abstand * (1f - (i / 64f));
+            if (NahFrei(g, a, Neigung))
+            {
+                return (a, Neigung);
+            }
+        }
+        for (var n = MathF.Floor(Neigung) + 1f; n < 90f; n += 1f)
+        {
+            if (NahFrei(g, Abstand, n))
+            {
+                return (Abstand, n);
+            }
+        }
+        return (Abstand, 89.9f);
+    }
+
+    /// <summary>S 0.83.0: liegt die naechste Ebene der normalen Kamera beim Abstand <paramref name="abstand"/> ganz ueber dem
+    /// Gelaende (9 x 9 Punkte bis in die Ecken, jeder Punkt mindestens <see cref="HangLuft"/> hoeher als das Netz)?</summary>
+    public bool NahFrei(Gelaende g, float abstand, float neigung) => NahTiefster(g, abstand, neigung, HangLuft) >= HangLuft;
+
+    /// <summary>S 0.83.0: kleinster Abstand der naechsten Ebene ueber dem Gelaende-Netz (negativ = darin). Nur Punkte ueber Zellen
+    /// des Gelaendes zaehlen (der flache Boden bleibt wie bisher). Die Ebene wird grosszuegig genommen: Seitenverhaeltnis bis
+    /// <see cref="HangSeitenMax"/>, Bildversatz nach oben und unten.</summary>
+    public float NahTiefster(Gelaende g, float abstand, float neigung, float abbruchUnter = float.NegativeInfinity)
+    {
+        var n = neigung * MathF.PI / 180f;
+        var d = Drehung * MathF.PI / 180f;
+        var zurueck = new Vector3(MathF.Sin(d) * MathF.Cos(n), MathF.Sin(n), MathF.Cos(d) * MathF.Cos(n));
+        var auge = Ziel + (zurueck * abstand);
+        var vor = -zurueck;
+        var rechts = Vector3.Normalize(new Vector3(MathF.Cos(d), 0f, -MathF.Sin(d)));
+        var hoch = Vector3.Cross(rechts, vor);
+        var nah = NahBei(abstand);
+        var halbHoch = nah * MathF.Tan(Sichtfeld * MathF.PI / 360f) * (1f + MathF.Abs(Versatz));
+        var halbBreit = nah * MathF.Tan(Sichtfeld * MathF.PI / 360f) * HangSeitenMax;
+        var mitte = auge + (vor * nah);
+        var tiefster = float.MaxValue;
+        for (var sx = -4; sx <= 4; sx++)
+        {
+            for (var sy = -4; sy <= 4; sy++)
+            {
+                var p = mitte + (rechts * (sx / 4f * halbBreit)) + (hoch * (sy / 4f * halbHoch));
+                // mit Abbruch: Punkte hoch ueber jedem moeglichen Gelaende brauchen keine Hoehe
+                if ((float.IsNegativeInfinity(abbruchUnter) || p.Y - abbruchUnter < Gelaende.HoeheMax + Gelaende.Ueber) && g.NetzHoehe(p.X, p.Z) is { } h)
+                {
+                    tiefster = MathF.Min(tiefster, p.Y - h);
+                    if (tiefster < abbruchUnter)
+                    {
+                        return tiefster;
+                    }
+                }
+            }
+        }
+        return tiefster;
+    }
 
     /// <summary>
     /// Nachtrag 1 zu P7-13 (Wunsch 2): das Bild um diesen Anteil der halben Bildhoehe nach oben schieben

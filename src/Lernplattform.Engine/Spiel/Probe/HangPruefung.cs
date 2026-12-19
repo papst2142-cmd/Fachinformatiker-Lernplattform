@@ -1,7 +1,6 @@
 using System.Numerics;
-using Lernplattform.Core.Spiel.Probe;
 
-namespace Lernplattform.GodotEngine;
+namespace Lernplattform.Core.Spiel.Probe;
 
 /// <summary>
 /// Weisung P12-1041 B / P12-1042 Punkt 2 (Nico 19.12.2026: "Ich möchte Bäume auch am Hang setzen ... dann glitscht ja noch ein
@@ -24,21 +23,7 @@ public static class HangPruefung
     public sealed record Ergebnis(long KantenAmGelaende, long KantenImHang, long KantenReinRaus, IReadOnlyList<Vector3> Beispiele);
 
     /// <summary>Hoehe des Gelaende-Netzes an (x, z) oder null, wenn dort keine Zelle des Gelaendes liegt (flacher Boden).</summary>
-    public static float? NetzHoehe(Gelaende g, float x, float z)
-    {
-        const float r = Gelaende.Raster;
-        var s = (int)MathF.Floor(x / r);
-        var t = (int)MathF.Floor(z / r);
-        float ha = g.Hoehe(s * r, t * r), hb = g.Hoehe((s + 1) * r, t * r), hc = g.Hoehe(s * r, (t + 1) * r), hd = g.Hoehe((s + 1) * r, (t + 1) * r);
-        if (ha == 0f && hb == 0f && hc == 0f && hd == 0f)
-        {
-            return null;
-        }
-        var u = (x / r) - s;
-        var v = (z / r) - t;
-        var h = u + v <= 1f ? ha + ((hb - ha) * u) + ((hc - ha) * v) : hd + ((hc - hd) * (1f - u)) + ((hb - hd) * (1f - v));
-        return h + Gelaende.Ueber;
-    }
+    public static float? NetzHoehe(Gelaende g, float x, float z) => g.NetzHoehe(x, z);
 
     /// <summary>Alle Kanten der Netze (Ecken im Format von <see cref="Netz.Zahlen"/>, Indizes je drei) gegen das Gelaende pruefen.
     /// Kanten, die zwei Dreiecke teilen, zaehlen einmal; Kanten ganz auf oder unter dem Boden (Bodenplatten) zaehlen nicht.</summary>
@@ -88,6 +73,27 @@ public static class HangPruefung
             }
         }
         return new Ergebnis(amGelaende, imHang, reinRaus, beispiele);
+    }
+
+    /// <summary>
+    /// S 0.83.0 (Weisung P12-1044, Baeume am Hang): Strahlen von der Achse eines Baums (Mitte <paramref name="achse"/>, je Ecke auf
+    /// deren Hoehe) waagrecht zu jeder Ecke des Netzes. Ein Strahl, der draussen beginnt, in den Hang geht und an der Ecke wieder
+    /// draussen ist, heisst: der Baum steckt dort in einem Huegel und kommt dahinter sichtbar wieder heraus (z. B. Krone durch einen
+    /// Kamm). Das fangen die Kanten allein nicht, weil die Dreiecke eines Baums kurz sind. Zaehlt solche Ecken.
+    /// </summary>
+    public static long StrahlenReinRaus(Gelaende g, float[] e, Vector2 achse)
+    {
+        const int Z = Netz.Zahlen;
+        long n = 0;
+        for (var k = 0; k + 2 < e.Length; k += Z)
+        {
+            var v = new Vector3(e[k], e[k + 1], e[k + 2]);
+            if (v.Y > StadtSzene.Hoehe.Boden + 0.0005f && Kante(g, new Vector3(achse.X, v.Y, achse.Y), v) == 3)
+            {
+                n++;
+            }
+        }
+        return n;
     }
 
     /// <summary>0 = nicht ueber dem Gelaende, 1 = ganz draussen, 2 = ein Teil im Hang (erlaubt), 3 = rein und wieder raus (Fehler:

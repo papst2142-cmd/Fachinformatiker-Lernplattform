@@ -3,6 +3,7 @@ using Godot;
 using Lernplattform.Core.Spiel;
 using Lernplattform.Core.Spiel.Probe;
 using Lernplattform.Core.Stadtbau;
+using Lernplattform.GodotEngine;
 using Lernplattform.GodotSpiel;
 using Lernplattform.GodotTeil;
 using Stadtbau.Core;
@@ -207,6 +208,8 @@ public partial class Ansicht : StadtBild
         {
             return;
         }
+        // S 0.83.0 (P12-1043 H3): naechste Ebene nie im Huegel, wie im Spiel (KameraFuehrung.Aktuell)
+        _k.HangBoden = KameraHang.Fuer(_szene?.Gelaende, InnenOffen || EntwurfOffen);
         var groesse = GetViewport().GetVisibleRect().Size;
         var l = KameraFuehrung.LageVon(_k, groesse.X / Math.Max(groesse.Y, 1f));
         var basis = new Basis(Gd3(l.Rechts), Gd3(l.Hoch), Gd3(l.Zurueck));

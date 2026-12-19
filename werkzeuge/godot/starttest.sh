@@ -83,7 +83,11 @@ print("Hang: " + ("Zellen %s, innen %s, Boden unter innen %s, unter Gelaende %s"
 hd = re.findall(r"Hang-Dinge: Kanten am Gelaende (\d+), im Hang (\d+), rein und wieder raus (\d+)", r2)
 hangdinge_ok = bool(hd) and int(hd[-1][0]) > 0 and hd[-1][2] == "0"
 print("Hang-Dinge: " + ("Kanten am Gelaende %s, im Hang %s, rein und wieder raus %s" % hd[-1] if hd else "keine Zeile"))
-ok = hangdinge_ok and hang_ok and boden_ok and parks_ok and flicken_ok and modelle_ok and schere_ok and tuerplatten_ok and tuerwege_ok and wegestoss_ok and (g["weg"] in ("opengl", "vulkan") and g["laeuft"] == "" and g["opengl"] is not None and g["vulkan"] is not None
+# P12-1043 H3: Kamera nie im Gelaende (Bereich des Spiels und freie Kamera der Bilderprobe), Gegenprobe GP_KAMERA_HANG_ALT=1
+kh = re.findall(r"KAMERA_HANG Zellen (\d+), Spiel: Blicke (\d+), im Gelaende (\d+), gerueckt (\d+); frei: Blicke (\d+), im Gelaende (\d+)", r2)
+kamera_ok = bool(kh) and int(kh[-1][0]) > 0 and kh[-1][2] == "0" and kh[-1][5] == "0"
+print("Kamera: " + ("Zellen %s, Spiel Blicke %s im Gelaende %s gerueckt %s, frei Blicke %s im Gelaende %s" % kh[-1] if kh else "keine Zeile"))
+ok = kamera_ok and hangdinge_ok and hang_ok and boden_ok and parks_ok and flicken_ok and modelle_ok and schere_ok and tuerplatten_ok and tuerwege_ok and wegestoss_ok and (g["weg"] in ("opengl", "vulkan") and g["laeuft"] == "" and g["opengl"] is not None and g["vulkan"] is not None
       and r is not None and r["weg"] == g["weg"] and "plan=Spielen" in r2 and "plan=Messen" not in r2
       and os.path.exists(os.path.join(aus, "pruefsummen.txt")))
 print(f"Weg {g['weg']}, OpenGL {g['opengl']}, Vulkan {g['vulkan']}; Runde 2 ohne Messung: {'plan=Spielen' in r2}")

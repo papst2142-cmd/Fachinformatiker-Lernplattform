@@ -348,6 +348,31 @@ public sealed class Gelaende
         return (W(i, j) * (1 - tx) * (1 - tz)) + (W(i + 1, j) * tx * (1 - tz)) + (W(i, j + 1) * (1 - tx) * tz) + (W(i + 1, j + 1) * tx * tz);
     }
 
+    /// <summary>S 0.83.0 (Weisung P12-1042/1043): Hoehe des Gelaende-Netzes an (x, z), genau wie gezeichnet (Raster 0,5, je Zelle
+    /// die Dreiecke a-c-b und b-c-d, Hoehe + <see cref="Ueber"/>), oder null, wo keine Zelle des Gelaendes liegt (flacher Boden).
+    /// Gebraucht von der Pruefung "Rein-und-wieder-raus" und der Kamera am Hang (<see cref="Kamera.HangBoden"/>).</summary>
+    public float? NetzHoehe(float x, float z)
+    {
+        const float r = Raster;
+        var s = (int)MathF.Floor(x / r);
+        var t = (int)MathF.Floor(z / r);
+        float ha = RasterHoehe(s, t), hb = RasterHoehe(s + 1, t), hc = RasterHoehe(s, t + 1), hd = RasterHoehe(s + 1, t + 1);
+        if (ha == 0f && hb == 0f && hc == 0f && hd == 0f)
+        {
+            return null;
+        }
+        var u = (x / r) - s;
+        var v = (z / r) - t;
+        var h = u + v <= 1f ? ha + ((hb - ha) * u) + ((hc - ha) * v) : hd + ((hc - hd) * (1f - u)) + ((hb - hd) * (1f - v));
+        return h + Ueber;
+    }
+
+    // S 0.83.0 (P12-1043 H3): Hoehen an den Rasterpunkten einmal rechnen (die Kamera fragt je Bild viele Punkte; das Gelaende
+    // aendert sich nach dem Anlegen nicht). Gleicher Wert wie Hoehe(i * Raster, j * Raster).
+    private readonly System.Collections.Concurrent.ConcurrentDictionary<(int I, int J), float> _rasterHoehe = new();
+
+    private float RasterHoehe(int i, int j) => _rasterHoehe.GetOrAdd((i, j), p => Hoehe(p.I * Raster, p.J * Raster));
+
     /// <summary>Hoehe, auf der Stuecke, Baeume, Kleingruen und die Figur stehen (auf dem Netz, ausserhalb 0).</summary>
     public float Boden(float x, float z)
     {
@@ -358,6 +383,29 @@ public sealed class Gelaende
             return AufDeck(x, z) ? 0f : MathF.Max(h, Wasserspiegel) + Ueber;
         }
         return h > 0f ? h + Ueber : 0f;
+    }
+
+    /// <summary>S 0.83.0 (Weisung P12-1044): halbe Breite des Stamms eines gesetzten Baums (Rand, an dem der Fuss gemessen wird;
+    /// bisher <c>StadtbauPruefung.BaumStamm</c>).</summary>
+    public const float StammRand = 0.08f;
+
+    /// <summary>S 0.83.0: Punkte auf dem Stammrand fuer <see cref="BaumFuss"/>.</summary>
+    public const int StammRandPunkte = 16;
+
+    /// <summary>
+    /// S 0.83.0 (Weisung P12-1044, Nico "Baeume am Hang setzen"): Hoehe, auf der ein gesetzter Baum mit Mitte (x, z) steht: der
+    /// TIEFSTE Punkt des Bodens auf seinem Stammrand (Mitte und <see cref="StammRandPunkte"/> Punkte im Abstand
+    /// <see cref="StammRand"/>). So schwebt der Stamm talseitig nie; bergseitig steckt er im Hang (erlaubt).
+    /// </summary>
+    public float BaumFuss(float x, float z)
+    {
+        var h = Boden(x, z);
+        for (var k = 0; k < StammRandPunkte; k++)
+        {
+            var w = k * MathF.Tau / StammRandPunkte;
+            h = MathF.Min(h, Boden(x + (StammRand * MathF.Cos(w)), z + (StammRand * MathF.Sin(w))));
+        }
+        return h;
     }
 
     /// <summary>So weit darf der Fuss eines Baums oder Kleingruens am Rand von der Hoehe der Mitte abweichen.</summary>

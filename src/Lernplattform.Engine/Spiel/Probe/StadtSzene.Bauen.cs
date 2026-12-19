@@ -1060,7 +1060,18 @@ public sealed partial class StadtSzene
             }
             for (var i = 0; i < stuecke.Count; i++)
             {
-                if (!imHaus[i])
+                if (imHaus[i])
+                {
+                    continue;
+                }
+                // S 0.83.0 (Weisung P12-1044, Nico): ein gesetzter Baum am Hang steht am tiefsten Punkt seines Stammrands (schwebt
+                // talseitig nie, steckt bergseitig im Hang). Wo der Fuss eben ist (bis Gelaende.FussSpiel, bisher die einzige erlaubte
+                // Stelle), bleibt er wie bisher: Stadt 1 aendert sich nicht. Gegenprobe BaumFussAltFuerTests = ueberall wie bisher.
+                if (!BaumFussAlt.Value && baeume.BaumStuecke.TryGetValue(i, out var baumMitte) && !gelaende.Flach(baumMitte.X, baumMitte.Y, Gelaende.StammRand))
+                {
+                    BaumAnheben(gelaende, stuecke, i, baumMitte);
+                }
+                else
                 {
                     Anheben(gelaende, stuecke, i, i + 1);
                 }
@@ -1115,6 +1126,7 @@ public sealed partial class StadtSzene
             _vorrat = vorrat,
             TannenWahl = tannen,
             LaubWahl = laub,
+            BaumStuecke = baeume.BaumStuecke,
             GehWege = zugangswege,
             Bruecken = bruecken,
             BrueckenKaesten = brueckenKaesten,
