@@ -1,0 +1,59 @@
+using System.Globalization;
+using Godot;
+using Lernplattform.Core.Spiel.Probe;
+using Lernplattform.GodotTeil;
+
+namespace Lernplattform.GodotSpiel;
+
+/// <summary>
+/// Umstieg Godot (Weisung GU-02, Luecke L5): „Grafik an Waerme und Last anpassen“ wie <c>StadtFlaeche.Grafik.cs</c> der App. Je Bild
+/// gehen Abstand und Grafikkarten-Zeit in die <see cref="Lastanpassung"/> der Engine; Bilder mit Laden (Aufbau, Vorwaermen, Tausch der
+/// Stadt) zaehlen nicht. Das Ergebnis setzt die Aufloesung des 3D-Bilds (<c>Scaling3DScale</c>) und die Bildbremse
+/// (<c>Engine.MaxFps</c>). Waerme meldet Godot nicht (Android <c>PowerManager</c> fehlt im Godot-Teil): sie bleibt hier aus.
+/// </summary>
+public partial class Haupt
+{
+    private readonly Lastanpassung _anpassung = new() { An = false };
+    private bool _anpassungGeprueft;
+    private int _anpassungBilder = -1;
+
+    /// <summary>Werte der Anpassung (Proben).</summary>
+    internal Lastanpassung Anpassung => _anpassung;
+
+    private void AnpassungTakt(double jetztMs, double abstandMs, double gpuMs)
+    {
+        if (!_anpassungGeprueft)
+        {
+            if (_kern?.Spiel is null)
+            {
+                return;
+            }
+            _anpassungGeprueft = true;
+            _anpassung.An = AnpassungGodot.Erlaubt(_uebergabe is not null, _messlauf || BilderprobeAn || _messPhase >= 0,
+                Lastanpassung.Lesen(EinstellungWerte()));
+            GD.Print("ANPASSUNG an=" + _anpassung.An);
+        }
+        if (!_anpassung.An || abstandMs <= 0)
+        {
+            return;
+        }
+        var jetzt = jetztMs / 1000.0;
+        var grund = AnpassungGodot.Grund(BewegtWerte(), _g.Aufloesung);
+        var laden = !LadenFertig() || _vorwaermen >= 0 || TauschLaeuft;
+        _anpassung.Bild(jetzt, abstandMs, AnpassungGodot.SollMs(Math.Max(0, _anpassungBilder), DisplayServer.ScreenGetRefreshRate()), laden);
+        if (gpuMs > 0)
+        {
+            _anpassung.Gpu(jetzt, gpuMs, laden);
+        }
+        var w = _anpassung.Anwenden(grund);
+        var vp = GetViewport();
+        var skala = w.Aufloesung / 100f;
+        if (vp.Scaling3DScale != skala || w.BilderHoechstens != _anpassungBilder)
+        {
+            vp.Scaling3DScale = skala;
+            Engine.MaxFps = w.BilderHoechstens;
+            _anpassungBilder = w.BilderHoechstens;
+            GD.Print(string.Create(CultureInfo.InvariantCulture, $"ANPASSUNG {jetzt:0.0} s aufloesung {w.Aufloesung} % bilder {w.BilderHoechstens}"));
+        }
+    }
+}

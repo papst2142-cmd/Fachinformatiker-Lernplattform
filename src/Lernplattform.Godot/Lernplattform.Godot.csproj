@@ -10,6 +10,12 @@
     <AssemblyName>Lernplattform.Godot</AssemblyName>
     <!-- Godot.NET.Sdk bringt eigene Pakete ohne zentrale Versionsliste mit -->
     <ManagePackageVersionsCentrally>false</ManagePackageVersionsCentrally>
+    <!-- Umstieg Godot (GU-23 F3, kein Bild ueber 400 ms auch beim kalten Start): die Speicherbereinigung des Arbeitsplatz-Modus
+         hielt das Bild an, waehrend die Nachlade-Straenge viel Speicher belegen (Testkarte kalt lokal bis 713 ms); die
+         Server-Bereinigung raeumt mit mehreren Straengen (lokal hoechstens 334 ms). Gegenprobe: Umgebung DOTNET_gcServer=0.
+         Android (Mono) liest das nicht. -->
+    <ServerGarbageCollection>true</ServerGarbageCollection>
+    <ConcurrentGarbageCollection>true</ConcurrentGarbageCollection>
   </PropertyGroup>
   <ItemGroup>
     <Compile Remove="android/**;.godot/**" />
@@ -20,6 +26,10 @@
     <ProjectReference Include="..\Lernplattform.Core\Lernplattform.Core.csproj" />
     <!-- GP-33: Flaechen ausschneiden (src/Schere.cs), MIT-Lizenz (THIRD_PARTY_NOTICES, sobald ausgeliefert) -->
     <PackageReference Include="LibTessDotNet" Version="1.1.15" />
+    <!-- Umstieg Godot (Weisung GU-11 Punkt 2): eigene Lieder als MP3/FLAC mit demselben SoundFlow-Leser wie die App
+         (Version gleich Directory.Packages.props, Test GodotSpieltonTests); libminiaudio liegt mit im .NET-Teil unter spiel/ -->
+    <PackageReference Include="SoundFlow" Version="1.4.1" />
+    <Compile Include="..\Lernplattform.App\Spiel\SoundFlowLeser.cs" Link="Ton\SoundFlowLeser.cs" />
   </ItemGroup>
   <!-- Quelldateien der Stadt im Programm selbst, gleiche Namen wie in der App (Quelle.cs) -->
   <ItemGroup>
@@ -28,5 +38,7 @@
     <EmbeddedResource Include="..\..\inhalte_csharp\spiel\*.json" LogicalName="inhalte_csharp/spiel/%(Filename)%(Extension)" Visible="false" />
     <EmbeddedResource Include="..\..\inhalte_csharp\spiel\stadtbau\*.*" LogicalName="inhalte_csharp/spiel/stadtbau/%(Filename)%(Extension)" Visible="false" />
     <EmbeddedResource Include="..\..\inhalte_csharp\grafik\*.*" LogicalName="inhalte_csharp/grafik/%(Filename)%(Extension)" Visible="false" />
+    <!-- Umstieg Godot (GU-02, Luecke L3): dieselben Toene wie die App (CC0, toene.json), gelesen von TonGodot.Lesen -->
+    <EmbeddedResource Include="..\Lernplattform.App\Assets\Toene\*.*" LogicalName="toene/%(Filename)%(Extension)" Visible="false" />
   </ItemGroup>
 </Project>

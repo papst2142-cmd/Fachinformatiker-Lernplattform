@@ -63,16 +63,19 @@ public static class WegeStoss
     public static (string Zeile, List<Stelle> Stellen) Pruefen(StadtSzene szene, Stadtdaten d)
     {
         var stellen = new List<Stelle>();
+        var gitter = new Gitter();
         foreach (var art in (int[])[12, 13])
         {
-            Fassung(szene, d, art, stellen);
+            Fassung(szene, d, art, stellen, gitter);
         }
         // beide Fassungen (mit/ohne Kleingruen) zeigen dieselben Wege: jede Stelle nur einmal
         var einmal = new List<Stelle>();
+        var einmalGitter = new Gitter();
         foreach (var s in stellen.OrderBy(s => s.Fehler.Length == 0))
         {
-            if (!einmal.Any(e => e.Art == s.Art && Vector2.Distance(e.Ort, s.Ort) < StelleRadius))
+            if (einmalGitter.Erste(einmal, s.Art, s.Ort) < 0)
             {
+                einmalGitter.Dazu(s.Art, s.Ort, einmal.Count);
                 einmal.Add(s);
             }
         }
@@ -99,7 +102,7 @@ public static class WegeStoss
         return s.ToString();
     }
 
-    private static void Fassung(StadtSzene szene, Stadtdaten d, int art, List<Stelle> stellen)
+    private static void Fassung(StadtSzene szene, Stadtdaten d, int art, List<Stelle> stellen, Gitter gitter)
     {
         var flaechen = new Flaechen();
         var waende = new List<(Vector2 A, Vector2 B, Vector2 N)>();
@@ -333,15 +336,63 @@ public static class WegeStoss
         // Proben zu Stellen zusammenfassen (je Art; eine Stelle mit Fehler, sobald eine Probe einen hat)
         foreach (var (artText, p, fehler) in proben.OrderBy(p => p.Fehler.Length == 0))
         {
-            var i = stellen.FindIndex(s => s.Art == artText && Vector2.Distance(s.Ort, p) < StelleRadius);
+            var i = gitter.Erste(stellen, artText, p);
             if (i < 0)
             {
+                gitter.Dazu(artText, p, stellen.Count);
                 stellen.Add(new Stelle(artText, p, fehler, OrtName(szene, p)));
             }
             else if (fehler.Length > 0 && !stellen[i].Fehler.Contains(fehler.Split(' ')[0], StringComparison.Ordinal))
             {
                 stellen[i] = stellen[i] with { Fehler = stellen[i].Fehler.Length == 0 ? fehler : stellen[i].Fehler + ", " + fehler };
             }
+        }
+    }
+
+    /// <summary>
+    /// A 1.66.0 (GU-25): Stellen nach Art und Zelle (Kante <see cref="StelleRadius"/>) zum Nachschlagen. Liefert dieselbe Stelle wie
+    /// die Suche ueber die ganze Liste (kleinste Nummer mit gleicher Art und Abstand unter <see cref="StelleRadius"/>): alles, was
+    /// naeher liegt, steht in einer der neun Zellen um den Punkt. Vorher je Probe die ganze Liste (15 000 Stellen der Testkarte).
+    /// </summary>
+    private sealed class Gitter
+    {
+        private readonly Dictionary<(string, int, int), List<int>> _zellen = [];
+
+        private static int Zahl(float v) => (int)MathF.Floor(v / StelleRadius);
+
+        public void Dazu(string art, Vector2 ort, int nummer)
+        {
+            var k = (art, Zahl(ort.X), Zahl(ort.Y));
+            if (!_zellen.TryGetValue(k, out var l))
+            {
+                _zellen[k] = l = [];
+            }
+            l.Add(nummer);
+        }
+
+        /// <summary>Kleinste Nummer in <paramref name="liste"/> mit Art <paramref name="art"/> naeher als StelleRadius; -1: keine.</summary>
+        public int Erste(List<Stelle> liste, string art, Vector2 p)
+        {
+            var beste = -1;
+            var (x, z) = (Zahl(p.X), Zahl(p.Y));
+            for (var dx = -1; dx <= 1; dx++)
+            {
+                for (var dz = -1; dz <= 1; dz++)
+                {
+                    if (!_zellen.TryGetValue((art, x + dx, z + dz), out var l))
+                    {
+                        continue;
+                    }
+                    foreach (var i in l)
+                    {
+                        if ((beste < 0 || i < beste) && Vector2.Distance(liste[i].Ort, p) < StelleRadius)
+                        {
+                            beste = i;
+                        }
+                    }
+                }
+            }
+            return beste;
         }
     }
 
@@ -381,8 +432,20 @@ public static class WegeStoss
     private sealed class Flaechen
     {
         private const float Zelle = 1f;
-        private readonly List<(Vector2 A, Vector2 B, Vector2 C, Vector2 Min, Vector2 Max, Vector3 Y, bool Pflaster, bool Wiese)> _alle = [];
-        private readonly Dictionary<(int, int), List<int>> _zellen = [];
+
+        // A 1.66.0 (GU-25, Testkarte kalt): Dreiecke als Struktur in einer Liste, je Zelle ein fertiges Feld der Nummern. Die
+        // Abfragen lesen per Verweis statt ueber einen Aufzaehler mit Kopie je Dreieck; gleiche Rechnung, gleiche Reihenfolge,
+        // gleiches Ergebnis (Pruefzeile bitgleich), aber die Pruefzeile rechnet nicht mehr den ganzen Gang lang im Hintergrund.
+        private readonly struct Dreieck(Vector2 a, Vector2 b, Vector2 c, Vector3 y, bool pflaster, bool wiese)
+        {
+            public readonly Vector2 A = a, B = b, C = c, Min = Vector2.Min(a, Vector2.Min(b, c)), Max = Vector2.Max(a, Vector2.Max(b, c));
+            public readonly Vector3 Y = y;
+            public readonly bool Pflaster = pflaster, Wiese = wiese;
+        }
+
+        private readonly List<Dreieck> _alle = [];
+        private readonly Dictionary<(int, int), List<int>> _bau = [];
+        private readonly Dictionary<(int, int), int[]> _zellen = [];
 
         public void Dazu(Vector3 a, Vector3 b, Vector3 c, bool pflaster, bool wiese = false)
         {
@@ -391,31 +454,57 @@ public static class WegeStoss
             {
                 return;
             }
-            _alle.Add((A, B, C, Vector2.Min(A, Vector2.Min(B, C)), Vector2.Max(A, Vector2.Max(B, C)), new Vector3(a.Y, b.Y, c.Y), pflaster, wiese));
+            _alle.Add(new Dreieck(A, B, C, new Vector3(a.Y, b.Y, c.Y), pflaster, wiese));
         }
 
         public void Fertig()
         {
             for (var i = 0; i < _alle.Count; i++)
             {
-                var (_, _, _, min, max, _, _, _) = _alle[i];
+                var (min, max) = (_alle[i].Min, _alle[i].Max);
                 for (var x = Zahl(min.X); x <= Zahl(max.X); x++)
                 {
                     for (var z = Zahl(min.Y); z <= Zahl(max.Y); z++)
                     {
-                        if (!_zellen.TryGetValue((x, z), out var l))
+                        if (!_bau.TryGetValue((x, z), out var l))
                         {
-                            _zellen[(x, z)] = l = [];
+                            _bau[(x, z)] = l = [];
                         }
                         l.Add(i);
                     }
                 }
             }
+            foreach (var (k, l) in _bau)
+            {
+                _zellen[k] = [.. l];
+            }
+            _bau.Clear();
         }
 
         private static int Zahl(float v) => (int)MathF.Floor(v / Zelle);
 
         private static float Flaeche(Vector2 a, Vector2 b, Vector2 c) => ((b.X - a.X) * (c.Y - a.Y)) - ((c.X - a.X) * (b.Y - a.Y));
+
+        /// <summary>Ist <paramref name="p"/> im Dreieck: true und Hoehe am Punkt (schraege Flaechen, z. B. der Weg zum Steg, steigen an).</summary>
+        private static bool Drin(in Dreieck t, Vector2 p, out float hoehe)
+        {
+            hoehe = 0f;
+            if (p.X < t.Min.X || p.X > t.Max.X || p.Y < t.Min.Y || p.Y > t.Max.Y)
+            {
+                return false;
+            }
+            float d1 = Flaeche(t.A, t.B, p), d2 = Flaeche(t.B, t.C, p), d3 = Flaeche(t.C, t.A, p);
+            if ((d1 >= 0 && d2 >= 0 && d3 >= 0) || (d1 <= 0 && d2 <= 0 && d3 <= 0))
+            {
+                var summe = d1 + d2 + d3;
+                var y = t.Y;
+                hoehe = summe == 0 ? MathF.Max(y.X, MathF.Max(y.Y, y.Z)) : ((y.X * d2) + (y.Y * d3) + (y.Z * d1)) / summe;
+                return true;
+            }
+            return false;
+        }
+
+        private ReadOnlySpan<int> ZelleBei(Vector2 p) => _zellen.TryGetValue((Zahl(p.X), Zahl(p.Y)), out var l) ? l : [];
 
         private IEnumerable<(float Y, bool Pflaster, bool Wiese)> An(Vector2 p)
         {
@@ -425,17 +514,10 @@ public static class WegeStoss
             }
             foreach (var i in l)
             {
-                var (a, b, c, min, max, y, pflaster, wiese) = _alle[i];
-                if (p.X < min.X || p.X > max.X || p.Y < min.Y || p.Y > max.Y)
+                var t = _alle[i];
+                if (Drin(t, p, out var y))
                 {
-                    continue;
-                }
-                float d1 = Flaeche(a, b, p), d2 = Flaeche(b, c, p), d3 = Flaeche(c, a, p);
-                if ((d1 >= 0 && d2 >= 0 && d3 >= 0) || (d1 <= 0 && d2 <= 0 && d3 <= 0))
-                {
-                    // Hoehe am Punkt (schraege Flaechen, z. B. der Weg zum Steg, steigen an)
-                    var summe = d1 + d2 + d3;
-                    yield return (summe == 0 ? MathF.Max(y.X, MathF.Max(y.Y, y.Z)) : ((y.X * d2) + (y.Y * d3) + (y.Z * d1)) / summe, pflaster, wiese);
+                    yield return (y, t.Pflaster, t.Wiese);
                 }
             }
         }
@@ -444,9 +526,11 @@ public static class WegeStoss
         public float? Weg(Vector2 p)
         {
             float? beste = null;
-            foreach (var (y, pflaster, _) in An(p))
+            var alle = System.Runtime.InteropServices.CollectionsMarshal.AsSpan(_alle);
+            foreach (var i in ZelleBei(p))
             {
-                if (pflaster && y > Oben - StadtSzene.Hoehe.Schicht + 0.0005f && (beste is null || y > beste))
+                ref readonly var t = ref alle[i];
+                if (t.Pflaster && Drin(t, p, out var y) && y > Oben - StadtSzene.Hoehe.Schicht + 0.0005f && (beste is null || y > beste))
                 {
                     beste = y;
                 }
@@ -458,13 +542,36 @@ public static class WegeStoss
         public float? Hoechste(Vector2 p) => An(p).Select(f => (float?)f.Y).DefaultIfEmpty(null).Max();
 
         /// <summary>GP-76: liegt am Punkt irgendeine Flaeche (auch ohne Pflaster, z. B. ein Laternenfuss) auf Weghoehe?</summary>
-        public bool Eben(Vector2 p) => An(p).Any(f => Math.Abs(f.Y - Oben) < 0.0015f);
+        public bool Eben(Vector2 p)
+        {
+            var alle = System.Runtime.InteropServices.CollectionsMarshal.AsSpan(_alle);
+            foreach (var i in ZelleBei(p))
+            {
+                if (Drin(alle[i], p, out var y) && Math.Abs(y - Oben) < 0.0015f)
+                {
+                    return true;
+                }
+            }
+            return false;
+        }
 
         /// <summary>Liegt am Punkt Weg auf Hoehe <paramref name="y"/> (und keine Strasse)?</summary>
         public bool Eben(Vector2 p, float y) => Weg(p) is { } h && Math.Abs(h - y) < 0.0015f && !Strasse(p);
 
         /// <summary>Liegt am Punkt eine Strassen-Flaeche (kein Pflaster, nach der Schere auf dem Boden oder an der Rampe)? A 1.58.3:
         /// Wiese (der Park liegt seit Sammelliste 580 auch auf dem Boden) ist keine Strasse.</summary>
-        public bool Strasse(Vector2 p) => An(p).Any(f => !f.Pflaster && !f.Wiese && f.Y > StadtSzene.Hoehe.Boden - 0.0005f && f.Y < StadtSzene.Hoehe.Boden + 0.0005f);
+        public bool Strasse(Vector2 p)
+        {
+            var alle = System.Runtime.InteropServices.CollectionsMarshal.AsSpan(_alle);
+            foreach (var i in ZelleBei(p))
+            {
+                ref readonly var t = ref alle[i];
+                if (!t.Pflaster && !t.Wiese && Drin(t, p, out var y) && y > StadtSzene.Hoehe.Boden - 0.0005f && y < StadtSzene.Hoehe.Boden + 0.0005f)
+                {
+                    return true;
+                }
+            }
+            return false;
+        }
     }
 }

@@ -107,6 +107,18 @@ laufen() {
 still_angaben() {
   local wurzel=$1 liste p befehl n=0
   angaben "$wurzel"
+  # Weisung GU-32 (Linux-Import hing in Lauf 1674 Teil 3 stumm 1800 s): unter Linux je Godot-Prozess die Faeden mit Zustand und
+  # Wartestelle (/proc), damit ein Haenger zeigt, wo er steht. Nur Diagnose.
+  if [ "$(uname)" = "Linux" ]; then
+    for p in "$wurzel" $(nachkommen "$wurzel"); do
+      befehl=$(ps -o command= -p "$p" 2>/dev/null)
+      case "$(echo "$befehl" | tr '[:upper:]' '[:lower:]')" in *godot*) ;; *) continue ;; esac
+      echo "Wachhund: Faeden von $p ($(echo "$befehl" | cut -c1-120)):"
+      for t in /proc/"$p"/task/*; do
+        echo "  Faden ${t##*/} ($(cat "$t/comm" 2>/dev/null)), Zustand $(awk '{print $3}' "$t/stat" 2>/dev/null), wartet in $(cat "$t/wchan" 2>/dev/null)"
+      done | head -n 80
+    done
+  fi
   [ "$(uname)" = "Darwin" ] && command -v sample >/dev/null 2>&1 || return 0
   liste=$(nachkommen "$wurzel")
   for p in $liste; do

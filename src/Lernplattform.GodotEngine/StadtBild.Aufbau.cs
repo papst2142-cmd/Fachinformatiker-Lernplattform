@@ -29,7 +29,7 @@ public partial class StadtBild
     {
     }
 
-    private protected void Aufbauen(Stadtdaten d)
+    private protected void Aufbauen(Stadtdaten d, bool tausch = false)
     {
         var uhr = Stopwatch.StartNew();
         var lesenMs = (double)d.LadenMs;
@@ -37,13 +37,22 @@ public partial class StadtBild
         _d = d;
         var farbe = GD.Load<TextureLayered>("res://daten/texturen_farbe.png");
         var normal = GD.Load<TextureLayered>("res://daten/texturen_normal.png");
-        var stadtShader = MitJahreszeit(GD.Load<Shader>("res://daten/stadt.gdshader"));
-        var instanzShader = MitJahreszeit(GD.Load<Shader>("res://daten/instanz.gdshader"));
-        _stadtShader = stadtShader;
-        _instanzShader = instanzShader;
-        TeileLaden(stadtShader, instanzShader);
-        SparenLaden(GodotObject.IsInstanceValid(farbe), d.LichtRg is not null);
-        TexturenMerken(farbe, normal);
+        Shader stadtShader, instanzShader;
+        if (tausch && _stadtShader is { } schonStadt && _instanzShader is { } schonInstanz)
+        {
+            // Umstieg Godot (GU-02, L2): beim Tausch der Stadt dieselben Programme (keine neue Uebersetzung, gleiches Bild)
+            (stadtShader, instanzShader) = (schonStadt, schonInstanz);
+        }
+        else
+        {
+            stadtShader = MitJahreszeit(GD.Load<Shader>("res://daten/stadt.gdshader"));
+            instanzShader = MitJahreszeit(GD.Load<Shader>("res://daten/instanz.gdshader"));
+            _stadtShader = stadtShader;
+            _instanzShader = instanzShader;
+            TeileLaden(stadtShader, instanzShader);
+            SparenLaden(GodotObject.IsInstanceValid(farbe), d.LichtRg is not null);
+            TexturenMerken(farbe, normal);
+        }
         var texMs = uhr.Elapsed.TotalMilliseconds;
         ImageTexture? schatten = null;
         if (d.LichtRg is { } rg)
@@ -82,6 +91,18 @@ public partial class StadtBild
         // Strassen und Gelaende verdecken, rechnet die Grafik dann nicht mehr; gleiches Bild)
         var bodenTeile = new[] { Material(stadtShader), Material(_stadtTeile[1], 1), Material(_stadtTeile[2], 2), Material(_stadtTeile[3], 3) };
         _bodenMaterialien.UnionWith(bodenTeile);
+        _stadtTeileMat = stadtTeile;
+        // GU-15 Schritt 4 (Nachladen): mit _nachladen baut die Stadt die Netze der Stadtteile (fest mit/ohne Kleingruen, Haeuser)
+        // erst, wenn der Stadtteil nahe ist (KachelnNachladen); hier nur die im Nahkreis um den Start
+        _kachelNetze.Clear();
+        _gebaut.Clear();
+        if (_nachladen)
+        {
+            for (var k = 0; k < d.Kacheln.Count; k++)
+            {
+                _kachelNetze.UnionWith(KachelNetze(k));
+            }
+        }
         var meshes = new ArrayMesh?[d.Netze.Count];
         _netzKnoten = new MeshInstance3D?[d.Netze.Count];
         _flickenKachel.Clear();
@@ -89,6 +110,17 @@ public partial class StadtBild
         for (var i = 0; i < d.Netze.Count; i++)
         {
             var n = d.Netze[i];
+            if (_kachelNetze.Contains(i) && d.Netze[i].Art != 5)
+            {
+                // Platzhalter an derselben Stelle im Baum wie der fertige Bau (KachelBauen setzt nur noch das Netz): die Grafik
+                // zeichnet gleich tiefe Flaechen in der Reihenfolge des Baums (Fund Godot-Lauf 93: Bach und Wege fehlten im Bild,
+                // wenn ein Stadtteil hinten angehaengt war)
+                var platz = new MeshInstance3D { CastShadow = GeometryInstance3D.ShadowCastingSetting.Off, Visible = false };
+                AddChild(platz);
+                _koerper.Add(platz);
+                _netzKnoten[i] = platz;
+                continue;
+            }
             (meshes[i], var flaechenTeile) = NetzMitVorrat(n, i);
             dreiecke += n.Indizes.Length / 3;
             // GP-10: Boden (10) und Ampellichter (4) immer; Stadtteil-Netze (12 mit, 13 ohne Kleingruen, 1 Haus) schaltet
@@ -153,7 +185,23 @@ public partial class StadtBild
         }
         // A 1.61.0: hier haengt das Spiel seine Figur an (gleiche Stelle im Baum wie bis A 1.60.0, gleiche Zeichenreihenfolge)
         NachDenSaetzen();
-        _ort = new Vector3(d.StartX, d.BodenAn(d.StartX, d.StartZ), d.StartZ);
+        // GU-15 Schritt 4: die fertigen Stadtteile im Nahkreis um den Start gleich bauen (erstes Bild ohne Loch)
+        if (_nachladen)
+        {
+            var start = tausch ? (_ort.X, _ort.Z) : (d.StartX, d.StartZ);
+            for (var k = 0; k < d.Kacheln.Count; k++)
+            {
+                if (KachelBereit(k) && d.Kacheln[k].Abstand(start.Item1, start.Item2) <= d.Nah)
+                {
+                    KachelBauen(k);
+                }
+            }
+        }
+        // Umstieg Godot (GU-02, L2): beim Tausch der Stadt bleibt die Figur, wo sie ist
+        if (!tausch)
+        {
+            _ort = new Vector3(d.StartX, d.BodenAn(d.StartX, d.StartZ), d.StartZ);
+        }
         GD.Print(string.Create(CultureInfo.InvariantCulture, $"Start {_ort.X:R} {_ort.Y:R} {_ort.Z:R}"));
         var gesamt = uhr.Elapsed.TotalMilliseconds;
         _aufbauMs = gesamt;

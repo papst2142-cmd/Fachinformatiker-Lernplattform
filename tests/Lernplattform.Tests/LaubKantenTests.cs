@@ -9,7 +9,7 @@ namespace Lernplattform.Tests;
 /// Blickwinkel wirkt die Krone rund, ohne sichtbare gerade Kante oder flache Platte am Rand.
 /// <para>
 /// Messung ohne Grafikchip: die Krone jedes Ersatzmodells (L1-L6, beide Originale) wird aus vier Blickwinkeln in ein kleines
-/// Bild gerastert; je Bildpunkt entscheidet dieselbe Regel wie der Shader (<c>StadtFlaeche.Shader.cs</c>, Laubbaeume), ob das
+/// Bild gerastert; je Bildpunkt entscheidet dieselbe Regel wie der Shader (<c>StadtShaderQuellen.cs</c> der Engine, Laubbaeume), ob das
 /// Blattwerk bleibt. Die Maske der Blattwerk-Textur (Deckung je Blatt, Wert je Blatt, in drei Groessen) ist durch ein festes
 /// Zellen-Rauschen gleicher Art nachgebildet (schraeg zu den Blickrichtungen). Gemessen wird der Umriss (links, rechts, unten): die
 /// laengste Strecke, auf der er von Zeile zu Zeile hoechstens einen Bildpunkt springt (harte, glatte Kante; Blattwerk franst aus).
@@ -261,7 +261,7 @@ public sealed class LaubKantenTests
     [Fact]
     public void Regel_IstDieDesShaders()
     {
-        var quelle = File.ReadAllText(Path.Combine(Pfade.Wurzel, "src", "Lernplattform.App", "Spiel", "StadtFlaeche.Shader.cs"));
+        var quelle = File.ReadAllText(Path.Combine(Pfade.Wurzel, "src", "Lernplattform.Engine", "Spiel", "Probe", "StadtShaderQuellen.cs"));
         foreach (var teil in new[]
         {
             "float la2 = la + (lappen - 0.5) * 0.55;",

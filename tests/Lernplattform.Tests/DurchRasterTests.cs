@@ -60,7 +60,7 @@ public sealed class DurchRasterTests
     [Fact]
     public void App_BleibtSchachbrett1x1()
     {
-        var app = File.ReadAllText(Path.Combine(Pfade.Wurzel, "src", "Lernplattform.App", "Spiel", "StadtFlaeche.Shader.cs"));
+        var app = File.ReadAllText(Path.Combine(Pfade.Wurzel, "src", "Lernplattform.Engine", "Spiel", "Probe", "StadtShaderQuellen.cs"));
         Assert.Contains("mod(floor(gl_FragCoord.x) + floor(gl_FragCoord.y), 2.0) < 0.5", app, StringComparison.Ordinal);
     }
 }

@@ -337,10 +337,10 @@ public class FigurTeileTests
 
     /// <summary>
     /// A 1.64.0 (Weisung P12-934): die Liste "bekannt rot" ist befristet; ab Version 1.66.0 muss sie leer sein (A 1.65.0, Weisung P12-958:
-    /// Frist von 1.65.0 auf 1.66.0, gleiche Pruefung).
+    /// Frist von 1.65.0 auf 1.66.0, gleiche Pruefung; Weisung GU-11: Frist 1.68.0, weil die Kleidung auf A 1.68.0 rutscht).
     /// </summary>
     [Fact]
-    public void BekanntRot_AbVersion166_Leer()
+    public void BekanntRot_AbVersion168_Leer()
     {
         var liste = BekanntRot.Laden(ListenPfad);
         Assert.True(VorListenEnde() || liste.Count == 0, $"Liste bekannt rot hat noch {liste.Count} Eintraege, Version >= {BekanntRot.Bis}");

@@ -1,5 +1,33 @@
 # Änderungen
 
+## A 1.66.1
+Im neuen Spiel (Darstellung „Godot (Test)“) hängt das Bild nicht mehr, wenn zum ersten Mal ein Haus durchsichtig wird.
+
+- Auf Handys und Tablets mit Mali-, Adreno- oder PowerVR-Grafik bereitet das Spiel jetzt kurz nach dem Start auch die Grafik vor, die es nur beim Durchsehen durch Häuser braucht. Vorher wurde sie erst beim ersten durchsichtigen Haus vorbereitet, und das Bild stand dabei kurz still.
+- Durch Häuser hindurchsehen sieht genauso aus wie bisher.
+- Für eine Messung auf schwächeren Tablets wechselt das Spiel beim Durchsehen alle 10 Sekunden still zwischen vier gleich aussehenden Zeichenarten. Bei „Bericht senden“ steht für jede Art, wie flüssig das Bild war; daran sehen wir, welche am schnellsten ist. Das Bild sieht dabei immer gleich aus.
+- Der Bericht zeigt für die ersten 30 Sekunden im Spiel, wo die Zeit bei einem stockenden Bild bleibt.
+- Lernstand und Spielstände bleiben erhalten.
+
+## A 1.66.0
+Das neue Spiel (Darstellung „Godot (Test)“) kann jetzt fast alles, was das bisherige Spiel konnte, und läuft ruhiger. Nur die Zugreise in andere Städte fehlt noch; sie kommt in einer späteren Version.
+
+- Die Stadt zeigt Fest und Jahreszeit des heutigen Datums: Schnee im Winter, Weihnachtsschmuck nur im Dezember, in Innenräumen immer Sommerlicht.
+- Orte, die du im Spiel freigespielt hast, stehen auch in der Stadt; ändert sich etwas, wechselt die Stadt ohne Ladebild.
+- Der Name des Stadtteils erscheint als Schild, wie im bisherigen Spiel.
+- Der Hinweis zum Umbau am Kartonstapel erscheint wie gewohnt einmal und liegt immer neben dem Stapel, nie darüber.
+- Ein Bildschirmleser liest Hinweise, Haltungen und Fenster des Spiels vor.
+- Die Option „Grafik an Wärme und Last anpassen“ gilt auch im neuen Spiel: bei Dauerlast senkt es Auflösung und Bildrate.
+- Schriftgröße und Farbwelt der Optionen gelten im Spiel; das Schild unter den Haltungs-Knöpfen bleibt auch bei großer Schrift lesbar.
+- Ton und Musik spielen auch im neuen Spiel, auch deine eigenen Lieder als MP3 oder FLAC.
+- Deine eigene Anordnung der Knöpfe aus den Optionen gilt auch im Spiel; kleine Symbole sehen aus wie in der App.
+- Durch Häuser hindurchsehen ruckelt auf Handys und Tablets mit Mali-, Adreno- oder PowerVR-Grafik nicht mehr so stark.
+- Das erste Bild nach dem Start hängt nicht mehr fast eine Sekunde, und beim ersten Losgehen ruckelt es nicht mehr, weil die Grafik vorher vorbereitet wird.
+- Die Stadt wird in Stadtteile geteilt und nur rund um deine Figur gebaut. Ab dem zweiten Start lädt sie aus einem Zwischenspeicher und steht deutlich schneller.
+- Weniger kurze Hänger beim Gehen, weil Vorbereitungen im Hintergrund mit niedrigem Vorrang laufen.
+- Direkt nach dem Start können einzelne Schritte an der Tafel etwas länger dauern, solange im Hintergrund noch vorbereitet wird.
+- Lernstand und Spielstände bleiben erhalten.
+
 ## A 1.65.0
 Im neuen Spiel (Darstellung „Godot (Test)“) mischst du deine Kleidung jetzt frei, und im Kaufhaus gibt es einzelne Stücke.
 

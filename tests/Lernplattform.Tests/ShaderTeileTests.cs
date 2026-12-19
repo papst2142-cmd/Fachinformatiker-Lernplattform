@@ -167,7 +167,7 @@ public sealed class ShaderTeileTests
             Assert.Equal(2, zeilen.Length);
             Assert.All(zeilen, z => Assert.Matches("^#define OHNE_(BAUM|BODEN|FENSTER) 1$", z));
         }
-        var quelle = File.ReadAllText(Path.Combine(Pfade.Wurzel, "src", "Lernplattform.App", "Spiel", "StadtFlaeche.Shader.cs"));
+        var quelle = File.ReadAllText(Path.Combine(Pfade.Wurzel, "src", "Lernplattform.Engine", "Spiel", "Probe", "StadtShaderQuellen.cs"));
         Assert.Contains("ShaderTeile.Schalter(teil) + \"#define JZ \"", quelle, StringComparison.Ordinal);
         // jeder Schalter steht im Pixel-Shader nur als #ifndef (Code weglassen), nie als #ifdef (Code dazu)
         foreach (var name in new[] { "OHNE_BAUM", "OHNE_BODEN", "OHNE_FENSTER" })

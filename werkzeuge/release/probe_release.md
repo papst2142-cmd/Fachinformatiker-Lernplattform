@@ -1,24 +1,22 @@
-Im neuen Spiel (Darstellung „Godot (Test)“) mischst du deine Kleidung jetzt frei, und im Kaufhaus gibt es einzelne Stücke.
+Im neuen Spiel (Darstellung „Godot (Test)“) hängt das Bild nicht mehr, wenn zum ersten Mal ein Haus durchsichtig wird.
 
-- Am Kleiderschrank wählst du für Oberteil, Hose oder Rock und Schuhe je ein Stück aus deinem Schrank, zum Beispiel den Pullover zur Anzughose oder die Jacke zum Rock. Eine drehende Figur zeigt dir vorher, wie es aussieht. Ein Kleid ist Oberteil und Rock in einem; Bauer und Waldläufer trägst du weiter als ganzes Outfit. Mit „Ganzes Outfit anziehen“ ziehst du ein gekauftes Outfit mit einem Knopf wieder komplett an.
-- Die Stücke deiner gekauften Outfits liegen einzeln im Schrank, in ihren Farben. Jedes Stück zeigt seine Farbe. Stücke, die noch nicht sauber zusammenpassen, sind gesperrt; der Grund nennt das Stück, zum Beispiel „der Rock sticht am Bund durch“.
-- Im Kaufhaus gibt es neben den ganzen Outfits einzelne Stücke zum anteiligen Preis (Oberteil, Hose oder Rock, Schuhe), mit freier Farbwahl. Die ganzen Outfits kosten so viel wie bisher.
-- Farben heißen richtig: ein helles Rot heißt nicht mehr Rosa, ein dunkles Blau heißt Marineblau.
-- Die drehende Figur im Kaufhaus und am Kleiderschrank zeigt dir die Vorderseite und dreht sich nur ein Stück hin und her, statt dir lange den Rücken zu zeigen.
-- Der Lernteil ist am Mac schneller.
-- Lernstand und Spielstände bleiben erhalten; gekaufte Kleidung, Outfits und Farben bleiben, wie sie waren.
+- Auf Handys und Tablets mit Mali-, Adreno- oder PowerVR-Grafik bereitet das Spiel jetzt kurz nach dem Start auch die Grafik vor, die es nur beim Durchsehen durch Häuser braucht. Vorher wurde sie erst beim ersten durchsichtigen Haus vorbereitet, und das Bild stand dabei kurz still.
+- Durch Häuser hindurchsehen sieht genauso aus wie bisher.
+- Für eine Messung auf schwächeren Tablets wechselt das Spiel beim Durchsehen alle 10 Sekunden still zwischen vier gleich aussehenden Zeichenarten. Bei „Bericht senden“ steht für jede Art, wie flüssig das Bild war; daran sehen wir, welche am schnellsten ist. Das Bild sieht dabei immer gleich aus.
+- Der Bericht zeigt für die ersten 30 Sekunden im Spiel, wo die Zeit bei einem stockenden Bild bleibt.
+- Lernstand und Spielstände bleiben erhalten.
 
 ### Herunterladen
 
-**Fachinformatiker Lernplattform A 1.65.0**: privates Lernprogramm für die Ausbildung Fachinformatiker/in (Alphaversion „A“). Copyright Nico H, alle Rechte vorbehalten (siehe `LICENSE.txt`).
+**Fachinformatiker Lernplattform A 1.66.1**: privates Lernprogramm für die Ausbildung Fachinformatiker/in (Alphaversion „A“). Copyright Nico H, alle Rechte vorbehalten (siehe `LICENSE.txt`).
 
 ## Welche Datei für welches Gerät?
 
 - **Windows:** `Fachinformatiker-Lernplattform-win-Setup.exe` herunterladen und starten. Das Programm ist nicht digital signiert. Erscheint „Der Computer wurde durch Windows geschützt“, auf „Weitere Informationen“ und dann „Trotzdem ausführen“ klicken.
-- **Linux:** `Fachinformatiker-Lernplattform-A-1.65.0-AppImage.tar.gz` herunterladen und entpacken, dann `Fachinformatiker-Lernplattform.AppImage` doppelklicken. Die einzelne Datei `Fachinformatiker-Lernplattform.AppImage` braucht das Update im Programm; lädst du sie direkt, fehlt ihr das Recht „Als Programm ausführen“.
-- **Android** (64-Bit, arm64-v8a): `Fachinformatiker-Lernplattform-A-1.65.0-android-arm64.apk` am Handy herunterladen und öffnen. Android fragt, ob der Browser Apps installieren darf.
-- **macOS mit Apple-Chip (M1 bis M4):** `Fachinformatiker-Lernplattform-A-1.65.0-osx-arm64.pkg`. Nicht signiert: nach dem ersten Öffnen unter „Systemeinstellungen“ → „Datenschutz & Sicherheit“ „Dennoch öffnen“ wählen. Neue Versionen kommen danach über das Update im Programm („Optionen“ → „Updates“).
-- **macOS mit Intel-Prozessor (macOS 14 oder neuer):** `Fachinformatiker-Lernplattform-A-1.65.0-osx-x64.pkg`. Nicht signiert: nach dem ersten Öffnen unter „Systemeinstellungen“ → „Datenschutz & Sicherheit“ „Dennoch öffnen“ wählen. Neue Versionen kommen danach über das Update im Programm („Optionen“ → „Updates“).
+- **Linux:** `Fachinformatiker-Lernplattform-A-1.66.1-AppImage.tar.gz` herunterladen und entpacken, dann `Fachinformatiker-Lernplattform.AppImage` doppelklicken. Die einzelne Datei `Fachinformatiker-Lernplattform.AppImage` braucht das Update im Programm; lädst du sie direkt, fehlt ihr das Recht „Als Programm ausführen“.
+- **Android** (64-Bit, arm64-v8a): `Fachinformatiker-Lernplattform-A-1.66.1-android-arm64.apk` am Handy herunterladen und öffnen. Android fragt, ob der Browser Apps installieren darf.
+- **macOS mit Apple-Chip (M1 bis M4):** `Fachinformatiker-Lernplattform-A-1.66.1-osx-arm64.pkg`. Nicht signiert: nach dem ersten Öffnen unter „Systemeinstellungen“ → „Datenschutz & Sicherheit“ „Dennoch öffnen“ wählen. Neue Versionen kommen danach über das Update im Programm („Optionen“ → „Updates“).
+- **macOS mit Intel-Prozessor (macOS 14 oder neuer):** `Fachinformatiker-Lernplattform-A-1.66.1-osx-x64.pkg`. Nicht signiert: nach dem ersten Öffnen unter „Systemeinstellungen“ → „Datenschutz & Sicherheit“ „Dennoch öffnen“ wählen. Neue Versionen kommen danach über das Update im Programm („Optionen“ → „Updates“).
 - Die übrigen Dateien (`.nupkg`, `RELEASES…`, `releases.*.json`) braucht das Update im Programm. Lizenzen der Fremdbestandteile: `THIRD_PARTY_NOTICES.txt` (Übersicht) und `THIRD_PARTY_LICENSES.txt` (volle Texte).
 
 ## Prüfsummen (SHA-256)

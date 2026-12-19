@@ -135,6 +135,81 @@ public static class Schere
 
         /// <summary>A 1.58.2: Flaeche des weggenommenen Bodens (oberste flache Bodenplatte) und Flaeche aller Flicken.</summary>
         public double LochFlaeche, FlickenFlaeche;
+
+        /// <summary>GU-15 Schritt 2 (Nachladen): im Teilbau (<see cref="Teilbau"/>) je Stadtteil sein Stueck jeder ebenen
+        /// Bodenplatte (in der Reihenfolge der Platten wie im ganzen Boden; ohne Boden-Netz leer). Der ganze Boden enthaelt genau
+        /// diese Stuecke (<see cref="BodenSchneiden"/>).</summary>
+        public readonly List<(Stadtteile.Kachel Kachel, List<(float[] Ecken, uint[] Indizes)> JePlatte)> BodenTeile = [];
+    }
+
+    /// <summary>
+    /// GU-15 Schritt 2 (Nachladen, Weisung GU-23): Schere fuer einzelne Stadtteile. <see cref="Bauen"/> bekommt dann nur die Netze
+    /// einiger Stadtteile (jeder geschnittene mit seinen 8 Nachbarn, in der Reihenfolge des ganzen Satzes, dazu das Boden-Netz) und
+    /// schneidet nur die Netze in <paramref name="Nur"/>; Decken, Sockel und Rampe kommen aus allen uebergebenen Netzen (sie wirken
+    /// nur in der Naehe). <paramref name="GleisDa"/> = gibt es in der ganzen Stadt einen Gleisbereich (davon haengen Hoehen der
+    /// Mittellinie und des Belags ab, auch fern vom Gleis). Ergebnis je Netz bitgleich mit dem Bau der ganzen Stadt
+    /// (Probe <c>--stadtteile-pruefen</c>). Das Boden-Netz selbst wird nicht ersetzt, nur seine Stuecke je Stadtteil
+    /// (<see cref="Zaehlung.BodenTeile"/>) gerechnet; Flicken nur fuer die Stadtteile in <paramref name="Nur"/>.
+    /// </summary>
+    /// <remarks>GU-15 Schritt 3: <paramref name="PruefwerteSpaeter"/> = die Pruefwerte der ganzen Bodenplatte (Loch und Platte als
+    /// ein Stueck, Pruefzeile "Bodenflicken"; ueber 10 s bei der Testkarte) nicht hier, sondern spaeter mit <see cref="BodenPruefwerte"/>.</remarks>
+    public sealed record Teilbau(IReadOnlySet<int> Nur, bool GleisDa, bool PruefwerteSpaeter = false);
+
+    /// <summary>GU-15 Schritt 3: die Pruefwerte der ganzen Bodenplatte (<see cref="Zaehlung.LochFlaeche"/>, <see cref="Zaehlung.BodenGanzFlaeche"/>)
+    /// nachtraeglich, wie <see cref="Bauen"/> sie ohne <see cref="Teilbau.PruefwerteSpaeter"/> rechnet (gleiche Decken, gleiche Rechnung).</summary>
+    public static void BodenPruefwerte(IReadOnlyList<(string Name, int Art, float[] Ecken, int[] Indizes)> netze, Modelle? modelle, Zaehlung zaehlung)
+    {
+        var herkunft = HerkunftAltFuerProbe ? null : modelle;
+        var deckenJeNetz = new Dictionary<int, List<Dreieck>>();
+        for (var n = 0; n < netze.Count; n++)
+        {
+            var (_, art, e, ixInt) = netze[n];
+            if (art != 13)
+            {
+                continue;
+            }
+            var ix = MemoryMarshal.Cast<int, uint>(ixInt.AsSpan()).ToArray();
+            // wie Bauen (Beitrag des Netzes)
+            var b = BeitragRechnen(art, e, ix, herkunft);
+            if (b.Decken.Count > 0)
+            {
+                deckenJeNetz[n] = [.. b.Decken];
+            }
+        }
+        for (var n = 0; n < netze.Count; n++)
+        {
+            if (netze[n].Art == 10)
+            {
+                BodenFlicken(netze[n].Ecken, MemoryMarshal.Cast<int, uint>(netze[n].Indizes.AsSpan()).ToArray(), deckenJeNetz, zaehlung, flicken: false);
+            }
+        }
+    }
+
+    /// <summary>GU-15 Schritt 2: Gibt es im Satz einen Gleisbereich (wie <see cref="Bauen"/> ihn findet)? Fuer <see cref="Teilbau.GleisDa"/>.</summary>
+    public static bool GleisDa(IReadOnlyList<(string Name, int Art, float[] Ecken, int[] Indizes)> netze, Modelle? modelle = null)
+    {
+        var herkunft = HerkunftAltFuerProbe ? null : modelle;
+        foreach (var (_, art, e, ixInt) in netze)
+        {
+            if (art is not (12 or 13))
+            {
+                continue;
+            }
+            var ix = MemoryMarshal.Cast<int, uint>(ixInt.AsSpan()).ToArray();
+            foreach (var d in Flache(e, ix, DeckeVon, DeckeBis))
+            {
+                if (herkunft?.Enthaelt(e, d.A, d.B, d.C) == true)
+                {
+                    continue;
+                }
+                if ((Math.Abs(d.Y - StadtSzene.Hoehe.Gleisbett) < 0.0003f && Vector3.Distance(Farbe(e, d.A), GleisbettFarbe) < 0.01f)
+                    || Math.Abs(d.Y - StadtSzene.Hoehe.Uebergang) < 0.0003f)
+                {
+                    return true;
+                }
+            }
+        }
+        return false;
     }
 
     /// <summary>A 1.58.2 Gegenprobe der Pruefzeile "Bodenflicken": keine Flicken (wie bis A 1.58.1; nicht geladene Stadtteile
@@ -153,11 +228,16 @@ public static class Schere
         Math.Abs(y - GehwegY) < 0.0005f || WegHoch(y, farbe, schraeg) ? BodenY + Bordstein : Ziel(y, farbe);
 
     public static (List<Ergebnis> Netze, Schichten Schichten, Zaehlung Zaehlung) Bauen(IReadOnlyList<(string Name, int Art, float[] Ecken, int[] Indizes)> netze,
-        bool stellen, Action<string>? zeile, Modelle? modelle = null, Vorrat? vorrat = null)
+        bool stellen, Action<string>? zeile, Modelle? modelle = null, Vorrat? vorrat = null, Teilbau? teil = null)
     {
         // A 1.57.1: ohne Modell-Liste (Gegenprobe HerkunftAltFuerProbe) wie bis A 1.57.0 nur nach Hoehe
         var herkunft = HerkunftAltFuerProbe ? null : modelle;
         // S 0.83.0 (P12-1012 Teilbau): mit Vorrat nur, was sich geaendert hat (siehe Vorrat); Gegenproben-Schalter schalten ihn ab
+        // GU-15: Teilbau des Nachladens (Spiel) und Vorrat des Werkzeugs schliessen sich aus
+        if (vorrat is not null && teil is not null)
+        {
+            throw new ArgumentException("Schere: Vorrat und Teilbau zugleich");
+        }
         if (vorrat is not null && (HangAltFuerProbe || HerkunftAltFuerProbe || SockelAltFuerProbe || FlickenAltFuerProbe || ParkAltFuerProbe || WegAltFuerProbe || DingeDatei is not null))
         {
             vorrat = null;
@@ -289,15 +369,29 @@ public static class Schere
         }
         else
         {
-            (gitter, stellHoehen) = Gemeinsames(decken, schichten, sockelAnwaerter, gleisbett);
+            (gitter, stellHoehen) = Gemeinsames(decken, schichten, sockelAnwaerter, gleisbett, teil?.GleisDa);
         }
         // je Netz unabhaengig (Decken und Schichten nur gelesen, jede Tesselierung mit eigenem Speicher): parallel
-        var arbeit = Enumerable.Range(0, netze.Count).Where(n => netze[n].Art is 10 or 12 or 13).ToArray();
+        // GU-15 Schritt 2: im Teilbau nur die Stadtteile in teil.Nur (das Boden-Netz nur fuer seine Stuecke, unten)
+        var arbeit = Enumerable.Range(0, netze.Count).Where(n => netze[n].Art is 10 or 12 or 13 && (teil is null || teil.Nur.Contains(n))).ToArray();
         var ergebnisse = new Ergebnis[arbeit.Length];
         var teilZaehlung = new Zaehlung[arbeit.Length];
         var neuGeschnitten = new bool[arbeit.Length];
         // P12-1015: die Stadtteile (Raster des Nachladens, 16 x 16) aus den Namen ihrer Netze, in deren Reihenfolge
         var kacheln = BodenGanzFuerProbe ? [] : StadtteileAus(netze);
+        var teilZaehlungBoden = new Zaehlung();
+        if (teil is not null && !arbeit.Any(n => netze[n].Art == 10))
+        {
+            // GU-15 Schritt 2: je Stadtteil in teil.Nur sein Stueck jeder Bodenplatte (haengt nur von Decken an seinem Rechteck ab)
+            var nurKacheln = StadtteileAus([.. teil.Nur.Order().Select(n => netze[n])]);
+            for (var n = 0; n < netze.Count; n++)
+            {
+                if (netze[n].Art == 10)
+                {
+                    BodenTeileSchneiden(netze[n].Ecken, indizes[n], gitter[13], kacheln, nurKacheln, teilZaehlungBoden);
+                }
+            }
+        }
         var bodenVorrat = vorrat is null ? null : new BodenVorrat(vorrat.Boden, vorrat.Pruefen);
         // P12-1026: Vorrat der Schnitte je Stadtteil (Name des Netzes); nur die neu geschnittenen Stadtteile bekommen einen neuen
         var schnittVorraete = new SchnittVorrat?[arbeit.Length];
@@ -344,8 +438,10 @@ public static class Schere
             }
         });
         var zaehlung = new Zaehlung();
+        zaehlung.BodenTeile.AddRange(teilZaehlungBoden.BodenTeile);
         foreach (var z in teilZaehlung)
         {
+            zaehlung.BodenTeile.AddRange(z.BodenTeile);
             zaehlung.Dinge += z.Dinge;
             zaehlung.Abgesenkt += z.Abgesenkt;
             zaehlung.ModellBand += z.ModellBand;
@@ -374,7 +470,11 @@ public static class Schere
             {
                 if (netze[n].Art == 10)
                 {
-                    BodenFlicken(netze[n].Ecken, indizes[n], deckenJeNetz, zaehlung, vorrat, gleich[n] && reihenfolgeGleich ? NetzDeckenGleich : null);
+                    // GU-15 Schritt 2: im Teilbau nur die Flicken der Stadtteile in teil.Nur, ohne die Pruefwerte der ganzen Platte
+                    // (Grundlage des Nachladens: Teilbau mit dem Boden-Netz in teil.Nur = Boden und alle Flicken wie im ganzen Bau)
+                    var alleFlicken = teil is null || teil.Nur.Contains(n);
+                    BodenFlicken(netze[n].Ecken, indizes[n], alleFlicken ? deckenJeNetz : deckenJeNetz.Where(x => teil!.Nur.Contains(x.Key)).ToDictionary(), zaehlung,
+                        vorrat, gleich[n] && reihenfolgeGleich ? NetzDeckenGleich : null, ganz: alleFlicken && teil?.PruefwerteSpaeter != true);
                 }
             }
         }
@@ -451,7 +551,8 @@ public static class Schere
 
     /// <summary>Gitter der Decken, Sockel (GP-76), Rampe (GP-34) und Schichten je Fassung aus allen Beitraegen.</summary>
     private static (Dictionary<int, Gitter> Gitter, Dictionary<int, Schichten> Stell) Gemeinsames(Dictionary<int, List<Dreieck>> decken,
-        Dictionary<int, List<(Dreieck D, float NeuY)>> schichten, Dictionary<int, List<(Dreieck D, Vector3 Farbe)>> sockelAnwaerter, List<(Vector2, Vector2, Vector2)> gleisbett)
+        Dictionary<int, List<(Dreieck D, float NeuY)>> schichten, Dictionary<int, List<(Dreieck D, Vector3 Farbe)>> sockelAnwaerter, List<(Vector2, Vector2, Vector2)> gleisbett,
+        bool? gleisDa = null)
     {
         var gitter = new Dictionary<int, Gitter> { [12] = new Gitter(decken[12]), [13] = new Gitter(decken[13]) };
         // GP-76: Sockel (flache Teile ohne Pflaster, die ganz auf dem Gehweg liegen, z. B. der Fuss jeder Laterne) kommen auf
@@ -496,7 +597,7 @@ public static class Schere
             }
         }
         // GP-34 Frage 1a: Gleisbereich (Gleisbett) bleibt wie heute, Strasse und Gehweg steigen davor mit einer Rampe an
-        var rampe = new Rampe([.. gleisbett.Distinct()]);
+        var rampe = new Rampe([.. gleisbett.Distinct()], gleisDa);
         var stellHoehen = new Dictionary<int, Schichten> { [12] = new Schichten(schichten[12], rampe, sockel[12]), [13] = new Schichten(schichten[13], rampe, sockel[13]) };
         return (gitter, stellHoehen);
     }
@@ -903,6 +1004,145 @@ public static class Schere
 
     private static float Flaeche(Vector2 a, Vector2 b, Vector2 c) => ((b.X - a.X) * (c.Y - a.Y)) - ((c.X - a.X) * (b.Y - a.Y));
 
+    /// <summary>GU-15 Schritt 2: Stadtteil (Spalte, Reihe) eines Netzes aus seinem Namen "kachel:Spalte,Reihe:..." (sonst null).</summary>
+    public static (int Spalte, int Reihe)? StadtteilVon(string name)
+    {
+        if (!name.StartsWith("kachel:", StringComparison.Ordinal))
+        {
+            return null;
+        }
+        var teile = name.Split(':');
+        var zahlen = teile.Length > 1 ? teile[1].Split(',') : [];
+        return zahlen.Length == 2 && int.TryParse(zahlen[0], NumberStyles.Integer, CultureInfo.InvariantCulture, out var spalte)
+            && int.TryParse(zahlen[1], NumberStyles.Integer, CultureInfo.InvariantCulture, out var reihe) ? (spalte, reihe) : null;
+    }
+
+    /// <summary>
+    /// GU-15 Schritt 2: Satz fuer den Teilbau eines Stadtteils: seine Netze (Art 12/13) und die seiner 8 Nachbarn in der Reihenfolge
+    /// des ganzen Satzes, dazu das Boden-Netz (Art 10). <c>Index</c> = Nummer im ganzen Satz, <c>Nur</c> = Nummern (im Teilsatz) der
+    /// Netze dieses Stadtteils.
+    /// </summary>
+    public static (List<(string Name, int Art, float[] Ecken, int[] Indizes)> Netze, List<int> Index, HashSet<int> Nur) TeilSatz(
+        IReadOnlyList<(string Name, int Art, float[] Ecken, int[] Indizes)> netze, int spalte, int reihe)
+    {
+        var aus = new List<(string, int, float[], int[])>();
+        var index = new List<int>();
+        var nur = new HashSet<int>();
+        for (var n = 0; n < netze.Count; n++)
+        {
+            var (name, art, _, _) = netze[n];
+            if (art == 10)
+            {
+                aus.Add(netze[n]);
+                index.Add(n);
+                continue;
+            }
+            var weit = TeilbauOhneNachbarnFuerProbe ? 0 : 1;
+            if (art is not (12 or 13) || StadtteilVon(name) is not { } k || Math.Abs(k.Spalte - spalte) > weit || Math.Abs(k.Reihe - reihe) > weit)
+            {
+                continue;
+            }
+            if (k.Spalte == spalte && k.Reihe == reihe)
+            {
+                nur.Add(aus.Count);
+            }
+            aus.Add(netze[n]);
+            index.Add(n);
+        }
+        return (aus, index, nur);
+    }
+
+    /// <summary>GU-15 Schritt 2, Gegenprobe der Probe "Teilbau": ohne die 8 Nachbarn (dann muss die Probe Fehler zeigen).</summary>
+    public static bool TeilbauOhneNachbarnFuerProbe { get; set; }
+
+    /// <summary>
+    /// GU-15 Schritt 2, Probe: jeden Stadtteil einzeln (mit Nachbarn, <see cref="Teilbau"/>) schneiden und mit dem Bau der ganzen
+    /// Stadt (<paramref name="ganz"/>, <paramref name="ganzZaehlung"/> aus <see cref="Bauen"/> ohne Teilbau) vergleichen: Netze der
+    /// Stadtteile, Bodenstuecke je Stadtteil und Flicken muessen bitgleich sein. Ergebnis als Pruefzeile (rot: "FEHLER").
+    /// </summary>
+    public static string TeilbauPruefen(IReadOnlyList<(string Name, int Art, float[] Ecken, int[] Indizes)> netze, bool stellen, Modelle? modelle,
+        IReadOnlyList<Ergebnis> ganz, Zaehlung ganzZaehlung)
+    {
+        static bool Gleich(float[] e1, uint[] i1, float[] e2, uint[] i2) => e1.AsSpan().SequenceEqual(e2) && i1.AsSpan().SequenceEqual(i2);
+        var gleisDa = GleisDa(netze, modelle);
+        var ganzNach = ganz.ToDictionary(r => r.Nr);
+        var stadtteile = netze.Select(n => n.Art is 12 or 13 ? StadtteilVon(n.Name) : null).OfType<(int Spalte, int Reihe)>().Distinct().ToList();
+        int netzeGleich = 0, netzeAlle = 0, bodenGleich = 0, bodenAlle = 0, flickenGleich = 0, flickenAlle = 0;
+        var fehler = new List<string>();
+        var sperre = new object();
+        var uhr = System.Diagnostics.Stopwatch.StartNew();
+        long hoechstMs = 0;
+        Parallel.ForEach(stadtteile, k =>
+        {
+            var t0 = uhr.ElapsedMilliseconds;
+            var (satz, index, nur) = TeilSatz(netze, k.Spalte, k.Reihe);
+            var (neu, _, z) = Bauen(satz, stellen, null, modelle, teil: new Teilbau(nur, gleisDa));
+            var ms = uhr.ElapsedMilliseconds - t0;
+            int ng = 0, na = 0, bg = 0, ba = 0, fg = 0, fa = 0;
+            var f = new List<string>();
+            foreach (var r in neu)
+            {
+                na++;
+                var g = ganzNach[index[r.Nr]];
+                if (Gleich(r.Ecken, r.Indizes, g.Ecken, g.Indizes))
+                {
+                    ng++;
+                }
+                else
+                {
+                    f.Add(satz[r.Nr].Name);
+                }
+            }
+            var kachel = new Stadtteile.Kachel(k.Spalte, k.Reihe);
+            foreach (var (kk, jePlatte) in z.BodenTeile)
+            {
+                ba++;
+                var g = ganzZaehlung.BodenTeile.FirstOrDefault(x => x.Kachel == kk);
+                if (g.JePlatte is not null && g.JePlatte.Count == jePlatte.Count
+                    && jePlatte.Zip(g.JePlatte).All(p => Gleich(p.First.Ecken, p.First.Indizes, p.Second.Ecken, p.Second.Indizes)))
+                {
+                    bg++;
+                }
+                else
+                {
+                    f.Add($"boden {kk.Spalte},{kk.Reihe}");
+                }
+            }
+            foreach (var fl in z.Flicken)
+            {
+                fa++;
+                var g = ganzZaehlung.Flicken.FirstOrDefault(x => x.Nr == index[fl.Nr]);
+                if (g is not null && Gleich(fl.Ecken, fl.Indizes, g.Ecken, g.Indizes))
+                {
+                    fg++;
+                }
+                else
+                {
+                    f.Add($"flicken {k.Spalte},{k.Reihe}");
+                }
+            }
+            lock (sperre)
+            {
+                netzeGleich += ng;
+                netzeAlle += na;
+                bodenGleich += bg;
+                bodenAlle += ba;
+                flickenGleich += fg;
+                flickenAlle += fa;
+                fehler.AddRange(f);
+                hoechstMs = Math.Max(hoechstMs, ms);
+            }
+        });
+        // Gegenrechnung: jeder Stadtteil des ganzen Baus kam im Teilbau vor
+        var ganzNetze = ganz.Count(r => netze[r.Nr].Art is 12 or 13);
+        var ganzFlicken = ganzZaehlung.Flicken.Count;
+        var ok = fehler.Count == 0 && netzeAlle == ganzNetze && bodenAlle == ganzZaehlung.BodenTeile.Count && flickenAlle == ganzFlicken && netzeAlle > 0;
+        return $"{(ok ? "gleich" : "FEHLER")}: {stadtteile.Count} Stadtteile einzeln mit Nachbarn, Netze {netzeGleich}/{netzeAlle} (ganz {ganzNetze}), "
+            + $"Bodenstuecke {bodenGleich}/{bodenAlle} (ganz {ganzZaehlung.BodenTeile.Count}), Flicken {flickenGleich}/{flickenAlle} (ganz {ganzFlicken}), "
+            + $"Gleis {(gleisDa ? "ja" : "nein")}, laengster Stadtteil {hoechstMs} ms"
+            + (fehler.Count > 0 ? ", abweichend: " + string.Join(" ", fehler.Order(StringComparer.Ordinal).Take(12)) : "");
+    }
+
     /// <summary>
     /// P12-1015 (Nico WG-14 Frage 1 = a): die Stadtteile, je Stadtteil sein Rechteck (Raster <see cref="Stadtteile.Groesse"/>), in der
     /// Reihenfolge ihrer Netze (Name "kachel:Spalte,Reihe:...", Art 12/13); ohne solche Netze leer (dann der Boden als ein Stueck).
@@ -1012,6 +1252,15 @@ public static class Schere
             for (var k = 0; k < stuecke.Length; k++)
             {
                 o.Anhaengen(stuecke[k]);
+                // GU-15 Schritt 2: die Stuecke je Stadtteil auch einzeln (Vergleich mit dem Teilbau, spaeter Nachladen)
+                if (k < kacheln.Count)
+                {
+                    if (z.BodenTeile.Count <= k)
+                    {
+                        z.BodenTeile.Add((kacheln[k], []));
+                    }
+                    z.BodenTeile[k].JePlatte.Add(stuecke[k]);
+                }
             }
             if (bv is { Pruefen: false })
             {
@@ -1030,6 +1279,53 @@ public static class Schere
             HangPruefen(e, ix, fertig.Ecken, fertig.Indizes, z);
         }
         return fertig;
+    }
+
+    /// <summary>
+    /// GU-15 Schritt 2 (Teilbau): je Stadtteil aus <paramref name="nurKacheln"/> sein Stueck jeder ebenen Bodenplatte, genau wie
+    /// <see cref="BodenSchneiden"/> es fuer den ganzen Boden rechnet (gleiche Platten, Reihenfolge, Mitte und Decken an seinem Rechteck).
+    /// </summary>
+    private static void BodenTeileSchneiden(float[] e, uint[] ix, Gitter decken, IReadOnlyList<Stadtteile.Kachel> kacheln,
+        IReadOnlyList<Stadtteile.Kachel> nurKacheln, Zaehlung z)
+    {
+        var gruppen = new Dictionary<(int Y, Vector3 F), List<Dreieck>>();
+        for (var t = 0; t < ix.Length; t += 3)
+        {
+            int a = (int)ix[t], b = (int)ix[t + 1], c = (int)ix[t + 2];
+            if (IstFlach(e, a, b, c, -0.0005f, BodenY + 0.0005f, out var y))
+            {
+                var fa = Farbe(e, a);
+                if (fa == Farbe(e, b) && fa == Farbe(e, c))
+                {
+                    var schluessel = ((int)MathF.Round(y * 2000f), fa);
+                    if (!gruppen.TryGetValue(schluessel, out var l))
+                    {
+                        gruppen[schluessel] = l = [];
+                    }
+                    l.Add(Neu(e, a, b, c, y));
+                }
+            }
+        }
+        // P12-1042: wie BodenSchneiden ohne den Boden unter den inneren Zellen des Gelaendes
+        var (hang, _) = HangDecken(e, ix);
+        if (HangAltFuerProbe)
+        {
+            hang = [];
+        }
+        var nurIndex = nurKacheln.Select(k => kacheln.ToList().IndexOf(k)).ToList();
+        var teile = nurKacheln.Select(k => (k, new List<(float[] Ecken, uint[] Indizes)>())).ToList();
+        foreach (var ((_, farbe), liste) in gruppen)
+        {
+            var y = liste[0].Y;
+            var hoeherAlle = gruppen.Values.Where(h => h[0].Y > y + 0.0005f).SelectMany(h => h).ToList();
+            hoeherAlle.AddRange(hang);
+            var stuecke = BodenStuecke(liste, [.. decken.Alle, .. hoeherAlle], y, farbe, kacheln, nur: nurIndex.Contains);
+            for (var i = 0; i < nurIndex.Count; i++)
+            {
+                teile[i].Item2.Add(stuecke[nurIndex[i]]);
+            }
+        }
+        z.BodenTeile.AddRange(teile);
     }
 
     /// <summary>Raster der Zellen des Gelaendes im Boden-Netz (wie Gelaende.Raster in der Naehe).</summary>
@@ -1234,7 +1530,7 @@ public static class Schere
     /// sind voneinander unabhaengig (parallel) und haengen nur von den Bodendreiecken und Decken an ihrem Rechteck ab.
     /// </summary>
     private static (float[] Ecken, uint[] Indizes)[] BodenStuecke(List<Dreieck> liste, List<Dreieck> ueber, float y, Vector3 farbe,
-        IReadOnlyList<Stadtteile.Kachel> kacheln, BodenVorrat? bv = null)
+        IReadOnlyList<Stadtteile.Kachel> kacheln, BodenVorrat? bv = null, Func<int, bool>? nur = null)
     {
         var positiv = liste.Count(d => Flaeche(d.P0, d.P1, d.P2) > 0);
         var vorzeichen = positiv * 2 >= liste.Count ? 1 : -1;
@@ -1259,7 +1555,11 @@ public static class Schere
         Parallel.For(0, kacheln.Count + 1, new ParallelOptions { MaxDegreeOfParallelism = Environment.GetEnvironmentVariable("GP_SCHERE_EINZELN") == "1" ? 1 : -1 }, k =>
         {
             var aus = new Ausgabe();
-            if (k < kacheln.Count)
+            if (nur is not null && !nur(k))
+            {
+                // GU-15 Schritt 2 (Teilbau): dieses Stueck wird nicht gebraucht
+            }
+            else if (k < kacheln.Count)
             {
                 var (rmin, rmax) = (kacheln[k].Min, kacheln[k].Max);
                 bool Nah(Dreieck d) => d.Max.X >= rmin.X - StueckRand && d.Min.X <= rmax.X + StueckRand && d.Max.Y >= rmin.Y - StueckRand && d.Min.Y <= rmax.Y + StueckRand;
@@ -1319,7 +1619,7 @@ public static class Schere
     /// Luecke: so deckt der Flicken genau das Loch (Pruefzeile "Bodenflicken": Loch = Flicken).
     /// </summary>
     private static void BodenFlicken(float[] e, uint[] ix, Dictionary<int, List<Dreieck>> deckenJeNetz, Zaehlung zaehlung, Vorrat? vorrat = null,
-        Func<int, bool>? netzGleich = null)
+        Func<int, bool>? netzGleich = null, bool ganz = true, bool flicken = true)
     {
         // P12-1012: mit Vorrat je (Platte, Stadtteil) der Flicken des letzten Baus, wenn Boden und Decken des Stadtteils gleich sind
         var altFlicken = netzGleich is null ? null : vorrat?.Flicken;
@@ -1352,7 +1652,7 @@ public static class Schere
         {
             var y = liste[0].Y;
             var gitter = new Gitter(liste);
-            foreach (var (netz, decken) in deckenJeNetz.OrderBy(x => x.Key))
+            foreach (var (netz, decken) in flicken ? deckenJeNetz.OrderBy(x => x.Key) : Enumerable.Empty<KeyValuePair<int, List<Dreieck>>>())
             {
                 if (altFlicken is not null && netzGleich!(netz) && altFlicken.TryGetValue(((oben, farbe), netz), out var schon))
                 {
@@ -1381,16 +1681,21 @@ public static class Schere
                     continue;
                 }
                 var (fe, fi) = o.Fertig();
-                var flicken = new Ergebnis(netz, fe, fi);
+                var flick = new Ergebnis(netz, fe, fi);
                 var flaeche = neu.Sum(q => Math.Abs((double)Flaeche(q.A, q.B, q.C)) / 2);
-                zaehlung.Flicken.Add(flicken);
+                zaehlung.Flicken.Add(flick);
                 zaehlung.FlickenFlaeche += flaeche;
-                neuFlicken[((oben, farbe), netz)] = (flicken, flaeche);
+                neuFlicken[((oben, farbe), netz)] = (flick, flaeche);
             }
             if (vorrat is { Pruefen: false })
             {
                 // P12-1012: die Flaeche des Lochs dient nur der Pruefzeile "Bodenflicken" (Oeffnen rechnet sie)
                 zaehlung.LochFlaeche = double.NaN;
+                continue;
+            }
+            if (!ganz)
+            {
+                // GU-15 Schritt 3: Pruefwerte spaeter (BodenPruefwerte)
                 continue;
             }
             // Loch = Flaeche der Platte minus Flaeche der Platte nach dem Schneiden mit allen Decken (gleiche Rechnung wie
@@ -1402,9 +1707,9 @@ public static class Schere
             // P12-1042: wie BodenSchneiden auch ohne die inneren Zellen des Gelaendes (das Loch unter dem Hang braucht keinen Flicken,
             // das Gelaende liegt im Boden-Netz und ist immer geladen)
             var (hang, _) = HangDecken(e, ix);
-            var ganz = hang.Count == 0 || HangAltFuerProbe ? rest
+            var ganzRest = hang.Count == 0 || HangAltFuerProbe ? rest
                 : new Ausgabe().MinusGruppe(liste, [.. liste.SelectMany(d => alle.Ueber(d, _ => true)).Distinct(), .. hang], y, farbe);
-            zaehlung.BodenGanzFlaeche = (double.IsNaN(zaehlung.BodenGanzFlaeche) ? 0 : zaehlung.BodenGanzFlaeche) + ganz.Sum(q => Math.Abs((double)Flaeche(q.A, q.B, q.C)) / 2);
+            zaehlung.BodenGanzFlaeche = (double.IsNaN(zaehlung.BodenGanzFlaeche) ? 0 : zaehlung.BodenGanzFlaeche) + ganzRest.Sum(q => Math.Abs((double)Flaeche(q.A, q.B, q.C)) / 2);
         }
     }
 
@@ -2804,9 +3109,13 @@ public static class Schere
         private readonly (Vector2 A, Vector2 B, Vector2 C)[] _d;
         private readonly Dictionary<(int, int), List<int>> _zellen = [];
 
-        public Rampe((Vector2 A, Vector2 B, Vector2 C)[] dreiecke)
+        /// <summary>GU-15 Schritt 2: im Teilbau sagt der Aufrufer, ob die ganze Stadt einen Gleisbereich hat (sonst: diese Dreiecke).</summary>
+        private readonly bool _da;
+
+        public Rampe((Vector2 A, Vector2 B, Vector2 C)[] dreiecke, bool? da = null)
         {
             _d = dreiecke;
+            _da = da ?? dreiecke.Length > 0;
             for (var i = 0; i < _d.Length; i++)
             {
                 var (a, b, c) = _d[i];
@@ -2827,7 +3136,7 @@ public static class Schere
         }
 
         /// <summary>Gibt es einen Gleisbereich?</summary>
-        public bool Da => _d.Length > 0;
+        public bool Da => _da;
 
         public bool Innen(Vector2 p) => Abstand(p) <= 0f;
 

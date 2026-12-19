@@ -213,7 +213,8 @@ public sealed class TannenersatzTests
     [Fact]
     public void Shader_RechnetDieWahlWieDasProgramm()
     {
-        var quelle = File.ReadAllText(Path.Combine(Pfade.Wurzel, "src", "Lernplattform.App", "Spiel", "StadtFlaeche.Instanzen.cs"));
+        // Umstieg Godot (GU-02): der Ecken-Shader der Saetze liegt in der Engine (StadtShaderQuellen.cs)
+        var quelle = File.ReadAllText(Path.Combine(Pfade.Wurzel, "src", "Lernplattform.Engine", "Spiel", "Probe", "StadtShaderQuellen.cs"));
         foreach (var teil in new[]
         {
             "ivec2 q = ivec2(floor(aLage3.xz * 8.0 + 0.5));",

@@ -73,6 +73,12 @@ public partial class Haupt
     private const int BewegtTeile = 4;
     private int _bewegtAufbau = BewegtTeile;
 
+    /// <summary>GU-19 Punkt 3: so lange (ms Aufbau in einem Bild) baut <see cref="BewegtSchritt"/> im selben Bild den naechsten Teil.</summary>
+    public const double BewegtBudgetMs = 40;
+
+    /// <summary>Noch ein Teil im selben Bild? Nur unter dem Budget und nicht in der Gegenprobe <c>--bewegt-ein-teil-je-bild</c>.</summary>
+    private bool BewegtWeiterImSelbenBild(double bisherMs) => bisherMs < BewegtBudgetMs && !Arg("--bewegt-ein-teil-je-bild");
+
     /// <summary>Je Bild (aus <see cref="SpielHakenTakt"/>): rechnen, dann zeichnen die Teile.</summary>
     private void BewegtSchritt(double dt)
     {
@@ -84,7 +90,11 @@ public partial class Haupt
         if (_bewegt is null || !ReferenceEquals(_bewegt.Spiel, spiel) || !ReferenceEquals(_bewegt.Szene, spiel.Szene))
         {
             BewegtEntfernen();
-            _bewegt = new BewegtTakt(spiel.Szene, spiel);
+            using var neuMessen = Zeitbuch.Abschnitt("Logik/Haken/Bewegt/Takt neu");
+            var vorab = _bewegtVorab is { } v && ReferenceEquals(v.Szene, spiel.Szene) ? v : ((StadtSzene, Verkehr, ZugAnsicht)?)null;
+            _bewegtVorab = null;
+            _zugVorab = vorab?.Item3;
+            _bewegt = new BewegtTakt(spiel.Szene, spiel, vorab?.Item2);
             _lichtUhr = new LichtUhr(spiel);
             _bewegtZeit = 0;
             _lichtZuletzt = default;
@@ -94,14 +104,27 @@ public partial class Haupt
         // vier Teile bauten alle im ersten Bild des Spiels (lokal gemessen Takt 84 ms/3,4 MB, Verkehr 22 ms/4,0 MB, Zug 103 ms/25,6 MB,
         // Leute 242 ms/5,9 MB). Jetzt ein Teil je Bild (die Leute-Netze dazu schon beim Laden, LeuteVorwaermen); jeder Teil zeichnet erst,
         // wenn er gebaut ist (die Zeichnen-Teile pruefen das selbst).
-        if (_bewegtAufbau < BewegtTeile)
+        // Umstieg Godot (Weisung GU-19 Punkt 3): mindestens ein Teil je Bild wie bisher; ist der Aufbau in diesem Bild noch unter
+        // BewegtBudgetMs, gleich der naechste Teil (gleiche Arbeit, nur in weniger Bildern, wenn der Rechner schnell genug ist; auf
+        // einem langsamen Handy bleibt es bei einem Teil je Bild). Gegenprobe --bewegt-ein-teil-je-bild (wie bis GU-14).
+        var aufbauAb = Time.GetTicksUsec();
+        var erstesBild = _bewegtAufbau == 0;
+        while (_bewegtAufbau < BewegtTeile)
         {
-            switch (_bewegtAufbau++)
+            using (Zeitbuch.Abschnitt("Logik/Haken/Bewegt/Aufbau " + _bewegtAufbau))
             {
-                case 0: BewegtVerkehrNeu(_bewegt); break;
-                case 1: BewegtBusNeu(_bewegt); break;
-                case 2: BewegtZugNeu(_bewegt); break;
-                default: BewegtLeuteNeu(_bewegt); break;
+                switch (_bewegtAufbau++)
+                {
+                    case 0: BewegtVerkehrNeu(_bewegt); break;
+                    case 1: BewegtBusNeu(_bewegt); break;
+                    case 2: BewegtZugNeu(_bewegt); break;
+                    default: BewegtLeuteNeu(_bewegt); break;
+                }
+            }
+            // im ersten Spielbild (Figur und Kopfzeile kommen dazu) nur ein Teil wie bisher, damit "Los geht's" nicht laenger wird
+            if (erstesBild || !BewegtWeiterImSelbenBild((Time.GetTicksUsec() - aufbauAb) / 1000.0))
+            {
+                break;
             }
         }
         _bewegt.Weiter(dt, spiel.FigurX, spiel.FigurZ, !spiel.ImInnenraum);

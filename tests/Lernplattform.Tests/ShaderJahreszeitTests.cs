@@ -23,10 +23,12 @@ public class ShaderJahreszeitTests
     [Fact]
     public void B1_JahreszeitFestImShader_KeinUniform()
     {
-        var shader = Lies("StadtFlaeche.Shader.cs");
+        // Umstieg Godot (GU-02): die Shader-Quellen liegen in der Engine (StadtShaderQuellen.cs)
+        var engineQuelle = Path.Combine(Pfade.Wurzel, "src", "Lernplattform.Engine", "Spiel", "Probe", "StadtShaderQuellen.cs");
+        var shader = File.ReadAllText(engineQuelle);
         Assert.Contains("const int jz = JZ;", shader, StringComparison.Ordinal);
         Assert.Contains("\"#define JZ \"", shader, StringComparison.Ordinal);
-        foreach (var datei in Directory.GetFiles(Spielordner, "*.cs", SearchOption.AllDirectories))
+        foreach (var datei in Directory.GetFiles(Spielordner, "*.cs", SearchOption.AllDirectories).Append(engineQuelle))
         {
             var stellen = JahreszeitAlsUniform(File.ReadAllText(datei));
             Assert.True(stellen.Count == 0, Path.GetFileName(datei) + ": " + string.Join(", ", stellen));

@@ -57,6 +57,25 @@ public sealed class GodotStadtSpeicherTests
         Assert.Null(StadtSpeicher.Lesen(ordner.Pfad, "alt"));
     }
 
+    /// <summary>Umstieg Godot (GU-02, L2): die Stadt des neuen Spielstands und die mit den Orten des Spielers bleiben nebeneinander
+    /// liegen; die zuletzt gezeigte gilt nur zum selben Grund-Schluessel (neuer Programmstand = neu rechnen).</summary>
+    [Fact]
+    public void Behalten_UndZuletzt()
+    {
+        using var ordner = new TempOrdner();
+        var d = Probe();
+        StadtSpeicher.Schreiben(ordner.Pfad, "grund", d);
+        StadtSpeicher.Schreiben(ordner.Pfad, "orte", d, "grund");
+        Assert.NotNull(StadtSpeicher.Lesen(ordner.Pfad, "grund"));
+        Assert.NotNull(StadtSpeicher.Lesen(ordner.Pfad, "orte"));
+        StadtSpeicher.Schreiben(ordner.Pfad, "neu", d);
+        Assert.Single(Directory.EnumerateFiles(ordner.Pfad, StadtSpeicher.Vorsatz + "*.bin"));
+        Assert.Null(StadtSpeicher.ZuletztLesen(ordner.Pfad, "grund"));
+        StadtSpeicher.ZuletztSchreiben(ordner.Pfad, "grund", "orte", "abc");
+        Assert.Equal(("orte", "abc"), StadtSpeicher.ZuletztLesen(ordner.Pfad, "grund"));
+        Assert.Null(StadtSpeicher.ZuletztLesen(ordner.Pfad, "anders"));
+    }
+
     [Fact]
     public void AndererSchluessel_KaputteDatei_FehlendeDatei_NieBenutzt()
     {
@@ -92,7 +111,7 @@ public sealed class GodotStadtSpeicherTests
     {
         string[] gespeichert = ["Format", "Kacheln", "SatzGruen", "Nah", "NahWeg", "Titel", "Breite", "Tiefe", "Meter", "Netze", "Saetze", "Lampen",
             "LichtRg", "LichtBreite", "LichtHoehe", "LichtX", "LichtZ", "LichtZelle", "Schritt", "Spalten", "Zeilen", "Frei", "Boden", "StartX",
-            "StartZ", "Tageslicht", "LadenMs", "BauenMs", "GesamtMs", "SchereMs", "Abgesenkt", "Tuerwege", "Tuerplatten", "WegeStoss", "Modelle", "Bodenflicken", "Parks"];
+            "StartZ", "Tageslicht", "LadenMs", "BauenMs", "GesamtMs", "SchereMs", "Abgesenkt", "Tuerwege", "Tuerplatten", "WegeStoss", "Modelle", "Bodenflicken", "Parks", "Teilbau"];
         var felder = typeof(Stadtdaten).GetFields(BindingFlags.Public | BindingFlags.Instance).Select(f => f.Name).Order(StringComparer.Ordinal);
         Assert.Equal(gespeichert.Order(StringComparer.Ordinal), felder);
         Assert.DoesNotContain(typeof(Stadtdaten).GetProperties(BindingFlags.Public | BindingFlags.Instance), p => p.CanWrite);

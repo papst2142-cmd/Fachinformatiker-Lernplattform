@@ -132,6 +132,8 @@ case "$WAS" in
     grep -aE "ERROR|WARNING" "$log" | grep -av "include_filter\|exclude_filter\|EditorSettings not" || true
     test -f "$ZIEL/$NAME.exe" || { echo "FEHLER: $NAME.exe fehlt"; bash "$WURZEL/werkzeuge/godot/fehlerzeilen.sh" "$log"; tail -40 "$log"; exit 1; }
     test -f "$ZIEL/data_${PROJEKT}_windows_x86_64/$PROJEKT.dll" || { echo "FEHLER: .NET-Teil von $NAME fehlt"; exit 1; }
+    # GU-11 Punkt 2: eigene Lieder MP3/FLAC brauchen miniaudio (SoundFlow) im .NET-Teil des Spiels
+    if [ "$PROJEKT" = Lernplattform.Godot ]; then test -f "$ZIEL/data_${PROJEKT}_windows_x86_64/miniaudio.dll" || { echo "FEHLER: miniaudio.dll (SoundFlow) fehlt im Spiel"; exit 1; }; fi
     ;;
   android)
     schl=$(mktemp -d)
@@ -154,6 +156,7 @@ case "$WAS" in
     grep -aE "ERROR|WARNING" "$LAGER/export_linux_$NAME.log" | grep -av "include_filter\|exclude_filter\|EditorSettings not" || true
     test -x "$ZIEL/$NAME" || { echo "FEHLER: $NAME fehlt oder ist nicht ausfuehrbar"; bash "$WURZEL/werkzeuge/godot/fehlerzeilen.sh" "$LAGER/export_linux_$NAME.log"; tail -40 "$LAGER/export_linux_$NAME.log"; exit 1; }
     test -f "$ZIEL/data_${PROJEKT}_linuxbsd_x86_64/$PROJEKT.dll" || { echo "FEHLER: .NET-Teil von $NAME fehlt"; exit 1; }
+    if [ "$PROJEKT" = Lernplattform.Godot ]; then test -f "$ZIEL/data_${PROJEKT}_linuxbsd_x86_64/libminiaudio.so" || { echo "FEHLER: libminiaudio.so (SoundFlow) fehlt im Spiel"; exit 1; }; fi
     ;;
   osx-arm64|osx-x64)
     rm -rf "$ZIEL/Spiel.app"
@@ -164,6 +167,10 @@ case "$WAS" in
     test -n "$prog" && test -x "$prog" || { echo "FEHLER: Programm im Spiel.app fehlt"; bash "$WURZEL/werkzeuge/godot/fehlerzeilen.sh" "$LAGER/export_macos.log"; tail -40 "$LAGER/export_macos.log"; exit 1; }
     case "$WAS" in osx-arm64) arch=arm64; anders=x86_64 ;; *) arch=x86_64; anders=arm64 ;; esac
     test -f "$inhalt/Resources/data_Lernplattform.Godot_macos_${arch}/Lernplattform.Godot.dll" || { echo "FEHLER: .NET-Teil ($arch) fehlt"; exit 1; }
+    # GU-11 Punkt 2: miniaudio (SoundFlow) fuer eigene Lieder MP3/FLAC; Ort im Spiel.app wird ausgegeben
+    mini=$(find "$inhalt" -name libminiaudio.dylib | grep -v "_macos_${anders}/" | head -n 1)
+    test -n "$mini" || { echo "FEHLER: libminiaudio.dylib (SoundFlow, $arch) fehlt im Spiel"; exit 1; }
+    echo "miniaudio im Spiel: ${mini#$ZIEL/}"
     # nur der .NET-Teil des eigenen Prozessors ins Paket (der andere waere rund 110 MB Ballast)
     rm -rf "$inhalt/Resources/data_Lernplattform.Godot_macos_${anders}"
     if [ "$MAC" = 1 ]; then

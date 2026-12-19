@@ -39,6 +39,58 @@ public static class DurchRaster
         return a < 0 ? code : code.Insert(a + Anfang.Length, Block);
     }
 
+    /// <summary>
+    /// A 1.66.0 (Weisung GU-09, Lenovo: ein durchsichtiges Haus halbiert die Bilder/s): Zeile, die das Programm der Durchsicht-Variante in
+    /// den Schablonenpuffer schreiben laesst. Sie aendert kein Bild (niemand liest den Wert), aber Godot (Compatibility) zeichnet in jedem Bild
+    /// mit einer solchen undurchsichtigen Flaeche zuerst nur die Tiefe aller undurchsichtigen Flaechen (Tiefen-Vorpass,
+    /// <c>used_opaque_stencil</c> in <c>rasterizer_scene_gles3.cpp</c>). Am PC laeuft dieser Vorpass immer; fuer Mali, Adreno, PowerVR und
+    /// Apple schaltet Godot ihn ab (<c>rendering/driver/depth_prepass/disable_for_vendors</c>). Ohne Vorpass rechnet die Grafikkarte in den
+    /// Loechern des Rasters alles, was hinter dem Haus liegt, Schicht fuer Schicht (discard nimmt ihr die fruehe Tiefenpruefung am Haus);
+    /// mit Vorpass rechnet sie je Bildpunkt nur noch die sichtbare Flaeche. Nur in Bildern mit Durchsicht.
+    /// </summary>
+    public const string Vorpass = "stencil_mode write, compare_always, 1;\n";
+
+    /// <summary>Shader-Text mit <see cref="Vorpass"/> direkt nach der Zeile render_mode (einmal; ohne render_mode unveraendert).</summary>
+    public static string MitVorpass(string code)
+    {
+        if (code.Contains(Vorpass, StringComparison.Ordinal))
+        {
+            return code;
+        }
+        var a = code.IndexOf("render_mode ", StringComparison.Ordinal);
+        var e = a < 0 ? -1 : code.IndexOf(";\n", a, StringComparison.Ordinal);
+        return e < 0 ? code : code.Insert(e + 2, Vorpass);
+    }
+
+    /// <summary>
+    /// Weisung GU-12 Punkt 2 (Frage 1 = a): braucht dieses Geraet <see cref="Vorpass"/>? Genau dann, wenn Godot den Tiefen-Vorpass abschaltet,
+    /// mit derselben Regel und derselben Liste wie Godot (<c>drivers/gles3/storage/config.cpp</c>, zur Laufzeit gelesen, nicht doppelt
+    /// gepflegt): nur im Compatibility-Weg (Treiber <c>opengl3*</c>; Vulkan, Metal und D3D12 kennen die Liste nicht), wenn
+    /// <c>rendering/driver/depth_prepass/enable</c> aus ist oder der Name des Grafikchips (GL_RENDERER) einen Eintrag aus
+    /// <c>rendering/driver/depth_prepass/disable_for_vendors</c> enthaelt (Gross/klein egal, Leerzeichen am Rand weg, leere Eintraege nicht).
+    /// Am PC (Vorpass laeuft ohnehin) bleibt die Durchsicht-Variante damit wie vor GU-09.
+    /// </summary>
+    public static bool VorpassNoetig(string treiber, string adapter, bool vorpassAn, string liste)
+    {
+        if (!treiber.StartsWith("opengl3", StringComparison.Ordinal))
+        {
+            return false;
+        }
+        if (!vorpassAn)
+        {
+            return true;
+        }
+        foreach (var eintrag in liste.Split(','))
+        {
+            var v = eintrag.Trim();
+            if (v.Length > 0 && adapter.Contains(v, StringComparison.OrdinalIgnoreCase))
+            {
+                return true;
+            }
+        }
+        return false;
+    }
+
     /// <summary>Faellt das Pixel (x, y) bei Durchsicht weg? Gleiche Rechnung wie <see cref="Block"/>.</summary>
     public static bool Weg(int x, int y) => ((x / Feld) + (y / Feld)) % 2 == 0;
 }
