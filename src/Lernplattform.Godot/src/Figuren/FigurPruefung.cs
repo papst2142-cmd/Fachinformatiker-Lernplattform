@@ -79,7 +79,9 @@ public static class FigurPruefung
         sb.Append(",\n\"dateien\":{");
         sb.Append(string.Join(",", FigurTabelle.Dateien().Select(d => $"\n \"{d}\":\"{Sha(d)}\"")));
         sb.Append("}");
-        var bew = GD.Load<PackedScene>($"res://{FigurTabelle.Ordner}/bewegungen.glb").Instantiate<Node3D>();
+        // Weisung GU-32 (Lauf 1674): ohne fertigen Godot-Import ist die Datei nicht ladbar; klarer Fehler statt NullReferenceException
+        var bewDatei = $"res://{FigurTabelle.Ordner}/bewegungen.glb";
+        var bew = (GD.Load<PackedScene>(bewDatei) ?? throw new InvalidOperationException($"{bewDatei} nicht ladbar (Godot-Import unvollstaendig?)")).Instantiate<Node3D>();
         var ap = bew.FindChildren("*", "AnimationPlayer", true, false).OfType<AnimationPlayer>().First();
         var liste = ap.GetAnimationList().Select(x => x.ToString()).OrderBy(x => x, StringComparer.Ordinal).ToArray();
         var soll = FigurTabelle.Bewegungen.OrderBy(x => x, StringComparer.Ordinal).ToArray();
