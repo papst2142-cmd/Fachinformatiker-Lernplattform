@@ -674,6 +674,10 @@ public static class Bauteile
 
     private static double Zahl(float f) => double.Parse(f.ToString("R", CultureInfo.InvariantCulture), CultureInfo.InvariantCulture);
 
+    /// <summary>Gegenprobe P12-1037: Tuerblatt im Modell braun wie bis S 0.83.0 (nur Tests, je Ablauf).</summary>
+    public static bool TuerFarbeImModellAusFuerTests { get => TuerFarbeImModellAus.Value; set => TuerFarbeImModellAus.Value = value; }
+    private static readonly AsyncLocal<bool> TuerFarbeImModellAus = new();
+
     /// <summary>Die selbst gebauten Gebaeude einer Stadt (<c>stadtdaten.bauteile</c>), leer ohne.</summary>
     public static PyObjekt Gebaeude(PyObjekt stadtdaten) => Get(stadtdaten, "bauteile") as PyObjekt ?? new PyObjekt();
 
@@ -697,7 +701,13 @@ public static class Bauteile
             {
                 throw new InvalidDataException("bauteile: falscher Eintrag");
             }
-            neu.Add(Zusammensetzen(name, TeileLesen(Get(e, "teile")), modell));
+            var gm = Zusammensetzen(name, TeileLesen(Get(e, "teile")), modell);
+            // Weisung P12-1037: das Tuerblatt gleich in der gewaehlten Tuer-Farbe (auch in der Vorschau des Editors ohne Tuer)
+            if (!TuerFarbeImModellAus.Value && Gebaeudefarben.Tuer(stadtdaten, name) is { } tuer)
+            {
+                gm = StadtTueren.TuerblattFaerben(gm, tuer);
+            }
+            neu.Add(gm);
             bloecke[name + ":0"] = name;
         }
         return basis.Mit(neu, bloecke);

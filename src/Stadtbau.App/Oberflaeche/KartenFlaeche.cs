@@ -468,7 +468,7 @@ public sealed partial class KartenFlaeche : Control
                 if (z["tuer"] is List<object?> t && t.Count >= 2)
                 {
                     var tuerId = AussenBearbeitung.FarbKennung(a, s) is { } kt ? AussenBearbeitung.FarbeVon(a, kt, Gebaeudefarben.TuerSchluessel) : null;
-                    var tuerFarbe = Gebaeudefarben.TuerVarianten.FirstOrDefault(v => v.Id == tuerId).Wert ?? "#7B4B24";
+                    var tuerFarbe = Gebaeudefarben.TuerVarianten.FirstOrDefault(v => v.Id == tuerId).Wert ?? (Gebaeudefarben.TuerEigene(tuerId) ? tuerId! : "#7B4B24");
                     ctx.DrawEllipse(Pinsel(tuerFarbe), new Pen(Pinsel("#5C554B"), 1), P(Py.F(t[0]) + Dx(s), Py.F(t[1]) + Dy(s)), 0.14 * _zoom, 0.14 * _zoom);
                 }
             }

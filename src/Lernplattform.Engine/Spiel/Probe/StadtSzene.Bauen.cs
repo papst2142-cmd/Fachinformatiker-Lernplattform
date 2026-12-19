@@ -1142,6 +1142,7 @@ public sealed partial class StadtSzene
                 .Concat(Enumerable.Range(0, teile.Count).Where(i => teile[i].Farbe == UhrBlatt || teile[i].Farbe == AnzeigeSchrift)).ToHashSet(),
             FensterTeile = alleFenster.Where(f => teile[f.Teil].Farbe != f.Wand).Select(f => f.Teil).ToHashSet(),
             PlattenTeile = plattenTeile,
+            EigeneTuerFarben = Gebaeudefarben.EigeneTueren(stadt.Daten),
             ZugedeckteFenster = FensterAlt.Value ? new HashSet<int>() : alleFenster.Where(f => teile[f.Teil].Farbe == f.Wand).Select(f => f.Teil).ToHashSet(),
             Zierhaeuser = zierhaeuser,
             Tueren = tueren,

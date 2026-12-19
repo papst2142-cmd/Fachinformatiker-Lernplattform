@@ -699,7 +699,7 @@ public partial class Ansicht : IEntwurfBild
         var jetzt = SpielDaten.Get(a.Entwurf.Farben, _farbTeil) as string;
         var tuer = _farbTeil == Gebaeudefarben.TuerSchluessel;
         var name0 = tuer
-            ? Gebaeudefarben.TuerVarianten.FirstOrDefault(v => v.Id == jetzt).Name
+            ? Gebaeudefarben.TuerName(jetzt)
             : jetzt is null ? null : Gebaeudefarben.Feste.FirstOrDefault(f => string.Equals(f.Wert, jetzt, StringComparison.OrdinalIgnoreCase)).Name ?? jetzt;
         _entwurfFarbe.AddChild(new Label { Text = Texte.FarbeJetzt(Gebaeudefarben.TeilName(_farbTeil), name0), AutowrapMode = TextServer.AutowrapMode.WordSmart });
         var felder = new HFlowContainer();
@@ -726,9 +726,10 @@ public partial class Ansicht : IEntwurfBild
         if (tuer)
         {
             _entwurfFarbe.AddChild(new Label { Text = Texte.FarbeTuerHinweis, AutowrapMode = TextServer.AutowrapMode.WordSmart, Modulate = new Color(1, 1, 1, 0.7f) });
-            return;
         }
-        var (h, s, v) = jetzt is not null && Gebaeudefarben.Gueltig(jetzt) ? Gebaeudefarben.Hsv(Lernplattform.Core.Spiel.Probe.Netz.Farbe(jetzt)) : (30f, 0.2f, 0.7f);
+        // Weisung P12-1037: auch die Tuer bekommt eine eigene Farbe (Regler stehen auf der jetzigen Farbe, bei der Tuer auch auf einer festen)
+        var jetztFarbe = tuer ? Gebaeudefarben.TuerWert(jetzt) : jetzt is not null && Gebaeudefarben.Gueltig(jetzt) ? Lernplattform.Core.Spiel.Probe.Netz.Farbe(jetzt) : null;
+        var (h, s, v) = jetztFarbe is { } jf ? Gebaeudefarben.Hsv(jf) : (30f, 0.2f, 0.7f);
         _entwurfFarbe.AddChild(new Label { Text = Texte.FarbeEigene, TooltipText = Texte.FarbeEigeneTipp, ThemeTypeVariation = "HeaderSmall", MouseFilter = Control.MouseFilterEnum.Pass });
         var vorschau = new ColorRect { CustomMinimumSize = new Vector2(44, 44) * sk };
         var wertText = new Label();
@@ -755,7 +756,10 @@ public partial class Ansicht : IEntwurfBild
         uebernehmen.Pressed += () => FarbeWaehlen(EigeneWert());
         zeile.AddChild(uebernehmen);
         _entwurfFarbe.AddChild(zeile);
-        _entwurfFarbe.AddChild(new Label { Text = Texte.FarbeFamilieHinweis, AutowrapMode = TextServer.AutowrapMode.WordSmart, Modulate = new Color(1, 1, 1, 0.7f) });
+        if (!tuer)
+        {
+            _entwurfFarbe.AddChild(new Label { Text = Texte.FarbeFamilieHinweis, AutowrapMode = TextServer.AutowrapMode.WordSmart, Modulate = new Color(1, 1, 1, 0.7f) });
+        }
         Zeigen();
     }
 

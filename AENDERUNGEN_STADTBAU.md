@@ -12,6 +12,7 @@ Im neuen Godot-Fenster des Werkzeugs lässt sich jetzt in 3D bauen, entwerfen un
 - „Gebäude entwerfen“ öffnet den Entwurf jetzt auch im Godot-Fenster: Teile setzen, Eingang festlegen und als Blueprint speichern; die Vorschau baut sich kurz nach jeder Änderung neu.
 - Innenräume lassen sich im Godot-Fenster in 3D öffnen (Doppelklick auf ein Haus oder „In 3D ansehen“) und einrichten: Möbel aus dem Katalog setzen, wählen, verschieben, drehen, kopieren und löschen. Innenräume sind wie im Spiel immer hell, Wände zur Kamera werden halb durchsichtig.
 - Im Godot-Fenster gibt es keine Spielfigur: die Kamera ist überall frei beweglich.
+- Die Tür eines Gebäudes aus dem Editor lässt sich jetzt frei färben: neben Braun (Vorgabe), Schwarz, Weiß und Cremefarben auch Blau, Grau oder eine eigene Farbe mit den Reglern, wie bei Fassade, Dach und Rahmen. Die Farbe erscheint so auch in der Stadt; Projekte und Blueprints mit den neuen Farben brauchen diese Werkzeug-Version.
 - Die bisherige 3D-Ansicht bleibt unverändert und ist weiter die Vorgabe. Das neue Fenster gibt es vorerst nur am PC.
 
 ## S 0.82.0

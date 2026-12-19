@@ -172,6 +172,12 @@ public sealed partial class StadtSzene
     /// </summary>
     public IReadOnlySet<int> PlattenTeile { get; private init; } = new HashSet<int>();
 
+    /// <summary>
+    /// Weisung P12-1037: eigene Tuer-Farben der Stadt (<see cref="Gebaeudefarben.EigeneTueren"/>). Teile am Haus in einer dieser
+    /// Farben (Rahmen der gezeichneten Tuer, Windfang) bekommen keine Jahreszeit; leer ohne eigene Tuer-Farbe (alles wie vorher).
+    /// </summary>
+    public IReadOnlySet<Vector3> EigeneTuerFarben { get; private init; } = new HashSet<Vector3>();
+
     /// <summary>A 1.56.1 (GP-74 T1): nur fuer die Gegenprobe der Tests: die Platten bekommen Schnee wie bis A 1.55.4 (AsyncLocal).</summary>
     public static bool PlattenSchneeFuerProbe { get => PlattenSchnee.Value; set => PlattenSchnee.Value = value; }
     private static readonly AsyncLocal<bool> PlattenSchnee = new();

@@ -62,7 +62,7 @@ public static partial class AussenBearbeitung
         }
         else
         {
-            Py.Setzen(e, teil, teil == Gebaeudefarben.TuerSchluessel ? wert : wert.ToUpperInvariant());
+            Py.Setzen(e, teil, teil == Gebaeudefarben.TuerSchluessel && !Gebaeudefarben.TuerEigene(wert) ? wert : wert.ToUpperInvariant());
         }
         Aufraeumen(sd, alle);
         return true;

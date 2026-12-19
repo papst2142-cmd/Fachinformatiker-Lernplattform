@@ -69,7 +69,7 @@ public static partial class StadtbauPruefung
         {
             // Welle E4: Formatnummer 2 genau dann, wenn eine Quest einen Arbeitsort hat (sonst laese ein aelteres Programm
             // den Arbeitsort still nicht oder lehnte eine Datei ohne Arbeitsort ab)
-            funde.Add(string.Create(CultureInfo.InvariantCulture, $"Feld „formatversion“ ist {Py.Int(d["formatversion"])}, passt aber nicht zum Inhalt (Texturwahl oder Licht 6, sonst geänderte Räume des Spiels 5, sonst Paket-Stadt 4, sonst Karte groesser als 64 oder mit Stadtteil-Namen 3, sonst mit Arbeitsort einer Quest 2, sonst 1)."));
+            funde.Add(string.Create(CultureInfo.InvariantCulture, $"Feld „formatversion“ ist {Py.Int(d["formatversion"])}, passt aber nicht zum Inhalt (neue Tür-Farbe 9, Nenner der Uhr 8, Senke 7, sonst Texturwahl oder Licht 6, sonst geänderte Räume des Spiels 5, sonst Paket-Stadt 4, sonst Karte groesser als 64 oder mit Stadtteil-Namen 3, sonst mit Arbeitsort einer Quest 2, sonst 1)."));
         }
         if (d["stadt"] is not PyObjekt stadt)
         {
