@@ -11,6 +11,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Globalization;
 using Godot;
 
 namespace Lernplattform.GodotSpiel.Figuren;
@@ -861,6 +862,8 @@ public static class FigurBund
             am.ResourceName = q.ResourceName;
             x.Mesh = am;
         }
+        // Rock 14: erst nach allen Schritten des Bunds (das Fuellen danach schob die Bluse am unteren Bundrand wieder nach aussen)
+        if (TailleBluseInnen && outfit.Any(x => x.Name.ToString().Contains("Bluse_Rock", StringComparison.Ordinal))) { BluseInnenNachher(outfit); }
         return (n, guertel.Count, max);
     }
 
@@ -875,6 +878,15 @@ public static class FigurBund
 
     public static readonly float TailleOben = Wert("B2TAILLEOBEN", 0.03f), TailleUnten = Wert("B2TAILLEUNTEN", 0.015f);
 
+    /// <summary>Rock 14: wie TailleOben/TailleUnten fuer Bluse und Rock (Nico 19.12.2026 12:42 MEZ: Rock ohne Kesselschnitt wie das Kleid).</summary>
+    public static readonly float TailleObenRock = Wert("B2TAILLEOBENROCK", 0.015f), TailleUntenRock = Wert("B2TAILLEUNTENROCK", 0.05f);
+
+    /// <summary>Rock 15: hinten (Po) fuer Bluse und Rock: Linie ab 1,5 cm ueber dem Bund bis 12 cm unter den Bund (weiteste Stelle
+    /// des Pos); ab <see cref="TailleHintenAb"/> (-cos des Winkels, 1 = Mitte hinten) weich von den Rock-14-Werten auf diese.</summary>
+    public static readonly float TailleObenHinten = Wert("B2TAILLEOBENHINTEN", 0.015f), TailleUntenHinten = Wert("B2TAILLEUNTENHINTEN", 0.12f);
+
+    public static readonly float TailleHintenAb = Wert("B2TAILLEHINTENAB", 0.3f);
+
     public static float TailleMax, TailleRadlerMax;
 
     /// <summary>Ab welchem |sin| des Winkels (0 vorn/hinten, 1 Seite) abgeflacht wird; bis zum doppelten Rest weich auf voll.</summary>
@@ -882,6 +894,16 @@ public static class FigurBund
 
     public static float Taillieren(IList<MeshInstance3D> outfit)
     {
+        // Rock 14: Bluse und Rock (Bund deutlich weiter als die Bluse darueber) mit flacherem Uebergang (Kesselschnitt weg wie beim Kleid)
+        var bluseRock = outfit.Any(x => x.Name.ToString().Contains("Bluse_Rock", StringComparison.Ordinal));
+        // Rock 15 (Nico 19.12.2026 17:06 MEZ "hinten hast du vergessen, den Kesselschnitt auch rauszunehmen, er geht da hinten gerade
+        // nach oben am Po"): hinten endet die Linie erst 12 cm unter dem Bund (unter der weitesten Stelle des Pos), so laeuft der Rock wie das Kleid schraeg;
+        // zu den Seiten hin weich auf die Werte von Rock 14
+        float THinten(int b) => bluseRock ? Mathf.Clamp((-MathF.Cos(((b + 0.5f) / Abschnitte * Mathf.Tau) - MathF.PI) - TailleHintenAb) / (1f - TailleHintenAb), 0f, 1f) : 0f;
+        var tObenB = Enumerable.Range(0, Abschnitte).Select(b => bluseRock ? Mathf.Lerp(TailleObenRock, TailleObenHinten, THinten(b)) : TailleOben).ToArray();
+        var tUntenB = Enumerable.Range(0, Abschnitte).Select(b => bluseRock ? Mathf.Lerp(TailleUntenRock, TailleUntenHinten, THinten(b)) : TailleUnten).ToArray();
+        var tOben = tObenB.Max();
+        var tUnten = tUntenB.Max();
         var guertel = new List<Vector3>();
         foreach (var x in outfit.Where(x => FigurRock.IstRock(x.Name.ToString()) && x.Mesh is not null))
         {
@@ -901,7 +923,7 @@ public static class FigurBund
         foreach (var v in guertel) { var b = Ab(v); y0[b] = MathF.Min(y0[b], v.Y); y1[b] = MathF.Max(y1[b], v.Y); }
         LueckenFuellen(y0, float.MaxValue);
         LueckenFuellen(y1, float.MinValue);
-        // Stuetzpunkte: Oberteil oben (Band +-5 mm um y1 + TailleOben), Rock unten (Band um y0 - TailleUnten), je groesster Abstand
+        // Stuetzpunkte: Oberteil oben (Band +-5 mm um y1 + tOben), Rock unten (Band um y0 - tUnten), je groesster Abstand
         var rA0 = Enumerable.Repeat(float.MinValue, N).ToArray();
         var rB0 = Enumerable.Repeat(float.MinValue, N).ToArray();
         var radler = new List<Vector3>();
@@ -929,8 +951,8 @@ public static class FigurBund
                 foreach (var v in punkte)
                 {
                     var b = Ab(v);
-                    if (ob && MathF.Abs(v.Y - (y1[b] + TailleOben)) < 0.005f) { rA0[b] = MathF.Max(rA0[b], R(v)); }
-                    if (rock && MathF.Abs(v.Y - (y0[b] - TailleUnten)) < 0.005f) { rB0[b] = MathF.Max(rB0[b], R(v)); }
+                    if (ob && MathF.Abs(v.Y - (y1[b] + tObenB[b])) < 0.005f) { rA0[b] = MathF.Max(rA0[b], R(v)); }
+                    if (rock && MathF.Abs(v.Y - (y0[b] - tUntenB[b])) < 0.005f) { rB0[b] = MathF.Max(rB0[b], R(v)); }
                 }
             }
         }
@@ -954,7 +976,7 @@ public static class FigurBund
                     var r = R(v[j]);
                     if (r <= soll || r < 1e-4f) { continue; }
                     // unten am Ende der Linie weich auslaufen (sonst Stufe im Radler)
-                    var auslauf = Mathf.Clamp((v[j].Y - (y0[b] - TailleUnten)) / 0.02f, 0f, 1f);
+                    var auslauf = Mathf.Clamp((v[j].Y - (y0[b] - tUntenB[b])) / 0.02f, 0f, 1f);
                     var rn = Mathf.Lerp(r, soll, Seite(b) * auslauf);
                     radlerMax = MathF.Max(radlerMax, r - rn);
                     v[j] = new Vector3(cx + ((v[j].X - cx) / r * rn), v[j].Y, cz + ((v[j].Z - cz) / r * rn));
@@ -971,9 +993,9 @@ public static class FigurBund
         }
         TailleRadlerMax = radlerMax;
         // Radler: groesster Abstand je Abschnitt und Hoehen-Stufe (1 cm)
-        var hMin = y0.Min() - TailleUnten - 0.02f;
+        var hMin = y0.Min() - tUnten - 0.02f;
         const float Stufe = 0.01f;
-        var stufen = (int)MathF.Ceiling((y1.Max() + TailleOben + 0.02f - hMin) / Stufe) + 1;
+        var stufen = (int)MathF.Ceiling((y1.Max() + tOben + 0.02f - hMin) / Stufe) + 1;
         var rad = new float[N, stufen];
         for (var b = 0; b < N; b++) { for (var k = 0; k < stufen; k++) { rad[b, k] = float.MinValue; } }
         foreach (var v in radler)
@@ -991,8 +1013,8 @@ public static class FigurBund
         float Linie(int b, float y)
         {
             if (rA[b] == float.MinValue || rB[b] == float.MinValue || Seite(b) <= 0f) { return float.MaxValue; }
-            var ya = y1[b] + TailleOben;
-            var yb = y0[b] - TailleUnten;
+            var ya = y1[b] + tObenB[b];
+            var yb = y0[b] - tUntenB[b];
             if (y < yb || y > ya) { return float.MaxValue; }
             return Mathf.Lerp(rB[b], rA[b], (y - yb) / (ya - yb));
         }
@@ -1037,5 +1059,284 @@ public static class FigurBund
             x.Mesh = am;
         }
         return max;
+    }
+
+    /// <summary>Rock 14 (Rock ohne Kesselschnitt): nach dem Taillieren bleibt jede Ecke des Oberteils im Bund und darunter um den
+    /// Abstand innerhalb der innersten Rock-Ecke derselben Richtung und Hoehe (Nachbarn je 1 Abschnitt und 5 mm); sonst kam die Bluse in
+    /// einzelnen Punkten durch den Rock (weisse Punkte vorn am Bund).</summary>
+    public static readonly bool TailleBluseInnen = System.Environment.GetEnvironmentVariable("B2TAILLEBLUSE") != "aus";
+
+    private static void BluseInnenNachher(IList<MeshInstance3D> outfit)
+    {
+        var guertel = new List<Vector3>();
+        foreach (var x in outfit.Where(x => FigurRock.IstRock(x.Name.ToString()) && x.Mesh is not null))
+        {
+            for (var i = 0; i < x.Mesh.GetSurfaceCount(); i++)
+            {
+                if (IstGuertel(x.Mesh.SurfaceGetMaterial(i)?.ResourceName ?? "")) { guertel.AddRange(x.Mesh.SurfaceGetArrays(i)[(int)Mesh.ArrayType.Vertex].AsVector3Array()); }
+            }
+        }
+        if (guertel.Count == 0) { return; }
+        var cx = guertel.Average(v => v.X);
+        var cz = guertel.Average(v => v.Z);
+        const int N = Abschnitte;
+        int Ab(Vector3 v) => ((((int)MathF.Floor((MathF.Atan2(v.X - cx, v.Z - cz) + MathF.PI) / Mathf.Tau * N)) % N) + N) % N;
+        float R(Vector3 v) => new Vector2(v.X - cx, v.Z - cz).Length();
+        var y0 = Enumerable.Repeat(float.MaxValue, N).ToArray();
+        var y1 = Enumerable.Repeat(float.MinValue, N).ToArray();
+        foreach (var v in guertel) { var b = Ab(v); y0[b] = MathF.Min(y0[b], v.Y); y1[b] = MathF.Max(y1[b], v.Y); }
+        LueckenFuellen(y0, float.MaxValue);
+        LueckenFuellen(y1, float.MinValue);
+        // Rock 15: die Ecken der Ober- und Unterkante des Bunds liegen versetzt; manche Abschnitte haben nur Ecken der Unterkante und
+        // bekamen dadurch die Unterkante als "Oberkante" (die Bluse darueber blieb aussen: weisser Punkt links an der Seite). Jetzt die
+        // hoechste Oberkante der Nachbarn (je 2 Abschnitte)
+        var y1n = Enumerable.Range(0, N).Select(b => Enumerable.Range(-2, 5).Max(o => y1[(b + o + N) % N])).ToArray();
+        BluseInnen(outfit, Ab, R, y1n, cx, cz, y0.Min() - MathF.Max(TailleUntenRock, TailleUntenHinten) - 0.03f);
+    }
+
+    public static readonly float BluseUeber = Wert("B2TAILLEBLUSEUEBER", 0.01f);
+
+    /// <summary>Rock 15: Abstand der Bluse innen zur innersten Rock-Ecke (in Bewegung folgt die Bluse anderen Gewichten als der Bund; mit
+    /// 3 mm kam sie vorn links noch in einzelnen Bildpunkten durch).</summary>
+    public static readonly float BluseAbstand = Wert("B2TAILLEBLUSEAB", 0.003f);
+
+    private static void BluseInnen(IList<MeshInstance3D> outfit, Func<Vector3, int> ab, Func<Vector3, float> rad, float[] y1, float cx, float cz, float hMin)
+    {
+        const int N = Abschnitte;
+        const float Stufe = 0.005f;
+        var hMax = y1.Max() + 0.01f;
+        var stufen = (int)MathF.Ceiling((hMax - hMin) / Stufe) + 1;
+        var rock = new float[N, stufen];
+        for (var b = 0; b < N; b++) { for (var k = 0; k < stufen; k++) { rock[b, k] = float.MaxValue; } }
+        foreach (var x in outfit.Where(x => x.Mesh is not null && FigurRock.IstRock(x.Name.ToString())))
+        {
+            for (var i = 0; i < x.Mesh.GetSurfaceCount(); i++)
+            {
+                foreach (var v in x.Mesh.SurfaceGetArrays(i)[(int)Mesh.ArrayType.Vertex].AsVector3Array())
+                {
+                    var k = (int)MathF.Floor((v.Y - hMin) / Stufe);
+                    if (k >= 0 && k < stufen) { var b = ab(v); rock[b, k] = MathF.Min(rock[b, k], rad(v)); }
+                }
+            }
+        }
+        float Innen(int b, int k)
+        {
+            var m = float.MaxValue;
+            for (var o = -1; o <= 1; o++) { for (var q = k - 1; q <= k + 1; q++) { if (q >= 0 && q < stufen) { m = MathF.Min(m, rock[(b + o + N) % N, q]); } } }
+            return m;
+        }
+        // auch der Beleg (Innenkante der Bluse vorn, weiss): er gilt nicht als Oberteil, blieb aussen und kam vorn am Bund durch
+        foreach (var x in outfit.Where(x => x.Mesh is ArrayMesh && (IstOberteil(x.Name.ToString()) || x.Name.ToString().Contains("Beleg", StringComparison.Ordinal))))
+        {
+            var q = (ArrayMesh)x.Mesh;
+            var am = new ArrayMesh();
+            for (var i = 0; i < q.GetSurfaceCount(); i++)
+            {
+                var arr = q.SurfaceGetArrays(i);
+                var v = arr[(int)Mesh.ArrayType.Vertex].AsVector3Array();
+                for (var j = 0; j < v.Length; j++)
+                {
+                    var b = ab(v[j]);
+                    // bis 1 cm ueber dem Bund wie an der Oberkante des Bunds (die Dreiecke vom Rand der Bluse gehen sonst aussen am Bund vorbei)
+                    if (v[j].Y > y1[b] + BluseUeber) { continue; }
+                    var k = (int)MathF.Floor((MathF.Min(v[j].Y, y1[b]) - hMin) / Stufe);
+                    if (k < 0 || k >= stufen) { continue; }
+                    var soll = Innen(b, k);
+                    if (soll == float.MaxValue) { continue; }
+                    soll -= BluseAbstand;
+                    var r = rad(v[j]);
+                    if (r <= soll || r < 1e-4f) { continue; }
+                    v[j] = new Vector3(cx + ((v[j].X - cx) / r * soll), v[j].Y, cz + ((v[j].Z - cz) / r * soll));
+                }
+                arr[(int)Mesh.ArrayType.Vertex] = v;
+                var st = ((int[])arr[(int)Mesh.ArrayType.Bones]).Length / v.Length;
+                am.AddSurfaceFromArrays(Mesh.PrimitiveType.Triangles, arr, null, null, FigurNetz.Format(q, i, st));
+                am.SurfaceSetMaterial(i, q.SurfaceGetMaterial(i));
+                am.SurfaceSetName(i, q.SurfaceGetName(i));
+            }
+            am.ResourceName = q.ResourceName;
+            x.Mesh = am;
+        }
+    }
+
+    // ---------------------------------------------------------------------------------------------------------------------------
+    // Rock 15 (Nico 19.12.2026 19:34 MEZ "bitte mach es exakt wie beim Kleid", 19:49 MEZ Probe "Ja genau so"): Bluse und Rock bekommen
+    // von 0,80 m bis zur Oberkante des Bunds genau den Umriss des fertigen Kleids (gleicher Koerper, gleiche Lage). Der Bau misst den
+    // Umriss beim Kleid (Kleid-Rock und Kleid-Oberteil, Radler) und legt ihn in zwischen/ ab; bei Bluse und Rock wandern Rock und Bund
+    // genau auf ihn (unter 0,85 m weich auslaufend), Futter und Radler nur nach innen, Bluse, Knopfleiste und Beleg im Bund innen an den
+    // neuen Rock. B2WIEKLEID=aus fuer Vergleiche.
+
+    public static readonly bool WieKleidAn = System.Environment.GetEnvironmentVariable("B2WIEKLEID") != "aus";
+
+    private const int UmN = 72, UmZeilen = 200;
+    private const float UmY0 = 0.55f, UmH = 0.005f, UmVon = 0.80f, UmVoll = 0.85f, UmAbstand = 0.003f;
+
+    /// <summary>Umriss eines Kleidungsstuecks: Mitte, je Abschnitt (5 Grad) und Hoehe (5 mm) groesster Abstand von Stoff und Radler.</summary>
+    public sealed class Umriss
+    {
+        public float Cx, Cz;
+        public float[] Stoff = new float[UmN * UmZeilen], Radler = new float[UmN * UmZeilen];
+
+        public string Text()
+        {
+            var sb = new System.Text.StringBuilder();
+            sb.Append(string.Create(CultureInfo.InvariantCulture, $"umriss 1 {Cx:R} {Cz:R}\n"));
+            sb.AppendLine(string.Join(" ", Stoff.Select(v => v.ToString("R", CultureInfo.InvariantCulture))));
+            sb.AppendLine(string.Join(" ", Radler.Select(v => v.ToString("R", CultureInfo.InvariantCulture))));
+            return sb.ToString();
+        }
+
+        public static Umriss Lesen(string text)
+        {
+            var z = text.Split('\n', StringSplitOptions.RemoveEmptyEntries);
+            var k = z[0].Split(' ');
+            if (k[0] != "umriss" || k[1] != "1") { throw new InvalidOperationException("Umriss des Kleids: unbekanntes Format"); }
+            var u = new Umriss { Cx = float.Parse(k[2], CultureInfo.InvariantCulture), Cz = float.Parse(k[3], CultureInfo.InvariantCulture) };
+            u.Stoff = z[1].Split(' ').Select(x => float.Parse(x, CultureInfo.InvariantCulture)).ToArray();
+            u.Radler = z[2].Split(' ').Select(x => float.Parse(x, CultureInfo.InvariantCulture)).ToArray();
+            if (u.Stoff.Length != UmN * UmZeilen || u.Radler.Length != UmN * UmZeilen) { throw new InvalidOperationException("Umriss des Kleids: falsche Groesse"); }
+            return u;
+        }
+
+        public int Ab(Vector3 v) => ((((int)MathF.Floor((MathF.Atan2(v.X - Cx, v.Z - Cz) + MathF.PI) / Mathf.Tau * UmN)) % UmN) + UmN) % UmN;
+
+        public float R(Vector3 v) => new Vector2(v.X - Cx, v.Z - Cz).Length();
+
+        public static int Zeile(float y) => Math.Clamp((int)MathF.Floor((y - UmY0) / UmH), 0, UmZeilen - 1);
+
+        /// <summary>Kleinster Wert der Abschnitte a-1..a+1 in der Zeile (sonst Zacken); -1 = kein Stoff.</summary>
+        public static float Nimm(float[] t, int a, int k) =>
+            MathF.Min(MathF.Min(t[(a * UmZeilen) + k], t[(((a + 1) % UmN) * UmZeilen) + k]), t[(((a + UmN - 1) % UmN) * UmZeilen) + k]);
+
+        public void Eintragen(float[] t, IEnumerable<MeshInstance3D> netze)
+        {
+            foreach (var x in netze)
+            {
+                for (var i = 0; i < x.Mesh.GetSurfaceCount(); i++)
+                {
+                    var sa = x.Mesh.SurfaceGetArrays(i);
+                    var sv = sa[(int)Mesh.ArrayType.Vertex].AsVector3Array();
+                    var si = sa[(int)Mesh.ArrayType.Index].VariantType == Variant.Type.Nil ? Enumerable.Range(0, sv.Length).ToArray() : (int[])sa[(int)Mesh.ArrayType.Index];
+                    for (var d = 0; d + 2 < si.Length; d += 3)
+                    {
+                        var (pa, pb, pc) = (sv[si[d]], sv[si[d + 1]], sv[si[d + 2]]);
+                        foreach (var (u, w) in Proben)
+                        {
+                            var q = pa + ((pb - pa) * u) + ((pc - pa) * w);
+                            var k = (int)MathF.Floor((q.Y - UmY0) / UmH);
+                            if (k < 0 || k >= UmZeilen) { continue; }
+                            var j = (Ab(q) * UmZeilen) + k;
+                            t[j] = MathF.Max(t[j], R(q));
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    private static readonly (float, float)[] Proben = [(0f, 0f), (1f, 0f), (0f, 1f), (1f / 3f, 1f / 3f), (0.5f, 0f), (0f, 0.5f), (0.5f, 0.5f), (0.25f, 0.25f), (0.5f, 0.25f), (0.25f, 0.5f)];
+
+    /// <summary>Umriss des fertigen Kleids messen (nach <see cref="Fuellen"/>).</summary>
+    public static Umriss KleidUmriss(IList<MeshInstance3D> outfit)
+    {
+        var guertel = GuertelEcken(outfit);
+        var u = new Umriss { Cx = guertel.Average(v => v.X), Cz = guertel.Average(v => v.Z) };
+        Array.Fill(u.Stoff, -1f);
+        Array.Fill(u.Radler, -1f);
+        u.Eintragen(u.Stoff, outfit.Where(x => x.Mesh is not null && (FigurRock.IstRock(x.Name.ToString()) || x.Name.ToString().Contains("Kleid_Oberteil", StringComparison.Ordinal))));
+        u.Eintragen(u.Radler, outfit.Where(x => x.Mesh is not null && IstRadler(x.Name.ToString())));
+        return u;
+    }
+
+    private static List<Vector3> GuertelEcken(IList<MeshInstance3D> outfit)
+    {
+        var guertel = new List<Vector3>();
+        foreach (var x in outfit.Where(x => FigurRock.IstRock(x.Name.ToString()) && x.Mesh is not null))
+        {
+            for (var i = 0; i < x.Mesh.GetSurfaceCount(); i++)
+            {
+                if (IstGuertel(x.Mesh.SurfaceGetMaterial(i)?.ResourceName ?? "")) { guertel.AddRange(x.Mesh.SurfaceGetArrays(i)[(int)Mesh.ArrayType.Vertex].AsVector3Array()); }
+            }
+        }
+        if (guertel.Count == 0) { throw new InvalidOperationException("Umriss: kein Bund gefunden"); }
+        return guertel;
+    }
+
+    /// <summary>Bluse und Rock auf den Umriss des Kleids legen. Rueckgabe: groesste Bewegung (m) von Rock/Bund, Radler, Bluse.</summary>
+    public static (float Rock, float Radler, float Bluse) WieKleid(IList<MeshInstance3D> outfit, Umriss u)
+    {
+        var ytop = GuertelEcken(outfit).Max(v => v.Y);
+        float mRock = 0f, mRadler = 0f, mBluse = 0f;
+        void Netz(MeshInstance3D x, Func<Vector3, float> ziel, ref float max)
+        {
+            var q = (ArrayMesh)x.Mesh;
+            var am = new ArrayMesh();
+            for (var i = 0; i < q.GetSurfaceCount(); i++)
+            {
+                var arr = q.SurfaceGetArrays(i);
+                var v = arr[(int)Mesh.ArrayType.Vertex].AsVector3Array();
+                for (var j = 0; j < v.Length; j++)
+                {
+                    var r = u.R(v[j]);
+                    var rn = ziel(v[j]);
+                    if (rn <= 0f || r < 1e-4f || MathF.Abs(rn - r) < 1e-7f) { continue; }
+                    max = MathF.Max(max, MathF.Abs(rn - r));
+                    v[j] = new Vector3(u.Cx + ((v[j].X - u.Cx) / r * rn), v[j].Y, u.Cz + ((v[j].Z - u.Cz) / r * rn));
+                }
+                arr[(int)Mesh.ArrayType.Vertex] = v;
+                var st = ((int[])arr[(int)Mesh.ArrayType.Bones]).Length / v.Length;
+                am.AddSurfaceFromArrays(Mesh.PrimitiveType.Triangles, arr, null, null, FigurNetz.Format(q, i, st));
+                am.SurfaceSetMaterial(i, q.SurfaceGetMaterial(i));
+                am.SurfaceSetName(i, q.SurfaceGetName(i));
+            }
+            am.ResourceName = q.ResourceName;
+            x.Mesh = am;
+        }
+        bool Bereich(Vector3 p) => p.Y > UmVon && p.Y < ytop + 0.01f;
+        // 1 Radler: nie weiter aussen als der Radler des Kleids
+        foreach (var x in outfit.Where(x => x.Mesh is ArrayMesh && IstRadler(x.Name.ToString())))
+        {
+            Netz(x, p => { if (!Bereich(p)) { return -1f; } var s = Umriss.Nimm(u.Radler, u.Ab(p), Umriss.Zeile(p.Y)); return s > 0f && u.R(p) > s ? s : -1f; }, ref mRadler);
+        }
+        // 2 Rock und Bund genau auf den Umriss (unter 0,85 m weich), Futter nur nach innen; nie naeher als der Abstand am Radler des Kleids
+        foreach (var x in outfit.Where(x => x.Mesh is ArrayMesh && (FigurRock.IstRock(x.Name.ToString()) || IstFutter(x.Name.ToString()))))
+        {
+            var futter = IstFutter(x.Name.ToString());
+            Netz(x, p =>
+            {
+                if (!Bereich(p)) { return -1f; }
+                var a = u.Ab(p);
+                var k = Umriss.Zeile(p.Y);
+                var s = Umriss.Nimm(u.Stoff, a, k);
+                if (s <= 0f) { return -1f; }
+                s -= futter ? 0.002f : 0f;
+                var rr = Umriss.Nimm(u.Radler, a, k);
+                if (rr > 0f) { s = MathF.Max(s, rr + UmAbstand); }
+                var r = u.R(p);
+                if (futter) { return r > s ? s : -1f; }
+                var w = Mathf.Clamp((p.Y - UmVon) / (UmVoll - UmVon), 0f, 1f);
+                return r + ((s - r) * w);
+            }, ref mRock);
+        }
+        // 3 Bluse, Knopfleiste, Beleg im Bund und bis 1 cm darueber: innen am neuen Rock (kleinster Rock der Nachbarn, 5 mm)
+        var rock = new float[UmN * UmZeilen];
+        Array.Fill(rock, -1f);
+        u.Eintragen(rock, outfit.Where(x => x.Mesh is not null && FigurRock.IstRock(x.Name.ToString())));
+        foreach (var x in outfit.Where(x => x.Mesh is ArrayMesh && (IstOberteil(x.Name.ToString()) || x.Name.ToString().Contains("Beleg", StringComparison.Ordinal))))
+        {
+            Netz(x, p =>
+            {
+                if (p.Y >= ytop + 0.01f) { return -1f; }
+                var pk = new Vector3(p.X, MathF.Min(p.Y, ytop - 0.001f), p.Z);
+                var a = u.Ab(pk);
+                var k = Math.Clamp((int)MathF.Floor((pk.Y - UmY0) / UmH), 1, UmZeilen - 2);
+                var inn = float.MaxValue;
+                for (var da = -1; da <= 1; da++) { for (var dk = -1; dk <= 1; dk++) { var v = rock[(((a + da + UmN) % UmN) * UmZeilen) + k + dk]; if (v > 0f) { inn = MathF.Min(inn, v); } } }
+                if (inn == float.MaxValue) { return -1f; }
+                var s = inn - UmAbstand;
+                return u.R(p) > s ? s : -1f;
+            }, ref mBluse);
+        }
+        return (mRock, mRadler, mBluse);
     }
 }

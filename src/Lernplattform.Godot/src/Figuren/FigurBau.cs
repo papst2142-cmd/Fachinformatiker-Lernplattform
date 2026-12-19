@@ -61,6 +61,23 @@ public sealed class FigurBau
 
     private string Zwischen(string k, string kl) => _ziel + $"zwischen/haut_{k}_{kl}.res";
 
+    /// <summary>Rock 15: Umriss des fertigen Kleids je Koerper (FigurBund.KleidUmriss), fuer den Teilbau von Bluse und Rock.</summary>
+    private string UmrissDatei(string k) => _ziel + $"zwischen/umriss_{k}_kleid.txt";
+
+    private readonly Dictionary<string, FigurBund.Umriss> _kleidUmriss = [];
+
+    /// <summary>Rock 15: Reihenfolge der Kleidung beim Bau, das Kleid vor Bluse und Rock (sonst gleich).</summary>
+    private static IEnumerable<string> KleidVorBluseRock(string[] kl)
+    {
+        var i = Array.IndexOf(kl, "bluse_rock");
+        var j = Array.IndexOf(kl, "kleid");
+        if (i < 0 || j < 0 || j < i) { return kl; }
+        var l = kl.ToList();
+        l.RemoveAt(j);
+        l.Insert(i, "kleid");
+        return l;
+    }
+
     private string UbcDir => _q + "ubc/Universal Base Characters[Standard]/";
     private string OutfitDir => _q + "mco/Modular Character Outfits - Fantasy[Standard]/Exports/glTF (Godot-Unreal)/Outfits/";
     private string HaarDir => UbcDir + "Hairstyles/Rigged to Head Bone/glTF (Godot -Unreal)/";
@@ -158,7 +175,11 @@ public sealed class FigurBau
             }
             s.Free();
         }
-        foreach (var kleidung in FigurTabelle.KleidungenVon(k))
+        // Rock 15: das Kleid vor Bluse und Rock bauen (Bluse und Rock bekommen den Umriss des fertigen Kleids); die Haut-Teile kommen
+        // unten wieder in die gewohnte Reihenfolge
+        var kanon = FigurTabelle.KleidungenVon(k);
+        var basis = teile.Count;
+        foreach (var kleidung in KleidVorBluseRock(kanon))
         {
             if (!BautKleidung(k, kleidung))
             {
@@ -347,6 +368,22 @@ public sealed class FigurBau
                 var (be, bg, bm) = FigurBund.Fuellen(sk, outfit);
                 Melde(string.Create(CultureInfo.InvariantCulture, $"  bund {k} {kleidung}: oberteil-ecken {be}, guertel-ecken {bg}, hoechstens {bm * 1000:0.0} mm, glatt {FigurBund.GlattMax * 1000:0.0} mm, taille {FigurBund.TailleMax * 1000:0.0} mm radler {FigurBund.TailleRadlerMax * 1000:0.0} mm, bund gerade {FigurBund.GeradeMax * 1000:0.0} mm, enger {FigurBund.EngerMax * 1000:0.0} mm, schnitt +{FigurBund.SchnittDreiecke} dreiecke"));
                 NahtMelden(naht, outfit, k, kleidung, "bund");
+                // Rock 15 (Nico 19.12.2026 "exakt wie beim Kleid"): Umriss des Kleids merken, Bluse und Rock darauf legen (FigurBund.WieKleid)
+                if (FigurBund.WieKleidAn && kleidung == "kleid")
+                {
+                    _kleidUmriss[k] = FigurBund.KleidUmriss(outfit);
+                    System.IO.File.WriteAllText(UmrissDatei(k), _kleidUmriss[k].Text());
+                }
+                if (FigurBund.WieKleidAn && kleidung == "bluse_rock")
+                {
+                    var quelle = _kleidUmriss.ContainsKey(k) ? "dieser bau" : "zwischen";
+                    var um = _kleidUmriss.TryGetValue(k, out var u0) ? u0 : System.IO.File.Exists(UmrissDatei(k))
+                        ? FigurBund.Umriss.Lesen(System.IO.File.ReadAllText(UmrissDatei(k)))
+                        : throw new InvalidOperationException($"Teilbau: {UmrissDatei(k)} fehlt (erst das Kleid bauen: --nur kleidung:{k}:kleid)");
+                    var (wr, wa, wb) = FigurBund.WieKleid(outfit, um);
+                    Melde(string.Create(CultureInfo.InvariantCulture, $"  wie-kleid {k} {kleidung}: umriss {quelle}, rock {wr * 1000:0.0} mm, radler {wa * 1000:0.0} mm, bluse {wb * 1000:0.0} mm"));
+                    NahtMelden(naht, outfit, k, kleidung, "wie-kleid");
+                }
             }
             {
                 // Pruefung Gesaess (FigurGesaess.Pruefen, Zeile "gesaess" liest FigurHueftePruefung); Gegenprobe: Gewichte der Quelle (je Koerper
@@ -373,6 +410,9 @@ public sealed class FigurBau
             Schreiben(ubcDatei, k, kt, $"kleidung_{k}_{kleidung}.glb", lochZu: true, feder: sk);
             s.Free();
         }
+        var haeute = teile.Skip(basis).OrderBy(t => Array.IndexOf(kanon, t.Name["Haut_".Length..])).ToList();
+        teile.RemoveRange(basis, teile.Count - basis);
+        teile.AddRange(haeute);
         Schreiben(ubcDatei, k, teile, $"koerper_{k}.glb");
         foreach (var (frisur, datei) in FigurTabelle.Frisuren(k).Where(f => BautFrisur(k, f.Item1))) { Frisur(k, w, ubcDatei, frisur, datei); }
         if (_nur is null) { Fusshoehe(k, ubcDatei); }
