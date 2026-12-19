@@ -344,8 +344,9 @@ public static class FigurFeder
     /// der Oberschenkel zwischen den Beinen (Lage zum Becken wie im Stehen) und der Stoff hinge zwischen den Knien.
     /// </summary>
     /// <summary>Glaettung der Vorgabe je Bild (0 = keine): Anteil der letzten Kipp-Lage, der bleibt (Rock 2: 0,5; der Uebergang Sitzen ->
-    /// Stehen dauert im Spiel nur wenige Bilder, ohne Glaettung schlug der Stoff in einem Bild um).</summary>
-    public static float Glatt = Wert("B2FEDERGLATT", 0.5f);
+    /// Stehen dauert im Spiel nur wenige Bilder, ohne Glaettung schlug der Stoff in einem Bild um). Rock 13: 0,2 - bei 0,5 lief die
+    /// Vorgabe beim Gang in die Hocke dem Knie nach und der Stoff riss am Knie auf.</summary>
+    public static float Glatt = Wert("B2FEDERGLATT", 0.2f);
 
     private static readonly System.Runtime.CompilerServices.ConditionalWeakTable<Skeleton3D, Quaternion[]> Letzte = new();
 
