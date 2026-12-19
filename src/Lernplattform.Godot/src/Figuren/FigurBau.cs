@@ -257,7 +257,7 @@ public sealed class FigurBau
             // A 1.66.0 Teil 15 (Nico-Fund Aermel steht ab): abstehende Aermel der Quelle zuerst an den Arm ziehen (FigurAermelWeitePruefung.Enger)
             FigurAermelWeitePruefung.Enger(sk, outfit, koerper, kleidung, Melde);
             // A 1.66.0 Teil 16 (Nico 21:36 MEZ, Entwurf B): Hose des Hosenanzugs ab Mitte Oberschenkel fest enger (FigurHoseEnger)
-            FigurHoseEnger.Enger(sk, outfit, koerper, kleidung, Melde);
+            var hoseQuelle = FigurHoseEnger.Enger(sk, outfit, koerper, kleidung, FigurStrumpf.Traegt(k, kleidung) && !StrumpfAus, Melde);
             // A 1.65.0 (P12-939 Punkt 3, Nico-Fund Huefte): Gesaess des Koerpers weich vom Becken zum Oberschenkel, Hosen an der Huefte
             // mit den Gewichten des Koerpers (Baustein 1a des Kleidungs-Anpassers, FigurGesaess)
             var gesaessQuelle = new Dictionary<MeshInstance3D, Mesh> { [koerper] = koerper.Mesh };
@@ -339,7 +339,19 @@ public sealed class FigurBau
             // A 1.65.0 Kleidungs-Anpasser Baustein 1b: Mindestabstand a (3/5/8 mm, Nico P12-939); B2VMINDEST=aus nur fuer Vergleichsbilder
             if (FigurMindestabstand.Variante is { } mv)
             {
-                FigurMindestabstand.Anwenden(outfit, koerper, mv, k + " " + kleidung, Melde, se > 0 ? FigurSchritt.Kern(sk, koerper) : null);
+                // A 1.68.0 Teil 28 (Nico 11:43 MEZ, Wade ausgebeult): unter der engeren Hose ab Mitte Oberschenkel an der geschnittenen Haut messen
+                // (FigurMindestabstand, Teil -2); B2HOSEMINDESTALT=an = Stand vorher (ganze Haut, Hose wieder nach aussen geschoben)
+                (Mesh, float)? hoseHaut = null;
+                if (hoseQuelle.Count > 0 && FigurHoseEnger.MindestNeu)
+                {
+                    var so = outfit.Concat(hoseQuelle.Select(x => new MeshInstance3D { Name = x.Key.Name, Mesh = x.Value, Skin = x.Key.Skin })).ToList();
+                    var (hs, _) = FigurHautKw.Schneiden(sk, koerper, new FigurHautKw.Stoff(sk, so), false, FigurStrumpf.Traegt(k, kleidung) && !StrumpfAus);
+                    foreach (var o in so.Where(o => !outfit.Contains(o))) { o.Free(); }
+                    var bis = FigurHoseEnger.MitteOberschenkel(sk);
+                    hoseHaut = (hs, bis);
+                    Melde(string.Create(CultureInfo.InvariantCulture, $"  hose mindestabstand hosenanzug: unter {bis:0.000} m an der geschnittenen haut, dreiecke {FigurNetz.Dreiecke(hs)}"));
+                }
+                FigurMindestabstand.Anwenden(outfit, koerper, mv, k + " " + kleidung, Melde, se > 0 ? FigurSchritt.Kern(sk, koerper) : null, hoseHaut);
                 NahtMelden(naht, outfit, k, kleidung, "mindestabstand");
             }
             if (hosen.Count > 0)
@@ -358,7 +370,12 @@ public sealed class FigurBau
             if (FigurTabelle.IstKw(kleidung))
             {
                 // A 1.63.0: Haut-Regel der Kleidungswelle (FigurHautKw), Rock/Kleid mit breitem Rand am Oberschenkel
-                var (hn, hb) = FigurHautKw.Schneiden(sk, koerper, new FigurHautKw.Stoff(sk, outfit), kleidung is "bluse_rock" or "kleid", FigurStrumpf.Traegt(k, kleidung) && !StrumpfAus);
+                // A 1.68.0 Teil 28: unter der engeren Hose (FigurHoseEnger) zusaetzlich mit der Hose der Quelle schneiden, wie die Grenze dort
+                // gemessen wurde (sonst bliebe die Wade, wo die Hose jetzt naeher liegt als die Haut, stehen und staeche durch); die fertige
+                // Hose zaehlt weiter mit (Schritt, Gesaess)
+                var stoffOutfit = outfit.Concat(hoseQuelle.Select(x => new MeshInstance3D { Name = x.Key.Name, Mesh = x.Value, Skin = x.Key.Skin })).ToList();
+                var (hn, hb) = FigurHautKw.Schneiden(sk, koerper, new FigurHautKw.Stoff(sk, stoffOutfit), kleidung is "bluse_rock" or "kleid", FigurStrumpf.Traegt(k, kleidung) && !StrumpfAus);
+                foreach (var o in stoffOutfit.Where(o => !outfit.Contains(o))) { o.Free(); }
                 (haut, sichtbar, jeGruppe) = (hn, ["kw"], hb);
             }
             else { (haut, sichtbar, jeGruppe) = HautSchnitt(sk, koerper, outfit, bed); }

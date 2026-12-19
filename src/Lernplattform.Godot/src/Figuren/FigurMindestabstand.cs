@@ -219,7 +219,8 @@ public static class FigurMindestabstand
     }
 
     /// <summary>Versuch anwenden (nur mit Schalter). Teil-Index -1 = Haut.</summary>
-    public static void Anwenden(List<MeshInstance3D> outfit, MeshInstance3D koerper, string variante, string kleidung, Action<string> melde, Func<Vector3, bool>? schrittFest = null)
+    public static void Anwenden(List<MeshInstance3D> outfit, MeshInstance3D koerper, string variante, string kleidung, Action<string> melde, Func<Vector3, bool>? schrittFest = null,
+        (Mesh Netz, float Bis)? unterteilHaut = null)
     {
         var teile = outfit.Select(m => TeilVon(m.Name.ToString())).ToArray();
         var schicht = teile.Select(t => Schicht(t, kleidung)).ToArray();
@@ -248,6 +249,26 @@ public static class FigurMindestabstand
             if (k == 0) { hautZeichen = Zeichen(p, (Vector3[])ar[(int)Mesh.ArrayType.Normal], idx); }
             for (var j = 0; j + 2 < idx.Length; j += 3) { haut.Add((koerper.Transform * p[idx[j]], koerper.Transform * p[idx[j + 1]], koerper.Transform * p[idx[j + 2]])); }
         }
+        // A 1.68.0 Teil 28 (Nico 11:43 MEZ, Wade unten "ausgebeult", Beine dicker als im Asset): die enger gemachte Hose des Hosenanzugs
+        // (FigurHoseEnger, Grenze = sichtbare Haut wie im Entwurf C) liegt an der Wade innerhalb der GANZEN Haut; hier schob die ganze Haut
+        // sie wieder bis 2,3 cm nach aussen, fleckig mit Auslauf (Beule). Unterhalb von Bis misst die Hose (Schicht 0) daher an der Haut,
+        // die nach dem Haut-Schnitt stehen bleibt (Teil -2); darueber und fuer alle anderen Teile wie bisher die ganze Haut (Teil -1)
+        var hautSchnitt = new List<(Vector3, Vector3, Vector3)>();
+        if (unterteilHaut is { } uh)
+        {
+            for (var k = 0; k < uh.Netz.GetSurfaceCount(); k++)
+            {
+                var ar = uh.Netz.SurfaceGetArrays(k);
+                var p = (Vector3[])ar[(int)Mesh.ArrayType.Vertex];
+                var idx = (int[])ar[(int)Mesh.ArrayType.Index];
+                for (var j = 0; j + 2 < idx.Length; j += 3) { hautSchnitt.Add((koerper.Transform * p[idx[j]], koerper.Transform * p[idx[j + 1]], koerper.Transform * p[idx[j + 2]])); }
+            }
+        }
+        bool HautZaehlt(int t, int s, Vector3 q)
+        {
+            var schnitt = unterteilHaut is { } u && s == 0 && q.Y < u.Bis;
+            return t == -1 ? !schnitt : t == -2 && schnitt;
+        }
         var vorher = orte.Select(l => l.Select(a => (Vector3[])a.Clone()).ToList()).ToArray();
         var hoechst = new float[3];
         var anzahl = new int[3];
@@ -256,6 +277,7 @@ public static class FigurMindestabstand
             // Hindernisse mit dem Stand dieses Durchgangs
             var g = new Gitter();
             foreach (var (a, b, c) in haut) { g.Add(a, b, c, -1, hautZeichen); }
+            foreach (var (a, b, c) in hautSchnitt) { g.Add(a, b, c, -2, hautZeichen); }
             for (var i = 0; i < outfit.Count; i++)
             {
                 var m = outfit[i];
@@ -314,10 +336,10 @@ public static class FigurMindestabstand
                         // P12-938 (Chat-Fund K1): eigenes Zubehoer (gleiche oder hoehere Schicht, etwa der Stehkragen, der innen um den Halsrand
                         // der Jacke greift) ist kein Hindernis unter dem Hauptteil; vorher schob es den Halsrand je Durchgang bis 8 mm (in drei
                         // Durchgaengen 15 mm) nach aussen, durch den Kragen hindurch, und Innenseite und Unterhemd blitzten durch
-                        var innen = g.Treffer(q, -n, InnenSuche, t => t != eigen && (GegenprobeAlt || t < 0 || !IstZubehoer(teile[t]) || schicht[t] < s), true);
+                        var innen = g.Treffer(q, -n, InnenSuche, t => t != eigen && (t < 0 ? HautZaehlt(t, s, q) : GegenprobeAlt || !IstZubehoer(teile[t]) || schicht[t] < s), true);
                         // Durchstich: Haut (nicht unter KnoechelHoehe, dort steckt die Hose absichtlich im Schuh) oder ein Teil einer tieferen Schicht;
                         // ein Oberteil unter dem Unterteil ist eingesteckt (Bluse im Rock, Hemd in der Hose) und bleibt so
-                        var aussen = g.Treffer(q, n, AussenSuche, t => t < 0 ? q.Y >= FigurBau.KnoechelHoehe : schicht[t] >= 0 && schicht[t] < s && !(s == 1 && schicht[t] == 0), false);
+                        var aussen = g.Treffer(q, n, AussenSuche, t => t < 0 ? HautZaehlt(t, s, q) && q.Y >= FigurBau.KnoechelHoehe : schicht[t] >= 0 && schicht[t] < s && !(s == 1 && schicht[t] == 0), false);
                         var w = 0f;
                         if (innen < min) { w = min - innen; }
                         if (aussen < AussenSuche) { w = Math.Max(w, aussen + min); }

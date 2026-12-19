@@ -33,32 +33,70 @@ internal static class FigurHoseEnger
 
     private readonly record struct Bein(Vector3 Oben, Vector3 Knie, Vector3 Fuss);
 
-    public static void Enger(Skeleton3D sk, List<MeshInstance3D> outfit, MeshInstance3D koerper, string kleidung, Action<string> melde)
+    /// <summary>A 1.68.0 Teil 28 (Nico 19.12.2026 08:20 MEZ, Karte "Naeher an den Entwurf": "weniger Hautabstand an der Wade, mit
+    /// Pruefung auf Durchstechen"). Befund: Entwurf C mass den Haut-Radius an der Haut, die nach dem Haut-Schnitt SICHTBAR bleibt (Wade
+    /// unter der Hose ist weggeschnitten), der Bau bis Teil 27 an der ganzen Haut des Koerpers. Die Wade steht hinten und schraeg hinten
+    /// bis 11 cm von der Achse ab; mit ihr als Grenze blieb die Hose an der Wade ~0,85 (3212 von 4598 Ecken an der Haut begrenzt), von
+    /// vorn so breit wie die Wade selbst. Jetzt wie im Entwurf: Grenze = Haut, die mit der Hose der QUELLE geschnitten stehen bleibt
+    /// (FigurHautKw, gleicher Schnitt wie spaeter im Bau), plus MindestZurHaut; die Haut wird danach mit derselben Quell-Hose geschnitten
+    /// (Rueckgabe: Quell-Netze), damit unter der engeren Hose keine Wade stehen bleibt, die durchsticht. B2HOSEHAUTALT=an = Stand Teil 27.</summary>
+    /// <summary>A 1.68.0 Teil 28 (Nico 11:43 MEZ): Mindestabstand der Hose ab Mitte Oberschenkel an der geschnittenen Haut (FigurBau);
+    /// B2HOSEMINDESTALT=an = ganze Haut wie vorher.</summary>
+    /// <summary>A 1.68.0 Teil 28: Hosenbein unter dem Knie hoechstens gerade Linie Knie-Saum (kein Wadenbuckel); B2HOSEGERADE=aus = vorher.</summary>
+    public static bool GeradeAn => System.Environment.GetEnvironmentVariable("B2HOSEGERADE") != "aus";
+
+    public static bool MindestNeu => System.Environment.GetEnvironmentVariable("B2HOSEMINDESTALT") != "an";
+
+    /// <summary>Hoehe (m, Ruhehaltung) der Mitte des Oberschenkels, der hoeheren beider Beine (Beginn der Verengung).</summary>
+    public static float MitteOberschenkel(Skeleton3D sk)
     {
-        if (!An || !Kleidungen.Contains(kleidung)) { return; }
+        Vector3 Kn(string n) => sk.GetBoneGlobalRest(sk.FindBone(n)).Origin;
+        return new[] { "l", "r" }.Max(s => (Kn("thigh_" + s).Y + Kn("calf_" + s).Y) / 2f);
+    }
+
+    public static bool HautAlt => System.Environment.GetEnvironmentVariable("B2HOSEHAUTALT") == "an";
+
+    public static Dictionary<MeshInstance3D, Mesh> Enger(Skeleton3D sk, List<MeshInstance3D> outfit, MeshInstance3D koerper, string kleidung, bool strumpf, Action<string> melde)
+    {
+        var quelle = new Dictionary<MeshInstance3D, Mesh>();
+        if (!An || !Kleidungen.Contains(kleidung)) { return quelle; }
+        foreach (var o in outfit.Where(m => m.Name.ToString().EndsWith("_Hose", StringComparison.Ordinal))) { quelle[o] = o.Mesh; }
+        var hautNetz = koerper.Mesh;
+        if (!HautAlt)
+        {
+            (hautNetz, _) = FigurHautKw.Schneiden(sk, koerper, new FigurHautKw.Stoff(sk, outfit), false, strumpf);
+            melde($"  hose enger grenze: sichtbare haut nach dem schnitt mit der quell-hose, dreiecke {FigurNetz.Dreiecke(koerper.Mesh)} -> {FigurNetz.Dreiecke(hautNetz)}");
+        }
         Vector3 Kn(string n) => sk.GetBoneGlobalRest(sk.FindBone(n)).Origin;
         var beine = new[] { "l", "r" }.Select(s => new Bein((Kn("thigh_" + s) + Kn("calf_" + s)) / 2f, Kn("calf_" + s), Kn("foot_" + s))).ToArray();
-        var hautR = new float[2, Stufen + 1, Sektoren];
         var diag = new Dictionary<(int, int), string>();
-        foreach (var h in FigurNetz.HautVon(sk, koerper, null))
+        float[,,] Radien(Mesh netz)
         {
-            var p = FigurNetz.Gehaeutet(sk, h, sk.GetBoneGlobalRest);
-            foreach (var v in h.Punkte)
+            var rd = new float[2, Stufen + 1, Sektoren];
+            foreach (var h in FigurNetz.HautVon(sk, netz, koerper.Skin, null))
             {
-                // nur Bein-Haut (sonst zaehlen die herabhaengenden Haende neben dem Oberschenkel als Bein-Radius)
-                var bn = sk.GetBoneName(h.Knochen[h.Bo[(v * h.St) + FigurNetz.Staerkster(h, v)]]).ToString();
-                if (!bn.StartsWith("thigh", StringComparison.Ordinal) && !bn.StartsWith("calf", StringComparison.Ordinal)
-                    && !bn.StartsWith("foot", StringComparison.Ordinal)) { continue; }
-                var (bi, t, r) = Lage(beine, p[v]);
-                if (t is >= 0f and <= 1f)
+                var p = FigurNetz.Gehaeutet(sk, h, sk.GetBoneGlobalRest);
+                foreach (var v in h.Punkte)
                 {
-                    var j = (int)Math.Round(t * Stufen);
-                    var se = Sektor(beine[bi], p[v]);
-                    if (r > hautR[bi, j, se] && Diag) { diag[(bi, j)] = $"{bn} ({p[v].X:0.000},{p[v].Y:0.000},{p[v].Z:0.000})"; }
-                    hautR[bi, j, se] = Math.Max(hautR[bi, j, se], r);
+                    // nur Bein-Haut (sonst zaehlen die herabhaengenden Haende neben dem Oberschenkel als Bein-Radius)
+                    var bn = sk.GetBoneName(h.Knochen[h.Bo[(v * h.St) + FigurNetz.Staerkster(h, v)]]).ToString();
+                    if (!bn.StartsWith("thigh", StringComparison.Ordinal) && !bn.StartsWith("calf", StringComparison.Ordinal)
+                        && !bn.StartsWith("foot", StringComparison.Ordinal)) { continue; }
+                    var (bi, t, r) = Lage(beine, p[v]);
+                    if (t is >= 0f and <= 1f)
+                    {
+                        var j = (int)Math.Round(t * Stufen);
+                        var se = Sektor(beine[bi], p[v]);
+                        if (r > rd[bi, j, se] && Diag) { diag[(bi, j)] = $"{bn} ({p[v].X:0.000},{p[v].Y:0.000},{p[v].Z:0.000})"; }
+                        rd[bi, j, se] = Math.Max(rd[bi, j, se], r);
+                    }
                 }
             }
+            return rd;
         }
+        var hautR = Radien(hautNetz);
+        // Gegenprobe Knick (Grenze je Ecke wie bis Teil 16) misst weiter an der ganzen Haut (sonst haette sie an der Wade keine Grenze mehr)
+        var hautRVoll = HautAlt ? hautR : Radien(koerper.Mesh);
         melde("  hose enger haut-radius mm (je 2 stufen, links): " + string.Join(" ", Enumerable.Range(0, (Stufen / 2) + 1).Select(i => (Enumerable.Range(0, Sektoren).Max(q => hautR[0, i * 2, q]) * 1000).ToString("0", CultureInfo.InvariantCulture))));
         if (Diag)
         {
@@ -83,6 +121,7 @@ internal static class FigurHoseEnger
             if (HuelleAn)
             {
                 var noetig = new float[2, Stufen + 1, Sektoren];
+                var quellR = new float[2, Stufen + 1, Sektoren];
                 foreach (var h in hs)
                 {
                     var p = FigurNetz.Gehaeutet(sk, h, sk.GetBoneGlobalRest);
@@ -95,6 +134,7 @@ internal static class FigurHoseEnger
                         var q = Sektor(beine[bi], p[v]);
                         var min = HautRadius(hautR, bi, j, q) + MindestZurHaut;
                         noetig[bi, j, q] = Math.Max(noetig[bi, j, q], Math.Min(1f, min / r));
+                        quellR[bi, j, q] = Math.Max(quellR[bi, j, q], r);
                     }
                 }
                 // Nachbarzellen mitnehmen: eine Ecke wird zwischen vier Zellen gemischt, keine davon darf unter ihrer Grenze liegen
@@ -122,27 +162,78 @@ internal static class FigurHoseEnger
                     {
                         for (var q = 0; q < Sektoren; q++)
                         {
-                            for (var w = -3; w <= 3; w++)
+                            for (var w = -HuelleW; w <= HuelleW; w++)
                             {
                                 var jj = Math.Clamp(j + w, 0, Stufen);
                                 var tt = (float)jj / Stufen;
-                                var roh = Math.Max(1f - (Eng * tt * tt * (3f - (2f * tt))), noetig[bi, jj, q]);
+                                var roh = Math.Max(Ziel(tt), noetig[bi, jj, q]);
                                 huelle[j, q] = Math.Max(huelle[j, q], roh);
                             }
                         }
+                    }
+                    if (SchliessenAn)
+                    {
+                        // A 1.68.0 Teil 22 (Fund Pruefbilder 4: Hose glatt nur -1/-7/-9/-18 % statt Entwurf B -17/-29/-26 %): die Huelle
+                        // (Maximum ueber +-3 Stufen) allein ist eine Dehnung, sie macht jede Wade und jedes Knie 3 Stufen nach oben und unten
+                        // breiter. Darum danach wieder das Minimum ueber +-3 Stufen (Schliessen): Luecken zwischen zwei Buckeln bleiben gefuellt
+                        // (glatter Umriss), die Buckel selbst werden nicht breiter. Die Huelle liegt danach weiter ueber roh (nie in der Haut).
+                        var zu = new float[Stufen + 1, Sektoren];
+                        for (var j = 0; j <= Stufen; j++)
+                        {
+                            for (var q = 0; q < Sektoren; q++)
+                            {
+                                zu[j, q] = float.MaxValue;
+                                for (var w = -HuelleW; w <= HuelleW; w++) { zu[j, q] = Math.Min(zu[j, q], huelle[Math.Clamp(j + w, 0, Stufen), q]); }
+                            }
+                        }
+                        huelle = zu;
                     }
                     for (var j = 0; j <= Stufen; j++)
                     {
                         for (var q = 0; q < Sektoren; q++)
                         {
                             var summe = 0f;
-                            for (var a = -2; a <= 2; a++)
+                            var zahl = 0;
+                            for (var a = -Mittel; a <= Mittel; a++)
                             {
-                                for (var c = -1; c <= 1; c++) { summe += huelle[Math.Clamp(j + a, 0, Stufen), (q + c + Sektoren) % Sektoren]; }
+                                for (var c = -Ring; c <= Ring; c++) { summe += huelle[Math.Clamp(j + a, 0, Stufen), (q + c + Sektoren) % Sektoren]; zahl++; }
                             }
                             // nie enger als die Huelle selbst erlaubt (Mittel kann unter die Haut-Grenze eines Nachbarn ziehen)
-                            faktor[bi, j, q] = Math.Max(summe / 15f, noetig[bi, j, q]);
+                            faktor[bi, j, q] = Math.Max(summe / zahl, noetig[bi, j, q]);
                         }
+                    }
+                }
+                if (GeradeAn)
+                {
+                    // A 1.68.0 Teil 28 (Nico 11:43 MEZ: Wade unten "ausgebeult", Beine dicker als im Asset): der Faktor je Hoehe macht die Hose
+                    // nur gleichmaessig enger, die Wade der Quelle bleibt als Buckel. Unter dem Knie je Richtung hoechstens die gerade Linie
+                    // vom Knie zum Saum (wie ein glattes Hosenbein); nie unter die Haut-Grenze (noetig). B2HOSEGERADE=aus = vorher.
+                    var gekappt = 0;
+                    for (var bi = 0; bi < 2; bi++)
+                    {
+                        var jk = (int)Math.Round(Math.Clamp(Lage(beine, beine[bi].Knie).T, 0f, 1f) * Stufen);
+                        for (var q = 0; q < Sektoren; q++)
+                        {
+                            var (ra, rb) = (quellR[bi, jk, q] * faktor[bi, jk, q], quellR[bi, Stufen, q] * faktor[bi, Stufen, q]);
+                            if (ra <= 0f || rb <= 0f) { continue; }
+                            for (var j = jk + 1; j < Stufen; j++)
+                            {
+                                if (quellR[bi, j, q] <= 0f) { continue; }
+                                var linie = ra + ((rb - ra) * (j - jk) / (Stufen - jk));
+                                var f = Math.Max(noetig[bi, j, q], Math.Min(faktor[bi, j, q], linie / quellR[bi, j, q]));
+                                if (f < faktor[bi, j, q] - 1e-4f) { gekappt++; }
+                                faktor[bi, j, q] = f;
+                            }
+                        }
+                    }
+                    melde($"  hose enger gerade unter dem knie: zellen gekappt {gekappt}");
+                }
+                if (Diag)
+                {
+                    for (var j = 0; j <= Stufen; j++)
+                    {
+                        var jj = j;
+                        melde(string.Create(CultureInfo.InvariantCulture, $"  hose enger diag stufe {j} noetig {string.Join("/", Enumerable.Range(0, Sektoren).Select(q => (noetig[0, jj, q] * 100).ToString("0", CultureInfo.InvariantCulture)))} faktor {string.Join("/", Enumerable.Range(0, Sektoren).Select(q => (faktor[0, jj, q] * 100).ToString("0", CultureInfo.InvariantCulture)))} haut {string.Join("/", Enumerable.Range(0, Sektoren).Select(q => (hautR[0, jj, q] * 1000).ToString("0", CultureInfo.InvariantCulture)))}"));
                     }
                 }
                 melde("  hose enger faktor mittel je 2 stufen (links): " + string.Join(" ", Enumerable.Range(0, (Stufen / 2) + 1).Select(i => Enumerable.Range(0, Sektoren).Average(q => faktor[0, i * 2, q]).ToString("0.00", CultureInfo.InvariantCulture))));
@@ -161,10 +252,10 @@ internal static class FigurHoseEnger
                     var (bi, t, r) = Lage(beine, p[v]);
                     if (t <= 0f || t > 1.15f) { continue; }
                     var tt = Math.Min(t, 1f);
-                    var s = 1f - (Eng * tt * tt * (3f - (2f * tt)));
+                    var s = Ziel(tt);
                     // Haut im selben Abschnitt UND in derselben Richtung um die Achse (Wade hinten steht 11 cm vom Knochen ab, Schienbein vorn
                     // 3-4 cm: der groesste Radius des Rings allein liesse vorn nichts enger werden)
-                    var minAlt = HautRadius(hautR, bi, (int)Math.Round(tt * Stufen), Sektor(beine[bi], p[v])) + MindestZurHaut;
+                    var minAlt = HautRadius(hautRVoll, bi, (int)Math.Round(tt * Stufen), Sektor(beine[bi], p[v])) + MindestZurHaut;
                     var rnAlt = Math.Max(r * s, Math.Min(r, minAlt));
                     float rn;
                     if (HuelleAn)
@@ -216,6 +307,7 @@ internal static class FigurHoseEnger
             melde(string.Create(CultureInfo.InvariantCulture,
                 $"  hose enger {kleidung} {o.Name}: eng {Eng:0.00}, ecken {geaendert}, an der haut begrenzt {geklemmt}, hoechstens {maxMm:0.0} mm"));
         }
+        return quelle;
     }
 
     // naechster Punkt der Bein-Achse (Mitte Oberschenkel -> Knie -> Fuss), Lage t (0 = Mitte Oberschenkel, 1 = Fuss), waagrechter Abstand
@@ -235,6 +327,18 @@ internal static class FigurHoseEnger
             if (d < best.Item3) { best = (b, t, d); }
         }
         return best;
+    }
+
+    /// <summary>Wo der Ziel-Faktor die volle Enge erreicht (Anteil Mitte Oberschenkel bis Fuss). Fest 1 wie Entwurf B/C; nur zum
+    /// Vergleich B2HOSEKURVE=&lt;t&gt; (Teil 28 Versuch 0,75: Wade nur 0,82 statt 0,86, Knick 8,7 mm rot, die Kurve ist nicht der Hebel).</summary>
+    public static float KurveEnde => float.TryParse(System.Environment.GetEnvironmentVariable("B2HOSEKURVE"), NumberStyles.Float, CultureInfo.InvariantCulture, out var e) ? e : KurveEndeFest;
+
+    private const float KurveEndeFest = 1f;
+
+    private static float Ziel(float t)
+    {
+        var u = Math.Clamp(t / KurveEnde, 0f, 1f);
+        return 1f - (Eng * u * u * (3f - (2f * u)));
     }
 
     /// <summary>Richtungen um die Bein-Achse (waagrecht), je 360/Sektoren Grad.</summary>
@@ -262,6 +366,15 @@ internal static class FigurHoseEnger
 
     /// <summary>Schalter B2HOSEHUELLE=aus = Grenze wie Teil 16 (je Ecke an der Haut, folgt Knie und Wade); an = ein geglaetteter Faktor je Hoehe.</summary>
     public static bool HuelleAn => System.Environment.GetEnvironmentVariable("B2HOSEHUELLE") != "aus";
+
+    /// <summary>Schalter B2HOSESCHLIESSEN=aus = Stand Teil 17-21 (nur Huelle, ohne das Schliessen danach).</summary>
+    /// <summary>Teil 22: Huelle und Schliessen laengs ueber +-HuelleW Stufen, danach Mittel laengs ueber +-Mittel Stufen, um das Bein
+    /// ueber +-Ring Richtungen (Teil 17-21: 3 / 2 / 1; so blieb die Hose 2-3 Stufen um jede Wade breit: Knoechel -18 %, Knie -6 %).
+    /// Teilbau-Versuche Teil 22 (Breite von vorn Knoechel/Wade/Knie, Knick Grenze 6,5 mm): 3/2/1 mit Schliessen -20/-15/-11 % 4,9 mm,
+    /// 3/2/0 -22/-17/-10 % 5,5 mm, 2/2/0 5,7 mm, 1/2/0 -22/-18/-15 % 5,8 mm, 1/1/0 -22/-18/-15 % 5,9 mm, 0/2/0 6,0 mm.</summary>
+    private const int HuelleW = 1, Mittel = 1, Ring = 0;
+
+    public static bool SchliessenAn => System.Environment.GetEnvironmentVariable("B2HOSESCHLIESSEN") != "aus";
 
     /// <summary>Knick-Mass (Umriss von vorn wie im Fund-Bild): je Bein die aeussere und innere x-Kante der Hose je 1 cm Hoehe (Ruhe) von
     /// 3 cm ueber dem Fuss bis 12 cm ueber das Knie; groesste |zweite Differenz| bei 3 cm Abstand (m) und ihre Hoehe.</summary>
