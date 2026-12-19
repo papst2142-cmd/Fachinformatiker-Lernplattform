@@ -200,7 +200,9 @@ public sealed partial class StadtFlaeche
                 if (mat >= cTanneNadel && mat <= cTanneNadel + 3) {
                     int tv = mat - cTanneNadel;
                     bool mehrSchnee = tv >= 2;
-                    float tu = clamp((roh.g - 0.5) / 12.0, 0.0, 1.0);
+                    // P12-1046: Marke + 14 = Schnee-Kappe der Saeule (Tannenersatz.KappeZusatz; liegt an der obersten Lage, Schnee ohne Neigungsgrenze)
+                    bool kappe = roh.g > 13.0;
+                    float tu = kappe ? 0.0 : clamp((roh.g - 0.5) / 12.0, 0.0, 1.0);
                     vec2 rad = vec2(roh.r, roh.b) * 2.0 - 1.0;
                     vec3 bl0 = normalize(vec3(uAugeX, uAugeY, uAugeZ) - vWelt);
                     vec3 fn = dot(nn, bl0) < 0.0 ? -nn : nn;
@@ -246,7 +248,7 @@ public sealed partial class StadtFlaeche
                         // Auflage: oben auf der Lage (u klein bis mittel, Flaeche schaut nach oben), Spitzen (u nahe 1) gruen
                         float auf = (1.0 - tu) * 0.7 + fn.y * 0.45 + (fleck - 0.5) * 0.6 + (hell - 1.0) * 0.06;
                         float s = mehrSchnee ? smoothstep(0.25, 0.45, auf) : smoothstep(0.5, 0.66, auf);
-                        s *= smoothstep(0.15, 0.35, fn.y);
+                        s *= kappe ? 1.0 : smoothstep(0.15, 0.35, fn.y);
                         tf = mix(tf, vec3(0.90, 0.93, 0.97) * (0.92 + 0.08 * hell), s * 0.92);
                         if (s > 0.5) { zus = vec3(2.0); nk = normalize(mix(nk, vec3(0.0, 1.0, 0.0), 0.5)); }
                     }
