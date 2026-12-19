@@ -30,12 +30,15 @@ public sealed class GodotDurchsichtVorpassTests
     {
         var quelle = File.ReadAllText(Path.Combine(Pfade.Wurzel, "src", "Lernplattform.Godot", "src", "Haupt.Durchsicht.cs")).Replace("\r", "", StringComparison.Ordinal);
         Assert.True(Gesetzt(quelle));
-        Assert.Contains("if (d.RenderPriority != DurchRaster.Rang)", quelle, StringComparison.Ordinal);
+        // A 1.66.1 (GU-29): Rang je Weg der Mess-Fassung, Weg 1 (ohne Messung) vorn
+        Assert.Contains("var rang = weg.RangVorn ? DurchRaster.Rang : 0;", quelle, StringComparison.Ordinal);
+        Assert.Contains("if (d.RenderPriority != rang)", quelle, StringComparison.Ordinal);
         Assert.False(Gesetzt(quelle.Replace("code = DurchRaster.MitVorpass(code);", "", StringComparison.Ordinal)));
     }
 
     private static bool Gesetzt(string quelle) =>
-        quelle.Contains("if (VorpassFuerDurchsicht())\n        {\n            code = DurchRaster.MitVorpass(code);", StringComparison.Ordinal);
+        quelle.Contains("var vorpass = wegVorpass && VorpassFuerDurchsicht();", StringComparison.Ordinal)
+        && quelle.Contains("if (vorpass)\n        {\n            code = DurchRaster.MitVorpass(code);", StringComparison.Ordinal);
 
     /// <summary>Godots Vorgabe fuer <c>rendering/driver/depth_prepass/disable_for_vendors</c> (4.6.3, servers/rendering/rendering_server.cpp).</summary>
     private const string GodotListe = "PowerVR,Mali,Adreno,Apple";
@@ -74,7 +77,7 @@ public sealed class GodotDurchsichtVorpassTests
         }
         Assert.DoesNotContain("disable_for_vendors", File.ReadAllText(Path.Combine(Pfade.Wurzel, "src", "Lernplattform.Godot", "project.godot")), StringComparison.Ordinal);
         // Gegenprobe: der Stand GU-09 (Zeile immer, auch am PC) faellt durch
-        Assert.False(Gesetzt(quelle.Replace("if (VorpassFuerDurchsicht())", "if (!Arg(\"--durch-ohne-vorpass\"))", StringComparison.Ordinal)));
+        Assert.False(Gesetzt(quelle.Replace("var vorpass = wegVorpass && VorpassFuerDurchsicht();", "var vorpass = wegVorpass && !Arg(\"--durch-ohne-vorpass\");", StringComparison.Ordinal)));
         Assert.False(DurchRaster.VorpassNoetig("opengl3", "llvmpipe (LLVM 19.1.1, 256 bits)", true, GodotListe));
     }
 }

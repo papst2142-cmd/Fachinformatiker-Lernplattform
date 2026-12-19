@@ -5,6 +5,10 @@
 #                                                                       Halloween/Herbst, Weihnachten/Winter} x {niedrig, mittel}
 #   bilderprobe.sh <godot> <projektordner> <ausgabeordner> gegenprobe  Weihnachten/Winter/mittel zweimal (muss gleich sein) und
 #                                                                       einmal ohne Autos und Festgestalten (muss abweichen)
+#   bilderprobe.sh <godot> <projektordner> <ausgabeordner> durchwege   A 1.66.1 (GU-29): je Weg der Mess-Fassung (DurchWege) ein Lauf
+#                                                                       wie am Lenovo (Godot ohne Tiefen-Vorpass, override.cfg), das
+#                                                                       naechste Haus durchsichtig; alle vier Laeufe muessen bildgleich
+#                                                                       sein (Vergleich je Bild mit png_lesen/unterschied aus bilderprobe.py)
 # Je Lauf ein Unterordner <fest>_<jahreszeit>_<stufe> mit den Bildern und bilder.txt; Vergleich: bilderprobe.py.
 set -uo pipefail
 G=$1; p=$(realpath "$2"); aus=$(realpath -m "$3"); satz=${4:-voll}
@@ -32,5 +36,9 @@ case "$satz" in
     lauf weihnachten_winter_mittel --fest weihnachten --jahreszeit winter --stufe mittel
     lauf weihnachten_winter_mittel_nochmal --fest weihnachten --jahreszeit winter --stufe mittel
     lauf weihnachten_winter_mittel_gegenprobe --fest weihnachten --jahreszeit winter --stufe mittel --bilderprobe-gegenprobe ;;
+  durchwege)
+    printf '[rendering]\n\ndriver/depth_prepass/enable=false\n' > "$p/override.cfg"
+    for w in 1 2 3 4; do lauf weg$w --fest weihnachten --jahreszeit winter --stufe niedrig --bilderprobe-durchsicht --durch-weg $w; done
+    rm -f "$p/override.cfg" ;;
   *) echo "Satz unbekannt: $satz"; exit 2 ;;
 esac

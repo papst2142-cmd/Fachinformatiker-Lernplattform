@@ -101,7 +101,7 @@ jobs:
   # ein Mac-Test keinen Rechner, nimmt ein Neustart der roten Jobs nur noch die Mac-Pakete mit (nicht Windows und Linux).
   pakete:
     # Spike D: Pakete mit Velopack (Windows-Setup, Linux-AppImage, macOS) und
-    # Update-Probe A 1.66.0 -> A 1.66.1 -> B 0.1.0, Rueckschritt muss abgelehnt werden.
+    # Update-Probe A 1.66.1 -> A 1.66.2 -> B 0.1.0, Rueckschritt muss abgelehnt werden.
     name: pakete (${{ matrix.rid }})
     # Stufe voll und ohne-mac (Welle CI schneller 2) je win-x64 und linux-x64; die Mac-Pakete der Stufe voll im Job pakete-mac
     # Phase 11 FW10 (Weisung P11-18): Intel-Mac osx-x64 mit eigenem Velopack-Kanal
@@ -147,9 +147,9 @@ jobs:
           PYTHON: python
           # Sammelliste 258: Live-Probe fragt die GitHub-API angemeldet (sonst HTTP 403 rate limit)
           GITHUB_TOKEN: ${{ github.token }}
-          # Weisung L-67 M2: SHA-256 je Datei des Baus A 1.66.0, A 1.66.1 und B 0.1.0 (Messung, Vergleich nach dem Release-Bau)
+          # Weisung L-67 M2: SHA-256 je Datei des Baus A 1.66.1, A 1.66.2 und B 0.1.0 (Messung, Vergleich nach dem Release-Bau)
           PRUEFSUMMEN_ORDNER: ${{ github.workspace }}/pruefsummen
-          # Weisung L-67 M2 (bytegleich gemessen, Lauf 1620): der Bau A 1.66.0 bleibt fuer den Release-Bau liegen
+          # Weisung L-67 M2 (bytegleich gemessen, Lauf 1620): der Bau A 1.66.1 bleibt fuer den Release-Bau liegen
           PUB_BEHALTEN: ${{ github.workspace }}/pub-release
         run: bash werkzeuge/ci/wachhund.sh 30 bash werkzeuge/pakete/pakete_und_update.sh ${{ matrix.rid }} pakete
       # Welle Fehlerpruefung Teil 2 (Weisung P12-345, Sammelliste 424): bei einem Haenger die gesicherten Stapel von crossgen2
@@ -161,16 +161,16 @@ jobs:
           if-no-files-found: ignore
       - uses: actions/upload-artifact@v7
         with:
-          name: paket-${{ matrix.rid }}-A-1.66.0
-          path: pakete/feed-A-1.66.0/
+          name: paket-${{ matrix.rid }}-A-1.66.1
+          path: pakete/feed-A-1.66.1/
       - uses: actions/upload-artifact@v7
         with:
-          name: updateprobe-${{ matrix.rid }}-A-1.66.1
-          path: pakete/feed-A-1.66.1/
+          name: updateprobe-${{ matrix.rid }}-A-1.66.2
+          path: pakete/feed-A-1.66.2/
       - uses: actions/upload-artifact@v7
         if: runner.os == 'Linux'
         with:
-          name: appimage-linux-x64-A-1.66.0-tar
+          name: appimage-linux-x64-A-1.66.1-tar
           path: pakete/appimage/
       # Phase 6 W1 (VE1/VE4): Release-Dateien aus dem Stand im Repo, jede Datei in der Lizenzliste
       - name: Release-Dateien bauen (ohne Hochladen)
@@ -180,14 +180,14 @@ jobs:
           PRUEFSUMMEN_ORDNER: ${{ github.workspace }}/pruefsummen
           RELEASE_PUB_VON: ${{ github.workspace }}/pub-release
         run: bash werkzeuge/release/baue_release.sh ${{ matrix.rid }} release
-      # Weisung L-67 M2 (Nico 16.12.2026): sind Pakete-Bau (A 1.66.0) und Release-Bau auf diesem System bytegleich?
+      # Weisung L-67 M2 (Nico 16.12.2026): sind Pakete-Bau (A 1.66.1) und Release-Bau auf diesem System bytegleich?
       # Gegenprobe: der Bau B 0.1.0 muss sich unterscheiden. Reine Messung (Zeilen "MESSUNG M2" im Log), kein Tor. Seit dem Umbau
       # (Release nimmt den Pakete-Bau) zeigt sie, dass der Release-Bau genau die Dateien des Pakete-Baus enthaelt.
       - name: Messung Pakete-Bau gegen Release-Bau (L-67 M2)
         shell: bash
         run: |
           python -I werkzeuge/ci/pruefsummen.py selbsttest
-          python -I werkzeuge/ci/pruefsummen.py vergleich pruefsummen/pakete-A-1.66.0.txt pruefsummen/release.txt pruefsummen/pakete-B-0.1.0.txt
+          python -I werkzeuge/ci/pruefsummen.py vergleich pruefsummen/pakete-A-1.66.1.txt pruefsummen/release.txt pruefsummen/pakete-B-0.1.0.txt
       - uses: actions/upload-artifact@v7
         with:
           name: release-${{ matrix.rid }}
@@ -899,10 +899,10 @@ jobs:
       - name: APK bauen
         id: apkbau
         run: dotnet publish src/Lernplattform.Android -c Release -o apk
-      # Spike D (A4b): zweite APK A 1.66.1 im selben Lauf, also mit demselben
-      # Testschluessel; auf dem S24 als Update ueber A 1.66.0 installierbar.
-      - name: Update-APK A 1.66.1 bauen
-        run: dotnet publish src/Lernplattform.Android -c Release -p:Version=1.66.1 -o apk-update
+      # Spike D (A4b): zweite APK A 1.66.2 im selben Lauf, also mit demselben
+      # Testschluessel; auf dem S24 als Update ueber A 1.66.1 installierbar.
+      - name: Update-APK A 1.66.2 bauen
+        run: dotnet publish src/Lernplattform.Android -c Release -p:Version=1.66.2 -o apk-update
       # Phase 7 W1 (Weisung P7-2, Frage 4a): Probe-APK der 3D-Stichprobe fuer Nicos S24 mit eigener
       # Kennung ...lernplattform.probe und Namen "Lernplattform Probe", Testschluessel dieses Laufs.
       - name: Probe-APK 3D-Stichprobe bauen
@@ -952,17 +952,17 @@ jobs:
             head -n 1 kennung.txt | grep -q "name='io.github.papst2142cmd.lernplattform' " || { echo "FEHLER: falsche Kennung in $a"; exit 1; }
             grep -q "^application-label:'Fachinformatiker Lernplattform'" kennung.txt || { echo "FEHLER: falscher App-Name in $a"; exit 1; }
           done
-          "$BT/aapt2" dump badging apk/*-Signed.apk | head -n 1 | grep -q "versionCode='1016600'"
-          "$BT/aapt2" dump badging apk-update/*-Signed.apk | head -n 1 | grep -q "versionCode='1016601'"
+          "$BT/aapt2" dump badging apk/*-Signed.apk | head -n 1 | grep -q "versionCode='1016601'"
+          "$BT/aapt2" dump badging apk-update/*-Signed.apk | head -n 1 | grep -q "versionCode='1016602'"
           test "$(sort -u zertifikate.txt | wc -l)" -eq 1
       - uses: actions/upload-artifact@v7
         with:
-          name: lernplattform-android-A-1.66.0
+          name: lernplattform-android-A-1.66.1
           path: apk/*-Signed.apk
           if-no-files-found: error
       - uses: actions/upload-artifact@v7
         with:
-          name: updateprobe-android-A-1.66.1
+          name: updateprobe-android-A-1.66.2
           path: apk-update/*-Signed.apk
           if-no-files-found: error
       # Phase 6 W1 (VE1/VE3/VE4, T2): Release-APK mit Testschluessel (keine Geheimnisse im CI-Lauf),

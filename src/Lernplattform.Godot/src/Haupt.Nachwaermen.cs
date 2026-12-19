@@ -35,14 +35,20 @@ public partial class Haupt
         Netz,
         Instanz,
         Innen,
+
+        /// <summary>A 1.66.1 (GU-28): MultiMesh mit eigenen Daten und Farbe je Stueck (Leute); Godot uebersetzt dafuer eine eigene Fassung
+        /// (ENABLE_INSTANCE_CUSTOM), am Lenovo-Weg das letzte Programm des ersten Durchsicht-Bilds.</summary>
+        InstanzDaten,
     }
 
-    private readonly List<(ShaderMaterial Material, NachwaermArt Art, float Skala)> _nachwaermListe = [];
+    private readonly List<(Material Material, NachwaermArt Art, float Skala)> _nachwaermListe = [];
     private SubViewport? _nachwaermAnsicht;
     private Camera3D? _nachwaermKamera;
     private Node3D? _nachwaermNetz;
     private ArrayMesh? _nachwaermFlaeche;
     private int _nachwaermNr = -1;
+    private MeshInstance3D? _nachwaermBegleiter;
+    private int _nachwaermVorpassZahl;
     private bool _nachwaermFertig;
     private readonly System.Diagnostics.Stopwatch _nachwaermUhr = new();
 
@@ -58,6 +64,11 @@ public partial class Haupt
         if (!NachwaermenErlaubt)
         {
             _nachwaermFertig = true;
+            return;
+        }
+        // A 1.66.1 (GU-28): erst wenn Verkehr, Bus, Zug und Leute gebaut sind (ihre Programme nimmt NachwaermAnfangen aus der Szene)
+        if (_nachwaermNr < 0 && _bewegtAufbau < BewegtTeile)
+        {
             return;
         }
         if (_nachwaermNr < 0 && !NachwaermAnfangen())
@@ -77,8 +88,9 @@ public partial class Haupt
         _nachwaermNetz = new Node3D { Name = "NachwaermNetz", Position = new Vector3(0f, NachwaermHoehe, 0f) };
         _nachwaermNetz.AddChild(art switch
         {
-            NachwaermArt.Innen => VorwaermDreieck(material, 0),
-            NachwaermArt.Instanz => NachwaermInstanz(material),
+            NachwaermArt.Innen => VorwaermDreieck((ShaderMaterial)material, 0),
+            NachwaermArt.Instanz => NachwaermInstanz(material, false),
+            NachwaermArt.InstanzDaten => NachwaermInstanz(material, true),
             _ => new MeshInstance3D { Mesh = _nachwaermFlaeche, MaterialOverride = material, CastShadow = GeometryInstance3D.ShadowCastingSetting.Off },
         });
         AddChild(_nachwaermNetz);
@@ -131,15 +143,75 @@ public partial class Haupt
                 }
             }
         }
+        // A 1.66.1 (Weisung GU-29 Punkt 1): auf Geraeten mit Vorpass wechselt die Mess-Fassung auch auf die Durchsicht-Variante OHNE
+        // Vorpass-Zeile (DurchWege); deren Programme hier ebenfalls, damit der Wechsel kein Programm uebersetzt (Probe "Durchsicht Wegwechsel")
+        var ohneVorpass = new List<ShaderMaterial>();
+        // Gegenprobe --ohne-nachwaermen-wege (der Wechsel auf Weg 3 muss dann am Lenovo-Weg rot sein)
+        if (!Arg("--ohne-durchsicht") && !Arg("--ohne-nachwaermen-wege") && VorpassFuerDurchsicht())
+        {
+            foreach (var (quelle, d) in _durchJeQuelle)
+            {
+                if (quelle.Shader is { } qs)
+                {
+                    var d2 = (ShaderMaterial)d.Duplicate();
+                    d2.Shader = DurchVariante(qs, false);
+                    ohneVorpass.Add(d2);
+                    _nachwaermListe.Add((d2, NachwaermArt.Netz, 1f));
+                }
+            }
+        }
+        // A 1.66.1 (GU-28 Punkt 1a): Geraete mit Vorpass der Durchsicht (Mali, Adreno, PowerVR, Apple; DurchRaster.VorpassNoetig) zeichnen in
+        // Bildern mit Durchsicht zuerst die Tiefe aller undurchsichtigen Flaechen, mit einer eigenen Fassung jedes Programms (Godot
+        // PASS_MODE_DEPTH, andere Festwerte). Ohne Durchsicht macht Godot dort nie einen Vorpass: diese Fassungen gab es bis zum ersten
+        // durchsichtigen Haus nicht (Lenovo A 1.66.0: Steher; lokal wie am Lenovo 890 ms statt 126 ms). Darum hier jedes Programm einmal
+        // bei 100 % neben einem Begleiter mit Durchsicht-Variante (er schaltet den Vorpass im kleinen Bild ein). Gegenprobe
+        // --ohne-nachwaermen-vorpass.
+        var vorpass = !Arg("--ohne-durchsicht") && !Arg("--ohne-nachwaermen-vorpass") && VorpassFuerDurchsicht() && _durchJeQuelle.Count > 0;
+        var vor = _nachwaermListe.Count;
+        if (vorpass)
+        {
+            JedesProgramm(1f);
+        }
+        _nachwaermVorpassZahl = _nachwaermListe.Count - vor;
         // 2) bei 75 %, nur mit Anpassung: jedes Programm einmal (je Shader-Objekt und Zeichenart; Godot uebersetzt je Objekt)
         if (_anpassung.An)
+        {
+            JedesProgramm(NachwaermSkala);
+            foreach (var d2 in ohneVorpass)
+            {
+                _nachwaermListe.Add((d2, NachwaermArt.Netz, NachwaermSkala));
+            }
+        }
+        if (_nachwaermListe.Count == 0)
+        {
+            return false;
+        }
+        NachwaermAnsichtAnlegen();
+        if (vorpass)
+        {
+            _nachwaermBegleiter = new MeshInstance3D
+            {
+                Name = "NachwaermBegleiter",
+                Mesh = _nachwaermFlaeche,
+                MaterialOverride = _durchJeQuelle.Values.First(),
+                CastShadow = GeometryInstance3D.ShadowCastingSetting.Off,
+                Position = new Vector3(0f, NachwaermHoehe + 0.05f, 0f),
+            };
+            AddChild(_nachwaermBegleiter);
+        }
+        return true;
+    }
+
+    /// <summary>Jedes Programm der Stadt, der Saetze, des Bewegten und des Innenraums einmal in die Liste (bei <paramref name="skala"/>).</summary>
+    private void JedesProgramm(float skala)
+    {
         {
             var schon = new HashSet<(Shader, NachwaermArt)>();
             void Dazu(ShaderMaterial m, NachwaermArt art)
             {
                 if (m.Shader is { } s && schon.Add((s, art)))
                 {
-                    _nachwaermListe.Add((m, art, NachwaermSkala));
+                    _nachwaermListe.Add((m, art, skala));
                 }
             }
             foreach (var m in _materialien.ToList())
@@ -164,11 +236,57 @@ public partial class Haupt
                 Dazu(_innenMat, NachwaermArt.Innen);
                 Dazu(_innenMatDurch, NachwaermArt.Innen);
             }
+            // A 1.66.1 (GU-28 Punkt 1a): dazu jedes andere Material der Spielszene (Figur, Leute, Schilder, Boden ...), je Programm einmal;
+            // ohne sie blieb am Lenovo-Weg nach den Stadtprogrammen noch ein Bild von 221 ms (Mitte 117 ms)
+            var andere = new HashSet<object>();
+            void Fremd(Material? m, NachwaermArt art)
+            {
+                if (m is null || (m is ShaderMaterial sm && (sm.Shader is null || schon.Contains((sm.Shader, art)))))
+                {
+                    return;
+                }
+                if (andere.Add(((object)(m is ShaderMaterial sm2 ? sm2.Shader! : m), art)))
+                {
+                    _nachwaermListe.Add((m, art, skala));
+                }
+            }
+            SzeneMaterialien(this, Fremd);
         }
-        if (_nachwaermListe.Count == 0)
+    }
+
+    /// <summary>Alle Materialien der 3D-Knoten unter <paramref name="n"/> (ohne die Hilfsknoten des Nachwaermens).</summary>
+    private void SzeneMaterialien(Node n, Action<Material?, NachwaermArt> dazu)
+    {
+        foreach (var k in n.GetChildren())
         {
-            return false;
+            if (k == _nachwaermAnsicht || k == _nachwaermBegleiter || k == _nachwaermNetz || k is SubViewport or CanvasItem or CanvasLayer)
+            {
+                continue;
+            }
+            switch (k)
+            {
+                case MeshInstance3D mi when mi.Mesh is { } mesh:
+                    dazu(mi.MaterialOverride, NachwaermArt.Netz);
+                    for (var f = 0; f < mesh.GetSurfaceCount(); f++)
+                    {
+                        dazu(mi.GetSurfaceOverrideMaterial(f) ?? mesh.SurfaceGetMaterial(f), NachwaermArt.Netz);
+                    }
+                    break;
+                case MultiMeshInstance3D mm when mm.Multimesh?.Mesh is { } mesh2:
+                    var art = mm.Multimesh.UseCustomData || mm.Multimesh.UseColors ? NachwaermArt.InstanzDaten : NachwaermArt.Instanz;
+                    dazu(mm.MaterialOverride, art);
+                    for (var f = 0; f < mesh2.GetSurfaceCount(); f++)
+                    {
+                        dazu(mesh2.SurfaceGetMaterial(f), art);
+                    }
+                    break;
+            }
+            SzeneMaterialien(k, dazu);
         }
+    }
+
+    private void NachwaermAnsichtAnlegen()
+    {
         var vp = GetViewport();
         _nachwaermAnsicht = new SubViewport
         {
@@ -188,15 +306,17 @@ public partial class Haupt
         _nachwaermKamera.LookAt(new Vector3(0.5f, NachwaermHoehe, 0.5f), Vector3.Up);
         _nachwaermNr = 0;
         _nachwaermUhr.Restart();
-        return true;
     }
 
     /// <summary>MultiMesh mit einem Stueck (wie <see cref="BewegtGruppeAnlegen"/> und die Instanz-Saetze).</summary>
-    private MultiMeshInstance3D NachwaermInstanz(ShaderMaterial material)
+    private MultiMeshInstance3D NachwaermInstanz(Material material, bool daten)
     {
         var mesh = (ArrayMesh)_nachwaermFlaeche!.Duplicate();
         mesh.SurfaceSetMaterial(0, material);
-        var mm = new MultiMesh { TransformFormat = MultiMesh.TransformFormatEnum.Transform3D, Mesh = mesh, InstanceCount = 1, VisibleInstanceCount = 1 };
+        var mm = new MultiMesh
+        {
+            TransformFormat = MultiMesh.TransformFormatEnum.Transform3D, UseCustomData = daten, UseColors = daten, Mesh = mesh, InstanceCount = 1, VisibleInstanceCount = 1,
+        };
         mm.SetInstanceTransform(0, Transform3D.Identity);
         return new MultiMeshInstance3D { Multimesh = mm, CastShadow = GeometryInstance3D.ShadowCastingSetting.Off };
     }
@@ -206,8 +326,10 @@ public partial class Haupt
         _nachwaermFertig = true;
         _nachwaermAnsicht?.QueueFree();
         _nachwaermAnsicht = null;
+        _nachwaermBegleiter?.QueueFree();
+        _nachwaermBegleiter = null;
         _nachwaermKamera = null;
         GD.Print(string.Create(CultureInfo.InvariantCulture,
-            $"GPBERICHT nachwaermen fertig programme={_nachwaermListe.Count} (100 %: {_nachwaermListe.Count(e => e.Skala >= 1f)}, {NachwaermSkala * 100:0} %: {_nachwaermListe.Count(e => e.Skala < 1f)}) ms={_nachwaermUhr.Elapsed.TotalMilliseconds:0}"));
+            $"GPBERICHT nachwaermen fertig programme={_nachwaermListe.Count} (100 %: {_nachwaermListe.Count(e => e.Skala >= 1f)}, davon mit Vorpass {_nachwaermVorpassZahl}, {NachwaermSkala * 100:0} %: {_nachwaermListe.Count(e => e.Skala < 1f)}) ms={_nachwaermUhr.Elapsed.TotalMilliseconds:0}"));
     }
 }

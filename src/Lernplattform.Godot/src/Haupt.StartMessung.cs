@@ -45,7 +45,8 @@ public partial class Haupt
     {
         if (!Zeitbuch.An)
         {
-            if (StartmessungDatei() is null)
+            // A 1.66.1 (Weisung GU-29 Punkt 2): auch im echten Spiel (aus der App) die ersten 30 s ab dem ersten Stadtbild
+            if (StartmessungDatei() is null && (!AusApp || _zeitbuchStart.Fertig))
             {
                 return;
             }
@@ -57,7 +58,18 @@ public partial class Haupt
         _zbLetztesBild = _zbAb > 0 ? new Zeitbuch.Bild(jetzt - _zbAb, teile, _zbPipelines >= 0 ? p - _zbPipelines : 0) : null;
         _zbAb = jetzt;
         _zbPipelines = p;
+        if (_zbLetztesBild is { } b && _ersteBildMs >= 0 && !_zeitbuchStart.Fertig)
+        {
+            var ticks = Time.GetTicksMsec();
+            if (!_zeitbuchStart.Bild(ticks / 1000.0, (ticks - _ersteBildMs) / 1000.0, b) && StartmessungDatei() is null)
+            {
+                Zeitbuch.An = false;
+            }
+        }
     }
+
+    /// <summary>A 1.66.1 (Weisung GU-29 Punkt 2): langsame Bilder der ersten 30 s im Spiel, zerlegt fuer den Bericht.</summary>
+    private readonly ZeitbuchStart _zeitbuchStart = new();
 
     private string? StartmessungDatei()
     {
@@ -138,6 +150,10 @@ public partial class Haupt
             _sm.Punkt("Start bis erste Tafel", jetzt);
             SmLayout("Platzwahl");
         }
+        if (_smJetzt is { Name: "Durchsicht" })
+        {
+            SmDurchsichtTakt(jetzt);   // A 1.66.1 (GU-28 Punkt 3, Haupt.DurchsichtProbe.cs)
+        }
         if (_smJetzt is { } s)
         {
             if (!_smAngekommen)
@@ -205,6 +221,13 @@ public partial class Haupt
         }, SmTafelGezeichnet));
         _smSchritte.Enqueue(("Tafel Figur anlegen: Los geht's", () => SmKlick(t, "Los geht's"),
             () => _kern?.Spiel is not null && _spielTafel is { } neu && neu != t || (_kern?.Spiel is not null && SmTafelGezeichnet())));
+        // A 1.66.1 (GU-28 Punkt 3): Runde nur fuer die Durchsicht (Weg wie am Lenovo, startmessung.sh "durchsicht_mali")
+        if (Arg("--nur-durchsicht"))
+        {
+            _smSchritte.Enqueue(("Tafel schliessen", () => _spielTafel!.AllesSchliessen(), () => SmTafelGezeichnet() && !_spielTafel!.Offen));
+            _smSchritte.Enqueue(("Durchsicht", SmDurchsichtStarten, SmDurchsichtFertig));
+            return;
+        }
         // nach dem neuen Kern ist _spielTafel eine neue Tafel: die Seiten nehmen immer die aktuelle
         Seite("Uebersicht", () => _spielTafel!.UebersichtOeffnen());
         Seite("Reise", () => _spielTafel!.ReiseOeffnen());
@@ -217,6 +240,8 @@ public partial class Haupt
         bool Angekommen() => _kern?.Spiel is { Geht: false } sp && sp.Jetzt.Ort == _smZiel;
         _smSchritte.Enqueue(("Gehen zum fernsten Ort", () => SmGehen(null), Angekommen));
         _smSchritte.Enqueue(("Gehen nach Hause", () => SmGehen(SpielDaten.OrtZuhause), Angekommen));
+        // A 1.66.1 (GU-28 Punkt 3): erstes Durchsicht-Bild und Bilder/s mit und ohne Durchsicht (Haupt.DurchsichtProbe.cs)
+        _smSchritte.Enqueue(("Durchsicht", SmDurchsichtStarten, SmDurchsichtFertig));
         _smSchritte.Enqueue(("Innenraum betreten", () =>
         {
             if (_kern?.Spiel is not { KannBetreten: true } sp || !sp.Betreten())
@@ -313,7 +338,8 @@ public partial class Haupt
                 _sm?.Fehlt("Pruefzeilen liefen nie waehrend des Gehens (Runde belegt nichts)");
             }
         }
-        _sm?.GrenzenPruefen("", true, "Gehen", fehler is null, Arg("--startmessung-grenzen-gegenprobe") ? 0.01 : 1, nurGehen: dauernd);
+        _sm?.GrenzenPruefen("", true, "Gehen", fehler is null && !Arg("--nur-durchsicht"), Arg("--startmessung-grenzen-gegenprobe") ? 0.01 : 1,
+            nurGehen: dauernd || Arg("--nur-durchsicht"));
         var bericht = (_sm ?? new StartMessung()).Bericht();
         // GU-16: Zerlegung nur als Angabe hinter dem Ergebnis (kein Messpunkt, aendert gruen/rot nicht)
         if (_smZerlegung.Count > 0)

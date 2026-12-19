@@ -462,6 +462,7 @@ public partial class Haupt : StadtBild
             _laufend.Bild(abstand, gpu, cpu, dreiecke, aufrufe, aufrufeGesamt, schattenAufrufe);
         }
         BildLogSchritt(jetzt, abstand, Stopwatch.GetElapsedTime(_logikAb).TotalMilliseconds, cpu, gpu);
+        DurchWegTakt(abstand); // A 1.66.1 (Weisung GU-29 Punkt 1): Mess-Fassung der Durchsicht
         FotoSchritt();
         GrafikwegSchritt(jetzt, abstand, gpu, cpu, dreiecke, aufrufe);
         AnpassungTakt(jetzt, abstand, gpu); // Umstieg Godot GU-02 L5

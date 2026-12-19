@@ -38,7 +38,8 @@ public sealed class GodotNachwaermenTests
         Assert.Contains("_nachwaermListe.Add((d, NachwaermArt.Netz, 1f));", n, StringComparison.Ordinal);
         Assert.Contains("foreach (var quelle in _stadtTeileMat.Distinct())", n, StringComparison.Ordinal);
         Assert.Contains("if (_anpassung.An)", n, StringComparison.Ordinal);
-        Assert.Contains("_nachwaermListe.Add((m, art, NachwaermSkala));", n, StringComparison.Ordinal);
+        Assert.Contains("JedesProgramm(NachwaermSkala);", n, StringComparison.Ordinal);
+        Assert.Contains("_nachwaermListe.Add((m, art, skala));", n, StringComparison.Ordinal);
         Assert.Contains("foreach (var m in _materialien.ToList())", n, StringComparison.Ordinal);
         Assert.Contains("[ShaderFuer(true, t, true), ShaderFuer(true, t), _instanzTeile[t]]", n, StringComparison.Ordinal);
         Assert.Contains("InnenMaterial(0f)", n, StringComparison.Ordinal);
@@ -70,6 +71,46 @@ public sealed class GodotNachwaermenTests
         Assert.Contains("private static Shader Gleich(Shader neu, Shader vorhanden) => string.Equals(neu.Code, vorhanden.Code, StringComparison.Ordinal) ? vorhanden : neu;", s, StringComparison.Ordinal);
         // die Instanz-Fassungen muessen vorher stehen
         Assert.True(s.IndexOf("_instanzFest[0][t] = FestShader(", StringComparison.Ordinal) < s.IndexOf("_bewegtFest[0][t] = Gleich(", StringComparison.Ordinal));
+    }
+
+    /// <summary>
+    /// A 1.66.1 (Weisung GU-28 Punkt 1a, Lenovo: Steher beim ersten durchsichtigen Haus): auf Geraeten mit Vorpass der Durchsicht jedes
+    /// Programm einmal bei 100 % neben einem Begleiter mit Durchsicht-Variante (Godot legt so die Tiefen-Fassung an), auch die Programme
+    /// der uebrigen Szene (Leute mit eigenen Daten je Stueck), erst wenn alles Bewegte gebaut ist; Gegenprobe --ohne-nachwaermen-vorpass.
+    /// </summary>
+    [Fact]
+    public void Nachwaermen_VorpassGeraete_JedesProgrammMitBegleiter()
+    {
+        var n = Lesen(Ordner + "Haupt.Nachwaermen.cs");
+        Assert.Contains("var vorpass = !Arg(\"--ohne-durchsicht\") && !Arg(\"--ohne-nachwaermen-vorpass\") && VorpassFuerDurchsicht() && _durchJeQuelle.Count > 0;", n, StringComparison.Ordinal);
+        Assert.Contains("JedesProgramm(1f);", n, StringComparison.Ordinal);
+        Assert.Contains("MaterialOverride = _durchJeQuelle.Values.First(),", n, StringComparison.Ordinal);
+        Assert.Contains("SzeneMaterialien(this, Fremd);", n, StringComparison.Ordinal);
+        Assert.Contains("UseCustomData = daten, UseColors = daten", n, StringComparison.Ordinal);
+        Assert.Contains("if (_nachwaermNr < 0 && _bewegtAufbau < BewegtTeile)", n, StringComparison.Ordinal);
+        Assert.Contains("_nachwaermBegleiter?.QueueFree();", n, StringComparison.Ordinal);
+    }
+
+    /// <summary>A 1.66.1 (GU-28 Punkt 3): Start-Test-Schritt "Durchsicht" mit Grenzen, Runde wie am Lenovo und Gegenproben.</summary>
+    [Fact]
+    public void StartTest_Durchsicht_WieAmLenovo_MitGegenproben()
+    {
+        var p = Lesen(Ordner + "Haupt.DurchsichtProbe.cs");
+        Assert.Contains("public const double DpErstesZuschlagMs = 100;", p, StringComparison.Ordinal);
+        Assert.Contains("public const double DpMitFaktor = 1.25;", p, StringComparison.Ordinal);
+        Assert.Contains("Grenze: Durchsicht erstes Bild", p, StringComparison.Ordinal);
+        Assert.Contains("Grenze: Durchsicht Mitte mit", p, StringComparison.Ordinal);
+        var m = Lesen(Ordner + "Haupt.StartMessung.cs");
+        Assert.Equal(2, System.Text.RegularExpressions.Regex.Matches(m, "\\(\"Durchsicht\", SmDurchsichtStarten, SmDurchsichtFertig\\)").Count);
+        var d = Lesen(Ordner + "Haupt.Durchsicht.cs");
+        Assert.Contains("if (_durchErzwungen is { } erzwungen)", d, StringComparison.Ordinal);
+        var s = Lesen("werkzeuge/godot/startmessung.sh");
+        Assert.Contains("printf '[rendering]\\n\\ndriver/depth_prepass/enable=false\\n' > \"$p/override.cfg\"", s, StringComparison.Ordinal);
+        Assert.Contains("mali durchsicht_mali\n", s, StringComparison.Ordinal);
+        Assert.Contains("mali durchsicht_mali_gegenprobe --ohne-nachwaermen-vorpass", s, StringComparison.Ordinal);
+        Assert.Contains("for f in startmessung startmessung2 startmessung3 pruefzeilen durchsicht_mali; do", s, StringComparison.Ordinal);
+        Assert.Contains("\"Grenze: Durchsicht erstes Bild\" \"Grenze: Durchsicht Mitte mit\" \"Grenze: Durchsicht Wegwechsel\"; do", s, StringComparison.Ordinal);
+        Assert.Contains("grep -q \"Grenze: Durchsicht erstes Bild\" \"$aus/durchsicht_mali_gegenprobe.txt\"", s, StringComparison.Ordinal);
     }
 
     [Fact]
