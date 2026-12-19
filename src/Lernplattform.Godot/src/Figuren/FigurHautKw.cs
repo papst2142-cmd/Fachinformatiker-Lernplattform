@@ -25,6 +25,13 @@ public static class FigurHautKw
     public const float HautRand = 0.06f, HalsRand = 0.015f, HautRandBeinRock = 0.18f, RandZug = 0.006f;
     public const int Insel = 400, InselBein = 20;
 
+    /// <summary>A 1.68.0 (Nico 19.12., Haut am Revers beim Rennen): beim Hosenanzug sah man im Schlitz zwischen Top und Revers
+    /// Hautspitzen der Schulter (clavicle/spine_03, Hautrand 6 cm blieb stehen). Dort Hautrand nur 2 cm. Nur Hosenanzug (andere Outfits
+    /// nicht geprueft). Schalter B2VRANDSCHULTER=alt = 6 cm (Gegenprobe).</summary>
+    public const float HautRandSchulterHosenanzug = 0.02f;
+
+    public static bool RandSchulterAlt => System.Environment.GetEnvironmentVariable("B2VRANDSCHULTER") == "alt";
+
     /// <summary>Nur fuer Vergleich/Gegenprobe (Schalter B2VHOSENROHR=aus): Rohr ohne Wade (Stand vor P12-957).</summary>
     public static bool HosenRohrAus => System.Environment.GetEnvironmentVariable("B2VHOSENROHR") == "aus";
 
@@ -133,6 +140,7 @@ public static class FigurHautKw
         var neu = new ArrayMesh();
         var bericht = new List<string>();
         var hk = FigurNetz.HautVon(sk, m, null);
+        var schulterEng = !RandSchulterAlt && stoff.Teil.Any(t => t.Contains("_Hosenanzug_", StringComparison.Ordinal));
         for (var k = 0; k < m.Mesh.GetSurfaceCount(); k++)
         {
             var ar = m.Mesh.SurfaceGetArrays(k);
@@ -274,7 +282,7 @@ public static class FigurHautKw
             for (var v = 0; v < n && frei.Count > 0; v++)
             {
                 if (!bedeckt[v]) { continue; }
-                var hri = bn[v] == "neck_01" ? HalsRand : mitRock && bn[v].StartsWith("thigh", StringComparison.Ordinal) ? HautRandBeinRock : HautRand;
+                var hri = bn[v] == "neck_01" ? HalsRand : mitRock && bn[v].StartsWith("thigh", StringComparison.Ordinal) ? HautRandBeinRock : (schulterEng && (bn[v].StartsWith("clavicle", StringComparison.Ordinal) || bn[v] == "spine_03")) ? HautRandSchulterHosenanzug : HautRand;
                 var best = Naechste(vv[v], hri);
                 if (best < hri)
                 {

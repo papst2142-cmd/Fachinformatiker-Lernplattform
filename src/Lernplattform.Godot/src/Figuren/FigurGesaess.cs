@@ -235,10 +235,15 @@ public static class FigurGesaess
     /// Sprint mit dem Bein (Stufe 44,5 mm). Schalter B2OBENANLIEGEND=aus = alt (Gegenprobe).</summary>
     public const float AnliegendVoll = 0.015f, AnliegendNull = 0.04f;
 
+    /// <summary>A 1.68.0 (Nico 19.12., Blazer-Saum seitlich zackig an der Huefte beim Rennen): beim Hosenanzug endet die Rampe erst bei
+    /// 8 cm (vorher 4 cm), der Saum folgt dem Bein weicher. Nur Hosenanzug (andere Outfits nicht geprueft). Schalter B2ANLIEGENDNULL=alt = 4 cm.</summary>
+    public const float AnliegendNullHosenanzug = 0.08f;
+
     public static bool AnliegendAus => System.Environment.GetEnvironmentVariable("B2OBENANLIEGEND") == "aus";
 
     public static int HoseGewichte(Skeleton3D sk, MeshInstance3D koerper, MeshInstance3D hose, bool nurAnliegend = false)
     {
+        var anliegendNull = hose.Name.ToString().Contains("_Hosenanzug_", StringComparison.Ordinal) && System.Environment.GetEnvironmentVariable("B2ANLIEGENDNULL") != "alt" ? AnliegendNullHosenanzug : AnliegendNull;
         var kh = FigurNetz.HautVon(sk, koerper, null);
         var gel = Gelenke(sk, kh[0]);
         var gy = (gel[0].G.Y + gel[1].G.Y) / 2f;
@@ -281,7 +286,7 @@ public static class FigurGesaess
                 if (!cache.TryGetValue(key, out var fertig))
                 {
                     var naechste = Enumerable.Range(0, kp.Count).Select(i => (i, d: kp[i].DistanceSquaredTo(r[v]))).OrderBy(x => x.d).ThenBy(x => x.i).Take(Nachbarn).ToArray();
-                    if (nurAnliegend && !AnliegendAus && naechste.Length > 0) { f *= 1f - Glatt(AnliegendVoll, AnliegendNull, MathF.Sqrt(naechste[0].d)); }
+                    if (nurAnliegend && !AnliegendAus && naechste.Length > 0) { f *= 1f - Glatt(AnliegendVoll, anliegendNull, MathF.Sqrt(naechste[0].d)); }
                     var summe = new Dictionary<int, float>();
                     var gs = 0f;
                     foreach (var (i, d2) in naechste)
