@@ -76,7 +76,7 @@ jobs:
         run: |
           set -euo pipefail
           s=$(date +%s)
-          timeout 1800 "$GODOT" --headless --import 2>&1 | grep -E "ERROR|SHADER" | grep -v "EditorSettings not" || true
+          bash "$GITHUB_WORKSPACE/werkzeuge/godot/importieren.sh" "$GODOT"
           dotnet build -c Debug 2>&1 | grep -E " error |Build succeeded" | sort -u
           echo "Import und Bau: $(( $(date +%s) - s )) s"
       # A 1.61.0 (P456 Welle 0, Abnahmesatz S3): die Stadt-Darstellung allein gegen die Engine uebersetzen; nutzt eine Datei
@@ -249,7 +249,7 @@ jobs:
           set -euo pipefail
           dotnet run --project werkzeuge/godot/erzeuger -c Release -- . src/Lernplattform.Godot/daten
           cd src/Lernplattform.Godot
-          timeout 1800 "$GODOT" --headless --import 2>&1 | grep -E "ERROR|SHADER" | grep -v "EditorSettings not" || true
+          bash "$GITHUB_WORKSPACE/werkzeuge/godot/importieren.sh" "$GODOT"
           dotnet build -c Debug 2>&1 | grep -E " error |Build succeeded" | sort -u
       # S 0.82.0 (Weisung P12-959, Werkzeug in Godot W1): die Ansicht des Stadtbau-Werkzeugs (Export wie im Paket) zeigt die
       #   aktive Fassung bildpunktgleich zum Spiel (--nur-stadt); Tor: 0 Bildpunkte verschieden, Gegenprobe in jedem Bild erkannt
@@ -316,7 +316,7 @@ jobs:
             exit 0
           fi
           dotnet run --project werkzeuge/godot/erzeuger -c Release -- . src/Lernplattform.Godot/daten
-          (cd src/Lernplattform.Godot && timeout 1800 "$GODOT" --headless --import 2>&1 | grep -E "ERROR" | grep -v "EditorSettings not" || true; dotnet build -c Debug 2>&1 | grep -E " error |Build succeeded" | sort -u)
+          (cd src/Lernplattform.Godot && bash "$GITHUB_WORKSPACE/werkzeuge/godot/importieren.sh" "$GODOT" ERROR && dotnet build -c Debug 2>&1 | grep -E " error |Build succeeded" | sort -u) || exit 1
           xvfb-run -a -s "-screen 0 1400x900x24" bash werkzeuge/godot/bilderprobe.sh "$GODOT" src/Lernplattform.Godot "$GITHUB_WORKSPACE/ausgabe/bilderprobe/alt" voll
       - uses: actions/upload-artifact@v7
         if: always()
@@ -736,12 +736,13 @@ jobs:
           set -euo pipefail
           dotnet run --project werkzeuge/godot/erzeuger -c Release -- . src/Lernplattform.Godot/daten
           cd src/Lernplattform.Godot
-          timeout 1800 "$GODOT" --headless --import 2>&1 | grep -E "ERROR|SHADER" | grep -v "EditorSettings not" || true
+          bash "$GITHUB_WORKSPACE/werkzeuge/godot/importieren.sh" "$GODOT"
           dotnet build -c Debug 2>&1 | grep -E " error |Build succeeded" | sort -u
       - name: Teilliste rechnen (figurteile.py, Weisung L-77)
         run: |
           set -euo pipefail
           python3 -I werkzeuge/ci/figurteile.py selbsttest
+          bash werkzeuge/godot/importieren.sh selbsttest
           python3 -I werkzeuge/ci/figurteile.py pruefen
           liste=$(python3 -I werkzeuge/ci/figurteile.py teil ${{ matrix.teil }})
           test -n "$liste"
@@ -797,7 +798,7 @@ jobs:
           set -euo pipefail
           dotnet run --project werkzeuge/godot/erzeuger -c Release -- . src/Lernplattform.Godot/daten
           cd src/Lernplattform.Godot
-          timeout 1800 "$GODOT" --headless --import 2>&1 | grep -E "ERROR|SHADER" | grep -v "EditorSettings not" || true
+          bash "$GITHUB_WORKSPACE/werkzeuge/godot/importieren.sh" "$GODOT"
           dotnet build -c Debug 2>&1 | grep -E " error |Build succeeded" | sort -u
       - uses: actions/download-artifact@v8
         with:
