@@ -44,8 +44,9 @@ public static class FigurFeder
 
     /// <summary>Rock 7 Schritt 2 (Nico 18.12.2026 12:35 MEZ, Rennen: Knie und Wade des hinteren Beins durch den Stoff am Saum): Radius
     /// der Gelenke ab Glied <see cref="GelenkUntenAb"/> (Saum). 1,2 cm fuer alle Gelenke machte den Saum sauber, liess aber beim Sitzen
-    /// die Finger tiefer in den Stoff sinken; darum nur unten. Probe laeuft.</summary>
-    public static float GelenkUnten = Wert("B2FEDERGELENKU", 0.004f);
+    /// die Finger tiefer in den Stoff sinken; darum nur unten. Rock 13 (Nico 19.12.2026 11:11 MEZ OK): 4 cm, zusammen mit
+    /// FigurFederZusammen.Zwischen (Sitzen und Hocke sehen gleich aus, Rock12_Sitzen_Hocke_unveraendert).</summary>
+    public static float GelenkUnten = Wert("B2FEDERGELENKU", 0.04f);
 
     /// <summary>Erstes Glied mit <see cref="GelenkUnten"/>.</summary>
     public static int GelenkUntenAb = (int)Wert("B2FEDERGELENKAB", 4f);

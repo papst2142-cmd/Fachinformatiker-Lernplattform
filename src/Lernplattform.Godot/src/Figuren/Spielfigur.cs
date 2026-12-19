@@ -216,6 +216,11 @@ public sealed class FigurGangDaten
 public sealed class Spielfigur
 {
     private readonly FigurModell _m;
+
+    private float _laufen;
+
+    /// <summary>Rock 13: Zeit (s) fuer den weichen Wechsel des Laufen-Anteils im Rock-Ausgleich.</summary>
+    public const float LaufenWechsel = 0.25f;
     private readonly FigurGelenke _gl;
     private readonly FigurGangDaten _gang;
     private readonly Transform3D _skelZuModell;
@@ -957,6 +962,9 @@ public sealed class Spielfigur
         bool ichSicht = false)
     {
         var skala = _m.Skala * einheiten;
+        // Rock 13: Rock-Mitten nur beim Gehen/Laufen aus den Beinen schieben, weich ueber LaufenWechsel s ein und aus
+        _laufen = Mathf.MoveToward(_laufen, tun == FigurTun.Gehen && ms > 0.05f ? 1f : 0f, dt / LaufenWechsel);
+        if (FigurFederZusammen.Von(_m.Skelett) is { } zus) { zus.Laufen = _laufen; }
         // Drehung weich nachfuehren (hoechstens 540 Grad je Sekunde), beim ersten Bild sofort; in der Ich-Sicht sofort
         // (P12-902: die ganze Figur dreht mit dem Blick, das Auge bleibt vor dem Gesicht)
         var ziel = Mathf.DegToRad(richtung);
