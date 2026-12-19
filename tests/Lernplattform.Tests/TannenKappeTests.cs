@@ -200,7 +200,7 @@ public sealed class TannenKappeTests
     {
         Assert.Equal(14, Tannenersatz.KappeZusatz);
         var shader = File.ReadAllText(Path.Combine(Pfade.Wurzel, "src", "Lernplattform.App", "Spiel", "StadtFlaeche.Shader.cs"));
-        Assert.Contains("bool kappe = roh.g > 13.0;", shader, StringComparison.Ordinal);
-        Assert.Contains("s *= kappe ? 1.0 : smoothstep(0.15, 0.35, fn.y);", shader, StringComparison.Ordinal);
+        Assert.Contains("float kappe = step(13.0, roh.g);", shader, StringComparison.Ordinal);
+        Assert.Contains("s *= mix(smoothstep(0.15, 0.35, fn.y), 1.0, kappe);", shader, StringComparison.Ordinal);
     }
 }
