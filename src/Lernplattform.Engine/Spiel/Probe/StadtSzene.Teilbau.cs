@@ -33,6 +33,11 @@ public sealed partial class StadtSzene
         /// <summary>V3b: je Kachel Abdruck und feste Netze (mit, ohne Kleingruen) aus dem letzten Grenzen live (<see cref="KachelnPacken"/>).</summary>
         internal Dictionary<Lernplattform.Core.Stadtbau.Stadtteile.Kachel, (KachelAbdruck Ein, Netz Mit, Netz Ohne)> Kacheln = [];
 
+        /// <summary>P12-1049: Rahmen, Netz und Kachel-Antworten je Laterne (siehe <see cref="LaterneRahmenMitVorrat"/>).</summary>
+        internal Dictionary<(Vector2 Ort, bool Doppelt, Vector2 Richtung, float Breite, float Tiefe, bool Grosszuegig), LaterneVorrat> Laternen = [];
+
+        internal readonly HashSet<(Vector2 Ort, bool Doppelt, Vector2 Richtung, float Breite, float Tiefe, bool Grosszuegig)> LaternenGenutzt = [];
+
         /// <summary>V3b: Hausnetze der Kacheln aus dem letzten Grenzen live (nach Kennung, mit ihren Eingaben).</summary>
         internal Dictionary<string, (HausEingang Ein, Netz Netz)> KachelHaeuser = [];
 
@@ -72,6 +77,7 @@ public sealed partial class StadtSzene
                 Paket = null;
                 Kacheln = [];
                 KachelHaeuser = [];
+                Laternen = [];
                 Weitere = [];
                 Grafik = grafik;
             }
@@ -81,6 +87,10 @@ public sealed partial class StadtSzene
             NeuGebaut = 0;
         }
     }
+
+    /// <summary>P12-1049: Rahmen und Netz einer Laterne (wie <see cref="LaterneRahmen"/>) und die Antwort je Kachel, ob nach
+    /// <see cref="Netz.NurKachel"/> ein Dreieck bleibt.</summary>
+    internal sealed record LaterneVorrat(float MinX, float MaxX, float MinZ, float MaxZ, Netz? Netz, Dictionary<Lernplattform.Core.Stadtbau.Stadtteile.Kachel, bool> Kacheln);
 
     /// <summary>Ein Ort aus einem Bau: alles, was die Schleife der Orte anhaengt, mit Stellen relativ zum Anfang des Orts.</summary>
     internal sealed record OrtBau(string Schluessel, Teil[] Teile, ModellStueck[] Stuecke, (double, double, double, double)[] Hindernisse,

@@ -147,6 +147,7 @@ public static class Schere
     /// <summary>P12-1026 Gegenprobe: ohne Vorrat der Schnitte (jeder Schnitt eines neu geschnittenen Stadtteils wird gerechnet).</summary>
     public static bool SchnitteAusFuerProbe { get; set; }
 
+
     /// <summary>Hoehe einer flachen Schicht nach der Schere (Gehweg und Pflaster-Wege eine Bordsteinhoehe ueber dem Boden).</summary>
     private static float NeuY(float y, Vector3 farbe, bool schraeg) =>
         Math.Abs(y - GehwegY) < 0.0005f || WegHoch(y, farbe, schraeg) ? BodenY + Bordstein : Ziel(y, farbe);
@@ -233,8 +234,11 @@ public static class Schere
             }
         }
         var ganzNeu = !reihenfolgeGleich;
-        // Decken eines Netzes wie im letzten Bau (fuer die Bodenflicken)
-        bool NetzDeckenGleich(int n) => gleich[n] || (vorrat!.Netze.GetValueOrDefault(netze[n].Name)?.Beitrag is { } a && a.GleichWie(beitraege[n]!));
+        // Decken eines Netzes wie im letzten Bau (fuer die Bodenflicken). S 0.83.0 (P12-1049): der Flicken liest von den Decken nur
+        // Lage und Hoehe in ihrer Reihenfolge (Ausgabe.Schnitt), nicht die Nummern der Ecken; ein Stadtteil, in dem nur Dinge dazukamen
+        // oder wegfielen (Baeume aus dem Instanz-Satz), behaelt so seinen Flicken
+        bool NetzDeckenGleich(int n) => gleich[n] || (vorrat!.Netze.GetValueOrDefault(netze[n].Name)?.Beitrag is { } a
+            && a.DeckenLageGleich(beitraege[n]!));
         // Rand um den Bereich: zwei Zellen der Gitter (Abfragen nehmen ganze Zellen, Sockel-Inseln und Kanten reichen ueber den Rahmen)
         const float VorratRand = 4f;
         bool Betroffen(int n)
@@ -629,6 +633,25 @@ public static class Schere
             {
                 yield return d;
             }
+        }
+
+        /// <summary>P12-1049: gleiche Decken nach Lage und Hoehe in derselben Reihenfolge (ohne die Nummern der Ecken).</summary>
+        public bool DeckenLageGleich(Beitrag b)
+        {
+            if (Decken.Count != b.Decken.Count)
+            {
+                return false;
+            }
+            for (var i = 0; i < Decken.Count; i++)
+            {
+                var (x, y) = (Decken[i], b.Decken[i]);
+                if (BitConverter.SingleToInt32Bits(x.Y) != BitConverter.SingleToInt32Bits(y.Y) || !Bits(x.P0, y.P0) || !Bits(x.P1, y.P1) || !Bits(x.P2, y.P2))
+                {
+                    return false;
+                }
+            }
+            return true;
+            static bool Bits(Vector2 p, Vector2 q) => BitConverter.SingleToInt32Bits(p.X) == BitConverter.SingleToInt32Bits(q.X) && BitConverter.SingleToInt32Bits(p.Y) == BitConverter.SingleToInt32Bits(q.Y);
         }
 
         public bool GleichWie(Beitrag b) => Decken.SequenceEqual(b.Decken) && Anwaerter.SequenceEqual(b.Anwaerter) && Schichten.SequenceEqual(b.Schichten) && Gleis.SequenceEqual(b.Gleis);

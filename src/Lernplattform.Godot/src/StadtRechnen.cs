@@ -112,13 +112,32 @@ public static class StadtRechnen
             Meter = StadtSzene.Meter,
         };
         var nachSha = new Dictionary<string, int>(StringComparer.Ordinal);
-        int Netz(string name, int art, Netz n) => Feld(name, art, n.EckenFeld.ToArray(), MemoryMarshal.Cast<uint, int>(n.IndizesFeld).ToArray());
-        int Feld(string name, int art, float[] e, int[] ix)
+        // S 0.83.0 (P12-1049, Teilbau unter 400 ms): mit Vorrat bekommt ein Netz, das dasselbe Objekt ist wie im letzten Bau (Stadtteil
+        // oder Haus aus dem Vorrat der Szene), seine Felder und seine Pruefsumme von dort (gleiches Objekt, gleiche Bytes)
+        var felderNeu = teilbau is null ? null : new Dictionary<Netz, (float[] E, int[] Ix, string Sha)>(ReferenceEqualityComparer.Instance);
+        int Netz(string name, int art, Netz n)
+        {
+            if (felderNeu is not null && (teilbau!.Felder.TryGetValue(n, out var f) || felderNeu.TryGetValue(n, out f)))
+            {
+                felderNeu[n] = f;
+                return Feld(name, art, f.E, f.Ix, f.Sha);
+            }
+            var e = n.EckenFeld.ToArray();
+            var ix = MemoryMarshal.Cast<uint, int>(n.IndizesFeld).ToArray();
+            var sha = Pruefsumme(e, ix);
+            felderNeu?.Add(n, (e, ix, sha));
+            return Feld(name, art, e, ix, sha);
+        }
+        static string Pruefsumme(float[] e, int[] ix)
         {
             using var sha = IncrementalHash.CreateHash(HashAlgorithmName.SHA256);
             sha.AppendData(MemoryMarshal.AsBytes(e));
             sha.AppendData(MemoryMarshal.AsBytes(ix));
-            var schluessel = Convert.ToHexString(sha.GetHashAndReset()) + art.ToString(CultureInfo.InvariantCulture);
+            return Convert.ToHexString(sha.GetHashAndReset());
+        }
+        int Feld(string name, int art, float[] e, int[] ix, string? pruefsumme = null)
+        {
+            var schluessel = (pruefsumme ?? Pruefsumme(e, ix)) + art.ToString(CultureInfo.InvariantCulture);
             if (nachSha.TryGetValue(schluessel, out var schon))
             {
                 return schon;
@@ -138,6 +157,10 @@ public static class StadtRechnen
             kachelInfo.Add((k, Netz(name + ":mit", 12, pm.Fest), Netz(name + ":ohne", 13, po.Fest),
                 [.. pm.Haeuser.Select(h => Netz(name + ":haus:" + h.Haus.Id, 1, h.Netz))],
                 [.. po.Haeuser.Select(h => Netz(name + ":haus_ohne:" + h.Haus.Id, 1, h.Netz))]));
+        }
+        if (felderNeu is not null)
+        {
+            teilbau!.Felder = felderNeu;
         }
         // GP-33 Schere: Boden und Stadtteile ersetzen (Name und Art bleiben), Dinge darauf mit herunter
         Schere.Schichten? schichten = null;
@@ -354,6 +377,9 @@ public static class StadtRechnen
             return inhalt;
         }
         private GrafikBibliothek? _letzte;
+
+        /// <summary>P12-1049: Felder und Pruefsumme je Netz-Objekt des letzten Baus (nach Objekt, nicht nach Inhalt).</summary>
+        internal Dictionary<Netz, (float[] E, int[] Ix, string Sha)> Felder = new(ReferenceEqualityComparer.Instance);
 
         public StadtSzene.Vorrat Szene { get; } = new();
 
