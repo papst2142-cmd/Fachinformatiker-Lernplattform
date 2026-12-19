@@ -457,6 +457,19 @@ public sealed class FigurBau
                 Melde($"  frisur {frisur} ({datei}) dreiecke {FigurNetz.Dreiecke(ht[i].Item2)} kapuze {FigurNetz.Dreiecke(haar2[i].Mesh)}");
             }
             if (ht.Count != 1) { throw new InvalidOperationException($"Frisur {datei}: {ht.Count} Netze"); }
+            // Rock 16 (Nico 19.12.2026): Haar nahe der Kopfhaut folgt ihren Gewichten (Nacken), sonst tritt der Hinterkopf beim Beugen
+            // durch die Frisur (FigurHaarGewichte); nur die Frisur ohne Kapuze, der Bart bleibt am Kopf
+            if (frisur != "bart")
+            {
+                var kp = Netze(sk2).Where(x => FigurNetz.IstKoerper(x.Name)).ToList();
+                for (var i = 0; i < alle.Count; i++)
+                {
+                    if (alle[i].Item1 != "Haar") { continue; }
+                    var (gn, gz) = FigurHaarGewichte.VonHaut(sk2, alle[i].Item2, alle[i].Item3, kp);
+                    Melde($"  frisur {frisur} haar-gewichte von der haut: {gz} ecken");
+                    alle[i] = (alle[i].Item1, gn, alle[i].Item3);
+                }
+            }
             // A 1.65.0 (P12-940 Punkt 4): Normalen des Haars runder (FigurHautTon.HaarNormalen), sonst liegt die Tolle im Schatten
             if (frisur != "bart") { for (var i = 0; i < alle.Count; i++) { alle[i] = (alle[i].Item1, FigurHautTon.HaarNormalen(alle[i].Item2), alle[i].Item3); } }
             Schreiben(ubcDatei, k, alle, $"frisur_{k}_{frisur}.glb");
