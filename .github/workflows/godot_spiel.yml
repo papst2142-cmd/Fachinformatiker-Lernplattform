@@ -33,7 +33,7 @@ concurrency:
   cancel-in-progress: ${{ !inputs.aus_ci }}
 
 env:
-  GODOT_VERSION: "4.6.3"
+  GODOT_VERSION: "4.8"
   DOTNET_CLI_TELEMETRY_OPTOUT: "1"
   DOTNET_NOLOGO: "1"
   AVALONIA_TELEMETRY_OPTOUT: "1"
@@ -167,7 +167,7 @@ jobs:
             export GODOT_ANDROID_KEYSTORE_${t}_PATH=$HOME/probe-schluessel/probe.keystore GODOT_ANDROID_KEYSTORE_${t}_USER=godotspiel GODOT_ANDROID_KEYSTORE_${t}_PASSWORD=godotspiel
           done
           printf '[gd_resource type="EditorSettings" format=3]\n\n[resource]\nexport/android/android_sdk_path = "%s"\nexport/android/java_sdk_path = "%s"\n' \
-            "$ANDROID_HOME" "$JAVA_HOME" > ~/.config/godot/editor_settings-4.6.tres
+            "$ANDROID_HOME" "$JAVA_HOME" > ~/.config/godot/editor_settings-4.8.tres
           rm -rf android
           aus() { # $1 Vorlage, $2 Ziel, $3 Log, $4 Zusatz
             local s=$(date +%s)
@@ -315,9 +315,18 @@ jobs:
             echo "Vorversion $tag hat noch keine Bilderprobe (erste Fassung mit A 1.58.3): kein Vergleich, nur die Bilder dieses Stands" | tee -a "$GITHUB_WORKSPACE/ausgabe/bilderprobe/vorversion.txt"
             exit 0
           fi
+          # A 1.66.2 (Weisung GU-37, Umstieg Godot 4.8): die Vorversion laeuft mit IHRER Godot-Fassung (V aus ihrem holen.sh, mit
+          # ihren Pruefsummen geladen), sonst vergliche das Bild-Tor nach einem Godot-Wechsel nur den Code mit derselben Engine
+          valt=$(sed -n 's/^V=//p' werkzeuge/godot/holen.sh)
+          galt=$GODOT
+          if [ "$valt" != "$GODOT_VERSION" ]; then
+            bash werkzeuge/godot/holen.sh || exit 1
+            galt="$HOME/godot/Godot_v${valt}-stable_mono_linux_x86_64/Godot_v${valt}-stable_mono_linux.x86_64"
+          fi
+          echo "Godot der Vorversion: $valt ($galt)" | tee -a "$GITHUB_WORKSPACE/ausgabe/bilderprobe/vorversion.txt"
           dotnet run --project werkzeuge/godot/erzeuger -c Release -- . src/Lernplattform.Godot/daten
-          (cd src/Lernplattform.Godot && bash "$GITHUB_WORKSPACE/werkzeuge/godot/importieren.sh" "$GODOT" ERROR && dotnet build -c Debug 2>&1 | grep -E " error |Build succeeded" | sort -u) || exit 1
-          xvfb-run -a -s "-screen 0 1400x900x24" bash werkzeuge/godot/bilderprobe.sh "$GODOT" src/Lernplattform.Godot "$GITHUB_WORKSPACE/ausgabe/bilderprobe/alt" voll
+          (cd src/Lernplattform.Godot && bash "$GITHUB_WORKSPACE/werkzeuge/godot/importieren.sh" "$galt" ERROR && dotnet build -c Debug 2>&1 | grep -E " error |Build succeeded" | sort -u) || exit 1
+          xvfb-run -a -s "-screen 0 1400x900x24" bash werkzeuge/godot/bilderprobe.sh "$galt" src/Lernplattform.Godot "$GITHUB_WORKSPACE/ausgabe/bilderprobe/alt" voll
       - uses: actions/upload-artifact@v7
         if: always()
         with:
@@ -555,8 +564,8 @@ jobs:
           done
           exit $rc
 
-  # Phase 1 Welle 2 (Weisung GP-58): Godot-Teil am Mac. Export auf dem Mac selbst (universal, dann auf den Prozessor des
-  # Pakets verkleinert und ad hoc signiert, wie baue_release.sh), danach zwei Runden kopflos und eine Runde mit Fenster
+  # Phase 1 Welle 2 (Weisung GP-58): Godot-Teil am Mac. Export auf dem Mac selbst (seit Godot 4.8 je Prozessor des
+  # Pakets, Pruefung "nur dieser Prozessor", ad hoc signiert, wie baue_release.sh), danach zwei Runden kopflos und eine Runde mit Fenster
   # (Grafikweg-Messung mit Neustart, wie aus der App). Ohne echten Mac ist das der Beleg bis zu Nicos MacBook-Test.
   mac:
     name: godot (Mac ${{ matrix.rid }}, Export und Runden)
@@ -578,9 +587,10 @@ jobs:
         uses: actions/cache@v5
         with:
           path: |
-            ~/godot_lager/mac
+            ~/godot_lager/mac_*
             ~/Library/Application Support/Godot/export_templates
-          key: godot-${{ env.GODOT_VERSION }}-mono-mac-v1
+          # A 1.66.2 (Godot 4.8): Editor je Prozessor des Runners, darum eigener Speicher je Prozessor
+          key: godot-${{ env.GODOT_VERSION }}-mono-mac-${{ runner.arch }}-v1
       - name: Export macOS
         run: |
           s=$(date +%s)
@@ -660,9 +670,10 @@ jobs:
         uses: actions/cache@v5
         with:
           path: |
-            ~/godot_lager/mac
+            ~/godot_lager/mac_*
             ~/Library/Application Support/Godot/export_templates
-          key: godot-${{ env.GODOT_VERSION }}-mono-mac-v1
+          # A 1.66.2 (Godot 4.8): Editor je Prozessor des Runners, darum eigener Speicher je Prozessor
+          key: godot-${{ env.GODOT_VERSION }}-mono-mac-${{ runner.arch }}-v1
       - name: Werkzeuge
         run: dotnet tool install -g vpk --version 1.2.161
       - name: Release-Dateien bauen (ohne Hochladen)

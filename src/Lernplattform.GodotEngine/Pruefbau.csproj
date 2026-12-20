@@ -1,4 +1,4 @@
-<Project Sdk="Godot.NET.Sdk/4.6.3">
+<Project Sdk="Godot.NET.Sdk/4.8.0">
   <!-- A 1.61.0 (P456 Welle 0, Weisung P12-891, Abnahmesatz S3): Pruefbau der Stadt-Darstellung. Uebersetzt NUR die Dateien
        dieses Ordners gegen unsere Engine (Lernplattform.Engine, mit den Grundlagen) und Godot. Nutzt eine Datei etwas vom
        Spiel-Kern, vom Lernteil, vom Godot-Spiel (Lernplattform.GodotSpiel) oder vom Werkzeug, bricht dieser Bau

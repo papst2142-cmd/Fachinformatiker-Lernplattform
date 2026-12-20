@@ -1,5 +1,12 @@
 # Änderungen
 
+## A 1.66.2
+Das neue Spiel (Darstellung „Godot (Test)“) läuft jetzt mit der neueren Spiel-Grundlage Godot 4.8 statt 4.6.3.
+
+- Das Spiel sieht genauso aus und verhält sich genauso wie bisher. Die Tastenkombination Alt+Enter schaltet wie bisher nicht ins Vollbild.
+- Auf dem Mac enthält das Spiel jetzt nur noch den Teil für den eigenen Prozessor (Apple-Chip oder Intel). Der Spielteil braucht dafür mindestens macOS 13 auf Macs mit Apple-Chip und macOS 11 auf Intel-Macs; die Lernplattform selbst setzt auf Intel-Macs weiter macOS 14 voraus.
+- Lernstand und Spielstände bleiben erhalten.
+
 ## A 1.66.1
 Im neuen Spiel (Darstellung „Godot (Test)“) hängt das Bild nicht mehr, wenn zum ersten Mal ein Haus durchsichtig wird.
 

@@ -42,7 +42,7 @@ public partial class Haupt
                 Size = Vector2.Zero,
                 CustomMinimumSize = Vector2.Zero,
                 SelfModulate = new Color(1f, 1f, 1f, 0f),
-                AccessibilityLive = DisplayServer.AccessibilityLiveMode.Assertive,
+                AccessibilityLive = AccessibilityServer.AccessibilityLiveMode.Assertive,
             };
             // eigene Ebene: sagt auch, wenn noch keine Kopfzeile steht (Fenster und Kurzhinweise der Tafel, Figur-Anlage)
             var ebene = new CanvasLayer { Name = "AnsageEbene", Layer = 0 };
