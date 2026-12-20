@@ -61,7 +61,10 @@ public sealed class GodotVorwaermExtraTests
     {
         var a = Lesen(Ordner + "Haupt.Austausch.cs");
         // GU-15 Schritt 1 (54c79e9): --ende-nach wartet auch auf die Pruefzeilen im Hintergrund (und damit auf den Zwischenspeicher)
-        Assert.Contains("&& ((_ladeFertig && _pruefzeilen is null or { IsCompleted: true }) || jetzt >= _endeNachMs + EndeNachSpaetestensMs))", a, StringComparison.Ordinal);
+        // S 0.83.0 (Lauf 1681, Export-Start-Test "Kamera: keine Zeile"): und auf die Kamera-Fahrt der Pruefung (--pruefsummen)
+        Assert.Contains("&& ((_ladeFertig && _pruefzeilen is null or { IsCompleted: true } && _kameraHang is null or { IsCompleted: true })", a, StringComparison.Ordinal);
+        Assert.Contains("|| jetzt >= _endeNachMs + EndeNachSpaetestensMs))", a, StringComparison.Ordinal);
+        Assert.Contains("_kameraHang = Task.Run(() => KameraHangPruefen(d));", Lesen(Ordner + "Haupt.Nachladen.cs"), StringComparison.Ordinal);
         Assert.Contains("private const double EndeNachSpaetestensMs = 120_000;", a, StringComparison.Ordinal);
     }
 

@@ -29,6 +29,10 @@ public partial class Haupt
     private int _nachZahl;
     private bool _pruefsummenOffen;
 
+    /// <summary>S 0.83.0 (Lauf 1681, Start-Test aus dem Export "Kamera: keine Zeile"): die Kamera-Fahrt der Pruefung im Hintergrund;
+    /// <c>--ende-nach</c> wartet auf sie wie auf die Pruefzeilen (sonst endete die zweite Runde, bevor ihre Zeile geschrieben war).</summary>
+    private Task? _kameraHang;
+
     /// <summary>GU-15 Schritt 5 (zweiter Start): Grundlage gelesen; die Stadtteile im Ring Vor um den Start jetzt aus ihren Dateien,
     /// den Rest im Hintergrund (gleiche Reihenfolge wie beim Schneiden).</summary>
     private void NachladenAusSpeicher(Stadtdaten d, string speicher, string schluessel)
@@ -312,7 +316,7 @@ public partial class Haupt
         GD.Print("PRUEFSUMMEN geschrieben " + AlleArgs()[pi + 1]);
         _pruefsummenOffen = false;
         // P12-1043 H3: im Hintergrund die Kamera-Fahrt (rechnet einige Sekunden; der Waechter der Grafikmessung sieht sonst einen Haenger)
-        Task.Run(() => KameraHangPruefen(d));
+        _kameraHang = Task.Run(() => KameraHangPruefen(d));
     }
 
     /// <summary>StadtBild: freigegebene Hausnetze aus der Durchsicht nehmen (beim naechsten Bau setzt die Durchsicht sie neu).</summary>
