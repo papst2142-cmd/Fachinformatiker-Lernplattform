@@ -34,10 +34,12 @@ public partial class Haupt
     private void GucklochProbeTakt()
     {
         if (_gpNr < 0 || GucklochProbeOrdner() is not { } ordner || _kern?.Spiel is not { } sp || _kameraFuehrung is not { } f
-            || _netzeJeHaus is null || sp.ImInnenraum)
+            || _d is null || sp.ImInnenraum)
         {
             return;
         }
+        // auch mit --ohne-durchsicht (Vergleichsbilder ohne Durchsicht): Netze je Haus selbst bestimmen
+        _netzeJeHaus ??= Lernplattform.GodotTeil.KameraDurchsicht.NetzeJeHaus([.. _d.Netze.Select(n => n.Name)]);
         // nur das Stadtbild (wie die Bilderprobe): Tafel und Bedienelemente aus
         if (_tafelEbeneSpiel is not null)
         {
