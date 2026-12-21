@@ -3,6 +3,7 @@ using System.Globalization;
 using System.Text;
 using Godot;
 using Lernplattform.Core.Spiel;
+using Lernplattform.GodotEngine;
 using Lernplattform.GodotTeil;
 
 namespace Lernplattform.GodotSpiel;
@@ -271,6 +272,28 @@ public partial class Haupt : StadtBild
         _status.Text = "";
         NachDemAufbau();
         return _d is null;
+    }
+
+    /// <summary>
+    /// S 0.83.0 (Weisung P12-1043 Fund H3): Pruefung "Kamera" fuer den Start-Test (nur mit --pruefsummen): Kamerafahrt um alle
+    /// Zellen des Gelaendes der aktiven Fassung mit dem Gelaende, das die Spielkamera draussen bekommt (<see cref="KameraHang.Fuer"/>,
+    /// wie KameraFuehrung.Aktuell); Bereich des Spiels und freie Kamera wie die Bilderprobe. Soll: nie im Gelaende; Gegenprobe
+    /// GP_KAMERA_HANG_ALT=1 = rot.
+    /// </summary>
+    private static void KameraHangPruefen(Stadtdaten d)
+    {
+        var fassung = Lernplattform.Core.Stadtbau.AktiveFassung.Laden(Quelle.Lesen);
+        if (Lernplattform.Core.Spiel.Probe.Gelaende.Aus(fassung.Stadtdaten) is not { } g)
+        {
+            GD.Print("KAMERA_HANG kein Gelaende");
+            return;
+        }
+        var uhr = Stopwatch.StartNew();
+        var kennt = KameraHang.Fuer(g, false);
+        var spiel = KameraHang.Fahren(g, d.Breite, d.Tiefe, kennt, KameraHang.SpielAbstaende, KameraHang.SpielNeigungen);
+        var frei = KameraHang.Fahren(g, d.Breite, d.Tiefe, kennt, KameraHang.FreiAbstaende, KameraHang.FreiNeigungen);
+        GD.Print(string.Create(CultureInfo.InvariantCulture,
+            $"KAMERA_HANG Zellen {spiel.Zellen}, Spiel: Blicke {spiel.Blicke}, im Gelaende {spiel.ImGelaende}, gerueckt {spiel.Gerueckt}; frei: Blicke {frei.Blicke}, im Gelaende {frei.ImGelaende}, gerueckt {frei.Gerueckt}, kleinster Abstand {frei.KleinsterAbstand:0.###}, {uhr.ElapsedMilliseconds} ms"));
     }
 
     /// <summary>A 1.61.0: Figur als Kapsel in Groesse und Augenhoehe der Spielfigur (GP-37: Kapsel bleibt in Phase 1, Masse aus

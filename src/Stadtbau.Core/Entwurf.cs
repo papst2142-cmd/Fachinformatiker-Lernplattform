@@ -78,7 +78,7 @@ public sealed class Entwurf
         if (wert is not null)
         {
             // feste Reihenfolge fassade, dach, rahmen
-            Farben.Add(new(teil, teil == Gebaeudefarben.TuerSchluessel ? wert : wert.ToUpperInvariant()));
+            Farben.Add(new(teil, teil == Gebaeudefarben.TuerSchluessel && !Gebaeudefarben.TuerEigene(wert) ? wert : wert.ToUpperInvariant()));
             var sortiert = Farben.OrderBy(f => Array.IndexOf(Gebaeudefarben.AlleSchluessel, f.Key)).ToList();
             Farben.Clear();
             Farben.AddRange(sortiert);

@@ -25,8 +25,9 @@ public sealed class Blueprint
     /// Editor); Format 1 (bis S 0.8.0) bleibt lesbar. S 0.31.0 (Sammelliste 264): Format 3 mit dem Feld <c>farben</c>
     /// (Fassade, Dach, Rahmen wie <c>stadtdaten.farben</c>, null = wie das Modell); Format 1 und 2 bleiben lesbar. S 0.77.0
     /// (Welle G5a): Format 4 mit dem Feld <c>texturen</c> (Wand, Dach wie <c>stadtdaten.texturen</c>), nur wenn das Gebaeude eine
-    /// Texturwahl hat; jeder andere Blueprint bleibt Format 3 und bitgleich.</summary>
-    public const long FormatVersion = 4;
+    /// Texturwahl hat; jeder andere Blueprint bleibt Format 3 und bitgleich. S 0.83.0 (Weisung P12-1037): Format 5 (Felder wie 4) nur,
+    /// wenn die Tuer eine Farbe hat, die es vorher nicht gab (Blau, Grau oder eigene Farbe); ein aelteres Werkzeug lehnt ihn klar ab.</summary>
+    public const long FormatVersion = 5;
 
     public const string Endung = ".fisblueprint";
 
@@ -526,7 +527,7 @@ public sealed class Blueprint
     private PyObjekt OhnePruefsumme() => new()
     {
         { "format", Format },
-        { "formatversion", HausTexturen is { Count: > 0 } ? 4L : 3L },
+        { "formatversion", Farben is not null && Get(Farben, Gebaeudefarben.TuerSchluessel) is { } tuer && Gebaeudefarben.TuerNeu(tuer) ? 5L : HausTexturen is { Count: > 0 } ? 4L : 3L },
         { "werkzeug", Werkzeug.Kennzeile },
         { "name", Name },
         { "herkunft", Herkunft },
@@ -597,7 +598,8 @@ public sealed class Blueprint
         {
             throw new StadtbauFehler([Texte.BlueprintKaputt]);
         }
-        var felder = Py.Int(d["formatversion"]) switch { 1 => Felder1, 2 => Felder2, 3 => Felder, _ => Felder4 };
+        // Format 5 (P12-1037): Felder wie 3, das Feld "texturen" nur mit Texturwahl (wie Format 4)
+        var felder = Py.Int(d["formatversion"]) switch { 1 => Felder1, 2 => Felder2, 3 => Felder, 4 => Felder4, _ => Py.Hat(d, "texturen") ? Felder4 : Felder };
         var funde = new List<string>();
         funde.AddRange(felder.Where(f => !Py.Hat(d, f)).Select(f => $"Feld „{f}“ fehlt."));
         funde.AddRange(d.Select(p => p.Key).Where(k => !felder.Contains(k)).Select(k => $"Feld „{k}“ ist unbekannt."));

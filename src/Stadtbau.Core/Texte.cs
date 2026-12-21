@@ -1374,7 +1374,7 @@ public static partial class Texte
     public const string FarbeTon = "Farbton";
     public const string FarbeSaettigung = "Sättigung";
     public const string FarbeHell = "Helligkeit";
-    public const string FarbeTuerHinweis = "Die Tür bekommt eine von vier Farben. Türen, die zum Stadt-Modell gehören, bleiben, wie sie sind.";
+    public const string FarbeTuerHinweis = "Die Tür bekommt eine der Farben oder eine eigene Farbe (Regler unten).";
     public const string FarbeFamilieHinweis = "Alle Töne eines Teils werden umgefärbt, jeder behält seine Helligkeit. Glas, Licht, Pflanzen und Schnee bleiben.";
     public const string FarbeKeinGebaeude = "Nur Gebäude lassen sich einfärben.";
 

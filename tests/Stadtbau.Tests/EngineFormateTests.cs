@@ -43,7 +43,14 @@ public class EngineFormateTests
     [Fact]
     public void Fistadt_NeuereNummerFehler_EchteDateienLesbar()
     {
-        Assert.Equal(8, StadtFassung.FormatVersion);
+        Assert.Equal(9, StadtFassung.FormatVersion);
+        // S 0.83.0 (Weisung P12-1037, neue Tuer-Farbe): echte Datei der Nummer 8 (Nenner der Uhr, Stadt 1 Fassung 7 aus S 0.81.0)
+        // liest sich und bleibt bitgleich
+        var acht = Testdatei("stadt1_fassung7_S0.81.0.fistadt");
+        Assert.Contains("\"formatversion\": 8,", Encoding.UTF8.GetString(acht), StringComparison.Ordinal);
+        var f8 = StadtFassung.Lesen(acht);
+        Assert.Equal(8, StadtFassung.FormatFuer(f8.Stadtdaten, f8.Karte, f8.Innenraeume, f8.Licht is not null));
+        Assert.Equal(acht, f8.Schreiben());
         // S 0.81.0 (Weisungen P12-747/753, Nenner der Uhr): echte Datei der Nummer 7 (Senke, mit dem Code von S 0.80.4, main
         // d972378, geschrieben) liest sich und bleibt bitgleich
         var sieben = Testdatei("stadt_S0.80.4_senke.fistadt");
@@ -81,7 +88,7 @@ public class EngineFormateTests
         var zwei = Testdatei("stadt_S0.53.0_arbeitsort.fistadt");
         Assert.Contains("\"formatversion\": 2,", Encoding.UTF8.GetString(zwei), StringComparison.Ordinal);
         Assert.Equal(2, StadtFassung.FormatFuer(StadtFassung.Lesen(zwei).Stadtdaten, StadtFassung.Lesen(zwei).Karte));
-        var neuer = Ersetzt(Encoding.UTF8.GetString(f0), "\"formatversion\": 1,", "\"formatversion\": 9,");
+        var neuer = Ersetzt(Encoding.UTF8.GetString(f0), "\"formatversion\": 1,", "\"formatversion\": 10,");
         var fehler = Assert.Throws<StadtbauFehler>(() => StadtFassung.Lesen(Encoding.UTF8.GetBytes(neuer)));
         Assert.Contains(fehler.Funde, t => t.Contains("neueren Fassung des Formats", StringComparison.Ordinal));
     }
@@ -95,7 +102,7 @@ public class EngineFormateTests
     [Fact]
     public void Fisbau_NeuereNummerNurLesen_EchteDateienLesbar()
     {
-        Assert.Equal(9, Projekt.FormatVersion);
+        Assert.Equal(10, Projekt.FormatVersion);
         var ablage = Daten.NeueAblage();
         Directory.CreateDirectory(ablage.Projekte);
         Projekt Oeffnen(string name, byte[] daten)
@@ -155,6 +162,13 @@ public class EngineFormateTests
         Assert.False(p8.NurLesen);
         Assert.Equal(["spiel:zuhause:apartment"], p8.GeaenderteSpielRaeume);
 
+        // S 0.83.0 (Weisung P12-1037): echte Datei der Nummer 9 (Senke, mit dem Code von S 0.83.0 vor der Tuer-Farbe, Zweig 1sctfi
+        // cd9fdc1, geschrieben) oeffnet sich zum Bearbeiten
+        var v9 = Testdatei("projekt_S0.83.0_senke.fisbau");
+        Assert.Contains("\"formatversion\": 9,", Encoding.UTF8.GetString(v9), StringComparison.Ordinal);
+        Assert.Contains("Fachinformatiker Stadtbau S 0.83.0", Encoding.UTF8.GetString(v9), StringComparison.Ordinal);
+        Assert.False(Oeffnen("Senke Testdatei", v9).NurLesen);
+
         var neuText = Ersetzt(Encoding.UTF8.GetString(v1), "\"formatversion\": 1,", "\"formatversion\": " + (Projekt.FormatVersion + 1) + ",");
         var neu = Encoding.UTF8.GetBytes(neuText);
         var pn = Oeffnen("Neuer", neu);
@@ -195,7 +209,12 @@ public class EngineFormateTests
     [Fact]
     public void Fisblueprint_NeuereNummerFehler_EchteDateienLesbar()
     {
-        Assert.Equal(4, Blueprint.FormatVersion);
+        Assert.Equal(5, Blueprint.FormatVersion);
+        // S 0.83.0 (Weisung P12-1037): echte Datei der Nummer 4 (Texturwahl, weisse Tuer, mit dem Code vor der Tuer-Farbe, Zweig 1sctfi
+        // cd9fdc1, geschrieben) liest sich und bleibt bitgleich
+        var v4 = Testdatei("blueprint_S0.83.0_textur.fisblueprint");
+        Assert.Contains("\"formatversion\": 4,", Encoding.UTF8.GetString(v4), StringComparison.Ordinal);
+        Assert.Equal(v4, Blueprint.Lesen(v4).Schreiben());
         var v1 = Testdatei("blueprint_S0.8.0.fisblueprint");
         var v2 = Testdatei("blueprint_S0.18.0.fisblueprint");
         Assert.Contains("\"formatversion\": 1,", Encoding.UTF8.GetString(v1), StringComparison.Ordinal);

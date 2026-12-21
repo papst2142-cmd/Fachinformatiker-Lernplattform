@@ -161,4 +161,61 @@ public class KachelVorratTests
         Assert.Equal(ohne.Felder, mit.Felder);
         Assert.Equal(ohne with { Kacheln = null, Felder = [] }, mit with { Kacheln = null, Felder = [] });
     }
+
+    /// <summary>Kacheln, deren Netze (mit oder ohne Kleingruen) sich zwischen zwei vollen Packungen wirklich unterscheiden.</summary>
+    private static int WirklichAnders((Nachlader.Paket[] Mit, Nachlader.Paket[] Ohne) a, (Nachlader.Paket[] Mit, Nachlader.Paket[] Ohne) b) =>
+        Enumerable.Range(0, a.Mit.Length).Count(i => Unterschiede([a.Mit[i]], [b.Mit[i]]).Count > 0 || Unterschiede([a.Ohne[i]], [b.Ohne[i]]).Count > 0);
+
+    /// <summary>
+    /// Weisung P12-1020 (B2, Abdruck genauer): eine verschobene Laterne packt genau die Kacheln neu, deren Netze sich wirklich
+    /// aendern (Rahmen ihrer Ecken statt Umkreis 3); jede Kachel bleibt gleich wie der volle Bau. Gegenprobe mit dem alten
+    /// Umkreis: mindestens ein Schritt packt mehr Kacheln neu als noetig (sonst prueft der Test nichts).
+    /// </summary>
+    [Fact]
+    public void Laterne_Verschoben_NurKachelnMitEchtemUnterschiedNeu()
+    {
+        var bericht = new List<string>();
+        int Folge(bool grosszuegig, out int zuViel)
+        {
+            var p = WerkzeugSchnellTests.Oeffnen("aktiv");
+            var vorrat = new StadtSzene.Vorrat();
+            StadtSzene.KachelAbdruckGrosszuegigFuerTests = grosszuegig;
+            try
+            {
+                _ = Packen(p.Stand(), false, vorrat);
+                var vorher = Voll(p.Stand(), false);
+                zuViel = 0;
+                var schritte = 0;
+                var anzahl = Aussen.Laternen(p.AussenStand).Count;
+                for (var n = 0; n < anzahl && schritte < 6; n += Math.Max(1, anzahl / 6), schritte++)
+                {
+                    var nr = n;
+                    p.AussenAendern("B2 Laterne", a =>
+                    {
+                        var l = (List<object?>)Aussen.Laternen(a)[nr]!;
+                        l[0] = Py.F(l[0]) + 0.3;
+                    });
+                    var f = p.Stand();
+                    var mitVorrat = Packen(f, false, vorrat);
+                    var voll = Voll(f, false);
+                    Assert.Empty(Unterschiede(mitVorrat.Mit, voll.Mit));
+                    Assert.Empty(Unterschiede(mitVorrat.Ohne, voll.Ohne));
+                    var echt = WirklichAnders(vorher, voll);
+                    Assert.True(vorrat.KachelnNeu >= echt, "Schritt " + schritte + ": " + vorrat.KachelnNeu + " neu, " + echt + " wirklich anders");
+                    zuViel += vorrat.KachelnNeu - echt;
+                    bericht.Add((grosszuegig ? "alt " : "neu ") + nr + ": " + vorrat.KachelnNeu + "/" + echt);
+                    vorher = voll;
+                }
+                return schritte;
+            }
+            finally
+            {
+                StadtSzene.KachelAbdruckGrosszuegigFuerTests = false;
+            }
+        }
+        Assert.True(Folge(false, out var genau) > 0);
+        Assert.True(genau == 0, string.Join("; ", bericht));
+        _ = Folge(true, out var alt);
+        Assert.True(alt > 0, "Gegenprobe: der Umkreis packte keine Kachel zu viel");
+    }
 }

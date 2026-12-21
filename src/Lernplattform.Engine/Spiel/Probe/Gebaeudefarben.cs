@@ -38,11 +38,42 @@ public static class Gebaeudefarben
     /// </summary>
     public const string TuerSchluessel = "tuer";
 
-    /// <summary>Die vier Tuer-Farben (Kennung, Name, Wert). Werte so gewaehlt, dass kein Modell genau diese Farbe hat.</summary>
+    /// <summary>
+    /// Die festen Tuer-Farben (Kennung, Name, Wert). Werte so gewaehlt, dass kein Modell genau diese Farbe hat. Die ersten vier seit
+    /// Nico 10.11.2026; Blau und Grau seit S 0.83.0 (Weisung P12-1037, Nico 19.12.2026: weisse, braune, blaue und graue Tueren),
+    /// nur angehaengt (die Kennungen der ersten vier bleiben, damit alte Dateien gleich bleiben).
+    /// </summary>
     public static readonly (string Id, string Name, string Wert)[] TuerVarianten =
     [
         ("braun", "Braun", "#4A3426"), ("schwarz", "Schwarz", "#1D1D21"), ("weiss", "Weiß", "#EBEBE7"), ("creme", "Cremefarben", "#E6D9BC"),
+        ("blau", "Blau", "#2F4A6B"), ("grau", "Grau", "#6F7275"),
     ];
+
+    /// <summary>Die Tuer-Kennungen, die es schon vor S 0.83.0 gab (nur sie lesen aeltere Programme; jede andere Tuer-Farbe hebt die Formatnummer).</summary>
+    public static readonly string[] TuerAlt = ["braun", "schwarz", "weiss", "creme"];
+
+    /// <summary>
+    /// Weisung P12-1037 (Nico: die Tuerfarbe soll individuell waehlbar sein): ausser den festen Kennungen darf die Tuer eine eigene
+    /// Farbe <c>"#RRGGBB"</c> haben wie Fassade, Dach und Rahmen (Regler im Editor).
+    /// </summary>
+    public static bool TuerEigene(object? wert) => Gueltig(wert);
+
+    /// <summary>Braucht <paramref name="wert"/> ein Programm ab S 0.83.0 (Blau, Grau oder eigene Farbe)?</summary>
+    public static bool TuerNeu(object? wert) => wert is string s && !TuerAlt.Contains(s);
+
+    /// <summary>Hat eine Stadt (<c>stadtdaten.farben</c>) eine Tuer-Farbe, die erst ab S 0.83.0 gilt (<see cref="TuerNeu"/>)?</summary>
+    public static bool HatNeueTuer(PyObjekt? stadtdaten) =>
+        stadtdaten is not null && Get(stadtdaten, Schluessel) is PyObjekt alle
+        && alle.Any(e => e.Value is PyObjekt teile && Get(teile, TuerSchluessel) is { } t && TuerNeu(t));
+
+    /// <summary>Farbe (0..1) zu einem Tuer-Wert (Kennung oder eigene Farbe), null wenn ungueltig.</summary>
+    public static Vector3? TuerWert(object? wert) =>
+        wert is string s && TuerVarianten.FirstOrDefault(v => v.Id == s) is { Wert: not null } v ? Netz.Farbe(v.Wert)
+        : TuerEigene(wert) ? Netz.Farbe((string)wert!) : null;
+
+    /// <summary>Anzeigename eines Tuer-Werts (Name der Kennung, sonst die eigene Farbe <c>#RRGGBB</c>), null ohne Wahl.</summary>
+    public static string? TuerName(object? wert) =>
+        wert is not string s ? null : TuerVarianten.FirstOrDefault(v => v.Id == s).Name ?? (TuerEigene(s) ? s.ToUpperInvariant() : s);
 
     /// <summary>Alle Schluessel eines Eintrags (drei Farbteile und die Tuer).</summary>
     public static readonly string[] AlleSchluessel = [.. Teile, TuerSchluessel];
@@ -52,12 +83,37 @@ public static class Gebaeudefarben
         teil == TuerSchluessel ? TuerGueltig(wert) : Teile.Contains(teil) && Gueltig(wert);
 
     /// <summary>Gueltige Kennung einer Tuer-Variante?</summary>
-    public static bool TuerGueltig(object? wert) => wert is string s && TuerVarianten.Any(v => v.Id == s);
+    public static bool TuerGueltig(object? wert) => wert is string s && (TuerVarianten.Any(v => v.Id == s) || (!TuerEigeneAus.Value && TuerEigene(s)));
+
+    /// <summary>Gegenprobe P12-1037: Tuer nur in den festen Farben wie bis S 0.83.0 (keine eigene Farbe; nur Tests, je Ablauf).</summary>
+    public static bool TuerEigeneAusFuerTests { get => TuerEigeneAus.Value; set => TuerEigeneAus.Value = value; }
+    private static readonly AsyncLocal<bool> TuerEigeneAus = new();
 
     /// <summary>Tuer-Farbe eines Gebaeudes (null = keine Angabe, dann wie bisher).</summary>
     public static Vector3? Tuer(PyObjekt? stadtdaten, string kennung) =>
         stadtdaten is not null && Get(stadtdaten, Schluessel) is PyObjekt alle && Get(alle, kennung) is PyObjekt e && Get(e, TuerSchluessel) is string id
-            && TuerVarianten.FirstOrDefault(v => v.Id == id) is { Wert: not null } v ? Netz.Farbe(v.Wert) : null;
+            && TuerGueltig(id) ? TuerWert(id) : null;
+
+    /// <summary>
+    /// Eigene Tuer-Farben einer Stadt (P12-1037), die keine feste Tuer-Farbe sind: Flaechen in diesen Farben bekommen am Haus keine
+    /// Jahreszeit (ein gruener Tuerrahmen wird sonst wie eine Hecke im Herbst braun). Leer ohne eigene Farbe (alles wie vorher).
+    /// </summary>
+    public static HashSet<Vector3> EigeneTueren(PyObjekt? stadtdaten)
+    {
+        var menge = new HashSet<Vector3>();
+        if (stadtdaten is not null && Get(stadtdaten, Schluessel) is PyObjekt alle)
+        {
+            foreach (var (_, e) in alle)
+            {
+                if (e is PyObjekt teile && Get(teile, TuerSchluessel) is string id && TuerGueltig(id) && !TuerVarianten.Any(v => v.Id == id)
+                    && TuerWert(id) is { } f && !StadtTueren.IstTuerblatt(f))
+                {
+                    menge.Add(f);
+                }
+            }
+        }
+        return menge;
+    }
 
     /// <summary>Die 12 festen Farben (Name, Wert), in dieser Reihenfolge in Werkzeug und Editor.</summary>
     public static readonly (string Name, string Wert)[] Feste =

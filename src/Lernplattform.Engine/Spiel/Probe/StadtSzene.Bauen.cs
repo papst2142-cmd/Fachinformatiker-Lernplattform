@@ -656,7 +656,6 @@ public sealed partial class StadtSzene
         }
         var orte = new List<StadtOrt>();
         // Phase 13 W3 (Weisung P12-21): mit Vorrat (nur Werkzeug) kommt ein Ort mit genau gleichen Eingaben aus dem letzten Bau
-        var sperrenText = vorrat is null ? "" : SperrenText(baeume.Sperren);
         var orteNeu = new Dictionary<string, OrtBau>();
         // Welle A 0.58.0 (Weisung P12-148 Frage 1 = a): Bloecke je Ort, auf deren Wand das Spiel die Tuer setzt (nur lesend fuer das Werkzeug)
         var ortBloecke = new Dictionary<string, IReadOnlyList<(double X1, double Z1, double X2, double Z2)>>();
@@ -673,8 +672,10 @@ public sealed partial class StadtSzene
                 Hausdrehung.GradVonOrt(stadt.Daten, id));
             if (vorrat is not null && !ortFein.Aktiv)
             {
-                ortSchluessel = OrtSchluessel(stadt, ort, id, sichtbar, StadtTueren.ModellVersatz(stadt, id), sichtbareOrte.Contains(id), sperrenText);
-                if (vorrat.Orte.TryGetValue(id, out var alt) && (alt.Schluessel == ortSchluessel || (vorrat.FalschUebernehmenFuerTests && orteNeu.Count == 0)))
+                ortSchluessel = OrtSchluessel(stadt, ort, id, sichtbar, StadtTueren.ModellVersatz(stadt, id), sichtbareOrte.Contains(id));
+                // P12-1012: statt aller Sperren der Stadt im Schluessel wird das Setzen der Baeume dieses Orts nachgerechnet
+                if (vorrat.Orte.TryGetValue(id, out var alt) && ((alt.Schluessel == ortSchluessel && baeume.GleichGesetzt(alt.Setzungen))
+                    || (vorrat.FalschUebernehmenFuerTests && orteNeu.Count == 0)))
                 {
                     OrtEinsetzen(alt, teile, stuecke, hindernisse, baeume, alleFenster, umgefaerbt, tueren, haeuser, orte, signatur, plattenTeile);
                     orteNeu[id] = alt;
@@ -683,6 +684,7 @@ public sealed partial class StadtSzene
                     continue;
                 }
                 vorrat.NeuGebaut++;
+                baeume.Aufzeichnung = [];
             }
             float ox = (float)Py.F(ort["x"]), oz = (float)Py.F(ort["y"]);
             var rolle = ort["rolle"] as string ?? "";
@@ -769,7 +771,8 @@ public sealed partial class StadtSzene
             if (ortSchluessel is not null)
             {
                 orteNeu[id] = OrtFesthalten(ortSchluessel, ortTv, ortSv, ortHv, ortBv, ortFv, ortTuer, ortHaus, teile, stuecke, hindernisse, baeume,
-                    alleFenster, umgefaerbt, tueren, haeuser, orte, signatur, plattenTeile);
+                    alleFenster, umgefaerbt, tueren, haeuser, orte, signatur, plattenTeile) with { Setzungen = [.. baeume.Aufzeichnung ?? []] };
+                baeume.Aufzeichnung = null;
             }
         }
         if (vorrat is not null)
@@ -1057,7 +1060,18 @@ public sealed partial class StadtSzene
             }
             for (var i = 0; i < stuecke.Count; i++)
             {
-                if (!imHaus[i])
+                if (imHaus[i])
+                {
+                    continue;
+                }
+                // S 0.83.0 (Weisung P12-1044, Nico): ein gesetzter Baum am Hang steht am tiefsten Punkt seines Stammrands (schwebt
+                // talseitig nie, steckt bergseitig im Hang). Wo der Fuss eben ist (bis Gelaende.FussSpiel, bisher die einzige erlaubte
+                // Stelle), bleibt er wie bisher: Stadt 1 aendert sich nicht. Gegenprobe BaumFussAltFuerTests = ueberall wie bisher.
+                if (!BaumFussAlt.Value && baeume.BaumStuecke.TryGetValue(i, out var baumMitte) && !gelaende.Flach(baumMitte.X, baumMitte.Y, Gelaende.StammRand))
+                {
+                    BaumAnheben(gelaende, stuecke, i, baumMitte);
+                }
+                else
                 {
                     Anheben(gelaende, stuecke, i, i + 1);
                 }
@@ -1072,6 +1086,7 @@ public sealed partial class StadtSzene
         // Breite) und an beiden Seiten in Wandfarbe, auch wo die Tuer des Modells die Tuer ist (Lindenau, Anbau des Gewerbehofs); nach dem Faerben der
         // Gebaeude (sonst aendert die neue Wandfarbe den Hauptton, nach dem sie das ganze Modell umfaerben)
         var weitereVorher = new Dictionary<int, GrafikModell?>();
+        var weitereNeu = new Dictionary<WeitereEingang, WeitereErgebnis>();
         if (grafik is not null)
         {
             foreach (var t in tueren)
@@ -1081,10 +1096,23 @@ public sealed partial class StadtSzene
                         && t.Mitte.X <= x.Max.X + 0.05f && x.Min.Z - 0.05f <= t.Mitte.Y && t.Mitte.Y <= x.Max.Z + 0.05f);
                 if (h is not null && !h.Fein.Aktiv)
                 {
-                    StadtTueren.WeitereTuerenWeg(stuecke, h.StueckeVon, h.StueckeBis, grafik, umgefaerbt, t.Mitte, t.Aussen, h.Min, h.Max, t.Modell,
-                        weitereVorher);
+                    // P12-1020 B3: im Werkzeug mit Vorrat (gleiche Eingaben = Ergebnis des letzten Baus), das Spiel rechnet wie bisher
+                    if (vorrat is not null)
+                    {
+                        WeitereTuerenMitVorrat(vorrat, weitereNeu, stuecke, h.StueckeVon, h.StueckeBis, grafik, umgefaerbt, t.Mitte, t.Aussen, h.Min, h.Max, t.Modell,
+                            weitereVorher);
+                    }
+                    else
+                    {
+                        StadtTueren.WeitereTuerenWeg(stuecke, h.StueckeVon, h.StueckeBis, grafik, umgefaerbt, t.Mitte, t.Aussen, h.Min, h.Max, t.Modell,
+                            weitereVorher);
+                    }
                 }
             }
+        }
+        if (vorrat is not null)
+        {
+            vorrat.Weitere = weitereNeu;
         }
         // Engine-Welle A 1.4.0: das Laufraster entsteht neben der Grundlage weiter (die Eingaben stehen jetzt fest, keine wird
         // danach geaendert); wer Laufraster liest, wartet darauf (der Reihe nach: sofort hier wie bisher)
@@ -1098,6 +1126,7 @@ public sealed partial class StadtSzene
             _vorrat = vorrat,
             TannenWahl = tannen,
             LaubWahl = laub,
+            BaumStuecke = baeume.BaumStuecke,
             GehWege = zugangswege,
             Bruecken = bruecken,
             BrueckenKaesten = brueckenKaesten,
@@ -1125,6 +1154,7 @@ public sealed partial class StadtSzene
                 .Concat(Enumerable.Range(0, teile.Count).Where(i => teile[i].Farbe == UhrBlatt || teile[i].Farbe == AnzeigeSchrift)).ToHashSet(),
             FensterTeile = alleFenster.Where(f => teile[f.Teil].Farbe != f.Wand).Select(f => f.Teil).ToHashSet(),
             PlattenTeile = plattenTeile,
+            EigeneTuerFarben = Gebaeudefarben.EigeneTueren(stadt.Daten),
             ZugedeckteFenster = FensterAlt.Value ? new HashSet<int>() : alleFenster.Where(f => teile[f.Teil].Farbe == f.Wand).Select(f => f.Teil).ToHashSet(),
             Zierhaeuser = zierhaeuser,
             Tueren = tueren,

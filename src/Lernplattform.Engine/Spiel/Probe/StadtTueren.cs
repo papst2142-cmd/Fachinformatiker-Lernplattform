@@ -522,14 +522,72 @@ public static partial class StadtTueren
         {
             return;
         }
-        var farben = (byte[])gm.Farben.Clone();
-        foreach (var d in tuer.Dreiecke)
+        umgefaerbt[tuer.Stueck] = TuerFaerben(gm, (byte[])gm.Farben.Clone(), tuer.Dreiecke, farbe);
+    }
+
+    /// <summary>
+    /// Weisung P12-1037 (Spiel = Werkzeug): alle Dreiecke in einer Tuer-Farbe (Tuerblatt der Werkzeug-Tuer) gleich im Modell in
+    /// <paramref name="farbe"/>, auch ohne gesetzte Tuer (Vorschau des Gebaeude-Editors hat keine Strasse und darum keine Tuer).
+    /// Im Spiel faerbt <see cref="TuerblattSetzen"/> danach dieselben Dreiecke noch einmal gleich (nichts aendert sich).
+    /// </summary>
+    public static GrafikModell TuerblattFaerben(GrafikModell gm, Vector3 farbe)
+    {
+        var liste = Enumerable.Range(0, gm.Dreiecke).Where(d => IstTuerblatt(gm.Farbe(d))).ToList();
+        return liste.Count == 0 ? gm : TuerFaerben(gm, (byte[])gm.Farben.Clone(), liste, farbe);
+    }
+
+    /// <summary>Gegenprobe P12-1037: eigene Tuer-Farbe auch im Dreieck (nicht mehr als Tuer erkennbar; nur Tests, je Ablauf).</summary>
+    public static bool TuerMarkeAusFuerTests { get => TuerMarkeAus.Value; set => TuerMarkeAus.Value = value; }
+    private static readonly AsyncLocal<bool> TuerMarkeAus = new();
+
+    /// <summary>
+    /// Die Dreiecke <paramref name="dreiecke"/> eines Modells in der Tuer-Farbe <paramref name="farbe"/>. Eine feste Tuer-Farbe
+    /// (<see cref="IstTuerblatt"/>) bekommen Dreieck und Ecken wie bisher. Weisung P12-1037 (eigene Tuer-Farbe): das Dreieck behaelt
+    /// zum Erkennen die Farbe des <see cref="Tuerblatt"/> (so bleibt es fuer Glas, Licht, Pflanzen, Hausfarben und Texturen eine
+    /// Tuer), nur seine Ecken bekommen die eigene Farbe (gezeichnet wird mit den Eckfarben). Gegenprobe
+    /// <see cref="TuerMarkeAusFuerTests"/>: auch das Dreieck bekommt die eigene Farbe (nur Tests, je Ablauf).
+    /// </summary>
+    private static GrafikModell TuerFaerben(GrafikModell gm, byte[] farben, IEnumerable<int> dreiecke, Vector3 farbe)
+    {
+        var eigene = !IstTuerblatt(farbe) && !TuerMarkeAus.Value;
+        var marke = eigene ? Tuerblatt : farbe;
+        var liste = dreiecke as IReadOnlyCollection<int> ?? [.. dreiecke];
+        foreach (var d in liste)
         {
-            farben[d * 3] = (byte)MathF.Round(farbe.X * 255);
-            farben[(d * 3) + 1] = (byte)MathF.Round(farbe.Y * 255);
-            farben[(d * 3) + 2] = (byte)MathF.Round(farbe.Z * 255);
+            farben[d * 3] = (byte)MathF.Round(marke.X * 255);
+            farben[(d * 3) + 1] = (byte)MathF.Round(marke.Y * 255);
+            farben[(d * 3) + 2] = (byte)MathF.Round(marke.Z * 255);
         }
-        umgefaerbt[tuer.Stueck] = gm.MitFarben(farben);
+        var neu = gm.MitFarben(farben);
+        if (!eigene)
+        {
+            return neu;
+        }
+        byte[] eck;
+        if (neu.EckFarben is { } e)
+        {
+            eck = (byte[])e.Clone();
+        }
+        else
+        {
+            eck = new byte[neu.Farben.Length * 3];
+            for (var d = 0; d < neu.Dreiecke; d++)
+            {
+                for (var k = 0; k < 3; k++)
+                {
+                    Array.Copy(neu.Farben, d * 3, eck, (d * 9) + (k * 3), 3);
+                }
+            }
+        }
+        var c = new[] { (byte)MathF.Round(farbe.X * 255), (byte)MathF.Round(farbe.Y * 255), (byte)MathF.Round(farbe.Z * 255) };
+        foreach (var d in liste)
+        {
+            for (var k = 0; k < 3; k++)
+            {
+                Array.Copy(c, 0, eck, (d * 9) + (k * 3), 3);
+            }
+        }
+        return new GrafikModell(neu.Name, neu.Ecken, neu.Farben, eck);
     }
 
     /// <summary>Sammelliste 267: Farbe des Tuerblatts an der Glastuer eines Gebaeudes aus dem Editor (dunkles Holz).</summary>
@@ -593,13 +651,24 @@ public static partial class StadtTueren
                 alle.Add(d);
             }
         }
-        foreach (var d in alle)
+        umgefaerbt[tuer.Stueck] = TuerFaerben(gm, farben, alle, blatt);
+        // Weisung P12-1030 Punkt 2: das Tuerteil bringt seine Klinke schon mit (Werkzeug und Spiel gleich), keine zweite
+        var klinke = new byte[] { (byte)MathF.Round(Klinke.X * 255), (byte)MathF.Round(Klinke.Y * 255), (byte)MathF.Round(Klinke.Z * 255) };
+        for (var d = 0; d < gm.Dreiecke; d++)
         {
-            farben[d * 3] = (byte)MathF.Round(blatt.X * 255);
-            farben[(d * 3) + 1] = (byte)MathF.Round(blatt.Y * 255);
-            farben[(d * 3) + 2] = (byte)MathF.Round(blatt.Z * 255);
+            if (gm.Farben.AsSpan(d * 3, 3).SequenceEqual(klinke))
+            {
+                var (a, b, c) = Ecken(gm, d, stuecke[tuer.Stueck].Lage);
+                var m = (a + b + c) / 3;
+                var r = new Vector2(m.X, m.Z) - wand;
+                var t = -Vector2.Dot(r, aussen);
+                if (Vector2.Dot(r, quer) is var q && q >= tuer.A1 - 0.05f && q <= tuer.A2 + 0.05f && t >= tuer.Tiefe - 0.1f && t <= tuer.Tiefe + 0.15f
+                    && m.Y <= tuer.Oben + 0.1f)
+                {
+                    return;
+                }
+            }
         }
-        umgefaerbt[tuer.Stueck] = gm.MitFarben(farben);
         // Klinke 0,06 vor der Kante, auf der Seite, auf der weniger Tuer liegt (Kenney-Tueren sind mittig: Seite +quer)
         var seite = tuer.A2 - 0.06f - (KlinkeBreit / 2);
         var mitte = wand + (quer * seite) - (aussen * tuer.Tiefe);

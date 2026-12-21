@@ -593,4 +593,83 @@ public sealed class DaecherTests
             StadtSzene.TexturAlteMarkenFuerTests = false;
         }
     }
+
+    /// <summary>
+    /// Weisung P12-1030 Punkt 3 (Nico: schraeger Sturz ueber der Tuer von Zuhause, auch im heutigen Spiel): an keiner Wand eines Hauses
+    /// der aktiven Stadt (alle Haeuser jedes dritten Stands, mit allen Tueren) liegen zwei Dreiecke derselben Flaeche (gemeinsame Kante,
+    /// gleiche Ebene, Farbe bis <see cref="Netz.FlaecheFarbAbstand"/>) mit verschiedener Textur nebeneinander; ihre gemeinsame
+    /// Diagonale saehe sonst aus wie ein Keil. Gegenprobe: mit der Wand-Textur je Dreieck (bis S 0.83.0) hat Zuhause den Keil.
+    /// </summary>
+    private static List<string> WandKeile()
+    {
+        var funde = new List<string>();
+        foreach (var (name, stand) in AlleStaende.Value.Where((_, i) => i % 3 == 0))
+        {
+            var sz = Szene(stand);
+            foreach (var haus in sz.Haeuser)
+            {
+                var netz = sz.HausNetz(haus);
+                var e = netz.EckenFeld.ToArray();
+                var normalen = new Dictionary<int, Vector3>();
+                var kanten = new Dictionary<((float, float, float), (float, float, float)), List<int>>();
+                var dreiecke = Dreiecke(netz);
+                var idx = netz.IndizesFeld.ToArray();
+                for (var t = 0; t < dreiecke.Count; t++)
+                {
+                    var d = dreiecke[t];
+                    if (MathF.Abs(d.Ny) >= 0.3f)
+                    {
+                        continue;
+                    }
+                    var i0 = (int)idx[t * 3] * Netz.Zahlen;
+                    normalen[t] = new Vector3(e[i0 + 3], e[i0 + 4], e[i0 + 5]);
+                    var r = new[] { d.A, d.B, d.C }.Select(p => (MathF.Round(p.X * 1e4f), MathF.Round(p.Y * 1e4f), MathF.Round(p.Z * 1e4f))).ToArray();
+                    for (var k = 0; k < 3; k++)
+                    {
+                        var (a, b) = (r[k], r[(k + 1) % 3]);
+                        var kante = a.CompareTo(b) <= 0 ? (a, b) : (b, a);
+                        if (!kanten.TryGetValue(kante, out var l))
+                        {
+                            kanten[kante] = l = [];
+                        }
+                        l.Add(t);
+                    }
+                }
+                var gemeldet = new HashSet<(int, int)>();
+                foreach (var l in kanten.Values)
+                {
+                    for (var x = 0; x < l.Count; x++)
+                    {
+                        for (var y = x + 1; y < l.Count; y++)
+                        {
+                            var (u, v) = (dreiecke[l[x]], dreiecke[l[y]]);
+                            if (Vector3.Dot(normalen[l[x]], normalen[l[y]]) > 0.999f && Vector3.Distance(u.Farbe, v.Farbe) <= Netz.FlaecheFarbAbstand
+                                && u.Schicht != v.Schicht && gemeldet.Add((l[x], l[y])))
+                            {
+                                funde.Add($"{name}: {haus.Id} Dreiecke {l[x]}/{l[y]} Schicht {u.Schicht}/{v.Schicht} Farbe {u.Farbe}/{v.Farbe} bei {u.A}");
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        return funde;
+    }
+
+    [Fact]
+    public void Waende_KeinKeil_GleicheFlaecheGleicheTextur_GegenprobeJeDreieck()
+    {
+        var funde = WandKeile();
+        Assert.True(funde.Count == 0, $"{funde.Count} Funde:\n" + string.Join("\n", funde.Take(40)));
+        Netz.WandJeDreieckFuerTests = true;
+        try
+        {
+            var alt = WandKeile();
+            Assert.True(alt.Any(f => f.Contains(": zuhause", StringComparison.Ordinal)), $"{alt.Count} Funde:\n" + string.Join("\n", alt.Take(40)));
+        }
+        finally
+        {
+            Netz.WandJeDreieckFuerTests = false;
+        }
+    }
 }

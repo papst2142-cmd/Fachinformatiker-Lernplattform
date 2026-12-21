@@ -43,7 +43,21 @@ public class EntwurfTests
     public void Haus_OhneFund()
     {
         Assert.Empty(P(Haus()));
-        Assert.Equal(Bauteile.Dreiecke(Haus().Teile, Katalog.Bauteil), Haus().Teile.Sum(t => Katalog.Bauteil(t.Id)!.Dreiecke));
+        // Weisung P12-1030 Punkt 2: jedes Tuerteil bringt das Tuerblatt und die Klinke (12 Dreiecke) mit
+        var blatt = Katalog.Bauteil(Bauteile.TuerblattTeil)!.Dreiecke + 12;
+        Assert.Equal(Bauteile.Dreiecke(Haus().Teile, Katalog.Bauteil),
+            Haus().Teile.Sum(t => Katalog.Bauteil(t.Id)!.Dreiecke + (Bauteile.MitTuerblatt(t.Id) ? blatt : 0)));
+        Assert.Contains(Haus().Teile, t => Bauteile.MitTuerblatt(t.Id));
+        // Gegenprobe: ohne Tuerblatt (bis S 0.83.0) nur die Summe der Teile
+        Bauteile.TuerblattTeilAltFuerTests = true;
+        try
+        {
+            Assert.Equal(Bauteile.Dreiecke(Haus().Teile, Katalog.Bauteil), Haus().Teile.Sum(t => Katalog.Bauteil(t.Id)!.Dreiecke));
+        }
+        finally
+        {
+            Bauteile.TuerblattTeilAltFuerTests = false;
+        }
     }
 
     [Fact]

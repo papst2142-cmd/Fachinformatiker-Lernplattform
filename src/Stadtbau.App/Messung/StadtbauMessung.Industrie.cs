@@ -59,10 +59,10 @@ public static partial class StadtbauMessung
             Fund("Farbe: Wahl einer Farbe ist nicht genau ein Schritt oder wird nicht gespeichert");
         }
         await AlleGroessenAsync(a, f, "Farbe Fassade");
-        // Tuer: die vier Tuer-Farben (Nico 10.11.2026), keine eigene Farbe
+        // Tuer: die festen Tuer-Farben (Nico 10.11.2026, Blau und Grau seit P12-1037) und eine eigene Farbe (P12-1037)
         a.Farbwahl!.TeilWaehlen(Gebaeudefarben.TuerSchluessel);
         await BildAsync(a);
-        if (a.Farbwahl.Felder.Count != Gebaeudefarben.TuerVarianten.Length || a.Farbwahl.UebernehmenKnopf is not null)
+        if (a.Farbwahl.Felder.Count != Gebaeudefarben.TuerVarianten.Length || a.Farbwahl.UebernehmenKnopf is null)
         {
             Fund("Farbe Tuer: " + a.Farbwahl.Felder.Count + " Felder statt " + Gebaeudefarben.TuerVarianten.Length);
         }

@@ -81,12 +81,25 @@ print("Teilbau: " + (" ".join(tb[-1]) if tb else "keine Zeile"))
 pk = re.findall(r"Parks: Parks (\d+), Flaechenstuecke (\d+), ueber dem Boden (\d+), Seiten (\d+)", r2)
 parks_ok = bool(pk) and int(pk[-1][0]) > 0 and int(pk[-1][1]) > 0 and pk[-1][2:] == ("0", "0")
 print("Parks: " + ("Parks %s, Flaechenstuecke %s, ueber dem Boden %s, Seiten %s" % pk[-1] if pk else "keine Zeile"))
+# P12-1042 (Nico: Boden unter dem Hang wegschneiden): unter den inneren Zellen des Gelaendes kein Boden mehr; Gegenprobe
+# Schere.HangAltFuerProbe bzw. GP_HANG_ALT=1 (Boden unter innen > 0)
+hg = re.findall(r"Hang: Zellen (\d+), innen (\d+), Boden unter innen (\d+), unter Gelaende (\d+)", r2)
+hang_ok = bool(hg) and int(hg[-1][1]) > 0 and hg[-1][2] == "0"
+print("Hang: " + ("Zellen %s, innen %s, Boden unter innen %s, unter Gelaende %s" % hg[-1] if hg else "keine Zeile"))
+# P12-1042 Punkt 2: Baeume/Dinge am Gelaende, keine Kante rein und wieder raus (tief im Hang stecken ist erlaubt)
+hd = re.findall(r"Hang-Dinge: Kanten am Gelaende (\d+), im Hang (\d+), rein und wieder raus (\d+)", r2)
+hangdinge_ok = bool(hd) and int(hd[-1][0]) > 0 and hd[-1][2] == "0"
+print("Hang-Dinge: " + ("Kanten am Gelaende %s, im Hang %s, rein und wieder raus %s" % hd[-1] if hd else "keine Zeile"))
+# P12-1043 H3: Kamera nie im Gelaende (Bereich des Spiels und freie Kamera der Bilderprobe), Gegenprobe GP_KAMERA_HANG_ALT=1
+kh = re.findall(r"KAMERA_HANG Zellen (\d+), Spiel: Blicke (\d+), im Gelaende (\d+), gerueckt (\d+); frei: Blicke (\d+), im Gelaende (\d+)", r2)
+kamera_ok = bool(kh) and int(kh[-1][0]) > 0 and kh[-1][2] == "0" and kh[-1][5] == "0"
+print("Kamera: " + ("Zellen %s, Spiel Blicke %s im Gelaende %s gerueckt %s, frei Blicke %s im Gelaende %s" % kh[-1] if kh else "keine Zeile"))
 # GU-23 F3 (kein Bild ueber 400 ms auch beim kalten Start): das exportierte Spiel nutzt die Server-Speicherbereinigung
 # (Lernplattform.Godot.csproj, runtimeconfig.json im Export); Godot aus dem Editor (--path) liest sie nicht, dort nur Angabe
 sb = re.findall(r"NACHLADEN Speicherbereinigung: (\w+)", r1 + r2)
 sb_ok = (not export) or (bool(sb) and all(x == "Server" for x in sb))
 print("Speicherbereinigung: " + (", ".join(sb) if sb else "keine Zeile") + (" (Export: Server verlangt)" if export else ""))
-ok = sb_ok and teilbau_ok and boden_ok and parks_ok and flicken_ok and modelle_ok and schere_ok and tuerplatten_ok and tuerwege_ok and wegestoss_ok and (g["weg"] in ("opengl", "vulkan") and g["laeuft"] == "" and g["opengl"] is not None and g["vulkan"] is not None
+ok = sb_ok and teilbau_ok and kamera_ok and hangdinge_ok and hang_ok and boden_ok and parks_ok and flicken_ok and modelle_ok and schere_ok and tuerplatten_ok and tuerwege_ok and wegestoss_ok and (g["weg"] in ("opengl", "vulkan") and g["laeuft"] == "" and g["opengl"] is not None and g["vulkan"] is not None
       and r is not None and r["weg"] == g["weg"] and "plan=Spielen" in r2 and "plan=Messen" not in r2
       and os.path.exists(os.path.join(aus, "pruefsummen.txt")))
 print(f"Weg {g['weg']}, OpenGL {g['opengl']}, Vulkan {g['vulkan']}; Runde 2 ohne Messung: {'plan=Spielen' in r2}")

@@ -95,7 +95,7 @@ public sealed class FarbWahl
         var jetzt = _lesen(Teil);
         var tuer = Teil == Gebaeudefarben.TuerSchluessel;
         var name0 = tuer
-            ? Gebaeudefarben.TuerVarianten.FirstOrDefault(v => v.Id == jetzt).Name
+            ? Gebaeudefarben.TuerName(jetzt)
             : jetzt is null ? null : Gebaeudefarben.Feste.FirstOrDefault(f => string.Equals(f.Wert, jetzt, StringComparison.OrdinalIgnoreCase)).Name ?? jetzt;
         _inhalt.Children.Add(Schrift.Text(Texte.FarbeJetzt(Gebaeudefarben.TeilName(Teil), name0), "Klein"));
         var felder = new WrapPanel();
@@ -128,10 +128,10 @@ public sealed class FarbWahl
         if (tuer)
         {
             _inhalt.Children.Add(Schrift.Text(Texte.FarbeTuerHinweis, "Klein", farbe: "Pinsel.muted"));
-            return;
         }
-        // eigene Farbe: Regler stehen auf der jetzigen Farbe (sonst auf einem mittleren Grau)
-        var (h, s, v) = jetzt is not null && Gebaeudefarben.Gueltig(jetzt) ? Gebaeudefarben.Hsv(Netz.Farbe(jetzt)) : (30f, 0.2f, 0.7f);
+        // eigene Farbe: Regler stehen auf der jetzigen Farbe (sonst auf einem mittleren Grau); Weisung P12-1037: auch fuer die Tuer
+        var jetztFarbe = tuer ? Gebaeudefarben.TuerWert(jetzt) : jetzt is not null && Gebaeudefarben.Gueltig(jetzt) ? Netz.Farbe(jetzt) : null;
+        var (h, s, v) = jetztFarbe is { } jf ? Gebaeudefarben.Hsv(jf) : (30f, 0.2f, 0.7f);
         (_ton.Value, _saettigung.Value, _hell.Value) = (h, s * 100, v * 100);
         _inhalt.Children.Add(Schrift.Text(Texte.FarbeEigene, "Normal", FontWeight.Bold).Mit(Texte.FarbeEigeneTipp));
         foreach (var (titel, r) in new[] { (Texte.FarbeTon, _ton), (Texte.FarbeSaettigung, _saettigung), (Texte.FarbeHell, _hell) })
@@ -152,7 +152,10 @@ public sealed class FarbWahl
         _eigeneZeile.Children.Add(_wert);
         _eigeneZeile.Children.Add(uebernehmen);
         _inhalt.Children.Add(_eigeneZeile);
-        _inhalt.Children.Add(Schrift.Text(Texte.FarbeFamilieHinweis, "Klein", farbe: "Pinsel.muted"));
+        if (!tuer)
+        {
+            _inhalt.Children.Add(Schrift.Text(Texte.FarbeFamilieHinweis, "Klein", farbe: "Pinsel.muted"));
+        }
         VorschauZeigen();
     }
 
