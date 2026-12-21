@@ -156,10 +156,13 @@ for n, th in enumerate(b.get("threads", [])):
 PY
     done < <(ls -t "$d" 2>/dev/null | grep -E 'Spiel.*\.ips$' | head -n 2 | sed "s|^|$d/|")
   done
-  for t in vulkan opengl3; do
-    local D="$AUS/diagnose_$t"; rm -rf "$D"; mkdir -p "$D"
+  # Lauf 108: Absturz in MoltenVK 1.4.2 bei Metal newArgumentEncoderWithArguments (Apple Paravirtual device im Intel-Mac
+  # der CI); vulkan_ohne_ab prueft dieselbe Runde mit MVK_CONFIG_USE_METAL_ARGUMENT_BUFFERS=0 (nur dieser Probestart)
+  for t in vulkan vulkan_ohne_ab opengl3; do
+    local D="$AUS/diagnose_$t" treiber=${t%%_*} ab=1; rm -rf "$D"; mkdir -p "$D"
+    [ "$t" = vulkan_ohne_ab ] && ab=0
     cp "$A/uebergabe.json" "$D/"
-    "$PROG" --resolution 1280x720 --rendering-driver "$t" --verbose -- --austausch "$D" --ende-nach 3 > "$AUS/diagnose_$t.log" 2>&1 &
+    MVK_CONFIG_USE_METAL_ARGUMENT_BUFFERS=$ab "$PROG" --resolution 1280x720 --rendering-driver "$treiber" --verbose -- --austausch "$D" --ende-nach 3 > "$AUS/diagnose_$t.log" 2>&1 &
     pid=$!; rc=laeuft
     for _ in $(seq 1 40); do sleep 1; kill -0 "$pid" 2>/dev/null || { wait "$pid"; rc=$?; break; }; done
     if [ "$rc" = laeuft ]; then
