@@ -125,27 +125,53 @@ runde() { # $1 Name, $2 kopflos|fenster
 
 # A 1.66.2 (Weisung GU-37, Godot 4.8): Lauf 105 Intel-Mac, die Runden mit Fenster endeten direkt nach dem Banner ohne
 # jede Zeile. Nur bei Rot: Absturzbericht des Systems und je Grafiktreiber ein kurzer Start mit --verbose zeigen (aendert
-# nichts am Urteil, nur mehr Belege im Job-Protokoll).
+# nichts am Urteil, nur mehr Belege im Job-Protokoll). Lauf 106: "metal" gibt es im x86_64-Bau von 4.8 nicht (Godot nimmt
+# dort selbst Vulkan); mit Vulkan blieb der Start nach "SDL: Init OK!" stehen, ohne --verbose endete er mit Absturzbericht.
 mac_diagnose() {
-  local name d f t rc pid
-  name=$(basename "$PROG")
-  echo "== Diagnose (nur bei Rot): Absturzberichte zu $name"
+  local d f t rc pid
+  echo "== Diagnose (nur bei Rot): Absturzberichte des Systems (Spiel*.ips)"
   for d in "$HOME/Library/Logs/DiagnosticReports" /Library/Logs/DiagnosticReports; do
-    for f in $(ls -t "$d" 2>/dev/null | grep -i "$name" | head -n 3); do
-      echo "-- $d/$f"; cp "$d/$f" "$AUS/" 2>/dev/null || true
-      grep -aE '"exception"|"termination"|"type"|"signal"|"codes"|"indicator"|"faultingThread"|"symbol"|"imageIndex"|Exception Type|Termination Reason|Crashed Thread' "$d/$f" | head -n 40 | cut -c1-240
-    done
+    while IFS= read -r f; do
+      [ -n "$f" ] || continue
+      echo "-- $f"; cp "$f" "$AUS/" 2>/dev/null || true
+      python3 -I - "$f" <<'PY' || true
+import json, sys
+t = open(sys.argv[1], errors="replace").read()
+kopf, _, rest = t.partition("\n")
+try:
+    b = json.loads(rest)
+except ValueError:
+    print(t[:3000]); sys.exit(0)
+print("Ausnahme:", json.dumps(b.get("exception")), "| Ende:", json.dumps(b.get("termination", {}).get("indicator")))
+bilder = b.get("usedImages", [])
+fa = b.get("faultingThread", 0)
+for n, th in enumerate(b.get("threads", [])):
+    if n != fa and not th.get("triggered"):
+        continue
+    print("Faden", n, th.get("name", ""), th.get("queue", ""))
+    for fr in th.get("frames", [])[:30]:
+        i = fr.get("imageIndex", -1)
+        bild = bilder[i].get("name", "?") if 0 <= i < len(bilder) else "?"
+        print("  ", bild, fr.get("symbol", "?"), "+", fr.get("symbolLocation", fr.get("imageOffset", "")))
+PY
+    done < <(ls -t "$d" 2>/dev/null | grep -E '^Spiel.*\.ips$' | head -n 2 | sed "s|^|$d/|")
   done
-  for t in metal vulkan opengl3; do
+  for t in vulkan opengl3; do
     local D="$AUS/diagnose_$t"; rm -rf "$D"; mkdir -p "$D"
     cp "$A/uebergabe.json" "$D/"
     "$PROG" --resolution 1280x720 --rendering-driver "$t" --verbose -- --austausch "$D" --ende-nach 3 > "$AUS/diagnose_$t.log" 2>&1 &
     pid=$!; rc=laeuft
     for _ in $(seq 1 40); do sleep 1; kill -0 "$pid" 2>/dev/null || { wait "$pid"; rc=$?; break; }; done
-    [ "$rc" = laeuft ] && { kill -9 "$pid" 2>/dev/null; rc="nach 40 s noch da (beendet)"; }
+    if [ "$rc" = laeuft ]; then
+      # haengt: Stapel aller Faeden ansehen (sample gehoert zu macOS), dann beenden
+      sample "$pid" 3 -file "$AUS/diagnose_${t}_sample.txt" > /dev/null 2>&1 || true
+      kill -9 "$pid" 2>/dev/null; rc="nach 40 s noch da (beendet)"
+      echo "-- Stapel des haengenden Prozesses (sample, Hauptfaden):"
+      grep -aE "Thread_|^ *[+!:| ]*[0-9]+ " "$AUS/diagnose_${t}_sample.txt" 2>/dev/null | head -n 60 | cut -c1-200
+    fi
     pkill -9 -f "$PROG" 2>/dev/null || true
     echo "== Diagnose Treiber $t: Ende $rc, $(wc -l < "$AUS/diagnose_$t.log") Zeilen"
-    grep -aiE "Vulkan|Metal|MoltenVK|OpenGL|Device|driver|ERROR|crash|signal|GRAFIKWEG plan" "$AUS/diagnose_$t.log" | head -n 25 | cut -c1-240
+    grep -aiE "MoltenVK version|Vulkan API|OpenGL API|Using Device|driver|ERROR|crash|signal|GRAFIKWEG plan|switching" "$AUS/diagnose_$t.log" | head -n 25 | cut -c1-240
     echo "-- letzte Zeilen:"; tail -n 12 "$AUS/diagnose_$t.log" | cut -c1-240
   done
 }
