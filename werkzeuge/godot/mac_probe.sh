@@ -129,7 +129,7 @@ runde() { # $1 Name, $2 kopflos|fenster
 # dort selbst Vulkan); mit Vulkan blieb der Start nach "SDL: Init OK!" stehen, ohne --verbose endete er mit Absturzbericht.
 mac_diagnose() {
   local d f t rc pid
-  echo "== Diagnose (nur bei Rot): Absturzberichte des Systems (Spiel*.ips)"
+  echo "== Diagnose (nur bei Rot): Absturzberichte des Systems (*Spiel*.ips)"; ls -la "$HOME/Library/Logs/DiagnosticReports" 2>/dev/null | tail -n 8
   for d in "$HOME/Library/Logs/DiagnosticReports" /Library/Logs/DiagnosticReports; do
     while IFS= read -r f; do
       [ -n "$f" ] || continue
@@ -154,7 +154,7 @@ for n, th in enumerate(b.get("threads", [])):
         bild = bilder[i].get("name", "?") if 0 <= i < len(bilder) else "?"
         print("  ", bild, fr.get("symbol", "?"), "+", fr.get("symbolLocation", fr.get("imageOffset", "")))
 PY
-    done < <(ls -t "$d" 2>/dev/null | grep -E '^Spiel.*\.ips$' | head -n 2 | sed "s|^|$d/|")
+    done < <(ls -t "$d" 2>/dev/null | grep -E 'Spiel.*\.ips$' | head -n 2 | sed "s|^|$d/|")
   done
   for t in vulkan opengl3; do
     local D="$AUS/diagnose_$t"; rm -rf "$D"; mkdir -p "$D"
