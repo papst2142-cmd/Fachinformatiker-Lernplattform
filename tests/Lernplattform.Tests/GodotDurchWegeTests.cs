@@ -19,85 +19,163 @@ public sealed class GodotDurchWegeTests
         File.ReadAllText(Path.Combine(Pfade.Wurzel, "src", "Lernplattform.Godot", "src", datei)).Replace("\r", "", StringComparison.Ordinal);
 
     [Fact]
-    public void Wege_ErsterIstDerWegOhneMessung()
+    public void Wege_ErsterIstDerWegOhneMessung_LetzterGuckloch()
     {
-        Assert.Equal(new DurchWege.Weg("Vorpass an, Rang vorn", true, true), DurchWege.MitVorpass[0]);
-        Assert.Equal(4, DurchWege.MitVorpass.Length);
-        Assert.Equal(4, DurchWege.MitVorpass.Distinct().Count());
-        Assert.Equal(new DurchWege.Weg("Rang vorn", false, true), DurchWege.OhneVorpass[0]);
-        Assert.Equal(2, DurchWege.OhneVorpass.Length);
+        Assert.Equal(new DurchWege.Weg("Gitter, Vorpass an, Haus zuerst", true, true), DurchWege.MitVorpass[0]);
+        Assert.Equal(5, DurchWege.MitVorpass.Length);
+        Assert.Equal(5, DurchWege.MitVorpass.Distinct().Count());
+        Assert.Equal(new DurchWege.Weg("Gitter, Haus zuerst", false, true), DurchWege.OhneVorpass[0]);
+        Assert.Equal(3, DurchWege.OhneVorpass.Length);
         Assert.All(DurchWege.OhneVorpass, w => Assert.False(w.Vorpass));
-        Assert.Equal(4, new DurchWege(true, null).Wege.Count);
-        Assert.Equal(2, new DurchWege(false, null).Wege.Count);
+        // GU-45f: Guckloch ohne Vorpass-Zeile, Haus zuerst, immer der letzte Weg; alle anderen sind Gitter
+        foreach (var liste in new[] { DurchWege.MitVorpass, DurchWege.OhneVorpass })
+        {
+            Assert.Equal(new DurchWege.Weg("Guckloch", false, true, true), liste[^1]);
+            Assert.All(liste[..^1], w => Assert.False(w.Loch));
+        }
+        Assert.Equal(5, new DurchWege(true, null).Wege.Count);
+        Assert.Equal(3, new DurchWege(false, null).Wege.Count);
     }
 
+    /// <summary>GU-45h Punkt 1: Weg fest waehrend eines Abschnitts, der naechste erst nach Ende und neuem Beginn, reihum (Weg 4 und
+    /// Guckloch kommen sicher vor).</summary>
     [Fact]
-    public void Wechsel_Alle10sMitDurchsicht_ImKreis_OhneDurchsichtKeinWechsel()
+    public void Wechsel_JeDurchsichtAbschnitt_NieMittendrin_Reihum()
     {
         var w = new DurchWege(true, null);
-        Assert.Equal(0, w.Aktuell);
-        // ohne Durchsicht zaehlt keine Zeit fuer den Wechsel
         for (var i = 0; i < 1000; i++)
         {
             Assert.False(w.Bild(20, false));
         }
         Assert.Equal(0, w.Aktuell);
-        var wechsel = new List<int>();
-        for (var i = 0; i < 2000; i++)
+        for (var abschnitt = 0; abschnitt < 6; abschnitt++)
         {
-            if (w.Bild(20, true))
+            var weg = w.Aktuell;
+            Assert.True(w.Bild(20, true)); // Beginn: Anzeige neu
+            for (var i = 0; i < 3000; i++)
             {
-                wechsel.Add(i);
+                Assert.False(w.Bild(20, true)); // 60 s mit Durchsicht: kein Wechsel
+                Assert.Equal(weg, w.Aktuell);
+            }
+            Assert.True(w.Bild(20, false)); // Ende: naechster Weg
+            Assert.Equal((weg + 1) % 5, w.Aktuell);
+            for (var i = 0; i < 300; i++)
+            {
+                w.Bild(20, false);
             }
         }
-        // 20 ms je Bild: nach 500 Bildern (10 s) der naechste Weg, viermal im Kreis
-        Assert.Equal([499, 999, 1499, 1999], wechsel);
-        Assert.Equal(0, w.Aktuell);
-        Assert.Equal(4, w.Wechsel);
+        Assert.Equal(6, w.Wechsel);
+        Assert.Equal([2, 1, 1, 1, 1], Enumerable.Range(0, 5).Select(w.Abschnitte));
     }
 
     [Fact]
     public void FesterWeg_WechseltNie_UndSchalterIstEinsBasiert()
     {
         var w = new DurchWege(true, 2);
-        for (var i = 0; i < 5000; i++)
+        for (var i = 0; i < 50; i++)
         {
-            Assert.False(w.Bild(20, true));
+            w.Bild(20, i % 10 < 5);
         }
         Assert.Equal(2, w.Aktuell);
+        Assert.Equal(0, w.Wechsel);
+        Assert.False(w.Wechselnd);
         Assert.Equal(2, DurchWege.FesterWeg(["--austausch", "x", "--durch-weg", "3"]));
         Assert.Null(DurchWege.FesterWeg(["--austausch", "x"]));
-        Assert.Throws<ArgumentOutOfRangeException>(() => new DurchWege(false, 2));
+        Assert.Throws<ArgumentOutOfRangeException>(() => new DurchWege(false, 3));
     }
 
+    /// <summary>GU-45h Punkt 3: Beginn (erste 2 s, Einbruch), Dauer, Ende (erste 3 s danach) und Erholungszeit je Weg; GU-45e:
+    /// Bildanteil-Klassen und Mittel/Streuung von Abstand, GPU und CPU.</summary>
     [Fact]
-    public void Zeilen_JeWegEigeneZeile_ErstesBildNachWechselZaehltNicht()
+    public void Zeilen_BeginnDauerEndeErholung_KlassenUndStreuung()
     {
         var w = new DurchWege(false, null);
         Assert.Empty(w.Zeilen());
         for (var i = 0; i < 100; i++)
         {
-            w.Bild(10, false);
+            w.Bild(10, false, 4, 2);
         }
-        // erstes Bild mit Durchsicht (Umschalten) zaehlt nicht, dann 499 Bilder je 20 ms bis zum Wechsel
-        w.Bild(20, true);
-        for (var i = 0; i < 499; i++)
+        // Abschnitt Weg 1: 2 s Beginn je 50 ms (40 Bilder), dann 100 Bilder je 40 ms mit Bildanteil 0.5
+        for (var i = 0; i < 40; i++)
         {
-            w.Bild(20, true);
+            w.Bild(50, true, 30, 3, 0.5);
         }
-        Assert.Equal(1, w.Aktuell);
-        // erstes Bild nach dem Wechsel zaehlt nicht
-        w.Bild(400, true);
         for (var i = 0; i < 100; i++)
         {
-            w.Bild(40, true);
+            w.Bild(i % 2 == 0 ? 30 : 50, true, 20, 3, 0.5);
         }
+        // Ende: 20 Bilder je 40 ms (langsam), dann normal 10 ms: erholt nach 20 x 40 + 5 x 10 = 850 ms
+        for (var i = 0; i < 20; i++)
+        {
+            w.Bild(40, false, 10, 2);
+        }
+        for (var i = 0; i < 400; i++)
+        {
+            w.Bild(10, false, 4, 2);
+        }
+        Assert.Equal(1, w.Aktuell);
+        Assert.Equal(1, w.Abschnitte(0));
+        Assert.Equal(100, w.Bilder(0));
+        Assert.Equal(100, w.Bilder(0, DurchWege.Klasse(0.5)));
+        Assert.Equal((1, 850), w.Erholung(0));
         var z = w.Zeilen();
-        Assert.Equal(4, z.Count);
-        Assert.Equal("Durchsicht-Wege (Messung, gleiches Bild, Wechsel alle 10 s mit Durchsicht, 1 Wechsel, jetzt Weg 2):", z[0]);
-        Assert.Equal("  Weg 1 (Rang vorn): 499 Bilder in 10.0 s, 50.0 B/s, Mitte 20.0 ms, 95 % 20.0 ms", z[1]);
-        Assert.Equal("  Weg 2 (Rang normal): 100 Bilder in 4.0 s, 25.0 B/s, Mitte 40.0 ms, 95 % 40.0 ms", z[2]);
-        Assert.Equal("  ohne Durchsicht (Vergleich): 100 Bilder in 1.0 s, 100.0 B/s, Mitte 10.0 ms, 95 % 10.0 ms", z[3]);
+        Assert.StartsWith("Durchsicht-Wege (Messung, naechster Weg je Durchsicht-Abschnitt, 1 Wechsel, jetzt Weg 2;", z[0], StringComparison.Ordinal);
+        Assert.Equal("  Weg 1 (Gitter, Haus zuerst): 1 Abschnitte, Dauer 100 Bilder in 4.0 s, 25.0 B/s, Mitte 30.0 ms, 95 % 50.0 ms, Abstand Mittel 40.0 ms (Streuung 10.0), GPU Mittel 20.00 ms (Streuung 0.00), CPU Mittel 3.00 ms (Streuung 0.00)", z[1]);
+        Assert.Equal("    Beginn (Einbruch): 40 Bilder, Abstand Mittel 50.0 ms (Streuung 0.0), GPU Mittel 30.00 ms (Streuung 0.00), CPU Mittel 3.00 ms (Streuung 0.00)", z[2]);
+        // Ende = erste 3 s danach: 20 x 40 ms + 220 x 10 ms (die normalen Bilder zaehlen noch zum Ende, nicht zu "ohne")
+        Assert.Equal("    Ende (Erholung): 240 Bilder, Abstand Mittel 12.5 ms (Streuung 8.3), GPU Mittel 4.50 ms (Streuung 1.66), CPU Mittel 2.00 ms (Streuung 0.00)", z[3]);
+        Assert.Equal("    Erholung bis normal: 1 mal, Mittel 0.85 s, hoechstens 0.85 s, nicht erholt in 15 s: 0 mal", z[4]);
+        Assert.Equal("    Bildanteil 35-60 %: 100 Bilder, Abstand Mittel 40.0 ms (Streuung 10.0), GPU Mittel 20.00 ms (Streuung 0.00), CPU Mittel 3.00 ms (Streuung 0.00)", z[5]);
+        Assert.Equal("  Weg 2 (Gitter, Haus normal): 0 Abschnitte, Dauer noch kein Bild", z[6]);
+        Assert.StartsWith("  ohne Durchsicht (Vergleich): ", z[^1], StringComparison.Ordinal);
+    }
+
+    /// <summary>GU-45h Punkt 2: Anzeige fuer Nico ohne Kuerzel, AN mit dem messenden Weg, AUS mit dem naechsten.</summary>
+    [Fact]
+    public void Anzeige_AnUndAus_MitWegUndBildrate()
+    {
+        var w = new DurchWege(true, null);
+        Assert.Equal("Messung Durchsicht AUS - beim nächsten Hinsehen Weg 1 von 5: Gitter, Vorpass an, Haus zuerst - 55 Bilder pro Sekunde", w.Anzeige(55));
+        w.Bild(20, true);
+        Assert.Equal("Messung Durchsicht AN - Weg 1 von 5: Gitter, Vorpass an, Haus zuerst - 24 Bilder pro Sekunde", w.Anzeige(24.4));
+        w.Bild(20, false);
+        Assert.Contains("AUS - beim nächsten Hinsehen Weg 2 von 5", w.Anzeige(50), StringComparison.Ordinal);
+    }
+
+    /// <summary>GU-45h Punkt 2 (Nico: "Diese Anzeige kommt natuerlich beim naechsten Patch wieder raus", Sammelliste 615): ab A 1.68.0
+    /// rot, solange die Anzeige im Spiel steckt.</summary>
+    [Fact]
+    public void Anzeige_NurInA167()
+    {
+        var props = File.ReadAllText(Path.Combine(Pfade.Wurzel, "Directory.Build.props"));
+        var v = System.Text.RegularExpressions.Regex.Match(props, @"<Version>(\d+)\.(\d+)\.(\d+)</Version>");
+        Assert.True(v.Success);
+        var ab168 = int.Parse(v.Groups[1].Value) > 1 || int.Parse(v.Groups[2].Value) >= 68;
+        var da = File.Exists(Path.Combine(Pfade.Wurzel, "src", "Lernplattform.Godot", "src", "Haupt.DurchAnzeige.cs"))
+            || Quelle("Haupt.Durchsicht.cs").Contains("DurchAnzeigeTakt(", StringComparison.Ordinal);
+        Assert.False(ab168 && da, "Anzeige der Durchsicht-Messung (GU-45h) muss ab A 1.68.0 raus: Haupt.DurchAnzeige.cs und Aufruf entfernen");
+    }
+
+    /// <summary>GU-45f: Guckloch-Programm ersetzt das Gitter durch den Kreis, ohne Vorpass-Zeile; Rechnung wie im Programm.</summary>
+    [Fact]
+    public void Guckloch_Programm_UndRechnung()
+    {
+        const string Code = "shader_type spatial;\nrender_mode depth_draw_opaque;\nconst float uDurch = 1.0;\nvoid fragment() {\n    ALBEDO = vec3(1.0);\n}\n";
+        var loch = Lernplattform.GodotEngine.DurchRaster.MitLoch(Code);
+        Assert.Contains(Lernplattform.GodotEngine.DurchRaster.LochUniforms + "void fragment() {\n" + Lernplattform.GodotEngine.DurchRaster.LochBlock, loch, StringComparison.Ordinal);
+        Assert.DoesNotContain(Lernplattform.GodotEngine.DurchRaster.Block, loch, StringComparison.Ordinal);
+        Assert.DoesNotContain(Lernplattform.GodotEngine.DurchRaster.Vorpass, loch, StringComparison.Ordinal);
+        Assert.Equal(0.22f, Lernplattform.GodotEngine.DurchRaster.LochRadius);
+        // innen Gitter, aeusseres Viertel weich nur jedes vierte Feld, aussen nichts
+        Assert.True(Lernplattform.GodotEngine.DurchRaster.LochWeg(0, 0, 0.5, true));
+        Assert.False(Lernplattform.GodotEngine.DurchRaster.LochWeg(4, 0, 0.5, true));
+        Assert.False(Lernplattform.GodotEngine.DurchRaster.LochWeg(4, 4, 0.9, true));
+        Assert.True(Lernplattform.GodotEngine.DurchRaster.LochWeg(4, 4, 0.9, false));
+        Assert.False(Lernplattform.GodotEngine.DurchRaster.LochWeg(0, 0, 1.0, false));
+        var d = Quelle("Haupt.Durchsicht.cs");
+        Assert.Contains("code = DurchRaster.MitLoch(code);", d, StringComparison.Ordinal);
+        Assert.Contains("DurchVariante(s, weg.Vorpass, weg.Loch)", d, StringComparison.Ordinal);
+        Assert.Contains("d3.Shader = DurchVariante(qs, false, true);", Quelle("Haupt.Nachwaermen.cs"), StringComparison.Ordinal);
     }
 
     [Fact]
@@ -136,10 +214,10 @@ public sealed class GodotDurchWegeTests
         Assert.Contains("var fest = DurchWege.FesterWeg(AlleArgs()) ?? (StartmessungDatei() is not null || BilderprobeAn ? 0 : null);", d, StringComparison.Ordinal);
         Assert.Contains("var rang = weg.RangVorn ? DurchRaster.Rang : 0;", d, StringComparison.Ordinal);
         Assert.Contains("foreach (var (quelle, d) in _durchJeQuelle)", d, StringComparison.Ordinal);
-        Assert.Contains("DurchVariante(s, weg.Vorpass)", d, StringComparison.Ordinal);
+        Assert.Contains("DurchVariante(s, weg.Vorpass, weg.Loch)", d, StringComparison.Ordinal);
         Assert.Contains("var vorpass = wegVorpass && VorpassFuerDurchsicht();", d, StringComparison.Ordinal);
-        Assert.Contains("if (w.Bild(abstandMs, DurchsichtZahl > 0))", d, StringComparison.Ordinal);
-        Assert.Contains("DurchWegTakt(abstand);", Quelle("Haupt.cs"), StringComparison.Ordinal);
+        Assert.Contains("var wechsel = w.Bild(abstandMs, DurchsichtZahl > 0, gpuMs, cpuMs, DurchsichtZahl > 0 ? DurchBildAnteil() : 0);", d, StringComparison.Ordinal);
+        Assert.Contains("DurchWegTakt(abstand, gpu, cpu);", Quelle("Haupt.cs"), StringComparison.Ordinal);
         // Programme ohne Vorpass-Zeile vorab (sonst stockt der Wechsel), mit Gegenprobe
         var n = Quelle("Haupt.Nachwaermen.cs");
         Assert.Contains("d2.Shader = DurchVariante(qs, false);", n, StringComparison.Ordinal);
@@ -158,7 +236,7 @@ public sealed class GodotDurchWegeTests
         Assert.Contains("mali durchsicht_wege_gegenprobe --ohne-nachwaermen-wege\n", s, StringComparison.Ordinal);
         Assert.Contains("grep -q \"Grenze: Durchsicht Wegwechsel Weg 3\" \"$aus/durchsicht_wege_gegenprobe.txt\"", s, StringComparison.Ordinal);
         Assert.Contains("\"Grenze: Durchsicht Mitte mit\" \"Grenze: Durchsicht Wegwechsel\"; do", s, StringComparison.Ordinal);
-        Assert.Contains("for w in 1 2 3 4; do", s, StringComparison.Ordinal);
+        Assert.Contains("for w in 1 2 3 4 5; do", s, StringComparison.Ordinal);
         Assert.Contains("FEHLER: Bericht der Runde messung ohne Zeitbuch Start", s, StringComparison.Ordinal);
     }
 

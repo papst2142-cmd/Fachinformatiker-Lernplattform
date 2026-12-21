@@ -277,7 +277,7 @@ def selbsttest():
         _schritt(tk1, "10", "20"),             # 600 s von 840 s: 28 %
         _schritt("Tests", "20", "21", "skipped"),
         _schritt("Fremder Schritt", "21", "59")]}
-    win = {"id": 2, "name": "tests (windows-latest, Lernteil und Spiel)", "conclusion": "success", "steps": [
+    win = {"id": 2, "name": "tests (windows-latest, Lernteil)", "conclusion": "success", "steps": [
         _schritt(sp1, "00", "08")]}            # Windows ohne Wachhund: 480 von 600 s = 20 %
     intel = {"id": 3, "name": "tests (macos-15-intel, Einzeltests und Spiel)", "conclusion": "success", "steps": [
         _schritt("Tests", "00", "50")]}        # 3000 s von 3600 s = 16 %
@@ -286,7 +286,7 @@ def selbsttest():
         ("tests (macos-15-intel, Einzeltests und Spiel)", "Tests", 3000.0, 3600, 16),
         ("tests (ubuntu-latest)", sp1, 480.0, 540, 11),
         ("tests (ubuntu-latest)", tk1, 600.0, 840, 28),
-        ("tests (windows-latest, Lernteil und Spiel)", sp1, 480.0, 600, 20)], "Tabelle %s" % tab)
+        ("tests (windows-latest, Lernteil)", sp1, 480.0, 600, 20)], "Tabelle %s" % tab)
     warn = [z for z in tabelle_zeilen(tab) if z.startswith("WARNUNG")]
     soll(len(warn) == 3 and not any(tk1 in z for z in warn), "Warnungen %s" % warn)
     # Gegenprobe: 25 % genau ist keine Warnung, 24 % ist eine

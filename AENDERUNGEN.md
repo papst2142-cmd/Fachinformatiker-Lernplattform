@@ -1,5 +1,16 @@
 # Änderungen
 
+## A 1.67.0
+Das Spiel läuft jetzt nur noch in der neuen Darstellung (Godot), mit Zugreise in andere Städte.
+
+- Mit dem Zug fährst du wieder in andere Städte und zurück: am Bahnhof steht der Fahrplan, Städte aus Inhaltspaketen kannst du dort laden und suchen.
+- Das alte Spiel ist entfernt. Die Wahl der Darstellung in den Optionen entfällt; der Knopf „Spiel“ startet immer das neue Spiel. Das Paket für den PC wird dadurch deutlich kleiner.
+- Fehlt dem Gerät die nötige 3D-Grafik, sagt ein Hinweis, warum das Spiel nicht startet und wo du es in den Optionen nachsehen kannst.
+- Bei der Grafikstufe „Eigene“ übernimmt das Spiel deine einzelnen Grafikwerte; die festen Stufen bleiben, wie sie sind. Die Anzeige der Belastung kommt jetzt aus dem Spiel selbst.
+- „Bericht senden“ behält die Gründe, aus denen Android das Spiel beendet hat, auch über mehrere Starts hinweg.
+- Messfassung (nur in dieser Version): Beim Durchsehen durch Häuser misst das Spiel nacheinander mehrere Zeichenarten, bei jedem neuen Hinsehen die nächste. Eine davon ist neu: ein „Guckloch“, das nur einen Kreis um deine Figur durchsichtig macht. Oben im Bild steht dabei, welche Art gerade misst, und wie viele Bilder pro Sekunde das Spiel zeigt. Bei „Bericht senden“ steht für jede Art, wie flüssig das Bild war und wie schnell es sich nach dem Wegsehen erholt. Die Anzeige kommt in der nächsten Version wieder heraus.
+- Lernstand und Spielstände bleiben erhalten.
+
 ## A 1.66.3
 Fehlersuche: „Bericht senden“ nennt auf Android Grund und Stelle eines Absturzes des Spiels.
 

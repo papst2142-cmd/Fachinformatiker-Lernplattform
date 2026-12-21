@@ -160,6 +160,20 @@ public partial class Haupt
                 }
             }
         }
+        // A 1.67.0 (Weisung GU-45f): ebenso die Programme des Gucklochs (letzter Weg der Mess-Fassung, auf jedem Geraet)
+        if (!Arg("--ohne-durchsicht") && !Arg("--ohne-nachwaermen-wege"))
+        {
+            foreach (var (quelle, d) in _durchJeQuelle)
+            {
+                if (quelle.Shader is { } qs)
+                {
+                    var d3 = (ShaderMaterial)d.Duplicate();
+                    d3.Shader = DurchVariante(qs, false, true);
+                    ohneVorpass.Add(d3);
+                    _nachwaermListe.Add((d3, NachwaermArt.Netz, 1f));
+                }
+            }
+        }
         // A 1.66.1 (GU-28 Punkt 1a): Geraete mit Vorpass der Durchsicht (Mali, Adreno, PowerVR, Apple; DurchRaster.VorpassNoetig) zeichnen in
         // Bildern mit Durchsicht zuerst die Tiefe aller undurchsichtigen Flaechen, mit einer eigenen Fassung jedes Programms (Godot
         // PASS_MODE_DEPTH, andere Festwerte). Ohne Durchsicht macht Godot dort nie einen Vorpass: diese Fassungen gab es bis zum ersten

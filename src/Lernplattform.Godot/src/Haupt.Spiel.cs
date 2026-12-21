@@ -70,6 +70,7 @@ public partial class Haupt
             SpielBildTakt(dt);
         }
         BilderprobeSchritt();
+        GucklochProbeTakt(); // A 1.67.0 (GU-45f): Entwurfsbilder des Gucklochs, nur mit --guckloch-probe
         using (Zeitbuch.Abschnitt("Logik/Haken/Innenraum"))
         {
             InnenraumTakt(dt);

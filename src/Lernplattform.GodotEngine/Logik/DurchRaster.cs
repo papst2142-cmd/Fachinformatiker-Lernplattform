@@ -91,6 +91,52 @@ public static class DurchRaster
         return false;
     }
 
+    /// <summary>
+    /// A 1.67.0 (Weisung GU-45f, Nico 21.12.2026 17:40 MEZ: GU-49 Frage 1 a): Guckloch um die Figur. Nur in einem Kreis fester
+    /// Bildgroesse (Radius <c>uLochR</c> als Anteil der Bildhoehe, Mitte <c>uLochMitte</c> in Bildkoordinaten 0..1, je Bild aus der
+    /// Lage der Figur) fallen Felder des Rasters weg; aussen bleibt das Haus voll. Der Preis haengt so am Kreis, nicht an der
+    /// Bildflaeche des Hauses (waechst beim Heranzoomen nicht). Rand weich (<c>uLochWeich</c> = 1): im aeusseren Viertel faellt nur
+    /// jedes vierte Feld weg; hart (0): bis zum Rand das volle Raster. Ohne Vorpass-Zeile (GU-45f Punkt 1).
+    /// </summary>
+    public const string LochUniforms = "uniform vec2 uLochMitte = vec2(0.5, 0.5);\nuniform float uLochR = 0.2;\nuniform float uLochWeich = 1.0;\n";
+
+    /// <summary>Block des Gucklochs am Anfang von fragment() (ersetzt <see cref="Block"/>).</summary>
+    public const string LochBlock =
+        "    if (uDurch > 0.5) {\n" +
+        "        float lochD = length((SCREEN_UV - uLochMitte) * VIEWPORT_SIZE) / (uLochR * VIEWPORT_SIZE.y);\n" +
+        "        vec2 lochF = floor(FRAGCOORD.xy * 0.25);\n" +
+        "        bool lochRaster = mod(lochF.x + lochF.y, 2.0) < 0.5;\n" +
+        "        bool lochDuenn = mod(lochF.x, 2.0) < 0.5 && mod(lochF.y, 2.0) < 0.5;\n" +
+        "        if (lochD < 1.0 && (lochD < 1.0 - 0.25 * uLochWeich ? lochRaster : lochDuenn)) {\n" +
+        "            discard;\n" +
+        "        }\n" +
+        "    }\n";
+
+    /// <summary>Vorgaben des Gucklochs: Radius als Anteil der Bildhoehe, Rand weich.</summary>
+    public const float LochRadius = 0.22f;
+
+    /// <summary>Shader-Text mit Guckloch statt Raster (aus dem Text mit <see cref="Block"/>, sonst unveraendert).</summary>
+    public static string MitLoch(string code)
+    {
+        code = Einsetzen(code);
+        if (!code.Contains(Block, StringComparison.Ordinal))
+        {
+            return code;
+        }
+        code = code.Replace(Block, LochBlock, StringComparison.Ordinal);
+        const string Anfang = "void fragment() {\n";
+        var a = code.IndexOf(Anfang, StringComparison.Ordinal);
+        return a < 0 ? code : code.Insert(a, LochUniforms);
+    }
+
+    /// <summary>Faellt das Pixel (x, y) im Guckloch weg? Gleiche Rechnung wie <see cref="LochBlock"/> (Abstand d zur Mitte in
+    /// Radien).</summary>
+    public static bool LochWeg(int x, int y, double d, bool weich)
+    {
+        var (fx, fy) = (x / Feld, y / Feld);
+        return d < 1 && (d < 1 - (weich ? 0.25 : 0) ? (fx + fy) % 2 == 0 : fx % 2 == 0 && fy % 2 == 0);
+    }
+
     /// <summary>Faellt das Pixel (x, y) bei Durchsicht weg? Gleiche Rechnung wie <see cref="Block"/>.</summary>
     public static bool Weg(int x, int y) => ((x / Feld) + (y / Feld)) % 2 == 0;
 }

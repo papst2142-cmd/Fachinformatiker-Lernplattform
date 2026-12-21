@@ -129,8 +129,9 @@ for f in startmessung startmessung2 startmessung3 pruefzeilen durchsicht_mali; d
 grep -aq "^DURCHSICHT Vorpass an" "$aus/durchsicht_mali.log" 2>/dev/null || { echo "FEHLER: Runde durchsicht_mali ohne Vorpass der Durchsicht (Weg wie Lenovo nicht nachgestellt)"; ok=0; }
 grep -aq "^DURCHSICHT Vorpass an" "$aus/durchsicht_mali_gegenprobe.log" 2>/dev/null || { echo "FEHLER: Runde durchsicht_mali_gegenprobe ohne Vorpass der Durchsicht (Weg wie Lenovo nicht nachgestellt)"; ok=0; }
 grep -q "Grenze: Durchsicht erstes Bild" "$aus/durchsicht_mali_gegenprobe.txt" 2>/dev/null || { echo "FEHLER: Gegenprobe durchsicht_mali_gegenprobe ohne 'Grenze: Durchsicht erstes Bild'"; ok=0; }
-# A 1.66.1 (GU-29 Punkt 1): vier Wege am Lenovo-Weg je mit Zahlen im Bericht, Gegenprobe rot, Zeitbuch-Zeilen im Bericht (Punkt 2)
-for w in 1 2 3 4; do
+# A 1.66.1 (GU-29 Punkt 1): vier Wege am Lenovo-Weg je mit Zahlen im Bericht, Gegenprobe rot, Zeitbuch-Zeilen im Bericht (Punkt 2);
+# A 1.67.0 (GU-45f): dazu Weg 5 Guckloch
+for w in 1 2 3 4 5; do
   grep -qE "^  Weg $w \(.*\): [0-9]+ Bilder" "$aus/durchsicht_mali/austausch/godot/godot_bilder.log" 2>/dev/null || { echo "FEHLER: Bericht durchsicht_mali ohne Zahlen fuer Weg $w"; ok=0; }
 done
 grep -aq "^DURCHSICHT Vorpass an" "$aus/durchsicht_wege_gegenprobe.log" 2>/dev/null || { echo "FEHLER: Runde durchsicht_wege_gegenprobe ohne Vorpass der Durchsicht"; ok=0; }
