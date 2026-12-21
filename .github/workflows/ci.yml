@@ -63,7 +63,7 @@ on:
   workflow_dispatch:
     inputs:
       stufe:
-        description: "Stufe: voll (23 Jobs, mit vor_release 24), ohne-mac (17 Jobs, Waechter ohne_mac.py), schnell oder werkzeug (nur Werkzeug, 6 Jobs)"
+        description: "Stufe: voll (22 Jobs, mit vor_release 23), ohne-mac (16 Jobs, Waechter ohne_mac.py), schnell oder werkzeug (nur Werkzeug, 6 Jobs)"
         type: choice
         options: [voll, ohne-mac, schnell, werkzeug]
         default: voll
