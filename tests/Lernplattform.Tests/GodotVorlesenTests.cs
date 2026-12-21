@@ -12,7 +12,7 @@ public sealed class GodotVorlesenTests
 {
     private static string Godot(string datei) => File.ReadAllText(Path.Combine(Pfade.Wurzel, "src", "Lernplattform.Godot", "src", datei));
 
-    private static string App(string datei) => File.ReadAllText(Path.Combine(Pfade.Wurzel, "src", "Lernplattform.App", datei));
+    private static string App(string datei) => datei.StartsWith("Spiel/", StringComparison.Ordinal) ? AltesSpiel.Lesen(datei["Spiel/".Length..]) : File.ReadAllText(Path.Combine(Pfade.Wurzel, "src", "Lernplattform.App", datei));
 
     [Fact]
     public void GleicherText_WirdWiederGelesen()
@@ -72,9 +72,12 @@ public sealed class GodotVorlesenTests
             Assert.Contains(godotAnker, Godot(godot));
         }
         // Gegenprobe: im Spiel-Ordner der App gibt es keine weitere Ansage als die oben genannten
+        // (A 1.67.0: das alte Spiel ist geloescht; geprueft wird seine Kopie vom Stand A 1.66.3, die App selbst sagt im Spiel-Ordner nichts mehr an)
         var spielOrdner = Path.Combine(Pfade.Wurzel, "src", "Lernplattform.App", "Spiel");
-        var stellen = Directory.GetFiles(spielOrdner, "*.cs", SearchOption.AllDirectories)
-            .SelectMany(f => File.ReadAllLines(f).Select(z => (Datei: Path.GetFileName(f), Zeile: z.Trim())))
+        Assert.DoesNotContain(Directory.GetFiles(spielOrdner, "*.cs", SearchOption.AllDirectories),
+            f => File.ReadAllLines(f).Any(z => z.Contains("Ansage.Sagen(", StringComparison.Ordinal) && !z.Trim().StartsWith("//", StringComparison.Ordinal)));
+        var stellen = Directory.GetFiles(AltesSpiel.Ordner, "*.txt", SearchOption.AllDirectories)
+            .SelectMany(f => File.ReadAllLines(f).Select(z => (Datei: Path.GetFileName(f)[..^4], Zeile: z.Trim())))
             .Where(z => z.Zeile.Contains("Ansage.Sagen(", StringComparison.Ordinal) && !z.Zeile.StartsWith("//", StringComparison.Ordinal))
             .Select(z => z.Datei).Order(StringComparer.Ordinal).ToList();
         Assert.Equal(["SpielSeite.Haltungen.cs", "SpielSeite.HinweisOben.cs", "SpielSeite.Stadtteil.cs", "SpielSeite.cs", "SpielSeite.cs"], stellen);

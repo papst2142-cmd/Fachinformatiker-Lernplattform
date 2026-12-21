@@ -254,7 +254,7 @@ public sealed class GodotSpielAnbindungTests
     [Fact]
     public void App_NutztDasselbeRezept()
     {
-        var start = File.ReadAllText(Path.Combine(Pfade.Wurzel, "src", "Lernplattform.App", "Spiel", "SpielStart.cs"));
+        var start = AltesSpiel.Lesen("SpielStart.cs");
         Assert.Contains("GodotTeil.SpielGrundlage.Inhalt(", start, StringComparison.Ordinal);
         Assert.DoesNotContain("SpielInhalt.Laden(", start, StringComparison.Ordinal);
     }

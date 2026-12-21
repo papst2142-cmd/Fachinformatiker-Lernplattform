@@ -107,7 +107,7 @@ public class VulkanMessungTests
         Assert.True(VulkanRegeln.Darf(spielOffen: false, ruhigAb: jetzt, jetzt));
         Assert.True(VulkanRegeln.Ruhe >= TimeSpan.FromSeconds(10));
         // die Spielseite meldet Betreten und Verlassen, die Probe wartet darauf
-        var seite = Quelle("Spiel/SpielSeite.cs");
+        var seite = AltesSpiel.Lesen("SpielSeite.cs");   // A 1.67.0: Kopie des geloeschten alten Spiels (Stand A 1.66.3)
         Assert.Contains("VulkanMessung.SpielBetreten();", seite, StringComparison.Ordinal);
         Assert.Contains("VulkanMessung.SpielVerlassen();", seite, StringComparison.Ordinal);
         // A 1.53.0 (P12-694): ausser ein Betreten wartet auf die erste Probe dieser Version (VulkanProbeZeitpunktTests)

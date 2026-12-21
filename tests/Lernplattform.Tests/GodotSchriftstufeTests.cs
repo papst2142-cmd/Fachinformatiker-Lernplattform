@@ -15,7 +15,7 @@ public sealed class GodotSchriftstufeTests
     [Fact]
     public void Tastenschild_FesteSchrift_WieDieApp()
     {
-        var app = Lesen("src", "Lernplattform.App", "Spiel", "SpielSeite.Daumen.cs");
+        var app = AltesSpiel.Lesen("SpielSeite.Daumen.cs");
         Assert.Contains("Child = new TextBlock { FontSize = 12, FontWeight = FontWeight.Bold }", app);
         Assert.Equal(12, SpielHud.TastenSchildSchrift);
         var godot = Lesen("src", "Lernplattform.Godot", "src", "Haupt.SpielHud.cs");

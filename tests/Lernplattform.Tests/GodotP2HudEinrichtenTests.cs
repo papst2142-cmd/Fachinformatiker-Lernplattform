@@ -119,18 +119,24 @@ public sealed class GodotP2HudEinrichtenTests
         Assert.Throws<ArgumentException>(() => E.Ausfuehren(s, new E.Knopf("x", "gibtsnicht")));
     }
 
+    /// <summary>
+    /// A 1.67.0 (Weisung GU-46 Abschnitt B, altes Spiel geloescht): bis A 1.66.3 lasen wir die Klicks der alten Spielseite als
+    /// Vorlage. Ihre Kern-Aufrufe stehen jetzt fest hier (Stand A 1.66.3, alle 11); das Godot-Spiel muss jeden davon ausfuehren.
+    /// </summary>
+    internal static readonly string[] KernAufrufeAltesSpiel =
+    [
+        "Drehen()", "Aufstellen()", "Uebernehmen()", "InDenKarton()", "Waehlen(", "Verkaufen()", "Umziehen(", "Knopf(",
+        "EinrichtenUmschalten()", "Betreten()", "Warten()",
+    ];
+
     [Fact]
-    public void App_RuftDieselbenKernFunktionen()
+    public void Godot_RuftDieselbenKernFunktionenWieDasAlteSpiel()
     {
-        // die Klicks der App (Quelle) fuehren genau die Kern-Aufrufe aus, die SpielHudEinrichten.Ausfuehren nutzt
-        var app = File.ReadAllText(Path.Combine(Pfade.Wurzel, "src", "Lernplattform.App", "Spiel", "SpielSeite.cs"));
-        foreach (var aufruf in new[] { "drehen.Click += (_, _) => spiel.Drehen();", "aufstellen.Click += (_, _) => spiel.Aufstellen();",
-            "uebernehmen.Click += (_, _) => spiel.Uebernehmen();", "karton2.Click += (_, _) => spiel.InDenKarton();",
-            "aufstellen.Click += (_, _) => spiel.Waehlen(stueck);", "spiel.Verkaufen();", "return spiel.Umziehen(wohnung, miete);",
-            "knopf.Click += (_, _) => spiel.Knopf(aktion);", "_einrichten.Click += (_, _) => Spiel?.EinrichtenUmschalten();",
-            "_betreten.Click += (_, _) => Spiel?.Betreten();", "_warten.Click += (_, _) => Spiel?.Warten();" })
+        var godot = File.ReadAllText(Path.Combine(Pfade.Wurzel, "src", "Lernplattform.Godot", "src", "Logik", "SpielHudEinrichten.cs"));
+        Assert.Equal(11, KernAufrufeAltesSpiel.Length);
+        foreach (var aufruf in KernAufrufeAltesSpiel)
         {
-            Assert.Contains(aufruf, app, StringComparison.Ordinal);
+            Assert.Contains("spiel." + aufruf, godot, StringComparison.Ordinal);
         }
     }
 }

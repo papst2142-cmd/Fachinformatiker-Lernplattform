@@ -64,8 +64,9 @@ public sealed partial class GodotP2TafelTests
     [Fact]
     public void Beschriftungen_WieDieAppTafel()
     {
-        var app = Directory.GetFiles(Path.Combine(Pfade.Wurzel, "src", "Lernplattform.App", "Spiel", "Tafel"), "*.cs")
-            .Where(d => !OhneGegenstueck.Contains(Path.GetFileName(d), StringComparer.Ordinal)).ToList();
+        // A 1.67.0: Kopie der geloeschten App-Tafel vom Stand A 1.66.3 (gleiche Dateien, Endung .txt)
+        var app = Directory.GetFiles(Path.Combine(AltesSpiel.Ordner, "Tafel"), "*.cs.txt")
+            .Where(d => !OhneGegenstueck.Contains(Path.GetFileName(d)[..^4], StringComparer.Ordinal)).ToList();
         var godot = Directory.GetFiles(Path.Combine(Pfade.Wurzel, "src", "Lernplattform.Godot", "src", "Logik"), "Tafel*.cs");
         Assert.True(app.Count >= 14, "App-Tafel nicht gefunden: " + app.Count);
         var fehlt = Zeichenketten(app).Except(Zeichenketten(godot)).Order(StringComparer.Ordinal).ToList();
@@ -78,7 +79,7 @@ public sealed partial class GodotP2TafelTests
     {
         foreach (var datei in OhneGegenstueck)
         {
-            Assert.True(File.Exists(Path.Combine(Pfade.Wurzel, "src", "Lernplattform.App", "Spiel", "Tafel", datei)), datei);
+            Assert.True(File.Exists(AltesSpiel.Pfad("Tafel/" + datei)), datei);
         }
     }
 
