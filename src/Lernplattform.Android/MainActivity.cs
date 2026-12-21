@@ -177,7 +177,7 @@ public class MainActivity : AvaloniaMainActivity
             RegisterReceiver(_empfaenger, filter);
         }
 #if UPDATEPROBE
-        if (!TouchProbe.An && !KonfigProbe.An)
+        if (!KonfigProbe.An)
         {
             UpdateProbe.Starten(installer);
         }

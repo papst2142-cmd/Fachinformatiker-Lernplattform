@@ -130,9 +130,13 @@ grep -aq "^DURCHSICHT Vorpass an" "$aus/durchsicht_mali.log" 2>/dev/null || { ec
 grep -aq "^DURCHSICHT Vorpass an" "$aus/durchsicht_mali_gegenprobe.log" 2>/dev/null || { echo "FEHLER: Runde durchsicht_mali_gegenprobe ohne Vorpass der Durchsicht (Weg wie Lenovo nicht nachgestellt)"; ok=0; }
 grep -q "Grenze: Durchsicht erstes Bild" "$aus/durchsicht_mali_gegenprobe.txt" 2>/dev/null || { echo "FEHLER: Gegenprobe durchsicht_mali_gegenprobe ohne 'Grenze: Durchsicht erstes Bild'"; ok=0; }
 # A 1.66.1 (GU-29 Punkt 1): vier Wege am Lenovo-Weg je mit Zahlen im Bericht, Gegenprobe rot, Zeitbuch-Zeilen im Bericht (Punkt 2);
-# A 1.67.0 (GU-45f): dazu Weg 5 Guckloch
+# A 1.67.0 (GU-45f): dazu Weg 5 Guckloch. Seit GU-45h zaehlt der Bericht je Weg Abschnitte, Beginn (erste 2 s), Dauer und Ende;
+# die Probe misst je Weg nur rund 1,6 s, ihre Bilder stehen darum unter "Beginn". Verlangt: mindestens 1 Abschnitt und mindestens
+# 1 Bild (Dauer oder Beginn) je Weg (vorher genuegte "0 Bilder")
 for w in 1 2 3 4 5; do
-  grep -qE "^  Weg $w \(.*\): [0-9]+ Bilder" "$aus/durchsicht_mali/austausch/godot/godot_bilder.log" 2>/dev/null || { echo "FEHLER: Bericht durchsicht_mali ohne Zahlen fuer Weg $w"; ok=0; }
+  b=$(awk -v w="$w" '$0 ~ "^  Weg "w" \\(" {an=1; print; next} /^  (Weg |ohne )/ {an=0} an' "$aus/durchsicht_mali/austausch/godot/godot_bilder.log" 2>/dev/null)
+  { grep -qE "^  Weg $w \(.*\): [1-9][0-9]* Abschnitte" <<<"$b" && grep -qE "(Dauer|Beginn \(Einbruch\):) [1-9][0-9]* Bilder" <<<"$b"; } \
+    || { echo "FEHLER: Bericht durchsicht_mali ohne Zahlen fuer Weg $w"; ok=0; }
 done
 grep -aq "^DURCHSICHT Vorpass an" "$aus/durchsicht_wege_gegenprobe.log" 2>/dev/null || { echo "FEHLER: Runde durchsicht_wege_gegenprobe ohne Vorpass der Durchsicht"; ok=0; }
 grep -q "Grenze: Durchsicht Wegwechsel Weg 3" "$aus/durchsicht_wege_gegenprobe.txt" 2>/dev/null || { echo "FEHLER: Gegenprobe durchsicht_wege_gegenprobe ohne 'Grenze: Durchsicht Wegwechsel Weg 3'"; ok=0; }
