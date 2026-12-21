@@ -71,6 +71,10 @@ public static partial class AutoMessung
         {
             zu.IsExpanded = false;
         }
+        // A 1.67.0 (Lauf 1704): die Regler schreiben erst 500 ms nach dem letzten Verstellen; ohne sofortiges Speichern landete dieses
+        // Schreiben von einstellungen.json im naechsten Schritt (Paket GitHub vergleicht dort den Datenordner vor und nach einem
+        // abgelehnten Paket) und machte ihn auf schnellen Rechnern rot. Der Schritt endet darum ohne ausstehendes Schreiben.
+        optionen.TonSpeichern();
         await ansicht.BildFertigAsync();
         return funde;
     }

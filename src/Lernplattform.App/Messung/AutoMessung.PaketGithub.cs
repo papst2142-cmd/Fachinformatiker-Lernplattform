@@ -87,7 +87,8 @@ public static partial class AutoMessung
             var soll = PaketTexte.Format(PaketTexte.ZustandFehler, PaketTexte.Format(PaketTexte.Pruefsumme, "probe_kaputt_1.fipaket"));
             var text = optionen.PaketKarten.TryGetValue("probe_kaputt", out var karte) ? TexteVon([karte]) : [];
             Pruefe("Falsche Pruefsumme rot", text.Contains(soll) && DatenAbdruck(daten) == vorher && github.Abfragen.Contains("/probe_quests_1.fipaket"),
-                (text.Contains(soll) ? soll : "Grund FEHLT: " + string.Join(" | ", text)) + (DatenAbdruck(daten) == vorher ? ", Datenordner unveraendert" : ", Datenordner GEAENDERT"));
+                (text.Contains(soll) ? soll : "Grund FEHLT: " + string.Join(" | ", text)) + (DatenAbdruck(daten) is var nachher && nachher == vorher ? ", Datenordner unveraendert"
+                    : ", Datenordner GEAENDERT (" + string.Join(", ", nachher.Split('\n').Except(vorher.Split('\n')).Select(z => z.Split(' ')[0])) + ")"));
 
             // Probe-Paket laden (Finger), gegen den digest geprueft
             if (optionen.PaketKnoepfe.GetValueOrDefault(QuestPaket)?.GetValueOrDefault(PaketKnopf.Laden) is { } laden)
