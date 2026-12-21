@@ -44,6 +44,11 @@ public partial class MainView
             SpeicherFreigeben();
             var rueckgabe = await GodotStart.RundeImHintergrund(Core.Daten.Ablage.Datenordner(), uebergabe);
             NachDerRunde(Lernplattform.Spiel.SpielStart.Aktiv);
+            // A 1.67.0 (GU-45b Punkt 4 = a): Belastung des letzten Aufenthalts in der Stadt aus dem Godot-Spiel (Karte „Grafik“)
+            if (rueckgabe?.Belastung is { } belastung)
+            {
+                Core.Spiel.Probe.Belastung.Merken(belastung);
+            }
             // Umstieg Godot (GU-02, L9): den Umbau-Hinweis, den das Spiel gezeigt hat, merkt die App wie bisher (nur ueber Einstellungen.Aendern)
             if (rueckgabe?.UmbauGesehen is { } umbau)
             {

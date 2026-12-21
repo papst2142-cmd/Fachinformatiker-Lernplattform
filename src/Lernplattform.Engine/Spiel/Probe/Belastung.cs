@@ -21,6 +21,12 @@ public sealed class Belastung
     /// <summary>Werte des letzten Aufenthalts in der Stadt (null = noch nie gemessen in diesem Programmlauf).</summary>
     public static Werte? Letzte { get; private set; }
 
+    /// <summary>
+    /// A 1.67.0 (Weisung GU-45b Punkt 4 = a): Werte, die das Godot-Spiel im eigenen Prozess gemessen und in der Rueckgabe genannt
+    /// hat, als letzten Aufenthalt merken (die App zeigt sie in der Karte „Grafik“).
+    /// </summary>
+    public static void Merken(Werte werte) => Letzte = werte;
+
     /// <summary>GPU-Auslastung in Prozent, nur wo das System sie liefert (Windows: Leistungszaehler); sonst null.</summary>
     public static Func<double?>? GpuProzentQuelle { get; set; }
 

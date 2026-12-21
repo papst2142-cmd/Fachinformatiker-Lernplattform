@@ -274,6 +274,13 @@ public sealed record Rueckgabe(string Weg, double LadenMs, double BilderJeS, dou
     /// </summary>
     public JsonObject? Knoepfe { get; init; }
 
+    /// <summary>
+    /// A 1.67.0 (Weisung GU-45b Punkt 4 = a): Belastung des Geraets beim letzten Aufenthalt in der Stadt dieser Runde (gemessen im
+    /// Godot-Prozess mit derselben Engine-Klasse wie frueher die App, <see cref="Belastung"/>); null = nicht in der Stadt gewesen.
+    /// Was das System nicht liefert, bleibt null (nie geschaetzt).
+    /// </summary>
+    public Belastung.Werte? Belastung { get; init; }
+
     public string Json()
     {
         var o = new JsonObject
@@ -298,6 +305,28 @@ public sealed record Rueckgabe(string Weg, double LadenMs, double BilderJeS, dou
         {
             o["knoepfe"] = k.DeepClone();
         }
+        if (Belastung is { } b)
+        {
+            var bo = new JsonObject
+            {
+                ["bilder_je_s"] = Math.Round(b.BilderJeSekunde, 1),
+                ["zeit_je_bild_ms"] = Math.Round(b.ZeitJeBildMs, 2),
+                ["ram_bytes"] = b.RamBytes,
+            };
+            if (b.CpuProzent is { } c)
+            {
+                bo["cpu_prozent"] = Math.Round(c, 1);
+            }
+            if (b.GpuMs is { } g)
+            {
+                bo["gpu_ms"] = Math.Round(g, 2);
+            }
+            if (b.GpuProzent is { } gp)
+            {
+                bo["gpu_prozent"] = Math.Round(gp, 1);
+            }
+            o["belastung"] = bo;
+        }
         return Austausch.Text(o);
     }
 
@@ -311,7 +340,17 @@ public sealed record Rueckgabe(string Weg, double LadenMs, double BilderJeS, dou
                 LernWeg = LernWeg.Lesen(o["lernweg"] as JsonObject),
                 UmbauGesehen = Austausch.Txt(o, "umbau_gesehen") is { Length: > 0 } u ? u : null,
                 Knoepfe = o["knoepfe"] is JsonObject k ? (JsonObject)k.DeepClone() : null,
+                Belastung = BelastungLesen(o["belastung"] as JsonObject),
             };
+    }
+
+    private static Belastung.Werte? BelastungLesen(JsonObject? b)
+    {
+        static double? Wahl(JsonObject o, string name) => o[name] is JsonValue v && v.TryGetValue<double>(out var d) ? d : null;
+        return b is null || Wahl(b, "bilder_je_s") is not { } bilder || Wahl(b, "zeit_je_bild_ms") is not { } zeit
+            || b["ram_bytes"] is not JsonValue rv || !rv.TryGetValue<long>(out var ram)
+            ? null
+            : new Belastung.Werte(bilder, zeit, ram, Wahl(b, "cpu_prozent"), Wahl(b, "gpu_ms"), Wahl(b, "gpu_prozent"));
     }
 
     public static string Zahl(double d) => d.ToString("0.0", CultureInfo.InvariantCulture);

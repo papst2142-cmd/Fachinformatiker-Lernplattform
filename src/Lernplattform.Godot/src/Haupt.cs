@@ -490,6 +490,7 @@ public partial class Haupt : StadtBild
         FotoSchritt();
         GrafikwegSchritt(jetzt, abstand, gpu, cpu, dreiecke, aufrufe);
         AnpassungTakt(jetzt, abstand, gpu); // Umstieg Godot GU-02 L5
+        BelastungTakt(jetzt, abstand, cpu, gpu); // A 1.67.0 GU-45b Punkt 4
         if (_messlauf)
         {
             MesslaufSchritt(jetzt);
