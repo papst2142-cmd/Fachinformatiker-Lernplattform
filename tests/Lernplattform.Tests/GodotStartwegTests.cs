@@ -79,7 +79,8 @@ public sealed class GodotStartwegTests
             GodotStart.Starter = m.Starten;
             GodotStart.StartwegMoeglich = moeglich;
             GodotStart.OhneStartwegRegelFuerTests = ohneRegel;
-            var r = await GodotStart.Runde(daten, new Uebergabe("mittel", "2026-12-21", "PC", App));
+            var (r, gestartet) = await GodotStart.RundeMitStart(daten, new Uebergabe("mittel", "2026-12-21", "PC", App));
+            LetzteGestartet = gestartet;
             return (r, m, daten);
         }
         finally
@@ -89,6 +90,9 @@ public sealed class GodotStartwegTests
             GodotStart.OhneStartwegRegelFuerTests = false;
         }
     }
+
+    /// <summary>Gestartet der letzten <see cref="Runde"/> (<see cref="GodotStart.RundeMitStart"/>).</summary>
+    private static bool LetzteGestartet;
 
     private static Startweg? Gemerkt(string daten) => Startweg.Lesen(Austausch.Lesen(Path.Combine(Austausch.Ordner(daten), Austausch.StartwegDatei)));
 
@@ -266,5 +270,28 @@ public sealed class GodotStartwegTests
         Assert.Equal(GrafikwegStand.Vulkan, Startweg.AbsturzWeg(null));
         Assert.Equal(GrafikwegStand.OpenGl, Startweg.AbsturzWeg(new GrafikwegStand { Weg = GrafikwegStand.OpenGl }));
         Assert.Equal(GrafikwegStand.Vulkan, Startweg.AbsturzWeg(new GrafikwegStand { Weg = GrafikwegStand.OpenGl, Laeuft = GrafikwegStand.Vulkan }));
+    }
+
+    /// <summary>
+    /// A 1.67.0 (Weisung GU-45b Punkt 2 = a): laeuft der Godot-Teil gar nicht an (auch nicht mit OpenGL: keine 3D-Grafik), meldet
+    /// die Runde "nicht gestartet" (die App zeigt den Hinweis „Das Spiel braucht 3D-Grafik“); lief er an (auch erst nach dem
+    /// Neustart mit OpenGL) oder stuerzte er erst spaeter ab, nie.
+    /// </summary>
+    [Theory]
+    [InlineData(true, true, false, false)]
+    [InlineData(true, false, false, true)]
+    [InlineData(false, false, false, true)]
+    [InlineData(true, true, true, true)]
+    public async Task OhneDreiD_NichtGestartet_SonstGestartet(bool vulkanStuerzt, bool openGlStuerzt, bool schreibt, bool gestartet)
+    {
+        var (_, _, daten) = await Runde(new Mac(vulkanStuerzt, openGlStuerzt, schreibt));
+        try
+        {
+            Assert.Equal(gestartet, LetzteGestartet);
+        }
+        finally
+        {
+            Directory.Delete(daten, true);
+        }
     }
 }

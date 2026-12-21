@@ -26,8 +26,9 @@ public partial class MainView
 
     /// <summary>
     /// Eine Runde des Godot-Teils (Uebergabe mit Stufe, Datum, Geraet, Version und den Ringfarben der Farbwelt). Ein zweiter
-    /// Druck, waehrend der Godot-Teil laeuft, startet nichts neu. Scheitert der Start (Datei fehlt, System verweigert), oeffnet
-    /// die App die bisherige Spielseite, damit der Spiel-Knopf nie tot ist; der Grund steht im Fehlerprotokoll.
+    /// Druck, waehrend der Godot-Teil laeuft, startet nichts neu. Scheitert der Start (Datei fehlt, System verweigert) oder laeuft
+    /// der Godot-Teil nicht an (keine 3D-Grafik), sagt es ein Hinweis (A 1.67.0, Weisung GU-45b Punkt 2 = a; frueher oeffnete die
+    /// App die alte Spielseite); App und Lernteil laufen weiter, der Grund steht im Fehlerprotokoll.
     /// </summary>
     private async Task GodotSpielAsync(bool anordnen = false)
     {
@@ -42,8 +43,14 @@ public partial class MainView
             var uebergabe = GodotStart.UebergabeFuer(Programm.Zustand.Werte, OperatingSystem.IsAndroid(), version).MitRingFarben();
             uebergabe = MitFenster(uebergabe).MitSpielPaketen() with { Anordnen = anordnen };
             SpeicherFreigeben();
-            var rueckgabe = await GodotStart.RundeImHintergrund(Core.Daten.Ablage.Datenordner(), uebergabe);
+            var (rueckgabe, gestartet) = await GodotStart.RundeImHintergrund(Core.Daten.Ablage.Datenordner(), uebergabe);
             NachDerRunde(Lernplattform.Spiel.SpielStart.Aktiv);
+            if (!gestartet)
+            {
+                // A 1.67.0 (GU-45b Punkt 2 = a): kein Bild moeglich (keine 3D-Grafik); Hinweis, App und Lernteil laufen weiter
+                Core.Diagnose.Fehlerprotokoll.Schreiben("Godot-Teil lief nicht an (nach dem Start nichts geschrieben, kein Ende)");
+                fehler = true;
+            }
             // A 1.67.0 (GU-45b Punkt 4 = a): Belastung des letzten Aufenthalts in der Stadt aus dem Godot-Spiel (Karte „Grafik“)
             if (rueckgabe?.Belastung is { } belastung)
             {
@@ -76,7 +83,7 @@ public partial class MainView
         }
         if (fehler)
         {
-            await OhneGodotAsync(() => ZeigeAsync(Seiten.Spiel));
+            await Dialog.Zeigen(Core.Texte.SpielProbeTexte.Braucht3DTitel, Core.Texte.SpielProbeTexte.Braucht3D, Dialog.Ok);
         }
     }
 

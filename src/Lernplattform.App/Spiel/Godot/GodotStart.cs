@@ -72,7 +72,15 @@ public static class GodotStart
     /// App-Version, Grund) und startet ihn genau einmal neu; der Starter gibt dann die OpenGL-Argumente mit (nur wo
     /// <see cref="StartwegMoeglich"/>). Steht der Startweg schon, gibt es keinen zweiten Neustart (nie eine Schleife).
     /// </summary>
-    public static async Task<Rueckgabe?> Runde(string datenordner, Uebergabe uebergabe)
+    public static async Task<Rueckgabe?> Runde(string datenordner, Uebergabe uebergabe) => (await RundeMitStart(datenordner, uebergabe).ConfigureAwait(false)).Rueckgabe;
+
+    /// <summary>
+    /// Wie <see cref="Runde"/>, dazu ob der Godot-Teil ueberhaupt anlief. A 1.67.0 (Weisung GU-45b Punkt 2 = a): <c>Gestartet</c> =
+    /// false heisst, er schrieb nach dem letzten Start nichts in den Austausch-Ordner und kam nicht ans Ende (auch nicht nach dem
+    /// Neustart mit OpenGL): er kam nicht bis zum ersten Bild, auf diesem Geraet fehlt die 3D-Grafik. Dann zeigt die App den
+    /// Hinweis <see cref="Core.Texte.SpielProbeTexte.Braucht3D"/>; ein Absturz spaeter im Spiel zaehlt nicht dazu.
+    /// </summary>
+    public static async Task<(Rueckgabe? Rueckgabe, bool Gestartet)> RundeMitStart(string datenordner, Uebergabe uebergabe)
     {
         var starter = Starter ?? throw new InvalidOperationException("Godot-Teil auf diesem System nicht verfuegbar");
         var ordner = Austausch.Ordner(datenordner);
@@ -86,6 +94,7 @@ public static class GodotStart
         await starter(ordner).ConfigureAwait(false);
         if (!File.Exists(Path.Combine(ordner, Austausch.EndeDatei)) && File.Exists(Path.Combine(ordner, Austausch.WaechterDatei)))
         {
+            vorher = Schnappschuss(ordner);
             await starter(ordner).ConfigureAwait(false);
         }
         else if (StartwegNoetig(ordner, vorher, uebergabe.AppVersion) is { } weg)
@@ -93,8 +102,12 @@ public static class GodotStart
             Austausch.Schreiben(Path.Combine(ordner, Austausch.StartwegDatei), new Startweg(GrafikwegStand.OpenGl, uebergabe.AppVersion, Startweg.GrundFuer(weg)).Json());
             await starter(ordner).ConfigureAwait(false);
         }
-        return Rueckgabe.Lesen(Austausch.Lesen(Path.Combine(ordner, Austausch.RueckgabeDatei)));
+        var gestartet = File.Exists(Path.Combine(ordner, Austausch.EndeDatei)) || !Gleich(vorher, Schnappschuss(ordner));
+        return (Rueckgabe.Lesen(Austausch.Lesen(Path.Combine(ordner, Austausch.RueckgabeDatei))), gestartet);
     }
+
+    private static bool Gleich(Dictionary<string, (DateTime, long)> a, Dictionary<string, (DateTime, long)> b) =>
+        a.Count == b.Count && b.All(e => a.TryGetValue(e.Key, out var v) && v == e.Value);
 
     /// <summary>GU-39 Frage 2a: nur wo der Starter die Argumente aus startweg.txt mitgibt (Desktop: Windows, Linux, Mac).</summary>
     public static bool StartwegMoeglich { get; set; }
@@ -130,8 +143,7 @@ public static class GodotStart
         {
             return null;
         }
-        var nachher = Schnappschuss(ordner);
-        if (nachher.Count != vorher.Count || nachher.Any(e => !vorher.TryGetValue(e.Key, out var v) || v != e.Value))
+        if (!Gleich(vorher, Schnappschuss(ordner)))
         {
             return null;
         }
@@ -176,13 +188,13 @@ public static class GodotStart
     /// lernplattform.db. Vorher schreibt die App alle offenen Spielschritte (<see cref="Spielschlange.AlleLeeren"/>) und haelt
     /// waehrend der ganzen Runde die Vorgangssperre (<see cref="Core.Daten.Vorgaenge"/>): Abgleich, Uebernahme, Sicherung und
     /// Loeschen warten, bis der Godot-Teil endet. Danach liest die App den Spielstand neu (<c>MainView.Godot.cs</c>).</remarks>
-    public static Task<Rueckgabe?> RundeImHintergrund(string datenordner, Uebergabe uebergabe) =>
+    public static Task<(Rueckgabe? Rueckgabe, bool Gestartet)> RundeImHintergrund(string datenordner, Uebergabe uebergabe) =>
         Task.Run(async () =>
         {
             Spielschlange.AlleLeeren();
             using (Core.Daten.Vorgaenge.Sperren())
             {
-                return await Runde(datenordner, uebergabe).ConfigureAwait(false);
+                return await RundeMitStart(datenordner, uebergabe).ConfigureAwait(false);
             }
         });
 

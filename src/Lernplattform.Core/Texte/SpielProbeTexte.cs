@@ -340,6 +340,17 @@ public static class SpielProbeTexte
     public const string Spielzeit = "Spielzeit {0} Uhr";
     public const string Bilder = "{0} Bilder/s";
     public const string OhneGrafik = "3D ist auf diesem Gerät nicht verfügbar (keine Grafikbeschleunigung). Die Orte erreichst du über die Liste.";
+
+    /// <summary>
+    /// A 1.67.0 (Weisung GU-45b Punkt 2 = a, Nico): Hinweis, wenn das Spiel auf dem Geraet nicht anlaeuft (keine 3D-Grafik); die App
+    /// und der Lernteil laufen weiter. Wortlaut als Entwurf an Chat (neuer Nutzertext mit Verhaltenszusage, Meldung GU-48).
+    /// </summary>
+    public const string Braucht3DTitel = "Spiel";
+
+    /// <inheritdoc cref="Braucht3DTitel"/>
+    public const string Braucht3D = "Das Spiel braucht 3D-Grafik und konnte auf diesem Gerät nicht starten. Der Lernteil und alle "
+        + "anderen Teile der Lernplattform laufen weiter. Passiert das öfter, schicke bitte unter Optionen > Problem melden "
+        + "einen Bericht („Bericht senden“).";
     public const string GrafikStartet = "3D startet …";
 
     /// <summary>Weisung P8-55 (Text von Chat angenommen, P8-52): Ladeanzeige beim Oeffnen der Spielseite (erst ab 0,3 s).</summary>
