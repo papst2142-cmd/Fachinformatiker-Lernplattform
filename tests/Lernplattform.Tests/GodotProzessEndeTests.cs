@@ -19,4 +19,25 @@ public sealed class GodotProzessEndeTests
             Lernplattform.Spiel.Godot.GodotStart.ProzessEndeZeile("io.github.papst2142cmd.lernplattform", new DateTime(2026, 12, 21, 9, 22, 50), 5, 11, null, 0, 0));
         Assert.Equal("unbekannt", Lernplattform.Spiel.Godot.GodotStart.ProzessEndeGrund(99));
     }
+    /// <summary>GU-41b (Ursache belegen): aus einer binaeren Absturz-Spur (Protobuf-Tombstone ab Android 12) kommen Signal,
+    /// Abbruch-Text, Bibliotheken und Funktionsnamen als lesbare Zeilen; Fuellbytes, kurze Stuecke und Wiederholungen nicht.</summary>
+    [Fact]
+    public void AbsturzSpur_NimmtSignalBibliothekUndFunktion()
+    {
+        var b = new List<byte>();
+        void Teil(string s) { b.AddRange(new byte[] { 0x0A, 0x12, 0x00 }); b.AddRange(System.Text.Encoding.ASCII.GetBytes(s)); }
+        Teil("google/sdk_gphone64/emu64:14");
+        Teil("SIGSEGV");
+        Teil("SEGV_MAPERR");
+        Teil("/vendor/lib64/egl/libGLES_mali.so");
+        Teil("/vendor/lib64/egl/libGLES_mali.so");
+        Teil("_ZN14RasterizerGLES311draw_canvasEv");
+        Teil("ab");
+        Teil("/data/app/~~x/base.apk!libgodot_android.so");
+        var z = Lernplattform.Spiel.Godot.GodotStart.AbsturzSpur(b.ToArray());
+        Assert.Equal(["SIGSEGV", "SEGV_MAPERR", "/vendor/lib64/egl/libGLES_mali.so", "_ZN14RasterizerGLES311draw_canvasEv",
+            "/data/app/~~x/base.apk!libgodot_android.so"], z);
+        Assert.Equal(2, Lernplattform.Spiel.Godot.GodotStart.AbsturzSpur(b.ToArray(), 2).Count);
+        Assert.Empty(Lernplattform.Spiel.Godot.GodotStart.AbsturzSpur([]));
+    }
 }

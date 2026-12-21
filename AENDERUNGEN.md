@@ -3,7 +3,7 @@
 ## A 1.66.3
 Bei „Bericht senden“ steht auf Android jetzt, warum das System das Spiel zuletzt beendet hat.
 
-- Schließt sich das neue Spiel (Darstellung „Godot (Test)“) ohne Meldung, zeigt der Bericht den Grund, den Android aufgezeichnet hat, zum Beispiel Speichermangel oder einen Absturz, dazu den Speicherverbrauch. So finden wir die Ursache.
+- Schließt sich das neue Spiel (Darstellung „Godot (Test)“) ohne Meldung, zeigt der Bericht den Grund, den Android aufgezeichnet hat, zum Beispiel Speichermangel oder einen Absturz, dazu den Speicherverbrauch. Bei einem Absturz steht dort auch die Stelle im Programm, an der er passierte. So finden wir die Ursache.
 - Lernstand und Spielstände bleiben erhalten.
 
 ## A 1.66.2

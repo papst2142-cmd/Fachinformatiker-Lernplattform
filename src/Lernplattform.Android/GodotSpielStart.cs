@@ -100,6 +100,32 @@ internal static class GodotSpielStart
         {
             var zeit = DateTimeOffset.FromUnixTimeMilliseconds(e.Timestamp).LocalDateTime;
             zeilen.Add(Lernplattform.Spiel.Godot.GodotStart.ProzessEndeZeile(e.ProcessName ?? "", zeit, e.Reason, e.Status, e.Description, e.Pss, e.Rss));
+            // GU-41b: bei Absturz im Programmcode (5) oder Haenger (6) die aufbewahrte Spur (Stelle des Absturzes), hoechstens 512 KB
+            if (e.Reason is 5 or 6)
+            {
+                try
+                {
+                    using var s = e.TraceInputStream;
+                    if (s is not null)
+                    {
+                        using var ms = new MemoryStream();
+                        var puffer = new byte[16384];
+                        int n;
+                        while (ms.Length < 512 * 1024 && (n = s.Read(puffer, 0, puffer.Length)) > 0)
+                        {
+                            ms.Write(puffer, 0, n);
+                        }
+                        foreach (var z in Lernplattform.Spiel.Godot.GodotStart.AbsturzSpur(ms.ToArray()))
+                        {
+                            zeilen.Add("    Spur: " + z);
+                        }
+                    }
+                }
+                catch (Exception ex)
+                {
+                    zeilen.Add("    Spur: nicht lesbar (" + ex.GetType().Name + ")");
+                }
+            }
         }
         return zeilen;
     }

@@ -261,6 +261,50 @@ public static class GodotStart
         return string.Create(inv, $"{zeit:dd.MM.yyyy HH:mm:ss} {name}: {ProzessEndeGrund(grund)} (Grund {grund}, Status {status}, Speicher PSS {pssKb / 1024} MB, RSS {rssKb / 1024} MB{text})");
     }
 
+    /// <summary>
+    /// A 1.66.3 (GU-41/GU-41b: Ursache belegen statt raten): Auszug aus der Absturz-Spur, die Android zu einem Absturz im
+    /// Programmcode (Grund 5, "Tombstone") oder einem Haenger (Grund 6, ANR) aufbewahrt (<c>ApplicationExitInfo.getTraceInputStream</c>).
+    /// Ab Android 12 ist die Spur binaer (Protobuf); lesbar sind darin die Zeichenketten: Signal, Abbruch-Text, Bibliotheken und
+    /// Funktionsnamen der Aufrufkette. Genommen werden zusammenhaengende druckbare Stuecke ab 4 Zeichen, die nach Signal, Abbruch,
+    /// Bibliothek (.so, .apk, .dll) oder Funktion aussehen, ohne direkte Wiederholung, hoechstens <paramref name="hoechstens"/>.
+    /// </summary>
+    public static IReadOnlyList<string> AbsturzSpur(ReadOnlySpan<byte> daten, int hoechstens = 24)
+    {
+        var aus = new List<string>();
+        var sb = new System.Text.StringBuilder();
+        void Stueck()
+        {
+            var s = sb.ToString().Trim();
+            sb.Clear();
+            if (s.Length < 4 || aus.Count >= hoechstens || (aus.Count > 0 && aus[^1] == s))
+            {
+                return;
+            }
+            if (s.Contains("SIG", StringComparison.Ordinal) || s.Contains("SEGV", StringComparison.Ordinal) || s.Contains("Abort", StringComparison.OrdinalIgnoreCase)
+                || s.Contains("signal", StringComparison.OrdinalIgnoreCase) || s.StartsWith("_Z", StringComparison.Ordinal)
+                || s.StartsWith("#", StringComparison.Ordinal) || s.Contains(" pc ", StringComparison.Ordinal)
+                || s.EndsWith(".so", StringComparison.Ordinal) || s.Contains(".so ", StringComparison.Ordinal) || s.Contains(".so!", StringComparison.Ordinal)
+                || s.EndsWith(".apk", StringComparison.Ordinal) || s.EndsWith(".dll", StringComparison.Ordinal)
+                || s.StartsWith("\"", StringComparison.Ordinal) || s.StartsWith("at ", StringComparison.Ordinal))
+            {
+                aus.Add(s.Length > 200 ? s[..200] : s);
+            }
+        }
+        foreach (var b in daten)
+        {
+            if (b is >= 0x20 and < 0x7F)
+            {
+                sb.Append((char)b);
+            }
+            else
+            {
+                Stueck();
+            }
+        }
+        Stueck();
+        return aus;
+    }
+
     /// <summary>Fuer "Bericht senden": Grafikweg und letzte Rueckgabe in einer Zeile (beide Werte und die Wahl).</summary>
     public static string BerichtZeile(string datenordner)
     {
