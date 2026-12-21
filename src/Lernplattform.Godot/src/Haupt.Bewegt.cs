@@ -38,9 +38,30 @@ public partial class Haupt
 
     /// <summary>
     /// Werte der Grafikstufe fuer alles Bewegte (P12-790 B: eine Regel fuer Autos, Wartende und Busse): die Stufe der Uebergabe der
-    /// App, sonst die Voreinstellung des Godot-Teils (<see cref="BewegtTakt.StufeWerte"/>).
+    /// App, sonst die Voreinstellung des Godot-Teils (<see cref="BewegtTakt.StufeWerte"/>). A 1.67.0 (GU-45b Punkt 3): hat die App
+    /// Einzelwerte mitgegeben (Stufe „Eigene“), gelten diese.
     /// </summary>
-    private Grafikwerte BewegtWerte() => BewegtTakt.StufeWerte(_uebergabe?.Stufe, _g.Stufe);
+    private Grafikwerte BewegtWerte() => BewegtTakt.Werte(_uebergabe, _g.Stufe);
+
+    /// <summary>
+    /// A 1.67.0 (Weisung GU-45b Punkt 3 = a): mit Einzelwerten der App gilt „Kleingrün“ wie im alten Spiel nach dem Abstand der
+    /// Spielkamera (aus = nie, mittel bis 18, weit bis 30); ohne bleibt die Voreinstellung. <c>KachelnAnwenden</c> schaltet nur
+    /// bei Aenderung um (Sichtbarkeit der Netze, nichts wird neu gebaut).
+    /// </summary>
+    private void GruenNachAbstand()
+    {
+        if (_uebergabe?.Werte is null)
+        {
+            return;
+        }
+        var abstand = _kameraFuehrung?.Aktuell.Abstand ?? _abstand;
+        var gruen = BewegtTakt.Gruen(_uebergabe, abstand, _g.Gruen);
+        if (gruen != _g.Gruen)
+        {
+            _g.Gruen = gruen;
+            GD.Print(string.Create(System.Globalization.CultureInfo.InvariantCulture, $"GRAFIKWERTE kleingruen {(gruen ? "an" : "aus")} bei abstand {abstand:0.0}"));
+        }
+    }
 
     /// <summary>Der Takt fuer die Teile (null = nichts bewegt sich: nur ansehen, Stadt noch nicht da).</summary>
     private BewegtTakt? Bewegt => _bewegt;

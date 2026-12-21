@@ -156,6 +156,12 @@ public static class Grafikstufen
     }
 
     /// <summary>
+    /// A 1.67.0 (Weisung GU-45b Punkt 3 = a): Einzelwerte aus <see cref="WerteJson"/> lesen (gleiche Regel wie
+    /// <see cref="EigeneLesen"/>: ein unbekannter oder fehlender Wert = der Wert von Mittel).
+    /// </summary>
+    public static Grafikwerte WerteLesen(JsonObject o) => EigeneLesen(new JsonObject { [SchluesselEigene] = o.DeepClone() });
+
+    /// <summary>
     /// Welle Ruckeln 2 (A 1.48.0, Weisung P12-582 Punkt 6, Nico P12-585/P12-586 Antwort 1a): am Mac zeichnen Niedrig und Mittel
     /// die Stadt nur in logischen Bildpunkten (MacBook 2880x1800 bei Skalierung 2: 1440x900, gestreckt); Hoch und Eigene bleiben
     /// in voller Aufloesung. Gilt NUR fuer den Mac (Chat E2): andere Geraete mit Skalierung ueber 100 % (S24 262 %, A9+ 150 %)
@@ -262,7 +268,13 @@ public static class Grafikstufen
         return true;
     }
 
-    private static void EigeneSetzen(JsonObject werte, Grafikwerte w) => werte[SchluesselEigene] = new JsonObject
+    private static void EigeneSetzen(JsonObject werte, Grafikwerte w) => werte[SchluesselEigene] = WerteJson(w);
+
+    /// <summary>
+    /// A 1.67.0 (Weisung GU-45b Punkt 3 = a): die Einzelwerte als JSON (gleiche Namen wie <see cref="SchluesselEigene"/>); so
+    /// gibt die App sie auch dem Godot-Spiel mit (<c>Uebergabe.Werte</c>).
+    /// </summary>
+    public static JsonObject WerteJson(Grafikwerte w) => new()
     {
         ["fern_ab"] = (double)w.FernAb,
         ["gruen_bis"] = (double)w.GruenBis,

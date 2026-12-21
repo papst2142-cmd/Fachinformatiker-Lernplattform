@@ -33,19 +33,34 @@ public partial class Haupt
                 Lastanpassung.Lesen(EinstellungWerte()));
             GD.Print("ANPASSUNG an=" + _anpassung.An);
         }
-        if (!_anpassung.An || abstandMs <= 0)
+        var eigene = _uebergabe?.Werte;
+        var grund = eigene ?? AnpassungGodot.Grund(BewegtWerte(), _g.Aufloesung);
+        var jetzt = jetztMs / 1000.0;
+        if (!_anpassung.An)
+        {
+            // A 1.67.0 (GU-45b Punkt 3): Einzelwerte der App (Aufloesung, Bilder hoechstens) gelten auch ohne Anpassung
+            if (eigene is not null)
+            {
+                AnpassungSetzen(jetzt, grund);
+            }
+            return;
+        }
+        if (abstandMs <= 0)
         {
             return;
         }
-        var jetzt = jetztMs / 1000.0;
-        var grund = AnpassungGodot.Grund(BewegtWerte(), _g.Aufloesung);
         var laden = !LadenFertig() || _vorwaermen >= 0 || TauschLaeuft;
         _anpassung.Bild(jetzt, abstandMs, AnpassungGodot.SollMs(Math.Max(0, _anpassungBilder), DisplayServer.ScreenGetRefreshRate()), laden);
         if (gpuMs > 0)
         {
             _anpassung.Gpu(jetzt, gpuMs, laden);
         }
-        var w = _anpassung.Anwenden(grund);
+        AnpassungSetzen(jetzt, _anpassung.Anwenden(grund));
+    }
+
+    /// <summary>Aufloesung und Bildbremse setzen (nur bei Aenderung, mit Protokollzeile ANPASSUNG).</summary>
+    private void AnpassungSetzen(double jetzt, Grafikwerte w)
+    {
         var vp = GetViewport();
         var skala = w.Aufloesung / 100f;
         if (vp.Scaling3DScale != skala || w.BilderHoechstens != _anpassungBilder)

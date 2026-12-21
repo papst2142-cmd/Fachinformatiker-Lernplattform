@@ -49,8 +49,15 @@ public static class GodotStart
         _ => "mittel",
     };
 
+    /// <summary>
+    /// Uebergabe an den Godot-Teil. A 1.67.0 (Weisung GU-45b Punkt 3 = a, Nico: die Wahl wirkt): bei der Stufe „Eigene“ gehen die
+    /// Einzelwerte mit (<see cref="Uebergabe.Werte"/>); feste Stufen geben nur ihren Namen (das Godot-Spiel zeichnet sie wie bisher).
+    /// </summary>
     public static Uebergabe UebergabeFuer(JsonObject werte, bool handy, string appVersion) =>
-        new(Stufe(werte), Festzeit.Datum().ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture), handy ? "Handy" : "PC", appVersion);
+        new(Stufe(werte), Festzeit.Datum().ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture), handy ? "Handy" : "PC", appVersion)
+        {
+            Werte = Grafikstufen.Lesen(werte) == Grafikstufe.Eigene ? Grafikstufen.EigeneLesen(werte) : null,
+        };
 
     /// <summary>Zeile "Zurzeit: …" der Optionen aus grafikweg.json (nur lesen; schreiben tut nur Godot).</summary>
     public static string Zurzeit(string datenordner) =>

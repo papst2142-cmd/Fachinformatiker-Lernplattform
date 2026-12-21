@@ -417,6 +417,7 @@ public partial class Haupt : StadtBild
                 }
                 using (Zeitbuch.Abschnitt("Logik/Kacheln/Anwenden"))
                 {
+                    GruenNachAbstand();
                     KachelnAnwenden(false);
                 }
             }
