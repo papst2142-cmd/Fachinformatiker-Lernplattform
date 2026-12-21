@@ -77,6 +77,8 @@ sealed class Program
         if (GodotProzess.Programm() is { } spiel)
         {
             Lernplattform.Spiel.Godot.GodotStart.Starter = ordner => GodotProzess.Starten(spiel, ordner);
+            // A 1.66.2 (GU-39 Frage 2a): GodotProzess.Starten gibt die Argumente aus startweg.txt mit
+            Lernplattform.Spiel.Godot.GodotStart.StartwegMoeglich = true;
         }
         return BuildAvaloniaApp().StartWithClassicDesktopLifetime(args);
     }

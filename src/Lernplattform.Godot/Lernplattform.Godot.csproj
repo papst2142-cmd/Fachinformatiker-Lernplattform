@@ -1,4 +1,4 @@
-<Project Sdk="Godot.NET.Sdk/4.6.3">
+<Project Sdk="Godot.NET.Sdk/4.8.0">
   <!-- Phase 1 (Weisungen GP-31 B, GP-32): das Spiel in Godot als Teil der Lernplattform. Rechnet die Stadt beim Start mit
        unserer Engine (Lernplattform.Core/Engine, Frage 2a); Shader und Texturen erzeugt werkzeuge/godot/erzeuger aus dem
        Spiel der App (nie eingecheckt). Version aus Directory.Build.props wie die App. Nicht in Lernplattform.slnx: gebaut

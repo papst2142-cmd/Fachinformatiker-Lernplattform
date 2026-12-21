@@ -1,4 +1,4 @@
-<Project Sdk="Godot.NET.Sdk/4.6.3">
+<Project Sdk="Godot.NET.Sdk/4.8.0">
   <!-- S 0.82.0 (Weisung P12-959, Plan P456-03 Stufe W1 "Ansicht + Speichern"): das Stadtbau-Werkzeug in Godot. Zeigt die Stadt
        mit derselben Godot-Darstellung wie das Spiel (src/Lernplattform.GodotEngine, eingebunden wie im Spiel) und derselben
        Rechnung der Stadt (StadtRechnen des Spiels, WG-01 Frage 1a); Projekte oeffnen und speichern nur ueber Stadtbau.Core (gleiche

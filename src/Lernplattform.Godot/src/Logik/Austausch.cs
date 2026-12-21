@@ -25,6 +25,9 @@ public static class Austausch
 
     /// <summary>Grund, den der <see cref="Waechter"/> der App nach einem Haenger schreibt; der Godot-Teil liest ihn beim naechsten Start.</summary>
     public const string WaechterDatei = "waechter.txt";
+
+    /// <summary>A 1.66.2 (GU-39 Frage 2a): erzwungener Startweg nach einem Absturz beim Start (<see cref="Startweg"/>); schreibt nur die App.</summary>
+    public const string StartwegDatei = "startweg.txt";
     /// <summary>GP-50 Fund 2: Sperrdatei des laufenden Godot-Teils (nie zwei Godot-Teile mit demselben Austausch).</summary>
     public const string SperreDatei = "spiel.lock";
     public const int Format = 1;

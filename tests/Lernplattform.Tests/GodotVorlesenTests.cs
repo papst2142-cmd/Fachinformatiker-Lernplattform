@@ -44,7 +44,8 @@ public sealed class GodotVorlesenTests
     public void Ansagezeile_IstLiveUndUnsichtbar()
     {
         var q = Godot("Haupt.Vorlesen.cs");
-        Assert.Contains("AccessibilityLive = DisplayServer.AccessibilityLiveMode.Assertive", q);
+        // A 1.66.2 (Godot 4.8): der Typ heisst seit 4.7 AccessibilityServer.AccessibilityLiveMode (GH-116839), Wert gleich
+        Assert.Contains("AccessibilityLive = AccessibilityServer.AccessibilityLiveMode.Assertive", q);
         // unsichtbar ueber Durchsichtigkeit, nicht ueber Visible (Visible = false nimmt die Zeile aus dem Baum der Bedienhilfe)
         Assert.Contains("SelfModulate = new Color(1f, 1f, 1f, 0f)", q);
         Assert.DoesNotContain("Visible = false;", q);

@@ -40,7 +40,7 @@ public sealed class GodotDurchsichtVorpassTests
         quelle.Contains("var vorpass = wegVorpass && VorpassFuerDurchsicht();", StringComparison.Ordinal)
         && quelle.Contains("if (vorpass)\n        {\n            code = DurchRaster.MitVorpass(code);", StringComparison.Ordinal);
 
-    /// <summary>Godots Vorgabe fuer <c>rendering/driver/depth_prepass/disable_for_vendors</c> (4.6.3, servers/rendering/rendering_server.cpp).</summary>
+    /// <summary>Godots Vorgabe fuer <c>rendering/driver/depth_prepass/disable_for_vendors</c> (4.6.3 und 4.8 gleich, servers/rendering/rendering_server.cpp; 4.8: Zeile 3738).</summary>
     private const string GodotListe = "PowerVR,Mali,Adreno,Apple";
 
     [Theory]

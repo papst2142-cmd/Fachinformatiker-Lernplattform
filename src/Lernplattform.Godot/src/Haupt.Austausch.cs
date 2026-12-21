@@ -63,6 +63,12 @@ public partial class Haupt
 
     private static string AppVersion(Uebergabe? u) => u?.AppVersion is { Length: > 0 } v ? v : "unbekannt";
 
+    /// <summary>A 1.66.2 (GU-39 Frage 2a): Grund aus startweg.txt, wenn die App diesen Godot-Teil nach einem Absturz beim
+    /// Start mit OpenGL gestartet hat (dann Vulkan nie messen); sonst null.</summary>
+    private string? VulkanGesperrt(string ordner) =>
+        Startweg.Gueltig(Startweg.Lesen(Austausch.Lesen(Path.Combine(ordner, Austausch.StartwegDatei))), AppVersion(_uebergabe)) is { } sw
+            ? (sw.Grund.Length > 0 ? sw.Grund : Startweg.GrundFuer(GrafikwegStand.Vulkan)) : null;
+
     /// <summary>Beim Start vor dem Laden. true = Godot startet neu (nichts weiter tun).</summary>
     private bool AustauschStart()
     {
@@ -103,8 +109,10 @@ public partial class Haupt
         var stand = GrafikwegStand.Lesen(Austausch.Lesen(Path.Combine(ordner, Austausch.GrafikwegDatei)));
         // GP-36 Punkt 4: hat der Waechter der App die offene Messung als Haenger beendet, steht sein Grund in waechter.txt
         var waechter = Austausch.Lesen(Path.Combine(ordner, Austausch.WaechterDatei));
-        var plan = GrafikwegPlan.Planen(stand, AktuellerWeg(), AppVersion(_uebergabe), Treiber(), SystemStand(), Heute(), waechter);
-        GD.Print($"GRAFIKWEG plan={plan.Tun} weg={plan.Weg} grund={plan.Grund} aktuell={AktuellerWeg()} chip={Chip()} treiber={Treiber()}");
+        var gesperrt = VulkanGesperrt(ordner);
+        var plan = GrafikwegPlan.Planen(stand, AktuellerWeg(), AppVersion(_uebergabe), Treiber(), SystemStand(), Heute(), waechter, gesperrt);
+        GD.Print($"GRAFIKWEG plan={plan.Tun} weg={plan.Weg} grund={plan.Grund} aktuell={AktuellerWeg()} chip={Chip()} treiber={Treiber()}"
+            + (gesperrt is null ? "" : " startweg=opengl"));
         _startPlan = $"Plan {plan.Tun} {plan.Weg} ({plan.Grund})";
         return PlanAusfuehren(ordner, plan);
     }
@@ -383,7 +391,7 @@ public partial class Haupt
             GD.Print("GRAFIKWEG messung " + Messung.Zeile(e));
             _messPhase = -1;
             var plan = GrafikwegPlan.NachMessung(_grafikweg!, AktuellerWeg(), new WegWert(e.Mitte, e.P95, e.BilderJeS, Treiber())
-                { Dreiecke = e.Dreiecke, Aufrufe = e.Aufrufe, GpuMitte = e.GpuMitte }, Heute());
+                { Dreiecke = e.Dreiecke, Aufrufe = e.Aufrufe, GpuMitte = e.GpuMitte }, Heute(), VulkanGesperrt(AustauschOrdner()!));
             GD.Print($"GRAFIKWEG nach_messung={plan.Tun} weg={plan.Weg} grund={plan.Grund}");
             if (!PlanAusfuehren(AustauschOrdner()!, plan))
             {

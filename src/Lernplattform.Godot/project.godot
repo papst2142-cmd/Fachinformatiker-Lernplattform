@@ -1,4 +1,4 @@
-; Phase 1 (Weisungen GP-31 B, GP-32): das Spiel der Fachinformatiker Lernplattform in Godot 4.6.3.
+; Phase 1 (Weisungen GP-31 B, GP-32): das Spiel der Fachinformatiker Lernplattform in Godot 4.8 (seit A 1.66.2; vorher 4.6.3).
 config_version=5
 
 [application]
@@ -6,7 +6,7 @@ config_version=5
 config/name="Fachinformatiker Lernplattform Spiel"
 config/description="Die Stadt der Fachinformatiker Lernplattform in Godot (Test)"
 run/main_scene="res://Haupt.tscn"
-config/features=PackedStringArray("4.6", "C#", "Mobile")
+config/features=PackedStringArray("4.8", "C#", "Mobile")
 config/project_settings_override="user://renderer.cfg"
 ; GP-38 Startbild (GP-16 Ordner 3): Hintergrund der Farbwelt, Logo der Lernplattform, "Die neue Darstellung startet …"
 boot_splash/bg_color=Color(0.0706, 0.0353, 0.1412, 1)
@@ -19,11 +19,19 @@ config/version="1.55.0"
 
 window/size/viewport_width=1280
 window/size/viewport_height=720
+; A 1.66.2 (Godot 4.8, Weisung GU-37 Frage 2a): Alt+Enter schaltet nicht ins Vollbild (Verhalten wie mit 4.6.3)
+window/size/enable_toggle_fullscreen_shortcut=false
 window/stretch/mode="disabled"
 window/handheld/orientation=4
 ; GP-56 Fund 1: am Handy und Tablet echtes Vollbild (Godot blendet die Systemleisten aus; Spiel.java tut es zusaetzlich)
 window/size/mode.android=3
 window/energy_saving/keep_screen_on=true
+
+[editor]
+
+; A 1.66.2 (Godot 4.8, Weisung GU-37/GU-35 Variante a, SL 592/613): Import nur in einem Faden.
+; Mit 4.8 hing "godot --import" in figuren Teil 1 weiter 600 s (Hauptfaden wartet, Arbeiter im futex).
+import/use_multiple_threads=false
 
 [dotnet]
 

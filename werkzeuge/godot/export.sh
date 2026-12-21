@@ -5,12 +5,12 @@
 #   export.sh windows <zielordner>   -> <zielordner>/Spiel.exe und data_Lernplattform.Godot_windows_x86_64/ (Windows-Runner)
 #   export.sh android <zielordner>   -> <zielordner>/Spiel.apk (Spender fuer einbauen.sh) und godot-lib.template_release.aar
 #   export.sh linux <zielordner>     -> <zielordner>/Spiel und data_Lernplattform.Godot_linuxbsd_x86_64/ (Welle 2, GP-58)
-#   export.sh osx-arm64|osx-x64 <zielordner> -> <zielordner>/Spiel.app (Welle 2, GP-58): Godot liefert fuer macOS nur eine
-#     Vorlage fuer beide Prozessoren (universal); auf einem Mac wird das Programm danach auf den Prozessor des Pakets
-#     verkleinert (lipo -thin), der .NET-Teil des anderen Prozessors entfernt und das Buendel neu (ad hoc) signiert.
+#   export.sh osx-arm64|osx-x64 <zielordner> -> <zielordner>/Spiel.app (Welle 2, GP-58): seit Godot 4.8 (A 1.66.2, Weisung
+#     GU-37 Frage 1a) exportiert Godot je Prozessor selbst (Vorlage "macOS arm64" bzw. "macOS x86_64",
+#     binary_format/architecture); lipo -thin faellt weg, auf einem Mac wird das Buendel danach neu (ad hoc) signiert.
 #   S 0.82.0 (Weisung P12-959): dritter Wert "werkzeug" exportiert statt des Spiels die 3D-Ansicht des Stadtbau-Werkzeugs
 #     (src/Stadtbau.Godot): <zielordner>/Ansicht.exe bzw. Ansicht und data_Stadtbau.Godot_<system>_x86_64/ (nur windows, linux).
-# Holt Godot 4.6.3 (.NET) und die Vorlagen selbst (Pruefsummen fest in holen.sh bzw. hier), wenn GODOT nicht gesetzt ist.
+# Holt Godot 4.8 (.NET) und die Vorlagen selbst (Pruefsummen fest in holen.sh bzw. hier), wenn GODOT nicht gesetzt ist.
 # Die Android-Spender-APK wird mit einem Wegwerf-Schluessel signiert: einbauen.sh nimmt nur assets/ und lib/ heraus und
 # signiert die fertige Lernplattform-APK mit dem Schluessel der Lernplattform (Release-Schluessel oder Testschluessel).
 set -euo pipefail
@@ -21,12 +21,14 @@ if [ "${3:-}" = "werkzeug" ]; then
   PROJEKT=Stadtbau.Godot; NAME=Ansicht
   case "$1" in windows|linux) ;; *) echo "FEHLER: die Ansicht des Werkzeugs gibt es nur fuer windows und linux"; exit 1 ;; esac
 elif [ -n "${3:-}" ]; then echo "FEHLER: unbekannt ${3} (nur werkzeug)"; exit 1; fi
-V=4.6.3
+V=4.8
 U="https://github.com/godotengine/godot/releases/download/${V}-stable"
 VORLAGEN="Godot_v${V}-stable_mono_export_templates.tpz"
-SHA_VORLAGEN=6756c4c45cc711652fab0f5fbb75459f372f1f4b6cca6bb48e8953c25369418845c8cc39fcda0756effd69d0ecaf50e5653ebb9233b8e33f3bde5d8a81635168
-SHA_WIN=87e265d354f3f71971a90eab70bcb18bcaf1698686c403051c57e30d6a8478cb670e25341867e7d9b66fa1f0761c9cc38d0ae7253154a4b2b21a84b09896625f
-SHA_MAC=8c4c1c83a7a3e1cfc845e0fd4b4cdefd6f1cc662f63378c22a551b50f31965f2a633b7bf7c84ab530847e0fddb5dadc1128e04e87918618dd76c75d66eb67bb9
+SHA_VORLAGEN=50110c0834c8a5bd183aba85842d6836798084f22f25874d8289f2a4605e2192b732aba35d9298deb46314765f36f8461526fa655f0660fc58495535b130992c
+SHA_WIN=949d5e8cb5c6e59d6c62ba925e41eb944500a11f5bf3f1959bfc6adf7b416b61229814de9a9ab6f834f40db6324c7a7dd76c16bdd631a7829d1e128c234fca79
+# Godot 4.8 hat keinen universal-Editor fuer macOS mehr: Editor je Prozessor des Runners (macos-15 arm64, macos-15-intel x86_64)
+SHA_MAC_ARM64=bc0f45b37ae5ba971d2d679f6094801ed7dce044e8fe83d09079fc2d4ab5b0263a22b642e5a55c57ba5922b18028d0e52f60c13b9355bbcd8de11cf65961ef11
+SHA_MAC_X86_64=8ccd66d914261b497b1c8d763cac8e622ff9acf8731c470d6160e2c56c8b960449df8b710374200084f2cfd4424c1f63d87183e7919709c2a4df825a7e48c496
 MAC=0
 case "$(uname -s)" in MINGW*|MSYS*|CYGWIN*) WIN=1 ;; Darwin) WIN=0; MAC=1 ;; *) WIN=0 ;; esac
 # macOS hat kein sha512sum und kein timeout (Bordmittel: shasum). Weisung L-80 (G1, SL 592/597): bis A 1.66.0 lief der Befehl
@@ -62,13 +64,14 @@ if [ -z "${GODOT:-}" ]; then
     fi
     GODOT=$(find "$LAGER/win" -name "Godot_v${V}-stable_mono_win64_console.exe" | head -n 1)
   elif [ "$MAC" = 1 ]; then
-    z="Godot_v${V}-stable_mono_macos.universal.zip"
-    if [ ! -d "$LAGER/mac" ]; then
+    case "$(uname -m)" in arm64) marc=arm64; msha=$SHA_MAC_ARM64 ;; *) marc=x86_64; msha=$SHA_MAC_X86_64 ;; esac
+    z="Godot_v${V}-stable_mono_macos.${marc}.zip"
+    if [ ! -d "$LAGER/mac_$marc" ]; then
       bash "$WURZEL/werkzeuge/godot/laden.sh" "$LAGER/$z" "$U/$z"
-      echo "$SHA_MAC  $LAGER/$z" | sha512
-      auspacken "$LAGER/$z" "$LAGER/mac"; rm "$LAGER/$z"
+      echo "$msha  $LAGER/$z" | sha512
+      auspacken "$LAGER/$z" "$LAGER/mac_$marc"; rm "$LAGER/$z"
     fi
-    GODOT=$(find "$LAGER/mac" -path "*.app/Contents/MacOS/Godot" -type f | head -n 1)
+    GODOT=$(find "$LAGER/mac_$marc" -path "*.app/Contents/MacOS/Godot" -type f | head -n 1)
   else
     [ -d "$HOME/godot/Godot_v${V}-stable_mono_linux_x86_64" ] || bash "$WURZEL/werkzeuge/godot/holen.sh"
     GODOT="$HOME/godot/Godot_v${V}-stable_mono_linux_x86_64/Godot_v${V}-stable_mono_linux.x86_64"
@@ -142,7 +145,7 @@ case "$WAS" in
     export GODOT_ANDROID_KEYSTORE_RELEASE_PATH="$schl/spender.keystore" GODOT_ANDROID_KEYSTORE_RELEASE_USER=spender GODOT_ANDROID_KEYSTORE_RELEASE_PASSWORD=spender
     mkdir -p "$HOME/.config/godot"
     printf '[gd_resource type="EditorSettings" format=3]\n\n[resource]\nexport/android/android_sdk_path = "%s"\nexport/android/java_sdk_path = "%s"\n' \
-      "$ANDROID_HOME" "${JAVA_HOME_17_X64:-$JAVA_HOME}" > "$HOME/.config/godot/editor_settings-4.6.tres"
+      "$ANDROID_HOME" "${JAVA_HOME_17_X64:-$JAVA_HOME}" > "$HOME/.config/godot/editor_settings-4.8.tres"
     rm -rf android
     timeout 2400 "$GODOT" --headless --install-android-build-template --export-release "Android" "$ZIEL/Spiel.apk" > "$LAGER/export_android.log" 2>&1 || true
     # Weisung L-77: Fehlerzeilen samt den Zeilen nach "What went wrong" (Gradle) direkt ins Protokoll
@@ -160,26 +163,28 @@ case "$WAS" in
     ;;
   osx-arm64|osx-x64)
     rm -rf "$ZIEL/Spiel.app"
-    grenze 1800 "$GODOT" --headless --export-release "macOS" "$ZIEL/Spiel.app" > "$LAGER/export_macos.log" 2>&1 || true
+    case "$WAS" in osx-arm64) arch=arm64; anders=x86_64 ;; *) arch=x86_64; anders=arm64 ;; esac
+    grenze 1800 "$GODOT" --headless --export-release "macOS $arch" "$ZIEL/Spiel.app" > "$LAGER/export_macos.log" 2>&1 || true
     grep -aE "ERROR|WARNING" "$LAGER/export_macos.log" | grep -av "include_filter\|exclude_filter\|EditorSettings not" || true
     inhalt="$ZIEL/Spiel.app/Contents"
     prog=$(find "$inhalt/MacOS" -maxdepth 1 -type f | head -n 1)
     test -n "$prog" && test -x "$prog" || { echo "FEHLER: Programm im Spiel.app fehlt"; bash "$WURZEL/werkzeuge/godot/fehlerzeilen.sh" "$LAGER/export_macos.log"; tail -40 "$LAGER/export_macos.log"; exit 1; }
-    case "$WAS" in osx-arm64) arch=arm64; anders=x86_64 ;; *) arch=x86_64; anders=arm64 ;; esac
     test -f "$inhalt/Resources/data_Lernplattform.Godot_macos_${arch}/Lernplattform.Godot.dll" || { echo "FEHLER: .NET-Teil ($arch) fehlt"; exit 1; }
     # GU-11 Punkt 2: miniaudio (SoundFlow) fuer eigene Lieder MP3/FLAC; Ort im Spiel.app wird ausgegeben
     mini=$(find "$inhalt" -name libminiaudio.dylib | grep -v "_macos_${anders}/" | head -n 1)
     test -n "$mini" || { echo "FEHLER: libminiaudio.dylib (SoundFlow, $arch) fehlt im Spiel"; exit 1; }
     echo "miniaudio im Spiel: ${mini#$ZIEL/}"
-    # nur der .NET-Teil des eigenen Prozessors ins Paket (der andere waere rund 110 MB Ballast)
+    # nur der .NET-Teil des eigenen Prozessors ins Paket (Godot 4.8 legt mit einer Architektur keinen zweiten an; bleibt als Schutz)
     rm -rf "$inhalt/Resources/data_Lernplattform.Godot_macos_${anders}"
+    # GU-37 Frage 1a: das Programm muss genau den eigenen Prozessor enthalten (frueher lipo -thin, jetzt Godot selbst)
+    if command -v lipo >/dev/null; then archs=$(lipo -archs "$prog"); nur=$([ "$archs" = "$arch" ] && echo ja || echo nein)
+    else archs=$(file -b "$prog"); nur=$(echo "$archs" | grep -qi universal || ! echo "$archs" | grep -q "$arch" && echo nein || echo ja); fi
+    echo "Programm im Spiel.app: $archs"
+    [ "$nur" = ja ] || { echo "FEHLER: Programm im Spiel.app nicht nur $arch: $archs"; exit 1; }
     if [ "$MAC" = 1 ]; then
-      lipo "$prog" -thin "$arch" -output "$prog.duenn" && mv "$prog.duenn" "$prog" && chmod +x "$prog"
       codesign --force --deep --sign - "$ZIEL/Spiel.app"
       codesign --verify --deep --strict "$ZIEL/Spiel.app" && echo "Spiel.app: Signatur (ad hoc) gueltig"
       lipo -info "$prog"
-    else
-      echo "Hinweis: kein Mac, Programm bleibt universal (nur zum Ansehen, nicht fuer ein Paket)"
     fi
     ;;
 esac

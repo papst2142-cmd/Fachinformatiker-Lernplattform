@@ -163,9 +163,25 @@ public partial class Haupt
         }
     }
 
-    private static void Maus(Viewport vp, Vector2 p, bool gedrueckt, Vector2 relativ) =>
-        vp.PushInput(new InputEventMouseMotion { Position = p, GlobalPosition = p, Relative = relativ, ButtonMask = gedrueckt ? MouseButtonMask.Left : 0 }, true);
+    // A 1.66.2 (Godot 4.8): die Rolle (ScrollContainer) rollt beim Ziehen nur noch ueber Finger-Ereignisse (ScreenTouch/ScreenDrag);
+    // bis 4.6.3 rollte sie auch ueber die Maus, wenn Finger nachgeahmt wurden. Ein echter Finger am Handy liefert beides: erst die
+    // daraus nachgeahmte Maus (Geraet "Nachahmung", wie Godots Input), dann das Finger-Ereignis. Die Probe schickt darum genau das;
+    // die Gegenprobe ohne Loesung bleibt rot, weil eine Flaeche mit Stop auch den Finger festhaelt.
+    private static void Maus(Viewport vp, Vector2 p, bool gedrueckt, Vector2 relativ)
+    {
+        vp.PushInput(new InputEventMouseMotion { Position = p, GlobalPosition = p, Relative = relativ, ButtonMask = gedrueckt ? MouseButtonMask.Left : 0, Device = gedrueckt ? FingerMaus : 0 }, true);
+        if (gedrueckt)
+        {
+            vp.PushInput(new InputEventScreenDrag { Index = 0, Position = p, Relative = relativ, ScreenRelative = relativ }, true);
+        }
+    }
 
-    private static void Knopf(Viewport vp, Vector2 p, bool gedrueckt) =>
-        vp.PushInput(new InputEventMouseButton { Position = p, GlobalPosition = p, ButtonIndex = MouseButton.Left, Pressed = gedrueckt, ButtonMask = gedrueckt ? MouseButtonMask.Left : 0 }, true);
+    private static void Knopf(Viewport vp, Vector2 p, bool gedrueckt)
+    {
+        vp.PushInput(new InputEventMouseButton { Position = p, GlobalPosition = p, ButtonIndex = MouseButton.Left, Pressed = gedrueckt, ButtonMask = gedrueckt ? MouseButtonMask.Left : 0, Device = FingerMaus }, true);
+        vp.PushInput(new InputEventScreenTouch { Index = 0, Position = p, Pressed = gedrueckt }, true);
+    }
+
+    /// <summary>Geraet der aus einem Finger nachgeahmten Maus (Godot InputEvent.DEVICE_ID_EMULATION).</summary>
+    private const int FingerMaus = -1;
 }
