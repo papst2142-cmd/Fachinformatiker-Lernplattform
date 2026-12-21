@@ -209,15 +209,19 @@ public sealed record GrafikwegPlan(GrafikwegTun Tun, string Weg, GrafikwegStand 
     /// <summary>
     /// Plan beim Start. <paramref name="aktuell"/> = Weg, mit dem Godot gerade laeuft; <paramref name="treiber"/> = sein
     /// Treiberstand; <paramref name="system"/> = System und Version des Geraets (GP-50 Fund 2); <paramref name="waechter"/> =
-    /// Grund aus waechter.txt, wenn der <see cref="Waechter"/> der App die offene Messung als Haenger beendet hat (GP-36).
+    /// Grund aus waechter.txt, wenn der <see cref="Waechter"/> der App die offene Messung als Haenger beendet hat (GP-36);
+    /// <paramref name="vulkanGesperrt"/> = Grund aus startweg.txt, wenn die App den Godot-Teil nach einem Absturz beim Start
+    /// mit OpenGL neu gestartet hat (<see cref="Startweg"/>, GU-39 Frage 2a): Vulkan gilt dann als nicht verfuegbar und wird nie
+    /// gemessen (sonst stuerzte die Messung wieder ab).
     /// </summary>
-    public static GrafikwegPlan Planen(GrafikwegStand? stand, string aktuell, string appVersion, string treiber, string system, string datum, string? waechter = null)
+    public static GrafikwegPlan Planen(GrafikwegStand? stand, string aktuell, string appVersion, string treiber, string system, string datum, string? waechter = null, string? vulkanGesperrt = null)
     {
         var s = stand ?? new GrafikwegStand();
         if (s.Laeuft.Length == 0)
         {
             var grund = s.Weg.Length == 0 ? "noch nicht gemessen"
                 : s.AppVersion != appVersion ? "neue App-Version"
+                : vulkanGesperrt is not null && s.WertVulkan is not { NichtVerfuegbar: true } ? "Vulkan stuerzt beim Start ab"
                 : s.Weg == aktuell && s.Wert(aktuell) is { NichtVerfuegbar: false } w && w.Treiber != treiber ? "neuer Treiber oder anderer Grafikchip"
                 : s.System.Length > 0 && s.System != system ? "neue Systemversion"
                 : null;
@@ -234,17 +238,18 @@ public sealed record GrafikwegPlan(GrafikwegTun Tun, string Weg, GrafikwegStand 
                 System = system,
                 Datum = datum,
             };
-            return Phase(s, aktuell, treiber, datum, grund);
+            return Phase(s, aktuell, treiber, datum, grund, null, vulkanGesperrt);
         }
-        return Phase(s, aktuell, treiber, datum, "Messung " + s.Laeuft + " offen", waechter);
+        return Phase(s, aktuell, treiber, datum, "Messung " + s.Laeuft + " offen", waechter, vulkanGesperrt);
     }
 
-    private static GrafikwegPlan Phase(GrafikwegStand s, string aktuell, string treiber, string datum, string grund, string? waechter = null)
+    private static GrafikwegPlan Phase(GrafikwegStand s, string aktuell, string treiber, string datum, string grund, string? waechter, string? vulkanGesperrt)
     {
         while (s.Laeuft.Length > 0)
         {
             var weg = s.Laeuft;
-            WegWert? fehlt = s.MessBeginn ? WegWert.Fehlt(string.IsNullOrWhiteSpace(waechter) ? "Messung abgebrochen (Absturz oder Haenger)" : waechter.Trim())
+            WegWert? fehlt = weg == GrafikwegStand.Vulkan && vulkanGesperrt is not null ? WegWert.Fehlt(vulkanGesperrt)
+                : s.MessBeginn ? WegWert.Fehlt(string.IsNullOrWhiteSpace(waechter) ? "Messung abgebrochen (Absturz oder Haenger)" : waechter.Trim())
                 : aktuell != weg && s.Neustarts >= NeustartsJeWeg ? WegWert.Fehlt("Godot startet nicht mit " + GrafikwegStand.Name(weg))
                 : null;
             if (fehlt is null)
@@ -266,9 +271,14 @@ public sealed record GrafikwegPlan(GrafikwegTun Tun, string Weg, GrafikwegStand 
         : s with { Laeuft = "", MessBeginn = false, Neustarts = 0, Weg = GrafikwegStand.Sieger(s.WertOpenGl, s.WertVulkan), Datum = datum };
 
     /// <summary>Plan nach der Messung des laufenden Wegs (Stand mit dem Wert schreiben, dann ggf. neu starten).</summary>
-    public static GrafikwegPlan NachMessung(GrafikwegStand s, string aktuell, WegWert wert, string datum)
+    public static GrafikwegPlan NachMessung(GrafikwegStand s, string aktuell, WegWert wert, string datum, string? vulkanGesperrt = null)
     {
         var neu = Weiter(s.MitWert(s.Laeuft, wert), datum);
+        if (neu.Laeuft == GrafikwegStand.Vulkan && vulkanGesperrt is not null)
+        {
+            // GU-39 Frage 2a: Vulkan stuerzte beim Start ab, nicht messen (der Neustart dafuer stuerzte wieder ab)
+            neu = Weiter(neu.MitWert(GrafikwegStand.Vulkan, WegWert.Fehlt(vulkanGesperrt)), datum);
+        }
         if (neu.Laeuft.Length > 0)
         {
             return new GrafikwegPlan(GrafikwegTun.Neustart, neu.Laeuft, neu with { Neustarts = 1 }, "naechster Weg");

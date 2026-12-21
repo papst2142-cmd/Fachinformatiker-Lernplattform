@@ -90,7 +90,13 @@ internal static class GodotProzess
         var info = new ProcessStartInfo(programm) { UseShellExecute = false, WorkingDirectory = Path.GetDirectoryName(programm)! };
         // GP-50 Fund 1: Vollbild bzw. Fenster wie die App gleich beim ersten Bild (Godot uebernimmt die Argumente auch beim
         // Neustart fuer die Messung)
-        foreach (var a in FensterLage.Startargumente(Uebergabe.Lesen(Austausch.Lesen(Path.Combine(austausch, Austausch.UebergabeDatei)))))
+        var uebergabe = Uebergabe.Lesen(Austausch.Lesen(Path.Combine(austausch, Austausch.UebergabeDatei)));
+        foreach (var a in FensterLage.Startargumente(uebergabe))
+        {
+            info.ArgumentList.Add(a);
+        }
+        // A 1.66.2 (GU-39 Frage 2a): nach einem Absturz beim Start mit OpenGL (startweg.txt, schreibt GodotStart.Runde)
+        foreach (var a in Startweg.Argumente(Startweg.Lesen(Austausch.Lesen(Path.Combine(austausch, Austausch.StartwegDatei))), uebergabe?.AppVersion ?? ""))
         {
             info.ArgumentList.Add(a);
         }

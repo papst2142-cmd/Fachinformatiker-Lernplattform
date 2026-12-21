@@ -94,18 +94,70 @@ godot_protokolle() { # $1 Name, $2 rot|gruen
   echo "Godot-Protokolle $1: $n (Ordner $1_godotlogs im Artefakt)"
 }
 
+# A 1.66.2 (Weisung GU-39 Frage 2 = a): wie GodotStart.Runde und GodotProzess.Starten. Stirbt der Godot-Teil beim Start,
+# bevor er etwas in den Austausch-Ordner schreibt (Intel-Mac der CI: Vulkan/MoltenVK bricht beim Anlegen der Grafik ab),
+# schreibt die Probe startweg.txt (OpenGL, App-Version "ci") und startet ihn genau einmal mit OpenGL neu; danach jeder
+# Start mit den OpenGL-Argumenten (Startweg.OpenGlArgumente). Steht der Startweg schon, kein zweiter Neustart.
+schnappschuss() { # Dateien des Austausch-Ordners mit Zeit und Groesse, ohne die der App (uebergabe.json, startweg.txt)
+  python3 -I - "$A" <<'PY'
+import os, sys
+a = sys.argv[1]
+for w, _, ds in sorted(os.walk(a)):
+    for d in sorted(ds):
+        p = os.path.join(w, d); n = os.path.relpath(p, a)
+        if n in ("uebergabe.json", "startweg.txt"):
+            continue
+        st = os.stat(p); print(n, st.st_mtime_ns, st.st_size)
+PY
+}
+startweg_args() { # Argumente aus startweg.txt (leer ohne gueltigen Startweg)
+  python3 -I - "$A" <<'PY'
+import json, os, sys
+try:
+    s = json.load(open(os.path.join(sys.argv[1], "startweg.txt")))
+except (OSError, ValueError):
+    sys.exit(0)
+if s.get("format") == 1 and s.get("weg") == "opengl" and s.get("app_version") == "ci":
+    print("--rendering-method gl_compatibility")
+PY
+}
+absturz_weg() { # wie Startweg.AbsturzWeg: offene Messung, sonst gewaehlter Weg, sonst vulkan
+  python3 -I - "$A" <<'PY'
+import json, os, sys
+try:
+    g = json.load(open(os.path.join(sys.argv[1], "grafikweg.json")))
+except (OSError, ValueError):
+    g = {}
+print(g.get("laeuft") or g.get("weg") or "vulkan")
+PY
+}
+
 runde() { # $1 Name, $2 kopflos|fenster
   rm -f "$A/ende.txt" "$A/rueckgabe.json" "$A/waechter.txt" "$A/lebt.txt"
   rm -f "$GLOGS"/*.log
-  local s=$SECONDS log="$AUS/$1.log" zusatz=(--headless) rc
+  local s=$SECONDS log="$AUS/$1.log" zusatz=(--headless) rc vorher sw
   [ "$2" = fenster ] && zusatz=(--resolution 1280x720)
-  ("$PROG" "${zusatz[@]}" -- --austausch "$A" --ende-nach 5 >> "$log" 2>&1 &)
+  # shellcheck disable=SC2207
+  sw=($(startweg_args))
+  vorher=$(schnappschuss)
+  ("$PROG" "${zusatz[@]}" ${sw[@]+"${sw[@]}"} -- --austausch "$A" --ende-nach 5 >> "$log" 2>&1 &)
   warte_ende 360; rc=$?
+  if [ "$rc" = 1 ] && [ ! -f "$A/ende.txt" ] && [ ${#sw[@]} = 0 ] && [ "$(schnappschuss)" = "$vorher" ] && [ "$(absturz_weg)" != opengl ]; then
+    weg=$(absturz_weg)
+    printf '{"format":1,"weg":"opengl","app_version":"ci","grund":"Absturz: der Godot-Teil endete mit %s beim Start ohne Rueckmeldung (die App startete ihn einmal mit OpenGL neu)"}' \
+      "$([ "$weg" = vulkan ] && echo Vulkan || echo OpenGL)" > "$A/startweg.txt"
+    echo "STARTWEG $1: Godot-Teil starb beim Start mit $weg, ohne etwas zu schreiben -> genau ein Neustart mit OpenGL" | tee -a "$log"
+    pkill -9 -f "$PROG" || true; sleep 3
+    # shellcheck disable=SC2207
+    sw=($(startweg_args))
+    ("$PROG" "${zusatz[@]}" "${sw[@]}" -- --austausch "$A" --ende-nach 5 >> "$log" 2>&1 &)
+    warte_ende 360; rc=$?
+  fi
   if [ "$rc" = 2 ]; then
     # wie GodotStart.Runde: nach einem Haenger genau einmal neu starten
     pkill -9 -f "$PROG" || true; sleep 3
     echo "$1: Neustart nach Waechter" >> "$log"
-    ("$PROG" "${zusatz[@]}" -- --austausch "$A" --ende-nach 5 >> "$log" 2>&1 &)
+    ("$PROG" "${zusatz[@]}" ${sw[@]+"${sw[@]}"} -- --austausch "$A" --ende-nach 5 >> "$log" 2>&1 &)
     warte_ende 360; rc=$?
   fi
   if [ "$rc" = 0 ]; then ok=da; else ok=FEHLT; fi
@@ -183,7 +235,7 @@ runde runde1 kopflos
 runde runde2 kopflos
 if [ "$NUR_KOPFLOS" != kopflos ]; then
   # erste Runde mit Fenster misst den Grafikweg (gespeicherte Wahl von Godot vorher loeschen, wie beim ersten Start)
-  rm -f "$HOME/Library/Application Support/Godot/app_userdata/Fachinformatiker Lernplattform Spiel/renderer.cfg" "$A/grafikweg.json"
+  rm -f "$HOME/Library/Application Support/Godot/app_userdata/Fachinformatiker Lernplattform Spiel/renderer.cfg" "$A/grafikweg.json" "$A/startweg.txt"
   runde fenster1 fenster
   runde fenster2 fenster
   [ "$fehler" = 0 ] || mac_diagnose
@@ -196,6 +248,13 @@ r2 = open(os.path.join(aus, "fenster2.log"), errors="replace").read()
 ok = g["weg"] in ("opengl", "vulkan") and g["laeuft"] == "" and g["opengl"] is not None and g["vulkan"] is not None \
     and "plan=Spielen" in r2 and "plan=Messen" not in r2
 print(f"Weg {g['weg']}, OpenGL {g['opengl']}, Vulkan {g['vulkan']}; Runde 2 ohne Messung: {'plan=Spielen' in r2}")
+# GU-39 Frage 2a: welcher Grafikweg am Ende lief und ob die Probe den Start mit OpenGL erzwang
+try:
+    sw = json.load(open(os.path.join(a, "startweg.txt")))
+except (OSError, ValueError):
+    sw = None
+print("Grafikweg am Ende: " + {"opengl": "OpenGL", "vulkan": "Vulkan"}.get(g["weg"], g["weg"])
+      + ("; Start mit OpenGL erzwungen: " + sw.get("grund", "") if sw else "; ohne erzwungenen Startweg"))
 print("MESSUNG: " + ("gruen" if ok else "rot"))
 sys.exit(0 if ok else 1)
 PY

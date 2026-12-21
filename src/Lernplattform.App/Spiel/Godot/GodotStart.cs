@@ -60,6 +60,10 @@ public static class GodotStart
     /// Eine Runde: Uebergabe schreiben, alte Rueckgabe/Ende/Waechter-Dateien loeschen, starten, warten, Rueckgabe lesen. Hat der
     /// <see cref="Waechter"/> den Godot-Teil waehrend einer Grafikweg-Messung beendet (GP-36 Punkt 4), startet die Runde ihn
     /// genau einmal neu: er traegt den haengenden Weg als "nicht verfuegbar" ein und spielt mit OpenGL weiter.
+    /// A 1.66.2 (Weisung GU-39 Frage 2 = a): stirbt der Godot-Teil beim Start, bevor er irgendetwas in den Austausch-Ordner
+    /// schreibt (Intel-Mac: Vulkan bricht beim Anlegen der Grafik ab), schreibt die Runde <see cref="Startweg"/> (OpenGL, diese
+    /// App-Version, Grund) und startet ihn genau einmal neu; der Starter gibt dann die OpenGL-Argumente mit (nur wo
+    /// <see cref="StartwegMoeglich"/>). Steht der Startweg schon, gibt es keinen zweiten Neustart (nie eine Schleife).
     /// </summary>
     public static async Task<Rueckgabe?> Runde(string datenordner, Uebergabe uebergabe)
     {
@@ -71,12 +75,61 @@ public static class GodotStart
         File.Delete(Path.Combine(ordner, Austausch.WaechterDatei));
         File.Delete(Path.Combine(ordner, Austausch.LebtDatei));
         Austausch.Schreiben(Path.Combine(ordner, Austausch.UebergabeDatei), uebergabe.Json());
+        var vorher = Schnappschuss(ordner);
         await starter(ordner).ConfigureAwait(false);
         if (!File.Exists(Path.Combine(ordner, Austausch.EndeDatei)) && File.Exists(Path.Combine(ordner, Austausch.WaechterDatei)))
         {
             await starter(ordner).ConfigureAwait(false);
         }
+        else if (StartwegNoetig(ordner, vorher, uebergabe.AppVersion) is { } weg)
+        {
+            Austausch.Schreiben(Path.Combine(ordner, Austausch.StartwegDatei), new Startweg(GrafikwegStand.OpenGl, uebergabe.AppVersion, Startweg.GrundFuer(weg)).Json());
+            await starter(ordner).ConfigureAwait(false);
+        }
         return Rueckgabe.Lesen(Austausch.Lesen(Path.Combine(ordner, Austausch.RueckgabeDatei)));
+    }
+
+    /// <summary>GU-39 Frage 2a: nur wo der Starter die Argumente aus startweg.txt mitgibt (Desktop: Windows, Linux, Mac).</summary>
+    public static bool StartwegMoeglich { get; set; }
+
+    private static readonly AsyncLocal<bool> OhneStartwegRegel = new();
+
+    /// <summary>Nur fuer die Gegenprobe der Tests: Runde ohne die Regel "einmal mit OpenGL neu starten" (AsyncLocal, SL 307).</summary>
+    public static bool OhneStartwegRegelFuerTests { get => OhneStartwegRegel.Value; set => OhneStartwegRegel.Value = value; }
+
+    /// <summary>Alle Dateien des Austausch-Ordners mit Zeit und Groesse, ausser denen, die nur die App schreibt.</summary>
+    private static Dictionary<string, (DateTime, long)> Schnappschuss(string ordner)
+    {
+        var d = new Dictionary<string, (DateTime, long)>(StringComparer.Ordinal);
+        foreach (var f in Directory.EnumerateFiles(ordner, "*", SearchOption.AllDirectories))
+        {
+            var n = Path.GetRelativePath(ordner, f);
+            if (n is Austausch.UebergabeDatei or Austausch.StartwegDatei)
+            {
+                continue;
+            }
+            var i = new FileInfo(f);
+            d[n] = (i.LastWriteTimeUtc, i.Length);
+        }
+        return d;
+    }
+
+    /// <summary>Weg, mit dem der Godot-Teil beim Start abstuerzte, wenn die Runde ihn einmal mit OpenGL neu starten soll;
+    /// sonst null (er schrieb etwas, kam ans Ende, lief schon mit OpenGL oder der Startweg steht schon).</summary>
+    private static string? StartwegNoetig(string ordner, Dictionary<string, (DateTime, long)> vorher, string appVersion)
+    {
+        if (!StartwegMoeglich || OhneStartwegRegelFuerTests || File.Exists(Path.Combine(ordner, Austausch.EndeDatei))
+            || Startweg.Gueltig(Startweg.Lesen(Austausch.Lesen(Path.Combine(ordner, Austausch.StartwegDatei))), appVersion) is not null)
+        {
+            return null;
+        }
+        var nachher = Schnappschuss(ordner);
+        if (nachher.Count != vorher.Count || nachher.Any(e => !vorher.TryGetValue(e.Key, out var v) || v != e.Value))
+        {
+            return null;
+        }
+        var weg = Startweg.AbsturzWeg(GrafikwegStand.Lesen(Austausch.Lesen(Path.Combine(ordner, Austausch.GrafikwegDatei))));
+        return weg == GrafikwegStand.OpenGl ? null : weg;
     }
 
     /// <summary>
@@ -159,6 +212,8 @@ public static class GodotStart
         }
         var r = Rueckgabe.Lesen(Austausch.Lesen(Path.Combine(ordner, Austausch.RueckgabeDatei)));
         return "Godot-Teil: Grafikweg " + (GrafikwegStand.Lesen(Austausch.Lesen(Path.Combine(ordner, Austausch.GrafikwegDatei))) ?? new GrafikwegStand()).BerichtZeile()
+            + (Startweg.Lesen(Austausch.Lesen(Path.Combine(ordner, Austausch.StartwegDatei))) is { Weg: GrafikwegStand.OpenGl } sw
+                ? $"; Start mit OpenGL erzwungen (App {sw.AppVersion}): {sw.Grund}" : "")
             + (r is null ? "" : $"; letzte Runde {GrafikwegStand.Name(r.Weg)}, Laden {Rueckgabe.Zahl(r.LadenMs)} ms, {Rueckgabe.Zahl(r.BilderJeS)} Bilder/s (Mitte {Rueckgabe.Zahl(r.Mitte)} ms, 95 % {Rueckgabe.Zahl(r.P95)} ms)");
     }
 }
