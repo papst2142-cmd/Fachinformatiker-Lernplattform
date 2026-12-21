@@ -348,9 +348,14 @@ public static class SpielProbeTexte
     public const string Braucht3DTitel = "Spiel";
 
     /// <inheritdoc cref="Braucht3DTitel"/>
+    /// Weisung GU-45c Punkt 3 (Chat): der Weg im Text sind die sichtbaren Namen (Seite, Bereich, Abschnitt, Knopf; PC = Handy),
+    /// zusammengesetzt aus den echten Texten; Test <c>Braucht3DWegTests</c>.
     public const string Braucht3D = "Das Spiel braucht 3D-Grafik und konnte auf diesem Gerät nicht starten. Der Lernteil und alle "
-        + "anderen Teile der Lernplattform laufen weiter. Passiert das öfter, schicke bitte unter Optionen > Problem melden "
-        + "einen Bericht („Bericht senden“).";
+        + "anderen Teile der Lernplattform laufen weiter. Passiert das öfter, schicke bitte unter " + Braucht3DOptionen + " > "
+        + Optionen.DiagnoseTitel + " > " + DiagnoseTexte.Titel + " einen Bericht („" + BerichtSendenTexte.Knopf + "“).";
+
+    /// <summary>Name der Seite Optionen im Weg von <see cref="Braucht3D"/> (PC Seitenleiste, Handy Sammelseite „Mehr“).</summary>
+    public const string Braucht3DOptionen = "Optionen";
     public const string GrafikStartet = "3D startet …";
 
     /// <summary>Weisung P8-55 (Text von Chat angenommen, P8-52): Ladeanzeige beim Oeffnen der Spielseite (erst ab 0,3 s).</summary>
