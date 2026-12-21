@@ -201,8 +201,8 @@ Datei bitgleich zum alten Format (`ArbeitsortFormatTests`, echte Dateien alt und
 `Engine/Stadtbau/StadtLast.cs` misst, was eine Stadt beim Bauen kostet: „Stadt bauen“ = `StadtSzene.Bauen` plus `Vorbereiten`
 (alle Stücke, alle Netze) und „Netzdaten“ = Byte aller Netze, die in die Grafikkarte kommen (9 float je Ecke, ein uint je
 Index; Stadt, Häuser, Kleingrün, Paket-Netz, Fernformen, Sätze des Instancing, Ampel-Lichter, jedes Netz einmal). Der
-Start-Test des Spiels (`AutoMessung.Engine.cs`, alle Orte, Winter, Weihnachten) und des Werkzeugs
-(`StadtbauMessung.StadtLast.cs`, Stadt 1, Nacht, Winter, Weihnachten) bauen die Szene dafür frisch. „Stadt bauen“ ist
+Start-Test des Werkzeugs (`StadtbauMessung.StadtLast.cs`, Stadt 1, Nacht, Winter, Weihnachten) baut die Szene dafür frisch
+(bis A 1.66.3 auch der Start-Test des alten Spiels mit allen Orten; er fiel mit A 1.67.0 weg, Liste GU-46 A6). „Stadt bauen“ ist
 einmalig und streng (`StadtLast.BauenGrenzeMs`), „Netzdaten“ hat die Grenze `StadtLast.NetzdatenGrenzeMb`. Beide Grenzen sind
 Vorschläge bis zu Nicos Antwort (Meldung P12-107); Grenzen nie lockern.
 
@@ -284,7 +284,8 @@ Ersetzt „kein Streaming“ (Nico 11.11.2026; Nachladen fest vor der Beta seit 
   Paket-Stadt frei, und nach dem ersten Bild der Zielstadt räumt `SpielSitzung.NachBild`/`Aufraeumen` einmal ganz auf
   (Bereinigung mit Verdichten, freier Speicher geht ans System). Der Fahrplan hält keine Paket-Stadt (`PaketStadtGut`: je
   Kennung und Stand einmal zur Probe gebaut, nur das Ergebnis gemerkt). Netze auf der Grafikkarte zählt
-  `StadtFlaeche.NetzeAufGrafikkarte`. Prüfung: Start-Test `AutoMessung.V5.cs` (vier Fahrten, Gegenproben).
+  `StadtFlaeche.NetzeAufGrafikkarte`. Prüfung bis A 1.66.3 im Start-Test des alten Spiels (V5, vier Fahrten,
+  Gegenproben); seit A 1.67.0 fährt nur das Godot-Spiel in Paket-Städte (`Haupt.Zugreise.cs`, Test `GodotZugreiseTests`).
 
 ## 11. Teil-Dateien und Größe je Datei (A 1.16.0, Weisung P12-395 Punkt 1, Nico 3a in P12-399)
 
@@ -303,13 +304,9 @@ dazu (nur Umzug, Nachweis wie oben); die Grenze wird nie angehoben. Tests, die Q
 
 ## 12. Messreihe kalter Bau (A 1.16.0, Sammelliste 438, Nico 1a in P12-399)
 
-Eigener Ablauf `.github/workflows/messreihe.yml`, nur von Hand (Dispatch von `main` oder Label `messreihe` am Pull Request,
-danach entfernen); er misst nur, zählt nie als Merge-Tor und ändert keine Einstellung. `werkzeuge/messreihe/messen.sh` baut das
-Spiel (und am PC das Werkzeug) zweimal, die Ordner unterscheiden sich nur in `Lernplattform.Engine.dll` (vorab übersetzt mit
-ReadyToRun ja/nein, geprüft mit `r2r.py`), und startet je Fassung frische Prozesse mit TieredPGO Vorgabe oder aus
-(`DOTNET_TieredPGO=0`), abwechselnd der Reihe nach. Start-Test-Teil `kaltbau` (`AutoMessung.Kaltbau.cs`): erstes Öffnen der
-Spielseite und „Stadt bauen Testkarte (geladen)“; das Werkzeug misst mit dem Teil `stadtbau`. Tabelle (Median und alle
-Einzelwerte, „fehlt“ statt Weglassen): `auswerten.py`, Artefakt `messreihe-<rid>`. Ergebnis und Empfehlung stehen in
+Der eigene Ablauf „Messreihe 438“ (A 1.16.0 bis A 1.66.3, nur von Hand, nie Merge-Tor) maß den kalten Bau der Stadt im alten
+Spiel (Teil `kaltbau`) und im Werkzeug (Teil `stadtbau`), je Fassung Engine vorab übersetzt ja/nein und TieredPGO Vorgabe/aus.
+Er fiel mit dem alten Spiel in A 1.67.0 weg (Liste GU-46 A7). Ergebnis und Empfehlung stehen in
 Meldung P12-265; eine Umstellung des Programms (z. B. Engine vorab übersetzen) nur nach eigener Weisung.
 
 ## 13. 3D-Bild ohne Kopie (A 1.21.0 / S 0.65.0, Weisung P12-459, Nico 1a-4a)

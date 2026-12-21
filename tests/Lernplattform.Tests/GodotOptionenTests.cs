@@ -1,16 +1,13 @@
-using System.Text.Json.Nodes;
 using Lernplattform.GodotTeil;
 using Lernplattform.Spiel.Godot;
 
 namespace Lernplattform.Tests;
 
 /// <summary>
-/// Phase 1 (Weisungen GP-38/GP-39, Nico Bild-OK 08.12.2026 18:04 MEZ): Optionen-Abschnitt „Spiel: neue Darstellung (Test)“.
-/// Abnahmesaetze: (1) die Texte stehen woertlich wie im Entwurf v2; (2) die Zeile der neuen Darstellung beginnt mit
-/// „Neue Darstellung nutzt:“, „Zurzeit:“ bleibt allein beim Zeichenweg (GP-35 F1); (3) sie zeigt den gewaehlten Weg und beide
-/// Messwerte aus grafikweg.json, ein Weg, der nicht lief, heisst „nicht verfügbar“; (4) die Wahl schreibt nur den Merker
-/// <see cref="GodotStart.Schluessel"/>, „Gewohnte Darstellung“ ist die Vorgabe (Merker fehlt); (5) der Abschnitt steht in
-/// Optionen &gt; Grafik direkt unter dem Zeichenweg, auf Linux/Mac ausgegraut ohne Knopf (GP-35 F2).
+/// Phase 1 (Weisungen GP-38/GP-39, Nico Bild-OK 08.12.2026 18:04 MEZ): Zeile „Neue Darstellung nutzt: …“ in Optionen &gt; Grafik.
+/// Abnahmesaetze: (1) die Zeile beginnt mit „Neue Darstellung nutzt:“ ohne „Zurzeit:“ (GP-35 F1); (2) sie zeigt den gewaehlten
+/// Weg und beide Messwerte aus grafikweg.json, ein Weg, der nicht lief, heisst „nicht verfügbar“; (3) seit A 1.67.0 steht sie
+/// allein unter „Zeichenweg“, ohne die alten Wahlen (Liste GU-46 A2/A4).
 /// </summary>
 public sealed class GodotOptionenTests
 {
@@ -64,13 +61,8 @@ public sealed class GodotOptionenTests
     }
 
     [Fact]
-    public void Texte_WieEntwurfV2_UndNurEinZurzeit()
+    public void Zeile_BeginntMitNeueDarstellung_OhneZurzeit()
     {
-        Assert.Equal("Spiel: neue Darstellung (Test)", GodotOptionen.Titel);
-        Assert.Equal("Die Stadt kann zum Ausprobieren in der neuen Darstellung (Godot) gezeigt werden. Lernstand und Spielstand bleiben gleich.", GodotOptionen.Einleitung);
-        Assert.Equal(("Gewohnte Darstellung", "Das Spiel wie bisher."), (GodotOptionen.NameGewohnt, GodotOptionen.TextGewohnt));
-        Assert.Equal(("Godot (Test)", "Die Stadt in der neuen Darstellung ansehen und herumlaufen. Noch ohne Läden, Aufgaben und Bus."), (GodotOptionen.NameGodot, GodotOptionen.TextGodot));
-        Assert.Equal("Kommt für Linux und Mac mit einem späteren Update.", GodotOptionen.TextGodotSpaeter);
         foreach (var z in new[] { GodotOptionen.Zeile((GrafikwegStand?)null), GodotOptionen.Zeile(Gemessen(null)) })
         {
             Assert.StartsWith("Neue Darstellung nutzt: ", z, StringComparison.Ordinal);
@@ -78,33 +70,28 @@ public sealed class GodotOptionenTests
         }
     }
 
+    /// <summary>
+    /// A 1.67.0 (Liste GU-46 A2/A4, Weisung GU-45b Punkt 4 = a): die Wahlen „Zeichenweg“ (Automatisch/OpenGL, galt nur dem alten
+    /// Spiel) und „Gewohnte Darstellung / Godot (Test)“ sind weg; unter „Zeichenweg“ steht nur noch die Zeile, welchen Weg das
+    /// Godot-Spiel nutzt, und nur, wo der Godot-Teil vorhanden ist. Der alte Merker <see cref="GodotStart.Schluessel"/> wird nirgends
+    /// mehr gelesen oder geschrieben (aus den Daten wird nichts geloescht). Gegenprobe: die alten Wahlen stehen nicht mehr im Quelltext.
+    /// </summary>
     [Fact]
-    public void Wahl_NurDerMerker_GewohntIstVorgabe()
+    public void Grafik_NurZeileUnterZeichenweg_KeineWahlenMehr()
     {
-        var werte = new JsonObject { ["zeichenweg"] = "opengl" };
-        Assert.False(GodotStart.Gewaehlt(werte));
-        GodotStart.Waehlen(werte, true);
-        Assert.Equal("{\"zeichenweg\":\"opengl\",\"spiel_godot\":\"godot\"}", werte.ToJsonString());
-        Assert.True(GodotStart.Gewaehlt(werte));
-        GodotStart.Waehlen(werte, false);
-        Assert.Equal("{\"zeichenweg\":\"opengl\"}", werte.ToJsonString());
-        Assert.False(GodotStart.Gewaehlt(werte));
-    }
-
-    /// <summary>Ort, Merkerweg und Linux/Mac-Fall im Quelltext der Karte (die Oberflaeche selbst prueft der Start-Test,
-    /// Ansicht „optionen/grafik-neue-darstellung“ in allen Schriftstufen und Farbwelten).</summary>
-    [Fact]
-    public void Karte_UnterDemZeichenweg_MerkerUeberAendern_LinuxMacAusgegraut()
-    {
-        var quelle = File.ReadAllText(Path.Combine(Pfade.Wurzel, "src", "Lernplattform.App", "Views", "OptionenSeite.Grafik.cs"));
-        Assert.Contains("panel.Children.Add(_zeichenwegZurzeit);\n        SpielwegAbschnitt(panel);\n", quelle.ReplaceLineEndings("\n"), StringComparison.Ordinal);
-        Assert.Contains("Ergebnis(Zustand.Aendere(werte => Spiel.Godot.GodotStart.Waehlen(werte, godot)));", quelle, StringComparison.Ordinal);
-        Assert.Contains("IsEnabled = waehlbar,", quelle, StringComparison.Ordinal);
-        Assert.Contains("w.Opacity = AusgegrautDeckkraft;", quelle, StringComparison.Ordinal);
-        // GP-50 Fund 2 (Nico 09.12.2026 05:42): kein Mess-Knopf und kein Hilfetext mehr, nur die Zeile
-        Assert.Contains("if (!verfuegbar)\n        {\n            return;\n        }\n", quelle.ReplaceLineEndings("\n"), StringComparison.Ordinal);
-        Assert.DoesNotContain("Schrift.Knopf(", quelle[quelle.IndexOf("private void SpielwegAbschnitt", StringComparison.Ordinal)..quelle.IndexOf("internal const double AusgegrautDeckkraft", StringComparison.Ordinal)], StringComparison.Ordinal);
-        Assert.DoesNotContain("NeuMessen", quelle, StringComparison.Ordinal);
+        var quelle = File.ReadAllText(Path.Combine(Pfade.Wurzel, "src", "Lernplattform.App", "Views", "OptionenSeite.Grafik.cs")).ReplaceLineEndings("\n");
+        Assert.Contains("        if (Spiel.Godot.GodotStart.Verfuegbar)\n        {\n            var zwTitel = Abschnitt(Zeichenweg.Titel);\n", quelle, StringComparison.Ordinal);
+        Assert.Contains("_godotZeile = new LernText(Spiel.Godot.GodotOptionen.Zeile(Core.Daten.Ablage.Datenordner())", quelle, StringComparison.Ordinal);
+        foreach (var alt in new[] { "GroupName = \"zeichenweg\"", "GroupName = \"spielweg\"", "Zeichenweg.OptionWert", "GodotStart.Waehlen", "SpielwegAbschnitt", "Schrift.Knopf(" })
+        {
+            Assert.DoesNotContain(alt, quelle, StringComparison.Ordinal);
+        }
+        var app = Path.Combine(Pfade.Wurzel, "src", "Lernplattform.App");
+        var leser = Directory.EnumerateFiles(app, "*.cs", SearchOption.AllDirectories)
+            .Where(d => File.ReadAllText(d).Contains("GodotStart.Schluessel", StringComparison.Ordinal)
+                || (Path.GetFileName(d) != "GodotStart.cs" && File.ReadAllText(d).Contains("\"spiel_godot\"", StringComparison.Ordinal)))
+            .Select(d => Path.GetRelativePath(app, d)).ToList();
+        Assert.Empty(leser);
     }
 
     /// <summary>

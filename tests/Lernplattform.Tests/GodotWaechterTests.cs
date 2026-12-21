@@ -122,29 +122,22 @@ public sealed class GodotWaechterTests
     /// er den Godot-Teil. Die Runde startet genau einmal neu; der Godot-Teil plant mit waechter.txt und spielt mit OpenGL.
     /// </summary>
     /// <summary>
-    /// Abzweig am Spiel-Knopf (Plan GP-14 Schritt 4): nur mit "Godot (Test)" UND vorhandenem Godot-Teil startet Godot statt der
-    /// bisherigen Spielseite; Vorgabe (kein Merker) und Linux/Mac (kein Starter) bleiben bei der bisherigen Spielseite.
+    /// Spiel-Knopf (Plan GP-14 Schritt 4), seit A 1.67.0 (Liste GU-46 A1-A3): jeder Weg ins Spiel und „Knöpfe anordnen“ startet den
+    /// Godot-Teil, eine Wahl gibt es nicht mehr; fehlt er im Paket, kommt der Hinweis ohne 3D statt der alten Spielseite.
+    /// Gegenprobe im Quelltext: kein Rueckweg in eine Spielseite der App.
     /// </summary>
     [Fact]
-    public void SpielKnopf_ZweigtNurMitWahlUndGodotTeilAb()
+    public void SpielKnopf_StartetImmerGodot()
     {
-        var alt = GodotStart.Starter;
-        try
+        var views = Path.Combine(Pfade.Wurzel, "src", "Lernplattform.App", "Views");
+        var godot = File.ReadAllText(Path.Combine(views, "MainView.Godot.cs")).ReplaceLineEndings("\n");
+        var main = File.ReadAllText(Path.Combine(views, "MainView.axaml.cs")).ReplaceLineEndings("\n");
+        Assert.Contains("private static bool GodotStatt(string id) => id == Seiten.Spiel;", godot, StringComparison.Ordinal);
+        Assert.Contains("if (!GodotStart.Verfuegbar)\n            {\n                throw new InvalidOperationException(", godot, StringComparison.Ordinal);
+        Assert.Contains("        await GodotSpielAsync(anordnen: true);\n    }\n", main, StringComparison.Ordinal);
+        foreach (var alt in new[] { "SpielSeite", "OhneGodot", "StattSpielseite", "SpielStart.Aktiv" })
         {
-            var werte = new System.Text.Json.Nodes.JsonObject();
-            GodotStart.Starter = null;
-            Assert.False(GodotStart.StattSpielseite(werte));
-            GodotStart.Waehlen(werte, true);
-            Assert.False(GodotStart.StattSpielseite(werte));
-            GodotStart.Starter = _ => Task.CompletedTask;
-            Assert.True(GodotStart.StattSpielseite(werte));
-            GodotStart.Waehlen(werte, false);
-            Assert.False(GodotStart.StattSpielseite(werte));
-            Assert.Empty(werte);
-        }
-        finally
-        {
-            GodotStart.Starter = alt;
+            Assert.DoesNotContain(alt, godot + main, StringComparison.Ordinal);
         }
     }
 

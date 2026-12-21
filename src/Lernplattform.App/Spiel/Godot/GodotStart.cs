@@ -14,7 +14,8 @@ namespace Lernplattform.Spiel.Godot;
 /// </summary>
 public static class GodotStart
 {
-    /// <summary>Merker in einstellungen.json: "godot" = Spiel in der neuen Darstellung (Test); fehlt = "bisher" (Vorgabe).</summary>
+    /// <summary>Alter Merker in einstellungen.json der Wahl „Godot (Test)“; seit A 1.67.0 (Liste GU-46 A2) nicht mehr gelesen
+    /// (das Spiel gibt es nur in Godot), aus den Daten wird nichts geloescht.</summary>
     public const string Schluessel = "spiel_godot";
 
     /// <summary>Startet den Godot-Teil mit dem Austausch-Ordner und wartet, bis er endet. null = auf diesem System nicht
@@ -23,23 +24,6 @@ public static class GodotStart
     public static Func<string, Task>? Starter { get; set; }
 
     public static bool Verfuegbar => Starter is not null;
-
-    public static bool Gewaehlt(JsonObject werte) => werte[Schluessel] is JsonValue v && v.TryGetValue<string>(out var s) && s == "godot";
-
-    /// <summary>Abzweig am Spiel-Knopf: true = der Godot-Teil startet statt der bisherigen Spielseite (gewaehlt und vorhanden).</summary>
-    public static bool StattSpielseite(JsonObject werte) => Verfuegbar && Gewaehlt(werte);
-
-    public static void Waehlen(JsonObject werte, bool godot)
-    {
-        if (godot)
-        {
-            werte[Schluessel] = "godot";
-        }
-        else
-        {
-            werte.Remove(Schluessel);
-        }
-    }
 
     /// <summary>Stufe der App fuer den Godot-Teil ("eigene" und ohne Merker: mittel).</summary>
     public static string Stufe(JsonObject werte) => Grafikstufen.Lesen(werte) switch
@@ -217,9 +201,8 @@ public static class GodotStart
 
     /// <summary>GP-50 Fund 4: Abschnitt "Godot-Teil" im Problembericht: Wahl, Grafikweg und letzte Runde, Starts mit Zeiten
     /// je Abschnitt, Bildzeiten des Godot-Teils (Format wie spiel_bilder.log).</summary>
-    public static IReadOnlyList<string> BerichtZeilen(string datenordner, bool gewaehlt) =>
-        [$"Wahl in den Optionen: {(gewaehlt ? GodotOptionen.NameGodot : GodotOptionen.NameGewohnt)}",
-            .. GodotBerichtTeil.Zeilen(Austausch.Ordner(datenordner), BerichtZeile(datenordner)), .. ProzessEndenZeilen(datenordner)];
+    public static IReadOnlyList<string> BerichtZeilen(string datenordner) =>
+        [.. GodotBerichtTeil.Zeilen(Austausch.Ordner(datenordner), BerichtZeile(datenordner)), .. ProzessEndenZeilen(datenordner)];
 
     /// <summary>
     /// A 1.66.3 (Weisung GU-41 Punkt 1, Lenovo 21.12.2026: der erste Spielstart nach dem Update endete ohne Meldung und ohne

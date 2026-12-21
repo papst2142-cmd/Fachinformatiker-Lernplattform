@@ -414,65 +414,8 @@ jobs:
           STARTTEST_WACHHUND_MINUTEN: ${{ matrix.os == 'macos-15-intel' && 24 || 14 }}
           LERNPLATTFORM_DATEN: ${{ runner.temp }}/daten_lauf2
         run: bash werkzeuge/starttest/lauf.sh 2 messung_${{ env.MESS_OS }}_lauf2_versuch${{ github.run_attempt }}.txt messung_${{ env.MESS_OS }}_lauf1_versuch${{ github.run_attempt }}.txt
-      - name: Spielansichten ohne Bedienung (1. Lauf, frischer Datenordner)
-        id: spiel1
-        if: always() && matrix.spiel && steps.bauen.outcome == 'success'
-        timeout-minutes: ${{ matrix.os == 'macos-15-intel' && 20 || 14 }}
-        shell: bash
-        env:
-          LERNPLATTFORM_MESSUNG_TEIL: spiel
-          STARTTEST_WACHHUND_MINUTEN: ${{ matrix.os == 'macos-15-intel' && 19 || 13 }}
-          LERNPLATTFORM_DATEN: ${{ runner.temp }}/daten_spiel1
-        run: bash werkzeuge/starttest/lauf.sh 1 messung_${{ env.MESS_OS }}_spiel1_versuch${{ github.run_attempt }}.txt
-      - name: Spielansichten ohne Bedienung (2. Lauf, neuer Prozess, frischer Datenordner)
-        if: always() && steps.spiel1.outputs.rc == '3' && steps.spiel1.outputs.zweiter_lauf != 'nein'
-        timeout-minutes: ${{ matrix.os == 'macos-15-intel' && 20 || 14 }}
-        shell: bash
-        env:
-          LERNPLATTFORM_MESSUNG_TEIL: spiel
-          STARTTEST_WACHHUND_MINUTEN: ${{ matrix.os == 'macos-15-intel' && 19 || 13 }}
-          LERNPLATTFORM_DATEN: ${{ runner.temp }}/daten_spiel2
-        run: bash werkzeuge/starttest/lauf.sh 2 messung_${{ env.MESS_OS }}_spiel2_versuch${{ github.run_attempt }}.txt messung_${{ env.MESS_OS }}_spiel1_versuch${{ github.run_attempt }}.txt
-      # Welle Nachladen A 0.82.0 (Weisung P12-280): eigener Teil mit der grossen Testkarte 256 x 256 (Stadt bauen geladen,
-      # Gang ueber die ganze Karte, Ankunft, Nahansicht an jeder Kachel in jeder Grafikstufe); eigener Schritt, weil die
-      # Spielansichten ihre 10 Minuten schon fast brauchen (Lauf 1016: ubuntu 486 s, windows 490 s). Gleiche Neustart-Regel.
-      - name: Testkarte Nachladen ohne Bedienung (1. Lauf, frischer Datenordner)
-        id: nachladen1
-        if: always() && matrix.spiel && steps.bauen.outcome == 'success'
-        timeout-minutes: ${{ matrix.os == 'macos-15-intel' && 25 || 15 }}
-        shell: bash
-        env:
-          LERNPLATTFORM_MESSUNG_TEIL: nachladen
-          STARTTEST_WACHHUND_MINUTEN: ${{ matrix.os == 'macos-15-intel' && 24 || 14 }}
-          LERNPLATTFORM_DATEN: ${{ runner.temp }}/daten_nachladen1
-          LERNPLATTFORM_TESTKARTE: ${{ github.workspace }}/tests/Lernplattform.Tests/Testdaten/testkarte_256.fistadt
-        run: bash werkzeuge/starttest/lauf.sh 1 messung_${{ env.MESS_OS }}_nachladen1_versuch${{ github.run_attempt }}.txt
-      - name: Testkarte Nachladen ohne Bedienung (2. Lauf, neuer Prozess, frischer Datenordner)
-        if: always() && steps.nachladen1.outputs.rc == '3' && steps.nachladen1.outputs.zweiter_lauf != 'nein'
-        timeout-minutes: ${{ matrix.os == 'macos-15-intel' && 25 || 15 }}
-        shell: bash
-        env:
-          LERNPLATTFORM_MESSUNG_TEIL: nachladen
-          STARTTEST_WACHHUND_MINUTEN: ${{ matrix.os == 'macos-15-intel' && 24 || 14 }}
-          LERNPLATTFORM_DATEN: ${{ runner.temp }}/daten_nachladen2
-          LERNPLATTFORM_TESTKARTE: ${{ github.workspace }}/tests/Lernplattform.Tests/Testdaten/testkarte_256.fistadt
-        run: bash werkzeuge/starttest/lauf.sh 2 messung_${{ env.MESS_OS }}_nachladen2_versuch${{ github.run_attempt }}.txt messung_${{ env.MESS_OS }}_nachladen1_versuch${{ github.run_attempt }}.txt
-      # Phase 7 W1 (Plan Abschnitt 4): eigener kurzer Lauf ohne OpenGL (--software, nur Windows und Linux;
-      # macOS hat keinen Software-Schalter). Erwartet: Hinweis und Ortsliste, kein Absturz, Urteil gruen.
-      - name: Spiel ohne OpenGL (kurzer Lauf mit Zeichnen in Software)
-        if: always() && runner.os != 'macOS' && matrix.spiel && steps.bauen.outcome == 'success'
-        timeout-minutes: 5
-        shell: bash
-        env:
-          LERNPLATTFORM_SOFTWARE: "1"
-          LERNPLATTFORM_MESSUNG_TEIL: spiel-ersatz
-          STARTTEST_WACHHUND_MINUTEN: 4
-          LERNPLATTFORM_DATEN: ${{ runner.temp }}/daten_ersatz
-        run: |
-          datei=messung_${{ env.MESS_OS }}_ersatz_versuch${{ github.run_attempt }}.txt
-          bash werkzeuge/starttest/lauf.sh 1 "$datei" || true
-          cat "$datei" || true
-          grep -q "^URTEIL: gruen" "$datei" || { echo "FEHLER: Spiel ohne OpenGL nicht gruen"; exit 1; }
+      # A 1.67.0 (Liste GU-46 A6/A7, Weisung GU-45b): die Schritte des alten Spiels (Spielansichten 1./2. Lauf, Testkarte
+      # Nachladen 1./2. Lauf, Spiel ohne OpenGL, Mac nur Metal Spiel) fallen mit ihm weg; das Godot-Spiel misst godot_spiel.yml.
       # Phase 7 W1, nur Messung (Plan Abschnitt 3, Weg 1). Mac-Welle (Weisung P11-28): am Mac ist OpenGL jetzt die
       # Vorgabe (der Standard-Start-Test oben misst sie, Rueckfall Ortsliste, weil die CI-Macs kein GL haben); dieser
       # Schritt misst umgekehrt den alten Weg mit dem Notschalter LERNPLATTFORM_MAC_METAL=1. Aendert kein Urteil.
@@ -492,20 +435,6 @@ jobs:
           LERNPLATTFORM_DATEN: ${{ runner.temp }}/daten_mac_metal_lernen
         run: |
           datei=messung_${{ env.MESS_OS }}_macmetal_lernen_versuch${{ github.run_attempt }}.txt
-          GITHUB_OUTPUT=/dev/null bash werkzeuge/starttest/lauf.sh 1 "$datei" || true
-          grep -E "^(Schalter|Spiel|URTEIL)|FEHLER" "$datei" || true
-      # A 1.63.0 (P12-901): das alte Spiel wird am Mac nicht mehr gemessen; kein Mac-Eintrag hat noch spiel (Schritt bleibt stehen)
-      - name: Nur Messung macOS nur Metal, Spiel (Notschalter, ohne Urteil)
-        if: always() && runner.os == 'macOS' && matrix.metal && matrix.spiel && steps.bauen.outcome == 'success'
-        timeout-minutes: ${{ matrix.os == 'macos-15-intel' && 20 || 10 }}
-        shell: bash
-        env:
-          LERNPLATTFORM_MAC_METAL: "1"
-          LERNPLATTFORM_MESSUNG_TEIL: spiel
-          STARTTEST_WACHHUND_MINUTEN: ${{ matrix.os == 'macos-15-intel' && 19 || 9 }}
-          LERNPLATTFORM_DATEN: ${{ runner.temp }}/daten_mac_metal_spiel
-        run: |
-          datei=messung_${{ env.MESS_OS }}_macmetal_spiel_versuch${{ github.run_attempt }}.txt
           GITHUB_OUTPUT=/dev/null bash werkzeuge/starttest/lauf.sh 1 "$datei" || true
           grep -E "^(Schalter|Spiel|URTEIL)|FEHLER" "$datei" || true
       # Phase 11 W3 (Weisung P11-21): Layoutpruefung unter Windows in voller PC-Groesse und mit Skalierung 150 %.
@@ -594,18 +523,6 @@ jobs:
         shell: bash
         run: |
           echo "Rueckgabe eines Layout-Laufs unbekannt, kein Urteil moeglich (100 %: '${{ steps.layout100.outputs.rc }}', 150 %: '${{ steps.layout150.outputs.rc }}')"
-          exit 1
-      - name: Spielansichten Rueckgabe pruefen
-        if: always() && steps.spiel1.outcome == 'success' && steps.spiel1.outputs.rc != '0' && steps.spiel1.outputs.rc != '3'
-        shell: bash
-        run: |
-          echo "Rueckgabe des 1. Laufs der Spielansichten unbekannt, kein Urteil moeglich (Ausgabe rc: '${{ steps.spiel1.outputs.rc }}')"
-          exit 1
-      - name: Testkarte Nachladen Rueckgabe pruefen
-        if: always() && steps.nachladen1.outcome == 'success' && steps.nachladen1.outputs.rc != '0' && steps.nachladen1.outputs.rc != '3'
-        shell: bash
-        run: |
-          echo "Rueckgabe des 1. Laufs der Testkarte unbekannt, kein Urteil moeglich (Ausgabe rc: '${{ steps.nachladen1.outputs.rc }}')"
           exit 1
 
   tests-mac-kurz:

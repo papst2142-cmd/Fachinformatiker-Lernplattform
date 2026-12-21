@@ -106,7 +106,7 @@ public sealed class GodotNachwaermenTests
         Assert.Contains("if (_durchErzwungen is { } erzwungen)", d, StringComparison.Ordinal);
         var s = Lesen("werkzeuge/godot/startmessung.sh");
         Assert.Contains("printf '[rendering]\\n\\ndriver/depth_prepass/enable=false\\n' > \"$p/override.cfg\"", s, StringComparison.Ordinal);
-        Assert.Contains("mali durchsicht_mali\n", s, StringComparison.Ordinal);
+        Assert.Contains("mali durchsicht_mali --durchsicht-abstand\n", s, StringComparison.Ordinal);
         Assert.Contains("mali durchsicht_mali_gegenprobe --ohne-nachwaermen-vorpass", s, StringComparison.Ordinal);
         Assert.Contains("for f in startmessung startmessung2 startmessung3 pruefzeilen durchsicht_mali; do", s, StringComparison.Ordinal);
         Assert.Contains("\"Grenze: Durchsicht erstes Bild\" \"Grenze: Durchsicht Mitte mit\" \"Grenze: Durchsicht Wegwechsel\"; do", s, StringComparison.Ordinal);

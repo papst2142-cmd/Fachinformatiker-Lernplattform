@@ -4,28 +4,14 @@ using Lernplattform.GodotTeil;
 namespace Lernplattform.Spiel.Godot;
 
 /// <summary>
-/// Phase 1 (Weisungen GP-38, GP-39, Auftrag GP3-O): Texte des Optionen-Abschnitts „Spiel: neue Darstellung (Test)“ unter
+/// A 1.67.0 (Liste GU-46 A2): die Wahl „Gewohnte Darstellung / Godot (Test)“ ist weg, es bleibt die Zeile „Neue Darstellung
+/// nutzt: …“ unter „Zeichenweg“. Frueher: Phase 1 (Weisungen GP-38, GP-39, Auftrag GP3-O): Texte des Optionen-Abschnitts „Spiel: neue Darstellung (Test)“ unter
 /// „Zeichenweg“ in Optionen &gt; Grafik, woertlich nach den Entwurfsbildern v2 (Meldung GP-18 Abschnitt 2, Texte GP-16
 /// Abschnitt 2 mit F1-F3 aus GP-35; Nico Bild-OK 08.12.2026 18:04 MEZ). „Zurzeit:“ steht nur beim Zeichenweg; die Zeile
-/// der neuen Darstellung beginnt mit <see cref="ZeilenAnfang"/> (GP-35 F1). Der Merker ist <see cref="GodotStart.Schluessel"/>.
+/// der neuen Darstellung beginnt mit <see cref="ZeilenAnfang"/> (GP-35 F1).
 /// </summary>
 public static class GodotOptionen
 {
-    public const string Titel = "Spiel: neue Darstellung (Test)";
-
-    public const string Einleitung = "Die Stadt kann zum Ausprobieren in der neuen Darstellung (Godot) gezeigt werden. Lernstand und Spielstand bleiben gleich.";
-
-    public const string NameGewohnt = "Gewohnte Darstellung";
-
-    public const string TextGewohnt = "Das Spiel wie bisher.";
-
-    public const string NameGodot = "Godot (Test)";
-
-    public const string TextGodot = "Die Stadt in der neuen Darstellung ansehen und herumlaufen. Noch ohne Läden, Aufgaben und Bus.";
-
-    /// <summary>Linux und Mac (<see cref="GodotStart.Verfuegbar"/> = false): Wahl ausgegraut mit diesem Satz, ohne Zeile.</summary>
-    public const string TextGodotSpaeter = "Kommt für Linux und Mac mit einem späteren Update.";
-
     public const string ZeilenAnfang = "Neue Darstellung nutzt: ";
 
     private const string BilderJeSekunde = "Bilder je Sekunde";

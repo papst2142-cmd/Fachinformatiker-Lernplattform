@@ -79,20 +79,6 @@ public static class Layoutpruefung
         }
         // Phase 11 W2 (Weisung P11-20): (11) jedes bedienbare Element hat einen Namen fuer den Screenreader
         Namenspruefung.Pruefe(wurzel, funde);
-        // Welle A 0.81.0 (Weisung P12-273, Nico 5a): (13) in jeder offenen Spiel-Tafel steht „Zurueck“ fest oben, auch ganz
-        // nach unten gerollt
-        foreach (var tafel in wurzel.Nachfahren().OfType<Spiel.Tafel.SpielTafel>().Where(t => t.IsEffectivelyVisible && t.Bounds.Width > 0))
-        {
-            if (tafel.ZurueckFund() is { } fund)
-            {
-                funde.Add("Spiel-Tafel: " + fund);
-            }
-            // Sammelliste 381 (Weisung P12-298): in jedem Laden das Geld fest oben neben „Zurueck“
-            if (tafel.GeldFund() is { } geld)
-            {
-                funde.Add("Spiel-Tafel: " + geld);
-            }
-        }
         if (Views.Dialog.Offen is { IsEffectivelyVisible: true } fenster && fenster.GetVisualAncestors().Contains(wurzel)
             && fenster.Nachfahren().OfType<ScrollViewer>().FirstOrDefault() is { } rollen && rollen.Offset.Y > Toleranz)
         {

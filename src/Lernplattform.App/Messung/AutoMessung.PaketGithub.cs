@@ -20,10 +20,17 @@ namespace Lernplattform.Messung;
 /// und laesst den Datenordner gleich, das Probe-Paket <c>probe_quests</c> laedt gegen den digest. Danach im Spiel: Zug in die
 /// Paket-Stadt, vor dem Moebelhaus „Auftrag annehmen“ bei Greta Sommer, Ticket loesen; die Zeile <c>ticket_erledigt</c> traegt den
 /// Vorsatz, die Tickets von Stadt 1 bleiben. Jeder Knopf mit einer anderen Bedienung (Maus, Finger, Eingabetaste, Screenreader).
+/// A 1.67.0 (Liste GU-46 A6): der Teil im alten Spiel (Zug, Greta, Ticket) faellt mit ihm weg; die Fahrt in die Paket-Stadt und
+/// zurueck prueft das Godot-Spiel (<c>--zugreise-probe</c>, <c>GodotZugreiseTests</c>). Der Teil in den Optionen bleibt und
+/// laeuft jetzt im Lernteil.
 /// </summary>
 public static partial class AutoMessung
 {
     private const string QuestPaket = "probe_quests";
+
+    /// <summary>Alle Texte der Teile in der Reihenfolge des Aufbaus (Start-Test 350, Fotos).</summary>
+    internal static List<string> TexteVon(IEnumerable<Control> teile) =>
+        [.. teile.SelectMany(t => t.SelbstUndLogischeNachfahren().OfType<TextBlock>()).Select(t => t.Text ?? "").Where(t => t.Length > 0)];
 
     private static async Task<int> PaketGithubAsync(MainView ansicht)
     {
@@ -46,11 +53,6 @@ public static partial class AutoMessung
         using var github = new ProbeGithub(EchtOrdner);
         Environment.SetEnvironmentVariable(PaketQuelle.Umgebung, github.Liste);
         PaketDienst.NeuFuerTests();
-        string? lauf = null;
-        SpielSitzung? sitzung = null;
-        SpielSeite? spielSeite = null;
-        string? alterLauf = null;
-        var alteWahl = false;
         try
         {
             await ansicht.ZeigeAsync(Seiten.Optionen);
@@ -98,77 +100,6 @@ public static partial class AutoMessung
                 && geladen.Angebot?.Sha256 is { Length: 64 },
                 (geladen?.ZustandText ?? "keine Zeile") + ", digest " + (geladen?.Angebot?.Sha256 ?? "FEHLT"));
 
-            // B: Quest in der Paket-Stadt mit einem eigenen Durchgang
-            var seite = await SpielSeiteAsync(ansicht);
-            if (seite?.Spiel is null || seite.Tafel is null || SpielStart.Aktiv is not { } s)
-            {
-                Pruefe("Spielseite", false, "nicht gebaut");
-                return funde;
-            }
-            sitzung = s;
-            spielSeite = seite;
-            var verwaltung = sitzung.Verwaltung;
-            alterLauf = verwaltung.Lauf;
-            alteWahl = sitzung.PlatzGewaehlt;
-            var platz = Enumerable.Range(1, 9).Select(p => (long)p).First(p => verwaltung.Belegung().LaufAuf(p) is null);
-            lauf = verwaltung.NeuerLauf(platz);
-            verwaltung.ZumSchreiben().Profil("Nico", new PyObjekt { { "haut", "hell" }, { "frisur", "kurz" }, { "haarfarbe", "braun" }, { "oberteil", "cyan" }, { "kreis", "cyan" } }, Ereignisse.Normal);
-            sitzung.PlatzGewaehlt = true;
-            sitzung.Abgleichen();
-            seite.TafelZeigen();
-            seite.Tafel.IsVisible = false;
-            await ansicht.BildFertigAsync();
-            var spiel = sitzung.Spiel;
-            spiel.GeheZu(Stadt.Bahnhof);
-            spiel.SofortAnkommen();
-            spiel.FahrplanNeu();
-            await ansicht.BildFertigAsync();
-            var vorZug = sitzung.Spiel;
-            if (seite.OrtKnoepfe.GetValueOrDefault(StadtSpiel.AktionZug + QuestPaket) is { } zug)
-            {
-                await BedienenAsync(ansicht, zug, "Screenreader");
-            }
-            await ZugszeneAbwartenAsync(ansicht, seite, sitzung, vorZug);
-            await ansicht.BildFertigAsync();
-            var dort = sitzung.Spiel;
-            Pruefe("Zug in die Paket-Stadt", dort.Stadt.Kennung == QuestPaket && dort.Jetzt.Ort == Stadt.Bahnhof,
-                "Stadt " + (dort.Stadt.Kennung ?? "Stadt 1") + ", Ort " + dort.Jetzt.Ort + " | Knoepfe: " + string.Join(", ", seite.OrtKnoepfe.Keys));
-            var ticketsVorher = dort.Ablauf.Stand.OffeneTickets().Count;
-            dort.GeheZu("moebelhaus");
-            dort.SofortAnkommen();
-            await ansicht.BildFertigAsync();
-            var aufgabe = QuestPaket + ":neu-q-1";
-            var annehmen = seite.OrtKnoepfe.GetValueOrDefault("auftrag:" + aufgabe);
-            Pruefe("Greta bietet den Auftrag an", KnopfName(annehmen) == "Auftrag annehmen" && dort.Zeile.Contains("Greta hat einen Auftrag", StringComparison.Ordinal),
-                dort.Zeile.Replace('\n', ' ') + " | Knoepfe: " + string.Join(", ", seite.OrtKnoepfe.Keys));
-            if (annehmen is not null)
-            {
-                await BedienenAsync(ansicht, annehmen, "Maus");
-            }
-            await ansicht.BildFertigAsync();
-            var tafel = seite.Tafel;
-            var auftrag = PaketQuests.Auftrag(dort.Stadt, aufgabe);
-            var richtig = auftrag is null ? null : Py.Str(auftrag["antwort"]);
-            Pruefe("Ticket offen", tafel.TicketOffen && tafel.IsVisible && richtig is not null, tafel.TicketOffen ? "Ticket „" + Py.Str(auftrag?["titel"]) + "“" : "KEIN Ticket");
-            var option = tafel.LogischeNachfahren().OfType<Klickflaeche>().FirstOrDefault(k => AutomationProperties.GetName(k) == richtig);
-            if (option is not null)
-            {
-                await TippenAsync(ansicht, option, PointerType.Touch);
-            }
-            var einreichen = tafel.LogischeNachfahren().OfType<Button>().FirstOrDefault(b => KnopfName(b) == "Lösung einreichen");
-            if (einreichen is not null)
-            {
-                await BedienenAsync(ansicht, einreichen, "Eingabetaste");
-            }
-            await ansicht.BildFertigAsync();
-            var stand = sitzung.Spiel.Ablauf.Stand;
-            var letzte = stand.Verlauf[^1];
-            Pruefe("Quest geloest", letzte.Art == Ereignisse.Erledigt && Py.Gleich(SpielDaten.Get(letzte.Daten, "aufgabe"), aufgabe)
-                && Py.Wahr(SpielDaten.Get(letzte.Daten, "richtig")) && stand.Geloest.Contains(aufgabe) && stand.OffeneTickets().Count == ticketsVorher,
-                "letzte Zeile " + letzte.Art + " " + PythonJson.Standard(letzte.Daten) + ", Tickets des Tages " + ticketsVorher + " -> " + stand.OffeneTickets().Count
-                + (option is null ? " (Antwort nicht gefunden)" : "") + (einreichen is null ? " (Knopf Einreichen fehlt)" : ""));
-            Pruefe("Kette geht weiter", !PaketQuests.Offen(sitzung.Spiel.Stadt, stand).Any(a => Py.Gleich(a["id"], aufgabe)),
-                "offen: " + string.Join(", ", PaketQuests.Offen(sitzung.Spiel.Stadt, stand).Select(a => Py.Str(a["id"]))));
         }
         catch (Exception x) when (x is SpielFehler or InvalidOperationException or IOException or KeyNotFoundException)
         {
@@ -176,20 +107,6 @@ public static partial class AutoMessung
         }
         finally
         {
-            if (sitzung is not null)
-            {
-                spielSeite?.Tafel?.AllesSchliessen();
-                if (lauf is not null)
-                {
-                    sitzung.Verwaltung.LaufLoeschen(lauf);
-                    if (alterLauf is not null)
-                    {
-                        sitzung.Verwaltung.LaufWaehlen(alterLauf);
-                    }
-                }
-                sitzung.PlatzGewaehlt = alteWahl;
-                sitzung.Abgleichen();
-            }
             PaketQuelleWeg(null);
             await ansicht.BildFertigAsync();
         }

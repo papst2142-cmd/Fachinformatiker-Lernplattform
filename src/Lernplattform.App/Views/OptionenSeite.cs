@@ -1200,14 +1200,13 @@ public sealed partial class OptionenSeite : UserControl, IAufklappbar
 
     /// <summary>
     /// reset_game: game.reload(), Rueckfrage reset_question, game.reset(); danach Rueckmeldung, Fortschritt
-    /// (notify_progress) und Text neu. Ueber die Verwaltung der Spielseite, damit sie danach denselben Stand zeigt.
+    /// (notify_progress) und Text neu (seit A 1.67.0 immer ueber eine eigene Verwaltung; das Spiel laeuft nur in Godot).
     /// Laeuft ein anderer Vorgang (Abgleich, Uebernahme), wird nichts geschrieben und das gesagt.
     /// </summary>
     private async Task SpielstandZuruecksetzenAsync()
     {
         Core.Spiel.Spielschlange.AlleLeeren();   // Weisung P7-17: Spielschritte zuerst fertig schreiben
-        var sitzung = Lernplattform.Spiel.SpielStart.Aktiv;
-        var verwaltung = sitzung?.Verwaltung ?? await Task.Run(Lernplattform.Spiel.SpielStart.LoeschVerwaltung);
+        var verwaltung = await Task.Run(Lernplattform.Spiel.SpielStart.LoeschVerwaltung);
         if (verwaltung is null)
         {
             await Dialog.Zeigen(LoeschenTexte.SpielstandFrageTitel, LoeschenTexte.NichtsGeloescht, Dialog.Ok);
@@ -1231,7 +1230,6 @@ public sealed partial class OptionenSeite : UserControl, IAufklappbar
         {
             return;
         }
-        sitzung?.Abgleichen();
         AbgleichDienst.NachDemLernen();
         await Dialog.Zeigen(LoeschenTexte.SpielstandErfolgTitel, LoeschenTexte.SpielstandErfolg, Dialog.Ok);
         SpielstandTextNeu();
@@ -1246,8 +1244,7 @@ public sealed partial class OptionenSeite : UserControl, IAufklappbar
             return;
         }
         Core.Spiel.Spielschlange.AlleLeeren();   // Weisung P7-17: Spielschritte zuerst fertig schreiben
-        var sitzung = Lernplattform.Spiel.SpielStart.Aktiv;
-        var verwaltung = sitzung?.Verwaltung ?? await Task.Run(Lernplattform.Spiel.SpielStart.LoeschVerwaltung);
+        var verwaltung = await Task.Run(Lernplattform.Spiel.SpielStart.LoeschVerwaltung);
         if (verwaltung is null)
         {
             await Dialog.Zeigen(LoeschenTexte.BestenlisteFrageTitel, LoeschenTexte.NichtsGeloescht, Dialog.Ok);
@@ -1257,7 +1254,6 @@ public sealed partial class OptionenSeite : UserControl, IAufklappbar
         {
             return;
         }
-        sitzung?.Abgleichen();
         AbgleichDienst.NachDemLernen();
         await Dialog.Zeigen(LoeschenTexte.BestenlisteErfolgTitel,
             LoeschenTexte.MitUhrHinweis(LoeschenTexte.BestenlisteErfolg, Zustand.Schreiber.LetzteUhrkorrektur), Dialog.Ok);

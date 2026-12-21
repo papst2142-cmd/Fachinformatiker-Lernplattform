@@ -6,23 +6,18 @@ using Lernplattform.Spiel.Godot;
 namespace Lernplattform.Views;
 
 /// <summary>
-/// Phase 1 Schritt 4 (Plan GP-14, Bauplan GP-16 Punkt 5): der Spiel-Knopf zweigt bei "Godot (Test)" ab. Ist in den Optionen
-/// "Godot (Test)" gewaehlt und der Godot-Teil auf diesem System vorhanden (<see cref="GodotStart.Verfuegbar"/>), startet
-/// jeder Weg ins Spiel (Leiste, Dashboard, Handy-Uebersicht) eine Runde des Godot-Teils statt der bisherigen Spielseite;
-/// die App bleibt auf der Seite, von der aus das Spiel gestartet wurde. Ohne Wahl (Vorgabe "bisher") aendert sich nichts.
-/// "Knöpfe anordnen" (Optionen) oeffnet seit Luecke L4 Teil 2 (Umstieg Godot) bei "Godot (Test)" den Bearbeiten-Modus im Godot-Teil.
+/// Spiel-Knopf und Godot-Teil. Seit A 1.67.0 (Liste GU-46 A1-A3, Weisung GU-45b) gibt es das Spiel nur noch in Godot: jeder
+/// Weg ins Spiel (Leiste, Dashboard, Handy-Uebersicht) und „Knöpfe anordnen“ (Optionen, Bearbeiten-Modus im Godot-Teil) startet
+/// eine Runde des Godot-Teils; die App bleibt auf der Seite, von der aus das Spiel gestartet wurde. Laeuft er nicht an oder fehlt
+/// er im Paket, sagt es ein Hinweis (<see cref="Core.Texte.SpielProbeTexte.Braucht3D"/>). Frueher (Phase 1, Plan GP-14) zweigte der
+/// Knopf nur bei der Wahl „Godot (Test)“ ab, sonst oeffnete er die alte Spielseite.
 /// </summary>
 public partial class MainView
 {
     private int _godotLaeuft;
 
-    /// <summary>Gesetzt, solange ein Weg ausdruecklich die bisherige Spielseite braucht ("Knöpfe anordnen").</summary>
-    private bool _spielOhneGodot;
-
-    /// <summary>true = dieser Wechsel zur Spielseite geht an den Godot-Teil.</summary>
-    private bool GodotStatt(string id) =>
-        id == Seiten.Spiel && AktuelleSeite != Seiten.Spiel && !_spielOhneGodot
-        && GodotStart.StattSpielseite(Programm.Zustand.Werte);
+    /// <summary>true = dieser Wechsel geht an den Godot-Teil (seit A 1.67.0 jeder Weg ins Spiel, Liste GU-46 A1-A3).</summary>
+    private static bool GodotStatt(string id) => id == Seiten.Spiel;
 
     /// <summary>
     /// Eine Runde des Godot-Teils (Uebergabe mit Stufe, Datum, Geraet, Version und den Ringfarben der Farbwelt). Ein zweiter
@@ -39,6 +34,11 @@ public partial class MainView
         var fehler = false;
         try
         {
+            // A 1.67.0: ohne Godot-Teil im Paket (Entwicklerbau) gibt es kein Spiel; Hinweis wie ohne 3D-Grafik
+            if (!GodotStart.Verfuegbar)
+            {
+                throw new InvalidOperationException("Godot-Teil fehlt in diesem Paket");
+            }
             var version = typeof(MainView).Assembly.GetName().Version?.ToString(3) ?? "";
             var fahrplanZeile = "";
             Rueckgabe? rueckgabe;
@@ -49,7 +49,6 @@ public partial class MainView
                 uebergabe = MitFenster(uebergabe).MitSpielPaketen().MitFahrplan(fahrplanZeile) with { Anordnen = anordnen };
                 SpeicherFreigeben();
                 (rueckgabe, gestartet) = await GodotStart.RundeImHintergrund(Core.Daten.Ablage.Datenordner(), uebergabe);
-                NachDerRunde(Lernplattform.Spiel.SpielStart.Aktiv);
                 // A 1.67.0 (GU-45b Punkt 1 = a): Knopf des Fahrplans (Paket laden oder suchen) fuehrt die App aus, dann geht das Spiel
                 // gleich weiter (nur auf Knopfdruck des Spielers, nie von allein)
                 if (!gestartet || rueckgabe?.FahrplanKnopf is not { } knopf)
@@ -124,17 +123,11 @@ public partial class MainView
     }
 
     /// <summary>
-    /// GP-50 Fund 5: solange der Godot-Teil laeuft, haelt die App nichts Grosses fest. Eine schon gebaute bisherige Spielseite
-    /// (Stadt, Netze, Texturen; die Grafik gibt sie schon beim Verlassen frei) wird verworfen und baut sich bei Bedarf neu;
-    /// danach raeumt die Speicherbereinigung einmal ganz auf und verdichtet den Bereich grosser Felder, damit das System
+    /// GP-50 Fund 5: solange der Godot-Teil laeuft, haelt die App nichts Grosses fest: die Speicherbereinigung raeumt die Speicherbereinigung einmal ganz auf und verdichtet den Bereich grosser Felder, damit das System
     /// den Speicher zurueckbekommt. Die gezeigte Seite bleibt.
     /// </summary>
     private void SpeicherFreigeben()
     {
-        if (AktuelleSeite != Seiten.Spiel)
-        {
-            _seiten.Remove(Seiten.Spiel);
-        }
         GodotStart.SpeicherFreigeben();
     }
 
@@ -159,41 +152,5 @@ public partial class MainView
             Vollbild = vollbild,
             Fenster = new FensterLage(rechteck.X - ursprung.X, rechteck.Y - ursprung.Y, rechteck.Width, rechteck.Height),
         };
-    }
-
-    /// <summary>Fuehrt <paramref name="weg"/> mit der bisherigen Spielseite aus, auch wenn "Godot (Test)" gewaehlt ist.</summary>
-    private async Task OhneGodotAsync(Func<Task> weg)
-    {
-        _spielOhneGodot = true;
-        try
-        {
-            await weg();
-        }
-        finally
-        {
-            _spielOhneGodot = false;
-        }
-    }
-
-    /// <summary>
-    /// Phase 2 Welle 1 (GP-44 A3): nach einer Runde den Spielstand der App neu aus lernplattform.db lesen (der Godot-Teil hat
-    /// darin weitergespielt); ohne geladene Sitzung nichts. Ein Fehler steht im Fehlerprotokoll, die App laeuft weiter.
-    /// </summary>
-    private static void NachDerRunde(Lernplattform.Spiel.SpielSitzung? sitzung)
-    {
-        if (sitzung is null)
-        {
-            return;
-        }
-        try
-        {
-            sitzung.Verwaltung.Neuladen();
-            sitzung.Abgleichen();
-        }
-        catch (Exception e) when (e is Core.Spiel.SpielBelegtAusnahme or Core.Spiel.SpielFehler or IOException or UnauthorizedAccessException or InvalidDataException
-            or Microsoft.Data.Sqlite.SqliteException)
-        {
-            Core.Diagnose.Fehlerprotokoll.Schreiben("Spiel nach dem Godot-Teil neu lesen: " + e.GetType().Name + " " + e.Message);
-        }
     }
 }

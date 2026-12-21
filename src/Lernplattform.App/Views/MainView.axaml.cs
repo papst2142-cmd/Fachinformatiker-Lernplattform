@@ -53,8 +53,7 @@ public partial class MainView : UserControl
     private readonly Panel _kopfUnten = new StackPanel();
     private DockPanel? _kopf;
     private readonly Border _kopfleiste;
-    // Phase 7 W4: Seite vor dem Spiel (Ziel von "Spiel verlassen") und ob gerade Vollbild gilt
-    private string _vorSpiel = Seiten.Dashboard;
+    // Phase 7 W4: ob gerade Vollbild gilt
     private bool _vollbild;
     private StackPanel? _kopfTitel;
     private bool? _breit;
@@ -390,30 +389,8 @@ public partial class MainView : UserControl
     /// </summary>
     public async Task KnoepfeAnordnenAsync()
     {
-        // Luecke L4 Teil 2 (Umstieg Godot): bei „Godot (Test)“ im Godot-Teil; die App bleibt auf den Optionen
-        if (Lernplattform.Spiel.Godot.GodotStart.StattSpielseite(Programm.Zustand.Werte))
-        {
-            await GodotSpielAsync(anordnen: true);
-            return;
-        }
-        await OhneGodotAsync(() => ZeigeAsync(Seiten.Spiel));
-        if (!_seiten.TryGetValue(Seiten.Spiel, out var seite) || seite is not Lernplattform.Spiel.SpielSeite spiel)
-        {
-            return;
-        }
-        try
-        {
-            await spiel.Geladen;
-        }
-        catch (Exception)
-        {
-            // Laden fehlgeschlagen: die Spielseite zeigt den Fehler wie beim gewoehnlichen Betreten
-            return;
-        }
-        if (AktuelleSeite == Seiten.Spiel)
-        {
-            spiel.AnordnenStarten(() => _ = ZeigeAsync(Seiten.Optionen));
-        }
+        // Luecke L4 Teil 2 (Umstieg Godot), seit A 1.67.0 immer (Liste GU-46 A3): im Godot-Teil; die App bleibt auf den Optionen
+        await GodotSpielAsync(anordnen: true);
     }
 
     public async Task RundgangAsync()
@@ -829,9 +806,6 @@ public partial class MainView : UserControl
                 Seiten.Testprojekt => new SzenarioSeite(Core.Lernen.Quellen.Projekt, vorlage => _ = AlsVorlageAsync(vorlage)),
                 // Phase 4, W3: Abschlussprojekt
                 Seiten.Abschluss => new AbschlussprojektSeite(),
-                // Phase 7, W4: begehbare 3D-Stadt im Vollbild (W1 war die Stichprobe), "Spiel verlassen" fuehrt zurueck
-                Seiten.Spiel => new Lernplattform.Spiel.SpielSeite(Lernplattform.Spiel.SpielStart.Laden, () => _ = ZeigeAsync(_vorSpiel),
-                    new Lernplattform.Spiel.Tafel.SpielWege((fach, thema) => _ = SpielKartenAsync(fach, thema), t => _ = TrefferOeffnenAsync(t, "", ausSpiel: true))),
                 // Welle A 1.15.0 (Weisungen P12-406/P12-407, Variante B): Seiten der Pruefungsteile und Sammelseite „Mehr“
                 Core.Texte.Pruefungsteile.Teil1 or Core.Texte.Pruefungsteile.Teil2 or Core.Texte.Pruefungsteile.B1 or Core.Texte.Pruefungsteile.B2
                     or Core.Texte.Pruefungsteile.Wiso => new PruefungsteilSeite(id, PruefungsteilWege()),
@@ -1025,10 +999,6 @@ public partial class MainView : UserControl
     /// <summary>Unsichtbare Seiten im Stapel (Gegenprobe L-46 im Start-Test).</summary>
     internal IReadOnlyList<Control> UnsichtbareSeiten => [.. _stapel.Children.Where(c => !c.IsVisible)];
 
-    /// <summary>Seiten, die beim Verstecken ausgehaengt werden statt unsichtbar zu bleiben (das Spiel gibt sonst seine
-    /// Grafik und seinen Takt nicht frei).</summary>
-    private static bool Aushaengen(Control seite) => seite is Lernplattform.Spiel.SpielSeite;
-
     /// <summary>
     /// Sammelliste 543/545: <paramref name="neu"/> zeigen. Verworfene Seiten (nicht mehr in <c>_seiten</c>) verlassen den Stapel,
     /// die bisher sichtbare Seite wird unsichtbar (ohne Aus- und Einhaengen; Fokus darin wird geloest), die neue Seite kommt beim
@@ -1043,7 +1013,7 @@ public partial class MainView : UserControl
             {
                 continue;
             }
-            if (!gebaute.Contains(c) || Aushaengen(c))
+            if (!gebaute.Contains(c))
             {
                 FokusLoesen(c);
                 _stapel.Children.Remove(c);
@@ -1096,10 +1066,6 @@ public partial class MainView : UserControl
         if (AktuelleSeite != id && _seiten.TryGetValue(AktuelleSeite, out var vorher) && vorher is AbschlussprojektSeite verlassen)
         {
             verlassen.Speichern();
-        }
-        if (id == Seiten.Spiel && AktuelleSeite != Seiten.Spiel)
-        {
-            _vorSpiel = AktuelleSeite;
         }
         AktuelleSeite = id;
         var gebaut = _seiten.ContainsKey(id);
@@ -1278,10 +1244,6 @@ public partial class MainView : UserControl
             case AbschlussprojektSeite abschluss:
                 abschluss.Gezeigt();
                 break;
-            case Lernplattform.Spiel.SpielSeite spiel:
-                // Weisung P8-5 (L1): wie Python, nicht waehrend eines offenen Tickets
-                spiel.NachAbgleich();
-                break;
         }
     }
 
@@ -1433,7 +1395,7 @@ public partial class MainView : UserControl
 
     public async Task ZeigeAsync(string id)
     {
-        // Phase 1 (GP-14 Schritt 4): mit "Godot (Test)" startet der Spiel-Knopf den Godot-Teil (MainView.Godot.cs)
+        // Phase 1 (GP-14 Schritt 4), seit A 1.67.0 immer: der Spiel-Knopf startet den Godot-Teil (MainView.Godot.cs)
         if (GodotStatt(id))
         {
             await GodotSpielAsync();

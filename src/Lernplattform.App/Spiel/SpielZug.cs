@@ -14,9 +14,6 @@ namespace Lernplattform.Spiel;
 /// </summary>
 public static class SpielZug
 {
-    /// <summary>Die Staedte im Fahrplan (Stadt 1 zuerst).</summary>
-    public static IReadOnlyList<FahrplanStadt> Fahrplan(SpielSitzung sitzung) => Fahrplan(sitzung.PaketStadtGut);
-
     /// <summary>
     /// Die Staedte im Fahrplan; <paramref name="gut"/> sagt, ob die Stadt eines geladenen Pakets laedt. A 1.67.0 (Weisung GU-45b
     /// Punkt 1 = a): das Godot-Spiel bekommt diese Liste mit der Uebergabe (<c>GodotZug.MitFahrplan</c>, dort mit „gut“ = ja; das
@@ -57,49 +54,6 @@ public static class SpielZug
 
     /// <summary>Laedt gerade ein Paket vom Bahnhof aus (dann keine Lade-Knoepfe).</summary>
     public static bool Laedt { get; private set; }
-
-    /// <summary>Knopf am Bahnhof oder im Hinweis „Paket laden?“; true = war einer davon.</summary>
-    public static bool Aktion(SpielSitzung sitzung, string aktion)
-    {
-        if (aktion.StartsWith(StadtSpiel.AktionZug, StringComparison.Ordinal))
-        {
-            sitzung.ZugFahren(aktion[StadtSpiel.AktionZug.Length..]);
-            return true;
-        }
-        if (aktion.StartsWith(StadtSpiel.AktionPaketLaden, StringComparison.Ordinal))
-        {
-            _ = LadenAsync(sitzung, aktion[StadtSpiel.AktionPaketLaden.Length..]);
-            return true;
-        }
-        if (aktion == StadtSpiel.AktionPaketSuchen)
-        {
-            _ = SuchenAsync(sitzung);
-            return true;
-        }
-        return false;
-    }
-
-    private static async Task SuchenAsync(SpielSitzung sitzung)
-    {
-        Laedt = true;
-        sitzung.Spiel.FahrplanNeu();
-        try
-        {
-            await Task.Run(() => PaketDienst.Verwaltung.SuchenAsync());
-        }
-        finally
-        {
-            Laedt = false;
-        }
-        sitzung.Spiel.FahrplanNeu(PaketDienst.Verwaltung.SuchFehler);
-    }
-
-    /// <summary>
-    /// Laedt das Paket <paramref name="kennung"/> wie die Karte in den Optionen (am Handy ohne WLAN erst die Rueckfrage mit der
-    /// Groesse). Danach zeigt die Sitzung die Stadt, in der die Figur ist (fehlte das Paket, geht es dort weiter).
-    /// </summary>
-    public static Task<string?> LadenAsync(SpielSitzung sitzung, string kennung) =>
-        LadenAsync(kennung, zeile => Zeigen(sitzung, zeile), () => sitzung.Abgleichen());
 
     /// <summary>
     /// A 1.67.0 (GU-45b Punkt 1): ein Knopf des Fahrplans im Godot-Spiel („Paket fehlt (…) – Laden“, „Weitere Städte suchen“),
@@ -165,15 +119,5 @@ public static class SpielZug
         nachher();
         zeigen(ergebnis ?? ZugTexte.Format(ZugTexte.Geladen, zeile.Name));
         return ergebnis;
-    }
-
-    private static void Zeigen(SpielSitzung sitzung, string zeile)
-    {
-        if (sitzung.Fehlt is { } f)
-        {
-            sitzung.Spiel.PaketFehlt(f.Kennung, f.Name, zeile);
-            return;
-        }
-        sitzung.Spiel.FahrplanNeu(zeile);
     }
 }

@@ -91,13 +91,13 @@ public sealed class GodotProzessEndenMerkenTests
         system.Ende(absturz, "    Spur: SIGSEGV", "    Spur: /vendor/lib64/egl/libGLES_mali.so");
         var (vorher, nachher, lesbar) = MitQuelle(system, ordner =>
         {
-            var v = Lernplattform.Spiel.Godot.GodotStart.BerichtZeilen(ordner, true);
+            var v = Lernplattform.Spiel.Godot.GodotStart.BerichtZeilen(ordner);
             for (var i = 1; i <= 13; i++)
             {
                 system.Ende(Kopf(i, 10));
             }
             var lesbar = system.Lesen().Contains(absturz);
-            return (v, Lernplattform.Spiel.Godot.GodotStart.BerichtZeilen(ordner, true), lesbar);
+            return (v, Lernplattform.Spiel.Godot.GodotStart.BerichtZeilen(ordner), lesbar);
         });
         Assert.Contains("  " + absturz, vorher);
         Assert.False(lesbar);   // Gegenprobe: das System selbst kennt den Absturz nicht mehr
@@ -124,7 +124,7 @@ public sealed class GodotProzessEndenMerkenTests
                 Lernplattform.Spiel.Godot.GodotStart.ProzessEndenMerken(ordner);   // jeder weitere Start liest erneut
             }
             Assert.True(File.Exists(Path.Combine(ordner, "godot", Lernplattform.Spiel.Godot.GodotStart.ProzessEndenDatei)));
-            return Lernplattform.Spiel.Godot.GodotStart.BerichtZeilen(ordner, true);
+            return Lernplattform.Spiel.Godot.GodotStart.BerichtZeilen(ordner);
         });
         var enden = bericht.SkipWhile(z => !z.StartsWith("Prozess-Enden", StringComparison.Ordinal)).Skip(1).ToList();
         Assert.Equal(21, enden.Count);
@@ -184,7 +184,7 @@ public sealed class GodotProzessEndenMerkenTests
         try
         {
             Assert.Empty(Lernplattform.Spiel.Godot.GodotStart.ProzessEndenMerken(ordner));
-            Assert.DoesNotContain(Lernplattform.Spiel.Godot.GodotStart.BerichtZeilen(ordner, true), z => z.StartsWith("Prozess-Enden", StringComparison.Ordinal));
+            Assert.DoesNotContain(Lernplattform.Spiel.Godot.GodotStart.BerichtZeilen(ordner), z => z.StartsWith("Prozess-Enden", StringComparison.Ordinal));
             Assert.False(File.Exists(Path.Combine(ordner, "godot", Lernplattform.Spiel.Godot.GodotStart.ProzessEndenDatei)));
         }
         finally

@@ -33,7 +33,8 @@ INFO_SPANNE = 1.10      # T4c: hoechstens 10 % ueber der Grenze
 STEMPEL = re.compile(r"^\ufeff?(\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d)(\.\d+)?Z ?")
 ZEITPLAN = re.compile(r"^ZEITPLAN (\d+(?:\.\d+)?) s: (.+)$")
 EINMALIG = re.compile(r"^FEHLER: (.+?): (\d+(?:\.\d+)?) ms ueber Grenze (\d+) ms;.*\(einmaliger Messpunkt, nicht wiederholt\)")
-START_TEST = ("Start ohne Bedienung (1. Lauf", "Spielansichten ohne Bedienung (1. Lauf", "Testkarte Nachladen ohne Bedienung (1. Lauf")
+# A 1.67.0 (Liste GU-46 A7): die Schritte "Spielansichten" und "Testkarte Nachladen" des alten Spiels sind weg
+START_TEST = ("Start ohne Bedienung (1. Lauf",)
 
 
 def dauer(schritt):
@@ -267,8 +268,10 @@ def selbsttest():
     # feste Grenzen fuer die Faelle: Stand basis (A 0.99.0), unabhaengig von spaeteren Erhoehungen in zeitlimits.json
     daten = zeitlimits.laden()
     daten = {"schritte": [dict(e, limit=dict(e["basis"])) for e in daten["schritte"]]}
-    sp1 = "Spielansichten ohne Bedienung (1. Lauf, frischer Datenordner)"
-    tk1 = "Testkarte Nachladen ohne Bedienung (1. Lauf, frischer Datenordner)"
+    # A 1.67.0: bis dahin "Spielansichten" (Grenze 10 min) und "Testkarte Nachladen" (15 min) des alten Spiels; jetzt Schritte
+    # mit denselben Grenzen (Werkzeug 10 min, Start-Test Lernteil 15 min), die Faelle und Zahlen bleiben gleich
+    sp1 = "Werkzeug ohne Bedienung (1. Lauf, frischer Datenordner)"
+    tk1 = "Start ohne Bedienung (1. Lauf)"
     ub = {"id": 1, "name": "tests (ubuntu-latest)", "conclusion": "success", "steps": [
         _schritt(sp1, "00", "08"),             # 480 s von 540 s: 11 % -> Warnung
         _schritt(tk1, "10", "20"),             # 600 s von 840 s: 28 %

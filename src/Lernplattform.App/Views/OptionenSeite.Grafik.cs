@@ -20,17 +20,7 @@ namespace Lernplattform.Views;
 public sealed partial class OptionenSeite
 {
     private readonly List<RadioButton> _grafikStufen = [];
-    private readonly List<RadioButton> _zeichenwege = [];
-    private LernText? _zeichenwegZurzeit;
-
-    /// <summary>Welle Grafik G4b: Zeile „Zurzeit: …“ des Zeichenwegs (Start-Test, Bilder).</summary>
-    internal LernText? ZeichenwegZurzeit => _zeichenwegZurzeit;
-
-    private readonly List<RadioButton> _spielwege = [];
     private LernText? _godotZeile;
-
-    /// <summary>Phase 1 (GP-38): Wahlknoepfe „Gewohnte Darstellung“ und „Godot (Test)“ (Start-Test, Layoutpruefung, Bilder).</summary>
-    internal IReadOnlyList<RadioButton> SpielwegKnoepfe => _spielwege;
 
     /// <summary>Phase 1 (GP-38): Zeile „Neue Darstellung nutzt: …“ (nur, wo der Godot-Teil verfuegbar ist).</summary>
     internal LernText? GodotZeile => _godotZeile;
@@ -140,46 +130,17 @@ public sealed partial class OptionenSeite
         _grafikAnpassen = anpassen;
         panel.Children.Add(anpassen);
 
-        // Welle Grafik G4b (A 1.52.0, Weisung P12-636 2a, Texte P12-637): Zeichenweg Automatisch (Vulkan, wenn sicher) oder OpenGL
-        var zwTitel = Abschnitt(Zeichenweg.Titel);
-        zwTitel.Margin = new Thickness(0, 8, 0, 0);
-        panel.Children.Add(zwTitel);
-        panel.Children.Add(new LernText(Zeichenweg.Einleitung, "Klein", FontWeight.Normal, "Pinsel.muted"));
-        RadioButton ZeichenwegWahl(string name, string erklaerung, ZeichenwegOption option)
+        // A 1.67.0 (Weisung GU-45b Punkt 4 = a, Liste GU-46 A2/A4): das Spiel gibt es nur noch in Godot; die Wahlen „Zeichenweg“
+        // (galt nur dem alten Spiel) und „Gewohnte Darstellung / Godot (Test)“ fallen weg. Es bleibt die Zeile, welchen Weg das
+        // Spiel nutzt (misst Godot selbst), nur wo der Godot-Teil vorhanden ist.
+        if (Spiel.Godot.GodotStart.Verfuegbar)
         {
-            var w = new RadioButton
-            {
-                Content = new StackPanel
-                {
-                    Spacing = 2,
-                    Children = { Schrift.Text(name, "Normal", FontWeight.SemiBold), new LernText(erklaerung, "Klein", FontWeight.Normal, "Pinsel.muted") },
-                },
-                GroupName = "zeichenweg",
-                IsChecked = Zeichenweg.OptionLesen(Zustand.Werte) == option,
-                Tag = option,
-                Margin = new Thickness(0, 0, 0, 4),
-                HorizontalAlignment = HorizontalAlignment.Stretch,
-            };
-            w.Farbe(RadioButton.ForegroundProperty, "Pinsel.text");
-            Avalonia.Automation.AutomationProperties.SetName(w, name + ". " + erklaerung);
-            w.IsCheckedChanged += (_, _) =>
-            {
-                if (_setzen || w.IsChecked != true)
-                {
-                    return;
-                }
-                Ergebnis(Zustand.Aendere(werte => Zeichenweg.OptionWert(werte, option)));
-                GrafikNeu();
-            };
-            _zeichenwege.Add(w);
-            panel.Children.Add(w);
-            return w;
+            var zwTitel = Abschnitt(Zeichenweg.Titel);
+            zwTitel.Margin = new Thickness(0, 8, 0, 0);
+            panel.Children.Add(zwTitel);
+            _godotZeile = new LernText(Spiel.Godot.GodotOptionen.Zeile(Core.Daten.Ablage.Datenordner()), "Normal", FontWeight.Normal, "Pinsel.text_dim");
+            panel.Children.Add(_godotZeile);
         }
-        ZeichenwegWahl(Zeichenweg.NameAutomatisch, Zeichenweg.TextAutomatisch, ZeichenwegOption.Automatisch);
-        ZeichenwegWahl(Zeichenweg.NameOpenGl, Zeichenweg.TextOpenGl, ZeichenwegOption.OpenGl);
-        _zeichenwegZurzeit = new LernText(Spiel.Vulkan.ZeichenwegJetzt.Zurzeit(), "Normal", FontWeight.Normal, "Pinsel.text_dim");
-        panel.Children.Add(_zeichenwegZurzeit);
-        SpielwegAbschnitt(panel);
 
         var belastungTitel = Abschnitt(GrafikTexte.BelastungTitel);
         belastungTitel.Margin = new Thickness(0, 8, 0, 0);
@@ -231,72 +192,6 @@ public sealed partial class OptionenSeite
         }, takt.Stop);
         GrafikNeu();
         return panel;
-    }
-
-    /// <summary>
-    /// Phase 1 (Weisungen GP-38/GP-39, Nico Bild-OK 08.12.2026 18:04 MEZ, woertlich nach den Entwurfsbildern v2): Abschnitt
-    /// „Spiel: neue Darstellung (Test)“ direkt unter „Zeichenweg“ (GP-35 Frage 1 = a). Wahl „Gewohnte Darstellung“ (Vorgabe,
-    /// Merker fehlt) oder „Godot (Test)“ (Merker <see cref="Spiel.Godot.GodotStart.Schluessel"/> nur ueber
-    /// <c>Einstellungen.Aendern</c>) und die Zeile „Neue Darstellung nutzt: …“. Auf Linux und Mac
-    /// (<see cref="Spiel.Godot.GodotStart.Verfuegbar"/> = false) ist „Godot (Test)“ sichtbar ausgegraut und nicht waehlbar, mit
-    /// Satz, ohne Knopf und Zeile (GP-35 F2). Der Abzweig am Spiel-Knopf gehoert nicht hierher (Thread GP3).
-    /// </summary>
-    private void SpielwegAbschnitt(StackPanel panel)
-    {
-        var verfuegbar = Spiel.Godot.GodotStart.Verfuegbar;
-        var titel = Abschnitt(Spiel.Godot.GodotOptionen.Titel);
-        titel.Margin = new Thickness(0, 8, 0, 0);
-        panel.Children.Add(titel);
-        panel.Children.Add(new LernText(Spiel.Godot.GodotOptionen.Einleitung, "Klein", FontWeight.Normal, "Pinsel.muted"));
-        var godotJetzt = verfuegbar && Spiel.Godot.GodotStart.Gewaehlt(Zustand.Werte);
-        foreach (var (name, erklaerung, godot) in new[]
-        {
-            (Spiel.Godot.GodotOptionen.NameGewohnt, Spiel.Godot.GodotOptionen.TextGewohnt, false),
-            (Spiel.Godot.GodotOptionen.NameGodot, verfuegbar ? Spiel.Godot.GodotOptionen.TextGodot : Spiel.Godot.GodotOptionen.TextGodotSpaeter, true),
-        })
-        {
-            var waehlbar = !godot || verfuegbar;
-            var w = new RadioButton
-            {
-                Content = new StackPanel
-                {
-                    Spacing = 2,
-                    Children = { Schrift.Text(name, "Normal", FontWeight.SemiBold), new LernText(erklaerung, "Klein", FontWeight.Normal, "Pinsel.muted") },
-                },
-                GroupName = "spielweg",
-                IsChecked = godot == godotJetzt,
-                IsEnabled = waehlbar,
-                Tag = godot,
-                Margin = new Thickness(0, 0, 0, 4),
-                HorizontalAlignment = HorizontalAlignment.Stretch,
-            };
-            w.Farbe(RadioButton.ForegroundProperty, "Pinsel.text");
-            if (!waehlbar)
-            {
-                // GP-35 F2: sichtbar ausgegraut (Schrift und Kreis blass), der Satz bleibt lesbar
-                w.Opacity = AusgegrautDeckkraft;
-            }
-            Avalonia.Automation.AutomationProperties.SetName(w, name + ". " + erklaerung);
-            w.IsCheckedChanged += (_, _) =>
-            {
-                if (_setzen || w.IsChecked != true)
-                {
-                    return;
-                }
-                Ergebnis(Zustand.Aendere(werte => Spiel.Godot.GodotStart.Waehlen(werte, godot)));
-                GrafikNeu();
-            };
-            _spielwege.Add(w);
-            panel.Children.Add(w);
-        }
-        if (!verfuegbar)
-        {
-            return;
-        }
-        // GP-50 Fund 2 (Nico 09.12.2026 05:42: "dieser Messknopf [kann] komplett verschwinden"): kein Knopf und kein
-        // Hilfetext mehr; gemessen wird von selbst (GrafikwegPlan.Planen: erster Start, App-Update, Treiber, Systemversion)
-        _godotZeile = new LernText(Spiel.Godot.GodotOptionen.Zeile(Core.Daten.Ablage.Datenordner()), "Normal", FontWeight.Normal, "Pinsel.text_dim");
-        panel.Children.Add(_godotZeile);
     }
 
     private DateTime _godotStand = DateTime.MinValue;
@@ -379,20 +274,6 @@ public sealed partial class OptionenSeite
         if (_grafikAnpassen is not null)
         {
             _grafikAnpassen.IsChecked = Lastanpassung.Lesen(Zustand.Werte);
-        }
-        var zeichenweg = Zeichenweg.OptionLesen(Zustand.Werte);
-        foreach (var w in _zeichenwege)
-        {
-            w.IsChecked = (ZeichenwegOption?)w.Tag == zeichenweg;
-        }
-        if (_zeichenwegZurzeit is not null)
-        {
-            _zeichenwegZurzeit.Text = Spiel.Vulkan.ZeichenwegJetzt.Zurzeit();
-        }
-        var godot = Spiel.Godot.GodotStart.Verfuegbar && Spiel.Godot.GodotStart.Gewaehlt(Zustand.Werte);
-        foreach (var w in _spielwege)
-        {
-            w.IsChecked = (bool?)w.Tag == godot;
         }
         if (_godotZeile is not null)
         {
