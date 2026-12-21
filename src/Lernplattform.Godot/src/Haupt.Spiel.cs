@@ -112,11 +112,13 @@ public partial class Haupt
     }
 
     /// <summary>Den Spielstand neu oeffnen (nach Figur-Anlage, Platzwahl, Fachrichtungswechsel): schreibt alles, oeffnet neu.</summary>
-    private void SpielKernNeuOeffnen()
+    /// <param name="stadt1">A 1.67.0 (GU-45b Punkt 1): nach der Zugfahrt die schon im Hintergrund frisch gelesenen Daten von Stadt 1
+    /// (zu ihnen gehoert die vorbereitete Zielstadt), sonst null.</param>
+    private void SpielKernNeuOeffnen(SpielGrundlage.Daten? stadt1 = null)
     {
         // GU-16: hatte der alte Kern kein Spiel (ohne Figur, Platzwahl), hat niemand die Inhalte benutzt: der neue nimmt dieselben
         // (vorher las er alle Dateien ein zweites Mal); mit Spiel wie bisher neu gelesen
-        _datenUnbenutzt = _kern is { Spiel: null } ? _spielDaten : null;
+        _datenUnbenutzt = stadt1 ?? (_kern is { Spiel: null } ? _stadt1Daten : null);
         SpielKernBeenden();
         _kern = null;
         _kernGemeldet = false;
@@ -183,8 +185,10 @@ public partial class Haupt
             }
             var daten = !ohneVorbereitung && vorhanden is not null ? vorhanden : SpielGrundlage.Laden(Quelle.Lesen);
             var ladenMs = uhr.Elapsed.TotalMilliseconds;
+            // A 1.67.0 (GU-45b Punkt 1 = a): ist die Figur in einer Paket-Stadt, spielt der Kern dort (Daten aus dem Paket)
             var a = SpielAnbindung.Oeffnen(datenordner, geraet, daten, Festzeit.Heute, Jahreszeiten.Heute, fehlerLog,
-                pakete: _uebergabe?.SpielPakete, vorbereitet: ohneVorbereitung ? null : vorbereitet);
+                pakete: _uebergabe?.SpielPakete, vorbereitet: ohneVorbereitung ? null : vorbereitet,
+                stadtVon: k => k is null ? daten : PaketDaten(k, daten, fehlerLog));
             // GU-16: noch keine Figur: die Szene der neuen Figur gleich hier bauen (dieser Strang gehoert zum Start, das Startbild
             // wartet auf ihn), damit "Los geht's" sie nicht ein zweites Mal rechnen muss
             if (!ohneVorbereitung && a.NurAnsehen == SpielAnbindung.GrundOhneFigur)
@@ -208,6 +212,14 @@ public partial class Haupt
             }
             GD.Print($"SPIELKERN offen in {uhr.ElapsedMilliseconds} ms (Inhalte laden {ladenMs:0} ms), nur ansehen: {a.NurAnsehen ?? "nein"}");
             _kernOeffnenMs = uhr.Elapsed.TotalMilliseconds;
+            if (a.Fehlt is { } fehlt)
+            {
+                GD.Print($"ZUGREISE Figur in {fehlt.Kennung}, Paket fehlt hier: Stadt 1 mit Hinweis");
+            }
+            else if (a.StadtDerFigur is { } in_)
+            {
+                GD.Print($"ZUGREISE Spielkern in der Paket-Stadt {in_}");
+            }
             return (a, daten);
         });
     }
@@ -231,7 +243,9 @@ public partial class Haupt
                 _kern = t.Result.Kern;
                 // A 1.58.4: die Tafel nimmt dieselben Spiel-Inhalte (vorher lud SpielKernGeoeffnet sie ein zweites Mal auf dem
                 // Haupt-Strang, genau beim Wechsel ins Menue)
-                _spielDaten ??= t.Result.Daten;
+                // A 1.67.0 (GU-45b Punkt 1): die Daten der Stadt, in der gespielt wird (nach der Zugfahrt eine andere)
+                _stadt1Daten = t.Result.Daten;
+                _spielDaten = t.Result.Kern.Spiel is not null ? t.Result.Kern.Daten : _spielDaten ?? t.Result.Daten;
             }
             else
             {

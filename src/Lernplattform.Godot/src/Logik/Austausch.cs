@@ -2,6 +2,7 @@ using System.Globalization;
 using System.Text;
 using System.Text.Json;
 using System.Text.Json.Nodes;
+using Lernplattform.Core.Spiel;
 using Lernplattform.Core.Spiel.Probe;
 
 namespace Lernplattform.GodotTeil;
@@ -123,6 +124,80 @@ public sealed record Uebergabe(string Stufe, string Datum, string Geraet, string
     public Grafikwerte? Werte { get; init; }
 
     /// <summary>
+    /// A 1.67.0 (Weisung GU-45b Punkt 1 = a, Zugreise im Godot-Spiel): der Fahrplan am Bahnhof, wie die App ihn aus der Liste der
+    /// Pakete bildet (<c>SpielZug.Fahrplan</c>: Stadt 1 zuerst, je Paket-Stadt fahrbar, Knopf „Paket fehlt (…) – Laden“ oder
+    /// „Weitere Städte suchen“, Hinweis). Leer = kein Fahrplan (Proben, aeltere App).
+    /// </summary>
+    public IReadOnlyList<FahrplanStadt> Fahrplan
+    {
+        get => FahrplanAusText(_fahrplan);
+        init => _fahrplan = FahrplanText(value);
+    }
+
+    private readonly string _fahrplan = "";
+
+    /// <summary>A 1.67.0 (GU-45b Punkt 1): die geladenen Paket-Staedte (Kennung, Name, Stand, Pfad der Stadt-Datei im Datenordner).</summary>
+    public IReadOnlyList<PaketStadtDatei> PaketStaedte
+    {
+        get => PaketStadtDatei.AusText(_paketStaedte);
+        init => _paketStaedte = PaketStadtDatei.Text(value);
+    }
+
+    private readonly string _paketStaedte = "";
+
+    /// <summary>A 1.67.0 (GU-45b Punkt 1): Zeile am Bahnhof nach einem Knopf des Fahrplans, den die App ausgefuehrt hat (z. B.
+    /// „… ist geladen.“); leer = keine.</summary>
+    public string FahrplanZeile { get; init; } = "";
+
+    private static string FahrplanText(IReadOnlyList<FahrplanStadt> liste)
+    {
+        if (liste.Count == 0)
+        {
+            return "";
+        }
+        var a = new JsonArray();
+        foreach (var f in liste)
+        {
+            var o = new JsonObject { ["name"] = f.Name, ["fahrbar"] = f.Fahrbar };
+            if (f.Kennung is { } k)
+            {
+                o["kennung"] = k;
+            }
+            if (f.Knopf is { } kn)
+            {
+                o["knopf_aktion"] = kn.Aktion;
+                o["knopf_name"] = kn.Name;
+            }
+            if (f.Hinweis is { } h)
+            {
+                o["hinweis"] = h;
+            }
+            a.Add(o);
+        }
+        return a.ToJsonString();
+    }
+
+    private static IReadOnlyList<FahrplanStadt> FahrplanAusText(string text) => text.Length == 0 ? [] : FahrplanLesen(JsonNode.Parse(text) as JsonArray);
+
+    private static IReadOnlyList<FahrplanStadt> FahrplanLesen(JsonArray? a)
+    {
+        var liste = new List<FahrplanStadt>();
+        foreach (var n in a ?? [])
+        {
+            if (n is not JsonObject o || Austausch.Txt(o, "name") is not { Length: > 0 } name)
+            {
+                continue;
+            }
+            var kennung = Austausch.Txt(o, "kennung") is { Length: > 0 } k ? k : null;
+            var aktion = Austausch.Txt(o, "knopf_aktion");
+            var knopfName = Austausch.Txt(o, "knopf_name");
+            liste.Add(new FahrplanStadt(kennung, name, o["fahrbar"] is JsonValue v && v.TryGetValue<bool>(out var fb) && fb,
+                aktion.Length > 0 && knopfName.Length > 0 ? (aktion, knopfName) : null, Austausch.Txt(o, "hinweis") is { Length: > 0 } h ? h : null));
+        }
+        return liste;
+    }
+
+    /// <summary>
     /// Phase 2 (Kurzplan GP-44 A4, Meldung GP-45 Teil P2-A): je Fachrichtung (ae, dpa, dv) der Stand des Fachrichtungs-Pakets,
     /// dessen Spielaufgaben (spiel.json) die App geprueft und angenommen hat, mit der Zahl dieser Aufgaben. Der Godot-Teil liest
     /// genau diese Datei aus der Paket-Ablage (gleicher Leser wie die App) und spielt nur, wenn die Zahl stimmt. Leer = keine.
@@ -161,6 +236,18 @@ public sealed record Uebergabe(string Stufe, string Datum, string Geraet, string
         if (Werte is { } w)
         {
             o["grafik_werte"] = Grafikstufen.WerteJson(w);
+        }
+        if (_fahrplan.Length > 0)
+        {
+            o["fahrplan"] = JsonNode.Parse(_fahrplan);
+        }
+        if (_paketStaedte.Length > 0)
+        {
+            o["paket_staedte"] = JsonNode.Parse(_paketStaedte);
+        }
+        if (FahrplanZeile.Length > 0)
+        {
+            o["fahrplan_zeile"] = FahrplanZeile;
         }
         if (RingA.Length > 0 || RingB.Length > 0 || RingGrund.Length > 0)
         {
@@ -204,7 +291,48 @@ public sealed record Uebergabe(string Stufe, string Datum, string Geraet, string
                 Fenster = FensterLage.Lesen(Austausch.Txt(o, "fenster")),
                 SpielPakete = SpielPaket.Lesen(o["spiel_pakete"] as JsonObject),
                 Werte = o["grafik_werte"] is JsonObject gw ? Grafikstufen.WerteLesen(gw) : null,
+                Fahrplan = FahrplanLesen(o["fahrplan"] as JsonArray),
+                PaketStaedte = PaketStadtDatei.Lesen(o["paket_staedte"] as JsonArray),
+                FahrplanZeile = Austausch.Txt(o, "fahrplan_zeile"),
             };
+    }
+}
+
+/// <summary>
+/// A 1.67.0 (Weisung GU-45b Punkt 1 = a): eine geladene Paket-Stadt fuer die Zugreise im Godot-Spiel (wie
+/// <c>PaketVerwaltung.Staedte</c> der App): Kennung, Name, Stand und Pfad der Stadt-Datei.
+/// </summary>
+public sealed record PaketStadtDatei(string Kennung, string Name, long Stand, string Datei)
+{
+    internal static string Text(IReadOnlyList<PaketStadtDatei> liste)
+    {
+        if (liste.Count == 0)
+        {
+            return "";
+        }
+        var a = new JsonArray();
+        foreach (var p in liste)
+        {
+            a.Add(new JsonObject { ["kennung"] = p.Kennung, ["name"] = p.Name, ["stand"] = p.Stand, ["datei"] = p.Datei });
+        }
+        return a.ToJsonString();
+    }
+
+    internal static IReadOnlyList<PaketStadtDatei> AusText(string text) => text.Length == 0 ? [] : Lesen(JsonNode.Parse(text) as JsonArray);
+
+    /// <summary>Nur vollstaendige Eintraege (Kennung, Name, Stand groesser 0, Datei); anderes faellt weg.</summary>
+    public static IReadOnlyList<PaketStadtDatei> Lesen(JsonArray? a)
+    {
+        var liste = new List<PaketStadtDatei>();
+        foreach (var n in a ?? [])
+        {
+            if (n is JsonObject o && Austausch.Txt(o, "kennung") is { Length: > 0 } k && Austausch.Txt(o, "name") is { Length: > 0 } name
+                && o["stand"] is JsonValue sv && sv.TryGetValue<long>(out var stand) && stand > 0 && Austausch.Txt(o, "datei") is { Length: > 0 } datei)
+            {
+                liste.Add(new PaketStadtDatei(k, name, stand, datei));
+            }
+        }
+        return liste;
     }
 }
 
@@ -281,6 +409,13 @@ public sealed record Rueckgabe(string Weg, double LadenMs, double BilderJeS, dou
     /// </summary>
     public Belastung.Werte? Belastung { get; init; }
 
+    /// <summary>
+    /// A 1.67.0 (Weisung GU-45b Punkt 1 = a): der Spieler hat am Bahnhof „Paket fehlt (…) – Laden“ oder „Weitere Städte suchen“
+    /// gewaehlt (Aktion wie <c>StadtSpiel.AktionPaketLaden</c>/<c>AktionPaketSuchen</c>). Die App fuehrt ihn aus und startet das
+    /// Spiel gleich wieder (die Figur steht weiter am Bahnhof). null = keiner.
+    /// </summary>
+    public string? FahrplanKnopf { get; init; }
+
     public string Json()
     {
         var o = new JsonObject
@@ -304,6 +439,10 @@ public sealed record Rueckgabe(string Weg, double LadenMs, double BilderJeS, dou
         if (Knoepfe is { } k)
         {
             o["knoepfe"] = k.DeepClone();
+        }
+        if (FahrplanKnopf is { Length: > 0 } fk)
+        {
+            o["fahrplan_knopf"] = fk;
         }
         if (Belastung is { } b)
         {
@@ -341,6 +480,7 @@ public sealed record Rueckgabe(string Weg, double LadenMs, double BilderJeS, dou
                 UmbauGesehen = Austausch.Txt(o, "umbau_gesehen") is { Length: > 0 } u ? u : null,
                 Knoepfe = o["knoepfe"] is JsonObject k ? (JsonObject)k.DeepClone() : null,
                 Belastung = BelastungLesen(o["belastung"] as JsonObject),
+                FahrplanKnopf = Austausch.Txt(o, "fahrplan_knopf") is { Length: > 0 } fk ? fk : null,
             };
     }
 

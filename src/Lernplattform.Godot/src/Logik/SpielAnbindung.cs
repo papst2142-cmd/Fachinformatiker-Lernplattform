@@ -52,6 +52,19 @@ public sealed class SpielAnbindung
     /// <summary>null = es wird gespielt; sonst der Grund, warum der Godot-Teil nur ansieht (nichts schreibt).</summary>
     public string? NurAnsehen { get; }
 
+    /// <summary>
+    /// A 1.67.0 (Weisung GU-45b Punkt 1 = a): bei <see cref="GrundPaketStadt"/> die Stadt, in der die Figur ist (Kennung des Pakets;
+    /// null = Stadt 1, die Figur kam aus einer Paket-Stadt zurueck). Das Godot-Spiel oeffnet dann mit deren Daten neu
+    /// (<see cref="SpielGrundlage.PaketStadt"/>); fehlt das Paket hier, bleibt es beim Ansehen mit Grund.
+    /// </summary>
+    public string? StadtDerFigur { get; private init; }
+
+    /// <summary>A 1.67.0 (GU-45b Punkt 1): die Daten der Stadt, in der gespielt wird (Stadt 1 oder die Paket-Stadt der Figur).</summary>
+    public SpielGrundlage.Daten Daten { get; private init; } = null!;
+
+    /// <summary>A 1.67.0: die Figur ist in einer Paket-Stadt, deren Paket hier fehlt (Kennung, Name); gespielt wird dann nicht.</summary>
+    public (string Kennung, string Name)? Fehlt { get; private init; }
+
     /// <summary>Zahl der Schreibfehler der Schlange (je Fehler haelt das Spiel an wie in der App).</summary>
     public int Schreibfehler { get; private set; }
 
@@ -66,7 +79,8 @@ public sealed class SpielAnbindung
     /// </summary>
     public static SpielAnbindung Oeffnen(string datenordner, string geraet, SpielGrundlage.Daten g, Func<string?>? festzeit = null,
         Func<Jahreszeit>? jahreszeit = null, string? fehlerLog = null, Func<IDisposable?>? sperre = null,
-        IReadOnlyDictionary<string, SpielPaket>? pakete = null, StadtSzene? vorbereitet = null)
+        IReadOnlyDictionary<string, SpielPaket>? pakete = null, StadtSzene? vorbereitet = null,
+        Func<string?, SpielGrundlage.Daten?>? stadtVon = null)
     {
         var schreiber = new LernstandSchreiber(new Lernstand(Path.Combine(datenordner, Lernstand.DateiName)));
         var schlange = new Spielschlange();
@@ -85,7 +99,10 @@ public sealed class SpielAnbindung
         var verwaltung = new Spielverwaltung(schreiber, geraet, g.Stadt.Inhalt, einrichten: Einrichten, schlange: schlange, fachrichtung: fachrichtung,
             sperre: sperre, abschnitt: abschnitte.Fuer);
         string? grund = null;
+        string? paketKennung = null;
         StadtSpiel? spiel = null;
+        var genutzt = g;
+        (string Kennung, string Name)? fehlt = null;
         if (abschnitte.Fehlt(verwaltung.Fachrichtung))
         {
             grund = GrundFachrichtung;
@@ -94,16 +111,39 @@ public sealed class SpielAnbindung
         {
             grund = GrundOhneFigur;
         }
-        else if (Stadt.StadtVon(g.Stadt.OrtGlobal(ablauf.Stand)) is not null)
+        else if (Stadt.StadtVon(g.Stadt.OrtGlobal(ablauf.Stand)) is var stadtDerFigur && stadtDerFigur != g.Stadt.Kennung && stadtVon is null)
         {
+            // A 1.67.0 (GU-45b Punkt 1): die Figur ist in einer anderen Stadt als g, ohne Weg zu deren Daten (Proben, Tests): ansehen
             grund = GrundPaketStadt;
+            paketKennung = stadtDerFigur;
         }
         else
         {
-            spiel = new StadtSpiel(g.Stadt, ablauf, g.Grafik, g.Innenraeume, g.Geschaefte, g.Feste, festzeit, jahreszeit, fehlerLog: fehlerLog,
-                vorbereitet: vorbereitet);
+            // A 1.67.0 (GU-45b Punkt 1 = a, wie SpielSitzung.Neu der App): die Stadt, in der die Figur ist; fehlt ihr Paket hier oder
+            // laedt es nicht, Stadt 1 mit dem Hinweis "Paket fehlt" und ohne Spielschritt (Sperre), bis das Paket geladen ist
+            var andere = Stadt.StadtVon(g.Stadt.OrtGlobal(ablauf.Stand));
+            if (andere != g.Stadt.Kennung)
+            {
+                paketKennung = andere;
+                if (stadtVon!(andere) is { } d)
+                {
+                    genutzt = d;
+                }
+                else if (andere is not null)
+                {
+                    fehlt = (andere, Stadt.StadtName(ablauf.Stand, andere));
+                    var name = fehlt.Value.Name;
+                    ablauf.Sperre = () => Core.Texte.ZugTexte.Format(Core.Texte.ZugTexte.KeinSchritt, name);
+                }
+            }
+            spiel = new StadtSpiel(genutzt.Stadt, ablauf, genutzt.Grafik, genutzt.Innenraeume, genutzt.Geschaefte, genutzt.Feste, festzeit, jahreszeit,
+                fehlerLog: fehlerLog, vorbereitet: ReferenceEquals(genutzt, g) ? vorbereitet : null);
+            if (fehlt is { } f)
+            {
+                spiel.PaketFehlt(f.Kennung, f.Name);
+            }
         }
-        var anbindung = new SpielAnbindung(schreiber, schlange, verwaltung, spiel, grund);
+        var anbindung = new SpielAnbindung(schreiber, schlange, verwaltung, spiel, grund) { StadtDerFigur = paketKennung, Daten = genutzt, Fehlt = fehlt };
         schlange.Fehler += _ => anbindung.Schreibfehler++;
         return anbindung;
     }

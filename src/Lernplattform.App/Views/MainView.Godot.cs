@@ -40,11 +40,24 @@ public partial class MainView
         try
         {
             var version = typeof(MainView).Assembly.GetName().Version?.ToString(3) ?? "";
-            var uebergabe = GodotStart.UebergabeFuer(Programm.Zustand.Werte, OperatingSystem.IsAndroid(), version).MitRingFarben();
-            uebergabe = MitFenster(uebergabe).MitSpielPaketen() with { Anordnen = anordnen };
-            SpeicherFreigeben();
-            var (rueckgabe, gestartet) = await GodotStart.RundeImHintergrund(Core.Daten.Ablage.Datenordner(), uebergabe);
-            NachDerRunde(Lernplattform.Spiel.SpielStart.Aktiv);
+            var fahrplanZeile = "";
+            Rueckgabe? rueckgabe;
+            bool gestartet;
+            while (true)
+            {
+                var uebergabe = GodotStart.UebergabeFuer(Programm.Zustand.Werte, OperatingSystem.IsAndroid(), version).MitRingFarben();
+                uebergabe = MitFenster(uebergabe).MitSpielPaketen().MitFahrplan(fahrplanZeile) with { Anordnen = anordnen };
+                SpeicherFreigeben();
+                (rueckgabe, gestartet) = await GodotStart.RundeImHintergrund(Core.Daten.Ablage.Datenordner(), uebergabe);
+                NachDerRunde(Lernplattform.Spiel.SpielStart.Aktiv);
+                // A 1.67.0 (GU-45b Punkt 1 = a): Knopf des Fahrplans (Paket laden oder suchen) fuehrt die App aus, dann geht das Spiel
+                // gleich weiter (nur auf Knopfdruck des Spielers, nie von allein)
+                if (!gestartet || rueckgabe?.FahrplanKnopf is not { } knopf)
+                {
+                    break;
+                }
+                fahrplanZeile = await Lernplattform.Spiel.SpielZug.GodotKnopfAsync(knopf) ?? "";
+            }
             if (!gestartet)
             {
                 // A 1.67.0 (GU-45b Punkt 2 = a): kein Bild moeglich (keine 3D-Grafik); Hinweis, App und Lernteil laufen weiter

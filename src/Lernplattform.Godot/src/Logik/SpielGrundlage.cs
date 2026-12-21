@@ -59,6 +59,32 @@ public static class SpielGrundlage
     public sealed record Daten(StadtFassung Fassung, Stadt Stadt, PyObjekt Innenraeume, Lerninhalte Lernen, PyObjekt? Geschaefte,
         PyObjekt? Feste, GrafikBibliothek? Grafik);
 
+    /// <summary>
+    /// A 1.67.0 (Weisung GU-45b Punkt 1 = a, Zugreise im Godot-Spiel): Stadt und Innenraeume aus der Stadt-Datei eines geladenen
+    /// Pakets, mit derselben Pruefung wie die App (<c>SpielStart.AusPaketDatei</c>: Format, Pruefsumme, verbaute Stuecke, keine
+    /// geaenderten Raeume des Spiels, breite Grundrisse) und als Paket-Stadt <paramref name="kennung"/> zu Stadt 1 (<c>AlsPaket</c>).
+    /// Alles andere (Lerninhalte, Geschaefte, Feste, Grafik) wie <paramref name="haupt"/>. Ein Fehler ist eine Ausnahme mit Grund.
+    /// </summary>
+    public static Daten PaketStadt(Func<string, byte[]?> lesen, byte[] datei, string kennung, string name, Daten haupt)
+    {
+        var gelesen = StadtFassung.Lesen(datei);
+        if (SpielRaumErsatz.Hat(gelesen.Stadtdaten))
+        {
+            throw new StadtbauFehler(["Räume des Spiels lassen sich nur in Stadt 1 ändern."]);
+        }
+        var funde = StadtbauPruefung.Verbaut(gelesen, haupt.Grafik);
+        if (funde.Count > 0)
+        {
+            throw new StadtbauFehler(funde);
+        }
+        var breit = Breit(lesen);
+        var fassung = GrundrisseBreit.Fassung(gelesen, breit);
+        var inhalt = Inhalt(lesen, fassung, breit, Projekte(lesen));
+        var stadt = fassung.StadtFuer(inhalt);
+        stadt.AlsPaket(kennung, name, haupt.Stadt);
+        return haupt with { Fassung = fassung, Stadt = stadt, Innenraeume = fassung.Innenraeume };
+    }
+
     /// <summary>Godot-Teil: alle Teile in einem Zug (Grafik wie die App aus modelle.bin und dem Katalog der verbauten Stuecke).</summary>
     public static Daten Laden(Func<string, byte[]?> lesen)
     {
