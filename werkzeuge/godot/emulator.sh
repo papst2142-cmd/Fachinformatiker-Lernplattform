@@ -9,6 +9,9 @@
 set -uo pipefail
 apk=$1; pkg=$2; aus=$3; n=$4
 mkdir -p "$aus"
+# A 1.66.3 (GU-41): root vor dem Einrichten (adbd startet dabei neu), fuer den Speicherverlauf unten
+wurzel=nein; adb root > /dev/null 2>&1 && sleep 3 && adb wait-for-device && [ "$(adb shell id -u | tr -d '\r')" = 0 ] && wurzel=ja
+echo "== adb root: $wurzel"
 adb install -r "$apk" > "$aus/install.txt" 2>&1; cat "$aus/install.txt"
 # GP-56 Fund 1: der Emulator braucht eine Navigationsleiste (drei Knoepfe wie Nicos S24), sonst kann die Gegenprobe keine
 # sichtbare Leiste zeigen (godot_spiel Lauf 48304574023: Gegenprobe "nein"). Emulator mit -prop qemu.hw.mainkeys=0 (godot_spiel.yml)
@@ -24,6 +27,32 @@ adb logcat -c
 akt=$(adb shell cmd package resolve-activity --brief -c android.intent.category.LAUNCHER $pkg | tail -n 1 | tr -d '\r')
 echo "Start-Activity: $akt"
 adb shell am start -n "$akt" --ei godot_runden "$n"
+# A 1.66.3 (Weisung GU-41/GU-41b, nur Messung): Speicherverlauf aller Prozesse der App alle 2 s (PSS/RSS aus smaps_rollup,
+# dazu MemAvailable des Geraets), damit ein Abbruch beim ersten Start (Lenovo 21.12.) als Speichernot oder Absturz belegt
+# werden kann. Lesen fremder /proc-Eintraege braucht root (adb root, Emulator-Abbild google_apis). Zeilen
+# "t=<s> frei=<KB> <prozess> pid=<p> rss=<KB> pss=<KB>" in speicherverlauf.txt, Auswertung am Ende (SPEICHERSPITZE).
+echo "== Geraet: $(adb shell grep MemTotal /proc/meminfo | tr -s ' ' | tr -d '\r')"
+cat > "$aus/sv.sh" <<'SV'
+f=$(grep MemAvailable /proc/meminfo | tr -s ' ' | cut -d ' ' -f2)
+for d in /proc/[0-9]*; do
+  c=$(tr '\000' ' ' < $d/cmdline 2>/dev/null); c=${c%% *}
+  case "$c" in "$1"|"$1":*) echo "frei=$f $c pid=${d#/proc/} $(grep -E '^(Rss|Pss):' $d/smaps_rollup 2>/dev/null | tr -s ' ' | cut -d ' ' -f2 | tr '\n' ' ')";; esac
+done
+SV
+verlauf_pid=""
+if [ "$wurzel" = ja ] && adb push "$aus/sv.sh" /data/local/tmp/sv.sh > /dev/null 2>&1; then
+  (
+    : > "$aus/speicherverlauf.txt"; s0=$SECONDS
+    while [ $((SECONDS - s0)) -lt 1000 ]; do
+      adb shell sh /data/local/tmp/sv.sh "$pkg" 2>/dev/null | tr -d '\r' \
+        | awk -v t=$((SECONDS - s0)) 'NF>=5 {print "t=" t " " $1 " " $2 " " $3 " rss=" $4 " pss=" $5}' >> "$aus/speicherverlauf.txt"
+      sleep 2
+    done
+  ) &
+  verlauf_pid=$!
+else
+  echo "SPEICHERVERLAUF: kein adb root, keine Messung"
+fi
 # GP-50 Fund 5: Speicher (PSS/RSS) und CPU der Haupt-App vorher (App allein), waehrend Godot vorn ist, danach
 speicher() {
   local p; p=$(adb shell pidof $pkg | tr -d '\r' | awk '{print $1}')
@@ -91,6 +120,12 @@ echo "== ps danach"; adb shell ps -A -o PID,NAME | grep $pkg
 echo "== Speicher der Haupt-App (GP-50 Fund 5)"; cat "$aus/speicher.txt" 2>/dev/null
 echo "== LPSPIEL/GRAFIKWEG"; grep -E "LPSPIEL|GRAFIKWEG|AUSTAUSCH|Stadt gerechnet|STADT_FEHLER" "$aus/logcat.txt" | cut -c1-500
 echo "== Systemleisten (GP-56 Fund 1)"; grep -E "LEISTEN nach=" "$aus/logcat.txt" | cut -c1-300
+[ -n "$verlauf_pid" ] && kill $verlauf_pid 2>/dev/null
+# A 1.66.3 (GU-41): Gruende der Prozess-Enden von Android (ApplicationExitInfo) und Spitzen des Speicherverlaufs
+echo "== Prozess-Enden der App (dumpsys activity exit-info, Auszug)"; timeout 60 adb shell dumpsys activity exit-info $pkg 2>/dev/null | tr -d '\r' | grep -E "process=|reason=|timestamp=|pss=|description=" | head -60
+echo "== Speicherverlauf (alle 2 s): $(wc -l < "$aus/speicherverlauf.txt" 2>/dev/null || echo 0) Zeilen"
+awk '{split($3,n,"="); split($5,r,"="); split($6,p,"="); split($2,f,"="); k=$3; if(p[2]+0>m[k]){m[k]=p[2]+0; t[k]=$1; fr[k]=f[2]; rs[k]=r[2]} if(min==""||f[2]+0<min){min=f[2]+0; tm=$1}}
+  END{for(k in m) printf "SPEICHERSPITZE %s pss=%d MB rss=%d MB bei %s (frei %d MB)\n", k, m[k]/1024, rs[k]/1024, t[k], fr[k]/1024; if(min!="") printf "SPEICHER_FREI_MIN %d MB bei %s\n", min/1024, tm}' "$aus/speicherverlauf.txt" 2>/dev/null
 echo "== Android zu den Prozessen der App (Auszug)"; grep -E "(ActivityManager|ActivityTaskManager|Freezer|CachedAppOptimizer|lowmemorykiller).*($pkg|Spiel)" "$aus/logcat.txt" | cut -c1-300 | tail -40
 # Lauf 48163463339: erster Start endete mit "!_start_success" ohne weitere Zeilen; darum alle Zeilen des ersten Spielprozesses
 erst=$(grep -m1 -oE "spiel_start pid=[0-9]+" "$aus/logcat.txt" | grep -oE "[0-9]+$" || true)
