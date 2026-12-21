@@ -232,8 +232,7 @@ public class MainActivity : AvaloniaMainActivity
         // Weisung P12-499/P12-506: Hersteller, Modell, Android-Version, Chip, Speicher, Bildschirm und Energie fuer den Block
         // „Gerät und Hardware“ im Problembericht (nie Seriennummer, Geraete- oder Werbe-ID)
         GeraetZusatz.Einrichten(this);
-        // Welle G5a (A 1.50.0): Texturen aus den Assets der APK
-        HandyTexturen.Einrichten(this);
+        // A 1.67.0 (GU-46 A5): keine Texturen mehr in der APK der Lernplattform (Spiel nur in Godot)
     }
 
     private int _dichte;

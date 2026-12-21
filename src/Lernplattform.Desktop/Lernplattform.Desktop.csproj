@@ -53,9 +53,6 @@
   <ItemGroup>
     <ProjectReference Include="..\Lernplattform.App\Lernplattform.App.csproj" />
   </ItemGroup>
-  <!-- Welle G5a (A 1.50.0): Texturen beim Bau packen und mitliefern -->
-  <PropertyGroup>
-    <TexturenGeraet>pc</TexturenGeraet>
-  </PropertyGroup>
-  <Import Project="../../werkzeuge/texturen/Texturen.targets" />
+  <!-- A 1.67.0 (GU-46 A5): keine gepackten Texturen mehr; das Spiel laeuft nur noch in Godot (Texturen im Godot-Teil).
+       werkzeuge/texturen/Texturen.targets packt nur noch fuer das Stadtbau-Werkzeug bis S 0.84.0. -->
 </Project>
