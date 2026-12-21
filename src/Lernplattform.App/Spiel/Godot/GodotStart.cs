@@ -200,7 +200,7 @@ public static class GodotStart
     /// je Abschnitt, Bildzeiten des Godot-Teils (Format wie spiel_bilder.log).</summary>
     public static IReadOnlyList<string> BerichtZeilen(string datenordner, bool gewaehlt) =>
         [$"Wahl in den Optionen: {(gewaehlt ? GodotOptionen.NameGodot : GodotOptionen.NameGewohnt)}",
-            .. GodotBerichtTeil.Zeilen(Austausch.Ordner(datenordner), BerichtZeile(datenordner)), .. ProzessEndenZeilen()];
+            .. GodotBerichtTeil.Zeilen(Austausch.Ordner(datenordner), BerichtZeile(datenordner)), .. ProzessEndenZeilen(datenordner)];
 
     /// <summary>
     /// A 1.66.3 (Weisung GU-41 Punkt 1, Lenovo 21.12.2026: der erste Spielstart nach dem Update endete ohne Meldung und ohne
@@ -211,22 +211,138 @@ public static class GodotStart
     /// </summary>
     public static Func<IReadOnlyList<string>>? ProzessEnden { get; set; }
 
-    private static IReadOnlyList<string> ProzessEndenZeilen()
+    private static IReadOnlyList<string> ProzessEndenZeilen(string datenordner)
     {
-        if (ProzessEnden is not { } lesen)
+        if (ProzessEnden is null)
         {
             return [];
         }
         try
         {
-            var z = lesen();
-            return z.Count == 0 ? ["Prozess-Enden (System): keine aufgezeichnet"] : ["Prozess-Enden (System, neueste zuerst):", .. z.Select(e => "  " + e)];
+            var z = ProzessEndenMerken(datenordner);
+            return z.Count == 0 ? ["Prozess-Enden (System und gemerkt): keine aufgezeichnet"]
+                : ["Prozess-Enden (System und gemerkt, neueste zuerst):", .. z.Select(e => "  " + e)];
         }
         catch (Exception e)
         {
             // jeder Lesefehler: der Bericht geht trotzdem
-            return ["Prozess-Enden (System): nicht lesbar (" + e.GetType().Name + ")"];
+            return ["Prozess-Enden (System und gemerkt): nicht lesbar (" + e.GetType().Name + ")"];
         }
+    }
+
+    /// <summary>A 1.67.0 (Weisung GU-45 Teil 4): Datei im Austausch-Ordner, in der sich die App jedes Prozess-Ende merkt.</summary>
+    public const string ProzessEndenDatei = "prozess_enden.txt";
+
+    /// <summary>
+    /// A 1.67.0 (GU-45 Teil 4): so viele Enden behaelt die Datei hoechstens (die neuesten). Ein Start mit Godot-Runde erzeugt bis
+    /// zu drei Enden (Hauptprozess, ":spiel", ":phoenix"); 48 reichen fuer gut 15 Starts, also mehrere Tage normales Spielen.
+    /// </summary>
+    public const int ProzessEndenHoechstens = 48;
+
+    /// <summary>
+    /// A 1.67.0 (GU-45 Teil 4): Abstuerze, Speichermangel und Haenger (Grund 3 bis 6) bleiben zusaetzlich erhalten, bis es
+    /// 16 davon gibt, auch wenn sie aelter als die 48 neuesten Enden sind. Mit Spur je hoechstens 24 Zeilen zu 200 Zeichen
+    /// bleibt die Datei unter etwa 100 KB (begrenzte Groesse); gelesen wird sie nur beim Start und beim Bericht.
+    /// </summary>
+    public const int AbstuerzeHoechstens = 16;
+
+    private static readonly object ProzessEndenSperre = new();
+
+    /// <summary>
+    /// A 1.67.0 (Weisung GU-45 Teil 4, Nicos "B"): Android hebt nur wenige Prozess-Enden auf; nach vielen Neustarts verdraengen
+    /// neue Enden einen Absturz (Lenovo 21.12.2026: das Ende um 09:22 fehlte am Nachmittag im Bericht). Darum liest die App die
+    /// Enden des Systems (<see cref="ProzessEnden"/>) beim Start und beim Bericht und merkt sie dauerhaft in
+    /// <see cref="ProzessEndenDatei"/>: gleiche Enden (gleiche Kopfzeile) nur einmal, mit Spur, wenn eine Fassung sie hat.
+    /// Gibt alle gemerkten Enden zurueck, neueste zuerst (Kopfzeile, danach ihre Zeilen "    Spur: …"). Ohne Quelle: leer.
+    /// </summary>
+    public static IReadOnlyList<string> ProzessEndenMerken(string datenordner)
+    {
+        if (ProzessEnden is not { } lesen)
+        {
+            return [];
+        }
+        var system = lesen();
+        lock (ProzessEndenSperre)
+        {
+            var pfad = Path.Combine(Austausch.Ordner(datenordner), ProzessEndenDatei);
+            var altText = Austausch.Lesen(pfad);
+            var alt = altText is null ? [] : altText.Split('\n', StringSplitOptions.RemoveEmptyEntries).Select(z => z.TrimEnd('\r')).ToList();
+            var zeilen = ProzessEndenVereinen(alt, system);
+            var neuText = string.Join("\n", zeilen) + (zeilen.Count > 0 ? "\n" : "");
+            if (neuText != (altText ?? ""))
+            {
+                Austausch.Schreiben(pfad, neuText);
+            }
+            return zeilen;
+        }
+    }
+
+    /// <summary>
+    /// A 1.67.0 (GU-45 Teil 4): gemerkte und neu gelesene Enden vereinen (je Ende Kopfzeile plus Spur-Zeilen). Gleiche Kopfzeile
+    /// = dasselbe Ende (Zeit auf die Sekunde, Prozess, Grund, Status, Speicher); behalten wird die Fassung mit mehr Spur. Sortiert
+    /// nach Zeit, neueste zuerst; gekuerzt auf <see cref="ProzessEndenHoechstens"/> plus aeltere Abstuerze bis
+    /// <see cref="AbstuerzeHoechstens"/>.
+    /// </summary>
+    public static List<string> ProzessEndenVereinen(IReadOnlyList<string> gemerkt, IReadOnlyList<string> system)
+    {
+        var enden = new Dictionary<string, List<string>>(StringComparer.Ordinal);
+        var reihe = new List<string>();
+        void Aufnehmen(IReadOnlyList<string> zeilen)
+        {
+            var stuecke = new List<List<string>>();
+            foreach (var z in zeilen)
+            {
+                if (z.Length == 0)
+                {
+                    continue;
+                }
+                if (char.IsWhiteSpace(z[0]))
+                {
+                    // Spur-Zeile gehoert zum Ende davor (ohne Kopfzeile davor: verworfen)
+                    if (stuecke.Count > 0)
+                    {
+                        stuecke[^1].Add(z);
+                    }
+                    continue;
+                }
+                stuecke.Add([z]);
+            }
+            foreach (var ende in stuecke)
+            {
+                if (!enden.TryGetValue(ende[0], out var schon))
+                {
+                    enden[ende[0]] = ende;
+                    reihe.Add(ende[0]);
+                }
+                else if (ende.Count > schon.Count)
+                {
+                    enden[ende[0]] = ende;
+                }
+            }
+        }
+        Aufnehmen(gemerkt);
+        Aufnehmen(system);
+        var inv = System.Globalization.CultureInfo.InvariantCulture;
+        DateTime Zeit(string kopf) => kopf.Length >= 19 && DateTime.TryParseExact(kopf[..19], "dd.MM.yyyy HH:mm:ss", inv,
+            System.Globalization.DateTimeStyles.None, out var d) ? d : DateTime.MinValue;
+        static bool Absturz(string kopf) => kopf.Contains("(Grund 3,", StringComparison.Ordinal) || kopf.Contains("(Grund 4,", StringComparison.Ordinal)
+            || kopf.Contains("(Grund 5,", StringComparison.Ordinal) || kopf.Contains("(Grund 6,", StringComparison.Ordinal);
+        var sortiert = reihe.Select((k, i) => (k, i)).OrderByDescending(x => Zeit(x.k)).ThenBy(x => x.i).Select(x => x.k).ToList();
+        var behalten = sortiert.Take(ProzessEndenHoechstens).ToList();
+        var abstuerze = behalten.Count(Absturz);
+        foreach (var k in sortiert.Skip(ProzessEndenHoechstens))
+        {
+            if (abstuerze >= AbstuerzeHoechstens)
+            {
+                break;
+            }
+            if (Absturz(k))
+            {
+                behalten.Add(k);
+                abstuerze++;
+            }
+        }
+        return [.. behalten.SelectMany(k => enden[k])];
     }
 
     /// <summary>Gruende von Android (<c>ApplicationExitInfo.REASON_*</c>, Zahlen fest im System) in Worten.</summary>
