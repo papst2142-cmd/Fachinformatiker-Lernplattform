@@ -200,7 +200,110 @@ public static class GodotStart
     /// je Abschnitt, Bildzeiten des Godot-Teils (Format wie spiel_bilder.log).</summary>
     public static IReadOnlyList<string> BerichtZeilen(string datenordner, bool gewaehlt) =>
         [$"Wahl in den Optionen: {(gewaehlt ? GodotOptionen.NameGodot : GodotOptionen.NameGewohnt)}",
-            .. GodotBerichtTeil.Zeilen(Austausch.Ordner(datenordner), BerichtZeile(datenordner))];
+            .. GodotBerichtTeil.Zeilen(Austausch.Ordner(datenordner), BerichtZeile(datenordner)), .. ProzessEndenZeilen()];
+
+    /// <summary>
+    /// A 1.66.3 (Weisung GU-41 Punkt 1, Lenovo 21.12.2026: der erste Spielstart nach dem Update endete ohne Meldung und ohne
+    /// eine Zeile im Start-Log): letzte Enden der Prozesse dieser App, wie das System sie aufzeichnet (Android ab 11:
+    /// <c>ApplicationExitInfo</c>; Grund, Zeit, Speicher beim Ende). Belegt, ob der Godot-Teil abstuerzte (Absturz im
+    /// Programmcode), vom System wegen Speichermangel beendet wurde oder sich selbst beendete. null = auf diesem System nicht
+    /// verfuegbar (Windows, Linux, Mac). Gesetzt von der Android-App (<c>GodotSpielStart.Einrichten</c>).
+    /// </summary>
+    public static Func<IReadOnlyList<string>>? ProzessEnden { get; set; }
+
+    private static IReadOnlyList<string> ProzessEndenZeilen()
+    {
+        if (ProzessEnden is not { } lesen)
+        {
+            return [];
+        }
+        try
+        {
+            var z = lesen();
+            return z.Count == 0 ? ["Prozess-Enden (System): keine aufgezeichnet"] : ["Prozess-Enden (System, neueste zuerst):", .. z.Select(e => "  " + e)];
+        }
+        catch (Exception e)
+        {
+            // jeder Lesefehler: der Bericht geht trotzdem
+            return ["Prozess-Enden (System): nicht lesbar (" + e.GetType().Name + ")"];
+        }
+    }
+
+    /// <summary>Gruende von Android (<c>ApplicationExitInfo.REASON_*</c>, Zahlen fest im System) in Worten.</summary>
+    public static string ProzessEndeGrund(int grund) => grund switch
+    {
+        1 => "selbst beendet",
+        2 => "durch ein Signal beendet",
+        3 => "vom System wegen Speichermangel beendet",
+        4 => "Absturz (Java)",
+        5 => "Absturz im Programmcode (nativ)",
+        6 => "reagierte nicht (ANR)",
+        7 => "Start fehlgeschlagen",
+        8 => "Berechtigung geaendert",
+        9 => "zu viel Rechenzeit oder Speicher",
+        10 => "auf Wunsch des Nutzers beendet",
+        11 => "vom Nutzer gestoppt",
+        12 => "abhaengiger Prozess endete",
+        13 => "anderer Grund des Systems",
+        14 => "eingefroren",
+        15 => "Paketzustand geaendert",
+        16 => "Update der App",
+        _ => "unbekannt",
+    };
+
+    /// <summary>Eine Zeile je Prozessende, z. B. "21.12.2026 09:22:47 :spiel: vom System wegen Speichermangel beendet (Grund 3,
+    /// Status 0, Speicher PSS 812 MB, RSS 905 MB; lmk)".</summary>
+    public static string ProzessEndeZeile(string prozess, DateTime zeit, int grund, int status, string? beschreibung, long pssKb, long rssKb)
+    {
+        var inv = System.Globalization.CultureInfo.InvariantCulture;
+        var name = prozess.LastIndexOf(':') is var i and >= 0 ? prozess[i..] : "Hauptprozess";
+        var text = string.IsNullOrWhiteSpace(beschreibung) ? "" : "; " + beschreibung.ReplaceLineEndings(" ").Trim();
+        return string.Create(inv, $"{zeit:dd.MM.yyyy HH:mm:ss} {name}: {ProzessEndeGrund(grund)} (Grund {grund}, Status {status}, Speicher PSS {pssKb / 1024} MB, RSS {rssKb / 1024} MB{text})");
+    }
+
+    /// <summary>
+    /// A 1.66.3 (GU-41/GU-41b: Ursache belegen statt raten): Auszug aus der Absturz-Spur, die Android zu einem Absturz im
+    /// Programmcode (Grund 5, "Tombstone") oder einem Haenger (Grund 6, ANR) aufbewahrt (<c>ApplicationExitInfo.getTraceInputStream</c>).
+    /// Ab Android 12 ist die Spur binaer (Protobuf); lesbar sind darin die Zeichenketten: Signal, Abbruch-Text, Bibliotheken und
+    /// Funktionsnamen der Aufrufkette. Genommen werden zusammenhaengende druckbare Stuecke ab 4 Zeichen, die nach Signal, Abbruch,
+    /// Bibliothek (.so, .apk, .dll) oder Funktion aussehen, ohne direkte Wiederholung, hoechstens <paramref name="hoechstens"/>.
+    /// </summary>
+    public static IReadOnlyList<string> AbsturzSpur(ReadOnlySpan<byte> daten, int hoechstens = 24)
+    {
+        var aus = new List<string>();
+        var sb = new System.Text.StringBuilder();
+        void Stueck()
+        {
+            var s = sb.ToString().Trim();
+            sb.Clear();
+            if (s.Length < 4 || aus.Count >= hoechstens || (aus.Count > 0 && aus[^1] == s))
+            {
+                return;
+            }
+            if (s.Contains("SIG", StringComparison.Ordinal) || s.Contains("SEGV", StringComparison.Ordinal) || s.Contains("Abort", StringComparison.OrdinalIgnoreCase)
+                || s.Contains("signal", StringComparison.OrdinalIgnoreCase) || s.StartsWith("_Z", StringComparison.Ordinal)
+                || s.StartsWith("#", StringComparison.Ordinal) || s.Contains(" pc ", StringComparison.Ordinal)
+                || s.EndsWith(".so", StringComparison.Ordinal) || s.Contains(".so ", StringComparison.Ordinal) || s.Contains(".so!", StringComparison.Ordinal)
+                || s.EndsWith(".apk", StringComparison.Ordinal) || s.EndsWith(".dll", StringComparison.Ordinal)
+                || s.StartsWith("\"", StringComparison.Ordinal) || s.StartsWith("at ", StringComparison.Ordinal))
+            {
+                aus.Add(s.Length > 200 ? s[..200] : s);
+            }
+        }
+        foreach (var b in daten)
+        {
+            if (b is >= 0x20 and < 0x7F)
+            {
+                sb.Append((char)b);
+            }
+            else
+            {
+                Stueck();
+            }
+        }
+        Stueck();
+        return aus;
+    }
 
     /// <summary>Fuer "Bericht senden": Grafikweg und letzte Rueckgabe in einer Zeile (beide Werte und die Wahl).</summary>
     public static string BerichtZeile(string datenordner)

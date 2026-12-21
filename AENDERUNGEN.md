@@ -1,5 +1,11 @@
 # Änderungen
 
+## A 1.66.3
+Fehlersuche: „Bericht senden“ nennt auf Android Grund und Stelle eines Absturzes des Spiels.
+
+- Schließt sich das neue Spiel (Darstellung „Godot (Test)“) ohne Meldung, zeigt der Bericht den Grund, den Android aufgezeichnet hat, zum Beispiel Speichermangel oder einen Absturz, dazu den Speicherverbrauch. Bei einem Absturz steht dort auch die Stelle im Programm, an der er passierte. Behoben ist der Absturz damit noch nicht: Der Bericht hilft, die Ursache zu finden.
+- Lernstand und Spielstände bleiben erhalten.
+
 ## A 1.66.2
 Das neue Spiel (Darstellung „Godot (Test)“) läuft jetzt mit der neueren Spiel-Grundlage Godot 4.8 statt 4.6.3.
 
