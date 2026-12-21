@@ -132,7 +132,7 @@ public sealed class GodotWaechterTests
         var views = Path.Combine(Pfade.Wurzel, "src", "Lernplattform.App", "Views");
         var godot = File.ReadAllText(Path.Combine(views, "MainView.Godot.cs")).ReplaceLineEndings("\n");
         var main = File.ReadAllText(Path.Combine(views, "MainView.axaml.cs")).ReplaceLineEndings("\n");
-        Assert.Contains("private static bool GodotStatt(string id) => id == Seiten.Spiel;", godot, StringComparison.Ordinal);
+        Assert.Contains("internal static bool GodotStatt(string id) => id == Seiten.Spiel;", godot, StringComparison.Ordinal);
         Assert.Contains("if (!GodotStart.Verfuegbar)\n            {\n                throw new InvalidOperationException(", godot, StringComparison.Ordinal);
         Assert.Contains("        await GodotSpielAsync(anordnen: true);\n    }\n", main, StringComparison.Ordinal);
         foreach (var alt in new[] { "SpielSeite", "OhneGodot", "StattSpielseite", "SpielStart.Aktiv" })

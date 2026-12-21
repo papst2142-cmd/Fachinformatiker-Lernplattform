@@ -17,7 +17,7 @@ public partial class MainView
     private int _godotLaeuft;
 
     /// <summary>true = dieser Wechsel geht an den Godot-Teil (seit A 1.67.0 jeder Weg ins Spiel, Liste GU-46 A1-A3).</summary>
-    private static bool GodotStatt(string id) => id == Seiten.Spiel;
+    internal static bool GodotStatt(string id) => id == Seiten.Spiel;
 
     /// <summary>
     /// Eine Runde des Godot-Teils (Uebergabe mit Stufe, Datum, Geraet, Version und den Ringfarben der Farbwelt). Ein zweiter

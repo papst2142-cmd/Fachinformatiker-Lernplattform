@@ -45,9 +45,11 @@ public partial class Haupt
         {
             _tafelEbeneSpiel.Visible = false;
         }
+        // --guckloch-probe-anzeige: die Anzeige der Mess-Fassung (A 1.67.0) bleibt sichtbar (Bilder der Anzeige fuer die Meldung)
+        var anzeige = AlleArgs().Contains("--guckloch-probe-anzeige");
         foreach (var ebene in GetChildren().OfType<CanvasLayer>())
         {
-            ebene.Visible = false;
+            ebene.Visible = anzeige && ebene.Name == "DurchsichtMessungEbene";
         }
         var zahl = GpDrehungen.Length * GpAbstaende.Length * GpZeiten.Length;
         if (_gpNr >= zahl)
