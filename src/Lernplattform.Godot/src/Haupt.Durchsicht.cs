@@ -40,6 +40,33 @@ public partial class Haupt
         }
     }
 
+    private readonly Dictionary<string, Aabb?> _durchKasten = new(StringComparer.Ordinal);
+
+    /// <summary>
+    /// A 1.67.0 (Weisung GU-45a, Messung): Anteil der durchsichtigen Haeuser an der Bildflaeche (Summe der Rechtecke um ihre Kaesten,
+    /// hoechstens 1; 0 = keine Durchsicht). Je Bild nur fuer die gerade durchsichtigen Haeuser (meist eins), Kasten je Haus einmal.
+    /// </summary>
+    private double DurchBildAnteil()
+    {
+        if (_durchGesetzt.Count == 0)
+        {
+            return 0;
+        }
+        var summe = 0.0;
+        foreach (var id in _durchGesetzt)
+        {
+            if (!_durchKasten.TryGetValue(id, out var k))
+            {
+                _durchKasten[id] = k = _netzeJeHaus is not null && _netzeJeHaus.ContainsKey(id) ? DaHausKasten(id) : null;
+            }
+            if (k is { } kasten)
+            {
+                summe += BildAnteil(kasten);
+            }
+        }
+        return Math.Min(1, summe);
+    }
+
     /// <summary>Je Bild nach der Kamera: durchsichtige Haeuser bestimmen und nur deren Flaechen umschalten.</summary>
     partial void DurchsichtNachKamera(KameraFuehrung f)
     {

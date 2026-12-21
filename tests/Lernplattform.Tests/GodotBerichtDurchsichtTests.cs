@@ -36,4 +36,19 @@ public sealed class GodotBerichtDurchsichtTests
         Assert.StartsWith("Durchsicht je 10 s (die ersten 3 weggelassen): 00:00:30 ", z, StringComparison.Ordinal);
         Assert.Contains(z, log.Text(), StringComparison.Ordinal);
     }
+
+    /// <summary>A 1.67.0 (Weisung GU-45a, Einbruch beim Heranzoomen): GPU-Mitte mit und ohne Durchsicht und der hoechste Bildanteil
+    /// der durchsichtigen Haeuser je Abschnitt; ohne GPU-Wert (0) und ohne Anteil bleibt die Zeile wie bisher (Gegenprobe).</summary>
+    [Fact]
+    public void Je10s_GpuMitOhneUndBildanteil()
+    {
+        var d = new DurchsichtAbschnitte();
+        for (var i = 0; i < 50; i++) { d.Aufnehmen(10 + (i * 0.1), 20, 0, 0, 12); }
+        for (var i = 0; i < 50; i++) { d.Aufnehmen(15 + (i * 0.1), 40, 1, 3804, i < 25 ? 30 : 34, i < 25 ? 0.2 : 0.65); }
+        Assert.Equal("Durchsicht je 10 s: 00:00:10 50 % (50 von 100 Bildern), 1 Hausteile, 3804 Dreiecke, B/s mit 25.0 ohne 50.0, GPU mit 32.0 ohne 12.0 ms, Bildanteil bis 65 %",
+            d.Zeile());
+        var alt = new DurchsichtAbschnitte();
+        for (var i = 0; i < 10; i++) { alt.Aufnehmen(10 + (i * 0.1), 40, 1, 3804); }
+        Assert.Equal("Durchsicht je 10 s: 00:00:10 100 % (10 von 10 Bildern), 1 Hausteile, 3804 Dreiecke, B/s mit 25.0 ohne -", alt.Zeile());
+    }
 }

@@ -356,22 +356,28 @@ public sealed class DurchsichtAbschnitte
     private readonly struct Abschnitt
     {
         public readonly double Ab;
-        public readonly int Mit, Ohne, Teile, Dreiecke;
-        public readonly double MsMit, MsOhne;
+        public readonly int Mit, Ohne, Teile, Dreiecke, GpuMit, GpuOhne;
+        public readonly double MsMit, MsOhne, GpuMsMit, GpuMsOhne, Anteil;
 
-        public Abschnitt(double ab, int mit, int ohne, double msMit, double msOhne, int teile, int dreiecke)
+        public Abschnitt(double ab, int mit, int ohne, double msMit, double msOhne, int teile, int dreiecke,
+            int gpuMit, int gpuOhne, double gpuMsMit, double gpuMsOhne, double anteil)
         {
             (Ab, Mit, Ohne, MsMit, MsOhne, Teile, Dreiecke) = (ab, mit, ohne, msMit, msOhne, teile, dreiecke);
+            (GpuMit, GpuOhne, GpuMsMit, GpuMsOhne, Anteil) = (gpuMit, gpuOhne, gpuMsMit, gpuMsOhne, anteil);
         }
     }
 
     private readonly List<Abschnitt> _fertig = [];
     private int _weg;
-    private double _ab = -1, _msMit, _msOhne;
-    private int _mit, _ohne, _teile, _dreiecke;
+    private double _ab = -1, _msMit, _msOhne, _gpuMsMit, _gpuMsOhne, _anteil;
+    private int _mit, _ohne, _teile, _dreiecke, _gpuMit, _gpuOhne;
 
-    /// <summary>Ein Bild: Zeit (s), Abstand zum vorigen (ms), durchsichtige Hausteile und ihre Dreiecke (0 = keine Durchsicht).</summary>
-    public void Aufnehmen(double zeitS, double abstandMs, int teile, int dreiecke)
+    private Abschnitt Laufend() => new(_ab, _mit, _ohne, _msMit, _msOhne, _teile, _dreiecke, _gpuMit, _gpuOhne, _gpuMsMit, _gpuMsOhne, _anteil);
+
+    /// <summary>Ein Bild: Zeit (s), Abstand zum vorigen (ms), durchsichtige Hausteile und ihre Dreiecke (0 = keine Durchsicht).
+    /// A 1.67.0 (Weisung GU-45a, Einbruch beim Heranzoomen): dazu die GPU-Zeit des Bilds (ms, 0 = nicht gemessen) und der Anteil
+    /// der durchsichtigen Haeuser an der Bildflaeche (0 bis 1); im Bericht GPU-Mitte mit/ohne und der hoechste Anteil je Abschnitt.</summary>
+    public void Aufnehmen(double zeitS, double abstandMs, int teile, int dreiecke, double gpuMs = 0, double anteil = 0)
     {
         if (_ab < 0)
         {
@@ -392,11 +398,22 @@ public sealed class DurchsichtAbschnitte
             _msMit += abstandMs;
             _teile = Math.Max(_teile, teile);
             _dreiecke = Math.Max(_dreiecke, dreiecke);
+            _anteil = Math.Max(_anteil, anteil);
+            if (gpuMs > 0)
+            {
+                _gpuMit++;
+                _gpuMsMit += gpuMs;
+            }
         }
         else
         {
             _ohne++;
             _msOhne += abstandMs;
+            if (gpuMs > 0)
+            {
+                _gpuOhne++;
+                _gpuMsOhne += gpuMs;
+            }
         }
     }
 
@@ -404,7 +421,7 @@ public sealed class DurchsichtAbschnitte
     {
         if (_mit > 0)
         {
-            _fertig.Add(new Abschnitt(_ab, _mit, _ohne, _msMit, _msOhne, _teile, _dreiecke));
+            _fertig.Add(Laufend());
             if (_fertig.Count > Max)
             {
                 _fertig.RemoveAt(0);
@@ -412,6 +429,7 @@ public sealed class DurchsichtAbschnitte
             }
         }
         (_mit, _ohne, _msMit, _msOhne, _teile, _dreiecke) = (0, 0, 0, 0, 0, 0);
+        (_gpuMit, _gpuOhne, _gpuMsMit, _gpuMsOhne, _anteil) = (0, 0, 0, 0, 0);
     }
 
     /// <summary>Zeile fuer den Bericht (abgeschlossene Abschnitte und der laufende) oder null (nie Durchsicht).</summary>
@@ -420,15 +438,19 @@ public sealed class DurchsichtAbschnitte
         var alle = new List<Abschnitt>(_fertig);
         if (_mit > 0)
         {
-            alle.Add(new Abschnitt(_ab, _mit, _ohne, _msMit, _msOhne, _teile, _dreiecke));
+            alle.Add(Laufend());
         }
         if (alle.Count == 0)
         {
             return null;
         }
         static string Bs(int n, double ms) => n == 0 || ms <= 0 ? "-" : (n * 1000.0 / ms).ToString("0.0", CultureInfo.InvariantCulture);
+        static string Ms(int n, double ms) => n == 0 ? "-" : (ms / n).ToString("0.0", CultureInfo.InvariantCulture);
+        // A 1.67.0 (GU-45a): GPU-Mitte mit/ohne und Bildanteil nur, wo gemessen (Bericht vor A 1.67.0 und Tests ohne Werte unveraendert)
+        static string Zusatz(Abschnitt a) => (a.GpuMit + a.GpuOhne > 0 ? $", GPU mit {Ms(a.GpuMit, a.GpuMsMit)} ohne {Ms(a.GpuOhne, a.GpuMsOhne)} ms" : "")
+            + (a.Anteil > 0 ? string.Create(CultureInfo.InvariantCulture, $", Bildanteil bis {100 * a.Anteil:0} %") : "");
         var teile = alle.Select(a => string.Create(CultureInfo.InvariantCulture,
-            $"{TimeSpan.FromSeconds(a.Ab):hh\\:mm\\:ss} {100.0 * a.Mit / (a.Mit + a.Ohne):0} % ({a.Mit} von {a.Mit + a.Ohne} Bildern), {a.Teile} Hausteile, {a.Dreiecke} Dreiecke, B/s mit {Bs(a.Mit, a.MsMit)} ohne {Bs(a.Ohne, a.MsOhne)}"));
+            $"{TimeSpan.FromSeconds(a.Ab):hh\\:mm\\:ss} {100.0 * a.Mit / (a.Mit + a.Ohne):0} % ({a.Mit} von {a.Mit + a.Ohne} Bildern), {a.Teile} Hausteile, {a.Dreiecke} Dreiecke, B/s mit {Bs(a.Mit, a.MsMit)} ohne {Bs(a.Ohne, a.MsOhne)}{Zusatz(a)}"));
         return "Durchsicht je 10 s" + (_weg > 0 ? $" (die ersten {_weg} weggelassen)" : "") + ": " + string.Join("; ", teile);
     }
 }

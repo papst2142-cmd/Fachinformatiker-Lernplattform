@@ -86,6 +86,8 @@ public partial class Haupt
         // A 1.58.1 (Sammelliste 575): Auge der Ich-Sicht nie in einem Fahrzeug (Haupt.KameraSchutz.cs)
         KameraSchutz(f);
         KameraAnwenden(f.LageJetzt(), f.Spiel.ImInnenraum ? KameraInnenUrsprung : Vector3.Zero);
+        // A 1.67.0 (Weisung GU-45a): nur im Start-Test-Schritt "Durchsicht Abstand" die Kamera in festem Abstand vor dem Haus
+        DurchsichtAbstandKamera();
         // S 0.82.0 (P12-959): im Bildvergleich "nur die Stadt" keine Durchsicht (sie haengt an der Figur) und keine Namensschilder
         // (Bedienelemente des Spiels)
         if (!BilderprobeNurStadt)

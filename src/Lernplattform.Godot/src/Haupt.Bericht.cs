@@ -72,7 +72,9 @@ public partial class Haupt
         // A 1.59.1 (Sammelliste 579): GPU-Zeit mit und ohne durchsichtiges Haus, am Geraet gemessen
         _bildLog.Durchsicht.Aufnehmen(DurchsichtZahl > 0, gpuMs);
         // A 1.63.0 (P12-900 Punkt 1b): je 10 s Anteil, Hausteile/Dreiecke und B/s mit und ohne Durchsicht
-        _bildLog.DurchsichtJe10s.Aufnehmen((jetztMs - _bildLogAb) / 1000.0, abstandMs, DurchsichtZahl > 0 ? Math.Max(1, _durchTeile) : 0, _durchDreiecke);
+        // A 1.67.0 (Weisung GU-45a): dazu GPU-Zeit und Bildanteil der Durchsicht (Ursache des Einbruchs beim Heranzoomen am Geraet belegen)
+        _bildLog.DurchsichtJe10s.Aufnehmen((jetztMs - _bildLogAb) / 1000.0, abstandMs, DurchsichtZahl > 0 ? Math.Max(1, _durchTeile) : 0, _durchDreiecke,
+            gpuMs, DurchBildAnteil());
         if (jetztMs - _bildLogGeschrieben >= 10_000)
         {
             _bildLogGeschrieben = jetztMs;

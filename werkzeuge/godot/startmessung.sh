@@ -81,7 +81,8 @@ PY
   rm -f "$rc"; [ -f "$rc.vorher" ] && mv "$rc.vorher" "$rc"
   rm -f "$p/override.cfg"
 }
-mali durchsicht_mali
+# A 1.67.0 (Weisung GU-45a): dazu die Durchsicht aus festen Abstaenden (nur Angabe, Zeilen DURCHSICHTABSTAND)
+mali durchsicht_mali --durchsicht-abstand
 mali durchsicht_mali_gegenprobe --ohne-nachwaermen-vorpass
 mali durchsicht_wege_gegenprobe --ohne-nachwaermen-wege
 leer gegenprobe
@@ -114,6 +115,7 @@ echo "== Pruefzeilen im Hintergrund (GU-23, nur Gehen-Grenzen)"; grep -aE "PRUEF
 grep -E "^BILDREIHE|^FEHLER|^STARTMESSUNG" "$aus/pruefzeilen.txt" 2>/dev/null || echo "kein Bericht"
 echo "== Durchsicht wie am Lenovo (GU-28)"; grep -ahE "DURCHSICHT Vorpass|DURCHSICHTPROBE" "$aus/durchsicht_mali.log" | head -4
 grep -E "^MESSPUNKT Durchsicht|^FEHLER|^STARTMESSUNG" "$aus/durchsicht_mali.txt" 2>/dev/null || echo "kein Bericht"
+echo "== Durchsicht aus festen Abstaenden (GU-45a, nur Angabe)"; grep -ah "^DURCHSICHTABSTAND" "$aus/durchsicht_mali.log" | cut -c1-400 || true
 echo "== Durchsicht Gegenprobe ohne Nachwaermen der Tiefen-Fassungen (muss rot sein)"
 grep -E "^MESSPUNKT Durchsicht erstes|^FEHLER|^STARTMESSUNG" "$aus/durchsicht_mali_gegenprobe.txt" 2>/dev/null || echo "kein Bericht"
 echo "== Durchsicht-Wege Gegenprobe ohne Nachwaermen der Wege (muss rot sein)"
