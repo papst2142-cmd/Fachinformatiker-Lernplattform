@@ -20,6 +20,12 @@ window/size/viewport_height=720
 window/size/enable_toggle_fullscreen_shortcut=false
 window/stretch/mode="disabled"
 
+[editor]
+
+; A 1.66.2 (Godot 4.8, Weisung GU-37/GU-35 Variante a, SL 592/613): Import nur in einem Faden.
+; Mit 4.8 hing "godot --import" in figuren Teil 1 weiter 600 s (Hauptfaden wartet, Arbeiter im futex).
+import/use_multiple_threads=false
+
 [dotnet]
 
 project/assembly_name="Stadtbau.Godot"

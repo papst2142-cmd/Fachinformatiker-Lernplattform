@@ -123,6 +123,33 @@ runde() { # $1 Name, $2 kopflos|fenster
   fi
 }
 
+# A 1.66.2 (Weisung GU-37, Godot 4.8): Lauf 105 Intel-Mac, die Runden mit Fenster endeten direkt nach dem Banner ohne
+# jede Zeile. Nur bei Rot: Absturzbericht des Systems und je Grafiktreiber ein kurzer Start mit --verbose zeigen (aendert
+# nichts am Urteil, nur mehr Belege im Job-Protokoll).
+mac_diagnose() {
+  local name d f t rc pid
+  name=$(basename "$PROG")
+  echo "== Diagnose (nur bei Rot): Absturzberichte zu $name"
+  for d in "$HOME/Library/Logs/DiagnosticReports" /Library/Logs/DiagnosticReports; do
+    for f in $(ls -t "$d" 2>/dev/null | grep -i "$name" | head -n 3); do
+      echo "-- $d/$f"; cp "$d/$f" "$AUS/" 2>/dev/null || true
+      grep -aE '"exception"|"termination"|"type"|"signal"|"codes"|"indicator"|"faultingThread"|"symbol"|"imageIndex"|Exception Type|Termination Reason|Crashed Thread' "$d/$f" | head -n 40 | cut -c1-240
+    done
+  done
+  for t in metal vulkan opengl3; do
+    local D="$AUS/diagnose_$t"; rm -rf "$D"; mkdir -p "$D"
+    cp "$A/uebergabe.json" "$D/"
+    "$PROG" --resolution 1280x720 --rendering-driver "$t" --verbose -- --austausch "$D" --ende-nach 3 > "$AUS/diagnose_$t.log" 2>&1 &
+    pid=$!; rc=laeuft
+    for _ in $(seq 1 40); do sleep 1; kill -0 "$pid" 2>/dev/null || { wait "$pid"; rc=$?; break; }; done
+    [ "$rc" = laeuft ] && { kill -9 "$pid" 2>/dev/null; rc="nach 40 s noch da (beendet)"; }
+    pkill -9 -f "$PROG" 2>/dev/null || true
+    echo "== Diagnose Treiber $t: Ende $rc, $(wc -l < "$AUS/diagnose_$t.log") Zeilen"
+    grep -aiE "Vulkan|Metal|MoltenVK|OpenGL|Device|driver|ERROR|crash|signal|GRAFIKWEG plan" "$AUS/diagnose_$t.log" | head -n 25 | cut -c1-240
+    echo "-- letzte Zeilen:"; tail -n 12 "$AUS/diagnose_$t.log" | cut -c1-240
+  done
+}
+
 runde runde1 kopflos
 runde runde2 kopflos
 if [ "$NUR_KOPFLOS" != kopflos ]; then
@@ -130,6 +157,7 @@ if [ "$NUR_KOPFLOS" != kopflos ]; then
   rm -f "$HOME/Library/Application Support/Godot/app_userdata/Fachinformatiker Lernplattform Spiel/renderer.cfg" "$A/grafikweg.json"
   runde fenster1 fenster
   runde fenster2 fenster
+  [ "$fehler" = 0 ] || mac_diagnose
   echo "== grafikweg.json"; cat "$A/grafikweg.json" 2>/dev/null; echo
   python3 -I - "$A" "$AUS" <<'PY' || fehler=1
 import json, os, sys
