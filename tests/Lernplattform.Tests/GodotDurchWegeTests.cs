@@ -174,8 +174,23 @@ public sealed class GodotDurchWegeTests
         Assert.False(Lernplattform.GodotEngine.DurchRaster.LochWeg(0, 0, 1.0, false));
         var d = Quelle("Haupt.Durchsicht.cs");
         Assert.Contains("code = DurchRaster.MitLoch(code);", d, StringComparison.Ordinal);
-        Assert.Contains("DurchVariante(s, weg.Vorpass, weg.Loch)", d, StringComparison.Ordinal);
-        Assert.Contains("d3.Shader = DurchVariante(qs, false, true);", Quelle("Haupt.Nachwaermen.cs"), StringComparison.Ordinal);
+        Assert.Contains("DurchVariante(s, weg.Vorpass)", d, StringComparison.Ordinal);
+        // Lauf 1705: kein eigenes Programm fuer das Guckloch (sonst mehr vorzuwaermen, kalter Start nicht vor dem ersten Gehen fertig);
+        // ohne Guckloch ist der Kreis so gross, dass jeder Bildpunkt das volle Raster bekommt (gleiche Felder wie Block)
+        Assert.DoesNotContain("d3.Shader", Quelle("Haupt.Nachwaermen.cs"), StringComparison.Ordinal);
+        Assert.DoesNotContain("bool Loch), Shader>", d, StringComparison.Ordinal);
+        Assert.Contains("uniform float uLochR = 1000.0;", Lernplattform.GodotEngine.DurchRaster.LochUniforms, StringComparison.Ordinal);
+        Assert.Equal(1000f, Lernplattform.GodotEngine.DurchRaster.LochAus);
+        Assert.Contains("d.SetShaderParameter(NameLochR, DurchRaster.LochAus);", d, StringComparison.Ordinal);
+        for (var x = 0; x < 16; x++)
+        {
+            for (var y = 0; y < 16; y++)
+            {
+                // Block: mod(floor(x/4)+floor(y/4), 2) < 0.5 -> weg; Guckloch aus: lochD = Abstand/1000 Bildhoehen, immer innen
+                var block = ((x / 4) + (y / 4)) % 2 == 0;
+                Assert.Equal(block, Lernplattform.GodotEngine.DurchRaster.LochWeg(x, y, 1.5 / Lernplattform.GodotEngine.DurchRaster.LochAus, true));
+            }
+        }
     }
 
     [Fact]
@@ -214,7 +229,7 @@ public sealed class GodotDurchWegeTests
         Assert.Contains("var fest = DurchWege.FesterWeg(AlleArgs()) ?? (StartmessungDatei() is not null || BilderprobeAn ? 0 : null);", d, StringComparison.Ordinal);
         Assert.Contains("var rang = weg.RangVorn ? DurchRaster.Rang : 0;", d, StringComparison.Ordinal);
         Assert.Contains("foreach (var (quelle, d) in _durchJeQuelle)", d, StringComparison.Ordinal);
-        Assert.Contains("DurchVariante(s, weg.Vorpass, weg.Loch)", d, StringComparison.Ordinal);
+        Assert.Contains("DurchVariante(s, weg.Vorpass)", d, StringComparison.Ordinal);
         Assert.Contains("var vorpass = wegVorpass && VorpassFuerDurchsicht();", d, StringComparison.Ordinal);
         Assert.Contains("var wechsel = w.Bild(abstandMs, DurchsichtZahl > 0, gpuMs, cpuMs, DurchsichtZahl > 0 ? DurchBildAnteil() : 0);", d, StringComparison.Ordinal);
         Assert.Contains("DurchWegTakt(abstand, gpu, cpu);", Quelle("Haupt.cs"), StringComparison.Ordinal);

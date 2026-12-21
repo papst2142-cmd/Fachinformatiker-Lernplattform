@@ -98,7 +98,7 @@ public static class DurchRaster
     /// Bildflaeche des Hauses (waechst beim Heranzoomen nicht). Rand weich (<c>uLochWeich</c> = 1): im aeusseren Viertel faellt nur
     /// jedes vierte Feld weg; hart (0): bis zum Rand das volle Raster. Ohne Vorpass-Zeile (GU-45f Punkt 1).
     /// </summary>
-    public const string LochUniforms = "uniform vec2 uLochMitte = vec2(0.5, 0.5);\nuniform float uLochR = 0.2;\nuniform float uLochWeich = 1.0;\n";
+    public const string LochUniforms = "uniform vec2 uLochMitte = vec2(0.5, 0.5);\nuniform float uLochR = 1000.0;\nuniform float uLochWeich = 1.0;\n";
 
     /// <summary>Block des Gucklochs am Anfang von fragment() (ersetzt <see cref="Block"/>).</summary>
     public const string LochBlock =
@@ -114,6 +114,14 @@ public static class DurchRaster
 
     /// <summary>Vorgaben des Gucklochs: Radius als Anteil der Bildhoehe, Rand weich.</summary>
     public const float LochRadius = 0.22f;
+
+    /// <summary>
+    /// Radius ohne Guckloch (A 1.67.0, Lauf 1705): das Programm ohne Vorpass-Zeile hat den Guckloch-Block immer; ohne Guckloch ist der
+    /// Kreis so gross, dass jeder Bildpunkt weit innen liegt und das volle Raster gilt (gleiche Felder wie <see cref="Block"/>). So
+    /// braucht das Guckloch kein eigenes Programm (vorher 8 Programme mehr vorzuwaermen: der kalte Start war nicht mehr vor dem ersten
+    /// Gehen fertig, ein Bild stand 469/609 ms). Das Guckloch setzt nur den Radius.
+    /// </summary>
+    public const float LochAus = 1000f;
 
     /// <summary>Shader-Text mit Guckloch statt Raster (aus dem Text mit <see cref="Block"/>, sonst unveraendert).</summary>
     public static string MitLoch(string code)

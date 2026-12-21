@@ -165,7 +165,7 @@ public partial class Haupt
         d.RenderPriority = DurchRaster.Rang;
         if (quelle.Shader is { } s)
         {
-            d.Shader = DurchVariante(s, DurchWegeJetzt().Jetzt.Vorpass, DurchWegeJetzt().Jetzt.Loch);
+            d.Shader = DurchVariante(s, DurchWegeJetzt().Jetzt.Vorpass);
         }
         _matTeil[d] = _matTeil.TryGetValue(quelle, out var teil) ? teil : 0;
         _materialien.Add(d);
@@ -184,7 +184,7 @@ public partial class Haupt
         var rang = weg.RangVorn ? DurchRaster.Rang : 0;
         foreach (var (quelle, d) in _durchJeQuelle)
         {
-            if (quelle.Shader is { } s && DurchVariante(s, weg.Vorpass, weg.Loch) is var soll && d.Shader != soll)
+            if (quelle.Shader is { } s && DurchVariante(s, weg.Vorpass) is var soll && d.Shader != soll)
             {
                 d.Shader = soll;
             }
@@ -195,13 +195,15 @@ public partial class Haupt
                 d.RenderPriority = rang;
             }
         }
-        if (weg.Loch && _durchGesetzt.Count > 0)
+        // Guckloch nur ueber den Radius (DurchRaster.LochAus): ohne Guckloch zurueck auf das volle Raster, nur bei Aenderung geschrieben
+        if (_durchGesetzt.Count > 0 && (weg.Loch || _lochGesetzt.Count > 0))
         {
-            LochSetzen();
+            LochSetzen(weg.Loch);
         }
     }
 
     private static readonly StringName NameLochMitte = "uLochMitte", NameLochR = "uLochR", NameLochWeich = "uLochWeich";
+    /// <summary>Materialien, denen gerade ein Guckloch (kleiner Radius) gesetzt ist.</summary>
     private readonly HashSet<ShaderMaterial> _lochGesetzt = [];
     private Vector2 _lochMitte = new(-1, -1);
     private float _lochR = -1;
@@ -210,9 +212,20 @@ public partial class Haupt
     /// <summary>
     /// A 1.67.0 (Weisung GU-45f): Mitte des Gucklochs = Brust der Figur im Bild (Kamera-Projektion), je Bild nur bei Aenderung
     /// geschrieben (feste Namen, keine Speicheranforderung). Entwurf: <c>--loch-radius &lt;Anteil Bildhoehe&gt;</c>, <c>--loch-hart</c>.
+    /// <paramref name="an"/> = false: alle Materialien mit Guckloch zurueck auf <see cref="DurchRaster.LochAus"/> (volles Raster).
     /// </summary>
-    private void LochSetzen()
+    private void LochSetzen(bool an = true)
     {
+        if (!an)
+        {
+            foreach (var d in _lochGesetzt)
+            {
+                d.SetShaderParameter(NameLochR, DurchRaster.LochAus);
+            }
+            _lochGesetzt.Clear();
+            _lochMitte = new(-1, -1);
+            return;
+        }
         if (_lochR < 0)
         {
             var a = AlleArgs();
@@ -277,7 +290,7 @@ public partial class Haupt
         return _durchWege;
     }
 
-    private readonly Dictionary<(Shader Quelle, bool Vorpass, bool Loch), Shader> _durchShader = [];
+    private readonly Dictionary<(Shader Quelle, bool Vorpass), Shader> _durchShader = [];
     private bool? _durchVorpass;
 
     /// <summary>GU-12 Punkt 2: Vorpass-Zeile fuer dieses Geraet (<see cref="DurchRaster.VorpassNoetig"/>, Godots eigene Liste), einmal je Lauf.</summary>
@@ -299,10 +312,10 @@ public partial class Haupt
 
     /// <summary>Programm <paramref name="s"/> mit Raster (<see cref="DurchRaster"/>): uDurch fest 1 (oder als Uniform = 1), Block am Anfang von
     /// fragment(); mit Vorpass-Zeile nur, wenn das Geraet sie braucht und der Weg sie will (<paramref name="wegVorpass"/>, GU-29).</summary>
-    private Shader DurchVariante(Shader s, bool wegVorpass, bool loch = false)
+    private Shader DurchVariante(Shader s, bool wegVorpass)
     {
         var vorpass = wegVorpass && VorpassFuerDurchsicht();
-        if (_durchShader.TryGetValue((s, vorpass, loch), out var d))
+        if (_durchShader.TryGetValue((s, vorpass), out var d))
         {
             return d;
         }
@@ -314,13 +327,14 @@ public partial class Haupt
         {
             code = DurchRaster.MitVorpass(code);
         }
-        // A 1.67.0 (Weisung GU-45f): Guckloch um die Figur statt Raster ueber das ganze Haus (Weg der Mess-Fassung), ohne Vorpass-Zeile
-        if (loch)
+        else
         {
+            // A 1.67.0 (Weisung GU-45f, Lauf 1705): ohne Vorpass-Zeile immer mit Guckloch-Block; ohne Guckloch ist der Kreis so gross
+            // (DurchRaster.LochAus), dass das volle Raster gilt. Das Guckloch braucht so kein eigenes Programm (nichts mehr vorzuwaermen)
             code = DurchRaster.MitLoch(code);
         }
         d = new Shader { Code = code };
-        _durchShader[(s, vorpass, loch)] = d;
+        _durchShader[(s, vorpass)] = d;
         return d;
     }
 }
