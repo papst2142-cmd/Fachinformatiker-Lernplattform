@@ -24,6 +24,7 @@ public sealed partial class StadtSzene
 
         internal readonly List<object?> Objekte = [];
 
+
         public bool GleichWie(KachelAbdruck b)
         {
             if (Objekte.Count != b.Objekte.Count || !CollectionsMarshal.AsSpan(Bytes).SequenceEqual(CollectionsMarshal.AsSpan(b.Bytes)))
@@ -32,13 +33,22 @@ public sealed partial class StadtSzene
             }
             for (var i = 0; i < Objekte.Count; i++)
             {
-                if (!ReferenceEquals(Objekte[i], b.Objekte[i]))
+                if (!ReferenceEquals(Objekte[i], b.Objekte[i]) && !InhaltGleich(Objekte[i], b.Objekte[i]))
                 {
                     return false;
                 }
             }
             return true;
         }
+
+        /// <summary>
+        /// Weisung P12-1020 (B2): ein Modell, das fuer dieselbe Stelle neu entstand (Ersatzbaum, Fernform), ist nicht dasselbe Objekt,
+        /// zeichnet aber genau dasselbe, wenn Name, Ecken und Farben Zahl fuer Zahl gleich sind (mehr liest der Bau nicht aus dem
+        /// Modell). Muster (<see cref="Netz"/>) bleiben beim Vergleich des Objekts.
+        /// </summary>
+        internal static bool InhaltGleich(object? a, object? b) =>
+            a is GrafikModell x && b is GrafikModell y && x.Name == y.Name && x.Ecken.AsSpan().SequenceEqual(y.Ecken)
+            && x.Farben.AsSpan().SequenceEqual(y.Farben) && (x.EckFarben is null ? y.EckFarben is null : y.EckFarben is not null && x.EckFarben.AsSpan().SequenceEqual(y.EckFarben));
 
         internal void Zahl(int v) => Roh(v);
 
@@ -105,7 +115,19 @@ public sealed partial class StadtSzene
             });
             return (mit, ohne);
         }
+        lock (v.Sperre)
+        {
+            v.LaternenGenutzt.Clear();
+        }
         var abdruecke = KachelAbdruecke(grundlage.Instanzen, kacheln);
+        lock (v.Sperre)
+        {
+            // P12-1049: nur Laternen dieses Baus bleiben im Vorrat (geloeschte und verschobene fallen weg)
+            foreach (var weg in v.Laternen.Keys.Where(x => !v.LaternenGenutzt.Contains(x)).ToList())
+            {
+                v.Laternen.Remove(weg);
+            }
+        }
         Dictionary<Stadtteile.Kachel, (KachelAbdruck Ein, Netz Mit, Netz Ohne)> alt;
         Dictionary<string, (HausEingang Ein, Netz Netz)> altHaeuser;
         lock (v.Sperre)
@@ -116,6 +138,13 @@ public sealed partial class StadtSzene
         var jeHaus = new (HausEingang Ein, Netz Netz)?[Haeuser.Count];
         var hausKachel = Haeuser.Select(KachelVon).ToArray();
         var uebernommen = 0;
+        var haeuserNeu = 0;
+        // P12-1022: Zaehlung der neu gebauten Hausnetze (Beleg B1: Baum setzen/loeschen baut kein Haus mehr neu)
+        Netz HausNeu(StadtHaus haus)
+        {
+            Interlocked.Increment(ref haeuserNeu);
+            return HausNetz(haus);
+        }
         Parallel.For(0, kacheln.Count, i =>
         {
             var k = kacheln[i];
@@ -128,7 +157,7 @@ public sealed partial class StadtSzene
                 }
                 var haus = Haeuser[h];
                 var ein = HausEingangFuer(haus);
-                var netz = altHaeuser.TryGetValue(haus.Id, out var a) && a.Ein.GleichWie(ein) ? a.Netz : HausNetz(haus);
+                var netz = altHaeuser.TryGetValue(haus.Id, out var a) && a.Ein.GleichWie(ein) ? a.Netz : HausNeu(haus);
                 jeHaus[h] = (ein, netz);
                 haeuser.Add((haus, netz));
             }
@@ -161,8 +190,89 @@ public sealed partial class StadtSzene
             (v.Kacheln, v.KachelHaeuser) = (neu, neuHaeuser);
             v.KachelnUebernommen = uebernommen;
             v.KachelnNeu = kacheln.Count - uebernommen;
+            v.KachelHaeuserNeu = haeuserNeu;
         }
         return (mit, ohne);
+    }
+
+    /// <summary>Gegenprobe B2 (P12-1020): Laternen im Abdruck wieder mit dem grosszuegigen Umkreis (AsyncLocal, Sammelliste 307).</summary>
+    public static bool KachelAbdruckGrosszuegigFuerTests
+    {
+        get => KachelAbdruckGrosszuegig.Value;
+        set => KachelAbdruckGrosszuegig.Value = value;
+    }
+
+    private static readonly AsyncLocal<bool> KachelAbdruckGrosszuegig = new();
+
+    /// <summary>Rahmen (x, z) aller Ecken, die <see cref="Nachtlicht.Hinzu"/> fuer die Laterne nah baut (wie im Paket-Netz der Kachel),
+    /// und dieses Netz; in der Gegenprobe oder ohne Modell der Umkreis wie beim Bau und kein Netz.</summary>
+    private (float MinX, float MaxX, float MinZ, float MaxZ, Netz? Netz) LaterneRahmen(Nachtlicht.Laterne l)
+    {
+        var umkreis = (l.Ort.X - LaterneUmkreis, l.Ort.X + LaterneUmkreis, l.Ort.Y - LaterneUmkreis, l.Ort.Y + LaterneUmkreis, (Netz?)null);
+        if (KachelAbdruckGrosszuegig.Value || Grafik is null)
+        {
+            return umkreis;
+        }
+        var n = new Netz();
+        Nachtlicht.Hinzu(n, Grafik, l, fern: false);
+        if (n.AnzahlEcken == 0)
+        {
+            return umkreis;
+        }
+        float minX = float.MaxValue, maxX = float.MinValue, minZ = float.MaxValue, maxZ = float.MinValue;
+        for (var e = 0; e < n.AnzahlEcken; e++)
+        {
+            var p = n.Ort(e);
+            (minX, maxX, minZ, maxZ) = (MathF.Min(minX, p.X), MathF.Max(maxX, p.X), MathF.Min(minZ, p.Z), MathF.Max(maxZ, p.Z));
+        }
+        return (minX, maxX, minZ, maxZ, n);
+    }
+
+    /// <summary>Gegenprobe P12-1049: Laternen-Rahmen ohne Vorrat (AsyncLocal, Sammelliste 307).</summary>
+    public static bool LaterneVorratAusFuerTests
+    {
+        get => LaterneVorratAus.Value;
+        set => LaterneVorratAus.Value = value;
+    }
+
+    private static readonly AsyncLocal<bool> LaterneVorratAus = new();
+
+    /// <summary>
+    /// S 0.83.0 (Weisung P12-1049): <see cref="LaterneRahmen"/> mit dem Vorrat des Werkzeugs. Schluessel ist alles, was der Rahmen und
+    /// <see cref="Netz.NurKachel"/> lesen: Ort, Art (Doppelt) und Richtung der Laterne (Bitmuster), Breite und Tiefe der Stadt; die Grafik
+    /// haelt der Vorrat selbst (neue Grafik = leerer Vorrat). Die Antwort je Kachel wird beim ersten Fragen gerechnet und gemerkt. Ohne
+    /// Vorrat (Spiel) wie bisher.
+    /// </summary>
+    private (float MinX, float MaxX, float MinZ, float MaxZ, Netz? Netz, Func<Stadtteile.Kachel, bool> InKachel) LaterneRahmenMitVorrat(Nachtlicht.Laterne l)
+    {
+        if (_vorrat is not { } v || LaterneVorratAus.Value)
+        {
+            var r = LaterneRahmen(l);
+            return (r.MinX, r.MaxX, r.MinZ, r.MaxZ, r.Netz, k => r.Netz!.NurKachel(k, Breite, Tiefe).Indizes.Count > 0);
+        }
+        var schluessel = (l.Ort, l.Doppelt, l.Richtung, Breite, Tiefe, KachelAbdruckGrosszuegig.Value);
+        LaterneVorrat e;
+        lock (v.Sperre)
+        {
+            if (!v.Laternen.TryGetValue(schluessel, out e!))
+            {
+                var r = LaterneRahmen(l);
+                v.Laternen[schluessel] = e = new LaterneVorrat(r.MinX, r.MaxX, r.MinZ, r.MaxZ, r.Netz, []);
+            }
+            v.LaternenGenutzt.Add(schluessel);
+        }
+        var (breite, tiefe) = (Breite, Tiefe);
+        return (e.MinX, e.MaxX, e.MinZ, e.MaxZ, e.Netz, k =>
+        {
+            lock (e.Kacheln)
+            {
+                if (!e.Kacheln.TryGetValue(k, out var drin))
+                {
+                    e.Kacheln[k] = drin = e.Netz!.NurKachel(k, breite, tiefe).Indizes.Count > 0;
+                }
+                return drin;
+            }
+        });
     }
 
     /// <summary>Paket aus dem Vorrat: festes Netz von vorher, Haeuser von heute (Rechnung der Bytes wie <see cref="Nachlader.Packen(KachelNetze, bool)"/>).</summary>
@@ -432,13 +542,23 @@ public sealed partial class StadtSzene
             Trenner('L');
             foreach (var l in Laternen)
             {
-                Verteilen(l.Ort.X, l.Ort.X, l.Ort.Y, l.Ort.Y, LaterneUmkreis, au => Beruehrt(au, au.Kachel!.Value, l.Ort.X, l.Ort.X, l.Ort.Y, l.Ort.Y, LaterneUmkreis), x =>
+                // Weisung P12-1020 (B2): nur Kacheln, in denen nach dem Zuschneiden (Netz.NurKachel, je Dreieck fuer sich) wirklich ein
+                // Dreieck der Laterne bleibt. Der Bau nimmt die Laterne mit dem grosszuegigen Umkreis; bleibt beim Zuschneiden keines
+                // ihrer Dreiecke in der Kachel, aendert sie deren Netz nicht (vorher: Nachbar-Kachel neu gepackt)
+                // S 0.83.0 (P12-1049, Teilbau unter 400 ms): mit Vorrat kommen Rahmen und Kachel-Antworten einer Laterne aus dem letzten
+                // Bau, wenn alles gleich ist, was Nachtlicht.Hinzu und NurKachel lesen (Ort, Art, Richtung, Groesse, Grafik); sonst neu
+                var (lx0, lx1, lz0, lz1, laterne, inKachel) = LaterneRahmenMitVorrat(l);
+                Verteilen(lx0, lx1, lz0, lz1, 0f, au => laterne is null
+                    ? Beruehrt(au, au.Kachel!.Value, l.Ort.X, l.Ort.X, l.Ort.Y, l.Ort.Y, LaterneUmkreis)
+                    : Netz.Beruehrt(au.Kachel!.Value, lx0, lx1, lz0, lz1, Breite, Tiefe) && inKachel(au.Kachel!.Value), x =>
                 {
-                    x.Zahl(l.Nr);
+                    // Weisung P12-1012 (Teilbau): ohne die Nummer, das Netz der Laterne nimmt sie nicht (Nachtlicht.Hinzu); eine neue
+                    // Laterne nummerte sonst alle spaeteren um und jede Kachel mit einer solchen wurde neu gepackt
+                    // P12-1020 (B2): ohne das Ziel aus der Skizze, das Netz nimmt nur Ort, Art und Richtung (Nachtlicht.Hinzu, Lage);
+                    // das Ziel braucht nur die Pruefung "verschoben" (eine Laterne nebenan rueckte sonst ihr Ziel und packte neu)
                     x.Roh(l.Ort);
                     x.Wahr(l.Doppelt);
                     x.Roh(l.Richtung);
-                    x.Roh(l.Ziel);
                 });
             }
         }

@@ -496,17 +496,29 @@ public class GelaendeTests
         Gruen(Grundlage(), "Laterne steht auf einem Hügel");
     }
 
+    /// <summary>S 0.83.0 (Weisung P12-1044, Nico): "Baum zu schief am Hang" gibt es nicht mehr (Baeume duerfen am Hang stehen,
+    /// Pruefung jetzt "Rein-und-wieder-raus", <see cref="BaeumeAmHangTests"/>); die alte Regel bleibt als Gegenprobe rot.</summary>
     [Fact]
-    public void Regel6_BaumAmSteilenHang_Rot_AufDerKuppe_Gruen()
+    public void Regel6_BaumAmSteilenHang_AlteRegelRot_NeueRegelOhneSchief()
     {
         var a = Grundlage();
         AussenBearbeitung.HuegelWerteSetzen(a, H(0), 2, 1.5, false, 0);
         AussenBearbeitung.Setzen(a, AussenArt.Baum, 16, 13);
-        Rot(a, "Baum steht zu schief");
+        Gruen(a, "Baum steht zu schief");
+        StadtbauPruefung.BaumRegelAltFuerTests = true;
+        try
+        {
+            Rot(a, "Baum steht zu schief");
+        }
+        finally
+        {
+            StadtbauPruefung.BaumRegelAltFuerTests = false;
+        }
         var b = Grundlage();
         AussenBearbeitung.HuegelWerteSetzen(b, H(0), 3, 0.5, false, 0);
         AussenBearbeitung.Setzen(b, AussenArt.Baum, 15, 13);
         Gruen(b, "Baum steht zu schief");
+        Gruen(b, "Baum geht in den Hang");
     }
 
     [Fact]

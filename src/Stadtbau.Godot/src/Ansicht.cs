@@ -3,6 +3,7 @@ using Godot;
 using Lernplattform.Core.Spiel;
 using Lernplattform.Core.Spiel.Probe;
 using Lernplattform.Core.Stadtbau;
+using Lernplattform.GodotEngine;
 using Lernplattform.GodotSpiel;
 using Lernplattform.GodotTeil;
 using Stadtbau.Core;
@@ -44,7 +45,9 @@ public partial class Ansicht : StadtBild
         _minute = NachtGewaehlt() ? Nacht : Tag;
         SonneBauen();
         OberflaecheBauen();
-        if (Wert("--projekt") is { } datei)
+        BauenEinrichten();
+        LeistenBauen();
+        if ((Wert("--projekt") ?? BauprobeProjektAnlegen()) is { } datei)
         {
             ProjektOeffnen(datei);
         }
@@ -87,6 +90,7 @@ public partial class Ansicht : StadtBild
         {
             _projekt = GodotAnsicht.Oeffnen(datei, _vorrat, _ordner);
             _speichern.Disabled = _projekt.NurLesen;
+            BauenMitProjekt(_projekt);
             AuswahlZeigen(datei, null);
             Rechnen(GodotAnsicht.Stadt(_projekt), "Projekt „" + _projekt.Name + "“");
         }
@@ -122,7 +126,13 @@ public partial class Ansicht : StadtBild
         _rechnen = Task.Run(() =>
         {
             StadtSzene? szene = null;
-            var d = StadtRechnen.Rechnen(Quelle.Lesen, GD.Print, true, true, fest, jahreszeit, fassung, s => szene = s, alleOrte: true);
+            Stadtdaten d;
+            lock (_teilbau)
+            {
+                _teilbau.Pruefen = true;
+                d = StadtRechnen.Rechnen(Quelle.Lesen, GD.Print, true, true, fest, jahreszeit, fassung, s => szene = s, alleOrte: true, grafikDazu: GrafikDazu(fassung),
+                    teilbau: BauprobeOhneTeilbau ? null : _teilbau);
+            }
             return (d, szene ?? throw new InvalidOperationException("keine Szene"));
         });
     }
@@ -156,6 +166,7 @@ public partial class Ansicht : StadtBild
         _k = SpielKamera.Draussen(d.StartX, d.StartZ, szene.Breite, szene.Tiefe);
         _k.ZielY = szene.Gelaende is null ? 0f : szene.BodenHoehe(d.StartX, d.StartZ);
         Melden(_titel + (_projekt is null ? " (nur ansehen)" : ""));
+        InnenVorwaermen();
         BilderprobeStarten();
         return _d is null;
     }
@@ -166,19 +177,28 @@ public partial class Ansicht : StadtBild
         {
             return;
         }
-        delta = BilderprobeTakt(delta);
+        NeubauPruefen();
+        EntwurfPruefen();
+        InnenPruefen();
+        GrenzenNachNeustart();
+        _zeichen.QueueRedraw();
+        delta = InnenprobeTakt(EntwurfprobeTakt(BauprobeTakt(BilderprobeTakt(delta))));
+        BauprobeSchritt();
+        EntwurfprobeSchritt();
+        InnenprobeSchritt();
         _zeit += delta;
         BilderprobeSchritt();
         KameraSetzen();
         // Weisung P12-964 G2: Stadtteile um das Ziel der Kamera nachladen (die Kamera des Werkzeugs ist frei; im Spiel folgt sie der
         // Figur, dort laedt es um die Figur). Vorher blieb der Ort am Start, aus der Hoehe ueber der Mitte fehlten dann Haeuser.
-        if (_k is not null && _d is not null)
+        if (_k is not null && _d is not null && !InnenOffen)
         {
             _ort = new Vector3(_k.ZielX, _d.BodenAn(_k.ZielX, _k.ZielZ), _k.ZielZ);
         }
         KachelnAnwenden(false);
         InstanzenAuswaehlen();
         AugeUndZeitSetzen();
+        InnenTakt();
     }
 
     /// <summary>Godot-Kamera genau auf die Lage der Engine-Kamera (wie <c>Haupt.KameraAnwenden</c> des Spiels).</summary>
@@ -188,10 +208,13 @@ public partial class Ansicht : StadtBild
         {
             return;
         }
+        // S 0.83.0 (P12-1043 H3): naechste Ebene nie im Huegel, wie im Spiel (KameraFuehrung.Aktuell)
+        _k.HangBoden = KameraHang.Fuer(_szene?.Gelaende, InnenOffen || EntwurfOffen);
         var groesse = GetViewport().GetVisibleRect().Size;
         var l = KameraFuehrung.LageVon(_k, groesse.X / Math.Max(groesse.Y, 1f));
         var basis = new Basis(Gd3(l.Rechts), Gd3(l.Hoch), Gd3(l.Zurueck));
-        _kamera.GlobalTransform = new Transform3D(basis, Gd3(l.Auge));
+        // S 0.83.0 Schritt 3: der Innenraum liegt wie im Godot-Spiel um InnenAnsicht.Tiefe unter der Stadt
+        _kamera.GlobalTransform = new Transform3D(basis, Gd3(l.Auge) + (InnenOffen ? new Vector3(0, InnenAnsicht.Tiefe, 0) : Vector3.Zero));
         if (l.Versatz == 0f)
         {
             _kamera.Projection = Camera3D.ProjectionType.Perspective;

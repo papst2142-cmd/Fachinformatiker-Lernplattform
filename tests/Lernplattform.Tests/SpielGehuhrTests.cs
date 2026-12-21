@@ -199,6 +199,7 @@ public sealed class SpielGehuhrTests
         Py.Setzen((PyObjekt)f.Stadtdaten["uhr"]!, Gehuhr.NennerSchluessel, 105L);
         Assert.True(Gehuhr.HatNenner(f.Stadtdaten));
         Assert.Equal(8, StadtFassung.FormatFuer(f.Stadtdaten, f.Karte, f.Innenraeume, f.Licht is not null));
-        Assert.Equal(8, StadtFassung.FormatVersion);
+        // S 0.83.0 (P12-1037): hoechste Nummer 9 (neue Tuer-Farbe); die Uhr bleibt bei 8
+        Assert.Equal(9, StadtFassung.FormatVersion);
     }
 }

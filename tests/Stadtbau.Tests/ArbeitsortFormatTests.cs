@@ -145,7 +145,10 @@ public class ArbeitsortFormatTests
         // seit S 0.81.0 gibt es Format 8 (Nenner der Uhr): ohne Nenner passt die Nummer nicht, die naechste (9) ist neuer
         var acht = Assert.Throws<StadtbauFehler>(() => StadtFassung.Lesen(Encoding.UTF8.GetBytes(neu.Replace("\"formatversion\": 2,", "\"formatversion\": 8,", StringComparison.Ordinal))));
         Assert.Contains(acht.Funde, t => t.Contains("passt aber nicht zum Inhalt", StringComparison.Ordinal));
+        // seit S 0.83.0 gibt es Format 9 (neue Tuer-Farbe, P12-1037): ohne neue Tuer-Farbe passt die Nummer nicht, 10 ist neuer
         var neun = Assert.Throws<StadtbauFehler>(() => StadtFassung.Lesen(Encoding.UTF8.GetBytes(neu.Replace("\"formatversion\": 2,", "\"formatversion\": 9,", StringComparison.Ordinal))));
-        Assert.Contains(neun.Funde, t => t.Contains("neueren Fassung des Formats", StringComparison.Ordinal));
+        Assert.Contains(neun.Funde, t => t.Contains("passt aber nicht zum Inhalt", StringComparison.Ordinal));
+        var zehn = Assert.Throws<StadtbauFehler>(() => StadtFassung.Lesen(Encoding.UTF8.GetBytes(neu.Replace("\"formatversion\": 2,", "\"formatversion\": 10,", StringComparison.Ordinal))));
+        Assert.Contains(zehn.Funde, t => t.Contains("neueren Fassung des Formats", StringComparison.Ordinal));
     }
 }

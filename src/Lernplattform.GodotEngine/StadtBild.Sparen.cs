@@ -63,12 +63,82 @@ public partial class StadtBild
         {
             _sparenGefunden = n;
         }
-        return n == 0 ? s : new Shader { Code = code };
+        return n == 0 ? s : ShaderVomVorrat(code);
+    }
+
+    /// <summary>
+    /// P12-1012 (Teilbau unter 400 ms): das Werkzeug baut die Stadt nach jeder Aenderung neu auf. Jeder Aufruf in
+    /// <see cref="SparenLaden"/> (feste Reihenfolge, Nummer <see cref="_shaderNr"/>) bekommt seinen Shader vom letzten Aufbau wieder,
+    /// wenn der Code genau gleich ist; vorher war es jedes Mal ein neuer Shader, den Godot vor dem ersten Bild neu uebersetzte.
+    /// Gleicher Code, gleiches Bild; verschiedene Aufrufe bleiben verschiedene Shader wie bisher. Das Spiel baut einmal auf.
+    /// </summary>
+    private readonly Dictionary<int, (string Code, Shader Shader)> _shaderVorrat = [];
+    private int _shaderNr;
+
+    private Shader ShaderVomVorrat(string code)
+    {
+        var nr = _shaderNr++;
+        if (_shaderVorrat.TryGetValue(nr, out var alt) && string.Equals(alt.Code, code, StringComparison.Ordinal))
+        {
+            return alt.Shader;
+        }
+        var neu = new Shader { Code = code };
+        _shaderVorrat[nr] = (code, neu);
+        return neu;
     }
 
     /// <summary>Nach TeileLaden: Originale merken, Teile durch die Spar-Fassung ersetzen, dazu die Fest-Fassungen (GP-22).</summary>
     private protected void SparenLaden(bool texAn, bool schattenAn)
     {
+        // S 0.83.0 (P12-1049, Teilbau unter 400 ms): gleiche Eingaben wie beim letzten Aufbau (dieselben Shader-Objekte aus TeileLaden,
+        // gleiche Schalter) = dieselben Fassungen; dann ohne die Text-Ersetzungen (vorher 16-110 ms je Neubau im Bild-Faden). Gleiche
+        // Shader-Objekte, gleiches Bild. Das Spiel laedt einmal.
+        var schluessel = (string.Join(",", _stadtTeile.Concat(_instanzTeile).Select(x => x.GetInstanceId())), texAn, schattenAn);
+        if (_sparenLetzt is { } l && l.Schluessel == schluessel)
+        {
+            l.Ergebnis.Zurueck(this);
+            GD.Print("GPBERICHT " + SparZeile());
+            GD.Print("GPBERICHT " + FestZeile());
+            return;
+        }
+        SparenRechnen(texAn, schattenAn);
+        _sparenLetzt = (schluessel, SparStand.Von(this));
+    }
+
+    private ((string, bool, bool) Schluessel, SparStand Ergebnis)? _sparenLetzt;
+
+    /// <summary>P12-1049: alle Felder, die <see cref="SparenRechnen"/> setzt (Kopien der Felder, dieselben Shader-Objekte).</summary>
+    private sealed record SparStand(Shader[] StadtOrig, Shader[] InstanzOrig, Shader[] StadtTeile, Shader[] InstanzTeile, Shader[][] StadtFest, Shader[][] InstanzFest,
+        Shader[][] BewegtFest, Shader[][] StadtFestDurch, Shader[][] InstanzFestDurch, int SparenGefunden, int FestGefunden, string FestWerte, bool DurchWeg, int ShaderNr)
+    {
+        private static Shader[][] Kopie(Shader[][] x) => [.. x.Select(y => (Shader[])y.Clone())];
+
+        public static SparStand Von(StadtBild b) => new((Shader[])b._stadtOrig.Clone(), (Shader[])b._instanzOrig.Clone(), (Shader[])b._stadtTeile.Clone(),
+            (Shader[])b._instanzTeile.Clone(), Kopie(b._stadtFest), Kopie(b._instanzFest), Kopie(b._bewegtFest), Kopie(b._stadtFestDurch), Kopie(b._instanzFestDurch),
+            b._sparenGefunden, b._festGefunden, b._festWerte, b._durchWeg, b._shaderNr);
+
+        public void Zurueck(StadtBild b)
+        {
+            static void In(Shader[] von, Shader[] nach) => Array.Copy(von, nach, von.Length);
+            In(StadtOrig, b._stadtOrig);
+            In(InstanzOrig, b._instanzOrig);
+            In(StadtTeile, b._stadtTeile);
+            In(InstanzTeile, b._instanzTeile);
+            for (var i = 0; i < 2; i++)
+            {
+                In(StadtFest[i], b._stadtFest[i]);
+                In(InstanzFest[i], b._instanzFest[i]);
+                In(BewegtFest[i], b._bewegtFest[i]);
+                In(StadtFestDurch[i], b._stadtFestDurch[i]);
+                In(InstanzFestDurch[i], b._instanzFestDurch[i]);
+            }
+            (b._sparenGefunden, b._festGefunden, b._festWerte, b._durchWeg, b._shaderNr) = (SparenGefunden, FestGefunden, FestWerte, DurchWeg, ShaderNr);
+        }
+    }
+
+    private void SparenRechnen(bool texAn, bool schattenAn)
+    {
+        _shaderNr = 0;
         for (var t = 0; t < 4; t++)
         {
             _stadtOrig[t] = _stadtTeile[t];
@@ -150,7 +220,7 @@ public partial class StadtBild
             _festGefunden = n;
             _festWerte = string.Join(", ", werte.Where(w => w.Name != "uTiefeAn").Select(w => w.Name + "=" + (w.Wert > 0.5f ? "1" : "0")));
         }
-        return n == 0 ? s : new Shader { Code = code };
+        return n == 0 ? s : ShaderVomVorrat(code);
     }
 
     private protected string FestZeile() => $"Festwerte (GP-22, gleiches Bild): {_festGefunden} von 6 Schaltern im Stadt-Shader fest ({_festWerte}; uTiefeAn je Stufe: Mittel/Hoch 1, Niedrig 0){(_durchWeg ? "; Schachbrett-discard entfernt" : "; Schachbrett-discard NICHT entfernt")}"

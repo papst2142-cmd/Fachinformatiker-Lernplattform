@@ -181,6 +181,10 @@ public class ZeichenStrangTests
         {
             return (n, n + 1, n + 2, n + 3);
         }
+        if (t == typeof(Gelaende))
+        {
+            return new Gelaende([], new Dictionary<(int I, int J), float> { [((int)n, 0)] = 0.5f });
+        }
         throw new InvalidOperationException("Feldart neu, bitte im Test ergaenzen: " + t);
     }
 

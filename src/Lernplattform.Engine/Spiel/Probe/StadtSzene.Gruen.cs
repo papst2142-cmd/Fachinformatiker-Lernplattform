@@ -15,13 +15,59 @@ public sealed partial class StadtSzene
     /// Nachtrag 1 zu P7-13 (Wunsch 1): schiebt einen Baum, dessen Krone eine gesperrte Linie beruehrt, quer
     /// von ihr weg, bis er frei steht (z. B. der Baum der Wohnung, der sonst auf der Kreuzung stand).
     /// </summary>
+    /// <summary>Gegenprobe P12-1012: Orte kommen aus dem Vorrat, ohne ihr Setzen der Baeume nachzurechnen (Test muss rot werden).</summary>
+    public static bool SetzungenNichtPruefenFuerTests
+    {
+        get => SetzungenNichtPruefen.Value;
+        set => SetzungenNichtPruefen.Value = value;
+    }
+
+    private static readonly AsyncLocal<bool> SetzungenNichtPruefen = new();
+
     private sealed class BaumPlaner(List<(IReadOnlyList<Vector2> Linie, float Halb)> sperren)
     {
         public List<(IReadOnlyList<Vector2> Linie, float Halb)> Sperren { get; } = sperren;
 
         public List<(Vector2 Mitte, float R)> Gesetzt { get; } = [];
 
+        /// <summary>S 0.83.0 (P12-1044): Index in den Stuecken -> Mitte des gesetzten Baums (fuer den Fuss am Hang).</summary>
+        public Dictionary<int, Vector2> BaumStuecke { get; } = [];
+
+        /// <summary>
+        /// P12-1012 (Teilbau unter 400 ms): waehrend ein Ort gebaut wird, haelt der Planer jedes Setzen fest (Eingabe und Ergebnis).
+        /// Ein Ort kommt nur aus dem Vorrat, wenn jedes festgehaltene Setzen mit den heutigen Sperren genau dasselbe ergibt
+        /// (<see cref="GleichGesetzt"/>); so haengt sein Schluessel nicht mehr an allen Sperren der Stadt.
+        /// </summary>
+        public List<(float X, float Z, float R, Vector2 P)>? Aufzeichnung { get; set; }
+
         public Vector2 Setzen(float x, float z, float r)
+        {
+            var p = Rechnen(x, z, r);
+            Gesetzt.Add((p, r));
+            Aufzeichnung?.Add((x, z, r, p));
+            return p;
+        }
+
+        /// <summary>Jedes festgehaltene Setzen ergibt mit den heutigen Sperren dieselbe Stelle (Bit fuer Bit).</summary>
+        public bool GleichGesetzt(IReadOnlyList<(float X, float Z, float R, Vector2 P)> setzungen)
+        {
+            if (SetzungenNichtPruefen.Value)
+            {
+                return true;
+            }
+            foreach (var (x, z, r, p) in setzungen)
+            {
+                var q = Rechnen(x, z, r);
+                if (BitConverter.SingleToInt32Bits(q.X) != BitConverter.SingleToInt32Bits(p.X)
+                    || BitConverter.SingleToInt32Bits(q.Y) != BitConverter.SingleToInt32Bits(p.Y))
+                {
+                    return false;
+                }
+            }
+            return true;
+        }
+
+        private Vector2 Rechnen(float x, float z, float r)
         {
             var p = new Vector2(x, z);
             for (var runde = 0; runde < 20; runde++)
@@ -45,7 +91,6 @@ public sealed partial class StadtSzene
                 }
                 p += weg;
             }
-            Gesetzt.Add((p, r));
             return p;
         }
 
@@ -129,6 +174,12 @@ public sealed partial class StadtSzene
     /// Leer mit <c>Tuerfeld.PlatteAltFuerProbe</c> oder <c>StufeAltFuerProbe</c> (Gegenproben, Zeichnen wie bis A 1.55.4).
     /// </summary>
     public IReadOnlySet<int> PlattenTeile { get; private init; } = new HashSet<int>();
+
+    /// <summary>
+    /// Weisung P12-1037: eigene Tuer-Farben der Stadt (<see cref="Gebaeudefarben.EigeneTueren"/>). Teile am Haus in einer dieser
+    /// Farben (Rahmen der gezeichneten Tuer, Windfang) bekommen keine Jahreszeit; leer ohne eigene Tuer-Farbe (alles wie vorher).
+    /// </summary>
+    public IReadOnlySet<Vector3> EigeneTuerFarben { get; private init; } = new HashSet<Vector3>();
 
     /// <summary>A 1.56.1 (GP-74 T1): nur fuer die Gegenprobe der Tests: die Platten bekommen Schnee wie bis A 1.55.4 (AsyncLocal).</summary>
     public static bool PlattenSchneeFuerProbe { get => PlattenSchnee.Value; set => PlattenSchnee.Value = value; }
@@ -285,6 +336,16 @@ public sealed partial class StadtSzene
     private static void Baum(List<Teil> teile, List<ModellStueck> stuecke, GrafikBibliothek? grafik, BaumPlaner planer, float x, float z, float r)
     {
         (x, z) = planer.Setzen(x, z, r) is var p ? (p.X, p.Y) : default;
+        var vor = stuecke.Count;
+        BaumStueck(teile, stuecke, grafik, x, z, r);
+        for (var i = vor; i < stuecke.Count; i++)
+        {
+            planer.BaumStuecke[i] = new Vector2(x, z);
+        }
+    }
+
+    private static void BaumStueck(List<Teil> teile, List<ModellStueck> stuecke, GrafikBibliothek? grafik, float x, float z, float r)
+    {
         if (grafik is not null && Tanne(x, z) is { } tname)
         {
             // Phase 8 W11 (Sammelliste 160): etwa jeder dritte Baum eine Tanne aus dem Graveyard Kit (eigenes Netz,

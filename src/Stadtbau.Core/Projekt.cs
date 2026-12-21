@@ -41,9 +41,10 @@ public sealed partial class Projekt
     /// Texturwahl (Teil "stadtdaten/texturen" oder ein Raum mit "bodentextur", im Stand oder im Verlauf). 9 seit S 0.78.0 (Welle G5c,
     /// Weisung P12-619 Punkt 3): nur eine Datei mit einer Senke (gemalte Hoehe unter 0, im Stand oder im Verlauf). Die Uhr der Stadt
     /// (S 0.81.0, 13 Minuten je 105 Schritte) steht nicht im Projekt: sie kommt beim Oeffnen aus der Vorgabe des Werkzeugs
-    /// (<see cref="Aussen.UhrVorgabeSetzen"/>), darum keine neue Nummer.
+    /// (<see cref="Aussen.UhrVorgabeSetzen"/>), darum keine neue Nummer. 10 seit S 0.83.0 (Weisung P12-1037): nur eine Datei mit einer
+    /// Tuer-Farbe, die es vorher nicht gab (Blau, Grau oder eigene Farbe, im Stand oder im Verlauf; <see cref="NeueTuerImText"/>).
     /// </summary>
-    public const long FormatVersion = 9;
+    public const long FormatVersion = 10;
 
     /// <summary>
     /// Formatnummer beim Schreiben: 5 fuer eine leere Stadt groesser als 64 je Seite oder mit dem Teil "stadtdaten/stadtteile"
@@ -52,7 +53,8 @@ public sealed partial class Projekt
     /// Frage) steht dort maskiert (<c>\"arbeitsort\": </c>) und zaehlt darum nicht.
     /// </summary>
     internal static long FormatFuer(string aussenText, string verlaufText, (double Breite, double Hoehe)? leer = null, bool spielRaeume = false, bool texturen = false) =>
-        SenkeImText(aussenText) || SenkeImText(verlaufText) ? 9
+        NeueTuerImText(aussenText) || NeueTuerImText(verlaufText) ? 10
+        : SenkeImText(aussenText) || SenkeImText(verlaufText) ? 9
         : texturen || aussenText.Contains(TexturSchluessel, StringComparison.Ordinal) || verlaufText.Contains(TexturSchluessel, StringComparison.Ordinal)
             || verlaufText.Contains(BodenTexturSchluessel, StringComparison.Ordinal) ? 8
         : spielRaeume || verlaufText.Contains(SpielOrtSchluessel, StringComparison.Ordinal) ? 7
@@ -71,6 +73,15 @@ public sealed partial class Projekt
 
     [System.Text.RegularExpressions.GeneratedRegex(@"\[\d+, \d+, -\d+\]")]
     private static partial System.Text.RegularExpressions.Regex SenkeMuster();
+
+    /// <summary>
+    /// S 0.83.0 (P12-1037): eine Tuer-Farbe ausser den vier alten Kennungen im Text (<c>"tuer": "blau"</c>, <c>"tuer": "#2F4A6B"</c>).
+    /// Sonst hat "tuer" nie einen Text als Wert (Tueren der Blueprints und Grundrisse sind Objekte oder Listen).
+    /// </summary>
+    internal static bool NeueTuerImText(string text) => text.Contains("\"tuer\": \"", StringComparison.Ordinal) && NeueTuerMuster().IsMatch(text);
+
+    [System.Text.RegularExpressions.GeneratedRegex("\"tuer\": \"(?!(?:braun|schwarz|weiss|creme)\")")]
+    private static partial System.Text.RegularExpressions.Regex NeueTuerMuster();
 
     /// <summary>Teil der Texturwahl der Haeuser in "aussen" und im Verlauf (S 0.77.0).</summary>
     private const string TexturSchluessel = "\"stadtdaten/" + Texturen.Schluessel + "\": ";

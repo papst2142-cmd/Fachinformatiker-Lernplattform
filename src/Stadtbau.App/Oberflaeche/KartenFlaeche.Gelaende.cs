@@ -125,44 +125,9 @@ public sealed partial class KartenFlaeche
 
     // ---- Pinsel ----------------------------------------------------------------------------------
 
-    private PinselArt? _pinselArt;
     private readonly List<V2> _pinselZug = [];
     private V2 _pinselStart;
 
-    /// <summary>Pinsel an (Heben, Senken, Glaetten) oder aus (null). An: kein Setzen, keine Auswahl, kein Massband.</summary>
-    public PinselArt? GelaendePinsel
-    {
-        get => _pinselArt;
-        set
-        {
-            if (_pinselArt == value)
-            {
-                return;
-            }
-            _pinselArt = value;
-            _pinselZug.Clear();
-            if (value is not null)
-            {
-                SetzenBeenden();
-                MassbandAn = false;
-                NamenAn = false;
-                PlaetzeAn = false;
-                Waehlen(null);
-            }
-            PinselGeaendert?.Invoke();
-            Gemeldet?.Invoke(value is null ? Texte.PinselAus : Texte.PinselHinweis);
-            InvalidateVisual();
-        }
-    }
-
-    /// <summary>Groesse des Pinsels (Halbmesser in Feldern, <see cref="AussenBearbeitung.PinselGroessen"/>).</summary>
-    public float PinselGroesse { get; set; } = 1f;
-
-    /// <summary>Welle E4 Nachtrag: Staerke eines Zugs (<see cref="AussenBearbeitung.PinselStaerken"/>), voreingestellt „Mittel“.</summary>
-    public float PinselStaerke { get; set; } = AussenBearbeitung.PinselStaerken[1];
-
-    /// <summary>Pinsel an/aus oder anderer Pinsel (Knoepfe markieren).</summary>
-    public event Action? PinselGeaendert;
 
     /// <summary>Start-Test: Stellen des laufenden Zugs (Welt).</summary>
     public IReadOnlyList<V2> PinselZugPunkte => _pinselZug;
@@ -210,25 +175,10 @@ public sealed partial class KartenFlaeche
         }
     }
 
-    /// <summary>Einen Pinselzug ueber die Weltpunkte malen (ein Schritt; auch fuer den Start-Test). false = nichts geaendert.</summary>
-    internal bool PinselZugAnwenden(IReadOnlyList<V2> zug)
-    {
-        if (_projekt is null || _projekt.NurLesen || _pinselArt is not { } art)
-        {
-            return false;
-        }
-        var groesse = PinselGroesse;
-        var staerke = PinselStaerke;
-        var malbar = _projekt.PinselMalbar();
-        var malbarSenke = _projekt.PinselMalbar(senke: true);
-        var geaendert = _projekt.AussenAendern(Texte.PinselZug, a => AussenBearbeitung.Pinselzug(a, art, zug, groesse, staerke, malbar, malbarSenke) > 0);
-        Gemeldet?.Invoke(geaendert ? Texte.PinselZug : Texte.PinselNichts);
-        return geaendert;
-    }
 
     private void PinselZeichnen(DrawingContext ctx)
     {
-        if (_pinselArt is null || _pinselZug.Count == 0)
+        if (GelaendePinsel is null || _pinselZug.Count == 0)
         {
             return;
         }

@@ -415,8 +415,10 @@ public partial class Haupt
         // Figur-Szene im Start-Strang spaeter da als das Vorwaermen fertig ist). Jetzt endet sie erst, wenn auch das Laden bis zum
         // Menue fertig ist (LadenFertig); hoechstens EndeNachSpaetestensMs spaeter auf jeden Fall (kein Haengen ohne Bild).
         // GU-15 Schritt 1: auch die Pruefzeilen im Hintergrund samt Zwischenspeicher (sonst fehlte er der naechsten Runde)
+        // S 0.83.0 (Lauf 1681): auch die Kamera-Fahrt der Pruefung (--pruefsummen), sonst fehlte ihre Zeile KAMERA_HANG
         if (_endeNachMs > 0 && jetzt >= _endeNachMs && _messPhase < 0 && _vorwaermen < 0
-            && ((_ladeFertig && _pruefzeilen is null or { IsCompleted: true }) || jetzt >= _endeNachMs + EndeNachSpaetestensMs))
+            && ((_ladeFertig && _pruefzeilen is null or { IsCompleted: true } && _kameraHang is null or { IsCompleted: true })
+                || jetzt >= _endeNachMs + EndeNachSpaetestensMs))
         {
             _endeNachMs = -1;
             Zurueck();

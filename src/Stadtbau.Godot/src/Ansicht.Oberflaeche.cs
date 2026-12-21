@@ -7,8 +7,7 @@ namespace Stadtbau.GodotWerkzeug;
 /// <summary>
 /// S 0.82.0 (W1): Bedienleiste oben wie die Kopfzeile des bisherigen Werkzeugs, nur die Teile von W1 (Texte aus
 /// <see cref="Texte"/>, gleiche Woerter): Projektliste mit "Projekt öffnen", Fassungen von Stadt 1 zum Ansehen, "Projekt speichern"
-/// und eine Meldezeile. Kamera mit der Maus wie die 3D-Ansicht des Werkzeugs (Texte.Ansicht3DHinweis): rechte Taste drehen und
-/// kippen, linke Taste ziehen verschiebt, Rad zoomt (Regeln der Engine, <see cref="Lernplattform.Core.Spiel.Kamerabedienung"/>).
+/// und eine Meldezeile. Seit S 0.83.0 gehen Maus und Finger an die Auswertung der 3D-Ansicht (Ansicht.Bauen.cs).
 /// </summary>
 public partial class Ansicht
 {
@@ -16,10 +15,13 @@ public partial class Ansicht
     private OptionButton _liste = null!;
     private Button _oeffnen = null!, _speichern = null!;
     private Label _meldung = null!;
+    private PanelContainer _kopf = null!;
     private readonly List<(string? Datei, long? Fassung)> _eintraege = [];
-    private bool _rechts, _links;
 
     private OptionButton _lichtWahl = null!, _jahrWahl = null!, _festWahl = null!;
+
+    /// <summary>Reihe der Kopfleiste (S 0.83.0: dort steht auch „Gebäude entwerfen“).</summary>
+    private HFlowContainer _kopfReihe = null!;
 
     /// <summary>Weisung P12-964 G3: Groesse der Leiste nach der Systemskalierung wie das bisherige Werkzeug (es uebergibt seine
     /// Skalierung mit <c>--skalierung</c>; allein gestartet die des Bildschirms, mindestens 1).</summary>
@@ -40,14 +42,17 @@ public partial class Ansicht
         var sk = Skalierung();
         var schrift = GD.Load<FontFile>("res://schrift/Roboto-Regular.ttf");
         var thema = new Theme { DefaultFont = schrift, DefaultFontSize = (int)Math.Round(18 * sk) };
+        LeistenDeckend(thema);
         var leiste = new PanelContainer { Theme = thema };
         leiste.SetAnchorsPreset(Control.LayoutPreset.TopWide);
+        _kopf = leiste;
         _oberflaeche.AddChild(leiste);
         // Weisung P12-964 G3/G4: die Leiste bricht um, wenn das Fenster schmal ist (vorher ragten Teile rechts aus dem Fenster)
         var reihe = new HFlowContainer();
         reihe.AddThemeConstantOverride("h_separation", (int)Math.Round(8 * sk));
         reihe.AddThemeConstantOverride("v_separation", (int)Math.Round(4 * sk));
         leiste.AddChild(reihe);
+        _kopfReihe = reihe;
         reihe.AddChild(new Label { Text = Werkzeug.Name + " " + Werkzeug.Anzeige + " · Godot (Test)" });
         _liste = new OptionButton { CustomMinimumSize = new Vector2(320, 40) * sk, FocusMode = Control.FocusModeEnum.None };
         reihe.AddChild(_liste);
@@ -99,7 +104,7 @@ public partial class Ansicht
     }
 
     /// <summary>Das Werkzeug mit dieser Stadt (Projekt oder Fassung) und der Wahl der Leiste neu starten; dieses Fenster endet.</summary>
-    private void NeuStarten(string? datei, long? fassung)
+    private void NeuStarten(string? datei, long? fassung, params string[] dazu)
     {
         var o = _ordner;
         var vorschau = new Ansicht3D.Einstellung(_lichtWahl.Selected == 1, GodotAnsicht.Jahreszeiten[Math.Max(_jahrWahl.Selected, 0)].Wert,
@@ -109,6 +114,7 @@ public partial class Ansicht
         {
             neu.AddRange(["--fassung", n.ToString(CultureInfo.InvariantCulture)]);
         }
+        neu.AddRange(dazu);
         OS.CreateProcess(OS.GetExecutablePath(), [.. OS.GetCmdlineArgs().TakeWhile(a => a != "--"), .. neu]);
         GetTree().Quit(0);
     }
@@ -219,25 +225,19 @@ public partial class Ansicht
         {
             return;
         }
-        var hoehe = GetViewport().GetVisibleRect().Size.Y;
-        switch (e)
+        // S 0.83.0 Schritt 2: im Editor „Gebäude entwerfen“ an dessen Auswertung (EntwurfDreiAblauf, Stadtbau.Core)
+        if (EntwurfOffen)
         {
-            case InputEventMouseButton { ButtonIndex: MouseButton.WheelUp or MouseButton.WheelDown, Pressed: true } rad:
-                Lernplattform.Core.Spiel.Kamerabedienung.Mausrad(_k, (rad.ButtonIndex == MouseButton.WheelUp ? 1 : -1) * (rad.Factor > 0 ? rad.Factor : 1f));
-                break;
-            case InputEventMouseButton { ButtonIndex: MouseButton.Right } m:
-                _rechts = m.Pressed;
-                break;
-            case InputEventMouseButton { ButtonIndex: MouseButton.Left } m:
-                _links = m.Pressed;
-                break;
-            case InputEventMouseMotion mm when _rechts:
-                _k.Drehen(-mm.Relative.X * Lernplattform.Core.Spiel.Probe.Kameragriff.GradJePunkt);
-                Lernplattform.Core.Spiel.SpielKamera.Neigen(_k, -mm.Relative.Y * Lernplattform.Core.Spiel.SpielKamera.NeigenJePunkt);
-                break;
-            case InputEventMouseMotion mm when _links:
-                Lernplattform.Core.Spiel.Kamerabedienung.Ziehen(_k, false, mm.Relative.X, mm.Relative.Y, hoehe);
-                break;
+            EingabeAnEntwurf(e);
+            return;
         }
+        // S 0.83.0 Schritt 3: im Innenraum an dessen Auswertung (InnenDreiAblauf, Stadtbau.Core)
+        if (InnenOffen)
+        {
+            EingabeAnInnen(e);
+            return;
+        }
+        // S 0.83.0 Schritt 1: Maus und Finger wie die 3D-Ansicht des bisherigen Werkzeugs (DreiAblauf, Stadtbau.Core)
+        EingabeAnDrei(e);
     }
 }

@@ -31,6 +31,17 @@ public static class Tannenersatz
 
     private static readonly AsyncLocal<bool> Aus = new();
 
+    /// <summary>
+    /// Gegenprobe P12-1046 Punkt 1: Saeulen mit der alten runden Schnee-Kappe (4 Seiten, breiter als die oberste Lage, schwebt);
+    /// nur Tests und Vergleichsbilder, je Ablauf.
+    /// </summary>
+    public static bool KappeAltFuerTests { get => KappeAlt.Value; set => KappeAlt.Value = value; }
+
+    private static readonly AsyncLocal<bool> KappeAlt = new();
+
+    /// <summary>Kennung der Schnee-Kappe einer Saeule: Gruen 255 in der Eckfarbe, im Netz Marke + <see cref="KappeZusatz"/>.</summary>
+    public const int KappeZusatz = 14;
+
     /// <summary>Werden Tannen ersetzt (immer, ausser in der Gegenprobe)?</summary>
     public static bool An => !Aus.Value;
 
@@ -188,12 +199,12 @@ public static class Tannenersatz
     /// <summary>Ersatz mit Schnee (leicht/mehr) und Form (Vorbild/Hoehe wie heute); <paramref name="wahl"/> = W-Modell.</summary>
     public static GrafikModell Ersatz(GrafikModell original, int art, bool mehr, bool schlank, bool wahl)
     {
-        var code = (art * 8) + (mehr ? 1 : 0) + (schlank ? 2 : 0) + (wahl ? 4 : 0);
+        var code = (art * 8) + (mehr ? 1 : 0) + (schlank ? 2 : 0) + (wahl ? 4 : 0) + (KappeAlt.Value ? 1000 : 0);
         lock (Vorrat)
         {
             if (!Vorrat.TryGetValue((original.Name, code), out var m))
             {
-                m = Bauen(original, art, schlank && !wahl, wahl ? "#W" : "");
+                m = Bauen(original, art, schlank && !wahl, (wahl ? "#W" : "") + (KappeAlt.Value ? "#KA" : ""));
                 if (m.Dreiecke > original.Dreiecke)
                 {
                     throw new InvalidOperationException($"Tannenersatz {Name(art)} {original.Name}: {m.Dreiecke} > {original.Dreiecke} Dreiecke");
@@ -279,7 +290,7 @@ public static class Tannenersatz
         var marke = Texturen.Marke(Nadel + (mehrM ? 2 : 0)) + 0.5f;
         return (d, grund, oben, hoehe) => art[d] switch
         {
-            1 => eigen ? new Vector3(grund.X, marke + (12f * Math.Clamp(((grund.Y * 255f) - 100f) / 100f, 0f, 1f)), grund.Z) : new Vector3(0.5f, marke + 7f, 0.5f),
+            1 => eigen ? new Vector3(grund.X, grund.Y * 255f > 250f ? marke + KappeZusatz : marke + (12f * Math.Clamp(((grund.Y * 255f) - 100f) / 100f, 0f, 1f)), grund.Z) : new Vector3(0.5f, marke + 7f, 0.5f), // Gruen 255 = Saeulen-Kappe (P12-1046)
             _ => eigen || heute is null ? grund : heute(d, grund, oben, hoehe),
         };
     }
@@ -359,6 +370,8 @@ public static class Tannenersatz
             lagen = Math.Min(lagen, 11);
         }
         var b = new Bau();
+        var kappeNeu = saeule && !KappeAlt.Value;
+        Vector3[] kappeRand = [], kappeOben = []; // Zacken und oberer Ring der obersten Lage (Saeulen-Kappe, P12-1046)
         // B: freier Stamm unten etwa 14 % der Hoehe (P12-641 Punkt 2), die unterste Lage haengt nicht darueber
         var kroneUnten = stamm ? hoehe * (saeule ? 0.12f : 0.15f) : hoehe * 0.015f;
         var kroneOben = hoehe * (saeule ? 0.86f : 0.90f);
@@ -427,6 +440,8 @@ public static class Tannenersatz
                 var a = drehen + (((2 * j) + 0.5f) * MathF.Tau / zacken);
                 oben[j] = Achse(yOben) + new Vector3(MathF.Cos(a) * rOben, 0, MathF.Sin(a) * rOben);
             }
+            kappeRand = rand;
+            kappeOben = oben;
             (byte, byte, byte) Rf(int k) => N(u[k], Aussen(rand[k], rand[k].Y));
             (byte, byte, byte) Of(int j) => N(0, Aussen(oben[j], yOben));
             for (var j = 0; j < innen; j++)
@@ -437,7 +452,11 @@ public static class Tannenersatz
                 var j1 = (j + 1) % innen;
                 b.Dreieck(rand[k0], rand[k1], oben[j], Rf(k0), Rf(k1), Of(j));
                 b.Dreieck(rand[k1], rand[k2], oben[j1], Rf(k1), Rf(k2), Of(j1));
-                b.Dreieck(rand[k1], oben[j1], oben[j], Rf(k1), Of(j1), Of(j));
+                // P12-1046: in der obersten Lage einer Saeule ist dieses Dreieck leer (oberer Ring = Spitze, rOben 0); weglassen
+                if (!(kappeNeu && i == lagen - 1 && rOben < 0.01f * radius))
+                {
+                    b.Dreieck(rand[k1], oben[j1], oben[j], Rf(k1), Of(j1), Of(j));
+                }
             }
         }
         // Spitze: schlank, gerade, kurz (Saeule: flache runde Kappe)
@@ -446,6 +465,32 @@ public static class Tannenersatz
             var y0 = kroneOben - (abstand * 0.4f);
             var r0 = R(y0) * (saeule ? 0.9f : 0.75f);
             var spitze = Achse(hoehe);
+            if (kappeNeu)
+            {
+                // P12-1046 Punkt 1 (Probebau P12-1043 Abschnitt 2 angenommen): Schnee liegt AN der obersten Lage. Die Kappe ist genau der obere Teil dieser Lage
+                // (alle Zacken: Spitzen und Kerben, je Kante zur Spitze der Lage), ab der Hoehe y0 wie heute, 1,5 % nach aussen
+                // (kein Flackern), gleiche Spitze. Kennung Gruen 255 -> Marke + 14 (Schnee im Shader ohne Neigungsgrenze, nur Winter).
+                // Dreiecke: Zacken (8) statt Seiten (4); dafuer fallen die 4 leeren Dreiecke der obersten Lage weg = gleich viele.
+                var apex = kappeOben[0];
+                Vector3 Punkt(int q)
+                {
+                    var r0p = kappeRand[q];
+                    var t = Math.Clamp((y0 - r0p.Y) / MathF.Max(1e-4f, apex.Y - r0p.Y), 0, 1);
+                    var pp = r0p + ((apex - r0p) * t);
+                    var ax = Achse(pp.Y);
+                    return ax + ((pp - ax) * 1.015f) + new Vector3(0, 0.002f * hoehe, 0);
+                }
+                static (byte, byte, byte) K((byte R, byte G, byte B) f) => (f.R, 255, f.B);
+                var top = apex + new Vector3(0, 0.002f * hoehe, 0);
+                var n = kappeRand.Length;
+                for (var q = 0; q < n; q++)
+                {
+                    var q0 = Punkt(q);
+                    var q1 = Punkt((q + 1) % n);
+                    b.Dreieck(q0, q1, top, K(N(0, Aussen(q0, q0.Y))), K(N(0, Aussen(q1, q1.Y))), K(N(0, Vector2.Zero)));
+                }
+                return b.Fertig(o.Name + namenszusatz);
+            }
             for (var s = 0; s < seiten; s++)
             {
                 var a0 = s * MathF.Tau / seiten;

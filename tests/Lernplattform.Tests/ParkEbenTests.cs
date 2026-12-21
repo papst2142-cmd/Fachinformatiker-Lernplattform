@@ -27,6 +27,9 @@ public sealed class ParkEbenTests
         return StadtSzene.Bauen(f.StadtFuer(f.MitKarte(SpielInhaltTests.Inhalt)), null, SpielGrafikTests.Bibliothek.Value, jahreszeit: Jahreszeit.Sommer);
     }
 
+    /// <summary>P12-1042: dieselbe Szene der aktiven Stadt fuer HangPruefungTests.</summary>
+    internal static StadtSzene SzeneFuerTests() => Szene();
+
     /// <summary>Oberseiten und Seiten mit der Parkfarbe im Rechteck eines Parks (ganzes Stadtnetz, nah).</summary>
     private static (int Oben, int Seiten, int Parks) Zaehlen(StadtSzene sz)
     {

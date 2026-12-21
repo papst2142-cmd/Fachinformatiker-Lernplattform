@@ -66,20 +66,24 @@ public sealed class EntwurfAnsicht : Grid
 
     public EntwurfBedienung Bedienung { get; }
 
+    /// <summary>S 0.83.0 (P12-995 Schritt 0): der Ablauf des Editors steht in <see cref="EntwurfAblauf"/> (Stadtbau.Core); diese Ansicht
+    /// zeichnet die Leisten und reicht weiter (dieselben Schritte nutzt das Godot-Werkzeug).</summary>
+    public EntwurfAblauf Ablauf { get; }
+
     /// <summary>Gewaehlte Ebene (0 = EG); Ebenen darueber sind ausgeblendet.</summary>
-    public int Ebene { get; private set; }
+    public int Ebene => Ablauf.Ebene;
 
     /// <summary>Teil, das beim naechsten Tippen gesetzt wird (null = waehlen).</summary>
-    public string? SetzenTeil { get; private set; }
+    public string? SetzenTeil => Ablauf.SetzenTeil;
 
     /// <summary>Drehung des naechsten gesetzten Teils.</summary>
-    public int SetzenDreh { get; set; }
+    public int SetzenDreh { get => Ablauf.SetzenDreh; set => Ablauf.SetzenDreh = value; }
 
     /// <summary>Ausgewaehltes Teil (Stelle in <see cref="Entwurf.Teile"/>) oder -1.</summary>
-    public int Auswahl { get; private set; } = -1;
+    public int Auswahl => Ablauf.Auswahl;
 
     /// <summary>Seit dem letzten Speichern geaendert?</summary>
-    public bool Ungespeichert { get; private set; }
+    public bool Ungespeichert => Ablauf.Ungespeichert;
 
     /// <summary>Letzte Funde der Pruefung.</summary>
     public List<StadtbauFund> Funde { get; private set; } = [];
@@ -105,6 +109,7 @@ public sealed class EntwurfAnsicht : Grid
     public EntwurfAnsicht(Entwurf entwurf, Spieldaten daten, Action<string> melden, Werkzeugordner? ordner = null)
     {
         Entwurf = entwurf;
+        Ablauf = new EntwurfAblauf(entwurf);
         _daten = daten;
         _melden = melden;
         _ordner = ordner;
@@ -112,13 +117,14 @@ public sealed class EntwurfAnsicht : Grid
         Bedienung = new EntwurfBedienung(this);
         Bedienung.Verdecker = v => Anzeigen.Rahmen(v, KameraKarte);
         ColumnDefinitions = new ColumnDefinitions("260,*,340");
+        Ablauf.AuswahlGeaendert += () =>
+        {
+            AuswahlZeigen();
+            Bedienung.InvalidateVisual();
+        };
+        // der Ablauf hat sich zuerst angemeldet: Ungespeichert und Auswahl sind schon neu
         Entwurf.Geaendert += () =>
         {
-            Ungespeichert = true;
-            if (Auswahl >= Entwurf.Teile.Count)
-            {
-                Auswahl = -1;
-            }
             Neu();
             VerlaufGeaendert?.Invoke();
         };
@@ -168,7 +174,7 @@ public sealed class EntwurfAnsicht : Grid
     /// <summary>Nach dem Speichern: Name im Titel, nichts mehr ungespeichert.</summary>
     public void Gespeichert(string name)
     {
-        Ungespeichert = false;
+        Ablauf.Gespeichert();
         _titel.Text = Texte.EntwurfTitel(name);
     }
 
@@ -181,26 +187,16 @@ public sealed class EntwurfAnsicht : Grid
         return k;
     }
 
-    /// <summary>Gruppen der Teile links (Reihenfolge der Anzeige).</summary>
-    public static readonly (string Name, string Tipp, Func<Bauteile.Ausrichtung, bool> Passt)[] Gruppen =
-    [
-        (Texte.EntwurfGruppeWaende, Texte.TippEntwurfWaende, a => a.Art is Bauteile.Art.Wand or Bauteile.Art.Block),
-        (Texte.EntwurfGruppeEcken, Texte.TippEntwurfEcken, a => a.Art == Bauteile.Art.Ecke),
-        (Texte.EntwurfGruppeTueren, Texte.TippEntwurfTueren, a => a.Art == Bauteile.Art.Tuer),
-        (Texte.EntwurfGruppeDaecher, Texte.TippEntwurfDaecher, a => a.Art == Bauteile.Art.Dach),
-        (Texte.EntwurfGruppeDetails, Texte.TippEntwurfDetails, a => a.Art is Bauteile.Art.Detail or Bauteile.Art.DachDetail),
-    ];
+    /// <summary>Gruppen der Teile links (Reihenfolge der Anzeige; S 0.83.0 Schritt 2: Tabelle in <see cref="EntwurfAblauf.Gruppen"/>).</summary>
+    public static IReadOnlyList<(string Name, string Tipp, Func<Bauteile.Ausrichtung, bool> Passt)> Gruppen => EntwurfAblauf.Gruppen;
 
     private Control Links()
     {
         var gruppen = new StackPanel { Spacing = 8 };
-        var alle = Gruppen.Select(g => (g.Name, g.Tipp, Teile: Bauteile.Tabelle.Where(p => g.Passt(p.Value)).Select(p => (Bauteile.Praefix + p.Key, p.Value))))
-            .Append((Texte.EntwurfGruppeIndustrie, Texte.TippEntwurfIndustrie, Teile: Bauteile.TabelleHalle.Select(p => (Bauteile.PraefixHalle + p.Key, p.Value))))
-            .Append((Texte.EntwurfGruppeAufsaetze, Texte.TippEntwurfAufsaetze, Teile: Bauteile.TabelleAufsatz.Select(p => (Bauteile.PraefixAufsatz + p.Key, p.Value))));
-        foreach (var (name, tipp, teile) in alle)
+        foreach (var (name, tipp, teile) in EntwurfAblauf.TeileNachGruppen())
         {
             var liste = new StackPanel { Spacing = 4 };
-            foreach (var (id, a) in teile.OrderBy(p => p.Value.Anzeige, StringComparer.CurrentCulture))
+            foreach (var (id, a) in teile)
             {
                 liste.Children.Add(TeilKnopf(id, a));
             }
@@ -235,21 +231,12 @@ public sealed class EntwurfAnsicht : Grid
     /// <summary>Teil zum Setzen waehlen (null = wieder waehlen statt setzen).</summary>
     public void TeilWaehlen(string? id)
     {
-        SetzenTeil = id;
-        // S 0.31.0: die Gruppe „Industrie“ macht ein leeres Gebaeude zur Halle, die anderen zum Wohnbau (Aufsaetze passen zu beiden)
-        if (id is not null && !Bauteile.IstAufsatz(id))
-        {
-            Entwurf.HalleWunsch = Bauteile.IstHalle(id);
-        }
-        SetzenDreh = 0;
         foreach (var (k, b) in _teilKnoepfe)
         {
             b.IsChecked = k == id;
         }
-        if (id is not null)
-        {
-            Waehlen(-1);
-        }
+        // Ablauf zuletzt: wie bisher sind die Knoepfe markiert, bevor die Auswahl (Karte rechts) neu gezeigt wird
+        Ablauf.TeilSetzen(id);
         Bedienung.SchattenWeg();
     }
 
@@ -322,7 +309,7 @@ public sealed class EntwurfAnsicht : Grid
     /// <summary>Ebene waehlen (Ebenen darueber werden ausgeblendet).</summary>
     public void EbeneSetzen(int e)
     {
-        Ebene = Math.Clamp(e, 0, Bauteile.Ebenen - 1);
+        Ablauf.EbeneSetzen(e);
         foreach (var (k, i) in _ebenen.Children.OfType<ToggleButton>().Select((k, i) => (k, i)))
         {
             k.IsChecked = i == Ebene;
@@ -354,9 +341,7 @@ public sealed class EntwurfAnsicht : Grid
     /// <summary>Teil waehlen (-1 = keines); die Karte rechts zeigt es.</summary>
     public void Waehlen(int i)
     {
-        Auswahl = i >= 0 && i < Entwurf.Teile.Count ? i : -1;
-        AuswahlZeigen();
-        Bedienung.InvalidateVisual();
+        Ablauf.Waehlen(i);
     }
 
     private void AuswahlZeigen()
@@ -376,37 +361,27 @@ public sealed class EntwurfAnsicht : Grid
         {
             Children =
             {
-                Knopf(Texte.EntwurfDrehen, Texte.EntwurfDrehen, Texte.TippEntwurfDrehen, () => Entwurf.Drehen(nr)),
-                Knopf(Texte.EntwurfKopieren, Texte.EntwurfKopieren, Texte.TippEntwurfKopieren, () =>
-                {
-                    if (Entwurf.Kopieren(nr) is var neu and >= 0)
-                    {
-                        Waehlen(neu);
-                    }
-                }),
-                Knopf(Texte.EntwurfLoeschen, Texte.EntwurfLoeschen, Texte.TippEntwurfLoeschen, () =>
-                {
-                    Entwurf.Loeschen(nr);
-                    Waehlen(-1);
-                }),
+                Knopf(Texte.EntwurfDrehen, Texte.EntwurfDrehen, Texte.TippEntwurfDrehen, () => Ablauf.Drehen(nr)),
+                Knopf(Texte.EntwurfKopieren, Texte.EntwurfKopieren, Texte.TippEntwurfKopieren, () => Ablauf.Kopieren(nr)),
+                Knopf(Texte.EntwurfLoeschen, Texte.EntwurfLoeschen, Texte.TippEntwurfLoeschen, () => Ablauf.Loeschen(nr)),
             },
         });
         _auswahl.Children.Add(new WrapPanel
         {
             Children =
             {
-                Knopf(Texte.EntwurfHoeher, Texte.EntwurfHoeher, Texte.TippEntwurfEbeneWechseln, () => Entwurf.EbeneWechseln(nr, 1)),
-                Knopf(Texte.EntwurfTiefer, Texte.EntwurfTiefer, Texte.TippEntwurfEbeneWechseln, () => Entwurf.EbeneWechseln(nr, -1)),
+                Knopf(Texte.EntwurfHoeher, Texte.EntwurfHoeher, Texte.TippEntwurfEbeneWechseln, () => Ablauf.EbeneWechseln(nr, 1)),
+                Knopf(Texte.EntwurfTiefer, Texte.EntwurfTiefer, Texte.TippEntwurfEbeneWechseln, () => Ablauf.EbeneWechseln(nr, -1)),
             },
         });
         _auswahl.Children.Add(new WrapPanel
         {
             Children =
             {
-                Knopf(Texte.EntwurfWest, Texte.EntwurfNachWest, Texte.TippEntwurfPfeile, () => Entwurf.Verschieben(nr, -1, 0)),
-                Knopf(Texte.EntwurfNord, Texte.EntwurfNachNord, Texte.TippEntwurfPfeile, () => Entwurf.Verschieben(nr, 0, -1)),
-                Knopf(Texte.EntwurfSued, Texte.EntwurfNachSued, Texte.TippEntwurfPfeile, () => Entwurf.Verschieben(nr, 0, 1)),
-                Knopf(Texte.EntwurfOst, Texte.EntwurfNachOst, Texte.TippEntwurfPfeile, () => Entwurf.Verschieben(nr, 1, 0)),
+                Knopf(Texte.EntwurfWest, Texte.EntwurfNachWest, Texte.TippEntwurfPfeile, () => Ablauf.Verschieben(nr, -1, 0)),
+                Knopf(Texte.EntwurfNord, Texte.EntwurfNachNord, Texte.TippEntwurfPfeile, () => Ablauf.Verschieben(nr, 0, -1)),
+                Knopf(Texte.EntwurfSued, Texte.EntwurfNachSued, Texte.TippEntwurfPfeile, () => Ablauf.Verschieben(nr, 0, 1)),
+                Knopf(Texte.EntwurfOst, Texte.EntwurfNachOst, Texte.TippEntwurfPfeile, () => Ablauf.Verschieben(nr, 1, 0)),
             },
         });
         if (Entwurf.Eingaenge.Any(e => e.X == t.X && e.Y == t.Y && e.Seite == t.Fassade && Entwurf.EingangMoeglich(t)))
@@ -415,7 +390,7 @@ public sealed class EntwurfAnsicht : Grid
         }
         else if (Entwurf.EingangMoeglich(t))
         {
-            _auswahl.Children.Add(Knopf(Texte.EntwurfAlsEingang, Texte.EntwurfAlsEingang, Texte.TippEntwurfEingang, () => Entwurf.EingangFestlegen(nr)));
+            _auswahl.Children.Add(Knopf(Texte.EntwurfAlsEingang, Texte.EntwurfAlsEingang, Texte.TippEntwurfEingang, () => Ablauf.EingangFestlegen(nr)));
         }
     }
 
@@ -474,25 +449,7 @@ public sealed class EntwurfAnsicht : Grid
     }
 
     /// <summary>Teil eines Funds: Feld aus der Stelle und Ebene aus dem Anfang des Texts (Texte.EntwurfStelle), sonst -1.</summary>
-    internal int TeilVon(StadtbauFund f)
-    {
-        if (f.X is not { } x || f.Y is not { } y)
-        {
-            return -1;
-        }
-        var teile = Entwurf.Teile;
-        for (var i = 0; i < teile.Count; i++)
-        {
-            var t = teile[i];
-            var feld = Bauteile.Feld(Bauteile.IstHalle(teile));
-            if (Math.Abs(((t.X + 0.5) * feld) - x) < 1e-6 && Math.Abs(((t.Y + 0.5) * feld) - y) < 1e-6
-                && f.Text.StartsWith(Texte.EntwurfStelle(t.Stockwerk, t.X, t.Y), StringComparison.Ordinal))
-            {
-                return i;
-            }
-        }
-        return -1;
-    }
+    internal int TeilVon(StadtbauFund f) => Ablauf.TeilVon(f);
 
     /// <summary>Fund im Editor antippen: Ebene des Teils zeigen und das Teil waehlen.</summary>
     internal void ZuFund(StadtbauFund f)
@@ -624,13 +581,7 @@ public sealed class EntwurfAnsicht : Grid
         {
             return -1;
         }
-        var i = Entwurf.Setzen(id, x, y, Ebene, SetzenDreh);
-        if (i >= 0)
-        {
-            Auswahl = i;
-            AuswahlZeigen();
-        }
-        return i;
+        return Ablauf.SetzenAn(x, y);
     }
 
     /// <summary>Tasten des Editors (Hauptansicht gibt sie weiter): R dreht, Entf loescht, Pfeile schieben, Esc hoert auf zu setzen,
@@ -643,24 +594,23 @@ public sealed class EntwurfAnsicht : Grid
                 TeilWaehlen(null);
                 return true;
             case Avalonia.Input.Key.R when SetzenTeil is not null:
-                SetzenDreh = (SetzenDreh + 1) % 4;
+                Ablauf.SetzenDrehen();
                 Bedienung.StandGeaendert();
                 return true;
             case Avalonia.Input.Key.R when Auswahl >= 0:
-                Entwurf.Drehen(Auswahl);
+                Ablauf.Drehen(Auswahl);
                 return true;
             case Avalonia.Input.Key.Delete or Avalonia.Input.Key.Back when Auswahl >= 0:
-                Entwurf.Loeschen(Auswahl);
-                Waehlen(-1);
+                Ablauf.Loeschen(Auswahl);
                 return true;
             case Avalonia.Input.Key.Left when Auswahl >= 0:
-                return Entwurf.Verschieben(Auswahl, -1, 0);
+                return Ablauf.Verschieben(Auswahl, -1, 0);
             case Avalonia.Input.Key.Right when Auswahl >= 0:
-                return Entwurf.Verschieben(Auswahl, 1, 0);
+                return Ablauf.Verschieben(Auswahl, 1, 0);
             case Avalonia.Input.Key.Up when Auswahl >= 0:
-                return Entwurf.Verschieben(Auswahl, 0, -1);
+                return Ablauf.Verschieben(Auswahl, 0, -1);
             case Avalonia.Input.Key.Down when Auswahl >= 0:
-                return Entwurf.Verschieben(Auswahl, 0, 1);
+                return Ablauf.Verschieben(Auswahl, 0, 1);
             case Avalonia.Input.Key.G:
                 RasterUmschalten();
                 return true;

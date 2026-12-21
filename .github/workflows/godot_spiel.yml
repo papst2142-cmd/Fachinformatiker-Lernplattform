@@ -257,6 +257,20 @@ jobs:
         run: |
           set -euo pipefail
           xvfb-run -a -s "-screen 0 1400x900x24" bash werkzeuge/godot/werkzeug_vergleich.sh "$GODOT" ausgabe/werkzeug_vergleich
+      # S 0.83.0 (Weisung P12-1049/1050): Zeiten der Teilbauprobe auf dem CI-Linux-Bild (7 Aenderungen, Grenze 400 ms je Art,
+      #   Bytes je Neubau gleich einer frischen Rechnung). Abnahme ist diese Zahl; solange noch Arten ueber der Grenze liegen, nur Hinweis.
+      #   Ausgabe unter ausgabe/bilderprobe/teilbau: so bleibt ausgabe/bilderprobe die Wurzel des Artefakts bilderprobe-neu (mit
+      #   ausgabe/teilbau daneben wurde sie ausgabe/, der Hinweis-Job fand ausgabe/bilderprobe/neu nicht mehr; Laeufe 101-104, 1681, 1683)
+      - name: Teilbau-Zeiten Werkzeug (P12-1049, Hinweis)
+        continue-on-error: true
+        run: |
+          set -uo pipefail
+          mkdir -p ausgabe/bilderprobe/teilbau/daten ausgabe/bilderprobe/teilbau/bilder
+          timeout 900 xvfb-run -a -s "-screen 0 1400x900x24" ausgabe/werkzeug_vergleich/ansicht/Ansicht --rendering-driver opengl3 \
+            --resolution 1280x720 -- --daten ausgabe/bilderprobe/teilbau/daten --bauprobe ausgabe/bilderprobe/teilbau/bilder --teilbau-folge > ausgabe/bilderprobe/teilbau/godot.log 2>&1
+          rc=$?
+          grep -E "^TEILBAU [A-Z][a-z]+ [a-z]+ [0-9]|TEILBAU ERGEBNIS|FEHLER" ausgabe/bilderprobe/teilbau/godot.log | cut -c1-300
+          echo "Teilbauprobe rc $rc"; exit $rc
       - name: Gegenprobe (zwei gleiche Laeufe bildgleich, ohne Autos und Festgestalten abweichend)
         run: |
           set -euo pipefail
@@ -275,6 +289,7 @@ jobs:
           path: |
             ausgabe/bilderprobe/neu/
             ausgabe/bilderprobe/gegenprobe/*/godot.log
+            ausgabe/bilderprobe/teilbau/godot.log
 
   bilderprobe-alt:
     # L-63 (M3): Bilder der Vorversion, gleichzeitig mit bilderprobe-neu (vorher derselbe Job nacheinander)

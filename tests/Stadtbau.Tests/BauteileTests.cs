@@ -253,12 +253,33 @@ public class BauteileTests
             new(Bauteile.Praefix + "building-window", 1, 0, 0, 0),
             new(Bauteile.Praefix + "roof-flat-center", 0, 0, 1, 0),
         ];
+        // Weisung P12-1030 Punkt 2: die Tuer bekommt ihr Tuerblatt (door-brown) und die Klinke (12 Dreiecke) gleich nach dem Tuerteil
         var gm = Bauteile.Zusammensetzen("bau:test", teile, Katalog.Bauteil);
-        Assert.Equal(teile.Sum(t => M(t.Name).Dreiecke), gm.Dreiecke);
+        var blatt = M("door-brown").Dreiecke + 12;
+        Assert.Equal(teile.Sum(t => M(t.Name).Dreiecke) + blatt, gm.Dreiecke);
         Assert.Equal(Bauteile.Dreiecke(teile, Katalog.Bauteil), gm.Dreiecke);
         // S 0.9.1 (Weisung P12-50): Farbe je Ecke wie das Teil, in der Reihenfolge der Teile (der Farbverlauf bleibt)
-        Assert.Equal(teile.SelectMany(t => M(t.Name).EckFarben!).ToArray(), gm.EckFarben);
+        var tuer = M("building-door").EckFarben!;
+        Assert.Equal(tuer, gm.EckFarben!.AsSpan(0, tuer.Length).ToArray());
+        Assert.Equal(teile.Skip(1).SelectMany(t => M(t.Name).EckFarben!).ToArray(), gm.EckFarben!.AsSpan(tuer.Length + (blatt * 9)).ToArray());
         Assert.Contains(Enumerable.Range(0, gm.Dreiecke), d => gm.EckFarbe(d, 0) != gm.Farbe(d));
+        // Tuerblatt in der Farbe des Tuerblatts, Klinke in Messing
+        var vonBlatt = M("building-door").Dreiecke;
+        Assert.All(Enumerable.Range(vonBlatt, blatt - 12), d => Assert.True(StadtTueren.IstTuerblatt(gm.Farbe(d))));
+        Assert.All(Enumerable.Range(vonBlatt + blatt - 12, 12), d => Assert.Equal([0xD8, 0xB8, 0x5A], gm.Farben.AsSpan(d * 3, 3).ToArray()));
+        // Gegenprobe: ohne Tuerblatt wie bis S 0.83.0 genau die Teile
+        Bauteile.TuerblattTeilAltFuerTests = true;
+        try
+        {
+            var alt = Bauteile.Zusammensetzen("bau:test", teile, Katalog.Bauteil);
+            Assert.Equal(teile.Sum(t => M(t.Name).Dreiecke), alt.Dreiecke);
+            Assert.Equal(Bauteile.Dreiecke(teile, Katalog.Bauteil), alt.Dreiecke);
+            Assert.Equal(teile.SelectMany(t => M(t.Name).EckFarben!).ToArray(), alt.EckFarben);
+        }
+        finally
+        {
+            Bauteile.TuerblattTeilAltFuerTests = false;
+        }
         var block = Assert.IsType<PyObjekt>(Assert.Single(Bauteile.Block(gm)));
         // der Block umschliesst das Modell genau: das Spiel zeichnet es dann ohne Streckung (Massstab 1)
         Assert.Equal((double)gm.Min.X, Lernplattform.Core.Spiel.Py.F(block["x"]), 4);

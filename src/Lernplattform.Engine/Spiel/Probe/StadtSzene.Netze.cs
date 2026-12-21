@@ -391,7 +391,8 @@ public sealed partial class StadtSzene
                     var flaechen = new List<Vector3>();
                     netz.Hinzu(modell, Stuecke[i].Lage, null, flaechen);
                     OhneTexturMerken(ohne, Stuecke[i].Name, ecken, netz.AnzahlEcken);
-                    Nachtlicht.GlasMarkieren(netz, von, haus.Id + "|" + i.ToString(CultureInfo.InvariantCulture), flaechen);
+                    TuerblattOhneTextur(ohne, ecken, netz.AnzahlEcken, flaechen);
+                    Nachtlicht.GlasMarkieren(netz, von, GlasSaat(haus, i), flaechen);
                 }
             }
             if (!mitTexturen)
@@ -425,7 +426,8 @@ public sealed partial class StadtSzene
                 // A 1.51.0 (P12-644): Baeume im Hausnetz bleiben wie heute, auch in der Faerbung (gebackenes Licht unveraendert)
                 gefaerbt.Hinzu(modell, Stuecke[i].Lage, ModellFaerbungHeute(modell, Stuecke[i].Lage, art), flaechen);
                 OhneTexturMerken(ohne, Stuecke[i].Name, ecken, gefaerbt.AnzahlEcken);
-                Nachtlicht.GlasMarkieren(gefaerbt, von, haus.Id + "|" + i.ToString(CultureInfo.InvariantCulture), flaechen);
+                TuerblattOhneTextur(ohne, ecken, gefaerbt.AnzahlEcken, flaechen);
+                Nachtlicht.GlasMarkieren(gefaerbt, von, GlasSaat(haus, i), flaechen);
             }
         }
         if (!mitTexturen)
@@ -546,6 +548,32 @@ public sealed partial class StadtSzene
     }
 
     /// <summary>Welle G5b (Weisung P12-597 Punkt 4): Ecken eines Modells ohne Textur (Baum, Deko am Haus) fuer die Marken sperren.</summary>
+    /// <summary>
+    /// Weisung P12-1037 (Tuer-Farbe 1:1): ein Tuerblatt (Dreieck in einer Tuer-Farbe oder mit der Marke einer eigenen Farbe,
+    /// <see cref="StadtTueren.IstTuerblatt"/>) bekommt nie die Wand-Textur. Die Textur folgt der Eckfarbe (bis 0,22 an der
+    /// Fassade): eine weisse Tuer an einer hellen Wand trug sonst die Wand-Textur und war nicht mehr zu sehen (Bild WG-28).
+    /// <paramref name="flaechen"/> = Farbe je eingefuegtem Dreieck (je Dreieck drei Ecken ab <paramref name="von"/>).
+    /// Gegenprobe <see cref="TuerTexturAltFuerTests"/>: wie bis S 0.83.0.
+    /// </summary>
+    private static void TuerblattOhneTextur(List<(int Von, int Bis)> ohne, int von, int bis, List<Vector3> flaechen)
+    {
+        if (TuerTexturAlt.Value || bis - von != flaechen.Count * 3)
+        {
+            return;
+        }
+        for (var k = 0; k < flaechen.Count; k++)
+        {
+            if (StadtTueren.IstTuerblatt(flaechen[k]))
+            {
+                ohne.Add((von + (k * 3), von + (k * 3) + 3));
+            }
+        }
+    }
+
+    /// <summary>Gegenprobe P12-1037: das Tuerblatt kann wie bis S 0.83.0 die Wand-Textur bekommen (nur Tests, je Ablauf).</summary>
+    public static bool TuerTexturAltFuerTests { get => TuerTexturAlt.Value; set => TuerTexturAlt.Value = value; }
+    private static readonly AsyncLocal<bool> TuerTexturAlt = new();
+
     private static void OhneTexturMerken(List<(int Von, int Bis)> ohne, string name, int von, int bis)
     {
         if (bis > von && Texturen.OhneTextur(name))
@@ -627,6 +655,10 @@ public sealed partial class StadtSzene
     /// (Flaechen quer zur duennsten Seite): die schmalen Kanten des Fensterblocks (Seitenkante der Bank, Weisung
     /// P8-34) bleiben dunkel.
     /// </summary>
+    /// <summary>Gegenprobe P12-1037: Teile in eigener Tuer-Farbe bekommen die Jahreszeit wie jeder Teil (nur Tests, je Ablauf).</summary>
+    public static bool TuerJahreszeitAltFuerTests { get => TuerJahreszeitAlt.Value; set => TuerJahreszeitAlt.Value = value; }
+    private static readonly AsyncLocal<bool> TuerJahreszeitAlt = new();
+
     private void TeilHinzu(Netz netz, int i)
     {
         if (ZugedeckteFenster.Contains(i))
@@ -641,6 +673,13 @@ public sealed partial class StadtSzene
             netz.Faerbung = (farbe, _, hoehe) => faerbung(farbe, 0f, hoehe);
             netz.Hinzu(t);
             netz.Faerbung = faerbung;
+        }
+        else if (EigeneTuerFarben.Count > 0 && !TuerJahreszeitAlt.Value && netz.Faerbung is { } f2 && EigeneTuerFarben.Contains(t.Farbe))
+        {
+            // P12-1037: Tuer in eigener Farbe (z. B. gruen) wird nicht wie eine Hecke gefaerbt
+            netz.Faerbung = null;
+            netz.Hinzu(t);
+            netz.Faerbung = f2;
         }
         else
         {
@@ -830,4 +869,22 @@ public sealed partial class StadtSzene
             netz.Hinzu(new Teil(TeilArt.Quader, unten.X - b, h == 0 ? unten.Y : mitte, unten.Z - b, unten.X + b, h == 0 ? mitte : oben.Y, unten.Z + b, summe[h] / zahl[h]));
         }
     }
+    /// <summary>
+    /// S 0.83.0 (Weisung P12-1022, Nico 18.12.2026 „Ja, jedes Haus wuerfelt selbst“; P12-1023): Saat des Leucht-Wuerfels der Glasscheiben
+    /// eines Modells am Haus aus dem Namen des Hauses (enthaelt den Ort) und der Nummer des Stuecks IM HAUS. Bis S 0.82.0 war es die
+    /// Nummer in der Liste der ganzen Stadt: ein Baum mehr oder weniger verschob sie, dann leuchteten nachts in vielen Haeusern andere
+    /// Scheiben und der Teilbau des Werkzeugs musste diese Hausnetze neu bauen. Die Abwechslung je Haus bleibt (Name des Hauses in der
+    /// Saat, Test <c>GlasWuerfel_JedesHausWuerfeltSelbst</c>). Spiel und Werkzeug gleich.
+    /// </summary>
+    internal static string GlasSaat(StadtHaus haus, int i) => GlasWieBisher.Value
+        ? haus.Id + "|" + i.ToString(CultureInfo.InvariantCulture)
+        : (GlasOhneHaus.Value ? "" : haus.Id) + "|" + (i - haus.StueckeVon).ToString(CultureInfo.InvariantCulture);
+
+    /// <summary>Gegenprobe P12-1022: Saat wie bis S 0.82.0 (Nummer in der ganzen Stadt; nur die festen Szenen-Werte und Tests, je Ablauf).</summary>
+    public static bool GlasWieBisherFuerTests { get => GlasWieBisher.Value; set => GlasWieBisher.Value = value; }
+    private static readonly AsyncLocal<bool> GlasWieBisher = new();
+
+    /// <summary>Gegenprobe P12-1023: Saat ohne Namen des Hauses (gleiche Muster in gleichen Haeusern; nur Tests, je Ablauf).</summary>
+    public static bool GlasOhneHausFuerTests { get => GlasOhneHaus.Value; set => GlasOhneHaus.Value = value; }
+    private static readonly AsyncLocal<bool> GlasOhneHaus = new();
 }

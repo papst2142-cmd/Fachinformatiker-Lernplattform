@@ -208,8 +208,9 @@ public class GebaeudeFarbenTests
         var p = Projekt.Neu("Editor Farben", D, Daten.NeueAblage(), leer: (24, 24));
         var b = e.AlsBlueprint("Rotes Haus", Katalog.Bauteil, p.Name, p.Basis.StadtId, out _);
         var gelesen = Blueprint.Lesen(b.Schreiben());
-        // S 0.77.0: hoechste Nummer 4 (mit Texturwahl); ein Blueprint mit Farben ohne Textur bleibt Format 3
-        Assert.Equal(4L, Blueprint.FormatVersion);
+        // S 0.77.0: Nummer 4 mit Texturwahl, S 0.83.0 (P12-1037) 5 mit neuer Tuer-Farbe; ein Blueprint mit Farben und alter
+        // Tuer-Farbe ohne Textur bleibt Format 3
+        Assert.Equal(5L, Blueprint.FormatVersion);
         Assert.Contains("\"formatversion\": 3,", Encoding.UTF8.GetString(b.Schreiben()), StringComparison.Ordinal);
         Assert.Equal(PythonJson.Standard(e.Farben), PythonJson.Standard(gelesen.Farben));
         Assert.Equal(PythonJson.Standard(e.Farben), PythonJson.Standard(Entwurf.Aus(gelesen)!.Farben));

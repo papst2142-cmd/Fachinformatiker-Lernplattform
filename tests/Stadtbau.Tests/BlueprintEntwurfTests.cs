@@ -1,5 +1,6 @@
 using Lernplattform.Core.Daten;
 using Lernplattform.Core.Spiel;
+using Lernplattform.Core.Spiel.Probe;
 using Lernplattform.Core.Stadtbau;
 using Stadtbau.Core;
 using static Lernplattform.Core.Spiel.SpielDaten;
@@ -78,9 +79,22 @@ public class BlueprintEntwurfTests
         Assert.Equal("Mein Haus", weiter.Name);
         Assert.Equal("bau:mein_haus", weiter.Modell);
         // Tuer liegt an der Aussenkante des Eingangs (Sued, Feld 1,1), der Weg fuehrt nach draussen
+        // (die Klinke des Tuerblatts, Weisung P12-1029 F3, steht bis KlinkeVor vor der Aussenkante: Kante ohne Tuerblatt messen)
         var gm = Haus().Modell3D("x", Katalog.Bauteil);
+        Bauteile.TuerblattTeilAltFuerTests = true;
+        GrafikModell kante;
+        try
+        {
+            kante = Haus().Modell3D("x", Katalog.Bauteil);
+        }
+        finally
+        {
+            Bauteile.TuerblattTeilAltFuerTests = false;
+        }
         Assert.Equal(1.5, Py.F(b.Tuer![0]), 6);
-        Assert.Equal(gm.Max.Z, Py.F(b.Tuer[1]), 4);
+        // die Tuer liegt auf der Aussenkante des Blocks (mit Klinke, Blueprint auf 0,01 gerundet), hoechstens KlinkeVor vor der Fassade
+        Assert.Equal(gm.Max.Z, Py.F(b.Tuer[1]), 0.0051);
+        Assert.InRange(Py.F(b.Tuer[1]) - kante.Max.Z, 0, StadtTueren.KlinkeVor + 0.0051);
         Assert.InRange(Py.F(b.Tuer[1]), 2.0, 2.1);
         Assert.True(Py.F(Liste(b.Weg[^1])[1]) > 2.0);
         // das Modell im Blueprint ist EIN Block um das ganze Gebaeude

@@ -127,6 +127,53 @@ public class TeilbauTests
     }
 
     [Fact]
+    public void Haus_Schieben_Drehen_BautNurSeinHausNeu()
+    {
+        // P12-1012 (Teilbau unter 400 ms): der Weg zur Tuer eines Hauses ist eine Baum-Sperre; bis S 0.83.0 stand die Pruefsumme
+        // aller Sperren im Schluessel jedes Orts, schieben oder drehen eines Hauses baute so alle Orte neu
+        var p = Projekt.Neu("Teilbau Haus", D, Daten.NeueAblage());
+        var vorrat = new StadtSzene.Vorrat();
+        var e = Ansicht3D.Einstellung.Standard;
+        Pruefen(p, e, vorrat);
+        var haus = AussenBearbeitung.Alle(p.AussenStand).First(x => x.Stelle.Art == AussenArt.Haus).Stelle;
+        List<string> NeueOrte(Action aendern)
+        {
+            var vorher = vorrat.Orte.ToDictionary();
+            aendern();
+            Pruefen(p, e, vorrat);
+            return [.. vorrat.Orte.Where(o => !vorher.TryGetValue(o.Key, out var alt) || !ReferenceEquals(alt, o.Value)).Select(o => o.Key)];
+        }
+        Assert.True(vorrat.Orte.Count > 5, $"Orte {vorrat.Orte.Count}");
+        Assert.Equal([haus.Ort!], NeueOrte(() => p.AussenAendern("Haus schieben", x => AussenBearbeitung.Verschieben(x, haus, 0.5, 0))));
+        Assert.Equal([haus.Ort!], NeueOrte(() => p.AussenAendern("Haus drehen", x => AussenBearbeitung.Drehen(x, haus))));
+    }
+
+    [Fact]
+    public void Gegenprobe_SetzenNichtNachgerechnet_IstAnders()
+    {
+        // P12-1012: ohne das Nachrechnen der Baum-Setzungen kaeme ein Ort aus dem Vorrat, dessen Baum heute einer neuen Sperre
+        // ausweichen muss; eine Strasse durch den Baum eines Orts verschiebt ihn
+        var p = Projekt.Neu("Teilbau Setzen", D, Daten.NeueAblage());
+        var vorrat = new StadtSzene.Vorrat();
+        var e = Ansicht3D.Einstellung.Standard;
+        Ansicht3D.Bauen(p.Stand(), D, e, vorrat);
+        var ortBaum = vorrat.Orte.Values.SelectMany(o => o.Setzungen).First().P;
+        Assert.NotNull(p.AussenAendern("Strasse durch den Baum eines Orts", x => AussenBearbeitung.Setzen(x, AussenArt.Strasse, ortBaum.X, ortBaum.Y, raster: false)));
+        StadtSzene.SetzungenNichtPruefenFuerTests = true;
+        try
+        {
+            var falsch = Ansicht3D.Bauen(p.Stand(), D, e, vorrat).Szene;
+            var voll = Ansicht3D.Bauen(p.Stand(), D, e).Szene;
+            Assert.NotEqual(StadtSzeneHash.Stadt(voll), StadtSzeneHash.Stadt(falsch));
+        }
+        finally
+        {
+            StadtSzene.SetzungenNichtPruefenFuerTests = false;
+        }
+        Pruefen(p, e, vorrat);
+    }
+
+    [Fact]
     public void Gegenprobe_FalschUebernommenerOrt_IstAnders()
     {
         var p = Projekt.Neu("Teilbau Gegenprobe", D, Daten.NeueAblage());
@@ -141,5 +188,70 @@ public class TeilbauTests
         // und ohne den Fehler wieder gleich
         vorrat.FalschUebernehmenFuerTests = false;
         Gleich(voll, Ansicht3D.Bauen(p.Stand(), D, e, vorrat).Szene);
+    }
+    [Fact]
+    public void WeitereTueren_KommenAusDemVorrat_UndGleichVollbau()
+    {
+        // P12-1020 B3: die weiteren Tueren in Wandfarbe (groesster Teil von „Szene bauen“ nach einer Aenderung) kommen bei gleichen
+        // Eingaben aus dem letzten Bau; nach Haus drehen und schieben wird nur dieses Haus neu gerechnet
+        var p = Projekt.Neu("Teilbau weitere Tueren", D, Daten.NeueAblage());
+        var vorrat = new StadtSzene.Vorrat();
+        var e = Ansicht3D.Einstellung.Standard;
+        Pruefen(p, e, vorrat);
+        var alle = vorrat.WeitereNeu;
+        Assert.True(alle > 5, $"weitere Tueren gerechnet {alle}");
+        Pruefen(p, e, vorrat);
+        Assert.True(vorrat.WeitereUebernommen >= alle - 1, $"uebernommen {vorrat.WeitereUebernommen} von {alle}");
+        var haus = AussenBearbeitung.Alle(p.AussenStand).First(x => x.Stelle.Art == AussenArt.Haus).Stelle;
+        p.AussenAendern("Haus drehen", x => AussenBearbeitung.Drehen(x, haus));
+        Pruefen(p, e, vorrat);
+        Assert.True(vorrat.WeitereNeu <= 3, $"nach Haus drehen neu {vorrat.WeitereNeu}");
+        p.AussenAendern("Haus schieben", x => AussenBearbeitung.Verschieben(x, haus, 0.5, 0));
+        Pruefen(p, e, vorrat);
+        Assert.True(vorrat.WeitereNeu <= 3, $"nach Haus schieben neu {vorrat.WeitereNeu}");
+    }
+
+    [Fact]
+    public void Gegenprobe_WeitereTuerenFalschUebernommen_IstAnders()
+    {
+        var p = Projekt.Neu("Teilbau Gegenprobe Tueren", D, Daten.NeueAblage());
+        var vorrat = new StadtSzene.Vorrat();
+        var e = Ansicht3D.Einstellung.Standard;
+        Ansicht3D.Bauen(p.Stand(), D, e, vorrat);
+        var haus = AussenBearbeitung.Alle(p.AussenStand).First(x => x.Stelle.Art == AussenArt.Haus).Stelle;
+        p.AussenAendern("Haus drehen", x => AussenBearbeitung.Drehen(x, haus));
+        vorrat.WeitereFalschFuerTests = true;
+        var falsch = Ansicht3D.Bauen(p.Stand(), D, e, vorrat).Szene;
+        var voll = Ansicht3D.Bauen(p.Stand(), D, e).Szene;
+        var gleich = StadtSzeneHash.Stadt(voll) == StadtSzeneHash.Stadt(falsch) && voll.Umgefaerbt.Count == falsch.Umgefaerbt.Count
+            && voll.Umgefaerbt.All(u => falsch.Umgefaerbt.TryGetValue(u.Key, out var m) && ReferenceEquals(m, u.Value));
+        Assert.False(gleich, "falsch uebernommene weitere Tueren muessen auffallen");
+        vorrat.WeitereFalschFuerTests = false;
+        Gleich(voll, Ansicht3D.Bauen(p.Stand(), D, e, vorrat).Szene);
+    }
+
+    [Fact]
+    public void WeitereTueren_SchluesselKenntAlleSchalterDerTueren()
+    {
+        // jeder Schalter der Gegenproben von StadtTueren und Tuerfeld aendert den Schluessel (sonst kaeme mit Schalter ein Ergebnis
+        // ohne Schalter aus dem Vorrat)
+        var schalter = new[] { typeof(StadtTueren), typeof(Tuerfeld) }.SelectMany(t => t.GetFields(System.Reflection.BindingFlags.Static | System.Reflection.BindingFlags.NonPublic))
+            .Where(f => f.FieldType == typeof(AsyncLocal<bool>)).Select(f => (AsyncLocal<bool>)f.GetValue(null)!).ToList();
+        Assert.True(schalter.Count >= 12, $"Schalter {schalter.Count}");
+        Assert.True(StadtSzene.SchalterAnzahl >= schalter.Count, $"im Schluessel {StadtSzene.SchalterAnzahl}");
+        var aus = StadtSzene.SchalterStand();
+        foreach (var a in schalter)
+        {
+            a.Value = true;
+            try
+            {
+                Assert.NotEqual(aus, StadtSzene.SchalterStand());
+            }
+            finally
+            {
+                a.Value = false;
+            }
+        }
+        Assert.Equal(aus, StadtSzene.SchalterStand());
     }
 }
