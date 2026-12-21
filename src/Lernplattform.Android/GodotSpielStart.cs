@@ -81,6 +81,27 @@ internal static class GodotSpielStart
             return;
         }
         Lernplattform.Spiel.Godot.GodotStart.Starter = ordner => Starten(app, ordner);
+        Lernplattform.Spiel.Godot.GodotStart.ProzessEnden = () => ProzessEndenLesen(app);
+    }
+
+    /// <summary>
+    /// A 1.66.3 (Weisung GU-41 Punkt 1): die letzten Enden der Prozesse dieser App (Hauptprozess, ":spiel", ":phoenix") aus
+    /// <c>ActivityManager.GetHistoricalProcessExitReasons</c> (ab Android 11). Nur Grund, Zeit, Status und Speicher; keine
+    /// Kennungen. Fuer den Problembericht (<c>GodotStart.ProzessEnden</c>).
+    /// </summary>
+    private static IReadOnlyList<string> ProzessEndenLesen(Context app)
+    {
+        if (!OperatingSystem.IsAndroidVersionAtLeast(30) || app.GetSystemService(Context.ActivityService) is not ActivityManager am)
+        {
+            return [];
+        }
+        var zeilen = new List<string>();
+        foreach (var e in am.GetHistoricalProcessExitReasons(app.PackageName, 0, 12) ?? [])
+        {
+            var zeit = DateTimeOffset.FromUnixTimeMilliseconds(e.Timestamp).LocalDateTime;
+            zeilen.Add(Lernplattform.Spiel.Godot.GodotStart.ProzessEndeZeile(e.ProcessName ?? "", zeit, e.Reason, e.Status, e.Description, e.Pss, e.Rss));
+        }
+        return zeilen;
     }
 
     private static async Task Starten(Context app, string ordner)

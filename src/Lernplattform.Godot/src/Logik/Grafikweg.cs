@@ -42,6 +42,11 @@ public sealed record WegWert(double Mitte, double P95, double BilderJeS, string 
 /// Messung begonnen hat (<see cref="MessBeginn"/>). Findet ein Start das noch vor, ist die Messung abgebrochen (Absturz,
 /// Haenger) und der Weg gilt als nicht verfuegbar: nie zweimal haengen. Startet Godot zweimal nicht mit dem verlangten Weg
 /// (z. B. kein Vulkan, Godot faellt selbst auf OpenGL zurueck), gilt er ebenso als nicht verfuegbar.</para>
+/// <para>A 1.66.3 (Weisung GU-41 Punkt 3, Lenovo 21.12.2026: der erste Start nach dem Update auf A 1.66.2 endete waehrend der
+/// OpenGL-Messung ohne Meldung, danach galt OpenGL bis zum naechsten Update als "nicht verfuegbar" und das Spiel lief mit
+/// halber Bildrate auf Vulkan): ein einmaliger Abbruch der OpenGL-Messung ohne Grund des Waechters sperrt OpenGL nicht, sie
+/// wird genau einmal wiederholt (<see cref="Abbrueche"/>). Ein zweiter Abbruch und jeder Haenger (Grund des Waechters) machen
+/// den Weg wie bisher "nicht verfuegbar"; Vulkan wird nie wiederholt (OpenGL ist der Weg, der ueberall laeuft).</para>
 /// Reine Logik ohne Godot (Tests in Lernplattform.Tests).
 /// </summary>
 public sealed record GrafikwegStand
@@ -57,6 +62,9 @@ public sealed record GrafikwegStand
     public bool MessBeginn { get; init; }
 
     public int Neustarts { get; init; }
+
+    /// <summary>A 1.66.3 (GU-41): wie oft die Messung des laufenden Wegs schon abbrach (nur OpenGL wird einmal wiederholt).</summary>
+    public int Abbrueche { get; init; }
 
     public WegWert? WertOpenGl { get; init; }
 
@@ -96,6 +104,7 @@ public sealed record GrafikwegStand
         ["laeuft"] = Laeuft,
         ["mess_beginn"] = MessBeginn,
         ["neustarts"] = Neustarts,
+        ["abbrueche"] = Abbrueche,
         ["opengl"] = WertJson(WertOpenGl),
         ["vulkan"] = WertJson(WertVulkan),
         ["datum"] = Datum,
@@ -129,6 +138,8 @@ public sealed record GrafikwegStand
             Laeuft = Austausch.Txt(o, "laeuft"),
             MessBeginn = o["mess_beginn"] is JsonValue b && b.TryGetValue<bool>(out var mb) && mb,
             Neustarts = Austausch.Zahl(o, "neustarts"),
+            // A 1.66.3: fehlt in Staenden bis A 1.66.2 (dann 0 = noch kein Abbruch)
+            Abbrueche = Austausch.Zahl(o, "abbrueche"),
             WertOpenGl = WertLesen(o["opengl"] as JsonObject),
             WertVulkan = WertLesen(o["vulkan"] as JsonObject),
             Datum = Austausch.Txt(o, "datum"),
@@ -206,6 +217,12 @@ public sealed record GrafikwegPlan(GrafikwegTun Tun, string Weg, GrafikwegStand 
     /// <summary>Hoechstens so viele Neustarts je Weg, bis Godot ihn wirklich nimmt; danach gilt er als nicht verfuegbar.</summary>
     public const int NeustartsJeWeg = 2;
 
+    /// <summary>A 1.66.3 (GU-41 Punkt 3): so oft darf die OpenGL-Messung ohne Grund des Waechters abbrechen und wird wiederholt.</summary>
+    public const int WiederholungenOpenGl = 1;
+
+    /// <summary>Grund im Plan, wenn die abgebrochene OpenGL-Messung wiederholt wird (Bericht: Zeile im Start-Log).</summary>
+    public const string GrundWiederholung = "Messung opengl abgebrochen, wird einmal wiederholt";
+
     /// <summary>
     /// Plan beim Start. <paramref name="aktuell"/> = Weg, mit dem Godot gerade laeuft; <paramref name="treiber"/> = sein
     /// Treiberstand; <paramref name="system"/> = System und Version des Geraets (GP-50 Fund 2); <paramref name="waechter"/> =
@@ -248,6 +265,14 @@ public sealed record GrafikwegPlan(GrafikwegTun Tun, string Weg, GrafikwegStand 
         while (s.Laeuft.Length > 0)
         {
             var weg = s.Laeuft;
+            if (s.MessBeginn && weg == GrafikwegStand.OpenGl && string.IsNullOrWhiteSpace(waechter) && s.Abbrueche < WiederholungenOpenGl)
+            {
+                // GU-41 Punkt 3: Abbruch ohne Grund des Waechters (Absturz oder vom System beendet) -> OpenGL einmal neu messen
+                var nochmal = s with { MessBeginn = false, Neustarts = 0, Abbrueche = s.Abbrueche + 1 };
+                return aktuell == weg
+                    ? new GrafikwegPlan(GrafikwegTun.Messen, weg, nochmal with { MessBeginn = true }, GrundWiederholung)
+                    : new GrafikwegPlan(GrafikwegTun.Neustart, weg, nochmal with { Neustarts = 1 }, GrundWiederholung);
+            }
             WegWert? fehlt = weg == GrafikwegStand.Vulkan && vulkanGesperrt is not null ? WegWert.Fehlt(vulkanGesperrt)
                 : s.MessBeginn ? WegWert.Fehlt(string.IsNullOrWhiteSpace(waechter) ? "Messung abgebrochen (Absturz oder Haenger)" : waechter.Trim())
                 : aktuell != weg && s.Neustarts >= NeustartsJeWeg ? WegWert.Fehlt("Godot startet nicht mit " + GrafikwegStand.Name(weg))
@@ -267,8 +292,8 @@ public sealed record GrafikwegPlan(GrafikwegTun Tun, string Weg, GrafikwegStand 
 
     /// <summary>Nach einem Messwert (oder "nicht verfuegbar"): naechster Weg oder Wahl des Siegers.</summary>
     public static GrafikwegStand Weiter(GrafikwegStand s, string datum) => s.Laeuft == GrafikwegStand.OpenGl
-        ? s with { Laeuft = GrafikwegStand.Vulkan, MessBeginn = false, Neustarts = 0 }
-        : s with { Laeuft = "", MessBeginn = false, Neustarts = 0, Weg = GrafikwegStand.Sieger(s.WertOpenGl, s.WertVulkan), Datum = datum };
+        ? s with { Laeuft = GrafikwegStand.Vulkan, MessBeginn = false, Neustarts = 0, Abbrueche = 0 }
+        : s with { Laeuft = "", MessBeginn = false, Neustarts = 0, Abbrueche = 0, Weg = GrafikwegStand.Sieger(s.WertOpenGl, s.WertVulkan), Datum = datum };
 
     /// <summary>Plan nach der Messung des laufenden Wegs (Stand mit dem Wert schreiben, dann ggf. neu starten).</summary>
     public static GrafikwegPlan NachMessung(GrafikwegStand s, string aktuell, WegWert wert, string datum, string? vulkanGesperrt = null)

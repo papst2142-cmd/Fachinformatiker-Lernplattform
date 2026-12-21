@@ -1,5 +1,13 @@
 # Änderungen
 
+## A 1.66.3
+Das neue Spiel (Darstellung „Godot (Test)“) wählt auf manchen Tablets wieder die schnellere Grafik.
+
+- Nach jedem Update misst das Spiel einmal, ob es mit OpenGL oder mit Vulkan flüssiger läuft. Endete diese Messung einmal unerwartet, galt OpenGL bisher bis zum nächsten Update als nicht verfügbar, und das Spiel lief mit der langsameren Grafik. Jetzt misst es OpenGL in diesem Fall noch einmal; erst wenn auch das abbricht, nimmt es die andere Grafik.
+- Bei „Bericht senden“ steht auf Android jetzt, warum das System das Spiel zuletzt beendet hat (zum Beispiel wegen Speichermangel oder durch einen Absturz). So finden wir die Ursache, wenn sich das Spiel ohne Meldung schließt.
+- Nach dem Update misst das Spiel beim ersten Start beide Grafikwege neu; dieser Start dauert etwas länger.
+- Lernstand und Spielstände bleiben erhalten.
+
 ## A 1.66.2
 Das neue Spiel (Darstellung „Godot (Test)“) läuft jetzt mit der neueren Spiel-Grundlage Godot 4.8 statt 4.6.3.
 
