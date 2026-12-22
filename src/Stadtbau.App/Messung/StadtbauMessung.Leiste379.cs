@@ -4,6 +4,7 @@ using Avalonia.Automation.Peers;
 using Avalonia.Automation.Provider;
 using Avalonia.Controls;
 using Avalonia.Input;
+using Avalonia.Rendering.Composition;
 using Avalonia.VisualTree;
 using Lernplattform.Messung;
 using Stadtbau.Core;
@@ -62,6 +63,13 @@ public static partial class StadtbauMessung
         for (var i = 0; i < 10 && !knopf.GetVisualsAt(new Point(knopf.Bounds.Width / 2, knopf.Bounds.Height / 2)).Any(); i++)
         {
             await BildAsync(a);
+            // GU-45m F2 (Laeufe 1707): ob ein Knopf antippbar ist, weiss Avalonia erst, wenn der Zeichen-Strang das Bild wirklich
+            // gezeichnet hat. Auf einem vollen Rechner lag er mehr als 10 Bilder des Bedienfadens zurueck, der Tipp ging verloren.
+            // Darum je Runde auf das gezeichnete Bild warten statt nur Bilder zu zaehlen
+            if (ElementComposition.GetElementVisual(a)?.Compositor is { } c)
+            {
+                await c.RequestCompositionBatchCommitAsync().Rendered;
+            }
         }
     }
 
@@ -155,6 +163,11 @@ public static partial class StadtbauMessung
                 Fund($"Leiste 379 {weg}: eingeklappt {a.LeisteEingeklappt}, sichtbar {sichtbar}, Taste L {taste}");
             }
             Messwerte.Notiere(string.Create(Inv, $"Leiste 379 {weg} eingeklappt: verdeckt {VerdecktProzent(a):F1} %"));
+            // ein verlorener Tipp oben ist rot; das Massband bleibt danach nicht an (sonst fehlen spaeter „Farbe“ und „Als Gebäude“)
+            if (a.Karte.MassbandAn)
+            {
+                a.MassbandUmschalten();
+            }
             await DrueckenAsync(a, a.LeisteKlappKnopf!, weg);
             if (a.LeisteEingeklappt || a.LeisteKnoepfe.Values.Count(k => k.IsEffectivelyVisible) != 4)
             {
