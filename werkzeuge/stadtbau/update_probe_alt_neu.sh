@@ -9,7 +9,8 @@
 #     exporte und einstellungen.json, fehler.log, update.log fuellen; Pruefsummen merken.
 #   3 dieses Paket so einspielen, wie es das Update des Werkzeugs nach dem Laden tut (Velopack Update.exe apply mit dem Paket).
 #   4 Erwartung: current\Stadtbau.exe hat die neue Version, current\ansicht\Ansicht.exe ist da, kein Avalonia mehr im Programmordner,
-#     jede Datei aus 2 ist Byte fuer Byte gleich.
+#     jede Datei aus 2 ist Byte fuer Byte gleich; update.log nur vorn gleich: Velopack-Haken des alten und neuen Programms schreiben
+#     dort gewollt ihre Zeilen dazu (Updatequelle.Protokoll), der alte Inhalt muss unveraendert vorn stehen (Lauf 1725).
 #   5 das neue Startprogramm startet das Fenster (Prozess Ansicht.exe erscheint), danach sind projekte, blueprints, strassenzuege,
 #     sicherungen, exporte, einstellungen.json und fehler.log weiter gleich (kein Startfehler in fehler.log).
 #   6 Deinstallation: die Daten bleiben.
@@ -88,6 +89,15 @@ done
 printf '{"dunkel": true}\n' > "$DATEN/einstellungen.json"
 summen() { (cd "$DATEN" && sha256sum "$@"); }
 summen "${DATEIEN[@]}" > "$ARB/vorher.txt"
+cp "$DATEN/update.log" "$ARB/update_vorher.log"
+# update.log ist ein Protokoll: das Programm haengt dort bei jedem Velopack-Haken Zeilen an (gewollt). Pruefung: der alte Inhalt steht
+# Byte fuer Byte unveraendert vorn, es wurde nur angehaengt (nichts gekuerzt, nichts ueberschrieben)
+log_nur_angehaengt() {
+  local n; n=$(wc -c < "$ARB/update_vorher.log")
+  test -f "$DATEN/update.log" || fehler "$1: update.log weg"
+  cmp -s -n "$n" "$ARB/update_vorher.log" "$DATEN/update.log" || fehler "$1: alter Inhalt von update.log veraendert"
+  [ "$(wc -c < "$DATEN/update.log")" -ge "$n" ] || fehler "$1: update.log gekuerzt"
+}
 echo "Probe 2: ${#DATEIEN[@]} Dateien im Datenordner"
 
 # 3 das Paket dieses Baus einspielen (wie UpdateManager.ApplyUpdatesAndRestart nach dem Laden, ohne Neustart)
@@ -105,7 +115,9 @@ taskkill //IM Ansicht.exe //F >/dev/null 2>&1 || true
 [ "$ist" = "$VERSION" ] || fehler "nach dem Update ist current\\Stadtbau.exe Version '$ist' statt $VERSION"
 test -f "$INST/current/ansicht/Ansicht.exe" || fehler "current\\ansicht\\Ansicht.exe fehlt nach dem Update"
 if ls "$INST/current" | grep -qi "^Avalonia"; then fehler "nach dem Update liegt noch Avalonia im Programmordner"; fi
-summen -c "$ARB/vorher.txt" || fehler "Daten nach dem Update veraendert oder weg"
+grep -v " update.log$" "$ARB/vorher.txt" > "$ARB/ohne_log.txt"
+summen -c "$ARB/ohne_log.txt" || fehler "Daten nach dem Update veraendert oder weg"
+log_nur_angehaengt "nach dem Update"
 echo "Probe 3/4: S $ALT_VERSION -> S $VERSION, Fenster in ansicht\\, kein Avalonia, alle ${#DATEIEN[@]} Dateien gleich"
 
 # 5 das neue Startprogramm startet das Fenster
@@ -121,8 +133,8 @@ taskkill //IM Ansicht.exe //F >/dev/null 2>&1 || true
 taskkill //IM Stadtbau.exe //F >/dev/null 2>&1 || true
 wait "$start" 2>/dev/null || true
 [ "$fenster" = ja ] || fehler "das neue Startprogramm hat das Fenster (Ansicht.exe) nicht gestartet"
-grep -v " update.log$" "$ARB/vorher.txt" > "$ARB/ohne_log.txt"
 summen -c "$ARB/ohne_log.txt" || fehler "Daten nach dem ersten Start veraendert (fehler.log: Startfehler?)"
+log_nur_angehaengt "nach dem ersten Start"
 echo "Probe 5: das Fenster startet, Daten weiter gleich"
 
 # 6 Deinstallation
