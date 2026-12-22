@@ -110,7 +110,7 @@ public partial class Ansicht : IDreiBild
         {
             Melden(Texte.AutoSpeichernFehler + fehler);
         }
-        if (_neubau is not null || _rechnen is not null || _d is null || (_projekt is null && _fassung is null))
+        if (_ruht || _neubau is not null || _rechnen is not null || _d is null || (_projekt is null && _fassung is null))
         {
             _neubauNoetig = true;
             return;

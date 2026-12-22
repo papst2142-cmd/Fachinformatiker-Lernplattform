@@ -19,6 +19,9 @@ public static class StadtbauApp
     /// <summary>Patch S 0.5.1 (Weisung P12-35): Ende der App unter Android (Aufgabe schliessen, dann Prozessende).</summary>
     public static Action? GeraetBeenden { get; set; }
 
+    /// <summary>Die 3D-Ansicht im selben Fenster; null = auf diesem System nicht vorhanden.</summary>
+    public static IDreiAnsicht? Drei { get; set; }
+
     /// <summary>Patch S 0.5.1: gemerktes Vollbild beim Start anwenden (der Start-Test ruft es fuer den Neustart).</summary>
     public static void VollbildBeimStart() => WerkzeugVollbild.Setzen(WerkzeugEinstellungen.Vollbild(Ordner));
 

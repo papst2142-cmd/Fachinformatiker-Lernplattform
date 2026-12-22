@@ -97,6 +97,11 @@ public abstract class DrawingContext
 
     protected abstract void Bild(Bitmap bild, Rect von, Rect nach);
 
+    /// <summary>Bild, das nur die Zeichenschicht kennt (<see cref="FremdFlaeche"/>); ohne sie bleibt der Platz leer.</summary>
+    public virtual void DrawFremd(object bild, Rect nach)
+    {
+    }
+
     /// <summary>Neuer Zustand: Verschiebung, Deckkraft, Beschnitt.</summary>
     protected abstract void Hinein(Vector schub, double massstab, double deckkraft, Rect? beschnitt);
 

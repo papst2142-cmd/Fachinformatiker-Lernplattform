@@ -297,7 +297,7 @@ public sealed partial class Hauptansicht
         }
         else if (name == Texte.Ansicht3D)
         {
-            _ = GodotAnsichtAsync();
+            DreiZeigen();
         }
         else if (name == Texte.Spielgeschichte)
         {
@@ -305,7 +305,7 @@ public sealed partial class Hauptansicht
         }
         else
         {
-            _ = GodotAnsichtAsync(GodotAnsicht.ZielEntwurf);
+            DreiZeigen(GodotAnsicht.ZielEntwurf);
         }
     }
 

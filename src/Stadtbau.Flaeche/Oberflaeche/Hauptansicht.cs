@@ -465,7 +465,7 @@ public sealed partial class Hauptansicht : UserControl
             {
                 continue;
             }
-            var aktiv = name == Texte.SpielMenue ? mit && _geschichteOffen : mit && ((name == Texte.Innenraeume && _innen) || (name == Texte.Draufsicht && !_innen && !_geschichteOffen) || (name == Texte.Spielgeschichte && _geschichteOffen && _seite is null)
+            var aktiv = name == Texte.SpielMenue ? mit && _geschichteOffen : mit && ((name == Texte.Innenraeume && _innen) || (name == Texte.Draufsicht && !_innen && !_geschichteOffen && !ZeigtDrei) || (name == Texte.Ansicht3D && ZeigtDrei) || (name == Texte.Spielgeschichte && _geschichteOffen && _seite is null)
                 || (name == Texte.Quests && _geschichteOffen && _seite == Texte.Quests) || (name == Texte.Questgeber && _geschichteOffen && _seite == Texte.Questgeber));
             // Welle Q (Punkt 1): der gewaehlte Reiter farbig, die anderen auf dem Grund der Leiste
             if (aktiv)
@@ -2985,20 +2985,20 @@ public sealed partial class Hauptansicht : UserControl
             SpeichernVonHand();
             e.Handled = true;
         }
-        else if (strg && e.Key == Key.C && !_innen && e.Source is not TextBox && TopLevel.GetTopLevel(this)?.FocusManager?.GetFocusedElement() is not TextBox && Karte.Gewaehlt.Count > 0)
+        else if (strg && e.Key == Key.C && !_innen && !ZeigtDrei && e.Source is not TextBox && TopLevel.GetTopLevel(this)?.FocusManager?.GetFocusedElement() is not TextBox && Karte.Gewaehlt.Count > 0)
         {
             // S 0.47.0 (Weisung P12-226 W1): in die Zwischenablage fuer andere Projekte
             InZwischenablageLegen(Karte.Gewaehlt);
             e.Handled = true;
         }
-        else if (strg && e.Key == Key.V && e.Source is not TextBox && TopLevel.GetTopLevel(this)?.FocusManager?.GetFocusedElement() is not TextBox)
+        else if (strg && e.Key == Key.V && !ZeigtDrei && e.Source is not TextBox && TopLevel.GetTopLevel(this)?.FocusManager?.GetFocusedElement() is not TextBox)
         {
             EinfuegenStarten();
             e.Handled = true;
         }
-        else if (_geschichteOffen)
+        else if (_geschichteOffen || ZeigtDrei)
         {
-            // S 0.22.0: im Reiter „Spielgeschichte“ wird nur gelesen, die Tasten der Draufsicht wirken dort nicht
+            // S 0.22.0: im Reiter „Spielgeschichte“ wird nur gelesen, die Tasten der Draufsicht wirken dort nicht; 3D hat eigene
         }
         else if (e.Source is not TextBox && TopLevel.GetTopLevel(this)?.FocusManager?.GetFocusedElement() is not TextBox)
         {

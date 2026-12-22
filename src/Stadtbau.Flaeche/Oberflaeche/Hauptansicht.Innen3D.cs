@@ -36,6 +36,6 @@ public sealed partial class Hauptansicht
             Melden(grund);
             return;
         }
-        _ = GodotAnsichtAsync(GodotAnsicht.ZielInnen(ort));
+        DreiZeigen(GodotAnsicht.ZielInnen(ort));
     }
 }

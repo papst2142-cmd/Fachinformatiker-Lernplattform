@@ -163,7 +163,7 @@ public sealed partial class Hauptansicht
             k.Click += (_, _) => a();
             return k;
         }
-        var drei = Klein(Texte.SpielRaum3DKnopf, Texte.SpielRaum3DKnopf, Texte.SpielRaum3DTipp, () => _ = GodotAnsichtAsync(_spielRaumOffen is { } r ? GodotAnsicht.ZielInnen(r) : null));
+        var drei = Klein(Texte.SpielRaum3DKnopf, Texte.SpielRaum3DKnopf, Texte.SpielRaum3DTipp, () => DreiZeigen(_spielRaumOffen is { } r ? GodotAnsicht.ZielInnen(r) : null));
         SpielRaum3DKnopf = drei;
         var karte2D = Kamerakarte.Bauen(new WrapPanel
         {

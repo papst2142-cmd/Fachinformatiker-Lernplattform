@@ -41,7 +41,7 @@ public partial class Ansicht : StadtBild
         GetTree().QuitOnGoBack = false;
         // Weisung P12-978 (Nico): das Werkzeug zeichnet ohne Dunst
         _ohneDunst = true;
-        _ordner = Wert("--daten") is { } w ? new Werkzeugordner(w) : Werkzeugordner.Standard();
+        _ordner = _teil is { } teil ? teil.Ordner : Wert("--daten") is { } w ? new Werkzeugordner(w) : Werkzeugordner.Standard();
         GodotAnsicht.GrafikMerken(_ordner, RenderingServer.GetCurrentRenderingDriverName() + " " + RenderingServer.GetVideoAdapterApiVersion()
             + " · " + RenderingServer.GetVideoAdapterVendor() + " " + RenderingServer.GetVideoAdapterName());
         _vorrat = new Spieldatenvorrat(Quelle.Lesen);
@@ -53,7 +53,11 @@ public partial class Ansicht : StadtBild
         OberflaecheBauen();
         BauenEinrichten();
         LeistenBauen();
-        if ((Wert("--projekt") ?? BauprobeProjektAnlegen()) is { } datei)
+        if (_teil is not null)
+        {
+            TeilEinrichten();
+        }
+        else if ((Wert("--projekt") ?? BauprobeProjektAnlegen()) is { } datei)
         {
             ProjektOeffnen(datei);
         }
@@ -103,12 +107,8 @@ public partial class Ansicht : StadtBild
     {
         try
         {
-            _projekt = GodotAnsicht.Oeffnen(datei, _vorrat, _ordner);
-            _fassung = null;
-            _speichern.Disabled = _projekt.NurLesen;
-            BauenMitProjekt(_projekt);
+            ProjektZeigen(GodotAnsicht.Oeffnen(datei, _vorrat, _ordner));
             AuswahlZeigen(datei, null);
-            Rechnen(GodotAnsicht.Stadt(_projekt), "Projekt „" + _projekt.Name + "“");
         }
         catch (Exception f) when (f is IOException or UnauthorizedAccessException or InvalidDataException)
         {
@@ -116,6 +116,15 @@ public partial class Ansicht : StadtBild
             GD.PrintErr("STADTBAU_GODOT_FEHLER " + f);
             ListeZeigen();
         }
+    }
+
+    private void ProjektZeigen(Projekt p)
+    {
+        _projekt = p;
+        _fassung = null;
+        _speichern.Disabled = p.NurLesen;
+        BauenMitProjekt(p);
+        Rechnen(GodotAnsicht.Stadt(p), "Projekt „" + p.Name + "“");
     }
 
     private long? _fassung;

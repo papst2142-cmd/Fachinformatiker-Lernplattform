@@ -217,17 +217,36 @@ internal sealed partial class Buehne : Control
         _ => B.MouseButton.None,
     };
 
+    /// <summary>Das Ereignis von Godot, das gerade verteilt wird (fuer <see cref="B.FremdFlaeche"/>).</summary>
+    public InputEvent? Ereignis { get; private set; }
+
+    /// <summary>Bekommt die aus Fingern nachgemachten Mausereignisse, solange der Finger auf dem fremden Bild liegt.</summary>
+    public Func<InputEventMouse, bool>? Nachgemacht { get; set; }
+
     public override void _Input(InputEvent e)
     {
         if (!IsVisibleInTree())
         {
             return;
         }
+        Ereignis = e;
+        try
+        {
+            Verteilen(e);
+        }
+        finally
+        {
+            Ereignis = null;
+        }
+    }
+
+    private void Verteilen(InputEvent e)
+    {
         switch (e)
         {
             // aus Fingern nachgemachte Mausereignisse: der Finger kommt selbst
-            case InputEventMouse { Device: (int)InputEvent.DeviceIdEmulation }:
-                if (!_imTextfeld)
+            case InputEventMouse { Device: (int)InputEvent.DeviceIdEmulation } m:
+                if (Nachgemacht?.Invoke(m) != true && !_imTextfeld)
                 {
                     GetViewport().SetInputAsHandled();
                 }

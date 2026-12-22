@@ -635,6 +635,15 @@ internal sealed class Zeichner(Schriften schriften) : B.DrawingContext
         schriften.Zeichnen(Ziel(), text, schrift, groesse, _m, Ort(grundlinie), c);
     }
 
+    public override void DrawFremd(object bild, B.Rect nach)
+    {
+        if (bild is Texture2D t)
+        {
+            Abgeben();
+            RenderingServer.CanvasItemAddTextureRect(Ziel(), Feld(nach), t.GetRid(), false, new Color(1, 1, 1, _klar));
+        }
+    }
+
     protected override void Bild(B.Bitmap bild, B.Rect von, B.Rect nach)
     {
         if (bild.Anhang is not ImageTexture textur)

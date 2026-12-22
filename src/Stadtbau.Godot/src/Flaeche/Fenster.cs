@@ -17,6 +17,7 @@ internal sealed partial class Fenster(string[] argumente) : Node
     private static readonly Vector2I Vorgabe = new(1440, 810), Kleinstes = new(900, 600);
 
     private Buehne _buehne = null!;
+    private DreiAnsicht _drei = null!;
 
     public Hauptansicht Ansicht { get; private set; } = null!;
 
@@ -41,6 +42,9 @@ internal sealed partial class Fenster(string[] argumente) : Node
         _buehne = new Buehne();
         AddChild(_buehne);
         FensterEinrichten();
+        _drei = new DreiAnsicht(_buehne);
+        AddChild(_drei);
+        StadtbauApp.Drei = _drei;
         Ansicht = new Hauptansicht(StadtbauApp.Ordner);
         Ansicht.Schliessen = () => _ = BeendenAsync();
         _buehne.Wurzel.Inhalt = Ansicht;
@@ -70,7 +74,7 @@ internal sealed partial class Fenster(string[] argumente) : Node
         {
             _ = BeendenAsync();
         }
-        else if (was == NotificationWMGoBackRequest && !_buehne.Wurzel.TasteAb(B.Key.Escape, B.KeyModifiers.None))
+        else if (was == NotificationWMGoBackRequest && !_drei.Zurueck() && !_buehne.Wurzel.TasteAb(B.Key.Escape, B.KeyModifiers.None))
         {
             _ = BeendenAsync();
         }

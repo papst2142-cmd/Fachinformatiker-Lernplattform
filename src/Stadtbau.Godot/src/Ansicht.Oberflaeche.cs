@@ -26,8 +26,12 @@ public partial class Ansicht
 
     /// <summary>Weisung P12-964 G3: Groesse der Leiste nach der Systemskalierung wie das bisherige Werkzeug (es uebergibt seine
     /// Skalierung mit <c>--skalierung</c>; allein gestartet die des Bildschirms, mindestens 1).</summary>
-    private static float Skalierung()
+    private float Skalierung()
     {
+        if (_teil is { } teil)
+        {
+            return (float)teil.Skala;
+        }
         if (Wert("--skalierung") is { } w)
         {
             return Math.Clamp(float.Parse(w, CultureInfo.InvariantCulture), 1f, 4f);
@@ -231,6 +235,7 @@ public partial class Ansicht
 
     private void Melden(string text)
     {
+        _teil?.Melden(text);
         if (_meldung is not null)
         {
             _meldung.Text = text;

@@ -101,20 +101,32 @@ public partial class Ansicht
         GetTree().Quit();
     }
 
+    /// <summary>„Zurück“ am Tablet verlaesst erst den Innenraum oder den Editor (wahr), dann das Fenster.</summary>
+    internal bool InnenOderEntwurfVerlassen()
+    {
+        if (InnenOffen)
+        {
+            InnenSchliessen();
+            return true;
+        }
+        if (EntwurfOffen)
+        {
+            EntwurfZurueckFragen();
+            return true;
+        }
+        return false;
+    }
+
     public override void _Notification(int what)
     {
+        // als Teil des Werkzeugs entscheidet dessen Fenster
+        if (_teil is not null)
+        {
+            return;
+        }
         if (what == NotificationWMGoBackRequest)
         {
-            // S 0.84.0: „Zurück“ am Tablet verlaesst erst den Innenraum oder den Editor, dann das Fenster
-            if (InnenOffen)
-            {
-                InnenSchliessen();
-            }
-            else if (EntwurfOffen)
-            {
-                EntwurfZurueckFragen();
-            }
-            else
+            if (!InnenOderEntwurfVerlassen())
             {
                 FensterBeenden("zurueck");
             }
