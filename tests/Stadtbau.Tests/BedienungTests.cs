@@ -148,7 +148,8 @@ public class BedienungTests
         var tasten = new HashSet<string>(StringComparer.Ordinal);
         foreach (var datei in Directory.GetFiles(ordner, "*.cs"))
         {
-            foreach (System.Text.RegularExpressions.Match m in System.Text.RegularExpressions.Regex.Matches(File.ReadAllText(datei), @"\bKey\.([A-Z][A-Za-z0-9]*)\b"))
+            // nur Key.<Name>, nicht die Eigenschaft eines Ereignisses (e.Key.ToString() in Stadtbau.Flaeche, seit S 0.84.0 die Oberflaeche)
+            foreach (System.Text.RegularExpressions.Match m in System.Text.RegularExpressions.Regex.Matches(File.ReadAllText(datei), @"(?<![\w.])Key\.([A-Z][A-Za-z0-9]*)\b"))
             {
                 tasten.Add(m.Groups[1].Value);
             }
