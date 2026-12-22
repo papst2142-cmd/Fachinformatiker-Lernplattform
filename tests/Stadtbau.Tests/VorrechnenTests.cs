@@ -25,6 +25,32 @@ public class VorrechnenTests
         return (a, p, haus);
     }
 
+    /// <summary>Die Proben einer Wand entstehen nebeneinander: an jedem Haus der Stadt dieselben Stellen wie der Reihe nach.</summary>
+    [Fact]
+    public void Proben_Nebeneinander_GleichWieNacheinander()
+    {
+        var p = Projekt.Neu("Proben", D, Daten.NeueAblage());
+        var stand = p.AussenStand;
+        var haeuser = 0;
+        foreach (var s in AussenBearbeitung.Alle(stand).Select(x => x.Stelle).Where(x => x.Art is AussenArt.Haus or AussenArt.Gebaeude))
+        {
+            var neu = TuerFassade.Rechnen(p, stand, s)?.ProbenText();
+            string? alt;
+            TuerFassade.Nacheinander.Value = true;
+            try
+            {
+                alt = TuerFassade.Rechnen(p, stand, s)?.ProbenText();
+            }
+            finally
+            {
+                TuerFassade.Nacheinander.Value = false;
+            }
+            Assert.Equal(alt, neu);
+            haeuser += neu is { Length: > 0 } ? 1 : 0;
+        }
+        Assert.True(haeuser > 5, "nur " + haeuser + " Haeuser mit Fassade");
+    }
+
     [Fact]
     public async Task WartetAufDenNeubau_DannFertig()
     {

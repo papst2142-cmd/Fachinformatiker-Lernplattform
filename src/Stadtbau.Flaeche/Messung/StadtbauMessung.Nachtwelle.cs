@@ -117,9 +117,16 @@ public static partial class StadtbauMessung
         await GroesseAsync(a, f, Groessen[0].B, Groessen[0].H);
 
         // Der Knopf antwortet sofort („Suche freie Stelle …“), die Suche laeuft im Hintergrund (je Kandidat die ganze Pruefung)
+        // Die Bilder davor haben die Farbwelt gewechselt, dabei entsteht die Liste neu: den Knopf nehmen, der jetzt in ihr steht
+        // (der erste Knopf haengt nicht mehr im Fenster, seine Statuszeile saehe niemand)
         await MessenAsync("Laterne versetzen Knopf (bis zum Bild)", a, async () =>
         {
-            knopf.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+            if (KnopfMitText(a, Texte.LaterneVersetzen) is not { } jetzt)
+            {
+                Fund("Laterne versetzen: Knopf am roten Fund fehlt nach dem Wechsel der Farbwelt");
+                return;
+            }
+            jetzt.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
             await BildAsync(a);
             if (a.LaterneStatus is not { IsEffectivelyVisible: true, Text: Texte.LaterneVersetzenSucht })
             {

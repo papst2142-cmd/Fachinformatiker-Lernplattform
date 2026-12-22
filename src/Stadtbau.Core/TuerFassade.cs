@@ -283,26 +283,37 @@ public sealed class TuerFassade
                     fenster.Add((tt, teil, wand.Bei(tt)));
                 }
             }
-            foreach (var t in Proben(l))
+            // S 0.84.0: die Proben haengen nur von der Wand ab, nicht voneinander: nebeneinander gerechnet, Reihenfolge wie bisher
+            // („Tür dazu“ rechnete hier rund zwei Drittel seiner Zeit)
+            var stellen = Proben(l).ToArray();
+            var gerechnet = new Probe[stellen.Length];
+            Parallel.For(0, stellen.Length, new ParallelOptions { CancellationToken = abbruch, MaxDegreeOfParallelism = Nacheinander.Value ? 1 : -1 }, k =>
             {
-                abbruch.ThrowIfCancellationRequested();
+                var t = stellen[k];
                 var w = wand.Bei(t);
                 // Sammelliste 312: auf der eigenen Tuer des Modells wie in der Ausgangsstadt ist die Tuer des Modells die Tuer
                 if (mtueren.Where(m => m.Eigene && MathF.Abs(m.T - t) <= StadtTueren.HalbRahmen).Select(m => ((float, Vector2, bool)?)m).FirstOrDefault() is { } eig)
                 {
-                    proben.Add(new Probe(t, Stelle.Modelltuer, eig.Item2, null));
-                    continue;
+                    gerechnet[k] = new Probe(t, Stelle.Modelltuer, eig.Item2, null);
+                    return;
                 }
-                proben.Add(Innen(f._bloecke, wand.Block, w + (wand.Aussen * 0.05f))
+                gerechnet[k] = Innen(f._bloecke, wand.Block, w + (wand.Aussen * 0.05f))
                     ? new Probe(t, Stelle.Nicht, w, null)
-                    : Pruefen(t, stuecke, an, bib, w, wand.Aussen, hoehe, glas));
-            }
+                    : Pruefen(t, stuecke, an, bib, w, wand.Aussen, hoehe, glas);
+            });
+            proben.AddRange(gerechnet);
             f._proben.Add(proben);
             f._modellTueren.Add(mtueren);
             f._fenster.Add(fenster);
         }
         return f;
     }
+
+    /// <summary>Gegenprobe S 0.84.0: die Proben einer Wand der Reihe nach (nur Tests, je Ablauf).</summary>
+    internal static readonly AsyncLocal<bool> Nacheinander = new();
+
+    /// <summary>Alle gerechneten Stellen als Text (nur Tests).</summary>
+    internal string ProbenText() => string.Join("\n", _proben.Select(w => string.Join(";", w)));
 
     /// <summary>Gegenprobe Sammelliste 316: Gebaeude ohne Grafik des Katalogs haben keine Fassade (wie bis S 0.44.0, nur Tests, je Ablauf).</summary>
     public static bool ProzeduralAltFuerTests { get => ProzeduralAlt.Value; set => ProzeduralAlt.Value = value; }
