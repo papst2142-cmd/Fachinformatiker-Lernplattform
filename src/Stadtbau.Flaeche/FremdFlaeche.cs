@@ -12,6 +12,7 @@ public sealed class FremdFlaeche : Control
     {
         Focusable = true;
         ClipToBounds = true;
+        AutomationProperties.SetName(this, Stadtbau.Core.Texte.Ansicht3D);
     }
 
     /// <summary>Das Bild (in Godot eine Textur); es fuellt den Platz.</summary>

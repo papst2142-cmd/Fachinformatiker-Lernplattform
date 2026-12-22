@@ -135,7 +135,7 @@ public class ComboBox : Control
         return wert is not null;
     }
 
-    protected internal override double Blass => IsEnabled ? 1 : 0.45;
+    protected internal override double Blass => IsEnabled || Button.GesperrtWieFreiFuerTests ? 1 : Button.GesperrtBlass;
 
     protected override Size MeasureOverride(Size verfuegbar)
     {
@@ -326,7 +326,7 @@ public class ComboBoxItem : ContentControl
 
     protected internal override bool GibtZeigerAb => true;
 
-    protected internal override double Blass => IsEnabled ? 1 : 0.45;
+    protected internal override double Blass => IsEnabled || Button.GesperrtWieFreiFuerTests ? 1 : Button.GesperrtBlass;
 
     public override void Render(DrawingContext c)
     {
@@ -447,7 +447,7 @@ public class Slider : RangeBase
         return wert is not null;
     }
 
-    protected internal override double Blass => IsEnabled ? 1 : 0.45;
+    protected internal override double Blass => IsEnabled || Button.GesperrtWieFreiFuerTests ? 1 : Button.GesperrtBlass;
 
     public override void Render(DrawingContext c)
     {
