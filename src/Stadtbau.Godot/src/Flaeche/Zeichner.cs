@@ -12,7 +12,7 @@ internal sealed class Stueck
     public Rid Eltern;
     public B.Control? Element;
     public List<Stueck> Kinder = [];
-    public int Lauf, Stelle = -1;
+    public int Lauf, Stelle = int.MinValue;
     public double Skala;
     public float Klar = 1;
     public bool Sichtbar = true;

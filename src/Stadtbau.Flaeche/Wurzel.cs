@@ -659,6 +659,12 @@ public sealed class Wurzel : Control
         return true;
     }
 
+    /// <summary>Wer Tasten bekommt: das Element mit dem Fokus, sonst der oberste abgeschlossene Bereich (offener Dialog), sonst alles.</summary>
+    private Control Empfaenger() => Fokus ?? Abgeschlossen() ?? Inhalt ?? this;
+
+    private Control? Abgeschlossen() =>
+        this.GetVisualDescendants().LastOrDefault(c => KeyboardNavigation.GetTabNavigation(c) == KeyboardNavigationMode.Cycle && c.IsEffectivelyVisible);
+
     /// <summary>Taste gedrueckt; true = verbraucht.</summary>
     public bool TasteAb(Key taste, KeyModifiers umschalt)
     {
@@ -673,7 +679,7 @@ public sealed class Wurzel : Control
             }
         }
         var e = new KeyEventArgs(KeyDownEvent) { Key = taste, KeyModifiers = umschalt };
-        (Fokus ?? Inhalt ?? this).RaiseEvent(e);
+        Empfaenger().RaiseEvent(e);
         if (!e.Handled && taste == Key.Tab && (umschalt & ~KeyModifiers.Shift) == 0)
         {
             Weiter(umschalt == KeyModifiers.Shift);
@@ -685,21 +691,21 @@ public sealed class Wurzel : Control
     public bool TasteAuf(Key taste, KeyModifiers umschalt)
     {
         var e = new KeyEventArgs(KeyUpEvent) { Key = taste, KeyModifiers = umschalt };
-        (Fokus ?? Inhalt ?? this).RaiseEvent(e);
+        Empfaenger().RaiseEvent(e);
         return e.Handled;
     }
 
     public bool Schreiben(string text)
     {
         var e = new TextInputEventArgs(TextInputEvent) { Text = text };
-        (Fokus ?? Inhalt ?? this).RaiseEvent(e);
+        Empfaenger().RaiseEvent(e);
         return e.Handled;
     }
 
     /// <summary>Tabulator: naechstes Element; in einem Bereich mit <see cref="KeyboardNavigationMode.Cycle"/> bleibt er darin.</summary>
     private void Weiter(bool zurueck)
     {
-        Control bereich = this;
+        var bereich = Fokus is null ? Abgeschlossen() ?? this : this;
         for (var c = Fokus; c is not null; c = c.Parent)
         {
             if (KeyboardNavigation.GetTabNavigation(c) == KeyboardNavigationMode.Cycle)

@@ -39,6 +39,8 @@ internal sealed class Schriften : B.ITextmesser
 
     private static int Nummer(B.Typeface s) => s.FontFamily.Name switch { "Symbole" => 2, "Fest" => 3, _ => s.Fett ? 1 : 0 };
 
+    public FontFile Datei(B.Typeface schrift) => Nummer(schrift) switch { 1 => _fett, 2 => _symbole, 3 => _fest, _ => _normal };
+
     private (Rid Form, double Breite) Formen(string text, B.Typeface schrift, int px)
     {
         var schluessel = (text, Nummer(schrift), px);
@@ -50,7 +52,7 @@ internal sealed class Schriften : B.ITextmesser
         {
             Leeren();
         }
-        var datei = schluessel.Item2 switch { 1 => _fett, 2 => _symbole, 3 => _fest, _ => _normal };
+        var datei = Datei(schrift);
         var form = _ts.CreateShapedText();
         _ts.ShapedTextAddString(form, text, datei.GetRids(), px);
         return _vorrat[schluessel] = (form, _ts.ShapedTextGetWidth(form));
@@ -65,7 +67,7 @@ internal sealed class Schriften : B.ITextmesser
         _vorrat.Clear();
     }
 
-    private static int Px(double groesse, double massstab) => Math.Max(1, (int)Math.Round(groesse * massstab));
+    public static int Px(double groesse, double massstab) => Math.Max(1, (int)Math.Round(groesse * massstab));
 
     public double Breite(string text, B.Typeface schrift, double groesse) =>
         text.Length == 0 ? 0 : Formen(text, schrift, Px(groesse, Massstab)).Breite / Massstab;

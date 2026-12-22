@@ -14,6 +14,10 @@ internal sealed partial class Buehne : Control
 
     private readonly Schriften _schriften = new();
     private readonly Zeichner _zeichner;
+    private readonly Textfeld _textfeld;
+    private bool _imTextfeld;
+    private static readonly bool Bildschirmtastatur = DisplayServer.HasFeature(DisplayServer.Feature.VirtualKeyboard);
+    private int _tastatur;
     private double _skala = 1;
     private int _stand = -1, _lauf;
     private Stueck? _oben;
@@ -25,6 +29,8 @@ internal sealed partial class Buehne : Control
         SetAnchorsPreset(LayoutPreset.FullRect);
         MouseFilter = MouseFilterEnum.Ignore;
         Wurzel = new B.Wurzel();
+        _textfeld = new Textfeld(Wurzel, _schriften);
+        AddChild(_textfeld);
     }
 
     public B.Wurzel Wurzel { get; }
@@ -60,14 +66,24 @@ internal sealed partial class Buehne : Control
     private void GroesseUebernehmen()
     {
         _schriften.Massstab = _skala;
-        Wurzel.GroesseSetzen(new B.Size(Size.X / _skala, Size.Y / _skala), _skala);
+        // die Bildschirmtastatur verkleinert die Flaeche, dann bleibt das Feld sichtbar
+        Wurzel.GroesseSetzen(new B.Size(Size.X / _skala, Math.Max(0, Size.Y - _tastatur) / _skala), _skala);
     }
 
     private static double Jetzt => Time.GetTicksUsec() / 1000.0;
 
     public override void _Process(double delta)
     {
+        var tastatur = Bildschirmtastatur ? DisplayServer.VirtualKeyboardGetHeight() : 0;
+        if (tastatur != _tastatur)
+        {
+            _tastatur = tastatur;
+            GroesseUebernehmen();
+            Wurzel.Anordnen();
+            _textfeld.Feld?.BringIntoView();
+        }
         Wurzel.Takt(TimeSpan.FromMilliseconds(Jetzt));
+        _textfeld.Abgleichen();
         if (_stand != Wurzel.Bildstand)
         {
             _stand = Wurzel.Bildstand;
@@ -85,7 +101,7 @@ internal sealed partial class Buehne : Control
         var uhr = Stopwatch.GetTimestamp();
         _lauf++;
         _gezeichnet = 0;
-        _oben = Zeigen(Wurzel, GetCanvasItem(), 0, _skala);
+        _oben = Zeigen(Wurzel, GetCanvasItem(), -1, _skala);
         Letzter = (_gezeichnet, Stopwatch.GetElapsedTime(uhr).TotalMilliseconds);
     }
 
@@ -211,6 +227,10 @@ internal sealed partial class Buehne : Control
         {
             // aus Fingern nachgemachte Mausereignisse: der Finger kommt selbst
             case InputEventMouse { Device: (int)InputEvent.DeviceIdEmulation }:
+                if (!_imTextfeld)
+                {
+                    GetViewport().SetInputAsHandled();
+                }
                 return;
             case InputEventMouseButton { ButtonIndex: MouseButton.WheelUp or MouseButton.WheelDown or MouseButton.WheelLeft or MouseButton.WheelRight } m:
                 if (m.Pressed)
@@ -260,11 +280,43 @@ internal sealed partial class Buehne : Control
             default:
                 return;
         }
-        GetViewport().SetInputAsHandled();
+        if (!FuerTextfeld(e))
+        {
+            GetViewport().SetInputAsHandled();
+        }
+    }
+
+    /// <summary>Maus und Finger auf dem Feld, in dem geschrieben wird, bekommt zusaetzlich das Godot-Feld (bis zum Loslassen).</summary>
+    private bool FuerTextfeld(InputEvent e)
+    {
+        var (ort, druck) = e switch
+        {
+            InputEventMouseButton { ButtonIndex: MouseButton.Left or MouseButton.Right or MouseButton.Middle } m => (m.Position, (bool?)m.Pressed),
+            InputEventScreenTouch t => (t.Position, t.Pressed),
+            InputEventMouseMotion m => (m.Position, null),
+            InputEventScreenDrag t => (t.Position, null),
+            _ => (default, null),
+        };
+        if (e is InputEventKey or InputEventMouseButton { ButtonIndex: > MouseButton.Middle })
+        {
+            return false;
+        }
+        if (druck == true)
+        {
+            _textfeld.Abgleichen();
+            return _imTextfeld = _textfeld.Trifft(ort);
+        }
+        var ja = _imTextfeld || (druck is null && _textfeld.Trifft(ort));
+        _imTextfeld &= druck is null;
+        return ja;
     }
 
     private bool Tippen(InputEventKey k)
     {
+        if (_textfeld.Schreibt(k))
+        {
+            return false;
+        }
         var (taste, umschalt) = (Tasten.Aus(k.Keycode), Umschalt(k));
         if (!k.Pressed)
         {
