@@ -111,8 +111,8 @@ public sealed partial class StadtSzene
         /// <summary>A 1.56.1 (GP-74 T1): je Teil des Hauses, ob es zu einer Tuerplatte gehoert (ohne Schnee, Wand-Textur auch oben).</summary>
         public bool[] Platten { get; init; } = [];
 
-        /// <summary>Weisung GU-45q Punkt 1: Fassadenfarbe gewaehlt (auch wenn sie zufaellig der Farbe des Modells gleicht).</summary>
-        public bool FassadeGewaehlt { get; init; }
+        /// <summary>Weisung GU-45q Punkt 1: gewaehlte Fassadenfarbe (auch wenn sie zufaellig der Farbe des Modells gleicht).</summary>
+        public Vector3? FassadeGewaehlt { get; init; }
 
         // P12-1022 (B1): die Saat des Fensterlichts zaehlt die Stuecke im Haus; die Stelle des Hauses in der Liste der Stadt aendert
         // das Netz dann nicht mehr (nur mit der Gegenprobe GlasWieBisherFuerTests wie bisher)
@@ -252,7 +252,7 @@ public sealed partial class StadtSzene
             QuestgeberJeHaus.TryGetValue(haus.Id, out var qs) ? QuestgeberSchluessel(qs) : "", TexturFuer(haus.Id))
         {
             Platten = [.. Enumerable.Range(haus.TeileVon, haus.TeileBis - haus.TeileVon).Select(i => !PlattenSchnee.Value && PlattenTeile.Contains(i))],
-            FassadeGewaehlt = GewaehlteFassaden.Contains(FarbKennung(haus.Id)),
+            FassadeGewaehlt = GewaehlteFassaden.TryGetValue(FarbKennung(haus.Id), out var fassade) ? fassade : null,
         };
     }
 

@@ -360,9 +360,23 @@ public sealed partial class StadtSzene
         {
             return null;
         }
-        var vorher = HausNetz(haus, fern, i => WeitereVorher.TryGetValue(i, out var m) ? m ?? Grafik?.Modell(Stuecke[i].Name) : ModellAn(i),
+        var vorher = HausNetz(haus, fern, i => WeitereVorher.TryGetValue(i, out var m) ? m ?? Grafik?.Modell(Stuecke[i].Name) : ModellOhneFassadenfarbe(i),
             mitTexturen: false);
         return vorher.Fassade(TexturAlteMarkenFuerTests ? null : ohne);
+    }
+
+    /// <summary>Wie <see cref="ModellAn"/>, aber ohne eine gewaehlte Fassadenfarbe.</summary>
+    private GrafikModell? ModellOhneFassadenfarbe(int i) => OhneFassadenfarbe.GetValueOrDefault(i) ?? ModellAn(i);
+
+    /// <summary>
+    /// Weisung GU-45v: welche Ecken eines Hauses mit gewaehlter Fassadenfarbe Wand sind: genau die, die es ohne diese Farbe sind (vorher
+    /// entschied der Abstand zur neuen Farbe, je nach Farbe fielen ganze Waende heraus und behielten den Verlauf des Modells).
+    /// </summary>
+    private bool[] WandEcken(StadtHaus haus, bool fern, int wand, IReadOnlyList<(int Von, int Bis)>? ohne, Vector3? fassade, IReadOnlyList<(int Von, int Bis)>? platten)
+    {
+        var vorlage = HausNetz(haus, fern, ModellOhneFassadenfarbe, mitTexturen: false);
+        vorlage.HausMarkieren(wand, -1, -1, ohne, null, fassade, platten);
+        return vorlage.EckenMit(wand);
     }
 
     private Netz HausNetz(StadtHaus haus, bool fern, Func<int, GrafikModell?> modellAn, bool mitTexturen)
@@ -399,7 +413,7 @@ public sealed partial class StadtSzene
             {
                 return netz;
             }
-            TexturenMarkieren(netz, haus, ohne, sattel, eigeneBis, FassadeVorher(haus, fern, ohne), platten);
+            TexturenMarkieren(netz, haus, ohne, sattel, eigeneBis, FassadeVorher(haus, fern, ohne), platten, fern);
             QuestgeberAmHaus(netz, haus, fern);
             return netz;
         }
@@ -434,7 +448,7 @@ public sealed partial class StadtSzene
         {
             return gefaerbt;
         }
-        TexturenMarkieren(gefaerbt, haus, ohne, sattel, eigeneBis2, FassadeVorher(haus, fern, ohne), platten);
+        TexturenMarkieren(gefaerbt, haus, ohne, sattel, eigeneBis2, FassadeVorher(haus, fern, ohne), platten, fern);
         QuestgeberAmHaus(gefaerbt, haus, fern);
         return gefaerbt;
     }
@@ -477,7 +491,7 @@ public sealed partial class StadtSzene
     /// (<see cref="ZiegelFuerAlle"/>).
     /// </summary>
     private void TexturenMarkieren(Netz netz, StadtHaus haus, IReadOnlyList<(int Von, int Bis)> ohne, IReadOnlyList<(int Von, int Bis)> sattel,
-        int eigeneBis, Vector3? fassade, IReadOnlyList<(int Von, int Bis)> platten)
+        int eigeneBis, Vector3? fassade, IReadOnlyList<(int Von, int Bis)> platten, bool fern)
     {
         if (!TexturenAus.Value)
         {
@@ -487,11 +501,13 @@ public sealed partial class StadtSzene
                 netz.HausMarkieren(wand, -1, ziegel, TexturAlteMarkenFuerTests ? null : ohne, fassadeVorgabe: fassade);
                 return;
             }
-            netz.HausMarkieren(wand, Texturen.Bitumen, ziegel, TexturAlteMarkenFuerTests ? null : ohne, sattel, fassade, platten);
+            var gefaerbt = GewaehlteFassaden.TryGetValue(FarbKennung(haus.Id), out var farbe) && wand >= 0;
+            var waende = gefaerbt ? WandEcken(haus, fern, wand, TexturAlteMarkenFuerTests ? null : ohne, fassade, platten) : null;
+            netz.HausMarkieren(wand, Texturen.Bitumen, ziegel, TexturAlteMarkenFuerTests ? null : ohne, sattel, fassade, platten, waende);
             // Weisung GU-45q Punkt 1 (Nico): eine gewaehlte Fassadenfarbe faerbt die Wandtextur ein, statt unter ihr zu verschwinden
-            if (GewaehlteFassaden.Contains(FarbKennung(haus.Id)))
+            if (gefaerbt)
             {
-                netz.FassadeEinfaerben(wand);
+                netz.FassadeEinfaerben(wand, farbe);
             }
             // A 1.51.0 Fenster b (Weisung P12-609 Punkt 2, P12-625 Punkt 2): jedes Haus mit eigenen Fenster-Kaesten (Bloecke mit
             // Fensterraster) bekommt das Fensterbild, nachts 2 Fenster an; nur auf den eigenen Teilen, nie auf den Grafik-Modellen

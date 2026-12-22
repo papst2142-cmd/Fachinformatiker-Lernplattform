@@ -148,8 +148,9 @@ public static class StadtShaderQuellen
                 vec3 roh = vFarbe;
                 int mat = -1;
                 if (roh.g > 15.5) { float m = floor(roh.g / 16.0); roh.g -= 16.0 * m; mat = int(m) - 1; }
-                // GU-45q: Fassadenfarbe gewaehlt (Texturen.FassadeGewaehlt): Farbe mit Wandstruktur
-                bool fassadeGewaehlt = mat >= 0 && roh.g > 7.5;
+                // GU-45q: Fassadenfarbe gewaehlt (Texturen.FassadeGewaehlt): Farbe mit Wandstruktur. Nur Waende: Laub und
+                // Tannen tragen hier ihre Lage im Baum (bis 12,5, GU-45v)
+                bool fassadeGewaehlt = mat >= cWandVon && mat <= cWandBis && roh.g > 7.5;
                 if (fassadeGewaehlt) { roh.g -= 8.0; }
                 // A 1.51.0 Jahreszeiten (nur mit Texturen; ohne Grafikkarte bleiben die Farben wie bisher): Wiese im Fruehling
                 // Grass008, im Winter Schnee; Daecher im Winter ganz Schnee (Weisung P12-610); Wasser mit Wellen, im Winter Eis
@@ -601,8 +602,11 @@ public static class StadtShaderQuellen
     private static string JahreszeitKonstanten()
     {
         var ziegel = Enumerable.Range(0, Texturen.Alle.Count).Where(i => Texturen.Alle[i].Art == "ziegel").ToList();
+        var wand = Enumerable.Range(0, Texturen.Alle.Count).Where(Texturen.IstWand).ToList();
         var werte = new (string, int)[]
         {
+            ("cWandVon", wand.Min()),
+            ("cWandBis", wand.Max()),
             ("cWasserMarke", Texturen.Wasser),
             ("cDachMarke", Texturen.Dach),
             ("cBitumen", Texturen.Bitumen),

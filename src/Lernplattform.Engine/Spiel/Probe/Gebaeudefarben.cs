@@ -119,8 +119,9 @@ public static class Gebaeudefarben
     /// Haeuser mit gewaehlter Fassadenfarbe (Weisung GU-45q Punkt 1, Nico „Farbe mit Wandstruktur“): ihre Wandtextur nimmt die
     /// gewaehlte Farbe an (<see cref="Texturen.FassadeGewaehlt"/>). Kennung wie in <see cref="Lesen"/>.
     /// </summary>
-    public static HashSet<string> GewaehlteFassaden(PyObjekt? stadtdaten) =>
-        [.. Lesen(stadtdaten).Where(e => e.Value[Array.IndexOf(Teile, "fassade")] is not null).Select(e => e.Key)];
+    public static Dictionary<string, Vector3> GewaehlteFassaden(PyObjekt? stadtdaten) =>
+        Lesen(stadtdaten).Where(e => e.Value[Array.IndexOf(Teile, "fassade")] is not null)
+            .ToDictionary(e => e.Key, e => e.Value[Array.IndexOf(Teile, "fassade")]!.Value);
 
     /// <summary>Die 12 festen Farben (Name, Wert), in dieser Reihenfolge in Werkzeug und Editor.</summary>
     public static readonly (string Name, string Wert)[] Feste =

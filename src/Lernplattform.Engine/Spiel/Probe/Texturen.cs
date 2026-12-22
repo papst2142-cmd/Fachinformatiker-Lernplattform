@@ -194,9 +194,13 @@ public static partial class Texturen
 
     /// <summary>
     /// Zusatz auf den Gruenanteil neben der Marke einer Wand, deren Fassadenfarbe gewaehlt ist (Weisung GU-45q Punkt 1): der Shader
-    /// faerbt die Wandtextur dann mit der Eckfarbe ein (Struktur der Textur, Farbe des Hauses). Farben mit Schnee reichen bis 3.
+    /// faerbt die Wandtextur dann mit der Eckfarbe ein (Struktur der Textur, Farbe des Hauses). Gilt nur an Waenden
+    /// (<see cref="IstWand"/>): Laub und Tannen tragen neben ihrer Marke 0,5 + 12 · Lage (Weisung GU-45v), andere Farben bis 3 (Schnee).
     /// </summary>
     public const float FassadeGewaehlt = 8f;
+
+    /// <summary>Ist die Schicht eine Wandtextur? Nur dort gibt es <see cref="FassadeGewaehlt"/>.</summary>
+    public static bool IstWand(int schicht) => schicht >= 0 && schicht < Alle.Count && Alle[schicht].Art == "wand";
 
     /// <summary>Material einer Eckfarbe (-1 = keins) und die Farbe ohne Marke.</summary>
     public static (int Schicht, Vector3 Farbe) Lesen(Vector3 farbe)
@@ -207,7 +211,7 @@ public static partial class Texturen
         }
         var m = MathF.Floor(farbe.Y / 16f);
         var gruen = farbe.Y - (16f * m);
-        return ((int)m - 1, farbe with { Y = gruen > FassadeGewaehlt - 0.5f ? gruen - FassadeGewaehlt : gruen });
+        return ((int)m - 1, farbe with { Y = IstWand((int)m - 1) && gruen > FassadeGewaehlt - 0.5f ? gruen - FassadeGewaehlt : gruen });
     }
 
     /// <summary>

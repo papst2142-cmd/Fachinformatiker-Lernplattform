@@ -202,8 +202,9 @@ public sealed partial class Netz
     /// A 1.56.1 (Weisung GP-74 T1): Ecken in <paramref name="obenWieWand"/> (Tuerplatten) bekommen die Wand-Textur auch auf
     /// waagerechten Flaechen (Oberkante, Stufe), wenn ihre Farbe zur Fassade gehoert; null = wie bisher.
     /// </remarks>
+    /// <remarks>Weisung GU-45v: mit <paramref name="waende"/> (je Ecke) steht fest, was Wand ist, sonst entscheidet die Farbe.</remarks>
     public void HausMarkieren(int wand, int dach, int ziegel = -1, IReadOnlyList<(int Von, int Bis)>? ohne = null,
-        IReadOnlyList<(int Von, int Bis)>? satteldach = null, Vector3? fassadeVorgabe = null, IReadOnlyList<(int Von, int Bis)>? obenWieWand = null)
+        IReadOnlyList<(int Von, int Bis)>? satteldach = null, Vector3? fassadeVorgabe = null, IReadOnlyList<(int Von, int Bis)>? obenWieWand = null, bool[]? waende = null)
     {
         var n = AnzahlEcken;
         if (n == 0)
@@ -244,7 +245,7 @@ public sealed partial class Netz
             }
         }
         // Weisung P12-1030 Punkt 3: die Wand-Textur gilt je Flaeche (gleiche Ebene, gleiche Farbe), nicht je Dreieck
-        var flaeche = wand >= 0 && fassade is not null && !WandJeDreieck.Value ? FlaechenFarben(gesperrt) : null;
+        var flaeche = wand >= 0 && waende is null && fassade is not null && !WandJeDreieck.Value ? FlaechenFarben(gesperrt) : null;
         for (var d = 0; d + 2 < _indizes.Count; d += 3)
         {
             int e0 = (int)_indizes[d], e1 = (int)_indizes[d + 1], e2 = (int)_indizes[d + 2];
@@ -260,6 +261,13 @@ public sealed partial class Netz
                 if (StadtTueren.IstGlas(fm - new Vector3(Nachtlicht.Marke)))
                 {
                     Setzen(e0, e1, e2, Texturen.Glas);
+                }
+            }
+            else if (waende is not null)
+            {
+                if (waende[e0] && waende[e1] && waende[e2])
+                {
+                    Setzen(e0, e1, e2, wand);
                 }
             }
             else if (wand >= 0 && fassade is { } fa && fm.X < 1.5f && fm.Y < 1.5f && (MathF.Abs(ny) < 0.3f || wieWand[e0]) && Hell(fw) >= 0.1f
@@ -436,18 +444,26 @@ public sealed partial class Netz
                 .ThenBy(k => k.X).ThenBy(k => k.Y).ThenBy(k => k.Z).First();
     }
 
+    /// <summary>Je Ecke: traegt sie die Textur <paramref name="schicht"/>?</summary>
+    public bool[] EckenMit(int schicht) =>
+        [.. Enumerable.Range(0, AnzahlEcken).Select(e => _ecken[(e * Zahlen) + 7] is > 15.5f and var g && (int)MathF.Floor(g / 16f) - 1 == schicht)];
+
     /// <summary>
     /// Weisung GU-45q Punkt 1: Ecken mit der Textur <paramref name="wand"/> tragen dazu <see cref="Texturen.FassadeGewaehlt"/>, der
-    /// Shader faerbt die Wandtextur dann mit der Eckfarbe ein. Nach <see cref="HausMarkieren"/>, je Netz nur einmal.
+    /// Shader faerbt die Wandtextur dann mit der Eckfarbe ein. Weisung GU-45v (Nico: dieselbe Farbe ist eine ganze Flaeche ohne
+    /// Kante): alle diese Ecken bekommen genau <paramref name="farbe"/>, denn die Modelle bringen je Etage einen eigenen Verlauf von
+    /// hell nach dunkel mit. Nach <see cref="HausMarkieren"/>, je Netz nur einmal.
     /// </summary>
-    public void FassadeEinfaerben(int wand)
+    public void FassadeEinfaerben(int wand, Vector3 farbe)
     {
         for (var e = 0; e < AnzahlEcken && wand >= 0; e++)
         {
             var gruen = (e * Zahlen) + 7;
             if (_ecken[gruen] > 15.5f && (int)MathF.Floor(_ecken[gruen] / 16f) - 1 == wand)
             {
-                _ecken[gruen] += Texturen.FassadeGewaehlt;
+                _ecken[gruen - 1] = farbe.X;
+                _ecken[gruen] = Texturen.Marke(wand) + Texturen.FassadeGewaehlt + farbe.Y;
+                _ecken[gruen + 1] = farbe.Z;
             }
         }
     }

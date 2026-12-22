@@ -181,8 +181,8 @@ public sealed partial class StadtSzene
     /// </summary>
     public IReadOnlySet<Vector3> EigeneTuerFarben { get; private init; } = new HashSet<Vector3>();
 
-    /// <summary>Weisung GU-45q Punkt 1: Haeuser mit gewaehlter Fassadenfarbe (<see cref="Gebaeudefarben.GewaehlteFassaden"/>).</summary>
-    public IReadOnlySet<string> GewaehlteFassaden { get; private init; } = new HashSet<string>();
+    /// <summary>Weisung GU-45q Punkt 1: Haeuser mit gewaehlter Fassadenfarbe und diese Farbe (<see cref="Gebaeudefarben.GewaehlteFassaden"/>).</summary>
+    public IReadOnlyDictionary<string, Vector3> GewaehlteFassaden { get; private init; } = new Dictionary<string, Vector3>();
 
     /// <summary>Kennung eines Hauses in <c>stadtdaten</c>: der Ort, sonst der Modellname (ohne „#Nummer“).</summary>
     internal static string FarbKennung(string hausId) =>
@@ -222,21 +222,26 @@ public sealed partial class StadtSzene
     public IReadOnlyDictionary<int, GrafikModell?> WeitereVorher { get; private init; } = new Dictionary<int, GrafikModell?>();
 
     /// <summary>
-    /// Sammelliste 264: Haeuser mit Eintrag in <c>stadtdaten.farben</c> (Kennung = Ort oder Modellname eines Gebaeudes ohne
-    /// Ort) bekommen ihre Farben; nur die Eckfarben aendern sich (<see cref="Gebaeudefarben"/>).
+    /// Weisung GU-45v: Modelle der Haeuser mit gewaehlter Fassadenfarbe, wie sie ohne diese Farbe waeren (gewaehlte Farben von Dach und
+    /// Rahmen bleiben). Welche Flaeche Wand ist, sagt das Haus selbst und nie die gewaehlte Farbe (<see cref="TexturenMarkieren"/>).
     /// </summary>
-    internal static void FarbenAnwenden(PyObjekt? stadtDaten, GrafikBibliothek grafik, List<ModellStueck> stuecke, List<StadtHaus> haeuser,
+    public IReadOnlyDictionary<int, GrafikModell> OhneFassadenfarbe { get; private init; } = new Dictionary<int, GrafikModell>();
+
+    /// <summary>Farben eines Hauses aus <c>stadtdaten.farben</c>: seine Haupttoene, die Ziele und je Stueck Skalierung und Hoehe.</summary>
+    internal sealed record HausFarben(Gebaeudefarben.Haupttoene Toene, Vector3?[] Ziele, float Oben, IReadOnlyList<(int Stueck, float Faktor, float Unten)> Stuecke);
+
+    /// <summary>
+    /// Sammelliste 264: Haeuser mit Eintrag in <c>stadtdaten.farben</c> (Kennung = Ort oder Modellname eines Gebaeudes ohne
+    /// Ort) mit ihren Haupttoenen; <see cref="FarbenAnwenden"/> faerbt danach.
+    /// </summary>
+    internal static List<HausFarben> FarbenLesen(PyObjekt? stadtDaten, GrafikBibliothek grafik, List<ModellStueck> stuecke, List<StadtHaus> haeuser,
         Dictionary<int, GrafikModell> umgefaerbt)
     {
         var farben = Gebaeudefarben.Lesen(stadtDaten);
-        if (farben.Count == 0)
-        {
-            return;
-        }
+        var ergebnis = new List<HausFarben>();
         foreach (var haus in haeuser)
         {
-            var kennung = FarbKennung(haus.Id);
-            if (!farben.TryGetValue(kennung, out var ziele))
+            if (farben.Count == 0 || !farben.TryGetValue(FarbKennung(haus.Id), out var ziele))
             {
                 continue;
             }
@@ -249,12 +254,32 @@ public sealed partial class StadtSzene
                     liste.Add((i, m, new Vector3(l.M11, l.M12, l.M13).Length(), l.M42));
                 }
             }
-            var toene = Gebaeudefarben.Bestimmen([.. liste.Select(x => (x.M, x.Faktor, x.Unten))]);
-            var oben = liste.Count == 0 ? 0 : liste.Max(x => (x.M.Max.Y * x.Faktor) + x.Unten);
-            foreach (var (i, m, faktor, unten) in liste)
+            ergebnis.Add(new HausFarben(Gebaeudefarben.Bestimmen([.. liste.Select(x => (x.M, x.Faktor, x.Unten))]), ziele,
+                liste.Count == 0 ? 0 : liste.Max(x => (x.M.Max.Y * x.Faktor) + x.Unten), [.. liste.Select(x => (x.I, x.Faktor, x.Unten))]));
+        }
+        return ergebnis;
+    }
+
+    /// <summary>Die Haeuser faerben (nur die Eckfarben aendern sich, <see cref="Gebaeudefarben"/>).</summary>
+    internal static void FarbenAnwenden(List<HausFarben> haeuser, Func<int, GrafikModell?> modell, Dictionary<int, GrafikModell> umgefaerbt,
+        Dictionary<int, GrafikModell?> vorher, Dictionary<int, GrafikModell> ohneFassade)
+    {
+        foreach (var h in haeuser)
+        {
+            Vector3?[] ohne = [null, .. h.Ziele[1..]];
+            foreach (var (i, faktor, unten) in h.Stuecke)
             {
-                var neu = Gebaeudefarben.Umfaerben(m, toene, ziele, faktor, unten, oben);
-                if (!ReferenceEquals(neu, m))
+                GrafikModell Gefaerbt(GrafikModell m, Vector3?[] ziele) => Gebaeudefarben.Umfaerben(m, h.Toene, ziele, faktor, unten, h.Oben);
+                if (vorher.TryGetValue(i, out var v))
+                {
+                    vorher[i] = Gefaerbt(v ?? modell(i)!, ohne);
+                }
+                var jetzt = umgefaerbt.GetValueOrDefault(i) ?? modell(i)!;
+                if (h.Ziele[0] is not null)
+                {
+                    ohneFassade[i] = Gefaerbt(jetzt, ohne);
+                }
+                if (Gefaerbt(jetzt, h.Ziele) is var neu && !ReferenceEquals(neu, jetzt))
                 {
                     umgefaerbt[i] = neu;
                 }

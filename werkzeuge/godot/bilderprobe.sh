@@ -4,7 +4,10 @@
 #   bilderprobe.sh <godot> <projektordner> <ausgabeordner> voll        8 Laeufe: {kein Fest/Sommer, Ostern/Fruehling,
 #                                                                       Halloween/Herbst, Weihnachten/Winter} x {niedrig, mittel}
 #   bilderprobe.sh <godot> <projektordner> <ausgabeordner> gegenprobe  Weihnachten/Winter/mittel zweimal (muss gleich sein) und
-#                                                                       einmal ohne Autos und Festgestalten (muss abweichen)
+#                                                                       einmal ohne Autos und Festgestalten (muss abweichen);
+#                                                                       Sommer mit und ohne das Einfaerben gewaehlter Fassaden
+#                                                                       (GU-45v: kein Haus ist gefaerbt, Baeume und alles andere
+#                                                                       muessen bildgleich sein)
 #   bilderprobe.sh <godot> <projektordner> <ausgabeordner> durchwege   A 1.66.1 (GU-29): je Weg der Mess-Fassung (DurchWege) ein Lauf
 #                                                                       wie am Lenovo (Godot ohne Tiefen-Vorpass, override.cfg), das
 #                                                                       naechste Haus durchsichtig; alle vier Laeufe muessen bildgleich
@@ -53,7 +56,9 @@ case "$satz" in
   gegenprobe)
     lauf weihnachten_winter_mittel --fest weihnachten --jahreszeit winter --stufe mittel
     lauf weihnachten_winter_mittel_nochmal --fest weihnachten --jahreszeit winter --stufe mittel
-    lauf weihnachten_winter_mittel_gegenprobe --fest weihnachten --jahreszeit winter --stufe mittel --bilderprobe-gegenprobe ;;
+    lauf weihnachten_winter_mittel_gegenprobe --fest weihnachten --jahreszeit winter --stufe mittel --bilderprobe-gegenprobe
+    lauf kein_sommer_mittel --fest kein --jahreszeit sommer --stufe mittel
+    lauf kein_sommer_mittel_ohne_fassade --fest kein --jahreszeit sommer --stufe mittel --ohne-fassadenfarbe ;;
   durchwege)
     printf '[rendering]\n\ndriver/depth_prepass/enable=false\n' > "$p/override.cfg"
     for w in 1 2 3 4; do lauf weg$w --fest weihnachten --jahreszeit winter --stufe niedrig --bilderprobe-durchsicht --durch-weg $w; done
