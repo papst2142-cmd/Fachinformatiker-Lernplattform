@@ -173,23 +173,20 @@ internal sealed class ZusammenhangAnsicht : Grid
                 Passen();
             }
         };
-        Button Klein(string text, string name, string tipp, Action a)
+        // S 0.84.0: Knoepfe unten im Bild wie bei Karte und 3D
+        _fuss = new Fussleiste(_sicht);
+        _fuss.Knopf("+", Texte.Vergroessern, Texte.ZoomTipp, () => Zoomen(1.25, null));
+        _fuss.Knopf("−", Texte.Verkleinern, Texte.ZoomTipp, () => Zoomen(1 / 1.25, null));
+        _fuss.Knopf(Texte.GeschichteAllesZeigen, Texte.GeschichteAllesZeigen, Texte.GeschichteAllesZeigenTipp, Einpassen);
+        _fuss.HoeheGeaendert += h =>
         {
-            var k = Schrift.Knopf(text).Vorlese(name).Mit(tipp);
-            k.Click += (_, _) => a();
-            return k;
-        }
-        var kamera = Oberflaeche.Kamerakarte.Bauen(new WrapPanel
-        {
-            Children =
+            _unten = h;
+            if (_eingepasst)
             {
-                Klein("+", Texte.Vergroessern, Texte.ZoomTipp, () => Zoomen(1.25, null)),
-                Klein("−", Texte.Verkleinern, Texte.ZoomTipp, () => Zoomen(1 / 1.25, null)),
-                Klein(Texte.GeschichteAllesZeigen, Texte.GeschichteAllesZeigen, Texte.GeschichteAllesZeigenTipp, () => Einpassen()),
-            },
-        });
-        Kamerakarte = kamera;
-        var mitte = Oberflaeche.Kamerakarte.Ueber(_sicht, kamera);
+                Passen();
+            }
+        };
+        var mitte = _fuss.Raster;
         Grid.SetRow(mitte, 1);
         Children.Add(mitte);
         Schrift.Geaendert += () =>
@@ -232,8 +229,8 @@ internal sealed class ZusammenhangAnsicht : Grid
 
     private static string Py_Text(Button k) => k.Content is TextBlock t ? t.Text ?? "" : k.Content as string ?? "";
 
-    /// <summary>Die Kamera-Karte (Start-Test: verdeckt keinen Kasten beim Einpassen).</summary>
-    public Border Kamerakarte { get; }
+    private readonly Fussleiste _fuss;
+    private double _unten;
 
     /// <summary>Spielgeschichte zeigen (neu aufbauen; aufgeklappte Orte bleiben).</summary>
     public void Zeigen(Spielgeschichte g, Func<string, string> name)
@@ -490,14 +487,14 @@ internal sealed class ZusammenhangAnsicht : Grid
 
     // ---- Kamera --------------------------------------------------------------------------------------
 
-    /// <summary>Orte, deren Kasten (wie gezeichnet) unter der Kamera-Karte liegt (Start-Test nach „Alles zeigen“).</summary>
-    public IReadOnlyList<string> UnterDerKamerakarte()
+    /// <summary>Orte, deren Kasten (wie gezeichnet) unter den Knoepfen unten liegt (Start-Test nach „Alles zeigen“).</summary>
+    public IReadOnlyList<string> UnterDenKnoepfen()
     {
-        if (Plan is not { } p || Kamerakarte.TranslatePoint(default, _sicht) is not { } o)
+        if (Plan is not { } p || _fuss.Verdeckt[0] is not { } reihe || reihe.TranslatePoint(default, _sicht) is not { } o)
         {
             return [];
         }
-        var karte = new Rect(o, Kamerakarte.Bounds.Size);
+        var karte = new Rect(o, reihe.Bounds.Size);
         return [.. p.Kaesten.Where(k => new Rect((k.Aussen.X * _zoom) + _versatz.X, (k.Aussen.Y * _zoom) + _versatz.Y,
             k.Aussen.B * _zoom, k.Aussen.H * _zoom).Intersects(karte)).Select(k => k.Ort)];
     }
@@ -506,7 +503,7 @@ internal sealed class ZusammenhangAnsicht : Grid
     public bool GanzSichtbar => Plan is { } p && _versatz.X >= -0.5 && _versatz.Y >= -0.5
         && (p.Breite * _zoom) + _versatz.X <= _sicht.Bounds.Width + 0.5 && (p.Hoehe * _zoom) + _versatz.Y <= _sicht.Bounds.Height + 0.5;
 
-    /// <summary>„Alles zeigen“: die ganze Ansicht ins Fenster (unten Platz fuer die Kamera-Karte), hoechstens 1:1.</summary>
+    /// <summary>„Alles zeigen“: die ganze Ansicht ins Fenster (unten Platz fuer die Knoepfe), hoechstens 1:1.</summary>
     public void Einpassen()
     {
         _lesbar = false;
@@ -524,8 +521,7 @@ internal sealed class ZusammenhangAnsicht : Grid
             _eingepasst = true;
             return;
         }
-        var unten = Oberflaeche.Kamerakarte.Hoehe(Kamerakarte);
-        var hoehe = Math.Max(40, _sicht.Bounds.Height - unten);
+        var hoehe = Math.Max(40, _sicht.Bounds.Height - _unten);
         var alles = Math.Min(_sicht.Bounds.Width / p.Breite, hoehe / p.Hoehe);
         var kleinste = KastenTexte.Count == 0 ? 0 : KastenTexte.Min(t => t.FontSize);
         // lesbar: Breite einpassen (hoechstens 1:1), die Hoehe darf ueberstehen

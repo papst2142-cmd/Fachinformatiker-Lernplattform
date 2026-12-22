@@ -1,4 +1,5 @@
 using Lernplattform.Core.Spiel;
+using Lernplattform.Core.Stadtbau;
 using Stadtbau.Core;
 
 namespace Stadtbau;
@@ -39,6 +40,50 @@ public interface IDreiAnsicht
 
     /// <summary>„Grenzen messen“: Ergebnis steht danach in der Meldezeile.</summary>
     void GrenzenMessen();
+
+    /// <summary>„Gebäude entwerfen“: das Bild kommt von hier, Teile, Auswahl und Knoepfe stehen im Fenster.</summary>
+    IDreiEntwurf Entwurf { get; }
+}
+
+/// <summary>Der Editor „Gebäude entwerfen“ der 3D-Ansicht. Ein angefangenes Gebaeude bleibt offen, bis es geschlossen wird.</summary>
+public interface IDreiEntwurf
+{
+    /// <summary>Das offene Gebaeude, null = keins.</summary>
+    EntwurfAblauf? Ablauf { get; }
+
+    IReadOnlyList<StadtbauFund> Funde { get; }
+
+    bool Raster { get; set; }
+
+    bool Nacht { get; set; }
+
+    /// <summary>Gebaeude, Auswahl, Ebene oder ein Schalter ist anders.</summary>
+    event Action? Geaendert;
+
+    /// <summary>Der Editor ist bereit und es ist kein Gebaeude offen: neu anfangen oder weiterbauen (<see cref="Oeffnen"/>).</summary>
+    event Action? Bereit;
+
+    /// <summary>„Zurück“ am Tablet.</summary>
+    event Action? ZurueckGewuenscht;
+
+    void Oeffnen(Blueprint? weiter);
+
+    /// <summary>Ohne Rueckfrage schliessen.</summary>
+    void Schliessen();
+
+    /// <summary>Teil zum Setzen waehlen (null = wieder waehlen statt setzen).</summary>
+    void TeilWaehlen(string? id);
+
+    void EbeneSetzen(int ebene);
+
+    /// <summary>Den Innenraum beim Speichern neu vorschlagen.</summary>
+    void InnenraumNeu();
+
+    /// <summary>Als Blueprint speichern: null = gespeichert, sonst der Grund.</summary>
+    string? Speichern(string name);
+
+    /// <summary>Die Kamera um das Gebaeude drehen.</summary>
+    void KameraDrehen();
 }
 
 public enum DreiKamera

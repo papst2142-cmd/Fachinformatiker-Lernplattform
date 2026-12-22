@@ -31,7 +31,7 @@ public sealed partial class Hauptansicht
         var stand = _projekt.AussenStand;
         foreach (var teil in Gebaeudefarben.AlleSchluessel)
         {
-            _aussenAuswahl.Children.Add(FarbeZeile(kennung, teil, AussenBearbeitung.FarbeVon(stand, kennung, teil)));
+            _aussenAuswahl.Children.Add(FarbeZeile(teil, AussenBearbeitung.FarbeVon(stand, kennung, teil), _projekt.NurLesen, wert => FarbeSetzen(kennung, teil, wert), AussenAuswahlZeigen));
         }
         var vorher = Schrift.Knopf(Texte.FarbeWieVorher).Vorlese(Texte.FarbeWieVorher).Mit(Texte.FarbeWieVorherTipp);
         vorher.IsEnabled = !_projekt.NurLesen && Gebaeudefarben.AlleSchluessel.Any(t => AussenBearbeitung.FarbeVon(stand, kennung, t) is not null);
@@ -57,7 +57,7 @@ public sealed partial class Hauptansicht
     };
 
     /// <summary>Eine Zeile der Karte „Farben“: Teil, drei Farbfelder, „Mehr“. Eine andere gewaehlte Farbe steht im dritten Feld.</summary>
-    private Grid FarbeZeile(string kennung, string teil, string? jetzt)
+    private Grid FarbeZeile(string teil, string? jetzt, bool gesperrt, Action<string?> setzen, Action neuZeigen)
     {
         var name = Gebaeudefarben.TeilName(teil);
         var tuer = teil == Gebaeudefarben.TuerSchluessel;
@@ -96,10 +96,10 @@ public sealed partial class Hauptansicht
                 BorderThickness = new Thickness(gewaehlt ? 3 : 1),
                 HorizontalContentAlignment = HorizontalAlignment.Stretch,
                 VerticalContentAlignment = VerticalAlignment.Stretch,
-                IsEnabled = !_projekt!.NurLesen,
+                IsEnabled = !gesperrt,
             }.Farbe(Button.BorderBrushProperty, gewaehlt ? "Pinsel.accent" : "Pinsel.card")
                 .Vorlese(name + " " + farbname + (gewaehlt ? ", gewählt" : "")).Mit(name + ": " + farbname);
-            feld.Click += (_, _) => FarbeSetzen(kennung, teil, wert);
+            feld.Click += (_, _) => setzen(wert);
             Grid.SetColumn(feld, i + 1);
             zeile.Children.Add(feld);
         }
@@ -107,12 +107,12 @@ public sealed partial class Hauptansicht
         var mehr = Schrift.Knopf(Texte.FarbeMehr + (offen ? " ▴" : " ▾"), betont: offen).Vorlese(name + ": " + Texte.FarbeMehr).Mit(Texte.FarbeMehrTipp(name));
         mehr.Margin = new Thickness(0);
         mehr.Padding = new Thickness(8, mehr.Padding.Top);
-        mehr.IsEnabled = !_projekt!.NurLesen;
+        mehr.IsEnabled = !gesperrt;
         mehr.Click += (_, _) =>
         {
             _farbeOffen = !offen;
             FarbWahl.Teil = teil;
-            AussenAuswahlZeigen();
+            neuZeigen();
         };
         if (teil == Gebaeudefarben.Teile[0])
         {

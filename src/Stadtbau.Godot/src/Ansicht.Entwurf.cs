@@ -70,6 +70,11 @@ public partial class Ansicht : IEntwurfBild
         {
             return;
         }
+        if (_teil is not null)
+        {
+            EntwurfBereit?.Invoke();
+            return;
+        }
         var eigene = EntwurfAblauf.EigeneBlueprints(_ordner);
         if (eigene.Count == 0)
         {
@@ -136,6 +141,7 @@ public partial class Ansicht : IEntwurfBild
         _entwurf.AuswahlGeaendert += () =>
         {
             EntwurfAuswahlZeigen();
+            EntwurfAnders?.Invoke();
             _zeichen.QueueRedraw();
         };
         e.Geaendert += EntwurfNeu;
@@ -154,6 +160,11 @@ public partial class Ansicht : IEntwurfBild
     {
         if (_entwurf is not { } a)
         {
+            return;
+        }
+        if (_teil is not null)
+        {
+            EntwurfZurueck?.Invoke();
             return;
         }
         if (!a.Ungespeichert || a.Entwurf.Teile.Count == 0)
@@ -187,6 +198,7 @@ public partial class Ansicht : IEntwurfBild
         LichtSetzen();
         EntwurfLeistenZeigen();
         LeistenZeigen();
+        EntwurfAnders?.Invoke();
         _drei.StandGeaendert();
         Melden(_titel + (_projekt is null ? " (nur ansehen)" : ""));
     }
@@ -212,6 +224,7 @@ public partial class Ansicht : IEntwurfBild
         EntwurfAuswahlZeigen();
         EntwurfFarbeZeigen();
         _entwurfDrei?.StandGeaendert();
+        EntwurfAnders?.Invoke();
         EntwurfBauen();
     }
 
@@ -442,12 +455,7 @@ public partial class Ansicht : IEntwurfBild
         pruefung.AddChild(_entwurfPruefungen);
         var licht = Karte(rSpalte);
         _entwurfNachtKnopf = new CheckBox { Text = Texte.EntwurfNacht, TooltipText = Texte.TippEntwurfNacht, FocusMode = Control.FocusModeEnum.None };
-        _entwurfNachtKnopf.Toggled += an =>
-        {
-            _entwurfNacht = an;
-            _minute = an ? Nacht : Tag;
-            LichtSetzen();
-        };
+        _entwurfNachtKnopf.Toggled += EntwurfNachtSetzen;
         licht.AddChild(_entwurfNachtKnopf);
         _entwurfRasterKnopf = new CheckBox { Text = Texte.EntwurfRaster, TooltipText = Texte.TippEntwurfRaster, FocusMode = Control.FocusModeEnum.None, ButtonPressed = true };
         _entwurfRasterKnopf.Toggled += RasterSetzen;
@@ -460,12 +468,21 @@ public partial class Ansicht : IEntwurfBild
         _kopfReihe.MoveChild(_entwerfenKnopf, _speichern.GetIndex() + 1);
     }
 
+    private void EntwurfNachtSetzen(bool an)
+    {
+        _entwurfNacht = an;
+        _entwurfNachtKnopf.SetPressedNoSignal(an);
+        _minute = an ? Nacht : Tag;
+        LichtSetzen();
+    }
+
     /// <summary>Raster ein oder aus (Schalter und Taste G), gemerkt im Werkzeugordner wie bisher.</summary>
     private void RasterSetzen(bool an)
     {
         _entwurfRaster = an;
         _entwurfRasterKnopf.SetPressedNoSignal(an);
         _zeichen.QueueRedraw();
+        EntwurfAnders?.Invoke();
         try
         {
             WerkzeugEinstellungen.RasterZeigenSetzen(_ordner, an);
@@ -524,6 +541,7 @@ public partial class Ansicht : IEntwurfBild
         {
             k.SetPressedNoSignal(i++ == a.Ebene);
         }
+        EntwurfAnders?.Invoke();
         _entwurfStand++;
         _entwurfAenderung = Stopwatch.GetTimestamp();
         _entwurfDrei?.SchattenWeg();
@@ -538,6 +556,7 @@ public partial class Ansicht : IEntwurfBild
             b.SetPressedNoSignal(k == id);
         }
         _entwurf?.TeilSetzen(id);
+        EntwurfAnders?.Invoke();
         _entwurfDrei?.SchattenWeg();
         if (id is not null)
         {
@@ -808,6 +827,7 @@ public partial class Ansicht : IEntwurfBild
         }
         _entwurfTitel.Text = Texte.EntwurfTitel(name);
         Melden(meldung);
+        EntwurfAnders?.Invoke();
         return null;
     }
 

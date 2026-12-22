@@ -34,6 +34,15 @@ public static partial class Texte
     public const string FarbeMehr = "Mehr";
     public static string FarbeMehrTipp(string teil) => teil + ": alle festen Farben und eine eigene Farbe mit drei Reglern.";
 
+    public const string EntwurfAnzeigenTipp = "Kamera drehen und kippen, Raster und Nacht.";
+    public const string EntwurfFarbenTipp = "Gilt für das ganze Gebäude; jeder Ton behält seine Helligkeit.";
+
+    /// <summary>Ebene im Umschalter unten im Bild.</summary>
+    public static string EbeneKurz(int ebene) => ebene >= Lernplattform.Core.Stadtbau.Bauteile.Ebenen - 1 ? "Dach" : Entwurf.EbeneName(ebene);
+
+    public static string EntwurfPruefungTitel(int rot, int gelb) =>
+        rot > 0 ? "Prüfen – " + rot.ToString(De) + " rot" : gelb > 0 ? "Prüfen – " + gelb.ToString(De) + " gelb" : "Prüfen – alles in Ordnung";
+
     /// <summary>Kleine Anzeige unten rechts.</summary>
     public static string GrenzenProzent(double anteil) => "Grenzen " + (anteil * 100).ToString("0", De) + " %";
 }

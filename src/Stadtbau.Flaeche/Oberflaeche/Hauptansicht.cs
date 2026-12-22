@@ -456,8 +456,8 @@ public sealed partial class Hauptansicht : UserControl
         _kopf[Texte.Neu].IsEnabled = _daten is not null;
         _kopf[Texte.Oeffnen].IsEnabled = _daten is not null;
         _kopf[Texte.Speichern].IsEnabled = schreiben;
-        _kopf[Texte.Rueckgaengig].IsEnabled = schreiben && _projekt!.SchritteZurueck > 0;
-        _kopf[Texte.Wiederholen].IsEnabled = schreiben && _projekt!.SchritteVor > 0;
+        _kopf[Texte.Rueckgaengig].IsEnabled = ZeigtEntwurf ? EntwurfOffen?.Entwurf.KannZurueck == true : schreiben && _projekt!.SchritteZurueck > 0;
+        _kopf[Texte.Wiederholen].IsEnabled = ZeigtEntwurf ? EntwurfOffen?.Entwurf.KannWiederholen == true : schreiben && _projekt!.SchritteVor > 0;
         _kopf[Texte.DateiSpeichern].IsEnabled = mit;
         _kopf[Texte.AnCcSenden].IsEnabled = mit;
         _kopf[Texte.GebaeudeEntwerfen].IsEnabled = _daten is not null;
@@ -477,7 +477,6 @@ public sealed partial class Hauptansicht : UserControl
             AutomationProperties.SetName(k, aktiv ? vorlesen + ", " + Texte.SetzenGewaehlt : vorlesen);
         }
         RahmenZeigen();
-        SpielMenueBeschriften();
         foreach (var name in new[] { Texte.Rueckgaengig, Texte.Wiederholen })
         {
             _kopf[name].Opacity = _kopf[name].IsEnabled ? 1 : 0.4;
@@ -2025,9 +2024,12 @@ public sealed partial class Hauptansicht : UserControl
     private const double HoeheFuerFesteTeile = 480;
 
     /// <summary>Linke Spalte: oben fest (Suche oder Innenraum), darunter rollend die Gruppen, unten fest „Voller Katalog“.</summary>
-    private Grid LinkeSpalte(Control oben, Control gruppen, Button vollerKatalog)
+    private Grid LinkeSpalte(Control oben, Control gruppen, Button vollerKatalog, bool katalog = true)
     {
-        KatalogFlaeche(vollerKatalog);
+        if (katalog)
+        {
+            KatalogFlaeche(vollerKatalog);
+        }
         var stapel = new StackPanel { Spacing = 8, Children = { gruppen } };
         var rollen = new ScrollViewer { Content = new Border { Child = stapel, Padding = new Thickness(0, 0, Dialog.RandFuerLeiste, 0) } };
         var raster = new Grid { RowDefinitions = new RowDefinitions("Auto,*,Auto"), Children = { rollen } };
@@ -2526,6 +2528,11 @@ public sealed partial class Hauptansicht : UserControl
 
     public void Rueckgaengig()
     {
+        if (ZeigtEntwurf)
+        {
+            EntwurfOffen?.Entwurf.Zurueck();
+            return;
+        }
         if (_projekt?.Rueckgaengig() == true)
         {
             NachVerlauf();
@@ -2535,6 +2542,11 @@ public sealed partial class Hauptansicht : UserControl
 
     public void Wiederholen()
     {
+        if (ZeigtEntwurf)
+        {
+            EntwurfOffen?.Entwurf.Wiederholen();
+            return;
+        }
         if (_projekt?.Wiederholen() == true)
         {
             NachVerlauf();

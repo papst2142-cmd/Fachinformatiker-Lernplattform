@@ -5,13 +5,13 @@ namespace Stadtbau.Oberflaeche;
 
 /// <summary>
 /// 3D aus <see cref="StadtbauApp.Drei"/> an der Stelle der Karte oder des Grundrisses: dieselben Spalten links und rechts, dasselbe
-/// Projekt, derselbe Ablauf. „Gebäude entwerfen“ bekommt das ganze Fenster unter der Kopfzeile.
+/// Projekt, derselbe Ablauf. „Gebäude entwerfen“ hat eigene Spalten (<see cref="EntwurfBauen"/>).
 /// </summary>
 public partial class Hauptansicht
 {
     private Border? _dreiRahmen;
     private ContentControl? _dreiPlatz;
-    private readonly ContentControl _entwurfSeite = new();
+    private readonly ContentControl _entwurfMitte = new();
     private readonly ContentControl _aussenMitte = new();
     private readonly ContentControl _innenMitte = new();
     private readonly ContentControl _spielRaumMitte = new();
@@ -24,7 +24,7 @@ public partial class Hauptansicht
     public bool ZeigtDrei => _dreiDa;
 
     /// <summary>Ist „Gebäude entwerfen“ offen?</summary>
-    public bool ZeigtEntwurf => _dreiDa && _dreiPlatz == _entwurfSeite;
+    public bool ZeigtEntwurf => _dreiDa && _dreiPlatz == _entwurfMitte;
 
     /// <summary>3D mit dem offenen Projekt zeigen. <paramref name="ziel"/>: <see cref="GodotAnsicht.ZielSchalter"/>. Ohne Projekt
     /// nur fuer „Gebäude entwerfen“.</summary>
@@ -39,13 +39,19 @@ public partial class Hauptansicht
             Melden(Texte.Ansicht3DFehlt);
             return;
         }
+        if (ziel != GodotAnsicht.ZielEntwurf && EntwurfOffen is not null)
+        {
+            // fuer Stadt und Raeume macht der Editor Platz
+            _ = EntwurfVerlassenAsync(() => DreiZeigen(ziel));
+            return;
+        }
         if (ziel == GodotAnsicht.ZielEntwurf)
         {
             Karte.SetzenBeenden();
             _innen = false;
             _geschichteOffen = false;
-            _inhalt.Content = _entwurfSeite;
-            DreiEinsetzen(drei, _entwurfSeite);
+            _inhalt.Content = _entwurfSeite ??= EntwurfBauen(drei);
+            DreiEinsetzen(drei, _entwurfMitte);
         }
         else if (GodotAnsicht.InnenAus(ziel) is { } ort)
         {
@@ -83,15 +89,27 @@ public partial class Hauptansicht
     {
         if (_dreiRahmen is null)
         {
-            drei.Meldung = Melden;
+            // ist 3D schon wieder zu, gehoert seine Meldung nicht mehr in die Zeile unten
+            drei.Meldung = text =>
+            {
+                if (ZeigtDrei || ZeigtEntwurf)
+                {
+                    Melden(text);
+                }
+            };
             drei.Aussen = Karte.Ablauf;
             drei.Innen = ort => (SpielRaeume.Ist(ort) ? SpielRaumFlaeche : Flaeche).Ablauf;
             drei.VorschauGeaendert += VorschauZeigen;
-            _dreiRahmen = BildRahmen(drei.Platz);
+            var warten = Schrift.Text("", "Mittel", farbe: "Pinsel.muted");
+            warten.HorizontalAlignment = HorizontalAlignment.Center;
+            warten.VerticalAlignment = VerticalAlignment.Center;
+            warten.IsHitTestVisible = false;
+            drei.Platz.BildlosGeaendert += text => warten.Text = text ?? "";
+            _dreiRahmen = BildRahmen(new Panel { Children = { drei.Platz, warten } });
             drei.Platz.Gezeigt += da =>
             {
                 _dreiDa = da;
-                if (!da && _dreiPlatz == _entwurfSeite && _projekt is not null)
+                if (!da && _dreiPlatz == _entwurfMitte && _projekt is not null)
                 {
                     // im Editor gespeicherte Gebaeude stehen danach links bei den Blueprints
                     BlueprintsZeigen();
@@ -124,7 +142,7 @@ public partial class Hauptansicht
     /// <summary>Statt 3D wieder die Karte, den Grundriss oder den Raum des Spiels zeigen (derselbe Ort, dieselbe Auswahl).</summary>
     private void ZweiDZeigen()
     {
-        if (_dreiPlatz is not { } platz || platz == _entwurfSeite || platz.Content != _dreiRahmen)
+        if (_dreiPlatz is not { } platz || platz == _entwurfMitte || platz.Content != _dreiRahmen)
         {
             return;
         }

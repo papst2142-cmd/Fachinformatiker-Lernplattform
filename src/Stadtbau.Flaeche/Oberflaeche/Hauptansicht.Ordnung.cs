@@ -101,11 +101,11 @@ public sealed partial class Hauptansicht
             Child = Schrift.Text(Texte.Version + ": " + Werkzeug.Kennzeile, "Klein", farbe: "Pinsel.muted"),
         });
 
-        // Bereiche als eine zusammenhaengende Leiste; 3D steht daneben, die drei Seiten unter „Spiel ▾“ in der Seitenleiste
+        // Bereiche als eine zusammenhaengende Leiste; 3D steht daneben, bei „Spiel“ stehen dort seine drei Seiten
         var bereiche = new List<Button>();
         foreach (var name in ReiterLeiste)
         {
-            var k = Schrift.Knopf(name == Texte.Ansicht3D ? Texte.Als3D : name == Texte.SpielMenue ? Texte.SpielMenue + " ▾" : BereichName(name))
+            var k = Schrift.Knopf(name == Texte.Ansicht3D ? Texte.Als3D : BereichName(name))
                 .Mit(name == Texte.Ansicht3D ? Texte.Als3DTipp : name == Texte.Draufsicht ? Texte.BereichStadtTipp : Texte.KopfTipps[name]);
             k.Margin = new Thickness(0);
             k.Click += (_, _) => BereichOeffnen(name);
@@ -117,7 +117,8 @@ public sealed partial class Hauptansicht
         }
         var bereichRahmen = Umschalter([.. bereiche]);
         AutomationProperties.SetName(bereichRahmen, Texte.ReiterName);
-        SpielSeitenleisteFuellen();
+        _spielRahmen = Umschalter([.. SpielSeiten.Select(n => _kopf[n])]);
+        AutomationProperties.SetName(_spielRahmen, Texte.SpielMenueName);
         var pfeile = new StackPanel
         {
             Orientation = Orientation.Horizontal,

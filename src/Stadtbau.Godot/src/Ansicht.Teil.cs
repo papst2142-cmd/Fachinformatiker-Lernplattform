@@ -13,6 +13,9 @@ public partial class Ansicht
     internal sealed record Teil(Werkzeugordner Ordner, double Skala, Action<string> Melden, AussenAblauf Aussen, Func<string, InnenAblauf> Innen);
 
     private Teil? _teil;
+
+    /// <summary>Es ist schon eine Stadt oder ein Gebaeude zu sehen.</summary>
+    internal bool Steht => _d is not null && _k is not null;
     private bool _ruht;
 
     /// <summary>Vor dem Einhaengen setzen.</summary>
@@ -36,6 +39,22 @@ public partial class Ansicht
 
     internal void KameraSchritt(DreiKamera schritt)
     {
+        if (_entwurfDrei is { } e)
+        {
+            switch (schritt)
+            {
+                case DreiKamera.Ganz:
+                    e.GanzZeigen();
+                    break;
+                case DreiKamera.Naeher or DreiKamera.Weiter:
+                    e.Zoomen(schritt == DreiKamera.Naeher ? 1.25f : 0.8f);
+                    break;
+                default:
+                    e.Kippen(schritt == DreiKamera.Steiler ? 8 : -8);
+                    break;
+            }
+            return;
+        }
         switch (schritt)
         {
             case DreiKamera.Ganz when InnenOffen:
@@ -116,15 +135,8 @@ public partial class Ansicht
 
     internal event Action? VorschauGeaendert;
 
-    /// <summary>Kopfleiste nur im Editor, dort nur die Vorschau; alles andere steht im Fenster des Werkzeugs.</summary>
-    private void TeilEinrichten()
-    {
-        foreach (var k in _kopfReihe.GetChildren().OfType<Control>().TakeWhile(k => k != _lichtWahl))
-        {
-            k.Visible = false;
-        }
-        _meldung.Visible = false;
-    }
+    /// <summary>Alle Leisten stehen im Fenster des Werkzeugs (<see cref="KlappenLegen"/> zeigt hier keine).</summary>
+    private void TeilEinrichten() => _meldung.Visible = false;
 
     /// <summary>Die Ansicht ist zu sehen (falsch) oder nicht (wahr). Aenderungen dazwischen rechnet sie einmal, wenn sie wieder zu sehen ist.</summary>
     internal bool Ruht
@@ -162,8 +174,8 @@ public partial class Ansicht
         }
         else if (ziel != GodotAnsicht.ZielEntwurf && EntwurfOffen)
         {
-            // der angefangene Entwurf: erst fragen
-            EntwurfZurueckFragen();
+            // das Fenster hat vorher gefragt
+            EntwurfSchliessen();
         }
         else if (InnenOffen && GodotAnsicht.InnenAus(ziel) is null)
         {

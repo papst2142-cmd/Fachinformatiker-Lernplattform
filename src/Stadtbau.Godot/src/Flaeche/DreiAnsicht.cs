@@ -39,7 +39,9 @@ internal sealed partial class DreiAnsicht : Node, IDreiAnsicht
 
     public Func<string, InnenAblauf>? Innen { get; set; }
 
-    public void Zeigen(Projekt? projekt, string? ziel)
+    public void Zeigen(Projekt? projekt, string? ziel) => HoleAnsicht().Zeigen(projekt, ziel);
+
+    private Ansicht HoleAnsicht()
     {
         if (_ansicht is null)
         {
@@ -50,7 +52,7 @@ internal sealed partial class DreiAnsicht : Node, IDreiAnsicht
             Groesse();
             _bereich.AddChild(_ansicht);
         }
-        _ansicht.Zeigen(projekt, ziel);
+        return _ansicht;
     }
 
     public void Kamera(DreiKamera schritt) => _ansicht?.KameraSchritt(schritt);
@@ -74,10 +76,15 @@ internal sealed partial class DreiAnsicht : Node, IDreiAnsicht
 
     public event Action? VorschauGeaendert;
 
+    public IDreiEntwurf Entwurf => HoleAnsicht();
+
     public void GrenzenMessen() => _ = _ansicht?.GrenzenMessenAsync();
 
     /// <summary>„Zurück“ am Tablet: aus dem Editor zur Stadt.</summary>
     public bool Zurueck() => _ansicht is { Ruht: false, EntwurfOffen: true } a && a.InnenOderEntwurfVerlassen();
+
+    /// <summary>Bis die erste Stadt steht, gibt es nichts zu zeigen.</summary>
+    public override void _Process(double delta) => Platz.Bildlos = _ansicht is { Steht: false } ? Stadtbau.Core.Texte.Ansicht3DBaut : null;
 
     private void Groesse()
     {

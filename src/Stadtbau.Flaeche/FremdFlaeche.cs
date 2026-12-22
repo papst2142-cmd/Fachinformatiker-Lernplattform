@@ -25,6 +25,25 @@ public sealed class FremdFlaeche : Control
         }
     }
 
+    /// <summary>Solange es noch kein Bild gibt: ein Satz in der Mitte statt eines schwarzen Felds (null = Bild).</summary>
+    public string? Bildlos
+    {
+        get => _bildlos;
+        set
+        {
+            if (_bildlos != value)
+            {
+                _bildlos = value;
+                InvalidateVisual();
+                BildlosGeaendert?.Invoke(value);
+            }
+        }
+    }
+
+    private string? _bildlos;
+
+    public event Action<string?>? BildlosGeaendert;
+
     /// <summary>Ein Ereignis auf dem Platz; wahr = verbraucht (zaehlt nur bei Tasten, Zeiger gehoeren immer dem Bild).</summary>
     public Func<bool>? Eingabe { get; set; }
 
@@ -33,7 +52,7 @@ public sealed class FremdFlaeche : Control
 
     public override void Render(DrawingContext c)
     {
-        if (_bild is { } b)
+        if (_bild is { } b && Bildlos is null)
         {
             c.DrawFremd(b, new Rect(Bounds.Size));
         }

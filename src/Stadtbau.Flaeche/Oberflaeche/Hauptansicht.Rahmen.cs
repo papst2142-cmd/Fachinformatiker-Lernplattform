@@ -172,7 +172,7 @@ public sealed partial class Hauptansicht
         _artRahmen = Umschalter(_zweiD, _kopf[Texte.Ansicht3D]);
         _kopf[Texte.KlappMenue] = _menueKnopf;
         _kopf[Texte.BereichTipp] = _bereichKnopf;
-        var links = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8, Children = { _menueKnopf, _stueckeKnopf, _bereichRahmen, _bereichKnopf, _artRahmen, pfeile } };
+        var links = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8, Children = { _menueKnopf, _stueckeKnopf, _bereichRahmen, _bereichKnopf, _artRahmen, _spielRahmen, pfeile } };
         _titelStapel = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8, VerticalAlignment = VerticalAlignment.Center, Children = { _titel, _speicherStand, _paketZeile } };
         _kopfRechts = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8, Children = { projekt, einstellungen, _beenden } };
         _kopfZeile = new Grid { ColumnDefinitions = new ColumnDefinitions("Auto,*,Auto"), ColumnSpacing = 12 };
@@ -238,7 +238,7 @@ public sealed partial class Hauptansicht
     {
         if (name == Texte.SpielMenue)
         {
-            SpielMenueGedrueckt();
+            SpielOeffnen();
         }
         else
         {
@@ -267,11 +267,17 @@ public sealed partial class Hauptansicht
         AutomationProperties.SetName(_bereichKnopf, BereichName(bereich));
         _menueKnopf.IsVisible = _schmal;
         ((TextBlock)_menueKnopf.Content!).Text = klein ? "☰" : "☰ " + Texte.KlappMenue;
-        _stueckeKnopf.IsVisible = _auswahlKnopf.IsVisible = _schmal && bild;
+        _stueckeKnopf.IsVisible = _auswahlKnopf.IsVisible = _schmal && (bild || ZeigtEntwurf);
+        EntwurfRahmenZeigen();
         _kopfRechts.IsVisible = !_schmal;
         ChipFarbe(_stueckeKnopf, _offeneSeite == Seite.Links);
         ChipFarbe(_auswahlKnopf, _offeneSeite == Seite.Rechts);
         _artRahmen.IsVisible = bild;
+        if (!ZeigtDrei && !ZeigtEntwurf && _status.Text == Texte.Ansicht3DBaut)
+        {
+            _status.Text = "";
+        }
+        _spielRahmen.IsVisible = _projekt is not null && bereich == Texte.SpielMenue;
         ((TextBlock)_zweiD.Content!).Text = _innen ? Texte.AlsGrundriss : Texte.AlsKarte;
         AutomationProperties.SetName(_zweiD, (_innen ? Texte.AlsGrundriss : Texte.AlsKarte) + (ZeigtDrei ? "" : ", " + Texte.SetzenGewaehlt));
         ReiterFarbe(_zweiD, !ZeigtDrei);

@@ -77,9 +77,9 @@ public partial class Ansicht
             _klappAnsicht = ansicht;
             _klappen.Zuklappen();
         }
-        // im Fenster des Werkzeugs stehen Stuecke, Auswahl und Kamera neben und auf dem Bild; hier bleibt nur der Editor
+        // im Fenster des Werkzeugs stehen Stuecke, Auswahl und Knoepfe neben und auf dem Bild
         var allein = _teil is null;
-        _klappZeile.Visible = _klappen.Klein && (allein || EntwurfOffen);
+        _klappZeile.Visible = _klappen.Klein && allein;
         var bauen = allein && _ablauf.Projekt is not null && ansicht == 0;
         var innen = allein && ansicht == 2 && !SpielRaeume.Ist(_innenOrt);
         var frei = !_klappen.Klein || _klappen.Offen == LeistenKlappen.Teil.Keins;
@@ -87,16 +87,16 @@ public partial class Ansicht
         var links = _klappen.Zeigen(LeistenKlappen.Teil.Links);
         var rechts = _klappen.Zeigen(LeistenKlappen.Teil.Rechts);
         // im Editor steht unter „Menü“ seine eigene Leiste (Speichern, Zurück, Ebene)
-        _kopf.Visible = menue && (allein ? !(_klappen.Klein && EntwurfOffen) : EntwurfOffen && !_klappen.Klein);
-        _entwurfOben.Visible = EntwurfOffen && menue;
+        _kopf.Visible = allein && menue && !(_klappen.Klein && EntwurfOffen);
+        _entwurfOben.Visible = allein && EntwurfOffen && menue;
         _links.Visible = bauen && links;
-        _entwurfLinks.Visible = EntwurfOffen && links;
+        _entwurfLinks.Visible = allein && EntwurfOffen && links;
         _innenLinks.Visible = innen && links;
         _rechts.Visible = bauen && rechts;
-        _entwurfRechts.Visible = EntwurfOffen && rechts;
+        _entwurfRechts.Visible = allein && EntwurfOffen && rechts;
         _innenRechts.Visible = innen && rechts;
         _kameraLeiste.Visible = allein && ansicht == 0 && frei;
-        _entwurfKamera.Visible = EntwurfOffen && frei;
+        _entwurfKamera.Visible = allein && EntwurfOffen && frei;
         _innenKamera.Visible = allein && InnenOffen && frei;
 
         _klappMenue.SetPressedNoSignal(menue);

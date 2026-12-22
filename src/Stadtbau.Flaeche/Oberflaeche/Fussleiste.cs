@@ -78,7 +78,7 @@ internal sealed class Fussleiste
     }
 
     /// <summary>Ein fertiger Knopf am Ende der Reihe („Setzen beenden“).</summary>
-    public void Dazu(Button k)
+    public void Dazu(Control k)
     {
         k.Margin = new Thickness(0, Luft, Luft, 0);
         _reihe.Children.Add(k);
