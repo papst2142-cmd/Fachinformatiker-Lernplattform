@@ -145,6 +145,33 @@ public partial class Ansicht : IDreiBild
         _ablauf.VorrechnenErneuern();
     }
 
+    private double _umbauBildMs;
+    private long _umbauBildAnfang = Stopwatch.GetTimestamp();
+    private long _umbauBildEnde;
+
+    /// <summary>Je Bild: waehrend des Umbaus auf einem schwachen Geraet Bilder auslassen (<see cref="Stadtbau.Core.UmbauVorrang"/>); Eingaben
+    /// laufen weiter. Gegenprobe <c>--umbau-ohne-vorrang</c>.</summary>
+    private void UmbauVorrang()
+    {
+        var jetzt = Stopwatch.GetTimestamp();
+        if (RenderingServer.RenderLoopEnabled)
+        {
+            _umbauBildMs = Stopwatch.GetElapsedTime(_umbauBildAnfang, jetzt).TotalMilliseconds;
+            _umbauBildEnde = jetzt;
+        }
+        var auslassen = Stadtbau.Core.UmbauVorrang.Auslassen(_neubau is { IsCompleted: false }, _umbauBildMs,
+            Stopwatch.GetElapsedTime(_umbauBildEnde, jetzt).TotalMilliseconds) && !AlleArgs().Contains("--umbau-ohne-vorrang");
+        RenderingServer.RenderLoopEnabled = !auslassen;
+        if (auslassen)
+        {
+            OS.DelayMsec(4);
+        }
+        else
+        {
+            _umbauBildAnfang = jetzt;
+        }
+    }
+
     /// <summary>Je Bild: ist die neue Stadt fertig, sie in diesem Bild abbauen und neu aufbauen (Kamera bleibt).</summary>
     private void NeubauPruefen()
     {

@@ -446,14 +446,7 @@ public partial class Ansicht : IInnenBild
         _oberflaeche.AddChild(rechts);
         _innenRechts = rechts;
         _innenAuswahl = new VBoxContainer();
-        rechts.AddChild(_innenAuswahl);
-        void Lage()
-        {
-            links.OffsetTop = _kopf.Size.Y + (4 * sk);
-            rechts.OffsetTop = _kopf.Size.Y + (4 * sk);
-        }
-        _kopf.Resized += Lage;
-        Callable.From(Lage).CallDeferred();
+        Rollbar(rechts, _innenAuswahl);
 
         // ---- unten: Kamera-Karte des Innenraums ----
         var karte = new PanelContainer { Theme = thema, Visible = false };
@@ -484,6 +477,7 @@ public partial class Ansicht : IInnenBild
         spalteK.AddChild(_innenEtageZeile);
         _innenBedienung = new Label { Text = Texte.Innen3DHinweis, AutowrapMode = TextServer.AutowrapMode.WordSmart, Modulate = new Color(1, 1, 1, 0.75f) };
         spalteK.AddChild(_innenBedienung);
+        _nurGross.Add(_innenBedienung);
         _innenStatus = new Label { AutowrapMode = TextServer.AutowrapMode.WordSmart };
         spalteK.AddChild(_innenStatus);
     }
@@ -527,10 +521,8 @@ public partial class Ansicht : IInnenBild
     {
         var an = _innenOrt is not null;
         // ein Raum des Spiels ist hier nur zum Ansehen: kein Katalog und keine Auswahl
-        _innenLinks.Visible = _innenRechts.Visible = an && !SpielRaeume.Ist(_innenOrt);
-        _innenKamera.Visible = an;
+        KlappenLegen();
         _innenBedienung.Text = SpielRaeume.Ist(_innenOrt) ? Texte.SpielRaum3DTipp : Texte.Innen3DHinweis;
-        _kameraLeiste.Visible = !an && !EntwurfOffen;
         _entwerfenKnopf.Disabled = _jahrWahl.Disabled = _festWahl.Disabled = an || EntwurfOffen;
         _oeffnen.Disabled = an || EntwurfOffen;
         _liste.Disabled = an || EntwurfOffen;
@@ -571,6 +563,10 @@ public partial class Ansicht : IInnenBild
         if (typ is null)
         {
             _innenDrei?.SchattenWeg();
+        }
+        else
+        {
+            KlappenZu();
         }
     }
 

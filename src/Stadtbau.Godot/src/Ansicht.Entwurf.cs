@@ -392,13 +392,6 @@ public partial class Ansicht : IEntwurfBild
         _entwurfEbenen = Zeile(ebenen);
         _entwurfStatus = new Label();
         obenSpalte.AddChild(_entwurfStatus);
-        void Lage()
-        {
-            oben.OffsetTop = _kopf.Size.Y + (4 * sk);
-            links.OffsetTop = _kopf.Size.Y + (4 * sk);
-        }
-        _kopf.Resized += Lage;
-        Callable.From(Lage).CallDeferred();
 
         // ---- unten: Kamera ----
         var kameraLeiste = new PanelContainer { Theme = thema, Visible = false };
@@ -409,7 +402,9 @@ public partial class Ansicht : IEntwurfBild
         _entwurfKamera = kameraLeiste;
         var kameraSpalte = new VBoxContainer { CustomMinimumSize = new Vector2(440, 0) * sk };
         kameraLeiste.AddChild(kameraSpalte);
-        kameraSpalte.AddChild(new Label { Text = Texte.EntwurfHinweis, AutowrapMode = TextServer.AutowrapMode.WordSmart, Modulate = new Color(1, 1, 1, 0.75f) });
+        var hinweis = new Label { Text = Texte.EntwurfHinweis, AutowrapMode = TextServer.AutowrapMode.WordSmart, Modulate = new Color(1, 1, 1, 0.75f) };
+        kameraSpalte.AddChild(hinweis);
+        _nurGross.Add(hinweis);
         var kamera = new HBoxContainer();
         kameraSpalte.AddChild(kamera);
         Knopf("+", Texte.Vergroessern + ": " + Texte.ZoomTipp, () => _entwurfDrei?.Zoomen(1.25f), kamera);
@@ -426,9 +421,6 @@ public partial class Ansicht : IEntwurfBild
         rechts.GrowHorizontal = Control.GrowDirection.Begin;
         _oberflaeche.AddChild(rechts);
         _entwurfRechts = rechts;
-        void RechtsLage() => rechts.OffsetTop = _kopf.Size.Y + (4 * sk);
-        _kopf.Resized += RechtsLage;
-        Callable.From(RechtsLage).CallDeferred();
         var rRollen = new ScrollContainer { HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled };
         rechts.AddChild(rRollen);
         var rSpalte = new VBoxContainer { SizeFlagsHorizontal = Control.SizeFlags.ExpandFill };
@@ -489,8 +481,7 @@ public partial class Ansicht : IEntwurfBild
     private void EntwurfLeistenZeigen()
     {
         var an = _entwurf is not null;
-        _entwurfLinks.Visible = _entwurfOben.Visible = _entwurfRechts.Visible = _entwurfKamera.Visible = an;
-        _kameraLeiste.Visible = !an;
+        KlappenLegen();
         _oeffnen.Disabled = an;
         _liste.Disabled = an;
         _speichern.Disabled = an || _projekt is null || _projekt.NurLesen;
@@ -548,6 +539,10 @@ public partial class Ansicht : IEntwurfBild
         }
         _entwurf?.TeilSetzen(id);
         _entwurfDrei?.SchattenWeg();
+        if (id is not null)
+        {
+            KlappenZu();
+        }
     }
 
     private void EntwurfAuswahlZeigen()

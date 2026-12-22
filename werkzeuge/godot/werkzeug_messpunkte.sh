@@ -34,7 +34,7 @@ for teil in "$@"; do
     leer) lauf leer --bauprobe "$aus/leer/bilder" --teilbau-folge --teilbau-leer
       grep -aq "ueber der Grenze: keine, Bytes ungleich: keine" "$aus/leer/godot.log" || rot=1;;
     innen) lauf innen --innenprobe "$aus/innen/bilder" --innenprobe-zweimal
-      messpunkt "Innenraum 3D nach Aenderung" innen "Raum nach Aenderung"; messpunkt "Innenraum 3D wieder oeffnen" innen "zweites Oeffnen"
+      messpunkt "Innenraum 3D oeffnen" innen "erstes Oeffnen"; messpunkt "Innenraum 3D nach Aenderung" innen "Raum nach Aenderung"; messpunkt "Innenraum 3D wieder oeffnen" innen "zweites Oeffnen"
       for m in verschieben drehen loeschen; do messpunkt "Innenraum 3D Moebel $m" innen "Moebel $m"; done;;
     entwurf) lauf entwurf --entwurfprobe "$aus/entwurf/bilder"
       messpunkt "Gebaeude entwerfen, Teil setzen" entwurf "Vorschau";;

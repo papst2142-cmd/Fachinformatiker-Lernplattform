@@ -95,6 +95,7 @@ public partial class Ansicht
                     GetTree().Quit(0);
                     return;
                 }
+                GD.Print(string.Create(CultureInfo.InvariantCulture, $"INNENPROBE erstes Oeffnen {InnenMs:0} ms"));
                 Speichern(ordner, "i0_vorher.png");
                 if (!InnenSetzenPerKlick(p))
                 {

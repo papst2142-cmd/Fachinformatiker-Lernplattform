@@ -10,8 +10,8 @@ namespace Stadtbau.GodotWerkzeug;
 /// <summary>
 /// Weisung GU-45n (Emulator-Probe Android, nur mit den Schaltern, sonst ohne Wirkung):
 /// <c>--fingerprobe</c>: eine Aenderung mit echten Fingern. Das Fenster nennt im Protokoll nacheinander, wohin getippt werden soll
-/// („STADTBAU_GODOT finger &lt;n&gt; &lt;x&gt; &lt;y&gt; was=…“): Knopf „Baum“, eine Stelle auf dem Boden (bei rot die naechste, hoechstens 9),
-/// Knopf „Speichern“, danach „zurueck“ (Zurueck-Taste). Getippt wird von aussen (<c>adb shell input tap</c>, ansicht_emulator.sh);
+/// („STADTBAU_GODOT finger &lt;n&gt; &lt;x&gt; &lt;y&gt; was=…“): Knopf „Baum“, eine freie Stelle auf dem Boden (bei rot die naechste, hoechstens 9),
+/// Knopf „Speichern“ (auf dem kleinen Schirm vorher der Knopf, der die Leiste aufklappt), danach „zurueck“ (Zurueck-Taste). Getippt wird von aussen (<c>adb shell input tap</c>, ansicht_emulator.sh);
 /// das Fenster sieht nur seine eigenen Knoepfe und das Projekt an, es setzt nichts selbst.
 /// <c>--rechenprobe</c>: wenn die Stadt steht, Laufzeit und Rechner nennen, eine feste Rechnung messen und dieselbe Stadt noch einmal ohne
 /// Vorrat rechnen (warm). So laesst sich derselbe Bau auf dem PC und im Emulator vergleichen.
@@ -25,6 +25,7 @@ public partial class Ansicht
     private int _fingerVersuch;
     private int _fingerVorher;
     private bool _fingerGespeichert;
+    private (string Text, LeistenKlappen.Teil Teil)? _fingerDanach;
     private ulong _fingerSeit;
     private Task? _rechenprobe;
     private bool _rechenprobeFertig = !AlleArgs().Contains("--rechenprobe");
@@ -47,8 +48,16 @@ public partial class Ansicht
             GD.Print("STADTBAU_GODOT stadt_steht ms=" + jetzt.ToString(CultureInfo.InvariantCulture));
             _fingerVorher = p.SchritteZurueck;
             _speichern.Pressed += () => _fingerGespeichert = true;
-            KnopfZeigen(Texte.Baum);
+            FingerMitschreiben();
+            KnopfZeigen(Texte.Baum, LeistenKlappen.Teil.Links);
             _fingerSchritt = 1;
+            return;
+        }
+        // die Leiste ist aufgeklappt: jetzt der Knopf darin
+        if (_fingerDanach is { } danach && _klappen.Offen == danach.Teil)
+        {
+            _fingerDanach = null;
+            KnopfZeigen(danach.Text, danach.Teil);
             return;
         }
         if (_fingerSchritt == 1 && _ablauf.SetzenArt == AussenArt.Baum)
@@ -62,12 +71,14 @@ public partial class Ansicht
             if (p.SchritteZurueck > _fingerVorher)
             {
                 GD.Print("STADTBAU_GODOT finger_gesetzt schritte=" + (p.SchritteZurueck - _fingerVorher) + " versuch=" + (_fingerVersuch + 1));
-                KnopfZeigen(Texte.Speichern);
+                KnopfZeigen(Texte.Speichern, LeistenKlappen.Teil.Menue);
                 _fingerSchritt = 3;
             }
             else if (jetzt - _fingerSeit > 8000 && _fingerVersuch < 8)
             {
                 // die Stelle war rot (oder der Tipp kam nicht an): daneben noch einmal
+                GD.Print("STADTBAU_GODOT finger_versuch " + _fingerNummer + " nichts gesetzt, art=" + _ablauf.SetzenArt + " passt=" + (_drei.Passt?.ToString() ?? "offen")
+                    + " text=" + (_drei.SchattenText ?? "keiner"));
                 _fingerVersuch++;
                 BodenZeigen();
             }
@@ -82,14 +93,39 @@ public partial class Ansicht
         }
     }
 
+    /// <summary>Lauf 1712: nach dem ersten Knopf kam kein Tipp mehr an, das Protokoll sagte nicht warum. Darum steht jeder Finger, den das
+    /// Fenster bekommt, und jeder Wechsel nach vorn oder hinten im Protokoll (nur mit <c>--fingerprobe</c>).</summary>
+    private void FingerMitschreiben()
+    {
+        var w = GetWindow();
+        w.WindowInput += e =>
+        {
+            if (e is InputEventScreenTouch t)
+            {
+                GD.Print(string.Create(CultureInfo.InvariantCulture,
+                    $"STADTBAU_GODOT finger_kam {(t.Canceled ? "abgebrochen" : t.Pressed ? "unten" : "oben")} {t.Position.X:0} {t.Position.Y:0}"));
+            }
+        };
+        w.FocusExited += () => GD.Print("STADTBAU_GODOT finger_fenster hinten");
+        w.FocusEntered += () => GD.Print("STADTBAU_GODOT finger_fenster vorn");
+        GD.Print("STADTBAU_GODOT finger_fenster groesse=" + GetViewport().GetVisibleRect().Size);
+    }
+
     private void BodenZeigen()
     {
         var groesse = GetViewport().GetVisibleRect().Size;
         FingerZeile(new Vector2((groesse.X / 2) + (((_fingerVersuch % 3) - 1) * 60), (groesse.Y / 2) + (((_fingerVersuch / 3) - 1) * 60)), "boden");
     }
 
-    private void KnopfZeigen(string text)
+    private void KnopfZeigen(string text, LeistenKlappen.Teil teil)
     {
+        if (_klappen.Klein && _klappen.Offen != teil)
+        {
+            _fingerDanach = (text, teil);
+            var klappe = teil == LeistenKlappen.Teil.Links ? _klappLinks : _klappMenue;
+            FingerZeile(klappe.GetGlobalRect().GetCenter(), "knopf " + klappe.Text);
+            return;
+        }
         if (KnopfMit(_oberflaeche, text) is not { } k)
         {
             GD.PrintErr("STADTBAU_GODOT_FEHLER Fingerprobe: Knopf fehlt: " + text);

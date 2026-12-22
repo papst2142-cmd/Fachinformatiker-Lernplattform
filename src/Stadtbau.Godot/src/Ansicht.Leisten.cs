@@ -265,16 +265,9 @@ public partial class Ansicht
         _rechts.OffsetLeft = -280 * sk;
         _rechts.GrowHorizontal = Control.GrowDirection.Begin;
         _oberflaeche.AddChild(_rechts);
-        // die Kopfleiste bricht im schmalen Fenster um: beide Leisten beginnen immer unter ihr (sonst verdecken sie Fest und Meldung)
-        void UnterKopf()
-        {
-            _links.OffsetTop = _kopf.Size.Y + 4 * sk;
-            _rechts.OffsetTop = _kopf.Size.Y + 4 * sk;
-        }
-        _kopf.Resized += UnterKopf;
-        Callable.From(UnterKopf).CallDeferred();
+        // die Kopfleiste bricht im schmalen Fenster um: alle Leisten beginnen immer unter ihr (KlappenLegen)
         var rechts = new VBoxContainer();
-        _rechts.AddChild(rechts);
+        Rollbar(_rechts, rechts);
         var verlauf = Reihe(rechts);
         _rueck = Knopf(Texte.Rueckgaengig, () => _projekt?.Rueckgaengig(), verlauf);
         _vor = Knopf(Texte.Wiederholen, () => _projekt?.Wiederholen(), verlauf);
@@ -356,6 +349,9 @@ public partial class Ansicht
 
         EntwurfLeistenBauen(thema, sk);
         InnenLeistenBauen(thema, sk);
+        KlappenBauen(thema, sk);
+        _ablauf.SetzenGeaendert += StueckGewaehlt;
+        _ablauf.PinselGeaendert += StueckGewaehlt;
         _ablauf.OrtGewaehlt += InnenOeffnen;
         _ablauf.AuswahlGeaendert += LeistenZeigen;
         _ablauf.SetzenGeaendert += LeistenZeigen;
@@ -393,6 +389,15 @@ public partial class Ansicht
         _ablauf.SetzenModell = modell;
     }
 
+    /// <summary>Zum Setzen gewaehlt (Stueck oder Pinsel): auf dem kleinen Schirm klappt die Liste zu.</summary>
+    private void StueckGewaehlt()
+    {
+        if (_ablauf.SetzenArt is not null || _ablauf.GelaendePinsel is not null)
+        {
+            KlappenZu();
+        }
+    }
+
     /// <summary>Leisten nach einer Aenderung auffrischen (Knopf an/aus, Name des Stuecks).</summary>
     private void LeistenZeigen()
     {
@@ -400,8 +405,7 @@ public partial class Ansicht
         {
             return;
         }
-        var bauen = _ablauf.Projekt is not null && !EntwurfOffen && !InnenOffen;
-        _links.Visible = _rechts.Visible = bauen;
+        KlappenLegen();
         _rueck.Disabled = _projekt is null || _projekt.NurLesen;
         _vor.Disabled = _rueck.Disabled;
         _mehrere.SetPressedNoSignal(_ablauf.MehrereWaehlen);

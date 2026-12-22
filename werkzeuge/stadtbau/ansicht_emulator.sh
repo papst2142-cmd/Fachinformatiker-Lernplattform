@@ -42,7 +42,7 @@ while [ $SECONDS -lt $ende ]; do
       *was=zurueck*) adb exec-out screencap -p > "$aus/finger_$nr.png" || true; adb shell input keyevent KEYCODE_BACK;;
       *) adb shell input tap $(echo "$z" | awk '{print $4, $5}'); sleep 1; adb exec-out screencap -p > "$aus/finger_$nr.png" || true;;
     esac
-    echo "getippt: $z"
+    echo "getippt: $z; vorn: $(adb shell dumpsys window 2>/dev/null | grep -m 1 mCurrentFocus | tr -d '\r')"
   fi
   r=$(grep -c " runde=[0-9]* ms=" "$aus/ansicht.txt" || true)
   if [ "${r:-0}" -gt "$zurueck" ]; then
@@ -63,6 +63,8 @@ for p in $(grep -oE "ansicht_start pid=[0-9]+" "$aus/logcat.txt" | grep -oE "[0-
 done
 echo "== Prozess-Enden laut Android"; adb shell dumpsys activity exit-info $pkg 2>/dev/null | grep -E "timestamp|process=|reason=|pss=" | cut -c1-240 | head -40
 echo "== freier Speicher (kB): kleinster $(sort -n "$aus/speicher.txt" | head -n 1), groesster $(sort -n "$aus/speicher.txt" | tail -n 1)"
+echo "== Fenster-Wechsel ab dem ersten Tipp"; sed -n '/STADTBAU_GODOT finger 1 /,$p' "$aus/logcat.txt" | grep -E "Transition|ActivityTaskManager|InputDispatcher|Launcher|GestureStub|Recents" | cut -c1-900 | head -40
+adb shell settings get secure navigation_mode | sed 's/^/Navigation (0 = drei Tasten, 2 = Gesten): /'
 echo "== Android zu Activity und Prozessen (Auszug)"; grep -E "(ActivityManager|ActivityTaskManager|WindowManager).*(stadtbau|Ansicht)" "$aus/logcat.txt" | cut -c1-300 | tail -40
 echo "== Fehler (Auszug)"; grep -E " (E|F) (AndroidRuntime|DEBUG|libc|mono|monodroid|godot|GODOT)|FATAL|UnsatisfiedLink|STADTBAU_GODOT_FEHLER" "$aus/logcat.txt" | head -40
 python3 -I - "$aus/logcat.txt" "$n" "$(dirname "$0")/../../inhalte_csharp/spiel/stadtbau/aktiv.json" <<'PY'
