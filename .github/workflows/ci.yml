@@ -65,7 +65,9 @@ on:
       stufe:
         description: "Stufe: voll (22 Jobs, mit vor_release 23), ohne-mac (16 Jobs, Waechter ohne_mac.py), schnell oder werkzeug (nur Werkzeug, 6 Jobs)"
         type: choice
-        options: [voll, ohne-mac, schnell, werkzeug]
+        # emulator-ansicht (Weisung GU-45m 1b/45n): nur sollwerte und der Job werkzeug (android, APK und Update-Probe) mit der Probe Werkzeug -> 3D-Fenster
+        #   (B1, B2), zum Nachsehen einzeln startbar; zaehlt nie als Merge-Tor oder fuer ein Release (die verlangen alle Jobs ihrer Stufe)
+        options: [voll, ohne-mac, schnell, werkzeug, emulator-ansicht]
         default: voll
       # Weisung L-64 (Nico 16.12.2026 14:15 MEZ, "Nur vor Releases"): die Messung tests (macos-15-intel, Metal) laeuft nur im
       #   vollen Lauf direkt vor einem Lernplattform-Release; release.yml verlangt sie (Liste soll), ein Lauf ohne sie reicht
@@ -233,7 +235,7 @@ jobs:
     name: tests (${{ matrix.os }}${{ matrix.teil != '' && format(', {0}', matrix.teil) || '' }})
     # schnell nur ubuntu-latest, voll alle drei Systeme; seit Weisung P12-835 A nicht in der Stufe werkzeug (alles vom Werkzeug
     # steht in den Jobs werkzeug (...), die Jobs tests pruefen nur noch die Lernplattform)
-    if: (github.event.action != 'labeled' || github.event.label.name == 'voll' || github.event.label.name == 'ohne-mac') && !((github.event_name == 'workflow_dispatch' && inputs.stufe == 'werkzeug') || (github.event_name == 'pull_request' && contains(github.event.pull_request.labels.*.name, 'werkzeug') && !contains(github.event.pull_request.labels.*.name, 'voll') && !contains(github.event.pull_request.labels.*.name, 'ohne-mac')))
+    if: inputs.stufe != 'emulator-ansicht' && ((github.event.action != 'labeled' || github.event.label.name == 'voll' || github.event.label.name == 'ohne-mac') && !((github.event_name == 'workflow_dispatch' && inputs.stufe == 'werkzeug') || (github.event_name == 'pull_request' && contains(github.event.pull_request.labels.*.name, 'werkzeug') && !contains(github.event.pull_request.labels.*.name, 'voll') && !contains(github.event.pull_request.labels.*.name, 'ohne-mac'))))
     # Welle CI schneller (Weisung P11-38, Sammelliste 209): die langen Teile laufen als eigene Jobs nebeneinander
     # (gleiche Pruefungen, gleiche Grenzen, Wachhund und Neustart-Regel je Teil wie vorher). Jeder Eintrag sagt, welche
     # Teile er prueft: einzel = Unit-Tests und Python-Pruefungen, lernen/spiel = Start-Test, metal = Messung macOS nur
@@ -552,7 +554,7 @@ jobs:
     # voll, ohne-mac und werkzeug ubuntu und windows; am Mac seit A 1.63.0 nicht mehr (P12-901). Die Jobs zaehlen
     # nicht fuer das Release der Lernplattform (release.yml), aber voll fuer stadtbau_release.yml (urteil.py selbsttest).
     name: werkzeug (${{ matrix.os }}, ${{ matrix.teil }})
-    if: (github.event.action != 'labeled' || github.event.label.name == 'voll' || github.event.label.name == 'werkzeug' || github.event.label.name == 'ohne-mac')
+    if: inputs.stufe != 'emulator-ansicht' && ((github.event.action != 'labeled' || github.event.label.name == 'voll' || github.event.label.name == 'werkzeug' || github.event.label.name == 'ohne-mac'))
     strategy:
       fail-fast: false
       matrix:
@@ -958,7 +960,7 @@ jobs:
     # Weisung GU-04 (lange Ketten zuerst): wartet auf sollwerte (20 s, auch bei Rot), damit beim Start die 20 Rechner des Kontos
     #   an die langen Ketten gehen (seit A 1.66.0 laufen die Godot-Jobs im selben Lauf)
     needs: sollwerte
-    if: "!cancelled() && (github.event.action != 'labeled' || github.event.label.name == 'voll' || github.event.label.name == 'werkzeug' || github.event.label.name == 'ohne-mac') && (((github.event_name == 'workflow_dispatch' && inputs.stufe == 'voll') || (github.event_name == 'pull_request' && contains(github.event.pull_request.labels.*.name, 'voll'))) || ((github.event_name == 'workflow_dispatch' && inputs.stufe == 'ohne-mac') || (github.event_name == 'pull_request' && contains(github.event.pull_request.labels.*.name, 'ohne-mac') && !contains(github.event.pull_request.labels.*.name, 'voll'))) || ((github.event_name == 'workflow_dispatch' && inputs.stufe == 'werkzeug') || (github.event_name == 'pull_request' && contains(github.event.pull_request.labels.*.name, 'werkzeug') && !contains(github.event.pull_request.labels.*.name, 'voll') && !contains(github.event.pull_request.labels.*.name, 'ohne-mac'))))"
+    if: "!cancelled() && (github.event.action != 'labeled' || github.event.label.name == 'voll' || github.event.label.name == 'werkzeug' || github.event.label.name == 'ohne-mac') && (((github.event_name == 'workflow_dispatch' && (inputs.stufe == 'voll' || inputs.stufe == 'emulator-ansicht')) || (github.event_name == 'pull_request' && contains(github.event.pull_request.labels.*.name, 'voll'))) || ((github.event_name == 'workflow_dispatch' && inputs.stufe == 'ohne-mac') || (github.event_name == 'pull_request' && contains(github.event.pull_request.labels.*.name, 'ohne-mac') && !contains(github.event.pull_request.labels.*.name, 'voll'))) || ((github.event_name == 'workflow_dispatch' && inputs.stufe == 'werkzeug') || (github.event_name == 'pull_request' && contains(github.event.pull_request.labels.*.name, 'werkzeug') && !contains(github.event.pull_request.labels.*.name, 'voll') && !contains(github.event.pull_request.labels.*.name, 'ohne-mac'))))"
     runs-on: ubuntu-latest
     # BEFRISTET bis 1.0 (Weisung P11-29/P11-30): Schluessel fuer "An CC senden" nur im Dispatch-Lauf, nie in PR-Laeufen
     # (wie bis dahin im Job android, aus dem diese Schritte kommen)
@@ -1221,7 +1223,7 @@ jobs:
     # prueft das. Regeln und feste Faelle mit Gegenproben: werkzeuge/starttest/urteil_github.py.
     name: urteil (GitHub oder echt)
     needs: [tests, tests-mac-kurz, pakete, pakete-mac, pakete-stadtbau, sollwerte, android, release-entwurf, werkzeug, android-werkzeug, release-werkzeug, godot-spiel]
-    if: "!cancelled() && (github.event.action != 'labeled' || github.event.label.name == 'voll' || github.event.label.name == 'werkzeug' || github.event.label.name == 'ohne-mac')"
+    if: "inputs.stufe != 'emulator-ansicht' && (!cancelled() && (github.event.action != 'labeled' || github.event.label.name == 'voll' || github.event.label.name == 'werkzeug' || github.event.label.name == 'ohne-mac'))"
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:

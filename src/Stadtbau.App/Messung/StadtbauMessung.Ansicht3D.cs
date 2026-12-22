@@ -17,7 +17,8 @@ public static partial class StadtbauMessung
 {
     private static async Task Ansicht3DAsync(Hauptansicht a, Window? f)
     {
-        a.NeuAnlegen("Starttest 3D-Fenster", null, (32, 20));
+        // Stadt 1: nur dort gibt es Innenraeume der Stadt und die Räume des Spiels
+        a.NeuAnlegen("Starttest 3D-Fenster", null);
         await a.AussenGeprueft;
         a.ReiterZeigen(innen: false);
         await GroesseAsync(a, f, Groessen[0].B, Groessen[0].H);

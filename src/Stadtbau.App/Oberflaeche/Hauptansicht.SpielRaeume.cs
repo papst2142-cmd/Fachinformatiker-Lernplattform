@@ -32,7 +32,6 @@ public sealed partial class Hauptansicht
     private readonly Dictionary<string, RadioButton> _spielRaumKnoepfe = [];
     private readonly ContentControl _spielRaumMitte = new() { Margin = new Thickness(12) };
     private readonly StackPanel _spielRaumMasse = new() { Spacing = 4 };
-    private Control? _spielRaum2DMitte;
     private bool _spielRaumWahlFuellt;
     private string? _spielRaumOffen;
 
@@ -188,7 +187,7 @@ public sealed partial class Hauptansicht
         karte2D.MaxWidth = 440;
         var rahmen2D = new Border { Child = SpielRaumFlaeche, CornerRadius = new CornerRadius(12), ClipToBounds = true, BorderThickness = new Thickness(1) }
             .Farbe(Border.BorderBrushProperty, "Pinsel.border");
-        _spielRaum2DMitte = Kamerakarte.Ueber(rahmen2D, karte2D, h => SpielRaumFlaeche.UntenFrei = h);
+        _spielRaumMitte.Content = Kamerakarte.Ueber(rahmen2D, karte2D, h => SpielRaumFlaeche.UntenFrei = h);
 
         var rechts = new StackPanel
         {
