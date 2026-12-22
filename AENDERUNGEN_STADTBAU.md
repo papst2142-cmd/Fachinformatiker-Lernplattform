@@ -13,6 +13,7 @@ Das neue 3D-Fenster ist jetzt die einzige 3D-Ansicht des Werkzeugs, am PC und au
 - Im 3D-Fenster gehen draußen und im Innenraum jetzt die Tasten wie auf der Karte und im Grundriss, zum Beispiel R zum Drehen, Entf zum Löschen, Strg+Z für Rückgängig und die Pfeile zum Verschieben. Die Leisten zum Bauen sind sofort da.
 - Änderungen in 3D (setzen, drehen, verschieben, löschen) stehen etwas schneller im Bild.
 - Auf dem Tablet läuft das 3D-Fenster im Vollbild und quer. Mit der Zurück-Taste kommst du zurück ins Werkzeug, das dein Projekt danach neu öffnet. Gespeichert wird mit „Projekt speichern“ im 3D-Fenster.
+- Auf kleinen Bildschirmen (Handy, kleines Tablet) verdecken die Leisten die Stadt nicht mehr: Oben stehen „Menü“, „Stücke“ und „Auswahl“, jede Leiste klappt durch Antippen auf und zu. Nach der Wahl eines Stücks ist die Stadt gleich wieder frei. Auf großen Bildschirmen bleibt alles offen.
 - Stürzt das 3D-Fenster ab, wartet das Werkzeug nicht endlos, sondern meldet es und arbeitet weiter.
 - Das Werkzeug braucht auf dem Tablet mindestens Android 7.
 

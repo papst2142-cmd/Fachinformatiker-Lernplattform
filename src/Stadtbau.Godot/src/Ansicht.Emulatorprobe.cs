@@ -87,7 +87,7 @@ public partial class Ansicht
         // „Speichern“ gedrueckt und der Neubau nach dem Setzen gezeichnet: zurueck ins Werkzeug
         if (_fingerSchritt == 3 && _fingerGespeichert && !p.Ungespeichert && _neubau is null && !_neubauNoetig)
         {
-            GD.Print(string.Create(CultureInfo.InvariantCulture, $"STADTBAU_GODOT finger_gespeichert neubau_ms={_neubauMs:0}"));
+            GD.Print(string.Create(CultureInfo.InvariantCulture, $"STADTBAU_GODOT finger_gespeichert neubau_ms={_neubauMs:0} {p.Datei}: {GodotAnsicht.DateiKurz(p.Datei, p.Daten, _ordner)}"));
             GD.Print("STADTBAU_GODOT finger " + (++_fingerNummer) + " 0 0 was=zurueck");
             _fingerSchritt = 5;
         }

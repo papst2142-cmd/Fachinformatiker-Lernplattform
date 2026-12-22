@@ -6,7 +6,7 @@
 #   innen     Raum noch einmal oeffnen, Moebel setzen, verschieben, drehen, loeschen
 #   entwurf   Teil im Gebaeude-Editor setzen
 #   grenzen   gezeichnete Dreiecke/Aufrufe der Gesamtansicht nie mehr als gezaehlt
-#   wechsel   Jahreszeit, Fest, Stadt und Raeume des Spiels im selben Fenster (Bild gleich einem frischen Start)
+#   wechsel   Jahreszeit, Fest und Stadt im selben Fenster (Bild gleich einem frischen Start)
 #   werkzeug_messpunkte.sh <Ansicht> <ausgabeordner> [teile...]     (Linux, unter Xvfb)
 set -uo pipefail
 A=$(realpath "$1"); aus=$(realpath -m "$2"); shift 2
@@ -40,7 +40,14 @@ for teil in "$@"; do
       messpunkt "Gebaeude entwerfen, Teil setzen" entwurf "Vorschau";;
     grenzen) lauf grenzen --bauprobe "$aus/grenzen/bilder" --bauprobe-leisten --jahreszeit winter --fest weihnachten
       grep -aq "BAUPROBE Zaehlung: .* passt" "$aus/grenzen/godot.log" || rot=1;;
-    wechsel) lauf wechsel --wechselprobe "$aus/wechsel/bilder";;
+    wechsel) lauf wechsel --fassung 1 --wechselprobe "$aus/wechsel/bilder" --wechselfolge winter/weihnachten,fassung:0
+      lauf frisch1 --fassung 1 --wechselprobe "$aus/frisch1/bilder" --jahreszeit winter --fest weihnachten
+      lauf frisch2 --fassung 0 --wechselprobe "$aus/frisch2/bilder" --jahreszeit winter --fest weihnachten
+      for i in 1 2; do
+        if cmp -s "$aus/wechsel/bilder/w$i.png" "$aus/frisch$i/bilder/w0.png"; then echo "Wechsel $i: Bild gleich einem frischen Start"
+        else echo "Wechsel $i: Bild ANDERS als ein frischer Start"; rot=1; fi
+      done
+      cmp -s "$aus/wechsel/bilder/w0.png" "$aus/wechsel/bilder/w1.png" && { echo "Wechsel 1: Bild gleich dem alten (Wahl ohne Wirkung)"; rot=1; };;
   esac
 done
 echo "Werkzeug-Messpunkte: $([ $rot = 0 ] && echo gruen || echo rot)"

@@ -145,7 +145,7 @@ public partial class Ansicht : IDreiBild
         _ablauf.VorrechnenErneuern();
     }
 
-    private double _umbauBildMs;
+    private double _umbauBildMs, _umbauAltesBildMs;
     private long _umbauBildAnfang = Stopwatch.GetTimestamp();
     private long _umbauBildEnde;
 
@@ -179,7 +179,7 @@ public partial class Ansicht : IDreiBild
         {
             _neubauMs = bild.Elapsed.TotalMilliseconds;
             _bildUhr = null;
-            GD.Print(string.Create(CultureInfo.InvariantCulture, $"NEUBAU {_neubauten} Bild gezeichnet nach {_neubauMs:0} ms"));
+            GD.Print(string.Create(CultureInfo.InvariantCulture, $"NEUBAU {_neubauten} Bild gezeichnet nach {_neubauMs:0} ms (dieses Bild {_umbauBildMs:0} ms, letztes altes Bild {_umbauAltesBildMs:0} ms)"));
         }
         if (_neubau is not { IsCompleted: true } t)
         {
@@ -204,6 +204,7 @@ public partial class Ansicht : IDreiBild
             _neubauten++;
             // P12-1012: die Zeit zaehlt bis das neue Bild gezeichnet ist (naechster Aufruf nach dem Zeichnen, NeubauPruefen oben)
             _bildUhr = _neubauUhr;
+            _umbauAltesBildMs = _umbauBildMs;
             _neubauUhr = null;
             GD.Print(string.Create(CultureInfo.InvariantCulture, $"NEUBAU {_neubauten} aufgebaut nach {_bildUhr?.Elapsed.TotalMilliseconds ?? -1:0} ms (Inhalt {d.LadenMs} ms, Bauen {d.BauenMs} ms, Schere {d.SchereMs} ms, Rechnen {d.GesamtMs} ms, Aufbau {aufbauUhr.Elapsed.TotalMilliseconds:0} ms; Teilbau: Stadtteile neu {_teilbau.Szene.KachelnNeu}, Hausnetze neu {_teilbau.Szene.KachelHaeuserNeu}, Schere neu {_teilbau.Schere.Neu} von {_teilbau.Schere.Neu + _teilbau.Schere.Uebernommen}, Bodenstuecke neu {_teilbau.Schere.BodenNeu} von {_teilbau.Schere.BodenNeu + _teilbau.Schere.BodenUebernommen}, Schnitte neu {_teilbau.Schere.SchnitteNeu} von {_teilbau.Schere.SchnitteNeu + _teilbau.Schere.SchnitteUebernommen}, Flaechen-Teil aus dem Vorrat {_teilbau.Schere.FlaechenUebernommen})"));
             _drei.StandGeaendert();

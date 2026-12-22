@@ -180,4 +180,14 @@ public static class GodotAnsicht
 
     /// <summary>Speichern wie "Projekt speichern" des bisherigen Werkzeugs (von Hand, mit Sicherung).</summary>
     public static void Speichern(Projekt p) => p.Speichern(vonHand: true);
+
+    /// <summary>Emulator-Probe: was gerade wirklich in der Projektdatei steht (Groesse, Zeit, Pruefsumme, Schritte, Baeume), damit das
+    /// Protokoll zeigt, ob eine Aenderung nicht geschrieben, ueberschrieben oder falsch gelesen wurde.</summary>
+    public static string DateiKurz(string datei, Spieldaten daten, Werkzeugordner ablage)
+    {
+        var roh = File.ReadAllBytes(datei);
+        var p = Projekt.Oeffnen(datei, daten, ablage);
+        return string.Create(System.Globalization.CultureInfo.InvariantCulture,
+            $"{roh.Length} Byte, {File.GetLastWriteTimeUtc(datei):HH:mm:ss.fff}, {Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(roh))[..8]}, Schritte {p.SchritteZurueck}, geaendert [{string.Join(' ', p.GeaenderteTeile)}], Baeume {AussenBearbeitung.Alle(p.AussenStand).Count(z => z.Stelle.Art == AussenArt.Baum)}");
+    }
 }

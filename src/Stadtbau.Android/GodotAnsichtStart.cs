@@ -108,6 +108,9 @@ internal static class GodotAnsichtStart
         };
     }
 
+    /// <summary>Nur Fingerprobe: Inhalt der Projektdatei ins Protokoll (vor dem Fenster, gleich danach, nach dem neuen Laden).</summary>
+    private static Action<string>? _nachFenster;
+
     private static async Task FingerAsync(global::Stadtbau.Oberflaeche.Hauptansicht a)
     {
         try
@@ -115,9 +118,14 @@ internal static class GodotAnsichtStart
             _zusatz = ["--fingerprobe", "--stufe", "niedrig"];
             a.NeuAnlegen("Fingerprobe", null);
             var vorher = Baeume(a);
+            var (pfad, ablage, daten) = (a.Projekt!.Datei, a.Ablage, a.Daten!);
+            _nachFenster = wann => global::Android.Util.Log.Info(Tag, "finger_datei " + wann + ": " + GodotAnsicht.DateiKurz(pfad, daten, ablage));
+            _nachFenster("vorher");
             var uhr = System.Diagnostics.Stopwatch.StartNew();
             await a.GodotAnsichtAsync();
             var nachher = Baeume(a);
+            _nachFenster("neu geladen");
+            _nachFenster = null;
             // dieselbe Datei frisch von der Platte gelesen
             var datei = Baeume(Projekt.Oeffnen(a.Projekt!.Datei, a.Daten!, a.Ablage));
             global::Android.Util.Log.Info(Tag, $"finger_ergebnis ms={uhr.ElapsedMilliseconds} baeume_vorher={vorher} baeume_werkzeug={nachher} baeume_datei={datei} meldung={a.StatusText}");
@@ -175,6 +183,7 @@ internal static class GodotAnsichtStart
         {
             await Task.Delay(100).ConfigureAwait(false);
         }
+        _nachFenster?.Invoke("nach dem Fenster");
         global::Android.Util.Log.Info(Tag, $"ansicht_weg ende={(fertig ? "ja" : "nein")} nachlauf_ms={nachlauf.ElapsedMilliseconds}");
         return fertig ? 0 : 1;
     }
