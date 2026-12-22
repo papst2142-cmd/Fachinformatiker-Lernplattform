@@ -66,7 +66,8 @@ public sealed partial class Hauptansicht : UserControl
     private readonly StackPanel _raum = new() { Spacing = 6 };
     private readonly StackPanel _pruefungen = new() { Spacing = 6 };
     private readonly TextBlock _grenzText = Schrift.Text("", "Klein");
-    private readonly ProgressBar _grenzBalken = new() { Minimum = 0, Maximum = 100, Height = 10, MinHeight = 10 };
+    private readonly ProgressBar _grenzBalken = new() { Minimum = 0, Maximum = 100, Height = 8, MinHeight = 8, Width = 56, VerticalAlignment = VerticalAlignment.Center };
+    private readonly TextBlock _innenGrenzKurz = Schrift.Text(Texte.Grenzen);
     private readonly TextBlock _katalogHinweis = Schrift.Text(Texte.KatalogHinweis, "Klein", farbe: "Pinsel.muted");
     // Welle E: "Raster aus (feiner schieben)" ist jetzt der Schalter "Einrasten" (an = Raster 0,5 und Einrasten, Taste E)
     private readonly CheckBox _rasterAus = new() { Content = Schrift.Text(Texte.Einrasten, "Klein"), IsChecked = true };
@@ -2116,9 +2117,18 @@ public sealed partial class Hauptansicht : UserControl
         var fuss = InnenFussBauen(_innenMitte, Flaeche, _rasterAus);
 
         _grenzBalken.Farbe(ProgressBar.ForegroundProperty, "Pinsel.green");
+        // Anteil an den Grenzen rechts unten im Bild wie in der Stadt, die Zahlen stehen in der Gruppe „Innenräume“
+        fuss.RechtsSetzen(new Border
+        {
+            Child = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8, Children = { _innenGrenzKurz, _grenzBalken }, VerticalAlignment = VerticalAlignment.Center },
+            MinHeight = Schrift.KnopfHoehe,
+            Padding = new Thickness(12, 0),
+            CornerRadius = new CornerRadius(10),
+            BorderThickness = new Thickness(1),
+        }.Farbe(Border.BackgroundProperty, "Pinsel.card").Farbe(Border.BorderBrushProperty, "Pinsel.border"));
         // Welle Q (Punkt 7): „Ausgewähltes Stück“ oben, dann Etagen, „Prüfen – n rot“ mit Grenzen und Funden, Raum
         _pruefenInnen = new Klappgruppe("pruefen_innen", Texte.Pruefen, null, true,
-            Schrift.Text(Texte.Grenzen, "Klein", FontWeight.Bold), _grenzBalken, _grenzText, _offenerRaumKopf, _pruefungen, _innenAndere);
+            _grenzText, _offenerRaumKopf, _pruefungen, _innenAndere);
         var rechts = new StackPanel
         {
             Spacing = 12,
@@ -2126,10 +2136,10 @@ public sealed partial class Hauptansicht : UserControl
             {
                 Schrift.Karte(new StackPanel { Spacing = 6, Children = { Schrift.Text(Texte.Auswahl, "Mittel", FontWeight.Bold), _auswahl } }),
                 ArbeitsortHierKarte(),
-                Schrift.Karte(EtagenBaustein()),
+                EtagenBaustein(),
                 FundlistenInnenBauen(),
                 _pruefenInnen,
-                Schrift.Karte(new StackPanel { Spacing = 6, Children = { Schrift.Text(Texte.Raum, "Mittel", FontWeight.Bold), _raum } }),
+                new Klappgruppe("innen_raum", Texte.Raum, null, false, _raum),
             },
         };
         var rechtsRollen = new ScrollViewer { Content = new Border { Child = rechts, Padding = new Thickness(0, 0, Dialog.RandFuerLeiste, 0) } };
@@ -2244,7 +2254,6 @@ public sealed partial class Hauptansicht : UserControl
         var y = Feld(Py.F(d["y"]));
         var w = Feld(Py.F(d["w"]));
         var h = Feld(Py.F(d["h"]));
-        _auswahl.Children.Add(Zeilen((Texte.X, x), (Texte.Y, y), (Texte.Breite, w), (Texte.Tiefe, h)));
         var neu = Schrift.Knopf(Texte.Uebernehmen);
         neu.Click += (_, _) =>
         {
@@ -2269,7 +2278,7 @@ public sealed partial class Hauptansicht : UserControl
         kopie.Click += (_, _) => Flaeche.Kopieren();
         var weg = Schrift.Gefahrknopf(Texte.Loeschen);
         weg.Click += (_, _) => Flaeche.Loeschen();
-        _auswahl.Children.Add(new WrapPanel { Children = { drehen, neu, kopie, weg } });
+        _auswahl.Children.Add(new WrapPanel { Children = { drehen, kopie, weg } });
         var waren = _daten!.Waren(Etagen.Teilen(ort).Ort);
         if (waren.Count > 0)
         {
@@ -2294,6 +2303,11 @@ public sealed partial class Hauptansicht : UserControl
         }
         // Welle W5: Treppe und Fahrstuhl: Ziel und Blick der Ankunft
         EtagenAuswahl(d, ort, a);
+        // Zahlen wie draussen zugeklappt darunter
+        var masse = new Klappgruppe("innen_lage", Texte.GruppeLage, null, _auswahlOffen.GetValueOrDefault("innen_lage"),
+            Zeilen((Texte.X, x), (Texte.Y, y), (Texte.Breite, w), (Texte.Tiefe, h)), neu);
+        masse.Umgeschaltet += g => _auswahlOffen[g.Kennung] = g.Offen;
+        _auswahl.Children.Add(masse);
         foreach (var k in _auswahl.GetLogicalDescendants().OfType<Control>().Where(c => c is Button or TextBox or ComboBox))
         {
             k.IsEnabled = !_projekt.NurLesen;
@@ -2470,6 +2484,8 @@ public sealed partial class Hauptansicht : UserControl
         var anteil = StadtbauGrenzen.Anteil(dreiecke, aufrufe);
         _grenzBalken.Value = Math.Min(100, anteil * 100);
         _grenzBalken.Farbe(ProgressBar.ForegroundProperty, anteil > 1 ? "Pinsel.red" : anteil >= StadtbauPruefung.GelbAb ? "Pinsel.yellow" : "Pinsel.green");
+        _innenGrenzKurz.Text = Texte.GrenzenProzent(anteil);
+        _innenGrenzKurz.Farbe(TextBlock.ForegroundProperty, anteil > 1 ? "Pinsel.red" : "Pinsel.text");
         _grenzText.Text = Texte.Grenzzeile(dreiecke, aufrufe, StadtbauGrenzen.Dreiecke, StadtbauGrenzen.Aufrufe);
         AutomationProperties.SetName(_grenzBalken, Texte.Grenzen + ": " + _grenzText.Text);
         _pruefungen.Children.Clear();

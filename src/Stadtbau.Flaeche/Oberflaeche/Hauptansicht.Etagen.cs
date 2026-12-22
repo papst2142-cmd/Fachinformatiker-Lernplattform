@@ -29,11 +29,7 @@ public sealed partial class Hauptansicht
     internal List<CheckBox> FahrstuhlHaken { get; } = [];
 
     /// <summary>Der Baustein „Etagen“: Titel mit Tipp und die Liste.</summary>
-    private Control EtagenBaustein() => new StackPanel
-    {
-        Spacing = 6,
-        Children = { Gruppe(Schrift.Text(Texte.Etagen, "Mittel", FontWeight.Bold), Texte.TippEtagen), _etagenTafel },
-    };
+    private Control EtagenBaustein() => new Klappgruppe("innen_etagen", Texte.Etagen, Texte.TippEtagen, true, _etagenTafel);
 
     /// <summary>Etagenliste zum offenen Innenraum neu aufbauen.</summary>
     private void EtagenZeigen()
