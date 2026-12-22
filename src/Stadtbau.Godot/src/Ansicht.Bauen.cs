@@ -35,6 +35,7 @@ public partial class Ansicht : IDreiBild
     private Zeichenflaeche _zeichen = null!;
     private Task<(Stadtdaten Daten, StadtSzene Szene)>? _neubau;
     private bool _neubauNoetig;
+    private int _neubauJahreszeit = 1;
     private Stopwatch? _neubauUhr;
 
     /// <summary>Zeit vom letzten Schritt bis zum neu aufgebauten Bild in ms (Messung „3D nach Änderung“).</summary>
@@ -94,31 +95,40 @@ public partial class Ansicht : IDreiBild
         OrteFuellen();
     }
 
+    /// <summary>Die offene Stadt: das Projekt mit allen Aenderungen oder die Fassung von Stadt 1 (nur ansehen).</summary>
+    private StadtFassung StadtJetzt() => _projekt is { } p ? GodotAnsicht.Stadt(p) : GodotAnsicht.Fassung(Quelle.Lesen, _fassung!.Value);
+
     /// <summary>Eine Aenderung am Projekt: die Stadt im Hintergrund neu rechnen (laeuft schon eine Rechnung, danach noch einmal).</summary>
     private void NeubauAnstossen()
     {
         _neubauUhr ??= Stopwatch.StartNew();
         _drei.StandGeaendert();
         LeistenZeigen();
-        if (_neubau is not null || _projekt is null)
+        if (_projekt?.SpeicherFehler is { } fehler)
+        {
+            Melden(Texte.AutoSpeichernFehler + fehler);
+        }
+        if (_neubau is not null || _rechnen is not null || _d is null || (_projekt is null && _fassung is null))
         {
             _neubauNoetig = true;
             return;
         }
         _neubauNoetig = false;
-        var fassung = GodotAnsicht.Stadt(_projekt);
+        var fassung = StadtJetzt();
         var fest = Fest();
         var jahreszeit = Jahreszeit();
+        var vorrat = _teilbau;
+        _neubauJahreszeit = (int)jahreszeit;
         _neubau = Task.Run(() =>
         {
             StadtSzene? szene = null;
             Stadtdaten d;
-            lock (_teilbau)
+            lock (vorrat)
             {
                 // P12-1012: nach einer Aenderung ohne die Pruefzeilen des Spiels (die rechnet das Oeffnen)
-                _teilbau.Pruefen = BauprobeOhneTeilbau;
+                vorrat.Pruefen = BauprobeOhneTeilbau;
                 // P12-1024 B5 Gegenprobe der Teilbauprobe: der Inhalt behaelt die Karte der ersten Rechnung (Bytes muessen ungleich werden)
-                _teilbau.KarteAltFuerProbe = AlleArgs().Contains("--teilbau-karte-alt");
+                vorrat.KarteAltFuerProbe = AlleArgs().Contains("--teilbau-karte-alt");
                 // P12-1026 Gegenproben der Schere bitgleich: ohne Schnitt-Vorrat (alles neu geschnitten) und falscher Vorrat (Bytes muessen ungleich werden)
                 Schere.SchnitteAusFuerProbe = AlleArgs().Contains("--schnitte-aus");
                 Schere.SchnittVorrat.FalschFuerProbe = AlleArgs().Contains("--schnitte-falsch");
@@ -126,7 +136,7 @@ public partial class Ansicht : IDreiBild
                 Schere.FlaechenVorrat.FalschFuerProbe = AlleArgs().Contains("--flaechen-falsch");
                 StadtSzene.LaterneVorratAusFuerTests = AlleArgs().Contains("--laternen-vorrat-aus");
                 d = StadtRechnen.Rechnen(Quelle.Lesen, _ => { }, true, true, fest, jahreszeit, fassung, s => szene = s, alleOrte: true, grafikDazu: GrafikDazu(fassung),
-                    teilbau: BauprobeOhneTeilbau ? null : _teilbau);
+                    teilbau: BauprobeOhneTeilbau ? null : vorrat);
             }
             return (d, szene ?? throw new InvalidOperationException("keine Szene"));
         });
@@ -158,6 +168,7 @@ public partial class Ansicht : IDreiBild
             var aufbauUhr = Stopwatch.StartNew();
             StadtAbbauen();
             _szene = szene;
+            _shaderJahreszeit = _neubauJahreszeit;
             Aufbauen(d);
             // die neuen Materialien brauchen Auge und Uhr der Shader (sonst setzt AugeUndZeitSetzen sie erst bei der naechsten Bewegung)
             _augeGesetzt = false;

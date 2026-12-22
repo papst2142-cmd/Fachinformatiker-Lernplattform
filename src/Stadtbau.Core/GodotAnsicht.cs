@@ -32,7 +32,8 @@ public static class GodotAnsicht
     /// <summary>Befehlszeile fuer das Godot-Werkzeug (nach <c>--</c>): Datenordner und Projektdatei (null = Projektliste). Weisung
     /// P12-964: dazu die Vorschau des bisherigen Werkzeugs (Tag/Nacht, Jahreszeit, Fest; <paramref name="vorschau"/>, Vorgabe wie
     /// dort Tag, Sommer, kein Fest) und seine Skalierung (Schriftgroesse der Leiste nach der Systemskalierung, G3).</summary>
-    public static List<string> Argumente(Werkzeugordner o, string? projektDatei, Ansicht3D.Einstellung? vorschau = null, double skalierung = 1.0)
+    public static List<string> Argumente(Werkzeugordner o, string? projektDatei, Ansicht3D.Einstellung? vorschau = null, double skalierung = 1.0,
+        string? ziel = null)
     {
         var a = new List<string> { "--", "--daten", o.Wurzel };
         if (projektDatei is not null)
@@ -43,8 +44,27 @@ public static class GodotAnsicht
         var v = vorschau ?? Ansicht3D.Einstellung.Standard;
         a.AddRange(["--uhr", v.Nacht ? "nacht" : "tag", "--jahreszeit", JahreszeitArg(v.Jahreszeit), "--fest", v.Fest ?? KeinFest,
             "--skalierung", Math.Clamp(skalierung, 1.0, 4.0).ToString("0.###", System.Globalization.CultureInfo.InvariantCulture)]);
+        if (ziel is not null)
+        {
+            a.AddRange([ZielSchalter, ziel]);
+        }
         return a;
     }
+
+    /// <summary>S 0.84.0: Schalter <c>--ziel</c>: wohin das Fenster gleich geht, sobald die Stadt steht. Die Knoepfe „In 3D bauen“,
+    /// „Räume des Spiels“ und „Gebäude entwerfen“ des Werkzeugs oeffnen damit genau die Stelle, an der man gerade ist.</summary>
+    public const string ZielSchalter = "--ziel";
+
+    /// <summary>Ziel: der Editor „Gebäude entwerfen“.</summary>
+    public const string ZielEntwurf = "entwurf";
+
+    private const string ZielInnenVor = "innen:";
+
+    /// <summary>Ziel: ein Innenraum oder ein Raum des Spiels in 3D.</summary>
+    public static string ZielInnen(string ort) => ZielInnenVor + ort;
+
+    /// <summary>Ort aus einem Ziel (<see cref="ZielInnen"/>) oder null.</summary>
+    public static string? InnenAus(string? ziel) => ziel is not null && ziel.StartsWith(ZielInnenVor, StringComparison.Ordinal) ? ziel[ZielInnenVor.Length..] : null;
 
     /// <summary>S 0.84.0 (Weisung P12-1008, Android): Schalter <c>--austausch &lt;ordner&gt;</c>. Auf Android laeuft das Godot-Werkzeug als
     /// Activity im Prozess ":ansicht" derselben APK (kein Prozess, auf dessen Ende das Werkzeug warten kann); es schreibt beim

@@ -60,16 +60,63 @@ public partial class Ansicht
         }
     }
 
+    /// <summary>
+    /// Das Fenster schliessen. Jede Aenderung ist schon gespeichert (<see cref="Projekt.Ungespeichert"/> nur, wenn das scheiterte,
+    /// z. B. Platte voll); dann fragt es wie „Werkzeug beenden“, statt die Aenderung still zu verlieren.
+    /// </summary>
+    private void FensterBeenden(string grund)
+    {
+        if (_projekt is { Ungespeichert: true } p)
+        {
+            var frage = new ConfirmationDialog { Title = Texte.BeendenTitel, DialogText = Texte.BeendenFrage, OkButtonText = Texte.SpeichernUndBeenden, CancelButtonText = Texte.Abbrechen };
+            frage.AddButton(Texte.OhneSpeichernBeenden, true, "ohne");
+            frage.CustomAction += _ => Ende(grund);
+            frage.Confirmed += () =>
+            {
+                try
+                {
+                    p.Speichern(vonHand: true);
+                    Ende(grund);
+                }
+                catch (Exception f) when (f is IOException or UnauthorizedAccessException)
+                {
+                    _ordner.Fehler("Speichern beim Beenden: " + f.Message);
+                    Melden(Texte.BeendenSpeichernFehler + f.Message);
+                }
+            };
+            Zeigen(frage);
+            return;
+        }
+        Ende(grund);
+    }
+
+    private void Ende(string grund)
+    {
+        AustauschEnde(grund);
+        GetTree().Quit();
+    }
+
     public override void _Notification(int what)
     {
         if (what == NotificationWMGoBackRequest)
         {
-            AustauschEnde("zurueck");
-            GetTree().Quit();
+            // S 0.84.0: „Zurück“ am Tablet verlaesst erst den Innenraum oder den Editor, dann das Fenster
+            if (InnenOffen)
+            {
+                InnenSchliessen();
+            }
+            else if (EntwurfOffen)
+            {
+                EntwurfZurueckFragen();
+            }
+            else
+            {
+                FensterBeenden("zurueck");
+            }
         }
         else if (what == NotificationWMCloseRequest)
         {
-            AustauschEnde("fenster");
+            FensterBeenden("fenster");
         }
     }
 }

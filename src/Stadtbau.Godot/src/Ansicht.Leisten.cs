@@ -28,14 +28,14 @@ public partial class Ansicht
     private Func<string, Blueprint, Button> _blueprintKnopf = null!;
     private Projekt? _modelleVon;
     private ProgressBar _grenzBalken = null!;
-    private bool _grenzenNachNeustart = AlleArgs().Contains("--grenzen-messen");
+    private bool _grenzenNachBau;
 
-    /// <summary>Nach dem Neustart fuer „Grenzen messen“: einmal messen, sobald die Stadt steht.</summary>
-    private void GrenzenNachNeustart()
+    /// <summary>„Grenzen messen“ mit gewechselter Jahreszeit: messen, sobald die neue Stadt gezeichnet ist.</summary>
+    private void GrenzenNachBau()
     {
-        if (_grenzenNachNeustart && _szene is not null && _k is not null)
+        if (_grenzenNachBau && _szene is not null && _k is not null && _neubau is null && !_neubauNoetig && _bildUhr is null)
         {
-            _grenzenNachNeustart = false;
+            _grenzenNachBau = false;
             _ = GrenzenMessenAsync();
         }
     }
@@ -47,8 +47,8 @@ public partial class Ansicht
     /// <summary>
     /// „Grenzen messen“ wie im bisherigen Werkzeug: Nacht, Kamera ganz weit weg ueber der Mitte mit der Neigung des Spiels, zwei
     /// Bilder, dann Dreiecke und Zeichenaufrufe der 3D-Szene (ohne Bedienelemente, wie GP-10/11 im Spiel). Danach wie vorher.
-    /// Gemessen wird wie bisher in Winter und Weihnachten: Jahreszeit und Fest wechseln im Godot-Werkzeug nur mit Neustart, darum
-    /// startet der Knopf bei anderer Wahl mit Winter und Weihnachten neu und misst gleich nach dem Laden (die Wahl bleibt danach).
+    /// Gemessen wird wie bisher in Winter und Weihnachten: bei anderer Wahl baut der Knopf erst die Stadt mit Winter und Weihnachten
+    /// neu und misst, sobald sie steht (die Wahl bleibt danach).
     /// </summary>
     internal async Task GrenzenMessenAsync()
     {
@@ -61,7 +61,8 @@ public partial class Ansicht
         {
             _jahrWahl.Select(GodotAnsicht.Jahreszeiten.Select(j => j.Wert).ToList().IndexOf(soll.Jahreszeit));
             _festWahl.Select(GodotAnsicht.Feste.Select(f => f.Wert).ToList().IndexOf(soll.Fest));
-            NeuStarten(_projekt?.Datei, _projekt is null ? _fassung : null, "--grenzen-messen");
+            _grenzenNachBau = true;
+            VorschauNeu();
             return;
         }
         var (ax, az, ab, an, minute) = (k.ZielX, k.ZielZ, k.Abstand, k.Neigung, _minute);

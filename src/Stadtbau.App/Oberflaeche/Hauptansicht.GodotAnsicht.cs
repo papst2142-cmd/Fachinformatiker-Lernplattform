@@ -45,8 +45,9 @@ public partial class Hauptansicht
         AnsichtTextSetzen();
     }
 
-    /// <summary>Godot-Werkzeug mit dem offenen Projekt starten und warten; danach das Projekt neu laden.</summary>
-    internal async Task GodotAnsichtAsync()
+    /// <summary>Godot-Werkzeug mit dem offenen Projekt starten und warten; danach das Projekt neu laden. <paramref name="ziel"/>:
+    /// <see cref="GodotAnsicht.ZielSchalter"/>.</summary>
+    internal async Task GodotAnsichtAsync(string? ziel = null)
     {
         if (_projekt is null || _godotLaeuft || GodotAnsicht.Starter is not { } starter)
         {
@@ -61,7 +62,7 @@ public partial class Hauptansicht
                 _projekt.Speichern(vonHand: false);
             }
             Melden(Texte.AnsichtGodotLaeuft);
-            var rueck = await starter(GodotAnsicht.Argumente(_ordner, _projekt.NurLesen ? null : datei, _einstellung, TopLevel.GetTopLevel(this)?.RenderScaling ?? 1.0));
+            var rueck = await starter(GodotAnsicht.Argumente(_ordner, _projekt.NurLesen ? null : datei, _einstellung, TopLevel.GetTopLevel(this)?.RenderScaling ?? 1.0, ziel));
             if (rueck != 0)
             {
                 _ordner.Fehler("Godot-Ansicht endete mit " + rueck);

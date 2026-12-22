@@ -36,10 +36,14 @@ public partial class Ansicht : StadtBild
     {
         // wie das Godot-Spiel (Haupt._Ready, Welle A 1.58.0): neue Schranke am Bahnuebergang, die Rechnung der Stadt ist dieselbe
         Bahnuebergang.NeuImProzess();
+        // S 0.84.0: Fenster zu und Zurueck-Taste laufen ueber FensterBeenden (Rueckfrage, wenn das Speichern scheiterte)
+        GetTree().AutoAcceptQuit = false;
+        GetTree().QuitOnGoBack = false;
         // Weisung P12-978 (Nico): das Werkzeug zeichnet ohne Dunst
         _ohneDunst = true;
         _ordner = Wert("--daten") is { } w ? new Werkzeugordner(w) : Werkzeugordner.Standard();
         _vorrat = new Spieldatenvorrat(Quelle.Lesen);
+        (_fest, _jahreszeit) = (GodotAnsicht.FestAus(Wert("--fest")), GodotAnsicht.JahreszeitAus(Wert("--jahreszeit")));
         UmgebungUndKameraBauen();
         _g.Laden(AlleArgs());
         _minute = NachtGewaehlt() ? Nacht : Tag;
@@ -54,6 +58,11 @@ public partial class Ansicht : StadtBild
         else if (Wert("--fassung") is { } n)
         {
             FassungOeffnen(long.Parse(n, CultureInfo.InvariantCulture));
+        }
+        else if (_ziel == GodotAnsicht.ZielEntwurf)
+        {
+            // „Gebäude entwerfen“ ohne offenes Projekt: ueber der geltenden Stadt 1
+            FassungOeffnen(GodotAnsicht.Fassungen(Quelle.Lesen)[^1]);
         }
         else
         {
@@ -71,10 +80,14 @@ public partial class Ansicht : StadtBild
     }
 
     /// <summary>Fest der Stadt nach <c>--fest</c> (Vorschau des bisherigen Werkzeugs, Weisung P12-964 G1); ohne: kein Fest.</summary>
-    private static string? Fest() => GodotAnsicht.FestAus(Wert("--fest"));
+    private string? Fest() => _fest;
+
+    private string? _fest;
+
+    private Jahreszeit _jahreszeit = Lernplattform.Core.Spiel.Jahreszeit.Sommer;
 
     /// <summary>Jahreszeit nach <c>--jahreszeit</c> (Vorschau des bisherigen Werkzeugs, Weisung P12-964 G1); ohne: Sommer.</summary>
-    private static Jahreszeit Jahreszeit() => GodotAnsicht.JahreszeitAus(Wert("--jahreszeit"));
+    private Jahreszeit Jahreszeit() => _jahreszeit;
 
     /// <summary>Uhr nach <c>--uhr tag|nacht</c>; ohne: Tag (die Bilderprobe setzt die Uhr je Zeile).</summary>
     private static bool NachtGewaehlt() => Wert("--uhr") switch
@@ -89,6 +102,7 @@ public partial class Ansicht : StadtBild
         try
         {
             _projekt = GodotAnsicht.Oeffnen(datei, _vorrat, _ordner);
+            _fassung = null;
             _speichern.Disabled = _projekt.NurLesen;
             BauenMitProjekt(_projekt);
             AuswahlZeigen(datei, null);
@@ -123,21 +137,43 @@ public partial class Ansicht : StadtBild
         // Weisung P12-964 G1: die erzeugten Shader tragen fest Winter (wie das Godot-Spiel); hier die gewaehlte Jahreszeit (JZ =
         // Reihenfolge der Jahreszeiten: 0 Fruehling, 1 Sommer, 2 Herbst, 3 Winter)
         _shaderJahreszeit = (int)jahreszeit;
+        var vorrat = _teilbau;
         _rechnen = Task.Run(() =>
         {
             StadtSzene? szene = null;
             Stadtdaten d;
-            lock (_teilbau)
+            lock (vorrat)
             {
-                _teilbau.Pruefen = true;
+                vorrat.Pruefen = true;
                 d = StadtRechnen.Rechnen(Quelle.Lesen, GD.Print, true, true, fest, jahreszeit, fassung, s => szene = s, alleOrte: true, grafikDazu: GrafikDazu(fassung),
-                    teilbau: BauprobeOhneTeilbau ? null : _teilbau);
+                    teilbau: BauprobeOhneTeilbau ? null : vorrat);
             }
             return (d, szene ?? throw new InvalidOperationException("keine Szene"));
         });
     }
 
     private string _titel = "";
+
+    private string? _ziel = Wert(GodotAnsicht.ZielSchalter);
+
+    /// <summary>S 0.84.0: einmal, sobald die Stadt steht, an die Stelle aus <c>--ziel</c> gehen (<see cref="GodotAnsicht.ZielSchalter"/>).</summary>
+    private void ZielOeffnen()
+    {
+        if (_ziel is not { } ziel || _d is null || _k is null || _neubau is not null)
+        {
+            return;
+        }
+        _ziel = null;
+        if (ziel == GodotAnsicht.ZielEntwurf)
+        {
+            EntwerfenFragen();
+        }
+        else if (GodotAnsicht.InnenAus(ziel) is { } ort)
+        {
+            InnenOeffnen(ort);
+        }
+        GD.Print("STADTBAU_GODOT ziel " + ziel + " offen=" + (InnenOffen || EntwurfOffen));
+    }
 
     /// <summary>Prueft je Bild, ob die Stadt fertig ist, und baut sie dann auf (einmal je Stadt).</summary>
     private bool NochAmRechnen()
@@ -171,6 +207,11 @@ public partial class Ansicht : StadtBild
         Melden(_titel + (_projekt is null ? " (nur ansehen)" : ""));
         InnenVorwaermen();
         BilderprobeStarten();
+        if (_neubauNoetig)
+        {
+            // Jahreszeit oder Fest gewechselt, waehrend die Stadt noch rechnete
+            NeubauAnstossen();
+        }
         return _d is null;
     }
 
@@ -185,12 +226,14 @@ public partial class Ansicht : StadtBild
         NeubauPruefen();
         EntwurfPruefen();
         InnenPruefen();
-        GrenzenNachNeustart();
+        GrenzenNachBau();
+        ZielOeffnen();
         _zeichen.QueueRedraw();
-        delta = InnenprobeTakt(EntwurfprobeTakt(BauprobeTakt(BilderprobeTakt(delta))));
+        delta = InnenprobeTakt(EntwurfprobeTakt(BauprobeTakt(BilderprobeTakt(WechselprobeTakt(delta)))));
         BauprobeSchritt();
         EntwurfprobeSchritt();
         InnenprobeSchritt();
+        WechselprobeSchritt();
         _zeit += delta;
         BilderprobeSchritt();
         KameraSetzen();

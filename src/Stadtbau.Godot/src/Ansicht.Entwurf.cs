@@ -494,7 +494,7 @@ public partial class Ansicht : IEntwurfBild
         _oeffnen.Disabled = an;
         _liste.Disabled = an;
         _speichern.Disabled = an || _projekt is null || _projekt.NurLesen;
-        _entwerfenKnopf.Disabled = an;
+        _entwerfenKnopf.Disabled = _jahrWahl.Disabled = _festWahl.Disabled = an;
     }
 
     private void EntwurfEbenenZeigen()

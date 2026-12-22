@@ -17,9 +17,16 @@ namespace Stadtbau.GodotWerkzeug;
 /// Raum nicht neu (Bild 1 zeigt den alten Stand, rot). Die Bilder zeigen nur die Bildflaeche (ohne Leisten).
 /// Mit <c>--innenprobe-zweimal</c> danach zurueck zur Stadt und derselbe Raum noch einmal ganz neu (Zeile „zweites Oeffnen“).
 /// Mit <c>--innenprobe-leisten</c> danach ein Bild mit Leisten und Auswahl fuer Chat (<c>i3_leisten.png</c>).
+/// S 0.84.0: <c>--innenprobe-spielraeume</c> oeffnet statt dessen jeden Raum des Spiels einmal (Bilder <c>s00_….png</c>); Fehler =
+/// ein Raum baut nicht, zeigt keine Waende oder laesst sich hier bearbeiten.
 /// </summary>
 public partial class Ansicht
 {
+    private static bool InnenprobeSpielraeume => AlleArgs().Contains("--innenprobe-spielraeume");
+
+    private List<SpielRaeume.Raum>? _ipRaeume;
+    private int _ipRaum;
+
     private static string? InnenprobeOrdner => Wert("--innenprobe");
 
     private static bool InnenprobeFrisch => AlleArgs().Contains("--innenprobe-frisch");
@@ -53,6 +60,11 @@ public partial class Ansicht
             Directory.CreateDirectory(ordner);
             _ip = 0;
             _ipWarte = 0;
+        }
+        if (InnenprobeSpielraeume)
+        {
+            SpielraeumeSchritt(ordner, p);
+            return;
         }
         var leisten = _ip >= 4;
         _oberflaeche.Visible = leisten;
@@ -125,6 +137,58 @@ public partial class Ansicht
                 GetTree().Quit(0);
                 return;
         }
+    }
+
+    /// <summary>Je Raum des Spiels: oeffnen, warten bis er steht, Bild mit Leisten, zurueck zur Stadt.</summary>
+    private void SpielraeumeSchritt(string ordner, Projekt p)
+    {
+        _ipRaeume ??= p.SpielRaeumeListe();
+        if (_ip == 0)
+        {
+            if (_k is null || _neubau is not null || !IpGewartet(_ipRaum == 0 ? 120 : 5))
+            {
+                return;
+            }
+            if (_ipRaum >= _ipRaeume.Count)
+            {
+                GD.Print($"INNENPROBE OK {_ipRaeume.Count} Raeume des Spiels");
+                GetTree().Quit(_ipRaeume.Count > 0 ? 0 : 1);
+                return;
+            }
+            InnenOeffnen(_ipRaeume[_ipRaum].Schluessel);
+            if (!InnenOffen)
+            {
+                InnenFehler("Raum des Spiels nicht offen: " + _ipRaeume[_ipRaum].Schluessel);
+                return;
+            }
+            IpWeiter();
+            return;
+        }
+        if (!InnenRuhig)
+        {
+            if (++_ipWarte > 6000)
+            {
+                InnenFehler("Raum des Spiels nicht gebaut: " + _innenOrt + " " + _innenStatus.Text);
+            }
+            return;
+        }
+        if (++_ipSchritte < 30)
+        {
+            return;
+        }
+        var raum = _ipRaeume[_ipRaum];
+        if (_innenWaende.Count == 0 || _innenLinks.Visible || _innenRechts.Visible || !_innenKamera.Visible || _innenBedienung.Text != Texte.SpielRaum3DTipp)
+        {
+            InnenFehler($"Raum des Spiels {raum.Schluessel}: Waende {_innenWaende.Count}, Katalog {_innenLinks.Visible}, Auswahl {_innenRechts.Visible}");
+            return;
+        }
+        Speichern(ordner, string.Create(CultureInfo.InvariantCulture, $"s{_ipRaum:00}_{string.Join("_", raum.Schluessel.Split(':', '@', '/'))}.png"));
+        GD.Print(string.Create(CultureInfo.InvariantCulture, $"INNENPROBE Raum {raum.Schluessel} ({raum.Gruppe}: {raum.Name}) {InnenMs:0} ms, Waende {_innenWaende.Count}"));
+        InnenSchliessen();
+        _ipRaum++;
+        _ipSchritte = 0;
+        _ip = 0;
+        _ipWarte = 0;
     }
 
     /// <summary>Erstes Stueck des Katalogs per Klick auf die erste freie Stelle am Boden (Raster 12 Bildpunkte) setzen.</summary>
