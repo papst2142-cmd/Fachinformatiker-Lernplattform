@@ -588,7 +588,8 @@ public class SpielSchlangeTests
             Assert.True(belegt > 0, datei);
             Assert.Equal(belegt, text.Split("Spielschlange.AlleLeeren();   // Weisung P7-17: Spielschritte zuerst fertig schreiben\n        if (Vorgaenge.Belegt)").Length - 1);
         }
-        foreach (var datei in new[] { "Views/OptionenSeite.cs", "Programm/AbgleichDienst.cs", "Spiel/SpielSeite.cs", "App.axaml.cs" })
+        // A 1.67.0: die alte Spielseite ist weg (das Godot-Spiel schreibt seine Schritte selbst)
+        foreach (var datei in new[] { "Views/OptionenSeite.cs", "Programm/AbgleichDienst.cs", "App.axaml.cs" })
         {
             Assert.Contains("Spielschlange.AlleLeeren();", Text(datei));
         }

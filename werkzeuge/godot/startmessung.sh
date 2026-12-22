@@ -81,7 +81,8 @@ PY
   rm -f "$rc"; [ -f "$rc.vorher" ] && mv "$rc.vorher" "$rc"
   rm -f "$p/override.cfg"
 }
-mali durchsicht_mali
+# A 1.67.0 (Weisung GU-45a): dazu die Durchsicht aus festen Abstaenden (nur Angabe, Zeilen DURCHSICHTABSTAND)
+mali durchsicht_mali --durchsicht-abstand
 mali durchsicht_mali_gegenprobe --ohne-nachwaermen-vorpass
 mali durchsicht_wege_gegenprobe --ohne-nachwaermen-wege
 leer gegenprobe
@@ -114,6 +115,7 @@ echo "== Pruefzeilen im Hintergrund (GU-23, nur Gehen-Grenzen)"; grep -aE "PRUEF
 grep -E "^BILDREIHE|^FEHLER|^STARTMESSUNG" "$aus/pruefzeilen.txt" 2>/dev/null || echo "kein Bericht"
 echo "== Durchsicht wie am Lenovo (GU-28)"; grep -ahE "DURCHSICHT Vorpass|DURCHSICHTPROBE" "$aus/durchsicht_mali.log" | head -4
 grep -E "^MESSPUNKT Durchsicht|^FEHLER|^STARTMESSUNG" "$aus/durchsicht_mali.txt" 2>/dev/null || echo "kein Bericht"
+echo "== Durchsicht aus festen Abstaenden (GU-45a, nur Angabe)"; grep -ah "^DURCHSICHTABSTAND" "$aus/durchsicht_mali.log" | cut -c1-400 || true
 echo "== Durchsicht Gegenprobe ohne Nachwaermen der Tiefen-Fassungen (muss rot sein)"
 grep -E "^MESSPUNKT Durchsicht erstes|^FEHLER|^STARTMESSUNG" "$aus/durchsicht_mali_gegenprobe.txt" 2>/dev/null || echo "kein Bericht"
 echo "== Durchsicht-Wege Gegenprobe ohne Nachwaermen der Wege (muss rot sein)"
@@ -127,9 +129,14 @@ for f in startmessung startmessung2 startmessung3 pruefzeilen durchsicht_mali; d
 grep -aq "^DURCHSICHT Vorpass an" "$aus/durchsicht_mali.log" 2>/dev/null || { echo "FEHLER: Runde durchsicht_mali ohne Vorpass der Durchsicht (Weg wie Lenovo nicht nachgestellt)"; ok=0; }
 grep -aq "^DURCHSICHT Vorpass an" "$aus/durchsicht_mali_gegenprobe.log" 2>/dev/null || { echo "FEHLER: Runde durchsicht_mali_gegenprobe ohne Vorpass der Durchsicht (Weg wie Lenovo nicht nachgestellt)"; ok=0; }
 grep -q "Grenze: Durchsicht erstes Bild" "$aus/durchsicht_mali_gegenprobe.txt" 2>/dev/null || { echo "FEHLER: Gegenprobe durchsicht_mali_gegenprobe ohne 'Grenze: Durchsicht erstes Bild'"; ok=0; }
-# A 1.66.1 (GU-29 Punkt 1): vier Wege am Lenovo-Weg je mit Zahlen im Bericht, Gegenprobe rot, Zeitbuch-Zeilen im Bericht (Punkt 2)
-for w in 1 2 3 4; do
-  grep -qE "^  Weg $w \(.*\): [0-9]+ Bilder" "$aus/durchsicht_mali/austausch/godot/godot_bilder.log" 2>/dev/null || { echo "FEHLER: Bericht durchsicht_mali ohne Zahlen fuer Weg $w"; ok=0; }
+# A 1.66.1 (GU-29 Punkt 1): vier Wege am Lenovo-Weg je mit Zahlen im Bericht, Gegenprobe rot, Zeitbuch-Zeilen im Bericht (Punkt 2);
+# A 1.67.0 (GU-45f): dazu Weg 5 Guckloch. Seit GU-45h zaehlt der Bericht je Weg Abschnitte, Beginn (erste 2 s), Dauer und Ende;
+# die Probe misst je Weg nur rund 1,6 s, ihre Bilder stehen darum unter "Beginn". Verlangt: mindestens 1 Abschnitt und mindestens
+# 1 Bild (Dauer oder Beginn) je Weg (vorher genuegte "0 Bilder")
+for w in 1 2 3 4 5; do
+  b=$(awk -v w="$w" '$0 ~ "^  Weg "w" \\(" {an=1; print; next} /^  (Weg |ohne )/ {an=0} an' "$aus/durchsicht_mali/austausch/godot/godot_bilder.log" 2>/dev/null)
+  { grep -qE "^  Weg $w \(.*\): [1-9][0-9]* Abschnitte" <<<"$b" && grep -qE "(Dauer|Beginn \(Einbruch\):) [1-9][0-9]* Bilder" <<<"$b"; } \
+    || { echo "FEHLER: Bericht durchsicht_mali ohne Zahlen fuer Weg $w"; ok=0; }
 done
 grep -aq "^DURCHSICHT Vorpass an" "$aus/durchsicht_wege_gegenprobe.log" 2>/dev/null || { echo "FEHLER: Runde durchsicht_wege_gegenprobe ohne Vorpass der Durchsicht"; ok=0; }
 grep -q "Grenze: Durchsicht Wegwechsel Weg 3" "$aus/durchsicht_wege_gegenprobe.txt" 2>/dev/null || { echo "FEHLER: Gegenprobe durchsicht_wege_gegenprobe ohne 'Grenze: Durchsicht Wegwechsel Weg 3'"; ok=0; }

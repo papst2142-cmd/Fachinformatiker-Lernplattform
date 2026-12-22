@@ -417,6 +417,7 @@ public partial class Haupt : StadtBild
                 }
                 using (Zeitbuch.Abschnitt("Logik/Kacheln/Anwenden"))
                 {
+                    GruenNachAbstand();
                     KachelnAnwenden(false);
                 }
             }
@@ -485,10 +486,11 @@ public partial class Haupt : StadtBild
             _laufend.Bild(abstand, gpu, cpu, dreiecke, aufrufe, aufrufeGesamt, schattenAufrufe);
         }
         BildLogSchritt(jetzt, abstand, Stopwatch.GetElapsedTime(_logikAb).TotalMilliseconds, cpu, gpu);
-        DurchWegTakt(abstand); // A 1.66.1 (Weisung GU-29 Punkt 1): Mess-Fassung der Durchsicht
+        DurchWegTakt(abstand, gpu, cpu); // A 1.66.1 (Weisung GU-29 Punkt 1): Mess-Fassung der Durchsicht
         FotoSchritt();
         GrafikwegSchritt(jetzt, abstand, gpu, cpu, dreiecke, aufrufe);
         AnpassungTakt(jetzt, abstand, gpu); // Umstieg Godot GU-02 L5
+        BelastungTakt(jetzt, abstand, cpu, gpu); // A 1.67.0 GU-45b Punkt 4
         if (_messlauf)
         {
             MesslaufSchritt(jetzt);

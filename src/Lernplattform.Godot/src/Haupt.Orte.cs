@@ -136,6 +136,7 @@ public partial class Haupt
     private protected override void VorDemTausch()
     {
         _netzeJeHaus = null;
+        _durchKasten.Clear();   // A 1.67.0 (GU-45a): Kaesten gehoeren zu den alten Netzen
         _durchJetzt.Clear();
         _durchGesetzt.Clear();
         _durchVorher.Clear();

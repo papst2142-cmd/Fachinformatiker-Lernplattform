@@ -154,6 +154,10 @@ public partial class Haupt
         {
             SmDurchsichtTakt(jetzt);   // A 1.66.1 (GU-28 Punkt 3, Haupt.DurchsichtProbe.cs)
         }
+        if (_smJetzt is { } da && da.Name.StartsWith("Durchsicht Abstand", StringComparison.Ordinal))
+        {
+            SmDurchsichtAbstandTakt(jetzt);   // A 1.67.0 (GU-45a, Haupt.DurchsichtAbstand.cs)
+        }
         if (_smJetzt is { } s)
         {
             if (!_smAngekommen)
@@ -226,6 +230,14 @@ public partial class Haupt
         {
             _smSchritte.Enqueue(("Tafel schliessen", () => _spielTafel!.AllesSchliessen(), () => SmTafelGezeichnet() && !_spielTafel!.Offen));
             _smSchritte.Enqueue(("Durchsicht", SmDurchsichtStarten, SmDurchsichtFertig));
+            // A 1.67.0 (Weisung GU-45a): mit --durchsicht-abstand dieselbe Durchsicht aus festen Abstaenden, fern bis ganz nah
+            // (Haupt.DurchsichtAbstand.cs, nur Messung)
+            for (var nr = 0; Arg("--durchsicht-abstand") && nr < DaAbstaende.Length; nr++)
+            {
+                var n = nr;
+                _smSchritte.Enqueue((string.Create(CultureInfo.InvariantCulture, $"Durchsicht Abstand {DaAbstaende[n]:0.0} m"),
+                    () => SmDurchsichtAbstandStarten(n), SmDurchsichtAbstandFertig));
+            }
             return;
         }
         // nach dem neuen Kern ist _spielTafel eine neue Tafel: die Seiten nehmen immer die aktuelle

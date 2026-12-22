@@ -724,8 +724,9 @@ def werkzeug_listen_getrennt(texte=None, still=False):
     # Weisung L-63 (M5): Windows Lernteil | Spiel als zwei Jobs, darum 19 (vorher 18); Intel-Metal (L-64) steht weiter darin;
     # Weisung GU-04: dazu die Jobs godot_spiel (prueft godot_im_tor einzeln)
     ohne_godot = [j for j in lp if not j.startswith(urteil_github.GODOT_PRAEFIX)]
-    if len(ohne_godot) != 19:
-        funde.append("release.yml verlangt %d statt 19 Jobs (ohne godot_spiel)" % len(ohne_godot))
+    # Weisung GU-45g (A 1.67.0, altes Spiel geloescht): Job tests (windows-latest, Spiel) gestrichen, darum 18
+    if len(ohne_godot) != 18:
+        funde.append("release.yml verlangt %d statt 18 Jobs (ohne godot_spiel)" % len(ohne_godot))
     w = liste(pfade["werkzeug"]) or []
     if voll_w is not None and w != sorted(lp + voll_w):
         funde.append("stadtbau_release.yml soll ist nicht Lernplattform + Werkzeug-Jobs (fehlen %s, zu viel %s)"
@@ -1036,8 +1037,9 @@ def ohne_mac_stufe(ci=".github/workflows/ci.yml", release=".github/workflows/rel
     erwartet = urteil_github.erwartete_jobs("ohne-mac", soll_liste, release)
     # Weisung P12-369 (Nico 1a): ubuntu in zwei Jobs, darum 12 (vorher 11); Weisung P12-835 A: 11 Lernplattform + 5 Werkzeug
     # Weisung L-63 (M5): Windows Lernteil | Spiel als zwei Jobs, darum 12 + 5 = 17
-    if len(erwartet) != 17:
-        funde.append("Stufe ohne-mac hat %d statt 17 Jobs: %s" % (len(erwartet), erwartet))
+    # Weisung GU-45g: Job tests (windows-latest, Spiel) gestrichen, 11 + 5 = 16
+    if len(erwartet) != 16:
+        funde.append("Stufe ohne-mac hat %d statt 16 Jobs: %s" % (len(erwartet), erwartet))
     for name, block in job_bloecke(text):
         # Weisung GU-04: der Aufruf von godot_spiel.yml hat keine eigenen Schritte und laeuft nur in voll (prueft godot_im_tor)
         if name not in (urteil_github.HILFSJOB, GODOT_AUFRUF) and "ohne_mac.py pruefen" not in block:

@@ -49,10 +49,11 @@ public static class StadtRechnen
     public static Stadtdaten Rechnen(Func<string, byte[]?> lesen, Action<string>? protokoll = null, bool schere = true, bool stellen = true,
         string? fest = Festzeit.Weihnachten, Jahreszeit jahreszeit = Jahreszeit.Winter, StadtFassung? fassung = null, Action<StadtSzene>? szeneFertig = null,
         bool alleOrte = false, Spielstand? stand = null, Action<Action>? pruefenSpaeter = null, bool teilbauPruefen = false,
-        Func<GrafikBibliothek, GrafikBibliothek>? grafikDazu = null, Teilbau? teilbau = null)
+        Func<GrafikBibliothek, GrafikBibliothek>? grafikDazu = null, Teilbau? teilbau = null, Action<Stadt>? stadtFertig = null)
     {
         var uhr = System.Diagnostics.Stopwatch.StartNew();
-        var (d, arbeit) = Vorbereiten(lesen, protokoll, schere, stellen, fest, jahreszeit, fassung, szeneFertig, alleOrte, stand, grafikDazu, teilbau);
+        var (d, arbeit) = Vorbereiten(lesen, protokoll, schere, stellen, fest, jahreszeit, fassung, szeneFertig, alleOrte, stand, grafikDazu, teilbau,
+            stadtFertig);
         // GU-15 Schritt 3: ohne Nachladen (Werkzeug, Tests, Proben) alle Stadtteile sofort, parallel, eingesetzt in ihrer Reihenfolge
         var vorTeile = uhr.ElapsedMilliseconds;
         var teile = new Nachladen.Teil[arbeit.Anzahl];
@@ -85,7 +86,8 @@ public static class StadtRechnen
     /// </summary>
     public static (Stadtdaten D, Nachladen Arbeit) Vorbereiten(Func<string, byte[]?> lesen, Action<string>? protokoll = null, bool schere = true, bool stellen = true,
         string? fest = Festzeit.Weihnachten, Jahreszeit jahreszeit = Jahreszeit.Winter, StadtFassung? fassung = null, Action<StadtSzene>? szeneFertig = null,
-        bool alleOrte = false, Spielstand? stand = null, Func<GrafikBibliothek, GrafikBibliothek>? grafikDazu = null, Teilbau? teilbau = null)
+        bool alleOrte = false, Spielstand? stand = null, Func<GrafikBibliothek, GrafikBibliothek>? grafikDazu = null, Teilbau? teilbau = null,
+        Action<Stadt>? stadtFertig = null)
     {
         var uhr = System.Diagnostics.Stopwatch.StartNew();
         byte[] Muss(string pfad) => lesen(pfad) ?? throw new FileNotFoundException(pfad);
@@ -105,6 +107,8 @@ public static class StadtRechnen
             : teilbau.Geschaefte ??= Py.Lesen(Muss("inhalte_csharp/spiel/geschaefte.json")) as PyObjekt);
         var inhalt = SpielRaumErsatz.Inhalt(GrundrisseBreit.Einsetzen(mitMoebeln, GrundrisseBreit.Inhalt, breit), geltend);
         var stadt = geltend.StadtFuer(inhalt);
+        // A 1.67.0 (Weisung GU-45b Punkt 1 = a): eine Paket-Stadt wird hier zur Paket-Stadt von Stadt 1 (AlsPaket, wie im Spielkern)
+        stadtFertig?.Invoke(stadt);
         var feste = teilbau is null ? Py.Lesen(Muss("inhalte_csharp/spiel/festzeiten.json")) as PyObjekt
             : teilbau.Feste ??= Py.Lesen(Muss("inhalte_csharp/spiel/festzeiten.json")) as PyObjekt;
         var grafik = teilbau?.Basis ?? GrafikBibliothek.Laden(Muss("inhalte_csharp/grafik/modelle.bin"),

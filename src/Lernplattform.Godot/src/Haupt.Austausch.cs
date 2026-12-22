@@ -460,6 +460,8 @@ public partial class Haupt
                 LernWeg = _lernWeg,
                 UmbauGesehen = _umbau.Gesehen,
                 Knoepfe = _anordnenErgebnis,
+                Belastung = Lernplattform.Core.Spiel.Probe.Belastung.Letzte,
+                FahrplanKnopf = _fahrplanKnopf,
             };
             Austausch.Schreiben(Path.Combine(ordner, Austausch.RueckgabeDatei), r.Json());
             Austausch.Schreiben(Path.Combine(ordner, Austausch.EndeDatei), DateTimeOffset.UtcNow.ToUnixTimeMilliseconds().ToString(CultureInfo.InvariantCulture));

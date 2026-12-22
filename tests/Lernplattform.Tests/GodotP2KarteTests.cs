@@ -93,7 +93,7 @@ public sealed partial class GodotP2KarteTests
     [Fact]
     public void Farben_WieDasBisherigeBild()
     {
-        var text = File.ReadAllText(Path.Combine(Pfade.Wurzel, "src", "Lernplattform.App", "Spiel", "StadtKarteBild.cs"));
+        var text = AltesSpiel.Lesen("StadtKarteBild.cs");
         var treffer = Pinsel().Matches(text);
         Assert.True(treffer.Count >= 16);
         foreach (Match t in treffer)

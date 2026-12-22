@@ -258,7 +258,7 @@ def erwartete_jobs(stufe, soll_liste, release=".github/workflows/release.yml",
     if stufe == "werkzeug":
         return soll_liste(werkzeug_release, "soll_werkzeug") or []
     # Weisung P12-369 (Nico 1a): ubuntu auch in der Stufe schnell in zwei Jobs; Weisung P12-835 A: dazu der Werkzeug-Job ubuntu
-    return ["sollwerte (Pruefsummen)", "tests (ubuntu-latest, Einzeltests)", "tests (ubuntu-latest, Lernteil und Spiel)",
+    return ["sollwerte (Pruefsummen)", "tests (ubuntu-latest, Einzeltests)", "tests (ubuntu-latest, Lernteil)",
             "werkzeug (ubuntu-latest, Tests und Start-Test)"]
 
 

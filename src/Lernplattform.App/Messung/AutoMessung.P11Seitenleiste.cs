@@ -36,6 +36,16 @@ public static partial class AutoMessung
         Messwerte.Notiere("Seitenleiste " + Zustand.Sicht + ": " + string.Join(" | ", ist.Select(z => z.Art + ":" + z.Titel)));
         foreach (var zeile in soll.Concat(Pruefungsteile.SeitenleisteUnten).Where(z => z.Id is not null))
         {
+            // A 1.67.0 (Liste GU-46 A1-A3): „Spiel“ hat keine Seite mehr, der Knopf startet den Godot-Teil (Fenster des Spiels bzw.
+            // ohne Godot im Paket der Hinweis); der Start-Test klickt ihn deshalb nicht, prueft aber, dass er an den Godot-Teil geht
+            if (zeile.Id == Seiten.Spiel)
+            {
+                if (!MainView.GodotStatt(zeile.Id))
+                {
+                    Fehler("Seitenleiste: " + zeile.Titel + " geht nicht an den Godot-Teil");
+                }
+                continue;
+            }
             await Klick(zeile.Id!);
             // A 1.17.0: „Prüfung“ zeigt die zuletzt gewaehlte Haelfte (hier AP1 oder AP2), alles andere seine Seite
             // A 1.19.0 (Weisung P12-440, Nico 4a): ein Bereich oeffnet AP2 › Üben bei diesem Bereich, markiert bleibt der Bereich

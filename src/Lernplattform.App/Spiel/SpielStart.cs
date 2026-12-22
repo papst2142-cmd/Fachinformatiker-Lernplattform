@@ -7,9 +7,9 @@ namespace Lernplattform.Spiel;
 
 /// <summary>
 /// Phase 7, W4: Spielinhalte aus dem Programm selbst laden (inhalte/spiel wie Python 0.63.2 und
-/// inhalte_csharp/spiel, PC und Handy gleich) und die Stadt mit einem Spielstand im Arbeitsspeicher
-/// starten. W6: <see cref="Laden"/> liefert die Sitzung mit dem Spielstand aus lernplattform.db;
-/// <see cref="Neu"/> bleibt die Probe im Arbeitsspeicher (Hintergrund ohne Spielfigur, Start-Test).
+/// inhalte_csharp/spiel, PC und Handy gleich). Seit A 1.67.0 (Weisung GU-45, altes Spiel geloescht) nur noch, was Optionen,
+/// Paket-Verwaltung und das Werkzeug bis S 0.84.0 brauchen (Spielstaende fuer Loeschen/Zuruecksetzen, Entfernen-Sperre der
+/// Paket-Staedte, Fassung von Stadt 1, Grafik); gespielt wird nur im Godot-Spiel. <see cref="Neu"/> bleibt die Probe im Arbeitsspeicher.
 /// </summary>
 public static class SpielStart
 {
@@ -32,65 +32,6 @@ public static class SpielStart
 
     private static byte[] Muss(string pfad) => Lesen(pfad) ?? throw new FileNotFoundException(pfad);
 
-    public static SpielSitzung Laden()
-    {
-        // Welle Ruckeln 2 (A 1.48.0, Weisung P12-582 Punkt 10): Teilzeiten fuer den Bericht (Mac 1666 ms, A9+ 1315 ms, PC 246 ms)
-        var uhr = System.Diagnostics.Stopwatch.StartNew();
-        double Ms() => uhr.Elapsed.TotalMilliseconds;
-        double grafikMs = 0;
-        // Patch A 1.42.0 (Weisung P12-557 Punkt 2): die Grafik (modelle.bin, Katalog) haengt nicht vom Inhalt ab und laedt auf einem
-        // zweiten Kern neben dem Inhalt (vorher nacheinander, lokal 120 bis 130 ms laenger); gleiche Daten, gleiche Fehlerbehandlung
-        var grafikAufgabe = Task.Run(() =>
-        {
-            var g = System.Diagnostics.Stopwatch.StartNew();
-            var grafik = GrafikLaden();
-            grafikMs = g.Elapsed.TotalMilliseconds;
-            return grafik;
-        });
-        var (inhalt, lernen) = InhaltLaden();
-        var inhaltMs = Ms();
-        // Phase 13 Welle 1 (Weisung P12-16): Stadt und Innenraeume aus der geltenden Stadt-Fassung (aktiv.json);
-        // die Karte (orte) hat schon InhaltLaden aus derselben Fassung genommen
-        var fassung = Fassung();
-        var stadt = fassung.StadtFuer(inhalt);
-        var innenraeume = fassung.Innenraeume;
-        var stadtMs = Ms();
-        var suche = Programm.Zustand.Suchtext.GetAwaiter().GetResult();
-        var sucheMs = Ms();
-        // Geraet im Spielprotokoll wie fg.Game(app.db, device="PC"/"Handy") (fisi_game_gui 2863, spiel.py 1801)
-        var geraet = Pc ? "PC" : "Handy";
-        var geschaefte = Py.Lesen(Muss("inhalte_csharp/spiel/geschaefte.json")) as PyObjekt;
-        var feste = Py.Lesen(Muss("inhalte_csharp/spiel/festzeiten.json")) as PyObjekt;
-        var grafik = grafikAufgabe.GetAwaiter().GetResult();
-        var grafikWarten = Ms();
-        var sitzung = new SpielSitzung(stadt, grafik, innenraeume, lernen, suche, Programm.Zustand.Schreiber, geraet, geschaefte, feste);
-        var sitzungMs = Ms();
-        // Welle A 0.88.0: Staedte aus Paketen (Datenordner) und der Fahrplan am Bahnhof; Spielstand und Stadt passen sich an
-        sitzung.PaketStaedte = () => Programm.PaketDienst.Verwaltung.Staedte();
-        sitzung.Fahrplan = () => SpielZug.Fahrplan(sitzung);
-        // Welle A 1.31.0 (Entwurf 485 Bild 4): fehlt das Paket der Fachrichtung, der Hinweis ueber der Uebersicht
-        sitzung.PaketFehlt = fr => Programm.Zustand.Aktuell.Fehlt(fr);
-        sitzung.Abgleichen();
-        var ende = Ms();
-        LadenTeile = string.Create(System.Globalization.CultureInfo.InvariantCulture,
-            $"Spielstand laden in Teilen (ms): Inhalt {inhaltMs:0}, Stadt-Fassung {stadtMs - inhaltMs:0}, Suchtext {sucheMs - stadtMs:0}, Grafik {grafikMs:0} (daneben, Warten {grafikWarten - sucheMs:0}), Sitzung {sitzungMs - grafikWarten:0}, Abgleich {ende - sitzungMs:0}, zusammen {ende:0}");
-        Aktiv = sitzung;
-        return sitzung;
-    }
-
-    /// <summary>
-    /// Welle Ruckeln 2 (Weisung P12-582 Punkt 10): Teilzeiten des letzten <see cref="Laden"/> (Kopf von spiel_bilder.log, Start-Test),
-    /// leer vor dem ersten Laden. Nur Zeiten, keine Inhalte.
-    /// </summary>
-    public static string LadenTeile { get; private set; } = "";
-
-    /// <summary>
-    /// Phase 11 W1 (Sammelliste 180): die zuletzt geladene Sitzung der Spielseite (null, solange das Spiel nicht
-    /// betreten wurde). Optionen > Loeschen setzt ueber ihre Verwaltung zurueck, damit die Spielseite danach
-    /// denselben Stand zeigt (Python nutzt dasselbe Game-Objekt der Spielansicht).
-    /// </summary>
-    public static SpielSitzung? Aktiv { get; private set; }
-
     /// <summary>Welle A 1.31.0: die gewaehlte Fachrichtung (ihre Spielstaende zeigen Optionen &gt; Spiel und Loeschen).</summary>
     private static string Fr() => Core.Pruefung.Ausbildung.Aktuell(Programm.Zustand.Schreiber);
 
@@ -100,12 +41,6 @@ public static class SpielStart
     /// </summary>
     public static Spielverwaltung? LoeschVerwaltung()
     {
-        if (Aktiv is { } sitzung)
-        {
-            // Welle A 1.31.0: nie den Spielstand einer anderen Fachrichtung loeschen oder zuruecksetzen (Plan P12-318 Risiko 4)
-            sitzung.FachrichtungFolgen();
-            return sitzung.Verwaltung;
-        }
         try
         {
             Spielschlange.AlleLeeren();
@@ -216,14 +151,10 @@ public static class SpielStart
 
     /// <summary>
     /// Welle A 0.88.0 (Plan P12-175 Abschnitt 5, Nico 5a): Entfernen eines Pakets gesperrt, solange die Figur des aktiven Spielstands
-    /// in seiner Stadt ist (Text mit dem Namen), sonst null. Ohne geladene Sitzung liest es den Spielstand aus der Datenbank.
+    /// in seiner Stadt ist (Text mit dem Namen), sonst null. Liest den Spielstand aus der Datenbank (seit A 1.67.0 immer; das Godot-Spiel ist dann zu).
     /// </summary>
     public static string? EntfernenSperre(string kennung)
     {
-        if (Aktiv is { } sitzung)
-        {
-            return sitzung.EntfernenGrund(kennung);
-        }
         try
         {
             Spielschlange.AlleLeeren();

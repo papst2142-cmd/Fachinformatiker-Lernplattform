@@ -19,12 +19,11 @@ namespace Lernplattform.Messung;
 /// <item>Gegenprobe: mit zu grossen Verdeckern findet derselbe Vergleich Unterschiede (sonst waere er blind).</item>
 /// <item>V4 Rechenzeit je Bild (Median, 95 %, hoechstens), Grenze 0,5 ms im Median.</item>
 /// </list>
+/// Seit A 1.67.0 (Liste GU-46 A1-A9, altes Spiel geloescht) nutzt nur noch das Werkzeug diese Pruefung (bis S 0.84.0); der Teil
+/// des alten Spiels (Verdeckung je Stufe an der Spielseite) ist mit der Spielseite weg.
 /// </summary>
 public static partial class AutoMessung
 {
-    /// <summary>So viele Blicke je Art (normal, Ich) werden je Stufe gezeichnet und verglichen.</summary>
-    private const int VerdeckungBlicke = 8;
-
     /// <summary>In Mittel so viele Blicke je Art (die Stufe, die fast alle Geraete nutzen).</summary>
     public const int VerdeckungBlickeMittel = 40;
 
@@ -32,35 +31,6 @@ public static partial class AutoMessung
     public const double VerdeckungMsHoechstens = 0.5;
 
     private sealed record VerdeckungBlick(bool Ich, float X, float Z, float Neigung, float Drehung, long Gespart);
-
-    /// <summary>Spiel: Verdeckung in der Stufe <paramref name="stufe"/> mit einem frischen Spiel in Stadt 1.</summary>
-    private static async Task<int> VerdeckungAsync(SpielSeite seite, Grafikstufe stufe)
-    {
-        var name = "Spiel: Verdeckung " + GrafikTexte.Name(stufe);
-        if (seite.Spiel is not { } vorher || !seite.Flaeche.GlBereit || seite.Flaeche.AktuelleKamera is null)
-        {
-            Messwerte.Notiere(name + ": nicht gemessen (ohne 3D)");
-            return 0;
-        }
-        var mittel = stufe == Grafikstufe.Mittel;
-        try
-        {
-            var spiel = Frisch(seite);
-            await seite.Flaeche.NaechstesBildAsync();
-            var fehler = await VerdeckungPruefenAsync(seite.Flaeche, spiel, Grafikstufen.Werte(stufe), name, ich: true, nacht: mittel,
-                gegenprobe: mittel, zeiten: mittel, je: mittel ? VerdeckungBlickeMittel : VerdeckungBlicke);
-            foreach (var f in fehler)
-            {
-                Messwerte.Notiere("  FEHLER: " + f);
-            }
-            return fehler.Count;
-        }
-        finally
-        {
-            seite.SpielSetzen(vorher);
-            await seite.Flaeche.NaechstesBildAsync();
-        }
-    }
 
     /// <summary>
     /// Gemeinsame Pruefung fuer Spiel und Werkzeug an der Flaeche <paramref name="fl"/> mit dem Spiel <paramref name="spiel"/> (die

@@ -160,6 +160,8 @@ public partial class Haupt
                 }
             }
         }
+        // A 1.67.0 (Weisung GU-45f, Lauf 1705): das Guckloch hat kein eigenes Programm (Radius im Programm ohne Vorpass-Zeile,
+        // DurchRaster.LochAus); nichts zusaetzlich vorzuwaermen
         // A 1.66.1 (GU-28 Punkt 1a): Geraete mit Vorpass der Durchsicht (Mali, Adreno, PowerVR, Apple; DurchRaster.VorpassNoetig) zeichnen in
         // Bildern mit Durchsicht zuerst die Tiefe aller undurchsichtigen Flaechen, mit einer eigenen Fassung jedes Programms (Godot
         // PASS_MODE_DEPTH, andere Festwerte). Ohne Durchsicht macht Godot dort nie einen Vorpass: diese Fassungen gab es bis zum ersten

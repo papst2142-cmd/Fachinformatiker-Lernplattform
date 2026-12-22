@@ -14,7 +14,8 @@ namespace Lernplattform.Spiel.Godot;
 /// </summary>
 public static class GodotStart
 {
-    /// <summary>Merker in einstellungen.json: "godot" = Spiel in der neuen Darstellung (Test); fehlt = "bisher" (Vorgabe).</summary>
+    /// <summary>Alter Merker in einstellungen.json der Wahl „Godot (Test)“; seit A 1.67.0 (Liste GU-46 A2) nicht mehr gelesen
+    /// (das Spiel gibt es nur in Godot), aus den Daten wird nichts geloescht.</summary>
     public const string Schluessel = "spiel_godot";
 
     /// <summary>Startet den Godot-Teil mit dem Austausch-Ordner und wartet, bis er endet. null = auf diesem System nicht
@@ -24,23 +25,6 @@ public static class GodotStart
 
     public static bool Verfuegbar => Starter is not null;
 
-    public static bool Gewaehlt(JsonObject werte) => werte[Schluessel] is JsonValue v && v.TryGetValue<string>(out var s) && s == "godot";
-
-    /// <summary>Abzweig am Spiel-Knopf: true = der Godot-Teil startet statt der bisherigen Spielseite (gewaehlt und vorhanden).</summary>
-    public static bool StattSpielseite(JsonObject werte) => Verfuegbar && Gewaehlt(werte);
-
-    public static void Waehlen(JsonObject werte, bool godot)
-    {
-        if (godot)
-        {
-            werte[Schluessel] = "godot";
-        }
-        else
-        {
-            werte.Remove(Schluessel);
-        }
-    }
-
     /// <summary>Stufe der App fuer den Godot-Teil ("eigene" und ohne Merker: mittel).</summary>
     public static string Stufe(JsonObject werte) => Grafikstufen.Lesen(werte) switch
     {
@@ -49,8 +33,15 @@ public static class GodotStart
         _ => "mittel",
     };
 
+    /// <summary>
+    /// Uebergabe an den Godot-Teil. A 1.67.0 (Weisung GU-45b Punkt 3 = a, Nico: die Wahl wirkt): bei der Stufe „Eigene“ gehen die
+    /// Einzelwerte mit (<see cref="Uebergabe.Werte"/>); feste Stufen geben nur ihren Namen (das Godot-Spiel zeichnet sie wie bisher).
+    /// </summary>
     public static Uebergabe UebergabeFuer(JsonObject werte, bool handy, string appVersion) =>
-        new(Stufe(werte), Festzeit.Datum().ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture), handy ? "Handy" : "PC", appVersion);
+        new(Stufe(werte), Festzeit.Datum().ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture), handy ? "Handy" : "PC", appVersion)
+        {
+            Werte = Grafikstufen.Lesen(werte) == Grafikstufe.Eigene ? Grafikstufen.EigeneLesen(werte) : null,
+        };
 
     /// <summary>Zeile "Zurzeit: …" der Optionen aus grafikweg.json (nur lesen; schreiben tut nur Godot).</summary>
     public static string Zurzeit(string datenordner) =>
@@ -65,7 +56,15 @@ public static class GodotStart
     /// App-Version, Grund) und startet ihn genau einmal neu; der Starter gibt dann die OpenGL-Argumente mit (nur wo
     /// <see cref="StartwegMoeglich"/>). Steht der Startweg schon, gibt es keinen zweiten Neustart (nie eine Schleife).
     /// </summary>
-    public static async Task<Rueckgabe?> Runde(string datenordner, Uebergabe uebergabe)
+    public static async Task<Rueckgabe?> Runde(string datenordner, Uebergabe uebergabe) => (await RundeMitStart(datenordner, uebergabe).ConfigureAwait(false)).Rueckgabe;
+
+    /// <summary>
+    /// Wie <see cref="Runde"/>, dazu ob der Godot-Teil ueberhaupt anlief. A 1.67.0 (Weisung GU-45b Punkt 2 = a): <c>Gestartet</c> =
+    /// false heisst, er schrieb nach dem letzten Start nichts in den Austausch-Ordner und kam nicht ans Ende (auch nicht nach dem
+    /// Neustart mit OpenGL): er kam nicht bis zum ersten Bild, auf diesem Geraet fehlt die 3D-Grafik. Dann zeigt die App den
+    /// Hinweis <see cref="Core.Texte.SpielProbeTexte.Braucht3D"/>; ein Absturz spaeter im Spiel zaehlt nicht dazu.
+    /// </summary>
+    public static async Task<(Rueckgabe? Rueckgabe, bool Gestartet)> RundeMitStart(string datenordner, Uebergabe uebergabe)
     {
         var starter = Starter ?? throw new InvalidOperationException("Godot-Teil auf diesem System nicht verfuegbar");
         var ordner = Austausch.Ordner(datenordner);
@@ -79,6 +78,7 @@ public static class GodotStart
         await starter(ordner).ConfigureAwait(false);
         if (!File.Exists(Path.Combine(ordner, Austausch.EndeDatei)) && File.Exists(Path.Combine(ordner, Austausch.WaechterDatei)))
         {
+            vorher = Schnappschuss(ordner);
             await starter(ordner).ConfigureAwait(false);
         }
         else if (StartwegNoetig(ordner, vorher, uebergabe.AppVersion) is { } weg)
@@ -86,8 +86,12 @@ public static class GodotStart
             Austausch.Schreiben(Path.Combine(ordner, Austausch.StartwegDatei), new Startweg(GrafikwegStand.OpenGl, uebergabe.AppVersion, Startweg.GrundFuer(weg)).Json());
             await starter(ordner).ConfigureAwait(false);
         }
-        return Rueckgabe.Lesen(Austausch.Lesen(Path.Combine(ordner, Austausch.RueckgabeDatei)));
+        var gestartet = File.Exists(Path.Combine(ordner, Austausch.EndeDatei)) || !Gleich(vorher, Schnappschuss(ordner));
+        return (Rueckgabe.Lesen(Austausch.Lesen(Path.Combine(ordner, Austausch.RueckgabeDatei))), gestartet);
     }
+
+    private static bool Gleich(Dictionary<string, (DateTime, long)> a, Dictionary<string, (DateTime, long)> b) =>
+        a.Count == b.Count && b.All(e => a.TryGetValue(e.Key, out var v) && v == e.Value);
 
     /// <summary>GU-39 Frage 2a: nur wo der Starter die Argumente aus startweg.txt mitgibt (Desktop: Windows, Linux, Mac).</summary>
     public static bool StartwegMoeglich { get; set; }
@@ -123,8 +127,7 @@ public static class GodotStart
         {
             return null;
         }
-        var nachher = Schnappschuss(ordner);
-        if (nachher.Count != vorher.Count || nachher.Any(e => !vorher.TryGetValue(e.Key, out var v) || v != e.Value))
+        if (!Gleich(vorher, Schnappschuss(ordner)))
         {
             return null;
         }
@@ -169,13 +172,13 @@ public static class GodotStart
     /// lernplattform.db. Vorher schreibt die App alle offenen Spielschritte (<see cref="Spielschlange.AlleLeeren"/>) und haelt
     /// waehrend der ganzen Runde die Vorgangssperre (<see cref="Core.Daten.Vorgaenge"/>): Abgleich, Uebernahme, Sicherung und
     /// Loeschen warten, bis der Godot-Teil endet. Danach liest die App den Spielstand neu (<c>MainView.Godot.cs</c>).</remarks>
-    public static Task<Rueckgabe?> RundeImHintergrund(string datenordner, Uebergabe uebergabe) =>
+    public static Task<(Rueckgabe? Rueckgabe, bool Gestartet)> RundeImHintergrund(string datenordner, Uebergabe uebergabe) =>
         Task.Run(async () =>
         {
             Spielschlange.AlleLeeren();
             using (Core.Daten.Vorgaenge.Sperren())
             {
-                return await Runde(datenordner, uebergabe).ConfigureAwait(false);
+                return await RundeMitStart(datenordner, uebergabe).ConfigureAwait(false);
             }
         });
 
@@ -198,9 +201,8 @@ public static class GodotStart
 
     /// <summary>GP-50 Fund 4: Abschnitt "Godot-Teil" im Problembericht: Wahl, Grafikweg und letzte Runde, Starts mit Zeiten
     /// je Abschnitt, Bildzeiten des Godot-Teils (Format wie spiel_bilder.log).</summary>
-    public static IReadOnlyList<string> BerichtZeilen(string datenordner, bool gewaehlt) =>
-        [$"Wahl in den Optionen: {(gewaehlt ? GodotOptionen.NameGodot : GodotOptionen.NameGewohnt)}",
-            .. GodotBerichtTeil.Zeilen(Austausch.Ordner(datenordner), BerichtZeile(datenordner)), .. ProzessEndenZeilen()];
+    public static IReadOnlyList<string> BerichtZeilen(string datenordner) =>
+        [.. GodotBerichtTeil.Zeilen(Austausch.Ordner(datenordner), BerichtZeile(datenordner)), .. ProzessEndenZeilen(datenordner)];
 
     /// <summary>
     /// A 1.66.3 (Weisung GU-41 Punkt 1, Lenovo 21.12.2026: der erste Spielstart nach dem Update endete ohne Meldung und ohne
@@ -211,22 +213,138 @@ public static class GodotStart
     /// </summary>
     public static Func<IReadOnlyList<string>>? ProzessEnden { get; set; }
 
-    private static IReadOnlyList<string> ProzessEndenZeilen()
+    private static IReadOnlyList<string> ProzessEndenZeilen(string datenordner)
     {
-        if (ProzessEnden is not { } lesen)
+        if (ProzessEnden is null)
         {
             return [];
         }
         try
         {
-            var z = lesen();
-            return z.Count == 0 ? ["Prozess-Enden (System): keine aufgezeichnet"] : ["Prozess-Enden (System, neueste zuerst):", .. z.Select(e => "  " + e)];
+            var z = ProzessEndenMerken(datenordner);
+            return z.Count == 0 ? ["Prozess-Enden (System und gemerkt): keine aufgezeichnet"]
+                : ["Prozess-Enden (System und gemerkt, neueste zuerst):", .. z.Select(e => "  " + e)];
         }
         catch (Exception e)
         {
             // jeder Lesefehler: der Bericht geht trotzdem
-            return ["Prozess-Enden (System): nicht lesbar (" + e.GetType().Name + ")"];
+            return ["Prozess-Enden (System und gemerkt): nicht lesbar (" + e.GetType().Name + ")"];
         }
+    }
+
+    /// <summary>A 1.67.0 (Weisung GU-45 Teil 4): Datei im Austausch-Ordner, in der sich die App jedes Prozess-Ende merkt.</summary>
+    public const string ProzessEndenDatei = "prozess_enden.txt";
+
+    /// <summary>
+    /// A 1.67.0 (GU-45 Teil 4): so viele Enden behaelt die Datei hoechstens (die neuesten). Ein Start mit Godot-Runde erzeugt bis
+    /// zu drei Enden (Hauptprozess, ":spiel", ":phoenix"); 48 reichen fuer gut 15 Starts, also mehrere Tage normales Spielen.
+    /// </summary>
+    public const int ProzessEndenHoechstens = 48;
+
+    /// <summary>
+    /// A 1.67.0 (GU-45 Teil 4): Abstuerze, Speichermangel und Haenger (Grund 3 bis 6) bleiben zusaetzlich erhalten, bis es
+    /// 16 davon gibt, auch wenn sie aelter als die 48 neuesten Enden sind. Mit Spur je hoechstens 24 Zeilen zu 200 Zeichen
+    /// bleibt die Datei unter etwa 100 KB (begrenzte Groesse); gelesen wird sie nur beim Start und beim Bericht.
+    /// </summary>
+    public const int AbstuerzeHoechstens = 16;
+
+    private static readonly object ProzessEndenSperre = new();
+
+    /// <summary>
+    /// A 1.67.0 (Weisung GU-45 Teil 4, Nicos "B"): Android hebt nur wenige Prozess-Enden auf; nach vielen Neustarts verdraengen
+    /// neue Enden einen Absturz (Lenovo 21.12.2026: das Ende um 09:22 fehlte am Nachmittag im Bericht). Darum liest die App die
+    /// Enden des Systems (<see cref="ProzessEnden"/>) beim Start und beim Bericht und merkt sie dauerhaft in
+    /// <see cref="ProzessEndenDatei"/>: gleiche Enden (gleiche Kopfzeile) nur einmal, mit Spur, wenn eine Fassung sie hat.
+    /// Gibt alle gemerkten Enden zurueck, neueste zuerst (Kopfzeile, danach ihre Zeilen "    Spur: …"). Ohne Quelle: leer.
+    /// </summary>
+    public static IReadOnlyList<string> ProzessEndenMerken(string datenordner)
+    {
+        if (ProzessEnden is not { } lesen)
+        {
+            return [];
+        }
+        var system = lesen();
+        lock (ProzessEndenSperre)
+        {
+            var pfad = Path.Combine(Austausch.Ordner(datenordner), ProzessEndenDatei);
+            var altText = Austausch.Lesen(pfad);
+            var alt = altText is null ? [] : altText.Split('\n', StringSplitOptions.RemoveEmptyEntries).Select(z => z.TrimEnd('\r')).ToList();
+            var zeilen = ProzessEndenVereinen(alt, system);
+            var neuText = string.Join("\n", zeilen) + (zeilen.Count > 0 ? "\n" : "");
+            if (neuText != (altText ?? ""))
+            {
+                Austausch.Schreiben(pfad, neuText);
+            }
+            return zeilen;
+        }
+    }
+
+    /// <summary>
+    /// A 1.67.0 (GU-45 Teil 4): gemerkte und neu gelesene Enden vereinen (je Ende Kopfzeile plus Spur-Zeilen). Gleiche Kopfzeile
+    /// = dasselbe Ende (Zeit auf die Sekunde, Prozess, Grund, Status, Speicher); behalten wird die Fassung mit mehr Spur. Sortiert
+    /// nach Zeit, neueste zuerst; gekuerzt auf <see cref="ProzessEndenHoechstens"/> plus aeltere Abstuerze bis
+    /// <see cref="AbstuerzeHoechstens"/>.
+    /// </summary>
+    public static List<string> ProzessEndenVereinen(IReadOnlyList<string> gemerkt, IReadOnlyList<string> system)
+    {
+        var enden = new Dictionary<string, List<string>>(StringComparer.Ordinal);
+        var reihe = new List<string>();
+        void Aufnehmen(IReadOnlyList<string> zeilen)
+        {
+            var stuecke = new List<List<string>>();
+            foreach (var z in zeilen)
+            {
+                if (z.Length == 0)
+                {
+                    continue;
+                }
+                if (char.IsWhiteSpace(z[0]))
+                {
+                    // Spur-Zeile gehoert zum Ende davor (ohne Kopfzeile davor: verworfen)
+                    if (stuecke.Count > 0)
+                    {
+                        stuecke[^1].Add(z);
+                    }
+                    continue;
+                }
+                stuecke.Add([z]);
+            }
+            foreach (var ende in stuecke)
+            {
+                if (!enden.TryGetValue(ende[0], out var schon))
+                {
+                    enden[ende[0]] = ende;
+                    reihe.Add(ende[0]);
+                }
+                else if (ende.Count > schon.Count)
+                {
+                    enden[ende[0]] = ende;
+                }
+            }
+        }
+        Aufnehmen(gemerkt);
+        Aufnehmen(system);
+        var inv = System.Globalization.CultureInfo.InvariantCulture;
+        DateTime Zeit(string kopf) => kopf.Length >= 19 && DateTime.TryParseExact(kopf[..19], "dd.MM.yyyy HH:mm:ss", inv,
+            System.Globalization.DateTimeStyles.None, out var d) ? d : DateTime.MinValue;
+        static bool Absturz(string kopf) => kopf.Contains("(Grund 3,", StringComparison.Ordinal) || kopf.Contains("(Grund 4,", StringComparison.Ordinal)
+            || kopf.Contains("(Grund 5,", StringComparison.Ordinal) || kopf.Contains("(Grund 6,", StringComparison.Ordinal);
+        var sortiert = reihe.Select((k, i) => (k, i)).OrderByDescending(x => Zeit(x.k)).ThenBy(x => x.i).Select(x => x.k).ToList();
+        var behalten = sortiert.Take(ProzessEndenHoechstens).ToList();
+        var abstuerze = behalten.Count(Absturz);
+        foreach (var k in sortiert.Skip(ProzessEndenHoechstens))
+        {
+            if (abstuerze >= AbstuerzeHoechstens)
+            {
+                break;
+            }
+            if (Absturz(k))
+            {
+                behalten.Add(k);
+                abstuerze++;
+            }
+        }
+        return [.. behalten.SelectMany(k => enden[k])];
     }
 
     /// <summary>Gruende von Android (<c>ApplicationExitInfo.REASON_*</c>, Zahlen fest im System) in Worten.</summary>

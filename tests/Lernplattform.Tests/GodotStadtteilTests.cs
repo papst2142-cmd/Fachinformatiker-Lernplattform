@@ -33,7 +33,7 @@ public sealed class GodotStadtteilTests
         // je Bild aus dem Takt der Kopfzeile, unter Kopfzeile und Hinweis
         Assert.Contains("StadtteilSchildTakt(dt, spiel, KameraFreiBildpunkte.Oben);", Lies("Haupt.SpielHud.cs"), StringComparison.Ordinal);
         // dieselben Werte wie die App (Dauer, Texte, Karte mit Innenabstand 22/10, Ausblenden 350 ms)
-        var app = File.ReadAllText(Path.Combine(Pfade.Wurzel, "src", "Lernplattform.App", "Spiel", "SpielSeite.Stadtteil.cs"));
+        var app = AltesSpiel.Lesen("SpielSeite.Stadtteil.cs");
         Assert.Contains("schild.Padding = new Thickness(22, 10);", app, StringComparison.Ordinal);
         Assert.Contains("Duration = TimeSpan.FromMilliseconds(350)", app, StringComparison.Ordinal);
         Assert.Contains("private const double StadtteilAusblendenS = 0.35;", schild, StringComparison.Ordinal);

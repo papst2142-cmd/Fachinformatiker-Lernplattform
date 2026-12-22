@@ -151,6 +151,19 @@ public sealed class BewegtTakt
     /// (<paramref name="uebergabe"/>), sonst die Voreinstellung des Godot-Teils (<paramref name="godot"/> 0 Niedrig, 1 Mittel, 2 Hoch,
     /// 3 eigene = Mittel).
     /// </summary>
+    /// <summary>
+    /// A 1.67.0 (Weisung GU-45b Punkt 3 = a): die Einzelwerte der Uebergabe (Stufe „Eigene“ der App), sonst
+    /// <see cref="StufeWerte"/>.
+    /// </summary>
+    public static Grafikwerte Werte(Uebergabe? uebergabe, int godot) => uebergabe?.Werte ?? StufeWerte(uebergabe?.Stufe, godot);
+
+    /// <summary>
+    /// A 1.67.0 (GU-45b Punkt 3): Kleingruen bei diesem Kameraabstand. Mit Einzelwerten der App die Regel der Einstellung
+    /// (<see cref="Grafikwerte.Gruen"/>: bis „Kleingrün“-Entfernung, aus = nie), sonst wie bisher die Voreinstellung
+    /// (<paramref name="vorgabe"/>).
+    /// </summary>
+    public static bool Gruen(Uebergabe? uebergabe, float abstand, bool vorgabe) => uebergabe?.Werte is { } w ? w.Gruen(abstand) : vorgabe;
+
     public static Grafikwerte StufeWerte(string? uebergabe, int godot) => (uebergabe ?? (godot is >= 0 and < 3 ? Uebergabe.Stufen[godot] : null)) switch
     {
         "niedrig" => Grafikstufen.Niedrig,

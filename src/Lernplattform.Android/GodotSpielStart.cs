@@ -82,10 +82,25 @@ internal static class GodotSpielStart
         }
         Lernplattform.Spiel.Godot.GodotStart.Starter = ordner => Starten(app, ordner);
         Lernplattform.Spiel.Godot.GodotStart.ProzessEnden = () => ProzessEndenLesen(app);
+        // A 1.67.0 (Weisung GU-45 Teil 4): beim Start einmal die Enden des Systems lesen und dauerhaft merken, im Hintergrund mit
+        // niedrigem Vorrang (der Start wartet nicht darauf); jeder Fehler nur ins Fehlerprotokoll
+        _ = Task.Factory.StartNew(() =>
+        {
+            System.Threading.Thread.CurrentThread.Priority = System.Threading.ThreadPriority.BelowNormal;
+            try
+            {
+                Lernplattform.Spiel.Godot.GodotStart.ProzessEndenMerken(Core.Daten.Ablage.Datenordner());
+            }
+            catch (Exception e)
+            {
+                Core.Diagnose.Fehlerprotokoll.Schreiben(e);
+            }
+        }, CancellationToken.None, TaskCreationOptions.LongRunning, TaskScheduler.Default);
     }
 
     /// <summary>
-    /// A 1.66.3 (Weisung GU-41 Punkt 1): die letzten Enden der Prozesse dieser App (Hauptprozess, ":spiel", ":phoenix") aus
+    /// A 1.66.3 (Weisung GU-41 Punkt 1): die Enden der Prozesse dieser App (seit A 1.67.0 alle, die das System noch hat; die App
+    /// merkt sie dauerhaft, GodotStart.ProzessEndenMerken) (Hauptprozess, ":spiel", ":phoenix") aus
     /// <c>ActivityManager.GetHistoricalProcessExitReasons</c> (ab Android 11). Nur Grund, Zeit, Status und Speicher; keine
     /// Kennungen. Fuer den Problembericht (<c>GodotStart.ProzessEnden</c>).
     /// </summary>
@@ -96,7 +111,7 @@ internal static class GodotSpielStart
             return [];
         }
         var zeilen = new List<string>();
-        foreach (var e in am.GetHistoricalProcessExitReasons(app.PackageName, 0, 12) ?? [])
+        foreach (var e in am.GetHistoricalProcessExitReasons(app.PackageName, 0, 0) ?? [])
         {
             var zeit = DateTimeOffset.FromUnixTimeMilliseconds(e.Timestamp).LocalDateTime;
             zeilen.Add(Lernplattform.Spiel.Godot.GodotStart.ProzessEndeZeile(e.ProcessName ?? "", zeit, e.Reason, e.Status, e.Description, e.Pss, e.Rss));

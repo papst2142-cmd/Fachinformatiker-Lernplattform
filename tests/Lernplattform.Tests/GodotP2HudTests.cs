@@ -309,7 +309,7 @@ public sealed class GodotP2HudSymboleTests
     [InlineData("auge")]
     public void Symbol_GleicheLinienWieDieApp(string name)
     {
-        var app = File.ReadAllText(Path.Combine(Pfade.Wurzel, "src", "Lernplattform.App", "Spiel", "SpielSeite.Daumen.cs"));
+        var app = AltesSpiel.Lesen("SpielSeite.Daumen.cs");
         foreach (var (daten, dicke) in SpielHudSymbole.Roh(name))
         {
             if (daten.StartsWith('K'))
@@ -430,7 +430,7 @@ public sealed class GodotP2HudHaltungTests
     public void Zustandswahl_WieHandlungModusDerApp_VolleTafelNurBeimEinrichten()
     {
         // Weisung GP-70 Fund C12: die App zeigt mit 3D die Handlung (Auge, „F: …“, Hinweis oben) ausser beim Einrichten
-        var app = File.ReadAllText(Path.Combine(Pfade.Wurzel, "src", "Lernplattform.App", "Spiel", "SpielSeite.Handlung.cs"));
+        var app = AltesSpiel.Lesen("SpielSeite.Handlung.cs");
         Assert.Contains("public bool HandlungModus => !MenueAltFuerTests && Flaeche.GlBereit && !_ersatz.IsVisible && Spiel is { Einrichten: false };",
             app, StringComparison.Ordinal);
         var s = SpielHaltungBedienungTests.ZuHause(SpielHaltungBedienungTests.NeuesSpiel());
@@ -500,7 +500,7 @@ public sealed class GodotP2HudHaltungTests
     [InlineData("liegen", "Liegen")]
     public void Figur_GleicheWerteWieDieApp(string name, string symbol)
     {
-        var app = File.ReadAllText(Path.Combine(Pfade.Wurzel, "src", "Lernplattform.App", "Spiel", "SpielSeite.Daumen.cs"));
+        var app = AltesSpiel.Lesen("SpielSeite.Daumen.cs");
         var teile = string.Join(", ", SpielHudSymbole.Figuren[name].Select(t =>
             $"('{t.Art}', [{string.Join(", ", t.Werte.Select(w => w.ToString(CultureInfo.InvariantCulture)))}])"));
         static string Ohne(string t) => string.Concat(t.Where(c => !char.IsWhiteSpace(c)));

@@ -71,7 +71,16 @@ public partial class Haupt
         _spielTafel.Gezeichnet += () => _tafelNeuZeichnen = true;
         if (kern.Spiel is { } spiel)
         {
-            spiel.Aktion += _spielTafel.AktionAusfuehren;
+            // A 1.67.0 (GU-45b Punkt 1): Knoepfe des Fahrplans (Zug, Paket laden, suchen) zuerst, alles andere wie bisher die Tafel
+            var tafel = _spielTafel;
+            spiel.Aktion += a =>
+            {
+                if (!ZugAktion(a))
+                {
+                    tafel.AktionAusfuehren(a);
+                }
+            };
+            ZugreiseAnhaengen(spiel);
         }
         Dialog.Anzeige = DialogZeigen;
         M.Kurzhinweis.Gezeigt -= KurzhinweisZeigen;
@@ -110,6 +119,7 @@ public partial class Haupt
     /// <summary>Je Bild (Haken): neu oeffnen nach Figur/Platz, Tafel neu zeichnen, wenn sich das Modell geaendert hat.</summary>
     partial void SpielBildTakt(double dt)
     {
+        ZugreiseTakt();
         if (_kernNeuOeffnen)
         {
             _kernNeuOeffnen = false;

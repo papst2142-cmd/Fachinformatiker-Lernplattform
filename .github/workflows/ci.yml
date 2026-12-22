@@ -2,7 +2,7 @@
 # Nur Leserechte; kein Release, kein Tag, keine Zugangsdaten.
 #
 # Zwei Stufen (Weisung P4-12, Nico 22.10.2026):
-# - schnell: sollwerte und tests (ubuntu-latest, Einzeltests | Lernteil und Spiel) mit Start-Test und Python-Pruefungen
+# - schnell: sollwerte und tests (ubuntu-latest, Einzeltests | Lernteil) mit Start-Test und Python-Pruefungen
 #   (Weisung P12-369, Nico 1a: ubuntu in zwei Jobs wie Windows). Laeuft bei jedem Push auf einen Pull Request und auf main.
 # - voll: dazu tests (windows-latest x4, macos-15 x2, macos-15-intel x3), pakete x4 und android (16 Jobs;
 #   bis A 0.38.0 10 Teile, Welle CI schneller Weisung P11-38: lange Jobs in parallele Teile).
@@ -43,6 +43,9 @@
 #   tests (macos-15-intel, Metal) nur im vollen Lauf vor einem Release (Eingabe vor_release). Jobzahlen: voll 23 (Lernplattform
 #   18 + Werkzeug 5), voll vor Release 24 (Lernplattform 19 = Liste soll in release.yml), ohne-mac 17 (12 + 5), werkzeug 6,
 #   schnell 4. Merge-Tor (tor_gleich.py): voller Lauf 18/18 oder 19/19; Release (lauf_waehlen.py): nur 19/19.
+# Stand Weisung GU-45g (A 1.67.0, altes Spiel geloescht, Spiel nur noch in Godot = godot_spiel.yml): Job tests (windows-latest,
+#   Spiel) gestrichen, ubuntu "Lernteil und Spiel" heisst "Lernteil". Jobzahlen: voll 22 (Lernplattform 17 + Werkzeug 5), vor
+#   Release 23 (18), ohne-mac 16 (11 + 5), werkzeug 6, schnell 4. Merge-Tor 17/17 oder 18/18; Release nur 18/18.
 # Am Ende jedes Laufs sagt der Hinweis-Job "urteil (GitHub oder echt)" (immer gruen, zaehlt nicht mit), ob ein Rot nur
 #   von GitHub kommt; dann nur die roten Jobs neu starten (werkzeuge/starttest/urteil_github.py).
 # NuGet-Zwischenspeicher (actions/cache fuer ~/.nuget/packages) gemessen in Meldung P12-87: kein Gewinn (Laden so langsam
@@ -60,7 +63,7 @@ on:
   workflow_dispatch:
     inputs:
       stufe:
-        description: "Stufe: voll (23 Jobs, mit vor_release 24), ohne-mac (17 Jobs, Waechter ohne_mac.py), schnell oder werkzeug (nur Werkzeug, 6 Jobs)"
+        description: "Stufe: voll (22 Jobs, mit vor_release 23), ohne-mac (16 Jobs, Waechter ohne_mac.py), schnell oder werkzeug (nur Werkzeug, 6 Jobs)"
         type: choice
         options: [voll, ohne-mac, schnell, werkzeug]
         default: voll
@@ -101,7 +104,7 @@ jobs:
   # ein Mac-Test keinen Rechner, nimmt ein Neustart der roten Jobs nur noch die Mac-Pakete mit (nicht Windows und Linux).
   pakete:
     # Spike D: Pakete mit Velopack (Windows-Setup, Linux-AppImage, macOS) und
-    # Update-Probe A 1.66.3 -> A 1.66.4 -> B 0.1.0, Rueckschritt muss abgelehnt werden.
+    # Update-Probe A 1.67.0 -> A 1.67.1 -> B 0.1.0, Rueckschritt muss abgelehnt werden.
     name: pakete (${{ matrix.rid }})
     # Stufe voll und ohne-mac (Welle CI schneller 2) je win-x64 und linux-x64; die Mac-Pakete der Stufe voll im Job pakete-mac
     # Phase 11 FW10 (Weisung P11-18): Intel-Mac osx-x64 mit eigenem Velopack-Kanal
@@ -147,9 +150,9 @@ jobs:
           PYTHON: python
           # Sammelliste 258: Live-Probe fragt die GitHub-API angemeldet (sonst HTTP 403 rate limit)
           GITHUB_TOKEN: ${{ github.token }}
-          # Weisung L-67 M2: SHA-256 je Datei des Baus A 1.66.3, A 1.66.4 und B 0.1.0 (Messung, Vergleich nach dem Release-Bau)
+          # Weisung L-67 M2: SHA-256 je Datei des Baus A 1.67.0, A 1.67.1 und B 0.1.0 (Messung, Vergleich nach dem Release-Bau)
           PRUEFSUMMEN_ORDNER: ${{ github.workspace }}/pruefsummen
-          # Weisung L-67 M2 (bytegleich gemessen, Lauf 1620): der Bau A 1.66.3 bleibt fuer den Release-Bau liegen
+          # Weisung L-67 M2 (bytegleich gemessen, Lauf 1620): der Bau A 1.67.0 bleibt fuer den Release-Bau liegen
           PUB_BEHALTEN: ${{ github.workspace }}/pub-release
         run: bash werkzeuge/ci/wachhund.sh 30 bash werkzeuge/pakete/pakete_und_update.sh ${{ matrix.rid }} pakete
       # Welle Fehlerpruefung Teil 2 (Weisung P12-345, Sammelliste 424): bei einem Haenger die gesicherten Stapel von crossgen2
@@ -161,16 +164,16 @@ jobs:
           if-no-files-found: ignore
       - uses: actions/upload-artifact@v7
         with:
-          name: paket-${{ matrix.rid }}-A-1.66.3
-          path: pakete/feed-A-1.66.3/
+          name: paket-${{ matrix.rid }}-A-1.67.0
+          path: pakete/feed-A-1.67.0/
       - uses: actions/upload-artifact@v7
         with:
-          name: updateprobe-${{ matrix.rid }}-A-1.66.4
-          path: pakete/feed-A-1.66.4/
+          name: updateprobe-${{ matrix.rid }}-A-1.67.1
+          path: pakete/feed-A-1.67.1/
       - uses: actions/upload-artifact@v7
         if: runner.os == 'Linux'
         with:
-          name: appimage-linux-x64-A-1.66.3-tar
+          name: appimage-linux-x64-A-1.67.0-tar
           path: pakete/appimage/
       # Phase 6 W1 (VE1/VE4): Release-Dateien aus dem Stand im Repo, jede Datei in der Lizenzliste
       - name: Release-Dateien bauen (ohne Hochladen)
@@ -180,14 +183,14 @@ jobs:
           PRUEFSUMMEN_ORDNER: ${{ github.workspace }}/pruefsummen
           RELEASE_PUB_VON: ${{ github.workspace }}/pub-release
         run: bash werkzeuge/release/baue_release.sh ${{ matrix.rid }} release
-      # Weisung L-67 M2 (Nico 16.12.2026): sind Pakete-Bau (A 1.66.3) und Release-Bau auf diesem System bytegleich?
+      # Weisung L-67 M2 (Nico 16.12.2026): sind Pakete-Bau (A 1.67.0) und Release-Bau auf diesem System bytegleich?
       # Gegenprobe: der Bau B 0.1.0 muss sich unterscheiden. Reine Messung (Zeilen "MESSUNG M2" im Log), kein Tor. Seit dem Umbau
       # (Release nimmt den Pakete-Bau) zeigt sie, dass der Release-Bau genau die Dateien des Pakete-Baus enthaelt.
       - name: Messung Pakete-Bau gegen Release-Bau (L-67 M2)
         shell: bash
         run: |
           python -I werkzeuge/ci/pruefsummen.py selbsttest
-          python -I werkzeuge/ci/pruefsummen.py vergleich pruefsummen/pakete-A-1.66.3.txt pruefsummen/release.txt pruefsummen/pakete-B-0.1.0.txt
+          python -I werkzeuge/ci/pruefsummen.py vergleich pruefsummen/pakete-A-1.67.0.txt pruefsummen/release.txt pruefsummen/pakete-B-0.1.0.txt
       - uses: actions/upload-artifact@v7
         with:
           name: release-${{ matrix.rid }}
@@ -236,13 +239,13 @@ jobs:
     # Teile er prueft: einzel = Unit-Tests und Python-Pruefungen, lernen/spiel = Start-Test, metal = Messung macOS nur
     # Metal, layout100/layout150 = Layout Windows (bis Weisung P12-835 A: werkzeugtests = Unit-Tests des Werkzeugs, jetzt
     # im Job werkzeug). Seit Weisung P12-369 (Nico 1a)
-    # ist auch ubuntu-latest in zwei Jobs geteilt (Einzeltests | Lernteil und Spiel), in jeder Stufe. Hoechstens 5 Mac-Jobs laufen bei GitHub gleichzeitig: darum 2 Jobs fuer macos-15, 3 fuer den
+    # ist auch ubuntu-latest in zwei Jobs geteilt (Einzeltests | Lernteil, bis A 1.66.3 "Lernteil und Spiel"), in jeder Stufe. Hoechstens 5 Mac-Jobs laufen bei GitHub gleichzeitig: darum 2 Jobs fuer macos-15, 3 fuer den
     # Intel-Mac, dazu die 2 Mac-Pakete. Merge-Tor = alle 17 Jobs des vollen Laufs gruen (release.yml; seit Phase 13
     # Welle 2 mit pakete (stadtbau win-x64)).
     strategy:
       fail-fast: false
       matrix:
-        include: ${{ fromJSON(((github.event_name == 'workflow_dispatch' && inputs.stufe == 'voll') || (github.event_name == 'pull_request' && contains(github.event.pull_request.labels.*.name, 'voll'))) && '[{"os":"ubuntu-latest","teil":"Einzeltests","kurz":"einzel","einzel":true},{"os":"ubuntu-latest","teil":"Lernteil und Spiel","kurz":"lernen-spiel","lernen":true,"spiel":true},{"os":"windows-latest","teil":"Einzeltests","kurz":"einzel","einzel":true},{"os":"windows-latest","teil":"Lernteil","kurz":"lernen","lernen":true},{"os":"windows-latest","teil":"Spiel","kurz":"spiel","spiel":true},{"os":"windows-latest","teil":"Layout 100","kurz":"layout100","layout100":true},{"os":"windows-latest","teil":"Layout 150","kurz":"layout150","layout150":true},{"os":"macos-15","teil":"Einzeltests und Lernteil","kurz":"einzel-lernen","einzel":true,"lernen":true},{"os":"macos-15-intel","teil":"Einzeltests","kurz":"einzel","einzel":true},{"os":"macos-15-intel","teil":"Lernteil","kurz":"lernen","lernen":true}]' || (((github.event_name == 'workflow_dispatch' && inputs.stufe == 'ohne-mac') || (github.event_name == 'pull_request' && contains(github.event.pull_request.labels.*.name, 'ohne-mac') && !contains(github.event.pull_request.labels.*.name, 'voll'))) && '[{"os":"ubuntu-latest","teil":"Einzeltests","kurz":"einzel","einzel":true},{"os":"ubuntu-latest","teil":"Lernteil und Spiel","kurz":"lernen-spiel","lernen":true,"spiel":true},{"os":"windows-latest","teil":"Einzeltests","kurz":"einzel","einzel":true},{"os":"windows-latest","teil":"Lernteil","kurz":"lernen","lernen":true},{"os":"windows-latest","teil":"Spiel","kurz":"spiel","spiel":true},{"os":"windows-latest","teil":"Layout 100","kurz":"layout100","layout100":true},{"os":"windows-latest","teil":"Layout 150","kurz":"layout150","layout150":true}]' || '[{"os":"ubuntu-latest","teil":"Einzeltests","kurz":"einzel","einzel":true},{"os":"ubuntu-latest","teil":"Lernteil und Spiel","kurz":"lernen-spiel","lernen":true,"spiel":true}]')) }}
+        include: ${{ fromJSON(((github.event_name == 'workflow_dispatch' && inputs.stufe == 'voll') || (github.event_name == 'pull_request' && contains(github.event.pull_request.labels.*.name, 'voll'))) && '[{"os":"ubuntu-latest","teil":"Einzeltests","kurz":"einzel","einzel":true},{"os":"ubuntu-latest","teil":"Lernteil","kurz":"lernen","lernen":true},{"os":"windows-latest","teil":"Einzeltests","kurz":"einzel","einzel":true},{"os":"windows-latest","teil":"Lernteil","kurz":"lernen","lernen":true},{"os":"windows-latest","teil":"Layout 100","kurz":"layout100","layout100":true},{"os":"windows-latest","teil":"Layout 150","kurz":"layout150","layout150":true},{"os":"macos-15","teil":"Einzeltests und Lernteil","kurz":"einzel-lernen","einzel":true,"lernen":true},{"os":"macos-15-intel","teil":"Einzeltests","kurz":"einzel","einzel":true},{"os":"macos-15-intel","teil":"Lernteil","kurz":"lernen","lernen":true}]' || (((github.event_name == 'workflow_dispatch' && inputs.stufe == 'ohne-mac') || (github.event_name == 'pull_request' && contains(github.event.pull_request.labels.*.name, 'ohne-mac') && !contains(github.event.pull_request.labels.*.name, 'voll'))) && '[{"os":"ubuntu-latest","teil":"Einzeltests","kurz":"einzel","einzel":true},{"os":"ubuntu-latest","teil":"Lernteil","kurz":"lernen","lernen":true},{"os":"windows-latest","teil":"Einzeltests","kurz":"einzel","einzel":true},{"os":"windows-latest","teil":"Lernteil","kurz":"lernen","lernen":true},{"os":"windows-latest","teil":"Layout 100","kurz":"layout100","layout100":true},{"os":"windows-latest","teil":"Layout 150","kurz":"layout150","layout150":true}]' || '[{"os":"ubuntu-latest","teil":"Einzeltests","kurz":"einzel","einzel":true},{"os":"ubuntu-latest","teil":"Lernteil","kurz":"lernen","lernen":true}]')) }}
     runs-on: ${{ matrix.os }}
     # Phase 11 FW10: Name der Messdateien und des Artefakts messung-<OS>-<Teil>-<Versuch>. runner.os ist auf
     # beiden Macs "macOS"; der Intel-Mac heisst darum "macOS-intel" (sonst gleicher Artefaktname).
@@ -255,7 +258,7 @@ jobs:
       # Systeme: leer = unveraendert streng.
       LERNPLATTFORM_ZEITEN_NUR_INFO: ${{ matrix.os == 'macos-15-intel' && 'macos-15-intel' || '' }}
       # Welle A 0.97.0 (Weisung P12-312 Punkt 4, W3): der Start-Test misst das wie ein Paket gebaute Programm (ReadyToRun)
-      LERNPLATTFORM_STARTTEST_PROGRAMM: ${{ (matrix.lernen || matrix.spiel || matrix.metal || matrix.layout100 || matrix.layout150) && format('starttest-programm/Lernplattform{0}', startsWith(matrix.os, 'windows') && '.exe' || '') || '' }}
+      LERNPLATTFORM_STARTTEST_PROGRAMM: ${{ (matrix.lernen || matrix.metal || matrix.layout100 || matrix.layout150) && format('starttest-programm/Lernplattform{0}', startsWith(matrix.os, 'windows') && '.exe' || '') || '' }}
     steps: &test_schritte
       - uses: actions/checkout@v7
       # Weisung P12-835 A: der Waechter der Stufe werkzeug (nur_werkzeug.py) steht nur noch in den Jobs, die in dieser Stufe
@@ -355,12 +358,12 @@ jobs:
       # diesem Schritt (vorher am 1. Lauf des Lernteils, der jetzt nicht in jedem Job laeuft)
       - name: Desktop bauen
         id: bauen
-        if: matrix.einzel || matrix.lernen || matrix.spiel || matrix.metal || matrix.layout100 || matrix.layout150
+        if: matrix.einzel || matrix.lernen || matrix.metal || matrix.layout100 || matrix.layout150
         run: dotnet build src/Lernplattform.Desktop -c Release
       # Welle A 0.97.0 (Weisung P12-312 Punkt 4, W3): wie das Paket bauen (dotnet publish -r <rid> --self-contained, vorab
       # uebersetzt); lauf.sh startet dieses Programm (LERNPLATTFORM_STARTTEST_PROGRAMM)
       - name: Desktop wie das Paket bauen (ReadyToRun)
-        if: steps.bauen.outcome == 'success' && (matrix.lernen || matrix.spiel || matrix.metal || matrix.layout100 || matrix.layout150)
+        if: steps.bauen.outcome == 'success' && (matrix.lernen || matrix.metal || matrix.layout100 || matrix.layout150)
         run: dotnet publish src/Lernplattform.Desktop -c Release -r ${{ matrix.os == 'macos-15-intel' && 'osx-x64' || (startsWith(matrix.os, 'macos') && 'osx-arm64' || (startsWith(matrix.os, 'windows') && 'win-x64' || 'linux-x64')) }} --self-contained -p:DebugType=none -o starttest-programm
       # Weisung P12-835 A: Bau und Start-Test des Werkzeugs (Teil stadtbau, bis dahin hier im Job mit dem Lernteil) stehen
       #   unveraendert im Job werkzeug
@@ -414,65 +417,8 @@ jobs:
           STARTTEST_WACHHUND_MINUTEN: ${{ matrix.os == 'macos-15-intel' && 24 || 14 }}
           LERNPLATTFORM_DATEN: ${{ runner.temp }}/daten_lauf2
         run: bash werkzeuge/starttest/lauf.sh 2 messung_${{ env.MESS_OS }}_lauf2_versuch${{ github.run_attempt }}.txt messung_${{ env.MESS_OS }}_lauf1_versuch${{ github.run_attempt }}.txt
-      - name: Spielansichten ohne Bedienung (1. Lauf, frischer Datenordner)
-        id: spiel1
-        if: always() && matrix.spiel && steps.bauen.outcome == 'success'
-        timeout-minutes: ${{ matrix.os == 'macos-15-intel' && 20 || 14 }}
-        shell: bash
-        env:
-          LERNPLATTFORM_MESSUNG_TEIL: spiel
-          STARTTEST_WACHHUND_MINUTEN: ${{ matrix.os == 'macos-15-intel' && 19 || 13 }}
-          LERNPLATTFORM_DATEN: ${{ runner.temp }}/daten_spiel1
-        run: bash werkzeuge/starttest/lauf.sh 1 messung_${{ env.MESS_OS }}_spiel1_versuch${{ github.run_attempt }}.txt
-      - name: Spielansichten ohne Bedienung (2. Lauf, neuer Prozess, frischer Datenordner)
-        if: always() && steps.spiel1.outputs.rc == '3' && steps.spiel1.outputs.zweiter_lauf != 'nein'
-        timeout-minutes: ${{ matrix.os == 'macos-15-intel' && 20 || 14 }}
-        shell: bash
-        env:
-          LERNPLATTFORM_MESSUNG_TEIL: spiel
-          STARTTEST_WACHHUND_MINUTEN: ${{ matrix.os == 'macos-15-intel' && 19 || 13 }}
-          LERNPLATTFORM_DATEN: ${{ runner.temp }}/daten_spiel2
-        run: bash werkzeuge/starttest/lauf.sh 2 messung_${{ env.MESS_OS }}_spiel2_versuch${{ github.run_attempt }}.txt messung_${{ env.MESS_OS }}_spiel1_versuch${{ github.run_attempt }}.txt
-      # Welle Nachladen A 0.82.0 (Weisung P12-280): eigener Teil mit der grossen Testkarte 256 x 256 (Stadt bauen geladen,
-      # Gang ueber die ganze Karte, Ankunft, Nahansicht an jeder Kachel in jeder Grafikstufe); eigener Schritt, weil die
-      # Spielansichten ihre 10 Minuten schon fast brauchen (Lauf 1016: ubuntu 486 s, windows 490 s). Gleiche Neustart-Regel.
-      - name: Testkarte Nachladen ohne Bedienung (1. Lauf, frischer Datenordner)
-        id: nachladen1
-        if: always() && matrix.spiel && steps.bauen.outcome == 'success'
-        timeout-minutes: ${{ matrix.os == 'macos-15-intel' && 25 || 15 }}
-        shell: bash
-        env:
-          LERNPLATTFORM_MESSUNG_TEIL: nachladen
-          STARTTEST_WACHHUND_MINUTEN: ${{ matrix.os == 'macos-15-intel' && 24 || 14 }}
-          LERNPLATTFORM_DATEN: ${{ runner.temp }}/daten_nachladen1
-          LERNPLATTFORM_TESTKARTE: ${{ github.workspace }}/tests/Lernplattform.Tests/Testdaten/testkarte_256.fistadt
-        run: bash werkzeuge/starttest/lauf.sh 1 messung_${{ env.MESS_OS }}_nachladen1_versuch${{ github.run_attempt }}.txt
-      - name: Testkarte Nachladen ohne Bedienung (2. Lauf, neuer Prozess, frischer Datenordner)
-        if: always() && steps.nachladen1.outputs.rc == '3' && steps.nachladen1.outputs.zweiter_lauf != 'nein'
-        timeout-minutes: ${{ matrix.os == 'macos-15-intel' && 25 || 15 }}
-        shell: bash
-        env:
-          LERNPLATTFORM_MESSUNG_TEIL: nachladen
-          STARTTEST_WACHHUND_MINUTEN: ${{ matrix.os == 'macos-15-intel' && 24 || 14 }}
-          LERNPLATTFORM_DATEN: ${{ runner.temp }}/daten_nachladen2
-          LERNPLATTFORM_TESTKARTE: ${{ github.workspace }}/tests/Lernplattform.Tests/Testdaten/testkarte_256.fistadt
-        run: bash werkzeuge/starttest/lauf.sh 2 messung_${{ env.MESS_OS }}_nachladen2_versuch${{ github.run_attempt }}.txt messung_${{ env.MESS_OS }}_nachladen1_versuch${{ github.run_attempt }}.txt
-      # Phase 7 W1 (Plan Abschnitt 4): eigener kurzer Lauf ohne OpenGL (--software, nur Windows und Linux;
-      # macOS hat keinen Software-Schalter). Erwartet: Hinweis und Ortsliste, kein Absturz, Urteil gruen.
-      - name: Spiel ohne OpenGL (kurzer Lauf mit Zeichnen in Software)
-        if: always() && runner.os != 'macOS' && matrix.spiel && steps.bauen.outcome == 'success'
-        timeout-minutes: 5
-        shell: bash
-        env:
-          LERNPLATTFORM_SOFTWARE: "1"
-          LERNPLATTFORM_MESSUNG_TEIL: spiel-ersatz
-          STARTTEST_WACHHUND_MINUTEN: 4
-          LERNPLATTFORM_DATEN: ${{ runner.temp }}/daten_ersatz
-        run: |
-          datei=messung_${{ env.MESS_OS }}_ersatz_versuch${{ github.run_attempt }}.txt
-          bash werkzeuge/starttest/lauf.sh 1 "$datei" || true
-          cat "$datei" || true
-          grep -q "^URTEIL: gruen" "$datei" || { echo "FEHLER: Spiel ohne OpenGL nicht gruen"; exit 1; }
+      # A 1.67.0 (Liste GU-46 A6/A7, Weisung GU-45b): die Schritte des alten Spiels (Spielansichten 1./2. Lauf, Testkarte
+      # Nachladen 1./2. Lauf, Spiel ohne OpenGL, Mac nur Metal Spiel) fallen mit ihm weg; das Godot-Spiel misst godot_spiel.yml.
       # Phase 7 W1, nur Messung (Plan Abschnitt 3, Weg 1). Mac-Welle (Weisung P11-28): am Mac ist OpenGL jetzt die
       # Vorgabe (der Standard-Start-Test oben misst sie, Rueckfall Ortsliste, weil die CI-Macs kein GL haben); dieser
       # Schritt misst umgekehrt den alten Weg mit dem Notschalter LERNPLATTFORM_MAC_METAL=1. Aendert kein Urteil.
@@ -492,20 +438,6 @@ jobs:
           LERNPLATTFORM_DATEN: ${{ runner.temp }}/daten_mac_metal_lernen
         run: |
           datei=messung_${{ env.MESS_OS }}_macmetal_lernen_versuch${{ github.run_attempt }}.txt
-          GITHUB_OUTPUT=/dev/null bash werkzeuge/starttest/lauf.sh 1 "$datei" || true
-          grep -E "^(Schalter|Spiel|URTEIL)|FEHLER" "$datei" || true
-      # A 1.63.0 (P12-901): das alte Spiel wird am Mac nicht mehr gemessen; kein Mac-Eintrag hat noch spiel (Schritt bleibt stehen)
-      - name: Nur Messung macOS nur Metal, Spiel (Notschalter, ohne Urteil)
-        if: always() && runner.os == 'macOS' && matrix.metal && matrix.spiel && steps.bauen.outcome == 'success'
-        timeout-minutes: ${{ matrix.os == 'macos-15-intel' && 20 || 10 }}
-        shell: bash
-        env:
-          LERNPLATTFORM_MAC_METAL: "1"
-          LERNPLATTFORM_MESSUNG_TEIL: spiel
-          STARTTEST_WACHHUND_MINUTEN: ${{ matrix.os == 'macos-15-intel' && 19 || 9 }}
-          LERNPLATTFORM_DATEN: ${{ runner.temp }}/daten_mac_metal_spiel
-        run: |
-          datei=messung_${{ env.MESS_OS }}_macmetal_spiel_versuch${{ github.run_attempt }}.txt
           GITHUB_OUTPUT=/dev/null bash werkzeuge/starttest/lauf.sh 1 "$datei" || true
           grep -E "^(Schalter|Spiel|URTEIL)|FEHLER" "$datei" || true
       # Phase 11 W3 (Weisung P11-21): Layoutpruefung unter Windows in voller PC-Groesse und mit Skalierung 150 %.
@@ -594,18 +526,6 @@ jobs:
         shell: bash
         run: |
           echo "Rueckgabe eines Layout-Laufs unbekannt, kein Urteil moeglich (100 %: '${{ steps.layout100.outputs.rc }}', 150 %: '${{ steps.layout150.outputs.rc }}')"
-          exit 1
-      - name: Spielansichten Rueckgabe pruefen
-        if: always() && steps.spiel1.outcome == 'success' && steps.spiel1.outputs.rc != '0' && steps.spiel1.outputs.rc != '3'
-        shell: bash
-        run: |
-          echo "Rueckgabe des 1. Laufs der Spielansichten unbekannt, kein Urteil moeglich (Ausgabe rc: '${{ steps.spiel1.outputs.rc }}')"
-          exit 1
-      - name: Testkarte Nachladen Rueckgabe pruefen
-        if: always() && steps.nachladen1.outcome == 'success' && steps.nachladen1.outputs.rc != '0' && steps.nachladen1.outputs.rc != '3'
-        shell: bash
-        run: |
-          echo "Rueckgabe des 1. Laufs der Testkarte unbekannt, kein Urteil moeglich (Ausgabe rc: '${{ steps.nachladen1.outputs.rc }}')"
           exit 1
 
   tests-mac-kurz:
@@ -899,10 +819,10 @@ jobs:
       - name: APK bauen
         id: apkbau
         run: dotnet publish src/Lernplattform.Android -c Release -o apk
-      # Spike D (A4b): zweite APK A 1.66.4 im selben Lauf, also mit demselben
-      # Testschluessel; auf dem S24 als Update ueber A 1.66.3 installierbar.
-      - name: Update-APK A 1.66.4 bauen
-        run: dotnet publish src/Lernplattform.Android -c Release -p:Version=1.66.4 -o apk-update
+      # Spike D (A4b): zweite APK A 1.67.1 im selben Lauf, also mit demselben
+      # Testschluessel; auf dem S24 als Update ueber A 1.67.0 installierbar.
+      - name: Update-APK A 1.67.1 bauen
+        run: dotnet publish src/Lernplattform.Android -c Release -p:Version=1.67.1 -o apk-update
       # Phase 7 W1 (Weisung P7-2, Frage 4a): Probe-APK der 3D-Stichprobe fuer Nicos S24 mit eigener
       # Kennung ...lernplattform.probe und Namen "Lernplattform Probe", Testschluessel dieses Laufs.
       - name: Probe-APK 3D-Stichprobe bauen
@@ -952,17 +872,17 @@ jobs:
             head -n 1 kennung.txt | grep -q "name='io.github.papst2142cmd.lernplattform' " || { echo "FEHLER: falsche Kennung in $a"; exit 1; }
             grep -q "^application-label:'Fachinformatiker Lernplattform'" kennung.txt || { echo "FEHLER: falscher App-Name in $a"; exit 1; }
           done
-          "$BT/aapt2" dump badging apk/*-Signed.apk | head -n 1 | grep -q "versionCode='1016603'"
-          "$BT/aapt2" dump badging apk-update/*-Signed.apk | head -n 1 | grep -q "versionCode='1016604'"
+          "$BT/aapt2" dump badging apk/*-Signed.apk | head -n 1 | grep -q "versionCode='1016700'"
+          "$BT/aapt2" dump badging apk-update/*-Signed.apk | head -n 1 | grep -q "versionCode='1016701'"
           test "$(sort -u zertifikate.txt | wc -l)" -eq 1
       - uses: actions/upload-artifact@v7
         with:
-          name: lernplattform-android-A-1.66.3
+          name: lernplattform-android-A-1.67.0
           path: apk/*-Signed.apk
           if-no-files-found: error
       - uses: actions/upload-artifact@v7
         with:
-          name: updateprobe-android-A-1.66.4
+          name: updateprobe-android-A-1.67.1
           path: apk-update/*-Signed.apk
           if-no-files-found: error
       # Phase 6 W1 (VE1/VE3/VE4, T2): Release-APK mit Testschluessel (keine Geheimnisse im CI-Lauf),

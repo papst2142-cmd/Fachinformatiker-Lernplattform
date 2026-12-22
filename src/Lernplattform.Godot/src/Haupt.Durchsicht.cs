@@ -40,6 +40,33 @@ public partial class Haupt
         }
     }
 
+    private readonly Dictionary<string, Aabb?> _durchKasten = new(StringComparer.Ordinal);
+
+    /// <summary>
+    /// A 1.67.0 (Weisung GU-45a, Messung): Anteil der durchsichtigen Haeuser an der Bildflaeche (Summe der Rechtecke um ihre Kaesten,
+    /// hoechstens 1; 0 = keine Durchsicht). Je Bild nur fuer die gerade durchsichtigen Haeuser (meist eins), Kasten je Haus einmal.
+    /// </summary>
+    private double DurchBildAnteil()
+    {
+        if (_durchGesetzt.Count == 0)
+        {
+            return 0;
+        }
+        var summe = 0.0;
+        foreach (var id in _durchGesetzt)
+        {
+            if (!_durchKasten.TryGetValue(id, out var k))
+            {
+                _durchKasten[id] = k = _netzeJeHaus is not null && _netzeJeHaus.ContainsKey(id) ? DaHausKasten(id) : null;
+            }
+            if (k is { } kasten)
+            {
+                summe += BildAnteil(kasten);
+            }
+        }
+        return Math.Min(1, summe);
+    }
+
     /// <summary>Je Bild nach der Kamera: durchsichtige Haeuser bestimmen und nur deren Flaechen umschalten.</summary>
     partial void DurchsichtNachKamera(KameraFuehrung f)
     {
@@ -168,6 +195,62 @@ public partial class Haupt
                 d.RenderPriority = rang;
             }
         }
+        // Guckloch nur ueber den Radius (DurchRaster.LochAus): ohne Guckloch zurueck auf das volle Raster, nur bei Aenderung geschrieben
+        if (_durchGesetzt.Count > 0 && (weg.Loch || _lochGesetzt.Count > 0))
+        {
+            LochSetzen(weg.Loch);
+        }
+    }
+
+    private static readonly StringName NameLochMitte = "uLochMitte", NameLochR = "uLochR", NameLochWeich = "uLochWeich";
+    /// <summary>Materialien, denen gerade ein Guckloch (kleiner Radius) gesetzt ist.</summary>
+    private readonly HashSet<ShaderMaterial> _lochGesetzt = [];
+    private Vector2 _lochMitte = new(-1, -1);
+    private float _lochR = -1;
+    private bool _lochWeich = true;
+
+    /// <summary>
+    /// A 1.67.0 (Weisung GU-45f): Mitte des Gucklochs = Brust der Figur im Bild (Kamera-Projektion), je Bild nur bei Aenderung
+    /// geschrieben (feste Namen, keine Speicheranforderung). Entwurf: <c>--loch-radius &lt;Anteil Bildhoehe&gt;</c>, <c>--loch-hart</c>.
+    /// <paramref name="an"/> = false: alle Materialien mit Guckloch zurueck auf <see cref="DurchRaster.LochAus"/> (volles Raster).
+    /// </summary>
+    private void LochSetzen(bool an = true)
+    {
+        if (!an)
+        {
+            foreach (var d in _lochGesetzt)
+            {
+                d.SetShaderParameter(NameLochR, DurchRaster.LochAus);
+            }
+            _lochGesetzt.Clear();
+            _lochMitte = new(-1, -1);
+            return;
+        }
+        if (_lochR < 0)
+        {
+            var a = AlleArgs();
+            var i = Array.IndexOf(a, "--loch-radius");
+            _lochR = i >= 0 && i + 1 < a.Length ? float.Parse(a[i + 1], System.Globalization.CultureInfo.InvariantCulture) : DurchRaster.LochRadius;
+            _lochWeich = !Arg("--loch-hart");
+        }
+        var brust = _ort + Vector3.Up * (Lernplattform.Core.Spiel.Probe.Figur.StadtHoehe * 0.6f);
+        var groesse = GetViewport().GetVisibleRect().Size;
+        var mitte = _kamera.IsPositionBehind(brust) ? new Vector2(0.5f, 0.5f) : _kamera.UnprojectPosition(brust) / groesse;
+        var neu = mitte != _lochMitte;
+        foreach (var d in _durchJeQuelle.Values)
+        {
+            if (_lochGesetzt.Add(d))
+            {
+                d.SetShaderParameter(NameLochR, _lochR);
+                d.SetShaderParameter(NameLochWeich, _lochWeich ? 1f : 0f);
+                d.SetShaderParameter(NameLochMitte, mitte);
+            }
+            else if (neu)
+            {
+                d.SetShaderParameter(NameLochMitte, mitte);
+            }
+        }
+        _lochMitte = mitte;
     }
 
     private DurchWege? _durchWege;
@@ -176,20 +259,23 @@ public partial class Haupt
     /// Je Bild (nach dem Bericht): Bildzeit dem Weg zuordnen, nach 10 s mit Durchsicht der naechste Weg (wirkt im naechsten Bild ueber
     /// <see cref="DurchShaderNachziehen"/>). Erst wenn es eine Durchsicht-Variante gibt; ohne Durchsicht nur Vergleichszahlen.
     /// </summary>
-    private void DurchWegTakt(double abstandMs)
+    private void DurchWegTakt(double abstandMs, double gpuMs, double cpuMs)
     {
         if (_durchWege is not { } w || _durchJeQuelle.Count == 0)
         {
             return;
         }
-        if (w.Bild(abstandMs, DurchsichtZahl > 0))
+        var wechsel = w.Bild(abstandMs, DurchsichtZahl > 0, gpuMs, cpuMs, DurchsichtZahl > 0 ? DurchBildAnteil() : 0);
+        if (wechsel)
         {
-            BerichtEreignis("Durchsicht Weg " + (w.Aktuell + 1) + " (" + w.Jetzt.Name + ")");
+            BerichtEreignis("Durchsicht " + (w.Mit ? "an, Weg " : "aus, naechster Weg ") + (w.Aktuell + 1) + " (" + w.Jetzt.Name + ")");
         }
+        // A 1.67.0 (Weisung GU-45h Punkt 2): Anzeige im Bild, nur Mess-Fassung (Haupt.DurchAnzeige.cs, kommt im naechsten Patch raus)
+        DurchAnzeigeTakt(w, wechsel);
     }
 
     /// <summary>
-    /// A 1.66.1 (Weisung GU-29 Punkt 1): Wege der Mess-Fassung, einmal je Lauf. Im echten Spiel Wechsel alle 10 s mit Durchsicht; im
+    /// A 1.66.1 (Weisung GU-29 Punkt 1): Wege der Mess-Fassung, einmal je Lauf. Im echten Spiel naechster Weg je Durchsicht-Abschnitt (GU-45h); im
     /// Start-Test und in der Bilderprobe fest Weg 1 (oder <c>--durch-weg &lt;n&gt;</c>), damit deren Messpunkte und Bilder gleich bleiben.
     /// Auf Geraeten ohne Vorpass der Durchsicht nur die beiden Raenge (Godot macht dort den Vorpass selbst).
     /// </summary>
@@ -199,7 +285,7 @@ public partial class Haupt
         {
             var fest = DurchWege.FesterWeg(AlleArgs()) ?? (StartmessungDatei() is not null || BilderprobeAn ? 0 : null);
             _durchWege = new DurchWege(VorpassFuerDurchsicht(), fest);
-            GD.Print("DURCHSICHT Wege " + _durchWege.Wege.Count + (fest is { } f ? ", fest Weg " + (f + 1) : ", Wechsel alle 10 s"));
+            GD.Print("DURCHSICHT Wege " + _durchWege.Wege.Count + (fest is { } f ? ", fest Weg " + (f + 1) : ", naechster Weg je Durchsicht-Abschnitt"));
         }
         return _durchWege;
     }
@@ -240,6 +326,12 @@ public partial class Haupt
         if (vorpass)
         {
             code = DurchRaster.MitVorpass(code);
+        }
+        else
+        {
+            // A 1.67.0 (Weisung GU-45f, Lauf 1705): ohne Vorpass-Zeile immer mit Guckloch-Block; ohne Guckloch ist der Kreis so gross
+            // (DurchRaster.LochAus), dass das volle Raster gilt. Das Guckloch braucht so kein eigenes Programm (nichts mehr vorzuwaermen)
+            code = DurchRaster.MitLoch(code);
         }
         d = new Shader { Code = code };
         _durchShader[(s, vorpass)] = d;

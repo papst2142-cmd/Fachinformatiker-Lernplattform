@@ -58,40 +58,11 @@ public class MainActivity : AvaloniaMainActivity
         // Phase 1 (GP-31 B): Godot-Teil verfuegbar, wenn die APK die Activity "Spiel" enthaelt
         GodotSpielStart.Einrichten(this);
         GodotSpielStart.Probe(this);
-#if UPDATEPROBE
-        // Welle A 0.98.0 (Weisung P12-315, Sammelliste 391): Touch-Probe im Emulator (Start mit "--ez touch_probe true")
-        TouchProbe.Starten(Intent);
-#endif
 #if PROBE
         // Weisung P8-16 a: Ton-Probe mit SoundFlow (nur Probe-APK)
         Lernplattform.Spiel.TonProbe.Geraet = _tonprobe;
-        // Weisung P8-52: Leistungsprobe (nur Probe-APK)
-        Lernplattform.Spiel.Leistungsprobe.An = true;
-        // Welle Nachladen A 0.82.0 (Weisung P12-280): grosse Testkarte (nur Probe-APK, eingebettet)
-        Lernplattform.Spiel.Nachladeprobe.Quelle = () =>
-        {
-            using var strom = typeof(MainActivity).Assembly.GetManifestResourceStream("testkarte_256.fistadt");
-            if (strom is null)
-            {
-                return null;
-            }
-            using var puffer = new MemoryStream();
-            strom.CopyTo(puffer);
-            return puffer.ToArray();
-        };
         // A 0.87.0: Testquelle der Inhaltspakete = Cache-Ordner mit dem eingebetteten Probe-Paket (nie der Datenordner)
         PaketProbeEinrichten();
-        Lernplattform.Spiel.Leistungsprobe.BildschirmAn = an => RunOnUiThread(() =>
-        {
-            if (an)
-            {
-                Window?.AddFlags(global::Android.Views.WindowManagerFlags.KeepScreenOn);
-            }
-            else
-            {
-                Window?.ClearFlags(global::Android.Views.WindowManagerFlags.KeepScreenOn);
-            }
-        });
 #endif
         // Patch A 0.37.0 (Sammelliste 206): "Programm beenden" schliesst die Aufgabe (auch aus der Liste der letzten Apps)
         // und beendet danach den Prozess, damit der naechste Start ein Kaltstart ist wie am PC
@@ -206,7 +177,7 @@ public class MainActivity : AvaloniaMainActivity
             RegisterReceiver(_empfaenger, filter);
         }
 #if UPDATEPROBE
-        if (!TouchProbe.An && !KonfigProbe.An)
+        if (!KonfigProbe.An)
         {
             UpdateProbe.Starten(installer);
         }
@@ -261,8 +232,7 @@ public class MainActivity : AvaloniaMainActivity
         // Weisung P12-499/P12-506: Hersteller, Modell, Android-Version, Chip, Speicher, Bildschirm und Energie fuer den Block
         // „Gerät und Hardware“ im Problembericht (nie Seriennummer, Geraete- oder Werbe-ID)
         GeraetZusatz.Einrichten(this);
-        // Welle G5a (A 1.50.0): Texturen aus den Assets der APK
-        HandyTexturen.Einrichten(this);
+        // A 1.67.0 (GU-46 A5): keine Texturen mehr in der APK der Lernplattform (Spiel nur in Godot)
     }
 
     private int _dichte;

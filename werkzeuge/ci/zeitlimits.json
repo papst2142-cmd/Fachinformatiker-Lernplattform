@@ -51,66 +51,6 @@
    "wachhund": true
   },
   {
-   "schritt": "Spielansichten ohne Bedienung (1. Lauf, frischer Datenordner)",
-   "limit": {
-    "standard": 14,
-    "macos-15-intel": 20
-   },
-   "basis": {
-    "standard": 10,
-    "macos-15-intel": 20
-   },
-   "wachhund": true
-  },
-  {
-   "schritt": "Spielansichten ohne Bedienung (2. Lauf, neuer Prozess, frischer Datenordner)",
-   "limit": {
-    "standard": 14,
-    "macos-15-intel": 20
-   },
-   "basis": {
-    "standard": 10,
-    "macos-15-intel": 20
-   },
-   "wachhund": true
-  },
-  {
-   "schritt": "Testkarte Nachladen ohne Bedienung (1. Lauf, frischer Datenordner)",
-   "limit": {
-    "standard": 15,
-    "macos-15-intel": 25
-   },
-   "basis": {
-    "standard": 15,
-    "macos-15-intel": 25
-   },
-   "wachhund": true
-  },
-  {
-   "schritt": "Testkarte Nachladen ohne Bedienung (2. Lauf, neuer Prozess, frischer Datenordner)",
-   "limit": {
-    "standard": 15,
-    "macos-15-intel": 25
-   },
-   "basis": {
-    "standard": 15,
-    "macos-15-intel": 25
-   },
-   "wachhund": true
-  },
-  {
-   "schritt": "Spiel ohne OpenGL (kurzer Lauf mit Zeichnen in Software)",
-   "limit": {
-    "standard": 5,
-    "macos-15-intel": 5
-   },
-   "basis": {
-    "standard": 5,
-    "macos-15-intel": 5
-   },
-   "wachhund": true
-  },
-  {
    "schritt": "Werkzeug ohne Bedienung (1. Lauf, frischer Datenordner)",
    "limit": {
     "standard": 10,
@@ -143,18 +83,6 @@
    "basis": {
     "standard": 15,
     "macos-15-intel": 25
-   },
-   "wachhund": true
-  },
-  {
-   "schritt": "Nur Messung macOS nur Metal, Spiel (Notschalter, ohne Urteil)",
-   "limit": {
-    "standard": 10,
-    "macos-15-intel": 20
-   },
-   "basis": {
-    "standard": 10,
-    "macos-15-intel": 20
    },
    "wachhund": true
   },

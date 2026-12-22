@@ -79,37 +79,6 @@ public static partial class AutoMessung
             + string.Join(", ", teile.Select(t => t.Name + " " + (t.Ms is { } ms ? ms.ToString("F0", inv) : "?") + " ms")));
     }
 
-    /// <summary>
-    /// Sammelliste 452: naechstes Bild des Spiels abwarten (ohne GL nichts) und den Zeitpunkt sowie die Dauer des Zeichnens
-    /// in diesem Bild zurueckgeben (nur fuer die Teilschritte).
-    /// </summary>
-    private static async Task<(double? Spielbild, double? Zeichnen)> SpielbildAsync(Lernplattform.Spiel.SpielSeite seite, bool gl, Stopwatch uhr)
-    {
-        if (!gl)
-        {
-            return (null, null);
-        }
-        await seite.Flaeche.NaechstesBildAsync();
-        return (uhr.Elapsed.TotalMilliseconds, seite.Flaeche.LetzteZeichenzeitMs);
-    }
-
-    /// <summary>
-    /// Sammelliste 452: Teilschritte eines Gangs der Figur (Weg, Ankunft, Spielbild, Zeichnen als Dauer, fertiges Bild), dazu
-    /// die Dauer der Tafel-Teile waehrend der Ankunft (Summe je Teil) und der Rest der Ankunft ohne Tafel.
-    /// </summary>
-    private static void GangTeile(string titel, double weg, double an, double? spielbild, double? zeichnen, double fertig, double speicher,
-        Dictionary<string, double>? tafel = null)
-    {
-        List<(string, double?)> teile = [("Weg gerechnet", weg), ("angekommen", an), ("Spielbild da", spielbild), ("Zeichnen (Dauer)", zeichnen),
-            ("Bild fertig", fertig), ("Speicherbereinigung (Dauer)", speicher)];
-        if (tafel is not null)
-        {
-            teile.Add(("Ankunft ohne Tafel (Dauer)", an - weg - tafel.Values.Sum()));
-            teile.AddRange(tafel.Select(t => ("Tafel " + t.Key + " (Dauer)", (double?)t.Value)));
-        }
-        Teilschritte(titel, teile);
-    }
-
     /// <summary>Teilschritte der ersten Messung des letzten <see cref="BildMessenAsync"/> (Bauen, erstes Bild).</summary>
     private static void TeileNotieren(string titel) =>
         Teilschritte(titel, [("Bauen", ErsteTeile?.Bauen), ("erstes Bild", ErsteTeile?.Bild),
@@ -192,14 +161,9 @@ public static partial class AutoMessung
         // Weisung P11-35: das X oben rechts gibt es nur auf Android im schmalen Aufbau; der Start-Test zeigt es auch
         // unter Windows, Linux und macOS in den Handy-Groessen, damit Layout-, Namens- und Tab-Pruefung es erfassen
         ansicht.BeendenObenFuerTests(true);
-        // Welle Grafik G1 (Weisung P12-182): alle Messungen des Spiels gelten der Stufe Mittel (bitgleich zu vorher); ohne
-        // Merker waehlte der erste Start nach dem Geraet (CI unter Linux mit llvmpipe: Niedrig). Die automatische Wahl prueft
-        // GrafikStufenAsync mit eigenem Ablauf und Gegenprobe.
-        GrafikMerkerVorStart = Core.Spiel.Probe.Grafikstufen.Lesen(Zustand.Werte);
-        // Welle G1 A 1.43.0: die Anpassung an Waerme und Last ist im Start-Test gesperrt (der PC ohne Grafikkarte zeichnet langsam,
-        // die Messpunkte pruefen die Stufen selbst); ihre Wirkung prueft GrafikStufenAsync mit gemeldeter Waerme und Gegenprobe
-        Lernplattform.Spiel.StadtFlaeche.AnpassungGesperrt = true;
-        if (GrafikMerkerVorStart is null)
+        // Welle Grafik G1 (Weisung P12-182): ohne Merker gilt im Start-Test die Stufe Mittel (Optionen zeigen dieselbe Wahl wie
+        // bisher; ohne Merker waehlte der erste Start nach dem Geraet, CI unter Linux mit llvmpipe: Niedrig)
+        if (Core.Spiel.Probe.Grafikstufen.Lesen(Zustand.Werte) is null)
         {
             Zustand.Aendere(w => Core.Spiel.Probe.Grafikstufen.Wert(w, Core.Spiel.Probe.Grafikstufe.Mittel));
         }
@@ -210,61 +174,14 @@ public static partial class AutoMessung
         }
         // Welle A 1.5.0 (Weisung P12-358): FIAE, FIDP und FIDV nur noch als Paket; der Start-Test setzt die drei echten Pakete ein
         funde += await FachrichtungsPaketeVorabAsync();
-        // Phase 7 W1: eigener kurzer Lauf ohne OpenGL (CI-Schritt mit --software)
-        if (Environment.GetEnvironmentVariable("LERNPLATTFORM_MESSUNG_TEIL") == TeilErsatz)
-        {
-            return funde + await ErsatzLaufAsync(ansicht);
-        }
-        // Weisung P8-51: eigener Messlauf W12 (Anlaesse langsamer Bilder, Vorlade-Kosten), nur Messung
-        if (Environment.GetEnvironmentVariable("LERNPLATTFORM_MESSUNG_TEIL") == TeilW12)
-        {
-            return funde + await W12LaufAsync(ansicht);
-        }
-        // Welle Nachladen A 0.82.0 (Weisung P12-280): eigener Teil mit der grossen Testkarte (eigener Schritt in der CI)
-        if (Teil == TeilNachladen)
-        {
-            var n = funde + await LeisteUndDaumenAsync(ansicht);
-            Zeitplan("NachladenTeilAsync");
-            n += await NachladenTeilAsync(ansicht);
-            Messwerte.Notiere(n == 0 ? "URTEIL: gruen" : string.Create(inv, $"URTEIL: rot ({n} Funde)"));
-            return n;
-        }
-        // Engine festigen 3 (A 1.16.0, Sammelliste 438): kurzer Teil nur fuer die Messreihe (messreihe.yml), misst den kalten Bau
-        if (Teil == TeilStrang)
-        {
-            // Welle Grafik G2b: lokaler kurzer Teil nur fuer den Zeichen-Strang
-            var n = funde + await Ausgabe3DAsync(ansicht);
-            n += await ZeichenStrangAsync(ansicht);
-            Messwerte.Notiere(n == 0 ? "URTEIL: gruen" : string.Create(inv, $"URTEIL: rot ({n} Funde)"));
-            return n;
-        }
-        if (Teil == TeilV5)
-        {
-            // Welle Grafik G3b: lokaler kurzer Teil nur fuer den Speicher mehrerer Staedte
-            var n = funde + await SpeicherV5Async(ansicht);
-            Messwerte.Notiere(n == 0 ? "URTEIL: gruen" : string.Create(inv, $"URTEIL: rot ({n} Funde)"));
-            return n;
-        }
-        if (Teil == TeilKaltbau)
-        {
-            var n = funde + await KaltbauTeilAsync(ansicht);
-            Messwerte.Notiere(n == 0 ? "URTEIL: gruen" : string.Create(inv, $"URTEIL: rot ({n} Funde)"));
-            return n;
-        }
         // Phase 11 W3 (Weisung P11-21): nur die Layoutpruefung, z. B. mit Windows-Skalierung 150 % (ci.yml)
         if (Teil == TeilLayout)
         {
             return funde + await P11W3LayoutLaufAsync(ansicht);
         }
-        // Patch A 1.19.1 (Sammelliste 473): nur Speicher je Bild im Spiel (lokaler schneller Lauf; im Teil spiel immer dabei)
-        if (Teil == TeilSpeicher)
-        {
-            var n = funde + await Speicher473Async(ansicht);
-            Messwerte.Notiere(n == 0 ? "URTEIL: gruen" : string.Create(inv, $"URTEIL: rot ({n} Funde)"));
-            return n;
-        }
         // Sammelliste 106 (Weisung P8-2): die CI startet Lernteil und Spielansichten als eigene Schritte
-        Messwerte.Notiere("Start-Test Teil: " + (MitLernen && MitSpiel ? "alles" : MitLernen ? TeilLernen : TeilSpiel));
+        // A 1.67.0 (Liste GU-46 A6): das alte Spiel ist weg, der Teil „spiel“ mit ihm (das Godot-Spiel misst godot_spiel.yml)
+        Messwerte.Notiere("Start-Test Teil: " + (Teil is null ? "alles" : TeilLernen));
         // Phase 8 W6 (Teilplan P8-11 Abschnitt 4): festes Datum aus lauf.sh; ein ungueltiger Wert bricht den Start-Test ab
         try
         {
@@ -284,94 +201,6 @@ public static partial class AutoMessung
         {
             Zeitplan("LernteilMessenAsync");
             funde += await LernteilMessenAsync(ansicht, inhalte, reihenRot);
-        }
-        if (MitSpiel)
-        {
-            Zeitplan("P8W5SpielVorStichprobeAsync");
-            funde += await P8W5SpielVorStichprobeAsync(ansicht); // Sammelliste 112: Spielseite zuerst schmal
-            Zeitplan("P7W1MesspunkteAsync");
-            funde += await P7W1MesspunkteAsync(ansicht);       // Phase 7 W1: 3D-Stichprobe (GL-Pflicht)
-            Zeitplan("P8W3MesspunkteAsync");
-            funde += await P8W3MesspunkteAsync(ansicht);       // Phase 8 W3: Spielseite nach Abgleich auffrischen
-            Zeitplan("P8W5MesspunkteAsync");
-            funde += await P8W5MesspunkteAsync(ansicht);       // Phase 8 W5: Rueckfrage am Bett
-            Zeitplan("P8W6FestzeitenAsync");
-            funde += await P8W6FestzeitenAsync(ansicht);       // Phase 8 W6: Stadt, Park und Kaufhaus je Festzeit
-            Zeitplan("P8W7MesspunkteAsync");
-            funde += await P8W7MesspunkteAsync(ansicht);       // Phase 8 W7: Schritte, Autos, Gruen
-            Zeitplan("P8W8TonAsync");
-            funde += await P8W8TonAsync(ansicht);              // Phase 8 W8: Toene, Maus, Tasten, eigene Lieder
-            Zeitplan("P8W9JahreszeitenAsync");
-            funde += await P8W9JahreszeitenAsync(ansicht);     // Phase 8 W9: Stadt je Jahreszeit, Winter mit Weihnachten
-            Zeitplan("P8W10SpielAsync");
-            funde += await P8W10SpielAsync(ansicht);           // Phase 8 W10: Hinweisfeld, Tag und Nacht, Laternen
-            Zeitplan("P8W11SpielAsync");
-            funde += await P8W11SpielAsync(ansicht);           // Phase 8 W11: Festzeiten-Verkehr, 22 Laternen
-            Zeitplan("P8W12SpielAsync");
-            funde += await P8W12SpielAsync(ansicht);           // Phase 8 W12: Vorladen, Fest im Haus, alle Orte
-            Zeitplan("P10P1SpielAsync");
-            funde += await P10P1SpielAsync(ansicht);           // Patch A 0.29.1: Festverkehr wechselt mit der Uhr
-            Zeitplan("P13W5EtagenAsync");
-            funde += await P13W5EtagenAsync(ansicht);          // Phase 13 W5: Etage wechseln (Treppe im Moebelhaus)
-            Zeitplan("Q2QuestgeberAsync");
-            funde += await Q2QuestgeberAsync(ansicht);         // Welle Q2: Questgeber draussen und im Laden, Nahansicht mit 12 draussen
-            Zeitplan("GelaendeSpielAsync");
-            funde += await GelaendeSpielAsync(ansicht);        // Welle A 0.66.0: Figur auf Huegel, Kamera folgt, Nahansicht mit 16 Huegeln
-            Zeitplan("QuestlogBusAsync");
-            funde += await QuestlogBusAsync(ansicht);          // Welle A 0.67.0: Questlog im Handy, Busfahrt
-            Zeitplan("MitfahrtAsync");
-            funde += await MitfahrtAsync(ansicht);             // Welle A 0.73.0: selbst mit dem Bus fahren (Stadt 1, echtes Tippen)
-            Zeitplan("GenauigkeitAsync");
-            funde += await GenauigkeitAsync(ansicht);          // Patch A 0.75.1: Ecken-Shader unter ES highp, Zeile Tiefe im Problembericht
-            Zeitplan("OrtslisteInnenAsync");
-            funde += await OrtslisteInnenAsync(ansicht);       // Patch A 0.75.1: offene Ortsliste schliesst beim Betreten (Handy und PC)
-            Zeitplan("KameraKarteAsync");
-            funde += await KameraKarteAsync(ansicht);          // Welle A 0.80.0: feste Kamera draussen, Karte im Spiel-Handy
-            Zeitplan("IchSichtAsync");
-            funde += await IchSichtAsync(ansicht);             // Welle A 0.92.0: Ich-Sicht (Zoom, Taste I, Menue, Umsehen, Gehen, Haus)
-            Zeitplan("HandyKreuzAsync");
-            funde += await HandyKreuzAsync(ansicht);           // Welle A 0.81.0: X oben rechts im Spiel-Handy (Sammelliste 348)
-            Zeitplan("HaltungAsync");
-            funde += await HaltungAsync(ansicht);              // Welle A 0.81.0: Hinsetzen und Hinlegen (Sammelliste 349)
-            Zeitplan("HaltungenAsync");
-            funde += await HaltungenAsync(ansicht);            // Welle A 0.93.0: Springen, Ducken, Kriechen, Zuruecklehnen (Sammelliste 352)
-            Zeitplan("FreiGehenAsync");
-            funde += await FreiGehenAsync(ansicht);            // Welle A 0.95.0: frei gehen mit W/A/S/D (Sammelliste 385, PC-Teil)
-            Zeitplan("TafelZurueckAsync");
-            funde += await TafelZurueckAsync(ansicht);         // Welle A 0.81.0: Zurueck in der Spiel-Tafel fest oben (Nico 5a)
-            Zeitplan("Einrichten382Async");
-            funde += await Einrichten382Async(ansicht);        // Welle A 0.90.0: „Übernehmen“ im Einrichtungsmenue (Sammelliste 382)
-            Zeitplan("Umbau3cAsync");
-            funde += await Umbau3cAsync(ansicht);              // Welle A 1.10.0: Karton und Hinweis nach Umbau der Wohnung (Nico 3c, 1a)
-            Zeitplan("LeisteUebersichtAsync");
-            funde += await LeisteUebersichtAsync(ansicht);     // Welle A 0.81.0: Uebersicht im Handy, Leiste schlank (Sammelliste 350)
-            funde += MessSchriftPruefen();   // Weisung L-66 Punkt 3: Knopfbreite im Spiel mit Fensterschrift (Sammelliste 594)
-            funde += SystemOderFensterPruefen();   // Weisung L-80 G5: Anordnen-Texte ohne Absturz bei fehlender Systemschrift (SL 540)
-            Zeitplan("Startbild478Async");
-            funde += await Startbild478Async(ansicht);         // Patch A 1.22.1: vor der Spielstand-Auswahl nichts vom alten Menue (Sammelliste 478)
-            Zeitplan("PaketStaedteAsync");
-            funde += await PaketStaedteAsync(ansicht);         // Welle A 0.88.0: Paket-Staedte, Zugfahrt, Sperre, zweites Geraet
-            Zeitplan("SpeicherV5Async");
-            funde += await SpeicherV5Async(ansicht);           // Welle Grafik G3b: Speicher mehrerer Staedte (V5), alte Stadt frei
-            Zeitplan("PaketGithubAsync");
-            funde += await PaketGithubAsync(ansicht);          // Welle A 0.89.0: echtes Laden ueber das GitHub-Format, Quest in der Paket-Stadt
-            Zeitplan("Speicher473Async");
-            funde += await Speicher473Async(ansicht);          // Patch A 1.19.1: Speicher je Bild und je Beschriften (Sammelliste 473)
-            Zeitplan("Ausgabe3DAsync");
-            funde += await Ausgabe3DAsync(ansicht);            // Welle A 1.21.0: 3D ohne Kopie (Ring), Gegenproben alter Weg und Fehler
-            Zeitplan("ZeichenStrangAsync");
-            funde += await ZeichenStrangAsync(ansicht);        // Welle Grafik G2b: eigener Zeichen-Strang, 200-ms-Block, Rueckfall
-            Zeitplan("VulkanG4aAsync");
-            funde += await VulkanG4aAsync();                   // Welle Grafik G4a: Vulkan-Probe (nur Messung, Info)
-            Zeitplan("ZeichenwegG4bAsync");
-            funde += await ZeichenwegG4bAsync(ansicht);        // Welle Grafik G4b: SPIR-V passt, Vulkan-Gegenproben (nur mit Vulkan)
-            if (Teil is null)
-            {
-                // lokal (ohne Teil) auch der Teil der Testkarte; die CI misst ihn als eigenen Schritt
-                funde += await LeisteUndDaumenAsync(ansicht);
-                Zeitplan("NachladenTeilAsync");
-                funde += await NachladenTeilAsync(ansicht);
-            }
         }
         if (MitLernen)
         {
@@ -411,41 +240,13 @@ public static partial class AutoMessung
         return funde;
     }
 
-    /// <summary>
-    /// Welle A 0.99.0: Leiste unten mittig (Sammelliste 399) und runde Knoepfe am rechten Daumen (Sammelliste 400). Sie laufen
-    /// im Teil der Testkarte (eigener CI-Schritt mit 14 Minuten Wachhund) vor der Testkarte, nicht in den Spielansichten:
-    /// dort reichten die 9 Minuten mit ihnen nicht mehr (Laeufe 1120 und 1122, ubuntu, Spielansichten bis zur Layoutpruefung
-    /// 326 s statt 279 s auf main). Lokal ohne Teil laufen sie wie bisher mit allem.
-    /// </summary>
-    private static async Task<int> LeisteUndDaumenAsync(MainView ansicht)
-    {
-        Zeitplan("Leiste399Async");
-        var funde = await Leiste399Async(ansicht);
-        Zeitplan("Daumen400Async");
-        funde += await Daumen400Async(ansicht);
-        Zeitplan("Handlung444Async");
-        funde += await Handlung444Async(ansicht);
-        Zeitplan("Anordnen450Async");
-        funde += await Anordnen450Async(ansicht);
-        Zeitplan("Joysticks481Async");
-        funde += await Joysticks481Async(ansicht);   // A 1.23.0: Joysticks und Tasten (Sammelliste 481)
-        Zeitplan("Hinweis464Async");
-        funde += await Hinweis464Async(ansicht);   // A 1.13.0: Hinweis oben neben der Uhr (Sammelliste 464)
-        return funde;
-    }
-
     /// <summary>Sammelliste 106: Wert von LERNPLATTFORM_MESSUNG_TEIL fuer den Lernteil (alles ausser den Spielansichten).</summary>
     public const string TeilLernen = "lernen";
-
-    /// <summary>Sammelliste 106: Wert von LERNPLATTFORM_MESSUNG_TEIL nur fuer die Spielansichten (3D-Stichprobe und Spiel-Layout).</summary>
-    public const string TeilSpiel = "spiel";
 
     private static string? Teil => Environment.GetEnvironmentVariable("LERNPLATTFORM_MESSUNG_TEIL");
 
     /// <summary>Ohne Angabe (lokal) misst der Start-Test alles in einem Lauf wie bisher.</summary>
-    private static bool MitLernen => Teil is not (TeilSpiel or TeilNachladen);
-
-    private static bool MitSpiel => Teil is not (TeilLernen or TeilLayout or TeilNachladen);
+    private static bool MitLernen => Teil is null or TeilLernen;
 
     /// <summary>Erstes Oeffnen jeder Seite und die Messpunkte des Lernteils (Phasen 1 bis 6).</summary>
     private static async Task<int> LernteilMessenAsync(MainView ansicht, Lerninhalte? inhalte, List<string> reihenRot)
@@ -457,6 +258,7 @@ public static partial class AutoMessung
             .Concat(Texte.NavigationHandy.Select(p => p.Id))
             .Concat([Seiten.Lernen, Seiten.Hilfe, Seiten.Suche])
             .Concat(Pruefungsteile.ReiterSeiten).Concat([Pruefungsteile.Teil2, Pruefungsteile.Mehr])   // A 1.15.0: Seiten der Pruefungsteile
+            .Where(id => id != Seiten.Spiel)   // A 1.67.0: das Spiel hat keine Seite in der App mehr (startet den Godot-Teil)
             .Distinct().ToList();
         foreach (var id in ids)
         {
@@ -486,6 +288,8 @@ public static partial class AutoMessung
         funde += await P8W9HoerprobeAsync(ansicht);     // Phase 8 W9: Hoerprobe an jedem Ton-Regler
         Zeitplan("P8W10DashboardAsync");
         funde += await P8W10DashboardAsync(ansicht);    // Phase 8 W10: Dashboard breit, Kacheln auf einer Hoehe
+        Zeitplan("PaketGithubAsync");
+        funde += await PaketGithubAsync(ansicht);       // Welle A 0.89.0: Pakete ueber das GitHub-Format (seit A 1.67.0 nur der Teil in den Optionen)
 
         // Phase 2: Karteikarten und Pruefungstrainer lesen Lernstand und Reihenfolge im Hintergrund;
         // gemessen wird vom Bauen der Seite bis die erste Karte bzw. die Vorbereitung steht
@@ -656,10 +460,10 @@ public static partial class AutoMessung
                 }
                 // Sammelliste 106: der Lernteil prueft alle Seiten ausser dem Spiel, der Spielteil nur das Spiel
                 // (nach der 3D-Stichprobe wie im ganzen Lauf); zusammen genau die Seiten des ganzen Laufs
-                foreach (var id in ansicht.GebauteSeiten.Keys.Where(id => id == Seiten.Spiel ? MitSpiel : MitLernen).ToList())
+                foreach (var id in ansicht.GebauteSeiten.Keys.Where(_ => MitLernen).ToList())
                 {
                     using var seitenZeit = Zeit364("Seite " + id);
-                    ansicht.Warten = id == Seiten.Spiel ? MainView.WartenArt.Bild : MainView.WartenArt.Layout;
+                    ansicht.Warten = MainView.WartenArt.Layout;
                     await ansicht.ZeigeAsync(id);
                     if (ansicht.GebauteSeiten[id] is DashboardSeite neuGerechnet)
                     {
@@ -826,147 +630,6 @@ public static partial class AutoMessung
                         layoutFunde.Add($"{ist} {stufe} {ansichtName}: {fund}");
                     }
                 }
-                // Phase 7, W1: Spiel-Seite (Stadt, Ortsliste, Haus mit Oeffnungszeit, Buero, ohne 3D)
-                ansicht.Warten = MainView.WartenArt.Bild;
-                P7W1AnsichtFehler.Clear();
-                await foreach (var ansichtName in Gemessen364("P7W1Ansichten", MitSpiel ? P7W1Ansichten(ansicht) : Keine<string>()))
-                {
-                    foreach (var fund in Layoutpruefung.Pruefe(ansicht))
-                    {
-                        layoutFunde.Add($"{ist} {stufe} {ansichtName}: {fund}");
-                    }
-                }
-                layoutFunde.AddRange(P7W1AnsichtFehler.Select(f => $"{ist} {stufe} {f}"));
-                // Phase 7, W6: Spielansichten ueber der Stadt (Platzwahl, Figur, Uebersicht, Reise, Tickets, Firma)
-                P7W1AnsichtFehler.Clear();
-                await foreach (var ansichtName in Gemessen364("P7W6Ansichten", MitSpiel ? P7W6Ansichten(ansicht) : Keine<string>()))
-                {
-                    foreach (var fund in Layoutpruefung.Pruefe(ansicht))
-                    {
-                        layoutFunde.Add($"{ist} {stufe} {ansichtName}: {fund}");
-                    }
-                }
-                layoutFunde.AddRange(P7W1AnsichtFehler.Select(f => $"{ist} {stufe} {f}"));
-                // Phase 7, W7: Moebelhaus und Elektromarkt (innen in 3D, Sortiment in der Tafel)
-                P7W1AnsichtFehler.Clear();
-                await foreach (var ansichtName in Gemessen364("P7W7Ansichten", MitSpiel ? P7W7Ansichten(ansicht) : Keine<string>()))
-                {
-                    foreach (var fund in Layoutpruefung.Pruefe(ansicht))
-                    {
-                        layoutFunde.Add($"{ist} {stufe} {ansichtName}: {fund}");
-                    }
-                }
-                layoutFunde.AddRange(P7W1AnsichtFehler.Select(f => $"{ist} {stufe} {f}"));
-                // Phase 7, W7b: Bank und Amt (innen in 3D, Seiten am Schalter in der Tafel)
-                P7W1AnsichtFehler.Clear();
-                await foreach (var ansichtName in Gemessen364("P7W7bAnsichten", MitSpiel ? P7W7bAnsichten(ansicht) : Keine<string>()))
-                {
-                    foreach (var fund in Layoutpruefung.Pruefe(ansicht))
-                    {
-                        layoutFunde.Add($"{ist} {stufe} {ansichtName}: {fund}");
-                    }
-                }
-                layoutFunde.AddRange(P7W1AnsichtFehler.Select(f => $"{ist} {stufe} {f}"));
-                // Phase 12, Welle 1: Kleiderschrank (Anlegen mit Hinweis, Schrank, Kaufhaus ohne/voll, Wohnung, Zurueckverkaufen)
-                P7W1AnsichtFehler.Clear();
-                await foreach (var ansichtName in Gemessen364("P12W1Ansichten", MitSpiel ? P12W1Ansichten(ansicht) : Keine<string>()))
-                {
-                    foreach (var fund in Layoutpruefung.Pruefe(ansicht))
-                    {
-                        layoutFunde.Add($"{ist} {stufe} {ansichtName}: {fund}");
-                    }
-                }
-                layoutFunde.AddRange(P7W1AnsichtFehler.Select(f => $"{ist} {stufe} {f}"));
-                // Phase 12, Welle 2: PC zu Hause (Online-Shop, Kredite, Gezahltes), Uebersicht, Paket vor der Haustuer
-                P7W1AnsichtFehler.Clear();
-                await foreach (var ansichtName in Gemessen364("P12W2Ansichten", MitSpiel ? P12W2Ansichten(ansicht) : Keine<string>()))
-                {
-                    foreach (var fund in Layoutpruefung.Pruefe(ansicht))
-                    {
-                        layoutFunde.Add($"{ist} {stufe} {ansichtName}: {fund}");
-                    }
-                }
-                layoutFunde.AddRange(P7W1AnsichtFehler.Select(f => $"{ist} {stufe} {f}"));
-                // Phase 13 W5: Etagen (Knopf vor der Treppe, 1. Obergeschoss)
-                P7W1AnsichtFehler.Clear();
-                await foreach (var ansichtName in Gemessen364("P13W5Ansichten", MitSpiel ? P13W5Ansichten(ansicht) : Keine<string>()))
-                {
-                    foreach (var fund in Layoutpruefung.Pruefe(ansicht))
-                    {
-                        layoutFunde.Add($"{ist} {stufe} {ansichtName}: {fund}");
-                    }
-                }
-                layoutFunde.AddRange(P7W1AnsichtFehler.Select(f => $"{ist} {stufe} {f}"));
-                // Welle Q2: Questgeber draussen und im Laden
-                P7W1AnsichtFehler.Clear();
-                await foreach (var ansichtName in Gemessen364("Q2Ansichten", MitSpiel ? Q2Ansichten(ansicht) : Keine<string>()))
-                {
-                    foreach (var fund in Layoutpruefung.Pruefe(ansicht))
-                    {
-                        layoutFunde.Add($"{ist} {stufe} {ansichtName}: {fund}");
-                    }
-                }
-                layoutFunde.AddRange(P7W1AnsichtFehler.Select(f => $"{ist} {stufe} {f}"));
-                // Welle A 0.66.0: Figur auf dem Huegel
-                P7W1AnsichtFehler.Clear();
-                await foreach (var ansichtName in Gemessen364("GelaendeAnsichten", MitSpiel ? GelaendeAnsichten(ansicht) : Keine<string>()))
-                {
-                    foreach (var fund in Layoutpruefung.Pruefe(ansicht))
-                    {
-                        layoutFunde.Add($"{ist} {stufe} {ansichtName}: {fund}");
-                    }
-                }
-                layoutFunde.AddRange(P7W1AnsichtFehler.Select(f => $"{ist} {stufe} {f}"));
-                // Welle A 0.67.0: Questlog im Handy, Ortsliste mit Bus, im Bus
-                P7W1AnsichtFehler.Clear();
-                await foreach (var ansichtName in Gemessen364("QuestlogBusAnsichten", MitSpiel ? QuestlogBusAnsichten(ansicht) : Keine<string>()))
-                {
-                    foreach (var fund in Layoutpruefung.Pruefe(ansicht))
-                    {
-                        layoutFunde.Add($"{ist} {stufe} {ansichtName}: {fund}");
-                    }
-                }
-                layoutFunde.AddRange(P7W1AnsichtFehler.Select(f => $"{ist} {stufe} {f}"));
-                // Welle A 0.73.0: Knoepfe Einsteigen, Aussteigen, Haelt an der naechsten Haltestelle
-                P7W1AnsichtFehler.Clear();
-                await foreach (var ansichtName in Gemessen364("MitfahrtAnsichten", MitSpiel ? MitfahrtAnsichten(ansicht) : Keine<string>()))
-                {
-                    foreach (var fund in Layoutpruefung.Pruefe(ansicht))
-                    {
-                        layoutFunde.Add($"{ist} {stufe} {ansichtName}: {fund}");
-                    }
-                }
-                layoutFunde.AddRange(P7W1AnsichtFehler.Select(f => $"{ist} {stufe} {f}"));
-                // Welle D2: Leistungsanzeige im Spiel (Schalter an)
-                P7W1AnsichtFehler.Clear();
-                await foreach (var ansichtName in Gemessen364("LeistungsanzeigeAnsichten", MitSpiel ? LeistungsanzeigeAnsichten(ansicht) : Keine<string>()))
-                {
-                    foreach (var fund in Layoutpruefung.Pruefe(ansicht))
-                    {
-                        layoutFunde.Add($"{ist} {stufe} {ansichtName}: {fund}");
-                    }
-                }
-                layoutFunde.AddRange(P7W1AnsichtFehler.Select(f => $"{ist} {stufe} {f}"));
-                // Phase 8, W8b: neue Tueren (Bahnhof, Moebelhaus), Stellwerk mit Schild, Bahnhof innen als Wartehalle
-                P7W1AnsichtFehler.Clear();
-                await foreach (var ansichtName in Gemessen364("P8W8bAnsichten", MitSpiel ? P8W8bAnsichten(ansicht) : Keine<string>()))
-                {
-                    foreach (var fund in Layoutpruefung.Pruefe(ansicht))
-                    {
-                        layoutFunde.Add($"{ist} {stufe} {ansichtName}: {fund}");
-                    }
-                }
-                layoutFunde.AddRange(P7W1AnsichtFehler.Select(f => $"{ist} {stufe} {f}"));
-                // Phase 8, W10: Hinweisfeld zu (mit und ohne Meldung), Nacht, Uhr steht um 23 Uhr
-                P7W1AnsichtFehler.Clear();
-                await foreach (var ansichtName in Gemessen364("P8W10Ansichten", MitSpiel ? P8W10Ansichten(ansicht) : Keine<string>()))
-                {
-                    foreach (var fund in Layoutpruefung.Pruefe(ansicht))
-                    {
-                        layoutFunde.Add($"{ist} {stufe} {ansichtName}: {fund}");
-                    }
-                }
-                layoutFunde.AddRange(P7W1AnsichtFehler.Select(f => $"{ist} {stufe} {f}"));
                 // Phase 8, W10: Dashboard bei 1280 x 720 und 1920 x 1080 (nur einmal je Stufe, bei der Groesse "pc")
                 await foreach (var ansichtName in Gemessen364("P8W10DashboardAnsichten", MitLernen && name == "pc" ? P8W10DashboardAnsichten(ansicht) : Keine<string>()))
                 {
@@ -995,7 +658,7 @@ public static partial class AutoMessung
         Zustand.DesignAnwenden();
 
         ZeitenNotieren364();
-        Messwerte.Notiere(string.Create(inv, $"Layoutpruefung (Woerter, Knoepfe, Rand), {Einstellungen.Schriftgroessen.Count} Schriftstufen x {ansicht.GebauteSeiten.Keys.Count(id => id == Seiten.Spiel ? MitSpiel : MitLernen)} Seiten x {groessenJeStufe} Groessen: {layoutFunde.Count} Funde"));
+        Messwerte.Notiere(string.Create(inv, $"Layoutpruefung (Woerter, Knoepfe, Rand), {Einstellungen.Schriftgroessen.Count} Schriftstufen x {ansicht.GebauteSeiten.Keys.Count(_ => MitLernen)} Seiten x {groessenJeStufe} Groessen: {layoutFunde.Count} Funde"));
         if (MitLernen)
         {
             Messwerte.Notiere("  darin Welle 3: Fortschritt (je Ebene der Abdeckung die erste Zeile aufgeklappt) und Suche mit den Treffern zu \"Subnetz\"");
@@ -1018,13 +681,6 @@ public static partial class AutoMessung
             Messwerte.Notiere(string.Create(inv, $"  und {P8W8AnsichtenAnzahl} Ansichten der Welle W8 (Phase 8): Optionen \"Musik und Geräusche\" mit einem eigenen Lied, \"Vollbild\", \"Tastenbelegung\" mit Meldung \"schon belegt\", \"Grafik\" mit \"Spiel: neue Darstellung (Test)\""));
             Messwerte.Notiere(string.Create(inv, $"  und {PaketeAnsichtenAnzahl} Ansichten Inhaltspakete (A 0.87.0, Testquelle): alle Zustaende, ohne Netz, beim Laden mit Balken, Rueckfrage am Handy; A 0.91.0 Fachrichtungs-Paket mit neuem Stand, Entfernen gesperrt, Rueckfrage \"fehlt\""));
             Messwerte.Notiere(string.Create(inv, $"  und je Schriftstufe {P8W10DashboardAnsichtenAnzahl} Ansichten der Welle W10 (Phase 8): Dashboard bei 1280 x 720 und 1920 x 1080 (hoechstens Bildschirmgroesse)"));
-        }
-        if (MitSpiel)
-        {
-            Messwerte.Notiere(string.Create(inv, $"  und {P7W1AnsichtenAnzahl} Ansichten der Wellen W1/W4/W5 (Phase 7, Stadt in 3D im Vollbild, ohne Speichern): Stadt mit Namensschildern, Ortsliste offen, Moebelhaus geschlossen, Buero innen, Kunde innen, Wohnung beim Einrichten mit gewaehltem Moebel, ohne 3D (Hinweis und Ortsliste)"));
-            Messwerte.Notiere("  und die Spielansichten der Wellen W6/W7 (Phase 7): Platzwahl, Figur, Uebersicht, Meine Reise, Meilenstein, 9 Ticket-Bretter, 9 Firmen-Reiter; Moebelhaus und Elektromarkt innen (Eingang, Verkauf, Ware), Sortiment Moebelhaus und Elektromarkt mit zwei Teile-Typen (ohne Kaufen); W7b: Bank und Amt innen (Eingang, Schalter), Seiten Bank und Amt (ohne Schreiben)");
-            Messwerte.Notiere(string.Create(inv, $"  und {P8W8bAnsichtenAnzahl} Ansichten der Welle W8b (Phase 8): vor den Tueren von Bahnhof Talheim und Moebelhaus, am Stellwerk (Gehweg, Tuer, Schild), Bahnhof innen (Wartehalle)"));
-            Messwerte.Notiere(string.Create(inv, $"  und {P8W10AnsichtenAnzahl} Ansichten der Welle W10 (Phase 8): Hinweisfeld zu, zu mit Meldung, Stadt nachts um 21 Uhr, Uhr steht um 23 Uhr"));
         }
         Messwerte.Notiere(w4Gekuerzt.Count == 0
             ? "  W4-Ansichten in allen Groessen geprueft (Zeitgrenze 7,5 Minuten nicht erreicht)"

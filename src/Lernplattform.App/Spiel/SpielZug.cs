@@ -14,8 +14,12 @@ namespace Lernplattform.Spiel;
 /// </summary>
 public static class SpielZug
 {
-    /// <summary>Die Staedte im Fahrplan (Stadt 1 zuerst).</summary>
-    public static IReadOnlyList<FahrplanStadt> Fahrplan(SpielSitzung sitzung)
+    /// <summary>
+    /// Die Staedte im Fahrplan; <paramref name="gut"/> sagt, ob die Stadt eines geladenen Pakets laedt. A 1.67.0 (Weisung GU-45b
+    /// Punkt 1 = a): das Godot-Spiel bekommt diese Liste mit der Uebergabe (<c>GodotZug.MitFahrplan</c>, dort mit „gut“ = ja; das
+    /// Spiel prueft die Stadt beim Bau selbst und zeigt sonst „fehlerhaft“).
+    /// </summary>
+    public static IReadOnlyList<FahrplanStadt> Fahrplan(Func<string, bool> gut)
     {
         var verwaltung = PaketDienst.Verwaltung;
         var liste = new List<FahrplanStadt>
@@ -28,11 +32,11 @@ public static class SpielZug
             switch (z.Zustand)
             {
                 case PaketZustand.Geladen:
-                    liste.Add(sitzung.PaketStadtGut(z.Kennung) ? new(z.Kennung, z.Name, true)
+                    liste.Add(gut(z.Kennung) ? new(z.Kennung, z.Name, true)
                         : new(z.Kennung, z.Name, false, null, ZugTexte.Format(ZugTexte.Fehlerhaft, z.Name)));
                     break;
                 case PaketZustand.NeuerStand:
-                    liste.Add(new(z.Kennung, z.Name, sitzung.PaketStadtGut(z.Kennung),
+                    liste.Add(new(z.Kennung, z.Name, gut(z.Kennung),
                         Laedt ? null : (StadtSpiel.AktionPaketLaden + z.Kennung, ZugTexte.Format(ZugTexte.NeuerStand, z.Name))));
                     break;
                 case PaketZustand.NichtGeladen:
@@ -51,47 +55,36 @@ public static class SpielZug
     /// <summary>Laedt gerade ein Paket vom Bahnhof aus (dann keine Lade-Knoepfe).</summary>
     public static bool Laedt { get; private set; }
 
-    /// <summary>Knopf am Bahnhof oder im Hinweis „Paket laden?“; true = war einer davon.</summary>
-    public static bool Aktion(SpielSitzung sitzung, string aktion)
+    /// <summary>
+    /// A 1.67.0 (GU-45b Punkt 1): ein Knopf des Fahrplans im Godot-Spiel („Paket fehlt (…) – Laden“, „Weitere Städte suchen“),
+    /// ausgefuehrt von der App nach der Runde (das Laden braucht Netz und die Rueckfrage am Handy). Rueckgabe: die Zeile, die das
+    /// Spiel am Bahnhof zeigt (wie die alte Spielseite nach dem Knopf), null = keine.
+    /// </summary>
+    public static async Task<string?> GodotKnopfAsync(string aktion)
     {
-        if (aktion.StartsWith(StadtSpiel.AktionZug, StringComparison.Ordinal))
-        {
-            sitzung.ZugFahren(aktion[StadtSpiel.AktionZug.Length..]);
-            return true;
-        }
+        string? zeile = null;
         if (aktion.StartsWith(StadtSpiel.AktionPaketLaden, StringComparison.Ordinal))
         {
-            _ = LadenAsync(sitzung, aktion[StadtSpiel.AktionPaketLaden.Length..]);
-            return true;
+            var ergebnis = await LadenAsync(aktion[StadtSpiel.AktionPaketLaden.Length..], z => zeile = z, () => { });
+            return ergebnis == PaketTexte.Abgebrochen ? null : zeile;
         }
-        if (aktion == StadtSpiel.AktionPaketSuchen)
+        if (aktion == StadtSpiel.AktionPaketSuchen && !Laedt)
         {
-            _ = SuchenAsync(sitzung);
-            return true;
+            Laedt = true;
+            try
+            {
+                await Task.Run(() => PaketDienst.Verwaltung.SuchenAsync());
+            }
+            finally
+            {
+                Laedt = false;
+            }
+            return PaketDienst.Verwaltung.SuchFehler;
         }
-        return false;
+        return null;
     }
 
-    private static async Task SuchenAsync(SpielSitzung sitzung)
-    {
-        Laedt = true;
-        sitzung.Spiel.FahrplanNeu();
-        try
-        {
-            await Task.Run(() => PaketDienst.Verwaltung.SuchenAsync());
-        }
-        finally
-        {
-            Laedt = false;
-        }
-        sitzung.Spiel.FahrplanNeu(PaketDienst.Verwaltung.SuchFehler);
-    }
-
-    /// <summary>
-    /// Laedt das Paket <paramref name="kennung"/> wie die Karte in den Optionen (am Handy ohne WLAN erst die Rueckfrage mit der
-    /// Groesse). Danach zeigt die Sitzung die Stadt, in der die Figur ist (fehlte das Paket, geht es dort weiter).
-    /// </summary>
-    public static async Task<string?> LadenAsync(SpielSitzung sitzung, string kennung)
+    private static async Task<string?> LadenAsync(string kennung, Action<string> zeigen, Action nachher)
     {
         if (Laedt)
         {
@@ -105,7 +98,7 @@ public static class SpielZug
         if (verwaltung.Zeilen().FirstOrDefault(z => z.Kennung == kennung) is not { Angebot: { } angebot } zeile)
         {
             var grund = verwaltung.SuchFehler ?? PaketTexte.KeineVerbindung;
-            Zeigen(sitzung, grund);
+            zeigen(grund);
             return grund;
         }
         if (PaketDienst.MobilFrage(zeile) is { } frage && !await frage)
@@ -116,25 +109,15 @@ public static class SpielZug
         string? ergebnis;
         try
         {
-            Zeigen(sitzung, ZugTexte.Format(ZugTexte.Laedt, zeile.Name));
+            zeigen(ZugTexte.Format(ZugTexte.Laedt, zeile.Name));
             ergebnis = await Task.Run(() => verwaltung.LadenAsync(angebot, null, CancellationToken.None));
         }
         finally
         {
             Laedt = false;
         }
-        sitzung.Abgleichen();
-        Zeigen(sitzung, ergebnis ?? ZugTexte.Format(ZugTexte.Geladen, zeile.Name));
+        nachher();
+        zeigen(ergebnis ?? ZugTexte.Format(ZugTexte.Geladen, zeile.Name));
         return ergebnis;
-    }
-
-    private static void Zeigen(SpielSitzung sitzung, string zeile)
-    {
-        if (sitzung.Fehlt is { } f)
-        {
-            sitzung.Spiel.PaketFehlt(f.Kennung, f.Name, zeile);
-            return;
-        }
-        sitzung.Spiel.FahrplanNeu(zeile);
     }
 }
