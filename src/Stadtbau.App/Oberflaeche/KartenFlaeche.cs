@@ -1029,92 +1029,21 @@ public sealed partial class KartenFlaeche : Control
     /// <summary>Tasten fuer die Karte (vom Fenster weitergereicht); true = verarbeitet.</summary>
     public bool Taste(Key taste, KeyModifiers mod)
     {
-        var strg = mod.HasFlag(KeyModifiers.Control) || mod.HasFlag(KeyModifiers.Meta);
-        var schritt = Raster ? Bearbeitung.Raster : Bearbeitung.RasterFein;
-        switch (taste)
+        if (taste == Key.Escape && ArbeitsortAbbrechen())
         {
-            case Key.Escape when ArbeitsortAbbrechen():
-                return true;
-            case Key.Escape when ZiehAbbrechen():
-                return true;
-            case Key.Escape when ReiheAbbrechen():
-                return true;
-            case Key.Escape when TuerFuer is not null:
-                TuerSetzenBeenden();
-                Ablauf.Melden(Texte.TuerSetzenBeenden);
-                return true;
-            case Key.Escape when GelaendePinsel is not null:
-                if (_pinselZug.Count > 0)
-                {
-                    _pinselZug.Clear();
-                    InvalidateVisual();
-                }
-                else
-                {
-                    GelaendePinsel = null;
-                }
-                return true;
-            case Key.Escape when MassbandAn:
-                // S 0.27.0: erst die Messung leeren, dann das Massband beenden
-                if (Massband.Anfang is not null)
-                {
-                    Massband.Leeren();
-                    Ablauf.MassbandMelden();
-                    InvalidateVisual();
-                }
-                else
-                {
-                    MassbandAn = false;
-                }
-                return true;
-            case Key.Escape:
-                if (SetzenArt is null && Gewaehlt.Count == 0)
-                {
-                    // S 0.30.0: nichts mehr gewaehlt, dann endet „Mehrere wählen“
-                    MehrereWaehlen = false;
-                }
-                SetzenBeenden();
-                Waehlen(null);
-                return true;
-            case Key.U when !strg:
-                MehrereWaehlen = !MehrereWaehlen;
-                return true;
-            case Key.A when strg:
-                AlleWaehlen();
-                return true;
-            case Key.Delete or Key.Back when Gewaehlt.Count > 0:
-                Loeschen();
-                return true;
-            case Key.R when !strg && DrehbarBeimSetzen(SetzenArt):
-                SetzenDrehen(mod.HasFlag(KeyModifiers.Shift));
-                return true;
-            case Key.R when !strg && Gewaehlt.Count > 0:
-                Drehen(mod.HasFlag(KeyModifiers.Shift));
-                return true;
-            case Key.D when strg && Gewaehlt.Count > 0:
-                Kopieren();
-                return true;
-            case Key.M when !strg && SetzenArt == AussenArt.Kurve:
-                SetzenSpiegeln();
-                return true;
-            case Key.M when !strg && Auswahl is { } kurve && _projekt is not null && AussenBearbeitung.IstKurve(_projekt.AussenStand, kurve):
-                Spiegeln();
-                return true;
-            case Key.Left when Gewaehlt.Count > 0:
-                Verschieben(-schritt, 0);
-                return true;
-            case Key.Right when Gewaehlt.Count > 0:
-                Verschieben(schritt, 0);
-                return true;
-            case Key.Up when Gewaehlt.Count > 0:
-                Verschieben(0, -schritt);
-                return true;
-            case Key.Down when Gewaehlt.Count > 0:
-                Verschieben(0, schritt);
-                return true;
-            default:
-                return false;
+            return true;
         }
+        var genommen = Ablauf.Taste(taste.ToString(), mod.HasFlag(KeyModifiers.Control) || mod.HasFlag(KeyModifiers.Meta), mod.HasFlag(KeyModifiers.Shift), () =>
+        {
+            var zug = _pinselZug.Count > 0;
+            _pinselZug.Clear();
+            return zug;
+        });
+        if (genommen)
+        {
+            InvalidateVisual();
+        }
+        return genommen;
     }
 
     protected override void OnPointerPressed(PointerPressedEventArgs e)

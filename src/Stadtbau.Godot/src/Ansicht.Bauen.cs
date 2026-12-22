@@ -93,6 +93,8 @@ public partial class Ansicht : IDreiBild
             p.Geaendert += InnenProjektGeaendert;
         }
         OrteFuellen();
+        // S 0.84.0 (Fund der Fingerprobe): die Leisten sofort zeigen, nicht erst nach dem ersten Tipp in die Stadt
+        LeistenZeigen();
     }
 
     /// <summary>Die offene Stadt: das Projekt mit allen Aenderungen oder die Fassung von Stadt 1 (nur ansehen).</summary>
@@ -189,6 +191,33 @@ public partial class Ansicht : IDreiBild
 
     private readonly HashSet<long> _finger = [];
 
+    /// <summary>S 0.84.0: Tasten draussen wie bisher in 3D (Fund beim Entfernen der alten 3D-Ansicht: das Fenster kannte hier keine);
+    /// die der Fensterleiste hier, alles andere wertet <see cref="DreiAblauf.Taste"/> aus.</summary>
+    private bool DreiTaste(string taste, bool strg, bool umschalt)
+    {
+        switch (taste)
+        {
+            case "Z" when strg:
+                _projekt?.Rueckgaengig();
+                return true;
+            case "Y" when strg:
+                _projekt?.Wiederholen();
+                return true;
+            case "S" when strg:
+                Speichern();
+                return true;
+            case "L" when !strg:
+                _ablauf.MassbandAn = !_ablauf.MassbandAn;
+                return true;
+            case "E" when !strg:
+                _ablauf.Raster = !_ablauf.Raster;
+                Melden(Texte.Einrasten + (_ablauf.Raster ? ": an" : ": aus"));
+                return true;
+            default:
+                return _drei.Taste(taste, strg, umschalt);
+        }
+    }
+
     /// <summary>Maus und Finger an <see cref="DreiAblauf"/> (Bildpunkte der Bildflaeche). Aus Fingern nachgemachte Mausereignisse
     /// (Godot fuer die Knoepfe) zaehlen nicht doppelt.</summary>
     private void EingabeAnDrei(InputEvent e)
@@ -196,6 +225,13 @@ public partial class Ansicht : IDreiBild
         const long MausId = 1;
         switch (e)
         {
+            case InputEventKey { Pressed: true } t:
+                if (DreiTaste(AussenAblauf.TasteAusGodot(t.Keycode.ToString()), t.CtrlPressed || t.MetaPressed, t.ShiftPressed))
+                {
+                    LeistenZeigen();
+                    GetViewport().SetInputAsHandled();
+                }
+                return;
             case InputEventMouse em when em.Device == (int)InputEvent.DeviceIdEmulation:
                 return;
             case InputEventMouseButton { ButtonIndex: MouseButton.WheelUp or MouseButton.WheelDown, Pressed: true } rad:

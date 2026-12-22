@@ -85,6 +85,49 @@ public class DreiAblaufTests
         Assert.NotEqual(Direkt(300, 250, (k, b) => k.SetzenAn(b.X, b.Y), k => k.SetzenArt = AussenArt.Baum), Text(p));
     }
 
+    /// <summary>S 0.84.0: die Tasten draussen (Godot-Namen) wirken wie bisher in der 3D-Ansicht; ohne Wirkung = false.</summary>
+    [Fact]
+    public void Tasten_WirkenDraussenWieBisher()
+    {
+        var (d, bild, p) = Neu();
+        bool Taste(string godot, bool strg = false, bool umschalt = false) => d.Taste(AussenAblauf.TasteAusGodot(godot), strg, umschalt);
+        int Baeume() => AussenBearbeitung.Alle(p.AussenStand).Count(z => z.Stelle.Art == AussenArt.Baum);
+        // Kamera ohne Auswahl
+        var k = bild.Kamera!;
+        var (x, abstand, neigung, drehung) = (k.ZielX, k.Abstand, k.Neigung, k.Drehung);
+        Assert.True(Taste("Left"));
+        Assert.NotEqual(x, k.ZielX);
+        Assert.True(Taste("KpAdd"));
+        Assert.True(k.Abstand < abstand);
+        Assert.True(Taste("Pagedown") && k.Neigung != neigung);
+        Assert.True(Taste("Q") && k.Drehung != drehung);
+        Assert.False(Taste("I"));
+        Assert.False(Taste("Delete"));
+        // Setzen, Escape beendet das Setzen, Auswahl schieben, kopieren, loeschen
+        d.Karte.SetzenArt = AussenArt.Baum;
+        Klick(d, 400, 300);
+        Assert.True(Taste("Escape"));
+        Assert.Null(d.Karte.SetzenArt);
+        var s = AussenBearbeitung.Alle(p.AussenStand).First(z => z.Stelle.Art == AussenArt.Baum);
+        d.Karte.Waehlen(s.Stelle);
+        (x, var vorher) = (k.ZielX, Text(p));
+        Assert.True(Taste("Right"));
+        Assert.Equal(x, k.ZielX);
+        Assert.NotEqual(vorher, Text(p));
+        var zahl = Baeume();
+        Assert.True(Taste("D", strg: true));
+        Assert.Equal(zahl + 1, Baeume());
+        Assert.True(Taste("Backspace"));
+        Assert.Equal(zahl, Baeume());
+        d.Karte.MassbandAn = true;
+        Assert.True(Taste("Escape"));
+        Assert.False(d.Karte.MassbandAn);
+        // das Godot-Fenster gibt draussen jede Taste hierher
+        var fenster = File.ReadAllText(Path.Combine(Daten.Wurzel, "src", "Stadtbau.Godot", "src", "Ansicht.Bauen.cs"));
+        Assert.Contains("DreiTaste(AussenAblauf.TasteAusGodot(t.Keycode.ToString())", fenster, StringComparison.Ordinal);
+        Assert.Contains("_drei.Taste(taste, strg, umschalt)", fenster, StringComparison.Ordinal);
+    }
+
     [Fact]
     public void Ziehen_GewaehltesStueck_GleichVerschieben()
     {

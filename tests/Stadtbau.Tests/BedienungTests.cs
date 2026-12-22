@@ -153,8 +153,19 @@ public class BedienungTests
                 tasten.Add(m.Groups[1].Value);
             }
         }
-        // 3D-Ansicht: Drei.Taste nutzt die Tastenbelegung des Spiels (Q dreht, + und - zoomen, Pfeile schieben); E ist im
-        // Werkzeug „Einrasten“ und Eingabe (hineingehen) gibt es im Werkzeug nicht
+        // S 0.84.0: 3D gibt es nur noch im Godot-Fenster (Godot-Namen der Tasten); die Tasten draussen wertet Stadtbau.Core aus
+        foreach (var datei in Directory.GetFiles(Path.Combine(Daten.Wurzel, "src", "Stadtbau.Godot", "src"), "*.cs")
+            .Concat(Directory.GetFiles(Path.Combine(Daten.Wurzel, "src", "Stadtbau.Core"), "*Ablauf.Tasten.cs")))
+        {
+            foreach (var zeile in File.ReadLines(datei).Where(z => z.TrimStart().StartsWith("case ", StringComparison.Ordinal)))
+            {
+                foreach (System.Text.RegularExpressions.Match m in System.Text.RegularExpressions.Regex.Matches(zeile.Split(" when ")[0], @"\bKey\.([A-Z][A-Za-z0-9]*)\b|(?<=case |or )""([A-Z][A-Za-z]*)"""))
+                {
+                    tasten.Add(AussenAblauf.TasteAusGodot(m.Groups[1].Success ? m.Groups[1].Value : m.Groups[2].Value));
+                }
+            }
+        }
+        // Kamera-Tasten nach der Tastenbelegung des Spiels (Q dreht, + und - zoomen); dass sie wirken, prueft DreiAblaufTests
         foreach (var t in new[] { "Q", "OemPlus", "Add", "OemMinus", "Subtract" })
         {
             tasten.Add(t);
