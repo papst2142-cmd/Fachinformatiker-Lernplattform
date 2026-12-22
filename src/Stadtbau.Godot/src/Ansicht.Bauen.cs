@@ -73,6 +73,8 @@ public partial class Ansicht : IDreiBild
         _ablauf.Zurueck = a => Callable.From(a).CallDeferred();
         _ablauf.Gemeldet += Melden;
         _drei = new DreiAblauf(_ablauf, this);
+        // S 0.84.0 (GU-45j): das Vorrechnen der Fassade laeuft nie neben dem Neubau der Stadt
+        _ablauf.VorrechnenNach = () => _neubau;
         _zeichen = new Zeichenflaeche { Zeichner = Zeichnen, MouseFilter = Control.MouseFilterEnum.Ignore };
         _zeichen.SetAnchorsPreset(Control.LayoutPreset.FullRect);
         var ebene = new CanvasLayer { Layer = 1 };
@@ -128,6 +130,7 @@ public partial class Ansicht : IDreiBild
             }
             return (d, szene ?? throw new InvalidOperationException("keine Szene"));
         });
+        _ablauf.VorrechnenErneuern();
     }
 
     /// <summary>Je Bild: ist die neue Stadt fertig, sie in diesem Bild abbauen und neu aufbauen (Kamera bleibt).</summary>

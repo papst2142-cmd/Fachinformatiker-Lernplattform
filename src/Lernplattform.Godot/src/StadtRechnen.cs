@@ -314,15 +314,14 @@ public static class StadtRechnen
         d.Zeilen = (int)Math.Ceiling(szene.Tiefe / weg.Schritt);
         d.Frei = new byte[((d.Spalten * d.Zeilen) + 7) / 8];
         d.Boden = new float[d.Spalten * d.Zeilen];
-        for (var z = 0; z < d.Zeilen; z++)
+        // S 0.84.0 (GU-45j, Aenderung unter 0,4 s): je Zeile unabhaengig (alles nur gelesen), daher gleichzeitig; die Bits danach
+        var frei = new bool[d.Boden.Length];
+        Parallel.For(0, d.Zeilen, z =>
         {
             for (var x = 0; x < d.Spalten; x++)
             {
                 var i = (z * d.Spalten) + x;
-                if (weg.IstFrei((x, z)))
-                {
-                    d.Frei[i / 8] |= (byte)(1 << (i % 8));
-                }
+                frei[i] = weg.IstFrei((x, z));
                 var (mx, mz) = weg.Mitte((x, z));
                 d.Boden[i] = szene.BodenHoehe((float)mx, (float)mz);
                 // GP-33: die Figur steht auf der neuen obersten Schicht (Gehweg, Pflaster-Weg, Strasse ...), sonst auf dem Gelaende
@@ -330,6 +329,13 @@ public static class StadtRechnen
                 {
                     d.Boden[i] = Math.Max(d.Boden[i], oben.Neu);
                 }
+            }
+        });
+        for (var i = 0; i < frei.Length; i++)
+        {
+            if (frei[i])
+            {
+                d.Frei[i / 8] |= (byte)(1 << (i % 8));
             }
         }
         // Startpunkt wie im Spiel: Stehplatz des Start-Orts, sonst Mitte der Haeuser

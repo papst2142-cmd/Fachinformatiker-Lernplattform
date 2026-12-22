@@ -139,7 +139,11 @@ public sealed class TuerFassade
     }
 
     /// <summary>Fassade des Hauses <paramref name="s"/> aus dem Projekt (baut die Szene, darf im Hintergrund laufen); null ohne Haus.</summary>
-    public static TuerFassade? Rechnen(Projekt p, PyObjekt aussen, AussenStelle s)
+    public static TuerFassade? Rechnen(Projekt p, PyObjekt aussen, AussenStelle s) => RechnenAbbrechbar(p, aussen, s, CancellationToken.None);
+
+    /// <summary>Wie <see cref="Rechnen"/>; <paramref name="abbruch"/>: das Vorrechnen beim Waehlen hoert auf, sobald es niemand mehr
+    /// braucht (S 0.84.0).</summary>
+    public static TuerFassade? RechnenAbbrechbar(Projekt p, PyObjekt aussen, AussenStelle s, CancellationToken abbruch)
     {
         // S 0.49.0: ein schraeg gedrehtes Haus im Rahmen des Hauses rechnen (ohne feine Drehung, Tuer und Weg zurueckgedreht)
         var lage = AussenBearbeitung.Gueltig(aussen, s) ? AussenBearbeitung.HausLage(aussen, s) : default;
@@ -148,7 +152,8 @@ public sealed class TuerFassade
             return null;
         }
         var stand = StandOhneVersatz(lage.Aktiv ? AussenBearbeitung.OhneFeinDrehung(aussen, s) : aussen, s);
-        if (p.SzeneOhneLaternen(stand, mitGebaeuden: true) is not { } szene || Aus(szene, stand, s, p.Daten) is not { } f)
+        abbruch.ThrowIfCancellationRequested();
+        if (p.SzeneOhneLaternen(stand, mitGebaeuden: true) is not { } szene || AusAbbrechbar(szene, stand, s, p.Daten, abbruch) is not { } f)
         {
             return null;
         }
@@ -158,6 +163,9 @@ public sealed class TuerFassade
 
     /// <summary>Fassade des Hauses <paramref name="s"/> in der Szene (gebaut aus <see cref="StandOhneVersatz"/>), null ohne Haus.</summary>
     public static TuerFassade? Aus(StadtSzene szene, PyObjekt aussen, AussenStelle s, Spieldaten? daten = null)
+        => AusAbbrechbar(szene, aussen, s, daten, CancellationToken.None);
+
+    private static TuerFassade? AusAbbrechbar(StadtSzene szene, PyObjekt aussen, AussenStelle s, Spieldaten? daten, CancellationToken abbruch)
     {
         if (szene.Grafik is not { } grafik)
         {
@@ -277,6 +285,7 @@ public sealed class TuerFassade
             }
             foreach (var t in Proben(l))
             {
+                abbruch.ThrowIfCancellationRequested();
                 var w = wand.Bei(t);
                 // Sammelliste 312: auf der eigenen Tuer des Modells wie in der Ausgangsstadt ist die Tuer des Modells die Tuer
                 if (mtueren.Where(m => m.Eigene && MathF.Abs(m.T - t) <= StadtTueren.HalbRahmen).Select(m => ((float, Vector2, bool)?)m).FirstOrDefault() is { } eig)
