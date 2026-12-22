@@ -26,6 +26,12 @@ internal static partial class Program
         {
         }
         VelopackApp.Build().SetAutoApplyOnStartup(false).SetLogger(new Updatequelle.Protokoll(ordner.Wurzel)).Run();
+        if (OperatingSystem.IsWindows() && Environment.GetEnvironmentVariable(Werkzeugordner.Umgebung) is not { Length: > 0 })
+        {
+            // Sammelliste 250: Daten aus dem alten Ordner (= Installationsordner) einmal herueberkopieren. Wie bis S 0.83.0 gleich nach
+            // Velopack und vor jedem anderen Weg (Lauf 1724: hinter der Update-Probe kopierte sie nichts, die Probe sah keine Daten)
+            Datenumzug.Windows(ordner);
+        }
         if (Environment.GetEnvironmentVariable(UpdateProbe.Umgebung) is { Length: > 0 } probe)
         {
             // nur CI (Weisung P12-107 Punkt 3): Suche gegen das echte GitHub ohne Fenster
@@ -39,11 +45,6 @@ internal static partial class Program
         if (Wert(UpdateBote.Laden) is { } geladen)
         {
             return Laden(geladen, Wert(UpdateBote.Warten), ordner.Wurzel);
-        }
-        if (OperatingSystem.IsWindows() && Environment.GetEnvironmentVariable(Werkzeugordner.Umgebung) is not { Length: > 0 })
-        {
-            // Sammelliste 250: Daten aus dem alten Ordner (= Installationsordner) einmal herueberkopieren
-            Datenumzug.Windows(ordner);
         }
         return FensterStarten(args, ordner);
     }
