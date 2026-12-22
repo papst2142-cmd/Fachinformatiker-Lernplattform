@@ -49,6 +49,25 @@ public class GodotAnsichtAndroidTests
     }
 
     [Fact]
+    public void GodotBibliothek_BringtIhreAndroidXAbhaengigkeitenMit_OhneAvalonia()
+    {
+        // Lauf 1721: seit T7 ohne Avalonia.Android fehlte androidx.fragment (GodotActivity erbt von FragmentActivity), javac brach ab.
+        // Die Abhaengigkeiten aus Godots build.gradle muessen direkt am Godot-Teil der Werkzeug-APK haengen, nicht an einem Fremdpaket.
+        var targets = Datei(Godot + "Godot.targets");
+        var gruppe = Regex.Match(targets, @"<ItemGroup Condition=""'\$\(GodotAar\)' != ''"">(.*?)</ItemGroup>", RegexOptions.Singleline);
+        Assert.True(gruppe.Success, "ItemGroup mit GodotAar fehlt");
+        Assert.Contains("<PackageReference Include=\"Xamarin.AndroidX.Fragment\" />", gruppe.Groups[1].Value, StringComparison.Ordinal);
+        Assert.Contains("<PackageReference Include=\"Xamarin.AndroidX.DocumentFile\" />", gruppe.Groups[1].Value, StringComparison.Ordinal);
+        var versionen = Datei("Directory.Packages.props");
+        Assert.Contains("<PackageVersion Include=\"Xamarin.AndroidX.Fragment\" Version=\"1.8.9.2\" />", versionen, StringComparison.Ordinal);
+        Assert.Contains("<PackageVersion Include=\"Xamarin.AndroidX.DocumentFile\" Version=\"1.1.0.3\" />", versionen, StringComparison.Ordinal);
+        // dieselben Versionen stehen schon in der Lizenzliste (ausgeliefert mit der Lernplattform)
+        var hinweise = Datei("THIRD_PARTY_NOTICES.txt");
+        Assert.Contains("- Xamarin.AndroidX.Fragment (1.8.9.2) |", hinweise, StringComparison.Ordinal);
+        Assert.Contains("- Xamarin.AndroidX.DocumentFile (1.1.0.3) |", hinweise, StringComparison.Ordinal);
+    }
+
+    [Fact]
     public void ExportPresets_AndroidNurArm64_EmulatorNurX86_64()
     {
         var cfg = Datei("src/Stadtbau.Godot/export_presets.cfg");

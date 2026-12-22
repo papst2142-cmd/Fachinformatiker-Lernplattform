@@ -20,6 +20,11 @@
   </ItemGroup>
   <ItemGroup Condition="'$(GodotAar)' != ''">
     <AndroidLibrary Include="$(GodotAar)" Bind="false" />
+    <!-- Abhaengigkeiten der Godot-Bibliothek (Godot 4.8 platform/android/java/lib/build.gradle: androidx.fragment, androidx.documentfile).
+         Kamen bis T7 ueber Avalonia.Android; ohne sie findet javac FragmentActivity nicht (Lauf 1721) und die Ansicht faende sie
+         zur Laufzeit nicht. Lernplattform.Android bekommt sie weiter ueber Avalonia.Android. -->
+    <PackageReference Include="Xamarin.AndroidX.Fragment" />
+    <PackageReference Include="Xamarin.AndroidX.DocumentFile" />
     <AndroidJavaSource Include="$(MSBuildThisFileDirectory)java/io/github/papst2142cmd/stadtbau/ansicht/Ansicht.java" Bind="false" />
     <AndroidJavaSource Include="$(MSBuildThisFileDirectory)java/io/github/papst2142cmd/stadtbau/ansicht/AnsichtApp.java" Bind="false" />
     <AndroidManifestOverlay Include="$(MSBuildThisFileDirectory)AndroidManifest.Ansicht.xml" />
