@@ -1046,6 +1046,7 @@ jobs:
       # S 0.84.0 (Weisung P12-1008, GU-45j): Emulator-Probe Werkzeug -> 3D-Ansicht in Godot -> Werkzeug. Eigene APK fuer den Emulator
       # (x86_64, Godot-Export "Android Emulator", Testschluessel dieses Laufs, nie ausgeliefert), eigener Emulator mit
       # swangle_indirect wie die Godot-Probe des Spiels (godot_spiel.yml); Ablauf und Urteil werkzeuge/stadtbau/ansicht_emulator.sh
+      # GU-45n: B1 = zwei Runden mit der geltenden Fassung von Stadt 1, B2 = eine Aenderung per Finger, speichern, zurueck
       - name: Emulator-Probe Ansicht, APK bauen (x86_64, Godot eingebaut)
         id: ansichtbau
         if: "!cancelled() && steps.werkzeug_apk.outcome == 'success'"

@@ -31,6 +31,7 @@ public class MainActivity : AvaloniaMainActivity
             vorher?.Invoke(ansicht, fenster);
         };
 #endif
+        GodotAnsichtStart.WerkzeugMerken();
         base.OnCreate(savedInstanceState);
         _dichte = Resources?.Configuration?.DensityDpi ?? 0;
         // S 0.70.0 (Nico P12-504, Antwort 3a) und P12-506: Hersteller, Modell, Android-Version, Chip, Speicher, Bildschirm und

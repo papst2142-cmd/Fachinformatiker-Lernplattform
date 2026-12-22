@@ -42,15 +42,20 @@ public partial class Ansicht
     private void EndeNachPruefen()
     {
         var jetzt = Time.GetTicksMsec();
-        if (_endeNachMs == -2)
+        if (_endeNachMs == -2 && Wert("--ende-nach") is not null && AustauschOrdner() is not null)
+        {
+            GD.Print("STADTBAU_GODOT stadt_steht ms=" + jetzt.ToString(CultureInfo.InvariantCulture));
+            _endeNachMs = -3;
+        }
+        if (_endeNachMs == -3 && !RechenprobeFertig())
+        {
+            return;
+        }
+        if (_endeNachMs is -2 or -3)
         {
             _endeNachMs = Wert("--ende-nach") is { } s && AustauschOrdner() is not null
                 ? jetzt + (double.Parse(s, CultureInfo.InvariantCulture) * 1000)
                 : -1;
-            if (_endeNachMs > 0)
-            {
-                GD.Print("STADTBAU_GODOT stadt_steht ms=" + jetzt.ToString(CultureInfo.InvariantCulture));
-            }
         }
         if (_endeNachMs > 0 && jetzt >= _endeNachMs)
         {
