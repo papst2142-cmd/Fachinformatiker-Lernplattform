@@ -253,10 +253,7 @@ public sealed partial class Hauptansicht
     /// <summary>Fund draussen antippen: Draufsicht, an die Stelle.</summary>
     internal void StadtFundOeffnen(StadtbauFund f)
     {
-        if (_innen || _geschichteOffen || _inhalt.Content != _kartenAnsicht)
-        {
-            ReiterZeigen(innen: false);
-        }
+        DraussenZeigen();
         ZuAussenFund(f);
     }
 }

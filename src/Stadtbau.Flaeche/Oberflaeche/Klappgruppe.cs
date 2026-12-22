@@ -56,8 +56,8 @@ internal sealed class Klappgruppe : Border
             Content = zeile,
             HorizontalAlignment = HorizontalAlignment.Stretch,
             HorizontalContentAlignment = HorizontalAlignment.Stretch,
-            Padding = new Thickness(16, 12),
-            CornerRadius = new CornerRadius(15),
+            Padding = new Thickness(12, 10),
+            CornerRadius = new CornerRadius(11),
             Background = Brushes.Transparent,
             BorderThickness = new Thickness(0),
         };
@@ -75,9 +75,9 @@ internal sealed class Klappgruppe : Border
         {
             Inhalt.Children.Add(c);
         }
-        _koerper = new Border { Child = Inhalt, Padding = new Thickness(16, 4, 16, 16) };
+        _koerper = new Border { Child = Inhalt, Padding = new Thickness(12, 0, 12, 12) };
         Child = new StackPanel { Children = { Kopf, _koerper } };
-        CornerRadius = new CornerRadius(16);
+        CornerRadius = new CornerRadius(12);
         BorderThickness = new Thickness(1);
         this.Farbe(BackgroundProperty, "Pinsel.card").Farbe(BorderBrushProperty, "Pinsel.border");
         _offen = !offen;

@@ -136,10 +136,12 @@ public sealed class GrundrissFlaeche : Control
             return;
         }
         double b = Py.F(g["breite"]), h = Py.F(g["hoehe"]);
+        // die Aussenwaende stehen ausserhalb der Flaeche des Raums und gehoeren mit ins Bild
+        var dicke = Wege.Wandstuecke(g).Aggregate(0.0, (d, w) => Math.Max(d, Math.Max(Math.Max(-w.Item1, -w.Item2), Math.Max(w.Item3 - b, w.Item4 - h))));
         const double rand = 24;
         // Welle Q: unten bleibt der Platz der Kamera-Karte frei
         var hoehe = Math.Max(2 * rand + 24, Bounds.Height - UntenFrei);
-        _zoom = Math.Max(4, Math.Min((Bounds.Width - (2 * rand)) / b, (hoehe - (2 * rand)) / h));
+        _zoom = Math.Max(4, Math.Min((Bounds.Width - (2 * rand)) / (b + (2 * dicke)), (hoehe - (2 * rand)) / (h + (2 * dicke))));
         _versatz = new Point((Bounds.Width - (b * _zoom)) / 2, (hoehe - (h * _zoom)) / 2);
         _eingepasst = true;
         _einpassZoom = _zoom;

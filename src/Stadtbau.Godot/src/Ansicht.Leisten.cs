@@ -352,7 +352,10 @@ public partial class Ansicht
         KlappenBauen(thema, sk);
         _ablauf.SetzenGeaendert += StueckGewaehlt;
         _ablauf.PinselGeaendert += StueckGewaehlt;
-        _ablauf.OrtGewaehlt += InnenOeffnen;
+        if (_teil is null)
+        {
+            _ablauf.OrtGewaehlt += InnenOeffnen;
+        }
         _ablauf.AuswahlGeaendert += LeistenZeigen;
         _ablauf.SetzenGeaendert += LeistenZeigen;
         _ablauf.MehrereGeaendert += LeistenZeigen;

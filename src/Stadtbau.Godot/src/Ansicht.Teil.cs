@@ -1,3 +1,4 @@
+using Godot;
 using Stadtbau.Core;
 
 namespace Stadtbau.GodotWerkzeug;
@@ -9,18 +10,116 @@ namespace Stadtbau.GodotWerkzeug;
 public partial class Ansicht
 {
     /// <summary>Was das Werkzeug mitgibt.</summary>
-    internal sealed record Teil(Werkzeugordner Ordner, double Skala, Action<string> Melden);
+    internal sealed record Teil(Werkzeugordner Ordner, double Skala, Action<string> Melden, AussenAblauf Aussen, Func<string, InnenAblauf> Innen);
 
     private Teil? _teil;
     private bool _ruht;
 
     /// <summary>Vor dem Einhaengen setzen.</summary>
-    internal void AlsTeil(Teil teil) => _teil = teil;
+    internal void AlsTeil(Teil teil)
+    {
+        _teil = teil;
+        _ablauf = teil.Aussen;
+    }
 
-    /// <summary>Kopfleiste: nur die Vorschau (Tag, Jahreszeit, Fest) bleibt, alles andere steht in der Kopfzeile des Werkzeugs.</summary>
+    /// <summary>Je Ablauf des Werkzeugs eine Auswertung (sie haengt an seinen Ereignissen).</summary>
+    private readonly Dictionary<InnenAblauf, InnenDreiAblauf> _innenDreiJe = [];
+
+    private InnenDreiAblauf InnenDreiFuer(InnenAblauf grund)
+    {
+        if (!_innenDreiJe.TryGetValue(grund, out var d))
+        {
+            _innenDreiJe[grund] = d = new InnenDreiAblauf(grund, this) { Zurueck = a => Callable.From(a).CallDeferred() };
+        }
+        return d;
+    }
+
+    internal void KameraSchritt(DreiKamera schritt)
+    {
+        switch (schritt)
+        {
+            case DreiKamera.Ganz when InnenOffen:
+                InnenGanz();
+                break;
+            case DreiKamera.Ganz:
+                _drei.GanzeStadt();
+                break;
+            case DreiKamera.Naeher or DreiKamera.Weiter:
+                var f = schritt == DreiKamera.Naeher ? 1.25f : 0.8f;
+                if (InnenOffen)
+                {
+                    _innenDrei?.Zoomen(f);
+                }
+                else
+                {
+                    _drei.Zoomen(f);
+                }
+                break;
+            default:
+                var grad = schritt == DreiKamera.Steiler ? 8 : -8;
+                if (InnenOffen)
+                {
+                    _innenDrei?.Kippen(grad);
+                }
+                else
+                {
+                    _drei.Kippen(grad);
+                }
+                break;
+        }
+    }
+
+    /// <summary>Stelle, auf die die Kamera zeigt, sobald die Stadt steht.</summary>
+    private (float X, float Y)? _hin;
+
+    internal void Hinfahren(double x, double y)
+    {
+        _hin = ((float)x, (float)y);
+        HinfahrenPruefen();
+    }
+
+    private void HinfahrenPruefen()
+    {
+        if (_hin is not { } h || _k is not { } k || InnenOffen || EntwurfOffen)
+        {
+            return;
+        }
+        _hin = null;
+        k.Setzen(h.X, h.Y);
+        k.ZielY = _szene?.Gelaende is null ? 0f : _szene.BodenHoehe(h.X, h.Y);
+        if (k.Abstand > 30)
+        {
+            k.Zoomen(k.Abstand / 30);
+        }
+    }
+
+    /// <summary>Tasten fuer Stadt und Innenraum; „Gebäude entwerfen“ bekommt sie ueber den Platz.</summary>
+    internal bool Taste(string taste, bool strg, bool umschalt) =>
+        !EntwurfOffen && _k is not null && (InnenOffen ? InnenTaste(taste, strg, umschalt) : _drei.Taste(taste, strg, umschalt));
+
+    internal DreiVorschau Vorschau
+    {
+        get => new(_minute == Nacht, _jahreszeit, _fest);
+        set
+        {
+            if (value.Nacht != (_minute == Nacht))
+            {
+                _lichtWahl.Select(value.Nacht ? 1 : 0);
+                _minute = value.Nacht ? Nacht : Tag;
+                LichtSetzen();
+            }
+            _jahrWahl.Select(GodotAnsicht.Jahreszeiten.Select(j => j.Wert).ToList().IndexOf(value.Jahreszeit));
+            _festWahl.Select(GodotAnsicht.Feste.Select(f => f.Wert).ToList().IndexOf(value.Fest));
+            VorschauNeu();
+        }
+    }
+
+    internal event Action? VorschauGeaendert;
+
+    /// <summary>Kopfleiste nur im Editor, dort nur die Vorschau; alles andere steht im Fenster des Werkzeugs.</summary>
     private void TeilEinrichten()
     {
-        foreach (var k in _kopfReihe.GetChildren().OfType<Godot.Control>().TakeWhile(k => k != _lichtWahl))
+        foreach (var k in _kopfReihe.GetChildren().OfType<Control>().TakeWhile(k => k != _lichtWahl))
         {
             k.Visible = false;
         }
@@ -66,7 +165,7 @@ public partial class Ansicht
             // der angefangene Entwurf: erst fragen
             EntwurfZurueckFragen();
         }
-        else if (InnenOffen && GodotAnsicht.InnenAus(ziel) != _innenOrt)
+        else if (InnenOffen && GodotAnsicht.InnenAus(ziel) is null)
         {
             InnenSchliessen();
         }

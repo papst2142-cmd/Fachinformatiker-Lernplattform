@@ -27,7 +27,7 @@ public partial class Ansicht : IDreiBild
     internal static Func<GrafikBibliothek, GrafikBibliothek> GrafikDazu(StadtFassung stand) =>
         g => Ansicht3D.MitGebaeuden(Katalog.Aktiv?.MitStuecken(g, stand) ?? g, stand) ?? g;
 
-    private readonly AussenAblauf _ablauf = new();
+    private AussenAblauf _ablauf = new();
 
     /// <summary>S 0.83.0 (Weisung P12-1012): Vorrat zwischen den Rechnungen der Stadt dieses Projekts (Oeffnen und jede Aenderung).</summary>
     private StadtRechnen.Teilbau _teilbau = new();
@@ -70,9 +70,12 @@ public partial class Ansicht : IDreiBild
 
     private void BauenEinrichten()
     {
-        // Rueckruf aus dem Hintergrund (Pruefung des Schattens, Fassade der Tuer) auf den Faden der Oberflaeche
-        _ablauf.Zurueck = a => Callable.From(a).CallDeferred();
-        _ablauf.Gemeldet += Melden;
+        if (_teil is null)
+        {
+            // Rueckruf aus dem Hintergrund (Pruefung des Schattens, Fassade der Tuer) auf den Faden der Oberflaeche
+            _ablauf.Zurueck = a => Callable.From(a).CallDeferred();
+            _ablauf.Gemeldet += Melden;
+        }
         _drei = new DreiAblauf(_ablauf, this);
         // S 0.84.0 (GU-45j): das Vorrechnen der Fassade laeuft nie neben dem Neubau der Stadt
         _ablauf.VorrechnenNach = () => _neubau;
@@ -86,7 +89,10 @@ public partial class Ansicht : IDreiBild
     /// <summary>Ein Projekt ist offen: der Ablauf zeigt es, jede Aenderung baut die Stadt neu.</summary>
     private void BauenMitProjekt(Projekt p)
     {
-        _ablauf.Zeigen(p.NurLesen ? null : p);
+        if (_teil is null)
+        {
+            _ablauf.Zeigen(p.NurLesen ? null : p);
+        }
         if (!p.NurLesen)
         {
             p.Geaendert += NeubauAnstossen;
@@ -485,7 +491,7 @@ public partial class Ansicht : IDreiBild
     private Vector2 SchildStelle(float hoehe)
     {
         var x = (_links is { Visible: true } ? _links.Size.X : 0) + 16;
-        var unten = _kameraLeiste is { Visible: true } ? _kameraLeiste.Size.Y + 8 : 0;
+        var unten = _teil is not null ? 60 * Skalierung() : _kameraLeiste is { Visible: true } ? _kameraLeiste.Size.Y + 8 : 0;
         return new Vector2(x, hoehe - 32 - unten);
     }
 }

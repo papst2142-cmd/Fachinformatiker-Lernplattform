@@ -28,8 +28,12 @@ public sealed class FarbWahl
     /// <summary>Zuletzt gewaehlter Teil (bleibt fuer das naechste Gebaeude).</summary>
     public static string Teil { get; set; } = Gebaeudefarben.Teile[0];
 
-    public FarbWahl(Func<string, string?> lesen, Action<string, string?> setzen)
+    /// <summary>false = der Teil ist schon gewaehlt (Karte „Farben“), die Knoepfe Fassade, Dach, Rahmen, Tuer fallen weg.</summary>
+    private readonly bool _mitTeilen;
+
+    public FarbWahl(Func<string, string?> lesen, Action<string, string?> setzen, bool mitTeilen = true)
     {
+        _mitTeilen = mitTeilen;
         _lesen = lesen;
         _setzen = setzen;
         _vorschau.Farbe(Border.BorderBrushProperty, "Pinsel.field_border");
@@ -85,7 +89,10 @@ public sealed class FarbWahl
             k.Click += (_, _) => TeilWaehlen(t);
             reiter.Children.Add(k);
         }
-        _inhalt.Children.Add(reiter);
+        if (_mitTeilen)
+        {
+            _inhalt.Children.Add(reiter);
+        }
         var jetzt = _lesen(Teil);
         var tuer = Teil == Gebaeudefarben.TuerSchluessel;
         var name0 = tuer

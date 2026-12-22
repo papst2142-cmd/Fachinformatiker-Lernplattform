@@ -111,6 +111,7 @@ public partial class Ansicht
             return;
         }
         (_jahreszeit, _fest) = (jahreszeit, fest);
+        VorschauGeaendert?.Invoke();
         if (_projekt is null && _fassung is null)
         {
             return;
@@ -129,7 +130,10 @@ public partial class Ansicht
             p.Geaendert -= NeubauAnstossen;
             p.Geaendert -= InnenProjektGeaendert;
         }
-        _ablauf.Zeigen(null);
+        if (_teil is null)
+        {
+            _ablauf.Zeigen(null);
+        }
         _projekt = null;
         _fassung = null;
         _neubau = null;

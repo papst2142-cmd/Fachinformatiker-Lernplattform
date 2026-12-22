@@ -241,6 +241,7 @@ public partial class Ansicht : StadtBild
         InnenPruefen();
         GrenzenNachBau();
         ZielOeffnen();
+        HinfahrenPruefen();
         _zeichen.QueueRedraw();
         delta = InnenprobeTakt(EntwurfprobeTakt(BauprobeTakt(BilderprobeTakt(WechselprobeTakt(delta)))));
         BauprobeSchritt();

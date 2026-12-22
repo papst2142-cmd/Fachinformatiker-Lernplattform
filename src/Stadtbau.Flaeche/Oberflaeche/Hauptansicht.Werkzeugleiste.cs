@@ -4,13 +4,14 @@ using Texte = Stadtbau.Core.Texte;
 namespace Stadtbau.Oberflaeche;
 
 /// <summary>
-/// Welle S 0.27.0 (Weisung P12-118 Teil B, Entwuerfe Meldung P12-79 Bilder 3–5): Werkzeugleiste oben links in der Ansicht
-/// „Stadt von oben“ mit „Wählen“, „Maßband“, „Ebenen ▾“ und „Notiz“ (in 3D nur „Wählen“ und „Maßband“). Rechts zeigt die
+/// Welle S 0.27.0 (Weisung P12-118 Teil B): „Wählen“, „Maßband“, „Ebenen“ und „Notiz“; seit S 0.84.0 Eintraege der Menues unten im
+/// Bild (<see cref="KnopfleisteOrdnen"/>). Rechts zeigt die
 /// Karte „Ausgewähltes Stück“ beim Massband die Erklaerung und beim Notiz-Zettel das Textfeld.
 /// </summary>
 public sealed partial class Hauptansicht
 {
-    private readonly WrapPanel _werkzeugLeiste = new() { Margin = new Thickness(Kamerakarte.Rand, Kamerakarte.Rand, Kamerakarte.Rand, 0), VerticalAlignment = VerticalAlignment.Top, HorizontalAlignment = HorizontalAlignment.Left };
+    /// <summary>Sammelt die Eintraege beim Bau; zu sehen sind sie in den Menues.</summary>
+    private readonly WrapPanel _werkzeugLeiste = new();
     private Button _waehlenChip = null!;
     private Button _massbandChip = null!;
     private Button _ebenenChip = null!;
@@ -23,7 +24,7 @@ public sealed partial class Hauptansicht
         CornerRadius = new CornerRadius(12),
         BorderThickness = new Thickness(1),
         HorizontalAlignment = HorizontalAlignment.Left,
-        VerticalAlignment = VerticalAlignment.Top,
+        VerticalAlignment = VerticalAlignment.Bottom,
         IsVisible = false,
         MinWidth = 240,
     };
@@ -35,11 +36,10 @@ public sealed partial class Hauptansicht
     internal Button MehrereKnopf => _mehrereChip;
     internal Button EbenenKnopf => _ebenenChip;
     internal Border EbenenListe => _ebenenKarte;
-    internal WrapPanel WerkzeugLeiste => _werkzeugLeiste;
     internal IReadOnlyDictionary<Ebene, CheckBox> EbenenSchalter => _ebenenSchalter;
     internal string EbenenHinweisText => _ebenenHinweis.IsVisible ? _ebenenHinweis.Text ?? "" : "";
 
-    /// <summary>Die Leiste und die Liste der Ebenen ueber die Mitte legen (oben links); die Karte haelt oben ihren Platz frei.</summary>
+    /// <summary>Die Eintraege bauen und die Liste der Ebenen ueber die Mitte legen.</summary>
     private void WerkzeugLeisteBauen(Grid mitte)
     {
         _waehlenChip = Chip(Texte.Waehlen, Texte.WaehlenTipp, () =>
@@ -92,16 +92,9 @@ public sealed partial class Hauptansicht
         _ebenenKarte.BoxShadow = BoxShadows.Parse("0 6 18 0 #40000000");
         _ebenenKarte.Vorlese(Texte.EbenenTitel);
 
-        mitte.Children.Add(_werkzeugLeiste);
         mitte.Children.Add(_ebenenKarte);
-        // Weisung P12-137: Anzeigen der Draufsicht und der 3D-Ansicht liegen nie unter der Kamera-Karte, der Werkzeugleiste
-        // oder der Liste der Ebenen
-        Karte.Verdecker = v => Anzeigen.Rahmen(v, _kameraAussen, _werkzeugLeiste, _ebenenKarte, _grenzLeiste);
-        _werkzeugLeiste.SizeChanged += (_, _) =>
-        {
-            _ebenenKarte.Margin = new Thickness(Kamerakarte.Rand + 150, _werkzeugLeiste.Bounds.Bottom, 0, 0);
-            Karte.ObenFrei = _werkzeugLeiste.Bounds.Bottom;
-        };
+        // Weisung P12-137: Anzeigen der Draufsicht liegen nie unter den Knoepfen, der Grenzen-Anzeige oder der Liste der Ebenen
+        Karte.Verdecker = v => Anzeigen.Rahmen(v, [.. _fuss.Verdeckt, _ebenenKarte]);
 
         // gemerkte Ebenen
         EbenenSetzen(WerkzeugEinstellungen.EbenenAus(_ordner), merken: false);
@@ -184,17 +177,13 @@ public sealed partial class Hauptansicht
         AutomationProperties.SetName(_mehrereChip, Karte.MehrereWaehlen ? Texte.Gewaehlt(Texte.MehrereWaehlen) : Texte.MehrereWaehlen);
         ChipMarkieren(_massbandChip, massband);
         ChipMarkieren(_ebenenChip, _ebenenKarte.IsVisible);
-        if (_einfuegenChip is not null)
-        {
-            _einfuegenChip.IsVisible = !LeisteEingeklappt;
-        }
         if (_waermeChip is not null)
         {
             _waermeLegende.IsVisible = Karte.WaermeAn;
         }
         var aus = Karte.EbenenAus.Count;
         _ebenenHinweis.Text = Texte.EbenenAusHinweis(aus);
-        _ebenenHinweis.IsVisible = aus > 0 && !LeisteEingeklappt;
+        _ebenenHinweis.IsVisible = aus > 0;
         LeisteZeigen();
     }
 

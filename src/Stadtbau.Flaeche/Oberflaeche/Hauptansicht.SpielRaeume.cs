@@ -21,16 +21,12 @@ public sealed partial class Hauptansicht
     /// <summary>Liste der Raeume (Gruppen-Ueberschrift, dann je Raum ein Knopf mit Umbruch; eine Auswahlliste schnitt lange Namen ab).</summary>
     private readonly StackPanel _spielRaumWahl = new() { Spacing = 4 };
     private readonly Dictionary<string, RadioButton> _spielRaumKnoepfe = [];
-    private readonly ContentControl _spielRaumMitte = new() { Margin = new Thickness(12) };
     private readonly StackPanel _spielRaumMasse = new() { Spacing = 4 };
     private bool _spielRaumWahlFuellt;
     private string? _spielRaumOffen;
 
     /// <summary>Knopf „Räume des Spiels ansehen“ in den Innenraeumen (Start-Test).</summary>
     internal Button? SpielRaeumeKnopf { get; private set; }
-
-    /// <summary>Knoepfe „In 3D ansehen“ und „Zurück zum Grundriss“ der Ansicht (Start-Test).</summary>
-    internal Button? SpielRaum3DKnopf { get; private set; }
 
     /// <summary>Zeigt die Mitte gerade die Ansicht „Räume des Spiels“?</summary>
     internal bool ZeigtSpielRaeume => _spielRaumAnsicht is not null && ReferenceEquals(_inhalt.Content, _spielRaumAnsicht);
@@ -43,6 +39,7 @@ public sealed partial class Hauptansicht
     {
         var k = Schrift.Knopf(Texte.SpielRaeumeKnopf).Vorlese(Texte.SpielRaeumeKnopf).Mit(Texte.SpielRaeumeKnopfTipp);
         k.HorizontalAlignment = HorizontalAlignment.Stretch;
+        k.Margin = new Thickness(0);
         k.Click += (_, _) => SpielRaeumeZeigen(null);
         SpielRaeumeKnopf = k;
         return k;
@@ -111,11 +108,16 @@ public sealed partial class Hauptansicht
             k.IsChecked = s == schluessel;
         }
         _spielRaumWahlFuellt = false;
+        var in3D = ZeigtDrei && ZeigtSpielRaeume && SpielRaumFlaeche.Ablauf.Ort != schluessel;
         SpielRaumFlaeche.Zeigen(_projekt, schluessel);
         SpielRaumMasseZeigen(schluessel);
         // Welle S 0.64.0 (Weisung P12-381): Karte „Raum ändern“ und Fundliste
         SpielRaumAendernZeigen();
         Melden(Texte.SpielRaumGeoeffnet(_projekt.SpielRaumName(schluessel), _projekt.SpielRaumInBearbeitung(schluessel)));
+        if (in3D)
+        {
+            Innen3DOeffnen();
+        }
     }
 
     /// <summary>Masse des Raums wie im Spiel (nach jeder Aenderung neu).</summary>
@@ -157,28 +159,7 @@ public sealed partial class Hauptansicht
 
         // Mitte 2D: der gesperrte Grundriss mit Kamera-Karte (Zoom, ganzer Raum, In 3D ansehen)
         SpielRaumFlaeche.Vorlese(Texte.SpielRaumGrundriss);
-        Button Klein(string text, string name, string tipp, Action a)
-        {
-            var k = Schrift.Knopf(text).Vorlese(name).Mit(tipp);
-            k.Click += (_, _) => a();
-            return k;
-        }
-        var drei = Klein(Texte.SpielRaum3DKnopf, Texte.SpielRaum3DKnopf, Texte.SpielRaum3DTipp, () => DreiZeigen(_spielRaumOffen is { } r ? GodotAnsicht.ZielInnen(r) : null));
-        SpielRaum3DKnopf = drei;
-        var karte2D = Kamerakarte.Bauen(new WrapPanel
-        {
-            Children =
-            {
-                Klein("+", Texte.Vergroessern, Texte.ZoomTipp, SpielRaumFlaeche.Vergroessern),
-                Klein("−", Texte.Verkleinern, Texte.ZoomTipp, SpielRaumFlaeche.Verkleinern),
-                Klein(Texte.GanzenRaumZeigen, Texte.GanzenRaumZeigen, Texte.GanzenRaumZeigenTipp, SpielRaumFlaeche.Einpassen),
-                drei,
-            },
-        });
-        karte2D.MaxWidth = 440;
-        var rahmen2D = new Border { Child = SpielRaumFlaeche, CornerRadius = new CornerRadius(12), ClipToBounds = true, BorderThickness = new Thickness(1) }
-            .Farbe(Border.BorderBrushProperty, "Pinsel.border");
-        _spielRaumMitte.Content = Kamerakarte.Ueber(rahmen2D, karte2D, h => SpielRaumFlaeche.UntenFrei = h);
+        var fuss = InnenFussBauen(_spielRaumMitte, SpielRaumFlaeche, null);
 
         var rechts = new StackPanel
         {
@@ -190,15 +171,8 @@ public sealed partial class Hauptansicht
         };
         // Welle S 0.64.0: Karten „Raum ändern“ und Fundliste oben
         rechts.Children.InsertRange(0, SpielRaumAendernKarten());
-        var rechtsRollen = new ScrollViewer { Content = new Border { Child = rechts, Padding = new Thickness(0, 0, Dialog.RandFuerLeiste, 0) }, Margin = new Thickness(0, 12, 12, 12) };
-
-        var g = new Grid { ColumnDefinitions = new ColumnDefinitions("260,*,340") };
-        g.Children.Add(linksRollen);
-        Grid.SetColumn(_spielRaumMitte, 1);
-        g.Children.Add(_spielRaumMitte);
-        Grid.SetColumn(rechtsRollen, 2);
-        g.Children.Add(rechtsRollen);
-        return g;
+        var rechtsRollen = new ScrollViewer { Content = new Border { Child = rechts, Padding = new Thickness(0, 0, Dialog.RandFuerLeiste, 0) } };
+        return SpaltenBauen(new Grid(), linksRollen, fuss, rechtsRollen);
     }
 
 }

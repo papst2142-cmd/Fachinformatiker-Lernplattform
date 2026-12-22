@@ -77,14 +77,17 @@ public partial class Ansicht
             _klappAnsicht = ansicht;
             _klappen.Zuklappen();
         }
-        var bauen = _ablauf.Projekt is not null && ansicht == 0;
-        var innen = ansicht == 2 && !SpielRaeume.Ist(_innenOrt);
+        // im Fenster des Werkzeugs stehen Stuecke, Auswahl und Kamera neben und auf dem Bild; hier bleibt nur der Editor
+        var allein = _teil is null;
+        _klappZeile.Visible = _klappen.Klein && (allein || EntwurfOffen);
+        var bauen = allein && _ablauf.Projekt is not null && ansicht == 0;
+        var innen = allein && ansicht == 2 && !SpielRaeume.Ist(_innenOrt);
         var frei = !_klappen.Klein || _klappen.Offen == LeistenKlappen.Teil.Keins;
         var menue = _klappen.Zeigen(LeistenKlappen.Teil.Menue, _projekt is not null || _fassung is not null);
         var links = _klappen.Zeigen(LeistenKlappen.Teil.Links);
         var rechts = _klappen.Zeigen(LeistenKlappen.Teil.Rechts);
         // im Editor steht unter „Menü“ seine eigene Leiste (Speichern, Zurück, Ebene)
-        _kopf.Visible = menue && !(_klappen.Klein && EntwurfOffen);
+        _kopf.Visible = menue && (allein ? !(_klappen.Klein && EntwurfOffen) : EntwurfOffen && !_klappen.Klein);
         _entwurfOben.Visible = EntwurfOffen && menue;
         _links.Visible = bauen && links;
         _entwurfLinks.Visible = EntwurfOffen && links;
@@ -92,9 +95,9 @@ public partial class Ansicht
         _rechts.Visible = bauen && rechts;
         _entwurfRechts.Visible = EntwurfOffen && rechts;
         _innenRechts.Visible = innen && rechts;
-        _kameraLeiste.Visible = ansicht == 0 && frei;
+        _kameraLeiste.Visible = allein && ansicht == 0 && frei;
         _entwurfKamera.Visible = EntwurfOffen && frei;
-        _innenKamera.Visible = InnenOffen && frei;
+        _innenKamera.Visible = allein && InnenOffen && frei;
 
         _klappMenue.SetPressedNoSignal(menue);
         _klappLinks.SetPressedNoSignal(links);

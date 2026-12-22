@@ -37,6 +37,7 @@ internal sealed partial class Fenster(string[] argumente) : Node
         }
         StadtbauApp.Quelle = Quelle.Lesen;
         B.Dispatcher.UIThread.Uhr = () => Time.GetTicksUsec() / 1000.0;
+        B.Schrift.Finger = OS.HasFeature("mobile") || argumente.Contains("--finger");
         StadtbauApp.Einrichten();
         B.Plattform.Aktuell = new GodotPlattform();
         _buehne = new Buehne();
@@ -92,7 +93,11 @@ internal sealed partial class Fenster(string[] argumente) : Node
         }
         var fenster = GetWindow();
         fenster.Title = Werkzeug.Kennzeile;
-        fenster.MinSize = (Vector2I)((Vector2)Kleinstes * (float)skala);
+        if (!B.Schrift.Finger)
+        {
+            // mit --finger (Handy am PC ansehen) darf es kleiner sein
+            fenster.MinSize = (Vector2I)((Vector2)Kleinstes * (float)skala);
+        }
         if (Wert("--resolution") is null && !OS.GetCmdlineArgs().Contains("--resolution"))
         {
             var platz = DisplayServer.ScreenGetUsableRect(fenster.CurrentScreen);

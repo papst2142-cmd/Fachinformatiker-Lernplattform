@@ -69,24 +69,14 @@ public sealed partial class Hauptansicht
 
     private Border KopfBauen()
     {
-        // Titelzeile: links Projekt und Speicherstand, rechts die Menues und "Werkzeug beenden"
         _titel.VerticalAlignment = VerticalAlignment.Center;
         _titel.TextTrimming = TextTrimming.CharacterEllipsis;
+        _titel.TextWrapping = TextWrapping.NoWrap;
         _speicherStand.VerticalAlignment = VerticalAlignment.Center;
         _paketZeile.VerticalAlignment = VerticalAlignment.Center;
-        var titelLinks = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 10, Children = { _titel, _speicherStand, _paketZeile } };
         var projekt = MenueKnopf(Texte.MenueProjekt, Texte.MenueProjekt + " ▾", _projektMenue);
-        var einstellungen = MenueKnopf(Texte.MenueEinstellungen, "⚙ " + Texte.MenueEinstellungen + " ▾", _einstellungenMenue);
+        var einstellungen = MenueKnopf(Texte.MenueEinstellungen, Texte.MenueEinstellungen + " ▾", _einstellungenMenue);
         _beenden.Margin = new Thickness(0);
-        var rechts = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8, Children = { projekt, einstellungen, _beenden } };
-        _versionKopf.VerticalAlignment = VerticalAlignment.Center;
-        AutomationProperties.SetName(_versionKopf, Texte.VersionKopfName);
-        var titelZeile = new Grid { ColumnDefinitions = new ColumnDefinitions("*,Auto,Auto"), ColumnSpacing = 12 };
-        titelZeile.Children.Add(titelLinks);
-        Grid.SetColumn(_versionKopf, 1);
-        titelZeile.Children.Add(_versionKopf);
-        Grid.SetColumn(rechts, 2);
-        titelZeile.Children.Add(rechts);
 
         // Menue Projekt (Punkt 3) und Menue Einstellungen (Punkt 5)
         Eintrag(_projektMenue, Texte.MenueProjekt, Texte.Neu, () => _ = NeuAsync());
@@ -111,58 +101,27 @@ public sealed partial class Hauptansicht
             Child = Schrift.Text(Texte.Version + ": " + Werkzeug.Kennzeile, "Klein", farbe: "Pinsel.muted"),
         });
 
-        // Reiter als eine zusammenhaengende Leiste (Punkt 1), rechts daneben die Pfeile (Punkt 4)
-        var leiste = new StackPanel { Orientation = Orientation.Horizontal };
-        // Sammelliste 378 (Weisung P12-298): Spielgeschichte, Quests, Questgeber unter „Spiel ▾“, „Gebäude entwerfen“ nach 3D
-        foreach (var name in SpielReiterAltFuerTests ? Reiter : ReiterLeiste)
+        // Bereiche als eine zusammenhaengende Leiste; 3D steht daneben, die drei Seiten unter „Spiel ▾“ in der Seitenleiste
+        var bereiche = new List<Button>();
+        foreach (var name in ReiterLeiste)
         {
-            var k = Schrift.Knopf(name).Mit(Texte.KopfTipps[name]);
-            k.CornerRadius = new CornerRadius(0);
-            k.BorderThickness = new Thickness(0);
+            var k = Schrift.Knopf(name == Texte.Ansicht3D ? Texte.Als3D : name == Texte.SpielMenue ? Texte.SpielMenue + " ▾" : BereichName(name))
+                .Mit(name == Texte.Ansicht3D ? Texte.Als3DTipp : name == Texte.Draufsicht ? Texte.BereichStadtTipp : Texte.KopfTipps[name]);
             k.Margin = new Thickness(0);
-            k.Padding = new Thickness(18, 10);
-            k.MinHeight = EintragHoehe;
-            if (name == Texte.SpielMenue)
-            {
-                if (k.Content is TextBlock spielText)
-                {
-                    spielText.Text = Texte.SpielMenue + " ▾";
-                }
-                k.Vorlese(Texte.SpielMenueName);
-                k.Click += (_, _) => SpielMenueGedrueckt();
-            }
-            else
-            {
-                k.Click += (_, _) => ReiterGedrueckt(name);
-            }
+            k.Click += (_, _) => BereichOeffnen(name);
             _kopf[name] = k;
-            if (!SpielReiterAltFuerTests && SpielSeiten.Contains(name))
+            if (name != Texte.Ansicht3D && !SpielSeiten.Contains(name))
             {
-                continue;
+                bereiche.Add(k);
             }
-            if (leiste.Children.Count > 0)
-            {
-                leiste.Children.Add(new Border { Width = 1 }.Farbe(Border.BackgroundProperty, "Pinsel.border"));
-            }
-            leiste.Children.Add(k);
         }
-        var reiterRahmen = new Border
-        {
-            Child = leiste,
-            CornerRadius = new CornerRadius(12),
-            ClipToBounds = true,
-            BorderThickness = new Thickness(1),
-            HorizontalAlignment = HorizontalAlignment.Left,
-        }.Farbe(Border.BorderBrushProperty, "Pinsel.border").Farbe(Border.BackgroundProperty, "Pinsel.card_alt");
-        AutomationProperties.SetName(reiterRahmen, Texte.ReiterName);
-        if (!SpielReiterAltFuerTests)
-        {
-            SpielSeitenleisteFuellen();
-        }
+        var bereichRahmen = Umschalter([.. bereiche]);
+        AutomationProperties.SetName(bereichRahmen, Texte.ReiterName);
+        SpielSeitenleisteFuellen();
         var pfeile = new StackPanel
         {
             Orientation = Orientation.Horizontal,
-            Spacing = 6,
+            Spacing = 8,
             VerticalAlignment = VerticalAlignment.Center,
             Children =
             {
@@ -170,9 +129,7 @@ public sealed partial class Hauptansicht
                 PfeilKnopf(Texte.Wiederholen, "M 16,5 L 21,10 L 16,15 M 21,10 L 10,10 C 6.5,10 4,12.5 4,15.5 C 4,18.5 6.5,21 9.5,21 L 13,21", Wiederholen),
             },
         };
-        var reiterZeile = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 16, Children = { reiterRahmen, pfeile } };
-
-        var kopf = new StackPanel { Spacing = 10, Children = { titelZeile, reiterZeile } };
+        var kopf = KopfzeileBauen(bereichRahmen, pfeile, projekt, einstellungen);
 
         // Menue-Ebene: ein Tippen neben das Menue schliesst es
         _menueKarte.Farbe(Border.BackgroundProperty, "Pinsel.card").Farbe(Border.BorderBrushProperty, "Pinsel.border_hi");
@@ -188,13 +145,13 @@ public sealed partial class Hauptansicht
 
         WerkzeugVollbild.Geaendert += VollbildText;
         VollbildText();
-        return new Border { Padding = new Thickness(16, 10, 16, 10), Child = kopf }.Farbe(Border.BackgroundProperty, "Pinsel.card");
+        return kopf;
     }
 
     private Button MenueKnopf(string name, string text, StackPanel menue)
     {
         var k = Schrift.Knopf(text).Vorlese(name).Mit(Texte.KopfTipps[name]);
-        k.MinHeight = EintragHoehe;
+        k.Margin = new Thickness(0);
         k.Click += (_, _) =>
         {
             if (_menueEbene.IsVisible && _menueAnker == k)
@@ -233,6 +190,11 @@ public sealed partial class Hauptansicht
         };
         _kopf[text] = k;
         MenueEintraege[menueName].Add(k);
+        if (Schrift.Finger)
+        {
+            // Tablet und Handy: Kuerzel nur dem Screenreader nennen (Tastatur kann angeschlossen sein)
+            taste = null;
+        }
         if (taste is null)
         {
             menue.Children.Add(k);
@@ -257,9 +219,10 @@ public sealed partial class Hauptansicht
         var pfad = new Path
         {
             Data = Geometry.Parse(daten),
-            Width = 25,
-            Height = 26,
-            StrokeThickness = 2.2,
+            Width = 20,
+            Height = 20,
+            Stretch = Stretch.Uniform,
+            StrokeThickness = 2,
             StrokeLineCap = PenLineCap.Round,
             StrokeJoin = PenLineJoin.Round,
         };
@@ -267,14 +230,15 @@ public sealed partial class Hauptansicht
         var k = new Button
         {
             Content = pfad,
-            Width = EintragHoehe,
-            Height = EintragHoehe,
+            Width = Schrift.KnopfHoehe,
+            Height = Schrift.KnopfHoehe,
             Padding = new Thickness(0),
-            CornerRadius = new CornerRadius(EintragHoehe / 2),
+            CornerRadius = new CornerRadius(Schrift.Rundung),
+            BorderThickness = new Thickness(1),
             HorizontalContentAlignment = HorizontalAlignment.Center,
             VerticalContentAlignment = VerticalAlignment.Center,
         }.Vorlese(name).Mit(Texte.KopfTipps[name]);
-        k.Farbe(Button.BackgroundProperty, "Pinsel.card_alt");
+        k.Farbe(Button.BackgroundProperty, "Pinsel.card_alt").Farbe(Button.BorderBrushProperty, "Pinsel.border_hi");
         k.Click += (_, _) => aktion();
         _kopf[name] = k;
         return k;
@@ -297,7 +261,15 @@ public sealed partial class Hauptansicht
         }
         else if (name == Texte.Ansicht3D)
         {
-            DreiZeigen();
+            // dieselbe Stelle in 3D: der offene Raum oder die Stadt
+            if (_innen)
+            {
+                Innen3DOeffnen();
+            }
+            else
+            {
+                DreiZeigen();
+            }
         }
         else if (name == Texte.Spielgeschichte)
         {
@@ -312,13 +284,22 @@ public sealed partial class Hauptansicht
     private void MenueZeigen(Button anker, StackPanel menue)
     {
         _menueAnker = anker;
-        _menueKarte.Child = menue;
+        _menueKarte.Child = null;
+        foreach (var teil in menue == _allesMenue ? [] : (StackPanel[])[_projektMenue, _einstellungenMenue])
+        {
+            _allesMenue.Children.Remove(teil);
+        }
+        _menueKarte.Child = new ScrollViewer { Content = menue };
         if (BildschirmEintrag is { } bildschirm)
         {
             bildschirm.IsVisible = WerkzeugVollbild.WahlZeigen;
         }
         var unten = anker.TranslatePoint(new Point(anker.Bounds.Width, anker.Bounds.Height), this) ?? new Point(Bounds.Width - 16, 60);
-        _menueKarte.Margin = new Thickness(0, unten.Y + 4, Math.Max(8, Bounds.Width - unten.X), 0);
+        var linksBuendig = unten.X < Bounds.Width / 2;
+        _menueKarte.HorizontalAlignment = linksBuendig ? HorizontalAlignment.Left : HorizontalAlignment.Right;
+        _menueKarte.Margin = linksBuendig ? new Thickness(Math.Max(8, unten.X - anker.Bounds.Width), unten.Y + 4, 0, 0)
+            : new Thickness(0, unten.Y + 4, Math.Max(8, Bounds.Width - unten.X), 0);
+        _menueKarte.MaxHeight = Math.Max(120, Bounds.Height - unten.Y - 12);
         _menueEbene.IsVisible = true;
         if (MenueEintraege.TryGetValue(MenueName(anker) ?? "", out var eintraege) && eintraege.FirstOrDefault(e => e.IsVisible && e.IsEnabled) is { } erster)
         {
@@ -341,7 +322,7 @@ public sealed partial class Hauptansicht
     internal void TitelSetzen()
     {
         _versionKopf.IsVisible = !VersionAltFuerTests;
-        _titel.Text = _projekt is null ? Werkzeug.Name : Texte.ProjektTitel(_projekt.Name) + (_projekt.NurLesen ? " (nur ansehen)" : "");
+        _titel.Text = _projekt is null ? Werkzeug.Name : _projekt.Name + (_projekt.NurLesen ? " (nur ansehen)" : "");
         SpeicherStandZeigen();
     }
 
@@ -349,7 +330,7 @@ public sealed partial class Hauptansicht
     {
         _speicherStand.IsVisible = _projekt is { NurLesen: false };
         var offen = Ungespeichert;
-        _speicherStand.Text = "· " + (offen ? Texte.NichtGespeichert : Texte.SpeicherStand);
+        _speicherStand.Text = offen ? Texte.NichtGespeichert : Texte.GespeichertKurz;
         _speicherStand.Farbe(TextBlock.ForegroundProperty, offen ? "Pinsel.red" : "Pinsel.green");
         PaketZeileZeigen(offen);
     }
@@ -514,8 +495,7 @@ public sealed partial class Hauptansicht
         // vorher pruefen: eine nicht eingehaengte Liste gilt sonst als „zu sehen“ (keine verborgenen Eltern)
         if (c is Button lb && _leisteMenues.FirstOrDefault(m => m.Value.Children.Contains(lb)).Key is { } leisteMenue)
         {
-            return !c.IsVisible ? -1 : LeisteMenueOffen == leisteMenue && c.IsEffectivelyVisible ? 0
-                : _leisteKnoepfe[leisteMenue].IsEffectivelyVisible ? 1 : -1;
+            return !c.IsVisible ? -1 : _fuss.Offen == leisteMenue && c.IsEffectivelyVisible ? 0 : leisteMenue.IsEffectivelyVisible ? 1 : -1;
         }
         if (c.IsEffectivelyVisible)
         {

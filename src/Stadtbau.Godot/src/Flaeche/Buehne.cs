@@ -134,13 +134,13 @@ internal sealed partial class Buehne : Control
         }
         var u = e.Umformung;
         var eigene = skala * u.Faktor;
+        var schneiden = false;
         if (e.LageNeu || s.Skala != eigene)
         {
             RenderingServer.CanvasItemSetTransform(s.Flaeche, new Transform2D(0, new Vector2(
                 Mathf.Round((float)((e.Bounds.X + u.Versatz.X) * skala)), Mathf.Round((float)((e.Bounds.Y + u.Versatz.Y) * skala)))));
-            RenderingServer.CanvasItemSetClip(s.Flaeche, e.ClipToBounds);
-            RenderingServer.CanvasItemSetCustomRect(s.Flaeche, e.ClipToBounds, new Rect2(0, 0, (float)(e.Bounds.Width * eigene), (float)(e.Bounds.Height * eigene)));
             e.LageNeu = false;
+            schneiden = true;
         }
         var klar = (float)(e.Opacity * e.Blass);
         if (s.Klar != klar)
@@ -157,6 +157,13 @@ internal sealed partial class Buehne : Control
             e.RenderOben(_zeichner);
             _zeichner.Fertig();
             _gezeichnet++;
+            schneiden = true;
+        }
+        if (schneiden)
+        {
+            // nach dem Zeichnen: das Leeren der Zeichenflaeche nimmt ihr auch den Ausschnitt
+            RenderingServer.CanvasItemSetClip(s.Flaeche, e.ClipToBounds);
+            RenderingServer.CanvasItemSetCustomRect(s.Flaeche, e.ClipToBounds, new Rect2(0, 0, (float)(e.Bounds.Width * eigene), (float)(e.Bounds.Height * eigene)));
         }
         s.Skala = eigene;
         var kinder = e.Kinder;

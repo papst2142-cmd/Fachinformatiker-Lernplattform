@@ -35,20 +35,49 @@ internal sealed partial class DreiAnsicht : Node, IDreiAnsicht
 
     public Action<string>? Meldung { get; set; }
 
+    public AussenAblauf? Aussen { get; set; }
+
+    public Func<string, InnenAblauf>? Innen { get; set; }
+
     public void Zeigen(Projekt? projekt, string? ziel)
     {
         if (_ansicht is null)
         {
             _ansicht = GD.Load<PackedScene>("res://Ansicht.tscn").Instantiate<Ansicht>();
-            _ansicht.AlsTeil(new Ansicht.Teil(StadtbauApp.Ordner, _buehne.Skala, t => Meldung?.Invoke(t)));
+            _ansicht.AlsTeil(new Ansicht.Teil(StadtbauApp.Ordner, _buehne.Skala, t => Meldung?.Invoke(t),
+                Aussen ?? new AussenAblauf(), o => Innen?.Invoke(o) ?? new InnenAblauf()));
+            _ansicht.VorschauGeaendert += () => VorschauGeaendert?.Invoke();
             Groesse();
             _bereich.AddChild(_ansicht);
         }
         _ansicht.Zeigen(projekt, ziel);
     }
 
-    /// <summary>„Zurück“ am Tablet: erst aus Innenraum oder Editor zur Stadt.</summary>
-    public bool Zurueck() => _ansicht is { Ruht: false } a && a.InnenOderEntwurfVerlassen();
+    public void Kamera(DreiKamera schritt) => _ansicht?.KameraSchritt(schritt);
+
+    public void Hinfahren(double x, double y) => _ansicht?.Hinfahren(x, y);
+
+    public bool Taste(string taste, bool strg, bool umschalt) => _ansicht?.Taste(taste, strg, umschalt) == true;
+
+    public DreiVorschau Vorschau
+    {
+        get => _ansicht?.Vorschau ?? new DreiVorschau();
+        set
+        {
+            if (_ansicht is { } a)
+            {
+                a.Vorschau = value;
+                VorschauGeaendert?.Invoke();
+            }
+        }
+    }
+
+    public event Action? VorschauGeaendert;
+
+    public void GrenzenMessen() => _ = _ansicht?.GrenzenMessenAsync();
+
+    /// <summary>„Zurück“ am Tablet: aus dem Editor zur Stadt.</summary>
+    public bool Zurueck() => _ansicht is { Ruht: false, EntwurfOffen: true } a && a.InnenOderEntwurfVerlassen();
 
     private void Groesse()
     {

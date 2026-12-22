@@ -18,17 +18,10 @@ namespace Stadtbau.Oberflaeche;
 /// (Katalog links, Grundriss in der Mitte, Auswahl, Raum, Grenzen und Pruefungen rechts) und seit Welle 3 (Weisung P12-18)
 /// 3D-Ansicht. Die Draufsicht bearbeitet die Stadt draussen (Katalog links, Karte, Auswahl und Pruefungen draussen rechts),
 /// die 3D-Ansicht zeigt die Stadt wie das Spiel (Tag/Nacht, Jahreszeit, Fest, Probe laufen, Grenzen der Gesamtansicht).
-/// Auf einem Handy nur der Hinweis <see cref="Texte.NurHandy"/>.
 /// </summary>
 public sealed partial class Hauptansicht : UserControl
 {
     public static readonly CultureInfo De = CultureInfo.GetCultureInfo("de-DE");
-
-    /// <summary>Kuerzere Bildschirmseite, unter der das Geraet als Handy gilt (Plan Abschnitt 2).</summary>
-    public const double HandyUnter = 600;
-
-    /// <summary>Start-Test: die Handy-Regel auch am PC anwenden (sonst nur unter Android).</summary>
-    public static bool HandyRegelImmer { get; set; }
 
     private readonly Werkzeugordner _ordner;
     private Spieldaten? _daten;
@@ -47,11 +40,10 @@ public sealed partial class Hauptansicht : UserControl
     // Aufbau
     private readonly Panel _ebene = new() { IsVisible = false };
     private readonly Grid _raster = new();
-    private readonly TextBlock _titel = Schrift.Text("", "Gross", FontWeight.Bold);
+    private readonly TextBlock _titel = Schrift.Text("", "Mittel", FontWeight.Bold);
     private readonly WrapPanel _knoepfe = new() { Orientation = Orientation.Horizontal };
     private readonly ContentControl _inhalt = new();
     private readonly TextBlock _status = Ansage.Lebend(Schrift.Text("", "Klein", farbe: "Pinsel.muted"));
-    private readonly Border _handy;
     private readonly Dictionary<string, Button> _kopf = new(StringComparer.Ordinal);
     private readonly Button _beenden;
 
@@ -59,20 +51,10 @@ public sealed partial class Hauptansicht : UserControl
     public GrundrissFlaeche Flaeche { get; } = new();
     public KartenFlaeche Karte { get; } = new();
 
-    private readonly ContentControl _aussenMitte = new();
-    private Control? _karteMitte;
     private readonly StackPanel _aussenRechts = new() { Spacing = 12 };
-    private WrapPanel _kamera2D = new();
-    private Border _kameraAussen = new();
-    private Border _kameraInnen = new();
     private Klappgruppe? _pruefenAussen;
     private Klappgruppe? _pruefenInnen;
     private Klappgruppe? _innenraeumeGruppe;
-
-    /// <summary>Welle Q: Kamera-Karte draussen (2D und 3D) und im Grundriss (Start-Test).</summary>
-    internal Border KameraDraussen => _kameraAussen;
-
-    internal Border KameraGrundriss => _kameraInnen;
 
     /// <summary>Welle Q: die Gruppen rechts (Start-Test).</summary>
     internal Klappgruppe? PruefenDraussen => _pruefenAussen;
@@ -91,23 +73,29 @@ public sealed partial class Hauptansicht : UserControl
     private Control? _innenAnsicht;
     private KatalogAnsicht? _katalogInnen;
     private KatalogAnsicht? _katalogAussen;
-    private readonly Grid _innenRaster = new() { ColumnDefinitions = new ColumnDefinitions("260,*,340") };
-    private readonly Grid _aussenRaster = new() { ColumnDefinitions = new ColumnDefinitions("260,*,340") };
+    private readonly Grid _innenRaster = new();
+    private readonly Grid _aussenRaster = new();
     private Control? _kartenAnsicht;
 
     private readonly StackPanel _aussenAuswahl = new() { Spacing = 6 };
 
+    /// <summary>Klappbare Gruppen zum gewaehlten Stueck (Farben, Lage, Tuer ...) unter der Karte „Ausgewähltes Stück“ (S 0.84.0).</summary>
+    private readonly StackPanel _aussenGruppen = new() { Spacing = 12, IsVisible = false };
+
+    /// <summary>Die Karte „Ausgewähltes Stück“ und ihre Gruppen zusammen.</summary>
+    private readonly StackPanel _aussenStueck = new() { Spacing = 12 };
+
     /// <summary>Texte der Karte "Ausgewaehltes Stueck" draussen (Start-Test, Weisung P12-25).</summary>
-    public IEnumerable<string> AussenAuswahlTexte => _aussenAuswahl.Children.OfType<TextBlock>().Select(t => t.Text ?? "");
+    public IEnumerable<string> AussenAuswahlTexte => _aussenStueck.GetLogicalDescendants().OfType<TextBlock>().Where(t => t.Parent is not Button).Select(t => t.Text ?? "");
 
     /// <summary>Beschriftungen der Knoepfe in der Karte "Auswahl" draussen (Start-Test).</summary>
     /// <summary>Knoepfe der Karte "Auswahl" draussen mit an/aus (Start-Test, Weisung P12-40 Punkt 4).</summary>
-    public List<(string Text, bool An)> AussenAuswahlKnoepfeAn => [.. _aussenAuswahl.GetLogicalDescendants().OfType<Button>().Select(k => (k.Content is TextBlock t ? t.Text ?? "" : k.Content as string ?? "", k.IsEnabled))];
+    public List<(string Text, bool An)> AussenAuswahlKnoepfeAn => [.. _aussenStueck.GetLogicalDescendants().OfType<Button>().Select(k => (k.Content is TextBlock t ? t.Text ?? "" : k.Content as string ?? "", k.IsEnabled))];
 
     /// <summary>Alle Knoepfe der Ansicht mit Beschriftung (Start-Test: "Ganze Stadt zeigen").</summary>
     public List<Button> KnoepfeMit(string text) => [.. this.GetLogicalDescendants().OfType<Button>().Where(k => k.Content is TextBlock t && t.Text == text)];
 
-    public List<string> AussenAuswahlKnoepfe => [.. _aussenAuswahl.GetLogicalDescendants().OfType<Button>().Select(k => k.Content is TextBlock t ? t.Text ?? "" : k.Content as string ?? "")];
+    public List<string> AussenAuswahlKnoepfe => [.. _aussenStueck.GetLogicalDescendants().OfType<Button>().Select(k => k.Content is TextBlock t ? t.Text ?? "" : k.Content as string ?? "")];
     private readonly StackPanel _aussenPruefungen = new() { Spacing = 6 };
 
     /// <summary>S 0.33.0 (Start-Test, Sammelliste 273): Eintraege der Pruefliste draussen.</summary>
@@ -120,7 +108,7 @@ public sealed partial class Hauptansicht : UserControl
     private readonly TextBlock _aussenHinweis = Schrift.Text(Texte.DraufsichtHinweis, "Klein", farbe: "Pinsel.muted");
 
     /// <summary>S 0.9.1 (Weisung P12-53 Teil A): Knopf „Setzen beenden“ links bei den Setzen-Knoepfen, nur beim Setzen sichtbar.</summary>
-    private readonly Button _setzenBeendenLinks = Schrift.Knopf(Texte.SetzenBeenden).Vorlese(Texte.SetzenBeenden);
+    private readonly Button _setzenBeendenLinks = Schrift.Knopf(Texte.SetzenBeenden, betont: true).Vorlese(Texte.SetzenBeenden);
 
     /// <summary>Der Knopf links, mit dem das Setzen gewaehlt wurde (markiert, nochmal antippen waehlt ab); null = keiner.</summary>
     private Button? _setzenKnopf;
@@ -174,7 +162,7 @@ public sealed partial class Hauptansicht : UserControl
     {
         Button ZiehKnopf(string text, string tipp, ZiehArt art)
         {
-            var k = new Button { Content = Schrift.Text(text, "Klein"), Margin = new Thickness(0, 0, 4, 4), Padding = new Thickness(8, 4) }.Vorlese(text).Mit(tipp);
+            var k = Schrift.Knopf(text).Vorlese(text).Mit(tipp);
             k.Click += (_, _) => SetzenKnopfGedrueckt(k, false, () => AussenSetzenWaehlen(AussenArt.Ziehen, AussenBearbeitung.ZiehKennung(art)));
             ZiehKnoepfe.Add(k);
             return k;
@@ -278,25 +266,40 @@ public sealed partial class Hauptansicht : UserControl
     {
         _ordner = ordner;
         Dialog.Ebene(_ebene);
-        _handy = HandyHinweis();
         _raster.RowDefinitions = new RowDefinitions("Auto,*,Auto");
         // Patch S 0.5.1 (Weisung P12-35 Punkt 1): "Werkzeug beenden" ganz rechts; Welle Q: Kopf neu geordnet (Hauptansicht.Ordnung.cs)
-        _beenden = Schrift.Knopf(Texte.WerkzeugBeenden).Mit(Texte.KopfTipps[Texte.WerkzeugBeenden]);
-        _beenden.MinHeight = EintragHoehe;
+        _beenden = Schrift.Knopf(Texte.Beenden).Vorlese(Texte.WerkzeugBeenden).Mit(Texte.KopfTipps[Texte.WerkzeugBeenden]);
         _beenden.Click += (_, _) => BeendenKnopf();
         _raster.Children.Add(KopfBauen());
         Grid.SetRow(_inhalt, 1);
         _raster.Children.Add(_inhalt);
-        var statusRahmen = new Border { Padding = new Thickness(16, 4), Child = _status }.Farbe(Border.BackgroundProperty, "Pinsel.card");
+        var statusZeile = new Grid { ColumnDefinitions = new ColumnDefinitions("*,Auto"), ColumnSpacing = 12 };
+        statusZeile.Children.Add(_status);
+        AutomationProperties.SetName(_versionKopf, Texte.VersionKopfName);
+        Grid.SetColumn(_versionKopf, 1);
+        statusZeile.Children.Add(_versionKopf);
+        SizeChanged += (_, _) => BreiteGeaendert();
+        var statusRahmen = new Border { Padding = new Thickness(12, 3), Child = statusZeile }.Farbe(Border.BackgroundProperty, "Pinsel.card");
         Grid.SetRow(statusRahmen, 2);
         _raster.Children.Add(statusRahmen);
         Content = new Panel
         {
-            Children = { new Border { Child = _raster }.Farbe(Border.BackgroundProperty, "Pinsel.bg"), _handy, _menueEbene, _ebene, Ansage.Ziel() },
+            Children = { new Border { Child = _raster }.Farbe(Border.BackgroundProperty, "Pinsel.bg"), _menueEbene, _ebene, Ansage.Ziel() },
         };
         Flaeche.AuswahlGeaendert += AuswahlZeigen;
         Flaeche.Gemeldet += Melden;
-        Karte.OrtGewaehlt += o => OrtOeffnen(o);
+        Karte.OrtGewaehlt += o =>
+        {
+            // in 3D bleibt es 3D
+            if (ZeigtDrei && Innen3D.Nicht(o) is null)
+            {
+                DreiZeigen(GodotAnsicht.ZielInnen(o));
+            }
+            else
+            {
+                OrtOeffnen(o);
+            }
+        };
         Karte.ArbeitsortGezogen = ArbeitsortGezogen;
         Karte.AuswahlGeaendert += AussenAuswahlZeigen;
         Karte.Gemeldet += Melden;
@@ -312,7 +315,6 @@ public sealed partial class Hauptansicht : UserControl
         };
         Karte.ZiehenGeaendert += () => _aussenHinweis.Text = SetzenHinweis();
         _setzenBeendenLinks.IsVisible = false;
-        _setzenBeendenLinks.HorizontalAlignment = HorizontalAlignment.Stretch;
         _setzenBeendenLinks.Mit(Texte.SetzenBeendenTipp);
         _setzenBeendenLinks.Click += (_, _) => SetzenBeenden();
         _aussenRasterAus.Vorlese(Texte.Einrasten).Mit(Texte.EinrastenTipp);
@@ -465,24 +467,16 @@ public sealed partial class Hauptansicht : UserControl
             {
                 continue;
             }
-            var aktiv = name == Texte.SpielMenue ? mit && _geschichteOffen : mit && ((name == Texte.Innenraeume && _innen) || (name == Texte.Draufsicht && !_innen && !_geschichteOffen && !ZeigtDrei) || (name == Texte.Ansicht3D && ZeigtDrei) || (name == Texte.Spielgeschichte && _geschichteOffen && _seite is null)
-                || (name == Texte.Quests && _geschichteOffen && _seite == Texte.Quests) || (name == Texte.Questgeber && _geschichteOffen && _seite == Texte.Questgeber));
-            // Welle Q (Punkt 1): der gewaehlte Reiter farbig, die anderen auf dem Grund der Leiste
-            if (aktiv)
-            {
-                k.Farbe(Button.BackgroundProperty, "VerlaufW.primary");
-            }
-            else
-            {
-                k.Background = Brushes.Transparent;
-            }
-            if (k.Content is TextBlock t)
-            {
-                t.Farbe(TextBlock.ForegroundProperty, aktiv ? "Pinsel.on_accent" : "Pinsel.text");
-            }
-            var vorlesen = name == Texte.SpielMenue ? Texte.SpielMenueName : name;
+            // Bereich (Stadt, Innenraeume, Gebäude entwerfen, Spiel), daneben 3D und in der Seitenleiste die Seite unter „Spiel“
+            var aktiv = name == Texte.Ansicht3D ? ZeigtDrei
+                : name == Texte.Spielgeschichte ? mit && _geschichteOffen && _seite is null
+                : name == Texte.Quests || name == Texte.Questgeber ? mit && _geschichteOffen && _seite == name
+                : (mit || ZeigtEntwurf) && name == BereichJetzt;
+            ReiterFarbe(k, aktiv);
+            var vorlesen = name == Texte.SpielMenue ? Texte.SpielMenueName : BereichName(name);
             AutomationProperties.SetName(k, aktiv ? vorlesen + ", " + Texte.SetzenGewaehlt : vorlesen);
         }
+        RahmenZeigen();
         SpielMenueBeschriften();
         foreach (var name in new[] { Texte.Rueckgaengig, Texte.Wiederholen })
         {
@@ -524,43 +518,20 @@ public sealed partial class Hauptansicht : UserControl
             {
                 Schrift.Text(Texte.Willkommen, "Titel", FontWeight.Bold),
                 Schrift.Text(Texte.WillkommenText),
-                Schrift.Text(Texte.WasIstEinProjekt, "Mittel", FontWeight.Bold),
-                Schrift.Text(Texte.WasIstEinProjektText),
                 new WrapPanel { Children = { neu, oeffnen, update } },
                 Schrift.Text(Texte.LetzteProjekte, "Mittel", FontWeight.Bold),
                 liste,
+                // die Erklaerung unten: auf dem Handy sind die Projekte sonst nicht im Bild
+                Schrift.Text(Texte.WasIstEinProjekt, "Mittel", FontWeight.Bold),
+                Schrift.Text(Texte.WasIstEinProjektText),
             },
         });
         karte.MaxWidth = 720;
         karte.Margin = new Thickness(16);
         karte.HorizontalAlignment = HorizontalAlignment.Center;
+        karte.VerticalAlignment = VerticalAlignment.Top;
         _inhalt.Content = new ScrollViewer { Content = karte };
         KnoepfeFreigeben();
-    }
-
-    private Border HandyHinweis()
-    {
-        var karte = Schrift.Karte(new StackPanel
-        {
-            Spacing = 10,
-            Children = { Schrift.Text(Texte.NurHandy, "Titel", FontWeight.Bold), Schrift.Text(Texte.NurHandyText) },
-        });
-        karte.Margin = new Thickness(16);
-        karte.VerticalAlignment = VerticalAlignment.Center;
-        return new Border { Child = karte, IsVisible = false }.Farbe(Border.BackgroundProperty, "Pinsel.bg");
-    }
-
-    /// <summary>Ist die kuerzere Seite kleiner als <see cref="HandyUnter"/>, gilt das Geraet als Handy.</summary>
-    public static bool IstHandy(Size groesse) => Math.Min(groesse.Width, groesse.Height) < HandyUnter;
-
-    public bool HandyHinweisSichtbar => _handy.IsVisible;
-
-    protected override void OnSizeChanged(SizeChangedEventArgs e)
-    {
-        base.OnSizeChanged(e);
-        var handy = (OperatingSystem.IsAndroid() || HandyRegelImmer) && IstHandy(e.NewSize);
-        _handy.IsVisible = handy;
-        _raster.IsVisible = !handy;
     }
 
     // ---- Projekt ----------------------------------------------------------------------------------
@@ -735,7 +706,7 @@ public sealed partial class Hauptansicht : UserControl
         {
             _kartenAnsicht ??= KarteBauen();
             _inhalt.Content = _kartenAnsicht;
-            _aussenMitte.Content = _karteMitte;
+            _aussenMitte.Content = _zweiDBild[_aussenMitte];
             KartenChipsZeigen();
             Karte.Zeigen(_projekt);
             AussenAuswahlZeigen();
@@ -798,31 +769,31 @@ public sealed partial class Hauptansicht : UserControl
         // links: Stuecke fuer draussen
         Button KatalogKnopf(string text, AussenArt art, Func<string?>? modell = null)
         {
-            var k = new Button { Content = Schrift.Text(text, "Klein"), Margin = new Thickness(0, 0, 4, 4), Padding = new Thickness(8, 4) }.Vorlese(text + " setzen").Mit(Texte.SetzenKnopfTipp);
+            var k = Schrift.Knopf(text).Vorlese(text + " setzen").Mit(Texte.SetzenKnopfTipp);
             k.Click += (_, _) => SetzenKnopfGedrueckt(k, false, () => AussenSetzenWaehlen(art, modell?.Invoke()));
             return k;
         }
         // S 0.26.0 (Weisung P12-115): Zebrastreifen neben der Strasse, „Laternen neu verteilen“ bei der Laterne
-        var zebra = new Button { Content = Schrift.Text(Texte.Zebrastreifen, "Klein"), Margin = new Thickness(0, 0, 4, 4), Padding = new Thickness(8, 4) }
+        var zebra = Schrift.Knopf(Texte.Zebrastreifen)
             .Vorlese(Texte.Zebrastreifen + " setzen").Mit(Texte.ZebrastreifenTipp + " " + Texte.SetzenKnopfTipp);
         zebra.Click += (_, _) => SetzenKnopfGedrueckt(zebra, false, () => AussenSetzenWaehlen(AussenArt.Zebrastreifen, null));
         ZebraKnopf = zebra;
         // A 0.60.0 / S 0.35.0 (Weisung P12-166): Ampel neben dem Zebrastreifen
-        var ampel = new Button { Content = Schrift.Text(Texte.Ampel, "Klein"), Margin = new Thickness(0, 0, 4, 4), Padding = new Thickness(8, 4) }
+        var ampel = Schrift.Knopf(Texte.Ampel)
             .Vorlese(Texte.Ampel + " setzen").Mit(Texte.AmpelTipp + " " + Texte.SetzenKnopfTipp);
         ampel.Click += (_, _) => SetzenKnopfGedrueckt(ampel, false, () => AussenSetzenWaehlen(AussenArt.Ampel, null));
         AmpelKnopf = ampel;
         // A 0.61.0 / S 0.36.0 (Weisung P12-171): Haltestelle und Parkplatz neben der Ampel
-        var haltestelle = new Button { Content = Schrift.Text(Texte.Haltestelle, "Klein"), Margin = new Thickness(0, 0, 4, 4), Padding = new Thickness(8, 4) }
+        var haltestelle = Schrift.Knopf(Texte.Haltestelle)
             .Vorlese(Texte.Haltestelle + " setzen").Mit(Texte.HaltestelleTipp + " " + Texte.SetzenKnopfTipp);
         haltestelle.Click += (_, _) => SetzenKnopfGedrueckt(haltestelle, false, () => AussenSetzenWaehlen(AussenArt.Haltestelle, null));
         HaltestelleKnopf = haltestelle;
-        var parkplatz = new Button { Content = Schrift.Text(Texte.Parkplatz, "Klein"), Margin = new Thickness(0, 0, 4, 4), Padding = new Thickness(8, 4) }
+        var parkplatz = Schrift.Knopf(Texte.Parkplatz)
             .Vorlese(Texte.Parkplatz + " setzen").Mit(Texte.ParkplatzTipp + " " + Texte.SetzenKnopfTipp);
         parkplatz.Click += (_, _) => SetzenKnopfGedrueckt(parkplatz, false, () => AussenSetzenWaehlen(AussenArt.Parkplatz, null));
         ParkplatzKnopf = parkplatz;
         var reihe = new WrapPanel { Children = { KatalogKnopf(Texte.Strasse, AussenArt.Strasse), zebra, ampel, haltestelle, parkplatz } };
-        var verteilen = new Button { Content = Schrift.Text(Texte.LaternenVerteilen, "Klein"), Margin = new Thickness(0, 0, 4, 4), Padding = new Thickness(8, 4) }
+        var verteilen = Schrift.Knopf(Texte.LaternenVerteilen)
             .Vorlese(Texte.LaternenVerteilen).Mit(Texte.LaternenVerteilenTipp);
         verteilen.Click += async (_, _) => await LaternenVerteilenMitFrageAsync();
         LaternenVerteilenKnopf = verteilen;
@@ -831,7 +802,7 @@ public sealed partial class Hauptansicht : UserControl
             Children = { KatalogKnopf(Texte.Baum, AussenArt.Baum), KatalogKnopf(Texte.Park, AussenArt.Park), KatalogKnopf(Texte.Beet, AussenArt.Beet), KatalogKnopf(Texte.Laterne, AussenArt.Laterne), verteilen },
         };
         // Gelaende (S 0.42.0, Weisung P12-192): Huegel setzen und Pinsel in „Natur und Licht“
-        var huegel = new Button { Content = Schrift.Text(Texte.Huegel, "Klein"), Margin = new Thickness(0, 0, 4, 4), Padding = new Thickness(8, 4) }
+        var huegel = Schrift.Knopf(Texte.Huegel)
             .Vorlese(Texte.HuegelSetzen).Mit(Texte.HuegelTipp + " " + Texte.SetzenKnopfTipp);
         huegel.Click += (_, _) => SetzenKnopfGedrueckt(huegel, false, () => AussenSetzenWaehlen(AussenArt.Huegel, null));
         HuegelKnopf = huegel;
@@ -841,7 +812,7 @@ public sealed partial class Hauptansicht : UserControl
         // Welle K1 (Weisung P12-55): Kurven mit Tipp, Radius der Kurve 90° darunter
         Button KurvenKnopf(string text, string tipp, Func<string> kennung)
         {
-            var k = new Button { Content = Schrift.Text(text, "Klein"), Margin = new Thickness(0, 0, 4, 4), Padding = new Thickness(8, 4) }.Vorlese(text + " setzen").Mit(tipp + " " + Texte.SetzenKnopfTipp);
+            var k = Schrift.Knopf(text).Vorlese(text + " setzen").Mit(tipp + " " + Texte.SetzenKnopfTipp);
             k.Click += (_, _) => SetzenKnopfGedrueckt(k, false, () => AussenSetzenWaehlen(AussenArt.Kurve, kennung()));
             KurvenKnoepfe.Add(k);
             return k;
@@ -858,7 +829,7 @@ public sealed partial class Hauptansicht : UserControl
         // Welle K3 (Weisung P12-59, Frage 1 = a): Kreisverkehr mit Radius 2 oder 3
         Button KreisKnopf(string text, string tipp, double radius)
         {
-            var k = new Button { Content = Schrift.Text(text, "Klein"), Margin = new Thickness(0, 0, 4, 4), Padding = new Thickness(8, 4) }.Vorlese(text + " setzen").Mit(tipp + " " + Texte.SetzenKnopfTipp);
+            var k = Schrift.Knopf(text).Vorlese(text + " setzen").Mit(tipp + " " + Texte.SetzenKnopfTipp);
             k.Click += (_, _) => SetzenKnopfGedrueckt(k, false, () => AussenSetzenWaehlen(AussenArt.Kreisverkehr, AussenBearbeitung.Kennung(radius)));
             KreisKnoepfe.Add(k);
             return k;
@@ -867,6 +838,20 @@ public sealed partial class Hauptansicht : UserControl
         {
             Children = { KreisKnopf(Texte.KreisverkehrKlein, Texte.KreisverkehrKleinTipp, 2), KreisKnopf(Texte.KreisverkehrGross, Texte.KreisverkehrGrossTipp, 3) },
         };
+        // alle Knoepfe einer Gruppe in einem Fluss, damit keine halb leeren Zeilen bleiben
+        static WrapPanel Alle(params WrapPanel[] reihen)
+        {
+            var alle = new WrapPanel();
+            foreach (var r in reihen)
+            {
+                foreach (var k in r.Children.ToList())
+                {
+                    r.Children.Remove(k);
+                    alle.Children.Add(k);
+                }
+            }
+            return alle;
+        }
         var radiusTitel = Schrift.Text(Texte.KurvenRadius, "Klein").Fuer(_kurvenRadius);
         _kurvenRadius.Vorlese(Texte.KurvenRadius).Mit(Texte.KurvenRadiusTipp);
         _kurvenRadius.SelectionChanged += (_, _) =>
@@ -882,7 +867,7 @@ public sealed partial class Hauptansicht : UserControl
         // S 0.8.0 (Weisung P12-47): Wasser, jeder Knopf mit Tipp
         Button WasserKnopf(string text, string tipp, AussenArt art, string? form = null)
         {
-            var k = new Button { Content = Schrift.Text(text, "Klein"), Margin = new Thickness(0, 0, 4, 4), Padding = new Thickness(8, 4) }.Vorlese(text + " setzen").Mit(tipp + " " + Texte.SetzenKnopfTipp);
+            var k = Schrift.Knopf(text).Vorlese(text + " setzen").Mit(tipp + " " + Texte.SetzenKnopfTipp);
             k.Click += (_, _) => SetzenKnopfGedrueckt(k, false, () => AussenSetzenWaehlen(art, form));
             return k;
         }
@@ -906,7 +891,7 @@ public sealed partial class Hauptansicht : UserControl
         // Welle Q (Weisung P12-76 Punkt 6, Nico Frage 2 = a): vier klappbare Gruppen, nur eine offen. Die Bahn steht in
         // „Straßen und Wege“ (E1: Nico hat vier Gruppen gewaehlt, Bahn und Strasse werden gleich gezogen und gesetzt)
         var strassen = new Klappgruppe("strassen", Texte.GruppeStrassen, Texte.TippGruppeStrassen, false,
-            reihe, ziehen, kurven, radiusTitel, _kurvenRadius, kreise, Gruppe(Schrift.Text(Texte.BahnGruppe, "Klein", FontWeight.Bold), Texte.TippBahn), bahn);
+            Alle(reihe, ziehen, kurven, kreise), radiusTitel, _kurvenRadius, Gruppe(Schrift.Text(Texte.BahnGruppe, "Klein", FontWeight.Bold), Texte.TippBahn), bahn);
         var naturGruppe = new Klappgruppe("natur", Texte.GruppeNatur, Texte.TippGruppeNatur, false, natur, HuegelGrundBauen(), PinselBaustein());
         var wasserGruppe = new Klappgruppe("wasser", Texte.WasserGruppe, Texte.TippWasser, false, wasser, _eisImWinter);
         var gebaeude = new Klappgruppe("gebaeude", Texte.GruppeGebaeude, Texte.TippGruppeGebaeude, false,
@@ -914,46 +899,26 @@ public sealed partial class Hauptansicht : UserControl
             Gruppe(Schrift.Text(Texte.MeineBlueprints, "Klein", FontWeight.Bold), Texte.TippMeineBlueprints), Schrift.Text(Texte.BlueprintsHinweis, "Klein", farbe: "Pinsel.muted"), _blueprintListe);
         _gruppenLinks.AddRange([strassen, naturGruppe, wasserGruppe, gebaeude]);
         GruppenEinrichten();
-        var links = KatalogFlaeche(new StackPanel { Spacing = 8, Children = { _keinTreffer, _aussenHinweis, _setzenBeendenLinks, strassen, naturGruppe, wasserGruppe, gebaeude } });
+        var links = KatalogFlaeche(new StackPanel { Spacing = 8, Children = { _keinTreffer, _aussenHinweis, strassen, naturGruppe, wasserGruppe, gebaeude } });
         // Suche oben, „Voller Katalog“ immer sichtbar unten
-        var vollerKatalog = KatalogFlaeche(VollerKatalogKnopf(false));
-        vollerKatalog.Margin = new Thickness(0, 8, 0, 0);
-        var linksRaster = new Grid { RowDefinitions = new RowDefinitions("Auto,*,Auto"), Margin = new Thickness(12, 12, 0, 12) };
-        _suche.Margin = new Thickness(0, 0, 0, 8);
-        linksRaster.Children.Add(_suche);
-        var linksRollen0 = new ScrollViewer { Content = new Border { Child = links, Padding = new Thickness(0, 0, Dialog.RandFuerLeiste, 0) } };
-        Grid.SetRow(linksRollen0, 1);
-        linksRaster.Children.Add(linksRollen0);
-        Grid.SetRow(vollerKatalog, 2);
-        linksRaster.Children.Add(vollerKatalog);
-        var linksRollen = linksRaster;
+        var linksRollen = LinkeSpalte(_suche, links, VollerKatalogKnopf(false));
 
         Karte.Vorlese(Texte.Draufsicht);
-        Button Klein(string text, string name, Action a)
+        // die Mitte zeigt die Karte oder 3D; links und rechts bleiben dieselben Spalten
+        _fuss = new Fussleiste(MitteBauen(_aussenMitte, Karte));
+        _fuss.HoeheGeaendert += h =>
         {
-            var k = Schrift.Knopf(text).Vorlese(name);
-            k.Click += (_, _) => a();
-            return k;
-        }
-        var zoom = new WrapPanel { Children = { Klein("+", Texte.Vergroessern, Karte.Vergroessern).Mit(Texte.ZoomTipp), Klein("−", Texte.Verkleinern, Karte.Verkleinern).Mit(Texte.ZoomTipp), Klein(Texte.GanzeStadtZeigen, Texte.GanzeStadtZeigen, Karte.Einpassen).Mit(Texte.GanzeStadtZeigenTipp) } };
-        // Welle Q (Weisung P12-76 Punkt 8): Kamera-Karte unten rechts in der Ansicht, mit „Einrasten“; die 3D-Ansicht
-        // bringt ihre Knoepfe in dieselbe Karte (DreiBauen)
-        _kamera2D = zoom;
-        _kameraAussen = Kamerakarte.Bauen(_kamera2D, _aussenRasterAus);
-        _kameraAussen.MaxWidth = 640;
-        _karteMitte = new Border { Child = Karte, CornerRadius = new CornerRadius(12), ClipToBounds = true, BorderThickness = new Thickness(1) }.Farbe(Border.BorderBrushProperty, "Pinsel.border");
-        // S 0.7.0: die Mitte zeigt die Draufsicht oder die 3D-Ansicht; links und rechts bleiben dieselben
-        _aussenMitte.Content = _karteMitte;
-        var mitte = Kamerakarte.Ueber(_aussenMitte, _kameraAussen, _ => GrenzLeisteLegen());
-        mitte.Margin = new Thickness(12);
-        // S 0.27.0 (Weisung P12-118): Werkzeugleiste oben links (Waehlen, Massband, Ebenen, Notiz)
-        WerkzeugLeisteBauen(mitte);
-        // S 0.34.0 (Weisung P12-157): Leiste „Grenzen live“ unten links, Knopf „Wärmekarte“ in der Werkzeugleiste
-        GrenzLeisteBauen(mitte);
+            Karte.UntenFrei = h;
+            _ebenenKarte.Margin = new Thickness(Fussleiste.Rand, 0, 0, h);
+        };
+        WerkzeugLeisteBauen(_fuss.Raster);
+        GrenzLeisteBauen();
 
         // Welle Q (Punkt 7): rechts „Ausgewähltes Stück“ immer oben, „Prüfen – n rot“ mit der Zahl, „Innenräume öffnen“ zu
         var rechts = _aussenRechts;
-        rechts.Children.Add(Schrift.Karte(new StackPanel { Spacing = 6, Children = { Schrift.Text(Texte.Auswahl, "Mittel", FontWeight.Bold), _aussenAuswahl } }));
+        _aussenStueck.Children.Add(Schrift.Karte(new StackPanel { Spacing = 6, Children = { Schrift.Text(Texte.Auswahl, "Mittel", FontWeight.Bold), _aussenAuswahl } }));
+        _aussenStueck.Children.Add(_aussenGruppen);
+        rechts.Children.Add(_aussenStueck);
         // S 0.22.0 (Bild 1): „Spielgeschichte an diesem Ort“ unter der Auswahl, nur bei einem Ort mit Spielgeschichte
         rechts.Children.Add(GeschichteOrtKarteBauen());
         _pruefenAussen = new Klappgruppe("pruefen", Texte.Pruefen, null, true, _aussenPruefungen);
@@ -966,21 +931,15 @@ public sealed partial class Hauptansicht : UserControl
         LaufzeitenZeigen();
         _innenraeumeGruppe = new Klappgruppe("innenraeume", Texte.InnenraeumeOeffnen, null, false, _ortListe);
         rechts.Children.Add(_innenraeumeGruppe);
-        var rechtsRollen = new ScrollViewer { Content = new Border { Child = rechts, Padding = new Thickness(0, 0, Dialog.RandFuerLeiste, 0) }, Margin = new Thickness(0, 12, 12, 12) };
-        var g = _aussenRaster;
-        g.Children.Add(linksRollen);
-        Grid.SetColumn(mitte, 1);
-        g.Children.Add(mitte);
-        Grid.SetColumn(rechtsRollen, 2);
-        g.Children.Add(rechtsRollen);
-        return g;
+        var rechtsRollen = new ScrollViewer { Content = new Border { Child = rechts, Padding = new Thickness(0, 0, Dialog.RandFuerLeiste, 0) } };
+        return SpaltenBauen(_aussenRaster, linksRollen, _fuss, rechtsRollen);
     }
 
     // ---- voller Katalog (Phase 13 Welle 3b) -------------------------------------------------------
 
     private Button VollerKatalogKnopf(bool innen)
     {
-        var k = Schrift.Knopf(Texte.VollerKatalogOeffnen, betont: true).Vorlese(Texte.VollerKatalog);
+        var k = Schrift.Knopf(Texte.VollerKatalogOeffnen).Vorlese(Texte.VollerKatalog);
         Gruppe(k, Texte.TippVollerKatalog);
         k.HorizontalAlignment = HorizontalAlignment.Stretch;
         k.IsEnabled = Katalog.Aktiv is not null;
@@ -1221,6 +1180,10 @@ public sealed partial class Hauptansicht : UserControl
     {
         var setzen = Karte.SetzenArt is not null;
         _setzenBeendenLinks.IsVisible = setzen;
+        if (setzen)
+        {
+            SeiteZu();
+        }
         if (!setzen)
         {
             KnopfMarkieren(false);
@@ -1267,9 +1230,35 @@ public sealed partial class Hauptansicht : UserControl
         { } art => (_setzenName ?? KatalogName(art)) + ": " + Texte.AussenSetzenAktiv,
     };
 
+    /// <summary>Aufgeklappte Gruppen unter „Ausgewähltes Stück“ (bleibt beim naechsten Stueck gleich, S 0.84.0).</summary>
+    private readonly Dictionary<string, bool> _auswahlOffen = [];
+
+    /// <summary>Gebaeude haben Farben, Tuer und Aussehen; bei allem anderen steht Lage und Maße gleich offen.</summary>
+    private static bool HatGruppen(AussenStelle s) => s.Art is AussenArt.Haus or AussenArt.Gebaeude;
+
+    /// <summary>Alles, was seit <paramref name="ab"/> dazukam, in eine klappbare Gruppe legen (nichts dazu = keine Gruppe).</summary>
+    private void AuswahlGruppe(string kennung, string titel, int ab, bool offen = false)
+    {
+        var teile = _aussenAuswahl.Children.Skip(ab).ToArray();
+        if (teile.Length == 0)
+        {
+            return;
+        }
+        foreach (var teil in teile)
+        {
+            _aussenAuswahl.Children.Remove(teil);
+        }
+        var gruppe = new Klappgruppe(kennung, titel, null, _auswahlOffen.GetValueOrDefault(kennung, offen), teile);
+        gruppe.Umgeschaltet += g => _auswahlOffen[g.Kennung] = g.Offen;
+        _aussenGruppen.Children.Add(gruppe);
+        _aussenGruppen.IsVisible = true;
+    }
+
     private void AussenAuswahlZeigen()
     {
         _aussenAuswahl.Children.Clear();
+        _aussenGruppen.Children.Clear();
+        _aussenGruppen.IsVisible = false;
         GeschichteTeil(null);
         _eisSetzen = true;
         _eisImWinter.IsChecked = _projekt is not null && Aussen.Eis(_projekt.AussenStand);
@@ -1346,8 +1335,9 @@ public sealed partial class Hauptansicht : UserControl
         }
         var a = _projekt.AussenStand;
         _aussenAuswahl.Children.Add(Schrift.Text(AussenBearbeitung.Beschreibung(a, s, _projekt.OrtName), "Klein"));
-        // Weisung P12-89: Name des Orts unter dem ausgewaehlten Stueck
-        OrtNameTeil(s);
+        // S 0.84.0: oben die Knoepfe, die fast immer gebraucht werden; alles andere in klappbaren Gruppen darunter
+        var reiheKnoepfe = new WrapPanel();
+        _aussenAuswahl.Children.Add(reiheKnoepfe);
         ParkplatzTeil(s);
         HuegelTeil(s);
         // S 0.27.0: Text der Notiz
@@ -1356,6 +1346,9 @@ public sealed partial class Hauptansicht : UserControl
         GeschichteTeil(s);
         // S 0.53.0 E4 (Bild 2 aus P12-147): neue Quests, die in diesem Haus arbeiten
         ArbeitsortTeil(s);
+        // S 0.31.0 (Sammelliste 264): Farbe von Fassade, Dach, Rahmen und Tuer
+        FarbeTeil(s);
+        var abMass = _aussenAuswahl.Children.Count;
         var (lx, ly) = AussenBearbeitung.Lage(a, s);
         var x = Feld(lx);
         var y = Feld(ly);
@@ -1493,7 +1486,7 @@ public sealed partial class Hauptansicht : UserControl
         var weg = Schrift.Gefahrknopf(Texte.Loeschen);
         weg.Click += (_, _) => Karte.Loeschen();
         weg.IsEnabled = AussenBearbeitung.LoeschenNicht(s) is null;
-        var reiheKnoepfe = new WrapPanel { Children = { drehen, neu, kopie, weg } };
+        reiheKnoepfe.Children.AddRange([drehen, kopie, weg]);
         if (istKurve)
         {
             // Welle K1: Spiegeln nur an Kurven (Taste M)
@@ -1502,7 +1495,7 @@ public sealed partial class Hauptansicht : UserControl
             reiheKnoepfe.Children.Insert(1, spiegeln);
             _aussenAuswahl.Children.Add(Schrift.Text(Texte.KurveLaengeFest, "Klein", farbe: "Pinsel.muted"));
         }
-        _aussenAuswahl.Children.Add(reiheKnoepfe);
+        _aussenAuswahl.Children.Add(neu);
         if (AussenBearbeitung.RadiusWaehlbar(a, s))
         {
             // Welle K1: Radius am gewaehlten Eckpunkt des Flusses (2, 3 oder 5); Welle K2: der Bahn (3 oder 4,5)
@@ -1546,14 +1539,20 @@ public sealed partial class Hauptansicht : UserControl
         {
             _aussenAuswahl.Children.Add(Schrift.Text(grund, "Klein", farbe: "Pinsel.muted"));
         }
-        var innenort = _projekt.InnenortVon(s);
-        var oeffnenText = innenort is null ? null : Texte.Innenraeume + ": " + _projekt.OrtName(innenort);
-        if (innenort is not null)
+        AuswahlGruppe("mass", Texte.GruppeLage, abMass, offen: !HatGruppen(s));
+        // Welle S 0.21.0 (Weisungen P12-87/P12-88): Aussehen eines Orts tauschen
+        var ab = _aussenAuswahl.Children.Count;
+        AussehenTeil(s);
+        // Patch S 0.46.1 (Weisung P12-225 a): alter Haltepunkt bekommt das neue Aussehen
+        if (s.Art == AussenArt.Haus && HaltepunktTausch.KnopfZeigen(a, s.Ort))
         {
-            var oeffnen = Schrift.Knopf(oeffnenText!);
-            oeffnen.Click += (_, _) => OrtOeffnen(innenort);
-            _aussenAuswahl.Children.Add(oeffnen);
+            _aussenAuswahl.Children.Add(HaltepunktKnopf(s));
         }
+        // S 0.77.0 (Welle G5a): Textur von Wand und schraegem Dach
+        TexturTeil(s);
+        AuswahlGruppe("aussehen", Texte.GruppeAussehen, ab, offen: _aussehenOrt is not null);
+        var innenort = _projekt.InnenortVon(s);
+        ab = _aussenAuswahl.Children.Count;
         // Welle S 0.24.0 (Weisung P12-100, Nico 1b): Tuer an einem Gebaeude ohne Innenraum nur auf Wunsch, ein Schritt
         if (innenort is null && GebaeudeTuer.KnopfZeigen(a, s))
         {
@@ -1569,30 +1568,27 @@ public sealed partial class Hauptansicht : UserControl
         {
             _aussenAuswahl.Children.Add(EingangKnopf(s));
         }
-        // Patch S 0.46.1 (Weisung P12-225 a): alter Haltepunkt bekommt das neue Aussehen
-        if (s.Art == AussenArt.Haus && HaltepunktTausch.KnopfZeigen(a, s.Ort))
+        AuswahlGruppe("tuer", Texte.GruppeTuer, ab);
+        ab = _aussenAuswahl.Children.Count;
+        // Weisung P12-89: Name des Orts
+        OrtNameTeil(s);
+        // S 0.45.0 (Weisung P12-212 Punkt 4): Gebaeude der leeren Stadt wird ein Ort der Stadt 1
+        SpielortTeil(s);
+        BahnsteigTeil(s);
+        AuswahlGruppe("name", Texte.GruppeName, ab, offen: _spielortFuer is not null);
+        ab = _aussenAuswahl.Children.Count;
+        var oeffnenText = innenort is null ? null : Texte.Innenraeume + ": " + _projekt.OrtName(innenort);
+        if (innenort is not null)
         {
-            _aussenAuswahl.Children.Add(HaltepunktKnopf(s));
+            var oeffnen = Schrift.Knopf(oeffnenText!);
+            oeffnen.Click += (_, _) => OrtOeffnen(innenort);
+            _aussenAuswahl.Children.Add(oeffnen);
         }
         // S 0.31.0 (Weisung P12-130 Frage 2 = a): ein Katalog-Stueck wird ein Gebaeude mit Tuer und Innenraum
         if (s.Art == AussenArt.Katalog && AussenBearbeitung.AlsGebaeudeNicht(a, s) is null)
         {
             _aussenAuswahl.Children.Add(AlsGebaeudeKnopf(s));
         }
-        // Welle S 0.21.0 (Weisungen P12-87/P12-88): Aussehen eines Orts tauschen
-        AussehenTeil(s);
-        // S 0.45.0 (Weisung P12-212 Punkt 4): Gebaeude der leeren Stadt wird ein Ort der Stadt 1
-        SpielortTeil(s);
-        BahnsteigTeil(s);
-        // S 0.47.0 (Weisung P12-226 W1): in die Zwischenablage fuer andere Projekte
-        if (AussenBearbeitung.Kopierbar(s) && s.Art != AussenArt.Paketplatz)
-        {
-            _aussenAuswahl.Children.Add(KopierenKnopf([s]));
-        }
-        // S 0.31.0 (Sammelliste 264): Farbe von Fassade, Dach, Rahmen und Tuer
-        FarbeTeil(s);
-        // S 0.77.0 (Welle G5a): Textur von Wand und schraegem Dach
-        TexturTeil(s);
         if (s.Art is AussenArt.Haus or AussenArt.Gebaeude)
         {
             // Phase 13 Welle 4c (Weisung P12-32): das Gebaeude als Vorlage unter eigenem Namen
@@ -1600,7 +1596,13 @@ public sealed partial class Hauptansicht : UserControl
             bp.Click += (_, _) => _ = AlsBlueprintSpeichernAsync(s);
             _aussenAuswahl.Children.Add(bp);
         }
-        foreach (var k in _aussenAuswahl.GetLogicalDescendants().OfType<Control>().Where(c => c is TextBox or CheckBox || (c is Button b && b.Content is TextBlock t && t.Text != oeffnenText)))
+        // S 0.47.0 (Weisung P12-226 W1): in die Zwischenablage fuer andere Projekte
+        if (AussenBearbeitung.Kopierbar(s) && s.Art != AussenArt.Paketplatz)
+        {
+            _aussenAuswahl.Children.Add(KopierenKnopf([s]));
+        }
+        AuswahlGruppe("vorlage", Texte.GruppeVorlage, ab);
+        foreach (var k in _aussenStueck.GetLogicalDescendants().OfType<Control>().Where(c => c is TextBox or CheckBox || (c is Button b && b.Content is TextBlock t && t.Text != oeffnenText)))
         {
             if (_projekt.NurLesen)
             {
@@ -1970,43 +1972,97 @@ public sealed partial class Hauptansicht : UserControl
     // ---- Innenraeume ------------------------------------------------------------------------------
 
     /// <summary>Welle A 1.3.1 (Sammelliste 422): die Gruppen des Katalogs mit ihren Knoepfen (fuer <see cref="KatalogGruende"/>).</summary>
-    private readonly List<(Expander Klappe, WrapPanel Reihe)> _katalogKlappen = [];
+    private readonly List<(Klappgruppe Klappe, WrapPanel Reihe)> _katalogKlappen = [];
 
     /// <summary>Welle A 1.3.1 (Sammelliste 422): die Katalog-Gruppen der Innenansicht (Start-Test).</summary>
-    internal IReadOnlyList<(Expander Klappe, WrapPanel Reihe)> KatalogKlappen => _katalogKlappen;
+    internal IReadOnlyList<(Klappgruppe Klappe, WrapPanel Reihe)> KatalogKlappen => _katalogKlappen;
 
     /// <summary>
     /// Welle A 1.3.1 (Sammelliste 422, Start-Test): Gruende, warum der Katalog nicht wie verlangt baut: eine zugeklappte Gruppe
     /// steckt schon in der Ansicht, oder eine Gruppe zeigt nach dem Aufklappen nicht alle ihre Knoepfe. Klappt dazu jede
     /// zugeklappte Gruppe einmal auf und wieder zu.
     /// </summary>
-    internal static List<string> KatalogGruende(IEnumerable<(Expander Klappe, WrapPanel Reihe)> klappen)
+    internal static List<string> KatalogGruende(IEnumerable<(Klappgruppe Klappe, WrapPanel Reihe)> klappen)
     {
         var gruende = new List<string>();
         foreach (var (klappe, reihe) in klappen)
         {
-            var name = (klappe.Header as TextBlock)?.Text ?? "?";
-            if (klappe.IsExpanded)
+            var name = klappe.Titel;
+            if (klappe.Offen)
             {
-                if (!ReferenceEquals(klappe.Content, reihe))
+                if (!klappe.Inhalt.Children.Contains(reihe))
                 {
                     gruende.Add(name + ": aufgeklappt ohne Knoepfe");
                 }
                 continue;
             }
-            if (klappe.Content is not null)
+            if (klappe.Inhalt.Children.Count > 0)
             {
                 gruende.Add(name + ": zugeklappt schon in der Ansicht");
                 continue;
             }
-            klappe.IsExpanded = true;
-            if (!ReferenceEquals(klappe.Content, reihe) || reihe.Children.Count == 0)
+            KlappenFuerTests(klappe);
+            if (!klappe.Inhalt.Children.Contains(reihe) || reihe.Children.Count == 0)
             {
                 gruende.Add(name + ": nach dem Aufklappen ohne Knoepfe");
             }
-            klappe.IsExpanded = false;
+            KlappenFuerTests(klappe);
         }
         return gruende;
+
+        static void KlappenFuerTests(Klappgruppe k) => k.Kopf.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+    }
+
+    private static void KatalogReiheZeigen(Klappgruppe klappe, WrapPanel reihe)
+    {
+        if (klappe.Offen && klappe.Inhalt.Children.Count == 0)
+        {
+            klappe.Inhalt.Children.Add(reihe);
+        }
+    }
+
+    /// <summary>Unter dieser Hoehe rollt die linke Spalte ganz (Handy quer).</summary>
+    private const double HoeheFuerFesteTeile = 480;
+
+    /// <summary>Linke Spalte: oben fest (Suche oder Innenraum), darunter rollend die Gruppen, unten fest „Voller Katalog“.</summary>
+    private Grid LinkeSpalte(Control oben, Control gruppen, Button vollerKatalog)
+    {
+        KatalogFlaeche(vollerKatalog);
+        var stapel = new StackPanel { Spacing = 8, Children = { gruppen } };
+        var rollen = new ScrollViewer { Content = new Border { Child = stapel, Padding = new Thickness(0, 0, Dialog.RandFuerLeiste, 0) } };
+        var raster = new Grid { RowDefinitions = new RowDefinitions("Auto,*,Auto"), Children = { rollen } };
+        Grid.SetRow(rollen, 1);
+        Grid.SetRow(vollerKatalog, 2);
+        bool? fest = null;
+        void Legen(bool neu)
+        {
+            if (neu == fest)
+            {
+                return;
+            }
+            fest = neu;
+            foreach (var c in new[] { oben, vollerKatalog })
+            {
+                raster.Children.Remove(c);
+                stapel.Children.Remove(c);
+            }
+            oben.Margin = neu ? new Thickness(0, 0, Dialog.RandFuerLeiste, 8) : new Thickness(0);
+            vollerKatalog.Margin = neu ? new Thickness(0, 8, Dialog.RandFuerLeiste, 0) : new Thickness(0);
+            if (neu)
+            {
+                raster.Children.Add(oben);
+                raster.Children.Add(vollerKatalog);
+            }
+            else
+            {
+                stapel.Children.Insert(0, oben);
+                stapel.Children.Add(vollerKatalog);
+            }
+        }
+        Legen(true);
+        // auf dem Handy rollt alles zusammen, sonst bliebe fuer die Gruppen kaum Platz
+        raster.SizeChanged += (_, e) => Legen(e.NewSize.Height >= HoeheFuerFesteTeile);
+        return raster;
     }
 
     private Control InnenBauen()
@@ -2018,7 +2074,8 @@ public sealed partial class Hauptansicht : UserControl
         }
         var ortTitel = Gruppe(Schrift.Text(Texte.Ort, "Mittel", FontWeight.Bold).Fuer(_ortWahl), Texte.TippOrt);
         // Welle Q (Weisung P12-76): die Etagen stehen rechts unter „Ausgewähltes Stück“
-        var links = KatalogFlaeche(new StackPanel { Spacing = 8, Children = { ortTitel, _ortWahl, SpielRaeumeKnopfBauen(), Gruppe(Schrift.Text(Texte.Katalog, "Mittel", FontWeight.Bold), Texte.TippKatalog), _katalogHinweis, VollerKatalogKnopf(true) } });
+        var links = KatalogFlaeche(new StackPanel { Spacing = 8, Children = { Gruppe(_katalogHinweis, Texte.TippKatalog) } });
+        var ort = Schrift.Karte(new StackPanel { Spacing = 8, Children = { ortTitel, _ortWahl, SpielRaeumeKnopfBauen() } });
         foreach (var gruppe in InnenKatalog.Teile.GroupBy(t => t.Gruppe))
         {
             var reihe = new WrapPanel();
@@ -2036,39 +2093,20 @@ public sealed partial class Hauptansicht : UserControl
             // Welle A 1.3.1 (Sammelliste 422 Gruppe 3): eine zugeklappte Gruppe kommt erst beim Aufklappen in die Ansicht (spart
             // beim Anlegen eines Projekts Layout und Zeichnen, gemessen 291 bis 345 ms vorher, 243 bis 255 ms nachher)
             var offen = gruppe.Key == "Regale";
-            var klappe = new Expander { Header = Schrift.Text(gruppe.Key, farbe: "Pinsel.text"), Content = offen ? reihe : null, IsExpanded = offen, HorizontalAlignment = HorizontalAlignment.Stretch }
-                .Vorlese(Texte.Katalog + " " + gruppe.Key);
-            klappe.Expanding += (_, _) => klappe.Content ??= reihe;
+            var klappe = new Klappgruppe("innen_" + gruppe.Key, gruppe.Key, Texte.TippGruppe(gruppe.Key), offen);
+            if (offen)
+            {
+                klappe.Inhalt.Children.Add(reihe);
+            }
+            klappe.Umgeschaltet += _ => KatalogReiheZeigen(klappe, reihe);
             _katalogKlappen.Add((klappe, reihe));
-            Gruppe(klappe, Texte.TippGruppe(gruppe.Key));
             links.Children.Add(klappe);
         }
-        var linksRollen = new ScrollViewer { Content = Schrift.Karte(links), Margin = new Thickness(12, 12, 0, 12) };
+        // wie in der Stadt: „Voller Katalog“ immer sichtbar unten
+        var linksRollen = LinkeSpalte(ort, links, VollerKatalogKnopf(true));
 
         Flaeche.Vorlese(Texte.Grundriss);
-        Button Klein(string text, string name, Action a)
-        {
-            var k = Schrift.Knopf(text).Vorlese(name);
-            k.Click += (_, _) => a();
-            return k;
-        }
-        var zoom = new WrapPanel
-        {
-            Children =
-            {
-                Klein("+", Texte.Vergroessern, Flaeche.Vergroessern).Mit(Texte.ZoomTipp),
-                Klein("−", Texte.Verkleinern, Flaeche.Verkleinern).Mit(Texte.ZoomTipp),
-                Klein(Texte.GanzenRaumZeigen, Texte.GanzenRaumZeigen, Flaeche.Einpassen).Mit(Texte.GanzenRaumZeigenTipp),
-            },
-        };
-        // Welle Q (Weisung P12-76 Punkt 8): Kamera-Karte mit „Einrasten“ unten rechts im Grundriss
-        _kameraInnen = Kamerakarte.Bauen(zoom, _rasterAus);
-        _kameraInnen.MaxWidth = 440;
-        var flaechenRahmen = new Border { Child = Flaeche, CornerRadius = new CornerRadius(12), ClipToBounds = true, BorderThickness = new Thickness(1) }
-            .Farbe(Border.BorderBrushProperty, "Pinsel.border");
-        var grundrissMitte = Kamerakarte.Ueber(flaechenRahmen, _kameraInnen, h => Flaeche.UntenFrei = h);
-        // S 0.49.0 (Weisung P12-231 Antwort 1a): die Mitte zeigt den Grundriss oder den Innenraum in 3D
-        var mitte = InnenMitteBauen(grundrissMitte, zoom);
+        var fuss = InnenFussBauen(_innenMitte, Flaeche, _rasterAus);
 
         _grenzBalken.Farbe(ProgressBar.ForegroundProperty, "Pinsel.green");
         // Welle Q (Punkt 7): „Ausgewähltes Stück“ oben, dann Etagen, „Prüfen – n rot“ mit Grenzen und Funden, Raum
@@ -2087,15 +2125,8 @@ public sealed partial class Hauptansicht : UserControl
                 Schrift.Karte(new StackPanel { Spacing = 6, Children = { Schrift.Text(Texte.Raum, "Mittel", FontWeight.Bold), _raum } }),
             },
         };
-        var rechtsRollen = new ScrollViewer { Content = new Border { Child = rechts, Padding = new Thickness(0, 0, Dialog.RandFuerLeiste, 0) }, Margin = new Thickness(0, 12, 12, 12) };
-
-        var g = _innenRaster;
-        g.Children.Add(linksRollen);
-        Grid.SetColumn(mitte, 1);
-        g.Children.Add(mitte);
-        Grid.SetColumn(rechtsRollen, 2);
-        g.Children.Add(rechtsRollen);
-        return g;
+        var rechtsRollen = new ScrollViewer { Content = new Border { Child = rechts, Padding = new Thickness(0, 0, Dialog.RandFuerLeiste, 0) } };
+        return SpaltenBauen(_innenRaster, linksRollen, fuss, rechtsRollen);
     }
 
     public void OrtOeffnen(string ort)
@@ -2108,6 +2139,7 @@ public sealed partial class Hauptansicht : UserControl
         {
             return;
         }
+        var in3D = _innen && !ZeigtSpielRaeume && ZeigtDrei && _ort != ort;
         _ort = ort;
         _projekt.Ort = ort;
         QuestgeberMarkenNeu();
@@ -2140,6 +2172,11 @@ public sealed partial class Hauptansicht : UserControl
         KnoepfeFreigeben();
         PruefenStarten();
         Melden(_projekt.OrtName(ort) + " geöffnet");
+        if (in3D)
+        {
+            // Etage oder Haus gewechselt: 3D geht mit
+            Innen3DOeffnen();
+        }
     }
 
     internal void SetzenWaehlen(string typ)
@@ -2451,6 +2488,11 @@ public sealed partial class Hauptansicht : UserControl
             return;
         }
         Karte.Waehlen(AussenBearbeitung.StueckBei(_projekt.AussenStand, fx, fy, 0.6));
+        if (ZeigtDrei)
+        {
+            StadtbauApp.Drei!.Hinfahren(fx, fy);
+            return;
+        }
         Karte.Hinfahren(fx, fy);
         Karte.Focus();
     }
@@ -2985,20 +3027,20 @@ public sealed partial class Hauptansicht : UserControl
             SpeichernVonHand();
             e.Handled = true;
         }
-        else if (strg && e.Key == Key.C && !_innen && !ZeigtDrei && e.Source is not TextBox && TopLevel.GetTopLevel(this)?.FocusManager?.GetFocusedElement() is not TextBox && Karte.Gewaehlt.Count > 0)
+        else if (strg && e.Key == Key.C && !_innen && !ZeigtEntwurf && e.Source is not TextBox && TopLevel.GetTopLevel(this)?.FocusManager?.GetFocusedElement() is not TextBox && Karte.Gewaehlt.Count > 0)
         {
             // S 0.47.0 (Weisung P12-226 W1): in die Zwischenablage fuer andere Projekte
             InZwischenablageLegen(Karte.Gewaehlt);
             e.Handled = true;
         }
-        else if (strg && e.Key == Key.V && !ZeigtDrei && e.Source is not TextBox && TopLevel.GetTopLevel(this)?.FocusManager?.GetFocusedElement() is not TextBox)
+        else if (strg && e.Key == Key.V && !ZeigtEntwurf && e.Source is not TextBox && TopLevel.GetTopLevel(this)?.FocusManager?.GetFocusedElement() is not TextBox)
         {
             EinfuegenStarten();
             e.Handled = true;
         }
-        else if (_geschichteOffen || ZeigtDrei)
+        else if (_geschichteOffen || ZeigtEntwurf)
         {
-            // S 0.22.0: im Reiter „Spielgeschichte“ wird nur gelesen, die Tasten der Draufsicht wirken dort nicht; 3D hat eigene
+            // S 0.22.0: im Reiter „Spielgeschichte“ wird nur gelesen, die Tasten der Draufsicht wirken dort nicht; der Editor hat eigene
         }
         else if (e.Source is not TextBox && TopLevel.GetTopLevel(this)?.FocusManager?.GetFocusedElement() is not TextBox)
         {
@@ -3016,45 +3058,45 @@ public sealed partial class Hauptansicht : UserControl
                 e.Handled = true;
                 return;
             }
-            if (!_innen && e.Key == Key.W && e.KeyModifiers == KeyModifiers.None)
+            if (!_innen && !ZeigtDrei && e.Key == Key.W && e.KeyModifiers == KeyModifiers.None)
             {
                 // S 0.34.0 (Weisung P12-157): Waermekarte an/aus
                 WaermeUmschalten();
                 e.Handled = true;
                 return;
             }
-            if (!_innen && e.Key == Key.T && e.KeyModifiers == KeyModifiers.None)
+            if (!_innen && !ZeigtDrei && e.Key == Key.T && e.KeyModifiers == KeyModifiers.None)
             {
                 // S 0.54.0 (Weisung P12-280): Stadtteile an/aus
                 StadtteileUmschalten();
                 e.Handled = true;
                 return;
             }
-            if (!_innen && e.Key == Key.B && e.KeyModifiers == KeyModifiers.None)
+            if (!_innen && !ZeigtDrei && e.Key == Key.B && e.KeyModifiers == KeyModifiers.None)
             {
                 // S 0.55.0 (Weisung P12-282): Stadtteil-Namen an/aus
                 NamenUmschalten();
                 e.Handled = true;
                 return;
             }
-            if (!_innen && e.Key == Key.P && e.KeyModifiers == KeyModifiers.None)
+            if (!_innen && !ZeigtDrei && e.Key == Key.P && e.KeyModifiers == KeyModifiers.None)
             {
                 // S 0.56.0 (Weisung P12-287): Plaetze an/aus
                 PlaetzeUmschalten();
                 e.Handled = true;
                 return;
             }
-            if (!_innen && e.KeyModifiers == KeyModifiers.None && PlaetzeTaste(e.Key))
+            if (!_innen && !ZeigtDrei && e.KeyModifiers == KeyModifiers.None && PlaetzeTaste(e.Key))
             {
                 e.Handled = true;
                 return;
             }
-            if (!_innen && e.KeyModifiers == KeyModifiers.None && NamenTaste(e.Key))
+            if (!_innen && !ZeigtDrei && e.KeyModifiers == KeyModifiers.None && NamenTaste(e.Key))
             {
                 e.Handled = true;
                 return;
             }
-            if (!_innen && e.Key == Key.N && e.KeyModifiers == KeyModifiers.None)
+            if (!_innen && !ZeigtDrei && e.Key == Key.N && e.KeyModifiers == KeyModifiers.None)
             {
                 // S 0.27.0: Notiz setzen
                 NotizSetzenWaehlen();
@@ -3077,7 +3119,11 @@ public sealed partial class Hauptansicht : UserControl
                 e.Handled = true;
                 return;
             }
-            if (_innen)
+            if (ZeigtDrei)
+            {
+                e.Handled = StadtbauApp.Drei!.Taste(e.Key.ToString(), strg, e.KeyModifiers.HasFlag(KeyModifiers.Shift));
+            }
+            else if (_innen)
             {
                 e.Handled = Flaeche.Taste(e.Key, e.KeyModifiers);
             }

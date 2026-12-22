@@ -78,13 +78,16 @@ public sealed partial class Hauptansicht
         var reihe = new WrapPanel();
         foreach (var art in new[] { PinselArt.Heben, PinselArt.Senken, PinselArt.Glaetten })
         {
-            var k = new Button { Content = Schrift.Text(PinselName(art), "Klein"), Margin = new Thickness(0, 0, 4, 4), Padding = new Thickness(8, 4) }
+            var k = Schrift.Knopf(PinselName(art))
                 .Vorlese(Texte.Pinsel + " " + PinselName(art)).Mit(Texte.PinselTipp);
             k.Click += (_, _) => PinselWaehlen(art);
             PinselKnoepfe[art] = k;
             reihe.Children.Add(k);
         }
         _pinselGroesseText = Schrift.Text(Zahl(Karte.PinselGroesse), "Normal");
+        // mittig zwischen den Knoepfen (sie haben unten ihren Zeilenabstand)
+        (_pinselGroesseText.VerticalAlignment, _pinselGroesseText.HorizontalAlignment) = (VerticalAlignment.Center, HorizontalAlignment.Center);
+        var groesseMitte = new Border { Child = _pinselGroesseText, MinWidth = 28, Margin = new Thickness(0, 0, 8, 8) };
         var kleiner = Schrift.Knopf("−").Vorlese(Texte.PinselGroesse + " kleiner").Mit(Texte.PinselTipp);
         var groesser = Schrift.Knopf("+").Vorlese(Texte.PinselGroesse + " größer").Mit(Texte.PinselTipp);
         kleiner.Click += (_, _) => PinselGroesseSchritt(-1);
@@ -96,7 +99,7 @@ public sealed partial class Hauptansicht
         {
             var wert = AussenBearbeitung.PinselStaerken[i];
             var name = Texte.PinselStaerkeName(i, wert);
-            var k = new Button { Content = Schrift.Text(name, "Klein"), Margin = new Thickness(0, 0, 4, 4), Padding = new Thickness(8, 4) }
+            var k = Schrift.Knopf(name)
                 .Vorlese(Texte.PinselStaerkeTitel + " " + name).Mit(Texte.PinselStaerkeTipp);
             k.Click += (_, _) => PinselStaerkeWaehlen(wert);
             PinselStaerkeKnoepfe.Add(k);
@@ -105,12 +108,13 @@ public sealed partial class Hauptansicht
         StaerkeMarkieren();
         return new StackPanel
         {
+            Spacing = 4,
             Children =
             {
                 Gruppe(Schrift.Text(Texte.Pinsel, "Klein", FontWeight.Bold), Texte.PinselTipp),
                 reihe,
                 Schrift.Text(Texte.PinselGroesse, "Klein"),
-                new WrapPanel { Children = { kleiner, _pinselGroesseText, groesser } },
+                new StackPanel { Orientation = Orientation.Horizontal, Children = { kleiner, groesseMitte, groesser } },
                 Schrift.Text(Texte.PinselStaerkeTitel, "Klein"),
                 staerken,
             },

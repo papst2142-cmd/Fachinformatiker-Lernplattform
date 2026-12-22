@@ -89,8 +89,8 @@ public static class Schrift
     {
         var karte = new Border
         {
-            Padding = new Thickness(16),
-            CornerRadius = new CornerRadius(16),
+            Padding = new Thickness(12),
+            CornerRadius = new CornerRadius(12),
             BorderThickness = new Thickness(1),
             Child = inhalt,
         };
@@ -100,20 +100,20 @@ public static class Schrift
 
     /// <summary>
     /// Knopf mit Text, der umbrechen darf (ragt bei grosser Schrift nicht aus der Karte).
-    /// A 0.12.2 wie GradientButton am Handy: Pille (Hoehe 46, waechst mit der Schrift), Text 14 fett,
+    /// Hoehe <see cref="KnopfHoehe"/> (waechst mit der Schrift), Text 14 halbfett,
     /// betont mit Verlauf von links nach rechts, sonst dezent (card_alt, Rand border_hi).
     /// </summary>
     public static Button Knopf(string text, bool betont = false)
     {
-        var beschriftung = new TextBlock { Text = text, TextWrapping = TextWrapping.Wrap, TextAlignment = TextAlignment.Center, FontWeight = FontWeight.Bold }.Groesse();
+        var beschriftung = new TextBlock { Text = text, TextWrapping = TextWrapping.Wrap, TextAlignment = TextAlignment.Center, FontWeight = FontWeight.SemiBold }.Groesse();
         var knopf = new Button
         {
             Content = beschriftung,
-            Padding = new Thickness(20, 6),
+            Padding = new Thickness(12, 4),
             HorizontalContentAlignment = HorizontalAlignment.Center,
             VerticalContentAlignment = VerticalAlignment.Center,
             Margin = new Thickness(0, 0, 8, 8),
-            CornerRadius = new CornerRadius(999),
+            CornerRadius = new CornerRadius(Rundung),
             BorderThickness = new Thickness(betont ? 0 : 1),
         };
         knopf.Bind(Control.MinHeightProperty, knopf.GetResourceObservable("Schrift.Normal", v => v is double d ? KnopfHoehe * d / Grundgroessen["Normal"] : KnopfHoehe));
@@ -124,8 +124,24 @@ public static class Schrift
         return knopf;
     }
 
-    /// <summary>Hoehe eines Knopfs bei Stufe Normal (GradientButton height=46).</summary>
-    public const double KnopfHoehe = 46;
+    /// <summary>Wird mit dem Finger bedient (Tablet, Handy)? Vor dem Bau des Fensters setzen.</summary>
+    public static bool Finger
+    {
+        get => _finger;
+        set
+        {
+            _finger = value;
+            Button.Bedienhoehe = value ? 44 : 32;
+        }
+    }
+
+    private static bool _finger;
+
+    /// <summary>Hoehe eines Knopfs bei Stufe Normal: 36 fuer die Maus, 44 fuer den Finger.</summary>
+    public static double KnopfHoehe => Finger ? 44 : 36;
+
+    /// <summary>Ecken der Knoepfe und Felder.</summary>
+    public const double Rundung = 10;
 
     /// <summary>
     /// A 0.12.2, Karte wie ui.Card am Handy: Strich 4 x 14 in der Akzentfarbe, Titel in Grossbuchstaben
@@ -289,9 +305,9 @@ public static class Schrift
     public static Button Gefahrknopf(string text)
     {
         var knopf = Knopf(text);
-        knopf.BorderThickness = new Thickness(0);
-        knopf.Farbe(Button.BackgroundProperty, "VerlaufW.danger").Farbe(Button.ForegroundProperty, "Pinsel.on_accent");
-        ((TextBlock)knopf.Content!).Farbe(TextBlock.ForegroundProperty, "Pinsel.on_accent");
+        // S 0.84.0 (Entwurf GU-55): roter Rand und rote Schrift statt einer roten Flaeche
+        knopf.Farbe(Button.BorderBrushProperty, "Pinsel.red").Farbe(Button.ForegroundProperty, "Pinsel.red");
+        ((TextBlock)knopf.Content!).Farbe(TextBlock.ForegroundProperty, "Pinsel.red");
         return knopf;
     }
 }
