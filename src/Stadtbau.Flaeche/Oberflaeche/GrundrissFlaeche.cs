@@ -87,6 +87,11 @@ public sealed class GrundrissFlaeche : Control
 
     public double Zoom => _zoom;
 
+    /// <summary>Start-Test: steht der Raum nicht ganz ueber den Knoepfen im Bild? null = doch.</summary>
+    internal string? Einpassfehler => Gebaeude is { } g && Bild(0, 0, Py.F(g["breite"]), Py.F(g["hoehe"])) is var r
+        && (r.X < 0 || r.Y < 0 || r.Right > Bounds.Width || r.Bottom > Bounds.Height - UntenFrei)
+            ? FormattableString.Invariant($"{r.X:F0},{r.Y:F0} bis {r.Right:F0},{r.Bottom:F0} von {Bounds.Width:F0} x {Bounds.Height - UntenFrei:F0}") : null;
+
     /// <summary>Lage der Ansicht (Start-Test: Schieben).</summary>
     public Point Versatz => _versatz;
 
@@ -116,12 +121,17 @@ public sealed class GrundrissFlaeche : Control
                 return;
             }
             _untenFrei = value;
-            // nur neu einpassen, solange die Ansicht noch genau so steht wie nach dem letzten Einpassen (sonst bliebe ein
-            // eigener Zoom beim Wechsel zwischen Draufsicht und 3D nicht stehen)
-            if (_eingepasst && _zoom == _einpassZoom && _versatz == _einpassVersatz)
-            {
-                Einpassen();
-            }
+            NeuEinpassenWennEingepasst();
+        }
+    }
+
+    private void NeuEinpassenWennEingepasst()
+    {
+        // nur neu einpassen, solange die Ansicht noch genau so steht wie nach dem letzten Einpassen (sonst bliebe ein
+        // eigener Zoom beim Wechsel zwischen Draufsicht und 3D nicht stehen)
+        if (_eingepasst && _zoom == _einpassZoom && _versatz == _einpassVersatz)
+        {
+            Einpassen();
         }
     }
 
@@ -192,6 +202,11 @@ public sealed class GrundrissFlaeche : Control
         if (!_eingepasst || e.PreviousSize.Width < 10)
         {
             Einpassen();
+        }
+        else
+        {
+            // die Flaeche hatte beim Einpassen noch ihre alte Groesse (Raum geoeffnet, Fenster schmaler, Handy)
+            NeuEinpassenWennEingepasst();
         }
     }
 

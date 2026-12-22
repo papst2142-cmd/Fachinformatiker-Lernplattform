@@ -125,9 +125,9 @@ public static partial class StadtbauMessung
         }
     }
 
-    private static void Layout(Hauptansicht a, string wo)
+    private static void Layout(Hauptansicht a, string wo, Control? schiebbar = null)
     {
-        var funde = Layoutpruefung.Pruefe(a);
+        var funde = Layoutpruefung.Pruefe(a, schiebbar);
         foreach (var z in funde)
         {
             Fund("Layout " + wo + ": " + z);
@@ -464,6 +464,7 @@ public static partial class StadtbauMessung
             ("Fundlisten", () => FundlistenAsync(a, f)),
             ("SpielRaeume", () => SpielRaeumeAsync(a, f)),
             ("Ansicht3D", () => Ansicht3DAsync(a, f)),
+            ("Handy", () => HandyAsync(a, f)),
         ];
         foreach (var (name, lauf) in schritte.Where(s => nur is null || nur.Contains(s.Name)))
         {

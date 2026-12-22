@@ -211,6 +211,11 @@ public sealed partial class KartenFlaeche : Control
         {
             Einpassen();
         }
+        else
+        {
+            // die Flaeche hatte beim Einpassen noch ihre alte Groesse (Raum geoeffnet, Fenster schmaler, Handy)
+            NeuEinpassenWennEingepasst();
+        }
     }
 
     private Point P(double x, double y) => new(_versatz.X + (x * _zoom), _versatz.Y + (y * _zoom));

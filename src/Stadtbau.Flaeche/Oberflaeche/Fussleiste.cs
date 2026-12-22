@@ -26,6 +26,7 @@ internal sealed class Fussleiste
     private readonly Dictionary<Button, Control> _menues = [];
     private Button? _offen;
     private double _hoehe, _links, _rechtsFrei;
+    private bool _weg;
 
     public Fussleiste(Control bild)
     {
@@ -59,6 +60,23 @@ internal sealed class Fussleiste
     public void Frei(double links, double rechts)
     {
         (_links, _rechtsFrei) = (links, rechts);
+        Legen();
+    }
+
+    /// <summary>Handy: neben einer offenen Spalte bleibt fuer die Knoepfe kein Platz (ein Buchstabe je Zeile), dann sind sie weg,
+    /// bis die Spalte zu ist. Der freigehaltene Platz bleibt, das Bild springt dabei nicht.</summary>
+    public void Verstecken(bool weg)
+    {
+        if (weg)
+        {
+            MenueZu();
+        }
+        _weg = weg;
+        _reihe.IsVisible = !weg;
+        if (Rechts is { } r)
+        {
+            r.IsVisible = !weg;
+        }
         Legen();
     }
 
@@ -163,7 +181,7 @@ internal sealed class Fussleiste
 
     private void Legen()
     {
-        if (Raster.Bounds.Width < 1)
+        if (_weg || Raster.Bounds.Width < 1)
         {
             return;
         }
