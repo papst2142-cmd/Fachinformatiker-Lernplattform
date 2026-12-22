@@ -8,6 +8,7 @@
   <ItemGroup>
     <InternalsVisibleTo Include="Stadtbau.Tests" />
     <InternalsVisibleTo Include="Stadtbau.App" />
+    <InternalsVisibleTo Include="Stadtbau.Flaeche" />
   </ItemGroup>
   <!-- Phase 13 Welle 3b (Weisungen P12-19, P12-23 1a): voller CC0-Katalog (werkzeuge/stadtbau/wandle_katalog.py), nur im Werkzeug -->
   <ItemGroup>
