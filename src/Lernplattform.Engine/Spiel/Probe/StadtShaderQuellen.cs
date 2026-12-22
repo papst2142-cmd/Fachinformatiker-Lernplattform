@@ -148,6 +148,9 @@ public static class StadtShaderQuellen
                 vec3 roh = vFarbe;
                 int mat = -1;
                 if (roh.g > 15.5) { float m = floor(roh.g / 16.0); roh.g -= 16.0 * m; mat = int(m) - 1; }
+                // GU-45q: Fassadenfarbe gewaehlt (Texturen.FassadeGewaehlt): Farbe mit Wandstruktur
+                bool fassadeGewaehlt = mat >= 0 && roh.g > 7.5;
+                if (fassadeGewaehlt) { roh.g -= 8.0; }
                 // A 1.51.0 Jahreszeiten (nur mit Texturen; ohne Grafikkarte bleiben die Farben wie bisher): Wiese im Fruehling
                 // Grass008, im Winter Schnee; Daecher im Winter ganz Schnee (Weisung P12-610); Wasser mit Wellen, im Winter Eis
                 // A 1.53.1 (Weisung P12-695, Lenovo GPU): die Jahreszeit ist fest im Programm (je Jahreszeit ein Programm, JZ), der
@@ -386,6 +389,12 @@ public static class StadtShaderQuellen
                     if (dach && jz == 3) { uv = vWelt.xz; oben = true; }
                     highp vec3 st = vec3(uv / (uKachel[mat] * uMeter), float(mat));
                     vec3 tex = texture(uTexFarbe, st).rgb;
+                    if (fassadeGewaehlt) {
+                        // Struktur = Helligkeit der Textur geteilt durch ihr Mittel (kleinste Stufe), mal gewaehlte Farbe
+                        vec3 lw = vec3(0.2126, 0.7152, 0.0722);
+                        float mittel = max(dot(textureLod(uTexFarbe, st, 12.0).rgb, lw), 0.02);
+                        tex = roh * (dot(tex, lw) / mittel);
+                    }
                     float misch = 0.0;
                     highp vec3 st2 = st;
                     #ifndef OHNE_BODEN

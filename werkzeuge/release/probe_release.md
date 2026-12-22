@@ -2,6 +2,8 @@ Fehlerbehebungen im Spiel: Wartende an Festtagen, Gehwege an Ostern und gleichm�
 
 - An Festtagen (zum Beispiel Weihnachten) stimmt das Bild jetzt auch, wenn das Spiel am Abend startet und danach der Tag beginnt: die Leute an den Haltestellen und die Namen der Häuser sind wieder da.
 - An Ostern sind die Gehwege wieder grau. Vorher hat ein buntes Osterei die Gehwege in seiner Nähe rosa oder orange gefärbt.
+- Die hellen Leisten auf dem Dach des Kaufhauses haben jetzt gerade, geschlossene Kanten und fransen nicht mehr aus. Dieselbe Stelle ist auch an vier weiteren Häusern behoben.
+- Hat ein Haus im Stadtbau-Werkzeug eine eigene Fassadenfarbe bekommen, ist sie im Spiel jetzt zu sehen, und die Struktur der Wand (Putz, Ziegel) bleibt.
 - Beim Laden sehr großer Städte gibt es kürzere Hänger. Außerdem ist eine kleine Lücke im Boden der Stadt geschlossen.
 - Die Messfassung aus A 1.67.0 bleibt noch: Beim Durchsehen durch Häuser wechselt das Spiel die Zeichenart, und die kleine Anzeige oben im Bild nennt sie. Beides kommt erst heraus, wenn das langsame Durchsehen behoben ist.
 - Lernstand und Spielstände bleiben erhalten.

@@ -241,6 +241,135 @@ public sealed class DaecherTests
         && p.Y <= MathF.Max(t.Y1, t.Y2) + 0.01f && p.Z >= MathF.Min(t.Z1, t.Z2) - 0.01f && p.Z <= MathF.Max(t.Z1, t.Z2) + 0.01f;
 
     /// <summary>
+    /// Sammelliste 618 (Weisung GU-45r): kein heller Dachrand liegt gleich hoch auf Bitumen (sonst streiten beide je Bildpunkt um
+    /// die Tiefe, die Leisten am Kaufhaus fransten aus), und nirgends entsteht ein Loch. Gegenprobe: ohne das Ausschneiden rot,
+    /// am Kaufhaus und an den anderen Haeusern mit derselben Ursache.
+    /// </summary>
+    [Fact]
+    public void Dachrand_LiegtNieGleichHochAufBitumen()
+    {
+        var neu = DachrandFunde();
+        Assert.True(neu.Count == 0, string.Join("\n", neu.Take(20)));
+        Netz.DachrandAltFuerTests = true;
+        try
+        {
+            var alt = DachrandFunde().Select(f => f.Split(' ')[0]).ToHashSet();
+            Assert.Superset(new HashSet<string> { "kaufhaus", "filiale", "gewerbehof", "moebelhaus", "zuhause" }, alt);
+        }
+        finally
+        {
+            Netz.DachrandAltFuerTests = false;
+        }
+    }
+
+    [Fact]
+    public void Dachrand_AusschneidenLaesstKeinLoch()
+    {
+        foreach (var (name, stand) in AlleStaende.Value)
+        {
+            var sz = Szene(stand);
+            foreach (var haus in sz.Haeuser)
+            {
+                var neu = Oben(sz.HausNetz(haus));
+                Netz.DachrandAltFuerTests = true;
+                List<Dreieck> alt;
+                try
+                {
+                    alt = Oben(sz.HausNetz(haus));
+                }
+                finally
+                {
+                    Netz.DachrandAltFuerTests = false;
+                }
+                // je Bitumen-Dreieck vorher 28 Punkte innen: jeder liegt danach in einer gleich hohen Flaeche
+                foreach (var d in alt.Where(d => d.Schicht == Texturen.Bitumen).Distinct())
+                {
+                    for (var i = 1; i < 8; i++)
+                    {
+                        for (var j = 1; i + j < 9; j++)
+                        {
+                            var p = d.A + ((d.B - d.A) * (i / 9f)) + ((d.C - d.A) * (j / 9f));
+                            Assert.True(neu.Any(n => MathF.Abs(n.A.Y - p.Y) < 0.002f && Innen(n, p, -1e-4f)), $"{name}, {haus.Id}: Loch bei {p}");
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    private static List<Dreieck> Oben(Netz netz) => [.. Dreiecke(netz).Where(d => d.Ny > 0.95f)];
+
+    /// <summary>Liegt der Punkt von oben gesehen im Dreieck, mindestens <paramref name="tief"/> von jeder Kante entfernt?</summary>
+    private static bool Innen(Dreieck d, Vector3 p, float tief)
+    {
+        float Seite(Vector3 a, Vector3 b)
+        {
+            var laenge = MathF.Sqrt(((b.X - a.X) * (b.X - a.X)) + ((b.Z - a.Z) * (b.Z - a.Z)));
+            return laenge < 1e-6f ? 0f : (((b.X - a.X) * (p.Z - a.Z)) - ((b.Z - a.Z) * (p.X - a.X))) / laenge;
+        }
+        var (s1, s2, s3) = (Seite(d.A, d.B), Seite(d.B, d.C), Seite(d.C, d.A));
+        return (s1 > tief && s2 > tief && s3 > tief) || (s1 < -tief && s2 < -tief && s3 < -tief);
+    }
+
+    /// <summary>Gemeinsame Flaeche zweier Dreiecke von oben gesehen.</summary>
+    private static float Gemeinsam(Dreieck a, Dreieck b)
+    {
+        static float Doppelt(IReadOnlyList<Vector2> v) =>
+            Enumerable.Range(0, v.Count).Sum(i => (v[i].X * v[(i + 1) % v.Count].Y) - (v[i].Y * v[(i + 1) % v.Count].X));
+        static List<Vector2> Von(Dreieck d) => [new(d.A.X - d.Mitte.X, d.A.Z - d.Mitte.Z), new(d.B.X - d.Mitte.X, d.B.Z - d.Mitte.Z), new(d.C.X - d.Mitte.X, d.C.Z - d.Mitte.Z)];
+        var versatz = new Vector2(a.Mitte.X - b.Mitte.X, a.Mitte.Z - b.Mitte.Z);
+        var v = Von(a).Select(p => p + versatz).ToList();
+        var rand = Von(b);
+        var dreh = MathF.Sign(Doppelt(rand));
+        for (var k = 0; k < 3 && v.Count > 2; k++)
+        {
+            var (p, q) = (rand[k], rand[(k + 1) % 3]);
+            float Seite(Vector2 e) => dreh * (((q.X - p.X) * (e.Y - p.Y)) - ((q.Y - p.Y) * (e.X - p.X)));
+            var neu = new List<Vector2>();
+            for (var i = 0; i < v.Count; i++)
+            {
+                var (x, y) = (v[i], v[(i + 1) % v.Count]);
+                var (sx, sy) = (Seite(x), Seite(y));
+                if (sx >= 0)
+                {
+                    neu.Add(x);
+                }
+                if ((sx > 0 && sy < 0) || (sx < 0 && sy > 0))
+                {
+                    neu.Add(x + ((y - x) * (sx / (sx - sy))));
+                }
+            }
+            v = neu;
+        }
+        return v.Count < 3 ? 0f : MathF.Abs(Doppelt(v)) / 2f;
+    }
+
+    /// <summary>Helle Raender, die gleich hoch auf Bitumen liegen: „haus stand mitte gemeinsame Flaeche“.</summary>
+    private static List<string> DachrandFunde()
+    {
+        var funde = new List<string>();
+        foreach (var (name, stand) in AlleStaende.Value)
+        {
+            var sz = Szene(stand);
+            foreach (var haus in sz.Haeuser)
+            {
+                var oben = Oben(sz.HausNetz(haus));
+                var bitumen = oben.Where(d => d.Schicht == Texturen.Bitumen).ToList();
+                foreach (var r in oben.Where(d => d.Schicht != Texturen.Bitumen))
+                {
+                    var nah = bitumen.Where(b => MathF.Abs(b.A.Y - r.A.Y) < 0.002f).ToList();
+                    var flaeche = nah.Sum(b => Gemeinsam(b, r));
+                    if (flaeche > 2e-5f)
+                    {
+                        funde.Add($"{haus.Id} {name} {r.Mitte} {flaeche:F5}");
+                    }
+                }
+            }
+        }
+        return funde;
+    }
+
+    /// <summary>
     /// Je Haus aller Staende: Satteldach (eigenes Satteldach der Datei oder Dachmaterial des Modells) = jede Dachflaeche Ziegel
     /// (mit Ziegeln fuer alle) bzw. die Dachmarke ohne Textur (heute, Ziegel AUS: Farbe bleibt, im Winter Schnee auf der ganzen
     /// Flaeche, Weisung P12-610), nie Bitumen; Flachdach (eigener Block „flach“ oder Modell ohne

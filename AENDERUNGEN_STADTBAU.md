@@ -14,6 +14,8 @@ Das neue 3D-Fenster ist jetzt die einzige 3D-Ansicht des Werkzeugs, am PC und au
 - Änderungen in 3D (setzen, drehen, verschieben, löschen) stehen etwas schneller im Bild. Auch bis die Stadt nach dem Öffnen zu sehen ist, dauert es kürzer.
 - Auf dem Tablet läuft das 3D-Fenster im Vollbild und quer. Mit der Zurück-Taste kommst du zurück ins Werkzeug, das dein Projekt danach neu öffnet. Jede Änderung im 3D-Fenster wird dabei sofort gespeichert.
 - Auf kleinen Bildschirmen (Handy, kleines Tablet) verdecken die Leisten die Stadt nicht mehr: Oben stehen „Menü“, „Stücke“ und „Auswahl“, jede Leiste klappt durch Antippen auf und zu. Nach der Wahl eines Stücks ist die Stadt gleich wieder frei. Auf großen Bildschirmen bleibt alles offen.
+- Eine gewählte Fassadenfarbe ist jetzt wirklich zu sehen: Die Wand nimmt die Farbe an und behält ihre Struktur (Putz, Ziegel). Häuser ohne gewählte Farbe sehen aus wie vorher.
+- Die hellen Leisten auf dem Dach des Kaufhauses fransen nicht mehr aus.
 - Stürzt das 3D-Fenster ab, wartet das Werkzeug nicht endlos, sondern meldet es und arbeitet weiter.
 - Das Werkzeug braucht auf dem Tablet mindestens Android 7.
 

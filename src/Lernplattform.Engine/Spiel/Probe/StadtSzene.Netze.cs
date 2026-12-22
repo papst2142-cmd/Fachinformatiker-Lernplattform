@@ -488,6 +488,11 @@ public sealed partial class StadtSzene
                 return;
             }
             netz.HausMarkieren(wand, Texturen.Bitumen, ziegel, TexturAlteMarkenFuerTests ? null : ohne, sattel, fassade, platten);
+            // Weisung GU-45q Punkt 1 (Nico): eine gewaehlte Fassadenfarbe faerbt die Wandtextur ein, statt unter ihr zu verschwinden
+            if (GewaehlteFassaden.Contains(FarbKennung(haus.Id)))
+            {
+                netz.FassadeEinfaerben(wand);
+            }
             // A 1.51.0 Fenster b (Weisung P12-609 Punkt 2, P12-625 Punkt 2): jedes Haus mit eigenen Fenster-Kaesten (Bloecke mit
             // Fensterraster) bekommt das Fensterbild, nachts 2 Fenster an; nur auf den eigenen Teilen, nie auf den Grafik-Modellen
             if (!FensterAlt.Value && HatEigeneFenster(haus))

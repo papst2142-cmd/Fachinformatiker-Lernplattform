@@ -275,6 +275,8 @@ public sealed partial class Netz
         if (satteldach is not null)
         {
             DachNachQuelle(dach, ziegel, satteldach, gesperrt, markiert, maxY, Ohne, Setzen);
+            // Sammelliste 618: ein heller Rand auf gleicher Hoehe liegt nie auf Bitumen (Fransen am Kaufhaus-Dach)
+            DachraenderAusschneiden(dach, gesperrt);
             return;
         }
         for (var d = 0; d + 2 < _indizes.Count; d += 3)
@@ -432,6 +434,22 @@ public sealed partial class Netz
         return histogramm.Count == 0 ? null
             : histogramm.Keys.OrderByDescending(k => histogramm.Where(h => Vector3.Distance(h.Key, k) <= 0.13f).Sum(h => (double)h.Value))
                 .ThenBy(k => k.X).ThenBy(k => k.Y).ThenBy(k => k.Z).First();
+    }
+
+    /// <summary>
+    /// Weisung GU-45q Punkt 1: Ecken mit der Textur <paramref name="wand"/> tragen dazu <see cref="Texturen.FassadeGewaehlt"/>, der
+    /// Shader faerbt die Wandtextur dann mit der Eckfarbe ein. Nach <see cref="HausMarkieren"/>, je Netz nur einmal.
+    /// </summary>
+    public void FassadeEinfaerben(int wand)
+    {
+        for (var e = 0; e < AnzahlEcken && wand >= 0; e++)
+        {
+            var gruen = (e * Zahlen) + 7;
+            if (_ecken[gruen] > 15.5f && (int)MathF.Floor(_ecken[gruen] / 16f) - 1 == wand)
+            {
+                _ecken[gruen] += Texturen.FassadeGewaehlt;
+            }
+        }
     }
 
     /// <summary>A 1.51.0: Dachflaechen nach der Quelle (<see cref="Dachregeln"/>), siehe <see cref="HausMarkieren"/>.</summary>

@@ -1155,6 +1155,7 @@ public sealed partial class StadtSzene
             FensterTeile = alleFenster.Where(f => teile[f.Teil].Farbe != f.Wand).Select(f => f.Teil).ToHashSet(),
             PlattenTeile = plattenTeile,
             EigeneTuerFarben = Gebaeudefarben.EigeneTueren(stadt.Daten),
+            GewaehlteFassaden = Gebaeudefarben.GewaehlteFassaden(stadt.Daten),
             ZugedeckteFenster = FensterAlt.Value ? new HashSet<int>() : alleFenster.Where(f => teile[f.Teil].Farbe == f.Wand).Select(f => f.Teil).ToHashSet(),
             Zierhaeuser = zierhaeuser,
             Tueren = tueren,

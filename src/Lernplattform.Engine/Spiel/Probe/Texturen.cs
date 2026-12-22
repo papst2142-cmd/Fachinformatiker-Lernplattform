@@ -192,6 +192,12 @@ public static partial class Texturen
     /// <summary>Wert, der auf den Gruenanteil der Eckfarbe kommt.</summary>
     public static float Marke(int schicht) => 16f * (schicht + 1);
 
+    /// <summary>
+    /// Zusatz auf den Gruenanteil neben der Marke einer Wand, deren Fassadenfarbe gewaehlt ist (Weisung GU-45q Punkt 1): der Shader
+    /// faerbt die Wandtextur dann mit der Eckfarbe ein (Struktur der Textur, Farbe des Hauses). Farben mit Schnee reichen bis 3.
+    /// </summary>
+    public const float FassadeGewaehlt = 8f;
+
     /// <summary>Material einer Eckfarbe (-1 = keins) und die Farbe ohne Marke.</summary>
     public static (int Schicht, Vector3 Farbe) Lesen(Vector3 farbe)
     {
@@ -200,7 +206,8 @@ public static partial class Texturen
             return (-1, farbe);
         }
         var m = MathF.Floor(farbe.Y / 16f);
-        return ((int)m - 1, farbe with { Y = farbe.Y - (16f * m) });
+        var gruen = farbe.Y - (16f * m);
+        return ((int)m - 1, farbe with { Y = gruen > FassadeGewaehlt - 0.5f ? gruen - FassadeGewaehlt : gruen });
     }
 
     /// <summary>

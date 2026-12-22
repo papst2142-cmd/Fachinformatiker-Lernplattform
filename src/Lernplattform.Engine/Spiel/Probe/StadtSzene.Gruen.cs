@@ -181,6 +181,13 @@ public sealed partial class StadtSzene
     /// </summary>
     public IReadOnlySet<Vector3> EigeneTuerFarben { get; private init; } = new HashSet<Vector3>();
 
+    /// <summary>Weisung GU-45q Punkt 1: Haeuser mit gewaehlter Fassadenfarbe (<see cref="Gebaeudefarben.GewaehlteFassaden"/>).</summary>
+    public IReadOnlySet<string> GewaehlteFassaden { get; private init; } = new HashSet<string>();
+
+    /// <summary>Kennung eines Hauses in <c>stadtdaten</c>: der Ort, sonst der Modellname (ohne „#Nummer“).</summary>
+    internal static string FarbKennung(string hausId) =>
+        hausId.Contains('#', StringComparison.Ordinal) ? hausId[..hausId.LastIndexOf('#')] : hausId;
+
     /// <summary>A 1.56.1 (GP-74 T1): nur fuer die Gegenprobe der Tests: die Platten bekommen Schnee wie bis A 1.55.4 (AsyncLocal).</summary>
     public static bool PlattenSchneeFuerProbe { get => PlattenSchnee.Value; set => PlattenSchnee.Value = value; }
     private static readonly AsyncLocal<bool> PlattenSchnee = new();
@@ -228,7 +235,7 @@ public sealed partial class StadtSzene
         }
         foreach (var haus in haeuser)
         {
-            var kennung = haus.Id.Contains('#', StringComparison.Ordinal) ? haus.Id[..haus.Id.LastIndexOf('#')] : haus.Id;
+            var kennung = FarbKennung(haus.Id);
             if (!farben.TryGetValue(kennung, out var ziele))
             {
                 continue;
