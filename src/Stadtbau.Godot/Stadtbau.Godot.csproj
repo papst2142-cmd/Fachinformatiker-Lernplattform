@@ -33,6 +33,8 @@
     <!-- Umstieg Godot (GU-02, L2): StadtRechnen nimmt den neuen Spielstand von dort -->
     <Compile Include="..\Lernplattform.Godot\src\Logik\StadtOrte.cs" Link="Spiel\StadtOrte.cs" />
     <ProjectReference Include="..\Stadtbau.Core\Stadtbau.Core.csproj" />
+    <!-- S 0.84.0: Bedienflaeche des Werkzeugs (Anordnung, Karte, Grundriss, Katalog); hier wird sie gezeichnet und bedient -->
+    <ProjectReference Include="..\Stadtbau.Flaeche\Stadtbau.Flaeche.csproj" />
     <!-- GP-33: Flaechen ausschneiden (Schere der Darstellung), MIT-Lizenz wie im Spiel -->
     <PackageReference Include="LibTessDotNet" Version="1.1.15" />
   </ItemGroup>
@@ -43,5 +45,7 @@
     <EmbeddedResource Include="..\..\inhalte_csharp\spiel\*.json" LogicalName="inhalte_csharp/spiel/%(Filename)%(Extension)" Visible="false" />
     <EmbeddedResource Include="..\..\inhalte_csharp\spiel\stadtbau\*.*" LogicalName="inhalte_csharp/spiel/stadtbau/%(Filename)%(Extension)" Visible="false" />
     <EmbeddedResource Include="..\..\inhalte_csharp\grafik\*.*" LogicalName="inhalte_csharp/grafik/%(Filename)%(Extension)" Visible="false" />
+    <!-- Schriften der Bedienflaeche, dieselben Dateien wie in der Lernplattform -->
+    <EmbeddedResource Include="..\Lernplattform.App\Assets\Fonts\*.ttf;..\Lernplattform.App\Assets\Fonts\*.otf" LogicalName="schrift/%(Filename)%(Extension)" Visible="false" />
   </ItemGroup>
 </Project>

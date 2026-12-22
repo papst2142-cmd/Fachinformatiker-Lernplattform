@@ -6,7 +6,7 @@ config_version=5
 
 config/name="Fachinformatiker Stadtbau Ansicht"
 config/description="Das Stadtbau-Werkzeug in Godot (Test): Stadt in 3D ansehen und das Projekt speichern"
-run/main_scene="res://Ansicht.tscn"
+run/main_scene="res://Start.tscn"
 config/features=PackedStringArray("4.8", "C#", "Mobile")
 config/project_settings_override="user://renderer.cfg"
 boot_splash/bg_color=Color(0.0706, 0.0353, 0.1412, 1)

@@ -155,7 +155,7 @@ public class ToggleButton : Button
 
     protected override bool Stil(Merkmal m, out object? wert)
     {
-        if (IsChecked == true && (m == BackgroundProperty || m == ForegroundProperty))
+        if ((m == BackgroundProperty || m == ForegroundProperty) && IsChecked == true)
         {
             wert = Ressourcen.Holen(m == BackgroundProperty ? "VerlaufW.primary" : "Pinsel.on_accent");
             return wert is not null;

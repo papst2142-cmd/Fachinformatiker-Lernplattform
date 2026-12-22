@@ -1,0 +1,154 @@
+using System.Globalization;
+using Godot;
+using Lernplattform.Core.Spiel.Ton;
+using Stadtbau.Core;
+using Stadtbau.Oberflaeche;
+using B = Stadtbau.Bausteine;
+
+namespace Stadtbau.GodotWerkzeug.Flaeche;
+
+/// <summary>
+/// S 0.84.0 (Weisung GU-45p): das ganze Werkzeug in einem Godot-Fenster. Richtet Ordner, Quelldateien, Fenstergroesse und
+/// Vollbild ein und zeigt die Hauptansicht auf der <see cref="Buehne"/>. Kreuz, Zurueck-Taste und „Werkzeug beenden“ laufen
+/// ueber dieselbe Rueckfrage.
+/// </summary>
+internal sealed partial class Fenster(string[] argumente) : Node
+{
+    private static readonly Vector2I Vorgabe = new(1440, 810), Kleinstes = new(900, 600);
+
+    private Buehne _buehne = null!;
+
+    public Hauptansicht Ansicht { get; private set; } = null!;
+
+    private string? Wert(string schalter)
+    {
+        var i = Array.IndexOf(argumente, schalter);
+        return i >= 0 && i + 1 < argumente.Length ? argumente[i + 1] : null;
+    }
+
+    public override void _Ready()
+    {
+        GetTree().AutoAcceptQuit = false;
+        GetTree().QuitOnGoBack = false;
+        if (Wert("--daten") is { } ordner)
+        {
+            StadtbauApp.Ordner = new Werkzeugordner(ordner);
+        }
+        StadtbauApp.Quelle = Quelle.Lesen;
+        B.Dispatcher.UIThread.Uhr = () => Time.GetTicksUsec() / 1000.0;
+        StadtbauApp.Einrichten();
+        B.Plattform.Aktuell = new GodotPlattform();
+        _buehne = new Buehne();
+        AddChild(_buehne);
+        FensterEinrichten();
+        Ansicht = new Hauptansicht(StadtbauApp.Ordner);
+        Ansicht.Schliessen = () => _ = BeendenAsync();
+        _buehne.Wurzel.Inhalt = Ansicht;
+        StadtbauApp.VollbildBeimStart();
+        GD.Print("STADTBAU_GODOT fenster bereit " + Werkzeug.Kennzeile);
+    }
+
+    private bool _beendet;
+
+    private async Task BeendenAsync()
+    {
+        if (!_beendet && await Ansicht.BeendenPruefenAsync())
+        {
+            _beendet = true;
+            if (StadtbauApp.GeraetBeenden is { } geraet)
+            {
+                geraet();
+                return;
+            }
+            GetTree().Quit();
+        }
+    }
+
+    public override void _Notification(int was)
+    {
+        if (was == NotificationWMCloseRequest)
+        {
+            _ = BeendenAsync();
+        }
+        else if (was == NotificationWMGoBackRequest && !_buehne.Wurzel.TasteAb(B.Key.Escape, B.KeyModifiers.None))
+        {
+            _ = BeendenAsync();
+        }
+    }
+
+    // ---- Fenster und Bildschirme --------------------------------------------------------------------
+
+    private void FensterEinrichten()
+    {
+        var skala = Wert("--skalierung") is { } s ? double.Parse(s, CultureInfo.InvariantCulture) : SkalaDesBildschirms();
+        _buehne.Skala = skala;
+        if (OS.HasFeature("mobile"))
+        {
+            return;
+        }
+        var fenster = GetWindow();
+        fenster.Title = Werkzeug.Kennzeile;
+        fenster.MinSize = (Vector2I)((Vector2)Kleinstes * (float)skala);
+        if (Wert("--resolution") is null && !OS.GetCmdlineArgs().Contains("--resolution"))
+        {
+            var platz = DisplayServer.ScreenGetUsableRect(fenster.CurrentScreen);
+            fenster.Size = ((Vector2I)((Vector2)Vorgabe * (float)skala)).Min(platz.Size);
+            fenster.Position = platz.Position + ((platz.Size - fenster.Size) / 2);
+        }
+        WerkzeugVollbild.Bildschirme = Bildschirme;
+        WerkzeugVollbild.Fenster = VollbildSetzen;
+        fenster.DpiChanged += () =>
+        {
+            if (Wert("--skalierung") is null)
+            {
+                _buehne.Skala = SkalaDesBildschirms();
+            }
+        };
+    }
+
+    /// <summary>Bildpunkte je Punkt wie bisher: am PC die Vergroesserung des Bildschirms (96 dpi = 1), am Tablet die Dichte (160 dpi = 1).</summary>
+    private double SkalaDesBildschirms()
+    {
+        var bildschirm = GetWindow().CurrentScreen;
+        if (OS.HasFeature("mobile"))
+        {
+            return Math.Max(1, DisplayServer.ScreenGetDpi(bildschirm) / 160.0);
+        }
+        return OperatingSystem.IsWindows() ? Math.Clamp(Math.Round(DisplayServer.ScreenGetDpi(bildschirm) / 24.0) / 4, 1, 4) : Math.Max(1, DisplayServer.ScreenGetScale(bildschirm));
+    }
+
+    private static List<Bildschirm> Bildschirme()
+    {
+        var haupt = DisplayServer.GetPrimaryScreen();
+        return [.. Enumerable.Range(0, DisplayServer.GetScreenCount()).Select(i =>
+        {
+            var (lage, groesse) = (DisplayServer.ScreenGetPosition(i), DisplayServer.ScreenGetSize(i));
+            return new Bildschirm(lage.X, lage.Y, groesse.X, groesse.Y, i == haupt);
+        })];
+    }
+
+    private bool _gezeigt;
+
+    private void VollbildSetzen(bool an)
+    {
+        var fenster = GetWindow();
+        if (!an)
+        {
+            // beim Start ohne Vollbild bleibt das Fenster, wie es ist
+            if (_gezeigt && fenster.Mode is Window.ModeEnum.Fullscreen or Window.ModeEnum.ExclusiveFullscreen)
+            {
+                fenster.Mode = Window.ModeEnum.Windowed;
+            }
+            _gezeigt = true;
+            return;
+        }
+        if (VollbildZielWahl.Ziel(Bildschirme(), WerkzeugEinstellungen.VollbildBildschirm(StadtbauApp.Ordner), fenster.CurrentScreen, !_gezeigt) is { } ziel)
+        {
+            // aus dem Vollbild heraus erst zurueck ins Fenster, sonst bleibt das System beim alten Bildschirm
+            fenster.Mode = Window.ModeEnum.Windowed;
+            fenster.CurrentScreen = ziel;
+        }
+        fenster.Mode = Window.ModeEnum.Fullscreen;
+        _gezeigt = true;
+    }
+}
