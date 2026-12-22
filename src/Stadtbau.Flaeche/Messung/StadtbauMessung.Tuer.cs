@@ -15,8 +15,19 @@ namespace Stadtbau.Messung;
 /// </summary>
 public static partial class StadtbauMessung
 {
-    private static Button? TuerKnopfSuchen(Hauptansicht a, string text) =>
-        a.KnoepfeMit(text).FirstOrDefault(k => k.IsEffectivelyVisible && k.IsEffectivelyEnabled);
+    /// <summary>Knopf unter „Ausgewähltes Stück“; steht er in einer zugeklappten Gruppe, wird sie wie mit einem Tippen geoeffnet.</summary>
+    private static Button? TuerKnopfSuchen(Hauptansicht a, string text)
+    {
+        foreach (var k in a.KnoepfeMit(text).Where(k => k.IsEffectivelyEnabled))
+        {
+            a.GruppeOeffnenFuer(k);
+            if (k.IsEffectivelyVisible)
+            {
+                return k;
+            }
+        }
+        return null;
+    }
 
     private static async Task TuerAsync(Hauptansicht a, IFenster? f)
     {

@@ -280,7 +280,7 @@ public sealed partial class Hauptansicht
     internal IEnumerable<string> ArbeitsortHierTexte => _arbeitHierKarte is { IsVisible: true } ? Texte_(_arbeitHier) : [];
 
     /// <summary>Start-Test: Texte unter „Ausgewähltes Stück“ draussen.</summary>
-    internal IEnumerable<string> AuswahlDraussenTexte => Texte_(_aussenStueck);
+    internal IEnumerable<string> AuswahlDraussenTexte => Texte_(_aussenAuswahl);
 
     /// <summary>Neue Quests mit Arbeitsort an diesem Spiel-Ort (optional nur auf dieser Etage), in der Reihenfolge der Liste.</summary>
     private List<(QuestDaten.Quest Quest, Questebene.Arbeitsort Ort)> ArbeitsortHier(string spielOrt, int? etage = null) =>

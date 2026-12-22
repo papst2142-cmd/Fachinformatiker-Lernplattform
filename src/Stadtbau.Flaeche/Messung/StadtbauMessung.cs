@@ -34,6 +34,11 @@ public static partial class StadtbauMessung
         // Patch S 0.23.1 (selbst gefunden, Lauf 688): voller Pfad. In der Windows-CI kommt der Datenordner gemischt an
         // ("D:\a\_temp/daten_werkzeug1"); die Liste der Projekte nennt volle Pfade (nur "\"), die Vergleiche der Probe
         // "Projekte loeschen" fanden deshalb keinen Kasten. Die App selbst vergleicht schon mit Path.GetFullPath.
+        // Godot stellt den Arbeitsordner auf sein Paket um; die Testdateien des Repos stehen im Ordner, aus dem lauf.sh startet
+        if (Environment.GetEnvironmentVariable("LERNPLATTFORM_WURZEL") is { Length: > 0 } wurzel)
+        {
+            Directory.SetCurrentDirectory(wurzel);
+        }
         StadtbauApp.Ordner = new Werkzeugordner(Path.GetFullPath(ordner));
         Hauptansicht.Automatisch = true;
         // Lauf 1448 (selbst gefunden): seit S 0.78.0 baut das Werkzeug auf der Fassung des Spiels auf; die Erwartungen dieses
@@ -1168,7 +1173,10 @@ public static partial class StadtbauMessung
         // Tipps: jeder Knopf der Kopfleiste, jede Gruppe links (beide Reiter gebaut)
         foreach (var (text, knopf) in a.KopfKnoepfe)
         {
-            if (Tipp.Von(knopf) is not { Length: > 0 } t || !Texte.KopfTipps.TryGetValue(text, out var soll) || t != soll)
+            // die neue Kopfzeile hat fuer Bereich, Karte/3D und Menue eigene Tipps
+            var soll = text == Texte.Ansicht3D ? Texte.Als3DTipp : text == Texte.Draufsicht ? Texte.BereichStadtTipp
+                : text == Texte.KlappMenue ? Texte.MenueTipp : text == Texte.BereichTipp ? Texte.BereichTipp : Texte.KopfTipps.GetValueOrDefault(text);
+            if (Tipp.Von(knopf) is not { Length: > 0 } t || t != soll)
             {
                 Fund("Tipp fehlt am Knopf \"" + text + "\"");
             }

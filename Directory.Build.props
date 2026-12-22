@@ -1,5 +1,12 @@
 <Project>
   <!-- Gemeinsame Einstellungen aller Projekte. Version nur hier aendern. -->
+  <!-- A 1.67.1 / S 0.84.0: Godot exportiert mit der Einstellung ExportRelease. Nur Projekte mit dem Godot-SDK kennen sie; Engine, Core
+       und Stadtbau.Core wurden darin ohne Optimierung uebersetzt (wie Debug) und rechneten im Spiel und im Werkzeug etwa vier- bis
+       fuenfmal langsamer als in der Einstellung Release (Pruefung der Stadt 2000 statt 400 ms). -->
+  <PropertyGroup Condition="'$(Configuration)' == 'ExportRelease'">
+    <Optimize>true</Optimize>
+  </PropertyGroup>
+
   <PropertyGroup>
     <!-- Interne Zahlenversion; Anzeige "A 0.66.0" (A = Alphaphase), Tag vA0.66.0 -->
     <Version>1.67.1</Version>

@@ -219,7 +219,8 @@ public class ComboBox : Control
         w.Aufklappen(_liste, this, nachUnten, () => IsDropDownOpen = false);
         DropDownOpened?.Invoke(this, EventArgs.Empty);
         w.Anordnen();
-        (Items.Count > 0 ? reihen.Children[Math.Max(0, _wahl)] : null)?.BringIntoView();
+        // Das Anordnen kann die Seite neu bauen und die Liste dabei schon wieder schliessen (dann sind die Reihen leer)
+        reihen.Children.ElementAtOrDefault(Math.Max(0, _wahl))?.BringIntoView();
         InvalidateVisual();
     }
 

@@ -31,6 +31,8 @@ internal sealed partial class Fenster(string[] argumente) : Node, Messung.IFenst
     {
         GetTree().AutoAcceptQuit = false;
         GetTree().QuitOnGoBack = false;
+        // Nur zeichnen, wenn sich etwas geaendert hat (sonst rechnet der PC auch bei stehendem Bild ununterbrochen)
+        OS.LowProcessorUsageMode = true;
         if (Wert("--daten") is { } ordner)
         {
             StadtbauApp.Ordner = new Werkzeugordner(ordner);

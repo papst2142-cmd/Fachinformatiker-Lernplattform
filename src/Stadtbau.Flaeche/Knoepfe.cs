@@ -46,7 +46,13 @@ public class Button : ContentControl
     protected override bool Trifft(Point p) => true;
 
     /// <summary>Gesperrte Knoepfe sind blass.</summary>
-    protected internal override double Blass => IsEnabled ? 1 : 0.45;
+    protected internal override double Blass => IsEnabled || GesperrtWieFreiFuerTests ? 1 : GesperrtBlass;
+
+    /// <summary>Deckkraft gesperrter Knoepfe und Schalter (Schrift und Flaeche zusammen).</summary>
+    public const double GesperrtBlass = 0.4;
+
+    /// <summary>Gegenprobe des Start-Tests: gesperrte Knoepfe sehen aus wie freie.</summary>
+    internal static bool GesperrtWieFreiFuerTests { get; set; }
 
     public override void Render(DrawingContext c)
     {

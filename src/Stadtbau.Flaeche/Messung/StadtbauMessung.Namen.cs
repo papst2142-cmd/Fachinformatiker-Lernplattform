@@ -149,7 +149,9 @@ public static partial class StadtbauMessung
             Fund("Namen: unerwartet abgelehnt: " + nf);
         }
 
-        // rot: ein Rechteck ueber der Altstadt wird abgelehnt, nichts aendert sich
+        // rot: ein Rechteck ueber der Altstadt wird abgelehnt, nichts aendert sich (die Ecke der Karte erst ins Bild holen)
+        karte.Hinfahren(18, 8);
+        await BildAsync(a);
         var vorher = Namen();
         var schritte = p.Verlauf.Count;
         finger.Ab(karte, karte.BildPunkt(4, 4));

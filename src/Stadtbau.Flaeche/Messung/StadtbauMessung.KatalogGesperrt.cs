@@ -106,7 +106,7 @@ public static partial class StadtbauMessung
                 foreach (var c in a.GetVisualDescendants().OfType<Control>().Where(c => c is Button or CheckBox && !c.IsEnabled && c.IsEffectivelyVisible
                     && c.GetVisualAncestors().OfType<Control>().Any(v => v.Classes.Contains(Hauptansicht.KatalogKlasse))))
                 {
-                    if (c.Opacity > 0.5)
+                    if (c.Opacity * c.Blass > 0.5)
                     {
                         Fund($"Katalog gesperrt {wo}: gesperrter Knopf „{AutomationProperties.GetName(c)}“ sieht aus wie frei");
                     }

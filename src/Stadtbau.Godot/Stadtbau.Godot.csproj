@@ -17,6 +17,12 @@
          Oeffnen rund ein Fuenftel). Nur Tempo, das Ergebnis bleibt bytegleich. -->
     <TieredPGO>false</TieredPGO>
   </PropertyGroup>
+  <!-- S 0.84.0: am PC vorab uebersetzt (ReadyToRun) wie das Paket des frueheren Fensters (Stadtbau.Desktop, S 0.62.2). Seit dem
+       Umzug rechnet dieses Programm alles selbst (Pruefungen, Grenzen live, Aussehen tauschen); ohne lief jede erste
+       Rechnung in vorlaeufig uebersetztem Code. Android nutzt eine andere Laufzeit. -->
+  <PropertyGroup Condition="$(RuntimeIdentifier.StartsWith('win')) Or $(RuntimeIdentifier.StartsWith('linux'))">
+    <PublishReadyToRun>true</PublishReadyToRun>
+  </PropertyGroup>
   <ItemGroup>
     <RuntimeHostConfigurationOption Include="System.Runtime.TieredCompilation.CallCountingDelayMs" Value="0" />
   </ItemGroup>

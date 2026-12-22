@@ -72,10 +72,14 @@ public partial class Ansicht
         k.Zoomen(k.Abstand / Kamera.AbstandMax);
         k.Setzen(_szene.Breite / 2, _szene.Tiefe / 2);
         _zeichen.Visible = false;
+        // Das Fenster zeichnet sonst nur nach einer Aenderung; die Messung braucht drei Bilder hintereinander
+        var sparen = OS.LowProcessorUsageMode;
+        OS.LowProcessorUsageMode = false;
         for (var i = 0; i < 3; i++)
         {
             await ToSignal(RenderingServer.Singleton, RenderingServer.SignalName.FramePostDraw);
         }
+        OS.LowProcessorUsageMode = sparen;
         var rid = GetViewport().GetViewportRid();
         var sicht = RenderingServer.ViewportRenderInfoType.Visible;
         var dreiecke = RenderingServer.ViewportGetRenderInfo(rid, sicht, RenderingServer.ViewportRenderInfo.PrimitivesInFrame);

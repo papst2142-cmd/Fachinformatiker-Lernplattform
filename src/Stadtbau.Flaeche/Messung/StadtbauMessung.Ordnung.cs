@@ -46,7 +46,7 @@ public static partial class StadtbauMessung
                 Button { Content: TextBlock t } => t.Text,
                 _ => null,
             };
-            if (c is Button or CheckBox or ComboBox && (beschriftung == name || AutomationProperties.GetName(c) == name
+            if (c is Button or CheckBox or ComboBox && (beschriftung == name || AutomationProperties.GetName(c) == name || AutomationProperties.GetName(c) == Texte.Gewaehlt(name)
                 || AutomationProperties.GetLabeledBy(c) is TextBlock { Text: { } l } && l == name))
             {
                 yield return c;

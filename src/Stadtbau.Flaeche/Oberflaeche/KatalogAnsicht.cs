@@ -200,7 +200,7 @@ public sealed class KatalogAnsicht : Border
     public const double MinAnteil = 0.8;
 
     /// <summary>Platz fuer den Namen in einer Kachel (ein Bildpunkt Reserve fuer die Rundung des Layouts).</summary>
-    public const double NamenPlatz = Kachel - 12 - 1;
+    public const double NamenPlatz = Kachel - 10 - 1;
 
     /// <summary>
     /// Sammelliste 222 (Weisungen P12-78, P12-79): Schriftgroesse eines Kachel-Namens. Ein Name passt, wenn sein laengstes
@@ -314,7 +314,7 @@ public sealed class KatalogAnsicht : Border
             CornerRadius = new CornerRadius(6),
             Child = bild is null ? null : new Image { Source = bild, Width = 72, Height = 72 },
         }.Farbe(BackgroundProperty, "Pinsel.bg"));
-        var inhalt = new StackPanel { Spacing = 2, Width = Kachel - 12, VerticalAlignment = VerticalAlignment.Top };
+        var inhalt = new StackPanel { Spacing = 2, Width = Kachel - 10, VerticalAlignment = VerticalAlignment.Top };
         inhalt.Children.Add(flaeche);
         inhalt.Children.Add(namensFeld);
         if (e.Art == KatalogArt.Effekt)

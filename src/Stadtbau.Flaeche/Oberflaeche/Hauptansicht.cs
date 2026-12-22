@@ -94,7 +94,7 @@ public sealed partial class Hauptansicht : UserControl
     public List<(string Text, bool An)> AussenAuswahlKnoepfeAn => [.. _aussenStueck.GetLogicalDescendants().OfType<Button>().Select(k => (k.Content is TextBlock t ? t.Text ?? "" : k.Content as string ?? "", k.IsEnabled))];
 
     /// <summary>Alle Knoepfe der Ansicht mit Beschriftung (Start-Test: "Ganze Stadt zeigen").</summary>
-    public List<Button> KnoepfeMit(string text) => [.. this.GetLogicalDescendants().OfType<Button>().Where(k => k.Content is TextBlock t && t.Text == text)];
+    public List<Button> KnoepfeMit(string text) => [.. this.GetLogicalDescendants().OfType<Button>().Where(k => (k.Content is TextBlock t && t.Text == text) || AutomationProperties.GetName(k) == text)];
 
     public List<string> AussenAuswahlKnoepfe => [.. _aussenStueck.GetLogicalDescendants().OfType<Button>().Select(k => k.Content is TextBlock t ? t.Text ?? "" : k.Content as string ?? "")];
     private readonly StackPanel _aussenPruefungen = new() { Spacing = 6 };
