@@ -102,10 +102,13 @@ public sealed partial class AussenAblauf
         }
     }
 
-    /// <summary>Tastenname von Godot als Tastenname des Werkzeugs (die meisten heissen gleich).</summary>
+    /// <summary>Tastenname von Godot als Tastenname des Werkzeugs (die meisten heissen gleich). „Back“ ist in Godot die Zurück-Taste
+    /// von Android (und die des Browsers), im Werkzeug aber die Rücktaste, also „löschen“: ohne eigenen Namen löschte „Zurück“ am
+    /// Tablet das ausgewählte Stück (Emulator-Lauf 1714).</summary>
     public static string TasteAusGodot(string name) => name switch
     {
         "Backspace" => "Back",
+        "Back" => "BrowserBack",
         "Pageup" => "PageUp",
         "Pagedown" => "PageDown",
         "Plus" or "Equal" => "OemPlus",

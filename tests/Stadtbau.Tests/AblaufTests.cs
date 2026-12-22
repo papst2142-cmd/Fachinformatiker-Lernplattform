@@ -222,6 +222,9 @@ public class AblaufTests
         l.SetzenTyp = soll.SetzenTyp = "pflanze";
         l.Waehlen(l.SetzenAn(3.33, 2.21));
         soll.Waehlen(soll.SetzenAn(3.33, 2.21));
+        var stand = Innen(a, ort);
+        Assert.False(Taste("Back"), "die Zurueck-Taste von Android loescht nichts (Lauf 1714)");
+        Assert.Equal(stand, Innen(a, ort));
         foreach (var (taste, strg, schritt) in new (string, bool, Action)[]
                  {
                      ("Right", false, () => soll.VerschiebenStill(Bearbeitung.Raster, 0)), ("Down", false, () => soll.VerschiebenStill(0, Bearbeitung.Raster)),

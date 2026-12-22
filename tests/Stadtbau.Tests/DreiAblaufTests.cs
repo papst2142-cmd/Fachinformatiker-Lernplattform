@@ -117,6 +117,9 @@ public class DreiAblaufTests
         var zahl = Baeume();
         Assert.True(Taste("D", strg: true));
         Assert.Equal(zahl + 1, Baeume());
+        // die Zurueck-Taste von Android (Godot „Back“) loescht nichts, die Ruecktaste schon (Lauf 1714)
+        Assert.False(Taste("Back"));
+        Assert.Equal(zahl + 1, Baeume());
         Assert.True(Taste("Backspace"));
         Assert.Equal(zahl, Baeume());
         d.Karte.MassbandAn = true;
