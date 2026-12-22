@@ -29,6 +29,11 @@ public static partial class Texte
     public const string QuestBestandHinweis = "Vorhandene Quest aus dem Spiel: Texte bleiben, du kannst nur den Questgeber umhängen oder sie als neue Quest kopieren.";
     public const string QuestSuche = "Quests suchen";
     public const string QuestFilterAlle = "Alle";
+    public const string QuestFilterTipp = "Zeigt oder verbirgt die Filter der Liste: Typ, Questgeber, Ort und Fachrichtung.";
+
+    /// <summary>Knopf der Filter: „Filter: alle“ oder die gewaehlten Werte.</summary>
+    public static string QuestFilterKnopf(IReadOnlyList<string> gewaehlt) =>
+        "Filter: " + (gewaehlt.Count == 0 ? "alle" : string.Join(", ", gewaehlt));
     public const string QuestFilterTyp = "Typ";
     public const string QuestFilterQuestgeber = "Questgeber";
     public const string QuestFilterOrt = "Ort";
@@ -97,7 +102,7 @@ public static partial class Texte
         "reihenfolge" => "Reihenfolge",
         "markieren" => "Zeile markieren",
         "tabelle" => "Tabelle ausfüllen",
-        _ => typ,
+        _ => AufgabenArt(typ),
     };
 
     // ---- Arbeitsort (Welle E4, S 0.53.0, Weisung P12-247) ----

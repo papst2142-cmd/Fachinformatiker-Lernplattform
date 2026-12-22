@@ -1,4 +1,5 @@
 using System.Globalization;
+using Lernplattform.Core.Texte;
 using Lernplattform.Core.Daten;
 using Lernplattform.Core.Spiel;
 using Lernplattform.Core.Stadtbau;
@@ -400,34 +401,79 @@ public sealed partial class Hauptansicht
                 }
             };
         }
-        var neu = new WrapPanel
-        {
-            ItemSpacing = 6,
-            LineSpacing = 6,
-            Children =
-            {
-                Knopf(Texte.QuestNeuAuswahl, Texte.QuestNeuAuswahlTipp, () => QuestNeuAnlegen("auswahl"), betont: true),
-                Knopf(Texte.QuestNeuZuordnung, Texte.QuestNeuZuordnungTipp, () => QuestNeuAnlegen("zuordnung")),
-            },
-        };
+        var neuListe = Aufklappen(_questNeuKnopf, Texte.QuestNeuTipp,
+            Knopf(Texte.QuestNeuAuswahl, Texte.QuestNeuAuswahlTipp, () => QuestNeuAnlegen("auswahl")),
+            Knopf(Texte.QuestNeuZuordnung, Texte.QuestNeuZuordnungTipp, () => QuestNeuAnlegen("zuordnung")));
+        neuListe.AddHandler(Button.ClickEvent, (_, _) => AufklappenSetzen(_questNeuKnopf, neuListe, false),
+            RoutingStrategies.Bubble, handledEventsToo: true);
+        var filterListe = Aufklappen(_questFilterKnopf, Texte.QuestFilterTipp,
+            Beschriftet(Texte.QuestFilterTyp, _questFilterTyp),
+            Beschriftet(Texte.QuestFilterQuestgeber, _questFilterQg),
+            Beschriftet(Texte.QuestFilterOrt, _questFilterOrt),
+            Beschriftet(Texte.QuestFilterFachrichtung, _questFilterFr));
+        QuestKnoepfeBeschriften();
         var links = new StackPanel
         {
             Spacing = 8,
             Children =
             {
                 Schrift.Text(Texte.QuestListeTitel, "Mittel", FontWeight.Bold),
-                neu,
+                _questNeuKnopf,
+                neuListe,
                 _questSuche,
-                Beschriftet(Texte.QuestFilterTyp, _questFilterTyp),
-                Beschriftet(Texte.QuestFilterQuestgeber, _questFilterQg),
-                Beschriftet(Texte.QuestFilterOrt, _questFilterOrt),
-                Beschriftet(Texte.QuestFilterFachrichtung, _questFilterFr),
+                _questFilterKnopf,
+                filterListe,
                 _questTreffer,
                 _questListe,
             },
         };
         var rechts = new StackPanel { Spacing = 8, Children = { _questFundeTitel, _questFundeListe } };
         return DreiSpalten(links, _questEditor, rechts);
+    }
+
+    private readonly Button _questNeuKnopf = Schrift.Knopf("", betont: true);
+    private readonly Button _questFilterKnopf = Schrift.Knopf("");
+
+    /// <summary>Liste, die ein Knopf der linken Spalte unter sich auf- und zuklappt (zuerst zu).</summary>
+    private StackPanel Aufklappen(Button knopf, string tipp, params Control[] inhalt)
+    {
+        var liste = new StackPanel { Spacing = 8, IsVisible = false };
+        foreach (var c in inhalt)
+        {
+            if (c is Button b)
+            {
+                b.Margin = new Thickness(0);
+                b.HorizontalAlignment = HorizontalAlignment.Stretch;
+            }
+            liste.Children.Add(c);
+        }
+        knopf.Margin = new Thickness(0);
+        knopf.HorizontalAlignment = HorizontalAlignment.Stretch;
+        knopf.Mit(tipp);
+        knopf.Tag = liste;
+        knopf.Click += (_, _) => AufklappenSetzen(knopf, liste, !liste.IsVisible);
+        return liste;
+    }
+
+    private void AufklappenSetzen(Button knopf, StackPanel liste, bool offen)
+    {
+        liste.IsVisible = offen;
+        QuestKnoepfeBeschriften();
+    }
+
+    /// <summary>„+ Neue Quest“ und „Filter: alle“ bzw. die gewaehlten Filter, dahinter der Pfeil fuer auf und zu.</summary>
+    private void QuestKnoepfeBeschriften()
+    {
+        void Setzen(Button k, string text)
+        {
+            var offen = (k.Tag as StackPanel)?.IsVisible == true;
+            ((TextBlock)k.Content!).Text = text + (offen ? " ▴" : " ▾");
+            k.Vorlese(KlappTexte.Name(text, offen));
+        }
+        Setzen(_questNeuKnopf, "+ " + Texte.QuestNeu);
+        var gewaehlt = new[] { _questFilterTyp, _questFilterQg, _questFilterOrt, _questFilterFr }
+            .Select(c => c.SelectedItem as ComboBoxItem).Where(e => e?.Tag is not null).Select(e => e!.Content as string ?? "").ToList();
+        Setzen(_questFilterKnopf, Texte.QuestFilterKnopf(gewaehlt));
     }
 
     internal void QuestNeuAnlegen(string typ)
@@ -497,6 +543,7 @@ public sealed partial class Hauptansicht
 
     private void QuestListeZeigen()
     {
+        QuestKnoepfeBeschriften();
         _questListe.Children.Clear();
         if (_projekt is null)
         {

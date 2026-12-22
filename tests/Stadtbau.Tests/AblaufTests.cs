@@ -240,10 +240,11 @@ public class AblaufTests
         }
         Assert.False(Taste("D"), "D ohne Strg ist keine Taste");
         // das Godot-Fenster gibt jede uebrige Taste hierher, Rueckgaengig, Wiederholen und Speichern wie draussen
+        // (im Hauptfenster macht sie das Hauptfenster selbst: _teil gesetzt)
         var fenster = File.ReadAllText(Path.Combine(Daten.Wurzel, "src", "Stadtbau.Godot", "src", "Ansicht.Innen.cs"));
         Assert.Contains("return g.Taste(taste, strg, umschalt);", fenster, StringComparison.Ordinal);
         Assert.Contains("InnenTaste(AussenAblauf.TasteAusGodot(t.Keycode.ToString()), t.CtrlPressed || t.MetaPressed, t.ShiftPressed);", fenster, StringComparison.Ordinal);
-        Assert.Contains("case \"Z\" or \"Y\" or \"S\" when strg:", fenster, StringComparison.Ordinal);
+        Assert.Contains("case \"Z\" or \"Y\" or \"S\" when strg && _teil is null:", fenster, StringComparison.Ordinal);
     }
 
     [Fact]
