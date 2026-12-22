@@ -15,7 +15,8 @@ namespace Stadtbau.GodotWerkzeug;
 /// <c>--projekt &lt;datei&gt; --innenprobe &lt;ordner&gt; --innenprobe-frisch</c>: derselbe Raum frisch geoeffnet (<c>i2_frisch.png</c>).
 /// Bild 1 und 2 muessen gleich sein (0 Bildpunkte), Bild 0 anders. Gegenprobe <c>--innenprobe-ohne-neubau</c>: nach dem Klick baut der
 /// Raum nicht neu (Bild 1 zeigt den alten Stand, rot). Die Bilder zeigen nur die Bildflaeche (ohne Leisten).
-/// Mit <c>--innenprobe-zweimal</c> danach zurueck zur Stadt und derselbe Raum noch einmal ganz neu (Zeile „zweites Oeffnen“).
+/// Mit <c>--innenprobe-zweimal</c> danach zurueck zur Stadt und derselbe Raum noch einmal ganz neu (Zeile „zweites Oeffnen“),
+/// dann das Moebel verschieben, drehen und loeschen (Zeilen „Moebel …“).
 /// Mit <c>--innenprobe-leisten</c> danach ein Bild mit Leisten und Auswahl fuer Chat (<c>i3_leisten.png</c>).
 /// S 0.84.0: <c>--innenprobe-spielraeume</c> oeffnet statt dessen jeden Raum des Spiels einmal (Bilder <c>s00_….png</c>); Fehler =
 /// ein Raum baut nicht, zeigt keine Waende oder laesst sich hier bearbeiten.
@@ -124,7 +125,16 @@ public partial class Ansicht
                 return;
             case 10 when InnenRuhig && IpGewartet(30):
                 GD.Print(string.Create(CultureInfo.InvariantCulture, $"INNENPROBE zweites Oeffnen {InnenMs:0} ms"));
-                GetTree().Quit(0);
+                IpMoebel(p, g => g.VerschiebenUm(0.5, 0));
+                return;
+            case 11 or 12 or 13 when InnenRuhig && IpGewartet(30):
+                GD.Print(string.Create(CultureInfo.InvariantCulture, $"INNENPROBE Moebel {(_ip == 11 ? "verschieben" : _ip == 12 ? "drehen" : "loeschen")} {InnenMs:0} ms"));
+                if (_ip == 13)
+                {
+                    GetTree().Quit(0);
+                    return;
+                }
+                IpMoebel(p, _ip == 11 ? g => g.Drehen() : g => g.Loeschen());
                 return;
             case 3 when IpGewartet(30):
                 // die gesetzte Stelle wieder waehlen (Auswahl rechts, Kasten im Bild)
@@ -137,6 +147,25 @@ public partial class Ansicht
                 GetTree().Quit(0);
                 return;
         }
+    }
+
+    /// <summary>Das gesetzte Moebel waehlen und aendern (S 0.84.0: verschieben, drehen, loeschen wie bis S 0.83.0 im Start-Test); ohne
+    /// neuen Schritt im Verlauf ist die Probe rot.</summary>
+    private void IpMoebel(Projekt p, Action<InnenAblauf> aendern)
+    {
+        var vorher = p.SchritteZurueck;
+        if (_innenGrund is { } g)
+        {
+            g.Waehlen(_ipStelle);
+            aendern(g);
+        }
+        if (p.SchritteZurueck != vorher + 1)
+        {
+            InnenFehler(string.Create(CultureInfo.InvariantCulture, $"Moebel nicht geaendert (Schritt {_ip}), Auswahl {_innenGrund?.Auswahl}"));
+            return;
+        }
+        _ipStelle = _innenGrund!.Auswahl ?? _ipStelle;
+        IpWeiter();
     }
 
     /// <summary>Je Raum des Spiels: oeffnen, warten bis er steht, Bild mit Leisten, zurueck zur Stadt.</summary>

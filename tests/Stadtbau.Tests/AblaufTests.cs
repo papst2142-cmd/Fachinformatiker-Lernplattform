@@ -208,6 +208,40 @@ public class AblaufTests
 
     private static Projekt Markt() => Projekt.Neu("Ablauf innen", D, Daten.NeueAblage(), "elektromarkt");
 
+    /// <summary>S 0.84.0 (Weisung GU-45o Punkt 4): die Tasten im Innenraum wirken im 3D-Fenster (Godot-Namen) wie im Grundriss.</summary>
+    [Fact]
+    public void Innen_Tasten_WirkenImGrundrissUndImFenster()
+    {
+        const string ort = "elektromarkt";
+        var (a, b) = (Markt(), Markt());
+        var (l, soll) = (new InnenAblauf(), new InnenAblauf());
+        l.Zeigen(a, ort);
+        soll.Zeigen(b, ort);
+        bool Taste(string godot, bool strg = false, bool umschalt = false) => l.Taste(AussenAblauf.TasteAusGodot(godot), strg, umschalt);
+        Assert.False(Taste("Right"), "ohne Auswahl wirkt keine Taste");
+        l.SetzenTyp = soll.SetzenTyp = "pflanze";
+        l.Waehlen(l.SetzenAn(3.33, 2.21));
+        soll.Waehlen(soll.SetzenAn(3.33, 2.21));
+        foreach (var (taste, strg, schritt) in new (string, bool, Action)[]
+                 {
+                     ("Right", false, () => soll.VerschiebenStill(Bearbeitung.Raster, 0)), ("Down", false, () => soll.VerschiebenStill(0, Bearbeitung.Raster)),
+                     ("Left", false, () => soll.VerschiebenStill(-Bearbeitung.Raster, 0)), ("Up", false, () => soll.VerschiebenStill(0, -Bearbeitung.Raster)),
+                     ("R", false, soll.Drehen), ("D", true, soll.Kopieren), ("Backspace", false, soll.Loeschen),
+                 })
+        {
+            var vorher = Innen(a, ort);
+            Assert.True(Taste(taste, strg), taste);
+            schritt();
+            Assert.Equal(Innen(b, ort), Innen(a, ort));
+            Assert.True(vorher != Innen(a, ort), taste + " aendert nichts");
+        }
+        Assert.False(Taste("D"), "D ohne Strg ist keine Taste");
+        // das Godot-Fenster gibt jede uebrige Taste hierher, Rueckgaengig, Wiederholen und Speichern wie draussen
+        var fenster = File.ReadAllText(Path.Combine(Daten.Wurzel, "src", "Stadtbau.Godot", "src", "Ansicht.Innen.cs"));
+        Assert.Contains("g.Taste(taste, strg, t.ShiftPressed)", fenster, StringComparison.Ordinal);
+        Assert.Contains("case \"Z\" or \"Y\" or \"S\" when strg:", fenster, StringComparison.Ordinal);
+    }
+
     [Fact]
     public void Innen_SetzenVerschiebenDrehenKopierenLoeschen_GleichDemAltenWeg()
     {

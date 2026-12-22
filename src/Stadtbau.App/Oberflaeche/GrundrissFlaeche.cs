@@ -727,43 +727,10 @@ public sealed class GrundrissFlaeche : Control
         e.Handled = true;
     }
 
-    /// <summary>Tasten (vom Fenster weitergereicht): Pfeile schieben, R dreht, Entf loescht, Strg+D kopiert.</summary>
-    public bool Taste(Key taste, KeyModifiers mod)
-    {
-        if (_projekt is null || _ort is null || Auswahl is not { } a || Gesperrt)
-        {
-            return false;
-        }
-        var schritt = Raster ? Bearbeitung.Raster : Bearbeitung.RasterFein;
-        switch (taste)
-        {
-            case Key.Left or Key.Right or Key.Up or Key.Down when mod == KeyModifiers.None:
-                var (dx, dy) = taste switch
-                {
-                    Key.Left => (-schritt, 0.0),
-                    Key.Right => (schritt, 0.0),
-                    Key.Up => (0.0, -schritt),
-                    _ => (0.0, schritt),
-                };
-                Ablauf.VerschiebenStill(dx, dy);
-                return true;
-            case Key.R when mod == KeyModifiers.None:
-                Drehen();
-                return true;
-            case Key.Delete or Key.Back when mod == KeyModifiers.None:
-                Loeschen();
-                return true;
-            case Key.D when mod == KeyModifiers.Control:
-                Kopieren();
-                return true;
-            case Key.Escape:
-                Waehlen(null);
-                return true;
-            default:
-                return false;
-        }
-    }
-
+    /// <summary>Tasten (vom Fenster weitergereicht): Pfeile schieben, R dreht, Entf loescht, Strg+D kopiert (<see cref="InnenAblauf.Taste"/>).</summary>
+    public bool Taste(Key taste, KeyModifiers mod) =>
+        (mod & ~(KeyModifiers.Control | KeyModifiers.Shift)) == KeyModifiers.None
+        && Ablauf.Taste(taste.ToString(), mod.HasFlag(KeyModifiers.Control), mod.HasFlag(KeyModifiers.Shift));
 
     /// <summary>Fuer Tests und Start-Test: Stueck an einer Weltstelle antippen wie mit dem Finger.</summary>
     public Point BildPunkt(double x, double y) => new(_versatz.X + (x * _zoom), _versatz.Y + (y * _zoom));

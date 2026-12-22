@@ -1,8 +1,10 @@
+using System.Diagnostics;
 using System.Globalization;
 using System.Runtime.InteropServices;
 using Godot;
 using Lernplattform.Core.Spiel;
 using Lernplattform.Core.Spiel.Probe;
+using Lernplattform.Core.Stadtbau;
 using Lernplattform.GodotSpiel;
 using Lernplattform.GodotTeil;
 using Stadtbau.Core;
@@ -34,10 +36,24 @@ public partial class Ansicht
     private string _folgeArt = "";
     private AussenStelle? _folgeHaus;
 
-    private static readonly (string Art, AussenArt? Setzen)[] FolgeSchritte =
+    /// <summary>Folge auf einer leeren Karte (<c>--teilbau-leer</c>, 60 x 40 m): dieselben Aenderungen wie die Messpunkte „3D … (bis zum
+    /// Bild)“ der bis S 0.83.0 eigenen 3D-Ansicht des Werkzeugs, die auch auf einer leeren (kleineren) Karte massen, gleiche Grenze.</summary>
+    private static bool TeilbauLeer => AlleArgs().Contains("--teilbau-leer");
+
+    private static (string Art, AussenArt? Setzen)[] FolgeSchritte => TeilbauLeer ? FolgeLeer : FolgeStadt;
+
+    private static readonly (string Art, AussenArt? Setzen)[] FolgeStadt =
     [
         ("Baum setzen", null), ("Laterne setzen", AussenArt.Laterne), ("Beet setzen", AussenArt.Beet), ("Haus drehen", null),
         ("Haus verschieben", null), ("Baum loeschen", null), ("Laterne loeschen", null),
+    ];
+
+    private static readonly (string Art, AussenArt? Setzen)[] FolgeLeer =
+    [
+        ("Baum setzen", null), ("Strasse ziehen", AussenArt.Ziehen), ("Zebrastreifen setzen", AussenArt.Zebrastreifen),
+        ("Haltestelle setzen", AussenArt.Haltestelle), ("Einmuendung ziehen", AussenArt.Ziehen), ("Ampel setzen", AussenArt.Ampel),
+        ("Kurve setzen", AussenArt.Kurve), ("Kreisverkehr setzen", AussenArt.Kreisverkehr), ("Teich setzen", AussenArt.Teich),
+        ("Huegel setzen", AussenArt.Huegel), ("Bahn ziehen", AussenArt.Ziehen), ("Reihe setzen", AussenArt.Baum), ("Pinselzug malen", null),
     ];
 
     /// <summary>Ein Bild der Folge; true = Folge fertig (Bauprobe speichert dann Bild und Projekt).</summary>
@@ -156,6 +172,20 @@ public partial class Ansicht
                 _ablauf.Loeschen();
                 break;
         }
+        if (TeilbauLeer && _projekt.Verlauf.Count == vorher)
+        {
+            var uhr = Stopwatch.StartNew();
+            _folgeStellen ??= FolgeStellen(art, stand);
+            while (_projekt.Verlauf.Count == vorher && _folgeVersuch < _folgeStellen.Count)
+            {
+                if (uhr.ElapsedMilliseconds > 500)
+                {
+                    return false;
+                }
+                FolgeAn(art, setzen, _folgeStellen[_folgeVersuch++]);
+            }
+            _folgeStellen = null;
+        }
         _ablauf.Waehlen(null);
         if (_projekt.Verlauf.Count == vorher)
         {
@@ -166,6 +196,107 @@ public partial class Ansicht
         GD.Print(string.Create(CultureInfo.InvariantCulture, $"TEILBAU {art} ausgefuehrt (Versuch {_folgeVersuch + 1}), Schritte {_projekt.Verlauf.Count}"));
         _folgeWarte = 0;
         return false;
+    }
+
+    private List<Punkt>? _folgeStellen;
+    private Punkt _folgeEinmuendung;
+
+    /// <summary>Stellen fuer einen Schritt, die naechste zur Startstelle zuerst: was an eine Strasse gehoert, an den Strassen, sonst ein Raster ueber die Stadt.</summary>
+    private List<Punkt> FolgeStellen(string art, Lernplattform.Core.Daten.PyObjekt stand)
+    {
+        IEnumerable<Punkt> stellen;
+        var strassen = AussenBearbeitung.Alle(stand).Where(z => z.Stelle.Art == AussenArt.Strasse).Select(z => new Punkt(z.X, z.Y));
+        if (art == "Einmuendung ziehen")
+        {
+            // aus der Mitte einer Strasse heraus: so entsteht eine Einmuendung, an der danach die Ampel stehen kann
+            stellen = strassen;
+        }
+        else if (art == "Ampel setzen")
+        {
+            return [_folgeEinmuendung];
+        }
+        else if (art == "Haltestelle setzen")
+        {
+            // neben ein gerades Stueck Strasse, frei vom Zebrastreifen in der Mitte
+            stellen = from z in strassen
+                      from laengs in new[] { 6, -6, 0 }
+                      from quer in new[] { 0.9, -0.9 }
+                      from p in new[] { new Punkt(z.X + laengs, z.Y + quer), new Punkt(z.X + quer, z.Y + laengs) }
+                      select p;
+        }
+        else if (art == "Zebrastreifen setzen")
+        {
+            stellen = strassen.SelectMany(z => new[] { z, new Punkt(z.X + 3, z.Y), new Punkt(z.X, z.Y + 3) });
+        }
+        else
+        {
+            stellen = from x in Enumerable.Range(1, Math.Max(1, (int)(_szene!.Breite / 5) - 1))
+                      from y in Enumerable.Range(1, Math.Max(1, (int)(_szene.Tiefe / 5) - 1))
+                      select new Punkt(x * 5, y * 5);
+        }
+        return [.. stellen.OrderBy(s => Math.Pow(s.X - _d!.StartX, 2) + Math.Pow(s.Y - _d.StartZ, 2)).ThenBy(s => s.X).ThenBy(s => s.Y)];
+    }
+
+    /// <summary>Ein Versuch an einer Stelle: Setzen wie ein Mensch (Kamera hinfahren, Klick in die Bildmitte; rot = nichts), Ziehen, Reihe
+    /// und Pinsel ueber dieselbe Auswertung wie Maus und Finger.</summary>
+    private void FolgeAn(string art, AussenArt? setzen, Punkt s)
+    {
+        switch (art)
+        {
+            case "Strasse ziehen" or "Einmuendung ziehen" or "Bahn ziehen":
+                _ablauf.SetzenArt = setzen;
+                _ablauf.SetzenModell = AussenBearbeitung.ZiehKennung(art == "Bahn ziehen" ? ZiehArt.Bahn : ZiehArt.Strasse);
+                foreach (var (dx, dy) in art == "Strasse ziehen" ? new[] { (20, 0), (-20, 0) } : [(12, 0), (0, 12), (-12, 0), (0, -12)])
+                {
+                    var schritte = _projekt!.Verlauf.Count;
+                    _ablauf.ZiehAnfangSetzen(s.X, s.Y);
+                    _ablauf.ZiehenBis(s.X + dx, s.Y + dy);
+                    _ablauf.ZiehAbbrechen();
+                    if (_projekt.Verlauf.Count > schritte)
+                    {
+                        _folgeEinmuendung = art == "Einmuendung ziehen" ? s : _folgeEinmuendung;
+                        break;
+                    }
+                }
+                break;
+            case "Reihe setzen":
+                _ablauf.SetzenArt = setzen;
+                _ablauf.ReiheAn = true;
+                _ablauf.ReiheAnfangSetzen(s.X, s.Y);
+                _ablauf.ReiheBis(s.X + 10, s.Y);
+                _ablauf.ReiheZuruecksetzen();
+                _ablauf.ReiheAn = false;
+                break;
+            default:
+            {
+                var g = GetViewport().GetVisibleRect().Size;
+                var (x, y) = (g.X / 2, g.Y / 2);
+                _drei.Hinfahren(s.X, s.Y);
+                if (setzen is { } a)
+                {
+                    SetzenWaehlen(a, a == AussenArt.Kurve ? Strassenkurve.Kennung(Strassenkurve.Bogen, 90, 2, false)
+                        : a == AussenArt.Kreisverkehr ? AussenBearbeitung.Kennung(2) : null);
+                }
+                else
+                {
+                    _ablauf.GelaendePinsel = PinselArt.Heben;
+                }
+                _drei.Bewegen(1, x, y, true);
+                _drei.Druecken(new DreiAblauf.Druck(1, x, y, true));
+                if (setzen is null)
+                {
+                    _drei.Bewegen(1, x + 60, y, true);
+                    _drei.Loslassen(1, x + 60, y);
+                    _ablauf.GelaendePinsel = null;
+                }
+                else
+                {
+                    _drei.Loslassen(1, x, y);
+                }
+                break;
+            }
+        }
+        _ablauf.SetzenBeenden();
     }
 
     /// <summary>Erster Unterschied zweier gerechneter Staedte (leer = gleich): Netze (Name, Art, Bytes), Saetze, Lampen, Licht,

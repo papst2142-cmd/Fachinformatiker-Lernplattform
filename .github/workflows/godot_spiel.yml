@@ -320,8 +320,16 @@ jobs:
           timeout 900 xvfb-run -a -s "-screen 0 1400x900x24" ausgabe/werkzeug_vergleich/ansicht/Ansicht --rendering-driver opengl3 \
             --resolution 1280x720 -- --daten ausgabe/bilderprobe/teilbau/daten --bauprobe ausgabe/bilderprobe/teilbau/bilder --teilbau-folge > ausgabe/bilderprobe/teilbau/godot.log 2>&1
           rc=$?
-          grep -E "^TEILBAU [A-Z][a-z]+ [a-z]+ [0-9]|TEILBAU ERGEBNIS|FEHLER" ausgabe/bilderprobe/teilbau/godot.log | cut -c1-300
+          grep -E "^TEILBAU [A-Z][a-z]+ [a-z]+ [0-9]|^NEUBAU |TEILBAU ERGEBNIS|FEHLER" ausgabe/bilderprobe/teilbau/godot.log | cut -c1-300
           echo "Teilbauprobe rc $rc"; exit $rc
+      # S 0.84.0 (Gegenliste der alten 3D-Ansicht, GU-45l/45n): Innenraum, Gebaeude entwerfen, Zaehlung der Grenzen gegen das Bild und
+      #   Wechsel im selben Fenster, gleiche Grenzen wie bisher im Start-Test des Werkzeugs. Betrifft nur das Werkzeug, haelt darum das
+      #   Spiel nie auf (Weisung P12-835 A)
+      - name: Messpunkte Werkzeug in 3D (Hinweis)
+        continue-on-error: true
+        run: |
+          xvfb-run -a -s "-screen 0 1400x900x24" bash werkzeuge/godot/werkzeug_messpunkte.sh \
+            ausgabe/werkzeug_vergleich/ansicht/Ansicht ausgabe/bilderprobe/werkzeug leer innen entwurf grenzen wechsel
       - name: Gegenprobe (zwei gleiche Laeufe bildgleich, ohne Autos und Festgestalten abweichend)
         run: |
           set -euo pipefail
@@ -341,6 +349,8 @@ jobs:
             ausgabe/bilderprobe/neu/
             ausgabe/bilderprobe/gegenprobe/*/godot.log
             ausgabe/bilderprobe/teilbau/godot.log
+            ausgabe/bilderprobe/werkzeug/*/godot.log
+            ausgabe/bilderprobe/werkzeug/*/bilder/
 
   bilderprobe-alt:
     # L-63 (M3): Bilder der Vorversion, gleichzeitig mit bilderprobe-neu (vorher derselbe Job nacheinander)

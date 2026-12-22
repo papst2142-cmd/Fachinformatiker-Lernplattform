@@ -624,22 +624,28 @@ public partial class Ansicht : IInnenBild
         {
             return;
         }
-        switch (t.Keycode)
+        var (taste, strg) = (AussenAblauf.TasteAusGodot(t.Keycode.ToString()), t.CtrlPressed || t.MetaPressed);
+        switch (taste)
         {
-            case Key.Escape when g.SetzenTyp is not null:
+            case "Escape" when g.SetzenTyp is not null:
                 InnenSetzenWaehlen(null);
                 break;
-            case Key.R when g.Auswahl is not null && !g.Gesperrt:
-                g.Drehen();
-                break;
-            case Key.Delete or Key.Backspace when g.Auswahl is not null && !g.Gesperrt:
-                g.Loeschen();
-                break;
-            case Key.Pageup:
+            case "PageUp":
                 d.Kippen(8);
                 break;
-            case Key.Pagedown:
+            case "PageDown":
                 d.Kippen(-8);
+                break;
+            case "E" when !strg && !g.Gesperrt:
+                g.Raster = !g.Raster;
+                Melden(Texte.Einrasten + (g.Raster ? ": an" : ": aus"));
+                break;
+            case "Z" or "Y" or "S" when strg:
+                // wie im Hauptfenster und draussen
+                DreiTaste(taste, strg, t.ShiftPressed);
+                break;
+            default:
+                g.Taste(taste, strg, t.ShiftPressed);
                 break;
         }
     }

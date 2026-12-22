@@ -39,7 +39,7 @@ public partial class Ansicht
         {
             return null;
         }
-        var p = Projekt.Neu("Bauprobe", _vorrat.Aktiv, _ordner);
+        var p = Projekt.Neu("Bauprobe", _vorrat.Aktiv, _ordner, leer: TeilbauLeer ? (60, 40) : null);
         p.Speichern(vonHand: true);
         GD.Print("BAUPROBE Projekt " + p.Datei);
         return p.Datei;
@@ -119,8 +119,18 @@ public partial class Ansicht
                     return;
                 }
                 // P12-1012: weitere Aenderungsarten mit Zeit und Bytes (Ansicht.Teilbauprobe)
-                if (TeilbauFolge && !TeilbauFolgeSchritt())
+                try
                 {
+                    if (TeilbauFolge && !TeilbauFolgeSchritt())
+                    {
+                        return;
+                    }
+                }
+                catch (Exception e) when (e is InvalidOperationException or ArgumentException)
+                {
+                    // sonst wiederholt jedes Bild denselben Fehler bis zur Zeitgrenze
+                    GD.PrintErr("TEILBAU FEHLER " + e);
+                    GetTree().Quit(1);
                     return;
                 }
                 Speichern(ordner, "1_nach_aenderung.png");
@@ -195,9 +205,23 @@ public partial class Ansicht
                 }
                 Speichern(ordner, "5_grenzen.png");
                 GD.Print("BAUPROBE Grenzen " + GrenzenDraussen + " " + _grenzText.Text);
-                GetTree().Quit(0);
+                GetTree().Quit(ZaehlungPasst() ? 0 : 1);
                 return;
         }
+    }
+
+    /// <summary>S 0.84.0 (Gegenliste der alten 3D-Ansicht „Zaehlung = Bild“): was das Bild wirklich zeichnet, gegen die Zahl, mit der
+    /// die Grenzen auf der Karte rechnen (<see cref="GrenzenLive"/>, Gesamtansicht). Gezeichnet darf nie mehr sein als gezaehlt.</summary>
+    private bool ZaehlungPasst()
+    {
+        if (_projekt is not { } p || GrenzenDraussen is not { } g)
+        {
+            return true;
+        }
+        var soll = GrenzenLive.Fuer(p.Stand(), p.Daten).Gesamt;
+        var passt = g.Dreiecke <= soll.Dreiecke && g.Aufrufe <= soll.Aufrufe;
+        GD.Print(string.Create(CultureInfo.InvariantCulture, $"BAUPROBE Zaehlung: gezeichnet {g.Dreiecke}/{g.Aufrufe}, gezaehlt {soll.Dreiecke}/{soll.Aufrufe}, {(passt ? "passt" : "MEHR GEZEICHNET ALS GEZAEHLT")}"));
+        return passt;
     }
 
     private void Speichern(string ordner, string name) => GetViewport().GetTexture().GetImage().SavePng(Path.Combine(ordner, name));
