@@ -215,12 +215,15 @@ public static partial class GebaeudeTuer
         return h == Texte.TuerEingerastetGlatt ? null : h;
     }
 
+    /// <summary>Gegenprobe S 0.84.0: alle Waende sofort rechnen (nur Tests, je Ablauf).</summary>
+    internal static readonly AsyncLocal<bool> GanzFuerTests = new();
+
     /// <summary>Platz fuer die Tuer auf der Fassade (gemeinsam fuer „Tür dazu“ und „Eingang automatisch setzen“).</summary>
     /// <param name="endlage">Patch S 0.46.1: wird das Haus danach noch gedreht oder geschoben (Haltepunkt ans Gleis), bildet sie
     /// einen Punkt von jetzt auf die spaetere Lage ab; die Wand zur Strasse zaehlt dann in der spaeteren Lage.</param>
     private static TuerFassade.Platz? Waehlen(Projekt p, PyObjekt k, AussenStelle s, Vector2 t, Func<Vector2, Vector2>? endlage = null)
     {
-        if (TuerFassade.Rechnen(p, k, s) is not { } f || f.Waende.Count == 0)
+        if ((GanzFuerTests.Value ? TuerFassade.Rechnen(p, k, s) : TuerFassade.RechnenSpaet(p, k, s)) is not { } f || f.Waende.Count == 0)
         {
             return null;
         }

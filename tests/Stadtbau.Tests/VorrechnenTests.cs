@@ -32,6 +32,7 @@ public class VorrechnenTests
         var p = Projekt.Neu("Proben", D, Daten.NeueAblage());
         var stand = p.AussenStand;
         var haeuser = 0;
+        var plaetze = 0;
         foreach (var s in AussenBearbeitung.Alle(stand).Select(x => x.Stelle).Where(x => x.Art is AussenArt.Haus or AussenArt.Gebaeude))
         {
             var neu = TuerFassade.Rechnen(p, stand, s)?.ProbenText();
@@ -46,9 +47,26 @@ public class VorrechnenTests
                 TuerFassade.Nacheinander.Value = false;
             }
             Assert.Equal(alt, neu);
+            // „Tür dazu“ und „Eingang automatisch“ rechnen nur die Waende, die sie brauchen: derselbe Platz wie mit allen Waenden
+            Assert.Equal(alt, TuerFassade.RechnenSpaet(p, stand, s)?.ProbenText());
+            var platz = Platz(p, stand, s);
+            GebaeudeTuer.GanzFuerTests.Value = true;
+            try
+            {
+                Assert.Equal(Platz(p, stand, s), platz);
+            }
+            finally
+            {
+                GebaeudeTuer.GanzFuerTests.Value = false;
+            }
+            plaetze += platz is null ? 0 : 1;
             haeuser += neu is { Length: > 0 } ? 1 : 0;
         }
         Assert.True(haeuser > 5, "nur " + haeuser + " Haeuser mit Fassade");
+        Assert.True(plaetze > 5, "nur " + plaetze + " Haeuser mit Platz");
+
+        static TuerFassade.Platz? Platz(Projekt p, Lernplattform.Core.Daten.PyObjekt stand, AussenStelle s) =>
+            s.Art == AussenArt.Haus ? GebaeudeTuer.EingangPlatz(p, stand, s) : GebaeudeTuer.DazuPlatz(p, stand, s, true);
     }
 
     [Fact]
