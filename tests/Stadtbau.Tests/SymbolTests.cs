@@ -56,7 +56,13 @@ public class SymbolTests
         var bau = File.ReadAllText(Path.Combine(Daten.Wurzel, "werkzeuge/stadtbau/baue_stadtbau.sh"));
         Assert.Contains("-i \"$WURZEL/src/Stadtbau.Desktop/Assets/icon.ico\"", bau);
         Assert.DoesNotContain("Lernplattform.App/Assets/icon", bau);
-        // S 0.84.0: das Fenster mit „Icon = Symbol()“ (src/Stadtbau.App) ist geloescht; das Symbol traegt jetzt nur Stadtbau.exe und das Paket
+        // S 0.84.0: das Fenster mit „Icon = Symbol()“ (src/Stadtbau.App) ist geloescht; das Symbol tragen Stadtbau.exe, das Paket und das Godot-Fenster
         Assert.False(Directory.Exists(Path.Combine(Daten.Wurzel, "src/Stadtbau.App")));
+        // das Godot-Fenster setzt dasselbe Bild als Fenster-Symbol (statt Godots eigenem)
+        var godot = File.ReadAllText(Path.Combine(Daten.Wurzel, "src/Stadtbau.Godot/Stadtbau.Godot.csproj"));
+        Assert.Contains(@"<EmbeddedResource Include=""..\Stadtbau.Desktop\Assets\icon.png"" LogicalName=""symbol.png""", godot);
+        var fenster = File.ReadAllText(Path.Combine(Daten.Wurzel, "src/Stadtbau.Godot/src/Flaeche/Fenster.cs"));
+        Assert.Contains("DisplayServer.SetIcon(bild);", fenster);
+        Assert.Contains("        SymbolSetzen();\n", fenster.ReplaceLineEndings("\n"));
     }
 }

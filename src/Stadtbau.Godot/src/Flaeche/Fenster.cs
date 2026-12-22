@@ -167,6 +167,7 @@ internal sealed partial class Fenster(string[] argumente) : Node, Messung.IFenst
         }
         var fenster = GetWindow();
         fenster.Title = Werkzeug.Kennzeile;
+        SymbolSetzen();
         if (!B.Schrift.Finger)
         {
             // mit --finger (Handy am PC ansehen) darf es kleiner sein
@@ -187,6 +188,22 @@ internal sealed partial class Fenster(string[] argumente) : Node, Messung.IFenst
                 _buehne.Skala = SkalaDesBildschirms();
             }
         };
+    }
+
+    /// <summary>S 0.84.0: Fenster und Taskleiste zeigen das Symbol des Werkzeugs (Weisung P12-51) wie bis S 0.83.0 das alte Fenster
+    /// (<c>Icon = Symbol()</c>), nicht das Symbol von Godot.</summary>
+    private static void SymbolSetzen()
+    {
+        using var strom = typeof(Fenster).Assembly.GetManifestResourceStream("symbol.png")
+            ?? throw new InvalidOperationException("symbol.png fehlt im Werkzeug");
+        using var puffer = new MemoryStream();
+        strom.CopyTo(puffer);
+        var bild = new Image();
+        if (bild.LoadPngFromBuffer(puffer.ToArray()) != Error.Ok)
+        {
+            throw new InvalidOperationException("symbol.png nicht lesbar");
+        }
+        DisplayServer.SetIcon(bild);
     }
 
     /// <summary>Bildpunkte je Punkt wie bisher: am PC die Vergroesserung des Bildschirms (96 dpi = 1), am Tablet die Dichte (160 dpi = 1).</summary>

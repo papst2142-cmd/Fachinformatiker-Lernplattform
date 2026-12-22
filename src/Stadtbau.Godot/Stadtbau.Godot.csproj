@@ -56,6 +56,8 @@
     <EmbeddedResource Include="..\..\inhalte_csharp\spiel\*.json" LogicalName="inhalte_csharp/spiel/%(Filename)%(Extension)" Visible="false" />
     <EmbeddedResource Include="..\..\inhalte_csharp\spiel\stadtbau\*.*" LogicalName="inhalte_csharp/spiel/stadtbau/%(Filename)%(Extension)" Visible="false" />
     <EmbeddedResource Include="..\..\inhalte_csharp\grafik\*.*" LogicalName="inhalte_csharp/grafik/%(Filename)%(Extension)" Visible="false" />
+    <!-- S 0.84.0: Symbol des Werkzeugs fuer Fenster und Taskleiste (wie bis S 0.83.0 das alte Fenster, Weisung P12-51) -->
+    <EmbeddedResource Include="..\Stadtbau.Desktop\Assets\icon.png" LogicalName="symbol.png" Visible="false" />
     <!-- Schriften der Bedienflaeche, dieselben Dateien wie in der Lernplattform -->
     <EmbeddedResource Include="..\Lernplattform.App\Assets\Fonts\*.ttf;..\Lernplattform.App\Assets\Fonts\*.otf" LogicalName="schrift/%(Filename)%(Extension)" Visible="false" />
   </ItemGroup>
