@@ -14,7 +14,11 @@
         android:exported="false"
         android:screenOrientation="landscape"
         android:configChanges="layoutDirection|locale|orientation|keyboardHidden|screenSize|smallestScreenSize|density|keyboard|navigation|screenLayout|uiMode"
-        android:resizeableActivity="false" />
+        android:resizeableActivity="true" />
+    <!-- resizeableActivity true (Lauf 1722, Konfig-Probe): mit "false" und fester Ausrichtung legt Android die Activity in den
+         Groessen-Kompatibilitaetsmodus; Dichte und Groesse bleiben dann eingefroren (GEAENDERT meldete in jedem Schritt
+         dichte 160 breite 640), Fenster.Dichte.cs saehe die neue Anzeigegroesse am Tablet nie. Das bisherige Werkzeug-Fenster
+         (Avalonia) war ebenfalls in der Groesse aenderbar. Das Spiel der Lernplattform bleibt unveraendert. -->
     <!-- eigene Aufgabe auch fuer Godots Neustart (ProcessPhoenix), sonst raeumt er die Activity der App mit ab (godot_spiel Lauf 12) -->
     <activity
         android:name="org.godotengine.godot.utils.ProcessPhoenix"

@@ -45,6 +45,9 @@ PID=$(adb shell pidof "$PAKET" | tr -d '\r')
 DICHTE=$(adb shell wm density | tr -d '\r' | sed -n 's/^Physical density: //p')
 GROESSE=$(adb shell wm size | tr -d '\r' | sed -n 's/^Physical size: //p')
 zeile "Start: pid $PID, Dichte $DICHTE, Groesse $GROESSE"
+# Lauf 1722: eine nicht aenderbare Activity mit fester Ausrichtung friert Android im Kompatibilitaetsmodus ein (Dichte und
+# Groesse kommen nie an); die Zeilen dazu aus dumpsys stehen als Beleg im Ergebnis
+zeile "Kompatibilitaet: $(adb shell dumpsys activity activities 2>/dev/null | tr -d '\r' | grep -iE 'sizecompat|compatdisplayinsets|letterbox' | head -n 4 | tr -s ' ' | tr '\n' ';')"
 # eine andere Dichte als beim Start (sonst aendert "wm density" nichts)
 NEU=320; [ "$DICHTE" = 320 ] && NEU=280
 n=0

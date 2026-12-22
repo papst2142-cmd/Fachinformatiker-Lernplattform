@@ -49,6 +49,18 @@ public class GodotAnsichtAndroidTests
     }
 
     [Fact]
+    public void AnsichtActivity_InDerGroesseAenderbar_SonstKommtDieDichteNieAn()
+    {
+        // Lauf 1722: mit resizeableActivity="false" und fester Ausrichtung friert Android Dichte und Groesse ein (Kompatibilitaetsmodus),
+        // Fenster.Dichte.cs folgte der Anzeigegroesse am Tablet nie; configChanges density muss bleiben (kein Neuanlegen)
+        var manifest = Datei(Godot + "AndroidManifest.Ansicht.xml");
+        var ansicht = Regex.Match(manifest, @"<activity\s+android:name=""io\.github\.papst2142cmd\.stadtbau\.ansicht\.Ansicht""(.*?)/>", RegexOptions.Singleline);
+        Assert.True(ansicht.Success, "Activity Ansicht fehlt");
+        Assert.Contains("android:resizeableActivity=\"true\"", ansicht.Groups[1].Value, StringComparison.Ordinal);
+        Assert.Matches(@"android:configChanges=""[^""]*\bdensity\b", ansicht.Groups[1].Value);
+    }
+
+    [Fact]
     public void GodotBibliothek_BringtIhreAndroidXAbhaengigkeitenMit_OhneAvalonia()
     {
         // Lauf 1721: seit T7 ohne Avalonia.Android fehlte androidx.fragment (GodotActivity erbt von FragmentActivity), javac brach ab.
