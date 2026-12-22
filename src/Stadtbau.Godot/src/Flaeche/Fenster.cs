@@ -21,6 +21,8 @@ internal sealed partial class Fenster(string[] argumente) : Node, Messung.IFenst
 
     public Hauptansicht Ansicht { get; private set; } = null!;
 
+    private bool Schalter(string schalter) => argumente.Contains(schalter);
+
     private string? Wert(string schalter)
     {
         var i = Array.IndexOf(argumente, schalter);
@@ -159,6 +161,8 @@ internal sealed partial class Fenster(string[] argumente) : Node, Messung.IFenst
         _buehne.Skala = skala;
         if (OS.HasFeature("mobile"))
         {
+            // am Tablet meldet Godot keinen DpiChanged: Fenster.Dichte.cs fragt die Dichte selbst ab (Sammelliste 434/435)
+            DichteMerken();
             return;
         }
         var fenster = GetWindow();

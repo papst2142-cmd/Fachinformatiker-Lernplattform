@@ -11,6 +11,9 @@
 # eigenen Prozess ":ansicht" hatte (B2 zwei: Aenderung, dann frisches Lesen der Datei), die Stadt in jeder Runde stand, nach B2 genau
 # ein Baum mehr im Werkzeug UND in der neu gelesenen Datei steht und
 # weder ein Absturz noch ein Speicher-Abbruch im Protokoll steht; B1 muss die Nummer aus aktiv.json gezeigt haben. Bilder: ansicht_<r>.png, finger_<n>.png, zurueck_<r>.png.
+# Danach im selben Emulator die Konfig-Probe des Werkzeugs (werkzeuge/android/konfig_probe.sh, Sammelliste 426/434/435; bis S 0.83.0
+# in werkzeuge/android/emulator_proben.sh mit der Probe-APK, die seit S 0.84.0 kein Fenster mehr hat), Ergebnis konfig_probe.txt.
+# Rot, wenn eine der beiden rot ist.
 #   ansicht_emulator.sh <apk> <ausgabeordner> <runden>
 set -uo pipefail
 apk=$1; aus=$2; n=$3
@@ -98,3 +101,10 @@ ok = (len(runden) == n and len(gut) == n and len(pids) == 1 and len(set(starts))
 print("ERGEBNIS: " + ("gruen" if ok else "rot"))
 sys.exit(0 if ok else 1)
 PY
+rc=$?
+echo "== Konfig-Probe Werkzeug (Dichte und Groesse aendern, Fenster darf nicht neu entstehen, Skalierung passt sofort)"
+adb logcat -c
+bash "$(dirname "$0")/../android/konfig_probe.sh" "$aus/konfig_probe.txt" $pkg \
+  || { echo "FEHLER: Konfig-Probe Werkzeug rot, Einzelheiten in $aus/konfig_probe.txt"; rc=1; }
+adb logcat -d -s KONFIGPROBE:I godot:I STADTBAU_ANSICHT:I > "$aus/konfig_logcat.txt" 2>/dev/null || true
+exit $rc

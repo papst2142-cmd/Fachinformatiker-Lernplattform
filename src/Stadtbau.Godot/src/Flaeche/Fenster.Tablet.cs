@@ -72,6 +72,7 @@ internal sealed partial class Fenster
 
     public override void _Process(double delta)
     {
+        DichteFolgen(delta);
         if (_tablet is not { } ordner)
         {
             return;

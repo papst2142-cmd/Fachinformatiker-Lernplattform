@@ -12,8 +12,16 @@ public sealed class TabletBoteTests : IDisposable
 
     public void Dispose() => Directory.Delete(_ordner, true);
 
-    /// <summary>Start-Activity als Ersatz: Herzschlag und Antworten, bis <paramref name="stop"/> gesetzt ist.</summary>
-    private Task App(Func<string, string[], Task<string[]>> antworten, CancellationToken stop) => Task.Run(async () =>
+    /// <summary>Start-Activity als Ersatz: Herzschlag und Antworten, bis <paramref name="stop"/> gesetzt ist. Der erste Herzschlag
+    /// steht schon vor der ersten Frage da wie bei der echten Start-Activity (sie schlaegt beim Start des Fensters sofort an); sonst
+    /// fragte der Test unter Last, bevor die Aufgabe lief, und bekam „Die App antwortet nicht mehr“ (lokal 2 von 1649 rot).</summary>
+    private Task App(Func<string, string[], Task<string[]>> antworten, CancellationToken stop)
+    {
+        TabletBote.Lebt(_ordner);
+        return AppLauf(antworten, stop);
+    }
+
+    private Task AppLauf(Func<string, string[], Task<string[]>> antworten, CancellationToken stop) => Task.Run(async () =>
     {
         while (!stop.IsCancellationRequested)
         {
