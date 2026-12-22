@@ -135,7 +135,7 @@ public sealed partial class OptionenSeite
         // Spiel nutzt (misst Godot selbst), nur wo der Godot-Teil vorhanden ist.
         if (Spiel.Godot.GodotStart.Verfuegbar)
         {
-            var zwTitel = Abschnitt(Zeichenweg.Titel);
+            var zwTitel = Abschnitt(Spiel.Godot.GodotOptionen.Titel);
             zwTitel.Margin = new Thickness(0, 8, 0, 0);
             panel.Children.Add(zwTitel);
             _godotZeile = new LernText(Spiel.Godot.GodotOptionen.Zeile(Core.Daten.Ablage.Datenordner()), "Normal", FontWeight.Normal, "Pinsel.text_dim");

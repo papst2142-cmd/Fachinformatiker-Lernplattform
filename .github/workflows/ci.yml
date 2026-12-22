@@ -813,9 +813,6 @@ jobs:
           python-version: "3.12"
       - name: Android-Workload
         run: dotnet workload install android --version 10.0.404
-      # Welle G5a (A 1.50.0): der Bau packt die Texturen fuers Handy mit astcenc (ASTC 6x6, werkzeuge/texturen/Texturen.targets)
-      - name: astcenc
-        run: sudo apt-get update -q && sudo apt-get install -y -q astcenc && command -v astcenc
       - name: APK bauen
         id: apkbau
         run: dotnet publish src/Lernplattform.Android -c Release -o apk
@@ -993,9 +990,6 @@ jobs:
           global-json-file: global.json
       - name: Android-Workload
         run: dotnet workload install android --version 10.0.404
-      # Welle G5a (A 1.50.0, Lehre P12-621): astcenc in jedem Job, der fuer Android baut (AstcencWorkflowTests)
-      - name: astcenc
-        run: sudo apt-get update -q && sudo apt-get install -y -q astcenc && command -v astcenc
       # Phase 13 Welle 2 (Weisung P12-17): Tablet-APK des Werkzeugs (io.github.papst2142cmd.stadtbau, Testschluessel);
       # den Werkzeug-Release aus beiden Teilen stellt der Job werkzeug (release, ...) zusammen (eigene Linie S)
       - name: Werkzeug-APK bauen (Testschluessel)

@@ -211,7 +211,7 @@ public class DreiAblaufTests
         Assert.NotEqual(anders.MassbandText, d.Karte.MassbandText);
     }
 
-    // ---- Waechter: die alte 3D-Ebene wertet keine Gesten mehr selbst aus ----------------------------------------------------------
+    // ---- Waechter: das 3D-Fenster wertet keine Gesten selbst aus ----------------------------------------------------------
 
     /// <summary>Zeilen, die eine Geste selbst auswerten oder einen Schritt selbst machen; sie stehen nur noch in DreiAblauf.</summary>
     internal static readonly Regex Selbst = new(@"\bFingergeste\.|_geste\.|\b_karte\.(SetzenAn|Verschieben|ZiehenBis|GruppeVerschieben|DrehenUm|PinselZugAnwenden|TuerSetzenAn|ReiheBis)\(", RegexOptions.Compiled);
@@ -219,11 +219,10 @@ public class DreiAblaufTests
     [Fact]
     public void DreiEbene_WertetKeineGestenSelbstAus()
     {
-        var ordner = Path.Combine(Daten.Wurzel, "src", "Stadtbau.App", "Oberflaeche");
-        foreach (var f in new[] { "DreiBedienung.cs", "DreiBedienung.Mehrfach.cs", "DreiBedienung.Pinsel.cs", "DreiBedienung.Tuer.cs" })
+        foreach (var f in AblaufTests.GodotQuellen())
         {
-            var zeilen = File.ReadAllLines(Path.Combine(ordner, f)).Where(z => !z.TrimStart().StartsWith("//", StringComparison.Ordinal));
-            Assert.Empty(zeilen.Where(z => Selbst.IsMatch(z)).Select(z => f + ": " + z.Trim()));
+            var zeilen = File.ReadAllLines(f).Where(z => !z.TrimStart().StartsWith("//", StringComparison.Ordinal));
+            Assert.Empty(zeilen.Where(z => Selbst.IsMatch(z)).Select(z => Path.GetFileName(f) + ": " + z.Trim()));
         }
         // Gegenprobe: genau die Zeilen, die vorher in der Ebene standen, erkennt der Waechter
         Assert.Matches(Selbst, "        Anwenden(_geste.Loslassen(e.Pointer.Id), p);");

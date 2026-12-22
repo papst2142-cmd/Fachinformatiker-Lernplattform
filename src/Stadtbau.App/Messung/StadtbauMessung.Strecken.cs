@@ -80,39 +80,6 @@ public static partial class StadtbauMessung
             Fund(string.Create(Inv, $"Strecken: im Ring {imRing} Stuecke, davon {falsch} im Uhrzeigersinn"));
         }
 
-        // 3D: dieselben Autos, sie fahren
-        a.DreiZeigen();
-        await a.DreiFertig;
-        if (!a.Drei.GlBereit || a.Drei.AktuelleKamera is null)
-        {
-            Messwerte.Notiere("Strecken 3D: kein OpenGL auf diesem Rechner, nicht geprueft");
-        }
-        else
-        {
-            await BildAsync(a.Drei);
-            var v3 = a.Drei.Verkehr;
-            var vorher = v3?.Autos.Select(x => x.Weg).ToList() ?? [];
-            for (var i = 0; i < 15; i++)
-            {
-                a.Drei.AnfordernBild();
-                await Task.Delay(100);
-            }
-            if (v3 is null || v3.Autos.Count != verkehr.Autos.Count || !v3.Rundweg)
-            {
-                Fund(string.Create(Inv, $"Strecken 3D: {v3?.Autos.Count ?? 0} Autos statt {verkehr.Autos.Count}"));
-            }
-            else if (!v3.Autos.Zip(verkehr.Autos).All(z => z.First.Strecke.SequenceEqual(z.Second.Strecke)))
-            {
-                Fund("Strecken 3D: die Autos fahren nicht die Wege von Tag 1");
-            }
-            else if (v3.Autos.Zip(vorher).All(z => z.First.Weg == z.Second))
-            {
-                Fund("Strecken 3D: die Autos fahren nicht");
-            }
-            await AlleGroessenAsync(a, f, "Strecken 3D");
-            a.ReiterZeigen(innen: false);
-        }
-
         // Gegenprobe: Sackgasse zu kurz zum Wenden = rot
         p.AussenAendern("Starttest kurze Sackgasse", aa => Aussen.Landschaft(aa).Add(new PyObjekt
         {

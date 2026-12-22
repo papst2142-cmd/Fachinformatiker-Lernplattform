@@ -123,37 +123,6 @@ public static partial class StadtbauMessung
             Fund("Zebrastreifen: schieben nicht nur laengs der Strasse");
         }
 
-        // 3D: mit einem Tipp des Fingers setzen bis zum Bild
-        a.DreiZeigen();
-        await a.DreiFertig;
-        var b3 = a.Bedienung3D;
-        if (!a.Drei.GlBereit || a.Drei.AktuelleKamera is null)
-        {
-            Messwerte.Notiere("Zebrastreifen 3D: kein OpenGL auf diesem Rechner, nicht geprueft");
-            a.ReiterZeigen(innen: false);
-            return;
-        }
-        b3.GanzeStadt();
-        await BildAsync(b3);
-        var finger = new Pointer(Pointer.GetNextFreeId(), PointerType.Touch, true);
-        var anzahl = AussenBearbeitung.ZebraListe(p.AussenStand).Count;
-        await MessenAsync("3D Zebrastreifen setzen (bis zum Bild)", b3, async () =>
-        {
-            ZebraWaehlen(a, zebraKnopf);
-            var bild = Bild(a, 22, 8.3);
-            Druck(b3, finger, bild);
-            Los(b3, finger, bild);
-            await a.DreiFertig;
-            if (AussenBearbeitung.ZebraListe(p.AussenStand).Count != anzahl + 1)
-            {
-                Fund("Zebrastreifen 3D: ein Tipp hat keinen Zebrastreifen gesetzt");
-            }
-        }, async () =>
-        {
-            a.Rueckgaengig();
-            await a.DreiFertig;
-        });
-        await AlleGroessenAsync(a, f, "Zebrastreifen 3D");
         a.ReiterZeigen(innen: false);
         await BildAsync(a);
     }

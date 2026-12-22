@@ -200,7 +200,6 @@ public sealed partial class Hauptansicht
     {
         ChipMarkieren(_plaetzeChip, Karte.PlaetzeAn);
         AutomationProperties.SetName(_plaetzeChip, Karte.PlaetzeAn ? Texte.Gewaehlt(Texte.Plaetze) : Texte.Plaetze);
-        _plaetzeChip.IsVisible = !_drei;
     }
 
     /// <summary>„Plätze“ an oder aus (Knopf und Taste P).</summary>
@@ -208,11 +207,6 @@ public sealed partial class Hauptansicht
     {
         if (_projekt is null || _innen || _geschichteOffen)
         {
-            return;
-        }
-        if (_drei)
-        {
-            Melden(Texte.PlaetzeNurDraufsicht);
             return;
         }
         _plaetzeFehler = null;

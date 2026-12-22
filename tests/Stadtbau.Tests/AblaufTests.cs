@@ -278,18 +278,29 @@ public class AblaufTests
     internal static readonly string[] Flaechen =
     [
         "KartenFlaeche.cs", "KartenFlaeche.Mehrfach.cs", "KartenFlaeche.Reihe.cs", "KartenFlaeche.Tuer.cs", "KartenFlaeche.Gelaende.cs",
-        "KartenFlaeche.Strassenzug.cs", "KartenFlaeche.Werkzeuge.cs", "GrundrissFlaeche.cs", "EntwurfAnsicht.cs",
-        "DreiBedienung.cs", "DreiBedienung.Mehrfach.cs", "DreiBedienung.Pinsel.cs", "DreiBedienung.Tuer.cs", "InnenDreiBedienung.cs", "EntwurfBedienung.cs",
+        "KartenFlaeche.Strassenzug.cs", "KartenFlaeche.Werkzeuge.cs", "GrundrissFlaeche.cs",
     ];
+
+    /// <summary>Alle Quellen des 3D-Fensters (Godot) ohne die Proben: seit S 0.84.0 die einzige 3D-Ansicht, sie loest die alten Ebenen
+    /// (<c>DreiBedienung</c>, <c>EntwurfBedienung</c>, <c>InnenDreiBedienung</c>) in diesen Waechtern ab.</summary>
+    internal static List<string> GodotQuellen()
+    {
+        var alle = Directory.GetFiles(Path.Combine(Daten.Wurzel, "src", "Stadtbau.Godot", "src"), "*.cs").Where(d => !d.EndsWith("probe.cs", StringComparison.Ordinal)).Order(StringComparer.Ordinal).ToList();
+        foreach (var f in new[] { "Ansicht.Bauen.cs", "Ansicht.Entwurf.cs", "Ansicht.Innen.cs" })
+        {
+            Assert.Contains(alle, d => Path.GetFileName(d) == f);
+        }
+        return alle;
+    }
 
     [Fact]
     public void Oberflaeche_MachtKeineSchritteSelbst()
     {
         var ordner = Path.Combine(Daten.Wurzel, "src", "Stadtbau.App", "Oberflaeche");
-        foreach (var f in Flaechen)
+        foreach (var f in Flaechen.Select(f => Path.Combine(ordner, f)).Concat(GodotQuellen()))
         {
-            var zeilen = File.ReadAllLines(Path.Combine(ordner, f)).Where(z => !z.TrimStart().StartsWith("//", StringComparison.Ordinal));
-            Assert.Empty(zeilen.Where(z => Schritt.IsMatch(z)).Select(z => f + ": " + z.Trim()));
+            var zeilen = File.ReadAllLines(f).Where(z => !z.TrimStart().StartsWith("//", StringComparison.Ordinal));
+            Assert.Empty(zeilen.Where(z => Schritt.IsMatch(z)).Select(z => Path.GetFileName(f) + ": " + z.Trim()));
         }
         // Gegenprobe: genau die Zeilen, die vorher in den Flaechen standen, erkennt der Waechter
         Assert.Matches(Schritt, "        var neu = _projekt.AussenAendern(\"Setzen\", a => x);");

@@ -53,18 +53,10 @@ public sealed partial class Hauptansicht : UserControl
     private string? _ort;
     private bool _dunkel;
     private bool _innen;
-    private bool _drei;
 
-    /// <summary>Weisung P12-21 (Teilbau): Vorrat des letzten 3D-Baus, Unveraendertes wird uebernommen.</summary>
-    private readonly StadtSzene.Vorrat _vorrat3D = new();
     private int _pruefStand;
     private int _aussenPruefStand;
     private int _aussenStand;
-    private int _dreiGebaut = -1;
-    private Ansicht3D.Einstellung _einstellung = Ansicht3D.Einstellung.Standard;
-    private Ansicht3D.Einstellung? _dreiEinstellung;
-    private bool _dreiBaut;
-    private long _dreiAenderung;
 
     // Aufbau
     private readonly Panel _ebene = new() { IsVisible = false };
@@ -81,26 +73,15 @@ public sealed partial class Hauptansicht : UserControl
     public GrundrissFlaeche Flaeche { get; } = new();
     public KartenFlaeche Karte { get; } = new();
 
-    private DreiBedienung? _bedienung3D;
-
-    /// <summary>S 0.7.0: Bauen in der 3D-Ansicht (Ebene ueber der Spiel-Flaeche).</summary>
-    public DreiBedienung Bedienung3D => _bedienung3D ??= new DreiBedienung(Drei, Karte);
-
-    /// <summary>Die Ebene ueber der 3D-Ansicht, nur wenn schon gebaut (fuer Pruefungen, baut nichts).</summary>
-    internal DreiBedienung? Bedienung3DGebaut => _bedienung3D;
-
     private readonly ContentControl _aussenMitte = new();
     private Control? _karteMitte;
-    private Control? _dreiMitte;
     private readonly StackPanel _aussenRechts = new() { Spacing = 12 };
     private WrapPanel _kamera2D = new();
-    private readonly WrapPanel _kamera3D = new();
     private Border _kameraAussen = new();
     private Border _kameraInnen = new();
     private Klappgruppe? _pruefenAussen;
     private Klappgruppe? _pruefenInnen;
     private Klappgruppe? _innenraeumeGruppe;
-    private Klappgruppe? _vorschau;
 
     /// <summary>Welle Q: Kamera-Karte draussen (2D und 3D) und im Grundriss (Start-Test).</summary>
     internal Border KameraDraussen => _kameraAussen;
@@ -112,12 +93,6 @@ public sealed partial class Hauptansicht : UserControl
 
     internal Klappgruppe? InnenraeumeGruppe => _innenraeumeGruppe;
 
-    internal Klappgruppe? VorschauGruppe => _vorschau;
-
-    /// <summary>Welle Q: Knopf „?“ der 3D-Ansicht (Start-Test).</summary>
-    internal Button? Hilfe3DKnopf { get; private set; }
-    private readonly List<Control> _dreiKarten = [];
-    private readonly CheckBox _figurLaufen = new() { Content = Schrift.Text(Texte.FigurLaufen, "Klein") };
     private readonly ComboBox _ortWahl = new() { HorizontalAlignment = HorizontalAlignment.Stretch };
     private readonly StackPanel _auswahl = new() { Spacing = 6 };
     private readonly StackPanel _raum = new() { Spacing = 6 };
@@ -133,10 +108,7 @@ public sealed partial class Hauptansicht : UserControl
     private readonly Grid _innenRaster = new() { ColumnDefinitions = new ColumnDefinitions("260,*,340") };
     private readonly Grid _aussenRaster = new() { ColumnDefinitions = new ColumnDefinitions("260,*,340") };
     private Control? _kartenAnsicht;
-    private Control? _dreiAnsicht;
 
-    // Stadt draussen und 3D
-    public StadtFlaeche Drei { get; } = new() { VerkehrNurNachBedienen = true, NachladenGrosseKarte = true };
     private readonly StackPanel _aussenAuswahl = new() { Spacing = 6 };
 
     /// <summary>Texte der Karte "Ausgewaehltes Stueck" draussen (Start-Test, Weisung P12-25).</summary>
@@ -246,9 +218,6 @@ public sealed partial class Hauptansicht : UserControl
     internal List<Button> KreisKnoepfe { get; } = [];
 
     private double KurvenRadiusGewaehlt => _kurvenRadius.SelectedIndex switch { 0 => 1, 2 => 3, _ => 2 };
-    private readonly TextBlock _dreiStatus = Schrift.Text("", "Klein", farbe: "Pinsel.muted");
-    private readonly TextBlock _dreiGrenzText = Schrift.Text(Texte.GrenzenNochNicht, "Klein");
-    private readonly ProgressBar _dreiGrenzBalken = new() { Minimum = 0, Maximum = 100, Height = 10, MinHeight = 10 };
 
     /// <summary>Letzte Pruefung draussen (fuer Start-Test und Anzeige).</summary>
     public List<StadtbauFund> AussenFunde { get; private set; } = [];
@@ -286,46 +255,6 @@ public sealed partial class Hauptansicht : UserControl
 
     private int _aussenGeprueftAb = -1;
     private readonly List<(int Ab, TaskCompletionSource Warten)> _aussenGeprueftWarten = [];
-
-    /// <summary>3D-Ansicht mit dem aktuellen Stand gezeigt (Start-Test wartet darauf).</summary>
-    public Task DreiFertig => _dreiFertig.Task;
-
-    private TaskCompletionSource _dreiFertig = new(TaskCreationOptions.RunContinuationsAsynchronously);
-
-    /// <summary>Zeit von der Aenderung (oder dem Oeffnen) bis zum ersten Bild der neuen Szene in ms.</summary>
-    public double DreiZeitMs { get; private set; }
-
-    public bool DreiZeigt => _drei;
-
-    private ComboBox? _lichtWahl, _jahrWahl, _festWahl;
-    private bool _wahlSetzen;
-
-    /// <summary>Die drei Auswahlfelder zeigen die Einstellung (auch wenn sie nicht ueber die Felder kam, z. B. Grenzen messen).</summary>
-    private void WahlZeigen(Ansicht3D.Einstellung e)
-    {
-        _wahlSetzen = true;
-        try
-        {
-            Waehle(_lichtWahl, e.Nacht);
-            Waehle(_jahrWahl, e.Jahreszeit);
-            Waehle(_festWahl, e.Fest ?? "");
-        }
-        finally
-        {
-            _wahlSetzen = false;
-        }
-
-        static void Waehle(ComboBox? c, object wert)
-        {
-            if (c?.Items.OfType<ComboBoxItem>().FirstOrDefault(i => Equals(i.Tag, wert)) is { } item)
-            {
-                c.SelectedItem = item;
-            }
-        }
-    }
-
-    /// <summary>Was die drei Auswahlfelder der 3D-Ansicht zeigen (Start-Test: gleich der Einstellung).</summary>
-    public string DreiWahlText => string.Join(" / ", new[] { _lichtWahl, _jahrWahl, _festWahl }.Select(c => (c?.SelectedItem as ComboBoxItem)?.Content as string ?? "-"));
 
     /// <summary>Texte der Liste "Pruefungen draussen" (Start-Test: nach der Pruefung nie mehr "Pruefung laeuft").</summary>
     public string AussenPruefungText => string.Join(" | ", _aussenPruefungen.Children.Select(c => c switch
@@ -416,7 +345,6 @@ public sealed partial class Hauptansicht : UserControl
                 Melden(Texte.EisImWinter + (an ? ": an" : ": aus"));
             }
         };
-        Drei.BildGezeichnet += DreiBildGezeichnet;
         _rasterAus.Vorlese(Texte.Einrasten).Mit(Texte.EinrastenInnenTipp);
         _rasterAus.IsCheckedChanged += (_, _) => Flaeche.Raster = _rasterAus.IsChecked == true;
         _ortWahl.SelectionChanged += (_, _) =>
@@ -447,7 +375,6 @@ public sealed partial class Hauptansicht : UserControl
             // Innenraums bleibt so unter der Grenze von 400 ms (Start-Test, Messpunkt "Projekt anlegen")
             _innenAnsicht = InnenBauen();
             _kartenAnsicht = KarteBauen();
-            _dreiAnsicht = DreiBauen();
             var daten = _daten;
             await Task.Run(() => Vorwaermen(daten));
             await AnsichtVorwaermenAsync(_kartenAnsicht);
@@ -556,27 +483,13 @@ public sealed partial class Hauptansicht : UserControl
         _kopf[Texte.DateiSpeichern].IsEnabled = mit;
         _kopf[Texte.AnCcSenden].IsEnabled = mit;
         _kopf[Texte.GebaeudeEntwerfen].IsEnabled = _daten is not null;
-        if (_entwurf is { } entwurf)
-        {
-            // S 0.9.0: im Editor gelten nur Rueckgaengig/Wiederholen des Entwurfs; Projekt-Knoepfe erst nach "Zurück zur Stadt"
-            foreach (var name in new[] { Texte.Draufsicht, Texte.Innenraeume, Texte.Ansicht3D, Texte.Spielgeschichte, Texte.Quests, Texte.Questgeber, Texte.Neu, Texte.Oeffnen, Texte.Speichern, Texte.DateiSpeichern, Texte.AnCcSenden })
-            {
-                _kopf[name].IsEnabled = false;
-            }
-            if (spielMenue is not null)
-            {
-                spielMenue.IsEnabled = false;
-            }
-            _kopf[Texte.Rueckgaengig].IsEnabled = entwurf.Entwurf.KannZurueck;
-            _kopf[Texte.Wiederholen].IsEnabled = entwurf.Entwurf.KannWiederholen;
-        }
         foreach (var name in Reiter.Append(Texte.SpielMenue))
         {
             if (!_kopf.TryGetValue(name, out var k))
             {
                 continue;
             }
-            var aktiv = name == Texte.SpielMenue ? _entwurf is null && mit && _geschichteOffen : name == Texte.GebaeudeEntwerfen ? _entwurf is not null : _entwurf is null && mit && ((name == Texte.Innenraeume && _innen) || (name == Texte.Draufsicht && !_innen && !_drei && !_geschichteOffen) || (name == Texte.Ansicht3D && _drei) || (name == Texte.Spielgeschichte && _geschichteOffen && _seite is null)
+            var aktiv = name == Texte.SpielMenue ? mit && _geschichteOffen : mit && ((name == Texte.Innenraeume && _innen) || (name == Texte.Draufsicht && !_innen && !_geschichteOffen) || (name == Texte.Spielgeschichte && _geschichteOffen && _seite is null)
                 || (name == Texte.Quests && _geschichteOffen && _seite == Texte.Quests) || (name == Texte.Questgeber && _geschichteOffen && _seite == Texte.Questgeber));
             // Welle Q (Punkt 1): der gewaehlte Reiter farbig, die anderen auf dem Grund der Leiste
             if (aktiv)
@@ -701,10 +614,7 @@ public sealed partial class Hauptansicht : UserControl
         var gewaehlt = OrtLeerAltFuerTests || !string.IsNullOrEmpty(ort) ? ort : null;
         _ort = gewaehlt ?? (projekt.Ort.Length > 0 ? projekt.Ort : null);
         _aussenStand++;
-        _dreiGebaut = -1;
         GrenzenDraussen = null;
-        _dreiGrenzText.Text = Texte.GrenzenNochNicht;
-        _dreiGrenzBalken.Value = 0;
         Karte.Waehlen(null);
         // Sammelliste 281 (S 0.34.1): auch die Auswahl im Grundriss gehoert zum alten Projekt (z. B. nach „Fund antippen“ im
         // Innenraum); blieb sie stehen, suchte die naechste Aenderung im neuen Projekt dieses Stueck und warf eine Ausnahme
@@ -804,26 +714,12 @@ public sealed partial class Hauptansicht : UserControl
             KnoepfeFreigeben();
         }
         _aussenStand++;
-        Innen3DProjektGeaendert();
         Karte.LaterneVorschlag = null;
         GeschichteNeu();
-        _dreiAenderung = Stopwatch.GetTimestamp();
-        _bedienung3D?.StandGeaendert();
         Karte.InvalidateVisual();
         AussenAuswahlZeigen();
         InnenAllePruefenStarten();
-        if (_drei)
-        {
-            // Bei sichtbarer 3D-Ansicht zuerst die Szene bauen, die Pruefung draussen danach (sonst teilen sich beide den
-            // Prozessor, und das Bild kommt spaeter; CI Windows Lauf 550: 590 bis 710 ms statt rund 430)
-            _pruefungWartet = true;
-            AussenPruefungLaeuft();
-            DreiAktualisieren();
-        }
-        else
-        {
-            AussenPruefenStarten();
-        }
+        AussenPruefenStarten();
         if (ZeigtSpielRaeume)
         {
             // Welle S 0.64.0: Aenderung an einem Raum des Spiels (die Ansicht bleibt, der Ort der Stadt auch)
@@ -852,7 +748,6 @@ public sealed partial class Hauptansicht : UserControl
         }
         innen = innen && _projekt.Innenorte.Count > 0;
         _innen = innen;
-        _drei = false;
         _geschichteOffen = false;
         if (innen)
         {
@@ -864,7 +759,8 @@ public sealed partial class Hauptansicht : UserControl
         {
             _kartenAnsicht ??= KarteBauen();
             _inhalt.Content = _kartenAnsicht;
-            DreiTeileZeigen(false);
+            _aussenMitte.Content = _karteMitte;
+            KartenChipsZeigen();
             Karte.Zeigen(_projekt);
             AussenAuswahlZeigen();
             AussenPruefungZeigen();
@@ -1067,9 +963,8 @@ public sealed partial class Hauptansicht : UserControl
         // Welle Q (Weisung P12-76 Punkt 8): Kamera-Karte unten rechts in der Ansicht, mit „Einrasten“; die 3D-Ansicht
         // bringt ihre Knoepfe in dieselbe Karte (DreiBauen)
         _kamera2D = zoom;
-        _kameraAussen = Kamerakarte.Bauen(_kamera2D, _kamera3D, _aussenRasterAus);
+        _kameraAussen = Kamerakarte.Bauen(_kamera2D, _aussenRasterAus);
         _kameraAussen.MaxWidth = 640;
-        _kamera3D.IsVisible = false;
         _karteMitte = new Border { Child = Karte, CornerRadius = new CornerRadius(12), ClipToBounds = true, BorderThickness = new Thickness(1) }.Farbe(Border.BorderBrushProperty, "Pinsel.border");
         // S 0.7.0: die Mitte zeigt die Draufsicht oder die 3D-Ansicht; links und rechts bleiben dieselben
         _aussenMitte.Content = _karteMitte;
@@ -1992,9 +1887,6 @@ public sealed partial class Hauptansicht : UserControl
 
     // ---- Pruefung draussen ------------------------------------------------------------------------
 
-    /// <summary>Pruefung draussen wartet auf den Bau der 3D-Szene (nur bei sichtbarer 3D-Ansicht).</summary>
-    private bool _pruefungWartet;
-
     private void AussenPruefungLaeuft()
     {
         if (_aussenGeprueft.Task.IsCompleted)
@@ -2018,7 +1910,6 @@ public sealed partial class Hauptansicht : UserControl
             DispatcherTimer.RunOnce(AussenPruefenStarten, spaeter);
             return;
         }
-        _pruefungWartet = false;
         var stand = ++_aussenPruefStand;
         var aenderung = _aussenStand;
         var daten = _daten;
@@ -2069,8 +1960,6 @@ public sealed partial class Hauptansicht : UserControl
                 _aussenGeprueftWarten.Remove(w);
                 w.Warten.TrySetResult();
             }
-            // danach die 3D-Szene im Voraus bauen: "3D-Ansicht" zeigt sie dann ohne Wartezeit
-            DreiAktualisieren();
         }), TaskScheduler.Default);
     }
 
@@ -2101,336 +1990,6 @@ public sealed partial class Hauptansicht : UserControl
     }
 
     // ---- 3D-Ansicht -------------------------------------------------------------------------------
-
-    private Control DreiBauen()
-    {
-        ComboBox Wahl(IEnumerable<(string Name, object Wert)> werte, int start)
-        {
-            var c = new ComboBox { HorizontalAlignment = HorizontalAlignment.Stretch };
-            foreach (var (n, w) in werte)
-            {
-                c.Items.Add(new ComboBoxItem { Content = n, Tag = w });
-            }
-            c.SelectedIndex = start;
-            return c;
-        }
-        var licht = _lichtWahl = Wahl([(Texte.Tag, false), (Texte.Nacht, true)], 0);
-        var jahr = _jahrWahl = Wahl([("Frühling", Jahreszeit.Fruehling), ("Sommer", Jahreszeit.Sommer), ("Herbst", Jahreszeit.Herbst), ("Winter", Jahreszeit.Winter)], 1);
-        var fest = _festWahl = Wahl([(Texte.KeinFest, ""), ("Ostern", Festzeit.Ostern), ("Halloween", Festzeit.Halloween), ("Weihnachten", Festzeit.Weihnachten), ("Silvester", Festzeit.Silvester)], 0);
-        void Wechsel()
-        {
-            if (_wahlSetzen)
-            {
-                return;
-            }
-            if (licht.SelectedItem is ComboBoxItem { Tag: bool nacht } && jahr.SelectedItem is ComboBoxItem { Tag: Jahreszeit j } && fest.SelectedItem is ComboBoxItem { Tag: string f })
-            {
-                EinstellungSetzen(new Ansicht3D.Einstellung(nacht, j, f.Length > 0 ? f : null));
-            }
-        }
-        licht.SelectionChanged += (_, _) => Wechsel();
-        jahr.SelectionChanged += (_, _) => Wechsel();
-        fest.SelectionChanged += (_, _) => Wechsel();
-        var messen = Schrift.Knopf(Texte.GrenzenMessen);
-        messen.Click += (_, _) => _ = GrenzenMessenAsync();
-        _dreiGrenzBalken.Farbe(ProgressBar.ForegroundProperty, "Pinsel.green");
-        _figurLaufen.IsCheckedChanged += (_, _) =>
-        {
-            Bedienung3D.FigurLaufen = _figurLaufen.IsChecked == true;
-            Bedienung3D.SchattenWeg();
-        };
-        _figurLaufen.Vorlese(Texte.FigurLaufen);
-        // Welle Q (Weisung P12-76 Punkt 7): rechts unter „Ausgewähltes Stück“ die Gruppe „Vorschau“ (Tag/Nacht, Jahreszeit,
-        // Fest, Figur laufen lassen); die Grenzen stehen in „Prüfen“; die Erklaerung der 3D-Ansicht hinter „?“
-        _vorschau = new Klappgruppe("vorschau", Texte.Vorschau, null, true,
-            Zeilen((Texte.Tag + " / " + Texte.Nacht, licht), (Texte.Jahreszeit, jahr), (Texte.Fest, fest)),
-            _figurLaufen, Schrift.Text(Texte.ProbeLaufenHinweis, "Klein", farbe: "Pinsel.muted"), _dreiStatus);
-        var grenzen = new StackPanel { Spacing = 6, Margin = new Thickness(0, 6, 0, 0), Children = { Schrift.Text(Texte.GrenzenGesamt, "Klein", FontWeight.Bold), _dreiGrenzBalken, _dreiGrenzText, messen } };
-        _kartenAnsicht ??= KarteBauen();
-        _aussenRechts.Children.Insert(1, _vorschau);
-        _pruefenAussen!.Inhalt.Children.Add(grenzen);
-        _dreiKarten.Add(_vorschau);
-        _dreiKarten.Add(grenzen);
-
-        Button Klein(string text, string name, string tipp, Action a)
-        {
-            var k = Schrift.Knopf(text).Vorlese(name).Mit(tipp);
-            k.Click += (_, _) => a();
-            return k;
-        }
-        var hilfe = Klein("?", Texte.Hilfe3DKnopf, Texte.Hilfe3DTipp, () => _ = Dialog.Zeigen(Texte.Hilfe3D, Texte.Ansicht3DHinweis, Texte.Ok));
-        Hilfe3DKnopf = hilfe;
-        foreach (var k in new[]
-        {
-            Klein("+", Texte.Vergroessern, Texte.ZoomTipp, () => Bedienung3D.Zoomen(1.25f)),
-            Klein("−", Texte.Verkleinern, Texte.ZoomTipp, () => Bedienung3D.Zoomen(0.8f)),
-            Klein(Texte.GanzeStadtZeigen, Texte.GanzeStadtZeigen, Texte.GanzeStadt3DTipp, Bedienung3D.GanzeStadt),
-            Klein(Texte.Steiler, Texte.Steiler, Texte.KippenTipp, () => Bedienung3D.Kippen(8)),
-            Klein(Texte.Flacher, Texte.Flacher, Texte.KippenTipp, () => Bedienung3D.Kippen(-8)),
-            hilfe,
-        })
-        {
-            _kamera3D.Children.Add(k);
-        }
-        var ebene = new Grid();
-        ebene.Children.Add(Drei);
-        // ohne Tipp: ein Tipp ueber der ganzen Ansicht laege beim Bauen ueber der Stadt (Foto S 0.7.0)
-        ebene.Children.Add(Bedienung3D.Vorlese(Texte.Ansicht3D));
-        var flaeche = new Border { Child = ebene, CornerRadius = new CornerRadius(12), ClipToBounds = true, BorderThickness = new Thickness(1) }
-            .Farbe(Border.BorderBrushProperty, "Pinsel.border");
-        _dreiMitte = flaeche;
-        DreiTeileZeigen(_drei);
-        return flaeche;
-    }
-
-    /// <summary>S 0.7.0: Mitte (Draufsicht oder 3D) und die Karten der 3D-Ansicht rechts umschalten.</summary>
-    private void DreiTeileZeigen(bool drei)
-    {
-        _aussenMitte.Content = drei ? _dreiMitte : _karteMitte;
-        foreach (var k in _dreiKarten)
-        {
-            k.IsVisible = drei;
-        }
-        _kamera2D.IsVisible = !drei;
-        _kamera3D.IsVisible = drei;
-        if (!drei)
-        {
-            _bedienung3D?.SchattenWeg();
-        }
-        // S 0.27.0: Notizen gibt es nur in der Draufsicht
-        if (drei && Karte.SetzenArt == AussenArt.Notiz)
-        {
-            Karte.SetzenBeenden();
-        }
-        if (drei && Karte.Auswahl is { Art: AussenArt.Notiz })
-        {
-            Karte.Waehlen(null);
-        }
-        if (drei)
-        {
-            // S 0.55.0: Stadtteil-Namen nur in „Stadt von oben“
-            Karte.NamenAn = false;
-            Karte.PlaetzeAn = false;
-        }
-        ChipsZeigen();
-        if (_namenChip is not null)
-        {
-            NamenChipZeigen();
-        }
-        if (_plaetzeChip is not null)
-        {
-            PlaetzeChipZeigen();
-        }
-    }
-
-    public void DreiZeigen()
-    {
-        if (_projekt is null)
-        {
-            return;
-        }
-        _drei = true;
-        _innen = false;
-        _geschichteOffen = false;
-        _kartenAnsicht ??= KarteBauen();
-        _dreiAnsicht ??= DreiBauen();
-        _inhalt.Content = _kartenAnsicht;
-        DreiTeileZeigen(true);
-        Karte.Zeigen(_projekt);
-        AussenAuswahlZeigen();
-        AussenPruefungZeigen();
-        KnoepfeFreigeben();
-        _dreiAenderung = Stopwatch.GetTimestamp();
-        if (DreiAktuell && Drei.Spiel is not null && !_dreiBaut)
-        {
-            // im Voraus gebaut: nur noch zeigen
-            if (_dreiFertig.Task.IsCompleted)
-            {
-                _dreiFertig = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
-            }
-            Tageslicht.FesteUhr = _einstellung.Uhr;
-            _dreiWartetAufBild = true;
-            DispatcherTimer.RunOnce(DreiOhneGrafikPruefen, TimeSpan.FromSeconds(1));
-            Drei.AnfordernBild();
-        }
-        else
-        {
-            DreiAktualisieren();
-        }
-        Bedienung3D.Focus();
-    }
-
-    public void EinstellungSetzen(Ansicht3D.Einstellung einstellung)
-    {
-        _einstellung = einstellung;
-        WahlZeigen(einstellung);
-        _dreiAenderung = Stopwatch.GetTimestamp();
-        if (_drei)
-        {
-            DreiAktualisieren();
-        }
-    }
-
-    /// <summary>
-    /// Die Szene neu bauen, wenn sich Stadt oder Einstellung seit dem letzten Bau geaendert haben (nur, solange die 3D-Ansicht
-    /// zu sehen ist; im Hintergrund, ein Bau zur Zeit, danach der neueste Stand).
-    /// </summary>
-    private bool DreiAktuell => _dreiGebaut == _aussenStand && _dreiEinstellung == _einstellung;
-
-    /// <summary>Kommt eine Sekunde nach dem Zeigen kein Bild und gibt es kein OpenGL: Hinweis zeigen und nicht weiter warten.</summary>
-    private void DreiOhneGrafikPruefen()
-    {
-        if (_drei && _dreiWartetAufBild && !Drei.GlBereit)
-        {
-            _dreiWartetAufBild = false;
-            _dreiStatus.Text = Texte.Ansicht3DOhneGrafik;
-            _dreiFertig.TrySetResult();
-        }
-    }
-
-    private void DreiAktualisieren()
-    {
-        if (_projekt is null || _daten is null || _dreiBaut)
-        {
-            return;
-        }
-        if (DreiAktuell)
-        {
-            Tageslicht.FesteUhr = _einstellung.Uhr;
-            if (_drei)
-            {
-                Drei.AnfordernBild();
-            }
-            else if (_pruefungWartet)
-            {
-                AussenPruefenStarten();
-            }
-            return;
-        }
-        if (_dreiFertig.Task.IsCompleted)
-        {
-            _dreiFertig = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
-        }
-        var stand = _aussenStand;
-        var einstellung = _einstellung;
-        var fassung = Aussen.Fassung((PyObjekt)Py.Kopie(_projekt.AussenStand)!, _projekt.Basis, _projekt.Innenraeume(), 1, 0, Werkzeug.Kennzeile, "", "");
-        var daten = _daten;
-        _dreiBaut = true;
-        _dreiStatus.Text = Texte.Ansicht3DBaut;
-        var uhr = Stopwatch.StartNew();
-        _ = Hintergrund(Task.Run(() => Ansicht3D.Bauen(fassung, daten, einstellung, _vorrat3D))).ContinueWith(t => Dispatcher.UIThread.Post(() =>
-        {
-            _dreiBaut = false;
-            Messwerte.Reihe("3D bauen im Hintergrund (Angabe)", uhr.Elapsed.TotalMilliseconds);
-            if (t.IsFaulted)
-            {
-                _ordner.FehlerEinmal("3D-Ansicht", t.Exception);
-                _dreiStatus.Text = Texte.Ansicht3DFehler;
-                _dreiGebaut = stand;
-                _dreiEinstellung = einstellung;
-                _dreiFertig.TrySetResult();
-                if (_pruefungWartet)
-                {
-                    AussenPruefenStarten();
-                }
-                return;
-            }
-            var alt = Drei.AktuelleKamera;
-            var (ax, az, ab, ad, an) = alt is null ? (float.NaN, 0f, 0f, 0f, 0f) : (alt.ZielX, alt.ZielZ, alt.Abstand, alt.Drehung, alt.Neigung);
-            Tageslicht.FesteUhr = einstellung.Uhr;
-            Drei.Spiel = t.Result;
-            if (!float.IsNaN(ax) && Drei.AktuelleKamera is { } neu)
-            {
-                // die Kamera bleibt, wo sie war (sonst springt sie nach jeder Aenderung auf die Figur)
-                neu.Setzen(ax, az);
-                neu.Zoomen(neu.Abstand / ab);
-                neu.Drehung = ad;
-                neu.Neigung = an;
-            }
-            _dreiGebaut = stand;
-            _dreiEinstellung = einstellung;
-            _dreiStatus.Text = "";
-            if (_drei)
-            {
-                _dreiWartetAufBild = true;
-                DispatcherTimer.RunOnce(DreiOhneGrafikPruefen, TimeSpan.FromSeconds(1));
-            }
-            if (!DreiAktuell)
-            {
-                // inzwischen geaendert: den neuesten Stand bauen (die Pruefung wartet weiter)
-                DreiAktualisieren();
-            }
-            else if (_pruefungWartet)
-            {
-                AussenPruefenStarten();
-            }
-        }), TaskScheduler.Default);
-    }
-
-    private bool _dreiWartetAufBild;
-
-    private void DreiBildGezeichnet()
-    {
-        if (!_dreiWartetAufBild)
-        {
-            return;
-        }
-        Dispatcher.UIThread.Post(() =>
-        {
-            if (!_dreiWartetAufBild)
-            {
-                return;
-            }
-            _dreiWartetAufBild = false;
-            DreiZeitMs = Stopwatch.GetElapsedTime(_dreiAenderung).TotalMilliseconds;
-            Messwerte.Reihe("3D bis zum Bild (Angabe)", DreiZeitMs);
-            if (_dreiGebaut == _aussenStand && _dreiEinstellung == _einstellung)
-            {
-                _dreiFertig.TrySetResult();
-            }
-        });
-    }
-
-    /// <summary>
-    /// Grenzen wie die Gesamtansicht des Spiels (Start-Test GesamtansichtAsync): Nacht, Winter, Weihnachten, Kamera ganz
-    /// weit weg ueber der Mitte, zwei Bilder, dann Dreiecke und Zeichenaufrufe des letzten Bilds. Danach wie vorher.
-    /// </summary>
-    public async Task GrenzenMessenAsync()
-    {
-        if (_projekt is null || !_drei)
-        {
-            return;
-        }
-        var vorher = _einstellung;
-        EinstellungSetzen(Ansicht3D.Einstellung.Grenzen);
-        await DreiFertig;
-        if (!Drei.GlBereit || Drei.AktuelleKamera is not { } kamera || Drei.Spiel is not { } spiel)
-        {
-            _dreiGrenzText.Text = Texte.Ansicht3DOhneGrafik;
-            EinstellungSetzen(vorher);
-            return;
-        }
-        var (ax, az, ab, an) = (kamera.ZielX, kamera.ZielZ, kamera.Abstand, kamera.Neigung);
-        // gemessen wird wie im Spiel (Neigung der Stadt), auch wenn die Kamera gekippt ist
-        kamera.Neigung = Bauen3D.NeigungSpiel;
-        kamera.Zoomen(kamera.Abstand / Kamera.AbstandMax);
-        kamera.Setzen(spiel.Szene.Breite / 2, spiel.Szene.Tiefe / 2);
-        await Drei.NaechstesBildAsync();
-        await Drei.NaechstesBildAsync();
-        // Phase 13 Welle 4a: die 3D-Ansicht zeichnet die Stuecke aus dem Katalog selbst (wie das Spiel); gezaehlt wird das Bild
-        GrenzenDraussen = (Drei.LetzteDreiecke, Drei.LetzteZeichenaufrufe);
-        kamera.Setzen(ax, az);
-        kamera.Zoomen(kamera.Abstand / ab);
-        kamera.Neigung = an;
-        var (dreiecke, aufrufe) = GrenzenDraussen.Value;
-        var anteil = StadtbauGrenzen.Anteil(dreiecke, aufrufe);
-        _dreiGrenzBalken.Value = Math.Min(100, anteil * 100);
-        _dreiGrenzBalken.Farbe(ProgressBar.ForegroundProperty, anteil > 1 ? "Pinsel.red" : anteil >= StadtbauPruefung.GelbAb ? "Pinsel.yellow" : "Pinsel.green");
-        _dreiGrenzText.Text = Texte.Grenzzeile(dreiecke, aufrufe, StadtbauGrenzen.Dreiecke, StadtbauGrenzen.Aufrufe);
-        AutomationProperties.SetName(_dreiGrenzBalken, Texte.GrenzenGesamt + ": " + _dreiGrenzText.Text);
-        Melden(Texte.GrenzenGesamt + ": " + _dreiGrenzText.Text);
-        EinstellungSetzen(vorher);
-    }
 
     // ---- Innenraeume ------------------------------------------------------------------------------
 
@@ -2533,7 +2092,7 @@ public sealed partial class Hauptansicht : UserControl
             .Farbe(Border.BorderBrushProperty, "Pinsel.border");
         var grundrissMitte = Kamerakarte.Ueber(flaechenRahmen, _kameraInnen, h => Flaeche.UntenFrei = h);
         // S 0.49.0 (Weisung P12-231 Antwort 1a): die Mitte zeigt den Grundriss oder den Innenraum in 3D
-        var mitte = Innen3DMitteBauen(grundrissMitte, zoom);
+        var mitte = InnenMitteBauen(grundrissMitte, zoom);
 
         _grenzBalken.Farbe(ProgressBar.ForegroundProperty, "Pinsel.green");
         // Welle Q (Punkt 7): „Ausgewähltes Stück“ oben, dann Etagen, „Prüfen – n rot“ mit Grenzen und Funden, Raum
@@ -2579,7 +2138,6 @@ public sealed partial class Hauptansicht : UserControl
         if (!_innen)
         {
             _innen = true;
-            _drei = false;
             _geschichteOffen = false;
             _innenAnsicht ??= InnenBauen();
             _inhalt.Content = _innenAnsicht;
@@ -2605,7 +2163,6 @@ public sealed partial class Hauptansicht : UserControl
         RaumZeigen();
         KnoepfeFreigeben();
         PruefenStarten();
-        Innen3DOrtGeaendert();
         Melden(_projekt.OrtName(ort) + " geöffnet");
     }
 
@@ -2615,7 +2172,6 @@ public sealed partial class Hauptansicht : UserControl
         {
             return;
         }
-        // S 0.50.0 (Weisung P12-234): in 3D wird auch gesetzt (InnenDreiBedienung), die Mitte bleibt in 3D
         Flaeche.SetzenTyp = typ;
         _katalogHinweis.Text = Bearbeitung.TeilName(typ) + ": " + Texte.SetzenAktiv;
         Melden(_katalogHinweis.Text);
@@ -2910,8 +2466,7 @@ public sealed partial class Hauptansicht : UserControl
     }
 
     /// <summary>
-    /// S 0.33.0 (Sammelliste 273): Fund draussen antippen. Draufsicht: Ansicht mittig auf die Stelle, Stueck dort waehlen; 3D:
-    /// die Kamera faehrt hin (Neigung bleibt), Stueck waehlen.
+    /// S 0.33.0 (Sammelliste 273): Fund draussen antippen: Ansicht mittig auf die Stelle, Stueck dort waehlen.
     /// </summary>
     internal void ZuAussenFund(StadtbauFund f)
     {
@@ -2920,15 +2475,8 @@ public sealed partial class Hauptansicht : UserControl
             return;
         }
         Karte.Waehlen(AussenBearbeitung.StueckBei(_projekt.AussenStand, fx, fy, 0.6));
-        if (_drei)
-        {
-            Bedienung3D.Hinfahren(fx, fy);
-        }
-        else
-        {
-            Karte.Hinfahren(fx, fy);
-            Karte.Focus();
-        }
+        Karte.Hinfahren(fx, fy);
+        Karte.Focus();
     }
 
     /// <summary>Antippen eines Funds springt an seine Stelle (Ansicht mittig darauf, Stueck dort waehlen).</summary>
@@ -2960,16 +2508,6 @@ public sealed partial class Hauptansicht : UserControl
 
     public void Rueckgaengig()
     {
-        if (_entwurf is { } e)
-        {
-            if (e.Entwurf.KannZurueck)
-            {
-                e.Entwurf.Zurueck();
-                e.Waehlen(-1);
-                Melden("Rückgängig gemacht");
-            }
-            return;
-        }
         if (_projekt?.Rueckgaengig() == true)
         {
             NachVerlauf();
@@ -2979,16 +2517,6 @@ public sealed partial class Hauptansicht : UserControl
 
     public void Wiederholen()
     {
-        if (_entwurf is { } e)
-        {
-            if (e.Entwurf.KannWiederholen)
-            {
-                e.Entwurf.Wiederholen();
-                e.Waehlen(-1);
-                Melden("Wiederholt");
-            }
-            return;
-        }
         if (_projekt?.Wiederholen() == true)
         {
             NachVerlauf();
@@ -3413,21 +2941,6 @@ public sealed partial class Hauptansicht : UserControl
         }
     }
 
-    private bool Drei3DTaste(Key taste)
-    {
-        switch (taste)
-        {
-            case Key.PageUp:
-                Bedienung3D.Kippen(8);
-                return true;
-            case Key.PageDown:
-                Bedienung3D.Kippen(-8);
-                return true;
-            default:
-                return Drei.Taste(taste);
-        }
-    }
-
     /// <summary>Welle Q (Punkt 9): „?“ zeigt die Tastenkuerzel (nicht in einem Textfeld, nicht ueber einem Fenster).</summary>
     private void ZeichenEingabe(object? sender, TextInputEventArgs e)
     {
@@ -3467,11 +2980,6 @@ public sealed partial class Hauptansicht : UserControl
             MenueZu();
             _ = TastenZeigenAsync();
             e.Handled = true;
-            return;
-        }
-        if (Dialog.Offen is null && _entwurf is not null)
-        {
-            e.Handled = EntwurfTaste(e);
             return;
         }
         if (Dialog.Offen is not null || _projekt is null)
@@ -3577,12 +3085,12 @@ public sealed partial class Hauptansicht : UserControl
                 e.Handled = true;
                 return;
             }
-            if (!_innen && !_drei && e.KeyModifiers == KeyModifiers.None && PlaetzeTaste(e.Key))
+            if (!_innen && e.KeyModifiers == KeyModifiers.None && PlaetzeTaste(e.Key))
             {
                 e.Handled = true;
                 return;
             }
-            if (!_innen && !_drei && e.KeyModifiers == KeyModifiers.None && NamenTaste(e.Key))
+            if (!_innen && e.KeyModifiers == KeyModifiers.None && NamenTaste(e.Key))
             {
                 e.Handled = true;
                 return;
@@ -3614,15 +3122,9 @@ public sealed partial class Hauptansicht : UserControl
             {
                 e.Handled = Flaeche.Taste(e.Key, e.KeyModifiers);
             }
-            else if (!_drei)
-            {
-                e.Handled = Karte.Taste(e.Key, e.KeyModifiers);
-            }
             else
             {
-                // S 0.7.0: in 3D zuerst die Tasten der Draufsicht (Auswahl schieben, drehen, loeschen, kopieren), dann
-                // Bild hoch/runter kippt, sonst die Kamera-Tasten des Spiels
-                e.Handled = Karte.Taste(e.Key, e.KeyModifiers) || Drei3DTaste(e.Key);
+                e.Handled = Karte.Taste(e.Key, e.KeyModifiers);
             }
         }
     }

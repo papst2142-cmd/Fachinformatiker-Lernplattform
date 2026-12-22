@@ -113,33 +113,6 @@ public static partial class StadtbauMessung
             Fund("Massband: Esc beendet es nicht");
         }
 
-        // ---- Massband in 3D am Boden ----
-        a.DreiZeigen();
-        await a.DreiFertig;
-        var b3 = a.Bedienung3D;
-        if (a.Drei.GlBereit && a.Drei.AktuelleKamera is not null)
-        {
-            b3.GanzeStadt();
-            await BildAsync(b3);
-            a.MassbandKnopf.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
-            Tipp(b3, Bild(a, 4, 16));
-            Tipp(b3, Bild(a, 9, 16));
-            await BildAsync(b3);
-            if (k.MassbandText != Massband.Text(5) || b3.MassbandSchild.Width < 1 || p.SchritteZurueck != schritte)
-            {
-                Fund("Massband 3D: \"" + k.MassbandText + "\" statt \"" + Massband.Text(5) + "\" oder ohne Schild am Boden");
-            }
-            await AlleGroessenAsync(a, f, "Massband 3D");
-            if (a.NotizKnopf.IsEffectivelyVisible || a.EbenenKnopf.IsEffectivelyVisible)
-            {
-                Fund("3D-Ansicht: Notiz und Ebenen gehoeren nur zur Draufsicht");
-            }
-            k.MassbandAn = false;
-        }
-        else
-        {
-            Messwerte.Notiere("Massband 3D: kein OpenGL auf diesem Rechner, nicht geprueft");
-        }
         a.ReiterZeigen(innen: false);
         await BildAsync(a);
 

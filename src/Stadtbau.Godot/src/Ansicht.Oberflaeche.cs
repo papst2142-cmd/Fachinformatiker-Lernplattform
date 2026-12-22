@@ -54,7 +54,7 @@ public partial class Ansicht
         reihe.AddThemeConstantOverride("v_separation", (int)Math.Round(4 * sk));
         leiste.AddChild(reihe);
         _kopfReihe = reihe;
-        reihe.AddChild(new Label { Text = Werkzeug.Name + " " + Werkzeug.Anzeige + " · Godot (Test)" });
+        reihe.AddChild(new Label { Text = Werkzeug.Name + " " + Werkzeug.Anzeige });
         _liste = new OptionButton { CustomMinimumSize = new Vector2(320, 40) * sk, FocusMode = Control.FocusModeEnum.None };
         reihe.AddChild(_liste);
         _oeffnen = new Button { Text = Texte.Oeffnen, FocusMode = Control.FocusModeEnum.None };

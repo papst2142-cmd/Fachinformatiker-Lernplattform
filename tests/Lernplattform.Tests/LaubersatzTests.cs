@@ -204,8 +204,8 @@ public sealed class LaubersatzTests
     [Fact]
     public void Satz_WaehltFormJeBaumWieDasProgramm()
     {
-        // Umstieg Godot (GU-02): der Ecken-Shader der Saetze liegt in der Engine (StadtShaderQuellen.cs), das Binden in der Zeichenflaeche
-        var quelle = File.ReadAllText(Path.Combine(Pfade.Wurzel, "src", "Lernplattform.App", "Spiel", "StadtFlaeche.Instanzen.cs"))
+        // Umstieg Godot (GU-02): der Ecken-Shader der Saetze liegt in der Engine (StadtShaderQuellen.cs), das Binden in der alten Zeichenflaeche (Kopie) bzw. in StadtRechnen (Godot)
+        var quelle = AltesSpiel.FlaecheLesen("StadtFlaeche.Instanzen.cs")
             + File.ReadAllText(Path.Combine(Pfade.Wurzel, "src", "Lernplattform.Engine", "Spiel", "Probe", "StadtShaderQuellen.cs"));
         foreach (var teil in new[]
         {
@@ -217,6 +217,9 @@ public sealed class LaubersatzTests
         {
             Assert.Contains(teil, quelle, StringComparison.Ordinal);
         }
+        // das Godot-Spiel gibt dieselbe Hoehe je Satz weiter
+        Assert.Contains("Laubersatz.SatzHoehe(s.Modell) ?? 0f",
+            File.ReadAllText(Path.Combine(Pfade.Wurzel, "src", "Lernplattform.Godot", "src", "StadtRechnen.cs")), StringComparison.Ordinal);
         var g = SpielGrafikTests.Bibliothek.Value;
         foreach (var o in Modelle)
         {
@@ -237,9 +240,8 @@ public sealed class LaubersatzTests
     [Fact]
     public void Shader_RechnetTonUndBlueteWieDasProgramm()
     {
-        // Umstieg Godot (GU-02): der Ecken-Shader der Saetze liegt in der Engine (StadtShaderQuellen.cs), das Binden in der Zeichenflaeche
-        var quelle = File.ReadAllText(Path.Combine(Pfade.Wurzel, "src", "Lernplattform.App", "Spiel", "StadtFlaeche.Instanzen.cs"))
-            + File.ReadAllText(Path.Combine(Pfade.Wurzel, "src", "Lernplattform.Engine", "Spiel", "Probe", "StadtShaderQuellen.cs"));
+        // Umstieg Godot (GU-02): der Ecken-Shader der Saetze liegt in der Engine (StadtShaderQuellen.cs), das Binden in der alten Zeichenflaeche (Kopie) bzw. in StadtRechnen (Godot)
+        var quelle = File.ReadAllText(Path.Combine(Pfade.Wurzel, "src", "Lernplattform.Engine", "Spiel", "Probe", "StadtShaderQuellen.cs"));
         foreach (var teil in new[]
         {
             "if (lm >= 47.5 && lm <= 71.5 && mod(lm - 48.0, 8.0) < 0.5) {",

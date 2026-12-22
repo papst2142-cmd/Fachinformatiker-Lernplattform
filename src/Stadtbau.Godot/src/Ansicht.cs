@@ -42,6 +42,8 @@ public partial class Ansicht : StadtBild
         // Weisung P12-978 (Nico): das Werkzeug zeichnet ohne Dunst
         _ohneDunst = true;
         _ordner = Wert("--daten") is { } w ? new Werkzeugordner(w) : Werkzeugordner.Standard();
+        GodotAnsicht.GrafikMerken(_ordner, RenderingServer.GetCurrentRenderingDriverName() + " " + RenderingServer.GetVideoAdapterApiVersion()
+            + " · " + RenderingServer.GetVideoAdapterVendor() + " " + RenderingServer.GetVideoAdapterName());
         _vorrat = new Spieldatenvorrat(Quelle.Lesen);
         (_fest, _jahreszeit) = (GodotAnsicht.FestAus(Wert("--fest")), GodotAnsicht.JahreszeitAus(Wert("--jahreszeit")));
         UmgebungUndKameraBauen();

@@ -194,50 +194,6 @@ public static partial class StadtbauMessung
         await BildAsync(a);
         await AlleGroessenAsync(a, f, "Drehen (Winkel)");
 
-        // 4: 3D-Ansicht: derselbe Griff ueber der Strasse
-        a.DreiZeigen();
-        await a.DreiFertig;
-        var b3 = a.Bedienung3D;
-        if (!a.Drei.GlBereit || a.Drei.AktuelleKamera is null)
-        {
-            Messwerte.Notiere("Drehgriff 3D: kein OpenGL auf diesem Rechner, nicht geprueft");
-            a.ReiterZeigen(innen: false);
-            return;
-        }
-        b3.GanzeStadt();
-        await BildAsync(b3);
-        a.Karte.Waehlen(st);
-        await BildAsync(b3);
-        if (b3.GriffMitte is not { } m3 || b3.Griff3D is not { } g3)
-        {
-            Fund("Drehgriff 3D: kein Griff an der gewaehlten Strasse");
-        }
-        else
-        {
-            var w0 = Winkel();
-            var v3 = p.SchritteZurueck;
-            GriffZug(b3, m3, g3, -46);
-            await a.DreiFertig;
-            await a.AussenGeprueft;
-            var soll = ((w0 ?? 0) + 360 - 45) % 360;
-            Messwerte.Notiere(string.Create(CultureInfo.InvariantCulture, $"Drehgriff 3D: Winkel {Winkel()}, Schritte +{p.SchritteZurueck - v3}"));
-            if (Winkel() != soll || p.SchritteZurueck != v3 + 1)
-            {
-                Fund($"Drehgriff 3D: Strasse dreht nicht in 15-Grad-Rasten (Winkel {Winkel()}, soll {soll})");
-            }
-            a.Rueckgaengig();
-            await a.DreiFertig;
-            a.Karte.Waehlen(st);
-            await BildAsync(b3);
-            // Gegenprobe: neben dem Griff dreht derselbe Finger die Strasse nicht
-            GriffZug(b3, m3, new Point(g3.X + 60, g3.Y), -46);
-            await a.DreiFertig;
-            if (Winkel() != w0)
-            {
-                Fund($"Drehgriff 3D Gegenprobe: Zug neben dem Griff dreht auch (Winkel {Winkel()})");
-            }
-        }
-        await AlleGroessenAsync(a, f, "Drehen 3D");
         a.ReiterZeigen(innen: false);
         await BildAsync(a);
     }

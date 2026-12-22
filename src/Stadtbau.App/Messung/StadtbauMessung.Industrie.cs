@@ -79,81 +79,39 @@ public static partial class StadtbauMessung
         await BildAsync(a);
     }
 
-    /// <summary>Bildpunkt der Mitte eines Felds der Halle (1/3 Feld) im Editor.</summary>
-    private static Point? HallenpunktVon(EntwurfAnsicht e, int x, int y, int ebene)
-    {
-        if (e.Drei.AktuelleKamera is not { } k)
-        {
-            return null;
-        }
-        var fe = Bauteile.HalleMassstab;
-        var mitte = new Vector3(((x + 0.5f) * fe) + EntwurfAnsicht3D.Rand, ebene * Bauteile.HalleEbene, ((y + 0.5f) * fe) + EntwurfAnsicht3D.Rand);
-        return k.Bildpunkt(mitte, (float)e.Bedienung.Bounds.Width, (float)e.Bedienung.Bounds.Height) is { } b ? new Point(b.X, b.Y) : null;
-    }
-
     private static async Task IndustrieAsync(Hauptansicht a, Window? f)
     {
         a.NeuAnlegen("Starttest Halle", null);
         await a.AussenGeprueft;
         a.ReiterZeigen(innen: false);
         await GroesseAsync(a, f, Groessen[0].B, Groessen[0].H);
-        if (a.EntwurfOeffnen(null) is not { } e)
-        {
-            Fund("Industrie: Editor oeffnet nicht");
-            return;
-        }
-        await e.Fertig;
-        await BildAsync(a);
-        if (e.Drei.GlBereit && e.Drei.AktuelleKamera is not null)
-        {
-            // Hallenwand ueber den Strahl auf Feld 10,10 des Drittel-Rasters
-            e.TeilWaehlen(Bauteile.PraefixHalle + "structure-wall");
-            await BildAsync(a);
-            if (HallenpunktVon(e, 10, 10, 0) is not { } q || e.Bedienung.SetzenAn(q) < 0)
-            {
-                Fund("Industrie: Hallenwand laesst sich nicht setzen");
-            }
-            await e.Fertig;
-            var t = e.Entwurf.Teile.LastOrDefault();
-            if (!e.Entwurf.Halle || t is null || (t.X, t.Y) != (10, 10))
-            {
-                Fund("Industrie: Hallenwand nicht auf Feld 10,10 des Drittel-Rasters (" + (t is null ? "keins" : t.X + "," + t.Y) + ")");
-            }
-            await AlleGroessenAsync(a, f, "Gebaeude entwerfen Halle Wand");
-            a.Rueckgaengig();
-            await e.Fertig;
-            e.TeilWaehlen(null);
-        }
-        else
-        {
-            Messwerte.Notiere("Industrie: kein OpenGL auf diesem Rechner, Setzen ueber den Strahl nicht geprueft");
-        }
+        // Entwurf ohne Oberflaeche (der Editor steht seit S 0.84.0 nur im 3D-Fenster; dort die Probe --entwurfprobe)
+        var e = new Entwurf();
         var halle = Entwurf.Probehalle();
-        e.Entwurf.HalleWunsch = true;
+        e.HalleWunsch = true;
         foreach (var t in halle.Teile)
         {
-            e.Entwurf.Setzen(t.Id, t.X, t.Y, t.Stockwerk, t.Dreh);
+            e.Setzen(t.Id, t.X, t.Y, t.Stockwerk, t.Dreh);
         }
-        e.Entwurf.EingangFestlegen(e.Entwurf.Teile.FindIndex(t => t.Name == Bauteile.PraefixHalle + "structure-doorway"));
-        await e.Fertig;
-        if (e.Funde.Any(x => x.Rot))
+        e.EingangFestlegen(e.Teile.FindIndex(t => t.Name == Bauteile.PraefixHalle + "structure-doorway"));
+        var funde = e.Pruefen(Katalog.Bauteil);
+        var dreiecke = Bauteile.Dreiecke(e.Teile, Katalog.Bauteil);
+        if (funde.Any(x => x.Rot))
         {
-            Fund("Probehalle: rote Funde " + string.Join(" | ", e.Funde.Where(x => x.Rot).Select(x => x.Text)));
+            Fund("Probehalle: rote Funde " + string.Join(" | ", funde.Where(x => x.Rot).Select(x => x.Text)));
         }
-        Messwerte.Notiere(string.Create(Inv, $"Probehalle: {e.Entwurf.Teile.Count} Teile, {e.Dreiecke} Dreiecke (Grenze {Bauteile.GrenzeDreiecke})"));
-        if (e.Dreiecke > Bauteile.GrenzeDreiecke)
+        Messwerte.Notiere(string.Create(Inv, $"Probehalle: {e.Teile.Count} Teile, {dreiecke} Dreiecke (Grenze {Bauteile.GrenzeDreiecke})"));
+        if (dreiecke > Bauteile.GrenzeDreiecke)
         {
-            Fund(string.Create(Inv, $"Probehalle: {e.Dreiecke} Dreiecke ueber der Grenze"));
+            Fund(string.Create(Inv, $"Probehalle: {dreiecke} Dreiecke ueber der Grenze"));
         }
-        await AlleGroessenAsync(a, f, "Gebaeude entwerfen Probehalle");
         // Gegenprobe: ein Teil des Wohnbaus in der Halle ist rot
-        e.Entwurf.Setzen(Bauteile.Praefix + "building-block", 12, 12, 0, 0);
-        await e.Fertig;
-        if (!e.Funde.Any(x => x.Rot && x.Text.EndsWith(Texte.EntwurfGemischt, StringComparison.Ordinal)))
+        e.Setzen(Bauteile.Praefix + "building-block", 12, 12, 0, 0);
+        funde = e.Pruefen(Katalog.Bauteil);
+        if (!funde.Any(x => x.Rot && x.Text.EndsWith(Texte.EntwurfGemischt, StringComparison.Ordinal)))
         {
             Fund("Industrie: Wohnbau-Teil in der Halle ist nicht rot (Gegenprobe)");
         }
-        a.EntwurfSchliessen();
         await BildAsync(a);
     }
 

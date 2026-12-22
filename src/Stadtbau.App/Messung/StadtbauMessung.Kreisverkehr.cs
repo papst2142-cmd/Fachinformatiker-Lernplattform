@@ -108,37 +108,6 @@ public static partial class StadtbauMessung
         a.Rueckgaengig();
         await a.AussenGeprueft;
 
-        // 3D: Kreisverkehr gross mit einem Tipp des Fingers setzen bis zum Bild
-        a.DreiZeigen();
-        await a.DreiFertig;
-        var b3 = a.Bedienung3D;
-        if (!a.Drei.GlBereit || a.Drei.AktuelleKamera is null)
-        {
-            Messwerte.Notiere("Kreisverkehr 3D: kein OpenGL auf diesem Rechner, nicht geprueft");
-            a.ReiterZeigen(innen: false);
-            return;
-        }
-        b3.GanzeStadt();
-        await BildAsync(b3);
-        var finger = new Pointer(Pointer.GetNextFreeId(), PointerType.Touch, true);
-        var vorher = Aussen.Landschaft(p.AussenStand).Count;
-        await MessenAsync("3D Kreisverkehr setzen (bis zum Bild)", b3, async () =>
-        {
-            KreisWaehlen(a, 1);
-            var bild = Bild(a, 22, 10);
-            Druck(b3, finger, bild);
-            Los(b3, finger, bild);
-            await a.DreiFertig;
-            if (Aussen.Landschaft(p.AussenStand).Count != vorher + 5)
-            {
-                Fund("Kreisverkehr 3D: ein Tipp hat keinen Kreisverkehr gesetzt");
-            }
-        }, async () =>
-        {
-            a.Rueckgaengig();
-            await a.DreiFertig;
-        });
-        await AlleGroessenAsync(a, f, "Kreisverkehr 3D");
         a.ReiterZeigen(innen: false);
         await BildAsync(a);
     }

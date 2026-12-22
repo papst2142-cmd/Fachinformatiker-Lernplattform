@@ -50,7 +50,7 @@ public sealed class GodotJahreszeitTests
         Assert.Equal([0, 1, 2, 3], new[] { Jahreszeit.Fruehling, Jahreszeit.Sommer, Jahreszeit.Herbst, Jahreszeit.Winter }
             .Select(j => StadtJahreszeit.ShaderNummer(j, innen: false)));
         Assert.All(Enum.GetValues<Jahreszeit>(), j => Assert.Equal(1, StadtJahreszeit.ShaderNummer(j, innen: true)));
-        var alt = File.ReadAllText(Path.Combine(Pfade.Wurzel, "src", "Lernplattform.App", "Spiel", "StadtFlaeche.Programme.cs"));
+        var alt = AltesSpiel.FlaecheLesen("StadtFlaeche.Programme.cs");
         Assert.Contains("!draussen || szene is null || JahreszeitenAusFuerFotos ? 1 : szene.Jahreszeit switch", alt, StringComparison.Ordinal);
     }
 

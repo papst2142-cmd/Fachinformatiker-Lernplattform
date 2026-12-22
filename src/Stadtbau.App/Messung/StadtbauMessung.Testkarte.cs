@@ -125,43 +125,6 @@ public static partial class StadtbauMessung
             Fund(string.Create(Inv, $"Werkzeug: Stadt bauen Testkarte (geladen, einmalig): {gesamt:F0} ms ueber Grenze {StadtLast.BauenGrenzeMs:F0} ms; Einzelmessungen {gesamt:F0} ms (einmaliger Messpunkt, nicht wiederholt)"));
         }
 
-        // 3D-Ansicht: laedt nach, nie ein Loch, Zaehlung = gezeichnetes Bild
-        a.DreiZeigen();
-        await a.DreiFertig;
-        await GroesseAsync(a, f, Groessen[0].B, Groessen[0].H);
-        for (var i = 0; i < 600 && a.Drei.GlBereit && !a.Drei.NachladenAktiv; i++)
-        {
-            await a.Drei.NaechstesBildAsync();
-        }
-        if (a.Drei.GlBereit)
-        {
-            if (!a.Drei.NachladenAktiv)
-            {
-                Fund("Testkarte: die 3D-Ansicht laedt nicht nach (ganze Karte geladen)");
-            }
-            if (await a.ZaehlungVergleichenAsync() is { } v)
-            {
-                Messwerte.Notiere(string.Create(Inv, $"Werkzeug: Testkarte Zaehlung mit Nachladen gegen das Bild der 3D-Ansicht: {v.Bilder} Bilder, {v.Abweichungen.Count} Abweichungen, Loecher {a.Drei.KachelnLoch}, geladen {a.Drei.Lader?.Geladen.Count} Stadtteile"));
-                foreach (var z in v.Abweichungen.Take(10))
-                {
-                    Fund("Testkarte: Zaehlung weicht vom gezeichneten Bild ab: " + z);
-                }
-                if (v.Bilder == 0)
-                {
-                    Fund("Testkarte: kein Bild verglichen");
-                }
-            }
-            if (a.Drei.KachelnLoch != 0)
-            {
-                Fund(string.Create(Inv, $"Testkarte: {a.Drei.KachelnLoch} Stadtteile im Bild weder nah noch fern gezeichnet (Loch)"));
-            }
-        }
-        else
-        {
-            Messwerte.Notiere("Werkzeug: Testkarte 3D nicht geprueft (kein OpenGL auf diesem Rechner)");
-        }
-        await AlleGroessenAsync(a, f, "Testkarte 3D");
-
         // Gegenprobe: viele Stuecke dicht in einem Stadtteil = roter Fund mit seinem Namen, Export gesperrt
         a.ReiterZeigen(innen: false);
         var gross = Katalog.Aktiv!.Eintraege.Where(e => e.Art == KatalogArt.Modell).MaxBy(e => e.Dreiecke)!;

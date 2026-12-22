@@ -3,12 +3,10 @@ using Lernplattform.Core.Stadtbau;
 namespace Stadtbau.Core;
 
 /// <summary>
-/// S 0.82.0 (Weisung P12-959, Plan P456-03 Stufe W1 "Ansicht + Speichern", WG-01 Fragen 1a-5a): das Werkzeug in Godot (Test).
-/// Wahl "Ansicht: bisher / Godot (Test)" in den Werkzeug-Einstellungen (<see cref="WerkzeugEinstellungen.AnsichtGodot"/>);
-/// mit "Godot (Test)" oeffnet der Knopf "3D-Ansicht" das Godot-Werkzeug (Programm <c>ansicht/Ansicht.exe</c> im Paket) mit dem
-/// offenen Projekt in einem eigenen Fenster; das bisherige Werkzeug speichert vorher und wartet bis zum Ende (nie zwei Programme,
-/// die dieselbe Projektdatei schreiben), danach liest es die Datei neu. Oeffnen und Speichern laufen fuer beide ueber
-/// <see cref="Projekt"/> (diese Klasse); Godot zeigt nur an. Die Stadt rechnet das Godot-Werkzeug wie das Spiel (WG-01 Frage 3a).
+/// Das 3D-Fenster des Werkzeugs (Godot, Programm <c>ansicht/Ansicht.exe</c> im Paket; seit S 0.82.0 zur Wahl, seit S 0.84.0 die
+/// einzige 3D-Ansicht). Das Werkzeug speichert vorher, startet es mit dem offenen Projekt und wartet bis zum Ende (nie zwei
+/// Programme, die dieselbe Projektdatei schreiben), danach liest es die Datei neu. Oeffnen und Speichern laufen fuer beide ueber
+/// <see cref="Projekt"/> (diese Klasse). Die Stadt rechnet das Fenster wie das Spiel (WG-01 Frage 3a).
 /// </summary>
 public static class GodotAnsicht
 {
@@ -25,9 +23,6 @@ public static class GodotAnsicht
     public static Func<IReadOnlyList<string>, Task<int>>? Starter { get; set; }
 
     public static bool Verfuegbar => Starter is not null;
-
-    /// <summary>Abzweig am Knopf "3D-Ansicht": Godot-Werkzeug statt der bisherigen 3D-Ansicht (gewaehlt und vorhanden).</summary>
-    public static bool StattBisher(Werkzeugordner o) => Verfuegbar && WerkzeugEinstellungen.AnsichtGodot(o);
 
     /// <summary>Befehlszeile fuer das Godot-Werkzeug (nach <c>--</c>): Datenordner und Projektdatei (null = Projektliste). Weisung
     /// P12-964: dazu die Vorschau des bisherigen Werkzeugs (Tag/Nacht, Jahreszeit, Fest; <paramref name="vorschau"/>, Vorgabe wie
@@ -101,6 +96,36 @@ public static class GodotAnsicht
         var neu = ziel + ".neu";
         File.WriteAllText(neu, uhrMs.ToString(System.Globalization.CultureInfo.InvariantCulture));
         File.Move(neu, ziel, true);
+    }
+
+    /// <summary>Datei im Datenordner mit der Grafik des letzten 3D-Fensters (Weg, Chip, Treiber) fuer „Gerät und Hardware“ beim Senden.</summary>
+    public const string GrafikDatei = "ansicht_grafik.txt";
+
+    /// <summary>Das 3D-Fenster nennt beim Start seine Grafik; ein Schreibfehler haelt es nie auf (steht dann in fehler.log).</summary>
+    public static void GrafikMerken(Werkzeugordner o, string text)
+    {
+        try
+        {
+            File.WriteAllText(Path.Combine(o.Wurzel, GrafikDatei), text);
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+        {
+            o.Fehler("Grafik des 3D-Fensters merken: " + e.Message);
+        }
+    }
+
+    /// <summary>Grafik des letzten 3D-Fensters; null = es war auf diesem Geraet noch nie offen.</summary>
+    public static string? GrafikGemerkt(Werkzeugordner o)
+    {
+        try
+        {
+            var datei = Path.Combine(o.Wurzel, GrafikDatei);
+            return File.Exists(datei) && File.ReadAllText(datei).Trim() is { Length: > 0 } t ? t : null;
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+        {
+            return null;
+        }
     }
 
     /// <summary>Wert von <c>--fest</c> ohne Fest.</summary>

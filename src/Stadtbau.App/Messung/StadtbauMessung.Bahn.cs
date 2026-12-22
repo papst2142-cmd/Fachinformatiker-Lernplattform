@@ -143,37 +143,6 @@ public static partial class StadtbauMessung
             Fund("Bahn: roter Fund am Bahnuebergang: " + rotUebergang.Text);
         }
 
-        // 3D: zwei Tipps mit dem Finger ziehen ein Gleis bis zum Bild
-        a.DreiZeigen();
-        await a.DreiFertig;
-        var b3 = a.Bedienung3D;
-        if (!a.Drei.GlBereit || a.Drei.AktuelleKamera is null)
-        {
-            Messwerte.Notiere("Bahn 3D: kein OpenGL auf diesem Rechner, nicht geprueft");
-            a.ReiterZeigen(innen: false);
-            return;
-        }
-        b3.GanzeStadt();
-        await BildAsync(b3);
-        var vorher = Bahnen();
-        await MessenAsync("3D Bahn ziehen (bis zum Bild)", b3, async () =>
-        {
-            ZiehWaehlen(a, 3);
-            FingerTipp(b3, Bild(a, 31.7, 3));
-            FingerTipp(b3, Bild(a, 25, 3));
-            await a.DreiFertig;
-            if (Bahnen() != vorher + 1)
-            {
-                Fund("Bahn 3D: zwei Tipps haben kein Gleis gezogen");
-            }
-        }, async () =>
-        {
-            a.Rueckgaengig();
-            await a.DreiFertig;
-        });
-        a.SetzenBeenden();
-        await AlleGroessenAsync(a, f, "Bahn 3D");
-        await GroesseAsync(a, f, Groessen[0].B, Groessen[0].H);
         a.ReiterZeigen(innen: false);
         await BildAsync(a);
         Messwerte.Notiere(string.Create(CultureInfo.InvariantCulture, $"Bahn: fertig, {Bahnen()} Gleise"));

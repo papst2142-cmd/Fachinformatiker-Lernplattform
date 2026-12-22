@@ -29,7 +29,7 @@ public sealed partial class Hauptansicht
     internal static bool UeberschriftAltFuerTests { get; set; }
 
     /// <summary>Rote Funde des offenen, unveraenderten Raums, die im Grundriss unter „Innenräume“ stehen (Start-Test).</summary>
-    internal int UnveraendertRot => _innen && _entwurf is null && _ort is { } o && !_innenSchluessel.Contains(o) ? Funde.Count(f => f.Rot) : 0;
+    internal int UnveraendertRot => _innen && _ort is { } o && !_innenSchluessel.Contains(o) ? Funde.Count(f => f.Rot) : 0;
 
     private List<InnenFunde.Ort> _innenAlle = [];
     private HashSet<string> _innenSchluessel = [];
@@ -46,12 +46,6 @@ public sealed partial class Hauptansicht
     private readonly TextBlock _offenerRaumKopf = Schrift.Text("", "Klein", FontWeight.Bold);
     private readonly StackPanel _innenAndere = new() { Spacing = 6 };
 
-    // Editor
-    private readonly StackPanel _stadtListeEntwurfInhalt = new() { Spacing = 6 };
-    private readonly StackPanel _innenListeEntwurfInhalt = new() { Spacing = 6 };
-    private Klappgruppe? _stadtListeEntwurf;
-    private Klappgruppe? _innenListeEntwurf;
-
     /// <summary>Fertig, sobald die Innenraeume nach der letzten Aenderung geprueft sind (Start-Test).</summary>
     internal Task InnenAlleGeprueft => _innenAlleGeprueft.Task;
 
@@ -59,8 +53,7 @@ public sealed partial class Hauptansicht
     internal IReadOnlyList<InnenFunde.Ort> InnenAlle => _innenAlle;
 
     /// <summary>Die Listen der offenen Ansicht (Start-Test): Stadt-Liste und Innenraum-Liste.</summary>
-    internal (Klappgruppe? Stadt, Klappgruppe? Innen) Fundlisten => _entwurf is not null ? (_stadtListeEntwurf, _innenListeEntwurf)
-        : _innen ? (_stadtListeInnen, _pruefenInnen) : (_pruefenAussen, _innenListeDraussen);
+    internal (Klappgruppe? Stadt, Klappgruppe? Innen) Fundlisten => _innen ? (_stadtListeInnen, _pruefenInnen) : (_pruefenAussen, _innenListeDraussen);
 
     /// <summary>Zahl der roten Funde in der Liste „Innenräume“ (zaehlt nur Raeume, die das Senden sperren).</summary>
     internal int InnenRot => InnenAnzeige().Where(o => _innenSchluessel.Contains(o.Schluessel)).Sum(o => o.Rot);
@@ -69,7 +62,7 @@ public sealed partial class Hauptansicht
     internal int StadtRot => AussenFunde.Count(f => f.Rot);
 
     /// <summary>Der Grundriss ist die offene Ansicht (Start-Test).</summary>
-    internal bool ZeigtGrundriss => _innen && _entwurf is null;
+    internal bool ZeigtGrundriss => _innen;
 
     /// <summary>Listen neu zeichnen (Start-Test, nach dem Umschalten der Gegenprobe).</summary>
     internal void NeuZeichnenFuerTests() => FundlistenZeigen();
@@ -89,25 +82,6 @@ public sealed partial class Hauptansicht
         _stadtListeInnen?.Inhalt.Children.Remove(_stadtListeInnenInhalt);
         _stadtListeInnen = new Klappgruppe("funde_stadt", Texte.FundeStadtTitel(0), Texte.FundeStadtTipp, true, _stadtListeInnenInhalt);
         return _stadtListeInnen;
-    }
-
-    private void FundlistenEntwurfBauen(EntwurfAnsicht ansicht)
-    {
-        _stadtListeEntwurfInhalt.Children.Clear();
-        _innenListeEntwurfInhalt.Children.Clear();
-        // der Editor wird je Oeffnen neu gebaut: die Inhalte erst aus den Gruppen des vorigen Editors loesen (sonst
-        // „already has a visual parent“ beim zweiten Oeffnen)
-        _stadtListeEntwurf?.Inhalt.Children.Remove(_stadtListeEntwurfInhalt);
-        _innenListeEntwurf?.Inhalt.Children.Remove(_innenListeEntwurfInhalt);
-        _stadtListeEntwurf = new Klappgruppe("funde_stadt_entwurf", Texte.FundeStadtTitel(0), Texte.FundeStadtTipp, true, _stadtListeEntwurfInhalt);
-        _innenListeEntwurf = new Klappgruppe("funde_innen_entwurf", Texte.FundeInnenTitel(0), Texte.FundeInnenTipp, true, _innenListeEntwurfInhalt);
-        ansicht.Fundlisten.Children.Clear();
-        if (!FundlistenAltFuerTests)
-        {
-            ansicht.Fundlisten.Children.Add(_stadtListeEntwurf);
-            ansicht.Fundlisten.Children.Add(_innenListeEntwurf);
-        }
-        FundlistenZeigen();
     }
 
     /// <summary>Alle Innenraeume pruefen: Kopien jetzt (Oberflaechen-Faden), Rechnung im Hintergrund.</summary>
@@ -224,18 +198,9 @@ public sealed partial class Hauptansicht
             _offenerRaumKopf.Farbe(TextBlock.ForegroundProperty, rotOffen > 0 ? "Pinsel.red" : "Pinsel.text");
         }
         InnenGruppen(_innenAndere, alle.Where(o => o.Schluessel != _ort && _innenSchluessel.Contains(o.Schluessel)), nurRot: true, leerText: null);
-
-        // Editor: beide nur rot
-        if (_entwurf is not null && _stadtListeEntwurf is not null && _innenListeEntwurf is not null)
-        {
-            _stadtListeEntwurf.TitelSetzen(stadtTitel, stadtFarbe);
-            _innenListeEntwurf.TitelSetzen(innenTitel, innenFarbe);
-            StadtEintraege(_stadtListeEntwurfInhalt);
-            InnenGruppen(_innenListeEntwurfInhalt, alle.Where(o => _innenSchluessel.Contains(o.Schluessel)), nurRot: true);
-        }
     }
 
-    /// <summary>Rote Funde draussen als Eintraege (Antippen: zur Stelle in der Draufsicht bzw. 3D).</summary>
+    /// <summary>Rote Funde draussen als Eintraege (Antippen: zur Stelle in der Draufsicht).</summary>
     private void StadtEintraege(StackPanel ziel)
     {
         ziel.Children.Clear();
@@ -247,7 +212,7 @@ public sealed partial class Hauptansicht
         }
         foreach (var f in rot)
         {
-            ziel.Children.Add(FundListe.Eintrag(f, f.X is not null && f.Y is not null ? () => _ = StadtFundOeffnenAsync(f) : null));
+            ziel.Children.Add(FundListe.Eintrag(f, f.X is not null && f.Y is not null ? () => StadtFundOeffnen(f) : null));
         }
     }
 
@@ -268,7 +233,7 @@ public sealed partial class Hauptansicht
             foreach (var f in funde)
             {
                 var schluessel = o.Schluessel;
-                ziel.Children.Add(FundListe.Eintrag(f, f.X is not null && f.Y is not null && schluessel.Length > 0 ? () => _ = InnenFundOeffnenAsync(schluessel, f) : null));
+                ziel.Children.Add(FundListe.Eintrag(f, f.X is not null && f.Y is not null && schluessel.Length > 0 ? () => InnenFundOeffnen(schluessel, f) : null));
             }
         }
         if (ziel.Children.Count == 0 && leerText is not null)
@@ -277,17 +242,9 @@ public sealed partial class Hauptansicht
         }
     }
 
-    /// <summary>Fund eines Innenraums antippen: Editor verlassen (mit Rueckfrage), Raum oeffnen, an die Stelle springen.</summary>
-    internal async Task InnenFundOeffnenAsync(string schluessel, StadtbauFund f)
+    /// <summary>Fund eines Innenraums antippen: Raum oeffnen, an die Stelle springen.</summary>
+    internal void InnenFundOeffnen(string schluessel, StadtbauFund f)
     {
-        if (_entwurf is not null)
-        {
-            await EntwurfZurueckAsync();
-            if (_entwurf is not null)
-            {
-                return;
-            }
-        }
         if (_projekt is null || !_projekt.GibtInnenort(schluessel))
         {
             return;
@@ -299,17 +256,9 @@ public sealed partial class Hauptansicht
         ZuFund(f);
     }
 
-    /// <summary>Fund draussen antippen: Editor verlassen (mit Rueckfrage), Draufsicht (oder offene 3D-Ansicht), an die Stelle.</summary>
-    internal async Task StadtFundOeffnenAsync(StadtbauFund f)
+    /// <summary>Fund draussen antippen: Draufsicht, an die Stelle.</summary>
+    internal void StadtFundOeffnen(StadtbauFund f)
     {
-        if (_entwurf is not null)
-        {
-            await EntwurfZurueckAsync();
-            if (_entwurf is not null)
-            {
-                return;
-            }
-        }
         if (_innen || _geschichteOffen || _inhalt.Content != _kartenAnsicht)
         {
             ReiterZeigen(innen: false);

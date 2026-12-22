@@ -136,15 +136,6 @@ public static partial class StadtbauMessung
             Fund("Stadtteile: Knopf ohne Aufruf fuer den Screenreader");
         }
 
-        // 3D: der Knopf nennt den Stadtteil in der Mitte der Ansicht
-        a.DreiZeigen();
-        await a.DreiFertig;
-        await DrueckenAsync(PointerType.Mouse);
-        Messwerte.Notiere("Stadtteile in 3D: \"" + a.StatusText + "\"");
-        if (!a.StatusText.StartsWith("In der Mitte der Ansicht: ", StringComparison.Ordinal) || a.Karte.StadtteileAn)
-        {
-            Fund("Stadtteile in 3D: keine Meldung des Stadtteils (\"" + a.StatusText + "\")");
-        }
         a.ReiterZeigen(innen: false);
     }
 }

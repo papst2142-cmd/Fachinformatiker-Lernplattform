@@ -1,5 +1,4 @@
 using System.Numerics;
-using System.Text.Json;
 using Lernplattform.Core.Spiel;
 using Lernplattform.Core.Spiel.Probe;
 using Merkmal = Lernplattform.Core.Spiel.Probe.ShaderTeile.Merkmal;
@@ -142,20 +141,6 @@ public sealed class ShaderTeileTests
         Assert.Equal(ShaderTeil.Voll, ShaderTeile.Fuer(ganz.EckenFeld, ganz.IndizesFeld, Netz.Zahlen));
     }
 
-    /// <summary>
-    /// Fund im Pixelvergleich (B-08): das halb durchsichtige Haus war mit dem Haus-Programm unter Vulkan dunkler. Halb durchsichtige
-    /// Netze nehmen darum immer das volle Programm (danach 80/80 Ansichten bytegleich, OpenGL und Vulkan).
-    /// </summary>
-    [Fact]
-    public void Durchsichtig_ImmerVoll()
-    {
-        var quelle = File.ReadAllText(Path.Combine(Pfade.Wurzel, "src", "Lernplattform.App", "Spiel", "StadtFlaeche.ShaderTeile.cs"));
-        var teil = quelle[quelle.IndexOf("private HauptOrte? TeilAktiv(", StringComparison.Ordinal)..];
-        teil = teil[..teil.IndexOf("_aufrufeTeil[t]++", StringComparison.Ordinal)];
-        Assert.Contains("if (_hauptTeile[t] is null || _durchJetzt > 0.5f)", teil, StringComparison.Ordinal);
-        Assert.Contains("t = 0;", teil, StringComparison.Ordinal);
-    }
-
     /// <summary>Teilprogramme lassen nur Code weg: die Schalter sind nur "#define OHNE_..." vor der Jahreszeit (Quelle sonst gleich).</summary>
     [Fact]
     public void Schalter_NurWeglassen()
@@ -198,30 +183,5 @@ public sealed class ShaderTeileTests
         Assert.All(f.Haeuser, h => Assert.True(T(h.Value) == ShaderTeil.Haus, h.Key.Id + ": " + T(h.Value)));
         Assert.All(saetze.Where(s => Tannenersatz.Streckung(s.Modell) is not null || Laubersatz.SatzHoehe(s.Modell) is not null),
             s => Assert.Equal(ShaderTeil.Baum, T(s.Nah)));
-    }
-
-    /// <summary>Vulkan: zu jedem Teilprogramm ein eingebautes SPIR-V; das Budget je Teil liegt unter dem des vollen Programms.</summary>
-    [Fact]
-    public void Spirv_TeileDa_UndKleiner()
-    {
-        var ordner = Path.Combine(Pfade.Wurzel, "src", "Lernplattform.App", "Spiel", "Vulkan", "spirv");
-        using var json = JsonDocument.Parse(File.ReadAllText(Path.Combine(ordner, "programme.json")));
-        var budgets = json.RootElement.GetProperty("programme").EnumerateObject()
-            .Select(p => p.Value.GetProperty("budget"))
-            .Select(b => (Teil: b.GetProperty("teil").GetString()!, Jz: b.GetProperty("jahreszeit").GetInt32(), Ohne: b.GetProperty("ohne_tex").GetBoolean(),
-                Befehle: b.GetProperty("befehle").GetInt32()))
-            .ToList();
-        for (var jz = 0; jz < 4; jz++)
-        {
-            var voll = budgets.Where(b => b.Jz == jz && !b.Ohne && b.Teil == "voll").Max(b => b.Befehle);
-            foreach (var t in new[] { "boden", "haus", "baum" })
-            {
-                var teil = budgets.Where(b => b.Jz == jz && !b.Ohne && b.Teil == t).ToList();
-                Assert.Equal(2, teil.Count);
-                Assert.All(teil, b => Assert.True(b.Befehle < voll * 0.8, $"{t} Jahreszeit {jz}: {b.Befehle} nicht deutlich unter voll {voll}"));
-            }
-        }
-        // ohne Texturteile keine Teilprogramme
-        Assert.All(budgets.Where(b => b.Ohne), b => Assert.Equal("voll", b.Teil));
     }
 }

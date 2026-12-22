@@ -28,17 +28,11 @@ public sealed partial class Hauptansicht
         _werkzeugLeiste.Children.Insert(_werkzeugLeiste.Children.IndexOf(_ebenenHinweis), _stadtteileChip);
     }
 
-    /// <summary>Stadtteile an/aus (Knopf und Taste T); in 3D nur Melden des Stadtteils in der Mitte der Ansicht.</summary>
+    /// <summary>Stadtteile an/aus (Knopf und Taste T).</summary>
     internal void StadtteileUmschalten()
     {
         if (_projekt is null || _innen || _geschichteOffen)
         {
-            return;
-        }
-        if (_drei)
-        {
-            var name = Drei.AktuelleKamera is { } k ? Karte.StadtteilAn(k.ZielX, k.ZielZ).Name : "?";
-            Melden(Texte.StadtteileIn3D(name));
             return;
         }
         Karte.StadtteileAn = !Karte.StadtteileAn;

@@ -199,7 +199,7 @@ public sealed class TannenKappeTests
     public void KappenKennung_WirdImNetzZuMarkePlusVierzehn()
     {
         Assert.Equal(14, Tannenersatz.KappeZusatz);
-        // seit A 1.66.1 stehen die Shader-Quellen in der Engine (StadtFlaeche.Shader.cs leitet nur weiter)
+        // seit A 1.66.1 stehen die Shader-Quellen in der Engine
         var shader = File.ReadAllText(Path.Combine(Pfade.Wurzel, "src", "Lernplattform.Engine", "Spiel", "Probe", "StadtShaderQuellen.cs"));
         Assert.Contains("float kappe = step(13.0, roh.g);", shader, StringComparison.Ordinal);
         Assert.Contains("s *= mix(smoothstep(0.15, 0.35, fn.y), 1.0, kappe);", shader, StringComparison.Ordinal);

@@ -28,7 +28,7 @@ public sealed class GodotP3LeuteTests
     [Fact]
     public void AutosHoechstens_GleichDerApp()
     {
-        var text = File.ReadAllText(Path.Combine(Pfade.Wurzel, "src", "Lernplattform.App", "Spiel", "StadtFlaeche.cs"));
+        var text = AltesSpiel.FlaecheLesen("StadtFlaeche.cs");
         var m = Regex.Match(text, @"public const int AutosHoechstens = (\d+);");
         Assert.True(m.Success);
         Assert.Equal(LeuteAnsicht.AutosHoechstens, int.Parse(m.Groups[1].Value, System.Globalization.CultureInfo.InvariantCulture));

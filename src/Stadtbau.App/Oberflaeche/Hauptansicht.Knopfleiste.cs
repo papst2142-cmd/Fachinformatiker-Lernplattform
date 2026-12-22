@@ -260,7 +260,7 @@ public sealed partial class Hauptansicht
         Setzen(Texte.LeisteWaehlen, Texte.LeisteWaehlen + ": " + waehlen, werkzeug is null && Karte.SetzenArt is null);
         Setzen(Texte.LeisteWerkzeuge, werkzeug is null ? Texte.LeisteWerkzeuge : Texte.LeisteWerkzeuge + ": " + werkzeug, werkzeug is not null);
         Setzen(Texte.Einfuegen, Texte.Einfuegen, _einfuegen is not null);
-        _leisteKnoepfe[Texte.Einfuegen].IsVisible = !LeisteEingeklappt && !_drei;
+        _leisteKnoepfe[Texte.Einfuegen].IsVisible = !LeisteEingeklappt;
         Setzen(Texte.LeisteAnzeigen, anzeigen.Count == 0 ? Texte.LeisteAnzeigen : Texte.LeisteAnzeigen + ": " + string.Join(", ", anzeigen), anzeigen.Count > 0);
         // Haekchen vor den Anzeigen, die an sind
         Haken(_waermeChip, Texte.Waermekarte, Karte.WaermeAn);

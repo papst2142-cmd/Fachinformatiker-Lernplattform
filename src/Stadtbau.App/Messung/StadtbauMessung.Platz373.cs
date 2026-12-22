@@ -15,7 +15,7 @@ namespace Stadtbau.Messung;
 /// (Karte 64 × 64). „Plätze“ an, Breite, Tiefe und Platz der heutigen Stadt wie ein Mensch waehlen (Auswahl aufklappen und
 /// Eintrag mit Maus oder Finger antippen, Pfeiltasten, Tippen auf die Karte, wie es der Hinweis sagt), die Vorschau pruefen
 /// (Karte blau auf dem Platz, Zeile rechts), „Übernehmen und speichern“ druecken. Danach liegt die Stadt auf dem Platz: in den
-/// Daten, in der Draufsicht, in 3D und nach Speichern und Neuoeffnen. Fall B (Karte schon gross) und Grund rot ebenso.
+/// Daten, in der Draufsicht und nach Speichern und Neuoeffnen. Fall B (Karte schon gross) und Grund rot ebenso.
 /// Gegenprobe: derselbe Weg mit dem Stand S 0.56.1 (<see cref="Hauptansicht.PlaetzeAltFuerTests"/>) laesst die Stadt auf
 /// Platz 1 (Nicos Fund).
 /// </summary>
@@ -217,8 +217,8 @@ public static partial class StadtbauMessung
         await BildAsync(a);
     }
 
-    /// <summary>Stadt liegt auf dem Platz: Daten, Bestaetigung, Draufsicht, Speichern und Neuoeffnen (und auf Wunsch 3D).</summary>
-    private static async Task StadtAufPlatzPruefenAsync(Hauptansicht a, Projekt p, string fall, (double X, double Y) marke0, int platz, int breite, int tiefe, bool drei)
+    /// <summary>Stadt liegt auf dem Platz: Daten, Bestaetigung, Draufsicht, Speichern und Neuoeffnen (und auf Wunsch „Plätze“ aus und wieder an).</summary>
+    private static async Task StadtAufPlatzPruefenAsync(Hauptansicht a, Projekt p, string fall, (double X, double Y) marke0, int platz, int breite, int tiefe, bool wieder)
     {
         var (ox, oy) = Plaetze.Lage(platz, breite);
         var marke = StadtMarke(p);
@@ -239,25 +239,16 @@ public static partial class StadtbauMessung
         {
             Fund("373 " + fall + ": Draufsicht zeigt die Stadt nicht auf Platz " + platz + " (" + a.Karte.StadtVorschauGezeichnet + ", " + welt + ")");
         }
-        if (drei)
+        if (wieder)
         {
-            a.DreiZeigen();
-            await a.DreiFertig;
+            // „Plätze“ aus und wieder an (Platz der Stadt ist dann der, auf dem sie liegt)
+            a.PlaetzeUmschalten();
             await BildAsync(a);
-            var o = a.Drei.Spiel?.Szene.Orte.FirstOrDefault();
-            Messwerte.Notiere(string.Create(Inv, $"373 {fall}: 3D erster Ort {o?.Id} bei {o?.StehX:0.##}/{o?.StehZ:0.##}"));
-            if (o is null || o.StehX < ox || o.StehX > ox + Plaetze.Seite || o.StehZ < oy || o.StehZ > oy + Plaetze.Seite)
-            {
-                Fund("373 " + fall + ": 3D zeigt die Stadt nicht auf Platz " + platz);
-            }
-            a.ReiterZeigen(innen: false);
-            await BildAsync(a);
-            // „Plätze“ geht nur in der Draufsicht: wieder an (Platz der Stadt ist dann der, auf dem sie liegt)
             a.PlaetzeUmschalten();
             await BildAsync(a);
             if (a.StadtPlan?.Platz != platz || a.Karte.StadtVorschauGezeichnet is not { } sv2 || sv2.Bereich.X1 != ox || sv2.Bereich.Y1 != oy)
             {
-                Fund("373 " + fall + ": nach 3D zeigt „Plätze“ die Stadt nicht auf Platz " + platz + " (" + a.StadtPlan + ", Vorschau "
+                Fund("373 " + fall + ": wieder eingeschaltet zeigt „Plätze“ die Stadt nicht auf Platz " + platz + " (" + a.StadtPlan + ", Vorschau "
                     + a.Karte.StadtVorschauGezeichnet + ", Plaetze an " + a.Karte.PlaetzeAn + ")");
             }
         }
@@ -322,7 +313,7 @@ public static partial class StadtbauMessung
             }
             var weg = await DrueckenAsync(a, p, Texte.StadtUebernehmenKnopf, "maus");
             Messwerte.Notiere("373 Fall A: „Übernehmen und speichern“ gedrückt über " + weg);
-            await StadtAufPlatzPruefenAsync(a, p, "Fall A Karte getippt", marke0, 4, 128, 128, drei: true);
+            await StadtAufPlatzPruefenAsync(a, p, "Fall A Karte getippt", marke0, 4, 128, 128, wieder: true);
             await AlleGroessenAsync(a, f, "373 Plätze nach Übernehmen");
 
             // Fall B: Karte schon 128 × 128, Stadt mit der Pfeiltaste nach oben auf Platz 2
@@ -335,7 +326,7 @@ public static partial class StadtbauMessung
             }
             var weg2 = await DrueckenAsync(a, p, Texte.StadtUebernehmenKnopf, "finger");
             Messwerte.Notiere("373 Fall B: „Übernehmen und speichern“ gedrückt über " + weg2);
-            await StadtAufPlatzPruefenAsync(a, p, "Fall B Pfeiltaste", marke0, 2, 128, 128, drei: false);
+            await StadtAufPlatzPruefenAsync(a, p, "Fall B Pfeiltaste", marke0, 2, 128, 128, wieder: false);
 
             // Grund rot: dieselbe Wahl noch einmal (liegt schon dort), nichts geaendert
             var schritte = p.SchritteZurueck;
@@ -386,7 +377,7 @@ public static partial class StadtbauMessung
             }
             var weg = await DrueckenAsync(a, p, Texte.StadtUebernehmenKnopf, fall.Art);
             Messwerte.Notiere("373 " + fall.Folge + "/" + fall.Art + ": „Übernehmen und speichern“ gedrückt über " + weg);
-            await StadtAufPlatzPruefenAsync(a, p, fall.Folge + "/" + fall.Art, marke0, fall.Platz, fall.Breite, fall.Tiefe, drei: false);
+            await StadtAufPlatzPruefenAsync(a, p, fall.Folge + "/" + fall.Art, marke0, fall.Platz, fall.Breite, fall.Tiefe, wieder: false);
             a.Karte.PlaetzeAn = false;
             await BildAsync(a);
         }

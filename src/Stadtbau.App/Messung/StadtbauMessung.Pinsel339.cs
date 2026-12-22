@@ -108,178 +108,24 @@ public static partial class StadtbauMessung
         a.Rueckgaengig();
         await a.AussenGeprueft;
 
-        // 3D
-        a.DreiZeigen();
-        await a.DreiFertig;
-        var b3 = a.Bedienung3D;
-        if (!a.Drei.GlBereit || a.Drei.AktuelleKamera is null)
-        {
-            Messwerte.Notiere("Pinsel 3D: kein OpenGL auf diesem Rechner, nicht geprueft");
-            a.ReiterZeigen(innen: false);
-            return;
-        }
-        b3.GanzeStadt();
-        await BildAsync(b3);
-        await StaerkeMarkiertAsync(a, "3D");
-
-        // „Hügel“ mit einem Mausklick in 3D
-        HuegelWaehlen(a, huegelKnopf);
-        Klick(b3, Bild(a, 24, 13));
-        await a.DreiFertig;
-        if (AussenBearbeitung.HuegelListe(p.AussenStand).Count != 1)
-        {
-            Fund("Huegel Maus 3D: ein Klick hat keinen Huegel gesetzt");
-        }
-        a.Karte.SetzenBeenden();
-        a.Rueckgaengig();
-        await a.DreiFertig;
-
-        // Pinsel mit der linken Maustaste in 3D bis zum Bild
-        a.PinselWaehlen(PinselArt.Heben);
-        if (k.GelaendePinsel != PinselArt.Heben)
-        {
-            Fund("Pinsel 3D: „Heben“ nicht gewaehlt");
-            return;
-        }
-        await MessenAsync("3D Pinselzug (bis zum Bild)", b3, async () =>
-        {
-            var s0 = p.SchritteZurueck;
-            await Zug3DAsync(a, b3, 6, 15, 10, 15, "links");
-            await a.DreiFertig;
-            if (p.SchritteZurueck != s0 + 1)
-            {
-                Fund(string.Create(Inv, $"Pinsel 3D: ein Zug mit der Maus gab {p.SchritteZurueck - s0} Schritte statt 1"));
-            }
-        }, async () =>
-        {
-            a.Rueckgaengig();
-            await a.DreiFertig;
-        });
-        if (AussenBearbeitung.GemaltListe(p.AussenStand).Count != 0)
-        {
-            a.Rueckgaengig();
-            await a.DreiFertig;
-        }
-
-        // Zug von Hand: Pinselkreis waehrend des Zugs unter dem Zeiger, danach hoeher, Rueckgaengig ganz zurueck
-        var leer = Gemalt();
-        var maus = new Pointer(Pointer.GetNextFreeId(), PointerType.Mouse, true);
-        var von = Bild(a, 6, 15);
-        Maus(b3, maus, von, RawInputModifiers.LeftMouseButton, PointerUpdateKind.LeftButtonPressed);
-        for (var x = 6.5; x <= 10; x += 0.5)
-        {
-            Maus(b3, maus, Bild(a, x, 15), RawInputModifiers.LeftMouseButton, PointerUpdateKind.Other);
-        }
-        b3.InvalidateVisual();
-        await BildAsync(b3);
-        var bis = Bild(a, 10, 15);
-        if (b3.PinselKreisRahmen.Width <= 0 || !b3.PinselKreisRahmen.Contains(bis) || !b3.PinselKreisRahmen.Contains(von))
-        {
-            Fund($"Pinsel 3D: kein Pinselkreis unter dem Zeiger waehrend des Zugs ({b3.PinselKreisRahmen}, {von}, {bis})");
-        }
-        if (b3.PinselZugPunkte.Count == 0 || Vector2.Distance(b3.PinselZugPunkte[0], new Vector2(6, 15)) > 0.15f)
-        {
-            Fund("Pinsel 3D: der Zug beginnt nicht an der Stelle unter dem Zeiger");
-        }
-        Maus(b3, maus, bis, RawInputModifiers.None, PointerUpdateKind.LeftButtonReleased, los: true);
-        await a.DreiFertig;
-        await BildAsync(b3);
-        if (HoeheAn(8, 15) <= 0f || b3.PinselKreisRahmen.Width > 0)
-        {
-            Fund(string.Create(Inv, $"Pinsel 3D: nach dem Zug Hoehe {HoeheAn(8, 15):0.00}, Kreis {b3.PinselKreisRahmen} (erwartet Hoehe > 0, kein Kreis)"));
-        }
-        a.Rueckgaengig();
-        await a.DreiFertig;
-        if (Gemalt() != leer)
-        {
-            Fund("Pinsel 3D: Rueckgaengig nimmt den Zug nicht ganz zurueck");
-        }
-
-        // Stelle auf schon gehobenem Gelaende: fuenf Zuege heben (8; 15) deutlich, dann zeigt die Maus genau dorthin
-        for (var i = 0; i < 5; i++)
-        {
-            k.PinselZugAnwenden([new(6, 15), new(10, 15)]);
-        }
-        await a.DreiFertig;
-        var kam = a.Drei.AktuelleKamera!;
-        var h = HoeheAn(8, 15);
-        if (kam.Bildpunkt(new Vector3(8, h, 15), (float)b3.Bounds.Width, (float)b3.Bounds.Height) is { } hb)
-        {
-            var hp = new Point(hb.X, hb.Y);
-            var treffer = b3.GelaendeAn(hp);
-            var flach = kam.Boden((float)hp.X, (float)hp.Y, (float)b3.Bounds.Width, (float)b3.Bounds.Height);
-            if (treffer is not { } t || Vector2.Distance(t, new Vector2(8, 15)) > 0.1f)
-            {
-                Fund(string.Create(Inv, $"Pinsel 3D: auf gehobenem Gelaende (Hoehe {h:0.00}) trifft der Zeiger {treffer} statt (8; 15)"));
-            }
-            if (flach is { } fl && Vector2.Distance(fl, new Vector2(8, 15)) < 0.2f)
-            {
-                Fund(string.Create(Inv, $"Pinsel 3D Gegenprobe: die flache Ebene laege nur {Vector2.Distance(fl, new Vector2(8, 15)):0.00} daneben (Probe zu schwach)"));
-            }
-        }
-        for (var i = 0; i < 5; i++)
-        {
-            a.Rueckgaengig();
-        }
-        await a.DreiFertig;
-
-        // ein Finger malt; zwei Finger, rechte und mittlere Maustaste bewegen nur die Kamera
-        var s1 = p.SchritteZurueck;
-        await Zug3DAsync(a, b3, 6, 15, 10, 15, "finger");
-        await a.DreiFertig;
-        if (p.SchritteZurueck != s1 + 1)
-        {
-            Fund(string.Create(Inv, $"Pinsel 3D: ein Finger gab {p.SchritteZurueck - s1} Schritte statt 1"));
-        }
-        a.Rueckgaengig();
-        await a.DreiFertig;
-        var drehung = a.Drei.AktuelleKamera!.Drehung;
-        foreach (var taste in new[] { "rechts", "mitte", "zwei" })
-        {
-            var s2 = p.SchritteZurueck;
-            var g2 = Gemalt();
-            await Zug3DAsync(a, b3, 12, 14, 16, 14, taste);
-            await BildAsync(b3);
-            if (p.SchritteZurueck != s2 || Gemalt() != g2)
-            {
-                Fund($"Pinsel 3D: „{taste}“ hat gemalt (Gegenprobe: nur die Kamera)");
-            }
-            // die rechte Maustaste und zwei Finger drehen die Kamera: zurueck auf die Lage davor (GanzeStadt laesst die Drehung)
-            a.Drei.AktuelleKamera!.Drehung = drehung;
-            b3.GanzeStadt();
-            await BildAsync(b3);
-        }
-
         // Weisung P12-254 (Nico Frage 2 = a, „nur auf der Wiese malen“): ein Zug laengs der Strasse aendert nichts, ist kein
-        // Schritt und meldet PinselNichts, in 3D und in der Draufsicht; ein Zug quer ueber die Strasse hebt nur die Wiese
-        // ausserhalb des Rands 1,5 (in 3D dieselbe Hoehe wie in der Draufsicht), die Pruefung meldet kein „Gemaltes Gelände“.
-        // Gegenprobe ohne Sperre: derselbe Zug laengs der Strasse malt dort, die Pruefung meldet rot.
+        // Schritt; ein Zug quer ueber die Strasse hebt nur die Wiese ausserhalb des Rands 1,5, die Pruefung meldet kein
+        // „Gemaltes Gelände“. Gegenprobe ohne Sperre: derselbe Zug laengs der Strasse malt dort, die Pruefung meldet rot.
         bool GemaltRot() => a.AussenFunde.Any(x => x.Rot && x.Text.StartsWith("Gemaltes Gelände", StringComparison.Ordinal));
+        a.PinselWaehlen(PinselArt.Heben);
         var s3 = p.SchritteZurueck;
-        await Zug3DAsync(a, b3, 8, 3, 14, 3, "links");
-        await a.DreiFertig;
-        var laengs3D = (p.SchritteZurueck - s3, HoeheAn(11, 3), a.StatusText);
-        var laengs2D = k.PinselZugAnwenden([new(8, 3), new(14, 3)]);
-        if (laengs3D.Item1 != 0 || laengs3D.Item2 != 0f || laengs3D.StatusText != Texte.PinselNichts || laengs2D || p.SchritteZurueck != s3)
+        if (k.PinselZugAnwenden([new(8, 3), new(14, 3)]) || HoeheAn(11, 3) != 0f || p.SchritteZurueck != s3 || a.StatusText != Texte.PinselNichts)
         {
-            Fund(string.Create(Inv, $"Pinsel an der Strasse (P12-254): 3D {laengs3D.Item1} Schritte, Hoehe {laengs3D.Item2:0.00}, Meldung „{laengs3D.StatusText}“, Draufsicht geaendert {laengs2D} (erwartet: nichts, kein Schritt, „{Texte.PinselNichts}“)"));
+            Fund(string.Create(Inv, $"Pinsel an der Strasse (P12-254): {p.SchritteZurueck - s3} Schritte, Hoehe {HoeheAn(11, 3):0.00}, Meldung „{a.StatusText}“ (erwartet nichts gemalt, kein Schritt)"));
         }
-        await Zug3DAsync(a, b3, 11, 1, 11, 9, "links");
-        var querAb = a.AussenAenderung;
-        await a.DreiFertig;
-        await a.AussenGeprueftAb(querAb);
-        var quer3D = (Wiese: HoeheAn(11, 7), Strasse: HoeheAn(11, 3), Rand: HoeheAn(11, 5.5f), Rot: GemaltRot(), Schritte: p.SchritteZurueck - s3);
-        a.Rueckgaengig();
-        await a.DreiFertig;
         k.PinselZugAnwenden([new(11, 1), new(11, 9)]);
         await a.AussenGeprueftAb(a.AussenAenderung);
-        var quer2D = (Wiese: HoeheAn(11, 7), Strasse: HoeheAn(11, 3), Rand: HoeheAn(11, 5.5f), Rot: GemaltRot());
+        var quer = (Wiese: HoeheAn(11, 7), Strasse: HoeheAn(11, 3), Rand: HoeheAn(11, 5.5f), Rot: GemaltRot(), Schritte: p.SchritteZurueck - s3);
         a.Rueckgaengig();
         await a.AussenGeprueft;
-        if (quer3D.Schritte != 1 || quer3D.Wiese <= 0f || quer3D.Strasse != 0f || quer3D.Rand != 0f || quer3D.Rot || quer2D.Rot
-            || Math.Abs(quer3D.Wiese - quer2D.Wiese) > 0.011f || quer2D.Strasse != 0f || quer2D.Rand != 0f)
+        if (quer.Schritte != 1 || quer.Wiese <= 0f || quer.Strasse != 0f || quer.Rand != 0f || quer.Rot)
         {
-            Fund(string.Create(Inv, $"Pinsel quer ueber die Strasse (P12-254): 3D Wiese {quer3D.Wiese:0.00}, Strasse {quer3D.Strasse:0.00}, Rand {quer3D.Rand:0.00}, rot {quer3D.Rot}, {quer3D.Schritte} Schritte; Draufsicht Wiese {quer2D.Wiese:0.00}, Strasse {quer2D.Strasse:0.00}, Rand {quer2D.Rand:0.00}, rot {quer2D.Rot}"));
+            Fund(string.Create(Inv, $"Pinsel quer ueber die Strasse (P12-254): {quer} (erwartet 1 Schritt, nur die Wiese gehoben, nicht rot)"));
         }
         bool gegenRot;
         float gegenHoehe;
@@ -302,60 +148,18 @@ public static partial class StadtbauMessung
             Fund(string.Create(Inv, $"Pinsel an der Strasse Gegenprobe ohne Sperre: Hoehe {gegenHoehe:0.00}, rot {gegenRot} (erwartet gemalt und rot)"));
         }
         await Gegenprobe439Async(a, k, GemaltRot, HoeheAn);
-        Messwerte.Notiere(string.Create(Inv, $"Pinsel an der Strasse (P12-254): laengs nichts ({laengs3D.Item1} Schritte); quer 3D Wiese {quer3D.Wiese:0.00}, Draufsicht {quer2D.Wiese:0.00}, Strasse und Rand 0, Pruefung rot {quer3D.Rot}/{quer2D.Rot}; Gegenprobe ohne Sperre Hoehe {gegenHoehe:0.00}, rot {gegenRot}"));
-        await AlleGroessenAsync(a, f, "Pinsel 3D");
+        Messwerte.Notiere(string.Create(Inv, $"Pinsel an der Strasse (P12-254): laengs nichts; quer Wiese {quer.Wiese:0.00}; Gegenprobe Hoehe {gegenHoehe:0.00}, rot {gegenRot}"));
+        await AlleGroessenAsync(a, f, "Pinsel");
         k.GelaendePinsel = null;
         a.ReiterZeigen(innen: false);
         await BildAsync(a);
     }
 
-    /// <summary>Einen Zug in 3D von (x1; y1) nach (x2; y2): "links", "rechts", "mitte" (Maus), "finger" oder "zwei" (Finger).</summary>
-    private static async Task Zug3DAsync(Hauptansicht a, DreiBedienung b3, double x1, double y1, double x2, double y2, string art)
+    private static void Klick(Control c, Point p)
     {
-        var von = Bild(a, x1, y1);
-        var punkte = Enumerable.Range(1, 8).Select(i => Bild(a, x1 + ((x2 - x1) * i / 8), y1 + ((y2 - y1) * i / 8))).ToList();
-        switch (art)
-        {
-            case "finger":
-            {
-                var finger = new Pointer(Pointer.GetNextFreeId(), PointerType.Touch, true);
-                Druck(b3, finger, von);
-                punkte.ForEach(q => Bewegung(b3, finger, q));
-                Los(b3, finger, punkte[^1]);
-                break;
-            }
-            case "zwei":
-            {
-                var eins = new Pointer(Pointer.GetNextFreeId(), PointerType.Touch, true);
-                var zwei = new Pointer(Pointer.GetNextFreeId(), PointerType.Touch, false);
-                var d = new Point(80, 0);
-                Druck(b3, eins, von);
-                Druck(b3, zwei, von + d);
-                foreach (var q in punkte)
-                {
-                    Bewegung(b3, eins, q);
-                    Bewegung(b3, zwei, q + d);
-                }
-                Los(b3, zwei, punkte[^1] + d);
-                Los(b3, eins, punkte[^1]);
-                break;
-            }
-            default:
-            {
-                var maus = new Pointer(Pointer.GetNextFreeId(), PointerType.Mouse, true);
-                var (mod, druck, los) = art switch
-                {
-                    "rechts" => (RawInputModifiers.RightMouseButton, PointerUpdateKind.RightButtonPressed, PointerUpdateKind.RightButtonReleased),
-                    "mitte" => (RawInputModifiers.MiddleMouseButton, PointerUpdateKind.MiddleButtonPressed, PointerUpdateKind.MiddleButtonReleased),
-                    _ => (RawInputModifiers.LeftMouseButton, PointerUpdateKind.LeftButtonPressed, PointerUpdateKind.LeftButtonReleased),
-                };
-                Maus(b3, maus, von, mod, druck);
-                punkte.ForEach(q => Maus(b3, maus, q, mod, PointerUpdateKind.Other));
-                Maus(b3, maus, punkte[^1], RawInputModifiers.None, los, los: true);
-                break;
-            }
-        }
-        await BildAsync(b3);
+        var maus = new Pointer(Pointer.GetNextFreeId(), PointerType.Mouse, true);
+        Druck(c, maus, p);
+        Los(c, maus, p);
     }
 
     /// <summary>
@@ -446,8 +250,6 @@ public static partial class StadtbauMessung
         }
         a.Rueckgaengig();
         await a.AussenGeprueftAb(a.AussenAenderung);
-        a.DreiZeigen();
-        await a.DreiFertig;
         // die Bedingung der Gegenprobe oben (gemalt und rot erwartet) haette den Stand „Wiese“ als Fehler gemeldet
         var wieseWaereFund = !wieseRot;
         if (altHoehe <= 0f || altRot || !neuRot || !wieseWaereFund || p.SchritteZurueck != s0)

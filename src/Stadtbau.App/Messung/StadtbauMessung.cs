@@ -144,14 +144,6 @@ public static partial class StadtbauMessung
         {
             funde.AddRange(Anzeigen.Verdeckt(a.Karte.AnzeigenGezeichnet, a.Karte.VerdecktFuer(a.Karte)));
         }
-        if (a.Bedienung3DGebaut is { IsEffectivelyVisible: true } b3)
-        {
-            funde.AddRange(Anzeigen.Verdeckt(b3.AnzeigenGezeichnet, a.Karte.VerdecktFuer(b3)));
-        }
-        if (a.Entwurf?.Bedienung is { IsEffectivelyVisible: true } eb)
-        {
-            funde.AddRange(Anzeigen.Verdeckt(eb.AnzeigenGezeichnet, eb.Verdecker?.Invoke(eb) ?? []));
-        }
         if (melden)
         {
             foreach (var z in funde)
@@ -381,7 +373,6 @@ public static partial class StadtbauMessung
         await BedienungAsync(a, f);
         await OrdnungAsync(a, f);
         await FingerAsync(a, f);
-        await Bauen3DAsync(a, f);
         await WasserAsync(a, f);
         await EntwurfAsync(a, f);
         await VollbildAsync(a, f);
@@ -438,8 +429,8 @@ public static partial class StadtbauMessung
         await NachtwelleAsync(a, f);
         await AlleBehebenAsync(a, f);
         await FundlistenAsync(a, f);
-        await Innen3DAsync(a, f);
         await SpielRaeumeAsync(a, f);
+        await Ansicht3DAsync(a, f);
         await LeereStadtOeffnenAsync(a);
         if (Funde.Any(x => x.StartsWith("Draussen: Ausnahme", StringComparison.Ordinal)))
         {
@@ -557,61 +548,8 @@ public static partial class StadtbauMessung
         k.Waehlen(new AussenStelle(AussenArt.Laterne, 0));
         await AlleGroessenAsync(a, f, "Draussen");
 
-        // 3D: erstes Oeffnen (einmalig), nach einer Aenderung (wiederholbar), Grenzen der Gesamtansicht
-        a.DreiZeigen();
-        await a.DreiFertig;
-        DreiGrenze("3D-Ansicht oeffnen (bis zum Bild)", [a.DreiZeitMs], einmalig: true);
-        if (!a.Drei.GlBereit)
-        {
-            Messwerte.Notiere("3D-Ansicht: kein OpenGL auf diesem Rechner, Hinweis gezeigt (keine Messung der Grenzen)");
-        }
-        else
-        {
-            // Weisung P12-657: Renderer dieses Laufs (urteil.py: befristete Ausnahme Windows ohne Grafikkarte, Sammelliste 512)
-            Messwerte.Notiere("Werkzeug 3D-Renderer: " + a.Drei.GlRenderer + ", ohne Grafikkarte " + (a.Drei.ShaderOhneTex ? "ja" : "nein"));
-        }
-        var werte = new List<double>();
-        for (var i = 0; i < 3; i++)
-        {
-            k.Waehlen(baum);
-            k.Verschieben(i % 2 == 0 ? 0.5 : -0.5, 0);
-            await a.DreiFertig;
-            werte.Add(a.DreiZeitMs);
-            if (a.DreiZeitMs <= Grenze)
-            {
-                break;
-            }
-            await Task.Delay(200);
-        }
-        DreiGrenze("3D nach Aenderung (bis zum Bild)", werte, einmalig: false);
-        var nacht = new Ansicht3D.Einstellung(true, Jahreszeit.Winter, Festzeit.Weihnachten);
-        a.EinstellungSetzen(nacht);
-        await a.DreiFertig;
-        if (a.DreiWahlText != "Nacht / Winter / Weihnachten")
-        {
-            Fund("3D-Ansicht: Auswahl zeigt \"" + a.DreiWahlText + "\" statt \"Nacht / Winter / Weihnachten\"");
-        }
-        a.EinstellungSetzen(Ansicht3D.Einstellung.Standard);
-        await a.DreiFertig;
-        if (a.Drei.GlBereit)
-        {
-            await a.GrenzenMessenAsync();
-            if (a.GrenzenDraussen is { } gz)
-            {
-                Messwerte.Notiere(string.Create(Inv, $"Grenzen Gesamtansicht Stadt 1 (Nacht, Winter, Weihnachten): {gz.Dreiecke} Dreiecke, {gz.Aufrufe} Aufrufe"));
-                if (gz.Dreiecke > StadtbauGrenzen.Dreiecke || gz.Aufrufe > StadtbauGrenzen.Aufrufe)
-                {
-                    Fund(string.Create(Inv, $"Grenzen Gesamtansicht: {gz.Dreiecke} Dreiecke / {gz.Aufrufe} Aufrufe ueber {StadtbauGrenzen.Dreiecke} / {StadtbauGrenzen.Aufrufe}"));
-                }
-            }
-            else
-            {
-                Fund("Grenzen Gesamtansicht: keine Messung");
-            }
-        }
         // Engine Stufe 2 Teil 1 (Weisung P12-176): Zeit und Netzdaten fuer den Bau von Stadt 1
         await StadtLastAsync(p);
-        await AlleGroessenAsync(a, f, "3D-Ansicht");
         a.ReiterZeigen(innen: false);
     }
 
@@ -966,23 +904,14 @@ public static partial class StadtbauMessung
             Fund("Leere Stadt: rote Funde: " + string.Join(" | ", a.AussenFunde.Where(x => x.Rot).Select(x => x.Text)));
         }
         await AlleGroessenAsync(a, f, "Leere Stadt Draufsicht");
-        a.DreiZeigen();
-        await a.DreiFertig;
-        if (a.Drei.Spiel is null)
-        {
-            Fund("Leere Stadt: 3D-Ansicht nicht gebaut");
-        }
-        Messwerte.Reihe("3D-Ansicht leere Stadt (Angabe)", a.DreiZeitMs);
         a.Karte.SetzenArt = AussenArt.Strasse;
         a.Karte.SetzenAn(8, 6);
         a.Karte.SetzenArt = null;
-        await a.DreiFertig;
         await a.AussenGeprueft;
-        if (a.Drei.Spiel is null)
+        if (a.AussenFunde.Any(x => x.Rot))
         {
-            Fund("Leere Stadt mit Strasse: 3D-Ansicht nicht gebaut");
+            Fund("Leere Stadt mit Strasse: rote Funde: " + string.Join(" | ", a.AussenFunde.Where(x => x.Rot).Select(x => x.Text)));
         }
-        await AlleGroessenAsync(a, f, "Leere Stadt 3D");
         a.ReiterZeigen(innen: false);
     }
 
@@ -1098,12 +1027,6 @@ public static partial class StadtbauMessung
         a.Karte.Waehlen(gesetzt);
         await BildAsync(a);
         await AlleGroessenAsync(a, f, "Blueprints");
-        a.DreiZeigen();
-        await a.DreiFertig;
-        if (a.Drei.Spiel is null)
-        {
-            Fund("Blueprint: 3D-Ansicht nicht gebaut");
-        }
         a.ReiterZeigen(innen: false);
 
         // Innenraum des neuen Gebaeudes (Meldung P12-23 Frage 1 a): kommt mit, gelber Hinweis draussen, Reiter Innenraeume
@@ -1375,21 +1298,8 @@ public static partial class StadtbauMessung
         }
     }
 
-    private static void DreiGrenze(string name, List<double> werte, bool einmalig)
-    {
-        Messwerte.Reihe(name, werte[^1]);
-        if (werte.Count > 0 && werte.All(w => w > Grenze) && (einmalig || werte.Count == 3))
-        {
-            Fund(string.Create(Inv, $"{name}: {werte.Min():F0} ms ueber Grenze {Grenze:F0} ms; Einzelmessungen {string.Join(", ", werte.Select(w => w.ToString("F0", Inv)))} ms")
-                + (einmalig ? " (einmaliger Messpunkt, nicht wiederholt)" : ""));
-        }
-    }
-
     private static int Ende()
     {
-        // Sammelliste 512 (A 1.52.0): Beleg, dass weitere 3D-Flaechen die Shader-Programme laden statt neu zu uebersetzen
-        Messwerte.Notiere("Shader-Programme: uebersetzt " + Lernplattform.Spiel.StadtFlaeche.ProgrammeUebersetzt.ToString(Inv) + ", aus dem Speicher geladen "
-            + Lernplattform.Spiel.StadtFlaeche.ProgrammeGeladen.ToString(Inv));
         Messwerte.Notiere(Funde.Count == 0 ? "URTEIL: gruen" : "URTEIL: rot (" + Funde.Count.ToString(Inv) + " Funde)");
         return Funde.Count == 0 ? 0 : 3;
     }

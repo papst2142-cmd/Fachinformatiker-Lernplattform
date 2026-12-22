@@ -1,5 +1,6 @@
 using Avalonia.Controls;
 using Lernplattform.Core.Diagnose;
+using Stadtbau.Core;
 
 namespace Stadtbau.Oberflaeche;
 
@@ -25,7 +26,7 @@ public sealed partial class Hauptansicht
         {
             // ohne Bildschirmangaben (unbekannt)
         }
-        return Hardware.Sammeln(_ordner.Wurzel, Lernplattform.Spiel.StadtFlaeche.ZuletztGrafik ?? "3D-Ansicht in dieser Sitzung noch nicht geöffnet",
+        return Hardware.Sammeln(_ordner.Wurzel, GodotAnsicht.GrafikGemerkt(_ordner) ?? "3D-Fenster auf diesem Gerät noch nicht geöffnet",
             bildschirm, "Stadtbau-Werkzeug (keine Grafikstufe)", "im Werkzeug nicht gemessen");
     }
 }

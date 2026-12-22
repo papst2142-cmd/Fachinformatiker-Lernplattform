@@ -121,47 +121,6 @@ public static partial class StadtbauMessung
             FundListe.SpringenAusFuerTests = false;
         }
 
-        // 3D: Kamera faehrt hin, Neigung bleibt
-        a.DreiZeigen();
-        await a.DreiFertig;
-        if (!a.Drei.GlBereit || a.Drei.AktuelleKamera is null)
-        {
-            Messwerte.Notiere("Fund antippen 3D: kein OpenGL auf diesem Rechner, nicht geprueft");
-        }
-        else
-        {
-            a.Bedienung3D.GanzeStadt();
-            await BildAsync(a);
-            var kam = a.Drei.AktuelleKamera;
-            var neigung = kam.Neigung;
-            var ziel = kam.Ziel;
-            FundListe.SpringenAusFuerTests = true;
-            try
-            {
-                knopf.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
-                await BildAsync(a);
-                if (Vector3.Distance(kam.Ziel, ziel) > 0.001f)
-                {
-                    Fund("Fund antippen 3D: Gegenprobe (Springen aus) hat die Kamera bewegt");
-                }
-            }
-            finally
-            {
-                FundListe.SpringenAusFuerTests = false;
-            }
-            knopf.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
-            await BildAsync(a);
-            if (Math.Abs(kam.ZielX - fund.X.Value) > 0.01 || Math.Abs(kam.ZielZ - fund.Y.Value) > 0.01)
-            {
-                Fund(string.Create(Inv, $"Fund antippen 3D: Kamera steht bei {kam.ZielX:F2}/{kam.ZielZ:F2} statt {fund.X:F2}/{fund.Y:F2}"));
-            }
-            if (Math.Abs(kam.Neigung - neigung) > 0.001f)
-            {
-                Fund("Fund antippen 3D: Neigung hat sich geaendert");
-            }
-            await AlleGroessenAsync(a, f, "Fund antippen 3D");
-            await GroesseAsync(a, f, Groessen[0].B, Groessen[0].H);
-        }
         a.ReiterZeigen(innen: false);
         await BildAsync(a);
 
@@ -209,51 +168,6 @@ public static partial class StadtbauMessung
             await AlleGroessenAsync(a, f, "Fund antippen Grundriss");
             await GroesseAsync(a, f, Groessen[0].B, Groessen[0].H);
         }
-
-        // Editor: Teil in der Luft auf dem 1. OG (rot), Antippen zeigt Ebene 1 und waehlt das Teil
-        a.ReiterZeigen(innen: false);
-        if (a.EntwurfOeffnen(null) is not { } e)
-        {
-            Fund("Fund antippen Editor: Editor oeffnet nicht");
-            return;
-        }
-        await e.Fertig;
-        var probe = Entwurf.Probehaus().Teile[0];
-        e.Entwurf.Setzen(probe.Id, 3, 3, 1, 0);
-        await e.Fertig;
-        await BildAsync(a);
-        e.EbeneSetzen(0);
-        if (FundKnopf(e.FundEintraege) is not { } teilKnopf)
-        {
-            Fund("Fund antippen Editor: kein antippbarer Fund fuer ein Teil in der Luft");
-        }
-        else
-        {
-            FundListe.SpringenAusFuerTests = true;
-            try
-            {
-                teilKnopf.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
-                if (e.Ebene != 0 || e.Auswahl >= 0)
-                {
-                    Fund("Fund antippen Editor: Gegenprobe (Springen aus) hat Ebene oder Auswahl geaendert");
-                }
-            }
-            finally
-            {
-                FundListe.SpringenAusFuerTests = false;
-            }
-            teilKnopf.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
-            await BildAsync(a);
-            var i = e.Entwurf.Teile.FindIndex(t => t.X == 3 && t.Y == 3 && t.Stockwerk == 1);
-            if (e.Ebene != 1 || e.Auswahl != i)
-            {
-                Fund(string.Create(Inv, $"Fund antippen Editor: Ebene {e.Ebene}, Auswahl {e.Auswahl} statt Ebene 1, Teil {i}"));
-            }
-            await AlleGroessenAsync(a, f, "Fund antippen Editor");
-            await GroesseAsync(a, f, Groessen[0].B, Groessen[0].H);
-        }
-        a.EntwurfSchliessen();
-        await BildAsync(a);
     }
 
     /// <summary>Erster Eintrag der Liste, der ein Knopf mit Fund und Stelle ist.</summary>

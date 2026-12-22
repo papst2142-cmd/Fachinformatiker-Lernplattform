@@ -1,4 +1,6 @@
-namespace Lernplattform.Core.Spiel.Probe;
+using Lernplattform.Core.Spiel.Probe;
+
+namespace Lernplattform.Tests;
 
 /// <summary>
 /// Patch A 1.20.3 (Weisung P12-454 Punkt 3): Regel der Messung „zurueck gegen die Gehrichtung“ (Bericht <c>spiel_bilder.log</c>). Je Teil
@@ -6,9 +8,10 @@ namespace Lernplattform.Core.Spiel.Probe;
 /// (Richtung der Figur im Bild davor) geht. Die Kamera geht zurueck, wenn sie sich von der Figur entfernt: das weiche Folgen
 /// (<see cref="Kamera.Folgen"/>) geht immer auf die Figur zu, auch wenn die Figur gerade umgekehrt ist und die Kamera darum gegen
 /// die neue Gehrichtung aufholt (bis A 1.20.2 zaehlte das als „Kamera zurueck“, die abklingenden Reihen im Bericht von Nico vom
-/// 28.11.2026). Steht die Kamera fast auf der Figur (Ich-Sicht), gilt fuer sie dieselbe Regel wie fuer die Figur. Nur Messung.
+/// 28.11.2026). Steht die Kamera fast auf der Figur (Ich-Sicht), gilt fuer sie dieselbe Regel wie fuer die Figur. Nur Messung;
+/// seit A 1.67.1 (altes 3D entfernt) nur noch Pruefregel der Tests <see cref="SpielRueckgangTests"/>.
 /// </summary>
-public static class Rueckgang
+internal static class Rueckgang
 {
     /// <summary>Ab so viel (Welt-Einheiten) gegen die Richtung zaehlt es als „zurueck“.</summary>
     public const float Ab = 0.002f;

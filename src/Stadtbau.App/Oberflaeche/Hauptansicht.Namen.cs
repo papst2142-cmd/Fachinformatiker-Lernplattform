@@ -59,7 +59,6 @@ public sealed partial class Hauptansicht
     {
         ChipMarkieren(_namenChip, Karte.NamenAn);
         AutomationProperties.SetName(_namenChip, Karte.NamenAn ? Texte.Gewaehlt(Texte.StadtteilNamen) : Texte.StadtteilNamen);
-        _namenChip.IsVisible = !_drei;
     }
 
     /// <summary>Stadtteil-Namen an oder aus (Knopf und Taste B).</summary>
@@ -67,11 +66,6 @@ public sealed partial class Hauptansicht
     {
         if (_projekt is null || _innen || _geschichteOffen)
         {
-            return;
-        }
-        if (_drei)
-        {
-            Melden(Texte.StadtteilNamenNurDraufsicht);
             return;
         }
         _namenFehler = null;

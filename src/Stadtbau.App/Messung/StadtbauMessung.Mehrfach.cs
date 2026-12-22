@@ -154,37 +154,6 @@ public static partial class StadtbauMessung
             k.GruppeSetzen(gruppe);
         }
         a.MehrereKnopf.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
-
-        // ---- 3D ----
-        a.DreiZeigen();
-        await a.DreiFertig;
-        var b3 = a.Bedienung3D;
-        if (a.Drei.GlBereit && a.Drei.AktuelleKamera is not null)
-        {
-            b3.GanzeStadt();
-            await BildAsync(b3);
-            k.Waehlen(null);
-            a.MehrereKnopf.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
-            FingerZug(b3, Bild(a, 4, 10), Bild(a, 12, 14));
-            if (k.Gruppe.Count != 3)
-            {
-                Fund("Mehrfach 3D: Rahmen mit dem Finger waehlt " + k.Gewaehlt.Count.ToString(Inv) + " statt 3 Baeume");
-            }
-            await AlleGroessenAsync(a, f, "Mehrfachauswahl 3D");
-            schritte = p.SchritteZurueck;
-            FingerZug(b3, Bild(a, 8, 12), Bild(a, 8, 15));
-            if (p.SchritteZurueck != schritte + 1 || baeume.Any(b => AussenBearbeitung.Lage(p.AussenStand, b).Y < 13.9))
-            {
-                Fund("Mehrfach 3D: Gruppe mit dem Finger ziehen ist nicht genau ein Schritt");
-            }
-            a.Rueckgaengig();
-            a.MehrereKnopf.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
-            k.Waehlen(null);
-        }
-        else
-        {
-            Messwerte.Notiere("Mehrfach 3D: kein OpenGL auf diesem Rechner, nicht geprueft");
-        }
         a.ReiterZeigen(innen: false);
         await BildAsync(a);
 
@@ -257,71 +226,6 @@ public static partial class StadtbauMessung
             Fund("Reihe: gesetzt " + Buesche().ToString(Inv) + " statt " + vorschau.Frei.ToString(Inv) + " (Vorschau = Schritt)");
         }
         a.Rueckgaengig();
-
-        // ---- Reihe in 3D ----
-        a.DreiZeigen();
-        await a.DreiFertig;
-        if (a.Drei.GlBereit && a.Drei.AktuelleKamera is not null)
-        {
-            b3.GanzeStadt();
-            await BildAsync(b3);
-            if (!k.ReiheAktiv)
-            {
-                a.AussenSetzenWaehlenFuerTests(AussenArt.Katalog, ReiheBusch);
-                a.ReiheSchalter!.IsChecked = true;
-            }
-            schritte = p.SchritteZurueck;
-            await MessenAsync("3D Reihe setzen (bis zum Bild)", a, () =>
-            {
-                b3.ReiheTippenFuerTests(Bild(a, 4, 16));
-                b3.ReiheTippenFuerTests(Bild(a, 12, 16));
-                gesetzt = Buesche();
-                return Task.CompletedTask;
-            }, () =>
-            {
-                a.Rueckgaengig();
-                return Task.CompletedTask;
-            });
-            if (p.SchritteZurueck != schritte + 1 || gesetzt < 5)
-            {
-                Fund("Reihe 3D: nicht genau ein Schritt (" + gesetzt.ToString(Inv) + " gesetzt)");
-            }
-            a.Rueckgaengig();
-            b3.ReiheTippenFuerTests(Bild(a, 20, 4));
-            b3.ReiheSchwebenFuerTests(Bild(a, 20, 12));
-            await BildAsync(b3);
-            if (b3.ReiheRahmen.Width < 1)
-            {
-                Fund("Reihe 3D: keine Vorschau am Boden");
-            }
-            await AlleGroessenAsync(a, f, "Reihe 3D");
-            // wie oben: nach den Groessen das Ende wieder auf (20, 12) (Windows meldet den Mauszeiger als Bewegung)
-            ZielNotieren("Reihe 3D", k.ReiheZiel);
-            b3.ReiheSchwebenFuerTests(Bild(a, 20, 12));
-            await BildAsync(b3);
-            // Weisung P12-137: die Infozeile liegt nicht unter der Kamera-Karte; Gegenprobe alte Lage (unten links) = Fund
-            if (b3.AnzeigenGezeichnet.Count == 0)
-            {
-                Fund("Reihe 3D: keine Infozeile gezeichnet");
-            }
-            Anzeigen.AltFuerTests = true;
-            try
-            {
-                b3.InvalidateVisual();
-                await BildAsync(b3);
-                if (AnzeigenPruefen(a, "Gegenprobe Reihe 3D alte Lage", melden: false) == 0)
-                {
-                    Fund("Gegenprobe Reihe 3D: Infozeile an der alten Stelle unter der Kamera-Karte nicht erkannt");
-                }
-            }
-            finally
-            {
-                Anzeigen.AltFuerTests = false;
-                b3.InvalidateVisual();
-                await BildAsync(b3);
-            }
-            k.ReiheAbbrechen();
-        }
         k.ReiheAn = false;
         a.SetzenBeenden();
         a.ReiterZeigen(innen: false);

@@ -228,29 +228,6 @@ public static partial class StadtbauMessung
         {
             Fund("Plätze: Karte aus vier Plätzen über den Grenzen je Stadtteil (" + stand + ")");
         }
-        a.DreiZeigen();
-        await a.DreiFertig;
-        await GroesseAsync(a, f, Groessen[0].B, Groessen[0].H);
-        for (var i = 0; i < 600 && a.Drei.GlBereit && !a.Drei.NachladenAktiv; i++)
-        {
-            await a.Drei.NaechstesBildAsync();
-        }
-        if (a.Drei.GlBereit)
-        {
-            if (!a.Drei.NachladenAktiv)
-            {
-                Fund("Plätze: die 3D-Ansicht der Karte aus vier Plätzen lädt nicht nach");
-            }
-            if (a.Drei.KachelnLoch != 0)
-            {
-                Fund(string.Create(Inv, $"Plätze: {a.Drei.KachelnLoch} Stadtteile im Bild weder nah noch fern gezeichnet (Loch)"));
-            }
-        }
-        else
-        {
-            Messwerte.Notiere("Plätze: 3D nicht geprüft (kein OpenGL auf diesem Rechner)");
-        }
-        await AlleGroessenAsync(a, f, "Vier Plätze 3D");
         a.ReiterZeigen(innen: false);
     }
 }

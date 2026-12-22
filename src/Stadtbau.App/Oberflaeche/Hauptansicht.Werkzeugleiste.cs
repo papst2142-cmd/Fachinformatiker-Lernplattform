@@ -160,12 +160,21 @@ public sealed partial class Hauptansicht
     /// <summary>Notiz setzen (Knopf und Taste N, nur in „Stadt von oben“).</summary>
     internal void NotizSetzenWaehlen()
     {
-        if (_drei)
-        {
-            Melden(Texte.NotizNurDraufsicht);
-            return;
-        }
         SetzenKnopfGedrueckt(_notizChip, true, () => AussenSetzenWaehlen(AussenArt.Notiz, null));
+    }
+
+    /// <summary>Knoepfe der Karte nach dem Zeigen von „Stadt von oben“.</summary>
+    private void KartenChipsZeigen()
+    {
+        ChipsZeigen();
+        if (_namenChip is not null)
+        {
+            NamenChipZeigen();
+        }
+        if (_plaetzeChip is not null)
+        {
+            PlaetzeChipZeigen();
+        }
     }
 
     /// <summary>Markierung der Knoepfe: der aktive Zustand wie ein betonter Knopf.</summary>
@@ -181,21 +190,17 @@ public sealed partial class Hauptansicht
         Avalonia.Automation.AutomationProperties.SetName(_mehrereChip, Karte.MehrereWaehlen ? Texte.Gewaehlt(Texte.MehrereWaehlen) : Texte.MehrereWaehlen);
         ChipMarkieren(_massbandChip, massband);
         ChipMarkieren(_ebenenChip, _ebenenKarte.IsVisible);
-        _ebenenChip.IsVisible = !_drei;
-        _notizChip.IsVisible = !_drei;
         if (_einfuegenChip is not null)
         {
-            _einfuegenChip.IsVisible = !_drei && !LeisteEingeklappt;
+            _einfuegenChip.IsVisible = !LeisteEingeklappt;
         }
         if (_waermeChip is not null)
         {
-            _waermeChip.IsVisible = !_drei;
-            _waermeLegende.IsVisible = Karte.WaermeAn && !_drei;
+            _waermeLegende.IsVisible = Karte.WaermeAn;
         }
-        _ebenenKarte.IsVisible &= !_drei;
         var aus = Karte.EbenenAus.Count;
         _ebenenHinweis.Text = Texte.EbenenAusHinweis(aus);
-        _ebenenHinweis.IsVisible = aus > 0 && !_drei && !LeisteEingeklappt;
+        _ebenenHinweis.IsVisible = aus > 0 && !LeisteEingeklappt;
         LeisteZeigen();
     }
 

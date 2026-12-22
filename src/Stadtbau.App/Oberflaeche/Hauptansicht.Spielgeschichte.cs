@@ -219,7 +219,6 @@ public sealed partial class Hauptansicht
         _geschichteOffen = true;
         _seite = null;
         _innen = false;
-        _drei = false;
         _geschichteListe = ort is not null;
         _geschichteAnsicht ??= GeschichteBauen();
         _geschichte ??= _daten is null ? null : Spielgeschichte.Aus(_daten.Inhalt, _projekt.AussenStand);

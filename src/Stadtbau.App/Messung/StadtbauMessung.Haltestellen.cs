@@ -164,37 +164,6 @@ public static partial class StadtbauMessung
         }
         Messwerte.Notiere($"  Bus: {bus.Halte.Count} Halte, Rundweg {bus.Laenge:0.0}, Figur weg und wieder: {weg && wieder}, Gegenprobe ohne Bus: {!ohneWeg}");
 
-        // 3D: die zweite Haltestelle weg, dann mit einem Tipp des Fingers setzen bis zum Bild
-        a.DreiZeigen();
-        await a.DreiFertig;
-        var b3 = a.Bedienung3D;
-        if (!a.Drei.GlBereit || a.Drei.AktuelleKamera is null)
-        {
-            Messwerte.Notiere("Haltestelle 3D: kein OpenGL auf diesem Rechner, nicht geprueft");
-            a.ReiterZeigen(innen: false);
-            return;
-        }
-        b3.GanzeStadt();
-        await BildAsync(b3);
-        var zahl = AussenBearbeitung.HaltListe(p.AussenStand, AussenArt.Haltestelle).Count;
-        var finger = new Pointer(Pointer.GetNextFreeId(), PointerType.Touch, true);
-        await MessenAsync("3D Haltestelle setzen (bis zum Bild)", b3, async () =>
-        {
-            Waehlen(a, haltKnopf, AussenArt.Haltestelle);
-            var bild = Bild(a, 6, 16.9);
-            Druck(b3, finger, bild);
-            Los(b3, finger, bild);
-            await a.DreiFertig;
-            if (AussenBearbeitung.HaltListe(p.AussenStand, AussenArt.Haltestelle).Count != zahl + 1)
-            {
-                Fund("Haltestelle 3D: ein Tipp hat keine Haltestelle gesetzt");
-            }
-        }, async () =>
-        {
-            a.Rueckgaengig();
-            await a.DreiFertig;
-        });
-        await AlleGroessenAsync(a, f, "Haltestelle 3D");
         a.ReiterZeigen(innen: false);
         await BildAsync(a);
     }

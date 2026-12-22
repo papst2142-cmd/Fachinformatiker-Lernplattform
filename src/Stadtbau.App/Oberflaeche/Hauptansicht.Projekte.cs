@@ -236,7 +236,7 @@ public sealed partial class Hauptansicht
         {
             ProjektSchliessen();
         }
-        else if (_projekt is null && _entwurf is null)
+        else if (_projekt is null)
         {
             StartZeigen();
         }
@@ -253,11 +253,6 @@ public sealed partial class Hauptansicht
         }
         Karte.SetzenBeenden();
         Karte.Waehlen(null);
-        if (_drei)
-        {
-            DreiTeileZeigen(false);
-        }
-        _drei = false;
         _innen = false;
         _geschichteOffen = false;
         QgSetzenBeenden();

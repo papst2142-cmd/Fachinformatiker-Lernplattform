@@ -118,36 +118,6 @@ public static partial class StadtbauMessung
         {
             Fund("Tuer setzen: Tipp fern des Hauses hat die Tuer versetzt (Gegenprobe)");
         }
-
-        // 3D: Ostwand antippen
-        if (k.TuerFuer != s)
-        {
-            k.TuerSetzenStarten(s, still: true);
-        }
-        a.DreiZeigen();
-        await a.DreiFertig;
-        var b3 = a.Bedienung3D;
-        if (!a.Drei.GlBereit || a.Drei.AktuelleKamera is null)
-        {
-            Messwerte.Notiere("Tuer setzen 3D: kein OpenGL auf diesem Rechner, nicht geprueft");
-        }
-        else
-        {
-            b3.GanzeStadt();
-            await BildAsync(b3);
-            if (k.TuerFuer != s)
-            {
-                k.TuerSetzenStarten(s, still: true);
-            }
-            b3.TuerTippenFuerTests(Bild(a, ost.X + 0.1, ost.Y));
-            await a.DreiFertig;
-            if (!AufWand(p, s, ost))
-            {
-                Fund("Tuer setzen 3D: Tipp auf die Ostwand legt die Tuer nicht dorthin");
-            }
-            await AlleGroessenAsync(a, f, "Tuer setzen 3D");
-            await GroesseAsync(a, f, Groessen[0].B, Groessen[0].H);
-        }
         k.TuerSetzenBeenden();
         a.ReiterZeigen(innen: false);
         await BildAsync(a);

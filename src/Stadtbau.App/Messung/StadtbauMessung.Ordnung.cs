@@ -274,23 +274,6 @@ public static partial class StadtbauMessung
             Fund("Pruefen: Kopf \"" + a.PruefenDraussen?.Titel + "\" statt \"" + soll + "\"");
         }
 
-        // (g) „?“ der 3D-Ansicht und Kamera-Karte mit den Knoepfen der 3D-Ansicht
-        a.DreiZeigen();
-        await BildAsync(a);
-        if (a.Hilfe3DKnopf is not { IsEffectivelyVisible: true } hilfe)
-        {
-            Fund("3D-Ansicht: Knopf \"?\" fehlt in der Kamera-Karte");
-        }
-        else
-        {
-            hilfe.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
-            await BildAsync(a);
-            if (!DialogMitTitel(Texte.Hilfe3D))
-            {
-                Fund("3D-Ansicht: \"?\" zeigt die Erklaerung nicht");
-            }
-            DialogSchliessen(Texte.Ok);
-        }
         a.ReiterZeigen(innen: false);
         await BildAsync(a);
     }

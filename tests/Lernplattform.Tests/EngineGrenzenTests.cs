@@ -9,7 +9,7 @@ namespace Lernplattform.Tests;
 /// Weisung P12-175 Punkt 2 (Engine festigen Stufe 1): die Trennlinie der eigenen Engine als Test.
 /// Engine = der gemeinsame Teil von Spiel und Werkzeug: Namensraeume <c>Lernplattform.Core.Spiel.Probe</c> und
 /// <c>Lernplattform.Core.Stadtbau</c> (Ordner <c>Core/Spiel/Probe/</c>, <c>Core/Stadtbau/</c>) und die Zeichenflaeche
-/// <c>App/Spiel/StadtFlaeche*.cs</c> (siehe <c>docs/ENGINE.md</c>).
+/// <c>src/Lernplattform.GodotEngine</c> (siehe <c>docs/ENGINE.md</c>).
 /// Regeln:
 /// (1) Engine-Code nutzt keinen Namensraum des Lernteils (<see cref="Lernteil"/>), nichts aus <c>Stadtbau.*</c> (Werkzeug)
 ///     und keine Oberflaeche des Lernteils.
@@ -367,25 +367,25 @@ public class EngineGrenzenTests
     }
 
     /// <summary>
-    /// Die Zeichenflaeche der Engine (<c>App/Spiel/StadtFlaeche*.cs</c>) liegt in der App, die dieses Testprojekt nicht
-    /// einbindet. Regel im Quelltext: jede <c>using</c>-Zeile und jeder voll ausgeschriebene Name <c>Lernplattform.…</c>
+    /// Die Stadt-Darstellung (<c>src/Lernplattform.GodotEngine</c>) nutzen Spiel und Werkzeug gemeinsam, dieses Testprojekt bindet
+    /// sie nicht ein. Regel im Quelltext: jede <c>using</c>-Zeile und jeder voll ausgeschriebene Name <c>Lernplattform.…</c>
     /// oder <c>Stadtbau.…</c> liegt nicht im Lernteil oder Werkzeug; dazu kein Bezeichner, der als Typ nur im Wurzel-
     /// Namensraum <c>Lernplattform</c> der App steht (der ist aus <c>Lernplattform.Spiel</c> ohne <c>using</c> sichtbar).
     /// </summary>
     [Fact]
-    public void StadtFlaeche_NutztKeinenLernteil_UndNichtsVomWerkzeug()
+    public void GodotEngine_NutztKeinenLernteil_UndNichtsVomWerkzeug()
     {
         var app = Path.Combine(Pfade.Wurzel, "src", "Lernplattform.App");
-        var dateien = Directory.GetFiles(Path.Combine(app, "Spiel"), "StadtFlaeche*.cs");
-        Assert.True(dateien.Length >= 2, "StadtFlaeche*.cs nicht gefunden");
+        var dateien = Directory.GetFiles(Path.Combine(Pfade.Wurzel, "src", "Lernplattform.GodotEngine"), "*.cs");
+        Assert.True(dateien.Length >= 10, "Dateien von Lernplattform.GodotEngine nicht gefunden");
         var wurzelTypen = WurzelTypen(app);
         Assert.Contains("App", wurzelTypen);
         var funde = dateien.SelectMany(d => AppFunde(File.ReadAllText(d), wurzelTypen).Select(f => $"{Path.GetFileName(d)}: {f}")).ToList();
-        Assert.True(funde.Count == 0, "StadtFlaeche nutzt Lernteil oder Werkzeug:\n" + string.Join("\n", funde));
+        Assert.True(funde.Count == 0, "GodotEngine nutzt Lernteil oder Werkzeug:\n" + string.Join("\n", funde));
     }
 
     [Fact]
-    public void Gegenprobe_StadtFlaeche_EingeschleusteZeilen_WerdenGefunden()
+    public void Gegenprobe_GodotEngine_EingeschleusteZeilen_WerdenGefunden()
     {
         var wurzelTypen = new HashSet<string> { "MainView" };
         Assert.Empty(AppFunde("using System;\nusing Lernplattform.Core.Spiel.Probe;\nvar x = Lernplattform.Core.Spiel.Py.Gleich(1, 1);", wurzelTypen));

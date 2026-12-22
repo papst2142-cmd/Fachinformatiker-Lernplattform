@@ -91,7 +91,7 @@ public sealed partial class Hauptansicht
     /// <summary>Knopf „Spiel ▾“: Seite oeffnen und Seitenleiste ausklappen, offen: Seitenleiste ein-/ausklappen.</summary>
     private void SpielMenueGedrueckt()
     {
-        if (_geschichteOffen && _entwurf is null)
+        if (_geschichteOffen)
         {
             _spielSeitenleiste.IsVisible = !_spielSeitenleiste.IsVisible;
             Antippbar(_spielRahmen ?? (Control)_spielSeitenleiste);

@@ -123,39 +123,6 @@ public static partial class StadtbauMessung
         k.ZiehAbbrechen();
         a.SetzenBeenden();
 
-        // 3D: zwei Tipps mit dem Finger, gruener Schatten der Maus
-        a.DreiZeigen();
-        await a.DreiFertig;
-        var b3 = a.Bedienung3D;
-        if (!a.Drei.GlBereit || a.Drei.AktuelleKamera is null)
-        {
-            Messwerte.Notiere("Fussweg zur Tuer 3D: kein OpenGL auf diesem Rechner, nicht geprueft");
-            a.ReiterZeigen(innen: false);
-            return;
-        }
-        b3.GanzeStadt();
-        await BildAsync(b3);
-        // in 3D vor der Tuer tippen (die Fassade liegt sonst vor dem Boden): naeher an der Tuer als an der Gehwegkante
-        ZiehWaehlen(a, 1);
-        FingerTipp(b3, Bild(a, 14.9, 19.95));
-        var maus = new Pointer(Pointer.GetNextFreeId(), PointerType.Mouse, true);
-        Bewegung(b3, maus, Bild(a, GehwegTipp.X, GehwegTipp.Y));
-        var gruen = await GeprueftAsync(b3);
-        if (!b3.SchattenDa || gruen != true)
-        {
-            Fund("Fussweg zur Tuer 3D: kein gruener Schatten von der Tuer bis zur Maus (" + b3.SchattenText + ")");
-        }
-        await AlleGroessenAsync(a, f, "Fussweg zur Tuer 3D Vorschau");
-        await GroesseAsync(a, f, Groessen[0].B, Groessen[0].H);
-        FingerTipp(b3, Bild(a, GehwegTipp.X, GehwegTipp.Y));
-        await a.DreiFertig;
-        await a.AussenGeprueft;
-        if (Wege() != 1 || !AmTuerEnde())
-        {
-            Fund(string.Create(CultureInfo.InvariantCulture, $"Fussweg zur Tuer 3D: zwei Tipps ergeben {Wege()} Wege, Ende an der Tuer: {AmTuerEnde()}"));
-        }
-        OhneRot("3D");
-        a.SetzenBeenden();
         a.ReiterZeigen(innen: false);
         await BildAsync(a);
         Messwerte.Notiere(string.Create(CultureInfo.InvariantCulture, $"Fussweg zur Tuer: fertig, {Wege()} Fussweg"));

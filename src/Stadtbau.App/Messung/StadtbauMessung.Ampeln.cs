@@ -80,37 +80,6 @@ public static partial class StadtbauMessung
         }
         k.SetzenBeenden();
 
-        // 3D: die Ampel weg, dann mit einem Tipp des Fingers auf die Kreuzung setzen bis zum Bild
-        a.Rueckgaengig();
-        a.DreiZeigen();
-        await a.DreiFertig;
-        var b3 = a.Bedienung3D;
-        if (!a.Drei.GlBereit || a.Drei.AktuelleKamera is null)
-        {
-            Messwerte.Notiere("Ampel 3D: kein OpenGL auf diesem Rechner, nicht geprueft");
-            a.ReiterZeigen(innen: false);
-            return;
-        }
-        b3.GanzeStadt();
-        await BildAsync(b3);
-        var finger = new Pointer(Pointer.GetNextFreeId(), PointerType.Touch, true);
-        await MessenAsync("3D Ampel setzen (bis zum Bild)", b3, async () =>
-        {
-            AmpelWaehlen(a, ampelKnopf);
-            var bild = Bild(a, 16.2, 8.2);
-            Druck(b3, finger, bild);
-            Los(b3, finger, bild);
-            await a.DreiFertig;
-            if (AussenBearbeitung.AmpelListe(p.AussenStand).Count != 1)
-            {
-                Fund("Ampel 3D: ein Tipp hat keine Ampel gesetzt");
-            }
-        }, async () =>
-        {
-            a.Rueckgaengig();
-            await a.DreiFertig;
-        });
-        await AlleGroessenAsync(a, f, "Ampel 3D");
         a.ReiterZeigen(innen: false);
         await BildAsync(a);
     }

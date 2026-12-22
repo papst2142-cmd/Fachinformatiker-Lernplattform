@@ -123,48 +123,6 @@ public static partial class StadtbauMessung
         await AlleGroessenAsync(a, f, "Wasser");
         await GroesseAsync(a, f, Groessen[0].B, Groessen[0].H);
 
-        // 3D: nach einer Aenderung am Teich bis zum Bild, Grenzen mit Teich und Steg
-        a.DreiZeigen();
-        await a.DreiFertig;
-        if (!a.Drei.GlBereit)
-        {
-            Messwerte.Notiere("Wasser 3D: kein OpenGL auf diesem Rechner, nicht gemessen");
-            a.ReiterZeigen(innen: false);
-            return;
-        }
-        var ecke = new AussenStelle(AussenArt.Teich, 0, 2);
-        var werte = new List<double>();
-        for (var i = 0; i < 3; i++)
-        {
-            k.Waehlen(ecke);
-            k.Verschieben(i % 2 == 0 ? 0.5 : -0.5, 0);
-            await a.DreiFertig;
-            werte.Add(a.DreiZeitMs);
-            if (a.DreiZeitMs <= Grenze)
-            {
-                break;
-            }
-            await Task.Delay(200);
-        }
-        DreiGrenze("Wasser 3D nach Aenderung", werte, einmalig: false);
-        if (a.Drei.Spiel?.Szene is { } szene && (szene.Teiche.Count != 1 || szene.Stege.Count != 1))
-        {
-            Fund("Wasser 3D: die Szene zeigt nicht den Teich und den Steg");
-        }
-        await a.GrenzenMessenAsync();
-        if (a.GrenzenDraussen is { } gz)
-        {
-            Messwerte.Notiere(string.Create(Inv, $"Grenzen Gesamtansicht Stadt 1 mit Teich und Steg (Nacht, Winter, Weihnachten): {gz.Dreiecke} Dreiecke, {gz.Aufrufe} Aufrufe"));
-            if (gz.Dreiecke > StadtbauGrenzen.Dreiecke || gz.Aufrufe > StadtbauGrenzen.Aufrufe)
-            {
-                Fund(string.Create(Inv, $"Grenzen mit Teich und Steg: {gz.Dreiecke} Dreiecke / {gz.Aufrufe} Aufrufe ueber {StadtbauGrenzen.Dreiecke} / {StadtbauGrenzen.Aufrufe}"));
-            }
-        }
-        else
-        {
-            Fund("Grenzen mit Teich und Steg: keine Messung");
-        }
-        await AlleGroessenAsync(a, f, "Wasser 3D");
         a.ReiterZeigen(innen: false);
         await BildAsync(a);
     }

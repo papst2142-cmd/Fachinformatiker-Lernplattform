@@ -33,32 +33,6 @@ public static partial class StadtbauMessung
         await FlaecheAsync(a, "Draufsicht", a.Karte, () => a.Karte.Zoom, a.Karte.StueckAnFuerTests,
             () => PythonJson.Text(p.AussenStand), alt => a.Karte.GesteAltFuerTests = alt);
 
-        // 3D (S 0.7.0): die Finger gehen an die Ebene zum Bauen ueber dem Bild; gleiche vier Faelle und Gegenprobe wie
-        // Draufsicht und Grundriss (Zoom = 1 / Kameraabstand)
-        a.DreiZeigen();
-        await a.DreiFertig;
-        if (!a.Drei.GlBereit || a.Drei.AktuelleKamera is null)
-        {
-            Messwerte.Notiere("Finger 3D: kein OpenGL auf diesem Rechner, nicht geprueft");
-        }
-        else
-        {
-            var b = a.Bedienung3D;
-            double Zoom3D() => 1 / a.Drei.AktuelleKamera!.Abstand;
-            await EinpassenAsync(b, Zoom3D, 1 / 10.0);
-            await FlaecheAsync(a, "3D", b, Zoom3D, x => b.TrefferAn(x) is not null,
-                () => PythonJson.Text(p.AussenStand), alt => b.GesteAltFuerTests = alt);
-            // Gegenprobe: ein Finger allein zoomt nicht (die Probe unterscheidet Zoomen vom Schieben)
-            var ein = a.Drei.AktuelleKamera!.Abstand;
-            if (Suchen(b, x => b.TrefferAn(x) is null) is { } frei)
-            {
-                await EinFingerAsync(b, frei);
-            }
-            if (Math.Abs(a.Drei.AktuelleKamera!.Abstand - ein) > 0.01)
-            {
-                Fund("Finger 3D Gegenprobe: ein Finger aendert den Zoom (Probe taugt nicht)");
-            }
-        }
         a.ReiterZeigen(innen: false);
         await BildAsync(a);
     }

@@ -319,10 +319,6 @@ public sealed class A1581FixTests
         Assert.Equal(0f, k.IchAnteilBild);
         Assert.Equal(1f, k.IchAnteil);
         Assert.NotEqual(k.Auge, k.AugeIch);
-        // Zwischenbild-Kopie nimmt die Sperre mit
-        var kopie = new Kamera(0, 0, 10);
-        kopie.ZustandVon(k);
-        Assert.True(kopie.IchGesperrt);
         k.IchGesperrt = false;
         Assert.Equal(k.AugeIch, k.Auge);
     }

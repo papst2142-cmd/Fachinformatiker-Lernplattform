@@ -12,6 +12,9 @@ namespace Lernplattform.Spiel.Godot;
 /// </summary>
 public static class GodotOptionen
 {
+    /// <summary>Ueberschrift ueber der Zeile (Nico Bild-OK 08.12.2026).</summary>
+    public const string Titel = "Zeichenweg";
+
     public const string ZeilenAnfang = "Neue Darstellung nutzt: ";
 
     private const string BilderJeSekunde = "Bilder je Sekunde";

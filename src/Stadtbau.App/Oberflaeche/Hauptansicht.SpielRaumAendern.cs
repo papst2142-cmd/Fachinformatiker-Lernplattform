@@ -373,7 +373,5 @@ public sealed partial class Hauptansicht
         SpielRaumFlaeche.InvalidateVisual();
         SpielRaumMasseZeigen(schluessel);
         SpielRaumAendernZeigen();
-        _spielRaum3DGebaut = null;
-        SpielRaum3DAktualisieren();
     }
 }

@@ -26,34 +26,24 @@ public static partial class StadtbauMessung
         await a.AussenGeprueft;
         a.ReiterZeigen(innen: false);
         await GroesseAsync(a, f, Groessen[0].B, Groessen[0].H);
-        var e = a.EntwurfOeffnen(null);
-        if (e is null)
-        {
-            Fund("Obergeschosse: Editor oeffnet nicht");
-            return;
-        }
+        var e = new EntwurfAblauf(new Entwurf());
         var haus = Entwurf.Probehaus(3);
         foreach (var t in haus.Teile)
         {
             e.Entwurf.Setzen(t.Id, t.X, t.Y, t.Stockwerk, t.Dreh);
         }
         e.Entwurf.EingangFestlegen(e.Entwurf.Teile.FindIndex(t => t.Name == "building-door-window"));
-        await e.Fertig;
-        if (e.Funde.Count > 0)
+        var funde = e.Entwurf.Pruefen(Katalog.Bauteil);
+        if (funde.Count > 0)
         {
-            Fund("Obergeschosse: Probehaus mit 2 OG hat Funde " + string.Join(" | ", e.Funde.Select(x => x.Text)));
+            Fund("Obergeschosse: Probehaus mit 2 OG hat Funde " + string.Join(" | ", funde.Select(x => x.Text)));
         }
-        e.GanzZeigen();
-        await BildAsync(a);
-        await AlleGroessenAsync(a, f, "Obergeschosse Entwurf");
-        await GroesseAsync(a, f, Groessen[0].B, Groessen[0].H);
-        if (a.EntwurfSpeichern(TurmName) is { } grund)
+        if (e.Speichern(TurmName, a.Ablage, a.Projekt, DateTime.Now, out _) is { } grund)
         {
             Fund("Obergeschosse: Speichern ging nicht: " + grund);
-            a.EntwurfSchliessen();
             return;
         }
-        a.EntwurfSchliessen();
+        a.BlueprintsZeigen();
         var bp = a.EigeneBlueprints().FirstOrDefault(b => b.Name == TurmName);
         if (bp?.Innenraum is not { } innen || Etagen.Anzahl(innen) != 2 || Etagen.Uebergaenge(innen, "").Count != 2)
         {
@@ -162,34 +152,27 @@ public static partial class StadtbauMessung
         }
 
         // Editor: Entwurf geaendert (2. OG schmaler), gelber Hinweis mit „Vorschlag neu“, danach keiner
-        var weiter = a.EntwurfOeffnen(a.EigeneBlueprints().First(b => b.Name == TurmName));
+        var weiter = Entwurf.Aus(a.EigeneBlueprints().First(b => b.Name == TurmName));
         if (weiter is null)
         {
             Fund("Obergeschosse: Weiterbauen oeffnet nicht");
             return;
         }
-        await weiter.Fertig;
-        foreach (var i in Enumerable.Range(0, weiter.Entwurf.Teile.Count).Reverse().Where(i => weiter.Entwurf.Teile[i].Stockwerk >= 2 && weiter.Entwurf.Teile[i].X == 0))
+        foreach (var i in Enumerable.Range(0, weiter.Teile.Count).Reverse().Where(i => weiter.Teile[i].Stockwerk >= 2 && weiter.Teile[i].X == 0))
         {
-            weiter.Entwurf.Loeschen(i);
+            weiter.Loeschen(i);
         }
-        weiter.Entwurf.Setzen(Bauteile.Praefix + "roof-flat-center", 0, 0, 2, 0);
-        weiter.Entwurf.Setzen(Bauteile.Praefix + "roof-flat-center", 0, 1, 2, 0);
-        await weiter.Fertig;
-        await BildAsync(a);
-        if (weiter.VorschlagNeuKnopf is null || weiter.Funde.Any(z => z.Rot))
+        weiter.Setzen(Bauteile.Praefix + "roof-flat-center", 0, 0, 2, 0);
+        weiter.Setzen(Bauteile.Praefix + "roof-flat-center", 0, 1, 2, 0);
+        if (weiter.EtagenHinweise().Count == 0 || weiter.Pruefen(Katalog.Bauteil) is var nachher && nachher.Any(z => z.Rot))
         {
-            Fund("Obergeschosse Editor: kein gelber Hinweis mit „" + Texte.EtagenVorschlagNeu + "“ oder rote Funde: " + string.Join(" | ", weiter.Funde.Select(z => z.Text)));
+            Fund("Obergeschosse Editor: kein gelber Hinweis fuer „" + Texte.EtagenVorschlagNeu + "“ oder rote Funde: " + string.Join(" | ", weiter.Pruefen(Katalog.Bauteil).Select(z => z.Text)));
         }
-        await AlleGroessenAsync(a, f, "Obergeschosse Entwurf Hinweis");
-        await GroesseAsync(a, f, Groessen[0].B, Groessen[0].H);
-        weiter.VorschlagNeu();
-        await weiter.Fertig;
-        if (weiter.VorschlagNeuKnopf is not null)
+        weiter.EtagenNeu = true;
+        if (weiter.EtagenHinweise().Count > 0)
         {
             Fund("Obergeschosse Editor: nach „" + Texte.EtagenVorschlagNeu + "“ bleibt der Hinweis");
         }
-        a.EntwurfSchliessen();
         a.ReiterZeigen(innen: false);
         await BildAsync(a);
     }

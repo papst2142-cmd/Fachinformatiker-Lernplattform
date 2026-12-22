@@ -97,7 +97,6 @@ public sealed partial class Hauptansicht
         Karte.SetzenBeenden();
         _geschichteOffen = true;
         _innen = false;
-        _drei = false;
         _seite = seite;
         _geschichte ??= _daten is null ? null : Spielgeschichte.Aus(_daten.Inhalt, _projekt.AussenStand);
         // S 0.70.0: Quests der Fachrichtungs-Pakete (beim ersten Mal lesen und laden, im Hintergrund)

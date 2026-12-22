@@ -163,38 +163,6 @@ public static partial class StadtbauMessung
         }
         await GroesseAsync(a, f, Groessen[0].B, Groessen[0].H);
 
-        // 3D: den Huegel weg, dann mit einem Tipp des Fingers setzen bis zum Bild
-        p.AussenAendern("Hügel", aa => AussenBearbeitung.Loeschen(aa, new AussenStelle(AussenArt.Huegel, 0)));
-        a.DreiZeigen();
-        await a.DreiFertig;
-        var b3 = a.Bedienung3D;
-        if (!a.Drei.GlBereit || a.Drei.AktuelleKamera is null)
-        {
-            Messwerte.Notiere("Huegel 3D: kein OpenGL auf diesem Rechner, nicht geprueft");
-            a.ReiterZeigen(innen: false);
-            return;
-        }
-        b3.GanzeStadt();
-        await BildAsync(b3);
-        var finger3 = new Pointer(Pointer.GetNextFreeId(), PointerType.Touch, true);
-        await MessenAsync("3D Huegel setzen (bis zum Bild)", b3, async () =>
-        {
-            HuegelWaehlen(a, huegelKnopf);
-            var bild = Bild(a, 16, 12);
-            Druck(b3, finger3, bild);
-            Los(b3, finger3, bild);
-            await a.DreiFertig;
-            if (AussenBearbeitung.HuegelListe(p.AussenStand).Count != 1)
-            {
-                Fund("Huegel 3D: ein Tipp hat keinen Huegel gesetzt");
-            }
-        }, async () =>
-        {
-            a.Rueckgaengig();
-            await a.DreiFertig;
-        });
-        await AlleGroessenAsync(a, f, "Huegel 3D");
-        a.Karte.SetzenBeenden();
         a.ReiterZeigen(innen: false);
         await BildAsync(a);
     }

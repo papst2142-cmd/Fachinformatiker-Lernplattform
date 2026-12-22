@@ -1,86 +1,92 @@
 using Avalonia.Controls;
+using Lernplattform.Views;
 using Stadtbau.Core;
 using Texte = Stadtbau.Core.Texte;
 
 namespace Stadtbau.Oberflaeche;
 
 /// <summary>
-/// S 0.82.0 (Weisung P12-959, Plan P456-03 Stufe W1, Nico 2a, WG-01 Frage 4a): Wahl "Ansicht: bisher / Godot (Test)" im Menue
-/// Einstellungen (nur waehlbar, wo das Godot-Werkzeug im Paket liegt, <see cref="GodotAnsicht.Verfuegbar"/>; sonst ausgegraut
-/// "nicht verfügbar", WG-01 Frage 5a, Weisung P12-962) und der Start des
-/// Godot-Werkzeugs am Knopf "3D-Ansicht": vorher speichern, dann im eigenen Fenster mit dem offenen Projekt starten und warten
-/// (nie zwei Programme, die dieselbe Projektdatei schreiben), danach das Projekt neu laden. Mit "bisher" bleibt alles wie heute.
-/// Weisung P12-964: das Godot-Werkzeug bekommt die Vorschau (Tag/Nacht, Jahreszeit, Fest) und die Skalierung dieses Fensters mit.
+/// Das 3D-Fenster des Werkzeugs (Godot, seit S 0.82.0 zur Wahl, seit S 0.84.0 die einzige 3D-Ansicht): „3D-Ansicht“, „In 3D bauen“,
+/// „Räume des Spiels“ in 3D und „Gebäude entwerfen“ oeffnen es mit dem offenen Projekt gleich an der richtigen Stelle. Vorher wird
+/// gespeichert; solange das Fenster offen ist, wartet das Werkzeug (nie zwei Programme, die dieselbe Projektdatei schreiben) und
+/// nimmt keine Eingaben an; danach laedt es das Projekt neu. Weisung P12-964: das Fenster bekommt die Skalierung mit.
 /// </summary>
 public partial class Hauptansicht
 {
-    private Button? _ansichtEintrag;
     private bool _godotLaeuft;
 
-    private void AnsichtEintragBauen(Button eintrag)
-    {
-        _ansichtEintrag = eintrag;
-        eintrag.IsEnabled = GodotAnsicht.Verfuegbar;
-        AnsichtTextSetzen();
-    }
+    /// <summary>Nur Start-Test: Argumente des letzten Starts.</summary>
+    internal IReadOnlyList<string>? GodotArgumenteFuerTests { get; private set; }
 
-    private void AnsichtTextSetzen()
+    /// <summary>3D-Fenster mit dem offenen Projekt starten und warten; danach das Projekt neu laden. <paramref name="ziel"/>:
+    /// <see cref="GodotAnsicht.ZielSchalter"/>. Ohne Projekt nur fuer „Gebäude entwerfen“.</summary>
+    public async Task GodotAnsichtAsync(string? ziel = null)
     {
-        if (_ansichtEintrag?.Content is TextBlock t)
-        {
-            t.Text = GodotAnsicht.Verfuegbar ? Texte.AnsichtText(WerkzeugEinstellungen.AnsichtGodot(_ordner)) : Texte.AnsichtNichtVerfuegbar;
-        }
-    }
-
-    private void AnsichtUmschalten()
-    {
-        try
-        {
-            WerkzeugEinstellungen.AnsichtGodotSetzen(_ordner, !WerkzeugEinstellungen.AnsichtGodot(_ordner));
-        }
-        catch (Exception e) when (e is IOException or UnauthorizedAccessException)
-        {
-            _ordner.Fehler("Ansicht merken: " + e.Message);
-        }
-        AnsichtTextSetzen();
-    }
-
-    /// <summary>Godot-Werkzeug mit dem offenen Projekt starten und warten; danach das Projekt neu laden. <paramref name="ziel"/>:
-    /// <see cref="GodotAnsicht.ZielSchalter"/>.</summary>
-    internal async Task GodotAnsichtAsync(string? ziel = null)
-    {
-        if (_projekt is null || _godotLaeuft || GodotAnsicht.Starter is not { } starter)
+        if (_godotLaeuft || (_projekt is null && ziel != GodotAnsicht.ZielEntwurf))
         {
             return;
         }
+        if (GodotAnsicht.Starter is not { } starter)
+        {
+            Melden(Texte.Ansicht3DFehlt);
+            return;
+        }
         _godotLaeuft = true;
-        var datei = _projekt.Datei;
+        var datei = _projekt?.Datei;
         try
         {
-            if (!_projekt.NurLesen)
+            if (_projekt is { NurLesen: false } p)
             {
-                _projekt.Speichern(vonHand: false);
+                p.Speichern(vonHand: false);
             }
             Melden(Texte.AnsichtGodotLaeuft);
-            var rueck = await starter(GodotAnsicht.Argumente(_ordner, _projekt.NurLesen ? null : datei, _einstellung, TopLevel.GetTopLevel(this)?.RenderScaling ?? 1.0, ziel));
+            var argumente = GodotAnsicht.Argumente(_ordner, datei, null, TopLevel.GetTopLevel(this)?.RenderScaling ?? 1.0, ziel);
+            GodotArgumenteFuerTests = argumente;
+            int rueck;
+            using (Dialog.Warten(Texte.AnsichtGodotLaeuft))
+            {
+                rueck = await starter(argumente);
+            }
             if (rueck != 0)
             {
-                _ordner.Fehler("Godot-Ansicht endete mit " + rueck);
+                _ordner.Fehler("3D-Fenster endete mit " + rueck);
             }
-            if (!_projekt.NurLesen)
-            {
-                ProjektLaden(datei);
-            }
+            NachDemFenster(datei, ziel);
             Melden(Texte.AnsichtGodotFertig);
         }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException or InvalidOperationException or System.ComponentModel.Win32Exception)
         {
-            _ordner.Fehler("Godot-Ansicht: " + e.Message);
+            _ordner.Fehler("3D-Fenster: " + e.Message);
             Melden(Texte.AnsichtGodotFehler);
         }
         finally
         {
             _godotLaeuft = false;
+        }
+    }
+
+    /// <summary>Das Projekt neu laden; aus dem Grundriss oder einem Raum des Spiels gestartet, steht man danach wieder dort.</summary>
+    private void NachDemFenster(string? datei, string? ziel)
+    {
+        if (datei is null)
+        {
+            return;
+        }
+        if (_projekt is { NurLesen: false })
+        {
+            ProjektLaden(datei);
+        }
+        if (GodotAnsicht.InnenAus(ziel) is not { } ort)
+        {
+            return;
+        }
+        if (SpielRaeume.Ist(ort))
+        {
+            SpielRaeumeZeigen(ort);
+        }
+        else
+        {
+            OrtOeffnen(ort);
         }
     }
 }

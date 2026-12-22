@@ -65,33 +65,6 @@ public static partial class StadtbauMessung
         await a.AussenGeprueft;
         await a.GrenzenLiveFertig;
 
-        // Zaehlung = gezeichnetes Bild (3D-Ansicht, Szene der Grenzen)
-        a.DreiZeigen();
-        await a.DreiFertig;
-        if (await a.ZaehlungVergleichenAsync() is { } v)
-        {
-            Messwerte.Notiere(string.Create(Inv, $"Grenzen live: Zaehlung ohne Grafikkarte gegen das Bild der 3D-Ansicht: {v.Bilder} Bilder, {v.Abweichungen.Count} Abweichungen"));
-            foreach (var z in v.Abweichungen.Take(10))
-            {
-                Fund("Grenzen live: Zaehlung weicht vom gezeichneten Bild ab: " + z);
-            }
-        }
-        else
-        {
-            Messwerte.Notiere("Grenzen live: Zaehlung nicht mit dem Bild verglichen (kein OpenGL oder kein Instancing auf diesem Rechner)");
-        }
-        // Welle S 0.75.0 (Weisung P12-578, G3a): Verdeckung im Werkzeug (Bild gleich, Zaehlung, Gegenprobe, Rechenzeit)
-        if (await a.VerdeckungVergleichenAsync() is { } verdeckung)
-        {
-            foreach (var z in verdeckung)
-            {
-                Fund(z);
-            }
-        }
-        else
-        {
-            Messwerte.Notiere("Werkzeug: Verdeckung nicht verglichen (kein OpenGL oder kein Instancing auf diesem Rechner)");
-        }
         // Gegenprobe der Zaehlung: ohne Sichtkegel liegt die teuerste Nahansicht hoeher
         GrenzenLive.OhneSparenFuerTests = true;
         try
@@ -107,7 +80,6 @@ public static partial class StadtbauMessung
         {
             GrenzenLive.OhneSparenFuerTests = false;
         }
-        await AlleGroessenAsync(a, f, "Grenzen live 3D");
         a.ReiterZeigen(innen: false);
 
         // Waermekarte: Knopf, nur Felder auf der Karte, Legende

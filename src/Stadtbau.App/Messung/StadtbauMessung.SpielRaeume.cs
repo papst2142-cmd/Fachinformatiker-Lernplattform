@@ -79,48 +79,6 @@ public static partial class StadtbauMessung
         await AlleGroessenAsync(a, f, "Räume des Spiels 2D");
         await GroesseAsync(a, f, Groessen[0].B, Groessen[0].H);
 
-        // 3D: Wohnung, Bitweiche, Serverfarm
-        if (a.SpielRaum3DKnopf is not { } drei || !drei.IsEffectivelyVisible)
-        {
-            Fund("Räume des Spiels: Knopf „" + Texte.SpielRaum3DKnopf + "“ fehlt");
-            return;
-        }
-        drei.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
-        await a.SpielRaum3DFertig;
-        await BildAsync(a);
-        if (!a.ZeigtSpielRaum3D)
-        {
-            Fund("Räume des Spiels: „" + Texte.SpielRaum3DKnopf + "“ zeigt den Raum nicht in 3D");
-            return;
-        }
-        if (!a.SpielRaum3DFlaeche.GlBereit)
-        {
-            Messwerte.Notiere("Räume des Spiels 3D: kein OpenGL auf diesem Rechner, Hinweis gezeigt (" + a.SpielRaum3DStatusText + ")");
-        }
-        else
-        {
-            foreach (var (schluessel, ansicht) in new[] { (liste[0].Schluessel, "zuhause"), ("spiel:buero:bitweiche", "buero"), ("spiel:serverfarm", Innenraum.Serverfarm) })
-            {
-                a.SpielRaumOeffnen(schluessel);
-                await a.SpielRaum3DFertig;
-                await BildAsync(a);
-                var innen = a.SpielRaum3DFlaeche.Spiel?.Innen;
-                if (innen?.Ansicht != ansicht || a.SpielRaum3DStatusText.Length > 0 || !ReferenceEquals(innen, a.SpielRaum3DInnen)
-                    || p.SpielRaum(schluessel) is not { } werkzeug || PythonGleich(werkzeug.Gebaeude, innen.Gebaeude) is false)
-                {
-                    Fund("Räume des Spiels 3D: " + schluessel + " zeigt \"" + innen?.Ansicht + "\" oder einen anderen Grundriss (" + a.SpielRaum3DStatusText + ")");
-                }
-            }
-        }
-        await AlleGroessenAsync(a, f, "Räume des Spiels 3D");
-        await GroesseAsync(a, f, Groessen[0].B, Groessen[0].H);
-        a.SpielRaum2DKnopf?.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
-        await BildAsync(a);
-        if (a.ZeigtSpielRaum3D || !a.SpielRaumFlaeche.IsEffectivelyVisible)
-        {
-            Fund("Räume des Spiels: „" + Texte.Innen3DZurueck + "“ zeigt den Grundriss nicht wieder");
-        }
-
         // zurueck zu den Innenraeumen der Stadt
         a.ReiterZeigen(innen: true);
         await BildAsync(a);
@@ -325,6 +283,4 @@ public static partial class StadtbauMessung
         await GroesseAsync(a, f, Groessen[0].B, Groessen[0].H);
     }
 
-    private static bool PythonGleich(object? a, object? b) =>
-        Lernplattform.Core.Daten.PythonJson.Text(a) == Lernplattform.Core.Daten.PythonJson.Text(b);
 }

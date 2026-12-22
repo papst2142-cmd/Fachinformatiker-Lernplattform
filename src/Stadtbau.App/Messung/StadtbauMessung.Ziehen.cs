@@ -175,60 +175,6 @@ public static partial class StadtbauMessung
         await AlleGroessenAsync(a, f, "Fussweg gewaehlt");
         a.SetzenBeenden();
 
-        // 3D: zwei Tipps mit dem Finger, Schatten der Maus, Rechtsklick bricht ab
-        a.DreiZeigen();
-        await a.DreiFertig;
-        var b3 = a.Bedienung3D;
-        if (!a.Drei.GlBereit || a.Drei.AktuelleKamera is null)
-        {
-            Messwerte.Notiere("Ziehen 3D: kein OpenGL auf diesem Rechner, nicht geprueft");
-            a.ReiterZeigen(innen: false);
-            return;
-        }
-        b3.GanzeStadt();
-        await BildAsync(b3);
-        var vorher = Strassen();
-        await MessenAsync("3D Strasse ziehen (bis zum Bild)", b3, async () =>
-        {
-            ZiehWaehlen(a, 0);
-            FingerTipp(b3, Bild(a, 4, 14));
-            FingerTipp(b3, Bild(a, 14, 14));
-            await a.DreiFertig;
-            if (Strassen() != vorher + 1)
-            {
-                Fund("Ziehen 3D: zwei Tipps haben keine Strasse gezogen");
-            }
-        }, async () =>
-        {
-            a.Rueckgaengig();
-            await a.DreiFertig;
-        });
-        a.Rueckgaengig();
-        await a.DreiFertig;
-
-        // Schatten folgt der Maus, gruen
-        ZiehWaehlen(a, 0);
-        FingerTipp(b3, Bild(a, 4, 14));
-        var maus = new Pointer(Pointer.GetNextFreeId(), PointerType.Mouse, true);
-        Bewegung(b3, maus, Bild(a, 14, 14));
-        var gruen = await GeprueftAsync(b3);
-        if (!b3.SchattenDa || gruen != true)
-        {
-            Fund("Ziehen 3D: kein gruener Schatten vom Anfang bis zur Maus (" + b3.SchattenText + ")");
-        }
-        await AlleGroessenAsync(a, f, "Ziehen 3D Vorschau");
-        await GroesseAsync(a, f, Groessen[0].B, Groessen[0].H);
-        // Rechtsklick ohne Bewegung: der Anfang faellt weg, das Ziehen bleibt
-        var rechts = new Pointer(Pointer.GetNextFreeId(), PointerType.Mouse, true);
-        var rp = Bild(a, 10, 10);
-        b3.RaiseEvent(new PointerPressedEventArgs(b3, rechts, b3, rp, 0, new PointerPointProperties(RawInputModifiers.RightMouseButton, PointerUpdateKind.RightButtonPressed), KeyModifiers.None));
-        b3.RaiseEvent(new PointerReleasedEventArgs(b3, rechts, b3, rp, 0, new PointerPointProperties(RawInputModifiers.None, PointerUpdateKind.RightButtonReleased), KeyModifiers.None, MouseButton.Right));
-        await BildAsync(b3);
-        if (k.ZiehAnfang is not null || k.ZiehArtAktiv is null || b3.SchattenDa)
-        {
-            Fund("Ziehen 3D: Rechtsklick ohne Bewegung bricht den Anfang nicht ab");
-        }
-        a.SetzenBeenden();
         a.ReiterZeigen(innen: false);
         await BildAsync(a);
         Messwerte.Notiere(string.Create(ZiehInv, $"Ziehen: fertig, {Strassen()} Strassen, {Fusswege.Alle(Objekt(p.AussenStand["stadtdaten"])).Count} Fussweg"));

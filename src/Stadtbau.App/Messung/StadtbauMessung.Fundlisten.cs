@@ -66,12 +66,6 @@ public static partial class StadtbauMessung
         }
         await BildAsync(a);
 
-        // 3D
-        a.DreiZeigen();
-        await BildAsync(a);
-        ListenPruefen(a, "3D", a.InnenRot);
-        await AlleGroessenAsync(a, f, "Fundlisten 3D");
-
         // Antippen von draussen: Grundriss des Elektromarkts an der Stelle
         a.ReiterZeigen(innen: false);
         await BildAsync(a);
@@ -103,20 +97,6 @@ public static partial class StadtbauMessung
         }
         await AlleGroessenAsync(a, f, "Fundlisten Grundriss");
 
-        // Editor
-        var e = a.EntwurfOeffnen(null);
-        await BildAsync(a);
-        if (e is null)
-        {
-            Fund("Fundlisten Editor: Editor laesst sich nicht oeffnen");
-        }
-        else
-        {
-            ListenPruefen(a, "Editor", a.InnenRot);
-            await AlleGroessenAsync(a, f, "Fundlisten Editor");
-            a.EntwurfSchliessen();
-            await BildAsync(a);
-        }
         a.ReiterZeigen(innen: false);
         await BildAsync(a);
     }
