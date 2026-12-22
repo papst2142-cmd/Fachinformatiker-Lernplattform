@@ -24,6 +24,13 @@ public static class TabletUpdate
     /// <summary>Update-Quelle (setzt MainActivity des Werkzeugs).</summary>
     public static Func<HandyQuelle>? Quelle { get; set; }
 
+    /// <summary>
+    /// S 0.84.0 (Teil T7): im Godot-Fenster am Tablet laden, pruefen und uebergeben nicht hier, sondern die Start-Activity im
+    /// Hauptprozess (<see cref="TabletBote.Einspielen"/>, dort mit <see cref="UebergebenAsync"/> wie bisher); Ergebnis wie dort
+    /// (null = an Android uebergeben, sonst der Grund). Gesetzt, wird <see cref="Quelle"/> hier nicht gebraucht.
+    /// </summary>
+    public static Func<UpdateAngebot, Action<string>, Task<string?>>? Uebergabe { get; set; }
+
     private static UpdateAngebot? _angebot;
 
     private static string Protokollordner => StadtbauApp.Ordner.Wurzel;
@@ -35,7 +42,9 @@ public static class TabletUpdate
     /// <summary>Fenster "Neue Version" mit "Jetzt aktualisieren": Erlaubnis, Laden, Pruefen, Uebergabe an Android.</summary>
     internal static async Task AnbietenAsync(UpdateErgebnis e, Action<string> fehler)
     {
-        if (e.Angebot is not { } angebot || Geraet is not { } geraet || Quelle is not { } neu)
+        var neu = Quelle;
+        var uebergabe = Uebergabe;
+        if (e.Angebot is not { } angebot || Geraet is not { } geraet || (neu is null && uebergabe is null))
         {
             return;
         }
@@ -54,7 +63,7 @@ public static class TabletUpdate
         string? problem;
         using (Dialog.Warten(Texte.UpdateLaedt))
         {
-            problem = await Task.Run(() => UebergebenAsync(neu(), angebot, fehler));
+            problem = await Task.Run(() => uebergabe is not null ? uebergabe(angebot, fehler) : UebergebenAsync(neu!(), angebot, fehler));
         }
         if (problem is null)
         {
@@ -110,6 +119,10 @@ public static class TabletUpdate
         Updateprotokoll.Schreiben(erlaubt ? "Erlaubnis erteilt." : "Erlaubnis nicht erteilt.", Protokollordner);
         return erlaubt;
     }
+
+    /// <summary>S 0.84.0 (Teil T7): Rueckmeldung von Android, die die Start-Activity ins Fenster weiterreicht (Text aus
+    /// <see cref="TabletAktualisierung.Rueckmeldung"/>): dasselbe Fenster wie bei <see cref="Rueckmeldung"/>.</summary>
+    public static Task FehlerMeldenAsync(string text, string? seite) => FehlerZeigenAsync(text, seite);
 
     /// <summary>Jeder Fehler am Tablet: Fenster mit dem Grund und dem Knopf "Zur Download-Seite".</summary>
     private static async Task FehlerZeigenAsync(string text, string? seite)

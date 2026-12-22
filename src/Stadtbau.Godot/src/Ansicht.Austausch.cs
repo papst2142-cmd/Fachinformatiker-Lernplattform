@@ -27,6 +27,11 @@ public partial class Ansicht
             return;
         }
         _endeGeschrieben = true;
+        if (FingerprobeAn && _projekt is { } p)
+        {
+            // Emulator-Probe B2: Baeume im offenen Projekt beim Ende (danach liest ein neuer Prozess die Datei, --baeume-zaehlen)
+            FingerMelden("nachher " + Baeume(p));
+        }
         try
         {
             GodotAnsicht.EndeSchreiben(ordner, DateTimeOffset.UtcNow.ToUnixTimeMilliseconds());

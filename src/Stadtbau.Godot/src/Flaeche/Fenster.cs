@@ -47,6 +47,11 @@ internal sealed partial class Fenster(string[] argumente) : Node, Messung.IFenst
             Aktualisierung.Pruefen = () => UpdateBote.PruefenAsync(starter, () => B.Dispatcher.UIThread.Post(() => _ = BeendenAsync()));
         }
         StadtbauApp.Quelle = Quelle.Lesen;
+        if (!startTest)
+        {
+            // Teil T7: am Tablet Update, Geraeteangaben und Beenden ueber die Start-Activity (Fenster.Tablet.cs)
+            TabletEinrichten();
+        }
         if (SynchronizationContext.Current is { } kontext and not Buehne.FehlerKontext)
         {
             SynchronizationContext.SetSynchronizationContext(new Buehne.FehlerKontext(kontext));

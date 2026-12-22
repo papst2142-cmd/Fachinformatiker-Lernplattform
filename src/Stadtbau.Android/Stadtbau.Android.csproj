@@ -32,10 +32,13 @@
   <!-- S 0.6.0: Android-Teil des Updates gemeinsam mit der Lernplattform (eine Datei, beide Programme bauen sie) -->
   <ItemGroup>
     <Compile Include="..\Lernplattform.Android\HandyInstaller.cs" Link="HandyInstaller.cs" />
-    <!-- S 0.61.1 (Weisung P12-350, Sammelliste 435): Dichte sofort uebernehmen und Konfig-Probe, gemeinsam mit der Lernplattform -->
-    <Compile Include="..\Lernplattform.Android\Dichte.cs" Link="Dichte.cs" />
-    <Compile Include="..\Lernplattform.Android\KonfigProbe.cs" Link="KonfigProbe.cs" />
+    <!-- S 0.84.0 (Teil T7): Dichte.cs und KonfigProbe.cs gehoerten zum alten Fenster (Avalonia); die Konfig-Probe des Werkzeugs
+         misst seitdem das Godot-Fenster (Ansicht.java, werkzeuge/stadtbau/ansicht_emulator.sh) -->
     <Compile Include="..\Lernplattform.Android\GeraetZusatz.cs" Link="GeraetZusatz.cs" />
+  </ItemGroup>
+  <!-- Teil T7: geltende Fassung von Stadt 1 fuer die Emulator-Probe B1 (GodotAnsichtStart.GeltendeFassung) -->
+  <ItemGroup>
+    <EmbeddedResource Include="..\..\inhalte_csharp\spiel\stadtbau\aktiv.json" LogicalName="aktiv.json" Visible="false" />
   </ItemGroup>
 
   <ItemGroup>
@@ -44,13 +47,10 @@
     </AndroidResource>
   </ItemGroup>
 
+  <!-- S 0.84.0 (Teil T7): ohne das alte Fenster (Stadtbau.App, Avalonia); Update und Angaben fuer das Godot-Fenster aus der
+       Oberflaeche ohne Avalonia (Stadtbau.Flaeche) -->
   <ItemGroup>
-    <PackageReference Include="Avalonia.Android" />
-    <PackageReference Include="Xamarin.AndroidX.Core.SplashScreen" />
-  </ItemGroup>
-
-  <ItemGroup>
-    <ProjectReference Include="..\Stadtbau.App\Stadtbau.App.csproj" />
+    <ProjectReference Include="..\Stadtbau.Flaeche\Stadtbau.Flaeche.csproj" />
   </ItemGroup>
   <!-- S 0.84.0 (Weisung P12-1008): 3D-Ansicht in Godot als Activity "Ansicht" (nur mit -p:GodotAar=..., sonst wie bisher) -->
   <Import Project="Godot/Godot.targets" />

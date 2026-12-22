@@ -35,13 +35,22 @@ public partial class Ansicht
     /// <summary>Vor dem Oeffnen: neues Projekt fuer die Probe anlegen (nur ohne <c>--projekt</c>); gibt die Datei zurueck.</summary>
     private string? BauprobeProjektAnlegen()
     {
-        if ((BauprobeOrdner ?? InnenprobeOrdner ?? EntwurfprobeOrdner) is null || Wert("--projekt") is not null)
+        if (((BauprobeOrdner ?? InnenprobeOrdner ?? EntwurfprobeOrdner) is null && !FingerprobeAn) || Wert("--projekt") is not null)
         {
             return null;
         }
-        var p = Projekt.Neu("Bauprobe", _vorrat.Aktiv, _ordner, leer: TeilbauLeer ? (60, 40) : null);
+        // Teil T7: auch die Fingerprobe (B2) legt ihr Projekt selbst an; bis S 0.83.0 tat das das alte Fenster der App
+        var p = Projekt.Neu(FingerprobeAn ? "Fingerprobe" : "Bauprobe", _vorrat.Aktiv, _ordner, leer: TeilbauLeer ? (60, 40) : null);
         p.Speichern(vonHand: true);
-        GD.Print("BAUPROBE Projekt " + p.Datei);
+        if (FingerprobeAn)
+        {
+            FingerMelden("projekt " + p.Datei);
+            FingerMelden("vorher " + Baeume(p));
+        }
+        else
+        {
+            GD.Print("BAUPROBE Projekt " + p.Datei);
+        }
         return p.Datei;
     }
 

@@ -8,7 +8,8 @@
 # B2: eine Runde ueber die Oberflaeche mit einer Aenderung per Finger: die Ansicht nennt, wohin getippt werden soll ("finger <n> <x> <y>"),
 #   diese Datei tippt (adb shell input tap): Knopf "Baum", Boden, Knopf "Speichern", Zurueck-Taste.
 # Gruen, wenn alle n Runden mit Rueckgabe 0 (ende.txt) zurueckkommen, der Werkzeug-Prozess derselbe bleibt, jede Runde einen
-# eigenen Prozess ":ansicht" hatte, die Stadt in jeder Runde stand, nach B2 genau ein Baum mehr im Werkzeug UND in der Datei steht und
+# eigenen Prozess ":ansicht" hatte (B2 zwei: Aenderung, dann frisches Lesen der Datei), die Stadt in jeder Runde stand, nach B2 genau
+# ein Baum mehr im Werkzeug UND in der neu gelesenen Datei steht und
 # weder ein Absturz noch ein Speicher-Abbruch im Protokoll steht; B1 muss die Nummer aus aktiv.json gezeigt haben. Bilder: ansicht_<r>.png, finger_<n>.png, zurueck_<r>.png.
 #   ansicht_emulator.sh <apk> <ausgabeordner> <runden>
 set -uo pipefail
@@ -83,14 +84,17 @@ speicher = [z for z in speicher if re.search(r"lowmemorykiller|lmkd|low memory|l
 geltend = str(json.load(open(sys.argv[3], encoding="utf-8"))["stadt1"])
 fassung = sorted(set(re.findall(r"runde=\d+ .*fassung=(\d+)", t)))
 f = re.search(r"finger_ergebnis ms=(\d+) baeume_vorher=(\d+) baeume_werkzeug=(\d+) baeume_datei=(\d+)", t)
-b2 = f is not None and int(f[3]) == int(f[2]) + 1 and int(f[4]) == int(f[2]) + 1 and enden.count("zurueck") == 1
+# B2 hat zwei Fenster: die Aenderung per Finger (endet mit "zurueck") und ein neues Fenster, das nur die gespeicherte Datei liest
+# und ihre Baeume zaehlt (endet mit "zaehlen", baut keine Stadt); so belegt eine frische Lesung die Datei (seit S 0.84.0 ohne altes Fenster)
+b2 = (f is not None and int(f[3]) == int(f[2]) + 1 and int(f[4]) == int(f[2]) + 1 and enden.count("zurueck") == 1
+      and enden.count("zaehlen") == 1)
 print(f"Runden: {len(runden)} von {n}, mit ende.txt: {len(gut)}, Werkzeug-Prozess: {sorted(pids)}, Ansicht-Prozesse: {starts}")
 print(f"Stadt stand: {steht}x, Ende der Ansicht: {enden}, App sah ende.txt: {weg}, Abstuerze/Fehler: {len(absturz)}, Speicher-Abbrueche: {len(speicher)}")
 for z in re.findall(r"STADTBAU_GODOT (?:stadt_\w+|bereit|rechner|feste_rechnung|finger_\w+)[^\n]*|Stadt rechnen: Inhalt[^\n]*|Stadt gerechnet:[^\n]*", t):
     print("  " + z[:260])
 print(f"B1 geltende Fassung {geltend}, gezeigt {fassung}; B2 Finger: " + (f[0] if f else "kein Ergebnis"))
-ok = (len(runden) == n and len(gut) == n and len(pids) == 1 and len(set(starts)) == n + 1 and steht == n + 1
-      and enden.count("ende_nach") == n and weg.count("ja") == n + 1 and not absturz and not speicher and fassung == [geltend] and b2)
+ok = (len(runden) == n and len(gut) == n and len(pids) == 1 and len(set(starts)) == n + 2 and steht == n + 1
+      and enden.count("ende_nach") == n and len(enden) == n + 2 and weg.count("ja") == n + 2 and not absturz and not speicher and fassung == [geltend] and b2)
 print("ERGEBNIS: " + ("gruen" if ok else "rot"))
 sys.exit(0 if ok else 1)
 PY

@@ -60,6 +60,13 @@ public partial class Ansicht : StadtBild
         else if ((Wert("--projekt") ?? BauprobeProjektAnlegen()) is { } datei)
         {
             ProjektOeffnen(datei);
+            if (AlleArgs().Contains("--baeume-zaehlen") && _projekt is { } gelesen)
+            {
+                // Emulator-Probe B2 (Teil T7): dieselbe Datei in einem neuen Prozess frisch von der Platte gelesen, dann zu
+                FingerMelden("gelesen " + Baeume(gelesen));
+                AustauschEnde("zaehlen");
+                GetTree().Quit();
+            }
         }
         else if (Wert("--fassung") is { } n)
         {

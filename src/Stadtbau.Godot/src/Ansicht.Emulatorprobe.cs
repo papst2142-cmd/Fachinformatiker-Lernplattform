@@ -20,6 +20,19 @@ public partial class Ansicht
 {
     private static readonly bool FingerprobeAn = AlleArgs().Contains("--fingerprobe");
 
+    /// <summary>Emulator-Probe B2: Zeile fuer die App (finger.txt im Austausch-Ordner; GD.Print liest sie nicht).</summary>
+    private static void FingerMelden(string zeile)
+    {
+        GD.Print("STADTBAU_GODOT finger_" + zeile.Replace(' ', '=', StringComparison.Ordinal));
+        if (Wert(GodotAnsicht.AustauschSchalter) is { } ordner)
+        {
+            File.AppendAllLines(Path.Combine(ordner, "finger.txt"), [zeile]);
+        }
+    }
+
+    /// <summary>Baeume im Projekt (Emulator-Probe B2).</summary>
+    private static int Baeume(Projekt p) => AussenBearbeitung.Alle(p.AussenStand).Count(z => z.Stelle.Art == AussenArt.Baum);
+
     private int _fingerSchritt;
     private int _fingerNummer;
     private int _fingerVersuch;
