@@ -161,7 +161,8 @@ public class BedienungTests
             {
                 foreach (System.Text.RegularExpressions.Match m in System.Text.RegularExpressions.Regex.Matches(zeile.Split(" when ")[0], @"\bKey\.([A-Z][A-Za-z0-9]*)\b|(?<=case |or )""([A-Z][A-Za-z]*)"""))
                 {
-                    tasten.Add(AussenAblauf.TasteAusGodot(m.Groups[1].Success ? m.Groups[1].Value : m.Groups[2].Value));
+                    // nur Key.<Name> ist ein Name von Godot; die Texte in den Auswertungen sind schon Namen des Werkzeugs („Back“ = Ruecktaste)
+                    tasten.Add(m.Groups[1].Success ? AussenAblauf.TasteAusGodot(m.Groups[1].Value) : m.Groups[2].Value);
                 }
             }
         }
