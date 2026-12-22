@@ -66,10 +66,18 @@ public sealed partial class Hauptansicht
         {
             werte[2] = jetzt;
         }
-        var zeile = new Grid { ColumnDefinitions = new ColumnDefinitions("*,Auto,Auto,Auto,Auto"), ColumnSpacing = 4 };
+        // mit dem Finger steht der Name ueber den Feldern: jedes Feld ist dann breit genug zum Tippen
+        var finger = Schrift.Finger;
+        var zeile = finger
+            ? new Grid { ColumnDefinitions = new ColumnDefinitions("*,*,*,Auto"), RowDefinitions = new RowDefinitions("Auto,Auto"), ColumnSpacing = 6, RowSpacing = 4 }
+            : new Grid { ColumnDefinitions = new ColumnDefinitions("*,Auto,Auto,Auto,Auto"), ColumnSpacing = 4 };
         var titel = Schrift.Text(name, "Klein", FontWeight.Bold);
         titel.VerticalAlignment = VerticalAlignment.Center;
         titel.TextWrapping = TextWrapping.NoWrap;
+        if (finger)
+        {
+            Grid.SetColumnSpan(titel, 4);
+        }
         zeile.Children.Add(titel);
         for (var i = 0; i < werte.Length; i++)
         {
@@ -87,7 +95,8 @@ public sealed partial class Hauptansicht
                     HorizontalAlignment = HorizontalAlignment.Stretch,
                     VerticalAlignment = VerticalAlignment.Stretch,
                 }.Farbe(Border.BorderBrushProperty, "Pinsel.field_border"),
-                Width = 36,
+                Width = finger ? double.NaN : 36,
+                HorizontalAlignment = finger ? HorizontalAlignment.Stretch : HorizontalAlignment.Left,
                 Height = Button.Bedienhoehe,
                 Padding = new Thickness(gewaehlt ? 1 : 3),
                 Margin = new Thickness(0),
@@ -100,7 +109,8 @@ public sealed partial class Hauptansicht
             }.Farbe(Button.BorderBrushProperty, gewaehlt ? "Pinsel.accent" : "Pinsel.card")
                 .Vorlese(name + " " + farbname + (gewaehlt ? ", gewählt" : "")).Mit(name + ": " + farbname);
             feld.Click += (_, _) => setzen(wert);
-            Grid.SetColumn(feld, i + 1);
+            Grid.SetColumn(feld, finger ? i : i + 1);
+            Grid.SetRow(feld, finger ? 1 : 0);
             zeile.Children.Add(feld);
         }
         var offen = _farbeOffen && FarbWahl.Teil == teil;
@@ -118,7 +128,8 @@ public sealed partial class Hauptansicht
         {
             FarbeKnopf = mehr;
         }
-        Grid.SetColumn(mehr, 4);
+        Grid.SetColumn(mehr, finger ? 3 : 4);
+        Grid.SetRow(mehr, finger ? 1 : 0);
         zeile.Children.Add(mehr);
         return zeile;
     }

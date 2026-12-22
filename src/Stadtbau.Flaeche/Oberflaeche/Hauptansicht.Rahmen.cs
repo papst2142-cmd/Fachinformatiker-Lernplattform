@@ -196,6 +196,10 @@ public sealed partial class Hauptansicht
         }
         if (menue == _allesMenue)
         {
+            if (_menueKarte.Child is ScrollViewer vorher)
+            {
+                vorher.Content = null;
+            }
             _menueKarte.Child = null;
             _allesMenue.Children.Clear();
             _allesMenue.Children.Add(_projektMenue);

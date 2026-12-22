@@ -72,7 +72,41 @@ internal sealed partial class Buehne : Control
 
     private static double Jetzt => Time.GetTicksUsec() / 1000.0;
 
-    public override void _Process(double delta)
+    /// <summary>
+    /// Ein Fehler in der Oberflaeche beendet nur diesen einen Schritt und steht in fehler.log (wie im bisherigen Fenster);
+    /// ohne das landete er nur im Protokoll von Godot, und ein Knopf tat ohne jeden Hinweis nichts.
+    /// </summary>
+    private static void Gesichert(Action schritt)
+    {
+        try
+        {
+            schritt();
+        }
+        catch (Exception e)
+        {
+            FehlerMelden(e);
+        }
+    }
+
+    internal static void FehlerMelden(Exception e)
+    {
+        GD.PushError(e.ToString());
+        StadtbauApp.Ordner.FehlerEinmal("Oberflaeche", e);
+    }
+
+    /// <summary>Fehler aus Aufgaben, auf die niemand wartet (async void), gehen denselben Weg.</summary>
+    internal sealed class FehlerKontext(SynchronizationContext innen) : SynchronizationContext
+    {
+        public override void Post(SendOrPostCallback d, object? state) => innen.Post(s => Gesichert(() => d(s)), state);
+
+        public override void Send(SendOrPostCallback d, object? state) => innen.Send(d, state);
+
+        public override SynchronizationContext CreateCopy() => this;
+    }
+
+    public override void _Process(double delta) => Gesichert(Schritt);
+
+    private void Schritt()
     {
         var tastatur = Bildschirmtastatur ? DisplayServer.VirtualKeyboardGetHeight() : 0;
         if (tastatur != _tastatur)
@@ -239,7 +273,7 @@ internal sealed partial class Buehne : Control
         Ereignis = e;
         try
         {
-            Verteilen(e);
+            Gesichert(() => Verteilen(e));
         }
         finally
         {

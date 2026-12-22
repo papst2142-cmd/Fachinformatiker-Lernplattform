@@ -285,6 +285,11 @@ public sealed partial class Hauptansicht
     private void MenueZeigen(Button anker, StackPanel menue)
     {
         _menueAnker = anker;
+        // das Menue aus seinem bisherigen Rahmen loesen, sonst haette es beim zweiten Oeffnen zwei Eltern
+        if (_menueKarte.Child is ScrollViewer vorher)
+        {
+            vorher.Content = null;
+        }
         _menueKarte.Child = null;
         foreach (var teil in menue == _allesMenue ? [] : (StackPanel[])[_projektMenue, _einstellungenMenue])
         {

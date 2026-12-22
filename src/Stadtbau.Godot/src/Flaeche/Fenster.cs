@@ -36,6 +36,10 @@ internal sealed partial class Fenster(string[] argumente) : Node
             StadtbauApp.Ordner = new Werkzeugordner(ordner);
         }
         StadtbauApp.Quelle = Quelle.Lesen;
+        if (SynchronizationContext.Current is { } kontext and not Buehne.FehlerKontext)
+        {
+            SynchronizationContext.SetSynchronizationContext(new Buehne.FehlerKontext(kontext));
+        }
         B.Dispatcher.UIThread.Uhr = () => Time.GetTicksUsec() / 1000.0;
         B.Schrift.Finger = OS.HasFeature("mobile") || argumente.Contains("--finger");
         StadtbauApp.Einrichten();
