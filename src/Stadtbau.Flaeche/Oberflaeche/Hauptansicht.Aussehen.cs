@@ -206,12 +206,13 @@ public sealed partial class Hauptansicht
         var fassung = _projekt.Basis;
         var innen = _projekt.Innenraeume();
         var daten = _projekt.Daten;
+        var vorrat = _projekt.PruefVorrat;
         var fertig = _aussehenFertig;
         var laternen = _projekt.LaternenFuerVorschau();
         // die Funde vor dem Tausch haengen nur vom Stand ab: je Stand einmal gerechnet (jede weitere Vorlage rechnet nur „nachher“)
         if (_aussehenVorher is not { } gemerkt || gemerkt.Stand != _aussenStand || gemerkt.Funde.IsFaulted || gemerkt.Funde.IsCanceled)
         {
-            gemerkt = (_aussenStand, Task.Run(() => Bauen3D.Pruefen(vorherStand, fassung, innen, daten)));
+            gemerkt = (_aussenStand, Task.Run(() => Bauen3D.Pruefen(vorherStand, fassung, innen, daten, vorrat)));
             _aussehenVorher = gemerkt;
         }
         var vorher = gemerkt.Funde;
@@ -220,7 +221,7 @@ public sealed partial class Hauptansicht
         // (gleiches Ergebnis)
         _ = Hintergrund(Task.Run(async () =>
         {
-            var nachherFunde = Bauen3D.Pruefen(laternen(kopie), fassung, innen, daten);
+            var nachherFunde = Bauen3D.Pruefen(laternen(kopie), fassung, innen, daten, vorrat);
             return Bauen3D.NeuRot(await vorher.ConfigureAwait(false), nachherFunde);
         }))
             .ContinueWith(t => Dispatcher.UIThread.Post(() =>

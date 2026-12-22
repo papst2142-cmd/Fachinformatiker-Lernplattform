@@ -53,6 +53,60 @@ public class V3bSchnellTests
         Assert.True(rot > 0, welche + ": kein roter Fund");
     }
 
+    /// <summary>
+    /// S 0.84.0: die Vorschau (3D-Schatten, Aussehen) prueft mit Vorrat und ohne Laufzeiten; ihre roten Funde sind nach jedem
+    /// Schritt und nach Rueckgaengig genau die der Liste rechts, die alles neu rechnet.
+    /// </summary>
+    [Theory]
+    [MemberData(nameof(Staedte))]
+    public void Vorschau_MitVorrat_GleicheRoteFundeWieDieListe(string welche, int schritte)
+    {
+        var p = WerkzeugSchnellTests.Oeffnen(welche);
+        var z = new Random(4813);
+        var rot = 0;
+        void Vergleichen()
+        {
+            var liste = Projekt.PruefenAussen(p.Stand(), Daten.Spiel, Aussen.Bauten(p.AussenStand)).Where(x => x.Rot).Select(x => x.ToString()).ToList();
+            var vorschau = Bauen3D.Pruefen(p.AussenStand, p.Basis, p.Innenraeume(), p.Daten, p.PruefVorrat);
+            Assert.Equal(liste, vorschau.Where(x => x.Rot).Select(x => x.ToString()));
+            rot += liste.Count;
+        }
+        Vergleichen();
+        for (var s = 0; s < schritte; s++)
+        {
+            p.AussenAendern("Schritt", a => WerkzeugSchnellTests.Verschieben(a, z));
+            Vergleichen();
+        }
+        Assert.True(rot > 0, welche + ": kein roter Fund");
+        while (p.Rueckgaengig())
+        {
+            Vergleichen();
+        }
+        Vergleichen();
+        // Gegenprobe: der Vorrat wird wirklich benutzt
+        Assert.True(p.PruefVorrat.Orte.Uebernommen > 5, welche + ": nichts aus dem Vorrat");
+    }
+
+    /// <summary>Gegenprobe: ein falsch uebernommener Ort faellt im Vergleich auf (ein Haus auf einem anderen).</summary>
+    [Fact]
+    public void Gegenprobe_Vorschau_FalschUebernommenerOrt_GibtAndereFunde()
+    {
+        var p = WerkzeugSchnellTests.Oeffnen("fassung0");
+        var vorrat = new StadtbauPruefung.PruefVorrat();
+        List<string> Rot(StadtbauPruefung.PruefVorrat? v) =>
+            [.. Bauen3D.Pruefen(p.AussenStand, p.Basis, p.Innenraeume(), p.Daten, v).Where(x => x.Rot).Select(x => x.ToString())];
+        Assert.Equal(Rot(null), Rot(vorrat));
+        var haeuser = AussenBearbeitung.Alle(p.AussenStand).Where(x => x.Stelle.Art == AussenArt.Haus).ToList();
+        var (von, nach) = (AussenBearbeitung.HausMitte(p.AussenStand, haeuser[0].Stelle), AussenBearbeitung.HausMitte(p.AussenStand, haeuser[1].Stelle));
+        p.AussenAendern("Haus auf Haus", a => AussenBearbeitung.Verschieben(a, haeuser[0].Stelle, nach.X - von.X, nach.Y - von.Y));
+        var richtig = Rot(null);
+        Assert.NotEmpty(richtig);
+        vorrat.Spaet.FalschUebernehmenFuerTests = vorrat.Neu.FalschUebernehmenFuerTests = true;
+        Assert.NotEqual(richtig, Rot(vorrat));
+        vorrat.Spaet.FalschUebernehmenFuerTests = vorrat.Neu.FalschUebernehmenFuerTests = false;
+        Assert.Equal(richtig, Rot(vorrat));
+    }
+
     [Theory]
     [InlineData("aktiv")]
     [InlineData("testkarte")]
