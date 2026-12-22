@@ -695,6 +695,11 @@ public sealed partial class Hauptansicht : UserControl
         innen = innen && _projekt.Innenorte.Count > 0;
         _innen = innen;
         _geschichteOffen = false;
+        if (_status.Text == Texte.GebaeudeEntwerfen)
+        {
+            // die Meldung des Editors gilt hier nicht mehr
+            _status.Text = "";
+        }
         if (innen)
         {
             _innenAnsicht ??= InnenBauen();
@@ -1781,7 +1786,7 @@ public sealed partial class Hauptansicht : UserControl
         };
         while (true)
         {
-            if (await Dialog.Zeigen(Texte.BlueprintTitel, inhalt, Texte.Speichern, Texte.Abbrechen) != 0)
+            if (await Dialog.Zeigen(Texte.BlueprintTitel, inhalt, Texte.BlueprintSpeichernKnopf, Texte.Abbrechen) != 0)
             {
                 return;
             }

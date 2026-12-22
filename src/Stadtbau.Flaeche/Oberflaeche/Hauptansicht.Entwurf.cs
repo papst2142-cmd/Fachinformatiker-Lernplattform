@@ -33,6 +33,9 @@ public sealed partial class Hauptansicht
     /// <summary>Eigene Gebaeude (Blueprints im Format 2) zum Weiterbauen.</summary>
     public List<Blueprint> EigeneBlueprints() => EntwurfAblauf.EigeneBlueprints(_ordner);
 
+    /// <summary>Im offenen Gebaeude stehen Teile, die noch in keinem Blueprint sind.</summary>
+    internal bool EntwurfUngespeichert => EntwurfOffen is { Ungespeichert: true } a && a.Entwurf.Teile.Count > 0;
+
     /// <summary>Das angefangene Gebaeude, auch waehrend eine andere Seite zu sehen ist (null = keins).</summary>
     internal EntwurfAblauf? EntwurfOffen => _entwurfSeite is null ? null : StadtbauApp.Drei?.Entwurf.Ablauf;
 
@@ -335,7 +338,7 @@ public sealed partial class Hauptansicht
     /// <summary>Das Gebaeude schliessen, bei ungespeicherten Teilen mit Rueckfrage; danach <paramref name="weiter"/>.</summary>
     private async Task EntwurfVerlassenAsync(Action weiter)
     {
-        if (EntwurfOffen is { Ungespeichert: true } a && a.Entwurf.Teile.Count > 0
+        if (EntwurfUngespeichert
             && await Dialog.Zeigen(Texte.EntwurfZurueck, Texte.EntwurfZurueckFrage, Texte.EntwurfVerwerfen, Texte.Abbrechen) != 0)
         {
             return;
@@ -357,7 +360,7 @@ public sealed partial class Hauptansicht
             Spacing = 8,
             Children = { Schrift.Text(Texte.BlueprintName, gewicht: FontWeight.Bold).Fuer(name), name, Schrift.Text(Texte.BlueprintNameHinweis, "Klein", farbe: "Pinsel.muted"), fehler },
         };
-        while (await Dialog.Zeigen(Texte.EntwurfSpeichern, inhalt, Texte.Speichern, Texte.Abbrechen) == 0)
+        while (await Dialog.Zeigen(Texte.EntwurfSpeichern, inhalt, Texte.BlueprintSpeichernKnopf, Texte.Abbrechen) == 0)
         {
             var neu = (name.Text ?? "").Trim();
             if (e.Speichern(neu) is not { } grund)

@@ -693,6 +693,9 @@ public static partial class Texte
     public const string EntwurfKeineEigenen = "Noch kein eigenes Gebäude als Blueprint gespeichert.";
     public const string EntwurfZurueck = "Zurück zur Stadt";
     public const string EntwurfZurueckFrage = "Das Gebäude ist noch nicht als Blueprint gespeichert. Trotzdem zurück zur Stadt? Was du gebaut hast, geht dann verloren.";
+    /// <summary>Knopf im Fenster „Als Blueprint speichern“ (der Text des Menues spricht vom Projekt).</summary>
+    public const string BlueprintSpeichernKnopf = "Speichern";
+    public const string EntwurfBeendenFrage = "Das Gebäude ist noch nicht als Blueprint gespeichert. Trotzdem beenden? Was du gebaut hast, geht dann verloren.";
     public const string EntwurfVerwerfen = "Ja, verwerfen";
     public const string EntwurfTitelNeu = "Neues Gebäude";
     public const string EntwurfHinweis = "Teil links antippen, dann das Feld im Raster antippen. Ein Finger setzt oder wählt, zwei Finger bewegen die Kamera.";

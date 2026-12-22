@@ -145,6 +145,14 @@ public static class Dialog
         fenster.Background = new SolidColorBrush(Color.FromArgb(0x99, 0, 0, 0));
         fenster.KeyDown += (_, e) =>
         {
+            // Eingabe in einem einzeiligen Feld bestaetigt wie der erste Knopf
+            if (e.Key == Key.Enter && e.KeyModifiers == KeyModifiers.None && e.Source is TextBox { AcceptsReturn: false }
+                && reihe.Children.FirstOrDefault(k => k.IsEnabled) is Button erster)
+            {
+                e.Handled = true;
+                erster.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+                return;
+            }
             if (e.Key == Key.Escape)
             {
                 e.Handled = true;
@@ -164,7 +172,12 @@ public static class Dialog
         // Fokus auf den ersten Knopf (Eingabe/Leertaste bestaetigt), W4: den ersten freigegebenen, Phase 5: die Vorgabe;
         // FW6 (Sammelliste 62): das Fenster beginnt trotzdem oben beim Titel
         // Welle A 0.81.0 (P12-272): ein Fenster nur mit X (ohne Knoepfe unten) gibt dem X den Fokus
-        FokusOhneRollen(rollen, () =>
+        // S 0.84.0: fragt das Fenster nach einem Text, steht der Cursor gleich im Feld (am Tablet nicht: dort ginge sofort
+        // die Bildschirmtastatur auf und verdeckte die Frage)
+        var feld = Schrift.Finger || vorgabe >= 0 ? null
+            : inhalt.LogischeNachfahren().OfType<TextBox>().FirstOrDefault(f => f.IsEnabled && f.IsVisible && !f.AcceptsReturn);
+        feld?.SelectAll();
+        FokusOhneRollen(rollen, () => feld is not null ? feld :
             vorgabe >= 0 && vorgabe < reihe.Children.Count ? reihe.Children[vorgabe] : reihe.Children.FirstOrDefault(k => k.IsEnabled) ?? kreuz);
         return fertig.Task;
     }

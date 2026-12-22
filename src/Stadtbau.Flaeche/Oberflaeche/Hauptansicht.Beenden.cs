@@ -95,6 +95,11 @@ public sealed partial class Hauptansicht
                     await Task.WhenAny(Task.WhenAll(offen), Task.Delay(BeendenWartetHoechstens));
                 }
             }
+            // ein begonnenes Gebaeude steht nicht im Projekt, sein Verlust braucht eine eigene Frage
+            if (EntwurfUngespeichert && await Dialog.Zeigen(Texte.BeendenTitel, Texte.EntwurfBeendenFrage, Texte.EntwurfVerwerfen, Texte.Abbrechen) != 0)
+            {
+                return false;
+            }
             if (!Ungespeichert)
             {
                 return true;
