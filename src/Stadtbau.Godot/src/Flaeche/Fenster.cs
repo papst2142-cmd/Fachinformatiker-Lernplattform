@@ -12,7 +12,7 @@ namespace Stadtbau.GodotWerkzeug.Flaeche;
 /// Vollbild ein und zeigt die Hauptansicht auf der <see cref="Buehne"/>. Kreuz, Zurueck-Taste und „Werkzeug beenden“ laufen
 /// ueber dieselbe Rueckfrage.
 /// </summary>
-internal sealed partial class Fenster(string[] argumente) : Node
+internal sealed partial class Fenster(string[] argumente) : Node, Messung.IFenster
 {
     private static readonly Vector2I Vorgabe = new(1440, 810), Kleinstes = new(900, 600);
 
@@ -35,6 +35,11 @@ internal sealed partial class Fenster(string[] argumente) : Node
         {
             StadtbauApp.Ordner = new Werkzeugordner(ordner);
         }
+        var startTest = System.Environment.GetEnvironmentVariable("LERNPLATTFORM_MESSUNG_TEIL") == "stadtbau";
+        if (startTest)
+        {
+            Messung.StadtbauMessung.Einrichten();
+        }
         StadtbauApp.Quelle = Quelle.Lesen;
         if (SynchronizationContext.Current is { } kontext and not Buehne.FehlerKontext)
         {
@@ -55,6 +60,45 @@ internal sealed partial class Fenster(string[] argumente) : Node
         _buehne.Wurzel.Inhalt = Ansicht;
         StadtbauApp.VollbildBeimStart();
         GD.Print("STADTBAU_GODOT fenster bereit " + Werkzeug.Kennzeile);
+        if (startTest)
+        {
+            Messung.StadtbauMessung.Starten(Ansicht, this);
+        }
+    }
+
+    // ---- Start-Test ---------------------------------------------------------------------------------
+
+    void Messung.IFenster.GroesseSetzen(double breite, double hoehe)
+    {
+        var fenster = GetWindow();
+        fenster.MinSize = Vector2I.Zero;
+        fenster.Size = new Vector2I((int)Math.Round(breite * _buehne.Skala), (int)Math.Round(hoehe * _buehne.Skala));
+    }
+
+    bool Messung.IFenster.IstVollbild => GetWindow().Mode is Window.ModeEnum.Fullscreen or Window.ModeEnum.ExclusiveFullscreen;
+
+    B.Color[] Messung.IFenster.Bild(out int breite)
+    {
+        using var bild = GetViewport().GetTexture().GetImage();
+        if (Math.Abs(_buehne.Skala - 1) > 0.001)
+        {
+            bild.Resize((int)Math.Round(bild.GetWidth() / _buehne.Skala), (int)Math.Round(bild.GetHeight() / _buehne.Skala));
+        }
+        bild.Convert(Image.Format.Rgba8);
+        breite = bild.GetWidth();
+        var roh = bild.GetData();
+        var farben = new B.Color[roh.Length / 4];
+        for (var i = 0; i < farben.Length; i++)
+        {
+            farben[i] = B.Color.FromArgb(roh[(i * 4) + 3], roh[i * 4], roh[(i * 4) + 1], roh[(i * 4) + 2]);
+        }
+        return farben;
+    }
+
+    void Messung.IFenster.Beenden(int rueckgabe)
+    {
+        _beendet = true;
+        GetTree().Quit(rueckgabe);
     }
 
     private bool _beendet;

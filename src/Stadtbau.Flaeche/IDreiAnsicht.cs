@@ -31,6 +31,9 @@ public interface IDreiAnsicht
     /// <summary>Die Kamera draussen auf eine Stelle der Karte richten.</summary>
     void Hinfahren(double x, double y);
 
+    /// <summary>Die Stelle der Karte in der Mitte des Bilds; null, solange keine Stadt zu sehen ist.</summary>
+    (double X, double Y)? Mitte { get; }
+
     /// <summary>Eine Taste (Name wie <c>Key</c>), wo immer der Fokus steht; wahr = verbraucht.</summary>
     bool Taste(string taste, bool strg, bool umschalt);
 

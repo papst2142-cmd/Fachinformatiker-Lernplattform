@@ -9,6 +9,8 @@ public static partial class Texte
     public const string AlsKarte = "Karte";
     public const string AlsKarteTipp = "Zeigt die Stadt von oben.";
     public const string AlsGrundriss = "Grundriss";
+    public const string StadtteilHier = "Stadtteil hier";
+    public const string StadtteilHierTipp = "Nennt unten den Stadtteil in der Mitte des Bilds (T).";
     public const string AlsGrundrissTipp = "Zeigt den Raum von oben.";
     public const string Als3D = "3D";
     public const string Als3DTipp = "Zeigt dieselbe Stelle in 3D, so wie das Spiel sie zeichnet. Bauen geht dort genauso.";

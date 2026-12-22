@@ -40,6 +40,9 @@ public sealed partial class Hauptansicht
     /// <summary>Liegen die Spalten ueber dem Bild?</summary>
     internal bool Schmal => _schmal;
 
+    /// <summary>Start-Test: „Karte“ oder „Grundriss“ neben „3D“.</summary>
+    internal Button ZweiDKnopf => _zweiD;
+
     private Grid SpaltenBauen(Grid raster, Control links, Fussleiste fuss, Control rechts)
     {
         static Border Rahmen(Control inhalt, Thickness rand)

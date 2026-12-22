@@ -3098,7 +3098,7 @@ public sealed partial class Hauptansicht : UserControl
                 e.Handled = true;
                 return;
             }
-            if (!_innen && !ZeigtDrei && e.Key == Key.T && e.KeyModifiers == KeyModifiers.None)
+            if (!_innen && !ZeigtEntwurf && e.Key == Key.T && e.KeyModifiers == KeyModifiers.None)
             {
                 // S 0.54.0 (Weisung P12-280): Stadtteile an/aus
                 StadtteileUmschalten();

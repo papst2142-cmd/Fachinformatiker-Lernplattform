@@ -52,6 +52,9 @@ internal sealed class Fussleiste
     /// <summary>Was ueber dem Bild liegt; Anzeigen des Bilds weichen dem aus.</summary>
     public Control?[] Verdeckt => [_reihe, Rechts, _menue];
 
+    /// <summary>Start-Test: alle Knoepfe der Reihe.</summary>
+    public IEnumerable<Button> Knoepfe => _reihe.Children.OfType<Button>();
+
     /// <summary>Breite, die Leisten ueber dem Bild links und rechts wegnehmen (schmales Fenster); die Knoepfe weichen aus.</summary>
     public void Frei(double links, double rechts)
     {

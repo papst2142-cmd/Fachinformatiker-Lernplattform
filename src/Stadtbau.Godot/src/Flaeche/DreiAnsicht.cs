@@ -59,6 +59,8 @@ internal sealed partial class DreiAnsicht : Node, IDreiAnsicht
 
     public void Hinfahren(double x, double y) => _ansicht?.Hinfahren(x, y);
 
+    public (double X, double Y)? Mitte => _ansicht?.Mitte;
+
     public bool Taste(string taste, bool strg, bool umschalt) => _ansicht?.Taste(taste, strg, umschalt) == true;
 
     public DreiVorschau Vorschau

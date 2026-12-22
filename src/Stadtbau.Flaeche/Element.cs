@@ -492,6 +492,12 @@ public class Control : Objekt
 
     internal Point VomFenster(Point p) => VomEltern(Parent is { } e ? e.VomFenster(p) : p);
 
+    /// <summary>Die ganze Flaeche des Elements in den Punkten von <paramref name="zu"/>.</summary>
+    public Rect? RechteckIn(Control zu) =>
+        TranslatePoint(default, zu) is { } a && TranslatePoint(new Point(Bounds.Width, Bounds.Height), zu) is { } b
+            ? new Rect(Math.Min(a.X, b.X), Math.Min(a.Y, b.Y), Math.Abs(b.X - a.X), Math.Abs(b.Y - a.Y))
+            : null;
+
     public Point? TranslatePoint(Point p, Control zu)
     {
         if (_wurzel is null || !ReferenceEquals(_wurzel, zu._wurzel))
@@ -505,7 +511,7 @@ public class Control : Objekt
     protected virtual bool Trifft(Point p) => true;
 
     /// <summary>Oberstes Element an diesem Punkt (in eigenen Punkten), null = daneben.</summary>
-    internal Control? TrefferBei(Point p, bool auchGesperrt = false)
+    public Control? TrefferBei(Point p, bool auchGesperrt = false)
     {
         if (!IsVisible || !IsHitTestVisible || (!IsEnabled && !auchGesperrt))
         {

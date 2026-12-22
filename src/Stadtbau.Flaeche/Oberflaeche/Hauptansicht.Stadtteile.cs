@@ -25,11 +25,19 @@ public sealed partial class Hauptansicht
         _werkzeugLeiste.Children.Insert(_werkzeugLeiste.Children.IndexOf(_ebenenHinweis), _stadtteileChip);
     }
 
-    /// <summary>Stadtteile an/aus (Knopf und Taste T).</summary>
+    /// <summary>Stadtteile an/aus (Knopf und Taste T); in 3D nennt die Meldezeile den Stadtteil in der Mitte des Bilds.</summary>
     internal void StadtteileUmschalten()
     {
         if (_projekt is null || _innen || _geschichteOffen)
         {
+            return;
+        }
+        if (ZeigtDrei)
+        {
+            if (StadtbauApp.Drei?.Mitte is { } mitte)
+            {
+                Melden(Texte.StadtteileIn3D(Karte.StadtteilAn(mitte.X, mitte.Y).Name));
+            }
             return;
         }
         Karte.StadtteileAn = !Karte.StadtteileAn;

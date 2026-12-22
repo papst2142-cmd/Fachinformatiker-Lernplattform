@@ -97,6 +97,9 @@ public partial class Ansicht
         HinfahrenPruefen();
     }
 
+    /// <summary>Wohin die Kamera der Stadt schaut (Punkt der Karte).</summary>
+    internal (double X, double Y)? Mitte => _k is { } k && !InnenOffen && !EntwurfOffen ? (k.ZielX, k.ZielZ) : null;
+
     private void HinfahrenPruefen()
     {
         if (_hin is not { } h || _k is not { } k || InnenOffen || EntwurfOffen)

@@ -36,6 +36,9 @@ public class TextBlock : Control
         return _zeilen;
     }
 
+    /// <summary>Die Zeilen, wie sie im Bild stehen (Layoutpruefung).</summary>
+    internal IReadOnlyList<Textzeile> ZeilenImBild => Zeilen(Math.Max(0, Bounds.Width - Padding.Left - Padding.Right));
+
     protected override void OnPropertyChanged(MerkmalGeaendert e)
     {
         _zeilen = null;

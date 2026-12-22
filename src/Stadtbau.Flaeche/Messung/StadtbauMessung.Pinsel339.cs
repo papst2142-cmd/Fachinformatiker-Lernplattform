@@ -1,0 +1,255 @@
+using System.Numerics;
+using Lernplattform.Core.Daten;
+using Lernplattform.Core.Spiel.Probe;
+using Stadtbau.Core;
+using Stadtbau.Oberflaeche;
+
+namespace Stadtbau.Messung;
+
+/// <summary>
+/// Welle E4 Nachtrag (Weisungen P12-248/P12-249, Sammelliste 339, Nico: „Es funktioniert nicht mit der Maus“): Gelaende-
+/// Pinsel und Knopf „Hügel“ mit der <b>Maus</b> in „Stadt von oben“ und in 3D. Leere Stadt 32 × 20 mit einer Strasse
+/// (2; 3)–(30; 3).
+/// Draufsicht: linke Maustaste zieht einen Zug = genau 1 Schritt, gemalte Hoehe &gt; 0; rechte Maustaste zieht nur die
+/// Ansicht, kein Schritt (Gegenprobe). Drei Staerken (Nico 14.11.2026), voreingestellt „Mittel“, je Stufe die Hoehe in der Mitte. „Hügel“ mit einem Mausklick gesetzt.
+/// 3D: „Hügel“ mit einem Mausklick; Pinsel mit der linken Maustaste (Messpunkt „3D Pinselzug (bis zum Bild)“, wiederholbar,
+/// 400 ms): 1 Schritt, Gelaende hoeher, der Pinselkreis ist waehrend des Zugs zu sehen und liegt unter dem Zeiger, der Zug
+/// trifft die Stelle unter dem Zeiger auch auf schon gehobenem Gelaende (Gegenprobe: der Schnitt mit der flachen Ebene
+/// laege daneben), Rueckgaengig nimmt den Zug ganz zurueck. Ein Finger = 1 Schritt; zwei Finger, rechte und mittlere
+/// Maustaste = kein Schritt (Gegenproben). Weisung P12-254: ein Zug laengs der Strasse aendert nichts (kein Schritt, Meldung),
+/// quer ueber die Strasse nur die Wiese ausserhalb des Rands 1,5, Pruefung ohne Fund; Gegenprobe ohne Sperre rot.
+/// Weisung P12-253 (Fund Bild 26): nach jedem Wechsel der Staerke, auch nach hell/dunkel und in beiden Ansichten, ist genau
+/// ein Staerke-Knopf markiert (Verlauf und Name „…, gewählt“); Gegenprobe: zwei markierte Knoepfe werden erkannt.
+/// </summary>
+public static partial class StadtbauMessung
+{
+    private static async Task PinselMausAsync(Hauptansicht a, IFenster? f)
+    {
+        a.NeuAnlegen("Starttest Pinsel Maus", null, (32, 20));
+        await a.AussenGeprueft;
+        a.ReiterZeigen(innen: false);
+        await GroesseAsync(a, f, Groessen[0].B, Groessen[0].H);
+        var p = a.Projekt!;
+        var k = a.Karte;
+        if (a.HuegelKnopf is not { } huegelKnopf)
+        {
+            Fund("Pinsel Maus: Knopf „Hügel“ fehlt");
+            return;
+        }
+        p.AussenAendern("Straße", aa => Aussen.Landschaft(aa).Add(new PyObjekt
+        {
+            { "typ", "strasse" },
+            { "punkte", new List<object?> { new List<object?> { 2.0, 3.0 }, new List<object?> { 30.0, 3.0 } } },
+            { "gehweg", 0.35 },
+        }));
+        await a.AussenGeprueft;
+        string Gemalt() => PythonJson.Text(AussenBearbeitung.GemaltListe(p.AussenStand));
+        float HoeheAn(float x, float y) => AussenBearbeitung.GelaendeVon(p.AussenStand)?.Hoehe(x, y) ?? 0f;
+
+        // Draufsicht: linke Maustaste malt einen Zug, ein Schritt
+        a.PinselWaehlen(PinselArt.Heben);
+        var schritte = p.SchritteZurueck;
+        var start = k.Bildpunkt(6, 12);
+        await MausZiehenAsync(k, start, k.Bildpunkt(10, 12).X - start.X, 0, "links");
+        if (p.SchritteZurueck != schritte + 1 || HoeheAn(8, 12) <= 0f)
+        {
+            Fund(string.Create(Inv, $"Pinsel Maus Draufsicht: {p.SchritteZurueck - schritte} Schritte, Hoehe {HoeheAn(8, 12):0.00} (erwartet 1 Schritt, Hoehe > 0)"));
+        }
+        // Gegenprobe rechte Maustaste: nur die Ansicht, kein Schritt
+        var vorher = Gemalt();
+        schritte = p.SchritteZurueck;
+        var bildVorher = k.Bildpunkt(8, 12);
+        await MausZiehenAsync(k, k.Bildpunkt(20, 12), 60, 0, "rechts");
+        if (p.SchritteZurueck != schritte || Gemalt() != vorher || Math.Abs(k.Bildpunkt(8, 12).X - bildVorher.X) < 30)
+        {
+            Fund("Pinsel Maus Draufsicht: die rechte Maustaste hat gemalt oder die Ansicht nicht geschoben (Gegenprobe)");
+        }
+        a.PinselWaehlen(PinselArt.Heben); // aus
+        a.Rueckgaengig();
+        await a.AussenGeprueft;
+
+        // Nico 14.11.2026: drei voreingestellte Staerken; voreingestellt „Mittel“, je Stufe die Hoehe in der Mitte des Zugs
+        if (a.PinselStaerkeKnoepfe.Count != 3 || a.PinselStaerkeKnoepfe.Any(x => a.KlicksBis(x) is not (0 or 1)) || Math.Abs(k.PinselStaerke - AussenBearbeitung.PinselStaerken[1]) > 1e-4f)
+        {
+            Fund("Pinsel: nicht drei Staerken oder nicht „Mittel“ voreingestellt");
+        }
+        a.PinselWaehlen(PinselArt.Heben);
+        for (var i = 0; i < a.PinselStaerkeKnoepfe.Count; i++)
+        {
+            a.SetzenKnopfDrueckenFuerTests(a.PinselStaerkeKnoepfe[i]);
+            k.PinselZugAnwenden([new(6, 12), new(10, 12)]);
+            var soll = AussenBearbeitung.PinselStaerken[i];
+            if (Math.Abs(HoeheAn(8, 12) - soll) > 0.011f)
+            {
+                Fund(string.Create(Inv, $"Pinsel Staerke {i + 1}: Hoehe {HoeheAn(8, 12):0.00} statt {soll:0.00}"));
+            }
+            a.Rueckgaengig();
+        }
+        a.SetzenKnopfDrueckenFuerTests(a.PinselStaerkeKnoepfe[1]);
+        a.PinselWaehlen(PinselArt.Heben); // aus
+        await a.AussenGeprueft;
+        await StaerkeMarkiertAsync(a, "Draufsicht");
+
+        // Draufsicht: „Hügel“ mit einem Mausklick
+        HuegelWaehlen(a, huegelKnopf);
+        Klick(k, k.Bildpunkt(24, 13));
+        await a.AussenGeprueft;
+        if (AussenBearbeitung.HuegelListe(p.AussenStand).Count != 1)
+        {
+            Fund("Huegel Maus Draufsicht: ein Klick hat keinen Huegel gesetzt");
+        }
+        k.SetzenBeenden();
+        a.Rueckgaengig();
+        await a.AussenGeprueft;
+
+        // Weisung P12-254 (Nico Frage 2 = a, „nur auf der Wiese malen“): ein Zug laengs der Strasse aendert nichts, ist kein
+        // Schritt; ein Zug quer ueber die Strasse hebt nur die Wiese ausserhalb des Rands 1,5, die Pruefung meldet kein
+        // „Gemaltes Gelände“. Gegenprobe ohne Sperre: derselbe Zug laengs der Strasse malt dort, die Pruefung meldet rot.
+        bool GemaltRot() => a.AussenFunde.Any(x => x.Rot && x.Text.StartsWith("Gemaltes Gelände", StringComparison.Ordinal));
+        a.PinselWaehlen(PinselArt.Heben);
+        var s3 = p.SchritteZurueck;
+        if (k.PinselZugAnwenden([new(8, 3), new(14, 3)]) || HoeheAn(11, 3) != 0f || p.SchritteZurueck != s3 || a.StatusText != Texte.PinselNichts)
+        {
+            Fund(string.Create(Inv, $"Pinsel an der Strasse (P12-254): {p.SchritteZurueck - s3} Schritte, Hoehe {HoeheAn(11, 3):0.00}, Meldung „{a.StatusText}“ (erwartet nichts gemalt, kein Schritt)"));
+        }
+        k.PinselZugAnwenden([new(11, 1), new(11, 9)]);
+        await a.AussenGeprueftAb(a.AussenAenderung);
+        var quer = (Wiese: HoeheAn(11, 7), Strasse: HoeheAn(11, 3), Rand: HoeheAn(11, 5.5f), Rot: GemaltRot(), Schritte: p.SchritteZurueck - s3);
+        a.Rueckgaengig();
+        await a.AussenGeprueft;
+        if (quer.Schritte != 1 || quer.Wiese <= 0f || quer.Strasse != 0f || quer.Rand != 0f || quer.Rot)
+        {
+            Fund(string.Create(Inv, $"Pinsel quer ueber die Strasse (P12-254): {quer} (erwartet 1 Schritt, nur die Wiese gehoben, nicht rot)"));
+        }
+        bool gegenRot;
+        float gegenHoehe;
+        try
+        {
+            AussenBearbeitung.PinselOhneSperreFuerTests = true;
+            k.PinselZugAnwenden([new(8, 3), new(14, 3)]);
+            // Sammelliste 439: auf die Pruefung NACH dem Zug warten, nie auf eine laufende vom Stand davor
+            await a.AussenGeprueftAb(a.AussenAenderung);
+            (gegenHoehe, gegenRot) = (HoeheAn(11, 3), GemaltRot());
+        }
+        finally
+        {
+            AussenBearbeitung.PinselOhneSperreFuerTests = false;
+        }
+        a.Rueckgaengig();
+        await a.AussenGeprueft;
+        if (gegenHoehe <= 0f || !gegenRot || p.SchritteZurueck != s3)
+        {
+            Fund(string.Create(Inv, $"Pinsel an der Strasse Gegenprobe ohne Sperre: Hoehe {gegenHoehe:0.00}, rot {gegenRot} (erwartet gemalt und rot)"));
+        }
+        await Gegenprobe439Async(a, k, GemaltRot, HoeheAn);
+        Messwerte.Notiere(string.Create(Inv, $"Pinsel an der Strasse (P12-254): laengs nichts; quer Wiese {quer.Wiese:0.00}; Gegenprobe Hoehe {gegenHoehe:0.00}, rot {gegenRot}"));
+        await AlleGroessenAsync(a, f, "Pinsel");
+        k.GelaendePinsel = null;
+        a.ReiterZeigen(innen: false);
+        await BildAsync(a);
+    }
+
+    private static void Klick(Control c, Point p)
+    {
+        var maus = new Zeiger(PointerType.Mouse);
+        maus.Ab(c, p);
+        maus.Auf(c, p);
+    }
+
+    /// <summary>
+    /// Weisung P12-253: nach jedem Wechsel genau ein Staerke-Knopf markiert (Hintergrund = Verlauf der Farbwelt, Name endet
+    /// auf „, gewählt“), auch nach dem Wechsel dunkel und zurueck hell (dort kam vorher die geloeste Markierung wieder).
+    /// Gegenprobe: ein zweiter markierter Knopf wird als zwei erkannt. Am Ende ist wieder „Mittel“ gewaehlt.
+    /// </summary>
+    private static async Task StaerkeMarkiertAsync(Hauptansicht a, string ansicht)
+    {
+        var knoepfe = a.PinselStaerkeKnoepfe;
+        async Task Warten() => await Dispatcher.UIThread.InvokeAsync(() => { }, DispatcherPriority.Background);
+        (int Verlauf, int Name, int Wer) Zaehlen()
+        {
+            var verlauf = Ressourcen.Holen("VerlaufW.primary");
+            var marke = ", " + Texte.SetzenGewaehlt;
+            var v = knoepfe.Where(x => verlauf is not null && ReferenceEquals(x.Background, verlauf)).ToList();
+            var n = knoepfe.Count(x => (AutomationProperties.GetName(x) ?? "").EndsWith(marke, StringComparison.Ordinal));
+            return (v.Count, n, v.Count == 1 ? knoepfe.IndexOf(v[0]) : -1);
+        }
+        async Task Pruefen(string wann, int soll)
+        {
+            await Warten();
+            var (verlauf, name, wer) = Zaehlen();
+            if (verlauf != 1 || name != 1 || wer != soll)
+            {
+                Fund(string.Create(Inv, $"Pinsel Staerke {ansicht} {wann}: {verlauf} Knoepfe mit Verlauf, {name} mit „gewählt“ (erwartet genau einer, Knopf {soll + 1}, markiert: {wer + 1})"));
+            }
+        }
+        for (var i = 0; i < knoepfe.Count; i++)
+        {
+            a.SetzenKnopfDrueckenFuerTests(knoepfe[i]);
+            await Pruefen($"nach Knopf {i + 1}", i);
+            a.FarbeWechseln();
+            await Pruefen($"nach Knopf {i + 1} dunkel", i);
+            a.FarbeWechseln();
+            await Pruefen($"nach Knopf {i + 1} wieder hell", i);
+        }
+        // Gegenprobe: zwei markierte Knoepfe muessen als zwei zaehlen
+        knoepfe[0].FarbeNeu(Button.BackgroundProperty, "VerlaufW.primary");
+        await Warten();
+        if (Zaehlen().Verlauf != 2)
+        {
+            Fund($"Pinsel Staerke {ansicht} Gegenprobe: zwei markierte Knoepfe nicht als zwei erkannt");
+        }
+        a.SetzenKnopfDrueckenFuerTests(knoepfe[1]);
+        await Pruefen("Gegenprobe zurueck auf Mittel", 1);
+    }
+
+    /// <summary>
+    /// Sammelliste 439 (Weisung P12-353), Gegenprobe zum Warten auf die Pruefung: eine Pruefung vom Stand davor laeuft noch
+    /// (Zug auf der Wiese), die Pruefung nach dem Zug an der Strasse beginnt kuenstlich 1,5 s spaeter. Das alte Warten
+    /// (<see cref="Hauptansicht.AussenGeprueft"/>) endet dann mit dem Ergebnis vom Stand davor (Gelaende an der Strasse gemalt,
+    /// aber nicht rot = der Fehler von Lauf 1183), das neue (<see cref="Hauptansicht.AussenGeprueftAb"/>) sieht rot. Dazu:
+    /// ein echtes „nicht rot“ (Zug nur auf der Wiese) bleibt mit dem neuen Warten „nicht rot“, die Pruefung der Gegenprobe
+    /// meldet es also weiter.
+    /// </summary>
+    private static async Task Gegenprobe439Async(Hauptansicht a, KartenFlaeche k, Func<bool> gemaltRot, Func<float, float, float> hoeheAn)
+    {
+        var p = a.Projekt!;
+        // Draufsicht: dort beginnt die Pruefung sofort nach dem Zug, die vom Zug auf der Wiese laeuft also sicher noch
+        a.ReiterZeigen(innen: false);
+        await a.AussenGeprueftAb(a.AussenAenderung);
+        var s0 = p.SchritteZurueck;
+        bool altRot, neuRot, wieseRot;
+        float altHoehe;
+        try
+        {
+            AussenBearbeitung.PinselOhneSperreFuerTests = true;
+            // 1. Zug nur auf der Wiese: seine Pruefung laeuft, waehrend gleich darauf an der Strasse gemalt wird
+            k.PinselZugAnwenden([new(20, 14), new(24, 14)]);
+            a.PruefStartVerzoegerungFuerTests = TimeSpan.FromMilliseconds(1500);
+            k.PinselZugAnwenden([new(8, 3), new(14, 3)]);
+            var strasse = a.AussenAenderung;
+            // altes Warten: kommt mit der Pruefung vom Stand davor
+            await a.AussenGeprueft;
+            (altHoehe, altRot) = (hoeheAn(11, 3), gemaltRot());
+            await a.AussenGeprueftAb(strasse);
+            neuRot = gemaltRot();
+            // echtes „nicht rot“: beide Zuege zurueck bis auf den auf der Wiese, neue Pruefung abwarten
+            a.Rueckgaengig();
+            await a.AussenGeprueftAb(a.AussenAenderung);
+            wieseRot = gemaltRot();
+        }
+        finally
+        {
+            AussenBearbeitung.PinselOhneSperreFuerTests = false;
+            a.PruefStartVerzoegerungFuerTests = TimeSpan.Zero;
+        }
+        a.Rueckgaengig();
+        await a.AussenGeprueftAb(a.AussenAenderung);
+        // die Bedingung der Gegenprobe oben (gemalt und rot erwartet) haette den Stand „Wiese“ als Fehler gemeldet
+        var wieseWaereFund = !wieseRot;
+        if (altHoehe <= 0f || altRot || !neuRot || !wieseWaereFund || p.SchritteZurueck != s0)
+        {
+            Fund(string.Create(Inv, $"Pinsel Gegenprobe 439: altes Warten Hoehe {altHoehe:0.00} rot {altRot} (erwartet gemalt, nicht rot), neues Warten rot {neuRot} (erwartet rot), nur Wiese rot {wieseRot} (erwartet nicht rot), Schritte {p.SchritteZurueck - s0}"));
+        }
+        Messwerte.Notiere(string.Create(Inv, $"Pinsel Gegenprobe 439 (Pruefstart 1,5 s spaeter): altes Warten rot {altRot}, neues Warten rot {neuRot}, nur Wiese rot {wieseRot}"));
+    }
+}

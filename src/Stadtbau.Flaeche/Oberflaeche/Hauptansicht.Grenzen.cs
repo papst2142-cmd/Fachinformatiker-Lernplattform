@@ -74,6 +74,10 @@ public sealed partial class Hauptansicht
         AutomationProperties.SetName(_grenzKlappe, _grenzKurz.Text + ", " + (GrenzenEingeklappt ? Texte.GrenzenAufklappenName : Texte.GrenzenEinklappenName));
 
     private Button _grenzKlappe = null!;
+
+    /// <summary>Start-Test: der Knopf, der die Zahlen auf- und zuklappt.</summary>
+    internal Button GrenzKlappKnopf => _grenzKlappe;
+
     internal Button WaermeKnopf => _waermeChip;
     internal WrapPanel WaermeLegende => _waermeLegende;
 

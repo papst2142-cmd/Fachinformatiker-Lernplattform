@@ -20,6 +20,12 @@ public sealed partial class Hauptansicht
     /// <summary>Start-Test: Knoepfe unten im Bild der Stadt.</summary>
     internal Fussleiste Fuss => _fuss;
 
+    /// <summary>Start-Test: „Wählen ▾“ und „Anzeigen ▾“ mit ihren Eintraegen (Karte).</summary>
+    internal IReadOnlyDictionary<Button, StackPanel> LeisteMenues => _leisteMenues;
+
+    /// <summary>Start-Test: die Knoepfe im Bild, die gerade zu sehen sind.</summary>
+    internal List<Button> LeisteKnoepfe => [.. _fuss.Knoepfe.Where(k => k.IsEffectivelyVisible)];
+
     /// <summary>Die Knoepfe unten bauen (nach dem Bau aller Eintraege).</summary>
     private void KnopfleisteOrdnen()
     {
@@ -61,16 +67,14 @@ public sealed partial class Hauptansicht
             k.Tag = Fussleiste.Bleibt;
             return k;
         }
-        return leiste.MenueKnopf(Texte.LeisteAnzeigen, Texte.Anzeigen3DTipp, new StackPanel
+        var liste = new StackPanel { Spacing = 4, Children = { Kippen(Texte.Steiler, DreiKamera.Steiler), Kippen(Texte.Flacher, DreiKamera.Flacher) } };
+        if (leiste == _fuss)
         {
-            Spacing = 4,
-            Children =
-            {
-                Kippen(Texte.Steiler, DreiKamera.Steiler),
-                Kippen(Texte.Flacher, DreiKamera.Flacher),
-                Fussleiste.Eintrag(Texte.Hilfe3DKnopf, Texte.Hilfe3DTipp, () => _ = Dialog.Zeigen(Texte.Hilfe3D, _innen ? Texte.Innen3DHinweis : Texte.Ansicht3DHinweis, Texte.Ok)),
-            },
-        });
+            liste.Children.Add(Fussleiste.Eintrag(Texte.StadtteilHier, Texte.StadtteilHierTipp, StadtteileUmschalten));
+        }
+        liste.Children.Add(Fussleiste.Eintrag(Texte.Hilfe3DKnopf, Texte.Hilfe3DTipp,
+            () => _ = Dialog.Zeigen(Texte.Hilfe3D, _innen ? Texte.Innen3DHinweis : Texte.Ansicht3DHinweis, Texte.Ok)));
+        return leiste.MenueKnopf(Texte.LeisteAnzeigen, Texte.Anzeigen3DTipp, liste);
     }
 
     /// <summary>„✓ Einrasten“: schaltet denselben Schalter wie die Taste E.</summary>
