@@ -107,9 +107,6 @@ internal sealed class ZusammenhangAnsicht : Grid
     /// <summary>Zoom und Versatz (Start-Test, Fotos).</summary>
     public (double Zoom, Point Versatz) Kamera => (_zoom, _versatz);
 
-    /// <summary>Die Flaeche, die man verschiebt und zoomt (Start-Test).</summary>
-    internal Control Schiebbar => _sicht;
-
     public ZusammenhangAnsicht()
     {
         RowDefinitions = new RowDefinitions("Auto,*");
@@ -117,17 +114,16 @@ internal sealed class ZusammenhangAnsicht : Grid
         _alleAuf.Click += (_, _) => AlleUmschalten();
         var liste = Schrift.Knopf(Texte.GeschichteZurListe).Mit(Texte.GeschichteZurListeTipp);
         liste.Click += (_, _) => ZurListe?.Invoke();
-        var name = Schrift.Text(Texte.GeschichteZusammenhaenge, "Gross", FontWeight.Bold);
         var titel = new StackPanel
         {
             Spacing = 4,
             Children =
             {
-                name,
+                Schrift.Text(Texte.GeschichteZusammenhaenge, "Gross", FontWeight.Bold),
                 (_erklaerung = Schrift.Text(Texte.GeschichteZusammenhaengeZeile, "Klein", farbe: "Pinsel.muted")),
             },
         };
-        var kopf = new Grid { ColumnDefinitions = new ColumnDefinitions("*,Auto"), RowDefinitions = new RowDefinitions("Auto,Auto"), ColumnSpacing = 12 };
+        var kopf = new Grid { ColumnDefinitions = new ColumnDefinitions("*,Auto"), ColumnSpacing = 12 };
         kopf.Children.Add(titel);
         // Welle Q1: Umschaltung „je Ort | je Questgeber“ (zwei Knoepfe, der gewaehlte betont)
         var jeOrt = Schrift.Knopf(Texte.VerkettungJeOrt).Mit(Texte.VerkettungTipp);
@@ -142,17 +138,6 @@ internal sealed class ZusammenhangAnsicht : Grid
         var kopfRahmen = new Border { Child = kopf, Padding = new Thickness(16, 12, 16 + Dialog.RandFuerLeiste, 4), BorderThickness = new Thickness(0, 0, 0, 1) }
             .Farbe(Border.BorderBrushProperty, "Pinsel.border");
         Children.Add(kopfRahmen);
-        // Handy: die Knoepfe unter der Erklaerung ueber die ganze Breite; der Name steht dort schon in der Kopfzeile des Fensters
-        SizeChanged += (_, _) =>
-        {
-            var schmal = Bounds.Width < Hauptansicht.KleinUnter;
-            name.IsVisible = !schmal;
-            Grid.SetRow(knoepfe, schmal ? 1 : 0);
-            Grid.SetColumn(knoepfe, schmal ? 0 : 1);
-            Grid.SetColumnSpan(knoepfe, schmal ? 2 : 1);
-            Grid.SetColumnSpan(titel, schmal ? 2 : 1);
-            knoepfe.Margin = new Thickness(0, schmal ? 6 : 0, 0, 0);
-        };
 
         _flaeche.Children.Add(_linien);
         _sicht.Children.Add(_flaeche);

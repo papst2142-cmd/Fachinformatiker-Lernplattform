@@ -213,7 +213,7 @@ public sealed partial class KartenFlaeche : Control
         }
         else
         {
-            // die Flaeche hatte beim Einpassen noch ihre alte Groesse (Raum geoeffnet, Fenster schmaler, Handy)
+            // die Flaeche hatte beim Einpassen noch ihre alte Groesse (Raum geoeffnet, Fenster schmaler)
             NeuEinpassenWennEingepasst();
         }
     }

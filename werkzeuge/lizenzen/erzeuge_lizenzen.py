@@ -167,7 +167,7 @@ SPIEL_DESKTOP = re.compile(r"(^|/)(spiel|ansicht)/")
 GODOT_DEPS = "Lernplattform.Godot.deps.json"
 GODOT_DEPS_WERKZEUG = "Stadtbau.Godot.deps.json"
 GODOT_EIGEN = re.compile(r"^Lernplattform\.(Godot|Core|Engine|Grundlagen)\.(dll|pdb)$|^Lernplattform\.Godot\.(deps|runtimeconfig)\.json$"
-                         r"|^Stadtbau\.(Godot|Core)\.(dll|pdb)$|^Stadtbau\.Godot\.(deps|runtimeconfig)\.json$")
+                         r"|^Stadtbau\.(Godot|Core|Flaeche)\.(dll|pdb)$|^Stadtbau\.Godot\.(deps|runtimeconfig)\.json$")
 
 
 # S 0.84.0 (Weisung P12-1008): die Werkzeug-APK traegt die 3D-Ansicht des Werkzeugs in Godot (Projekt src/Stadtbau.Godot)

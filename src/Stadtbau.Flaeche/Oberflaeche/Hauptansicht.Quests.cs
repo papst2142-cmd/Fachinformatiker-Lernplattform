@@ -128,10 +128,6 @@ public sealed partial class Hauptansicht
         {
             QuestSeiteZeigen(Texte.Quests);
         }
-        if (id is not null)
-        {
-            SpielEditorZeigen();
-        }
     }
 
     /// <summary>Eine Person im Reiter „Questgeber“ oeffnen.</summary>
@@ -147,10 +143,6 @@ public sealed partial class Hauptansicht
         else
         {
             QuestSeiteZeigen(Texte.Questgeber);
-        }
-        if (id is not null)
-        {
-            SpielEditorZeigen();
         }
     }
 
@@ -342,7 +334,7 @@ public sealed partial class Hauptansicht
     }
 
     /// <summary>Drei Spalten: links (Liste), Mitte (Editor), rechts (Pruefung), je mit Bildlauf.</summary>
-    private Grid DreiSpalten(Control links, Control mitte, Control rechts)
+    private static Grid DreiSpalten(Control links, Control mitte, Control rechts)
     {
         ScrollViewer Rollen(Control c, Thickness rand)
         {
@@ -351,16 +343,13 @@ public sealed partial class Hauptansicht
             return new ScrollViewer { Content = new Border { Child = karte, Padding = new Thickness(0, 0, Dialog.RandFuerLeiste, 0) } };
         }
         var g = new Grid { ColumnDefinitions = new ColumnDefinitions("320,*,330") };
-        var l = Rollen(links, new Thickness(12, 12, 6, 12));
-        g.Children.Add(l);
+        g.Children.Add(Rollen(links, new Thickness(12, 12, 6, 12)));
         var m = Rollen(mitte, new Thickness(6, 12, 6, 12));
         Grid.SetColumn(m, 1);
         g.Children.Add(m);
         var r = Rollen(rechts, new Thickness(6, 12, 12, 12));
         Grid.SetColumn(r, 2);
         g.Children.Add(r);
-        _spielSpalten.Add(new SpielSpalten(g, l, m, r));
-        SpielSpaltenLegen();
         return g;
     }
 

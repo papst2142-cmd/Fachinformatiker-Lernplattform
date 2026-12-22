@@ -4,55 +4,12 @@ using Stadtbau.Oberflaeche;
 namespace Stadtbau.Messung;
 
 /// <summary>
-/// Handy: jeder Bereich in Handy-Groesse (hoch, quer, die kleinste mit 640 x 320) und im schmalen Fenster, mit zugeklappten Spalten und mit „Stücke“ und „Auswahl“ offen, durch die
-/// Layoutpruefung. Bis S 0.83.0 pruefte der Start-Test am Handy nur die leere Karte. Dazu die Gegenprobe, dass die Layoutpruefung in
-/// diesem Fenster echte Fehler findet: ein Dialog mit eingebauten Fehlern muss jede Art melden, derselbe ohne Fehler keine.
+/// Gegenprobe, dass die Layoutpruefung im echten Fenster (echte Schrift, echte Masse) echte Fehler findet: ein Dialog mit eingebauten
+/// Fehlern muss jede Art melden, derselbe ohne Fehler keine. Das Werkzeug gibt es nur fuer PC und Tablet (Nico 22.12.2026); die
+/// Layoutpruefung selbst laeuft in den Groessen aus <see cref="Groessen"/>.
 /// </summary>
 public static partial class StadtbauMessung
 {
-    private static readonly (string Name, double B, double H)[] HandyGroessen = [("hoch 412x915", 412, 915), ("quer 780x360", 780, 360), ("quer 640x320", 640, 320), ("schmal 1100x700", 1100, 700)];
-
-    private static async Task HandyAsync(Hauptansicht a, IFenster? f)
-    {
-        await LayoutGegenprobeAsync(a);
-        a.NeuAnlegen("Starttest Handy", null);
-        await a.AussenGeprueft;
-        foreach (var bereich in new[] { Texte.Draufsicht, Texte.Innenraeume, Texte.GebaeudeEntwerfen, Texte.Spielgeschichte, Texte.Quests, Texte.Questgeber })
-        {
-            if (bereich == Texte.Innenraeume)
-            {
-                a.OrtOeffnen("elektromarkt");
-                await a.Geprueft;
-            }
-            else
-            {
-                Klicken(KopfKnopf(a, bereich));
-            }
-            await BildAsync(a);
-            foreach (var (name, b, h) in HandyGroessen)
-            {
-                await GroesseAsync(a, f, b, h);
-                var wo = "Handy " + name + " " + bereich;
-                Layout(a, wo, b < Hauptansicht.KleinUnter ? a.Zusammenhang.Schiebbar : null);
-                if (bereich == Texte.Innenraeume && a.Flaeche.Einpassfehler is { } fehler)
-                {
-                    Fund(wo + ": der Raum steht nicht ganz im Bild (" + fehler + ")");
-                }
-                foreach (var spalte in new[] { a.SpaltenKnoepfe.Stuecke, a.SpaltenKnoepfe.Auswahl }.Where(k => k.IsEffectivelyVisible))
-                {
-                    Klicken(spalte);
-                    await BildAsync(a);
-                    Layout(a, wo + " " + AutomationProperties.GetName(spalte) + " offen");
-                    Klicken(spalte);
-                    await BildAsync(a);
-                }
-            }
-            await GroesseAsync(a, f, Groessen[0].B, Groessen[0].H);
-        }
-        Klicken(KopfKnopf(a, Texte.Draufsicht));
-        await BildAsync(a);
-    }
-
     /// <summary>Gegenprobe der Layoutpruefung im echten Fenster (echte Schrift, echte Masse).</summary>
     private static async Task LayoutGegenprobeAsync(Hauptansicht a)
     {

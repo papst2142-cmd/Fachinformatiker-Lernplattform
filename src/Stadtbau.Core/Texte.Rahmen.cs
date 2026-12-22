@@ -6,8 +6,6 @@ public static partial class Texte
     public const string BereichStadt = "Stadt";
     public const string BereichStadtTipp = "Zeigt die Stadt: Straßen, Häuser, Bäume und Laternen setzen, verschieben und löschen, auf der Karte oder in 3D.";
     public const string BereichTipp = "Wechselt zwischen Stadt, Innenräumen, „Gebäude entwerfen“ und Spiel.";
-    public const string EntwerfenKurz = "Entwerfen";
-    public const string InnenraeumeKurz = "Räume";
     public const string AlsKarte = "Karte";
     public const string AlsKarteTipp = "Zeigt die Stadt von oben.";
     public const string AlsGrundriss = "Grundriss";
@@ -22,11 +20,6 @@ public static partial class Texte
     public const string MenueTipp = "Projekt, Einstellungen und Beenden.";
     public const string LeisteStueckeTipp = "Klappt links alles zum Setzen auf und zu.";
     public const string LeisteAuswahlTipp = "Klappt rechts das ausgewählte Stück und die Prüfung auf und zu.";
-    public const string KlappAufgaben = "Aufgaben";
-    public const string KlappPersonen = "Personen";
-    public const string KlappPruefen = "Prüfen";
-    public const string KlappListeTipp = "Klappt die Liste auf und zu.";
-    public const string KlappPruefenTipp = "Klappt die Funde der Prüfung auf und zu.";
     public const string GanzeStadtKurz = "Ganze Stadt";
     public const string GanzerRaumKurz = "Ganzer Raum";
     public const string LeisteWaehlenTipp = "Ein Stück wählen, mehrere zusammen wählen (U), Kopiertes einfügen, Maßband (L), Notiz (N), Plätze (P) und Stadtteil-Namen (B).";

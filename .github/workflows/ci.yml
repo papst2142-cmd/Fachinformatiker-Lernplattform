@@ -606,11 +606,13 @@ jobs:
         if: matrix.starttest && (success() || steps.tests_werkzeug.conclusion == 'failure')
         run: dotnet build src/Stadtbau.Desktop -c Release
       # Welle S 0.62.2 (Sammelliste 438, Weisung P12-356, Nico 2a): das Werkzeug wie sein Paket bauen (ReadyToRun);
-      # lauf.sh startet im Teil stadtbau dieses Programm (LERNPLATTFORM_STARTTEST_WERKZEUG)
-      - name: Werkzeug wie das Paket bauen (ReadyToRun)
+      # lauf.sh startet im Teil stadtbau dieses Programm (LERNPLATTFORM_STARTTEST_WERKZEUG). Seit S 0.84.0 (Weisung GU-45p) ist das
+      # Werkzeug das Godot-Fenster: derselbe Export wie im Paket (baue_stadtbau.sh), der Bau oben prueft weiter das Startprogramm
+      - name: Werkzeug wie das Paket bauen (Godot-Export, ReadyToRun)
         id: werkzeug_paketbau
         if: always() && steps.bauen_werkzeug.outcome == 'success'
-        run: dotnet publish src/Stadtbau.Desktop -c Release -r ${{ startsWith(matrix.os, 'windows') && 'win-x64' || 'linux-x64' }} --self-contained -p:DebugType=none -o starttest-werkzeug
+        shell: bash
+        run: bash werkzeuge/godot/export.sh ${{ startsWith(matrix.os, 'windows') && 'windows' || 'linux' }} starttest-werkzeug werkzeug
       # Phase 13 Welle 2 (Weisung P12-17): Start-Test des Werkzeugs (Layoutpruefung PC 1440 x 810 und Tablet
       # 1280 x 800 hell und dunkel, Namen fuer den Screenreader, Messpunkte 400 ms, Fund 216 rot im Elektromarkt,
       # Export geprueft). Gleiche Neustart-Regel und gleicher Wachhund wie die anderen Teile. Windows stellt dafuer die
@@ -631,7 +633,7 @@ jobs:
           LERNPLATTFORM_MESSUNG_TEIL: stadtbau
           STARTTEST_WACHHUND_MINUTEN: 9
           LERNPLATTFORM_DATEN: ${{ runner.temp }}/daten_werkzeug1
-          LERNPLATTFORM_STARTTEST_WERKZEUG: starttest-werkzeug/Stadtbau${{ startsWith(matrix.os, 'windows') && '.exe' || '' }}
+          LERNPLATTFORM_STARTTEST_WERKZEUG: starttest-werkzeug/Ansicht${{ startsWith(matrix.os, 'windows') && '.exe' || '' }}
         run: bash werkzeuge/starttest/lauf.sh 1 messung_${{ env.MESS_OS }}_werkzeug1_versuch${{ github.run_attempt }}.txt
       - name: Werkzeug ohne Bedienung (2. Lauf, neuer Prozess, frischer Datenordner)
         if: always() && steps.werkzeug1.outputs.rc == '3' && steps.werkzeug1.outputs.zweiter_lauf != 'nein'
@@ -641,7 +643,7 @@ jobs:
           LERNPLATTFORM_MESSUNG_TEIL: stadtbau
           STARTTEST_WACHHUND_MINUTEN: ${{ matrix.os == 'macos-15-intel' && 9 || 10 }}
           LERNPLATTFORM_DATEN: ${{ runner.temp }}/daten_werkzeug2
-          LERNPLATTFORM_STARTTEST_WERKZEUG: starttest-werkzeug/Stadtbau${{ startsWith(matrix.os, 'windows') && '.exe' || '' }}
+          LERNPLATTFORM_STARTTEST_WERKZEUG: starttest-werkzeug/Ansicht${{ startsWith(matrix.os, 'windows') && '.exe' || '' }}
         run: bash werkzeuge/starttest/lauf.sh 2 messung_${{ env.MESS_OS }}_werkzeug2_versuch${{ github.run_attempt }}.txt messung_${{ env.MESS_OS }}_werkzeug1_versuch${{ github.run_attempt }}.txt
       - uses: actions/upload-artifact@v7
         with:

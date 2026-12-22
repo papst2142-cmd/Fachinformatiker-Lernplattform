@@ -15,10 +15,7 @@ public static class Layoutpruefung
 {
     private const double Toleranz = 0.5;
 
-    /// <param name="wurzel">Seite oder Fenster.</param>
-    /// <param name="schiebbar">Nur Handy: Flaeche, die man mit dem Finger verschiebt und die am Rand abschneidet; was darin rechts oder
-    /// links weitergeht, ist kein Fund. Sonst null: in PC- und Tablet-Groesse muss alles ins Bild passen.</param>
-    public static List<string> Pruefe(Control wurzel, Control? schiebbar = null)
+    public static List<string> Pruefe(Control wurzel)
     {
         var funde = new List<string>();
         var breite = wurzel.Bounds.Width;
@@ -45,16 +42,15 @@ public static class Layoutpruefung
                     PruefeUeberText(rollen, funde);
                     break;
             }
-            var verschiebbar = InWaagrechtVerschiebbar(element, wurzel) || (schiebbar is not null && element.GetVisualAncestors().Contains(schiebbar));
             if (element is TextBlock or Button && element.TranslatePoint(new Point(element.Bounds.Width, 0), wurzel) is { } rechts
-                && rechts.X > breite + Toleranz && !verschiebbar)
+                && rechts.X > breite + Toleranz && !InWaagrechtVerschiebbar(element, wurzel))
             {
                 funde.Add($"ragt ueber den Rand: {Name(element)} ({rechts.X:F0} > {breite:F0})");
             }
             // Pruefung 2026 (Weisung L-23, Fund F-K4-1): (14) kein Text ragt links aus dem Fenster oder aus seinem Kasten (Border
             // mit Hintergrund: Karte, Zeile); bisher prueften (3)/(4) nur den rechten Rand, ein zu breiter Text in einer
             // zentrierten Spalte rutschte unbemerkt nach links hinaus
-            if (element is TextBlock aus && !verschiebbar && AusDemKasten(aus, wurzel, breite) is { } kasten)
+            if (element is TextBlock aus && !InWaagrechtVerschiebbar(element, wurzel) && AusDemKasten(aus, wurzel, breite) is { } kasten)
             {
                 funde.Add($"ragt aus dem Kasten: {Name(element)} ({kasten})");
             }

@@ -13,7 +13,7 @@ namespace Stadtbau.Messung;
 /// Phase 13 Welle 2 (Weisung P12-17): Start-Test-Teil "stadtbau" (Start ohne Bedienung, LERNPLATTFORM_MESSUNG_TEIL=stadtbau).
 /// Legt Projekte an, prueft Fund 216 im Elektromarkt (rot, Export gesperrt), setzt, schiebt, dreht und nimmt zurueck,
 /// speichert eine gruene Datei aus dem Moebelhaus und prueft sie wie beim Einbau; Layoutpruefung mit Screenreader-Namen
-/// in PC-Groesse 1440 × 810 und Tablet-Groesse 1280 × 800, hell und dunkel, dazu der Hinweis in Handy-Groesse.
+/// in PC-Groesse 1440 × 810 und Tablet-Groesse 1280 × 800, hell und dunkel, dazu das schmale Fenster 1100 × 700 (Werkzeug nur fuer PC und Tablet).
 /// Messpunkte: Grenze 400 ms (Abbruch ab 1000 ms); ein wiederholbarer Punkt zaehlt erst rot, wenn drei Messungen darueber
 /// liegen. Ergebnis wie beim Start-Test der Lernplattform (Zeilen "FEHLER: ...", Rueckgabe 0 oder 3).
 /// </summary>
@@ -25,6 +25,9 @@ public static partial class StadtbauMessung
 
     /// <summary>Groessen (Name, Breite, Hoehe) fuer die Layoutpruefung.</summary>
     public static readonly (string Name, double B, double H)[] Groessen = [("PC", 1440, 810), ("Tablet", 1280, 800)];
+
+    /// <summary>Schmales Fenster am PC oder Tablet: die Spalten liegen ueber dem Bild.</summary>
+    private const double SchmalB = 1100, SchmalH = 700;
 
     public static void Einrichten()
     {
@@ -125,9 +128,9 @@ public static partial class StadtbauMessung
         }
     }
 
-    private static void Layout(Hauptansicht a, string wo, Control? schiebbar = null)
+    private static void Layout(Hauptansicht a, string wo)
     {
-        var funde = Layoutpruefung.Pruefe(a, schiebbar);
+        var funde = Layoutpruefung.Pruefe(a);
         foreach (var z in funde)
         {
             Fund("Layout " + wo + ": " + z);
@@ -464,7 +467,7 @@ public static partial class StadtbauMessung
             ("Fundlisten", () => FundlistenAsync(a, f)),
             ("SpielRaeume", () => SpielRaeumeAsync(a, f)),
             ("Ansicht3D", () => Ansicht3DAsync(a, f)),
-            ("Handy", () => HandyAsync(a, f)),
+            ("LayoutGegenprobe", () => LayoutGegenprobeAsync(a)),
         ];
         foreach (var (name, lauf) in schritte.Where(s => nur is null || nur.Contains(s.Name)))
         {
@@ -476,17 +479,26 @@ public static partial class StadtbauMessung
             return Ende();
         }
 
-        // 5. Handy: die Spalten liegen ueber dem Bild und klappen auf
-        await GroesseAsync(a, f, 412, 915);
+        // 5. Schmales Fenster (PC oder Tablet unter 1240 Punkten): die Spalten liegen ueber dem Bild und klappen auf. Das Werkzeug gibt
+        // es nur fuer PC und Tablet (Nico 22.12.2026, Weisung GU-45w): bis S 0.84.0 stand hier die Handy-Groesse 412 x 915
+        await GroesseAsync(a, f, SchmalB, SchmalH);
         if (!a.Schmal)
         {
-            Fund("Handy: in Handy-Groesse nehmen die Spalten dem Bild den Platz");
+            Fund("Schmal: im schmalen Fenster nehmen die Spalten dem Bild den Platz");
         }
-        Layout(a, "Handy 412x915");
+        Layout(a, "schmal 1100x700");
+        foreach (var spalte in new[] { a.SpaltenKnoepfe.Stuecke, a.SpaltenKnoepfe.Auswahl }.Where(k => k.IsEffectivelyVisible))
+        {
+            Klicken(spalte);
+            await BildAsync(a);
+            Layout(a, "schmal 1100x700 " + AutomationProperties.GetName(spalte) + " offen");
+            Klicken(spalte);
+            await BildAsync(a);
+        }
         await GroesseAsync(a, f, Groessen[0].B, Groessen[0].H);
         if (a.Schmal)
         {
-            Fund("Handy: in PC-Groesse stehen die Spalten nicht wieder neben dem Bild");
+            Fund("Schmal: in PC-Groesse stehen die Spalten nicht wieder neben dem Bild");
         }
         return Ende();
     }

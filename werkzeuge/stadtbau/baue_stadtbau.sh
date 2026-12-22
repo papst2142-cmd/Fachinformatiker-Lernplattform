@@ -74,6 +74,8 @@ PY
   # S 0.25.1 (Sammelliste 249/250): Update-Probe gegen das echte GitHub, nur im Workflow CI (nicht beim Release-Bau)
   if [ "${CI:-}" = "true" ] && [ "${GITHUB_WORKFLOW:-}" = "CI" ]; then
     bash "$WURZEL/werkzeuge/stadtbau/update_probe_pc.sh" "$pub" "$ARBEIT/update-probe"
+    # S 0.84.0 (Plan GU-55 T6): Update von der echten S 0.83.0 (altes Fenster) auf diesen Bau, Daten Datei fuer Datei gleich
+    bash "$WURZEL/werkzeuge/stadtbau/update_probe_alt_neu.sh" "$nupkg" "$VERSION" "$ARBEIT/update-probe-alt-neu"
   else
     echo "Update-Probe PC: nur im Workflow CI (hier ${GITHUB_WORKFLOW:-lokal})"
   fi

@@ -344,7 +344,7 @@ public static partial class Texte
         + gemeinsam.ToString(CultureInfo.InvariantCulture) + " gemeinsam)";
 
     public static string FrPaketHinweis(string fr) => "Aus dem Fachrichtungs-Paket " + FachrichtungsQuests.Kuerzel(fr) + " ("
-        + FachrichtungsQuests.Name(fr) + "). Hier nur lesen: Ändern kommt erst mit einer eigenen Weisung, die Pakete gibt Chat frei.";
+        + FachrichtungsQuests.Name(fr) + "). Diese Quest kommt aus dem Paket und kann hier nur gelesen werden.";
     public const string FrFeldCode = "Code";
     public static string FrLuecke(int nr, int zeile) => $"Lücke {nr} (Zeile {zeile})";
     public static string FrAuswahlRichtig(IEnumerable<string> optionen, string richtig) => "Auswahl: " + string.Join("  ·  ", optionen) + "      richtig: " + richtig;

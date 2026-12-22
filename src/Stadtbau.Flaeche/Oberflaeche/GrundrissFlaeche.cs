@@ -87,11 +87,6 @@ public sealed class GrundrissFlaeche : Control
 
     public double Zoom => _zoom;
 
-    /// <summary>Start-Test: steht der Raum nicht ganz ueber den Knoepfen im Bild? null = doch.</summary>
-    internal string? Einpassfehler => Gebaeude is { } g && Bild(0, 0, Py.F(g["breite"]), Py.F(g["hoehe"])) is var r
-        && (r.X < _seitenFrei.Links || r.Y < 0 || r.Right > Bounds.Width - _seitenFrei.Rechts || r.Bottom > Bounds.Height - UntenFrei)
-            ? FormattableString.Invariant($"{r.X:F0},{r.Y:F0} bis {r.Right:F0},{r.Bottom:F0} von {Bounds.Width:F0} x {Bounds.Height - UntenFrei:F0}") : null;
-
     /// <summary>Lage der Ansicht (Start-Test: Schieben).</summary>
     public Point Versatz => _versatz;
 
@@ -135,21 +130,6 @@ public sealed class GrundrissFlaeche : Control
         }
     }
 
-    /// <summary>Platz links und rechts fuer die Knoepfe neben dem Raum (Handy quer), wie <see cref="UntenFrei"/>.</summary>
-    public (double Links, double Rechts) SeitenFrei
-    {
-        get => _seitenFrei;
-        set
-        {
-            if (_seitenFrei != value)
-            {
-                _seitenFrei = value;
-                NeuEinpassenWennEingepasst();
-            }
-        }
-    }
-
-    private (double Links, double Rechts) _seitenFrei;
     private double _untenFrei;
     private double _einpassZoom = double.NaN;
     private Point _einpassVersatz;
@@ -163,13 +143,11 @@ public sealed class GrundrissFlaeche : Control
         double b = Py.F(g["breite"]), h = Py.F(g["hoehe"]);
         // die Aussenwaende stehen ausserhalb der Flaeche des Raums und gehoeren mit ins Bild
         var dicke = Wege.Wandstuecke(g).Aggregate(0.0, (d, w) => Math.Max(d, Math.Max(Math.Max(-w.Item1, -w.Item2), Math.Max(w.Item3 - b, w.Item4 - h))));
-        // zwischen den Knoepfen links und rechts reicht wenig Rand, sonst wie bisher
-        var rand = _seitenFrei == default ? 24.0 : Fussleiste.Rand;
-        var breite = Math.Max(2 * rand + 24, Bounds.Width - _seitenFrei.Links - _seitenFrei.Rechts);
+        const double rand = 24;
         // Welle Q: unten bleibt der Platz der Kamera-Karte frei
         var hoehe = Math.Max(2 * rand + 24, Bounds.Height - UntenFrei);
-        _zoom = Math.Max(4, Math.Min((breite - (2 * rand)) / (b + (2 * dicke)), (hoehe - (2 * rand)) / (h + (2 * dicke))));
-        _versatz = new Point(_seitenFrei.Links + ((breite - (b * _zoom)) / 2), (hoehe - (h * _zoom)) / 2);
+        _zoom = Math.Max(4, Math.Min((Bounds.Width - (2 * rand)) / (b + (2 * dicke)), (hoehe - (2 * rand)) / (h + (2 * dicke))));
+        _versatz = new Point((Bounds.Width - (b * _zoom)) / 2, (hoehe - (h * _zoom)) / 2);
         _eingepasst = true;
         _einpassZoom = _zoom;
         _einpassVersatz = _versatz;
@@ -222,7 +200,7 @@ public sealed class GrundrissFlaeche : Control
         }
         else
         {
-            // die Flaeche hatte beim Einpassen noch ihre alte Groesse (Raum geoeffnet, Fenster schmaler, Handy)
+            // die Flaeche hatte beim Einpassen noch ihre alte Groesse (Raum geoeffnet, Fenster schmaler)
             NeuEinpassenWennEingepasst();
         }
     }
