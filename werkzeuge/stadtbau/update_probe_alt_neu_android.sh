@@ -151,7 +151,17 @@ grep -q "UPDATEPROBE: START Version $V0," "$LOG" || fehler "$V0 meldet beim erst
 grep -q "UPDATEPROBE: KEIN ANGEBOT" "$LOG" || fehler "$V0 ohne Werkzeug-Release: kein 'KEIN ANGEBOT'"
 adb shell am force-stop "$PAKET"
 W=$(adb shell "find /data/user/0/$PAKET -maxdepth 6 -type d -name $KENNUNG" | tr -d '\r' | head -n 1)
-[ -n "$W" ] || { zeile "FEHLER: Datenordner $KENNUNG von $V0 nicht gefunden"; adb shell "find /data/user/0/$PAKET -maxdepth 4" | tee -a "$ERGEBNIS"; exit 1; }
+if [ -z "$W" ]; then
+  # Die Probe-APK von S 0.83.0 sucht nur das Update und oeffnet kein Fenster; den Datenordner legt S 0.83.0 erst beim Oeffnen des
+  # Fensters an (Werkzeugordner.Anlegen), bei Nico liegt er also immer da (Lauf 1720: nach dem ersten Start fehlte er). Darum hier
+  # genau dort, wo S 0.83.0 ihn sucht: Werkzeugordner.StandardPfad fuer Android = LocalApplicationData/<Kennung>, und
+  # LocalApplicationData von .NET auf Android = files/.local/share (diesen Ordner hat S 0.83.0 beim Start selbst angelegt).
+  BASIS=/data/user/0/$PAKET/files/.local/share
+  adb shell "[ -d '$BASIS' ]" || { zeile "FEHLER: $V0 hat $BASIS nicht angelegt (Datenordner nicht bestimmbar)"; adb shell "find /data/user/0/$PAKET -maxdepth 4" | tee -a "$ERGEBNIS"; exit 1; }
+  W=$BASIS/$KENNUNG
+  adb shell "mkdir -p '$W'"
+  zeile "Datenordner von $V0 angelegt wie beim Oeffnen des Fensters: $W"
+fi
 zeile "Probe 1: $V0 installiert, Datenordner $W"
 
 # 2 Daten wie bei Nico (echte Dateien der Testdaten)
@@ -163,7 +173,7 @@ printf '{"dunkel": true}\n' > "$SERVER/einstellungen.json"
 printf 'probe fehler.log von %s\n' "$V0" > "$SERVER/fehler.log"
 adb shell "cat '$W/update.log' 2>/dev/null" > "$SERVER/update.log"
 printf 'probe update.log von %s\n' "$V0" >> "$SERVER/update.log"
-UID_APP=$(adb shell stat -c %u "$W" | tr -d '\r')
+UID_APP=$(adb shell stat -c %u "/data/user/0/$PAKET" | tr -d "\r")   # Besitzer des App-Ordners (W kann von hier angelegt sein)
 for i in "${!DATEIEN[@]}"; do
   d=${DATEIEN[$i]}
   q=${QUELLEN[$i]:-$SERVER/$d}

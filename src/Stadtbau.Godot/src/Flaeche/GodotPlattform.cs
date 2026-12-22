@@ -56,6 +56,18 @@ internal sealed class GodotPlattform : B.IPlattform
 
     public void Kopieren(string text) => DisplayServer.ClipboardSet(text);
 
-    public void Systemleisten(bool sichtbar) =>
+    /// <summary>
+    /// Nur am Tablet (Statusleiste und Tasten von Android; dort heisst "Maximized" mit Leisten, "Fullscreen" ohne). Am PC gibt
+    /// es keine Systemleisten (wie Avalonias InsetsManager bis S 0.83.0, den es am PC nicht gab): das Fenster bleibt, wie es ist.
+    /// Bis zu diesem Stand machte der Aufruf beim Start auch das PC-Fenster gross (Lauf 1720, Start-Test Windows: Fenster
+    /// 1920 x 1009 statt 1440 x 810; der Linux-Lauf ohne Fensterverwaltung sah es nicht).
+    /// </summary>
+    public void Systemleisten(bool sichtbar)
+    {
+        if (!OS.HasFeature("mobile"))
+        {
+            return;
+        }
         DisplayServer.WindowSetMode(sichtbar ? DisplayServer.WindowMode.Maximized : DisplayServer.WindowMode.Fullscreen);
+    }
 }

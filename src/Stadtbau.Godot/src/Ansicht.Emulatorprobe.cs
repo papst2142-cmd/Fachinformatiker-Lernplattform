@@ -23,7 +23,7 @@ public partial class Ansicht
     /// <summary>Emulator-Probe B2: Zeile fuer die App (finger.txt im Austausch-Ordner; GD.Print liest sie nicht).</summary>
     private static void FingerMelden(string zeile)
     {
-        GD.Print("STADTBAU_GODOT finger_" + zeile.Replace(' ', '=', StringComparison.Ordinal));
+        GD.Print("STADTBAU_GODOT finger_" + zeile.Replace(" ", "=", StringComparison.Ordinal));
         if (Wert(GodotAnsicht.AustauschSchalter) is { } ordner)
         {
             File.AppendAllLines(Path.Combine(ordner, "finger.txt"), [zeile]);
