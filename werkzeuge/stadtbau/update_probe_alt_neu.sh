@@ -70,12 +70,20 @@ alt_ist="$(powershell -NoProfile -Command "(Get-Item '$(cygpath -w "$INST/curren
 test -f "$INST/current/Avalonia.Base.dll" || fehler "S $ALT_VERSION ohne Avalonia? (falsches Paket)"
 echo "Probe 1: S $ALT_VERSION installiert ($INST)"
 
-# 2 Daten wie bei Nico
-DATEIEN=(projekte/probe.fisbau blueprints/probe.fisblueprint strassenzuege/probe.fiszug sicherungen/probe/probe.fisbau
+# 2 Daten wie bei Nico: echte Dateien aus den Testdaten (S 0.83.0), wie die Android-Probe update_probe_alt_neu_android.sh
+TD="$(cd "$(dirname "$0")/../.." && pwd)/tests/Stadtbau.Tests/Testdaten"
+DATEIEN=(projekte/probe.fisbau blueprints/probe.fisblueprint strassenzuege/probe.fisstrassenzug sicherungen/probe/probe.fisbau
          exporte/probe.fistadt einstellungen.json fehler.log update.log)
-for d in "${DATEIEN[@]}"; do
+QUELLEN=("$TD/projekt_S0.83.0_senke.fisbau" "$TD/blueprint_S0.83.0_textur.fisblueprint" "$TD/strassenzug_S0.51.0.fisstrassenzug"
+         "$TD/projekt_S0.83.0_senke.fisbau" "$TD/stadt_S0.80.4_senke.fistadt")
+for i in "${!DATEIEN[@]}"; do
+  d=${DATEIEN[$i]}
   mkdir -p "$(dirname "$DATEN/$d")"
-  printf 'probe %s\n' "$d" > "$DATEN/$d"
+  if [ -n "${QUELLEN[$i]:-}" ]; then
+    cp "${QUELLEN[$i]}" "$DATEN/$d" || fehler "Testdatei ${QUELLEN[$i]} fehlt"
+  else
+    printf 'probe %s\n' "$d" > "$DATEN/$d"
+  fi
 done
 printf '{"dunkel": true}\n' > "$DATEN/einstellungen.json"
 summen() { (cd "$DATEN" && sha256sum "$@"); }

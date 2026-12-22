@@ -1024,6 +1024,14 @@ jobs:
               -p:UpdateProbeUrl=http://10.0.2.2:8766/releases.json -p:UpdateProbeFingerabdruck=$fp -o stadtbau-probe-$i
             "$BT/aapt2" dump badging stadtbau-probe-$i/*-Signed.apk | head -n 1
           done
+          # S 0.84.0 (Plan GU-55 T6, Android): Quelltext des Tags vS0.83.0 als Probe-APK mit dem Testschluessel dieses Laufs
+          # (die echte S 0.83.0-APK traegt den Release-Schluessel, ein Update auf diesen Bau waere so unmoeglich); Probe
+          # alt -> neu Datei fuer Datei in werkzeuge/stadtbau/update_probe_alt_neu_android.sh
+          git fetch --no-tags --depth=1 origin +refs/tags/vS0.83.0:refs/tags/vS0.83.0
+          git worktree add --detach stadtbau-alt-quelle vS0.83.0
+          (cd stadtbau-alt-quelle && dotnet publish src/Stadtbau.Android -c Release -p:UpdateProbe=true \
+            -p:UpdateProbeUrl=http://10.0.2.2:8766/releases.json -p:UpdateProbeFingerabdruck=$fp -o ../stadtbau-alt)
+          "$BT/aapt2" dump badging stadtbau-alt/*-Signed.apk | head -n 1
       - name: Emulator-Probe Update, KVM freigeben
         if: "!cancelled() && steps.probebau_stadtbau.outcome == 'success'"
         run: |
@@ -1045,7 +1053,9 @@ jobs:
         if: "!cancelled() && steps.probebau_stadtbau.outcome == 'success'"
         with:
           name: emulator-probe-stadtbau
-          path: emulator_probe_stadtbau.txt
+          path: |
+            emulator_probe_stadtbau.txt
+            emulator_probe_stadtbau_alt_neu.txt
           if-no-files-found: warn
       # S 0.84.0 (Weisung P12-1008, GU-45j): Emulator-Probe Werkzeug -> 3D-Ansicht in Godot -> Werkzeug. Eigene APK fuer den Emulator
       # (x86_64, Godot-Export "Android Emulator", Testschluessel dieses Laufs, nie ausgeliefert), eigener Emulator mit
