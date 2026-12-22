@@ -1027,6 +1027,8 @@ jobs:
           # S 0.84.0 (Plan GU-55 T6, Android): Quelltext des Tags vS0.83.0 als Probe-APK mit dem Testschluessel dieses Laufs
           # (die echte S 0.83.0-APK traegt den Release-Schluessel, ein Update auf diesen Bau waere so unmoeglich); Probe
           # alt -> neu Datei fuer Datei in werkzeuge/stadtbau/update_probe_alt_neu_android.sh
+          # der Bau von S 0.83.0 packt die Texturen noch mit astcenc (Texturen.targets des Tags; Lauf 1719: "astcenc nicht gefunden")
+          sudo apt-get update -q && sudo apt-get install -y -q astcenc && command -v astcenc
           git fetch --no-tags --depth=1 origin +refs/tags/vS0.83.0:refs/tags/vS0.83.0
           git worktree add --detach stadtbau-alt-quelle vS0.83.0
           (cd stadtbau-alt-quelle && dotnet publish src/Stadtbau.Android -c Release -p:UpdateProbe=true \
