@@ -40,6 +40,10 @@ internal sealed partial class Fenster(string[] argumente) : Node, Messung.IFenst
         {
             Messung.StadtbauMessung.Einrichten();
         }
+        else if (Updatestarter() is { } starter)
+        {
+            Aktualisierung.Pruefen = () => UpdateBote.PruefenAsync(starter, () => B.Dispatcher.UIThread.Post(() => _ = BeendenAsync()));
+        }
         StadtbauApp.Quelle = Quelle.Lesen;
         if (SynchronizationContext.Current is { } kontext and not Buehne.FehlerKontext)
         {
@@ -99,6 +103,17 @@ internal sealed partial class Fenster(string[] argumente) : Node, Messung.IFenst
     {
         _beendet = true;
         GetTree().Quit(rueckgabe);
+    }
+
+    /// <summary>Das Startprogramm im Paket (Windows): es sucht nach Updates und spielt sie ein; null = nicht aus dem Paket.</summary>
+    private static string? Updatestarter()
+    {
+        if (!OperatingSystem.IsWindows())
+        {
+            return null;
+        }
+        var datei = Path.GetFullPath(Path.Combine(Path.GetDirectoryName(OS.GetExecutablePath())!, "..", UpdateBote.Startprogramm));
+        return File.Exists(datei) ? datei : null;
     }
 
     private bool _beendet;
