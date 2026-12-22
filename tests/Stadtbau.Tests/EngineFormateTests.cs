@@ -214,7 +214,8 @@ public class EngineFormateTests
         // cd9fdc1, geschrieben) liest sich und bleibt bitgleich
         var v4 = Testdatei("blueprint_S0.83.0_textur.fisblueprint");
         Assert.Contains("\"formatversion\": 4,", Encoding.UTF8.GetString(v4), StringComparison.Ordinal);
-        Assert.Equal(v4, Blueprint.Lesen(v4).Schreiben());
+        // (nur die Kennzeile nennt die Version, die gerade schreibt)
+        Assert.Equal(Ersetzt(Encoding.UTF8.GetString(v4), "Fachinformatiker Stadtbau S 0.83.0", Werkzeug.Kennzeile), Encoding.UTF8.GetString(Blueprint.Lesen(v4).Schreiben()));
         var v1 = Testdatei("blueprint_S0.8.0.fisblueprint");
         var v2 = Testdatei("blueprint_S0.18.0.fisblueprint");
         Assert.Contains("\"formatversion\": 1,", Encoding.UTF8.GetString(v1), StringComparison.Ordinal);
