@@ -6,6 +6,10 @@
   <PropertyGroup>
     <TargetFramework>net10.0</TargetFramework>
     <EnableDynamicLoading>true</EnableDynamicLoading>
+    <!-- Der Export baut ueber die Projektmappe von Godot; Engine und Core stehen nicht darin und wuerden sonst als Debug ohne
+         Optimierung gebaut (GU Teil 22: Pruefung der Stadt 2000 statt 400 ms). So bauen sie in der Einstellung des Exports,
+         ExportRelease ist in Directory.Build.props optimiert. -->
+    <ShouldUnsetParentConfigurationAndPlatform>false</ShouldUnsetParentConfigurationAndPlatform>
     <RootNamespace>Lernplattform.GodotSpiel</RootNamespace>
     <AssemblyName>Lernplattform.Godot</AssemblyName>
     <!-- Godot.NET.Sdk bringt eigene Pakete ohne zentrale Versionsliste mit -->
