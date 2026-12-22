@@ -29,19 +29,28 @@ public class AndroidKonfigurationTests
     }
 
     [Fact]
-    public void BeideActivities_ZiehenDieDichteNach()
+    public void BeideProgramme_ZiehenDieDichteNach()
     {
-        foreach (var datei in new[] { Lesen("src", "Lernplattform.Android", "MainActivity.cs"), Lesen("src", "Stadtbau.Android", "MainActivity.cs") })
-        {
-            var m = Regex.Match(datei, @"public override void OnConfigurationChanged\([^)]*\)\s*\{(?<k>[^}]*)\}");
-            Assert.True(m.Success, "OnConfigurationChanged fehlt");
-            var koerper = m.Groups["k"].Value;
-            // die Rueckmeldung an Avalonia gilt in jeder Fassung, nicht nur in der Probe-APK
-            var vorProbe = koerper.Split("#if")[0];
-            Assert.Contains("base.OnConfigurationChanged(newConfig);", vorProbe);
-            Assert.Contains("Dichte.Nachziehen(this, newConfig, _dichte)", vorProbe);
-            Assert.Matches(@"base\.OnCreate\(savedInstanceState\);\s*_dichte = Resources\?\.Configuration\?\.DensityDpi \?\? 0;", datei);
-        }
-        Assert.Contains(@"<Compile Include=""..\Lernplattform.Android\Dichte.cs"" Link=""Dichte.cs"" />", Lesen("src", "Stadtbau.Android", "Stadtbau.Android.csproj"));
+        // Lernplattform: die Activity gibt eine reine Dichte-Aenderung an Avalonia weiter (434)
+        var lp = Lesen("src", "Lernplattform.Android", "MainActivity.cs");
+        var m = Regex.Match(lp, @"public override void OnConfigurationChanged\([^)]*\)\s*\{(?<k>[^}]*)\}");
+        Assert.True(m.Success, "OnConfigurationChanged fehlt");
+        // die Rueckmeldung an Avalonia gilt in jeder Fassung, nicht nur in der Probe-APK
+        var vorProbe = m.Groups["k"].Value.Split("#if")[0];
+        Assert.Contains("base.OnConfigurationChanged(newConfig);", vorProbe);
+        Assert.Contains("Dichte.Nachziehen(this, newConfig, _dichte)", vorProbe);
+        Assert.Matches(@"base\.OnCreate\(savedInstanceState\);\s*_dichte = Resources\?\.Configuration\?\.DensityDpi \?\? 0;", lp);
+
+        // Werkzeug (S 0.84.0, Teil T7): das Fenster ist das Godot-Fenster (Activity "Ansicht"), die Start-Activity zeigt nichts und
+        // braucht Dichte.cs nicht mehr. Dort zieht Fenster.Dichte.cs die Skalierung nach (435); die Activity nimmt den Wechsel
+        // selbst an (configChanges density) und ist in der Groesse aenderbar, sonst friert Android die Dichte ein (Lauf 1722).
+        // Die Wirkung belegt die Konfig-Probe im Emulator (werkzeuge/stadtbau/ansicht_emulator.sh, Lauf 1723 gruen).
+        Assert.DoesNotContain(@"Lernplattform.Android\Dichte.cs", Lesen("src", "Stadtbau.Android", "Stadtbau.Android.csproj"), StringComparison.Ordinal);
+        var fenster = Lesen("src", "Stadtbau.Godot", "src", "Flaeche", "Fenster.Dichte.cs");
+        Assert.Matches(@"if \(neueDichte && Wert\(""--skalierung""\) is null && !Schalter\(""--dichte-gegenprobe""\)\)\s*\{\s*_buehne\.Skala = SkalaDesBildschirms\(\);", fenster);
+        Assert.Contains("DichteFolgen(delta);", Lesen("src", "Stadtbau.Godot", "src", "Flaeche", "Fenster.Tablet.cs"), StringComparison.Ordinal);
+        var manifest = Lesen("src", "Stadtbau.Android", "Godot", "AndroidManifest.Ansicht.xml");
+        Assert.Matches(@"android:configChanges=""[^""]*\bdensity\b", manifest);
+        Assert.Contains("android:resizeableActivity=\"true\"", manifest, StringComparison.Ordinal);
     }
 }
