@@ -100,25 +100,37 @@ public static class HangPruefung
     /// beide Enden draussen, dazwischen im Hang).</summary>
     public static int Kante(Gelaende g, Vector3 a, Vector3 b)
     {
-        var ueber = false;
-        var drin = new bool[Schritte + 1];
+        // S 0.84.0 (Emulator-Lauf 1714: 47 s, bevor die Stadt zu sehen war): liegt unter dem ganzen Kasten der Kante kein Gelaende,
+        // ist das Ergebnis ohne Stichproben klar. Der Rand deckt die Rundung der Stichproben, das Ergebnis bleibt genau gleich.
+        const float rand = 1e-3f;
+        if (g.NetzFrei(MathF.Min(a.X, b.X) - rand, MathF.Min(a.Z, b.Z) - rand, MathF.Max(a.X, b.X) + rand, MathF.Max(a.Z, b.Z) + rand, Schritte))
+        {
+            return 0;
+        }
+        bool ueber = false, irgendwoDrin = false, erste = false, letzte = false;
         for (var s = 0; s <= Schritte; s++)
         {
             var p = Vector3.Lerp(a, b, s / (float)Schritte);
             if (NetzHoehe(g, p.X, p.Z) is { } h)
             {
                 ueber = true;
-                drin[s] = p.Y < h - Toleranz;
+                letzte = p.Y < h - Toleranz;
+                irgendwoDrin |= letzte;
+                erste |= s == 0 && letzte;
+            }
+            else
+            {
+                letzte = false;
             }
         }
         if (!ueber)
         {
             return 0;
         }
-        if (!drin.Any(x => x))
+        if (!irgendwoDrin)
         {
             return 1;
         }
-        return !drin[0] && !drin[Schritte] ? 3 : 2;
+        return !erste && !letzte ? 3 : 2;
     }
 }

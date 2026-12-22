@@ -367,6 +367,29 @@ public sealed class Gelaende
         return h + Ueber;
     }
 
+    /// <summary>S 0.84.0: true, wenn <see cref="NetzHoehe"/> im ganzen Kasten sicher null ist (keine Zelle des Gelaendes). Kaesten mit mehr
+    /// als <paramref name="hoechstens"/> Rasterpunkten werden nicht geprueft (false = nicht bekannt).</summary>
+    public bool NetzFrei(float minX, float minZ, float maxX, float maxZ, int hoechstens)
+    {
+        int s0 = (int)MathF.Floor(minX / Raster), t0 = (int)MathF.Floor(minZ / Raster);
+        int s1 = (int)MathF.Floor(maxX / Raster) + 1, t1 = (int)MathF.Floor(maxZ / Raster) + 1;
+        if ((long)(s1 - s0 + 1) * (t1 - t0 + 1) > hoechstens)
+        {
+            return false;
+        }
+        for (var i = s0; i <= s1; i++)
+        {
+            for (var j = t0; j <= t1; j++)
+            {
+                if (RasterHoehe(i, j) != 0f)
+                {
+                    return false;
+                }
+            }
+        }
+        return true;
+    }
+
     // S 0.83.0 (P12-1043 H3): Hoehen an den Rasterpunkten einmal rechnen (die Kamera fragt je Bild viele Punkte; das Gelaende
     // aendert sich nach dem Anlegen nicht). Gleicher Wert wie Hoehe(i * Raster, j * Raster).
     private readonly System.Collections.Concurrent.ConcurrentDictionary<(int I, int J), float> _rasterHoehe = new();

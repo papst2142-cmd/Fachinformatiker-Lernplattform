@@ -113,6 +113,46 @@ public sealed class HangPruefungTests
         Assert.Null(HangPruefung.NetzHoehe(g, 1f, 1f));
     }
 
+    /// <summary>S 0.84.0: der kurze Weg ueber den Kasten der Kante aendert kein Ergebnis (Vergleich mit allen Stichproben).</summary>
+    [Fact]
+    public void Kante_WieMitAllenStichproben()
+    {
+        static int AlleStichproben(Gelaende g, Vector3 a, Vector3 b)
+        {
+            var drin = new bool[HangPruefung.Schritte + 1];
+            var ueber = false;
+            for (var s = 0; s <= HangPruefung.Schritte; s++)
+            {
+                var p = Vector3.Lerp(a, b, s / (float)HangPruefung.Schritte);
+                if (HangPruefung.NetzHoehe(g, p.X, p.Z) is { } h)
+                {
+                    ueber = true;
+                    drin[s] = p.Y < h - HangPruefung.Toleranz;
+                }
+            }
+            return !ueber ? 0 : !drin.Any(x => x) ? 1 : !drin[0] && !drin[^1] ? 3 : 2;
+        }
+
+        var g = Kuppe();
+        var zufall = new Random(1714);
+        var je = new int[4];
+        foreach (var laenge in new[] { 0.3f, 2f, 9f })
+        {
+            for (var n = 0; n < 6000; n++)
+            {
+                // jede zweite Ecke genau auf dem Raster (dort entscheidet die Rundung)
+                float Zahl(float um) => um + ((float)(zufall.NextDouble() - 0.5) * laenge);
+                var a = new Vector3((float)zufall.NextDouble() * 20f, (float)zufall.NextDouble() * 1.2f, (float)zufall.NextDouble() * 20f);
+                a = n % 2 == 0 ? a : new Vector3(MathF.Round(a.X * 2f) / 2f, a.Y, MathF.Round(a.Z * 2f) / 2f);
+                var b = new Vector3(Zahl(a.X), Zahl(a.Y), Zahl(a.Z));
+                var soll = AlleStichproben(g, a, b);
+                Assert.Equal(soll, HangPruefung.Kante(g, a, b));
+                je[soll]++;
+            }
+        }
+        Assert.All(je, z => Assert.True(z > 20, string.Join(" ", je)));
+    }
+
     /// <summary>Stadt 1 (aktive Fassung, Netz der Engine): alle Baeume und Dinge am Gelaende ohne Kante rein und wieder raus.</summary>
     [Fact]
     public void Stadt1_KeineKanteReinUndWiederRaus()
