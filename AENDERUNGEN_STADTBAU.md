@@ -5,13 +5,16 @@ Häuser und Innenräume der Spielstadt gebaut; die fertige Datei wird geprüft u
 
 ## S 0.84.0
 
-Das neue Godot-Fenster des Werkzeugs gibt es jetzt auch auf dem Android-Tablet, und es zeigt Änderungen schneller.
+Das neue 3D-Fenster ist jetzt die einzige 3D-Ansicht des Werkzeugs, am PC und auf dem Android-Tablet.
 
-- Nach einer Änderung in 3D (setzen, drehen, verschieben, löschen) steht die neue Stadt deutlich schneller im Bild, besonders beim Drehen und Verschieben von Häusern und bei der ersten Änderung nach dem Öffnen. Auch das Öffnen geht schneller.
-- Auf dem Tablet lässt sich unter „Einstellungen“ jetzt ebenfalls „Ansicht: Godot (Test)“ wählen. Dann öffnet der Reiter 3D-Ansicht das Godot-Fenster mit dem offenen Projekt, wie am PC: ansehen, bauen, entwerfen und Innenräume einrichten in 3D.
-- Das Godot-Fenster läuft auf dem Tablet im Vollbild und quer. Mit der Zurück-Taste des Tablets kommt man zurück ins Werkzeug; das Werkzeug öffnet das Projekt danach neu. Gespeichert wird wie am PC mit „Projekt speichern“ im Godot-Fenster.
-- Stürzt das Godot-Fenster ab, wartet das Werkzeug nicht endlos, sondern meldet es und arbeitet weiter.
-- Mit „Ansicht: bisher“ (Vorgabe) bleibt alles wie bisher. Das Werkzeug mit Godot-Fenster braucht auf dem Tablet mindestens Android 7.
+- „3D-Ansicht“, „In 3D bauen“, „Räume des Spiels“ und „Gebäude entwerfen“ öffnen immer das 3D-Fenster, gleich an der richtigen Stelle. Die bisherige 3D-Ansicht und die Wahl dazu in den Einstellungen gibt es nicht mehr. Karte, Grundriss, Listen, Quests und Einstellungen bleiben, wie sie sind.
+- Alle Projekte, Städte, Gebäude und Blueprints lassen sich weiter öffnen; an den Dateien ändert sich nichts.
+- Das 3D-Fenster zeigt jetzt auch die fertigen Räume des Spiels. Jahreszeit, Fest und Stadt wechseln im selben Fenster, ohne Neustart.
+- Im 3D-Fenster gehen draußen und im Innenraum jetzt die Tasten wie auf der Karte und im Grundriss, zum Beispiel R zum Drehen, Entf zum Löschen, Strg+Z für Rückgängig und die Pfeile zum Verschieben. Die Leisten zum Bauen sind sofort da.
+- Änderungen in 3D (setzen, drehen, verschieben, löschen) stehen etwas schneller im Bild.
+- Auf dem Tablet läuft das 3D-Fenster im Vollbild und quer. Mit der Zurück-Taste kommst du zurück ins Werkzeug, das dein Projekt danach neu öffnet. Gespeichert wird mit „Projekt speichern“ im 3D-Fenster.
+- Stürzt das 3D-Fenster ab, wartet das Werkzeug nicht endlos, sondern meldet es und arbeitet weiter.
+- Das Werkzeug braucht auf dem Tablet mindestens Android 7.
 
 ## S 0.83.0
 
