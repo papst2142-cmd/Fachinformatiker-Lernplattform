@@ -8,6 +8,8 @@ public sealed partial class Hauptansicht
 {
     private readonly List<(ContentControl Platz, Button Menue)> _innenMenues3D = [];
 
+    private readonly List<Fussleiste> _innenFuss = [];
+
     /// <summary>Knoepfe unten im Bild eines Innenraums. <paramref name="einrasten"/>: ohne = nur ansehen.</summary>
     private Fussleiste InnenFussBauen(ContentControl platz, GrundrissFlaeche bild, CheckBox? einrasten)
     {
@@ -21,6 +23,8 @@ public sealed partial class Hauptansicht
             EinrastenKnopf(fuss, einrasten, Texte.EinrastenInnenTipp);
         }
         fuss.HoeheGeaendert += h => bild.UntenFrei = h;
+        fuss.SeitenGeaendert += (links, rechts) => bild.SeitenFrei = (links, rechts);
+        _innenFuss.Add(fuss);
         InnenLeistenZeigen();
         return fuss;
     }

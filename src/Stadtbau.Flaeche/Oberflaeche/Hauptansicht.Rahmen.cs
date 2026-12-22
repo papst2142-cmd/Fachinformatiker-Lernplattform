@@ -325,6 +325,12 @@ public sealed partial class Hauptansicht
             MenueZu();
             KopfReihenLegen();
         }
+        // Handy quer: die Hoehe ist knapp, im Innenraum stehen die Knoepfe darum neben dem Raum
+        foreach (var fuss in _innenFuss)
+        {
+            fuss.Seitlich = klein && Bounds.Width > Bounds.Height;
+        }
+        _grenzBalken.IsVisible = !(klein && Bounds.Width > Bounds.Height);
         _bereichRahmen.IsVisible = !_schmal;
         _bereichKnopf.IsVisible = _schmal && _projekt is not null;
         _bereichKnopf.Content = Schrift.Text((Bounds.Width >= KurzUnter ? bereichName : bereich == Texte.GebaeudeEntwerfen ? Texte.EntwerfenKurz : bereich == Texte.Innenraeume ? Texte.InnenraeumeKurz : bereichName) + " ▾", gewicht: FontWeight.SemiBold);

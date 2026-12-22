@@ -26,7 +26,7 @@ internal sealed class Fussleiste
     private readonly Dictionary<Button, Control> _menues = [];
     private Button? _offen;
     private double _hoehe, _links, _rechtsFrei;
-    private bool _weg;
+    private bool _weg, _seitlich;
 
     public Fussleiste(Control bild)
     {
@@ -61,6 +61,60 @@ internal sealed class Fussleiste
     {
         (_links, _rechtsFrei) = (links, rechts);
         Legen();
+    }
+
+    /// <summary>Breite, die Knoepfe und Anzeige neben dem Bild brauchen (<see cref="Seitlich"/>), sonst 0 und 0.</summary>
+    public event Action<double, double>? SeitenGeaendert;
+
+    /// <summary>Handy quer (Entwurf GU-55, 3_Innenraum): die Knoepfe stehen links untereinander und die Anzeige rechts oben, das Bild
+    /// bekommt die ganze Hoehe.</summary>
+    public bool Seitlich
+    {
+        get => _seitlich;
+        set
+        {
+            if (_seitlich == value)
+            {
+                return;
+            }
+            _seitlich = value;
+            _reihe.Orientation = value ? Orientation.Vertical : Orientation.Horizontal;
+            _reihe.VerticalAlignment = value ? VerticalAlignment.Top : VerticalAlignment.Bottom;
+            if (Rechts is { } r)
+            {
+                r.VerticalAlignment = _reihe.VerticalAlignment;
+            }
+            if (!value)
+            {
+                _seiten = default;
+                SeitenGeaendert?.Invoke(0, 0);
+            }
+            _hoehe = double.NaN;
+            Legen();
+        }
+    }
+
+    private (double Links, double Rechts) _seiten;
+
+    private void SeitlichLegen()
+    {
+        // der obere Abstand jedes Knopfs (Luft) zaehlt schon zum Rand
+        Setzen(_reihe, new Thickness(Rand + _links, Rand - Luft, Rand + _rechtsFrei, 0));
+        if (Rechts is { } r)
+        {
+            Setzen(r, new Thickness(0, Rand, Rand + _rechtsFrei, 0));
+        }
+        var seiten = (_reihe.Bounds.Width + Rand, Rechts is { } x ? x.Bounds.Width + Rand : 0);
+        if (seiten != _seiten)
+        {
+            _seiten = seiten;
+            SeitenGeaendert?.Invoke(seiten.Item1, seiten.Item2);
+        }
+        if (_hoehe != 0)
+        {
+            _hoehe = 0;
+            HoeheGeaendert?.Invoke(0);
+        }
     }
 
     /// <summary>Handy: neben einer offenen Spalte bleibt fuer die Knoepfe kein Platz (ein Buchstabe je Zeile), dann sind sie weg,
@@ -185,6 +239,12 @@ internal sealed class Fussleiste
         {
             return;
         }
+        if (_seitlich)
+        {
+            SeitlichLegen();
+            MenueLegen(new Thickness(_reihe.Bounds.Width + Rand + _links, 0, 0, Rand), Raster.Bounds.Height - (2 * Rand));
+            return;
+        }
         var breite = Raster.Bounds.Width - _links - _rechtsFrei;
         Setzen(_reihe, new Thickness(Rand + _links, 0, Rand + _rechtsFrei, Rand));
         var oben = _reihe.Bounds.Height;
@@ -197,13 +257,21 @@ internal sealed class Fussleiste
         if (_offen is { } k)
         {
             var x = k.TranslatePoint(new Point(0, 0), Raster)?.X ?? Rand;
-            _menue.MaxHeight = Math.Max(80, Raster.Bounds.Height - hoehe - Rand);
-            Setzen(_menue, new Thickness(Math.Max(Rand, Math.Min(x, Raster.Bounds.Width - 260)), 0, 0, oben + Rand + 4));
+            MenueLegen(new Thickness(Math.Max(Rand, Math.Min(x, Raster.Bounds.Width - 260)), 0, 0, oben + Rand + 4), Raster.Bounds.Height - hoehe - Rand);
         }
-        if (Math.Abs(hoehe - _hoehe) > 0.5)
+        if (!(Math.Abs(hoehe - _hoehe) <= 0.5))
         {
             _hoehe = hoehe;
             HoeheGeaendert?.Invoke(hoehe);
+        }
+    }
+
+    private void MenueLegen(Thickness rand, double hoehe)
+    {
+        if (_offen is not null)
+        {
+            _menue.MaxHeight = Math.Max(80, hoehe);
+            Setzen(_menue, rand);
         }
     }
 
