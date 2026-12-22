@@ -32,8 +32,9 @@ public sealed partial class Hauptansicht
         Button.GesperrtWieFreiFuerTests = alt;
         foreach (var c in _katalogFlaechen)
         {
-            c.AllesNeu();
             _ = alt ? c.Classes.Remove(KatalogKlasse) : c.Classes.Add(KatalogKlasse);
+            // die Blaesse liest erst das naechste Bild: ohne diese Zeile bliebe das alte Bild stehen und die Gegenprobe saehe nichts
+            c.InvalidateVisual();
         }
     }
 }

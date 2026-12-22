@@ -49,7 +49,7 @@ public class Button : ContentControl
     protected internal override double Blass => IsEnabled || GesperrtWieFreiFuerTests ? 1 : GesperrtBlass;
 
     /// <summary>Deckkraft gesperrter Knoepfe und Schalter (Schrift und Flaeche zusammen).</summary>
-    public const double GesperrtBlass = 0.3;
+    public const double GesperrtBlass = 0.25;
 
     /// <summary>Gegenprobe des Start-Tests: gesperrte Knoepfe sehen aus wie freie.</summary>
     internal static bool GesperrtWieFreiFuerTests { get; set; }
