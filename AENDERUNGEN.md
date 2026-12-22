@@ -1,5 +1,14 @@
 # Änderungen
 
+## A 1.67.1
+Fehlerbehebungen im Spiel: Wartende an Festtagen, Gehwege an Ostern und gleichmäßigere Bilder in großen Städten.
+
+- An Festtagen (zum Beispiel Weihnachten) stimmt das Bild jetzt auch, wenn das Spiel am Abend startet und danach der Tag beginnt: die Leute an den Haltestellen und die Namen der Häuser sind wieder da.
+- An Ostern sind die Gehwege wieder grau. Vorher hat ein buntes Osterei die Gehwege in seiner Nähe rosa oder orange gefärbt.
+- Beim Laden sehr großer Städte gibt es kürzere Hänger. Außerdem ist eine kleine Lücke im Boden der Stadt geschlossen.
+- Die Messfassung aus A 1.67.0 bleibt noch: Beim Durchsehen durch Häuser wechselt das Spiel die Zeichenart, und die kleine Anzeige oben im Bild nennt sie. Beides kommt erst heraus, wenn das langsame Durchsehen behoben ist.
+- Lernstand und Spielstände bleiben erhalten.
+
 ## A 1.67.0
 Das Spiel läuft jetzt nur noch in der neuen Darstellung (Godot), mit Zugreise in andere Städte.
 

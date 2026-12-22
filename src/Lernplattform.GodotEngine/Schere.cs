@@ -22,7 +22,7 @@
 using System.Globalization;
 using System.Numerics;
 using System.Runtime.InteropServices;
-using LibTessDotNet;
+using LibTessDotNet.Double;
 using Lernplattform.Core.Spiel.Probe;
 using Lernplattform.Core.Stadtbau;
 
@@ -116,6 +116,9 @@ public static class Schere
         /// <summary>A 1.57.1: Dreiecke von Modellen im Hoehenband der Schichten (gefunden in den Stadtteilen) und davon die, die
         /// als Schicht oder Schicht-Kante behandelt wurden (geschnitten, flach gelegt oder weggelassen; soll 0).</summary>
         public long ModellBand, ModellGeschnitten;
+
+        /// <summary>A 1.67.1 (Sammelliste 617): die Farben, mit denen Gehwege gezeichnet werden (Pruefzeile: keine Farbe der Fest-Deko).</summary>
+        public readonly HashSet<Vector3> GehwegFarben = [];
 
         /// <summary>P12-1042 (Nico: Boden unter dem Hang wegschneiden): Zellen des Gelaendes im Boden-Netz, davon innen (alle acht
         /// Nachbarn auch Gelaende; nur unter ihnen faellt der Boden weg) und Bodendreiecke, die nach dem Schneiden noch unter einer
@@ -446,6 +449,7 @@ public static class Schere
             zaehlung.Abgesenkt += z.Abgesenkt;
             zaehlung.ModellBand += z.ModellBand;
             zaehlung.ModellGeschnitten += z.ModellGeschnitten;
+            zaehlung.GehwegFarben.UnionWith(z.GehwegFarben);
             foreach (var (name, zahl) in z.GeschnittenJeModell)
             {
                 zaehlung.GeschnittenJeModell[name] = zaehlung.GeschnittenJeModell.GetValueOrDefault(name) + zahl;
@@ -1700,17 +1704,167 @@ public static class Schere
             }
             // Loch = Flaeche der Platte minus Flaeche der Platte nach dem Schneiden mit allen Decken (gleiche Rechnung wie
             // BodenSchneiden, ohne die untere Platte)
-            var alle = new Gitter([.. deckenJeNetz.Values.SelectMany(x => x)]);
-            var rest = new Ausgabe().MinusGruppe(liste, [.. liste.SelectMany(d => alle.Ueber(d, _ => true)).Distinct()], y, farbe);
-            zaehlung.LochFlaeche += liste.Sum(d => Math.Abs((double)Flaeche(d.P0, d.P1, d.P2)) / 2) - rest.Sum(q => Math.Abs((double)Flaeche(q.A, q.B, q.C)) / 2);
-            // P12-1015: dieselbe Platte als ein Stueck geschnitten (Vergleich mit der Summe der Stuecke je Stadtteil)
+            // P12-1015: dieselbe Platte ueber die Naehte der Stadtteile hinweg geschnitten (Vergleich mit der Summe der Stuecke je Stadtteil)
             // P12-1042: wie BodenSchneiden auch ohne die inneren Zellen des Gelaendes (das Loch unter dem Hang braucht keinen Flicken,
             // das Gelaende liegt im Boden-Netz und ist immer geladen)
+            // A 1.67.1 (GU-45j Teil 2b): in Bloecken statt als ein Stueck, siehe PruefBlock
+            var alle = new Gitter([.. deckenJeNetz.Values.SelectMany(x => x)]);
             var (hang, _) = HangDecken(e, ix);
-            var ganzRest = hang.Count == 0 || HangAltFuerProbe ? rest
-                : new Ausgabe().MinusGruppe(liste, [.. liste.SelectMany(d => alle.Ueber(d, _ => true)).Distinct(), .. hang], y, farbe);
-            zaehlung.BodenGanzFlaeche = (double.IsNaN(zaehlung.BodenGanzFlaeche) ? 0 : zaehlung.BodenGanzFlaeche) + ganzRest.Sum(q => Math.Abs((double)Flaeche(q.A, q.B, q.C)) / 2);
+            var (restFlaeche, ganzFlaeche) = PlatteInBloecken(liste, alle, HangAltFuerProbe ? [] : hang);
+            zaehlung.LochFlaeche += liste.Sum(d => Math.Abs((double)Flaeche(d.P0, d.P1, d.P2)) / 2) - restFlaeche;
+            zaehlung.BodenGanzFlaeche = (double.IsNaN(zaehlung.BodenGanzFlaeche) ? 0 : zaehlung.BodenGanzFlaeche) + ganzFlaeche;
         }
+    }
+
+    /// <summary>
+    /// Kantenlaenge eines Blocks der Pruefwerte (Felder). A 1.67.1 (Weisung GU-45j Teil 2b): die ganze Platte in einem Stueck zu
+    /// schneiden hielt bei der Testkarte (256 x 256) sehr viele kleine verkettete Objekte gleichzeitig am Leben; jede
+    /// Speicherbereinigung musste sie umkopieren und hielt dabei das Bild an (gemessen bis 377 ms Pause, Einzelbild 533 ms). Je Block
+    /// lebt nur, was der Block braucht. Die Grenzen der Bloecke liegen immer mitten in einem Stadtteil (halbe Stadtteil-Breite
+    /// versetzt): jede Naht zwischen Stadtteilen liegt innen in einem Block und wird dort am Stueck gerechnet.
+    /// </summary>
+    private const float PruefBlock = Stadtteile.Groesse;
+
+    /// <summary>Flaeche der Platte <paramref name="liste"/> minus aller Decken und minus Decken und <paramref name="hang"/>, Block
+    /// fuer Block (<see cref="PruefBlock"/>): Platte ohne Decken = Vereinigung beider minus Vereinigung der Decken.</summary>
+    private static (double OhneDecken, double OhneHang) PlatteInBloecken(List<Dreieck> liste, Gitter alle, List<Dreieck> hang)
+    {
+        var min = liste.Aggregate(new Vector2(float.MaxValue), (m, d) => Vector2.Min(m, d.Min));
+        var max = liste.Aggregate(new Vector2(float.MinValue), (m, d) => Vector2.Max(m, d.Max));
+        const float versatz = Stadtteile.Groesse / 2;
+        double ohneDecken = 0, ohneHang = 0;
+        for (var bz = MathF.Floor((min.Y - versatz) / PruefBlock); (bz * PruefBlock) + versatz < max.Y; bz++)
+        {
+            for (var bx = MathF.Floor((min.X - versatz) / PruefBlock); (bx * PruefBlock) + versatz < max.X; bx++)
+            {
+                var von = new Vector2((bx * PruefBlock) + versatz, (bz * PruefBlock) + versatz);
+                var bis = von + new Vector2(PruefBlock);
+                bool Hier(Dreieck d) => d.Max.X > von.X && d.Min.X < bis.X && d.Max.Y > von.Y && d.Min.Y < bis.Y;
+                var platte = liste.Where(Hier).ToList();
+                if (platte.Count == 0)
+                {
+                    continue;
+                }
+                var decken = alle.Ueber(new Dreieck(0, 0, 0, 0, von, bis, bis, von, bis), _ => true);
+                var ohne = FlaecheVereint([.. platte, .. decken], von, bis) - FlaecheVereint(decken, von, bis);
+                ohneDecken += ohne;
+                var hangHier = hang.Where(Hier).ToList();
+                ohneHang += hangHier.Count == 0 ? ohne
+                    : FlaecheVereint([.. platte, .. decken, .. hangHier], von, bis) - FlaecheVereint([.. decken, .. hangHier], von, bis);
+            }
+        }
+        return (ohneDecken, ohneHang);
+    }
+
+    /// <summary>
+    /// Flaeche der Vereinigung von Dreiecken im Rechteck, genau gerechnet und ohne Zerlegung in neue Dreiecke: senkrechte Streifen
+    /// zwischen allen Ecken und Kreuzungen der Kanten; in einem Streifen kreuzt sich nichts, die belegte Laenge ist dort linear und
+    /// ihr Wert in der Mitte mal der Breite die Flaeche.
+    /// </summary>
+    internal static double FlaecheVereint(List<Dreieck> dreiecke, Vector2 von, Vector2 bis)
+    {
+        var n = dreiecke.Count;
+        if (n == 0)
+        {
+            return 0;
+        }
+        // Kanten (links nach rechts); senkrechte Kanten braucht die Laenge in der Mitte eines Streifens nicht
+        var kanten = new List<(double X0, double Y0, double X1, double Y1)>(n * 3);
+        var schnitte = new List<double> { von.X, bis.X };
+        void Stelle(double x)
+        {
+            if (x > von.X && x < bis.X)
+            {
+                schnitte.Add(x);
+            }
+        }
+        foreach (var d in dreiecke)
+        {
+            foreach (var (a, b) in ((Vector2, Vector2)[])[(d.P0, d.P1), (d.P1, d.P2), (d.P2, d.P0)])
+            {
+                Stelle(a.X);
+                if (a.X != b.X)
+                {
+                    kanten.Add(a.X < b.X ? (a.X, a.Y, b.X, b.Y) : (b.X, b.Y, a.X, a.Y));
+                }
+            }
+        }
+        // Rand oben und unten: dort knickt die auf das Rechteck begrenzte Laenge
+        kanten.Add((von.X, von.Y, bis.X, von.Y));
+        kanten.Add((von.X, bis.Y, bis.X, bis.Y));
+        kanten.Sort((a, b) => a.X0.CompareTo(b.X0));
+        for (var i = 0; i < kanten.Count; i++)
+        {
+            var a = kanten[i];
+            var sa = (a.Y1 - a.Y0) / (a.X1 - a.X0);
+            for (var k = i + 1; k < kanten.Count && kanten[k].X0 < a.X1; k++)
+            {
+                var b = kanten[k];
+                var sb = (b.Y1 - b.Y0) / (b.X1 - b.X0);
+                double l = b.X0, r = Math.Min(a.X1, b.X1);
+                var dl = a.Y0 + (sa * (l - a.X0)) - b.Y0;
+                var dr = a.Y0 + (sa * (r - a.X0)) - (b.Y0 + (sb * (r - b.X0)));
+                if ((dl > 0 && dr < 0) || (dl < 0 && dr > 0))
+                {
+                    Stelle(l + ((r - l) * dl / (dl - dr)));
+                }
+            }
+        }
+        schnitte.Sort();
+        var sortiert = dreiecke.OrderBy(d => d.Min.X).ToArray();
+        var aktiv = new List<Dreieck>();
+        var spannen = new List<(double Von, double Bis)>();
+        var naechstes = 0;
+        double summe = 0;
+        for (var s = 0; s + 1 < schnitte.Count; s++)
+        {
+            double x0 = schnitte[s], x1 = schnitte[s + 1];
+            if (x1 <= x0)
+            {
+                continue;
+            }
+            var x = (x0 + x1) / 2;
+            while (naechstes < sortiert.Length && sortiert[naechstes].Min.X < x)
+            {
+                aktiv.Add(sortiert[naechstes++]);
+            }
+            aktiv.RemoveAll(d => d.Max.X <= x);
+            spannen.Clear();
+            foreach (var d in aktiv)
+            {
+                double u = double.MaxValue, o = double.MinValue;
+                void Kante(Vector2 a, Vector2 b)
+                {
+                    if ((a.X < x) != (b.X < x))
+                    {
+                        var y = a.Y + (((double)b.Y - a.Y) * (x - a.X) / ((double)b.X - a.X));
+                        u = Math.Min(u, y);
+                        o = Math.Max(o, y);
+                    }
+                }
+                Kante(d.P0, d.P1);
+                Kante(d.P1, d.P2);
+                Kante(d.P2, d.P0);
+                u = Math.Max(u, von.Y);
+                o = Math.Min(o, bis.Y);
+                if (o > u)
+                {
+                    spannen.Add((u, o));
+                }
+            }
+            spannen.Sort();
+            double laenge = 0, ende = double.MinValue;
+            foreach (var (u, o) in spannen)
+            {
+                if (o > ende)
+                {
+                    laenge += o - Math.Max(u, ende);
+                    ende = o;
+                }
+            }
+            summe += laenge * (x1 - x0);
+        }
+        return summe;
     }
 
     /// <summary>Ein Stadtteil: Schichten im Absenk-Band verlieren, was hoehere Schichten bedecken, und kommen auf den Boden
@@ -1944,6 +2098,7 @@ public static class Schere
             gehweg.AddRange(stuecke.Select(s => (s.A, s.B, s.C, vereintFarbe)));
         }
         o.Alt = float.NaN;
+        zaehlung.GehwegFarben.UnionWith(gehweg.Select(g => g.Farbe));
         BordsteinKanten(o, gehweg, stellen?.Rampe, stellen);
         if (flaechen is not null)
         {
@@ -2187,7 +2342,34 @@ public static class Schere
                     m._dreiecke.TryAdd(Schluessel(a, b, c), nr);
                 }
             }
+            m.FestDazu(szene);
             return m;
+        }
+
+        /// <summary>
+        /// A 1.67.1 (Sammelliste 617): auch die Fest-Deko aus Kaesten (Ostereier, Blumen, Raketen, Konfetti; <see cref="StadtSzene.Teile"/>
+        /// ab <see cref="StadtSzene.FestTeileVon"/>) ist ein Ding, nie eine Schicht. Vorher lag die Oberseite eines Eier-Kastens zufaellig
+        /// auf Gehweghoehe: sie galt als Gehweg und faerbte alle Gehwege ihres Stadtteils rosa oder orange.
+        /// </summary>
+        private void FestDazu(StadtSzene szene)
+        {
+            if (szene.FestTeileVon >= szene.Teile.Count)
+            {
+                return;
+            }
+            // dieselben Ecken wie im Netz der Stadt (Netz.Hinzu), nur ohne Farben
+            var netz = Netz.Aus(szene.Teile.Skip(szene.FestTeileVon));
+            var nr = _namen.Count;
+            _namen.Add("fest-kasten");
+            Vector3 P(uint i) => new(netz.Ecken[(int)i * Netz.Zahlen], netz.Ecken[((int)i * Netz.Zahlen) + 1], netz.Ecken[((int)i * Netz.Zahlen) + 2]);
+            for (var t = 0; t < netz.Indizes.Count; t += 3)
+            {
+                var (a, b, c) = (P(netz.Indizes[t]), P(netz.Indizes[t + 1]), P(netz.Indizes[t + 2]));
+                if (MathF.Max(a.Y, MathF.Max(b.Y, c.Y)) <= AbsenkenBis + 0.001f && MathF.Min(a.Y, MathF.Min(b.Y, c.Y)) >= -0.01f)
+                {
+                    _dreiecke.TryAdd(Schluessel(a, b, c), nr);
+                }
+            }
         }
 
         private static (Vector3, Vector3, Vector3) Schluessel(Vector3 a, Vector3 b, Vector3 c)
@@ -2349,8 +2531,8 @@ public static class Schere
             {
                 var p = tess.Vertices[start + i].Position;
                 var q = tess.Vertices[start + ((i + 1) % anzahl)].Position;
-                var pa = new Vector2(p.X, p.Y);
-                var pb = new Vector2(q.X, q.Y);
+                var pa = new Vector2((float)p.X, (float)p.Y);
+                var pb = new Vector2((float)q.X, (float)q.Y);
                 var richtung = pb - pa;
                 if (richtung.LengthSquared() < 1e-10f)
                 {
@@ -3021,7 +3203,7 @@ public static class Schere
             var p = new Vector2[tess.VertexCount];
             for (var v = 0; v < p.Length; v++)
             {
-                p[v] = new Vector2(tess.Vertices[v].Position.X, tess.Vertices[v].Position.Y);
+                p[v] = new Vector2((float)tess.Vertices[v].Position.X, (float)tess.Vertices[v].Position.Y);
             }
             var d = new List<int[]>();
             for (var k = 0; k < tess.ElementCount; k++)

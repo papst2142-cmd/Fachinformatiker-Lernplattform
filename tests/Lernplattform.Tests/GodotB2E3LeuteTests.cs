@@ -156,7 +156,7 @@ public sealed class GodotB2E3LeuteTests
     {
         var leute = Godot("Haupt.Leute.cs");
         Assert.Contains("new Spielfigur(LeuteWahl.Aussehen(p.Aussehen, p.Id), zusammen: true, nahBis: LeuteNahBisM * Innenraum.Meter)", leute, StringComparison.Ordinal);
-        Assert.Contains("_wartendWahl[_wartendStellen[i]]", leute, StringComparison.Ordinal);
+        Assert.Contains("= wahl[_wartendStellen[i]]", leute, StringComparison.Ordinal);
         Assert.DoesNotContain("LeuteAnsicht.WartendNetz", leute, StringComparison.Ordinal);
         var zeichnen = leute[leute.IndexOf("partial void BewegtLeuteZeichnen", StringComparison.Ordinal)..leute.IndexOf("partial void BewegtLeuteWeg", StringComparison.Ordinal)];
         Assert.DoesNotContain("LeuteWahl.", zeichnen, StringComparison.Ordinal);
@@ -166,5 +166,27 @@ public sealed class GodotB2E3LeuteTests
         Assert.Contains("dreiecke <= 125_000 && aufrufe <= 32", laeufe, StringComparison.Ordinal);
         Assert.Contains("dreiecke <= 160_000 && aufrufe <= 40", laeufe, StringComparison.Ordinal);
         Assert.Contains("dreiecke <= 200_000 && aufrufe <= 48", laeufe, StringComparison.Ordinal);
+    }
+
+    /// <summary>A 1.67.1 (Sammelliste 616): Festgestalten haben keine Wartenden, die Autos danach schon. Die Wahl passt immer zum
+    /// Verkehr, der gerade gezeichnet wird (vorher Ausnahme in jedem Bild nach dem Wechsel, die Wartenden fehlten).</summary>
+    [Fact]
+    public void Wartende_WahlPasstNachDemTauschDesVerkehrs()
+    {
+        var szene = SchrankenTests.SzeneNeu.Value;
+        var fest = new BewegtTakt(szene, null, VerkehrAnsicht.Bauen(szene, FestVerkehr.Satz.Halloween, SpielGrafikTests.Bibliothek.Value, false).Verkehr).Verkehr;
+        var autos = new BewegtTakt(szene, null).Verkehr;
+        Assert.Empty(fest.Wartende);
+        Assert.NotEmpty(autos.Wartende);
+        var wahl = new WartendeWahl();
+        foreach (var verkehr in (Verkehr[])[fest, autos, fest, autos])
+        {
+            var je = wahl.Fuer(verkehr);
+            Assert.Equal(verkehr.Wartende.Select(w => LeuteWahl.Wartend(w.Haltestelle)), je);
+            // je Bild keine neuen Objekte
+            Assert.Same(je, wahl.Fuer(verkehr));
+        }
+        // das Spiel zeichnet mit dieser Wahl, nie mit einer vom Aufbau der Stadt
+        Assert.Contains("_wartendWahl.Fuer(takt.Verkehr)", Godot("Haupt.Leute.cs"), StringComparison.Ordinal);
     }
 }

@@ -790,6 +790,12 @@ def godot_im_tor(texte=None, still=False):
         funde.append("godot_spiel.yml ohne workflow_call mit Eingabe aus_ci")
     if not re.search(r'^    if: "!cancelled\(\) && !inputs\.aus_ci"$', job_block(g, "urteil") or "", re.M):
         funde.append("Hinweis-Job von godot_spiel.yml laeuft auch aus ci.yml (doppeltes Urteil)")
+    # A 1.67.1 (Weisung GU-45j 2c): der eigene Hinweis-Job wartet auf jeden anderen Job der Datei, sonst fehlt einer im Urteil
+    alle = set(re.findall(r"^  ([a-z][a-z0-9-]*):$", g[g.index("\njobs:\n"):], re.M)) - {"urteil"} if "\njobs:\n" in g else set()
+    wartet = re.search(r"^    needs: \[(.*)\]$", job_block(g, "urteil") or "", re.M)
+    offen = sorted(alle - {n.strip() for n in wartet.group(1).split(",")}) if wartet else sorted(alle)
+    if offen:
+        funde.append("Hinweis-Job von godot_spiel.yml wartet nicht auf %s" % ", ".join(offen))
     for k in ("lp", "paket", "werkzeug"):
         block = re.search(r"(?<![A-Za-z_])soll='(.*?)'", texte[pfade[k]], re.S)
         ist = sorted(z.strip() for z in block.group(1).splitlines() if z.strip().startswith(urteil_github.GODOT_PRAEFIX)) if block else []
@@ -828,6 +834,7 @@ def godot_im_tor_gegenprobe():
         ("Aufruf auch ohne-mac", mit(ci, "    name: godot_spiel\n    if: \"(github.event.action != 'labeled' || github.event.label.name == 'voll')",
                                      "    name: godot_spiel\n    if: \"(github.event.action != 'labeled' || github.event.label.name == 'voll' || github.event.label.name == 'ohne-mac')")),
         ("Hinweis-Job ohne godot-spiel", mit(ci, ", release-werkzeug, godot-spiel]", ", release-werkzeug]")),
+        ("Hinweis-Job godot_spiel ohne Start-Test Spiel", mit(godot, "    needs: [godot, startmessung, ", "    needs: [godot, ")),
         ("Hinweis-Job godot_spiel auch aus ci.yml", mit(godot, '"!cancelled() && !inputs.aus_ci"', '"!cancelled()"')),
     ]
     rot = 0

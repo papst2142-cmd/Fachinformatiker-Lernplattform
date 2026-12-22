@@ -15,13 +15,13 @@ Fachinformatiker Lernplattform, Neubau in C# (.NET 10, Avalonia 12.1). Besitzer 
 ## 3. Aktueller Stand
 | Feld | Wert |
 |---|---|
-| Version | Auf `main` **A 1.66.3** / **S 0.83.0** (main 2d08dbb, PR #354, 21.12.2026: Mess-Release, „Bericht senden“ nennt auf Android Grund und Spur eines Absturzes des Godot-Spiels). Zuletzt veröffentlicht vA1.66.2 (Godot 4.8) und vS0.83.0. Ältere Stände: `AENDERUNGEN.md`, `AENDERUNGEN_STADTBAU.md`. |
+| Version | Auf `main` **A 1.67.0** / **S 0.83.0** (main a47a67b, PR #356, 22.12.2026: Spiel nur noch in Godot, Zugreise). In Arbeit A 1.67.1 + S 0.84.0. Ältere Stände: `AENDERUNGEN.md`, `AENDERUNGEN_STADTBAU.md`. |
 | Phase | **0–13 abgenommen** (Phase 13 Stadtbau-Werkzeug: Nico 14.11.2026, Bericht `Fi-Austausch/anlagen/P13-Bericht_Phase13.md`). Stadt 1 von Nico ist im Spiel. Gemergte Wellen im Einzelnen: `AENDERUNGEN.md`, `docs/WELLEN_GESCHICHTE.md`. |
-| Jetzt | Thread „Umstieg Godot“ (Reihe GU): Lenovo bricht unter Godot 4.8 den ersten OpenGL-Start ab; A 1.66.3 misst, Wurzel-Fix als A 1.66.4 erst nach Nicos Lenovo-Bericht. Godot 4.8 bleibt (Nico 21.12.2026). Spiel in `src/Lernplattform.Godot` (Einzelheiten `CLAUDE.md` „Aktueller Stand“). Dauerregeln: P12-686/687 (CC schreibt Nico nicht, nur Meldungen; Ausnahme Nico fragt selbst), P12-692 (Spiel vor Werkzeug; Parallel-Threads nur auf Nicos Anforderung), P12-713 (Bild je Option), P12-723 (Versionen vergibt nur Chat), Wurzel statt Flicken (REGELN „Ablauf einer Welle“ I), keine Probe-APK für Nico. Mindestgerät Lenovo TB311FU. |
+| Jetzt | Thread „Umstieg Godot“ (Reihe GU, Weisungen GU-45j/45k): Sammel-Patch A 1.67.1 + S 0.84.0 (Zweig `claude/project-thread-vptoa2`): Fehler an Festtagen, genaue Schere, Start-Test geteilt; danach Werkzeug ganz in Godot, altes 3D raus (Liste Meldung GU-51). Einzelheiten `CLAUDE.md` „Aktueller Stand“. |
 | Messregeln | Ansichtswechsel und erstes Öffnen 400 ms (Abbruch ab 1 000 ms). Start-Test in zwei Teilen (`LERNPLATTFORM_MESSUNG_TEIL=lernen`/`spiel`), im Spielteil je Festzeit Stadt, Park, Kaufhaus und Gesamtansicht (`AutoMessung.P8W6.cs`), Festzeiten-Gestalten `AutoMessung.P8W11.cs`, Vorladen und Gesamtansicht mit allen Orten `AutoMessung.P8W12Bau.cs`. Messwiederholung und Neustart-Regel siehe `CLAUDE.md` Abschnitt CI |
 | Sollwerte | G1–G52, Testdaten, `inhalte/`, fünf Zeichen-Tabellen und `einteilung_bisher.json` fest, dazu seit Phase 13 die Stadt-Fassung 0 (92 Dateien mit Prüfsumme); die CI erzeugt nichts mehr aus Python, nur die drei Live-Proben mit Python 0.63.2 (Sicherungen für die alte App) bleiben bis 1.0. G52 entsteht bei Inhalte-Wellen mit `pruefe_lerninhalte.py` ohne Python-Linie. Fingerabdrücke f2b59ce8, Stadt 03d0a012, Einkauf 185dee1b, Kaufhaus a3ec3cdf unverändert |
-| Letzte/nächste Meldung | GP: **GP-40** (Übergabe an Thread GP5) / GP-41; L: L-22 / L-23; P12: P12-427 / **P12-428**. Nächste Weisungen P12-724, L-48 (GP siehe README); Sammelliste 546; Sollwert-Änderung Nr. 40 |
-| Sammelliste | nächste freie Nummer **546** (offene Punkte siehe `CLAUDE.md` „Aktueller Stand“ und `Fi-Austausch/SAMMELLISTE_NEU.md`) |
+| Letzte/nächste Meldung | GU-51 / **GU-52** (andere Reihen: `Fi-Austausch/weisungen/README.md`) |
+| Sammelliste | nächste freie Nummer **618** (offene Punkte siehe `CLAUDE.md` „Aktueller Stand“ und `Fi-Austausch/SAMMELLISTE_NEU.md`) |
 | Stoppgrenzen | siehe `CLAUDE.md` Abschnitt „Stoppgrenzen“ (Regel A und Spiel) |
 
 ## 4. So arbeitet der neue Chat

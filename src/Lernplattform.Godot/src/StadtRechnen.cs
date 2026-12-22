@@ -479,6 +479,14 @@ public static class StadtRechnen
         + (z.GeschnittenJeModell.Count == 0 ? "" : " (" + string.Join(", ", z.GeschnittenJeModell.OrderByDescending(k => k.Value).ThenBy(k => k.Key, StringComparer.Ordinal)
             .Take(12).Select(k => string.Create(CultureInfo.InvariantCulture, $"{k.Key} {k.Value}"))) + ")");
 
+    /// <summary>A 1.67.1 (Sammelliste 617): Zahl der Gehwegfarben und wie viele davon Farben der Fest-Deko sind (soll 0; vorher faerbte
+    /// ein Osterei auf Gehweghoehe alle Gehwege seines Stadtteils).</summary>
+    internal static string Gehwegfarbenzeile(Schere.Zaehlung z, StadtSzene szene)
+    {
+        var fest = szene.Teile.Skip(szene.FestTeileVon).Select(t => t.Farbe).ToHashSet();
+        return string.Create(CultureInfo.InvariantCulture, $"{z.GehwegFarben.Count}, davon Fest-Deko {z.GehwegFarben.Count(fest.Contains)}");
+    }
+
     /// <summary>GP-33 Pruefung "nichts schwebt": je Art (Laternen, Ampelmasten, Haltestellen) wie viele auf einer absinkenden
     /// Schicht stehen (soll) und wie viele davon nach der Schere auf ihr stehen oder in den Boden reichen (ist: ein Ding mit Fuss
     /// hoechstens 30 cm entfernt und Unterkante hoechstens 1,5 mm ueber der neuen Schicht).</summary>
@@ -794,6 +802,7 @@ public sealed class Nachladen
             s.Abgesenkt += z.Abgesenkt;
             s.ModellBand += z.ModellBand;
             s.ModellGeschnitten += z.ModellGeschnitten;
+            s.GehwegFarben.UnionWith(z.GehwegFarben);
             foreach (var (name, zahl) in z.GeschnittenJeModell)
             {
                 s.GeschnittenJeModell[name] = s.GeschnittenJeModell.GetValueOrDefault(name) + zahl;
@@ -824,6 +833,7 @@ public sealed class Nachladen
         // A 1.57.1: Pruefzeile "Modelle" (soll: im Band > 0, geschnitten 0; Gegenprobe Schere.HerkunftAltFuerProbe)
         d.Modelle = StadtRechnen.Modellzeile(zaehlung);
         protokoll?.Invoke("Modelle: " + d.Modelle);
+        protokoll?.Invoke("Gehwegfarben: " + StadtRechnen.Gehwegfarbenzeile(zaehlung, szene));
         // GU-15 Schritt 1: die Pruefzeilen lesen nur die fertigen Netze der Stadtteile (Art 12/13) und die Szene
         var fuesse = zaehlung.Fuesse[13];
         var grund = Grund!;

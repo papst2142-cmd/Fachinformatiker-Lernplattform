@@ -34,8 +34,8 @@ public partial class Haupt
     private readonly (MultiMeshInstance3D Knoten, MultiMesh Mm, ShaderMaterial Material)?[] _wartend = new (MultiMeshInstance3D, MultiMesh, ShaderMaterial)?[2];
     private int[] _wartendStellen = [];
 
-    /// <summary>Wahl je Wartendem (Stelle in <see cref="Verkehr.Wartende"/>), einmal beim Aufbau (je Bild keine neuen Objekte).</summary>
-    private (string Koerper, int Haut, int Haar, int Oberteil)[] _wartendWahl = [];
+    /// <summary>Aussehen je Wartendem, passend zum gerade gezeichneten Verkehr (Sammelliste 616).</summary>
+    private readonly WartendeWahl _wartendWahl = new();
     private static readonly string[] WartendKoerper = ["mann", "frau"];
 
     /// <summary>So weit (Meter) steht die Wartende vor ihrem Platz in Blickrichtung, vor der Sitzbank des Wartehauses.</summary>
@@ -87,7 +87,6 @@ public partial class Haupt
             return;
         }
         _wartendStellen = new int[anzahl];
-        _wartendWahl = [.. takt.Verkehr.Wartende.Select(w => LeuteWahl.Wartend(w.Haltestelle))];
         for (var k = 0; k < 2; k++)
         {
             var (haut, haar, oben) = Spielfigur.WartendFarben(WartendKoerper[k]);
@@ -113,13 +112,14 @@ public partial class Haupt
         {
             return;
         }
+        var wahl = _wartendWahl.Fuer(takt.Verkehr);
         // "nur jedes zweite Auto" aus derselben Stufe wie die Autos (BewegtWerte, P12-790 B): dann bleibt mehr Platz fuer Wartende
         var n = LeuteAnsicht.WartendeSichtbar(takt.Verkehr, BewegtWerte().AutosHalb, _wartendStellen);
         Span<int> je = stackalloc int[2];
         for (var i = 0; i < n; i++)
         {
             var w = takt.Verkehr.Wartende[_wartendStellen[i]];
-            var (koerper, haut, haar, oberteil) = _wartendWahl[_wartendStellen[i]];
+            var (koerper, haut, haar, oberteil) = wahl[_wartendStellen[i]];
             var k = koerper == "frau" ? 1 : 0;
             var (_, mm, _) = _wartend[k]!.Value;
             var winkel = MathF.Atan2(w.Blick.X, w.Blick.Y);
@@ -159,7 +159,7 @@ public partial class Haupt
             _wartend[k] = null;
         }
         _wartendStellen = [];
-        _wartendWahl = [];
+        _wartendWahl.Leeren();
     }
 
     /// <summary>

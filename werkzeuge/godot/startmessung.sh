@@ -176,5 +176,14 @@ if [ -n "$tk" ]; then
     grep -q "$g" "$aus/testkarte_zweit_gegenprobe.txt" 2>/dev/null || { echo "FEHLER: Gegenprobe testkarte_zweit ohne '$g'"; ok=0; }
   done
 fi
+# A 1.67.1 (Weisung GU-45j Teil 2a): bei Rot jede Zerlegung im sichtbaren Job-Protokoll, nicht nur im Artefakt (die Dateien der
+# gewollt roten Gegenproben nicht)
+if [ $ok != 1 ]; then
+  echo "== Zerlegungen (Lauf rot)"
+  for f in "$aus"/*.txt "$aus"/*.log; do
+    case "$(basename "$f")" in *gegenprobe*|testkarte_loch*) continue ;; esac
+    grep -aE "^ZERLEGUNG" "$f" | sort -u | cut -c1-900 | sed "s|^|$(basename "$f"): |"
+  done
+fi
 echo "ERGEBNIS: $([ $ok = 1 ] && echo gruen || echo rot)"
 [ $ok = 1 ]

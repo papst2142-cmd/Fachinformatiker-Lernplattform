@@ -1,5 +1,6 @@
 using Lernplattform.Core.Daten;
 using Lernplattform.Core.Spiel;
+using Lernplattform.Core.Spiel.Probe;
 
 namespace Lernplattform.GodotTeil;
 
@@ -95,4 +96,29 @@ public static class LeuteWahl
         }
         return a;
     }
+}
+
+/// <summary>
+/// A 1.67.1 (Sammelliste 616): das Aussehen der Wartenden zu dem Verkehr, der gerade gezeichnet wird. Der Takt tauscht den Verkehr
+/// mitten im Spiel (Festgestalten haben keine Wartenden, die Autos danach schon); die Wahl wird dann neu gerechnet, sonst nie
+/// (je Bild keine neuen Objekte). Vorher galt immer die Wahl vom Aufbau der Stadt: Ausnahme in jedem Bild, die Wartenden fehlten.
+/// </summary>
+public sealed class WartendeWahl
+{
+    private Verkehr? _von;
+    private (string Koerper, int Haut, int Haar, int Oberteil)[] _wahl = [];
+
+    /// <summary>Wahl je Stelle in <see cref="Verkehr.Wartende"/>.</summary>
+    public (string Koerper, int Haut, int Haar, int Oberteil)[] Fuer(Verkehr verkehr)
+    {
+        if (!ReferenceEquals(_von, verkehr))
+        {
+            _von = verkehr;
+            _wahl = [.. verkehr.Wartende.Select(w => LeuteWahl.Wartend(w.Haltestelle))];
+        }
+        return _wahl;
+    }
+
+    /// <summary>Beim Abbau der Stadt: den alten Verkehr nicht festhalten.</summary>
+    public void Leeren() => (_von, _wahl) = (null, []);
 }

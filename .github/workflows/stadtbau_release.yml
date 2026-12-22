@@ -111,6 +111,7 @@ jobs:
           godot_spiel / godot (Mac osx-arm64, Export und Runden)
           godot_spiel / godot (Mac osx-x64, Export und Runden)
           godot_spiel / godot (Windows, kopflos aus dem Paket-Ordner)
+          godot_spiel / godot (Start-Test Spiel, Testkarte und Handy-Probe)
           godot_spiel / godot (erzeugen, Start-Test Linux, Export Windows und Android)
           godot_spiel / release (android mit Godot-Teil, wie ci.yml)
           godot_spiel / release (linux-x64 mit Godot-Teil, wie ci.yml)
