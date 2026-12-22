@@ -40,7 +40,7 @@ public static partial class StadtbauMessung
         var bahnsteig = GebaeudeStelle(p.AussenStand, "bahnsteig_bahnhof_2");
         a.Karte.Waehlen(bahnsteig);
         await BildAsync(a);
-        if (KnopfMitText(a, Texte.BahnsteigVerknuepfenKnopf) is not { IsEffectivelyEnabled: true, IsEffectivelyVisible: true } knopf)
+        if (TuerKnopfSuchen(a, Texte.BahnsteigVerknuepfenKnopf) is not { IsEffectivelyEnabled: true, IsEffectivelyVisible: true } knopf)
         {
             Fund("Bahnsteig: Knopf „Mit Bahnhof verknüpfen“ fehlt am Bahnsteig");
             return;
