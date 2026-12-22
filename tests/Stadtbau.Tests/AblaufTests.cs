@@ -335,7 +335,7 @@ public class AblaufTests
     [Fact]
     public void Oberflaeche_MachtKeineSchritteSelbst()
     {
-        var ordner = Path.Combine(Daten.Wurzel, "src", "Stadtbau.App", "Oberflaeche");
+        var ordner = Path.Combine(Daten.Wurzel, "src", "Stadtbau.Flaeche", "Oberflaeche");
         foreach (var f in Flaechen.Select(f => Path.Combine(ordner, f)).Concat(GodotQuellen()))
         {
             var zeilen = File.ReadAllLines(f).Where(z => !z.TrimStart().StartsWith("//", StringComparison.Ordinal));

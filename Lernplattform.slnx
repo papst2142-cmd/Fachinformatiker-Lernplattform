@@ -9,7 +9,6 @@
       <Deploy />
     </Project>
     <Project Path="src/Stadtbau.Core/Stadtbau.Core.csproj" />
-    <Project Path="src/Stadtbau.App/Stadtbau.App.csproj" />
     <Project Path="src/Stadtbau.Desktop/Stadtbau.Desktop.csproj" />
     <Project Path="src/Stadtbau.Android/Stadtbau.Android.csproj">
       <Deploy />

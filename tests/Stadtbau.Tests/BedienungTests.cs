@@ -144,7 +144,7 @@ public class BedienungTests
     /// <summary>Tasten aus der Oberflaeche des Werkzeugs; die Kamera-Tasten der 3D-Ansicht kommen aus der Tastenbelegung des Spiels.</summary>
     private static HashSet<string> AbgefragteTasten()
     {
-        var ordner = Path.Combine(Daten.Wurzel, "src", "Stadtbau.App", "Oberflaeche");
+        var ordner = Path.Combine(Daten.Wurzel, "src", "Stadtbau.Flaeche", "Oberflaeche");
         var tasten = new HashSet<string>(StringComparer.Ordinal);
         foreach (var datei in Directory.GetFiles(ordner, "*.cs"))
         {

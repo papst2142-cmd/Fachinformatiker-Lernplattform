@@ -6,7 +6,7 @@
                 "Lernplattform.runtimeconfig.json", "THIRD_PARTY_NOTICES.txt", "THIRD_PARTY_LICENSES.txt", "LICENSE.txt",
                 "Fachinformatiker-Lernplattform.desktop", "Fachinformatiker-Lernplattform.png", ".DirIcon", "AppRun",
                 "setup.ico", "sq.version", "Info.plist", "PkgInfo", "icon.icns", "Lernplattform.icns",
-                "Stadtbau.dll", "Stadtbau.App.dll", "Stadtbau.Core.dll", "Stadtbau.deps.json", "Stadtbau.runtimeconfig.json"]
+                "Stadtbau.dll", "Stadtbau.Core.dll", "Stadtbau.deps.json", "Stadtbau.runtimeconfig.json"]
   },
   "zusaetze": [
     {"id": "Godot Engine", "version": "4.8-stable", "plattformen": ["win-x64", "linux-x64", "osx-arm64", "osx-x64", "android-arm64"], "programme": ["Lernplattform"], "godot": true, "lizenz": "MIT",

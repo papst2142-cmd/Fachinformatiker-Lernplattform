@@ -32,12 +32,12 @@ public class SymbolTests
     [Fact]
     public void Werkzeug_EigenesSymbol_AufTabletUndPc()
     {
-        Assert.Equal(StadtbauPng, Summe("src/Stadtbau.App/Assets/icon.png"));
+        Assert.Equal(StadtbauPng, Summe("src/Stadtbau.Desktop/Assets/icon.png"));
         Assert.Equal(StadtbauPng, Summe("src/Stadtbau.Android/Icon.png"));
-        Assert.Equal(StadtbauIco, Summe("src/Stadtbau.App/Assets/icon.ico"));
-        Verschieden(Summe("src/Stadtbau.App/Assets/icon.png"), Summe("src/Lernplattform.App/Assets/icon.png"));
+        Assert.Equal(StadtbauIco, Summe("src/Stadtbau.Desktop/Assets/icon.ico"));
+        Verschieden(Summe("src/Stadtbau.Desktop/Assets/icon.png"), Summe("src/Lernplattform.App/Assets/icon.png"));
         Verschieden(Summe("src/Stadtbau.Android/Icon.png"), Summe("src/Lernplattform.Android/Icon.png"));
-        Verschieden(Summe("src/Stadtbau.App/Assets/icon.ico"), Summe("src/Lernplattform.App/Assets/icon.ico"));
+        Verschieden(Summe("src/Stadtbau.Desktop/Assets/icon.ico"), Summe("src/Lernplattform.App/Assets/icon.ico"));
     }
 
     [Fact]
@@ -51,13 +51,12 @@ public class SymbolTests
     public void ProgrammUndPaket_NehmenDasWerkzeugSymbol()
     {
         var projekt = File.ReadAllText(Path.Combine(Daten.Wurzel, "src/Stadtbau.Desktop/Stadtbau.Desktop.csproj"));
-        Assert.Contains(@"<ApplicationIcon>..\Stadtbau.App\Assets\icon.ico</ApplicationIcon>", projekt);
+        Assert.Contains(@"<ApplicationIcon>Assets\icon.ico</ApplicationIcon>", projekt);
         Assert.DoesNotContain("Lernplattform.App\\Assets\\icon", projekt);
         var bau = File.ReadAllText(Path.Combine(Daten.Wurzel, "werkzeuge/stadtbau/baue_stadtbau.sh"));
-        Assert.Contains("-i \"$WURZEL/src/Stadtbau.App/Assets/icon.ico\"", bau);
+        Assert.Contains("-i \"$WURZEL/src/Stadtbau.Desktop/Assets/icon.ico\"", bau);
         Assert.DoesNotContain("Lernplattform.App/Assets/icon", bau);
-        var app = File.ReadAllText(Path.Combine(Daten.Wurzel, "src/Stadtbau.App/StadtbauApp.axaml.cs"));
-        Assert.Contains("avares://Stadtbau.App/Assets/icon.ico", app);
-        Assert.Contains("Icon = Symbol(),", app);
+        // S 0.84.0: das Fenster mit „Icon = Symbol()“ (src/Stadtbau.App) ist geloescht; das Symbol traegt jetzt nur Stadtbau.exe und das Paket
+        Assert.False(Directory.Exists(Path.Combine(Daten.Wurzel, "src/Stadtbau.App")));
     }
 }

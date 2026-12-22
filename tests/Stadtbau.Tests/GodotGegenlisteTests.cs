@@ -66,11 +66,12 @@ public class GodotGegenlisteTests
     [Fact]
     public void JederTextDerAlten3DTeile_KommtImGodotWerkzeugVor()
     {
-        var alt = File.ReadAllText(Path.Combine(Daten.Wurzel, "src", "Stadtbau.App", "Oberflaeche", "Hauptansicht.cs"));
+        // S 0.84.0: das alte Fenster (src/Stadtbau.App) ist geloescht; verglichen wird mit seiner Fassung S 0.83.0 (Kopie in Testdaten)
+        var alt = File.ReadAllText(Path.Combine(Daten.Wurzel, "tests", "Stadtbau.Tests", "Testdaten", "altes_werkzeug_S0830", "Hauptansicht.cs.txt"));
         var soll = TexteIn(Abschnitt(alt, "    private Control KarteBauen()", "        var vollerKatalog"));
         soll.UnionWith(AltesDrei);
         soll.UnionWith(TexteIn(Abschnitt(alt, "    private WrapPanel ZiehenBaustein()", "    internal string AussenHinweisText")));
-        var huegel = File.ReadAllText(Path.Combine(Daten.Wurzel, "src", "Stadtbau.App", "Oberflaeche", "Hauptansicht.Huegel.cs"));
+        var huegel = File.ReadAllText(Path.Combine(Daten.Wurzel, "tests", "Stadtbau.Tests", "Testdaten", "altes_werkzeug_S0830", "Hauptansicht.Huegel.cs.txt"));
         soll.UnionWith(TexteIn(Abschnitt(huegel, "    private Control HuegelGrundBauen()", "    private static string PinselName")));
         soll.UnionWith(TexteIn(Abschnitt(huegel, "    private Control PinselBaustein()", "    private void PinselGroesseSchritt")));
         var godot = string.Concat(Directory.GetFiles(Path.Combine(Daten.Wurzel, "src", "Stadtbau.Godot", "src"), "*.cs").Order().Select(File.ReadAllText));

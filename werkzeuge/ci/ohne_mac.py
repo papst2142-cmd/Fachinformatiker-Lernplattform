@@ -94,7 +94,7 @@ FAELLE = [
                                         "src/Lernplattform.Engine/Stadtbau/StadtbauPruefung.cs",
                                         "tests/Lernplattform.Tests/LerninhalteTests.cs", "tests/Vergleich/lerninhalte_pruefung.json",
                                         "AENDERUNGEN.md", "CLAUDE.md"], False),
-    ("nur Werkzeug", ["src/Stadtbau.App/Oberflaeche/Hauptansicht.cs", "tests/Stadtbau.Tests/X.cs",
+    ("nur Werkzeug", ["src/Stadtbau.Flaeche/Oberflaeche/Hauptansicht.cs", "tests/Stadtbau.Tests/X.cs",
                       "werkzeuge/stadtbau/baue_stadtbau.sh", "inhalte_stadtbau/grafik/katalog.json"], False),
     ("Spiel-Kern ohne Darstellung", ["src/Lernplattform.Core/Spiel/Betrieb.Farm.cs",
                                      "tests/Lernplattform.Tests/SpielTests.cs"], False),

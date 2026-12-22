@@ -63,7 +63,9 @@ public class HardwarePcTests
         Assert.Contains("?? Hauptfenster()", dienst, StringComparison.Ordinal);
         Assert.Contains("Hardware.BildrateDesBildschirms(", dienst, StringComparison.Ordinal);
         Assert.Contains("HardwareDienst.BildschirmMerken(null)", File.ReadAllText(Path.Combine(Wurzel(), "src", "Lernplattform.App", "Views", "DiagnoseTeil.cs")), StringComparison.Ordinal);
-        Assert.Contains("HardwareDienst.BildschirmText(top)", File.ReadAllText(Path.Combine(Wurzel(), "src", "Stadtbau.App", "Oberflaeche", "Hauptansicht.Hardware.cs")), StringComparison.Ordinal);
+        // S 0.84.0: das Werkzeug ist das Godot-Fenster (Stadtbau.App geloescht); es nimmt denselben Text ueber seine Plattform
+        Assert.Contains("Plattform.Aktuell?.BildschirmText(top)", File.ReadAllText(Path.Combine(Wurzel(), "src", "Stadtbau.Flaeche", "Oberflaeche", "Hauptansicht.Hardware.cs")), StringComparison.Ordinal);
+        Assert.Contains("Hardware.BildschirmPcText(", File.ReadAllText(Path.Combine(Wurzel(), "src", "Stadtbau.Godot", "src", "Flaeche", "GodotPlattform.cs")), StringComparison.Ordinal);
     }
 
     [Fact]
