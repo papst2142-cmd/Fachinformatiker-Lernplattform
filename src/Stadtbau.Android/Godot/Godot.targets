@@ -1,0 +1,33 @@
+<!--
+  S 0.84.0 (Weisung P12-1008, Werkzeug in Godot auf Android): die 3D-Ansicht des Werkzeugs in Godot in der Werkzeug-APK, als
+  Activity "Ansicht" im Prozess ":ansicht" (wie das Godot-Spiel der Lernplattform, src/Lernplattform.Android/Godot/). Aktiv nur,
+  wenn der Bau Godots Android-Bibliothek bekommt (-p:GodotAar=<godot-lib...aar>, werkzeuge/stadtbau/baue_stadtbau.sh); ohne sie
+  ist die App wie bisher (Wahl "Ansicht: Godot (Test)" ausgegraut). Projekt und .NET-Teile der Ansicht legt danach
+  werkzeuge/godot/einbauen.sh aus dem Godot-Export (export.sh android <ordner> werkzeug) in die APK.
+-->
+<Project>
+  <PropertyGroup Condition="'$(GodotAar)' != ''">
+    <DefineConstants>$(DefineConstants);GODOT_ANSICHT</DefineConstants>
+    <!-- Godots Android-Bibliothek verlangt Android 7 (API 24); ohne Godot-Teil bleibt das Werkzeug bei API 23 -->
+    <SupportedOSPlatformVersion>24</SupportedOSPlatformVersion>
+    <!-- nur Emulator-Probe: -p:GodotRid=android-x64 (wie Lernplattform.Android, Lauf 48081822007) -->
+    <RuntimeIdentifiers Condition="'$(GodotRid)' != ''">$(GodotRid)</RuntimeIdentifiers>
+  </PropertyGroup>
+  <!-- .NET Android nimmt *.java von selbst auf; ohne Godot-Bibliothek liessen sie sich nicht uebersetzen -->
+  <ItemGroup>
+    <AndroidJavaSource Remove="$(MSBuildThisFileDirectory)**/*.java" />
+    <AndroidJavaSource Remove="Godot/**/*.java" />
+  </ItemGroup>
+  <ItemGroup Condition="'$(GodotAar)' != ''">
+    <AndroidLibrary Include="$(GodotAar)" Bind="false" />
+    <AndroidJavaSource Include="$(MSBuildThisFileDirectory)java/io/github/papst2142cmd/stadtbau/ansicht/Ansicht.java" Bind="false" />
+    <AndroidJavaSource Include="$(MSBuildThisFileDirectory)java/io/github/papst2142cmd/stadtbau/ansicht/AnsichtApp.java" Bind="false" />
+    <AndroidManifestOverlay Include="$(MSBuildThisFileDirectory)AndroidManifest.Ansicht.xml" />
+  </ItemGroup>
+  <Target Name="GodotAnsichtAppPruefen" BeforeTargets="_CompileJava" Condition="'$(GodotAar)' != ''">
+    <Error Condition="!Exists('$(GodotAar)')" Text="GodotAnsicht: Godot-Bibliothek fehlt: $(GodotAar)" />
+    <!-- Java-Name der .NET-Klasse Stadtbau.Android.Application (gelesen aus der Werkzeug-APK S 0.82.0) -->
+    <Error Condition="!Exists('$(IntermediateOutputPath)android/src/crc64bf3dfbb94ba4d85e/Application.java')"
+           Text="GodotAnsicht: crc64bf3dfbb94ba4d85e/Application.java fehlt, AnsichtApp.java anpassen" />
+  </Target>
+</Project>

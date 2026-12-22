@@ -11,7 +11,15 @@
     <AssemblyName>Stadtbau.Godot</AssemblyName>
     <!-- Godot.NET.Sdk bringt eigene Pakete ohne zentrale Versionsliste mit -->
     <ManagePackageVersionsCentrally>false</ManagePackageVersionsCentrally>
+    <!-- S 0.84.0 (GU-45j, Aenderung unter 0,4 s): die erste Aenderung jeder Art lief zum grossen Teil in vorlaeufig uebersetztem
+         Code. .NET wartet mit dem schnellen Code, bis 100 ms lang nichts Neues dazukommt; beim Rechnen der Stadt kommt staendig
+         Neues dazu. Ohne Wartezeit und ohne die Mess-Stufe (PGO) ist er gleich da (erste Aenderung rund ein Drittel schneller,
+         Oeffnen rund ein Fuenftel). Nur Tempo, das Ergebnis bleibt bytegleich. -->
+    <TieredPGO>false</TieredPGO>
   </PropertyGroup>
+  <ItemGroup>
+    <RuntimeHostConfigurationOption Include="System.Runtime.TieredCompilation.CallCountingDelayMs" Value="0" />
+  </ItemGroup>
   <ItemGroup>
     <Compile Remove="android/**;.godot/**" />
     <!-- die gemeinsame Stadt-Darstellung (wie im Spiel) -->

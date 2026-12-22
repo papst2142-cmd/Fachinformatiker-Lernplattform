@@ -1049,6 +1049,38 @@ jobs:
           name: emulator-probe-stadtbau
           path: emulator_probe_stadtbau.txt
           if-no-files-found: warn
+      # S 0.84.0 (Weisung P12-1008, GU-45j): Emulator-Probe Werkzeug -> 3D-Ansicht in Godot -> Werkzeug. Eigene APK fuer den Emulator
+      # (x86_64, Godot-Export "Android Emulator", Testschluessel dieses Laufs, nie ausgeliefert), eigener Emulator mit
+      # swangle_indirect wie die Godot-Probe des Spiels (godot_spiel.yml); Ablauf und Urteil werkzeuge/stadtbau/ansicht_emulator.sh
+      - name: Emulator-Probe Ansicht, APK bauen (x86_64, Godot eingebaut)
+        id: ansichtbau
+        if: "!cancelled() && steps.werkzeug_apk.outcome == 'success'"
+        run: |
+          bash werkzeuge/godot/export.sh android-x64 ansicht-godot werkzeug
+          rm -rf src/Stadtbau.Android/obj src/Stadtbau.Android/bin
+          dotnet publish src/Stadtbau.Android -c Release -o ansicht-bau "-p:GodotAar=$PWD/ansicht-godot/godot-lib.template_release.aar" -p:GodotRid=android-x64
+          rm -rf src/Stadtbau.Android/obj src/Stadtbau.Android/bin
+          ks=$(find "$HOME/.local/share" "$HOME/.android" -name debug.keystore 2>/dev/null | head -n 1)
+          test -n "$ks"
+          EINBAU_ALIAS=androiddebugkey EINBAU_PASSWORT=android bash werkzeuge/godot/einbauen.sh ansicht-bau/*-Signed.apk ansicht-godot/Ansicht_x86_64.apk x86_64 "$ks" ansicht-apk.apk
+          unzip -Z1 ansicht-apk.apk | grep -q "^lib/x86_64/libgodot_android.so$"
+      - name: Emulator-Probe Ansicht (Werkzeug -> Godot -> Werkzeug, Android 14)
+        if: "!cancelled() && steps.ansichtbau.outcome == 'success'"
+        timeout-minutes: 30
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          arch: x86_64
+          target: google_apis
+          disable-animations: true
+          emulator-options: -no-window -gpu swangle_indirect -no-snapshot -noaudio -no-boot-anim
+          script: bash werkzeuge/stadtbau/ansicht_emulator.sh ansicht-apk.apk emulator-ansicht 2
+      - uses: actions/upload-artifact@v7
+        if: "!cancelled() && steps.ansichtbau.outcome == 'success'"
+        with:
+          name: emulator-probe-ansicht
+          path: emulator-ansicht/
+          if-no-files-found: warn
 
   release-entwurf:
     # Sammelliste 323 (Weisung P12-219, A 0.70.0): stellt am Ende die Release-Entwuerfe zusammen (vorher die letzten Schritte

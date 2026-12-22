@@ -92,5 +92,9 @@ public class VorrechnenTests
         var bauen = Lesen("Stadtbau.Godot", "src", "Ansicht.Bauen.cs");
         Assert.Contains("VorrechnenNach = () => _neubau", bauen, StringComparison.Ordinal);
         Assert.Contains("VorrechnenErneuern()", bauen, StringComparison.Ordinal);
+        // schneller Code ohne Wartezeit (erste Aenderung jeder Art)
+        var projekt = Lesen("Stadtbau.Godot", "Stadtbau.Godot.csproj");
+        Assert.Contains("<RuntimeHostConfigurationOption Include=\"System.Runtime.TieredCompilation.CallCountingDelayMs\" Value=\"0\" />", projekt, StringComparison.Ordinal);
+        Assert.Contains("<TieredPGO>false</TieredPGO>", projekt, StringComparison.Ordinal);
     }
 }

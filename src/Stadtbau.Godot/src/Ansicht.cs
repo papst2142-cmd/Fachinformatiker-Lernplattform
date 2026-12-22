@@ -160,7 +160,10 @@ public partial class Ansicht : StadtBild
         }
         var (d, szene) = r.Result;
         _szene = szene;
+        // S 0.84.0 (P12-1008): Protokollzeilen fuer die Emulator-Probe (Android zeigt sonst nicht, wo die Ansicht steht)
+        GD.Print("STADTBAU_GODOT stadt_gerechnet ms=" + Time.GetTicksMsec().ToString(CultureInfo.InvariantCulture));
         Aufbauen(d);
+        GD.Print("STADTBAU_GODOT stadt_aufgebaut ms=" + Time.GetTicksMsec().ToString(CultureInfo.InvariantCulture));
         // Stadtteile laden um den Startpunkt der Stadt (wie das Spiel um die Figur am Start)
         _ort = new Vector3(d.StartX, d.BodenAn(d.StartX, d.StartZ), d.StartZ);
         _k = SpielKamera.Draussen(d.StartX, d.StartZ, szene.Breite, szene.Tiefe);
@@ -177,6 +180,8 @@ public partial class Ansicht : StadtBild
         {
             return;
         }
+        // S 0.84.0 (P12-1008): nur Emulator-Probe Android (--ende-nach mit --austausch), sonst ohne Wirkung
+        EndeNachPruefen();
         NeubauPruefen();
         EntwurfPruefen();
         InnenPruefen();

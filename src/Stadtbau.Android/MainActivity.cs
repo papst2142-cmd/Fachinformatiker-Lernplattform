@@ -71,6 +71,10 @@ public class MainActivity : AvaloniaMainActivity
         });
         global::Stadtbau.Oberflaeche.WerkzeugVollbild.Anwenden();
         UpdateEinrichten();
+        // S 0.84.0 (Weisung P12-1008): 3D-Ansicht in Godot, nur wenn die APK die Activity "Ansicht" enthaelt (Bau mit Godot);
+        // Probe nur mit dem Start-Zusatz ansicht_runden (Emulator in der CI)
+        GodotAnsichtStart.Einrichten(this);
+        GodotAnsichtStart.Probe(this);
     }
 
     private static readonly Lazy<System.Net.Http.HttpClient> Netz = new(() => new System.Net.Http.HttpClient());

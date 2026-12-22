@@ -19,6 +19,9 @@ window/size/viewport_height=720
 ; A 1.66.2 (Godot 4.8, Weisung GU-37 Frage 2a): Alt+Enter schaltet nicht ins Vollbild (Verhalten wie mit 4.6.3)
 window/size/enable_toggle_fullscreen_shortcut=false
 window/stretch/mode="disabled"
+; S 0.84.0 (P12-1008): am Tablet quer und echtes Vollbild wie das Godot-Spiel (wirkt nur auf Android)
+window/handheld/orientation=4
+window/size/mode.android=3
 
 [editor]
 

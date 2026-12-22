@@ -56,6 +56,7 @@ public static class StadtRechnen
             stadtFertig);
         // GU-15 Schritt 3: ohne Nachladen (Werkzeug, Tests, Proben) alle Stadtteile sofort, parallel, eingesetzt in ihrer Reihenfolge
         var vorTeile = uhr.ElapsedMilliseconds;
+        protokoll?.Invoke(string.Create(CultureInfo.InvariantCulture, $"Stadt rechnen: Grundlage mit Boden und Schichten fertig nach {vorTeile} ms"));
         var teile = new Nachladen.Teil[arbeit.Anzahl];
         Parallel.For(0, teile.Length, k => teile[k] = arbeit.Schneiden(k));
         foreach (var t in teile)
@@ -63,6 +64,7 @@ public static class StadtRechnen
             arbeit.Einsetzen(t);
         }
         d.SchereMs += uhr.ElapsedMilliseconds - vorTeile;
+        protokoll?.Invoke(string.Create(CultureInfo.InvariantCulture, $"Stadt rechnen: {teile.Length} Stadtteile geschnitten nach {uhr.ElapsedMilliseconds} ms"));
         arbeit.Abschliessen(protokoll, pruefenSpaeter);
         // GU-15 Schritt 2/3 (Nachladen): Probe "jeder Stadtteil einzeln mit Nachbarn = Bau der ganzen Stadt" (bitgleich), dazu der Weg
         // des Spiels (Grundlage + je Stadtteil) gegen den Bau der ganzen Stadt in einem Stueck
@@ -142,6 +144,8 @@ public static class StadtRechnen
         var kacheln = Stadtteile.Alle(szene.Breite, szene.Tiefe).ToList();
         var (mitPakete, ohnePakete) = szene.KachelnPacken(kacheln);
         var bauMs = uhr.ElapsedMilliseconds - ladenMs;
+        // S 0.84.0 (GU-45j Teil Android): Zwischenstand, damit das Protokoll eines langsamen Geraets zeigt, wo die Zeit bleibt
+        protokoll?.Invoke(string.Create(CultureInfo.InvariantCulture, $"Stadt rechnen: Inhalt {ladenMs} ms, Bauen {bauMs} ms, Stadtteile {kacheln.Count}"));
 
         var d = new Stadtdaten
         {
