@@ -520,10 +520,16 @@ public partial class Haupt
         {
             // Umstieg Godot (L3): Handy im Hintergrund = Ton aus, zurueck an derselben Stelle weiter (wie OnPause/OnResume der App)
             TonHintergrund(what == NotificationApplicationPaused);
+            if (what == NotificationApplicationPaused)
+            {
+                FingerAlleLos(Eingabemessung.Grund.Fokus); // A 1.67.2 (GU-45al)
+            }
         }
         else if (what == NotificationApplicationFocusOut)
         {
             GehTastenLoslassen();
+            // A 1.67.2 (GU-45al): auch Finger und Sticks (eine Systemgeste nimmt den Fokus mitten im Druck, ihr Loslassen kommt nie)
+            FingerAlleLos(Eingabemessung.Grund.Fokus);
         }
     }
 }

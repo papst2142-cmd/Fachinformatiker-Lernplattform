@@ -84,6 +84,12 @@ public partial class Haupt
             HandyprobeSchritt();
             return;
         }
+        // A 1.67.2 (GU-45an Punkt 4): statt Teil 2 die Eingabe-Probe (Haupt.Eingabeprobe.cs)
+        if (_testEingabe)
+        {
+            EingabeprobeSchritt();
+            return;
+        }
         if (_test?.Spiel is not { } spiel)
         {
             return;
@@ -109,6 +115,13 @@ public partial class Haupt
             GD.Print("SPIELTEST Teil 1 OK " + _testErster);
             // Teil 2: der neu gelesene Stand ist das Spiel (wie aus der App), dann faehrt ein Stundenzug
             _kern = neu;
+            // A 1.67.2 (GU-45an): neuer Kern = neue Kameraregeln (wie SpielKernNeuOeffnen)
+            KameraNeuFuerNeuenKern();
+            if (EingabeprobeAn)
+            {
+                _testEingabe = true;
+                return;
+            }
             if (HandyprobeAn)
             {
                 HandyWischenOhneLoesung = AlleArgs().Contains("--handyprobe-ohne-loesung");
@@ -193,6 +206,7 @@ public partial class Haupt
         _test = null;
         _testZug = false;
         _testHandy = false;
+        _testEingabe = false;
         GD.Print("SPIELTEST " + text);
         GetTree().Quit(text.StartsWith("OK", StringComparison.Ordinal) ? 0 : 1);
     }

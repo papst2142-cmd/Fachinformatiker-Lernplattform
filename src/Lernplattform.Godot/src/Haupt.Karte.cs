@@ -41,7 +41,7 @@ public partial class Haupt
         bild.Draw += () => KarteZeichnen(bild, formen, schrift, punkt);
         Vector2? druck = null;
         // A 1.59.1 (P12-866): je System nur eine Eingabeart (Android meldet jeden Finger zusaetzlich als Maus, wie Haupt.Spiel.cs)
-        var handy = OS.GetName() == "Android";
+        var handy = FingerWieHandy;
         bild.GuiInput += e =>
         {
             var (an, aus, stelle) = e switch

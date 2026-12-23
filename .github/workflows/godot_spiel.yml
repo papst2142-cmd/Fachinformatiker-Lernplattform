@@ -251,6 +251,20 @@ jobs:
           done
           grep -q "^HANDYPROBE OK" ../../ausgabe/spieltest/handy_mit.log
           grep -q "^HANDYPROBE FEHLER" ../../ausgabe/spieltest/handy_ohne.log
+      - name: Eingabe-Probe im Godot-Prozess (A 1.67.2, GU-45an) mit Gegenprobe
+        working-directory: src/Lernplattform.Godot
+        run: |
+          set -euo pipefail
+          # Finger wie am Handy ueber den ganzen Godot-Weg: nach jedem Ablauf (zweiter Finger auf Knopf, Handy, verlorenes
+          # Loslassen, langer Druck, Fokusverlust, zwei Sticks) muss der Stick die Figur gehen lassen; Gegenprobe (Stand A 1.67.1)
+          # muss FEHLER sein
+          for art in mit ohne; do
+            zusatz=""; [ "$art" = ohne ] && zusatz="--eingabeprobe-ohne-loesung"
+            xvfb-run -a -s "-screen 0 1280x800x24" timeout 900 "$GODOT" --path . --resolution 1280x720 -- --spieltest "$RUNNER_TEMP/eingabe_$art" --ohne-platzwahl --eingabeprobe $zusatz > ../../ausgabe/spieltest/eingabe_$art.log 2>&1 || true
+            grep -E "^SPIELTEST|^EINGABEPROBE" ../../ausgabe/spieltest/eingabe_$art.log | cut -c1-400
+          done
+          grep -q "^EINGABEPROBE OK" ../../ausgabe/spieltest/eingabe_mit.log
+          grep -q "^EINGABEPROBE FEHLER" ../../ausgabe/spieltest/eingabe_ohne.log
       - uses: actions/upload-artifact@v7
         if: always()
         with:

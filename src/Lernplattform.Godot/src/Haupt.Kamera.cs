@@ -34,7 +34,7 @@ public partial class Haupt
         if (_kameraFuehrung is null && _kern?.Spiel is { } spiel)
         {
             EinstellungenDerKameraLesen(_kern);
-            _kameraFuehrung = new KameraFuehrung(spiel);
+            _kameraFuehrung = new KameraFuehrung(spiel) { OhneLoesung = EingabeOhneLoesung };
             // Umstieg Godot (GU-02, L5): Ich-Sicht an/aus und Blickrichtung an den Bildschirmleser wie die App (IchAnsage)
             _kameraFuehrung.IchAnsage += (_, text) => HudVorlesen(text);
             // Punkte wie Tafel und HUD (TafelMassstab, P2-C/P2-C2): Finger, Sticks, freier Bereich und Schilder in denselben Punkten
@@ -82,6 +82,7 @@ public partial class Haupt
         // linker Stick fuer das Gehen des naechsten Bilds (Haupt.Bewegen: vor = -Y), Drehung fuer die Gehrichtung
         var (vor, seit) = f.StickGehen(dt);
         _stick = new Vector2((float)seit, (float)-vor);
+        EingabeMessen(f);
         _drehung = f.Aktuell.Drehung;
         // A 1.58.1 (Sammelliste 575): Auge der Ich-Sicht nie in einem Fahrzeug (Haupt.KameraSchutz.cs)
         KameraSchutz(f);
@@ -145,13 +146,112 @@ public partial class Haupt
         _stick = Vector2.Zero;
     }
 
+    /// <summary>
+    /// A 1.67.2 (Weisung GU-45an Punkt 3, selbst gefunden): ein neu geoeffneter Kern (Zugreise, anderer Platz) hat ein neues Spiel;
+    /// die Kameraregeln gehoeren zum alten (<see cref="KameraFuehrung.Spiel"/>). Bis A 1.67.1 blieben sie: Antippen und Hineingehen
+    /// gingen an das geschlossene Spiel, die Kamera folgte dessen Figur, gemerkte Finger blieben. Jetzt baut <see cref="KameraJetzt"/>
+    /// sie fuer das neue Spiel neu (Optionen neu gelesen, keine Finger); die Zahl verlorener Loslassen bleibt fuer den Bericht.
+    /// </summary>
+    private void KameraNeuFuerNeuenKern()
+    {
+        if (EingabeOhneLoesung || _kameraFuehrung is not { } f)
+        {
+            return;
+        }
+        _verloreneLoslassenVorher += f.VerloreneLoslassen;
+        _kameraFuehrung = null;
+        _stick = Vector2.Zero;
+        (_eingabeFigur, _eingabeDrehung, _eingabeNeigung) = ((float.NaN, float.NaN), float.NaN, float.NaN);
+    }
+
+    /// <summary>Verlorene Loslassen frueherer Kameraregeln dieses Prozesses (<see cref="KameraNeuFuerNeuenKern"/>).</summary>
+    private int _verloreneLoslassenVorher;
+
+    /// <summary>Alle verlorenen Loslassen dieses Prozesses, deren Finger ein neuer Druck mit derselben Nummer loeste.</summary>
+    private int VerloreneLoslassenGesamt => _verloreneLoslassenVorher + (_kameraFuehrung?.VerloreneLoslassen ?? 0);
+
+    /// <summary>
+    /// Nur fuer die Gegenprobe der Eingabe-Probe (<c>--eingabeprobe-ohne-loesung</c>): Stand A 1.67.1 (kein Nachziehen des
+    /// Loslassens, Fokusverlust laesst Finger liegen, Knoepfe nur ueber die nachgebildete Maus, alte Kameraregeln nach neuem Kern).
+    /// </summary>
+    internal static bool EingabeOhneLoesung => _eingabeOhneLoesung ??= AlleArgs().Contains("--eingabeprobe-ohne-loesung");
+
+    private static bool? _eingabeOhneLoesung;
+
+    /// <summary>A 1.67.2 (Weisung GU-45al Punkt 2): Eingabe-Messung fuer den Bericht (Logik/Eingabemessung.cs).</summary>
+    private readonly Eingabemessung _eingabe = new();
+
+    private (float X, float Z) _eingabeFigur = (float.NaN, float.NaN);
+    private float _eingabeDrehung = float.NaN, _eingabeNeigung = float.NaN;
+
+    /// <summary>Je Bild nach dem Takt der Kamera: Sticks, Wirkung (Figur ging seit dem letzten Bild, Kamera drehte), Finger, Ich-Sicht.</summary>
+    private void EingabeMessen(KameraFuehrung f)
+    {
+        var k = f.Aktuell;
+        var figur = (f.Spiel.FigurX, f.Spiel.FigurZ);
+        var ging = !float.IsNaN(_eingabeFigur.X) && figur != _eingabeFigur;
+        var drehte = !float.IsNaN(_eingabeDrehung) && (k.Drehung != _eingabeDrehung || k.Neigung != _eingabeNeigung);
+        (_eingabeFigur, _eingabeDrehung, _eingabeNeigung) = (figur, k.Drehung, k.Neigung);
+        var s = f.StickZustand;
+        static double Ausschlag(Sticks.Stick? st) => st is null ? 0 : Math.Min(1, Math.Sqrt((st.Eingabe.Vor * st.Eingabe.Vor) + (st.Eingabe.Seit * st.Eingabe.Seit)));
+        _eingabe.Bild(Time.GetTicksUsec() / 1000.0, s.Links is not null, Ausschlag(s.Links), ging, s.Rechts is not null, Ausschlag(s.Rechts), drehte,
+            f.FingerGemerkt, f.IchAn);
+    }
+
+    /// <summary>
+    /// A 1.67.2 (Weisung GU-45al, Meldung GU-76): ein Loslassen erreicht die Kamera immer, auch wenn Tafel, Laden oder das Anordnen
+    /// das Ereignis nehmen. Bis A 1.67.1 blieb ein Finger, der vor dem Oeffnen einer Tafel auf der Stadt lag, fuer immer gemerkt (kein
+    /// Stick mehr, Lenovo 23.12.2026). Ein schon geloester Finger aendert nichts (kein Tippen: die Tafel lag darueber).
+    /// </summary>
+    private void LoslassenNachziehen(InputEvent e)
+    {
+        if (EingabeOhneLoesung || _kameraFuehrung is not { } f)
+        {
+            return;
+        }
+        if (e is InputEventScreenTouch { Pressed: false } t)
+        {
+            if (t.Canceled)
+            {
+                FingerAlleLos(Eingabemessung.Grund.Abgebrochen);
+            }
+            else if (f.FingerVerwerfen(t.Index))
+            {
+                _eingabe.Verloren(Eingabemessung.Grund.Verdeckt);
+            }
+        }
+        else if (e is InputEventMouseButton { Pressed: false, ButtonIndex: MouseButton.Left or MouseButton.Right })
+        {
+            f.MausAbbrechen();
+        }
+    }
+
+    /// <summary>
+    /// A 1.67.2 (GU-45al): alle Finger und Sticks los, wenn das Spiel ihr Loslassen nicht mehr sieht (Fokus verloren, Pause, Abbruch
+    /// durch das System); gezaehlt fuer die Eingabe-Messung, wenn dabei ein Finger lag.
+    /// </summary>
+    private void FingerAlleLos(Eingabemessung.Grund grund)
+    {
+        if (EingabeOhneLoesung && grund == Eingabemessung.Grund.Fokus)
+        {
+            return;
+        }
+        if (_kameraFuehrung is { } f && (f.FingerGemerkt > 0 || f.StickZustand.Aktiv))
+        {
+            _eingabe.Verloren(grund);
+            f.FingerAlleLos();
+        }
+        HudRund.AlleLos();
+        _stick = Vector2.Zero;
+    }
+
     partial void EingabeVorherKarte(InputEvent e, ref bool verbraucht)
     {
         if (_messlauf || KameraJetzt() is not { } f)
         {
             return;
         }
-        var handy = OS.GetName() == "Android";
+        var handy = FingerWieHandy;
         var p = _punktFaktor;
         switch (e)
         {
@@ -186,11 +286,11 @@ public partial class Haupt
             case InputEventScreenTouch t:
                 if (t.Pressed)
                 {
-                    f.FingerAuf(t.Index, t.Position.X / p, t.Position.Y / p);
+                    f.FingerAuf(t.Index, t.Position.X / p, t.Position.Y / p, t.LongPress);
                 }
                 else if (t.Canceled)
                 {
-                    f.FingerAlleLos();
+                    FingerAlleLos(Eingabemessung.Grund.Abgebrochen);
                 }
                 else
                 {

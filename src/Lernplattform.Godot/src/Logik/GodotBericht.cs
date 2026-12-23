@@ -26,7 +26,14 @@ public sealed class GodotBildLog
     public const string SpaltenText = "Logik = Rechenzeit des Spiels je Bild (Kern, Figur, Kamera, Verkehr, Bedienelemente; ohne Zeichnen); "
         + CpuZeichnen + " = CPU-Zeit, die Godot für das Zeichnen des Bilds braucht (Grafiktreiber, Aufträge an die Grafikkarte)";
 
-    private readonly BildZeiten _zeiten = new() { ZeichnenName = CpuZeichnen };
+    /// <summary>
+    /// A 1.67.2 (Weisung GU-45al Punkt 3): Grenze der Datei. Fasst den festen Kopf (alle Durchsicht-Wege mit Streuung, Zeitbuch,
+    /// Eingabe-Messung, rund 25 KB), die langsamsten Bilder und gut drei Minuten Zeilen je 10 s; laengere Runden verlieren wie
+    /// bisher die aeltesten Zeilen je 10 s zuerst. Bis A 1.67.1 galten die 16 KB der App (Bericht nach Weg 1 abgeschnitten).
+    /// </summary>
+    public const int DateiMax = 64 * 1024;
+
+    private readonly BildZeiten _zeiten = new() { ZeichnenName = CpuZeichnen, Max = DateiMax };
     private readonly List<(double Aus, double? An)> _messAus = [];
 
     /// <summary>
@@ -114,6 +121,9 @@ public sealed class GodotBildLog
 
     /// <summary>A 1.66.1 (Weisung GU-29 Punkt 1): Zeilen der Mess-Fassung der Durchsicht (<see cref="DurchWege.Zeilen"/>).</summary>
     public IReadOnlyList<string> DurchWegeZeilen { get; set; } = [];
+
+    /// <summary>A 1.67.2 (Weisung GU-45al Punkt 2): Zeilen der Eingabe-Messung (<see cref="Eingabemessung.Zeilen"/>).</summary>
+    public IReadOnlyList<string> EingabeZeilen { get; set; } = [];
 
     /// <summary>A 1.66.1 (Weisung GU-29 Punkt 2): Zeilen der Zeitbuch-Zerlegung im Spiel (<see cref="ZeitbuchStart.Zeilen"/>).</summary>
     public IReadOnlyList<string> ZeitbuchZeilen { get; set; } = [];
@@ -221,6 +231,8 @@ public sealed class GodotBildLog
         {
             _zeiten.Probe.Add(e);
         }
+        // A 1.67.2 (Weisung GU-45al Punkt 2): Eingabe-Messung (Finger, Sticks, Knoepfe)
+        _zeiten.Probe.AddRange(EingabeZeilen);
         return _zeiten.Text();
     }
 }

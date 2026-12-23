@@ -44,6 +44,8 @@ public partial class Haupt
     private readonly Dictionary<HaltungKnopf.Knopf, (PanelContainer Schild, Label Text)> _hudTastenSchilder = [];
     private HudSticks? _hudSticks;
     private (HaltungKnopf.Knopf Knopf, TimeSpan Ab, Vector2 Start, bool Ausgeloest)? _hudHaltungDruck;
+
+    private bool _eingabeKnoepfe;
     private PanelContainer? _hudHandyZahl;
     private Label? _hudHandyZahlText;
     private PanelContainer? _hudAuswahl;
@@ -126,7 +128,13 @@ public partial class Haupt
         {
             return;
         }
-        _hud = new SpielHud(SpielHud.Optionen.AusOrdner(Datenordner()), OS.GetName() == "Android" || Arg("--hud-daumen"));
+        _hud = new SpielHud(SpielHud.Optionen.AusOrdner(Datenordner()), FingerWieHandy || Arg("--hud-daumen"));
+        if (!_eingabeKnoepfe)
+        {
+            // A 1.67.2 (GU-45al Punkt 2): Druck und Tippen jedes runden Knopfs zaehlen (einmal je Prozess)
+            _eingabeKnoepfe = true;
+            HudRund.Gezaehlt += _eingabe.Knopf;
+        }
         HudBauen();
     }
 
@@ -218,7 +226,7 @@ public partial class Haupt
         foreach (var art in new[] { HaltungKnopf.Knopf.Springen, HaltungKnopf.Knopf.Knien, HaltungKnopf.Knopf.Liegen })
         {
             var rund = new HudRund { Symbol = "springen", Scheibe = true, Visible = false };
-            rund.Gedrueckt += () => _hudHaltungDruck = (art, HudJetzt, GetViewport().GetMousePosition(), false);
+            rund.Gedrueckt += () => _hudHaltungDruck = (art, HudJetzt, rund.Zeiger, false);
             rund.Losgelassen += () => HudHaltungLoslassen(art);
             _hudHaltungen[art] = rund;
             _hudWurzel.AddChild(rund);
@@ -721,7 +729,7 @@ public partial class Haupt
         {
             return;
         }
-        var weg = (GetViewport().GetMousePosition() - d.Start) / TafelMassstab;
+        var weg = (_hudHaltungen[d.Knopf].Zeiger - d.Start) / TafelMassstab;
         var gewischt = d.Knopf == HaltungKnopf.Knopf.Knien && weg.Y >= HaltungKnopf.WischAb && weg.Y > Math.Abs(weg.X);
         if (gewischt || (HudJetzt - d.Ab).TotalSeconds >= HaltungKnopf.LangAb)
         {
@@ -1192,31 +1200,127 @@ public partial class HudRund : Control
             _unten = false;
             Losgelassen?.Invoke();
         }
+        // A 1.67.2 (GU-45an): wie Godots TouchScreenButton (NOTIFICATION_VISIBILITY_CHANGED) ist ein Knopf, der verschwindet, los;
+        // sein Loslassen bekaeme er sonst nie (Godot gibt es nur an sichtbare Oberflaeche)
+        else if (what == NotificationVisibilityChanged && !IsVisibleInTree())
+        {
+            Abbrechen();
+        }
+    }
+
+    /// <summary>
+    /// A 1.67.2 (Weisung GU-45al, Meldung GU-76): Stelle (im Bild) des Zeigers, der den Knopf gerade drueckt (Maus oder Finger), fuer
+    /// das Wischen am Hinknien-Knopf. Bis A 1.67.1 las das HUD dafuer die Maus, die es fuer einen zweiten Finger nicht gibt.
+    /// </summary>
+    public Vector2 Zeiger { get; private set; }
+
+    /// <summary>Finger, der den Knopf gerade drueckt (-1 = keiner oder die Maus).</summary>
+    private int _finger = -1;
+
+    /// <summary>
+    /// A 1.67.2 (Weisung GU-45an Punkt 1/3): alle runden Knoepfe los, ohne Tippen (das Spiel sieht das Loslassen nicht mehr:
+    /// Fokus verloren, Pause, Abbruch durch das System). Ruft <c>Haupt.FingerAlleLos</c>.
+    /// </summary>
+    public static void AlleLos() => AlleLosen?.Invoke();
+
+    private static event Action? AlleLosen;
+
+    public override void _EnterTree() => AlleLosen += Abbrechen;
+
+    public override void _ExitTree()
+    {
+        AlleLosen -= Abbrechen;
+        Abbrechen();
+    }
+
+    /// <summary>Druck endet ohne Tippen (Finger oder Maus).</summary>
+    public void Abbrechen()
+    {
+        _finger = -1;
+        Los(Vector2.Zero, Zeiger, true);
     }
 
     public override void _GuiInput(InputEvent e)
     {
+        // A 1.67.2 (Weisung GU-45al): am Geraet zaehlt jeder Finger (Godot bildet nur aus EINEM Finger eine Maus nach; lag schon ein
+        // Daumen auf dem Stick, reagierte kein Knopf, und haengt dieser eine Finger, reagierte nie mehr einer). Die nachgebildete
+        // Maus zaehlt dort nicht mehr, sonst kaeme ein Tippen doppelt. In der Rolle des Spiel-Handys (WischenDurch) wie bisher die
+        // Maus: dort zieht die Rolle mit ihr.
+        if (!WischenDurch && !Haupt.EingabeOhneLoesung && e is InputEventScreenTouch t)
+        {
+            if (t.Pressed && _finger < 0 && !_unten)
+            {
+                _finger = t.Index;
+                Druck(t.Position, GetGlobalTransformWithCanvas() * t.Position);
+            }
+            else if (!t.Pressed && t.Index == _finger)
+            {
+                _finger = -1;
+                Los(t.Position, GetGlobalTransformWithCanvas() * t.Position, t.Canceled);
+            }
+            AcceptEvent();
+            return;
+        }
+        if (!WischenDurch && !Haupt.EingabeOhneLoesung && e is InputEventScreenDrag d)
+        {
+            if (d.Index == _finger)
+            {
+                Zeiger = GetGlobalTransformWithCanvas() * d.Position;
+            }
+            AcceptEvent();
+            return;
+        }
         if (e is InputEventMouseButton { ButtonIndex: MouseButton.Left } m)
         {
+            if (!WischenDurch && !Haupt.EingabeOhneLoesung && m.Device == InputEvent.DeviceIdEmulation)
+            {
+                AcceptEvent();
+                return;
+            }
             if (m.Pressed)
             {
-                _unten = true;
-                _druckBei = m.GlobalPosition;
-                Gedrueckt?.Invoke();
+                Druck(m.Position, m.GlobalPosition);
             }
             else if (_unten)
             {
-                _unten = false;
-                Losgelassen?.Invoke();
-                if (Trifft(m.Position) && (!WischenDurch || m.GlobalPosition.DistanceTo(_druckBei) < 12))
-                {
-                    Getippt?.Invoke();
-                }
+                Los(m.Position, m.GlobalPosition, false);
             }
             if (!WischenDurch)
             {
                 AcceptEvent();
             }
+        }
+        else if (e is InputEventMouseMotion mm && _unten && _finger < 0)
+        {
+            Zeiger = mm.GlobalPosition;
+        }
+    }
+
+    /// <summary>A 1.67.2 (GU-45al Punkt 2): jeder Druck (false) und jedes Tippen (true) eines runden Knopfs, fuer die Eingabe-Messung.</summary>
+    public static event Action<bool>? Gezaehlt;
+
+    private void Druck(Vector2 hier, Vector2 global)
+    {
+        Gezaehlt?.Invoke(false);
+        _unten = true;
+        _druckBei = global;
+        Zeiger = global;
+        Gedrueckt?.Invoke();
+    }
+
+    private void Los(Vector2 hier, Vector2 global, bool abgebrochen)
+    {
+        if (!_unten)
+        {
+            return;
+        }
+        _unten = false;
+        Zeiger = global;
+        Losgelassen?.Invoke();
+        if (!abgebrochen && Trifft(hier) && (!WischenDurch || global.DistanceTo(_druckBei) < 12))
+        {
+            Gezaehlt?.Invoke(true);
+            Getippt?.Invoke();
         }
     }
 

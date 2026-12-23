@@ -95,7 +95,8 @@ public sealed class GodotLadeFolgeTests
         Assert.DoesNotContain("(_d is not null && !MessungLaeuft)", tafel);
         var haupt = Datei("Haupt.cs");
         Assert.Contains("if (LadenFertig())\n        {\n            Bewegen((float)delta);", haupt.Replace("\r\n", "\n"));
-        Assert.Contains("if (!_ladeFertig)\n        {\n            LadeEingabeGesperrt(e);\n            return;", haupt.Replace("\r\n", "\n"));
+        // A 1.67.2 (GU-45al): waehrend des Ladens geht keine Eingabe ins Spiel; nur ein Loslassen wird nachgezogen (kein Finger bleibt)
+        Assert.Contains("if (!_ladeFertig)\n        {\n            LadeEingabeGesperrt(e);\n            LoslassenNachziehen(e);\n            return;", haupt.Replace("\r\n", "\n"));
         // A 1.61.0: der Aufbau der Stadt liegt in der Darstellung (StadtBild.Aufbau.cs), das Spiel haengt dort nur die Haken ein
         var aufbauen = haupt[haupt.IndexOf("private bool NochAmRechnen()", StringComparison.Ordinal)..haupt.IndexOf("public override void _Process(", StringComparison.Ordinal)]
             + File.ReadAllText(Path.Combine(Pfade.Wurzel, "src", "Lernplattform.GodotEngine", "StadtBild.Aufbau.cs"));

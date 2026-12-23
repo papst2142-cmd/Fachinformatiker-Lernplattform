@@ -139,6 +139,15 @@ public sealed class KameraFuehrung
         }
     }
 
+    /// <summary>A 1.67.2 (GU-45al): Maustaste ging an eine Tafel oder kam nie an: der Griff endet ohne Tippen.</summary>
+    public void MausAbbrechen()
+    {
+        if (_griff.Gedrueckt)
+        {
+            _griff.Abbrechen();
+        }
+    }
+
     /// <summary>Maustaste los: ein Klick ohne Ziehen ist ein Antippen (dann <see cref="Tippen"/>); true = es wurde getippt.</summary>
     public bool MausLos(bool rechts, double x, double y)
     {
@@ -189,9 +198,54 @@ public sealed class KameraFuehrung
     /// <summary>Freier Bereich der Sticks (zwischen Kopfzeile und Tafel, oder die Vorgabe des HUD).</summary>
     public Sticks.Bereich StickBereich => StickBereichVorgabe ?? new(Breite, Hoehe, Frei.Oben, Frei.Unten);
 
-    /// <summary>Finger setzt auf.</summary>
-    public void FingerAuf(long id, double x, double y)
+    /// <summary>
+    /// A 1.67.2 (Weisung GU-45al, Meldung GU-76): Zahl der Finger, deren Loslassen nie ankam und die erst ein neuer Druck mit
+    /// derselben Nummer geloest hat (das System vergibt eine Nummer erst nach dem Loslassen neu). Bis A 1.67.1 blieb ein solcher Finger
+    /// fuer immer gemerkt: kein Daumen wurde mehr zum Stick, zwei Daumen zoomten nur noch (Lenovo, Bericht 23.12.2026 11:02).
+    /// </summary>
+    public int VerloreneLoslassen { get; private set; }
+
+    /// <summary>Nur fuer die Gegenprobe der Eingabe-Probe im Godot-Teil (<c>--eingabeprobe-ohne-loesung</c>): Finger wie bis A 1.67.1.</summary>
+    public bool OhneLoesung { get; init; }
+
+    /// <summary>Gerade gemerkte Finger (gewoehnliche Finger und Stick-Kandidaten, ohne laufende Sticks); fuer Messung und Proben.</summary>
+    public int FingerGemerkt => _zeiger.Count + _kandidatPunkt.Count;
+
+    /// <summary>Ist der Finger <paramref name="id"/> gemerkt (gewoehnlich, Kandidat oder Stick)?</summary>
+    public bool FingerBekannt(long id) => _zeiger.ContainsKey(id) || _kandidatPunkt.ContainsKey(id) || _sticks.IstStick(id);
+
+    /// <summary>
+    /// A 1.67.2: Finger <paramref name="id"/> loesen, ohne dass er tippt (sein Loslassen ging an eine Tafel oder kam nie an). true =
+    /// er war gemerkt.
+    /// </summary>
+    public bool FingerVerwerfen(long id)
     {
+        var war = _sticks.Loslassen(id);
+        war |= _kandidatPunkt.Remove(id);
+        war |= _zeiger.Remove(id);
+        if (war && _kandidatPunkt.Count == 0)
+        {
+            _sticks.KandidatenVergessen();
+        }
+        return war;
+    }
+
+    /// <summary>
+    /// Finger setzt auf. <paramref name="langerDruck"/> = Godot meldet einen schon liegenden Finger nach etwa einer halben Sekunde
+    /// Stillhalten noch einmal als Druck (Android, Godot 4.8 <c>GodotGestureHandler.onLongPress</c>, dieselbe Nummer, ohne Loslassen
+    /// davor); das ist derselbe Finger und kein verlorenes Loslassen, darum bleibt er wie er ist (A 1.67.2, Weisung GU-45an Punkt 3).
+    /// </summary>
+    public void FingerAuf(long id, double x, double y, bool langerDruck = false)
+    {
+        if (langerDruck && FingerBekannt(id) && !OhneLoesung)
+        {
+            return;
+        }
+        // A 1.67.2 (GU-45al): dieselbe Nummer ist noch gemerkt = ihr Loslassen ging verloren; erst loesen, dann neu nehmen
+        if (!OhneLoesung && FingerBekannt(id) && FingerVerwerfen(id))
+        {
+            VerloreneLoslassen++;
+        }
         if (_zeiger.Count == 0 && _sticks.Druecken(id, x, y, StickBereich))
         {
             _kandidatPunkt[id] = (x, y);
