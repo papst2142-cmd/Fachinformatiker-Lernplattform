@@ -4,6 +4,7 @@ using Avalonia.Controls;
 using Lernplattform.Core.Diagnose;
 using Lernplattform.Core.Spiel.Probe;
 using Lernplattform.Core.Spiel.Ton;
+using Lernplattform.GodotTeil;
 
 namespace Lernplattform.Programm;
 
@@ -14,11 +15,20 @@ namespace Lernplattform.Programm;
 /// </summary>
 public static class HardwareDienst
 {
-    /// <summary>Grafik-Zeile des Spiels (OpenGL, Renderer, Treiber), gesetzt beim Start der 3D-Flaeche; null = noch nicht geoeffnet.</summary>
-    public static string? Grafik => Lernplattform.Spiel.StadtFlaeche.ZuletztGrafik;
-
-    /// <summary>Bildzeiten der 3D-Flaeche dieser Sitzung (null = Spiel nicht geoeffnet).</summary>
-    public static BildZeiten? Zeiten => Lernplattform.Spiel.StadtFlaeche.ZuletztZeiten;
+    /// <summary>
+    /// Grafik-Zeile des Spiels: Weg (OpenGL oder Vulkan) und Grafikchip samt Treiber, wie das Spiel (Godot) sie zuletzt in seinen
+    /// Austausch-Ordner geschrieben hat; null = das Spiel lief auf diesem Geraet noch nie.
+    /// </summary>
+    public static string? Grafik(string datenordner)
+    {
+        var stand = GrafikwegStand.Lesen(Austausch.Lesen(Path.Combine(Austausch.Ordner(datenordner), Austausch.GrafikwegDatei)));
+        if (stand is null || stand.Weg.Length == 0)
+        {
+            return null;
+        }
+        var treiber = (stand.Weg == GrafikwegStand.Vulkan ? stand.WertVulkan : stand.WertOpenGl)?.Treiber;
+        return GrafikwegStand.Name(stand.Weg) + (string.IsNullOrWhiteSpace(treiber) ? "" : " · " + treiber);
+    }
 
     private static string? _bildschirm;
 
@@ -83,9 +93,8 @@ public static class HardwareDienst
         return "Grafikstufe " + (stufe is { } st ? Grafikstufen.Name(st) : "noch nicht gewählt") + Herkunft(werte)
             + " · Bilder je Sekunde " + (bilder > 0 ? "höchstens " + bilder.ToString(CultureInfo.InvariantCulture) : "so oft wie der Bildschirm")
             + " · Vollbild " + (VollbildWahl.Lesen(werte) ? "an" : "aus")
-            // Welle G1 A 1.43.0: Anpassung an Waerme und Last mit den letzten Wechseln (belegt im Bericht, dass sie wirkt)
-            + " · " + (Lernplattform.Spiel.StadtFlaeche.AnpassungImSpiel is { An: true } a ? a.Text()
-                : Lastanpassung.Lesen(werte) ? "Anpassung an Wärme und Last: an (Stadt noch nicht betreten)" : "Anpassung an Wärme und Last: aus");
+            // Welle G1 A 1.43.0: Anpassung an Waerme und Last (das Spiel selbst laeuft in Godot)
+            + " · " + (Lastanpassung.Lesen(werte) ? "Anpassung an Wärme und Last: an" : "Anpassung an Wärme und Last: aus");
     }
 
     /// <summary>
@@ -105,24 +114,18 @@ public static class HardwareDienst
             : " (automatisch)";
     }
 
-    /// <summary>Bilder je Sekunde im Mittel und langsamstes Bild dieser Sitzung.</summary>
-    public static string SpielText(BildZeiten? zeiten)
-    {
-        if (zeiten is null || zeiten.Gesamt == 0 || zeiten.SummeMs <= 0)
-        {
-            return "in dieser Sitzung noch nicht gespielt (Bildzeiten früherer Sitzungen stehen in spiel_bilder.log)";
-        }
-        var mittel = zeiten.Gesamt / (zeiten.SummeMs / 1000.0);
-        return string.Create(CultureInfo.InvariantCulture,
-            $"diese Sitzung {zeiten.Gesamt} Bilder, im Mittel {mittel:0} Bilder je Sekunde, langsamstes Bild {zeiten.LangsamsteMs:0} ms").Replace('.', ',');
-    }
+    /// <summary>Bilder je Sekunde und Bildzeiten der letzten Runde im Spiel (Rueckgabe des Godot-Teils).</summary>
+    public static string SpielText(Rueckgabe? runde) => runde is null || runde.BilderJeS <= 0
+        ? "noch nicht gespielt (Bildzeiten früherer Fassungen stehen in spiel_bilder.log)"
+        : string.Create(CultureInfo.InvariantCulture,
+            $"letzte Runde im Mittel {runde.BilderJeS:0} Bilder je Sekunde, Bild im Mittel {runde.Mitte:0.0} ms, 95 % unter {runde.P95:0.0} ms").Replace('.', ',');
 
     /// <summary>Zeilen des Blocks (im Hintergrund).</summary>
     public static IEnumerable<string> Zeilen()
     {
         var ordner = Core.Daten.Ablage.Datenordner();
         // Weisung P12-506 Punkt 5: ohne Spiel in dieser Sitzung die letzte Grafik aus spiel_bilder.log („aus früherer Sitzung“)
-        return Hardware.Zeilen(Hardware.Sammeln(ordner, Hardware.GrafikOderFrueher(Grafik, ordner, "Spiel in dieser Sitzung noch nicht geöffnet"),
-            _bildschirm, Leistung(Zustand.Werte), SpielText(Zeiten)));
+        return Hardware.Zeilen(Hardware.Sammeln(ordner, Hardware.GrafikOderFrueher(Grafik(ordner), ordner, "Spiel auf diesem Gerät noch nicht geöffnet"),
+            _bildschirm, Leistung(Zustand.Werte), SpielText(Rueckgabe.Lesen(Austausch.Lesen(Path.Combine(Austausch.Ordner(ordner), Austausch.RueckgabeDatei))))));
     }
 }

@@ -202,6 +202,20 @@ public class EngineFormateTests
         Assert.Throws<ArgumentException>(() => Projekt.Neu("Zu gross", D, ablage, leer: (256.5, 16)));
     }
 
+    /// <summary>S 0.84.0: der Text eines alten Blueprints, wie ihn die heutige Version schreiben muss: nur die Kennzeile (Version, die
+    /// schreibt) und die Pruefsumme, die sie mit abdeckt, duerfen anders sein; alles andere bleibt Byte fuer Byte.</summary>
+    internal static string MitHeutigerKennzeile(byte[] alt, string alteKennzeile)
+    {
+        var text = Encoding.UTF8.GetString(alt);
+        Assert.Equal(2, text.Split(alteKennzeile).Length);
+        var alteSumme = (string)((PyObjekt)Py.Lesen(alt)!)["pruefsumme"]!;
+        Assert.Equal(2, text.Split(alteSumme).Length);
+        text = text.Replace(alteKennzeile, Werkzeug.Kennzeile, StringComparison.Ordinal);
+        var ohne = new PyObjekt();
+        ohne.AddRange(((PyObjekt)Py.Lesen(Encoding.UTF8.GetBytes(text))!).Where(p => p.Key != "pruefsumme"));
+        return text.Replace(alteSumme, StadtFassung.Pruefsumme(ohne), StringComparison.Ordinal);
+    }
+
     /// <summary>
     /// Blueprint <c>.fisblueprint</c>: heute Format 3; die echten Dateien 1 (S 0.8.0) und 2 (S 0.18.0) sind lesbar.
     /// Eine neuere Nummer ist ein klarer Fehler (<see cref="Texte.BlueprintNeuer"/>), die Datei bleibt in der Liste stehen.
@@ -214,7 +228,7 @@ public class EngineFormateTests
         // cd9fdc1, geschrieben) liest sich und bleibt bitgleich
         var v4 = Testdatei("blueprint_S0.83.0_textur.fisblueprint");
         Assert.Contains("\"formatversion\": 4,", Encoding.UTF8.GetString(v4), StringComparison.Ordinal);
-        Assert.Equal(v4, Blueprint.Lesen(v4).Schreiben());
+        Assert.Equal(MitHeutigerKennzeile(v4, "Fachinformatiker Stadtbau S 0.83.0"), Encoding.UTF8.GetString(Blueprint.Lesen(v4).Schreiben()));
         var v1 = Testdatei("blueprint_S0.8.0.fisblueprint");
         var v2 = Testdatei("blueprint_S0.18.0.fisblueprint");
         Assert.Contains("\"formatversion\": 1,", Encoding.UTF8.GetString(v1), StringComparison.Ordinal);

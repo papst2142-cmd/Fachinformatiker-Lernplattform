@@ -23,7 +23,7 @@ internal static class UpdateProbe
     public const string Umgebung = "STADTBAU_UPDATE_PROBE";
     public const string BerichtUmgebung = "STADTBAU_UPDATE_PROBE_BERICHT";
 
-    public static int Ausfuehren(string modus, Func<Task<UpdateErgebnis>> _)
+    public static int Ausfuehren(string modus, string log)
     {
         var bericht = Environment.GetEnvironmentVariable(BerichtUmgebung) is { Length: > 0 } b ? b : "update_probe.txt";
         void Zeile(string text) => File.AppendAllText(bericht, text + Environment.NewLine);
@@ -57,7 +57,7 @@ internal static class UpdateProbe
                     Zeile("ANGEBOT " + neu.TargetFullRelease.Version);
                     Stoerung.Wiederholen("Laden", () => { mgr.DownloadUpdatesAsync(neu).GetAwaiter().GetResult(); return true; }, Zeile);
                     Zeile("GELADEN " + neu.TargetFullRelease.FileName);
-                    Updateprotokoll.Schreiben("Probe: Version " + neu.TargetFullRelease.Version + " geladen, wird nach dem Ende eingespielt.", StadtbauApp.Ordner.Wurzel);
+                    Updateprotokoll.Schreiben("Probe: Version " + neu.TargetFullRelease.Version + " geladen, wird nach dem Ende eingespielt.", log);
                     mgr.WaitExitThenApplyUpdates(neu, silent: true, restart: false);
                     Zeile("EINSPIELEN gestartet");
                     return 0;

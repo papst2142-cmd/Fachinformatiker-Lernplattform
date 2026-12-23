@@ -47,21 +47,6 @@ public partial class App : Application
         Spiel.TonDienst.Regler(Core.Spiel.Ton.TonEinstellungen.Lesen(Programm.Zustand.Werte));
         Spiel.TonDienst.Lieder = new Core.Spiel.Ton.EigeneLieder(Core.Daten.Ablage.Datenordner());
         Spiel.Vollbild.DauerhaftSetzen(Core.Spiel.Ton.VollbildWahl.Lesen(Programm.Zustand.Werte));
-        // Welle Grafik G4a (A 1.49.0): Vulkan-Probe einmal je Version im Hintergrund (nur Messung, nichts zu sehen); das
-        // Ergebnis steht in spiel_bilder.log. Im Start-Test misst der Start-Test selbst.
-        // Weisung P12-679: davor auf allen Geraeten die Zeile „Grafikweg: … (Grund: …)“ (gewaehlter Weg und Grund)
-        // Welle Grafik G4b: davor die Zeile „Zeichenweg: Vulkan (Geraet)“ oder „Zeichenweg: OpenGL (Grund)“ (wie die Flaeche zeichnet)
-        Spiel.Vulkan.ZeichenwegJetzt.Werte = () => Programm.Zustand.Werte;
-        Spiel.Vulkan.ZeichenwegJetzt.Ordner = Core.Daten.Ablage.Datenordner();
-        Spiel.Vulkan.ZeichenwegJetzt.Version = Aktualisierung.Aktualisierung.Anzeige;
-        Core.Spiel.Probe.BildZeiten.Zusatz = () =>
-            [Spiel.Vulkan.ZeichenwegJetzt.Zeile, Spiel.VulkanMessung.Grafikweg().Zeile, .. Spiel.VulkanMessung.Zeilen,
-                // A 1.53.1 (Weisung P12-697 Punkt 4): mit welcher Shader-Variante gezeichnet wird
-                Spiel.StadtFlaeche.ShaderZeile, Spiel.StadtFlaeche.TeileZeile, Spiel.StadtFlaeche.TeilprobeZeile];
-        if (Environment.GetEnvironmentVariable("LERNPLATTFORM_MESSUNG_AUTO") != "1" && !Avalonia.Controls.Design.IsDesignMode)
-        {
-            Spiel.VulkanMessung.ImHintergrund(Core.Daten.Ablage.Datenordner(), Aktualisierung.Aktualisierung.Anzeige);
-        }
         // A 1.53.1 (Weisung P12-696): Bildzeiten beim Scrollen fuer den Problembericht (lernteil_bilder.log)
         if (!Avalonia.Controls.Design.IsDesignMode)
         {

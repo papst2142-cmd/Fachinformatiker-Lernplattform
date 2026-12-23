@@ -4,7 +4,7 @@ namespace Lernplattform.Tests;
 
 /// <summary>
 /// Engine festigen 3 (A 1.16.0, Weisung P12-395 Nico 5a, Weisung P12-399 Antwort 3a): keine Quelldatei der Engine
-/// (<c>src/Lernplattform.Engine</c>, alle Unterordner) und keine Zeichenflaeche <c>src/Lernplattform.App/Spiel/StadtFlaeche*.cs</c>
+/// (<c>src/Lernplattform.Engine</c>, alle Unterordner) und keine Datei der Stadt-Darstellung <c>src/Lernplattform.GodotEngine/StadtBild*.cs</c>
 /// hat mehr als <see cref="HoechstensZeilen"/> Zeilen. Grosse Klassen stehen in Teil-Dateien (<c>partial</c>) nach Themen;
 /// so bleibt jede Aenderung leicht zu pruefen. Die Gegenprobe zeigt, dass eine zu lange Datei gefunden wird.
 /// </summary>
@@ -29,7 +29,7 @@ public class EngineDateigroesseTests
         var liste = Directory.GetFiles(engine, "*.cs", SearchOption.AllDirectories)
             .Where(d => !d.Contains(sep + "bin" + sep, StringComparison.Ordinal) && !d.Contains(sep + "obj" + sep, StringComparison.Ordinal))
             .ToList();
-        liste.AddRange(Directory.GetFiles(Path.Combine(Pfade.Wurzel, "src", "Lernplattform.App", "Spiel"), "StadtFlaeche*.cs"));
+        liste.AddRange(Directory.GetFiles(Path.Combine(Pfade.Wurzel, "src", "Lernplattform.GodotEngine"), "StadtBild*.cs"));
         liste.Sort(StringComparer.Ordinal);
         return liste;
     }
@@ -38,11 +38,11 @@ public class EngineDateigroesseTests
     public void Engine_JedeDatei_HoechstensFuenfzehnhundertZeilen()
     {
         var dateien = Dateien();
-        // die Engine hat ueber hundert Dateien, die Zeichenflaeche mehrere Teile: eine leere Liste waere ein falsches Gruen
+        // die Engine hat ueber hundert Dateien, die Stadt-Darstellung mehrere Teile: eine leere Liste waere ein falsches Gruen
         Assert.True(dateien.Count > 100, "zu wenige Dateien gefunden: " + dateien.Count);
         Assert.Contains(dateien, d => d.EndsWith("StadtSzene.cs", StringComparison.Ordinal));
         Assert.Contains(dateien, d => d.EndsWith("Innenraum.cs", StringComparison.Ordinal));
-        Assert.Contains(dateien, d => d.EndsWith("StadtFlaeche.cs", StringComparison.Ordinal));
+        Assert.Contains(dateien, d => d.EndsWith("StadtBild.cs", StringComparison.Ordinal));
         var funde = dateien.Select(d => Fund(Path.GetRelativePath(Pfade.Wurzel, d), Zeilen(File.ReadAllText(d)))).OfType<string>().ToList();
         Assert.True(funde.Count == 0, string.Join("\n", funde));
     }

@@ -3,7 +3,7 @@ Quelle: https://ambientcg.com (Seite jeder Textur, abgerufen 02.12.2026)
 CC0 (Assetseite: "All assets are released under the Creative Commons CC0 license, making them free to use without attribution - even in commercial circumstances.")
 
 Lizenz: CC0 1.0 Universal, https://creativecommons.org/publicdomain/zero/1.0/
-Gepackt beim Bau von werkzeuge/texturen/Packer (2K/1K, verkleinert und neu kodiert) in texturen_pc.fltx, texturen_handy.fltx und texturen_klein.fltx. Quellbilder im Repo unter inhalte_csharp/texturen/quelle (2K, JPG neu gespeichert). Belege je Textur auch in Fi-Austausch bilder/A1.45.0_G5_Texturmuster/lizenz.
+Im Godot-Teil enthalten (Projektdaten, von Godot beim Import neu kodiert). Quellbilder im Repo unter inhalte_csharp/texturen/quelle (2K, JPG neu gespeichert). Belege je Textur auch in Fi-Austausch bilder/A1.45.0_G5_Texturmuster/lizenz.
 
 Texturen von ambientCG (https://ambientcg.com), abgerufen 02.12.2026:
 

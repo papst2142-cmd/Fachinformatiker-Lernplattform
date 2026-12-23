@@ -138,7 +138,49 @@ public sealed partial class AussenAblauf
     /// <paramref name="schluessel"/>; laeuft schon, sobald ein Haus gewaehlt ist (<see cref="FassadeVorrechnen"/>), das Tuer-Setzen
     /// nimmt sie dann nur noch ab. Nie auf dem Bedienfaden.
     /// </summary>
-    private (Projekt P, AussenStelle S, string Schluessel, Task<TuerFassade?> Rechnung)? _fassadeVorrat;
+    private Vorrechnung? _fassadeVorrat;
+
+    /// <summary>
+    /// S 0.84.0 (Weisung GU-45j, Aenderung unter 0,4 s): das Vorrechnen der Fassade ist nur Vorrat fuer spaeter und rechnet rund eine
+    /// halbe Sekunde auf einem Kern. Es wartet deshalb auf den laufenden Neubau der Stadt (<see cref="VorrechnenNach"/>) und hoert auf,
+    /// sobald sein Stand ueberholt ist. Braucht das Tuer-Setzen die Fassade, rechnet sie sofort und bis zum Ende.
+    /// </summary>
+    private sealed record Vorrechnung(Projekt P, AussenStelle S, string Schluessel, Task<TuerFassade?> Rechnung, CancellationTokenSource Abbruch, TaskCompletionSource Los)
+    {
+        private bool _gebraucht;
+
+        public void Brauchen()
+        {
+            _gebraucht = true;
+            Los.TrySetResult();
+        }
+
+        public void Verwerfen()
+        {
+            if (!_gebraucht && !Rechnung.IsCompleted)
+            {
+                Abbruch.Cancel();
+                Los.TrySetResult();
+            }
+        }
+    }
+
+    /// <summary>S 0.84.0: der laufende Neubau der Stadt (3D-Ansicht), auf den das Vorrechnen der Fassade wartet; null = keiner.</summary>
+    public Func<Task?> VorrechnenNach { get; set; } = () => null;
+
+    /// <summary>Tests: die vorgerechnete Fassade (laeuft, wartet auf den Neubau, fertig oder abgebrochen); null = keine.</summary>
+    public Task? VorrechnungFuerTests => _fassadeVorrat?.Rechnung;
+
+    /// <summary>S 0.84.0: der Stand hat sich geaendert (3D-Ansicht, vor dem Neubau): ein ueberholtes Vorrechnen hoert auf und beginnt
+    /// fuer das gewaehlte Haus neu (nach dem Neubau).</summary>
+    public void VorrechnenErneuern()
+    {
+        if (_fassadeVorrat is { } v && _projekt is { } p && (!AussenBearbeitung.Gueltig(p.AussenStand, v.S) || FassadeSchluessel(p.AussenStand, v.S) != v.Schluessel))
+        {
+            v.Verwerfen();
+            FassadeVorrechnen(Auswahl);
+        }
+    }
 
     /// <summary>Tipp, der kam, bevor die Fassade fertig war: wird gesetzt, sobald sie da ist (ein Schritt).</summary>
     private (double X, double Y, double? Weite)? _tuerWartend;
@@ -163,22 +205,43 @@ public sealed partial class AussenAblauf
         if (s is not { } st || st.Art is not (AussenArt.Haus or AussenArt.Gebaeude) || _projekt is not { NurLesen: false } p
             || TuerFassade.AltFuerTests || !AussenBearbeitung.Gueltig(p.AussenStand, st) || TuerSetzen.Nicht(p.AussenStand, st) is not null)
         {
+            _fassadeVorrat?.Verwerfen();
             return;
         }
-        _ = FassadeRechnung(p, st);
+        _ = FassadeRechnung(p, st, vorab: true);
     }
 
     /// <summary>Rechnung aus dem Vorrat (gleiches Haus, gleicher Stand), sonst neu im Hintergrund.</summary>
-    private Task<TuerFassade?> FassadeRechnung(Projekt p, AussenStelle s)
+    private Task<TuerFassade?> FassadeRechnung(Projekt p, AussenStelle s, bool vorab)
     {
         var stand = (Lernplattform.Core.Daten.PyObjekt)Lernplattform.Core.Spiel.Py.Kopie(p.AussenStand)!;
         var schluessel = FassadeSchluessel(stand, s);
-        if (_fassadeVorrat is { } v && ReferenceEquals(v.P, p) && v.S == s && v.Schluessel == schluessel && !v.Rechnung.IsFaulted)
+        if (_fassadeVorrat is { } v && ReferenceEquals(v.P, p) && v.S == s && v.Schluessel == schluessel && !v.Rechnung.IsFaulted
+            && !v.Abbruch.IsCancellationRequested)
         {
+            if (!vorab)
+            {
+                v.Brauchen();
+            }
             return v.Rechnung;
         }
-        var rechnung = Task.Run(() => TuerFassade.Rechnen(p, stand, s));
-        _fassadeVorrat = (p, s, schluessel, rechnung);
+        _fassadeVorrat?.Verwerfen();
+        var abbruch = new CancellationTokenSource();
+        var los = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        var rechnung = Task.Run(async () =>
+        {
+            // auf den Neubau warten (auch auf einen, der danach gleich noch einmal beginnt), ausser das Tuer-Setzen braucht sie jetzt
+            while (!los.Task.IsCompleted && VorrechnenNach() is { IsCompleted: false } bau)
+            {
+                await Task.WhenAny(bau, los.Task).ConfigureAwait(false);
+            }
+            return TuerFassade.RechnenAbbrechbar(p, stand, s, abbruch.Token);
+        });
+        _fassadeVorrat = new Vorrechnung(p, s, schluessel, rechnung, abbruch, los);
+        if (!vorab)
+        {
+            _fassadeVorrat.Brauchen();
+        }
         return rechnung;
     }
 
@@ -196,7 +259,7 @@ public sealed partial class AussenAblauf
             _fassadeBereit = new(TaskCreationOptions.RunContinuationsAsynchronously);
         }
         var schluessel = FassadeSchluessel(p.AussenStand, s);
-        var rechnung = FassadeRechnung(p, s);
+        var rechnung = FassadeRechnung(p, s, vorab: false);
         if (rechnung.IsCompletedSuccessfully && !TippSofortAltFuerTests)
         {
             // schon fertig (beim Waehlen vorgerechnet): sofort uebernehmen, nichts rechnen

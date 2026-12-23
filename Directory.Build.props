@@ -1,8 +1,15 @@
 <Project>
   <!-- Gemeinsame Einstellungen aller Projekte. Version nur hier aendern. -->
+  <!-- A 1.67.1 / S 0.84.0: Godot exportiert mit der Einstellung ExportRelease. Nur Projekte mit dem Godot-SDK kennen sie; Engine, Core
+       und Stadtbau.Core wurden darin ohne Optimierung uebersetzt (wie Debug) und rechneten im Spiel und im Werkzeug etwa vier- bis
+       fuenfmal langsamer als in der Einstellung Release (Pruefung der Stadt 2000 statt 400 ms). -->
+  <PropertyGroup Condition="'$(Configuration)' == 'ExportRelease'">
+    <Optimize>true</Optimize>
+  </PropertyGroup>
+
   <PropertyGroup>
     <!-- Interne Zahlenversion; Anzeige "A 0.66.0" (A = Alphaphase), Tag vA0.66.0 -->
-    <Version>1.67.0</Version>
+    <Version>1.67.1</Version>
     <Stufe>A</Stufe>
     <Product>Fachinformatiker Lernplattform</Product>
     <Company>Nico H</Company>
@@ -19,7 +26,7 @@
        Fachinformatiker-Stadtbau), Android-Versionscode 1000000 + Haupt*10000 + Neben*100 + Fix (S 0.1.0 = 1000100,
        eigene Kennung io.github.papst2142cmd.stadtbau). Version des Werkzeugs nur hier aendern (StadtbauVersion). -->
   <PropertyGroup>
-    <StadtbauVersion>0.83.0</StadtbauVersion>
+    <StadtbauVersion>0.84.0</StadtbauVersion>
     <IstStadtbau>false</IstStadtbau>
     <IstStadtbau Condition="$(MSBuildProjectName.StartsWith('Stadtbau'))">true</IstStadtbau>
   </PropertyGroup>

@@ -134,7 +134,8 @@ public class TuerFarbeTests
         var alt = Daten.Lesen(TestdateiTests.Ordner + "blueprint_S0.83.0_textur.fisblueprint")!;
         var b = Blueprint.Lesen(alt);
         Assert.Equal("weiss", SpielDaten.Get(b.Farben!, "tuer"));
-        Assert.Equal(alt, b.Schreiben());
+        // (nur Kennzeile mit der Version und die Pruefsumme darueber duerfen sich unterscheiden)
+        Assert.Equal(EngineFormateTests.MitHeutigerKennzeile(alt, "Fachinformatiker Stadtbau S 0.83.0"), System.Text.Encoding.UTF8.GetString(b.Schreiben()));
         // die aktive Stadt hat keine neue Tuer-Farbe: ihre Formatnummer bleibt
         var aktiv = AktiveFassung.Laden(Daten.Lesen);
         Assert.False(Gebaeudefarben.HatNeueTuer(aktiv.Stadtdaten));

@@ -74,8 +74,7 @@
   <ItemGroup>
     <ProjectReference Include="..\Lernplattform.App\Lernplattform.App.csproj" />
   </ItemGroup>
-  <!-- A 1.67.0 (GU-46 A5): keine gepackten Texturen mehr; das Spiel laeuft nur noch in Godot (Texturen im Godot-Teil).
-       werkzeuge/texturen/Texturen.targets packt nur noch fuer das Stadtbau-Werkzeug bis S 0.84.0. -->
+  <!-- A 1.67.0 (GU-46 A5): keine gepackten Texturen mehr; das Spiel laeuft nur noch in Godot (Texturen im Godot-Teil). -->
   <!-- Phase 1 (GP-31 B): Godot-Spiel als Activity "Spiel" (nur mit -p:GodotAar=..., sonst wie bisher) -->
   <Import Project="Godot/Godot.targets" />
 </Project>

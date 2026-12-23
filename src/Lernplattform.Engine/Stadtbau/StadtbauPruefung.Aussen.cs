@@ -59,6 +59,20 @@ public static partial class StadtbauPruefung
     public static bool NacheinanderFuerTests { get => Nacheinander.Value; set => Nacheinander.Value = value; }
     private static readonly AsyncLocal<bool> Nacheinander = new();
 
+    /// <summary>
+    /// S 0.84.0: Vorrat fuer die Vorschau-Pruefungen eines Projekts, je Spielstand der Pruefung (spaet, neu) eigener Teil: im
+    /// neuen Spielstand fehlen Orte, ein gemeinsamer Vorrat wuerfe sie jedes Mal weg.
+    /// </summary>
+    public sealed class PruefVorrat
+    {
+        internal StadtSzene.Vorrat Spaet { get; } = new();
+
+        internal StadtSzene.Vorrat Neu { get; } = new();
+
+        /// <summary>Zaehlung der letzten Pruefung (Szene im spaeten Spielstand): uebernommene und neu gebaute Orte (Tests).</summary>
+        public (int Uebernommen, int Neu) Orte => (Spaet.Uebernommen, Spaet.NeuGebaut);
+    }
+
     public static List<StadtbauFund> Aussen(StadtFassung fassung, PyObjekt inhalt, GrafikBibliothek? grafik, PyObjekt? feste = null,
         Func<StadtSzene, IEnumerable<StadtbauFund>>? zusatz = null) => Aussen(fassung, inhalt, grafik, feste, zusatz, null);
 
@@ -67,8 +81,10 @@ public static partial class StadtbauPruefung
     /// Festzeit, Sommer), sobald sie steht, damit ein anderer Teil (Laufzeiten des Werkzeugs) dieselbe Stadt nicht noch einmal
     /// baut. Gerufen hoechstens einmal und nur, wenn die Szene gebaut ist; die Szene wird danach nur noch gelesen.
     /// </summary>
+    /// <param name="vorrat">S 0.84.0: Vorrat des Werkzeugs fuer die Vorschau (unveraenderte Haeuser und Tueren aus der letzten Pruefung,
+    /// siehe <see cref="StadtSzene.Vorrat"/>); ohne (Spiel, Liste der Pruefungen, Export) wird immer alles neu gebaut.</param>
     public static List<StadtbauFund> Aussen(StadtFassung fassung, PyObjekt inhalt, GrafikBibliothek? grafik, PyObjekt? feste,
-        Func<StadtSzene, IEnumerable<StadtbauFund>>? zusatz, Action<StadtSzene>? szeneFertig)
+        Func<StadtSzene, IEnumerable<StadtbauFund>>? zusatz, Action<StadtSzene>? szeneFertig, PruefVorrat? vorrat = null)
     {
         var funde = new List<StadtbauFund>();
         // V3b: nebeneinander rechnet die Pruefung nur auf grossen Karten (Nachladen); auf kleinen kostete es mehr Rechenzeit,
@@ -125,17 +141,17 @@ public static partial class StadtbauPruefung
             return funde;
         }
         // V3b (Weisung P12-481): die Szene mit neuem Spielstand (Laternen) entsteht nebenher; Fehler und Funde wie bisher an
-        // derselben Stelle (Gegenprobe NacheinanderFuerTests)
-        Task<StadtSzene>? neuNebenher = fassung.Laternen.Count == 0 || !nebeneinander ? null : Nebenher.Starten(() =>
+        // derselben Stelle (Gegenprobe NacheinanderFuerTests). S 0.84.0: auch auf kleinen Karten (Stadt 1 Fassung 0: 450 -> 290 ms)
+        Task<StadtSzene>? neuNebenher = fassung.Laternen.Count == 0 || NacheinanderFuerTests ? null : Nebenher.Starten(() =>
         {
-            var n = StadtSzene.Bauen(stadt, null, grafik, null, feste);
+            var n = StadtSzene.Bauen(stadt, null, grafik, null, feste, vorrat: vorrat?.Neu);
             n.FertigWarten();
             return n;
         });
         StadtSzene szene;
         try
         {
-            szene = StadtSzene.Bauen(stadt, stand, grafik, null, feste);
+            szene = StadtSzene.Bauen(stadt, stand, grafik, null, feste, vorrat: vorrat?.Spaet);
             // Engine-Welle A 1.4.0: ein Fehler im Laufraster (entsteht nebenher) bleibt ein Fund wie bisher
             szene.FertigWarten();
         }
@@ -151,16 +167,18 @@ public static partial class StadtbauPruefung
             _ = szene.QuestgeberJeHaus;
             szeneFertig(szene);
         }
-        // V3b: die Regeln der Haltestellen (mit „Bus steckt“, der laengsten Regel) nebenher; ihre Funde kommen an ihrer Stelle dazu
+        // V3b: die Regeln der Haltestellen (mit „Bus steckt“, der laengsten Regel) nebenher; ihre Funde kommen an ihrer Stelle dazu.
+        // S 0.84.0: auch auf kleinen Karten (Stadt 1: ein Fuenftel weniger Wartezeit, „Bus steckt“ ist rund 30 % der Pruefung);
+        // die anderen Teile bleiben dort der Reihe nach
         var haltFunde = new List<StadtbauFund>();
-        var haltNebenher = !nebeneinander ? null : Nebenher.Starten(() => HaltRegeln(szene, fassung, haltFunde));
+        var haltNebenher = NacheinanderFuerTests ? null : Nebenher.Starten(() => HaltRegeln(szene, fassung, haltFunde));
         Fusswege(stadt, szene, funde);
         Tueren(stadt, stand, szene, funde);
         // Laternen wie der Test des Spiels mit einem neuen Spielstand (LaternenJeJahresUndFestzeit)
         StadtSzene? neu = null;
         try
         {
-            neu = fassung.Laternen.Count == 0 ? szene : neuNebenher is { } t ? t.GetAwaiter().GetResult() : StadtSzene.Bauen(stadt, null, grafik, null, feste);
+            neu = fassung.Laternen.Count == 0 ? szene : neuNebenher is { } t ? t.GetAwaiter().GetResult() : StadtSzene.Bauen(stadt, null, grafik, null, feste, vorrat: vorrat?.Neu);
             neu.FertigWarten();
         }
         catch (Exception fehler) when (fehler is InvalidOperationException or ArgumentException or KeyNotFoundException or InvalidCastException or IndexOutOfRangeException)
@@ -180,7 +198,7 @@ public static partial class StadtbauPruefung
         // V3b (Weisung P12-481): die weiteren Regelgruppen lesen nur Szene, Stand und Fassung und schreiben je in eine eigene
         // Liste; sie laufen nebeneinander, ihre Funde kommen in der festen Reihenfolge wie bisher dazu (Gegenprobe
         // NacheinanderFuerTests). Was die Szene erst beim ersten Lesen rechnet (Querungen, Questgeber), ist vorher gerechnet.
-        if (nebeneinander)
+        if (haltNebenher is not null)
         {
             _ = szene.Querungen;
             _ = szene.QuestgeberJeHaus;

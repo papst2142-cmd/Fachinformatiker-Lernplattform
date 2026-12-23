@@ -63,10 +63,9 @@ public static partial class Namenspruefung
         element is InputElement { Focusable: true, IsEffectivelyEnabled: true, IsEffectivelyVisible: true }
         && element.Bounds.Width > 0 && element.Bounds.Height > 0;
 
-    /// <summary>Antwort 2a: die 3D-Stadt bekommt keinen Namen; Teile in einer Vorlage (Template) eines
-    /// geprueften Elements zaehlen als dessen Teil.</summary>
+    /// <summary>Teile in einer Vorlage (Template) eines geprueften Elements zaehlen als dessen Teil.</summary>
     private static bool Ausgenommen(Control element) =>
-        element is Spiel.StadtFlaeche || element.TemplatedParent is Control { Focusable: true } eltern && eltern != element;
+        element.TemplatedParent is Control { Focusable: true } eltern && eltern != element;
 
     /// <summary>Wo das Element steht: Typ, dann der naechste sichtbare Text darueber (zum Finden im Bild).</summary>
     private static string Beschreibung(Control element)

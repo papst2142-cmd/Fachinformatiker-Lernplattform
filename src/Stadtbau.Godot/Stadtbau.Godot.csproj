@@ -7,11 +7,30 @@
   <PropertyGroup>
     <TargetFramework>net10.0</TargetFramework>
     <EnableDynamicLoading>true</EnableDynamicLoading>
+    <!-- Der Export baut ueber die Projektmappe von Godot. Seit Lauf 1720 stehen Engine, Core und Grundlagen (Werkzeug: auch
+         Stadtbau.Core und Stadtbau.Flaeche) mit eigener Zuordnung Debug/ExportDebug/ExportRelease in der Projektmappe: jedes Projekt
+         baut genau einmal in der Einstellung des Exports (ExportRelease optimiert, Directory.Build.props). Vorher (Umstieg Godot
+         Teil 22) stand hier ShouldUnsetParentConfigurationAndPlatform=false: dann baute jede Bibliothek zweimal, einmal ohne
+         Einstellung (Debug) ueber Core, gleichzeitig in denselben Ordner (Lauf 1720 rot: Datei belegt). -->
     <RootNamespace>Stadtbau.GodotWerkzeug</RootNamespace>
     <AssemblyName>Stadtbau.Godot</AssemblyName>
     <!-- Godot.NET.Sdk bringt eigene Pakete ohne zentrale Versionsliste mit -->
     <ManagePackageVersionsCentrally>false</ManagePackageVersionsCentrally>
+    <!-- S 0.84.0 (GU-45j, Aenderung unter 0,4 s): die erste Aenderung jeder Art lief zum grossen Teil in vorlaeufig uebersetztem
+         Code. .NET wartet mit dem schnellen Code, bis 100 ms lang nichts Neues dazukommt; beim Rechnen der Stadt kommt staendig
+         Neues dazu. Ohne Wartezeit und ohne die Mess-Stufe (PGO) ist er gleich da (erste Aenderung rund ein Drittel schneller,
+         Oeffnen rund ein Fuenftel). Nur Tempo, das Ergebnis bleibt bytegleich. -->
+    <TieredPGO>false</TieredPGO>
   </PropertyGroup>
+  <!-- S 0.84.0: am PC vorab uebersetzt (ReadyToRun) wie das Paket des frueheren Fensters (Stadtbau.Desktop, S 0.62.2). Seit dem
+       Umzug rechnet dieses Programm alles selbst (Pruefungen, Grenzen live, Aussehen tauschen); ohne lief jede erste
+       Rechnung in vorlaeufig uebersetztem Code. Android nutzt eine andere Laufzeit. -->
+  <PropertyGroup Condition="$(RuntimeIdentifier.StartsWith('win')) Or $(RuntimeIdentifier.StartsWith('linux'))">
+    <PublishReadyToRun>true</PublishReadyToRun>
+  </PropertyGroup>
+  <ItemGroup>
+    <RuntimeHostConfigurationOption Include="System.Runtime.TieredCompilation.CallCountingDelayMs" Value="0" />
+  </ItemGroup>
   <ItemGroup>
     <Compile Remove="android/**;.godot/**" />
     <!-- die gemeinsame Stadt-Darstellung (wie im Spiel) -->
@@ -25,6 +44,8 @@
     <!-- Umstieg Godot (GU-02, L2): StadtRechnen nimmt den neuen Spielstand von dort -->
     <Compile Include="..\Lernplattform.Godot\src\Logik\StadtOrte.cs" Link="Spiel\StadtOrte.cs" />
     <ProjectReference Include="..\Stadtbau.Core\Stadtbau.Core.csproj" />
+    <!-- S 0.84.0: Bedienflaeche des Werkzeugs (Anordnung, Karte, Grundriss, Katalog); hier wird sie gezeichnet und bedient -->
+    <ProjectReference Include="..\Stadtbau.Flaeche\Stadtbau.Flaeche.csproj" />
     <!-- GP-33: Flaechen ausschneiden (Schere der Darstellung), MIT-Lizenz wie im Spiel -->
     <PackageReference Include="LibTessDotNet" Version="1.1.15" />
   </ItemGroup>
@@ -35,5 +56,9 @@
     <EmbeddedResource Include="..\..\inhalte_csharp\spiel\*.json" LogicalName="inhalte_csharp/spiel/%(Filename)%(Extension)" Visible="false" />
     <EmbeddedResource Include="..\..\inhalte_csharp\spiel\stadtbau\*.*" LogicalName="inhalte_csharp/spiel/stadtbau/%(Filename)%(Extension)" Visible="false" />
     <EmbeddedResource Include="..\..\inhalte_csharp\grafik\*.*" LogicalName="inhalte_csharp/grafik/%(Filename)%(Extension)" Visible="false" />
+    <!-- S 0.84.0: Symbol des Werkzeugs fuer Fenster und Taskleiste (wie bis S 0.83.0 das alte Fenster, Weisung P12-51) -->
+    <EmbeddedResource Include="..\Stadtbau.Desktop\Assets\icon.png" LogicalName="symbol.png" Visible="false" />
+    <!-- Schriften der Bedienflaeche, dieselben Dateien wie in der Lernplattform -->
+    <EmbeddedResource Include="..\Lernplattform.App\Assets\Fonts\*.ttf;..\Lernplattform.App\Assets\Fonts\*.otf" LogicalName="schrift/%(Filename)%(Extension)" Visible="false" />
   </ItemGroup>
 </Project>

@@ -28,14 +28,14 @@ public partial class Ansicht
     private Func<string, Blueprint, Button> _blueprintKnopf = null!;
     private Projekt? _modelleVon;
     private ProgressBar _grenzBalken = null!;
-    private bool _grenzenNachNeustart = AlleArgs().Contains("--grenzen-messen");
+    private bool _grenzenNachBau;
 
-    /// <summary>Nach dem Neustart fuer „Grenzen messen“: einmal messen, sobald die Stadt steht.</summary>
-    private void GrenzenNachNeustart()
+    /// <summary>„Grenzen messen“ mit gewechselter Jahreszeit: messen, sobald die neue Stadt gezeichnet ist.</summary>
+    private void GrenzenNachBau()
     {
-        if (_grenzenNachNeustart && _szene is not null && _k is not null)
+        if (_grenzenNachBau && _szene is not null && _k is not null && _neubau is null && !_neubauNoetig && _bildUhr is null)
         {
-            _grenzenNachNeustart = false;
+            _grenzenNachBau = false;
             _ = GrenzenMessenAsync();
         }
     }
@@ -47,8 +47,8 @@ public partial class Ansicht
     /// <summary>
     /// „Grenzen messen“ wie im bisherigen Werkzeug: Nacht, Kamera ganz weit weg ueber der Mitte mit der Neigung des Spiels, zwei
     /// Bilder, dann Dreiecke und Zeichenaufrufe der 3D-Szene (ohne Bedienelemente, wie GP-10/11 im Spiel). Danach wie vorher.
-    /// Gemessen wird wie bisher in Winter und Weihnachten: Jahreszeit und Fest wechseln im Godot-Werkzeug nur mit Neustart, darum
-    /// startet der Knopf bei anderer Wahl mit Winter und Weihnachten neu und misst gleich nach dem Laden (die Wahl bleibt danach).
+    /// Gemessen wird wie bisher in Winter und Weihnachten: bei anderer Wahl baut der Knopf erst die Stadt mit Winter und Weihnachten
+    /// neu und misst, sobald sie steht (die Wahl bleibt danach).
     /// </summary>
     internal async Task GrenzenMessenAsync()
     {
@@ -61,7 +61,8 @@ public partial class Ansicht
         {
             _jahrWahl.Select(GodotAnsicht.Jahreszeiten.Select(j => j.Wert).ToList().IndexOf(soll.Jahreszeit));
             _festWahl.Select(GodotAnsicht.Feste.Select(f => f.Wert).ToList().IndexOf(soll.Fest));
-            NeuStarten(_projekt?.Datei, _projekt is null ? _fassung : null, "--grenzen-messen");
+            _grenzenNachBau = true;
+            VorschauNeu();
             return;
         }
         var (ax, az, ab, an, minute) = (k.ZielX, k.ZielZ, k.Abstand, k.Neigung, _minute);
@@ -71,10 +72,14 @@ public partial class Ansicht
         k.Zoomen(k.Abstand / Kamera.AbstandMax);
         k.Setzen(_szene.Breite / 2, _szene.Tiefe / 2);
         _zeichen.Visible = false;
+        // Das Fenster zeichnet sonst nur nach einer Aenderung; die Messung braucht drei Bilder hintereinander
+        var sparen = OS.LowProcessorUsageMode;
+        OS.LowProcessorUsageMode = false;
         for (var i = 0; i < 3; i++)
         {
             await ToSignal(RenderingServer.Singleton, RenderingServer.SignalName.FramePostDraw);
         }
+        OS.LowProcessorUsageMode = sparen;
         var rid = GetViewport().GetViewportRid();
         var sicht = RenderingServer.ViewportRenderInfoType.Visible;
         var dreiecke = RenderingServer.ViewportGetRenderInfo(rid, sicht, RenderingServer.ViewportRenderInfo.PrimitivesInFrame);
@@ -264,16 +269,9 @@ public partial class Ansicht
         _rechts.OffsetLeft = -280 * sk;
         _rechts.GrowHorizontal = Control.GrowDirection.Begin;
         _oberflaeche.AddChild(_rechts);
-        // die Kopfleiste bricht im schmalen Fenster um: beide Leisten beginnen immer unter ihr (sonst verdecken sie Fest und Meldung)
-        void UnterKopf()
-        {
-            _links.OffsetTop = _kopf.Size.Y + 4 * sk;
-            _rechts.OffsetTop = _kopf.Size.Y + 4 * sk;
-        }
-        _kopf.Resized += UnterKopf;
-        Callable.From(UnterKopf).CallDeferred();
+        // die Kopfleiste bricht im schmalen Fenster um: alle Leisten beginnen immer unter ihr (KlappenLegen)
         var rechts = new VBoxContainer();
-        _rechts.AddChild(rechts);
+        Rollbar(_rechts, rechts);
         var verlauf = Reihe(rechts);
         _rueck = Knopf(Texte.Rueckgaengig, () => _projekt?.Rueckgaengig(), verlauf);
         _vor = Knopf(Texte.Wiederholen, () => _projekt?.Wiederholen(), verlauf);
@@ -355,7 +353,13 @@ public partial class Ansicht
 
         EntwurfLeistenBauen(thema, sk);
         InnenLeistenBauen(thema, sk);
-        _ablauf.OrtGewaehlt += InnenOeffnen;
+        KlappenBauen(thema, sk);
+        _ablauf.SetzenGeaendert += StueckGewaehlt;
+        _ablauf.PinselGeaendert += StueckGewaehlt;
+        if (_teil is null)
+        {
+            _ablauf.OrtGewaehlt += InnenOeffnen;
+        }
         _ablauf.AuswahlGeaendert += LeistenZeigen;
         _ablauf.SetzenGeaendert += LeistenZeigen;
         _ablauf.MehrereGeaendert += LeistenZeigen;
@@ -392,6 +396,15 @@ public partial class Ansicht
         _ablauf.SetzenModell = modell;
     }
 
+    /// <summary>Zum Setzen gewaehlt (Stueck oder Pinsel): auf dem kleinen Schirm klappt die Liste zu.</summary>
+    private void StueckGewaehlt()
+    {
+        if (_ablauf.SetzenArt is not null || _ablauf.GelaendePinsel is not null)
+        {
+            KlappenZu();
+        }
+    }
+
     /// <summary>Leisten nach einer Aenderung auffrischen (Knopf an/aus, Name des Stuecks).</summary>
     private void LeistenZeigen()
     {
@@ -399,8 +412,7 @@ public partial class Ansicht
         {
             return;
         }
-        var bauen = _ablauf.Projekt is not null && !EntwurfOffen && !InnenOffen;
-        _links.Visible = _rechts.Visible = bauen;
+        KlappenLegen();
         _rueck.Disabled = _projekt is null || _projekt.NurLesen;
         _vor.Disabled = _rueck.Disabled;
         _mehrere.SetPressedNoSignal(_ablauf.MehrereWaehlen);

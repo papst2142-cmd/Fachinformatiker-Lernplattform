@@ -40,6 +40,10 @@ public partial class StadtBild : Node3D
     /// Winter derselbe Shader, sonst gleiche Pruefung wie oben.</summary>
     private protected static Shader MitJahreszeit(Shader s, int jahreszeit)
     {
+        if (Arg("--ohne-fassadenfarbe"))
+        {
+            s = OhneFassadenfarbe(s);
+        }
         if (jahreszeit == 3)
         {
             return s;
@@ -66,6 +70,30 @@ public partial class StadtBild : Node3D
         }
         return neu;
     }
+
+    /// <summary>
+    /// Bilderprobe (Weisung GU-45v): Shader ohne das Einfaerben gewaehlter Fassaden. In der Stadt des Spiels hat kein Haus eine gewaehlte
+    /// Farbe, das Bild muss also genau gleich bleiben; vorher trafen die Rechnung und ihre Marke auch Laub und Tannen.
+    /// </summary>
+    private static Shader OhneFassadenfarbe(Shader s)
+    {
+        if (OhneFassade.TryGetValue(s.ResourcePath, out var schon))
+        {
+            return schon;
+        }
+        const string Frage = "bool fassadeGewaehlt = ";
+        var i = s.Code.IndexOf(Frage, StringComparison.Ordinal);
+        var ende = i < 0 ? -1 : s.Code.IndexOf(';', i);
+        if (ende < 0)
+        {
+            throw new InvalidOperationException("Shader ohne die Zeile '" + Frage + "': " + s.ResourcePath);
+        }
+        var neu = new Shader { Code = s.Code[..i] + Frage + "false" + s.Code[ende..] };
+        OhneFassade[s.ResourcePath] = neu;
+        return neu;
+    }
+
+    private static readonly Dictionary<string, Shader> OhneFassade = [];
 
     /// <summary>Shader mit anderer Jahreszeit als Winter je (Datei, Jahreszeit), siehe <see cref="MitJahreszeit"/>.</summary>
     private static readonly Dictionary<(string Pfad, int Jahreszeit), Shader> JahreszeitShader = [];

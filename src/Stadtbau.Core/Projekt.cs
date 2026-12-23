@@ -412,6 +412,10 @@ public sealed partial class Projekt
     /// </summary>
     private readonly StadtSzene.Vorrat _laternenVorrat = new();
 
+    /// <summary>S 0.84.0: Vorrat der Vorschau-Pruefungen dieses Projekts (<see cref="Bauen3D.Pruefen"/>); die Liste rechts und der
+    /// Export pruefen immer ohne.</summary>
+    public StadtbauPruefung.PruefVorrat PruefVorrat { get; } = new();
+
     /// <summary>Automatische Laternen nach einer Aenderung von <paramref name="a"/> (vorher: Teile als Text und Strassen).</summary>
     private void LaternenNachziehen(PyObjekt a, Dictionary<string, string> vorher, List<List<Vector2>> strassenVorher)
     {
@@ -1146,11 +1150,11 @@ public sealed partial class Projekt
     /// ist am Ende immer abgeschlossen (ohne Szene: die Laufzeiten bauen selbst).
     /// </summary>
     public static List<StadtbauFund> PruefenAussen(StadtFassung stand, Spieldaten daten, PyObjekt? bauten, List<Laufzeiten.Weg>? wege,
-        Laufzeiten.GeteilteSzene? geteilt)
+        Laufzeiten.GeteilteSzene? geteilt, StadtbauPruefung.PruefVorrat? vorrat = null)
     {
         try
         {
-            return PruefenAussenGeteilt(stand, daten, bauten, wege, geteilt);
+            return PruefenAussenGeteilt(stand, daten, bauten, wege, geteilt, vorrat);
         }
         finally
         {
@@ -1159,7 +1163,7 @@ public sealed partial class Projekt
     }
 
     private static List<StadtbauFund> PruefenAussenGeteilt(StadtFassung stand, Spieldaten daten, PyObjekt? bauten, List<Laufzeiten.Weg>? wege,
-        Laufzeiten.GeteilteSzene? geteilt)
+        Laufzeiten.GeteilteSzene? geteilt, StadtbauPruefung.PruefVorrat? vorrat)
     {
         var aussen = Aussen.Aus(stand);
         if (bauten is not null)
@@ -1170,7 +1174,7 @@ public sealed partial class Projekt
         // Fund 262: Szene mit den eigenen Gebaeuden (wie die 3D-Ansicht), dazu die Regel „Tuer buendig“ (nur Werkzeug)
         var grafik = Ansicht3D.MitGebaeuden(daten.Grafik, stand);
         var funde = StadtbauPruefung.Aussen(stand, daten.Inhalt, grafik, null, sz => TuerBuendig.Pruefen(sz, stand, daten),
-            geteilt is null ? null : sz => geteilt.Setzen(stand, daten.Grafik, sz));
+            geteilt is null ? null : sz => geteilt.Setzen(stand, daten.Grafik, sz), vorrat);
         // Fund 320 (Weisung P12-226): Orte mit dem Namen der Karte statt dem Namen im Probestand („Probe“, „filiale“)
         if (funde.Count > 0 && ProbeNamen.Ersatz(stand, daten.Inhalt) is { Count: > 0 } ersatz)
         {

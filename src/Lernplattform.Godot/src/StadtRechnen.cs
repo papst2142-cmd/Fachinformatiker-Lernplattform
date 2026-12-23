@@ -56,6 +56,7 @@ public static class StadtRechnen
             stadtFertig);
         // GU-15 Schritt 3: ohne Nachladen (Werkzeug, Tests, Proben) alle Stadtteile sofort, parallel, eingesetzt in ihrer Reihenfolge
         var vorTeile = uhr.ElapsedMilliseconds;
+        protokoll?.Invoke(string.Create(CultureInfo.InvariantCulture, $"Stadt rechnen: Grundlage mit Boden und Schichten fertig nach {vorTeile} ms"));
         var teile = new Nachladen.Teil[arbeit.Anzahl];
         Parallel.For(0, teile.Length, k => teile[k] = arbeit.Schneiden(k));
         foreach (var t in teile)
@@ -63,6 +64,7 @@ public static class StadtRechnen
             arbeit.Einsetzen(t);
         }
         d.SchereMs += uhr.ElapsedMilliseconds - vorTeile;
+        protokoll?.Invoke(string.Create(CultureInfo.InvariantCulture, $"Stadt rechnen: {teile.Length} Stadtteile geschnitten nach {uhr.ElapsedMilliseconds} ms"));
         arbeit.Abschliessen(protokoll, pruefenSpaeter);
         // GU-15 Schritt 2/3 (Nachladen): Probe "jeder Stadtteil einzeln mit Nachbarn = Bau der ganzen Stadt" (bitgleich), dazu der Weg
         // des Spiels (Grundlage + je Stadtteil) gegen den Bau der ganzen Stadt in einem Stueck
@@ -142,6 +144,8 @@ public static class StadtRechnen
         var kacheln = Stadtteile.Alle(szene.Breite, szene.Tiefe).ToList();
         var (mitPakete, ohnePakete) = szene.KachelnPacken(kacheln);
         var bauMs = uhr.ElapsedMilliseconds - ladenMs;
+        // S 0.84.0 (GU-45j Teil Android): Zwischenstand, damit das Protokoll eines langsamen Geraets zeigt, wo die Zeit bleibt
+        protokoll?.Invoke(string.Create(CultureInfo.InvariantCulture, $"Stadt rechnen: Inhalt {ladenMs} ms, Bauen {bauMs} ms, Stadtteile {kacheln.Count}"));
 
         var d = new Stadtdaten
         {
@@ -314,15 +318,14 @@ public static class StadtRechnen
         d.Zeilen = (int)Math.Ceiling(szene.Tiefe / weg.Schritt);
         d.Frei = new byte[((d.Spalten * d.Zeilen) + 7) / 8];
         d.Boden = new float[d.Spalten * d.Zeilen];
-        for (var z = 0; z < d.Zeilen; z++)
+        // S 0.84.0 (GU-45j, Aenderung unter 0,4 s): je Zeile unabhaengig (alles nur gelesen), daher gleichzeitig; die Bits danach
+        var frei = new bool[d.Boden.Length];
+        Parallel.For(0, d.Zeilen, z =>
         {
             for (var x = 0; x < d.Spalten; x++)
             {
                 var i = (z * d.Spalten) + x;
-                if (weg.IstFrei((x, z)))
-                {
-                    d.Frei[i / 8] |= (byte)(1 << (i % 8));
-                }
+                frei[i] = weg.IstFrei((x, z));
                 var (mx, mz) = weg.Mitte((x, z));
                 d.Boden[i] = szene.BodenHoehe((float)mx, (float)mz);
                 // GP-33: die Figur steht auf der neuen obersten Schicht (Gehweg, Pflaster-Weg, Strasse ...), sonst auf dem Gelaende
@@ -330,6 +333,13 @@ public static class StadtRechnen
                 {
                     d.Boden[i] = Math.Max(d.Boden[i], oben.Neu);
                 }
+            }
+        });
+        for (var i = 0; i < frei.Length; i++)
+        {
+            if (frei[i])
+            {
+                d.Frei[i / 8] |= (byte)(1 << (i % 8));
             }
         }
         // Startpunkt wie im Spiel: Stehplatz des Start-Orts, sonst Mitte der Haeuser
@@ -478,6 +488,14 @@ public static class StadtRechnen
         string.Create(CultureInfo.InvariantCulture, $"im Band {z.ModellBand}, geschnitten {z.ModellGeschnitten}")
         + (z.GeschnittenJeModell.Count == 0 ? "" : " (" + string.Join(", ", z.GeschnittenJeModell.OrderByDescending(k => k.Value).ThenBy(k => k.Key, StringComparer.Ordinal)
             .Take(12).Select(k => string.Create(CultureInfo.InvariantCulture, $"{k.Key} {k.Value}"))) + ")");
+
+    /// <summary>A 1.67.1 (Sammelliste 617): Zahl der Gehwegfarben und wie viele davon Farben der Fest-Deko sind (soll 0; vorher faerbte
+    /// ein Osterei auf Gehweghoehe alle Gehwege seines Stadtteils).</summary>
+    internal static string Gehwegfarbenzeile(Schere.Zaehlung z, StadtSzene szene)
+    {
+        var fest = szene.Teile.Skip(szene.FestTeileVon).Select(t => t.Farbe).ToHashSet();
+        return string.Create(CultureInfo.InvariantCulture, $"{z.GehwegFarben.Count}, davon Fest-Deko {z.GehwegFarben.Count(fest.Contains)}");
+    }
 
     /// <summary>GP-33 Pruefung "nichts schwebt": je Art (Laternen, Ampelmasten, Haltestellen) wie viele auf einer absinkenden
     /// Schicht stehen (soll) und wie viele davon nach der Schere auf ihr stehen oder in den Boden reichen (ist: ein Ding mit Fuss
@@ -794,6 +812,7 @@ public sealed class Nachladen
             s.Abgesenkt += z.Abgesenkt;
             s.ModellBand += z.ModellBand;
             s.ModellGeschnitten += z.ModellGeschnitten;
+            s.GehwegFarben.UnionWith(z.GehwegFarben);
             foreach (var (name, zahl) in z.GeschnittenJeModell)
             {
                 s.GeschnittenJeModell[name] = s.GeschnittenJeModell.GetValueOrDefault(name) + zahl;
@@ -824,6 +843,7 @@ public sealed class Nachladen
         // A 1.57.1: Pruefzeile "Modelle" (soll: im Band > 0, geschnitten 0; Gegenprobe Schere.HerkunftAltFuerProbe)
         d.Modelle = StadtRechnen.Modellzeile(zaehlung);
         protokoll?.Invoke("Modelle: " + d.Modelle);
+        protokoll?.Invoke("Gehwegfarben: " + StadtRechnen.Gehwegfarbenzeile(zaehlung, szene));
         // GU-15 Schritt 1: die Pruefzeilen lesen nur die fertigen Netze der Stadtteile (Art 12/13) und die Szene
         var fuesse = zaehlung.Fuesse[13];
         var grund = Grund!;

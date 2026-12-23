@@ -65,7 +65,9 @@ on:
       stufe:
         description: "Stufe: voll (22 Jobs, mit vor_release 23), ohne-mac (16 Jobs, Waechter ohne_mac.py), schnell oder werkzeug (nur Werkzeug, 6 Jobs)"
         type: choice
-        options: [voll, ohne-mac, schnell, werkzeug]
+        # emulator-ansicht (Weisung GU-45m 1b/45n): nur sollwerte und der Job werkzeug (android, APK und Update-Probe) mit der Probe Werkzeug -> 3D-Fenster
+        #   (B1, B2), zum Nachsehen einzeln startbar; zaehlt nie als Merge-Tor oder fuer ein Release (die verlangen alle Jobs ihrer Stufe)
+        options: [voll, ohne-mac, schnell, werkzeug, emulator-ansicht]
         default: voll
       # Weisung L-64 (Nico 16.12.2026 14:15 MEZ, "Nur vor Releases"): die Messung tests (macos-15-intel, Metal) laeuft nur im
       #   vollen Lauf direkt vor einem Lernplattform-Release; release.yml verlangt sie (Liste soll), ein Lauf ohne sie reicht
@@ -104,7 +106,7 @@ jobs:
   # ein Mac-Test keinen Rechner, nimmt ein Neustart der roten Jobs nur noch die Mac-Pakete mit (nicht Windows und Linux).
   pakete:
     # Spike D: Pakete mit Velopack (Windows-Setup, Linux-AppImage, macOS) und
-    # Update-Probe A 1.67.0 -> A 1.67.1 -> B 0.1.0, Rueckschritt muss abgelehnt werden.
+    # Update-Probe A 1.67.1 -> A 1.67.2 -> B 0.1.0, Rueckschritt muss abgelehnt werden.
     name: pakete (${{ matrix.rid }})
     # Stufe voll und ohne-mac (Welle CI schneller 2) je win-x64 und linux-x64; die Mac-Pakete der Stufe voll im Job pakete-mac
     # Phase 11 FW10 (Weisung P11-18): Intel-Mac osx-x64 mit eigenem Velopack-Kanal
@@ -150,9 +152,9 @@ jobs:
           PYTHON: python
           # Sammelliste 258: Live-Probe fragt die GitHub-API angemeldet (sonst HTTP 403 rate limit)
           GITHUB_TOKEN: ${{ github.token }}
-          # Weisung L-67 M2: SHA-256 je Datei des Baus A 1.67.0, A 1.67.1 und B 0.1.0 (Messung, Vergleich nach dem Release-Bau)
+          # Weisung L-67 M2: SHA-256 je Datei des Baus A 1.67.1, A 1.67.2 und B 0.1.0 (Messung, Vergleich nach dem Release-Bau)
           PRUEFSUMMEN_ORDNER: ${{ github.workspace }}/pruefsummen
-          # Weisung L-67 M2 (bytegleich gemessen, Lauf 1620): der Bau A 1.67.0 bleibt fuer den Release-Bau liegen
+          # Weisung L-67 M2 (bytegleich gemessen, Lauf 1620): der Bau A 1.67.1 bleibt fuer den Release-Bau liegen
           PUB_BEHALTEN: ${{ github.workspace }}/pub-release
         run: bash werkzeuge/ci/wachhund.sh 30 bash werkzeuge/pakete/pakete_und_update.sh ${{ matrix.rid }} pakete
       # Welle Fehlerpruefung Teil 2 (Weisung P12-345, Sammelliste 424): bei einem Haenger die gesicherten Stapel von crossgen2
@@ -164,16 +166,16 @@ jobs:
           if-no-files-found: ignore
       - uses: actions/upload-artifact@v7
         with:
-          name: paket-${{ matrix.rid }}-A-1.67.0
-          path: pakete/feed-A-1.67.0/
+          name: paket-${{ matrix.rid }}-A-1.67.1
+          path: pakete/feed-A-1.67.1/
       - uses: actions/upload-artifact@v7
         with:
-          name: updateprobe-${{ matrix.rid }}-A-1.67.1
-          path: pakete/feed-A-1.67.1/
+          name: updateprobe-${{ matrix.rid }}-A-1.67.2
+          path: pakete/feed-A-1.67.2/
       - uses: actions/upload-artifact@v7
         if: runner.os == 'Linux'
         with:
-          name: appimage-linux-x64-A-1.67.0-tar
+          name: appimage-linux-x64-A-1.67.1-tar
           path: pakete/appimage/
       # Phase 6 W1 (VE1/VE4): Release-Dateien aus dem Stand im Repo, jede Datei in der Lizenzliste
       - name: Release-Dateien bauen (ohne Hochladen)
@@ -183,14 +185,14 @@ jobs:
           PRUEFSUMMEN_ORDNER: ${{ github.workspace }}/pruefsummen
           RELEASE_PUB_VON: ${{ github.workspace }}/pub-release
         run: bash werkzeuge/release/baue_release.sh ${{ matrix.rid }} release
-      # Weisung L-67 M2 (Nico 16.12.2026): sind Pakete-Bau (A 1.67.0) und Release-Bau auf diesem System bytegleich?
+      # Weisung L-67 M2 (Nico 16.12.2026): sind Pakete-Bau (A 1.67.1) und Release-Bau auf diesem System bytegleich?
       # Gegenprobe: der Bau B 0.1.0 muss sich unterscheiden. Reine Messung (Zeilen "MESSUNG M2" im Log), kein Tor. Seit dem Umbau
       # (Release nimmt den Pakete-Bau) zeigt sie, dass der Release-Bau genau die Dateien des Pakete-Baus enthaelt.
       - name: Messung Pakete-Bau gegen Release-Bau (L-67 M2)
         shell: bash
         run: |
           python -I werkzeuge/ci/pruefsummen.py selbsttest
-          python -I werkzeuge/ci/pruefsummen.py vergleich pruefsummen/pakete-A-1.67.0.txt pruefsummen/release.txt pruefsummen/pakete-B-0.1.0.txt
+          python -I werkzeuge/ci/pruefsummen.py vergleich pruefsummen/pakete-A-1.67.1.txt pruefsummen/release.txt pruefsummen/pakete-B-0.1.0.txt
       - uses: actions/upload-artifact@v7
         with:
           name: release-${{ matrix.rid }}
@@ -233,7 +235,7 @@ jobs:
     name: tests (${{ matrix.os }}${{ matrix.teil != '' && format(', {0}', matrix.teil) || '' }})
     # schnell nur ubuntu-latest, voll alle drei Systeme; seit Weisung P12-835 A nicht in der Stufe werkzeug (alles vom Werkzeug
     # steht in den Jobs werkzeug (...), die Jobs tests pruefen nur noch die Lernplattform)
-    if: (github.event.action != 'labeled' || github.event.label.name == 'voll' || github.event.label.name == 'ohne-mac') && !((github.event_name == 'workflow_dispatch' && inputs.stufe == 'werkzeug') || (github.event_name == 'pull_request' && contains(github.event.pull_request.labels.*.name, 'werkzeug') && !contains(github.event.pull_request.labels.*.name, 'voll') && !contains(github.event.pull_request.labels.*.name, 'ohne-mac')))
+    if: inputs.stufe != 'emulator-ansicht' && ((github.event.action != 'labeled' || github.event.label.name == 'voll' || github.event.label.name == 'ohne-mac') && !((github.event_name == 'workflow_dispatch' && inputs.stufe == 'werkzeug') || (github.event_name == 'pull_request' && contains(github.event.pull_request.labels.*.name, 'werkzeug') && !contains(github.event.pull_request.labels.*.name, 'voll') && !contains(github.event.pull_request.labels.*.name, 'ohne-mac'))))
     # Welle CI schneller (Weisung P11-38, Sammelliste 209): die langen Teile laufen als eigene Jobs nebeneinander
     # (gleiche Pruefungen, gleiche Grenzen, Wachhund und Neustart-Regel je Teil wie vorher). Jeder Eintrag sagt, welche
     # Teile er prueft: einzel = Unit-Tests und Python-Pruefungen, lernen/spiel = Start-Test, metal = Messung macOS nur
@@ -552,7 +554,7 @@ jobs:
     # voll, ohne-mac und werkzeug ubuntu und windows; am Mac seit A 1.63.0 nicht mehr (P12-901). Die Jobs zaehlen
     # nicht fuer das Release der Lernplattform (release.yml), aber voll fuer stadtbau_release.yml (urteil.py selbsttest).
     name: werkzeug (${{ matrix.os }}, ${{ matrix.teil }})
-    if: (github.event.action != 'labeled' || github.event.label.name == 'voll' || github.event.label.name == 'werkzeug' || github.event.label.name == 'ohne-mac')
+    if: inputs.stufe != 'emulator-ansicht' && ((github.event.action != 'labeled' || github.event.label.name == 'voll' || github.event.label.name == 'werkzeug' || github.event.label.name == 'ohne-mac'))
     strategy:
       fail-fast: false
       matrix:
@@ -604,11 +606,13 @@ jobs:
         if: matrix.starttest && (success() || steps.tests_werkzeug.conclusion == 'failure')
         run: dotnet build src/Stadtbau.Desktop -c Release
       # Welle S 0.62.2 (Sammelliste 438, Weisung P12-356, Nico 2a): das Werkzeug wie sein Paket bauen (ReadyToRun);
-      # lauf.sh startet im Teil stadtbau dieses Programm (LERNPLATTFORM_STARTTEST_WERKZEUG)
-      - name: Werkzeug wie das Paket bauen (ReadyToRun)
+      # lauf.sh startet im Teil stadtbau dieses Programm (LERNPLATTFORM_STARTTEST_WERKZEUG). Seit S 0.84.0 (Weisung GU-45p) ist das
+      # Werkzeug das Godot-Fenster: derselbe Export wie im Paket (baue_stadtbau.sh), der Bau oben prueft weiter das Startprogramm
+      - name: Werkzeug wie das Paket bauen (Godot-Export, ReadyToRun)
         id: werkzeug_paketbau
         if: always() && steps.bauen_werkzeug.outcome == 'success'
-        run: dotnet publish src/Stadtbau.Desktop -c Release -r ${{ startsWith(matrix.os, 'windows') && 'win-x64' || 'linux-x64' }} --self-contained -p:DebugType=none -o starttest-werkzeug
+        shell: bash
+        run: bash werkzeuge/godot/export.sh ${{ startsWith(matrix.os, 'windows') && 'windows' || 'linux' }} starttest-werkzeug werkzeug
       # Phase 13 Welle 2 (Weisung P12-17): Start-Test des Werkzeugs (Layoutpruefung PC 1440 x 810 und Tablet
       # 1280 x 800 hell und dunkel, Namen fuer den Screenreader, Messpunkte 400 ms, Fund 216 rot im Elektromarkt,
       # Export geprueft). Gleiche Neustart-Regel und gleicher Wachhund wie die anderen Teile. Windows stellt dafuer die
@@ -629,7 +633,7 @@ jobs:
           LERNPLATTFORM_MESSUNG_TEIL: stadtbau
           STARTTEST_WACHHUND_MINUTEN: 9
           LERNPLATTFORM_DATEN: ${{ runner.temp }}/daten_werkzeug1
-          LERNPLATTFORM_STARTTEST_WERKZEUG: starttest-werkzeug/Stadtbau${{ startsWith(matrix.os, 'windows') && '.exe' || '' }}
+          LERNPLATTFORM_STARTTEST_WERKZEUG: starttest-werkzeug/Ansicht${{ startsWith(matrix.os, 'windows') && '.exe' || '' }}
         run: bash werkzeuge/starttest/lauf.sh 1 messung_${{ env.MESS_OS }}_werkzeug1_versuch${{ github.run_attempt }}.txt
       - name: Werkzeug ohne Bedienung (2. Lauf, neuer Prozess, frischer Datenordner)
         if: always() && steps.werkzeug1.outputs.rc == '3' && steps.werkzeug1.outputs.zweiter_lauf != 'nein'
@@ -639,7 +643,7 @@ jobs:
           LERNPLATTFORM_MESSUNG_TEIL: stadtbau
           STARTTEST_WACHHUND_MINUTEN: ${{ matrix.os == 'macos-15-intel' && 9 || 10 }}
           LERNPLATTFORM_DATEN: ${{ runner.temp }}/daten_werkzeug2
-          LERNPLATTFORM_STARTTEST_WERKZEUG: starttest-werkzeug/Stadtbau${{ startsWith(matrix.os, 'windows') && '.exe' || '' }}
+          LERNPLATTFORM_STARTTEST_WERKZEUG: starttest-werkzeug/Ansicht${{ startsWith(matrix.os, 'windows') && '.exe' || '' }}
         run: bash werkzeuge/starttest/lauf.sh 2 messung_${{ env.MESS_OS }}_werkzeug2_versuch${{ github.run_attempt }}.txt messung_${{ env.MESS_OS }}_werkzeug1_versuch${{ github.run_attempt }}.txt
       - uses: actions/upload-artifact@v7
         with:
@@ -813,16 +817,13 @@ jobs:
           python-version: "3.12"
       - name: Android-Workload
         run: dotnet workload install android --version 10.0.404
-      # Welle G5a (A 1.50.0): der Bau packt die Texturen fuers Handy mit astcenc (ASTC 6x6, werkzeuge/texturen/Texturen.targets)
-      - name: astcenc
-        run: sudo apt-get update -q && sudo apt-get install -y -q astcenc && command -v astcenc
       - name: APK bauen
         id: apkbau
         run: dotnet publish src/Lernplattform.Android -c Release -o apk
-      # Spike D (A4b): zweite APK A 1.67.1 im selben Lauf, also mit demselben
-      # Testschluessel; auf dem S24 als Update ueber A 1.67.0 installierbar.
-      - name: Update-APK A 1.67.1 bauen
-        run: dotnet publish src/Lernplattform.Android -c Release -p:Version=1.67.1 -o apk-update
+      # Spike D (A4b): zweite APK A 1.67.2 im selben Lauf, also mit demselben
+      # Testschluessel; auf dem S24 als Update ueber A 1.67.1 installierbar.
+      - name: Update-APK A 1.67.2 bauen
+        run: dotnet publish src/Lernplattform.Android -c Release -p:Version=1.67.2 -o apk-update
       # Phase 7 W1 (Weisung P7-2, Frage 4a): Probe-APK der 3D-Stichprobe fuer Nicos S24 mit eigener
       # Kennung ...lernplattform.probe und Namen "Lernplattform Probe", Testschluessel dieses Laufs.
       - name: Probe-APK 3D-Stichprobe bauen
@@ -872,17 +873,17 @@ jobs:
             head -n 1 kennung.txt | grep -q "name='io.github.papst2142cmd.lernplattform' " || { echo "FEHLER: falsche Kennung in $a"; exit 1; }
             grep -q "^application-label:'Fachinformatiker Lernplattform'" kennung.txt || { echo "FEHLER: falscher App-Name in $a"; exit 1; }
           done
-          "$BT/aapt2" dump badging apk/*-Signed.apk | head -n 1 | grep -q "versionCode='1016700'"
-          "$BT/aapt2" dump badging apk-update/*-Signed.apk | head -n 1 | grep -q "versionCode='1016701'"
+          "$BT/aapt2" dump badging apk/*-Signed.apk | head -n 1 | grep -q "versionCode='1016701'"
+          "$BT/aapt2" dump badging apk-update/*-Signed.apk | head -n 1 | grep -q "versionCode='1016702'"
           test "$(sort -u zertifikate.txt | wc -l)" -eq 1
       - uses: actions/upload-artifact@v7
         with:
-          name: lernplattform-android-A-1.67.0
+          name: lernplattform-android-A-1.67.1
           path: apk/*-Signed.apk
           if-no-files-found: error
       - uses: actions/upload-artifact@v7
         with:
-          name: updateprobe-android-A-1.67.1
+          name: updateprobe-android-A-1.67.2
           path: apk-update/*-Signed.apk
           if-no-files-found: error
       # Phase 6 W1 (VE1/VE3/VE4, T2): Release-APK mit Testschluessel (keine Geheimnisse im CI-Lauf),
@@ -961,7 +962,7 @@ jobs:
     # Weisung GU-04 (lange Ketten zuerst): wartet auf sollwerte (20 s, auch bei Rot), damit beim Start die 20 Rechner des Kontos
     #   an die langen Ketten gehen (seit A 1.66.0 laufen die Godot-Jobs im selben Lauf)
     needs: sollwerte
-    if: "!cancelled() && (github.event.action != 'labeled' || github.event.label.name == 'voll' || github.event.label.name == 'werkzeug' || github.event.label.name == 'ohne-mac') && (((github.event_name == 'workflow_dispatch' && inputs.stufe == 'voll') || (github.event_name == 'pull_request' && contains(github.event.pull_request.labels.*.name, 'voll'))) || ((github.event_name == 'workflow_dispatch' && inputs.stufe == 'ohne-mac') || (github.event_name == 'pull_request' && contains(github.event.pull_request.labels.*.name, 'ohne-mac') && !contains(github.event.pull_request.labels.*.name, 'voll'))) || ((github.event_name == 'workflow_dispatch' && inputs.stufe == 'werkzeug') || (github.event_name == 'pull_request' && contains(github.event.pull_request.labels.*.name, 'werkzeug') && !contains(github.event.pull_request.labels.*.name, 'voll') && !contains(github.event.pull_request.labels.*.name, 'ohne-mac'))))"
+    if: "!cancelled() && (github.event.action != 'labeled' || github.event.label.name == 'voll' || github.event.label.name == 'werkzeug' || github.event.label.name == 'ohne-mac') && (((github.event_name == 'workflow_dispatch' && (inputs.stufe == 'voll' || inputs.stufe == 'emulator-ansicht')) || (github.event_name == 'pull_request' && contains(github.event.pull_request.labels.*.name, 'voll'))) || ((github.event_name == 'workflow_dispatch' && inputs.stufe == 'ohne-mac') || (github.event_name == 'pull_request' && contains(github.event.pull_request.labels.*.name, 'ohne-mac') && !contains(github.event.pull_request.labels.*.name, 'voll'))) || ((github.event_name == 'workflow_dispatch' && inputs.stufe == 'werkzeug') || (github.event_name == 'pull_request' && contains(github.event.pull_request.labels.*.name, 'werkzeug') && !contains(github.event.pull_request.labels.*.name, 'voll') && !contains(github.event.pull_request.labels.*.name, 'ohne-mac'))))"
     runs-on: ubuntu-latest
     # BEFRISTET bis 1.0 (Weisung P11-29/P11-30): Schluessel fuer "An CC senden" nur im Dispatch-Lauf, nie in PR-Laeufen
     # (wie bis dahin im Job android, aus dem diese Schritte kommen)
@@ -993,9 +994,6 @@ jobs:
           global-json-file: global.json
       - name: Android-Workload
         run: dotnet workload install android --version 10.0.404
-      # Welle G5a (A 1.50.0, Lehre P12-621): astcenc in jedem Job, der fuer Android baut (AstcencWorkflowTests)
-      - name: astcenc
-        run: sudo apt-get update -q && sudo apt-get install -y -q astcenc && command -v astcenc
       # Phase 13 Welle 2 (Weisung P12-17): Tablet-APK des Werkzeugs (io.github.papst2142cmd.stadtbau, Testschluessel);
       # den Werkzeug-Release aus beiden Teilen stellt der Job werkzeug (release, ...) zusammen (eigene Linie S)
       - name: Werkzeug-APK bauen (Testschluessel)
@@ -1026,6 +1024,16 @@ jobs:
               -p:UpdateProbeUrl=http://10.0.2.2:8766/releases.json -p:UpdateProbeFingerabdruck=$fp -o stadtbau-probe-$i
             "$BT/aapt2" dump badging stadtbau-probe-$i/*-Signed.apk | head -n 1
           done
+          # S 0.84.0 (Plan GU-55 T6, Android): Quelltext des Tags vS0.83.0 als Probe-APK mit dem Testschluessel dieses Laufs
+          # (die echte S 0.83.0-APK traegt den Release-Schluessel, ein Update auf diesen Bau waere so unmoeglich); Probe
+          # alt -> neu Datei fuer Datei in werkzeuge/stadtbau/update_probe_alt_neu_android.sh
+          # der Bau von S 0.83.0 packt die Texturen noch mit astcenc (Texturen.targets des Tags; Lauf 1719: "astcenc nicht gefunden")
+          sudo apt-get update -q && sudo apt-get install -y -q astcenc && command -v astcenc
+          git fetch --no-tags --depth=1 origin +refs/tags/vS0.83.0:refs/tags/vS0.83.0
+          git worktree add --detach stadtbau-alt-quelle vS0.83.0
+          (cd stadtbau-alt-quelle && dotnet publish src/Stadtbau.Android -c Release -p:UpdateProbe=true \
+            -p:UpdateProbeUrl=http://10.0.2.2:8766/releases.json -p:UpdateProbeFingerabdruck=$fp -o ../stadtbau-alt)
+          "$BT/aapt2" dump badging stadtbau-alt/*-Signed.apk | head -n 1
       - name: Emulator-Probe Update, KVM freigeben
         if: "!cancelled() && steps.probebau_stadtbau.outcome == 'success'"
         run: |
@@ -1047,7 +1055,42 @@ jobs:
         if: "!cancelled() && steps.probebau_stadtbau.outcome == 'success'"
         with:
           name: emulator-probe-stadtbau
-          path: emulator_probe_stadtbau.txt
+          path: |
+            emulator_probe_stadtbau.txt
+            emulator_probe_stadtbau_alt_neu.txt
+          if-no-files-found: warn
+      # S 0.84.0 (Weisung P12-1008, GU-45j): Emulator-Probe Werkzeug -> 3D-Ansicht in Godot -> Werkzeug. Eigene APK fuer den Emulator
+      # (x86_64, Godot-Export "Android Emulator", Testschluessel dieses Laufs, nie ausgeliefert), eigener Emulator mit
+      # swangle_indirect wie die Godot-Probe des Spiels (godot_spiel.yml); Ablauf und Urteil werkzeuge/stadtbau/ansicht_emulator.sh
+      # GU-45n: B1 = zwei Runden mit der geltenden Fassung von Stadt 1, B2 = eine Aenderung per Finger, speichern, zurueck
+      - name: Emulator-Probe Ansicht, APK bauen (x86_64, Godot eingebaut)
+        id: ansichtbau
+        if: "!cancelled() && steps.werkzeug_apk.outcome == 'success'"
+        run: |
+          bash werkzeuge/godot/export.sh android-x64 ansicht-godot werkzeug
+          rm -rf src/Stadtbau.Android/obj src/Stadtbau.Android/bin
+          dotnet publish src/Stadtbau.Android -c Release -o ansicht-bau "-p:GodotAar=$PWD/ansicht-godot/godot-lib.template_release.aar" -p:GodotRid=android-x64
+          rm -rf src/Stadtbau.Android/obj src/Stadtbau.Android/bin
+          ks=$(find "$HOME/.local/share" "$HOME/.android" -name debug.keystore 2>/dev/null | head -n 1)
+          test -n "$ks"
+          EINBAU_ALIAS=androiddebugkey EINBAU_PASSWORT=android bash werkzeuge/godot/einbauen.sh ansicht-bau/*-Signed.apk ansicht-godot/Ansicht_x86_64.apk x86_64 "$ks" ansicht-apk.apk
+          unzip -Z1 ansicht-apk.apk | grep -q "^lib/x86_64/libgodot_android.so$"
+      - name: Emulator-Probe Ansicht (Werkzeug -> Godot -> Werkzeug, Android 14)
+        if: "!cancelled() && steps.ansichtbau.outcome == 'success'"
+        timeout-minutes: 30
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          arch: x86_64
+          target: google_apis
+          disable-animations: true
+          emulator-options: -no-window -gpu swangle_indirect -no-snapshot -noaudio -no-boot-anim
+          script: bash werkzeuge/stadtbau/ansicht_emulator.sh ansicht-apk.apk emulator-ansicht 2
+      - uses: actions/upload-artifact@v7
+        if: "!cancelled() && steps.ansichtbau.outcome == 'success'"
+        with:
+          name: emulator-probe-ansicht
+          path: emulator-ansicht/
           if-no-files-found: warn
 
   release-entwurf:
@@ -1194,7 +1237,7 @@ jobs:
     # prueft das. Regeln und feste Faelle mit Gegenproben: werkzeuge/starttest/urteil_github.py.
     name: urteil (GitHub oder echt)
     needs: [tests, tests-mac-kurz, pakete, pakete-mac, pakete-stadtbau, sollwerte, android, release-entwurf, werkzeug, android-werkzeug, release-werkzeug, godot-spiel]
-    if: "!cancelled() && (github.event.action != 'labeled' || github.event.label.name == 'voll' || github.event.label.name == 'werkzeug' || github.event.label.name == 'ohne-mac')"
+    if: "inputs.stufe != 'emulator-ansicht' && (!cancelled() && (github.event.action != 'labeled' || github.event.label.name == 'voll' || github.event.label.name == 'werkzeug' || github.event.label.name == 'ohne-mac'))"
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:

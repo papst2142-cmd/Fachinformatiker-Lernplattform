@@ -27,7 +27,7 @@ public partial class Ansicht : IDreiBild
     internal static Func<GrafikBibliothek, GrafikBibliothek> GrafikDazu(StadtFassung stand) =>
         g => Ansicht3D.MitGebaeuden(Katalog.Aktiv?.MitStuecken(g, stand) ?? g, stand) ?? g;
 
-    private readonly AussenAblauf _ablauf = new();
+    private AussenAblauf _ablauf = new();
 
     /// <summary>S 0.83.0 (Weisung P12-1012): Vorrat zwischen den Rechnungen der Stadt dieses Projekts (Oeffnen und jede Aenderung).</summary>
     private StadtRechnen.Teilbau _teilbau = new();
@@ -35,6 +35,7 @@ public partial class Ansicht : IDreiBild
     private Zeichenflaeche _zeichen = null!;
     private Task<(Stadtdaten Daten, StadtSzene Szene)>? _neubau;
     private bool _neubauNoetig;
+    private int _neubauJahreszeit = 1;
     private Stopwatch? _neubauUhr;
 
     /// <summary>Zeit vom letzten Schritt bis zum neu aufgebauten Bild in ms (Messung „3D nach Änderung“).</summary>
@@ -69,10 +70,15 @@ public partial class Ansicht : IDreiBild
 
     private void BauenEinrichten()
     {
-        // Rueckruf aus dem Hintergrund (Pruefung des Schattens, Fassade der Tuer) auf den Faden der Oberflaeche
-        _ablauf.Zurueck = a => Callable.From(a).CallDeferred();
-        _ablauf.Gemeldet += Melden;
+        if (_teil is null)
+        {
+            // Rueckruf aus dem Hintergrund (Pruefung des Schattens, Fassade der Tuer) auf den Faden der Oberflaeche
+            _ablauf.Zurueck = a => Callable.From(a).CallDeferred();
+            _ablauf.Gemeldet += Melden;
+        }
         _drei = new DreiAblauf(_ablauf, this);
+        // S 0.84.0 (GU-45j): das Vorrechnen der Fassade laeuft nie neben dem Neubau der Stadt
+        _ablauf.VorrechnenNach = () => _neubau;
         _zeichen = new Zeichenflaeche { Zeichner = Zeichnen, MouseFilter = Control.MouseFilterEnum.Ignore };
         _zeichen.SetAnchorsPreset(Control.LayoutPreset.FullRect);
         var ebene = new CanvasLayer { Layer = 1 };
@@ -83,14 +89,22 @@ public partial class Ansicht : IDreiBild
     /// <summary>Ein Projekt ist offen: der Ablauf zeigt es, jede Aenderung baut die Stadt neu.</summary>
     private void BauenMitProjekt(Projekt p)
     {
-        _ablauf.Zeigen(p.NurLesen ? null : p);
+        if (_teil is null)
+        {
+            _ablauf.Zeigen(p.NurLesen ? null : p);
+        }
         if (!p.NurLesen)
         {
             p.Geaendert += NeubauAnstossen;
             p.Geaendert += InnenProjektGeaendert;
         }
         OrteFuellen();
+        // S 0.84.0 (Fund der Fingerprobe): die Leisten sofort zeigen, nicht erst nach dem ersten Tipp in die Stadt
+        LeistenZeigen();
     }
+
+    /// <summary>Die offene Stadt: das Projekt mit allen Aenderungen oder die Fassung von Stadt 1 (nur ansehen).</summary>
+    private StadtFassung StadtJetzt() => _projekt is { } p ? GodotAnsicht.Stadt(p) : GodotAnsicht.Fassung(Quelle.Lesen, _fassung!.Value);
 
     /// <summary>Eine Aenderung am Projekt: die Stadt im Hintergrund neu rechnen (laeuft schon eine Rechnung, danach noch einmal).</summary>
     private void NeubauAnstossen()
@@ -98,25 +112,31 @@ public partial class Ansicht : IDreiBild
         _neubauUhr ??= Stopwatch.StartNew();
         _drei.StandGeaendert();
         LeistenZeigen();
-        if (_neubau is not null || _projekt is null)
+        if (_projekt?.SpeicherFehler is { } fehler)
+        {
+            Melden(Texte.AutoSpeichernFehler + fehler);
+        }
+        if (_ruht || _neubau is not null || _rechnen is not null || _d is null || (_projekt is null && _fassung is null))
         {
             _neubauNoetig = true;
             return;
         }
         _neubauNoetig = false;
-        var fassung = GodotAnsicht.Stadt(_projekt);
+        var fassung = StadtJetzt();
         var fest = Fest();
         var jahreszeit = Jahreszeit();
+        var vorrat = _teilbau;
+        _neubauJahreszeit = (int)jahreszeit;
         _neubau = Task.Run(() =>
         {
             StadtSzene? szene = null;
             Stadtdaten d;
-            lock (_teilbau)
+            lock (vorrat)
             {
                 // P12-1012: nach einer Aenderung ohne die Pruefzeilen des Spiels (die rechnet das Oeffnen)
-                _teilbau.Pruefen = BauprobeOhneTeilbau;
+                vorrat.Pruefen = BauprobeOhneTeilbau;
                 // P12-1024 B5 Gegenprobe der Teilbauprobe: der Inhalt behaelt die Karte der ersten Rechnung (Bytes muessen ungleich werden)
-                _teilbau.KarteAltFuerProbe = AlleArgs().Contains("--teilbau-karte-alt");
+                vorrat.KarteAltFuerProbe = AlleArgs().Contains("--teilbau-karte-alt");
                 // P12-1026 Gegenproben der Schere bitgleich: ohne Schnitt-Vorrat (alles neu geschnitten) und falscher Vorrat (Bytes muessen ungleich werden)
                 Schere.SchnitteAusFuerProbe = AlleArgs().Contains("--schnitte-aus");
                 Schere.SchnittVorrat.FalschFuerProbe = AlleArgs().Contains("--schnitte-falsch");
@@ -124,10 +144,38 @@ public partial class Ansicht : IDreiBild
                 Schere.FlaechenVorrat.FalschFuerProbe = AlleArgs().Contains("--flaechen-falsch");
                 StadtSzene.LaterneVorratAusFuerTests = AlleArgs().Contains("--laternen-vorrat-aus");
                 d = StadtRechnen.Rechnen(Quelle.Lesen, _ => { }, true, true, fest, jahreszeit, fassung, s => szene = s, alleOrte: true, grafikDazu: GrafikDazu(fassung),
-                    teilbau: BauprobeOhneTeilbau ? null : _teilbau);
+                    teilbau: BauprobeOhneTeilbau ? null : vorrat);
             }
             return (d, szene ?? throw new InvalidOperationException("keine Szene"));
         });
+        _ablauf.VorrechnenErneuern();
+    }
+
+    private double _umbauBildMs, _umbauAltesBildMs;
+    private long _umbauBildAnfang = Stopwatch.GetTimestamp();
+    private long _umbauBildEnde;
+
+    /// <summary>Je Bild: waehrend des Umbaus auf einem schwachen Geraet Bilder auslassen (<see cref="Stadtbau.Core.UmbauVorrang"/>); Eingaben
+    /// laufen weiter. Gegenprobe <c>--umbau-ohne-vorrang</c>.</summary>
+    private void UmbauVorrang()
+    {
+        var jetzt = Stopwatch.GetTimestamp();
+        if (RenderingServer.RenderLoopEnabled)
+        {
+            _umbauBildMs = Stopwatch.GetElapsedTime(_umbauBildAnfang, jetzt).TotalMilliseconds;
+            _umbauBildEnde = jetzt;
+        }
+        var auslassen = Stadtbau.Core.UmbauVorrang.Auslassen(_neubau is { IsCompleted: false }, _umbauBildMs,
+            Stopwatch.GetElapsedTime(_umbauBildEnde, jetzt).TotalMilliseconds) && !AlleArgs().Contains("--umbau-ohne-vorrang");
+        RenderingServer.RenderLoopEnabled = !auslassen;
+        if (auslassen)
+        {
+            OS.DelayMsec(4);
+        }
+        else
+        {
+            _umbauBildAnfang = jetzt;
+        }
     }
 
     /// <summary>Je Bild: ist die neue Stadt fertig, sie in diesem Bild abbauen und neu aufbauen (Kamera bleibt).</summary>
@@ -137,7 +185,7 @@ public partial class Ansicht : IDreiBild
         {
             _neubauMs = bild.Elapsed.TotalMilliseconds;
             _bildUhr = null;
-            GD.Print(string.Create(CultureInfo.InvariantCulture, $"NEUBAU {_neubauten} Bild gezeichnet nach {_neubauMs:0} ms"));
+            GD.Print(string.Create(CultureInfo.InvariantCulture, $"NEUBAU {_neubauten} Bild gezeichnet nach {_neubauMs:0} ms (dieses Bild {_umbauBildMs:0} ms, letztes altes Bild {_umbauAltesBildMs:0} ms)"));
         }
         if (_neubau is not { IsCompleted: true } t)
         {
@@ -155,12 +203,14 @@ public partial class Ansicht : IDreiBild
             var aufbauUhr = Stopwatch.StartNew();
             StadtAbbauen();
             _szene = szene;
+            _shaderJahreszeit = _neubauJahreszeit;
             Aufbauen(d);
             // die neuen Materialien brauchen Auge und Uhr der Shader (sonst setzt AugeUndZeitSetzen sie erst bei der naechsten Bewegung)
             _augeGesetzt = false;
             _neubauten++;
             // P12-1012: die Zeit zaehlt bis das neue Bild gezeichnet ist (naechster Aufruf nach dem Zeichnen, NeubauPruefen oben)
             _bildUhr = _neubauUhr;
+            _umbauAltesBildMs = _umbauBildMs;
             _neubauUhr = null;
             GD.Print(string.Create(CultureInfo.InvariantCulture, $"NEUBAU {_neubauten} aufgebaut nach {_bildUhr?.Elapsed.TotalMilliseconds ?? -1:0} ms (Inhalt {d.LadenMs} ms, Bauen {d.BauenMs} ms, Schere {d.SchereMs} ms, Rechnen {d.GesamtMs} ms, Aufbau {aufbauUhr.Elapsed.TotalMilliseconds:0} ms; Teilbau: Stadtteile neu {_teilbau.Szene.KachelnNeu}, Hausnetze neu {_teilbau.Szene.KachelHaeuserNeu}, Schere neu {_teilbau.Schere.Neu} von {_teilbau.Schere.Neu + _teilbau.Schere.Uebernommen}, Bodenstuecke neu {_teilbau.Schere.BodenNeu} von {_teilbau.Schere.BodenNeu + _teilbau.Schere.BodenUebernommen}, Schnitte neu {_teilbau.Schere.SchnitteNeu} von {_teilbau.Schere.SchnitteNeu + _teilbau.Schere.SchnitteUebernommen}, Flaechen-Teil aus dem Vorrat {_teilbau.Schere.FlaechenUebernommen})"));
             _drei.StandGeaendert();
@@ -175,6 +225,33 @@ public partial class Ansicht : IDreiBild
 
     private readonly HashSet<long> _finger = [];
 
+    /// <summary>S 0.84.0: Tasten draussen wie bisher in 3D (Fund beim Entfernen der alten 3D-Ansicht: das Fenster kannte hier keine);
+    /// die der Fensterleiste hier, alles andere wertet <see cref="DreiAblauf.Taste"/> aus.</summary>
+    private bool DreiTaste(string taste, bool strg, bool umschalt)
+    {
+        switch (taste)
+        {
+            case "Z" when strg:
+                _projekt?.Rueckgaengig();
+                return true;
+            case "Y" when strg:
+                _projekt?.Wiederholen();
+                return true;
+            case "S" when strg:
+                Speichern();
+                return true;
+            case "L" when !strg:
+                _ablauf.MassbandAn = !_ablauf.MassbandAn;
+                return true;
+            case "E" when !strg:
+                _ablauf.Raster = !_ablauf.Raster;
+                Melden(Texte.Einrasten + (_ablauf.Raster ? ": an" : ": aus"));
+                return true;
+            default:
+                return _drei.Taste(taste, strg, umschalt);
+        }
+    }
+
     /// <summary>Maus und Finger an <see cref="DreiAblauf"/> (Bildpunkte der Bildflaeche). Aus Fingern nachgemachte Mausereignisse
     /// (Godot fuer die Knoepfe) zaehlen nicht doppelt.</summary>
     private void EingabeAnDrei(InputEvent e)
@@ -182,6 +259,13 @@ public partial class Ansicht : IDreiBild
         const long MausId = 1;
         switch (e)
         {
+            case InputEventKey { Pressed: true } t:
+                if (DreiTaste(AussenAblauf.TasteAusGodot(t.Keycode.ToString()), t.CtrlPressed || t.MetaPressed, t.ShiftPressed))
+                {
+                    LeistenZeigen();
+                    GetViewport().SetInputAsHandled();
+                }
+                return;
             case InputEventMouse em when em.Device == (int)InputEvent.DeviceIdEmulation:
                 return;
             case InputEventMouseButton { ButtonIndex: MouseButton.WheelUp or MouseButton.WheelDown, Pressed: true } rad:
@@ -407,7 +491,7 @@ public partial class Ansicht : IDreiBild
     private Vector2 SchildStelle(float hoehe)
     {
         var x = (_links is { Visible: true } ? _links.Size.X : 0) + 16;
-        var unten = _kameraLeiste is { Visible: true } ? _kameraLeiste.Size.Y + 8 : 0;
+        var unten = _teil is not null ? 60 * Skalierung() : _kameraLeiste is { Visible: true } ? _kameraLeiste.Size.Y + 8 : 0;
         return new Vector2(x, hoehe - 32 - unten);
     }
 }

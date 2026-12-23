@@ -43,7 +43,7 @@ public class MainActivity : AvaloniaMainActivity
         KonfigProbe.Ansicht = () => global::Lernplattform.Views.MainView.Zuletzt;
         KonfigProbe.OnCreate(this, Intent);
 #endif
-        SystemmessungEinrichten();
+        SystemwerteEinrichten();
         // Weisung L-46 Frage 2a: kein Vorbauen von Seiten, wenn Android knappen Speicher meldet
         global::Lernplattform.Programm.Vorbauen.AndroidSpeicherKnapp = () =>
         {
@@ -75,7 +75,6 @@ public class MainActivity : AvaloniaMainActivity
         // Phase 8 W8 (Nico 3a): "leisten" = Systemleisten aus, im Spiel immer, sonst mit dem Schalter "Vollbild"
         Lernplattform.Spiel.Vollbild.Geraet = (an, leisten) => RunOnUiThread(() =>
         {
-            _messung?.Setzen(an);
             RequestedOrientation = an ? ScreenOrientation.SensorLandscape : ScreenOrientation.Unspecified;
             if (OperatingSystem.IsAndroidVersionAtLeast(28) && Window is { } fenster && fenster.Attributes is { } lage)
             {
@@ -195,40 +194,14 @@ public class MainActivity : AvaloniaMainActivity
     }
 #endif
 
-    private Systemmessung? _messung;
-
-    /// <summary>
-    /// Weisung P7-16: Werte von Android fuer langsame Bilder im Spiel (Speicherbereinigung von Java,
-    /// Waermezustand, ausgelassene Takte, Beruehrungen), nur gemessen, solange das Spiel offen ist.
-    /// </summary>
-    private void SystemmessungEinrichten()
+    /// <summary>Werte des Systems fuer die App: Bildwiederholrate der Anzeige und Angaben fuer „Gerät und Hardware“.</summary>
+    private void SystemwerteEinrichten()
     {
-        var power = GetSystemService(PowerService) as global::Android.OS.PowerManager;
-        double hertz = 0;
         if (OperatingSystem.IsAndroidVersionAtLeast(30) && Display is { } anzeige)
         {
-            hertz = anzeige.RefreshRate;
+            // Patch A 1.20.1 (Weisung P12-449): Zeitschritt im Takt der Anzeige
+            Lernplattform.Spiel.Systemwerte.Bildwiederholrate = anzeige.RefreshRate;
         }
-        int Waerme()
-        {
-            if (OperatingSystem.IsAndroidVersionAtLeast(29) && power is not null)
-            {
-                return (int)power.CurrentThermalStatus;
-            }
-            return -1;
-        }
-        _messung = new Systemmessung(Waerme, hertz);
-        // Welle G1 A 1.43.0 (Weisung P12-566, Nico 1a): Waermestatus fuer die Anpassung der Stadt
-        Lernplattform.Spiel.Systemwerte.Waerme = Waerme;
-        // Patch A 1.20.1 (Weisung P12-449): Bildbremse und Zeitschritt im Takt der Anzeige
-        Lernplattform.Spiel.Systemwerte.Bildwiederholrate = hertz;
-        var messung = _messung;
-        // global:: nicht in der Interpolation: der Doppelpunkt waere dort der Beginn einer Formatangabe
-        var version = global::Android.OS.Build.VERSION.Release;
-        var api = (int)global::Android.OS.Build.VERSION.SdkInt;
-        Lernplattform.Spiel.Systemwerte.Kopf = () => string.Create(System.Globalization.CultureInfo.InvariantCulture,
-            $"Android {version} (API {api}), Bildwiederholrate {messung.Hertz:0} Hz");
-        Lernplattform.Spiel.Systemwerte.Seit = messung.Seit;
         // Weisung P12-499/P12-506: Hersteller, Modell, Android-Version, Chip, Speicher, Bildschirm und Energie fuer den Block
         // „Gerät und Hardware“ im Problembericht (nie Seriennummer, Geraete- oder Werbe-ID)
         GeraetZusatz.Einrichten(this);
@@ -248,31 +221,6 @@ public class MainActivity : AvaloniaMainActivity
 #if UPDATEPROBE
         KonfigProbe.Geaendert(newConfig);
 #endif
-    }
-
-    public override bool DispatchTouchEvent(global::Android.Views.MotionEvent? e)
-    {
-        var art = e?.ActionMasked;
-        if (_messung is { } messung && art == global::Android.Views.MotionEventActions.Down)
-        {
-            messung.Beruehrungen++;
-        }
-        if (art is global::Android.Views.MotionEventActions.Down or global::Android.Views.MotionEventActions.Up)
-        {
-            // Weisung P7-17: Zeitpunkt fuer die Eingabe vor einem langsamen Bild
-            Lernplattform.Spiel.Systemwerte.Finger = System.Diagnostics.Stopwatch.GetTimestamp();
-        }
-        // Patch A 1.20.2 (Weisung P12-451 Punkt 3): wie lange die App selbst den Finger bearbeitet (Avalonia und alle Handler)
-        var beginn = System.Diagnostics.Stopwatch.GetTimestamp();
-        var bytes = GC.GetAllocatedBytesForCurrentThread();
-        var ergebnis = base.DispatchTouchEvent(e);
-        var ms = System.Diagnostics.Stopwatch.GetElapsedTime(beginn).TotalMilliseconds;
-        if (art is global::Android.Views.MotionEventActions.Down or global::Android.Views.MotionEventActions.Up || ms >= 8)
-        {
-            Lernplattform.Spiel.Systemwerte.FingerArbeit = (ms, GC.GetAllocatedBytesForCurrentThread() - bytes,
-                art == global::Android.Views.MotionEventActions.Down ? "auf" : art == global::Android.Views.MotionEventActions.Up ? "ab" : "bewegt");
-        }
-        return ergebnis;
     }
 
     /// <summary>

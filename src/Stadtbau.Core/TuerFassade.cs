@@ -122,7 +122,8 @@ public sealed class TuerFassade
 
     private readonly List<Wand> _waende = [];
     private readonly List<(float X1, float Z1, float X2, float Z2)> _bloecke = [];
-    private readonly List<List<Probe>> _proben = [];
+    /// <summary>Proben je Wand. S 0.84.0: „Tür dazu“ braucht meist nur eine Wand, die anderen rechnet dort niemand (<c>spaet</c>).</summary>
+    private readonly List<Lazy<List<Probe>>> _proben = [];
     private readonly List<List<(float T, Vector2 Gezeichnet, bool Eigene)>> _modellTueren = [];
     private readonly List<List<(float T, int Teil, Vector2 Gezeichnet)>> _fenster = [];
     private bool _prozedural;
@@ -139,7 +140,14 @@ public sealed class TuerFassade
     }
 
     /// <summary>Fassade des Hauses <paramref name="s"/> aus dem Projekt (baut die Szene, darf im Hintergrund laufen); null ohne Haus.</summary>
-    public static TuerFassade? Rechnen(Projekt p, PyObjekt aussen, AussenStelle s)
+    public static TuerFassade? Rechnen(Projekt p, PyObjekt aussen, AussenStelle s) => RechnenAbbrechbar(p, aussen, s, CancellationToken.None);
+
+    /// <summary>Wie <see cref="Rechnen"/>, die Proben einer Wand aber erst, wenn jemand sie braucht (gleiches Ergebnis, S 0.84.0).</summary>
+    public static TuerFassade? RechnenSpaet(Projekt p, PyObjekt aussen, AussenStelle s) => RechnenAbbrechbar(p, aussen, s, CancellationToken.None, spaet: true);
+
+    /// <summary>Wie <see cref="Rechnen"/>; <paramref name="abbruch"/>: das Vorrechnen beim Waehlen hoert auf, sobald es niemand mehr
+    /// braucht (S 0.84.0).</summary>
+    public static TuerFassade? RechnenAbbrechbar(Projekt p, PyObjekt aussen, AussenStelle s, CancellationToken abbruch, bool spaet = false)
     {
         // S 0.49.0: ein schraeg gedrehtes Haus im Rahmen des Hauses rechnen (ohne feine Drehung, Tuer und Weg zurueckgedreht)
         var lage = AussenBearbeitung.Gueltig(aussen, s) ? AussenBearbeitung.HausLage(aussen, s) : default;
@@ -148,7 +156,8 @@ public sealed class TuerFassade
             return null;
         }
         var stand = StandOhneVersatz(lage.Aktiv ? AussenBearbeitung.OhneFeinDrehung(aussen, s) : aussen, s);
-        if (p.SzeneOhneLaternen(stand, mitGebaeuden: true) is not { } szene || Aus(szene, stand, s, p.Daten) is not { } f)
+        abbruch.ThrowIfCancellationRequested();
+        if (p.SzeneOhneLaternen(stand, mitGebaeuden: true) is not { } szene || AusAbbrechbar(szene, stand, s, p.Daten, abbruch, spaet) is not { } f)
         {
             return null;
         }
@@ -158,6 +167,9 @@ public sealed class TuerFassade
 
     /// <summary>Fassade des Hauses <paramref name="s"/> in der Szene (gebaut aus <see cref="StandOhneVersatz"/>), null ohne Haus.</summary>
     public static TuerFassade? Aus(StadtSzene szene, PyObjekt aussen, AussenStelle s, Spieldaten? daten = null)
+        => AusAbbrechbar(szene, aussen, s, daten, CancellationToken.None);
+
+    private static TuerFassade? AusAbbrechbar(StadtSzene szene, PyObjekt aussen, AussenStelle s, Spieldaten? daten, CancellationToken abbruch, bool spaet = false)
     {
         if (szene.Grafik is not { } grafik)
         {
@@ -215,7 +227,6 @@ public sealed class TuerFassade
         {
             var (stuecke, bib) = Ausschnitt(szene, grafik, haus, wand);
             Func<int, GrafikModell?> an = i => bib.Modell(stuecke[i].Name);
-            var proben = new List<Probe>();
             var mtueren = new List<(float T, Vector2 Gezeichnet, bool Eigene)>();
             var fenster = new List<(float, int, Vector2)>();
             var l = wand.Laenge;
@@ -275,25 +286,46 @@ public sealed class TuerFassade
                     fenster.Add((tt, teil, wand.Bei(tt)));
                 }
             }
-            foreach (var t in Proben(l))
+            // S 0.84.0: die Proben haengen nur von der Wand ab, nicht voneinander: nebeneinander gerechnet, Reihenfolge wie bisher
+            // („Tür dazu“ rechnete hier rund zwei Drittel seiner Zeit)
+            var proben = new Lazy<List<Probe>>(() => ProbenRechnen(wand, stuecke, bib, mtueren));
+            if (!spaet)
             {
-                var w = wand.Bei(t);
-                // Sammelliste 312: auf der eigenen Tuer des Modells wie in der Ausgangsstadt ist die Tuer des Modells die Tuer
-                if (mtueren.Where(m => m.Eigene && MathF.Abs(m.T - t) <= StadtTueren.HalbRahmen).Select(m => ((float, Vector2, bool)?)m).FirstOrDefault() is { } eig)
-                {
-                    proben.Add(new Probe(t, Stelle.Modelltuer, eig.Item2, null));
-                    continue;
-                }
-                proben.Add(Innen(f._bloecke, wand.Block, w + (wand.Aussen * 0.05f))
-                    ? new Probe(t, Stelle.Nicht, w, null)
-                    : Pruefen(t, stuecke, an, bib, w, wand.Aussen, hoehe, glas));
+                _ = proben.Value;
             }
             f._proben.Add(proben);
             f._modellTueren.Add(mtueren);
             f._fenster.Add(fenster);
         }
         return f;
+
+        List<Probe> ProbenRechnen(Wand wand, List<ModellStueck> stuecke, GrafikBibliothek bib, List<(float T, Vector2 Gezeichnet, bool Eigene)> mtueren)
+        {
+            var stellen = Proben(wand.Laenge).ToArray();
+            var gerechnet = new Probe[stellen.Length];
+            Parallel.For(0, stellen.Length, new ParallelOptions { CancellationToken = abbruch, MaxDegreeOfParallelism = Nacheinander.Value ? 1 : -1 }, k =>
+            {
+                var t = stellen[k];
+                var w = wand.Bei(t);
+                // Sammelliste 312: auf der eigenen Tuer des Modells wie in der Ausgangsstadt ist die Tuer des Modells die Tuer
+                if (mtueren.Where(m => m.Eigene && MathF.Abs(m.T - t) <= StadtTueren.HalbRahmen).Select(m => ((float, Vector2, bool)?)m).FirstOrDefault() is { } eig)
+                {
+                    gerechnet[k] = new Probe(t, Stelle.Modelltuer, eig.Item2, null);
+                    return;
+                }
+                gerechnet[k] = Innen(f._bloecke, wand.Block, w + (wand.Aussen * 0.05f))
+                    ? new Probe(t, Stelle.Nicht, w, null)
+                    : Pruefen(t, stuecke, i => bib.Modell(stuecke[i].Name), bib, w, wand.Aussen, hoehe, glas);
+            });
+            return [.. gerechnet];
+        }
     }
+
+    /// <summary>Gegenprobe S 0.84.0: die Proben einer Wand der Reihe nach (nur Tests, je Ablauf).</summary>
+    internal static readonly AsyncLocal<bool> Nacheinander = new();
+
+    /// <summary>Alle gerechneten Stellen als Text (nur Tests).</summary>
+    internal string ProbenText() => string.Join("\n", _proben.Select((w, i) => string.Join(";", w.Value) + "|" + string.Join(";", _modellTueren[i]) + "|" + string.Join(";", _fenster[i])));
 
     /// <summary>Gegenprobe Sammelliste 316: Gebaeude ohne Grafik des Katalogs haben keine Fassade (wie bis S 0.44.0, nur Tests, je Ablauf).</summary>
     public static bool ProzeduralAltFuerTests { get => ProzeduralAlt.Value; set => ProzeduralAlt.Value = value; }
@@ -352,7 +384,7 @@ public sealed class TuerFassade
                 }
                 proben.Add(new Probe(t, traegt && !davor ? Stelle.Glatt : Stelle.Nicht, w, null));
             }
-            f._proben.Add(proben);
+            f._proben.Add(new Lazy<List<Probe>>(proben));
             f._modellTueren.Add([]);
             f._fenster.Add([]);
         }
@@ -553,7 +585,7 @@ public sealed class TuerFassade
         {
             return Ergebnis(w, t, hier.Art, false, false, null, hier.Gezeichnet);
         }
-        var ziele = _proben[w].Where(q => q.Art is Stelle.Glatt || (GruppenAlt.Value && q.Art is Stelle.Modelltuer)).Select(q => (q.T, q.Art, q.Gezeichnet, Teil: (int?)null, Eigene: false))
+        var ziele = _proben[w].Value.Where(q => q.Art is Stelle.Glatt || (GruppenAlt.Value && q.Art is Stelle.Modelltuer)).Select(q => (q.T, q.Art, q.Gezeichnet, Teil: (int?)null, Eigene: false))
             .Concat(_modellTueren[w].Select(m => (m.T, Art: Stelle.Modelltuer, m.Gezeichnet, Teil: (int?)null, m.Eigene)))
             .Concat(_fenster[w].Select(f => (f.T, Art: Stelle.Fenster, f.Gezeichnet, Teil: (int?)f.Teil, Eigene: false)))
             .OrderBy(z => MathF.Abs(z.T - t)).ThenBy(z => z.T).ToList();
@@ -566,7 +598,7 @@ public sealed class TuerFassade
         {
             // Sammelliste 316: an einem Gebaeude ohne Grafik des Katalogs mitten auf das glatte Wandstueck (z. B. den Anbau),
             // nicht an seinen Rand
-            var liste = _proben[w];
+            var liste = _proben[w].Value;
             var i = liste.FindIndex(q => q.T == z.T);
             var (von, bis) = (i, i);
             while (von > 0 && liste[von - 1].Art == Stelle.Glatt)
@@ -590,7 +622,7 @@ public sealed class TuerFassade
         return new Platz(new Vector2(MathF.Round(q.X, 3), MathF.Round(q.Y, 3)), wand.Aussen, w, art, verschoben, ohne, teil, gezeichnet, eigene);
     }
 
-    private Probe ProbeBei(int w, float t) => _proben[w].MinBy(q => MathF.Abs(q.T - t))!;
+    private Probe ProbeBei(int w, float t) => _proben[w].Value.MinBy(q => MathF.Abs(q.T - t))!;
 
     /// <summary>
     /// Wand fuer den Punkt: der Block, der ihm am naechsten ist (wie das Spiel), darin die Wand, deren Spanne den Punkt enthaelt
@@ -651,5 +683,5 @@ public sealed class TuerFassade
     public bool HatTor(int wand) => _modellTueren[wand].Any(m => m.Eigene);
 
     /// <summary>Art jeder Probe einer Wand (nur Tests und Bilder): Stelle laengs der Wand und Art.</summary>
-    public IReadOnlyList<(float T, Stelle Art)> ProbenVon(int wand) => [.. _proben[wand].Select(q => (q.T, q.Art))];
+    public IReadOnlyList<(float T, Stelle Art)> ProbenVon(int wand) => [.. _proben[wand].Value.Select(q => (q.T, q.Art))];
 }

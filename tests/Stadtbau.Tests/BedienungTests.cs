@@ -72,13 +72,13 @@ public class BedienungTests
 
     /// <summary>
     /// Beschriftungen der Kopfleiste mit ihren Menues (Welle Q: Reiter, Pfeile, Menue Projekt, Menue Einstellungen,
-    /// „Werkzeug beenden“; S 0.22.0 Reiter „Spielgeschichte“; S 0.58.0 Reiter „Spiel ▾“ fuer Spielgeschichte, Quests und Questgeber; S 0.82.0 „Ansicht“ bisher/Godot).
+    /// „Werkzeug beenden“; S 0.22.0 Reiter „Spielgeschichte“; S 0.58.0 Reiter „Spiel ▾“ fuer Spielgeschichte, Quests und Questgeber).
     /// </summary>
     private static readonly string[] Kopf =
     [
         Texte.Draufsicht, Texte.Innenraeume, Texte.Ansicht3D, Texte.Spielgeschichte, Texte.Quests, Texte.Questgeber, Texte.SpielMenue, Texte.GebaeudeEntwerfen, Texte.Rueckgaengig, Texte.Wiederholen,
         Texte.MenueProjekt, Texte.Neu, Texte.Oeffnen, Texte.Speichern, Texte.DateiSpeichern, Texte.AnCcSenden,
-        Texte.MenueEinstellungen, Texte.Dunkel, Texte.Vollbild, Texte.VollbildBildschirm, Texte.AnsichtWahl, Texte.UpdateSuchen, Texte.Tastenkuerzel, Texte.WerkzeugBeenden,
+        Texte.MenueEinstellungen, Texte.Dunkel, Texte.Vollbild, Texte.VollbildBildschirm, Texte.UpdateSuchen, Texte.Tastenkuerzel, Texte.WerkzeugBeenden,
     ];
 
     /// <summary>Woerter, die allein nicht sagen, womit ein Knopf arbeitet (Nico: "Neu" kann auch ein Gebaeude meinen).</summary>
@@ -144,17 +144,30 @@ public class BedienungTests
     /// <summary>Tasten aus der Oberflaeche des Werkzeugs; die Kamera-Tasten der 3D-Ansicht kommen aus der Tastenbelegung des Spiels.</summary>
     private static HashSet<string> AbgefragteTasten()
     {
-        var ordner = Path.Combine(Daten.Wurzel, "src", "Stadtbau.App", "Oberflaeche");
+        var ordner = Path.Combine(Daten.Wurzel, "src", "Stadtbau.Flaeche", "Oberflaeche");
         var tasten = new HashSet<string>(StringComparer.Ordinal);
         foreach (var datei in Directory.GetFiles(ordner, "*.cs"))
         {
-            foreach (System.Text.RegularExpressions.Match m in System.Text.RegularExpressions.Regex.Matches(File.ReadAllText(datei), @"\bKey\.([A-Z][A-Za-z0-9]*)\b"))
+            // nur Key.<Name>, nicht die Eigenschaft eines Ereignisses (e.Key.ToString() in Stadtbau.Flaeche, seit S 0.84.0 die Oberflaeche)
+            foreach (System.Text.RegularExpressions.Match m in System.Text.RegularExpressions.Regex.Matches(File.ReadAllText(datei), @"(?<![\w.])Key\.([A-Z][A-Za-z0-9]*)\b"))
             {
                 tasten.Add(m.Groups[1].Value);
             }
         }
-        // 3D-Ansicht: Drei.Taste nutzt die Tastenbelegung des Spiels (Q dreht, + und - zoomen, Pfeile schieben); E ist im
-        // Werkzeug „Einrasten“ und Eingabe (hineingehen) gibt es im Werkzeug nicht
+        // S 0.84.0: 3D gibt es nur noch im Godot-Fenster (Godot-Namen der Tasten); die Tasten draussen wertet Stadtbau.Core aus
+        foreach (var datei in Directory.GetFiles(Path.Combine(Daten.Wurzel, "src", "Stadtbau.Godot", "src"), "*.cs")
+            .Concat(Directory.GetFiles(Path.Combine(Daten.Wurzel, "src", "Stadtbau.Core"), "*Ablauf.Tasten.cs")))
+        {
+            foreach (var zeile in File.ReadLines(datei).Where(z => z.TrimStart().StartsWith("case ", StringComparison.Ordinal)))
+            {
+                foreach (System.Text.RegularExpressions.Match m in System.Text.RegularExpressions.Regex.Matches(zeile.Split(" when ")[0], @"\bKey\.([A-Z][A-Za-z0-9]*)\b|(?<=case |or )""([A-Z][A-Za-z]*)"""))
+                {
+                    // nur Key.<Name> ist ein Name von Godot; die Texte in den Auswertungen sind schon Namen des Werkzeugs („Back“ = Ruecktaste)
+                    tasten.Add(m.Groups[1].Success ? AussenAblauf.TasteAusGodot(m.Groups[1].Value) : m.Groups[2].Value);
+                }
+            }
+        }
+        // Kamera-Tasten nach der Tastenbelegung des Spiels (Q dreht, + und - zoomen); dass sie wirken, prueft DreiAblaufTests
         foreach (var t in new[] { "Q", "OemPlus", "Add", "OemMinus", "Subtract" })
         {
             tasten.Add(t);

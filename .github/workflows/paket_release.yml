@@ -88,7 +88,7 @@ jobs:
           echo "name=$(grep -m1 '^NAME=' kopf.txt | cut -d= -f2-)" >> "$GITHUB_OUTPUT"
       # Wie release.yml: das Paket wird von der App gelesen, darum gilt nur der volle Lauf 18/18 (kein Lauf werkzeug;
       # seit Weisung P12-835 A ohne die Jobs "werkzeug (...)", wie release.yml)
-      - name: Voller CI-Lauf 37/37 (ohne Werkzeug-Jobs, mit den 18 Jobs godot_spiel) auf diesem Commit oder mit gleichem Tree
+      - name: Voller CI-Lauf 38/38 (ohne Werkzeug-Jobs, mit den 19 Jobs godot_spiel) auf diesem Commit oder mit gleichem Tree
         id: lauf
         env:
           GH_TOKEN: ${{ github.token }}
@@ -122,6 +122,7 @@ jobs:
           godot_spiel / godot (Mac osx-arm64, Export und Runden)
           godot_spiel / godot (Mac osx-x64, Export und Runden)
           godot_spiel / godot (Windows, kopflos aus dem Paket-Ordner)
+          godot_spiel / godot (Start-Test Spiel, Testkarte und Handy-Probe)
           godot_spiel / godot (erzeugen, Start-Test Linux, Export Windows und Android)
           godot_spiel / release (android mit Godot-Teil, wie ci.yml)
           godot_spiel / release (linux-x64 mit Godot-Teil, wie ci.yml)

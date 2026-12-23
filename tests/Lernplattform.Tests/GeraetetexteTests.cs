@@ -236,12 +236,8 @@ public partial class GeraetetexteTests
         ("Views/EinspielenTeil.cs", "private static readonly bool Android = OperatingSystem.IsAndroid();", "Schalter (Phase 5 BE3; nur als Argument fuer Geraetetexte)"),
         ("Views/RuecksicherungTeil.cs", "private static readonly bool Android = OperatingSystem.IsAndroid();", "Schalter"),
         ("Views/RuecksicherungTeil.cs", "if (!Android && pfad is not null)", "Technik: Speicherweg (Android ueber Datenstrom)"),
-        ("Spiel/Vulkan/VulkanRing.cs", "var weg = WegFuerTests ?? (OperatingSystem.IsAndroid() ? Art.AndroidPuffer", "Technik: Vulkan-Bild am Handy als AHardwareBuffer an die Oberflaeche (G4b A 1.52.0, keine Anzeige)"),
         ("Spiel/Godot/GodotStart.cs", "if (OperatingSystem.IsAndroid())", "Technik: Android (Mono) kennt die Speicherbereinigung Aggressive nicht (GP-51, Lauf 48238427878), keine Anzeige der App"),
         ("Views/MainView.Godot.cs", "var uebergabe = GodotStart.UebergabeFuer(Programm.Zustand.Werte, OperatingSystem.IsAndroid(), version).MitRingFarben();", "Technik: Feld geraet der Uebergabe an den Godot-Teil (Phase 1, Plan GP-14), keine Anzeige der App"),
-        ("Spiel/VulkanMessung.cs", "if (OperatingSystem.IsAndroid())", "Technik: Vulkan-Probe am Handy im Programm, am PC im eigenen Prozess (A 1.49.0, nur Messung, keine Anzeige)"),
-        ("Spiel/VulkanMessung.cs", "if (OperatingSystem.IsAndroid() && !Schreiben(datei, kopf + \"\\n\" + Begonnen + \"\\n\"))", "Technik: Absturz-Merker der Vulkan-Probe nur am Handy (A 1.49.0, keine Anzeige)"),
-        ("Spiel/VulkanRoh.cs", "if (OperatingSystem.IsAndroid())", "Technik: Name der Vulkan-Bibliothek je System (A 1.49.0, keine Anzeige)"),
         ("Views/Seiten.cs", "foreach (var punkt in Texte.NavigationPc.SelectMany(p => p.Unter.Prepend(p)))", "Seitentitel: PC-Wortlaut auf beiden Geraeten"),
         ("Views/Seiten.cs", "Lernen => Texte.NavigationHandy.First(p => p.Id == Lernen).Titel,", "Seitentitel der Sammelseite \"Lernen\" (nur schmaler Aufbau, B5)"),
         ("Views/Seiten.cs", "Suche => Navigation.SucheHandy,", "Seitentitel \"Suchen\" auf beiden Geraeten gleich"),
@@ -288,7 +284,6 @@ public partial class GeraetetexteTests
         // Weisung P11-35 (Nico): X oben rechts in der Kopfleiste nur auf Android im schmalen Aufbau; am PC beendet das Fensterkreuz
         // bzw. "Programm beenden" in der Seitenleiste, am Tablet quer ebenso (nichts doppelt). Name gleich "Programm beenden"
         ("Views/MainView.axaml.cs", "private bool _beendenAmGeraet = OperatingSystem.IsAndroid();", "Verhalten: X oben rechts nur auf Android im schmalen Aufbau, kein anderer Text"),
-        ("Spiel/GpuTakt.cs", "private static readonly bool Lesbar = OperatingSystem.IsAndroid();", "Messung: Takt der Grafikkarte nur unter Android aus dem System lesbar (Bericht, Patch A 1.20.4), kein Text"),
         ("Messung/AutoMessung.P8W2b.cs", "if (!OperatingSystem.IsAndroid() && (leisten.BeendenKnopf is not { } beenden || !beenden.IsEffectivelyVisible", "Start-Test: prueft den Knopf nur dort, wo er steht (PC)"),
         // A 0.39.0 (Weisung P11-40): Update im Programm am Handy; die Texte kommen ueber Geraetetexte (B14), hier nur Ablauf
         ("Aktualisierung/Aktualisierung.cs", "public static Core.Update.IHandyGeraet? Handy { get; set; }", "Schalter: Geraetezugriffe des Handys (Android setzt ihn, Probe-APK nicht)"),

@@ -34,8 +34,8 @@ rcdatei=$(mktemp)
 projekt=src/Lernplattform.Desktop
 programm_name=Lernplattform
 if [ "${LERNPLATTFORM_MESSUNG_TEIL:-}" = "stadtbau" ]; then
-  projekt=src/Stadtbau.Desktop
-  programm_name=Stadtbau
+  projekt=werkzeug
+  programm_name=Ansicht
 fi
 befehl=(bash -c '"$@"; r=$?; echo $r > "$0"; exit $r' "$rcdatei" dotnet run --no-build -c Release --project "$projekt")
 # Welle A 0.97.0 (Weisung P12-312 Punkt 4, W3): LERNPLATTFORM_STARTTEST_PROGRAMM = das wie ein Paket gebaute Programm
@@ -49,15 +49,21 @@ if [ -n "${LERNPLATTFORM_STARTTEST_PROGRAMM:-}" ] && [ "$projekt" = "src/Lernpla
   echo "Start-Test mit dem wie ein Paket gebauten Programm: $LERNPLATTFORM_STARTTEST_PROGRAMM"
   befehl=(bash -c '"$@"; r=$?; echo $r > "$0"; exit $r' "$rcdatei" "$LERNPLATTFORM_STARTTEST_PROGRAMM")
 fi
-# Welle S 0.62.2 (Sammelliste 438, Weisung P12-356): LERNPLATTFORM_STARTTEST_WERKZEUG = das wie ein Paket gebaute
-# Werkzeug (ReadyToRun, setzt ci.yml) fuer den Teil stadtbau; gleiche Regel: gesetzt, aber nicht vorhanden = sofort rot.
-if [ -n "${LERNPLATTFORM_STARTTEST_WERKZEUG:-}" ] && [ "$projekt" = "src/Stadtbau.Desktop" ]; then
-  if [ ! -f "$LERNPLATTFORM_STARTTEST_WERKZEUG" ]; then
-    echo "FEHLER: LERNPLATTFORM_STARTTEST_WERKZEUG nicht gefunden: $LERNPLATTFORM_STARTTEST_WERKZEUG"
+# S 0.84.0 (Weisungen GU-45p bis GU-45v): das Werkzeug ist das Godot-Fenster. LERNPLATTFORM_STARTTEST_WERKZEUG = das Programm
+# aus dem Export wie im Paket (werkzeuge/godot/export.sh linux|windows <ordner> werkzeug); fehlt es, sofort rot.
+# Godot stellt den Arbeitsordner auf sein Paket um, darum LERNPLATTFORM_WURZEL fuer die Testdateien des Repos.
+if [ "$projekt" = "werkzeug" ]; then
+  if [ ! -f "${LERNPLATTFORM_STARTTEST_WERKZEUG:-}" ]; then
+    echo "FEHLER: LERNPLATTFORM_STARTTEST_WERKZEUG nicht gefunden: ${LERNPLATTFORM_STARTTEST_WERKZEUG:-nicht gesetzt}"
     exit 1
   fi
+  voll() { if command -v cygpath >/dev/null; then cygpath -m "$(realpath -m "$1")"; else realpath -m "$1"; fi; }
+  LERNPLATTFORM_WURZEL=$(voll .)
+  LERNPLATTFORM_MESSUNG_DATEI=$(voll "$datei")
+  export LERNPLATTFORM_WURZEL LERNPLATTFORM_MESSUNG_DATEI
   echo "Start-Test mit dem wie ein Paket gebauten Werkzeug: $LERNPLATTFORM_STARTTEST_WERKZEUG"
-  befehl=(bash -c '"$@"; r=$?; echo $r > "$0"; exit $r' "$rcdatei" "$LERNPLATTFORM_STARTTEST_WERKZEUG")
+  befehl=(bash -c '"$@"; r=$?; echo $r > "$0"; exit $r' "$rcdatei" "$(voll "$LERNPLATTFORM_STARTTEST_WERKZEUG")" \
+    --rendering-driver opengl3 --resolution 1440x810 -- --fenster --skalierung 1)
 fi
 if [ "${RUNNER_OS:-Linux}" = "Linux" ]; then
   # Phase 7 W1: Xvfb hat nur den Mesa-Softwaretreiber llvmpipe, den Avalonia fuer OpenGL sperrt;

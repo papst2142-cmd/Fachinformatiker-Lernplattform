@@ -338,12 +338,12 @@ def selbsttest():
         liste = soll_liste()
         # Weisung P12-369: ubuntu in zwei Jobs, voll 19 (vorher 18); Weisung P12-835 A: ohne werkzeug (pakete win-x64) 18;
         # Weisung L-63 (M5): Windows Lernteil | Spiel als zwei Jobs, 19 (mit Intel-Metal, den release.yml verlangt, L-64)
-        # Weisung GU-04: dazu die 18 Jobs godot_spiel (ci.yml ruft godot_spiel.yml auf; urteil.py godot_im_tor prueft sie einzeln)
+        # Weisung GU-04: dazu die Jobs godot_spiel (18, seit A 1.67.1 19: eigener Job Start-Test Spiel, Weisung GU-45j 2c; ci.yml ruft godot_spiel.yml auf; urteil.py godot_im_tor prueft sie einzeln)
         # Weisung GU-45g (A 1.67.0, altes Spiel geloescht): Job tests (windows-latest, Spiel) gestrichen, 18
         ohne_godot = [n for n in (liste or []) if not n.startswith(GODOT_PRAEFIX)]
-        if not liste or len(ohne_godot) != 18 or len(liste) - len(ohne_godot) != 18 or any(n.startswith(WERKZEUG_JOB) for n in liste) \
+        if not liste or len(ohne_godot) != 18 or len(liste) - len(ohne_godot) != 19 or any(n.startswith(WERKZEUG_JOB) for n in liste) \
                 or not set(NUR_VOR_RELEASE) <= set(liste):
-            melde("Liste soll in release.yml nicht 18 Jobs ohne Werkzeug-Jobs mit %s plus 18 Jobs godot_spiel (%s)"
+            melde("Liste soll in release.yml nicht 18 Jobs ohne Werkzeug-Jobs mit %s plus 19 Jobs godot_spiel (%s)"
                   % (NUR_VOR_RELEASE, len(liste) if liste else "keine"))
     if os.path.exists(".github/workflows/stadtbau_release.yml"):
         wliste = soll_werkzeug_liste()
@@ -351,9 +351,9 @@ def selbsttest():
         if not wliste or len(wliste) != 6 or not wvoll or not set(wliste) < set(wvoll):
             melde("Liste soll_werkzeug in stadtbau_release.yml nicht 6 Jobs aus der vollen Liste (%s)" % (len(wliste) if wliste else "keine"))
         # A 1.63.0 (Weisung P12-901): ohne die zwei Werkzeug-Tests am Mac 23 = 18 + 5; Weisung L-63 (M5): 24 = 19 + 5;
-        # Weisung GU-04: 42 = 19 + 18 godot_spiel + 5; Weisung GU-45g: 41 = 18 + 18 + 5
-        if not wvoll or len(wvoll) != 41 or sorted(n for n in wvoll if not n.startswith(WERKZEUG_JOB)) != (soll_liste() or []):
-            melde("Liste soll in stadtbau_release.yml nicht 41 Jobs = Lernplattform (mit godot_spiel) + 5 Werkzeug-Jobs (%s)" % (len(wvoll) if wvoll else "keine"))
+        # Weisung GU-04: 42 = 19 + 18 godot_spiel + 5; Weisung GU-45g: 41 = 18 + 18 + 5; seit A 1.67.1 42 = 18 + 19 + 5
+        if not wvoll or len(wvoll) != 42 or sorted(n for n in wvoll if not n.startswith(WERKZEUG_JOB)) != (soll_liste() or []):
+            melde("Liste soll in stadtbau_release.yml nicht 42 Jobs = Lernplattform (mit godot_spiel) + 5 Werkzeug-Jobs (%s)" % (len(wvoll) if wvoll else "keine"))
     print("Selbsttest tor_gleich (ein Lauf statt zwei, P12-835 A ohne Werkzeug-Jobs): %d Lauf-Faelle, 5 Baum-Faelle, 4 Werkzeug-Faelle, %s" % (len(faelle), "rot" if rot else "gruen"))
     return rot
 

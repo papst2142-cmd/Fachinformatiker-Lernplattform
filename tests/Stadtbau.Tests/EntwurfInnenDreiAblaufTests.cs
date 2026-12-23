@@ -204,20 +204,4 @@ public class EntwurfInnenDreiAblaufTests
         d.Loslassen(1);
         Assert.NotEqual(vorher, Innen(p));
     }
-
-    // ---- Waechter: die alten Ebenen werten keine Gesten mehr selbst aus ----------------------------------------------------------
-
-    [Fact]
-    public void EntwurfUndInnenEbene_WertenKeineGestenSelbstAus()
-    {
-        var ordner = Path.Combine(Daten.Wurzel, "src", "Stadtbau.App", "Oberflaeche");
-        foreach (var f in new[] { "EntwurfBedienung.cs", "InnenDreiBedienung.cs" })
-        {
-            var zeilen = File.ReadAllLines(Path.Combine(ordner, f)).Where(z => !z.TrimStart().StartsWith("//", StringComparison.Ordinal));
-            Assert.Empty(zeilen.Where(z => DreiAblaufTests.Selbst.IsMatch(z)).Select(z => f + ": " + z.Trim()));
-        }
-        // Gegenprobe: eine Zeile, die die Geste selbst auswertet, erkennt der Waechter; das Weiterreichen nicht
-        Assert.Matches(DreiAblaufTests.Selbst, "        Anwenden(_geste.Druecken(e.Pointer.Id, p.X, p.Y, true));");
-        Assert.DoesNotMatch(DreiAblaufTests.Selbst, "        Ablauf.Loslassen(e.Pointer.Id);");
-    }
 }

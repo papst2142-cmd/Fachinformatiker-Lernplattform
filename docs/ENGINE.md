@@ -14,7 +14,7 @@ S 0.38.0 ist sie ein eigenes Projekt (Abschnitt 8).
 |---|---|
 | `src/Lernplattform.Engine/Spiel/Probe/` | Szene, Netze, Modelle, Stadt, Innenräume, Verkehr, Licht (Namensraum `Lernplattform.Core.Spiel.Probe`) |
 | `src/Lernplattform.Engine/Stadtbau/` | Stadt-Datei und Fassungen, Prüfregeln, Grenzen, Bauteile, Etagen (Namensraum `Lernplattform.Core.Stadtbau`) |
-| `src/Lernplattform.App/Spiel/StadtFlaeche*.cs` | Zeichnen mit OpenGL (Hochladen, Sichtkegel, Aufrufe) |
+| `src/Lernplattform.GodotEngine/` | Zeichnen der Stadt mit Godot für Spiel (`src/Lernplattform.Godot`) und Werkzeug (`src/Stadtbau.Godot`); die alte Zeichenfläche der App (OpenGL/Vulkan) ist seit A 1.67.1 / S 0.84.0 gelöscht |
 | `src/Lernplattform.Grundlagen` | `Py`, `PyObjekt`, `PythonJson`, Python-Rechenregeln, Zeit-Typen, `ISpielSicht`; Engine und Spiel-Kern nutzen sie |
 
 Die Namensräume blieben beim Umzug gleich (E1): so musste keine Datei außerhalb der Engine geändert werden, und die
@@ -34,7 +34,7 @@ Typ im richtigen Projekt, Gegenprobe Engine→Core rot) und im IL (kein Namensra
   und Fest alle Stücke an; `Vorbereiten` baut daraus die Netze (`Netz`: Ecken, Farben je Ecke, Indizes): Stadtnetz, je Haus
   ein Netz, Kleingrün, Paket-Netz (Laternen, Bahnübergang, Masten, Haltestellen), Ampel-Lichter. Das Werkzeug baut nach einer
   Änderung nur Teile neu (`StadtSzene.Teilbau.cs`, gleiches Ergebnis wie der volle Bau).
-- **Zeichnen und Aufrufe** (`StadtFlaeche.cs`, `StadtFlaeche.Instanzen.cs`): je Netz ein Aufruf, je Haus im Bild einer, je
+- **Zeichnen und Aufrufe** (`src/Lernplattform.GodotEngine/StadtBild*.cs`): je Netz ein Aufruf, je Haus im Bild einer, je
   Satz des Instancing einer. Die Zählung ohne Grafikkarte (`StadtbauGrenzen.Draussen.cs`) rechnet nach denselben Regeln; der
   Start-Test vergleicht sie mit dem gezeichneten Bild.
 - **Sparen** (Welle D1/D2): Sichtkegel je Haus und je Stück (`FestUebergang.ImSichtkegel`, `Netz.Kugel`), Fernform ab
@@ -42,11 +42,11 @@ Typ im richtigen Projekt, Gegenprobe Engine→Core rot) und im IL (kein Namensra
   Instancing für Modelle mit mindestens 8 gleichen Lagen (`Instanzen.cs`), gesparte Fahrzeugmodelle (`Fahrzeugmodelle.cs`).
   Seit A 0.74.0 (Welle 327) ist das nahe Paket-Netz in Zellen von `StadtSzene.PaketZelle` (8 Felder) geordnet
   (`Netz.Zellen.cs`, nur die Indizes, Ecken unverändert); gezeichnet und gezählt werden nur Zellen im Sichtkegel,
-  aufeinanderfolgende in einem Aufruf (`Netz.Laeufe`, gleiche Rechnung in `StadtFlaeche` und `StadtbauGrenzen.Draussen`).
+  aufeinanderfolgende in einem Aufruf (`Netz.Laeufe`, Rechnung in `StadtbauGrenzen.Draussen`).
   Die Fernform des Paket-Netzes bleibt ungeteilt.
 - **Verdeckung** (Welle Grafik G3a, A 1.46.0 / S 0.75.0, Weisung P12-578): `Verdeckung.cs` (Notschalter
   `LERNPLATTFORM_3D_VERDECKUNG=aus`, `Huelle` mit dem inneren, von Waenden und Dach umschlossenen Kasten je Hausnetz,
-  `Tiefenbild` 128 x 64 auf dem Rechner) und `StadtFlaeche.Verdeckung.cs` (App). Draussen laesst das Zeichnen ein Haus, eine
+  `Tiefenbild` 128 x 64 auf dem Rechner). Draussen laesst das Zeichnen ein Haus, eine
   Zelle am Ende eines Laufs (`Netz.LaeufeVerdeckt`) und Stuecke des Instancing (`InstanzSatz.ImBild` mit Tiefenbild) weg, wenn
   sie in jedem Bildpunkt sicher dahinter liegen; nie mehr Aufrufe. Die Zaehler und Grenzen zaehlen OHNE Verdeckung (Nico
   P12-573 Antwort 2a); `StadtbauGrenzen.Draussen.Tiefe`/`BildJe(..., tiefe)` und `Nachladen.Bild(..., tiefe)` zaehlen mit
@@ -69,7 +69,7 @@ Typ im richtigen Projekt, Gegenprobe Engine→Core rot) und im IL (kein Namensra
   `AnfangAb` (8 Punkte) Weg zum Stick, links gehen, rechts drehen; ein kurzer Tipp bleibt Antippen. Mitte nach `Lage` immer ganz
   im freien Bereich und in der eigenen Hälfte (Radius 60, bei wenig Platz kleiner, nie unter 30), Ausschlag ab der Stelle des
   Aufsetzens (`Steuerung.AusStick`), rechter Stick wie die rechte Maustaste (`Drehen`, 300 Punkte je Sekunde, nach oben = Blick
-  hoch). Die Spielfläche führt die Finger (`StadtFlaeche.Sticks.cs`), das Werkzeug nutzt den Baustein nicht.
+  hoch). Das Godot-Spiel führt die Finger (`Haupt.KameraSticks.cs`), das Werkzeug nutzt den Baustein nicht.
 - **Haltungen** (`Figur.cs`: `Figur.Springen`, `Ducken`, `Kriechen`; `Innenraum.Haltungen.cs`, seit A 0.93.0): springen,
   ducken und kriechen als Bilder der Figur; drinnen gilt eine Haltung nur, wenn die Figur dabei nichts berührt (0,02 Spiel),
   ganz im Raum bleibt und nichts über die Mitte einer Wand reicht. Nur Darstellung (kein Ereignis, keine Spielzeit); Test
@@ -224,7 +224,7 @@ Lernplattform.Grundlagen  ←  Lernplattform.Engine  ←  Lernplattform.Core  �
 3. **Projekt** `src/Lernplattform.Engine` (`Spiel/Probe`, `Stadtbau`). Was die Engine an das Spiel bindet, blieb im
    Spiel-Kern: `StadtSpiel`, `HinweisWahl`, `Tastenbelegung`, `Stadtbau/StadtbauSpiel.cs` (Probestand, Stadt aus Fassung,
    bewegte Teile der Grenzen).
-4. **Zeichnen** (`StadtFlaeche*.cs`) bleibt in der App.
+4. **Zeichnen** liegt in `src/Lernplattform.GodotEngine` (Godot), nicht in der Engine.
 
 Nachweis: Fingerabdrücke, `StadtSzeneHash` und Rechnerfest-Werte, `SOLLWERTE.sha256`, Fassung 0 und Testdateien bitgleich,
 Spiel- und Werkzeug-Fotos pixelgleich vorher/nachher.
@@ -243,20 +243,17 @@ Ersetzt „kein Streaming“ (Nico 11.11.2026; Nachladen fest vor der Beta seit 
   (Test `SpielKachelnTests`).
 - **Ladeplan** (`Ladeplan`, reine Rechnung): nah = jede Kachel im Kreis 24 um die Figur, vorbereitet bis 32, frei erst ab
   28 (Grafikkarte) bzw. 36 (Vorrat). `Nachlader` baut im Hintergrund (`Packen`), am Start alle nötigen Kacheln nebeneinander
-  (`StartBauen`), und bereitet das Ziel einer Fahrt vor (`Ziel`, Ende des Wegs). Das Spiel lädt hoch in Häppchen
-  (`StadtFlaeche.Nachladen.cs`, je Bild höchstens `HochladenJeBildMs`, Rest im nächsten Bild) und baut eine fehlende Kachel
-  im Bild nur bis `SofortBisMs` sofort (sonst zeigt das Bild sie fern, nie ein Loch).
+  (`StartBauen`), und bereitet das Ziel einer Fahrt vor (`Ziel`, Ende des Wegs). Das Godot-Spiel lädt in Häppchen
+  (`Haupt.Nachladen.cs`); eine fehlende Kachel zeigt das Bild fern, nie ein Loch.
 - **Fern:** nicht geladene Kacheln zeigen die Fernkästen, darüber leichter Dunst (`Dunst.Staerke` 0,6, Nico P12-281 a).
-- **Nur mit fester Kamera draußen** (`StadtFlaeche.NachladenAktiv`); Messungen mit `MessungFrei()` laden alles wie bisher.
-  Gegenprobe `StadtFlaeche.NachladenAusFuerTests`.
 - **Grenzen** (Nico 4a): 48 MB Netzdaten und 2 000 ms „Stadt bauen“ gelten für das gleichzeitig Geladene; die Grenzen je Bild
   bleiben (160 000/40 Mittel, 125 000/32 Niedrig, 200 000/48 Hoch). Messpunkte „längstes Bild beim Gehen“ (400 ms) und
   „Kachel nachladen“ (seit A 0.83.0 streng, Nico P12-282 a: Bauen 200 ms `StadtLast.KachelBauenGrenzeMs`, Hochladen 16 ms
   `StadtLast.KachelHochladenGrenzeMs`, je langsamste Kachel, wiederholbar; Gegenprobe ganze Karte als ein Stück rot). Start-Test-Teil `nachladen` mit der Testkarte 256 × 256
   (`tests/Lernplattform.Tests/Testdaten/testkarte_256.fistadt`, erzeugt mit `werkzeuge/stadtbau/testkarte.py`).
 - **Werkzeug:** Knopf „Stadtteile“ (Taste T) zeigt Raster, Namen und Werte je Kachel (`StadtteilWert`).
-- **Werkzeug lädt nach (S 0.55.0, Weisung P12-282):** nur Karten über 64 (`GrenzenLive.MitNachladenFuer`); die 3D-Ansicht
-  (`StadtFlaeche.NachladenGrosseKarte`) lädt um die Mitte der Kamera (`NachladenMitte`), ohne Dunst und ohne Fahrtziel. Die
+- **Werkzeug lädt nach (S 0.55.0, Weisung P12-282):** nur Karten über 64 (`GrenzenLive.MitNachladenFuer`);
+  die 3D-Ansicht (`src/Stadtbau.Godot`) lädt um die Mitte der Kamera, ohne Dunst und ohne Fahrtziel. Die
   Grenzen live rechnen je Kachel mit der Spielkamera (Abstand max, Neigung min, vier Drehungen) über
   `StadtbauGrenzen.Nachladen.Bild` = dieselbe Rechnung wie das Zeichnen (`Netz.Laeufe`, Fernkästen); Bytes = Grundlage plus
   Vorrat-Ring (`Ladeplan.Vorbereiten`). Zu teure Kachel = roter Fund mit ihrem Namen (`Texte.StadtteilZuTeuer`), nie „Stadt zu
@@ -283,8 +280,7 @@ Ersetzt „kein Streaming“ (Nico 11.11.2026; Nachladen fest vor der Beta seit 
   Zugfahrt entsteht wie bisher im Hintergrund (kurz zwei Städte), danach gibt `SpielSitzung.StaedteFreigeben` jede andere
   Paket-Stadt frei, und nach dem ersten Bild der Zielstadt räumt `SpielSitzung.NachBild`/`Aufraeumen` einmal ganz auf
   (Bereinigung mit Verdichten, freier Speicher geht ans System). Der Fahrplan hält keine Paket-Stadt (`PaketStadtGut`: je
-  Kennung und Stand einmal zur Probe gebaut, nur das Ergebnis gemerkt). Netze auf der Grafikkarte zählt
-  `StadtFlaeche.NetzeAufGrafikkarte`. Prüfung bis A 1.66.3 im Start-Test des alten Spiels (V5, vier Fahrten,
+  Kennung und Stand einmal zur Probe gebaut, nur das Ergebnis gemerkt). Prüfung bis A 1.66.3 im Start-Test des alten Spiels (V5, vier Fahrten,
   Gegenproben); seit A 1.67.0 fährt nur das Godot-Spiel in Paket-Städte (`Haupt.Zugreise.cs`, Test `GodotZugreiseTests`).
 
 ## 11. Teil-Dateien und Größe je Datei (A 1.16.0, Weisung P12-395 Punkt 1, Nico 3a in P12-399)
@@ -296,9 +292,8 @@ Zeilen gleich, Fingerabdrücke, `StadtSzeneHash`, Rechnerfest-Werte und Fotos gl
 |---|---|
 | `StadtSzene.cs` | `.Netze` (Bau der Netze), `.Bauen` (Bau der ganzen Stadt), `.Strassen` (Straßen, Mittellinien), `.Laufraster`, `.Gruen` (Bäume, Farben der Modelle), `.Modelle` (Modelle der Stadt) |
 | `Innenraum.cs` | `.Eingaben` (Bau aus dem Spielstand), `.Aufbau` (Böden, Wände, Treppen), `.Deko` (Einrichtung), `.Eigen` (eigene Möbelformen) |
-| `App/Spiel/StadtFlaeche.cs` | `.Shader` (Shader-Quellen), `.Zeichnen` (ein Bild), `.Vorladen` (Vorladen, Hochladen), `.Netze` (Figur, Markierung, Sätze; `RingRadius`), `.Bedienung` (Maus, Finger, Tasten), `.GlNetz` (Netz auf der Grafikkarte) |
 
-Regel: **höchstens 1 500 Zeilen je Datei** in `src/Lernplattform.Engine/` und in `App/Spiel/StadtFlaeche*.cs`
+Regel: **höchstens 1 500 Zeilen je Datei** in `src/Lernplattform.Engine/` und in `src/Lernplattform.GodotEngine/StadtBild*.cs`
 (`EngineDateigroesseTests`, mit Gegenprobe 1 501 Zeilen = Fund). Wird eine Datei zu groß, kommt ein Thema als neue Teil-Datei
 dazu (nur Umzug, Nachweis wie oben); die Grenze wird nie angehoben. Tests, die Quelltext lesen, nennen die Teil-Datei.
 
@@ -308,15 +303,3 @@ Der eigene Ablauf „Messreihe 438“ (A 1.16.0 bis A 1.66.3, nur von Hand, nie 
 Spiel (Teil `kaltbau`) und im Werkzeug (Teil `stadtbau`), je Fassung Engine vorab übersetzt ja/nein und TieredPGO Vorgabe/aus.
 Er fiel mit dem alten Spiel in A 1.67.0 weg (Liste GU-46 A7). Ergebnis und Empfehlung stehen in
 Meldung P12-265; eine Umstellung des Programms (z. B. Engine vorab übersetzen) nur nach eigener Weisung.
-
-## 13. 3D-Bild ohne Kopie (A 1.21.0 / S 0.65.0, Weisung P12-459, Nico 1a-4a)
-
-- Ausgabe der 3D-Flaeche ueber `App/Spiel/GlFlaeche.cs` (Avalonia-Teil, bleibt in der App): Zeichnen wie bisher auf dem
-  Oberflaechen-Faden im mit Avalonia geteilten Kontext, aber in einen Ring aus 3 festen Bildern; der Faden des Bildschirms zeigt
-  das neueste Bild ohne Kopie (`CompositionCustomVisual`, Skia-Leihe). Neue Texturen nur beim ersten Bild und bei neuer Groesse.
-- Buchfuehrung des Rings ohne OpenGL in der Engine (`Spiel/Probe/Bildring.cs`, Tests `GlFlaecheRingTests`), ebenso die Regeln fuer
-  den alten Weg (`Ausgabewahl`).
-- Alter Weg (Avalonia kopiert jedes Bild) bleibt als Rueckfall und Notschalter (`LERNPLATTFORM_3D_KOPIE=1`). Ring nur mit geteiltem
-  Kontext (Linux, Android); Windows (ANGLE/Direct3D 11, Avalonia teilt dort nur Bildspeicher) und macOS zeichnen weiter den alten Weg.
-- A6 baut darauf auf: V3 (Werkzeug bei grossen Staedten) und V2 (Zug sichtbar) nutzen die gesparte Zeit je Bild; V5 (Speicher
-  mehrerer Staedte) rechnet die 3 festen Bilder (3 × Breite × Hoehe × 4 Byte, Tab A8 rund 27 MB) mit.

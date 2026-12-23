@@ -107,19 +107,16 @@ public class GodotAnsichtTests
         }
     }
 
+    /// <summary>S 0.84.0: es gibt nur noch das Godot-Fenster; die alte Wahl „ansicht“ in den Einstellungen stoert nicht und bleibt stehen.</summary>
     [Fact]
-    public void Ansicht_VorgabeBisher_UndUmschalten()
+    public void AlteWahlAnsicht_StoertDieEinstellungenNicht()
     {
         var o = Daten.NeueAblage();
-        Assert.False(WerkzeugEinstellungen.AnsichtGodot(o));
-        Assert.False(GodotAnsicht.StattBisher(o));
-        WerkzeugEinstellungen.AnsichtGodotSetzen(o, true);
-        Assert.True(WerkzeugEinstellungen.AnsichtGodot(o));
-        Assert.False(GodotAnsicht.StattBisher(o));   // ohne Ansicht-Programm (Starter) bleibt es beim bisherigen Weg
+        File.WriteAllText(WerkzeugEinstellungen.Datei(o), "{\"ansicht\": \"godot\"}");
+        var raster = WerkzeugEinstellungen.RasterZeigen(o);
+        WerkzeugEinstellungen.RasterZeigenSetzen(o, !raster);
+        Assert.Equal(!raster, WerkzeugEinstellungen.RasterZeigen(o));
         Assert.Contains("\"ansicht\"", File.ReadAllText(WerkzeugEinstellungen.Datei(o)), StringComparison.Ordinal);
-        WerkzeugEinstellungen.AnsichtGodotSetzen(o, false);
-        Assert.False(WerkzeugEinstellungen.AnsichtGodot(o));
-        Assert.DoesNotContain("\"ansicht\"", File.ReadAllText(WerkzeugEinstellungen.Datei(o)), StringComparison.Ordinal);
     }
 
     [Fact]

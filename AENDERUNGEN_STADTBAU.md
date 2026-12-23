@@ -3,6 +3,22 @@
 Das Stadtbau-Werkzeug ist ein eigenes Programm neben der Lernplattform (Windows-PC und Android-Tablet). Damit werden
 Häuser und Innenräume der Spielstadt gebaut; die fertige Datei wird geprüft und in die Lernplattform eingebaut.
 
+## S 0.84.0
+
+Das ganze Werkzeug läuft jetzt in einem neuen Fenster, am PC und auf dem Android-Tablet. Karte, Grundriss, Listen, Quests, Einstellungen und die 3D-Ansicht sind ein Fenster.
+
+- Alles aus dem bisherigen Fenster ist da, mit denselben Knöpfen, Wörtern und Tasten. „3D-Ansicht“, „In 3D bauen“, „Räume des Spiels“ und „Gebäude entwerfen“ schalten im selben Fenster in 3D um, gleich an der richtigen Stelle. Das bisherige Fenster, die bisherige 3D-Ansicht und die Wahl dazu in den Einstellungen gibt es nicht mehr.
+- Alle Projekte, Städte, Gebäude, Blueprints, Sicherungen und Einstellungen bleiben beim Update erhalten und lassen sich weiter öffnen; an den Dateien ändert sich nichts.
+- In 3D sind jetzt auch die fertigen Räume des Spiels zu sehen. Jahreszeit, Fest und Stadt wechseln ohne Neustart.
+- In 3D gehen draußen und im Innenraum die Tasten wie auf der Karte und im Grundriss, zum Beispiel R zum Drehen, Entf zum Löschen, Strg+Z für Rückgängig und die Pfeile zum Verschieben. Die Leisten zum Bauen sind sofort da.
+- Änderungen in 3D (setzen, drehen, verschieben, löschen) stehen etwas schneller im Bild. Auch bis die Stadt nach dem Öffnen zu sehen ist, dauert es kürzer.
+- Eine gewählte Fassadenfarbe ist jetzt wirklich zu sehen: Die Wand nimmt die Farbe an und behält ihre Struktur (Putz, Ziegel). Häuser ohne gewählte Farbe sehen aus wie vorher.
+- Die hellen Leisten auf dem Dach des Kaufhauses fransen nicht mehr aus.
+- In der Taskleiste und am Fenster steht das Symbol des Werkzeugs.
+- Auf dem Tablet startet das Werkzeug gleich im Vollbild und quer. Ändert sich die Anzeigegröße des Tablets, passt sich das Fenster sofort an. Die Zurück-Taste führt aus der 3D-Ansicht zurück; sonst wirkt sie wie „Werkzeug beenden“. Updates sucht und installiert das Werkzeug wie bisher.
+- Stürzt das Fenster auf dem Tablet ab, bleibt die App nicht hängen, sondern schließt sich.
+- Das Werkzeug ist für Tablet und PC gedacht. Auf dem Tablet braucht es mindestens Android 7.
+
 ## S 0.83.0
 
 Im neuen Godot-Fenster des Werkzeugs lässt sich jetzt in 3D bauen, entwerfen und einrichten, nicht nur ansehen.

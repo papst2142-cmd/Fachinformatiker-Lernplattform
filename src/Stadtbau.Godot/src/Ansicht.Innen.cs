@@ -41,7 +41,7 @@ public partial class Ansicht : IInnenBild
     private readonly HashSet<InnenWand> _innenDurch = [];
     private static readonly Color InnenHintergrund = new(0.16f, 0.13f, 0.22f);
     private Control _innenLinks = null!, _innenRechts = null!, _innenKamera = null!;
-    private Label _innenStatus = null!, _innenHinweis = null!;
+    private Label _innenStatus = null!, _innenHinweis = null!, _innenBedienung = null!;
     private VBoxContainer _innenAuswahl = null!;
     private OptionButton _ortWahl = null!, _innenEtage = null!;
     private Button _innen3DKnopf = null!;
@@ -78,7 +78,9 @@ public partial class Ansicht : IInnenBild
     /// <summary>Innenraum (oder Etage „ort@k“) in 3D oeffnen; die Stadt bleibt gebaut, ihre Kamera bleibt.</summary>
     internal void InnenOeffnen(string ort)
     {
-        if (_projekt is not { } p || !p.GibtInnenort(ort) || EntwurfOffen)
+        // S 0.84.0: auch die Raeume des Spiels („spiel:…“, nur ansehen), wie „Räume des Spiels“ des bisherigen Werkzeugs
+        var spielRaum = SpielRaeume.Ist(ort);
+        if (_projekt is not { } p || EntwurfOffen || !(spielRaum ? p.SpielRaum(ort) is not null : p.GibtInnenort(ort)))
         {
             return;
         }
@@ -90,13 +92,24 @@ public partial class Ansicht : IInnenBild
         if (_innenOrt is null)
         {
             _kStadt = _k;
+        }
+        if (_teil is { } teil)
+        {
+            _innenGrund = teil.Innen(ort);
+            _innenDrei = InnenDreiFuer(_innenGrund);
+        }
+        else if (_innenGrund is null)
+        {
             _innenGrund = new InnenAblauf();
             _innenGrund.Gemeldet += Melden;
             _innenDrei = new InnenDreiAblauf(_innenGrund, this) { Zurueck = a => Callable.From(a).CallDeferred() };
             _innenGrund.AuswahlGeaendert += InnenAuswahlZeigen;
         }
         _innenOrt = ort;
-        p.Ort = ort;
+        if (!spielRaum)
+        {
+            p.Ort = ort;
+        }
         _innenGrund!.Zeigen(p, ort);
         _innenAenderung = Stopwatch.GetTimestamp();
         _innenWunsch++;
@@ -105,7 +118,7 @@ public partial class Ansicht : IInnenBild
         LeistenZeigen();
         InnenAuswahlZeigen();
         InnenBauen();
-        Melden(Texte.Innen3DKnopf + ": " + p.OrtName(ort));
+        Melden(Texte.Innen3DKnopf + ": " + (spielRaum ? p.SpielRaumName(ort) : p.OrtName(ort)));
     }
 
     /// <summary>
@@ -189,7 +202,7 @@ public partial class Ansicht : IInnenBild
         var vorher = _innenLetzt;
         var warm = vorher is null ? _innenVorwaerm : null;
         _innenBauWunsch = _innenWunsch;
-        _innenStatus.Text = Texte.Innen3DBaut;
+        InnenStatus(Texte.Innen3DBaut);
         _innenBau = Task.Run(async () =>
         {
             var uhr = Stopwatch.StartNew();
@@ -227,7 +240,7 @@ public partial class Ansicht : IInnenBild
                 _ordner.FehlerEinmal("Innenraum 3D (Godot)", t.Exception);
             }
             GD.PrintErr("STADTBAU_GODOT_FEHLER Innenraum bauen: " + fehler);
-            _innenStatus.Text = fehler is InvalidDataException ? fehler.Message : Texte.Innen3DFehler;
+            InnenStatus(fehler is InvalidDataException ? fehler.Message : Texte.Innen3DFehler);
         }
         else
         {
@@ -242,17 +255,38 @@ public partial class Ansicht : IInnenBild
             {
                 // Weisung P12-1009 F6: ohne Figur auf den ganzen Raum (Mitte, Abstand nach der Raumgroesse wie SpielKamera.Drinnen).
                 // Vorher Setzen(Figur.X, Figur.Y): Y ist die Hoehe, nicht die Tiefe; das Ziel lag am Rand und der Raum nur oben rechts.
-                _kInnen = SpielKamera.Drinnen(e.Innen.Breite, e.Innen.Tiefe, false);
-                _kInnen.ZielY = 0f;
+                InnenGanz();
                 _innenKameraOrt = ort;
             }
             _k = _kInnen;
-            _innenStatus.Text = "";
+            InnenStatus("");
             InnenMs = Stopwatch.GetElapsedTime(_innenAenderung).TotalMilliseconds;
             GD.Print(string.Create(CultureInfo.InvariantCulture, $"INNENRAUM {ort} gebaut in {InnenMs:0} ms (davon Rechnen {_innenRechenMs:0} ms, Stadt neu {e.SpielNeu}), Waende {_innenWaende.Count}"));
             _innenDrei?.StandGeaendert();
         }
         InnenBauen();
+    }
+
+    /// <summary>Die Kamera auf den ganzen Raum.</summary>
+    private void InnenGanz()
+    {
+        if (_innenLetzt is not { } e)
+        {
+            return;
+        }
+        _kInnen = SpielKamera.Drinnen(e.Innen.Breite, e.Innen.Tiefe, false);
+        _kInnen.ZielY = 0f;
+        _k = _kInnen;
+        _innenDrei?.StandGeaendert();
+    }
+
+    private void InnenStatus(string text)
+    {
+        _innenStatus.Text = text;
+        if (_teil is not null && text.Length > 0)
+        {
+            Melden(text);
+        }
     }
 
     // ---- Zeichnung des Raums (wie Haupt.Innenraum.cs des Godot-Spiels) ---------------------------------
@@ -441,14 +475,7 @@ public partial class Ansicht : IInnenBild
         _oberflaeche.AddChild(rechts);
         _innenRechts = rechts;
         _innenAuswahl = new VBoxContainer();
-        rechts.AddChild(_innenAuswahl);
-        void Lage()
-        {
-            links.OffsetTop = _kopf.Size.Y + (4 * sk);
-            rechts.OffsetTop = _kopf.Size.Y + (4 * sk);
-        }
-        _kopf.Resized += Lage;
-        Callable.From(Lage).CallDeferred();
+        Rollbar(rechts, _innenAuswahl);
 
         // ---- unten: Kamera-Karte des Innenraums ----
         var karte = new PanelContainer { Theme = thema, Visible = false };
@@ -477,7 +504,9 @@ public partial class Ansicht : IInnenBild
         };
         _innenEtageZeile.AddChild(_innenEtage);
         spalteK.AddChild(_innenEtageZeile);
-        spalteK.AddChild(new Label { Text = Texte.Innen3DHinweis, AutowrapMode = TextServer.AutowrapMode.WordSmart, Modulate = new Color(1, 1, 1, 0.75f) });
+        _innenBedienung = new Label { Text = Texte.Innen3DHinweis, AutowrapMode = TextServer.AutowrapMode.WordSmart, Modulate = new Color(1, 1, 1, 0.75f) };
+        spalteK.AddChild(_innenBedienung);
+        _nurGross.Add(_innenBedienung);
         _innenStatus = new Label { AutowrapMode = TextServer.AutowrapMode.WordSmart };
         spalteK.AddChild(_innenStatus);
     }
@@ -488,28 +517,42 @@ public partial class Ansicht : IInnenBild
         _ortWahl.Clear();
         // Weisung P12-1009 F5: ohne Projekt oder ohne Innenraeume steht wie im bisherigen Werkzeug "Keine Innenraeume" im Feld
         // (vorher leer und nicht als Ort-Wahl erkennbar)
+        var raeume = _projekt?.SpielRaeumeListe() ?? [];
         if (_projekt is not { } p || p.Innenorte.Count == 0)
         {
             _ortWahl.AddItem(Texte.KeineInnenraeume);
             _ortWahl.SetItemMetadata(0, "");
             _ortWahl.Select(0);
-            _ortWahl.Disabled = _innen3DKnopf.Disabled = true;
-            return;
+            _ortWahl.Disabled = _innen3DKnopf.Disabled = raeume.Count == 0;
         }
-        foreach (var o in p.Innenorte)
+        else
         {
-            _ortWahl.AddItem(p.OrtName(o));
-            _ortWahl.SetItemMetadata(_ortWahl.ItemCount - 1, o);
+            foreach (var o in p.Innenorte)
+            {
+                _ortWahl.AddItem(p.OrtName(o));
+                _ortWahl.SetItemMetadata(_ortWahl.ItemCount - 1, o);
+            }
+            _ortWahl.Disabled = _innen3DKnopf.Disabled = false;
         }
-        _ortWahl.Disabled = _innen3DKnopf.Disabled = false;
+        // S 0.84.0: darunter die Raeume des Spiels (Wohnungen, Buero, Firma, Serverfarm, Zweigstelle, Kunden) mit ihren Gruppen
+        if (raeume.Count > 0)
+        {
+            _ortWahl.AddSeparator(Texte.SpielRaeumeTitel);
+            foreach (var r in raeume)
+            {
+                _ortWahl.AddItem(r.Gruppe + ": " + r.Name);
+                _ortWahl.SetItemMetadata(_ortWahl.ItemCount - 1, r.Schluessel);
+            }
+        }
     }
 
     private void InnenLeistenZeigen()
     {
         var an = _innenOrt is not null;
-        _innenLinks.Visible = _innenRechts.Visible = _innenKamera.Visible = an;
-        _kameraLeiste.Visible = !an && !EntwurfOffen;
-        _entwerfenKnopf.Disabled = an || EntwurfOffen;
+        // ein Raum des Spiels ist hier nur zum Ansehen: kein Katalog und keine Auswahl
+        KlappenLegen();
+        _innenBedienung.Text = SpielRaeume.Ist(_innenOrt) ? Texte.SpielRaum3DTipp : Texte.Innen3DHinweis;
+        _entwerfenKnopf.Disabled = _jahrWahl.Disabled = _festWahl.Disabled = an || EntwurfOffen;
         _oeffnen.Disabled = an || EntwurfOffen;
         _liste.Disabled = an || EntwurfOffen;
     }
@@ -520,7 +563,7 @@ public partial class Ansicht : IInnenBild
         {
             return;
         }
-        var etagen = p.EtagenVon(Etagen.Teilen(ort).Ort);
+        var etagen = SpielRaeume.Ist(ort) ? [] : p.EtagenVon(Etagen.Teilen(ort).Ort);
         _innenEtageFuellt = true;
         _innenEtage.Clear();
         foreach (var e in etagen)
@@ -550,11 +593,15 @@ public partial class Ansicht : IInnenBild
         {
             _innenDrei?.SchattenWeg();
         }
+        else
+        {
+            KlappenZu();
+        }
     }
 
     private void InnenAuswahlZeigen()
     {
-        if (_innenAuswahl is null)
+        if (_innenAuswahl is null || _teil is not null)
         {
             return;
         }
@@ -596,29 +643,32 @@ public partial class Ansicht : IInnenBild
     // ---- Eingabe und Zeichnen -------------------------------------------------------------------------
 
     /// <summary>Tasten wie im Grundriss: R dreht, Entf loescht, Esc hoert auf zu setzen, Bild hoch/runter kippt.</summary>
-    private void InnenTaste(InputEventKey t)
+    private bool InnenTaste(string taste, bool strg, bool umschalt)
     {
-        if (_innenGrund is not { } g || _innenDrei is not { } d || !t.Pressed)
+        if (_innenGrund is not { } g || _innenDrei is not { } d)
         {
-            return;
+            return false;
         }
-        switch (t.Keycode)
+        switch (taste)
         {
-            case Key.Escape when g.SetzenTyp is not null:
+            case "Escape" when g.SetzenTyp is not null && _teil is null:
                 InnenSetzenWaehlen(null);
-                break;
-            case Key.R when g.Auswahl is not null && !g.Gesperrt:
-                g.Drehen();
-                break;
-            case Key.Delete or Key.Backspace when g.Auswahl is not null && !g.Gesperrt:
-                g.Loeschen();
-                break;
-            case Key.Pageup:
+                return true;
+            case "PageUp":
                 d.Kippen(8);
-                break;
-            case Key.Pagedown:
+                return true;
+            case "PageDown":
                 d.Kippen(-8);
-                break;
+                return true;
+            case "E" when !strg && !g.Gesperrt && _teil is null:
+                g.Raster = !g.Raster;
+                Melden(Texte.Einrasten + (g.Raster ? ": an" : ": aus"));
+                return true;
+            case "Z" or "Y" or "S" when strg && _teil is null:
+                // wie im Hauptfenster und draussen
+                return DreiTaste(taste, strg, umschalt);
+            default:
+                return g.Taste(taste, strg, umschalt);
         }
     }
 
@@ -633,7 +683,10 @@ public partial class Ansicht : IInnenBild
         switch (e)
         {
             case InputEventKey t:
-                InnenTaste(t);
+                if (t.Pressed)
+                {
+                    InnenTaste(AussenAblauf.TasteAusGodot(t.Keycode.ToString()), t.CtrlPressed || t.MetaPressed, t.ShiftPressed);
+                }
                 return;
             case InputEventMouse em when em.Device == (int)InputEvent.DeviceIdEmulation:
                 return;
@@ -697,7 +750,7 @@ public partial class Ansicht : IInnenBild
         }
         if (d.SchattenText is { } text)
         {
-            Schild(c, text, new Vector2(_innenLinks.Size.X + 16, GetViewport().GetVisibleRect().Size.Y - 32 - (_innenKamera.Size.Y + 8)),
+            Schild(c, text, new Vector2((_teil is null ? _innenLinks.Size.X : 0) + 16, GetViewport().GetVisibleRect().Size.Y - 32 - (_teil is null ? _innenKamera.Size.Y + 8 : 60 * Skalierung())),
                 d.Passt == false ? new Color(0x7F / 255f, 0x1D / 255f, 0x1D / 255f, 0.9f) : new Color(Dunkel, 0.8f));
         }
     }

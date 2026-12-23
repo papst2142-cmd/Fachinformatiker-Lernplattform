@@ -4,7 +4,8 @@
 # Ergebnis: <aus>/stadtbau-<teil>/ mit
 #   win-x64: Fachinformatiker-Stadtbau-win-Setup.exe, ...-full.nupkg, releases.stadtbau-win.json (Velopack-Kanal
 #            stadtbau-win, die Lernplattform nutzt "win"), THIRD_PARTY_LICENSES.txt, THIRD_PARTY_NOTICES.txt, lizenzen-stadtbau-win-x64.json
-#   android: Fachinformatiker-Stadtbau-S-<Version>-android-arm64.apk (Kennung io.github.papst2142cmd.stadtbau),
+#   android: Fachinformatiker-Stadtbau-S-<Version>-android-arm64.apk (Kennung io.github.papst2142cmd.stadtbau; seit S 0.84.0 mit
+#            der 3D-Ansicht in Godot als Activity "Ansicht" im Prozess ":ansicht"),
 #            lizenzen-stadtbau-android.json
 # Jede ausgelieferte Datei braucht einen Bestandteil (werkzeuge/lizenzen, LIZENZ_PROGRAMM=Stadtbau), sonst Abbruch.
 # Prueft Name, Version und Kanal. Laedt nichts hoch und legt keinen Tag an (Release nur ueber stadtbau_release.yml, Chat).
@@ -48,7 +49,7 @@ windows() {
   "${LIZENZEN[@]}" schreiben "$ARBEIT/uebersicht.txt" "$pub/THIRD_PARTY_LICENSES.txt" "$ARBEIT/vorab.json"
   # die Uebersicht im Programm (Lernplattform.App.dll) gilt der Lernplattform; die des Werkzeugs liegt daneben
   cp "$ARBEIT/uebersicht.txt" "$pub/THIRD_PARTY_NOTICES.txt"
-  vpk pack -u "$ID" -v "$VERSION" -p "$pub" -e Stadtbau.exe -i "$WURZEL/src/Stadtbau.App/Assets/icon.ico" \
+  vpk pack -u "$ID" -v "$VERSION" -p "$pub" -e Stadtbau.exe -i "$WURZEL/src/Stadtbau.Desktop/Assets/icon.ico" \
     --packTitle "Fachinformatiker Stadtbau" --releaseNotes "$ARBEIT/notizen.md" -c "$KANAL" -o "$feed"
   ls -la "$feed"
   local setup nupkg="$feed/$ID-$VERSION-$KANAL-full.nupkg" json="$feed/releases.$KANAL.json"
@@ -73,6 +74,8 @@ PY
   # S 0.25.1 (Sammelliste 249/250): Update-Probe gegen das echte GitHub, nur im Workflow CI (nicht beim Release-Bau)
   if [ "${CI:-}" = "true" ] && [ "${GITHUB_WORKFLOW:-}" = "CI" ]; then
     bash "$WURZEL/werkzeuge/stadtbau/update_probe_pc.sh" "$pub" "$ARBEIT/update-probe"
+    # S 0.84.0 (Plan GU-55 T6): Update von der echten S 0.83.0 (altes Fenster) auf diesen Bau, Daten Datei fuer Datei gleich
+    bash "$WURZEL/werkzeuge/stadtbau/update_probe_alt_neu.sh" "$nupkg" "$VERSION" "$ARBEIT/update-probe-alt-neu"
   else
     echo "Update-Probe PC: nur im Workflow CI (hier ${GITHUB_WORKFLOW:-lokal})"
   fi
@@ -92,10 +95,38 @@ android() {
   else
     echo "Android: Testschluessel (nur Pruefung, nie Release)"
   fi
-  dotnet publish "$projekt" -c Release -o "$ARBEIT/apk" "${signatur[@]}"
+  # S 0.84.0 (Weisung P12-1008): 3D-Ansicht in Godot exportieren, Werkzeug mit Activity "Ansicht" bauen (-p:GodotAar), dann
+  # Projekt und Bibliotheken der Ansicht einbauen und mit demselben Schluessel neu signieren (wie baue_release.sh android)
+  bash "$WURZEL/werkzeuge/godot/export.sh" android "$ARBEIT/godot" werkzeug
+  # frischer Bau: keine Zwischenstaende eines Baus ohne Godot-Bibliothek
+  rm -rf "$projekt/obj" "$projekt/bin"
+  dotnet publish "$projekt" -c Release -o "$ARBEIT/apk" "-p:GodotAar=$ARBEIT/godot/godot-lib.template_release.aar" ${signatur[@]+"${signatur[@]}"}
   apk=("$ARBEIT"/apk/*-Signed.apk)
   if [ "${#apk[@]}" -ne 1 ] || [ ! -f "${apk[0]}" ]; then echo "FEHLER: nicht genau eine signierte APK"; exit 1; fi
+  local ks
+  if [ -n "${LERNPLATTFORM_SCHLUESSEL_DATEI:-}" ]; then
+    ks="$LERNPLATTFORM_SCHLUESSEL_DATEI"
+    export EINBAU_ALIAS="$LERNPLATTFORM_SCHLUESSEL_ALIAS" EINBAU_PASSWORT="$LERNPLATTFORM_SCHLUESSEL_PASSWORT" \
+      EINBAU_KEY_PASSWORT="$LERNPLATTFORM_SCHLUESSEL_KEY_PASSWORT"
+  else
+    # Testschluessel, den .NET beim Bau angelegt hat (Vorgaben von .NET fuer Android)
+    ks="$(find "$HOME/.local/share" "$HOME/.android" -name debug.keystore 2>/dev/null | head -n 1)"
+    if [ -z "$ks" ]; then echo "FEHLER: Testschluessel von .NET nicht gefunden"; exit 1; fi
+    export EINBAU_ALIAS=androiddebugkey EINBAU_PASSWORT=android
+  fi
+  bash "$WURZEL/werkzeuge/godot/einbauen.sh" "${apk[0]}" "$ARBEIT/godot/Ansicht.apk" arm64-v8a "$ks" "$ARBEIT/mit_godot.apk"
+  unset EINBAU_PASSWORT EINBAU_KEY_PASSWORT
+  apk=("$ARBEIT/mit_godot.apk")
+  # Gegenprobe: die APK enthaelt die Activity der Ansicht, den Godot-Teil des Werkzeugs und nichts vom Spiel der Lernplattform
+  unzip -Z1 "${apk[0]}" > "$ARBEIT/inhalt.txt"
+  grep -q "^assets/.godot/mono/publish/arm64/Stadtbau.Godot.dll$" "$ARBEIT/inhalt.txt" || { echo "FEHLER: Stadtbau.Godot.dll fehlt in der APK"; exit 1; }
+  grep -q "^lib/arm64-v8a/libgodot_android.so$" "$ARBEIT/inhalt.txt" || { echo "FEHLER: libgodot_android.so fehlt in der APK"; exit 1; }
+  if grep -q "Lernplattform.Godot.dll" "$ARBEIT/inhalt.txt"; then echo "FEHLER: Spiel der Lernplattform (Lernplattform.Godot.dll) im Werkzeug"; exit 1; fi
   bt="$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -n 1)"
+  "$bt/aapt2" dump xmltree --file AndroidManifest.xml "${apk[0]}" > "$ARBEIT/manifest.txt"
+  grep -q 'io.github.papst2142cmd.stadtbau.ansicht.Ansicht' "$ARBEIT/manifest.txt" || { echo "FEHLER: Activity Ansicht fehlt im Manifest"; exit 1; }
+  grep -q ':ansicht' "$ARBEIT/manifest.txt" || { echo "FEHLER: Prozess :ansicht fehlt im Manifest"; exit 1; }
+  echo "Android: Godot-Ansicht eingebaut ($(grep -c '^assets/' "$ARBEIT/inhalt.txt") Assets, $(stat -c %s "${apk[0]}") B)"
   "$bt/aapt2" dump badging "${apk[0]}" | tr -d '\r' > "$ARBEIT/badging.txt"
   head -n 1 "$ARBEIT/badging.txt"
   local code
@@ -123,6 +154,8 @@ android() {
   fi
   cp "${apk[0]}" "$ZIEL/$ID-S-$VERSION-android-arm64.apk"
   "${LIZENZEN[@]}" sammeln android "$projekt/obj/project.assets.json" "$ZIEL/$ID-S-$VERSION-android-arm64.apk" "$ZIEL/lizenzen-stadtbau-android.json"
+  # spaetere Baue im selben Job (ci.yml: Emulator-Probe Update) ohne Zwischenstaende des Baus mit Godot-Bibliothek
+  rm -rf "$projekt/obj" "$projekt/bin"
 }
 
 case "$TEIL" in

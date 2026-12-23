@@ -80,7 +80,7 @@ public sealed class GodotOptionenTests
     public void Grafik_NurZeileUnterZeichenweg_KeineWahlenMehr()
     {
         var quelle = File.ReadAllText(Path.Combine(Pfade.Wurzel, "src", "Lernplattform.App", "Views", "OptionenSeite.Grafik.cs")).ReplaceLineEndings("\n");
-        Assert.Contains("        if (Spiel.Godot.GodotStart.Verfuegbar)\n        {\n            var zwTitel = Abschnitt(Zeichenweg.Titel);\n", quelle, StringComparison.Ordinal);
+        Assert.Contains("        if (Spiel.Godot.GodotStart.Verfuegbar)\n        {\n            var zwTitel = Abschnitt(Spiel.Godot.GodotOptionen.Titel);\n", quelle, StringComparison.Ordinal);
         Assert.Contains("_godotZeile = new LernText(Spiel.Godot.GodotOptionen.Zeile(Core.Daten.Ablage.Datenordner())", quelle, StringComparison.Ordinal);
         foreach (var alt in new[] { "GroupName = \"zeichenweg\"", "GroupName = \"spielweg\"", "Zeichenweg.OptionWert", "GodotStart.Waehlen", "SpielwegAbschnitt", "Schrift.Knopf(" })
         {

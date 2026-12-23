@@ -12,7 +12,7 @@ alle Workflows, Lizenzliste, Unit-Tests zu Mac, Haenger, Update, Paketen, Releas
   src/Lernplattform.Core/Spiel/Ton/**, src/Lernplattform.Core/Update/**, src/Lernplattform.Core/Diagnose/**,
   src/Lernplattform.*/*.csproj und *.props (Projektaufbau, auch Grundlagen.props), werkzeuge/starttest/**, werkzeuge/pakete/**, werkzeuge/release/**,
   werkzeuge/lizenzen/**, werkzeuge/ci/**, .github/**, Directory.*, global.json, nuget.config,
-  werkzeuge/texturen/** und inhalte_csharp/texturen/** (Welle G5a: Texturen werden beim Bau in die Pakete gepackt),
+  werkzeuge/texturen/** und inhalte_csharp/texturen/** (Texturen des Godot-Teils),
   tests/Lernplattform.Tests/** mit Mac, Haenger, Update, Paket, Release, Vollbild oder Ton im Dateinamen.
   Weisung GU-04 (ab A 1.66.0 laeuft godot_spiel nur im vollen Lauf): src/Lernplattform.Godot/**,
   src/Lernplattform.GodotEngine/**, werkzeuge/godot/** (Godot-Spiel mit Mac-Export und Mac-Runden).
@@ -94,7 +94,7 @@ FAELLE = [
                                         "src/Lernplattform.Engine/Stadtbau/StadtbauPruefung.cs",
                                         "tests/Lernplattform.Tests/LerninhalteTests.cs", "tests/Vergleich/lerninhalte_pruefung.json",
                                         "AENDERUNGEN.md", "CLAUDE.md"], False),
-    ("nur Werkzeug", ["src/Stadtbau.App/Oberflaeche/Hauptansicht.cs", "tests/Stadtbau.Tests/X.cs",
+    ("nur Werkzeug", ["src/Stadtbau.Flaeche/Oberflaeche/Hauptansicht.cs", "tests/Stadtbau.Tests/X.cs",
                       "werkzeuge/stadtbau/baue_stadtbau.sh", "inhalte_stadtbau/grafik/katalog.json"], False),
     ("Spiel-Kern ohne Darstellung", ["src/Lernplattform.Core/Spiel/Betrieb.Farm.cs",
                                      "tests/Lernplattform.Tests/SpielTests.cs"], False),
@@ -113,7 +113,7 @@ FAELLE = [
     ("Gegenprobe Pakete", ["werkzeuge/pakete/pkg_nur_benutzer.sh"], True),
     ("Gegenprobe Release-Werkzeug", ["werkzeuge/release/release.py"], True),
     ("Gegenprobe Lizenzliste", ["werkzeuge/lizenzen/bestandteile.json"], True),
-    ("Gegenprobe Texturen-Packer", ["werkzeuge/texturen/Texturen.targets"], True),
+    ("Gegenprobe Texturen-Werkzeug", ["werkzeuge/texturen/laub.py"], True),
     ("Gegenprobe Texturen-Quelle", ["inhalte_csharp/texturen/quelle/ph_bitumen_diff.jpg"], True),
     ("Gegenprobe CI-Werkzeug", ["werkzeuge/ci/ohne_mac.py"], True),
     ("Gegenprobe ci.yml", [".github/workflows/ci.yml"], True),

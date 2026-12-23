@@ -208,6 +208,45 @@ public class AblaufTests
 
     private static Projekt Markt() => Projekt.Neu("Ablauf innen", D, Daten.NeueAblage(), "elektromarkt");
 
+    /// <summary>S 0.84.0 (Weisung GU-45o Punkt 4): die Tasten im Innenraum wirken im 3D-Fenster (Godot-Namen) wie im Grundriss.</summary>
+    [Fact]
+    public void Innen_Tasten_WirkenImGrundrissUndImFenster()
+    {
+        const string ort = "elektromarkt";
+        var (a, b) = (Markt(), Markt());
+        var (l, soll) = (new InnenAblauf(), new InnenAblauf());
+        l.Zeigen(a, ort);
+        soll.Zeigen(b, ort);
+        bool Taste(string godot, bool strg = false, bool umschalt = false) => l.Taste(AussenAblauf.TasteAusGodot(godot), strg, umschalt);
+        Assert.False(Taste("Right"), "ohne Auswahl wirkt keine Taste");
+        l.SetzenTyp = soll.SetzenTyp = "pflanze";
+        l.Waehlen(l.SetzenAn(3.33, 2.21));
+        soll.Waehlen(soll.SetzenAn(3.33, 2.21));
+        var stand = Innen(a, ort);
+        Assert.False(Taste("Back"), "die Zurueck-Taste von Android loescht nichts (Lauf 1714)");
+        Assert.Equal(stand, Innen(a, ort));
+        foreach (var (taste, strg, schritt) in new (string, bool, Action)[]
+                 {
+                     ("Right", false, () => soll.VerschiebenStill(Bearbeitung.Raster, 0)), ("Down", false, () => soll.VerschiebenStill(0, Bearbeitung.Raster)),
+                     ("Left", false, () => soll.VerschiebenStill(-Bearbeitung.Raster, 0)), ("Up", false, () => soll.VerschiebenStill(0, -Bearbeitung.Raster)),
+                     ("R", false, soll.Drehen), ("D", true, soll.Kopieren), ("Backspace", false, soll.Loeschen),
+                 })
+        {
+            var vorher = Innen(a, ort);
+            Assert.True(Taste(taste, strg), taste);
+            schritt();
+            Assert.Equal(Innen(b, ort), Innen(a, ort));
+            Assert.True(vorher != Innen(a, ort), taste + " aendert nichts");
+        }
+        Assert.False(Taste("D"), "D ohne Strg ist keine Taste");
+        // das Godot-Fenster gibt jede uebrige Taste hierher, Rueckgaengig, Wiederholen und Speichern wie draussen
+        // (im Hauptfenster macht sie das Hauptfenster selbst: _teil gesetzt)
+        var fenster = File.ReadAllText(Path.Combine(Daten.Wurzel, "src", "Stadtbau.Godot", "src", "Ansicht.Innen.cs"));
+        Assert.Contains("return g.Taste(taste, strg, umschalt);", fenster, StringComparison.Ordinal);
+        Assert.Contains("InnenTaste(AussenAblauf.TasteAusGodot(t.Keycode.ToString()), t.CtrlPressed || t.MetaPressed, t.ShiftPressed);", fenster, StringComparison.Ordinal);
+        Assert.Contains("case \"Z\" or \"Y\" or \"S\" when strg && _teil is null:", fenster, StringComparison.Ordinal);
+    }
+
     [Fact]
     public void Innen_SetzenVerschiebenDrehenKopierenLoeschen_GleichDemAltenWeg()
     {
@@ -278,18 +317,29 @@ public class AblaufTests
     internal static readonly string[] Flaechen =
     [
         "KartenFlaeche.cs", "KartenFlaeche.Mehrfach.cs", "KartenFlaeche.Reihe.cs", "KartenFlaeche.Tuer.cs", "KartenFlaeche.Gelaende.cs",
-        "KartenFlaeche.Strassenzug.cs", "KartenFlaeche.Werkzeuge.cs", "GrundrissFlaeche.cs", "EntwurfAnsicht.cs",
-        "DreiBedienung.cs", "DreiBedienung.Mehrfach.cs", "DreiBedienung.Pinsel.cs", "DreiBedienung.Tuer.cs", "InnenDreiBedienung.cs", "EntwurfBedienung.cs",
+        "KartenFlaeche.Strassenzug.cs", "KartenFlaeche.Werkzeuge.cs", "GrundrissFlaeche.cs",
     ];
+
+    /// <summary>Alle Quellen des 3D-Fensters (Godot) ohne die Proben: seit S 0.84.0 die einzige 3D-Ansicht, sie loest die alten Ebenen
+    /// (<c>DreiBedienung</c>, <c>EntwurfBedienung</c>, <c>InnenDreiBedienung</c>) in diesen Waechtern ab.</summary>
+    internal static List<string> GodotQuellen()
+    {
+        var alle = Directory.GetFiles(Path.Combine(Daten.Wurzel, "src", "Stadtbau.Godot", "src"), "*.cs").Where(d => !d.EndsWith("probe.cs", StringComparison.Ordinal)).Order(StringComparer.Ordinal).ToList();
+        foreach (var f in new[] { "Ansicht.Bauen.cs", "Ansicht.Entwurf.cs", "Ansicht.Innen.cs" })
+        {
+            Assert.Contains(alle, d => Path.GetFileName(d) == f);
+        }
+        return alle;
+    }
 
     [Fact]
     public void Oberflaeche_MachtKeineSchritteSelbst()
     {
-        var ordner = Path.Combine(Daten.Wurzel, "src", "Stadtbau.App", "Oberflaeche");
-        foreach (var f in Flaechen)
+        var ordner = Path.Combine(Daten.Wurzel, "src", "Stadtbau.Flaeche", "Oberflaeche");
+        foreach (var f in Flaechen.Select(f => Path.Combine(ordner, f)).Concat(GodotQuellen()))
         {
-            var zeilen = File.ReadAllLines(Path.Combine(ordner, f)).Where(z => !z.TrimStart().StartsWith("//", StringComparison.Ordinal));
-            Assert.Empty(zeilen.Where(z => Schritt.IsMatch(z)).Select(z => f + ": " + z.Trim()));
+            var zeilen = File.ReadAllLines(f).Where(z => !z.TrimStart().StartsWith("//", StringComparison.Ordinal));
+            Assert.Empty(zeilen.Where(z => Schritt.IsMatch(z)).Select(z => Path.GetFileName(f) + ": " + z.Trim()));
         }
         // Gegenprobe: genau die Zeilen, die vorher in den Flaechen standen, erkennt der Waechter
         Assert.Matches(Schritt, "        var neu = _projekt.AussenAendern(\"Setzen\", a => x);");

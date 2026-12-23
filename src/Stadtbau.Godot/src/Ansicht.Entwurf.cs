@@ -70,6 +70,11 @@ public partial class Ansicht : IEntwurfBild
         {
             return;
         }
+        if (_teil is not null)
+        {
+            EntwurfBereit?.Invoke();
+            return;
+        }
         var eigene = EntwurfAblauf.EigeneBlueprints(_ordner);
         if (eigene.Count == 0)
         {
@@ -136,6 +141,7 @@ public partial class Ansicht : IEntwurfBild
         _entwurf.AuswahlGeaendert += () =>
         {
             EntwurfAuswahlZeigen();
+            EntwurfAnders?.Invoke();
             _zeichen.QueueRedraw();
         };
         e.Geaendert += EntwurfNeu;
@@ -154,6 +160,11 @@ public partial class Ansicht : IEntwurfBild
     {
         if (_entwurf is not { } a)
         {
+            return;
+        }
+        if (_teil is not null)
+        {
+            EntwurfZurueck?.Invoke();
             return;
         }
         if (!a.Ungespeichert || a.Entwurf.Teile.Count == 0)
@@ -187,6 +198,7 @@ public partial class Ansicht : IEntwurfBild
         LichtSetzen();
         EntwurfLeistenZeigen();
         LeistenZeigen();
+        EntwurfAnders?.Invoke();
         _drei.StandGeaendert();
         Melden(_titel + (_projekt is null ? " (nur ansehen)" : ""));
     }
@@ -212,6 +224,7 @@ public partial class Ansicht : IEntwurfBild
         EntwurfAuswahlZeigen();
         EntwurfFarbeZeigen();
         _entwurfDrei?.StandGeaendert();
+        EntwurfAnders?.Invoke();
         EntwurfBauen();
     }
 
@@ -392,13 +405,6 @@ public partial class Ansicht : IEntwurfBild
         _entwurfEbenen = Zeile(ebenen);
         _entwurfStatus = new Label();
         obenSpalte.AddChild(_entwurfStatus);
-        void Lage()
-        {
-            oben.OffsetTop = _kopf.Size.Y + (4 * sk);
-            links.OffsetTop = _kopf.Size.Y + (4 * sk);
-        }
-        _kopf.Resized += Lage;
-        Callable.From(Lage).CallDeferred();
 
         // ---- unten: Kamera ----
         var kameraLeiste = new PanelContainer { Theme = thema, Visible = false };
@@ -409,7 +415,9 @@ public partial class Ansicht : IEntwurfBild
         _entwurfKamera = kameraLeiste;
         var kameraSpalte = new VBoxContainer { CustomMinimumSize = new Vector2(440, 0) * sk };
         kameraLeiste.AddChild(kameraSpalte);
-        kameraSpalte.AddChild(new Label { Text = Texte.EntwurfHinweis, AutowrapMode = TextServer.AutowrapMode.WordSmart, Modulate = new Color(1, 1, 1, 0.75f) });
+        var hinweis = new Label { Text = Texte.EntwurfHinweis, AutowrapMode = TextServer.AutowrapMode.WordSmart, Modulate = new Color(1, 1, 1, 0.75f) };
+        kameraSpalte.AddChild(hinweis);
+        _nurGross.Add(hinweis);
         var kamera = new HBoxContainer();
         kameraSpalte.AddChild(kamera);
         Knopf("+", Texte.Vergroessern + ": " + Texte.ZoomTipp, () => _entwurfDrei?.Zoomen(1.25f), kamera);
@@ -426,9 +434,6 @@ public partial class Ansicht : IEntwurfBild
         rechts.GrowHorizontal = Control.GrowDirection.Begin;
         _oberflaeche.AddChild(rechts);
         _entwurfRechts = rechts;
-        void RechtsLage() => rechts.OffsetTop = _kopf.Size.Y + (4 * sk);
-        _kopf.Resized += RechtsLage;
-        Callable.From(RechtsLage).CallDeferred();
         var rRollen = new ScrollContainer { HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled };
         rechts.AddChild(rRollen);
         var rSpalte = new VBoxContainer { SizeFlagsHorizontal = Control.SizeFlags.ExpandFill };
@@ -450,12 +455,7 @@ public partial class Ansicht : IEntwurfBild
         pruefung.AddChild(_entwurfPruefungen);
         var licht = Karte(rSpalte);
         _entwurfNachtKnopf = new CheckBox { Text = Texte.EntwurfNacht, TooltipText = Texte.TippEntwurfNacht, FocusMode = Control.FocusModeEnum.None };
-        _entwurfNachtKnopf.Toggled += an =>
-        {
-            _entwurfNacht = an;
-            _minute = an ? Nacht : Tag;
-            LichtSetzen();
-        };
+        _entwurfNachtKnopf.Toggled += EntwurfNachtSetzen;
         licht.AddChild(_entwurfNachtKnopf);
         _entwurfRasterKnopf = new CheckBox { Text = Texte.EntwurfRaster, TooltipText = Texte.TippEntwurfRaster, FocusMode = Control.FocusModeEnum.None, ButtonPressed = true };
         _entwurfRasterKnopf.Toggled += RasterSetzen;
@@ -468,12 +468,21 @@ public partial class Ansicht : IEntwurfBild
         _kopfReihe.MoveChild(_entwerfenKnopf, _speichern.GetIndex() + 1);
     }
 
+    private void EntwurfNachtSetzen(bool an)
+    {
+        _entwurfNacht = an;
+        _entwurfNachtKnopf.SetPressedNoSignal(an);
+        _minute = an ? Nacht : Tag;
+        LichtSetzen();
+    }
+
     /// <summary>Raster ein oder aus (Schalter und Taste G), gemerkt im Werkzeugordner wie bisher.</summary>
     private void RasterSetzen(bool an)
     {
         _entwurfRaster = an;
         _entwurfRasterKnopf.SetPressedNoSignal(an);
         _zeichen.QueueRedraw();
+        EntwurfAnders?.Invoke();
         try
         {
             WerkzeugEinstellungen.RasterZeigenSetzen(_ordner, an);
@@ -489,12 +498,11 @@ public partial class Ansicht : IEntwurfBild
     private void EntwurfLeistenZeigen()
     {
         var an = _entwurf is not null;
-        _entwurfLinks.Visible = _entwurfOben.Visible = _entwurfRechts.Visible = _entwurfKamera.Visible = an;
-        _kameraLeiste.Visible = !an;
+        KlappenLegen();
         _oeffnen.Disabled = an;
         _liste.Disabled = an;
         _speichern.Disabled = an || _projekt is null || _projekt.NurLesen;
-        _entwerfenKnopf.Disabled = an;
+        _entwerfenKnopf.Disabled = _jahrWahl.Disabled = _festWahl.Disabled = an;
     }
 
     private void EntwurfEbenenZeigen()
@@ -533,6 +541,7 @@ public partial class Ansicht : IEntwurfBild
         {
             k.SetPressedNoSignal(i++ == a.Ebene);
         }
+        EntwurfAnders?.Invoke();
         _entwurfStand++;
         _entwurfAenderung = Stopwatch.GetTimestamp();
         _entwurfDrei?.SchattenWeg();
@@ -547,7 +556,12 @@ public partial class Ansicht : IEntwurfBild
             b.SetPressedNoSignal(k == id);
         }
         _entwurf?.TeilSetzen(id);
+        EntwurfAnders?.Invoke();
         _entwurfDrei?.SchattenWeg();
+        if (id is not null)
+        {
+            KlappenZu();
+        }
     }
 
     private void EntwurfAuswahlZeigen()
@@ -813,6 +827,7 @@ public partial class Ansicht : IEntwurfBild
         }
         _entwurfTitel.Text = Texte.EntwurfTitel(name);
         Melden(meldung);
+        EntwurfAnders?.Invoke();
         return null;
     }
 

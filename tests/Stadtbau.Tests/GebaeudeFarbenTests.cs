@@ -92,6 +92,126 @@ public class GebaeudeFarbenTests
         Assert.True(familieAlt > 0, "Gegenprobe: nur der Hauptton sollte Toene der Familie stehen lassen");
     }
 
+    /// <summary>
+    /// Weisung GU-45v (Nico: dieselbe Farbe ist eine ganze Flaeche ohne Kante): an jedem Haus der Stadt tragen alle Ecken mit
+    /// Wandtextur nach dem Faerben genau die gewaehlte Farbe, und es sind dieselben Ecken wie ohne Farbe (kein Stueck Wand faellt
+    /// heraus und behaelt den Verlauf des Modells). Fuer jede der zwoelf festen Farben.
+    /// </summary>
+    [Fact]
+    public void Fassade_Gewaehlt_EineFlaeche_AnJedemHaus()
+    {
+        var p = Stadt1();
+        var vorher = Szene(p);
+        var kennungen = vorher.Haeuser.Select(h => StadtSzene.FarbKennung(h.Id)).Distinct().ToList();
+        var funde = new List<string>();
+        var haeuser = 0;
+        foreach (var (name, wert) in Gebaeudefarben.Feste)
+        {
+            Assert.True(p.AussenAendern("Farbe", a => kennungen.Count(k => AussenBearbeitung.FarbeSetzen(a, k, "fassade", wert)) == kennungen.Count));
+            var nachher = Szene(p);
+            var soll = Netz.Farbe(wert);
+            foreach (var haus in vorher.Haeuser)
+            {
+                var wand = vorher.TexturFuer(haus.Id).Wand;
+                var (alt, neu) = (vorher.HausNetz(haus).EckenFeld.ToArray(), nachher.HausNetz(Haus(nachher, haus.Id)).EckenFeld.ToArray());
+                int Zahl(float[] ecken, bool nurAndere)
+                {
+                    var n = 0;
+                    for (var i = 6; i < ecken.Length; i += Netz.Zahlen)
+                    {
+                        var (schicht, f) = Texturen.Lesen(new Vector3(ecken[i], ecken[i + 1], ecken[i + 2]));
+                        n += schicht == wand && (!nurAndere || Vector3.Distance(f, soll) > 1e-4f) ? 1 : 0;
+                    }
+                    return n;
+                }
+                foreach (var fern in new[] { false, true })
+                {
+                    if (!vorher.HausNetz(haus, fern).EckenMit(wand).SequenceEqual(nachher.HausNetz(Haus(nachher, haus.Id), fern).EckenMit(wand)))
+                    {
+                        funde.Add($"{haus.Id} {name}: andere Ecken sind Wand" + (fern ? " (Fernform)" : ""));
+                    }
+                }
+                haeuser += Zahl(neu, false) > 0 ? 1 : 0;
+                if (Zahl(neu, true) is > 0 and var andere)
+                {
+                    funde.Add($"{haus.Id} {name}: {andere} Ecken in anderer Farbe");
+                }
+                if (Zahl(alt, false) != Zahl(neu, false))
+                {
+                    funde.Add($"{haus.Id} {name}: Wand {Zahl(alt, false)} Ecken, gefaerbt {Zahl(neu, false)}");
+                }
+            }
+        }
+        Assert.True(haeuser > 100, "zu wenige Haeuser mit Wandtextur: " + haeuser);
+        Assert.True(funde.Count == 0, funde.Count + ": " + string.Join("; ", funde.Take(40)));
+    }
+
+    /// <summary>
+    /// Weisung GU-45v: die Marke der Fassadenfarbe gilt nur an Waenden. Laub und Tannen tragen neben ihrer Marke Werte bis 12,5
+    /// (Lage im Baum); weder <see cref="Texturen.Lesen"/> noch der Shader duerfen ihnen davon etwas abziehen.
+    /// </summary>
+    [Fact]
+    public void Fassadenmarke_NurAnWaenden_BaeumeBleiben()
+    {
+        var szene = Szene(Stadt1());
+        var gruen = szene.InstanzplanBauen().Saetze.Select(z => z.Nah).Append(szene.NetzBauen()).SelectMany(n => n.EckenFeld.ToArray().Chunk(Netz.Zahlen)).Select(e => e[7]).ToList();
+        var baum = gruen.Where(g => g > 15.5f && g % 16f > 7.5f).Select(g => ((int)MathF.Floor(g / 16f) - 1, g % 16f)).ToList();
+        Assert.True(baum.Count > 100, "keine Baeume mit hohen Werten, der Test prueft nichts: " + baum.Count);
+        var konstanten = StadtShaderQuellen.KachelnQuelle;
+        int K(string name) => int.Parse(System.Text.RegularExpressions.Regex.Match(konstanten, "const int " + name + " = (-?[0-9]+);").Groups[1].Value, System.Globalization.CultureInfo.InvariantCulture);
+        Assert.Contains("bool fassadeGewaehlt = mat >= cWandVon && mat <= cWandBis && roh.g > 7.5;", StadtShaderQuellen.Quellen(true, 3, 0).Pixel, StringComparison.Ordinal);
+        foreach (var (schicht, g) in baum)
+        {
+            Assert.False(schicht >= K("cWandVon") && schicht <= K("cWandBis"), "Baum mit Wandmarke " + schicht);
+            Assert.Equal(g, Texturen.Lesen(new Vector3(0, Texturen.Marke(schicht) + g, 0)).Farbe.Y, 1e-3f);
+        }
+        // die Spanne im Shader trifft genau die Wandtexturen
+        Assert.All(Enumerable.Range(0, Texturen.Alle.Count), i => Assert.Equal(Texturen.IstWand(i), i >= K("cWandVon") && i <= K("cWandBis")));
+    }
+
+    /// <summary>
+    /// Weisung GU-45q Punkt 1 (Nico „Farbe mit Wandstruktur“): die Wand eines Hauses mit gewaehlter Fassadenfarbe traegt Textur UND
+    /// Zusatz (der Shader faerbt sie ein); alle anderen Haeuser haben Zahl fuer Zahl dasselbe Netz. Gilt auch, wenn die gewaehlte
+    /// Farbe zufaellig nichts am Modell aendert (Vorrat des Teilbaus).
+    /// </summary>
+    [Fact]
+    public void Fassade_Gewaehlt_FaerbtWandtexturEin_AndereHaeuserBitgleich()
+    {
+        var p = Stadt1();
+        var vorher = Szene(p);
+        Assert.True(p.AussenAendern("Farbe", a => AussenBearbeitung.FarbeSetzen(a, "moebelhaus", "fassade", Ziel)));
+        Assert.True(p.AussenAendern("Farbe", a => AussenBearbeitung.FarbeSetzen(a, "elektromarkt", "dach", Ziel)));
+        var nachher = Szene(p);
+        Assert.Empty(vorher.GewaehlteFassaden);
+        Assert.Equal(["moebelhaus"], nachher.GewaehlteFassaden.Keys);
+        static float[] Gruen(StadtSzene sz, StadtHaus h) => [.. sz.HausNetz(h).EckenFeld.ToArray().Where((_, i) => i % Netz.Zahlen == 7)];
+        static bool Zusatz(float g) => g > 15.5f && g % 16f > 7.5f;
+        foreach (var haus in vorher.Haeuser)
+        {
+            var neu = Haus(nachher, haus.Id);
+            Assert.DoesNotContain(Gruen(vorher, haus), Zusatz);
+            if (haus.Id is "moebelhaus")
+            {
+                var wand = nachher.TexturFuer(haus.Id).Wand;
+                var waende = Gruen(nachher, neu).Where(g => (int)MathF.Floor(g / 16f) - 1 == wand).ToList();
+                Assert.True(waende.Count > 100, "keine Wand mit Textur");
+                Assert.All(waende, g => Assert.True(Zusatz(g)));
+                Assert.Equal(waende.Count, Gruen(nachher, neu).Count(Zusatz));
+                continue;
+            }
+            Assert.DoesNotContain(Gruen(nachher, neu), Zusatz);
+            if (haus.Id is not "elektromarkt")
+            {
+                Assert.Equal(vorher.HausNetz(haus).EckenFeld.ToArray(), nachher.HausNetz(neu).EckenFeld.ToArray());
+            }
+        }
+        // Lesen nimmt den Zusatz wieder weg; Schnee (bis 3) bleibt
+        var (schicht, farbe) = Texturen.Lesen(new Vector3(0.2f, Texturen.Marke(3) + 0.4f + Texturen.FassadeGewaehlt, 0.6f));
+        Assert.Equal(3, schicht);
+        Assert.Equal(0.4f, farbe.Y, 1e-4f);
+        Assert.Equal(2.9f, Texturen.Lesen(new Vector3(0.2f, Texturen.Marke(3) + 2.9f, 0.6f)).Farbe.Y, 1e-4f);
+    }
+
     [Fact]
     public void Umgefaerbt_BehaeltHelligkeitsverhaeltnis()
     {

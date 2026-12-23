@@ -12,7 +12,7 @@ namespace Stadtbau.Core;
 /// der Avalonia-Flaeche <c>GrundrissFlaeche</c>; Grundriss, bisherige 3D-Ansicht des Innenraums und das Godot-Werkzeug rufen
 /// dieselben Schritte.
 /// </summary>
-public sealed class InnenAblauf
+public sealed partial class InnenAblauf
 {
     private Projekt? _projekt;
     private string? _ort;

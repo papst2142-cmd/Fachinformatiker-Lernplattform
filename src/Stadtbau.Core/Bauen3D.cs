@@ -408,9 +408,15 @@ public static class Bauen3D
         return null;
     }
 
-    /// <summary>Funde draussen fuer einen Stand (Kopie), wie die Liste rechts (<see cref="Projekt.PruefenAussen(StadtFassung, Spieldaten, PyObjekt?)"/>).</summary>
-    public static List<StadtbauFund> Pruefen(PyObjekt stand, StadtFassung basis, PyObjekt innenraeume, Spieldaten daten) =>
-        Projekt.PruefenAussen(Aussen.Fassung(stand, basis, innenraeume, 1, 0, Werkzeug.Kennzeile, "", ""), daten, Aussen.Bauten(stand));
+    /// <summary>
+    /// Funde draussen fuer einen Stand (Kopie), dieselben roten Funde wie die Liste rechts
+    /// (<see cref="Projekt.PruefenAussen(StadtFassung, Spieldaten, PyObjekt?)"/>). S 0.84.0: ohne die Laufzeiten zwischen den
+    /// Orten; sie geben nur einen gelben Hinweis, kosten rund ein Drittel der Zeit, und alle Aufrufer vergleichen nur rote Funde
+    /// (<see cref="NeuRot"/>). Den gelben Hinweis rechnet weiter die Liste rechts.
+    /// </summary>
+    public static List<StadtbauFund> Pruefen(PyObjekt stand, StadtFassung basis, PyObjekt innenraeume, Spieldaten daten,
+        StadtbauPruefung.PruefVorrat? vorrat = null) =>
+        Projekt.PruefenAussen(Aussen.Fassung(stand, basis, innenraeume, 1, 0, Werkzeug.Kennzeile, "", ""), daten, Aussen.Bauten(stand), [], null, vorrat);
 
     // ---- Kamera -----------------------------------------------------------------------------------
 

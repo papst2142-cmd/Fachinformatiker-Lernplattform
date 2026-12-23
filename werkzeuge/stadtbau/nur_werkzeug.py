@@ -108,18 +108,18 @@ def pruefen(basis=None, ordner=None):
 
 FAELLE = [
     # (Name, Dateien, Zeilen Directory.Build.props, erwartet rot)
-    ("nur Werkzeug", ["src/Stadtbau.App/Oberflaeche/Hauptansicht.cs", "src/Stadtbau.Core/Texte.cs",
+    ("nur Werkzeug", ["src/Stadtbau.Flaeche/Oberflaeche/Hauptansicht.cs", "src/Stadtbau.Core/Texte.cs",
                       "tests/Stadtbau.Tests/PruefungTests.cs", "werkzeuge/stadtbau/baue_stadtbau.sh",
                       "AENDERUNGEN_STADTBAU.md", "CLAUDE.md", "START_Chat.md"], [], False),
     ("StadtbauVersion", [PROPS, "AENDERUNGEN_STADTBAU.md"],
      ["    <StadtbauVersion>0.2.0</StadtbauVersion>", "    <StadtbauVersion>0.3.0</StadtbauVersion>"], False),
-    ("Symbol des Werkzeugs (Weisung P12-51)", ["src/Stadtbau.App/Assets/icon.png", "src/Stadtbau.App/Assets/icon.ico",
+    ("Symbol des Werkzeugs (Weisung P12-51)", ["src/Stadtbau.Desktop/Assets/icon.png", "src/Stadtbau.Desktop/Assets/icon.ico",
                                                "src/Stadtbau.Android/Icon.png", "src/Stadtbau.Desktop/Stadtbau.Desktop.csproj",
                                                "werkzeuge/stadtbau/erzeuge_symbol_ico.py"], [], False),
     ("Gegenprobe Symbol der Lernplattform", ["src/Lernplattform.App/Assets/icon.png"], [], True),
-    ("Gegenprobe Lernplattform-Kern", ["src/Stadtbau.App/A.cs", "src/Lernplattform.Core/Stadtbau/StadtbauPruefung.cs"], [], True),
+    ("Gegenprobe Lernplattform-Kern", ["src/Stadtbau.Flaeche/A.cs", "src/Lernplattform.Core/Stadtbau/StadtbauPruefung.cs"], [], True),
     ("Gegenprobe Spiel/Probe", ["src/Lernplattform.Core/Spiel/Probe/StadtSzene.cs"], [], True),
-    ("Gegenprobe Engine Stadtbau (Weisung P12-179)", ["src/Stadtbau.App/A.cs", "src/Lernplattform.Engine/Stadtbau/StadtbauPruefung.cs"], [], True),
+    ("Gegenprobe Engine Stadtbau (Weisung P12-179)", ["src/Stadtbau.Flaeche/A.cs", "src/Lernplattform.Engine/Stadtbau/StadtbauPruefung.cs"], [], True),
     ("Gegenprobe Engine Spiel/Probe", ["src/Lernplattform.Engine/Spiel/Probe/StadtSzene.cs"], [], True),
     ("Gegenprobe Grundlagen", ["src/Lernplattform.Grundlagen/Lernplattform.Grundlagen.csproj"], [], True),
     ("Gegenprobe App", ["src/Lernplattform.App/Views/Dialog.cs"], [], True),
@@ -169,11 +169,11 @@ def selbsttest():
             git("init", "-q", "-b", "main", ordner=ordner)
             schreiben(PROPS, "<Project>\n  <Version>0.42.2</Version>\n  <StadtbauVersion>0.2.0</StadtbauVersion>\n</Project>\n")
             schreiben("src/Lernplattform.Core/A.cs", "a\n")
-            schreiben("src/Stadtbau.App/B.cs", "b\n")
+            schreiben("src/Stadtbau.Flaeche/B.cs", "b\n")
             commit("main")
             git("update-ref", "refs/remotes/origin/main", "HEAD", ordner=ordner)
             git("checkout", "-q", "-b", "zweig", ordner=ordner)
-            schreiben("src/Stadtbau.App/B.cs", "b2\n")
+            schreiben("src/Stadtbau.Flaeche/B.cs", "b2\n")
             schreiben(PROPS, "<Project>\n  <Version>0.42.2</Version>\n  <StadtbauVersion>0.3.0</StadtbauVersion>\n</Project>\n")
             commit("nur Werkzeug")
             stumm = open(os.devnull, "w")

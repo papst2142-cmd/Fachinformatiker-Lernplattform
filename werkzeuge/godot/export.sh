@@ -9,7 +9,10 @@
 #     GU-37 Frage 1a) exportiert Godot je Prozessor selbst (Vorlage "macOS arm64" bzw. "macOS x86_64",
 #     binary_format/architecture); lipo -thin faellt weg, auf einem Mac wird das Buendel danach neu (ad hoc) signiert.
 #   S 0.82.0 (Weisung P12-959): dritter Wert "werkzeug" exportiert statt des Spiels die 3D-Ansicht des Stadtbau-Werkzeugs
-#     (src/Stadtbau.Godot): <zielordner>/Ansicht.exe bzw. Ansicht und data_Stadtbau.Godot_<system>_x86_64/ (nur windows, linux).
+#     (src/Stadtbau.Godot): <zielordner>/Ansicht.exe bzw. Ansicht und data_Stadtbau.Godot_<system>_x86_64/ (windows, linux);
+#     S 0.84.0 (Weisung GU-45j): auch android (<zielordner>/Ansicht.apk als Spender fuer einbauen.sh und die Godot-Bibliothek).
+#   export.sh android-x64 <zielordner> [werkzeug] -> <zielordner>/<Spiel|Ansicht>_x86_64.apk (Preset "Android Emulator", nur fuer
+#     die Emulator-Probe, nie ausgeliefert) und die Godot-Bibliothek.
 # Holt Godot 4.8 (.NET) und die Vorlagen selbst (Pruefsummen fest in holen.sh bzw. hier), wenn GODOT nicht gesetzt ist.
 # Die Android-Spender-APK wird mit einem Wegwerf-Schluessel signiert: einbauen.sh nimmt nur assets/ und lib/ heraus und
 # signiert die fertige Lernplattform-APK mit dem Schluessel der Lernplattform (Release-Schluessel oder Testschluessel).
@@ -19,7 +22,7 @@ WURZEL=$(cd "$(dirname "$0")/../.." && pwd)
 PROJEKT=Lernplattform.Godot; NAME=Spiel
 if [ "${3:-}" = "werkzeug" ]; then
   PROJEKT=Stadtbau.Godot; NAME=Ansicht
-  case "$1" in windows|linux) ;; *) echo "FEHLER: die Ansicht des Werkzeugs gibt es nur fuer windows und linux"; exit 1 ;; esac
+  case "$1" in windows|linux|android|android-x64) ;; *) echo "FEHLER: die Ansicht des Werkzeugs gibt es nur fuer windows, linux und android"; exit 1 ;; esac
 elif [ -n "${3:-}" ]; then echo "FEHLER: unbekannt ${3} (nur werkzeug)"; exit 1; fi
 V=4.8
 U="https://github.com/godotengine/godot/releases/download/${V}-stable"
@@ -81,10 +84,10 @@ test -x "$GODOT" || { echo "FEHLER: Godot fehlt: $GODOT"; exit 1; }
 # nur die noetigen Vorlagen (die ganze Datei hat 1,9 GB ausgepackt)
 case "$WAS" in
   windows) noetig=(templates/version.txt templates/icudt_godot.dat templates/windows_release_x86_64.exe templates/windows_release_x86_64_console.exe) ;;
-  android) noetig=(templates/version.txt templates/android_source.zip templates/android_release.apk) ;;
+  android|android-x64) noetig=(templates/version.txt templates/android_source.zip templates/android_release.apk) ;;
   linux) noetig=(templates/version.txt templates/linux_release.x86_64) ;;
   osx-arm64|osx-x64) noetig=(templates/version.txt templates/macos.zip) ;;
-  *) echo "FEHLER: unbekannt $WAS (windows|android|linux|osx-arm64|osx-x64)"; exit 1 ;;
+  *) echo "FEHLER: unbekannt $WAS (windows|android|android-x64|linux|osx-arm64|osx-x64)"; exit 1 ;;
 esac
 fehlt=0
 for n in "${noetig[@]}"; do [ -f "$VORLAGEN_ORT/${n#templates/}" ] || fehlt=1; done
@@ -138,7 +141,9 @@ case "$WAS" in
     # GU-11 Punkt 2: eigene Lieder MP3/FLAC brauchen miniaudio (SoundFlow) im .NET-Teil des Spiels
     if [ "$PROJEKT" = Lernplattform.Godot ]; then test -f "$ZIEL/data_${PROJEKT}_windows_x86_64/miniaudio.dll" || { echo "FEHLER: miniaudio.dll (SoundFlow) fehlt im Spiel"; exit 1; }; fi
     ;;
-  android)
+  android|android-x64)
+    # S 0.83.1: Spender-APK heisst wie das Programm (Spiel.apk, Ansicht.apk); android-x64 nur fuer den Emulator
+    if [ "$WAS" = android ]; then preset=Android; apkname="$NAME.apk"; else preset="Android Emulator"; apkname="${NAME}_x86_64.apk"; fi
     schl=$(mktemp -d)
     keytool -genkeypair -keystore "$schl/spender.keystore" -alias spender -keyalg RSA -keysize 2048 -validity 1000 \
       -storepass spender -keypass spender -dname "CN=Godot-Spender nur Bau" > /dev/null
@@ -147,10 +152,10 @@ case "$WAS" in
     printf '[gd_resource type="EditorSettings" format=3]\n\n[resource]\nexport/android/android_sdk_path = "%s"\nexport/android/java_sdk_path = "%s"\n' \
       "$ANDROID_HOME" "${JAVA_HOME_17_X64:-$JAVA_HOME}" > "$HOME/.config/godot/editor_settings-4.8.tres"
     rm -rf android
-    timeout 2400 "$GODOT" --headless --install-android-build-template --export-release "Android" "$ZIEL/Spiel.apk" > "$LAGER/export_android.log" 2>&1 || true
+    timeout 2400 "$GODOT" --headless --install-android-build-template --export-release "$preset" "$ZIEL/$apkname" > "$LAGER/export_android.log" 2>&1 || true
     # Weisung L-77: Fehlerzeilen samt den Zeilen nach "What went wrong" (Gradle) direkt ins Protokoll
     bash "$WURZEL/werkzeuge/godot/fehlerzeilen.sh" "$LAGER/export_android.log"
-    test -f "$ZIEL/Spiel.apk" || { echo "FEHLER: Spiel.apk fehlt"; tail -40 "$LAGER/export_android.log"; exit 1; }
+    test -f "$ZIEL/$apkname" || { echo "FEHLER: $apkname fehlt"; tail -40 "$LAGER/export_android.log"; exit 1; }
     cp android/build/libs/release/godot-lib.template_release.aar "$ZIEL/"
     rm -rf "$schl"
     ;;

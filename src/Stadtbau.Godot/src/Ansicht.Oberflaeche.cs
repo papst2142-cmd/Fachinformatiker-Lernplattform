@@ -1,5 +1,6 @@
 using System.Globalization;
 using Godot;
+using Lernplattform.GodotSpiel;
 using Stadtbau.Core;
 
 namespace Stadtbau.GodotWerkzeug;
@@ -25,8 +26,12 @@ public partial class Ansicht
 
     /// <summary>Weisung P12-964 G3: Groesse der Leiste nach der Systemskalierung wie das bisherige Werkzeug (es uebergibt seine
     /// Skalierung mit <c>--skalierung</c>; allein gestartet die des Bildschirms, mindestens 1).</summary>
-    private static float Skalierung()
+    private float Skalierung()
     {
+        if (_teil is { } teil)
+        {
+            return (float)teil.Skala;
+        }
         if (Wert("--skalierung") is { } w)
         {
             return Math.Clamp(float.Parse(w, CultureInfo.InvariantCulture), 1f, 4f);
@@ -53,7 +58,7 @@ public partial class Ansicht
         reihe.AddThemeConstantOverride("v_separation", (int)Math.Round(4 * sk));
         leiste.AddChild(reihe);
         _kopfReihe = reihe;
-        reihe.AddChild(new Label { Text = Werkzeug.Name + " " + Werkzeug.Anzeige + " · Godot (Test)" });
+        reihe.AddChild(new Label { Text = Werkzeug.Name + " " + Werkzeug.Anzeige });
         _liste = new OptionButton { CustomMinimumSize = new Vector2(320, 40) * sk, FocusMode = Control.FocusModeEnum.None };
         reihe.AddChild(_liste);
         _oeffnen = new Button { Text = Texte.Oeffnen, FocusMode = Control.FocusModeEnum.None };
@@ -63,8 +68,7 @@ public partial class Ansicht
         _speichern.Pressed += Speichern;
         reihe.AddChild(_speichern);
         // Weisung P12-964 G1: Vorschau wie im bisherigen Werkzeug (Tag/Nacht, Jahreszeit, Fest; gleiche Woerter). Tag/Nacht wirkt
-        // sofort; Jahreszeit und Fest rechnen die Stadt neu (wie das Spiel je Programmlauf eine Stadt): das Werkzeug startet sich
-        // dafuer mit der offenen Stadt und der neuen Wahl neu
+        // sofort; Jahreszeit und Fest rechnen die Stadt im Hintergrund neu und tauschen sie im selben Fenster (VorschauNeu)
         _lichtWahl = Wahl(reihe, [Texte.Tag, Texte.Nacht], NachtGewaehlt() ? 1 : 0, sk);
         _lichtWahl.ItemSelected += i =>
         {
@@ -92,31 +96,57 @@ public partial class Ansicht
         return w;
     }
 
-    /// <summary>Jahreszeit oder Fest gewechselt: mit der offenen Stadt und der neuen Wahl neu starten (vorher nichts offen: nur merken,
-    /// die naechste geoeffnete Stadt nimmt sie).</summary>
+    /// <summary>
+    /// S 0.84.0: Jahreszeit oder Fest gewechselt. Die Stadt rechnet im Hintergrund mit der neuen Wahl neu und wird in diesem Fenster
+    /// getauscht (Kamera und Projekt bleiben). Vorher startete sich das Programm dafuer neu: das Werkzeug wartet auf sein Ende und
+    /// las das Projekt schon wieder, waehrend das neue Fenster weiter hineinschrieb, und auf dem Tablet gibt es keinen zweiten Prozess.
+    /// Nichts offen: nur merken, die naechste geoeffnete Stadt nimmt die Wahl.
+    /// </summary>
     private void VorschauNeu()
     {
-        if (_d is null && _rechnen is null)
+        var jahreszeit = GodotAnsicht.Jahreszeiten[Math.Max(_jahrWahl.Selected, 0)].Wert;
+        var fest = GodotAnsicht.Feste[Math.Max(_festWahl.Selected, 0)].Wert;
+        if (jahreszeit == _jahreszeit && fest == _fest)
         {
             return;
         }
-        NeuStarten(_projekt?.Datei, _projekt is null ? _fassung : null);
+        (_jahreszeit, _fest) = (jahreszeit, fest);
+        VorschauGeaendert?.Invoke();
+        if (_projekt is null && _fassung is null)
+        {
+            return;
+        }
+        // der Vorrat des Teilbaus gehoert zur alten Wahl
+        _teilbau = new StadtRechnen.Teilbau();
+        Melden(Texte.Ansicht3DBaut);
+        NeubauAnstossen();
     }
 
-    /// <summary>Das Werkzeug mit dieser Stadt (Projekt oder Fassung) und der Wahl der Leiste neu starten; dieses Fenster endet.</summary>
-    private void NeuStarten(string? datei, long? fassung, params string[] dazu)
+    /// <summary>S 0.84.0: die offene Stadt schliessen, bevor dieses Fenster eine andere oeffnet (ein laufender Neubau faellt weg).</summary>
+    private void StadtSchliessen()
     {
-        var o = _ordner;
-        var vorschau = new Ansicht3D.Einstellung(_lichtWahl.Selected == 1, GodotAnsicht.Jahreszeiten[Math.Max(_jahrWahl.Selected, 0)].Wert,
-            GodotAnsicht.Feste[Math.Max(_festWahl.Selected, 0)].Wert);
-        var neu = GodotAnsicht.Argumente(o, datei, vorschau, Skalierung());
-        if (datei is null && fassung is { } n)
+        if (_projekt is { } p)
         {
-            neu.AddRange(["--fassung", n.ToString(CultureInfo.InvariantCulture)]);
+            p.Geaendert -= NeubauAnstossen;
+            p.Geaendert -= InnenProjektGeaendert;
         }
-        neu.AddRange(dazu);
-        OS.CreateProcess(OS.GetExecutablePath(), [.. OS.GetCmdlineArgs().TakeWhile(a => a != "--"), .. neu]);
-        GetTree().Quit(0);
+        if (_teil is null)
+        {
+            _ablauf.Zeigen(null);
+        }
+        _projekt = null;
+        _fassung = null;
+        _neubau = null;
+        _neubauNoetig = false;
+        _neubauUhr = _bildUhr = null;
+        _innenVorwaerm = null;
+        _teilbau = new StadtRechnen.Teilbau();
+        StadtAbbauen();
+        _szene = null;
+        _k = null;
+        _augeGesetzt = false;
+        OrteFuellen();
+        LeistenZeigen();
     }
 
     /// <summary>Projekte des Datenordners (wie "Projekt öffnen") und danach die Fassungen von Stadt 1 (nur ansehen).</summary>
@@ -177,10 +207,7 @@ public partial class Ansicht
         var (datei, fassung) = _eintraege[i];
         if (_d is not null)
         {
-            // eine andere Stadt: das Werkzeug startet sich mit ihr neu (die Darstellung baut je Programmlauf genau eine Stadt auf,
-            // wie das Spiel); dieses Fenster endet danach
-            NeuStarten(datei, fassung);
-            return;
+            StadtSchliessen();
         }
         if (datei is not null)
         {
@@ -212,6 +239,7 @@ public partial class Ansicht
 
     private void Melden(string text)
     {
+        _teil?.Melden(text);
         if (_meldung is not null)
         {
             _meldung.Text = text;

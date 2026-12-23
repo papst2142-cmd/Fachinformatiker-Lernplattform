@@ -1,0 +1,17 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- S 0.84.0 (Weisung GU-45p, Nico „Alles in diesem Patch“): die Oberflaeche des Stadtbau-Werkzeugs ohne Avalonia. Anordnen,
+       Bedienen und Zeichnen sind hier fertig gerechnet und kennen weder Avalonia noch Godot; Godot liefert nur Zeichenbefehle,
+       Textbreiten und Eingaben (src/Stadtbau.Godot). -->
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <RootNamespace>Stadtbau.Bausteine</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <Using Include="Stadtbau.Bausteine" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\Stadtbau.Core\Stadtbau.Core.csproj" />
+    <InternalsVisibleTo Include="Stadtbau.Tests" />
+    <InternalsVisibleTo Include="Stadtbau.Godot" />
+  </ItemGroup>
+</Project>

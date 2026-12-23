@@ -6,6 +6,11 @@
   <PropertyGroup>
     <TargetFramework>net10.0</TargetFramework>
     <EnableDynamicLoading>true</EnableDynamicLoading>
+    <!-- Der Export baut ueber die Projektmappe von Godot. Seit Lauf 1720 stehen Engine, Core und Grundlagen (Werkzeug: auch
+         Stadtbau.Core und Stadtbau.Flaeche) mit eigener Zuordnung Debug/ExportDebug/ExportRelease in der Projektmappe: jedes Projekt
+         baut genau einmal in der Einstellung des Exports (ExportRelease optimiert, Directory.Build.props). Vorher (Umstieg Godot
+         Teil 22) stand hier ShouldUnsetParentConfigurationAndPlatform=false: dann baute jede Bibliothek zweimal, einmal ohne
+         Einstellung (Debug) ueber Core, gleichzeitig in denselben Ordner (Lauf 1720 rot: Datei belegt). -->
     <RootNamespace>Lernplattform.GodotSpiel</RootNamespace>
     <AssemblyName>Lernplattform.Godot</AssemblyName>
     <!-- Godot.NET.Sdk bringt eigene Pakete ohne zentrale Versionsliste mit -->

@@ -4,16 +4,22 @@
 #   bilderprobe.sh <godot> <projektordner> <ausgabeordner> voll        8 Laeufe: {kein Fest/Sommer, Ostern/Fruehling,
 #                                                                       Halloween/Herbst, Weihnachten/Winter} x {niedrig, mittel}
 #   bilderprobe.sh <godot> <projektordner> <ausgabeordner> gegenprobe  Weihnachten/Winter/mittel zweimal (muss gleich sein) und
-#                                                                       einmal ohne Autos und Festgestalten (muss abweichen)
+#                                                                       einmal ohne Autos und Festgestalten (muss abweichen);
+#                                                                       Sommer mit und ohne das Einfaerben gewaehlter Fassaden
+#                                                                       (GU-45v: kein Haus ist gefaerbt, Baeume und alles andere
+#                                                                       muessen bildgleich sein)
 #   bilderprobe.sh <godot> <projektordner> <ausgabeordner> durchwege   A 1.66.1 (GU-29): je Weg der Mess-Fassung (DurchWege) ein Lauf
 #                                                                       wie am Lenovo (Godot ohne Tiefen-Vorpass, override.cfg), das
 #                                                                       naechste Haus durchsichtig; alle vier Laeufe muessen bildgleich
 #                                                                       sein (Vergleich je Bild mit png_lesen/unterschied aus bilderprobe.py)
 # Je Lauf ein Unterordner <fest>_<jahreszeit>_<stufe> mit den Bildern und bilder.txt; Vergleich: bilderprobe.py.
+# A 1.67.1 (Sammelliste 616): steht im Protokoll eines Laufs eine Fehlerzeile, ist die Probe rot (Rueckgabe 1), auch wenn
+# alle Bilder da sind (vorher blieben 417 Ausnahmen an Ostern unbemerkt). Die Vorversion laeuft mit ihrem eigenen Skript.
 set -uo pipefail
 G=$1; p=$(realpath "$2"); aus=$(realpath -m "$3"); satz=${4:-voll}
 liste=$(realpath "$(dirname "$0")/bilderprobe.txt")
 mkdir -p "$aus"
+fehler=0
 lauf() { # $1 Ordnername, dann Schalter
   local name=$1; shift
   local ziel="$aus/$name"; rm -rf "$ziel"; mkdir -p "$ziel"
@@ -22,6 +28,21 @@ lauf() { # $1 Ordnername, dann Schalter
   (cd "$p" && timeout 1200 "$G" --path . --rendering-driver opengl3 --resolution 1280x720 -- --bilderprobe "$liste" "$ziel" "$@" > "$ziel/godot.log" 2>&1)
   local rc=$?
   echo "$name: rc $rc, $((SECONDS - s)) s, $(ls "$ziel"/*.png 2>/dev/null | wc -l) Bilder, $(grep -h "BILDERPROBE \(OK\|FEHLER\)" "$ziel/godot.log" | head -1)"
+  # erlaubt ist nur die eine Zeile des Rechners ohne Tonkarte (ALSA); alles andere (ERROR, SCRIPT ERROR, Ausnahmen) macht rot
+  local funde; funde=$(tr -d '\0' < "$ziel/godot.log" | awk '
+    offen != "" { if (!(offen ~ /status < 0/ && $0 ~ /alsa/)) print offen; offen = "" }
+    /ERROR: |Exception( |:)/ { offen = $0 }
+    END { if (offen != "") print offen }')
+  if [ -n "$funde" ]; then
+    echo "FEHLER: $name: $(echo "$funde" | wc -l) Fehlerzeilen im Protokoll:"
+    echo "$funde" | cut -c1-300 | sort | uniq -c | sort -rn | head -5
+    fehler=1
+  fi
+  # A 1.67.1 (Sammelliste 617): kein Gehweg in einer Farbe der Fest-Deko (Ostereier auf Gehweghoehe)
+  if grep -aqE "Gehwegfarben: [0-9]+, davon Fest-Deko [1-9]" "$ziel/godot.log"; then
+    echo "FEHLER: $name: $(grep -am1 "Gehwegfarben:" "$ziel/godot.log" | cut -c1-200)"
+    fehler=1
+  fi
   rm -rf "$ziel/spiel"
 }
 case "$satz" in
@@ -35,10 +56,13 @@ case "$satz" in
   gegenprobe)
     lauf weihnachten_winter_mittel --fest weihnachten --jahreszeit winter --stufe mittel
     lauf weihnachten_winter_mittel_nochmal --fest weihnachten --jahreszeit winter --stufe mittel
-    lauf weihnachten_winter_mittel_gegenprobe --fest weihnachten --jahreszeit winter --stufe mittel --bilderprobe-gegenprobe ;;
+    lauf weihnachten_winter_mittel_gegenprobe --fest weihnachten --jahreszeit winter --stufe mittel --bilderprobe-gegenprobe
+    lauf kein_sommer_mittel --fest kein --jahreszeit sommer --stufe mittel
+    lauf kein_sommer_mittel_ohne_fassade --fest kein --jahreszeit sommer --stufe mittel --ohne-fassadenfarbe ;;
   durchwege)
     printf '[rendering]\n\ndriver/depth_prepass/enable=false\n' > "$p/override.cfg"
     for w in 1 2 3 4; do lauf weg$w --fest weihnachten --jahreszeit winter --stufe niedrig --bilderprobe-durchsicht --durch-weg $w; done
     rm -f "$p/override.cfg" ;;
   *) echo "Satz unbekannt: $satz"; exit 2 ;;
 esac
+exit $fehler

@@ -1077,14 +1077,12 @@ public sealed partial class StadtSzene
                 }
             }
         }
-        // Sammelliste 264 (Weisung P12-130 Frage 3 = c): Gebaeude faerben (stadtdaten.farben, ohne Feld nichts)
-        if (grafik is not null)
-        {
-            FarbenAnwenden(stadt.Daten, grafik, stuecke, haeuser, umgefaerbt);
-        }
+        // Sammelliste 264 (Weisung P12-130 Frage 3 = c): Gebaeude faerben (stadtdaten.farben, ohne Feld nichts). Die Haupttoene stehen vor
+        // dem Wegfaerben weiterer Tueren fest, gefaerbt wird danach (GU-45v: sonst haengt die Form des Hauses an der gewaehlten Farbe)
+        var hausFarben = grafik is null ? [] : FarbenLesen(stadt.Daten, grafik, stuecke, haeuser, umgefaerbt);
         // A 1.51.0 (Weisung P12-645 Punkt 1, Nico „Ja, genau eine Tuer“): an jedem Haus mit Tuer jede weitere Tuer des Modells vorn (ganze
-        // Breite) und an beiden Seiten in Wandfarbe, auch wo die Tuer des Modells die Tuer ist (Lindenau, Anbau des Gewerbehofs); nach dem Faerben der
-        // Gebaeude (sonst aendert die neue Wandfarbe den Hauptton, nach dem sie das ganze Modell umfaerben)
+        // Breite) und an beiden Seiten in Wandfarbe, auch wo die Tuer des Modells die Tuer ist (Lindenau, Anbau des Gewerbehofs); nach dem Bestimmen
+        // der Haupttoene (sonst aendert die neue Wandfarbe den Hauptton, nach dem das ganze Modell umgefaerbt wird)
         var weitereVorher = new Dictionary<int, GrafikModell?>();
         var weitereNeu = new Dictionary<WeitereEingang, WeitereErgebnis>();
         if (grafik is not null)
@@ -1114,6 +1112,8 @@ public sealed partial class StadtSzene
         {
             vorrat.Weitere = weitereNeu;
         }
+        var ohneFassadenfarbe = new Dictionary<int, GrafikModell>();
+        FarbenAnwenden(hausFarben, i => grafik!.Modell(stuecke[i].Name), umgefaerbt, weitereVorher, ohneFassadenfarbe);
         // Engine-Welle A 1.4.0: das Laufraster entsteht neben der Grundlage weiter (die Eingaben stehen jetzt fest, keine wird
         // danach geaendert); wer Laufraster liest, wartet darauf (der Reihe nach: sofort hier wie bisher)
         var laufraster = LaufrasterSpaeter(breite, tiefe, hindernisse, wasser, gleise, strassen, zugangswege, orte, gehwege, teiche, stege, inseln, [.. zebras, .. furten], gelaende);
@@ -1155,12 +1155,14 @@ public sealed partial class StadtSzene
             FensterTeile = alleFenster.Where(f => teile[f.Teil].Farbe != f.Wand).Select(f => f.Teil).ToHashSet(),
             PlattenTeile = plattenTeile,
             EigeneTuerFarben = Gebaeudefarben.EigeneTueren(stadt.Daten),
+            GewaehlteFassaden = Gebaeudefarben.GewaehlteFassaden(stadt.Daten),
             ZugedeckteFenster = FensterAlt.Value ? new HashSet<int>() : alleFenster.Where(f => teile[f.Teil].Farbe == f.Wand).Select(f => f.Teil).ToHashSet(),
             Zierhaeuser = zierhaeuser,
             Tueren = tueren,
             OrtBloecke = ortBloecke,
             Umgefaerbt = umgefaerbt,
             WeitereVorher = weitereVorher,
+            OhneFassadenfarbe = ohneFassadenfarbe,
             TexturWahl = Texturen.HausWahl(stadt.Daten),
             GebackenesLicht = stadt.Fassung?.Licht,
             Parks = parkFlaechen,

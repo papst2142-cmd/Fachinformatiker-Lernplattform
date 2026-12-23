@@ -263,4 +263,28 @@ public class DatenordnerUpdateTests
             }
         }
     }
+
+    /// <summary>
+    /// Lauf 1724 (Update-Probe am PC, "Projekt nicht in den neuen Datenordner kopiert"): seit dem Startprogramm ohne Oberflaeche lief
+    /// der Datenumzug erst nach der Update-Probe und den Wegen des Update-Boten. Wie bis S 0.83.0 muss er gleich nach Velopack laufen,
+    /// vor jedem anderen Weg des Startprogramms.
+    /// </summary>
+    [Fact]
+    public void Datenumzug_LaeuftGleichNachVelopack_VorProbeUndBote()
+    {
+        var quelle = File.ReadAllText(Path.Combine(Daten.Wurzel, "src", "Stadtbau.Desktop", "Program.cs"));
+        int Stelle(string text)
+        {
+            var i = quelle.IndexOf(text, StringComparison.Ordinal);
+            Assert.True(i >= 0, text + " fehlt");
+            return i;
+        }
+        var velopack = Stelle("VelopackApp.Build()");
+        var umzug = Stelle("Datenumzug.Windows(ordner);");
+        Assert.True(velopack < umzug, "Datenumzug vor Velopack");
+        Assert.True(umzug < Stelle("UpdateProbe.Ausfuehren("), "Datenumzug erst nach der Update-Probe");
+        Assert.True(umzug < Stelle("UpdateBote.Suchen"), "Datenumzug erst nach dem Update-Boten");
+        Assert.True(umzug < Stelle("FensterStarten(args, ordner)"), "Datenumzug erst nach dem Fenster");
+        Assert.Equal(quelle.IndexOf("Datenumzug.Windows(", StringComparison.Ordinal), quelle.LastIndexOf("Datenumzug.Windows(", StringComparison.Ordinal));
+    }
 }

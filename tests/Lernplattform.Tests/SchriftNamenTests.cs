@@ -35,7 +35,7 @@ public partial class SchriftNamenTests
         var funde = new List<string>();
         // Sammelliste 535 (Weisung L-37): auch das Stadtbau-Werkzeug (gleiche Mac-Schriftsuche)
         foreach (var projekt in new[] { "Lernplattform.App", "Lernplattform.Core", "Lernplattform.Engine", "Lernplattform.Desktop", "Lernplattform.Android",
-                     "Stadtbau.App", "Stadtbau.Core", "Stadtbau.Desktop", "Stadtbau.Android" })
+                     "Stadtbau.Flaeche", "Stadtbau.Core", "Stadtbau.Desktop", "Stadtbau.Android", "Stadtbau.Godot" })
         {
             var ordner = Path.Combine(Wurzel(), "src", projekt);
             foreach (var datei in Directory.EnumerateFiles(ordner, "*.*", SearchOption.AllDirectories)

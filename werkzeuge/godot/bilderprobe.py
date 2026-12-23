@@ -219,6 +219,17 @@ def gegenprobe(ordner):
         if not muss_gleich and not anders:
             funde.append("Gegenprobe ohne Autos und Festgestalten zeigt keine Abweichung")
         print("%s: %d von %d Bildern abweichend%s" % (lauf, len(anders), soll, "" if muss_gleich else " (" + ", ".join(anders) + ")"))
+    # GU-45v: das Einfaerben gewaehlter Fassaden darf ohne gefaerbtes Haus kein Bild aendern (vorher aenderte es Laub und Tannen)
+    basis = "kein_sommer_mittel"
+    namen = bilder(ordner, basis) if os.path.isdir(os.path.join(ordner, basis)) else []
+    ohne = basis + "_ohne_fassade"
+    if len(namen) != soll or not os.path.isdir(os.path.join(ordner, ohne)) or bilder(ordner, ohne) != namen:
+        funde.append("Laeufe %s und %s fehlen oder haben nicht %d Bilder" % (basis, ohne, soll))
+    else:
+        anders = [b for b in namen if unterschied(png_lesen(os.path.join(ordner, basis, b)), png_lesen(os.path.join(ordner, ohne, b))) > 0]
+        print("%s: %d von %d Bildern abweichend" % (ohne, len(anders), soll))
+        if anders:
+            funde.append("Fassadenfarbe aendert Bilder ohne gefaerbtes Haus (Baeume?): %s" % ", ".join(anders))
     for z in funde:
         print("FEHLER: " + z)
     if not funde:

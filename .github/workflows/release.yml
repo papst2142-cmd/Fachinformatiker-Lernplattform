@@ -78,12 +78,12 @@ jobs:
           python -I werkzeuge/release/release.py version | tee kennzahlen.txt
           echo "tag=$(grep -m1 '^TAG=' kennzahlen.txt | cut -d= -f2-)" >> "$GITHUB_OUTPUT"
           echo "anzeige=$(grep -m1 '^ANZEIGE=' kennzahlen.txt | cut -d= -f2-)" >> "$GITHUB_OUTPUT"
-      - name: Voller CI-Lauf 37/37 (ohne Werkzeug-Jobs, mit den 18 Jobs godot_spiel) auf diesem Commit oder mit gleichem Tree
+      - name: Voller CI-Lauf 38/38 (ohne Werkzeug-Jobs, mit den 19 Jobs godot_spiel) auf diesem Commit oder mit gleichem Tree
         id: lauf
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          # Weisung GU-04 (Nico GU-02 Frage 1 = a): seit A 1.66.0 dazu die 18 Jobs "godot_spiel / ..." (ci.yml ruft godot_spiel.yml auf)
+          # Weisung GU-04 (Nico GU-02 Frage 1 = a): seit A 1.66.0 dazu die Jobs "godot_spiel / ..." (18, seit A 1.67.1 19) (ci.yml ruft godot_spiel.yml auf)
           soll='android (APK, nur arm64-v8a, Testsignatur)
           pakete (linux-x64)
           pakete (osx-arm64)
@@ -113,6 +113,7 @@ jobs:
           godot_spiel / godot (Mac osx-arm64, Export und Runden)
           godot_spiel / godot (Mac osx-x64, Export und Runden)
           godot_spiel / godot (Windows, kopflos aus dem Paket-Ordner)
+          godot_spiel / godot (Start-Test Spiel, Testkarte und Handy-Probe)
           godot_spiel / godot (erzeugen, Start-Test Linux, Export Windows und Android)
           godot_spiel / release (android mit Godot-Teil, wie ci.yml)
           godot_spiel / release (linux-x64 mit Godot-Teil, wie ci.yml)
@@ -214,9 +215,6 @@ jobs:
           python-version: "3.12"
       - name: Android-Workload
         run: dotnet workload install android --version 10.0.404
-      # Welle G5a (A 1.50.0): der Bau packt die Texturen fuers Handy mit astcenc (ASTC 6x6, werkzeuge/texturen/Texturen.targets)
-      - name: astcenc
-        run: sudo apt-get update -q && sudo apt-get install -y -q astcenc && command -v astcenc
       - name: Schluesseldatei aus dem Geheimnis
         env:
           SCHLUESSEL_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}

@@ -14,6 +14,10 @@
 # nicht passt (434: nach "Dichte 320" galt bis A 1.3.1 die alte Skalierung bis zum naechsten Groessenwechsel). Gegenprobe im
 # selben Lauf: ein neuer Start mit "--ez dichte_gegenprobe true" verhaelt sich wie vor 434; dort MUSS der Schritt "Dichte"
 # eine falsche Skalierung zeigen, sonst saehe die Probe den Fehler nicht. Dasselbe fuer das Werkzeug (435, zweites Argument).
+# S 0.84.0 (Uebergabe GU Teil 29): das Werkzeug ist am Tablet das Godot-Fenster (Activity "Ansicht" im Prozess ":ansicht"). Dort
+# schreibt Ansicht.java ONCREATE und GEAENDERT (Tag KONFIGPROBE), das Godot-Fenster die Zeile ANSICHT (Tag godot, Fenster.Dichte.cs);
+# die Probe laeuft mit der Emulator-APK mit Godot (werkzeuge/stadtbau/ansicht_emulator.sh), die Probe-APKs der Update-Probe haben
+# kein Fenster mehr. Der Prozess, der gleich bleiben muss, ist der Hauptprozess der App (pidof Paket).
 # Aufruf: konfig_probe.sh <ergebnisdatei> [paket] (haengt an die Datei an; ohne Paket die Lernplattform). Rueckgabe 1 = rot.
 set -u
 ERGEBNIS=$1
@@ -23,7 +27,7 @@ trap 'rm -f "$LOG"; adb shell wm density reset >/dev/null 2>&1; adb shell wm siz
 zeile() { echo "$*" | tee -a "$ERGEBNIS"; }
 fehler=0
 rot() { zeile "FEHLER: Konfig-Probe: $*"; fehler=1; }
-lesen() { adb logcat -d -s KONFIGPROBE:I 2>/dev/null | tr -d '\r' | sed -n 's/^.*KONFIGPROBE: //p' > "$LOG"; }
+lesen() { adb logcat -d -s KONFIGPROBE:I godot:I 2>/dev/null | tr -d '\r' | sed -n 's/^.*KONFIGPROBE: //p' > "$LOG"; }
 warten() {   # $1 Muster (grep -E), $2 Mindestzahl Treffer, $3 Sekunden
   local t=0
   while [ "$t" -lt "$3" ]; do lesen; [ "$(grep -cE "$1" "$LOG")" -ge "$2" ] && return 0; sleep 2; t=$((t + 2)); done
@@ -41,6 +45,9 @@ PID=$(adb shell pidof "$PAKET" | tr -d '\r')
 DICHTE=$(adb shell wm density | tr -d '\r' | sed -n 's/^Physical density: //p')
 GROESSE=$(adb shell wm size | tr -d '\r' | sed -n 's/^Physical size: //p')
 zeile "Start: pid $PID, Dichte $DICHTE, Groesse $GROESSE"
+# Lauf 1722: eine nicht aenderbare Activity mit fester Ausrichtung friert Android im Kompatibilitaetsmodus ein (Dichte und
+# Groesse kommen nie an); die Zeilen dazu aus dumpsys stehen als Beleg im Ergebnis
+zeile "Kompatibilitaet: $(adb shell dumpsys activity activities 2>/dev/null | tr -d '\r' | grep -iE 'sizecompat|compatdisplayinsets|letterbox' | head -n 4 | tr -s ' ' | tr '\n' ';')"
 # eine andere Dichte als beim Start (sonst aendert "wm density" nichts)
 NEU=320; [ "$DICHTE" = 320 ] && NEU=280
 n=0

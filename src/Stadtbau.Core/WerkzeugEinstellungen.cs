@@ -95,26 +95,6 @@ public static class WerkzeugEinstellungen
         Aendern(o, obj => obj[Ebenen.Schluessel] = new JsonArray([.. Ebenen.Alle.Where(menge.Contains).Select(e => (JsonNode?)JsonValue.Create(Ebenen.Kennung(e)))]));
     }
 
-    /// <summary>S 0.82.0 (Weisung P12-959, W1): Schluessel der Wahl "Ansicht: bisher / Godot (Test)"; Wert "godot", fehlt = bisher.</summary>
-    public const string AnsichtSchluessel = "ansicht";
-
-    /// <summary>S 0.82.0: "Ansicht: Godot (Test)" gewaehlt? (nur der Text "godot" zaehlt; fehlt oder anderes = bisher)</summary>
-    public static bool AnsichtGodot(Werkzeugordner o) =>
-        Lesen(o, out _) is { } obj && obj[AnsichtSchluessel] is JsonValue v && v.TryGetValue<string>(out var w) && w == "godot";
-
-    /// <summary>Wahl merken: Godot = "godot", bisher = Schluessel weg (Fehler wie <see cref="VollbildSetzen"/>).</summary>
-    public static void AnsichtGodotSetzen(Werkzeugordner o, bool godot) => Aendern(o, obj =>
-    {
-        if (godot)
-        {
-            obj[AnsichtSchluessel] = "godot";
-        }
-        else
-        {
-            obj.Remove(AnsichtSchluessel);
-        }
-    });
-
     private static void Setzen(Werkzeugordner o, string schluessel, bool an) => Setzen(o, schluessel, JsonValue.Create(an));
 
     private static void Setzen(Werkzeugordner o, string schluessel, JsonNode wert) => Aendern(o, obj => obj[schluessel] = wert);
