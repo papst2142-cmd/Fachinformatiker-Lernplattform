@@ -43,12 +43,12 @@ public partial class LernStart : Control
         }
         var skala = double.Parse(Wert("--skala") ?? "1", CultureInfo.InvariantCulture);
         GetWindow().ContentScaleFactor = (float)skala;
+        LernSymbol.Skala = (float)skala;   // vor dem Thema: Schrift-Varianten und Symbole haengen an der Skala
         _palette = Farbwelt.Berechne(_args.Contains("--dunkel") ? Farbwelt.Dunkel : Farbwelt.Hell, Farbwelt.StandardGrundfarbe, Farbwelt.StandardHintergrund);
         _thema = LernThema.Bauen(_palette);
         Theme = _thema;
         SetAnchorsPreset(LayoutPreset.FullRect);
         // Lerninhalte und Lernstand laden schon im Hintergrund, waehrend der Startbildschirm steht
-        LernSymbol.Skala = (float)skala;
         // EE-W2: --fragen <datei> = feste Fragen (eine je Zeile) und fester Zufall der Antworten, gleiche Frage wie das App-Bild
         var feste = Wert("--fragen") is { } fragenDatei ? File.ReadAllLines(fragenDatei).Where(z => z.Length > 0).ToList() : null;
         var laden = Task.Run(() => LernDaten.Laden(Wert("--lernstand"), feste is not null));

@@ -25,7 +25,14 @@ internal static class LernSymbol
         {
             var bild = new Image();
             bild.LoadSvgFromString(svg, Skala);
-            t = ImageTexture.CreateFromImage(bild);
+            var tex = ImageTexture.CreateFromImage(bild);
+            // Raster in Skala-Bildpunkten, Groesse aber in logischen Punkten: sonst vergroessert ContentScaleFactor das Symbol
+            // ein zweites Mal (150 %: Auswahlkreis 45 statt 30 Bildpunkte, Fund Bildpaar 150 %)
+            if (Skala != 1)
+            {
+                tex.SetSizeOverride(new Vector2I((int)Math.Round(bild.GetWidth() / Skala), (int)Math.Round(bild.GetHeight() / Skala)));
+            }
+            t = tex;
             Vorrat[schluessel] = t;
         }
         return t;

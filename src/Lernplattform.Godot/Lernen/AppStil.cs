@@ -44,7 +44,9 @@ internal static class AppStil
             v = new FontVariation { BaseFont = basis };
             // Zeile = 1,1719 x Groesse auf ganze Bildpunkte gerundet
             var oben = (int)Math.Round(0.9277 * groesse - basis.GetAscent(groesse));
-            var hoehe = (int)Math.Round(1.1719 * groesse);
+            // Bei Skala != 1 rundet die App die Zeile auf Geraete-Bildpunkte (150 %: 14 pt = 24,6 -> 25); Godot kann nur ganze
+            // logische Punkte (16 = 24 Bildpunkte, je Zeile 1 zu wenig). Darum der naechste ganze logische Wert zur gerundeten App-Hoehe.
+            var hoehe = (int)Math.Round(Math.Round(1.1719 * groesse * LernSymbol.Skala) / LernSymbol.Skala);
             v.SetSpacing(TextServer.SpacingType.Top, oben);
             v.SetSpacing(TextServer.SpacingType.Bottom, hoehe - (int)(basis.GetAscent(groesse) + basis.GetDescent(groesse)) - oben);
             Varianten[schluessel] = v;
