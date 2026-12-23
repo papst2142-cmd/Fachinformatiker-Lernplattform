@@ -11,6 +11,12 @@ public sealed partial class Start : Node
     public override void _Ready()
     {
         var args = OS.GetCmdlineUserArgs();
+        if (args.Contains(Oberflaechenprobe.Probe.Schalter))
+        {
+            // Weisung EE-W1: gemeinsame Oberflaechen-Probe (eigener Baukasten gegen echte Godot-Controls), das Werkzeug bleibt unveraendert
+            AddChild(new Oberflaechenprobe.Probe(args));
+            return;
+        }
         AddChild(args.Length == 0 || args.Contains("--fenster") ? new Flaeche.Fenster(args) : GD.Load<PackedScene>("res://Ansicht.tscn").Instantiate());
     }
 }
