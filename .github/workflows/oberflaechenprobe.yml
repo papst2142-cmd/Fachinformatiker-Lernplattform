@@ -59,13 +59,16 @@ jobs:
           bash werkzeuge/godot/export.sh linux aus/spiel
       - name: App bauen (heutige Lernplattform, fuer den Lern-Start)
         run: dotnet build src/Lernplattform.Desktop -c Release 2>&1 | grep -E " error |Build succeeded" | sort -u
+      # Lauf 1: mit Vulkan ueber lavapipe lief der Schritt 90 min ohne Ergebnis (Protokoll verloren); ohne Grafikchip
+      # misst die Probe wie lokal ueber OpenGL (llvmpipe), Grafikweg in jeder Ergebniszeile (grafik)
       - name: Laeufe Werkzeug und Lernen (alle gezaehlt)
+        timeout-minutes: 45
         run: |
           set -uo pipefail
           mkdir -p ergebnis
           rc=0
-          xvfb-run -a -s "-screen 0 1920x1080x24" bash werkzeuge/oberflaechenprobe/laeufe.sh werkzeug aus/ansicht/Ansicht "$N" ergebnis/linux_werkzeug.jsonl || rc=1
-          xvfb-run -a -s "-screen 0 1920x1080x24" bash werkzeuge/oberflaechenprobe/laeufe.sh lernen aus/spiel/Spiel "$N" ergebnis/linux_lernen.jsonl || rc=1
+          xvfb-run -a -s "-screen 0 1920x1080x24" bash werkzeuge/oberflaechenprobe/laeufe.sh werkzeug aus/ansicht/Ansicht "$N" ergebnis/linux_werkzeug.jsonl --rendering-driver opengl3 || rc=1
+          xvfb-run -a -s "-screen 0 1920x1080x24" bash werkzeuge/oberflaechenprobe/laeufe.sh lernen aus/spiel/Spiel "$N" ergebnis/linux_lernen.jsonl --rendering-driver opengl3 || rc=1
           python3 -I werkzeuge/oberflaechenprobe/auswerten.py ergebnis/linux_werkzeug.jsonl ergebnis/linux_lernen.jsonl
           exit $rc
       - name: Lern-Start von aussen (App gegen Godot abwechselnd, frischer Datenordner je Lauf)
@@ -80,7 +83,7 @@ jobs:
           for i in $(seq 1 "$N"); do
             d=$(mktemp -d)
             LERNPLATTFORM_DATEN=$d LERNPLATTFORM_TON=aus bash werkzeuge/oberflaechenprobe/fenster_zeit.sh app ergebnis/linux_lernstart.jsonl "$APP" || rc=1
-            bash werkzeuge/oberflaechenprobe/fenster_zeit.sh godot ergebnis/linux_lernstart.jsonl aus/spiel/Spiel res://Lernen/LernStart.tscn || rc=1
+            bash werkzeuge/oberflaechenprobe/fenster_zeit.sh godot ergebnis/linux_lernstart.jsonl aus/spiel/Spiel res://Lernen/LernStart.tscn --rendering-driver opengl3 || rc=1
             rm -rf "$d"
           done
           exit $rc
@@ -98,10 +101,10 @@ jobs:
             for m in hell dunkel; do
               f=""; [ $m = dunkel ] && f=--dunkel
               for w in eigen godot; do
-                timeout 120 aus/ansicht/Ansicht -- --oberflaechenprobe --weg $w --hand --skala $s $f --bild "$PWD/bilder/werkzeug_${w}_${s}_${m}.png" --ende > /dev/null 2>&1
-                timeout 120 aus/ansicht/Ansicht -- --oberflaechenprobe --weg $w --hand --dialog --skala $s $f --bild "$PWD/bilder/werkzeug_${w}_${s}_${m}.png" --ende > /dev/null 2>&1
+                timeout 120 aus/ansicht/Ansicht --rendering-driver opengl3 -- --oberflaechenprobe --weg $w --hand --skala $s $f --bild "$PWD/bilder/werkzeug_${w}_${s}_${m}.png" --ende > /dev/null 2>&1
+                timeout 120 aus/ansicht/Ansicht --rendering-driver opengl3 -- --oberflaechenprobe --weg $w --hand --dialog --skala $s $f --bild "$PWD/bilder/werkzeug_${w}_${s}_${m}.png" --ende > /dev/null 2>&1
               done
-              timeout 120 aus/spiel/Spiel res://Lernen/LernStart.tscn -- --lernen --markieren --skala $s $f --bild "$PWD/bilder/lernen_${s}_${m}" --ende 2>&1 | grep -a LERNPROBE
+              timeout 120 aus/spiel/Spiel res://Lernen/LernStart.tscn --rendering-driver opengl3 -- --lernen --markieren --skala $s $f --bild "$PWD/bilder/lernen_${s}_${m}" --ende 2>&1 | grep -a LERNPROBE
             done
           done
           EOF
@@ -150,6 +153,7 @@ jobs:
           done
           echo "FEHLER: kein Grafiktreiber lieferte ein Ergebnis"; exit 1
       - name: Laeufe Werkzeug und Lernen (alle gezaehlt)
+        timeout-minutes: 45
         shell: bash
         run: |
           set -uo pipefail
