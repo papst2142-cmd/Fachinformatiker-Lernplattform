@@ -1,5 +1,15 @@
 # Änderungen
 
+## A 1.67.2
+Fehlerbehebung im Spiel auf Handy und Tablet: die Steuerung mit den Fingern bleibt nicht mehr hängen.
+
+- Der Daumen auf dem Stick lässt die Figur wieder gehen, auch wenn vorher ein anderer Finger auf dem Bild lag, während sich das Handy öffnete, das Spiel geladen hat oder eine Systemgeste (zum Beispiel vom Rand wischen) dazwischenkam. Vorher konnte sich die Figur danach gar nicht mehr bewegen, und zwei Daumen haben nur noch gezoomt.
+- Die runden Knöpfe (Auge, Handy, Hineingehen, Haltungen) reagieren jetzt auch, wenn schon ein Daumen auf dem Stick liegt.
+- Hältst du den Daumen kurz still auf dem Stick, bleibt der Stick, wie er ist.
+- Nach einer Zugreise und nach dem Wechsel des Platzes folgt die Kamera der Figur in der neuen Stadt, und Antippen und Hineingehen wirken dort.
+- „Bericht senden“ zeigt die Werte des Spiels jetzt vollständig und misst zusätzlich die Bedienung mit den Fingern. Wird ein Bericht doch einmal zu lang, endet er an einer ganzen Zeile mit einem Hinweis, statt mitten im Wort abzubrechen.
+- Lernstand und Spielstände bleiben erhalten.
+
 ## A 1.67.1
 Fehlerbehebungen im Spiel: Wartende an Festtagen, Gehwege an Ostern und gleichmäßigere Bilder in großen Städten.
 

@@ -34,7 +34,7 @@ public partial class Haupt
         if (_kameraFuehrung is null && _kern?.Spiel is { } spiel)
         {
             EinstellungenDerKameraLesen(_kern);
-            _kameraFuehrung = new KameraFuehrung(spiel);
+            _kameraFuehrung = new KameraFuehrung(spiel) { OhneLoesung = EingabeOhneLoesung };
             // Umstieg Godot (GU-02, L5): Ich-Sicht an/aus und Blickrichtung an den Bildschirmleser wie die App (IchAnsage)
             _kameraFuehrung.IchAnsage += (_, text) => HudVorlesen(text);
             // Punkte wie Tafel und HUD (TafelMassstab, P2-C/P2-C2): Finger, Sticks, freier Bereich und Schilder in denselben Punkten
@@ -146,6 +146,38 @@ public partial class Haupt
         _stick = Vector2.Zero;
     }
 
+    /// <summary>
+    /// A 1.67.2 (Weisung GU-45an Punkt 3, selbst gefunden): ein neu geoeffneter Kern (Zugreise, anderer Platz) hat ein neues Spiel;
+    /// die Kameraregeln gehoeren zum alten (<see cref="KameraFuehrung.Spiel"/>). Bis A 1.67.1 blieben sie: Antippen und Hineingehen
+    /// gingen an das geschlossene Spiel, die Kamera folgte dessen Figur, gemerkte Finger blieben. Jetzt baut <see cref="KameraJetzt"/>
+    /// sie fuer das neue Spiel neu (Optionen neu gelesen, keine Finger); die Zahl verlorener Loslassen bleibt fuer den Bericht.
+    /// </summary>
+    private void KameraNeuFuerNeuenKern()
+    {
+        if (EingabeOhneLoesung || _kameraFuehrung is not { } f)
+        {
+            return;
+        }
+        _verloreneLoslassenVorher += f.VerloreneLoslassen;
+        _kameraFuehrung = null;
+        _stick = Vector2.Zero;
+        (_eingabeFigur, _eingabeDrehung, _eingabeNeigung) = ((float.NaN, float.NaN), float.NaN, float.NaN);
+    }
+
+    /// <summary>Verlorene Loslassen frueherer Kameraregeln dieses Prozesses (<see cref="KameraNeuFuerNeuenKern"/>).</summary>
+    private int _verloreneLoslassenVorher;
+
+    /// <summary>Alle verlorenen Loslassen dieses Prozesses, deren Finger ein neuer Druck mit derselben Nummer loeste.</summary>
+    private int VerloreneLoslassenGesamt => _verloreneLoslassenVorher + (_kameraFuehrung?.VerloreneLoslassen ?? 0);
+
+    /// <summary>
+    /// Nur fuer die Gegenprobe der Eingabe-Probe (<c>--eingabeprobe-ohne-loesung</c>): Stand A 1.67.1 (kein Nachziehen des
+    /// Loslassens, Fokusverlust laesst Finger liegen, Knoepfe nur ueber die nachgebildete Maus, alte Kameraregeln nach neuem Kern).
+    /// </summary>
+    internal static bool EingabeOhneLoesung => _eingabeOhneLoesung ??= AlleArgs().Contains("--eingabeprobe-ohne-loesung");
+
+    private static bool? _eingabeOhneLoesung;
+
     /// <summary>A 1.67.2 (Weisung GU-45al Punkt 2): Eingabe-Messung fuer den Bericht (Logik/Eingabemessung.cs).</summary>
     private readonly Eingabemessung _eingabe = new();
 
@@ -173,7 +205,7 @@ public partial class Haupt
     /// </summary>
     private void LoslassenNachziehen(InputEvent e)
     {
-        if (_kameraFuehrung is not { } f)
+        if (EingabeOhneLoesung || _kameraFuehrung is not { } f)
         {
             return;
         }
@@ -200,11 +232,16 @@ public partial class Haupt
     /// </summary>
     private void FingerAlleLos(Eingabemessung.Grund grund)
     {
+        if (EingabeOhneLoesung && grund == Eingabemessung.Grund.Fokus)
+        {
+            return;
+        }
         if (_kameraFuehrung is { } f && (f.FingerGemerkt > 0 || f.StickZustand.Aktiv))
         {
             _eingabe.Verloren(grund);
             f.FingerAlleLos();
         }
+        HudRund.AlleLos();
         _stick = Vector2.Zero;
     }
 
@@ -214,7 +251,7 @@ public partial class Haupt
         {
             return;
         }
-        var handy = OS.GetName() == "Android";
+        var handy = FingerWieHandy;
         var p = _punktFaktor;
         switch (e)
         {
@@ -249,7 +286,7 @@ public partial class Haupt
             case InputEventScreenTouch t:
                 if (t.Pressed)
                 {
-                    f.FingerAuf(t.Index, t.Position.X / p, t.Position.Y / p);
+                    f.FingerAuf(t.Index, t.Position.X / p, t.Position.Y / p, t.LongPress);
                 }
                 else if (t.Canceled)
                 {

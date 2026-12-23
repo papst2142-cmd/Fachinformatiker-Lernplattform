@@ -128,7 +128,7 @@ public partial class Haupt
         {
             return;
         }
-        _hud = new SpielHud(SpielHud.Optionen.AusOrdner(Datenordner()), OS.GetName() == "Android" || Arg("--hud-daumen"));
+        _hud = new SpielHud(SpielHud.Optionen.AusOrdner(Datenordner()), FingerWieHandy || Arg("--hud-daumen"));
         if (!_eingabeKnoepfe)
         {
             // A 1.67.2 (GU-45al Punkt 2): Druck und Tippen jedes runden Knopfs zaehlen (einmal je Prozess)
@@ -1200,6 +1200,12 @@ public partial class HudRund : Control
             _unten = false;
             Losgelassen?.Invoke();
         }
+        // A 1.67.2 (GU-45an): wie Godots TouchScreenButton (NOTIFICATION_VISIBILITY_CHANGED) ist ein Knopf, der verschwindet, los;
+        // sein Loslassen bekaeme er sonst nie (Godot gibt es nur an sichtbare Oberflaeche)
+        else if (what == NotificationVisibilityChanged && !IsVisibleInTree())
+        {
+            Abbrechen();
+        }
     }
 
     /// <summary>
@@ -1211,13 +1217,36 @@ public partial class HudRund : Control
     /// <summary>Finger, der den Knopf gerade drueckt (-1 = keiner oder die Maus).</summary>
     private int _finger = -1;
 
+    /// <summary>
+    /// A 1.67.2 (Weisung GU-45an Punkt 1/3): alle runden Knoepfe los, ohne Tippen (das Spiel sieht das Loslassen nicht mehr:
+    /// Fokus verloren, Pause, Abbruch durch das System). Ruft <c>Haupt.FingerAlleLos</c>.
+    /// </summary>
+    public static void AlleLos() => AlleLosen?.Invoke();
+
+    private static event Action? AlleLosen;
+
+    public override void _EnterTree() => AlleLosen += Abbrechen;
+
+    public override void _ExitTree()
+    {
+        AlleLosen -= Abbrechen;
+        Abbrechen();
+    }
+
+    /// <summary>Druck endet ohne Tippen (Finger oder Maus).</summary>
+    public void Abbrechen()
+    {
+        _finger = -1;
+        Los(Vector2.Zero, Zeiger, true);
+    }
+
     public override void _GuiInput(InputEvent e)
     {
         // A 1.67.2 (Weisung GU-45al): am Geraet zaehlt jeder Finger (Godot bildet nur aus EINEM Finger eine Maus nach; lag schon ein
         // Daumen auf dem Stick, reagierte kein Knopf, und haengt dieser eine Finger, reagierte nie mehr einer). Die nachgebildete
         // Maus zaehlt dort nicht mehr, sonst kaeme ein Tippen doppelt. In der Rolle des Spiel-Handys (WischenDurch) wie bisher die
         // Maus: dort zieht die Rolle mit ihr.
-        if (!WischenDurch && e is InputEventScreenTouch t)
+        if (!WischenDurch && !Haupt.EingabeOhneLoesung && e is InputEventScreenTouch t)
         {
             if (t.Pressed && _finger < 0 && !_unten)
             {
@@ -1232,7 +1261,7 @@ public partial class HudRund : Control
             AcceptEvent();
             return;
         }
-        if (!WischenDurch && e is InputEventScreenDrag d)
+        if (!WischenDurch && !Haupt.EingabeOhneLoesung && e is InputEventScreenDrag d)
         {
             if (d.Index == _finger)
             {
@@ -1243,7 +1272,7 @@ public partial class HudRund : Control
         }
         if (e is InputEventMouseButton { ButtonIndex: MouseButton.Left } m)
         {
-            if (!WischenDurch && m.Device == InputEvent.DeviceIdEmulation)
+            if (!WischenDurch && !Haupt.EingabeOhneLoesung && m.Device == InputEvent.DeviceIdEmulation)
             {
                 AcceptEvent();
                 return;

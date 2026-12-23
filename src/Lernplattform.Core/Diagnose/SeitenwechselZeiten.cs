@@ -147,6 +147,8 @@ public sealed class SeitenwechselZeiten
             letzte.RemoveAt(0);
             text = Zusammen();
         }
-        return Encoding.UTF8.GetByteCount(text) <= DateiMax ? text : text[..(DateiMax / 4)];
+        // A 1.67.2 (Weisung GU-45am Punkt 2): passt es dann noch nicht, ganze Zeilen und eine Hinweiszeile statt der ersten
+        // DateiMax / 4 Zeichen mitten im Wort (bis A 1.67.1 fehlte dann ohne Hinweis alles danach)
+        return Encoding.UTF8.GetByteCount(text) <= DateiMax ? text : Spiel.Probe.BildZeiten.AnZeilenGekuerzt(text, DateiMax);
     }
 }

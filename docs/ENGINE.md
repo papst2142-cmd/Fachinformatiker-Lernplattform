@@ -1,4 +1,10 @@
-# Die eigene Engine (Spiel und Stadtbau-Werkzeug)
+# Die Engine (Spiel und Stadtbau-Werkzeug)
+
+**Seit 23.12.2026 (Nico, Weisungen GU-45ag/45ah): Godot ist die Engine und wird vollumfänglich genutzt.** Die frühere
+Festlegung „nur unsere eigene Engine“ (P12-142) gilt nicht mehr. Eigener Code, den Godot fertig bietet, darf raus, wenn es
+sich lohnt; jeder Plan stellt dafür ehrlich gegenüber, was Godot bietet und was wir selbst pflegen (Zeilen belegt, Kosten,
+gemessener Gewinn, eigene Meinung). Was dieses Blatt unten „Engine“ nennt, ist der gemeinsame Datenkern von Spiel und
+Werkzeug (Stadt, Netze, Modelle, Prüfregeln) und die Godot-Darstellung; seine Regeln (Grenzen, Formate) gelten weiter.
 
 Stand A 1.16.0 / S 0.64.0 (zuerst A 0.62.1 / S 0.37.1, Weisungen P12-175/P12-176; zuletzt „Engine festigen 3“, Weisung
 P12-395/P12-399). Dieses Blatt erklärt, woraus die 3D-Stadt besteht,

@@ -123,6 +123,7 @@ public partial class Haupt
         SpielKernBeenden();
         _kern = null;
         _kernGemeldet = false;
+        KameraNeuFuerNeuenKern();
         SpielKernStarten();
     }
 
@@ -382,7 +383,7 @@ public partial class Haupt
             _gehTasten.Add(geh);
         }
         // je System nur eine Art (Android meldet einen Finger sonst zusaetzlich als Maus: zwei Wege, zwei Ereignisse)
-        var handy = OS.GetName() == "Android";
+        var handy = FingerWieHandy;
         if (!handy && e is InputEventMouseButton { ButtonIndex: MouseButton.Left } m)
         {
             TippenMelden(m.Pressed, m.Position);

@@ -205,6 +205,9 @@ public sealed class KameraFuehrung
     /// </summary>
     public int VerloreneLoslassen { get; private set; }
 
+    /// <summary>Nur fuer die Gegenprobe der Eingabe-Probe im Godot-Teil (<c>--eingabeprobe-ohne-loesung</c>): Finger wie bis A 1.67.1.</summary>
+    public bool OhneLoesung { get; init; }
+
     /// <summary>Gerade gemerkte Finger (gewoehnliche Finger und Stick-Kandidaten, ohne laufende Sticks); fuer Messung und Proben.</summary>
     public int FingerGemerkt => _zeiger.Count + _kandidatPunkt.Count;
 
@@ -227,11 +230,19 @@ public sealed class KameraFuehrung
         return war;
     }
 
-    /// <summary>Finger setzt auf.</summary>
-    public void FingerAuf(long id, double x, double y)
+    /// <summary>
+    /// Finger setzt auf. <paramref name="langerDruck"/> = Godot meldet einen schon liegenden Finger nach etwa einer halben Sekunde
+    /// Stillhalten noch einmal als Druck (Android, Godot 4.8 <c>GodotGestureHandler.onLongPress</c>, dieselbe Nummer, ohne Loslassen
+    /// davor); das ist derselbe Finger und kein verlorenes Loslassen, darum bleibt er wie er ist (A 1.67.2, Weisung GU-45an Punkt 3).
+    /// </summary>
+    public void FingerAuf(long id, double x, double y, bool langerDruck = false)
     {
+        if (langerDruck && FingerBekannt(id) && !OhneLoesung)
+        {
+            return;
+        }
         // A 1.67.2 (GU-45al): dieselbe Nummer ist noch gemerkt = ihr Loslassen ging verloren; erst loesen, dann neu nehmen
-        if (FingerBekannt(id) && FingerVerwerfen(id))
+        if (!OhneLoesung && FingerBekannt(id) && FingerVerwerfen(id))
         {
             VerloreneLoslassen++;
         }
