@@ -115,7 +115,7 @@ taskkill //IM Ansicht.exe //F >/dev/null 2>&1 || true
 [ "$ist" = "$VERSION" ] || fehler "nach dem Update ist current\\Stadtbau.exe Version '$ist' statt $VERSION"
 test -f "$INST/current/ansicht/Ansicht.exe" || fehler "current\\ansicht\\Ansicht.exe fehlt nach dem Update"
 if ls "$INST/current" | grep -qi "^Avalonia"; then fehler "nach dem Update liegt noch Avalonia im Programmordner"; fi
-grep -v " update.log$" "$ARB/vorher.txt" > "$ARB/ohne_log.txt"
+grep -v "[ *]update.log$" "$ARB/vorher.txt" > "$ARB/ohne_log.txt"
 summen -c "$ARB/ohne_log.txt" || fehler "Daten nach dem Update veraendert oder weg"
 log_nur_angehaengt "nach dem Update"
 echo "Probe 3/4: S $ALT_VERSION -> S $VERSION, Fenster in ansicht\\, kein Avalonia, alle ${#DATEIEN[@]} Dateien gleich"
@@ -141,6 +141,6 @@ echo "Probe 5: das Fenster startet, Daten weiter gleich"
 "$INST/Update.exe" --silent uninstall || echo "Update.exe Rueckgabe $?"
 for _ in $(seq 1 30); do [ -e "$INST/current/Stadtbau.exe" ] || break; sleep 2; done
 [ ! -e "$INST/current/Stadtbau.exe" ] || fehler "Deinstallation hat $INST\\current nicht entfernt"
-grep -v " update.log$\| fehler.log$" "$ARB/vorher.txt" > "$ARB/nach_deinst.txt"
+grep -v "[ *]update.log$\|[ *]fehler.log$" "$ARB/vorher.txt" > "$ARB/nach_deinst.txt"
 summen -c "$ARB/nach_deinst.txt" || fehler "Daten nach der Deinstallation weg"
 echo "Update-Probe S $ALT_VERSION -> S $VERSION: alles gut"
