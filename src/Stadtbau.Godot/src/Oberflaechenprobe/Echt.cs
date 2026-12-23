@@ -43,12 +43,44 @@ internal static class Thema
 
     public static Font Fett { get; private set; } = null!;
 
-    public static Theme Bauen(Schriften schriften, Palette palette)
+    public static Font Normal { get; private set; } = null!;
+
+    public static Font Halbfett { get; private set; } = null!;
+
+    private static float _skala = 1;
+    private static readonly Dictionary<(ulong, int), FontVariation> Varianten = [];
+
+    /// <summary>
+    /// Schrift in der Zeilenhoehe des eigenen Baukastens (wie Avalonia nach hhea: Zeile = 1,1719 x Groesse); Godot misst Roboto
+    /// nach OS/2 hoeher (14 Punkte = 20 statt 16,4), jede Zeile der Liste war dadurch hoeher. Ausgleich mit Godots FontVariation
+    /// (Abstand oben/unten), auf Geraete-Bildpunkte aufgerundet wie der eigene Baukasten (<c>Element.Auf</c>).
+    /// </summary>
+    public static Font Schrift(Font basis, int groesse)
     {
+        var schluessel = (basis.GetInstanceId(), groesse);
+        if (!Varianten.TryGetValue(schluessel, out var v))
+        {
+            v = new FontVariation { BaseFont = basis };
+            var oben = (int)Math.Round(0.9277 * groesse - basis.GetAscent(groesse));
+            // der eigene Baukasten rundet jede Textgroesse auf das Geraeteraster AUF (Element.Auf): 12 Punkte = 14,06 -> 15
+            var hoehe = (int)Math.Round(Math.Ceiling((1.171875 * groesse * _skala) - 0.001) / _skala);
+            v.SetSpacing(TextServer.SpacingType.Top, oben);
+            v.SetSpacing(TextServer.SpacingType.Bottom, hoehe - (int)(basis.GetAscent(groesse) + basis.GetDescent(groesse)) - oben);
+            Varianten[schluessel] = v;
+        }
+        return v;
+    }
+
+    public static Theme Bauen(Schriften schriften, Palette palette, float skala = 1)
+    {
+        _skala = skala;
+        Varianten.Clear();
         Fett = schriften.Datei(new Stadtbau.Bausteine.Typeface(Stadtbau.Bausteine.FontFamily.Default, Weight: Stadtbau.Bausteine.FontWeight.Bold));
+        Halbfett = schriften.Datei(new Stadtbau.Bausteine.Typeface(Stadtbau.Bausteine.FontFamily.Default, Weight: Stadtbau.Bausteine.FontWeight.SemiBold));
+        Normal = schriften.Datei(new Stadtbau.Bausteine.Typeface(Stadtbau.Bausteine.FontFamily.Default));
         var t = new Theme
         {
-            DefaultFont = schriften.Datei(new Stadtbau.Bausteine.Typeface(Stadtbau.Bausteine.FontFamily.Default)),
+            DefaultFont = Schrift(Normal, Groessen["Normal"]),
             DefaultFontSize = Groessen["Normal"],
         };
         t.SetColor("font_color", "Label", Farben.Von("text"));
@@ -133,10 +165,8 @@ internal partial class TextBlock : Label
         Text = text;
         AutowrapMode = umbruch ? TextServer.AutowrapMode.WordSmart : TextServer.AutowrapMode.Off;
         AddThemeFontSizeOverride("font_size", Thema.Groessen[groesse]);
-        if (fett)
-        {
-            AddThemeFontOverride("font", Thema.Fett);
-        }
+        AddThemeFontOverride("font", Thema.Schrift(fett ? Thema.Fett : Thema.Normal, Thema.Groessen[groesse]));
+        AddThemeConstantOverride("line_spacing", 0);
         AddThemeColorOverride("font_color", Farben.Von(farbe));
         MouseFilter = MouseFilterEnum.Ignore;
     }
@@ -159,8 +189,8 @@ internal partial class Border : PanelContainer
 
     public void InnenAbstand(int waagerecht, int senkrecht)
     {
-        _stil.ContentMarginLeft = _stil.ContentMarginRight = waagerecht;
-        _stil.ContentMarginTop = _stil.ContentMarginBottom = senkrecht;
+        _stil.ContentMarginLeft = _stil.ContentMarginRight = waagerecht + _stil.BorderWidthTop;
+        _stil.ContentMarginTop = _stil.ContentMarginBottom = senkrecht + _stil.BorderWidthTop;
     }
 
     public int Ecken { set => _stil.SetCornerRadiusAll(value); }
@@ -224,8 +254,9 @@ internal partial class Button : PanelContainer
         {
             foreach (var s in (StyleBoxFlat[])[_normal, _drueber, _fokus])
             {
-                s.ContentMarginLeft = s.ContentMarginRight = value.Waagerecht;
-                s.ContentMarginTop = s.ContentMarginBottom = value.Senkrecht;
+                // Godot misst den Innenabstand ab der Aussenkante, der Baukasten innerhalb des Rands (1): Rand mitzaehlen
+                s.ContentMarginLeft = s.ContentMarginRight = value.Waagerecht + 1;
+                s.ContentMarginTop = s.ContentMarginBottom = value.Senkrecht + 1;
             }
         }
     }
@@ -274,5 +305,57 @@ internal partial class TextBox : LineEdit
     {
         VirtualKeyboardEnabled = true;
         CustomMinimumSize = new Vector2(360, 0);
+    }
+}
+
+/// <summary>
+/// Waagerechter Farbverlauf mit runden Ecken (der betonte Knopf des Werkzeugs: <c>VerlaufW.primary</c>). Godots StyleBoxFlat kennt
+/// keinen Verlauf; ein kleiner Shader zeichnet ihn (wie <c>Verlauf</c> der Lernprobe), hinter dem Knopftext (ShowBehindParent).
+/// </summary>
+internal sealed partial class Verlauf : Control
+{
+    private static Shader? _shader;
+    private readonly ShaderMaterial _material;
+
+    public Verlauf((string Von, string Bis) farben, float ecke)
+    {
+        _shader ??= new Shader
+        {
+            Code = """
+                shader_type canvas_item;
+                uniform vec4 von : source_color;
+                uniform vec4 bis : source_color;
+                uniform vec2 groesse;
+                uniform float ecke;
+                void fragment() {
+                    vec2 p = UV * groesse;
+                    vec2 h = groesse * 0.5;
+                    float r = min(ecke, min(h.x, h.y));
+                    vec2 q = abs(p - h) - (h - vec2(r));
+                    float d = length(max(q, 0.0)) + min(max(q.x, q.y), 0.0) - r;
+                    COLOR = vec4(mix(von, bis, UV.x).rgb, clamp(0.5 - d, 0.0, 1.0));
+                }
+                """,
+        };
+        _material = new ShaderMaterial { Shader = _shader };
+        _material.SetShaderParameter("von", Color.FromHtml(farben.Von));
+        _material.SetShaderParameter("bis", Color.FromHtml(farben.Bis));
+        _material.SetShaderParameter("ecke", ecke);
+        Material = _material;
+        MouseFilter = MouseFilterEnum.Ignore;
+    }
+
+    public override void _Draw()
+    {
+        _material.SetShaderParameter("groesse", Size);
+        DrawRect(new Rect2(Vector2.Zero, Size), Colors.White);
+    }
+
+    public override void _Notification(int what)
+    {
+        if (what == NotificationResized)
+        {
+            QueueRedraw();
+        }
     }
 }
