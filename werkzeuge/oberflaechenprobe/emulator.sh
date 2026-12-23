@@ -13,6 +13,10 @@ fehler=0
 for apk in "$ansicht" "$spiel"; do adb install -r "$apk" 2>&1 | tail -n 1; done
 adb shell settings put secure immersive_mode_confirmations confirmed > /dev/null 2>&1 || true
 adb logcat -G 16M > /dev/null 2>&1 || true
+# Lauf 7: Bildschirmtastatur blieb zu (Hoehe 0, mInputShown=false): das Emulator-Geraet hat eine Hardware-Tastatur, dann zeigt
+# Android die Bildschirmtastatur nur mit dieser Einstellung (wie ein Tablet ohne angesteckte Tastatur)
+adb shell settings put secure show_ime_with_hard_keyboard 1 > /dev/null 2>&1 || true
+echo "Bildschirmtastatur trotz Hardware-Tastatur: $(adb shell settings get secure show_ime_with_hard_keyboard | tr -d '\r')"
 adb shell wm size | tr -d '\r'; adb shell wm density | tr -d '\r'
 # Die Godot-Exporte haben kein Startsymbol (show_in_app_library=false, sie laufen sonst in der App): Activity aus dumpsys
 # (Lauf 1 der Probe: "No activity found" ueber die Kategorie LAUNCHER)
@@ -80,6 +84,8 @@ hand lernen_tastatur "$A_SPIEL" "--lernstart,--lernen,--tastatur" "LERNPROBE han
 tb=$(adb shell pm list packages 2>/dev/null | tr -d '\r' | grep -E "talkback|marvin" | head -n 1)
 echo "TalkBack-Paket: ${tb:-fehlt}" | tee "$aus/talkback.txt"
 if [ -n "$tb" ]; then
+  # Lauf 7: der Baum zeigte nur die Frage "Allow Android Accessibility Suite to send you notifications?" ueber dem Spiel
+  adb shell pm grant com.google.android.marvin.talkback android.permission.POST_NOTIFICATIONS > /dev/null 2>&1 || true
   adb shell settings put secure enabled_accessibility_services com.google.android.marvin.talkback/com.google.android.marvin.talkback.TalkBackService
   adb shell settings put secure accessibility_enabled 1
 fi
