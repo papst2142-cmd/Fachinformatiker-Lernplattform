@@ -129,10 +129,16 @@ for _ in $(seq 1 30); do
   sleep 1
 done
 sleep 3
-taskkill //IM Ansicht.exe //F >/dev/null 2>&1 || true
+laeuft=nein
+if tasklist //FI "IMAGENAME eq Ansicht.exe" 2>/dev/null | grep -qi "Ansicht.exe"; then laeuft=ja; fi
+# Reihenfolge (Lauf 1727): erst das Startprogramm beenden, dann das Fenster. Das Startprogramm schreibt jedes Fenster-Ende mit
+# Code ungleich 0 in den ersten 20 s als Startfehler nach fehler.log (gewollt, FensterStarten); ein erzwungenes Ende durch die
+# Probe ist kein Startfehler und darf dort nicht landen. Ein echter Absturz vorher steht weiter in fehler.log (Pruefung unten).
 taskkill //IM Stadtbau.exe //F >/dev/null 2>&1 || true
 wait "$start" 2>/dev/null || true
+taskkill //IM Ansicht.exe //F >/dev/null 2>&1 || true
 [ "$fenster" = ja ] || fehler "das neue Startprogramm hat das Fenster (Ansicht.exe) nicht gestartet"
+[ "$laeuft" = ja ] || fehler "das Fenster (Ansicht.exe) ging in den ersten 3 s von selbst wieder zu"
 summen -c "$ARB/ohne_log.txt" || fehler "Daten nach dem ersten Start veraendert (fehler.log: Startfehler?)"
 log_nur_angehaengt "nach dem ersten Start"
 echo "Probe 5: das Fenster startet, Daten weiter gleich"
