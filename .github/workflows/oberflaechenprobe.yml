@@ -1,0 +1,238 @@
+# Weisung EE-W1 (Umbau-Thread "Eine Engine", gemeinsame Oberflaechen-Probe Werkzeug + Lernen): eigener Lauf nur fuer die Probe,
+# kein Teil von ci.yml, release.yml oder einem Merge-Tor. Je 10 Laeufe mit Streuung, alle gezaehlt, auf Linux, Windows und im
+# Android-Emulator (Tablet), dazu Bilder (Skala 1/1,5/2, hell/dunkel), Lern-Start Godot gegen heutige App (Linux, von aussen),
+# Velopack mit Godot-Export als Hauptprogramm (Windows) und TalkBack-Probe (Emulator). Skripte: werkzeuge/oberflaechenprobe/.
+# Laeuft nur auf dem Zweig des Umbau-Threads oder von Hand.
+name: oberflaechenprobe
+
+on:
+  push:
+    branches: ["claude/project-thread-jcqp4u"]
+    paths: ["src/Stadtbau.Godot/**", "src/Lernplattform.Godot/**", "werkzeuge/oberflaechenprobe/**", ".github/workflows/oberflaechenprobe.yml"]
+  workflow_dispatch:
+    inputs:
+      laeufe:
+        description: "Laeufe je Weg"
+        default: "10"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: oberflaechenprobe-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  GODOT_VERSION: "4.8"
+  N: ${{ inputs.laeufe || '10' }}
+  DOTNET_CLI_TELEMETRY_OPTOUT: "1"
+  DOTNET_NOLOGO: "1"
+  AVALONIA_TELEMETRY_OPTOUT: "1"
+
+jobs:
+  linux:
+    name: linux (10 Laeufe, Bilder, Lern-Start gegen App)
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-dotnet@v5
+        with:
+          global-json-file: global.json
+      - name: Godot zwischenspeichern
+        id: godot-cache
+        uses: actions/cache@v5
+        with:
+          path: |
+            ~/godot
+            ~/.local/share/godot/export_templates
+          key: godot-${{ env.GODOT_VERSION }}-mono-spiel-v1
+      - name: Godot und Vorlagen laden
+        if: steps.godot-cache.outputs.cache-hit != 'true'
+        run: bash werkzeuge/godot/holen.sh
+      - name: Pakete
+        run: sudo apt-get update -q && sudo apt-get install -y -q xvfb mesa-vulkan-drivers xdotool imagemagick > /dev/null
+      - name: Exporte Linux (Werkzeug-Ansicht und Spiel)
+        run: |
+          set -euo pipefail
+          bash werkzeuge/godot/export.sh linux aus/ansicht werkzeug
+          bash werkzeuge/godot/export.sh linux aus/spiel
+      - name: App bauen (heutige Lernplattform, fuer den Lern-Start)
+        run: dotnet build src/Lernplattform.Desktop -c Release 2>&1 | grep -E " error |Build succeeded" | sort -u
+      - name: Laeufe Werkzeug und Lernen (alle gezaehlt)
+        run: |
+          set -uo pipefail
+          mkdir -p ergebnis
+          rc=0
+          xvfb-run -a -s "-screen 0 1920x1080x24" bash werkzeuge/oberflaechenprobe/laeufe.sh werkzeug aus/ansicht/Ansicht "$N" ergebnis/linux_werkzeug.jsonl || rc=1
+          xvfb-run -a -s "-screen 0 1920x1080x24" bash werkzeuge/oberflaechenprobe/laeufe.sh lernen aus/spiel/Spiel "$N" ergebnis/linux_lernen.jsonl || rc=1
+          python3 -I werkzeuge/oberflaechenprobe/auswerten.py ergebnis/linux_werkzeug.jsonl ergebnis/linux_lernen.jsonl
+          exit $rc
+      - name: Lern-Start von aussen (App gegen Godot abwechselnd, frischer Datenordner je Lauf)
+        if: always()
+        run: |
+          set -uo pipefail
+          app=$(find src/Lernplattform.Desktop/bin/Release -name Lernplattform -type f -perm -u+x | head -n 1)
+          echo "App: $app"
+          cat > /tmp/lernstart.sh <<'EOF'
+          set -uo pipefail
+          rc=0
+          for i in $(seq 1 "$N"); do
+            d=$(mktemp -d)
+            LERNPLATTFORM_DATEN=$d LERNPLATTFORM_TON=aus bash werkzeuge/oberflaechenprobe/fenster_zeit.sh app ergebnis/linux_lernstart.jsonl "$APP" || rc=1
+            bash werkzeuge/oberflaechenprobe/fenster_zeit.sh godot ergebnis/linux_lernstart.jsonl aus/spiel/Spiel res://Lernen/LernStart.tscn || rc=1
+            rm -rf "$d"
+          done
+          exit $rc
+          EOF
+          APP=$app xvfb-run -a -s "-screen 0 1920x1080x24" bash /tmp/lernstart.sh; rc=$?
+          python3 -I werkzeuge/oberflaechenprobe/auswerten.py ergebnis/linux_lernstart.jsonl
+          exit $rc
+      - name: Bilder (Skala 1/1,5/2, hell/dunkel, Dialog, Markieren)
+        if: always()
+        run: |
+          set -uo pipefail
+          mkdir -p bilder
+          cat > /tmp/bilder.sh <<'EOF'
+          for s in 1 1.5 2; do
+            for m in hell dunkel; do
+              f=""; [ $m = dunkel ] && f=--dunkel
+              for w in eigen godot; do
+                timeout 120 aus/ansicht/Ansicht -- --oberflaechenprobe --weg $w --hand --skala $s $f --bild "$PWD/bilder/werkzeug_${w}_${s}_${m}.png" --ende > /dev/null 2>&1
+                timeout 120 aus/ansicht/Ansicht -- --oberflaechenprobe --weg $w --hand --dialog --skala $s $f --bild "$PWD/bilder/werkzeug_${w}_${s}_${m}.png" --ende > /dev/null 2>&1
+              done
+              timeout 120 aus/spiel/Spiel res://Lernen/LernStart.tscn -- --lernen --markieren --skala $s $f --bild "$PWD/bilder/lernen_${s}_${m}" --ende 2>&1 | grep -a LERNPROBE
+            done
+          done
+          EOF
+          xvfb-run -a -s "-screen 0 1920x1080x24" bash /tmp/bilder.sh
+          ls -la bilder | head -60
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: oberflaechenprobe-linux
+          path: |
+            ergebnis/
+            bilder/
+          if-no-files-found: warn
+
+  windows:
+    name: windows (Grafiktreiber, 10 Laeufe, Velopack-Probe)
+    runs-on: windows-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-dotnet@v5
+        with:
+          global-json-file: global.json
+      - name: Windows-Anzeige 1920 x 1080
+        shell: pwsh
+        run: Set-DisplayResolution -Width 1920 -Height 1080 -Force
+      - name: Exporte Windows (Werkzeug-Ansicht und Spiel)
+        shell: bash
+        run: |
+          set -euo pipefail
+          bash werkzeuge/godot/export.sh windows aus/ansicht werkzeug
+          bash werkzeuge/godot/export.sh windows aus/spiel
+      - name: Grafiktreiber waehlen (Runner ohne Grafikchip; erster, der ein Ergebnis liefert)
+        id: treiber
+        shell: bash
+        run: |
+          set -uo pipefail
+          mkdir -p ergebnis
+          for t in "vulkan" "d3d12" "opengl3_angle --rendering-method gl_compatibility"; do
+            rm -f t.jsonl
+            timeout 180 aus/ansicht/Ansicht.exe --rendering-driver $t -- --oberflaechenprobe --weg eigen --karten 60 --aus "$(cygpath -w "$PWD/t.jsonl")" > /dev/null 2>&1
+            echo "Treiber $t: Rueckgabe $?, Ergebnis: $(cut -c1-200 t.jsonl 2>/dev/null || echo keins)" | tee -a ergebnis/windows_treiber.txt
+            if [ -s t.jsonl ]; then echo "schalter=--rendering-driver $t" >> "$GITHUB_OUTPUT"; echo "Gewaehlt: $t"; exit 0; fi
+          done
+          echo "FEHLER: kein Grafiktreiber lieferte ein Ergebnis"; exit 1
+      - name: Laeufe Werkzeug und Lernen (alle gezaehlt)
+        shell: bash
+        run: |
+          set -uo pipefail
+          rc=0
+          bash werkzeuge/oberflaechenprobe/laeufe.sh werkzeug aus/ansicht/Ansicht.exe "$N" ergebnis/windows_werkzeug.jsonl ${{ steps.treiber.outputs.schalter }} || rc=1
+          bash werkzeuge/oberflaechenprobe/laeufe.sh lernen aus/spiel/Spiel.exe "$N" ergebnis/windows_lernen.jsonl ${{ steps.treiber.outputs.schalter }} || rc=1
+          python werkzeuge/oberflaechenprobe/auswerten.py ergebnis/windows_werkzeug.jsonl ergebnis/windows_lernen.jsonl
+          exit $rc
+      - name: Velopack-Probe (Godot-Export als Hauptprogramm)
+        if: always()
+        shell: bash
+        run: |
+          set -uo pipefail
+          dotnet tool install -g vpk --version 1.2.161 > /dev/null
+          export PATH="$PATH:$USERPROFILE/.dotnet/tools"
+          {
+            vpk pack -u EEProbeAnsicht -v 1.0.0 -p aus/ansicht -e Ansicht.exe -o vp 2>&1 | tail -n 15
+            ls -la vp
+            s=$SECONDS
+            timeout 300 vp/EEProbeAnsicht-win-Setup.exe --silent; echo "Setup Rueckgabe $? nach $((SECONDS - s)) s"
+            ziel="$LOCALAPPDATA/EEProbeAnsicht"
+            ls -la "$ziel" "$ziel/current" 2>&1 | head -30
+            rm -f v.jsonl
+            timeout 180 "$ziel/current/Ansicht.exe" ${{ steps.treiber.outputs.schalter }} -- --oberflaechenprobe --weg eigen --karten 60 --aus "$(cygpath -w "$PWD/v.jsonl")" > /dev/null 2>&1
+            echo "Start aus der Installation: Rueckgabe $?, Ergebnis: $(cut -c1-200 v.jsonl 2>/dev/null || echo keins)"
+          } 2>&1 | tee ergebnis/windows_velopack.txt
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: oberflaechenprobe-windows
+          path: ergebnis/
+          if-no-files-found: warn
+
+  emulator:
+    name: emulator (Tablet, 10 Laeufe, Bilder, Tastatur, TalkBack)
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-dotnet@v5
+        with:
+          global-json-file: global.json
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: "17"
+      - name: Godot zwischenspeichern
+        id: godot-cache
+        uses: actions/cache@v5
+        with:
+          path: |
+            ~/godot
+            ~/.local/share/godot/export_templates
+          key: godot-${{ env.GODOT_VERSION }}-mono-spiel-v1
+      - name: Godot und Vorlagen laden
+        if: steps.godot-cache.outputs.cache-hit != 'true'
+        run: bash werkzeuge/godot/holen.sh
+      - name: Exporte Android x86_64 (nur Emulator, Wegwerf-Schluessel, nie ausgeliefert)
+        run: |
+          set -euo pipefail
+          bash werkzeuge/godot/export.sh android-x64 aus werkzeug
+          bash werkzeuge/godot/export.sh android-x64 aus
+          ls -la aus
+      - name: KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: Laeufe im Emulator (Tablet pixel_c, Android 14)
+        timeout-minutes: 90
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          arch: x86_64
+          target: google_apis
+          profile: pixel_c
+          disable-animations: true
+          emulator-options: -no-window -gpu swangle_indirect -no-snapshot -noaudio -no-boot-anim
+          script: bash werkzeuge/oberflaechenprobe/emulator.sh aus/Ansicht_x86_64.apk aus/Spiel_x86_64.apk ${{ env.N }} emulator
+      - name: Auswertung
+        if: always()
+        run: python3 -I werkzeuge/oberflaechenprobe/auswerten.py emulator/emulator.jsonl
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: oberflaechenprobe-emulator
+          path: emulator/
+          if-no-files-found: warn

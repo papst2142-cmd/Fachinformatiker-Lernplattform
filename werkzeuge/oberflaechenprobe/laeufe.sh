@@ -18,13 +18,15 @@ lauf() { # $1 Nummer, Rest: Argumente
   else echo "Lauf $i: $(tail -n 1 "$aus" | cut -c1-240)"; fi
 }
 touch "$aus"
+# Windows (Git-Bash): Godot ist ein natives Programm und braucht den Pfad als Windows-Pfad
+ausn=$aus; if command -v cygpath > /dev/null; then ausn=$(cygpath -w "$aus"); fi
 for i in $(seq 1 "$n"); do
   case "$art" in
     werkzeug)
-      lauf "$i-eigen" "$@" -- --oberflaechenprobe --weg eigen --aus "$aus"
-      lauf "$i-godot" "$@" -- --oberflaechenprobe --weg godot --aus "$aus" ;;
+      lauf "$i-eigen" "$@" -- --oberflaechenprobe --weg eigen --aus "$ausn"
+      lauf "$i-godot" "$@" -- --oberflaechenprobe --weg godot --aus "$ausn" ;;
     lernen)
-      lauf "$i" res://Lernen/LernStart.tscn "$@" -- --messen --aus "$aus" ;;
+      lauf "$i" res://Lernen/LernStart.tscn "$@" -- --messen --aus "$ausn" ;;
     *) echo "FEHLER: unbekannte Art $art"; exit 2 ;;
   esac
 done
