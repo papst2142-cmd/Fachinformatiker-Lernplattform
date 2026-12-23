@@ -108,7 +108,7 @@ public static class Tannenersatz
     /// (nach x, dann z) bekommt jeder Baum Art, Schnee und Form, die mit seinen schon zugeteilten Nachbarn (Abstand bis 4, naeher
     /// zaehlt mehr) am wenigsten uebereinstimmen; bei Gleichstand entscheidet ein fester Wert aus der Lage. Grosse Gruppen gleicher
     /// Modelle (ab <see cref="Instanzen.MindestLagen"/>) behalten eine Art (sonst zerfiele ihr gemeinsames Zeichnen, Messung P12-642:
-    /// +3 750 Dreiecke), Schnee und Form dort nach <see cref="NachLage"/>. Gleiche Stadt = gleiche Wahl, Spiel und Werkzeug gleich.
+    /// +3 750 Dreiecke), fest je Baumart (<see cref="GrosseArt"/>), Schnee und Form dort nach <see cref="NachLage"/>. Gleiche Stadt = gleiche Wahl, Spiel und Werkzeug gleich.
     /// Die Namen der Stuecke bleiben (Pruefungen, Laternen, Licht und Tueren sehen die heutigen Modelle); nur das Zeichnen nimmt
     /// den Ersatz (<see cref="StadtSzene.Zeichenmodell"/>).
     /// </summary>
@@ -128,23 +128,23 @@ public static class Tannenersatz
         }
         alle.Sort((a, b) => a.Ort.X != b.Ort.X ? a.Ort.X.CompareTo(b.Ort.X) : a.Ort.Y.CompareTo(b.Ort.Y));
         // Gruppen, die heute gemeinsam gezeichnet werden (ab Instanzen.MindestLagen gleiche Modelle), bleiben EINE Art: sonst
-        // zerfallen sie in kleine Gruppen ohne Instancing (Messung P12-642: +3 750 Dreiecke im Nahbild). Feste Art der Reihe
-        // nach (Name sortiert) A1, B2, A2, B1; alle anderen Tannen je Baum verschieden von ihren Nachbarn
+        // zerfallen sie in kleine Gruppen ohne Instancing (Messung P12-642: +3 750 Dreiecke im Nahbild). Die Art ist fest je
+        // Baumart (GrosseArt); alle anderen Tannen je Baum verschieden von ihren Nachbarn
         var gross = alle.GroupBy(x => Grundname(x.Liste[x.Nr].Name)).Where(g => g.Count() >= Instanzen.MindestLagen)
             .Select(g => g.Key).OrderBy(n => n, StringComparer.Ordinal).ToList();
-        int[] reihe = [11, 22, 12, 21];
         var gesetzt = new List<(Vector2 Ort, int Art, bool Mehr, bool Schlank)>();
         var frei = new List<(IReadOnlyList<ModellStueck> Liste, int Nr, Vector2 Ort)>();
         foreach (var (liste, nr, ort) in alle)
         {
-            var g = gross.IndexOf(Grundname(liste[nr].Name));
+            var name = Grundname(liste[nr].Name);
+            var g = gross.IndexOf(name);
             if (g < 0)
             {
                 frei.Add((liste, nr, ort));
                 continue;
             }
             // grosse Gruppe: eine Art, Schnee und Form nach der Lage (wie die Grafikkarte im gemeinsamen Netz)
-            var fest = reihe[g % reihe.Length];
+            var fest = ArtNachReihe.Value ? ArtenNachReihe[g % ArtenNachReihe.Length] : GrosseArt(name);
             var (mehr, schlank) = NachLage(ort.X, ort.Y);
             gesetzt.Add((ort, fest, mehr, schlank));
             ergebnis[ort] = new Wahl(fest, mehr, schlank);
@@ -178,6 +178,47 @@ public static class Tannenersatz
             ergebnis[ort] = new Wahl(beste.Art, beste.Mehr, beste.Schlank);
         }
         return ergebnis;
+    }
+
+    /// <summary>Gegenprobe (Tests): Art der grossen Gruppen wie bis S 0.84.0 nach dem Platz in der Liste aller grossen Gruppen.</summary>
+    public static bool ArtNachReiheFuerTests
+    {
+        get => ArtNachReihe.Value;
+        set => ArtNachReihe.Value = value;
+    }
+
+    private static readonly AsyncLocal<bool> ArtNachReihe = new();
+    private static readonly int[] ArtenNachReihe = [11, 22, 12, 21];
+
+    /// <summary>
+    /// SL 622 (Weisung GU-45as): feste Art einer grossen Gruppe je Baumart. Bis S 0.84.0 bekam die Gruppe die Art nach ihrem Platz in
+    /// der sortierten Liste ALLER grossen Gruppen der Stadt (A1, B2, A2, B1 der Reihe nach): wuchs irgendwo eine andere Baumart ueber
+    /// <see cref="Instanzen.MindestLagen"/> (z. B. weil ein gedrehtes Haus eine Tanne an seiner Stelle tauscht), rutschten alle
+    /// folgenden Gruppen weiter und wechselten in der ganzen Stadt ihre Art; „Haus drehen“ baute dadurch fast alle Stadtteile neu.
+    /// Jetzt haengt die Art nur am eigenen Namen. Die Tabelle gibt der geltenden Stadt 1 (Fassungen 2 bis 9) und der Paket-Stadt
+    /// (grosse Gruppen gy-pine, wd-tree_4_a) dieselbe Art wie bisher. In Fassung 1 (nur wd-tree_4_a gross) und der Testkarte
+    /// (fuenf grosse Gruppen) wechselt wd-tree_4_a von A1 nach B2, mit ihr wenige freie Nachbar-Tannen.
+    /// Unbekannte Namen (heute keine) nach einem festen Wert aus dem Namen.
+    /// </summary>
+    public static int GrosseArt(string grundname) => grundname switch
+    {
+        "gy-pine" or "gy-pine-fall" => 11,
+        "gy-pine-crooked" or "gy-pine-fall-crooked" => 22,
+        "tree_large" => 12,
+        "tree_small" => 21,
+        "wd-tree_4_a" => 22,
+        _ => Arten[(int)(NameHash(grundname) % (uint)Arten.Length)],
+    };
+
+    /// <summary>Fester Wert eines Namens (FNV-1a, gleich auf jedem Rechner; string.GetHashCode wechselt je Prozess).</summary>
+    private static uint NameHash(string name)
+    {
+        var h = 2166136261u;
+        foreach (var c in name)
+        {
+            h = (h ^ c) * 16777619u;
+        }
+        return h;
     }
 
     /// <summary>Feste Wahl einer Tanne: Art (11, 12, 21, 22), mehr Schnee, Hoehe wie heute.</summary>
