@@ -15,7 +15,7 @@ adb logcat -G 16M > /dev/null 2>&1 || true
 adb shell wm size | tr -d '\r'; adb shell wm density | tr -d '\r'
 # Die Godot-Exporte haben kein Startsymbol (show_in_app_library=false, sie laufen sonst in der App): Activity aus dumpsys
 # (Lauf 1 der Probe: "No activity found" ueber die Kategorie LAUNCHER)
-akt() { adb shell dumpsys package "$1" | tr -d '\r' | grep -oE "$1/[A-Za-z0-9_.]+" | sort -u | grep -m 1 -E "GodotApp$|Godot" || adb shell dumpsys package "$1" | tr -d '\r' | grep -oE "$1/[A-Za-z0-9_.]+" | head -n 1; }
+akt() { adb shell dumpsys package "$1" | tr -d '\r' | grep -oE "$1/[A-Za-z0-9_.]+" | sort -u | grep -m 1 -E "/com.godot.game.GodotApp$" || adb shell dumpsys package "$1" | tr -d '\r' | grep -oE "$1/[A-Za-z0-9_.]+" | head -n 1; }
 for p in io.github.papst2142cmd.stadtbau.ansicht io.github.papst2142cmd.lernplattform.spiel; do
   echo "Activities von $p:"; adb shell dumpsys package "$p" | tr -d '\r' | grep -oE "$p/[A-Za-z0-9_.]+" | sort -u
 done
@@ -42,7 +42,10 @@ lauf() { # $1 Name, $2 Activity, $3 Parameter, $4 Kennwort der Zeile
     echo "${z#"$4 "}" | python3 -I -c 'import json,sys; d=json.loads(sys.stdin.read()); d["system"]="Android-Emulator"; print(json.dumps(d))' >> "$jsonl"
     echo "Lauf $1: $(tail -n 1 "$jsonl" | cut -c1-240)"
   else
-    echo "FEHLER: Lauf $1 ohne Ergebnis"; adb logcat -d > "$aus/lauf_$1.logcat.txt"; tail -n 30 "$aus/lauf_$1.logcat.txt"; fehler=1
+    echo "FEHLER: Lauf $1 ohne Ergebnis"; adb logcat -d > "$aus/lauf_$1.logcat.txt"
+    # Lauf 3: das Ende des Protokolls zeigte nur Systemzeilen; jetzt die Zeilen von Godot, Start und Abstuerzen
+    grep -aiE "godot|AndroidRuntime|FATAL|START u0|Displayed|ActivityTaskManager" "$aus/lauf_$1.logcat.txt" | grep -v SwiftShader | tail -n 40; fehler=1
+    [ "$1" = "1-eigen" ] && { echo "FEHLER: schon der erste Lauf ohne Ergebnis, Abbruch (keine 30 gleichen Fehlversuche)"; exit 1; }
   fi
 }
 for i in $(seq 1 "$n"); do
