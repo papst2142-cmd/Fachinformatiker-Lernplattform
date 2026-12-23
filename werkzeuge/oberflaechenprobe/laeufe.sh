@@ -18,6 +18,8 @@ lauf() { # $1 Nummer, Rest: Argumente
   else echo "Lauf $i: $(tail -n 1 "$aus" | cut -c1-240)"; fi
 }
 touch "$aus"
+# ganzer Pfad: Godot unter Windows rechnet einen relativen Pfad vom Ordner des Programms aus (Lauf 1 der Probe)
+aus="$(cd "$(dirname "$aus")" && pwd)/$(basename "$aus")"
 # Windows (Git-Bash): Godot ist ein natives Programm und braucht den Pfad als Windows-Pfad
 ausn=$aus; if command -v cygpath > /dev/null; then ausn=$(cygpath -w "$aus"); fi
 for i in $(seq 1 "$n"); do

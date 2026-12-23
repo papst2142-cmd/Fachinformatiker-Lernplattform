@@ -132,7 +132,18 @@ internal sealed partial class Probe(string[] argumente) : Node
         GD.Print("OBERFLAECHENPROBE " + text);
         if (Wert("--aus") is { } aus)
         {
-            File.AppendAllText(aus, text + "\n");
+            // Lauf 1 der Probe (Windows): ein falscher Pfad warf hier, das Programm endete nie und lief bis zur Zeitgrenze;
+            // jetzt endet es sofort mit Rueckgabe 1 und nennt den Pfad
+            try
+            {
+                File.AppendAllText(aus, text + "\n");
+            }
+            catch (Exception fehler) when (fehler is IOException or UnauthorizedAccessException)
+            {
+                GD.PrintErr("FEHLER: Ergebnis nicht geschrieben: " + Path.GetFullPath(aus) + ": " + fehler.Message);
+                GetTree().Quit(1);
+                return;
+            }
         }
         GetTree().Quit();
     }

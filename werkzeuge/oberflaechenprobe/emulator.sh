@@ -13,9 +13,15 @@ for apk in "$ansicht" "$spiel"; do adb install -r "$apk" 2>&1 | tail -n 1; done
 adb shell settings put secure immersive_mode_confirmations confirmed > /dev/null 2>&1 || true
 adb logcat -G 16M > /dev/null 2>&1 || true
 adb shell wm size | tr -d '\r'; adb shell wm density | tr -d '\r'
-akt() { adb shell cmd package resolve-activity --brief -c android.intent.category.LAUNCHER "$1" | tail -n 1 | tr -d '\r'; }
+# Die Godot-Exporte haben kein Startsymbol (show_in_app_library=false, sie laufen sonst in der App): Activity aus dumpsys
+# (Lauf 1 der Probe: "No activity found" ueber die Kategorie LAUNCHER)
+akt() { adb shell dumpsys package "$1" | tr -d '\r' | grep -oE "$1/[A-Za-z0-9_.]+" | sort -u | grep -m 1 -E "GodotApp$|Godot" || adb shell dumpsys package "$1" | tr -d '\r' | grep -oE "$1/[A-Za-z0-9_.]+" | head -n 1; }
+for p in io.github.papst2142cmd.stadtbau.ansicht io.github.papst2142cmd.lernplattform.spiel; do
+  echo "Activities von $p:"; adb shell dumpsys package "$p" | tr -d '\r' | grep -oE "$p/[A-Za-z0-9_.]+" | sort -u
+done
 A_ANSICHT=$(akt io.github.papst2142cmd.stadtbau.ansicht); A_SPIEL=$(akt io.github.papst2142cmd.lernplattform.spiel)
 echo "Activities: $A_ANSICHT / $A_SPIEL"
+{ [ -n "$A_ANSICHT" ] && [ -n "$A_SPIEL" ]; } || { echo "FEHLER: Activity nicht gefunden"; exit 1; }
 starten() { # $1 Activity, $2 Parameter (Komma-Liste)
   adb shell am force-stop "${1%%/*}"; adb logcat -c
   adb shell am start -S -W -n "$1" --esa command_line_params "$2" | tr -d '\r' | grep -E "TotalTime|WaitTime|Status" | tr '\n' ' '; echo

@@ -142,7 +142,9 @@ jobs:
           mkdir -p ergebnis
           for t in "vulkan" "d3d12" "opengl3_angle --rendering-method gl_compatibility"; do
             rm -f t.jsonl
-            timeout 180 aus/ansicht/Ansicht.exe --rendering-driver $t -- --oberflaechenprobe --weg eigen --karten 60 --aus "$(cygpath -w "$PWD/t.jsonl")" > /dev/null 2>&1
+            timeout 180 aus/ansicht/Ansicht.exe --rendering-driver $t -- --oberflaechenprobe --weg eigen --karten 60 --aus "$(cygpath -w "$PWD/t.jsonl")" > t.log 2>&1
+            # Lauf 1: "vulkan" fiel ohne VK_KHR_surface selbst auf Direct3D 12 zurueck; die echte Grafik steht im Protokoll
+            grep -aE "Using Device|switching to|OpenGL API" t.log | head -n 3 | tee -a ergebnis/windows_treiber.txt
             echo "Treiber $t: Rueckgabe $?, Ergebnis: $(cut -c1-200 t.jsonl 2>/dev/null || echo keins)" | tee -a ergebnis/windows_treiber.txt
             if [ -s t.jsonl ]; then echo "schalter=--rendering-driver $t" >> "$GITHUB_OUTPUT"; echo "Gewaehlt: $t"; exit 0; fi
           done
