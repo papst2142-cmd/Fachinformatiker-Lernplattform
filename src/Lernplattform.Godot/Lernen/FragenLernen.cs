@@ -194,6 +194,9 @@ internal sealed partial class FragenLernen : ScrollContainer
 
     private Uebung U => _daten.Uebung;
 
+    /// <summary>EE-W3 F2: die angezeigte Uhr (Beleg, dass sie laeuft).</summary>
+    public string UhrText => _uhr.Text;
+
     /// <summary>Wie "Session starten": feste Fragen (Probe <c>--fragen</c>) in dieser Reihenfolge, sonst wie die App gemischt.</summary>
     public void Starten(IReadOnlyList<string>? feste = null)
     {

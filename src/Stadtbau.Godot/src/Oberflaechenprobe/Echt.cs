@@ -85,16 +85,21 @@ internal static class Thema
         };
         t.SetColor("font_color", "Label", Farben.Von("text"));
         t.SetColor("font_color", "LineEdit", Farben.Von("text"));
-        t.SetColor("caret_color", "LineEdit", Farben.Von("focus"));
-        t.SetColor("selection_color", "LineEdit", Farben.Von("accent") with { A = 0.4f });
-        var feld = new StyleBoxFlat { BgColor = Farben.Von("card_alt"), BorderColor = Farben.Von("field_border") };
+        // EE-W3 F3: Textfeld 1:1 wie TextBox des Werkzeugs (Stadtbau.Flaeche/Texte.cs): Flaeche card, Rand 1 border_hi, mit Fokus
+        // Rand 1 accent, Ecken 8, Innenabstand 10/6 (plus Rand), Markierung border_hi, Schreibmarke in Textfarbe
+        t.SetColor("caret_color", "LineEdit", Farben.Von("text"));
+        t.SetColor("selection_color", "LineEdit", Farben.Von("border_hi"));
+        t.SetConstant("caret_width", "LineEdit", 2);
+        var feld = new StyleBoxFlat { BgColor = Farben.Von("card"), BorderColor = Farben.Von("border_hi") };
         feld.SetBorderWidthAll(1);
-        feld.SetCornerRadiusAll(6);
-        feld.SetContentMarginAll(6);
+        feld.SetCornerRadiusAll(8);
+        feld.ContentMarginLeft = feld.ContentMarginRight = 10 + 1;
+        feld.ContentMarginTop = feld.ContentMarginBottom = 6 + 1;
         t.SetStylebox("normal", "LineEdit", feld);
+        // Godot zeichnet "focus" UEBER "normal": nur der Rand in accent
         var fokus = (StyleBoxFlat)feld.Duplicate();
-        fokus.BorderColor = Farben.Von("focus");
-        fokus.SetBorderWidthAll(2);
+        fokus.BorderColor = Farben.Von("accent");
+        fokus.DrawCenter = false;
         t.SetStylebox("focus", "LineEdit", fokus);
         var fenster = new StyleBoxFlat { BgColor = Farben.Von("card"), BorderColor = Farben.Von("border_hi") };
         fenster.SetBorderWidthAll(1);

@@ -79,8 +79,11 @@ internal sealed class EigenWeg : IWeg
 
     public void DialogOeffnen()
     {
+        // EE-W3 F3: wie im echten Werkzeug (BlueprintUmbenennenAsync) steht das Feld IN einem Stapel; Dialog.Zeigen sucht das Feld
+        // nur unter den Nachfahren des Inhalts und setzt dann Fokus und Markierung (vorher stand das Feld selbst als Inhalt da, darum
+        // zeigte das Eigenbau-Bild weder Fokus noch Markierung, anders als das Werkzeug heute)
         var feld = new TextBox { Text = "Neue Quest" };
-        _ = Dialog.Zeigen("Quest umbenennen", feld, "Übernehmen", "Abbrechen");
+        _ = Dialog.Zeigen("Quest umbenennen", new StackPanel { Children = { feld } }, "Übernehmen", "Abbrechen");
     }
 
     public void DialogSchliessen() => Dialog.AlleSchliessen();

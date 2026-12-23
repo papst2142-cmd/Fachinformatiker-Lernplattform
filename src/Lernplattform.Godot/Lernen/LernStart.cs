@@ -13,7 +13,7 @@ namespace Lernplattform.GodotLernen;
 /// <c>res://Lernen/LernStart.tscn</c> auf der Befehlszeile; das Spiel und die App bleiben unveraendert.
 /// <para>Schalter nach <c>--</c>: <c>--skala 1|1.5|2</c>, <c>--dunkel</c>, <c>--lernen</c> (selbst "Lernen" tippen), <c>--messen</c> (selbst "Lernen" tippen, drei Fragen
 /// beantworten, Zeiten messen, beenden), <c>--aus &lt;datei&gt;</c> (JSON-Zeile anhaengen), <c>--bild &lt;praefix&gt;</c> (Bilder
-/// Startbildschirm, Frage, Antwort speichern), <c>--lernstand &lt;db&gt;</c> (Lernstand, Vorgabe die Datei im Datenordner; immer
+/// Startbildschirm, Frage, Antwort speichern), <c>--uhr &lt;s&gt;</c> (vor den Bildern s Sekunden warten, EE-W3 F2), <c>--lernstand &lt;db&gt;</c> (Lernstand, Vorgabe die Datei im Datenordner; immer
 /// nur eine Kopie wird gelesen, nie geschrieben).</para>
 /// </summary>
 public partial class LernStart : Control
@@ -120,6 +120,8 @@ public partial class LernStart : Control
             ["daten_ms"] = Ms(daten.LadenMs),
             ["fragen"] = daten.Fragen,
             ["lernstand"] = daten.Lernstand,
+            ["sicht"] = daten.Sicht,
+            ["pakete"] = daten.Pakete,
             ["schritt_mittel_ms"] = Ms(schritte.Average()),
             ["schritt_max_ms"] = Ms(schritte[^1]),
             ["knoten"] = Performance.GetMonitor(Performance.Monitor.ObjectNodeCount),
@@ -167,6 +169,16 @@ public partial class LernStart : Control
             }
             GD.Print("LERNPROBE Tastatur: Hoehe " + DisplayServer.VirtualKeyboardGetHeight() + " px");
         }
+        // EE-W3 F2: --uhr <s> wartet s Sekunden vor den Bildern (wie das Foto-Werkzeug der App, das zwischen den Bildern ruht);
+        // die Uhr der Sitzung laeuft dabei weiter (Zeile im Protokoll vorher und nachher)
+        if (Wert("--uhr") is { } warten)
+        {
+            GD.Print("LERNPROBE Uhr vorher: " + seite.UhrText);
+            await ToSignal(GetTree().CreateTimer(double.Parse(warten, System.Globalization.CultureInfo.InvariantCulture)), SceneTreeTimer.SignalName.Timeout);
+            await Bild();
+            await Bild();
+            GD.Print("LERNPROBE Uhr nach " + warten + " s: " + seite.UhrText);
+        }
         await Bild();
         if (Wert("--bild") is { } praefix)
         {
@@ -213,10 +225,15 @@ public partial class LernStart : Control
         var flaeche = new PanelContainer();
         flaeche.SetAnchorsPreset(LayoutPreset.FullRect);
         flaeche.AddThemeStyleboxOverride("panel", new StyleBoxFlat { BgColor = F("bg") });
-        var mitte = new CenterContainer();
+        // EE-W3: wie die Seiten der App ueber die ganze Breite, Rand 16 rundum, oben beginnend (vorher mittig hoechstens 760 breit)
+        var mitte = new MarginContainer();
+        foreach (var seite in (string[])["left", "right", "top", "bottom"])
+        {
+            mitte.AddThemeConstantOverride("margin_" + seite, 16);
+        }
         flaeche.AddChild(mitte);
         var stapel = AppStil.Stapel(14);
-        stapel.CustomMinimumSize = new Vector2(Math.Min(760, GetViewportRect().Size.X - 32), 0);
+        stapel.SizeFlagsVertical = SizeFlags.ShrinkBegin;
         mitte.AddChild(stapel);
         var logo = new HBoxContainer();
         logo.AddThemeConstantOverride("separation", 0);

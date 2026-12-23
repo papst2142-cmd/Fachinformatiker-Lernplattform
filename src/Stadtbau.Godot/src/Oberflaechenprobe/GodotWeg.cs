@@ -84,7 +84,7 @@ internal sealed class GodotWeg : IWeg
         var titel = new E.TextBlock("Quest umbenennen", "Gross", fett: true, umbruch: false);
         // Abstand Feld -> Knoepfe im Werkzeug 18 (10 Abstand + 8 Rand der Knopfreihe); Godot setzt selbst 9 vor die Knopfreihe
         var feldRand = new MarginContainer();
-        feldRand.AddThemeConstantOverride("margin_bottom", 18 - 9);
+        feldRand.AddThemeConstantOverride("margin_bottom", 18 - 9 + 1);   // EE-W3: gemessen (Knopfreihe sonst hoeher als im Werkzeug)
         feldRand.AddChild(feld);
         var inhalt = new E.StackPanel { Spacing = 10, Children = { titel, feldRand } };
         _dialog = new ConfirmationDialog
@@ -100,6 +100,8 @@ internal sealed class GodotWeg : IWeg
         karte.SetBorderWidthAll(1);
         karte.SetCornerRadiusAll(12);
         karte.SetContentMarginAll(12 + 1);
+        // EE-W3 F3: rechts wie Dialog.Zeigen zusaetzlich RandFuerLeiste (12) fuer die Scrollleiste (Feld und Knoepfe enden dort)
+        karte.ContentMarginRight = 12 + 1 + 12;
         karte.ContentMarginBottom = 12 + 1 + 8;   // Knopfreihe des Werkzeugs: 8 Abstand unter den Knoepfen
         _dialog.AddThemeStyleboxOverride("panel", karte);
         _dialog.AddThemeConstantOverride("buttons_separation", 8);
@@ -122,7 +124,7 @@ internal sealed class GodotWeg : IWeg
                 c.CustomMinimumSize = Vector2.Zero;
             }
         }
-        var rand = new Control { CustomMinimumSize = new Vector2(0, 0) };
+        var rand = new Control { CustomMinimumSize = new Vector2(4, 0) };   // EE-W3: mit Abstand 8 endet der letzte Knopf 12 vor dem Rand wie im Werkzeug
         reihe.AddChild(rand);
         _wirt.AddChild(_dialog);
         var fenster = _rollen.GetWindow();
@@ -133,6 +135,8 @@ internal sealed class GodotWeg : IWeg
         {
             feld.GrabFocus();
             feld.SelectAll();
+            // EE-W3 F3: Schreibmarke wie die TextBox des Werkzeugs nach SelectAll am Ende (Godot laesst sie sonst vorn)
+            feld.CaretColumn = feld.Text.Length;
         }
     }
 
