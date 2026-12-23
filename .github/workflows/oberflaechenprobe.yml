@@ -212,11 +212,17 @@ jobs:
         if: steps.godot-cache.outputs.cache-hit != 'true'
         run: bash werkzeuge/godot/holen.sh
       - name: Exporte Android x86_64 (nur Emulator, Wegwerf-Schluessel, nie ausgeliefert)
+        env:
+          # Lauf 6: ohne diesen Schalter liegt in der eigenen Godot-APK die glibc-SQLite (linux-x64), die unter Android nicht
+          # laedt (DllNotFoundException e_sqlite3). Der Schalter ersetzt sie durch die Android-Datei (Lernplattform.Godot.csproj).
+          OBERFLAECHENPROBE_SQLITE_ANDROID: ja
         run: |
           set -euo pipefail
           bash werkzeuge/godot/export.sh android-x64 aus werkzeug
           bash werkzeuge/godot/export.sh android-x64 aus
           ls -la aus
+          for apk in aus/*.apk; do echo "$apk:"; unzip -l "$apk" | grep -E "lib/x86_64/libe_sqlite3\.so" || echo "  ohne libe_sqlite3.so"; done
+          unzip -l aus/Spiel_x86_64.apk | grep -q "lib/x86_64/libe_sqlite3\.so" || { echo "FEHLER: Spiel-APK ohne libe_sqlite3.so"; exit 1; }
       - name: KVM
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules

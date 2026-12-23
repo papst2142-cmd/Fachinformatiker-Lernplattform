@@ -98,4 +98,31 @@
       <FileWrites Include="@(LernprobeTeil);@(LernprobeGanz);@(LernprobeBisherTeil)" />
     </ItemGroup>
   </Target>
+  <!-- Oberflaechenprobe EE-1 (Lauf 6): die eigene Godot-APK des Emulators hatte kein libe_sqlite3.so (DllNotFoundException beim
+       Lesen der Lernstand-Kopie). Ursache: SQLitePCLRaw.lib.e_sqlite3 2.1.13 liefert keine runtimes/android-*; Android bekommt
+       SQLite nur ueber SQLitePCLRaw.lib.e_sqlite3.android (AAR, nur fuer net*-android). Fuer android-x64 nimmt NuGet ueber die
+       RID-Kette android -> linux die glibc-Datei runtimes/linux-x64 (laedt unter Android/bionic nicht). In der echten App kommt
+       die Datei aus dem Avalonia-Teil, deshalb wirkt das hier NUR, wenn der Probe-Workflow OBERFLAECHENPROBE_SQLITE_ANDROID=ja
+       setzt: die linux-Datei wird durch die aus der AAR ersetzt, Godots Export legt jede .so der Publish-Ausgabe nach lib/<abi>. -->
+  <ItemGroup Condition="'$(OBERFLAECHENPROBE_SQLITE_ANDROID)' == 'ja'">
+    <PackageDownload Include="SQLitePCLRaw.lib.e_sqlite3.android" Version="[2.1.13]" />
+  </ItemGroup>
+  <Target Name="OberflaechenprobeSqliteAndroid" AfterTargets="ComputeResolvedFilesToPublishList"
+          Condition="'$(OBERFLAECHENPROBE_SQLITE_ANDROID)' == 'ja' and $(RuntimeIdentifier.StartsWith('android-'))">
+    <PropertyGroup>
+      <_EeAbi Condition="'$(RuntimeIdentifier)' == 'android-x64'">x86_64</_EeAbi>
+      <_EeAbi Condition="'$(RuntimeIdentifier)' == 'android-arm64'">arm64-v8a</_EeAbi>
+      <_EeAar>$(NuGetPackageRoot)sqlitepclraw.lib.e_sqlite3.android/2.1.13/lib/net6.0-android31.0/SQLitePCLRaw.lib.e_sqlite3.android.aar</_EeAar>
+      <_EeZiel>$(IntermediateOutputPath)ee_sqlite/</_EeZiel>
+    </PropertyGroup>
+    <Error Condition="'$(_EeAbi)' == ''" Text="Oberflaechenprobe: unbekannte Android-Kennung $(RuntimeIdentifier)" />
+    <Error Condition="!Exists('$(_EeAar)')" Text="Oberflaechenprobe: $(_EeAar) fehlt" />
+    <Unzip SourceFiles="$(_EeAar)" DestinationFolder="$(_EeZiel)" Include="jni/$(_EeAbi)/libe_sqlite3.so" />
+    <Error Condition="!Exists('$(_EeZiel)jni/$(_EeAbi)/libe_sqlite3.so')" Text="Oberflaechenprobe: libe_sqlite3.so fuer $(_EeAbi) fehlt in der AAR" />
+    <ItemGroup>
+      <ResolvedFileToPublish Remove="@(ResolvedFileToPublish)" Condition="'%(ResolvedFileToPublish.RelativePath)' == 'libe_sqlite3.so'" />
+      <ResolvedFileToPublish Include="$(_EeZiel)jni/$(_EeAbi)/libe_sqlite3.so" RelativePath="libe_sqlite3.so" CopyToPublishDirectory="PreserveNewest" />
+    </ItemGroup>
+    <Message Importance="high" Text="OBERFLAECHENPROBE: libe_sqlite3.so ($(_EeAbi)) in die Publish-Ausgabe" />
+  </Target>
 </Project>
