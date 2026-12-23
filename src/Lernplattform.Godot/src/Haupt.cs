@@ -41,7 +41,7 @@ public partial class Haupt : StadtBild
     {
         // Weisung EE-W1 (Oberflaechen-Probe, Umbau-Thread): ein Export nimmt keine Szene von der Befehlszeile an ("compiled without
         // support for path overrides"); --lernstart oeffnet darum einmal den Probe-Startbildschirm, "Spielen" kommt hierher zurueck
-        if (!_lernstartGezeigt && OS.GetCmdlineUserArgs().Contains("--lernstart"))
+        if (!_lernstartGezeigt && GodotLernen.ProbeArgumente.Lesen().Contains("--lernstart"))
         {
             _lernstartGezeigt = true;
             SetProcess(false);

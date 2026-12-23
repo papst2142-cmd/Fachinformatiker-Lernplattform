@@ -1,82 +1,95 @@
 using Godot;
 using Lernplattform.Core.Design;
+using Lernplattform.Core.Inhalte;
 using Lernplattform.Core.Lernen;
 using Lernplattform.Core.Texte;
 
 namespace Lernplattform.GodotLernen;
 
 /// <summary>
-/// Probe EE-W1: Fragen-Lernen (wie die Uebung im Pruefungstrainer der App, <c>TrainerSeite</c>) in echten Godot-Controls.
-/// Ablauf und Texte kommen aus dem Core (<see cref="Uebung"/>, <see cref="TrainerTexte"/>, <see cref="LernTexte"/>), die Seite
-/// zeigt nur an: Kopf (Fortschritt, richtig), Frage (markierbar, kopierbar), Antworten als Knoepfe, Erklaerung, ein Freitextfeld
-/// "Deine Antwort in eigenen Worten" (Bildschirmtastatur am Tablet), Knopf Einreichen bzw. Naechste Frage.
-/// Godot ordnet (Container), zeichnet (Theme) und nimmt Text (TextEdit); kein eigenes Anordnen.
+/// Probe EE-W1/EE-W2: der Pruefungstrainer der App (Views/TrainerSeite.cs, Art "Übung") 1:1 in echten Godot-Controls: Pillen
+/// Übung | Prüfung, Karte "Test-Session" (Fachbereich, Status, Thema, Fragenanzahl, Session starten, Pool), Karte Fortschritt
+/// (Frage x / y, richtig, Uhr), Karte "Prüfungsaufgabe" (Frage, Antworten als Auswahlknoepfe, Erklaerung), darunter Antwort
+/// einreichen und Session abbrechen. Ablauf und Texte kommen aus dem Core (<see cref="Uebung"/>, <see cref="TrainerTexte"/>,
+/// <see cref="KartenTexte"/>); die Seite zeigt nur an. Mit <c>--tastatur</c> (Hand-Probe) zusaetzlich ein Freitextfeld fuer die
+/// Bildschirmtastatur (gibt es in der App beim Trainer nicht, nur bei den Karteikarten).
 /// </summary>
-internal sealed partial class FragenLernen : PanelContainer
+internal sealed partial class FragenLernen : ScrollContainer
 {
     private readonly LernDaten _daten;
     private readonly Palette _p;
-    private readonly Label _fortschritt = new(), _richtig = new();
-    private readonly RichTextLabel _frage = Text(18, fett: true), _erklaerung = Text(14);
-    private readonly VBoxContainer _optionen = new();
+    private readonly Label _fortschritt, _punkte, _uhr, _pool, _anzahl;
+    private readonly RichTextLabel _frage;
+    private readonly Label _erklaerung;
+    private readonly VBoxContainer _optionen = AppStil.Stapel(6);
     private readonly TextEdit _freitext = new();
-    private readonly Button _knopf = new();
+    private readonly Button _einreichen, _abbrechen, _starten;
     private readonly ButtonGroup _gruppe = new();
-    private string? _auswahl;
+    private readonly List<(PanelContainer Zeile, CheckBox Wahl, string Text)> _zeilen = [];
+    private double _uhrTakt;
 
-    public FragenLernen(LernDaten daten, Palette p)
+    public FragenLernen(LernDaten daten, Palette p, bool freitext)
     {
         _daten = daten;
         _p = p;
-        SetAnchorsPreset(LayoutPreset.FullRect);
-        AddThemeStyleboxOverride("panel", new StyleBoxFlat { BgColor = LernThema.Farbe(p, "bg") });
-        var rollen = new ScrollContainer { HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled };
-        AddChild(rollen);
+        HorizontalScrollMode = ScrollMode.Disabled;
+        AddThemeStyleboxOverride("panel", new StyleBoxFlat { BgColor = F("bg") });
         var rand = new MarginContainer { SizeFlagsHorizontal = SizeFlags.ExpandFill };
         foreach (var seite in (string[])["left", "right", "top", "bottom"])
         {
             rand.AddThemeConstantOverride("margin_" + seite, 16);
         }
-        rollen.AddChild(rand);
-        var karte = new PanelContainer { SizeFlagsHorizontal = SizeFlags.ExpandFill };
-        karte.AddThemeStyleboxOverride("panel", LernThema.Kasten(LernThema.Farbe(p, "card"), LernThema.Farbe(p, "border"), 1, 12, 16));
-        rand.AddChild(karte);
-        var liste = new VBoxContainer();
-        liste.AddThemeConstantOverride("separation", 14);
-        karte.AddChild(liste);
-        var kopf = new HBoxContainer();
-        var titel = new Label { Text = TrainerTexte.AufgabeTitel, SizeFlagsHorizontal = SizeFlags.ExpandFill };
-        titel.AddThemeFontOverride("font", LernThema.Fett);
-        titel.AddThemeFontSizeOverride("font_size", 16);
-        kopf.AddChild(titel);
-        _fortschritt.AddThemeColorOverride("font_color", LernThema.Farbe(p, "muted"));
-        _richtig.AddThemeColorOverride("font_color", LernThema.Farbe(p, "green"));
-        kopf.AddChild(_fortschritt);
-        kopf.AddChild(new Control { CustomMinimumSize = new Vector2(16, 0) });
-        kopf.AddChild(_richtig);
-        liste.AddChild(kopf);
-        liste.AddChild(_frage);
-        _optionen.AddThemeConstantOverride("separation", 8);
-        liste.AddChild(_optionen);
-        liste.AddChild(_erklaerung);
-        var hinweis = new Label { Text = KartenTexte.FreitextHinweis, AutowrapMode = TextServer.AutowrapMode.WordSmart };
-        hinweis.AddThemeColorOverride("font_color", LernThema.Farbe(p, "muted"));
-        liste.AddChild(hinweis);
-        _freitext.CustomMinimumSize = new Vector2(0, 90);
-        _freitext.WrapMode = TextEdit.LineWrappingMode.Boundary;
-        _freitext.PlaceholderText = KartenTexte.AntwortTitel;
-        _freitext.AccessibilityName = KartenTexte.AntwortTitel;
-        liste.AddChild(_freitext);
-        _knopf.SizeFlagsHorizontal = SizeFlags.ShrinkEnd;
-        _knopf.CustomMinimumSize = new Vector2(220, 44);
-        LernThema.KnopfStil(_knopf, p, "accent", 10);
-        _knopf.Pressed += KnopfGedrueckt;
-        liste.AddChild(_knopf);
-    }
+        // die App legt die Scrollleiste (6) ueber den Inhalt, Godot stellt sie daneben: rechts 6 weniger Rand, gleiche Kartenbreite
+        rand.AddThemeConstantOverride("margin_right", 10);
+        AddChild(rand);
+        var liste = AppStil.Stapel(14);
+        rand.AddChild(liste);
+        liste.AddChild(Pillen(TrainerTexte.Arten, TrainerTexte.Uebung));
 
-    private static RichTextLabel Text(int groesse, bool fett = false)
-    {
-        var t = new RichTextLabel
+        // Karte Test-Session (Abstand 6)
+        var session = AppStil.Stapel(6);
+        session.AddChild(AppStil.Text(TrainerTexte.SessionTitel, AppStil.Mittel, true, F("text")));
+        session.AddChild(AppStil.Text(U.Katalog, AppStil.Klein, false, F("muted")));
+        session.AddChild(AppStil.Beschriftung(KartenTexte.Fachbereich, p));
+        session.AddChild(Pillen(Fachbereiche.Alle.Select(f => (f, Fachbereiche.Kurzname[f])).Prepend((KartenTexte.Alle, KartenTexte.Alle)), KartenTexte.Alle));
+        session.AddChild(AppStil.Beschriftung(KartenTexte.Status, p));
+        session.AddChild(Pillen(KartenTexte.StatusReiter, FragenStatus.Alle));
+        session.AddChild(AppStil.Beschriftung(KartenTexte.Thema, p));
+        session.AddChild(Themenliste());
+        var anzahlZeile = AppStil.Umbruch(0, 0);
+        var anzahlText = AppStil.Zeile(TrainerTexte.Fragenanzahl, AppStil.Normal, false, F("text_dim"));
+        anzahlZeile.AddChild(Rand(anzahlText, 0, 0, 10, 8));
+        anzahlZeile.AddChild(Rand(AppStil.Rundknopf("-", TrainerTexte.Weniger, p), 0, 0, 0, 8));
+        _anzahl = AppStil.Zeile(U.Anzahl.ToString(System.Globalization.CultureInfo.InvariantCulture), AppStil.Normal, true, F("text"));
+        _anzahl.HorizontalAlignment = HorizontalAlignment.Center;
+        var anzahlFeld = new PanelContainer { CustomMinimumSize = new Vector2(58, 0), SizeFlagsVertical = SizeFlags.ShrinkCenter };
+        anzahlFeld.AddThemeStyleboxOverride("panel", AppStil.Kasten(F("card_alt"), Colors.Transparent, 0, 10, 8, 6));
+        anzahlFeld.AddChild(_anzahl);
+        anzahlZeile.AddChild(Rand(anzahlFeld, 6, 0, 6, 8));
+        anzahlZeile.AddChild(Rand(AppStil.Rundknopf("+", TrainerTexte.Mehr, p), 0, 0, 0, 8));
+        _starten = AppStil.Knopf(TrainerTexte.Starten, true, p);
+        anzahlZeile.AddChild(Rand(_starten, 8, 0, 8, 8));
+        session.AddChild(Rand(anzahlZeile, 0, 8, 0, 0));
+        _pool = AppStil.Text(U.PoolText, AppStil.Normal, false, F("muted"));
+        session.AddChild(_pool);
+        liste.AddChild(AppStil.Karte(session, p));
+
+        // Karte Fortschritt
+        var kopf = new HBoxContainer();
+        _fortschritt = AppStil.Zeile(TrainerTexte.FortschrittLeer, AppStil.Normal, true, F("text_dim"));
+        _fortschritt.SizeFlagsHorizontal = SizeFlags.ExpandFill;
+        _punkte = AppStil.Zeile("", AppStil.Klein, false, F("muted"));
+        _uhr = AppStil.Zeile(TrainerTexte.UhrLeer, AppStil.Normal, true, F("accent"));
+        kopf.AddChild(_fortschritt);
+        kopf.AddChild(_punkte);
+        kopf.AddChild(new Control { CustomMinimumSize = new Vector2(16 - 4, 0) });
+        kopf.AddChild(_uhr);
+        liste.AddChild(AppStil.Karte(kopf, p));
+
+        // Karte Pruefungsaufgabe (Abstand 10)
+        var aufgabe = AppStil.Stapel(10);
+        aufgabe.AddChild(AppStil.Text(TrainerTexte.AufgabeTitel, AppStil.Mittel, true, F("text")));
+        _frage = new RichTextLabel
         {
             FitContent = true,
             BbcodeEnabled = false,
@@ -85,96 +98,209 @@ internal sealed partial class FragenLernen : PanelContainer
             ContextMenuEnabled = true,
             AutowrapMode = TextServer.AutowrapMode.WordSmart,
             SizeFlagsHorizontal = SizeFlags.ExpandFill,
+            Text = TrainerTexte.StartHinweis,
         };
-        t.AddThemeFontSizeOverride("normal_font_size", groesse);
-        if (fett)
+        _frage.AddThemeFontSizeOverride("normal_font_size", AppStil.Gross);
+        _frage.AddThemeFontOverride("normal_font", AppStil.Schrift(AppStil.Gross, true));
+        _frage.AddThemeColorOverride("default_color", F("text_soft"));
+        _frage.AddThemeConstantOverride("line_separation", 0);
+        aufgabe.AddChild(_frage);
+        aufgabe.AddChild(_optionen);
+        _erklaerung = AppStil.Text("", AppStil.Normal, false, F("text_dim"));
+        _erklaerung.Visible = false;
+        aufgabe.AddChild(_erklaerung);
+        if (freitext)
         {
-            t.AddThemeFontOverride("normal_font", LernThema.Fett);
+            var hinweis = AppStil.Text(KartenTexte.FreitextHinweis, AppStil.Normal, false, F("muted"));
+            aufgabe.AddChild(hinweis);
+            _freitext.CustomMinimumSize = new Vector2(0, 90);
+            _freitext.WrapMode = TextEdit.LineWrappingMode.Boundary;
+            _freitext.PlaceholderText = KartenTexte.AntwortTitel;
+            _freitext.AccessibilityName = KartenTexte.AntwortTitel;
+            aufgabe.AddChild(_freitext);
         }
-        return t;
+        liste.AddChild(AppStil.Karte(aufgabe, p));
+
+        var knoepfe = AppStil.Umbruch();
+        _einreichen = AppStil.Knopf(TrainerTexte.Einreichen, true, p);
+        _einreichen.Disabled = true;
+        _einreichen.Pressed += Einreichen;
+        _abbrechen = AppStil.Knopf(TrainerTexte.Abbrechen, false, p);
+        _abbrechen.Disabled = true;
+        knoepfe.AddChild(_einreichen);
+        knoepfe.AddChild(_abbrechen);
+        liste.AddChild(Rand(knoepfe, 0, 0, 0, 8));    // Rand 8 unten wie die App-Knoepfe
+        _starten.Pressed += () => Starten();
+    }
+
+    private Color F(string n) => AppStil.F(_p, n);
+
+    private static MarginContainer Rand(Control c, int l, int o, int r, int u)
+    {
+        var m = new MarginContainer { SizeFlagsVertical = SizeFlags.ShrinkCenter };
+        m.AddThemeConstantOverride("margin_left", l);
+        m.AddThemeConstantOverride("margin_top", o);
+        m.AddThemeConstantOverride("margin_right", r);
+        m.AddThemeConstantOverride("margin_bottom", u);
+        m.AddChild(c);
+        return m;
+    }
+
+    /// <summary>Pillen der App (Views/Pillen.cs): Innenabstand 14/6, Rand 8 rechts und unten, Ecken 16, Rand 1 border; gewaehlt
+    /// Verlauf primary (schraeg) mit on_accent, sonst card_alt mit text_dim. Bricht bei wenig Platz um.</summary>
+    private MarginContainer Pillen(IEnumerable<(string Wert, string Text)> optionen, string gewaehlt)
+    {
+        var reihe = AppStil.Umbruch();
+        foreach (var (wert, text) in optionen)
+        {
+            var aktiv = wert == gewaehlt;
+            var k = new Button { Text = text, AccessibilityName = text };
+            AppStil.Schrift(k, AppStil.Normal, false);
+            // App: der Rand der gewaehlten Pille ist auf dem Verlauf nicht zu sehen (Bildvergleich), Hoehe 30 wie die App
+            var kasten = AppStil.Kasten(aktiv ? Colors.Transparent : F("card_alt"), aktiv ? Colors.Transparent : F("border"), 1, 16, 14, 6 + 1);
+            AppStil.Flaechen(k, kasten);
+            AppStil.SchriftFarbe(k, F(aktiv ? "on_accent" : "text_dim"));
+            if (aktiv)
+            {
+                var v = new Verlauf(_p.Verlaeufe["primary"], waagerecht: false, ecke: 16);
+                k.AddChild(v);
+                v.SetAnchorsPreset(LayoutPreset.FullRect);
+                v.ShowBehindParent = true;
+            }
+            reihe.AddChild(k);
+        }
+        return Rand(reihe, 0, 0, 0, 8);    // die App-Pillen haben Rand 8 unten, auch in der letzten Zeile
+    }
+
+    /// <summary>Aufklappliste "Thema" (LernTeile.Themenliste: Fluent ComboBox, mindestens 260 breit, card_alt, Rand 1, Ecken 4).</summary>
+    private OptionButton Themenliste()
+    {
+        var liste = new OptionButton { CustomMinimumSize = new Vector2(260, 32), SizeFlagsHorizontal = SizeFlags.ShrinkBegin, AccessibilityName = KartenTexte.Thema };
+        liste.AddItem(KartenTexte.Alle);
+        foreach (var t in U.Themen)
+        {
+            liste.AddItem(t.Name);
+        }
+        var rand = _p.Hell ? new Color(0, 0, 0, 0.6f) : new Color(1, 1, 1, 0.6f);
+        AppStil.Flaechen(liste, AppStil.Kasten(F("card_alt"), rand, 1, 4, 11, 5));
+        AppStil.SchriftFarbe(liste, F("text"));
+        AppStil.Schrift(liste, AppStil.Normal, false);
+        liste.AddThemeIconOverride("arrow", LernSymbol.AusSvg(
+            $"<svg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'><path d='M1 3.5 L6 8.5 L11 3.5' fill='none' stroke='#{F("text").ToHtml(false)}' stroke-width='1'/></svg>",
+            "pfeil" + F("text").ToHtml(false)));
+        liste.AddThemeConstantOverride("arrow_margin", 12);
+        return liste;
     }
 
     private Uebung U => _daten.Uebung;
 
-    public void Starten()
+    /// <summary>Wie "Session starten": feste Fragen (Probe <c>--fragen</c>) in dieser Reihenfolge, sonst wie die App gemischt.</summary>
+    public void Starten(IReadOnlyList<string>? feste = null)
     {
-        U.Starten();
+        if (feste is { Count: > 0 })
+        {
+            U.Ueben(feste, reihenfolgeBehalten: true);
+        }
+        else
+        {
+            U.Starten();
+        }
+        _starten.Disabled = true;
+        _abbrechen.Disabled = false;
+        _einreichen.Disabled = false;
         Zeigen();
+    }
+
+    public override void _Process(double delta)
+    {
+        _uhrTakt += delta;
+        if (_uhrTakt >= 0.5)
+        {
+            _uhrTakt = 0;
+            _uhr.Text = U.Uhr;
+        }
     }
 
     private void Zeigen()
     {
         _fortschritt.Text = U.Fortschritt;
-        _richtig.Text = U.RichtigText;
+        _punkte.Text = U.RichtigText;
+        _uhr.Text = U.Uhr;
         _frage.Text = U.FrageText;
         _erklaerung.Text = "";
         _erklaerung.Visible = false;
-        _auswahl = null;
         foreach (var k in _optionen.GetChildren())
         {
             k.QueueFree();
         }
+        _zeilen.Clear();
         foreach (var o in U.Optionen)
         {
-            var k = new Button
-            {
-                Text = o,
-                ToggleMode = true,
-                ButtonGroup = _gruppe,
-                AutowrapMode = TextServer.AutowrapMode.WordSmart,
-                Alignment = HorizontalAlignment.Left,
-                AccessibilityName = o,
-            };
-            LernThema.KnopfStil(k, _p, "card_alt", 12);
-            k.AddThemeStyleboxOverride("pressed", LernThema.Kasten(LernThema.Farbe(_p, "card_hi"), LernThema.Farbe(_p, "accent"), 2, 10, 12));
-            k.Toggled += an =>
-            {
-                if (an)
-                {
-                    _auswahl = o;
-                }
-            };
-            _optionen.AddChild(k);
+            _optionen.AddChild(Option(o));
         }
-        _knopf.Text = TrainerTexte.Einreichen;
+        _einreichen.Text = TrainerTexte.Einreichen;
     }
 
-    private void KnopfGedrueckt()
+    /// <summary>Antwort wie LernTeile.Option: Zeile card_alt, Rand 1 border, Ecken 12, Innenabstand 10/4; darin ein Auswahlknopf
+    /// (Kreis 20 wie Fluent, 8 Abstand) mit dem Text 14 in text_soft.</summary>
+    private PanelContainer Option(string text)
     {
-        if (U.Beantwortet)
+        var zeile = new PanelContainer();
+        zeile.AddThemeStyleboxOverride("panel", AppStil.Kasten(F("card_alt"), F("border"), 1, 12, 10, 4));
+        var wahl = new CheckBox
         {
-            Weiter();
-        }
-        else
-        {
-            Einreichen();
-        }
+            Text = text,
+            ButtonGroup = _gruppe,
+            AutowrapMode = TextServer.AutowrapMode.WordSmart,
+            SizeFlagsHorizontal = SizeFlags.ExpandFill,
+            AccessibilityName = text,
+            CustomMinimumSize = new Vector2(0, 32),   // Fluent RadioButton MinHeight 32
+        };
+        var leer = new StyleBoxEmpty();
+        AppStil.Flaechen(wahl, leer);
+        AppStil.SchriftFarbe(wahl, F("text_soft"));
+        AppStil.Schrift(wahl, AppStil.Normal, false);
+        wahl.AddThemeConstantOverride("h_separation", 8);
+        wahl.AddThemeIconOverride("radio_unchecked", AppStil.Auswahlkreis(_p, false));
+        wahl.AddThemeIconOverride("radio_checked", AppStil.Auswahlkreis(_p, true));
+        wahl.AddThemeIconOverride("radio_unchecked_disabled", AppStil.Auswahlkreis(_p, false));
+        wahl.AddThemeIconOverride("radio_checked_disabled", AppStil.Auswahlkreis(_p, true));
+        zeile.AddChild(wahl);
+        _zeilen.Add((zeile, wahl, text));
+        return zeile;
     }
 
     private void Einreichen()
     {
-        if (U.Einreichen(_auswahl) is not { } a)
+        if (!U.Laeuft)
         {
             return;
         }
-        _erklaerung.Visible = true;
-        _erklaerung.Text = a.Warnung ?? a.Erklaerung;
-        _erklaerung.AddThemeColorOverride("default_color", LernThema.Farbe(_p, a.Warnung is not null ? "orange" : a.Richtig ? "green" : "red"));
-        if (a.Warnung is null)
+        if (U.Beantwortet)
         {
-            // nach dem Einreichen bleiben alle Antworten lesbar: die richtige gruen umrandet, die eigene falsche rot
-            var antwort = U.Frage?.Antwort;
-            foreach (var k in _optionen.GetChildren().OfType<Button>())
-            {
-                k.Disabled = true;
-                k.AddThemeColorOverride("font_disabled_color", LernThema.Farbe(_p, "text"));
-                var rand = k.Text == antwort ? "green" : k.Text == _auswahl ? "red" : null;
-                k.AddThemeStyleboxOverride("disabled", LernThema.Kasten(LernThema.Farbe(_p, "card_alt"),
-                    LernThema.Farbe(_p, rand ?? "border"), rand is null ? 1 : 2, 10, 12));
-            }
-            _knopf.Text = a.Knopf;
-            _richtig.Text = U.RichtigText;
+            Weiter();
+            return;
         }
+        var auswahl = _zeilen.FirstOrDefault(z => z.Wahl.ButtonPressed).Text;
+        var richtig = U.Frage?.Antwort;
+        if (U.Einreichen(auswahl) is not { } a || a.Warnung is not null)
+        {
+            return;
+        }
+        // LernTeile.Aufdecken: richtige Antwort Rand green, eigene falsche Rand red (Breite bleibt 1)
+        foreach (var (zeile, wahl, text) in _zeilen)
+        {
+            var farbe = text == richtig ? "green" : wahl.ButtonPressed ? "red" : null;
+            if (farbe is not null)
+            {
+                zeile.AddThemeStyleboxOverride("panel", AppStil.Kasten(F("card_alt"), F(farbe), 1, 12, 10, 4));
+            }
+        }
+        _erklaerung.Visible = true;
+        _erklaerung.Text = a.Erklaerung;
+        _erklaerung.AddThemeColorOverride("font_color", F(a.Richtig ? "green" : "text_dim"));
+        _punkte.Text = U.RichtigText;
+        _einreichen.Text = a.Knopf;
     }
 
     public void Weiter()
@@ -186,10 +312,11 @@ internal sealed partial class FragenLernen : PanelContainer
             {
                 k.QueueFree();
             }
+            _zeilen.Clear();
             _erklaerung.Visible = false;
-            _knopf.Text = TrainerTexte.Starten;
-            U.Starten();
-            CallDeferred(MethodName.Zeigen);
+            _starten.Disabled = false;
+            _abbrechen.Disabled = true;
+            _einreichen.Disabled = true;
             return;
         }
         Zeigen();
@@ -214,10 +341,13 @@ internal sealed partial class FragenLernen : PanelContainer
     /// <summary>Nur Messung: die erste Antwort waehlen und einreichen (wie ein Tippen).</summary>
     public void ErsteOptionWaehlenUndEinreichen()
     {
-        if (_optionen.GetChildCount() > 0 && _optionen.GetChild(0) is Button k)
+        if (_zeilen.Count > 0)
         {
-            k.ButtonPressed = true;
+            _zeilen[0].Wahl.ButtonPressed = true;
         }
         Einreichen();
     }
+
+    /// <summary>Nur Bilder: ganz nach unten rollen (Antworten und Knoepfe im Bild).</summary>
+    public void NachUnten() => ScrollVertical = (int)GetVScrollBar().MaxValue;
 }

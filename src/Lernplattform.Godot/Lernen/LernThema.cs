@@ -48,15 +48,15 @@ internal static class LernThema
         t.SetStylebox("focus", "TextEdit", fokus);
         t.SetStylebox("normal", "LineEdit", feld);
         t.SetStylebox("focus", "LineEdit", fokus);
-        var leiste = new StyleBoxFlat { BgColor = Farbe(p, "scrollbar") };
-        leiste.SetCornerRadiusAll(4);
-        leiste.SetContentMarginAll(4);
-        t.SetStylebox("grabber", "VScrollBar", leiste);
-        var leisteHi = (StyleBoxFlat)leiste.Duplicate();
-        leisteHi.BgColor = Farbe(p, "scrollbar_hi");
-        t.SetStylebox("grabber_highlight", "VScrollBar", leisteHi);
-        t.SetStylebox("grabber_pressed", "VScrollBar", leisteHi);
-        t.SetStylebox("scroll", "VScrollBar", new StyleBoxEmpty());
+        // EE-W2: Scrollleisten wie die App (App.axaml: 6 breit, runde Enden 3, Spur scrollbar, Griff accent, keine Pfeile)
+        var spur = new StyleBoxFlat { BgColor = Farbe(p, "scrollbar"), ContentMarginLeft = 3, ContentMarginRight = 3 };
+        spur.SetCornerRadiusAll(3);
+        var griff = new StyleBoxFlat { BgColor = Farbe(p, "accent"), ContentMarginLeft = 3, ContentMarginRight = 3 };
+        griff.SetCornerRadiusAll(3);
+        t.SetStylebox("scroll", "VScrollBar", spur);
+        t.SetStylebox("grabber", "VScrollBar", griff);
+        t.SetStylebox("grabber_highlight", "VScrollBar", griff);
+        t.SetStylebox("grabber_pressed", "VScrollBar", griff);
         t.SetStylebox("panel", "ScrollContainer", new StyleBoxEmpty());
         return t;
     }
@@ -66,7 +66,8 @@ internal static class LernThema
         var s = new StyleBoxFlat { BgColor = flaeche, BorderColor = rand };
         s.SetBorderWidthAll(randBreite);
         s.SetCornerRadiusAll(ecken);
-        s.SetContentMarginAll(innen);
+        // wie Avalonia (Padding innerhalb des Rands): Godot misst den Innenabstand ab der Aussenkante
+        s.SetContentMarginAll(innen + randBreite);
         return s;
     }
 

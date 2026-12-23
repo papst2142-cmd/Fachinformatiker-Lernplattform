@@ -1,0 +1,275 @@
+using Godot;
+using Lernplattform.Core.Design;
+
+namespace Lernplattform.GodotLernen;
+
+/// <summary>
+/// Weisung EE-W2 (Massstab 1:1 wie die heutige App): die Bausteine der App-Oberflaeche in Godot nachgebaut, mit denselben Massen
+/// und Farben wie in der App (Quellen je Baustein im Kommentar: Design/Schrift.cs, Views/Pillen.cs, Views/LernTeile, Views/VerlaufRing.cs,
+/// Views/SatzSymbol.cs). Godot ordnet (Container), zeichnet (StyleBoxFlat, Shader fuer Verlaeufe, SVG fuer Symbole) und nimmt
+/// Text; nichts davon ordnet selbst.
+/// </summary>
+internal static class AppStil
+{
+    /// <summary>Schriftstufen der App bei Stufe Normal (Design/Schrift.cs Grundgroessen).</summary>
+    public const int Winzig = 11, Klein = 12, Normal = 14, Mittel = 16, Gross = 18, Titel = 22, Banner = 26;
+
+    /// <summary>Hoehe eines Knopfs bei Stufe Normal (Schrift.KnopfHoehe, GradientButton height=46).</summary>
+    public const int KnopfHoehe = 46;
+
+    public static Color F(Palette p, string name) => LernThema.Farbe(p, name);
+
+    /// <summary>TextBlock der App (Schrift.Text): umbrechend, Groesse, fett oder normal, Farbe aus der Farbwelt.</summary>
+    public static Label Text(string text, int groesse, bool fett, Color farbe)
+    {
+        var l = new Label { Text = text, AutowrapMode = TextServer.AutowrapMode.WordSmart, VerticalAlignment = VerticalAlignment.Center };
+        Schrift(l, groesse, fett);
+        l.AddThemeColorOverride("font_color", farbe);
+        return l;
+    }
+
+    private static readonly Dictionary<(ulong, int), FontVariation> Varianten = [];
+
+    /// <summary>
+    /// Schrift in der Zeilenhoehe der App: Avalonia misst Roboto nach den hhea-Werten (oben 0,928, unten 0,244 der Groesse),
+    /// Godot nach den groesseren OS/2-Werten (oben 1,048, unten 0,271, aufgerundet; gemessen: 14 Punkte = 20 statt 16,4 hoch).
+    /// Ausgleich mit Godots eigenem Mittel FontVariation (Abstand oben und unten), je Groesse einmal.
+    /// </summary>
+    public static Font Schrift(int groesse, bool fett)
+    {
+        var basis = fett ? LernThema.Fett : LernThema.Normal;
+        var schluessel = (basis.GetInstanceId(), groesse);
+        if (!Varianten.TryGetValue(schluessel, out var v))
+        {
+            v = new FontVariation { BaseFont = basis };
+            // Zeile = 1,1719 x Groesse auf ganze Bildpunkte gerundet
+            var oben = (int)Math.Round(0.9277 * groesse - basis.GetAscent(groesse));
+            var hoehe = (int)Math.Round(1.1719 * groesse);
+            v.SetSpacing(TextServer.SpacingType.Top, oben);
+            v.SetSpacing(TextServer.SpacingType.Bottom, hoehe - (int)(basis.GetAscent(groesse) + basis.GetDescent(groesse)) - oben);
+            Varianten[schluessel] = v;
+        }
+        return v;
+    }
+
+    /// <summary>Schrift und Groesse an einem Control setzen (Label, Button, OptionButton).</summary>
+    public static void Schrift(Control c, int groesse, bool fett)
+    {
+        c.AddThemeFontOverride("font", Schrift(groesse, fett));
+        c.AddThemeFontSizeOverride("font_size", groesse);
+        c.AddThemeConstantOverride("line_spacing", 0);
+    }
+
+    /// <summary>Einzeiliger Text ohne Umbruch (Beschriftungen in Zeilen, Brotkrumen).</summary>
+    public static Label Zeile(string text, int groesse, bool fett, Color farbe)
+    {
+        var l = Text(text, groesse, fett, farbe);
+        l.AutowrapMode = TextServer.AutowrapMode.Off;
+        return l;
+    }
+
+    /// <summary>Karte der App (Schrift.Karte): Flaeche card, Rand 1 border, Ecken 16, Innenabstand 16.</summary>
+    public static PanelContainer Karte(Control inhalt, Palette p, string flaeche = "card")
+    {
+        var k = new PanelContainer { SizeFlagsHorizontal = Control.SizeFlags.ExpandFill };
+        k.AddThemeStyleboxOverride("panel", LernThema.Kasten(F(p, flaeche), F(p, "border"), 1, 16, 16));
+        k.AddChild(inhalt);
+        return k;
+    }
+
+    /// <summary>Senkrechter Stapel mit Abstand (StackPanel Spacing).</summary>
+    public static VBoxContainer Stapel(int abstand)
+    {
+        var s = new VBoxContainer();
+        s.AddThemeConstantOverride("separation", abstand);
+        return s;
+    }
+
+    /// <summary>Zeile, die bei wenig Platz umbricht (WrapPanel; Abstaende wie die Rander 8 rechts und 8 unten der App-Knoepfe).</summary>
+    public static HFlowContainer Umbruch(int waagerecht = 8, int senkrecht = 8)
+    {
+        var u = new HFlowContainer();
+        u.AddThemeConstantOverride("h_separation", waagerecht);
+        u.AddThemeConstantOverride("v_separation", senkrecht);
+        return u;
+    }
+
+    /// <summary>Kasten mit getrennten Innenabstaenden waagerecht und senkrecht.</summary>
+    public static StyleBoxFlat Kasten(Color flaeche, Color rand, int randBreite, int ecken, int innenX, int innenY)
+    {
+        var s = LernThema.Kasten(flaeche, rand, randBreite, ecken, innenX);
+        s.ContentMarginTop = innenY + randBreite;
+        s.ContentMarginBottom = innenY + randBreite;
+        return s;
+    }
+
+    /// <summary>Alle Zustaende eines Knopfs auf dieselbe Flaeche (die App zeigt beim Darueberfahren nur den Zeiger).</summary>
+    public static void Flaechen(Button k, StyleBox normal, StyleBox? aus = null)
+    {
+        foreach (var n in (string[])["normal", "hover", "pressed", "hover_pressed", "focus"])
+        {
+            k.AddThemeStyleboxOverride(n, n == "focus" ? new StyleBoxEmpty() : normal);
+        }
+        k.AddThemeStyleboxOverride("disabled", aus ?? normal);
+    }
+
+    public static void SchriftFarbe(Button k, Color farbe, Color? aus = null)
+    {
+        foreach (var n in (string[])["font_color", "font_hover_color", "font_pressed_color", "font_focus_color", "font_hover_pressed_color"])
+        {
+            k.AddThemeColorOverride(n, farbe);
+        }
+        k.AddThemeColorOverride("font_disabled_color", aus ?? farbe);
+    }
+
+    /// <summary>
+    /// Knopf der Lernseiten (Schrift.Knopf, LernTeile.Knopf): Pille Hoehe 46, Innenabstand 20/6, Text 14 fett; betont mit dem
+    /// Verlauf primary von links nach rechts und on_accent, sonst card_alt mit Rand border_hi und text. Gesperrt wie Fluent:
+    /// Flaeche #CCCCCC (hell) bzw. 20 % Weiss (dunkel), Schrift muted.
+    /// </summary>
+    public static Button Knopf(string text, bool betont, Palette p)
+    {
+        var k = new Button { Text = text, CustomMinimumSize = new Vector2(0, KnopfHoehe), AccessibilityName = text };
+        Schrift(k, Normal, true);
+        var aus = Kasten(p.Hell ? new Color(0.8f, 0.8f, 0.8f) : new Color(1, 1, 1, 0.2f), Colors.Transparent, 0, 999, 20, 6);
+        if (betont)
+        {
+            var flaeche = Kasten(Colors.Transparent, Colors.Transparent, 0, 999, 20, 6);
+            Flaechen(k, flaeche, aus);
+            var verlauf = new Verlauf(p.Verlaeufe["primary"], waagerecht: true) { ZeigenWenn = () => !k.Disabled };
+            k.AddChild(verlauf);
+            verlauf.SetAnchorsPreset(Control.LayoutPreset.FullRect);
+            verlauf.ShowBehindParent = true;
+            SchriftFarbe(k, F(p, "on_accent"), F(p, "muted"));
+        }
+        else
+        {
+            Flaechen(k, Kasten(F(p, "card_alt"), F(p, "border_hi"), 1, 999, 20, 6), aus);
+            SchriftFarbe(k, F(p, "text"), F(p, "muted"));
+        }
+        return k;
+    }
+
+    /// <summary>Breite einer Pille fuer kurze Zeichen ("-", "+"): die App misst Innenabstand 20 + Zeichen, mindestens so hoch wie breit.</summary>
+    public static Button Rundknopf(string zeichen, string name, Palette p)
+    {
+        var k = Knopf(zeichen, false, p);
+        k.AccessibilityName = name;
+        k.TooltipText = name;
+        k.CustomMinimumSize = new Vector2(KnopfHoehe, KnopfHoehe);
+        return k;
+    }
+
+    /// <summary>Beschriftung ueber einer Auswahl (LernTeile.Label: Klein, fett, muted).</summary>
+    public static Label Beschriftung(string text, Palette p) => Text(text, Klein, true, F(p, "muted"));
+
+    /// <summary>Kreissymbol eines Auswahlknopfs wie Fluent (RadioButton 20): aus Rand, an Flaeche Akzent mit weissem Punkt.</summary>
+    public static Texture2D Auswahlkreis(Palette p, bool an)
+    {
+        var rand = p.Hell ? "#000000" : "#FFFFFF";
+        var svg = an
+            ? "<svg xmlns='http://www.w3.org/2000/svg' width='20' height='20' viewBox='0 0 20 20'><circle cx='10' cy='10' r='10' fill='#0078D7'/><circle cx='10' cy='10' r='4' fill='#FFFFFF'/></svg>"
+            : "<svg xmlns='http://www.w3.org/2000/svg' width='20' height='20' viewBox='0 0 20 20'><circle cx='10' cy='10' r='9.5' fill='none' stroke='" + rand + "' stroke-opacity='0.55' stroke-width='1'/></svg>";
+        return LernSymbol.AusSvg(svg, "kreis" + an + p.Hell);
+    }
+}
+
+/// <summary>
+/// Flaeche mit Farbverlauf und runden Ecken (die App: LinearGradientBrush auf Border mit CornerRadius). Godot kennt keinen
+/// Verlauf in StyleBoxFlat; ein kleiner Shader zeichnet ihn (Ecken ueber den Abstand zum Rechteck), waagerecht (VerlaufW.*) oder
+/// schraeg von links oben nach rechts unten (Verlauf.*).
+/// </summary>
+internal sealed partial class Verlauf : Control
+{
+    private static Shader? _shader;
+    private const string Code = """
+        shader_type canvas_item;
+        uniform vec4 von : source_color;
+        uniform vec4 bis : source_color;
+        uniform vec2 groesse;
+        uniform float ecke;
+        uniform bool waagerecht;
+        void fragment() {
+            vec2 p = UV * groesse;
+            float t = waagerecht ? UV.x : clamp(dot(UV, vec2(0.5, 0.5)), 0.0, 1.0);
+            vec2 h = groesse * 0.5;
+            float r = min(ecke, min(h.x, h.y));
+            vec2 q = abs(p - h) - (h - vec2(r));
+            float d = length(max(q, 0.0)) + min(max(q.x, q.y), 0.0) - r;
+            float a = clamp(0.5 - d, 0.0, 1.0);
+            COLOR = vec4(mix(von, bis, t).rgb, a);
+        }
+        """;
+
+    private readonly ShaderMaterial _material;
+
+    public Func<bool>? ZeigenWenn { get; set; }
+
+    public Verlauf((string Von, string Bis) farben, bool waagerecht, float ecke = 999)
+    {
+        _shader ??= new Shader { Code = Code };
+        _material = new ShaderMaterial { Shader = _shader };
+        _material.SetShaderParameter("von", Color.FromHtml(farben.Von));
+        _material.SetShaderParameter("bis", Color.FromHtml(farben.Bis));
+        _material.SetShaderParameter("ecke", ecke);
+        _material.SetShaderParameter("waagerecht", waagerecht);
+        Material = _material;
+        MouseFilter = MouseFilterEnum.Ignore;
+    }
+
+    public override void _Process(double delta)
+    {
+        var sichtbar = ZeigenWenn?.Invoke() ?? true;
+        if (sichtbar != Visible)
+        {
+            Visible = sichtbar;
+        }
+    }
+
+    public override void _Draw()
+    {
+        _material.SetShaderParameter("groesse", Size);
+        DrawRect(new Rect2(Vector2.Zero, Size), Colors.White);
+    }
+
+    public override void _Notification(int what)
+    {
+        if (what == NotificationResized)
+        {
+            QueueRedraw();
+        }
+    }
+}
+
+/// <summary>Logo-Ring der App (VerlaufRing voll, Dicke 5, Verlauf accent -> accent2 ab 12 Uhr im Uhrzeigersinn, Punkt 12 in accent2).</summary>
+internal sealed partial class LogoRing : Control
+{
+    private readonly Color _a, _b, _grund;
+
+    public LogoRing(Palette p, float groesse)
+    {
+        _a = AppStil.F(p, "accent");
+        _b = AppStil.F(p, "accent2");
+        _grund = AppStil.F(p, "ring_bg");
+        CustomMinimumSize = new Vector2(groesse, groesse);
+        MouseFilter = MouseFilterEnum.Ignore;
+    }
+
+    public override void _Draw()
+    {
+        var g = Mathf.Min(Size.X, Size.Y);
+        const float dicke = 5;
+        var mitte = Size / 2;
+        var r = (g - dicke) / 2;
+        DrawArc(mitte, r, 0, Mathf.Tau, 64, _grund, dicke, true);
+        const int teile = 96;
+        for (var i = 0; i < teile; i++)
+        {
+            var t0 = (float)i / teile;
+            var t1 = (float)(i + 1) / teile;
+            // 0 = 12 Uhr, im Uhrzeigersinn (Godot: Winkel ab 3 Uhr, im Uhrzeigersinn bei y nach unten)
+            DrawArc(mitte, r, -Mathf.Pi / 2 + t0 * Mathf.Tau, -Mathf.Pi / 2 + t1 * Mathf.Tau + 0.01f, 3, _a.Lerp(_b, (t0 + t1) / 2), dicke, true);
+        }
+        DrawCircle(mitte, 6, _b, true, -1, true);
+    }
+}

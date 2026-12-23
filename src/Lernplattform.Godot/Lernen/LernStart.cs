@@ -35,7 +35,7 @@ public partial class LernStart : Control
 
     public override async void _Ready()
     {
-        _args = OS.GetCmdlineUserArgs();
+        _args = ProbeArgumente.Lesen();
         var messen = _args.Contains("--messen");
         if (messen)
         {
@@ -48,7 +48,10 @@ public partial class LernStart : Control
         Theme = _thema;
         SetAnchorsPreset(LayoutPreset.FullRect);
         // Lerninhalte und Lernstand laden schon im Hintergrund, waehrend der Startbildschirm steht
-        var laden = Task.Run(() => LernDaten.Laden(Wert("--lernstand")));
+        LernSymbol.Skala = (float)skala;
+        // EE-W2: --fragen <datei> = feste Fragen (eine je Zeile) und fester Zufall der Antworten, gleiche Frage wie das App-Bild
+        var feste = Wert("--fragen") is { } fragenDatei ? File.ReadAllLines(fragenDatei).Where(z => z.Length > 0).ToList() : null;
+        var laden = Task.Run(() => LernDaten.Laden(Wert("--lernstand"), feste is not null));
         var start = StartBildschirm(out var lernen, out var spielen);
         AddChild(start);
         await Bild();
@@ -67,10 +70,10 @@ public partial class LernStart : Control
         await getippt.Task;
         var tipp = SeitStart;
         var daten = await laden;
-        var seite = new FragenLernen(daten, _palette);
+        var seite = new FragenLernen(daten, _palette, _args.Contains("--tastatur"));
         start.QueueFree();
-        AddChild(seite);
-        seite.Starten();
+        AddChild(new LernRahmen(_palette, Lernplattform.Core.Texte.Navigation.KopfPc.First(k => k.Id == "quiz"), seite));
+        seite.Starten(feste);
         await Bild();
         var ersteFrage = SeitStart;
         if (Wert("--bild") is { } p2)
@@ -167,7 +170,28 @@ public partial class LernStart : Control
         await Bild();
         if (Wert("--bild") is { } praefix)
         {
-            Speichern(praefix + "_4_hand.png");
+            if (_args.Contains("--antwort"))
+            {
+                // EE-W2: Bildpaar nach dem Einreichen (erste Antwort, wie das App-Bild) und ganz unten
+                Speichern(praefix + "_2_frage.png");
+                seite.NachUnten();
+                await Bild();
+                await Bild();
+                Speichern(praefix + "_2b_frage_unten.png");
+                seite.ScrollVertical = 0;
+                seite.ErsteOptionWaehlenUndEinreichen();
+                await Bild();
+                await Bild();
+                Speichern(praefix + "_3_antwort.png");
+                seite.NachUnten();
+                await Bild();
+                await Bild();
+                Speichern(praefix + "_3b_antwort_unten.png");
+            }
+            else
+            {
+                Speichern(praefix + "_4_hand.png");
+            }
         }
     }
 
@@ -177,37 +201,94 @@ public partial class LernStart : Control
 
     private async Task Bild() => await ToSignal(RenderingServer.Singleton, RenderingServer.SignalName.FramePostDraw);
 
+    /// <summary>
+    /// EE-W2: Startbildschirm "Lernen | Spielen" im Stil der heutigen App (keine eigene Gestaltung): Logo-Zeile wie die
+    /// Seitenleiste, Banner mit dem Verlauf "hero" wie "Dein Lernstand" auf dem Dashboard, darunter zwei Karten wie "Deine
+    /// Abschlusspruefung" (Kopf mit Strich 4 x 14 und Titel 11 fett in Grossbuchstaben, Symbol aus Satz 3, Knopf mit Verlauf).
+    /// </summary>
     private Control StartBildschirm(out Button lernen, out Button spielen)
     {
+        var p = _palette;
+        Color F(string n) => AppStil.F(p, n);
         var flaeche = new PanelContainer();
         flaeche.SetAnchorsPreset(LayoutPreset.FullRect);
-        flaeche.AddThemeStyleboxOverride("panel", new StyleBoxFlat { BgColor = LernThema.Farbe(_palette, "bg") });
+        flaeche.AddThemeStyleboxOverride("panel", new StyleBoxFlat { BgColor = F("bg") });
         var mitte = new CenterContainer();
         flaeche.AddChild(mitte);
-        var stapel = new VBoxContainer();
-        stapel.AddThemeConstantOverride("separation", 24);
+        var stapel = AppStil.Stapel(14);
+        stapel.CustomMinimumSize = new Vector2(Math.Min(760, GetViewportRect().Size.X - 32), 0);
         mitte.AddChild(stapel);
-        var titel = new Label { Text = "Fachinformatiker Lernplattform", HorizontalAlignment = HorizontalAlignment.Center };
-        titel.AddThemeFontSizeOverride("font_size", 30);
-        titel.AddThemeFontOverride("font", LernThema.Fett);
-        stapel.AddChild(titel);
-        var zeile = new HBoxContainer { Alignment = BoxContainer.AlignmentMode.Center };
-        zeile.AddThemeConstantOverride("separation", 24);
-        lernen = GrosserKnopf("Lernen", "accent");
-        spielen = GrosserKnopf("Spielen", "card_hi");
-        zeile.AddChild(lernen);
-        zeile.AddChild(spielen);
-        stapel.AddChild(zeile);
+        var logo = new HBoxContainer();
+        logo.AddThemeConstantOverride("separation", 0);
+        logo.AddChild(new LogoRing(p, 34) { SizeFlagsVertical = SizeFlags.ShrinkCenter });
+        logo.AddChild(new Control { CustomMinimumSize = new Vector2(12, 0) });
+        logo.AddChild(AppStil.Zeile(Lernplattform.Core.Texte.Navigation.Logo, 21, true, F("text")));
+        logo.AddChild(new Control { CustomMinimumSize = new Vector2(7, 0) });
+        var logoRechts = new VBoxContainer { SizeFlagsVertical = SizeFlags.ShrinkCenter };
+        logoRechts.AddThemeConstantOverride("separation", 0);
+        logoRechts.AddChild(AppStil.Zeile(Lernplattform.Core.Texte.Navigation.LogoZusatz, AppStil.Winzig, false, F("muted")));
+        logoRechts.AddChild(AppStil.Zeile(Lernplattform.Core.Texte.Beschriftungen.Einsetzen(Lernplattform.Core.Texte.Navigation.Fusszeile, LernRahmen.Version()), AppStil.Winzig, false, F("muted")));
+        logo.AddChild(logoRechts);
+        stapel.AddChild(logo);
+        // Banner wie "Dein Lernstand" (Verlauf hero schraeg, Ecken 16, Titel 22 fett und Zeile 12 in on_accent)
+        var banner = new PanelContainer();
+        banner.AddThemeStyleboxOverride("panel", new StyleBoxEmpty());
+        var verlauf = new Verlauf(p.Verlaeufe["hero"], waagerecht: false, ecke: 16);
+        banner.AddChild(verlauf);
+        var bannerText = AppStil.Stapel(6);
+        bannerText.AddChild(AppStil.Text("Fachinformatiker Lernplattform", AppStil.Titel, true, F("on_accent")));
+        bannerText.AddChild(AppStil.Text("Lernen für die Abschlussprüfung oder in der Stadt spielen", AppStil.Klein, false, F("on_accent")));
+        var bannerRand = new MarginContainer();
+        foreach (var (seite, wert) in (ReadOnlySpan<(string, int)>)[("left", 20), ("right", 20), ("top", 18), ("bottom", 18)])
+        {
+            bannerRand.AddThemeConstantOverride("margin_" + seite, wert);
+        }
+        bannerRand.AddChild(bannerText);
+        banner.AddChild(bannerRand);
+        stapel.AddChild(banner);
+        var karten = new HBoxContainer();
+        karten.AddThemeConstantOverride("separation", 14);
+        lernen = AppStil.Knopf("Lernen", true, p);
+        spielen = AppStil.Knopf("Spielen", true, p);
+        karten.AddChild(StartKarte("LERNEN", "Lernen", "Prüfungstrainer, Karteikarten und Prüfungen", lernen));
+        karten.AddChild(StartKarte("SPIEL", "Spielen", "Die Stadt erkunden und Aufgaben lösen", spielen));
+        stapel.AddChild(karten);
         lernen.CallDeferred(Control.MethodName.GrabFocus);
         return flaeche;
     }
 
-    private Button GrosserKnopf(string text, string flaeche)
+    /// <summary>Karte mit Kopf wie Schrift.KopfKarte (Strich 4 x 14 accent, Titel 11 fett accent), Symbol 40, Titel 16 fett, Zeile 12 muted, Knopf.</summary>
+    private Control StartKarte(string symbol, string titel, string zeile, Button knopf)
     {
-        var k = new Button { Text = text, CustomMinimumSize = new Vector2(240, 120), AccessibilityName = text };
-        k.AddThemeFontSizeOverride("font_size", 26);
-        k.AddThemeFontOverride("font", LernThema.Fett);
-        LernThema.KnopfStil(k, _palette, flaeche, 16);
-        return k;
+        var p = _palette;
+        Color F(string n) => AppStil.F(p, n);
+        var inhalt = AppStil.Stapel(12);
+        var kopf = new HBoxContainer();
+        kopf.AddThemeConstantOverride("separation", 8);
+        kopf.AddChild(new ColorRect { Color = F("accent"), CustomMinimumSize = new Vector2(4, 14), SizeFlagsVertical = SizeFlags.ShrinkCenter });
+        kopf.AddChild(AppStil.Zeile(titel.ToUpperInvariant(), AppStil.Winzig, true, F("accent")));
+        inhalt.AddChild(kopf);
+        var zeileOben = new HBoxContainer();
+        zeileOben.AddThemeConstantOverride("separation", 12);
+        zeileOben.AddChild(new TextureRect
+        {
+            Texture = LernSymbol.Satz(symbol, F("muted"), F("accent2"), F("card"), 40),
+            CustomMinimumSize = new Vector2(40, 40),
+            ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize,
+            StretchMode = TextureRect.StretchModeEnum.KeepAspectCentered,
+            SizeFlagsVertical = SizeFlags.ShrinkCenter,
+        });
+        var texte = AppStil.Stapel(2);
+        texte.SizeFlagsHorizontal = SizeFlags.ExpandFill;
+        texte.AddChild(AppStil.Text(titel, AppStil.Mittel, true, F("text")));
+        texte.AddChild(AppStil.Text(zeile, AppStil.Klein, false, F("muted")));
+        zeileOben.AddChild(texte);
+        inhalt.AddChild(zeileOben);
+        knopf.SizeFlagsHorizontal = SizeFlags.ShrinkBegin;
+        knopf.CustomMinimumSize = new Vector2(140, AppStil.KnopfHoehe);
+        inhalt.AddChild(knopf);
+        var karte = AppStil.Karte(inhalt, p);
+        karte.SizeFlagsHorizontal = SizeFlags.ExpandFill;
+        return karte;
     }
 }

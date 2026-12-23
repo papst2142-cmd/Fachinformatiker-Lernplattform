@@ -15,10 +15,11 @@ namespace Lernplattform.GodotLernen;
 /// </summary>
 internal sealed record LernDaten(Uebung Uebung, int Fragen, string Lernstand, double LadenMs)
 {
-    public static LernDaten Laden(string? lernstandDatei)
+    public static LernDaten Laden(string? lernstandDatei, bool festerZufall = false)
     {
         var uhr = Stopwatch.StartNew();
-        var inhalte = Lerninhalte.Laden(n => Quelle.Lesen("inhalte/" + n + ".json") ?? throw new FileNotFoundException(n));
+        // EE-W2: dieselbe Sicht wie die App (Fachrichtung FISI, Lerninhalte.Fuer), sonst zeigt der Katalog andere Zahlen
+        var inhalte = Lerninhalte.Laden(n => Quelle.Lesen("inhalte/" + n + ".json") ?? throw new FileNotFoundException(n)).Fuer(null);
         var quelle = lernstandDatei ?? Path.Combine(Ablage.Datenordner(), "lernplattform.db");
         var ordner = Path.Combine(Path.GetTempPath(), "lernprobe_" + Environment.ProcessId);
         Directory.CreateDirectory(ordner);
@@ -41,7 +42,8 @@ internal sealed record LernDaten(Uebung Uebung, int Fragen, string Lernstand, do
         }
         var stand = new Lernstand(kopie);
         var buch = new StatusBuch(Antwortbuch.Lesen(stand));
-        var uebung = new Uebung(inhalte, () => buch, null);
+        // EE-W2 (Bildpaare): fester Zufall fuer die Reihenfolge der Antworten, gleich dem App-Bild (dort per Foto-Werkzeug gesetzt)
+        var uebung = new Uebung(inhalte, () => buch, null, zufall: festerZufall ? new Lernplattform.Core.Zufall.PythonZufall(1) : null);
         return new LernDaten(uebung, inhalte.Quizfragen.Count, art, uhr.Elapsed.TotalMilliseconds);
     }
 }

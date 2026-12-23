@@ -2,7 +2,8 @@
 # Weisung EE-W1 (gemeinsame Oberflaechen-Probe, Android-Emulator Tablet): je n Laeufe Werkzeug (eigen/godot abwechselnd) und Lernen,
 # alle gezaehlt (keiner verworfen oder wiederholt), dazu Bilder von Hand-Modus, Bildschirmtastatur und eine TalkBack-Probe.
 #   emulator.sh <ansicht.apk> <spiel.apk> <n> <ausgabeordner>
-# Start je Lauf: am start -S -W ... --esa command_line_params "<argumente mit Komma>" (Godot liest diese Liste als Befehlszeile);
+# Start je Lauf: am start -S -W ... --es ee_args "<argumente mit Komma>" (Godot 4.8 entfernt command_line_params aus dem Start
+# von aussen, Lauf 5; die Probe liest ee_args selbst, ProbeArgumente.cs);
 # Ergebnis = Zeile OBERFLAECHENPROBE {json} bzw. LERNPROBE {json} aus logcat (Tag godot). Fehlt sie nach 180 s: Lauf rot.
 # Haengt alle Ergebnisse an <ausgabeordner>/emulator.jsonl an; Rueckgabe 1, wenn ein Lauf ohne Ergebnis blieb.
 set -uo pipefail
@@ -24,7 +25,7 @@ echo "Activities: $A_ANSICHT / $A_SPIEL"
 { [ -n "$A_ANSICHT" ] && [ -n "$A_SPIEL" ]; } || { echo "FEHLER: Activity nicht gefunden"; exit 1; }
 starten() { # $1 Activity, $2 Parameter (Komma-Liste)
   adb shell am force-stop "${1%%/*}"; adb logcat -c
-  adb shell am start -S -W -n "$1" --esa command_line_params "$2" | tr -d '\r' | grep -E "TotalTime|WaitTime|Status" | tr '\n' ' '; echo
+  adb shell am start -S -W -n "$1" --es ee_args "$2" | tr -d '\r' | grep -E "TotalTime|WaitTime|Status" | tr '\n' ' '; echo
 }
 warten() { # $1 Muster, $2 Sekunden -> Zeile auf stdout
   local bis=$((SECONDS + $2)) z=""
@@ -49,9 +50,9 @@ lauf() { # $1 Name, $2 Activity, $3 Parameter, $4 Kennwort der Zeile
   fi
 }
 for i in $(seq 1 "$n"); do
-  lauf "$i-eigen" "$A_ANSICHT" "--,--oberflaechenprobe,--weg,eigen" OBERFLAECHENPROBE
-  lauf "$i-godot" "$A_ANSICHT" "--,--oberflaechenprobe,--weg,godot" OBERFLAECHENPROBE
-  lauf "$i-lernen" "$A_SPIEL" "--,--lernstart,--messen" LERNPROBE
+  lauf "$i-eigen" "$A_ANSICHT" "--oberflaechenprobe,--weg,eigen" OBERFLAECHENPROBE
+  lauf "$i-godot" "$A_ANSICHT" "--oberflaechenprobe,--weg,godot" OBERFLAECHENPROBE
+  lauf "$i-lernen" "$A_SPIEL" "--lernstart,--messen" LERNPROBE
 done
 # Hand-Modus (keine Messung): Bilder, Bildschirmtastatur (Hoehe aus Godot und Zustand des Eingabedienstes), TalkBack-Probe
 hand() { # $1 Name, $2 Activity, $3 Parameter, $4 Muster "bereit"
@@ -66,14 +67,14 @@ hand() { # $1 Name, $2 Activity, $3 Parameter, $4 Muster "bereit"
   else echo "FEHLER: Hand $1 ohne Bereit-Zeile"; adb logcat -d > "$aus/hand_$1.logcat.txt"; fehler=1; fi
 }
 for weg in eigen godot; do
-  hand "werkzeug_${weg}_hell" "$A_ANSICHT" "--,--oberflaechenprobe,--weg,$weg,--hand" "OBERFLAECHENPROBE hand"
-  hand "werkzeug_${weg}_dunkel" "$A_ANSICHT" "--,--oberflaechenprobe,--weg,$weg,--hand,--dunkel" "OBERFLAECHENPROBE hand"
-  hand "werkzeug_${weg}_dialog" "$A_ANSICHT" "--,--oberflaechenprobe,--weg,$weg,--hand,--dialog" "OBERFLAECHENPROBE hand"
+  hand "werkzeug_${weg}_hell" "$A_ANSICHT" "--oberflaechenprobe,--weg,$weg,--hand" "OBERFLAECHENPROBE hand"
+  hand "werkzeug_${weg}_dunkel" "$A_ANSICHT" "--oberflaechenprobe,--weg,$weg,--hand,--dunkel" "OBERFLAECHENPROBE hand"
+  hand "werkzeug_${weg}_dialog" "$A_ANSICHT" "--oberflaechenprobe,--weg,$weg,--hand,--dialog" "OBERFLAECHENPROBE hand"
 done
-hand lernen_start "$A_SPIEL" "--,--lernstart" ""
-hand lernen_frage_hell "$A_SPIEL" "--,--lernstart,--lernen,--markieren" "LERNPROBE hand"
-hand lernen_frage_dunkel "$A_SPIEL" "--,--lernstart,--lernen,--dunkel" "LERNPROBE hand"
-hand lernen_tastatur "$A_SPIEL" "--,--lernstart,--lernen,--tastatur" "LERNPROBE hand"
+hand lernen_start "$A_SPIEL" "--lernstart" ""
+hand lernen_frage_hell "$A_SPIEL" "--lernstart,--lernen,--markieren" "LERNPROBE hand"
+hand lernen_frage_dunkel "$A_SPIEL" "--lernstart,--lernen,--dunkel" "LERNPROBE hand"
+hand lernen_tastatur "$A_SPIEL" "--lernstart,--lernen,--tastatur" "LERNPROBE hand"
 # TalkBack-Probe: Dienst einschalten (in google_apis ist TalkBack meist nicht installiert: dann ehrlich "fehlt"), Lernen oeffnen,
 # Baum der Bedienhilfen lesen: stehen Godot-Knoepfe mit Text darin?
 tb=$(adb shell pm list packages 2>/dev/null | tr -d '\r' | grep -E "talkback|marvin" | head -n 1)
@@ -82,7 +83,7 @@ if [ -n "$tb" ]; then
   adb shell settings put secure enabled_accessibility_services com.google.android.marvin.talkback/com.google.android.marvin.talkback.TalkBackService
   adb shell settings put secure accessibility_enabled 1
 fi
-hand talkback "$A_SPIEL" "--,--lernstart,--lernen" "LERNPROBE hand"
+hand talkback "$A_SPIEL" "--lernstart,--lernen" "LERNPROBE hand"
 knoten=$(grep -o '<node ' "$aus/hand_talkback.ui.xml" 2>/dev/null | wc -l)
 mit_text=$(grep -oE 'text="[^"]+"' "$aus/hand_talkback.ui.xml" 2>/dev/null | head -n 20 | tr '\n' ' ')
 echo "Bedienhilfen-Baum: $knoten Knoten; Texte: ${mit_text:-keine}" | tee -a "$aus/talkback.txt"

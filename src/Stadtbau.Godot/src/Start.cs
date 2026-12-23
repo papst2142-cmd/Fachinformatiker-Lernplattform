@@ -10,7 +10,7 @@ public sealed partial class Start : Node
 {
     public override void _Ready()
     {
-        var args = OS.GetCmdlineUserArgs();
+        var args = Oberflaechenprobe.ProbeArgumente.Lesen();   // EE-W1: Android-Emulator liest die Probe-Schalter aus ee_args
         if (args.Contains(Oberflaechenprobe.Probe.Schalter))
         {
             // Weisung EE-W1: gemeinsame Oberflaechen-Probe (eigener Baukasten gegen echte Godot-Controls), das Werkzeug bleibt unveraendert
