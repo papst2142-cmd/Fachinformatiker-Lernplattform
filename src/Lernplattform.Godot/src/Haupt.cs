@@ -35,8 +35,22 @@ public partial class Haupt : StadtBild
     private double _abschnittAb;
     private string _letzterBericht = "";
 
+    private static bool _lernstartGezeigt;
+
     public override void _Ready()
     {
+        // Weisung EE-W1 (Oberflaechen-Probe, Umbau-Thread): ein Export nimmt keine Szene von der Befehlszeile an ("compiled without
+        // support for path overrides"); --lernstart oeffnet darum einmal den Probe-Startbildschirm, "Spielen" kommt hierher zurueck
+        if (!_lernstartGezeigt && OS.GetCmdlineUserArgs().Contains("--lernstart"))
+        {
+            _lernstartGezeigt = true;
+            SetProcess(false);
+            SetPhysicsProcess(false);
+            SetProcessInput(false);
+            SetProcessUnhandledInput(false);
+            GetTree().CallDeferred(SceneTree.MethodName.ChangeSceneToFile, "res://Lernen/LernStart.tscn");
+            return;
+        }
         // Welle A 1.58.0 (Nico P12-777): neue Schranke am Bahnuebergang (hinter dem Gehweg, langer Baum) nur im Godot-Spiel
         Lernplattform.Core.Spiel.Probe.Bahnuebergang.NeuImProzess();
         // Phase 2: die Zurueck-Taste des Handys beendet Godot nicht selbst (zuerst schliesst sie die Tafel, Haupt.Austausch)

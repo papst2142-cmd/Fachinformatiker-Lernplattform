@@ -83,7 +83,7 @@ jobs:
           for i in $(seq 1 "$N"); do
             d=$(mktemp -d)
             LERNPLATTFORM_DATEN=$d LERNPLATTFORM_TON=aus bash werkzeuge/oberflaechenprobe/fenster_zeit.sh app ergebnis/linux_lernstart.jsonl "$APP" || rc=1
-            bash werkzeuge/oberflaechenprobe/fenster_zeit.sh godot ergebnis/linux_lernstart.jsonl aus/spiel/Spiel res://Lernen/LernStart.tscn --rendering-driver opengl3 || rc=1
+            bash werkzeuge/oberflaechenprobe/fenster_zeit.sh godot ergebnis/linux_lernstart.jsonl aus/spiel/Spiel --rendering-driver opengl3 -- --lernstart || rc=1
             rm -rf "$d"
           done
           exit $rc
@@ -104,7 +104,7 @@ jobs:
                 timeout 120 aus/ansicht/Ansicht --rendering-driver opengl3 -- --oberflaechenprobe --weg $w --hand --skala $s $f --bild "$PWD/bilder/werkzeug_${w}_${s}_${m}.png" --ende > /dev/null 2>&1
                 timeout 120 aus/ansicht/Ansicht --rendering-driver opengl3 -- --oberflaechenprobe --weg $w --hand --dialog --skala $s $f --bild "$PWD/bilder/werkzeug_${w}_${s}_${m}.png" --ende > /dev/null 2>&1
               done
-              timeout 120 aus/spiel/Spiel res://Lernen/LernStart.tscn --rendering-driver opengl3 -- --lernen --markieren --skala $s $f --bild "$PWD/bilder/lernen_${s}_${m}" --ende 2>&1 | grep -a LERNPROBE
+              timeout 120 aus/spiel/Spiel --rendering-driver opengl3 -- --lernstart --lernen --markieren --skala $s $f --bild "$PWD/bilder/lernen_${s}_${m}" --ende 2>&1 | grep -a LERNPROBE
             done
           done
           EOF

@@ -48,7 +48,7 @@ lauf() { # $1 Name, $2 Activity, $3 Parameter, $4 Kennwort der Zeile
 for i in $(seq 1 "$n"); do
   lauf "$i-eigen" "$A_ANSICHT" "--,--oberflaechenprobe,--weg,eigen" OBERFLAECHENPROBE
   lauf "$i-godot" "$A_ANSICHT" "--,--oberflaechenprobe,--weg,godot" OBERFLAECHENPROBE
-  lauf "$i-lernen" "$A_SPIEL" "res://Lernen/LernStart.tscn,--,--messen" LERNPROBE
+  lauf "$i-lernen" "$A_SPIEL" "--,--lernstart,--messen" LERNPROBE
 done
 # Hand-Modus (keine Messung): Bilder, Bildschirmtastatur (Hoehe aus Godot und Zustand des Eingabedienstes), TalkBack-Probe
 hand() { # $1 Name, $2 Activity, $3 Parameter, $4 Muster "bereit"
@@ -67,10 +67,10 @@ for weg in eigen godot; do
   hand "werkzeug_${weg}_dunkel" "$A_ANSICHT" "--,--oberflaechenprobe,--weg,$weg,--hand,--dunkel" "OBERFLAECHENPROBE hand"
   hand "werkzeug_${weg}_dialog" "$A_ANSICHT" "--,--oberflaechenprobe,--weg,$weg,--hand,--dialog" "OBERFLAECHENPROBE hand"
 done
-hand lernen_start "$A_SPIEL" "res://Lernen/LernStart.tscn" ""
-hand lernen_frage_hell "$A_SPIEL" "res://Lernen/LernStart.tscn,--,--lernen,--markieren" "LERNPROBE hand"
-hand lernen_frage_dunkel "$A_SPIEL" "res://Lernen/LernStart.tscn,--,--lernen,--dunkel" "LERNPROBE hand"
-hand lernen_tastatur "$A_SPIEL" "res://Lernen/LernStart.tscn,--,--lernen,--tastatur" "LERNPROBE hand"
+hand lernen_start "$A_SPIEL" "--,--lernstart" ""
+hand lernen_frage_hell "$A_SPIEL" "--,--lernstart,--lernen,--markieren" "LERNPROBE hand"
+hand lernen_frage_dunkel "$A_SPIEL" "--,--lernstart,--lernen,--dunkel" "LERNPROBE hand"
+hand lernen_tastatur "$A_SPIEL" "--,--lernstart,--lernen,--tastatur" "LERNPROBE hand"
 # TalkBack-Probe: Dienst einschalten (in google_apis ist TalkBack meist nicht installiert: dann ehrlich "fehlt"), Lernen oeffnen,
 # Baum der Bedienhilfen lesen: stehen Godot-Knoepfe mit Text darin?
 tb=$(adb shell pm list packages 2>/dev/null | tr -d '\r' | grep -E "talkback|marvin" | head -n 1)
@@ -79,7 +79,7 @@ if [ -n "$tb" ]; then
   adb shell settings put secure enabled_accessibility_services com.google.android.marvin.talkback/com.google.android.marvin.talkback.TalkBackService
   adb shell settings put secure accessibility_enabled 1
 fi
-hand talkback "$A_SPIEL" "res://Lernen/LernStart.tscn,--,--lernen" "LERNPROBE hand"
+hand talkback "$A_SPIEL" "--,--lernstart,--lernen" "LERNPROBE hand"
 knoten=$(grep -o '<node ' "$aus/hand_talkback.ui.xml" 2>/dev/null | wc -l)
 mit_text=$(grep -oE 'text="[^"]+"' "$aus/hand_talkback.ui.xml" 2>/dev/null | head -n 20 | tr '\n' ' ')
 echo "Bedienhilfen-Baum: $knoten Knoten; Texte: ${mit_text:-keine}" | tee -a "$aus/talkback.txt"

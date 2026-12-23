@@ -1,7 +1,7 @@
 #!/bin/bash
 # Weisung EE-W1 (gemeinsame Oberflaechen-Probe): n Laeufe je Weg, alle gezaehlt (keiner wird verworfen oder wiederholt).
 #   laeufe.sh werkzeug <Ansicht-Programm> <n> <aus.jsonl> [Godot-Schalter ...]  -> abwechselnd eigen/godot (gleiche Drift)
-#   laeufe.sh lernen   <Spiel-Programm>   <n> <aus.jsonl> [Godot-Schalter ...]  -> Szene res://Lernen/LernStart.tscn
+#   laeufe.sh lernen   <Spiel-Programm>   <n> <aus.jsonl> [Godot-Schalter ...]  -> Schalter --lernstart (Probe-Startbildschirm)
 # Jeder Lauf haengt eine Zeile an <aus.jsonl> an (OBERFLAECHENPROBE bzw. LERNPROBE); fehlt sie, ist der Lauf rot (Rueckgabe 1,
 # Protokoll des Laufs in <aus.jsonl>.lauf<i>.log). Godot-Schalter (z. B. --rendering-driver opengl3) stehen vor "--".
 set -uo pipefail
@@ -28,7 +28,7 @@ for i in $(seq 1 "$n"); do
       lauf "$i-eigen" "$@" -- --oberflaechenprobe --weg eigen --aus "$ausn"
       lauf "$i-godot" "$@" -- --oberflaechenprobe --weg godot --aus "$ausn" ;;
     lernen)
-      lauf "$i" res://Lernen/LernStart.tscn "$@" -- --messen --aus "$ausn" ;;
+      lauf "$i" "$@" -- --lernstart --messen --aus "$ausn" ;;
     *) echo "FEHLER: unbekannte Art $art"; exit 2 ;;
   esac
 done
