@@ -195,6 +195,22 @@ internal sealed partial class FragenLernen : PanelContainer
         Zeigen();
     }
 
+    /// <summary>Nur Probe: Fragetext ganz markieren und in die Zwischenablage kopieren (wie Strg+A, Strg+C).</summary>
+    public string FrageMarkierenUndKopieren()
+    {
+        _frage.SelectAll();
+        var text = _frage.GetSelectedText();
+        DisplayServer.ClipboardSet(text);
+        return text;
+    }
+
+    /// <summary>Nur Probe: Fokus ins Freitextfeld (Godot oeffnet am Tablet die Bildschirmtastatur) und ein Wort tippen.</summary>
+    public void FreitextFokus()
+    {
+        _freitext.GrabFocus();
+        _freitext.InsertTextAtCaret("Subnetz");
+    }
+
     /// <summary>Nur Messung: die erste Antwort waehlen und einreichen (wie ein Tippen).</summary>
     public void ErsteOptionWaehlenUndEinreichen()
     {

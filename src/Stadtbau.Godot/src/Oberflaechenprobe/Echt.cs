@@ -68,8 +68,35 @@ internal static class Thema
         fenster.SetBorderWidthAll(1);
         fenster.SetCornerRadiusAll(12);
         fenster.SetContentMarginAll(12);
-        t.SetStylebox("panel", "AcceptDialog", fenster);
         t.SetColor("title_color", "Window", Farben.Von("text"));
+        t.SetFont("title_font", "Window", Fett);
+        // Godot zeichnet die Titelzeile eingebetteter Fenster AUSSERHALB des Inhalts: Rahmen muss oben um die Titelhoehe hinausreichen
+        var rahmen = (StyleBoxFlat)fenster.Duplicate();
+        rahmen.SetContentMarginAll(0);
+        rahmen.ExpandMarginLeft = rahmen.ExpandMarginRight = rahmen.ExpandMarginBottom = 8;
+        rahmen.ExpandMarginTop = 44;
+        t.SetConstant("title_height", "Window", 40);
+        t.SetStylebox("embedded_border", "Window", rahmen);
+        t.SetStylebox("embedded_unfocused_border", "Window", rahmen);
+        t.SetStylebox("panel", "AcceptDialog", new StyleBoxEmpty());
+        var knopf = new StyleBoxFlat { BgColor = Farben.Von("card_alt"), BorderColor = Farben.Von("border_hi") };
+        knopf.SetBorderWidthAll(1);
+        knopf.SetCornerRadiusAll(8);
+        knopf.ContentMarginLeft = knopf.ContentMarginRight = 14;
+        knopf.ContentMarginTop = knopf.ContentMarginBottom = 6;
+        var knopfHi = (StyleBoxFlat)knopf.Duplicate();
+        knopfHi.BgColor = Farben.Von("card_hi");
+        var knopfFokus = (StyleBoxFlat)knopfHi.Duplicate();
+        knopfFokus.BorderColor = Farben.Von("focus");
+        knopfFokus.SetBorderWidthAll(2);
+        t.SetStylebox("normal", "Button", knopf);
+        t.SetStylebox("hover", "Button", knopfHi);
+        t.SetStylebox("pressed", "Button", knopfHi);
+        t.SetStylebox("focus", "Button", knopfFokus);
+        foreach (var n in (string[])["font_color", "font_hover_color", "font_pressed_color", "font_focus_color"])
+        {
+            t.SetColor(n, "Button", Farben.Von("text"));
+        }
         return t;
     }
 }

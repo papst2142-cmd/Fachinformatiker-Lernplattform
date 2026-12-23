@@ -17,6 +17,7 @@ internal sealed class GodotWeg : IWeg
     private E.ScrollViewer _rollen = null!;
     private Node _wirt = null!;
     private ConfirmationDialog? _dialog;
+    private Theme _thema = null!;
 
     public void Bauen(Node wirt, IReadOnlyList<QuestKarten.Karte> karten, double skala, bool dunkel)
     {
@@ -25,7 +26,8 @@ internal sealed class GodotWeg : IWeg
         E.Farben.Palette = palette;
         wirt.GetWindow().ContentScaleFactor = (float)skala;
         var schriften = new Schriften();
-        var wurzel = new PanelContainer { Theme = E.Thema.Bauen(schriften, palette) };
+        _thema = E.Thema.Bauen(schriften, palette);
+        var wurzel = new PanelContainer { Theme = _thema };
         wurzel.SetAnchorsPreset(Control.LayoutPreset.FullRect);
         wurzel.AddThemeStyleboxOverride("panel", new StyleBoxFlat { BgColor = E.Farben.Von("bg") });
         var liste = new E.StackPanel { Spacing = 4 };
@@ -67,7 +69,7 @@ internal sealed class GodotWeg : IWeg
     public void DialogOeffnen()
     {
         var feld = new E.TextBox { Text = "Neue Quest" };
-        _dialog = new ConfirmationDialog { Title = "Quest umbenennen", OkButtonText = "Übernehmen", CancelButtonText = "Abbrechen" };
+        _dialog = new ConfirmationDialog { Title = "Quest umbenennen", OkButtonText = "Übernehmen", CancelButtonText = "Abbrechen", Theme = _thema, TransparentBg = true };
         _dialog.AddChild(feld);
         _dialog.RegisterTextEnter(feld);
         _wirt.AddChild(_dialog);

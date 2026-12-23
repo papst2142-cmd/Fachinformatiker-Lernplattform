@@ -11,7 +11,7 @@ namespace Lernplattform.GodotLernen;
 /// "Lernen | Spielen" in Godot, rein 2D, ohne Stadt. "Lernen" oeffnet sofort das Fragen-Lernen (<see cref="FragenLernen"/>) mit
 /// dem echten Core; "Spielen" laedt die Stadt wie heute (<c>res://Haupt.tscn</c>). Nur Probe: gestartet mit der Szene
 /// <c>res://Lernen/LernStart.tscn</c> auf der Befehlszeile; das Spiel und die App bleiben unveraendert.
-/// <para>Schalter nach <c>--</c>: <c>--skala 1|1.5|2</c>, <c>--dunkel</c>, <c>--messen</c> (selbst "Lernen" tippen, drei Fragen
+/// <para>Schalter nach <c>--</c>: <c>--skala 1|1.5|2</c>, <c>--dunkel</c>, <c>--lernen</c> (selbst "Lernen" tippen), <c>--messen</c> (selbst "Lernen" tippen, drei Fragen
 /// beantworten, Zeiten messen, beenden), <c>--aus &lt;datei&gt;</c> (JSON-Zeile anhaengen), <c>--bild &lt;praefix&gt;</c> (Bilder
 /// Startbildschirm, Frage, Antwort speichern), <c>--lernstand &lt;db&gt;</c> (Lernstand, Vorgabe die Datei im Datenordner; immer
 /// nur eine Kopie wird gelesen, nie geschrieben).</para>
@@ -60,7 +60,7 @@ public partial class LernStart : Control
         var getippt = new TaskCompletionSource();
         lernen.Pressed += () => getippt.TrySetResult();
         spielen.Pressed += () => GetTree().ChangeSceneToFile("res://Haupt.tscn");
-        if (messen)
+        if (messen || _args.Contains("--lernen"))
         {
             lernen.EmitSignal(BaseButton.SignalName.Pressed);
         }
@@ -79,7 +79,12 @@ public partial class LernStart : Control
         }
         if (!messen)
         {
+            await HandProben(seite);
             GD.Print("LERNPROBE hand: Startbild " + Ms(startbild) + " ms, erste Frage " + Ms(ersteFrage - tipp) + " ms nach dem Tippen");
+            if (_args.Contains("--ende"))
+            {
+                GetTree().Quit();
+            }
             return;
         }
         // drei Fragen beantworten (immer die erste Option), je Schritt bis zum Bild messen
@@ -125,6 +130,34 @@ public partial class LernStart : Control
             File.AppendAllText(aus, text + "\n");
         }
         GetTree().Quit();
+    }
+
+    /// <summary>
+    /// Proben fuer die Bilder "von Hand" (ohne Messung): <c>--markieren</c> markiert den Fragetext und kopiert ihn in die
+    /// Zwischenablage (Godot fertig: RichTextLabel.SelectAll, Zwischenablage des Systems), <c>--tastatur</c> setzt den Fokus in das
+    /// Freitextfeld (am Tablet oeffnet Godot die Bildschirmtastatur selbst). Danach ein Bild <c>_4_hand.png</c>.
+    /// </summary>
+    private async Task HandProben(FragenLernen seite)
+    {
+        if (_args.Contains("--markieren"))
+        {
+            var kopiert = seite.FrageMarkierenUndKopieren();
+            GD.Print("LERNPROBE markiert und kopiert: " + kopiert.Length + " Zeichen, Zwischenablage gleich: " + (DisplayServer.ClipboardGet() == kopiert));
+        }
+        if (_args.Contains("--tastatur"))
+        {
+            seite.FreitextFokus();
+            for (var i = 0; i < 90; i++)
+            {
+                await Bild();
+            }
+            GD.Print("LERNPROBE Tastatur: Hoehe " + DisplayServer.VirtualKeyboardGetHeight() + " px");
+        }
+        await Bild();
+        if (Wert("--bild") is { } praefix)
+        {
+            Speichern(praefix + "_4_hand.png");
+        }
     }
 
     private static double Ms(double ms) => Math.Round(ms, 1);

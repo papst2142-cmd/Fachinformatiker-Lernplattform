@@ -65,7 +65,25 @@ internal sealed partial class Probe(string[] argumente) : Node
         }
         if (hand)
         {
+            if (Hat("--dialog"))
+            {
+                // Dialog mit Textfeld offen lassen (Bild, Markieren, Bildschirmtastatur am Tablet)
+                _weg.DialogOeffnen();
+                for (var i = 0; i < 90; i++)
+                {
+                    await Bild();
+                }
+                if (Wert("--bild") is { } bild2)
+                {
+                    GetViewport().GetTexture().GetImage().SavePng(bild2.Replace(".png", "_dialog.png"));
+                }
+                GD.Print("OBERFLAECHENPROBE Tastatur: Hoehe " + DisplayServer.VirtualKeyboardGetHeight() + " px");
+            }
             GD.Print("OBERFLAECHENPROBE hand " + weg + " bereit, Aufbau " + aufbau.ToString("F1", CultureInfo.InvariantCulture) + " ms");
+            if (Hat("--ende"))
+            {
+                GetTree().Quit();
+            }
             return;
         }
         // Rollen: je Bild ein Schritt von einem Zehntel der sichtbaren Hoehe, bis unten
