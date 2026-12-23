@@ -339,6 +339,8 @@ internal sealed partial class FragenLernen : ScrollContainer
     {
         _freitext.GrabFocus();
         _freitext.InsertTextAtCaret("Subnetz");
+        // EE-W4 F4: Text markiert, damit das Bild die Markierung im Feld zeigt (Lesbarkeit hell und dunkel)
+        _freitext.SelectAll();
     }
 
     /// <summary>Nur Messung: die erste Antwort waehlen und einreichen (wie ein Tippen).</summary>

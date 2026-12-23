@@ -38,8 +38,14 @@ internal static class LernThema
         t.SetColor("font_pressed_color", "Button", Farbe(p, "text"));
         t.SetColor("font_focus_color", "Button", Farbe(p, "text"));
         t.SetColor("selection_color", "RichTextLabel", Farbe(p, "accent") with { A = 0.35f });
-        t.SetColor("selection_color", "LineEdit", Farbe(p, "accent") with { A = 0.35f });
-        t.SetColor("selection_color", "TextEdit", Farbe(p, "accent") with { A = 0.35f });
+        // EE-W4 F4: Markierung in Feldern wie die TextBox der App (FluentTheme ohne eigene Werte): Flaeche SystemAccentColor
+        // (Vorgabe von Avalonia ohne Systemwert #0078D7; Windows nimmt die Akzentfarbe des Systems), Text darauf weiss
+        // (TextOnAccentFillColorSelectedText). Vorher accent mit 35 % Deckung und Godots helle Vorgabe-Schrift: kaum lesbar.
+        foreach (var feldArt in (string[])["LineEdit", "TextEdit"])
+        {
+            t.SetColor("selection_color", feldArt, new Color(0x0078D7FF));
+            t.SetColor("font_selected_color", feldArt, Colors.White);
+        }
         t.SetColor("caret_color", "TextEdit", Farbe(p, "focus"));
         t.SetColor("font_placeholder_color", "TextEdit", Farbe(p, "muted"));
         var feld = Kasten(Farbe(p, "card_alt"), Farbe(p, "field_border"), 1, 8, 8);

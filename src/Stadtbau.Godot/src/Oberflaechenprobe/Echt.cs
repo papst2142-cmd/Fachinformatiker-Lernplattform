@@ -89,6 +89,9 @@ internal static class Thema
         // Rand 1 accent, Ecken 8, Innenabstand 10/6 (plus Rand), Markierung border_hi, Schreibmarke in Textfarbe
         t.SetColor("caret_color", "LineEdit", Farben.Von("text"));
         t.SetColor("selection_color", "LineEdit", Farben.Von("border_hi"));
+        // EE-W4 F4: markierter Text in Textfarbe wie die TextBox (Texte.cs zeichnet die Zeile ueber der Markierung mit derselben
+        // Farbe); Godots Vorgabe ist hell und auf border_hi kaum lesbar
+        t.SetColor("font_selected_color", "LineEdit", Farben.Von("text"));
         t.SetConstant("caret_width", "LineEdit", 2);
         var feld = new StyleBoxFlat { BgColor = Farben.Von("card"), BorderColor = Farben.Von("border_hi") };
         feld.SetBorderWidthAll(1);
