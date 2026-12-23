@@ -63,6 +63,13 @@ public static partial class StadtbauMessung
             Fund("3D: „" + Texte.GebaeudeEntwerfen + "“ zeigt den Editor nicht");
         }
         await DialogKnopfAsync(Texte.Abbrechen);
+        // Statuszeile folgt dem Bereich (GU-45ad F1): nach dem Editor im Bereich Spiel nicht mehr „Gebäude entwerfen“
+        a.GeschichteZeigen();
+        await BildAsync(a);
+        if (a.StatusText == Texte.GebaeudeEntwerfen)
+        {
+            Fund("Statuszeile: im Bereich Spiel steht noch „" + Texte.GebaeudeEntwerfen + "“");
+        }
         await WechselnAsync("Stadt nach Entwerfen", KopfKnopf(a, Texte.Draufsicht), drei: false);
 
         // Gegenprobe: ohne 3D-Ansicht eine klare Meldung, kein Wechsel

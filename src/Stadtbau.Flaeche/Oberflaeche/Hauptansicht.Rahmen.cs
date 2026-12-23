@@ -287,6 +287,11 @@ public sealed partial class Hauptansicht
         {
             _status.Text = "";
         }
+        if (!ZeigtEntwurf && _status.Text == Texte.GebaeudeEntwerfen)
+        {
+            // die Meldung des Editors gilt in keinem anderen Bereich (Chat-Fund F1, GU-45ad: stand noch im Bereich Spiel)
+            _status.Text = "";
+        }
         _spielRahmen.IsVisible = _projekt is not null && bereich == Texte.SpielMenue;
         ((TextBlock)_zweiD.Content!).Text = _innen ? Texte.AlsGrundriss : Texte.AlsKarte;
         AutomationProperties.SetName(_zweiD, (_innen ? Texte.AlsGrundriss : Texte.AlsKarte) + (ZeigtDrei ? "" : ", " + Texte.SetzenGewaehlt));
