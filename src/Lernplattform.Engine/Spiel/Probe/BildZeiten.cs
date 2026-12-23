@@ -19,6 +19,15 @@ public sealed class BildZeiten
     public const string DateiName = "spiel_bilder.log";
     public const int DateiMax = 16 * 1024;
 
+    /// <summary>
+    /// A 1.67.2 (Weisung GU-45al Punkt 3, Meldung GU-75): Grenze dieses Texts in Bytes (Vorgabe <see cref="DateiMax"/>). Der Godot-Teil
+    /// setzt eine eigene, weil sein fester Kopf (Durchsicht-Wege, Zeitbuch, Eingabe-Messung) allein schon ueber 16 KB kommen kann.
+    /// </summary>
+    public int Max { get; set; } = DateiMax;
+
+    /// <summary>A 1.67.2: Zeile am Ende, wenn selbst Kopf und feste Zeilen nicht in <see cref="Max"/> passen ({0} = Grenze in KB).</summary>
+    public const string GekuerztZeile = "… gekürzt: der Bericht ist länger als {0} KB, die Zeilen ab hier fehlen";
+
     /// <summary>Laenger als dies zwischen zwei Bildern gilt als Pause (nichts zu zeichnen), nicht als langsames Bild.</summary>
     public const double PauseAb = 0.25;
 
@@ -532,12 +541,36 @@ public sealed class BildZeiten
         var laengen = zeilen.Select(z => Encoding.UTF8.GetByteCount(z) + 1).ToList();
         groesse += laengen.Sum() - (zeilen.Count > 0 ? 1 : 0);
         var weg = 0;
-        while (zeilen.Count - weg > 1 && groesse > DateiMax)
+        while (zeilen.Count - weg > 1 && groesse > Max)
         {
             groesse -= laengen[weg++];
         }
         sb.Append(string.Join("\n", zeilen.Skip(weg))).Append('\n').Append(schluss);
         var text = sb.ToString();
-        return Encoding.UTF8.GetByteCount(text) <= DateiMax ? text : text[..(DateiMax / 4)];
+        return Encoding.UTF8.GetByteCount(text) <= Max ? text : AnZeilenGekuerzt(text, Max);
+    }
+
+    /// <summary>
+    /// A 1.67.2 (Weisung GU-45al Punkt 3): passt der Text nicht in <paramref name="max"/> Bytes, bleiben ganze Zeilen vom Anfang, dann
+    /// die Zeile <see cref="GekuerztZeile"/>. Bis A 1.67.1 blieben nur die ersten <c>DateiMax / 4</c> Zeichen, mitten im Wort (Lenovo
+    /// 23.12.2026: "Streuun", danach fehlten alle Wege ausser Weg 1, die Zeilen je 10 s und die langsamsten Bilder).
+    /// </summary>
+    public static string AnZeilenGekuerzt(string text, int max)
+    {
+        var hinweis = string.Format(CultureInfo.InvariantCulture, GekuerztZeile, max / 1024) + "\n";
+        var rest = max - Encoding.UTF8.GetByteCount(hinweis);
+        var sb = new StringBuilder();
+        var groesse = 0;
+        foreach (var zeile in text.Split('\n'))
+        {
+            var laenge = Encoding.UTF8.GetByteCount(zeile) + 1;
+            if (groesse + laenge > rest)
+            {
+                break;
+            }
+            sb.Append(zeile).Append('\n');
+            groesse += laenge;
+        }
+        return sb.Append(hinweis).ToString();
     }
 }

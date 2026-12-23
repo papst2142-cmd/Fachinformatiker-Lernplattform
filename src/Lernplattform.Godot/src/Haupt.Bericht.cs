@@ -100,6 +100,7 @@ public partial class Haupt
         }
         _bildLog.DurchWegeZeilen = _durchWege?.Zeilen() ?? [];
         _bildLog.ZeitbuchZeilen = _zeitbuchStart.Zeilen();
+        _bildLog.EingabeZeilen = _eingabe.Zeilen(_kameraFuehrung?.VerloreneLoslassen ?? 0);
         try
         {
             Austausch.Schreiben(Path.Combine(ordner, GodotBildLog.DateiName), _bildLog.Text());

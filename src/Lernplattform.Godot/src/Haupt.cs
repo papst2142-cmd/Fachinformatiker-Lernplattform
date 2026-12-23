@@ -582,10 +582,12 @@ public partial class Haupt : StadtBild
         if (!_ladeFertig)
         {
             LadeEingabeGesperrt(e);
+            LoslassenNachziehen(e);
             return;
         }
         if (SpielHakenEingabe(e))
         {
+            LoslassenNachziehen(e);
             return;
         }
         SpielKernEingabe(e);
