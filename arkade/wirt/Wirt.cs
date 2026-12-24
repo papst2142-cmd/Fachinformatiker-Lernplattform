@@ -131,11 +131,11 @@ public partial class Wirt : Control
         {
             return;
         }
-        static double Wert(Performance.Monitor m) => Performance.GetMonitor(m);
-        var gebaut = Wert(Performance.Monitor.PipelineCompilationsCanvas) + Wert(Performance.Monitor.PipelineCompilationsMesh) + Wert(Performance.Monitor.PipelineCompilationsSurface)
-            + Wert(Performance.Monitor.PipelineCompilationsDraw) + Wert(Performance.Monitor.PipelineCompilationsSpecialization);
-        Protokoll($"{_bilder / _seitZeile:0} Bilder/s, laengstes {_laengstes * 1000:0} ms, Speicher {Wert(Performance.Monitor.MemoryStatic) / 1e6:0} + C# {GC.GetTotalMemory(false) / 1e6:0} MB, "
-            + $"Grafik {Wert(Performance.Monitor.RenderVideoMemUsed) / 1e6:0} MB, Knoten {Wert(Performance.Monitor.ObjectNodeCount):0}, Objekte {Wert(Performance.Monitor.ObjectCount):0}, "
+        static double Zahl(Performance.Monitor m) => Performance.GetMonitor(m);
+        var gebaut = Zahl(Performance.Monitor.PipelineCompilationsCanvas) + Zahl(Performance.Monitor.PipelineCompilationsMesh) + Zahl(Performance.Monitor.PipelineCompilationsSurface)
+            + Zahl(Performance.Monitor.PipelineCompilationsDraw) + Zahl(Performance.Monitor.PipelineCompilationsSpecialization);
+        Protokoll($"{_bilder / _seitZeile:0} Bilder/s, laengstes {_laengstes * 1000:0} ms, Speicher {Zahl(Performance.Monitor.MemoryStatic) / 1e6:0} + C# {GC.GetTotalMemory(false) / 1e6:0} MB, "
+            + $"Grafik {Zahl(Performance.Monitor.RenderVideoMemUsed) / 1e6:0} MB, Knoten {Zahl(Performance.Monitor.ObjectNodeCount):0}, Objekte {Zahl(Performance.Monitor.ObjectCount):0}, "
             + $"Maus {(_geraet is not null && IsInstanceValid(_geraet) && _geraet.Maus ? "zielt" : "aus")}, gebaut {gebaut:0}, Aufraeumen {GC.CollectionCount(0)}/{GC.CollectionCount(2)}");
         (_bilder, _laengstes, _seitZeile) = (0, 0, 0);
     }
