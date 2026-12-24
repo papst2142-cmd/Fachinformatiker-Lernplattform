@@ -146,6 +146,25 @@ public sealed class ArkadePaketTests : IDisposable
         }
     }
 
+    /// <summary>Weisung ARK-4: je Lage hat eine Taste nur eine Aufgabe. Zwei Wege zum selben Ergebnis sind erlaubt.</summary>
+    [Fact]
+    public void Doppelt_FindetZweiAufgabenAufEinerTaste()
+    {
+        Assert.Empty(ArkadeBelegung.Doppelt([("Springen", ["Space", "A"]), ("Rutschen", ["F", "X"]), ("Zielen", [""]), ("Laufen", [""])]));
+        Assert.Empty(ArkadeBelegung.Doppelt([("Menü schließen", ["Escape", "Start"]), ("Menü schließen", ["Escape", "B"])]));
+        Assert.Equal(["F: Licht und Rutschen"], ArkadeBelegung.Doppelt([("Licht", ["F", "X"]), ("Springen", ["Space"]), ("Rutschen", ["F", "A"])]));
+    }
+
+    [Theory]
+    [InlineData("F: Licht einschalten", true)]
+    [InlineData("Esc: Pause", true)]
+    [InlineData("Drück die Leertaste!", true)]
+    [InlineData("Fehler im Flur, Abschnitt 2", false)]
+    [InlineData("Maschinengewehr: an", false)]
+    [InlineData("", false)]
+    public void NenntTaste_FindetNurGanzeNamen(string text, bool nennt) =>
+        Assert.Equal(nennt, ArkadeBelegung.NenntTaste(text, ["F", "A", "Esc", "Leertaste", "RT", ""]));
+
     [Theory]
     [InlineData(0.2f, 0f)]
     [InlineData(-0.6f, -0.5f)]
