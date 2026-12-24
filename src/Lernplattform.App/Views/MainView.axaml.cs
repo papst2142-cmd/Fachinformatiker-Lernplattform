@@ -393,6 +393,12 @@ public partial class MainView : UserControl
         await GodotSpielAsync(anordnen: true);
     }
 
+    /// <summary>
+    /// A 1.67.4 (Weisung EE-W7, Lenovo-Mess-Release): Optionen > „Probe: Lernen in Godot (Messung)“ oeffnet den Godot-Teil mit dem
+    /// Probe-Startbildschirm „Lernen | Spielen“ (Lernstand nur als Kopie gelesen); die App bleibt auf den Optionen.
+    /// </summary>
+    public async Task LernProbeAsync() => await GodotSpielAsync(lernProbe: true);
+
     public async Task RundgangAsync()
     {
         if (await RundgangEbene.Starten())
@@ -790,7 +796,8 @@ public partial class MainView : UserControl
             seite = id switch
             {
                 Seiten.Dashboard => new DashboardSeite(() => _ = WiederholenAsync(), ziel => _ = ZeigeAsync(ziel)),
-                Seiten.Optionen => new OptionenSeite(BaueSicherung, () => _ = RundgangAsync(), () => _ = ZeigeAsync(Seiten.Hilfe), () => _ = KnoepfeAnordnenAsync()),
+                Seiten.Optionen => new OptionenSeite(BaueSicherung, () => _ = RundgangAsync(), () => _ = ZeigeAsync(Seiten.Hilfe), () => _ = KnoepfeAnordnenAsync(),
+                    lernProbe: () => _ = LernProbeAsync()),
                 // Phase 4, W4: Hilfe
                 Seiten.Hilfe => new HilfeSeite(() => _ = RundgangAsync()),
                 Seiten.Lernen => LernenSeite.Bauen(ziel => _ = ZeigeAsync(ziel), Programm.Zustand.Inhalte),
@@ -881,7 +888,7 @@ public partial class MainView : UserControl
             speicher = Programm.Vorbauen.Speicher();
             seite = id == Seiten.Optionen
                 ? optionen = new OptionenSeite(BaueSicherung, () => _ = RundgangAsync(), () => _ = ZeigeAsync(Seiten.Hilfe),
-                    () => _ = KnoepfeAnordnenAsync(), stueckweise: true)
+                    () => _ = KnoepfeAnordnenAsync(), stueckweise: true, lernProbe: () => _ = LernProbeAsync())
                 : new RechnerSeite(stueckweise: true);
             (seite as RechnerSeite)?.TeileLoesen();   // Karten kommen einzeln beim Vorvermessen zurueck
             return true;

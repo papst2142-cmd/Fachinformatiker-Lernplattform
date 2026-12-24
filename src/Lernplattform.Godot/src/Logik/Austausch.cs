@@ -116,6 +116,14 @@ public sealed record Uebergabe(string Stufe, string Datum, string Geraet, string
     public bool Anordnen { get; init; }
 
     /// <summary>
+    /// A 1.67.4 (Weisung EE-W7, Lenovo-Mess-Release): Optionen &gt; „Probe: Lernen in Godot (Messung)“. Nicht leer = der Godot-Teil
+    /// oeffnet statt der Stadt den Probe-Startbildschirm „Lernen | Spielen“ mit dem Pruefungstrainer (nur lesen, Kopie des
+    /// Lernstands). Inhalt: Farbwelt der App als "darstellung|grundfarbe|hintergrund" (wie <c>Einstellungen</c>), damit die Probe
+    /// dieselben Farben zeigt. Leer = Spiel wie immer.
+    /// </summary>
+    public string LernProbe { get; init; } = "";
+
+    /// <summary>
     /// A 1.67.0 (Weisung GU-45b Punkt 3 = a, Nico: die Wahl wirkt): die Einzelwerte der Grafik aus den Optionen der App (auch bei
     /// „Eigene“; bei festen Stufen die Werte der Stufe): Einfache Formen ab Entfernung, Kleingruen, Autos, Aufloesung, Bilder je
     /// Sekunde hoechstens. Das Spiel nimmt sie statt der Werte der <see cref="Stufe"/>. null = keine Angabe (aeltere App, Proben):
@@ -229,6 +237,10 @@ public sealed record Uebergabe(string Stufe, string Datum, string Geraet, string
         {
             o["anordnen"] = true;
         }
+        if (LernProbe.Length > 0)
+        {
+            o["lern_probe"] = LernProbe;
+        }
         if (Fenster is { } f)
         {
             o["fenster"] = f.Text();
@@ -288,6 +300,7 @@ public sealed record Uebergabe(string Stufe, string Datum, string Geraet, string
                 RingGrund = Farbe(Austausch.Txt(o, "ring_grund")),
                 Vollbild = o["vollbild"] is JsonValue v && v.TryGetValue<bool>(out var vb) && vb,
                 Anordnen = o["anordnen"] is JsonValue an && an.TryGetValue<bool>(out var anb) && anb,
+                LernProbe = Austausch.Txt(o, "lern_probe"),
                 Fenster = FensterLage.Lesen(Austausch.Txt(o, "fenster")),
                 SpielPakete = SpielPaket.Lesen(o["spiel_pakete"] as JsonObject),
                 Werte = o["grafik_werte"] is JsonObject gw ? Grafikstufen.WerteLesen(gw) : null,

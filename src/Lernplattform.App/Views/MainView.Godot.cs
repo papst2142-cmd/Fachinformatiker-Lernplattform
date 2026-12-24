@@ -16,6 +16,13 @@ public partial class MainView
 {
     private int _godotLaeuft;
 
+    /// <summary>A 1.67.4 (EE-W7): Farbwelt der App fuer die Lern-Probe ("darstellung|grundfarbe|hintergrund"), nur gelesen.</summary>
+    internal static string LernProbeFarbwelt()
+    {
+        var w = Programm.Zustand.Werte;
+        return string.Join("|", Core.Daten.Einstellungen.Darstellung(w), Core.Daten.Einstellungen.Grundfarbe(w), Core.Daten.Einstellungen.Hintergrund(w));
+    }
+
     /// <summary>true = dieser Wechsel geht an den Godot-Teil (seit A 1.67.0 jeder Weg ins Spiel, Liste GU-46 A1-A3).</summary>
     internal static bool GodotStatt(string id) => id == Seiten.Spiel;
 
@@ -25,7 +32,7 @@ public partial class MainView
     /// der Godot-Teil nicht an (keine 3D-Grafik), sagt es ein Hinweis (A 1.67.0, Weisung GU-45b Punkt 2 = a; frueher oeffnete die
     /// App die alte Spielseite); App und Lernteil laufen weiter, der Grund steht im Fehlerprotokoll.
     /// </summary>
-    private async Task GodotSpielAsync(bool anordnen = false)
+    private async Task GodotSpielAsync(bool anordnen = false, bool lernProbe = false)
     {
         if (Interlocked.Exchange(ref _godotLaeuft, 1) == 1)
         {
@@ -46,7 +53,7 @@ public partial class MainView
             while (true)
             {
                 var uebergabe = GodotStart.UebergabeFuer(Programm.Zustand.Werte, OperatingSystem.IsAndroid(), version).MitRingFarben();
-                uebergabe = MitFenster(uebergabe).MitSpielPaketen().MitFahrplan(fahrplanZeile) with { Anordnen = anordnen };
+                uebergabe = MitFenster(uebergabe).MitSpielPaketen().MitFahrplan(fahrplanZeile) with { Anordnen = anordnen, LernProbe = lernProbe ? LernProbeFarbwelt() : "" };
                 SpeicherFreigeben();
                 (rueckgabe, gestartet) = await GodotStart.RundeImHintergrund(Core.Daten.Ablage.Datenordner(), uebergabe);
                 // A 1.67.0 (GU-45b Punkt 1 = a): Knopf des Fahrplans (Paket laden oder suchen) fuehrt die App aus, dann geht das Spiel
