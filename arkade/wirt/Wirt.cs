@@ -1,4 +1,5 @@
 using Godot;
+using Lernplattform.GodotSpiel.Figuren;
 using Lernplattform.GodotTeil;
 
 namespace Lernplattform.GodotSpiel.Arkade;
@@ -6,7 +7,7 @@ namespace Lernplattform.GodotSpiel.Arkade;
 /// <summary>
 /// Weisung ARK-2: vertritt beim Testen den Automaten der App. Startet ein Spiel aus einem Paket-Ordner (<c>--paket</c>) oder, wenn das
 /// Spiel im selben Projekt liegt, direkt. Wird nie ausgeliefert. Aufruf nach <c>--</c>: <c>--kennung arkade_x [--paket ordner] [--touch]
-/// [--grafik niedrig|mittel|hoch] [--stumm] [--app 1.67.3] [--nur-pruefen]</c>. Andere Angaben darf das Spiel selbst lesen.
+/// [--grafik niedrig|mittel|hoch] [--stumm] [--kleidung alltag] [--app 1.67.3] [--nur-pruefen]</c>. Andere Angaben darf das Spiel selbst lesen.
 /// </summary>
 public partial class Wirt : Control
 {
@@ -55,6 +56,7 @@ public partial class Wirt : Control
             GetTree().Quit();
             return;
         }
+        var grafik = Enum.TryParse<ArkadeGrafik>(Wert("--grafik"), true, out var stufe) ? stufe : ArkadeGrafik.Mittel;
         var kontext = new ArkadeKontext
         {
             Kennung = _kennung,
@@ -62,7 +64,8 @@ public partial class Wirt : Control
             Touch = Hat("--touch") || DisplayServer.IsTouchscreenAvailable(),
             Ton = Hat("--stumm") ? 0 : 1,
             Musik = Hat("--stumm") ? 0 : 1,
-            Grafik = Enum.TryParse<ArkadeGrafik>(Wert("--grafik"), true, out var stufe) ? stufe : ArkadeGrafik.Mittel,
+            Grafik = grafik,
+            Figur = () => Stadtfigur(Wert("--kleidung") ?? "alltag", grafik == ArkadeGrafik.Niedrig),
         };
         var spiel = ArkadeLader.Starten(this, szene, kontext, s =>
         {
@@ -77,6 +80,27 @@ public partial class Wirt : Control
             GD.Print("WIRT Startszene fehlt: " + szene);
             Zeigen("Das Spiel lässt sich nicht starten (Startszene fehlt).", false);
         }
+    }
+
+    /// <summary>Der Mann aus der Stadt in Spielgroesse, Teile unveraendert; bei Grafik niedrig die Fernfassung. In der App baut sie das Spiel.</summary>
+    private static Node3D Stadtfigur(string kleidung, bool fern)
+    {
+        var f = FigurModell.Bauen("mann", kleidung, "kurz", false, fern);
+        f.Wurzel.Scale = Vector3.One * f.Skala;
+        // Haar und Brauen sind grau gemalt und werden wie in der Stadt eingefaerbt (hier braun)
+        foreach (var netz in f.Haar.Concat(f.Haut))
+        {
+            for (var i = 0; i < netz.Mesh.GetSurfaceCount(); i++)
+            {
+                if (netz.Mesh.SurfaceGetMaterial(i) is StandardMaterial3D m && m.ResourceName.Contains("Hair", StringComparison.Ordinal))
+                {
+                    var braun = (StandardMaterial3D)m.Duplicate();
+                    braun.AlbedoColor = new Color("6b4a33") / (141f / 255f);
+                    netz.SetSurfaceOverrideMaterial(i, braun);
+                }
+            }
+        }
+        return f.Wurzel;
     }
 
     private void Fertig(ArkadeSpiel spiel, int punkte)

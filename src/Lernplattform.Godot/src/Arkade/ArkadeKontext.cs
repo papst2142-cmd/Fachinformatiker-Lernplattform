@@ -36,6 +36,9 @@ public sealed class ArkadeKontext
     /// <summary>Eigene Tasten des Spielers je Aufgabe (in der App <c>Tastenbelegung.Aktuell.Tasten</c>); null = Vorgabe der Aufgabe.</summary>
     public Func<string, IReadOnlyList<string>?>? Tasten { get; init; }
 
-    /// <summary>Baut die Figur des Spielers mit ihrer Kleidung; null oder Ergebnis null = das Spiel nimmt einen Platzhalter.</summary>
+    /// <summary>
+    /// Baut die Figur des Spielers mit ihrer Kleidung in Spielgroesse (Meter, Blick nach +Z, Skelett mit den UBC-Knochennamen, ohne
+    /// Bewegungen); null oder Ergebnis null = das Spiel nimmt einen Platzhalter.
+    /// </summary>
     public Func<Node3D?>? Figur { get; init; }
 }
