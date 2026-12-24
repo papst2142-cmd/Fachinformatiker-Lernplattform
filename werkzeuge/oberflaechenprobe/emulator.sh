@@ -19,6 +19,9 @@ adb logcat -G 16M > /dev/null 2>&1 || true
 # Lauf 7: Bildschirmtastatur blieb zu (Hoehe 0, mInputShown=false): das Emulator-Geraet hat eine Hardware-Tastatur, dann zeigt
 # Android die Bildschirmtastatur nur mit dieser Einstellung (wie ein Tablet ohne angesteckte Tastatur)
 adb shell settings put secure show_ime_with_hard_keyboard 1 > /dev/null 2>&1 || true
+# Lauf 51485008769: Godot zeigt die Bildschirmtastatur nie, solange Android eine Hardware-Tastatur meldet (GodotEditText.showKeyboard
+# kehrt bei hasHardwareKeyboard sofort zurueck); das Tablet hat keine, darum hw.keyboard=no im AVD (Workflow) und hier der Beleg
+echo "Tastatur laut Android: $(adb shell am get-config 2>/dev/null | tr -d '\r' | grep -oE '(nokeys|qwerty|12key)-keys[a-z]+' | head -n 1)"
 echo "Bildschirmtastatur trotz Hardware-Tastatur: $(adb shell settings get secure show_ime_with_hard_keyboard | tr -d '\r')"
 adb shell wm size | tr -d '\r'; adb shell wm density | tr -d '\r'
 # Die Godot-Exporte haben kein Startsymbol (show_in_app_library=false, sie laufen sonst in der App): Activity aus dumpsys
@@ -140,8 +143,12 @@ if [ -n "$app" ]; then
   adb shell monkey -p $APP_PKG -c android.intent.category.LAUNCHER 1 > /dev/null 2>&1; sleep 40
   app_bild 1_start
   # Lauf 51481000419: die App fragt beim Start nach dem Update (GitHub hat eine neuere Version); "Später" schliesst das Fenster
-  if grep -q "Update verf" "$aus/paar_lernen_app_1_start.ocr.txt" && app_tippe 1_start "Später"; then
-    sleep 4; cp "$aus/paar_lernen_app_1_start.png" "$aus/paar_lernen_app_0_update.png"; app_bild 1_start
+  # Lauf 51485008769: "Später" (helle Schrift im Rahmen) liest die Texterkennung nicht; Escape schliesst das Fenster wie "Später"
+  # (UpdateFenster: "Herunterladen", "Später" und Escape schliessen)
+  if grep -q "Update verf" "$aus/paar_lernen_app_1_start.ocr.txt"; then
+    cp "$aus/paar_lernen_app_1_start.png" "$aus/paar_lernen_app_0_update.png"
+    adb shell input keyevent KEYCODE_ESCAPE; sleep 4; app_bild 1_start
+    if grep -q "Update verf" "$aus/paar_lernen_app_1_start.ocr.txt"; then echo "FEHLER: Update-Fenster der App bleibt nach Escape"; fehler=1; fi
   fi
   if app_tippe 1_start Lernen; then
     sleep 8; app_bild 0_vorbereitung
