@@ -19,6 +19,7 @@ public sealed partial class RpgFigur : Node3D
     private AnimationNodeAnimation _oben = null!, _ganz = null!;
     private AnimationTree _baum = null!;
     private Skeleton3D _skelett = null!;
+    private int _handKnochen;
     private ShaderMaterial? _haut;
     private Shader? _zerfallHaut;
     private MeshInstance3D? _netz;
@@ -74,11 +75,10 @@ public sealed partial class RpgFigur : Node3D
 
     private void LaterneBauen(Func<string, Mesh> teile, RpgHaut haut)
     {
-        // Laterne in der linken Hand: haengt immer senkrecht
-        var hand = new BoneAttachment3D { BoneName = "middle_01_l" };
-        _skelett.AddChild(hand);
+        // Laterne in der linken Hand: haengt immer senkrecht, deshalb an der Figur und nicht am Knochen (Lage siehe LaterneFuehren)
+        _handKnochen = _skelett.FindBone("middle_01_l");
         Laterne = new Node3D();
-        hand.AddChild(Laterne);
+        AddChild(Laterne);
         Laterne.AddChild(new MeshInstance3D { Mesh = teile("laterne"), MaterialOverride = haut.Stein });
         Laterne.AddChild(new MeshInstance3D { Mesh = teile("laterne_licht"), MaterialOverride = haut.Licht });
     }
@@ -155,7 +155,7 @@ public sealed partial class RpgFigur : Node3D
         b.ConnectNode("ganz_einmal", 0, "oben_einmal");
         b.ConnectNode("ganz_einmal", 1, "ganz_tempo");
         b.ConnectNode("output", 0, "ganz_einmal");
-        _baum = new AnimationTree { TreeRoot = b, RootNode = new NodePath("..") };
+        _baum = new AnimationTree { TreeRoot = b, RootNode = new NodePath(".."), CallbackModeProcess = AnimationMixer.AnimationCallbackModeProcess.Manual };
         _baum.AddAnimationLibrary("rpg", _bewegungen.Alle);
         _skelett.GetParent().AddChild(_baum);
         _baum.Active = true;
@@ -241,6 +241,7 @@ public sealed partial class RpgFigur : Node3D
             else if (_tun == WesenTun.Frisst) { _baum.Set(GanzStart, (int)AnimationNodeOneShot.OneShotRequest.FadeOut); }
             _tun = w.Tun;
         }
+        Haltung(zeit);
         _gluehen = Mathf.MoveToward(_gluehen, w.Tun is WesenTun.HoltAus or WesenTun.Frisst ? 1f : 0f, zeit * (w.Tun == WesenTun.HoltAus ? 5f : 3f));
         Farben(zeit);
     }
@@ -249,6 +250,7 @@ public sealed partial class RpgFigur : Node3D
     public bool ZerfallWeiter(float zeit)
     {
         Zerfall += zeit;
+        Haltung(zeit);
         Farben(zeit);
         if (_art == WesenArt.Held) { return false; }
         _haut?.SetShaderParameter(UZerfall, Math.Clamp((Zerfall - 0.25f) / 0.95f, 0f, 1f));
@@ -268,12 +270,16 @@ public sealed partial class RpgFigur : Node3D
             _blitz.AlbedoColor = _blitz.AlbedoColor with { A = _treffer * 0.55f };
             foreach (var n in _heldNetze) { n.MaterialOverlay = _treffer > 0 ? _blitz : null; }
         }
-        if (Laterne is not null)
-        {
-            // Lage haengt fest an der Hand, nur die Drehung wird ausgeglichen: so bleibt sie auch bei schnellen Armen im Griff
-            var soll = Basis.FromEuler(new Vector3(MathF.Sin(Time.GetTicksMsec() * 0.004f) * 0.06f, _drehung, _lauf.Length() * 0.12f));
-            Laterne.Basis = ((Node3D)Laterne.GetParent()).GlobalBasis.Inverse() * soll;
-        }
+    }
+
+    /// <summary>Haltung dieses Bildes berechnen, danach die Laterne in die Hand haengen. Beides hier und nicht in Godots eigenem Takt,
+    /// sonst haengen Laterne, Licht und Schein bei schnellen Armen ein Bild hinterher.</summary>
+    private void Haltung(float zeit)
+    {
+        _baum.Advance(zeit);
+        if (Laterne is null) { return; }
+        var hand = _skelett.GlobalTransform * _skelett.GetBoneGlobalPose(_handKnochen).Origin;
+        Laterne.Transform = new Transform3D(Basis.FromEuler(new Vector3(MathF.Sin(Time.GetTicksMsec() * 0.004f) * 0.06f, 0, _lauf.Length() * 0.12f)), ToLocal(hand));
     }
 
     public bool Beschaeftigt => (bool)_baum.Get(GanzAktiv);
