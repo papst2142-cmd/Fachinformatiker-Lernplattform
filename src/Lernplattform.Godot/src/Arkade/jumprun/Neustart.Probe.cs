@@ -7,9 +7,10 @@ namespace Lernplattform.GodotSpiel.Arkade.Jumprun;
 
 /// <summary>
 /// Proben ueber die Kommandozeile des Test-Wirts (nach <c>--</c>), im normalen Spiel ohne Wirkung: <c>--lauf datei</c> spielt gespeicherte
-/// Eingaben (Zeichen 0 bis 5 wie in den Tests), <c>--bei x</c> beginnt an einer Stelle, <c>--waffe 0|1|2</c> gibt alle drei Waffen und feuert mit dieser,
-/// <c>--alle-waffen</c> gibt sie nur,
-/// <c>--bilder ordner s1,s2,…</c> speichert Bilder zu diesen Sekunden und beendet, <c>--messen</c> meldet Dreiecke und Zeichenaufrufe,
+/// Eingaben (<see cref="Griffe"/>, wie in den Tests), <c>--bei x</c> beginnt an einer Stelle, <c>--waffe 0|1|2</c> gibt alle drei Waffen und feuert mit dieser,
+/// <c>--alle-waffen</c> gibt sie nur, <c>--abschnitt 2</c> beginnt im zweiten Abschnitt,
+/// <c>--bilder ordner s1,s2,…</c> speichert Bilder zu diesen Sekunden und beendet, <c>--messen</c> meldet Dreiecke und Zeichenaufrufe, <c>--abfahrt</c>
+/// faehrt dazu das ganze Level ohne Spielregeln ab (oben und in den Gaengen darunter, alle Gegner an) und beendet,
 /// <c>--eingabeprobe</c> spielt mit gestellten Tasten, Controller und (mit <c>--touch</c>) Fingern und meldet je Punkt gut oder FEHLER.
 /// </summary>
 public sealed partial class Neustart
@@ -17,7 +18,7 @@ public sealed partial class Neustart
     private string _griffe = "", _bilder = "";
     private readonly Queue<float> _bildZeiten = [];
     private float _bei = float.NaN;
-    private bool _alleWaffen, _messen, _eingabeprobe;
+    private bool _alleWaffen, _messen, _eingabeprobe, _abfahrt, _unten;
     private int _bildNr, _waffeNr = -1;
     private int _dreiecke, _aufrufe;
 
@@ -34,8 +35,14 @@ public sealed partial class Neustart
             _bildZeiten.Enqueue(float.Parse(s, CultureInfo.InvariantCulture));
         }
         _bei = float.TryParse(Wert("--bei"), CultureInfo.InvariantCulture, out var x) ? x : float.NaN;
+        _abschnitt = Wert("--abschnitt") == "2" ? 1 : 0;
         _waffeNr = int.TryParse(Wert("--waffe"), out var w) ? w : -1;
         (_alleWaffen, _messen) = (_waffeNr >= 0 || a.Contains("--alle-waffen"), a.Contains("--messen"));
+        if (_abfahrt = a.Contains("--abfahrt"))
+        {
+            // weniger Bildpunkte rechnen: die Auswahl der vereinfachten Modelle haengt nur an der Fenstergroesse
+            GetViewport().Scaling3DScale = 0.25f;
+        }
         if (a.Contains("--controller"))
         {
             // Bilder mit den Schildern fuer den Controller
@@ -65,7 +72,7 @@ public sealed partial class Neustart
         if (!float.IsNaN(_bei))
         {
             (_lauf.X, _lauf.Y) = (_bei, Math.Max(0, _lauf.BodenUnter(_bei, 1.5f)));
-            _lauf.PingDa = _bei > 117;
+            _lauf.PingDa |= _bei > 117;
             foreach (var d in _level.Dinge.Where(d => d.Art == "pult" && d.X < _bei))
             {
                 _stromZiel = _strom = _level.Dinge.SkipWhile(p => p != d).Skip(1).FirstOrDefault(p => p.Art == "pult")?.X - 4 ?? _level.Dinge[^1].X - 6;
@@ -76,15 +83,38 @@ public sealed partial class Neustart
 
     private Eingabe ProbeEingabe(Eingabe e)
     {
-        var i = _lauf.Schritte / 12;
+        var i = _lauf.Schritte / Griffe.Schritte;
         if (i >= _griffe.Length)
         {
             _dauerfeuer |= _waffeNr >= 0;
             return _waffeNr >= 0 ? e with { Schiessen = true } : e;
         }
-        var g = _griffe[i] - '0';
         _dauerfeuer = _lauf.WaffeNr >= 0;
-        return new(1 - (g / 2), false, g % 2 == 1, true, _lauf.DingHier() >= 0 && _lauf.Schritte % 12 % 2 == 0, false);
+        return Griffe.Lesen(_lauf, _griffe[i] - '0', _lauf.Schritte % Griffe.Schritte);
+    }
+
+    private void Abfahren()
+    {
+        _lauf.X += 1.5f;
+        if (_lauf.X > _level.Boeden.Max(b => b.Bis))
+        {
+            if (_unten)
+            {
+                GetTree().Quit();
+            }
+            (_unten, _lauf.X) = (true, _level.StartX);
+        }
+        var boden = _lauf.BodenUnter(_lauf.X, 1.5f);
+        while (_unten && _lauf.X < _level.Boeden.Max(b => b.Bis) && !_level.Boeden.Any(b => b.Y < -4 && _lauf.X > b.Von && _lauf.X < b.Bis))
+        {
+            _lauf.X += 1.5f;
+        }
+        var tief = _level.Boeden.Where(b => _lauf.X > b.Von && _lauf.X < b.Bis).Select(b => b.Y).DefaultIfEmpty(boden).Min();
+        _lauf.Y = _unten ? tief : Math.Max(0, boden);
+        _kameraY = _lauf.Y;
+        _lauf.AmBoden = true;
+        _strom = _stromZiel = 9999;
+        _station.Strom = _strom;
     }
 
     private void ProbeBild()
@@ -126,14 +156,15 @@ public sealed partial class Neustart
             }
         }
         void Pruefen(string was, bool gut) => GD.Print($"EINGABE {(gut ? "gut" : "FEHLER")}: {was} (x {_lauf.X:0.0}, y {_lauf.Y:0.0})");
-        async Task Weg(string womit, Action<bool> rechts, Action<bool> springen, Action<bool> schiessen)
+        async Task Weg(string womit, Action<bool> rechts, Action<bool> springen, Action<bool> schiessen, Action<bool> handeln, Action<bool> wechseln)
         {
             var halten = womit != "Finger";
             _einstellung = _einstellung with { Halten = halten };
-            _lauf.X = 4;
+            var start = _abschnitt == 0 ? 4 : 14;
+            _lauf.X = start;
             rechts(true);
             await Warten(0.4);
-            Pruefen(womit + ": laufen", _lauf.X > 5);
+            Pruefen(womit + ": laufen", _lauf.X > start + 1);
             springen(true);
             await Warten(0.2);
             Pruefen(womit + ": laufen und springen zugleich", _lauf.Y > 0.5f && _lauf.Vx > 3);
@@ -161,6 +192,38 @@ public sealed partial class Neustart
                 await Warten(0.1);
                 Pruefen(womit + ": noch einmal antippen hört auf", !_dauerfeuer);
             }
+            var waffe = _lauf.WaffeNr;
+            wechseln(true);
+            await Warten(0.1);
+            wechseln(false);
+            await Warten(0.1);
+            Pruefen(womit + ": Waffe wechseln", _lauf.WaffeNr != waffe);
+            // beide Abschnitte: im ersten kann die Figur beides noch nicht, dort ist es die Gegenprobe
+            async Task<bool> Sehen(Func<bool> was)
+            {
+                handeln(true);
+                var gesehen = false;
+                for (var i = 0; i < 6; i++)
+                {
+                    await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
+                    gesehen |= was();
+                }
+                handeln(false);
+                return gesehen;
+            }
+            _lauf.X = start;
+            rechts(true);
+            await Warten(0.3);
+            var (rutscht, soll) = (await Sehen(() => _lauf.Rutscht), _abschnitt == 1);
+            rechts(false);
+            Pruefen(womit + (soll ? ": Aktion beim Laufen rutscht" : ": Abschnitt 1, Aktion rutscht noch nicht"), rutscht == soll);
+            await Warten(1);
+            springen(true);
+            await Warten(0.15);
+            var stampft = await Sehen(() => _lauf.Stampft || _lauf.Haftet);
+            springen(false);
+            Pruefen(womit + (soll ? ": Aktion in der Luft stampft" : ": Abschnitt 1, Aktion stampft noch nicht"), stampft == soll);
+            await Warten(0.6);
         }
         void Taste(Key k, bool an) => Input.ParseInputEvent(new InputEventKey { Keycode = k, PhysicalKeycode = k, Pressed = an });
         void Achse(JoyAxis a, float w) => Input.ParseInputEvent(new InputEventJoypadMotion { Axis = a, AxisValue = w });
@@ -192,7 +255,7 @@ public sealed partial class Neustart
                 return geschossen;
             }
             _einstellung = _einstellung with { Halten = true };
-            _lauf.X = 4;
+            _lauf.X = _abschnitt == 0 ? 4 : 14;
             await Zielen(0.6f, 0.6f);
             var (hoch, tief) = (await Zielen(0.8f, 0.1f), await Zielen(0.8f, 0.98f));
             Pruefen($"Maus: Zeiger oben und unten ergibt verschiedene Richtungen ({hoch:0} und {tief:0} Grad), Fadenkreuz an", hoch > 15 && tief < hoch - 15 && _kreuz.An);
@@ -217,15 +280,16 @@ public sealed partial class Neustart
             maus.ForEach(e => InputMap.ActionAddEvent(ArkadeBelegung.Schiessen, e));
         }
         await Warten(0.5);
-        await Weg("Tastatur", an => Taste(Key.D, an), an => Taste(Key.Space, an), an => Taste(Key.J, an));
-        await Weg("Controller", an => Achse(JoyAxis.LeftX, an ? 1 : 0), an => Knopf(JoyButton.A, an), an => Achse(JoyAxis.TriggerRight, an ? 1 : 0));
+        await Weg("Tastatur", an => Taste(Key.D, an), an => Taste(Key.Space, an), an => Taste(Key.J, an), an => Taste(Key.F, an), an => Taste(Key.K, an));
+        await Weg("Controller", an => Achse(JoyAxis.LeftX, an ? 1 : 0), an => Knopf(JoyButton.A, an), an => Achse(JoyAxis.TriggerRight, an ? 1 : 0), an => Knopf(JoyButton.X, an), an => Knopf(JoyButton.RightShoulder, an));
         if (!Kontext.Touch && DisplayServer.GetName() != "headless")
         {
             await Mausprobe();
         }
         if (Kontext.Touch)
         {
-            await Weg("Finger", an => Finger(0, ArkadeBelegung.Rechts, an), an => Finger(1, ArkadeBelegung.Springen, an), an => Finger(2, ArkadeBelegung.Schiessen, an));
+            await Weg("Finger", an => Finger(0, ArkadeBelegung.Rechts, an), an => Finger(1, ArkadeBelegung.Springen, an), an => Finger(2, ArkadeBelegung.Schiessen, an),
+                an => Finger(3, _abschnitt == 1 ? ArkadeBelegung.Handeln : ArkadeBelegung.Springen, an), an => Finger(4, ArkadeBelegung.Waffe, an));
             Finger(0, ArkadeBelegung.Rechts, true);
             await Warten(0.2);
             Finger(3, ArkadeBelegung.Pause, true);
@@ -235,6 +299,10 @@ public sealed partial class Neustart
             _anzeige.EmitSignal(Anzeige.SignalName.Weiter);
             await Warten(0.3);
         }
+        var vorher = _abschnitt;
+        _anzeige.EmitSignal(Anzeige.SignalName.Abschnitt);
+        await Warten(0.5);
+        Pruefen("Knopf im Menü wechselt den Abschnitt", _abschnitt != vorher && _level.Name == _alle[_abschnitt].Name && !_anzeige.InPause && _lauf.Zeit > 0.1f);
         Knopf(JoyButton.Start, true);
         Knopf(JoyButton.Start, false);
         await Warten(0.2);

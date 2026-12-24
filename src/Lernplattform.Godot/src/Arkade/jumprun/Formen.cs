@@ -5,7 +5,7 @@ namespace Lernplattform.GodotSpiel.Arkade.Jumprun;
 /// <summary>Einfache eigene Formen (Ping, Stromzelle, Schild) als je ein Netz mit Eckenfarben.</summary>
 internal static class Formen
 {
-    private static readonly Color Weiss = new("e6ebf2"), Dunkel = new("1c2740"), Tuerkis = new("25e0cf"), Gelb = new("ffb300");
+    private static readonly Color Weiss = new("e6ebf2"), Dunkel = new("1c2740"), Tuerkis = new("25e0cf"), Gelb = new("ffb300"), Orange = new("ff6a1a");
 
     /// <summary>Ping, Gesicht nach +Z (Form aus dem Konzept).</summary>
     public static ArrayMesh Ping()
@@ -35,6 +35,64 @@ internal static class Formen
         var st = Neu();
         Dazu(st, new CylinderMesh { TopRadius = 0.14f, BottomRadius = 0.14f, Height = 0.36f, RadialSegments = 10, Rings = 1 }, Leucht(Gelb), Transform3D.Identity);
         Dazu(st, new CylinderMesh { TopRadius = 0.08f, BottomRadius = 0.08f, Height = 0.5f, RadialSegments = 8, Rings = 1 }, Weiss, Transform3D.Identity);
+        return st.Commit();
+    }
+
+    /// <summary>Tor zwischen zwei Haelften eines Balkens, Ursprung unten in der Mitte; orange Lampen = gesperrt.</summary>
+    public static ArrayMesh Tor(float breit, float hoch)
+    {
+        var st = Neu();
+        Kasten(st, new("2a3654"), new(0, hoch / 2, 0), new(breit, hoch, 1.6f));
+        for (var i = 0; i < 4; i++)
+        {
+            var y = hoch * (i + 0.5f) / 4;
+            Kasten(st, new("465a86"), new(0, y, 0.82f), new(breit * 0.86f, hoch * 0.2f, 0.06f));
+            Kasten(st, Leucht(Orange), new(0, y, 0.86f), new(breit * 0.7f, 0.16f, 0.04f));
+        }
+        return st.Commit();
+    }
+
+    /// <summary>Morsches Mauerwerk aus versetzten Bloecken, dazwischen schimmert es gelb durch. Ursprung unten in der Mitte.</summary>
+    public static ArrayMesh Morsch(float breit, float hoch, float tief)
+    {
+        var st = Neu();
+        Kasten(st, Leucht(Gelb.Darkened(0.35f)), new(0, hoch / 2, 0), new(breit * 0.96f, hoch * 0.96f, tief * 0.94f));
+        var (spalten, zeilen) = (Math.Max(2, (int)MathF.Round(breit / 0.6f)), Math.Max(1, (int)MathF.Round(hoch / 0.45f)));
+        var (b, h) = (breit / spalten, hoch / zeilen);
+        for (var z = 0; z < zeilen; z++)
+        {
+            for (var s = 0; s < spalten; s++)
+            {
+                // fest gewuerfelt aus der Nummer: jedes Mal dieselbe Wand
+                var w = MathF.Abs(MathF.Sin((z * 12.9f) + (s * 78.2f)) * 43.7f) % 1;
+                Kasten(st, new Color("8a7f76").Darkened(0.35f * w), new(((s + 0.5f) * b) - (breit / 2), (z + 0.5f) * h, 0), new(b * (0.95f - (0.12f * w)), h * (0.8f + (0.13f * w)), tief * (1 + (0.12f * w))));
+            }
+        }
+        return st.Commit();
+    }
+
+    /// <summary>Sicherung eines Tors, Ursprung in der Mitte: orange unter Strom, tuerkis ausgeschaltet.</summary>
+    public static ArrayMesh Sicherung(bool an)
+    {
+        var st = Neu();
+        var kern = an ? Orange : Tuerkis;
+        foreach (var s in new[] { -1, 1 })
+        {
+            Dazu(st, new CylinderMesh { TopRadius = 0.27f, BottomRadius = 0.27f, Height = 0.16f, RadialSegments = 16, Rings = 1 }, new("5d709c"), new(Basis.Identity, new(0, s * 0.37f, 0)));
+            Kasten(st, Dunkel, new(s * 0.22f, 0, -0.1f), new(0.06f, 0.62f, 0.1f));
+        }
+        Dazu(st, new CylinderMesh { TopRadius = 0.17f, BottomRadius = 0.17f, Height = 0.6f, RadialSegments = 14, Rings = 1 }, Leucht(kern), Transform3D.Identity);
+        // Arm zum Balken dahinter
+        Kasten(st, Dunkel, new(0.3f, 0.37f, -0.1f), new(0.5f, 0.1f, 0.14f));
+        Kasten(st, Dunkel, new(0.3f, -0.37f, -0.1f), new(0.5f, 0.1f, 0.14f));
+        return st.Commit();
+    }
+
+    /// <summary>Ein Truemmerstueck (Farbe je Stueck).</summary>
+    public static ArrayMesh Brocken()
+    {
+        var st = Neu();
+        Kasten(st, Colors.White, Vector3.Zero, new(0.26f, 0.2f, 0.24f));
         return st.Commit();
     }
 
@@ -81,6 +139,8 @@ internal static class Formen
         st.Begin(Mesh.PrimitiveType.Triangles);
         return st;
     }
+
+    private static void Kasten(SurfaceTool st, Color farbe, Vector3 ort, Vector3 groesse) => Dazu(st, new BoxMesh { Size = groesse }, farbe, new(Basis.Identity, ort));
 
     private static Color Leucht(Color c) => c with { A = 0 };
 

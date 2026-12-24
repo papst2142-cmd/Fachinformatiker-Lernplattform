@@ -27,7 +27,7 @@
  ],
  "dinge": [
   {"art": "pult", "x": 30, "y": 0, "text": "Licht einschalten"},
-  {"art": "karte", "x": 80.6, "y": 6.8, "text": "Notiz der Besatzung: „Nachtweih schraubt nachts an etwas. Wir sollen nicht fragen.“"},
+  {"art": "karte", "x": 80.6, "y": 6.8},
   {"art": "truhe", "x": 79.2, "y": 6.8, "text": "Truhe öffnen"},
   {"art": "pult", "x": 108, "y": 0, "text": "Licht einschalten"},
   {"art": "ping", "x": 117, "y": 0, "text": "Kiste öffnen"},
@@ -51,6 +51,7 @@
   {"x": 37.4, "y": 0, "breite": 4.6, "zeilen": [{"text": "Auf den Kopf springen", "klein": "schaltet Krabbler sofort ab"}]},
   {"x": 62.6, "y": 0, "breite": 4.6, "zeilen": [{"text": "Lüfter", "klein": "Er trägt dich nach oben."}]},
   {"x": 80.6, "y": 0, "breite": 5.6, "zeilen": [{"text": "Doppelsprung", "tasten": ["springen"], "klein": "In der Luft noch einmal drücken"}]},
+  {"x": 80, "y": 6.8, "breite": 6.4, "nach": "karte", "zeilen": [{"text": "Notiz der Besatzung", "klein": "„Nachtweih schraubt nachts an etwas."}, {"text": "", "klein": "Wir sollen nicht fragen.“"}]},
   {"x": 116.6, "y": 0, "breite": 4.6, "zeilen": [{"text": "Kiste öffnen", "tasten": ["handeln"]}]},
   {"x": 124.6, "y": 0, "breite": 5.2, "zeilen": [{"text": "Schießen", "tasten": ["arkade_schiessen"], "klein": "Halten: die Munition geht nie aus"}, {"text": "Zielen", "tasten": ["maus_zielen"]}]},
   {"x": 134.4, "y": 0, "breite": 5.0, "zeilen": [{"text": "Orange = Schuss kommt", "klein": "Spring darüber oder weiche aus."}]}

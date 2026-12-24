@@ -8,6 +8,7 @@ public sealed class ArkadeNeustartTests
     private static readonly string Ordner = Path.Combine(Pfade.Wurzel, "arkade", "arkade_neustart");
     private static readonly Werte W = Werte.Lesen(File.ReadAllText(Path.Combine(Ordner, "werte.json")));
     private static readonly Level Probe = Level.Lesen(File.ReadAllText(Path.Combine(Ordner, "level", "probe.json")));
+    private static readonly Level Zweiter = Level.Lesen(File.ReadAllText(Path.Combine(Ordner, "level", "abschnitt2.json")));
 
     private static readonly Level Leer = new() { Name = "Test", StartX = 0, StartY = 0, Abgrund = -7, Boeden = [new(-50, 200, 0)] };
 
@@ -245,21 +246,186 @@ public sealed class ArkadeNeustartTests
         Assert.True(l.Gegner[1].Aus);
     }
 
+    // ---------- Rutschen, Stampfen, Minen, Tore ----------
+
+    private static readonly Level Bewegt = Leer with { Rutschen = true, Stampfen = true };
+
+    /// <summary>Unter einem Balken von einem Meter geht es nur rutschend durch, und aufstehen kann man darunter nicht.</summary>
+    [Fact]
+    public void Rutschen_GehtUnterDemBalkenDurch_LaufenUndSpringenNicht()
+    {
+        Level Mit(float bis, bool kann) => Bewegt with { Rutschen = kann, Sperren = [new("balken", 5, bis, 1, 9)] };
+        float Weit(Level level, bool rutschen, bool springen)
+        {
+            var l = new Lauf(level, W);
+            for (var i = 0; i < 4 * Lauf.Takt; i++)
+            {
+                l.Schritt(new(1, false, springen && i % 60 < 30, false, rutschen && l.X > 3 && i % 2 == 0, false));
+                Assert.False(l.X is > 4.8f and < 5 && l.Hoehe > 1.7f && l.X + Lauf.Halb > 5.01f, "steht im Balken");
+            }
+            return l.X;
+        }
+        Assert.True(Weit(Mit(7, true), true, false) > 10);
+        // laenger als ein Rutscher: er geht darunter einfach weiter
+        Assert.True(Weit(Mit(20, true), true, false) > 21);
+        // Gegenproben: laufen, springen, und ein Level ohne Rutschen
+        Assert.InRange(Weit(Mit(7, true), false, false), 4.6f, 4.8f);
+        Assert.InRange(Weit(Mit(7, true), false, true), 0, 4.8f);
+        Assert.InRange(Weit(Mit(7, false), true, false), 4.6f, 4.8f);
+    }
+
+    [Theory]
+    [InlineData(true, true, 0)]
+    [InlineData(true, false, 1)]
+    [InlineData(false, true, 1)]
+    public void HoherSchuss_GehtUeberDieRutschendeFigur_TieferNicht(bool hoch, bool rutschen, int treffer)
+    {
+        var l = new Lauf(Bewegt with { Gegner = [new("krabbler", 8.9f, 8.91f, 0, Hoch: hoch)] }, W with { RutschZeit = 1.5f, RutschTempo = 3, Pause = 60 });
+        while (!l.Ereignisse.Any(e => e.Was == Was.GegnerSchuss))
+        {
+            l.Schritt(default);
+        }
+        for (var i = 0; i < 1.2f * Lauf.Takt; i++)
+        {
+            l.Schritt(new(rutschen ? 1 : 0, false, false, false, rutschen && l.Vx > 2 && i % 2 == 0, false));
+        }
+        Assert.Equal(treffer, l.Treffer);
+        Assert.Equal(rutschen, l.X > 2);
+    }
+
+    [Theory]
+    [InlineData(true, true)]
+    [InlineData(false, false)]
+    public void MorscherBoden_BrichtNurBeimStampfen(bool stampfen, bool bricht)
+    {
+        var l = new Lauf(Bewegt with { Boeden = [new(-50, 200, -5)], Sperren = [new("boden", -2, 2, -0.7f, 0)] }, W);
+        Laufen(l, 0.1f);
+        Laufen(l, 0.3f, springen: true);
+        Assert.False(l.AmBoden);
+        if (stampfen)
+        {
+            Aktion(l);
+            Assert.True(l.Stampft);
+        }
+        Laufen(l, 2);
+        Assert.Equal((bricht, bricht ? -5f : 0f), (l.SperreOffen[0], l.Y));
+        Assert.True(l.AmBoden && !l.Stampft);
+    }
+
+    [Fact]
+    public void Stampfen_SchaltetKrabblerAb_OhneTreffer()
+    {
+        var l = new Lauf(Bewegt with { StartY = 4, Gegner = [new("krabbler", 0, 0.01f, 0, false)] }, W) { AmBoden = false };
+        l.Schritt(new(0, false, false, false, true, false));
+        Laufen(l, 0.6f);
+        Assert.True(l.Gegner[0].Aus);
+        Assert.Equal(0, l.Treffer);
+    }
+
+    /// <summary>Von weitem abgeschossen tut die Mine nichts, aus der Naehe kostet sie ein Herz, und Ping hilft nicht. Beruehren zuendet sie.</summary>
+    [Theory]
+    [InlineData(6, true, 0)]
+    [InlineData(1.6f, true, 1)]
+    [InlineData(1.6f, false, 0)]
+    [InlineData(0.5f, false, 1)]
+    public void Mine_VonWeitemUngefaehrlich_NahKostetSieEinHerz(float weg, bool schiessen, int treffer)
+    {
+        // etwas hoeher gestellt, damit der gerade Schuss sie trifft
+        var l = new Lauf(Leer with { Waffen = [0], Ping = true, Gegner = [new("mine", weg, weg, 0.6f)] }, W);
+        Laufen(l, 1, schiessen: schiessen);
+        Assert.Equal(schiessen || treffer > 0, l.Gegner[0].Aus);
+        Assert.Equal((treffer, 0), (l.Treffer, l.Abgeschaltet));
+        Assert.Equal(W.PingLadungen, l.PingLadung);
+    }
+
+    [Fact]
+    public void Minen_ZuendenEinander_UndSchaltenKrabblerAus()
+    {
+        var l = new Lauf(Leer with { Waffen = [0], Gegner = [new("mine", 5, 5, 0.6f), new("mine", 6.8f, 6.8f, 0), new("mine", 12, 12, 0), new("krabbler", 9, 9.01f, 0, false)] }, W);
+        Laufen(l, 1, schiessen: true);
+        // die dritte Mine liegt zu weit weg
+        Assert.Equal([true, true, false, true], l.Gegner.Select(g => g.Aus));
+        Assert.Equal((1, 0), (l.Abgeschaltet, l.Treffer));
+    }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void Krabbler_LaesstSichInDieMineLocken(bool jagt)
+    {
+        var l = new Lauf(Leer with { Gegner = [new("mine", 5, 5, 0), new("krabbler", jagt ? 4 : 7.5f, 8, 0, false, Jagt: jagt)] }, W);
+        Laufen(l, 4);
+        Assert.Equal(jagt, l.Gegner[1].Aus);
+        Assert.Equal(0, l.Treffer);
+    }
+
+    /// <summary>Das Tor geht erst mit der letzten Sicherung auf; draufspringen oder dagegenlaufen hilft nicht.</summary>
+    [Fact]
+    public void Tor_BrauchtAlleSicherungen()
+    {
+        var l = new Lauf(Leer with
+        {
+            Waffen = [0],
+            Sperren = [new("tor", 8, 9, 0, 9, "a"), new("tor", 20, 21, 0, 9, "b")],
+            Gegner = [new("sicherung", 5, 5, 1.25f, Gruppe: "a"), new("sicherung", 7, 7, 1.25f, Gruppe: "a"), new("sicherung", 19, 19, 1.25f, Gruppe: "b")],
+        }, W);
+        Laufen(l, 3, 1);
+        Assert.Equal([false, false], l.SperreOffen);
+        Assert.InRange(l.X, 7.6f, 7.8f);
+        l.X = 0;
+        while (!l.Gegner[0].Aus)
+        {
+            l.Schritt(new(0, false, false, true, false, false));
+        }
+        Assert.Equal([false, false], l.SperreOffen);
+        Laufen(l, 3, schiessen: true);
+        Assert.Equal([true, false], l.SperreOffen);
+        Assert.Equal((0, 0), (l.Abgeschaltet, l.Treffer));
+    }
+
+    [Theory]
+    [InlineData(0, false)]
+    [InlineData(1, true)]
+    [InlineData(2, false)]
+    public void MorscheWand_BrichtNurDieSchrotflinte(int waffe, bool bricht)
+    {
+        var l = new Lauf(Leer with { Sperren = [new("wand", 3, 4, 0, 3)] }, W, alleWaffen: true) { WaffeNr = waffe };
+        Laufen(l, 5, schiessen: true);
+        Assert.Equal(bricht, l.SperreOffen[0]);
+    }
+
+    [Fact]
+    public void WaffeAufheben_HatManGleichInDerHand_UndKannZurueckwechseln()
+    {
+        var l = new Lauf(Leer with { Waffen = [0], Dinge = [new("waffe", 2, 0, Nr: 2)] }, W);
+        Laufen(l, 1, 1);
+        Assert.Equal((2, 2), (l.WaffeNr, l.WaffenAnzahl));
+        l.Schritt(new(0, false, false, false, false, true));
+        Assert.Equal(0, l.WaffeNr);
+    }
+
     // ---------- ganze Durchlaeufe ----------
 
-    /// <summary>Gespeicherte Eingaben (von der Suche gefunden) erreichen den Hauptschalter nur mit der Handpistole und ohne einen Treffer.</summary>
+    /// <summary>
+    /// Gespeicherte Eingaben (von der Suche gefunden) erreichen den Hauptschalter ohne einen Treffer: Abschnitt 1 nur mit der Handpistole, auch
+    /// ganz ohne Schießen und ohne Ping (Nico 24.12.2026), Abschnitt 2 mit den Waffen, die dort liegen.
+    /// </summary>
     [Theory]
-    [InlineData("mit_ping", false)]
-    [InlineData("ohne_ping", true)]
-    public void ProbeLevel_GespeicherterLauf_SchafftEsOhneTreffer(string datei, bool ohnePing)
+    [InlineData("mit_ping", false, 0)]
+    [InlineData("ohne_ping", true, 0)]
+    [InlineData("ohne_schiessen", true, 0, false)]
+    [InlineData("abschnitt2_mit_ping", false, 2)]
+    [InlineData("abschnitt2_ohne_ping", true, 2)]
+    public void GespeicherterLauf_SchafftEsOhneTreffer(string datei, bool ohnePing, int waffe, bool schiessen = true)
     {
-        var l = new Lauf(Probe, W) { OhnePing = ohnePing };
+        var l = new Lauf(waffe == 0 ? Probe : Zweiter, W) { OhnePing = ohnePing };
         foreach (var g in ArkadeNeustartSuche.Lesen(File.ReadAllText(Path.Combine(Pfade.Wurzel, "tests", "Lernplattform.Tests", "Testdaten", "arkade_neustart", datei + ".txt"))))
         {
-            ArkadeNeustartSuche.Spielen(l, g);
+            ArkadeNeustartSuche.Spielen(l, g, schiessen);
+            Assert.True(schiessen || l.Schuesse.All(s => !s.Eigen));
         }
         Assert.True(l.Geschafft, $"stehen geblieben bei x {l.X}");
-        Assert.Equal((0, 0, 0), (l.Treffer, l.Stuerze, l.WaffeNr));
+        Assert.Equal((0, 0, waffe), (l.Treffer, l.Stuerze, l.WaffeNr));
         Assert.Equal(!ohnePing, l.PingDa);
     }
 
@@ -275,14 +441,42 @@ public sealed class ArkadeNeustartTests
         Assert.InRange(weit, von, bis);
     }
 
-    /// <summary>Alle Karten, Zellen und Truhen des Probe-Levels liegen dort, wo man mit dem Doppelsprung hinkommt.</summary>
-    [Fact]
-    public void ProbeLevel_AllesLiegtInReichweite()
+    /// <summary>Ab dem zweiten Abschnitt braucht man das Schießen (Nico 24.12.2026): ohne ist am ersten Tor Schluss, mit Schießen nicht.</summary>
+    [Theory]
+    [InlineData(false, 65, 66.1f)]
+    [InlineData(true, 72, 400)]
+    public void Abschnitt2_OhneSchiessenIstAmErstenTorSchluss(bool schiessen, float von, float bis)
     {
-        float Unter(float x) => Probe.Boeden.Where(b => x > b.Von - 5 && x < b.Bis + 5).Select(b => b.Y)
-            .Concat(Probe.Platten.Where(p => Math.Abs(p.X - x) < (p.Breite / 2) + 3).Select(p => p.Y))
-            .Concat(Probe.Luefter.Where(l => Math.Abs(l.X - x) < 6).Select(l => l.Y + l.Hoehe)).Max();
-        var l = new Lauf(Probe, W);
-        Assert.All(l.ZellenOrte.Concat(Probe.Dinge.Select(d => (d.X, d.Y))), o => Assert.True(o.Item2 < Unter(o.Item1) + 5, $"{o}"));
+        ArkadeNeustartSuche.Suchen(new Lauf(Zweiter, W), 40, 14, out var weit, schiessen);
+        Assert.InRange(weit, von, bis);
+    }
+
+    /// <summary>Der Nebenweg mit Karte und Truhe ueber dem Gang: von der Platte am Ausgang zurueck nach links hinauf.</summary>
+    [Fact]
+    public void Abschnitt2_KarteUndTruhe_SindErreichbar()
+    {
+        var l = new Lauf(Zweiter with { Gegner = [] }, W) { X = 193.5f, Y = -2.6f };
+        Laufen(l, 0.1f);
+        Laufen(l, 0.3f, -1, springen: true);
+        Laufen(l, 0.02f, -1);
+        Laufen(l, 0.3f, -1, springen: true);
+        Laufen(l, 1, -1);
+        Assert.Equal((0f, 1), (l.Y, l.Karten));
+        Assert.InRange(l.X, 180, 187);
+    }
+
+    /// <summary>Alle Karten, Zellen und Truhen liegen dort, wo man mit dem Doppelsprung hinkommt.</summary>
+    [Theory]
+    [InlineData(1)]
+    [InlineData(2)]
+    public void AllesLiegtInReichweite(int abschnitt)
+    {
+        var level = abschnitt == 1 ? Probe : Zweiter;
+        float Unter(float x) => level.Boeden.Where(b => x > b.Von - 5 && x < b.Bis + 5).Select(b => b.Y)
+            .Concat(level.Platten.Where(p => Math.Abs(p.X - x) < (p.Breite / 2) + 3).Select(p => p.Y))
+            .Concat(level.Sperren.Where(s => s.Art == "balken" && s.Oben < 1 && s.Von - 3 < x && s.Bis + 3 > x).Select(s => s.Oben))
+            .Concat(level.Luefter.Where(l => Math.Abs(l.X - x) < 6).Select(l => l.Y + l.Hoehe)).Max();
+        var l = new Lauf(level, W);
+        Assert.All(l.ZellenOrte.Concat(level.Dinge.Select(d => (d.X, d.Y))), o => Assert.True(o.Item2 < Unter(o.Item1) + 5, $"{o}"));
     }
 }

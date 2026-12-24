@@ -21,12 +21,17 @@ internal sealed partial class Station : Node3D
     public Node3D?[] Dinge { get; } = [];
     public List<Node3D> Luefter { get; } = [];
 
+    /// <summary>Je Sperre ihr beweglicher Teil (Tor, morsche Wand, morscher Boden), null = fest eingebaut.</summary>
+    public Node3D?[] Sperren { get; } = [];
+    private readonly IReadOnlyList<string> _waffen = [];
+
     public Station()
     {
     }
 
-    public Station(Level level, string grafik)
+    public Station(Level level, IReadOnlyList<string> waffen, string grafik)
     {
+        _waffen = waffen;
         _grafik = grafik;
         _weltall = Shader("weltall");
         AddChild(new MeshInstance3D { Name = "Weltall", Mesh = new QuadMesh { Size = new(160, 80), Material = _weltall }, Position = new(0, 0, -45) });
@@ -55,7 +60,7 @@ internal sealed partial class Station : Node3D
                 Teil("Platform_Squares", x, b.Y, 0, breite: breite / 4);
                 for (var y = 1; y <= 5; y++)
                 {
-                    Teil("ShortWall_DarkMetal2_Straight", x, b.Y - (y * 2), 2, 90, breite: breite / 4);
+                    Teil("ShortWall_DarkMetal2_Straight", x, b.Y - (y * 2), 4, 90, breite: breite / 4);
                 }
             }
             Quader(new(b.Von, b.Y - 10, -2), new(b.Von + 0.02f, b.Y - 0.01f, 2), new("232c42"));
@@ -74,6 +79,27 @@ internal sealed partial class Station : Node3D
             {
                 Teil("Prop_Crate3", k.X + (i % k.Breit) + 0.5f, k.Y + (i / k.Breit) + 0.5f, 0);
             }
+        }
+        foreach (var b in level.Boeden.Where(b => b.Y < -4))
+        {
+            // Gang unter dem Deck: eigene Rueckwand bis hinauf zum Hauptdeck
+            var n = Math.Max(1, (int)MathF.Round((b.Bis - b.Von) / 4));
+            var breite = (b.Bis - b.Von) / n;
+            for (var i = 0; i < n; i++)
+            {
+                var x = b.Von + ((i + 0.5f) * breite);
+                for (var y = 0; y < 3; y++)
+                {
+                    // schlichte Platten statt der Fensterwand: hier sind beide Decks zugleich im Bild, das kostet sonst zu viele Dreiecke
+                    Teil("ShortWall_DarkMetal2_Straight", x, b.Y + (y * 5f / 3), -4, 90, breite: breite / 4, hoehe: 5f / 6, ton: Colors.White);
+                }
+                Teil("Platform_DarkPlates", x, b.Y - 0.03f, -4, breite: breite / 4);
+            }
+        }
+        Sperren = new Node3D?[level.Sperren.Count];
+        for (var i = 0; i < level.Sperren.Count; i++)
+        {
+            Sperren[i] = Sperre(level.Sperren[i]);
         }
         Dinge = new Node3D?[level.Dinge.Count];
         foreach (var d in level.Dinge.Where(d => d.Art == "schalter"))
@@ -146,6 +172,34 @@ internal sealed partial class Station : Node3D
         return a;
     }
 
+    private MeshInstance3D? Sperre(Sperre s)
+    {
+        var (b, h, mitte) = (s.Bis - s.Von, s.Oben - s.Unten, (s.Von + s.Bis) / 2);
+        if (s.Art != "balken")
+        {
+            var netz = s.Art == "tor" ? Formen.Tor(b, h) : Formen.Morsch(b, h, s.Art == "boden" ? 3.8f : 1.7f);
+            var teil = new MeshInstance3D { Name = "Sperre", Mesh = netz, MaterialOverride = Shader("form"), Position = new(mitte, s.Unten, 0) };
+            AddChild(teil);
+            return teil;
+        }
+        // Decken und Zwischenboeden so tief wie das Deck, stehende Waende schmaler: darunter soll man die Figur ganz sehen
+        var tief = b > h ? 2 : 0.9f;
+        var (spalten, zeilen) = (Math.Max(1, (int)MathF.Round(b / 4)), Math.Max(1, (int)MathF.Round(h / 2)));
+        for (var i = 0; i < spalten * zeilen; i++)
+        {
+            Teil("ShortWall_DarkMetal2_Straight", s.Von + (((i % spalten) + 0.5f) * b / spalten), s.Unten + (i / spalten * h / zeilen), tief + 2, 90, breite: b / spalten / 4, hoehe: h / zeilen / 2);
+        }
+        for (var i = 0; b > h && i < spalten; i++)
+        {
+            Teil("Platform_Squares", s.Von + ((i + 0.5f) * b / spalten), s.Oben, 0, breite: b / spalten / 4);
+        }
+        Quader(new(s.Von, s.Unten, -tief), new(s.Von + 0.02f, s.Oben - 0.01f, tief), new("232c42"));
+        Quader(new(s.Bis - 0.02f, s.Unten, -tief), new(s.Bis, s.Oben - 0.01f, tief), new("232c42"));
+        Quader(new(s.Von, s.Unten, -tief), new(s.Bis, s.Unten + 0.02f, tief), new("232c42"));
+        Leiste(new(s.Von, s.Unten + 0.02f, tief - 0.02f), new(s.Bis, s.Unten + 0.14f, tief + 0.06f));
+        return null;
+    }
+
     private Node3D? Ding(Ding d)
     {
         switch (d.Art)
@@ -159,7 +213,7 @@ internal sealed partial class Station : Node3D
             case "karte":
                 return Einzeln("roboter/Prop_KeyCard", d.X, d.Y + 0.6f, 0, 0, 3);
             case "waffe":
-                return Einzeln("roboter/Gun_Pistol", d.X, d.Y + 0.7f, 0, 180, 2.2f);
+                return Einzeln("roboter/" + _waffen[d.Nr], d.X, d.Y + 0.7f, 0, 180, d.Nr == 0 ? 2.2f : 1.7f);
             default:
                 return null;
         }
@@ -168,7 +222,7 @@ internal sealed partial class Station : Node3D
     // ---------- Zusammenfassen ----------
 
     /// <param name="grad">Waende des Baukastens stehen laengs der z-Achse bei x = -2; mit 90 liegt ihre Vorderseite bei z - 2.</param>
-    private void Teil(string name, float x, float y, float z, float grad = 0, float breite = 1, float skala = 1, Color? ton = null)
+    private void Teil(string name, float x, float y, float z, float grad = 0, float breite = 1, float hoehe = 1, Color? ton = null)
     {
         if (!_teile.TryGetValue(name, out var netze))
         {
@@ -179,7 +233,7 @@ internal sealed partial class Station : Node3D
             _teile[name] = netze;
         }
         var dreh = Basis.FromEuler(new(0, -Mathf.DegToRad(grad), 0));
-        var lage = new Transform3D(new Basis(new(breite * skala, 0, 0), new(0, skala, 0), new(0, 0, skala)) * dreh, new(x, y, z));
+        var lage = new Transform3D(new Basis(new(breite, 0, 0), new(0, hoehe, 0), new(0, 0, 1)) * dreh, new(x, y, z));
         foreach (var (netz, t, schicht, farbe) in netze)
         {
             Stelle(x).Dazu(netz, lage * t, schicht, farbe * (ton ?? Colors.White));

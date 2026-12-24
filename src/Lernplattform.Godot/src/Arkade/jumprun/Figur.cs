@@ -11,7 +11,7 @@ internal sealed partial class Figur : Node3D
     private readonly Skeleton3D? _skelett;
     private readonly AnimationPlayer _spieler = new() { CallbackModeProcess = AnimationMixer.AnimationCallbackModeProcess.Manual };
     private readonly List<(int Knochen, Quaternion Gerade, Quaternion Hoch)> _ziel = [];
-    private readonly Node3D? _waffe;
+    private readonly List<Node3D> _waffen = [];
     private readonly int _hand = -1, _huefte = -1, _ruecken = -1;
     private readonly Quaternion _huefteZiel = Quaternion.Identity;
     private float _drehung = 1, _zielt, _hochWert;
@@ -20,7 +20,7 @@ internal sealed partial class Figur : Node3D
     {
     }
 
-    public Figur(Node3D? koerper, string grafik)
+    public Figur(Node3D? koerper, IReadOnlyList<string> waffen, string grafik)
     {
         if (koerper is null)
         {
@@ -37,7 +37,7 @@ internal sealed partial class Figur : Node3D
         {
             // der Import laesst die Endung „_Loop“ je nach Einstellung stehen oder weg
             var kurz = name.Replace("_Loop", "", StringComparison.Ordinal);
-            neu.AddAnimation(kurz, Umhaengen(alt.GetAnimation(name), kurz is "Idle" or "Jog_Fwd" or "Sprint" or "NinjaJump_Idle"));
+            neu.AddAnimation(kurz, Umhaengen(alt.GetAnimation(name), kurz is "Idle" or "Jog_Fwd" or "Sprint" or "NinjaJump_Idle" or "Slide"));
         }
         quelle.Free();
         AddChild(_spieler);
@@ -58,9 +58,13 @@ internal sealed partial class Figur : Node3D
                 }
             }
         }
-        _waffe = GD.Load<PackedScene>($"{grafik}/roboter/Gun_Pistol.gltf").Instantiate<Node3D>();
-        _waffe.Visible = false;
-        AddChild(_waffe);
+        foreach (var name in waffen)
+        {
+            var w = GD.Load<PackedScene>($"{grafik}/roboter/{name}.gltf").Instantiate<Node3D>();
+            w.Visible = false;
+            AddChild(w);
+            _waffen.Add(w);
+        }
         _spieler.Play("Idle");
     }
 
@@ -101,7 +105,19 @@ internal sealed partial class Figur : Node3D
             return;
         }
         var tempo = Math.Abs(l.Vx);
-        if (!l.AmBoden)
+        if (l.Rutscht)
+        {
+            Spielen("Slide", 0.08, 1);
+        }
+        else if (l.Stampft)
+        {
+            Spielen("Jump", 0.06, 1);
+        }
+        else if (l.Haftet)
+        {
+            Spielen("NinjaJump_Land", 0.02, 1);
+        }
+        else if (!l.AmBoden)
         {
             Spielen(l.Vy > 2 ? "NinjaJump_Start" : "NinjaJump_Idle", 0.12, 1.4f);
         }
@@ -118,7 +134,9 @@ internal sealed partial class Figur : Node3D
         _spieler.Advance(dt);
 
         var mitWaffe = l.WaffeNr >= 0;
-        _zielt = Mathf.MoveToward(_zielt, mitWaffe && (schiesst || !l.AmBoden || tempo > 0.6f) ? 1 : mitWaffe ? 0.999f : 0, dt * 6);
+        // beim Rutschen und Stampfen gehoeren die Arme zur Bewegung
+        var frei = l.Rutscht || l.Stampft || l.Haftet;
+        _zielt = Mathf.MoveToward(_zielt, frei ? 0 : mitWaffe && (schiesst || !l.AmBoden || tempo > 0.6f) ? 1 : mitWaffe ? 0.999f : 0, dt * (frei ? 14 : 6));
         // 0.55 = 45 Grad nach oben; nach unten geht dieselbe Bewegung in die andere Richtung weiter
         _hochWert = Mathf.MoveToward(_hochWert, l.Zielhoehe / (Mathf.Pi / 4) * 0.55f, dt * 12);
         if (_zielt > 0)
@@ -134,12 +152,17 @@ internal sealed partial class Figur : Node3D
                 _skelett.SetBonePoseRotation(k, _skelett.GetBonePoseRotation(k).Slerp(q.Normalized(), _zielt));
             }
         }
-        if (_waffe is not null)
+        for (var i = 0; i < _waffen.Count; i++)
         {
-            _waffe.Visible = mitWaffe;
+            var waffe = _waffen[i];
+            waffe.Visible = i == l.WaffeNr;
+            if (!waffe.Visible)
+            {
+                continue;
+            }
             var hand = GlobalTransform.AffineInverse() * _skelett.GlobalTransform * _skelett.GetBoneGlobalPose(_hand).Origin;
-            _waffe.Position = hand;
-            _waffe.Basis = Basis.FromEuler(new(-_hochWert / 0.55f * Mathf.Pi / 4, 0.18f, 0)) * Basis.FromEuler(new(0, Mathf.Pi / 2, 0)) * Basis.FromScale(Vector3.One * 1.15f);
+            waffe.Position = hand;
+            waffe.Basis = Basis.FromEuler(new(-_hochWert / 0.55f * Mathf.Pi / 4, 0.18f, 0)) * Basis.FromEuler(new(0, Mathf.Pi / 2, 0)) * Basis.FromScale(Vector3.One * 1.15f);
         }
     }
 

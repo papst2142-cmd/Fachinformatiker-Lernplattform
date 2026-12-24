@@ -48,6 +48,25 @@ public sealed record Werte
     public required int PingLadungenRuhig { get; init; }
     public required float PingLaden { get; init; }
 
+    /// <summary>Hoehe der Figur beim Rutschen; Dauer (s) und Tempo eines Rutschers, danach eine kurze Pause.</summary>
+    public required float RutschHoehe { get; init; }
+    public required float RutschZeit { get; init; }
+    public required float RutschTempo { get; init; }
+    public required float RutschPause { get; init; }
+
+    /// <summary>Stampfen: erst kurz in der Luft stehen (s), dann mit diesem Tempo nach unten, danach kurz am Boden haften (s).</summary>
+    public required float StampfAnlauf { get; init; }
+    public required float StampfTempo { get; init; }
+    public required float StampfHaften { get; init; }
+
+    /// <summary>So weit reicht die Explosion einer Mine, auch zur Figur; so lange brauchen Nachbarminen, bis sie mitgehen (s).</summary>
+    public required float MinenRadius { get; init; }
+    public required float MinenKette { get; init; }
+    public required int SicherungLeben { get; init; }
+
+    /// <summary>So viele Strahlen der Schrotflinte haelt eine morsche Wand aus.</summary>
+    public required int WandLeben { get; init; }
+
     public required IReadOnlyList<Waffe> Waffen { get; init; }
 
     public float Schwerkraft => 8 * SprungHoehe * LaufTempo * LaufTempo / (SprungWeite * SprungWeite);
@@ -59,7 +78,8 @@ public sealed record Werte
 
 /// <param name="JeSekunde">Schuesse (Salven) je Sekunde.</param>
 /// <param name="Winkel">Je Strahl der Winkel in Grad zur Zielrichtung.</param>
-public sealed record Waffe(string Name, string Modell, float JeSekunde, int Schaden, float Tempo, float Weite, IReadOnlyList<float> Winkel);
+/// <param name="Bricht">Bricht morsche Waende auf.</param>
+public sealed record Waffe(string Name, string Modell, float JeSekunde, int Schaden, float Tempo, float Weite, IReadOnlyList<float> Winkel, bool Bricht = false);
 
 internal static class Json
 {

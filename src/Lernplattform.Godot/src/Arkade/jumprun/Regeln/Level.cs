@@ -21,12 +21,25 @@ public sealed record Level
     /// <summary>Feste Kisten von je einem Meter, <c>X</c>/<c>Y</c> = linke untere Ecke.</summary>
     public IReadOnlyList<Kisten> Kisten { get; init; } = [];
 
+    /// <summary>Feste Hindernisse, die im Weg stehen; Tore, morsche Waende und morsche Boeden lassen sich oeffnen.</summary>
+    public IReadOnlyList<Sperre> Sperren { get; init; } = [];
+
     public IReadOnlyList<Luefter> Luefter { get; init; } = [];
     public IReadOnlyList<GegnerAngabe> Gegner { get; init; } = [];
     public IReadOnlyList<Ding> Dinge { get; init; } = [];
     public IReadOnlyList<Zellen> Zellen { get; init; } = [];
     public IReadOnlyList<Spruch> Sprueche { get; init; } = [];
     public IReadOnlyList<Schild> Schilder { get; init; } = [];
+
+    /// <summary>Waffen, die man schon mitbringt (Nummern aus <c>werte.json</c>).</summary>
+    public IReadOnlyList<int> Waffen { get; init; } = [];
+
+    /// <summary>Ping ist von Anfang an dabei.</summary>
+    public bool Ping { get; init; }
+
+    /// <summary>Hier kann die Figur schon rutschen und stampfen.</summary>
+    public bool Rutschen { get; init; }
+    public bool Stampfen { get; init; }
 
     public static Level Lesen(string json) => JsonSerializer.Deserialize<Level>(json, Json.Art) ?? throw new FormatException("Level ist leer");
 }
@@ -39,21 +52,32 @@ public sealed record Kisten(float X, float Y, int Breit, int Hoch);
 
 public sealed record Luefter(float X, float Y, float Hoehe, float Halb, float Tempo);
 
-/// <param name="Art"><c>krabbler</c> oder <c>auge</c>.</param>
+/// <param name="Art">
+/// <c>balken</c> bleibt immer; <c>tor</c> geht auf, wenn alle Sicherungen seiner <paramref name="Gruppe"/> aus sind; <c>wand</c> bricht nur durch eine
+/// Waffe mit <see cref="Waffe.Bricht"/>; <c>boden</c> bricht nur durch Stampfen.
+/// </param>
+public sealed record Sperre(string Art, float Von, float Bis, float Unten, float Oben, string Gruppe = "");
+
+/// <param name="Art"><c>krabbler</c>, <c>auge</c>, <c>mine</c> oder <c>sicherung</c> (die letzten beiden stehen fest bei <paramref name="Von"/>).</param>
 /// <param name="Schiesst">false = noch ohne Strom in den Kanonen.</param>
-public sealed record GegnerAngabe(string Art, float Von, float Bis, float Y, bool Schiesst = true);
+/// <param name="Hoch">Krabbler schießt in Kopfhoehe: darunter durchrutschen.</param>
+/// <param name="Jagt">Krabbler wartet am Ende seiner Strecke und laeuft auf die Figur zu, sobald er sie sieht (auch in eine Mine).</param>
+/// <param name="Gruppe">Welches Tor diese Sicherung haelt.</param>
+public sealed record GegnerAngabe(string Art, float Von, float Bis, float Y, bool Schiesst = true, bool Hoch = false, bool Jagt = false, string Gruppe = "");
 
 /// <param name="Art"><c>pult</c>, <c>schalter</c> (Ziel), <c>ping</c>, <c>waffe</c>, <c>karte</c>, <c>truhe</c>.</param>
-/// <param name="Text">Hinweis, solange man davorsteht, oder Notiz der Karte.</param>
-public sealed record Ding(string Art, float X, float Y, string Text = "");
+/// <param name="Text">Hinweis, solange man davorsteht.</param>
+/// <param name="Nr">Welche Waffe hier liegt.</param>
+public sealed record Ding(string Art, float X, float Y, string Text = "", int Nr = 0);
 
 public sealed record Zellen(float X, float Y, int Anzahl, float Dx = 1, float Dy = 0);
 
-/// <summary>Ein kurzer Satz, der beim Vorbeilaufen (<c>X</c>) oder nach einem Ereignis (<c>Nach</c>, z. B. <c>pult1</c>) kommt.</summary>
 /// <param name="Tasten">Aufgaben aus <c>ArkadeBelegung</c>, deren Tasten daneben stehen.</param>
 public sealed record SchildZeile(string Text, string[]? Tasten = null, string Klein = "");
 
 /// <summary>Tafel im Hintergrund mit Hinweisen zur Steuerung; <c>Y</c> = Boden, auf dem sie steht.</summary>
-public sealed record Schild(float X, float Y, SchildZeile[] Zeilen, float Breite = 4.6f);
+/// <param name="Nach">Der Bildschirm bleibt dunkel, bis das naechste Ding dieser Art (z. B. <c>karte</c>) eingesammelt ist.</param>
+public sealed record Schild(float X, float Y, SchildZeile[] Zeilen, float Breite = 4.6f, string Nach = "");
 
+/// <summary>Ein kurzer Satz, der beim Vorbeilaufen (<c>X</c>) oder nach einem Ereignis (<c>Nach</c>, z. B. <c>pult1</c>) kommt.</summary>
 public sealed record Spruch(string Wer, string Text, float Dauer, float? X = null, string Nach = "");

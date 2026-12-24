@@ -17,6 +17,10 @@ internal sealed partial class Anzeige : CanvasLayer
     [Signal]
     public delegate void NochEinmalEventHandler();
 
+    /// <summary>Zum anderen Abschnitt (im Prototyp jederzeit frei).</summary>
+    [Signal]
+    public delegate void AbschnittEventHandler();
+
     [Signal]
     public delegate void RuhigGeaendertEventHandler(bool ruhig);
 
@@ -28,12 +32,11 @@ internal sealed partial class Anzeige : CanvasLayer
     private readonly bool _touch;
     private readonly ArkadeGeraet _geraet = null!;
     private readonly Zeichnung _bild = null!;
-    private readonly Label _titel = null!, _wer = null!, _spruch = null!, _hinweis = null!, _aktion = null!;
+    private readonly Label _titel = null!, _wer = null!, _spruch = null!, _aktion = null!;
     private readonly PanelContainer _spruchTafel = null!, _tafel = null!;
     private readonly Label _tafelTitel = null!, _tafelText = null!;
-    private readonly Button _weiter = null!, _ruhig = null!, _halten = null!, _nochmal = null!, _verlassen = null!;
+    private readonly Button _weiter = null!, _ruhig = null!, _halten = null!, _nochmal = null!, _abschnitt = null!, _verlassen = null!;
     private readonly Dictionary<int, string> _finger = [];
-    private float _hinweisRest;
     private bool _istRuhig, _istHalten;
     private float _mass = 1;
 
@@ -51,7 +54,6 @@ internal sealed partial class Anzeige : CanvasLayer
         _bild = new Zeichnung { Haupt = this, MouseFilter = Control.MouseFilterEnum.Ignore };
         AddChild(_bild);
         _titel = Schrift(HorizontalAlignment.Center);
-        _hinweis = Schrift(HorizontalAlignment.Center);
         _aktion = Schrift(HorizontalAlignment.Center);
         _spruchTafel = Tafelrahmen();
         var zeilen = new VBoxContainer();
@@ -74,6 +76,7 @@ internal sealed partial class Anzeige : CanvasLayer
         _weiter.Text = "Weiterspielen";
         _nochmal = Knopf(spalte, () => EmitSignal(SignalName.NochEinmal));
         _nochmal.Text = "Noch einmal";
+        _abschnitt = Knopf(spalte, () => EmitSignal(SignalName.Abschnitt));
         _ruhig = Knopf(spalte, () =>
         {
             Einstellen(!_istRuhig, _istHalten);
@@ -125,19 +128,13 @@ internal sealed partial class Anzeige : CanvasLayer
         return b;
     }
 
-    public void Titel(string name) => _titel.Text = name;
+    public void Titel(string name, string anderer) => (_titel.Text, _abschnitt.Text) = (name, anderer);
 
     public void Einstellen(bool ruhig, bool halten)
     {
         (_istRuhig, _istHalten) = (ruhig, halten);
         _ruhig.Text = ruhig ? "Schwierigkeit: Ruhig (5 Herzen)" : "Schwierigkeit: Normal (3 Herzen)";
         _halten.Text = halten ? "Schießen: gedrückt halten" : "Schießen: einmal antippen";
-    }
-
-    public void Hinweis(string text, float dauer = 4)
-    {
-        _hinweis.Text = text;
-        _hinweisRest = dauer;
     }
 
     public void Tafel(Welche w)
@@ -156,7 +153,7 @@ internal sealed partial class Anzeige : CanvasLayer
         else if (w == Welche.Ende)
         {
             _tafelText.Visible = true;
-            _nochmal.GrabFocus();
+            (_ersterFertig ? _abschnitt : _nochmal).GrabFocus();
         }
     }
 
@@ -170,20 +167,23 @@ internal sealed partial class Anzeige : CanvasLayer
         foreach (var (geraet, kopf) in new[] { (ArkadeGeraet.Art.Tastatur, "Maus und Tastatur"), (ArkadeGeraet.Art.Controller, "Controller") })
         {
             string T(params string[] aufgaben) => string.Join(" / ", aufgaben.SelectMany(a => ArkadeEingabe.Zeichen(a, geraet)).Select(z => z.Text).Distinct());
-            zeilen.Add($"{kopf}\nLaufen: {T(ArkadeBelegung.Links, ArkadeBelegung.Rechts)}   Springen: {T(ArkadeBelegung.Springen)}   Aktion: {T(ArkadeBelegung.Handeln)}\n"
+            zeilen.Add($"{kopf}\nLaufen: {T(ArkadeBelegung.Links, ArkadeBelegung.Rechts)}   Springen: {T(ArkadeBelegung.Springen)}   Aktion, Rutschen, Stampfen: {T(ArkadeBelegung.Handeln)}\n"
                 + $"Zielen: {T(ArkadeBelegung.MausZielen)}   Schießen: {T(ArkadeBelegung.Schiessen)}\nWaffe wechseln: {T(ArkadeBelegung.Waffe)}");
         }
         return string.Join("\n\n", zeilen);
     }
 
-    public void Geschafft(Lauf l, int alleZellen, int alleKarten)
+    private bool _ersterFertig;
+
+    public void Geschafft(Lauf l, int alleZellen, int alleKarten, bool weiter)
     {
+        _ersterFertig = weiter;
         Tafel(Welche.Ende);
         _tafelTitel.Text = "Der Strom ist wieder da!";
-        _tafelText.Text = $"Zeit {(int)l.Zeit / 60}:{(int)l.Zeit % 60:00}   Stromzellen {l.AnzahlZellen} von {alleZellen}   Schlüsselkarten {l.Karten} von {alleKarten}\nRoboter abgeschaltet {l.Abgeschaltet} von {l.Gegner.Count}   Treffer {l.Treffer}   Abstürze {l.Stuerze}";
+        _tafelText.Text = $"Zeit {(int)l.Zeit / 60}:{(int)l.Zeit % 60:00}   Stromzellen {l.AnzahlZellen} von {alleZellen}   Schlüsselkarten {l.Karten} von {alleKarten}\nRoboter abgeschaltet {l.Abgeschaltet} von {l.Gegner.Count(g => g.IstRoboter)}   Treffer {l.Treffer}   Abstürze {l.Stuerze}";
     }
 
-    public void Zeigen(Lauf l, bool feuer, float dt)
+    public void Zeigen(Lauf l, bool feuer)
     {
         var g = GetViewport().GetVisibleRect().Size;
         _mass = Math.Min(g.X / 1280, g.Y / 720);
@@ -206,10 +206,6 @@ internal sealed partial class Anzeige : CanvasLayer
             _spruchTafel.Size = new(b, 0);
             _spruchTafel.Position = new((g.X - b) / 2, 66 * _mass);
         }
-        _hinweisRest -= dt;
-        _hinweis.Visible = _hinweisRest > 0 && !_tafel.Visible;
-        _hinweis.AutowrapMode = TextServer.AutowrapMode.WordSmart;
-        Setzen(_hinweis, new(g.X * 0.22f, g.Y * 0.3f), new(g.X * 0.56f, 80 * _mass), Groesse(22));
         var d = l.DingHier();
         _aktion.Visible = d >= 0 && !_tafel.Visible;
         if (d >= 0)
@@ -220,7 +216,7 @@ internal sealed partial class Anzeige : CanvasLayer
         if (_tafel.Visible)
         {
             _tafelTitel.AddThemeFontSizeOverride("font_size", Groesse(34));
-            foreach (var c in new Control[] { _tafelText, _weiter, _nochmal, _ruhig, _halten, _verlassen })
+            foreach (var c in new Control[] { _tafelText, _weiter, _nochmal, _abschnitt, _ruhig, _halten, _verlassen })
             {
                 c.AddThemeFontSizeOverride("font_size", Groesse(22));
             }
@@ -268,9 +264,9 @@ internal sealed partial class Anzeige : CanvasLayer
             {
                 yield return (ArkadeBelegung.Waffe, "Waffe", new(g.X - (238 * m), g.Y - (222 * m)), 46 * m);
             }
-            if (l.DingHier() >= 0)
+            if (l.DingHier() >= 0 || l.Level.Rutschen)
             {
-                yield return (ArkadeBelegung.Handeln, "Aktion", new(g.X - (108 * m), g.Y - (254 * m)), 58 * m);
+                yield return (ArkadeBelegung.Handeln, l.AmBoden && l.DingHier() >= 0 ? "Aktion" : l.AmBoden || l.Stampft ? "Rutschen" : "Stampfen", new(g.X - (108 * m), g.Y - (254 * m)), 58 * m);
             }
         }
     }

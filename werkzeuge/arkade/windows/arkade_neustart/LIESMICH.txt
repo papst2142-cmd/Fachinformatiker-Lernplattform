@@ -15,6 +15,8 @@ Laufen                   A und D                    linker Stick
 Springen                 Leertaste                  A
 Doppelsprung             in der Luft noch einmal springen
 Aktion (Pult, Kiste)     F                          X
+Rutschen (Abschnitt 2)   beim Laufen F              beim Laufen X
+Stampfen (Abschnitt 2)   in der Luft F              in der Luft X
 Zielen                   Maus bewegen               Stick nach oben: schräg hoch
 Schießen (halten)        linke Maustaste            RT
 Waffe wechseln           rechte Maustaste, Mausrad  RB
@@ -23,7 +25,8 @@ Im Spiel steht die Steuerung auf leuchtenden Tafeln und in der Pause.
 Pause                    Esc                        Start
 
 In der Pause kannst du die Schwierigkeit ändern und einstellen, ob Schießen gehalten oder einmal angetippt wird.
-Im Level gibt es bisher nur die Handpistole. Mit "Alle Waffen.bat" startest du mit allen drei Waffen.
+Es gibt zwei Abschnitte. Nach dem ersten geht es mit "Weiter mit Abschnitt 2" weiter. In der Pause kannst du jederzeit wechseln.
+Schrotflinte und Maschinengewehr liegen in Abschnitt 2. Mit "Alle Waffen.bat" startest du gleich mit allen drei Waffen.
 
 Neben dem Spiel bleibt ein kleines schwarzes Fenster offen. Es schreibt mit und schließt sich mit dem Spiel von selbst.
 
