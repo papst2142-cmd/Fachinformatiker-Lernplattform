@@ -38,18 +38,18 @@ public sealed class ControllerTests : IDisposable
         var e = new Einstellungen(ordner.Pfad);
         Assert.True(e.Setze("darstellung", "hell"));
         var b = new Controllerbelegung();
-        Assert.Equal(Tastenbelegung.Ergebnis.Ok, b.Setzen(Tastenbelegung.Naeher, "RT", out _));
+        Assert.Equal(Tastenbelegung.Ergebnis.Ok, b.Setzen(Tastenbelegung.Naeher, "Back", out _));
         b.SticksSetzen(Controllerbelegung.StickRechts);
         Assert.True(Controllerwunsch.Schreiben(ordner.Pfad, b));
         // das Spiel liest seinen eigenen, noch nicht uebernommenen Wunsch (die Einstellungen haben ihn noch nicht)
         Assert.Null(e.Laden()[Controllerbelegung.Schluessel]);
-        Assert.Equal("RT", Controllerwunsch.Lesen(ordner.Pfad, e.Laden()).Knopf(Tastenbelegung.Naeher));
+        Assert.Equal("Back", Controllerwunsch.Lesen(ordner.Pfad, e.Laden()).Knopf(Tastenbelegung.Naeher));
         Assert.True(Controllerwunsch.Offen(ordner.Pfad));
         Assert.True(Controllerwunsch.Uebernehmen(e));
         Assert.False(Controllerwunsch.Offen(ordner.Pfad));
         var werte = e.Laden();
         Assert.Equal("hell", werte["darstellung"]?.GetValue<string>());
-        Assert.Equal("{\"stick_gehen\":\"rechts\",\"knoepfe\":{\"naeher\":\"RT\"}}", werte[Controllerbelegung.Schluessel]?.ToJsonString());
+        Assert.Equal("{\"stick_gehen\":\"rechts\",\"knoepfe\":{\"naeher\":\"Back\"}}", werte[Controllerbelegung.Schluessel]?.ToJsonString());
         Assert.Null(Controllerwunsch.Uebernehmen(e));
         // Standard als Wunsch entfernt den Schluessel wieder
         Assert.True(Controllerwunsch.Schreiben(ordner.Pfad, new Controllerbelegung()));
@@ -87,7 +87,8 @@ public sealed class ControllerTests : IDisposable
     {
         using var ordner = new TempOrdner();
         var e = new Einstellungen(ordner.Pfad);
-        var knoepfe = new[] { "LT", "RT", "Back", "LS", "RS", "Hoch", "Runter", "Links", "Rechts" };
+        // frei seit GU-45az (LT ist der eigene Standard von Naeher)
+        var knoepfe = new[] { "LT", "Back", "Hoch", "Runter", "Links", "Rechts" };
         Controllerbelegung? letzte = null;
         var spiel = Task.Run(() =>
         {
@@ -301,15 +302,15 @@ public sealed class ControllerTests : IDisposable
         Assert.Contains(Tafel.ControllerHinweisText, texte);
         Assert.Contains("A (unten)", texte);
         // ohne Warten nimmt die Seite keinen Knopf
-        Assert.False(t.ControllerKnopfGedrueckt("Back"));
+        Assert.False(t.ControllerKnopfGedrueckt("Hoch"));
         // Belegen: Zeile 0 = Gehen und Kamera, dann die Aufgaben in der Reihenfolge der Belegung
         var naeher = Controllerbelegung.Aufgaben.ToList().FindIndex(a => a.Id == Tastenbelegung.Naeher);
         Knopf(t.Teile, "Belegen", naeher + 1).Klick!();
         Assert.Equal(Tastenbelegung.Naeher, t.ControllerWartet);
         Assert.Contains(Tafel.ControllerWartetText, t.Teile.SelectMany(Baum.Texte));
-        Assert.True(t.ControllerKnopfGedrueckt("RT"));
+        Assert.True(t.ControllerKnopfGedrueckt("Hoch"));
         Assert.Null(t.ControllerWartet);
-        Assert.Equal("RT", Controllerbelegung.Aktuell.Knopf(Tastenbelegung.Naeher));
+        Assert.Equal("Hoch", Controllerbelegung.Aktuell.Knopf(Tastenbelegung.Naeher));
         Assert.Single(gespeichert);
         // doppelt: abgelehnt mit Meldung, nichts gespeichert
         var springen = Controllerbelegung.Aufgaben.ToList().FindIndex(a => a.Id == Tastenbelegung.Springen);
@@ -347,9 +348,14 @@ public sealed class ControllerTests : IDisposable
         var zeilen = b.Zeilen().ToList();
         Assert.Equal("Gehen: linker Stick · Kamera: rechter Stick", zeilen[0]);
         Assert.Contains("Handeln: A (unten)".Replace("Handeln", Tastenbelegung.Text(Tastenbelegung.Handeln)), zeilen);
-        Assert.Equal(8, zeilen.Count);
+        // GU-45az: die vier ab Werk vorbelegten Knoepfe stehen auch im Text der App
+        Assert.Contains(Tastenbelegung.Text(Tastenbelegung.Naeher) + ": Abzug links", zeilen);
+        Assert.Contains(Tastenbelegung.Text(Tastenbelegung.Weiter) + ": Abzug rechts", zeilen);
+        Assert.Contains(Tastenbelegung.Text(Tastenbelegung.Ducken) + ": linker Stick gedrückt", zeilen);
+        Assert.Contains(Tastenbelegung.Text(Tastenbelegung.IchSicht) + ": rechter Stick gedrückt", zeilen);
+        Assert.Equal(12, zeilen.Count);
         b.Setzen(Tastenbelegung.Handeln, Controllerbelegung.OhneKnopf, out _);
-        Assert.Equal(7, b.Zeilen().Count());
+        Assert.Equal(11, b.Zeilen().Count());
         Assert.Equal(b.Zeilen(), Controllerbelegung.Lesen(new JsonObject { [Controllerbelegung.Schluessel] = b.AlsJson() }).Zeilen());
     }
 }

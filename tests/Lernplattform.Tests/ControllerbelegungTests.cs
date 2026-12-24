@@ -26,9 +26,14 @@ public sealed class ControllerbelegungTests
         Assert.Equal("LB", b.Knopf(Tastenbelegung.DrehLinks));
         Assert.Equal("RB", b.Knopf(Tastenbelegung.DrehRechts));
         Assert.Equal("Start", b.Knopf(Tastenbelegung.Auftraege));
-        // genau diese sieben Knoepfe ab Werk, jeder hoechstens einmal; Gehen macht der Stick
+        // GU-45az Punkt 4: die frueher freien Knoepfe ab Werk vorbelegt
+        Assert.Equal("LT", b.Knopf(Tastenbelegung.Naeher));
+        Assert.Equal("RT", b.Knopf(Tastenbelegung.Weiter));
+        Assert.Equal("LS", b.Knopf(Tastenbelegung.Ducken));
+        Assert.Equal("RS", b.Knopf(Tastenbelegung.IchSicht));
+        // genau diese elf Knoepfe ab Werk, jeder hoechstens einmal; Gehen macht der Stick
         var belegt = Controllerbelegung.Aufgaben.Where(a => a.Standard.Length > 0).ToList();
-        Assert.Equal(7, belegt.Count);
+        Assert.Equal(11, belegt.Count);
         Assert.Equal(belegt.Count, belegt.Select(a => a.Standard).Distinct().Count());
         Assert.All(belegt, a => Assert.True(Controllerbelegung.IstKnopf(a.Standard)));
         Assert.DoesNotContain(Controllerbelegung.Aufgaben, a => Tastenbelegung.Gehen.Contains(a.Id));
@@ -54,19 +59,19 @@ public sealed class ControllerbelegungTests
     public void Umbelegen_Speichern_Lesen_Zuruecksetzen()
     {
         var b = new Controllerbelegung();
-        Assert.Equal(Tastenbelegung.Ergebnis.Ok, b.Setzen(Tastenbelegung.Naeher, "RT", out _));
+        Assert.Equal(Tastenbelegung.Ergebnis.Ok, b.Setzen(Tastenbelegung.Naeher, "Back", out _));
         Assert.Equal(Tastenbelegung.Ergebnis.Ok, b.Setzen(Tastenbelegung.Springen, Controllerbelegung.OhneKnopf, out _));
         b.SticksSetzen(Controllerbelegung.StickRechts);
         Assert.False(b.IstStandard);
         Assert.Equal(Controllerbelegung.StickLinks, b.StickKamera);
-        Assert.Equal("{\"stick_gehen\":\"rechts\",\"knoepfe\":{\"naeher\":\"RT\",\"springen\":\"\"}}", b.AlsJson().ToJsonString());
+        Assert.Equal("{\"stick_gehen\":\"rechts\",\"knoepfe\":{\"naeher\":\"Back\",\"springen\":\"\"}}", b.AlsJson().ToJsonString());
         var ordner = Directory.CreateTempSubdirectory("controller_").FullName;
         try
         {
             var einstellungen = new Einstellungen(ordner);
             Assert.True(b.Speichern(einstellungen));
             var gelesen = Controllerbelegung.Lesen(einstellungen.Laden());
-            Assert.Equal("RT", gelesen.Knopf(Tastenbelegung.Naeher));
+            Assert.Equal("Back", gelesen.Knopf(Tastenbelegung.Naeher));
             Assert.Equal("", gelesen.Knopf(Tastenbelegung.Springen));
             Assert.Null(gelesen.AufgabeFuer("X"));
             Assert.Equal(Controllerbelegung.StickRechts, gelesen.StickGehen);

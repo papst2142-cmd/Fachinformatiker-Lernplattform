@@ -57,7 +57,7 @@ public sealed class Controllerbelegung
 
     /// <summary>
     /// Aufgaben, die ein Knopf haben kann: alle Aufgaben der Tastatur ausser den Gehtasten (gehen macht der Stick), dazu
-    /// <see cref="Zurueck"/>. Standard nach GU-81; die uebrigen haben ab Werk keinen Knopf und sind frei belegbar.
+    /// <see cref="Zurueck"/>. Standard nach GU-81 und GU-45az; die uebrigen haben ab Werk keinen Knopf und sind frei belegbar.
     /// </summary>
     public static readonly IReadOnlyList<(string Id, string Text, string Standard)> Aufgaben =
         [
@@ -73,6 +73,11 @@ public sealed class Controllerbelegung
         Tastenbelegung.DrehLinks => "LB",
         Tastenbelegung.DrehRechts => "RB",
         Tastenbelegung.Auftraege => "Start",
+        // GU-45az Punkt 4: freie Knoepfe ab Werk vorbelegt (Abzuege zoomen, Stick druecken = ducken bzw. Ich-Sicht)
+        Tastenbelegung.Naeher => "LT",
+        Tastenbelegung.Weiter => "RT",
+        Tastenbelegung.Ducken => "LS",
+        Tastenbelegung.IchSicht => "RS",
         _ => OhneKnopf,
     };
 

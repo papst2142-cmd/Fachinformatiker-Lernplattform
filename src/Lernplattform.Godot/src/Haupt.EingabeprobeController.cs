@@ -22,6 +22,9 @@ namespace Lernplattform.GodotSpiel;
 /// <item>C6: Controller abgezogen mit gehaltener Schulter: nichts bleibt gehalten, die Kamera dreht nicht weiter.</item>
 /// <item>C7: in der Tafel „Controller“ „Näher“ auf den Knopf Back legen: gilt sofort (Back zoomt), der Wunsch an die App liegt.</item>
 /// <item>C8: „Zurücksetzen“: wieder die uebliche Belegung, auch im Wunsch.</item>
+/// <item>C9 (GU-45az): ab Werk zoomt der rechte Abzug weiter weg, der linke naeher heran.</item>
+/// <item>C10 (GU-45az): ab Werk duckt der linke Stick gedrueckt die Figur, nochmal gedrueckt steht sie wieder.</item>
+/// <item>C11 (GU-45az): ab Werk schaltet der rechte Stick gedrueckt die Ich-Sicht ein, nochmal gedrueckt wieder aus.</item>
 /// </list>
 /// Gegenprobe <c>--eingabeprobe-ohne-loesung</c> (Stand A 1.67.3, Controller wirkt nicht): diese Faelle muessen FEHLER sein.
 /// </summary>
@@ -188,6 +191,54 @@ public partial class Haupt
                 $"C8: Zurücksetzen, Standard {Controllerbelegung.Aktuell.IstStandard}");
             _spielTafel!.AllesSchliessen();
         }));
-        return t + 1.5;
+        // C9 (GU-45az): ab Werk RT = Weiter weg, LT = Naeher heran (Abzug ueber die Achse, wie ein echter Controller); erst weiter weg,
+        // weil die Kamera draussen nach C7 schon am naechsten Abstand steht (SpielKamera.AbstandMin)
+        t += 1.5;
+        _epPlan.Add((t, () => { _epAbst = _kameraFuehrung!.Aktuell.Abstand; EpPad(ControllerEingabe.AchseAbzugRechts, 1f); }));
+        _epPlan.Add((t + 0.1, () =>
+        {
+            EpPad(ControllerEingabe.AchseAbzugRechts, 0f);
+            EpPruefen(_kameraFuehrung!.Aktuell.Abstand > _epAbst + 1e-4,
+                string.Create(CultureInfo.InvariantCulture, $"C9: Abzug rechts ab Werk weiter weg ({_epAbst:0.00} -> {_kameraFuehrung.Aktuell.Abstand:0.00}) | {EpZustand()}"));
+        }));
+        _epPlan.Add((t + 0.4, () => { _epAbst = _kameraFuehrung!.Aktuell.Abstand; EpPad(ControllerEingabe.AchseAbzugLinks, 1f); }));
+        _epPlan.Add((t + 0.5, () =>
+        {
+            EpPad(ControllerEingabe.AchseAbzugLinks, 0f);
+            EpPruefen(_kameraFuehrung!.Aktuell.Abstand < _epAbst - 1e-4,
+                string.Create(CultureInfo.InvariantCulture, $"C9: Abzug links ab Werk naeher ({_epAbst:0.00} -> {_kameraFuehrung.Aktuell.Abstand:0.00})"));
+        }));
+        // C10 (GU-45az): ab Werk L3 = Ducken und wieder aufstehen
+        t += 1;
+        Koerperhaltung? vorher = null;
+        _epPlan.Add((t, () => { vorher = _kern!.Spiel!.Koerper; EpPadKnopf(7, true); }));
+        _epPlan.Add((t + 0.1, () => EpPadKnopf(7, false)));
+        _epPlan.Add((t + 1.5, () =>
+        {
+            var jetzt = _kern!.Spiel!.Koerper;
+            EpPruefen(jetzt != vorher, $"C10: linker Stick gedrueckt ab Werk duckt ({vorher} -> {jetzt}, Hinweis {_kern.Spiel.HaltungHinweis ?? "-"}) | {EpZustand()}");
+            EpPadKnopf(7, true);
+        }));
+        _epPlan.Add((t + 1.6, () => EpPadKnopf(7, false)));
+        _epPlan.Add((t + 3.0, () =>
+        {
+            var jetzt = _kern!.Spiel!.Koerper;
+            EpPruefen(jetzt == vorher, $"C10: nochmal gedrueckt steht die Figur wieder ({jetzt})");
+        }));
+        // C11 (GU-45az): ab Werk R3 = Ich-Sicht ein und aus
+        t += 3.3;
+        _epPlan.Add((t, () => { EpPadKnopf(8, true); }));
+        _epPlan.Add((t + 0.1, () =>
+        {
+            EpPadKnopf(8, false);
+            EpPruefen(_kameraFuehrung!.Aktuell.IchZiel >= 1f, string.Create(CultureInfo.InvariantCulture, $"C11: rechter Stick gedrueckt ab Werk, Ich-Sicht Ziel {_kameraFuehrung.Aktuell.IchZiel:0.0}"));
+        }));
+        _epPlan.Add((t + 1.0, () => EpPadKnopf(8, true)));
+        _epPlan.Add((t + 1.1, () =>
+        {
+            EpPadKnopf(8, false);
+            EpPruefen(_kameraFuehrung!.Aktuell.IchZiel <= 0f, string.Create(CultureInfo.InvariantCulture, $"C11: nochmal gedrueckt, Ich-Sicht aus (Ziel {_kameraFuehrung.Aktuell.IchZiel:0.0})"));
+        }));
+        return t + 2.5;
     }
 }

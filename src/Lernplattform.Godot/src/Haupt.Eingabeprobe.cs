@@ -227,7 +227,7 @@ public partial class Haupt
         _epPlan.Add((43.5, () => EpTouch(1, rechts + new Vector2(r * 0.8f, 0), false)));
         _epPlan.Add((43.7, () => EpTouch(0, links + new Vector2(0, -r * 0.8f), false)));
         EpSticktest(44.5, 0, links, r, "E");
-        // Patch 2a (SL 631, GU-45ax): Controller-Faelle C1..C8 ueber Godots echten Weg (Input.ParseInputEvent)
+        // Patch 2a (SL 631, GU-45ax): Controller-Faelle C1..C11 ueber Godots echten Weg (Input.ParseInputEvent)
         var ende = EpControllerPlanen(48);
         _epPlan.Add((ende, () =>
         {
