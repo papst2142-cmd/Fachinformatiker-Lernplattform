@@ -11,13 +11,16 @@ Die gemeinsamen Dateien, `arkade/wirt/` und `werkzeuge/arkade/` ändert nur der 
    Alles über `Kontext` (Speicherort, Ton, Musik, Grafik, Touch, Figur). Ende mit `Beenden(punkte)`, auch beim Verlassen über die Pause;
    Erfolg mit `Erfolg(kennung)`.
 3. Eingabe nur über Aktionen: Namen in `ArkadeBelegung`, Laufen über `ArkadeEingabe.Richtung()`, Zielen über `ArkadeEingabe.Ziel()`.
-   Bildschirmknöpfe lösen dieselben Aktionen aus (`Input.ActionPress`).
+   Bildschirmknöpfe lösen dieselben Aktionen aus (`Input.ActionPress`). Braucht ein Spiel einen anderen Controller-Knopf:
+   `ArkadeEingabe.Knopf(aufgabe, "A")` nach `Einrichten`; gilt nur, solange das Spiel läuft.
 4. Meldungen „invalid UID … using text path instead“ beim Laden aus dem Paket sind ohne Folge (Godot nimmt den Pfad).
 
 ## Bauen und starten
     bash werkzeuge/godot/holen.sh                      # einmal: Godot 4.8 .NET
     bash werkzeuge/arkade/arkade.sh bauen arkade_x     # Paket und Linux-Programm unter /tmp/arkade/arkade_x
     bash werkzeuge/arkade/arkade.sh starten arkade_x -- --touch --grafik niedrig
+    bash werkzeuge/arkade/arkade.sh windows arkade_x   # Windows-Testprogramm als zip, nur zum Ausprobieren (kein Release),
+                                                       # dazu die Beigaben aus werkzeuge/arkade/windows/arkade_x/ (LIESMICH.txt, .bat)
     bash werkzeuge/arkade/arkade.sh vorbereiten arkade_x   # nur Projekt, dann: godot --path /tmp/arkade/arkade_x/projekt
 
 `Kontext.Figur` liefert im Wirt den Mann aus der Stadt (`--kleidung alltag|ranger|peasant|anzug|hemd|jacke`). Seine Teile kommen aus
