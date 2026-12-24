@@ -83,17 +83,33 @@ hand lernen_frage_hell "$A_SPIEL" "--lernstart,--lernen,--markieren" "LERNPROBE 
 hand lernen_frage_dunkel "$A_SPIEL" "--lernstart,--lernen,--dunkel" "LERNPROBE hand"
 # EE-W5 Punkt 2: Bildschirmtastatur durch echtes Tippen ins Feld (Lauf 7/8: GrabFocus aus dem Programm oeffnet sie in Godot 4.8 nicht)
 echo "Eingabedienste: $(adb shell ime list -s | tr -d '\r' | tr '\n' ' ') Vorgabe: $(adb shell settings get secure default_input_method | tr -d '\r')"
+ime_spur() { # $1 Name: Zeilen von ImeTracker und InputMethodManager seit dem Tippen
+  adb logcat -d 2>/dev/null | tr -d '\r' | grep -E "ImeTracker|InputMethodManager|IMMS|GodotEditText|showSoftInput" \
+    | grep -vE "SwiftShader|ANGLE" | tail -n 12 | sed "s/^/Tippen $1 Spur: /"
+}
+# Gegenprobe: ein Textfeld von Android selbst (Suche der Einstellungen); oeffnet sich hier keine Tastatur, liegt es am Emulator
+adb logcat -c > /dev/null 2>&1 || true
+adb shell am start -a com.android.settings.action.SETTINGS_SEARCH > /dev/null 2>&1 \
+  || adb shell am start -a android.search.action.GLOBAL_SEARCH > /dev/null 2>&1 || true
+sleep 6
+adb exec-out screencap -p > "$aus/tippen_gegenprobe_android.png"
+echo "Tippen gegenprobe_android: $(adb shell dumpsys window | tr -d '\r' | grep -m1 mCurrentFocus | tr -s ' ') | $(adb shell dumpsys input_method | grep -E "mInputShown|mImeWindowVis" | tr -d '\r' | tr -s ' ' | tr '\n' ' ')"
+ime_spur gegenprobe_android
+adb shell input keyevent KEYCODE_HOME; sleep 2
 tippen() { # $1 Name, $2 Activity, $3 Parameter, $4 Kennwort
   local z x y w h rest
   starten "$2" "$3"
   if z=$(warten "^$4 feld " 120); then
     read -r x y w h rest <<< "${z#"$4 feld "}"
     echo "Tippen $1: Feld $x $y $w $h ($rest) -> tap $((x + w / 2)) $((y + h / 2))"
+    adb logcat -c > /dev/null 2>&1 || true
     adb shell input tap $((x + w / 2)) $((y + h / 2))
     if z=$(warten "^$4 Tastatur:" 60); then
       sleep 2
       adb exec-out screencap -p > "$aus/tippen_$1.png"
       echo "Tippen $1: $z | $(adb shell dumpsys input_method | grep -E "mInputShown|mImeWindowVis" | tr -d '\r' | tr -s ' ' | tr '\n' ' ')"
+      # Lauf 51481000419: Hoehe 0 trotz Fokus; Androids eigene Spur der Tastatur-Anfrage (ImeTracker nennt Grund und Stufe)
+      ime_spur "$1"
     else echo "FEHLER: Tippen $1 ohne Tastatur-Zeile"; fehler=1; fi
   else echo "FEHLER: Tippen $1 ohne Feld-Zeile"; adb logcat -d > "$aus/tippen_$1.logcat.txt"; fehler=1; fi
 }
@@ -123,6 +139,10 @@ if [ -n "$app" ]; then
   }
   adb shell monkey -p $APP_PKG -c android.intent.category.LAUNCHER 1 > /dev/null 2>&1; sleep 40
   app_bild 1_start
+  # Lauf 51481000419: die App fragt beim Start nach dem Update (GitHub hat eine neuere Version); "Später" schliesst das Fenster
+  if grep -q "Update verf" "$aus/paar_lernen_app_1_start.ocr.txt" && app_tippe 1_start "Später"; then
+    sleep 4; cp "$aus/paar_lernen_app_1_start.png" "$aus/paar_lernen_app_0_update.png"; app_bild 1_start
+  fi
   if app_tippe 1_start Lernen; then
     sleep 8; app_bild 0_vorbereitung
     if app_tippe 0_vorbereitung "Session starten"; then
