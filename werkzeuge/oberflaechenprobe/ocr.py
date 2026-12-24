@@ -7,16 +7,22 @@ ohne eigenen Probe-Code bedienen kann (Tippen auf ein Wort) und die Godot-Probe 
                                     den Text enthaelt; Rueckgabe 1 ohne Fund
   ocr.py aehnlich <bild.png> <text> Mitte "x y" der aehnlichsten Zeile (Zeichenpaare wie TippProbe.Aehnlichkeit der Godot-Probe)
 """
+import os
 import subprocess
 import sys
+import tempfile
 
 
 def woerter(bild):
-    """Woerter im Bild und in seinem Negativ (Graustufen): weisse Schrift auf Verlauf ("Session starten") liest tesseract nur dort."""
-    negativ = bild + ".negativ.png"
+    """Woerter im Bild, im Negativ (Graustufen) und nur in heller Schrift: weisse Schrift auf Verlauf liest tesseract nur dort."""
+    negativ = os.path.join(tempfile.gettempdir(), "ocr_negativ.png")  # nicht neben dem Bild: kaeme sonst ins Protokoll (BILD)
     subprocess.run(["convert", bild, "-colorspace", "gray", "-negate", negativ], check=True)
+    # Lauf 51519757667: "Antwort einreichen" (weiss auf lila Verlauf) liest tesseract auch im Negativ nicht; nur helle Schrift
+    # behalten (Schwelle 80 %, dann schwarz auf weiss) liest es
+    hell = os.path.join(tempfile.gettempdir(), "ocr_hell.png")
+    subprocess.run(["convert", bild, "-colorspace", "gray", "-threshold", "80%", "-negate", hell], check=True)
     out = []
-    for teil, quelle in enumerate((bild, negativ)):
+    for teil, quelle in enumerate((bild, negativ, hell)):
         tsv = subprocess.run(["tesseract", quelle, "-", "-l", "deu", "--psm", "11", "tsv"], capture_output=True, text=True, check=True).stdout
         for z in tsv.splitlines()[1:]:
             t = z.split("\t")
