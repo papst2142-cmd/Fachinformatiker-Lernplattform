@@ -187,6 +187,8 @@ public sealed partial class Meereswelt : Node3D
         var plan = _abschnitt.Kulisse;
         var z = new Random(plan.Zufall);
         string[] grasFarben = ["#c8503c", "#d9a23c", "#c040a0", "#3cc09a", "#3cc09a"];
+        // Lage und Umriss der Wracks und Container: dort waechst nichts, sonst sticht der Tang durchs Deck
+        var belegt = plan.Stuecke.Select(s => (Hinein: new Transform3D(new Basis(Vector3.Up, Mathf.DegToRad(s.Drehung)), new Vector3(s.Meter, 0, s.Tiefe)).AffineInverse(), Umriss: Netz(s.Modell).GetAabb())).ToList();
         foreach (var (name, jeHundert) in plan.Dichte.OrderBy(d => d.Key, StringComparer.Ordinal))
         {
             var liste = _kulisse[name] = [];
@@ -232,6 +234,11 @@ public sealed partial class Meereswelt : Node3D
                 if (tiefe > SchildTiefe - 2.5f && _schilder.Any(s => Mathf.Abs(s.Position.X - x) < (SchildBreite * SchildGross / 2) + 0.8f))
                 {
                     // nichts davor und nichts, was hindurchragt: das Schild muss zu lesen sein
+                    continue;
+                }
+                if (name is "tang" or "gras" && belegt.Any(b => b.Hinein * new Vector3(x, 0, tiefe) is var p && p.X > b.Umriss.Position.X - 0.3f && p.X < b.Umriss.End.X + 0.3f
+                    && p.Z > b.Umriss.Position.Z - 0.3f && p.Z < b.Umriss.End.Z + 0.3f))
+                {
                     continue;
                 }
                 liste.Add((new Transform3D(dreh.Scaled(form * gross), new Vector3(x, _kabel.Boden(x, tiefe) - 0.08f, tiefe)), farbe));
