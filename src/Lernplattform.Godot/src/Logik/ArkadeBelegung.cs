@@ -1,3 +1,5 @@
+using System.Text.RegularExpressions;
+
 namespace Lernplattform.GodotTeil;
 
 /// <summary>
@@ -54,6 +56,24 @@ public static class ArkadeBelegung
 
     /// <summary>Aufgaben, die es nur in den Arkade-Spielen gibt (noch nicht in den Optionen belegbar).</summary>
     public static bool NurArkade(string aufgabe) => aufgabe.StartsWith("arkade_", StringComparison.Ordinal);
+
+    /// <summary>
+    /// Findet Tasten und Knoepfe, die in derselben Lage zwei verschiedene Dinge tun, z. B. „F: Licht und Rutschen“. Loesen zwei Aufgaben
+    /// dasselbe aus (Pause und Zurueck schliessen beide das Menue), ist das kein Fund. Leere Liste = jede Taste hat nur eine Aufgabe.
+    /// </summary>
+    public static List<string> Doppelt(IEnumerable<(string Was, IEnumerable<string> Womit)> lage) =>
+        [.. lage.SelectMany(l => l.Womit.Where(w => w.Length > 0).Select(w => (l.Was, Womit: w)))
+            .GroupBy(p => p.Womit, p => p.Was)
+            .Select(g => (g.Key, Was: g.Distinct().ToList()))
+            .Where(g => g.Was.Count > 1)
+            .Select(g => $"{g.Key}: {string.Join(" und ", g.Was)}")];
+
+    /// <summary>
+    /// Nennt ein eingeblendeter Text eine Taste oder einen Knopf? Nico 24.12.2026: Steuerungshinweise stehen nur auf Tafeln in der Spielwelt
+    /// und in der Pause. <paramref name="namen"/> = so, wie die Tafeln sie nennen; gesucht wird das ganze Wort.
+    /// </summary>
+    public static bool NenntTaste(string text, IEnumerable<string> namen) =>
+        namen.Any(n => n.Length > 0 && Regex.IsMatch(text, $@"(?<!\w){Regex.Escape(n)}(?!\w)", RegexOptions.CultureInvariant));
 
     /// <summary>Godot <c>JoyButton</c> (Zahl) zum Knopfnamen.</summary>
     public static int? Knopfnummer(string knopf) => knopf switch

@@ -144,6 +144,16 @@ public static class ArkadeEingabe
         return maus.Count > 0 ? maus : [.. alle.OfType<InputEventKey>().Take(1).Select(k => new ArkadeZeichen(ArkadeZeichenForm.Taste, Tastenname(k)))];
     }
 
+    /// <summary>Tasten, Knoepfe und Abzuege, die eine Aufgabe jetzt wirklich ausloesen (fuer <see cref="ArkadeBelegung.Doppelt"/>).</summary>
+    public static IEnumerable<string> Womit(string aufgabe) => !InputMap.HasAction(aufgabe) ? [] : InputMap.ActionGetEvents(aufgabe).Select(e => e switch
+    {
+        InputEventKey k => "Taste " + Tastenname(k),
+        InputEventMouseButton m => "Maus " + m.ButtonIndex,
+        InputEventJoypadButton b => "Knopf " + (ArkadeBelegung.Knopfname((int)b.ButtonIndex) ?? b.ButtonIndex.ToString()),
+        InputEventJoypadMotion a => $"Achse {a.Axis} {(a.AxisValue < 0 ? "-" : "+")}",
+        _ => "",
+    });
+
     private static string Tastenname(InputEventKey k)
     {
         var code = k.Keycode != Key.None ? k.Keycode : k.PhysicalKeycode;
