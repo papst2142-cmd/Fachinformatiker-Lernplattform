@@ -19,7 +19,8 @@ Die gemeinsamen Dateien, `arkade/wirt/` und `werkzeuge/arkade/` ändert nur der 
     bash werkzeuge/godot/holen.sh                      # einmal: Godot 4.8 .NET
     bash werkzeuge/arkade/arkade.sh bauen arkade_x     # Paket und Linux-Programm unter /tmp/arkade/arkade_x
     bash werkzeuge/arkade/arkade.sh starten arkade_x -- --touch --grafik niedrig
-    bash werkzeuge/arkade/arkade.sh windows arkade_x   # Windows-Testprogramm als zip, nur zum Ausprobieren (kein Release)
+    bash werkzeuge/arkade/arkade.sh windows arkade_x   # Windows-Testprogramm als zip, nur zum Ausprobieren (kein Release),
+                                                       # dazu die Beigaben aus werkzeuge/arkade/windows/arkade_x/ (LIESMICH.txt, .bat)
     bash werkzeuge/arkade/arkade.sh vorbereiten arkade_x   # nur Projekt, dann: godot --path /tmp/arkade/arkade_x/projekt
 
 `Kontext.Figur` liefert im Wirt den Mann aus der Stadt (`--kleidung alltag|ranger|peasant|anzug|hemd|jacke`). Seine Teile kommen aus
