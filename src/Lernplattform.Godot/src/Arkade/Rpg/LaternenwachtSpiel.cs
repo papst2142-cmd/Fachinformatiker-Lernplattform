@@ -14,7 +14,7 @@ namespace Lernplattform.GodotSpiel.Arkade.Rpg;
 /// Regeln (<see cref="RpgWelt"/>), Bild, Eingabe, Anzeige und Ton zusammen. Grafikstufe niedrig zeigt dieselbe 3D-Szene klein berechnet
 /// als Pixel-Optik, sonst volles 3D; in der Pause laesst sich das umschalten.
 /// Angaben nur zum Pruefen: <c>--rpg-probe</c> (automatischer Spieler), <c>--rpg-startzahl n</c>, <c>--rpg-bilder ordner s1,s2,…</c>
-/// (Bilder nach Spielsekunden, danach Ende), <c>--rpg-tafel beginn|pause|ende</c>, <c>--rpg-nah 0.5</c> (Kamera naeher), <c>--rpg-rundum</c> (Laterne nah aus vier Richtungen),
+/// (Bilder nach Spielsekunden, danach Ende), <c>--rpg-tafel beginn|pause|ende</c>, <c>--rpg-controller</c> (Tafel wie mit Controller), <c>--rpg-nah 0.5</c> (Kamera naeher), <c>--rpg-rundum</c> (Laterne nah aus vier Richtungen),
 /// <c>--rpg-eingabeprobe</c>, <c>--rpg-zaehlen</c> (hoechste Zeichenlast der ganzen Runde, danach Ende),
 /// <c>--rpg-messen [ohne-bild]</c> (Faust, Durchdringung, Blick ins Leere ueber die ganze Runde), <c>--rpg-ohne-seelen</c> (automatischer
 /// Spieler ohne Seelen), Gegenproben <c>--rpg-ohne-faust</c>, <c>--rpg-ohne-abstand</c> und <c>--rpg-ohne-ausweichen</c> (Laterne).
@@ -64,7 +64,9 @@ public sealed partial class LaternenwachtSpiel : ArkadeSpiel
 
         _steuerung = new RpgSteuerung();
         AddChild(_steuerung);
-        _steuerung.Beginnen(Kontext.Touch);
+        _steuerung.Beginnen(Geraet, Kontext.Touch);
+        ArkadeEingabe.FingerNamen(Fingernamen());
+        Geraet.Gewechselt += TafelWaehlen;
         _ton = new RpgTon();
         AddChild(_ton);
         _ton.Beginnen(_ordner, Kontext.Ton, Kontext.Musik);
@@ -75,7 +77,7 @@ public sealed partial class LaternenwachtSpiel : ArkadeSpiel
         var (normal, fett) = (SchriftLaden("Roboto-Regular"), SchriftLaden("Roboto-Bold"));
         _anzeige = new RpgAnzeige();
         ebene.AddChild(_anzeige);
-        _anzeige.Beginnen(T, _steuerung, _welt, normal, fett);
+        _anzeige.Beginnen(T, _steuerung, Geraet, _welt, normal, fett);
         _anzeige.PauseGewuenscht += Pause;
         _tafel = new RpgTafel(normal, fett);
         ebene.AddChild(_tafel);
@@ -86,6 +88,7 @@ public sealed partial class LaternenwachtSpiel : ArkadeSpiel
         Darstellung();
         BildAnzeigen(0);
         if (_probe is null || Angabe("--rpg-tafel") == "beginn") { BeginnTafel(); } else { Spielen(); }
+        if (Hat("--rpg-controller")) { Achse(JoyAxis.RightX, 0.9f); }
         if (Angabe("--rpg-bilder") is { } ziel) { BilderMachen(ziel); }
         if (Hat("--rpg-eingabeprobe")) { Eingabeprobe(); }
         if (Hat("--rpg-zaehlen")) { Zaehlen(); }
@@ -107,6 +110,7 @@ public sealed partial class LaternenwachtSpiel : ArkadeSpiel
         _buehne = new RpgBuehne();
         _bild.AddChild(_buehne);
         _buehne.Aufbauen(_ordner, _welt, _pixel ? ArkadeGrafik.Niedrig : Kontext.Grafik, Kontext.Figur);
+        TafelLegen();
         if (Angabe("--rpg-nah") is { } nah) { _buehne.Naehe = float.Parse(nah, CultureInfo.InvariantCulture); }
     }
 
@@ -130,14 +134,14 @@ public sealed partial class LaternenwachtSpiel : ArkadeSpiel
 
     private void BeginnTafel()
     {
-        _tafel.Zeigen(T("titel"), T("geschichte"), Steuertext(), (T("los"), Spielen), (T("verlassen"), Verlassen));
+        _tafel.Zeigen(T("titel"), T("geschichte"), T("steuerung_wo"), (T("los"), Spielen), (T("verlassen"), Verlassen));
         _anzeige.Visible = false;
         MausZeigen(true);
     }
 
     private string Steuertext()
     {
-        var t = T(_steuerung.Geraet switch { RpgGeraet.Touch => "steuer_touch", RpgGeraet.Controller => "steuer_controller", _ => "steuer_maus" });
+        var t = T(Geraet.Jetzt switch { ArkadeGeraet.Art.Finger => "steuer_touch", ArkadeGeraet.Art.Controller => "steuer_controller", _ => "steuer_maus" });
         string K(string a) => _steuerung.Taste(a);
         var geh = $"{K(ArkadeBelegung.Hoch)} {K(ArkadeBelegung.Links)} {K(ArkadeBelegung.Runter)} {K(ArkadeBelegung.Rechts)}";
         return t.Replace("{geh}", geh, StringComparison.Ordinal).Replace("{aus}", K(ArkadeBelegung.Ausweichen), StringComparison.Ordinal)

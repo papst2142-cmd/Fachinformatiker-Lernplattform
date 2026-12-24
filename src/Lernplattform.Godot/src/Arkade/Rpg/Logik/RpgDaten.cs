@@ -102,6 +102,9 @@ public sealed class RpgRaum
     /// <summary>Pause vor jeder Welle (s).</summary>
     public required float WellenPause { get; init; }
 
+    /// <summary>Steintafel mit der Steuerung im Boden: Mitte und Breite in m, oder null. Sie liegt flach und ist kein Hindernis.</summary>
+    public (Vector2 Ort, float Breite)? Tafel { get; private init; }
+
     private RpgRaum(string[] zeilen)
     {
         _zeilen = zeilen;
@@ -199,7 +202,9 @@ public sealed class RpgRaum
 
     public bool FreiBei(Vector2 p) => Frei((int)MathF.Floor(p.X), (int)MathF.Floor(p.Y));
 
-    private sealed record Datei(string Name, float WellenPause, string[] Karte, WelleDatei[] Wellen);
+    private sealed record Datei(string Name, float WellenPause, string[] Karte, WelleDatei[] Wellen, TafelDatei? Tafel = null);
+
+    private sealed record TafelDatei(float X, float Y, float Breite);
 
     private sealed record WelleDatei(int Aschlinge, int Seelenfresser);
 
@@ -208,7 +213,8 @@ public sealed class RpgRaum
         var d = JsonSerializer.Deserialize<Datei>(json, new JsonSerializerOptions { PropertyNamingPolicy = JsonNamingPolicy.SnakeCaseLower, UnmappedMemberHandling = JsonUnmappedMemberHandling.Disallow })
             ?? throw new FormatException("Raumdatei ist leer");
         if (d.Wellen is not { Length: > 0 } || d.Wellen.Any(w => w.Aschlinge + w.Seelenfresser <= 0 || w.Aschlinge < 0 || w.Seelenfresser < 0)) { throw new FormatException("Raum ohne gueltige Wellen"); }
-        var r = new RpgRaum(d.Karte ?? []) { Name = d.Name, WellenPause = d.WellenPause, Wellen = [.. d.Wellen.Select(w => new Welle(w.Aschlinge, w.Seelenfresser))] };
+        var r = new RpgRaum(d.Karte ?? []) { Name = d.Name, WellenPause = d.WellenPause, Wellen = [.. d.Wellen.Select(w => new Welle(w.Aschlinge, w.Seelenfresser))], Tafel = d.Tafel is { } t ? (new Vector2(t.X, t.Y), t.Breite) : null };
+        if (r.Tafel is { } tafel && !(tafel.Breite > 0 && r.FreiBei(tafel.Ort))) { throw new FormatException("Tafel: braucht eine Breite und einen freien Platz"); }
         if (r.Unerreichbar() is { Count: > 0 } u) { throw new FormatException($"Karte: {u.Count} freie Felder sind nicht erreichbar, das erste in Zeile {u[0].Y + 1}, Spalte {u[0].X + 1}"); }
         return r;
     }

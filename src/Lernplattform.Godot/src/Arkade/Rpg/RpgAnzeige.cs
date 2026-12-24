@@ -18,6 +18,7 @@ public sealed partial class RpgAnzeige : Control
     private readonly List<(Vector2 Ort, float Anteil, Color Farbe, float Breite)> _balken = [];
     private Func<string, string> _t = null!;
     private RpgSteuerung _steuerung = null!;
+    private ArkadeGeraet _geraet = null!;
     private RpgWelt _welt = null!;
     private Font _normal = null!, _fett = null!;
     private VirtualJoystick? _stick;
@@ -31,20 +32,20 @@ public sealed partial class RpgAnzeige : Control
     /// <summary>Lage des Zielkreuzes in Bildpunkten oder null.</summary>
     public Vector2? Zielkreuz { get; set; }
 
-    /// <summary>Hoehe des Streifens am oberen Rand (bei 720 Zeilen), in dem Leben, Seelen, Tasten und Punkte stehen.</summary>
+    /// <summary>Hoehe des Streifens am oberen Rand (bei 720 Zeilen), in dem Leben, Seelen, Krieger, Laterne und Punkte stehen.</summary>
     public const float Streifen = 66;
 
     private float S => Size.Y / 720f;
 
-    public void Beginnen(Func<string, string> texte, RpgSteuerung steuerung, RpgWelt welt, Font normal, Font fett)
+    public void Beginnen(Func<string, string> texte, RpgSteuerung steuerung, ArkadeGeraet geraet, RpgWelt welt, Font normal, Font fett)
     {
-        (_t, _steuerung, _welt, _normal, _fett) = (texte, steuerung, welt, normal, fett);
+        (_t, _steuerung, _geraet, _welt, _normal, _fett) = (texte, steuerung, geraet, welt, normal, fett);
         SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
         MouseFilter = MouseFilterEnum.Ignore;
         _pause = new RpgKnopf(ArkadeBelegung.Pause, fett);
         _pause.Ausgeloest += _ => PauseGewuenscht?.Invoke();
         AddChild(_pause);
-        steuerung.GeraetGewechselt += TouchBauen;
+        geraet.Gewechselt += TouchBauen;
         TouchBauen();
         Resized += Anordnen;
         Anordnen();
@@ -59,7 +60,7 @@ public sealed partial class RpgAnzeige : Control
 
     private void TouchBauen()
     {
-        var touch = _steuerung.Geraet == RpgGeraet.Touch;
+        var touch = _geraet.Jetzt == ArkadeGeraet.Art.Finger;
         if (touch && _stick is null)
         {
             _stick = new VirtualJoystick
@@ -138,7 +139,7 @@ public sealed partial class RpgAnzeige : Control
         }
     }
 
-    private void Melden(string text) => (_meldung, _meldungZeit) = (text, 1.8f);
+    public void Melden(string text) => (_meldung, _meldungZeit) = (text, 1.8f);
 
     public void Zeigen(float zeit, IEnumerable<(Wesen Wer, Vector2 Bildpunkt)> koepfe, float massstab, Vector2 ort)
     {
@@ -170,8 +171,12 @@ public sealed partial class RpgAnzeige : Control
         if (k.Matt != matt) { k.Matt = matt; k.QueueRedraw(); }
     }
 
+    /// <summary>Nur zum Pruefen: sammelt jeden Text, der eingeblendet wird.</summary>
+    public HashSet<string>? Gezeigt { get; set; }
+
     private void Text(Vector2 p, string t, int g, Color f, HorizontalAlignment lage = HorizontalAlignment.Left, bool fett = false)
     {
+        Gezeigt?.Add(t);
         var (sch, gr) = (fett ? _fett : _normal, (int)MathF.Round(g * S));
         var breite = sch.GetStringSize(t, HorizontalAlignment.Left, -1, gr).X;
         var x = lage switch { HorizontalAlignment.Right => p.X - breite, HorizontalAlignment.Center => p.X - (breite / 2), _ => p.X };
@@ -246,14 +251,13 @@ public sealed partial class RpgAnzeige : Control
         Text(new Vector2(rechts, 27 * s), ort, 17, Schrift, HorizontalAlignment.Right);
         Text(new Vector2(rechts, 52 * s), F("punkte", _welt.Punkte.ToString("#,0", Zahl)), 17, Gold, HorizontalAlignment.Right);
 
-        if (_steuerung.Geraet != RpgGeraet.Touch)
+        // auf Touch zeigen die Knoepfe selbst, was bereit ist
+        if (_geraet.Jetzt != ArkadeGeraet.Art.Finger)
         {
-            // Tasten zwischen Leben und Punkten; matt, solange die Seelen nicht reichen
+            var (k, l) = (_welt.Z.Krieger, _welt.Z.Laterne);
             var x = 366 * s;
-            _hinweisEnde = rechts - (22 * s) - MathF.Max(_normal.GetStringSize(ort, HorizontalAlignment.Left, -1, (int)MathF.Round(17 * s)).X, 200 * s);
-            Hinweis(ref x, ArkadeBelegung.Kraft1, _t("krieger"), _welt.Z.Krieger.Seelen, _welt.Vorrat >= _welt.Z.Krieger.Seelen && _welt.Krieger < _welt.Z.Krieger.Hoechstens);
-            Hinweis(ref x, ArkadeBelegung.Laterne, _t("laterne"), _welt.Z.Laterne.Seelen, _welt.Vorrat >= _welt.Z.Laterne.Seelen && h.Leben < h.LebenVoll);
-            Hinweis(ref x, ArkadeBelegung.Ausweichen, _t("ausweichen_lang"), 0, true);
+            Zustand(ref x, F("krieger_stand", _welt.Krieger, k.Hoechstens), k.Seelen, _welt.Vorrat >= k.Seelen && _welt.Krieger < k.Hoechstens, Tuerkis);
+            Zustand(ref x, _t("laterne"), l.Seelen, _welt.Vorrat >= l.Seelen && h.Leben < h.LebenVoll, Gold);
         }
         if (_bannerZeit > 0) { Text(new Vector2(Size.X / 2, Size.Y * 0.27f), _banner, 44, Gold with { A = MathF.Min(1, _bannerZeit * 2f) }, HorizontalAlignment.Center, true); }
         if (_meldungZeit > 0) { Text(new Vector2(Size.X / 2, Size.Y * 0.80f), _meldung, 22, Schrift with { A = MathF.Min(1, _meldungZeit * 2f) }, HorizontalAlignment.Center); }
@@ -268,30 +272,16 @@ public sealed partial class RpgAnzeige : Control
     /// <summary>Tausender mit schmalem Abstand wie im Konzept („2 480“).</summary>
     private static readonly NumberFormatInfo Zahl = new() { NumberGroupSeparator = "\u00a0" };
 
-    private float _hinweisEnde;
-
-    private void Hinweis(ref float x, string aktion, string text, int seelen, bool geht)
+    /// <summary>Wie weit eine Kraft ist: leuchtender Punkt = bereit, matt = noch nicht; darunter, was sie kostet. Keine Tasten, die stehen auf der Tafel in der Ruine.</summary>
+    private void Zustand(ref float x, string text, int seelen, bool bereit, Color farbe)
     {
         var s = S;
-        var a = geht ? 1f : 0.45f;
-        var taste = _steuerung.Taste(aktion);
-        var y = 18 * s;
-        var g = (int)MathF.Round(17 * s);
-        var b = MathF.Max(28 * s, _fett.GetStringSize(taste, HorizontalAlignment.Left, -1, g).X + (16 * s));
-        Kasten(new Rect2(x, y, b, 28 * s), Dunkel, 6, new Color(0.80f, 0.70f, 0.47f, a));
-        DrawString(_fett, new Vector2(x, y + (20 * s)), taste, HorizontalAlignment.Center, b, g, Schrift with { A = a });
-        x += b + (8 * s);
-        // schmales Fenster: nur die Tasten, die Woerter stehen auch in der Pause
-        if (_hinweisEnde < 900 * s)
-        {
-            for (var i = 0; i < seelen; i++) { DrawCircle(new Vector2(x + (6 * s), y + (14 * s)), 5 * s, Tuerkis with { A = a }, antialiased: true); x += 14 * s; }
-            x += 14 * s;
-            return;
-        }
-        Text(new Vector2(x, y + (20 * s)), text, 17, Schrift with { A = a });
-        x += _normal.GetStringSize(text, HorizontalAlignment.Left, -1, g).X + (8 * s);
-        for (var i = 0; i < seelen; i++) { DrawCircle(new Vector2(x + (6 * s), y + (14 * s)), 5 * s, Tuerkis with { A = a }, antialiased: true); x += 14 * s; }
-        x += 22 * s;
+        var hell = bereit ? 1f : 0.45f;
+        DrawCircle(new Vector2(x + (9 * s), 21 * s), 8 * s, bereit ? farbe : Dunkel, antialiased: true);
+        DrawArc(new Vector2(x + (9 * s), 21 * s), 8 * s, 0, MathF.Tau, 24, farbe with { A = hell }, 1.8f * s, true);
+        Text(new Vector2(x + (26 * s), 27 * s), text, 17, Schrift with { A = hell });
+        for (var i = 0; i < seelen; i++) { DrawCircle(new Vector2(x + ((32 + (i * 15)) * s), 48 * s), 5 * s, Tuerkis with { A = hell }, antialiased: true); }
+        x += 160 * s;
     }
 
     private void Verlauf(Vector2 a, Vector2 b, Vector2 c, Vector2 d, Color aussen, Color innen) => DrawPolygon([a, b, c, d], [aussen, aussen, innen, innen]);

@@ -1,4 +1,5 @@
 using System.Numerics;
+using Lernplattform.GodotTeil;
 using Lernplattform.GodotTeil.Arkade.Rpg;
 
 namespace Lernplattform.Tests;
@@ -54,6 +55,44 @@ public sealed class ArkadeRpgTests
     {
         for (var t = 0f; t < hoechstens && !fertig(); t += RpgWelt.Takt) { w.Schritt(eingabe?.Invoke() ?? Nichts); }
         Assert.True(fertig(), "nicht erreicht nach " + hoechstens + " s");
+    }
+
+    /// <summary>Tasten und Knoepfe ab Werk.</summary>
+    private static IEnumerable<string> AbWerk(string aufgabe) => ArkadeBelegung.Aufgaben.Where(a => a.Id == aufgabe)
+        .SelectMany(a => a.Tasten.Select(t => "Taste " + t).Append(a.Knopf.Length > 0 ? "Knopf " + a.Knopf : ""));
+
+    /// <summary>Weisung ARK-4: in jeder Lage hat jede Taste nur eine Aufgabe.</summary>
+    [Fact]
+    public void Tasten_HabenJeLageNurEineAufgabe()
+    {
+        Assert.Empty(RpgAufgaben.Doppelt(AbWerk));
+        Assert.Contains("Taste Q", AbWerk(ArkadeBelegung.Kraft1));
+        Assert.Equal(["im Kampf, Taste Q: Krieger rufen und heilen"], RpgAufgaben.Doppelt(a => a == ArkadeBelegung.Laterne ? AbWerk(a).Append("Taste Q") : AbWerk(a)));
+    }
+
+    /// <summary>Nico 24.12.2026: Steuerungshinweise nur auf der Tafel in der Ruine und in der Pause, nie eingeblendet.</summary>
+    [Fact]
+    public void Texte_NennenKeineTaste()
+    {
+        var texte = System.Text.Json.JsonSerializer.Deserialize<Dictionary<string, string>>(Datei("texte.json"))!;
+        var namen = ArkadeBelegung.Aufgaben.SelectMany(a => a.Tasten.Append(a.Knopf)).Concat(["Leertaste", "Esc", "Maustaste", "Maus"]).ToList();
+        // nur die Uebersicht in der Pause darf es
+        Assert.All(texte.Where(t => !t.Key.StartsWith("steuer_", StringComparison.Ordinal)), t => Assert.False(ArkadeBelegung.NenntTaste(t.Value, namen), t.Value));
+        Assert.True(ArkadeBelegung.NenntTaste(texte["steuer_maus"], namen));
+    }
+
+    [Fact]
+    public void Tafel_LiegtNebenDemStart_AufFreiemBoden()
+    {
+        var r = EchterRaum();
+        var (ort, breite) = Assert.NotNull(r.Tafel);
+        var halb = new Vector2(breite / 2f, breite * 4.72f / 5.8f / 2f);
+        for (var y = (int)(ort.Y - halb.Y); y <= (int)(ort.Y + halb.Y); y++)
+        {
+            for (var x = (int)(ort.X - halb.X); x <= (int)(ort.X + halb.X); x++) { Assert.True(r.Frei(x, y), $"Feld {x}/{y}"); }
+        }
+        Assert.InRange(Vector2.Distance(ort, r.HeldStart), 2f, 5f);
+        Assert.Throws<FormatException>(() => RpgRaum.Lesen(Datei("raum_kreuzgang.json").Replace("\"x\": 12.5", "\"x\": 0.5", StringComparison.Ordinal)));
     }
 
     [Fact]

@@ -19,12 +19,17 @@ Ein Raum der Klosterruine mit dem Weg des Totenbeschwörers. Dieser Ordner enth�
 
 Der Held ist die Figur, die die App mitgibt. Skelettkrieger, Aschling und Seelenfresser sind eigene einfache Körper (`RpgKoerper.cs`).
 
+## Steuerungshinweise
+Tasten stehen nur auf der Steintafel im Boden (Lage: `"tafel"` in der Raumdatei, gemalt von `ArkadeSchild`) und in der Pause, nie eingeblendet. Die Leiste oben zeigt
+nur Zustände. Das prüfen die Eingabeprobe und `ArkadeRpgTests`, auch gegen doppelte Tasten (`RpgAufgaben`).
+
 ## Prüfen
     bash werkzeuge/arkade/arkade.sh bauen arkade_laternenwacht
     bash werkzeuge/arkade/arkade.sh starten arkade_laternenwacht -- --kleidung peasant --grafik hoch
     … -- --rpg-eingabeprobe                          # alle Steuerungen mit echten Eingaben, Rückgabewert 0 = gut
     … -- --rpg-probe --rpg-bilder <ordner> 20,50     # automatischer Spieler, Bilder nach Spielsekunden
     … -- --rpg-probe --rpg-bilder <ordner> 5 --rpg-rundum   # Handlaterne nah aus vier Richtungen
+    … -- --rpg-probe --rpg-bilder <ordner> 1 --rpg-controller   # Steintafel wie mit Controller (mit --touch wie am Handy)
     … -- --rpg-probe --rpg-zaehlen                 # höchste Zeichenaufrufe und Dreiecke einer ganzen Runde
     … -- --rpg-probe --rpg-messen                  # ganze Runde messen: Faust um den Bügel, Durchdringung der Figuren, Blick ins Leere
     … -- --rpg-probe --rpg-messen ohne-bild        # dasselbe schneller, ohne Blick ins Leere

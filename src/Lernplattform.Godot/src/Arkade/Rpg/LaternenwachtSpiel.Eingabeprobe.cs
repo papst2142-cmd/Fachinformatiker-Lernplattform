@@ -19,10 +19,13 @@ public sealed partial class LaternenwachtSpiel
     {
         try
         {
+            _anzeige.Gezeigt = [];
+            ProbeTasten();
             await ProbeTastaturMaus();
             await ProbeController();
             await ProbeTouch();
             await ProbeFenster();
+            await ProbeEinblendungen();
             // Verlassen: der Automat bekommt die Punkte und raeumt das Spiel weg, die Eingabe ist wieder wie vorher
             var baum = GetTree();
             Verlassen();
@@ -158,7 +161,7 @@ public sealed partial class LaternenwachtSpiel
     {
         await Frisch();
         await Gehen("Controller linker Stick rechts", new(1, 0), () => Achse(JoyAxis.LeftX, 1), () => Achse(JoyAxis.LeftX, 0));
-        Sagen(_steuerung.Geraet == RpgGeraet.Controller, "Controller erkannt, Knoepfe in den Hinweisen: " + _steuerung.Taste(GodotTeil.ArkadeBelegung.Kraft1));
+        Sagen(Geraet.Jetzt == ArkadeGeraet.Art.Controller && _tafeln.Count(t => t.Value.Visible) == 1 && _tafeln[Geraet.Jetzt].Visible, "Controller erkannt, Tafel fuer den Controller liegt da");
         await Schuss("Controller rechter Stick zielt nur", new(0, -1), () => Achse(JoyAxis.RightY, -1), () => Achse(JoyAxis.RightY, 0), schiesst: false);
         await Schuss("Controller rechter Stick und RT", new(-1, 0), () => { Achse(JoyAxis.RightX, -1); Achse(JoyAxis.TriggerRight, 1); }, () => { Achse(JoyAxis.RightX, 0); Achse(JoyAxis.TriggerRight, 0); });
         await Frisch();
@@ -174,7 +177,7 @@ public sealed partial class LaternenwachtSpiel
         Finger(5, new Vector2(g.X / 2, g.Y * 0.2f), true);
         Finger(5, new Vector2(g.X / 2, g.Y * 0.2f), false);
         await Bilder(3);
-        Sagen(_steuerung.Geraet == RpgGeraet.Touch && _anzeige.KnopfMitte(GodotTeil.ArkadeBelegung.Schiessen) is not null, "Touch erkannt, Knoepfe da");
+        Sagen(Geraet.Jetzt == ArkadeGeraet.Art.Finger && _tafeln.Count(t => t.Value.Visible) == 1 && _tafeln[Geraet.Jetzt].Visible && _anzeige.KnopfMitte(GodotTeil.ArkadeBelegung.Schiessen) is not null, "Touch erkannt, Knoepfe da");
         await Gehen("Touch Stick nach oben", new(0, -1), () => { Finger(0, stick, true); Zug(0, stick, stick + new Vector2(0, -90)); }, () => Finger(0, stick + new Vector2(0, -90), false));
         Vector2 K(string a) => _anzeige.KnopfMitte(a)!.Value;
         var angriff = K(GodotTeil.ArkadeBelegung.Schiessen);
@@ -196,6 +199,37 @@ public sealed partial class LaternenwachtSpiel
         _welt.Funken.Clear();
         await Gehen("Touch gehen und dabei schiessen", new(0, 1), () => { Finger(0, stick, true); Zug(0, stick, stick + new Vector2(0, 90)); Finger(1, angriff, true); }, () => { Sagen(_welt.Funken.Count > 0, "Touch zweiter Finger schiesst"); Finger(0, stick, false); Finger(1, angriff, false); });
         await PauseWeiter("Touch Pausenknopf, dann Weiter", an => Finger(3, K(GodotTeil.ArkadeBelegung.Pause), an), an => Finger(3, _tafel.ErsterKnopf ?? Vector2.Zero, an));
+    }
+
+    /// <summary>Jede Taste, jeder Knopf tut je Lage nur eines, gemessen an der echten Belegung; jede Zeile der Tafel nennt etwas.</summary>
+    private void ProbeTasten()
+    {
+        var doppelt = RpgAufgaben.Doppelt(ArkadeEingabe.Womit);
+        Sagen(doppelt.Count == 0, "Keine Taste doppelt" + string.Concat(doppelt.Select(d => "; " + d)));
+        // Gegenprobe: Q auch aufs Heilen
+        var extra = new InputEventKey { Keycode = Key.Q };
+        InputMap.ActionAddEvent(GodotTeil.ArkadeBelegung.Laterne, extra);
+        doppelt = RpgAufgaben.Doppelt(ArkadeEingabe.Womit);
+        InputMap.ActionEraseEvent(GodotTeil.ArkadeBelegung.Laterne, extra);
+        Sagen(doppelt.Count == 1, "Gegenprobe doppelte Taste gefunden: " + string.Join("; ", doppelt));
+        foreach (var art in Enum.GetValues<ArkadeGeraet.Art>())
+        {
+            var zeilen = Steuerzeilen(art).Select(z => (z.Text, Zeichen: string.Join(" ", z.Aufgaben.SelectMany(a => ArkadeEingabe.Zeichen(a, art)).Select(z => z.Text).Distinct()))).ToList();
+            Sagen(zeilen.All(z => z.Zeichen.Length > 0 || GodotTeil.ArkadeBelegung.NenntTaste(z.Text, ["Start"])), $"Tafel {art}: " + string.Join(", ", zeilen.Select(z => $"{z.Text} = {z.Zeichen}")));
+        }
+    }
+
+    /// <summary>Kein eingeblendeter Text der ganzen Probe nennt eine Taste oder einen Knopf (Nico 24.12.2026).</summary>
+    private async Task ProbeEinblendungen()
+    {
+        var namen = RpgAufgaben.Lagen[0].Aufgaben.SelectMany(a => new[] { ArkadeGeraet.Art.Tastatur, ArkadeGeraet.Art.Controller }.SelectMany(g => ArkadeEingabe.Zeichen(a.Aufgabe, g))).Select(z => z.Text).Distinct().ToList();
+        var gezeigt = _anzeige.Gezeigt!;
+        var funde = gezeigt.Where(t => GodotTeil.ArkadeBelegung.NenntTaste(t, namen)).ToList();
+        Sagen(gezeigt.Count > 8 && funde.Count == 0, $"Kein eingeblendeter Text nennt eine Taste: {gezeigt.Count} Texte gegen {string.Join(" ", namen)}" + string.Concat(funde.Select(f => "; FUND " + f)));
+        _anzeige.Melden("Q: Krieger rufen");
+        await Bilder(3);
+        funde = [.. gezeigt.Where(t => GodotTeil.ArkadeBelegung.NenntTaste(t, namen))];
+        Sagen(funde.Count == 1, "Gegenprobe eingeblendete Taste gefunden: " + string.Join("; ", funde));
     }
 
     private async Task ProbeFenster()

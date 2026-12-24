@@ -1,6 +1,7 @@
 {
  "name": "Klosterruine",
  "wellen_pause": 2.5,
+ "tafel": { "x": 12.5, "y": 5.2, "breite": 4.6 },
  "karte": [
   "##########################",
   "#R...F....#....#....F...R#",

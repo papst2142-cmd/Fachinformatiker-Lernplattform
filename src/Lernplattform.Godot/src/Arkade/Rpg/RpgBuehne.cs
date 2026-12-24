@@ -18,6 +18,9 @@ public sealed partial class RpgBuehne : Node3D
     /// <summary>Mondlicht; mit OpenGL und Schatten so weit kleiner, dass beide Darstellungen gleich hell sind (gemessen).</summary>
     private const float Mond = 0.55f, MondOpenGl = 0.20f;
 
+    /// <summary>So hoch liegt die Schrift der Steintafel ueber dem Boden (m).</summary>
+    public const float TafelHoch = 0.03f;
+
     /// <summary>Zeichenebene des Schattennetzes der Ruine.</summary>
     private const uint SchattenEbene = 8;
 
@@ -225,6 +228,12 @@ public sealed partial class RpgBuehne : Node3D
         {
             var ecken = new[] { new Vector3(x0, hoch, z0), new Vector3(x1, hoch, z0), new Vector3(x1, hoch, z1), new Vector3(x0, hoch, z1) };
             foreach (var i in new[] { 0, 1, 2, 0, 2, 3 }) { raum.P.Add(ecken[i]); raum.N.Add(Vector3.Up); raum.F.Add(new Color(0.25f * hell, 0.29f * hell, 0.37f * hell)); }
+        }
+        if (r.Tafel is { } tafel)
+        {
+            // Steinrahmen der Tafel mit der Steuerung, etwas groesser als die Schrift
+            var (b, h) = ((tafel.Breite / 2f) + 0.14f, (LaternenwachtSpiel.TafelHoehe(tafel.Breite) / 2f) + 0.14f);
+            Flaeche(tafel.Ort.X - b, tafel.Ort.Y - h, tafel.Ort.X + b, tafel.Ort.Y + h, 1.9f, TafelHoch - 0.012f);
         }
         const int Hof = 8, Feld = 2;
         Flaeche(-40, -40, r.Breite + 40, r.Hoehe + 40, 0.35f, -0.25f);   // dunkler Grund unter den Fugen aller Platten
