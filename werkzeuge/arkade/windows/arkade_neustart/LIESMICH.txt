@@ -23,4 +23,10 @@ Pause                    Esc                Start
 In der Pause kannst du die Schwierigkeit ändern und einstellen, ob Schießen gehalten oder einmal angetippt wird.
 Im Level gibt es bisher nur die Handpistole. Mit "Alle Waffen.bat" startest du mit allen drei Waffen.
 
-Falls das Fenster gleich wieder zugeht: "Ersatz-Start.bat" nehmen. Die Farben sind dort etwas anders.
+Neben dem Spiel bleibt ein kleines schwarzes Fenster offen. Es schreibt mit und schließt sich mit dem Spiel von selbst.
+
+Wenn das Spiel ausgeht
+Im Ordner "protokoll" steht dann, was zuletzt geschah und wie das Programm endete. Bitte den ganzen Ordner "protokoll"
+schicken (Rechtsklick, "In ZIP-Datei komprimieren"). Es wird nichts von selbst verschickt. Darin stehen die Schritte im Spiel,
+Angaben zu Grafikkarte und Prozessor und die Einträge von Windows zu diesem Programm und zum Grafiktreiber.
+"Ersatz-Start.bat" startet dasselbe Spiel über einen anderen Weg der Grafikkarte, die Farben sind etwas anders.

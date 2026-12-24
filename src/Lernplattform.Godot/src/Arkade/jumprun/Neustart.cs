@@ -264,6 +264,10 @@ public sealed partial class Neustart : ArkadeSpiel
         var ort = new Vector3(e.X, e.Y, 0.3f);
         var (tuerkis, orange) = (new Color("2fe6d6"), new Color("ff8a3a"));
         _klang.Spielen(e.Was);
+        if (e.Was is not (Was.Schuss or Was.Aufprall or Was.Zelle))
+        {
+            Kontext.Protokoll?.Invoke($"{e.Was} x {_lauf.X:0.0} y {_lauf.Y:0.0}");
+        }
         switch (e.Was)
         {
             case Was.Doppelsprung:
