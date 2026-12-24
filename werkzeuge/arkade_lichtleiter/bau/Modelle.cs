@@ -79,8 +79,11 @@ public static class Modelle
             n.Ort(-0.5f, -0.88f, z * 0.9f).Kasten(0.12f, 0.36f, 0.1f);
             n.Ort(0.45f, -0.88f, z * 0.9f).Kasten(0.12f, 0.36f, 0.1f);
         }
-        n.Mit(Dunkel).Ort(0.6f, -0.87f, 0).Kasten(0.18f, 0.24f, 0.32f);
-        n.Mit("#ffffff", 1f).Ort(0.7f, -0.89f, 0, 0, 0, 0, 0.09f, 0.1f, 0.14f).Kugel(1f, 1);
+        // die Lampe sitzt aussen vor dem Rumpf, auf der Seite der Kamera: ihr Abstand zur Achse (0,98) laesst Rahmen (0,77) und Kuppel frei
+        var lampe = new Vector3(0, -0.57f, 0.8f);
+        n.Mit(Dunkel).Ort().Stange(new Vector3(0.5f, 0, 0) + (lampe * 0.78f), new Vector3(0.78f, 0, 0) + lampe, 0.07f, 0.07f, 6);
+        n.Ort(0, lampe.Y, lampe.Z).Gedreht(10, (0.66f, 0.09f), (0.78f, 0.16f), (1.02f, 0.17f));
+        n.Mit("#ffffff", 1f).Ort(1.02f, lampe.Y, lampe.Z, 0, 0, 0, 0.15f, 0.14f, 0.14f).Kugel(1f, 1);
         return n;
 
         // Schnitt quer durch das Ei (Halbachsen 1,42 und 0,92 m); teil = Versatz in Teilungen
