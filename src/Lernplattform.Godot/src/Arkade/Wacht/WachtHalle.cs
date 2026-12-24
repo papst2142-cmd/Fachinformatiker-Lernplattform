@@ -278,7 +278,6 @@ public sealed class WachtWege : IWachtWege, IDisposable
         NavigationServer3D.MapSetUseAsyncIterations(_karte, false);
         NavigationServer3D.RegionSetMap(_gebiet, _karte);
         NavigationServer3D.RegionSetNavigationMesh(_gebiet, _netz);
-        NavigationServer3D.MapForceUpdate(_karte);
     }
 
     public int Flaechen => _netz.GetPolygonCount();

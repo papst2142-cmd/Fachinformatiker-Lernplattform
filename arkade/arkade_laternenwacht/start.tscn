@@ -1,6 +1,6 @@
 [gd_scene load_steps=2 format=3]
 
-[ext_resource type="Script" path="res://src/Arkade/Rpg/LaternenwachtSpiel.cs" id="1"]
+[ext_resource type="Script" path="res://src/Arkade/Wacht/WachtSpiel.cs" id="1"]
 
 [node name="Laternenwacht" type="Node"]
 script = ExtResource("1")

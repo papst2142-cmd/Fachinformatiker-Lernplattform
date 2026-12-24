@@ -261,7 +261,7 @@ public sealed partial class RpgBuehne : Node3D
     }
 
     /// <summary>Netz mit mehreren einfarbigen Flaechen zu einer Flaeche mit Eckenfarben: ein Zeichenaufruf statt fuenf.</summary>
-    private static ArrayMesh InEinem(PackedScene datei)
+    internal static ArrayMesh InEinem(PackedScene datei)
     {
         var szene = datei.Instantiate<Node3D>();
         var (p, n, f) = (new List<Vector3>(), new List<Vector3>(), new List<Color>());
@@ -280,7 +280,7 @@ public sealed partial class RpgBuehne : Node3D
     }
 
     /// <summary>Bauteil und sein Leuchtendes (Deckung 0) in einem Netz.</summary>
-    private static ArrayMesh MitLicht(Mesh fest, Mesh licht)
+    internal static ArrayMesh MitLicht(Mesh fest, Mesh licht)
     {
         var (p, n, f) = (new List<Vector3>(), new List<Vector3>(), new List<Color>());
         foreach (var (m, deckung) in new[] { (fest, 1f), (licht, 0f) })
