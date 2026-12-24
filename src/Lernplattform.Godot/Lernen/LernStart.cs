@@ -46,9 +46,9 @@ public partial class LernStart : Control
             // Datenordner wie das Spiel (Haupt.Datenordner): der Ordner ueber dem Austausch; LernDaten liest daraus nur eine Kopie
             // des Lernstands und die Pakete (Ablage.Datenordner folgt LERNPLATTFORM_DATEN, nur in diesem Godot-Prozess gesetzt)
             if (Path.GetDirectoryName(Path.GetFullPath(_appOrdner).TrimEnd(Path.DirectorySeparatorChar)) is { } datenordner
-                && string.IsNullOrEmpty(Environment.GetEnvironmentVariable("LERNPLATTFORM_DATEN")))
+                && string.IsNullOrEmpty(System.Environment.GetEnvironmentVariable("LERNPLATTFORM_DATEN")))
             {
-                Environment.SetEnvironmentVariable("LERNPLATTFORM_DATEN", datenordner);
+                System.Environment.SetEnvironmentVariable("LERNPLATTFORM_DATEN", datenordner);
             }
         }
         var messen = _args.Contains("--messen");
