@@ -38,11 +38,13 @@ internal sealed partial class Station : Node3D
             var fenster = i % 3 != 0;
             Teil(fenster ? "WallAstra_Straight_Flat_Window" : "WallAstra_Straight", x, 0, -5, 90, ton: wand);
             // Aufsaetze beginnen im Baukasten schon auf Wandhoehe (3 bis 5 Meter)
-            Teil("TopCables_Straight", x, 0, -5, 90, ton: wand);
+            Teil(i % 3 == 0 ? "TopCables_Straight" : "TopAstra_Straight", x, 0, -5, 90, ton: wand);
             Teil(fenster ? "WallAstra_Straight" : "WallAstra_Straight_Flat_Window", x, 5, -5, 90, ton: wand);
             Teil("TopAstra_Straight", x, 5, -5, 90, ton: wand);
             Teil("Platform_DarkPlates", x, -0.03f, -4);
         }
+        // die Waende stehen einen Meter hinter den Bodenplatten: Streifen dazwischen, sonst scheint dort das Weltall durch
+        Quader(new(von - 2, -0.3f, -7.1f), new(bis + 2, -0.03f, -5.9f), new("46557a"));
         foreach (var b in level.Boeden)
         {
             var n = Math.Max(1, (int)MathF.Round((b.Bis - b.Von) / 4));
@@ -165,7 +167,7 @@ internal sealed partial class Station : Node3D
 
     // ---------- Zusammenfassen ----------
 
-    /// <param name="grad">Waende des Baukastens stehen laengs der z-Achse bei x = -2; mit 90 liegt ihre Vorderseite bei z + 2.</param>
+    /// <param name="grad">Waende des Baukastens stehen laengs der z-Achse bei x = -2; mit 90 liegt ihre Vorderseite bei z - 2.</param>
     private void Teil(string name, float x, float y, float z, float grad = 0, float breite = 1, float skala = 1, Color? ton = null)
     {
         if (!_teile.TryGetValue(name, out var netze))

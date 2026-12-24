@@ -8,6 +8,7 @@ namespace Lernplattform.GodotSpiel.Arkade.Jumprun;
 /// <summary>
 /// Proben ueber die Kommandozeile des Test-Wirts (nach <c>--</c>), im normalen Spiel ohne Wirkung: <c>--lauf datei</c> spielt gespeicherte
 /// Eingaben (Zeichen 0 bis 5 wie in den Tests), <c>--bei x</c> beginnt an einer Stelle, <c>--waffe 0|1|2</c> gibt alle drei Waffen und feuert mit dieser,
+/// <c>--alle-waffen</c> gibt sie nur,
 /// <c>--bilder ordner s1,s2,…</c> speichert Bilder zu diesen Sekunden und beendet, <c>--messen</c> meldet Dreiecke und Zeichenaufrufe,
 /// <c>--eingabeprobe</c> spielt mit gestellten Tasten, Controller und (mit <c>--touch</c>) Fingern und meldet je Punkt gut oder FEHLER.
 /// </summary>
@@ -34,7 +35,7 @@ public sealed partial class Neustart
         }
         _bei = float.TryParse(Wert("--bei"), CultureInfo.InvariantCulture, out var x) ? x : float.NaN;
         _waffeNr = int.TryParse(Wert("--waffe"), out var w) ? w : -1;
-        (_alleWaffen, _messen) = (_waffeNr >= 0, a.Contains("--messen"));
+        (_alleWaffen, _messen) = (_waffeNr >= 0 || a.Contains("--alle-waffen"), a.Contains("--messen"));
         if (_eingabeprobe = a.Contains("--eingabeprobe"))
         {
             _alleWaffen = true;
@@ -47,6 +48,9 @@ public sealed partial class Neustart
         if (_waffeNr >= 0)
         {
             _lauf.WaffeNr = _waffeNr;
+        }
+        if (_alleWaffen)
+        {
             for (var i = 0; i < _level.Dinge.Count; i++)
             {
                 // schon im Besitz: die Handpistole des Levels liegt dann nicht mehr da
@@ -107,7 +111,15 @@ public sealed partial class Neustart
     /// <summary>Echte Ereignisse durch Godots Eingabe schicken (nicht nur Aktionen setzen) und sehen, was die Figur tut.</summary>
     private async void Eingabeprobe()
     {
-        async Task Warten(double s) => await ToSignal(GetTree().CreateTimer(s), SceneTreeTimer.SignalName.Timeout);
+        async Task Warten(double s)
+        {
+            await ToSignal(GetTree().CreateTimer(s), SceneTreeTimer.SignalName.Timeout);
+            // auf einem langsamen Rechner kommt die Eingabe sonst erst nach der Pruefung an
+            for (var i = 0; i < 3; i++)
+            {
+                await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
+            }
+        }
         void Pruefen(string was, bool gut) => GD.Print($"EINGABE {(gut ? "gut" : "FEHLER")}: {was} (x {_lauf.X:0.0}, y {_lauf.Y:0.0})");
         async Task Weg(string womit, Action<bool> rechts, Action<bool> springen, Action<bool> schiessen)
         {
@@ -125,8 +137,14 @@ public sealed partial class Neustart
             await Warten(0.8);
             Pruefen(womit + ": losgelassen steht die Figur", Math.Abs(_lauf.Vx) < 0.01f && _lauf.AmBoden);
             schiessen(true);
-            await Warten(0.6);
-            Pruefen(womit + ": Schießen schießt", _lauf.Schuesse.Count > 0);
+            // ein Schuss lebt nur kurz: laufend nachsehen, nicht nur einmal am Ende
+            var geschossen = false;
+            for (var i = 0; i < 60; i++)
+            {
+                await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
+                geschossen |= _lauf.Schuesse.Count > 0;
+            }
+            Pruefen(womit + ": Schießen schießt", geschossen);
             schiessen(false);
             await Warten(0.1);
             Pruefen(womit + (halten ? ": losgelassen hört das Schießen auf" : ": einmal antippen schießt dauerhaft"), _dauerfeuer != halten);
