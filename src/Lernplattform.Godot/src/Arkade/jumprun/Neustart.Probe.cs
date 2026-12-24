@@ -101,7 +101,7 @@ public sealed partial class Neustart
         {
             if (_unten)
             {
-                ArkadeEnde.Beenden(GetTree());
+                ProbeEnde();
             }
             (_unten, _lauf.X) = (true, _level.StartX);
         }
@@ -118,8 +118,35 @@ public sealed partial class Neustart
         _station.Strom = _strom;
     }
 
+    private int _texte, _hinweise;
+
+    /// <summary>In allen Proben: ueber dem Spiel darf nie eine Taste stehen (Nico 24.12.2026), nur auf Tafeln und in der Pause.</summary>
+    private void EinblendungPruefen()
+    {
+        string[] namen = [.. Steuerung.Lagen.SelectMany(l => l.Aufgaben).Select(a => a.Aufgabe).Distinct()
+            .SelectMany(a => new[] { ArkadeGeraet.Art.Tastatur, ArkadeGeraet.Art.Controller }.SelectMany(g => ArkadeEingabe.Zeichen(a, g))).Select(z => z.Text)];
+        foreach (var t in _anzeige.Eingeblendet)
+        {
+            _texte++;
+            if (ArkadeBelegung.NenntTaste(t, namen) && _hinweise++ < 5)
+            {
+                GD.Print($"EINBLENDUNG Fund: „{t}“ (x {_lauf.X:0.0})");
+            }
+        }
+    }
+
+    private void ProbeEnde()
+    {
+        GD.Print($"EINBLENDUNG {(_hinweise == 0 && _texte > 0 ? "gut" : "FEHLER")}: {_texte} Texte ueber dem Spiel gelesen, {_hinweise} nennen eine Taste");
+        ArkadeEnde.Beenden(GetTree());
+    }
+
     private void ProbeBild()
     {
+        if (Probe)
+        {
+            EinblendungPruefen();
+        }
         if (_messen)
         {
             var v = GetViewport();
@@ -140,7 +167,7 @@ public sealed partial class Neustart
             if (_bildZeiten.Count == 0)
             {
                 _bilder = "";
-                ArkadeEnde.Beenden(GetTree());
+                ProbeEnde();
                 return;
             }
             var s = _bildZeiten.Dequeue();
@@ -286,6 +313,21 @@ public sealed partial class Neustart
             maus.ForEach(e => InputMap.ActionAddEvent(ArkadeBelegung.Schiessen, e));
         }
         await Warten(0.5);
+        // jede Taste nur eine Aufgabe je Lage, gelesen aus der echten Belegung; die Gegenprobe legt F zusaetzlich aufs Schießen
+        var doppelt = Steuerung.Doppelt(ArkadeEingabe.Womit);
+        Pruefen($"Belegung: keine Taste doppelt {string.Join("; ", doppelt)}", doppelt.Count == 0);
+        var zuviel = new InputEventKey { Keycode = Key.F, Device = -1 };
+        InputMap.ActionAddEvent(ArkadeBelegung.Schiessen, zuviel);
+        doppelt = Steuerung.Doppelt(ArkadeEingabe.Womit);
+        Pruefen($"Belegung, Gegenprobe: F doppelt wird gefunden ({doppelt.FirstOrDefault()})", doppelt.Count == 3);
+        InputMap.ActionEraseEvent(ArkadeBelegung.Schiessen, zuviel);
+        // Gegenprobe: der alte Hinweis am Pult, wieder eingeblendet, muss auffallen
+        _anzeige.Titel("F: Licht einschalten", "");
+        await Warten(0.1);
+        Pruefen("Einblendung, Gegenprobe: ein Tastenhinweis über dem Spiel fällt auf", _hinweise > 0);
+        _anzeige.Titel(_level.Name, "");
+        await Warten(0.1);
+        _hinweise = 0;
         await Weg("Tastatur", an => Taste(Key.D, an), an => Taste(Key.Space, an), an => Taste(Key.J, an), an => Taste(Key.F, an), an => Taste(Key.K, an));
         await Weg("Controller", an => Achse(JoyAxis.LeftX, an ? 1 : 0), an => Knopf(JoyButton.A, an), an => Achse(JoyAxis.TriggerRight, an ? 1 : 0), an => Knopf(JoyButton.X, an), an => Knopf(JoyButton.RightShoulder, an));
         if (!Kontext.Touch && DisplayServer.GetName() != "headless")
@@ -318,6 +360,6 @@ public sealed partial class Neustart
         Knopf(JoyButton.A, false);
         await Warten(0.3);
         Pruefen("Controller: A wählt Weiterspielen, ohne zu springen", !_anzeige.InPause && _lauf.AmBoden);
-        ArkadeEnde.Beenden(GetTree());
+        ProbeEnde();
     }
 }

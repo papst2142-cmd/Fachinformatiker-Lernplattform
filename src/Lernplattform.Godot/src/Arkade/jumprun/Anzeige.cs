@@ -32,7 +32,7 @@ internal sealed partial class Anzeige : CanvasLayer
     private readonly bool _touch;
     private readonly ArkadeGeraet _geraet = null!;
     private readonly Zeichnung _bild = null!;
-    private readonly Label _titel = null!, _wer = null!, _spruch = null!, _aktion = null!;
+    private readonly Label _titel = null!, _wer = null!, _spruch = null!;
     private readonly PanelContainer _spruchTafel = null!, _tafel = null!;
     private readonly Label _tafelTitel = null!, _tafelText = null!;
     private readonly Button _weiter = null!, _ruhig = null!, _halten = null!, _nochmal = null!, _abschnitt = null!, _verlassen = null!;
@@ -54,7 +54,6 @@ internal sealed partial class Anzeige : CanvasLayer
         _bild = new Zeichnung { Haupt = this, MouseFilter = Control.MouseFilterEnum.Ignore };
         AddChild(_bild);
         _titel = Schrift(HorizontalAlignment.Center);
-        _aktion = Schrift(HorizontalAlignment.Center);
         _spruchTafel = Tafelrahmen();
         var zeilen = new VBoxContainer();
         _spruchTafel.AddChild(zeilen);
@@ -66,7 +65,7 @@ internal sealed partial class Anzeige : CanvasLayer
         _tafel = Tafelrahmen();
         _tafel.Visible = false;
         var spalte = new VBoxContainer();
-        spalte.AddThemeConstantOverride("separation", 12);
+        spalte.AddThemeConstantOverride("separation", 8);
         _tafel.AddChild(spalte);
         _tafelTitel = new Label { HorizontalAlignment = HorizontalAlignment.Center };
         _tafelText = new Label { HorizontalAlignment = HorizontalAlignment.Center, AutowrapMode = TextServer.AutowrapMode.WordSmart };
@@ -157,8 +156,8 @@ internal sealed partial class Anzeige : CanvasLayer
         }
     }
 
-    /// <summary>Bedienelemente einer Aufgabe in Worten, passend zum Geraet.</summary>
-    private string Tasten(string aufgabe) => string.Join(" oder ", ArkadeEingabe.Zeichen(aufgabe, _geraet.Jetzt).Select(z => z.Text));
+    /// <summary>Alles, was gerade als Schrift ueber dem Spiel steht, ohne die Tafel der Pause (fuer die Probe: nie eine Taste nennen).</summary>
+    public IEnumerable<string> Eingeblendet => _tafel.Visible ? [] : _bild.Geschrieben.Concat(new[] { _titel, _wer, _spruch }.Where(l => l.IsVisibleInTree()).Select(l => l.Text));
 
     /// <summary>Uebersicht fuer die Pause: beide Geraete, denn hier schaut man nach, bevor man wechselt.</summary>
     private static string Steuerung()
@@ -206,13 +205,6 @@ internal sealed partial class Anzeige : CanvasLayer
             _spruchTafel.Size = new(b, 0);
             _spruchTafel.Position = new((g.X - b) / 2, 66 * _mass);
         }
-        var d = l.DingHier();
-        _aktion.Visible = d >= 0 && !_tafel.Visible;
-        if (d >= 0)
-        {
-            _aktion.Text = $"{Tasten(ArkadeBelegung.Handeln)}: {l.Level.Dinge[d].Text}";
-            Setzen(_aktion, new(g.X / 2 - (300 * _mass), g.Y * 0.74f), new(600 * _mass, 44 * _mass), gross);
-        }
         if (_tafel.Visible)
         {
             _tafelTitel.AddThemeFontSizeOverride("font_size", Groesse(34));
@@ -220,7 +212,7 @@ internal sealed partial class Anzeige : CanvasLayer
             {
                 c.AddThemeFontSizeOverride("font_size", Groesse(22));
             }
-            var b = Math.Min(680 * _mass, g.X * 0.9f);
+            var b = Math.Min(860 * _mass, g.X * 0.9f);
             _tafel.Size = new(b, 0);
             _tafel.Position = (g - _tafel.Size) / 2;
         }
@@ -243,7 +235,7 @@ internal sealed partial class Anzeige : CanvasLayer
         var m = _mass;
         if (!_touch && _geraet.Maus)
         {
-            // beim Zielen mit der Maus soll ein Schuss nach rechts oben nicht die Pause treffen: dort steht dann nur die Taste
+            // beim Zielen mit der Maus soll ein Schuss nach rechts oben nicht die Pause treffen: die Taste steht auf der ersten Tafel
             yield break;
         }
         yield return (ArkadeBelegung.Pause, "II", new(g.X - (50 * m), 46 * m), 30 * m);
@@ -343,8 +335,12 @@ internal sealed partial class Anzeige : CanvasLayer
         public Lauf? Lauf { get; set; }
         public bool Feuer { get; set; }
 
+        /// <summary>Welche Worte das letzte Bild enthielt.</summary>
+        public List<string> Geschrieben { get; } = [];
+
         public override void _Draw()
         {
+            Geschrieben.Clear();
             if (Lauf is not { } l)
             {
                 return;
@@ -387,10 +383,6 @@ internal sealed partial class Anzeige : CanvasLayer
                 DrawRect(new(Vector2.Zero, Size), new(0, 0, 0, 0.5f));
                 return;
             }
-            if (!Haupt._touch && Haupt._geraet.Maus)
-            {
-                Text(schrift, new(Size.X - (130 * m), 40 * m), Haupt.Tasten(ArkadeBelegung.Pause) + ": Pause", 18);
-            }
             foreach (var (aktion, text, mitte, r) in Haupt.Knoepfe())
             {
                 var gedrueckt = Haupt._finger.ContainsValue(aktion);
@@ -413,6 +405,7 @@ internal sealed partial class Anzeige : CanvasLayer
                 else
                 {
                     var zeilen = text.Split('\n');
+                    Geschrieben.AddRange(zeilen);
                     var g = (int)Math.Min(24 * m, r * 0.4f);
                     for (var i = 0; i < zeilen.Length; i++)
                     {
@@ -424,6 +417,7 @@ internal sealed partial class Anzeige : CanvasLayer
 
         private void Text(Font f, Vector2 ort, string text, float groesse)
         {
+            Geschrieben.Add(text);
             var g = Haupt.Groesse(groesse);
             DrawStringOutline(f, ort, text, HorizontalAlignment.Left, -1, g, 6, new(0, 0, 0, 0.75f));
             DrawString(f, ort, text, HorizontalAlignment.Left, -1, g);

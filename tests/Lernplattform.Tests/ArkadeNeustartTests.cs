@@ -1,4 +1,5 @@
 using Lernplattform.GodotSpiel.Arkade.Jumprun;
+using Lernplattform.GodotTeil;
 
 namespace Lernplattform.Tests;
 
@@ -401,6 +402,63 @@ public sealed class ArkadeNeustartTests
         Assert.Equal((2, 2), (l.WaffeNr, l.WaffenAnzahl));
         l.Schritt(new(0, false, false, false, false, true));
         Assert.Equal(0, l.WaffeNr);
+    }
+
+    // ---------- Steuerung ----------
+
+    /// <summary>Tasten und Knoepfe ab Werk, mit den Aenderungen dieses Spiels.</summary>
+    private static IEnumerable<string> AbWerk(string aufgabe) => ArkadeBelegung.Aufgaben.Where(a => a.Id == aufgabe)
+        .SelectMany(a => a.Tasten.Select(t => "Taste " + t).Append(Steuerung.Knoepfe.TryGetValue(aufgabe, out var k) || (k = a.Knopf).Length > 0 ? "Knopf " + k : ""));
+
+    /// <summary>Weisung ARK-4: in jeder Lage hat jede Taste nur eine Aufgabe.</summary>
+    [Fact]
+    public void Tasten_HabenJeLageNurEineAufgabe()
+    {
+        Assert.Empty(Steuerung.Doppelt(AbWerk));
+        Assert.Contains("Taste F", AbWerk(ArkadeBelegung.Handeln));
+        // Gegenproben: F zusaetzlich aufs Schießen, und der Knopf, den das Spiel fuer die Aktion umlegt, bliebe sonst doppelt
+        var f = Steuerung.Doppelt(a => a == ArkadeBelegung.Schiessen ? AbWerk(a).Append("Taste F") : AbWerk(a));
+        Assert.Equal(["am Boden vor Pult, Kiste oder Schalter, Taste F: schießen und einschalten", "sonst am Boden, Taste F: schießen und rutschen", "in der Luft, Taste F: schießen und stampfen"], f);
+        Assert.Equal(3, Steuerung.Doppelt(a => a == ArkadeBelegung.Handeln ? ["Knopf A"] : AbWerk(a)).Count);
+    }
+
+    /// <summary>Die Aktion tut in jeder Lage genau das eine, das <see cref="Steuerung.Lagen"/> nennt.</summary>
+    [Theory]
+    [InlineData(0, false, Was.Pult)]
+    [InlineData(20, false, Was.Rutschen)]
+    [InlineData(0, true, Was.Stampfen)]
+    [InlineData(20, true, Was.Stampfen)]
+    public void Aktion_TutJeLageGenauEines(float x, bool luft, Was was)
+    {
+        var l = new Lauf(Bewegt with { Dinge = [new("pult", 0, 0)] }, W) { X = x - 1.2f };
+        Laufen(l, 0.15f, 1);
+        Laufen(l, luft ? 0.1f : 0, 1, springen: true);
+        Assert.Equal(!luft, l.AmBoden);
+        l.Schritt(new(1, false, false, false, true, false));
+        Assert.Equal([was], l.Ereignisse.Select(e => e.Was).Where(w => w is Was.Pult or Was.Rutschen or Was.Stampfen));
+        Assert.Equal((was == Was.Rutschen, was == Was.Stampfen), (l.Rutscht, l.Stampft));
+    }
+
+    /// <summary>
+    /// Nico 24.12.2026: Steuerungshinweise stehen auf Tafeln in der Spielwelt, nie eingeblendet. Darum hat alles, was auf die Aktion wartet, seine
+    /// Tafel daneben, und kein Spruch nennt eine Taste.
+    /// </summary>
+    [Theory]
+    [InlineData(1)]
+    [InlineData(2)]
+    public void Tafeln_StattEinblendungen(int abschnitt)
+    {
+        var level = abschnitt == 1 ? Probe : Zweiter;
+        Assert.All(level.Dinge.Where(d => d.Art is "pult" or "schalter" or "ping" or "truhe"), d =>
+            Assert.Contains(level.Schilder, s => s.Nach == "" && Math.Abs(s.X - d.X) < 4.5f && Math.Abs(s.Y - d.Y) < 1 && s.Zeilen.Any(z => z.Tasten?.Contains(ArkadeBelegung.Handeln) == true)));
+        string[] namen = ["Leertaste", "Esc", "Maustaste", "Mausrad", "Stick", "Start", .. ArkadeBelegung.Aufgaben.SelectMany(a => a.Tasten.Append(a.Knopf))];
+        Assert.All(level.Sprueche.Select(s => s.Text).Append(level.Name), t => Assert.False(ArkadeBelegung.NenntTaste(t, namen), t));
+        // Tafeln verdecken einander nicht
+        Assert.All(level.Schilder.SelectMany(a => level.Schilder.Where(b => a.X < b.X && Math.Abs(a.Y - b.Y) < 3).Select(b => (a, b))), p =>
+            Assert.True(p.b.X - p.a.X >= (p.a.Breite + p.b.Breite) / 2, $"{p.a.X} und {p.b.X}"));
+        // wo man rutschen oder stampfen muss, steht nichts, das die Aktion wegnimmt
+        Assert.All(level.Sperren.Where(s => s.Art == "boden" || (s.Art == "balken" && s.Unten is >= 0.9f and < 1.5f)), s =>
+            Assert.DoesNotContain(level.Dinge, d => d.Art is "pult" or "schalter" or "ping" or "truhe" && d.X > s.Von - 4 && d.X < s.Bis + 1.5f));
     }
 
     // ---------- ganze Durchlaeufe ----------

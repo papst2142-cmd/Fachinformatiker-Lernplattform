@@ -49,9 +49,10 @@ public sealed partial class Neustart : ArkadeSpiel
     {
         _ordner = $"res://arkade/{Kontext.Kennung}";
         ArkadeEingabe.Einrichten(Kontext.Tasten);
-        // Nico 24.12.2026: in diesem Spiel springt A, die Aktion liegt auf X
-        ArkadeEingabe.Knopf(ArkadeBelegung.Springen, "A");
-        ArkadeEingabe.Knopf(ArkadeBelegung.Handeln, "X");
+        foreach (var (aufgabe, knopf) in Steuerung.Knoepfe)
+        {
+            ArkadeEingabe.Knopf(aufgabe, knopf);
+        }
         if (!Kontext.Touch)
         {
             // Nico 24.12.2026: am PC zielt und schiesst die Maus; Tasten und Controller bleiben daneben
@@ -211,6 +212,9 @@ public sealed partial class Neustart : ArkadeSpiel
     private readonly List<(Schild Angabe, Node3D Bild, Node3D Dunkel)> _schilder = [];
     private readonly List<(Vector3 Ort, Vector3 Tempo, Color Farbe, float Alter)> _stuecke = [];
     private const float StueckDauer = 0.9f;
+
+    /// <summary>Weiter weg von der Figur (in x) ist in der Spielebene nichts im Bild: die Kamera zeigt dort bei jedem Seitenverhaeltnis 10 Meter je Seite.</summary>
+    private const float Sichtweite = 12.5f;
 
     private static readonly Aabb Ueberall = new(new(-1000, -1000, -50), new(3000, 3000, 100));
 
@@ -436,11 +440,17 @@ public sealed partial class Neustart : ArkadeSpiel
         PingZeigen(ort, dt);
         ScheinZeigen(dt, ort, boden);
         var dreh = Basis.FromEuler(new(0, _zeit * 2.5f, 0.25f));
+        // nur die Zellen im Bild: ein Stapel zeichnet sonst jedes Mal alle des Levels, auch eingesammelte
+        var zellen = 0;
         for (var i = 0; i < l.ZelleWeg.Length; i++)
         {
             var (x, y) = l.ZellenOrte[i];
-            _zellen.SetInstanceTransform(i, new(l.ZelleWeg[i] ? Basis.FromScale(Vector3.Zero) : dreh, new(x, y + (0.06f * MathF.Sin((_zeit * 3) + x)), 0)));
+            if (!l.ZelleWeg[i] && Math.Abs(x - ort.X) < Sichtweite)
+            {
+                _zellen.SetInstanceTransform(zellen++, new(dreh, new(x, y + (0.06f * MathF.Sin((_zeit * 3) + x)), 0)));
+            }
         }
+        _zellen.VisibleInstanceCount = zellen;
         for (var i = 0; i < _level.Dinge.Count; i++)
         {
             if (_level.Dinge[i].Art is "karte" or "waffe" && _station.Dinge[i] is { } n)
@@ -464,7 +474,7 @@ public sealed partial class Neustart : ArkadeSpiel
         {
             var (n, spieler, jetzt) = _gegner[i];
             var g = _lauf.Gegner[i];
-            n.Visible = Math.Abs(g.X - _lauf.X) < 12.5f && !((g.IstAuge || g.IstMine) && g.Aus);
+            n.Visible = Math.Abs(g.X - _lauf.X) < Sichtweite && !((g.IstAuge || g.IstMine) && g.Aus);
             if (n is MeshInstance3D sicherung && g.Aus != (jetzt == "aus"))
             {
                 sicherung.Mesh = Formen.Sicherung(!g.Aus);

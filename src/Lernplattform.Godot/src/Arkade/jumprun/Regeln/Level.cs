@@ -66,9 +66,8 @@ public sealed record Sperre(string Art, float Von, float Bis, float Unten, float
 public sealed record GegnerAngabe(string Art, float Von, float Bis, float Y, bool Schiesst = true, bool Hoch = false, bool Jagt = false, string Gruppe = "");
 
 /// <param name="Art"><c>pult</c>, <c>schalter</c> (Ziel), <c>ping</c>, <c>waffe</c>, <c>karte</c>, <c>truhe</c>.</param>
-/// <param name="Text">Hinweis, solange man davorsteht.</param>
 /// <param name="Nr">Welche Waffe hier liegt.</param>
-public sealed record Ding(string Art, float X, float Y, string Text = "", int Nr = 0);
+public sealed record Ding(string Art, float X, float Y, int Nr = 0);
 
 public sealed record Zellen(float X, float Y, int Anzahl, float Dx = 1, float Dy = 0);
 
