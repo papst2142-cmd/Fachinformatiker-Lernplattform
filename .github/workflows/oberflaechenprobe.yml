@@ -235,7 +235,13 @@ jobs:
         run: |
           set -euo pipefail
           dotnet workload install android --version 10.0.404 > /dev/null
-          dotnet publish src/Lernplattform.Android -c Release -p:RuntimeIdentifiers=android-x64 -o aus/app
+          # RuntimeIdentifiers nur im Runner in der csproj umstellen: als -p auf der Befehlszeile wird es eine globale
+          # Eigenschaft und erreicht auch die Bibliotheken (Lauf 51475491624: MSB3030 obj/.../android-x64/Lernplattform.Grundlagen.dll)
+          csproj=src/Lernplattform.Android/Lernplattform.Android.csproj
+          grep -q "<RuntimeIdentifiers>android-arm64</RuntimeIdentifiers>" "$csproj"
+          sed -i 's#<RuntimeIdentifiers>android-arm64</RuntimeIdentifiers>#<RuntimeIdentifiers>android-x64</RuntimeIdentifiers>#' "$csproj"
+          dotnet publish src/Lernplattform.Android -c Release -o aus/app
+          git checkout -- "$csproj"
           ls aus/app/*-Signed.apk
       - name: Texterkennung
         run: sudo apt-get update -q && sudo apt-get install -y -q tesseract-ocr tesseract-ocr-deu imagemagick > /dev/null
