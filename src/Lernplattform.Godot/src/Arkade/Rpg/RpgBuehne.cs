@@ -8,7 +8,7 @@ using NVec = System.Numerics.Vector2;
 namespace Lernplattform.GodotSpiel.Arkade.Rpg;
 
 /// <summary>
-/// Zeichnet einen Raum der <see cref="RpgWelt"/> in 3D: Boden und Mauern aus Bauteilen des Pakets (je Bauteil ein MultiMesh), Licht, Figuren,
+/// Zeichnet einen Raum der <see cref="RpgWelt"/> in 3D: Boden und Mauern aus Bauteilen des Pakets, Licht, Figuren,
 /// Seelen, Funken und Teilchen. Die Pixel-Optik nutzt genau dieselbe Szene, nur kleiner berechnet (<see cref="LaternenwachtSpiel"/>).
 /// </summary>
 public sealed partial class RpgBuehne : Node3D
@@ -26,7 +26,7 @@ public sealed partial class RpgBuehne : Node3D
     private readonly Random _wuerfel = new(7);
     private RpgWelt _welt = null!;
     private RpgBewegungen _bewegungen = null!;
-    private PackedScene _schwert = null!;
+    private Mesh _schwert = null!;
     private RpgHaut _haut = null!;
     private ShaderMaterial _stein = null!, _glut = null!, _flamme = null!, _schein = null!, _fleck = null!;
     private MultiMesh _seelen = null!, _funken = null!, _scheine = null!, _flecken = null!;
@@ -52,7 +52,7 @@ public sealed partial class RpgBuehne : Node3D
         foreach (var n in ruine.FindChildren("*", "MeshInstance3D", true, false).OfType<MeshInstance3D>()) { _teile[n.Name] = n.Mesh; }
         ruine.Free();
         _bewegungen = new RpgBewegungen(GD.Load<PackedScene>(ordner + "grafik/bewegungen.glb"));
-        _schwert = GD.Load<PackedScene>(ordner + "grafik/schwert.fbx");
+        _schwert = InEinem(GD.Load<PackedScene>(ordner + "grafik/schwert.fbx"));
         ShaderMaterial M(string name) => new() { Shader = GD.Load<Shader>($"{ordner}grafik/{name}.gdshader") };
         (_stein, _glut, _flamme, _schein, _fleck) = (M("stein"), M("leuchten"), M("leuchten"), M("schein"), M("bodenfleck"));
         _flamme.SetShaderParameter("flackern", 1f);
@@ -117,8 +117,9 @@ public sealed partial class RpgBuehne : Node3D
             ShadowBlur = 1.4f,
         };
         AddChild(_mond);
-        AddChild(new DirectionalLight3D { LightColor = new Color(1f, 0.93f, 0.84f), LightEnergy = 0.85f, RotationDegrees = new Vector3(-38, -20, 0), LightCullMask = FigurenEbene });
-        _laterne = new OmniLight3D { LightColor = new Color(1f, 0.74f, 0.40f), LightEnergy = 2.6f, OmniRange = 6.5f, OmniAttenuation = 1.1f, ShadowBlur = 1.5f };
+        AddChild(new DirectionalLight3D { LightColor = new Color(1f, 0.93f, 0.84f), LightEnergy = 1.15f, RotationDegrees = new Vector3(-38, -20, 0), LightCullMask = FigurenEbene });
+        _laterne = new OmniLight3D { LightColor = new Color(1f, 0.74f, 0.40f), LightEnergy = 2.6f, OmniRange = 6.5f, OmniAttenuation = 1.1f, ShadowBlur = 1.5f, ShadowCasterMask = 1 };
+        // der Held traegt sie: sein eigener Koerper wirft dabei keinen Schatten, sonst stuende er selbst im Dunkeln
         AddChild(_laterne);
         _seelenlicht = new OmniLight3D { LightColor = new Color(0.35f, 1f, 0.86f), LightEnergy = 0f, OmniRange = 4.5f };
         AddChild(_seelenlicht);
@@ -168,17 +169,36 @@ public sealed partial class RpgBuehne : Node3D
                 if (c == RpgRaum.Grab && Eins(3) == 0) { var k = o + new Vector3(Zufall(-0.25f, 0.25f), 0.12f, 0.42f); Setzen("kerzen", k); Setzen("kerzen_licht", k); }
             }
         }
+        // Alles, was fest steht, je Raumviertel zu drei Netzen: Boden, Aufbauten (werfen Schatten), Leuchtendes
         var licht = new HashSet<string> { "glut", "kerzen_licht", "riss", "fensterglas" };
+        var netze = new Dictionary<(string Art, int X, int Y), (List<Vector3> P, List<Vector3> N, List<Color> F)>();
         foreach (var (teil, l) in lage)
         {
-            var m = new MultiMesh { TransformFormat = MultiMesh.TransformFormatEnum.Transform3D, UseColors = true, Mesh = _teile[teil], InstanceCount = l.Count };
-            for (var i = 0; i < l.Count; i++) { m.SetInstanceTransform(i, l[i].Lage); m.SetInstanceColor(i, l[i].Farbe); }
-            var boden = teil.StartsWith("platte", StringComparison.Ordinal);
-            _raum.AddChild(new MultiMeshInstance3D
+            if (teil == "flamme")
             {
-                Multimesh = m,
-                MaterialOverride = teil == "flamme" ? _flamme : licht.Contains(teil) ? _glut : _stein,
-                CastShadow = boden || teil is "flamme" or "gras" || licht.Contains(teil) ? GeometryInstance3D.ShadowCastingSetting.Off : GeometryInstance3D.ShadowCastingSetting.On,
+                var m = Viele(teil, _flamme, l.Count);
+                for (var i = 0; i < l.Count; i++) { m.SetInstanceTransform(i, l[i].Lage); m.SetInstanceColor(i, l[i].Farbe); }
+                m.VisibleInstanceCount = l.Count;
+                continue;
+            }
+            var art = licht.Contains(teil) ? "licht" : teil == "gras" || teil.StartsWith("platte", StringComparison.Ordinal) ? "boden" : "aufbau";
+            var a = _teile[teil].SurfaceGetArrays(0);
+            var (p, n, f) = ((Vector3[])a[(int)Mesh.ArrayType.Vertex], (Vector3[])a[(int)Mesh.ArrayType.Normal], (Color[])a[(int)Mesh.ArrayType.Color]);
+            var folge = a[(int)Mesh.ArrayType.Index].VariantType == Variant.Type.Nil ? Enumerable.Range(0, p.Length).ToArray() : (int[])a[(int)Mesh.ArrayType.Index];
+            foreach (var (t, farbe) in l)
+            {
+                var k = (art, t.Origin.X < r.Breite / 2f ? 0 : 1, t.Origin.Z < r.Hoehe / 2f ? 0 : 1);
+                if (!netze.TryGetValue(k, out var z)) { netze[k] = z = ([], [], []); }
+                foreach (var i in folge) { z.P.Add(t * p[i]); z.N.Add((t.Basis * n[i]).Normalized()); z.F.Add(f[i] * farbe); }
+            }
+        }
+        foreach (var ((art, _, _), z) in netze)
+        {
+            _raum.AddChild(new MeshInstance3D
+            {
+                Mesh = Netz(z.P, z.N, z.F),
+                MaterialOverride = art == "licht" ? _glut : _stein,
+                CastShadow = art == "aufbau" ? GeometryInstance3D.ShadowCastingSetting.On : GeometryInstance3D.ShadowCastingSetting.Off,
             });
         }
         // dunkler Grund rund um den Raum
@@ -188,6 +208,37 @@ public sealed partial class RpgBuehne : Node3D
             Position = new Vector3(r.Breite / 2f, -0.25f, r.Hoehe / 2f),
             MaterialOverride = new StandardMaterial3D { AlbedoColor = new Color(0.03f, 0.035f, 0.06f), Roughness = 1f, MetallicSpecular = 0f },
         });
+    }
+
+    /// <summary>Netz mit mehreren einfarbigen Flaechen zu einer Flaeche mit Eckenfarben: ein Zeichenaufruf statt fuenf.</summary>
+    private static ArrayMesh InEinem(PackedScene datei)
+    {
+        var szene = datei.Instantiate<Node3D>();
+        var (p, n, f) = (new List<Vector3>(), new List<Vector3>(), new List<Color>());
+        foreach (var m in szene.FindChildren("*", "MeshInstance3D", true, false).OfType<MeshInstance3D>())
+        {
+            for (var i = 0; i < m.Mesh.GetSurfaceCount(); i++)
+            {
+                var farbe = m.Mesh.SurfaceGetMaterial(i) is StandardMaterial3D s ? s.AlbedoColor : Colors.White;
+                var a = m.Mesh.SurfaceGetArrays(i);
+                var (ecken, richtungen) = ((Vector3[])a[(int)Mesh.ArrayType.Vertex], (Vector3[])a[(int)Mesh.ArrayType.Normal]);
+                foreach (var k in (int[])a[(int)Mesh.ArrayType.Index]) { p.Add(m.Transform * ecken[k]); n.Add((m.Transform.Basis * richtungen[k]).Normalized()); f.Add(farbe); }
+            }
+        }
+        szene.Free();
+        return Netz(p, n, f);
+    }
+
+    private static ArrayMesh Netz(List<Vector3> p, List<Vector3> n, List<Color> f)
+    {
+        var ar = new Godot.Collections.Array();
+        ar.Resize((int)Mesh.ArrayType.Max);
+        ar[(int)Mesh.ArrayType.Vertex] = p.ToArray();
+        ar[(int)Mesh.ArrayType.Normal] = n.ToArray();
+        ar[(int)Mesh.ArrayType.Color] = f.ToArray();
+        var netz = new ArrayMesh();
+        netz.AddSurfaceFromArrays(Mesh.PrimitiveType.Triangles, ar);
+        return netz;
     }
 
     private void Feuer(Vector3 ort)

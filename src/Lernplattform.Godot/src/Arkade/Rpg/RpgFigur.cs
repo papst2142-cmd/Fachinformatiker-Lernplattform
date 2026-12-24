@@ -44,13 +44,13 @@ public sealed partial class RpgFigur : Node3D
 
     private static readonly StringName UTreffer = "treffer", UGluehen = "gluehen", UZerfall = "zerfall";
 
-    public static RpgFigur Bauen(WesenArt art, RpgBewegungen bewegungen, Func<string, Mesh> teile, PackedScene schwert, RpgHaut haut, Node3D? figur = null)
+    public static RpgFigur Bauen(WesenArt art, RpgBewegungen bewegungen, Func<string, Mesh> teile, Mesh schwert, RpgHaut haut, Node3D? figur = null)
     {
         var f = new RpgFigur { _art = art, _bewegungen = bewegungen, Name = art.ToString() };
         if (art != WesenArt.Held || figur is null || !f.FigurNehmen(figur)) { f.EigeneBauen(art, teile, schwert, haut); }
         if (art == WesenArt.Held) { f.LaterneBauen(teile, haut); }
         f.BaumBauen(art);
-        foreach (var n in f.FindChildren("*", "VisualInstance3D", true, false).OfType<VisualInstance3D>()) { n.Layers = 1 | RpgBuehne.FigurenEbene; }
+        foreach (var n in f.FindChildren("*", "VisualInstance3D", true, false).OfType<VisualInstance3D>()) { n.Layers = RpgBuehne.FigurenEbene | (art == WesenArt.Held ? 0u : 1u); }
         return f;
     }
 
@@ -83,7 +83,7 @@ public sealed partial class RpgFigur : Node3D
         Laterne.AddChild(new MeshInstance3D { Mesh = teile("laterne_licht"), MaterialOverride = haut.Licht });
     }
 
-    private void EigeneBauen(WesenArt art, Func<string, Mesh> teile, PackedScene schwert, RpgHaut haut)
+    private void EigeneBauen(WesenArt art, Func<string, Mesh> teile, Mesh schwert, RpgHaut haut)
     {
         Groesse = art switch { WesenArt.Aschling => 1.25f, WesenArt.Seelenfresser => 2.05f, WesenArt.Held => 1.85f, _ => 1.75f };
         _skelett = _bewegungen.NeuesSkelett();
@@ -101,10 +101,7 @@ public sealed partial class RpgFigur : Node3D
         {
             var hand = new BoneAttachment3D { BoneName = "hand_r" };
             _skelett.AddChild(hand);
-            var s = schwert.Instantiate<Node3D>();
-            var griff = new Node3D { Transform = SchwertInHand };
-            griff.AddChild(s);
-            hand.AddChild(griff);
+            hand.AddChild(new MeshInstance3D { Mesh = schwert, MaterialOverride = haut.Stein, Transform = SchwertInHand });
         }
     }
 

@@ -1,0 +1,26 @@
+# Laternenwacht (Arkade-Prototyp, Weisung ARK-1)
+
+Ein Raum der Klosterruine mit dem Weg des Totenbeschwörers. Dieser Ordner enthält nur Daten, der Code liegt in
+`src/Lernplattform.Godot/src/Arkade/Rpg/` (Regeln ohne Godot in `Logik/`, Prüfungen in `tests/Lernplattform.Tests/ArkadeRpgTests.cs`).
+
+| Ordner | Inhalt |
+|---|---|
+| `daten/` | alle Zahlen (`zahlen.json`), der Raum als Textkarte mit Wellen (`raum_kreuzgang.json`), alle Texte (`texte.json`) |
+| `grafik/` | Bauteile, Bewegungen, Schwert, Oberflächen (Shader) |
+| `ton/` | Geräusche und Hintergrundschleife |
+| `werkzeug/` | Python-Erzeuger für Bauteile, Töne und die Auswahl der Bewegungen (kommen nicht ins Paket) |
+
+## Herkunft
+| Datei | Quelle | Lizenz |
+|---|---|---|
+| `grafik/ruine.glb`, `ton/*.wav`, `*.gdshader` | selbst erzeugt (`werkzeug/`) | eigene |
+| `grafik/bewegungen.glb` | Quaternius, Universal Animation Library (23 Bewegungen, unverändert) | CC0 |
+| `grafik/schwert.fbx` | Quaternius, Medieval Weapons Pack (`Sword.fbx`, unverändert) | CC0 |
+
+Der Held ist die Figur, die die App mitgibt. Skelettkrieger, Aschling und Seelenfresser sind eigene einfache Körper (`RpgKoerper.cs`).
+
+## Prüfen
+    bash werkzeuge/arkade/arkade.sh bauen arkade_laternenwacht
+    bash werkzeuge/arkade/arkade.sh starten arkade_laternenwacht -- --kleidung ranger --grafik hoch
+    … -- --rpg-eingabeprobe                          # alle Steuerungen mit echten Eingaben, Rückgabewert 0 = gut
+    … -- --rpg-probe --rpg-bilder <ordner> 20,50     # automatischer Spieler, Bilder nach Spielsekunden

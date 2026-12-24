@@ -211,6 +211,7 @@ public sealed partial class LaternenwachtSpiel : ArkadeSpiel
     public override void _Process(double delta)
     {
         if (_welt is null) { return; }
+        var anfang = System.Diagnostics.Stopwatch.GetTimestamp();
         var zeit = MathF.Min((float)delta, 0.1f);
         if (_laeuft)
         {
@@ -223,7 +224,12 @@ public sealed partial class LaternenwachtSpiel : ArkadeSpiel
             if (_ende && (_nachEnde += zeit) > 1.9f) { _laeuft = false; EndeTafel(); }
         }
         BildAnzeigen(_laeuft ? zeit : 0);
+        _rechenzeit += System.Diagnostics.Stopwatch.GetElapsedTime(anfang).TotalMilliseconds;
+        _bilder++;
     }
+
+    private double _rechenzeit;
+    private int _bilder;
 
     private void Takt()
     {
@@ -292,13 +298,15 @@ public sealed partial class LaternenwachtSpiel : ArkadeSpiel
         {
             for (var i = 0; i < 2; i++) { await ToSignal(RenderingServer.Singleton, RenderingServer.SignalName.FramePostDraw); }
             GetViewport().GetTexture().GetImage().SavePng($"{ziel}/{name}.png");
-            GD.Print($"RPG Bild {name}, Spielzeit {_welt.Zeit:0.0}, Welle {_welt.WelleNr}, Gegner {_welt.Gegner}, Stand {_welt.Stand}");
+            GD.Print($"RPG Bild {name}, Spielzeit {_welt.Zeit:0.0}, Welle {_welt.WelleNr}, Gegner {_welt.Gegner}, Stand {_welt.Stand}, eigene Rechenzeit {_rechenzeit / Math.Max(1, _bilder):0.00} ms je Bild ({_bilder} Bilder), Zeichenaufrufe {Zaehler(Viewport.RenderInfo.DrawCallsInFrame)}, Dreiecke {Zaehler(Viewport.RenderInfo.PrimitivesInFrame)}");
+            (_rechenzeit, _bilder) = (0, 0);
         }
+        int Zaehler(Viewport.RenderInfo was) => _bild.GetRenderInfo(Viewport.RenderInfoType.Visible, was) + _bild.GetRenderInfo(Viewport.RenderInfoType.Shadow, was);
         foreach (var s in (Angabe("--rpg-bilder", 2) ?? "0").Split(','))
         {
             var soll = float.Parse(s, CultureInfo.InvariantCulture);
             // bis kurz vor dem Bild nur rechnen, nicht zeichnen (im Container ohne Grafikchip sonst sehr langsam)
-            RenderingServer.RenderLoopEnabled = false;
+            _bild.RenderTargetUpdateMode = SubViewport.UpdateMode.Disabled;
             while (_laeuft && _welt.Zeit < soll)
             {
                 Engine.TimeScale = _welt.Zeit < soll - 1.2f || Angabe("--rpg-tafel") == "ende" ? 3 : 1;
@@ -309,7 +317,7 @@ public sealed partial class LaternenwachtSpiel : ArkadeSpiel
                 while (_laeuft) { await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame); }
             }
             if (Angabe("--rpg-tafel") == "pause" && _laeuft) { Pause(); }
-            RenderingServer.RenderLoopEnabled = true;
+            _bild.RenderTargetUpdateMode = SubViewport.UpdateMode.Always;
             await Bild(s.Replace('.', '_'));
         }
         GetTree().Quit();

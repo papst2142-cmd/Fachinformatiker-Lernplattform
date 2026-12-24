@@ -94,7 +94,7 @@ def mauer(hoehe, zacken=0.0, farbe=STEIN, fenster=False, tiefe=1.0):
             if fenster and 0.9 < y + h / 2 < 2.6 and abs(mitte) < 0.2: continue
             if fenster and 0.9 < y + h / 2 < 2.6 and len(teile) == 2:
                 a, b = (a, -0.2) if mitte < 0 else (0.2, b); mitte = (a + b) / 2
-            f = farbe if R.random() < 0.75 else (WARM if R.random() < 0.6 else MOOS)
+            f = farbe if R.random() < 0.75 else (WARM if R.random() < 0.6 else (MOOS + STEIN) / 2)
             block(n, (mitte, y + h / 2, 0), (b - a - 0.015, h - 0.012, tiefe - R.uniform(0, 0.06)), f * (0.86 + 0.14 * min(y, 1.5) / 1.5))
         y += h; lage += 1
     return n

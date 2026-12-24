@@ -1,5 +1,5 @@
 shader_type spatial;
-// Mauern, Boden, Grabsteine: die Farbe steckt in den Ecken, je Stueck kommt eine eigene Toenung dazu (MultiMesh-Farbe).
+// Mauern, Boden, Grabsteine: die Farbe steckt in den Ecken, je Stueck ist eine eigene Toenung eingerechnet.
 render_mode specular_disabled;
 
 void vertex() {
