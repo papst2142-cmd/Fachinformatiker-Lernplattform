@@ -4,7 +4,7 @@
 #   arkade.sh vorbereiten <kennung> [arbeitsordner]  nur Arbeitskopie und Import (danach: godot --path <arbeitsordner>/projekt)
 #   arkade.sh starten <kennung> [arbeitsordner] [-- Angaben]  das gebaute Programm mit dem Paket starten
 # Arbeitsordner: Vorgabe /tmp/arkade/<kennung>. GODOT = Editor Godot 4.8 .NET (Vorgabe: der aus werkzeuge/godot/holen.sh).
-# Die Arbeitskopie enthaelt die Bausteine der App unter demselben res://-Pfad wie src/Lernplattform.Godot (src/Arkade, src/Logik).
+# Die Arbeitskopie enthaelt die Bausteine der App unter demselben res://-Pfad wie src/Lernplattform.Godot (src/Arkade, src/Logik, Figur der Stadt).
 set -euo pipefail
 WAS=${1:?bauen, vorbereiten oder starten}; KENNUNG=${2:?Kennung fehlt}; shift 2
 WURZEL=$(cd "$(dirname "$0")/../.." && pwd)
@@ -24,6 +24,12 @@ vorbereiten() {
   cp -r "$WURZEL/src/Lernplattform.Godot/src/Arkade" "$p/src/"
   cp "$WURZEL/src/Lernplattform.Godot/src/Logik/"Arkade*.cs "$p/src/Logik/"
   cp -r "$WURZEL/arkade/$KENNUNG" "$p/arkade/"
+  # Figur der Stadt (Mann) unveraendert fuer den Wirt; paket.py laesst alles ausserhalb von arkade/<kennung> weg
+  local q=$WURZEL/src/Lernplattform.Godot
+  mkdir -p "$p/src/Figuren" "$p/figuren"
+  cp "$q/src/Figuren/"{FigurModell,FigurNetz,FigurWimpern}.cs "$p/src/Figuren/"
+  cp "$q/src/Logik/FigurTabelle.cs" "$p/src/Logik/"
+  cp -r "$q/figuren/"{*_mann*.glb*,fusshoehe.json,materialien,texturen} "$p/figuren/"
   # eigene global.json: die Arbeitskopie nimmt das vorhandene .NET-10-SDK (die des Repos bleibt unberuehrt)
   echo '{"sdk":{"version":"10.0.100","rollForward":"latestFeature"}}' > "$p/global.json"
   (cd "$p" && { [ -f ArkadeWirt.sln ] || { dotnet new sln -n ArkadeWirt --format sln && dotnet sln ArkadeWirt.sln add ArkadeWirt.csproj; }; } > /dev/null
