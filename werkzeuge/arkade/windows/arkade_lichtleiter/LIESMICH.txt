@@ -1,9 +1,9 @@
 ﻿Lichtleiter - Testprogramm für Windows
 ======================================
 
-Das ist ein Prototyp zum Ausprobieren: vier Abschnitte des Automaten-Spiels, "Riff"
-(am Tag und bei Nacht), "Tangwald", "Wrackfeld" und "Netzgrund". Den Abschnitt wählst du
-auf der Seekarte der Starttafel.
+Das ist ein Prototyp zum Ausprobieren: fünf Abschnitte des Automaten-Spiels, "Riff"
+(am Tag und bei Nacht), "Tangwald", "Wrackfeld", "Netzgrund" und "Ankerplatz". Den
+Abschnitt wählst du auf der Seekarte der Starttafel.
 Es gehört nicht zur Lernplattform, wird nicht installiert und ändert dort nichts.
 
 Starten
@@ -25,7 +25,7 @@ Tastatur und Maus
   W A S D            schweben
   Maus               zielen mit dem Fadenkreuz
   Linke Maustaste    Echolot zum Fadenkreuz (halten): drängt Rostkrabben weg,
-                     findet Brüche unter Tang
+                     findet Brüche unter Tang, sprengt gelbe Kettenglieder
   Rechte Maustaste   Greifarm: Bruch flicken und Netz schneiden (halten),
                      Mine packen,
                      noch einmal: zum Fadenkreuz werfen
@@ -47,5 +47,8 @@ welche Taste gerade gebraucht wird, passend zu Maus, Tastatur oder Controller.
 Im Wrackfeld liegen viele Magnetminen: Ihr Knall trifft alles in der Nähe. Gepanzerte
 Krabben vertreibt nur eine Mine.
 Im Netzgrund treiben Fischernetze. Sie bremsen das Boot, der Greifarm schneidet sie auf.
+Am Ankerplatz schleifen Schiffe ihre Anker über das Kabel. Der Anker selbst ist
+unzerstörbar, aber das Echolot sprengt die gelben Glieder seiner Kette. Du erreichst sie,
+wenn der Anker unten ist.
 
 Löschen: einfach den entpackten Ordner löschen.

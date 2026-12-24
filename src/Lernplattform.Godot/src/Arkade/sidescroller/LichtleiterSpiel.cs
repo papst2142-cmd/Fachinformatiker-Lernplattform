@@ -75,6 +75,11 @@ public partial class LichtleiterSpiel : ArkadeSpiel
         MissionWaehlen(Array.IndexOf(angaben, "--mission") is >= 0 and var n && n + 1 < angaben.Length ? _missionen.FindIndex(m => m.Datei == angaben[n + 1]) : 0);
         _zaehlen = angaben.Contains("--zaehlen");
         _pruefung = _zaehlen ? new SchilderPruefung(GD.Load<Mesh>(Ordner + "modelle/boot.res").GetFaces()) : null;
+        if (_zaehlen)
+        {
+            var doppelt = ArkadeBelegung.Doppelt([("Schweben", Tasten.Schweben.SelectMany(ArkadeEingabe.Womit)), ("Echolot", ArkadeEingabe.Womit(Tasten.Echolot)), ("Greifarm", ArkadeEingabe.Womit(Tasten.Greifarm)), ("Pause", ArkadeEingabe.Womit(Tasten.Pause))]);
+            GD.Print("TASTEN doppelt belegt: " + (doppelt.Count == 0 ? "keine" : string.Join(", ", doppelt)));
+        }
         _welt.Schilder.Falsch = angaben.Contains("--schild-falsch");
         Bereitmachen();
         if (Array.IndexOf(angaben, "--wiedergabe") is >= 0 and var i && i + 1 < angaben.Length)
