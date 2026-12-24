@@ -36,6 +36,11 @@ public sealed partial class Neustart
         _bei = float.TryParse(Wert("--bei"), CultureInfo.InvariantCulture, out var x) ? x : float.NaN;
         _waffeNr = int.TryParse(Wert("--waffe"), out var w) ? w : -1;
         (_alleWaffen, _messen) = (_waffeNr >= 0 || a.Contains("--alle-waffen"), a.Contains("--messen"));
+        if (a.Contains("--controller"))
+        {
+            // Bilder mit den Schildern fuer den Controller
+            Callable.From(() => Input.ParseInputEvent(new InputEventJoypadButton { ButtonIndex = JoyButton.Back, Pressed = true })).CallDeferred();
+        }
         if (_eingabeprobe = a.Contains("--eingabeprobe"))
         {
             _alleWaffen = true;
@@ -161,9 +166,63 @@ public sealed partial class Neustart
         void Achse(JoyAxis a, float w) => Input.ParseInputEvent(new InputEventJoypadMotion { Axis = a, AxisValue = w });
         void Knopf(JoyButton b, bool an) => Input.ParseInputEvent(new InputEventJoypadButton { ButtonIndex = b, Pressed = an });
         void Finger(int nr, string aktion, bool an) => Input.ParseInputEvent(new InputEventScreenTouch { Index = nr, Pressed = an, Position = _anzeige.Ort(aktion) });
+        // braucht ein Fenster: der Zeiger wird wirklich bewegt (WarpMouse), die Knoepfe kommen als Ereignisse
+        async Task Mausprobe()
+        {
+            var groesse = GetViewport().GetVisibleRect().Size;
+            void Maus(MouseButton b, bool an) => Input.ParseInputEvent(new InputEventMouseButton { ButtonIndex = b, Pressed = an, Position = GetViewport().GetMousePosition(), GlobalPosition = GetViewport().GetMousePosition() });
+            async Task<float> Zielen(float x, float y)
+            {
+                Input.WarpMouse(new(groesse.X * x, groesse.Y * y));
+                await Warten(0.3);
+                return _lauf.Zielwinkel() * 180 / MathF.PI;
+            }
+            async Task<bool> Klick()
+            {
+                await Warten(1.5);
+                Maus(MouseButton.Left, true);
+                var geschossen = false;
+                for (var i = 0; i < 40; i++)
+                {
+                    await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
+                    geschossen |= _lauf.Schuesse.Count > 0;
+                }
+                Maus(MouseButton.Left, false);
+                await Warten(0.1);
+                return geschossen;
+            }
+            _einstellung = _einstellung with { Halten = true };
+            _lauf.X = 4;
+            await Zielen(0.6f, 0.6f);
+            var (hoch, tief) = (await Zielen(0.8f, 0.1f), await Zielen(0.8f, 0.98f));
+            Pruefen($"Maus: Zeiger oben und unten ergibt verschiedene Richtungen ({hoch:0} und {tief:0} Grad), Fadenkreuz an", hoch > 15 && tief < hoch - 15 && _kreuz.An);
+            await Zielen(0.1f, 0.5f);
+            Pruefen("Maus: Zeiger links, die Figur dreht sich um", _lauf.Blick < 0);
+            Pruefen("Maus: linke Taste schießt", await Klick());
+            var waffe = _lauf.WaffeNr;
+            Maus(MouseButton.WheelUp, true);
+            Maus(MouseButton.WheelUp, false);
+            await Warten(0.3);
+            Pruefen("Maus: Rad wechselt die Waffe", _lauf.WaffeNr != waffe);
+            waffe = _lauf.WaffeNr;
+            Maus(MouseButton.Right, true);
+            await Warten(0.2);
+            Maus(MouseButton.Right, false);
+            await Warten(0.2);
+            Pruefen("Maus: rechte Taste wechselt die Waffe", _lauf.WaffeNr != waffe);
+            // Gegenprobe: ohne die Belegung darf derselbe Klick nichts tun, sonst prueft diese Probe nichts
+            var maus = InputMap.ActionGetEvents(ArkadeBelegung.Schiessen).Where(e => e is InputEventMouseButton).ToList();
+            maus.ForEach(e => InputMap.ActionEraseEvent(ArkadeBelegung.Schiessen, e));
+            Pruefen("Maus, Gegenprobe: ohne Belegung schießt der Klick nicht", maus.Count > 0 && !await Klick());
+            maus.ForEach(e => InputMap.ActionAddEvent(ArkadeBelegung.Schiessen, e));
+        }
         await Warten(0.5);
         await Weg("Tastatur", an => Taste(Key.D, an), an => Taste(Key.Space, an), an => Taste(Key.J, an));
         await Weg("Controller", an => Achse(JoyAxis.LeftX, an ? 1 : 0), an => Knopf(JoyButton.A, an), an => Achse(JoyAxis.TriggerRight, an ? 1 : 0));
+        if (!Kontext.Touch && DisplayServer.GetName() != "headless")
+        {
+            await Mausprobe();
+        }
         if (Kontext.Touch)
         {
             await Weg("Finger", an => Finger(0, ArkadeBelegung.Rechts, an), an => Finger(1, ArkadeBelegung.Springen, an), an => Finger(2, ArkadeBelegung.Schiessen, an));
