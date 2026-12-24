@@ -35,6 +35,13 @@ public sealed class Gegner(GegnerAngabe a)
 
     /// <summary>Noch so lange, bis der angekuendigte Schuss kommt (0 = keiner).</summary>
     public float Laedt;
+
+    /// <summary>So viele Schuesse der laufenden Salve fehlen noch, und so lange bis zum naechsten.</summary>
+    public int SalveRest;
+    public float SalveZeit;
+
+    /// <summary>Steht und feuert: angekuendigt oder mitten in der Salve.</summary>
+    public bool Feuert => Laedt > 0 || SalveRest > 0;
     public float Pause = 0.6f;
     public float ZielX, ZielY;
 
@@ -854,8 +861,15 @@ public sealed class Lauf
                 if ((g.Laedt -= Dt) <= 0)
                 {
                     g.Laedt = 0;
-                    g.Pause = Ruhig ? Werte.PauseRuhig : Werte.Pause;
-                    Abfeuern(g);
+                    g.SalveRest = g.Angabe.Salve;
+                    SalveWeiter(g);
+                }
+            }
+            else if (g.SalveRest > 0)
+            {
+                if ((g.SalveZeit -= Dt) <= 0)
+                {
+                    SalveWeiter(g);
                 }
             }
             else
@@ -888,6 +902,15 @@ public sealed class Lauf
             }
             Beruehren(g);
         }
+    }
+
+    /// <summary>Naechster Schuss der Salve; die Pause beginnt erst nach dem letzten.</summary>
+    private void SalveWeiter(Gegner g)
+    {
+        g.SalveRest--;
+        g.SalveZeit = Werte.SalvenAbstand;
+        g.Pause = Ruhig ? Werte.PauseRuhig : Werte.Pause;
+        Abfeuern(g);
     }
 
     private void Abfeuern(Gegner g)
@@ -930,7 +953,7 @@ public sealed class Lauf
     private void Abschalten(Gegner g)
     {
         g.Aus = true;
-        g.Laedt = 0;
+        g.Laedt = g.SalveRest = 0;
         if (g.IstMine)
         {
             Explodieren(g);

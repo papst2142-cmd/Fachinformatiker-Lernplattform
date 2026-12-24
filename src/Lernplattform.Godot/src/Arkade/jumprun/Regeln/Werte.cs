@@ -36,6 +36,9 @@ public sealed record Werte
     public required float Pause { get; init; }
     public required float PauseRuhig { get; init; }
 
+    /// <summary>Abstand der Schuesse einer Salve (s); so kurz, dass ein Sprung ueber alle reicht.</summary>
+    public required float SalvenAbstand { get; init; }
+
     /// <summary>So weit (waagerecht) sieht ein Gegner; kleiner als die halbe Bildbreite, damit nie von ausserhalb geschossen wird.</summary>
     public required float Sicht { get; init; }
 

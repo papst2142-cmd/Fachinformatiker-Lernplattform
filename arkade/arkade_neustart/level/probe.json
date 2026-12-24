@@ -61,7 +61,7 @@
   {"x": 134.4, "y": 0, "breite": 5.0, "zeilen": [{"text": "Orange = Schuss kommt", "klein": "Spring darüber oder weiche aus."}]}
  ],
  "sprueche": [
-  {"wer": "Dr. Nachtweih", "text": "Wer hat da mein Licht angemacht? Der Fehler sitzt wohl wieder vor dem Bildschirm.", "dauer": 5, "nach": "pult1"},
+  {"wer": "Dr. Nachtweih", "text": "Wer hat da mein Licht angemacht? Der Fehler sitzt wohl wieder vor dem Bildschirm.", "dauer": 5, "nach": "pult1", "holo": 34.2},
   {"wer": "Ping", "text": "Hallo! Ich bin Ping. Zwei Schüsse fange ich für dich ab, dann muss ich kurz laden.", "dauer": 5, "nach": "ping"},
   {"wer": "Ping", "text": "Ein Wächterauge! Es zielt dorthin, wo du gerade stehst. Bleib in Bewegung.", "dauer": 4, "x": 150.5},
   {"wer": "Ping", "text": "Da vorn ist der Hauptschalter!", "dauer": 3, "x": 228}

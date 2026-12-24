@@ -26,14 +26,14 @@
  ],
  "gegner": [
   {"art": "sicherung", "von": 65.2, "bis": 65.2, "y": 3.9, "gruppe": "a"},
-  {"art": "krabbler", "von": 53, "bis": 59, "y": 0},
+  {"art": "krabbler", "von": 53, "bis": 59, "y": 0, "salve": 3},
   {"art": "mine", "von": 80, "bis": 80, "y": 0},
   {"art": "mine", "von": 91, "bis": 91, "y": 0},
-  {"art": "krabbler", "von": 90, "bis": 96, "y": 0, "jagt": true},
-  {"art": "krabbler", "von": 143, "bis": 148, "y": 0, "hoch": true},
-  {"art": "krabbler", "von": 182, "bis": 187, "y": -5},
-  {"art": "krabbler", "von": 226, "bis": 230, "y": 0},
-  {"art": "krabbler", "von": 231, "bis": 235, "y": 0},
+  {"art": "krabbler", "von": 90, "bis": 96, "y": 0, "jagt": true, "salve": 3},
+  {"art": "krabbler", "von": 143, "bis": 148, "y": 0, "hoch": true, "salve": 3},
+  {"art": "krabbler", "von": 182, "bis": 187, "y": -5, "salve": 3},
+  {"art": "krabbler", "von": 226, "bis": 230, "y": 0, "salve": 3},
+  {"art": "krabbler", "von": 231, "bis": 235, "y": 0, "salve": 3},
   {"art": "auge", "von": 230, "bis": 234, "y": 4.6},
   {"art": "auge", "von": 236, "bis": 240, "y": 3.6},
   {"art": "sicherung", "von": 249.2, "bis": 249.2, "y": 3.9, "gruppe": "b"},
@@ -69,6 +69,7 @@
   {"x": 272.4, "y": 0, "breite": 5.2, "zeilen": [{"text": "Hauptschalter", "tasten": ["handeln"]}]},
   {"x": -1.8, "y": 0, "breite": 4.4, "zeilen": [{"text": "Auftrag", "klein": "Zum zweiten Hauptschalter!"}, {"text": "Pause", "tasten": ["arkade_pause"]}]},
   {"x": 20.6, "y": 0, "breite": 5.2, "zeilen": [{"text": "Rutschen", "tasten": ["handeln"], "klein": "Beim Laufen drücken"}]},
+  {"x": 43.05, "y": 0, "breite": 4.1, "zeilen": [{"text": "Salve", "tasten": ["springen"], "klein": "Drei Schüsse, dann Pause"}]},
   {"x": 61.4, "y": 0, "breite": 5.4, "zeilen": [{"text": "Tor gesperrt", "tasten": ["arkade_schiessen"], "klein": "Schieß die orange Sicherung aus."}]},
   {"x": 76.6, "y": 0, "breite": 5.4, "zeilen": [{"text": "Vorsicht, Mine!", "tasten": ["arkade_schiessen"], "klein": "Von weitem abschießen"}]},
   {"x": 86, "y": 0, "breite": 5.0, "zeilen": [{"text": "Minen treffen alle", "klein": "Locke den Krabbler hinein."}]},
@@ -83,7 +84,7 @@
   {"x": 257.6, "y": 0, "breite": 4.6, "zeilen": [{"text": "Minenfeld", "klein": "Eine zündet die nächste."}]}
  ],
  "sprueche": [
-  {"wer": "Dr. Nachtweih", "text": "Schon wieder du? Hinter meinen Toren kommst du nicht weiter.", "dauer": 4, "nach": "pult1"},
+  {"wer": "Dr. Nachtweih", "text": "Schon wieder du? Hinter meinen Toren kommst du nicht weiter.", "dauer": 4, "nach": "pult1", "holo": 10.2},
   {"wer": "Ping", "text": "Minen kann ich nicht abfangen. Halte Abstand!", "dauer": 3.5, "nach": "pult2"},
   {"wer": "Ping", "text": "Da vorn sind gleich mehrere. Bleib in Bewegung!", "dauer": 3, "x": 217},
   {"wer": "Ping", "text": "Der zweite Hauptschalter! Gleich ist es geschafft.", "dauer": 3, "x": 267}

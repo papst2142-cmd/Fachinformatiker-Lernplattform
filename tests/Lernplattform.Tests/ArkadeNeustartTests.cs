@@ -204,6 +204,118 @@ public sealed class ArkadeNeustartTests
         }
     }
 
+    // ---------- Dreiersalven ----------
+
+    /// <summary>Ein Krabbler, der bei x 8 fest steht und Salven abgibt.</summary>
+    private static Lauf Salvenschuetze(int salve, Werte? werte = null, bool ping = false) => new(Leer with { Ping = ping, Gegner = [new("krabbler", 8, 8.01f, 0, Salve: salve)] }, werte ?? W);
+
+    /// <summary>Konzept: drei Schuesse nach einer Ankuendigung, dazwischen eine Pause. Gegenprobe: ohne Angabe bleibt es beim Einzelschuss.</summary>
+    [Theory]
+    [InlineData(3)]
+    [InlineData(1)]
+    public void Salve_EineAnkuendigung_DannDieSchuesse_DannPause(int salve)
+    {
+        var l = Salvenschuetze(salve, W with { Unverwundbar = 0, Herzen = 99 });
+        List<(Was Was, float Zeit)> folge = [];
+        while (folge.Count < 2 * (salve + 1))
+        {
+            l.Schritt(default);
+            folge.AddRange(l.Ereignisse.Where(e => e.Was is Was.GegnerLaedt or Was.GegnerSchuss).Select(e => (e.Was, l.Zeit)));
+        }
+        Assert.Equal([Was.GegnerLaedt, .. Enumerable.Repeat(Was.GegnerSchuss, salve)], folge.Take(salve + 1).Select(f => f.Was));
+        Assert.Equal(W.Ankuendigung, folge[1].Zeit - folge[0].Zeit, 0.02f);
+        for (var i = 2; i <= salve; i++)
+        {
+            Assert.Equal(W.SalvenAbstand, folge[i].Zeit - folge[i - 1].Zeit, 0.02f);
+        }
+        Assert.Equal((Was.GegnerLaedt, true), (folge[salve + 1].Was, folge[salve + 1].Zeit - folge[salve].Zeit >= W.Pause - 0.02f));
+    }
+
+    /// <summary>
+    /// Ein einfacher Sprung reicht ueber die ganze Salve, im Stehen und im Lauf, und der Augenblick dafuer muss nicht genau stimmen: mindestens
+    /// eine Zehntelsekunde Spielraum. Gegenproben: mit weiterem Abstand reicht kein einfacher Sprung mehr, und wer stehen bleibt, wird getroffen.
+    /// </summary>
+    [Theory]
+    [InlineData(0, 0.18f, true)]
+    [InlineData(1, 0.18f, true)]
+    [InlineData(0, 0.4f, false)]
+    public void Salve_EinSprungReichtUeberAlleDrei(float laufen, float abstand, bool reicht)
+    {
+        var werte = W with { SalvenAbstand = abstand, Pause = 60 };
+        bool Getroffen(int warten)
+        {
+            var l = Salvenschuetze(3, werte);
+            while (!l.Ereignisse.Any(e => e.Was == Was.GegnerSchuss))
+            {
+                l.Schritt(default);
+            }
+            for (var i = 0; i < 2.6f * Lauf.Takt && l.X < 5; i++)
+            {
+                l.Schritt(new(laufen, false, i >= warten && i < warten + 60, false, false, false));
+            }
+            return l.Treffer > 0;
+        }
+        var gut = Enumerable.Range(0, 120).Count(w => !Getroffen(w)) * Lauf.Dt;
+        Assert.True(reicht ? gut >= 0.1f : gut == 0, $"Spielraum {gut:0.000} s");
+        Assert.True(Getroffen(9999));
+    }
+
+    [Fact]
+    public void Salve_PingFaengtZwei_DerDritteTrifft()
+    {
+        var l = Salvenschuetze(3, W with { Pause = 60 }, ping: true);
+        var gefangen = 0;
+        for (var i = 0; i < 3 * Lauf.Takt; i++)
+        {
+            l.Schritt(default);
+            gefangen += l.Ereignisse.Count(e => e.Was == Was.PingFaengt);
+        }
+        Assert.Equal((2, 1), (gefangen, l.Treffer));
+    }
+
+    [Fact]
+    public void Salve_HoertAuf_SobaldDerKrabblerAusIst()
+    {
+        var l = Salvenschuetze(3);
+        while (!l.Ereignisse.Any(e => e.Was == Was.GegnerSchuss))
+        {
+            l.Schritt(default);
+        }
+        Assert.True(l.Gegner[0].Feuert);
+        l.X = 5;
+        l.Schuesse.Clear();
+        l.Schuesse.Add(new Schuss { X = 7.5f, Y = 1, Vx = 24, Rest = 5, Eigen = true, Schaden = 99 });
+        Laufen(l, 1);
+        Assert.True(l.Gegner[0].Aus && !l.Gegner[0].Feuert);
+        Assert.Empty(l.Schuesse);
+    }
+
+    /// <summary>Salven gibt es erst in Abschnitt 2 (Konzept: ab Welt 2), dort bei jedem Krabbler, und die Tafel dazu steht vor dem ersten.</summary>
+    [Fact]
+    public void Salven_NurInAbschnitt2_MitTafelDavor()
+    {
+        Assert.All(Probe.Gegner, g => Assert.Equal(1, g.Salve));
+        Assert.All(Zweiter.Gegner, g => Assert.Equal(g.Art == "krabbler" ? 3 : 1, g.Salve));
+        var tafel = Assert.Single(Zweiter.Schilder, s => s.Zeilen[0].Text == "Salve");
+        Assert.True(tafel.X < Zweiter.Gegner.Where(g => g.Salve > 1).Min(g => g.Von) - W.Sicht);
+    }
+
+    /// <summary>Konzept: mit dem ersten Licht erscheint Nachtweih als Hologramm. Er steht frei auf festem Boden, nahe am Pult, hinter keiner Tafel.</summary>
+    [Theory]
+    [InlineData(1)]
+    [InlineData(2)]
+    public void Nachtweih_ErscheintAmErstenPult(int abschnitt)
+    {
+        var level = abschnitt == 1 ? Probe : Zweiter;
+        Assert.All(level.Sprueche, s => Assert.Equal(s.Wer == "Dr. Nachtweih", s.Holo is not null));
+        var holo = Assert.Single(level.Sprueche, s => s.Nach == "pult1").Holo!.Value;
+        var pult = level.Dinge.First(d => d.Art == "pult").X;
+        Assert.InRange(holo, pult + 1.5f, pult + 6);
+        Assert.Contains(level.Boeden, b => b.Y == 0 && b.Von < holo - 1 && b.Bis > holo + 1);
+        Assert.All(level.Schilder.Where(s => s.Y == 0), s => Assert.True(Math.Abs(s.X - holo) > (s.Breite / 2) + 0.4f, $"Tafel {s.X}"));
+        Assert.DoesNotContain(level.Kisten, k => holo > k.X - 0.6f && holo < k.X + k.Breit + 0.6f);
+    }
+
     [Fact]
     public void Kopfsprung_SchaltetAb_UndGibtPingEineLadung()
     {

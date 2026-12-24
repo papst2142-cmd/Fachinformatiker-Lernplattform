@@ -11,6 +11,7 @@ namespace Lernplattform.GodotSpiel.Arkade.Jumprun;
 /// <c>--alle-waffen</c> gibt sie nur, <c>--abschnitt 2</c> beginnt im zweiten Abschnitt,
 /// <c>--bilder ordner s1,s2,…</c> speichert Bilder zu diesen Sekunden und beendet, <c>--messen</c> meldet Dreiecke und Zeichenaufrufe, <c>--abfahrt</c>
 /// faehrt dazu das ganze Level ohne Spielregeln ab (oben und in den Gaengen darunter, alle Gegner an) und beendet,
+/// <c>--hologramm</c> laesst Nachtweih dauernd stehen, <c>--nah x,y,abstand</c> stellt die Kamera davor,
 /// <c>--eingabeprobe</c> spielt mit gestellten Tasten, Controller und (mit <c>--touch</c>) Fingern und meldet je Punkt gut oder FEHLER.
 /// </summary>
 public sealed partial class Neustart
@@ -18,7 +19,8 @@ public sealed partial class Neustart
     private string _griffe = "", _bilder = "";
     private readonly Queue<float> _bildZeiten = [];
     private float _bei = float.NaN, _hoehe = 1.5f;
-    private bool _alleWaffen, _messen, _eingabeprobe, _abfahrt, _unten;
+    private bool _alleWaffen, _messen, _eingabeprobe, _abfahrt, _unten, _holoProbe;
+    private float[] _nah = [];
     private int _bildNr, _waffeNr = -1;
     private int _dreiecke, _aufrufe;
 
@@ -36,6 +38,8 @@ public sealed partial class Neustart
         }
         _hoehe = float.TryParse(Wert("--hoehe"), CultureInfo.InvariantCulture, out var h) ? h : 1.5f;
         _bei = float.TryParse(Wert("--bei"), CultureInfo.InvariantCulture, out var x) ? x : float.NaN;
+        _holoProbe = a.Contains("--hologramm");
+        _nah = [.. (Wert("--nah") ?? "").Split(',', StringSplitOptions.RemoveEmptyEntries).Select(z => float.Parse(z, CultureInfo.InvariantCulture))];
         _abschnitt = Wert("--abschnitt") == "2" ? 1 : 0;
         _waffeNr = int.TryParse(Wert("--waffe"), out var w) ? w : -1;
         (_alleWaffen, _messen) = (_waffeNr >= 0 || a.Contains("--alle-waffen"), a.Contains("--messen"));
@@ -118,7 +122,7 @@ public sealed partial class Neustart
         _station.Strom = _strom;
     }
 
-    private int _texte, _hinweise;
+    private int _texte, _hinweise, _verdeckt;
 
     /// <summary>In allen Proben: ueber dem Spiel darf nie eine Taste stehen (Nico 24.12.2026), nur auf Tafeln und in der Pause.</summary>
     private void EinblendungPruefen()
@@ -137,6 +141,7 @@ public sealed partial class Neustart
 
     private void ProbeEnde()
     {
+        GD.Print($"SPRUCHTAFEL {(_verdeckt == 0 ? "gut" : "FEHLER")}: in {_verdeckt} Bildern hoeher als ein Viertel des Bildes");
         GD.Print($"EINBLENDUNG {(_hinweise == 0 && _texte > 0 ? "gut" : "FEHLER")}: {_texte} Texte ueber dem Spiel gelesen, {_hinweise} nennen eine Taste");
         ArkadeEnde.Beenden(GetTree());
     }
@@ -146,6 +151,7 @@ public sealed partial class Neustart
         if (Probe)
         {
             EinblendungPruefen();
+            _verdeckt += _anzeige.SpruchHoehe > 0.25f ? 1 : 0;
         }
         if (_messen)
         {

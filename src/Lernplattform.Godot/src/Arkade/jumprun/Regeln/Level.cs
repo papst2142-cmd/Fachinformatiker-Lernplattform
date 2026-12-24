@@ -63,7 +63,8 @@ public sealed record Sperre(string Art, float Von, float Bis, float Unten, float
 /// <param name="Hoch">Krabbler schießt in Kopfhoehe: darunter durchrutschen.</param>
 /// <param name="Jagt">Krabbler wartet am Ende seiner Strecke und laeuft auf die Figur zu, sobald er sie sieht (auch in eine Mine).</param>
 /// <param name="Gruppe">Welches Tor diese Sicherung haelt.</param>
-public sealed record GegnerAngabe(string Art, float Von, float Bis, float Y, bool Schiesst = true, bool Hoch = false, bool Jagt = false, string Gruppe = "");
+/// <param name="Salve">So viele Schuesse gibt er nach einer Ankuendigung kurz hintereinander ab.</param>
+public sealed record GegnerAngabe(string Art, float Von, float Bis, float Y, bool Schiesst = true, bool Hoch = false, bool Jagt = false, string Gruppe = "", int Salve = 1);
 
 /// <param name="Art"><c>pult</c>, <c>schalter</c> (Ziel), <c>ping</c>, <c>waffe</c>, <c>karte</c>, <c>truhe</c>.</param>
 /// <param name="Nr">Welche Waffe hier liegt.</param>
@@ -79,4 +80,5 @@ public sealed record SchildZeile(string Text, string[]? Tasten = null, string Kl
 public sealed record Schild(float X, float Y, SchildZeile[] Zeilen, float Breite = 4.6f, string Nach = "");
 
 /// <summary>Ein kurzer Satz, der beim Vorbeilaufen (<c>X</c>) oder nach einem Ereignis (<c>Nach</c>, z. B. <c>pult1</c>) kommt.</summary>
-public sealed record Spruch(string Wer, string Text, float Dauer, float? X = null, string Nach = "");
+/// <param name="Holo">Hier (x) steht der Sprecher so lange als Hologramm; null = nur Text.</param>
+public sealed record Spruch(string Wer, string Text, float Dauer, float? X = null, string Nach = "", float? Holo = null);

@@ -28,6 +28,9 @@ In der Pause kannst du die Schwierigkeit ändern und einstellen, ob Schießen ge
 Es gibt zwei Abschnitte. Nach dem ersten geht es mit "Weiter mit Abschnitt 2" weiter. In der Pause kannst du jederzeit wechseln.
 Schrotflinte und Maschinengewehr liegen in Abschnitt 2. Mit "Alle Waffen.bat" startest du gleich mit allen drei Waffen.
 
+Neu in diesem Testprogramm: Am ersten Pult jedes Abschnitts erscheint Dr. Nachtweih als Hologramm. In Abschnitt 2 schießen die
+Krabbler drei Schüsse kurz hintereinander, danach machen sie eine Pause. Ein Sprung reicht über alle drei.
+
 Neben dem Spiel bleibt ein kleines schwarzes Fenster offen. Es schreibt mit und schließt sich mit dem Spiel von selbst.
 
 Wenn das Spiel ausgeht

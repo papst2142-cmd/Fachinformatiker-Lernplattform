@@ -40,6 +40,9 @@ internal sealed partial class Anzeige : CanvasLayer
     private bool _istRuhig, _istHalten;
     private float _mass = 1;
 
+    /// <summary>Hoehe der Tafel mit dem Spruch als Anteil des Bildes, 0 = keine da.</summary>
+    public float SpruchHoehe => _spruchTafel.Visible ? _spruchTafel.Size.Y / GetViewport().GetVisibleRect().Size.Y : 0;
+
     public bool InPause => _tafel.Visible && _weiter.Visible;
 
     public Anzeige()
@@ -90,6 +93,22 @@ internal sealed partial class Anzeige : CanvasLayer
         _verlassen.Text = "Zurück zur Halle";
     }
 
+    /// <summary>
+    /// Ein umbrechender Text rechnet seine Hoehe aus der Breite, die er gerade hat, beim ersten Zeigen also aus null: ein Wort je Zeile, und die
+    /// Tafel verdeckt einen Augenblick lang das halbe Bild. Darum bekommt er seine Breite vor dem Text und bevor man die Tafel sieht.
+    /// </summary>
+    private static void Umbruch(Label text, float tafel)
+    {
+        var breite = tafel - (2 * TafelRand);
+        if (Math.Abs(text.CustomMinimumSize.X - breite) > 0.5f)
+        {
+            text.CustomMinimumSize = new(breite, 0);
+            text.Size = new(breite, 0);
+        }
+    }
+
+    private const int TafelRand = 16;
+
     private Label Schrift(HorizontalAlignment lage)
     {
         var l = new Label { HorizontalAlignment = lage, VerticalAlignment = VerticalAlignment.Center, MouseFilter = Control.MouseFilterEnum.Ignore };
@@ -105,7 +124,7 @@ internal sealed partial class Anzeige : CanvasLayer
         var s = new StyleBoxFlat { BgColor = Tafelgrund, BorderColor = Tuerkis };
         s.SetBorderWidthAll(2);
         s.SetCornerRadiusAll(12);
-        s.SetContentMarginAll(16);
+        s.SetContentMarginAll(TafelRand);
         p.AddThemeStyleboxOverride("panel", s);
         AddChild(p);
         return p;
@@ -193,18 +212,19 @@ internal sealed partial class Anzeige : CanvasLayer
         Setzen(_titel, new(g.X / 2 - (250 * _mass), 14 * _mass), new(500 * _mass, 44 * _mass), gross);
 
         var spricht = l.SpruchNr >= 0 && !_tafel.Visible;
-        _spruchTafel.Visible = spricht;
         if (spricht)
         {
             var s = l.Level.Sprueche[l.SpruchNr];
+            var b = Math.Min(760 * _mass, g.X * 0.6f);
+            Umbruch(_spruch, b);
             (_wer.Text, _wer.Visible, _spruch.Text) = (s.Wer, s.Wer.Length > 0, s.Text);
             _wer.AddThemeFontSizeOverride("font_size", Groesse(20));
             _wer.AddThemeColorOverride("font_color", s.Wer == "Ping" ? Tuerkis : new("ff7a5c"));
             _spruch.AddThemeFontSizeOverride("font_size", Groesse(22));
-            var b = Math.Min(760 * _mass, g.X * 0.6f);
             _spruchTafel.Size = new(b, 0);
             _spruchTafel.Position = new((g.X - b) / 2, 66 * _mass);
         }
+        _spruchTafel.Visible = spricht;
         if (_tafel.Visible)
         {
             _tafelTitel.AddThemeFontSizeOverride("font_size", Groesse(34));
@@ -213,6 +233,7 @@ internal sealed partial class Anzeige : CanvasLayer
                 c.AddThemeFontSizeOverride("font_size", Groesse(22));
             }
             var b = Math.Min(860 * _mass, g.X * 0.9f);
+            Umbruch(_tafelText, b);
             _tafel.Size = new(b, 0);
             _tafel.Position = (g - _tafel.Size) / 2;
         }

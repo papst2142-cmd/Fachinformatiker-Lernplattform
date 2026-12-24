@@ -30,6 +30,9 @@ public sealed partial class Neustart : ArkadeSpiel
     private ShaderMaterial _pingFarbe = null!, _schild = null!;
     private MultiMesh _schein = null!, _zellen = null!, _brocken = null!;
     private readonly List<(Vector3 Ort, Color Farbe, float Groesse, float Alter, float Dauer)> _blitze = [];
+    private MeshInstance3D _holo = null!;
+    private ShaderMaterial _holoFarbe = null!;
+    private float _holoDa;
     private Vector3 _pingOrt, _schildRichtung = new(1, 0, 0);
     private float _rest, _zeit, _stromZiel, _strom, _kameraY, _schildAn, _wackeln;
     private bool _dauerfeuer, _springen, _aktion, _waffe, _rad;
@@ -195,6 +198,14 @@ public sealed partial class Neustart : ArkadeSpiel
         _figur = new Figur(Kontext.Figur?.Invoke(), waffen, grafik);
         _welt.AddChild(_figur);
 
+        // Nachtweih ist ein festes Netz (werkzeuge/arkade/nachtweih.py), ein Zeichenaufruf
+        var nachtweih = GD.Load<PackedScene>($"{grafik}/nachtweih.glb").Instantiate();
+        _holoFarbe = _station.Shader("hologramm");
+        _holoFarbe.SetShaderParameter("bild", GD.Load<Texture2D>($"{grafik}/nachtweih.png"));
+        _holo = new MeshInstance3D { Mesh = nachtweih.FindChildren("*", "MeshInstance3D", true, false).OfType<MeshInstance3D>().First().Mesh, MaterialOverride = _holoFarbe, Rotation = new(0, -0.3f, 0), Scale = Vector3.One * HoloGroesse, Visible = false };
+        nachtweih.Free();
+        _welt.AddChild(_holo);
+
         _pingFarbe = _station.Shader("form");
         _ping = new MeshInstance3D { Mesh = Formen.Ping(), MaterialOverride = _pingFarbe, Scale = Vector3.One * 1.15f };
         _welt.AddChild(_ping);
@@ -227,6 +238,7 @@ public sealed partial class Neustart : ArkadeSpiel
         _pingOrt = Ort(-1, 2);
         _blitze.Clear();
         _stuecke.Clear();
+        _holoDa = 0;
         for (var i = 0; i < _level.Dinge.Count; i++)
         {
             if (_station.Dinge[i] is { } n)
@@ -241,6 +253,9 @@ public sealed partial class Neustart : ArkadeSpiel
         GetTree().Paused = false;
         ProbeNeu();
     }
+
+    /// <summary>Etwas groesser als die Figur, damit man das Gesicht erkennt.</summary>
+    private const float HoloGroesse = 1.3f, HoloTiefe = -1.1f;
 
     private Vector3 Ort(float dx, float dy) => new(_lauf.X + dx, _lauf.Y + dy, 0);
 
@@ -432,12 +447,17 @@ public sealed partial class Neustart : ArkadeSpiel
         var blickY = _kameraY + 2.5f;
         _kamera.Position = new(ort.X + schub, blickY + 1.8f, 26);
         _kamera.Rotation = new(-MathF.Atan2(1.8f, 26), 0, 0);
+        if (_nah.Length == 3)
+        {
+            (_kamera.Position, _kamera.Rotation) = (new(_nah[0], _nah[1], _nah[2]), Vector3.Zero);
+        }
         _station.Mitwandern(_kamera.Position);
 
         GegnerZeigen(dt);
         SperrenZeigen(dt);
         StueckeZeigen(dt);
         PingZeigen(ort, dt);
+        HoloZeigen(dt);
         ScheinZeigen(dt, ort, boden);
         var dreh = Basis.FromEuler(new(0, _zeit * 2.5f, 0.25f));
         // nur die Zellen im Bild: ein Stapel zeichnet sonst jedes Mal alle des Levels, auch eingesammelte
@@ -493,10 +513,10 @@ public sealed partial class Neustart : ArkadeSpiel
                 neigung = MathF.Atan2(g.Y - g.ZielY, Math.Abs(g.ZielX - g.X) + 0.1f);
             }
             n.Rotation = new(Mathf.MoveToward(n.Rotation.X, neigung, dt * 6), Mathf.MoveToward(n.Rotation.Y, soll, dt * 8), 0);
-            var will = g.Aus ? "TurnOff" : g.Laedt > 0 ? (g.IstAuge ? "Charging" : "Charge") : g.IstAuge ? "Idle" : "Walk";
+            var will = g.Aus ? "TurnOff" : g.Feuert ? (g.IstAuge ? "Charging" : "Charge") : g.IstAuge ? "Idle" : "Walk";
             if (will != jetzt)
             {
-                spieler = Station.Spielen(n, will, !g.Aus && g.Laedt <= 0) ?? spieler;
+                spieler = Station.Spielen(n, will, !g.Aus && !g.Feuert) ?? spieler;
                 _gegner[i] = (n, spieler, will);
             }
             if (spieler is not null)
@@ -586,6 +606,19 @@ public sealed partial class Neustart : ArkadeSpiel
         _pingFarbe.SetShaderParameter("hell", _lauf.PingLadung >= 1 ? 1.4f : 0.35f + (0.3f * MathF.Sin(_zeit * 9)));
     }
 
+    /// <summary>Wer als Hologramm spricht, baut sich von den Fuessen her auf und faellt nach dem Satz ebenso wieder zusammen.</summary>
+    private void HoloZeigen(float dt)
+    {
+        var x = _lauf.SpruchNr >= 0 ? _level.Sprueche[_lauf.SpruchNr].Holo : _holoProbe ? _level.Sprueche.First(s => s.Holo is not null).Holo : null;
+        if (x is { } hier)
+        {
+            _holo.Position = new(hier, _lauf.BodenUnter(hier, 1.5f), HoloTiefe);
+        }
+        _holoDa = Mathf.MoveToward(_holoDa, x is null ? 0 : 1, dt * 2.5f);
+        _holo.Visible = _holoDa > 0;
+        _holoFarbe.SetShaderParameter("da", _holoDa);
+    }
+
     private void ScheinZeigen(float dt, Vector3 ort, float boden)
     {
         var n = 0;
@@ -601,18 +634,23 @@ public sealed partial class Neustart : ArkadeSpiel
             _schein.SetInstanceCustomData(n, new(form, 0, 0, 0));
             n++;
         }
-        void Schatten(float x, float y, float breit)
+        void Schatten(float x, float y, float breit, Color? farbe = null, float z = 0)
         {
             if (y > -50)
             {
                 // liegt auf dem Boden: flach gelegt
-                _schein.SetInstanceTransform(n, new(new Basis(new(breit, 0, 0), new(0, 0, -0.55f * breit), new(0, 1, 0)), new(x, y + 0.02f, 0)));
-                _schein.SetInstanceColor(n, Colors.Black);
+                _schein.SetInstanceTransform(n, new(new Basis(new(breit, 0, 0), new(0, 0, -0.55f * breit), new(0, 1, 0)), new(x, y + 0.02f, z)));
+                _schein.SetInstanceColor(n, farbe ?? Colors.Black);
                 _schein.SetInstanceCustomData(n++, new(3, 0, 0, 0));
             }
         }
         Schatten(ort.X, boden, Math.Clamp(0.75f - ((ort.Y - boden) * 0.08f), 0.3f, 0.75f));
         var (orange, tuerkis) = (new Color("ff6a1a"), new Color("2fe6d6"));
+        if (_holoDa > 0)
+        {
+            // Lichtfleck, aus dem das Hologramm aufsteigt
+            Schatten(_holo.Position.X, _holo.Position.Y, 1.1f, tuerkis with { A = _holoDa }, HoloTiefe);
+        }
         foreach (var g in _lauf.Gegner)
         {
             if (Math.Abs(g.X - _lauf.X) > 14 || (g.Aus && !(g.IstRoboter && !g.IstAuge)) || g.IstSicherung)
@@ -630,9 +668,9 @@ public sealed partial class Neustart : ArkadeSpiel
                 continue;
             }
             Schatten(g.X, _lauf.BodenUnter(g.X, g.Y), g.IstAuge ? 0.55f : 1.2f);
-            if (g.Laedt > 0)
+            if (g.Feuert)
             {
-                // Ankuendigung: oranges Licht waechst an der Muendung
+                // Ankuendigung: oranges Licht waechst an der Muendung und bleibt an, bis die Salve vorbei ist
                 var w = 1 - (g.Laedt / _werte.Ankuendigung);
                 var (dx, dy) = g.IstAuge ? (g.ZielX - g.X, g.ZielY - g.Y) : (g.Richtung, 0f);
                 var lang = Math.Max(0.1f, MathF.Sqrt((dx * dx) + (dy * dy)));
