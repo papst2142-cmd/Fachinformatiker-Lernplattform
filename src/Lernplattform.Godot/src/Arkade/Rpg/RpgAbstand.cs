@@ -52,7 +52,8 @@ public static class RpgAbstand
             f.GliederHolen();
             f.Versatz *= MathF.Exp(-3f * zeit);
         }
-        for (var runde = 0; runde < 10; runde++)
+        // endet, sobald alle frei stehen: meist sofort, nur im dichten Gedraenge in mehreren Schritten
+        for (var runde = 0; runde < 40; runde++)
         {
             var ruhig = true;
             for (var i = 0; i < alle.Count; i++)
