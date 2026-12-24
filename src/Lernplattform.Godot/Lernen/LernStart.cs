@@ -182,6 +182,9 @@ public partial class LernStart : Control
             await Bild();
             GD.Print("LERNPROBE bereit seite=lernen zurueck_zur_app " + TippProbe.Text(TippProbe.Bildpunkte(_zurueckKnopf!))
                 + " rollen " + TippProbe.Text(TippProbe.Bildpunkte(seite))
+                + " rollen_max " + (int)Math.Max(0, seite.GetVScrollBar().MaxValue - seite.GetVScrollBar().Page)
+                + " fenster " + DisplayServer.WindowGetSize().X + " " + DisplayServer.WindowGetSize().Y
+                + " lage " + DisplayServer.WindowGetPosition().X + " " + DisplayServer.WindowGetPosition().Y
                 + (_lernSeite is LernRahmen { BeendenKnopf: { } b } ? " programm_beenden " + TippProbe.Text(TippProbe.Bildpunkte(b)) : ""));
             return;
         }
@@ -443,6 +446,13 @@ public partial class LernStart : Control
     private ScrollContainer? _rollen;
     private readonly GodotTeil.RollMessung _rollMessung = new();
 
+    /// <summary>
+    /// A 1.67.6 (EE-W8 A5): wie viele Fingerdruecke und wie viele Bildpunkte Fingerzug Godot bekommen hat (nur gezaehlt, nichts
+    /// behandelt). So trennt die Messzeile "der Finger kam nicht an" von "der Finger kam an, aber der Bildlauf bewegte sich nicht".
+    /// </summary>
+    private int _beruehrungen;
+    private double _zugPx;
+
     private readonly List<double> _bilderJeS = [];
     private double _sekunde;
     private int _tastaturMax;
@@ -470,6 +480,18 @@ public partial class LernStart : Control
     /// A 1.67.4 (EE-W7): Fenster schliessen beendet die Probe. A 1.67.6 (EE-W8 A3): die Zurueck-Taste und -Geste blaettert wie
     /// in der App eine Seite zurueck (Fragen-Lernen -> Startbildschirm); auf dem Startbildschirm beendet sie die Probe.
     /// </summary>
+    public override void _Input(InputEvent e)
+    {
+        if (e is InputEventScreenTouch { Pressed: true })
+        {
+            _beruehrungen++;
+        }
+        else if (e is InputEventScreenDrag d)
+        {
+            _zugPx += d.Relative.Length();
+        }
+    }
+
     public override void _Notification(int what)
     {
         if (_appOrdner is null)
@@ -589,6 +611,8 @@ public partial class LernStart : Control
             _messung["sekunden"] = _bilderJeS.Count;
         }
         _rollMessung.Eintragen(_messung);
+        _messung["beruehrungen"] = _beruehrungen;
+        _messung["zug_px"] = (long)_zugPx;
         _messung["schreiben_n"] = _schreibZaehler;
         _messung["schreiben_ms_max"] = Math.Round(_schreibMsMax, 1);
         return _messung.ToJsonString();
