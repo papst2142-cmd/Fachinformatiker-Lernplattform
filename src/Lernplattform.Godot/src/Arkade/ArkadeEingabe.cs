@@ -24,15 +24,7 @@ public static class ArkadeEingabe
             var neu = Aktion(id);
             foreach (var taste in (ArkadeBelegung.NurArkade(id) ? null : tasten?.Invoke(id)) ?? vorgabe)
             {
-                var code = OS.FindKeycodeFromString(ArkadeBelegung.GodotTaste(taste));
-                if (code != Key.None)
-                {
-                    Ereignis(id, new InputEventKey { Keycode = code, Device = -1 });
-                }
-                else if (taste.Length > 0)
-                {
-                    GD.PushWarning($"Arkade: Taste {taste} fuer {id} ist unbekannt");
-                }
+                TasteDazu(id, taste);
             }
             if (!neu)
             {
@@ -60,7 +52,23 @@ public static class ArkadeEingabe
     /// </summary>
     public static void Knopf(string aufgabe, string knopf)
     {
-        foreach (var e in InputMap.ActionGetEvents(aufgabe).Where(e => e is InputEventJoypadButton || (e is InputEventJoypadMotion { Axis: JoyAxis.TriggerLeft or JoyAxis.TriggerRight })))
+        BeiseiteLegen(aufgabe, e => e is InputEventJoypadButton || (e is InputEventJoypadMotion { Axis: JoyAxis.TriggerLeft or JoyAxis.TriggerRight }));
+        KnopfDazu(aufgabe, knopf);
+    }
+
+    /// <summary>
+    /// Andere Taste nur fuer dieses Spiel (Namen wie die Tastenbelegung), z. B. wenn zwei seiner Aufgaben ab Werk dieselbe haben; sonst wie
+    /// <see cref="Knopf"/>. <see cref="ArkadeBelegung.Doppelt"/> mit <see cref="Womit"/> findet solche Zusammenstoeße.
+    /// </summary>
+    public static void Taste(string aufgabe, string taste)
+    {
+        BeiseiteLegen(aufgabe, e => e is InputEventKey);
+        TasteDazu(aufgabe, taste);
+    }
+
+    private static void BeiseiteLegen(string aufgabe, Func<InputEvent, bool> welche)
+    {
+        foreach (var e in InputMap.ActionGetEvents(aufgabe).Where(welche))
         {
             InputMap.ActionEraseEvent(aufgabe, e);
             if (!NeueEreignisse.Remove((aufgabe, e)))
@@ -68,7 +76,19 @@ public static class ArkadeEingabe
                 Beiseite.Add((aufgabe, e));
             }
         }
-        KnopfDazu(aufgabe, knopf);
+    }
+
+    private static void TasteDazu(string aufgabe, string taste)
+    {
+        var code = OS.FindKeycodeFromString(ArkadeBelegung.GodotTaste(taste));
+        if (code != Key.None)
+        {
+            Ereignis(aufgabe, new InputEventKey { Keycode = code, Device = -1 });
+        }
+        else if (taste.Length > 0)
+        {
+            GD.PushWarning($"Arkade: Taste {taste} fuer {aufgabe} ist unbekannt");
+        }
     }
 
     /// <summary>Wie die Bildschirmknoepfe in diesem Spiel heissen (Aufgabe zu Name), fuer Schilder und Hinweise; nach <see cref="Einrichten"/>.</summary>
