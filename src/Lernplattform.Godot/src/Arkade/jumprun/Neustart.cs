@@ -49,9 +49,9 @@ public sealed partial class Neustart : ArkadeSpiel
         ArkadeEingabe.Knopf(ArkadeBelegung.Springen, "A");
         ArkadeEingabe.Knopf(ArkadeBelegung.Handeln, "X");
         ProbeLesen();
-        // vereinfachte Fassungen der Modelle (macht der Import von selbst) je nach Grafikstufe frueher nehmen; am Ende zurueck
+        // vereinfachte Fassungen der Modelle (macht der Import von selbst) je nach Grafikstufe frueher nehmen (auch auf Hoch unter 40 000 Dreiecken); am Ende zurueck
         _lodVorher = GetViewport().MeshLodThreshold;
-        GetViewport().MeshLodThreshold = Kontext.Grafik switch { ArkadeGrafik.Niedrig => 4, ArkadeGrafik.Mittel => 2, _ => 1 };
+        GetViewport().MeshLodThreshold = Kontext.Grafik switch { ArkadeGrafik.Niedrig => 4, ArkadeGrafik.Mittel => 2, _ => 1.8f };
         _einstellung = Laden();
         _werte = Werte.Lesen(Text("werte.json"));
         _level = Level.Lesen(Text("level/probe.json"));
@@ -461,7 +461,7 @@ public sealed partial class Neustart : ArkadeSpiel
             if (_level.Dinge[i] is { Art: "waffe" or "karte" } d && !_lauf.DingFertig[i] && Math.Abs(d.X - _lauf.X) < 14)
             {
                 Schatten(d.X, d.Y, 0.5f);
-                Dazu(new(d.X, d.Y + 0.75f, -0.4f), 1.1f, 1.1f, 0, tuerkis with { A = 0.35f + (0.1f * MathF.Sin(_zeit * 3)) }, 0);
+                Dazu(new(d.X, d.Y + 0.75f, -0.4f), 1.3f, 1.3f, 0, tuerkis with { A = 0.8f + (0.2f * MathF.Sin(_zeit * 3)) }, 3);
             }
         }
         foreach (var s in _lauf.Schuesse)
