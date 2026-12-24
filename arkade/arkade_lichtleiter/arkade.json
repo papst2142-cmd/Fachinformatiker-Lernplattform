@@ -1,1 +1,1 @@
-{"kennung":"arkade_lichtleiter","titel":"Lichtleiter","stand":1,"braucht_app":"1.67.3","startszene":"res://arkade/arkade_lichtleiter/start.tscn","erfolge":["arkade_lichtleiter_riff","arkade_lichtleiter_tangwald","arkade_lichtleiter_wrackfeld"]}
+{"kennung":"arkade_lichtleiter","titel":"Lichtleiter","stand":1,"braucht_app":"1.67.3","startszene":"res://arkade/arkade_lichtleiter/start.tscn","erfolge":["arkade_lichtleiter_riff","arkade_lichtleiter_tangwald","arkade_lichtleiter_wrackfeld","arkade_lichtleiter_netzgrund"]}

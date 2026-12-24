@@ -18,7 +18,7 @@ public sealed partial class Klang(float laut) : Node
     {
         [Ereignis.Ring] = "ring", [Ereignis.SignalDurch] = "durch", [Ereignis.BalkenWeg] = "balken", [Ereignis.Lahm] = "lahm",
         [Ereignis.KrabbeGetroffen] = "krabbe", [Ereignis.KrabbeSchneidet] = "klappern", [Ereignis.Entdeckt] = "hinweis", [Ereignis.MineGegriffen] = "greifen", [Ereignis.MineGeworfen] = "greifen",
-        [Ereignis.MineKnall] = "knall", [Ereignis.Kiste] = "kiste", [Ereignis.Hinweis] = "hinweis", [Ereignis.Geschafft] = "geschafft", [Ereignis.Verloren] = "verloren",
+        [Ereignis.MineKnall] = "knall", [Ereignis.Kiste] = "kiste", [Ereignis.NetzBeginn] = "greifen", [Ereignis.NetzWeg] = "krabbe", [Ereignis.Hinweis] = "hinweis", [Ereignis.Geschafft] = "geschafft", [Ereignis.Verloren] = "verloren",
     };
 
     public override void _Ready()

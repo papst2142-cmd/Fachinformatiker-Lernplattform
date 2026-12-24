@@ -1,8 +1,9 @@
 ﻿Lichtleiter - Testprogramm für Windows
 ======================================
 
-Das ist ein Prototyp zum Ausprobieren: drei Abschnitte des Automaten-Spiels, "Riff"
-(am Tag und bei Nacht), "Tangwald" und "Wrackfeld". Die Mission wählst du auf der Starttafel.
+Das ist ein Prototyp zum Ausprobieren: vier Abschnitte des Automaten-Spiels, "Riff"
+(am Tag und bei Nacht), "Tangwald", "Wrackfeld" und "Netzgrund". Den Abschnitt wählst du
+auf der Seekarte der Starttafel.
 Es gehört nicht zur Lernplattform, wird nicht installiert und ändert dort nichts.
 
 Starten
@@ -25,7 +26,8 @@ Tastatur und Maus
   Maus               zielen mit dem Fadenkreuz
   Linke Maustaste    Echolot zum Fadenkreuz (halten): drängt Rostkrabben weg,
                      findet Brüche unter Tang
-  Rechte Maustaste   Greifarm: Bruch flicken (halten), Mine packen,
+  Rechte Maustaste   Greifarm: Bruch flicken und Netz schneiden (halten),
+                     Mine packen,
                      noch einmal: zum Fadenkreuz werfen
   Leertaste, F       Echolot und Greifarm ohne Maus, das Spiel hilft beim Zielen
   Esc                Pause (dort steht auch die Übersicht der Tasten)
@@ -40,9 +42,10 @@ Controller (vor dem Start anschließen)
 
 Ziel
 Flicke jeden Bruch im Kabel, bevor das Lichtsignal dort ankommt. "Ruhig" ist langsamer
-und verzeiht mehr, "Normal" ist zügiger. Schilder auf hohen Masten im Hintergrund zeigen,
+und verzeiht mehr, "Normal" ist zügiger. Schilder auf Pfosten im Hintergrund zeigen,
 welche Taste gerade gebraucht wird, passend zu Maus, Tastatur oder Controller.
 Im Wrackfeld liegen viele Magnetminen: Ihr Knall trifft alles in der Nähe. Gepanzerte
 Krabben vertreibt nur eine Mine.
+Im Netzgrund treiben Fischernetze. Sie bremsen das Boot, der Greifarm schneidet sie auf.
 
 Löschen: einfach den entpackten Ordner löschen.

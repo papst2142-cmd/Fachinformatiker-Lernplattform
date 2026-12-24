@@ -36,6 +36,10 @@ public sealed partial class Meereswelt : Node3D
     private readonly Dictionary<float, float> _bueschel = [];
     private float _zeit;
     private float _armLaenge = 1f;
+    /// <summary>Halbe Breite dessen, was auf der Spielebene zu sehen ist.</summary>
+    private float _halb = 16;
+    /// <summary>Oberkante der Schilder in Bildschirmeinheiten: knapp unter der Anzeige.</summary>
+    private const float SchildOben = Anzeige.LeisteUnten + 10;
 
     private sealed class Fisch
     {
@@ -83,9 +87,6 @@ public sealed partial class Meereswelt : Node3D
 
     /// <summary>Hinweise in der Welt.</summary>
     public Schilder Schilder { get; }
-
-    /// <summary>Von wo bis wo oben im Bild keine Anzeige liegt, in Bildpunkten.</summary>
-    public Vector2 FreiOben { get; set; }
 
     private Color Wasser => Color.FromHtml(_abschnitt.Kulisse.Wasser is { Length: > 0 } w ? w : _abschnitt.Licht == "nacht" ? "#08304a" : "#1787a8");
 
@@ -138,7 +139,7 @@ public sealed partial class Meereswelt : Node3D
         foreach (var (name, zahl) in new[]
         {
             // Spielfiguren und Kabelteile, danach Kulisse
-            ("krabbe", 8), ("schere", 16), ("qualle", 6), ("stromfeld", 6), ("mine", 14), ("kiste", 6), ("bruch", 12), ("muffe", 40), ("ring", 16), ("verstaerker", 1), ("funke", 60),
+            ("krabbe", 8), ("schere", 16), ("qualle", 6), ("stromfeld", 6), ("mine", 14), ("kiste", 6), ("netz", 6), ("bruch", 12), ("muffe", 40), ("ring", 16), ("verstaerker", 1), ("funke", 60),
             ("fels", 70), ("saeule", 30), ("gras", 110), ("fass", 14), ("container", 14), ("wrack", 3), ("panzer", 8), ("blase", 60),
         })
         {
@@ -237,7 +238,7 @@ public sealed partial class Meereswelt : Node3D
         }
         for (var i = 0; i < 46; i++)
         {
-            _blasen.Add((new Vector3(z.NextSingle() * 44f, z.NextSingle() * 15f, -9f + (z.NextSingle() * 11f)), 0.05f + (z.NextSingle() * 0.08f), 0.4f + (z.NextSingle() * 0.7f)));
+            _blasen.Add((new Vector3(z.NextSingle() * 52f, z.NextSingle() * 17f, -9f + (z.NextSingle() * 11f)), 0.05f + (z.NextSingle() * 0.08f), 0.4f + (z.NextSingle() * 0.7f)));
         }
     }
 
@@ -248,7 +249,7 @@ public sealed partial class Meereswelt : Node3D
             foreach (var (ort, farbe) in liste)
             {
                 // je weiter hinten, desto breiter der sichtbare Streifen
-                if (Mathf.Abs(ort.Origin.X - mitte) < 14.5f - (ort.Origin.Z * 0.62f) + (name switch { "container" => 4f, "wrack" => 9f, _ => 1.5f }))
+                if (Mathf.Abs(ort.Origin.X - mitte) < _halb + 2f - (ort.Origin.Z * 0.62f) + (name switch { "container" => 4f, "wrack" => 9f, _ => 1.5f }))
                 {
                     _scharen[name].Dazu(ort, farbe);
                 }
@@ -258,13 +259,13 @@ public sealed partial class Meereswelt : Node3D
         {
             f.Ort.X += f.Tempo * (float)GetProcessDeltaTime();
             // wandert im Kreis mit dem Bild
-            var x = mitte - 22f + Mathf.PosMod(f.Ort.X - mitte + 22f, 44f);
+            var x = mitte - 26f + Mathf.PosMod(f.Ort.X - mitte + 26f, 52f);
             f.Ort.X = x;
             _scharen[f.Art].Dazu(new Transform3D(Basis.Identity, f.Ort + new Vector3(0, Mathf.Sin((_zeit * 0.7f) + f.Phase) * 0.3f, 0)), new Color(1, 1, 1, f.Phase / 6f));
         }
         foreach (var (ort, groesse, tempo) in _blasen)
         {
-            var x = mitte - 22f + Mathf.PosMod(ort.X - mitte, 44f);
+            var x = mitte - 26f + Mathf.PosMod(ort.X - mitte, 52f);
             var y = Mathf.PosMod(ort.Y + (_zeit * tempo), 15f) - 1f;
             if (y > 9.5f)
             {
@@ -285,7 +286,7 @@ public sealed partial class Meereswelt : Node3D
         var links = r.Links + weiter;
         var mitte = links + (r.Werte.FeldBreite / 2);
         KameraStellen(r, mitte);
-        Schilder.Zeigen(_kamera, FreiOben, r.Werte.FeldBreite, dt);
+        Schilder.Zeigen(_kamera, SchildOben / 720f * GetViewport().GetVisibleRect().Size.Y);
         foreach (var s in _scharen.Values)
         {
             s.Leeren();
@@ -307,24 +308,28 @@ public sealed partial class Meereswelt : Node3D
     {
         var bild = GetViewport().GetVisibleRect().Size;
         var tan = Mathf.Tan(Mathf.DegToRad(_kamera.Fov / 2));
-        var hoch = r.Werte.FeldHoehe + (Finger ? 5.2f : 2.4f);
+        // von oben: Anzeige, Streifen der Schilder, das Boot an seiner hoechsten Stelle, das Kabel; unten am Bildschirm noch Stick und Knoepfe
+        var boot = r.Werte.FeldHoehe - r.Werte.PlatzOben + 1.95f;
+        const float Oben = (SchildOben + Schilder.Hoch + 6) / 720f;
+        var hoch = Finger ? boot / (1 - Oben - 0.235f) : (boot + 1.7f) / (1 - Oben);
         // das ganze Feld muss passen, in der Hoehe und in der Breite (schmale Fenster ruecken weiter weg)
         var weit = Mathf.Max(hoch / 2 / tan, r.Werte.FeldBreite / 2 / tan / (bild.X / Mathf.Max(1f, bild.Y)));
-        // oben bleibt ueber dem hoechsten Punkt des Boots ein Streifen fuer die Hinweisschilder frei
-        _kamera.Position = new Vector3(mitte, r.Werte.FeldHoehe - (hoch / 2) + 0.7f, weit);
+        var sicht = weit * tan * 2;
+        _halb = sicht / 2 * bild.X / Mathf.Max(1f, bild.Y);
+        _kamera.Position = new Vector3(mitte, boot + ((Oben - 0.5f) * sicht), weit);
     }
 
     private void KabelZeigen(Regeln r, float weiter)
     {
         var signal = r.Signal + weiter;
-        for (var m = Mathf.Ceil((r.Links - 4f) / 6.5f) * 6.5f; m < r.Rechts + 4f; m += 6.5f)
+        for (var m = Mathf.Ceil((Mitte(r) - _halb - 1.5f) / 6.5f) * 6.5f; m < Mitte(r) + _halb + 1.5f; m += 6.5f)
         {
             if (r.Brueche.All(b => Mathf.Abs(b.Meter - m) > 1.3f))
             {
                 Muffe(AmKabel(m), m < signal);
             }
         }
-        foreach (var b in r.Brueche.Where(b => b.Meter > r.Links - 4f && b.Meter < r.Rechts + 4f))
+        foreach (var b in r.Brueche.Where(b => Sichtbar(r, b.Meter)))
         {
             var ort = AmKabel(b.Meter);
             if (b.Geflickt)
@@ -413,6 +418,7 @@ public sealed partial class Meereswelt : Node3D
 
         var haengt = ort + new Vector3(0.2f, -0.95f, 0.15f);
         var ziel = r.AmBruch is { } b ? new Vector3(b.Meter + (Mathf.Sin(_zeit * 11f) * 0.3f), _abschnitt.KabelHoehe(b.Meter) + 0.12f, 0.1f)
+            : r.AmNetz is { } netz ? new Vector3(Mathf.Clamp(haengt.X + 0.9f, netz.X - 1.2f, netz.X + 1.2f), Mathf.Clamp(haengt.Y + (Mathf.Sin(_zeit * 9f) * 0.7f), netz.Y - 1.6f, netz.Y + 1.6f), 1f)
             : r.AmArm is { } m ? new Vector3(m.X + weiter, m.Y + 0.55f, 0)
             : haengt + new Vector3(0.12f - (r.BootVX * 0.03f), -0.85f, 0);
         var strecke = ziel - haengt;
@@ -425,7 +431,7 @@ public sealed partial class Meereswelt : Node3D
         {
             ScheinwerferZeigen();
         }
-        if (r.AmBruch is not null)
+        if (r.AmBruch is not null || r.AmNetz is not null)
         {
             Licht(ziel, Color.FromHtml("#d8fbff"), 1.8f + Mathf.Sin(_zeit * 31f), 1f);
         }
@@ -537,13 +543,24 @@ public sealed partial class Meereswelt : Node3D
                 Licht(new Vector3(m.X + 0.3f, m.Y + 0.15f, 0.7f), Color.FromHtml("#ff3b2e"), 1.3f, 0.7f);
             }
         }
+        foreach (var n in r.Netze.Where(n => Sichtbar(r, n.X)))
+        {
+            // zerschnitten sinkt es zusammengefallen hinter das Kabel und bleibt dort liegen
+            var fall = Mathf.Min(1f, n.Sinkt / 1.6f);
+            var boden = _abschnitt.KabelHoehe(n.X);
+            var ruck = r.AmNetz == n || r.ImNetz == n ? Mathf.Sin(_zeit * 23f) * 0.035f : 0f;
+            var dreh = new Basis(Vector3.Up, (Mathf.Sin(n.X) * 0.25f) + ruck) * new Basis(Vector3.Back, (Mathf.Sin((_zeit * 0.7f) + n.X) * 0.05f * (1 - fall)) + (fall * 0.12f));
+            _scharen["netz"].Dazu(new Transform3D(dreh.ScaledLocal(new Vector3(1, 1 - (0.86f * fall), 1)), new Vector3(n.X, Mathf.Lerp(n.Y, boden + 0.1f, fall * fall), -2.4f * fall)), Colors.White);
+        }
         foreach (var k in r.Kisten.Where(k => !k.Weg && Sichtbar(r, k.X)))
         {
             _scharen["kiste"].Dazu(new Transform3D(new Basis(Vector3.Up, 0.4f + (Mathf.Sin(_zeit * 0.6f) * 0.4f)), new Vector3(k.X, k.Y + (Mathf.Sin(_zeit + k.X) * 0.15f), 0)), Colors.White);
         }
     }
 
-    private static bool Sichtbar(Regeln r, float x) => x > r.Links - 4f && x < r.Rechts + 4f;
+    private static float Mitte(Regeln r) => (r.Links + r.Rechts) / 2;
+
+    private bool Sichtbar(Regeln r, float x) => Mathf.Abs(x - Mitte(r)) < _halb + 3f;
 
     // ---------- Kurze Lichter ----------
 
@@ -557,6 +574,7 @@ public sealed partial class Meereswelt : Node3D
             case Ereignis.BalkenWeg: _lichter.Add(new Blitzlicht(ort, Color.FromHtml("#ff4a30"), 9f, 0.7f, true)); break;
             case Ereignis.MineKnall: _lichter.Add(new Blitzlicht(ort, Color.FromHtml("#ffb040"), 9f, 0.6f, true)); break;
             case Ereignis.Kiste: _lichter.Add(new Blitzlicht(ort, Color.FromHtml("#ffe27a"), 5f, 0.5f, true)); break;
+            case Ereignis.NetzWeg: _lichter.Add(new Blitzlicht(ort + Vector3.Back, Signallicht, 5f, 0.4f, true)); break;
             case Ereignis.Entdeckt: _lichter.Add(new Blitzlicht(ort + (Vector3.Back * 1.4f), Signallicht, 7f, 0.5f, false)); break;
             case Ereignis.KrabbeGetroffen: _lichter.Add(new Blitzlicht(ort + (Vector3.Up * 0.5f), Signallicht, 3.4f, 0.25f, false)); break;
             case Ereignis.NeuerBruch: _lichter.Add(new Blitzlicht(ort, Color.FromHtml("#ff7a3a"), 5f, 0.4f, true)); break;

@@ -21,7 +21,7 @@ public sealed partial class Schilderbuch : Node
         };
         geraete[ArkadeGeraet.Art.Controller]._Input(new InputEventJoypadButton { Pressed = true });
         // ohne Tasten sieht ein Schild bei jedem Geraet gleich aus
-        var offen = new Queue<(string Name, ArkadeGeraet.Art Art)>(texte.SelectMany(t => geraete.Keys.Where(a => t.Value.Zeile.Aufgaben.Count > 0 || a == default).Select(a => (t.Key, a))));
+        var offen = new Queue<(string Name, ArkadeGeraet.Art Art)>(texte.SelectMany(t => geraete.Keys.Where(a => t.Value.Zeilen.Any(z => z.Aufgaben.Count > 0) || a == default).Select(a => (t.Key, a))));
         while (offen.Count > 0)
         {
             var malt = new List<((string Name, ArkadeGeraet.Art Art) Was, ArkadeSchild Schild)>();
@@ -57,8 +57,8 @@ public sealed partial class Schilderbuch : Node
     private static Texture2D? Bild(ArkadeSchild s) => ((StandardMaterial3D)s.GetNode<MeshInstance3D>("Bild").MaterialOverride).AlbedoTexture;
 }
 
-/// <summary>Ein Schild aus <c>schilder.json</c>: eine Zeile und die Breite der Tafel.</summary>
-public sealed record Schildtext(ArkadeSchild.Zeile Zeile, float Breite)
+/// <summary>Ein Schild aus <c>schilder.json</c>: zwei gleich grosse Zeilen und die Breite der Tafel.</summary>
+public sealed record Schildtext(IReadOnlyList<ArkadeSchild.Zeile> Zeilen, float Breite)
 {
-    public ArkadeSchild Schild(ArkadeGeraet geraet, float unterkante) => new(geraet, [Zeile], Breite, unterkante);
+    public ArkadeSchild Schild(ArkadeGeraet geraet, float unterkante) => new(geraet, Zeilen, Breite, unterkante);
 }

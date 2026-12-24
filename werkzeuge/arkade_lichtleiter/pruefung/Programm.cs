@@ -83,6 +83,13 @@ foreach (var (mission, a) in missionen)
             var taub = Spiele(ruhig, new Automatik(15, mitEcholot: false).Naechste);
             Pruefe($"{mission}: {stufe}, ohne Echolot findet man die verdeckten Brueche nicht", taub.R.Ausgang == Ausgang.Verloren && taub.Zahl.GetValueOrDefault(Ereignis.Entdeckt) == 0, Kurz(taub));
         }
+        if (a.Vorkommen.Any(v => v.Art == "netz"))
+        {
+            var mit = Spiele(ruhig, new Automatik().Naechste);
+            var ueber = a.Vorkommen.Where(v => v.Art == "netz" && a.Vorkommen.Any(b => b.Art == "bruch" && b.Meter == v.Meter)).Select(v => v.Meter).ToHashSet();
+            var geflickt = mit.R.Brueche.Where(b => b.Geflickt && ueber.Contains(b.Meter)).ToList();
+            Pruefe($"{mission}: {stufe}, unter einem Netz wird erst nach dem Aufschneiden geflickt", geflickt.Count > 0 && geflickt.All(b => mit.R.Netze.Single(n => n.X == b.Meter).Weg), $"{geflickt.Count} von {ueber.Count} Bruechen, {mit.Zahl.GetValueOrDefault(Ereignis.NetzWeg)} von {mit.R.Netze.Count} Netzen geschnitten");
+        }
         var ohne = new Automatik(15, mitEcholot: false, kenntAlles: true);
         daneben = 0;
         var o = Spiele(ruhig, ohne.Naechste);
@@ -101,7 +108,7 @@ foreach (var (mission, a) in missionen)
                 Pruefe($"{mission}: {stufe}, {reaktion / 60.0:0.00} s Reaktion, Werfen lohnt sich", nie.Zahl.GetValueOrDefault(Ereignis.MineGeworfen) == 0 && mit.R.Punkte > nie.R.Punkte + werte.PunkteBalken, $"{mit.R.Punkte} statt {nie.R.Punkte} Punkte");
             }
         }
-        else
+        else if (a.Vorkommen.Any(v => v.Art == "mine"))
         {
             Pruefe($"{mission}: {stufe}, geworfene Minen treffen", wuerfe > 0 && treffer == wuerfe && daneben == 0, $"{treffer} von {wuerfe}");
         }
@@ -191,6 +198,26 @@ foreach (var (dx, dy) in new[] { (7f, 1f), (6f, -1.5f), (-5f, 1f), (2f, 3f) })
     wurfWeg = MathF.Max(wurfWeg, naechst);
 }
 Pruefe("Maus: geworfene Mine fliegt zum Zeiger", wurfWeg < 0.5f, $"4 Richtungen, hoechstens {wurfWeg:0.00} m daneben");
+
+// Treibnetz: bremst das Boot, bis der Greifarm es aufschneidet
+(float Weg, bool Offen) Durchs(bool mitNetz, bool schneiden)
+{
+    var netz = mitNetz ? "{\"meter\":16,\"art\":\"netz\",\"hoehe\":5}" : "";
+    var r = new Regeln(Abschnitt.Lesen("{\"laenge\":80,\"tempo_ruhig\":2,\"tempo_normal\":2,\"wellen\":[0,1,0,1],\"vorkommen\":[" + netz + "]}"), werte, false);
+    while (r.BootX < 14.6f)
+    {
+        r.Schritt(new Eingabe(1, Math.Clamp(5 - r.BootY, -1, 1), false, false));
+    }
+    var von = r.BootX;
+    for (var i = 0; i < 90; i++)
+    {
+        r.Schritt(new Eingabe(1, 0, false, schneiden));
+    }
+    return (r.BootX - von, mitNetz && r.Netze[0].Weg);
+}
+
+var (frei, haengt, auf) = (Durchs(false, false), Durchs(true, false), Durchs(true, true));
+Pruefe("Netz: bremst, aufgeschnitten ist der Weg frei", haengt.Weg < frei.Weg * 0.5f && !haengt.Offen && auf.Offen && auf.Weg > haengt.Weg * 1.4f, $"in 1,5 s frei {frei.Weg:0.0} m, im Netz {haengt.Weg:0.0} m, mit Schneiden {auf.Weg:0.0} m");
 
 // Das U-Boot (Form, Kuppel, Lampe, Farben) und die Fische sind von Nico abgenommen und bleiben, wie sie sind
 foreach (var zeile in File.ReadLines(Path.Combine(AppContext.BaseDirectory, "abgenommen.sha256")).Where(z => z.Length > 0 && z[0] != '#'))

@@ -29,6 +29,8 @@ public enum Ereignis
     MineGeworfen,
     MineKnall,
     Kiste,
+    NetzBeginn,
+    NetzWeg,
     Hinweis,
     Geschafft,
     Verloren,
@@ -114,6 +116,18 @@ public sealed class Kiste(float x, float y)
     public bool Weg { get; internal set; }
 }
 
+/// <summary>Treibnetz: bremst das Boot, bis der Greifarm es aufschneidet.</summary>
+public sealed class Treibnetz(float x, float y)
+{
+    public float X { get; } = x;
+    public float Y { get; } = y;
+    /// <summary>0 bis 1; ein angeschnittenes behaelt seinen Fortschritt.</summary>
+    public float Fortschritt { get; internal set; }
+    /// <summary>Nach dem Aufschneiden: sinkt seit so vielen Sekunden zu Boden (nur noch Anzeige).</summary>
+    public float Sinkt { get; internal set; }
+    public bool Weg => Sinkt > 0;
+}
+
 public sealed class Ring
 {
     public float X { get; internal set; }
@@ -141,6 +155,7 @@ public sealed class Regeln
     private readonly List<Qualle> _quallen = [];
     private readonly List<Mine> _minen = [];
     private readonly List<Kiste> _kisten = [];
+    private readonly List<Treibnetz> _netze = [];
     private readonly List<Ring> _ringe = [];
     private readonly List<Meldung> _meldungen = [];
     private readonly Queue<Vorkommen> _hinweise;
@@ -165,6 +180,7 @@ public sealed class Regeln
                 case "qualle": _quallen.Add(new Qualle(v.Meter, v.Hoehe, v.Meter % (werte.QualleAn + werte.QualleAus)) { Y = y }); break;
                 case "mine": _minen.Add(new Mine(v.Meter, y)); break;
                 case "kiste": _kisten.Add(new Kiste(v.Meter, y)); break;
+                case "netz": _netze.Add(new Treibnetz(v.Meter, y)); break;
             }
         }
         _hinweise = new Queue<Vorkommen>(abschnitt.Vorkommen.Where(v => v.Art == "hinweis").OrderBy(v => v.Meter));
@@ -189,6 +205,10 @@ public sealed class Regeln
     /// <summary>Der Bruch, an dem der Greifarm gerade arbeitet.</summary>
     public Bruch? AmBruch { get; private set; }
     public Mine? AmArm { get; private set; }
+    /// <summary>Das Netz, das der Greifarm gerade schneidet.</summary>
+    public Treibnetz? AmNetz { get; private set; }
+    /// <summary>Das Netz, in dem das Boot haengt.</summary>
+    public Treibnetz? ImNetz { get; private set; }
 
     /// <summary>Linker Bildrand in Metern: das Bild wandert mit dem Signal.</summary>
     public float Links => Signal - _w.SignalAbstand;
@@ -200,6 +220,7 @@ public sealed class Regeln
     public IReadOnlyList<Qualle> Quallen => _quallen;
     public IReadOnlyList<Mine> Minen => _minen;
     public IReadOnlyList<Kiste> Kisten => _kisten;
+    public IReadOnlyList<Treibnetz> Netze => _netze;
     public IReadOnlyList<Ring> Ringe => _ringe;
 
     /// <summary>Ein Schritt. Die Liste gilt bis zum naechsten Aufruf.</summary>
@@ -223,6 +244,7 @@ public sealed class Regeln
         {
             e = default;
         }
+        NetzeBewegen();
         ArmBewegen(e);
         BootBewegen(e);
         RingeBewegen(e);
@@ -249,7 +271,12 @@ public sealed class Regeln
         }
         if (!e.Greifarm || AmArm is not null)
         {
+            AmNetz = null;
             BruchLoslassen();
+            return;
+        }
+        if (AmBruch is null && NetzSchneiden())
+        {
             return;
         }
         if (AmBruch is null)
@@ -279,6 +306,47 @@ public sealed class Regeln
                 Punkte += am.VonKrabbe ? 0 : _w.PunkteBruch;
                 Melden(Ereignis.Geflickt, am.Meter, _a.KabelHoehe(am.Meter));
             }
+        }
+    }
+
+    /// <summary>Haelt der Spieler den Greifarm an einem Netz, schneidet er es auf. Ein Netz ueber einem Bruch geht vor: erst danach kommt der Arm hinunter.</summary>
+    private bool NetzSchneiden()
+    {
+        var n = _netze.Where(n => !n.Weg && ZumNetz(n, BootX, BootY) <= 0.6f).MinBy(n => MathF.Abs(n.X - BootX));
+        if (n is null)
+        {
+            AmNetz = null;
+            return false;
+        }
+        if (AmNetz != n)
+        {
+            AmNetz = n;
+            Melden(Ereignis.NetzBeginn, n.X, n.Y);
+        }
+        n.Fortschritt += Takt / _w.NetzDauer;
+        if (n.Fortschritt >= 1f)
+        {
+            (n.Fortschritt, n.Sinkt, AmNetz) = (1f, Takt, null);
+            Punkte += _w.PunkteNetz;
+            Melden(Ereignis.NetzWeg, n.X, n.Y);
+        }
+        return true;
+    }
+
+    /// <summary>Abstand eines Punktes vom Rand des Netzes, 0 = darin.</summary>
+    private float ZumNetz(Treibnetz n, float x, float y) =>
+        Abstand(MathF.Max(0, MathF.Abs(x - n.X) - _w.NetzBreite), MathF.Max(0, MathF.Abs(y - n.Y) - _w.NetzHoehe), 0, 0);
+
+    private void NetzeBewegen()
+    {
+        foreach (var n in _netze.Where(n => n.Weg))
+        {
+            n.Sinkt += Takt;
+        }
+        ImNetz = _netze.FirstOrDefault(n => !n.Weg && ZumNetz(n, BootX, BootY) < _w.BootRadius * 0.5f);
+        if (AmNetz is not null && Lahm > 0)
+        {
+            AmNetz = null;
         }
     }
 
@@ -325,8 +393,10 @@ public sealed class Regeln
         }
         else
         {
-            BootX += (Tempo + BootVX) * Takt;
-            BootY += BootVY * Takt;
+            // im Netz haengt das Boot fast fest, waehrend das Bild weiterwandert
+            var frei = ImNetz is null ? 1f : _w.NetzFahrt;
+            BootX += (Tempo + BootVX) * frei * Takt;
+            BootY += BootVY * frei * Takt;
         }
         BootX = Math.Clamp(BootX, Links + 1.6f, Rechts - 1.6f);
         BootY = Math.Clamp(BootY, _a.KabelHoehe(BootX) + _w.MindestHoehe, _w.FeldHoehe - _w.PlatzOben);

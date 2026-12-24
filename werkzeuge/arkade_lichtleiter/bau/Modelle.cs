@@ -19,6 +19,7 @@ public static class Modelle
         yield return ("stromfeld", Stromfeld());
         yield return ("mine", Mine());
         yield return ("kiste", Kiste());
+        yield return ("netz", Treibnetz());
         yield return ("bruch", Bruch());
         // alte und neue Muffe sind dasselbe Netz, Farbe und Leuchten kommen je Stueck aus der Meereswelt
         yield return ("muffe", new Netz().Mit("#ffffff", 1f).Gedreht(6, (-0.42f, 0.36f), (0.42f, 0.36f)));
@@ -323,6 +324,41 @@ public static class Modelle
     }
 
     /// <summary>Tanghalm mit durchgehendem Stiel, jedes Blatt beginnt am Stiel; <c>tang.gdshader</c> biegt ihn. Blaetter sind von beiden Seiten zu sehen.</summary>
+    /// <summary>Treibnetz nach Skizze 4: Seile, oben Schwimmer, unten Gewichte; der Bauch zeigt zur Kamera, damit ein Boot darin hinter den Maschen steht.</summary>
+    private static Netz Treibnetz()
+    {
+        const int Breit = 6, Hoch = 5;
+        var n = new Netz().Mit("#cfc79c");
+        for (var i = 0; i <= Breit; i++)
+        {
+            for (var j = 0; j <= Hoch; j++)
+            {
+                if (i < Breit)
+                {
+                    n.Stange(Knoten(i, j), Knoten(i + 1, j), 0.04f, 0.04f, 3);
+                }
+                if (j < Hoch)
+                {
+                    n.Stange(Knoten(i, j), Knoten(i, j + 1), 0.04f, 0.04f, 3);
+                }
+            }
+        }
+        for (var i = 0; i <= Breit; i++)
+        {
+            var (unten, oben) = (Knoten(i, 0), Knoten(i, Hoch));
+            n.Mit("#d9702b").Ort(oben.X, oben.Y, oben.Z).Kugel(0.2f, 0);
+            n.Mit(Eisen).Ort(unten.X, unten.Y, unten.Z).Kugel(0.14f, 0);
+        }
+        return n;
+
+        static Vector3 Knoten(int i, int j)
+        {
+            var (x, y) = ((2f * i / Breit) - 1, (2f * j / Hoch) - 1);
+            // oben und unten in der Mitte durchhaengend, rechts etwas hoeher
+            return new Vector3((x * 1.9f) - (y * 0.15f) + (0.1f * Mathf.Sin(y * 3f)), (y * 1.95f) + (x * x * 0.36f) - 0.15f + (x * 0.1f), 1.15f - (x * x * 0.9f) - (y * y * 0.2f));
+        }
+    }
+
     private static Netz Tang()
     {
         const float Hoehe = 2.2f;

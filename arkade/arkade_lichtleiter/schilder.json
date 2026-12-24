@@ -1,12 +1,14 @@
 {
-  "hinweis_schweben": {"text": "Schweben", "tasten": ["schweben"], "breite": 5.2},
-  "hinweis_flicken": {"text": "Bruch flicken: halten", "tasten": ["greifarm"], "breite": 5.8},
-  "hinweis_kiste": {"text": "Bonuskiste einsammeln", "tasten": [], "breite": 5.2},
-  "hinweis_krabbe": {"text": "Krabbe wegdrängen", "tasten": ["echolot"], "breite": 6.2},
-  "hinweis_tang": {"text": "Tang absuchen", "tasten": ["echolot"], "breite": 5.2},
-  "hinweis_qualle": {"text": "Warte, bis der Strom aus ist", "tasten": [], "breite": 6.2},
-  "hinweis_mine": {"text": "Mine packen, werfen", "tasten": ["greifarm", "greifarm"], "breite": 6.2},
-  "hinweis_wurf": {"text": "Minen auf Störer werfen", "tasten": ["greifarm", "greifarm"], "breite": 7.2},
-  "hinweis_panzer": {"text": "Panzer? Nur Minen helfen", "tasten": [], "breite": 5.8},
-  "hinweis_kette": {"text": "Der Knall zündet Nachbarminen", "tasten": [], "breite": 6.8}
+  "hinweis_schweben": {"breite": 6.1, "zeilen": [{"text": "Schweben", "tasten": ["schweben"]}, {"text": "Das Signal läuft von selbst", "tasten": []}]},
+  "hinweis_flicken": {"breite": 7.0, "zeilen": [{"text": "Bruch flicken", "tasten": ["greifarm"]}, {"text": "Darüber schweben und halten", "tasten": []}]},
+  "hinweis_kiste": {"breite": 6.2, "zeilen": [{"text": "Bonuskiste", "tasten": []}, {"text": "Schwebe einfach hindurch", "tasten": []}]},
+  "hinweis_krabbe": {"breite": 6.5, "zeilen": [{"text": "Wegdrängen", "tasten": ["echolot"]}, {"text": "Halten, bis die Krabbe flieht", "tasten": []}]},
+  "hinweis_tang": {"breite": 6.7, "zeilen": [{"text": "Tang absuchen", "tasten": ["echolot"]}, {"text": "Der Schall zeigt Brüche", "tasten": []}]},
+  "hinweis_qualle": {"breite": 6.3, "zeilen": [{"text": "Störqualle", "tasten": []}, {"text": "Warte, bis ihr Strom aus ist", "tasten": []}]},
+  "hinweis_mine": {"breite": 6.2, "zeilen": [{"text": "Mine packen", "tasten": ["greifarm"]}, {"text": "Mine werfen", "tasten": ["greifarm"]}]},
+  "hinweis_wurf": {"breite": 7.3, "zeilen": [{"text": "Mine packen", "tasten": ["greifarm"]}, {"text": "Auf Störer werfen", "tasten": ["greifarm"]}]},
+  "hinweis_panzer": {"breite": 5.9, "zeilen": [{"text": "Gepanzerte Krabbe", "tasten": []}, {"text": "Nur Minen vertreiben sie", "tasten": []}]},
+  "hinweis_kette": {"breite": 5.3, "zeilen": [{"text": "Großer Knall", "tasten": []}, {"text": "Trifft alles in der Nähe", "tasten": []}]},
+  "hinweis_netz": {"breite": 6.8, "zeilen": [{"text": "Netz schneiden", "tasten": ["greifarm"]}, {"text": "Hineinschweben und halten", "tasten": []}]},
+  "hinweis_netzbruch": {"breite": 6.6, "zeilen": [{"text": "Netz über dem Bruch", "tasten": []}, {"text": "Erst schneiden, dann flicken", "tasten": []}]}
 }

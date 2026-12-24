@@ -49,6 +49,11 @@ public sealed record Werte
     /// <summary>So weit reicht der Knall einer geworfenen Mine, und nach dieser Pause gehen die Minen daneben hoch.</summary>
     public float KnallWeite { get; init; }
     public float KnallPause { get; init; }
+    /// <summary>Halbe Breite und Hoehe eines Treibnetzes, wie viel Fahrt dem Boot darin bleibt (0 bis 1) und wie lange der Greifarm schneidet.</summary>
+    public float NetzBreite { get; init; }
+    public float NetzHoehe { get; init; }
+    public float NetzFahrt { get; init; }
+    public float NetzDauer { get; init; }
     public float KistenRadius { get; init; }
     public float BruchAbstand { get; init; }
     /// <summary>So lange leuchtet ein verdeckter Bruch nach einem Schallring.</summary>
@@ -56,6 +61,7 @@ public sealed record Werte
     public float EcholotSicht { get; init; }
     public int PunkteBruch { get; init; }
     public int PunkteGegner { get; init; }
+    public int PunkteNetz { get; init; }
     public int PunkteKiste { get; init; }
     public int PunkteBalken { get; init; }
 
@@ -66,9 +72,9 @@ public sealed record Werte
 public sealed record Vorkommen
 {
     public float Meter { get; init; }
-    /// <summary><c>bruch</c>, <c>krabbe</c>, <c>qualle</c>, <c>mine</c>, <c>kiste</c>, <c>tang</c> (dichter Bueschel ohne Bruch) oder <c>hinweis</c>.</summary>
+    /// <summary><c>bruch</c>, <c>krabbe</c>, <c>qualle</c>, <c>mine</c>, <c>kiste</c>, <c>netz</c>, <c>tang</c> (dichter Bueschel ohne Bruch) oder <c>hinweis</c>.</summary>
     public string Art { get; init; } = "";
-    /// <summary>Hoehe ueber dem Kabel (Qualle, Mine, Kiste).</summary>
+    /// <summary>Hoehe ueber dem Kabel (Qualle, Mine, Kiste, Mitte eines Netzes).</summary>
     public float Hoehe { get; init; }
     /// <summary>Nur Bruch: liegt unter dichtem Tang, erst das Echolot laesst ihn leuchten.</summary>
     public bool Verdeckt { get; init; }
@@ -100,7 +106,7 @@ public sealed record Abschnitt
     public IReadOnlyList<Vorkommen> Vorkommen { get; init; } = [];
     public Kulissenplan Kulisse { get; init; } = new();
 
-    public static readonly IReadOnlySet<string> Arten = new HashSet<string>(StringComparer.Ordinal) { "bruch", "krabbe", "qualle", "mine", "kiste", "tang", "hinweis" };
+    public static readonly IReadOnlySet<string> Arten = new HashSet<string>(StringComparer.Ordinal) { "bruch", "krabbe", "qualle", "mine", "kiste", "netz", "tang", "hinweis" };
 
     public bool Nacht => Licht == "nacht";
 

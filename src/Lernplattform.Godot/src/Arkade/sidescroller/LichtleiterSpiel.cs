@@ -5,7 +5,7 @@ namespace Lernplattform.GodotSpiel.Arkade.SideScroller;
 
 /// <summary>
 /// Automatenspiel „Lichtleiter“ (Weisungen ARK-1/ARK-2, Konzept Fassung 3): ein kleines Reparatur-U-Boot flickt ein Internetkabel vor dem
-/// laufenden Signal. Stufe 1 des Konzepts: bisher „Riff“ (am Tag und bei Nacht) und „Tangwald“. Dieses Skript verbindet <see cref="Regeln"/> (rechnen),
+/// laufenden Signal. Stufe 1 des Konzepts: bisher „Riff“ (am Tag und bei Nacht), „Tangwald“, „Wrackfeld“ und „Netzgrund“. Dieses Skript verbindet <see cref="Regeln"/> (rechnen),
 /// <see cref="Meereswelt"/> (zeichnen), <see cref="Anzeige"/> und <see cref="Klang"/>; Zahlen, Texte und Modelle kommen aus dem Paket.
 /// Zum Pruefen: <c>--wiedergabe &lt;datei&gt;</c> spielt aufgezeichnete Eingaben ab (<c>--ab &lt;sekunde&gt;</c> springt vor), <c>--zaehlen</c> meldet Dreiecke und Zeichenaufrufe,
 /// <c>--mission &lt;datei ohne .json&gt;</c> waehlt die Mission.
@@ -125,12 +125,13 @@ public partial class LichtleiterSpiel : ArkadeSpiel
 
     private static string Lesen(string datei) => Godot.FileAccess.GetFileAsString(Ordner + datei) is { Length: > 0 } t ? t : throw new FileNotFoundException(Ordner + datei);
 
-    /// <summary>Hinweistafeln aus dem Paket: je Schluessel Text, Aufgaben (<c>schweben</c>, <c>echolot</c>, <c>greifarm</c>) und Breite.</summary>
+    /// <summary>Hinweistafeln aus dem Paket: je Schluessel zwei Zeilen mit Text und Aufgaben (<c>schweben</c>, <c>echolot</c>, <c>greifarm</c>) und Breite.</summary>
     private static Dictionary<string, Schildtext> Schilder(string json)
     {
         using var d = JsonDocument.Parse(json);
-        return d.RootElement.EnumerateObject().ToDictionary(s => s.Name, s => new Schildtext(new(
-            s.Value.GetProperty("text").GetString()!, [.. s.Value.GetProperty("tasten").EnumerateArray().SelectMany(t => Tasten.Aufgaben(t.GetString()!))]), s.Value.GetProperty("breite").GetSingle()));
+        return d.RootElement.EnumerateObject().ToDictionary(s => s.Name, s => new Schildtext(
+            [.. s.Value.GetProperty("zeilen").EnumerateArray().Select(z => new ArkadeSchild.Zeile(z.GetProperty("text").GetString()!, [.. z.GetProperty("tasten").EnumerateArray().SelectMany(t => Tasten.Aufgaben(t.GetString()!))]))],
+            s.Value.GetProperty("breite").GetSingle()));
     }
 
     // ---------- Ablauf ----------
@@ -167,7 +168,8 @@ public partial class LichtleiterSpiel : ArkadeSpiel
     {
         _anzeige.TafelZeigen(_texte["titel"], [_texte["untertitel"]], false,
             (_texte["ruhig"], () => Neu(true)), (_texte["normal"], () => Neu(false)), (_texte["zurueck"], Verlassen));
-        _anzeige.MissionenZeigen([.. _missionen.Select(m => m.Abschnitt)], _mission, MissionWaehlen);
+        var bestwerte = BestwerteLesen();
+        _anzeige.KarteZeigen([.. _missionen.Select(m => m.Abschnitt)], _mission, i => bestwerte.ContainsKey(BestwertName(i, true)) || bestwerte.ContainsKey(BestwertName(i, false)), MissionWaehlen);
     }
 
     private void Pausieren() => Pausieren("");
@@ -232,15 +234,15 @@ public partial class LichtleiterSpiel : ArkadeSpiel
     }
 
     /// <summary>Je Mission und Stufe; die erste Mission behaelt ihre alten Namen, damit schon erreichte Bestwerte bleiben.</summary>
-    private string BestwertName(bool ruhig) => (_mission == 0 ? "" : _missionen[_mission].Datei + "_") + (ruhig ? "ruhig" : "normal");
+    private string BestwertName(int mission, bool ruhig) => (mission == 0 ? "" : _missionen[mission].Datei + "_") + (ruhig ? "ruhig" : "normal");
 
-    private int Bestwert(bool ruhig) => BestwerteLesen().GetValueOrDefault(BestwertName(ruhig));
+    private int Bestwert(bool ruhig) => BestwerteLesen().GetValueOrDefault(BestwertName(_mission, ruhig));
 
     /// <summary>true = neuer Bestwert.</summary>
     private bool BestwertMerken(Regeln r)
     {
         var alle = BestwerteLesen();
-        var stufe = BestwertName(r.Ruhig);
+        var stufe = BestwertName(_mission, r.Ruhig);
         if (r.Punkte <= alle.GetValueOrDefault(stufe))
         {
             return false;
@@ -285,11 +287,10 @@ public partial class LichtleiterSpiel : ArkadeSpiel
             EndeTafel(r);
         }
         _anzeige.Fadenkreuz = _kreuz.An = _laeuft && Geraet.Maus;
-        _welt.FreiOben = _anzeige.FreiOben();
         _welt.Zeigen(r, (float)dt, _laeuft ? (float)(_rest / Regeln.Takt) : 0f);
         _anzeige.Zeigen(r, _welt.Kamera);
         Zaehlen(delta);
-        _pruefung?.Bild(_welt.Schilder, _welt.Kamera, _welt.Boot, _anzeige.Felder(), dt);
+        _pruefung?.Bild(_schilder, _anzeige.LeistenGross, _welt.Schilder, _welt.Kamera, _welt.Boot, _anzeige.Felder(), dt);
     }
 
     /// <summary>Am PC faehrt W A S D, die Maus zielt (Nico 24.12.2026): der Punkt der Spielebene unter dem Zeiger, sonst null.</summary>

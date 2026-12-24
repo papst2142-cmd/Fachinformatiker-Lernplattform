@@ -85,6 +85,16 @@ public sealed class Automatik(int reaktion = 15, bool mitEcholot = true, bool ke
         {
             (zx, zy) = (kiste.X, kiste.Y);
         }
+        // Netz: haengt er drin oder liegt eins ueber dem Bruch, aufschneiden; sonst drumherum
+        var netz = r.Netze.Where(n => !n.Weg && n.X > r.Signal && MathF.Abs(n.X - r.BootX) < w.NetzBreite + 2.6f).MinBy(n => MathF.Abs(n.X - r.BootX));
+        if (r.AmArm is null && netz is not null)
+        {
+            var imWeg = r.ImNetz is not null || (bruch is not null && MathF.Abs(netz.X - bruch.Meter) < w.NetzBreite + 1.2f);
+            if (imWeg)
+            {
+                return (netz.X, netz.Y, false, true);
+            }
+        }
         // Stromfeldern und Minen ausweichen
         foreach (var q in r.Quallen.Where(q => !q.Weg && (q.FeldAn || q.Warnt) && Weit(q.X, q.Y, r) < w.QualleFeld + 2.2f))
         {

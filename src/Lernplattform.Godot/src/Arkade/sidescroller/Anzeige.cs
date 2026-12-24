@@ -26,6 +26,8 @@ public sealed partial class Anzeige : CanvasLayer
     private readonly TouchScreenButton _greifarm = new() { Action = Tasten.Greifarm };
     private readonly TouchScreenButton _echolot = new() { Action = Tasten.Echolot };
     private const float Breite = 520;
+    /// <summary>So viele Abschnitte hat die Reise (Konzept, Abschnitt 5).</summary>
+    private const int Stationen = 10;
 
     private Abschnitt _abschnitt = new();
     private Regeln? _regeln;
@@ -89,7 +91,7 @@ public sealed partial class Anzeige : CanvasLayer
     public override void _ExitTree() => GetViewport().SizeChanged -= Anordnen;
 
     /// <summary>
-    /// Alle Kaesten der Tafeln kommen aus einem Bild (nebeneinander: kleiner Kasten, Rahmen, grosser Kasten), und alle Schrift liegt eine Ebene darueber:
+    /// Alle Kaesten der Tafeln kommen aus einem Bild (nebeneinander, siehe <see cref="Form"/>), und alle Schrift liegt eine Ebene darueber:
     /// so fasst Godot eine ganze Tafel in eine Handvoll Zeichenaufrufe, und mit der Welt dahinter bleibt auch jede Tafel unter der Grenze von 32.
     /// </summary>
     private StyleBoxTexture Kasten(Color farbe, float rand, Form form = Form.Knopf)
@@ -102,7 +104,7 @@ public sealed partial class Anzeige : CanvasLayer
         }
         var feld = _kaesten!.GetHeight();
         var b = new StyleBoxTexture { Texture = _kaesten, RegionRect = new Rect2(feld * (int)form, 0, feld, feld), ModulateColor = farbe };
-        b.SetTextureMarginAll(Mathf.Ceil(ecke) + 1);
+        b.SetTextureMarginAll(form is Form.Rund or Form.Reif ? 0 : Mathf.Ceil(ecke) + 1);
         foreach (var (seite, breite) in new[] { (Side.Left, rand), (Side.Right, rand), (Side.Top, rand * 0.55f), (Side.Bottom, rand * 0.55f) })
         {
             b.SetContentMargin(seite, breite);
@@ -110,21 +112,23 @@ public sealed partial class Anzeige : CanvasLayer
         return b;
     }
 
-    private enum Form { Knopf, Rahmen, Tafel }
+    /// <summary>Rund und Reif: Stationen der Seekarte, sie werden als Ganzes gestreckt statt an den Ecken.</summary>
+    private enum Form { Knopf, Rahmen, Tafel, Rund, Reif }
 
     private static Image KaestenMalen(float m)
     {
         var feld = (2 * ((int)Mathf.Ceil(18 * m) + 1)) + 4;
-        var bild = Image.CreateEmpty(feld * 3, feld, false, Image.Format.Rgba8);
-        for (var x = 0; x < feld * 3; x++)
+        var bild = Image.CreateEmpty(feld * 5, feld, false, Image.Format.Rgba8);
+        for (var x = 0; x < feld * 5; x++)
         {
             for (var y = 0; y < feld; y++)
             {
                 var form = (Form)(x / feld);
-                var (ecke, halb) = (form == Form.Tafel ? 18 * m : 10 * m, feld / 2f);
+                var halb = feld / 2f;
+                var ecke = form switch { Form.Tafel => 18 * m, Form.Rund or Form.Reif => halb - 0.5f, _ => 10 * m };
                 var ab = new Vector2(Mathf.Max(0, Mathf.Abs((x % feld) + 0.5f - halb) - halb + ecke), Mathf.Max(0, Mathf.Abs(y + 0.5f - halb) - halb + ecke)).Length() - ecke;
                 var deckung = Mathf.Clamp(0.5f - ab, 0f, 1f);
-                bild.SetPixel(x, y, new Color(1, 1, 1, form == Form.Rahmen ? deckung - Mathf.Clamp(0.5f - ab - (3 * m), 0f, 1f) : deckung));
+                bild.SetPixel(x, y, new Color(1, 1, 1, form is Form.Rahmen or Form.Reif ? deckung - Mathf.Clamp(0.5f - ab - (3 * m), 0f, 1f) : deckung));
             }
         }
         return bild;
@@ -144,15 +148,15 @@ public sealed partial class Anzeige : CanvasLayer
         var m = Mass;
         _flaeche.RandLinks = rand.Links;
         // so breit wie der Name des Abschnitts, damit er nie unter das Pausezeichen laeuft
-        _pause.Size = new Vector2(Mathf.Max(200 * m, ThemeDB.FallbackFont.GetStringSize(AbschnittText, HorizontalAlignment.Left, -1, LeistenGross).X + (74 * m)), 48 * m);
-        _pause.Position = new Vector2(bild.X - rand.Rechts - _pause.Size.X - (22 * m), 20 * m);
+        _pause.Size = new Vector2(Mathf.Max(200 * m, ThemeDB.FallbackFont.GetStringSize(AbschnittText, HorizontalAlignment.Left, -1, LeistenGross).X + (74 * m)), (LeisteUnten - LeisteOben) * m);
+        _pause.Position = new Vector2(bild.X - rand.Rechts - _pause.Size.X - (22 * m), LeisteOben * m);
         // Finger: Stick links, Greifarm innen, Echolot aussen (Konzept Abschnitt 4)
         _stick.JoystickSize = 170 * m;
         _stick.TipSize = 62 * m;
         _stick.Size = new Vector2(Mathf.Min(420 * m, bild.X * 0.4f), 330 * m);
         _stick.Position = new Vector2(rand.Links, bild.Y - _stick.Size.Y);
-        _stick.InitialOffsetRatio = new Vector2(125 * m / _stick.Size.X, 1f - (115 * m / _stick.Size.Y));
-        Knopf(_echolot, new Vector2(bild.X - rand.Rechts - (100 * m), bild.Y - (125 * m)), 62 * m);
+        _stick.InitialOffsetRatio = new Vector2(125 * m / _stick.Size.X, 1f - (100 * m / _stick.Size.Y));
+        Knopf(_echolot, new Vector2(bild.X - rand.Rechts - (100 * m), bild.Y - (100 * m)), 62 * m);
         Knopf(_greifarm, new Vector2(bild.X - rand.Rechts - (250 * m), bild.Y - (90 * m)), 62 * m);
         FingerZeigen();
 
@@ -167,7 +171,7 @@ public sealed partial class Anzeige : CanvasLayer
     /// <summary>Eine Groesse fuer alle Schrift ausser den Ueberschriften: jede weitere kostet einen Zeichenaufruf.</summary>
     private const float TextGross = 21;
 
-    private int LeistenGross => (int)(TextGross * Mass);
+    public int LeistenGross => (int)(TextGross * Mass);
 
     /// <summary>Fadenkreuz am Mauszeiger, gezeichnet mit der uebrigen Anzeige und darum ohne eigenen Zeichenaufruf.</summary>
     public bool Fadenkreuz { get; set; }
@@ -187,13 +191,19 @@ public sealed partial class Anzeige : CanvasLayer
         _flaeche.QueueRedraw();
     }
 
-    /// <summary>Von wo bis wo zwischen Signal und Abschnittsnamen nichts liegt, in Bildpunkten.</summary>
-    public Vector2 FreiOben() => new(SignalFeld.End.X, _pause.Position.X);
+    /// <summary>Die ganze Anzeige liegt in einer Zeile am oberen Rand, von hier bis hier in Bildschirmeinheiten (720 = ganze Hoehe); darunter haengen die Schilder.</summary>
+    private const float LeisteOben = 12;
+    public const float LeisteUnten = 52;
 
-    private Rect2 SignalFeld => new(_flaeche.RandLinks + (22 * Mass), 20 * Mass,
-        ThemeDB.FallbackFont.GetStringSize(_texte["signal"], HorizontalAlignment.Left, -1, LeistenGross).X + ((44 + ((_regeln?.Werte.Balken ?? 5) * 34)) * Mass), 48 * Mass);
+    private Rect2 SignalFeld => new(_flaeche.RandLinks + (22 * Mass), LeisteOben * Mass,
+        ThemeDB.FallbackFont.GetStringSize(_texte["signal"], HorizontalAlignment.Left, -1, LeistenGross).X + ((44 + ((_regeln?.Werte.Balken ?? 5) * 34)) * Mass), (LeisteUnten - LeisteOben) * Mass);
 
-    /// <summary>Alle Felder der Anzeige, die gerade im Bild sind (fuer die Pruefung der Schilder); die Punkte so breit wie der Abschnittsname.</summary>
+    private Rect2 PunkteFeld => new(SignalFeld.End.X + (10 * Mass), SignalFeld.Position.Y,
+        ThemeDB.FallbackFont.GetStringSize(PunkteText, HorizontalAlignment.Left, -1, LeistenGross).X + (28 * Mass), SignalFeld.Size.Y);
+
+    private string PunkteText => string.Format(_texte["punkte"], _regeln?.Punkte ?? 0);
+
+    /// <summary>Alle Felder der Anzeige, die gerade im Bild sind (fuer die Pruefung der Schilder).</summary>
     public IEnumerable<(string Name, Rect2 Wo)> Felder()
     {
         if (_tafel.Visible)
@@ -202,7 +212,7 @@ public sealed partial class Anzeige : CanvasLayer
         }
         yield return ("Signal", SignalFeld);
         yield return ("Abschnitt", new Rect2(_pause.Position, _pause.Size));
-        yield return ("Punkte", new Rect2(_pause.Position + new Vector2(0, _pause.Size.Y + (6 * Mass)), _pause.Size.X, 36 * Mass));
+        yield return ("Punkte", PunkteFeld);
         if (_stick.Visible)
         {
             yield return ("Stick", new Rect2(_stick.Position, _stick.Size));
@@ -277,41 +287,95 @@ public sealed partial class Anzeige : CanvasLayer
         return b;
     }
 
-    /// <summary>Setzt die Auswahl der Mission zwischen Untertitel und Knoepfe der offenen Tafel; die gewaehlte ist hell gefuellt.</summary>
-    public void MissionenZeigen(IReadOnlyList<Abschnitt> missionen, int gewaehlt, Action<int> waehlen)
+    /// <summary>
+    /// Seekarte zwischen Untertitel und Knoepfen der offenen Tafel: eine Station je Abschnitt entlang des Kabels, geschaffte leuchten. Gibt es einen
+    /// Abschnitt mehrfach (Tag und Nacht), stehen seine Missionen darunter zur Wahl; sonst steht dort sein Name.
+    /// </summary>
+    public void KarteZeigen(IReadOnlyList<Abschnitt> missionen, int gewaehlt, Func<int, bool> geschafft, Action<int> waehlen)
     {
         var m = Mass;
-        var reihe = new GridContainer { Columns = 2 };
-        reihe.AddThemeConstantOverride("h_separation", (int)(12 * m));
-        reihe.AddThemeConstantOverride("v_separation", (int)(12 * m));
+        var stationen = Enumerable.Range(1, Stationen).Select(n => Enumerable.Range(0, missionen.Count).Where(i => missionen[i].Nummer == n).ToList()).ToList();
+        var karte = new Seekarte(Kasten(new Color(0, 0.1f, 0.16f), 0), Kasten(Colors.White, 0, Form.Rund), [.. stationen.Select(s => s.Any(geschafft))], m);
+        var wahl = new HBoxContainer { CustomMinimumSize = new Vector2(0, 54 * m) };
+        wahl.AddThemeConstantOverride("separation", (int)(12 * m));
         var gruppe = new ButtonGroup();
-        for (var i = 0; i < missionen.Count; i++)
+        for (var i = 0; i < stationen.Count; i++)
         {
-            var welche = i;
-            var b = Knopf(missionen[i].Name, m);
-            (b.ToggleMode, b.ButtonGroup, b.ButtonPressed, b.SizeFlagsHorizontal) = (true, gruppe, i == gewaehlt, Control.SizeFlags.ExpandFill);
-            // der helle Rahmen waere auf der hellen Flaeche nicht zu sehen
-            ((StyleBoxTexture)b.GetThemeStylebox("focus")).ModulateColor = Colors.White;
-            foreach (var stand in new[] { "pressed", "hover_pressed" })
+            var hier = stationen[i];
+            var b = Knopf((i + 1).ToString(System.Globalization.CultureInfo.InvariantCulture), m);
+            b.CustomMinimumSize = Vector2.One * Seekarte.Station * m;
+            b.Size = b.CustomMinimumSize;
+            b.Position = (karte.Ort(i) * m) - (b.Size / 2);
+            foreach (var (stand, farbe) in new[] { ("normal", "#0b5870"), ("hover", "#0f6f8c"), ("pressed", "#2fe0fa"), ("hover_pressed", "#2fe0fa"), ("disabled", "#1c3540") })
             {
-                b.AddThemeStyleboxOverride(stand, Kasten(Hell, 16 * m));
+                b.AddThemeStyleboxOverride(stand, Kasten(Color.FromHtml(farbe), 0, Form.Rund));
             }
-            var schrift = b.GetChild<Label>(0);
-            void Faerben(bool an) => schrift.AddThemeColorOverride("font_color", an ? Color.FromHtml("#04303e") : Colors.White);
-            Faerben(b.ButtonPressed);
-            b.Toggled += Faerben;
-            b.Toggled += an =>
+            b.AddThemeStyleboxOverride("focus", Kasten(Colors.White, 0, Form.Reif));
+            Waehlbar(b, gruppe, hier.Contains(gewaehlt), () =>
             {
-                if (an)
-                {
-                    waehlen(welche);
-                }
-            };
-            reihe.AddChild(b);
+                waehlen(hier[0]);
+                Wahl(hier, hier[0]);
+            });
+            if (hier.Count == 0)
+            {
+                (b.Disabled, b.FocusMode) = (true, Control.FocusModeEnum.None);
+                b.GetChild<Label>(0).AddThemeColorOverride("font_color", new Color(1, 1, 1, 0.45f));
+            }
+            karte.AddChild(b);
         }
+        Wahl(stationen.First(s => s.Contains(gewaehlt)), gewaehlt);
         var spalte = _tafel.GetChild(0);
-        spalte.AddChild(reihe);
-        spalte.MoveChild(reihe, 2);
+        spalte.AddChild(karte);
+        spalte.MoveChild(karte, 2);
+        spalte.AddChild(wahl);
+        spalte.MoveChild(wahl, 3);
+
+        void Wahl(List<int> hier, int an)
+        {
+            foreach (var k in wahl.GetChildren())
+            {
+                wahl.RemoveChild(k);
+                k.QueueFree();
+            }
+            if (hier.Count == 1)
+            {
+                var name = Text(missionen[an].Name, TextGross * m, Colors.White);
+                (name.SizeFlagsHorizontal, name.VerticalAlignment) = (Control.SizeFlags.ExpandFill, VerticalAlignment.Center);
+                name.SizeFlagsVertical = Control.SizeFlags.Fill;
+                wahl.AddChild(name);
+                return;
+            }
+            var arten = new ButtonGroup();
+            foreach (var welche in hier)
+            {
+                var b = Knopf(missionen[welche].Name, m);
+                b.SizeFlagsHorizontal = Control.SizeFlags.ExpandFill;
+                foreach (var stand in new[] { "pressed", "hover_pressed" })
+                {
+                    b.AddThemeStyleboxOverride(stand, Kasten(Hell, 16 * m));
+                }
+                // der helle Rahmen waere auf der hellen Flaeche nicht zu sehen
+                ((StyleBoxTexture)b.GetThemeStylebox("focus")).ModulateColor = Colors.White;
+                Waehlbar(b, arten, welche == an, () => waehlen(welche));
+                wahl.AddChild(b);
+            }
+        }
+    }
+
+    private static void Waehlbar(Button b, ButtonGroup gruppe, bool an, Action waehlen)
+    {
+        (b.ToggleMode, b.ButtonGroup, b.ButtonPressed) = (true, gruppe, an);
+        var schrift = b.GetChild<Label>(0);
+        void Faerben(bool hell) => schrift.AddThemeColorOverride("font_color", hell ? Color.FromHtml("#04303e") : Colors.White);
+        Faerben(an);
+        b.Toggled += Faerben;
+        b.Toggled += jetzt =>
+        {
+            if (jetzt)
+            {
+                waehlen();
+            }
+        };
     }
 
     public void TafelWeg()
@@ -424,36 +488,35 @@ public sealed partial class Anzeige : CanvasLayer
             _schrift.Clear();
 
             // Signal: fuenf Balken
-            var ort = new Vector2(RandLinks + (22 * m), 20 * m);
+            var ort = new Vector2(RandLinks + (22 * m), LeisteOben * m);
             var wort = _a._texte["signal"];
             var breit = Breit(wort);
             Rund(_a.SignalFeld, 10 * m, Grund);
-            _schrift.Add((ort + new Vector2(18 * m, 32 * m), wort, Colors.White));
+            _schrift.Add((ort + new Vector2(18 * m, 28 * m), wort, Colors.White));
             for (var i = 0; i < r.Werte.Balken; i++)
             {
                 var farbe = i >= r.Balken ? new Color(1, 1, 1, 0.22f) : r.Balken == 1 ? Color.FromHtml("#ff6a4a") : Hell;
-                Rechteck(new Rect2(ort + new Vector2(breit + ((30 + (i * 34)) * m), 14 * m), new Vector2(29 * m, 20 * m)), farbe);
+                Rechteck(new Rect2(ort + new Vector2(breit + ((30 + (i * 34)) * m), 10 * m), new Vector2(29 * m, 20 * m)), farbe);
             }
 
-            // Abschnitt mit Pause, darunter die Punkte
+            // Punkte, rechts der Abschnitt mit Pause
             var pause = new Rect2(_a._pause.Position, _a._pause.Size);
             Rund(pause, 10 * m, _a._pause.IsHovered() ? Grund.Lightened(0.15f) : Grund);
-            Rechteck(new Rect2(pause.End.X - (38 * m), pause.Position.Y + (14 * m), 7 * m, 20 * m), Colors.White);
-            Rechteck(new Rect2(pause.End.X - (26 * m), pause.Position.Y + (14 * m), 7 * m, 20 * m), Colors.White);
-            _schrift.Add((pause.Position + new Vector2(18 * m, 32 * m), _a.AbschnittText, Colors.White));
-            var punkte = string.Format(_a._texte["punkte"], r.Punkte);
-            var pBreit = Breit(punkte) + (28 * m);
-            Rund(new Rect2(pause.End.X - pBreit, pause.End.Y + (6 * m), pBreit, 36 * m), 8 * m, Grund);
-            _schrift.Add((new Vector2(pause.End.X - pBreit + (14 * m), pause.End.Y + (31 * m)), punkte, Colors.White));
+            Rechteck(new Rect2(pause.End.X - (38 * m), pause.Position.Y + (10 * m), 7 * m, 20 * m), Colors.White);
+            Rechteck(new Rect2(pause.End.X - (26 * m), pause.Position.Y + (10 * m), 7 * m, 20 * m), Colors.White);
+            _schrift.Add((pause.Position + new Vector2(18 * m, 28 * m), _a.AbschnittText, Colors.White));
+            Rund(_a.PunkteFeld, 10 * m, Grund);
+            _schrift.Add((_a.PunkteFeld.Position + new Vector2(14 * m, 28 * m), _a.PunkteText, Colors.White));
 
             if (_a._greifarm.Visible)
             {
                 Knopf(_a._greifarm, "greifarm", Tasten.Greifarm);
                 Knopf(_a._echolot, "echolot", Tasten.Echolot);
             }
-            // Ring am Bruch: wie weit ist geflickt
+            // Ring am Bruch oder Netz: wie weit ist geflickt oder geschnitten
             var ringe = r.Brueche.Where(b => b is { Geflickt: false, Vorbei: false, Fortschritt: > 0 })
-                .Select(b => (Ort: _a._kamera!.UnprojectPosition(new Vector3(b.Meter, r.Abschnitt.KabelHoehe(b.Meter), 0)), b.Fortschritt)).ToList();
+                .Select(b => (Ort: _a._kamera!.UnprojectPosition(new Vector3(b.Meter, r.Abschnitt.KabelHoehe(b.Meter), 0)), b.Fortschritt))
+                .Concat(r.Netze.Where(n => n is { Weg: false, Fortschritt: > 0 } && n.X > r.Links).Select(n => (_a._kamera!.UnprojectPosition(new Vector3(n.X, n.Y, 1)), n.Fortschritt))).ToList();
             foreach (var (wo, fortschritt) in ringe)
             {
                 Kreis(wo, 51 * m, new Color(0, 0.1f, 0.15f, 0.3f));
