@@ -15,6 +15,9 @@ public static class ArkadeBelegung
     public const string Kraft1 = "arkade_kraft1", Kraft2 = "arkade_kraft2", Kraft3 = "arkade_kraft3", Laterne = "arkade_laterne";
     public const string ZielLinks = "arkade_ziel_links", ZielRechts = "arkade_ziel_rechts", ZielHoch = "arkade_ziel_hoch", ZielRunter = "arkade_ziel_runter";
 
+    /// <summary>Nur fuer Schilder: „zielen“ ist keine Aktion, die Maus zielt mit ihrem Ort.</summary>
+    public const string MausZielen = "maus_zielen";
+
     /// <summary>Stick, der geht (Namen wie Patch 2a, <c>ControllerEingabe</c>).</summary>
     public const string StickLinks = "stick_geh_links", StickRechts = "stick_geh_rechts", StickHoch = "stick_geh_vor", StickRunter = "stick_geh_zurueck";
 
@@ -58,6 +61,10 @@ public static class ArkadeBelegung
         "A" => 0, "B" => 1, "X" => 2, "Y" => 3, "Back" => 4, "Start" => 6, "LS" => 7, "RS" => 8, "LB" => 9, "RB" => 10,
         "Hoch" => 11, "Runter" => 12, "Links" => 13, "Rechts" => 14, _ => null,
     };
+
+    /// <summary>Knopfname zu Godots <c>JoyButton</c> (Umkehrung von <see cref="Knopfnummer"/>).</summary>
+    public static string? Knopfname(int nummer) =>
+        new[] { "A", "B", "X", "Y", "Back", "Start", "LS", "RS", "LB", "RB", "Hoch", "Runter", "Links", "Rechts" }.FirstOrDefault(n => Knopfnummer(n) == nummer);
 
     /// <summary>Godot <c>JoyAxis</c> der Abzuege.</summary>
     public static int? Abzug(string knopf) => knopf switch { "LT" => 4, "RT" => 5, _ => null };
