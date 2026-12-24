@@ -149,7 +149,17 @@ if [ -n "$app" ]; then
   n=0
   while ! python3 -I "$hier/ocr.py" finde "$aus/paar_lernen_app_1_start.png" Lernen > /dev/null && [ $n -lt 5 ]; do
     n=$((n + 1)); cp "$aus/paar_lernen_app_1_start.png" "$aus/paar_lernen_app_0_fenster$n.png"
-    adb shell input keyevent KEYCODE_ESCAPE; sleep 4; app_bild 1_start
+    if grep -q "Deine Ausbildung" "$aus/paar_lernen_app_1_start.ocr.txt"; then
+      # Lauf 51494307134: Escape laesst "Deine Ausbildung" offen; "Überspringen" waehlt nichts (alle Inhalte wie die Godot-Probe).
+      # Die Schrift im Rahmen-Knopf liest die Texterkennung nicht sicher: sonst rechts neben "Speichern" (Abstand der Knopfmitten
+      # im Tablet 124 px, Bild Lauf 51494307134)
+      if p=$(python3 -I "$hier/ocr.py" finde "$aus/paar_lernen_app_1_start.png" "Überspringen"); then
+        echo "App: tippe Überspringen bei $p"; adb shell input tap $p
+      elif p=$(python3 -I "$hier/ocr.py" finde "$aus/paar_lernen_app_1_start.png" Speichern); then
+        read -r sx sy <<< "$p"; echo "App: tippe Überspringen bei $((sx + 124)) $sy (neben Speichern)"; adb shell input tap $((sx + 124)) $sy
+      else echo "App: weder Überspringen noch Speichern gelesen"; fi
+    else adb shell input keyevent KEYCODE_ESCAPE; fi
+    sleep 4; app_bild 1_start
   done
   if app_tippe 1_start Lernen; then
     sleep 8; app_bild 0_vorbereitung
