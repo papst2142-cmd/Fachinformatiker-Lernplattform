@@ -180,7 +180,7 @@ public sealed partial class Neustart : ArkadeSpiel
             }
             if (g.Art == "mine")
             {
-                _gegner.Add((_station.Einzeln("roboter/Prop_Mine", g.Von, g.Y, 0, 20), null, ""));
+                _gegner.Add((_station.Einzeln("roboter/Prop_Mine", g.Von, g.Y, 0, 20, 1.5f), null, ""));
                 continue;
             }
             var n = _station.Einzeln("roboter/" + (g.Art == "auge" ? "Enemy_EyeDrone" : "Enemy_QuadShell"), g.Von, g.Y, 0, 0, g.Art == "auge" ? 0.95f : 0.9f);
@@ -612,10 +612,10 @@ public sealed partial class Neustart : ArkadeSpiel
             if (g.IstMine)
             {
                 // blinkt im Halbsekundentakt, kurz vor der Kettenexplosion dauernd
-                Schatten(g.X, _lauf.BodenUnter(g.X, g.Y), 0.6f);
+                Schatten(g.X, _lauf.BodenUnter(g.X, g.Y), 0.9f);
                 if (g.Zuendet > 0 || Mathf.PosMod(_zeit, 1) < 0.5f)
                 {
-                    Dazu(new(g.X, g.Y + 0.45f, 0.62f), 0.32f, 0.32f, 0, orange, 0);
+                    Dazu(new(g.X, g.Y + 0.7f, 0.8f), 0.34f, 0.34f, 0, orange, 0);
                 }
                 continue;
             }

@@ -330,8 +330,7 @@ public sealed class ArkadeNeustartTests
     [InlineData(0.5f, false, 1)]
     public void Mine_VonWeitemUngefaehrlich_NahKostetSieEinHerz(float weg, bool schiessen, int treffer)
     {
-        // etwas hoeher gestellt, damit der gerade Schuss sie trifft
-        var l = new Lauf(Leer with { Waffen = [0], Ping = true, Gegner = [new("mine", weg, weg, 0.6f)] }, W);
+        var l = new Lauf(Leer with { Waffen = [0], Ping = true, Gegner = [new("mine", weg, weg, 0)] }, W);
         Laufen(l, 1, schiessen: schiessen);
         Assert.Equal(schiessen || treffer > 0, l.Gegner[0].Aus);
         Assert.Equal((treffer, 0), (l.Treffer, l.Abgeschaltet));
@@ -341,7 +340,7 @@ public sealed class ArkadeNeustartTests
     [Fact]
     public void Minen_ZuendenEinander_UndSchaltenKrabblerAus()
     {
-        var l = new Lauf(Leer with { Waffen = [0], Gegner = [new("mine", 5, 5, 0.6f), new("mine", 6.8f, 6.8f, 0), new("mine", 12, 12, 0), new("krabbler", 9, 9.01f, 0, false)] }, W);
+        var l = new Lauf(Leer with { Waffen = [0], Gegner = [new("mine", 5, 5, 0), new("mine", 6.8f, 6.8f, 0), new("mine", 12, 12, 0), new("krabbler", 9, 9.01f, 0, false)] }, W);
         Laufen(l, 1, schiessen: true);
         // die dritte Mine liegt zu weit weg
         Assert.Equal([true, true, false, true], l.Gegner.Select(g => g.Aus));

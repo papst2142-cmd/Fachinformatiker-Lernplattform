@@ -45,9 +45,10 @@ public sealed class Gegner(GegnerAngabe a)
     public bool IstMine => Angabe.Art == "mine";
     public bool IstSicherung => Angabe.Art == "sicherung";
     public bool IstRoboter => !IstMine && !IstSicherung;
-    public float Halb => IstAuge ? 0.5f : IstMine ? 0.4f : IstSicherung ? 0.3f : 0.85f;
+    public float Halb => IstAuge ? 0.5f : IstMine ? 0.55f : IstSicherung ? 0.3f : 0.85f;
     public float Unten => IstAuge ? Y - 0.5f : IstSicherung ? Y - 0.45f : Y;
-    public float Oben => IstAuge || IstSicherung ? Y + 0.45f : Y + (IstMine ? 0.8f : Aus ? 0.75f : 1.25f);
+    // die Mine ist so hoch, dass auch der gerade Schuss ohne Maus sie trifft
+    public float Oben => IstAuge || IstSicherung ? Y + 0.45f : Y + (IstMine ? 1.2f : Aus ? 0.75f : 1.25f);
 
     /// <summary>Hoehe der Kanone ueber dem Boden.</summary>
     public float Kanone => Angabe.Hoch ? 1.3f : 0.9f;
@@ -955,7 +956,7 @@ public sealed class Lauf
     /// <summary>Trifft alles im Umkreis: Krabbler und Augen gehen aus, Nachbarminen gleich mit, und auch die Figur verliert ein Herz. Ping hilft hier nicht.</summary>
     private void Explodieren(Gegner mine)
     {
-        var (x, y) = (mine.X, mine.Y + 0.4f);
+        var (x, y) = (mine.X, mine.Y + 0.6f);
         Melden(Was.Explosion, x, y, Gegner.IndexOf(mine));
         foreach (var g in Gegner)
         {

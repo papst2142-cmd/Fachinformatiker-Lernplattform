@@ -7,7 +7,7 @@
  "pingLadungen": 2, "pingLadungenRuhig": 3, "pingLaden": 4,
  "rutschHoehe": 0.9, "rutschZeit": 0.55, "rutschTempo": 9, "rutschPause": 0.2,
  "stampfAnlauf": 0.12, "stampfTempo": 20, "stampfHaften": 0.18,
- "minenRadius": 2, "minenKette": 0.15, "sicherungLeben": 4, "wandLeben": 6,
+ "minenRadius": 2.2, "minenKette": 0.15, "sicherungLeben": 4, "wandLeben": 6,
  "waffen": [
   {"name": "Handpistole", "modell": "Gun_Pistol", "jeSekunde": 2, "schaden": 2, "tempo": 24, "weite": 10, "winkel": [0]},
   {"name": "Schrotflinte", "modell": "Gun_Revolver", "jeSekunde": 1.5, "schaden": 2, "tempo": 24, "weite": 6, "winkel": [0, 14, -14], "bricht": true},

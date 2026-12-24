@@ -129,6 +129,11 @@ public sealed partial class Neustart
                 GD.Print($"MESSUNG x {_lauf.X:0} Dreiecke {d} Aufrufe {z} (hoechstens {_dreiecke} / {_aufrufe})");
             }
         }
+        if (_bilder.Length > 0 && _bildZeiten.Count > 0)
+        {
+            // der Weg bis zum naechsten Bild grob, damit die Probe ohne Grafikchip nicht Minuten dauert
+            GetViewport().Scaling3DScale = _bildZeiten.Peek() - _lauf.Zeit > 0.3f ? 0.25f : 1;
+        }
         if (_bilder.Length > 0 && (_bildZeiten.Count == 0 || _lauf.Zeit >= _bildZeiten.Peek() || _lauf.Geschafft))
         {
             if (_bildZeiten.Count == 0)

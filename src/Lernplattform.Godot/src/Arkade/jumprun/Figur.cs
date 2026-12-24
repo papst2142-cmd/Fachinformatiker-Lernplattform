@@ -162,7 +162,12 @@ internal sealed partial class Figur : Node3D
             }
             var hand = GlobalTransform.AffineInverse() * _skelett.GlobalTransform * _skelett.GetBoneGlobalPose(_hand).Origin;
             waffe.Position = hand;
-            waffe.Basis = Basis.FromEuler(new(-_hochWert / 0.55f * Mathf.Pi / 4, 0.18f, 0)) * Basis.FromEuler(new(0, Mathf.Pi / 2, 0)) * Basis.FromScale(Vector3.One * 1.15f);
+            waffe.Basis = Basis.FromEuler(new(-_hochWert / 0.55f * Mathf.Pi / 4, 0.18f, 0)) * Basis.FromEuler(new(0, Mathf.Pi / 2, 0)) * Basis.FromScale(Vector3.One * (i == 2 ? 0.95f : 1.15f));
+            if (i == 2)
+            {
+                // das Gewehr sitzt vor der Schulter und unter dem Kinn, sonst verdeckt der Schaft das Gesicht
+                waffe.Position += waffe.Basis.Orthonormalized() * new Vector3(0, -0.07f, 0.16f);
+            }
         }
     }
 
