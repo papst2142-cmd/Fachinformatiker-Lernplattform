@@ -46,6 +46,8 @@ public sealed record Werte
     public float GreifWeite { get; init; }
     public float WurfTempo { get; init; }
     public float WurfWeite { get; init; }
+    /// <summary>Ohne Maus und ohne Stoerer in der Zielhilfe landet eine Mine so weit vor dem Boot auf dem Kabel, aber nie ausserhalb des Bildes.</summary>
+    public float WurfVoraus { get; init; }
     /// <summary>So weit reicht der Knall einer geworfenen Mine, und nach dieser Pause gehen die Minen daneben hoch.</summary>
     public float KnallWeite { get; init; }
     public float KnallPause { get; init; }
@@ -111,7 +113,7 @@ public sealed record Abschnitt
     public string Wissen { get; init; } = "wissen";
     /// <summary>Kennung des Erfolgs fuer das Schaffen (muss in <c>arkade.json</c> stehen) oder leer.</summary>
     public string Erfolg { get; init; } = "";
-    /// <summary>Der Knall einer Mine trifft alles in der Naehe und zuendet Nachbarminen (ab „Wrackfeld“); sonst nur den, an dem sie anstoesst.</summary>
+    /// <summary>Der Knall einer Mine trifft alles in der Naehe und zuendet Nachbarminen (ab „Wrackfeld“); sonst nur einen am Ziel.</summary>
     public bool Kettenknall { get; init; }
     /// <summary>Laenge des Kabels: dort ist das Signal am Ziel.</summary>
     public float Laenge { get; init; }

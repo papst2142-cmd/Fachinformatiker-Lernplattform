@@ -146,7 +146,7 @@ public sealed partial class Meereswelt : Node3D
         {
             // Spielfiguren und Kabelteile, danach Kulisse
             ("krabbe", 8), ("schere", 16), ("qualle", 6), ("stromfeld", 6), ("mine", 14), ("kiste", 6), ("netz", 6), ("anker", 10), ("glied", 32), ("glied_auf", 6), ("bruch", 12), ("muffe", 40), ("ring", 16), ("verstaerker", 1), ("funke", 60),
-            ("fels", 70), ("saeule", 30), ("gras", 110), ("fass", 14), ("container", 14), ("wrack", 3), ("panzer", 8), ("blase", 60),
+            ("fels", 70), ("saeule", 30), ("gras", 110), ("fass", 14), ("container", 14), ("wrack", 3), ("panzer", 8), ("blase", 130),
         })
         {
             _scharen[name] = new Schar(Netz(name), name is "fels" or "saeule" or "gras" or "fass" or "container" or "wrack" ? _stoff : _spielStoff, zahl);
@@ -285,7 +285,8 @@ public sealed partial class Meereswelt : Node3D
     // ---------- Jedes Bild ----------
 
     /// <summary><paramref name="rest"/> = Anteil des naechsten Rechenschritts, damit das Bild auch bei 120 Hz glatt laeuft.</summary>
-    public void Zeigen(Regeln r, float dt, float rest)
+    /// <param name="ziel">Punkt unter dem Mauszeiger, wenn mit der Maus gezielt wird.</param>
+    public void Zeigen(Regeln r, float dt, float rest, (float X, float Y)? ziel)
     {
         _zeit += dt;
         var weiter = r.Ausgang == Ausgang.Laeuft ? r.Tempo * Regeln.Takt * rest : 0f;
@@ -303,6 +304,7 @@ public sealed partial class Meereswelt : Node3D
         BueschelZeigen(r, dt);
         BootZeigen(r, weiter, dt);
         StoererZeigen(r);
+        WurfZeigen(r, ziel);
         LichterZeigen(dt);
         foreach (var s in _scharen.Values)
         {
@@ -543,7 +545,7 @@ public sealed partial class Meereswelt : Node3D
                 // roter Schein dahinter: der dunkle Koerper hebt sich vom dunklen Wasser ab
                 Licht(new Vector3(m.X, m.Y, -1.2f), Color.FromHtml("#ff5a40"), 4.6f, 0.6f);
             }
-            _scharen["mine"].Dazu(new Transform3D(new Basis(Vector3.Back, (Mathf.Sin(_zeit * 0.8f) * 0.15f) + (m.Geflogen * 0.6f)), new Vector3(m.X, m.Y, 0)), Colors.White);
+            _scharen["mine"].Dazu(new Transform3D(new Basis(Vector3.Back, (Mathf.Sin(_zeit * 0.8f) * 0.15f) + (m.Geflogen * 7f)), new Vector3(m.X, m.Y, 0)), Colors.White);
             if (Mathf.PosMod(_zeit, 1f) < 0.35f)
             {
                 Licht(new Vector3(m.X + 0.3f, m.Y + 0.15f, 0.7f), Color.FromHtml("#ff3b2e"), 1.3f, 0.7f);
@@ -566,6 +568,44 @@ public sealed partial class Meereswelt : Node3D
         foreach (var k in r.Kisten.Where(k => !k.Weg && Sichtbar(r, k.X)))
         {
             _scharen["kiste"].Dazu(new Transform3D(new Basis(Vector3.Up, 0.4f + (Mathf.Sin(_zeit * 0.6f) * 0.4f)), new Vector3(k.X, k.Y + (Mathf.Sin(_zeit + k.X) * 0.15f), 0)), Colors.White);
+        }
+    }
+
+    /// <summary>
+    /// Solange eine Mine am Arm haengt: Wurflinie, Zielmarke und Reichweite des Knalls, gerechnet von den Regeln selbst. Orange heisst, der Knall trifft
+    /// dort jemanden. Nach dem Wurf bleibt die Marke stehen, bis die Mine ankommt. Alles aus Punkten der Schar der Blasen, ohne eigenen Zeichenaufruf.
+    /// </summary>
+    private void WurfZeigen(Regeln r, (float X, float Y)? ziel)
+    {
+        const int Linie = 12, Marke = 14, Rand = 30;
+        var wuerfe = r.Minen.Where(m => m.Zustand == MinenZustand.Fliegt).Select(m => (m.Wurf, Ab: m.Geflogen));
+        foreach (var (wurf, ab) in r.AmArm is { } am ? wuerfe.Append((r.WurfPlanen(am, ziel).Wurf, 0f)) : wuerfe)
+        {
+            var farbe = r.Trifft(wurf.Ziel.X, wurf.Ziel.Y) ? new Color(1.05f, 0.55f, 0.12f, 1.6f) : new Color(1f, 1f, 1f, 1.2f);
+            for (var i = 1; i <= Linie; i++)
+            {
+                var t = (i - 0.5f) / Linie;
+                if (t > ab)
+                {
+                    var (x, y) = wurf.Ort(t);
+                    Punkt(new Vector3(x, y, 0.9f), 0.05f + (0.05f * t));
+                }
+            }
+            var mitte = new Vector3(wurf.Ziel.X, wurf.Ziel.Y, 0.9f);
+            Punkt(mitte, 0.12f);
+            Kreis(Marke, 0.5f + (0.05f * Mathf.Sin(_zeit * 7f)), 0.085f, 0);
+            Kreis(Rand, r.KnallWeite, 0.05f, _zeit * 0.25f);
+
+            void Kreis(int zahl, float radius, float dick, float dreh)
+            {
+                for (var i = 0; i < zahl; i++)
+                {
+                    var w = dreh + (i * Mathf.Tau / zahl);
+                    Punkt(mitte + (new Vector3(Mathf.Cos(w), Mathf.Sin(w), 0) * radius), dick);
+                }
+            }
+
+            void Punkt(Vector3 ort, float dick) => _scharen["blase"].Dazu(new Transform3D(Basis.FromScale(Vector3.One * dick), ort), farbe);
         }
     }
 

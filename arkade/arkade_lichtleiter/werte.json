@@ -7,7 +7,7 @@
   "ring_abstand": 0.42, "ring_tempo": 13, "ring_weite": 10, "ring_radius": 0.55, "ring_wachstum": 0.06, "zielhilfe_winkel": 50,
   "krabbe_tempo": 0.8, "krabbe_treffer": 3, "krabbe_schub": 1.6, "krabbe_pause": 2.2, "krabbe_schneidet": 1.4, "krabbe_schnitte": 2, "krabbe_reichweite": 1.7,
   "qualle_an": 1.8, "qualle_aus": 2.2, "qualle_warnung": 0.6, "qualle_feld": 1.7, "qualle_schub": 5,
-  "mine_radius": 0.75, "greif_weite": 2.9, "wurf_tempo": 14, "wurf_weite": 13, "knall_weite": 2.6, "knall_pause": 0.18,
+  "mine_radius": 0.75, "greif_weite": 2.9, "wurf_tempo": 20, "wurf_weite": 13, "wurf_voraus": 12, "knall_weite": 2.6, "knall_pause": 0.18,
   "netz_breite": 1.9, "netz_hoehe": 2.1, "netz_fahrt": 0.22, "netz_dauer": 0.9,
   "anker_vorn": 17.5, "anker_hoch": 5, "anker_pause": 2.6, "anker_warnung": 1.1, "anker_senkt": 0.8, "anker_schleift": 5.4, "anker_reisst": 3.8, "anker_geduld": 3, "glied_treffer": 3,
   "kisten_radius": 0.7, "bruch_abstand": 3.5,

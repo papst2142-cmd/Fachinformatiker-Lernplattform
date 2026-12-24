@@ -40,6 +40,10 @@ public partial class LichtleiterSpiel : ArkadeSpiel
     private (ulong Dreiecke, ulong Aufrufe, ulong Davon3D) _hoechstens;
     private Viewport.Msaa _kantenVorher;
     private readonly ArkadeFadenkreuz _kreuz = new();
+    private const ulong MausRuht = 6000;
+    private ulong _mausZuletzt;
+    /// <summary>Bleibt in der Pause stehen, dort gibt es kein Fadenkreuz.</summary>
+    private (float X, float Y)? _ziel;
 
     protected override void Beginnen()
     {
@@ -293,7 +297,7 @@ public partial class LichtleiterSpiel : ArkadeSpiel
             EndeTafel(r);
         }
         _anzeige.Fadenkreuz = _kreuz.An = _laeuft && Geraet.Maus;
-        _welt.Zeigen(r, (float)dt, _laeuft ? (float)(_rest / Regeln.Takt) : 0f);
+        _welt.Zeigen(r, (float)dt, _laeuft ? (float)(_rest / Regeln.Takt) : 0f, _laeuft ? _ziel = MausZiel() : _ziel);
         _anzeige.Zeigen(r, _welt.Kamera);
         Zaehlen(delta);
         _pruefung?.Bild(_schilder, _anzeige.LeistenGross, _welt.Schilder, _welt.Kamera, _welt.Boot, _welt.AnkerPunkte, _anzeige.Felder(), dt);
@@ -310,10 +314,17 @@ public partial class LichtleiterSpiel : ArkadeSpiel
         return new Plane(Vector3.Back, 0).IntersectsRay(kamera.ProjectRayOrigin(maus), kamera.ProjectRayNormal(maus)) is { } p ? (p.X, p.Y) : null;
     }
 
-    /// <summary>Wer Echolot oder Greifarm mit einer Taste ausloest, bekommt wieder die Zielhilfe, bis die Maus sich bewegt.</summary>
+    /// <summary>
+    /// Solange das Fadenkreuz zu sehen ist, gilt es, auch wenn die Taste F wirft. Wer nur mit Tasten spielt und die Maus laenger liegen laesst, bekommt
+    /// wieder die Zielhilfe, dann verschwindet das Fadenkreuz.
+    /// </summary>
     public override void _Input(InputEvent e)
     {
-        if (e is InputEventKey && (e.IsActionPressed(Tasten.Echolot) || e.IsActionPressed(Tasten.Greifarm)))
+        if (e is InputEventMouse)
+        {
+            _mausZuletzt = Time.GetTicksMsec();
+        }
+        else if (Time.GetTicksMsec() - _mausZuletzt > MausRuht && e is InputEventKey && (e.IsActionPressed(Tasten.Echolot) || e.IsActionPressed(Tasten.Greifarm)))
         {
             Geraet.MausAus();
         }

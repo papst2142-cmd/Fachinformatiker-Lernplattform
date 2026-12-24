@@ -182,31 +182,70 @@ foreach (var (mission, a) in missionen)
     Pruefe(mission + ": Kettenknall nur ab Wrackfeld", a.Kettenknall == (a.Nummer >= 3), a.Kettenknall ? "an" : "aus");
 }
 
-// Maus: eine geworfene Mine fliegt durch den Punkt unter dem Zeiger, auch nach hinten
-var wurfWeg = 0f;
-foreach (var (dx, dy) in new[] { (7f, 1f), (6f, -1.5f), (-5f, 1f), (2f, 3f) })
+// Minenwurf (Nico 24.12.2026: „eigentlich muss sie genau dahin fliegen, wo die Maus auch hinzeigt“): Abstand zwischen Knall und gezeigtem Punkt ueber alle
+// Wuerfe, aus echten Spielen, Boot irgendwo in Fahrt, Punkt irgendwo im Bild. Ausser Reichweite landet sie in derselben Richtung am Rand der Reichweite.
+(List<float> Nah, List<float> Fern, float Linie) Werfen(Abschnitt a, float verschoben)
 {
-    var r = new Regeln(Abschnitt.Lesen("{\"laenge\":80,\"tempo_ruhig\":2,\"tempo_normal\":2,\"wellen\":[0,1,0,1],\"vorkommen\":[{\"meter\":14,\"art\":\"mine\",\"hoehe\":5}]}"), werte, false);
-    for (var i = 0; i < 900 && r.AmArm is null; i++)
+    var (nah, fern, linie) = (new List<float>(), new List<float>(), 0f);
+    for (var s = 0; s < 1200; s++)
     {
-        var (mx, my) = (r.Minen[0].X - r.BootX, r.Minen[0].Y + 1 - r.BootY);
-        r.Schritt(new Eingabe(Math.Clamp(mx, -1, 1), Math.Clamp(my, -1, 1), false, i % 2 == 0));
-    }
-    var naechst = float.MaxValue;
-    if (r.AmArm is { } mine)
-    {
-        r.Schritt(default);
-        var ziel = (X: mine.X + dx, Y: mine.Y + dy);
-        r.Schritt(new Eingabe(0, 0, false, true, ziel));
-        for (var i = 0; i < 90 && mine.Zustand == MinenZustand.Fliegt; i++)
+        var z = new Random(s);
+        var r = new Regeln(a, werte with { Balken = 1000 }, s % 2 == 0);
+        var bot = new Automatik();
+        var ab = 5 + (z.NextSingle() * 120);
+        while (r.Ausgang == Ausgang.Laeuft && (r.Zeit < ab || r.AmArm is null))
         {
-            naechst = MathF.Min(naechst, MathF.Sqrt(((mine.X - ziel.X) * (mine.X - ziel.X)) + ((mine.Y - ziel.Y) * (mine.Y - ziel.Y))));
-            r.Schritt(default);
+            r.Schritt(bot.Naechste(r));
+        }
+        r.Schritt(default);
+        var fahrt = new Eingabe((z.NextSingle() * 2) - 1, (z.NextSingle() * 2) - 1, false, false);
+        for (var i = z.Next(60); i > 0; i--)
+        {
+            r.Schritt(fahrt);
+        }
+        if (r.AmArm is not { } mine)
+        {
+            continue;
+        }
+        var ziel = (X: r.Links + (z.NextSingle() * werte.FeldBreite), Y: 0f);
+        ziel.Y = a.KabelHoehe(ziel.X) + (z.NextSingle() * 8);
+        var plan = r.WurfPlanen(mine, ziel).Wurf;
+        var weit = new Wurf(plan.Von, ziel).Weite;
+        // gezeigt wird mit dem naechsten Druck, so schnell wie ein Bild
+        var knall = r.Schritt(fahrt with { Greifarm = true, Ziel = ziel }).Where(m => m.Art == Ereignis.MineKnall && mine.Zustand == MinenZustand.Weg).Select(m => (Meldung?)m).FirstOrDefault();
+        while (knall is null && mine.Zustand == MinenZustand.Fliegt && r.Ausgang == Ausgang.Laeuft)
+        {
+            knall = r.Schritt(default).Where(m => m.Art == Ereignis.MineKnall && mine.Zustand == MinenZustand.Weg).Select(m => (Meldung?)m).FirstOrDefault();
+        }
+        if (knall is not { } k)
+        {
+            continue;
+        }
+        linie = MathF.Max(linie, new Wurf((k.X, k.Y), plan.Ziel).Weite);
+        var soll = weit <= werte.WurfWeite ? (X: ziel.X + verschoben, ziel.Y) : plan.Ziel;
+        (weit <= werte.WurfWeite ? nah : fern).Add(new Wurf((k.X, k.Y), soll).Weite);
+        if (weit > werte.WurfWeite && plan.Weite > werte.WurfWeite + 1)
+        {
+            fern.Add(float.MaxValue);
         }
     }
-    wurfWeg = MathF.Max(wurfWeg, naechst);
+    return (nah, fern, linie);
 }
-Pruefe("Maus: geworfene Mine fliegt zum Zeiger", wurfWeg < 0.5f, $"4 Richtungen, hoechstens {wurfWeg:0.00} m daneben");
+
+static string Streuung(List<float> l)
+{
+    var s = l.Order().ToList();
+    return $"{s.Count} Wuerfe, Mitte {s[s.Count / 2]:0.000}, 90 von 100 bis {s[s.Count * 9 / 10]:0.000}, hoechstens {s[^1]:0.000} m daneben";
+}
+
+foreach (var (mission, a) in missionen.Where(m => m.Abschnitt.Vorkommen.Count(v => v.Art == "mine") >= 5))
+{
+    var (nah, fern, linie) = Werfen(a, 0);
+    Pruefe($"{mission}: geworfene Mine knallt genau am Mauszeiger", nah.Count > 200 && nah.Max() < 0.01f, Streuung(nah));
+    Pruefe($"{mission}: zu weit gezeigt, landet sie am Rand der Reichweite", fern.Count > 0 && fern.Max() < 0.05f, $"{fern.Count} Wuerfe");
+    Pruefe($"{mission}: die Zielmarke stand dort, wo es knallt", linie < 0.5f, $"hoechstens {linie:0.000} m, so weit faehrt das Boot in dem einen Bild des Drucks");
+    Pruefe($"{mission}: Gegenprobe, ein um 0,5 m falscher Punkt faellt auf", Werfen(a, 0.5f).Nah.Min() > 0.4f, "ja");
+}
 
 // Treibnetz: bremst das Boot, bis der Greifarm es aufschneidet
 (float Weg, bool Offen) Durchs(bool mitNetz, bool schneiden)

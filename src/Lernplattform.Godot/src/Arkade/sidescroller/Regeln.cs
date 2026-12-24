@@ -109,12 +109,27 @@ public sealed class Mine(float x, float y)
     public float RuheY { get; } = y;
     public float VX { get; internal set; }
     public float VY { get; internal set; }
+    /// <summary>Der laufende Wurf; er endet genau an seinem Ziel.</summary>
+    public Wurf Wurf { get; internal set; }
+    /// <summary>0 bis 1 auf dem Weg zum Ziel.</summary>
     public float Geflogen { get; internal set; }
     /// <summary>Ein Knall in der Naehe hat sie gezuendet: Zeit bis zu ihrem eigenen Knall (0 = nicht gezuendet).</summary>
     public float Zuender { get; internal set; }
     /// <summary>Beim Wurf stand ein Stoerer in der Zielhilfe.</summary>
     public bool Gezielt { get; internal set; }
     public MinenZustand Zustand { get; internal set; }
+}
+
+/// <summary>
+/// Flug einer geworfenen Mine: ein flacher Bogen, der genau an <see cref="Ziel"/> endet. Dieselbe Rechnung zeichnet vor dem Wurf die Wurflinie,
+/// darum zeigt sie immer die Wahrheit. Beide Punkte stehen fest in der Welt, nicht am Bildschirm.
+/// </summary>
+public readonly record struct Wurf((float X, float Y) Von, (float X, float Y) Ziel)
+{
+    public float Weite => MathF.Sqrt(((Ziel.X - Von.X) * (Ziel.X - Von.X)) + ((Ziel.Y - Von.Y) * (Ziel.Y - Von.Y)));
+
+    /// <param name="t">0 = Greifarm, 1 = Ziel.</param>
+    public (float X, float Y) Ort(float t) => (Von.X + ((Ziel.X - Von.X) * t), Von.Y + ((Ziel.Y - Von.Y) * t) + (Weite * 0.36f * t * (1 - t)));
 }
 
 public sealed class Kiste(float x, float y)
@@ -431,15 +446,42 @@ public sealed class Regeln
 
     private void Werfen(Mine m, (float X, float Y)? ziel)
     {
-        // gezielt wird vom Arm aus, dort haengt die Mine; sie treibt beim Flug mit dem Bild nach rechts, darum etwas kuerzer zielen
-        var (x, y) = Zielrichtung(m.X, m.Y, _w.WurfWeite, mitMinen: false, ziel, mitdrift: Tempo / _w.WurfTempo);
-        (m.VX, m.VY) = (x * _w.WurfTempo, y * _w.WurfTempo);
-        m.Gezielt = (x, y) != (1f, 0f);
+        (m.Wurf, m.Gezielt) = WurfPlanen(m, ziel);
         m.Zustand = MinenZustand.Fliegt;
         m.Geflogen = 0;
         AmArm = null;
         Melden(Ereignis.MineGeworfen, m.X, m.Y);
     }
+
+    /// <summary>
+    /// Wohin die Mine am Arm jetzt fliegen wuerde. Mit der Maus genau zum Zeiger, hoechstens <see cref="Werte.WurfWeite"/> weit und nie tiefer als
+    /// das Kabel; sonst auf den Stoerer in der Zielhilfe, ohne einen auf das Kabel vor dem Boot.
+    /// </summary>
+    public (Wurf Wurf, bool Gezielt) WurfPlanen(Mine m, (float X, float Y)? ziel)
+    {
+        var von = (m.X, m.Y);
+        if (ziel is not { } z)
+        {
+            // immer im Bild, damit die Zielmarke zu sehen ist
+            var voraus = MathF.Max(m.X + 1f, MathF.Min(m.X + _w.WurfVoraus, Rechts - 1.5f));
+            return NaechsterStoerer(m.X, m.Y, _w.WurfWeite, mitMinen: false) is { } s ? (new Wurf(von, s), true) : (new Wurf(von, (voraus, _a.KabelHoehe(voraus))), false);
+        }
+        z.Y = MathF.Max(z.Y, _a.KabelHoehe(z.X));
+        var weit = Abstand(z.X, z.Y, m.X, m.Y);
+        if (weit > _w.WurfWeite)
+        {
+            z = (m.X + ((z.X - m.X) * _w.WurfWeite / weit), m.Y + ((z.Y - m.Y) * _w.WurfWeite / weit));
+            z.Y = MathF.Max(z.Y, _a.KabelHoehe(z.X));
+        }
+        return (new Wurf(von, z), true);
+    }
+
+    /// <summary>So weit reicht der Knall einer geworfenen Mine: mit <see cref="Abschnitt.Kettenknall"/> trifft er alles darin, sonst nur einen.</summary>
+    public float KnallWeite => _a.Kettenknall ? _w.KnallWeite : Stoss;
+
+    /// <summary>Wuerde ein Knall an dieser Stelle jetzt einen Stoerer vertreiben?</summary>
+    public bool Trifft(float x, float y) => _krabben.Any(k => k is { Weg: false, Wach: true } && Abstand(k.Meter, _a.KabelHoehe(k.Meter) + 0.5f, x, y) < KnallWeite)
+        || _quallen.Any(q => !q.Weg && Abstand(q.X, q.Y, x, y) < (_a.Kettenknall ? _w.KnallWeite : StossQualle));
 
     private void BootBewegen(Eingabe e)
     {
@@ -496,33 +538,39 @@ public sealed class Regeln
     /// Gezielt wird nach vorn; steht in dem Winkel davor ein Stoerer, neigt sich der Ring zu ihm (Konzept Abschnitt 4: „hilft leicht beim
     /// Treffen“). Fuer Tastatur, Controller und Finger gleich; mit der Maus geht es genau zum Zeiger, auch nach hinten.
     /// </summary>
-    private (float X, float Y) Zielrichtung(float vonX, float vonY, float weite, bool mitMinen, (float X, float Y)? ziel, float mitdrift = 0)
+    private (float X, float Y) Zielrichtung(float vonX, float vonY, float weite, bool mitMinen, (float X, float Y)? ziel)
     {
-        if (ziel is { } z)
+        if ((ziel ?? NaechsterStoerer(vonX, vonY, weite, mitMinen)) is not { } z)
         {
-            var (zx, zy) = (z.X - vonX - (mitdrift * Abstand(z.X, z.Y, vonX, vonY)), z.Y - vonY);
-            var lang = MathF.Sqrt((zx * zx) + (zy * zy));
-            return lang > 0.05f ? (zx / lang, zy / lang) : (1f, 0f);
+            return (1f, 0f);
         }
+        var (zx, zy) = (z.X - vonX, z.Y - vonY);
+        var lang = MathF.Sqrt((zx * zx) + (zy * zy));
+        return lang > 0.05f ? (zx / lang, zy / lang) : (1f, 0f);
+    }
+
+    /// <summary>Der naechste Stoerer in dem Winkel vor dem Punkt oder null.</summary>
+    private (float X, float Y)? NaechsterStoerer(float vonX, float vonY, float weite, bool mitMinen)
+    {
         var ziele = _krabben.Where(k => k is { Weg: false, Wach: true }).Select(k => (X: k.Meter, Y: _a.KabelHoehe(k.Meter) + 0.5f))
             .Concat(_quallen.Where(q => !q.Weg).Select(q => (q.X, q.Y)))
             .Concat(mitMinen ? _minen.Where(m => m.Zustand == MinenZustand.Treibt).Select(m => (m.X, m.Y)) : [])
             .Concat(mitMinen ? _anker.SelectMany(a => a.Glieder.Where(g => Erreichbar(a, g)).Select(g => GliedOrt(a, g.Platz))) : []);
         var bester = float.MaxValue;
-        var (rx, ry) = (1f, 0f);
+        (float X, float Y)? ziel = null;
         foreach (var (x, y) in ziele)
         {
             var dy = y - vonY;
-            var dx = x - vonX - (mitdrift * Abstand(x, y, vonX, vonY));
+            var dx = x - vonX;
             var weit = MathF.Sqrt((dx * dx) + (dy * dy));
             if (dx <= 0 || weit > weite || weit >= bester || MathF.Abs(MathF.Atan2(dy, dx)) > _w.ZielhilfeWinkel * MathF.PI / 180f)
             {
                 continue;
             }
             bester = weit;
-            (rx, ry) = (dx / weit, dy / weit);
+            ziel = (x, y);
         }
-        return (rx, ry);
+        return ziel;
     }
 
     private void RingeBewegen(Eingabe e)
@@ -719,11 +767,10 @@ public sealed class Regeln
             }
             else if (m.Zustand == MinenZustand.Fliegt)
             {
-                m.X += (m.VX + Tempo) * Takt;
-                m.Y += m.VY * Takt;
-                m.Geflogen += _w.WurfTempo * Takt;
-                if (_krabben.Any(k => k is { Weg: false, Wach: true } && Abstand(k.Meter, _a.KabelHoehe(k.Meter) + 0.5f, m.X, m.Y) < Stoss)
-                    || _quallen.Any(q => !q.Weg && Abstand(q.X, q.Y, m.X, m.Y) < StossQualle) || m.Geflogen >= _w.WurfWeite || m.Y <= _a.KabelHoehe(m.X))
+                // sie knallt am Ziel und nirgends sonst: was unterwegs steht, haelt sie nicht auf
+                m.Geflogen = MathF.Min(1f, m.Geflogen + (_w.WurfTempo * Takt / MathF.Max(1f, m.Wurf.Weite)));
+                (m.X, m.Y) = m.Wurf.Ort(m.Geflogen);
+                if (m.Geflogen >= 1f)
                 {
                     Knall(m);
                 }
@@ -735,7 +782,7 @@ public sealed class Regeln
         }
     }
 
-    /// <summary>So nah stoesst eine fliegende Mine an eine Krabbe oder Qualle an.</summary>
+    /// <summary>So nah muss sie ohne Kettenknall an einer Krabbe oder Qualle landen.</summary>
     private const float Stoss = 1.3f, StossQualle = 1.5f;
 
     /// <summary>Der Knall einer geworfenen Mine vertreibt, was sie trifft; mit <see cref="Abschnitt.Kettenknall"/> alle Stoerer in der Naehe, und er zuendet die Minen daneben. Dem Boot tut er nichts.</summary>
@@ -743,7 +790,7 @@ public sealed class Regeln
     {
         m.Zustand = MinenZustand.Weg;
         var vorher = _meldungen.Count;
-        // ohne Kettenknall trifft die Mine nur den einen, an dem sie anstoesst (so spielt sich das Riff)
+        // ohne Kettenknall trifft die Mine nur einen am Ziel (so spielt sich das Riff)
         var krabben = _krabben.Where(k => k is { Weg: false, Wach: true } && Abstand(k.Meter, _a.KabelHoehe(k.Meter) + 0.5f, m.X, m.Y) < (_a.Kettenknall ? _w.KnallWeite : Stoss)).ToList();
         var quallen = _quallen.Where(q => !q.Weg && Abstand(q.X, q.Y, m.X, m.Y) < (_a.Kettenknall ? _w.KnallWeite : StossQualle)).ToList();
         foreach (var k in _a.Kettenknall ? krabben : krabben.Take(1))
