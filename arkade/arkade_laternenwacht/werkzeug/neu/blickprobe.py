@@ -42,7 +42,7 @@ def abweichung(z, was):
 z = letzte(); B, H = int(z["breite"]), int(z["hoehe"])
 if float(z["los_x"]) >= 0: maus(float(z["los_x"]), float(z["los_y"])); warten(2); X("click", 1); warten(3)
 warten(4); schlecht = 0; r = .26 * H
-stehen, laufen = [], []
+stehen, laufen, bilder = [], [], 0
 for i in range(16):
     # Reihenfolge springt um mehr als eine halbe Drehung, damit kein Nachlaufen als Folgen durchgeht
     w = (i * 7 % 16) * math.tau / 16; z = letzte(); maus(float(z["fuss_x"]) + math.cos(w) * r, float(z["fuss_y"]) + math.sin(w) * r * .8); warten(12)
@@ -53,15 +53,17 @@ for i in range(16):
     # Ziel: abwechselnd vier Richtungen, damit die Figur in der Hallenmitte bleibt
     lx, ly = [(1, 0), (-1, 0), (0, -1), (0, 1)][i % 4]; maus(fx + lx * .62 * H, fy + ly * .40 * H); warten(1); X("click", 1)
     maus(fx + math.cos(w) * r, fy + math.sin(w) * r * .8)
-    beste = None; ende = time.time() + 12; seit = 0; n0 = len(zeilen()[1])
+    n0 = len(zeilen()[1]); ende = time.time() + 6; werte = []; bild = not BILDER
+    # die Maus ruht, waehrend die Figur laeuft; gemessen wird JEDES gezeichnete Bild von 0,45 bis 1,2 Sekunden nach dem Klick, es zaehlt das schlechteste
     while time.time() < ende:
-        # die Maus ruht, waehrend die Figur laeuft: gemessen wird gegen den Zeiger, der im gelesenen Bild galt
-        warten(1); z = letzte(); seit = len(zeilen()[1]) - n0
-        if seit > 3 and z["tun"] != "Geht": break
-        if seit >= 4: k, b = abweichung(z, "kopf"), abweichung(z, "brust"); beste = (round(math.degrees(w)), k, b, z["tun"]) if z["tun"] == "Geht" else beste
-        if seit >= 5 and beste:
-            if BILDER: subprocess.run(["import", "-window", "root", "-crop", f"{int(r*2.4)}x{int(r*2.4)}+{int(WX+float(z['fuss_x'])-r*1.2)}+{int(WY+float(z['fuss_y'])-r*1.5)}", "+repage", f"{BILDER}/laeuft_{round(math.degrees(w)):03d}.png"])
-            break
+        warten(1); kopf, alle = zeilen(); neu = [dict(zip(kopf, q.split(";"))) for q in alle[n0:]]; anfang = next((int(q["zeit"]) for q in neu if q["tun"] == "Geht"), None)
+        if anfang is None: continue
+        werte = [q for q in neu if q["tun"] == "Geht" and int(q["zeit"]) - anfang >= 450]
+        if werte and not bild:
+            z = werte[-1]; bild = True
+            subprocess.run(["import", "-window", "root", "-crop", f"{int(r*2.4)}x{int(r*2.4)}+{int(WX+float(z['fuss_x'])-r*1.2)}+{int(WY+float(z['fuss_y'])-r*1.5)}", "+repage", f"{BILDER}/laeuft_{round(math.degrees(w)):03d}.png"])
+        if int(neu[-1]["zeit"]) - anfang > 1200 or (neu[-1]["tun"] != "Geht" and werte): break
+    beste = (round(math.degrees(w)), max(abweichung(q, "kopf") for q in werte), max(abweichung(q, "brust") for q in werte), "Geht") if werte else None; bilder += len(werte)
     if beste: laufen.append(beste)
     else: print(f"  laeuft {round(math.degrees(w))} Grad: keine Messung im Laufen"); schlecht += 1
     warten(10)
@@ -70,5 +72,6 @@ for name, werte, grenze in (("steht", stehen, 5), ("laeuft", laufen, 12)):
     for w, k, b, t in werte:
         if k > grenze or b > grenze or (name == "steht" and t != "Steht"): schlecht += 1; print(f"  {name} Zeiger {w} Grad: Kopf {k:.1f}, Brust {b:.1f} daneben, {t}")
     if werte: print(f"{name}: {len(werte)} Richtungen, groesste Abweichung Kopf {max(x[1] for x in werte):.1f} Grad, Brust {max(x[2] for x in werte):.1f} Grad, erlaubt {grenze}")
+print(f"Bilder im Laufen gemessen: {bilder}")
 print(f"Fenster {B}x{H}, {'FOLGT' if not schlecht else f'FOLGT NICHT ({schlecht} Funde)'}")
 sys.exit(1 if schlecht else 0)

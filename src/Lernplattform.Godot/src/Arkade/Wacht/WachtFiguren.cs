@@ -158,9 +158,9 @@ public sealed partial class WachtHeld : Node3D
         var soll = blick;
         if (geht)
         {
-            // Beine zum Ziel: bis 70 Grad dreht sich nur der Oberkoerper zum Zeiger, darueber dreht die Huefte mit bis zum reinen Rueckwaertsgehen
+            // Beine zum Ziel: bis 55 Grad dreht sich nur der Oberkoerper zum Zeiger, darueber dreht die Huefte mit bis zum reinen Rueckwaertsgehen
             var ab = Kurz(blick - Winkel(lauf));
-            const float Weit = 70 * MathF.PI / 180;
+            const float Weit = 55 * MathF.PI / 180;
             var a = MathF.Abs(ab);
             soll = OhneDrehung ? Winkel(lauf) : blick - (MathF.Sign(ab) * (a <= Weit ? a : Weit * (MathF.PI - a) / (MathF.PI - Weit)));
         }
@@ -187,7 +187,9 @@ public sealed partial class WachtHeld : Node3D
 
         if (w.Lebt && !OhneDrehung)
         {
-            var drehen = fest ? 0 : Math.Clamp(Kurz(blick - Richtung(_brust, _brustVorn)), -Oberkoerper, Oberkoerper);
+            // begrenzt wird, wie weit die Brust am Ende neben der Huefte steht; das Schwingen der Laufbewegung wird immer ganz ausgeglichen
+            var brust = _huefte + Math.Clamp(Kurz(blick - _huefte), -Oberkoerper, Oberkoerper);
+            var drehen = fest ? 0 : Kurz(brust - Richtung(_brust, _brustVorn));
             _verdreht = Mathf.Lerp(_verdreht, drehen, 1 - MathF.Exp(-22f * zeit));
             Verdrehen(_ruecken, _verdreht);
             if (w.Tun != HeldTun.Weicht) { Verdrehen(_nacken, Math.Clamp(Kurz(blick - Richtung(_kopf, _kopfVorn)), -Hals, Hals)); }
