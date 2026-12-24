@@ -170,10 +170,17 @@ if [ -n "$app" ]; then
     sleep 8; app_bild 0_vorbereitung
     if ! grep -q "Session starten" "$aus/paar_lernen_app_0_vorbereitung.ocr.txt"; then
       cp "$aus/paar_lernen_app_0_vorbereitung.png" "$aus/paar_lernen_app_0_pruefung.png"
-      app_tippe 0_vorbereitung "Prüfungstrainer" && { sleep 8; app_bild 0_vorbereitung; }
+      # Lauf 51506411676: im Tablet ist "Prüfung" die Seite AP1 mit "Prüfungsfragen ... [Üben]" (der Pruefungstrainer);
+      # den Knopf "Üben" rechts in dieser Zeile tippen (die Pille "Üben" oben links ist die Art, nicht der Start)
+      p=$(python3 -I "$hier/ocr.py" finde "$aus/paar_lernen_app_0_vorbereitung.png" "Üben" rechts || true)
+      if [ -n "$p" ]; then echo "App: tippe Üben (Prüfungsfragen) bei $p"; adb shell input tap $p; sleep 8; app_bild 0_vorbereitung
+      else echo "FEHLER: App Knopf Üben neben Prüfungsfragen nicht gefunden"; fehler=1; fi
     fi
-    if app_tippe 0_vorbereitung "Session starten"; then
-      sleep 8; app_bild 2_frage
+    if grep -q "Session starten" "$aus/paar_lernen_app_0_vorbereitung.ocr.txt"; then
+      app_tippe 0_vorbereitung "Session starten"; sleep 8
+    fi
+    app_bild 2_frage
+    if grep -qi "einreichen" "$aus/paar_lernen_app_2_frage.ocr.txt"; then
       # dieselbe Frage in Godot: gelesene Zeilen (Frage und Antworten in der Reihenfolge der App) als Base64
       b64=$(cut -d' ' -f5- "$aus/paar_lernen_app_2_frage.ocr.txt" | base64 -w 0)
       hand paar_lernen_godot_2_frage "$A_SPIEL" "--lernstart,--lernen,--skala,2,--frage-b64,$b64,--optionen-b64,$b64" "LERNPROBE hand"
