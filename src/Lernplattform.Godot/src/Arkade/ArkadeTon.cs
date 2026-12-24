@@ -12,7 +12,7 @@ public sealed partial class ArkadeTon : Node
     public const string Kanal = "Arkade";
 
     /// <summary>Grundpegel (dB) aller Spiele und um so viel leiser beginnt ein Spiel; nach <see cref="Anlauf"/> Sekunden gilt der Grundpegel.</summary>
-    public const float Grundpegel = -3, StartLeiser = -7, Anlauf = 5;
+    public const float Grundpegel = 0, StartLeiser = -7, Anlauf = 5;
 
     /// <summary>Nur fuer die Gegenprobe des Wirts (<c>--pegel-alt</c>): alles so laut wie vor diesem Baustein.</summary>
     public static bool Aus { get; set; }

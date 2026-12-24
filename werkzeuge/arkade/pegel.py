@@ -66,7 +66,7 @@ def selbsttest():
             pfad = os.path.join(ordner, name)
             with wave.open(pfad, "wb") as w:
                 w.setnchannels(1), w.setsampwidth(2), w.setframerate(8000)
-                w.writeframes(array.array("h", (int(32767 * (start if i < 32000 else spiel) * math.sin(i / 5)) for i in range(8000 * 20))).tobytes())
+                w.writeframes(array.array("h", (int(32767 * (start if i < 48000 else spiel) * math.sin(i / 5)) for i in range(8000 * 20))).tobytes())
             return pfad
         assert pruefen([ton("leise.wav", 0.05, 0.1)])
         assert not pruefen([ton("laut.wav", 0.3, 0.1)]), "Gegenprobe: ein lauter Start muss auffallen"
