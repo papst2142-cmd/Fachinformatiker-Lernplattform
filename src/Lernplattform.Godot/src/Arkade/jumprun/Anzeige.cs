@@ -275,7 +275,7 @@ internal sealed partial class Anzeige : CanvasLayer
         Tafel(Welche.Ende);
         _tafelTitel.Text = "Der Strom ist wieder da!";
         var notizen = Notizen(l.Level, stand);
-        _tafelText.Text = $"Zeit {Uhr(l.Zeit)}   Stromzellen {l.AnzahlZellen} von {l.Level.Zellen.Count}   Schlüsselkarten {l.Karten} von {l.Level.Dinge.Count(d => d.Art == "karte")}\nRoboter abgeschaltet {l.Abgeschaltet} von {l.Gegner.Count(g => g.IstRoboter)}   Treffer {l.Treffer}   Abstürze {l.Stuerze}"
+        _tafelText.Text = $"Zeit {Uhr(l.Zeit)}   Stromzellen {l.AnzahlZellen} von {l.ZellenOrte.Count}   Schlüsselkarten {l.Karten} von {l.Level.Dinge.Count(d => d.Art == "karte")}\nRoboter abgeschaltet {l.Abgeschaltet} von {l.Gegner.Count(g => g.IstRoboter)}   Treffer {l.Treffer}   Abstürze {l.Stuerze}"
             + (notizen.Length > 0 ? "\n\nAuf den Karten steht:\n" + notizen : "");
     }
 

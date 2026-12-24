@@ -11,7 +11,7 @@ namespace Lernplattform.GodotSpiel.Arkade.Jumprun;
 /// <c>--alle-waffen</c> gibt sie nur, <c>--level 1-2</c> beginnt in diesem Level, <c>--rutschen</c> kann schon alle Bewegungen, <c>--licht</c> schaltet ueberall das Licht ein,
 /// <c>--bilder ordner s1,s2,…</c> speichert Bilder zu diesen Sekunden und beendet, <c>--messen</c> meldet Dreiecke und Zeichenaufrufe, <c>--abfahrt</c>
 /// faehrt dazu das ganze Level ohne Spielregeln ab (oben und in den Gaengen darunter, alle Gegner an) und beendet,
-/// <c>--hologramm</c> laesst Nachtweih dauernd stehen, <c>--nah x,y,abstand</c> stellt die Kamera davor, <c>--ziel grad</c> zielt und schießt fest in diese Richtung,
+/// <c>--hologramm</c> laesst Nachtweih dauernd stehen, <c>--nah x,y,abstand[,drehung,neigung]</c> stellt die Kamera davor, <c>--ziel grad</c> zielt und schießt fest in diese Richtung,
 /// <c>--muendungsprobe</c> prueft, ob jeder Schuss aus der gezeichneten Muendung kommt (geht auch ohne Fenster),
 /// <c>--eingabeprobe</c> spielt mit gestellten Tasten, Controller und (mit <c>--touch</c>) Fingern und meldet je Punkt gut oder FEHLER.
 /// </summary>

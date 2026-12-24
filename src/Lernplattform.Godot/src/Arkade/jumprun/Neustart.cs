@@ -607,9 +607,11 @@ public sealed partial class Neustart : ArkadeSpiel
         var blickY = _kameraY + (_abstand * 0.125f);
         _kamera.Position = new(_kameraX + _voraus + schub, blickY + 1.6f, _abstand);
         _kamera.Rotation = new(-MathF.Atan2(1.6f, _abstand), 0, 0);
-        if (_nah.Length == 3)
+        if (_nah.Length >= 3)
         {
-            (_kamera.Position, _kamera.Rotation) = (new(_nah[0], _nah[1], _nah[2]), Vector3.Zero);
+            // Aufnahme aus der Naehe: um den Punkt herum gedreht und geneigt
+            var lage = _nah.Length == 5 ? Basis.FromEuler(new(-Mathf.DegToRad(_nah[4]), Mathf.DegToRad(_nah[3]), 0)) : Basis.Identity;
+            _kamera.Transform = new(lage, new Vector3(_nah[0], _nah[1], 0) + (lage * new Vector3(0, 0, _nah[2])));
         }
         _station.Mitwandern(_kamera.Position);
 
@@ -676,13 +678,16 @@ public sealed partial class Neustart : ArkadeSpiel
         }
     }
 
+    /// <summary>Etwas nach hinten, sonst steht ein Bein ueber der Kante des Bodens in der Luft.</summary>
+    private const float RieseTiefe = -0.45f;
+
     /// <summary>Der Riesenkrabbler: Bewegung je nachdem, was er tut; auf dem Ruecken sein Schalter, der nur leuchtet, wenn man ihn treffen kann.</summary>
     private void RieseZeigen(int i, Gegner g, float dt)
     {
         var (n, spieler, jetzt) = _gegner[i];
         var steckt = g is { Aus: false, Tut: Riese.Steckt };
         var zittern = g.Tut is Riese.Scharrt or Riese.Erwacht or Riese.Schuettelt && !g.Aus ? 0.08f * MathF.Sin(_zeit * 60) : 0;
-        n.Position = new(g.X + zittern, g.Y, 0);
+        n.Position = new(g.X + zittern, g.Y, RieseTiefe);
         // festgefahren: vorn unten, hinten hoch, so zeigt er seinen Ruecken
         n.Rotation = new(Mathf.MoveToward(n.Rotation.X, steckt ? 0.16f : g.Tut == Riese.Scharrt ? -0.12f : 0, dt * 2), Mathf.MoveToward(n.Rotation.Y, g.Richtung * ((Mathf.Pi / 2) - 0.3f), dt * 7), 0);
         var will = g.Aus || g.Tut == Riese.Schlaeft ? "TurnOff" : g.Tut switch { Riese.Rennt => "Run", Riese.Geht => g.Feuert ? "Charge" : "Walk", Riese.Schuettelt or Riese.Steckt => "Hit", _ => "Idle" };
@@ -697,7 +702,8 @@ public sealed partial class Neustart : ArkadeSpiel
         }
         // mit dem dritten Treffer ist der Schalter zersprungen
         _knopf!.Visible = n.Visible && !g.Aus;
-        _knopf.Position = new(g.X, g.Oben - 0.12f, 0);
+        _knopf.Position = new(g.X, g.Oben - 0.2f, RieseTiefe);
+        _knopf.Rotation = new(0, 0, -g.Richtung * n.Rotation.X);
         ((ShaderMaterial)((MeshInstance3D)_knopf).MaterialOverride).SetShaderParameter("hell", steckt ? 1.6f + (0.8f * MathF.Sin(_zeit * 14)) : 0.12f);
     }
 
