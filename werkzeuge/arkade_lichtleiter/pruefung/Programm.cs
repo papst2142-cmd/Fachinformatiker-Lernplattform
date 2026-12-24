@@ -70,7 +70,11 @@ foreach (var ruhig in new[] { true, false })
     var nichts = Spiele(ruhig, _ => default);
     Pruefe($"{stufe}, Gegenprobe: wer nichts tut, verliert", nichts.R.Ausgang == Ausgang.Verloren, Kurz(nichts));
     var ohne = new Automatik(15, mitEcholot: false);
-    Console.WriteLine($"Info: {stufe} ohne Echolot: " + Kurz(Spiele(ruhig, ohne.Naechste)));
+    var o = Spiele(ruhig, ohne.Naechste);
+    Console.WriteLine($"Info: {stufe} ohne Echolot: " + Kurz(o));
+    // ohne Echolot kann nur eine geworfene Mine einen Gegner vertreiben
+    var (wuerfe, treffer) = (o.Zahl.GetValueOrDefault(Ereignis.MineGeworfen), o.Zahl.GetValueOrDefault(Ereignis.GegnerWeg));
+    Pruefe($"{stufe}, geworfene Minen treffen", wuerfe > 0 && treffer == wuerfe, $"{treffer} von {wuerfe}");
 }
 
 // gleiche Eingaben = gleiches Spiel

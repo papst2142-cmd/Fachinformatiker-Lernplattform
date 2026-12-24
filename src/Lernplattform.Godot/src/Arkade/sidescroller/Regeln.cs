@@ -283,7 +283,8 @@ public sealed class Regeln
 
     private void Werfen(Mine m)
     {
-        var (x, y) = Zielrichtung(_w.WurfWeite, mitMinen: false);
+        // gezielt wird vom Arm aus, dort haengt die Mine; sie treibt beim Flug mit dem Bild nach rechts, darum etwas kuerzer zielen
+        var (x, y) = Zielrichtung(m.X, m.Y, _w.WurfWeite, mitMinen: false, mitdrift: Tempo / _w.WurfTempo);
         (m.VX, m.VY) = (x * _w.WurfTempo, y * _w.WurfTempo);
         m.Zustand = MinenZustand.Fliegt;
         m.Geflogen = 0;
@@ -341,10 +342,10 @@ public sealed class Regeln
     // ---------- Echolot ----------
 
     /// <summary>
-    /// Das Boot zielt nach vorn; steht in dem Winkel davor ein Stoerer, neigt sich der Ring zu ihm (Konzept Abschnitt 4: „hilft leicht beim
+    /// Gezielt wird nach vorn; steht in dem Winkel davor ein Stoerer, neigt sich der Ring zu ihm (Konzept Abschnitt 4: „hilft leicht beim
     /// Treffen“). Fuer alle Geraete gleich.
     /// </summary>
-    private (float X, float Y) Zielrichtung(float weite, bool mitMinen)
+    private (float X, float Y) Zielrichtung(float vonX, float vonY, float weite, bool mitMinen, float mitdrift = 0)
     {
         var ziele = _krabben.Where(k => k is { Weg: false, Wach: true }).Select(k => (X: k.Meter, Y: _a.KabelHoehe(k.Meter) + 0.5f))
             .Concat(_quallen.Where(q => !q.Weg).Select(q => (q.X, q.Y)))
@@ -353,8 +354,9 @@ public sealed class Regeln
         var (rx, ry) = (1f, 0f);
         foreach (var (x, y) in ziele)
         {
-            var (dx, dy) = (x - BootX, y - BootY);
-            var weit = Abstand(x, y, BootX, BootY);
+            var dy = y - vonY;
+            var dx = x - vonX - (mitdrift * Abstand(x, y, vonX, vonY));
+            var weit = MathF.Sqrt((dx * dx) + (dy * dy));
             if (dx <= 0 || weit > weite || weit >= bester || MathF.Abs(MathF.Atan2(dy, dx)) > _w.ZielhilfeWinkel * MathF.PI / 180f)
             {
                 continue;
@@ -371,7 +373,7 @@ public sealed class Regeln
         if (e.Echolot && _ringPause <= 0 && AmBruch is null)
         {
             _ringPause = _w.RingAbstand;
-            var (x, y) = Zielrichtung(_w.RingWeite, mitMinen: true);
+            var (x, y) = Zielrichtung(BootX, BootY, _w.RingWeite, mitMinen: true);
             _ringe.Add(new Ring { X = BootX + (x * 1.4f), Y = BootY + (y * 1.0f), RX = x, RY = y });
             Melden(Ereignis.Ring, BootX, BootY);
         }
