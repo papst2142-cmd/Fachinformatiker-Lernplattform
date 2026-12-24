@@ -48,6 +48,8 @@ public partial class Wirt : Control
         _knopf.AddThemeFontSizeOverride("font_size", 24);
         _knopf.Pressed += Starten;
         kasten.AddChild(_knopf);
+        // das Schliessen uebernimmt ArkadeEnde, siehe dort
+        GetTree().AutoAcceptQuit = false;
         Starten();
     }
 
@@ -67,7 +69,7 @@ public partial class Wirt : Control
         }
         if (Hat("--nur-pruefen"))
         {
-            GetTree().Quit();
+            ArkadeEnde.Beenden(GetTree());
             return;
         }
         var kontext = new ArkadeKontext
@@ -120,6 +122,7 @@ public partial class Wirt : Control
         if (was == NotificationWMCloseRequest)
         {
             Protokoll("Fenster wird geschlossen");
+            ArkadeEnde.Beenden(GetTree());
         }
         else if (was == NotificationApplicationFocusOut || was == NotificationApplicationFocusIn)
         {
@@ -171,7 +174,7 @@ public partial class Wirt : Control
         }
         if (Hat("--nur-pruefen"))
         {
-            GetTree().Quit();
+            ArkadeEnde.Beenden(GetTree());
         }
     }
 
