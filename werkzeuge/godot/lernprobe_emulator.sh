@@ -21,9 +21,13 @@ mkdir -p "$aus"
 wurzel=nein; adb root > /dev/null 2>&1 && sleep 3 && adb wait-for-device && [ "$(adb shell id -u | tr -d '\r')" = 0 ] && wurzel=ja
 echo "== adb root: $wurzel"
 adb install -r "$apk" > "$aus/install.txt" 2>&1; cat "$aus/install.txt"
-adb shell cmd overlay enable com.android.internal.systemui.navbar.threebutton > /dev/null 2>&1 || true
+# Gestensteuerung wie am Lenovo fuer ALLE Runden, vor dem Start der App: ein Wechsel mitten im Lauf erzeugt Spiel- und App-Activity
+# neu (Lauf 51628855517: "spiel_start" zweimal in derselben pid, "lernprobe_nicht_gestartet", Runde haengt) und waere kein
+# Beleg fuer die Geste. Zurueck-Taste (keyevent 4) und Tippen wirken in beiden Modi.
+adb shell cmd overlay enable com.android.internal.systemui.navbar.gestural > /dev/null 2>&1 || true
 adb shell settings put secure immersive_mode_confirmations confirmed > /dev/null 2>&1 || true
-sleep 3
+sleep 6
+echo "== navigation_mode=$(adb shell settings get secure navigation_mode | tr -d '\r') (2 = Gesten)"
 groesse=$(adb shell wm size | tr -d '\r' | grep -oE '[0-9]+x[0-9]+' | tail -n 1); breite=${groesse%x*}; hoehe=${groesse#*x}
 echo "== Bildschirm: ${breite}x${hoehe}, Android $(adb shell getprop ro.build.version.release | tr -d '\r')"
 adb logcat -c
@@ -83,11 +87,11 @@ for r in $(seq 1 $n); do
       if [ -n "$start" ] && lernen_seite 3; then tippen "$(mitte "$lz" programm_beenden)"
       else geprueft="nicht pruefbar"; adb shell input keyevent KEYCODE_BACK; fi ;;
     geste|geste_gegenprobe)
-      adb shell cmd overlay enable com.android.internal.systemui.navbar.gestural > /dev/null 2>&1 || true
-      sleep 6
-      echo "RUNDE $r: navigation_mode=$(adb shell settings get secure navigation_mode | tr -d '\r')"
+      sleep 2
       for w in 1 2; do
-        adb shell input swipe 2 $((hoehe / 2)) $((breite / 3)) $((hoehe / 2)) 250; sleep 1.5
+        # Mitte der kurzen Seite: liegt in Hoch- und Querlage auf dem Bildschirm
+        kurz=$(( breite < hoehe ? breite : hoehe ))
+        adb shell input swipe 2 $((kurz / 2)) 300 $((kurz / 2)) 250; sleep 1.5
         adb exec-out screencap -p > "$aus/runde${r}_wisch$w.png" 2>/dev/null || true
       done ;;
     hart)
@@ -103,7 +107,6 @@ for r in $(seq 1 $n); do
   fi
   # A 1.67.6: bei "hart" startet die App den Godot-Teil eventuell neu (Startweg OpenGL), wenn er nichts geschrieben hatte
   if [ "$art" = hart ] || [ "$art" = geste_gegenprobe ]; then sleep 5; p=$(spielpid); [ -n "$p" ] && { echo "RUNDE $r: Neustart des Godot-Teils nach hartem Ende, beende ihn"; adb shell kill -9 "$p"; }; fi
-  case $art in geste*) adb shell cmd overlay enable com.android.internal.systemui.navbar.threebutton > /dev/null 2>&1; sleep 4 ;; esac
   echo "$r $art $geprueft" >> "$aus/runden.txt"
   sleep 2
   adb exec-out screencap -p > "$aus/runde${r}_danach.png" 2>/dev/null || true
