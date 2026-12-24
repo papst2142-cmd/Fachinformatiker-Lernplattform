@@ -56,7 +56,6 @@ public partial class Wirt : Control
             GetTree().Quit();
             return;
         }
-        var grafik = Enum.TryParse<ArkadeGrafik>(Wert("--grafik"), true, out var stufe) ? stufe : ArkadeGrafik.Mittel;
         var kontext = new ArkadeKontext
         {
             Kennung = _kennung,
@@ -64,8 +63,8 @@ public partial class Wirt : Control
             Touch = Hat("--touch") || DisplayServer.IsTouchscreenAvailable(),
             Ton = Hat("--stumm") ? 0 : 1,
             Musik = Hat("--stumm") ? 0 : 1,
-            Grafik = grafik,
-            Figur = () => Stadtfigur(Wert("--kleidung") ?? "alltag", grafik == ArkadeGrafik.Niedrig),
+            Grafik = Enum.TryParse<ArkadeGrafik>(Wert("--grafik"), true, out var stufe) ? stufe : ArkadeGrafik.Mittel,
+            Figur = () => Stadtfigur(Wert("--kleidung") ?? "alltag"),
         };
         var spiel = ArkadeLader.Starten(this, szene, kontext, s =>
         {
@@ -82,10 +81,10 @@ public partial class Wirt : Control
         }
     }
 
-    /// <summary>Der Mann aus der Stadt in Spielgroesse, Teile unveraendert; bei Grafik niedrig die Fernfassung. In der App baut sie das Spiel.</summary>
-    private static Node3D Stadtfigur(string kleidung, bool fern)
+    /// <summary>Der Mann aus der Stadt in Spielgroesse, Teile unveraendert, immer die Nahfassung (der Fernfassung fehlen aus der Naehe Stiefel). In der App baut sie das Spiel.</summary>
+    private static Node3D Stadtfigur(string kleidung)
     {
-        var f = FigurModell.Bauen("mann", kleidung, "kurz", false, fern);
+        var f = FigurModell.Bauen("mann", kleidung, "kurz", false, fern: false);
         f.Wurzel.Scale = Vector3.One * f.Skala;
         // Haar und Brauen sind grau gemalt und werden wie in der Stadt eingefaerbt (hier braun)
         foreach (var netz in f.Haar.Concat(f.Haut))
