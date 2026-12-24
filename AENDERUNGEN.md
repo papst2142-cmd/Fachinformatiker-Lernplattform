@@ -12,6 +12,14 @@ Neu im Spiel: Steuern mit einem Controller (Gamepad), frei belegbar.
 - So hilfst du bei der Messung am Tablet: Spiel starten, draußen zu einem Haus gehen und hinsehen, bis oben „Messung Durchsicht AN“ steht, etwa 10 Sekunden stehen bleiben, dann wegsehen, bis „AUS“ steht. Das wiederholen, bis die Anzeige jeden Weg (zum Beispiel „von 5“) mindestens zwei Mal gezeigt hat. Ist ein Controller da: anstecken, gehen, umsehen und in „Controller belegen“ einen Knopf umbelegen und ausprobieren. Danach zurück zur Lernplattform und „Bericht senden“.
 - Lernstand und Spielstände bleiben erhalten.
 
+## A 1.67.4
+Messversion: eine Probe des Lernteils, wie er künftig aussehen soll, zum Ausprobieren auf dem eigenen Gerät.
+
+- Unter „Optionen“ → „Grafik“ gibt es den neuen Knopf „Probe: Lernen in Godot (Messung)“. Er öffnet einen Startbildschirm „Lernen | Spielen“ und von dort die Prüfungsfragen, wie sie künftig gezeigt werden, mit einem Feld für eine eigene Antwort.
+- Die Probe liest deinen Lernstand nur und speichert nichts. Mit der Zurück-Taste endest du sie; Startzeiten und Bilder je Sekunde stehen danach in „Bericht senden“.
+- Ausgewählte Antworten zeigen in der Probe die Systemfarbe deines Geräts, wie die App.
+- Die App selbst, das Spiel und der Lernstand bleiben unverändert.
+
 ## A 1.67.3
 Kleine Fehlerbehebung im gemeinsamen Teil mit dem Stadtbau-Werkzeug.
 
