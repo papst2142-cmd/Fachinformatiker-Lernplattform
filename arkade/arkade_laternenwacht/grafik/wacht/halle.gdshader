@@ -32,7 +32,13 @@ void fragment() {
 		}
 	}
 	vec3 c = COLOR.rgb;
+	if (OUTPUT_IS_SRGB) {
+		// OpenGL rechnet Eckenfarben schon selbst um, sie stehen aber fertig in der Ecke: einmal zuruecknehmen, sonst ist alles Graue dunkelbraun
+		c = mix(c * 12.92, pow(c, vec3(1.0 / 2.4)) * 1.055 - 0.055, step(vec3(0.0031308), c));
+	}
 	ROUGHNESS = 0.9;
+	// ohne eigenes Oberflaechenbild gerade nach vorn; bleibt das offen, sind diese Stellen mit OpenGL fast unbeleuchtet
+	NORMAL_MAP = vec3(0.5, 0.5, 1.0);
 	if (ebene < 2.5) {
 		c *= texture(farben, vec3(UV, ebene)).rgb;
 		NORMAL_MAP = texture(richtungen, vec3(UV, ebene)).rgb;

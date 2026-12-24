@@ -161,15 +161,16 @@ public sealed partial class WachtBild : Node3D
         _umgebung = new Godot.Environment
         {
             BackgroundMode = Godot.Environment.BGMode.Color, BackgroundColor = new Color("07080b"),
-            AmbientLightSource = Godot.Environment.AmbientSource.Color, AmbientLightColor = new Color("7b7896"), AmbientLightEnergy = 0.32f,
-            TonemapMode = Godot.Environment.ToneMapper.Aces, TonemapWhite = 8, TonemapExposure = 1.2f,
+            AmbientLightSource = Godot.Environment.AmbientSource.Color, AmbientLightColor = new Color("7b7896"), AmbientLightEnergy = 0.50f,
+            TonemapMode = Godot.Environment.ToneMapper.Aces, TonemapWhite = 8, // OpenGL rechnet Licht anders zusammen, dasselbe Bild kaeme deutlich heller heraus
+            TonemapExposure = RenderingServer.GetCurrentRenderingMethod() == "gl_compatibility" ? 0.8f : 1.2f,
             GlowIntensity = 0.55f, GlowBloom = 0, GlowHdrThreshold = 1.1f,
         };
         AddChild(new WorldEnvironment { Environment = _umgebung });
         _mond = new DirectionalLight3D
         {
-            LightColor = new Color("8fb0e8"), LightEnergy = 1.15f * Licht, DirectionalShadowMode = DirectionalLight3D.ShadowMode.Orthogonal, DirectionalShadowMaxDistance = 34,
-            ShadowBlur = 1.2f, LightSpecular = 0.4f, ShadowCasterMask = ~SaeulenEbene,
+            LightColor = new Color("8fb0e8"), LightEnergy = 1.6f * Licht, DirectionalShadowMode = DirectionalLight3D.ShadowMode.Orthogonal, DirectionalShadowMaxDistance = 34,
+            ShadowBlur = 1.2f, LightSpecular = 0.4f, ShadowBias = 0.3f, ShadowCasterMask = ~SaeulenEbene,
         };
         AddChild(_mond);
         _mond.LookAtFromPosition(new Vector3(-9, 13, -3), Vector3.Zero);
@@ -300,7 +301,7 @@ public sealed partial class WachtBild : Node3D
         var dunkel = _flecken ? 0.62f : 0.28f;
         Fleck(held, dunkel);
         foreach (var f in _figuren.Values) { Fleck(f.Position, dunkel); }
-        if (Figurenort(Markiert) is { } ziel) { Stueck(ziel with { Y = 0.035f }, 1.24f, new Color(1.5f, 0.32f, 0.17f), 3, 0.86f, 0, 1); }
+        if (Figurenort(Markiert) is { } ziel) { Stueck(ziel with { Y = 0.035f }, 1.24f, new Color(1.0f, 0.10f, 0.04f), 3, 0.86f, 0, 1); }
         if (_welt.Eisen > 0) { Stueck(held with { Y = 0.04f }, 1.35f, new Color(0.70f, 0.80f, 0.95f, 0.9f), 3, 0.88f, 0, MathF.Min(1, _welt.Eisen / _welt.Z.Eisenhaut.Dauer)); }
         RingeZeichnen(zeit);
         Schwung(held, zeit);
