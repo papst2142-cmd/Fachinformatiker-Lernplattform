@@ -37,7 +37,7 @@ public partial class Bau : Node
             Ablegen(ziel, netz.Fertig(), "modelle", name);
             GD.Print($"Modell {name}: {netz.Dreiecke} Dreiecke");
         }
-        foreach (var (name, ton) in Toene.Alle())
+        foreach (var (name, ton) in Toene.Alle().Concat(Musik.Alle()))
         {
             Ablegen(ziel, ton, "toene", name);
         }

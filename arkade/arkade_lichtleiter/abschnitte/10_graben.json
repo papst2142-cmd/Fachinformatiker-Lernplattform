@@ -48,7 +48,7 @@
     { "meter": 296, "art": "bruch" }
   ],
   "kulisse": {
-    "zufall": 99, "wasser": "#0c2c58", "sand": "#76869c", "dichte": {"fels": 36, "klippe": 58, "tang": 18, "gras": 10},
+    "zufall": 99, "ventil": "schlot", "wasser": "#0c2c58", "sand": "#76869c", "dichte": {"fels": 36, "klippe": 58, "tang": 18, "gras": 10},
     "stuecke": [
       { "modell": "schlot", "meter": 4, "tiefe": -3.985245843549111, "drehung": 239.09479397088282, "kippen": 0, "hoehe": 0, "farbe": "#ffffff" },
       { "modell": "schlot", "meter": 19, "tiefe": -2.951673568993049, "drehung": 252.5371276695926, "kippen": 0, "hoehe": 0, "farbe": "#ffffff" },

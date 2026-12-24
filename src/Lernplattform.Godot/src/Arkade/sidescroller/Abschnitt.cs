@@ -227,6 +227,8 @@ public sealed record Kulissenplan
     /// <summary>Farben von Wasser und Sand; ohne Angabe die des Riffs.</summary>
     public string Wasser { get; init; } = "";
     public string Sand { get; init; } = "#e0d6a4";
+    /// <summary>Modell der Dampfventile: <c>ventil</c> oder <c>schlot</c>.</summary>
+    public string Ventil { get; init; } = "ventil";
     public IReadOnlyDictionary<string, float> Dichte { get; init; } = new Dictionary<string, float>();
     public IReadOnlyList<Stueck> Stuecke { get; init; } = [];
 }

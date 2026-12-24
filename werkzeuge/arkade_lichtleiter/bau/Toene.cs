@@ -31,6 +31,16 @@ public static class Toene
         yield return ("anker", Ton(1.0f, t => 0.42f * ((Sinus(62 - (14 * t), t) * Aus(t, 5)) + (0.3f * Rauschen() * Aus(t, 16)) + (0.25f * Sinus(233, t) * Aus(t, 7)))));
         yield return ("abprall", Ton(0.5f, t => 0.17f * ((Sinus(415, t) * Aus(t, 9)) + (0.6f * Sinus(1108, t) * Aus(t, 14)))));
         yield return ("glied", Ton(0.7f, t => 0.24f * ((Sinus(1396.9f, t) * Aus(t, 7)) + (0.6f * Sinus(2217.5f, t) * Aus(t, 10)) + (0.7f * Rauschen() * Aus(t, 40)))));
+        // Abschnitte 8 bis 10: Dampf, Warnung und Vorbeisausen des Bohrers, Stroemung, Greifarm, verheddern, Kabel ziehen
+        var weich = 0f;
+        yield return ("dampf", Ton(1.5f, t => 0.3f * (weich += (Rauschen() - weich) * 0.45f) * Mathf.Min(1f, Mathf.Min(t * 14, (1.5f - t) * 2.5f))));
+        yield return ("bohrer_warnt", Ton(1.3f, t => 0.15f * Sinus(620, t) * (t % 0.26f < 0.13f ? 1f : 0f) * Mathf.Min(1f, (0.13f - (t % 0.26f)) * 90)));
+        yield return ("bohrer", Ton(1.2f, t => 0.24f * ((0.6f * Eckig(150 - (50 * t), t)) + (0.5f * Rauschen())) * Mathf.Min(1f, t * 5) * Aus(Mathf.Max(0, t - 0.45f), 5)));
+        yield return ("stroemung", Ton(1.8f, t => 0.42f * (weich += (Rauschen() - weich) * (0.05f + (0.05f * Mathf.Sin(t * 3)))) * Mathf.Min(1f, Mathf.Min(t * 3, (1.8f - t) * 2))));
+        yield return ("greifer", Ton(0.5f, t => 0.2f * Eckig(130 + (420 * t), t) * Aus(t, 7)));
+        yield return ("verheddert", Ton(0.6f, t => 0.26f * ((Sinus(520 - (380 * t), t) * Aus(t, 6)) + (0.5f * Rauschen() * Aus(t % 0.15f, 60)))));
+        yield return ("ende_frei", Ton(0.9f, t => 0.2f * (Note(587.3f, t, 0) + Note(880f, t, 0.12f) + Note(1174.7f, t, 0.24f))));
+        yield return ("kabel", Ton(1.0f, t => 0.28f * ((Sinus(180 + (520 * t), t) * Aus(t, 4)) + (0.5f * Sinus(1318.5f, t - 0.3f) * Aus(t - 0.3f, 5)))));
         // 4 s, alle Anteile gehen ganzzahlig auf: ohne Knacken in der Schleife
         yield return ("brummen", Ton(4f, t => (0.15f * Sinus(55, t)) + (0.07f * Sinus(82.5f, t) * (0.6f + (0.4f * Sinus(0.5f, t)))) + (0.035f * Sinus(110, t) * (0.5f + (0.5f * Sinus(0.25f, t)))), schleife: true));
 

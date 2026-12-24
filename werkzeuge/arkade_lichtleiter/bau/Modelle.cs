@@ -37,6 +37,18 @@ public static class Modelle
         yield return ("container", Container());
         yield return ("wrack", Wrack());
         yield return ("panzer", Panzer());
+        // Abschnitte 6 bis 10; weisse Teile bekommen ihre Farbe je Stueck aus der Meereswelt
+        yield return ("leuchtqualle", Qualle("#ffffff", "#ffffff"));
+        yield return ("kristall", Kristall());
+        yield return ("rohr", Rohr());
+        yield return ("geruest", Geruest());
+        yield return ("ventil", Ventil());
+        yield return ("schlot", Schlot());
+        yield return ("bohrer", Bohrer());
+        yield return ("klippe", new Netz().Mit("#5b6878").Saeule(7, 2.3f, 1.5f, 11f));
+        yield return ("knaeuel", Knaeuel());
+        yield return ("greifer", new Netz().Mit("#b8913a").Ort(0, 0.5f, 0).Kasten(0.42f, 1f, 0.42f, 0.8f));
+        yield return ("klaue", Klaue());
         // frueherer eigener Fisch und fruehere neue Muffe: das Spiel nimmt sie nicht mehr, liegen nur noch als Vorlage da
         yield return ("fisch", Fisch());
         yield return ("muffe_neu", new Netz().Mit("#bff6ff", 0.55f).Gedreht(6, (-0.42f, 0.38f), (0.42f, 0.38f)));
@@ -239,12 +251,12 @@ public static class Modelle
         return n;
     }
 
-    private static Netz Qualle()
+    private static Netz Qualle(string schirm = Lila, string faeden = "#b48cff")
     {
         var n = new Netz();
-        n.Mit(Lila, 0.3f).Ort(gx: 1f, gy: 0.95f, gz: 1f).Kugel(1f, 2, nur: p => p.Y > 0.02f);
+        n.Mit(schirm, 0.3f).Ort(gx: 1f, gy: 0.95f, gz: 1f).Kugel(1f, 2, nur: p => p.Y > 0.02f);
         n.Mit(Eisen).Ort(0, -0.02f, 0, 0, 0, 90).Gedreht(12, (-0.1f, 1.0f), (0.08f, 1.02f));
-        n.Mit("#b48cff", 0.5f);
+        n.Mit(faeden, 0.5f);
         for (var i = 0; i < 7; i++)
         {
             var w = Mathf.Tau * i / 7;
@@ -500,6 +512,139 @@ public static class Modelle
         n.Stange(new(2.02f, 7.8f, 0), new(7.6f, 4.9f, 0), 0.025f, 0.025f, 3);
         n.Mit(Innen).Ort(5.2f, 3.3f, 1.15f, 0, -28, 0).Kasten(0.14f, 1.0f, 0.12f);
         n.Ort(5.2f, 2.85f, 1.15f, 0, -28, 0).Kasten(0.8f, 0.16f, 0.12f);
+        return n;
+    }
+
+    /// <summary>Leuchtender Bueschel des Leuchtgartens: flache Zacken, die von selbst leuchten.</summary>
+    private static Netz Kristall()
+    {
+        var n = new Netz().Mit("#ffffff", 0.62f, 0.05f);
+        for (var i = 0; i < 7; i++)
+        {
+            var w = (i / 6f) - 0.5f;
+            var tief = ((i % 3) - 1) * 0.18f;
+            n.Stange(new(w * 0.4f, -0.1f, tief), new(w * 1.7f, 1.25f - (Mathf.Abs(w) * 0.9f), tief * 2.2f), 0.13f, 0.01f, 4);
+        }
+        return n;
+    }
+
+    /// <summary>8 m Rohrleitung mit zwei Flanschen und einem Sockel; aneinandergelegt laufen sie durch das ganze Rohrfeld. Ursprung in der Rohrmitte.</summary>
+    private static Netz Rohr()
+    {
+        var n = new Netz();
+        n.Mit("#ffffff").Gedreht(10, (-4f, 0.62f), (4f, 0.62f));
+        n.Mit("#aeb9c2");
+        foreach (var x in new[] { -4f, 0f })
+        {
+            n.Ort(x, 0, 0).Gedreht(10, (-0.13f, 0.82f), (0.13f, 0.82f));
+        }
+        n.Mit("#6d7982").Ort(-2f, -1.1f, 0).Kasten(0.5f, 1.4f, 1.1f, 0.8f);
+        return n;
+    }
+
+    private static Netz Geruest()
+    {
+        var n = new Netz().Mit("#ffffff");
+        foreach (var x in new[] { -1.5f, 1.5f })
+        {
+            n.Ort(x, 3.4f, 0).Kasten(0.45f, 7.4f, 0.45f);
+        }
+        foreach (var y in new[] { 1.4f, 4.2f, 6.4f })
+        {
+            n.Ort(0, y, 0).Kasten(3f, 0.32f, 0.3f);
+        }
+        n.Ort().Stange(new(-1.5f, 1.4f, 0), new(1.5f, 4.2f, 0), 0.12f, 0.12f, 4);
+        return n;
+    }
+
+    /// <summary>Dampfventil nach Skizze 8: Stutzen mit Flansch und rotem Handrad. Oeffnung bei 1,5 m.</summary>
+    private static Netz Ventil()
+    {
+        var n = new Netz();
+        n.Mit("#7f8c96").Ort(0, -0.4f, 0).Saeule(10, 0.52f, 0.46f, 1.75f);
+        n.Mit("#a8562e").Ort(0, 1.28f, 0).Saeule(10, 0.7f, 0.7f, 0.22f);
+        n.Mit(Eisen).Ort(0, 1.45f, 0).Saeule(10, 0.4f, 0.42f, 0.08f);
+        n.Ort().Stange(new(0, 0.55f, 0.4f), new(0, 0.55f, 0.82f), 0.08f, 0.08f, 5);
+        n.Mit("#c8402f", 0.15f).Ort(0, 0.55f, 0.8f, ry: 90).Reif(0.4f, 0.08f, 12, 5);
+        n.Ort(0, 0.55f, 0.8f).Kasten(0.72f, 0.09f, 0.07f);
+        n.Kasten(0.09f, 0.72f, 0.07f);
+        return n;
+    }
+
+    /// <summary>Rauchender Schlot im Graben: kantiger Kegel mit gluehendem Rand. Oeffnung bei 1,5 m.</summary>
+    private static Netz Schlot()
+    {
+        var n = new Netz();
+        n.Mit("#4b4a50").Ort(0, -0.5f, 0).Saeule(7, 1.35f, 0.42f, 1.9f);
+        n.Mit("#ff9a3c", 1f).Ort(0, 1.38f, 0).Saeule(7, 0.4f, 0.3f, 0.1f);
+        return n;
+    }
+
+    /// <summary>Bohrer nach Skizze 8, Spitze nach links, Laenge 3,2 m, Achse = Flugrichtung.</summary>
+    private static Netz Bohrer()
+    {
+        var n = new Netz();
+        n.Mit("#76818b").Gedreht(8, (-1.6f, 0.02f), (-1.05f, 0.26f), (-0.98f, 0.2f), (-0.62f, 0.4f), (-0.55f, 0.33f), (-0.22f, 0.52f));
+        // Wendel, damit man das Drehen sieht
+        n.Mit("#39424b");
+        for (var i = 0; i < 9; i++)
+        {
+            var (a, b) = (i * 0.9f, (i + 1) * 0.9f);
+            n.Stange(P(i, a), P(i + 1, b), 0.055f, 0.055f, 3);
+        }
+        n.Mit("#d2a02f").Gedreht(8, (-0.22f, 0.5f), (1.1f, 0.5f));
+        n.Mit("#8e6a1c").Gedreht(8, (0.3f, 0.54f), (0.46f, 0.54f));
+        n.Mit(Eisen).Gedreht(8, (1.1f, 0.42f), (1.3f, 0.34f));
+        for (var i = 0; i < 4; i++)
+        {
+            var w = Mathf.Tau * i / 4;
+            n.Stange(new(1.2f, Mathf.Cos(w) * 0.25f, Mathf.Sin(w) * 0.25f), new(1.6f, Mathf.Cos(w) * 0.42f, Mathf.Sin(w) * 0.42f), 0.07f, 0.05f, 4);
+        }
+        n.Mit(Rot, 1f).Ort(0.1f, 0.42f, 0.3f).Kugel(0.16f, 1);
+        return n;
+
+        static Vector3 P(int i, float w)
+        {
+            var t = i / 9f;
+            return new Vector3(-1.5f + (t * 1.25f), Mathf.Cos(w) * ((t * 0.5f) + 0.03f), Mathf.Sin(w) * ((t * 0.5f) + 0.03f));
+        }
+    }
+
+    /// <summary>Berg aus altem Kabel nach Skizze 10: dicke Kabelschlaufen in Rost und Blaugrau um einen dunklen Kern, zwei rote Lampen als Augen. Mitte im Ursprung.</summary>
+    private static Netz Knaeuel()
+    {
+        var n = new Netz();
+        n.Mit("#23282e").Kugel(1.55f, 1, 0.15f, 5);
+        string[] farben = ["#a4553e", "#587a90", "#b8624a", "#466276", "#8e4837", "#66889e"];
+        var z = new Random(10);
+        for (var i = 0; i < 20; i++)
+        {
+            // jede Schlaufe schief um den Kern, unregelmaessig gross und aus der Mitte geschoben
+            var gross = 1.7f + (z.NextSingle() * 0.85f);
+            n.Mit(farben[i % farben.Length]).Lage = new Transform3D(
+                (new Basis(Vector3.Up, z.NextSingle() * Mathf.Tau) * new Basis(Vector3.Back, z.NextSingle() * Mathf.Tau)).Scaled(new Vector3(1f, 0.94f, 1f)),
+                new Vector3((z.NextSingle() - 0.5f) * 1.1f, (z.NextSingle() - 0.5f) * 0.9f, (z.NextSingle() - 0.5f) * 0.9f));
+            n.Reif(gross, 0.15f + (z.NextSingle() * 0.06f), 14, 5, 0, 300 + (z.Next(2) * 60));
+        }
+        n.Mit(Eisen).Ort(-1.15f, 0.55f, 2.05f).Kugel(0.52f, 1);
+        n.Ort(0.15f, -0.25f, 2.25f).Kugel(0.38f, 1);
+        n.Mit(Rot, 1f).Ort(-1.2f, 0.55f, 2.3f).Kugel(0.38f, 1);
+        n.Ort(0.12f, -0.25f, 2.44f).Kugel(0.25f, 1);
+        return n;
+    }
+
+    /// <summary>Klaue eines Greifarms: Gelenk und drei Finger nach oben (+y).</summary>
+    private static Netz Klaue()
+    {
+        var n = new Netz();
+        n.Mit("#3a424b").Kugel(0.4f, 1);
+        for (var i = 0; i < 3; i++)
+        {
+            var w = Mathf.Tau * i / 3;
+            var (c, s) = (Mathf.Cos(w), Mathf.Sin(w));
+            n.Mit("#59636e").Stange(new(c * 0.2f, 0.2f, s * 0.2f), new(c * 0.55f, 0.65f, s * 0.55f), 0.13f, 0.11f, 4);
+            n.Mit("#8d98a2").Stange(new(c * 0.55f, 0.62f, s * 0.55f), new(c * 0.2f, 1.25f, s * 0.2f), 0.12f, 0.02f, 4);
+        }
         return n;
     }
 

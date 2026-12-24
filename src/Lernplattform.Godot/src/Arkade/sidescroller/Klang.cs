@@ -22,6 +22,8 @@ public sealed partial class Klang(float laut) : Node
         [Ereignis.KrabbeGetroffen] = "krabbe", [Ereignis.KrabbeSchneidet] = "klappern", [Ereignis.Entdeckt] = "hinweis", [Ereignis.MineGegriffen] = "greifen", [Ereignis.MineGeworfen] = "greifen",
         [Ereignis.MineKnall] = "knall", [Ereignis.Kiste] = "kiste", [Ereignis.NetzBeginn] = "greifen", [Ereignis.NetzWeg] = "krabbe",
         [Ereignis.AnkerKommt] = "schiff", [Ereignis.AnkerWarnt] = "kette", [Ereignis.AnkerSchlag] = "anker", [Ereignis.AnkerAbprall] = "abprall", [Ereignis.GliedGetroffen] = "krabbe", [Ereignis.GliedAuf] = "glied", [Ereignis.AnkerFaellt] = "anker",
+        [Ereignis.Dampf] = "dampf", [Ereignis.BohrerWarnt] = "bohrer_warnt", [Ereignis.BohrerSaust] = "bohrer", [Ereignis.StroemungBeginn] = "stroemung", [Ereignis.KnaeuelKommt] = "schiff",
+        [Ereignis.GreiferZielt] = "kette", [Ereignis.GreiferStoesst] = "greifer", [Ereignis.GreiferVerheddert] = "verheddert", [Ereignis.EndeFrei] = "ende_frei", [Ereignis.KabelGezogen] = "kabel", [Ereignis.KnaeuelWeg] = "knall", [Ereignis.Notgeflickt] = "kiste",
         [Ereignis.Hinweis] = "hinweis", [Ereignis.Geschafft] = "geschafft", [Ereignis.Verloren] = "verloren",
     };
 

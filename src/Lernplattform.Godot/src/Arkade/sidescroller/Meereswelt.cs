@@ -38,6 +38,8 @@ public sealed partial class Meereswelt : Node3D
     private readonly Dictionary<float, float> _bueschel = [];
     /// <summary>Kette des Schleppankers im letzten Bild, fuer die Pruefung der Schilder.</summary>
     private readonly List<Vector3> _ankerPunkte = [];
+    private readonly ShaderMaterial _kabelStoff;
+    private readonly bool _niedrig;
     private float _zeit;
     private float _armLaenge = 1f;
     /// <summary>Halbe Breite dessen, was auf der Spielebene zu sehen ist.</summary>
@@ -72,13 +74,12 @@ public sealed partial class Meereswelt : Node3D
         var kabelStoff = Stoff("kabel");
         if (abschnitt.Nacht)
         {
-            _spielStoff.SetShaderParameter("grundlicht", grafik == ArkadeGrafik.Niedrig ? 0.46f : 0.34f);
-            kabelStoff.SetShaderParameter("grundlicht", 0.3f);
             if (grafik != ArkadeGrafik.Niedrig)
             {
                 _scheinwerfer = new SpotLight3D { SpotRange = 24, SpotAngle = 24, SpotAngleAttenuation = 0.8f, SpotAttenuation = 0.35f, LightEnergy = 3.2f, LightColor = Lampenlicht, ShadowEnabled = false };
             }
         }
+        (_kabelStoff, _niedrig) = (kabelStoff, grafik == ArkadeGrafik.Niedrig);
         _kabel = new Kabelnetz(abschnitt, kabelStoff, _stoff);
         Schilder = new Schilder(abschnitt.Vorkommen.Where(v => v.Art == "hinweis"), schilder, GD.Load<Shader>(Ordner + "stoffe/schild.gdshader"), Wasser.Darkened(0.35f));
         foreach (var v in abschnitt.Vorkommen.Where(v => v.Art == "tang" || v.Verdeckt))
@@ -92,7 +93,7 @@ public sealed partial class Meereswelt : Node3D
     /// <summary>Hinweise in der Welt.</summary>
     public Schilder Schilder { get; }
 
-    private Color Wasser => Color.FromHtml(_abschnitt.Kulisse.Wasser is { Length: > 0 } w ? w : _abschnitt.Licht == "nacht" ? "#08304a" : "#1787a8");
+    private Color Wasser => Color.FromHtml(_abschnitt.Kulisse.Wasser is { Length: > 0 } w ? w : _abschnitt.Nacht ? "#08304a" : "#1787a8");
 
     public Transform3D Boot => _boot.Transform;
 
@@ -113,13 +114,12 @@ public sealed partial class Meereswelt : Node3D
     {
         var nacht = _abschnitt.Nacht;
         var wasser = Wasser;
-        var umgebung = new Godot.Environment
+        _umgebung = new Godot.Environment
         {
             BackgroundMode = Godot.Environment.BGMode.Color,
             BackgroundColor = wasser,
             AmbientLightSource = Godot.Environment.AmbientSource.Color,
             AmbientLightColor = Color.FromHtml(nacht ? "#7fa8d4" : "#c4dde2"),
-            AmbientLightEnergy = nacht ? 0.36f : 0.7f,
             FogEnabled = true,
             FogMode = Godot.Environment.FogModeEnum.Depth,
             FogLightColor = wasser,
@@ -128,8 +128,10 @@ public sealed partial class Meereswelt : Node3D
             FogDepthCurve = 0.8f,
             FogDensity = 1f,
         };
-        AddChild(new WorldEnvironment { Environment = umgebung });
-        AddChild(new DirectionalLight3D { RotationDegrees = new Vector3(-48, -24, 0), LightEnergy = nacht ? 0.16f : 0.7f, LightColor = Color.FromHtml(nacht ? "#9fc4ff" : "#fff4dc"), ShadowEnabled = false });
+        AddChild(new WorldEnvironment { Environment = _umgebung });
+        _mond = new DirectionalLight3D { RotationDegrees = new Vector3(-48, -24, 0), LightColor = Color.FromHtml(nacht ? "#9fc4ff" : "#fff4dc"), ShadowEnabled = false };
+        AddChild(_mond);
+        Beleuchten();
         AddChild(_kamera);
         AddChild(_kabel);
         AddChild(Schilder);
@@ -146,10 +148,12 @@ public sealed partial class Meereswelt : Node3D
         {
             // Spielfiguren und Kabelteile, danach Kulisse
             ("krabbe", 8), ("schere", 16), ("qualle", 6), ("stromfeld", 6), ("mine", 14), ("kiste", 6), ("netz", 6), ("anker", 10), ("glied", 32), ("glied_auf", 6), ("bruch", 12), ("muffe", 40), ("ring", 16), ("verstaerker", 1), ("funke", 60),
-            ("fels", 70), ("saeule", 30), ("gras", 110), ("fass", 14), ("container", 14), ("wrack", 3), ("panzer", 8), ("blase", 130),
+            ("leuchtqualle", 8), ("ventil", 5), ("bohrer", 4), ("knaeuel", 1), ("greifer", 6), ("klaue", 3),
+            ("fels", 70), ("saeule", 30), ("gras", 110), ("fass", 14), ("container", 14), ("wrack", 3), ("panzer", 8), ("blase", 420),
+            ("kristall", 110), ("rohr", 14), ("geruest", 8), ("klippe", 60), ("schlot", 10),
         })
         {
-            _scharen[name] = new Schar(Netz(name), name is "fels" or "saeule" or "gras" or "fass" or "container" or "wrack" ? _stoff : _spielStoff, zahl);
+            _scharen[name] = new Schar(Netz(name), name is "fels" or "saeule" or "gras" or "fass" or "container" or "wrack" or "rohr" or "geruest" or "klippe" ? _stoff : _spielStoff, zahl);
             AddChild(_scharen[name]);
         }
         for (var i = 1; i <= 3; i++)
@@ -160,7 +164,7 @@ public sealed partial class Meereswelt : Node3D
         }
         _scharen["tang"] = new Schar(Netz("tang"), Stoff("tang"), 380, mitForm: true);
         AddChild(_scharen["tang"]);
-        _scharen["licht"] = new Schar(new QuadMesh { Size = Vector2.One }, Stoff("licht"), 40, mitForm: true);
+        _scharen["licht"] = new Schar(new QuadMesh { Size = Vector2.One }, Stoff("licht"), 72, mitForm: true);
         AddChild(_scharen["licht"]);
         KulisseStellen();
     }
@@ -171,6 +175,8 @@ public sealed partial class Meereswelt : Node3D
     {
         var plan = _abschnitt.Kulisse;
         var z = new Random(plan.Zufall);
+        // hohe Klippen erst dort, wo keine Tafel mehr im Bild haengt: sie duerfen keine verdecken
+        var letzte = _abschnitt.Vorkommen.Where(v => v.Art == "hinweis").Select(v => v.Meter).DefaultIfEmpty(-100).Max();
         string[] grasFarben = ["#c8503c", "#d9a23c", "#c040a0", "#3cc09a", "#3cc09a"];
         // Lage und Umriss der Wracks und Container: dort waechst nichts, sonst sticht der Tang durchs Deck
         var belegt = plan.Stuecke.Select(s => (Hinein: new Transform3D(new Basis(Vector3.Up, Mathf.DegToRad(s.Drehung)), new Vector3(s.Meter, 0, s.Tiefe)).AffineInverse(), Umriss: Netz(s.Modell).GetAabb())).ToList();
@@ -184,13 +190,14 @@ public sealed partial class Meereswelt : Node3D
                 var w = z.NextSingle();
                 var tiefe = name switch
                 {
-                    "gras" => w < 0.3f ? 0.9f + (z.NextSingle() * 2.2f) : -1f - (z.NextSingle() * 9f),
+                    "gras" or "kristall" => w < 0.3f ? 0.9f + (z.NextSingle() * 2.2f) : -1f - (z.NextSingle() * 9f),
                     "tang" => -2.2f - (w * 15f),
                     "fels" => -3.5f - (w * w * 26f),
                     "fass" => -1.8f - (w * 4f),
+                    "klippe" => -9f - (w * 26f),
                     _ => -5f - (w * 24f),
                 };
-                if (name == "gras" && tiefe > 0 && _abschnitt.Vorkommen.Any(v => v.Art == "bruch" && Mathf.Abs(v.Meter - x) < 2.2f))
+                if (name is "gras" or "kristall" && tiefe > 0 && _abschnitt.Vorkommen.Any(v => v.Art == "bruch" && Mathf.Abs(v.Meter - x) < 2.2f))
                 {
                     // vor einem Bruch waechst nichts: er muss immer zu sehen sein
                     continue;
@@ -201,11 +208,14 @@ public sealed partial class Meereswelt : Node3D
                     "saeule" => 0.8f + (z.NextSingle() * 1.1f),
                     "tang" => 0.65f + (z.NextSingle() * 0.75f),
                     "gras" => 0.6f + (z.NextSingle() * 0.8f),
+                    "kristall" => 0.55f + (z.NextSingle() * 0.9f),
+                    "klippe" => (0.75f + (z.NextSingle() * 0.75f)) * (Mathf.Abs(x - letzte) < 24f || x < letzte ? 0.42f : 1f),
                     _ => 1f,
                 };
                 var farbe = name switch
                 {
                     "gras" => Color.FromHtml(grasFarben[z.Next(grasFarben.Length)]),
+                    "kristall" => Color.FromHtml(Leuchtfarben[z.Next(Leuchtfarben.Length)]),
                     "fass" => Color.FromHtml("#c06a3c"),
                     _ => Colors.White.Lerp(Colors.Gray, z.NextSingle() * 0.35f),
                 };
@@ -216,7 +226,7 @@ public sealed partial class Meereswelt : Node3D
                 }
                 // der Tang im Hintergrund ist hoeher als der am Kabel
                 var form = name == "tang" ? new Vector3(1.35f, 1.8f, 1.35f) : Vector3.One;
-                if (name is "tang" or "gras" && belegt.Any(b => b.Hinein * new Vector3(x, 0, tiefe) is var p && p.X > b.Umriss.Position.X - 0.3f && p.X < b.Umriss.End.X + 0.3f
+                if (name is "tang" or "gras" or "kristall" && belegt.Any(b => b.Hinein * new Vector3(x, 0, tiefe) is var p && p.X > b.Umriss.Position.X - 0.3f && p.X < b.Umriss.End.X + 0.3f
                     && p.Z > b.Umriss.Position.Z - 0.3f && p.Z < b.Umriss.End.Z + 0.3f))
                 {
                     continue;
@@ -250,12 +260,13 @@ public sealed partial class Meereswelt : Node3D
 
     private void KulisseZeigen(float mitte)
     {
+        var grund = _abschnitt.Grund(mitte) - _abschnitt.Tiefer;
         foreach (var (name, liste) in _kulisse)
         {
             foreach (var (ort, farbe) in liste)
             {
                 // je weiter hinten, desto breiter der sichtbare Streifen
-                if (Mathf.Abs(ort.Origin.X - mitte) < _halb + 2f - (ort.Origin.Z * 0.62f) + (name switch { "container" => 4f, "wrack" => 9f, _ => 1.5f }))
+                if (Mathf.Abs(ort.Origin.X - mitte) < _halb + 2f - (ort.Origin.Z * 0.62f) + (name switch { "container" or "rohr" => 4f, "wrack" => 9f, "klippe" => 3f, _ => 1.5f }))
                 {
                     _scharen[name].Dazu(ort, farbe);
                 }
@@ -267,7 +278,7 @@ public sealed partial class Meereswelt : Node3D
             // wandert im Kreis mit dem Bild
             var x = mitte - 26f + Mathf.PosMod(f.Ort.X - mitte + 26f, 52f);
             f.Ort.X = x;
-            _scharen[f.Art].Dazu(new Transform3D(Basis.Identity, f.Ort + new Vector3(0, Mathf.Sin((_zeit * 0.7f) + f.Phase) * 0.3f, 0)), new Color(1, 1, 1, f.Phase / 6f));
+            _scharen[f.Art].Dazu(new Transform3D(Basis.Identity, f.Ort + new Vector3(0, grund + (Mathf.Sin((_zeit * 0.7f) + f.Phase) * 0.3f), 0)), new Color(1, 1, 1, f.Phase / 6f));
         }
         foreach (var (ort, groesse, tempo) in _blasen)
         {
@@ -278,7 +289,7 @@ public sealed partial class Meereswelt : Node3D
                 // keine Blase vor der Schrift der Schilder
                 continue;
             }
-            _scharen["blase"].Dazu(new Transform3D(Basis.FromScale(Vector3.One * groesse), new Vector3(x + (Mathf.Sin(_zeit + ort.X) * 0.15f), y, ort.Z)), Colors.White);
+            _scharen["blase"].Dazu(new Transform3D(Basis.FromScale(Vector3.One * groesse), new Vector3(x + (Mathf.Sin(_zeit + ort.X) * 0.15f), y + grund, ort.Z)), Colors.White);
         }
     }
 
@@ -305,6 +316,10 @@ public sealed partial class Meereswelt : Node3D
         BootZeigen(r, weiter, dt);
         StoererZeigen(r);
         WurfZeigen(r, ziel);
+        VentileZeigen(r);
+        BohrerZeigen(r);
+        StroemungZeigen(r);
+        KnaeuelZeigen(r);
         LichterZeigen(dt);
         foreach (var s in _scharen.Values)
         {
@@ -324,7 +339,7 @@ public sealed partial class Meereswelt : Node3D
         var weit = Mathf.Max(hoch / 2 / tan, r.Werte.FeldBreite / 2 / tan / (bild.X / Mathf.Max(1f, bild.Y)));
         var sicht = weit * tan * 2;
         _halb = sicht / 2 * bild.X / Mathf.Max(1f, bild.Y);
-        _kamera.Position = new Vector3(mitte, boot + ((Oben - 0.5f) * sicht), weit);
+        _kamera.Position = new Vector3(mitte, boot + ((Oben - 0.5f) * sicht) + _abschnitt.Grund(mitte) - _abschnitt.Tiefer, weit);
     }
 
     private void KabelZeigen(Regeln r, float weiter)
@@ -386,7 +401,8 @@ public sealed partial class Meereswelt : Node3D
         {
             var offen = r.Brueche.Any(b => b.Verdeckt && b.Meter == m && (b.Zusehen || b.Geflickt)) ? 1f : 0f;
             var auf = _bueschel[m] = Mathf.MoveToward(_bueschel[m], offen, dt * 2.5f);
-            for (var i = 0; i < Halme; i++)
+            // in der Tiefsee liegt kein Tang darueber, dort ist der Bruch nur erloschen
+            for (var i = 0; i < Halme && !_abschnitt.Tiefsee; i++)
             {
                 // feste, unregelmaessige Lage je Halm; geschlossen lehnen sie sich von beiden Seiten ueber den Bruch, offen biegen sie sich nach aussen weg.
                 // Die niedrigen stehen in der Mitte vor dem Bruch und legen sich beim Oeffnen flach zur Seite
@@ -427,6 +443,7 @@ public sealed partial class Meereswelt : Node3D
         var haengt = ort + new Vector3(0.2f, -0.95f, 0.15f);
         var ziel = r.AmBruch is { } b ? new Vector3(b.Meter + (Mathf.Sin(_zeit * 11f) * 0.3f), _abschnitt.KabelHoehe(b.Meter) + 0.12f, 0.1f)
             : r.AmNetz is { } netz ? new Vector3(Mathf.Clamp(haengt.X + 0.9f, netz.X - 1.2f, netz.X + 1.2f), Mathf.Clamp(haengt.Y + (Mathf.Sin(_zeit * 9f) * 0.7f), netz.Y - 1.6f, netz.Y + 1.6f), 1f)
+            : r is { AmEnde: true, Knaeuel: { } berg } && r.EndeOrt(berg) is var ende ? new Vector3(ende.X + (Mathf.Sin(_zeit * 9f) * 0.12f), ende.Y, 0.5f)
             : r.AmArm is { } m ? new Vector3(m.X + weiter, m.Y + 0.55f, 0)
             : haengt + new Vector3(0.12f - (r.BootVX * 0.03f), -0.85f, 0);
         var strecke = ziel - haengt;
@@ -437,9 +454,9 @@ public sealed partial class Meereswelt : Node3D
         _arm.Visible = _boot.Visible;
         if (_abschnitt.Nacht)
         {
-            ScheinwerferZeigen();
+            ScheinwerferZeigen(r);
         }
-        if (r.AmBruch is not null || r.AmNetz is not null)
+        if (r.AmBruch is not null || r.AmNetz is not null || r.AmEnde)
         {
             Licht(ziel, Color.FromHtml("#d8fbff"), 1.8f + Mathf.Sin(_zeit * 31f), 1f);
         }
@@ -462,7 +479,7 @@ public sealed partial class Meereswelt : Node3D
     /// Der Scheinwerfer beginnt immer an der Linse und schwenkt auf das Kabel vor dem Boot, egal wie hoch es schwebt. Lichtkegel und Lichtfleck
     /// liegen in der Schar „licht“ und kosten keinen eigenen Zeichenaufruf.
     /// </summary>
-    private void ScheinwerferZeigen()
+    private void ScheinwerferZeigen(Regeln r)
     {
         var linse = _boot.Transform * Linse;
         var boden = _abschnitt.KabelHoehe(linse.X + 6f);
@@ -484,8 +501,12 @@ public sealed partial class Meereswelt : Node3D
         var laenge = strahl.Length() * 1.35f;
         var vor = strahl.Normalized();
         var quer = Vector3.Back.Cross(vor).Normalized();
-        _scharen["licht"].Dazu(new Transform3D(new Basis(vor * laenge, quer * (laenge * 0.8f), Vector3.Back), linse + (vor * laenge / 2)), new Color(Lampenlicht, 0.46f), new Color(1, 0, 0, 0));
+        _scharen["licht"].Dazu(new Transform3D(new Basis(vor * laenge, quer * (laenge * 0.8f), Vector3.Back), linse + (vor * laenge / 2)), new Color(Lampenlicht, _abschnitt.Tiefsee ? 0.6f : 0.46f), new Color(1, 0, 0, 0));
         Licht(linse + new Vector3(0.05f, 0, 0.1f), Lampenlicht, 1.1f, 1f);
+        if (_abschnitt.Tiefsee)
+        {
+            KabelLicht(r);
+        }
         if (_scheinwerfer is null)
         {
             // breiter Schein statt des echten Lichts: liegt schraeg knapp ueber Kabel und Boden, damit er nichts durchschneidet
@@ -504,10 +525,16 @@ public sealed partial class Meereswelt : Node3D
             var hoch = _abschnitt.KabelHoehe(k.Meter) + 0.12f + (Mathf.Abs(laeuft) * 0.05f);
             var ort = new Vector3(k.Meter + (k.Flucht * 2.2f), hoch + (Mathf.Sin(Mathf.Min(k.Flucht, 0.8f) * 3.9f) * 1.1f) - (k.Flucht * 0.3f), -k.Flucht * 3.2f);
             var dreh = new Basis(Vector3.Back, (laeuft * 0.05f) + (k.Schub > 0 ? 0.3f : 0f) - (k.Flucht * 4f));
-            _scharen["krabbe"].Dazu(new Transform3D(dreh, ort), Colors.White);
+            var hell = Hell(r, k.Meter, hoch);
+            _scharen["krabbe"].Dazu(new Transform3D(dreh, ort), hell);
+            if (_abschnitt.Tiefsee && !k.Weg)
+            {
+                // im Dunkeln verraten sie nur ihre Augen
+                Licht(ort + new Vector3(0, 0.68f, 0.8f), Color.FromHtml("#ff3b2e"), 1.7f, 0.75f);
+            }
             if (k.Panzer)
             {
-                _scharen["panzer"].Dazu(new Transform3D(dreh, ort), Colors.White);
+                _scharen["panzer"].Dazu(new Transform3D(dreh, ort), hell);
             }
             var auf = k.Schneidet > 0 ? 0.55f * Mathf.Abs(Mathf.Sin(_zeit * 16f)) : 0.1f * laeuft;
             foreach (var s in new[] { -1f, 1f })
@@ -516,7 +543,7 @@ public sealed partial class Meereswelt : Node3D
                 var seite = s > 0 ? Basis.Identity : new Basis(Vector3.Up, Mathf.Pi);
                 var gelenk = dreh * new Vector3(0.62f * s, 0.72f, 0.38f);
                 var neigung = k.Schneidet > 0 ? new Basis(Vector3.Back, -s * (0.9f + auf)) : new Basis(Vector3.Back, -s * auf);
-                _scharen["schere"].Dazu(new Transform3D(dreh * neigung * seite, ort + gelenk), Colors.White);
+                _scharen["schere"].Dazu(new Transform3D(dreh * neigung * seite, ort + gelenk), hell);
             }
             if (k.Schneidet > 0)
             {
@@ -527,15 +554,21 @@ public sealed partial class Meereswelt : Node3D
         {
             var puls = 1f + (0.06f * Mathf.Sin(_zeit * 3f));
             var ort = new Vector3(q.X, q.Y, 0);
-            _scharen["qualle"].Dazu(new Transform3D(new Basis(Vector3.Up, _zeit * 0.3f).Scaled(new Vector3(puls, 2f - puls, puls)), ort), Colors.White);
+            var bunt = q.Farbe.Length > 0;
+            var farbe = Color.FromHtml(bunt ? q.Farbe : "#b070ff");
+            _scharen[bunt ? "leuchtqualle" : "qualle"].Dazu(new Transform3D(new Basis(Vector3.Up, _zeit * 0.3f).Scaled(new Vector3(puls, 2f - puls, puls)), ort), bunt ? new Color(farbe, 1.5f) : Colors.White);
+            if (bunt && !q.FeldAn && !q.Warnt)
+            {
+                Licht(ort + (Vector3.Forward * 1.2f), farbe, 5.2f, 0.32f, ohneKern: true);
+            }
             if (q.FeldAn)
             {
                 _scharen["stromfeld"].Dazu(Feld(ort, r.Werte.QualleFeld), Colors.White);
-                Licht(ort, Color.FromHtml("#b070ff"), r.Werte.QualleFeld * 3.1f, 0.75f);
+                Licht(ort, farbe, r.Werte.QualleFeld * 3.1f, 0.75f);
             }
             else if (q.Warnt)
             {
-                Licht(ort, Color.FromHtml("#b070ff"), r.Werte.QualleFeld * 2.4f, 0.3f + (0.3f * Mathf.Sin(_zeit * 38f)));
+                Licht(ort, farbe, r.Werte.QualleFeld * 2.4f, 0.3f + (0.3f * Mathf.Sin(_zeit * 38f)));
             }
         }
         foreach (var m in r.Minen.Where(m => m.Zustand != MinenZustand.Weg && Sichtbar(r, m.X)))
@@ -718,6 +751,12 @@ public sealed partial class Meereswelt : Node3D
             case Ereignis.AnkerAbprall: _lichter.Add(new Blitzlicht(ort, Color.FromHtml("#dfe6ee"), 2.2f, 0.2f, false)); break;
             case Ereignis.GliedGetroffen: _lichter.Add(new Blitzlicht(ort, Color.FromHtml("#ffd34a"), 3.6f, 0.25f, false)); break;
             case Ereignis.GliedAuf: _lichter.Add(new Blitzlicht(ort, Color.FromHtml("#ffc030"), 7f, 0.6f, true)); break;
+            case Ereignis.Notgeflickt: _lichter.Add(new Blitzlicht(ort, Color.FromHtml("#8dffb0"), 8f, 0.7f, true)); break;
+            case Ereignis.GegnerWeg: _lichter.Add(new Blitzlicht(ort, Signallicht, 4f, 0.3f, true)); break;
+            case Ereignis.GreiferVerheddert: _lichter.Add(new Blitzlicht(ort, Color.FromHtml("#ffb040"), 3.4f, 0.3f, false)); break;
+            case Ereignis.EndeFrei: _lichter.Add(new Blitzlicht(ort, Color.FromHtml("#ffd34a"), 7f, 0.5f, true)); break;
+            case Ereignis.KabelGezogen: _lichter.Add(new Blitzlicht(ort, Color.FromHtml("#ffd34a"), 9f, 0.6f, true)); break;
+            case Ereignis.KnaeuelWeg: _lichter.Add(new Blitzlicht(ort, Color.FromHtml("#ffb040"), 16f, 1f, true)); break;
             case Ereignis.NeuerBruch: _lichter.Add(new Blitzlicht(ort, Color.FromHtml("#ff7a3a"), 5f, 0.4f, true)); break;
         }
     }
