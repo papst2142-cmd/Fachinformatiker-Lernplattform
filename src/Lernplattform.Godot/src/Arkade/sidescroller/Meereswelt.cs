@@ -32,6 +32,8 @@ public sealed partial class Meereswelt : Node3D
     private readonly List<Fisch> _fische = [];
     private readonly List<(Vector3 Ort, float Groesse, float Tempo)> _blasen = [];
     private readonly List<Blitzlicht> _lichter = [];
+    /// <summary>Dichte Bueschel vor dem Kabel: Meter und wie weit sie gerade auseinandergebogen sind (0 bis 1).</summary>
+    private readonly Dictionary<float, float> _bueschel = [];
     private float _zeit;
     private float _armLaenge = 1f;
 
@@ -69,6 +71,10 @@ public sealed partial class Meereswelt : Node3D
             }
         }
         _kabel = new Kabelnetz(abschnitt, kabelStoff, _stoff);
+        foreach (var v in abschnitt.Vorkommen.Where(v => v.Art == "tang" || v.Verdeckt))
+        {
+            _bueschel[v.Meter] = 0;
+        }
         _schraube = Teil("schraube");
         _arm = Teil("arm");
     }
@@ -87,7 +93,7 @@ public sealed partial class Meereswelt : Node3D
     public override void _Ready()
     {
         var nacht = _abschnitt.Nacht;
-        var wasser = Color.FromHtml(nacht ? "#08304a" : "#1787a8");
+        var wasser = Color.FromHtml(_abschnitt.Kulisse.Wasser is { Length: > 0 } w ? w : nacht ? "#08304a" : "#1787a8");
         var umgebung = new Godot.Environment
         {
             BackgroundMode = Godot.Environment.BGMode.Color,
@@ -120,7 +126,7 @@ public sealed partial class Meereswelt : Node3D
         {
             // Spielfiguren und Kabelteile, danach Kulisse
             ("krabbe", 8), ("schere", 16), ("qualle", 6), ("stromfeld", 6), ("mine", 6), ("kiste", 6), ("bruch", 12), ("muffe", 40), ("ring", 16), ("verstaerker", 1), ("funke", 60),
-            ("fels", 70), ("saeule", 30), ("tang", 110), ("gras", 110), ("fass", 14), ("container", 6), ("blase", 60),
+            ("fels", 70), ("saeule", 30), ("tang", 230), ("gras", 110), ("fass", 14), ("container", 6), ("blase", 60),
         })
         {
             _scharen[name] = new Schar(Netz(name), name is "fels" or "saeule" or "tang" or "gras" or "fass" or "container" ? _stoff : _spielStoff, zahl);
@@ -255,6 +261,7 @@ public sealed partial class Meereswelt : Node3D
         KulisseZeigen(mitte);
         _kabel.Zeigen(links, links + r.Werte.FeldBreite, r.Signal + weiter, r.Brueche);
         KabelZeigen(r, weiter);
+        BueschelZeigen(r, dt);
         BootZeigen(r, weiter, dt);
         StoererZeigen(r);
         LichterZeigen(dt);
@@ -293,6 +300,14 @@ public sealed partial class Meereswelt : Node3D
                 continue;
             }
             _scharen["bruch"].Dazu(ort, Colors.White);
+            if (!b.Zusehen)
+            {
+                continue;
+            }
+            if (b is { Verdeckt: true, Vorbei: false })
+            {
+                Licht(ort.Origin + new Vector3(0, 0.6f, 1.8f), Signallicht, 3.8f, 0.35f + (0.25f * Mathf.Sin(_zeit * 9f)), ohneKern: true);
+            }
             var flackern = 0.75f + (0.25f * Mathf.Sin((_zeit * 17f) + b.Meter) * Mathf.Sin(_zeit * 7.3f));
             Licht(ort.Origin, Color.FromHtml(b.Vorbei ? "#ff5a30" : "#ffc24a"), 3.4f * flackern, flackern);
             for (var i = 0; i < 4 && !b.Vorbei; i++)
@@ -314,6 +329,28 @@ public sealed partial class Meereswelt : Node3D
         var y = _abschnitt.KabelHoehe(signal);
         Licht(new Vector3(signal, y, 0.3f), Signallicht, 6.2f + (0.5f * Mathf.Sin(_zeit * 9f)), 0.9f);
         Licht(new Vector3(signal, y, 0.4f), Colors.White, 2.4f, 1f);
+    }
+
+    /// <summary>Der Tang ueber einem verdeckten Bruch biegt sich zur Seite, sobald das Echolot ihn gefunden hat.</summary>
+    private void BueschelZeigen(Regeln r, float dt)
+    {
+        const int Halme = 18;
+        foreach (var m in _bueschel.Keys.Where(m => Sichtbar(r, m)).ToList())
+        {
+            var offen = r.Brueche.Any(b => b.Verdeckt && b.Meter == m && (b.Zusehen || b.Geflickt)) ? 1f : 0f;
+            var auf = _bueschel[m] = Mathf.MoveToward(_bueschel[m], offen, dt * 2.5f);
+            for (var i = 0; i < Halme; i++)
+            {
+                // feste, unregelmaessige Lage je Halm
+                var h = Mathf.PosMod(Mathf.Sin((m * 12.99f) + (i * 78.23f)) * 437.5f, 1f);
+                var x = ((i + 0.5f) / Halme * 2f) - 1f;
+                var z = 0.75f + (h * 0.9f);
+                var ort = new Vector3(m + (x * 1.35f) + (Mathf.Sign(x) * auf * 0.45f), 0, z);
+                ort.Y = _kabel.Boden(ort.X, z) - 0.1f - (h * 0.25f);
+                var dreh = new Basis(Vector3.Back, -Mathf.Sign(x) * auf * (0.35f + (0.5f * (1f - Mathf.Abs(x))))) * new Basis(Vector3.Up, (h - 0.5f) * 1.2f);
+                _scharen["tang"].Dazu(new Transform3D(dreh * Basis.FromScale(new Vector3(1.5f, 0.42f + (h * 0.26f), 1.5f)), ort), Colors.White.Lerp(Colors.Gray, h * 0.3f));
+            }
+        }
     }
 
     private void Muffe(Transform3D ort, bool neu) =>
@@ -479,13 +516,14 @@ public sealed partial class Meereswelt : Node3D
             case Ereignis.BalkenWeg: _lichter.Add(new Blitzlicht(ort, Color.FromHtml("#ff4a30"), 9f, 0.7f, true)); break;
             case Ereignis.MineKnall: _lichter.Add(new Blitzlicht(ort, Color.FromHtml("#ffb040"), 9f, 0.6f, true)); break;
             case Ereignis.Kiste: _lichter.Add(new Blitzlicht(ort, Color.FromHtml("#ffe27a"), 5f, 0.5f, true)); break;
+            case Ereignis.Entdeckt: _lichter.Add(new Blitzlicht(ort + (Vector3.Back * 1.4f), Signallicht, 7f, 0.5f, false)); break;
             case Ereignis.KrabbeGetroffen: _lichter.Add(new Blitzlicht(ort + (Vector3.Up * 0.5f), Signallicht, 3.4f, 0.25f, false)); break;
             case Ereignis.NeuerBruch: _lichter.Add(new Blitzlicht(ort, Color.FromHtml("#ff7a3a"), 5f, 0.4f, true)); break;
         }
     }
 
-    private void Licht(Vector3 ort, Color farbe, float groesse, float staerke) =>
-        _scharen["licht"].Dazu(new Transform3D(Basis.FromScale(Vector3.One * groesse), ort), new Color(farbe, Mathf.Clamp(staerke, 0f, 1f)));
+    private void Licht(Vector3 ort, Color farbe, float groesse, float staerke, bool ohneKern = false) =>
+        _scharen["licht"].Dazu(new Transform3D(Basis.FromScale(Vector3.One * groesse), ort), new Color(farbe, Mathf.Clamp(staerke, 0f, 1f)), new Color(0, ohneKern ? 1 : 0, 0, 0));
 
     private void LichterZeigen(float dt)
     {

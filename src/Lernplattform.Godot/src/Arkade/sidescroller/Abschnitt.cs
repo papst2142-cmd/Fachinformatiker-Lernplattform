@@ -48,6 +48,9 @@ public sealed record Werte
     public float WurfWeite { get; init; }
     public float KistenRadius { get; init; }
     public float BruchAbstand { get; init; }
+    /// <summary>So lange leuchtet ein verdeckter Bruch nach einem Schallring.</summary>
+    public float EcholotZeigt { get; init; }
+    public float EcholotSicht { get; init; }
     public int PunkteBruch { get; init; }
     public int PunkteGegner { get; init; }
     public int PunkteKiste { get; init; }
@@ -60,10 +63,12 @@ public sealed record Werte
 public sealed record Vorkommen
 {
     public float Meter { get; init; }
-    /// <summary><c>bruch</c>, <c>krabbe</c>, <c>qualle</c>, <c>mine</c>, <c>kiste</c> oder <c>hinweis</c>.</summary>
+    /// <summary><c>bruch</c>, <c>krabbe</c>, <c>qualle</c>, <c>mine</c>, <c>kiste</c>, <c>tang</c> (dichter Bueschel ohne Bruch) oder <c>hinweis</c>.</summary>
     public string Art { get; init; } = "";
     /// <summary>Hoehe ueber dem Kabel (Qualle, Mine, Kiste).</summary>
     public float Hoehe { get; init; }
+    /// <summary>Nur Bruch: liegt unter dichtem Tang, erst das Echolot laesst ihn leuchten.</summary>
+    public bool Verdeckt { get; init; }
     /// <summary>Schluessel des Textes (Hinweis).</summary>
     public string Text { get; init; } = "";
 }
@@ -77,6 +82,8 @@ public sealed record Abschnitt
     public string Licht { get; init; } = "tag";
     /// <summary>Schluessel des Textes „Schon gewusst?“ nach dem Schaffen.</summary>
     public string Wissen { get; init; } = "wissen";
+    /// <summary>Kennung des Erfolgs fuer das Schaffen (muss in <c>arkade.json</c> stehen) oder leer.</summary>
+    public string Erfolg { get; init; } = "";
     /// <summary>Laenge des Kabels: dort ist das Signal am Ziel.</summary>
     public float Laenge { get; init; }
     public float TempoRuhig { get; init; }
@@ -86,7 +93,7 @@ public sealed record Abschnitt
     public IReadOnlyList<Vorkommen> Vorkommen { get; init; } = [];
     public Kulissenplan Kulisse { get; init; } = new();
 
-    public static readonly IReadOnlySet<string> Arten = new HashSet<string>(StringComparer.Ordinal) { "bruch", "krabbe", "qualle", "mine", "kiste", "hinweis" };
+    public static readonly IReadOnlySet<string> Arten = new HashSet<string>(StringComparer.Ordinal) { "bruch", "krabbe", "qualle", "mine", "kiste", "tang", "hinweis" };
 
     public bool Nacht => Licht == "nacht";
 
@@ -121,6 +128,9 @@ public sealed record Abschnitt
 public sealed record Kulissenplan
 {
     public int Zufall { get; init; } = 1;
+    /// <summary>Farben von Wasser und Sand; ohne Angabe die des Riffs.</summary>
+    public string Wasser { get; init; } = "";
+    public string Sand { get; init; } = "#e0d6a4";
     public IReadOnlyDictionary<string, float> Dichte { get; init; } = new Dictionary<string, float>();
     public IReadOnlyList<Stueck> Stuecke { get; init; } = [];
 }

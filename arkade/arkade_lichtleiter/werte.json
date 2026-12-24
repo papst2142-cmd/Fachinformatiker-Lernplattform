@@ -9,5 +9,6 @@
   "qualle_an": 1.8, "qualle_aus": 2.2, "qualle_warnung": 0.6, "qualle_feld": 1.7, "qualle_schub": 5,
   "mine_radius": 0.75, "greif_weite": 2.9, "wurf_tempo": 14, "wurf_weite": 13,
   "kisten_radius": 0.7, "bruch_abstand": 3.5,
+  "echolot_zeigt": 5, "echolot_sicht": 1,
   "punkte_bruch": 100, "punkte_gegner": 50, "punkte_kiste": 75, "punkte_balken": 200
 }

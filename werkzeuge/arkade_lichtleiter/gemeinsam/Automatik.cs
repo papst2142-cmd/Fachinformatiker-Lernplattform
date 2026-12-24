@@ -5,8 +5,9 @@ namespace Lichtleiter.Werkzeug;
 /// <summary>
 /// Automatischer Spieler: nutzt nur, was ein Mensch auch sieht und drueckt (Stick, Echolot, Greifarm). Er dient der Pruefung und den Videos.
 /// <paramref name="reaktion"/> = Verzoegerung in Schritten, damit er nicht schneller ist als ein Mensch.
+/// <paramref name="kenntAlles"/> = weiss auswendig, wo verdeckte Brueche liegen.
 /// </summary>
-public sealed class Automatik(int reaktion = 15, bool mitEcholot = true)
+public sealed class Automatik(int reaktion = 15, bool mitEcholot = true, bool kenntAlles = false)
 {
     private readonly Queue<(float X, float Y, bool Echolot, bool Greifarm)> _spaeter = new();
     private int _griff;
@@ -27,7 +28,7 @@ public sealed class Automatik(int reaktion = 15, bool mitEcholot = true)
     {
         var a = r.Abschnitt;
         var w = r.Werte;
-        var bruch = r.Brueche.Where(b => !b.Geflickt && !b.Vorbei && b.Meter > r.Signal + 0.5f && b.Meter < r.Rechts - 1.7f).MinBy(b => b.Meter);
+        var bruch = r.Brueche.Where(b => !b.Geflickt && !b.Vorbei && (b.Zusehen || kenntAlles) && b.Meter > r.Signal + 0.5f && b.Meter < r.Rechts - 1.7f).MinBy(b => b.Meter);
         // Stoerer nahe am Ziel zuerst wegdraengen
         var krabbe = r.Krabben.Where(k => k is { Weg: false, Wach: true } && k.Meter > r.Signal + 1f).MinBy(k => MathF.Abs(k.Meter - (bruch?.Meter ?? r.BootX)));
         var kiste = r.Kisten.Where(k => !k.Weg && k.X > r.Links + 3f && k.X < r.Rechts - 2f).MinBy(k => k.X);
@@ -46,6 +47,12 @@ public sealed class Automatik(int reaktion = 15, bool mitEcholot = true)
         {
             (zx, zy) = (bruch.Meter, a.KabelHoehe(bruch.Meter) + w.MindestHoehe + 0.6f);
             greif = MathF.Abs(r.BootX - bruch.Meter) < 1.0f && r.BootY - a.KabelHoehe(bruch.Meter) < w.FlickHoehe;
+        }
+        else if (mitEcholot && a.Vorkommen.Any(v => (v.Verdeckt || v.Art == "tang") && v.Meter > r.BootX - 1f && v.Meter < r.Rechts))
+        {
+            // Tang in Sicht: hineinhorchen (ob ein Bruch darunter liegt, weiss er nicht)
+            echo = true;
+            (zx, zy) = kiste is null ? (r.Links + 9f, zy) : (kiste.X, kiste.Y);
         }
         else if (kiste is not null)
         {

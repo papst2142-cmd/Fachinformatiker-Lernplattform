@@ -1,5 +1,5 @@
 {
-  "nummer": 1, "name": "Riff", "licht": "tag", "laenge": 310, "tempo_ruhig": 1.75, "tempo_normal": 2.25,
+  "nummer": 1, "name": "Riff", "licht": "tag", "erfolg": "arkade_lichtleiter_riff", "laenge": 310, "tempo_ruhig": 1.75, "tempo_normal": 2.25,
   "wellen": [0.35, 23, 0.16, 9],
   "vorkommen": [
     { "meter": 20, "art": "hinweis", "text": "hinweis_schweben" },

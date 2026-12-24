@@ -21,6 +21,7 @@ public enum Ereignis
     Lahm,
     KrabbeGetroffen,
     KrabbeSchneidet,
+    Entdeckt,
     NeuerBruch,
     GegnerWeg,
     MineGegriffen,
@@ -34,10 +35,16 @@ public enum Ereignis
 
 public readonly record struct Meldung(Ereignis Art, float X, float Y, string Text = "");
 
-public sealed class Bruch(float meter, bool vonKrabbe)
+public sealed class Bruch(float meter, bool vonKrabbe, bool verdeckt = false)
 {
     public float Meter { get; } = meter;
     public bool VonKrabbe { get; } = vonKrabbe;
+    /// <summary>Liegt unter dichtem Tang.</summary>
+    public bool Verdeckt { get; } = verdeckt;
+    /// <summary>So viele Sekunden leuchtet er nach dem letzten Schallring noch.</summary>
+    public float Gezeigt { get; internal set; }
+    /// <summary>Ohne Tang immer zu sehen; ein angefangener bleibt zu sehen.</summary>
+    public bool Zusehen => !Verdeckt || Gezeigt > 0 || Fortschritt > 0 || Vorbei;
     public bool Geflickt { get; internal set; }
     /// <summary>Das Signal ist hier schon vorbei (geflickt oder nicht).</summary>
     public bool Vorbei { get; internal set; }
@@ -146,7 +153,7 @@ public sealed class Regeln
             var y = abschnitt.KabelHoehe(v.Meter) + v.Hoehe;
             switch (v.Art)
             {
-                case "bruch": _brueche.Add(new Bruch(v.Meter, false)); break;
+                case "bruch": _brueche.Add(new Bruch(v.Meter, false, v.Verdeckt)); break;
                 case "krabbe": _krabben.Add(new Krabbe(v.Meter) { Pause = werte.KrabbePause }); break;
                 case "qualle": _quallen.Add(new Qualle(v.Meter, v.Hoehe, v.Meter % (werte.QualleAn + werte.QualleAus)) { Y = y }); break;
                 case "mine": _minen.Add(new Mine(v.Meter, y)); break;
@@ -370,6 +377,10 @@ public sealed class Regeln
     private void RingeBewegen(Eingabe e)
     {
         _ringPause = MathF.Max(0, _ringPause - Takt);
+        foreach (var b in _brueche)
+        {
+            b.Gezeigt = MathF.Max(0, b.Gezeigt - Takt);
+        }
         if (e.Echolot && _ringPause <= 0 && AmBruch is null)
         {
             _ringPause = _w.RingAbstand;
@@ -384,6 +395,18 @@ public sealed class Regeln
             r.Y += r.RY * weg;
             r.Weg += weg;
             var radius = _w.RingRadius + (r.Weg * _w.RingWachstum);
+            foreach (var b in _brueche)
+            {
+                // der Schall geht auch nach unten: es zaehlt nur, dass der Ring darueber hinweglaeuft
+                if (b is { Verdeckt: true, Geflickt: false, Vorbei: false } && MathF.Abs(b.Meter - r.X) < radius + _w.EcholotSicht)
+                {
+                    if (!b.Zusehen)
+                    {
+                        Melden(Ereignis.Entdeckt, b.Meter, _a.KabelHoehe(b.Meter));
+                    }
+                    b.Gezeigt = _w.EcholotZeigt;
+                }
+            }
             foreach (var k in _krabben)
             {
                 if (k is { Weg: false, Wach: true } && Abstand(k.Meter, _a.KabelHoehe(k.Meter) + 0.5f, r.X, r.Y) < radius + 0.6f && r.Getroffen.Add(k))

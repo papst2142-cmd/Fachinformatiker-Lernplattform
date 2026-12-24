@@ -69,7 +69,7 @@ public sealed partial class Kabelnetz : Node3D
         }
         if (bodenNeu)
         {
-            _boden.Mesh = Zusammen(_stuecke.Values.Select(s => s.Boden), Color.FromHtml("#e0d6a4"));
+            _boden.Mesh = Zusammen(_stuecke.Values.Select(s => s.Boden), Color.FromHtml(_abschnitt.Kulisse.Sand));
         }
     }
 

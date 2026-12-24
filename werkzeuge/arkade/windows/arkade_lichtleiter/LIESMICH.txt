@@ -1,8 +1,8 @@
 ﻿Lichtleiter - Testprogramm für Windows
 ======================================
 
-Das ist ein Prototyp zum Ausprobieren: der Abschnitt "Riff" des Automaten-Spiels,
-einmal am Tag und einmal bei Nacht (auf der Starttafel wählbar).
+Das ist ein Prototyp zum Ausprobieren: zwei Abschnitte des Automaten-Spiels, "Riff"
+(am Tag und bei Nacht) und "Tangwald". Die Mission wählst du auf der Starttafel.
 Es gehört nicht zur Lernplattform, wird nicht installiert und ändert dort nichts.
 
 Starten
@@ -17,7 +17,7 @@ Das ist dasselbe Spiel über einen anderen Weg der Grafikkarte.
 
 Tastatur
   W A S D            schweben
-  Leertaste (halten) Echolot, drängt Rostkrabben weg
+  Leertaste (halten) Echolot, drängt Rostkrabben weg und findet Brüche unter Tang
   F (halten)         Greifarm: Bruch flicken, Mine packen, noch einmal: werfen
   Esc                Pause
   In den Menüs: Pfeiltasten und Enter, oder die Maus

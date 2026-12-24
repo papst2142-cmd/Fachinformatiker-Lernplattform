@@ -17,7 +17,7 @@ public sealed partial class Klang(float laut) : Node
     private static readonly IReadOnlyDictionary<Ereignis, string> Zu = new Dictionary<Ereignis, string>
     {
         [Ereignis.Ring] = "ring", [Ereignis.SignalDurch] = "durch", [Ereignis.BalkenWeg] = "balken", [Ereignis.Lahm] = "lahm",
-        [Ereignis.KrabbeGetroffen] = "krabbe", [Ereignis.KrabbeSchneidet] = "klappern", [Ereignis.MineGegriffen] = "greifen", [Ereignis.MineGeworfen] = "greifen",
+        [Ereignis.KrabbeGetroffen] = "krabbe", [Ereignis.KrabbeSchneidet] = "klappern", [Ereignis.Entdeckt] = "hinweis", [Ereignis.MineGegriffen] = "greifen", [Ereignis.MineGeworfen] = "greifen",
         [Ereignis.MineKnall] = "knall", [Ereignis.Kiste] = "kiste", [Ereignis.Hinweis] = "hinweis", [Ereignis.Geschafft] = "geschafft", [Ereignis.Verloren] = "verloren",
     };
 

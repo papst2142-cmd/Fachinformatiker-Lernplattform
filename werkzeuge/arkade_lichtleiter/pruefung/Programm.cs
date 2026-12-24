@@ -75,7 +75,12 @@ foreach (var (mission, a) in missionen)
         }
         var nichts = Spiele(ruhig, _ => default);
         Pruefe($"{mission}: {stufe}, Gegenprobe: wer nichts tut, verliert", nichts.R.Ausgang == Ausgang.Verloren, Kurz(nichts));
-        var ohne = new Automatik(15, mitEcholot: false);
+        if (a.Vorkommen.Any(v => v.Verdeckt))
+        {
+            var taub = Spiele(ruhig, new Automatik(15, mitEcholot: false).Naechste);
+            Pruefe($"{mission}: {stufe}, ohne Echolot findet man die verdeckten Brueche nicht", taub.R.Ausgang == Ausgang.Verloren && taub.Zahl.GetValueOrDefault(Ereignis.Entdeckt) == 0, Kurz(taub));
+        }
+        var ohne = new Automatik(15, mitEcholot: false, kenntAlles: true);
         var o = Spiele(ruhig, ohne.Naechste);
         Console.WriteLine($"Info: {mission}: {stufe} ohne Echolot: " + Kurz(o));
         // ohne Echolot kann nur eine geworfene Mine einen Gegner vertreiben
