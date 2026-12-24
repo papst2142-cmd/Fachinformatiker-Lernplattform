@@ -38,13 +38,12 @@ public static class Modelle
     private static Netz Boot()
     {
         var n = new Netz();
-        // Rumpf als eine geschlossene Haut: Schnitte durch ein Ei, die sich nach vorn bis in die Ebene der Scheibe neigen. Scheibe und Rahmen
-        // sitzen auf genau diesem letzten Schnitt, nichts durchdringt sich.
-        const float neigung = 33f;
+        // Rumpf als eine geschlossene Haut: senkrechte Schnitte durch ein Ei. Rahmen und Kuppel sitzen auf dem letzten Schnitt und
+        // schauen gerade in Fahrtrichtung, Mitte auf der Rumpfachse; nichts durchdringt sich.
         var ringe = new List<Vector3[]>();
-        foreach (var (x, grad) in new[] { (-1.38f, 0f), (-1.15f, 0f), (-0.86f, 0f), (-0.55f, 0f), (-0.22f, 0f), (0.14f, 6f), (0.47f, 15f), (0.79f, 25f), (1.06f, neigung) })
+        foreach (var x in new[] { -1.38f, -1.15f, -0.86f, -0.55f, -0.22f, 0.1f, 0.4f, 0.66f, 0.86f })
         {
-            ringe.Add(Schnitt(x, grad, ringe.Count % 2 * 0.5f));
+            ringe.Add(Schnitt(x, ringe.Count % 2 * 0.5f));
         }
         n.Mit(Orange).Haut(ringe[..4]);
         n.Haut([[.. ringe[0].Select(_ => Netz.Mitte(ringe[0]))], ringe[0]], 1);
@@ -52,9 +51,8 @@ public static class Modelle
         n.Mit(Orange).Haut(ringe[4..], 4);
         // dunkler Rahmen (vier Seiten) und glatte Glaskuppel
         var rand = ringe[^1];
-        var vorn = new Vector3(Mathf.Cos(Mathf.DegToRad(neigung)), Mathf.Sin(Mathf.DegToRad(neigung)), 0);
-        Vector3[] Rand(float weit, float vor) => [.. rand.Select(p => Netz.Mitte(rand) + ((p - Netz.Mitte(rand)) * weit) + (vorn * vor))];
-        Vector3[][] rahmen = [Rand(1.05f, -0.07f), Rand(1.05f, 0.07f), Rand(0.93f, 0.07f), Rand(0.93f, -0.07f)];
+        Vector3[] Rand(float weit, float vor) => [.. rand.Select(p => Netz.Mitte(rand) + ((p - Netz.Mitte(rand)) * weit) + (Vector3.Right * vor))];
+        Vector3[][] rahmen = [Rand(1.07f, -0.07f), Rand(1.07f, 0.07f), Rand(0.93f, 0.07f), Rand(0.93f, -0.07f)];
         n.Mit(Dunkel);
         for (var i = 0; i < rand.Length; i++)
         {
@@ -65,7 +63,7 @@ public static class Modelle
                 n.Viereck(rahmen[k][i], rahmen[k][j], rahmen[(k + 1) % 4][j], rahmen[(k + 1) % 4][i], innen);
             }
         }
-        n.Mit(Glas, 0.22f).Kuppel(Rand(0.95f, 0.05f), vorn * 0.56f, 6);
+        n.Mit(Glas, 0.22f).Kuppel(Rand(0.95f, 0.05f), Vector3.Right * 0.58f, 6);
         // Turm, Sehrohr, Flosse
         n.Mit("#c97526").Ort(-0.12f, 1.02f, 0).Kasten(0.95f, 0.5f, 0.62f, 0.94f);
         n.Mit(Dunkel).Ort().Stange(new(-0.25f, 1.2f, 0), new(-0.25f, 1.95f, 0), 0.06f, 0.06f, 6);
@@ -81,24 +79,21 @@ public static class Modelle
             n.Ort(-0.5f, -0.88f, z * 0.9f).Kasten(0.12f, 0.36f, 0.1f);
             n.Ort(0.45f, -0.88f, z * 0.9f).Kasten(0.12f, 0.36f, 0.1f);
         }
-        n.Mit(Dunkel).Ort(1.04f, -0.5f, 0.3f, 0, -20, -25).Kasten(0.16f, 0.26f, 0.32f);
-        n.Mit("#ffffff", 1f).Ort(1.16f, -0.55f, 0.35f, 0, -20, -25, 0.1f, 0.12f, 0.15f).Kugel(1f, 1);
+        n.Mit(Dunkel).Ort(0.6f, -0.87f, 0).Kasten(0.18f, 0.24f, 0.32f);
+        n.Mit("#ffffff", 1f).Ort(0.7f, -0.89f, 0, 0, 0, 0, 0.09f, 0.1f, 0.14f).Kugel(1f, 1);
         return n;
 
-        // Schnitt durch das Ei (Halbachsen 1,42 und 0,92 m), um grad nach hinten geneigt; teil = Versatz in Teilungen
-        static Vector3[] Schnitt(float x, float grad, float teil)
+        // Schnitt quer durch das Ei (Halbachsen 1,42 und 0,92 m); teil = Versatz in Teilungen
+        static Vector3[] Schnitt(float x, float teil)
         {
             const int punkte = 20;
             const float lang = 1.42f, dick = 0.92f, mitte = -0.02f;
-            var w = Mathf.DegToRad(grad);
-            var hoch = new Vector3(-Mathf.Sin(w), Mathf.Cos(w), 0);
+            var radius = dick * Mathf.Sqrt(1 - ((x - mitte) * (x - mitte) / (lang * lang)));
             var ring = new Vector3[punkte];
             for (var i = 0; i < punkte; i++)
             {
                 var u = Mathf.Tau * (i + teil) / punkte;
-                var d = (hoch * Mathf.Cos(u)) + (Vector3.Back * Mathf.Sin(u));
-                var (a, b, c) = ((d.X * d.X / (lang * lang)) + (((d.Y * d.Y) + (d.Z * d.Z)) / (dick * dick)), 2 * d.X * (x - mitte) / (lang * lang), ((x - mitte) * (x - mitte) / (lang * lang)) - 1);
-                ring[i] = new Vector3(x, 0, 0) + (d * ((-b + Mathf.Sqrt((b * b) - (4 * a * c))) / (2 * a)));
+                ring[i] = new Vector3(x, Mathf.Cos(u) * radius, Mathf.Sin(u) * radius);
             }
             return ring;
         }
