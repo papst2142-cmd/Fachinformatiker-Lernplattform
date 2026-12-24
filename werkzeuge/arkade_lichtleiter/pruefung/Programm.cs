@@ -123,13 +123,39 @@ foreach (var (mission, a) in missionen)
         {
             if (z.Next(12) == 0)
             {
-                ein = new Eingabe((z.NextSingle() * 2) - 1, (z.NextSingle() * 2) - 1, z.Next(2) == 0, z.Next(2) == 0);
+                ein = new Eingabe((z.NextSingle() * 2) - 1, (z.NextSingle() * 2) - 1, z.Next(2) == 0, z.Next(2) == 0, s % 3 == 0 ? (r.Links + (z.NextSingle() * 24), z.NextSingle() * 11) : null);
             }
             return ein;
         });
         laeufe++;
     }
     Pruefe(mission + ": Zufallseingaben bleiben in den Regeln", laeufe == 300, $"{laeufe} Spiele");
+
+    // Maus (Nico 24.12.2026): Ring und geworfene Mine laufen genau durch den Punkt unter dem Zeiger, auch schraeg nach hinten
+    var weitDaneben = 0f;
+    var gezeigt = 0;
+    foreach (var (dx, dy) in new[] { (7f, 0f), (5f, 3f), (5f, -2f), (-6f, 1f), (0f, -3f), (-3f, 3f) })
+    {
+        var r = new Regeln(a, werte, false);
+        for (var i = 0; i < 60; i++)
+        {
+            r.Schritt(new Eingabe(0, i < 30 ? 0.3f : 0, false, false));
+        }
+        var ziel = (X: r.BootX + dx, Y: r.BootY + dy);
+        r.Schritt(new Eingabe(0, 0, true, false, ziel));
+        var naechst = float.MaxValue;
+        var links = r.Links;
+        for (var i = 0; i < 60 && r.Ringe.Count > 0; i++)
+        {
+            // der Ring wandert mit dem Bild, der Zeiger auch
+            var (x, y) = (ziel.X + r.Links - links - r.Ringe[0].X, ziel.Y - r.Ringe[0].Y);
+            naechst = MathF.Min(naechst, MathF.Sqrt((x * x) + (y * y)));
+            r.Schritt(default);
+        }
+        weitDaneben = MathF.Max(weitDaneben, naechst);
+        gezeigt++;
+    }
+    Pruefe(mission + ": Echolot laeuft zum Mauszeiger", weitDaneben < 0.5f, $"{gezeigt} Richtungen, hoechstens {weitDaneben:0.00} m daneben");
 
     // Hinweisschilder: jedes hat seinen Text (ob etwas davor liegt, prueft das Spiel selbst je Bild, siehe SchilderPruefung)
     var schilder = a.Vorkommen.Where(v => v.Art == "hinweis").OrderBy(v => v.Meter).ToList();
@@ -139,6 +165,32 @@ foreach (var (mission, a) in missionen)
     // Minenknall: nur ab Wrackfeld trifft er alles in der Naehe (Riff und Tangwald bleiben, wie Nico sie gespielt hat)
     Pruefe(mission + ": Kettenknall nur ab Wrackfeld", a.Kettenknall == (a.Nummer >= 3), a.Kettenknall ? "an" : "aus");
 }
+
+// Maus: eine geworfene Mine fliegt durch den Punkt unter dem Zeiger, auch nach hinten
+var wurfWeg = 0f;
+foreach (var (dx, dy) in new[] { (7f, 1f), (6f, -1.5f), (-5f, 1f), (2f, 3f) })
+{
+    var r = new Regeln(Abschnitt.Lesen("{\"laenge\":80,\"tempo_ruhig\":2,\"tempo_normal\":2,\"wellen\":[0,1,0,1],\"vorkommen\":[{\"meter\":14,\"art\":\"mine\",\"hoehe\":5}]}"), werte, false);
+    for (var i = 0; i < 900 && r.AmArm is null; i++)
+    {
+        var (mx, my) = (r.Minen[0].X - r.BootX, r.Minen[0].Y + 1 - r.BootY);
+        r.Schritt(new Eingabe(Math.Clamp(mx, -1, 1), Math.Clamp(my, -1, 1), false, i % 2 == 0));
+    }
+    var naechst = float.MaxValue;
+    if (r.AmArm is { } mine)
+    {
+        r.Schritt(default);
+        var ziel = (X: mine.X + dx, Y: mine.Y + dy);
+        r.Schritt(new Eingabe(0, 0, false, true, ziel));
+        for (var i = 0; i < 90 && mine.Zustand == MinenZustand.Fliegt; i++)
+        {
+            naechst = MathF.Min(naechst, MathF.Sqrt(((mine.X - ziel.X) * (mine.X - ziel.X)) + ((mine.Y - ziel.Y) * (mine.Y - ziel.Y))));
+            r.Schritt(default);
+        }
+    }
+    wurfWeg = MathF.Max(wurfWeg, naechst);
+}
+Pruefe("Maus: geworfene Mine fliegt zum Zeiger", wurfWeg < 0.5f, $"4 Richtungen, hoechstens {wurfWeg:0.00} m daneben");
 
 // Das U-Boot (Form, Kuppel, Lampe, Farben) und die Fische sind von Nico abgenommen und bleiben, wie sie sind
 foreach (var zeile in File.ReadLines(Path.Combine(AppContext.BaseDirectory, "abgenommen.sha256")).Where(z => z.Length > 0 && z[0] != '#'))

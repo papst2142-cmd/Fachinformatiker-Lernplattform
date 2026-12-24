@@ -23,10 +23,11 @@ public static class Tasten
         _ => throw new ArgumentException("Schild: unbekannte Aufgabe " + name),
     };
 
-    public static Eingabe Lesen()
+    /// <param name="ziel">Punkt unter dem Mauszeiger, wenn gerade mit der Maus gezielt wird.</param>
+    public static Eingabe Lesen((float X, float Y)? ziel)
     {
         var v = ArkadeEingabe.Richtung();
-        return new Eingabe(v.X, v.Y, Input.IsActionPressed(Echolot), Input.IsActionPressed(Greifarm));
+        return new Eingabe(v.X, v.Y, Input.IsActionPressed(Echolot), Input.IsActionPressed(Greifarm), ziel);
     }
 
     /// <summary>Namen der belegten Tasten oder Controller-Knoepfe fuer die Anzeige.</summary>
@@ -43,6 +44,8 @@ public static class Tasten
                     "Escape" => "Esc",
                     var n => n,
                 },
+                (false, InputEventMouseButton { ButtonIndex: MouseButton.Left }) => "oder linke Maustaste",
+                (false, InputEventMouseButton { ButtonIndex: MouseButton.Right }) => "oder rechte Maustaste",
                 (true, InputEventJoypadButton b) => b.ButtonIndex switch
                 {
                     JoyButton.A => "Knopf A",

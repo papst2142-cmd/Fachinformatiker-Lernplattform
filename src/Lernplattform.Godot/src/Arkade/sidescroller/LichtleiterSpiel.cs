@@ -38,6 +38,7 @@ public partial class LichtleiterSpiel : ArkadeSpiel
     private double _zaehlZeit;
     private (ulong Dreiecke, ulong Aufrufe, ulong Davon3D) _hoechstens;
     private Viewport.Msaa _kantenVorher;
+    private readonly ArkadeFadenkreuz _kreuz = new();
 
     protected override void Beginnen()
     {
@@ -58,6 +59,15 @@ public partial class LichtleiterSpiel : ArkadeSpiel
         _anzeige = new Anzeige(_texte) { Finger = Kontext.Touch };
         _anzeige.PauseGedrueckt += Pausieren;
         AddChild(_anzeige);
+        // das gemeinsame Fadenkreuz haelt den Zeiger fest; gezeichnet wird es mit der Anzeige, das spart seine Zeichenaufrufe
+        _kreuz.Modulate = Colors.Transparent;
+        _anzeige.AddChild(_kreuz);
+        if (!Kontext.Touch)
+        {
+            // am Bildschirm macht Godot aus jedem Finger auch einen Mausklick, dort darf er nichts ausloesen
+            ArkadeEingabe.MausTaste(Tasten.Echolot, MouseButton.Left);
+            ArkadeEingabe.MausTaste(Tasten.Greifarm, MouseButton.Right);
+        }
         Input.JoyConnectionChanged += ControllerWechsel;
         // auf den Schildern steht, was auf den Bildschirmknoepfen dieses Spiels steht
         ArkadeEingabe.FingerNamen(Tasten.Schweben.Select(a => (a, "Stick")).Append((Tasten.Echolot, _texte["echolot"])).Append((Tasten.Greifarm, _texte["greifarm"])).ToDictionary(n => n.Item1, n => n.Item2));
@@ -274,6 +284,7 @@ public partial class LichtleiterSpiel : ArkadeSpiel
         {
             EndeTafel(r);
         }
+        _anzeige.Fadenkreuz = _kreuz.An = _laeuft && Geraet.Maus;
         _welt.FreiOben = _anzeige.FreiOben();
         _welt.Zeigen(r, (float)dt, _laeuft ? (float)(_rest / Regeln.Takt) : 0f);
         _anzeige.Zeigen(r, _welt.Kamera);
@@ -281,9 +292,29 @@ public partial class LichtleiterSpiel : ArkadeSpiel
         _pruefung?.Bild(_welt.Schilder, _welt.Kamera, _welt.Boot, _anzeige.Felder(), dt);
     }
 
+    /// <summary>Am PC faehrt W A S D, die Maus zielt (Nico 24.12.2026): der Punkt der Spielebene unter dem Zeiger, sonst null.</summary>
+    private (float X, float Y)? MausZiel()
+    {
+        if (!_kreuz.An)
+        {
+            return null;
+        }
+        var (kamera, maus) = (_welt.Kamera, GetViewport().GetMousePosition());
+        return new Plane(Vector3.Back, 0).IntersectsRay(kamera.ProjectRayOrigin(maus), kamera.ProjectRayNormal(maus)) is { } p ? (p.X, p.Y) : null;
+    }
+
+    /// <summary>Wer Echolot oder Greifarm mit einer Taste ausloest, bekommt wieder die Zielhilfe, bis die Maus sich bewegt.</summary>
+    public override void _Input(InputEvent e)
+    {
+        if (e is InputEventKey && (e.IsActionPressed(Tasten.Echolot) || e.IsActionPressed(Tasten.Greifarm)))
+        {
+            Geraet.MausAus();
+        }
+    }
+
     private void Rechnen(Regeln r)
     {
-        var e = _wiedergabe is { } w ? (_schritt < w.Length ? w[_schritt] : default) : Tasten.Lesen();
+        var e = _wiedergabe is { } w ? (_schritt < w.Length ? w[_schritt] : default) : Tasten.Lesen(MausZiel());
         _schritt++;
         foreach (var m in r.Schritt(e))
         {

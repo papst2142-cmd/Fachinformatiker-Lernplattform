@@ -1,7 +1,8 @@
 namespace Lernplattform.GodotSpiel.Arkade.SideScroller;
 
 /// <summary>Was der Spieler gerade tut (aus den Godot-Aktionen, fuer alle Geraete gleich).</summary>
-public readonly record struct Eingabe(float X, float Y, bool Echolot, bool Greifarm);
+/// <param name="Ziel">Punkt der Spielebene, auf den die Maus zeigt; ohne ihn hilft das Spiel beim Zielen (Tastatur, Controller, Finger).</param>
+public readonly record struct Eingabe(float X, float Y, bool Echolot, bool Greifarm, (float X, float Y)? Ziel = null);
 
 public enum Ausgang
 {
@@ -243,7 +244,7 @@ public sealed class Regeln
         _greifarmVorher = e.Greifarm;
         if (neu && AmArm is { } last)
         {
-            Werfen(last);
+            Werfen(last, e.Ziel);
             return;
         }
         if (!e.Greifarm || AmArm is not null)
@@ -294,10 +295,10 @@ public sealed class Regeln
         .Where(m => m is { Zustand: MinenZustand.Treibt, Zuender: 0 } && Abstand(m.X, m.Y, BootX, BootY) <= _w.GreifWeite)
         .MinBy(m => Abstand(m.X, m.Y, BootX, BootY));
 
-    private void Werfen(Mine m)
+    private void Werfen(Mine m, (float X, float Y)? ziel)
     {
         // gezielt wird vom Arm aus, dort haengt die Mine; sie treibt beim Flug mit dem Bild nach rechts, darum etwas kuerzer zielen
-        var (x, y) = Zielrichtung(m.X, m.Y, _w.WurfWeite, mitMinen: false, mitdrift: Tempo / _w.WurfTempo);
+        var (x, y) = Zielrichtung(m.X, m.Y, _w.WurfWeite, mitMinen: false, ziel, mitdrift: Tempo / _w.WurfTempo);
         (m.VX, m.VY) = (x * _w.WurfTempo, y * _w.WurfTempo);
         m.Gezielt = (x, y) != (1f, 0f);
         m.Zustand = MinenZustand.Fliegt;
@@ -357,10 +358,16 @@ public sealed class Regeln
 
     /// <summary>
     /// Gezielt wird nach vorn; steht in dem Winkel davor ein Stoerer, neigt sich der Ring zu ihm (Konzept Abschnitt 4: „hilft leicht beim
-    /// Treffen“). Fuer alle Geraete gleich.
+    /// Treffen“). Fuer Tastatur, Controller und Finger gleich; mit der Maus geht es genau zum Zeiger, auch nach hinten.
     /// </summary>
-    private (float X, float Y) Zielrichtung(float vonX, float vonY, float weite, bool mitMinen, float mitdrift = 0)
+    private (float X, float Y) Zielrichtung(float vonX, float vonY, float weite, bool mitMinen, (float X, float Y)? ziel, float mitdrift = 0)
     {
+        if (ziel is { } z)
+        {
+            var (zx, zy) = (z.X - vonX - (mitdrift * Abstand(z.X, z.Y, vonX, vonY)), z.Y - vonY);
+            var lang = MathF.Sqrt((zx * zx) + (zy * zy));
+            return lang > 0.05f ? (zx / lang, zy / lang) : (1f, 0f);
+        }
         var ziele = _krabben.Where(k => k is { Weg: false, Wach: true }).Select(k => (X: k.Meter, Y: _a.KabelHoehe(k.Meter) + 0.5f))
             .Concat(_quallen.Where(q => !q.Weg).Select(q => (q.X, q.Y)))
             .Concat(mitMinen ? _minen.Where(m => m.Zustand == MinenZustand.Treibt).Select(m => (m.X, m.Y)) : []);
@@ -391,7 +398,7 @@ public sealed class Regeln
         if (e.Echolot && _ringPause <= 0 && AmBruch is null)
         {
             _ringPause = _w.RingAbstand;
-            var (x, y) = Zielrichtung(BootX, BootY, _w.RingWeite, mitMinen: true);
+            var (x, y) = Zielrichtung(BootX, BootY, _w.RingWeite, mitMinen: true, e.Ziel);
             _ringe.Add(new Ring { X = BootX + (x * 1.4f), Y = BootY + (y * 1.0f), RX = x, RY = y });
             Melden(Ereignis.Ring, BootX, BootY);
         }

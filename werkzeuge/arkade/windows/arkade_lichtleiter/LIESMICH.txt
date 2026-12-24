@@ -20,10 +20,14 @@ Neben dem Spiel öffnet sich ein kleines schwarzes Fenster. Es hält fest, wie d
 Ende ging, und schließt sich von selbst. Stürzt das Spiel ab, steht der Grund im Ordner
 "protokoll" neben "Spiel starten.bat". Diesen Ordner dann bitte schicken.
 
-Tastatur
+Tastatur und Maus
   W A S D            schweben
-  Leertaste (halten) Echolot, drängt Rostkrabben weg und findet Brüche unter Tang
-  F (halten)         Greifarm: Bruch flicken, Mine packen, noch einmal: werfen
+  Maus               zielen mit dem Fadenkreuz
+  Linke Maustaste    Echolot zum Fadenkreuz (halten): drängt Rostkrabben weg,
+                     findet Brüche unter Tang
+  Rechte Maustaste   Greifarm: Bruch flicken (halten), Mine packen,
+                     noch einmal: zum Fadenkreuz werfen
+  Leertaste, F       Echolot und Greifarm ohne Maus, das Spiel hilft beim Zielen
   Esc                Pause (dort steht auch die Übersicht der Tasten)
   In den Menüs: Pfeiltasten und Enter, oder die Maus
 
@@ -37,7 +41,7 @@ Controller (vor dem Start anschließen)
 Ziel
 Flicke jeden Bruch im Kabel, bevor das Lichtsignal dort ankommt. "Ruhig" ist langsamer
 und verzeiht mehr, "Normal" ist zügiger. Schilder auf hohen Masten im Hintergrund zeigen,
-welche Taste gerade gebraucht wird, passend zu Tastatur oder Controller.
+welche Taste gerade gebraucht wird, passend zu Maus, Tastatur oder Controller.
 Im Wrackfeld liegen viele Magnetminen: Ihr Knall trifft alles in der Nähe. Gepanzerte
 Krabben vertreibt nur eine Mine.
 

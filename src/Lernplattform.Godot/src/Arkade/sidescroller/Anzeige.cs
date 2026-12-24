@@ -18,6 +18,8 @@ public sealed partial class Anzeige : CanvasLayer
     private readonly Button _pause = new() { FocusMode = Control.FocusModeEnum.None, Flat = true };
     private readonly ColorRect _schleier = new() { Color = new Color(0f, 0.09f, 0.14f, 0.62f), Visible = false };
     private readonly CenterContainer _mitte = new() { MouseFilter = Control.MouseFilterEnum.Ignore };
+    private float _kastenMass;
+    private ImageTexture? _kaesten;
     private readonly PanelContainer _tafel = new() { Visible = false };
     private Button? _erster;
     private readonly VirtualJoystick _stick = new();
@@ -86,11 +88,47 @@ public sealed partial class Anzeige : CanvasLayer
 
     public override void _ExitTree() => GetViewport().SizeChanged -= Anordnen;
 
-    private static StyleBoxFlat Kasten(Color farbe, float rund, float rand) => new()
+    /// <summary>
+    /// Alle Kaesten der Tafeln kommen aus einem Bild (nebeneinander: kleiner Kasten, Rahmen, grosser Kasten), und alle Schrift liegt eine Ebene darueber:
+    /// so fasst Godot eine ganze Tafel in eine Handvoll Zeichenaufrufe, und mit der Welt dahinter bleibt auch jede Tafel unter der Grenze von 32.
+    /// </summary>
+    private StyleBoxTexture Kasten(Color farbe, float rand, Form form = Form.Knopf)
     {
-        BgColor = farbe, CornerRadiusBottomLeft = (int)rund, CornerRadiusBottomRight = (int)rund, CornerRadiusTopLeft = (int)rund, CornerRadiusTopRight = (int)rund,
-        ContentMarginLeft = rand, ContentMarginRight = rand, ContentMarginTop = rand * 0.55f, ContentMarginBottom = rand * 0.55f,
-    };
+        var m = Mass;
+        var ecke = form == Form.Tafel ? 18 * m : 10 * m;
+        if (_kastenMass != m)
+        {
+            (_kastenMass, _kaesten) = (m, ImageTexture.CreateFromImage(KaestenMalen(m)));
+        }
+        var feld = _kaesten!.GetHeight();
+        var b = new StyleBoxTexture { Texture = _kaesten, RegionRect = new Rect2(feld * (int)form, 0, feld, feld), ModulateColor = farbe };
+        b.SetTextureMarginAll(Mathf.Ceil(ecke) + 1);
+        foreach (var (seite, breite) in new[] { (Side.Left, rand), (Side.Right, rand), (Side.Top, rand * 0.55f), (Side.Bottom, rand * 0.55f) })
+        {
+            b.SetContentMargin(seite, breite);
+        }
+        return b;
+    }
+
+    private enum Form { Knopf, Rahmen, Tafel }
+
+    private static Image KaestenMalen(float m)
+    {
+        var feld = (2 * ((int)Mathf.Ceil(18 * m) + 1)) + 4;
+        var bild = Image.CreateEmpty(feld * 3, feld, false, Image.Format.Rgba8);
+        for (var x = 0; x < feld * 3; x++)
+        {
+            for (var y = 0; y < feld; y++)
+            {
+                var form = (Form)(x / feld);
+                var (ecke, halb) = (form == Form.Tafel ? 18 * m : 10 * m, feld / 2f);
+                var ab = new Vector2(Mathf.Max(0, Mathf.Abs((x % feld) + 0.5f - halb) - halb + ecke), Mathf.Max(0, Mathf.Abs(y + 0.5f - halb) - halb + ecke)).Length() - ecke;
+                var deckung = Mathf.Clamp(0.5f - ab, 0f, 1f);
+                bild.SetPixel(x, y, new Color(1, 1, 1, form == Form.Rahmen ? deckung - Mathf.Clamp(0.5f - ab - (3 * m), 0f, 1f) : deckung));
+            }
+        }
+        return bild;
+    }
 
     private void Anordnen()
     {
@@ -126,7 +164,13 @@ public sealed partial class Anzeige : CanvasLayer
         }
     }
 
-    private int LeistenGross => (int)(21 * Mass);
+    /// <summary>Eine Groesse fuer alle Schrift ausser den Ueberschriften: jede weitere kostet einen Zeichenaufruf.</summary>
+    private const float TextGross = 21;
+
+    private int LeistenGross => (int)(TextGross * Mass);
+
+    /// <summary>Fadenkreuz am Mauszeiger, gezeichnet mit der uebrigen Anzeige und darum ohne eigenen Zeichenaufruf.</summary>
+    public bool Fadenkreuz { get; set; }
 
     private string AbschnittText => string.Format(_texte["abschnitt"], _abschnitt.Name, _abschnitt.Nummer);
 
@@ -179,7 +223,7 @@ public sealed partial class Anzeige : CanvasLayer
             k.QueueFree();
         }
         var m = Mass;
-        _tafel.AddThemeStyleboxOverride("panel", Kasten(new Color(0.01f, 0.2f, 0.28f, 0.96f), 18 * m, 34 * m));
+        _tafel.AddThemeStyleboxOverride("panel", Kasten(new Color(0.01f, 0.2f, 0.28f, 0.96f), 34 * m, Form.Tafel));
         var spalte = new VBoxContainer();
         spalte.AddThemeConstantOverride("separation", (int)(12 * m));
         spalte.CustomMinimumSize = new Vector2(Breite * m, 0);
@@ -187,7 +231,7 @@ public sealed partial class Anzeige : CanvasLayer
         spalte.AddChild(Text(titel, 40 * m, Hell));
         foreach (var z in zeilen)
         {
-            spalte.AddChild(Text(z, 21 * m, Colors.White));
+            spalte.AddChild(Text(z, TextGross * m, Colors.White));
         }
         if (mitBedienung)
         {
@@ -216,17 +260,20 @@ public sealed partial class Anzeige : CanvasLayer
         }
     }
 
-    private static Button Knopf(string text, float m)
+    private Button Knopf(string text, float m)
     {
-        var b = new Button { Text = text, CustomMinimumSize = new Vector2(0, 54 * m) };
-        b.AddThemeFontSizeOverride("font_size", (int)(23 * m));
-        b.AddThemeStyleboxOverride("normal", Kasten(Color.FromHtml("#0b5870"), 10 * m, 16 * m));
-        b.AddThemeStyleboxOverride("hover", Kasten(Color.FromHtml("#0f6f8c"), 10 * m, 16 * m));
-        b.AddThemeStyleboxOverride("pressed", Kasten(Color.FromHtml("#0a4759"), 10 * m, 16 * m));
-        var fokus = Kasten(new Color(0, 0, 0, 0), 10 * m, 16 * m);
-        fokus.SetBorderWidthAll((int)(3 * m));
-        fokus.BorderColor = Hell;
-        b.AddThemeStyleboxOverride("focus", fokus);
+        var l = Text(text, TextGross * m, Colors.White);
+        l.VerticalAlignment = VerticalAlignment.Center;
+        l.AutowrapMode = TextServer.AutowrapMode.Off;
+        l.MouseFilter = Control.MouseFilterEnum.Ignore;
+        l.CustomMinimumSize = Vector2.Zero;
+        l.SetAnchorsPreset(Control.LayoutPreset.FullRect);
+        var b = new Button { CustomMinimumSize = new Vector2(ThemeDB.FallbackFont.GetStringSize(text, HorizontalAlignment.Left, -1, (int)(TextGross * m)).X + (32 * m), 54 * m) };
+        b.AddChild(l);
+        b.AddThemeStyleboxOverride("normal", Kasten(Color.FromHtml("#0b5870"), 16 * m));
+        b.AddThemeStyleboxOverride("hover", Kasten(Color.FromHtml("#0f6f8c"), 16 * m));
+        b.AddThemeStyleboxOverride("pressed", Kasten(Color.FromHtml("#0a4759"), 16 * m));
+        b.AddThemeStyleboxOverride("focus", Kasten(Hell, 16 * m, Form.Rahmen));
         return b;
     }
 
@@ -244,15 +291,15 @@ public sealed partial class Anzeige : CanvasLayer
             var b = Knopf(missionen[i].Name, m);
             (b.ToggleMode, b.ButtonGroup, b.ButtonPressed, b.SizeFlagsHorizontal) = (true, gruppe, i == gewaehlt, Control.SizeFlags.ExpandFill);
             // der helle Rahmen waere auf der hellen Flaeche nicht zu sehen
-            ((StyleBoxFlat)b.GetThemeStylebox("focus")).BorderColor = Colors.White;
+            ((StyleBoxTexture)b.GetThemeStylebox("focus")).ModulateColor = Colors.White;
             foreach (var stand in new[] { "pressed", "hover_pressed" })
             {
-                b.AddThemeStyleboxOverride(stand, Kasten(Hell, 10 * m, 16 * m));
+                b.AddThemeStyleboxOverride(stand, Kasten(Hell, 16 * m));
             }
-            foreach (var stand in new[] { "font_pressed_color", "font_hover_pressed_color" })
-            {
-                b.AddThemeColorOverride(stand, Color.FromHtml("#04303e"));
-            }
+            var schrift = b.GetChild<Label>(0);
+            void Faerben(bool an) => schrift.AddThemeColorOverride("font_color", an ? Color.FromHtml("#04303e") : Colors.White);
+            Faerben(b.ButtonPressed);
+            b.Toggled += Faerben;
             b.Toggled += an =>
             {
                 if (an)
@@ -275,7 +322,7 @@ public sealed partial class Anzeige : CanvasLayer
 
     private Label Text(string text, float gross, Color farbe)
     {
-        var l = new Label { Text = text, HorizontalAlignment = HorizontalAlignment.Center, AutowrapMode = TextServer.AutowrapMode.WordSmart, CustomMinimumSize = new Vector2(Breite * Mass, 0) };
+        var l = new Label { Text = text, HorizontalAlignment = HorizontalAlignment.Center, AutowrapMode = TextServer.AutowrapMode.WordSmart, CustomMinimumSize = new Vector2(Breite * Mass, 0), ZIndex = 1 };
         l.AddThemeFontSizeOverride("font_size", (int)gross);
         l.AddThemeColorOverride("font_color", farbe);
         return l;
@@ -295,7 +342,7 @@ public sealed partial class Anzeige : CanvasLayer
         {
             foreach (var (text, farbe) in new[] { (_texte[was], Hell), (Tasten.Namen(aktionen, controller: false), Colors.White), (Tasten.Namen(aktionen, controller: true), Colors.White) })
             {
-                var l = Text(text, 18 * m, farbe);
+                var l = Text(text, TextGross * m, farbe);
                 l.AutowrapMode = TextServer.AutowrapMode.Off;
                 l.CustomMinimumSize = Vector2.Zero;
                 l.HorizontalAlignment = HorizontalAlignment.Left;
@@ -414,6 +461,24 @@ public sealed partial class Anzeige : CanvasLayer
                 for (var i = 0; i <= fortschritt * 90; i++)
                 {
                     Kreis(wo + (Vector2.Up.Rotated(Mathf.Tau * i / 90) * 46 * m), 4 * m, Hell);
+                }
+            }
+            if (_a.Fadenkreuz)
+            {
+                var maus = GetLocalMousePosition();
+                // erst dunkel und breiter, dann hell: auf jedem Hintergrund zu sehen
+                foreach (var (farbe, dick) in new[] { (new Color(0, 0, 0, 0.65f), 5 * m), (Hell, 2.4f * m) })
+                {
+                    for (var i = 0; i < 40; i++)
+                    {
+                        Kreis(maus + (Vector2.Up.Rotated(Mathf.Tau * i / 40) * 13 * m), dick / 2 * 1.2f, farbe);
+                    }
+                    foreach (var (x, y) in new[] { (0, -1), (0, 1), (-1, 0), (1, 0) })
+                    {
+                        var von = maus + (new Vector2(x, y) * 14.5f * m);
+                        Rechteck(new Rect2(von - (new Vector2(x == 0 ? dick : 11 * m, y == 0 ? dick : 11 * m) / 2), new Vector2(x == 0 ? dick : 11 * m, y == 0 ? dick : 11 * m)), farbe);
+                    }
+                    Kreis(maus, dick * 0.7f, farbe);
                 }
             }
             foreach (var (wo, text, farbe) in _schrift)
