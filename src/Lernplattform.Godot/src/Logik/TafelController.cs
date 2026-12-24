@@ -55,8 +55,8 @@ public sealed partial class Tafel
             : "Gehen: rechter Stick · Kamera: linker Stick";
         var zeilen = new List<Control?>
         {
-            Zeile(T("Gehen und Kamera", 14, "text", true), Knopf("Belegen", () => ControllerWarten(ControllerSticks), "ghost", 38),
-                10, T(sticks, 12, ControllerWartet == ControllerSticks ? "accent" : "text_dim")),
+            Zeile(Stapel(2, [T("Gehen und Kamera", 14, "text", true), T(sticks, 12, ControllerWartet == ControllerSticks ? "accent" : "text_dim")]),
+                ControllerKnoepfe(Knopf("Belegen", () => ControllerWarten(ControllerSticks), "ghost", 38))),
         };
         foreach (var (id, text, _) in Controllerbelegung.Aufgaben)
         {
@@ -64,7 +64,7 @@ public sealed partial class Tafel
             var knopf = b.Knopf(id);
             zeilen.Add(Zeile(
                 Stapel(2, [T(text, 14, "text", true), T(wartet ? ControllerWartetText : Controllerbelegung.Anzeige(knopf), 12, wartet ? "accent" : "text_dim")]),
-                Reihe(Knopf("Belegen", () => ControllerWarten(id), "ghost", 38),
+                ControllerKnoepfe(Knopf("Belegen", () => ControllerWarten(id), "ghost", 38),
                     Knopf("Ohne", () => ControllerSetzen(id, Controllerbelegung.OhneKnopf), "ghost", 38, knopf.Length > 0))));
         }
         yield return Karte("Controller", zeilen, "accent2");
@@ -146,5 +146,13 @@ public sealed partial class Tafel
         Controllerbelegung.Aktuell = neu;
         ControllerSpeichern?.Invoke(neu);
         Neu();
+    }
+
+    /// <summary>Knöpfe einer Zeile nebeneinander (bricht nie um, damit jede Zeile gleich flach bleibt).</summary>
+    private static StackPanel ControllerKnoepfe(params Control[] knoepfe)
+    {
+        var reihe = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 0 };
+        reihe.Children.AddRange(knoepfe);
+        return reihe;
     }
 }

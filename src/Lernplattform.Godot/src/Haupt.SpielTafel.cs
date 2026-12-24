@@ -328,25 +328,43 @@ public partial class Haupt
         }
         // nach dem Anordnen die Stelle im Bildlauf wieder setzen (gleiche Seite, neuer Stand)
         Callable.From(() => _tafelRolle.ScrollVertical = stelle).CallDeferred();
-        if (wahl >= 0)
+        if (wahl.Stelle >= 0)
         {
             Callable.From(() => TafelWahlSetzen(wahl)).CallDeferred();
         }
     }
 
-    /// <summary>Waehlbare Felder der Tafel in Reihenfolge (Kopf und Spalte).</summary>
-    private List<KastenFeld> TafelWaehlbar() =>
-        _tafelWurzel is null ? [] : [.. Nachfahren(_tafelWurzel).OfType<KastenFeld>().Where(k => k.Klick is not null && !k.IsQueuedForDeletion())];
+    /// <summary>Waehlbare Felder unter <paramref name="wurzel"/> in Reihenfolge (ohne Felder, die gerade verschwinden).</summary>
+    private static List<KastenFeld> TafelWaehlbar(Godot.Node? wurzel) =>
+        wurzel is null ? [] : [.. Nachfahren(wurzel).OfType<KastenFeld>().Where(k => k.Klick is not null && !k.IsQueuedForDeletion())];
 
-    /// <summary>Stelle der sichtbaren Wahl (Controller/Tastatur) unter den waehlbaren Feldern, -1 = keine.</summary>
-    private int TafelWahlStelle() => TafelWaehlbar().FindIndex(k => k.HasFocus(true));
-
-    private void TafelWahlSetzen(int stelle)
+    /// <summary>Waehlbare Felder im Kopf (fest oben, z. B. „Zurück“): alle der Tafel ausser denen im Bildlauf.</summary>
+    private List<KastenFeld> TafelWaehlbarKopf()
     {
-        var alle = TafelWaehlbar();
-        if (alle.Count > 0)
+        var spalte = TafelWaehlbar(_tafelRolle).ToHashSet();
+        return [.. TafelWaehlbar(_tafelWurzel).Where(k => !spalte.Contains(k))];
+    }
+
+    /// <summary>
+    /// Stelle der sichtbaren Wahl (Controller/Tastatur): getrennt nach Kopf und Bildlauf gezaehlt, weil beim Neuzeichnen Kopf und
+    /// Spalte neu entstehen und eine gemeinsame Zaehlung sich dabei verschiebt (Fund GU-85-Bilder: Wahl sprang auf „Zurück“).
+    /// </summary>
+    private (bool Kopf, int Stelle) TafelWahlStelle()
+    {
+        var spalte = TafelWaehlbar(_tafelRolle).FindIndex(k => k.HasFocus(true));
+        return spalte >= 0 ? (false, spalte) : (true, TafelWaehlbarKopf().FindIndex(k => k.HasFocus(true)));
+    }
+
+    private void TafelWahlSetzen((bool Kopf, int Stelle) wahl)
+    {
+        var alle = wahl.Kopf ? TafelWaehlbarKopf() : TafelWaehlbar(_tafelRolle);
+        if (alle.Count > 0 && _tafelRolle is { } rolle)
         {
-            alle[Math.Min(stelle, alle.Count - 1)].GrabFocus();
+            // Bildlauf bleibt, wo er war (eben neu gesetzt): Folgen erst nach dem Setzen wieder an, sonst rechnet die Rolle mit der
+            // noch nicht angeordneten neuen Spalte und springt ans Ende (Fund GU-85-Bilder)
+            rolle.FollowFocus = false;
+            alle[Math.Min(wahl.Stelle, alle.Count - 1)].GrabFocus();
+            Callable.From(() => rolle.FollowFocus = true).CallDeferred();
         }
     }
 
