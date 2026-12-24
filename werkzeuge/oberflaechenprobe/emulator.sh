@@ -164,8 +164,14 @@ if [ -n "$app" ]; then
     else adb shell input keyevent KEYCODE_ESCAPE; fi
     sleep 4; app_bild 1_start
   done
-  if app_tippe 1_start Lernen; then
+  # Lauf 51502519686: "Lernen" in der Seitenleiste oeffnet die Lern-Uebersicht (Karteikarten), nicht den Pruefungstrainer, den die
+  # Godot-Probe nachbaut (FragenLernen = TrainerSeite). Weg im Tablet: Seitenleiste "Prüfung", dort "Prüfungstrainer"
+  if app_tippe 1_start "Prüfung"; then
     sleep 8; app_bild 0_vorbereitung
+    if ! grep -q "Session starten" "$aus/paar_lernen_app_0_vorbereitung.ocr.txt"; then
+      cp "$aus/paar_lernen_app_0_vorbereitung.png" "$aus/paar_lernen_app_0_pruefung.png"
+      app_tippe 0_vorbereitung "Prüfungstrainer" && { sleep 8; app_bild 0_vorbereitung; }
+    fi
     if app_tippe 0_vorbereitung "Session starten"; then
       sleep 8; app_bild 2_frage
       # dieselbe Frage in Godot: gelesene Zeilen (Frage und Antworten in der Reihenfolge der App) als Base64
