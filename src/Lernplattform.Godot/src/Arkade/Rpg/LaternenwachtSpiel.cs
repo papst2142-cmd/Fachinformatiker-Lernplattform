@@ -13,7 +13,8 @@ namespace Lernplattform.GodotSpiel.Arkade.Rpg;
 /// Regeln (<see cref="RpgWelt"/>), Bild, Eingabe, Anzeige und Ton zusammen. Grafikstufe niedrig zeigt dieselbe 3D-Szene klein berechnet
 /// als Pixel-Optik, sonst volles 3D; in der Pause laesst sich das umschalten.
 /// Angaben nur zum Pruefen: <c>--rpg-probe</c> (automatischer Spieler), <c>--rpg-startzahl n</c>, <c>--rpg-bilder ordner s1,s2,…</c>
-/// (Bilder nach Spielsekunden, danach Ende), <c>--rpg-tafel beginn|pause</c>, <c>--rpg-nah 0.5</c> (Kamera naeher).
+/// (Bilder nach Spielsekunden, danach Ende), <c>--rpg-tafel beginn|pause|ende</c>, <c>--rpg-nah 0.5</c> (Kamera naeher),
+/// <c>--rpg-eingabeprobe</c>.
 /// </summary>
 public sealed partial class LaternenwachtSpiel : ArkadeSpiel
 {
@@ -83,6 +84,7 @@ public sealed partial class LaternenwachtSpiel : ArkadeSpiel
         BildAnzeigen(0);
         if (_probe is null || Angabe("--rpg-tafel") == "beginn") { BeginnTafel(); } else { Spielen(); }
         if (Angabe("--rpg-bilder") is { } ziel) { BilderMachen(ziel); }
+        if (Hat("--rpg-eingabeprobe")) { Eingabeprobe(); }
     }
 
     private static string Datei(string pfad, string ordner) => Godot.FileAccess.GetFileAsString(ordner + pfad) is { Length: > 0 } t ? t : throw new InvalidOperationException("Datei fehlt: " + pfad);
@@ -299,8 +301,12 @@ public sealed partial class LaternenwachtSpiel : ArkadeSpiel
             RenderingServer.RenderLoopEnabled = false;
             while (_laeuft && _welt.Zeit < soll)
             {
-                Engine.TimeScale = _welt.Zeit < soll - 1.2f ? 3 : 1;
+                Engine.TimeScale = _welt.Zeit < soll - 1.2f || Angabe("--rpg-tafel") == "ende" ? 3 : 1;
                 await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
+            }
+            if (Angabe("--rpg-tafel") == "ende")
+            {
+                while (_laeuft) { await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame); }
             }
             if (Angabe("--rpg-tafel") == "pause" && _laeuft) { Pause(); }
             RenderingServer.RenderLoopEnabled = true;

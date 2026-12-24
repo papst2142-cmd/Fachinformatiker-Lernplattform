@@ -1,5 +1,6 @@
 using System;
 using Godot;
+using Lernplattform.GodotTeil;
 
 namespace Lernplattform.GodotSpiel.Arkade.Rpg;
 
@@ -57,6 +58,19 @@ public sealed partial class RpgTafel : Control
         Visible = true;
         erster?.GrabFocus();
     }
+
+    /// <summary>Godots „ui_accept“ kennt keinen Controller-Knopf: A (Aufgabe „Handeln“) drueckt den gewaehlten Knopf.</summary>
+    public override void _UnhandledInput(InputEvent e)
+    {
+        if (Visible && !e.IsEcho() && e.IsActionPressed(ArkadeBelegung.Handeln) && GetViewport().GuiGetFocusOwner() is Button b && IsAncestorOf(b))
+        {
+            b.EmitSignal(BaseButton.SignalName.Pressed);
+            GetViewport().SetInputAsHandled();
+        }
+    }
+
+    /// <summary>Mitte des ersten Knopfs (fuer die Eingabeprobe).</summary>
+    public Vector2? ErsterKnopf => GetViewport().GuiGetFocusOwner() is Button b && IsAncestorOf(b) ? b.GetGlobalRect().GetCenter() : null;
 
     public void Schliessen()
     {

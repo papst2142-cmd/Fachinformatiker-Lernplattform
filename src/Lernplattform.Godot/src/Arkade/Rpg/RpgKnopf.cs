@@ -14,6 +14,7 @@ public sealed partial class RpgKnopf : Control
     private int _finger = -1;
     private Vector2 _start;
 
+    public string Aktion => _aktion;
     public string Text { get; set; } = "";
     public string Zusatz { get; set; } = "";
     public Color Farbe { get; set; } = new(0.80f, 0.70f, 0.47f);

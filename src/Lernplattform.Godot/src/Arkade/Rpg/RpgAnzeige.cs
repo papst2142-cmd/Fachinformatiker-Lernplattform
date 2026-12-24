@@ -154,6 +154,13 @@ public sealed partial class RpgAnzeige : Control
         QueueRedraw();
     }
 
+    /// <summary>Mitte eines sichtbaren Bildschirmknopfs (fuer die Eingabeprobe).</summary>
+    public Vector2? KnopfMitte(string aktion)
+    {
+        foreach (var k in GetChildren()) { if (k is RpgKnopf r && r.Aktion == aktion && r.IsVisibleInTree()) { return r.GetGlobalRect().GetCenter(); } }
+        return null;
+    }
+
     private static void Matt(RpgKnopf k, bool matt)
     {
         if (k.Matt != matt) { k.Matt = matt; k.QueueRedraw(); }

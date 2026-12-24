@@ -74,10 +74,10 @@ public sealed partial class RpgFigur : Node3D
 
     private void LaterneBauen(Func<string, Mesh> teile, RpgHaut haut)
     {
-        // Laterne in der linken Hand: haengt immer senkrecht (Lage folgt der Hand, Drehung nicht)
+        // Laterne in der linken Hand: haengt immer senkrecht
         var hand = new BoneAttachment3D { BoneName = "middle_01_l" };
         _skelett.AddChild(hand);
-        Laterne = new Node3D { TopLevel = true };
+        Laterne = new Node3D();
         hand.AddChild(Laterne);
         Laterne.AddChild(new MeshInstance3D { Mesh = teile("laterne"), MaterialOverride = haut.Stein });
         Laterne.AddChild(new MeshInstance3D { Mesh = teile("laterne_licht"), MaterialOverride = haut.Licht });
@@ -273,8 +273,9 @@ public sealed partial class RpgFigur : Node3D
         }
         if (Laterne is not null)
         {
-            Laterne.GlobalPosition = ((Node3D)Laterne.GetParent()).GlobalPosition;
-            Laterne.GlobalRotation = new Vector3(MathF.Sin(Time.GetTicksMsec() * 0.004f) * 0.06f, _drehung, _lauf.Length() * 0.12f);
+            // Lage haengt fest an der Hand, nur die Drehung wird ausgeglichen: so bleibt sie auch bei schnellen Armen im Griff
+            var soll = Basis.FromEuler(new Vector3(MathF.Sin(Time.GetTicksMsec() * 0.004f) * 0.06f, _drehung, _lauf.Length() * 0.12f));
+            Laterne.Basis = ((Node3D)Laterne.GetParent()).GlobalBasis.Inverse() * soll;
         }
     }
 

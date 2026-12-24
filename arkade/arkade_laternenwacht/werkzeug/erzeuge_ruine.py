@@ -122,7 +122,8 @@ def grab(art):
         t = 0.09; r = 0.24; f = ton(STEIN); pts = [(-r, 0.05), (r, 0.05)] + [(r * math.cos(w), 0.62 + r * math.sin(w)) for w in np.linspace(0, math.pi, 8)]
         vorn = [np.array([a, b, t - 0.24]) for a, b in pts]; hinten = [np.array([a, b, -t - 0.24]) for a, b in pts]; k = len(pts)
         for i in range(1, k - 1): n.dreieck(vorn[0], vorn[i], vorn[i + 1], f * 0.95); n.dreieck(hinten[0], hinten[i + 1], hinten[i], f * 0.7)
-        for i in range(k): n.vier(hinten[i], vorn[i], vorn[(i + 1) % k], hinten[(i + 1) % k], np.clip(f * 1.2, 0, 1))
+        for i in range(k): n.vier(vorn[i], hinten[i], hinten[(i + 1) % k], vorn[(i + 1) % k], np.clip(f * 1.2, 0, 1))
+        for y, b in ((0.68, 0.24), (0.56, 0.30), (0.46, 0.22)): block(n, (0, y, t - 0.245), (b, 0.028, 0.02), DUNKEL * 0.6, 0.002, 0)
     else:          # Steinkreuz
         block(n, (0, 0.5, -0.24), (0.16, 0.95, 0.14), STEIN); block(n, (0, 0.68, -0.24), (0.5, 0.16, 0.14), STEIN, unten=True)
     m = Netz(); m.dazu(n, dreh_z(R.uniform(-0.07, 0.07)) @ dreh_x(R.uniform(-0.08, 0.03)))

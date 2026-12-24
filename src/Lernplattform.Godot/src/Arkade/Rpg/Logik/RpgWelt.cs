@@ -446,8 +446,12 @@ public sealed class RpgWelt
         }
     }
 
+    /// <summary>Keine Daemonen schicken (nur fuer die Eingabeprobe).</summary>
+    public bool OhneWellen { get; set; }
+
     private void Wellen()
     {
+        if (OhneWellen) { return; }
         if (_kommen.Count > 0)
         {
             _bisNaechster -= Takt;
