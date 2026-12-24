@@ -81,8 +81,17 @@ public sealed record Werte
 
 /// <param name="JeSekunde">Schuesse (Salven) je Sekunde.</param>
 /// <param name="Winkel">Je Strahl der Winkel in Grad zur Zielrichtung.</param>
+/// <param name="Griff">So weit vor der Koerpermitte haelt die Hand den Griff (m).</param>
+/// <param name="Groesse">Vergroesserung des Modells.</param>
+/// <param name="Lauf">Vorderes Ende des Laufs im Modell, vom Griff aus: nach vorn, nach oben (die Tests vergleichen es mit dem Modell).</param>
+/// <param name="Stuetze">Hier fasst die linke Hand an, vom Griff aus; null = beide Haende am Griff.</param>
 /// <param name="Bricht">Bricht morsche Waende auf.</param>
-public sealed record Waffe(string Name, string Modell, float JeSekunde, int Schaden, float Tempo, float Weite, IReadOnlyList<float> Winkel, bool Bricht = false);
+public sealed record Waffe(string Name, string Modell, float JeSekunde, int Schaden, float Tempo, float Weite, IReadOnlyList<float> Winkel,
+    float Griff, float Groesse, float[] Lauf, float[]? Stuetze = null, bool Bricht = false)
+{
+    /// <summary>Von der Koerpermitte bis zur Muendung.</summary>
+    public float Muendung => Griff + (Lauf[0] * Groesse);
+}
 
 internal static class Json
 {

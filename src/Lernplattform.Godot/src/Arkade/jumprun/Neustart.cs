@@ -195,7 +195,7 @@ public sealed partial class Neustart : ArkadeSpiel
             }
             _gegner.Add((n, null, ""));
         }
-        _figur = new Figur(Kontext.Figur?.Invoke(), waffen, grafik);
+        _figur = new Figur(Kontext.Figur?.Invoke(), _werte.Waffen, grafik);
         _welt.AddChild(_figur);
 
         // Nachtweih ist ein festes Netz (werkzeuge/arkade/nachtweih.py), ein Zeichenaufruf
@@ -335,7 +335,7 @@ public sealed partial class Neustart : ArkadeSpiel
         }
         (_springen, _aktion, _waffe) = (frei && Input.IsActionPressed(ArkadeBelegung.Springen), frei && Input.IsActionPressed(ArkadeBelegung.Handeln), Input.IsActionPressed(ArkadeBelegung.Waffe) || _rad);
         var e = new Eingabe(Math.Abs(r.X) < 0.2f ? 0 : r.X, r.Y > 0.6f, _springen, _dauerfeuer, _aktion, _waffe,
-            _kreuz.An && ArkadeEingabe.MausRichtung(_kamera, new(_lauf.X, _lauf.Y + Lauf.Muendung, 0)) is { } ziel ? MathF.Atan2(ziel.Y, ziel.X) : null);
+            _kreuz.An && ArkadeEingabe.MausRichtung(_kamera, new(_lauf.X, _lauf.Y + Lauf.Anschlag, 0)) is { } ziel ? MathF.Atan2(ziel.Y, ziel.X) : null);
         _rest += dt;
         while (_rest >= Lauf.Dt)
         {
@@ -688,7 +688,7 @@ public sealed partial class Neustart : ArkadeSpiel
         }
         foreach (var s in _lauf.Schuesse)
         {
-            var o = new Vector3(s.X + (s.Vx * _rest), s.Y + (s.Vy * _rest), 0.3f);
+            var o = new Vector3(s.X + (s.Vx * _rest), s.Y + (s.Vy * _rest), s.Eigen ? Figur.WaffenTiefe * Math.Sign(s.Vx) : 0.3f);
             if (s.Eigen)
             {
                 Dazu(o, 0.5f, 0.13f, MathF.Atan2(s.Vy, s.Vx), tuerkis, 1);

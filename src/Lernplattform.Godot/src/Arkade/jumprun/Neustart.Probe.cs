@@ -11,7 +11,8 @@ namespace Lernplattform.GodotSpiel.Arkade.Jumprun;
 /// <c>--alle-waffen</c> gibt sie nur, <c>--abschnitt 2</c> beginnt im zweiten Abschnitt,
 /// <c>--bilder ordner s1,s2,…</c> speichert Bilder zu diesen Sekunden und beendet, <c>--messen</c> meldet Dreiecke und Zeichenaufrufe, <c>--abfahrt</c>
 /// faehrt dazu das ganze Level ohne Spielregeln ab (oben und in den Gaengen darunter, alle Gegner an) und beendet,
-/// <c>--hologramm</c> laesst Nachtweih dauernd stehen, <c>--nah x,y,abstand</c> stellt die Kamera davor,
+/// <c>--hologramm</c> laesst Nachtweih dauernd stehen, <c>--nah x,y,abstand</c> stellt die Kamera davor, <c>--ziel grad</c> zielt und schießt fest in diese Richtung,
+/// <c>--muendungsprobe</c> prueft, ob jeder Schuss aus der gezeichneten Muendung kommt (geht auch ohne Fenster),
 /// <c>--eingabeprobe</c> spielt mit gestellten Tasten, Controller und (mit <c>--touch</c>) Fingern und meldet je Punkt gut oder FEHLER.
 /// </summary>
 public sealed partial class Neustart
@@ -21,6 +22,7 @@ public sealed partial class Neustart
     private float _bei = float.NaN, _hoehe = 1.5f;
     private bool _alleWaffen, _messen, _eingabeprobe, _abfahrt, _unten, _holoProbe;
     private float[] _nah = [];
+    private float? _zielGrad;
     private int _bildNr, _waffeNr = -1;
     private int _dreiecke, _aufrufe;
 
@@ -39,7 +41,8 @@ public sealed partial class Neustart
         _hoehe = float.TryParse(Wert("--hoehe"), CultureInfo.InvariantCulture, out var h) ? h : 1.5f;
         _bei = float.TryParse(Wert("--bei"), CultureInfo.InvariantCulture, out var x) ? x : float.NaN;
         _holoProbe = a.Contains("--hologramm");
-        _nah = [.. (Wert("--nah") ?? "").Split(',', StringSplitOptions.RemoveEmptyEntries).Select(z => float.Parse(z, CultureInfo.InvariantCulture))];
+        _zielGrad = float.TryParse(Wert("--ziel"), CultureInfo.InvariantCulture, out var z) ? z : null;
+        _nah = [.. (Wert("--nah") ?? "").Split(',', StringSplitOptions.RemoveEmptyEntries).Select(t => float.Parse(t, CultureInfo.InvariantCulture))];
         _abschnitt = Wert("--abschnitt") == "2" ? 1 : 0;
         _waffeNr = int.TryParse(Wert("--waffe"), out var w) ? w : -1;
         (_alleWaffen, _messen) = (_waffeNr >= 0 || a.Contains("--alle-waffen"), a.Contains("--messen"));
@@ -52,6 +55,10 @@ public sealed partial class Neustart
         {
             // Bilder mit den Schildern fuer den Controller
             Callable.From(() => Input.ParseInputEvent(new InputEventJoypadButton { ButtonIndex = JoyButton.Back, Pressed = true })).CallDeferred();
+        }
+        if (a.Contains("--muendungsprobe"))
+        {
+            Callable.From(Muendungsprobe).CallDeferred();
         }
         if (_eingabeprobe = a.Contains("--eingabeprobe"))
         {
@@ -88,6 +95,11 @@ public sealed partial class Neustart
 
     private Eingabe ProbeEingabe(Eingabe e)
     {
+        if (_zielGrad is { } grad)
+        {
+            // stehende Aufnahme: in diese Richtung zielen und schießen
+            return e with { X = _lauf.Schritte < 3 && Math.Abs(grad) > 90 ? -0.1f : 0, Schiessen = true, Ziel = grad * MathF.PI / 180 };
+        }
         var i = _lauf.Schritte / Griffe.Schritte;
         if (i >= _griffe.Length)
         {
@@ -120,6 +132,64 @@ public sealed partial class Neustart
         _lauf.AmBoden = true;
         _strom = _stromZiel = 9999;
         _station.Strom = _strom;
+    }
+
+    /// <summary>
+    /// Kommt jeder Schuss aus der gezeichneten Muendung? Alle Waffen, Haltungen, Blick- und Zielrichtungen: Abstand der gezeichneten Muendung vom
+    /// Startpunkt des Schusses und Winkel zwischen Lauf und Flugbahn (Weisung ARK-5).
+    /// </summary>
+    private void Muendungsprobe()
+    {
+        SetProcess(false);
+        var level = _level with { Name = "Probe", StartX = 0, StartY = 0, Abgrund = -50, Boeden = [new(-900, 900, 0)], Platten = [], Kisten = [], Sperren = [], Luefter = [], Gegner = [], Dinge = [], Zellen = [], Sprueche = [] };
+        (string Name, float Lauf, bool Springt)[] haltungen = [("stehen", 0, false), ("gehen", 0.4f, false), ("rennen", 1, false), ("rueckwaerts", -1, false), ("springen", 0, true), ("springen im Lauf", 1, true)];
+        float?[] richtungen = [null, 75, 60, 45, 30, 15, 0, -15, -30, -45, -60, -75];
+        var alle = new List<(string Waffe, string Haltung, float Abstand, float Quer, float Winkel)>();
+        for (var w = 0; w < _werte.Waffen.Count; w++)
+        {
+            foreach (var h in haltungen)
+            {
+                foreach (var seite in new[] { 1, -1 })
+                {
+                    foreach (var grad in richtungen)
+                    {
+                        var l = new Lauf(level, _werte, false, true) { WaffeNr = w };
+                        var ziel = grad is { } g ? (seite > 0 ? g : 180 - g) * MathF.PI / 180 : (float?)null;
+                        for (var i = 0; i < 3 * Lauf.Takt; i++)
+                        {
+                            // erst laufen und zielen, dann schießen; gesprungen wird immer wieder, damit die Schuesse ueber den ganzen Sprung verteilt sind
+                            l.Schritt(new(h.Lauf * seite, grad is null, h.Springt && i % 110 < 60, i > 40, false, false, ziel));
+                            _figur.Zeigen(l, new(l.X, l.Y, 0), Lauf.Dt, i > 40);
+                            if (!l.Ereignisse.Any(e => e.Was == Was.Schuss) || l.Schuesse.LastOrDefault(s => s.Eigen) is null)
+                            {
+                                continue;
+                            }
+                            var strahl = l.Schuesse[^_werte.Waffen[w].Winkel.Count];
+                            var (vx, vy) = (strahl.Vx, strahl.Vy);
+                            var start = new Vector2(strahl.X - (vx * Lauf.Dt), strahl.Y - (vy * Lauf.Dt));
+                            var (m, richtung) = _figur.GezeichneteMuendung();
+                            var ab = new Vector2(m.X, m.Y) - start;
+                            var flug = new Vector2(vx, vy).Normalized();
+                            alle.Add((_werte.Waffen[w].Name, h.Name, ab.Length(), ab.Dot(new Vector2(-flug.Y, flug.X) * Math.Sign(flug.X)), Mathf.RadToDeg(Math.Abs(flug.AngleTo(new(richtung.X, richtung.Y))))));
+                        }
+                    }
+                }
+            }
+        }
+        static string Werte5(IEnumerable<float> z)
+        {
+            float[] s = [.. z.Order()];
+            var mittel = s.Average();
+            return string.Create(CultureInfo.InvariantCulture, $"Mittel {mittel:0.000} Streuung {MathF.Sqrt(s.Average(x => (x - mittel) * (x - mittel))):0.000} von {s[0]:0.000} bis {s[^1]:0.000}");
+        }
+        foreach (var g in alle.GroupBy(a => (a.Waffe, a.Haltung)))
+        {
+            GD.Print($"MUENDUNG {g.Key.Waffe}, {g.Key.Haltung}: {g.Count()} Schuesse, Abstand m {Werte5(g.Select(a => a.Abstand))}; Muendung ueber dem Schuss m {Werte5(g.Select(a => a.Quer))}; Winkel Grad {Werte5(g.Select(a => a.Winkel))}");
+        }
+        var schlecht = alle.Count(a => a.Abstand > 0.03f || a.Winkel > 1);
+        GD.Print($"MUENDUNG {(schlecht == 0 && alle.Count > 0 ? "gut" : "FEHLER")}: {schlecht} von {alle.Count} Schuessen starten weiter als 3 cm neben der Muendung oder fliegen anders, als der Lauf zeigt");
+        GD.Print($"MUENDUNG gesamt: Abstand m {Werte5(alle.Select(a => a.Abstand))}; ueber dem Schuss m {Werte5(alle.Select(a => a.Quer))}; Winkel Grad {Werte5(alle.Select(a => a.Winkel))}; Schuss unter der Muendung (mehr als 3 cm) {alle.Count(a => a.Quer > 0.03f)}");
+        ArkadeEnde.Beenden(GetTree());
     }
 
     private int _texte, _hinweise, _verdeckt;

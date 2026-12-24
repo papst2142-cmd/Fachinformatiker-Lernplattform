@@ -706,7 +706,7 @@ public sealed class Lauf
         var beste = Werte.Sicht;
         foreach (var g in Gegner)
         {
-            var (dx, dy) = ((g.X - X) * Blick, ((g.Unten + g.Oben) / 2) - Y - Muendung);
+            var (dx, dy) = ((g.X - X) * Blick, ((g.Unten + g.Oben) / 2) - Y - Anschlag);
             if (!g.Aus && dx > 0.5f && dx < beste && Math.Abs(dy) < dx * 0.85f)
             {
                 beste = dx;
@@ -716,24 +716,49 @@ public sealed class Lauf
         return gerade;
     }
 
-    public const float Muendung = 1.25f;
+    /// <summary>In dieser Hoehe haelt die Figur jede Waffe; um diesen Punkt dreht sich der Lauf beim Zielen.</summary>
+    public const float Anschlag = 1.32f;
+
+    /// <summary>Seit so vielen Sekunden ist der letzte Schuss heraus (fuer Rueckstoß und Muendungsblitz).</summary>
+    public float SeitSchuss { get; private set; } = 100;
+
+    /// <summary>Vorderes Ende des Laufs: hier beginnt jeder Schuss, und genau dorthin zeichnet das Bild die Waffe.</summary>
+    public (float X, float Y) Muendung()
+    {
+        var (s, c) = MathF.SinCos(Zielwinkel());
+        var lang = Werte.Waffen[WaffeNr].Muendung;
+        return (X + (c * lang), Y + Anschlag + (s * lang));
+    }
 
     private void Feuern(Eingabe e)
     {
         _feuer -= Dt;
+        SeitSchuss += Dt;
         if (!e.Schiessen || WaffeNr < 0 || _feuer > 0 || FeuerRuht)
         {
             return;
         }
         var w = Werte.Waffen[WaffeNr];
         _feuer = 1 / w.JeSekunde;
+        SeitSchuss = 0;
         var ziel = Zielwinkel();
+        var (x, y) = Muendung();
+        for (var weg = Halb; weg < w.Muendung; weg += 0.1f)
+        {
+            // steckt der Lauf in einer Wand oder einem Gegner, trifft der Schuss schon dort und kommt nicht dahinter heraus
+            var (dort, hoch) = (X + (MathF.Cos(ziel) * weg), Y + Anschlag + (MathF.Sin(ziel) * weg));
+            if (ImFesten(dort, hoch) || Gegner.Any(g => !g.Aus && Math.Abs(dort - g.X) < g.Halb && hoch > g.Unten && hoch < g.Oben))
+            {
+                (x, y) = (dort, hoch);
+                break;
+            }
+        }
         foreach (var grad in w.Winkel)
         {
             var (s, c) = MathF.SinCos(ziel + (grad * MathF.PI / 180));
-            Schuesse.Add(new Schuss { X = X + (c * 0.6f), Y = Y + Muendung + (s * 0.6f), Vx = c * w.Tempo, Vy = s * w.Tempo, Rest = w.Weite, Eigen = true, Schaden = w.Schaden, Bricht = w.Bricht });
+            Schuesse.Add(new Schuss { X = x, Y = y, Vx = c * w.Tempo, Vy = s * w.Tempo, Rest = w.Weite, Eigen = true, Schaden = w.Schaden, Bricht = w.Bricht });
         }
-        Melden(Was.Schuss, X, Y + Muendung, WaffeNr);
+        Melden(Was.Schuss, x, y, WaffeNr);
     }
 
     private void SchuesseBewegen()
