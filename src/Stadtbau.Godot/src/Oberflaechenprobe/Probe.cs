@@ -77,7 +77,16 @@ internal sealed partial class Probe(string[] argumente) : Node
                 {
                     GetViewport().GetTexture().GetImage().SavePng(bild2.Replace(".png", "_dialog.png"));
                 }
-                GD.Print("OBERFLAECHENPROBE Tastatur: Hoehe " + DisplayServer.VirtualKeyboardGetHeight() + " px");
+                if (Hat("--tippen"))
+                {
+                    // EE-W5 Punkt 2: echtes Tippen ins Feld von aussen (emulator.sh, adb shell input tap); das Feld ist das zuletzt
+                    // eingehaengte sichtbare Textfeld (der Dialog kommt nach der Liste)
+                    await TippProbe.Ablauf(this, "OBERFLAECHENPROBE", () => LetztesFeld(GetTree().Root)!, _weg.Tastatur);
+                }
+                else
+                {
+                    GD.Print("OBERFLAECHENPROBE Tastatur: Hoehe " + DisplayServer.VirtualKeyboardGetHeight() + " px");
+                }
             }
             GD.Print("OBERFLAECHENPROBE hand " + weg + " bereit, Aufbau " + aufbau.ToString("F1", CultureInfo.InvariantCulture) + " ms");
             if (Hat("--ende"))
@@ -157,6 +166,16 @@ internal sealed partial class Probe(string[] argumente) : Node
     }
 
     /// <summary>Wartet, bis Godot das naechste Bild fertig gezeichnet hat.</summary>
+    private static LineEdit? LetztesFeld(Node n)
+    {
+        LineEdit? letztes = n is LineEdit l && l.IsVisibleInTree() ? l : null;
+        foreach (var kind in n.GetChildren(includeInternal: true))
+        {
+            letztes = LetztesFeld(kind) ?? letztes;
+        }
+        return letztes;
+    }
+
     internal async Task Bild() => await ToSignal(RenderingServer.Singleton, RenderingServer.SignalName.FramePostDraw);
 }
 
@@ -176,4 +195,7 @@ internal interface IWeg
     void DialogOeffnen();
 
     void DialogSchliessen();
+
+    /// <summary>EE-W5 Punkt 2: die Bildschirmtastatur ist offen (Hoehe in Bildpunkten); das Feld soll sichtbar bleiben.</summary>
+    void Tastatur(int hoehe);
 }

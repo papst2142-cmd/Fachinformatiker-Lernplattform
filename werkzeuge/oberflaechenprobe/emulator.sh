@@ -1,13 +1,16 @@
 #!/bin/bash
 # Weisung EE-W1 (gemeinsame Oberflaechen-Probe, Android-Emulator Tablet): je n Laeufe Werkzeug (eigen/godot abwechselnd) und Lernen,
 # alle gezaehlt (keiner verworfen oder wiederholt), dazu Bilder von Hand-Modus, Bildschirmtastatur und eine TalkBack-Probe.
-#   emulator.sh <ansicht.apk> <spiel.apk> <n> <ausgabeordner>
+#   emulator.sh <ansicht.apk> <spiel.apk> <n> <ausgabeordner> [<app.apk>]
+# EE-W5: Punkt 2 Bildschirmtastatur durch echtes Tippen (die Probe nennt das Feld, adb shell input tap), Punkt 1 Bildpaare
+# heutige App | Godot im Tablet (App = <app.apk>, heutige Lernplattform x86_64, bedient ueber Texterkennung ocr.py).
 # Start je Lauf: am start -S -W ... --es ee_args "<argumente mit Komma>" (Godot 4.8 entfernt command_line_params aus dem Start
 # von aussen, Lauf 5; die Probe liest ee_args selbst, ProbeArgumente.cs);
 # Ergebnis = Zeile OBERFLAECHENPROBE {json} bzw. LERNPROBE {json} aus logcat (Tag godot). Fehlt sie nach 180 s: Lauf rot.
 # Haengt alle Ergebnisse an <ausgabeordner>/emulator.jsonl an; Rueckgabe 1, wenn ein Lauf ohne Ergebnis blieb.
 set -uo pipefail
-ansicht=$1; spiel=$2; n=$3; aus=$4
+ansicht=$1; spiel=$2; n=$3; aus=$4; app=${5:-}
+hier=$(cd "$(dirname "$0")" && pwd)
 mkdir -p "$aus"; jsonl="$aus/emulator.jsonl"; : > "$jsonl"
 fehler=0
 for apk in "$ansicht" "$spiel"; do adb install -r "$apk" 2>&1 | tail -n 1; done
@@ -78,7 +81,69 @@ done
 hand lernen_start "$A_SPIEL" "--lernstart" ""
 hand lernen_frage_hell "$A_SPIEL" "--lernstart,--lernen,--markieren" "LERNPROBE hand"
 hand lernen_frage_dunkel "$A_SPIEL" "--lernstart,--lernen,--dunkel" "LERNPROBE hand"
-hand lernen_tastatur "$A_SPIEL" "--lernstart,--lernen,--tastatur" "LERNPROBE hand"
+# EE-W5 Punkt 2: Bildschirmtastatur durch echtes Tippen ins Feld (Lauf 7/8: GrabFocus aus dem Programm oeffnet sie in Godot 4.8 nicht)
+echo "Eingabedienste: $(adb shell ime list -s | tr -d '\r' | tr '\n' ' ') Vorgabe: $(adb shell settings get secure default_input_method | tr -d '\r')"
+tippen() { # $1 Name, $2 Activity, $3 Parameter, $4 Kennwort
+  local z x y w h rest
+  starten "$2" "$3"
+  if z=$(warten "^$4 feld " 120); then
+    read -r x y w h rest <<< "${z#"$4 feld "}"
+    echo "Tippen $1: Feld $x $y $w $h ($rest) -> tap $((x + w / 2)) $((y + h / 2))"
+    adb shell input tap $((x + w / 2)) $((y + h / 2))
+    if z=$(warten "^$4 Tastatur:" 60); then
+      sleep 2
+      adb exec-out screencap -p > "$aus/tippen_$1.png"
+      echo "Tippen $1: $z | $(adb shell dumpsys input_method | grep -E "mInputShown|mImeWindowVis" | tr -d '\r' | tr -s ' ' | tr '\n' ' ')"
+    else echo "FEHLER: Tippen $1 ohne Tastatur-Zeile"; fehler=1; fi
+  else echo "FEHLER: Tippen $1 ohne Feld-Zeile"; adb logcat -d > "$aus/tippen_$1.logcat.txt"; fehler=1; fi
+}
+for weg in eigen godot; do
+  tippen "werkzeug_$weg" "$A_ANSICHT" "--oberflaechenprobe,--weg,$weg,--hand,--dialog,--tippen,--skala,2" OBERFLAECHENPROBE
+done
+tippen lernen_freitext "$A_SPIEL" "--lernstart,--lernen,--tippen,--skala,2" LERNPROBE
+# EE-W5 Punkt 1: Bildpaare im Tablet, Godot mit Skala 2 wie die App (Avalonia rechnet mit der Dichte 320 dpi = 2)
+for weg in eigen godot; do
+  hand "paar_werkzeug_${weg}" "$A_ANSICHT" "--oberflaechenprobe,--weg,$weg,--hand,--skala,2" "OBERFLAECHENPROBE hand"
+  hand "paar_werkzeug_${weg}_dialog" "$A_ANSICHT" "--oberflaechenprobe,--weg,$weg,--hand,--dialog,--skala,2" "OBERFLAECHENPROBE hand"
+done
+hand paar_lernen_godot_1_start "$A_SPIEL" "--lernstart,--skala,2" ""
+if [ -n "$app" ]; then
+  APP_PKG=io.github.papst2142cmd.lernplattform
+  adb install -r "$app" 2>&1 | tail -n 1
+  adb shell pm grant $APP_PKG android.permission.POST_NOTIFICATIONS > /dev/null 2>&1 || true
+  app_bild() { # $1 Name: Bild und gelesene Zeilen ins Protokoll
+    adb exec-out screencap -p > "$aus/paar_lernen_app_$1.png"
+    python3 -I "$hier/ocr.py" zeilen "$aus/paar_lernen_app_$1.png" > "$aus/paar_lernen_app_$1.ocr.txt" || true
+    echo "App $1: $(cut -d' ' -f5- "$aus/paar_lernen_app_$1.ocr.txt" | head -n 40 | tr '\n' '|' | cut -c1-900)"
+  }
+  app_tippe() { # $1 Bildname, $2 Text -> tippt auf das Wort/die Zeile
+    local p; if p=$(python3 -I "$hier/ocr.py" finde "$aus/paar_lernen_app_$1.png" "$2"); then
+      echo "App: tippe \"$2\" bei $p"; adb shell input tap $p; return 0; fi
+    echo "FEHLER: App \"$2\" im Bild $1 nicht gefunden"; fehler=1; return 1
+  }
+  adb shell monkey -p $APP_PKG -c android.intent.category.LAUNCHER 1 > /dev/null 2>&1; sleep 40
+  app_bild 1_start
+  if app_tippe 1_start Lernen; then
+    sleep 8; app_bild 0_vorbereitung
+    if app_tippe 0_vorbereitung "Session starten"; then
+      sleep 8; app_bild 2_frage
+      # dieselbe Frage in Godot: gelesene Zeilen (Frage und Antworten in der Reihenfolge der App) als Base64
+      b64=$(cut -d' ' -f5- "$aus/paar_lernen_app_2_frage.ocr.txt" | base64 -w 0)
+      hand paar_lernen_godot_2_frage "$A_SPIEL" "--lernstart,--lernen,--skala,2,--frage-b64,$b64,--optionen-b64,$b64" "LERNPROBE hand"
+      hand paar_lernen_godot_3_antwort "$A_SPIEL" "--lernstart,--lernen,--skala,2,--frage-b64,$b64,--optionen-b64,$b64,--einreichen" "LERNPROBE hand"
+      k=$(grep -aoE "LERNPROBE knoepfe option1 [0-9]+ [0-9]+ [0-9]+ [0-9]+ einreichen [0-9]+ [0-9]+ [0-9]+ [0-9]+" "$aus/hand_paar_lernen_godot_2_frage.txt" | head -n 1)
+      echo "Godot: $(grep -aoE "LERNPROBE frage gewaehlt: .*" "$aus/hand_paar_lernen_godot_2_frage.txt" | head -n 1) | $k"
+      adb shell monkey -p $APP_PKG -c android.intent.category.LAUNCHER 1 > /dev/null 2>&1; sleep 8
+      app_bild 2_frage_zurueck
+      o1=$(grep -aoE "LERNPROBE option1 text: .*" "$aus/hand_paar_lernen_godot_2_frage.txt" | head -n 1 | cut -d' ' -f5-)
+      # Statusleiste: die App steht darunter, Godot ueber den ganzen Bildschirm; darum die Lage aus dem Bild der App (Texterkennung)
+      if [ -n "$o1" ] && p=$(python3 -I "$hier/ocr.py" aehnlich "$aus/paar_lernen_app_2_frage_zurueck.png" "$o1"); then
+        echo "App: erste Antwort \"$o1\" bei $p"; adb shell input tap $p; sleep 2
+        app_tippe 2_frage_zurueck "einreichen" && { sleep 5; app_bild 3_antwort; }
+      else echo "FEHLER: erste Antwort nicht gefunden (Godot: \"$o1\")"; fehler=1; fi
+    fi
+  fi
+else echo "Keine App-APK: Bildpaare Lernen nur Godot"; fi
 # TalkBack-Probe: Dienst einschalten (in google_apis ist TalkBack meist nicht installiert: dann ehrlich "fehlt"), Lernen oeffnen,
 # Baum der Bedienhilfen lesen: stehen Godot-Knoepfe mit Text darin?
 tb=$(adb shell pm list packages 2>/dev/null | tr -d '\r' | grep -E "talkback|marvin" | head -n 1)

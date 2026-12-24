@@ -14,6 +14,10 @@ on:
       laeufe:
         description: "Laeufe je Weg"
         default: "10"
+      nur_emulator:
+        description: "Nur der Emulator-Job (Linux und Windows aus)"
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -32,6 +36,7 @@ env:
 jobs:
   linux:
     name: linux (10 Laeufe, Bilder, Lern-Start gegen App)
+    if: ${{ !inputs.nur_emulator }}
     runs-on: ubuntu-latest
     timeout-minutes: 90
     steps:
@@ -121,6 +126,7 @@ jobs:
 
   windows:
     name: windows (Grafiktreiber, 10 Laeufe, Velopack-Probe)
+    if: ${{ !inputs.nur_emulator }}
     runs-on: windows-latest
     timeout-minutes: 90
     steps:
@@ -223,6 +229,16 @@ jobs:
           ls -la aus
           for apk in aus/*.apk; do echo "$apk:"; unzip -l "$apk" | grep -E "lib/x86_64/libe_sqlite3\.so" || echo "  ohne libe_sqlite3.so"; done
           unzip -l aus/Spiel_x86_64.apk | grep -q "lib/x86_64/libe_sqlite3\.so" || { echo "FEHLER: Spiel-APK ohne libe_sqlite3.so"; exit 1; }
+      # EE-W5 Punkt 1: heutige Lernplattform (Avalonia) als x86_64-APK fuer die Bildpaare App | Godot (Testschluessel des Laufs,
+      # nie ausgeliefert); Texterkennung zum Bedienen der App (ocr.py)
+      - name: App-APK x86_64 (heutige Lernplattform, nur Emulator)
+        run: |
+          set -euo pipefail
+          dotnet workload install android --version 10.0.404 > /dev/null
+          dotnet publish src/Lernplattform.Android -c Release -p:RuntimeIdentifiers=android-x64 -o aus/app
+          ls aus/app/*-Signed.apk
+      - name: Texterkennung
+        run: sudo apt-get update -q && sudo apt-get install -y -q tesseract-ocr tesseract-ocr-deu imagemagick > /dev/null
       - name: KVM
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
@@ -238,10 +254,21 @@ jobs:
           profile: pixel_c
           disable-animations: true
           emulator-options: -no-window -gpu swangle_indirect -no-snapshot -noaudio -no-boot-anim
-          script: bash werkzeuge/oberflaechenprobe/emulator.sh aus/Ansicht_x86_64.apk aus/Spiel_x86_64.apk ${{ env.N }} emulator
+          script: bash werkzeuge/oberflaechenprobe/emulator.sh aus/Ansicht_x86_64.apk aus/Spiel_x86_64.apk ${{ env.N }} emulator "$(ls aus/app/*-Signed.apk | head -n 1)"
       - name: Auswertung
         if: always()
         run: python3 -I werkzeuge/oberflaechenprobe/auswerten.py emulator/emulator.jsonl
+      # Artefakte sind aus der Umgebung von CC und Chat nicht ladbar (Blob-Host gesperrt): die Bilder verkleinert (halbe Groesse,
+      # JPEG) als Base64 ins Protokoll, Zeilen "BILD <name>", dann die Daten, dann "BILD-ENDE <name>"
+      - name: Bilder ins Protokoll
+        if: always()
+        run: |
+          for b in emulator/hand_*.png emulator/tippen_*.png emulator/paar_*.png; do
+            [ -f "$b" ] || continue
+            n=$(basename "$b" .png)
+            convert "$b" -resize 50% -quality 85 "/tmp/$n.jpg"
+            echo "BILD $n"; base64 -w 120 "/tmp/$n.jpg"; echo "BILD-ENDE $n"
+          done
       - uses: actions/upload-artifact@v7
         if: always()
         with:

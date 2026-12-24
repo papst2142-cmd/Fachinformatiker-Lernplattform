@@ -22,7 +22,7 @@ namespace Lernplattform.GodotLernen;
 /// und die Sicht der gewaehlten Fachrichtung aus dem Lernstand (<see cref="Core.Pruefung.Ausbildung.Aktuell"/>).
 /// </para>
 /// </summary>
-internal sealed record LernDaten(Uebung Uebung, int Fragen, string Lernstand, double LadenMs, string Sicht, int Pakete)
+internal sealed record LernDaten(Uebung Uebung, int Fragen, string Lernstand, double LadenMs, string Sicht, int Pakete, IReadOnlyList<string> Fragetexte)
 {
     public static LernDaten Laden(string? lernstandDatei, bool festerZufall = false)
     {
@@ -76,7 +76,8 @@ internal sealed record LernDaten(Uebung Uebung, int Fragen, string Lernstand, do
         var buch = new StatusBuch(Antwortbuch.Lesen(stand));
         // EE-W2 (Bildpaare): fester Zufall fuer die Reihenfolge der Antworten, gleich dem App-Bild (dort per Foto-Werkzeug gesetzt)
         var uebung = new Uebung(inhalte, () => buch, null, zufall: festerZufall ? new Lernplattform.Core.Zufall.PythonZufall(1) : null);
-        return new LernDaten(uebung, inhalte.Quizfragen.Count, art, uhr.Elapsed.TotalMilliseconds, sicht, pakete.Count);
+        return new LernDaten(uebung, inhalte.Quizfragen.Count, art, uhr.Elapsed.TotalMilliseconds, sicht, pakete.Count,
+            inhalte.Quizfragen.Select(q => q.Frage ?? "").ToList());
     }
 
     /// <summary>Wie <c>Zustand.EingebauteDatei</c> der App: die fuenf Listen mit FISI-Eintraegen geschnitten, sonst inhalte/.</summary>

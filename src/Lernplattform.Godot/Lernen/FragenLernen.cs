@@ -262,7 +262,12 @@ internal sealed partial class FragenLernen : ScrollContainer
             k.QueueFree();
         }
         _zeilen.Clear();
-        foreach (var o in U.Optionen)
+        var optionen = U.Optionen.ToList();
+        if (OptionenVorgabe is { Count: > 0 } vorgabe)
+        {
+            optionen = optionen.OrderBy(o => vorgabe.Select((v, i) => (Wert: TippProbe.Aehnlichkeit(v, o), i)).MaxBy(x => x.Wert).i).ToList();
+        }
+        foreach (var o in optionen)
         {
             _optionen.AddChild(Option(o));
         }
@@ -366,6 +371,24 @@ internal sealed partial class FragenLernen : ScrollContainer
         // EE-W4 F4: Text markiert, damit das Bild die Markierung im Feld zeigt (Lesbarkeit hell und dunkel)
         _freitext.SelectAll();
     }
+
+    /// <summary>Nur Probe (EE-W5 Punkt 2): Text ins Freitextfeld, ohne Fokus (den setzt das echte Tippen).</summary>
+    public void FreitextVorbereiten() => _freitext.Text = "Subnetz";
+
+    /// <summary>Nur Probe: das Freitextfeld.</summary>
+    public Control Freitext => _freitext;
+
+    /// <summary>Nur Probe: erste Antwortzeile (Ziel des Tippens in der App) und der Knopf "Antwort einreichen".</summary>
+    public Control? ErsteOption => _zeilen.Count > 0 ? _zeilen[0].Zeile : null;
+
+    /// <summary>Nur Probe.</summary>
+    public Control EinreichenKnopf => _einreichen;
+
+    /// <summary>Nur Probe: Text der ersten Antwort.</summary>
+    public string ErsteOptionText => _zeilen.Count > 0 ? _zeilen[0].Text : "";
+
+    /// <summary>Nur Probe (EE-W5 Punkt 1): Antworten in der Reihenfolge der App (Texterkennung), je die aehnlichste.</summary>
+    public IReadOnlyList<string>? OptionenVorgabe { get; set; }
 
     /// <summary>Nur Messung: die erste Antwort waehlen und einreichen (wie ein Tippen).</summary>
     public void ErsteOptionWaehlenUndEinreichen()

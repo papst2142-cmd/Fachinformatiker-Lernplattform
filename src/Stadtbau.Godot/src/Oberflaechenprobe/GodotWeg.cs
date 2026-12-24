@@ -173,6 +173,23 @@ internal sealed class GodotWeg : IWeg
         }
     }
 
+    /// <summary>
+    /// EE-W5 Punkt 2: Godots Fenster ruecken nicht von selbst vor die Bildschirmtastatur (Godot zeichnet auf Android ueber den
+    /// ganzen Bildschirm, die Tastatur liegt darueber): verdeckt sie den Dialog, steht er mittig im freien Teil darueber.
+    /// </summary>
+    public void Tastatur(int hoehe)
+    {
+        if (_dialog is null || hoehe <= 0)
+        {
+            return;
+        }
+        var frei = _rollen.GetWindow().GetVisibleRect().Size.Y - hoehe / _rollen.GetViewport().GetFinalTransform().Scale.Y;
+        if (_dialog.Position.Y + _dialog.Size.Y > frei)
+        {
+            _dialog.Position = new Vector2I(_dialog.Position.X, (int)Math.Max(0, (frei - _dialog.Size.Y) / 2));
+        }
+    }
+
     public void DialogSchliessen()
     {
         _dialog?.Hide();

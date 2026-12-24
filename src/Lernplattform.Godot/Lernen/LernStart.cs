@@ -51,7 +51,10 @@ public partial class LernStart : Control
         // Lerninhalte und Lernstand laden schon im Hintergrund, waehrend der Startbildschirm steht
         // EE-W2: --fragen <datei> = feste Fragen (eine je Zeile) und fester Zufall der Antworten, gleiche Frage wie das App-Bild
         var feste = Wert("--fragen") is { } fragenDatei ? File.ReadAllLines(fragenDatei).Where(z => z.Length > 0).ToList() : null;
-        var laden = Task.Run(() => LernDaten.Laden(Wert("--lernstand"), feste is not null));
+        // EE-W5 Punkt 1 (Emulator-Bildpaare): --frage-b64 = Fragetext, wie ihn die Texterkennung im Bild der App las (Base64, UTF-8);
+        // die Probe nimmt die aehnlichste Frage des Katalogs; --optionen-b64 = Antworten in der Reihenfolge der App (Zeilen)
+        var frageHinweis = B64(Wert("--frage-b64"));
+        var laden = Task.Run(() => LernDaten.Laden(Wert("--lernstand"), feste is not null || frageHinweis is not null));
         var start = StartBildschirm(out var lernen, out var spielen);
         AddChild(start);
         await Bild();
@@ -70,7 +73,17 @@ public partial class LernStart : Control
         await getippt.Task;
         var tipp = SeitStart;
         var daten = await laden;
-        var seite = new FragenLernen(daten, _palette, _args.Contains("--tastatur"));
+        if (frageHinweis is not null)
+        {
+            var gewaehlt = TippProbe.Aehnlichste(frageHinweis, daten.Fragetexte);
+            GD.Print("LERNPROBE frage gewaehlt: " + gewaehlt);
+            feste = [gewaehlt];
+        }
+        var seite = new FragenLernen(daten, _palette, _args.Contains("--tastatur") || _args.Contains("--tippen"));
+        if (B64(Wert("--optionen-b64")) is { } optionen)
+        {
+            seite.OptionenVorgabe = optionen.Split('\n', StringSplitOptions.RemoveEmptyEntries);
+        }
         start.QueueFree();
         AddChild(new LernRahmen(_palette, Lernplattform.Core.Texte.Navigation.KopfPc.First(k => k.Id == "quiz"), seite));
         seite.Starten(feste);
@@ -83,6 +96,11 @@ public partial class LernStart : Control
         if (!messen)
         {
             await HandProben(seite);
+            if (seite.ErsteOption is { } o1)
+            {
+                GD.Print("LERNPROBE knoepfe option1 " + TippProbe.Text(TippProbe.Bildpunkte(o1)) + " einreichen " + TippProbe.Text(TippProbe.Bildpunkte(seite.EinreichenKnopf)));
+                GD.Print("LERNPROBE option1 text: " + seite.ErsteOptionText);
+            }
             GD.Print("LERNPROBE hand: Startbild " + Ms(startbild) + " ms, erste Frage " + Ms(ersteFrage - tipp) + " ms nach dem Tippen");
             if (_args.Contains("--ende"))
             {
@@ -160,6 +178,17 @@ public partial class LernStart : Control
             var kopiert = seite.FrageMarkierenUndKopieren();
             GD.Print("LERNPROBE markiert und kopiert: " + kopiert.Length + " Zeichen, Zwischenablage gleich: " + (DisplayServer.ClipboardGet() == kopiert));
         }
+        if (_args.Contains("--einreichen"))
+        {
+            seite.ErsteOptionWaehlenUndEinreichen();
+            await Bild();
+        }
+        if (_args.Contains("--tippen"))
+        {
+            // EE-W5 Punkt 2: kein GrabFocus; die Probe nennt das Feld in Bildpunkten, emulator.sh tippt hinein (adb shell input tap)
+            seite.FreitextVorbereiten();
+            await TippProbe.Ablauf(this, "LERNPROBE", () => seite.Freitext);
+        }
         if (_args.Contains("--tastatur"))
         {
             seite.FreitextFokus();
@@ -203,6 +232,45 @@ public partial class LernStart : Control
             else
             {
                 Speichern(praefix + "_4_hand.png");
+            }
+        }
+    }
+
+    private static string? B64(string? wert) => wert is null ? null : System.Text.Encoding.UTF8.GetString(Convert.FromBase64String(wert));
+
+    private int _tastatur;
+
+    /// <summary>
+    /// EE-W5 Punkt 2: die Bildschirmtastatur verkleinert die Flaeche (wie <c>Buehne</c> im Werkzeug), das Feld mit dem Fokus rollt
+    /// dann in den sichtbaren Teil. Godot zeichnet auf Android ueber den ganzen Bildschirm, die Tastatur liegt darueber.
+    /// </summary>
+    public override void _Process(double delta)
+    {
+        if (!DisplayServer.HasFeature(DisplayServer.Feature.VirtualKeyboard))
+        {
+            return;
+        }
+        var hoehe = DisplayServer.VirtualKeyboardGetHeight();
+        if (hoehe == _tastatur)
+        {
+            return;
+        }
+        _tastatur = hoehe;
+        OffsetBottom = -hoehe / GetWindow().ContentScaleFactor;
+        if (GetViewport().GuiGetFocusOwner() is { } fokus)
+        {
+            Callable.From(() => SichtbarRollen(fokus)).CallDeferred();
+        }
+    }
+
+    private static void SichtbarRollen(Control fokus)
+    {
+        for (var n = fokus.GetParent(); n is not null; n = n.GetParent())
+        {
+            if (n is ScrollContainer rollen)
+            {
+                rollen.EnsureControlVisible(fokus);
+                return;
             }
         }
     }

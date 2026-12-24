@@ -87,4 +87,9 @@ internal sealed class EigenWeg : IWeg
     }
 
     public void DialogSchliessen() => Dialog.AlleSchliessen();
+
+    /// <summary>Nichts zu tun: die Buehne des Werkzeugs verkleinert die Flaeche um die Tastatur selbst.</summary>
+    public void Tastatur(int hoehe)
+    {
+    }
 }
