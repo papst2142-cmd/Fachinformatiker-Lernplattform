@@ -1,3 +1,5 @@
+using System.Globalization;
+using System.Text.Json;
 using Godot;
 using Lernplattform.GodotSpiel.Figuren;
 using Lernplattform.GodotTeil;
@@ -8,6 +10,8 @@ namespace Lernplattform.GodotSpiel.Arkade;
 /// Weisung ARK-2: vertritt beim Testen den Automaten der App. Startet ein Spiel aus einem Paket-Ordner (<c>--paket</c>) oder, wenn das
 /// Spiel im selben Projekt liegt, direkt. Wird nie ausgeliefert. Aufruf nach <c>--</c>: <c>--kennung arkade_x [--paket ordner] [--touch]
 /// [--grafik niedrig|mittel|hoch] [--stumm] [--kleidung alltag] [--app 1.67.3] [--nur-pruefen]</c>. Andere Angaben darf das Spiel selbst lesen.
+/// Ohne Angaben (Doppelklick auf das Programm) nimmt er das Paket im Ordner <c>paket</c> neben dem Programm. Schreibt laufend ein Protokoll
+/// (Godots <c>logs/godot.log</c>, jede Zeile sofort), damit nach einem Absturz dasteht, was zuletzt geschah.
 /// </summary>
 public partial class Wirt : Control
 {
@@ -15,11 +19,21 @@ public partial class Wirt : Control
     private string _kennung = "";
     private Label _text = null!;
     private Button _knopf = null!;
+    private string? _paket;
+    private double _seitZeile;
+    private int _bilder;
+    private double _laengstes;
 
     public override void _Ready()
     {
         _angaben = OS.GetCmdlineUserArgs();
-        _kennung = Wert("--kennung") ?? ErsteKennung() ?? "";
+        AppDomain.CurrentDomain.UnhandledException += (_, e) => Protokoll("FEHLER ohne Fang: " + e.ExceptionObject);
+        TaskScheduler.UnobservedTaskException += (_, e) => Protokoll("FEHLER in Aufgabe: " + e.Exception);
+        _paket = Wert("--paket") ?? PaketDaneben();
+        _kennung = Wert("--kennung") ?? PaketKennung(_paket) ?? ErsteKennung() ?? "";
+        Protokoll($"Start {Time.GetDatetimeStringFromSystem()} {_kennung}, {OS.GetName()} {OS.GetVersion()}, {OS.GetProcessorName()}, "
+            + $"{RenderingServer.GetVideoAdapterName()} {RenderingServer.GetVideoAdapterApiVersion()} Treiber {string.Join(' ', OS.GetVideoAdapterDriverInfo())}, "
+            + $"Fenster {DisplayServer.WindowGetSize()} bei {DisplayServer.ScreenGetRefreshRate():0} Hz, Ton {AudioServer.GetDriverName()} {AudioServer.GetMixRate():0} {AudioServer.GetSpeakerMode()}");
         SetAnchorsPreset(LayoutPreset.FullRect);
         var mitte = new CenterContainer();
         mitte.SetAnchorsPreset(LayoutPreset.FullRect);
@@ -40,7 +54,7 @@ public partial class Wirt : Control
     private void Starten()
     {
         var szene = $"res://arkade/{_kennung}/start.tscn";
-        if (Wert("--paket") is { } ordner)
+        if (_paket is { } ordner)
         {
             var befund = ArkadeLader.Laden(ordner, _kennung, Wert("--app") ?? "1.67.3");
             GD.Print($"WIRT Paket {befund.Status}: {befund.Grund}");
@@ -65,6 +79,7 @@ public partial class Wirt : Control
             Musik = Hat("--stumm") ? 0 : 1,
             Grafik = Enum.TryParse<ArkadeGrafik>(Wert("--grafik"), true, out var stufe) ? stufe : ArkadeGrafik.Mittel,
             Figur = () => Stadtfigur(Wert("--kleidung") ?? "alltag"),
+            Protokoll = Protokoll,
         };
         var spiel = ArkadeLader.Starten(this, szene, kontext, s =>
         {
@@ -80,6 +95,43 @@ public partial class Wirt : Control
             Zeigen("Das Spiel lässt sich nicht starten (Startszene fehlt).", false);
         }
     }
+
+    /// <summary>Jede Sekunde eine Zeile: Bilder, laengstes Bild, Speicher und wie viele Grafik-Programme der Treiber bisher bauen musste.</summary>
+    public override void _Process(double delta)
+    {
+        _bilder++;
+        _laengstes = Math.Max(_laengstes, delta);
+        _seitZeile += delta;
+        if (_seitZeile < 1)
+        {
+            return;
+        }
+        static double Wert(Performance.Monitor m) => Performance.GetMonitor(m);
+        var gebaut = Wert(Performance.Monitor.PipelineCompilationsCanvas) + Wert(Performance.Monitor.PipelineCompilationsMesh) + Wert(Performance.Monitor.PipelineCompilationsSurface)
+            + Wert(Performance.Monitor.PipelineCompilationsDraw) + Wert(Performance.Monitor.PipelineCompilationsSpecialization);
+        Protokoll($"{_bilder / _seitZeile:0} Bilder/s, laengstes {_laengstes * 1000:0} ms, Speicher {Wert(Performance.Monitor.MemoryStatic) / 1e6:0} + C# {GC.GetTotalMemory(false) / 1e6:0} MB, "
+            + $"Grafik {Wert(Performance.Monitor.RenderVideoMemUsed) / 1e6:0} MB, Knoten {Wert(Performance.Monitor.ObjectNodeCount):0}, Objekte {Wert(Performance.Monitor.ObjectCount):0}, "
+            + $"gebaut {gebaut:0}, Aufraeumen {GC.CollectionCount(0)}/{GC.CollectionCount(2)}");
+        (_bilder, _laengstes, _seitZeile) = (0, 0, 0);
+    }
+
+    public override void _Notification(int was)
+    {
+        if (was == NotificationWMCloseRequest)
+        {
+            Protokoll("Fenster wird geschlossen");
+        }
+        else if (was == NotificationApplicationFocusOut || was == NotificationApplicationFocusIn)
+        {
+            Protokoll(was == NotificationApplicationFocusIn ? "Fenster vorn" : "Fenster nicht mehr vorn");
+        }
+        else if (was == NotificationExitTree)
+        {
+            Protokoll("Ende (ordentlich)");
+        }
+    }
+
+    private static void Protokoll(string zeile) => GD.Print(string.Create(CultureInfo.InvariantCulture, $"PROTOKOLL {Time.GetTicksMsec() / 1000.0:0.000} {zeile}"));
 
     /// <summary>Der Mann aus der Stadt in Spielgroesse, Teile unveraendert, immer die Nahfassung (der Fernfassung fehlen aus der Naehe Stiefel). In der App baut sie das Spiel.</summary>
     private static Node3D Stadtfigur(string kleidung)
@@ -129,6 +181,26 @@ public partial class Wirt : Control
     {
         var i = Array.IndexOf(_angaben, name);
         return i >= 0 && i + 1 < _angaben.Length ? _angaben[i + 1] : null;
+    }
+
+    /// <summary>Im Testprogramm liegt das Paket neben dem Programm; im Editor gibt es keins.</summary>
+    private static string? PaketDaneben()
+    {
+        var ordner = Path.Combine(Path.GetDirectoryName(OS.GetExecutablePath()) ?? "", "paket");
+        return File.Exists(Path.Combine(ordner, ArkadePaket.KopfDatei)) ? ordner : null;
+    }
+
+    private static string? PaketKennung(string? ordner)
+    {
+        try
+        {
+            using var kopf = ordner is null ? null : JsonDocument.Parse(File.ReadAllText(Path.Combine(ordner, ArkadePaket.KopfDatei)));
+            return kopf?.RootElement.GetProperty("kennung").GetString();
+        }
+        catch (Exception e) when (e is IOException or JsonException or KeyNotFoundException)
+        {
+            return null;
+        }
     }
 
     private static string? ErsteKennung() =>

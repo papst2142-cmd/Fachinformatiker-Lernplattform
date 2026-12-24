@@ -58,9 +58,8 @@ case "$WAS" in
     export_godot --export-release "$PROGRAMM" "$A/programm.log"
     if [ "$WAS" = windows ]; then
       cp -r "$A/paket" "$ZIEL/paket"
-      printf '@echo off\r\ncd /d "%%~dp0"\r\nstart "" ArkadeWirt.exe -- --kennung %s --paket "%%~dp0paket" %%*\r\n' "$KENNUNG" > "$ZIEL/Spiel starten.bat"
-      # je Spiel eigene Beigaben (LIESMICH.txt, weitere .bat), mit Windows-Zeilenenden
-      for d in "$WURZEL/werkzeuge/arkade/windows/$KENNUNG/"*; do
+      # Startdatei fuer alle Spiele, dazu je Spiel eigene Beigaben (LIESMICH.txt, weitere .bat), mit Windows-Zeilenenden
+      for d in "$WURZEL/werkzeuge/arkade/windows/"{alle,"$KENNUNG"}/*; do
         [ -f "$d" ] && sed 's/\r*$/\r/' "$d" > "$ZIEL/$(basename "$d")"
       done
       (cd "$A/windows" && python3 -I -m zipfile -c "$KENNUNG.zip" "$KENNUNG")
