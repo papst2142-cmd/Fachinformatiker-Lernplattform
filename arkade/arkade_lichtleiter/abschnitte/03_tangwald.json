@@ -1,5 +1,5 @@
 {
-  "nummer": 2, "name": "Tangwald", "licht": "tag", "wissen": "wissen_tangwald", "laenge": 310, "tempo_ruhig": 1.75, "tempo_normal": 2.25,
+  "nummer": 2, "name": "Tangwald", "licht": "tag", "wissen": "wissen_tangwald", "erfolg": "arkade_lichtleiter_tangwald", "laenge": 310, "tempo_ruhig": 1.75, "tempo_normal": 2.25,
   "wellen": [0.4, 27, 0.14, 11],
   "vorkommen": [
     { "meter": 20, "art": "hinweis", "text": "hinweis_tang" },

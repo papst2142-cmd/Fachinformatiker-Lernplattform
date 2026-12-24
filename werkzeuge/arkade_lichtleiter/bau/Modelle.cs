@@ -247,23 +247,38 @@ public static class Modelle
         return n;
     }
 
+    /// <summary>Tanghalm mit durchgehendem Stiel, jedes Blatt beginnt am Stiel; <c>tang.gdshader</c> biegt ihn. Blaetter sind von beiden Seiten zu sehen.</summary>
     private static Netz Tang()
     {
+        const float Hoehe = 2.2f;
+        const int Stufen = 7;
         var n = new Netz();
-        n.Mit("#2f8a5a", 0.05f, 0.35f);
-        for (var i = 0; i < 9; i++)
+        n.Mit("#1f6b46");
+        for (var i = 0; i < Stufen; i++)
         {
-            n.Ort(((i % 2) - 0.5f) * 0.14f, 0.28f + (i * 0.44f), 0, 0, i * 50, ((i % 2) - 0.5f) * 36, 0.13f, 0.33f, 0.05f);
-            n.Dreieck(new(0, 1, 0), new(-1, 0, 0), new(0, 0, 1), Vector3.Zero);
-            n.Dreieck(new(0, 1, 0), new(1, 0, 0), new(0, 0, 1), Vector3.Zero);
-            n.Dreieck(new(0, -1, 0), new(-1, 0, 0), new(0, 0, 1), Vector3.Zero);
-            n.Dreieck(new(0, -1, 0), new(1, 0, 0), new(0, 0, 1), Vector3.Zero);
-            n.Dreieck(new(0, 1, 0), new(-1, 0, 0), new(0, 0, -1), Vector3.Zero);
-            n.Dreieck(new(0, 1, 0), new(1, 0, 0), new(0, 0, -1), Vector3.Zero);
-            n.Dreieck(new(0, -1, 0), new(-1, 0, 0), new(0, 0, -1), Vector3.Zero);
-            n.Dreieck(new(0, -1, 0), new(1, 0, 0), new(0, 0, -1), Vector3.Zero);
+            var (a, b) = (Hoehe * i / Stufen, Hoehe * (i + 1) / Stufen);
+            for (var s = 0; s < 3; s++)
+            {
+                n.Viereck(Stiel(a, s), Stiel(a, s + 1), Stiel(b, s + 1), Stiel(b, s), new Vector3(0, (a + b) / 2, 0));
+            }
+        }
+        string[] farben = ["#2f8a5a", "#369a62", "#2a7d52"];
+        for (var i = 0; i < 13; i++)
+        {
+            // rund um den Stiel, oben kuerzer; das letzte Blatt steht als Spitze
+            var spitze = i == 12;
+            var gross = spitze ? 0.42f : 0.58f - (i * 0.018f);
+            n.Mit(farben[i % 3]).Ort(0, spitze ? Hoehe - 0.05f : 0.12f + (i * 0.165f), 0, 0, i * 137.5f, spitze ? 0 : -48, gross);
+            n.Dreieck(Vector3.Zero, new(-0.17f, 0.45f, 0.05f), new(0, 1, 0), new(0, 0.5f, -1));
+            n.Dreieck(Vector3.Zero, new(0.17f, 0.45f, 0.05f), new(0, 1, 0), new(0, 0.5f, -1));
         }
         return n;
+
+        static Vector3 Stiel(float y, int s)
+        {
+            var (w, r) = (Mathf.Tau * s / 3, 0.045f - (0.03f * y / Hoehe));
+            return new Vector3(Mathf.Cos(w) * r, y, Mathf.Sin(w) * r);
+        }
     }
 
     private static Netz Gras()

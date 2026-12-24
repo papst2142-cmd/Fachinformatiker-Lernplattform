@@ -126,10 +126,10 @@ public sealed partial class Meereswelt : Node3D
         {
             // Spielfiguren und Kabelteile, danach Kulisse
             ("krabbe", 8), ("schere", 16), ("qualle", 6), ("stromfeld", 6), ("mine", 6), ("kiste", 6), ("bruch", 12), ("muffe", 40), ("ring", 16), ("verstaerker", 1), ("funke", 60),
-            ("fels", 70), ("saeule", 30), ("tang", 230), ("gras", 110), ("fass", 14), ("container", 6), ("blase", 60),
+            ("fels", 70), ("saeule", 30), ("gras", 110), ("fass", 14), ("container", 6), ("blase", 60),
         })
         {
-            _scharen[name] = new Schar(Netz(name), name is "fels" or "saeule" or "tang" or "gras" or "fass" or "container" ? _stoff : _spielStoff, zahl);
+            _scharen[name] = new Schar(Netz(name), name is "fels" or "saeule" or "gras" or "fass" or "container" ? _stoff : _spielStoff, zahl);
             AddChild(_scharen[name]);
         }
         for (var i = 1; i <= 3; i++)
@@ -138,6 +138,8 @@ public sealed partial class Meereswelt : Node3D
             stoff.SetShaderParameter("bewegung", GD.Load<Texture2D>($"{Ordner}modelle/fisch{i}_bewegung.res"));
             AddChild(_scharen["fisch" + i] = new Schar(Netz("fisch" + i), stoff, 8));
         }
+        _scharen["tang"] = new Schar(Netz("tang"), Stoff("tang"), 380, mitForm: true);
+        AddChild(_scharen["tang"]);
         _scharen["licht"] = new Schar(new QuadMesh { Size = Vector2.One }, Stoff("licht"), 40, mitForm: true);
         AddChild(_scharen["licht"]);
         KulisseStellen();
@@ -190,7 +192,9 @@ public sealed partial class Meereswelt : Node3D
                 {
                     dreh *= new Basis(Vector3.Forward, name == "fass" ? Mathf.Pi / 2 : 0.5f);
                 }
-                liste.Add((new Transform3D(dreh.Scaled(Vector3.One * gross), new Vector3(x, _kabel.Boden(x, tiefe) - 0.08f, tiefe)), farbe));
+                // der Tang im Hintergrund ist hoeher als der am Kabel
+                var form = name == "tang" ? new Vector3(1.35f, 1.8f, 1.35f) : Vector3.One;
+                liste.Add((new Transform3D(dreh.Scaled(form * gross), new Vector3(x, _kabel.Boden(x, tiefe) - 0.08f, tiefe)), farbe));
             }
         }
         foreach (var s in plan.Stuecke)
@@ -299,7 +303,8 @@ public sealed partial class Meereswelt : Node3D
                 Muffe(ort, true);
                 continue;
             }
-            _scharen["bruch"].Dazu(ort, Colors.White);
+            // unter geschlossenem Tang sind die Kabelenden dunkel wie das Kabel, sonst verraet ihr Orange das Versteck
+            _scharen["bruch"].Dazu(ort, b.Verdeckt ? new Color(0.1f, 0.12f, 0.14f).Lerp(Colors.White, _bueschel[b.Meter]) : Colors.White);
             if (!b.Zusehen)
             {
                 continue;
@@ -334,21 +339,24 @@ public sealed partial class Meereswelt : Node3D
     /// <summary>Der Tang ueber einem verdeckten Bruch biegt sich zur Seite, sobald das Echolot ihn gefunden hat.</summary>
     private void BueschelZeigen(Regeln r, float dt)
     {
-        const int Halme = 18;
+        const int Halme = 34, Niedrig = 10;
         foreach (var m in _bueschel.Keys.Where(m => Sichtbar(r, m)).ToList())
         {
             var offen = r.Brueche.Any(b => b.Verdeckt && b.Meter == m && (b.Zusehen || b.Geflickt)) ? 1f : 0f;
             var auf = _bueschel[m] = Mathf.MoveToward(_bueschel[m], offen, dt * 2.5f);
             for (var i = 0; i < Halme; i++)
             {
-                // feste, unregelmaessige Lage je Halm
+                // feste, unregelmaessige Lage je Halm; geschlossen lehnen sie sich von beiden Seiten ueber den Bruch, offen biegen sie sich nach aussen weg.
+                // Die niedrigen stehen in der Mitte vor dem Bruch und legen sich beim Oeffnen flach zur Seite
                 var h = Mathf.PosMod(Mathf.Sin((m * 12.99f) + (i * 78.23f)) * 437.5f, 1f);
-                var x = ((i + 0.5f) / Halme * 2f) - 1f;
-                var z = 0.75f + (h * 0.9f);
-                var ort = new Vector3(m + (x * 1.35f) + (Mathf.Sign(x) * auf * 0.45f), 0, z);
-                ort.Y = _kabel.Boden(ort.X, z) - 0.1f - (h * 0.25f);
-                var dreh = new Basis(Vector3.Back, -Mathf.Sign(x) * auf * (0.35f + (0.5f * (1f - Mathf.Abs(x))))) * new Basis(Vector3.Up, (h - 0.5f) * 1.2f);
-                _scharen["tang"].Dazu(new Transform3D(dreh * Basis.FromScale(new Vector3(1.5f, 0.42f + (h * 0.26f), 1.5f)), ort), Colors.White.Lerp(Colors.Gray, h * 0.3f));
+                var seite = i % 2 == 0 ? -1f : 1f;
+                var niedrig = i < Niedrig;
+                var weit = niedrig ? (i / 2) / ((Niedrig / 2) - 1f) : ((i - Niedrig) / 2) / (((Halme - Niedrig) / 2) - 1f);
+                var ort = new Vector3(m + (seite * (niedrig ? 0.08f + (weit * 0.5f) : 0.68f + (weit * 0.9f))), 0, 0.7f + (Mathf.PosMod(h * 7.3f, 1f) * 0.9f));
+                ort.Y = _kabel.Boden(ort.X, ort.Z) - 0.08f;
+                var zu = -seite * (niedrig ? h * 0.5f : (1f - (weit * 0.8f)) * (1.25f + (h * 0.55f)));
+                var weg = seite * (niedrig ? 2.1f + (h * 0.3f) : 1.55f - (weit * 0.65f) + (h * 0.3f));
+                _scharen["tang"].Dazu(new Transform3D(Basis.FromScale(Vector3.One * (niedrig ? 0.56f + (h * 0.14f) : 0.72f + (h * 0.3f))), ort), Colors.White.Lerp(Colors.Gray, h * 0.3f), new Color(Mathf.Lerp(zu, weg, Mathf.SmoothStep(0f, 1f, auf)), 0, 0, 0));
             }
         }
     }

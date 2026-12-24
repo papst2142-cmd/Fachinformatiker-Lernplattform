@@ -291,7 +291,8 @@ public sealed partial class Anzeige : CanvasLayer
     private sealed partial class Zeichenflaeche : Control
     {
         private const int Feld = 128;
-        private static readonly Color Schriftschatten = new(0, 0.1f, 0.15f, 0.8f);
+        // dunkel genug fuer weisse Schrift, auch wenn weisse Blasen oder das Signal dahinter liegen
+        private static readonly Color Knopfgrund = new(0, 0.2f, 0.25f, 0.72f), KnopfGedrueckt = new(0.02f, 0.4f, 0.5f, 0.88f);
 
         private readonly Anzeige _a;
         private readonly ImageTexture _formen = Formen();
@@ -372,9 +373,9 @@ public sealed partial class Anzeige : CanvasLayer
             Rechteck(new Rect2(pause.End.X - (26 * m), pause.Position.Y + (14 * m), 7 * m, 20 * m), Colors.White);
             _schrift.Add((pause.Position + new Vector2(18 * m, 32 * m), _a.AbschnittText, Colors.White));
             var punkte = string.Format(_a._texte["punkte"], r.Punkte);
-            var pOrt = new Vector2(pause.End.X - Breit(punkte) - (6 * m), pause.End.Y + (28 * m));
-            _schrift.Add((pOrt + (new Vector2(2, 2) * m), punkte, Schriftschatten));
-            _schrift.Add((pOrt, punkte, Colors.White));
+            var pBreit = Breit(punkte) + (28 * m);
+            Rund(new Rect2(pause.End.X - pBreit, pause.End.Y + (6 * m), pBreit, 36 * m), 8 * m, Grund);
+            _schrift.Add((new Vector2(pause.End.X - pBreit + (14 * m), pause.End.Y + (31 * m)), punkte, Colors.White));
 
             if (_a._hinweisRest > 0)
             {
@@ -431,7 +432,7 @@ public sealed partial class Anzeige : CanvasLayer
 
             void Knopf(TouchScreenButton k, string text, string aktion)
             {
-                Kreis(k.Position, 62 * m, Input.IsActionPressed(aktion) ? new Color(0.18f, 0.88f, 0.98f, 0.55f) : new Color(0, 0.2f, 0.25f, 0.4f));
+                Kreis(k.Position, 62 * m, Input.IsActionPressed(aktion) ? KnopfGedrueckt : Knopfgrund);
                 Kreis(k.Position, 62 * m, new Color(1, 1, 1, 0.8f), reif: true);
                 _schrift.Add((k.Position + new Vector2(-Breit(_a._texte[text]) / 2, 7 * m), _a._texte[text], Colors.White));
             }
