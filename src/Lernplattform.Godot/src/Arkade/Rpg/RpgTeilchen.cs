@@ -3,7 +3,7 @@ using Godot;
 
 namespace Lernplattform.GodotSpiel.Arkade.Rpg;
 
-/// <summary>Kleine leuchtende oder dunkle Splitter (Asche, Funken, Seelenstaub), ohne eigene Knoten je Stoss; gezeichnet mit den Seelen und Funken in einem Aufruf (<see cref="RpgBuehne"/>).</summary>
+/// <summary>Kleine leuchtende oder dunkle Splitter (Asche, Funken, Seelenstaub), ohne eigene Knoten je Stoss; gezeichnet mit den Lichthoefen in einem Aufruf (<see cref="RpgBuehne"/>).</summary>
 public sealed class RpgTeilchen
 {
     public const int Hoechstens = 360;
@@ -47,7 +47,7 @@ public sealed class RpgTeilchen
         _naechstes = (_naechstes + 1) % Hoechstens;
     }
 
-    public void Weiter(float zeit, Action<Transform3D, Color> zeichnen)
+    public void Weiter(float zeit, Action<Vector3, float, float, Color> zeichnen)
     {
         for (var i = 0; i < _alle.Length; i++)
         {
@@ -58,7 +58,7 @@ public sealed class RpgTeilchen
             t.Ort += t.Tempo * zeit;
             if (t.Ort.Y < 0.03f) { t.Ort.Y = 0.03f; t.Tempo *= 0.6f; }
             var g = t.Groesse * MathF.Max(0.01f, 1f - (t.Alter / t.Dauer));
-            zeichnen(new Transform3D(new Basis(new Vector3(0.6f, 0.8f, 0), t.Alter * 7f).Scaled(Vector3.One * g), t.Ort), t.Farbe);
+            zeichnen(t.Ort, g * 1.15f, t.Alter * 7f, t.Farbe);
         }
     }
 }

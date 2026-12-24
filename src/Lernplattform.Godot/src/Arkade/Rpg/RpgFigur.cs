@@ -7,7 +7,7 @@ using Lernplattform.GodotTeil.Arkade.Rpg;
 namespace Lernplattform.GodotSpiel.Arkade.Rpg;
 
 /// <summary>Gemeinsame Oberflaechen des Pakets fuer alle Figuren.</summary>
-public sealed record RpgHaut(Shader Haut, Shader Zerfall, Material Stein);
+public sealed record RpgHaut(Shader Haut, Shader Zerfall, Shader Kleidung, Material Stein);
 
 /// <summary>
 /// Eine Figur im Bild: der Held ist die Figur, die die App mitgibt (<c>ArkadeKontext.Figur</c>), ohne sie und bei allen anderen ein eigener
@@ -53,7 +53,7 @@ public sealed partial class RpgFigur : Node3D
     public static RpgFigur Bauen(WesenArt art, RpgBewegungen bewegungen, Func<string, Mesh> teile, Mesh schwert, RpgHaut haut, Node3D? figur = null)
     {
         var f = new RpgFigur { _art = art, _bewegungen = bewegungen, Name = art.ToString() };
-        if (art != WesenArt.Held || figur is null || !f.FigurNehmen(figur)) { f.EigeneBauen(art, teile, schwert, haut); }
+        if (art != WesenArt.Held || figur is null || !f.FigurNehmen(figur, haut.Kleidung)) { f.EigeneBauen(art, teile, schwert, haut); }
         if (art == WesenArt.Held) { f.LaterneBauen(teile, haut); }
         f.BaumBauen(art);
         foreach (var n in f.FindChildren("*", "VisualInstance3D", true, false).OfType<VisualInstance3D>()) { n.Layers = RpgBuehne.FigurenEbene | (art == WesenArt.Held ? RpgBuehne.HeldEbene : 1u); }
@@ -61,7 +61,7 @@ public sealed partial class RpgFigur : Node3D
     }
 
     /// <summary>Figur der App uebernehmen; false = sie hat kein passendes Skelett.</summary>
-    private bool FigurNehmen(Node3D figur)
+    private bool FigurNehmen(Node3D figur, Shader kleidung)
     {
         if (figur.FindChildren("*", "Skeleton3D", true, false).OfType<Skeleton3D>().FirstOrDefault() is not { } sk
             || sk.FindBone("spine_02") < 0 || sk.FindBone("middle_01_l") < 0)
@@ -73,91 +73,24 @@ public sealed partial class RpgFigur : Node3D
         AddChild(figur);
         _skelett = sk;
         _skelett.Name = RpgBewegungen.SkelettName;
-        Zusammenlegen(figur, sk);
+        Zusammenlegen(figur, sk, kleidung);
         // Getroffen: rotes Licht nur auf den Helden. Ein Farbueberzug wuerde die ganze Figur ein zweites Mal zeichnen
         _blitz = new DirectionalLight3D { LightColor = new Color(1f, 0.16f, 0.10f), LightCullMask = RpgBuehne.HeldEbene, TopLevel = true, RotationDegrees = new Vector3(-50, 0, 0), Visible = false };
         AddChild(_blitz);
         return true;
     }
 
-    /// <summary>
-    /// Kleidung und Koerper der App-Figur bestehen aus vielen Netzen, oft mit demselben Stoff: gleicher Stoff und gleiche Knochenbindung kommen
-    /// in ein Netz (ein Zeichenaufruf). Ecken, Stoffe und Aussehen bleiben, die Dateien der App werden nicht angefasst.
-    /// </summary>
-    private void Zusammenlegen(Node3D figur, Skeleton3D sk)
+    /// <summary>Kleidung und Koerper der App-Figur in moeglichst wenige Netze legen (<see cref="RpgStoffe"/>).</summary>
+    private void Zusammenlegen(Node3D figur, Skeleton3D sk, Shader kleidung)
     {
-        static string Bindung(Skin s) => string.Join('|', Enumerable.Range(0, s.GetBindCount()).Select(i => $"{s.GetBindName(i)},{s.GetBindBone(i)},{s.GetBindPose(i)}"));
-        var gruppen = new Dictionary<(string, string), Sammlung>();
         var netze = figur.FindChildren("*", "MeshInstance3D", true, false).OfType<MeshInstance3D>()
             .Where(n => n.Visible && n.Skin is not null && n.GetParent() == sk && n.Transform.IsEqualApprox(Transform3D.Identity)).ToList();
-        foreach (var n in netze)
+        foreach (var (n, klein) in RpgStoffe.Zusammenlegen(netze, kleidung))
         {
-            var bindung = Bindung(n.Skin);
-            for (var i = 0; i < n.Mesh.GetSurfaceCount(); i++)
-            {
-                var stoff = n.GetActiveMaterial(i);
-                var art = stoff is StandardMaterial3D s ? $"{s.AlbedoTexture?.GetRid()} {s.AlbedoColor} {s.Transparency} {s.CullMode} {s.NormalTexture?.GetRid()} {s.RoughnessTexture?.GetRid()} {s.VertexColorUseAsAlbedo}" : stoff.GetRid().ToString();
-                if (!gruppen.TryGetValue((art, bindung), out var g)) { gruppen[(art, bindung)] = g = new Sammlung(stoff, n.Skin); }
-                g.Dazu(n.Mesh.SurfaceGetArrays(i));
-            }
+            sk.AddChild(n);
+            if (klein) { _feinheiten.Add(n); }
         }
         foreach (var n in netze) { sk.RemoveChild(n); n.QueueFree(); }
-        foreach (var g in gruppen.Values)
-        {
-            var n = new MeshInstance3D { Mesh = g.Netz(), MaterialOverride = g.Stoff, Skin = g.Haut, Skeleton = new NodePath(".."), CastShadow = g.Klein ? GeometryInstance3D.ShadowCastingSetting.Off : GeometryInstance3D.ShadowCastingSetting.On };
-            sk.AddChild(n);
-            if (g.Klein) { _feinheiten.Add(n); }
-        }
-    }
-
-    private sealed class Sammlung(Material stoff, Skin haut)
-    {
-        private readonly List<Vector3> _ecken = [], _richtungen = [];
-        private readonly List<Vector2> _bild = [];
-        private readonly List<Color> _farben = [];
-        private readonly List<float> _tangenten = [], _gewichte = [];
-        private readonly List<int> _knochen = [], _folge = [];
-
-        public Material Stoff => stoff;
-
-        public Skin Haut => haut;
-
-        /// <summary>Augen, Brauen, Wimpern, Haaransatz: liegen im Umriss des Kopfes, ihr eigener Schatten waere nie zu sehen.</summary>
-        public bool Klein => _folge.Count < 6000;
-
-        public void Dazu(Godot.Collections.Array a)
-        {
-            bool Hat(Mesh.ArrayType art) => a[(int)art].VariantType != Variant.Type.Nil;
-            var (ab, ecken) = (_ecken.Count, (Vector3[])a[(int)Mesh.ArrayType.Vertex]);
-            _ecken.AddRange(ecken);
-            _richtungen.AddRange((Vector3[])a[(int)Mesh.ArrayType.Normal]);
-            _bild.AddRange(Hat(Mesh.ArrayType.TexUV) ? (Vector2[])a[(int)Mesh.ArrayType.TexUV] : new Vector2[ecken.Length]);
-            // ohne eigene Eckenfarbe zaehlt der Stoff unveraendert, das ist Weiss
-            _farben.AddRange(Hat(Mesh.ArrayType.Color) ? (Color[])a[(int)Mesh.ArrayType.Color] : Enumerable.Repeat(Colors.White, ecken.Length));
-            _tangenten.AddRange(Hat(Mesh.ArrayType.Tangent) ? (float[])a[(int)Mesh.ArrayType.Tangent] : Enumerable.Range(0, ecken.Length).SelectMany(_ => new[] { 1f, 0f, 0f, 1f }));
-            var (knochen, gewichte) = ((int[])a[(int)Mesh.ArrayType.Bones], (float[])a[(int)Mesh.ArrayType.Weights]);
-            if (knochen.Length != ecken.Length * 4) { throw new InvalidOperationException("Figur mit " + (knochen.Length / ecken.Length) + " Knochen je Ecke"); }
-            _knochen.AddRange(knochen);
-            _gewichte.AddRange(gewichte);
-            _folge.AddRange((Hat(Mesh.ArrayType.Index) ? (int[])a[(int)Mesh.ArrayType.Index] : Enumerable.Range(0, ecken.Length)).Select(i => i + ab));
-        }
-
-        public ArrayMesh Netz()
-        {
-            var a = new Godot.Collections.Array();
-            a.Resize((int)Mesh.ArrayType.Max);
-            a[(int)Mesh.ArrayType.Vertex] = _ecken.ToArray();
-            a[(int)Mesh.ArrayType.Normal] = _richtungen.ToArray();
-            a[(int)Mesh.ArrayType.Tangent] = _tangenten.ToArray();
-            a[(int)Mesh.ArrayType.Color] = _farben.ToArray();
-            a[(int)Mesh.ArrayType.TexUV] = _bild.ToArray();
-            a[(int)Mesh.ArrayType.Bones] = _knochen.ToArray();
-            a[(int)Mesh.ArrayType.Weights] = _gewichte.ToArray();
-            a[(int)Mesh.ArrayType.Index] = _folge.ToArray();
-            var m = new ArrayMesh();
-            m.AddSurfaceFromArrays(Mesh.PrimitiveType.Triangles, a);
-            return m;
-        }
     }
 
     private readonly List<MeshInstance3D> _feinheiten = [];

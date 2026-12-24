@@ -45,9 +45,6 @@ public sealed partial class RpgBuehne : Node3D
     private Godot.Environment _umgebung = null!;
     private Node3D _raum = null!;
     private Vector3 _blick;
-    /// <summary>Helligkeit von Seelen und Funken.</summary>
-    private const float Glut = 1.6f;
-
     private float _zeit, _wackeln, _aufflammen;
 
     /// <summary>1 = Spielabstand, kleiner = naeher (nur fuer Pruefbilder).</summary>
@@ -73,14 +70,14 @@ public sealed partial class RpgBuehne : Node3D
         (_stein, _flamme) = (M("stein"), M("leuchten"));
         _flamme.SetShaderParameter("flackern", 1f);
         _flamme.SetShaderParameter("staerke", 2.2f);
-        _haut = new RpgHaut(GD.Load<Shader>(ordner + "grafik/haut.gdshader"), GD.Load<Shader>(ordner + "grafik/haut_zerfall.gdshader"), _stein);
+        _haut = new RpgHaut(GD.Load<Shader>(ordner + "grafik/haut.gdshader"), GD.Load<Shader>(ordner + "grafik/haut_zerfall.gdshader"), GD.Load<Shader>(ordner + "grafik/kleidung.gdshader"), _stein);
 
         LichtBauen();
         _raum = new Node3D { Name = "Raum" };
         AddChild(_raum);
         RaumBauen();
-        _stuecke = Viele(Formen(_teile["seele"], _teile["funke"], new BoxMesh { Size = Vector3.One }), M("stuecke"), 64 + 64 + RpgTeilchen.Hoechstens, true);
-        _scheine = Viele(new QuadMesh { Size = Vector2.One }, M("schein"), 48 + 160, true);
+        _stuecke = Viele(Formen(_teile["seele"], _teile["funke"]), M("stuecke"), 64 + 64, true);
+        _scheine = Viele(new QuadMesh { Size = Vector2.One }, M("schein"), 48 + 160 + RpgTeilchen.Hoechstens, true);
 
         Kamera = new Camera3D { Fov = Sichtwinkel, Near = 1f, Far = 60f, RotationDegrees = new Vector3(-Neigung, 0, 0) };
         AddChild(Kamera);
@@ -212,7 +209,7 @@ public sealed partial class RpgBuehne : Node3D
             }
             var leuchtet = licht.Contains(teil);
             var wirft = !leuchtet && teil != "gras" && !teil.StartsWith("platte", StringComparison.Ordinal);
-            var glatt = teil.StartsWith("mauer", StringComparison.Ordinal) && teil != "mauer_fenster" ? new BoxMesh { Size = _teile[teil].GetAabb().Size }.GetFaces().Select(e => e + _teile[teil].GetAabb().GetCenter()).ToArray() : null;
+            var glatt = teil.StartsWith("mauer", StringComparison.Ordinal) ? Quader(_teile[teil].GetAabb(), teil == "mauer_fenster") : null;
             var a = _teile[teil].SurfaceGetArrays(0);
             var (p, n, f) = ((Vector3[])a[(int)Mesh.ArrayType.Vertex], (Vector3[])a[(int)Mesh.ArrayType.Normal], (Color[])a[(int)Mesh.ArrayType.Color]);
             var folge = a[(int)Mesh.ArrayType.Index].VariantType == Variant.Type.Nil ? Enumerable.Range(0, p.Length).ToArray() : (int[])a[(int)Mesh.ArrayType.Index];
@@ -241,6 +238,17 @@ public sealed partial class RpgBuehne : Node3D
         foreach (var (x0, z0, x1, z1) in new (float, float, float, float)[] { (-40f, -40f, r.Breite + 40f, -Hof), (-40f, r.Hoehe + Hof, r.Breite + 40f, r.Hoehe + 40f), (-40f, -Hof, -Hof, r.Hoehe + Hof), (r.Breite + Hof, -Hof, r.Breite + 40f, r.Hoehe + Hof) }) { Flaeche(x0, z0, x1, z1, 1f); }
         _raum.AddChild(new MeshInstance3D { Mesh = Netz(raum.P, raum.N, raum.F), MaterialOverride = _stein, CastShadow = GeometryInstance3D.ShadowCastingSetting.Off });
         _raum.AddChild(new MeshInstance3D { Mesh = Netz(schatten.P, schatten.N, schatten.F), MaterialOverride = _stein, CastShadow = GeometryInstance3D.ShadowCastingSetting.ShadowsOnly, Layers = SchattenEbene });
+    }
+
+    /// <summary>Ein Mauerstueck fuer den Schatten als glatter Quader; eine Fenstermauer als vier Quader rund um die Oeffnung (erzeuge_ruine.py, mauer).</summary>
+    private static Vector3[] Quader(Aabb a, bool fenster)
+    {
+        static IEnumerable<Vector3> Einer(Vector3 von, Vector3 bis) => new BoxMesh { Size = bis - von }.GetFaces().Select(e => e + ((von + bis) / 2f));
+        const float Halb = 0.2f, Unten = 1.08f, Oben = 2.52f;
+        var (v, b) = (a.Position, a.End);
+        return fenster
+            ? [.. Einer(v, b with { Y = Unten }), .. Einer(v with { Y = Oben }, b), .. Einer(v with { Y = Unten }, new Vector3(-Halb, Oben, b.Z)), .. Einer(new Vector3(Halb, Unten, v.Z), b with { Y = Oben })]
+            : [.. Einer(v, b)];
     }
 
     /// <summary>Netz mit mehreren einfarbigen Flaechen zu einer Flaeche mit Eckenfarben: ein Zeichenaufruf statt fuenf.</summary>
@@ -387,7 +395,7 @@ public sealed partial class RpgBuehne : Node3D
             m.SetInstanceColor(n, farbe);
             m.SetInstanceCustomData(n++, angaben);
         }
-        void Stueck(int form, Transform3D lage, Color farbe, float hell) => Dazu(_stuecke, ref stuecke, lage, farbe, new Color(form, hell, 0));
+        void Stueck(int form, Transform3D lage) => Dazu(_stuecke, ref stuecke, lage, Colors.White, new Color(form, 0, 0));
         void Fleck(Vector3 o, float g, float a) => Dazu(_scheine, ref scheine, new Transform3D(Basis.FromScale(new Vector3(g, 1, g)), new Vector3(o.X, 0.022f, o.Z)), new Color(0.01f, 0.01f, 0.03f, a), new Color(0, 0, 0));
         void Schein(Vector3 o, float g, Color f) => Dazu(_scheine, ref scheine, new Transform3D(Basis.FromScale(Vector3.One * g), o), f, new Color(1, 0, 0));
 
@@ -420,13 +428,13 @@ public sealed partial class RpgBuehne : Node3D
         {
             var o = Mischen(s.Nr, s.Ort, anteil) + new Vector3(0, 0.55f + (MathF.Sin((_zeit * 2.6f) + s.Nr) * 0.09f) + (0.5f * MathF.Max(0, 0.35f - s.Alter)), 0);
             var g = MathF.Min(1, s.Alter * 4f) * 1.45f;
-            Stueck(0, new Transform3D(new Basis(Vector3.Up, _zeit * 1.5f).Scaled(Vector3.One * g), o), Colors.White, Glut);
+            Stueck(0, new Transform3D(new Basis(Vector3.Up, _zeit * 1.5f).Scaled(Vector3.One * g), o));
             Schein(o + new Vector3(0, 0.05f, 0), 1.15f + (MathF.Sin((_zeit * 4f) + s.Nr) * 0.1f), new Color(0.16f, 0.75f, 0.62f, 0.8f));
         }
         foreach (var k in _welt.Funken)
         {
             var o = Mischen(k.Nr, k.Ort, anteil) + new Vector3(0, 1.05f, 0);
-            Stueck(1, new Transform3D(new Basis(Vector3.Up, _zeit * 9f).Scaled(Vector3.One * 1.5f), o), Colors.White, Glut);
+            Stueck(1, new Transform3D(new Basis(Vector3.Up, _zeit * 9f).Scaled(Vector3.One * 1.5f), o));
             Schein(o, 1.3f, new Color(1f, 0.55f, 0.18f, 1f));
             for (var i = 1; i < 5; i++) { Schein(o - (Welt(k.Tempo) * 0.016f * i), 0.62f - (i * 0.1f), new Color(1f, 0.45f, 0.12f, 0.8f - (i * 0.15f))); }
         }
@@ -458,7 +466,7 @@ public sealed partial class RpgBuehne : Node3D
         _seelenlicht.LightEnergy = Mathf.MoveToward(_seelenlicht.LightEnergy, nah is null ? 0 : 1.6f, zeit * 5f);
         if (nah is not null) { _seelenlicht.Position = Welt(nah.Ort, 0.9f); }
 
-        _teilchen.Weiter(zeit, (lage, farbe) => Stueck(2, lage, farbe, 1f));
+        _teilchen.Weiter(zeit, (o, g, drehung, farbe) => Dazu(_scheine, ref scheine, new Transform3D(Basis.FromScale(Vector3.One * g), o), farbe, new Color(2, drehung, 0)));
         _scheine.VisibleInstanceCount = scheine;
         _stuecke.VisibleInstanceCount = stuecke;
 
