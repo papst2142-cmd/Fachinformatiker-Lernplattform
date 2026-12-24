@@ -36,6 +36,18 @@ public partial class Haupt
 
     private static bool AusApp => AustauschOrdner() is not null;
 
+    /// <summary>A 1.67.4 (EE-W7): Ordner des Austauschs, wenn die App die Lern-Probe wuenscht (Uebergabe lern_probe), sonst null.</summary>
+    internal static string? LernProbeOrdner() =>
+        AustauschOrdner() is { } ordner && Uebergabe.Lesen(Austausch.Lesen(Path.Combine(ordner, Austausch.UebergabeDatei))) is { LernProbe.Length: > 0 }
+            ? ordner : null;
+
+    /// <summary>A 1.67.4 (EE-W7): Farbwelt der App fuer die Lern-Probe ("darstellung|grundfarbe|hintergrund") oder null.</summary>
+    internal static string? LernProbeFarbwelt() =>
+        AustauschOrdner() is { } ordner && Uebergabe.Lesen(Austausch.Lesen(Path.Combine(ordner, Austausch.UebergabeDatei))) is { LernProbe: { Length: > 0 } f }
+            ? f : null;
+
+    private static bool LernProbeGewuenscht() => LernProbeOrdner() is not null || GodotLernen.ProbeArgumente.Lesen().Contains("--lernstart");
+
     private Uebergabe? _uebergabe;
     private GrafikwegStand? _grafikweg;
     private int _messPhase = -1;
