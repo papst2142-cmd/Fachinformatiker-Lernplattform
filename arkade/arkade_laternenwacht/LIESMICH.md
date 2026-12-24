@@ -28,5 +28,5 @@ Der Held ist die Figur, die die App mitgibt. Skelettkrieger, Aschling und Seelen
     … -- --rpg-probe --rpg-zaehlen                 # höchste Zeichenaufrufe und Dreiecke einer ganzen Runde
     … -- --rpg-probe --rpg-messen                  # ganze Runde messen: Faust um den Bügel, Durchdringung der Figuren, Blick ins Leere
     … -- --rpg-probe --rpg-messen ohne-bild        # dasselbe schneller, ohne Blick ins Leere
-Gegenproben dazu (die Messung muss dann Fehler zeigen): `--rpg-ohne-faust`, `--rpg-ohne-abstand`. `--rpg-ohne-seelen`: der automatische
+Gegenproben dazu (die Messung muss dann Fehler zeigen): `--rpg-ohne-faust`, `--rpg-ohne-abstand`, `--rpg-ohne-ausweichen` (Laterne). `--rpg-ohne-seelen`: der automatische
 Spieler gibt keine Seelen aus und verliert meist, damit auch der Fall des Helden gemessen wird.

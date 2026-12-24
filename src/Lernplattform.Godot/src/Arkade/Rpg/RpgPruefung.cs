@@ -18,6 +18,15 @@ public sealed class RpgPruefung
     private readonly List<float> _versatz = [], _ruck = [];
     private int _bilder, _bilderInnen;
 
+    private readonly SortedDictionary<string, (float Tief, int Innen, int Bilder)> _laterne = new(StringComparer.Ordinal);
+
+    /// <summary>Wie tief steckt der Koerper in der Laterne (Meter)?</summary>
+    public void Laterne(string tun, float tief)
+    {
+        var d = _laterne.GetValueOrDefault(tun);
+        _laterne[tun] = (MathF.Max(d.Tief, tief), d.Innen + (tief > 0.002f ? 1 : 0), d.Bilder + 1);
+    }
+
     /// <summary>Tiefste Durchdringung zweier Figuren in diesem Bild (Meter, 0 = keine).</summary>
     public void Figuren(IReadOnlyList<RpgFigur> alle, float zeit)
     {
@@ -107,6 +116,7 @@ public sealed class RpgPruefung
         {
             yield return Z(F($"Griff {tun}: Stange vor der Handflaeche {g.NahAuf * 1000:0} bis {g.WeitAuf * 1000:0} mm, Finger reichen mindestens {g.Um:0} Grad herum, weitester Finger {g.Finger * 1000:0} mm, schief hoechstens {g.Schief:0} Grad, {g.Bilder} Bilder"));
         }
+        foreach (var (tun, l) in _laterne) { yield return Z(F($"Laterne {tun}: steckt in {l.Innen} von {l.Bilder} Bildern im Koerper, hoechstens {l.Tief * 1000:0} mm")); }
         foreach (var (wer, w) in _weit) { yield return $"Platz {wer}: {string.Join(' ', w.Weit.Select(x => (x * 100).ToString("0", CultureInfo.InvariantCulture)))} cm, {w.Bilder} Bilder"; }
         static float Anteil(List<float> l, float a) { l.Sort(); return l.Count == 0 ? 0 : l[(int)((l.Count - 1) * a)] * 100; }
         yield return Z(F($"Auseinanderruecken im Bild: Mitte {Anteil(_versatz, 0.5f):0.0}, 99 von 100 unter {Anteil(_versatz, 0.99f):0.0}, hoechstens {Anteil(_versatz, 1f):0.0} cm; Aenderung je Bild 99 von 100 unter {Anteil(_ruck, 0.99f):0.0}, hoechstens {Anteil(_ruck, 1f):0.0} cm"));

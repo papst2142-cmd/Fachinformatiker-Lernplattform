@@ -20,6 +20,7 @@ public sealed partial class RpgFigur : Node3D
     private AnimationTree _baum = null!;
     private Skeleton3D _skelett = null!;
     private RpgFaust _faust = null!;
+    private RpgLaternenlage _laternenlage = null!;
     private ShaderMaterial? _haut;
     private Shader? _zerfallHaut;
     private MeshInstance3D? _netz;
@@ -102,7 +103,7 @@ public sealed partial class RpgFigur : Node3D
     {
         // Laterne in der linken Hand: haengt immer senkrecht, deshalb an der Figur und nicht am Knochen (Lage siehe Haltung)
         _faust = new RpgFaust(_skelett);
-        _bein = [(_skelett.FindBone("thigh_l"), _skelett.FindBone("calf_l")), (_skelett.FindBone("calf_l"), _skelett.FindBone("foot_l"))];
+        _laternenlage = new RpgLaternenlage(_skelett);
         Laterne = new Node3D();
         AddChild(Laterne);
         Laterne.AddChild(new MeshInstance3D { Mesh = teile("laterne"), MaterialOverride = haut.Stein, CastShadow = GeometryInstance3D.ShadowCastingSetting.Off });
@@ -303,11 +304,7 @@ public sealed partial class RpgFigur : Node3D
         var (griff, achse) = _faust.Schliessen(_skelett);
         var lage = GlobalTransform.AffineInverse() * _skelett.GlobalTransform;
         (griff, achse) = (lage * griff, (lage.Basis * achse).Normalized());
-        // Buegel laengs in der Faust, die Laterne haengt darunter und pendelt nur um den Buegel
-        var tief = (Vector3.Down - (achse * Vector3.Down.Dot(achse))).Normalized();
-        var ruhe = new Basis(achse, -tief, achse.Cross(-tief));
-        _pendel = Mathf.Lerp(_pendel, Ausweichwinkel(griff, ruhe, lage), 1f - MathF.Exp(-18f * zeit));
-        Laterne.Transform = new Transform3D(ruhe * new Basis(Vector3.Right, _pendel + (MathF.Sin(Time.GetTicksMsec() * 0.004f) * 0.03f)), griff);
+        Laterne.Transform = _laternenlage.Haengen(griff, achse, lage, zeit, MathF.Sin(Time.GetTicksMsec() * 0.004f) * 0.03f);
         if (Pruefung is not null) { GriffMessen(griff, achse, lage); }
     }
 
@@ -323,6 +320,7 @@ public sealed partial class RpgFigur : Node3D
         // die Stange dort messen, wo die Laterne wirklich haengt
         var l = lage.AffineInverse() * Laterne!.Transform;
         Pruefung!.Griff(tun, _faust.Messen(_skelett, l.Origin, l.Basis.X));
+        Pruefung.Laterne(tun, _laternenlage.Messen(Laterne.Transform, lage));
     }
 
     private RpgGlied[]? _glieder;
@@ -371,39 +369,6 @@ public sealed partial class RpgFigur : Node3D
         var g = _art == WesenArt.Held && _blitz is not null ? 1f : Groesse / 1.80f;
         return [.. _glieder.Select(x => (x.Name, w * _skelett.GetBoneGlobalPose(x.Von).Origin, w * _skelett.GetBoneGlobalPose(x.Bis).Origin, x.Dicke * g))];
     }
-
-    private float _pendel;
-
-    /// <summary>Haengt die Laterne am Bein an, pendelt sie so weit zur Seite, wie noetig ist, damit sie nicht hindurchgeht (hoechstens 40 Grad).</summary>
-    private float Ausweichwinkel(Vector3 griff, Basis ruhe, Transform3D lage)
-    {
-        var beine = Array.ConvertAll(_bein, b => (A: lage * _skelett.GetBoneGlobalPose(b.Oben).Origin, B: lage * _skelett.GetBoneGlobalPose(b.Unten).Origin));
-        float Frei(float winkel)
-        {
-            var hin = ruhe * new Basis(Vector3.Right, winkel) * Vector3.Down;
-            var frei = float.MaxValue;
-            foreach (var (a, b) in beine)
-            {
-                foreach (var tiefe in new[] { 0.14f, 0.36f })
-                {
-                    var ort = griff + (hin * tiefe);
-                    frei = MathF.Min(frei, ort.DistanceTo(Geometry3D.GetClosestPointToSegment(ort, a, b)));
-                }
-            }
-            return frei;
-        }
-        var (bester, weit) = (0f, Frei(0f));
-        for (var i = 1; i <= 14 && weit < Beinabstand; i++)
-        {
-            foreach (var w in new[] { i * 0.05f, -i * 0.05f }) { if (Frei(w) is var f && f > weit) { (bester, weit) = (w, f); } }
-        }
-        return bester;
-    }
-
-    /// <summary>Dicke des Beins samt Stiefel und halbe Laterne.</summary>
-    private const float Beinabstand = 0.155f;
-
-    private (int Oben, int Unten)[] _bein = [];
 
     public bool Beschaeftigt => (bool)_baum.Get(GanzAktiv);
 }

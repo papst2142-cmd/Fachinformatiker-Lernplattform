@@ -17,7 +17,7 @@ namespace Lernplattform.GodotSpiel.Arkade.Rpg;
 /// (Bilder nach Spielsekunden, danach Ende), <c>--rpg-tafel beginn|pause|ende</c>, <c>--rpg-nah 0.5</c> (Kamera naeher), <c>--rpg-rundum</c> (Laterne nah aus vier Richtungen),
 /// <c>--rpg-eingabeprobe</c>, <c>--rpg-zaehlen</c> (hoechste Zeichenlast der ganzen Runde, danach Ende),
 /// <c>--rpg-messen [ohne-bild]</c> (Faust, Durchdringung, Blick ins Leere ueber die ganze Runde), <c>--rpg-ohne-seelen</c> (automatischer
-/// Spieler ohne Seelen), Gegenproben <c>--rpg-ohne-faust</c> und <c>--rpg-ohne-abstand</c>.
+/// Spieler ohne Seelen), Gegenproben <c>--rpg-ohne-faust</c>, <c>--rpg-ohne-abstand</c> und <c>--rpg-ohne-ausweichen</c> (Laterne).
 /// </summary>
 public sealed partial class LaternenwachtSpiel : ArkadeSpiel
 {
@@ -93,6 +93,7 @@ public sealed partial class LaternenwachtSpiel : ArkadeSpiel
         if (Hat("--rpg-zaehlen")) { Zaehlen(); }
         if (Hat("--rpg-ohne-faust")) { _buehne.Heldfigur.HandOffen = true; }
         RpgAbstand.Aus = Hat("--rpg-ohne-abstand");
+        RpgLaternenlage.Aus = Hat("--rpg-ohne-ausweichen");
         if (Hat("--rpg-messen")) { Messen(); }
     }
 
