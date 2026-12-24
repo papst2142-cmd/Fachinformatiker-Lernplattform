@@ -12,7 +12,7 @@ public sealed partial class ArkadeTon : Node
     public const string Kanal = "Arkade";
 
     /// <summary>Grundpegel (dB) aller Spiele und um so viel leiser beginnt ein Spiel; nach <see cref="Anlauf"/> Sekunden gilt der Grundpegel.</summary>
-    public const float Grundpegel = -4, StartLeiser = -9, Anlauf = 5;
+    public const float Grundpegel = -3, StartLeiser = -7, Anlauf = 5;
 
     /// <summary>Nur fuer die Gegenprobe des Wirts (<c>--pegel-alt</c>): alles so laut wie vor diesem Baustein.</summary>
     public static bool Aus { get; set; }
@@ -25,7 +25,6 @@ public sealed partial class ArkadeTon : Node
         ProcessMode = ProcessModeEnum.Always;
         if (Aus)
         {
-            SetProcess(false);
             return;
         }
         if (AudioServer.GetBusIndex(Kanal) < 0)
@@ -35,7 +34,7 @@ public sealed partial class ArkadeTon : Node
             AudioServer.SetBusName(nr, Kanal);
             AudioServer.SetBusSend(nr, "Master");
             // laute Toene (Gong, Knall) heben sich nur noch wenig von den leisen ab
-            AudioServer.AddBusEffect(nr, new AudioEffectCompressor { Threshold = -24, Ratio = 4, AttackUs = 2000, ReleaseMs = 180 });
+            AudioServer.AddBusEffect(nr, new AudioEffectCompressor { Threshold = -18, Ratio = 2.5f, AttackUs = 2000, ReleaseMs = 180 });
             AudioServer.AddBusEffect(nr, new AudioEffectHardLimiter { CeilingDb = -3 });
         }
         Pegel();
@@ -58,8 +57,11 @@ public sealed partial class ArkadeTon : Node
     public override void _Process(double delta)
     {
         _zeit += (float)delta;
-        Pegel();
-        if (_zeit > Anlauf)
+        if (!Aus)
+        {
+            Pegel();
+        }
+        if (Aus || _zeit > Anlauf)
         {
             SetProcess(false);
         }
