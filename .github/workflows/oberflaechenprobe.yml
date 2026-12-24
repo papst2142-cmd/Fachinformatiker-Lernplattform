@@ -274,9 +274,7 @@ jobs:
           emulator-options: -no-window -gpu swangle_indirect -no-snapshot -noaudio -no-boot-anim
           # wie das Tablet ohne Tastatur: das Geraeteprofil pixel_c bringt eine Hardware-Tastatur mit, dann zeigt Godot keine
           # Bildschirmtastatur (Lauf 51485008769, Gegenprobe Android-Textfeld zeigte sie)
-          pre-emulator-launch-script: |
-            c="$ANDROID_AVD_HOME/test.avd/config.ini"; [ -f "$c" ] || c=$(ls ~/.android/avd/*.avd/config.ini | head -n 1)
-            sed -i '/^hw.keyboard[ =]/d' "$c"; echo "hw.keyboard=no" >> "$c"; grep -n "hw.keyboard\|hw.device.name" "$c"
+          pre-emulator-launch-script: bash werkzeuge/oberflaechenprobe/avd_ohne_tastatur.sh
           script: bash werkzeuge/oberflaechenprobe/emulator.sh aus/Ansicht_x86_64.apk aus/Spiel_x86_64.apk ${{ env.N }} emulator "$(ls aus/app/*-Signed.apk | head -n 1)"
       - name: Auswertung
         if: always()
