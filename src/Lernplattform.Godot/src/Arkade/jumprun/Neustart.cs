@@ -27,7 +27,7 @@ public sealed partial class Neustart : ArkadeSpiel
     private ShaderMaterial _pingFarbe = null!, _schild = null!;
     private MultiMesh _schein = null!, _zellen = null!;
     private readonly List<(Vector3 Ort, Color Farbe, float Groesse, float Alter, float Dauer)> _blitze = [];
-    private Vector3 _pingOrt, _schildZu;
+    private Vector3 _pingOrt, _schildRichtung = new(1, 0, 0);
     private float _rest, _zeit, _stromZiel, _strom, _kameraY, _schildAn, _wackeln;
     private bool _dauerfeuer, _springen, _aktion, _waffe;
     private Einstellung _einstellung = new();
@@ -280,9 +280,9 @@ public sealed partial class Neustart : ArkadeSpiel
                 break;
             case Was.PingFaengt:
                 _blitze.Add((ort, orange, 0.6f, 0, 0.25f));
-                _schildZu = ort;
                 _schildAn = 0.6f;
                 _pingOrt = new(Mathf.Lerp(_lauf.X, e.X, 0.35f), Mathf.Lerp(_lauf.Y + 1, e.Y, 0.35f), 0.2f);
+                _schildRichtung = ort - _pingOrt;
                 break;
             case Was.Getroffen:
                 _wackeln = 0.3f;
@@ -403,7 +403,7 @@ public sealed partial class Neustart : ArkadeSpiel
             _pingOrt.X += _lauf.Vx * dt;
         }
         _ping.Position = _pingOrt;
-        var ziel = _schildAn > 0 ? _schildZu - _pingOrt : new Vector3(_lauf.Blick, 0, 0.9f);
+        var ziel = _schildAn > 0 ? _schildRichtung : new Vector3(_lauf.Blick, 0, 0.9f);
         _ping.Rotation = new(-MathF.Atan2(ziel.Y, new Vector2(ziel.X, ziel.Z).Length()), MathF.Atan2(ziel.X, ziel.Z), 0);
         // leer = Gesicht dunkel, laedt = flackert auf
         _pingFarbe.SetShaderParameter("hell", _lauf.PingLadung >= 1 ? 1.4f : 0.35f + (0.3f * MathF.Sin(_zeit * 9)));
