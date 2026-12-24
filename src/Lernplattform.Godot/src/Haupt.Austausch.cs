@@ -525,8 +525,14 @@ public partial class Haupt
                 FingerAlleLos(Eingabemessung.Grund.Fokus); // A 1.67.2 (GU-45al)
             }
         }
+        else if (what == NotificationApplicationFocusIn)
+        {
+            _padFokusWeg = false;
+        }
         else if (what == NotificationApplicationFocusOut)
         {
+            // Patch 2a (SL 631): ohne Fokus zaehlt der Controller nicht (wie die Tastatur), gehaltene Knoepfe erst nach neuem Druck
+            _padFokusWeg = !EingabeOhneLoesung;
             GehTastenLoslassen();
             // A 1.67.2 (GU-45al): auch Finger und Sticks (eine Systemgeste nimmt den Fokus mitten im Druck, ihr Loslassen kommt nie)
             FingerAlleLos(Eingabemessung.Grund.Fokus);

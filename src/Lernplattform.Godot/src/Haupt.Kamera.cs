@@ -52,6 +52,8 @@ public partial class Haupt
             var ordner = Path.GetDirectoryName(kern.Schreiber.Lernstand.Pfad)!;
             var werte = new Einstellungen(ordner).Laden();
             Tastenbelegung.Aktuell = Tastenbelegung.Lesen(werte);
+            // Patch 2a (SL 631, GU-45ax): Controller-Belegung (mit noch nicht uebernommenem Wunsch) und Godot-Aktionen
+            ControllerLesen(ordner, werte);
             Gehbedienung.AntippenAn = Gehbedienung.Lesen(werte);
             Umsehbedienung.Uebernehmen(werte);
             Ichwackeln.Uebernehmen(werte);
@@ -78,6 +80,8 @@ public partial class Haupt
         // S 0.82.0 (P12-959): im Bildvergleich "nur die Stadt" sind Kopfzeile und Tafel ausgeblendet, nichts verdeckt das Bild
         // (kein Versatz; das Werkzeug hat keinen Spiel-HUD)
         f.Frei = BilderprobeNurStadt ? (0, 0) : (KameraFreiBildpunkte.Oben / _punktFaktor, KameraFreiBildpunkte.Unten / _punktFaktor);
+        // Patch 2a (SL 631): Sticks des Controllers vor dem Takt (gleicher Weg wie die Bildschirm-Sticks)
+        ControllerTakt(f);
         f.Takt(dt);
         // linker Stick fuer das Gehen des naechsten Bilds (Haupt.Bewegen: vor = -Y), Drehung fuer die Gehrichtung
         var (vor, seit) = f.StickGehen(dt);
@@ -243,6 +247,8 @@ public partial class Haupt
         }
         HudRund.AlleLos();
         _stick = Vector2.Zero;
+        // Patch 2a (SL 631): auch der Controller (gehaltene Knoepfe, Sticks)
+        ControllerAllesLos();
     }
 
     partial void EingabeVorherKarte(InputEvent e, ref bool verbraucht)

@@ -69,6 +69,8 @@ public partial class Haupt
         };
         _spielTafel = new Tafel(_tafelSitzung, TafelVerlassen, LernWege());
         _spielTafel.Gezeichnet += () => _tafelNeuZeichnen = true;
+        // Patch 2a (GU-45ax): Tafel „Controller“ speichert ueber den Wunsch an die App
+        _spielTafel.ControllerSpeichern = ControllerSpeichern;
         if (kern.Spiel is { } spiel)
         {
             // A 1.67.0 (GU-45b Punkt 1): Knoepfe des Fahrplans (Zug, Paket laden, suchen) zuerst, alles andere wie bisher die Tafel
@@ -138,6 +140,7 @@ public partial class Haupt
         }
         KurzhinweisTakt(dt);
         TafelSchrittTakt(dt);
+        _spielTafel?.ControllerTakt(Time.GetTicksMsec() / 1000.0);
         // Umstieg Godot (L11): Start-Test des Godot-Spiels (nur mit --startmessung, Haupt.StartMessung.cs)
         StartmessungTakt();
         KnopfZeitTakt();
@@ -208,6 +211,8 @@ public partial class Haupt
         {
             HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled,
             SizeFlagsVertical = Godot.Control.SizeFlags.ExpandFill,
+            // Patch 2a (SL 631): das mit dem Controller gewaehlte Feld rollt ins Bild
+            FollowFocus = true,
         };
         LeisteStil(_tafelRolle);
         _tafelRolle.GetVScrollBar().VisibilityChanged += () => { if (_spaltenRand is { } r) { MitteSetzen(r); } };

@@ -212,6 +212,22 @@ public sealed class Controllerbelegung
         return json;
     }
 
+    /// <summary>
+    /// Patch 2a (Weisung GU-45ax): die Belegung als Text fuer die Karte „Steuerung“ der App (eine Zeile je Aufgabe mit Knopf, dazu die
+    /// Sticks), dieselben Namen wie die Tafel „Controller“ im Spiel.
+    /// </summary>
+    public IEnumerable<string> Zeilen()
+    {
+        yield return StickGehen == StickLinks ? "Gehen: linker Stick · Kamera: rechter Stick" : "Gehen: rechter Stick · Kamera: linker Stick";
+        foreach (var (id, text, _) in Aufgaben)
+        {
+            if (Knopf(id) is { Length: > 0 } knopf)
+            {
+                yield return $"{text}: {Anzeige(knopf)}";
+            }
+        }
+    }
+
     /// <summary>Speichern (Standard = Schluessel entfernen).</summary>
     public bool Speichern(Einstellungen einstellungen) => einstellungen.Aendern(Schreiben);
 

@@ -41,6 +41,8 @@ public partial class Haupt : StadtBild
         Lernplattform.Core.Spiel.Probe.Bahnuebergang.NeuImProzess();
         // Phase 2: die Zurueck-Taste des Handys beendet Godot nicht selbst (zuerst schliesst sie die Tafel, Haupt.Austausch)
         GetTree().QuitOnGoBack = false;
+        // Patch 2a (SL 631): Controller abgezogen = alles los
+        Input.JoyConnectionChanged += ControllerVerbindung;
         if (AustauschStart())
         {
             return;
