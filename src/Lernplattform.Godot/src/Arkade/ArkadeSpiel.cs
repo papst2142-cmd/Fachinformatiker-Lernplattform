@@ -19,6 +19,7 @@ public abstract partial class ArkadeSpiel : Node
 
     private readonly HashSet<string> _erfolge = new(StringComparer.Ordinal);
     private bool _zuEnde;
+    private ArkadeTon _ton = null!;
 
     protected ArkadeKontext Kontext { get; private set; } = null!;
 
@@ -34,8 +35,12 @@ public abstract partial class ArkadeSpiel : Node
         Kontext = kontext;
         Geraet = new ArkadeGeraet(kontext.Touch);
         AddChild(Geraet);
+        AddChild(_ton = new ArkadeTon());
         Beginnen();
     }
+
+    /// <summary>Rufen, wenn das Spiel nach seiner Starttafel wirklich anfaengt: die Lautstaerke kommt dann noch einmal sanft hoch.</summary>
+    protected void SanftAnfangen() => _ton.VonVorn();
 
     /// <summary>Hier baut das Spiel seine Welt auf (der <see cref="Kontext"/> ist gesetzt).</summary>
     protected abstract void Beginnen();
