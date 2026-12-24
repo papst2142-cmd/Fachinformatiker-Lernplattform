@@ -96,7 +96,9 @@ for r in $(seq 1 $n); do
         read -r fx fy <<< "$(echo "$lz" | grep -oE " lage -?[0-9]+ -?[0-9]+" | awk '{print $2, $3}')"
         echo "RUNDE $r: Lernseite $(echo "$lz" | grep -oE "rollen [0-9 ]+rollen_max [0-9]+ fenster [0-9]+ [0-9]+ lage -?[0-9]+ -?[0-9]+")"
         if [ -n "${rh:-}" ]; then
-          x=$((rx + rb / 2 + ${fx:-0})); o=$((ry + rh / 5 + ${fy:-0})); u=$((ry + rh * 4 / 5 + ${fy:-0}))
+          # Zuege in der oberen Haelfte: unten steht das Antwortfeld (TextEdit behaelt den Finger wie jedes Eingabefeld; Lauf 51644528196:
+          # der Zug nach oben begann dort, der nach unten stiess oben an, darum rollte nichts)
+          x=$((rx + rb / 2 + ${fx:-0})); o=$((ry + rh / 10 + ${fy:-0})); u=$((ry + rh * 2 / 5 + ${fy:-0}))
           for i in 1 2 3; do adb shell input swipe $x $u $x $o 300; sleep 0.5; adb shell input swipe $x $o $x $u 300; sleep 0.5; done
         fi
         sleep 1; adb exec-out screencap -p > "$aus/runde${r}_gerollt.png" 2>/dev/null || true
