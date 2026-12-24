@@ -131,10 +131,13 @@ public sealed partial class ArkadeSchild : Node3D
             }
         }
 
+        private const float KnopfSchrift = 0.46f;
+
         private static float Breite(Font f, ArkadeZeichen z, float h) => z.Form switch
         {
             ArkadeZeichenForm.Taste or ArkadeZeichenForm.Wort => Math.Max(h * 0.84f, f.GetStringSize(z.Text, HorizontalAlignment.Left, -1, (int)(h * 0.5f)).X + (h * 0.4f)),
-            ArkadeZeichenForm.Knopf => h * 0.84f,
+            // rund, solange der Name hineinpasst; „Start“ wird laenglich
+            ArkadeZeichenForm.Knopf => z.Text.Length <= 2 ? h * 0.84f : f.GetStringSize(z.Text, HorizontalAlignment.Left, -1, (int)(h * 0.84f * KnopfSchrift)).X + (h * 0.5f),
             ArkadeZeichenForm.MausZeigen => h * 0.95f,
             _ => h * 0.62f,
         };
@@ -158,8 +161,8 @@ public sealed partial class ArkadeSchild : Node3D
                     Mitte(z.Text, Hell, r.Size.Y * 0.5f);
                     break;
                 case ArkadeZeichenForm.Knopf:
-                    DrawCircle(r.GetCenter(), r.Size.Y / 2, z.Text switch { "A" => new("4fae5a"), "B" => new("c8504a"), "X" => new("3f7fd0"), "Y" => new("d0a02f"), _ => new("5a6b8c") }, true, -1, true);
-                    Mitte(z.Text, Colors.White, r.Size.Y * (z.Text.Length > 1 ? 0.46f : 0.62f));
+                    Rund(r, z.Text switch { "A" => new("4fae5a"), "B" => new("c8504a"), "X" => new("3f7fd0"), "Y" => new("d0a02f"), _ => new("5a6b8c") }, (int)(r.Size.Y / 2));
+                    Mitte(z.Text, Colors.White, r.Size.Y * (z.Text.Length > 1 ? KnopfSchrift : 0.62f));
                     break;
                 default:
                     Maus(z.Form, r);
