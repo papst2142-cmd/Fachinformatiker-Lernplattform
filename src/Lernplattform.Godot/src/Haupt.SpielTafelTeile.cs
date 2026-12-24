@@ -16,7 +16,26 @@ public partial class Kasten : Container
     public float Ecken;
     public Vector4 Innen;   // links, oben, rechts, unten
     public float MindestHoehe;
-    public Action? Klick;
+    /// <summary>
+    /// Tippen/Klicken. Patch 2a (SL 631): ein Kasten mit Klick ist auch mit Controller und Tastatur waehlbar (Godots Fokus, ui_up/down,
+    /// ui_focus_next/prev) und loest mit ui_accept aus. Der Rahmen der Wahl erscheint nur, wenn sie von Controller oder Tastatur kommt
+    /// (Godot verbirgt den Fokus nach einem Mausklick oder Tippen: <c>HasFocus(true)</c>), Maus und Finger sehen nichts Neues.
+    /// </summary>
+    public Action? Klick
+    {
+        get => _klick;
+        set
+        {
+            _klick = value;
+            FocusMode = value is null ? FocusModeEnum.None : FocusModeEnum.All;
+        }
+    }
+
+    private Action? _klick;
+
+    /// <summary>Farbe des Rahmens der Wahl (Controller/Tastatur); setzt die Tafel aus der Farbwelt.</summary>
+    public static Color WahlFarbe = new(0.13f, 0.83f, 0.93f);
+
     private Vector2 _druck;
     private bool _gedrueckt;
 
@@ -31,18 +50,37 @@ public partial class Kasten : Container
 
     public override void _Notification(int what)
     {
+        if (what is (int)NotificationFocusEnter or (int)NotificationFocusExit)
+        {
+            QueueRedraw();
+        }
         if (what == NotificationSortChildren && Kind() is { } kind)
         {
             FitChildInRect(kind, new Rect2(Innen.X, Innen.Y, Math.Max(0, Size.X - Innen.X - Innen.Z), Math.Max(0, Size.Y - Innen.Y - Innen.W)));
         }
     }
 
-    public override void _Draw() => TafelMalen.Flaeche(this, new Rect2(Vector2.Zero, Size), Fuellung, Bis, Rand, RandBreite, Ecken);
+    public override void _Draw()
+    {
+        TafelMalen.Flaeche(this, new Rect2(Vector2.Zero, Size), Fuellung, Bis, Rand, RandBreite, Ecken);
+        if (Klick is not null && HasFocus(true))
+        {
+            var breite = Math.Max(2f, RandBreite * 2);
+            TafelMalen.Flaeche(this, new Rect2(Vector2.Zero, Size), Colors.Transparent, null, WahlFarbe, breite, Ecken);
+        }
+    }
 
     public override void _GuiInput(InputEvent e)
     {
         if (Klick is null)
         {
+            return;
+        }
+        // Patch 2a (SL 631): Controller (Knopf von „Handeln“) oder Tastatur bestaetigt die sichtbare Wahl
+        if (HasFocus(true) && e.IsActionPressed("ui_accept", false, true))
+        {
+            AcceptEvent();
+            Klick();
             return;
         }
         // Tippen/Klicken: druecken und loslassen ohne grosses Ziehen (Ziehen rollt den Bildlauf)

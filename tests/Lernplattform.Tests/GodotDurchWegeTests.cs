@@ -120,14 +120,48 @@ public sealed class GodotDurchWegeTests
         Assert.Equal((1, 850), w.Erholung(0));
         var z = w.Zeilen();
         Assert.StartsWith("Durchsicht-Wege (Messung, naechster Weg je Durchsicht-Abschnitt, 1 Wechsel, jetzt Weg 2;", z[0], StringComparison.Ordinal);
-        Assert.Equal("  Weg 1 (Gitter, Haus zuerst): 1 Abschnitte, Dauer 100 Bilder in 4.0 s, 25.0 B/s, Mitte 30.0 ms, 95 % 50.0 ms, Abstand Mittel 40.0 ms (Streuung 10.0), GPU Mittel 20.00 ms (Streuung 0.00), CPU Mittel 3.00 ms (Streuung 0.00)", z[1]);
-        Assert.Equal("    Beginn (Einbruch): 40 Bilder, Abstand Mittel 50.0 ms (Streuung 0.0), GPU Mittel 30.00 ms (Streuung 0.00), CPU Mittel 3.00 ms (Streuung 0.00)", z[2]);
+        Assert.Equal("  Weg 1 (Gitter, Haus zuerst): 1 Abschnitte, Dauer 100 Bilder in 4.0 s, 25.0 B/s, Mitte 30.0 ms, 95 % 50.0 ms, Abstand Mittel 40.0 ms (Streuung 10.0), GPU Mittel 20.00 ms (Streuung 0.00), CPU Mittel 3.00 ms (Streuung 0.00), Aufrufe Mittel 0.0 (Streuung 0.0), neue Shader-Uebersetzungen 0", z[1]);
+        Assert.Equal("    Beginn (Einbruch): 40 Bilder, Abstand Mittel 50.0 ms (Streuung 0.0), GPU Mittel 30.00 ms (Streuung 0.00), CPU Mittel 3.00 ms (Streuung 0.00), Aufrufe Mittel 0.0 (Streuung 0.0)", z[2]);
         // Ende = erste 3 s danach: 20 x 40 ms + 220 x 10 ms (die normalen Bilder zaehlen noch zum Ende, nicht zu "ohne")
-        Assert.Equal("    Ende (Erholung): 240 Bilder, Abstand Mittel 12.5 ms (Streuung 8.3), GPU Mittel 4.50 ms (Streuung 1.66), CPU Mittel 2.00 ms (Streuung 0.00)", z[3]);
+        Assert.Equal("    Ende (Erholung): 240 Bilder, Abstand Mittel 12.5 ms (Streuung 8.3), GPU Mittel 4.50 ms (Streuung 1.66), CPU Mittel 2.00 ms (Streuung 0.00), Aufrufe Mittel 0.0 (Streuung 0.0)", z[3]);
         Assert.Equal("    Erholung bis normal: 1 mal, Mittel 0.85 s, hoechstens 0.85 s, nicht erholt in 15 s: 0 mal", z[4]);
-        Assert.Equal("    Bildanteil 35-60 %: 100 Bilder, Abstand Mittel 40.0 ms (Streuung 10.0), GPU Mittel 20.00 ms (Streuung 0.00), CPU Mittel 3.00 ms (Streuung 0.00)", z[5]);
-        Assert.Equal("  Weg 2 (Gitter, Haus normal): 0 Abschnitte, Dauer noch kein Bild", z[6]);
+        Assert.Equal("    Bildanteil 35-60 %: 100 Bilder, Abstand Mittel 40.0 ms (Streuung 10.0), GPU Mittel 20.00 ms (Streuung 0.00), CPU Mittel 3.00 ms (Streuung 0.00), Aufrufe Mittel 0.0 (Streuung 0.0)", z[5]);
+        Assert.Equal("  Weg 2 (Gitter, Haus normal): 0 Abschnitte, Dauer noch kein Bild, neue Shader-Uebersetzungen 0", z[6]);
         Assert.StartsWith("  ohne Durchsicht (Vergleich): ", z[^1], StringComparison.Ordinal);
+    }
+
+    /// <summary>
+    /// Patch 2a (Weisung GU-45aw "Fuer 2a besonders"): je Weg und ohne Durchsicht auch die Aufrufe je Bild (Mittel, Streuung) und die
+    /// neuen Shader-Uebersetzungen; der Zuwachs des Godot-Zaehlers gehoert zu dem, was vor dem Wechsel lief.
+    /// </summary>
+    [Fact]
+    public void Zeilen_AufrufeUndUebersetzungen_JeWegUndOhne()
+    {
+        var w = new DurchWege(false, null);
+        for (var i = 0; i < 50; i++)
+        {
+            w.Bild(10, false, 1, 1, 0, 30);
+        }
+        Assert.True(w.Bild(20, true, 2, 2, 0.5, 60)); // Durchsicht an: was bis hier lief, war "ohne"
+        w.Uebersetzungen(100);
+        for (var i = 0; i < 200; i++)
+        {
+            w.Bild(i % 2 == 0 ? 20 : 40, true, 2, 2, 0.5, i % 2 == 0 ? 50 : 70);
+        }
+        Assert.True(w.Bild(10, false, 1, 1, 0, 30)); // aus: Zuwachs 7 gehoert zu Weg 1
+        w.Uebersetzungen(107);
+        for (var i = 0; i < 400; i++)
+        {
+            w.Bild(10, false, 1, 1, 0, 30);
+        }
+        Assert.True(w.Bild(20, true, 2, 2, 0.5, 60)); // wieder an (Weg 2): Zuwachs 2 gehoert zu "ohne"
+        w.Uebersetzungen(109);
+        Assert.Equal(7, w.UebersetzungenWeg(0));
+        Assert.Equal(0, w.UebersetzungenWeg(1));
+        Assert.Equal(2, w.UebersetzungenOhne);
+        var z = w.Zeilen();
+        Assert.Contains(z, l => l.StartsWith("  Weg 1 (", StringComparison.Ordinal) && l.Contains(", Aufrufe Mittel 60.0 (Streuung 10.0), neue Shader-Uebersetzungen 7", StringComparison.Ordinal));
+        Assert.EndsWith(", Aufrufe Mittel 30.0 (Streuung 0.0), neue Shader-Uebersetzungen 2", z[^1], StringComparison.Ordinal);
     }
 
     /// <summary>GU-45h Punkt 2: Anzeige fuer Nico ohne Kuerzel, AN mit dem messenden Weg, AUS mit dem naechsten.</summary>
@@ -231,8 +265,8 @@ public sealed class GodotDurchWegeTests
         Assert.Contains("foreach (var (quelle, d) in _durchJeQuelle)", d, StringComparison.Ordinal);
         Assert.Contains("DurchVariante(s, weg.Vorpass)", d, StringComparison.Ordinal);
         Assert.Contains("var vorpass = wegVorpass && VorpassFuerDurchsicht();", d, StringComparison.Ordinal);
-        Assert.Contains("var wechsel = w.Bild(abstandMs, DurchsichtZahl > 0, gpuMs, cpuMs, DurchsichtZahl > 0 ? DurchBildAnteil() : 0);", d, StringComparison.Ordinal);
-        Assert.Contains("DurchWegTakt(abstand, gpu, cpu);", Quelle("Haupt.cs"), StringComparison.Ordinal);
+        Assert.Contains("var wechsel = w.Bild(abstandMs, DurchsichtZahl > 0, gpuMs, cpuMs, DurchsichtZahl > 0 ? DurchBildAnteil() : 0, aufrufe);", d, StringComparison.Ordinal);
+        Assert.Contains("DurchWegTakt(abstand, gpu, cpu, aufrufe);", Quelle("Haupt.cs"), StringComparison.Ordinal);
         // Programme ohne Vorpass-Zeile vorab (sonst stockt der Wechsel), mit Gegenprobe
         var n = Quelle("Haupt.Nachwaermen.cs");
         Assert.Contains("d2.Shader = DurchVariante(qs, false);", n, StringComparison.Ordinal);

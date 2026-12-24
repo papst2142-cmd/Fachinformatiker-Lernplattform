@@ -99,6 +99,11 @@ public partial class Haupt
         {
             return true;
         }
+        // Patch 2a (SL 631): Knoepfe und Abzuege des Controllers als Aufgaben (derselbe Weg wie die Tasten), nie an Karte oder Welt
+        if (ControllerEreignis(e))
+        {
+            return true;
+        }
         var verbraucht = false;
         EingabeVorherTafel(e, ref verbraucht);
         if (!verbraucht)
@@ -349,6 +354,12 @@ public partial class Haupt
     /// <summary>Losgelassen wird immer gezaehlt (auch wenn die Tafel die Taste nimmt), sonst bliebe eine Gehtaste haengen.</summary>
     public override void _Input(InputEvent e)
     {
+        // Patch 2a (GU-45ax): wartet die Tafel „Controller“ auf einen Knopf, nimmt sie ihn vor der Oberflaeche
+        if (ControllerBelegenEingabe(e))
+        {
+            GetViewport().SetInputAsHandled();
+            return;
+        }
         if (e is InputEventKey { Pressed: false } k && GehAufgabe(k) is { } a)
         {
             _gehTasten.Remove(a);

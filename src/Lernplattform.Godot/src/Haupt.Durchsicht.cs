@@ -1,6 +1,7 @@
 using Godot;
 using Lernplattform.Core.Spiel.Probe;
 using Lernplattform.GodotTeil;
+using Lernplattform.GodotEngine;
 
 namespace Lernplattform.GodotSpiel;
 
@@ -259,15 +260,17 @@ public partial class Haupt
     /// Je Bild (nach dem Bericht): Bildzeit dem Weg zuordnen, nach 10 s mit Durchsicht der naechste Weg (wirkt im naechsten Bild ueber
     /// <see cref="DurchShaderNachziehen"/>). Erst wenn es eine Durchsicht-Variante gibt; ohne Durchsicht nur Vergleichszahlen.
     /// </summary>
-    private void DurchWegTakt(double abstandMs, double gpuMs, double cpuMs)
+    private void DurchWegTakt(double abstandMs, double gpuMs, double cpuMs, double aufrufe)
     {
         if (_durchWege is not { } w || _durchJeQuelle.Count == 0)
         {
             return;
         }
-        var wechsel = w.Bild(abstandMs, DurchsichtZahl > 0, gpuMs, cpuMs, DurchsichtZahl > 0 ? DurchBildAnteil() : 0);
+        var wechsel = w.Bild(abstandMs, DurchsichtZahl > 0, gpuMs, cpuMs, DurchsichtZahl > 0 ? DurchBildAnteil() : 0, aufrufe);
         if (wechsel)
         {
+            // Patch 2a (Weisung GU-45aw): Shader-Uebersetzungen je Weg, gelesen nur beim Wechsel an/aus (nie je Bild)
+            w.Uebersetzungen(Monitore.Uebersetzungen());
             BerichtEreignis("Durchsicht " + (w.Mit ? "an, Weg " : "aus, naechster Weg ") + (w.Aktuell + 1) + " (" + w.Jetzt.Name + ")");
         }
         // A 1.67.0 (Weisung GU-45h Punkt 2): Anzeige im Bild, nur Mess-Fassung (Haupt.DurchAnzeige.cs, kommt im naechsten Patch raus)

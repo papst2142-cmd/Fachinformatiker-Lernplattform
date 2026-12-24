@@ -20,6 +20,8 @@ lauf() { # name argumente...
   echo "== $n: rc $rc, $((SECONDS - s)) s"
   [ $rc -eq 0 ] || rot=1
   grep -aE "FEHLER|SCRIPT ERROR|^WECHSELPROBE|^BAUPROBE Zaehlung|^TEILBAU [A-Z][a-z]+ [a-z]+ [0-9]|^TEILBAU ERGEBNIS|^NEUBAU " "$aus/$n/godot.log" | cut -c1-300
+  # Patch 2 Teil 1 (Weisung GU-45av): Godot-Monitore der 3D-Ansicht (nur Angabe, keine Grenze, gelesen hoechstens alle 10 s)
+  grep -aE "^MONITORE|^Godot-Monitore je 10 s|^  [0-9][0-9]:[0-9][0-9]:[0-9][0-9] .*neu uebersetzt" "$aus/$n/godot.log" | head -n 8 | cut -c1-400 || true
 }
 messpunkt() { # name lauf muster
   local ms; ms=$(grep -aoE "$3 [0-9]+ ms" "$aus/$2/godot.log" | grep -oE "[0-9]+ ms$" | grep -oE "[0-9]+" | tail -n 1)

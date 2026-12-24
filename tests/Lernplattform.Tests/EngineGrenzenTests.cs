@@ -71,13 +71,15 @@ public class EngineGrenzenTests
 
     /// <summary>
     /// Weisung P12-179 (E1): Typen mit dem Namensraum der Engine, die das Spiel selbst fuehren und darum beim Spiel-Kern
-    /// bleiben (Spielanbindung): die laufende Stadt (Schritte, Ton, Kassenbuch) und die Merker der Tastatur und Hinweise.
+    /// bleiben (Spielanbindung): die laufende Stadt (Schritte, Ton, Kassenbuch) und die Merker der Tastatur, des Controllers und der Hinweise.
     /// Ab Teil B liegen sie in <c>Lernplattform.Core</c>, nicht im Engine-Projekt.
     /// </summary>
     internal static readonly string[] Spielanbindung =
     [
         "Lernplattform.Core.Spiel.Probe.StadtSpiel", "Lernplattform.Core.Spiel.Probe.HinweisWahl",
         "Lernplattform.Core.Spiel.Probe.Tastenbelegung", "Lernplattform.Core.Stadtbau.StadtbauSpiel",
+        // Weisung GU-45ax: Merker des Controllers (wie Tastenbelegung) und der Wunsch des Godot-Teils an die App
+        "Lernplattform.Core.Spiel.Probe.Controllerbelegung", "Lernplattform.Core.Spiel.Probe.Controllerwunsch",
     ];
 
     private static bool IstEngine(Type t)
