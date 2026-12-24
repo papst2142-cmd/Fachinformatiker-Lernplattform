@@ -131,7 +131,7 @@ internal sealed partial class LernRahmen : HBoxContainer
         inhalt.AddThemeConstantOverride("separation", 0);
         var rand = new MarginContainer { MouseFilter = MouseFilterEnum.Ignore };
         rand.AddThemeConstantOverride("margin_top", unter ? 5 + 1 : 7 + 1);
-        rand.AddThemeConstantOverride("margin_bottom", unter ? 5 + 2 : 7 + 1);   // + Rand des Fluent-Knopfs der App (Bildvergleich: Zeilenabstand 37 bzw. 29 wie die App)
+        rand.AddThemeConstantOverride("margin_bottom", unter ? 5 + 1 : 7 + 1);   // + Rand des Fluent-Knopfs der App (Zeilenabstand 37 bzw. 29 wie die App; EE-W5: Unterpunkt-Text 13 jetzt aufgerundet 16 hoch wie die App, vorher 15 und hier 5 + 2)
         rand.AddThemeConstantOverride("margin_left", unter ? 48 : 3 + 9);
         rand.AddThemeConstantOverride("margin_right", 8);
         rand.AddChild(inhalt);
@@ -157,7 +157,20 @@ internal sealed partial class LernRahmen : HBoxContainer
         }
         text.SizeFlagsHorizontal = SizeFlags.ExpandFill;
         text.MouseFilter = MouseFilterEnum.Ignore;
-        inhalt.AddChild(text);
+        if (unter)
+        {
+            inhalt.AddChild(text);
+        }
+        else
+        {
+            // EE-W5 Punkt 4: der Text (jetzt 17 hoch wie die App) steht mittig in der Zeile des Symbols (20). Die App rundet die
+            // halbe Differenz 1,5 zur geraden Zahl (2), Godot schneidet ab (1, Text 1 Bildpunkt zu hoch): Abstand oben wie die App.
+            var hoehe = (int)AppStil.Schrift(14, true).GetHeight(14);
+            var mitte = new MarginContainer { SizeFlagsHorizontal = SizeFlags.ExpandFill, SizeFlagsVertical = SizeFlags.ShrinkBegin, MouseFilter = MouseFilterEnum.Ignore };
+            mitte.AddThemeConstantOverride("margin_top", (int)Math.Round(Math.Max(0, 20 - hoehe) / 2.0, MidpointRounding.ToEven));
+            mitte.AddChild(text);
+            inhalt.AddChild(mitte);
+        }
         k.AddChild(rand);
         rand.SetAnchorsPreset(LayoutPreset.FullRect);
         // Button ordnet seine Kinder nicht: Mindesthoehe aus dem Inhalt (Text kann umbrechen)

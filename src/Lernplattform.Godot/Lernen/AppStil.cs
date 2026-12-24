@@ -24,14 +24,29 @@ internal static class AppStil
     {
         var l = new Label { Text = text, AutowrapMode = TextServer.AutowrapMode.WordSmart, VerticalAlignment = VerticalAlignment.Center };
         Schrift(l, groesse, fett);
+        l.AddThemeConstantOverride("line_spacing", MehrzeilenAusgleich(groesse));
         l.AddThemeColorOverride("font_color", farbe);
         return l;
+    }
+
+    /// <summary>
+    /// EE-W5 Punkt 4: die App rundet bei umbrochenem Text erst die Summe der Zeilen auf (13: 2 x 15,23 = 30,47 -> 31), Godot setzt
+    /// jede Zeile ganz (2 x 16 = 32): ohne Ausgleich je weitere Zeile fast 1 Bildpunkt zu hoch (Leiste: Unterpunkte mit zwei Zeilen).
+    /// Abstand zwischen den Zeilen = Rest der aufgerundeten Zeile, auf ganze logische Punkte gerundet (13 und 14: -1).
+    /// </summary>
+    public static int MehrzeilenAusgleich(int groesse)
+    {
+        var genau = 1.1719 * groesse * LernSymbol.Skala;
+        return (int)Math.Round((genau - Math.Ceiling(genau)) / LernSymbol.Skala, MidpointRounding.AwayFromZero);
     }
 
     private static readonly Dictionary<(ulong, int), FontVariation> Varianten = [];
 
     /// <summary>
     /// Schrift in der Zeilenhoehe der App: Avalonia misst Roboto nach den hhea-Werten (oben 0,928, unten 0,244 der Groesse),
+    /// Zeile 1,1719 x Groesse, und rundet die Hoehe jedes TextBlock AUF ganze Geraete-Bildpunkte (Layout-Rundung nach oben;
+    /// gemessen in der App, EE-W5 Punkt 4: 12 -> 15, 14 -> 17, 16 -> 19, 18 -> 22). Vorher rundete die Probe zur naechsten
+    /// ganzen Zahl (14 -> 16): je Text 1 Bildpunkt zu niedrig, unten im Lernen bis 7 Bildpunkte.
     /// Godot nach den groesseren OS/2-Werten (oben 1,048, unten 0,271, aufgerundet; gemessen: 14 Punkte = 20 statt 16,4 hoch).
     /// Ausgleich mit Godots eigenem Mittel FontVariation (Abstand oben und unten), je Groesse einmal.
     /// </summary>
@@ -42,16 +57,46 @@ internal static class AppStil
         if (!Varianten.TryGetValue(schluessel, out var v))
         {
             v = new FontVariation { BaseFont = basis };
-            // Zeile = 1,1719 x Groesse auf ganze Bildpunkte gerundet
+            // Zeile = 1,1719 x Groesse, auf ganze Geraete-Bildpunkte aufgerundet wie die App
             var oben = (int)Math.Round(0.9277 * groesse - basis.GetAscent(groesse));
-            // Bei Skala != 1 rundet die App die Zeile auf Geraete-Bildpunkte (150 %: 14 pt = 24,6 -> 25); Godot kann nur ganze
-            // logische Punkte (16 = 24 Bildpunkte, je Zeile 1 zu wenig). Darum der naechste ganze logische Wert zur gerundeten App-Hoehe.
-            var hoehe = (int)Math.Round(Math.Round(1.1719 * groesse * LernSymbol.Skala) / LernSymbol.Skala);
+            // Bei Skala != 1 rundet die App die Zeile auf Geraete-Bildpunkte auf (150 %: 14 pt = 24,6 -> 25); Godot kann nur ganze
+            // logische Punkte (16 = 24 Bildpunkte, je Zeile 1 zu wenig). Darum der naechste ganze logische Wert zur App-Hoehe.
+            var hoehe = (int)Math.Round(Math.Ceiling(1.1719 * groesse * LernSymbol.Skala) / LernSymbol.Skala);
             v.SetSpacing(TextServer.SpacingType.Top, oben);
             v.SetSpacing(TextServer.SpacingType.Bottom, hoehe - (int)(basis.GetAscent(groesse) + basis.GetDescent(groesse)) - oben);
             Varianten[schluessel] = v;
         }
         return v;
+    }
+
+    private static readonly Dictionary<(ulong, int), (FontVariation, int)> VariantenRichText = [];
+
+    /// <summary>
+    /// Schrift fuer ein RichTextLabel in der Zeilenhoehe der App: das RichTextLabel rechnet die Abstaende oben und unten einer
+    /// FontVariation doppelt (gemessen EE-W5, 18 fett: <see cref="Schrift(int, bool)"/> 22 hoch, Zeile im RichTextLabel 19 = Grundschrift
+    /// 25 minus zweimal 3, Schrift 2 Bildpunkte zu hoch). Darum hier die halben Abstaende; was beim Halbieren uebrig bleibt, kommt als
+    /// Zeilenabstand dazu (Godot setzt ihn auch nach der letzten Zeile: eine Zeile genau wie die App; mehrere Zeilen je ganze Zeile,
+    /// die App rundet erst die Summe auf, darum je weitere Zeile hoechstens 1 Bildpunkt mehr).
+    /// </summary>
+    public static (Font Schrift, int Zeilenabstand) SchriftRichText(int groesse, bool fett)
+    {
+        var basis = fett ? LernThema.Fett : LernThema.Normal;
+        var schluessel = (basis.GetInstanceId(), groesse);
+        if (!VariantenRichText.TryGetValue(schluessel, out var w))
+        {
+            var einfach = (FontVariation)Schrift(groesse, fett);
+            var oben = einfach.GetSpacing(TextServer.SpacingType.Top);
+            var hoehe = (int)einfach.GetHeight(groesse);
+            var grund = (int)(basis.GetAscent(groesse) + basis.GetDescent(groesse));
+            var v = new FontVariation { BaseFont = basis };
+            var halbOben = (int)Math.Floor(oben / 2.0);
+            var halbUnten = (int)Math.Floor((hoehe - grund - 2 * halbOben) / 2.0);
+            v.SetSpacing(TextServer.SpacingType.Top, halbOben);
+            v.SetSpacing(TextServer.SpacingType.Bottom, halbUnten);
+            w = (v, hoehe - grund - 2 * halbOben - 2 * halbUnten);
+            VariantenRichText[schluessel] = w;
+        }
+        return w;
     }
 
     /// <summary>Schrift und Groesse an einem Control setzen (Label, Button, OptionButton).</summary>

@@ -101,13 +101,15 @@ internal sealed partial class FragenLernen : ScrollContainer
             Text = TrainerTexte.StartHinweis,
         };
         _frage.AddThemeFontSizeOverride("normal_font_size", AppStil.Gross);
-        _frage.AddThemeFontOverride("normal_font", AppStil.Schrift(AppStil.Gross, true));
+        var (frageSchrift, frageAbstand) = AppStil.SchriftRichText(AppStil.Gross, true);
+        _frage.AddThemeFontOverride("normal_font", frageSchrift);
         _frage.AddThemeColorOverride("default_color", F("text_soft"));
-        _frage.AddThemeConstantOverride("line_separation", 0);
+        _frage.AddThemeConstantOverride("line_separation", frageAbstand);
         aufgabe.AddChild(_frage);
         aufgabe.AddChild(_optionen);
         _erklaerung = AppStil.Text("", AppStil.Normal, false, F("text_dim"));
-        _erklaerung.Visible = false;
+        // EE-W5 Punkt 4: wie die App immer sichtbar, auch leer (eine leere Zeile 17 hoch plus Abstand 10; vorher versteckt, die
+        // Knoepfe darunter standen 27 Bildpunkte hoeher)
         aufgabe.AddChild(_erklaerung);
         if (freitext)
         {
@@ -156,8 +158,9 @@ internal sealed partial class FragenLernen : ScrollContainer
             var aktiv = wert == gewaehlt;
             var k = new Button { Text = text, AccessibilityName = text };
             AppStil.Schrift(k, AppStil.Normal, false);
-            // App: der Rand der gewaehlten Pille ist auf dem Verlauf nicht zu sehen (Bildvergleich), Hoehe 30 wie die App
-            var kasten = AppStil.Kasten(aktiv ? Colors.Transparent : F("card_alt"), aktiv ? Colors.Transparent : F("border"), 1, 16, 14, 6 + 1);
+            // App: der Rand der gewaehlten Pille ist auf dem Verlauf nicht zu sehen (Bildvergleich); Hoehe 31 wie die App (Text 17
+            // aufgerundet, Innenabstand 6, Rand 1; EE-W5 Punkt 4: vorher 6 + 1 als Ausgleich der gerundeten Texthoehe 16)
+            var kasten = AppStil.Kasten(aktiv ? Colors.Transparent : F("card_alt"), aktiv ? Colors.Transparent : F("border"), 1, 16, 14, 6);
             AppStil.Flaechen(k, kasten);
             AppStil.SchriftFarbe(k, F(aktiv ? "on_accent" : "text_dim"));
             if (aktiv)
@@ -216,11 +219,34 @@ internal sealed partial class FragenLernen : ScrollContainer
 
     public override void _Process(double delta)
     {
+        FrageZeileAbgleichen();
         _uhrTakt += delta;
         if (_uhrTakt >= 0.5)
         {
             _uhrTakt = 0;
             _uhr.Text = U.Uhr;
+        }
+    }
+
+    private bool _frageAbgeglichen;
+
+    /// <summary>
+    /// EE-W5 Punkt 4: die Hoehe einer Zeile im RichTextLabel einmal gegen die App-Hoehe messen (Godot liefert die Inhaltshoehe) und
+    /// den Zeilenabstand um den Rest berichtigen. Die halben Abstaende aus <see cref="AppStil.SchriftRichText"/> treffen nicht jede
+    /// Groesse genau (18 fett: 21 statt 22, Rundung im RichTextLabel); gemessen statt geraten.
+    /// </summary>
+    private void FrageZeileAbgleichen()
+    {
+        if (_frageAbgeglichen || !_frage.IsVisibleInTree() || _frage.GetLineCount() != 1 || _frage.GetContentHeight() <= 0)
+        {
+            return;
+        }
+        _frageAbgeglichen = true;
+        var soll = (int)AppStil.Schrift(AppStil.Gross, true).GetHeight(AppStil.Gross);
+        var rest = soll - _frage.GetContentHeight();
+        if (rest != 0)
+        {
+            _frage.AddThemeConstantOverride("line_separation", _frage.GetThemeConstant("line_separation") + rest);
         }
     }
 
@@ -231,7 +257,6 @@ internal sealed partial class FragenLernen : ScrollContainer
         _uhr.Text = U.Uhr;
         _frage.Text = U.FrageText;
         _erklaerung.Text = "";
-        _erklaerung.Visible = false;
         foreach (var k in _optionen.GetChildren())
         {
             k.QueueFree();
@@ -299,7 +324,6 @@ internal sealed partial class FragenLernen : ScrollContainer
                 zeile.AddThemeStyleboxOverride("panel", AppStil.Kasten(F("card_alt"), F(farbe), 1, 12, 10, 4));
             }
         }
-        _erklaerung.Visible = true;
         _erklaerung.Text = a.Erklaerung;
         _erklaerung.AddThemeColorOverride("font_color", F(a.Richtig ? "green" : "text_dim"));
         _punkte.Text = U.RichtigText;
@@ -316,7 +340,7 @@ internal sealed partial class FragenLernen : ScrollContainer
                 k.QueueFree();
             }
             _zeilen.Clear();
-            _erklaerung.Visible = false;
+            _erklaerung.Text = "";
             _starten.Disabled = false;
             _abbrechen.Disabled = true;
             _einreichen.Disabled = true;
