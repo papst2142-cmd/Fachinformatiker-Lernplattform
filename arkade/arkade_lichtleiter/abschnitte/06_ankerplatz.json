@@ -3,7 +3,7 @@
   "wellen": [0.36, 26, 0.15, 9],
   "vorkommen": [
     { "meter": 12, "art": "hinweis", "text": "hinweis_anker" },
-    { "meter": 29, "art": "hinweis", "text": "hinweis_glied" },
+    { "meter": 35, "art": "hinweis", "text": "hinweis_glied" },
     { "meter": 27, "art": "bruch" },
     { "meter": 36, "art": "krabbe" },
     { "meter": 42, "art": "bruch" },
