@@ -3,9 +3,11 @@
 #   arkade.sh bauen <kennung> [arbeitsordner]     Arbeitskopie, Import, Paket und Linux-Programm
 #   arkade.sh vorbereiten <kennung> [arbeitsordner]  nur Arbeitskopie und Import (danach: godot --path <arbeitsordner>/projekt)
 #   arkade.sh starten <kennung> [arbeitsordner] [-- Angaben]  das gebaute Programm mit dem Paket starten
+#   arkade.sh windows <kennung> [arbeitsordner]   Arbeitskopie, Import, Paket und Windows-Testprogramm als zip (ohne Installer)
 # Arbeitsordner: Vorgabe /tmp/arkade/<kennung>. GODOT = Editor Godot 4.8 .NET (Vorgabe: der aus werkzeuge/godot/holen.sh).
 # Die Arbeitskopie enthaelt die Bausteine der App unter demselben res://-Pfad wie src/Lernplattform.Godot (src/Arkade, src/Logik, Figur der Stadt).
 set -euo pipefail
+SYSTEM=Linux
 WAS=${1:?bauen, vorbereiten oder starten}; KENNUNG=${2:?Kennung fehlt}; shift 2
 WURZEL=$(cd "$(dirname "$0")/../.." && pwd)
 A=/tmp/arkade/$KENNUNG
@@ -38,21 +40,31 @@ vorbereiten() {
   if grep -E "^(SCRIPT )?ERROR" "$A/import.log"; then echo "FEHLER: Import, siehe $A/import.log"; exit 1; fi
 }
 export_godot() { # $1 Art, $2 Ziel, $3 Protokoll
-  (cd "$A/projekt" && "$GODOT" --headless --path . "$1" Linux "$2" > "$3" 2>&1) || { tail -30 "$3"; exit 1; }
+  (cd "$A/projekt" && "$GODOT" --headless --path . "$1" "$SYSTEM" "$2" > "$3" 2>&1) || { tail -30 "$3"; exit 1; }
   [ -s "$2" ] || { echo "FEHLER: $2 fehlt"; tail -30 "$3"; exit 1; }
 }
 
 case "$WAS" in
   vorbereiten) vorbereiten ;;
-  bauen)
+  bauen | windows)
     vorbereiten
-    mkdir -p "$A/programm" "$A/paket"
+    ZIEL=$A/programm; PROGRAMM=$ZIEL/ArkadeWirt
+    if [ "$WAS" = windows ]; then SYSTEM=Windows; ZIEL=$A/windows/$KENNUNG; PROGRAMM=$ZIEL/ArkadeWirt.exe; rm -rf "$A/windows"; fi
+    mkdir -p "$ZIEL" "$A/paket"
     export_godot --export-pack "$A/roh.pck" "$A/paket.log"
     python3 -I "$WURZEL/werkzeuge/arkade/paket.py" "$A/roh.pck" "$WURZEL/arkade/$KENNUNG/arkade.json" "$A/paket"
     # das Programm enthaelt das Spiel nicht: es kommt nur ueber das Paket
     mv "$A/projekt/arkade" "$A/arkade_beiseite"; trap 'mv "$A/arkade_beiseite" "$A/projekt/arkade"' EXIT
-    export_godot --export-release "$A/programm/ArkadeWirt" "$A/programm.log"
-    echo "Programm: $A/programm/ArkadeWirt" ;;
+    export_godot --export-release "$PROGRAMM" "$A/programm.log"
+    if [ "$WAS" = windows ]; then
+      cp -r "$A/paket" "$ZIEL/paket"
+      printf '@echo off\r\ncd /d "%%~dp0"\r\nstart "" ArkadeWirt.exe -- --kennung %s --paket "%%~dp0paket" %%*\r\n' "$KENNUNG" > "$ZIEL/Spiel starten.bat"
+      [ -f "$WURZEL/arkade/$KENNUNG/WINDOWS.txt" ] && cp "$WURZEL/arkade/$KENNUNG/WINDOWS.txt" "$ZIEL/LIESMICH.txt"
+      (cd "$A/windows" && python3 -I -m zipfile -c "$KENNUNG.zip" "$KENNUNG")
+      echo "Testprogramm: $A/windows/$KENNUNG.zip"
+    else
+      echo "Programm: $PROGRAMM"
+    fi ;;
   starten) exec "$A/programm/ArkadeWirt" ${GODOT_ANGABEN:-} -- --kennung "$KENNUNG" --paket "$A/paket" "$@" ;;
   *) echo "FEHLER: unbekannt $WAS"; exit 1 ;;
 esac

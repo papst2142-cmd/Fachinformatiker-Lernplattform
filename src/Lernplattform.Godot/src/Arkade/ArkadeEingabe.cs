@@ -11,7 +11,7 @@ namespace Lernplattform.GodotSpiel.Arkade;
 public static class ArkadeEingabe
 {
     private static readonly List<string> NeueAktionen = [];
-    private static readonly List<(string Aktion, InputEvent Ereignis)> NeueEreignisse = [];
+    private static readonly List<(string Aktion, InputEvent Ereignis)> NeueEreignisse = [], Beiseite = [];
 
     public static void Einrichten(Func<string, IReadOnlyList<string>?>? tasten = null)
     {
@@ -35,14 +35,7 @@ public static class ArkadeEingabe
             {
                 continue;
             }
-            if (ArkadeBelegung.Knopfnummer(knopf) is { } nr)
-            {
-                Ereignis(id, new InputEventJoypadButton { ButtonIndex = (JoyButton)nr, Device = -1 });
-            }
-            else if (ArkadeBelegung.Abzug(knopf) is { } achse)
-            {
-                Ereignis(id, new InputEventJoypadMotion { Axis = (JoyAxis)achse, AxisValue = 1, Device = -1 });
-            }
+            KnopfDazu(id, knopf);
         }
         foreach (var (id, achse, richtung) in ArkadeBelegung.Sticks)
         {
@@ -56,6 +49,23 @@ public static class ArkadeEingabe
         // Menues mit Godot-Knoepfen: Steuerkreuz und Stick hat Godot schon belegt, A (waehlen) und B (zurueck) nicht
         Ereignis("ui_accept", new InputEventJoypadButton { ButtonIndex = JoyButton.A, Device = -1 });
         Ereignis("ui_cancel", new InputEventJoypadButton { ButtonIndex = JoyButton.B, Device = -1 });
+    }
+
+    /// <summary>
+    /// Anderer Controller-Knopf nur fuer dieses Spiel (Namen wie in <see cref="ArkadeBelegung.Aufgaben"/>), nach <see cref="Einrichten"/>.
+    /// Der bisherige Knopf der Aktion, auch einer der Stadt, liegt so lange beiseite und kommt mit <see cref="Aufraeumen"/> zurueck.
+    /// </summary>
+    public static void Knopf(string aufgabe, string knopf)
+    {
+        foreach (var e in InputMap.ActionGetEvents(aufgabe).Where(e => e is InputEventJoypadButton || (e is InputEventJoypadMotion { Axis: JoyAxis.TriggerLeft or JoyAxis.TriggerRight })))
+        {
+            InputMap.ActionEraseEvent(aufgabe, e);
+            if (!NeueEreignisse.Remove((aufgabe, e)))
+            {
+                Beiseite.Add((aufgabe, e));
+            }
+        }
+        KnopfDazu(aufgabe, knopf);
     }
 
     /// <summary>Linke Maustaste schiesst zusaetzlich (nur fuer Spiele, die mit der Maus zielen).</summary>
@@ -77,6 +87,14 @@ public static class ArkadeEingabe
                 InputMap.EraseAction(aktion);
             }
         }
+        foreach (var (aktion, ereignis) in Beiseite)
+        {
+            if (InputMap.HasAction(aktion))
+            {
+                InputMap.ActionAddEvent(aktion, ereignis);
+            }
+        }
+        Beiseite.Clear();
         NeueEreignisse.Clear();
         NeueAktionen.Clear();
     }
@@ -105,6 +123,18 @@ public static class ArkadeEingabe
         InputMap.AddAction(id, totzone);
         NeueAktionen.Add(id);
         return true;
+    }
+
+    private static void KnopfDazu(string id, string knopf)
+    {
+        if (ArkadeBelegung.Knopfnummer(knopf) is { } nr)
+        {
+            Ereignis(id, new InputEventJoypadButton { ButtonIndex = (JoyButton)nr, Device = -1 });
+        }
+        else if (ArkadeBelegung.Abzug(knopf) is { } achse)
+        {
+            Ereignis(id, new InputEventJoypadMotion { Axis = (JoyAxis)achse, AxisValue = 1, Device = -1 });
+        }
     }
 
     private static void Ereignis(string id, InputEvent e)
