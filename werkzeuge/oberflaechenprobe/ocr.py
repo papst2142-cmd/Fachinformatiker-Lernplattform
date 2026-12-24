@@ -2,7 +2,7 @@
 ohne eigenen Probe-Code bedienen kann (Tippen auf ein Wort) und die Godot-Probe dieselbe Frage zeigt.
 
   ocr.py zeilen <bild.png>          Zeilen "x y b h text" von oben nach unten
-  ocr.py finde <bild.png> <text> [rechts]  (rechts: oberster der am weitesten rechts stehenden Treffer)
+  ocr.py finde <bild.png> <text> [rechts|oben]  (rechts: oberster der am weitesten rechts stehenden Treffer; oben: oberster Treffer)
                                     Mitte "x y" des am weitesten links stehenden Worts (genau so geschrieben), sonst der Zeile, die
                                     den Text enthaelt; Rueckgabe 1 ohne Fund
   ocr.py aehnlich <bild.png> <text> Mitte "x y" der aehnlichsten Zeile (Zeichenpaare wie TippProbe.Aehnlichkeit der Godot-Probe)
@@ -72,6 +72,9 @@ def main():
             # Knoepfe am rechten Rand (z. B. "Üben" je Zeile): der oberste unter denen, die am weitesten rechts stehen
             rechts = max(x for x, _, _, _ in treffer)
             treffer = sorted(((x, y, w, h) for x, y, w, h in treffer if x >= rechts - 50), key=lambda t: t[1])
+        if len(sys.argv) > 4 and sys.argv[4] == "oben":
+            # Lauf 51515433046: "Prüfungsfragen" steht auch in "DEIN STAND" weiter unten und weiter links; gemeint ist die Kopfzeile
+            treffer = sorted(treffer, key=lambda t: t[1])
         x, y, w, h = treffer[0]
         print(x + w // 2, y + h // 2)
         return 0
