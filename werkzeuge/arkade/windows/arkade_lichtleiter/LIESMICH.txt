@@ -46,6 +46,9 @@ und verzeiht mehr, "Normal" ist zügiger. Schilder auf Pfosten im Hintergrund ze
 welche Taste gerade gebraucht wird, passend zu Maus, Tastatur oder Controller.
 Im Wrackfeld liegen viele Magnetminen: Ihr Knall trifft alles in der Nähe. Gepanzerte
 Krabben vertreibt nur eine Mine.
+Hängt eine Mine am Greifarm, zeigt eine gepunktete Linie, wohin sie fliegt. Am PC landet
+sie genau am Fadenkreuz. Orange heißt: Der Knall trifft dort jemanden. Der große Kreis
+ist die Reichweite des Knalls.
 Im Netzgrund treiben Fischernetze. Sie bremsen das Boot, der Greifarm schneidet sie auf.
 Am Ankerplatz schleifen Schiffe ihre Anker über das Kabel. Der Anker selbst ist
 unzerstörbar, aber das Echolot sprengt die gelben Glieder seiner Kette. Du erreichst sie,
