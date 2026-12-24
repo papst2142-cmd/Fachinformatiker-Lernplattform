@@ -19,8 +19,9 @@ adb logcat -G 16M > /dev/null 2>&1 || true
 # Lauf 7: Bildschirmtastatur blieb zu (Hoehe 0, mInputShown=false): das Emulator-Geraet hat eine Hardware-Tastatur, dann zeigt
 # Android die Bildschirmtastatur nur mit dieser Einstellung (wie ein Tablet ohne angesteckte Tastatur)
 adb shell settings put secure show_ime_with_hard_keyboard 1 > /dev/null 2>&1 || true
-# Lauf 51485008769: Godot zeigt die Bildschirmtastatur nie, solange Android eine Hardware-Tastatur meldet (GodotEditText.showKeyboard
-# kehrt bei hasHardwareKeyboard sofort zurueck); das Tablet hat keine, darum hw.keyboard=no im AVD (Workflow) und hier der Beleg
+# Godot zeigt die Bildschirmtastatur nie, solange Android eine Hardware-Tastatur meldet (GodotEditText.showKeyboard kehrt bei
+# hasHardwareKeyboard sofort zurueck). Der Emulator meldet immer eine (Laeufe 51494307134 und 51498595813: auch mit hw.keyboard=no
+# und ohne Deckel "keysexposed-qwerty"); das echte Tablet hat keine. Die Zeile belegt den Zustand je Lauf.
 echo "Tastatur laut Android: $(adb shell am get-config 2>/dev/null | tr -d '\r' | grep -oE 'keys[a-z]+-(nokeys|qwerty|12key)' | head -n 1)"
 echo "Bildschirmtastatur trotz Hardware-Tastatur: $(adb shell settings get secure show_ime_with_hard_keyboard | tr -d '\r')"
 adb shell wm size | tr -d '\r'; adb shell wm density | tr -d '\r'
@@ -147,9 +148,11 @@ if [ -n "$app" ]; then
   # "Später" liest die Texterkennung nicht (helle Schrift im Rahmen); Escape schliesst beide Fenster ohne Aenderung
   # (UpdateFenster: Escape wie "Später"; AusbildungFrage: Esc = -1 aendert nichts). Hoechstens 5 Fenster, jedes im Protokoll.
   n=0
-  while ! python3 -I "$hier/ocr.py" finde "$aus/paar_lernen_app_1_start.png" Lernen > /dev/null && [ $n -lt 5 ]; do
+  # Lauf 51498595813: nach "Deine Ausbildung" kommt der Rundgang (Schritt 1 von 5, Knopf "Überspringen"); sein Text enthaelt
+  # "Lernen", darum entscheidet der Fenstertitel, nicht das Wort
+  while grep -qE "Update verf|Deine Ausbildung|RUNDGANG" "$aus/paar_lernen_app_1_start.ocr.txt" && [ $n -lt 6 ]; do
     n=$((n + 1)); cp "$aus/paar_lernen_app_1_start.png" "$aus/paar_lernen_app_0_fenster$n.png"
-    if grep -q "Deine Ausbildung" "$aus/paar_lernen_app_1_start.ocr.txt"; then
+    if grep -qE "Deine Ausbildung|RUNDGANG" "$aus/paar_lernen_app_1_start.ocr.txt"; then
       # Lauf 51494307134: Escape laesst "Deine Ausbildung" offen; "Überspringen" waehlt nichts (alle Inhalte wie die Godot-Probe).
       # Die Schrift im Rahmen-Knopf liest die Texterkennung nicht sicher: sonst rechts neben "Speichern" (Abstand der Knopfmitten
       # im Tablet 124 px, Bild Lauf 51494307134)
