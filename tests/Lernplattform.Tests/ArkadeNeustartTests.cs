@@ -115,6 +115,30 @@ public sealed class ArkadeNeustartTests
         }
     }
 
+    /// <summary>Maus am PC (Nico 24.12.2026): frei zielen, die Figur dreht sich zum Ziel, laeuft aber weiter, wohin die Tasten zeigen.</summary>
+    [Theory]
+    [InlineData(1, 30, 30, 1)]
+    [InlineData(1, -40, -40, 1)]
+    [InlineData(1, 150, 150, -1)]
+    [InlineData(-1, -20, -20, 1)]
+    [InlineData(0, 90, 75, 1)]
+    [InlineData(0, 95, 75, 1)]
+    [InlineData(0, -100, -105, -1)]
+    public void Maus_ZieltFrei_UndDieFigurSchautHin(float laufen, float maus, float schuss, int blick)
+    {
+        var l = new Lauf(Leer, W, alleWaffen: true);
+        l.Schritt(new(laufen, false, false, true, false, false, maus * MathF.PI / 180));
+        var s = Assert.Single(l.Schuesse);
+        Assert.Equal(schuss, MathF.Atan2(s.Vy, s.Vx) * 180 / MathF.PI, 1);
+        Assert.Equal(blick, l.Blick);
+        Assert.Equal(Math.Sign(laufen), Math.Sign(l.Vx));
+        // Gegenprobe: ohne Maus geht es geradeaus in Laufrichtung, ohne Waffe dreht die Maus die Figur nicht
+        var ohne = new Lauf(Leer, W);
+        ohne.Schritt(new(1, false, false, true, false, false, MathF.PI));
+        Assert.Equal(1, ohne.Blick);
+        Assert.Empty(ohne.Schuesse);
+    }
+
     [Fact]
     public void Dauerfeuer_RuhtVorDemPultUndBeimReden()
     {

@@ -213,7 +213,8 @@ public sealed class Lauf
         _ziel = WaffeNr >= 0 && !e.Hoch ? e.Ziel : null;
         if (_ziel is { } z)
         {
-            Blick = MathF.Cos(z) >= 0 ? 1 : -1;
+            // fast senkrecht ueber der Figur bleibt die Seite, sonst zappelt sie hin und her
+            Blick = Math.Abs(MathF.Cos(z)) < 0.1f ? Blick : Math.Sign(MathF.Cos(z));
             var hoehe = Math.Clamp(MathF.Atan2(MathF.Sin(z), Math.Abs(MathF.Cos(z))), -ZielGrenze, ZielGrenze);
             _ziel = Blick > 0 ? hoehe : MathF.PI - hoehe;
         }

@@ -171,7 +171,7 @@ internal sealed partial class Anzeige : CanvasLayer
         {
             string T(params string[] aufgaben) => string.Join(" / ", aufgaben.SelectMany(a => ArkadeEingabe.Zeichen(a, geraet)).Select(z => z.Text).Distinct());
             zeilen.Add($"{kopf}\nLaufen: {T(ArkadeBelegung.Links, ArkadeBelegung.Rechts)}   Springen: {T(ArkadeBelegung.Springen)}   Aktion: {T(ArkadeBelegung.Handeln)}\n"
-                + $"Zielen: {T(ArkadeBelegung.MausZielen)}   Schießen: {T(ArkadeBelegung.Schiessen)}   Waffe wechseln: {T(ArkadeBelegung.Waffe)}");
+                + $"Zielen: {T(ArkadeBelegung.MausZielen)}   Schießen: {T(ArkadeBelegung.Schiessen)}\nWaffe wechseln: {T(ArkadeBelegung.Waffe)}");
         }
         return string.Join("\n\n", zeilen);
     }

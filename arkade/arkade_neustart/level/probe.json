@@ -44,15 +44,15 @@
   {"x": 229, "y": 0.8, "anzahl": 6, "dx": 1}
  ],
  "schilder": [
-  {"x": -1.8, "y": 0, "breite": 4.4, "zeilen": [{"text": "Auftrag", "klein": "Station antwortet nicht: neu starten."}]},
+  {"x": -1.8, "y": 0, "breite": 4.4, "zeilen": [{"text": "Auftrag", "klein": "Starte die Station neu!"}]},
   {"x": 3.2, "y": 0, "breite": 4.6, "zeilen": [{"text": "Laufen", "tasten": ["geh_links", "geh_rechts"]}]},
   {"x": 8.6, "y": 0, "breite": 5.0, "zeilen": [{"text": "Springen", "tasten": ["springen"], "klein": "Länger drücken: höher springen"}]},
-  {"x": 30.6, "y": 0, "breite": 5.2, "zeilen": [{"text": "Licht an", "tasten": ["handeln"], "klein": "Hier geht es weiter, wenn die Herzen leer sind."}]},
+  {"x": 30.6, "y": 0, "breite": 5.2, "zeilen": [{"text": "Licht an", "tasten": ["handeln"], "klein": "Ohne Herzen geht es hier weiter"}]},
   {"x": 37.4, "y": 0, "breite": 4.6, "zeilen": [{"text": "Auf den Kopf springen", "klein": "schaltet Krabbler sofort ab"}]},
   {"x": 62.6, "y": 0, "breite": 4.6, "zeilen": [{"text": "Lüfter", "klein": "Er trägt dich nach oben."}]},
-  {"x": 80.6, "y": 0, "breite": 5.6, "zeilen": [{"text": "Doppelsprung", "tasten": ["springen", "springen"], "klein": "In der Luft noch einmal drücken"}]},
+  {"x": 80.6, "y": 0, "breite": 5.6, "zeilen": [{"text": "Doppelsprung", "tasten": ["springen"], "klein": "In der Luft noch einmal drücken"}]},
   {"x": 116.6, "y": 0, "breite": 4.6, "zeilen": [{"text": "Kiste öffnen", "tasten": ["handeln"]}]},
-  {"x": 124.6, "y": 0, "breite": 5.2, "zeilen": [{"text": "Schießen", "tasten": ["arkade_schiessen"], "klein": "Gedrückt halten, die Munition geht nie aus"}, {"text": "Zielen", "tasten": ["maus_zielen"]}]},
+  {"x": 124.6, "y": 0, "breite": 5.2, "zeilen": [{"text": "Schießen", "tasten": ["arkade_schiessen"], "klein": "Halten: die Munition geht nie aus"}, {"text": "Zielen", "tasten": ["maus_zielen"]}]},
   {"x": 134.4, "y": 0, "breite": 5.0, "zeilen": [{"text": "Orange = Schuss kommt", "klein": "Spring darüber oder weiche aus."}]}
  ],
  "sprueche": [

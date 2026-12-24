@@ -10,15 +10,17 @@ Es wird nichts installiert. Die Lernplattform und dein Lernstand werden nicht be
 Zum Entfernen einfach den Ordner löschen.
 
 Steuerung
-                         Tastatur           Controller
-Laufen                   A und D            linker Stick
-Springen                 Leertaste          A
+                         Maus und Tastatur          Controller
+Laufen                   A und D                    linker Stick
+Springen                 Leertaste                  A
 Doppelsprung             in der Luft noch einmal springen
-Aktion (Pult, Kiste)     F                  X
-Schießen (halten)        J                  RT
-Schräg nach oben zielen  W                  Stick nach oben
-Waffe wechseln           K                  RB
-Pause                    Esc                Start
+Aktion (Pult, Kiste)     F                          X
+Zielen                   Maus bewegen               Stick nach oben: schräg hoch
+Schießen (halten)        linke Maustaste            RT
+Waffe wechseln           rechte Maustaste, Mausrad  RB
+Nur mit Tastatur geht es auch: J schießt, W zielt schräg nach oben, K wechselt die Waffe.
+Im Spiel steht die Steuerung auf leuchtenden Tafeln und in der Pause.
+Pause                    Esc                        Start
 
 In der Pause kannst du die Schwierigkeit ändern und einstellen, ob Schießen gehalten oder einmal angetippt wird.
 Im Level gibt es bisher nur die Handpistole. Mit "Alle Waffen.bat" startest du mit allen drei Waffen.
