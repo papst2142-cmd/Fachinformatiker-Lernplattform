@@ -108,13 +108,18 @@ tippen() { # $1 Name, $2 Activity, $3 Parameter, $4 Kennwort
     echo "Tippen $1: Feld $x $y $w $h ($rest) -> tap $((x + w / 2)) $((y + h / 2))"
     adb logcat -c > /dev/null 2>&1 || true
     adb shell input tap $((x + w / 2)) $((y + h / 2))
-    if z=$(warten "^$4 Tastatur:" 60); then
+    # Lauf 51524579925 (und 5, 10): die Probe wartet selbst bis 30 s auf die Tastatur und dann 60 Bilder; mit 600 Karten und
+    # offenem Fenster zeichnet der Emulator (SwiftShader) langsam, 60 s Wartezeit hier waren kuerzer als die Probe selbst.
+    # Jetzt 150 s und die gemessene Zeit vom Tippen bis zur Zeile ins Protokoll
+    local t0=$SECONDS
+    if z=$(warten "^$4 Tastatur:" 150); then
+      echo "Tippen $1: Zeile nach $((SECONDS - t0)) s"
       sleep 2
       adb exec-out screencap -p > "$aus/tippen_$1.png"
       echo "Tippen $1: $z | $(adb shell dumpsys input_method | grep -E "mInputShown|mImeWindowVis" | tr -d '\r' | tr -s ' ' | tr '\n' ' ')"
       # Lauf 51481000419: Hoehe 0 trotz Fokus; Androids eigene Spur der Tastatur-Anfrage (ImeTracker nennt Grund und Stufe)
       ime_spur "$1"
-    else echo "FEHLER: Tippen $1 ohne Tastatur-Zeile"; fehler=1; fi
+    else echo "FEHLER: Tippen $1 ohne Tastatur-Zeile nach $((SECONDS - t0)) s; letzte Zeilen: $(adb logcat -d -v time -s godot:I 2>/dev/null | tail -n 4 | tr -d '\r' | tr '\n' '|' | cut -c1-500)"; fehler=1; fi
   else echo "FEHLER: Tippen $1 ohne Feld-Zeile"; adb logcat -d > "$aus/tippen_$1.logcat.txt"; fehler=1; fi
 }
 for weg in eigen godot; do
@@ -202,6 +207,10 @@ if [ -n "$app" ]; then
         echo "App: erste Antwort \"$o1\" bei $p"; adb shell input tap $p; sleep 2
         app_tippe 2_frage_zurueck "einreichen" && { sleep 5; app_bild 3_antwort; }
       else echo "FEHLER: erste Antwort nicht gefunden (Godot: \"$o1\")"; fehler=1; fi
+    else
+      # Lauf 51524579925: ohne diesen Zweig fehlten Frage- und Antwort-Paar ohne FEHLER-Zeile
+      echo "FEHLER: App 2_frage ohne \"einreichen\"; gelesen: $(grep -iE "antwort|session|frage" "$aus/paar_lernen_app_2_frage.ocr.txt" | tr '\n' '|' | cut -c1-400)"
+      fehler=1
     fi
   fi
 else echo "Keine App-APK: Bildpaare Lernen nur Godot"; fi

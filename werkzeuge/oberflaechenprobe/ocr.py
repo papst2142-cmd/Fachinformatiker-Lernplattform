@@ -21,13 +21,18 @@ def woerter(bild):
     # behalten (Schwelle 80 %, dann schwarz auf weiss) liest es
     hell = os.path.join(tempfile.gettempdir(), "ocr_hell.png")
     subprocess.run(["convert", bild, "-colorspace", "gray", "-threshold", "80%", "-negate", hell], check=True)
+    # Lauf 51524579925: im vollen Bildschirmbild (2560 breit) liest es "Antwort einreichen" auch so nicht, im halb so grossen Bild
+    # schon (Schrift naeher an der Groesse, fuer die tesseract gebaut ist); Lage dort mal 2
+    halb = os.path.join(tempfile.gettempdir(), "ocr_hell_halb.png")
+    subprocess.run(["convert", hell, "-resize", "50%", halb], check=True)
     out = []
-    for teil, quelle in enumerate((bild, negativ, hell)):
+    for teil, quelle in enumerate((bild, negativ, hell, halb)):
+        f = 2 if quelle == halb else 1
         tsv = subprocess.run(["tesseract", quelle, "-", "-l", "deu", "--psm", "11", "tsv"], capture_output=True, text=True, check=True).stdout
         for z in tsv.splitlines()[1:]:
             t = z.split("\t")
             if len(t) == 12 and t[0] == "5" and t[11].strip():
-                out.append((teil * 1000 + int(t[2]), int(t[3]), int(t[4]), int(t[6]), int(t[7]), int(t[8]), int(t[9]), t[11].strip()))
+                out.append((teil * 1000 + int(t[2]), int(t[3]), int(t[4]), f * int(t[6]), f * int(t[7]), f * int(t[8]), f * int(t[9]), t[11].strip()))
     return out
 
 
