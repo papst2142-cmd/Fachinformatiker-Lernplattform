@@ -37,9 +37,10 @@ internal sealed partial class Station : Node3D
         {
             var fenster = i % 3 != 0;
             Teil(fenster ? "WallAstra_Straight_Flat_Window" : "WallAstra_Straight", x, 0, -5, 90, ton: wand);
-            Teil("TopCables_Straight", x, 3, -5, 90, ton: wand);
+            // Aufsaetze beginnen im Baukasten schon auf Wandhoehe (3 bis 5 Meter)
+            Teil("TopCables_Straight", x, 0, -5, 90, ton: wand);
             Teil(fenster ? "WallAstra_Straight" : "WallAstra_Straight_Flat_Window", x, 5, -5, 90, ton: wand);
-            Teil("TopAstra_Straight", x, 8, -5, 90, ton: wand);
+            Teil("TopAstra_Straight", x, 5, -5, 90, ton: wand);
             Teil("Platform_DarkPlates", x, -0.03f, -4);
         }
         foreach (var b in level.Boeden)

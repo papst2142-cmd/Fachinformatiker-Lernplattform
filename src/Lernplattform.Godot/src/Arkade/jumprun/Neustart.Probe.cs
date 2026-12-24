@@ -47,6 +47,11 @@ public sealed partial class Neustart
         if (_waffeNr >= 0)
         {
             _lauf.WaffeNr = _waffeNr;
+            for (var i = 0; i < _level.Dinge.Count; i++)
+            {
+                // schon im Besitz: die Handpistole des Levels liegt dann nicht mehr da
+                _lauf.DingFertig[i] |= _level.Dinge[i].Art == "waffe";
+            }
         }
         if (!float.IsNaN(_bei))
         {
@@ -140,7 +145,7 @@ public sealed partial class Neustart
         void Finger(int nr, string aktion, bool an) => Input.ParseInputEvent(new InputEventScreenTouch { Index = nr, Pressed = an, Position = _anzeige.Ort(aktion) });
         await Warten(0.5);
         await Weg("Tastatur", an => Taste(Key.D, an), an => Taste(Key.Space, an), an => Taste(Key.J, an));
-        await Weg("Controller", an => Achse(JoyAxis.LeftX, an ? 1 : 0), an => Knopf(JoyButton.X, an), an => Achse(JoyAxis.TriggerRight, an ? 1 : 0));
+        await Weg("Controller", an => Achse(JoyAxis.LeftX, an ? 1 : 0), an => Knopf(JoyButton.A, an), an => Achse(JoyAxis.TriggerRight, an ? 1 : 0));
         if (Kontext.Touch)
         {
             await Weg("Finger", an => Finger(0, ArkadeBelegung.Rechts, an), an => Finger(1, ArkadeBelegung.Springen, an), an => Finger(2, ArkadeBelegung.Schiessen, an));

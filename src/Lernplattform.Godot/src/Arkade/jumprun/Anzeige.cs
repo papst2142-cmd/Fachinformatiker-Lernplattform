@@ -24,6 +24,7 @@ internal sealed partial class Anzeige : CanvasLayer
     public delegate void HaltenGeaendertEventHandler(bool halten);
 
     private static readonly Color Tuerkis = new("2fd6c8"), Tafelgrund = new(0.03f, 0.06f, 0.13f, 0.94f);
+    private readonly StyleBoxFlat _grund = new() { BgColor = new(0.03f, 0.06f, 0.13f, 0.72f) };
     private readonly bool _touch;
     private readonly Zeichnung _bild = null!;
     private readonly Label _titel = null!, _wer = null!, _spruch = null!, _hinweis = null!, _aktion = null!;
@@ -45,6 +46,7 @@ internal sealed partial class Anzeige : CanvasLayer
     {
         _touch = touch;
         Layer = 5;
+        _grund.SetCornerRadiusAll(10);
         _bild = new Zeichnung { Haupt = this, MouseFilter = Control.MouseFilterEnum.Ignore };
         AddChild(_bild);
         _titel = Schrift(HorizontalAlignment.Center);
@@ -146,7 +148,7 @@ internal sealed partial class Anzeige : CanvasLayer
         if (w == Welche.Pause)
         {
             _tafelTitel.Text = "Pause";
-            _tafelText.Text = _touch ? "" : "Laufen: A und D oder linker Stick. Springen: Leertaste oder X. Aktion: F oder A. Schießen: J oder RT. Schräg nach oben zielen: W oder Stick nach oben. Waffe wechseln: K oder RB.";
+            _tafelText.Text = _touch ? "" : "Laufen: A und D oder linker Stick. Springen: Leertaste oder A. Aktion: F oder X. Schießen: J oder RT. Schräg nach oben zielen: W oder Stick nach oben. Waffe wechseln: K oder RB.";
             _tafelText.Visible = !_touch;
             _weiter.GrabFocus();
         }
@@ -195,7 +197,7 @@ internal sealed partial class Anzeige : CanvasLayer
         _aktion.Visible = d >= 0 && !_tafel.Visible;
         if (d >= 0)
         {
-            _aktion.Text = (_touch ? "Aktion: " : "F oder A: ") + l.Level.Dinge[d].Text;
+            _aktion.Text = (_touch ? "Aktion: " : "F oder X: ") + l.Level.Dinge[d].Text;
             Setzen(_aktion, new(g.X / 2 - (300 * _mass), g.Y * 0.74f), new(600 * _mass, 44 * _mass), gross);
         }
         if (_tafel.Visible)
@@ -331,6 +333,10 @@ internal sealed partial class Anzeige : CanvasLayer
             }
             var m = Haupt._mass;
             var schrift = GetThemeDefaultFont();
+            // eine Tafel hinter allem, damit Schrift und Zeichen vor jeder Wand lesbar sind
+            var waffe = l.WaffeNr >= 0 ? l.Werte.Waffen[l.WaffeNr].Name + (Feuer ? ": an" : ": aus") : "";
+            var breit = Math.Max((150 + (l.HerzenMax * 36)) * m, (waffe.Length > 0 ? 32 * m : 0) + schrift.GetStringSize(waffe, HorizontalAlignment.Left, -1, Haupt.Groesse(20)).X);
+            DrawStyleBox(Haupt._grund, new(14 * m, 10 * m, breit, (56 + (l.PingDa ? 36 : 0) + (waffe.Length > 0 ? 36 : 0)) * m));
             for (var i = 0; i < l.HerzenMax; i++)
             {
                 Herz(new((44 + (i * 36)) * m, 38 * m), 15 * m, i < l.Herzen ? new("ff5a5f") : new(1, 1, 1, 0.22f));
@@ -352,9 +358,9 @@ internal sealed partial class Anzeige : CanvasLayer
                 }
                 y += 36 * m;
             }
-            if (l.WaffeNr >= 0)
+            if (waffe.Length > 0)
             {
-                Text(schrift, new(30 * m, y + (8 * m)), l.Werte.Waffen[l.WaffeNr].Name + (Feuer ? ": an" : ": aus"), 20);
+                Text(schrift, new(30 * m, y + (8 * m)), waffe, 20);
             }
             if (Haupt._tafel.Visible)
             {

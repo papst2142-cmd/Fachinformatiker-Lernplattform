@@ -45,6 +45,9 @@ public sealed partial class Neustart : ArkadeSpiel
     {
         _ordner = $"res://arkade/{Kontext.Kennung}";
         ArkadeEingabe.Einrichten(Kontext.Tasten);
+        // Nico 24.12.2026: in diesem Spiel springt A, die Aktion liegt auf X
+        ArkadeEingabe.Knopf(ArkadeBelegung.Springen, "A");
+        ArkadeEingabe.Knopf(ArkadeBelegung.Handeln, "X");
         ProbeLesen();
         // vereinfachte Fassungen der Modelle (macht der Import von selbst) je nach Grafikstufe frueher nehmen; am Ende zurueck
         _lodVorher = GetViewport().MeshLodThreshold;
@@ -450,6 +453,15 @@ public sealed partial class Neustart : ArkadeSpiel
                 var (dx, dy) = g.IstAuge ? (g.ZielX - g.X, g.ZielY - g.Y) : (g.Richtung, 0f);
                 var lang = Math.Max(0.1f, MathF.Sqrt((dx * dx) + (dy * dy)));
                 Dazu(new(g.X + (dx / lang * 0.9f), g.Y + (g.IstAuge ? 0 : 0.9f) + (dy / lang * 0.9f), 0.75f), 0.15f + (0.45f * w), 0.15f + (0.45f * w), _zeit * 6, orange, w > 0.75f ? 2 : 0);
+            }
+        }
+        for (var i = 0; i < _level.Dinge.Count; i++)
+        {
+            // zum Aufheben: weicher Schein dahinter, Schatten darunter
+            if (_level.Dinge[i] is { Art: "waffe" or "karte" } d && !_lauf.DingFertig[i] && Math.Abs(d.X - _lauf.X) < 14)
+            {
+                Schatten(d.X, d.Y, 0.5f);
+                Dazu(new(d.X, d.Y + 0.75f, -0.4f), 1.1f, 1.1f, 0, tuerkis with { A = 0.35f + (0.1f * MathF.Sin(_zeit * 3)) }, 0);
             }
         }
         foreach (var s in _lauf.Schuesse)
