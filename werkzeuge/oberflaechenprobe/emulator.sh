@@ -173,6 +173,12 @@ if [ -n "$app" ]; then
       # Lauf 51506411676: im Tablet ist "Prüfung" die Seite AP1 mit "Prüfungsfragen ... [Üben]" (der Pruefungstrainer);
       # den Knopf "Üben" rechts in dieser Zeile tippen (die Pille "Üben" oben links ist die Art, nicht der Start)
       p=$(python3 -I "$hier/ocr.py" finde "$aus/paar_lernen_app_0_vorbereitung.png" "Üben" rechts || true)
+      # Lauf 51510488740: die weisse Schrift auf dem Verlaufsknopf liest tesseract nicht, gefunden wurde nur die Pille (x 580).
+      # Dann Hoehe der Zeile "Prüfungsfragen", Knopfmitte x 1194 (Tablet 2560 breit, Bild 0_pruefung Lauf 51506411676)
+      if [ -z "$p" ] || [ "${p%% *}" -lt 1000 ]; then
+        q=$(python3 -I "$hier/ocr.py" finde "$aus/paar_lernen_app_0_vorbereitung.png" "Prüfungsfragen" || true)
+        [ -n "$q" ] && p="1194 ${q##* }"
+      fi
       if [ -n "$p" ]; then echo "App: tippe Üben (Prüfungsfragen) bei $p"; adb shell input tap $p; sleep 8; app_bild 0_vorbereitung
       else echo "FEHLER: App Knopf Üben neben Prüfungsfragen nicht gefunden"; fehler=1; fi
     fi
