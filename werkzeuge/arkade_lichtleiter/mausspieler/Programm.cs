@@ -62,7 +62,8 @@ void Tafel(string zeile)
     }
     var wahl = teile[0] switch
     {
-        "Lichtleiter" => Knopf(stufe),
+        // mit --alles-offen steht die Endlosfahrt schon auf der Starttafel, sonst kommt sie nach der ganzen Reise
+        "Lichtleiter" => endlos && knoepfe.Any(k => k.Text == "Endlosfahrt") ? Knopf("Endlosfahrt") : Knopf(stufe),
         "Signal verloren" => Knopf("Noch einmal"),
         "Das Signal ist durch!" => Knopf("Weiter"),
         "Signal angekommen!" => endlos ? Knopf("Endlosfahrt") : Knopf("Zurück"),
