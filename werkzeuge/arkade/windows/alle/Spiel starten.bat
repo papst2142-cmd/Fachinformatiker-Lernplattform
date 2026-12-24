@@ -12,10 +12,10 @@ rem beim ersten Mal auch fruehere Abstuerze festhalten
 if not exist protokoll\windows.txt call :windows
 echo Das Spiel laeuft. Dieses Fenster bitte offen lassen, es schliesst sich von selbst.
 echo.>> protokoll\ende.txt
-echo %date% %time% Start %*>> protokoll\ende.txt
+>> protokoll\ende.txt echo %date% %time% Start %*
 start "" /wait /b ArkadeWirt.exe %GODOT_ANGABEN% --log-file "%~dp0protokoll\spiel_%random%%random%.log" -- --paket "%~dp0paket" %* 2>> protokoll\fehler.txt
 set ENDE=%errorlevel%
-echo %date% %time% Ende mit Zahl %ENDE%>> protokoll\ende.txt
+>> protokoll\ende.txt echo %date% %time% Ende mit Zahl %ENDE%
 if "%ENDE%"=="0" exit /b
 rem Absturz: was Windows selbst dazu notiert hat
 ping -n 4 127.0.0.1 > nul
