@@ -204,7 +204,9 @@ if [ -n "$app" ]; then
       echo "Godot: $(grep -aoE "LERNPROBE frage gewaehlt: .*" "$aus/hand_paar_lernen_godot_2_frage.txt" | head -n 1) | $k"
       adb shell monkey -p $APP_PKG -c android.intent.category.LAUNCHER 1 > /dev/null 2>&1; sleep 8
       app_bild 2_frage_zurueck
-      o1=$(grep -aoE "LERNPROBE option1 text: .*" "$aus/hand_paar_lernen_godot_2_frage.txt" | head -n 1 | cut -d' ' -f5-)
+      # Lauf 51558731157: "LERNPROBE option1 text: <Text>" hat den Text ab Feld 4; mit -f5- fehlte das erste Wort, eine Antwort aus
+      # einem Wort (0x40D00000) wurde leer und die Probe meldete "erste Antwort nicht gefunden"
+      o1=$(grep -aoE "LERNPROBE option1 text: .*" "$aus/hand_paar_lernen_godot_2_frage.txt" | head -n 1 | cut -d' ' -f4-)
       # Statusleiste: die App steht darunter, Godot ueber den ganzen Bildschirm; darum die Lage aus dem Bild der App (Texterkennung)
       if [ -n "$o1" ] && p=$(python3 -I "$hier/ocr.py" aehnlich "$aus/paar_lernen_app_2_frage_zurueck.png" "$o1"); then
         echo "App: erste Antwort \"$o1\" bei $p"; adb shell input tap $p; sleep 2
