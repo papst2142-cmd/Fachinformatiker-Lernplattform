@@ -206,7 +206,8 @@ internal sealed partial class Figur : Node3D
         if (_zielt > 0)
         {
             // 0.55 = 45 Grad nach oben; nach unten geht dieselbe Bewegung in die andere Richtung weiter
-            var neigung = _hoehe / (Mathf.Pi / 4) * 0.55f;
+            // steil nach unten zeigen nur die Arme weiter, sonst knickt der Kopf auf die Brust
+            var neigung = Math.Max(-0.4f, _hoehe / (Mathf.Pi / 4) * 0.55f);
             var huefte = _skelett.GetBonePoseRotation(_huefte);
             foreach (var (k, gerade, hoch) in _ziel)
             {

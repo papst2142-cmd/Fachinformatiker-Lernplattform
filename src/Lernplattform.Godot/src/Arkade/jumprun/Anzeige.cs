@@ -161,7 +161,7 @@ internal sealed partial class Anzeige : CanvasLayer
     private static Button Knopf(Control wohin, Action was)
     {
         var b = new Button();
-        foreach (var (name, farbe, rand) in new[] { ("normal", "1a2846", "3a4d78"), ("hover", "24375f", "2fd6c8"), ("pressed", "0f6f68", "2fd6c8"), ("focus", "00000000", "ffb300") })
+        foreach (var (name, farbe, rand) in new[] { ("normal", "1a2846", "3a4d78"), ("hover", "24375f", "2fd6c8"), ("pressed", "0f6f68", "2fd6c8"), ("focus", "00000000", "ffb300"), ("disabled", "0c1322", "22304f") })
         {
             var s = new StyleBoxFlat { BgColor = new(farbe), BorderColor = new(rand) };
             s.SetBorderWidthAll(name == "focus" ? 4 : 2);
@@ -243,7 +243,7 @@ internal sealed partial class Anzeige : CanvasLayer
             b.SizeFlagsHorizontal = Control.SizeFlags.ExpandFill;
             b.Disabled = !frei;
             b.FocusMode = frei ? Control.FocusModeEnum.All : Control.FocusModeEnum.None;
-            b.Text = !frei ? $"{k}   noch dunkel" : $"{k}   {l.Name}\n" + (s.Geschafft ? $"Bestzeit {Uhr(s.Bestzeit)}   Karten {s.Karten.Count} von {karten}" : "noch nicht geschafft");
+            b.Text = !frei ? $"{k}   noch dunkel" : $"{l.Name}\n" + (s.Geschafft ? $"Bestzeit {Uhr(s.Bestzeit)}   Karten {s.Karten.Count} von {karten}" : "noch nicht geschafft");
             void Lesen() => _tafelText.Text = Notizen(l, s) is { Length: > 0 } n ? $"Notizen aus {k}:\n{n}" : $"{k}: noch keine Notiz gefunden";
             b.FocusEntered += Lesen;
             b.MouseEntered += Lesen;

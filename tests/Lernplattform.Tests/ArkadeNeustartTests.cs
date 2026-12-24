@@ -8,6 +8,8 @@ public sealed class ArkadeNeustartTests
 {
     private static readonly string Ordner = Path.Combine(Pfade.Wurzel, "arkade", "arkade_neustart");
     private static readonly Werte W = Werte.Lesen(File.ReadAllText(Path.Combine(Ordner, "werte.json")));
+    /// <summary>Werte zu den gespeicherten Laeufen der beiden alten Testabschnitte: damals bemerkte ein Krabbler die Figur noch nicht.</summary>
+    private static readonly Werte Alt = W with { AufmerkWeite = 0 };
     private static readonly Level Probe = Level.Lesen(File.ReadAllText(Path.Combine(Pfade.Wurzel, "tests", "Lernplattform.Tests", "Testdaten", "arkade_neustart", "level_abschnitt1.json")));
     private static readonly Level Zweiter = Level.Lesen(File.ReadAllText(Path.Combine(Pfade.Wurzel, "tests", "Lernplattform.Tests", "Testdaten", "arkade_neustart", "level_abschnitt2.json")));
 
@@ -357,32 +359,6 @@ public sealed class ArkadeNeustartTests
         Assert.Empty(l.Schuesse);
     }
 
-    /// <summary>Salven gibt es erst in Abschnitt 2 (Konzept: ab Welt 2), dort bei jedem Krabbler, und die Tafel dazu steht vor dem ersten.</summary>
-    [Fact]
-    public void Salven_NurInAbschnitt2_MitTafelDavor()
-    {
-        Assert.All(Probe.Gegner, g => Assert.Equal(1, g.Salve));
-        Assert.All(Zweiter.Gegner, g => Assert.Equal(g.Art == "krabbler" ? 3 : 1, g.Salve));
-        var tafel = Assert.Single(Zweiter.Schilder, s => s.Zeilen[0].Text == "Salve");
-        Assert.True(tafel.X < Zweiter.Gegner.Where(g => g.Salve > 1).Min(g => g.Von) - W.Sicht);
-    }
-
-    /// <summary>Konzept: mit dem ersten Licht erscheint Nachtweih als Hologramm. Er steht frei auf festem Boden, nahe am Pult, hinter keiner Tafel.</summary>
-    [Theory]
-    [InlineData(1)]
-    [InlineData(2)]
-    public void Nachtweih_ErscheintAmErstenPult(int abschnitt)
-    {
-        var level = abschnitt == 1 ? Probe : Zweiter;
-        Assert.All(level.Sprueche, s => Assert.Equal(s.Wer == "Dr. Nachtweih", s.Holo is not null));
-        var holo = Assert.Single(level.Sprueche, s => s.Nach == "pult1").Holo!.Value;
-        var pult = level.Dinge.First(d => d.Art == "pult").X;
-        Assert.InRange(holo, pult + 1.5f, pult + 6);
-        Assert.Contains(level.Boeden, b => b.Y == 0 && b.Von < holo - 1 && b.Bis > holo + 1);
-        Assert.All(level.Schilder.Where(s => s.Y == 0), s => Assert.True(Math.Abs(s.X - holo) > (s.Breite / 2) + 0.4f, $"Tafel {s.X}"));
-        Assert.DoesNotContain(level.Kisten, k => holo > k.X - 0.6f && holo < k.X + k.Breit + 0.6f);
-    }
-
     [Fact]
     public void Kopfsprung_SchaltetAb_UndGibtPingEineLadung()
     {
@@ -618,28 +594,6 @@ public sealed class ArkadeNeustartTests
         Assert.Equal((was == Was.Rutschen, was == Was.Stampfen), (l.Rutscht, l.Stampft));
     }
 
-    /// <summary>
-    /// Nico 24.12.2026: Steuerungshinweise stehen auf Tafeln in der Spielwelt, nie eingeblendet. Darum hat alles, was auf die Aktion wartet, seine
-    /// Tafel daneben, und kein Spruch nennt eine Taste.
-    /// </summary>
-    [Theory]
-    [InlineData(1)]
-    [InlineData(2)]
-    public void Tafeln_StattEinblendungen(int abschnitt)
-    {
-        var level = abschnitt == 1 ? Probe : Zweiter;
-        Assert.All(level.Dinge.Where(d => d.Art is "pult" or "schalter" or "ping" or "truhe"), d =>
-            Assert.Contains(level.Schilder, s => s.Nach == "" && Math.Abs(s.X - d.X) < 4.5f && Math.Abs(s.Y - d.Y) < 1 && s.Zeilen.Any(z => z.Tasten?.Contains(ArkadeBelegung.Handeln) == true)));
-        string[] namen = ["Leertaste", "Esc", "Maustaste", "Mausrad", "Stick", "Start", .. ArkadeBelegung.Aufgaben.SelectMany(a => a.Tasten.Append(a.Knopf))];
-        Assert.All(level.Sprueche.Select(s => s.Text).Append(level.Name), t => Assert.False(ArkadeBelegung.NenntTaste(t, namen), t));
-        // Tafeln verdecken einander nicht
-        Assert.All(level.Schilder.SelectMany(a => level.Schilder.Where(b => a.X < b.X && Math.Abs(a.Y - b.Y) < 3).Select(b => (a, b))), p =>
-            Assert.True(p.b.X - p.a.X >= (p.a.Breite + p.b.Breite) / 2, $"{p.a.X} und {p.b.X}"));
-        // wo man rutschen oder stampfen muss, steht nichts, das die Aktion wegnimmt
-        Assert.All(level.Sperren.Where(s => s.Art == "boden" || (s.Art == "balken" && s.Unten is >= 0.9f and < 1.5f)), s =>
-            Assert.DoesNotContain(level.Dinge, d => d.Art is "pult" or "schalter" or "ping" or "truhe" && d.X > s.Von - 4 && d.X < s.Bis + 1.5f));
-    }
-
     // ---------- ganze Durchlaeufe ----------
 
     /// <summary>
@@ -654,7 +608,7 @@ public sealed class ArkadeNeustartTests
     [InlineData("abschnitt2_ohne_ping", true, 2)]
     public void GespeicherterLauf_SchafftEsOhneTreffer(string datei, bool ohnePing, int waffe, bool schiessen = true)
     {
-        var l = new Lauf(waffe == 0 ? Probe : Zweiter, W) { OhnePing = ohnePing };
+        var l = new Lauf(waffe == 0 ? Probe : Zweiter, Alt) { OhnePing = ohnePing };
         foreach (var g in ArkadeNeustartSuche.Lesen(File.ReadAllText(Path.Combine(Pfade.Wurzel, "tests", "Lernplattform.Tests", "Testdaten", "arkade_neustart", datei + ".txt"))))
         {
             ArkadeNeustartSuche.Spielen(l, g, schiessen);
@@ -672,7 +626,7 @@ public sealed class ArkadeNeustartTests
     public void Suche_FindetInUnmoeglichenLevelnKeinenWeg(bool feuer, float von, float bis)
     {
         var level = feuer ? Probe : Probe with { Boeden = [.. Probe.Boeden.Select(b => b.Von == 47.5f ? b with { Von = 62 } : b)] };
-        var werte = feuer ? W with { SchussRadius = 4, KrabblerLeben = 999, AugeLeben = 999 } : W;
+        var werte = feuer ? W with { SchussRadius = 4, KrabblerLeben = 999, AugeLeben = 999 } : Alt;
         Assert.Null(ArkadeNeustartSuche.Suchen(new Lauf(level, werte) { OhnePing = true }, 40, 60, out var weit));
         Assert.InRange(weit, von, bis);
     }
@@ -683,7 +637,7 @@ public sealed class ArkadeNeustartTests
     [InlineData(true, 72, 400)]
     public void Abschnitt2_OhneSchiessenIstAmErstenTorSchluss(bool schiessen, float von, float bis)
     {
-        ArkadeNeustartSuche.Suchen(new Lauf(Zweiter, W), 40, 14, out var weit, schiessen);
+        ArkadeNeustartSuche.Suchen(new Lauf(Zweiter, Alt), 40, 14, out var weit, schiessen);
         Assert.InRange(weit, von, bis);
     }
 

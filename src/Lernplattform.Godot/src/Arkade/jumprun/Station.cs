@@ -53,7 +53,8 @@ internal sealed partial class Station : Node3D
         }
         foreach (var b in level.Boeden)
         {
-            Deck(b, level.Luefter);
+            // die aeussersten Boeden gehen wie ihre Orte ueber den Rand des Bildes hinaus weiter
+            Deck(b with { Von = b.Von <= _orte[0].Von ? b.Von - Ueberstand : b.Von, Bis = b.Bis >= _orte[^1].Bis ? b.Bis + Ueberstand : b.Bis }, level.Luefter);
         }
         foreach (var p in level.Platten)
         {

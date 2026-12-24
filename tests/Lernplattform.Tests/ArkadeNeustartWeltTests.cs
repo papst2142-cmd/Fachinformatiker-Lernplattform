@@ -1,0 +1,385 @@
+using Lernplattform.GodotSpiel.Arkade.Jumprun;
+using Lernplattform.GodotTeil;
+
+namespace Lernplattform.Tests;
+
+/// <summary>
+/// Weisung ARK-7, Automatenspiel „Neustart“: die Level des Spiels (<c>level/reihe.json</c>) und ihre Bausteine Schott, Bahn, Foerderband, Presse,
+/// Riesenkrabbler und Fortschritt. Zu jedem Beleg gehoert eine Gegenprobe.
+/// </summary>
+public sealed class ArkadeNeustartWeltTests
+{
+    private static readonly string Ordner = Path.Combine(Pfade.Wurzel, "arkade", "arkade_neustart");
+    private static readonly string Daten = Path.Combine(Pfade.Wurzel, "tests", "Lernplattform.Tests", "Testdaten", "arkade_neustart");
+    private static readonly Werte W = Werte.Lesen(File.ReadAllText(Path.Combine(Ordner, "werte.json")));
+    private static readonly Reihe Folge = Reihe.Lesen(File.ReadAllText(Path.Combine(Ordner, "level", "reihe.json")));
+    private static readonly Dictionary<string, Level> Alle = Folge.Alle.ToDictionary(k => k, k => Level.Lesen(File.ReadAllText(Path.Combine(Ordner, "level", k + ".json"))));
+    private static readonly Level Leer = new() { Name = "Test", StartX = 0, StartY = 0, Abgrund = -7, Boeden = [new(-50, 200, 0)] };
+
+    public static TheoryData<string> Kennungen => [.. Folge.Alle];
+
+    public static TheoryData<string, bool> Laeufe => [.. Folge.Alle.SelectMany(k => new (string, bool)[] { (k, false), (k, true) })];
+
+    public static TheoryData<string, int> Karten => [.. Folge.Alle.SelectMany(k => Enumerable.Range(0, Alle[k].Dinge.Count(d => d.Art == "karte")).Select(i => (k, i)))];
+
+    /// <summary>In diesen Leveln braucht man noch keine Waffe (Nico 24.12.2026: der Anfang geht ohne Schießen, danach nicht mehr).</summary>
+    private static bool OhneSchiessen(string kennung) => kennung is "1-1" or "1-2";
+
+    private static List<Was> Laufen(Lauf l, float sekunden, float x = 0, bool springen = false, bool schiessen = false)
+    {
+        List<Was> alles = [];
+        for (var i = 0; i < (int)MathF.Round(sekunden * Lauf.Takt); i++)
+        {
+            l.Schritt(new(x, false, springen, schiessen, false, false));
+            alles.AddRange(l.Ereignisse.Select(e => e.Was));
+        }
+        return alles;
+    }
+
+    // ---------- ganze Level ----------
+
+    /// <summary>Je Level zwei gespeicherte Laeufe ohne Treffer und Absturz, einer davon ohne Ping; wo es geht, ganz ohne Schießen.</summary>
+    [Theory]
+    [MemberData(nameof(Laeufe))]
+    public void Level_IstOhneTrefferZuSchaffen(string kennung, bool ohnePing)
+    {
+        var l = new Lauf(Alle[kennung], W) { OhnePing = ohnePing };
+        foreach (var g in ArkadeNeustartSuche.Lesen(File.ReadAllText(Path.Combine(Daten, $"{kennung}_{(ohnePing ? "ohne" : "mit")}.txt"))))
+        {
+            ArkadeNeustartSuche.Spielen(l, g, !OhneSchiessen(kennung));
+        }
+        Assert.True(l.Geschafft, $"stehen geblieben bei x {l.X}");
+        Assert.Equal((0, 0), (l.Treffer, l.Stuerze));
+    }
+
+    /// <summary>
+    /// Gegenproben: ohne das, was ein Level verlangt, ist genau dort Schluss. 1-1: Pult am Schott, Pult am Kran; 1-2: Pings Kiste; 1-3 und 1-4: Schießen am
+    /// Tor. Damit ist auch belegt, dass jedes dieser Pulte etwas bewirkt.
+    /// </summary>
+    [Theory]
+    [InlineData("1-1", "pult", 49, true, 53, 54.6f)]
+    [InlineData("1-1", "pult", 134, true, 137, 146.75f)]
+    [InlineData("1-2", "ping", 14, true, 23, 24.4f)]
+    [InlineData("1-3", "", 0, false, 98, 100)]
+    [InlineData("1-4", "", 0, false, 80, 81.6f)]
+    public void OhneDasNoetige_IstDortSchluss(string kennung, string art, float x, bool schiessen, float von, float bis)
+    {
+        var level = Alle[kennung];
+        if (art.Length > 0)
+        {
+            var weg = Assert.Single(level.Dinge, d => d.Art == art && d.X == x);
+            // ohne dieses Pult kaeme sonst das naechste an seine Stelle: darum bleibt es stehen, nur unerreichbar
+            level = level with { Dinge = [.. level.Dinge.Select(d => d == weg ? d with { Y = 90 } : d)] };
+        }
+        var start = new Lauf(level, W) { OhnePing = true };
+        start.X = Math.Max(level.StartX, von - 12);
+        start.Y = start.BodenUnter(start.X, 20);
+        Assert.Null(ArkadeNeustartSuche.Suchen(start, 60, 40, out var weit, schiessen));
+        Assert.InRange(weit, von, bis);
+    }
+
+    /// <summary>Jede Schluesselkarte ist von ihrem Boden aus zu holen, ohne Treffer. Gegenprobe: acht Meter hoeher nicht.</summary>
+    [Theory]
+    [MemberData(nameof(Karten))]
+    public void Karte_IstZuHolen(string kennung, int nr)
+    {
+        var level = Alle[kennung];
+        var karte = level.Dinge.Where(d => d.Art == "karte").ElementAt(nr);
+        Assert.NotNull(Suche(karte));
+        Assert.Null(Suche(karte with { Y = karte.Y + 8 }));
+        Assert.True(karte.Text.Length > 10, "Karte ohne Notiz");
+
+        int[]? Suche(Ding k)
+        {
+            var l = new Lauf(level with { Dinge = [k], Gegner = [], Sperren = [.. level.Sperren.Where(s => s.Art == "balken")] }, W);
+            // vom letzten festen Boden davor, links von der Stelle (die erste Karte liegt hinter dem Start)
+            l.X = k.X < level.StartX ? level.StartX : level.Boeden.Where(b => b.Von < k.X - 3).Select(b => Math.Min(b.Bis - 0.5f, k.X - 3)).Max();
+            l.Y = level.Boeden.Where(b => l.X > b.Von && l.X < b.Bis).Max(b => b.Y);
+            return ArkadeNeustartSuche.Suchen(l, 80, 12, out _, false, k);
+        }
+    }
+
+    /// <summary>Die Orte liegen luecklos hintereinander, vom Anfang bis zum Hauptschalter; der letzte ist die Kanzel mit dem Schalter.</summary>
+    [Theory]
+    [MemberData(nameof(Kennungen))]
+    public void Orte_LiegenLueckenlos_UndDasLevelHatAlles(string kennung)
+    {
+        var l = Alle[kennung];
+        Assert.StartsWith(kennung + " ", l.Name);
+        Assert.All(l.Orte.Zip(l.Orte.Skip(1)), p => Assert.Equal(p.First.Bis, p.Second.Von));
+        Assert.True(l.Orte[0].Von <= l.StartX - 8 && l.Orte[^1].Bis >= l.Boeden.Max(b => b.Bis));
+        Assert.True(l.Orte.Select(o => o.Art).Distinct().Count() >= 4, "zu wenig verschiedene Orte");
+        Assert.All(l.Orte.Zip(l.Orte.Skip(1)), p => Assert.True(p.First.Art != p.Second.Art || p.First.Decke != p.Second.Decke, "zweimal derselbe Ort"));
+        Assert.Equal("schalter", l.Dinge[^1].Art);
+        Assert.Equal(3, l.Dinge.Count(d => d.Art == "karte"));
+        Assert.True(l.Dinge[^1].X > l.Orte[^1].Von, "Hauptschalter nicht in der letzten Kanzel");
+    }
+
+    /// <summary>
+    /// Nico 24.12.2026: am Start eine kleine Tafel mit Funktion und Tasten, sonst keine. Kein Spruch nennt eine Taste, hoechstens zwei je Level, und
+    /// was man nicht benutzen kann, ist nicht da: im ersten Level weder Waffe noch Ping noch Schuesse. Salven gibt es in Welt 1 nur beim Riesenkrabbler.
+    /// </summary>
+    [Fact]
+    public void Tafeln_NurEineEinzigeAmAnfang()
+    {
+        var tafel = Assert.Single(Alle.Values.SelectMany(l => l.Schilder));
+        Assert.Same(tafel, Alle["1-1"].Schilder[0]);
+        Assert.Equal(["Laufen", "Springen", "Benutzen"], tafel.Zeilen.Select(z => z.Text));
+        Assert.InRange(tafel.X, Alle["1-1"].StartX, Alle["1-1"].StartX + 6);
+        string[] namen = ["Leertaste", "Esc", "Maustaste", "Mausrad", "Stick", "Start", .. ArkadeBelegung.Aufgaben.SelectMany(a => a.Tasten.Append(a.Knopf))];
+        Assert.All(Alle.Values, l =>
+        {
+            Assert.InRange(l.Sprueche.Count, 1, 2);
+            Assert.All(l.Sprueche.Select(s => s.Text).Append(l.Name).Concat(l.Dinge.Select(d => d.Text).Where(t => t.Length > 0)), t => Assert.False(ArkadeBelegung.NenntTaste(t, namen), t));
+        });
+        Assert.True(Alle["1-1"].Gegner.All(g => !g.Schiesst) && !Alle["1-1"].Dinge.Any(d => d.Art is "waffe" or "ping"));
+        Assert.All(Alle.Values.SelectMany(l => l.Gegner), g => Assert.Equal(g.Art == "riese" ? 3 : 1, g.Salve));
+    }
+
+    /// <summary>Nachtweih erscheint nur als Hologramm, auf festem Boden, in keiner Kiste und dicht an dem Pult, das ihn ruft. Ping und der Funk nie so.</summary>
+    [Theory]
+    [MemberData(nameof(Kennungen))]
+    public void Nachtweih_StehtFreiAufFestemBoden(string kennung)
+    {
+        var l = Alle[kennung];
+        Assert.All(l.Sprueche, s => Assert.Equal(s.Wer == "Dr. Nachtweih", s.Holo is not null));
+        Assert.All(l.Sprueche.Where(s => s.Holo is not null), s =>
+        {
+            var x = s.Holo!.Value;
+            var pult = l.Dinge.Where(d => d.Art == "pult").ElementAt(int.Parse(s.Nach["pult".Length..], System.Globalization.CultureInfo.InvariantCulture) - 1);
+            Assert.InRange(Math.Abs(x - pult.X), 1, 13);
+            Assert.Contains(l.Boeden, b => b.Von < x - 0.9f && b.Bis > x + 0.9f);
+            Assert.DoesNotContain(l.Kisten, k => x > k.X - 0.6f && x < k.X + k.Breit + 0.6f);
+        });
+    }
+
+    // ---------- Bausteine ----------
+
+    /// <summary>Das Schott geht mit seinem Pult auf, nicht mit einem anderen, und der Container faehrt erst dann.</summary>
+    [Fact]
+    public void Schott_UndKran_GehorchenIhremPult()
+    {
+        var l = new Lauf(Leer with
+        {
+            Dinge = [new("pult", 2, 0), new("pult", 6, 0)],
+            Sperren = [new("schott", 9, 10, 0, 9, "pult2")],
+            Bahnen = [new(20, 11, 5, 0, -8, 2, Nach: "pult1", Art: "container")],
+        }, W);
+        Laufen(l, 3);
+        Assert.Equal((20, 11), l.BahnOrt(0));
+        l.X = 2;
+        l.Schritt(new(0, false, false, false, true, false));
+        Laufen(l, 1);
+        Assert.InRange(l.BahnOrt(0).Y, 6, 8);
+        Laufen(l, 3);
+        Assert.Equal(3, l.BahnOrt(0).Y, 0.01f);
+        Assert.False(l.SperreOffen[0]);
+        Laufen(l, 2, 1);
+        Assert.InRange(l.X, 8.6f, 8.75f);
+        l.X = 6;
+        l.Schritt(new(0, false, false, false, true, false));
+        Assert.True(l.SperreOffen[0]);
+    }
+
+    /// <summary>Wer still auf einer Bahn steht, faehrt mit, in beide Richtungen und auch hinauf; daneben bewegt sich nichts.</summary>
+    [Fact]
+    public void Bahn_NimmtMit()
+    {
+        var l = new Lauf(Leer with { Boeden = [new(-50, -5, 0)], Abgrund = -30, StartY = 1, Bahnen = [new(0, 1, 4, 10, 3, 3, 1)] }, W);
+        var (weit, hoch) = (0f, 0f);
+        for (var i = 0; i < 8 * Lauf.Takt; i++)
+        {
+            l.Schritt(default);
+            Assert.Equal((l.BahnOrt(0).X, l.BahnOrt(0).Y), (l.X, l.Y), (a, b) => Math.Abs(a.Item1 - b.Item1) < 0.05f && Math.Abs(a.Item2 - b.Item2) < 0.05f);
+            (weit, hoch) = (Math.Max(weit, l.X), Math.Max(hoch, l.Y));
+        }
+        Assert.Equal((10, 4), (MathF.Round(weit, 1), MathF.Round(hoch, 1)));
+        Assert.Equal((0, 0), (l.Stuerze, l.Treffer));
+        var daneben = new Lauf(Leer with { Bahnen = [new(20, 1, 4, 10, 3, 3, 1)] }, W);
+        Laufen(daneben, 3);
+        Assert.Equal((0f, 0f), (daneben.X, daneben.Y));
+    }
+
+    [Theory]
+    [InlineData(3, 6)]
+    [InlineData(-2.5f, -5)]
+    [InlineData(0, 0)]
+    public void Foerderband_Traegt(float tempo, float weg)
+    {
+        var l = new Lauf(Leer with { Baender = [new(-20, 20, 0, tempo)] }, W);
+        Laufen(l, 2);
+        Assert.Equal(weg, l.X, 0.1f);
+        // in der Luft traegt es nicht
+        var vorher = l.X;
+        l.Schritt(new(0, false, true, false, false, false));
+        Laufen(l, 0.4f, springen: true);
+        Assert.False(l.AmBoden);
+        Assert.InRange(Math.Abs(l.X - vorher), 0, 0.06f);
+    }
+
+    /// <summary>Die Presse kuendigt sich an, kostet ein Herz und schiebt hinaus; wer daneben steht oder waehrend sie oben ist durchlaeuft, bleibt heil.</summary>
+    [Fact]
+    public void Presse_KuendigtSichAn_UndLaesstSichDurchlaufen()
+    {
+        var p = new Presse(4, 6.4f, 0, 4, 3);
+        Assert.All(Enumerable.Range(0, 900).Select(i => i / 100f).Where(z => p.Unterkante(z + 0.13f) < p.Unterkante(z + 0.12f) && p.Unterkante(z + 0.01f) == 4), z => Assert.True(p.Warnt(z), $"{z}"));
+        // offene Zeit reicht, um im Laufschritt hindurchzukommen
+        Assert.True(3 - Presse.Fallen - Presse.Liegen - Presse.Heben > (2.4f + (2 * Lauf.Halb)) / W.LaufTempo);
+        var level = Leer with { Pressen = [p] };
+        var drunter = new Lauf(level, W) { X = 5 };
+        var gesehen = Laufen(drunter, 3.5f);
+        Assert.Equal((1, true), (drunter.Treffer, drunter.X is < 4 or > 6.4f));
+        Assert.Contains(Was.Presse, gesehen);
+        var daneben = new Lauf(level, W) { X = 3.6f };
+        Laufen(daneben, 9);
+        Assert.Equal(0, daneben.Treffer);
+        var durch = new Lauf(level, W) { X = 1 };
+        Laufen(durch, 1.35f);
+        Laufen(durch, 1.4f, 1);
+        Assert.Equal((0, true), (durch.Treffer, durch.X > 6.4f));
+    }
+
+    /// <summary>Ein Krabbler bemerkt die Figur in seiner Naehe, stutzt und kommt, verlaesst seine Strecke aber nie; von weitem bleibt er auf seinem Weg.</summary>
+    [Fact]
+    public void Krabbler_BemerktDieFigur()
+    {
+        var l = new Lauf(Leer with { Gegner = [new("krabbler", 3, 9, 0, false)] }, W) { X = 1 };
+        l.Gegner[0].X = 5;
+        Assert.Contains(Was.Bemerkt, Laufen(l, 0.1f));
+        Assert.Equal(5, l.Gegner[0].X, 0.1f);
+        Laufen(l, 3);
+        Assert.Equal(3, l.Gegner[0].X, 0.05f);
+        Assert.Equal(0, l.Treffer);
+        var weit = new Lauf(Leer with { Gegner = [new("krabbler", 13, 19, 0, false)] }, W);
+        Assert.DoesNotContain(Was.Bemerkt, Laufen(weit, 8));
+    }
+
+    // ---------- Riesenkrabbler ----------
+
+    private static Lauf Kampf(float x = 14) => new(Leer with { Boeden = [new(-1, 41, 0)], Sperren = [new("balken", -1, 0, 0, 20), new("schott", 40, 41, 0, 20, "riese")], Waffen = [0], Gegner = [new("riese", 0, 40, 0, Salve: 3)] }, W with { Unverwundbar = 0, Herzen = 99 }) { X = x };
+
+    private static void Bis(Lauf l, Riese was)
+    {
+        for (var i = 0; l.Gegner[0].Tut != was; i++)
+        {
+            Assert.True(i < 30 * Lauf.Takt, $"nie {was}, haengt bei {l.Gegner[0].Tut}");
+            l.Schritt(default);
+        }
+    }
+
+    /// <summary>Er tut immer dasselbe in derselben Reihenfolge und kuendigt jeden Anlauf an; das ist der Kampf, den man lernen kann.</summary>
+    [Fact]
+    public void Riese_HatEinenFestenAblauf()
+    {
+        var l = Kampf();
+        List<Riese> folge = [];
+        while (folge.Count < 9)
+        {
+            l.Schritt(default);
+            if (folge.Count == 0 || folge[^1] != l.Gegner[0].Tut)
+            {
+                folge.Add(l.Gegner[0].Tut);
+            }
+        }
+        Assert.Equal([Riese.Erwacht, Riese.Geht, Riese.Scharrt, Riese.Rennt, Riese.Steckt, Riese.Geht, Riese.Scharrt, Riese.Rennt, Riese.Steckt], folge);
+        Assert.True(W.RieseScharrt >= 0.6f);
+        Assert.InRange(l.Gegner[0].X, l.Gegner[0].Halb - 0.01f, 40 - l.Gegner[0].Halb + 0.01f);
+    }
+
+    /// <summary>Nur wer auf den Ruecken springt, waehrend er feststeckt, trifft; nach dem dritten Mal ist er aus und das Schott offen.</summary>
+    [Fact]
+    public void Riese_DreiTrefferNurWennErFeststeckt()
+    {
+        var l = Kampf();
+        for (var n = 1; n <= 3; n++)
+        {
+            Bis(l, Riese.Geht);
+            Assert.Contains(Was.Abprall, Drauf());
+            Assert.Equal(W.RieseLeben - n + 1, l.Gegner[0].Leben);
+            Bis(l, Riese.Steckt);
+            Assert.False(l.SperreOffen[1]);
+            Assert.Contains(Was.RieseTreffer, Drauf());
+            Assert.Equal(W.RieseLeben - n, l.Gegner[0].Leben);
+            l.X = 20;
+        }
+        Assert.True(l.Gegner[0].Aus && l.SperreOffen[1]);
+
+        List<Was> Drauf()
+        {
+            (l.X, l.Y, l.Vy, l.AmBoden) = (l.Gegner[0].X, l.Gegner[0].Oben + 0.4f, -3, false);
+            return Laufen(l, 0.3f);
+        }
+    }
+
+    /// <summary>Wer sich an die Wand stellt, damit er sofort feststeckt, hat nichts davon: ohne sechs Meter Anlauf dreht er um. Mit Anlauf steckt er fest.</summary>
+    [Theory]
+    [InlineData(39.5f, 37, false)]
+    [InlineData(39.5f, 20, true)]
+    public void Riese_BrauchtAnlauf_UmSteckenzubleiben(float figur, float riese, bool gleich)
+    {
+        var l = Kampf();
+        Bis(l, Riese.Scharrt);
+        (l.X, l.Gegner[0].X, l.Gegner[0].Richtung) = (figur, riese, 1);
+        Bis(l, Riese.Steckt);
+        Assert.Equal(gleich, l.Gegner[0].X > 20);
+    }
+
+    /// <summary>Schuesse prallen ab, auch wenn er feststeckt; schlafend tut er niemandem etwas.</summary>
+    [Fact]
+    public void Riese_SchuessePrallenAb_UndSchlafendIstErHarmlos()
+    {
+        var l = Kampf(5);
+        Bis(l, Riese.Steckt);
+        var g = l.Gegner[0];
+        l.X = g.X > 20 ? g.X - 6 : g.X + 6;
+        var gesehen = Laufen(l, 2, g.X > l.X ? 0.2f : -0.2f, schiessen: true);
+        Assert.Contains(Was.Abprall, gesehen);
+        Assert.Equal(W.RieseLeben, g.Leben);
+        var schlaeft = new Lauf(Leer with { Gegner = [new("riese", 10, 50, 0)] }, W);
+        schlaeft.X = 10.5f;
+        Laufen(schlaeft, 3);
+        Assert.Equal((Riese.Schlaeft, 0), (schlaeft.Gegner[0].Tut, schlaeft.Treffer));
+    }
+
+    // ---------- Fortschritt ----------
+
+    /// <summary>Ein Level oeffnet das naechste; Bestzeit, Zellen und Karten werden nie schlechter, und Waffen behaelt man.</summary>
+    [Fact]
+    public void Fortschritt_OeffnetDasNaechste_UndVerliertNichts()
+    {
+        var f = new Fortschritt();
+        Assert.Equal((true, false, "1-1"), (f.Frei(Folge, "1-1"), f.Frei(Folge, "1-2"), f.Weiter(Folge)));
+        f = f.Mit("1-1", Fertig("1-1", 2, 0, 2));
+        f = f.Mit("1-1", Fertig("1-1", 3, 1));
+        Assert.Equal((true, false, "1-2"), (f.Frei(Folge, "1-2"), f.Frei(Folge, "1-3"), f.Weiter(Folge)));
+        Assert.Equal((2f, "0,1,2"), (MathF.Round(f.Von("1-1").Bestzeit, 2), string.Join(',', f.Von("1-1").Karten)));
+        f = f.Mit("1-2", Fertig("1-3", 1));
+        Assert.Equal([0], f.Waffen);
+        // hin und zurueck durch die Datei; eine kaputte Datei ist ein leerer Stand
+        var gelesen = Fortschritt.Lesen(f.Schreiben());
+        Assert.Equal(f.Schreiben(), gelesen.Schreiben());
+        Assert.Equal((2f, "1-3"), (MathF.Round(gelesen.Von("1-1").Bestzeit, 2), gelesen.Weiter(Folge)));
+        Assert.All(new[] { "", "{", "null", "[]", "{\"level\":null}" }, t => Assert.Equal("1-1", Fortschritt.Lesen(t).Weiter(Folge)));
+
+        static Lauf Fertig(string kennung, float zeit, params int[] karten)
+        {
+            var l = new Lauf(Alle[kennung], W);
+            Laufen(l, zeit);
+            foreach (var i in Alle[kennung].Dinge.Select((d, i) => (d, i)).Where(d => d.d.Art == "karte").Select(d => d.i).Where((_, nr) => karten.Contains(nr)))
+            {
+                l.DingFertig[i] = true;
+            }
+            return l;
+        }
+    }
+
+    /// <summary>Wer mit seiner Pistole noch einmal in 1-2 kommt, findet sie dort nicht ein zweites Mal.</summary>
+    [Fact]
+    public void Waffe_DieManHat_LiegtNichtNochEinmalDa()
+    {
+        var nr = Alle["1-2"].Dinge.ToList().FindIndex(d => d.Art == "waffe");
+        Assert.False(new Lauf(Alle["1-2"], W).DingFertig[nr]);
+        var l = new Lauf(Alle["1-2"], W, mitgebracht: [0]);
+        Assert.Equal((true, 0, 1), (l.DingFertig[nr], l.WaffeNr, l.WaffenAnzahl));
+    }
+}

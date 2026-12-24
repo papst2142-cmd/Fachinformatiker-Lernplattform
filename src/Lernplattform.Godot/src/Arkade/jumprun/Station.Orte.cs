@@ -14,6 +14,9 @@ internal sealed partial class Station
     /// <summary>Abstand der Lampen in einem Ort; der Shader rechnet die Lichtflecken mit derselben Zahl.</summary>
     private const float Lampenabstand = 8;
 
+    /// <summary>So weit geht die Station an beiden Enden ueber das Level hinaus.</summary>
+    private const float Ueberstand = 20;
+
     private readonly IReadOnlyList<Ort> _orte = [];
     private readonly IReadOnlyList<Boden> _boeden = [];
     private Color _ton = Colors.White;
@@ -109,7 +112,7 @@ internal sealed partial class Station
     {
         Unter((o.Von + o.Bis) / 2);
         // die aeussersten Orte gehen ueber den Rand des Bildes hinaus weiter
-        var (von, bis) = (nr == 0 ? o.Von - 16 : o.Von, nr == _orte.Count - 1 ? o.Bis + 16 : o.Bis);
+        var (von, bis) = (nr == 0 ? o.Von - Ueberstand : o.Von, nr == _orte.Count - 1 ? o.Bis + Ueberstand : o.Bis);
         switch (o.Art)
         {
             case "schleuse":
@@ -307,7 +310,8 @@ internal sealed partial class Station
             {
                 Quader(new(x + s - 0.04f, tief + 2.4f, -8.14f), new(x + s + 0.04f, y - 0.4f, -8.06f), Dunkel);
             }
-            Fracht(x, tief, -8.1f, 5.6f, Bunt[nr % Bunt.Length]);
+            // deutlich dunkler als der Container, auf den man springt: diese hier gehoeren zum Hintergrund
+            Fracht(x, tief, -8.1f, 5.6f, Bunt[nr % Bunt.Length].Darkened(0.5f));
         }
         foreach (var b in _boeden.Where(b => b.Bis > von && b.Von < bis))
         {

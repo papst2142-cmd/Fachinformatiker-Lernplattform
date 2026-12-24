@@ -15,7 +15,8 @@ internal static class ArkadeNeustartSuche
     private sealed record Stand(Lauf Lauf, Stand? Vor, int Griff);
 
     /// <summary>Folge der Griffe bis zum Ziel oder null; <paramref name="weit"/> = weitestes erreichtes x.</summary>
-    public static int[]? Suchen(Lauf start, int breite, int sekunden, out float weit, bool schiessen = true)
+    /// <param name="karte">Statt zum Hauptschalter zu dieser Schluesselkarte.</param>
+    public static int[]? Suchen(Lauf start, int breite, int sekunden, out float weit, bool schiessen = true, Ding? karte = null)
     {
         weit = start.X;
         var (beste, seit) = (float.MinValue, 0);
@@ -34,7 +35,7 @@ internal static class ArkadeNeustartSuche
                     neu[i] = new(l, alt[i / griffe], i % griffe);
                 }
             });
-            if (Array.Find(neu, s => s?.Lauf.Geschafft == true) is { } ziel)
+            if (Array.Find(neu, s => s is not null && (karte is null ? s.Lauf.Geschafft : s.Lauf.Karten > start.Karten)) is { } ziel)
             {
                 weit = ziel.Lauf.X;
                 var weg = new List<int>();
@@ -46,11 +47,11 @@ internal static class ArkadeNeustartSuche
             }
             strahl = [.. neu.OfType<Stand>()
                 .DistinctBy(s => (MathF.Round(s.Lauf.X * 4), MathF.Round(s.Lauf.Y * 4), MathF.Round(s.Lauf.Vy / 2), s.Lauf.AmBoden, s.Lauf.Rutscht, s.Lauf.Stampft, Offen(s.Lauf), RieseLage(s.Lauf)))
-                .OrderByDescending(s => Weit(s.Lauf) + (20 * Offen(s.Lauf))).Take(breite)];
+                .OrderByDescending(s => Wert(s.Lauf)).Take(breite)];
             var jetzt = strahl.Count > 0 ? strahl[0].Lauf : null;
-            if (jetzt is not null && Weit(jetzt) + (20 * Offen(jetzt)) > beste + 0.5f)
+            if (jetzt is not null && Wert(jetzt) > beste + 0.5f)
             {
-                (beste, seit) = (Weit(jetzt) + (20 * Offen(jetzt)), runde);
+                (beste, seit) = (Wert(jetzt), runde);
             }
             weit = jetzt is not null ? Math.Max(weit, jetzt.X) : weit;
             if (runde - seit > StillStand * Lauf.Takt / Griffe.Schritte)
@@ -60,6 +61,8 @@ internal static class ArkadeNeustartSuche
             }
         }
         return null;
+
+        float Wert(Lauf l) => karte is null ? Weit(l) + (20 * Offen(l)) : -MathF.Sqrt(((l.X - karte.X) * (l.X - karte.X)) + ((l.Y - karte.Y) * (l.Y - karte.Y)));
     }
 
     /// <summary>Der Kampf entscheidet sich daran, wo der Riesenkrabbler steht und was er tut, nicht daran, wie weit rechts die Figur ist.</summary>
@@ -68,9 +71,9 @@ internal static class ArkadeNeustartSuche
     /// <summary>Wie viel vom Weg schon aufgemacht ist: Sperren und die Sicherungen davor. Sonst faellt der, der stehen bleibt und schießt, aus dem Strahl.</summary>
     private static float Offen(Lauf l) => l.SperreOffen.Count(o => o) + (0.1f * l.Gegner.Where(g => g.IstSicherung).Sum(g => l.Werte.SicherungLeben - Math.Max(0, g.Leben)) / l.Werte.SicherungLeben);
 
-    /// <summary>Im Kampf zaehlen Treffer am Riesenkrabbler, sonst die Strecke; wer ihm nah ist, waehrend er feststeckt, ist naeher dran.</summary>
+    /// <summary>Im Kampf zaehlen Treffer am Riesenkrabbler, sonst die Strecke; wer ihm nah ist, waehrend er feststeckt, ist naeher dran, sonst steht man in der Mitte gut.</summary>
     private static float Weit(Lauf l) => l.Gegner.Find(g => g.IstRiese && !g.Aus && g.Tut != Riese.Schlaeft) is { } r
-        ? r.Angabe.Von + (100 * (l.Werte.RieseLeben - r.Leben)) + (10 * (int)r.Tut) - (r.Tut == Riese.Steckt ? Math.Abs(r.X - l.X) : 0) : l.X + (l.Gegner.Exists(g => g.IstRiese && g.Aus) ? 500 : 0);
+        ? r.Angabe.Von + (100 * (l.Werte.RieseLeben - r.Leben)) + (10 * (int)r.Tut) - (r.Tut == Riese.Steckt ? Math.Abs(r.X - l.X) : 0.1f * Math.Abs(((r.Angabe.Von + r.Angabe.Bis) / 2) - l.X)) : l.X + (l.Gegner.Exists(g => g.IstRiese && g.Aus) ? 500 : 0);
 
     public static void Spielen(Lauf l, int griff, bool schiessen = true)
     {

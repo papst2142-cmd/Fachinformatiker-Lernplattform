@@ -22,6 +22,7 @@ public sealed partial class Neustart
     private float _bei = float.NaN, _hoehe = 1.5f;
     private bool _alleWaffen, _messen, _eingabeprobe, _abfahrt, _unten, _holoProbe;
     private string _probeLevel = "";
+    private string _tafelProbe = "";
     private bool _rutschen, _licht;
     private float[] _nah = [];
     private float? _zielGrad;
@@ -47,6 +48,7 @@ public sealed partial class Neustart
         _nah = [.. (Wert("--nah") ?? "").Split(',', StringSplitOptions.RemoveEmptyEntries).Select(t => float.Parse(t, CultureInfo.InvariantCulture))];
         _probeLevel = Wert("--level") ?? "";
         (_rutschen, _licht) = (a.Contains("--rutschen"), a.Contains("--licht"));
+        _tafelProbe = Wert("--tafel") ?? "";
         _waffeNr = int.TryParse(Wert("--waffe"), out var w) ? w : -1;
         (_alleWaffen, _messen) = (_waffeNr >= 0 || a.Contains("--alle-waffen"), a.Contains("--messen"));
         if (_abfahrt = a.Contains("--abfahrt"))
@@ -70,7 +72,12 @@ public sealed partial class Neustart
         }
     }
 
-    private Level ProbeLevel(Level l) => _rutschen ? l with { Rutschen = true, Stampfen = true } : l;
+    private Level ProbeLevel(Level l)
+    {
+        l = _rutschen ? l with { Rutschen = true, Stampfen = true } : l;
+        // die Eingabeprobe prueft Tasten: am Anfang stoert dabei kein Krabbler
+        return _eingabeprobe ? l with { Gegner = [.. l.Gegner.Where(g => g.Von > 40)] } : l;
+    }
 
     private void ProbeNeu()
     {
@@ -99,6 +106,21 @@ public sealed partial class Neustart
         if (_licht)
         {
             _station.Strom = _strom = _stromZiel = 9999;
+        }
+    }
+
+    /// <summary>Titel oder Levelauswahl mit einem erfundenen Stand zeigen (<c>--tafel titel</c>, <c>--tafel auswahl</c>).</summary>
+    private void ProbeTafel()
+    {
+        var level = _reihe.Alle.Take(2).ToDictionary(k => k, k => new LevelStand(true, 20 + (12 * (k[^1] - '0')), 20) { Karten = k[^1] == '1' ? [0, 2] : [0, 1, 2] });
+        _fortschritt = new Fortschritt { Level = level };
+        if (_tafelProbe == "titel")
+        {
+            Titelbild();
+        }
+        else if (_tafelProbe == "auswahl")
+        {
+            _anzeige.Karte(_reihe, _fortschritt, _alle);
         }
     }
 
@@ -225,6 +247,9 @@ public sealed partial class Neustart
         ArkadeEnde.Beenden(GetTree());
     }
 
+    /// <summary>Spielzeit; steht das Spiel, weil eine Tafel offen oder das Level geschafft ist, die Zeit danach.</summary>
+    private float BildZeit => _tafelProbe.Length > 0 ? _zeit : _ende >= EndeTafel ? float.MaxValue : _lauf.Zeit + Math.Max(0, _ende);
+
     private void ProbeBild()
     {
         if (Probe)
@@ -245,9 +270,9 @@ public sealed partial class Neustart
         if (_bilder.Length > 0 && _bildZeiten.Count > 0)
         {
             // der Weg bis zum naechsten Bild grob, damit die Probe ohne Grafikchip nicht Minuten dauert
-            GetViewport().Scaling3DScale = _bildZeiten.Peek() - _lauf.Zeit > 0.3f ? 0.25f : 1;
+            GetViewport().Scaling3DScale = _bildZeiten.Peek() - BildZeit > 0.3f ? 0.25f : 1;
         }
-        if (_bilder.Length > 0 && (_bildZeiten.Count == 0 || _lauf.Zeit >= _bildZeiten.Peek() || _lauf.Geschafft))
+        if (_bilder.Length > 0 && (_bildZeiten.Count == 0 || BildZeit >= _bildZeiten.Peek()))
         {
             if (_bildZeiten.Count == 0)
             {

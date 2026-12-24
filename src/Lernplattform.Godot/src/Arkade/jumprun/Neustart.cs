@@ -40,7 +40,7 @@ public sealed partial class Neustart : ArkadeSpiel
     private float _stockt, _ende = -1, _abstand = 27, _voraus;
     private Node3D? _knopf;
     private float[] _zuckt = [];
-    private float _rest, _zeit, _stromZiel, _strom, _kameraY, _schildAn, _wackeln;
+    private float _rest, _zeit, _stromZiel, _strom, _kameraX, _kameraY, _schildAn, _wackeln;
     private bool _dauerfeuer, _springen, _aktion, _waffe, _rad;
     private readonly ArkadeFadenkreuz _kreuz = new();
     private Einstellung _einstellung = new();
@@ -101,6 +101,10 @@ public sealed partial class Neustart : ArkadeSpiel
         if (!Probe)
         {
             Titelbild();
+        }
+        else if (_tafelProbe.Length > 0)
+        {
+            ProbeTafel();
         }
     }
 
@@ -253,7 +257,7 @@ public sealed partial class Neustart : ArkadeSpiel
             }
             if (g.Art == "riese")
             {
-                _knopf = new MeshInstance3D { Name = "Knopf", Mesh = Formen.Knopf(), MaterialOverride = _station.Shader("form") };
+                _knopf = new MeshInstance3D { Name = "Knopf", Mesh = Formen.Knopf(), MaterialOverride = _station.Shader("form"), Visible = false };
                 _welt.AddChild(_knopf);
             }
             _gegner.Add((n, null, ""));
@@ -413,7 +417,7 @@ public sealed partial class Neustart : ArkadeSpiel
         if (_ende > EndeWarten)
         {
             (_lauf.Blick, _lauf.Vx) = (1, _werte.LaufTempo);
-            _lauf.X += Math.Min(_lauf.Vx * dt, Math.Max(0, _level.Boeden.Max(b => b.Bis) - 1 - _lauf.X));
+            _lauf.X += _lauf.Vx * dt;
         }
         if (vorher < EndeTafel && _ende >= EndeTafel)
         {
@@ -501,6 +505,8 @@ public sealed partial class Neustart : ArkadeSpiel
                 _wackeln = Math.Max(_wackeln, 0.08f);
                 break;
             case Was.RieseWach or Was.RieseScharrt:
+                // mit ihm geht das Licht in seiner Halle an: den Kampf soll man sehen
+                _stromZiel = Math.Max(_stromZiel, _level.Gegner[e.Nr].Bis);
                 _wackeln = 0.2f;
                 break;
             case Was.RiesePrallt:
@@ -514,6 +520,7 @@ public sealed partial class Neustart : ArkadeSpiel
             case Was.RieseAus:
                 _blitze.Add((ort + new Vector3(0, 1.2f, 1.6f), orange, 3, 0, 0.5f));
                 Zerspringen(ort + new Vector3(0, 1.5f, 0.5f), new(2.4f, 1.2f, 1.6f), new Color("4a5672"), 24);
+                _stromZiel = Math.Max(_stromZiel, _level.Dinge[^1].X - 6);
                 _wackeln = 0.7f;
                 break;
             case Was.Kopfsprung:
@@ -589,11 +596,16 @@ public sealed partial class Neustart : ArkadeSpiel
         _kameraY = Mathf.Lerp(_kameraY, sollY, 1 - MathF.Exp(-dt * 5));
         // zittert um die Achse zurueck in die Ruhe, unabhaengig davon, wie lange das Spiel schon laeuft
         var schub = MathF.Sin(_wackeln * 90) * _wackeln * 0.35f;
+        if (_ende <= EndeWarten)
+        {
+            // am Schluss bleibt die Kamera stehen und die Figur laeuft aus dem Bild
+            _kameraX = ort.X;
+        }
         _voraus = Mathf.Lerp(_voraus, Math.Clamp(l.Vx * 0.22f, -1.4f, 1.4f), 1 - MathF.Exp(-dt * 2));
         _abstand = Mathf.Lerp(_abstand, _station.Abstand(ort.X), 1 - MathF.Exp(-dt * 1.6f));
         // die Laufebene liegt im unteren Fuenftel: darueber sieht man den Raum, darunter nur einen schmalen Streifen Boden
         var blickY = _kameraY + (_abstand * 0.125f);
-        _kamera.Position = new(ort.X + _voraus + schub, blickY + 1.6f, _abstand);
+        _kamera.Position = new(_kameraX + _voraus + schub, blickY + 1.6f, _abstand);
         _kamera.Rotation = new(-MathF.Atan2(1.6f, _abstand), 0, 0);
         if (_nah.Length == 3)
         {
@@ -683,7 +695,8 @@ public sealed partial class Neustart : ArkadeSpiel
         {
             spieler.SpeedScale = dt <= 0 ? 0 : will == "Run" ? 1.6f : 1;
         }
-        _knopf!.Visible = n.Visible;
+        // mit dem dritten Treffer ist der Schalter zersprungen
+        _knopf!.Visible = n.Visible && !g.Aus;
         _knopf.Position = new(g.X, g.Oben - 0.12f, 0);
         ((ShaderMaterial)((MeshInstance3D)_knopf).MaterialOverride).SetShaderParameter("hell", steckt ? 1.6f + (0.8f * MathF.Sin(_zeit * 14)) : 0.12f);
     }
@@ -888,6 +901,19 @@ public sealed partial class Neustart : ArkadeSpiel
         for (var i = 0; i < _level.Dinge.Count; i++)
         {
             // zum Aufheben: weicher Schein dahinter, Schatten darunter
+            if (_level.Dinge[i] is { Art: "ping" } kiste && !_lauf.DingFertig[i] && Math.Abs(kiste.X - _lauf.X) < Sichtweite)
+            {
+                // jemand klopft von innen: zweimal kurz, dabei leuchtet die Kiste und huepft
+                var t = Mathf.PosMod(_zeit, 2.2f);
+                var schlag = t < 0.5f ? MathF.Max(0, MathF.Sin(t * 4 * Mathf.Pi)) : 0;
+                if ((t < dt || (t >= 0.5f && t - dt < 0.5f)) && dt > 0)
+                {
+                    _klang.Spielen(Klang.Klopfen);
+                }
+                _station.Dinge[i]!.Position = new(kiste.X, kiste.Y + (0.09f * schlag), -0.5f);
+                Dazu(new(kiste.X, kiste.Y + 0.5f, -0.9f), 1.6f, 1.2f, 0, tuerkis with { A = 0.45f + (0.55f * schlag) }, 3);
+                continue;
+            }
             if (_level.Dinge[i] is { Art: "waffe" or "karte" } d && !_lauf.DingFertig[i] && Math.Abs(d.X - _lauf.X) < 14)
             {
                 Schatten(d.X, d.Y, 0.5f);

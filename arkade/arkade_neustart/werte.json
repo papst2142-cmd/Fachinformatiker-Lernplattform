@@ -4,7 +4,7 @@
  "herzen": 3, "herzenRuhig": 5, "unverwundbar": 1.4, "zellenJeHerz": 50,
  "schussTempo": 8, "schussRadius": 0.18, "ankuendigung": 0.55, "pause": 1.6, "pauseRuhig": 3.0, "salvenAbstand": 0.18, "sicht": 9,
  "krabblerLeben": 4, "krabblerTempo": 1.3, "aufmerkWeite": 5, "aufmerkZeit": 0.35, "aufmerkTempo": 2.2,
- "rieseLeben": 3, "rieseAnlauf": 11, "rieseSchneller": 1.5, "rieseScharrt": 0.9, "rieseSteckt": 3.2,
+ "rieseLeben": 3, "rieseAnlauf": 11, "rieseSchneller": 1.5, "rieseScharrt": 0.9, "rieseSteckt": 3.8,
  "augeLeben": 2, "augeTempo": 1.2,
  "pingLadungen": 2, "pingLadungenRuhig": 3, "pingLaden": 4,
  "rutschHoehe": 0.9, "rutschZeit": 0.55, "rutschTempo": 9, "rutschPause": 0.2,

@@ -55,6 +55,9 @@ public sealed class Gegner(GegnerAngabe a)
 
     /// <summary>Nur der Riesenkrabbler: was er gerade tut und wie lange noch.</summary>
     public Riese Tut;
+
+    /// <summary>Nur der Riesenkrabbler: wo sein Anlauf begann.</summary>
+    public float Anlauf;
     public float TutNoch;
 
     public bool IstRiese => Angabe.Art == "riese";
@@ -188,7 +191,8 @@ public sealed class Lauf
             WaffeNr = Math.Max(WaffeNr, w);
         }
         Gegner = [.. level.Gegner.Select(Neu)];
-        DingFertig = new bool[level.Dinge.Count];
+        // eine Waffe, die man schon hat, liegt nicht noch einmal da
+        DingFertig = [.. level.Dinge.Select(d => d.Art == "waffe" && _waffen[d.Nr])];
         ZellenOrte = [.. level.Zellen.SelectMany(z => Enumerable.Range(0, z.Anzahl).Select(i => (z.X + (i * z.Dx), z.Y + (i * z.Dy))))];
         ZelleWeg = new bool[ZellenOrte.Count];
         _spruchWar = new bool[level.Sprueche.Count];
@@ -260,6 +264,11 @@ public sealed class Lauf
         Sprechen();
         Pressen();
         Bewegen(e);
+        if (Level.Orte.Count > 0)
+        {
+            // an beiden Enden geht der Raum weiter, das Level aber nicht
+            X = Math.Clamp(X, Level.Orte[0].Von + Halb, Level.Orte[^1].Bis - Halb);
+        }
         Handeln(e);
         Feuern(e);
         GegnerBewegen();
@@ -1091,6 +1100,8 @@ public sealed class Lauf
 
     // ---------- Riesenkrabbler ----------
 
+    private const float RieseSchwung = 6;
+
     private int RieseGetroffen(Gegner g) => Werte.RieseLeben - g.Leben;
 
     private void RieseBewegen(Gegner g)
@@ -1120,6 +1131,7 @@ public sealed class Lauf
                 }
                 break;
             case Riese.Scharrt when g.TutNoch <= 0:
+                g.Anlauf = g.X;
                 Tun(Riese.Rennt, 9, Was.RieseRennt);
                 break;
             case Riese.Rennt:
@@ -1128,6 +1140,12 @@ public sealed class Lauf
                 if (g.X <= links || g.X >= rechts)
                 {
                     g.X = Math.Clamp(g.X, links, rechts);
+                    if (Math.Abs(g.X - g.Anlauf) < RieseSchwung)
+                    {
+                        // zu wenig Schwung, um steckenzubleiben: er dreht um. Sonst wartete man einfach neben der Wand auf ihn.
+                        (g.Richtung, g.Anlauf) = (-g.Richtung, g.X);
+                        break;
+                    }
                     Tun(Riese.Steckt, Werte.RieseSteckt, Was.RiesePrallt);
                 }
                 break;
