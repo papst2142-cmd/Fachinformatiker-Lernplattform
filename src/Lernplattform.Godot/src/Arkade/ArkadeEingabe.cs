@@ -71,6 +71,81 @@ public static class ArkadeEingabe
     /// <summary>Linke Maustaste schiesst zusaetzlich (nur fuer Spiele, die mit der Maus zielen).</summary>
     public static void MausSchiesst() => Ereignis(ArkadeBelegung.Schiessen, new InputEventMouseButton { ButtonIndex = MouseButton.Left, Device = -1 });
 
+    /// <summary>Rechte Maustaste und Mausrad wechseln zusaetzlich die Waffe. Das Rad meldet Druck und Loslassen im selben Augenblick: als Ereignis auswerten.</summary>
+    public static void MausWechselt()
+    {
+        foreach (var b in new[] { MouseButton.Right, MouseButton.WheelUp, MouseButton.WheelDown })
+        {
+            Ereignis(ArkadeBelegung.Waffe, new InputEventMouseButton { ButtonIndex = b, Device = -1 });
+        }
+    }
+
+    /// <summary>Richtung (x nach rechts, y nach oben, Laenge 1) von einem Punkt der Spielebene zum Mauszeiger; null, wenn er genau darauf liegt.</summary>
+    public static Vector2? MausRichtung(Camera3D kamera, Vector3 von)
+    {
+        var maus = kamera.GetViewport().GetMousePosition();
+        var getroffen = new Plane(Vector3.Back, von.Z).IntersectsRay(kamera.ProjectRayOrigin(maus), kamera.ProjectRayNormal(maus));
+        return getroffen is { } p && new Vector2(p.X - von.X, p.Y - von.Y) is { } r && r.Length() > 0.05f ? r.Normalized() : null;
+    }
+
+    /// <summary>Womit eine Aufgabe gerade ausgeloest wird, fuer Schilder und Hinweise: gelesen aus der echten Belegung.</summary>
+    public static IReadOnlyList<ArkadeZeichen> Zeichen(string aufgabe, ArkadeGeraet.Art geraet)
+    {
+        if (aufgabe == ArkadeBelegung.MausZielen)
+        {
+            return geraet switch
+            {
+                ArkadeGeraet.Art.Tastatur => [new(ArkadeZeichenForm.MausZeigen, "Maus bewegen")],
+                ArkadeGeraet.Art.Controller => [new(ArkadeZeichenForm.Wort, "Stick hoch")],
+                _ => [new(ArkadeZeichenForm.Wort, "von selbst")],
+            };
+        }
+        if (geraet == ArkadeGeraet.Art.Finger)
+        {
+            return [new(ArkadeZeichenForm.Wort, aufgabe switch
+            {
+                ArkadeBelegung.Links or ArkadeBelegung.Rechts => "Pfeile", ArkadeBelegung.Springen => "Springen", ArkadeBelegung.Handeln => "Aktion",
+                ArkadeBelegung.Schiessen => "Schießen", ArkadeBelegung.Waffe => "Waffe", ArkadeBelegung.Pause => "II", _ => aufgabe,
+            })];
+        }
+        if (!InputMap.HasAction(aufgabe))
+        {
+            return [];
+        }
+        var alle = InputMap.ActionGetEvents(aufgabe);
+        if (geraet == ArkadeGeraet.Art.Controller)
+        {
+            if (aufgabe is ArkadeBelegung.Links or ArkadeBelegung.Rechts)
+            {
+                return [new(ArkadeZeichenForm.Wort, "Stick")];
+            }
+            return [.. alle.Select(e => e switch
+            {
+                InputEventJoypadButton b => ArkadeBelegung.Knopfname((int)b.ButtonIndex),
+                InputEventJoypadMotion { Axis: JoyAxis.TriggerLeft } => "LT",
+                InputEventJoypadMotion { Axis: JoyAxis.TriggerRight } => "RT",
+                _ => null,
+            }).OfType<string>().Take(1).Select(n => new ArkadeZeichen(ArkadeZeichenForm.Knopf, n))];
+        }
+        // die Maus zuerst: wo sie eine Aufgabe hat, ist sie der bequemere Weg
+        return alle.OfType<InputEventMouseButton>().FirstOrDefault()?.ButtonIndex switch
+        {
+            MouseButton.Left => [new(ArkadeZeichenForm.MausLinks, "linke Maustaste")],
+            MouseButton.Right => [new(ArkadeZeichenForm.MausRechts, "rechte Maustaste"), new(ArkadeZeichenForm.MausRad, "Mausrad")],
+            _ => [.. alle.OfType<InputEventKey>().Take(1).Select(k => new ArkadeZeichen(ArkadeZeichenForm.Taste, Tastenname(k)))],
+        };
+    }
+
+    private static string Tastenname(InputEventKey k)
+    {
+        var code = k.Keycode != Key.None ? k.Keycode : k.PhysicalKeycode;
+        return code switch
+        {
+            Key.Space => "Leertaste", Key.Escape => "Esc", Key.Shift => "Umschalt", Key.Ctrl => "Strg", Key.Enter => "Enter", Key.Backspace => "Rück",
+            Key.Left => "←", Key.Right => "→", Key.Up => "↑", Key.Down => "↓", Key.Delete => "Entf", _ => OS.GetKeycodeString(code),
+        };
+    }
+
     public static void Aufraeumen()
     {
         foreach (var (aktion, ereignis) in NeueEreignisse)
@@ -146,3 +221,9 @@ public static class ArkadeEingabe
         }
     }
 }
+
+/// <summary>Bild eines Bedienelements auf einem Schild.</summary>
+public enum ArkadeZeichenForm { Taste, Knopf, Wort, MausLinks, MausRechts, MausRad, MausZeigen }
+
+/// <summary>Ein Bedienelement: Form fuer das Bild, Text fuer Tafeln ohne Bild.</summary>
+public readonly record struct ArkadeZeichen(ArkadeZeichenForm Form, string Text);

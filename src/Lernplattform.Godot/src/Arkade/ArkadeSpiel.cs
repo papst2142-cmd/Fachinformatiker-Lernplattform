@@ -22,6 +22,9 @@ public abstract partial class ArkadeSpiel : Node
 
     protected ArkadeKontext Kontext { get; private set; } = null!;
 
+    /// <summary>Womit gerade gespielt wird (ab <see cref="Beginnen"/>).</summary>
+    protected ArkadeGeraet Geraet { get; private set; } = null!;
+
     public void Starten(ArkadeKontext kontext)
     {
         if (Kontext is not null)
@@ -29,6 +32,8 @@ public abstract partial class ArkadeSpiel : Node
             throw new InvalidOperationException("Das Spiel laeuft schon.");
         }
         Kontext = kontext;
+        Geraet = new ArkadeGeraet(kontext.Touch);
+        AddChild(Geraet);
         Beginnen();
     }
 
