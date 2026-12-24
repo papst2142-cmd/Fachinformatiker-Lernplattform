@@ -1,0 +1,33 @@
+﻿Lichtleiter - Testprogramm für Windows
+======================================
+
+Das ist ein Prototyp zum Ausprobieren: ein Abschnitt ("Riff") des Automaten-Spiels.
+Es gehört nicht zur Lernplattform, wird nicht installiert und ändert dort nichts.
+
+Starten
+1. Die zip-Datei mit der rechten Maustaste anklicken und "Alle extrahieren" wählen.
+   (Nicht direkt aus der zip-Datei heraus starten.)
+2. Im entpackten Ordner doppelt auf "Spiel starten.bat" klicken.
+3. Meldet Windows "Der Computer wurde durch Windows geschützt", ist das Programm nur
+   nicht unterschrieben: "Weitere Informationen" und dann "Trotzdem ausführen".
+Beim ersten Start kann das Fenster einen Moment dunkel bleiben.
+
+Tastatur
+  W A S D            schweben
+  Leertaste (halten) Echolot, drängt Rostkrabben weg
+  F (halten)         Greifarm: Bruch flicken, Mine packen, noch einmal: werfen
+  Esc                Pause
+  In den Menüs: Pfeiltasten und Enter, oder die Maus
+
+Controller (vor dem Start anschließen)
+  Linker Stick       schweben
+  X (halten)         Echolot
+  A (halten)         Greifarm, in den Menüs: auswählen
+  Start              Pause
+  B                  in der Pause: weiterspielen
+
+Ziel
+Flicke jeden Bruch im Kabel, bevor das Lichtsignal dort ankommt. "Ruhig" ist langsamer
+und verzeiht mehr, "Normal" ist zügiger.
+
+Löschen: einfach den entpackten Ordner löschen.
