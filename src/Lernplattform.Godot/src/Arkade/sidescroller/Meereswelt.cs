@@ -1,0 +1,426 @@
+using Godot;
+
+namespace Lernplattform.GodotSpiel.Arkade.SideScroller;
+
+/// <summary>
+/// Zeichnet, was die <see cref="Regeln"/> rechnen: Boot, Stoerer, Kabel und Kulisse im Stil der Skizze 1. Rechnet selbst keine Spielregel.
+/// Alles Gleiche liegt in einer <see cref="Schar"/> (ein Zeichenaufruf je Modell), weil das die Obergrenze des Konzepts verlangt.
+/// </summary>
+public sealed partial class Meereswelt : Node3D
+{
+    private const string Ordner = "res://arkade/arkade_lichtleiter/";
+    private static readonly Color Wasser = Color.FromHtml("#1787a8");
+    private static readonly Color Signallicht = Color.FromHtml("#9ff4ff");
+
+    private readonly Abschnitt _abschnitt;
+    private readonly Material _stoff;
+    private readonly Kabelnetz _kabel;
+    private readonly Camera3D _kamera = new() { Fov = 34, Near = 1, Far = 90 };
+    private readonly Node3D _boot = new();
+    private readonly MeshInstance3D _schraube;
+    private readonly MeshInstance3D _arm;
+    private readonly Dictionary<string, Schar> _scharen = [];
+    private readonly Dictionary<string, List<(Transform3D Ort, Color Farbe)>> _kulisse = [];
+    private readonly List<Fisch> _fische = [];
+    private readonly List<(Vector3 Ort, float Groesse, float Tempo)> _blasen = [];
+    private readonly List<Blitzlicht> _lichter = [];
+    private float _zeit;
+    private float _armLaenge = 1f;
+
+    private sealed class Fisch
+    {
+        public Vector3 Ort;
+        public float Tempo;
+        public Color Farbe;
+        public float Phase;
+    }
+
+    private sealed class Blitzlicht(Vector3 ort, Color farbe, float groesse, float dauer, bool funken)
+    {
+        public Vector3 Ort { get; } = ort;
+        public Color Farbe { get; } = farbe;
+        public float Groesse { get; } = groesse;
+        public float Dauer { get; } = dauer;
+        public bool Funken { get; } = funken;
+        public float Alter { get; set; }
+    }
+
+    public Meereswelt(Abschnitt abschnitt)
+    {
+        _abschnitt = abschnitt;
+        _stoff = new ShaderMaterial { Shader = GD.Load<Shader>(Ordner + "stoffe/stoff.gdshader") };
+        _kabel = new Kabelnetz(abschnitt, new ShaderMaterial { Shader = GD.Load<Shader>(Ordner + "stoffe/kabel.gdshader") }, _stoff);
+        _schraube = Teil("schraube");
+        _arm = Teil("arm");
+    }
+
+    public Camera3D Kamera => _kamera;
+
+    /// <summary>Beim Spielen mit den Fingern schaut die Kamera tiefer, damit unter dem Kabel Platz fuer die Daumen ist (Konzept Abschnitt 8).</summary>
+    public bool Finger { get; set; }
+
+    private static Mesh Netz(string name) => GD.Load<Mesh>(Ordner + "modelle/" + name + ".res");
+
+    private MeshInstance3D Teil(string name) => new() { Mesh = Netz(name), MaterialOverride = _stoff };
+
+    public override void _Ready()
+    {
+        var umgebung = new Godot.Environment
+        {
+            BackgroundMode = Godot.Environment.BGMode.Color,
+            BackgroundColor = Wasser,
+            AmbientLightSource = Godot.Environment.AmbientSource.Color,
+            AmbientLightColor = Color.FromHtml("#c4dde2"),
+            AmbientLightEnergy = 0.7f,
+            FogEnabled = true,
+            FogMode = Godot.Environment.FogModeEnum.Depth,
+            FogLightColor = Wasser,
+            FogDepthBegin = 26,
+            FogDepthEnd = 72,
+            FogDepthCurve = 0.8f,
+            FogDensity = 1f,
+        };
+        AddChild(new WorldEnvironment { Environment = umgebung });
+        AddChild(new DirectionalLight3D { RotationDegrees = new Vector3(-48, -24, 0), LightEnergy = 0.7f, LightColor = Color.FromHtml("#fff4dc"), ShadowEnabled = false });
+        AddChild(_kamera);
+        AddChild(_kabel);
+        _boot.AddChild(Teil("boot"));
+        _schraube.Position = new Vector3(-1.62f, 0, 0);
+        _boot.AddChild(_schraube);
+        AddChild(_boot);
+        AddChild(_arm);
+        foreach (var (name, zahl) in new[]
+        {
+            ("krabbe", 8), ("schere", 16), ("qualle", 6), ("stromfeld", 6), ("mine", 6), ("kiste", 6), ("bruch", 12), ("muffe", 24), ("muffe_neu", 16), ("ring", 16), ("verstaerker", 1), ("funke", 60),
+            ("fels", 70), ("saeule", 30), ("tang", 110), ("gras", 110), ("fass", 14), ("container", 6), ("fisch", 24), ("blase", 60),
+        })
+        {
+            _scharen[name] = new Schar(Netz(name), _stoff, zahl);
+            AddChild(_scharen[name]);
+        }
+        _scharen["licht"] = new Schar(new QuadMesh { Size = Vector2.One }, new ShaderMaterial { Shader = GD.Load<Shader>(Ordner + "stoffe/licht.gdshader") }, 40);
+        AddChild(_scharen["licht"]);
+        KulisseStellen();
+    }
+
+    // ---------- Kulisse ----------
+
+    private void KulisseStellen()
+    {
+        var plan = _abschnitt.Kulisse;
+        var z = new Random(plan.Zufall);
+        string[] grasFarben = ["#c8503c", "#d9a23c", "#c040a0", "#3cc09a", "#3cc09a"];
+        foreach (var (name, jeHundert) in plan.Dichte.OrderBy(d => d.Key, StringComparer.Ordinal))
+        {
+            var liste = _kulisse[name] = [];
+            var laenge = _abschnitt.Laenge + 90f;
+            for (var i = 0; i < jeHundert * laenge / 100f; i++)
+            {
+                var x = (z.NextSingle() * laenge) - 40f;
+                var w = z.NextSingle();
+                var tiefe = name switch
+                {
+                    "gras" => w < 0.3f ? 0.9f + (z.NextSingle() * 2.2f) : -1f - (z.NextSingle() * 9f),
+                    "tang" => -2.2f - (w * 15f),
+                    "fels" => -3.5f - (w * w * 26f),
+                    "fass" => -1.8f - (w * 4f),
+                    _ => -5f - (w * 24f),
+                };
+                if (name == "gras" && tiefe > 0 && _abschnitt.Vorkommen.Any(v => v.Art == "bruch" && Mathf.Abs(v.Meter - x) < 2.2f))
+                {
+                    // vor einem Bruch waechst nichts: er muss immer zu sehen sein
+                    continue;
+                }
+                var gross = name switch
+                {
+                    "fels" => 0.7f + (z.NextSingle() * 1.5f) + (w * w * 1.6f),
+                    "saeule" => 0.8f + (z.NextSingle() * 1.1f),
+                    "tang" => 0.65f + (z.NextSingle() * 0.75f),
+                    "gras" => 0.6f + (z.NextSingle() * 0.8f),
+                    _ => 1f,
+                };
+                var farbe = name switch
+                {
+                    "gras" => Color.FromHtml(grasFarben[z.Next(grasFarben.Length)]),
+                    "fass" => Color.FromHtml("#c06a3c"),
+                    _ => Colors.White.Lerp(Colors.Gray, z.NextSingle() * 0.35f),
+                };
+                var dreh = new Basis(Vector3.Up, z.NextSingle() * Mathf.Tau);
+                if (name is "fels" or "fass" && z.Next(3) == 0)
+                {
+                    dreh *= new Basis(Vector3.Forward, name == "fass" ? Mathf.Pi / 2 : 0.5f);
+                }
+                liste.Add((new Transform3D(dreh.Scaled(Vector3.One * gross), new Vector3(x, _kabel.Boden(x, tiefe) - 0.08f, tiefe)), farbe));
+            }
+        }
+        foreach (var s in plan.Stuecke)
+        {
+            if (!_kulisse.TryGetValue(s.Modell, out var liste))
+            {
+                liste = _kulisse[s.Modell] = [];
+            }
+            liste.Add((new Transform3D(new Basis(Vector3.Up, Mathf.DegToRad(s.Drehung)), new Vector3(s.Meter, _kabel.Boden(s.Meter, s.Tiefe) - 0.35f, s.Tiefe)), Color.FromHtml(s.Farbe)));
+        }
+        string[] fischFarben = ["#3f66dd", "#d9567c", "#e0a02e"];
+        for (var i = 0; i < 18; i++)
+        {
+            _fische.Add(new Fisch
+            {
+                Ort = new Vector3((z.NextSingle() * 34f) - 5f, 4.6f + (z.NextSingle() * 5f), -2.5f - (z.NextSingle() * 7f)), Tempo = 0.7f + (z.NextSingle() * 0.8f),
+                Farbe = Color.FromHtml(fischFarben[i % 3]), Phase = z.NextSingle() * 6f,
+            });
+        }
+        for (var i = 0; i < 46; i++)
+        {
+            _blasen.Add((new Vector3(z.NextSingle() * 44f, z.NextSingle() * 15f, -9f + (z.NextSingle() * 11f)), 0.05f + (z.NextSingle() * 0.08f), 0.4f + (z.NextSingle() * 0.7f)));
+        }
+    }
+
+    private void KulisseZeigen(float mitte)
+    {
+        foreach (var (name, liste) in _kulisse)
+        {
+            foreach (var (ort, farbe) in liste)
+            {
+                // je weiter hinten, desto breiter der sichtbare Streifen
+                if (Mathf.Abs(ort.Origin.X - mitte) < 14.5f - (ort.Origin.Z * 0.62f) + (name == "container" ? 4f : 1.5f))
+                {
+                    _scharen[name].Dazu(ort, farbe);
+                }
+            }
+        }
+        foreach (var f in _fische)
+        {
+            f.Ort.X += f.Tempo * (float)GetProcessDeltaTime();
+            // wandert im Kreis mit dem Bild
+            var x = mitte - 22f + Mathf.PosMod(f.Ort.X - mitte + 22f, 44f);
+            f.Ort.X = x;
+            var dreh = new Basis(Vector3.Up, Mathf.Sin((_zeit * 5f) + f.Phase) * 0.22f);
+            _scharen["fisch"].Dazu(new Transform3D(dreh, f.Ort + new Vector3(0, Mathf.Sin((_zeit * 0.7f) + f.Phase) * 0.3f, 0)), f.Farbe);
+        }
+        foreach (var (ort, groesse, tempo) in _blasen)
+        {
+            var x = mitte - 22f + Mathf.PosMod(ort.X - mitte, 44f);
+            var y = Mathf.PosMod(ort.Y + (_zeit * tempo), 15f) - 1f;
+            _scharen["blase"].Dazu(new Transform3D(Basis.FromScale(Vector3.One * groesse), new Vector3(x + (Mathf.Sin(_zeit + ort.X) * 0.15f), y, ort.Z)), Colors.White);
+        }
+    }
+
+    // ---------- Jedes Bild ----------
+
+    /// <summary><paramref name="rest"/> = Anteil des naechsten Rechenschritts, damit das Bild auch bei 120 Hz glatt laeuft.</summary>
+    public void Zeigen(Regeln r, float dt, float rest)
+    {
+        _zeit += dt;
+        var weiter = r.Ausgang == Ausgang.Laeuft ? r.Tempo * Regeln.Takt * rest : 0f;
+        var links = r.Links + weiter;
+        var mitte = links + (r.Werte.FeldBreite / 2);
+        KameraStellen(r, mitte);
+        foreach (var s in _scharen.Values)
+        {
+            s.Leeren();
+        }
+        KulisseZeigen(mitte);
+        _kabel.Zeigen(links, links + r.Werte.FeldBreite, r.Signal + weiter, r.Brueche);
+        KabelZeigen(r, weiter);
+        BootZeigen(r, weiter, dt);
+        StoererZeigen(r);
+        LichterZeigen(dt);
+        foreach (var s in _scharen.Values)
+        {
+            s.Fertig();
+        }
+    }
+
+    private void KameraStellen(Regeln r, float mitte)
+    {
+        var bild = GetViewport().GetVisibleRect().Size;
+        var tan = Mathf.Tan(Mathf.DegToRad(_kamera.Fov / 2));
+        var hoch = r.Werte.FeldHoehe + (Finger ? 5.2f : 2.4f);
+        // das ganze Feld muss passen, in der Hoehe und in der Breite (schmale Fenster ruecken weiter weg)
+        var weit = Mathf.Max(hoch / 2 / tan, r.Werte.FeldBreite / 2 / tan / (bild.X / Mathf.Max(1f, bild.Y)));
+        _kamera.Position = new Vector3(mitte, r.Werte.FeldHoehe - (hoch / 2) + 0.2f, weit);
+    }
+
+    private void KabelZeigen(Regeln r, float weiter)
+    {
+        var signal = r.Signal + weiter;
+        for (var m = Mathf.Ceil((r.Links - 4f) / 6.5f) * 6.5f; m < r.Rechts + 4f; m += 6.5f)
+        {
+            if (r.Brueche.All(b => Mathf.Abs(b.Meter - m) > 1.3f))
+            {
+                _scharen[m < signal ? "muffe_neu" : "muffe"].Dazu(AmKabel(m), Colors.White);
+            }
+        }
+        foreach (var b in r.Brueche.Where(b => b.Meter > r.Links - 4f && b.Meter < r.Rechts + 4f))
+        {
+            var ort = AmKabel(b.Meter);
+            if (b.Geflickt)
+            {
+                _scharen["muffe_neu"].Dazu(ort, Colors.White);
+                continue;
+            }
+            _scharen["bruch"].Dazu(ort, Colors.White);
+            var flackern = 0.75f + (0.25f * Mathf.Sin((_zeit * 17f) + b.Meter) * Mathf.Sin(_zeit * 7.3f));
+            Licht(ort.Origin, Color.FromHtml(b.Vorbei ? "#ff5a30" : "#ffc24a"), 3.4f * flackern, flackern);
+            for (var i = 0; i < 4 && !b.Vorbei; i++)
+            {
+                var t = Mathf.PosMod((_zeit * 1.3f) + (i * 0.27f) + b.Meter, 1f);
+                var w = (i * 1.9f) + Mathf.Floor((_zeit * 1.3f) + (i * 0.27f) + b.Meter);
+                _scharen["funke"].Dazu(new Transform3D(new Basis(Vector3.Forward, w).Scaled(Vector3.One * 0.13f * (1 - t)), ort.Origin + new Vector3(Mathf.Sin(w) * t * 0.9f, t * 1.2f, 0.2f)), Colors.White);
+            }
+        }
+        if (_abschnitt.Laenge < r.Rechts + 6f)
+        {
+            // das Ziel des Abschnitts: der Verstaerker, bei dem das Signal ankommt
+            _scharen["verstaerker"].Dazu(AmKabel(_abschnitt.Laenge), Colors.White);
+            if (r.Ausgang == Ausgang.Geschafft)
+            {
+                Licht(AmKabel(_abschnitt.Laenge).Origin + new Vector3(0, 1.2f, 0.9f), Color.FromHtml("#8dffb0"), 7f, 0.8f + (0.2f * Mathf.Sin(_zeit * 5f)));
+            }
+        }
+        var y = _abschnitt.KabelHoehe(signal);
+        Licht(new Vector3(signal, y, 0.3f), Signallicht, 6.2f + (0.5f * Mathf.Sin(_zeit * 9f)), 0.9f);
+        Licht(new Vector3(signal, y, 0.4f), Colors.White, 2.4f, 1f);
+    }
+
+    private Transform3D AmKabel(float m)
+    {
+        var steigung = (_abschnitt.KabelHoehe(m + 0.1f) - _abschnitt.KabelHoehe(m - 0.1f)) / 0.2f;
+        return new Transform3D(new Basis(Vector3.Back, Mathf.Atan(steigung)), new Vector3(m, _abschnitt.KabelHoehe(m), 0));
+    }
+
+    private void BootZeigen(Regeln r, float weiter, float dt)
+    {
+        var lahm = r.Lahm > 0;
+        var angedockt = r.AmBruch is not null;
+        var ort = new Vector3(r.BootX + (angedockt ? 0 : weiter), r.BootY + (Mathf.Sin(_zeit * 1.7f) * 0.07f), 0);
+        var neigen = Mathf.Clamp(r.BootVY * 0.035f, -0.3f, 0.3f) - Mathf.Clamp(r.BootVX * 0.015f, -0.12f, 0.12f);
+        var zittern = lahm ? Mathf.Sin(_zeit * 47f) * 0.08f : 0f;
+        _boot.Transform = new Transform3D(new Basis(Vector3.Up, -0.3f) * new Basis(Vector3.Back, neigen + zittern), ort);
+        // nach einem Treffer blinkt das Boot, solange es geschuetzt ist
+        _boot.Visible = lahm || r.Schutz <= 0 || Mathf.PosMod(_zeit, 0.24f) < 0.16f;
+        _schraube.RotateX(dt * (lahm ? 1.5f : 14f + (Mathf.Abs(r.BootVX) * 3f)));
+
+        var haengt = ort + new Vector3(0.2f, -0.95f, 0.15f);
+        var ziel = r.AmBruch is { } b ? new Vector3(b.Meter + (Mathf.Sin(_zeit * 11f) * 0.3f), _abschnitt.KabelHoehe(b.Meter) + 0.12f, 0.1f)
+            : r.AmArm is { } m ? new Vector3(m.X + weiter, m.Y + 0.55f, 0)
+            : haengt + new Vector3(0.12f - (r.BootVX * 0.03f), -0.85f, 0);
+        var strecke = ziel - haengt;
+        _armLaenge = Mathf.Lerp(_armLaenge, strecke.Length(), Mathf.Min(1f, dt * 14f));
+        var runter = -strecke.Normalized();
+        var quer = runter.Cross(Vector3.Back).Normalized();
+        _arm.Transform = new Transform3D(new Basis(quer, runter * _armLaenge, Vector3.Back), haengt);
+        _arm.Visible = _boot.Visible;
+        if (r.AmBruch is not null)
+        {
+            Licht(ziel, Color.FromHtml("#d8fbff"), 1.8f + Mathf.Sin(_zeit * 31f), 1f);
+        }
+        if (lahm)
+        {
+            Licht(ort, Color.FromHtml("#b48cff"), 4.4f, 0.35f + (0.25f * Mathf.Sin(_zeit * 40f)));
+            _scharen["stromfeld"].Dazu(Feld(ort, 1.6f), Colors.White);
+        }
+        foreach (var ring in r.Ringe)
+        {
+            var radius = r.Werte.RingRadius + (ring.Weg * r.Werte.RingWachstum);
+            var vor = new Vector3(ring.RX, ring.RY, 0);
+            // leicht zur Kamera gedreht wie in der Skizze, sonst waere der Ring nur ein Strich
+            var dreh = new Basis(Vector3.Up, 0.42f) * new Basis(vor, new Vector3(-ring.RY, ring.RX, 0), Vector3.Back);
+            _scharen["ring"].Dazu(new Transform3D(dreh.Scaled(Vector3.One * radius), new Vector3(ring.X + weiter, ring.Y, 0)), Colors.White);
+        }
+    }
+
+    private Transform3D Feld(Vector3 ort, float radius) =>
+        new(new Basis(new Vector3(0.3f, 1f, 0.2f).Normalized(), Mathf.Floor(_zeit * 14f) * 1.7f).Scaled(Vector3.One * radius), ort);
+
+    private void StoererZeigen(Regeln r)
+    {
+        foreach (var k in r.Krabben.Where(k => k.Flucht < 1.6f && Sichtbar(r, k.Meter)))
+        {
+            var laeuft = Mathf.Sin((_zeit * 13f) + k.Meter);
+            var hoch = _abschnitt.KabelHoehe(k.Meter) + 0.12f + (Mathf.Abs(laeuft) * 0.05f);
+            var ort = new Vector3(k.Meter + (k.Flucht * 2.2f), hoch + (Mathf.Sin(Mathf.Min(k.Flucht, 0.8f) * 3.9f) * 1.1f) - (k.Flucht * 0.3f), -k.Flucht * 3.2f);
+            var dreh = new Basis(Vector3.Back, (laeuft * 0.05f) + (k.Schub > 0 ? 0.3f : 0f) - (k.Flucht * 4f));
+            _scharen["krabbe"].Dazu(new Transform3D(dreh, ort), Colors.White);
+            var auf = k.Schneidet > 0 ? 0.55f * Mathf.Abs(Mathf.Sin(_zeit * 16f)) : 0.1f * laeuft;
+            foreach (var s in new[] { -1f, 1f })
+            {
+                // Spiegeln wuerde die Vorderseiten umdrehen, darum halbe Drehung
+                var seite = s > 0 ? Basis.Identity : new Basis(Vector3.Up, Mathf.Pi);
+                var gelenk = dreh * new Vector3(0.62f * s, 0.72f, 0.38f);
+                var neigung = k.Schneidet > 0 ? new Basis(Vector3.Back, -s * (0.9f + auf)) : new Basis(Vector3.Back, -s * auf);
+                _scharen["schere"].Dazu(new Transform3D(dreh * neigung * seite, ort + gelenk), Colors.White);
+            }
+            if (k.Schneidet > 0)
+            {
+                Licht(new Vector3(k.Meter, hoch, 0.7f), Color.FromHtml("#ff7a3a"), 2.6f, 0.4f + (0.4f * Mathf.Abs(Mathf.Sin(_zeit * 16f))));
+            }
+        }
+        foreach (var q in r.Quallen.Where(q => !q.Weg && Sichtbar(r, q.X)))
+        {
+            var puls = 1f + (0.06f * Mathf.Sin(_zeit * 3f));
+            var ort = new Vector3(q.X, q.Y, 0);
+            _scharen["qualle"].Dazu(new Transform3D(new Basis(Vector3.Up, _zeit * 0.3f).Scaled(new Vector3(puls, 2f - puls, puls)), ort), Colors.White);
+            if (q.FeldAn)
+            {
+                _scharen["stromfeld"].Dazu(Feld(ort, r.Werte.QualleFeld), Colors.White);
+                Licht(ort, Color.FromHtml("#b070ff"), r.Werte.QualleFeld * 3.1f, 0.75f);
+            }
+            else if (q.Warnt)
+            {
+                Licht(ort, Color.FromHtml("#b070ff"), r.Werte.QualleFeld * 2.4f, 0.3f + (0.3f * Mathf.Sin(_zeit * 38f)));
+            }
+        }
+        foreach (var m in r.Minen.Where(m => m.Zustand != MinenZustand.Weg && Sichtbar(r, m.X)))
+        {
+            _scharen["mine"].Dazu(new Transform3D(new Basis(Vector3.Back, (Mathf.Sin(_zeit * 0.8f) * 0.15f) + (m.Geflogen * 0.6f)), new Vector3(m.X, m.Y, 0)), Colors.White);
+            if (Mathf.PosMod(_zeit, 1f) < 0.35f)
+            {
+                Licht(new Vector3(m.X + 0.3f, m.Y + 0.15f, 0.7f), Color.FromHtml("#ff3b2e"), 1.3f, 0.7f);
+            }
+        }
+        foreach (var k in r.Kisten.Where(k => !k.Weg && Sichtbar(r, k.X)))
+        {
+            _scharen["kiste"].Dazu(new Transform3D(new Basis(Vector3.Up, 0.4f + (Mathf.Sin(_zeit * 0.6f) * 0.4f)), new Vector3(k.X, k.Y + (Mathf.Sin(_zeit + k.X) * 0.15f), 0)), Colors.White);
+        }
+    }
+
+    private static bool Sichtbar(Regeln r, float x) => x > r.Links - 4f && x < r.Rechts + 4f;
+
+    // ---------- Kurze Lichter ----------
+
+    public void Aufblitzen(Meldung m)
+    {
+        var ort = new Vector3(m.X, m.Y, 0.5f);
+        switch (m.Art)
+        {
+            case Ereignis.Geflickt: _lichter.Add(new Blitzlicht(ort, Signallicht, 6f, 0.5f, true)); break;
+            case Ereignis.SignalDurch: _lichter.Add(new Blitzlicht(ort, Signallicht, 8f, 0.45f, false)); break;
+            case Ereignis.BalkenWeg: _lichter.Add(new Blitzlicht(ort, Color.FromHtml("#ff4a30"), 9f, 0.7f, true)); break;
+            case Ereignis.MineKnall: _lichter.Add(new Blitzlicht(ort, Color.FromHtml("#ffb040"), 9f, 0.6f, true)); break;
+            case Ereignis.Kiste: _lichter.Add(new Blitzlicht(ort, Color.FromHtml("#ffe27a"), 5f, 0.5f, true)); break;
+            case Ereignis.KrabbeGetroffen: _lichter.Add(new Blitzlicht(ort + (Vector3.Up * 0.5f), Signallicht, 3.4f, 0.25f, false)); break;
+            case Ereignis.NeuerBruch: _lichter.Add(new Blitzlicht(ort, Color.FromHtml("#ff7a3a"), 5f, 0.4f, true)); break;
+        }
+    }
+
+    private void Licht(Vector3 ort, Color farbe, float groesse, float staerke) =>
+        _scharen["licht"].Dazu(new Transform3D(Basis.FromScale(Vector3.One * groesse), ort), new Color(farbe, Mathf.Clamp(staerke, 0f, 1f)));
+
+    private void LichterZeigen(float dt)
+    {
+        foreach (var l in _lichter)
+        {
+            l.Alter += dt;
+            var t = Mathf.Min(1f, l.Alter / l.Dauer);
+            Licht(l.Ort, l.Farbe, l.Groesse * (0.5f + (0.5f * t)), 1f - t);
+            for (var i = 0; i < 8 && l.Funken; i++)
+            {
+                var w = i * Mathf.Tau / 8;
+                _scharen["funke"].Dazu(new Transform3D(new Basis(Vector3.Back, w).Scaled(Vector3.One * 0.2f * (1 - t)), l.Ort + (new Vector3(Mathf.Cos(w), Mathf.Sin(w) + 0.3f, 0) * t * 1.8f)), Colors.White);
+            }
+        }
+        _lichter.RemoveAll(l => l.Alter >= l.Dauer);
+    }
+}

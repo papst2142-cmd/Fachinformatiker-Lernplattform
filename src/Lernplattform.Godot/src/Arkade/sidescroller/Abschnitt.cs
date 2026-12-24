@@ -1,0 +1,135 @@
+using System.Text.Json;
+
+namespace Lernplattform.GodotSpiel.Arkade.SideScroller;
+
+/// <summary>
+/// Automatenspiel „Lichtleiter“ (Weisungen ARK-1/ARK-2, Konzept Fassung 3): alle Zahlenwerte der Spielregeln. Sie stehen im Paket
+/// (<c>werte.json</c>), damit ein neuer Paketstand das Spiel ohne App-Update nachstellen kann. Laengen in Metern, Zeiten in Sekunden.
+/// </summary>
+public sealed record Werte
+{
+    public float FeldBreite { get; init; }
+    public float FeldHoehe { get; init; }
+    /// <summary>Platz links vom Signal im Bild.</summary>
+    public float SignalAbstand { get; init; }
+    public float BootTempo { get; init; }
+    public float BootTraegheit { get; init; }
+    public float BootRadius { get; init; }
+    public float MindestHoehe { get; init; }
+    public int Balken { get; init; }
+    public float FlickDauer { get; init; }
+    public float FlickReichweite { get; init; }
+    public float FlickHoehe { get; init; }
+    public float LahmDauer { get; init; }
+    public float SchutzDauer { get; init; }
+    public float RingAbstand { get; init; }
+    public float RingTempo { get; init; }
+    public float RingWeite { get; init; }
+    public float RingRadius { get; init; }
+    public float RingWachstum { get; init; }
+    public float ZielhilfeWinkel { get; init; }
+    public float KrabbeTempo { get; init; }
+    public int KrabbeTreffer { get; init; }
+    public float KrabbeSchub { get; init; }
+    public float KrabbePause { get; init; }
+    public float KrabbeSchneidet { get; init; }
+    public int KrabbeSchnitte { get; init; }
+    public float KrabbeReichweite { get; init; }
+    public float QualleAn { get; init; }
+    public float QualleAus { get; init; }
+    public float QualleWarnung { get; init; }
+    public float QualleFeld { get; init; }
+    public float QualleSchub { get; init; }
+    public float MineRadius { get; init; }
+    public float GreifWeite { get; init; }
+    public float WurfTempo { get; init; }
+    public float WurfWeite { get; init; }
+    public float KistenRadius { get; init; }
+    public float BruchAbstand { get; init; }
+    public int PunkteBruch { get; init; }
+    public int PunkteGegner { get; init; }
+    public int PunkteKiste { get; init; }
+    public int PunkteBalken { get; init; }
+
+    public static Werte Lesen(string json) => Daten.Lesen<Werte>(json);
+}
+
+/// <summary>Etwas, das an einer Stelle des Kabels vorkommt: „bei Meter 120 ein Bruch, bei 135 eine Krabbe“.</summary>
+public sealed record Vorkommen
+{
+    public float Meter { get; init; }
+    /// <summary><c>bruch</c>, <c>krabbe</c>, <c>qualle</c>, <c>mine</c>, <c>kiste</c> oder <c>hinweis</c>.</summary>
+    public string Art { get; init; } = "";
+    /// <summary>Hoehe ueber dem Kabel (Qualle, Mine, Kiste).</summary>
+    public float Hoehe { get; init; }
+    /// <summary>Schluessel des Textes (Hinweis).</summary>
+    public string Text { get; init; } = "";
+}
+
+/// <summary>Ein Abschnitt der Reise als Liste aus dem Paket (<c>abschnitte/01_riff.json</c>).</summary>
+public sealed record Abschnitt
+{
+    public int Nummer { get; init; }
+    public string Name { get; init; } = "";
+    /// <summary>Laenge des Kabels: dort ist das Signal am Ziel.</summary>
+    public float Laenge { get; init; }
+    public float TempoRuhig { get; init; }
+    public float TempoNormal { get; init; }
+    /// <summary>Wellen des Kabels: Hoehe und Laenge der grossen und der kleinen Welle.</summary>
+    public float[] Wellen { get; init; } = [];
+    public IReadOnlyList<Vorkommen> Vorkommen { get; init; } = [];
+    public Kulissenplan Kulisse { get; init; } = new();
+
+    public static readonly IReadOnlySet<string> Arten = new HashSet<string>(StringComparer.Ordinal) { "bruch", "krabbe", "qualle", "mine", "kiste", "hinweis" };
+
+    /// <summary>Hoehe des Kabels an einem Meter.</summary>
+    public float KabelHoehe(float meter) =>
+        (Wellen[0] * MathF.Sin(meter * MathF.Tau / Wellen[1])) + (Wellen[2] * MathF.Sin((meter * MathF.Tau / Wellen[3]) + 1.3f));
+
+    /// <summary>Liest und prueft: ein fehlerhaftes Paket ist ein klarer Fehler, nie ein halber Abschnitt.</summary>
+    public static Abschnitt Lesen(string json)
+    {
+        var a = Daten.Lesen<Abschnitt>(json);
+        if (a.Laenge <= 0 || a.TempoRuhig <= 0 || a.TempoNormal <= 0 || a.Wellen.Length != 4 || a.Wellen[1] <= 0 || a.Wellen[3] <= 0)
+        {
+            throw new InvalidDataException("Abschnitt: Laenge, Tempo oder Wellen fehlen");
+        }
+        foreach (var v in a.Vorkommen)
+        {
+            if (!Arten.Contains(v.Art) || v.Meter < 0 || v.Meter > a.Laenge)
+            {
+                throw new InvalidDataException($"Abschnitt: unbekannte Art „{v.Art}“ oder Meter {v.Meter} ausserhalb");
+            }
+        }
+        return a;
+    }
+}
+
+/// <summary>Was nur Kulisse ist: Dichte je 100 Meter und feste Stuecke.</summary>
+public sealed record Kulissenplan
+{
+    public int Zufall { get; init; } = 1;
+    public IReadOnlyDictionary<string, float> Dichte { get; init; } = new Dictionary<string, float>();
+    public IReadOnlyList<Stueck> Stuecke { get; init; } = [];
+}
+
+/// <summary>Festes Kulissenstueck (Container, Fass) mit Ort, Drehung in Grad und Farbe.</summary>
+public sealed record Stueck
+{
+    public string Modell { get; init; } = "";
+    public float Meter { get; init; }
+    public float Tiefe { get; init; }
+    public float Drehung { get; init; }
+    public string Farbe { get; init; } = "#ffffff";
+}
+
+internal static class Daten
+{
+    private static readonly JsonSerializerOptions Wie = new()
+    {
+        PropertyNamingPolicy = JsonNamingPolicy.SnakeCaseLower,
+        UnmappedMemberHandling = System.Text.Json.Serialization.JsonUnmappedMemberHandling.Disallow,
+    };
+
+    public static T Lesen<T>(string json) => JsonSerializer.Deserialize<T>(json, Wie) ?? throw new InvalidDataException(typeof(T).Name + " ist leer");
+}

@@ -1,0 +1,13 @@
+{
+  "feld_breite": 24, "feld_hoehe": 11.5, "signal_abstand": 5,
+  "boot_tempo": 8, "boot_traegheit": 0.18, "boot_radius": 0.9, "mindest_hoehe": 1.35,
+  "balken": 5,
+  "flick_dauer": 1.5, "flick_reichweite": 1.5, "flick_hoehe": 3.2,
+  "lahm_dauer": 1.4, "schutz_dauer": 1.6,
+  "ring_abstand": 0.42, "ring_tempo": 13, "ring_weite": 10, "ring_radius": 0.55, "ring_wachstum": 0.06, "zielhilfe_winkel": 50,
+  "krabbe_tempo": 0.8, "krabbe_treffer": 3, "krabbe_schub": 1.6, "krabbe_pause": 2.2, "krabbe_schneidet": 1.4, "krabbe_schnitte": 2, "krabbe_reichweite": 1.7,
+  "qualle_an": 1.8, "qualle_aus": 2.2, "qualle_warnung": 0.6, "qualle_feld": 1.7, "qualle_schub": 5,
+  "mine_radius": 0.75, "greif_weite": 2.9, "wurf_tempo": 14, "wurf_weite": 13,
+  "kisten_radius": 0.7, "bruch_abstand": 3.5,
+  "punkte_bruch": 100, "punkte_gegner": 50, "punkte_kiste": 75, "punkte_balken": 200
+}

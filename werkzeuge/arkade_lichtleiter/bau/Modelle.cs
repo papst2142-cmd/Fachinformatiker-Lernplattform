@@ -1,0 +1,269 @@
+using Godot;
+
+namespace Lichtleiter.Bau;
+
+/// <summary>Alle Modelle des Automatenspiels, selbst gebaut nach Skizze 1 des Konzepts (keine fremden Dateien). Masse in Metern.</summary>
+public static class Modelle
+{
+    private const string Orange = "#d9822b", Weiss = "#e4e6e4", Dunkel = "#2a2f36", Glas = "#84ecff", Rost = "#8c4030", RostDunkel = "#6d2f26",
+        Eisen = "#30353c", Rot = "#ff3b2e", Lila = "#a06bf0";
+
+    public static IEnumerable<(string Name, Netz Netz)> Alle()
+    {
+        yield return ("boot", Boot());
+        yield return ("schraube", Schraube());
+        yield return ("arm", Arm());
+        yield return ("krabbe", Krabbe());
+        yield return ("schere", Schere());
+        yield return ("qualle", Qualle());
+        yield return ("stromfeld", Stromfeld());
+        yield return ("mine", Mine());
+        yield return ("kiste", Kiste());
+        yield return ("bruch", Bruch());
+        yield return ("muffe", new Netz().Mit("#59636f").Gedreht(6, (-0.42f, 0.36f), (0.42f, 0.36f)));
+        yield return ("muffe_neu", new Netz().Mit("#bff6ff", 0.55f).Gedreht(6, (-0.42f, 0.38f), (0.42f, 0.38f)));
+        yield return ("ring", new Netz().Mit("#a9f4ff", 0.8f).Reif(1f, 0.11f, 18, 5));
+        yield return ("verstaerker", Verstaerker());
+        yield return ("fels", new Netz().Mit("#66787a").Ort(gx: 1f, gy: 0.72f, gz: 0.9f).Kugel(1f, 1, 0.2f, 3));
+        yield return ("saeule", new Netz().Mit("#66787a").Saeule(6, 0.55f, 0.33f, 2.6f));
+        yield return ("tang", Tang());
+        yield return ("gras", Gras());
+        yield return ("fass", Fass());
+        yield return ("container", Container());
+        yield return ("fisch", Fisch());
+        yield return ("blase", new Netz().Mit("#eafcff", 0.5f).Kugel(1f, 0));
+        yield return ("funke", new Netz().Mit("#ffe04a", 1f).Kasten(1, 1, 1));
+    }
+
+    private static Netz Boot()
+    {
+        var n = new Netz();
+        n.Mit(Orange).Gedreht(12, (-1.42f, 0.34f), (-1.05f, 0.62f), (-0.55f, 0.84f));
+        n.Mit(Weiss).Gedreht(12, (-0.55f, 0.85f), (-0.22f, 0.92f));
+        n.Mit(Orange).Gedreht(12, (-0.22f, 0.91f), (0.25f, 0.92f), (0.72f, 0.82f), (1.05f, 0.64f), (1.32f, 0.4f));
+        // Scheibe vorn oben mit dunklem Rahmen
+        n.Mit(Dunkel).Ort(0.78f, 0.2f, 0, 0, 0, 18).Gedreht(12, (-0.1f, 0.74f), (0.06f, 0.74f));
+        n.Mit(Glas, 0.35f).Ort(0.84f, 0.22f, 0, 0, 0, 18).Gedreht(10, (0f, 0.68f), (0.3f, 0.6f), (0.52f, 0.38f), (0.62f, 0.12f));
+        // Turm, Sehrohr, Flosse
+        n.Mit("#c97526").Ort(-0.12f, 1.02f, 0).Kasten(0.95f, 0.5f, 0.62f, 0.94f);
+        n.Mit(Dunkel).Ort().Stange(new(-0.25f, 1.2f, 0), new(-0.25f, 1.95f, 0), 0.06f, 0.06f, 6);
+        n.Mit(Orange).Ort(-1.2f, 0.72f, 0, 0, 0, -32).Kasten(0.62f, 0.14f, 0.5f);
+        n.Mit(Orange).Ort(-1.15f, 0f, 0).Kasten(0.4f, 0.1f, 1.7f);
+        // Schutzring der Schraube
+        n.Mit(Dunkel).Ort(-1.62f, 0, 0).Gedreht(10, (-0.2f, 0.6f), (0.14f, 0.52f));
+        // Kufen und Lampe
+        foreach (var z in new[] { -0.5f, 0.5f })
+        {
+            n.Mit(Dunkel).Ort(-0.05f, -1.0f, z).Gedreht(6, (-0.98f, 0.06f), (-0.86f, 0.13f), (0.86f, 0.13f), (0.98f, 0.06f));
+            n.Ort(-0.5f, -0.88f, z * 0.9f).Kasten(0.12f, 0.36f, 0.1f);
+            n.Ort(0.45f, -0.88f, z * 0.9f).Kasten(0.12f, 0.36f, 0.1f);
+        }
+        n.Mit("#ffffff", 1f).Ort(1.12f, -0.52f, 0.3f, 0, 0, -30).Gedreht(8, (0, 0.1f), (0.16f, 0.16f));
+        return n;
+    }
+
+    private static Netz Schraube()
+    {
+        var n = new Netz();
+        n.Mit("#c9ced2").Gedreht(6, (-0.12f, 0.1f), (0.1f, 0.12f));
+        for (var i = 0; i < 4; i++)
+        {
+            n.Lage = new Transform3D(new Basis(Vector3.Right, Mathf.Tau * i / 4), Vector3.Zero) * new Transform3D(new Basis(Vector3.Up, 0.6f), new Vector3(0, 0.27f, 0));
+            n.Kasten(0.05f, 0.42f, 0.2f);
+        }
+        return n;
+    }
+
+    /// <summary>Greifarm nach unten, Laenge 1 (die Anzeige streckt ihn bis zum Ziel).</summary>
+    private static Netz Arm()
+    {
+        var n = new Netz();
+        n.Mit(Dunkel).Stange(new(0, 0, 0), new(0.1f, -0.45f, 0), 0.09f, 0.08f);
+        n.Mit("#c9ced2").Stange(new(0.1f, -0.42f, 0), new(0, -0.82f, 0), 0.07f, 0.06f);
+        n.Mit(Dunkel);
+        foreach (var s in new[] { -1f, 1f })
+        {
+            n.Stange(new(0, -0.8f, 0), new(0.17f * s, -0.9f, 0), 0.05f, 0.05f, 4);
+            n.Stange(new(0.17f * s, -0.88f, 0), new(0.05f * s, -1.04f, 0), 0.05f, 0.015f, 4);
+        }
+        return n;
+    }
+
+    private static Netz Krabbe()
+    {
+        var n = new Netz();
+        n.Mit(Rost).Ort(0, 0.55f, 0, gx: 0.95f, gy: 0.42f, gz: 0.62f).Kugel(1f, 1, 0.06f, 2);
+        n.Mit(Rot, 1f).Ort(-0.3f, 0.68f, 0.52f).Kugel(0.13f, 0);
+        n.Ort(0.22f, 0.68f, 0.52f).Kugel(0.13f, 0);
+        n.Mit(Eisen).Ort();
+        foreach (var s in new[] { -1f, 1f })
+        {
+            for (var i = 0; i < 3; i++)
+            {
+                var z = 0.42f - (i * 0.4f);
+                n.Stange(new(0.6f * s, 0.5f, z * 0.7f), new((1.12f + (0.08f * i)) * s, 0.72f, z), 0.07f, 0.07f, 4);
+                n.Stange(new((1.12f + (0.08f * i)) * s, 0.72f, z), new((1.4f + (0.1f * i)) * s, 0f, z * 1.3f), 0.07f, 0.03f, 4);
+            }
+        }
+        return n;
+    }
+
+    /// <summary>Eine Schere mit Arm, Gelenk im Ursprung, zeigt nach oben aussen.</summary>
+    private static Netz Schere()
+    {
+        var n = new Netz();
+        n.Mit(Eisen).Stange(new(0, 0, 0), new(0.28f, 0.4f, 0.1f), 0.09f, 0.08f);
+        n.Mit(RostDunkel).Ort(0.36f, 0.72f, 0.12f, 0, 90, 0).Reif(0.27f, 0.1f, 8, 5, 40, 345);
+        return n;
+    }
+
+    private static Netz Qualle()
+    {
+        var n = new Netz();
+        n.Mit(Lila, 0.3f).Ort(gx: 1f, gy: 0.95f, gz: 1f).Kugel(1f, 2, nur: p => p.Y > 0.02f);
+        n.Mit(Eisen).Ort(0, -0.02f, 0, 0, 0, 90).Gedreht(12, (-0.1f, 1.0f), (0.08f, 1.02f));
+        n.Mit("#b48cff", 0.5f);
+        for (var i = 0; i < 7; i++)
+        {
+            var w = Mathf.Tau * i / 7;
+            for (var j = 0; j < 4; j++)
+            {
+                n.Ort(Mathf.Cos(w) * 0.62f, -0.36f - (j * 0.38f), Mathf.Sin(w) * 0.62f, gx: 0.12f, gy: 0.17f).Kugel(1f, 0);
+            }
+        }
+        return n;
+    }
+
+    /// <summary>Gezackte Blitze auf einer Kugel mit Radius 1.</summary>
+    private static Netz Stromfeld()
+    {
+        var n = new Netz();
+        n.Mit("#e9d6ff", 1f);
+        var z = new Random(5);
+        for (var i = 0; i < 9; i++)
+        {
+            var (w, h) = (z.NextSingle() * Mathf.Tau, (z.NextSingle() * 1.5f) - 0.75f);
+            var vorher = Punkt(w, h);
+            for (var j = 0; j < 4; j++)
+            {
+                (w, h) = (w + 0.22f + (z.NextSingle() * 0.12f), Mathf.Clamp(h + ((j % 2 == 0 ? 1 : -1) * (0.15f + (z.NextSingle() * 0.15f))), -0.95f, 0.95f));
+                var p = Punkt(w, h);
+                n.Stange(vorher, p, 0.028f, 0.02f, 3);
+                vorher = p;
+            }
+        }
+        return n;
+
+        static Vector3 Punkt(float w, float h) => new(Mathf.Cos(w) * Mathf.Sqrt(1 - (h * h)), h, Mathf.Sin(w) * Mathf.Sqrt(1 - (h * h)));
+    }
+
+    private static Netz Mine()
+    {
+        var n = new Netz();
+        n.Mit("#343a42").Kugel(0.62f, 1);
+        n.Mit("#c9a83a");
+        foreach (var p in new Vector3[] { new(0.2f, 1, 0.1f), new(-0.2f, -1, 0.1f), new(1, 0.35f, 0.1f), new(-1, 0.3f, 0.2f), new(0.75f, -0.7f, 0.2f), new(-0.75f, -0.55f, 0.3f), new(-0.65f, 0.8f, 0), new(-0.15f, 0.1f, 1), new(0, 0, -1) })
+        {
+            n.Stange(p.Normalized() * 0.56f, p.Normalized() * 0.92f, 0.12f, 0.005f, 5);
+        }
+        n.Mit(Rot, 1f).Ort(0.3f, 0.14f, 0.5f).Kugel(0.15f, 1);
+        return n;
+    }
+
+    private static Netz Kiste()
+    {
+        var n = new Netz();
+        n.Mit("#2f8f6b").Kasten(1.0f, 0.8f, 0.8f);
+        n.Mit("#ffd34a", 0.35f).Kasten(0.22f, 0.86f, 0.86f);
+        n.Mit("#ffd34a", 0.8f).Ort(0, 0.05f, 0.45f).Kasten(0.34f, 0.28f, 0.08f);
+        n.Mit("#8fd9ff", 0.2f).Ort(0, 0.95f, 0).Kugel(0.42f, 1);
+        n.Mit(Weiss).Ort().Stange(new(0, 0.4f, 0), new(0, 0.6f, 0), 0.03f, 0.03f, 4);
+        return n;
+    }
+
+    /// <summary>Ziel des Abschnitts: ein Verstaerker, wie er bei echten Seekabeln alle paar Dutzend Kilometer im Kabel sitzt.</summary>
+    private static Netz Verstaerker()
+    {
+        var n = new Netz();
+        n.Mit("#4a5662").Ort(0, -0.1f, 0).Kasten(2.6f, 0.5f, 1.8f);
+        n.Mit("#e4e6e4").Gedreht(10, (-1.5f, 0.32f), (-1.05f, 0.62f), (1.05f, 0.62f), (1.5f, 0.32f));
+        n.Mit(Orange).Gedreht(10, (-0.22f, 0.68f), (0.22f, 0.68f));
+        n.Mit(Dunkel).Ort().Stange(new(0, 0.6f, 0), new(0, 1.9f, 0), 0.08f, 0.06f, 6);
+        n.Mit("#8dffb0", 1f).Ort(0, 2.0f, 0).Kugel(0.2f, 1);
+        n.Mit("#8dffb0", 0.8f).Ort(-0.7f, 0.1f, 0.6f).Kasten(0.3f, 0.12f, 0.08f);
+        n.Ort(0.7f, 0.1f, 0.6f).Kasten(0.3f, 0.12f, 0.08f);
+        return n;
+    }
+
+    private static Netz Bruch()
+    {
+        var n = new Netz();
+        n.Mit("#ff5a30", 0.9f).Ort(-0.62f, 0, 0, gx: 0.26f, gy: 0.3f, gz: 0.3f).Kugel(1f, 1, 0.12f, 1);
+        n.Ort(0.62f, 0, 0, gx: 0.26f, gy: 0.3f, gz: 0.3f).Kugel(1f, 1, 0.12f, 4);
+        n.Mit("#b0703a").Ort().Stange(new(-0.5f, 0.06f, 0.05f), new(-0.22f, 0.2f, 0.12f), 0.035f, 0.02f, 4);
+        n.Stange(new(0.5f, 0.02f, 0.05f), new(0.2f, 0.12f, -0.1f), 0.035f, 0.02f, 4);
+        return n;
+    }
+
+    private static Netz Tang()
+    {
+        var n = new Netz();
+        n.Mit("#2f8a5a", 0.05f, 0.35f);
+        for (var i = 0; i < 9; i++)
+        {
+            n.Ort(((i % 2) - 0.5f) * 0.14f, 0.28f + (i * 0.44f), 0, 0, i * 50, ((i % 2) - 0.5f) * 36, 0.13f, 0.33f, 0.05f);
+            n.Dreieck(new(0, 1, 0), new(-1, 0, 0), new(0, 0, 1), Vector3.Zero);
+            n.Dreieck(new(0, 1, 0), new(1, 0, 0), new(0, 0, 1), Vector3.Zero);
+            n.Dreieck(new(0, -1, 0), new(-1, 0, 0), new(0, 0, 1), Vector3.Zero);
+            n.Dreieck(new(0, -1, 0), new(1, 0, 0), new(0, 0, 1), Vector3.Zero);
+            n.Dreieck(new(0, 1, 0), new(-1, 0, 0), new(0, 0, -1), Vector3.Zero);
+            n.Dreieck(new(0, 1, 0), new(1, 0, 0), new(0, 0, -1), Vector3.Zero);
+            n.Dreieck(new(0, -1, 0), new(-1, 0, 0), new(0, 0, -1), Vector3.Zero);
+            n.Dreieck(new(0, -1, 0), new(1, 0, 0), new(0, 0, -1), Vector3.Zero);
+        }
+        return n;
+    }
+
+    private static Netz Gras()
+    {
+        var n = new Netz();
+        n.Mit("#ffffff", 0, 0.12f);
+        for (var i = 0; i < 7; i++)
+        {
+            var w = (i / 6f) - 0.5f;
+            n.Stange(new(w * 0.3f, 0, ((i % 3) - 1) * 0.12f), new(w * 1.5f, 1f - (Mathf.Abs(w) * 0.7f), ((i % 3) - 1) * 0.35f), 0.07f, 0.004f, 3);
+        }
+        return n;
+    }
+
+    private static Netz Fass()
+    {
+        var n = new Netz();
+        n.Mit("#ffffff").Saeule(10, 0.42f, 0.42f, 1.05f);
+        n.Mit("#9aa3a8").Ort(0, 0.42f, 0).Saeule(10, 0.44f, 0.44f, 0.24f);
+        return n;
+    }
+
+    private static Netz Container()
+    {
+        var n = new Netz();
+        n.Mit("#ffffff").Ort(0, 1.25f, 0).Kasten(8, 2.5f, 2.6f);
+        n.Mit("#d8d8d8");
+        for (var i = 0; i < 9; i++)
+        {
+            n.Ort(-3.6f + (i * 0.9f), 1.25f, 1.32f).Kasten(0.12f, 2.2f, 0.07f);
+        }
+        return n;
+    }
+
+    private static Netz Fisch()
+    {
+        var n = new Netz();
+        n.Mit("#ffffff").Ort(gx: 1, gy: 1, gz: 0.55f).Gedreht(6, (-0.42f, 0.06f), (-0.05f, 0.22f), (0.25f, 0.18f), (0.48f, 0.02f));
+        n.Dreieck(new(-0.4f, 0, 0.04f), new(-0.72f, 0.24f, 0), new(-0.72f, -0.24f, 0), new(-0.5f, 0, -1));
+        n.Dreieck(new(-0.4f, 0, -0.04f), new(-0.72f, 0.24f, 0), new(-0.72f, -0.24f, 0), new(-0.5f, 0, 1));
+        n.Dreieck(new(-0.1f, 0.18f, 0.02f), new(0.14f, 0.18f, 0.02f), new(-0.12f, 0.36f, 0), new(0, 0.2f, -1));
+        n.Mit("#20252b").Ort(0.27f, 0.05f, 0.085f).Kugel(0.03f, 0);
+        return n;
+    }
+}

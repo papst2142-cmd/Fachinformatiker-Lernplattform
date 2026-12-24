@@ -1,0 +1,120 @@
+using Lernplattform.GodotSpiel.Arkade.SideScroller;
+using Lichtleiter.Werkzeug;
+
+// Aufruf: dotnet run -- <Paketordner> [ruhig|normal <aufzeichnung>]. Rueckgabe 0 = alles gruen. Mit Aufzeichnung: schreibt die Eingaben
+// des automatischen Spielers fuer --wiedergabe im Spiel.
+var ordner = args[0];
+var werte = Werte.Lesen(File.ReadAllText(Path.Combine(ordner, "werte.json")));
+var riff = Abschnitt.Lesen(File.ReadAllText(Path.Combine(ordner, "abschnitte", "01_riff.json")));
+var rot = 0;
+
+void Pruefe(string was, bool gut, string wert)
+{
+    rot += gut ? 0 : 1;
+    Console.WriteLine($"{(gut ? "gruen" : "FEHLER")}: {was}: {wert}");
+}
+
+(Regeln R, Dictionary<Ereignis, int> Zahl) Spiele(bool ruhig, Func<Regeln, Eingabe> wer, Abschnitt? a = null)
+{
+    var r = new Regeln(a ?? riff, werte, ruhig);
+    var zahl = new Dictionary<Ereignis, int>();
+    while (r.Ausgang == Ausgang.Laeuft)
+    {
+        foreach (var m in r.Schritt(wer(r)))
+        {
+            zahl[m.Art] = zahl.GetValueOrDefault(m.Art) + 1;
+        }
+        Unversehrt(r);
+    }
+    return (r, zahl);
+}
+
+void Unversehrt(Regeln r)
+{
+    if (!float.IsFinite(r.BootX + r.BootY) || r.BootX < r.Links || r.BootX > r.Rechts || r.BootY < riff.KabelHoehe(r.BootX) + werte.MindestHoehe - 0.001f
+        || r.BootY > werte.FeldHoehe || r.Balken < 0 || r.Balken > werte.Balken || r.Brueche.Any(b => b.Fortschritt is < 0 or > 1)
+        || r.Minen.Count(m => m.Zustand == MinenZustand.AmArm) > 1 || r.Krabben.Any(k => k.Schnitte > werte.KrabbeSchnitte))
+    {
+        throw new InvalidOperationException($"Spiel ausserhalb seiner Regeln bei {r.Zeit:0.00} s");
+    }
+}
+
+static string Kurz((Regeln R, Dictionary<Ereignis, int> Z) e) =>
+    $"{e.R.Ausgang} nach {e.R.Zeit:0} s, Balken {e.R.Balken}, Punkte {e.R.Punkte}, " + string.Join(" ", e.Z.OrderBy(z => z.Key).Select(z => $"{z.Key}={z.Value}"));
+
+if (args.Length == 3)
+{
+    var zeilen = new List<string> { args[1] };
+    var spieler = new Automatik();
+    var e = Spiele(args[1] == "ruhig", r =>
+    {
+        var ein = spieler.Naechste(r);
+        zeilen.Add(Aufzeichnung.Schreiben(ein));
+        return ein;
+    });
+    File.WriteAllLines(args[2], zeilen);
+    Console.WriteLine("Aufzeichnung: " + Kurz(e));
+    return 0;
+}
+
+foreach (var ruhig in new[] { true, false })
+{
+    var stufe = ruhig ? "Ruhig" : "Normal";
+    foreach (var reaktion in new[] { 15, 30 })
+    {
+        var bot = new Automatik(reaktion);
+        var e = Spiele(ruhig, bot.Naechste);
+        Pruefe($"{stufe}, automatischer Spieler mit {reaktion / 60.0:0.00} s Reaktion schafft es", e.R.Ausgang == Ausgang.Geschafft, Kurz(e));
+        Pruefe($"{stufe}, Dauer 2 bis 3 Minuten", e.R.Zeit is >= 120 and <= 180, $"{e.R.Zeit:0} s");
+    }
+    var nichts = Spiele(ruhig, _ => default);
+    Pruefe($"{stufe}, Gegenprobe: wer nichts tut, verliert", nichts.R.Ausgang == Ausgang.Verloren, Kurz(nichts));
+    var ohne = new Automatik(15, mitEcholot: false);
+    Console.WriteLine($"Info: {stufe} ohne Echolot: " + Kurz(Spiele(ruhig, ohne.Naechste)));
+}
+
+// gleiche Eingaben = gleiches Spiel
+var b1 = new Automatik();
+var b2 = new Automatik();
+var (l1, l2) = (Spiele(false, b1.Naechste), Spiele(false, b2.Naechste));
+Pruefe("gleiche Eingaben ergeben dasselbe Spiel", l1.R.Punkte == l2.R.Punkte && l1.R.BootX == l2.R.BootX && l1.R.BootY == l2.R.BootY, $"{l1.R.Punkte} Punkte");
+
+// Zufallseingaben: nichts darf aus den Regeln fallen (Unversehrt wirft)
+var laeufe = 0;
+for (var s = 0; s < 300; s++)
+{
+    var z = new Random(s);
+    var ein = default(Eingabe);
+    Spiele(s % 2 == 0, r =>
+    {
+        if (z.Next(12) == 0)
+        {
+            ein = new Eingabe((z.NextSingle() * 2) - 1, (z.NextSingle() * 2) - 1, z.Next(2) == 0, z.Next(2) == 0);
+        }
+        return ein;
+    });
+    laeufe++;
+}
+Pruefe("Zufallseingaben bleiben in den Regeln", laeufe == 300, $"{laeufe} Spiele");
+
+// Gegenproben: kaputte Paketdaten sind ein klarer Fehler
+foreach (var (was, json) in new[]
+{
+    ("unbekannte Art", "{\"laenge\":10,\"tempo_ruhig\":1,\"tempo_normal\":1,\"wellen\":[0,1,0,1],\"vorkommen\":[{\"meter\":1,\"art\":\"hai\"}]}"),
+    ("unbekanntes Feld", "{\"laenge\":10,\"tempo\":1}"),
+    ("ohne Laenge", "{}"),
+})
+{
+    var geworfen = "";
+    try
+    {
+        Abschnitt.Lesen(json);
+    }
+    catch (Exception x) when (x is InvalidDataException or System.Text.Json.JsonException)
+    {
+        geworfen = x.GetType().Name;
+    }
+    Pruefe("Gegenprobe Paketdaten, " + was, geworfen.Length > 0, geworfen);
+}
+Console.WriteLine(rot == 0 ? "PRUEFUNG GRUEN" : $"PRUEFUNG ROT: {rot}");
+return rot == 0 ? 0 : 1;

@@ -1,0 +1,265 @@
+using System.Text.Json;
+using Godot;
+
+namespace Lernplattform.GodotSpiel.Arkade.SideScroller;
+
+/// <summary>
+/// Automatenspiel „Lichtleiter“ (Weisungen ARK-1/ARK-2, Konzept Fassung 3): ein kleines Reparatur-U-Boot flickt ein Internetkabel vor dem
+/// laufenden Signal. Stufe 1 des Konzepts: nur der Abschnitt „Riff“. Dieses Skript verbindet <see cref="Regeln"/> (rechnen),
+/// <see cref="Meereswelt"/> (zeichnen), <see cref="Anzeige"/> und <see cref="Klang"/>; Zahlen, Texte und Modelle kommen aus dem Paket.
+/// Zum Pruefen: <c>--wiedergabe &lt;datei&gt;</c> spielt aufgezeichnete Eingaben ab (<c>--ab &lt;sekunde&gt;</c> springt vor), <c>--zaehlen</c> meldet Dreiecke und Zeichenaufrufe.
+/// </summary>
+public partial class LichtleiterSpiel : ArkadeSpiel
+{
+    private const string Ordner = "res://arkade/arkade_lichtleiter/";
+    private const string Bestwerte = "bestwerte.json";
+
+    private IReadOnlyDictionary<string, string> _texte = null!;
+    private Werte _werte = null!;
+    private Abschnitt _abschnitt = null!;
+    private Meereswelt _welt = null!;
+    private Anzeige _anzeige = null!;
+    private Klang _klang = null!;
+    private Regeln? _regeln;
+    private Eingabe[]? _wiedergabe;
+    private int _schritt;
+    private double _rest;
+    private bool _laeuft;
+    private double _endeIn = -1;
+    private bool _zaehlen;
+    private double _zaehlZeit;
+    private Viewport.Msaa _kantenVorher;
+
+    protected override void Beginnen()
+    {
+        _texte = JsonSerializer.Deserialize<Dictionary<string, string>>(Lesen("texte.json"))!;
+        _werte = Werte.Lesen(Lesen("werte.json"));
+        _abschnitt = Abschnitt.Lesen(Lesen("abschnitte/01_riff.json"));
+        _welt = new Meereswelt(_abschnitt) { Finger = Kontext.Touch };
+        AddChild(_welt);
+        // glatte Kanten nur auf den staerkeren Stufen; beim Verlassen gilt wieder die Einstellung der App
+        _kantenVorher = GetViewport().Msaa3D;
+        GetViewport().Msaa3D = Kontext.Grafik switch { ArkadeGrafik.Hoch => Viewport.Msaa.Msaa4X, ArkadeGrafik.Mittel => Viewport.Msaa.Msaa2X, _ => Viewport.Msaa.Disabled };
+        _klang = new Klang(Kontext.Ton);
+        AddChild(_klang);
+        _anzeige = new Anzeige(_texte, _abschnitt) { Finger = Kontext.Touch };
+        _anzeige.PauseGedrueckt += Pausieren;
+        AddChild(_anzeige);
+        Input.JoyConnectionChanged += ControllerWechsel;
+        // Vorschau hinter der Starttafel
+        _regeln = new Regeln(_abschnitt, _werte, true);
+
+        var angaben = OS.GetCmdlineUserArgs();
+        _zaehlen = angaben.Contains("--zaehlen");
+        if (Array.IndexOf(angaben, "--wiedergabe") is >= 0 and var i && i + 1 < angaben.Length)
+        {
+            var zeilen = File.ReadAllLines(angaben[i + 1]);
+            _wiedergabe = [.. zeilen.Skip(1).Select(Aufzeichnung.Lesen)];
+            Neu(zeilen[0] == "ruhig");
+            // --ab <sekunde>: bis dahin nur rechnen, nicht zeigen
+            var ab = Array.IndexOf(angaben, "--ab") is >= 0 and var j && j + 1 < angaben.Length ? int.Parse(angaben[j + 1], System.Globalization.CultureInfo.InvariantCulture) * 60 : 0;
+            while (_schritt < ab && _regeln.Ausgang == Ausgang.Laeuft)
+            {
+                _regeln.Schritt(_wiedergabe[_schritt++]);
+            }
+            return;
+        }
+        StartTafel();
+    }
+
+    public override void _ExitTree()
+    {
+        if (_anzeige is not null)
+        {
+            Input.JoyConnectionChanged -= ControllerWechsel;
+            GetViewport().Msaa3D = _kantenVorher;
+        }
+    }
+
+    private static string Lesen(string datei) => Godot.FileAccess.GetFileAsString(Ordner + datei) is { Length: > 0 } t ? t : throw new FileNotFoundException(Ordner + datei);
+
+    // ---------- Ablauf ----------
+
+    private void Neu(bool ruhig)
+    {
+        _regeln = new Regeln(_abschnitt, _werte, ruhig);
+        (_laeuft, _rest, _schritt, _endeIn) = (true, 0, 0, -1);
+        _klang.Neu();
+        _anzeige.TafelWeg();
+    }
+
+    private void StartTafel() => _anzeige.TafelZeigen(_texte["titel"], [_texte["untertitel"]], mitBedienung: !Kontext.Touch,
+        (_texte["ruhig"], () => Neu(true)), (_texte["normal"], () => Neu(false)), (_texte["zurueck"], Verlassen));
+
+    private void Pausieren() => Pausieren("");
+
+    private void Pausieren(string grund)
+    {
+        if (!_laeuft || _wiedergabe is not null)
+        {
+            return;
+        }
+        _laeuft = false;
+        _klang.Flicken(false);
+        _anzeige.TafelZeigen(_texte["pause"], grund.Length > 0 ? [grund] : [], mitBedienung: !Kontext.Touch,
+            (_texte["weiter"], Weiter), (_texte["neu"], () => Neu(_regeln!.Ruhig)), (_texte["zurueck"], Verlassen));
+    }
+
+    private void Weiter()
+    {
+        _laeuft = true;
+        _anzeige.TafelWeg();
+    }
+
+    private void Verlassen() => Beenden(_regeln?.Punkte ?? 0);
+
+    private void EndeTafel(Regeln r)
+    {
+        var geschafft = r.Ausgang == Ausgang.Geschafft;
+        List<string> zeilen = [string.Format(_texte["punkte"], r.Punkte)];
+        zeilen.Add(geschafft ? _texte["wissen"] : _texte["verloren_text"]);
+        if (geschafft)
+        {
+            zeilen.Insert(1, BestwertMerken(r) ? _texte["bestwert_neu"] : string.Format(_texte["bestwert"], Bestwert(r.Ruhig)));
+            Erfolg("arkade_lichtleiter_riff");
+        }
+        _anzeige.TafelZeigen(_texte[geschafft ? "geschafft" : "verloren"], zeilen, false,
+            (_texte["nochmal"], () => Neu(r.Ruhig)), (_texte["zurueck"], Verlassen));
+    }
+
+    // ---------- Bestwert (nur auf dem Geraet, getrennt vom Lernstand) ----------
+
+    private Dictionary<string, int> BestwerteLesen()
+    {
+        var pfad = Kontext.Speicherort + Bestwerte;
+        try
+        {
+            return Godot.FileAccess.FileExists(pfad) ? JsonSerializer.Deserialize<Dictionary<string, int>>(Godot.FileAccess.GetFileAsString(pfad)) ?? [] : [];
+        }
+        catch (JsonException e)
+        {
+            GD.PushWarning("Lichtleiter: Bestwerte unlesbar, sie beginnen neu: " + e.Message);
+            return [];
+        }
+    }
+
+    private int Bestwert(bool ruhig) => BestwerteLesen().GetValueOrDefault(ruhig ? "ruhig" : "normal");
+
+    /// <summary>true = neuer Bestwert.</summary>
+    private bool BestwertMerken(Regeln r)
+    {
+        var alle = BestwerteLesen();
+        var stufe = r.Ruhig ? "ruhig" : "normal";
+        if (r.Punkte <= alle.GetValueOrDefault(stufe))
+        {
+            return false;
+        }
+        alle[stufe] = r.Punkte;
+        using var d = Godot.FileAccess.Open(Kontext.Speicherort + Bestwerte, Godot.FileAccess.ModeFlags.Write);
+        if (d is null)
+        {
+            GD.PushWarning($"Lichtleiter: Bestwert nicht gespeichert ({Godot.FileAccess.GetOpenError()})");
+            return true;
+        }
+        d.StoreString(JsonSerializer.Serialize(alle));
+        return true;
+    }
+
+    // ---------- Jedes Bild ----------
+
+    public override void _Process(double delta)
+    {
+        if (_regeln is not { } r)
+        {
+            return;
+        }
+        // nach einem Haenger hoechstens eine Viertelsekunde nachholen
+        var dt = Math.Min(delta, 0.25);
+        if (_laeuft)
+        {
+            _rest += dt;
+            while (_rest >= Regeln.Takt && _laeuft)
+            {
+                _rest -= Regeln.Takt;
+                Rechnen(r);
+            }
+        }
+        if (_endeIn >= 0 && (_endeIn -= dt) < 0)
+        {
+            EndeTafel(r);
+        }
+        _welt.Zeigen(r, (float)dt, _laeuft ? (float)(_rest / Regeln.Takt) : 0f);
+        _anzeige.Zeigen(r, _welt.Kamera, (float)dt);
+        Zaehlen(delta);
+    }
+
+    private void Rechnen(Regeln r)
+    {
+        var e = _wiedergabe is { } w ? (_schritt < w.Length ? w[_schritt] : default) : Tasten.Lesen();
+        _schritt++;
+        foreach (var m in r.Schritt(e))
+        {
+            _welt.Aufblitzen(m);
+            _klang.Spielen(m.Art);
+            if (m.Art == Ereignis.Hinweis)
+            {
+                _anzeige.Hinweis(m.Text);
+            }
+        }
+        _klang.Flicken(r.AmBruch is not null);
+        if (r.Ausgang != Ausgang.Laeuft)
+        {
+            GD.Print($"LICHTLEITER {r.Ausgang} Zeit {r.Zeit:0.00} Punkte {r.Punkte} Balken {r.Balken}");
+            // das letzte Aufblitzen noch zeigen, dann die Tafel
+            (_laeuft, _endeIn) = (false, 1.2);
+        }
+    }
+
+    private void Zaehlen(double delta)
+    {
+        if (!_zaehlen || (_zaehlZeit += delta) < 1)
+        {
+            return;
+        }
+        _zaehlZeit = 0;
+        GD.Print($"ZAEHLEN Meter {_regeln!.Signal:0} Dreiecke {RenderingServer.GetRenderingInfo(RenderingServer.RenderingInfo.TotalPrimitivesInFrame)} "
+            + $"Aufrufe {RenderingServer.GetRenderingInfo(RenderingServer.RenderingInfo.TotalDrawCallsInFrame)} davon 3D {GetViewport().GetRenderInfo(Viewport.RenderInfoType.Visible, Viewport.RenderInfo.DrawCallsInFrame)}");
+    }
+
+    // ---------- Pause ----------
+
+    public override void _UnhandledInput(InputEvent e)
+    {
+        if (_regeln is null || e.IsEcho())
+        {
+            return;
+        }
+        if (_laeuft && e.IsActionPressed(Tasten.Pause))
+        {
+            Pausieren();
+            GetViewport().SetInputAsHandled();
+        }
+        else if (!_laeuft && _regeln.Zeit > 0 && _regeln.Ausgang == Ausgang.Laeuft && (e.IsActionPressed(Tasten.Pause) || e.IsActionPressed(Tasten.Zurueck)))
+        {
+            Weiter();
+            GetViewport().SetInputAsHandled();
+        }
+    }
+
+    public override void _Notification(int was)
+    {
+        // App verlassen oder Fenster ohne Fokus: sofort anhalten (Konzept Abschnitt 4)
+        if (was == NotificationApplicationPaused || was == NotificationApplicationFocusOut || was == NotificationWMGoBackRequest)
+        {
+            Pausieren();
+        }
+    }
+
+    private void ControllerWechsel(long geraet, bool verbunden)
+    {
+        if (!verbunden)
+        {
+            Pausieren(_texte["controller_weg"]);
+        }
+    }
+}

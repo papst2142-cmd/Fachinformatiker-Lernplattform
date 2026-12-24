@@ -1,0 +1,622 @@
+namespace Lernplattform.GodotSpiel.Arkade.SideScroller;
+
+/// <summary>Was der Spieler gerade tut (aus den Godot-Aktionen, fuer alle Geraete gleich).</summary>
+public readonly record struct Eingabe(float X, float Y, bool Echolot, bool Greifarm);
+
+public enum Ausgang
+{
+    Laeuft,
+    Geschafft,
+    Verloren,
+}
+
+/// <summary>Was in einem Schritt geschehen ist (fuer Ton und Anzeige).</summary>
+public enum Ereignis
+{
+    Ring,
+    FlickBeginn,
+    Geflickt,
+    BalkenWeg,
+    SignalDurch,
+    Lahm,
+    KrabbeGetroffen,
+    KrabbeSchneidet,
+    NeuerBruch,
+    GegnerWeg,
+    MineGegriffen,
+    MineGeworfen,
+    MineKnall,
+    Kiste,
+    Hinweis,
+    Geschafft,
+    Verloren,
+}
+
+public readonly record struct Meldung(Ereignis Art, float X, float Y, string Text = "");
+
+public sealed class Bruch(float meter, bool vonKrabbe)
+{
+    public float Meter { get; } = meter;
+    public bool VonKrabbe { get; } = vonKrabbe;
+    public bool Geflickt { get; internal set; }
+    /// <summary>Das Signal ist hier schon vorbei (geflickt oder nicht).</summary>
+    public bool Vorbei { get; internal set; }
+    /// <summary>0 bis 1.</summary>
+    public float Fortschritt { get; internal set; }
+}
+
+public sealed class Krabbe(float meter)
+{
+    public float Meter { get; internal set; } = meter;
+    public int Treffer { get; internal set; }
+    public int Schnitte { get; internal set; }
+    /// <summary>Zeit bis zum naechsten Schnitt.</summary>
+    public float Pause { get; internal set; }
+    /// <summary>0 = laeuft, sonst laeuft der Schnitt seit so vielen Sekunden (die Scheren klappern als Warnung).</summary>
+    public float Schneidet { get; internal set; }
+    public float Schub { get; internal set; }
+    public bool Wach { get; internal set; }
+    /// <summary>Nach dem Vertreiben: seit so vielen Sekunden auf der Flucht vom Kabel weg (nur noch Anzeige).</summary>
+    public float Flucht { get; internal set; }
+    public bool Weg => Flucht > 0;
+}
+
+public sealed class Qualle(float x, float hoehe, float takt)
+{
+    public float X { get; internal set; } = x;
+    public float Y { get; internal set; }
+    public float Hoehe { get; internal set; } = hoehe;
+    /// <summary>Lauf durch aus - Warnung - an.</summary>
+    public float Takt { get; internal set; } = takt;
+    public float SchubX { get; internal set; }
+    public bool FeldAn { get; internal set; }
+    public bool Warnt { get; internal set; }
+    public bool Weg { get; internal set; }
+}
+
+public enum MinenZustand
+{
+    Treibt,
+    AmArm,
+    Fliegt,
+    Weg,
+}
+
+public sealed class Mine(float x, float y)
+{
+    public float X { get; internal set; } = x;
+    public float Y { get; internal set; } = y;
+    public float RuheY { get; } = y;
+    public float VX { get; internal set; }
+    public float VY { get; internal set; }
+    public float Geflogen { get; internal set; }
+    public MinenZustand Zustand { get; internal set; }
+}
+
+public sealed class Kiste(float x, float y)
+{
+    public float X { get; } = x;
+    public float Y { get; } = y;
+    public bool Weg { get; internal set; }
+}
+
+public sealed class Ring
+{
+    public float X { get; internal set; }
+    public float Y { get; internal set; }
+    public float RX { get; internal init; }
+    public float RY { get; internal init; }
+    public float Weg { get; internal set; }
+    internal readonly HashSet<object> Getroffen = [];
+}
+
+/// <summary>
+/// Die Spielregeln von „Lichtleiter“ ohne Godot, in festem Takt (<see cref="Takt"/>): gleiche Eingaben ergeben immer dasselbe Spiel, darum
+/// spielt der automatische Spieler der Pruefung (<c>werkzeuge/arkade_lichtleiter/pruefung</c>) genau dieses Spiel. Alle Zahlen kommen
+/// aus dem Paket (<see cref="Werte"/>, <see cref="Abschnitt"/>); die Anzeige (<see cref="LichtleiterSpiel"/>) liest nur.
+/// </summary>
+public sealed class Regeln
+{
+    /// <summary>Ein Rechenschritt in Sekunden.</summary>
+    public const float Takt = 1f / 60f;
+
+    private readonly Werte _w;
+    private readonly Abschnitt _a;
+    private readonly List<Bruch> _brueche = [];
+    private readonly List<Krabbe> _krabben = [];
+    private readonly List<Qualle> _quallen = [];
+    private readonly List<Mine> _minen = [];
+    private readonly List<Kiste> _kisten = [];
+    private readonly List<Ring> _ringe = [];
+    private readonly List<Meldung> _meldungen = [];
+    private readonly Queue<Vorkommen> _hinweise;
+    private float _ringPause;
+    private bool _greifarmVorher;
+    private float _dockVersatz;
+
+    public Regeln(Abschnitt abschnitt, Werte werte, bool ruhig)
+    {
+        _a = abschnitt;
+        _w = werte;
+        Ruhig = ruhig;
+        Tempo = ruhig ? abschnitt.TempoRuhig : abschnitt.TempoNormal;
+        Balken = werte.Balken;
+        foreach (var v in abschnitt.Vorkommen)
+        {
+            var y = abschnitt.KabelHoehe(v.Meter) + v.Hoehe;
+            switch (v.Art)
+            {
+                case "bruch": _brueche.Add(new Bruch(v.Meter, false)); break;
+                case "krabbe": _krabben.Add(new Krabbe(v.Meter) { Pause = werte.KrabbePause }); break;
+                case "qualle": _quallen.Add(new Qualle(v.Meter, v.Hoehe, v.Meter % (werte.QualleAn + werte.QualleAus)) { Y = y }); break;
+                case "mine": _minen.Add(new Mine(v.Meter, y)); break;
+                case "kiste": _kisten.Add(new Kiste(v.Meter, y)); break;
+            }
+        }
+        _hinweise = new Queue<Vorkommen>(abschnitt.Vorkommen.Where(v => v.Art == "hinweis").OrderBy(v => v.Meter));
+        BootX = Links + (werte.FeldBreite * 0.4f);
+        BootY = abschnitt.KabelHoehe(BootX) + 4f;
+    }
+
+    public bool Ruhig { get; }
+    public float Tempo { get; }
+    public float Zeit { get; private set; }
+    public float Signal { get; private set; }
+    public int Balken { get; private set; }
+    public int Punkte { get; private set; }
+    public Ausgang Ausgang { get; private set; }
+    public float BootX { get; private set; }
+    public float BootY { get; private set; }
+    /// <summary>Eigene Fahrt gegenueber dem wandernden Bild.</summary>
+    public float BootVX { get; private set; }
+    public float BootVY { get; private set; }
+    public float Lahm { get; private set; }
+    public float Schutz { get; private set; }
+    /// <summary>Der Bruch, an dem der Greifarm gerade arbeitet.</summary>
+    public Bruch? AmBruch { get; private set; }
+    public Mine? AmArm { get; private set; }
+
+    /// <summary>Linker Bildrand in Metern: das Bild wandert mit dem Signal.</summary>
+    public float Links => Signal - _w.SignalAbstand;
+    public float Rechts => Links + _w.FeldBreite;
+    public Werte Werte => _w;
+    public Abschnitt Abschnitt => _a;
+    public IReadOnlyList<Bruch> Brueche => _brueche;
+    public IReadOnlyList<Krabbe> Krabben => _krabben;
+    public IReadOnlyList<Qualle> Quallen => _quallen;
+    public IReadOnlyList<Mine> Minen => _minen;
+    public IReadOnlyList<Kiste> Kisten => _kisten;
+    public IReadOnlyList<Ring> Ringe => _ringe;
+
+    /// <summary>Ein Schritt. Die Liste gilt bis zum naechsten Aufruf.</summary>
+    public IReadOnlyList<Meldung> Schritt(Eingabe e)
+    {
+        _meldungen.Clear();
+        if (Ausgang != Ausgang.Laeuft)
+        {
+            return _meldungen;
+        }
+        Zeit += Takt;
+        Signal += Tempo * Takt;
+        while (_hinweise.TryPeek(out var h) && h.Meter <= Rechts)
+        {
+            _hinweise.Dequeue();
+            Melden(Ereignis.Hinweis, h.Meter, 0, h.Text);
+        }
+        Lahm = MathF.Max(0, Lahm - Takt);
+        Schutz = MathF.Max(0, Schutz - Takt);
+        if (Lahm > 0)
+        {
+            e = default;
+        }
+        ArmBewegen(e);
+        BootBewegen(e);
+        RingeBewegen(e);
+        KrabbenBewegen();
+        QuallenBewegen();
+        MinenBewegen();
+        KistenSammeln();
+        SignalPruefen();
+        return _meldungen;
+    }
+
+    private void Melden(Ereignis art, float x, float y, string text = "") => _meldungen.Add(new Meldung(art, x, y, text));
+
+    // ---------- Boot und Greifarm ----------
+
+    private void ArmBewegen(Eingabe e)
+    {
+        var neu = e.Greifarm && !_greifarmVorher;
+        _greifarmVorher = e.Greifarm;
+        if (neu && AmArm is { } last)
+        {
+            Werfen(last);
+            return;
+        }
+        if (!e.Greifarm || AmArm is not null)
+        {
+            BruchLoslassen();
+            return;
+        }
+        if (AmBruch is null)
+        {
+            if (NaechsterBruch() is { } b)
+            {
+                AmBruch = b;
+                _dockVersatz = BootX - b.Meter;
+                Melden(Ereignis.FlickBeginn, b.Meter, _a.KabelHoehe(b.Meter));
+            }
+            else if (neu && NaechsteMine() is { } m)
+            {
+                m.Zustand = MinenZustand.AmArm;
+                AmArm = m;
+                Melden(Ereignis.MineGegriffen, m.X, m.Y);
+            }
+        }
+        if (AmBruch is { } am)
+        {
+            am.Fortschritt += Takt / _w.FlickDauer;
+            if (am.Fortschritt >= 1f)
+            {
+                am.Fortschritt = 1f;
+                am.Geflickt = true;
+                AmBruch = null;
+                // Brueche einer Krabbe geben nichts: sonst lohnte es sich, sie schneiden zu lassen
+                Punkte += am.VonKrabbe ? 0 : _w.PunkteBruch;
+                Melden(Ereignis.Geflickt, am.Meter, _a.KabelHoehe(am.Meter));
+            }
+        }
+    }
+
+    /// <summary>Der angefangene Bruch behaelt seinen Fortschritt: wer kurz weg muss, faengt nicht von vorn an.</summary>
+    private void BruchLoslassen() => AmBruch = null;
+
+    /// <summary>Der naechste offene Bruch in Reichweite des Arms oder null.</summary>
+    public Bruch? NaechsterBruch() => _brueche
+        .Where(b => !b.Geflickt && !b.Vorbei && MathF.Abs(b.Meter - BootX) <= _w.FlickReichweite && BootY - _a.KabelHoehe(b.Meter) <= _w.FlickHoehe)
+        .MinBy(b => MathF.Abs(b.Meter - BootX));
+
+    /// <summary>Die naechste treibende Mine in Reichweite des Arms oder null.</summary>
+    public Mine? NaechsteMine() => _minen
+        .Where(m => m.Zustand == MinenZustand.Treibt && Abstand(m.X, m.Y, BootX, BootY) <= _w.GreifWeite)
+        .MinBy(m => Abstand(m.X, m.Y, BootX, BootY));
+
+    private void Werfen(Mine m)
+    {
+        var (x, y) = Zielrichtung(_w.WurfWeite, mitMinen: false);
+        (m.VX, m.VY) = (x * _w.WurfTempo, y * _w.WurfTempo);
+        m.Zustand = MinenZustand.Fliegt;
+        m.Geflogen = 0;
+        AmArm = null;
+        Melden(Ereignis.MineGeworfen, m.X, m.Y);
+    }
+
+    private void BootBewegen(Eingabe e)
+    {
+        var laenge = MathF.Sqrt((e.X * e.X) + (e.Y * e.Y));
+        var teiler = MathF.Max(1f, laenge);
+        var anteil = MathF.Min(1f, Takt / _w.BootTraegheit);
+        BootVX += ((e.X / teiler * _w.BootTempo) - BootVX) * anteil;
+        BootVY += ((e.Y / teiler * _w.BootTempo) - BootVY) * anteil;
+        if (AmBruch is { } b)
+        {
+            // angedockt: das Boot haelt ueber dem Bruch, waehrend das Bild weiterwandert
+            var zug = MathF.Min(1f, Takt * 6f);
+            _dockVersatz -= _dockVersatz * zug;
+            BootX = b.Meter + _dockVersatz;
+            BootY += (_a.KabelHoehe(b.Meter) + _w.MindestHoehe + 0.35f - BootY) * zug;
+            BootVX = BootVY = 0;
+        }
+        else
+        {
+            BootX += (Tempo + BootVX) * Takt;
+            BootY += BootVY * Takt;
+        }
+        BootX = Math.Clamp(BootX, Links + 1.6f, Rechts - 1.6f);
+        BootY = Math.Clamp(BootY, _a.KabelHoehe(BootX) + _w.MindestHoehe, _w.FeldHoehe - 1.2f);
+        if (AmArm is { } m)
+        {
+            (m.X, m.Y) = (BootX + 0.35f, BootY - 1.45f);
+        }
+    }
+
+    private void BootTreffen(float x, float y)
+    {
+        if (Schutz > 0 || Lahm > 0)
+        {
+            return;
+        }
+        Lahm = _w.LahmDauer;
+        Schutz = _w.LahmDauer + _w.SchutzDauer;
+        BruchLoslassen();
+        if (AmArm is { } m)
+        {
+            // die Last faellt nicht auf das Boot zurueck: sie treibt nach oben weg
+            m.Zustand = MinenZustand.Weg;
+            AmArm = null;
+        }
+        Melden(Ereignis.Lahm, x, y);
+    }
+
+    // ---------- Echolot ----------
+
+    /// <summary>
+    /// Das Boot zielt nach vorn; steht in dem Winkel davor ein Stoerer, neigt sich der Ring zu ihm (Konzept Abschnitt 4: „hilft leicht beim
+    /// Treffen“). Fuer alle Geraete gleich.
+    /// </summary>
+    private (float X, float Y) Zielrichtung(float weite, bool mitMinen)
+    {
+        var ziele = _krabben.Where(k => k is { Weg: false, Wach: true }).Select(k => (X: k.Meter, Y: _a.KabelHoehe(k.Meter) + 0.5f))
+            .Concat(_quallen.Where(q => !q.Weg).Select(q => (q.X, q.Y)))
+            .Concat(mitMinen ? _minen.Where(m => m.Zustand == MinenZustand.Treibt).Select(m => (m.X, m.Y)) : []);
+        var bester = float.MaxValue;
+        var (rx, ry) = (1f, 0f);
+        foreach (var (x, y) in ziele)
+        {
+            var (dx, dy) = (x - BootX, y - BootY);
+            var weit = Abstand(x, y, BootX, BootY);
+            if (dx <= 0 || weit > weite || weit >= bester || MathF.Abs(MathF.Atan2(dy, dx)) > _w.ZielhilfeWinkel * MathF.PI / 180f)
+            {
+                continue;
+            }
+            bester = weit;
+            (rx, ry) = (dx / weit, dy / weit);
+        }
+        return (rx, ry);
+    }
+
+    private void RingeBewegen(Eingabe e)
+    {
+        _ringPause = MathF.Max(0, _ringPause - Takt);
+        if (e.Echolot && _ringPause <= 0 && AmBruch is null)
+        {
+            _ringPause = _w.RingAbstand;
+            var (x, y) = Zielrichtung(_w.RingWeite, mitMinen: true);
+            _ringe.Add(new Ring { X = BootX + (x * 1.4f), Y = BootY + (y * 1.0f), RX = x, RY = y });
+            Melden(Ereignis.Ring, BootX, BootY);
+        }
+        foreach (var r in _ringe)
+        {
+            var weg = _w.RingTempo * Takt;
+            r.X += ((r.RX * _w.RingTempo) + Tempo) * Takt;
+            r.Y += r.RY * weg;
+            r.Weg += weg;
+            var radius = _w.RingRadius + (r.Weg * _w.RingWachstum);
+            foreach (var k in _krabben)
+            {
+                if (k is { Weg: false, Wach: true } && Abstand(k.Meter, _a.KabelHoehe(k.Meter) + 0.5f, r.X, r.Y) < radius + 0.6f && r.Getroffen.Add(k))
+                {
+                    KrabbeTreffen(k);
+                }
+            }
+            foreach (var q in _quallen)
+            {
+                if (!q.Weg && Abstand(q.X, q.Y, r.X, r.Y) < radius + 0.9f && r.Getroffen.Add(q))
+                {
+                    q.SchubX = _w.QualleSchub;
+                }
+            }
+            foreach (var m in _minen)
+            {
+                if (m.Zustand == MinenZustand.Treibt && Abstand(m.X, m.Y, r.X, r.Y) < radius + 0.5f && r.Getroffen.Add(m))
+                {
+                    m.VX += r.RX * 3f;
+                    m.VY += r.RY * 3f;
+                }
+            }
+        }
+        _ringe.RemoveAll(r => r.Weg >= _w.RingWeite);
+    }
+
+    // ---------- Stoerer ----------
+
+    private void KrabbeTreffen(Krabbe k)
+    {
+        k.Treffer++;
+        k.Schub = _w.KrabbeSchub;
+        k.Schneidet = 0;
+        k.Pause = _w.KrabbePause;
+        Melden(Ereignis.KrabbeGetroffen, k.Meter, _a.KabelHoehe(k.Meter));
+        if (k.Treffer >= _w.KrabbeTreffer)
+        {
+            KrabbeVertreiben(k, true);
+        }
+    }
+
+    private void KrabbeVertreiben(Krabbe k, bool vomSpieler)
+    {
+        k.Flucht = Takt;
+        if (vomSpieler)
+        {
+            Punkte += _w.PunkteGegner;
+            Melden(Ereignis.GegnerWeg, k.Meter, _a.KabelHoehe(k.Meter));
+        }
+    }
+
+    private void KrabbenBewegen()
+    {
+        foreach (var k in _krabben)
+        {
+            if (k.Weg)
+            {
+                k.Flucht += Takt;
+                continue;
+            }
+            k.Wach = k.Wach || k.Meter < Rechts - 0.5f;
+            if (!k.Wach)
+            {
+                continue;
+            }
+            if (k.Schub > 0)
+            {
+                var weg = MathF.Min(k.Schub, 9f * Takt);
+                k.Schub -= weg;
+                k.Meter = MathF.Min(k.Meter + weg, _a.Laenge);
+            }
+            else if (k.Schneidet > 0)
+            {
+                k.Schneidet += Takt;
+                if (k.Schneidet >= _w.KrabbeSchneidet)
+                {
+                    k.Schneidet = 0;
+                    k.Schnitte++;
+                    k.Pause = _w.KrabbePause;
+                    var b = new Bruch(k.Meter, true);
+                    _brueche.Add(b);
+                    Melden(Ereignis.NeuerBruch, b.Meter, _a.KabelHoehe(b.Meter));
+                }
+            }
+            else
+            {
+                k.Meter -= _w.KrabbeTempo * Takt;
+                k.Pause -= Takt;
+                if (k.Pause <= 0 && k.Schnitte < _w.KrabbeSchnitte && k.Meter - Signal > _w.BruchAbstand && k.Meter < Rechts - 2f
+                    && _brueche.All(b => MathF.Abs(b.Meter - k.Meter) >= _w.BruchAbstand))
+                {
+                    k.Schneidet = Takt;
+                    Melden(Ereignis.KrabbeSchneidet, k.Meter, _a.KabelHoehe(k.Meter));
+                }
+            }
+            if (k.Meter <= Signal + 0.6f)
+            {
+                // das Licht des Signals verjagt sie
+                KrabbeVertreiben(k, false);
+            }
+            else if (Abstand(k.Meter, _a.KabelHoehe(k.Meter) + 0.5f, BootX, BootY) < _w.KrabbeReichweite)
+            {
+                BootTreffen(k.Meter, _a.KabelHoehe(k.Meter) + 0.5f);
+            }
+        }
+    }
+
+    private void QuallenBewegen()
+    {
+        var umlauf = _w.QualleAus + _w.QualleAn;
+        foreach (var q in _quallen)
+        {
+            if (q.Weg || q.X > Rechts + 4f)
+            {
+                continue;
+            }
+            q.Takt = (q.Takt + Takt) % umlauf;
+            q.FeldAn = q.Takt >= _w.QualleAus;
+            q.Warnt = !q.FeldAn && q.Takt >= _w.QualleAus - _w.QualleWarnung;
+            var schub = q.SchubX * MathF.Min(1f, Takt * 3f);
+            q.SchubX -= schub;
+            q.X += schub;
+            q.Y = _a.KabelHoehe(q.X) + q.Hoehe + (0.6f * MathF.Sin(Zeit * 0.9f + q.Hoehe));
+            if (q.X < Links - 4f)
+            {
+                q.Weg = true;
+            }
+            else if (q.FeldAn && Abstand(q.X, q.Y, BootX, BootY) < _w.QualleFeld + _w.BootRadius)
+            {
+                BootTreffen(q.X, q.Y);
+            }
+        }
+    }
+
+    private void MinenBewegen()
+    {
+        foreach (var m in _minen)
+        {
+            if (m.Zustand == MinenZustand.Treibt && m.X < Rechts + 4f)
+            {
+                m.VX -= m.VX * MathF.Min(1f, Takt * 1.5f);
+                m.VY += ((m.RuheY + (0.3f * MathF.Sin(Zeit + m.RuheY)) - m.Y) * Takt) - (m.VY * MathF.Min(1f, Takt * 1.5f));
+                m.X += m.VX * Takt;
+                m.Y = MathF.Max(m.Y + (m.VY * Takt), _a.KabelHoehe(m.X) + _w.MineRadius);
+                if (Abstand(m.X, m.Y, BootX, BootY) < _w.MineRadius + _w.BootRadius && Schutz <= 0)
+                {
+                    Knall(m);
+                    BootTreffen(m.X, m.Y);
+                }
+            }
+            else if (m.Zustand == MinenZustand.Fliegt)
+            {
+                m.X += (m.VX + Tempo) * Takt;
+                m.Y += m.VY * Takt;
+                m.Geflogen += _w.WurfTempo * Takt;
+                var krabbe = _krabben.FirstOrDefault(k => k is { Weg: false, Wach: true } && Abstand(k.Meter, _a.KabelHoehe(k.Meter) + 0.5f, m.X, m.Y) < 1.3f);
+                var qualle = _quallen.FirstOrDefault(q => !q.Weg && Abstand(q.X, q.Y, m.X, m.Y) < 1.5f);
+                if (krabbe is not null)
+                {
+                    KrabbeVertreiben(krabbe, true);
+                }
+                else if (qualle is not null)
+                {
+                    qualle.Weg = true;
+                    Punkte += _w.PunkteGegner;
+                    Melden(Ereignis.GegnerWeg, qualle.X, qualle.Y);
+                }
+                if (krabbe is not null || qualle is not null || m.Geflogen >= _w.WurfWeite || m.Y <= _a.KabelHoehe(m.X))
+                {
+                    Knall(m);
+                }
+            }
+            if (m.X < Links - 3f && m.Zustand != MinenZustand.AmArm)
+            {
+                m.Zustand = MinenZustand.Weg;
+            }
+        }
+    }
+
+    private void Knall(Mine m)
+    {
+        m.Zustand = MinenZustand.Weg;
+        Melden(Ereignis.MineKnall, m.X, m.Y);
+    }
+
+    private void KistenSammeln()
+    {
+        foreach (var k in _kisten)
+        {
+            if (!k.Weg && Abstand(k.X, k.Y, BootX, BootY) < _w.KistenRadius + _w.BootRadius)
+            {
+                k.Weg = true;
+                Punkte += _w.PunkteKiste;
+                Balken = Math.Min(_w.Balken, Balken + 1);
+                Melden(Ereignis.Kiste, k.X, k.Y);
+            }
+        }
+    }
+
+    // ---------- Signal ----------
+
+    private void SignalPruefen()
+    {
+        foreach (var b in _brueche)
+        {
+            if (b.Vorbei || b.Meter > Signal)
+            {
+                continue;
+            }
+            b.Vorbei = true;
+            if (b.Geflickt)
+            {
+                Melden(Ereignis.SignalDurch, b.Meter, _a.KabelHoehe(b.Meter));
+                continue;
+            }
+            if (AmBruch == b)
+            {
+                BruchLoslassen();
+            }
+            Balken--;
+            Melden(Ereignis.BalkenWeg, b.Meter, _a.KabelHoehe(b.Meter));
+            if (Balken <= 0)
+            {
+                Ausgang = Ausgang.Verloren;
+                Melden(Ereignis.Verloren, b.Meter, 0);
+                return;
+            }
+        }
+        if (Signal >= _a.Laenge)
+        {
+            Ausgang = Ausgang.Geschafft;
+            Punkte += Balken * _w.PunkteBalken;
+            Melden(Ereignis.Geschafft, Signal, 0);
+        }
+    }
+
+    private static float Abstand(float ax, float ay, float bx, float by) => MathF.Sqrt(((ax - bx) * (ax - bx)) + ((ay - by) * (ay - by)));
+}

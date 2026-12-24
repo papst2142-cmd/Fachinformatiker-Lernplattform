@@ -1,0 +1,170 @@
+using Godot;
+
+namespace Lernplattform.GodotSpiel.Arkade.SideScroller;
+
+/// <summary>
+/// Kabel und Meeresboden. Das Kabel liegt in Stuecken von <see cref="Stueck"/> Metern; nur ein Stueck mit einem neuen oder geflickten
+/// Bruch wird neu gebaut. Der Boden ist ein kantiges Netz, das in denselben Stuecken mitwandert.
+/// </summary>
+public sealed partial class Kabelnetz : Node3D
+{
+    private const int Stueck = 48;
+    private const float Dicke = 0.23f;
+    private const float Luecke = 0.62f;
+    private const float Hinten = -44f;
+    private const float Vorn = 16f;
+
+    private readonly Dictionary<int, (MeshInstance3D Kabel, MeshInstance3D Boden, string Luecken)> _stuecke = [];
+    private readonly Abschnitt _abschnitt;
+    private readonly ShaderMaterial _kabelStoff;
+    private readonly Material _bodenStoff;
+
+    public Kabelnetz(Abschnitt abschnitt, ShaderMaterial kabelStoff, Material bodenStoff)
+    {
+        (_abschnitt, _kabelStoff, _bodenStoff) = (abschnitt, kabelStoff, bodenStoff);
+    }
+
+    /// <summary>Hoehe des Sandes: am Kabel knapp darunter, hinten huegelig, vorn faellt er zur Kamera ab.</summary>
+    public float Boden(float x, float z)
+    {
+        var fern = Mathf.Clamp(Mathf.Abs(z) / 7f, 0f, 1f);
+        var huegel = (0.55f * Mathf.Sin((x * 0.21f) + (z * 0.37f))) + (0.4f * Mathf.Sin((x * 0.47f) - (z * 0.23f) + 2f)) + (0.25f * Mathf.Sin((x * 1.1f) + (z * 1.7f)));
+        var hang = z < 0 ? -z * 0.012f : -z * 0.1f;
+        return _abschnitt.KabelHoehe(x) - 0.2f + (huegel * fern) + hang;
+    }
+
+    public void Zeigen(float links, float rechts, float signal, IEnumerable<Bruch> brueche)
+    {
+        _kabelStoff.SetShaderParameter("signal", signal);
+        var (von, bis) = (Mathf.FloorToInt((links - 20f) / Stueck), Mathf.FloorToInt((rechts + 20f) / Stueck));
+        foreach (var alt in _stuecke.Keys.Where(k => k < von || k > bis).ToList())
+        {
+            _stuecke[alt].Kabel.QueueFree();
+            _stuecke[alt].Boden.QueueFree();
+            _stuecke.Remove(alt);
+        }
+        var offen = brueche.Where(b => !b.Geflickt).Select(b => b.Meter).Order().ToList();
+        for (var i = von; i <= bis; i++)
+        {
+            var (a, e) = ((float)i * Stueck, (i + 1f) * Stueck);
+            var luecken = offen.Where(m => m > a - Luecke && m < e + Luecke).ToList();
+            var schluessel = string.Join(";", luecken);
+            if (_stuecke.TryGetValue(i, out var s))
+            {
+                if (s.Luecken != schluessel)
+                {
+                    s.Kabel.Mesh = KabelBauen(a, e, luecken);
+                    _stuecke[i] = s with { Luecken = schluessel };
+                }
+                continue;
+            }
+            var kabel = new MeshInstance3D { Mesh = KabelBauen(a, e, luecken), MaterialOverride = _kabelStoff };
+            var boden = new MeshInstance3D { Mesh = BodenBauen(a, e), MaterialOverride = _bodenStoff };
+            AddChild(kabel);
+            AddChild(boden);
+            _stuecke[i] = (kabel, boden, schluessel);
+        }
+    }
+
+    private ArrayMesh? KabelBauen(float a, float e, List<float> luecken)
+    {
+        const int Seiten = 6;
+        const float Schritt = 0.6f;
+        var (ecken, richtung) = (new List<Vector3>(), new List<Vector3>());
+        var start = a;
+        foreach (var m in luecken)
+        {
+            Teil(start, Mathf.Min(e, m - Luecke));
+            start = Mathf.Max(start, m + Luecke);
+        }
+        Teil(start, e);
+        if (ecken.Count == 0)
+        {
+            return null;
+        }
+        var f = new Godot.Collections.Array();
+        f.Resize((int)Mesh.ArrayType.Max);
+        f[(int)Mesh.ArrayType.Vertex] = ecken.ToArray();
+        f[(int)Mesh.ArrayType.Normal] = richtung.ToArray();
+        var netz = new ArrayMesh();
+        netz.AddSurfaceFromArrays(Mesh.PrimitiveType.Triangles, f);
+        return netz;
+
+        void Teil(float von, float bis)
+        {
+            for (var x = von; x < bis - 0.01f; x += Schritt)
+            {
+                var y = Mathf.Min(x + Schritt, bis);
+                for (var s = 0; s < Seiten; s++)
+                {
+                    var (p, q, r, t) = (Punkt(x, s), Punkt(y, s), Punkt(y, s + 1), Punkt(x, s + 1));
+                    var w = Mathf.Tau * (s + 0.5f) / Seiten;
+                    var n = new Vector3(0, Mathf.Cos(w), Mathf.Sin(w));
+                    foreach (var v in new[] { p, r, q, p, t, r })
+                    {
+                        ecken.Add(v);
+                        richtung.Add(n);
+                    }
+                }
+            }
+        }
+
+        Vector3 Punkt(float x, int s)
+        {
+            var w = Mathf.Tau * s / Seiten;
+            return new Vector3(x, _abschnitt.KabelHoehe(x) + (Mathf.Cos(w) * Dicke), Mathf.Sin(w) * Dicke);
+        }
+    }
+
+    private ArrayMesh BodenBauen(float a, float e)
+    {
+        // hinten groessere Dreiecke: dort sieht man sie klein
+        var tiefen = new List<float>();
+        for (var z = Vorn; z > Hinten; z -= z > -8 ? 2f : 4f)
+        {
+            tiefen.Add(z);
+        }
+        tiefen.Add(Hinten);
+        const float Breite = 2f;
+        var (ecken, richtung, farben, werte) = (new List<Vector3>(), new List<Vector3>(), new List<Color>(), new List<Vector2>());
+        var sand = Color.FromHtml("#e0d6a4");
+        for (var x = a; x < e; x += Breite)
+        {
+            for (var i = 0; i + 1 < tiefen.Count; i++)
+            {
+                var (p, q, r, s) = (Ort(x, tiefen[i]), Ort(x + Breite, tiefen[i]), Ort(x + Breite, tiefen[i + 1]), Ort(x, tiefen[i + 1]));
+                Dreieck(p, r, q);
+                Dreieck(p, s, r);
+            }
+        }
+        var f = new Godot.Collections.Array();
+        f.Resize((int)Mesh.ArrayType.Max);
+        f[(int)Mesh.ArrayType.Vertex] = ecken.ToArray();
+        f[(int)Mesh.ArrayType.Normal] = richtung.ToArray();
+        f[(int)Mesh.ArrayType.Color] = farben.ToArray();
+        f[(int)Mesh.ArrayType.TexUV] = werte.ToArray();
+        var netz = new ArrayMesh();
+        netz.AddSurfaceFromArrays(Mesh.PrimitiveType.Triangles, f);
+        return netz;
+
+        Vector3 Ort(float x, float z)
+        {
+            // Ecken leicht versetzt, damit kein Raster zu sehen ist (gleiche Ecke = gleicher Versatz, auch im Nachbarstueck)
+            var h = Mathf.Sin((x * 12.99f) + (z * 78.23f)) * 1.0f;
+            var (vx, vz) = (x + (h * 0.55f), z is Vorn or Hinten ? z : z + (Mathf.Cos((x * 7.7f) + z) * 0.5f));
+            return new Vector3(vx, Boden(vx, vz), vz);
+        }
+
+        void Dreieck(Vector3 p, Vector3 q, Vector3 r)
+        {
+            var n = (r - p).Cross(q - p).Normalized();
+            foreach (var v in new[] { p, q, r })
+            {
+                ecken.Add(v);
+                richtung.Add(n);
+                farben.Add(sand);
+                werte.Add(Vector2.Zero);
+            }
+        }
+    }
+}
