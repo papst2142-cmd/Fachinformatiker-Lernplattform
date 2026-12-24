@@ -19,6 +19,7 @@ public sealed partial class Anzeige : CanvasLayer
     private readonly ColorRect _schleier = new() { Color = new Color(0f, 0.09f, 0.14f, 0.62f), Visible = false };
     private readonly CenterContainer _mitte = new() { MouseFilter = Control.MouseFilterEnum.Ignore };
     private readonly PanelContainer _tafel = new() { Visible = false };
+    private Button? _erster;
     private readonly VirtualJoystick _stick = new();
     private readonly TouchScreenButton _greifarm = new() { Action = Tasten.Greifarm };
     private readonly TouchScreenButton _echolot = new() { Action = Tasten.Echolot };
@@ -142,6 +143,32 @@ public sealed partial class Anzeige : CanvasLayer
         _flaeche.QueueRedraw();
     }
 
+    /// <summary>Von wo bis wo zwischen Signal und Abschnittsnamen nichts liegt, in Bildpunkten.</summary>
+    public Vector2 FreiOben() => new(SignalFeld.End.X, _pause.Position.X);
+
+    private Rect2 SignalFeld => new(_flaeche.RandLinks + (22 * Mass), 20 * Mass,
+        ThemeDB.FallbackFont.GetStringSize(_texte["signal"], HorizontalAlignment.Left, -1, LeistenGross).X + ((44 + ((_regeln?.Werte.Balken ?? 5) * 34)) * Mass), 48 * Mass);
+
+    /// <summary>Alle Felder der Anzeige, die gerade im Bild sind (fuer die Pruefung der Schilder); die Punkte so breit wie der Abschnittsname.</summary>
+    public IEnumerable<(string Name, Rect2 Wo)> Felder()
+    {
+        if (_tafel.Visible)
+        {
+            yield break;
+        }
+        yield return ("Signal", SignalFeld);
+        yield return ("Abschnitt", new Rect2(_pause.Position, _pause.Size));
+        yield return ("Punkte", new Rect2(_pause.Position + new Vector2(0, _pause.Size.Y + (6 * Mass)), _pause.Size.X, 36 * Mass));
+        if (_stick.Visible)
+        {
+            yield return ("Stick", new Rect2(_stick.Position, _stick.Size));
+            foreach (var k in new[] { _greifarm, _echolot })
+            {
+                yield return ("Knopf", new Rect2(k.Position - (Vector2.One * 62 * Mass), Vector2.One * 124 * Mass));
+            }
+        }
+    }
+
     // ---------- Tafeln ----------
 
     public void TafelZeigen(string titel, IReadOnlyList<string> zeilen, bool mitBedienung, params (string Text, Action Tun)[] knoepfe)
@@ -176,7 +203,17 @@ public sealed partial class Anzeige : CanvasLayer
         }
         (_schleier.Visible, _tafel.Visible, _pause.Visible) = (true, true, false);
         FingerZeigen();
+        _erster = erster;
         erster?.GrabFocus();
+    }
+
+    /// <summary>Nach dem Laden sichtbar geworden: ein unsichtbarer Knopf haelt keinen Fokus.</summary>
+    public void Bereit()
+    {
+        if (_tafel.Visible)
+        {
+            _erster?.GrabFocus();
+        }
     }
 
     private static Button Knopf(string text, float m)
@@ -343,7 +380,7 @@ public sealed partial class Anzeige : CanvasLayer
             var ort = new Vector2(RandLinks + (22 * m), 20 * m);
             var wort = _a._texte["signal"];
             var breit = Breit(wort);
-            Rund(new Rect2(ort, new Vector2(breit + (44 * m) + (r.Werte.Balken * 34 * m), 48 * m)), 10 * m, Grund);
+            Rund(_a.SignalFeld, 10 * m, Grund);
             _schrift.Add((ort + new Vector2(18 * m, 32 * m), wort, Colors.White));
             for (var i = 0; i < r.Werte.Balken; i++)
             {

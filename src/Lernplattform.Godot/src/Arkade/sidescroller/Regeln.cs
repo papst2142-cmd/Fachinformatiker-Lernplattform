@@ -574,8 +574,8 @@ public sealed class Regeln
                 m.X += (m.VX + Tempo) * Takt;
                 m.Y += m.VY * Takt;
                 m.Geflogen += _w.WurfTempo * Takt;
-                if (_krabben.Any(k => k is { Weg: false, Wach: true } && Abstand(k.Meter, _a.KabelHoehe(k.Meter) + 0.5f, m.X, m.Y) < 1.3f)
-                    || _quallen.Any(q => !q.Weg && Abstand(q.X, q.Y, m.X, m.Y) < 1.5f) || m.Geflogen >= _w.WurfWeite || m.Y <= _a.KabelHoehe(m.X))
+                if (_krabben.Any(k => k is { Weg: false, Wach: true } && Abstand(k.Meter, _a.KabelHoehe(k.Meter) + 0.5f, m.X, m.Y) < Stoss)
+                    || _quallen.Any(q => !q.Weg && Abstand(q.X, q.Y, m.X, m.Y) < StossQualle) || m.Geflogen >= _w.WurfWeite || m.Y <= _a.KabelHoehe(m.X))
                 {
                     Knall(m);
                 }
@@ -587,23 +587,29 @@ public sealed class Regeln
         }
     }
 
-    /// <summary>Der Knall einer geworfenen oder gezuendeten Mine vertreibt alle Stoerer in der Naehe und zuendet die Minen daneben. Dem Boot tut er nichts.</summary>
+    /// <summary>So nah stoesst eine fliegende Mine an eine Krabbe oder Qualle an.</summary>
+    private const float Stoss = 1.3f, StossQualle = 1.5f;
+
+    /// <summary>Der Knall einer geworfenen Mine vertreibt, was sie trifft; mit <see cref="Abschnitt.Kettenknall"/> alle Stoerer in der Naehe, und er zuendet die Minen daneben. Dem Boot tut er nichts.</summary>
     private void Knall(Mine m)
     {
         m.Zustand = MinenZustand.Weg;
         var vorher = _meldungen.Count;
-        foreach (var k in _krabben.Where(k => k is { Weg: false, Wach: true } && Abstand(k.Meter, _a.KabelHoehe(k.Meter) + 0.5f, m.X, m.Y) < _w.KnallWeite))
+        // ohne Kettenknall trifft die Mine nur den einen, an dem sie anstoesst (so spielt sich das Riff)
+        var krabben = _krabben.Where(k => k is { Weg: false, Wach: true } && Abstand(k.Meter, _a.KabelHoehe(k.Meter) + 0.5f, m.X, m.Y) < (_a.Kettenknall ? _w.KnallWeite : Stoss)).ToList();
+        var quallen = _quallen.Where(q => !q.Weg && Abstand(q.X, q.Y, m.X, m.Y) < (_a.Kettenknall ? _w.KnallWeite : StossQualle)).ToList();
+        foreach (var k in _a.Kettenknall ? krabben : krabben.Take(1))
         {
             KrabbeVertreiben(k, true);
         }
-        foreach (var q in _quallen.Where(q => !q.Weg && Abstand(q.X, q.Y, m.X, m.Y) < _w.KnallWeite))
+        foreach (var q in _a.Kettenknall ? quallen : quallen.Take(1 - Math.Min(1, krabben.Count)))
         {
             q.Weg = true;
             Punkte += _w.PunkteGegner;
             Melden(Ereignis.GegnerWeg, q.X, q.Y);
         }
         var daneben = _meldungen.Count == vorher;
-        foreach (var n in _minen.Where(n => n is { Zustand: MinenZustand.Treibt, Zuender: 0 } && Abstand(n.X, n.Y, m.X, m.Y) < _w.KnallWeite))
+        foreach (var n in _minen.Where(n => _a.Kettenknall && n is { Zustand: MinenZustand.Treibt, Zuender: 0 } && Abstand(n.X, n.Y, m.X, m.Y) < _w.KnallWeite))
         {
             n.Zuender = _w.KnallPause;
         }

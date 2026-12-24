@@ -89,6 +89,8 @@ public sealed record Abschnitt
     public string Wissen { get; init; } = "wissen";
     /// <summary>Kennung des Erfolgs fuer das Schaffen (muss in <c>arkade.json</c> stehen) oder leer.</summary>
     public string Erfolg { get; init; } = "";
+    /// <summary>Der Knall einer Mine trifft alles in der Naehe und zuendet Nachbarminen (ab „Wrackfeld“); sonst nur den, an dem sie anstoesst.</summary>
+    public bool Kettenknall { get; init; }
     /// <summary>Laenge des Kabels: dort ist das Signal am Ziel.</summary>
     public float Laenge { get; init; }
     public float TempoRuhig { get; init; }

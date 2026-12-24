@@ -2,9 +2,8 @@
   "nummer": 1, "name": "Riff bei Nacht", "licht": "nacht", "wissen": "wissen_nacht", "erfolg": "arkade_lichtleiter_riff", "laenge": 310, "tempo_ruhig": 1.75, "tempo_normal": 2.25,
   "wellen": [0.35, 23, 0.16, 9],
   "vorkommen": [
-    { "meter": 16, "art": "hinweis", "text": "hinweis_nacht" },
     { "meter": 28, "art": "bruch" },
-    { "meter": 28, "art": "hinweis", "text": "hinweis_flicken" },
+    { "meter": 20, "art": "hinweis", "text": "hinweis_flicken" },
     { "meter": 44, "art": "bruch" },
     { "meter": 52, "art": "kiste", "hoehe": 7.8 },
     { "meter": 62, "art": "bruch" },

@@ -19,16 +19,12 @@ public sealed partial class Kabelnetz : Node3D
     private readonly MeshInstance3D _kabel = new(), _boden = new();
     private readonly Abschnitt _abschnitt;
     private readonly ShaderMaterial _kabelStoff;
-    private readonly IReadOnlyList<Festes> _festes;
 
-    private sealed record Ecken(Vector3[] Ort, Vector3[] Richtung, Color[]? Farbe = null);
+    private sealed record Ecken(Vector3[] Ort, Vector3[] Richtung);
 
-    /// <summary>Etwas Unbewegliches in einer Farbe (Gestell eines Schildes): liegt im Netz des Bodens und kostet darum keinen Zeichenaufruf.</summary>
-    public sealed record Festes(float Meter, Vector3[] Ort, Vector3[] Richtung, Color Farbe);
-
-    public Kabelnetz(Abschnitt abschnitt, ShaderMaterial kabelStoff, Material bodenStoff, IReadOnlyList<Festes> festes)
+    public Kabelnetz(Abschnitt abschnitt, ShaderMaterial kabelStoff, Material bodenStoff)
     {
-        (_abschnitt, _kabelStoff, _festes) = (abschnitt, kabelStoff, festes);
+        (_abschnitt, _kabelStoff) = (abschnitt, kabelStoff);
         (_kabel.MaterialOverride, _boden.MaterialOverride) = (kabelStoff, bodenStoff);
         AddChild(_kabel);
         AddChild(_boden);
@@ -69,15 +65,15 @@ public sealed partial class Kabelnetz : Node3D
         }
         if (kabelNeu)
         {
-            _kabel.Mesh = Zusammen(_stuecke.Values.Select(s => s.Kabel));
+            _kabel.Mesh = Zusammen(_stuecke.Values.Select(s => s.Kabel), null);
         }
         if (bodenNeu)
         {
-            _boden.Mesh = Zusammen(_stuecke.Values.Select(s => s.Boden));
+            _boden.Mesh = Zusammen(_stuecke.Values.Select(s => s.Boden), Color.FromHtml(_abschnitt.Kulisse.Sand));
         }
     }
 
-    private static ArrayMesh? Zusammen(IEnumerable<Ecken> teile)
+    private static ArrayMesh? Zusammen(IEnumerable<Ecken> teile, Color? farbe)
     {
         var alle = teile.ToList();
         Vector3[] ort = [.. alle.SelectMany(t => t.Ort)];
@@ -89,9 +85,11 @@ public sealed partial class Kabelnetz : Node3D
         f.Resize((int)Mesh.ArrayType.Max);
         f[(int)Mesh.ArrayType.Vertex] = ort;
         f[(int)Mesh.ArrayType.Normal] = alle.SelectMany(t => t.Richtung).ToArray();
-        if (alle.All(t => t.Farbe is not null))
+        if (farbe is { } c)
         {
-            f[(int)Mesh.ArrayType.Color] = alle.SelectMany(t => t.Farbe!).ToArray();
+            var farben = new Color[ort.Length];
+            Array.Fill(farben, c);
+            f[(int)Mesh.ArrayType.Color] = farben;
             f[(int)Mesh.ArrayType.TexUV] = new Vector2[ort.Length];
         }
         var netz = new ArrayMesh();
@@ -159,14 +157,7 @@ public sealed partial class Kabelnetz : Node3D
                 Dreieck(p, s, r);
             }
         }
-        var farbe = Enumerable.Repeat(Color.FromHtml(_abschnitt.Kulisse.Sand), ecken.Count).ToList();
-        foreach (var d in _festes.Where(d => d.Meter >= a && d.Meter < e))
-        {
-            ecken.AddRange(d.Ort);
-            richtung.AddRange(d.Richtung);
-            farbe.AddRange(Enumerable.Repeat(d.Farbe, d.Ort.Length));
-        }
-        return new Ecken([.. ecken], [.. richtung], [.. farbe]);
+        return new Ecken([.. ecken], [.. richtung]);
 
         Vector3 Ort(float x, float z)
         {

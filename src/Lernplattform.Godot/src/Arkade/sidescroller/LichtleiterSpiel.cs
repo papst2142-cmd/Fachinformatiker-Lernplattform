@@ -17,7 +17,10 @@ public partial class LichtleiterSpiel : ArkadeSpiel
 
     private IReadOnlyDictionary<string, string> _texte = null!;
     private Werte _werte = null!;
-    private Dictionary<string, ArkadeSchild.Zeile[]> _schilder = null!;
+    private Dictionary<string, Schildtext> _schilder = null!;
+    private readonly Schilderbuch _buch = new();
+    /// <summary>Erst wenn alle Schilder gemalt sind, werden Welt und Anzeige sichtbar und das Spiel laeuft.</summary>
+    private bool _bereit;
     /// <summary>Alle Missionen des Pakets nach Dateiname: eine neue Mission braucht nur eine Datei im Paket.</summary>
     private List<(string Datei, Abschnitt Abschnitt)> _missionen = [];
     private int _mission;
@@ -31,6 +34,7 @@ public partial class LichtleiterSpiel : ArkadeSpiel
     private bool _laeuft;
     private double _endeIn = -1;
     private bool _zaehlen;
+    private SchilderPruefung? _pruefung;
     private double _zaehlZeit;
     private (ulong Dreiecke, ulong Aufrufe, ulong Davon3D) _hoechstens;
     private Viewport.Msaa _kantenVorher;
@@ -60,6 +64,9 @@ public partial class LichtleiterSpiel : ArkadeSpiel
         var angaben = OS.GetCmdlineUserArgs();
         MissionWaehlen(Array.IndexOf(angaben, "--mission") is >= 0 and var n && n + 1 < angaben.Length ? _missionen.FindIndex(m => m.Datei == angaben[n + 1]) : 0);
         _zaehlen = angaben.Contains("--zaehlen");
+        _pruefung = _zaehlen ? new SchilderPruefung(GD.Load<Mesh>(Ordner + "modelle/boot.res").GetFaces()) : null;
+        _welt.Schilder.Falsch = angaben.Contains("--schild-falsch");
+        Bereitmachen();
         if (Array.IndexOf(angaben, "--wiedergabe") is >= 0 and var i && i + 1 < angaben.Length)
         {
             var zeilen = File.ReadAllLines(angaben[i + 1]);
@@ -81,18 +88,39 @@ public partial class LichtleiterSpiel : ArkadeSpiel
         if (_anzeige is not null)
         {
             Input.JoyConnectionChanged -= ControllerWechsel;
+            if (_pruefung is not null)
+            {
+                GD.Print(_pruefung.Ergebnis());
+            }
             GetViewport().Msaa3D = _kantenVorher;
         }
     }
 
+    private async void Bereitmachen()
+    {
+        (_welt.Visible, _anzeige.Visible) = (false, false);
+        AddChild(_buch);
+        await _buch.Malen(_schilder);
+        if (!IsInsideTree())
+        {
+            return;
+        }
+        Geraet.Gewechselt += SchilderZeigen;
+        SchilderZeigen();
+        (_welt.Visible, _anzeige.Visible, _bereit) = (true, true, true);
+        _anzeige.Bereit();
+    }
+
+    private void SchilderZeigen() => _welt.Schilder.Bebildern(_buch, Geraet.Jetzt);
+
     private static string Lesen(string datei) => Godot.FileAccess.GetFileAsString(Ordner + datei) is { Length: > 0 } t ? t : throw new FileNotFoundException(Ordner + datei);
 
-    /// <summary>Hinweistafeln aus dem Paket: je Schluessel Zeilen mit Text, Aufgaben (<c>schweben</c>, <c>echolot</c>, <c>greifarm</c>) und kleiner zweiter Zeile.</summary>
-    private static Dictionary<string, ArkadeSchild.Zeile[]> Schilder(string json)
+    /// <summary>Hinweistafeln aus dem Paket: je Schluessel Text, Aufgaben (<c>schweben</c>, <c>echolot</c>, <c>greifarm</c>) und Breite.</summary>
+    private static Dictionary<string, Schildtext> Schilder(string json)
     {
         using var d = JsonDocument.Parse(json);
-        return d.RootElement.EnumerateObject().ToDictionary(s => s.Name, s => s.Value.EnumerateArray().Select(z => new ArkadeSchild.Zeile(
-            z.GetProperty("text").GetString()!, [.. z.GetProperty("tasten").EnumerateArray().SelectMany(t => Tasten.Aufgaben(t.GetString()!))], z.GetProperty("klein").GetString()!)).ToArray());
+        return d.RootElement.EnumerateObject().ToDictionary(s => s.Name, s => new Schildtext(new(
+            s.Value.GetProperty("text").GetString()!, [.. s.Value.GetProperty("tasten").EnumerateArray().SelectMany(t => Tasten.Aufgaben(t.GetString()!))]), s.Value.GetProperty("breite").GetSingle()));
     }
 
     // ---------- Ablauf ----------
@@ -107,8 +135,12 @@ public partial class LichtleiterSpiel : ArkadeSpiel
             RemoveChild(_welt);
             _welt.QueueFree();
         }
-        _welt = new Meereswelt(a, Kontext.Grafik, Geraet, _schilder) { Finger = Kontext.Touch };
+        _welt = new Meereswelt(a, Kontext.Grafik, _schilder) { Finger = Kontext.Touch };
         AddChild(_welt);
+        if (_bereit)
+        {
+            SchilderZeigen();
+        }
         _anzeige.Abschnitt = a;
         _regeln = new Regeln(a, _werte, true);
     }
@@ -222,6 +254,11 @@ public partial class LichtleiterSpiel : ArkadeSpiel
         {
             return;
         }
+        if (!_bereit)
+        {
+            Zaehlen(delta);
+            return;
+        }
         // nach einem Haenger hoechstens eine Viertelsekunde nachholen
         var dt = Math.Min(delta, 0.25);
         if (_laeuft)
@@ -237,9 +274,11 @@ public partial class LichtleiterSpiel : ArkadeSpiel
         {
             EndeTafel(r);
         }
+        _welt.FreiOben = _anzeige.FreiOben();
         _welt.Zeigen(r, (float)dt, _laeuft ? (float)(_rest / Regeln.Takt) : 0f);
         _anzeige.Zeigen(r, _welt.Kamera);
         Zaehlen(delta);
+        _pruefung?.Bild(_welt.Schilder, _welt.Kamera, _welt.Boot, _anzeige.Felder(), dt);
     }
 
     private void Rechnen(Regeln r)

@@ -131,12 +131,13 @@ foreach (var (mission, a) in missionen)
     }
     Pruefe(mission + ": Zufallseingaben bleiben in den Regeln", laeufe == 300, $"{laeufe} Spiele");
 
-    // Hinweisschilder: jedes hat seinen Text, keines steht hinter einem anderen, einer Mine oder einer Qualle
+    // Hinweisschilder: jedes hat seinen Text (ob etwas davor liegt, prueft das Spiel selbst je Bild, siehe SchilderPruefung)
     var schilder = a.Vorkommen.Where(v => v.Art == "hinweis").OrderBy(v => v.Meter).ToList();
     var ohneText = schilder.Where(v => !schildtexte.RootElement.TryGetProperty(v.Text, out _)).Select(v => v.Text).ToList();
     Pruefe(mission + ": jedes Schild hat seinen Text", ohneText.Count == 0, ohneText.Count == 0 ? $"{schilder.Count} Schilder" : string.Join(" ", ohneText));
-    var verdeckt = schilder.Where((v, i) => (i > 0 && v.Meter - schilder[i - 1].Meter < 9.5f) || a.Vorkommen.Any(o => o.Art is "mine" or "qualle" && Math.Abs(o.Meter - v.Meter) < 6f)).Select(v => $"{v.Text} bei {v.Meter}").ToList();
-    Pruefe(mission + ": die Schilder sind frei zu lesen", verdeckt.Count == 0, verdeckt.Count == 0 ? "nichts davor" : string.Join(", ", verdeckt));
+
+    // Minenknall: nur ab Wrackfeld trifft er alles in der Naehe (Riff und Tangwald bleiben, wie Nico sie gespielt hat)
+    Pruefe(mission + ": Kettenknall nur ab Wrackfeld", a.Kettenknall == (a.Nummer >= 3), a.Kettenknall ? "an" : "aus");
 }
 
 // Das U-Boot (Form, Kuppel, Lampe, Farben) und die Fische sind von Nico abgenommen und bleiben, wie sie sind

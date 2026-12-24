@@ -152,27 +152,77 @@ public static class Modelle
         return n;
     }
 
-    /// <summary>Panzer ueber der Rostkrabbe: Stahlplatten mit gelbem Warnstreifen und Nieten, laesst die roten Augen frei.</summary>
+    /// <summary>
+    /// Panzer der Rostkrabbe: gewoelbte Stahlplatten, die auf ihrem Koerper aufliegen (dieselbe Woelbung, die Unterseite steckt darin), dazu eine
+    /// Stirnplatte unter den Augen. Vorn endet der Ruecken bei z = 0,12: die Arme und Scheren bewegen sich nur davor (ab z = 0,16) und gehen nie hindurch.
+    /// </summary>
     private static Netz Panzer()
     {
         const string Stahl = "#7d8b99", StahlHell = "#a3b1be", Gelb = "#e3b341";
         var n = new Netz();
-        // zwei Platten wie ein Dach, dazu eine Stirnplatte mit Streifen
+        // Ruecken: Winkel quer ueber den Koerper, Anteil laengs (hinten nach vorn)
+        n.Mit(Stahl);
+        Schale(Ruecken, -0.86f, 0.86f, -0.78f, -0.3f, 1.18f, 6, 2);
+        n.Mit(StahlHell);
+        Schale(Ruecken, -0.86f, 0.86f, -0.36f, 0.153f, 1.26f, 6, 2);
+        n.Mit(Gelb);
+        Schale(Ruecken, -0.13f, 0.13f, -0.8f, 0.148f, 1.3f, 1, 4);
+        n.Mit("#5b6875");
         foreach (var s in new[] { -1f, 1f })
         {
-            n.Mit(Stahl).Ort(0.44f * s, 1.0f, -0.05f, 0, 0, -24 * s).Kasten(0.94f, 0.12f, 1.25f, 0.92f);
-            n.Mit(StahlHell);
-            foreach (var z in new[] { -0.5f, 0.38f })
+            foreach (var l in new[] { -0.24f, 0.05f })
             {
-                n.Ort(0.7f * s, 0.98f, z).Kugel(0.075f, 0);
+                var p = Ruecken(0.68f * s, l, 1.26f);
+                n.Ort(p.X, p.Y, p.Z).Kugel(0.055f, 0);
             }
         }
-        n.Mit(Gelb).Ort(0, 1.2f, -0.05f).Kasten(0.2f, 0.12f, 1.3f);
-        n.Mit(Stahl).Ort(0, 0.36f, 0.62f, -12).Kasten(1.1f, 0.26f, 0.1f);
-        n.Mit(Gelb).Ort(-0.28f, 0.36f, 0.68f, -12, 0, 30).Kasten(0.1f, 0.24f, 0.03f);
-        n.Ort(0.02f, 0.36f, 0.68f, -12, 0, 30).Kasten(0.1f, 0.24f, 0.03f);
-        n.Ort(0.32f, 0.36f, 0.68f, -12, 0, 30).Kasten(0.1f, 0.24f, 0.03f);
+        // Stirnplatte mit schraegen Streifen
+        n.Mit(Stahl).Ort();
+        Schale(Stirn, -0.72f, 0.72f, -0.95f, -0.2f, 1.1f, 5, 2);
+        n.Mit(Gelb);
+        foreach (var w in new[] { -0.42f, 0f, 0.42f })
+        {
+            Schale((u, v, r) => Stirn(u + (0.25f * (v + 0.57f)), v, r), w - 0.09f, w + 0.09f, -0.93f, -0.22f, 1.13f, 1, 2);
+        }
         return n;
+
+        // beide auf dem Ellipsoid des Koerpers aus Krabbe(): Mitte (0, 0,55, 0), Halbachsen 0,95, 0,42 und 0,62
+        static Vector3 Ruecken(float quer, float laengs, float r)
+        {
+            var w = Mathf.Sqrt(1 - (laengs * laengs));
+            return new(0.95f * r * w * Mathf.Sin(quer), 0.55f + (0.42f * r * w * Mathf.Cos(quer)), 0.62f * r * laengs);
+        }
+
+        static Vector3 Stirn(float seite, float hoch, float r) =>
+            new(0.95f * r * Mathf.Cos(hoch) * Mathf.Sin(seite), 0.55f + (0.42f * r * Mathf.Sin(hoch)), 0.62f * r * Mathf.Cos(hoch) * Mathf.Cos(seite));
+
+        // ein Stueck Platte: aussen gewoelbt, an allen vier Raendern bis in den Koerper hinein geschlossen
+        void Schale(Func<float, float, float, Vector3> ort, float u0, float u1, float v0, float v1, float aussen, int teileU, int teileV)
+        {
+            const float Innen = 0.9f;
+            n.Ort();
+            float U(int i) => Mathf.Lerp(u0, u1, (float)i / teileU);
+            float V(int i) => Mathf.Lerp(v0, v1, (float)i / teileV);
+            var mitte = ort((u0 + u1) / 2, (v0 + v1) / 2, 0.98f);
+            for (var i = 0; i < teileU; i++)
+            {
+                for (var k = 0; k < teileV; k++)
+                {
+                    n.Viereck(ort(U(i), V(k), aussen), ort(U(i + 1), V(k), aussen), ort(U(i + 1), V(k + 1), aussen), ort(U(i), V(k + 1), aussen), ort((U(i) + U(i + 1)) / 2, (V(k) + V(k + 1)) / 2, 0.5f));
+                }
+                foreach (var v in new[] { v0, v1 })
+                {
+                    n.Viereck(ort(U(i), v, aussen), ort(U(i + 1), v, aussen), ort(U(i + 1), v, Innen), ort(U(i), v, Innen), mitte);
+                }
+            }
+            for (var k = 0; k < teileV; k++)
+            {
+                foreach (var u in new[] { u0, u1 })
+                {
+                    n.Viereck(ort(u, V(k), aussen), ort(u, V(k + 1), aussen), ort(u, V(k + 1), Innen), ort(u, V(k), Innen), mitte);
+                }
+            }
+        }
     }
 
     /// <summary>Eine Schere mit Arm, Gelenk im Ursprung, zeigt nach oben aussen.</summary>

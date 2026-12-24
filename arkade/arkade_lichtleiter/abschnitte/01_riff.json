@@ -2,9 +2,9 @@
   "nummer": 1, "name": "Riff", "licht": "tag", "erfolg": "arkade_lichtleiter_riff", "laenge": 310, "tempo_ruhig": 1.75, "tempo_normal": 2.25,
   "wellen": [0.35, 23, 0.16, 9],
   "vorkommen": [
-    { "meter": 20, "art": "hinweis", "text": "hinweis_schweben" },
+    { "meter": 10.5, "art": "hinweis", "text": "hinweis_schweben" },
     { "meter": 30, "art": "bruch" },
-    { "meter": 30, "art": "hinweis", "text": "hinweis_flicken" },
+    { "meter": 32, "art": "hinweis", "text": "hinweis_flicken" },
     { "meter": 48, "art": "bruch" },
     { "meter": 58, "art": "kiste", "hoehe": 7.6 },
     { "meter": 58, "art": "hinweis", "text": "hinweis_kiste" },

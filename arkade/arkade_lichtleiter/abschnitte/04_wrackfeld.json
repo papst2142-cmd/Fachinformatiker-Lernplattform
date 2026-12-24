@@ -1,5 +1,5 @@
 {
-  "nummer": 3, "name": "Wrackfeld", "licht": "nacht", "wissen": "wissen_wrackfeld", "erfolg": "arkade_lichtleiter_wrackfeld", "laenge": 310, "tempo_ruhig": 1.75, "tempo_normal": 2.1,
+  "nummer": 3, "name": "Wrackfeld", "licht": "nacht", "wissen": "wissen_wrackfeld", "erfolg": "arkade_lichtleiter_wrackfeld", "laenge": 310, "tempo_ruhig": 1.75, "tempo_normal": 2.1, "kettenknall": true,
   "wellen": [0.32, 25, 0.15, 10],
   "vorkommen": [
     { "meter": 20, "art": "hinweis", "text": "hinweis_wurf" },
