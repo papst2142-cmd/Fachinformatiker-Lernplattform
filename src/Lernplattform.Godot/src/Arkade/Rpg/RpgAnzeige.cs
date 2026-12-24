@@ -181,11 +181,21 @@ public sealed partial class RpgAnzeige : Control
 
     private void Kasten(Rect2 r, Color f, float rund, Color? rand = null)
     {
-        var b = new StyleBoxFlat { BgColor = f };
-        b.SetCornerRadiusAll((int)(rund * S));
-        if (rand is { } c) { b.BorderColor = c; b.SetBorderWidthAll(Math.Max(1, (int)(2 * S))); }
+        var wie = (f, (int)(rund * S), rand, Math.Max(1, (int)(2 * S)));
+        if (!_kaesten.TryGetValue(wie, out var b))
+        {
+            _kaesten[wie] = b = new StyleBoxFlat { BgColor = f };
+            b.SetCornerRadiusAll(wie.Item2);
+            if (rand is { } c) { b.BorderColor = c; b.SetBorderWidthAll(wie.Item4); }
+        }
         DrawStyleBox(b, r);
     }
+
+    /// <summary>
+    /// Jeder Kasten nur einmal: Je Bild neue sammelten sich zu Zehntausenden, bis .NET aufraeumte. Geschah das erst beim Beenden, stuerzte
+    /// das Programm dabei oft ab (Linux, 6 von 16 Laeufen mit rund 29 700 Objekten).
+    /// </summary>
+    private readonly Dictionary<(Color, int, Color?, int), StyleBoxFlat> _kaesten = [];
 
     public override void _Draw()
     {

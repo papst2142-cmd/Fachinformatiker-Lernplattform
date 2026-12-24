@@ -64,6 +64,14 @@ public sealed partial class RpgTon : Node
         while (Time.GetTicksMsec() < bis) { await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame); }
     }
 
+    /// <summary>Dasselbe, wenn das Programm mit dem laufenden Bild endet: Die Tonausgabe laeuft in einem eigenen Strang weiter, Godot raeumt am Ende dieses Bildes auf.</summary>
+    public void SofortVerstummen()
+    {
+        _laut = 0;
+        foreach (var s in _spieler.Append(_musik)) { s?.Stop(); }
+        OS.DelayMsec(150);
+    }
+
     public void MusikLeise(bool leise)
     {
         if (_musik is not null) { _musik.StreamPaused = leise; }

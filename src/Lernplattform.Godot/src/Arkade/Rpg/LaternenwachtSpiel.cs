@@ -83,8 +83,6 @@ public sealed partial class LaternenwachtSpiel : ArkadeSpiel
         _pixel = Kontext.Grafik == ArkadeGrafik.Niedrig;
         BuehneBauen();
         GetTree().Root.SizeChanged += Darstellung;
-        _schliesstSelbst = GetTree().AutoAcceptQuit;
-        if (_schliesstSelbst) { GetTree().AutoAcceptQuit = false; }
         Darstellung();
         BildAnzeigen(0);
         if (_probe is null || Angabe("--rpg-tafel") == "beginn") { BeginnTafel(); } else { Spielen(); }
@@ -215,25 +213,12 @@ public sealed partial class LaternenwachtSpiel : ArkadeSpiel
 
     public override void _Notification(int was)
     {
-        // Fenster ueber das X geschlossen: erst die Toene ausklingen lassen, dann gehen (siehe RpgTon.Verstummen)
-        if (was == NotificationWMCloseRequest && _schliesstSelbst) { FensterZu(); }
+        // Fenster ueber das X geschlossen: das Beenden ist Sache des Wirts (ArkadeEnde), hier nur die Toene freigeben
+        if (was == NotificationWMCloseRequest) { _laeuft = false; _ton?.SofortVerstummen(); }
         // Anruf, App-Wechsel, anderes Fenster: von selbst Pause (Konzept Abschnitt 5)
         if (_welt is null) { return; }
         if (was == NotificationApplicationFocusOut || was == NotificationApplicationPaused) { if (_probe is null) { Pause(); } }
         else if (was == NotificationWMGoBackRequest) { if (_laeuft) { Pause(); } else if (!_ende && _welt.Zeit > 0) { Spielen(); } }
-    }
-
-    /// <summary>Solange das Spiel laeuft, beendet nicht Godot das Programm beim X, sondern das Spiel, einen Augenblick spaeter.</summary>
-    private bool _schliesstSelbst, _geht;
-
-    private async void FensterZu()
-    {
-        if (_geht) { return; }
-        _geht = true;
-        _laeuft = false;
-        var baum = GetTree();
-        await _ton.Verstummen();
-        baum.Quit();
     }
 
     public override void _Process(double delta)
@@ -308,7 +293,6 @@ public sealed partial class LaternenwachtSpiel : ArkadeSpiel
     {
         if (_welt is null) { return; }
         GetTree().Root.SizeChanged -= Darstellung;
-        if (_schliesstSelbst) { GetTree().AutoAcceptQuit = true; }
         MausZeigen(true);
         _wege.Dispose();
     }
@@ -345,7 +329,7 @@ public sealed partial class LaternenwachtSpiel : ArkadeSpiel
         string Zeile(string was, (int A, int S, float Zeit, int Figuren) x) => string.Create(CultureInfo.InvariantCulture, $"{was} hoechstens {x.A + x.S} (sichtbar {x.A}, Schatten {x.S}) bei {x.Zeit:0.0} s mit {x.Figuren} Figuren");
         GD.Print($"RPG Zaehlung {RenderingServer.GetCurrentRenderingMethod()} {(_pixel ? "Pixel" : Kontext.Grafik)}, {bilder} Bilder, {_welt.Stand}: {Zeile("Zeichenaufrufe", aufrufe)}, im Mittel {(double)summe / Math.Max(1, bilder):0.0}; {Zeile("Dreiecke", dreiecke)}; fester Teil {fest}, meiste Figuren {meiste}");
         await _ton.Verstummen();
-        GetTree().Quit();
+        ArkadeEnde.Beenden(GetTree());
     }
 
     /// <summary>Griff, Abstand der Figuren und Blick ins Leere in jedem Bild einer ganzen Runde.</summary>
@@ -367,7 +351,7 @@ public sealed partial class LaternenwachtSpiel : ArkadeSpiel
         GD.Print($"RPG Messung Startzahl {_startzahl}, {_welt.Stand}, {_welt.Zeit.ToString("0.0", CultureInfo.InvariantCulture)} s, Leben {_welt.Held.Leben}, {_bild.Size.X}x{_bild.Size.Y}");
         foreach (var z in p.Bericht()) { GD.Print("RPG   " + z); }
         await _ton.Verstummen();
-        GetTree().Quit();
+        ArkadeEnde.Beenden(GetTree());
     }
 
     private async void BilderMachen(string ziel)
@@ -406,6 +390,6 @@ public sealed partial class LaternenwachtSpiel : ArkadeSpiel
             await Bild(s.Replace('.', '_'));
         }
         await _ton.Verstummen();
-        GetTree().Quit();
+        ArkadeEnde.Beenden(GetTree());
     }
 }
