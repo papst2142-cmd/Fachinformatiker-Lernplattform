@@ -243,8 +243,20 @@ jobs:
           dotnet publish src/Lernplattform.Android -c Release -o aus/app
           git checkout -- "$csproj"
           ls aus/app/*-Signed.apk
+      # Lauf 51476667048: die Installation stand 18 min ohne Ausgabe (nach "Reading package lists"). Darum: keine Rueckfrage
+      # (noninteractive), keine man-Seiten-Neuordnung (bekannt langsam auf Ubuntu 24.04), nur noetige Pakete, Ausgabe sichtbar
+      # (letzte Zeilen) und feste Zeitgrenze, damit ein Haenger als Fehler mit Protokoll endet statt den Job zu blockieren.
       - name: Texterkennung
-        run: sudo apt-get update -q && sudo apt-get install -y -q tesseract-ocr tesseract-ocr-deu imagemagick > /dev/null
+        timeout-minutes: 10
+        env:
+          DEBIAN_FRONTEND: noninteractive
+        run: |
+          set -euo pipefail
+          sudo rm -f /var/lib/man-db/auto-update
+          sudo -E apt-get update -q > /dev/null
+          sudo -E apt-get install -y -q --no-install-recommends tesseract-ocr tesseract-ocr-deu imagemagick 2>&1 | tail -n 5
+          tesseract --version | head -n 1
+          tesseract --list-langs | grep -qx deu
       - name: KVM
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
