@@ -1,7 +1,10 @@
 namespace Lernplattform.GodotSpiel.Arkade.Jumprun;
 
-/// <summary>Eingabe eines Rechenschritts. <c>Springen</c>, <c>Aktion</c> und <c>Waffe</c> wirken beim Druecken, <c>Schiessen</c> solange gehalten.</summary>
-public readonly record struct Eingabe(float X, bool Hoch, bool Springen, bool Schiessen, bool Aktion, bool Waffe);
+/// <summary>
+/// Eingabe eines Rechenschritts. <c>Springen</c>, <c>Aktion</c> und <c>Waffe</c> wirken beim Druecken, <c>Schiessen</c> solange gehalten.
+/// <c>Ziel</c> = freie Zielrichtung der Maus im Bogenmaß (0 = rechts, nach oben positiv); null = geradeaus oder mit <c>Hoch</c> schraeg.
+/// </summary>
+public readonly record struct Eingabe(float X, bool Hoch, bool Springen, bool Schiessen, bool Aktion, bool Waffe, float? Ziel = null);
 
 public enum Was
 {
@@ -67,6 +70,7 @@ public sealed class Lauf
     public int WaffeNr = -1;
     private bool[] _waffen;
     public int WaffenAnzahl => _waffen.Count(w => w);
+    private float? _ziel;
     private float _kante, _merk, _feuer, _sicherX, _sicherY;
     private bool _doppelt, _aufstieg, _sprungAlt, _aktionAlt, _waffeAlt;
 
@@ -205,6 +209,14 @@ public sealed class Lauf
             Blick = Math.Sign(e.X);
         }
         ZielHoch = e.Hoch;
+        // mit der Maus schaut die Figur dorthin, wohin sie zielt, auch wenn sie rueckwaerts laeuft
+        _ziel = WaffeNr >= 0 && !e.Hoch ? e.Ziel : null;
+        if (_ziel is { } z)
+        {
+            Blick = MathF.Cos(z) >= 0 ? 1 : -1;
+            var hoehe = Math.Clamp(MathF.Atan2(MathF.Sin(z), Math.Abs(MathF.Cos(z))), -ZielGrenze, ZielGrenze);
+            _ziel = Blick > 0 ? hoehe : MathF.PI - hoehe;
+        }
 
         _kante = AmBoden ? Werte.KantenZeit : _kante - Dt;
         _merk = e.Springen && !_sprungAlt ? Werte.MerkZeit : _merk - Dt;
@@ -493,9 +505,19 @@ public sealed class Lauf
     /// <summary>Hier ruht das Dauerfeuer: solange jemand spricht oder man am Pult steht.</summary>
     public bool FeuerRuht => (SpruchNr >= 0 && Level.Sprueche[SpruchNr].Wer.Length > 0) || DingHier() >= 0;
 
-    /// <summary>Zielrichtung im Bogenmaß (0 = rechts), mit Zielhilfe auf Touch.</summary>
+    /// <summary>So steil nach oben oder unten kann die Figur zielen (75 Grad).</summary>
+    public const float ZielGrenze = 75 * MathF.PI / 180;
+
+    /// <summary>Hoehe der Zielrichtung im Bogenmaß, 0 = geradeaus, nach oben positiv (fuer die Haltung).</summary>
+    public float Zielhoehe => ZielHoch ? MathF.PI / 4 : _ziel is { } z ? MathF.Asin(MathF.Sin(z)) : 0;
+
+    /// <summary>Zielrichtung im Bogenmaß (0 = rechts): Maus, sonst schraeg oder geradeaus, mit Zielhilfe auf Touch.</summary>
     public float Zielwinkel()
     {
+        if (_ziel is { } z)
+        {
+            return z;
+        }
         if (ZielHoch)
         {
             return Blick > 0 ? MathF.PI / 4 : MathF.PI * 3 / 4;

@@ -26,6 +26,7 @@ internal sealed partial class Anzeige : CanvasLayer
     private static readonly Color Tuerkis = new("2fd6c8"), Tafelgrund = new(0.03f, 0.06f, 0.13f, 0.94f);
     private readonly StyleBoxFlat _grund = new() { BgColor = new(0.03f, 0.06f, 0.13f, 0.72f) };
     private readonly bool _touch;
+    private readonly ArkadeGeraet _geraet = null!;
     private readonly Zeichnung _bild = null!;
     private readonly Label _titel = null!, _wer = null!, _spruch = null!, _hinweis = null!, _aktion = null!;
     private readonly PanelContainer _spruchTafel = null!, _tafel = null!;
@@ -42,9 +43,9 @@ internal sealed partial class Anzeige : CanvasLayer
     {
     }
 
-    public Anzeige(bool touch)
+    public Anzeige(bool touch, ArkadeGeraet geraet)
     {
-        _touch = touch;
+        (_touch, _geraet) = (touch, geraet);
         Layer = 5;
         _grund.SetCornerRadiusAll(10);
         _bild = new Zeichnung { Haupt = this, MouseFilter = Control.MouseFilterEnum.Ignore };
@@ -148,7 +149,7 @@ internal sealed partial class Anzeige : CanvasLayer
         if (w == Welche.Pause)
         {
             _tafelTitel.Text = "Pause";
-            _tafelText.Text = _touch ? "" : "Laufen: A und D oder linker Stick. Springen: Leertaste oder A. Aktion: F oder X. Schießen: J oder RT. Schräg nach oben zielen: W oder Stick nach oben. Waffe wechseln: K oder RB.";
+            _tafelText.Text = _touch ? "" : Steuerung();
             _tafelText.Visible = !_touch;
             _weiter.GrabFocus();
         }
@@ -157,6 +158,22 @@ internal sealed partial class Anzeige : CanvasLayer
             _tafelText.Visible = true;
             _nochmal.GrabFocus();
         }
+    }
+
+    /// <summary>Bedienelemente einer Aufgabe in Worten, passend zum Geraet.</summary>
+    private string Tasten(string aufgabe) => string.Join(" oder ", ArkadeEingabe.Zeichen(aufgabe, _geraet.Jetzt).Select(z => z.Text));
+
+    /// <summary>Uebersicht fuer die Pause: beide Geraete, denn hier schaut man nach, bevor man wechselt.</summary>
+    private static string Steuerung()
+    {
+        var zeilen = new List<string>();
+        foreach (var (geraet, kopf) in new[] { (ArkadeGeraet.Art.Tastatur, "Maus und Tastatur"), (ArkadeGeraet.Art.Controller, "Controller") })
+        {
+            string T(params string[] aufgaben) => string.Join(" / ", aufgaben.SelectMany(a => ArkadeEingabe.Zeichen(a, geraet)).Select(z => z.Text).Distinct());
+            zeilen.Add($"{kopf}\nLaufen: {T(ArkadeBelegung.Links, ArkadeBelegung.Rechts)}   Springen: {T(ArkadeBelegung.Springen)}   Aktion: {T(ArkadeBelegung.Handeln)}\n"
+                + $"Zielen: {T(ArkadeBelegung.MausZielen)}   Schießen: {T(ArkadeBelegung.Schiessen)}   Waffe wechseln: {T(ArkadeBelegung.Waffe)}");
+        }
+        return string.Join("\n\n", zeilen);
     }
 
     public void Geschafft(Lauf l, int alleZellen, int alleKarten)
@@ -197,7 +214,7 @@ internal sealed partial class Anzeige : CanvasLayer
         _aktion.Visible = d >= 0 && !_tafel.Visible;
         if (d >= 0)
         {
-            _aktion.Text = (_touch ? "Aktion: " : "F oder X: ") + l.Level.Dinge[d].Text;
+            _aktion.Text = $"{Tasten(ArkadeBelegung.Handeln)}: {l.Level.Dinge[d].Text}";
             Setzen(_aktion, new(g.X / 2 - (300 * _mass), g.Y * 0.74f), new(600 * _mass, 44 * _mass), gross);
         }
         if (_tafel.Visible)
@@ -228,6 +245,11 @@ internal sealed partial class Anzeige : CanvasLayer
     {
         var g = _bild.Size;
         var m = _mass;
+        if (!_touch && _geraet.Maus)
+        {
+            // beim Zielen mit der Maus soll ein Schuss nach rechts oben nicht die Pause treffen: dort steht dann nur die Taste
+            yield break;
+        }
         yield return (ArkadeBelegung.Pause, "II", new(g.X - (50 * m), 46 * m), 30 * m);
         if (!_touch)
         {
@@ -273,7 +295,7 @@ internal sealed partial class Anzeige : CanvasLayer
             case InputEventScreenDrag d when _finger.TryGetValue(d.Index, out var alt) && alt is ArkadeBelegung.Links or ArkadeBelegung.Rechts:
                 Finger(d.Index, d.Position);
                 break;
-            case InputEventMouseButton { ButtonIndex: MouseButton.Left, Pressed: true } b when !_touch && b.Position.DistanceTo(Knoepfe().First().Mitte) < 34 * _mass:
+            case InputEventMouseButton { ButtonIndex: MouseButton.Left, Pressed: true } b when !_touch && Knoepfe().FirstOrDefault() is { R: > 0 } k && b.Position.DistanceTo(k.Mitte) < 34 * _mass:
                 Ausloesen(ArkadeBelegung.Pause);
                 GetViewport().SetInputAsHandled();
                 break;
@@ -368,6 +390,10 @@ internal sealed partial class Anzeige : CanvasLayer
             {
                 DrawRect(new(Vector2.Zero, Size), new(0, 0, 0, 0.5f));
                 return;
+            }
+            if (!Haupt._touch && Haupt._geraet.Maus)
+            {
+                Text(schrift, new(Size.X - (130 * m), 40 * m), Haupt.Tasten(ArkadeBelegung.Pause) + ": Pause", 18);
             }
             foreach (var (aktion, text, mitte, r) in Haupt.Knoepfe())
             {

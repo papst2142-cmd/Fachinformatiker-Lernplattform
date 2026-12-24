@@ -43,17 +43,21 @@
   {"x": 187, "y": 2.6, "anzahl": 2, "dx": 1}, {"x": 191.5, "y": 3.4, "anzahl": 2, "dx": 1}, {"x": 223, "y": 2.4, "anzahl": 3, "dx": 0.8},
   {"x": 229, "y": 0.8, "anzahl": 6, "dx": 1}
  ],
+ "schilder": [
+  {"x": -1.8, "y": 0, "breite": 4.4, "zeilen": [{"text": "Auftrag", "klein": "Station antwortet nicht: neu starten."}]},
+  {"x": 3.2, "y": 0, "breite": 4.6, "zeilen": [{"text": "Laufen", "tasten": ["geh_links", "geh_rechts"]}]},
+  {"x": 8.6, "y": 0, "breite": 5.0, "zeilen": [{"text": "Springen", "tasten": ["springen"], "klein": "Länger drücken: höher springen"}]},
+  {"x": 30.6, "y": 0, "breite": 5.2, "zeilen": [{"text": "Licht an", "tasten": ["handeln"], "klein": "Hier geht es weiter, wenn die Herzen leer sind."}]},
+  {"x": 37.4, "y": 0, "breite": 4.6, "zeilen": [{"text": "Auf den Kopf springen", "klein": "schaltet Krabbler sofort ab"}]},
+  {"x": 62.6, "y": 0, "breite": 4.6, "zeilen": [{"text": "Lüfter", "klein": "Er trägt dich nach oben."}]},
+  {"x": 80.6, "y": 0, "breite": 5.6, "zeilen": [{"text": "Doppelsprung", "tasten": ["springen", "springen"], "klein": "In der Luft noch einmal drücken"}]},
+  {"x": 116.6, "y": 0, "breite": 4.6, "zeilen": [{"text": "Kiste öffnen", "tasten": ["handeln"]}]},
+  {"x": 124.6, "y": 0, "breite": 5.2, "zeilen": [{"text": "Schießen", "tasten": ["arkade_schiessen"], "klein": "Gedrückt halten, die Munition geht nie aus"}, {"text": "Zielen", "tasten": ["maus_zielen"]}]},
+  {"x": 134.4, "y": 0, "breite": 5.0, "zeilen": [{"text": "Orange = Schuss kommt", "klein": "Spring darüber oder weiche aus."}]}
+ ],
  "sprueche": [
-  {"wer": "", "text": "Auftrag: „Station antwortet nicht. Bitte neu starten.“", "dauer": 4, "x": 1},
-  {"wer": "", "text": "Spring über die Kisten. Länger drücken heißt höher springen.", "dauer": 4, "x": 9},
   {"wer": "Dr. Nachtweih", "text": "Wer hat da mein Licht angemacht? Der Fehler sitzt wohl wieder vor dem Bildschirm.", "dauer": 5, "nach": "pult1"},
-  {"wer": "", "text": "Spring dem Krabbler auf den Kopf. Das schaltet ihn ab.", "dauer": 4, "x": 32},
-  {"wer": "", "text": "Der Lüfter trägt dich nach oben.", "dauer": 4, "x": 61},
-  {"wer": "", "text": "Zu weit für einen Sprung: Drück in der Luft noch einmal.", "dauer": 5, "x": 78},
-  {"wer": "", "text": "In der Kiste blinkt etwas.", "dauer": 3, "x": 112},
   {"wer": "Ping", "text": "Hallo! Ich bin Ping. Zwei Schüsse fange ich für dich ab, dann muss ich kurz laden.", "dauer": 5, "nach": "ping"},
-  {"wer": "", "text": "Eine Handpistole! Schießen kostet nichts, die Munition geht nie aus.", "dauer": 5, "nach": "waffe"},
-  {"wer": "", "text": "Es leuchtet orange auf? Gleich kommt ein Schuss. Spring darüber.", "dauer": 5, "x": 130},
   {"wer": "Ping", "text": "Ein Wächterauge! Es zielt dorthin, wo du gerade stehst. Bleib in Bewegung.", "dauer": 4, "x": 150.5},
   {"wer": "Ping", "text": "Da vorn ist der Hauptschalter!", "dauer": 3, "x": 228}
  ]

@@ -107,7 +107,9 @@ internal sealed partial class Figur : Node3D
         }
         else if (tempo > 0.6f)
         {
-            Spielen(tempo > 4.5f ? "Sprint" : "Jog_Fwd", 0.12, tempo > 4.5f ? tempo / 6.2f : tempo / 3.6f);
+            // mit der Maus nach hinten gezielt: dieselbe Bewegung rueckwaerts
+            var rueckwaerts = l.Vx * l.Blick < 0;
+            Spielen(tempo > 4.5f && !rueckwaerts ? "Sprint" : "Jog_Fwd", 0.12, rueckwaerts ? -tempo / 4.4f : tempo > 4.5f ? tempo / 6.2f : tempo / 3.6f);
         }
         else
         {
@@ -117,7 +119,8 @@ internal sealed partial class Figur : Node3D
 
         var mitWaffe = l.WaffeNr >= 0;
         _zielt = Mathf.MoveToward(_zielt, mitWaffe && (schiesst || !l.AmBoden || tempo > 0.6f) ? 1 : mitWaffe ? 0.999f : 0, dt * 6);
-        _hochWert = Mathf.MoveToward(_hochWert, l.ZielHoch ? 0.55f : 0, dt * 8);
+        // 0.55 = 45 Grad nach oben; nach unten geht dieselbe Bewegung in die andere Richtung weiter
+        _hochWert = Mathf.MoveToward(_hochWert, l.Zielhoehe / (Mathf.Pi / 4) * 0.55f, dt * 12);
         if (_zielt > 0)
         {
             var huefte = _skelett.GetBonePoseRotation(_huefte);

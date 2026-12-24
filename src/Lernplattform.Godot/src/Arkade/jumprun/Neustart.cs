@@ -29,7 +29,8 @@ public sealed partial class Neustart : ArkadeSpiel
     private readonly List<(Vector3 Ort, Color Farbe, float Groesse, float Alter, float Dauer)> _blitze = [];
     private Vector3 _pingOrt, _schildRichtung = new(1, 0, 0);
     private float _rest, _zeit, _stromZiel, _strom, _kameraY, _schildAn, _wackeln;
-    private bool _dauerfeuer, _springen, _aktion, _waffe;
+    private bool _dauerfeuer, _springen, _aktion, _waffe, _rad;
+    private readonly ArkadeFadenkreuz _kreuz = new();
     private Einstellung _einstellung = new();
 
     /// <summary>Was sich das Spiel merkt (Speicherort des Automaten).</summary>
@@ -48,6 +49,12 @@ public sealed partial class Neustart : ArkadeSpiel
         // Nico 24.12.2026: in diesem Spiel springt A, die Aktion liegt auf X
         ArkadeEingabe.Knopf(ArkadeBelegung.Springen, "A");
         ArkadeEingabe.Knopf(ArkadeBelegung.Handeln, "X");
+        if (!Kontext.Touch)
+        {
+            // Nico 24.12.2026: am PC zielt und schiesst die Maus; Tasten und Controller bleiben daneben
+            ArkadeEingabe.MausSchiesst();
+            ArkadeEingabe.MausWechselt();
+        }
         ProbeLesen();
         // vereinfachte Fassungen der Modelle (macht der Import von selbst) je nach Grafikstufe frueher nehmen (auch auf Hoch unter 40 000 Dreiecken); am Ende zurueck
         _lodVorher = GetViewport().MeshLodThreshold;
@@ -58,13 +65,14 @@ public sealed partial class Neustart : ArkadeSpiel
         _klang = new Klang($"{_ordner}/ton", Kontext.Ton, Kontext.Musik);
         AddChild(_klang);
         Aufbauen();
-        _anzeige = new Anzeige(Kontext.Touch);
+        _anzeige = new Anzeige(Kontext.Touch, Geraet);
         _anzeige.Weiter += () => Pause(false);
         _anzeige.Verlassen += () => Beenden(_lauf.AnzahlZellen);
         _anzeige.NochEinmal += Neu;
         _anzeige.RuhigGeaendert += r => { _lauf.Schwierigkeit(r); Merken(_einstellung with { Ruhig = r }); };
         _anzeige.HaltenGeaendert += h => { _dauerfeuer = false; Merken(_einstellung with { Halten = h }); };
         AddChild(_anzeige);
+        _anzeige.AddChild(_kreuz);
         _anzeige.Einstellen(_einstellung.Ruhig, Halten);
         Neu();
     }
@@ -132,6 +140,10 @@ public sealed partial class Neustart : ArkadeSpiel
         var grafik = _ordner + "/grafik";
         _station = new Station(_level, grafik);
         _welt.AddChild(_station);
+        foreach (var s in _level.Schilder)
+        {
+            _welt.AddChild(new ArkadeSchild(Geraet, [.. s.Zeilen.Select(z => new ArkadeSchild.Zeile(z.Text, z.Tasten ?? [], z.Klein))], s.Breite) { Position = new(s.X, s.Y, -1.55f) });
+        }
         foreach (var g in _level.Gegner)
         {
             var n = _station.Einzeln("roboter/" + (g.Art == "auge" ? "Enemy_EyeDrone" : "Enemy_QuadShell"), g.Von, g.Y, 0, 0, g.Art == "auge" ? 0.95f : 0.9f);
@@ -186,6 +198,12 @@ public sealed partial class Neustart : ArkadeSpiel
         {
             return;
         }
+        // das Mausrad ist im selben Augenblick wieder los: merken, bis der naechste Rechenschritt es nimmt
+        _rad |= e is InputEventMouseButton && e.IsActionPressed(ArkadeBelegung.Waffe);
+        if (e is InputEventKey && (e.IsActionPressed(ArkadeBelegung.Schiessen) || e.IsActionPressed(ArkadeBelegung.Hoch)))
+        {
+            Geraet.MausAus();
+        }
         if (e.IsActionPressed(ArkadeBelegung.Pause) || (_anzeige.InPause && e.IsActionPressed(ArkadeBelegung.Zurueck)))
         {
             Pause(!_anzeige.InPause);
@@ -224,6 +242,7 @@ public sealed partial class Neustart : ArkadeSpiel
         {
             Takten(dt);
         }
+        _kreuz.An = Geraet.Maus && !Kontext.Touch && _lauf.WaffeNr >= 0 && !_anzeige.InPause && !_lauf.Geschafft;
         Zeichnen(_anzeige.InPause ? 0 : dt);
         ProbeBild();
     }
@@ -241,12 +260,14 @@ public sealed partial class Neustart : ArkadeSpiel
         {
             _dauerfeuer = !_dauerfeuer;
         }
-        (_springen, _aktion, _waffe) = (frei && Input.IsActionPressed(ArkadeBelegung.Springen), frei && Input.IsActionPressed(ArkadeBelegung.Handeln), Input.IsActionPressed(ArkadeBelegung.Waffe));
-        var e = new Eingabe(Math.Abs(r.X) < 0.2f ? 0 : r.X, r.Y > 0.6f, _springen, _dauerfeuer, _aktion, _waffe);
+        (_springen, _aktion, _waffe) = (frei && Input.IsActionPressed(ArkadeBelegung.Springen), frei && Input.IsActionPressed(ArkadeBelegung.Handeln), Input.IsActionPressed(ArkadeBelegung.Waffe) || _rad);
+        var e = new Eingabe(Math.Abs(r.X) < 0.2f ? 0 : r.X, r.Y > 0.6f, _springen, _dauerfeuer, _aktion, _waffe,
+            _kreuz.An && ArkadeEingabe.MausRichtung(_kamera, new(_lauf.X, _lauf.Y + Lauf.Muendung, 0)) is { } ziel ? MathF.Atan2(ziel.Y, ziel.X) : null);
         _rest += dt;
         while (_rest >= Lauf.Dt)
         {
             _rest -= Lauf.Dt;
+            _rad = false;
             _lauf.Schritt(ProbeEingabe(e));
             foreach (var was in _lauf.Ereignisse)
             {
@@ -297,10 +318,6 @@ public sealed partial class Neustart : ArkadeSpiel
             case Was.Pult:
                 _stromZiel = _level.Dinge.Skip(e.Nr + 1).FirstOrDefault(d => d.Art == "pult")?.X - 4 ?? _level.Dinge[^1].X - 6;
                 _strom = Math.Max(_strom, e.X - 10);
-                if (_lauf.SpruchNr < 0)
-                {
-                    _anzeige.Hinweis("Licht an. Hier geht es weiter, falls dir die Herzen ausgehen.");
-                }
                 break;
             case Was.Ziel:
                 _stromZiel = _level.Boeden.Max(b => b.Bis) + 40;

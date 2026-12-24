@@ -26,6 +26,7 @@ public sealed record Level
     public IReadOnlyList<Ding> Dinge { get; init; } = [];
     public IReadOnlyList<Zellen> Zellen { get; init; } = [];
     public IReadOnlyList<Spruch> Sprueche { get; init; } = [];
+    public IReadOnlyList<Schild> Schilder { get; init; } = [];
 
     public static Level Lesen(string json) => JsonSerializer.Deserialize<Level>(json, Json.Art) ?? throw new FormatException("Level ist leer");
 }
@@ -49,4 +50,10 @@ public sealed record Ding(string Art, float X, float Y, string Text = "");
 public sealed record Zellen(float X, float Y, int Anzahl, float Dx = 1, float Dy = 0);
 
 /// <summary>Ein kurzer Satz, der beim Vorbeilaufen (<c>X</c>) oder nach einem Ereignis (<c>Nach</c>, z. B. <c>pult1</c>) kommt.</summary>
+/// <param name="Tasten">Aufgaben aus <c>ArkadeBelegung</c>, deren Tasten daneben stehen.</param>
+public sealed record SchildZeile(string Text, string[]? Tasten = null, string Klein = "");
+
+/// <summary>Tafel im Hintergrund mit Hinweisen zur Steuerung; <c>Y</c> = Boden, auf dem sie steht.</summary>
+public sealed record Schild(float X, float Y, SchildZeile[] Zeilen, float Breite = 4.6f);
+
 public sealed record Spruch(string Wer, string Text, float Dauer, float? X = null, string Nach = "");
