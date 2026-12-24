@@ -191,6 +191,7 @@ public partial class LichtleiterSpiel : ArkadeSpiel
         if (_etappe <= 1)
         {
             _klang.Neu();
+            SanftAnfangen();
         }
         _anzeige.TafelWeg();
     }
