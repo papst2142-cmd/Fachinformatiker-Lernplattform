@@ -53,6 +53,9 @@ public static class ArkadeEingabe
                 Ereignis(id, new InputEventJoypadMotion { Axis = (JoyAxis)achse, AxisValue = richtung, Device = -1 });
             }
         }
+        // Menues mit Godot-Knoepfen: Steuerkreuz und Stick hat Godot schon belegt, A (waehlen) und B (zurueck) nicht
+        Ereignis("ui_accept", new InputEventJoypadButton { ButtonIndex = JoyButton.A, Device = -1 });
+        Ereignis("ui_cancel", new InputEventJoypadButton { ButtonIndex = JoyButton.B, Device = -1 });
     }
 
     /// <summary>Linke Maustaste schiesst zusaetzlich (nur fuer Spiele, die mit der Maus zielen).</summary>
