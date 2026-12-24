@@ -482,14 +482,52 @@ public partial class LernStart : Control
     /// </summary>
     public override void _Input(InputEvent e)
     {
-        if (e is InputEventScreenTouch { Pressed: true })
+        if (e is InputEventScreenTouch { Pressed: true } t)
         {
             _beruehrungen++;
+            if (_appOrdner is not null && _beruehrungen <= 20)
+            {
+                // A 1.67.6 (EE-W8 A5): welches Control den Finger bekommt und ob er bis zum Bildlauf durchgereicht wird
+                GD.Print("LERNPROBE beruehrung " + (int)t.Position.X + " " + (int)t.Position.Y + " kette " + Kette(t.Position));
+            }
         }
         else if (e is InputEventScreenDrag d)
         {
             _zugPx += d.Relative.Length();
         }
+    }
+
+    /// <summary>
+    /// Nur Probe: das oberste sichtbare Control unter dem Punkt (wie Godot es fuer den Finger waehlt: spaetere Kinder liegen oben,
+    /// Filter "Ignore" zaehlt nicht) und seine Eltern bis zum ersten ScrollContainer, je "Typ:Filter".
+    /// </summary>
+    private string Kette(Vector2 punkt)
+    {
+        Control? Treffer(Control c)
+        {
+            if (!c.IsVisibleInTree() || (c.ClipContents && !c.GetGlobalRect().HasPoint(punkt)))
+            {
+                return null;
+            }
+            for (var i = c.GetChildCount() - 1; i >= 0; i--)
+            {
+                if (c.GetChild(i) is Control k && Treffer(k) is { } tief)
+                {
+                    return tief;
+                }
+            }
+            return c.MouseFilter != MouseFilterEnum.Ignore && c.GetGlobalRect().HasPoint(punkt) ? c : null;
+        }
+        var teile = new List<string>();
+        for (Node? n = Treffer(this); n is Control c && teile.Count < 12; n = n.GetParent())
+        {
+            teile.Add(c.GetType().Name + ":" + c.MouseFilter);
+            if (c is ScrollContainer)
+            {
+                break;
+            }
+        }
+        return string.Join(" > ", teile);
     }
 
     public override void _Notification(int what)
