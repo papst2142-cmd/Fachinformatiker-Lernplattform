@@ -25,6 +25,12 @@ public static class Toene
         yield return ("hinweis", Ton(0.3f, t => 0.14f * Sinus(740, t) * Aus(t, 14)));
         yield return ("geschafft", Ton(2.2f, t => 0.19f * (Note(523.3f, t, 0, 2.2f) + Note(659.3f, t, 0.18f, 2.2f) + Note(784f, t, 0.36f, 2f) + Note(1046.5f, t, 0.6f, 1.6f))));
         yield return ("verloren", Ton(1.6f, t => 0.24f * (Note(392f, t, 0, 3) + Note(311.1f, t, 0.3f, 3) + Note(233.1f, t, 0.6f, 2.5f))));
+        // Schleppanker: Schiffshorn, rasselnde Kette, Aufschlag, Abprallen am Eisen, gesprengtes Glied
+        yield return ("schiff", Ton(1.8f, t => 0.16f * Mathf.Min(1f, Mathf.Min(t * 8, (1.7f - t) * 5)) * (Sinus(92.5f, t) + (0.6f * Sinus(138.6f, t)) + (0.35f * Sinus(185f, t)) + (0.15f * Sinus(277.2f, t)))));
+        yield return ("kette", Ton(1.1f, t => 0.2f * ((0.7f * Rauschen()) + Sinus(1870, t) + (0.6f * Sinus(2640, t))) * Aus(t % 0.11f, 45)));
+        yield return ("anker", Ton(1.0f, t => 0.42f * ((Sinus(62 - (14 * t), t) * Aus(t, 5)) + (0.3f * Rauschen() * Aus(t, 16)) + (0.25f * Sinus(233, t) * Aus(t, 7)))));
+        yield return ("abprall", Ton(0.5f, t => 0.17f * ((Sinus(415, t) * Aus(t, 9)) + (0.6f * Sinus(1108, t) * Aus(t, 14)))));
+        yield return ("glied", Ton(0.7f, t => 0.24f * ((Sinus(1396.9f, t) * Aus(t, 7)) + (0.6f * Sinus(2217.5f, t) * Aus(t, 10)) + (0.7f * Rauschen() * Aus(t, 40)))));
         // 4 s, alle Anteile gehen ganzzahlig auf: ohne Knacken in der Schleife
         yield return ("brummen", Ton(4f, t => (0.15f * Sinus(55, t)) + (0.07f * Sinus(82.5f, t) * (0.6f + (0.4f * Sinus(0.5f, t)))) + (0.035f * Sinus(110, t) * (0.5f + (0.5f * Sinus(0.25f, t)))), schleife: true));
 

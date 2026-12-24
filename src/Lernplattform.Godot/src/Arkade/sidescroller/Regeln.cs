@@ -31,6 +31,13 @@ public enum Ereignis
     Kiste,
     NetzBeginn,
     NetzWeg,
+    AnkerKommt,
+    AnkerWarnt,
+    AnkerSchlag,
+    AnkerAbprall,
+    GliedGetroffen,
+    GliedAuf,
+    AnkerFaellt,
     Hinweis,
     Geschafft,
     Verloren,
@@ -38,10 +45,11 @@ public enum Ereignis
 
 public readonly record struct Meldung(Ereignis Art, float X, float Y, string Text = "");
 
-public sealed class Bruch(float meter, bool vonKrabbe, bool verdeckt = false)
+public sealed class Bruch(float meter, bool gerissen, bool verdeckt = false)
 {
     public float Meter { get; } = meter;
-    public bool VonKrabbe { get; } = vonKrabbe;
+    /// <summary>Erst im Spiel entstanden, durch eine Krabbe oder den Schleppanker.</summary>
+    public bool Gerissen { get; } = gerissen;
     /// <summary>Liegt unter dichtem Tang.</summary>
     public bool Verdeckt { get; } = verdeckt;
     /// <summary>So viele Sekunden leuchtet er nach dem letzten Schallring noch.</summary>
@@ -128,6 +136,60 @@ public sealed class Treibnetz(float x, float y)
     public bool Weg => Sinkt > 0;
 }
 
+public enum AnkerZustand
+{
+    Wartet,
+    Kommt,
+    Oben,
+    Warnt,
+    Senkt,
+    Schleift,
+    Hebt,
+    /// <summary>Das Schiff faehrt mit ihm davon.</summary>
+    Faehrt,
+    /// <summary>Kette gerissen: er faellt und bleibt neben dem Kabel liegen.</summary>
+    Gefallen,
+    Weg,
+}
+
+/// <summary>Gelbes, schwaches Glied in der Ankerkette.</summary>
+public sealed class Kettenglied(int platz)
+{
+    public int Platz { get; } = platz;
+    public int Treffer { get; internal set; }
+    /// <summary>Aufgesprengt; die Kette reisst, wenn alle gelben offen sind.</summary>
+    public bool Auf { get; internal set; }
+}
+
+/// <summary>
+/// Schleppanker, der grosse Gegner am Ankerplatz: ein Schiff ueber dem Bild zieht ihn mit dem Signal mit. Er setzt immer wieder auf, schleift
+/// ueber das Kabel und reisst es auf. Der Anker selbst ist unzerstoerbar, nur die gelben Glieder seiner Kette nicht.
+/// </summary>
+public sealed class Anker(float meter, IEnumerable<int> glieder)
+{
+    /// <summary>Hoeher liegt kein gelbes Glied: dort waere es auch bei gesenktem Anker nicht zu treffen.</summary>
+    public const int OberstesGlied = 5;
+    /// <summary>Vom Fuss bis zur Mitte des Rings, von dort bis zum ersten Glied und von Glied zu Glied, dazu die Neigung der Kette zum Schiff hin.</summary>
+    public const float RingHoch = 4.5f, ErstesGlied = 0.95f, GliedAbstand = 0.95f, Neigung = 0.4f;
+
+    public float Meter { get; } = meter;
+    public IReadOnlyList<Kettenglied> Glieder { get; } = [.. glieder.Select(g => new Kettenglied(g))];
+    public float X { get; internal set; }
+    /// <summary>So hoch schwebt der Fuss ueber dem Kabel.</summary>
+    public float Hoch { get; internal set; }
+    public AnkerZustand Zustand { get; internal set; }
+    /// <summary>Sekunden in diesem Zustand.</summary>
+    public float Uhr { get; internal set; }
+    /// <summary>So oft hat er schon aufgesetzt.</summary>
+    public int Aufgesetzt { get; internal set; }
+    /// <summary>Wo er zuletzt einen Bruch gerissen hat.</summary>
+    internal float RissBei { get; set; }
+    /// <summary>Haengt am Schiff und stoert.</summary>
+    public bool Haengt => Zustand is > AnkerZustand.Wartet and < AnkerZustand.Gefallen;
+    /// <summary>Das Glied, an dem die Kette gerissen ist.</summary>
+    public int RissPlatz { get; internal set; }
+}
+
 public sealed class Ring
 {
     public float X { get; internal set; }
@@ -156,6 +218,7 @@ public sealed class Regeln
     private readonly List<Mine> _minen = [];
     private readonly List<Kiste> _kisten = [];
     private readonly List<Treibnetz> _netze = [];
+    private readonly List<Anker> _anker = [];
     private readonly List<Ring> _ringe = [];
     private readonly List<Meldung> _meldungen = [];
     private readonly Queue<Vorkommen> _hinweise;
@@ -181,6 +244,7 @@ public sealed class Regeln
                 case "mine": _minen.Add(new Mine(v.Meter, y)); break;
                 case "kiste": _kisten.Add(new Kiste(v.Meter, y)); break;
                 case "netz": _netze.Add(new Treibnetz(v.Meter, y)); break;
+                case "anker": _anker.Add(new Anker(v.Meter, v.Glieder)); break;
             }
         }
         _hinweise = new Queue<Vorkommen>(abschnitt.Vorkommen.Where(v => v.Art == "hinweis").OrderBy(v => v.Meter));
@@ -221,6 +285,7 @@ public sealed class Regeln
     public IReadOnlyList<Mine> Minen => _minen;
     public IReadOnlyList<Kiste> Kisten => _kisten;
     public IReadOnlyList<Treibnetz> Netze => _netze;
+    public IReadOnlyList<Anker> AlleAnker => _anker;
     public IReadOnlyList<Ring> Ringe => _ringe;
 
     /// <summary>Ein Schritt. Die Liste gilt bis zum naechsten Aufruf.</summary>
@@ -251,6 +316,7 @@ public sealed class Regeln
         KrabbenBewegen();
         QuallenBewegen();
         MinenBewegen();
+        AnkerBewegen();
         KistenSammeln();
         SignalPruefen();
         return _meldungen;
@@ -302,8 +368,8 @@ public sealed class Regeln
                 am.Fortschritt = 1f;
                 am.Geflickt = true;
                 AmBruch = null;
-                // Brueche einer Krabbe geben nichts: sonst lohnte es sich, sie schneiden zu lassen
-                Punkte += am.VonKrabbe ? 0 : _w.PunkteBruch;
+                // neue Brueche von Krabbe oder Anker geben nichts: sonst lohnte es sich, sie machen zu lassen
+                Punkte += am.Gerissen ? 0 : _w.PunkteBruch;
                 Melden(Ereignis.Geflickt, am.Meter, _a.KabelHoehe(am.Meter));
             }
         }
@@ -440,7 +506,8 @@ public sealed class Regeln
         }
         var ziele = _krabben.Where(k => k is { Weg: false, Wach: true }).Select(k => (X: k.Meter, Y: _a.KabelHoehe(k.Meter) + 0.5f))
             .Concat(_quallen.Where(q => !q.Weg).Select(q => (q.X, q.Y)))
-            .Concat(mitMinen ? _minen.Where(m => m.Zustand == MinenZustand.Treibt).Select(m => (m.X, m.Y)) : []);
+            .Concat(mitMinen ? _minen.Where(m => m.Zustand == MinenZustand.Treibt).Select(m => (m.X, m.Y)) : [])
+            .Concat(mitMinen ? _anker.SelectMany(a => a.Glieder.Where(g => Erreichbar(a, g)).Select(g => GliedOrt(a, g.Platz))) : []);
         var bester = float.MaxValue;
         var (rx, ry) = (1f, 0f);
         foreach (var (x, y) in ziele)
@@ -512,6 +579,10 @@ public sealed class Regeln
                     m.VX += r.RX * 3f;
                     m.VY += r.RY * 3f;
                 }
+            }
+            foreach (var a in _anker.Where(a => a.Haengt))
+            {
+                AnkerRing(a, r, radius);
             }
         }
         _ringe.RemoveAll(r => r.Weg >= _w.RingWeite);
@@ -691,6 +762,150 @@ public sealed class Regeln
             n.Zuender = _w.KnallPause;
         }
         Melden(Ereignis.MineKnall, m.X, m.Y, daneben && m.Gezielt ? "daneben" : "");
+    }
+
+    // ---------- Schleppanker ----------
+
+    /// <summary>Mitte eines Kettenglieds, vom Anker aus gezaehlt. Die Kette lehnt sich zum Schiff hin, das vorausfaehrt.</summary>
+    public (float X, float Y) GliedOrt(Anker a, int platz)
+    {
+        var weit = Anker.ErstesGlied + (platz * Anker.GliedAbstand);
+        return (a.X + (MathF.Sin(Anker.Neigung) * weit), _a.KabelHoehe(a.X) + a.Hoch + Anker.RingHoch + (MathF.Cos(Anker.Neigung) * weit));
+    }
+
+    /// <summary>Ein heiles gelbes Glied, das nicht hinter der Anzeige am oberen Bildrand steckt.</summary>
+    public bool Erreichbar(Anker a, Kettenglied g) => a.Haengt && !g.Auf && GliedOrt(a, g.Platz).Y < _w.FeldHoehe - _w.PlatzOben + 1.5f;
+
+    /// <summary>Abstand eines Punktes vom Anker (Schaft und Arme), 0 = mittendrin.</summary>
+    public float ZumAnker(Anker a, float x, float y)
+    {
+        var fuss = _a.KabelHoehe(a.X) + a.Hoch;
+        var schaft = Abstand(x, y, a.X, Math.Clamp(y, fuss + 0.4f, fuss + Anker.RingHoch));
+        return MathF.Min(schaft, Abstand(x, y, Math.Clamp(x, a.X - 1.7f, a.X + 1.7f), fuss + 0.9f));
+    }
+
+    private void AnkerRing(Anker a, Ring r, float radius)
+    {
+        foreach (var g in a.Glieder.Where(g => Erreichbar(a, g)))
+        {
+            var (x, y) = GliedOrt(a, g.Platz);
+            if (Abstand(x, y, r.X, r.Y) >= radius + 0.5f)
+            {
+                continue;
+            }
+            // ein Ring trifft nur ein Glied
+            r.Weg = _w.RingWeite;
+            g.Treffer++;
+            Melden(Ereignis.GliedGetroffen, x, y);
+            if (g.Treffer >= _w.GliedTreffer)
+            {
+                GliedSprengen(a, g, x, y);
+            }
+            return;
+        }
+        if (ZumAnker(a, r.X, r.Y) < radius)
+        {
+            r.Weg = _w.RingWeite;
+            Melden(Ereignis.AnkerAbprall, r.X, r.Y);
+        }
+    }
+
+    private void GliedSprengen(Anker a, Kettenglied g, float x, float y)
+    {
+        g.Auf = true;
+        Punkte += _w.PunkteGegner;
+        Melden(Ereignis.GliedAuf, x, y);
+        if (a.Glieder.All(g => g.Auf))
+        {
+            a.RissPlatz = g.Platz;
+            Punkte += _w.PunkteAnker;
+            AnkerWird(a, AnkerZustand.Gefallen);
+            Melden(Ereignis.AnkerFaellt, a.X, _a.KabelHoehe(a.X));
+        }
+        else if (a.Zustand is AnkerZustand.Warnt or AnkerZustand.Senkt or AnkerZustand.Schleift)
+        {
+            // das Schiff holt ihn hoch, bevor die Kette ganz reisst
+            AnkerWird(a, AnkerZustand.Hebt);
+        }
+    }
+
+    private static void AnkerWird(Anker a, AnkerZustand neu) => (a.Zustand, a.Uhr) = (neu, 0);
+
+    private void AnkerBewegen()
+    {
+        foreach (var weg in _anker.Where(a => a.Zustand == AnkerZustand.Gefallen))
+        {
+            weg.Uhr += Takt;
+        }
+        // immer nur ein Schiff zugleich
+        if (_anker.FirstOrDefault(a => a.Zustand < AnkerZustand.Gefallen) is not { } a || (a.Zustand == AnkerZustand.Wartet && Rechts < a.Meter))
+        {
+            return;
+        }
+        if (a.Zustand == AnkerZustand.Wartet)
+        {
+            (a.X, a.Hoch) = (Rechts + 5f, _w.AnkerHoch);
+            AnkerWird(a, AnkerZustand.Kommt);
+            Melden(Ereignis.AnkerKommt, a.X, 0);
+        }
+        a.Uhr += Takt;
+        if (a.Zustand == AnkerZustand.Faehrt)
+        {
+            a.X += (Tempo + 6f) * Takt;
+            if (a.X > Rechts + 10f)
+            {
+                AnkerWird(a, AnkerZustand.Weg);
+            }
+            return;
+        }
+        var fehlt = Links + _w.AnkerVorn + (1.2f * MathF.Sin(Zeit * 0.6f)) - a.X;
+        a.X += (Tempo + Math.Clamp(fehlt * 1.5f, -5f, 5f)) * Takt;
+        switch (a.Zustand)
+        {
+            case AnkerZustand.Kommt when MathF.Abs(fehlt) < 1.5f:
+                AnkerWird(a, AnkerZustand.Warnt);
+                Melden(Ereignis.AnkerWarnt, a.X, _a.KabelHoehe(a.X));
+                break;
+            case AnkerZustand.Oben when a.Aufgesetzt >= a.Glieder.Count + _w.AnkerGeduld || a.X > _a.Laenge - 12f:
+                AnkerWird(a, AnkerZustand.Faehrt);
+                break;
+            case AnkerZustand.Oben when a.Uhr >= _w.AnkerPause:
+                AnkerWird(a, AnkerZustand.Warnt);
+                Melden(Ereignis.AnkerWarnt, a.X, _a.KabelHoehe(a.X));
+                break;
+            case AnkerZustand.Warnt when a.Uhr >= _w.AnkerWarnung:
+                AnkerWird(a, AnkerZustand.Senkt);
+                break;
+            case AnkerZustand.Senkt:
+                a.Hoch = MathF.Max(0, a.Hoch - (_w.AnkerHoch / _w.AnkerSenkt * Takt));
+                if (a.Hoch <= 0)
+                {
+                    AnkerWird(a, AnkerZustand.Schleift);
+                    a.Aufgesetzt++;
+                    a.RissBei = float.MinValue;
+                    Melden(Ereignis.AnkerSchlag, a.X, _a.KabelHoehe(a.X));
+                }
+                break;
+            case AnkerZustand.Schleift when a.Uhr >= _w.AnkerSchleift:
+                AnkerWird(a, AnkerZustand.Hebt);
+                break;
+            case AnkerZustand.Schleift when a.X - a.RissBei >= _w.AnkerReisst && _brueche.All(b => MathF.Abs(b.Meter - a.X) >= _w.BruchAbstand):
+                a.RissBei = a.X;
+                _brueche.Add(new Bruch(a.X, true));
+                Melden(Ereignis.NeuerBruch, a.X, _a.KabelHoehe(a.X));
+                break;
+            case AnkerZustand.Hebt:
+                a.Hoch = MathF.Min(_w.AnkerHoch, a.Hoch + (_w.AnkerHoch * Takt));
+                if (a.Hoch >= _w.AnkerHoch)
+                {
+                    AnkerWird(a, AnkerZustand.Oben);
+                }
+                break;
+        }
+        if (ZumAnker(a, BootX, BootY) < _w.BootRadius + 0.2f)
+        {
+            BootTreffen(BootX, BootY);
+        }
     }
 
     private void KistenSammeln()

@@ -85,6 +85,21 @@ public sealed class Automatik(int reaktion = 15, bool mitEcholot = true, bool ke
         {
             (zx, zy) = (kiste.X, kiste.Y);
         }
+        // Schleppanker: haengt ein gelbes Glied in Reichweite, von links unten darauf, ausser ein Bruch eilt; einem Bruch dicht am Anker erst nachgehen, wenn er vorbei ist
+        if (r.AlleAnker.FirstOrDefault(a => a.Haengt) is { } anker)
+        {
+            var glied = mitEcholot && !eilig ? anker.Glieder.Where(g => r.Erreichbar(anker, g)).MinBy(g => g.Platz) : null;
+            if (glied is not null)
+            {
+                var (gx, gy) = r.GliedOrt(anker, glied.Platz);
+                (zx, zy, greif) = (MathF.Min(gx, anker.X) - 4.4f, gy - 0.6f, false);
+                echo = MathF.Abs(gy - r.BootY) < gx - r.BootX && r.BootX < anker.X - 2f;
+            }
+            if (zx > anker.X - 3.2f && zx < anker.X + 3.2f)
+            {
+                (zx, greif) = (anker.X - 3.4f, false);
+            }
+        }
         // Netz: haengt er drin oder liegt eins ueber dem Bruch, aufschneiden; sonst drumherum
         var netz = r.Netze.Where(n => !n.Weg && n.X > r.Signal && MathF.Abs(n.X - r.BootX) < w.NetzBreite + 2.6f).MinBy(n => MathF.Abs(n.X - r.BootX));
         if (r.AmArm is null && netz is not null)

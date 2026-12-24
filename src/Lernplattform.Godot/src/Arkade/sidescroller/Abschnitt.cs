@@ -54,6 +54,19 @@ public sealed record Werte
     public float NetzHoehe { get; init; }
     public float NetzFahrt { get; init; }
     public float NetzDauer { get; init; }
+    /// <summary>Schleppanker: so weit vor dem linken Bildrand haengt er, und so hoch ueber dem Kabel, solange das Schiff ihn oben haelt.</summary>
+    public float AnkerVorn { get; init; }
+    public float AnkerHoch { get; init; }
+    /// <summary>Wie lange er oben bleibt, vorher rasselt, faellt und dann schleift; alle so viele Meter reisst er dabei einen Bruch.</summary>
+    public float AnkerPause { get; init; }
+    public float AnkerWarnung { get; init; }
+    public float AnkerSenkt { get; init; }
+    public float AnkerSchleift { get; init; }
+    public float AnkerReisst { get; init; }
+    /// <summary>So oft setzt er oefter auf, als er gelbe Glieder hat; dann faehrt das Schiff weiter.</summary>
+    public int AnkerGeduld { get; init; }
+    /// <summary>So viele Schallringe haelt ein gelbes Kettenglied aus.</summary>
+    public int GliedTreffer { get; init; }
     public float KistenRadius { get; init; }
     public float BruchAbstand { get; init; }
     /// <summary>So lange leuchtet ein verdeckter Bruch nach einem Schallring.</summary>
@@ -62,6 +75,7 @@ public sealed record Werte
     public int PunkteBruch { get; init; }
     public int PunkteGegner { get; init; }
     public int PunkteNetz { get; init; }
+    public int PunkteAnker { get; init; }
     public int PunkteKiste { get; init; }
     public int PunkteBalken { get; init; }
 
@@ -72,7 +86,7 @@ public sealed record Werte
 public sealed record Vorkommen
 {
     public float Meter { get; init; }
-    /// <summary><c>bruch</c>, <c>krabbe</c>, <c>qualle</c>, <c>mine</c>, <c>kiste</c>, <c>netz</c>, <c>tang</c> (dichter Bueschel ohne Bruch) oder <c>hinweis</c>.</summary>
+    /// <summary><c>bruch</c>, <c>krabbe</c>, <c>qualle</c>, <c>mine</c>, <c>kiste</c>, <c>netz</c>, <c>anker</c> (kommt, sobald der Meter ins Bild rueckt), <c>tang</c> (dichter Bueschel ohne Bruch) oder <c>hinweis</c>.</summary>
     public string Art { get; init; } = "";
     /// <summary>Hoehe ueber dem Kabel (Qualle, Mine, Kiste, Mitte eines Netzes).</summary>
     public float Hoehe { get; init; }
@@ -80,6 +94,8 @@ public sealed record Vorkommen
     public bool Verdeckt { get; init; }
     /// <summary>Nur Krabbe: gepanzert, erst eine Magnetmine vertreibt sie.</summary>
     public bool Panzer { get; init; }
+    /// <summary>Nur Anker: welche Kettenglieder gelb und schwach sind, vom Anker aus gezaehlt (0 bis <see cref="Anker.OberstesGlied"/>).</summary>
+    public int[] Glieder { get; init; } = [];
     /// <summary>Schluessel des Textes (Hinweis).</summary>
     public string Text { get; init; } = "";
 }
@@ -106,7 +122,7 @@ public sealed record Abschnitt
     public IReadOnlyList<Vorkommen> Vorkommen { get; init; } = [];
     public Kulissenplan Kulisse { get; init; } = new();
 
-    public static readonly IReadOnlySet<string> Arten = new HashSet<string>(StringComparer.Ordinal) { "bruch", "krabbe", "qualle", "mine", "kiste", "netz", "tang", "hinweis" };
+    public static readonly IReadOnlySet<string> Arten = new HashSet<string>(StringComparer.Ordinal) { "bruch", "krabbe", "qualle", "mine", "kiste", "netz", "anker", "tang", "hinweis" };
 
     public bool Nacht => Licht == "nacht";
 
@@ -131,6 +147,10 @@ public sealed record Abschnitt
             if (!Arten.Contains(v.Art) || v.Meter < 0 || v.Meter > a.Laenge)
             {
                 throw new InvalidDataException($"Abschnitt: unbekannte Art „{v.Art}“ oder Meter {v.Meter} ausserhalb");
+            }
+            if (v.Art == "anker" ? v.Glieder.Length == 0 || v.Glieder.Distinct().Count() != v.Glieder.Length || v.Glieder.Any(g => g is < 0 or > Anker.OberstesGlied) : v.Glieder.Length > 0)
+            {
+                throw new InvalidDataException($"Abschnitt: gelbe Glieder bei Meter {v.Meter} passen nicht (nur beim Anker, jedes einmal, 0 bis {Anker.OberstesGlied})");
             }
         }
         return a;

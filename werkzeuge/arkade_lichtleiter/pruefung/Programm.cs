@@ -90,6 +90,15 @@ foreach (var (mission, a) in missionen)
             var geflickt = mit.R.Brueche.Where(b => b.Geflickt && ueber.Contains(b.Meter)).ToList();
             Pruefe($"{mission}: {stufe}, unter einem Netz wird erst nach dem Aufschneiden geflickt", geflickt.Count > 0 && geflickt.All(b => mit.R.Netze.Single(n => n.X == b.Meter).Weg), $"{geflickt.Count} von {ueber.Count} Bruechen, {mit.Zahl.GetValueOrDefault(Ereignis.NetzWeg)} von {mit.R.Netze.Count} Netzen geschnitten");
         }
+        if (a.Vorkommen.Any(v => v.Art == "anker"))
+        {
+            var mit = Spiele(ruhig, new Automatik().Naechste);
+            Pruefe($"{mission}: {stufe}, das Echolot sprengt jede Ankerkette", mit.R.AlleAnker.All(k => k.Zustand == AnkerZustand.Gefallen && k.Glieder.All(g => g.Auf)), $"{mit.Zahl.GetValueOrDefault(Ereignis.AnkerFaellt)} von {mit.R.AlleAnker.Count} Ankern, {mit.Zahl.GetValueOrDefault(Ereignis.GliedAuf)} Glieder");
+            // ohne Echolot kommt er auch dem schnellsten Flicker teuer
+            var nie = Spiele(ruhig, new Automatik(15, mitEcholot: false).Naechste);
+            Pruefe($"{mission}: {stufe}, ohne Echolot faellt kein Anker und er reisst mehr als doppelt so viel auf", nie.Zahl.GetValueOrDefault(Ereignis.AnkerFaellt) == 0 && nie.R.Punkte < mit.R.Punkte
+                && nie.Zahl.GetValueOrDefault(Ereignis.NeuerBruch) > 2 * mit.Zahl.GetValueOrDefault(Ereignis.NeuerBruch), $"{nie.Zahl.GetValueOrDefault(Ereignis.NeuerBruch)} statt {mit.Zahl.GetValueOrDefault(Ereignis.NeuerBruch)} neue Brueche, {nie.R.Ausgang} mit {nie.R.Punkte} statt {mit.R.Punkte} Punkten");
+        }
         var ohne = new Automatik(15, mitEcholot: false, kenntAlles: true);
         daneben = 0;
         var o = Spiele(ruhig, ohne.Naechste);
@@ -219,6 +228,24 @@ Pruefe("Maus: geworfene Mine fliegt zum Zeiger", wurfWeg < 0.5f, $"4 Richtungen,
 var (frei, haengt, auf) = (Durchs(false, false), Durchs(true, false), Durchs(true, true));
 Pruefe("Netz: bremst, aufgeschnitten ist der Weg frei", haengt.Weg < frei.Weg * 0.5f && !haengt.Offen && auf.Offen && auf.Weg > haengt.Weg * 1.4f, $"in 1,5 s frei {frei.Weg:0.0} m, im Netz {haengt.Weg:0.0} m, mit Schneiden {auf.Weg:0.0} m");
 
+// Schleppanker: am Eisen prallt das Echolot ab, nur gelbe Glieder gehen auf; wer nicht trifft, wird ihn nach einigen Malen von selbst los
+(Regeln R, int Abgeprallt) AmAnker(Func<Regeln, Anker, (float X, float Y)> ziel)
+{
+    var r = new Regeln(Abschnitt.Lesen("{\"laenge\":400,\"tempo_ruhig\":2,\"tempo_normal\":2,\"wellen\":[0,1,0,1],\"vorkommen\":[{\"meter\":24,\"art\":\"anker\",\"glieder\":[1,3]}]}"), werte with { Balken = 1000 }, false);
+    var ab = 0;
+    while (r.AlleAnker[0].Zustand is not (AnkerZustand.Gefallen or AnkerZustand.Weg))
+    {
+        var k = r.AlleAnker[0];
+        ab += r.Schritt(new Eingabe(Math.Clamp(k.X - 6 - r.BootX, -1, 1), Math.Clamp(4 - r.BootY, -1, 1), k.Haengt, false, ziel(r, k))).Count(m => m.Art == Ereignis.AnkerAbprall);
+    }
+    return (r, ab);
+}
+
+var eisen = AmAnker((_, k) => (k.X, k.Hoch + 2));
+Pruefe("Anker: unzerstoerbar, nach einigen Malen faehrt das Schiff weiter", eisen is { Abgeprallt: > 20 } && eisen.R.AlleAnker[0] is { Zustand: AnkerZustand.Weg } heil && heil.Glieder.All(g => g.Treffer == 0) && heil.Aufgesetzt == 2 + werte.AnkerGeduld, $"{eisen.Abgeprallt} Ringe abgeprallt, {eisen.R.AlleAnker[0].Aufgesetzt}-mal aufgesetzt");
+var gelb = AmAnker((r, k) => r.GliedOrt(k, (k.Glieder.FirstOrDefault(g => !g.Auf) ?? k.Glieder[0]).Platz));
+Pruefe("Anker: sind alle gelben Glieder offen, reisst die Kette", gelb.R.AlleAnker[0].Zustand == AnkerZustand.Gefallen && gelb.R.Punkte == (2 * werte.PunkteGegner) + werte.PunkteAnker, $"nach {gelb.R.AlleAnker[0].Aufgesetzt}-mal Aufsetzen, {gelb.R.Punkte} Punkte");
+
 // Das U-Boot (Form, Kuppel, Lampe, Farben) und die Fische sind von Nico abgenommen und bleiben, wie sie sind
 foreach (var zeile in File.ReadLines(Path.Combine(AppContext.BaseDirectory, "abgenommen.sha256")).Where(z => z.Length > 0 && z[0] != '#'))
 {
@@ -233,6 +260,8 @@ foreach (var (was, json) in new[]
     ("unbekannte Art", "{\"laenge\":10,\"tempo_ruhig\":1,\"tempo_normal\":1,\"wellen\":[0,1,0,1],\"vorkommen\":[{\"meter\":1,\"art\":\"hai\"}]}"),
     ("unbekanntes Feld", "{\"laenge\":10,\"tempo\":1}"),
     ("ohne Laenge", "{}"),
+    ("Anker ohne gelbes Glied", "{\"laenge\":10,\"tempo_ruhig\":1,\"tempo_normal\":1,\"wellen\":[0,1,0,1],\"vorkommen\":[{\"meter\":1,\"art\":\"anker\"}]}"),
+    ("gelbes Glied zu hoch", "{\"laenge\":10,\"tempo_ruhig\":1,\"tempo_normal\":1,\"wellen\":[0,1,0,1],\"vorkommen\":[{\"meter\":1,\"art\":\"anker\",\"glieder\":[9]}]}"),
     ("unbekanntes Licht", "{\"laenge\":10,\"tempo_ruhig\":1,\"tempo_normal\":1,\"wellen\":[0,1,0,1],\"licht\":\"abend\"}"),
 })
 {

@@ -12,6 +12,8 @@ public sealed partial class Meereswelt : Node3D
     /// <summary>Wo die Linse des Scheinwerfers im Bootsmodell sitzt.</summary>
     private static readonly Vector3 Linse = new(1.08f, -0.57f, 0.8f);
     private static readonly Color Lampenlicht = Color.FromHtml("#ffe9b8");
+    /// <summary>Die Brocken entstehen aus dem grauen Fels: Farbe je Stueck, darum heller als der Sand.</summary>
+    private static readonly Color Ketteneisen = Color.FromHtml("#4c5661"), Sandbrocken = new(2.0f, 1.7f, 1.25f);
     private static readonly Color Signallicht = Color.FromHtml("#9ff4ff");
     // Deckkraft = wie stark die Muffe selbst leuchtet
     private static readonly Color MuffeAlt = new(Color.FromHtml("#59636f"), 0f), MuffeNeu = new(Color.FromHtml("#bff6ff"), 0.55f);
@@ -34,6 +36,8 @@ public sealed partial class Meereswelt : Node3D
     private readonly List<Blitzlicht> _lichter = [];
     /// <summary>Dichte Bueschel vor dem Kabel: Meter und wie weit sie gerade auseinandergebogen sind (0 bis 1).</summary>
     private readonly Dictionary<float, float> _bueschel = [];
+    /// <summary>Kette des Schleppankers im letzten Bild, fuer die Pruefung der Schilder.</summary>
+    private readonly List<Vector3> _ankerPunkte = [];
     private float _zeit;
     private float _armLaenge = 1f;
     /// <summary>Halbe Breite dessen, was auf der Spielebene zu sehen ist.</summary>
@@ -92,6 +96,8 @@ public sealed partial class Meereswelt : Node3D
 
     public Transform3D Boot => _boot.Transform;
 
+    public IReadOnlyList<Vector3> AnkerPunkte => _ankerPunkte;
+
     public Camera3D Kamera => _kamera;
 
     /// <summary>Beim Spielen mit den Fingern schaut die Kamera tiefer, damit unter dem Kabel Platz fuer die Daumen ist (Konzept Abschnitt 8).</summary>
@@ -139,7 +145,7 @@ public sealed partial class Meereswelt : Node3D
         foreach (var (name, zahl) in new[]
         {
             // Spielfiguren und Kabelteile, danach Kulisse
-            ("krabbe", 8), ("schere", 16), ("qualle", 6), ("stromfeld", 6), ("mine", 14), ("kiste", 6), ("netz", 6), ("bruch", 12), ("muffe", 40), ("ring", 16), ("verstaerker", 1), ("funke", 60),
+            ("krabbe", 8), ("schere", 16), ("qualle", 6), ("stromfeld", 6), ("mine", 14), ("kiste", 6), ("netz", 6), ("anker", 10), ("glied", 32), ("glied_auf", 6), ("bruch", 12), ("muffe", 40), ("ring", 16), ("verstaerker", 1), ("funke", 60),
             ("fels", 70), ("saeule", 30), ("gras", 110), ("fass", 14), ("container", 14), ("wrack", 3), ("panzer", 8), ("blase", 60),
         })
         {
@@ -552,9 +558,100 @@ public sealed partial class Meereswelt : Node3D
             var dreh = new Basis(Vector3.Up, (Mathf.Sin(n.X) * 0.25f) + ruck) * new Basis(Vector3.Back, (Mathf.Sin((_zeit * 0.7f) + n.X) * 0.05f * (1 - fall)) + (fall * 0.12f));
             _scharen["netz"].Dazu(new Transform3D(dreh.ScaledLocal(new Vector3(1, 1 - (0.86f * fall), 1)), new Vector3(n.X, Mathf.Lerp(n.Y, boden + 0.1f, fall * fall), -2.4f * fall)), Colors.White);
         }
+        _ankerPunkte.Clear();
+        foreach (var a in r.AlleAnker.Where(a => a.Zustand is not (AnkerZustand.Wartet or AnkerZustand.Weg) && Mathf.Abs(a.X - Mitte(r)) < _halb + 14f))
+        {
+            AnkerZeigen(r, a);
+        }
         foreach (var k in r.Kisten.Where(k => !k.Weg && Sichtbar(r, k.X)))
         {
             _scharen["kiste"].Dazu(new Transform3D(new Basis(Vector3.Up, 0.4f + (Mathf.Sin(_zeit * 0.6f) * 0.4f)), new Vector3(k.X, k.Y + (Mathf.Sin(_zeit + k.X) * 0.15f), 0)), Colors.White);
+        }
+    }
+
+    /// <summary>Der Schleppanker mit seiner Kette bis ueber den Bildrand. Reisst sie, faellt er hinter das Kabel, und das Schiff nimmt den Rest der Kette mit.</summary>
+    private void AnkerZeigen(Regeln r, Anker a)
+    {
+        const int Kette = 14;
+        const float Liegt = -1.32f, Hinten = -3.4f;
+        var gefallen = a.Zustand == AnkerZustand.Gefallen;
+        var fall = gefallen ? Mathf.Min(1f, a.Uhr / 1.1f) : 0f;
+        fall *= fall;
+        var fuss = new Vector3(a.X, _abschnitt.KabelHoehe(a.X) + a.Hoch, 0);
+        var ringMitte = fuss + new Vector3(0, Anker.RingHoch, 0);
+        var ruck = a.Zustand switch { AnkerZustand.Warnt => Mathf.Sin(_zeit * 31f) * 0.05f, AnkerZustand.Schleift => Mathf.Sin(_zeit * 19f) * 0.03f, _ => Mathf.Sin(_zeit * 1.3f) * 0.05f };
+        // beim Schleifen haengt der Fuss dem Ring hinterher
+        var schraeg = a.Zustand switch { AnkerZustand.Schleift => Mathf.Min(1f, a.Uhr * 4f), AnkerZustand.Gefallen or AnkerZustand.Hebt => Mathf.Max(0f, 1f - (a.Hoch / r.Werte.AnkerHoch * 3f)), _ => 0f };
+        // haengend dreht er sich um seinen Ring, liegend ruht er auf dem Boden
+        var haengt = new Transform3D(new Basis(Vector3.Back, ruck + (0.12f * schraeg)), ringMitte).TranslatedLocal(new Vector3(0, -Anker.RingHoch, 0));
+        var boden = new Transform3D(new Basis(Vector3.Up, 0.35f) * new Basis(Vector3.Back, Liegt), new Vector3(a.X, _kabel.Boden(a.X, Hinten) + 0.9f, Hinten));
+        var ort = gefallen ? haengt.InterpolateWith(boden, fall) : haengt;
+        _scharen["anker"].Dazu(ort, Colors.White);
+        for (var i = 0; i < Kette; i++)
+        {
+            var glied = a.Glieder.FirstOrDefault(g => g.Platz == i);
+            var (x, y) = r.GliedOrt(a, i);
+            var mitte = new Vector3(x, y, 0);
+            var dreh = new Basis(Vector3.Back, -Anker.Neigung + (ruck * 0.6f * Mathf.Sin(i * 1.7f)));
+            if (gefallen && i >= a.RissPlatz)
+            {
+                // das lose Ende schnellt hoch
+                mitte += new Vector3(a.Uhr * (r.Tempo + 2f), a.Uhr * a.Uhr * 9f, 0);
+                dreh = new Basis(Vector3.Back, Mathf.Sin((a.Uhr * 9f) - (i * 0.8f)) * 0.5f) * dreh;
+            }
+            else if (gefallen)
+            {
+                var unten = boden * new Vector3(Mathf.Sin(i * 1.9f) * 0.35f, Anker.RingHoch + Anker.ErstesGlied + (i * Anker.GliedAbstand), 0);
+                unten.Y = _kabel.Boden(unten.X, unten.Z) + 0.15f;
+                mitte = mitte.Lerp(unten, fall);
+                dreh = new Basis(dreh.GetRotationQuaternion().Slerp(new Basis(Vector3.Back, -1.5f).GetRotationQuaternion(), fall));
+            }
+            if (mitte.Y > 19f)
+            {
+                continue;
+            }
+            if (!gefallen)
+            {
+                _ankerPunkte.Add(mitte);
+                _ankerPunkte.Add(mitte + new Vector3(Mathf.Sin(Anker.Neigung), Mathf.Cos(Anker.Neigung), 0) * (Anker.GliedAbstand / 2));
+            }
+            // jedes zweite Glied steht quer, gelbe zeigen immer ihre breite Seite
+            var lage = new Transform3D(dreh * new Basis(Vector3.Up, glied is null ? (i % 2 == 0 ? 0.25f : 1.3f) : 0f), mitte);
+            if (glied is null)
+            {
+                _scharen["glied"].Dazu(lage, new Color(Ketteneisen, 0f));
+            }
+            else if (glied.Auf)
+            {
+                _scharen["glied_auf"].Dazu(lage, new Color(Color.FromHtml("#b98a2c"), 0f));
+            }
+            else
+            {
+                // mit jedem Treffer roter und unruhiger
+                var wund = (float)glied.Treffer / r.Werte.GliedTreffer;
+                _scharen["glied"].Dazu(lage.ScaledLocal(Vector3.One * (1.12f + (0.05f * Mathf.Sin(_zeit * (4f + (wund * 24f)))))), new Color(Color.FromHtml("#ffc21f").Lerp(Color.FromHtml("#ff6a1f"), wund), 0.35f));
+                if (r.Erreichbar(a, glied))
+                {
+                    Licht(mitte + (Vector3.Forward * 0.5f), Color.FromHtml("#ffd34a"), 3.4f, 0.4f + (0.15f * Mathf.Sin(_zeit * 6f)), ohneKern: true);
+                }
+            }
+        }
+        if (a.Zustand == AnkerZustand.Warnt)
+        {
+            // hier setzt er gleich auf
+            Licht(new Vector3(a.X, _abschnitt.KabelHoehe(a.X) + 0.2f, 0.7f), Color.FromHtml("#ff7a3a"), 5f, 0.35f + (0.35f * Mathf.Abs(Mathf.Sin(_zeit * 11f))), ohneKern: true);
+        }
+        if (a.Zustand == AnkerZustand.Schleift || (gefallen && a.Uhr is > 0.9f and < 1.9f))
+        {
+            // aufgewuehlter Sand, in der Schar der Felsen
+            var ab = gefallen ? new Vector3(a.X, _kabel.Boden(a.X, Hinten), Hinten) : new Vector3(a.X, _abschnitt.KabelHoehe(a.X) - 0.2f, 0);
+            for (var i = 0; i < 12; i++)
+            {
+                var t = Mathf.PosMod((_zeit * 1.4f) + (i * 0.381f), 1f);
+                var s = Mathf.PosMod(Mathf.Sin(i * 78.2f) * 43.7f, 1f);
+                var wohin = new Vector3(((s * 4.4f) - 2.2f) * (0.6f + (t * 0.7f)) - (t * 0.9f), Mathf.Sin(t * Mathf.Pi) * (0.5f + (s * 1.1f)), (Mathf.PosMod(s * 7f, 1f) * 1.8f) - 0.6f);
+                _scharen["fels"].Dazu(new Transform3D(new Basis(Vector3.Back, (t * 5f) + i).Scaled(Vector3.One * (0.16f + (0.3f * Mathf.PosMod(s * 3.3f, 1f))) * (1f - (t * 0.5f))), ab + wohin), Sandbrocken);
+            }
         }
     }
 
@@ -577,6 +674,10 @@ public sealed partial class Meereswelt : Node3D
             case Ereignis.NetzWeg: _lichter.Add(new Blitzlicht(ort + Vector3.Back, Signallicht, 5f, 0.4f, true)); break;
             case Ereignis.Entdeckt: _lichter.Add(new Blitzlicht(ort + (Vector3.Back * 1.4f), Signallicht, 7f, 0.5f, false)); break;
             case Ereignis.KrabbeGetroffen: _lichter.Add(new Blitzlicht(ort + (Vector3.Up * 0.5f), Signallicht, 3.4f, 0.25f, false)); break;
+            case Ereignis.AnkerSchlag: _lichter.Add(new Blitzlicht(ort, Color.FromHtml("#ffd9a0"), 7f, 0.35f, true)); break;
+            case Ereignis.AnkerAbprall: _lichter.Add(new Blitzlicht(ort, Color.FromHtml("#dfe6ee"), 2.2f, 0.2f, false)); break;
+            case Ereignis.GliedGetroffen: _lichter.Add(new Blitzlicht(ort, Color.FromHtml("#ffd34a"), 3.6f, 0.25f, false)); break;
+            case Ereignis.GliedAuf: _lichter.Add(new Blitzlicht(ort, Color.FromHtml("#ffc030"), 7f, 0.6f, true)); break;
             case Ereignis.NeuerBruch: _lichter.Add(new Blitzlicht(ort, Color.FromHtml("#ff7a3a"), 5f, 0.4f, true)); break;
         }
     }

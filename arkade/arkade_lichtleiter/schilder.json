@@ -10,5 +10,7 @@
   "hinweis_panzer": {"breite": 5.9, "zeilen": [{"text": "Gepanzerte Krabbe", "tasten": []}, {"text": "Nur Minen vertreiben sie", "tasten": []}]},
   "hinweis_kette": {"breite": 5.3, "zeilen": [{"text": "Großer Knall", "tasten": []}, {"text": "Trifft alles in der Nähe", "tasten": []}]},
   "hinweis_netz": {"breite": 6.8, "zeilen": [{"text": "Netz schneiden", "tasten": ["greifarm"]}, {"text": "Hineinschweben und halten", "tasten": []}]},
-  "hinweis_netzbruch": {"breite": 6.6, "zeilen": [{"text": "Netz über dem Bruch", "tasten": []}, {"text": "Erst schneiden, dann flicken", "tasten": []}]}
+  "hinweis_netzbruch": {"breite": 6.6, "zeilen": [{"text": "Netz über dem Bruch", "tasten": []}, {"text": "Erst schneiden, dann flicken", "tasten": []}]},
+  "hinweis_anker": {"breite": 6.6, "zeilen": [{"text": "Schleppanker", "tasten": []}, {"text": "Er reißt das Kabel auf", "tasten": []}]},
+  "hinweis_glied": {"breite": 7.2, "zeilen": [{"text": "Kette sprengen", "tasten": ["echolot"]}, {"text": "Triff die gelben Glieder", "tasten": []}]}
 }

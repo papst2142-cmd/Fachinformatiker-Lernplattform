@@ -290,7 +290,7 @@ public partial class LichtleiterSpiel : ArkadeSpiel
         _welt.Zeigen(r, (float)dt, _laeuft ? (float)(_rest / Regeln.Takt) : 0f);
         _anzeige.Zeigen(r, _welt.Kamera);
         Zaehlen(delta);
-        _pruefung?.Bild(_schilder, _anzeige.LeistenGross, _welt.Schilder, _welt.Kamera, _welt.Boot, _anzeige.Felder(), dt);
+        _pruefung?.Bild(_schilder, _anzeige.LeistenGross, _welt.Schilder, _welt.Kamera, _welt.Boot, _welt.AnkerPunkte, _anzeige.Felder(), dt);
     }
 
     /// <summary>Am PC faehrt W A S D, die Maus zielt (Nico 24.12.2026): der Punkt der Spielebene unter dem Zeiger, sonst null.</summary>

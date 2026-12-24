@@ -9,7 +9,8 @@
   "qualle_an": 1.8, "qualle_aus": 2.2, "qualle_warnung": 0.6, "qualle_feld": 1.7, "qualle_schub": 5,
   "mine_radius": 0.75, "greif_weite": 2.9, "wurf_tempo": 14, "wurf_weite": 13, "knall_weite": 2.6, "knall_pause": 0.18,
   "netz_breite": 1.9, "netz_hoehe": 2.1, "netz_fahrt": 0.22, "netz_dauer": 0.9,
+  "anker_vorn": 17.5, "anker_hoch": 5, "anker_pause": 2.6, "anker_warnung": 1.1, "anker_senkt": 0.8, "anker_schleift": 5.4, "anker_reisst": 3.8, "anker_geduld": 3, "glied_treffer": 3,
   "kisten_radius": 0.7, "bruch_abstand": 3.5,
   "echolot_zeigt": 5, "echolot_sicht": 1,
-  "punkte_bruch": 100, "punkte_gegner": 50, "punkte_netz": 25, "punkte_kiste": 75, "punkte_balken": 200
+  "punkte_bruch": 100, "punkte_gegner": 50, "punkte_netz": 25, "punkte_anker": 150, "punkte_kiste": 75, "punkte_balken": 200
 }

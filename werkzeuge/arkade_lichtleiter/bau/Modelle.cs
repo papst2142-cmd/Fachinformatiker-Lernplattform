@@ -20,6 +20,10 @@ public static class Modelle
         yield return ("mine", Mine());
         yield return ("kiste", Kiste());
         yield return ("netz", Treibnetz());
+        yield return ("anker", Anker());
+        // Kettenglied, lange Seite nach oben; Farbe und Leuchten (gelb = schwach) kommen je Stueck aus der Meereswelt
+        yield return ("glied", new Netz().Mit("#ffffff", 1f).Ort(ry: 90, gx: 1f, gy: 1.6f, gz: 1f).Reif(0.36f, 0.11f, 10, 5));
+        yield return ("glied_auf", new Netz().Mit("#ffffff", 1f).Ort(ry: 90, gx: 1f, gy: 1.6f, gz: 1.25f).Reif(0.36f, 0.11f, 8, 5, 115, 415));
         yield return ("bruch", Bruch());
         // alte und neue Muffe sind dasselbe Netz, Farbe und Leuchten kommen je Stueck aus der Meereswelt
         yield return ("muffe", new Netz().Mit("#ffffff", 1f).Gedreht(6, (-0.42f, 0.36f), (0.42f, 0.36f)));
@@ -320,6 +324,24 @@ public static class Modelle
         n.Ort(0.62f, 0, 0, gx: 0.26f, gy: 0.3f, gz: 0.3f).Kugel(1f, 1, 0.12f, 4);
         n.Mit("#b0703a").Ort().Stange(new(-0.5f, 0.06f, 0.05f), new(-0.22f, 0.2f, 0.12f), 0.035f, 0.02f, 4);
         n.Stange(new(0.5f, 0.02f, 0.05f), new(0.2f, 0.12f, -0.1f), 0.035f, 0.02f, 4);
+        return n;
+    }
+
+    /// <summary>Schleppanker nach Skizze 5: grauer Schaft und Arme, rostige Querstange, Pflugscharen und Ring. Ursprung unten, Mitte des Rings 4,5 m darueber.</summary>
+    private static Netz Anker()
+    {
+        const string Stahl = "#4a545e", Braun = "#7a4a38", BraunHell = "#8f5a44";
+        var n = new Netz();
+        n.Mit(Stahl).Ort(0, 2.15f, 0).Kasten(0.78f, 3.7f, 0.6f, 0.68f);
+        n.Mit(BraunHell).Ort(0, 3.45f, 0, rz: 4).Kasten(3.3f, 0.42f, 0.42f);
+        n.Mit(Braun).Ort(0, 4.5f, 0, ry: 90).Reif(0.56f, 0.17f, 12, 5);
+        n.Mit(Stahl).Ort(0, 0.32f, 0).Kasten(1.1f, 0.64f, 0.72f, 0.8f);
+        foreach (var s in new[] { -1f, 1f })
+        {
+            n.Mit(Stahl).Ort().Stange(new(0.2f * s, 0.3f, 0), new(1.35f * s, 0.75f, 0), 0.36f, 0.3f, 6);
+            n.Stange(new(1.3f * s, 0.7f, 0), new(1.95f * s, 1.65f, 0), 0.3f, 0.14f, 6);
+            n.Mit(Braun).Ort(1.72f * s, 1.6f, 0, rz: -20 * s).Kasten(1.15f, 1.35f, 0.9f, 0.08f);
+        }
         return n;
     }
 

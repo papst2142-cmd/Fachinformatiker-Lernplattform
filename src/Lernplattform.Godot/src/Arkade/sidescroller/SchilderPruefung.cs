@@ -3,7 +3,7 @@ using Godot;
 namespace Lernplattform.GodotSpiel.Arkade.SideScroller;
 
 /// <summary>
-/// Mit <c>--zaehlen</c>: sieht in jedem Bild nach, ob eine Tafel unter der Anzeige, hinter Stick oder Knoepfen oder hinter dem Boot liegt, und misst,
+/// Mit <c>--zaehlen</c>: sieht in jedem Bild nach, ob eine Tafel unter der Anzeige, hinter Stick oder Knoepfen, hinter dem Boot oder hinter der Ankerkette liegt, und misst,
 /// wie lange jede Tafel ganz zu lesen ist. Gegenprobe: <c>--schild-falsch</c> haengt die Tafeln abwechselnd zu hoch und zu tief, dann muss sie Funde melden.
 /// </summary>
 public sealed class SchilderPruefung(Vector3[] boot)
@@ -14,7 +14,7 @@ public sealed class SchilderPruefung(Vector3[] boot)
     private int _bilder;
     private float _schrift = float.MaxValue, _anzeigeSchrift;
 
-    public void Bild(IReadOnlyDictionary<string, Schildtext> texte, int anzeigeSchrift, Schilder schilder, Camera3D kamera, Transform3D bootLage, IEnumerable<(string Name, Rect2 Wo)> anzeige, double dt)
+    public void Bild(IReadOnlyDictionary<string, Schildtext> texte, int anzeigeSchrift, Schilder schilder, Camera3D kamera, Transform3D bootLage, IReadOnlyList<Vector3> anker, IEnumerable<(string Name, Rect2 Wo)> anzeige, double dt)
     {
         _bilder++;
         var tafeln = schilder.ImBild(kamera).ToList();
@@ -23,6 +23,7 @@ public sealed class SchilderPruefung(Vector3[] boot)
             return;
         }
         var punkte = _boot.Select(p => kamera.UnprojectPosition(bootLage * p)).ToList();
+        var kette = anker.Select(p => kamera.UnprojectPosition(p)).ToList();
         var felder = anzeige.ToList();
         foreach (var (name, wo, ganz) in tafeln)
         {
@@ -34,6 +35,10 @@ public sealed class SchilderPruefung(Vector3[] boot)
             if (punkte.Any(wo.HasPoint))
             {
                 hinter.Add("Boot");
+            }
+            if (kette.Any(wo.HasPoint))
+            {
+                hinter.Add("Ankerkette");
             }
             hinter.AddRange(tafeln.Where(t => t.Name != name && t.Wo.Intersects(wo)).Select(_ => "Tafel"));
             foreach (var h in hinter)
