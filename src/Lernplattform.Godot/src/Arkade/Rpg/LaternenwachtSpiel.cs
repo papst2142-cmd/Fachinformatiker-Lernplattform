@@ -55,6 +55,10 @@ public sealed partial class LaternenwachtSpiel : ArkadeSpiel
         _startzahl = int.TryParse(Angabe("--rpg-startzahl"), NumberStyles.None, CultureInfo.InvariantCulture, out var n) ? n : (int)(Time.GetUnixTimeFromSystem() % 100000);
         if (Hat("--rpg-probe")) { _probe = new RpgProbespieler(_wege) { NutztSeelen = !Hat("--rpg-ohne-seelen") }; }
 
+        // hinter dem Streifen der Anzeige, solange sie im Startfenster noch fehlt; sonst schiene dort Godots Grau durch
+        var grund = new ColorRect { Color = new Color(0.055f, 0.045f, 0.085f), MouseFilter = Control.MouseFilterEnum.Ignore };
+        grund.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);
+        AddChild(grund);
         _rahmen = new SubViewportContainer { Stretch = true, MouseFilter = Control.MouseFilterEnum.Ignore };
         _rahmen.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);
         AddChild(_rahmen);
