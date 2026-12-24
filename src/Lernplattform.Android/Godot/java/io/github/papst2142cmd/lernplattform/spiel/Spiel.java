@@ -53,28 +53,17 @@ public class Spiel extends GodotActivity {
     private boolean leistenGegenprobe;
 
     /**
-     * A 1.67.6 (Weisung EE-W8 A3, Lern-Probe aus den Optionen; die App setzt den Schalter "--leisten-wie-app"): die Zurueck-Geste
-     * muss wie in der App wirken. Bei ausgeblendeten Leisten zeigt der erste Wisch vom Rand die Leisten kurz (Android,
-     * BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE), erst der zweite ist "Zurueck". Die Schleife oben blendete die gezeigten Leisten nach
-     * 100 ms wieder aus, also war jeder Wisch wieder der erste: die Geste kam nie an (Emulator-Probe lernprobe_emulator.sh,
-     * Runde "geste_gegenprobe"). Darum blendet sie in der Lern-Probe nur noch aus, bis die Probe ihr erstes Bild gezeigt hat
-     * (sie schreibt dann godot_start.log): danach zeigt nur noch der Finger die Leisten, und Android blendet sie selbst wieder aus.
+     * A 1.67.6 (Weisung EE-W8 A3, Lern-Probe aus den Optionen; die App setzt den Schalter "--leisten-wie-app"): Systemleisten
+     * wie in der App an lassen. Ursache, warum die Zurueck-Geste am Lenovo nicht beendete: bei ausgeblendeten Leisten
+     * (BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE) nimmt Android den ersten Wisch vom Rand nur zum Zeigen der Leisten, erst ein zweiter
+     * Wisch ist "Zurueck" (Emulator-Probe lernprobe_emulator.sh: ein Wisch beendet mit Leisten, Runde "geste_gegenprobe" ohne
+     * Schalter endet nicht). In der App gibt es diesen ersten Wisch nicht, darum bleiben die Leisten in der Probe an (wie die
+     * Gegenprobe oben; der Godot-Teil schaltet dazu selbst in den Fenstermodus, LernStart).
      */
     private boolean leistenWieApp;
-    private final long startMs = System.currentTimeMillis();
-    private boolean lernProbeBereitGemeldet;
 
-    private boolean lernProbeBereit() {
-        if (!leistenWieApp || ordner == null) {
-            return false;
-        }
-        File log = new File(ordner, "godot_start.log");
-        boolean bereit = log.exists() && log.lastModified() >= startMs - 1000;
-        if (bereit && !lernProbeBereitGemeldet) {
-            lernProbeBereitGemeldet = true;
-            Log.i(TAG, "LEISTEN wie_app=ja ab jetzt (Lern-Probe bereit) pid=" + Process.myPid());
-        }
-        return bereit;
+    private boolean leistenZeigen() {
+        return leistenGegenprobe || leistenWieApp;
     }
     private Boolean leistenVorher;
 
@@ -95,7 +84,7 @@ public class Spiel extends GodotActivity {
             if (sichtbar != null && !sichtbar.equals(leistenVorher)) {
                 Log.i(TAG, "LEISTEN wechsel sichtbar=" + (sichtbar ? "ja" : "nein") + " pid=" + Process.myPid());
                 leistenVorher = sichtbar;
-                if (sichtbar && !leistenGegenprobe && !lernProbeBereit()) {
+                if (sichtbar && !leistenZeigen()) {
                     leistenAus("wieder");
                 }
             }
@@ -228,7 +217,7 @@ public class Spiel extends GodotActivity {
         if (w == null || w.peekDecorView() == null) {
             return;
         }
-        if (!leistenGegenprobe) {
+        if (!leistenZeigen()) {
             if (Build.VERSION.SDK_INT >= 28) {
                 WindowManager.LayoutParams lage = w.getAttributes();
                 lage.layoutInDisplayCutoutMode = WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES;
@@ -284,7 +273,7 @@ public class Spiel extends GodotActivity {
             return;
         }
         Log.i(TAG, "LEISTEN nach=" + anlass + " sichtbar=" + (sichtbar ? "ja" : "nein")
-                + (leistenGegenprobe ? " gegenprobe=ja" : "") + " pid=" + Process.myPid());
+                + (leistenGegenprobe ? " gegenprobe=ja" : "") + (leistenWieApp ? " wie_app=ja" : "") + " pid=" + Process.myPid());
     }
 
     private static boolean gleich(String a, String b) {

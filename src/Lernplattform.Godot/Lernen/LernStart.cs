@@ -52,6 +52,13 @@ public partial class LernStart : Control
                 System.Environment.SetEnvironmentVariable("LERNPLATTFORM_DATEN", datenordner);
             }
         }
+        // A 1.67.6 (EE-W8 A3): am Handy Systemleisten wie in der App (Schalter der App, Spiel.java): sonst nimmt Android den ersten
+        // Wisch der Zurueck-Geste nur zum Zeigen der ausgeblendeten Leisten, und die Geste beendet die Probe scheinbar nicht
+        if (_appOrdner is not null && OS.GetName() == "Android" && OS.GetCmdlineArgs().Contains("--leisten-wie-app"))
+        {
+            DisplayServer.WindowSetMode(DisplayServer.WindowMode.Windowed);
+            GD.Print("LERNPROBE leisten wie_app: Systemleisten an");
+        }
         // A 1.67.6 (EE-W8 A5): Zeichenzeit je Bild (Hauptprozessor und Grafikchip) fuer die Bildlauf-Messung
         RenderingServer.ViewportSetMeasureRenderTime(GetViewport().GetViewportRid(), true);
         LogoRing.AltFuerGegenprobe = _args.Contains("--logo-alt");

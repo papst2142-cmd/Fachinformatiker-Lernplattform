@@ -7,11 +7,11 @@
 #   2 taste_lernen  "Lernen", Zurueck-Taste (-> Startbildschirm), Zurueck -> Ende
 #   3 knopf         "Lernen", Bildlauf (Wischen), Knopf "Zurueck zur App"   -> Ende, Messzeile mit rollen_bilder > 0
 #   4 beenden       "Lernen", "Programm beenden" in der Seitenleiste        -> Ende
-#   5 geste         Gestensteuerung an, zweimal vom linken Rand wischen (der erste Wisch zeigt die ausgeblendeten Leisten, der
-#                   zweite ist "Zurueck", wie in der App) auf dem Startbildschirm -> Ende
+#   5 geste         einmal vom linken Rand wischen (Zurueck-Geste) auf dem Startbildschirm, Leisten wie in der App -> Ende
 #   6 hart          Prozess ":spiel" hart beenden (kill -9)                  -> Messzeile "stand":"laufend" trotzdem da
-#   7 geste_gegenprobe  wie 5, aber die App startet den Godot-Teil ohne "--leisten-wie-app" (Leisten wie im Spiel, wie A 1.67.4):
-#                   die Geste kommt nicht an, die Probe endet NICHT (Beleg der Ursache), danach hart beendet
+#   7 geste_gegenprobe  wie 5, aber die App startet den Godot-Teil ohne "--leisten-wie-app" (Leisten ausgeblendet wie A 1.67.4):
+#                   der eine Wisch zeigt nur die Leisten, die Probe endet NICHT (Beleg der Ursache), danach hart beendet
+# Alle Runden laufen mit Gestensteuerung (wie am Lenovo).
 # Gegen einen Stand ohne die Zeilen "LERNPROBE bereit ..." (A 1.67.4) laeuft es auch (Gegenprobe): dann wird nach fester Wartezeit
 # gedrueckt, Runden ohne Lage der Knoepfe heissen "nicht pruefbar", eine Runde, die nicht endet, wird nach 90 s hart beendet.
 #   lernprobe_emulator.sh <apk> <paketname> <ausgabeordner>
@@ -34,11 +34,22 @@ adb logcat -c
 akt=$(adb shell cmd package resolve-activity --brief -c android.intent.category.LAUNCHER $pkg | tail -n 1 | tr -d '\r')
 adb shell am start -n "$akt" --ei godot_lernprobe $n
 log() { adb logcat -d -s LPSPIEL:I godot:I 2>/dev/null | tr -d '\r'; }
+# nur die Zeilen ab dem Start der laufenden Runde $r (Zaehlen ueber alle Runden war falsch: ein Neustart nach "hart" verschob es)
+logr() { log | sed -n "/lernprobe_start runde=$r\$/,\$p"; }
 # wartet bis Zeile Nummer $2 (1-basiert) mit Muster $1 da ist, hoechstens $3 s; gibt sie aus
 warte_zeile() {
   local s=$SECONDS z
   while [ $((SECONDS - s)) -lt "$3" ]; do
     z=$(log | grep -E "$1" | sed -n "${2}p")
+    [ -n "$z" ] && { echo "$z"; return 0; }
+    sleep 1
+  done
+  return 1
+}
+warte_r() {
+  local s=$SECONDS z
+  while [ $((SECONDS - s)) -lt "$3" ]; do
+    z=$(logr | grep -E "$1" | sed -n "${2}p")
     [ -n "$z" ] && { echo "$z"; return 0; }
     sleep 1
   done
@@ -54,27 +65,27 @@ for r in $(seq 1 $n); do
   warte_zeile "lernprobe_start runde=$r" 1 300 > /dev/null || { echo "RUNDE $r ($art): kein Start"; break; }
   [ -z "$apppid_vorher" ] && apppid_vorher=$(adb shell pidof $pkg | tr -d '\r' | awk '{print $1}')
   # Zeile "LERNPROBE bereit seite=start" dieser Runde (= r-te) oder, ohne sie (alter Stand), feste Wartezeit
-  start=$(warte_zeile "LERNPROBE bereit seite=start" "$r" 90)
+  start=$(warte_r "LERNPROBE bereit seite=start" 1 90)
   [ -n "$start" ] || { echo "RUNDE $r ($art): keine Zeile 'bereit' (alter Stand?), warte 40 s"; sleep 40; }
   sleep 2
   adb exec-out screencap -p > "$aus/runde${r}_start.png" 2>/dev/null || true
   geprueft=ja
   lernen_seite() {
     tippen "$(mitte "$start" lernen)" || return 1
-    lz=$(warte_zeile "LERNPROBE bereit seite=lernen" "$1" 60) || return 1
+    lz=$(warte_r "LERNPROBE bereit seite=lernen" 1 60) || return 1
     sleep 2; adb exec-out screencap -p > "$aus/runde${r}_lernen.png" 2>/dev/null || true
   }
   case $art in
     taste_start) adb shell input keyevent KEYCODE_BACK ;;
     taste_lernen)
-      if [ -n "$start" ] && lernen_seite 1; then
+      if [ -n "$start" ] && lernen_seite; then
         adb shell input keyevent KEYCODE_BACK
-        warte_zeile "LERNPROBE seite=start" 1 20 > /dev/null && echo "RUNDE $r: Zurueck -> Startbildschirm" || echo "RUNDE $r: FEHLER Zurueck blieb auf der Lernseite"
+        warte_r "LERNPROBE seite=start" 1 20 > /dev/null && echo "RUNDE $r: Zurueck -> Startbildschirm" || echo "RUNDE $r: FEHLER Zurueck blieb auf der Lernseite"
         sleep 2; adb exec-out screencap -p > "$aus/runde${r}_zurueck.png" 2>/dev/null || true
         adb shell input keyevent KEYCODE_BACK
       else geprueft="nicht pruefbar"; adb shell input keyevent KEYCODE_BACK; fi ;;
     knopf)
-      if [ -n "$start" ] && lernen_seite 2; then
+      if [ -n "$start" ] && lernen_seite; then
         # Bildlauf im Fragen-Lernen: sechsmal wischen (hoch und runter), wie ein Finger (300 ms je Zug)
         read -r rx ry rb rh <<< "$(echo "$lz" | grep -oE "rollen [0-9]+ [0-9]+ [0-9]+ [0-9]+" | awk '{print $2, $3, $4, $5}')"
         if [ -n "${rh:-}" ]; then
@@ -84,16 +95,16 @@ for r in $(seq 1 $n); do
         tippen "$(mitte "$lz" zurueck_zur_app)"
       else geprueft="nicht pruefbar"; adb shell input keyevent KEYCODE_BACK; fi ;;
     beenden)
-      if [ -n "$start" ] && lernen_seite 3; then tippen "$(mitte "$lz" programm_beenden)"
+      if [ -n "$start" ] && lernen_seite; then tippen "$(mitte "$lz" programm_beenden)"
       else geprueft="nicht pruefbar"; adb shell input keyevent KEYCODE_BACK; fi ;;
     geste|geste_gegenprobe)
+      # EIN Wisch vom linken Rand (wie Nico am Lenovo); Mitte der kurzen Seite liegt in Hoch- und Querlage auf dem Bildschirm
       sleep 2
-      for w in 1 2; do
-        # Mitte der kurzen Seite: liegt in Hoch- und Querlage auf dem Bildschirm
-        kurz=$(( breite < hoehe ? breite : hoehe ))
-        adb shell input swipe 2 $((kurz / 2)) 300 $((kurz / 2)) 250; sleep 1.5
-        adb exec-out screencap -p > "$aus/runde${r}_wisch$w.png" 2>/dev/null || true
-      done ;;
+      echo "RUNDE $r: Leisten $(logr | grep -E 'LEISTEN nach=' | tail -n 1 | grep -oE 'sichtbar=[a-z]+( gegenprobe=ja)?( wie_app=ja)?')"
+      kurz=$(( breite < hoehe ? breite : hoehe ))
+      adb shell input swipe 2 $((kurz / 2)) 300 $((kurz / 2)) 250; sleep 1.5
+      adb exec-out screencap -p > "$aus/runde${r}_wisch.png" 2>/dev/null || true
+      warte_r "LERNPROBE zurueck_taste" 1 15 > /dev/null && echo "RUNDE $r: Geste kam an (zurueck_taste)" || echo "RUNDE $r: Geste kam NICHT an" ;;
     hart)
       sleep 12; p=$(spielpid); echo "RUNDE $r: kill -9 $p"; [ -n "$p" ] && adb shell kill -9 "$p" ;;
   esac
