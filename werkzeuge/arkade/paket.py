@@ -4,7 +4,8 @@
   paket.py <export.pck> <arkade.json der Quelle> <zielordner>
 
 Godot legt beim Export auch Dateien des Projekts dazu (project.binary, uid_cache, Bausteine der App). Hier bleiben nur der eigene
-Ordner arkade/<kennung>/ und die umgewandelten Dateien, auf die er zeigt (.godot/imported, .godot/exported). Danach schreibt es
+Ordner arkade/<kennung>/ und die umgewandelten Dateien, auf die er zeigt (.godot/imported, .godot/exported). Die Kennnummern (UID)
+der eigenen Dateien kommen als arkade/<kennung>/uid.txt mit: die Liste der App darf ein Paket nicht ersetzen. Danach schreibt es
 arkade.json mit der Pruefsumme. Die Pruefung beim Laden (src/Lernplattform.Godot/src/Logik/ArkadePaket.cs) ist davon unabhaengig.
 """
 import hashlib
@@ -58,6 +59,20 @@ def schreiben(kopf, dateien):
     return bytes(k + bytes(daten - len(k)) + inhalt + liste)
 
 
+def kennnummern(d, eigen):
+    """Godots uid_cache.bin (Anzahl, dann je Eintrag Nummer, Laenge, Pfad) als Zeilen „Nummer Pfad“, nur eigene Dateien."""
+    zeilen, p = [], 4
+    for _ in range(struct.unpack_from("<I", d)[0]):
+        nummer, laenge = struct.unpack_from("<QI", d, p)
+        pfad = d[p + 12:p + 12 + laenge].rstrip(b"\0")
+        p += 12 + laenge
+        if pfad.startswith(b"res://" + eigen):
+            zeilen.append(b"%d %s\n" % (nummer, pfad))
+    if not zeilen:
+        sys.exit("FEHLER: keine Kennnummern (UID) fuer das Spiel im Export")
+    return b"".join(sorted(zeilen))
+
+
 def main():
     quelle, kopfdatei, ziel = sys.argv[1:]
     with open(kopfdatei, encoding="utf-8") as f:
@@ -74,6 +89,7 @@ def main():
             for ziel_pfad in re.findall(rb'res://(\.godot/[^"]+)', b):
                 if ziel_pfad in alle and ziel_pfad.startswith(ABLAGE):
                     behalten[ziel_pfad] = alle[ziel_pfad]
+    behalten[eigen + b"uid.txt"] = kennnummern(alle[b".godot/uid_cache.bin"], eigen)
     d = schreiben(kopf, behalten)
     os.makedirs(ziel, exist_ok=True)
     with open(os.path.join(ziel, "spiel.pck"), "wb") as f:

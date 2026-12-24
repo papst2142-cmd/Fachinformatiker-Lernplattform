@@ -41,4 +41,7 @@ public sealed class ArkadeKontext
     /// Bewegungen); null oder Ergebnis null = das Spiel nimmt einen Platzhalter.
     /// </summary>
     public Func<Node3D?>? Figur { get; init; }
+
+    /// <summary>Nimmt kurze Zeilen fuer das Testprotokoll entgegen (was gerade geschieht); null = kein Protokoll, so auch in der App.</summary>
+    public Action<string>? Protokoll { get; init; }
 }

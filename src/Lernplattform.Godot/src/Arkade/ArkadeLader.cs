@@ -25,8 +25,26 @@ public static class ArkadeLader
         {
             return befund with { Status = ArkadeStatus.Beschaedigt, Text = ArkadePaket.TextBeschaedigt, Grund = "Godot laedt das Paket nicht" };
         }
+        Kennnummern(kennung);
         Geladen[kennung] = befund.Kopf!.Stand;
         return befund;
+    }
+
+    /// <summary>
+    /// Kennnummern (UID) der Paket-Dateien bei Godot anmelden: die eigene Liste eines Pakets liest Godot wegen <c>replaceFiles: false</c>
+    /// nicht, es faende die Dateien nur ueber den Pfad und meldete jede einzeln. Vorhandene Nummern der App bleiben unberuehrt.
+    /// </summary>
+    private static void Kennnummern(string kennung)
+    {
+        var eigen = $"res://arkade/{kennung}/";
+        foreach (var zeile in Godot.FileAccess.GetFileAsString(eigen + "uid.txt").Split('\n', StringSplitOptions.RemoveEmptyEntries))
+        {
+            var teile = zeile.Split(' ', 2);
+            if (teile.Length == 2 && long.TryParse(teile[0], out var nummer) && teile[1].StartsWith(eigen, StringComparison.Ordinal) && !ResourceUid.HasId(nummer))
+            {
+                ResourceUid.AddId(nummer, teile[1]);
+            }
+        }
     }
 
     /// <summary>
