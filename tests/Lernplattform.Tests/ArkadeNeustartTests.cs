@@ -117,6 +117,73 @@ public sealed class ArkadeNeustartTests
         }
     }
 
+    /// <summary>
+    /// Nico 24.12.2026: die Schuesse kamen unter der Pistole heraus. Jeder Schuss beginnt an der Muendung und fliegt, wohin der Lauf zeigt, mit jeder
+    /// Waffe, in jeder Lage und Richtung. Dass die gezeichnete Waffe genau dort liegt, misst <c>--muendungsprobe</c> am fertigen Spiel.
+    /// </summary>
+    [Fact]
+    public void Schuss_BeginntAnDerMuendung_InJederLageUndRichtung()
+    {
+        var (gezaehlt, alt) = (0, 0);
+        for (var waffe = 0; waffe < W.Waffen.Count; waffe++)
+        {
+            foreach (var (laufen, springen) in new[] { (0f, false), (1f, false), (-1f, false), (0f, true), (1f, true) })
+            {
+                for (var grad = -180; grad < 180; grad += 15)
+                {
+                    var l = new Lauf(Leer, W, alleWaffen: true) { WaffeNr = waffe };
+                    Laufen(l, 0.2f, laufen, springen);
+                    l.Schritt(new(laufen, false, springen, true, false, false, grad * MathF.PI / 180));
+                    var (x, y) = l.Muendung();
+                    var (dx, dy) = (x - l.X, y - l.Y - Lauf.Anschlag);
+                    Assert.Equal(W.Waffen[waffe].Muendung, MathF.Sqrt((dx * dx) + (dy * dy)), 0.001f);
+                    foreach (var (s, winkel) in l.Schuesse.Zip(W.Waffen[waffe].Winkel))
+                    {
+                        // im selben Schritt ist er schon ein Stueck geflogen: zurueckgerechnet liegt der Anfang auf der Muendung
+                        var weg = W.Waffen[waffe].Weite - s.Rest;
+                        var (c, n) = (s.Vx / W.Waffen[waffe].Tempo, s.Vy / W.Waffen[waffe].Tempo);
+                        Assert.Equal((x, y), (s.X - (c * weg), s.Y - (n * weg)), Nah);
+                        Assert.Equal(0, MathF.IEEERemainder(MathF.Atan2(n, c) - MathF.Atan2(dy, dx) - (winkel * MathF.PI / 180), MathF.Tau), 0.001f);
+                        // Gegenprobe: der alte feste Punkt (1,25 m hoch, 0,6 m vor der Koerpermitte) faellt durch
+                        alt += Nah.Equals((x, y), (l.X + (0.6f * l.Blick), l.Y + 1.25f)) ? 1 : 0;
+                        gezaehlt++;
+                    }
+                }
+            }
+        }
+        Assert.Equal((5 * 24 * 5, 0), (gezaehlt, alt));
+    }
+
+    private static readonly IEqualityComparer<(float X, float Y)> Nah = EqualityComparer<(float X, float Y)>.Create((a, b) => Math.Abs(a.X - b.X) < 0.005f && Math.Abs(a.Y - b.Y) < 0.005f);
+
+    /// <summary>Die Muendung in <c>werte.json</c> ist das vordere Ende des Modells.</summary>
+    [Fact]
+    public void Muendung_IstDasLaufendeDesModells()
+    {
+        Assert.All(W.Waffen, w =>
+        {
+            using var modell = System.Text.Json.JsonDocument.Parse(File.ReadAllText(Path.Combine(Ordner, "grafik", "roboter", w.Modell + ".gltf")));
+            var vorn = modell.RootElement.GetProperty("accessors").EnumerateArray().Where(a => a.TryGetProperty("min", out var min) && min.GetArrayLength() == 3).Min(a => a.GetProperty("min")[0].GetSingle());
+            Assert.Equal(-vorn, w.Lauf[0], 0.002f);
+        });
+    }
+
+    /// <summary>Steckt der Lauf in der Wand, bleibt der Schuss davor; ein Gegner direkt vor der Figur wird trotzdem getroffen.</summary>
+    [Fact]
+    public void Schuss_KommtNichtHinterDerWandHeraus_UndTrifftGanzNah()
+    {
+        for (var waffe = 0; waffe < W.Waffen.Count; waffe++)
+        {
+            var l = new Lauf(Leer with { Sperren = [new("balken", 1, 1.3f, 0, 3)], Gegner = [new("krabbler", 3, 3.01f, 0, false)] }, W, alleWaffen: true) { WaffeNr = waffe };
+            Laufen(l, 1, 1, schiessen: true);
+            Assert.All(l.Schuesse.Where(s => s.Eigen), s => Assert.True(s.X <= 1.3f, $"Waffe {waffe}: {s.X}"));
+            Assert.False(l.Gegner[0].Aus);
+            l = new Lauf(Leer with { Gegner = [new("krabbler", 0.9f, 0.91f, 0, false)] }, W with { Unverwundbar = 9 }, alleWaffen: true) { WaffeNr = waffe };
+            Laufen(l, 2.5f, schiessen: true);
+            Assert.True(l.Gegner[0].Aus, $"Waffe {waffe}");
+        }
+    }
+
     /// <summary>Maus am PC (Nico 24.12.2026): frei zielen, die Figur dreht sich zum Ziel, laeuft aber weiter, wohin die Tasten zeigen.</summary>
     [Theory]
     [InlineData(1, 30, 30, 1)]

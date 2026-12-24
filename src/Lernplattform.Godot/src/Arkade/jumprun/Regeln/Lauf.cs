@@ -685,7 +685,6 @@ public sealed class Lauf
     public const float ZielGrenze = 75 * MathF.PI / 180;
 
     /// <summary>Hoehe der Zielrichtung im Bogenmaß, 0 = geradeaus, nach oben positiv (fuer die Haltung).</summary>
-    public float Zielhoehe => ZielHoch ? MathF.PI / 4 : _ziel is { } z ? MathF.Asin(MathF.Sin(z)) : 0;
 
     /// <summary>Zielrichtung im Bogenmaß (0 = rechts): Maus, sonst schraeg oder geradeaus, mit Zielhilfe auf Touch.</summary>
     public float Zielwinkel()
@@ -766,52 +765,65 @@ public sealed class Lauf
         for (var i = Schuesse.Count - 1; i >= 0; i--)
         {
             var s = Schuesse[i];
-            s.X += s.Vx * Dt;
-            s.Y += s.Vy * Dt;
-            s.Rest -= MathF.Sqrt((s.Vx * s.Vx) + (s.Vy * s.Vy)) * Dt;
-            var weg = s.Rest <= 0 || ImFesten(s.X, s.Y);
-            if (weg && s.Rest > 0)
+            // eigene Schuesse fliegen 0,4 m je Schritt: auch am Anfang und auf halbem Weg nachsehen, sonst sind sie durch duenne Waende hindurch
+            var teile = s.Eigen ? 2 : 1;
+            var weg = s.Eigen && Trifft(s);
+            for (var teil = 0; teil < teile && !weg; teil++)
             {
-                Melden(Was.Aufprall, s.X, s.Y, s.Eigen ? 1 : 0);
-                WandTreffen(s);
-            }
-            if (!weg)
-            {
-                foreach (var g in Gegner)
-                {
-                    // fremde Schuesse treffen nur Minen
-                    if (!g.Aus && (s.Eigen || g.IstMine) && Math.Abs(s.X - g.X) < g.Halb + 0.1f && s.Y > g.Unten - 0.1f && s.Y < g.Oben + 0.15f)
-                    {
-                        g.Leben -= Math.Max(1, s.Schaden);
-                        weg = true;
-                        Melden(Was.GegnerTreffer, s.X, s.Y, Gegner.IndexOf(g));
-                        if (g.Leben <= 0)
-                        {
-                            Abschalten(g);
-                        }
-                        break;
-                    }
-                }
-            }
-            if (!weg && !s.Eigen && Schutz <= 0)
-            {
-                if (PingDa && PingLadung >= 1 && TrifftGleich(s))
-                {
-                    PingLadung -= 1;
-                    weg = true;
-                    Melden(Was.PingFaengt, s.X, s.Y);
-                }
-                else if (Nah(s.X, s.Y, Werte.SchussRadius))
-                {
-                    weg = true;
-                    Treffen();
-                }
+                s.X += s.Vx * Dt / teile;
+                s.Y += s.Vy * Dt / teile;
+                s.Rest -= MathF.Sqrt((s.Vx * s.Vx) + (s.Vy * s.Vy)) * Dt / teile;
+                weg = Trifft(s);
             }
             if (weg)
             {
                 Schuesse.RemoveAt(i);
             }
         }
+    }
+
+    /// <summary>Der Schuss ist am Ende: Wand, Gegner, Ping, Figur oder zu weit geflogen.</summary>
+    private bool Trifft(Schuss s)
+    {
+        var weg = s.Rest <= 0 || ImFesten(s.X, s.Y);
+        if (weg && s.Rest > 0)
+        {
+            Melden(Was.Aufprall, s.X, s.Y, s.Eigen ? 1 : 0);
+            WandTreffen(s);
+        }
+        if (!weg)
+        {
+            foreach (var g in Gegner)
+            {
+                // fremde Schuesse treffen nur Minen
+                if (!g.Aus && (s.Eigen || g.IstMine) && Math.Abs(s.X - g.X) < g.Halb + 0.1f && s.Y > g.Unten - 0.1f && s.Y < g.Oben + 0.15f)
+                {
+                    g.Leben -= Math.Max(1, s.Schaden);
+                    weg = true;
+                    Melden(Was.GegnerTreffer, s.X, s.Y, Gegner.IndexOf(g));
+                    if (g.Leben <= 0)
+                    {
+                        Abschalten(g);
+                    }
+                    break;
+                }
+            }
+        }
+        if (!weg && !s.Eigen && Schutz <= 0)
+        {
+            if (PingDa && PingLadung >= 1 && TrifftGleich(s))
+            {
+                PingLadung -= 1;
+                weg = true;
+                Melden(Was.PingFaengt, s.X, s.Y);
+            }
+            else if (Nah(s.X, s.Y, Werte.SchussRadius))
+            {
+                weg = true;
+                Treffen();
+            }
+        }
+        return weg;
     }
 
     private void WandTreffen(Schuss s)

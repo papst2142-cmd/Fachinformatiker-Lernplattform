@@ -406,6 +406,25 @@ public sealed partial class Neustart
         _hinweise = 0;
         await Weg("Tastatur", an => Taste(Key.D, an), an => Taste(Key.Space, an), an => Taste(Key.J, an), an => Taste(Key.F, an), an => Taste(Key.K, an));
         await Weg("Controller", an => Achse(JoyAxis.LeftX, an ? 1 : 0), an => Knopf(JoyButton.A, an), an => Achse(JoyAxis.TriggerRight, an ? 1 : 0), an => Knopf(JoyButton.X, an), an => Knopf(JoyButton.RightShoulder, an));
+        // wer zuletzt dran war, zielt: die Maus auch in winzigen Schritten, wie sie bei vielen Bildern je Sekunde ankommen
+        async Task Mausschritte(int zahl)
+        {
+            for (var i = 0; i < zahl; i++)
+            {
+                Input.ParseInputEvent(new InputEventMouseMotion { Relative = new(1, 0), Position = GetViewport().GetMousePosition() + Vector2.Right });
+                await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
+            }
+        }
+        Pruefen("Gerät: nach dem Controller zielt die Maus nicht", !Geraet.Maus && Geraet.Jetzt == ArkadeGeraet.Art.Controller);
+        await Mausschritte(2);
+        Pruefen("Gerät, Gegenprobe: zwei Bildpunkte Zittern sind noch keine Maus", !Geraet.Maus);
+        await Mausschritte(6);
+        Pruefen("Gerät: Maus langsam bewegt (ein Bildpunkt je Bild), sie zielt trotz Controller", Geraet.Maus && Geraet.Jetzt == ArkadeGeraet.Art.Tastatur);
+        Achse(JoyAxis.LeftX, 0.8f);
+        await Warten(0.1);
+        Pruefen("Gerät: Stick bewegt, der Controller zielt wieder", !Geraet.Maus && Geraet.Jetzt == ArkadeGeraet.Art.Controller);
+        Achse(JoyAxis.LeftX, 0);
+        await Warten(0.3);
         if (!Kontext.Touch && DisplayServer.GetName() != "headless")
         {
             await Mausprobe();
