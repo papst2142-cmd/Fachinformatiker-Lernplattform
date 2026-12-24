@@ -60,7 +60,8 @@ public sealed partial class WachtAnzeige : Control
     {
         (_zeichen, _schrift, _t, _bildpunkt) = (zeichen, schrift, t, bildpunkt);
         SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
-        MouseFilter = MouseFilterEnum.Ignore;
+        // liegt ueber dem ganzen Bild und laesst jeden Klick ans Spiel durch: darunter schluckte sonst eine Flaeche des Startprogramms die Klicks am oberen Rand
+        MouseFilter = MouseFilterEnum.Pass;
         Runde(welt);
     }
 
