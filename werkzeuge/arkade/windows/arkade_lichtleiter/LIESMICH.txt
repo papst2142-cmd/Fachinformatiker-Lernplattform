@@ -36,8 +36,8 @@ Controller (vor dem Start anschließen)
 
 Ziel
 Flicke jeden Bruch im Kabel, bevor das Lichtsignal dort ankommt. "Ruhig" ist langsamer
-und verzeiht mehr, "Normal" ist zügiger. Leuchtende Schilder am Meeresboden zeigen, welche
-Taste gerade gebraucht wird, passend zu Tastatur oder Controller.
+und verzeiht mehr, "Normal" ist zügiger. Schilder auf hohen Masten im Hintergrund zeigen,
+welche Taste gerade gebraucht wird, passend zu Tastatur oder Controller.
 Im Wrackfeld liegen viele Magnetminen: Ihr Knall trifft alles in der Nähe. Gepanzerte
 Krabben vertreibt nur eine Mine.
 
