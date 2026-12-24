@@ -146,20 +146,26 @@ public sealed class ControllerKanten
         return an;
     }
 
-    /// <summary>Wiederholungen bis zur Zeit <paramref name="t"/> (nur <see cref="ControllerEingabe.Wiederholend"/>), je Aufgabe hoechstens eine je Bild.</summary>
+    /// <summary>
+    /// Wiederholungen bis zur Zeit <paramref name="t"/> (nur <see cref="ControllerEingabe.Wiederholend"/>): je faellige Wiederholung ein
+    /// Eintrag, auch mehrere je Bild, damit das Tempo nicht vom Bildtakt abhaengt (wie die Tastenwiederholung des Systems).
+    /// </summary>
     public List<string> Takt(double t)
     {
         var faellig = new List<string>();
-        foreach (var aufgabe in _gehalten.Keys)
+        foreach (var aufgabe in _gehalten.Keys.ToList())
         {
-            if (ControllerEingabe.Wiederholend.Contains(aufgabe) && _naechste[aufgabe] <= t)
+            if (!ControllerEingabe.Wiederholend.Contains(aufgabe))
+            {
+                continue;
+            }
+            var naechste = _naechste[aufgabe];
+            while (naechste <= t)
             {
                 faellig.Add(aufgabe);
+                naechste += ControllerEingabe.WiederholenAlle;
             }
-        }
-        foreach (var aufgabe in faellig)
-        {
-            _naechste[aufgabe] = Math.Max(_naechste[aufgabe] + ControllerEingabe.WiederholenAlle, t - ControllerEingabe.WiederholenAlle);
+            _naechste[aufgabe] = naechste;
         }
         return faellig;
     }

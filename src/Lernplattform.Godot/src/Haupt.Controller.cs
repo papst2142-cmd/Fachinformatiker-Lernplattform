@@ -2,6 +2,8 @@ using Godot;
 using Lernplattform.Core.Spiel.Probe;
 using Lernplattform.GodotTeil;
 
+using KastenFeld = Lernplattform.GodotSpiel.Kasten;
+
 namespace Lernplattform.GodotSpiel;
 
 /// <summary>
@@ -32,6 +34,9 @@ public partial class Haupt
 
     /// <summary>Wie viele Controller-Aufgaben dieses Prozesses ausgeloest wurden (Eingabe-Probe, Bericht).</summary>
     private int _padAusgeloest;
+
+    /// <summary>Wie viele Wiederholungen gehaltener Kamera-Knoepfe gewirkt haben (Eingabe-Probe).</summary>
+    private int _padWiederholt;
 
     /// <summary>Die Godot-Aktionen nach der aktuellen Belegung (neu bei jeder Aenderung).</summary>
     private static void ControllerAktionenEinrichten()
@@ -270,9 +275,9 @@ public partial class Haupt
         f.PadUmsehen = (kam.X, kam.Y);
         foreach (var aufgabe in _padKanten.Takt(Time.GetTicksMsec() / 1000.0))
         {
-            if (frei)
+            if (frei && f.Aufgabe(aufgabe))
             {
-                f.Aufgabe(aufgabe);
+                _padWiederholt++;
             }
         }
     }
@@ -308,11 +313,22 @@ public partial class Haupt
     private void ControllerFokusSetzen()
     {
         Godot.Control? wurzel = TafelOffen ? _tafelWurzel : HudHandyOffen ? _hudHandyFenster : null;
-        if (wurzel is null || GetViewport().GuiGetFocusOwner() is { } jetzt && wurzel.IsAncestorOf(jetzt))
+        if (wurzel is null)
         {
             return;
         }
-        if (Nachfahren(wurzel).OfType<BaseButton>().FirstOrDefault(k => k.IsVisibleInTree() && !k.Disabled && k.FocusMode != Godot.Control.FocusModeEnum.None) is { } erster)
+        if (GetViewport().GuiGetFocusOwner() is { } jetzt && wurzel.IsAncestorOf(jetzt))
+        {
+            // nach Maus oder Finger ist die Wahl verborgen: der Controller zeigt sie
+            if (!jetzt.HasFocus(true))
+            {
+                jetzt.GrabFocus();
+            }
+            return;
+        }
+        // die Felder der Tafel sind Kasten (Logik/TafelModell gezeichnet), im Handy auch Godot-Knoepfe
+        if (Nachfahren(wurzel).OfType<Godot.Control>().FirstOrDefault(k => k.IsVisibleInTree() && k.FocusMode != Godot.Control.FocusModeEnum.None
+                && k is KastenFeld { Klick: not null } or BaseButton { Disabled: false }) is { } erster)
         {
             erster.GrabFocus();
         }

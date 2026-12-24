@@ -169,8 +169,17 @@ public sealed class ControllerTests : IDisposable
         {
             mal += k.Takt(t).Count(a => a == Tastenbelegung.DrehLinks);
         }
-        // ab 0,4 s etwa 25 je Sekunde, nie Handeln
-        Assert.InRange(mal, 23, 27);
+        // ab 0,4 s 25 je Sekunde, nie Handeln
+        Assert.InRange(mal, 25, 26);
+        // gleiches Tempo bei wenigen Bildern je Sekunde (nachgeholt, nicht gebremst)
+        var langsam = new ControllerKanten();
+        langsam.Setzen(Tastenbelegung.DrehLinks, true, 0);
+        var zahl = 0;
+        for (var t = 0.0; t <= 1.4 + 1e-9; t += 0.125)
+        {
+            zahl += langsam.Takt(t).Count;
+        }
+        Assert.InRange(zahl, 25, 26);
         Assert.DoesNotContain(Tastenbelegung.Handeln, k.Takt(5));
         k.Setzen(Tastenbelegung.DrehLinks, false, 5);
         Assert.Empty(k.Takt(6));

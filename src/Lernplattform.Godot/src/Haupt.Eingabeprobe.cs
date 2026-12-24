@@ -19,6 +19,9 @@ namespace Lernplattform.GodotSpiel;
 /// <item>G: Fokusverlust, waehrend der Stick gehalten wird (Stick muss los sein, danach wieder gehen).</item>
 /// <item>E: beide Sticks zugleich.</item>
 /// <item>K: die Kameraregeln gehoeren zum Spiel des geoeffneten Kerns (nach neuem Kern nie zum alten).</item>
+/// <item>C1..C8 (Patch 2a, SL 631): Controller gehen, Kamera-Stick, Knopf und gehaltener Knopf, Tafel offen (Stick wirkt nicht, B
+/// schliesst, erster Knopf waehlt ein Feld), Fokusverlust, Controller abgezogen, in der Tafel „Controller“ umbelegen und zuruecksetzen
+/// (Haupt.EingabeprobeController.cs).</item>
 /// </list>
 /// Ergebnis <c>EINGABEPROBE OK ...</c> oder <c>EINGABEPROBE FEHLER ...</c>. Gegenprobe <c>--eingabeprobe-ohne-loesung</c> (Stand
 /// A 1.67.1, <see cref="EingabeOhneLoesung"/>) muss FEHLER sein.
@@ -224,7 +227,9 @@ public partial class Haupt
         _epPlan.Add((43.5, () => EpTouch(1, rechts + new Vector2(r * 0.8f, 0), false)));
         _epPlan.Add((43.7, () => EpTouch(0, links + new Vector2(0, -r * 0.8f), false)));
         EpSticktest(44.5, 0, links, r, "E");
-        _epPlan.Add((47.5, () =>
+        // Patch 2a (SL 631, GU-45ax): Controller-Faelle C1..C8 ueber Godots echten Weg (Input.ParseInputEvent)
+        var ende = EpControllerPlanen(48);
+        _epPlan.Add((ende, () =>
         {
             var zeilen = _eingabe.Zeilen(VerloreneLoslassenGesamt);
             foreach (var z in zeilen)

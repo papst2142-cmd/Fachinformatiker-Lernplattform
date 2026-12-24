@@ -3,6 +3,8 @@ using Lernplattform.GodotTeil;
 using Lernplattform.GodotTeil.TafelModell;
 using M = Lernplattform.GodotTeil.TafelModell;
 
+using KastenFeld = Lernplattform.GodotSpiel.Kasten;
+
 namespace Lernplattform.GodotSpiel;
 
 /// <summary>
@@ -281,6 +283,9 @@ public partial class Haupt
             return;
         }
         ((ColorRect)_tafelWurzel!.GetNode("Hinten")).Color = TafelFarbe("bg");
+        // Patch 2a (SL 631): sichtbare Wahl (Controller/Tastatur) merken und nach dem Neubau an dieselbe Stelle setzen
+        KastenFeld.WahlFarbe = TafelFarbe("accent");
+        var wahl = TafelWahlStelle();
         var s = TafelMassstab;
         SchriftSetzen(_tafelKrumen!, 11, "muted", true);
         _tafelKrumen!.Text = t.KrumenText;
@@ -323,6 +328,26 @@ public partial class Haupt
         }
         // nach dem Anordnen die Stelle im Bildlauf wieder setzen (gleiche Seite, neuer Stand)
         Callable.From(() => _tafelRolle.ScrollVertical = stelle).CallDeferred();
+        if (wahl >= 0)
+        {
+            Callable.From(() => TafelWahlSetzen(wahl)).CallDeferred();
+        }
+    }
+
+    /// <summary>Waehlbare Felder der Tafel in Reihenfolge (Kopf und Spalte).</summary>
+    private List<KastenFeld> TafelWaehlbar() =>
+        _tafelWurzel is null ? [] : [.. Nachfahren(_tafelWurzel).OfType<KastenFeld>().Where(k => k.Klick is not null && !k.IsQueuedForDeletion())];
+
+    /// <summary>Stelle der sichtbaren Wahl (Controller/Tastatur) unter den waehlbaren Feldern, -1 = keine.</summary>
+    private int TafelWahlStelle() => TafelWaehlbar().FindIndex(k => k.HasFocus(true));
+
+    private void TafelWahlSetzen(int stelle)
+    {
+        var alle = TafelWaehlbar();
+        if (alle.Count > 0)
+        {
+            alle[Math.Min(stelle, alle.Count - 1)].GrabFocus();
+        }
     }
 
     /// <summary>Nach einer Bedienung (Klick in der Tafel): Modell neu lesen und zeichnen (wie render()).</summary>
