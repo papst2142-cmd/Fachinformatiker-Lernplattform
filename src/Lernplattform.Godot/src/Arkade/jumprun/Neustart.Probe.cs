@@ -7,7 +7,7 @@ namespace Lernplattform.GodotSpiel.Arkade.Jumprun;
 
 /// <summary>
 /// Proben ueber die Kommandozeile des Test-Wirts (nach <c>--</c>), im normalen Spiel ohne Wirkung: <c>--lauf datei</c> spielt gespeicherte
-/// Eingaben (<see cref="Griffe"/>, wie in den Tests), <c>--bei x</c> beginnt an einer Stelle, <c>--waffe 0|1|2</c> gibt alle drei Waffen und feuert mit dieser,
+/// Eingaben (<see cref="Griffe"/>, wie in den Tests), <c>--bei x</c> beginnt an einer Stelle (<c>--hoehe y</c>: auf dem Boden unter dieser Hoehe), <c>--waffe 0|1|2</c> gibt alle drei Waffen und feuert mit dieser,
 /// <c>--alle-waffen</c> gibt sie nur, <c>--abschnitt 2</c> beginnt im zweiten Abschnitt,
 /// <c>--bilder ordner s1,s2,…</c> speichert Bilder zu diesen Sekunden und beendet, <c>--messen</c> meldet Dreiecke und Zeichenaufrufe, <c>--abfahrt</c>
 /// faehrt dazu das ganze Level ohne Spielregeln ab (oben und in den Gaengen darunter, alle Gegner an) und beendet,
@@ -17,7 +17,7 @@ public sealed partial class Neustart
 {
     private string _griffe = "", _bilder = "";
     private readonly Queue<float> _bildZeiten = [];
-    private float _bei = float.NaN;
+    private float _bei = float.NaN, _hoehe = 1.5f;
     private bool _alleWaffen, _messen, _eingabeprobe, _abfahrt, _unten;
     private int _bildNr, _waffeNr = -1;
     private int _dreiecke, _aufrufe;
@@ -34,6 +34,7 @@ public sealed partial class Neustart
         {
             _bildZeiten.Enqueue(float.Parse(s, CultureInfo.InvariantCulture));
         }
+        _hoehe = float.TryParse(Wert("--hoehe"), CultureInfo.InvariantCulture, out var h) ? h : 1.5f;
         _bei = float.TryParse(Wert("--bei"), CultureInfo.InvariantCulture, out var x) ? x : float.NaN;
         _abschnitt = Wert("--abschnitt") == "2" ? 1 : 0;
         _waffeNr = int.TryParse(Wert("--waffe"), out var w) ? w : -1;
@@ -71,7 +72,7 @@ public sealed partial class Neustart
         }
         if (!float.IsNaN(_bei))
         {
-            (_lauf.X, _lauf.Y) = (_bei, Math.Max(0, _lauf.BodenUnter(_bei, 1.5f)));
+            (_lauf.X, _lauf.Y) = (_bei, Math.Max(0, _lauf.BodenUnter(_bei, _hoehe)));
             _lauf.PingDa |= _bei > 117;
             foreach (var d in _level.Dinge.Where(d => d.Art == "pult" && d.X < _bei))
             {
