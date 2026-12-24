@@ -38,19 +38,42 @@ public static class Modelle
     private static Netz Boot()
     {
         var n = new Netz();
-        n.Mit(Orange).Gedreht(12, (-1.42f, 0.34f), (-1.05f, 0.62f), (-0.55f, 0.84f));
-        n.Mit(Weiss).Gedreht(12, (-0.55f, 0.85f), (-0.22f, 0.92f));
-        n.Mit(Orange).Gedreht(12, (-0.22f, 0.91f), (0.25f, 0.92f), (0.72f, 0.82f), (1.05f, 0.64f), (1.32f, 0.4f));
-        // Scheibe vorn oben mit dunklem Rahmen
-        n.Mit(Dunkel).Ort(0.78f, 0.2f, 0, 0, 0, 18).Gedreht(12, (-0.1f, 0.74f), (0.06f, 0.74f));
-        n.Mit(Glas, 0.35f).Ort(0.84f, 0.22f, 0, 0, 0, 18).Gedreht(10, (0f, 0.68f), (0.3f, 0.6f), (0.52f, 0.38f), (0.62f, 0.12f));
+        // Rumpf als eine geschlossene Haut: Schnitte durch ein Ei, die sich nach vorn bis in die Ebene der Scheibe neigen. Scheibe und Rahmen
+        // sitzen auf genau diesem letzten Schnitt, nichts durchdringt sich.
+        const float neigung = 33f;
+        var ringe = new List<Vector3[]>();
+        foreach (var (x, grad) in new[] { (-1.38f, 0f), (-1.15f, 0f), (-0.86f, 0f), (-0.55f, 0f), (-0.22f, 0f), (0.14f, 6f), (0.47f, 15f), (0.79f, 25f), (1.06f, neigung) })
+        {
+            ringe.Add(Schnitt(x, grad, ringe.Count % 2 * 0.5f));
+        }
+        n.Mit(Orange).Haut(ringe[..4]);
+        n.Haut([[.. ringe[0].Select(_ => Netz.Mitte(ringe[0]))], ringe[0]], 1);
+        n.Mit(Weiss).Haut(ringe[3..5], 3);
+        n.Mit(Orange).Haut(ringe[4..], 4);
+        // dunkler Rahmen (vier Seiten) und glatte Glaskuppel
+        var rand = ringe[^1];
+        var vorn = new Vector3(Mathf.Cos(Mathf.DegToRad(neigung)), Mathf.Sin(Mathf.DegToRad(neigung)), 0);
+        Vector3[] Rand(float weit, float vor) => [.. rand.Select(p => Netz.Mitte(rand) + ((p - Netz.Mitte(rand)) * weit) + (vorn * vor))];
+        Vector3[][] rahmen = [Rand(1.05f, -0.07f), Rand(1.05f, 0.07f), Rand(0.93f, 0.07f), Rand(0.93f, -0.07f)];
+        n.Mit(Dunkel);
+        for (var i = 0; i < rand.Length; i++)
+        {
+            var j = (i + 1) % rand.Length;
+            var innen = (rahmen[0][i] + rahmen[2][j]) / 2;
+            for (var k = 0; k < 4; k++)
+            {
+                n.Viereck(rahmen[k][i], rahmen[k][j], rahmen[(k + 1) % 4][j], rahmen[(k + 1) % 4][i], innen);
+            }
+        }
+        n.Mit(Glas, 0.22f).Kuppel(Rand(0.95f, 0.05f), vorn * 0.56f, 6);
         // Turm, Sehrohr, Flosse
         n.Mit("#c97526").Ort(-0.12f, 1.02f, 0).Kasten(0.95f, 0.5f, 0.62f, 0.94f);
         n.Mit(Dunkel).Ort().Stange(new(-0.25f, 1.2f, 0), new(-0.25f, 1.95f, 0), 0.06f, 0.06f, 6);
         n.Mit(Orange).Ort(-1.2f, 0.72f, 0, 0, 0, -32).Kasten(0.62f, 0.14f, 0.5f);
         n.Mit(Orange).Ort(-1.15f, 0f, 0).Kasten(0.4f, 0.1f, 1.7f);
-        // Schutzring der Schraube
-        n.Mit(Dunkel).Ort(-1.62f, 0, 0).Gedreht(10, (-0.2f, 0.6f), (0.14f, 0.52f));
+        // Schutzring der Schraube, offen: man sieht die Fluegel darin
+        n.Mit(Dunkel).Ort(-1.66f, 0, 0);
+        n.Rohr(12, 0.62f, 0.54f, 0.17f);
         // Kufen und Lampe
         foreach (var z in new[] { -0.5f, 0.5f })
         {
@@ -58,8 +81,27 @@ public static class Modelle
             n.Ort(-0.5f, -0.88f, z * 0.9f).Kasten(0.12f, 0.36f, 0.1f);
             n.Ort(0.45f, -0.88f, z * 0.9f).Kasten(0.12f, 0.36f, 0.1f);
         }
-        n.Mit("#ffffff", 1f).Ort(1.12f, -0.52f, 0.3f, 0, 0, -30).Gedreht(8, (0, 0.1f), (0.16f, 0.16f));
+        n.Mit(Dunkel).Ort(1.04f, -0.5f, 0.3f, 0, -20, -25).Kasten(0.16f, 0.26f, 0.32f);
+        n.Mit("#ffffff", 1f).Ort(1.16f, -0.55f, 0.35f, 0, -20, -25, 0.1f, 0.12f, 0.15f).Kugel(1f, 1);
         return n;
+
+        // Schnitt durch das Ei (Halbachsen 1,42 und 0,92 m), um grad nach hinten geneigt; teil = Versatz in Teilungen
+        static Vector3[] Schnitt(float x, float grad, float teil)
+        {
+            const int punkte = 20;
+            const float lang = 1.42f, dick = 0.92f, mitte = -0.02f;
+            var w = Mathf.DegToRad(grad);
+            var hoch = new Vector3(-Mathf.Sin(w), Mathf.Cos(w), 0);
+            var ring = new Vector3[punkte];
+            for (var i = 0; i < punkte; i++)
+            {
+                var u = Mathf.Tau * (i + teil) / punkte;
+                var d = (hoch * Mathf.Cos(u)) + (Vector3.Back * Mathf.Sin(u));
+                var (a, b, c) = ((d.X * d.X / (lang * lang)) + (((d.Y * d.Y) + (d.Z * d.Z)) / (dick * dick)), 2 * d.X * (x - mitte) / (lang * lang), ((x - mitte) * (x - mitte) / (lang * lang)) - 1);
+                ring[i] = new Vector3(x, 0, 0) + (d * ((-b + Mathf.Sqrt((b * b) - (4 * a * c))) / (2 * a)));
+            }
+            return ring;
+        }
     }
 
     private static Netz Schraube()

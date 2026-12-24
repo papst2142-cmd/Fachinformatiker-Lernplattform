@@ -56,6 +56,23 @@ public sealed class Netz
         }
     }
 
+    /// <summary>Dreieck einer runden Flaeche: jede Ecke bekommt ihre eigene Richtung, die Kanten verschwinden (Glas).</summary>
+    private void Rundes(Vector3 a, Vector3 b, Vector3 c, Vector3 na, Vector3 nb, Vector3 nc)
+    {
+        var anfang = _richtung.Count;
+        Dreieck(a, b, c, ((a + b + c) / 3f) - na - nb - nc);
+        if (_richtung.Count == anfang)
+        {
+            return;
+        }
+        var drehen = Lage.Basis.Orthonormalized();
+        for (var i = anfang; i < _richtung.Count; i++)
+        {
+            var e = _ecken[i];
+            _richtung[i] = (drehen * (e.IsEqualApprox(Lage * a) ? na : e.IsEqualApprox(Lage * b) ? nb : nc)).Normalized();
+        }
+    }
+
     public void Viereck(Vector3 a, Vector3 b, Vector3 c, Vector3 d, Vector3 mitte)
     {
         Dreieck(a, b, c, mitte);
@@ -99,6 +116,78 @@ public sealed class Netz
             var w = Mathf.Tau * (s + 0.5f) / seiten;
             return new Vector3(p.X, Mathf.Cos(w) * p.R, Mathf.Sin(w) * p.R);
         }
+    }
+
+    /// <summary>Offenes Rohr um die x-Achse, <paramref name="halb"/> = halbe Laenge.</summary>
+    public Netz Rohr(int seiten, float aussen, float innen, float halb)
+    {
+        Vector2[] q = [new(-halb, aussen), new(halb, aussen), new(halb, innen), new(-halb, innen)];
+        for (var s = 0; s < seiten; s++)
+        {
+            var (a, b) = (Mathf.Tau * s / seiten, Mathf.Tau * (s + 1) / seiten);
+            var kern = (P(new(0, (aussen + innen) / 2), a) + P(new(0, (aussen + innen) / 2), b)) / 2;
+            for (var k = 0; k < 4; k++)
+            {
+                Viereck(P(q[k], a), P(q[k], b), P(q[(k + 1) % 4], b), P(q[(k + 1) % 4], a), kern);
+            }
+        }
+        return this;
+
+        static Vector3 P(Vector2 p, float w) => new(p.X, Mathf.Cos(w) * p.Y, Mathf.Sin(w) * p.Y);
+    }
+
+    /// <summary>
+    /// Haut zwischen Ringen mit gleich vielen Punkten. Jeder zweite Ring ist um eine halbe Teilung versetzt, so entstehen die Dreiecke der Skizze.
+    /// Nachbarn teilen sich dieselben Eckpunkte, darum bleibt die Haut geschlossen.
+    /// </summary>
+    public Netz Haut(IReadOnlyList<Vector3[]> ringe, int ersterRing = 0)
+    {
+        for (var k = 0; k + 1 < ringe.Count; k++)
+        {
+            var (a, b) = (ringe[k], ringe[k + 1]);
+            var mitte = (Mitte(a) + Mitte(b)) / 2;
+            var versetzt = (k + ersterRing) % 2;
+            for (var i = 0; i < a.Length; i++)
+            {
+                var j = (i + 1) % a.Length;
+                if (versetzt == 0)
+                {
+                    Dreieck(a[i], a[j], b[i], mitte);
+                    Dreieck(a[j], b[i], b[j], mitte);
+                }
+                else
+                {
+                    Dreieck(a[i], b[i], b[j], mitte);
+                    Dreieck(a[i], a[j], b[j], mitte);
+                }
+            }
+        }
+        return this;
+    }
+
+    public static Vector3 Mitte(Vector3[] ring) => ring.Aggregate(Vector3.Zero, (s, p) => s + p) / ring.Length;
+
+    /// <summary>Glatte Kuppel genau auf dem Rand <paramref name="rand"/>, Scheitel in Richtung <paramref name="hoch"/>.</summary>
+    public Netz Kuppel(Vector3[] rand, Vector3 hoch, int stufen)
+    {
+        var (m, h) = (Mitte(rand), hoch.Length());
+        var n = hoch / h;
+        (Vector3 Ort, Vector3 Richtung) Punkt(int i, int k)
+        {
+            var w = Mathf.Pi / 2 * k / stufen;
+            var r = rand[i % rand.Length] - m;
+            return (m + (r * Mathf.Cos(w)) + (hoch * Mathf.Sin(w)), (r.Normalized() * Mathf.Cos(w) / r.Length()) + (n * Mathf.Sin(w) / h));
+        }
+        for (var k = 0; k < stufen; k++)
+        {
+            for (var i = 0; i < rand.Length; i++)
+            {
+                var (a, b, c, d) = (Punkt(i, k), Punkt(i + 1, k), Punkt(i + 1, k + 1), Punkt(i, k + 1));
+                Rundes(a.Ort, b.Ort, c.Ort, a.Richtung, b.Richtung, c.Richtung);
+                Rundes(a.Ort, c.Ort, d.Ort, a.Richtung, c.Richtung, d.Richtung);
+            }
+        }
+        return this;
     }
 
     /// <summary>Kegel oder Saeule nach oben.</summary>
