@@ -15,6 +15,11 @@ public sealed partial class ArkadeGeraet : Node
     /// <summary>Es wird mit der Maus gezielt: sie wurde bewegt oder geklickt, seitdem kam kein Controller.</summary>
     public bool Maus { get; private set; }
 
+    /// <summary>So weit (Bildpunkte) muss die Maus wandern, damit sie zielt; ein zitternder Zeiger kommt nie so weit.</summary>
+    public const float MausWeg = 3;
+
+    private Vector2 _weg;
+
     /// <summary>Kommt bei jedem Wechsel zwischen Tastatur, Controller und Finger.</summary>
     public event Action? Gewechselt;
 
@@ -30,7 +35,7 @@ public sealed partial class ArkadeGeraet : Node
     }
 
     /// <summary>Spieler nutzt die Tasten zum Zielen: bis zur naechsten Mausbewegung zielt die Maus nicht mehr.</summary>
-    public void MausAus() => Maus = false;
+    public void MausAus() => (Maus, _weg) = (false, Vector2.Zero);
 
     public override void _Input(InputEvent e)
     {
@@ -39,24 +44,36 @@ public sealed partial class ArkadeGeraet : Node
             // aus Fingern erzeugte Mausereignisse zaehlen nicht
             case InputEventMouse { Device: (int)InputEvent.DeviceIdEmulation }:
                 break;
-            case InputEventMouseMotion m when m.Relative.Length() > 1.5f:
+            case InputEventMouseMotion m:
+                // zusammenzaehlen statt je Bild messen: bei vielen Bildern je Sekunde ist jedes einzelne Stueck kleiner als ein, zwei Bildpunkte
+                _weg += m.Relative;
+                if (_weg.Length() > MausWeg)
+                {
+                    MausAn();
+                }
+                break;
             case InputEventMouseButton { Pressed: true }:
-                Maus = true;
-                Wechseln(Art.Tastatur);
+                MausAn();
                 break;
             case InputEventKey { Pressed: true }:
                 Wechseln(Art.Tastatur);
                 break;
             case InputEventJoypadButton { Pressed: true }:
             case InputEventJoypadMotion j when Math.Abs(j.AxisValue) > 0.5f:
-                Maus = false;
+                MausAus();
                 Wechseln(Art.Controller);
                 break;
             case InputEventScreenTouch { Pressed: true }:
-                Maus = false;
+                MausAus();
                 Wechseln(Art.Finger);
                 break;
         }
+    }
+
+    private void MausAn()
+    {
+        (Maus, _weg) = (true, Vector2.Zero);
+        Wechseln(Art.Tastatur);
     }
 
     private void Wechseln(Art neu)

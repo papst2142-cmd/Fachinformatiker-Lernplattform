@@ -34,6 +34,7 @@ public abstract partial class ArkadeSpiel : Node
         Kontext = kontext;
         Geraet = new ArkadeGeraet(kontext.Touch);
         AddChild(Geraet);
+        AddChild(new ArkadeTon());
         Beginnen();
     }
 

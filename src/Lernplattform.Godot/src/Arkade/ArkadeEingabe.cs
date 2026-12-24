@@ -13,6 +13,8 @@ public static class ArkadeEingabe
     private static readonly List<string> NeueAktionen = [];
     private static readonly List<(string Aktion, InputEvent Ereignis)> NeueEreignisse = [], Beiseite = [];
     private static IReadOnlyDictionary<string, string> _fingerNamen = new Dictionary<string, string>();
+    private const string LinkerStickHoch = "Stick hoch";
+    private static string _controllerZielt = LinkerStickHoch;
 
     public static void Einrichten(Func<string, IReadOnlyList<string>?>? tasten = null)
     {
@@ -72,6 +74,9 @@ public static class ArkadeEingabe
     /// <summary>Wie die Bildschirmknoepfe in diesem Spiel heissen (Aufgabe zu Name), fuer Schilder und Hinweise; nach <see cref="Einrichten"/>.</summary>
     public static void FingerNamen(IReadOnlyDictionary<string, string> namen) => _fingerNamen = namen;
 
+    /// <summary>Womit der Controller in diesem Spiel zielt (fuer Schilder), z. B. „rechter Stick“; nach <see cref="Einrichten"/>.</summary>
+    public static void ControllerZielt(string womit) => _controllerZielt = womit;
+
     /// <summary>Maustaste loest zusaetzlich eine Aufgabe aus; nach <see cref="Einrichten"/>, <see cref="Aufraeumen"/> nimmt sie wieder weg.</summary>
     public static void MausTaste(string aufgabe, MouseButton taste) => Ereignis(aufgabe, new InputEventMouseButton { ButtonIndex = taste, Device = -1 });
 
@@ -103,7 +108,7 @@ public static class ArkadeEingabe
             return geraet switch
             {
                 ArkadeGeraet.Art.Tastatur => [new(ArkadeZeichenForm.MausZeigen, "Maus bewegen")],
-                ArkadeGeraet.Art.Controller => [new(ArkadeZeichenForm.Wort, "Stick hoch")],
+                ArkadeGeraet.Art.Controller => [new(ArkadeZeichenForm.Wort, _controllerZielt)],
                 _ => [new(ArkadeZeichenForm.Wort, "von selbst")],
             };
         }
@@ -188,6 +193,7 @@ public static class ArkadeEingabe
             }
         }
         _fingerNamen = new Dictionary<string, string>();
+        _controllerZielt = LinkerStickHoch;
         Beiseite.Clear();
         NeueEreignisse.Clear();
         NeueAktionen.Clear();
