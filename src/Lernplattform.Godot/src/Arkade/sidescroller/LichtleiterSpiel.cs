@@ -1,11 +1,12 @@
 using System.Text.Json;
 using Godot;
+using Lernplattform.GodotTeil;
 
 namespace Lernplattform.GodotSpiel.Arkade.SideScroller;
 
 /// <summary>
 /// Automatenspiel „Lichtleiter“ (Weisungen ARK-1/ARK-2, Konzept Fassung 3): ein kleines Reparatur-U-Boot flickt ein Internetkabel vor dem
-/// laufenden Signal. Stufe 1 des Konzepts: bisher „Riff“ (am Tag und bei Nacht), „Tangwald“, „Wrackfeld“ und „Netzgrund“. Dieses Skript verbindet <see cref="Regeln"/> (rechnen),
+/// laufenden Signal. Stufe 1 des Konzepts: bisher „Riff“ (am Tag und bei Nacht), „Tangwald“, „Wrackfeld“, „Netzgrund“ und „Ankerplatz“. Dieses Skript verbindet <see cref="Regeln"/> (rechnen),
 /// <see cref="Meereswelt"/> (zeichnen), <see cref="Anzeige"/> und <see cref="Klang"/>; Zahlen, Texte und Modelle kommen aus dem Paket.
 /// Zum Pruefen: <c>--wiedergabe &lt;datei&gt;</c> spielt aufgezeichnete Eingaben ab (<c>--ab &lt;sekunde&gt;</c> springt vor), <c>--zaehlen</c> meldet Dreiecke und Zeichenaufrufe,
 /// <c>--mission &lt;datei ohne .json&gt;</c> waehlt die Mission.
