@@ -14,7 +14,7 @@ public sealed class RpgBewegungen : IDisposable
 {
     public const string SkelettName = "Skelett";
 
-    private static readonly string[] Schleifen = ["Idle", "Jog", "Crouch", "Walk", "Sprint", "Sword_Idle"];
+    private static readonly string[] Schleifen = ["Idle", "Jog", "Crouch", "Walk", "Sprint", "Sword_Idle", "Zombie_Idle", "Zombie_Walk"];
 
     /// <summary>Bewegungen, die auch nur mit dem Oberkoerper ueber den laufenden Beinen gespielt werden.</summary>
     private static readonly string[] NurOben = ["Spell_Simple_Shoot", "Spell_Double_Enter", "Hit_Chest", "Hit_Head"];
@@ -23,10 +23,19 @@ public sealed class RpgBewegungen : IDisposable
 
     public AnimationLibrary Alle { get; } = new();
 
-    public RpgBewegungen(PackedScene datei)
+    public RpgBewegungen(PackedScene datei, PackedScene? weitere = null)
     {
         _quelle = datei.Instantiate<Node3D>();
-        var spieler = _quelle.FindChildren("*", "AnimationPlayer", true, false).OfType<AnimationPlayer>().First();
+        Dazu(_quelle);
+        if (weitere?.Instantiate<Node3D>() is { } mehr) { Dazu(mehr); mehr.Free(); }
+        var skelett = NeuesSkelett();
+        foreach (var name in NurOben) { HuefteEinrechnen(Alle.GetAnimation(name), skelett); }
+        skelett.Free();
+    }
+
+    private void Dazu(Node3D quelle)
+    {
+        var spieler = quelle.FindChildren("*", "AnimationPlayer", true, false).OfType<AnimationPlayer>().First();
         foreach (var name in spieler.GetAnimationList())
         {
             var a = (Animation)spieler.GetAnimation(name).Duplicate();
@@ -40,9 +49,6 @@ public sealed class RpgBewegungen : IDisposable
             if (Array.Exists(Schleifen, s => name.ToString().StartsWith(s, StringComparison.Ordinal))) { a.LoopMode = Animation.LoopModeEnum.Linear; }
             Alle.AddAnimation(name, a);
         }
-        var skelett = NeuesSkelett();
-        foreach (var name in NurOben) { HuefteEinrechnen(Alle.GetAnimation(name), skelett); }
-        skelett.Free();
     }
 
     /// <summary>

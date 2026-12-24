@@ -1,0 +1,463 @@
+using System.Numerics;
+
+namespace Lernplattform.GodotTeil.Arkade.Wacht;
+
+/// <summary>Weg um Hindernisse herum; im Spiel rechnet ihn Godots NavigationServer3D.</summary>
+public interface IWachtWege
+{
+    /// <summary>Punkte bis zum Ziel (ohne den Start); leer = kein Weg.</summary>
+    IReadOnlyList<Vector2> Weg(Vector2 von, Vector2 nach);
+}
+
+/// <summary>
+/// Was der Spieler in einem Takt will. <c>Zeiger</c> ist der Punkt am Boden unter der Maus, <c>Gegner</c> die Nummer des Gegners darunter (0 = keiner).
+/// <c>Klick</c>/<c>Halten</c> ist die linke Maustaste, <c>Schlag</c> schlaegt im Stehen (Umschalt, Controller), <c>Richtung</c> zielt ohne Maus (Stick).
+/// </summary>
+public readonly record struct WachtEingabe(Vector2? Zeiger = null, int Gegner = 0, bool Klick = false, bool Halten = false, bool Schlag = false,
+    Vector2 Gehen = default, Vector2? Richtung = null, bool Seelenhieb = false, bool Eisenhaut = false, bool Laterne = false, bool Ausweichen = false);
+
+public enum HeldTun { Steht, Geht, Schlaegt, Hiebt, Weicht, Faellt }
+
+public enum AschlingTun { Wartet, Kommt, HoltAus, Erholt, Taumelt }
+
+public enum WachtArt { Schlag, Treffer, Zerfallen, HeldGetroffen, HeldGefallen, Seele, Seelenhieb, Eisenhaut, Geheilt, Ausgewichen, ZuWenigSeelen, HalleStill, Nachschub, Bemerkt }
+
+/// <summary>Was in einem Takt geschah, fuer Bild, Ton und Anzeige.</summary>
+public readonly record struct WachtEreignis(WachtArt Art, Vector2 Ort, int Nr = 0, int Wert = 0);
+
+public sealed class Aschling
+{
+    public required int Nr { get; init; }
+    public Vector2 Ort { get; set; }
+    public Vector2 Blick { get; set; } = Vector2.UnitY;
+    public Vector2 Lauf { get; set; }
+    public Vector2 Stoss { get; set; }
+    public int Leben { get; set; }
+    public AschlingTun Tun { get; set; }
+    public float Zeit { get; set; }
+    public int Gruppe { get; init; }
+    internal IReadOnlyList<Vector2> Weg { get; set; } = [];
+    internal int WegBei { get; set; }
+    internal float WegAlter { get; set; } = 99;
+}
+
+public sealed class Seele
+{
+    public required int Nr { get; init; }
+    public Vector2 Ort { get; set; }
+    public float Alter { get; set; }
+}
+
+/// <summary>
+/// Regeln der Laternenwacht ohne Grafik: die Maus fuehrt (Klick auf Boden = hingehen, auf einen Gegner = hinlaufen und schlagen, Halten wiederholt), der
+/// Blick des Helden folgt immer dem Zeiger. Fester Takt, gleiche Eingaben = gleiches Ergebnis.
+/// </summary>
+public sealed class WachtWelt
+{
+    public const float Takt = 1 / 60f;
+
+    /// <summary>So lange bleibt der Held nach dem Treffer noch im Schlag stehen, bevor er wieder laufen darf.</summary>
+    private const float NachTreffer = 0.10f;
+
+    private readonly IWachtWege _wege;
+    private readonly List<Aschling> _gegner = [];
+    private readonly List<Seele> _seelen = [];
+    private readonly List<WachtEreignis> _ereignisse = [];
+    private readonly Random _wuerfel;
+    private IReadOnlyList<Vector2> _weg = [];
+    private int _wegBei, _naechsteNr = 1, _ziel, _hiebe, _nachschub;
+    private Vector2? _gehZiel, _wegZiel;
+    private bool _einmal, _haltenAufGegner, _haltenAufBoden, _getroffenHat;
+    private float _wegAlter, _schlagPause, _ausweichPause, _schutz, _stille, _hiebWunsch;
+    private Vector2 _schlagRichtung, _ausweichRichtung;
+
+    public WachtZahlen Z { get; }
+    public WachtRaum Raum { get; }
+
+    public Vector2 Ort { get; private set; }
+
+    /// <summary>Wohin der Held schaut: zum Zeiger, waehrend eines Schlags zu dem, den er trifft.</summary>
+    public Vector2 Blick { get; private set; } = Vector2.UnitY;
+    public Vector2 Lauf { get; private set; }
+    public HeldTun Tun { get; private set; }
+
+    /// <summary>Sekunden seit Beginn von <see cref="Tun"/>.</summary>
+    public float Zeit { get; private set; }
+    public int Leben { get; private set; }
+    public int Seelenvorrat { get; private set; }
+    public float Eisen { get; private set; }
+    public float Uhr { get; private set; }
+    public int Besiegt { get; private set; }
+
+    /// <summary>Fortlaufende Nummer des Schlags, damit das Bild die Schlaege abwechselt.</summary>
+    public int Schlagnummer => _hiebe;
+    public bool Lebt => Leben > 0;
+    public IReadOnlyList<Aschling> Gegner => _gegner;
+    public IReadOnlyList<Seele> Seelen => _seelen;
+    public IReadOnlyList<WachtEreignis> Ereignisse => _ereignisse;
+
+    /// <summary>Gegner, zu dem der Held gerade laeuft oder den er schlaegt (0 = keiner).</summary>
+    public int Ziel => _ziel;
+    public Vector2? Gehziel => _gehZiel;
+
+    public WachtWelt(WachtZahlen zahlen, WachtRaum raum, IWachtWege wege, int startzahl, bool ohneGegner = false)
+    {
+        (Z, Raum, _wege, _wuerfel) = (zahlen, raum, wege, new Random(startzahl));
+        Ort = WachtRaum.Punkt(raum.Start);
+        (Leben, Seelenvorrat) = (zahlen.Held.Leben, zahlen.Held.SeelenStart);
+        Friedlich = ohneGegner;
+        for (var g = 0; g < raum.Gruppen.Length && !ohneGegner; g++)
+        {
+            foreach (var p in raum.Gruppen[g]) { Neu(WachtRaum.Punkt(p), g, AschlingTun.Wartet); }
+        }
+    }
+
+    /// <summary>Nur zum Pruefen: keine Gegner, auch kein Nachschub.</summary>
+    public bool Friedlich { get; }
+
+    private void Neu(Vector2 ort, int gruppe, AschlingTun tun)
+    {
+        var w = _wuerfel.NextSingle() * MathF.Tau;
+        _gegner.Add(new Aschling { Nr = _naechsteNr++, Ort = ort, Gruppe = gruppe, Leben = Z.Aschling.Leben, Tun = tun, Blick = new(MathF.Sin(w), MathF.Cos(w)), Zeit = _wuerfel.NextSingle() });
+    }
+
+    public Aschling? Finden(int nr) => nr == 0 ? null : _gegner.Find(g => g.Nr == nr);
+
+    private void Melden(WachtArt art, Vector2 ort, int nr = 0, int wert = 0) => _ereignisse.Add(new(art, ort, nr, wert));
+
+    public void Schritt(in WachtEingabe e)
+    {
+        _ereignisse.Clear();
+        Uhr += Takt;
+        Zeit += Takt;
+        _schlagPause -= Takt;
+        _ausweichPause -= Takt;
+        _schutz -= Takt;
+        Eisen = MathF.Max(0, Eisen - Takt);
+        if (Lebt) { HeldSchritt(e); }
+        foreach (var g in _gegner) { GegnerSchritt(g); }
+        Abstand();
+        SeelenSchritt();
+        if (!Friedlich) { NachschubSchritt(); }
+    }
+
+    // ---------- Held ----------
+
+    private void HeldSchritt(in WachtEingabe e)
+    {
+        Auftrag(e);
+        var frueher = Ort;
+        Blicken(e);
+        if (e.Ausweichen && Tun != HeldTun.Weicht && _ausweichPause <= 0) { Ausweichen(e); }
+        if (Tun != HeldTun.Weicht) { Sofort(e); }
+        _hiebWunsch = e.Seelenhieb ? 0.35f : _hiebWunsch - Takt;
+        switch (Tun)
+        {
+            case HeldTun.Weicht:
+                Ort = Raum.Herausschieben(Ort + (_ausweichRichtung * (Z.Held.AusweichWeg / Z.Held.AusweichDauer * Takt)), Z.Held.Radius);
+                if (Zeit >= Z.Held.AusweichDauer) { Werden(HeldTun.Steht); }
+                break;
+            case HeldTun.Schlaegt:
+                if (!_getroffenHat && Zeit >= Z.Schwert.TrifftNach) { _getroffenHat = true; Treffen(); }
+                if (Zeit >= Z.Schwert.TrifftNach + NachTreffer) { Werden(HeldTun.Steht); }
+                break;
+            case HeldTun.Hiebt:
+                if (!_getroffenHat && Zeit >= Z.Seelenhieb.TrifftNach) { _getroffenHat = true; Rundumhieb(); }
+                if (Zeit >= Z.Seelenhieb.Dauer) { Werden(HeldTun.Steht); }
+                break;
+            default:
+                if (_hiebWunsch > 0) { _hiebWunsch = 0; if (Hieben()) { break; } }
+                if (e.Schlag) { _gehZiel = null; _ziel = 0; if (_schlagPause <= 0) { Schlagen(e.Zeiger is { } z && Vector2.Distance(z, Ort) > 0.1f ? z - Ort : Blick); } Gehen(Vector2.Zero); break; }
+                Laufen(e);
+                break;
+        }
+        Lauf = (Ort - frueher) / Takt;
+    }
+
+    /// <summary>Klick und Halten in ein Ziel uebersetzen: Gegner oder Punkt am Boden.</summary>
+    private void Auftrag(in WachtEingabe e)
+    {
+        if (e.Schlag) { return; }
+        if (e.Klick)
+        {
+            (_ziel, _gehZiel) = (e.Gegner, e.Gegner == 0 ? e.Zeiger : null);
+            (_haltenAufGegner, _haltenAufBoden, _einmal) = (e.Gegner != 0, e.Gegner == 0, true);
+        }
+        if (!e.Halten) { (_haltenAufGegner, _haltenAufBoden) = (false, false); }
+        if (_haltenAufBoden && e.Zeiger is { } z) { _gehZiel = z; }
+        if (_haltenAufGegner)
+        {
+            _einmal = true;
+            // der Gegner ist besiegt, die Taste noch gedrueckt: weiter mit dem naechsten unter oder dicht neben dem Zeiger
+            if (_ziel == 0)
+            {
+                _ziel = e.Gegner != 0 ? e.Gegner : e.Zeiger is { } p && _gegner.Where(g => Vector2.Distance(g.Ort, p) < 1.6f).MinBy(g => Vector2.DistanceSquared(g.Ort, p)) is { } nah ? nah.Nr : 0;
+            }
+        }
+        if (e.Gehen.LengthSquared() > 0.01f) { (_ziel, _gehZiel) = (0, null); }
+    }
+
+    private void Blicken(in WachtEingabe e)
+    {
+        if (Tun is HeldTun.Schlaegt) { Blick = _schlagRichtung; return; }
+        if (Tun is HeldTun.Weicht) { return; }
+        Vector2? hin = Finden(e.Gegner) is { } g ? g.Ort - Ort : e.Zeiger is { } z ? z - Ort : e.Richtung ?? (e.Gehen.LengthSquared() > 0.01f ? e.Gehen : null);
+        // genau auf der eigenen Stelle hat der Zeiger keine Richtung
+        if (hin is { } h && h.Length() > (e.Zeiger is null ? 0.01f : 0.12f)) { Blick = Vector2.Normalize(h); }
+    }
+
+    /// <summary>Heilen und Eisenhaut wirken sofort, auch mitten im Laufen oder Schlagen.</summary>
+    private void Sofort(in WachtEingabe e)
+    {
+        if (e.Laterne && Bezahlen(Z.Laterne.Seelen))
+        {
+            var heilt = Math.Min(Z.Laterne.Heilt, Z.Held.Leben - Leben);
+            Leben += heilt;
+            Melden(WachtArt.Geheilt, Ort, 0, heilt);
+        }
+        if (e.Eisenhaut && Bezahlen(Z.Eisenhaut.Seelen)) { Eisen = Z.Eisenhaut.Dauer; Melden(WachtArt.Eisenhaut, Ort); }
+    }
+
+    private bool Hieben()
+    {
+        if (!Bezahlen(Z.Seelenhieb.Seelen)) { return false; }
+        (_gehZiel, _ziel, _getroffenHat) = (null, 0, false);
+        Werden(HeldTun.Hiebt);
+        return true;
+    }
+
+    private bool Bezahlen(int seelen)
+    {
+        if (Seelenvorrat < seelen) { Melden(WachtArt.ZuWenigSeelen, Ort, 0, seelen); return false; }
+        Seelenvorrat -= seelen;
+        return true;
+    }
+
+    private void Laufen(in WachtEingabe e)
+    {
+        if (Finden(_ziel) is { } g)
+        {
+            var ab = g.Ort - Ort;
+            if (ab.Length() <= Z.Schwert.Reichweite + Z.Aschling.Radius)
+            {
+                Gehen(Vector2.Zero);
+                if (_einmal && _schlagPause <= 0) { Schlagen(ab); _einmal = false; if (!_haltenAufGegner) { _ziel = 0; } }
+                return;
+            }
+            Folgen(g.Ort);
+            return;
+        }
+        _ziel = 0;
+        if (_gehZiel is { } z)
+        {
+            z = Raum.Herausschieben(z, Z.Held.Radius);
+            if (Vector2.Distance(z, Ort) < 0.12f) { if (!_haltenAufBoden) { _gehZiel = null; } Gehen(Vector2.Zero); return; }
+            Folgen(z);
+            return;
+        }
+        Gehen(e.Gehen.Length() > 1 ? Vector2.Normalize(e.Gehen) : e.Gehen);
+    }
+
+    private void Folgen(Vector2 ziel)
+    {
+        _wegAlter += Takt;
+        if (Raum.FreieLinie(Ort, ziel, Z.Held.Radius)) { (_weg, _wegBei, _wegZiel) = ([ziel], 0, ziel); }
+        else if (_wegZiel is not { } alt || _weg.Count == 0 || (_wegAlter > 0.12f && Vector2.Distance(alt, ziel) > 0.2f) || _wegBei >= _weg.Count) { (_weg, _wegBei, _wegZiel, _wegAlter) = (_wege.Weg(Ort, ziel), 0, ziel, 0); }
+        while (_wegBei < _weg.Count - 1 && Vector2.Distance(_weg[_wegBei], Ort) < 0.15f) { _wegBei++; }
+        if (_wegBei >= _weg.Count) { Gehen(Vector2.Zero); _gehZiel = null; return; }
+        var hin = _weg[_wegBei] - Ort;
+        var weit = hin.Length();
+        // im letzten Schritt genau ankommen statt um das Ziel zu zittern
+        Gehen(weit < 1e-3f ? Vector2.Zero : hin / weit * MathF.Min(1, weit / (Z.Held.Tempo * Takt)));
+        if (_wegBei == _weg.Count - 1 && weit < 0.1f && Vector2.Distance(Ort, ziel) > 0.3f && !_haltenAufBoden) { _gehZiel = null; }
+    }
+
+    private void Gehen(Vector2 richtung)
+    {
+        Ort = Raum.Herausschieben(Ort + (richtung * (Z.Held.Tempo * Takt)), Z.Held.Radius);
+        var tun = richtung.LengthSquared() > 1e-4f ? HeldTun.Geht : HeldTun.Steht;
+        if (Tun is HeldTun.Steht or HeldTun.Geht && Tun != tun) { Werden(tun); }
+    }
+
+    private void Werden(HeldTun tun) => (Tun, Zeit) = (tun, 0);
+
+    private void Ausweichen(in WachtEingabe e)
+    {
+        var hin = e.Gehen.LengthSquared() > 0.01f ? e.Gehen : e.Zeiger is { } z && Vector2.Distance(z, Ort) > 0.12f ? z - Ort : Blick;
+        _ausweichRichtung = Blick = Vector2.Normalize(hin);
+        _ausweichPause = Z.Held.AusweichPause;
+        (_gehZiel, _ziel) = (null, 0);
+        Werden(HeldTun.Weicht);
+        Melden(WachtArt.Ausgewichen, Ort);
+    }
+
+    private void Schlagen(Vector2 richtung)
+    {
+        _schlagRichtung = Blick = Vector2.Normalize(richtung);
+        _schlagPause = Z.Schwert.Alle;
+        _getroffenHat = false;
+        _hiebe++;
+        Werden(HeldTun.Schlaegt);
+        Melden(WachtArt.Schlag, Ort, _hiebe);
+    }
+
+    /// <summary>Das Schwert trifft einen: den naechsten, der vor der Klinge steht.</summary>
+    private void Treffen()
+    {
+        var halb = MathF.Cos(Z.Schwert.Winkel * MathF.PI / 180);
+        bool Davor(Aschling g) => (g.Ort - Ort) is var ab && ab.Length() <= Z.Schwert.Reichweite + Z.Aschling.Radius + 0.35f && (ab.Length() < 0.2f || Vector2.Dot(Vector2.Normalize(ab), _schlagRichtung) >= halb);
+        if (_gegner.Where(Davor).MinBy(g => Vector2.DistanceSquared(g.Ort, Ort + (_schlagRichtung * 0.8f))) is { } g) { Verletzen(g, Z.Schwert.Schaden, Z.Aschling.Stoss); }
+    }
+
+    private void Rundumhieb()
+    {
+        Melden(WachtArt.Seelenhieb, Ort);
+        foreach (var g in _gegner.Where(g => Vector2.Distance(g.Ort, Ort) <= Z.Seelenhieb.Radius + Z.Aschling.Radius).ToList()) { Verletzen(g, Z.Seelenhieb.Schaden, Z.Seelenhieb.Stoss); }
+    }
+
+    private void Verletzen(Aschling g, int schaden, float stoss)
+    {
+        g.Leben -= schaden;
+        var weg = g.Ort - Ort;
+        g.Stoss = (weg.Length() < 0.01f ? Blick : Vector2.Normalize(weg)) * stoss;
+        (g.Tun, g.Zeit) = (AschlingTun.Taumelt, 0);
+        Melden(WachtArt.Treffer, g.Ort, g.Nr, schaden);
+        Wecken(g.Gruppe);
+        if (g.Leben > 0) { return; }
+        _gegner.Remove(g);
+        if (_ziel == g.Nr) { _ziel = 0; }
+        Besiegt++;
+        _seelen.Add(new Seele { Nr = _naechsteNr++, Ort = Raum.Herausschieben(g.Ort + (Vector2.Normalize(g.Stoss) * 0.5f), 0.3f) });
+        Melden(WachtArt.Zerfallen, g.Ort, g.Nr);
+        if (_gegner.Count == 0) { _stille = 0; Melden(WachtArt.HalleStill, g.Ort); }
+    }
+
+    // ---------- Aschlinge ----------
+
+    private void Wecken(int gruppe)
+    {
+        foreach (var g in _gegner.Where(g => g.Gruppe == gruppe && g.Tun == AschlingTun.Wartet)) { (g.Tun, g.Zeit) = (AschlingTun.Kommt, 0); }
+    }
+
+    private void GegnerSchritt(Aschling g)
+    {
+        var a = Z.Aschling;
+        g.Zeit += Takt;
+        var frueher = g.Ort;
+        if (g.Stoss.LengthSquared() > 0.01f)
+        {
+            g.Ort = Raum.Herausschieben(g.Ort + (g.Stoss * Takt), a.Radius);
+            g.Stoss *= MathF.Exp(-9 * Takt);
+        }
+        var hin = Ort - g.Ort;
+        var weit = hin.Length();
+        var nah = a.Reichweite + Z.Held.Radius + a.Radius;
+        switch (g.Tun)
+        {
+            case AschlingTun.Wartet:
+                if (Lebt && weit < a.Sieht && Raum.FreieLinie(g.Ort, Ort, 0)) { Melden(WachtArt.Bemerkt, g.Ort, g.Nr); Wecken(g.Gruppe); }
+                break;
+            case AschlingTun.Kommt:
+                if (!Lebt) { break; }
+                if (weit <= nah) { g.Blick = Drehen(g.Blick, hin, 12); if (g.Zeit > 0.15f) { (g.Tun, g.Zeit) = (AschlingTun.HoltAus, 0); } break; }
+                GegnerFolgt(g);
+                break;
+            case AschlingTun.HoltAus:
+                g.Blick = Drehen(g.Blick, hin, 3);
+                if (g.Zeit < a.HoltAus) { break; }
+                if (Lebt && weit <= nah + 0.25f && Vector2.Dot(g.Blick, Vector2.Normalize(hin)) > 0.5f) { HeldVerletzen(a.Schaden, g); }
+                (g.Tun, g.Zeit) = (AschlingTun.Erholt, 0);
+                break;
+            case AschlingTun.Erholt: if (g.Zeit >= a.Erholt) { (g.Tun, g.Zeit) = (AschlingTun.Kommt, 0); } break;
+            case AschlingTun.Taumelt: if (g.Zeit >= a.Taumelt) { (g.Tun, g.Zeit) = (AschlingTun.Kommt, 0); } break;
+        }
+        g.Lauf = g.Tun == AschlingTun.Kommt ? (g.Ort - frueher) / Takt : Vector2.Zero;
+    }
+
+    private void GegnerFolgt(Aschling g)
+    {
+        var r = Z.Aschling.Radius;
+        g.WegAlter += Takt;
+        if (Raum.FreieLinie(g.Ort, Ort, r)) { (g.Weg, g.WegBei) = ([Ort], 0); }
+        else if (g.WegAlter > 0.4f || g.WegBei >= g.Weg.Count) { (g.Weg, g.WegBei, g.WegAlter) = (_wege.Weg(g.Ort, Ort), 0, 0); }
+        while (g.WegBei < g.Weg.Count - 1 && Vector2.Distance(g.Weg[g.WegBei], g.Ort) < 0.2f) { g.WegBei++; }
+        if (g.WegBei >= g.Weg.Count) { return; }
+        var hin = g.Weg[g.WegBei] - g.Ort;
+        if (hin.Length() < 0.01f) { return; }
+        g.Blick = Drehen(g.Blick, hin, 9);
+        g.Ort = Raum.Herausschieben(g.Ort + (Vector2.Normalize(hin) * (Z.Aschling.Tempo * Takt)), r);
+    }
+
+    private static Vector2 Drehen(Vector2 blick, Vector2 hin, float tempo)
+    {
+        if (hin.LengthSquared() < 1e-6f) { return blick; }
+        var (von, nach) = (MathF.Atan2(blick.X, blick.Y), MathF.Atan2(hin.X, hin.Y));
+        var w = von + Math.Clamp(MathF.IEEERemainder(nach - von, MathF.Tau), -tempo * Takt, tempo * Takt);
+        return new(MathF.Sin(w), MathF.Cos(w));
+    }
+
+    private void HeldVerletzen(int schaden, Aschling von)
+    {
+        if (Tun == HeldTun.Weicht || _schutz > 0) { return; }
+        if (Eisen > 0) { schaden = (int)MathF.Ceiling(schaden * Z.Eisenhaut.Anteil); }
+        Leben = Math.Max(0, Leben - schaden);
+        _schutz = Z.Held.SchutzNachTreffer;
+        Melden(WachtArt.HeldGetroffen, Ort, von.Nr, schaden);
+        if (Leben > 0) { return; }
+        (_gehZiel, _ziel, Lauf) = (null, 0, Vector2.Zero);
+        Werden(HeldTun.Faellt);
+        Melden(WachtArt.HeldGefallen, Ort);
+    }
+
+    /// <summary>Niemand steht im anderen: Aschlinge weichen einander und dem Helden aus, der Held ist der schwerere.</summary>
+    private void Abstand()
+    {
+        var r = Z.Aschling.Radius;
+        for (var i = 0; i < _gegner.Count; i++)
+        {
+            for (var k = i + 1; k < _gegner.Count; k++)
+            {
+                var ab = _gegner[k].Ort - _gegner[i].Ort;
+                var fehlt = (2 * r) + 0.25f - ab.Length();
+                if (fehlt <= 0) { continue; }
+                var hin = ab.Length() < 1e-3f ? new Vector2(1, 0) : Vector2.Normalize(ab);
+                _gegner[i].Ort = Raum.Herausschieben(_gegner[i].Ort - (hin * (fehlt * 0.25f)), r);
+                _gegner[k].Ort = Raum.Herausschieben(_gegner[k].Ort + (hin * (fehlt * 0.25f)), r);
+            }
+            if (Tun == HeldTun.Weicht || !Lebt) { continue; }
+            var g = _gegner[i];
+            var zum = g.Ort - Ort;
+            var eng = Z.Held.Radius + r + 0.22f - zum.Length();
+            if (eng <= 0) { continue; }
+            var raus = zum.Length() < 1e-3f ? Blick : Vector2.Normalize(zum);
+            g.Ort = Raum.Herausschieben(g.Ort + (raus * (eng * 0.6f)), r);
+            Ort = Raum.Herausschieben(Ort - (raus * (eng * 0.2f)), Z.Held.Radius);
+        }
+    }
+
+    // ---------- Seelen und Nachschub ----------
+
+    private void SeelenSchritt()
+    {
+        for (var i = _seelen.Count - 1; i >= 0; i--)
+        {
+            var s = _seelen[i];
+            s.Alter += Takt;
+            var ab = Ort - s.Ort;
+            if (!Lebt || Seelenvorrat >= Z.Held.SeelenGrenze || s.Alter < 0.35f) { continue; }
+            if (ab.Length() < Z.SeeleNehmen) { _seelen.RemoveAt(i); Seelenvorrat++; Melden(WachtArt.Seele, s.Ort, s.Nr); }
+            else if (ab.Length() < Z.SeeleAnziehen) { s.Ort += Vector2.Normalize(ab) * (7 * Takt); }
+        }
+    }
+
+    private void NachschubSchritt()
+    {
+        if (_gegner.Count > 0 || !Lebt) { return; }
+        _stille += Takt;
+        if (_stille < Raum.NachschubPause) { return; }
+        var n = Raum.Nachschub[Math.Min(_nachschub++, Raum.Nachschub.Length - 1)];
+        var tor = WachtRaum.Punkt(Raum.Tor);
+        for (var i = 0; i < n; i++) { Neu(Raum.Herausschieben(tor + new Vector2(0.4f + (0.9f * (i / 3)), ((i % 3) - 1) * 0.95f), Z.Aschling.Radius), 100 + _nachschub, AschlingTun.Kommt); }
+        Melden(WachtArt.Nachschub, tor, 0, n);
+    }
+}

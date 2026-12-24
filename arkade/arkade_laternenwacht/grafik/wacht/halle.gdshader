@@ -1,0 +1,38 @@
+shader_type spatial;
+// Die ganze Halle in einem Zeichenaufruf: Farbbilder und Oberflaechen liegen als Stapel uebereinander, UV2.x sagt je Ecke, welche Ebene gilt
+// (0 Mauer, 1 Boden, 2 Rahmenstein, 3 = einfarbig aus der Ecke). Eckenfarbe a = die Stelle leuchtet selbst.
+render_mode specular_schlick_ggx;
+
+uniform sampler2DArray farben : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
+uniform sampler2DArray richtungen : hint_normal, filter_linear_mipmap, repeat_enable;
+uniform sampler2D zeichen : filter_linear_mipmap, repeat_disable;
+uniform vec3 zeichen_ort = vec3(0.0);
+
+varying flat float ebene;
+varying vec3 welt;
+
+void vertex() {
+	ebene = UV2.x;
+	welt = VERTEX;
+}
+
+void fragment() {
+	vec3 c = COLOR.rgb;
+	ROUGHNESS = 0.9;
+	if (ebene < 2.5) {
+		c *= texture(farben, vec3(UV, ebene)).rgb;
+		NORMAL_MAP = texture(richtungen, vec3(UV, ebene)).rgb;
+		NORMAL_MAP_DEPTH = 1.0;
+		ROUGHNESS = 0.82;
+		if (ebene > 0.5 && ebene < 1.5) {
+			// eingelegtes Zeichen im Boden
+			vec2 z = (welt.xz - zeichen_ort.xy) / (2.0 * zeichen_ort.z) + 0.5;
+			float m = texture(zeichen, z).r * step(abs(z.x - 0.5), 0.5) * step(abs(z.y - 0.5), 0.5);
+			c = mix(c, vec3(0.69, 0.48, 0.19), m * 0.30);
+			ROUGHNESS = mix(ROUGHNESS, 0.5, m);
+		}
+	}
+	SPECULAR = 0.35;
+	ALBEDO = c * (1.0 - COLOR.a);
+	EMISSION = c * COLOR.a * 1.6;
+}

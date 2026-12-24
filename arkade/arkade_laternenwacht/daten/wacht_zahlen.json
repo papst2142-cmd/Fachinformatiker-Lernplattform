@@ -1,0 +1,10 @@
+{
+ "held": { "leben": 100, "tempo": 4.8, "radius": 0.36, "seelen_start": 4, "seelen_grenze": 10, "ausweich_weg": 3.6, "ausweich_dauer": 0.4, "ausweich_pause": 0.9, "schutz_nach_treffer": 0.4 },
+ "schwert": { "schaden": 10, "alle": 0.45, "trifft_nach": 0.17, "reichweite": 1.25, "winkel": 70 },
+ "seelenhieb": { "seelen": 2, "schaden": 20, "radius": 2.6, "dauer": 0.55, "trifft_nach": 0.24, "stoss": 9 },
+ "eisenhaut": { "seelen": 3, "dauer": 6, "anteil": 0.5 },
+ "laterne": { "seelen": 3, "heilt": 30 },
+ "aschling": { "leben": 20, "tempo": 3.3, "radius": 0.34, "schaden": 8, "holt_aus": 0.5, "erholt": 0.9, "reichweite": 0.75, "sieht": 7.5, "taumelt": 0.28, "stoss": 3.5 },
+ "seele_anziehen": 2.0,
+ "seele_nehmen": 0.55
+}

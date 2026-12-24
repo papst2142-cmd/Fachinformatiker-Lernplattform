@@ -1,0 +1,83 @@
+using System.Numerics;
+using System.Text.Json;
+using System.Text.Json.Serialization;
+
+namespace Lernplattform.GodotTeil.Arkade.Wacht;
+
+/// <summary>Alle Zahlen der Laternenwacht (<c>daten/wacht_zahlen.json</c>); eine fehlende Angabe ist ein Fehler, keine Null.</summary>
+public sealed record WachtZahlen(WachtZahlen.HeldWerte Held, WachtZahlen.SchwertWerte Schwert, WachtZahlen.HiebWerte Seelenhieb, WachtZahlen.EisenWerte Eisenhaut,
+    WachtZahlen.LaternenWerte Laterne, WachtZahlen.AschlingWerte Aschling, float SeeleAnziehen, float SeeleNehmen)
+{
+    public sealed record HeldWerte(int Leben, float Tempo, float Radius, int SeelenStart, int SeelenGrenze, float AusweichWeg, float AusweichDauer, float AusweichPause, float SchutzNachTreffer);
+    public sealed record SchwertWerte(int Schaden, float Alle, float TrifftNach, float Reichweite, float Winkel);
+    public sealed record HiebWerte(int Seelen, int Schaden, float Radius, float Dauer, float TrifftNach, float Stoss);
+    public sealed record EisenWerte(int Seelen, float Dauer, float Anteil);
+    public sealed record LaternenWerte(int Seelen, int Heilt);
+    public sealed record AschlingWerte(int Leben, float Tempo, float Radius, int Schaden, float HoltAus, float Erholt, float Reichweite, float Sieht, float Taumelt, float Stoss);
+
+    public static WachtZahlen Lesen(string json) => WachtJson.Lesen<WachtZahlen>(json);
+}
+
+/// <summary>Eine Halle (<c>daten/wacht_halle.json</c>): Masse in Metern, x nach rechts hinten, y nach links vorn, Ursprung in der hinteren Ecke.</summary>
+public sealed record WachtRaum(string Name, float Breite, float Tiefe, float[] Start, float[] Zeichen, WachtRaum.Saeule[] Saeulen, float[][] Feuer, float[][] Kerzen, WachtRaum.Ding[] Dinge,
+    WachtRaum.Bogen[] BoegenHinten, WachtRaum.Bogen[] BoegenLinks, float[] Tor, float[][][] Gruppen, float NachschubPause, int[] Nachschub)
+{
+    public sealed record Saeule(float[] Ort, float Hoch);
+    public sealed record Ding(string Teil, float[] Ort, float Drehung, float Groesse, float Radius);
+
+    /// <summary>Oeffnung in einer Mauer; <c>Art</c>: leer = Fenster ins Mondlicht, <c>gang</c> = dunkler Gang, <c>glut</c> = das rote Tor.</summary>
+    public sealed record Bogen(float Bei, float Breite, float Hoch, float Ab = 0, string Art = "");
+
+    public const float SaeulenRadius = 0.62f, FeuerRadius = 0.42f, Rand = 0.12f;
+
+    public static Vector2 Punkt(float[] p) => new(p[0], p[1]);
+
+    /// <summary>Alles, wogegen man laeuft, als Kreise.</summary>
+    [JsonIgnore]
+    public IReadOnlyList<(Vector2 Ort, float Radius)> Kreise { get; private init; } = [];
+
+    public static WachtRaum Lesen(string json)
+    {
+        var r = WachtJson.Lesen<WachtRaum>(json);
+        r = r with { Kreise = [.. r.Saeulen.Select(s => (Punkt(s.Ort), SaeulenRadius)), .. r.Feuer.Select(f => (Punkt(f), FeuerRadius)), .. r.Dinge.Select(d => (Punkt(d.Ort), d.Radius))] };
+        foreach (var p in r.Gruppen.SelectMany(g => g).Append(r.Start).Append(r.Tor))
+        {
+            if (!r.Frei(Punkt(p), 0.3f)) { throw new JsonException($"Platz {p[0]}/{p[1]} liegt in etwas Festem"); }
+        }
+        return r;
+    }
+
+    public bool Frei(Vector2 p, float radius) =>
+        p.X >= radius && p.Y >= radius && p.X <= Breite - radius && p.Y <= Tiefe - radius && Kreise.All(k => Vector2.Distance(k.Ort, p) >= k.Radius + radius);
+
+    /// <summary>Kommt man auf gerader Linie hin?</summary>
+    public bool FreieLinie(Vector2 von, Vector2 nach, float radius)
+    {
+        var d = nach - von;
+        foreach (var (ort, r) in Kreise)
+        {
+            var t = d.LengthSquared() < 1e-6f ? 0 : Math.Clamp(Vector2.Dot(ort - von, d) / d.LengthSquared(), 0, 1);
+            if (Vector2.Distance(von + (d * t), ort) < r + radius) { return false; }
+        }
+        return true;
+    }
+
+    /// <summary>Aus Mauern und festen Dingen herausschieben.</summary>
+    public Vector2 Herausschieben(Vector2 p, float radius)
+    {
+        foreach (var (ort, r) in Kreise)
+        {
+            var ab = p - ort;
+            var weit = ab.Length();
+            if (weit < r + radius) { p = ort + ((weit < 1e-4f ? Vector2.UnitX : ab / weit) * (r + radius)); }
+        }
+        return Vector2.Clamp(p, new(radius + Rand), new(Breite - radius - Rand, Tiefe - radius - Rand));
+    }
+}
+
+internal static class WachtJson
+{
+    private static readonly JsonSerializerOptions Art = new() { PropertyNamingPolicy = JsonNamingPolicy.SnakeCaseLower, RespectRequiredConstructorParameters = true, RespectNullableAnnotations = true, UnmappedMemberHandling = JsonUnmappedMemberHandling.Disallow };
+
+    public static T Lesen<T>(string json) => JsonSerializer.Deserialize<T>(json, Art) ?? throw new JsonException("leer");
+}
