@@ -1,5 +1,5 @@
 {
-  "hinweis_schweben": {"text": "Schweben", "tasten": ["schweben"], "breite": 4.6},
+  "hinweis_schweben": {"text": "Schweben", "tasten": ["schweben"], "breite": 5.2},
   "hinweis_flicken": {"text": "Bruch flicken: halten", "tasten": ["greifarm"], "breite": 5.8},
   "hinweis_kiste": {"text": "Bonuskiste einsammeln", "tasten": [], "breite": 5.2},
   "hinweis_krabbe": {"text": "Krabbe wegdrängen", "tasten": ["echolot"], "breite": 6.2},
