@@ -10,7 +10,7 @@ namespace Lernplattform.GodotSpiel.Arkade;
 /// </summary>
 public sealed partial class ArkadeSchild : Node3D
 {
-    /// <param name="Text">Was man tut, z. B. „Springen“.</param>
+    /// <param name="Text">Was man tut, z. B. „Springen“. Leer = nur die kleine Zeile, ohne Platz darueber.</param>
     /// <param name="Aufgaben">Aufgaben aus <see cref="ArkadeBelegung"/>, deren Tasten daneben stehen (leer = nur Text).</param>
     /// <param name="Klein">Zweite, kleinere Zeile.</param>
     public sealed record Zeile(string Text, IReadOnlyList<string> Aufgaben, string Klein = "");
@@ -22,6 +22,8 @@ public sealed partial class ArkadeSchild : Node3D
     private readonly Vector2 _groesse;
     private int _lauf;
 
+    private static float HochText(Zeile z) => z.Text.Length > 0 ? Hoch : 0;
+
     public ArkadeSchild()
     {
     }
@@ -30,7 +32,7 @@ public sealed partial class ArkadeSchild : Node3D
     public ArkadeSchild(ArkadeGeraet geraet, IReadOnlyList<Zeile> zeilen, float breite = 4.6f, float unterkante = 2.2f)
     {
         (_geraet, _zeilen) = (geraet, zeilen);
-        _groesse = new(breite, (2 * Rand) + zeilen.Sum(z => Hoch + (z.Klein.Length > 0 ? HochKlein : 0)));
+        _groesse = new(breite, (2 * Rand) + zeilen.Sum(z => HochText(z) + (z.Klein.Length > 0 ? HochKlein : 0)));
         var mitte = unterkante + (_groesse.Y / 2);
         var st = new SurfaceTool();
         st.Begin(Mesh.PrimitiveType.Triangles);
@@ -99,7 +101,7 @@ public sealed partial class ArkadeSchild : Node3D
             var y = Rand * JeMeter;
             foreach (var z in Zeilen)
             {
-                var h = Hoch * JeMeter;
+                var h = HochText(z) * JeMeter;
                 // „Stick“ fuer links und rechts nur einmal, eine Taste darf doppelt stehen (zweimal druecken)
                 var zeichen = z.Aufgaben.SelectMany(a => ArkadeEingabe.Zeichen(a, Art)).ToList();
                 zeichen = [.. zeichen.Where((s, i) => s.Form != ArkadeZeichenForm.Wort || zeichen.IndexOf(s) == i)];
