@@ -55,6 +55,8 @@ public partial class LichtleiterSpiel : ArkadeSpiel
         _anzeige.PauseGedrueckt += Pausieren;
         AddChild(_anzeige);
         Input.JoyConnectionChanged += ControllerWechsel;
+        // auf den Schildern steht, was auf den Bildschirmknoepfen dieses Spiels steht
+        ArkadeEingabe.FingerNamen(Tasten.Schweben.Select(a => (a, "Stick")).Append((Tasten.Echolot, _texte["echolot"])).Append((Tasten.Greifarm, _texte["greifarm"])).ToDictionary(n => n.Item1, n => n.Item2));
         var angaben = OS.GetCmdlineUserArgs();
         MissionWaehlen(Array.IndexOf(angaben, "--mission") is >= 0 and var n && n + 1 < angaben.Length ? _missionen.FindIndex(m => m.Datei == angaben[n + 1]) : 0);
         _zaehlen = angaben.Contains("--zaehlen");
