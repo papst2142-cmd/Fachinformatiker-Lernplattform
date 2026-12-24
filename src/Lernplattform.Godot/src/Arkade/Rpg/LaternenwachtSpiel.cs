@@ -13,7 +13,7 @@ namespace Lernplattform.GodotSpiel.Arkade.Rpg;
 /// Regeln (<see cref="RpgWelt"/>), Bild, Eingabe, Anzeige und Ton zusammen. Grafikstufe niedrig zeigt dieselbe 3D-Szene klein berechnet
 /// als Pixel-Optik, sonst volles 3D; in der Pause laesst sich das umschalten.
 /// Angaben nur zum Pruefen: <c>--rpg-probe</c> (automatischer Spieler), <c>--rpg-startzahl n</c>, <c>--rpg-bilder ordner s1,s2,…</c>
-/// (Bilder nach Spielsekunden, danach Ende), <c>--rpg-tafel beginn|pause|ende</c>.
+/// (Bilder nach Spielsekunden, danach Ende), <c>--rpg-tafel beginn|pause</c>, <c>--rpg-nah 0.5</c> (Kamera naeher).
 /// </summary>
 public sealed partial class LaternenwachtSpiel : ArkadeSpiel
 {
@@ -52,7 +52,7 @@ public sealed partial class LaternenwachtSpiel : ArkadeSpiel
         if (Hat("--rpg-probe")) { _probe = new RpgProbespieler(_wege); }
 
         _rahmen = new SubViewportContainer { Stretch = true, MouseFilter = Control.MouseFilterEnum.Ignore };
-        _rahmen.SetAnchorsPreset(Control.LayoutPreset.FullRect);
+        _rahmen.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);
         AddChild(_rahmen);
         _bild = new SubViewport { OwnWorld3D = true, HandleInputLocally = false, AudioListenerEnable3D = false };
         _rahmen.AddChild(_bild);
@@ -97,6 +97,7 @@ public sealed partial class LaternenwachtSpiel : ArkadeSpiel
         _buehne = new RpgBuehne();
         _bild.AddChild(_buehne);
         _buehne.Aufbauen(_ordner, _welt, _pixel ? ArkadeGrafik.Niedrig : Kontext.Grafik, Kontext.Figur);
+        if (Angabe("--rpg-nah") is { } nah) { _buehne.Naehe = float.Parse(nah, CultureInfo.InvariantCulture); }
     }
 
     // ---------- Darstellung ----------
@@ -118,6 +119,7 @@ public sealed partial class LaternenwachtSpiel : ArkadeSpiel
     private void BeginnTafel()
     {
         _tafel.Zeigen(T("titel"), T("geschichte"), Steuertext(), (T("los"), Spielen), (T("verlassen"), Verlassen));
+        _anzeige.Visible = false;
         MausZeigen(true);
     }
 
@@ -134,6 +136,7 @@ public sealed partial class LaternenwachtSpiel : ArkadeSpiel
     private void Spielen()
     {
         _tafel.Schliessen();
+        _anzeige.Visible = true;
         _steuerung.Loslassen();
         _laeuft = true;
         _ton.MusikLeise(false);
@@ -292,8 +295,15 @@ public sealed partial class LaternenwachtSpiel : ArkadeSpiel
         foreach (var s in (Angabe("--rpg-bilder", 2) ?? "0").Split(','))
         {
             var soll = float.Parse(s, CultureInfo.InvariantCulture);
-            while (_laeuft && _welt.Zeit < soll) { await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame); }
+            // bis kurz vor dem Bild nur rechnen, nicht zeichnen (im Container ohne Grafikchip sonst sehr langsam)
+            RenderingServer.RenderLoopEnabled = false;
+            while (_laeuft && _welt.Zeit < soll)
+            {
+                Engine.TimeScale = _welt.Zeit < soll - 1.2f ? 3 : 1;
+                await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
+            }
             if (Angabe("--rpg-tafel") == "pause" && _laeuft) { Pause(); }
+            RenderingServer.RenderLoopEnabled = true;
             await Bild(s.Replace('.', '_'));
         }
         GetTree().Quit();

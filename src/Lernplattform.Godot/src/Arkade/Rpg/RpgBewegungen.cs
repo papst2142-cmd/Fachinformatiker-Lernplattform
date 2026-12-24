@@ -14,6 +14,11 @@ public sealed class RpgBewegungen : IDisposable
 {
     public const string SkelettName = "Skelett";
 
+    private static readonly string[] Schleifen = ["Idle", "Jog", "Crouch", "Walk", "Sprint", "Sword_Idle"];
+
+    /// <summary>Bewegungen, die auch nur mit dem Oberkoerper ueber den laufenden Beinen gespielt werden.</summary>
+    private static readonly string[] NurOben = ["Spell_Simple_Shoot", "Spell_Double_Enter", "Hit_Chest", "Hit_Head"];
+
     private readonly Node3D _quelle;
 
     public AnimationLibrary Alle { get; } = new();
@@ -31,14 +36,44 @@ public sealed class RpgBewegungen : IDisposable
                 if (knochen is "root" or "Armature" || a.TrackGetType(i) == Animation.TrackType.Scale3D) { a.RemoveTrack(i); continue; }
                 a.TrackSetPath(i, SkelettName + ":" + knochen);
             }
-            if (name.ToString().EndsWith("_Loop", StringComparison.Ordinal)) { a.LoopMode = Animation.LoopModeEnum.Linear; }
+            // Godot nimmt beim Einlesen das "_Loop" aus dem Namen
+            if (Array.Exists(Schleifen, s => name.ToString().StartsWith(s, StringComparison.Ordinal))) { a.LoopMode = Animation.LoopModeEnum.Linear; }
             Alle.AddAnimation(name, a);
         }
+        var skelett = NeuesSkelett();
+        foreach (var name in NurOben) { HuefteEinrechnen(Alle.GetAnimation(name), skelett); }
+        skelett.Free();
+    }
+
+    /// <summary>
+    /// Diese Bewegungen drehen den Koerper schon in der Huefte (beim Schuss um 41 Grad). Spielt nur der Oberkoerper, fehlte die Drehung und der
+    /// Arm zeigte daneben: darum bekommt der erste Oberkoerper-Knochen sie dazu.
+    /// </summary>
+    private static void HuefteEinrechnen(Animation a, Skeleton3D sk)
+    {
+        Quaternion Ruhe(string k) => sk.GetBoneRest(sk.FindBone(k)).Basis.GetRotationQuaternion();
+        int Spur(string k) => a.FindTrack(SkelettName + ":" + k, Animation.TrackType.Rotation3D);
+        var (becken, unten, oben) = (Spur("pelvis"), Spur("spine_01"), Spur("spine_02"));
+        Quaternion Bei(int spur, string k, double t) => spur < 0 ? Ruhe(k) : a.RotationTrackInterpolate(spur, t);
+        var gerade = (Ruhe("pelvis") * Ruhe("spine_01")).Inverse();
+        var werte = new List<(double Zeit, Quaternion Drehung)>();
+        for (var i = 0; i <= 30; i++)
+        {
+            var t = a.Length * i / 30.0;
+            werte.Add((t, (gerade * Bei(becken, "pelvis", t) * Bei(unten, "spine_01", t) * Bei(oben, "spine_02", t)).Normalized()));
+        }
+        if (oben >= 0) { a.RemoveTrack(oben); }
+        oben = a.AddTrack(Animation.TrackType.Rotation3D);
+        a.TrackSetPath(oben, SkelettName + ":spine_02");
+        foreach (var (t, q) in werte) { a.RotationTrackInsertKey(oben, t, q); }
     }
 
     public void Dispose() => _quelle.Free();
 
-    public float Laenge(string name) => (float)Alle.GetAnimation(name).Length;
+    public float Laenge(string name) => (float)Alle.GetAnimation(Da(name)).Length;
+
+    /// <summary>Name im Baum; eine fehlende Bewegung faellt so sofort auf statt als starre Figur.</summary>
+    public string Da(string name) => Alle.HasAnimation(name) ? name : throw new InvalidOperationException("Bewegung fehlt im Paket: " + name);
 
     /// <summary>Ein neues Skelett mit den Knochen und der Ruhelage der Bewegungsdatei.</summary>
     public Skeleton3D NeuesSkelett()
@@ -46,6 +81,8 @@ public sealed class RpgBewegungen : IDisposable
         var wurzel = (Node3D)_quelle.FindChild("root", true, false);
         var sk = new Skeleton3D { Name = SkelettName };
         Dazu(wurzel, -1);
+        // Knochen ohne eigene Spur bleiben sonst im Nullpunkt statt in der Ruhelage
+        sk.ResetBonePoses();
         return sk;
 
         void Dazu(Node3D k, int eltern)

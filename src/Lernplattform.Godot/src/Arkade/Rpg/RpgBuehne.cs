@@ -13,7 +13,10 @@ namespace Lernplattform.GodotSpiel.Arkade.Rpg;
 /// </summary>
 public sealed partial class RpgBuehne : Node3D
 {
-    private const float Neigung = 56f, Sichtwinkel = 38f, Abstand = 12.5f;
+    private const float Neigung = 54f, Sichtwinkel = 30f, Abstand = 14.5f;
+
+    /// <summary>Zeichenebene der Figuren: ein schwaches Licht nur fuer sie hebt sie vom dunklen Boden ab.</summary>
+    public const uint FigurenEbene = 2;
 
     private readonly Dictionary<string, Mesh> _teile = new(StringComparer.Ordinal);
     private readonly Dictionary<int, RpgFigur> _figuren = [];
@@ -34,6 +37,9 @@ public sealed partial class RpgBuehne : Node3D
     private Node3D _raum = null!;
     private Vector3 _blick;
     private float _zeit, _wackeln, _aufflammen;
+
+    /// <summary>1 = Spielabstand, kleiner = naeher (nur fuer Pruefbilder).</summary>
+    public float Naehe { get; set; } = 1f;
 
     public Camera3D Kamera { get; private set; } = null!;
 
@@ -92,8 +98,8 @@ public sealed partial class RpgBuehne : Node3D
             BackgroundMode = Godot.Environment.BGMode.Color,
             BackgroundColor = new Color(0.020f, 0.022f, 0.045f),
             AmbientLightSource = Godot.Environment.AmbientSource.Color,
-            AmbientLightColor = new Color(0.44f, 0.50f, 0.86f),
-            AmbientLightEnergy = 0.62f,
+            AmbientLightColor = new Color(0.55f, 0.58f, 0.80f),
+            AmbientLightEnergy = 0.42f,
             TonemapMode = Godot.Environment.ToneMapper.Filmic,
             TonemapWhite = 3f,
             GlowIntensity = 0.7f,
@@ -103,14 +109,15 @@ public sealed partial class RpgBuehne : Node3D
         AddChild(new WorldEnvironment { Environment = _umgebung });
         _mond = new DirectionalLight3D
         {
-            LightColor = new Color(0.60f, 0.70f, 1f),
-            LightEnergy = 0.75f,
+            LightColor = new Color(0.66f, 0.74f, 1f),
+            LightEnergy = 0.55f,
             RotationDegrees = new Vector3(-52, 38, 0),
             DirectionalShadowMode = DirectionalLight3D.ShadowMode.Orthogonal,
             DirectionalShadowMaxDistance = 26f,
             ShadowBlur = 1.4f,
         };
         AddChild(_mond);
+        AddChild(new DirectionalLight3D { LightColor = new Color(1f, 0.93f, 0.84f), LightEnergy = 0.85f, RotationDegrees = new Vector3(-38, -20, 0), LightCullMask = FigurenEbene });
         _laterne = new OmniLight3D { LightColor = new Color(1f, 0.74f, 0.40f), LightEnergy = 2.6f, OmniRange = 6.5f, OmniAttenuation = 1.1f, ShadowBlur = 1.5f };
         AddChild(_laterne);
         _seelenlicht = new OmniLight3D { LightColor = new Color(0.35f, 1f, 0.86f), LightEnergy = 0f, OmniRange = 4.5f };
@@ -148,7 +155,8 @@ public sealed partial class RpgBuehne : Node3D
                 Setzen(wahl < 11 ? "platte_a" : wahl < 14 ? "platte_b" : wahl < 17 ? "platte_c" : "platte_d", o, Eins(4) * MathF.PI / 2, 1, Zufall(0.74f, 1.04f));
                 switch (c)
                 {
-                    case RpgRaum.Saeule: Setzen(Eins(5) < 3 ? "saeule" : "saeule_kaputt", o, Eins(4) * MathF.PI / 2, 1, Zufall(0.9f, 1.05f)); break;
+                    // hohe Saeulen nur hinten: davor wuerden sie die Kaempfenden verdecken
+                    case RpgRaum.Saeule: Setzen(y <= 4 ? "saeule" : Eins(2) == 0 ? "saeule_kaputt" : "saeule_stumpf", o, Eins(4) * MathF.PI / 2, 1, Zufall(0.9f, 1.05f)); break;
                     case RpgRaum.Grab: Setzen(Eins(2) == 0 ? "grab_a" : "grab_b", o, Zufall(-0.12f, 0.12f), 1.25f, Zufall(0.95f, 1.15f)); break;
                     case RpgRaum.Schutt: Setzen("schutt", o, Zufall(0, 6), 1.25f); break;
                     case RpgRaum.Fackel: Setzen("feuerschale", o); Setzen("glut", o); Setzen("flamme", o + new Vector3(0, 1.14f, 0), 0, 1.15f); Feuer(o); break;
@@ -335,7 +343,7 @@ public sealed partial class RpgBuehne : Node3D
         _blick = _blick.Lerp(Blickpunkt(held), 1f - MathF.Exp(-7f * zeit));
         _wackeln = Mathf.MoveToward(_wackeln, 0, zeit);
         var w0 = _wackeln * 0.35f;
-        Kamera.Position = _blick + (Kamera.Basis.Z * Abstand) + new Vector3(MathF.Sin(_zeit * 71f) * w0, MathF.Sin(_zeit * 57f) * w0, 0);
+        Kamera.Position = _blick + (Kamera.Basis.Z * Abstand * Naehe) + new Vector3(MathF.Sin(_zeit * 71f) * w0, MathF.Sin(_zeit * 57f) * w0, 0);
     }
 
     private float _tot;

@@ -119,7 +119,7 @@ def grab(art):
     n = Netz()
     block(n, (0, 0.05, 0.1), (0.62, 0.12, 0.74), DUNKEL, 0.05, 0.03)
     if art == 0:   # Stein mit rundem Kopf
-        t = 0.09; r = 0.24; f = ton(STEIN); pts = [(-r, 0.05), (r, 0.05), (r, 0.62)] + [(r * math.cos(w), 0.62 + r * math.sin(w)) for w in np.linspace(0.35, math.pi - 0.35, 6)] + [(-r, 0.62)]
+        t = 0.09; r = 0.24; f = ton(STEIN); pts = [(-r, 0.05), (r, 0.05)] + [(r * math.cos(w), 0.62 + r * math.sin(w)) for w in np.linspace(0, math.pi, 8)]
         vorn = [np.array([a, b, t - 0.24]) for a, b in pts]; hinten = [np.array([a, b, -t - 0.24]) for a, b in pts]; k = len(pts)
         for i in range(1, k - 1): n.dreieck(vorn[0], vorn[i], vorn[i + 1], f * 0.95); n.dreieck(hinten[0], hinten[i + 1], hinten[i], f * 0.7)
         for i in range(k): n.vier(hinten[i], vorn[i], vorn[(i + 1) % k], hinten[(i + 1) % k], np.clip(f * 1.2, 0, 1))
@@ -225,11 +225,20 @@ def stacheln():
 
 
 def riss():
-    n = Netz(); k = 11; i_, a_ = [], []
-    for i in range(k):
-        w = i * 2 * math.pi / k; r = R.uniform(0.30, 0.56); i_.append(np.array([r * math.cos(w), 0.012, -r * math.sin(w)])); a_.append(np.array([(r + 0.09) * math.cos(w), 0.006, -(r + 0.09) * math.sin(w)]))
-    heiss, rand = np.array([1.0, 0.30, 0.10]), np.array([0.35, 0.03, 0.03])
-    for i in range(k): m = (i + 1) % k; n.dreieck(i_[i], i_[m], np.array([0, 0.012, 0]), heiss, heiss, np.array([1.0, 0.75, 0.35])); n.vier(a_[i], a_[m], i_[m], i_[i], rand, heiss)
+    """Gezackter Spalt im Boden mit zwei Nebenspalten: verbrannter Rand, darin ein schmaler gluehender Kern"""
+    n = Netz(); heiss, matt, rand = np.array([1.0, 0.42, 0.10]), np.array([0.62, 0.07, 0.03]), np.array([0.055, 0.02, 0.035])
+    def spalt(punkte, dicke, tief):
+        p = [np.array(q, float) for q in punkte]; k = len(p) - 1
+        for breit, y, f in ((dicke + 0.075, 0.010, (rand, rand)), (dicke, 0.016, (matt, matt)), (dicke * 0.42, 0.022, (heiss, heiss))):
+            seiten = []
+            for i, q in enumerate(p):
+                t = p[min(i + 1, k)] - p[max(i - 1, 0)]; t /= np.linalg.norm(t); w = breit * (1 if tief and i < k else math.sin(math.pi * (i + 0.12) / (k + 0.24)))
+                seiten.append((q + np.array([-t[1], t[0]]) * w, q - np.array([-t[1], t[0]]) * w))
+            P = lambda v: np.array([v[0], y, -v[1]])
+            for i in range(k): n.vier(P(seiten[i][1]), P(seiten[i + 1][1]), P(seiten[i + 1][0]), P(seiten[i][0]), *f)
+    spalt([(-0.72, -0.10), (-0.46, 0.07), (-0.24, -0.09), (0.0, 0.08), (0.22, -0.06), (0.44, 0.10), (0.70, 0.0)], 0.085, False)
+    spalt([(-0.24, -0.09), (-0.32, -0.26), (-0.22, -0.40)], 0.045, False)
+    spalt([(0.22, -0.02), (0.20, 0.20), (0.32, 0.38)], 0.045, False)
     return n
 
 
@@ -258,10 +267,11 @@ TEILE = {
     "platte_a": platte(0), "platte_b": platte(1), "platte_c": platte(2), "platte_d": platte(3),
     "mauer_hoch_a": mauer(3.2, 0.5), "mauer_hoch_b": mauer(3.0, 1.0), "mauer_hoch_c": mauer(2.6, 1.3), "mauer_fenster": mauer(3.2, 0.4, fenster=True),
     "mauer_tief_a": mauer(0.75, 0.3), "mauer_tief_b": mauer(1.1, 0.7), "mauer_innen": mauer(1.8, 1.0),
-    "saeule": saeule(3.2, False), "saeule_kaputt": saeule(1.7, True), "grab_a": grab(0), "grab_b": grab(1), "schutt": schutt(),
+    "saeule": saeule(3.2, False), "saeule_kaputt": saeule(1.5, True), "grab_a": grab(0), "grab_b": grab(1), "schutt": schutt(),
     "feuerschale": feuerschale(), "glut": glut(), "flamme": flamme(), "gras": gras(), "kerzen": kerzen(False), "kerzen_licht": kerzen(True),
     "fensterglas": fensterglas(), "laterne": laterne(False), "laterne_licht": laterne(True), "hoerner_klein": hoerner(False), "hoerner_gross": hoerner(True),
     "stacheln": stacheln(), "riss": riss(), "seele": seele(), "funke": funke(),
+    "saeule_stumpf": saeule(0.95, True),
 }
 
 buf = bytearray(); views, acc, netze, knoten = [], [], [], []

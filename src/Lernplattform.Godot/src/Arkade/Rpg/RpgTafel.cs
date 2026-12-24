@@ -11,7 +11,7 @@ public sealed partial class RpgTafel : Control
     public RpgTafel(Font normal, Font fett)
     {
         (_normal, _fett) = (normal, fett);
-        SetAnchorsPreset(LayoutPreset.FullRect);
+        SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
         MouseFilter = MouseFilterEnum.Stop;
         Visible = false;
     }
@@ -21,17 +21,17 @@ public sealed partial class RpgTafel : Control
         Leeren();
         var s = GetViewportRect().Size.Y / 720f;
         var dunkel = new ColorRect { Color = new Color(0.02f, 0.015f, 0.04f, 0.66f), MouseFilter = MouseFilterEnum.Ignore };
-        dunkel.SetAnchorsPreset(LayoutPreset.FullRect);
+        dunkel.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
         AddChild(dunkel);
         var mitte = new CenterContainer { MouseFilter = MouseFilterEnum.Ignore };
-        mitte.SetAnchorsPreset(LayoutPreset.FullRect);
+        mitte.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
         AddChild(mitte);
         var rahmen = new PanelContainer();
         var kasten = Flaeche(new Color(0.10f, 0.08f, 0.14f, 0.94f), new Color(0.62f, 0.50f, 0.30f), 14, s);
         kasten.SetContentMarginAll(30 * s);
         rahmen.AddThemeStyleboxOverride("panel", kasten);
         mitte.AddChild(rahmen);
-        var spalte = new VBoxContainer { CustomMinimumSize = new Vector2(620 * s, 0) };
+        var spalte = new VBoxContainer { CustomMinimumSize = new Vector2(740 * s, 0) };
         spalte.AddThemeConstantOverride("separation", (int)(14 * s));
         rahmen.AddChild(spalte);
         spalte.AddChild(Zeile(titel, _fett, 40, new Color(0.96f, 0.78f, 0.42f), s));

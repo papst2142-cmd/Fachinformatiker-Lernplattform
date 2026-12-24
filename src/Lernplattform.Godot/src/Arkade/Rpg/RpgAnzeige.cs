@@ -36,9 +36,9 @@ public sealed partial class RpgAnzeige : Control
     public void Beginnen(Func<string, string> texte, RpgSteuerung steuerung, RpgWelt welt, Font normal, Font fett)
     {
         (_t, _steuerung, _welt, _normal, _fett) = (texte, steuerung, welt, normal, fett);
-        SetAnchorsPreset(LayoutPreset.FullRect);
+        SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
         MouseFilter = MouseFilterEnum.Ignore;
-        _pause = new RpgKnopf(ArkadeBelegung.Pause, fett) { Text = "II" };
+        _pause = new RpgKnopf(ArkadeBelegung.Pause, fett);
         _pause.Ausgeloest += _ => PauseGewuenscht?.Invoke();
         AddChild(_pause);
         steuerung.GeraetGewechselt += TouchBauen;

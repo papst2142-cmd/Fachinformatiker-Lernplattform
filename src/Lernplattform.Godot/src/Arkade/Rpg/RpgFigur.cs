@@ -50,6 +50,7 @@ public sealed partial class RpgFigur : Node3D
         if (art != WesenArt.Held || figur is null || !f.FigurNehmen(figur)) { f.EigeneBauen(art, teile, schwert, haut); }
         if (art == WesenArt.Held) { f.LaterneBauen(teile, haut); }
         f.BaumBauen(art);
+        foreach (var n in f.FindChildren("*", "VisualInstance3D", true, false).OfType<VisualInstance3D>()) { n.Layers = 1 | RpgBuehne.FigurenEbene; }
         return f;
     }
 
@@ -107,8 +108,8 @@ public sealed partial class RpgFigur : Node3D
         }
     }
 
-    /// <summary>Griff des Schwerts an der rechten Hand (Quaternius-Schwert, unveraendert).</summary>
-    public static Transform3D SchwertInHand { get; set; } = new(Basis.FromEuler(new Vector3(0, 0, 0)), new Vector3(0, 0.08f, 0.02f));
+    /// <summary>Griff des Schwerts (Quaternius, unveraendert, dort 5,5 m lang) in der rechten Hand: Klinge zur Daumenseite, Schneide in Schlagrichtung.</summary>
+    private static readonly Transform3D SchwertInHand = new(new Basis(Vector3.Up, Vector3.Back, Vector3.Right).Scaled(Vector3.One * 0.19f), new Vector3(-0.03f, 0.095f, 0.03f));
 
     private static readonly Dictionary<WesenArt, ArrayMesh> Netze = [];
 
@@ -123,14 +124,14 @@ public sealed partial class RpgFigur : Node3D
 
     private void BaumBauen(WesenArt art)
     {
-        AnimationNodeAnimation A(string name) => new() { Animation = "rpg/" + name };
-        var steht = art switch { WesenArt.Held => "Idle_Loop", WesenArt.Krieger => "Sword_Idle", _ => "Crouch_Idle_Loop" };
-        var lauf = new AnimationNodeBlendSpace2D { MinSpace = new Vector2(-1.6f, -1.6f), MaxSpace = new Vector2(1.6f, 1.6f), AutoTriangles = true, Sync = true };
+        AnimationNodeAnimation A(string name) => new() { Animation = "rpg/" + _bewegungen.Da(name) };
+        var steht = art switch { WesenArt.Held => "Idle", WesenArt.Krieger => "Sword_Idle", _ => "Crouch_Idle" };
+        var lauf = new AnimationNodeBlendSpace2D { MinSpace = new Vector2(-1.6f, -1.6f), MaxSpace = new Vector2(1.6f, 1.6f), AutoTriangles = true, SyncMode = AnimationNodeBlendSpace2D.SyncModeEnum.Independent };
         lauf.AddBlendPoint(A(steht), Vector2.Zero, -1, "steht");
-        lauf.AddBlendPoint(A(art == WesenArt.Seelenfresser ? "Crouch_Fwd_Loop" : "Jog_Fwd_Loop"), new Vector2(0, 1), -1, "vor");
-        lauf.AddBlendPoint(A("Jog_Bwd_Loop"), new Vector2(0, -1), -1, "zurueck");
-        lauf.AddBlendPoint(A("Jog_Left_Loop"), new Vector2(-1, 0), -1, "links");
-        lauf.AddBlendPoint(A("Jog_Right_Loop"), new Vector2(1, 0), -1, "rechts");
+        lauf.AddBlendPoint(A("Jog_Fwd"), new Vector2(0, 1), -1, "vor");
+        lauf.AddBlendPoint(A("Jog_Bwd"), new Vector2(0, -1), -1, "zurueck");
+        lauf.AddBlendPoint(A("Jog_Left"), new Vector2(-1, 0), -1, "links");
+        lauf.AddBlendPoint(A("Jog_Right"), new Vector2(1, 0), -1, "rechts");
 
         _oben = A("Spell_Simple_Shoot");
         _ganz = A("Hit_Chest");
@@ -218,11 +219,12 @@ public sealed partial class RpgFigur : Node3D
         var tempo = new Vector2(w.Lauf.X, w.Lauf.Y);
         var vorn = new Vector2(w.Blick.X, w.Blick.Y);
         var lokal = new Vector2(-((vorn.X * tempo.Y) - (vorn.Y * tempo.X)), vorn.Dot(tempo));
-        var eigen = (w.Art == WesenArt.Seelenfresser ? 1.5f : 3.6f) * Groesse / 1.80f;
+        var eigen = 5f * Groesse / 1.80f;
         var ziel = lokal / eigen;
-        _lauf = _lauf.Lerp(ziel.LimitLength(1f), 1f - MathF.Exp(-14f * zeit));
+        _lauf = _lauf.Lerp(ziel.Length() > 0.05f ? ziel.Normalized() : Vector2.Zero, 1f - MathF.Exp(-14f * zeit));
         _baum.Set(Mischung, new Vector2(-_lauf.X, _lauf.Y));
-        _baum.Set(LaufTempo, Math.Clamp(ziel.Length(), 1f, 2.4f));
+        // gemessen: Joggen der Bewegungsdatei etwa 5 m/s bei 1,80 m; grosse Daemonen stampfen dadurch langsamer
+        _baum.Set(LaufTempo, Math.Clamp(ziel.Length(), 0.6f, 2.2f));
 
         if (w.Tun != _tun)
         {
@@ -231,7 +233,7 @@ public sealed partial class RpgFigur : Node3D
                 // Schlag so abspielen, dass die Klinge bzw. Faust am Ende des Ausholens trifft
                 var (vorlauf, bewegung, treffer) = w.Art switch
                 {
-                    WesenArt.Krieger => (z.Krieger.SchlagVorlauf, "Sword_Attack", 0.42f),
+                    WesenArt.Krieger => (z.Krieger.SchlagVorlauf, "Sword_Attack", 0.53f),
                     WesenArt.Aschling => (z.Aschling.SchlagVorlauf, "Punch_Cross", 0.42f),
                     _ => (z.Seelenfresser.SchlagVorlauf, "Punch_Cross", 0.42f),
                 };

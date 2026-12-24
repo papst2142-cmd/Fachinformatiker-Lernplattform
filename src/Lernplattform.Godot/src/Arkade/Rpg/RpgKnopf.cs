@@ -88,6 +88,12 @@ public sealed partial class RpgKnopf : Control
         var deck = Matt ? 0.45f : 1f;
         DrawCircle(m, r, gedrueckt ? Farbe with { A = 0.42f } : new Color(0.12f, 0.09f, 0.16f, 0.72f * deck), antialiased: true);
         DrawArc(m, r - 2, 0, MathF.Tau, 48, Farbe with { A = deck }, MathF.Max(2, Size.X * 0.025f), true);
+        if (Text.Length == 0)
+        {
+            // Pausenzeichen
+            foreach (var x in new[] { -0.13f, 0.04f }) { DrawRect(new Rect2(m + (new Vector2(x, -0.17f) * Size.X), new Vector2(0.09f, 0.34f) * Size.X), new Color(1f, 0.96f, 0.86f)); }
+            return;
+        }
         var zeilen = (Text + (Zusatz.Length > 0 ? "\n" + Zusatz : "")).Split('\n');
         var g = (int)MathF.Round(Size.X * (zeilen.Length > 1 ? 0.17f : 0.19f));
         var h = _schrift.GetHeight(g);
