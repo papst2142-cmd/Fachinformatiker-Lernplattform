@@ -8,5 +8,6 @@
   <ItemGroup>
     <Compile Include="../../../src/Lernplattform.Godot/src/Arkade/sidescroller/Abschnitt.cs;../../../src/Lernplattform.Godot/src/Arkade/sidescroller/Regeln.cs;../../../src/Lernplattform.Godot/src/Arkade/sidescroller/Aufzeichnung.cs" />
     <Compile Include="../gemeinsam/*.cs" />
+    <None Include="abgenommen.sha256" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 </Project>

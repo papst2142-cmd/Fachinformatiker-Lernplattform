@@ -1,11 +1,13 @@
 using Lernplattform.GodotSpiel.Arkade.SideScroller;
 using Lichtleiter.Werkzeug;
 
-// Aufruf: dotnet run -- <Paketordner> [ruhig|normal <aufzeichnung>]. Rueckgabe 0 = alles gruen. Mit Aufzeichnung: schreibt die Eingaben
+// Aufruf: dotnet run -- <Paketordner> [ruhig|normal <aufzeichnung> [<mission>]]. Rueckgabe 0 = alles gruen. Mit Aufzeichnung: schreibt die Eingaben
 // des automatischen Spielers fuer --wiedergabe im Spiel.
 var ordner = args[0];
 var werte = Werte.Lesen(File.ReadAllText(Path.Combine(ordner, "werte.json")));
-var riff = Abschnitt.Lesen(File.ReadAllText(Path.Combine(ordner, "abschnitte", "01_riff.json")));
+var missionen = Directory.GetFiles(Path.Combine(ordner, "abschnitte"), "*.json").Order(StringComparer.Ordinal)
+    .Select(d => (Name: Path.GetFileNameWithoutExtension(d), Abschnitt: Abschnitt.Lesen(File.ReadAllText(d)))).ToList();
+var abschnitt = missionen[0].Abschnitt;
 var rot = 0;
 
 void Pruefe(string was, bool gut, string wert)
@@ -14,9 +16,9 @@ void Pruefe(string was, bool gut, string wert)
     Console.WriteLine($"{(gut ? "gruen" : "FEHLER")}: {was}: {wert}");
 }
 
-(Regeln R, Dictionary<Ereignis, int> Zahl) Spiele(bool ruhig, Func<Regeln, Eingabe> wer, Abschnitt? a = null)
+(Regeln R, Dictionary<Ereignis, int> Zahl) Spiele(bool ruhig, Func<Regeln, Eingabe> wer)
 {
-    var r = new Regeln(a ?? riff, werte, ruhig);
+    var r = new Regeln(abschnitt, werte, ruhig);
     var zahl = new Dictionary<Ereignis, int>();
     while (r.Ausgang == Ausgang.Laeuft)
     {
@@ -31,7 +33,7 @@ void Pruefe(string was, bool gut, string wert)
 
 void Unversehrt(Regeln r)
 {
-    if (!float.IsFinite(r.BootX + r.BootY) || r.BootX < r.Links || r.BootX > r.Rechts || r.BootY < riff.KabelHoehe(r.BootX) + werte.MindestHoehe - 0.001f
+    if (!float.IsFinite(r.BootX + r.BootY) || r.BootX < r.Links || r.BootX > r.Rechts || r.BootY < abschnitt.KabelHoehe(r.BootX) + werte.MindestHoehe - 0.001f
         || r.BootY > werte.FeldHoehe || r.Balken < 0 || r.Balken > werte.Balken || r.Brueche.Any(b => b.Fortschritt is < 0 or > 1)
         || r.Minen.Count(m => m.Zustand == MinenZustand.AmArm) > 1 || r.Krabben.Any(k => k.Schnitte > werte.KrabbeSchnitte))
     {
@@ -42,8 +44,9 @@ void Unversehrt(Regeln r)
 static string Kurz((Regeln R, Dictionary<Ereignis, int> Z) e) =>
     $"{e.R.Ausgang} nach {e.R.Zeit:0} s, Balken {e.R.Balken}, Punkte {e.R.Punkte}, " + string.Join(" ", e.Z.OrderBy(z => z.Key).Select(z => $"{z.Key}={z.Value}"));
 
-if (args.Length == 3)
+if (args.Length >= 3)
 {
+    abschnitt = missionen.Single(m => args.Length == 3 ? m == missionen[0] : m.Name == args[3]).Abschnitt;
     var zeilen = new List<string> { args[1] };
     var spieler = new Automatik();
     var e = Spiele(args[1] == "ruhig", r =>
@@ -57,49 +60,61 @@ if (args.Length == 3)
     return 0;
 }
 
-foreach (var ruhig in new[] { true, false })
+foreach (var (mission, a) in missionen)
 {
-    var stufe = ruhig ? "Ruhig" : "Normal";
-    foreach (var reaktion in new[] { 15, 30 })
+    abschnitt = a;
+    foreach (var ruhig in new[] { true, false })
     {
-        var bot = new Automatik(reaktion);
-        var e = Spiele(ruhig, bot.Naechste);
-        Pruefe($"{stufe}, automatischer Spieler mit {reaktion / 60.0:0.00} s Reaktion schafft es", e.R.Ausgang == Ausgang.Geschafft, Kurz(e));
-        Pruefe($"{stufe}, Dauer 2 bis 3 Minuten", e.R.Zeit is >= 120 and <= 180, $"{e.R.Zeit:0} s");
-    }
-    var nichts = Spiele(ruhig, _ => default);
-    Pruefe($"{stufe}, Gegenprobe: wer nichts tut, verliert", nichts.R.Ausgang == Ausgang.Verloren, Kurz(nichts));
-    var ohne = new Automatik(15, mitEcholot: false);
-    var o = Spiele(ruhig, ohne.Naechste);
-    Console.WriteLine($"Info: {stufe} ohne Echolot: " + Kurz(o));
-    // ohne Echolot kann nur eine geworfene Mine einen Gegner vertreiben
-    var (wuerfe, treffer) = (o.Zahl.GetValueOrDefault(Ereignis.MineGeworfen), o.Zahl.GetValueOrDefault(Ereignis.GegnerWeg));
-    Pruefe($"{stufe}, geworfene Minen treffen", wuerfe > 0 && treffer == wuerfe, $"{treffer} von {wuerfe}");
-}
-
-// gleiche Eingaben = gleiches Spiel
-var b1 = new Automatik();
-var b2 = new Automatik();
-var (l1, l2) = (Spiele(false, b1.Naechste), Spiele(false, b2.Naechste));
-Pruefe("gleiche Eingaben ergeben dasselbe Spiel", l1.R.Punkte == l2.R.Punkte && l1.R.BootX == l2.R.BootX && l1.R.BootY == l2.R.BootY, $"{l1.R.Punkte} Punkte");
-
-// Zufallseingaben: nichts darf aus den Regeln fallen (Unversehrt wirft)
-var laeufe = 0;
-for (var s = 0; s < 300; s++)
-{
-    var z = new Random(s);
-    var ein = default(Eingabe);
-    Spiele(s % 2 == 0, r =>
-    {
-        if (z.Next(12) == 0)
+        var stufe = ruhig ? "Ruhig" : "Normal";
+        foreach (var reaktion in new[] { 15, 30 })
         {
-            ein = new Eingabe((z.NextSingle() * 2) - 1, (z.NextSingle() * 2) - 1, z.Next(2) == 0, z.Next(2) == 0);
+            var bot = new Automatik(reaktion);
+            var e = Spiele(ruhig, bot.Naechste);
+            Pruefe($"{mission}: {stufe}, automatischer Spieler mit {reaktion / 60.0:0.00} s Reaktion schafft es", e.R.Ausgang == Ausgang.Geschafft, Kurz(e));
+            Pruefe($"{mission}: {stufe}, Dauer 2 bis 3 Minuten", e.R.Zeit is >= 120 and <= 180, $"{e.R.Zeit:0} s");
         }
-        return ein;
-    });
-    laeufe++;
+        var nichts = Spiele(ruhig, _ => default);
+        Pruefe($"{mission}: {stufe}, Gegenprobe: wer nichts tut, verliert", nichts.R.Ausgang == Ausgang.Verloren, Kurz(nichts));
+        var ohne = new Automatik(15, mitEcholot: false);
+        var o = Spiele(ruhig, ohne.Naechste);
+        Console.WriteLine($"Info: {mission}: {stufe} ohne Echolot: " + Kurz(o));
+        // ohne Echolot kann nur eine geworfene Mine einen Gegner vertreiben
+        var (wuerfe, treffer) = (o.Zahl.GetValueOrDefault(Ereignis.MineGeworfen), o.Zahl.GetValueOrDefault(Ereignis.GegnerWeg));
+        Pruefe($"{mission}: {stufe}, geworfene Minen treffen", wuerfe > 0 && treffer == wuerfe, $"{treffer} von {wuerfe}");
+    }
+
+    // gleiche Eingaben = gleiches Spiel
+    var b1 = new Automatik();
+    var b2 = new Automatik();
+    var (l1, l2) = (Spiele(false, b1.Naechste), Spiele(false, b2.Naechste));
+    Pruefe(mission + ": gleiche Eingaben ergeben dasselbe Spiel", l1.R.Punkte == l2.R.Punkte && l1.R.BootX == l2.R.BootX && l1.R.BootY == l2.R.BootY, $"{l1.R.Punkte} Punkte");
+
+    // Zufallseingaben: nichts darf aus den Regeln fallen (Unversehrt wirft)
+    var laeufe = 0;
+    for (var s = 0; s < 300; s++)
+    {
+        var z = new Random(s);
+        var ein = default(Eingabe);
+        Spiele(s % 2 == 0, r =>
+        {
+            if (z.Next(12) == 0)
+            {
+                ein = new Eingabe((z.NextSingle() * 2) - 1, (z.NextSingle() * 2) - 1, z.Next(2) == 0, z.Next(2) == 0);
+            }
+            return ein;
+        });
+        laeufe++;
+    }
+    Pruefe(mission + ": Zufallseingaben bleiben in den Regeln", laeufe == 300, $"{laeufe} Spiele");
 }
-Pruefe("Zufallseingaben bleiben in den Regeln", laeufe == 300, $"{laeufe} Spiele");
+
+// Das U-Boot (Form, Kuppel, Lampe, Farben) und die Fische sind von Nico abgenommen und bleiben, wie sie sind
+foreach (var zeile in File.ReadLines(Path.Combine(AppContext.BaseDirectory, "abgenommen.sha256")).Where(z => z.Length > 0 && z[0] != '#'))
+{
+    var (soll, datei) = (zeile[..64], zeile[66..]);
+    var ist = Convert.ToHexStringLower(System.Security.Cryptography.SHA256.HashData(File.ReadAllBytes(Path.Combine(ordner, "modelle", datei))));
+    Pruefe("abgenommenes Modell unveraendert, " + datei, ist == soll, ist[..12]);
+}
 
 // Gegenproben: kaputte Paketdaten sind ein klarer Fehler
 foreach (var (was, json) in new[]
@@ -107,6 +122,7 @@ foreach (var (was, json) in new[]
     ("unbekannte Art", "{\"laenge\":10,\"tempo_ruhig\":1,\"tempo_normal\":1,\"wellen\":[0,1,0,1],\"vorkommen\":[{\"meter\":1,\"art\":\"hai\"}]}"),
     ("unbekanntes Feld", "{\"laenge\":10,\"tempo\":1}"),
     ("ohne Laenge", "{}"),
+    ("unbekanntes Licht", "{\"laenge\":10,\"tempo_ruhig\":1,\"tempo_normal\":1,\"wellen\":[0,1,0,1],\"licht\":\"abend\"}"),
 })
 {
     var geworfen = "";

@@ -9,13 +9,19 @@ namespace Lernplattform.GodotSpiel.Arkade.SideScroller;
 public sealed partial class Meereswelt : Node3D
 {
     private const string Ordner = "res://arkade/arkade_lichtleiter/";
-    private static readonly Color Wasser = Color.FromHtml("#1787a8");
+    /// <summary>Wo die Linse des Scheinwerfers im Bootsmodell sitzt.</summary>
+    private static readonly Vector3 Linse = new(1.08f, -0.57f, 0.8f);
+    private static readonly Color Lampenlicht = Color.FromHtml("#ffe9b8");
     private static readonly Color Signallicht = Color.FromHtml("#9ff4ff");
     // Deckkraft = wie stark die Muffe selbst leuchtet
     private static readonly Color MuffeAlt = new(Color.FromHtml("#59636f"), 0f), MuffeNeu = new(Color.FromHtml("#bff6ff"), 0.55f);
 
     private readonly Abschnitt _abschnitt;
-    private readonly Material _stoff;
+    private readonly ShaderMaterial _stoff;
+    /// <summary>Wie <see cref="_stoff"/>, aber bei Nacht nie ganz dunkel: Boot, Stoerer, Bruch und Kisten muessen immer zu erkennen sein.</summary>
+    private readonly ShaderMaterial _spielStoff;
+    /// <summary>Echtes Licht des Scheinwerfers, ohne Schatten; auf Stufe niedrig null, dort zeigen nur Lichtkegel und Lichtfleck.</summary>
+    private readonly SpotLight3D? _scheinwerfer;
     private readonly Kabelnetz _kabel;
     private readonly Camera3D _kamera = new() { Fov = 34, Near = 1, Far = 90 };
     private readonly Node3D _boot = new();
@@ -47,11 +53,22 @@ public sealed partial class Meereswelt : Node3D
         public float Alter { get; set; }
     }
 
-    public Meereswelt(Abschnitt abschnitt)
+    public Meereswelt(Abschnitt abschnitt, ArkadeGrafik grafik)
     {
         _abschnitt = abschnitt;
-        _stoff = new ShaderMaterial { Shader = GD.Load<Shader>(Ordner + "stoffe/stoff.gdshader") };
-        _kabel = new Kabelnetz(abschnitt, new ShaderMaterial { Shader = GD.Load<Shader>(Ordner + "stoffe/kabel.gdshader") }, _stoff);
+        _stoff = Stoff("stoff");
+        _spielStoff = Stoff("stoff");
+        var kabelStoff = Stoff("kabel");
+        if (abschnitt.Nacht)
+        {
+            _spielStoff.SetShaderParameter("grundlicht", grafik == ArkadeGrafik.Niedrig ? 0.46f : 0.34f);
+            kabelStoff.SetShaderParameter("grundlicht", 0.3f);
+            if (grafik != ArkadeGrafik.Niedrig)
+            {
+                _scheinwerfer = new SpotLight3D { SpotRange = 24, SpotAngle = 24, SpotAngleAttenuation = 0.8f, SpotAttenuation = 0.35f, LightEnergy = 3.2f, LightColor = Lampenlicht, ShadowEnabled = false };
+            }
+        }
+        _kabel = new Kabelnetz(abschnitt, kabelStoff, _stoff);
         _schraube = Teil("schraube");
         _arm = Teil("arm");
     }
@@ -63,27 +80,31 @@ public sealed partial class Meereswelt : Node3D
 
     private static Mesh Netz(string name) => GD.Load<Mesh>(Ordner + "modelle/" + name + ".res");
 
-    private MeshInstance3D Teil(string name) => new() { Mesh = Netz(name), MaterialOverride = _stoff };
+    private static ShaderMaterial Stoff(string name) => new() { Shader = GD.Load<Shader>($"{Ordner}stoffe/{name}.gdshader") };
+
+    private MeshInstance3D Teil(string name) => new() { Mesh = Netz(name), MaterialOverride = _spielStoff };
 
     public override void _Ready()
     {
+        var nacht = _abschnitt.Nacht;
+        var wasser = Color.FromHtml(nacht ? "#08304a" : "#1787a8");
         var umgebung = new Godot.Environment
         {
             BackgroundMode = Godot.Environment.BGMode.Color,
-            BackgroundColor = Wasser,
+            BackgroundColor = wasser,
             AmbientLightSource = Godot.Environment.AmbientSource.Color,
-            AmbientLightColor = Color.FromHtml("#c4dde2"),
-            AmbientLightEnergy = 0.7f,
+            AmbientLightColor = Color.FromHtml(nacht ? "#7fa8d4" : "#c4dde2"),
+            AmbientLightEnergy = nacht ? 0.36f : 0.7f,
             FogEnabled = true,
             FogMode = Godot.Environment.FogModeEnum.Depth,
-            FogLightColor = Wasser,
+            FogLightColor = wasser,
             FogDepthBegin = 26,
             FogDepthEnd = 72,
             FogDepthCurve = 0.8f,
             FogDensity = 1f,
         };
         AddChild(new WorldEnvironment { Environment = umgebung });
-        AddChild(new DirectionalLight3D { RotationDegrees = new Vector3(-48, -24, 0), LightEnergy = 0.7f, LightColor = Color.FromHtml("#fff4dc"), ShadowEnabled = false });
+        AddChild(new DirectionalLight3D { RotationDegrees = new Vector3(-48, -24, 0), LightEnergy = nacht ? 0.16f : 0.7f, LightColor = Color.FromHtml(nacht ? "#9fc4ff" : "#fff4dc"), ShadowEnabled = false });
         AddChild(_kamera);
         AddChild(_kabel);
         _boot.AddChild(Teil("boot"));
@@ -91,22 +112,27 @@ public sealed partial class Meereswelt : Node3D
         _boot.AddChild(_schraube);
         AddChild(_boot);
         AddChild(_arm);
+        if (_scheinwerfer is not null)
+        {
+            AddChild(_scheinwerfer);
+        }
         foreach (var (name, zahl) in new[]
         {
+            // Spielfiguren und Kabelteile, danach Kulisse
             ("krabbe", 8), ("schere", 16), ("qualle", 6), ("stromfeld", 6), ("mine", 6), ("kiste", 6), ("bruch", 12), ("muffe", 40), ("ring", 16), ("verstaerker", 1), ("funke", 60),
             ("fels", 70), ("saeule", 30), ("tang", 110), ("gras", 110), ("fass", 14), ("container", 6), ("blase", 60),
         })
         {
-            _scharen[name] = new Schar(Netz(name), _stoff, zahl);
+            _scharen[name] = new Schar(Netz(name), name is "fels" or "saeule" or "tang" or "gras" or "fass" or "container" ? _stoff : _spielStoff, zahl);
             AddChild(_scharen[name]);
         }
         for (var i = 1; i <= 3; i++)
         {
-            var stoff = new ShaderMaterial { Shader = GD.Load<Shader>(Ordner + "stoffe/fisch.gdshader") };
+            var stoff = Stoff("fisch");
             stoff.SetShaderParameter("bewegung", GD.Load<Texture2D>($"{Ordner}modelle/fisch{i}_bewegung.res"));
             AddChild(_scharen["fisch" + i] = new Schar(Netz("fisch" + i), stoff, 8));
         }
-        _scharen["licht"] = new Schar(new QuadMesh { Size = Vector2.One }, new ShaderMaterial { Shader = GD.Load<Shader>(Ordner + "stoffe/licht.gdshader") }, 40);
+        _scharen["licht"] = new Schar(new QuadMesh { Size = Vector2.One }, Stoff("licht"), 40, mitForm: true);
         AddChild(_scharen["licht"]);
         KulisseStellen();
     }
@@ -321,6 +347,10 @@ public sealed partial class Meereswelt : Node3D
         var quer = runter.Cross(Vector3.Back).Normalized();
         _arm.Transform = new Transform3D(new Basis(quer, runter * _armLaenge, Vector3.Back), haengt);
         _arm.Visible = _boot.Visible;
+        if (_abschnitt.Nacht)
+        {
+            ScheinwerferZeigen();
+        }
         if (r.AmBruch is not null)
         {
             Licht(ziel, Color.FromHtml("#d8fbff"), 1.8f + Mathf.Sin(_zeit * 31f), 1f);
@@ -337,6 +367,41 @@ public sealed partial class Meereswelt : Node3D
             // leicht zur Kamera gedreht wie in der Skizze, sonst waere der Ring nur ein Strich
             var dreh = new Basis(Vector3.Up, 0.42f) * new Basis(vor, new Vector3(-ring.RY, ring.RX, 0), Vector3.Back);
             _scharen["ring"].Dazu(new Transform3D(dreh.Scaled(Vector3.One * radius), new Vector3(ring.X + weiter, ring.Y, 0)), Colors.White);
+        }
+    }
+
+    /// <summary>
+    /// Der Scheinwerfer beginnt immer an der Linse und schwenkt auf das Kabel vor dem Boot, egal wie hoch es schwebt. Lichtkegel und Lichtfleck
+    /// liegen in der Schar „licht“ und kosten keinen eigenen Zeichenaufruf.
+    /// </summary>
+    private void ScheinwerferZeigen()
+    {
+        var linse = _boot.Transform * Linse;
+        var boden = _abschnitt.KabelHoehe(linse.X + 6f);
+        var hoch = Mathf.Max(0.4f, linse.Y - boden);
+        // hoch oben steiler, damit das Licht noch vor dem Boot ankommt
+        var voraus = Mathf.Clamp(hoch * 1.5f, 5.5f, 9f);
+        var ziel = new Vector3(linse.X + voraus, _abschnitt.KabelHoehe(linse.X + voraus), -0.2f);
+        // der gezeichnete Kegel bleibt vor dem Kabel, sonst schnitte es ihn an
+        var strahl = ziel + new Vector3(0, 0, 1.3f) - linse;
+        if (_scheinwerfer is not null)
+        {
+            _scheinwerfer.LookAtFromPosition(linse, ziel);
+            _scheinwerfer.Visible = _boot.Visible;
+        }
+        if (!_boot.Visible)
+        {
+            return;
+        }
+        var laenge = strahl.Length() * 1.35f;
+        var vor = strahl.Normalized();
+        var quer = Vector3.Back.Cross(vor).Normalized();
+        _scharen["licht"].Dazu(new Transform3D(new Basis(vor * laenge, quer * (laenge * 0.8f), Vector3.Back), linse + (vor * laenge / 2)), new Color(Lampenlicht, 0.46f), new Color(1, 0, 0, 0));
+        Licht(linse + new Vector3(0.05f, 0, 0.1f), Lampenlicht, 1.1f, 1f);
+        if (_scheinwerfer is null)
+        {
+            // breiter Schein statt des echten Lichts: liegt schraeg knapp ueber Kabel und Boden, damit er nichts durchschneidet
+            _scharen["licht"].Dazu(new Transform3D(new Basis(Vector3.Right * 11f, new Vector3(0, 1.2f, -9f), Vector3.Up), ziel + new Vector3(0.6f, 0.55f, 3.2f)), new Color(Lampenlicht, 0.75f), new Color(0, 1, 0, 0));
         }
     }
 
@@ -383,6 +448,11 @@ public sealed partial class Meereswelt : Node3D
         }
         foreach (var m in r.Minen.Where(m => m.Zustand != MinenZustand.Weg && Sichtbar(r, m.X)))
         {
+            if (_abschnitt.Nacht)
+            {
+                // roter Schein dahinter: der dunkle Koerper hebt sich vom dunklen Wasser ab
+                Licht(new Vector3(m.X, m.Y, -1.2f), Color.FromHtml("#ff5a40"), 4.6f, 0.6f);
+            }
             _scharen["mine"].Dazu(new Transform3D(new Basis(Vector3.Back, (Mathf.Sin(_zeit * 0.8f) * 0.15f) + (m.Geflogen * 0.6f)), new Vector3(m.X, m.Y, 0)), Colors.White);
             if (Mathf.PosMod(_zeit, 1f) < 0.35f)
             {

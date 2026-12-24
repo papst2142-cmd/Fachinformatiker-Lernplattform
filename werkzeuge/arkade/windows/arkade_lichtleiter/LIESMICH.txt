@@ -1,7 +1,8 @@
 ﻿Lichtleiter - Testprogramm für Windows
 ======================================
 
-Das ist ein Prototyp zum Ausprobieren: ein Abschnitt ("Riff") des Automaten-Spiels.
+Das ist ein Prototyp zum Ausprobieren: der Abschnitt "Riff" des Automaten-Spiels,
+einmal am Tag und einmal bei Nacht (auf der Starttafel wählbar).
 Es gehört nicht zur Lernplattform, wird nicht installiert und ändert dort nichts.
 
 Starten
@@ -11,7 +12,7 @@ Starten
 3. Meldet Windows "Der Computer wurde durch Windows geschützt", ist das Programm nur
    nicht unterschrieben: "Weitere Informationen" und dann "Trotzdem ausführen".
 Beim ersten Start kann das Fenster einen Moment dunkel bleiben.
-Bleibt es dunkel oder schließt sich gleich wieder: "Spiel starten (OpenGL).bat" nehmen.
+Bleibt es dunkel oder schließt sich gleich wieder: "Spiel starten mit OpenGL.bat" nehmen.
 Das ist dasselbe Spiel über einen anderen Weg der Grafikkarte.
 
 Tastatur

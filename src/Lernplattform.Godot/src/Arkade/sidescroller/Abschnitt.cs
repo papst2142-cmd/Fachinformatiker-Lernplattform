@@ -68,11 +68,15 @@ public sealed record Vorkommen
     public string Text { get; init; } = "";
 }
 
-/// <summary>Ein Abschnitt der Reise als Liste aus dem Paket (<c>abschnitte/01_riff.json</c>).</summary>
+/// <summary>Eine Mission (ein Abschnitt der Reise, am Tag oder bei Nacht) als Liste aus dem Paket (<c>abschnitte/01_riff.json</c>). Jede Datei dort steht auf der Starttafel.</summary>
 public sealed record Abschnitt
 {
     public int Nummer { get; init; }
     public string Name { get; init; } = "";
+    /// <summary><c>tag</c> oder <c>nacht</c> (dunkel, mit Scheinwerfer).</summary>
+    public string Licht { get; init; } = "tag";
+    /// <summary>Schluessel des Textes „Schon gewusst?“ nach dem Schaffen.</summary>
+    public string Wissen { get; init; } = "wissen";
     /// <summary>Laenge des Kabels: dort ist das Signal am Ziel.</summary>
     public float Laenge { get; init; }
     public float TempoRuhig { get; init; }
@@ -83,6 +87,8 @@ public sealed record Abschnitt
     public Kulissenplan Kulisse { get; init; } = new();
 
     public static readonly IReadOnlySet<string> Arten = new HashSet<string>(StringComparer.Ordinal) { "bruch", "krabbe", "qualle", "mine", "kiste", "hinweis" };
+
+    public bool Nacht => Licht == "nacht";
 
     /// <summary>Hoehe des Kabels an einem Meter.</summary>
     public float KabelHoehe(float meter) =>
@@ -95,6 +101,10 @@ public sealed record Abschnitt
         if (a.Laenge <= 0 || a.TempoRuhig <= 0 || a.TempoNormal <= 0 || a.Wellen.Length != 4 || a.Wellen[1] <= 0 || a.Wellen[3] <= 0)
         {
             throw new InvalidDataException("Abschnitt: Laenge, Tempo oder Wellen fehlen");
+        }
+        if (a.Licht is not ("tag" or "nacht"))
+        {
+            throw new InvalidDataException($"Abschnitt: unbekanntes Licht „{a.Licht}“");
         }
         foreach (var v in a.Vorkommen)
         {

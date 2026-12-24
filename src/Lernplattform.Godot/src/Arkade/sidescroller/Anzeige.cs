@@ -13,10 +13,7 @@ public sealed partial class Anzeige : CanvasLayer
     private static readonly Color Hell = Color.FromHtml("#2fe0fa");
 
     private readonly IReadOnlyDictionary<string, string> _texte;
-    private readonly Abschnitt _abschnitt;
     private readonly Zeichenflaeche _flaeche;
-    private readonly Label _hinweis = new() { HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center, AutowrapMode = TextServer.AutowrapMode.WordSmart };
-    private readonly Panel _hinweisTafel = new() { Visible = false, MouseFilter = Control.MouseFilterEnum.Ignore };
     /// <summary>Nur die Flaeche zum Antippen: gezeichnet wird alles zusammen in <see cref="Zeichenflaeche"/> (wenige Zeichenaufrufe).</summary>
     private readonly Button _pause = new() { FocusMode = Control.FocusModeEnum.None, Flat = true };
     private readonly ColorRect _schleier = new() { Color = new Color(0f, 0.09f, 0.14f, 0.62f), Visible = false };
@@ -27,17 +24,33 @@ public sealed partial class Anzeige : CanvasLayer
     private readonly TouchScreenButton _echolot = new() { Action = Tasten.Echolot };
     private const float Breite = 520;
 
+    private Abschnitt _abschnitt = new();
     private float _hinweisRest;
+    private string[] _hinweis = [];
     private Regeln? _regeln;
     private Camera3D? _kamera;
     private bool _finger;
 
     public event Action? PauseGedrueckt;
 
-    public Anzeige(IReadOnlyDictionary<string, string> texte, Abschnitt abschnitt)
+    public Anzeige(IReadOnlyDictionary<string, string> texte)
     {
-        (_texte, _abschnitt) = (texte, abschnitt);
+        _texte = texte;
         _flaeche = new Zeichenflaeche(this);
+    }
+
+    /// <summary>Die Mission, deren Name oben steht.</summary>
+    public Abschnitt Abschnitt
+    {
+        get => _abschnitt;
+        set
+        {
+            _abschnitt = value;
+            if (IsInsideTree())
+            {
+                Anordnen();
+            }
+        }
     }
 
     private float Mass => Mathf.Max(0.6f, GetViewport().GetVisibleRect().Size.Y / 720f);
@@ -61,8 +74,6 @@ public sealed partial class Anzeige : CanvasLayer
         AddChild(_echolot);
         _pause.Pressed += () => PauseGedrueckt?.Invoke();
         AddChild(_pause);
-        _hinweisTafel.AddChild(_hinweis);
-        AddChild(_hinweisTafel);
         _schleier.SetAnchorsPreset(Control.LayoutPreset.FullRect);
         AddChild(_schleier);
         _mitte.SetAnchorsPreset(Control.LayoutPreset.FullRect);
@@ -98,9 +109,6 @@ public sealed partial class Anzeige : CanvasLayer
         // so breit wie der Name des Abschnitts, damit er nie unter das Pausezeichen laeuft
         _pause.Size = new Vector2(Mathf.Max(200 * m, ThemeDB.FallbackFont.GetStringSize(AbschnittText, HorizontalAlignment.Left, -1, LeistenGross).X + (74 * m)), 48 * m);
         _pause.Position = new Vector2(bild.X - rand.Rechts - _pause.Size.X - (22 * m), 20 * m);
-        _hinweis.AddThemeFontSizeOverride("font_size", HinweisGross);
-        _hinweisTafel.AddThemeStyleboxOverride("panel", Kasten(Grund, 12 * m, 20 * m));
-        HinweisAnordnen();
         // Finger: Stick links, Greifarm innen, Echolot aussen (Konzept Abschnitt 4)
         _stick.JoystickSize = 170 * m;
         _stick.TipSize = 62 * m;
@@ -119,23 +127,9 @@ public sealed partial class Anzeige : CanvasLayer
         }
     }
 
-    private int HinweisGross => (int)(22 * Mass);
-
     private int LeistenGross => (int)(21 * Mass);
 
     private string AbschnittText => string.Format(_texte["abschnitt"], _abschnitt.Name, _abschnitt.Nummer);
-
-    /// <summary>Zwischen Signal und Pause; die Hoehe kommt aus dem umbrochenen Text.</summary>
-    private void HinweisAnordnen()
-    {
-        var (m, bild) = (Mass, GetViewport().GetVisibleRect().Size);
-        var breit = Mathf.Min(660 * m, bild.X - (2 * Mathf.Max(295 * m, bild.X - _pause.Position.X + (14 * m))));
-        var text = ThemeDB.FallbackFont.GetMultilineStringSize(_hinweis.Text, HorizontalAlignment.Center, breit - (36 * m), HinweisGross);
-        _hinweisTafel.Size = new Vector2(breit, text.Y + (24 * m));
-        _hinweisTafel.Position = new Vector2((bild.X - breit) / 2, 20 * m);
-        _hinweis.Position = new Vector2(18 * m, 12 * m);
-        _hinweis.Size = new Vector2(breit - (36 * m), text.Y);
-    }
 
     private void FingerZeigen()
     {
@@ -150,26 +144,17 @@ public sealed partial class Anzeige : CanvasLayer
         if (_hinweisRest > 0)
         {
             _hinweisRest -= dt;
-            _hinweisTafel.Visible = _hinweisRest > 0;
-            _hinweisTafel.Modulate = new Color(1, 1, 1, Mathf.Clamp(_hinweisRest * 2f, 0f, 1f));
         }
         _flaeche.QueueRedraw();
     }
 
     public void Hinweis(string schluessel)
     {
-        _hinweis.Text = _texte[schluessel];
+        _hinweis = _texte[schluessel].Split(' ');
         _hinweisRest = 7f;
-        _hinweisTafel.Visible = true;
-        _hinweisTafel.Modulate = Colors.White;
-        HinweisAnordnen();
     }
 
-    public void HinweisWeg()
-    {
-        _hinweisRest = 0;
-        _hinweisTafel.Visible = false;
-    }
+    public void HinweisWeg() => _hinweisRest = 0;
 
     // ---------- Tafeln ----------
 
@@ -198,15 +183,7 @@ public sealed partial class Anzeige : CanvasLayer
         Button? erster = null;
         foreach (var (text, tun) in knoepfe)
         {
-            var b = new Button { Text = text, CustomMinimumSize = new Vector2(0, 54 * m) };
-            b.AddThemeFontSizeOverride("font_size", (int)(23 * m));
-            b.AddThemeStyleboxOverride("normal", Kasten(Color.FromHtml("#0b5870"), 10 * m, 16 * m));
-            b.AddThemeStyleboxOverride("hover", Kasten(Color.FromHtml("#0f6f8c"), 10 * m, 16 * m));
-            b.AddThemeStyleboxOverride("pressed", Kasten(Color.FromHtml("#0a4759"), 10 * m, 16 * m));
-            var fokus = Kasten(new Color(0, 0, 0, 0), 10 * m, 16 * m);
-            fokus.SetBorderWidthAll((int)(3 * m));
-            fokus.BorderColor = Hell;
-            b.AddThemeStyleboxOverride("focus", fokus);
+            var b = Knopf(text, m);
             b.Pressed += tun;
             spalte.AddChild(b);
             erster ??= b;
@@ -215,6 +192,57 @@ public sealed partial class Anzeige : CanvasLayer
         HinweisWeg();
         FingerZeigen();
         erster?.GrabFocus();
+    }
+
+    private static Button Knopf(string text, float m)
+    {
+        var b = new Button { Text = text, CustomMinimumSize = new Vector2(0, 54 * m) };
+        b.AddThemeFontSizeOverride("font_size", (int)(23 * m));
+        b.AddThemeStyleboxOverride("normal", Kasten(Color.FromHtml("#0b5870"), 10 * m, 16 * m));
+        b.AddThemeStyleboxOverride("hover", Kasten(Color.FromHtml("#0f6f8c"), 10 * m, 16 * m));
+        b.AddThemeStyleboxOverride("pressed", Kasten(Color.FromHtml("#0a4759"), 10 * m, 16 * m));
+        var fokus = Kasten(new Color(0, 0, 0, 0), 10 * m, 16 * m);
+        fokus.SetBorderWidthAll((int)(3 * m));
+        fokus.BorderColor = Hell;
+        b.AddThemeStyleboxOverride("focus", fokus);
+        return b;
+    }
+
+    /// <summary>Setzt die Auswahl der Mission zwischen Untertitel und Knoepfe der offenen Tafel; die gewaehlte ist hell gefuellt.</summary>
+    public void MissionenZeigen(IReadOnlyList<Abschnitt> missionen, int gewaehlt, Action<int> waehlen)
+    {
+        var m = Mass;
+        var reihe = new GridContainer { Columns = 2 };
+        reihe.AddThemeConstantOverride("h_separation", (int)(12 * m));
+        reihe.AddThemeConstantOverride("v_separation", (int)(12 * m));
+        var gruppe = new ButtonGroup();
+        for (var i = 0; i < missionen.Count; i++)
+        {
+            var welche = i;
+            var b = Knopf(missionen[i].Name, m);
+            (b.ToggleMode, b.ButtonGroup, b.ButtonPressed, b.SizeFlagsHorizontal) = (true, gruppe, i == gewaehlt, Control.SizeFlags.ExpandFill);
+            // der helle Rahmen waere auf der hellen Flaeche nicht zu sehen
+            ((StyleBoxFlat)b.GetThemeStylebox("focus")).BorderColor = Colors.White;
+            foreach (var stand in new[] { "pressed", "hover_pressed" })
+            {
+                b.AddThemeStyleboxOverride(stand, Kasten(Hell, 10 * m, 16 * m));
+            }
+            foreach (var stand in new[] { "font_pressed_color", "font_hover_pressed_color" })
+            {
+                b.AddThemeColorOverride(stand, Color.FromHtml("#04303e"));
+            }
+            b.Toggled += an =>
+            {
+                if (an)
+                {
+                    waehlen(welche);
+                }
+            };
+            reihe.AddChild(b);
+        }
+        var spalte = _tafel.GetChild(0);
+        spalte.AddChild(reihe);
+        spalte.MoveChild(reihe, 2);
     }
 
     public void TafelWeg()
@@ -348,26 +376,57 @@ public sealed partial class Anzeige : CanvasLayer
             _schrift.Add((pOrt + (new Vector2(2, 2) * m), punkte, Schriftschatten));
             _schrift.Add((pOrt, punkte, Colors.White));
 
+            if (_a._hinweisRest > 0)
+            {
+                // zwischen Signal und Pause; die Hoehe kommt aus dem umbrochenen Text
+                var hinweisBreit = Mathf.Min(660 * m, Size.X - (2 * Mathf.Max(295 * m, Size.X - pause.Position.X + (14 * m))));
+                var zeilen = Umbrechen(_a._hinweis, hinweisBreit - (36 * m));
+                var zeileHoch = 30 * m;
+                var deckt = Mathf.Clamp(_a._hinweisRest * 2f, 0f, 1f);
+                Rund(new Rect2((Size.X - hinweisBreit) / 2, 20 * m, hinweisBreit, (zeilen.Count * zeileHoch) + (20 * m)), 12 * m, new Color(Grund, Grund.A * deckt));
+                for (var i = 0; i < zeilen.Count; i++)
+                {
+                    _schrift.Add((new Vector2((Size.X - Breit(zeilen[i])) / 2, (52 * m) + (i * zeileHoch)), zeilen[i], new Color(1, 1, 1, deckt)));
+                }
+            }
             if (_a._greifarm.Visible)
             {
                 Knopf(_a._greifarm, "greifarm", Tasten.Greifarm);
                 Knopf(_a._echolot, "echolot", Tasten.Echolot);
             }
-            // Ring am Bruch: wie weit ist geflickt (der dunkle Grund kommt noch aus dem Bild)
+            // Ring am Bruch: wie weit ist geflickt
             var ringe = r.Brueche.Where(b => b is { Geflickt: false, Vorbei: false, Fortschritt: > 0 })
                 .Select(b => (Ort: _a._kamera!.UnprojectPosition(new Vector3(b.Meter, r.Abschnitt.KabelHoehe(b.Meter), 0)), b.Fortschritt)).ToList();
-            foreach (var (wo, _) in ringe)
+            foreach (var (wo, fortschritt) in ringe)
             {
                 Kreis(wo, 51 * m, new Color(0, 0.1f, 0.15f, 0.3f));
+                // der Bogen aus dicht liegenden Punkten: ein eigener Bogen kostete drei Zeichenaufrufe
+                for (var i = 0; i <= fortschritt * 90; i++)
+                {
+                    Kreis(wo + (Vector2.Up.Rotated(Mathf.Tau * i / 90) * 46 * m), 4 * m, Hell);
+                }
             }
             foreach (var (wo, text, farbe) in _schrift)
             {
                 DrawString(schrift, wo, text, HorizontalAlignment.Left, -1, gross, farbe);
             }
 
-            foreach (var (wo, fortschritt) in ringe)
+            List<string> Umbrechen(string[] worte, float platz)
             {
-                DrawArc(wo, 46 * m, -Mathf.Pi / 2, (-Mathf.Pi / 2) + (Mathf.Tau * fortschritt), 40, Hell, 8 * m, true);
+                List<string> zeilen = [""];
+                foreach (var w in worte)
+                {
+                    var probe = zeilen[^1].Length == 0 ? w : zeilen[^1] + " " + w;
+                    if (zeilen[^1].Length > 0 && Breit(probe) > platz)
+                    {
+                        zeilen.Add(w);
+                    }
+                    else
+                    {
+                        zeilen[^1] = probe;
+                    }
+                }
+                return zeilen;
             }
 
             void Knopf(TouchScreenButton k, string text, string aktion)
