@@ -140,6 +140,33 @@ internal sealed partial class FragenLernen : ScrollContainer
         knoepfe.AddChild(_abbrechen);
         liste.AddChild(Rand(knoepfe, 0, 0, 0, 8));    // Rand 8 unten wie die App-Knoepfe
         _starten.Pressed += () => Starten();
+        FingerDurchlassen(liste);
+    }
+
+    /// <summary>
+    /// A 1.67.6 (EE-W8 A5, Wurzel "Scrollen hakelt"): Godot rollt einen ScrollContainer per Finger nur, wenn der Zug bei ihm ankommt.
+    /// Karten (PanelContainer) und Knoepfe stehen in Godot auf Filter "Stop" und behielten den Zug (Emulator-Lauf 51642006733: jede
+    /// Beruehrung endete an "PanelContainer:Stop" oder "TextEdit:Stop", 1667 px Fingerzug, Bildlauf 0). Mit "Pass" reichen sie ihn
+    /// weiter; beginnt der Bildlauf, bricht Godot den Druck auf einen Knopf ab (BaseButton bei NOTIFICATION_SCROLL_BEGIN), ein Tippen
+    /// bleibt ein Tippen. Eingabefelder (TextEdit, LineEdit) behalten "Stop": dort waehlt der Finger Text wie in jedem Feld.
+    /// </summary>
+    private static void FingerDurchlassen(Control c)
+    {
+        if (c is TextEdit or LineEdit)
+        {
+            return;
+        }
+        if (c.MouseFilter == MouseFilterEnum.Stop)
+        {
+            c.MouseFilter = MouseFilterEnum.Pass;
+        }
+        foreach (var k in c.GetChildren())
+        {
+            if (k is Control kind)
+            {
+                FingerDurchlassen(kind);
+            }
+        }
     }
 
     private Color F(string n) => AppStil.F(_p, n);
@@ -324,6 +351,7 @@ internal sealed partial class FragenLernen : ScrollContainer
         wahl.AddThemeIconOverride("radio_unchecked_disabled", AppStil.Auswahlkreis(_p, false));
         wahl.AddThemeIconOverride("radio_checked_disabled", AppStil.Auswahlkreis(_p, true));
         zeile.AddChild(wahl);
+        FingerDurchlassen(zeile);
         _zeilen.Add((zeile, wahl, text));
         return zeile;
     }
