@@ -100,7 +100,9 @@ public sealed partial class ArkadeSchild : Node3D
             foreach (var z in Zeilen)
             {
                 var h = Hoch * JeMeter;
-                var zeichen = z.Aufgaben.SelectMany(a => ArkadeEingabe.Zeichen(a, Art)).Distinct().ToList();
+                // „Stick“ fuer links und rechts nur einmal, eine Taste darf doppelt stehen (zweimal druecken)
+                var zeichen = z.Aufgaben.SelectMany(a => ArkadeEingabe.Zeichen(a, Art)).ToList();
+                zeichen = [.. zeichen.Where((s, i) => s.Form != ArkadeZeichenForm.Wort || zeichen.IndexOf(s) == i)];
                 var breiten = zeichen.Select(s => Breite(schrift, s, h)).ToList();
                 var x = Size.X - (Rand * JeMeter) - breiten.Sum(b => b + 10);
                 var platz = x - (Rand * JeMeter) - 12;
