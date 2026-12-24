@@ -588,13 +588,13 @@ public sealed partial class Meereswelt : Node3D
                 if (t > ab)
                 {
                     var (x, y) = wurf.Ort(t);
-                    Punkt(new Vector3(x, y, 0.9f), 0.05f + (0.05f * t));
+                    Punkt(new Vector3(x, y, 0.9f), 0.085f + (0.05f * t));
                 }
             }
             var mitte = new Vector3(wurf.Ziel.X, wurf.Ziel.Y, 0.9f);
-            Punkt(mitte, 0.12f);
-            Kreis(Marke, 0.5f + (0.05f * Mathf.Sin(_zeit * 7f)), 0.085f, 0);
-            Kreis(Rand, r.KnallWeite, 0.05f, _zeit * 0.25f);
+            Punkt(mitte, 0.15f);
+            Kreis(Marke, 0.5f + (0.05f * Mathf.Sin(_zeit * 7f)), 0.11f, 0);
+            Kreis(Rand, r.KnallWeite, 0.075f, _zeit * 0.25f);
 
             void Kreis(int zahl, float radius, float dick, float dreh)
             {

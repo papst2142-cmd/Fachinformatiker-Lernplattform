@@ -9,7 +9,9 @@ public sealed partial class Klang(float laut) : Node
 
     private readonly Dictionary<string, AudioStream> _toene = [];
     private readonly AudioStreamPlayer[] _stimmen = [.. Enumerable.Range(0, 8).Select(_ => new AudioStreamPlayer())];
-    private readonly AudioStreamPlayer _brummen = new() { VolumeDb = -9 };
+    // Nico 24.12.2026: die Geraeusche beim Start leiser. Das Brummen des Bootes blendet auf, vor dem Spiel nur halb so laut wie darin
+    private const float ImSpiel = -9, VorDemSpiel = -16, Stumm = -50;
+    private readonly AudioStreamPlayer _brummen = new() { VolumeDb = Stumm };
     private readonly AudioStreamPlayer _flicken = new() { VolumeDb = -6 };
     private int _naechste;
     private int _folge;
@@ -36,11 +38,17 @@ public sealed partial class Klang(float laut) : Node
         }
         _brummen.Stream = GD.Load<AudioStream>(Ordner + "brummen.res");
         _flicken.Stream = GD.Load<AudioStream>(Ordner + "flicken.res");
-        _brummen.VolumeDb += Mathf.LinearToDb(laut);
         _flicken.VolumeDb += Mathf.LinearToDb(laut);
         AddChild(_brummen);
         AddChild(_flicken);
         _brummen.Play();
+    }
+
+    /// <summary>Das Brummen gleitet zur passenden Lautstaerke, es springt nie an.</summary>
+    public void Brummen(bool imSpiel, float dt)
+    {
+        var soll = Mathf.DbToLinear(imSpiel ? ImSpiel : VorDemSpiel) * laut;
+        _brummen.VolumeLinear = Mathf.MoveToward(_brummen.VolumeLinear, soll, dt * 0.25f);
     }
 
     public void Neu() => _folge = 0;

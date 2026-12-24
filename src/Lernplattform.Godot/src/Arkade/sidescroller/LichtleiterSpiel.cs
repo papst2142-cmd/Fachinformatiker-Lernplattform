@@ -281,6 +281,7 @@ public partial class LichtleiterSpiel : ArkadeSpiel
             Zaehlen(delta);
             return;
         }
+        _klang.Brummen(r.Zeit > 0, (float)delta);
         // nach einem Haenger hoechstens eine Viertelsekunde nachholen
         var dt = Math.Min(delta, 0.25);
         if (_laeuft)
@@ -338,6 +339,10 @@ public partial class LichtleiterSpiel : ArkadeSpiel
         {
             _welt.Aufblitzen(m);
             _klang.Spielen(m.Art);
+            if (_zaehlen && m.Art is (Ereignis.MineGeworfen or Ereignis.MineKnall))
+            {
+                GD.Print($"WURF {m.Art} {m.X:0.00} {m.Y:0.00}" + (m.Art == Ereignis.MineGeworfen && e.Ziel is { } z ? $" Zeiger bei {GetViewport().GetMousePosition()} zeigt auf {z.X:0.00} {z.Y:0.00}" : ""));
+            }
         }
         _klang.Flicken(r.AmBruch is not null);
         if (r.Ausgang != Ausgang.Laeuft)
