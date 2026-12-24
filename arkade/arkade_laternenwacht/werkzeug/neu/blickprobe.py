@@ -55,19 +55,18 @@ for i in range(16):
     maus(fx + math.cos(w) * r, fy + math.sin(w) * r * .8)
     beste = None; ende = time.time() + 12; seit = 0; n0 = len(zeilen()[1])
     while time.time() < ende:
+        # die Maus ruht, waehrend die Figur laeuft: gemessen wird gegen den Zeiger, der im gelesenen Bild galt
         warten(1); z = letzte(); seit = len(zeilen()[1]) - n0
-        # der Zeiger bleibt neben der laufenden Figur
-        maus(float(z["fuss_x"]) + math.cos(w) * r, float(z["fuss_y"]) + math.sin(w) * r * .8)
         if seit > 3 and z["tun"] != "Geht": break
-        if seit >= 6: warten(1); z = letzte(); k, b = abweichung(z, "kopf"), abweichung(z, "brust"); beste = (round(math.degrees(w)), k, b, z["tun"]) if z["tun"] == "Geht" else beste
-        if seit >= 8 and beste:
+        if seit >= 4: k, b = abweichung(z, "kopf"), abweichung(z, "brust"); beste = (round(math.degrees(w)), k, b, z["tun"]) if z["tun"] == "Geht" else beste
+        if seit >= 5 and beste:
             if BILDER: subprocess.run(["import", "-window", "root", "-crop", f"{int(r*2.4)}x{int(r*2.4)}+{int(WX+float(z['fuss_x'])-r*1.2)}+{int(WY+float(z['fuss_y'])-r*1.5)}", "+repage", f"{BILDER}/laeuft_{round(math.degrees(w)):03d}.png"])
             break
     if beste: laufen.append(beste)
     else: print(f"  laeuft {round(math.degrees(w))} Grad: keine Messung im Laufen"); schlecht += 1
     warten(10)
-# erlaubt: im Stehen 5 Grad; im Laufen wandern Figur und Kamera zwischen Messung und Ablesen weiter, dazu schwingt der Oberkoerper: 15 Grad
-for name, werte, grenze in (("steht", stehen, 5), ("laeuft", laufen, 15)):
+# erlaubt: im Stehen 5 Grad; im Laufen schwingt der Oberkoerper dazu und die Brust folgt weich: 12 Grad
+for name, werte, grenze in (("steht", stehen, 5), ("laeuft", laufen, 12)):
     for w, k, b, t in werte:
         if k > grenze or b > grenze or (name == "steht" and t != "Steht"): schlecht += 1; print(f"  {name} Zeiger {w} Grad: Kopf {k:.1f}, Brust {b:.1f} daneben, {t}")
     if werte: print(f"{name}: {len(werte)} Richtungen, groesste Abweichung Kopf {max(x[1] for x in werte):.1f} Grad, Brust {max(x[2] for x in werte):.1f} Grad, erlaubt {grenze}")

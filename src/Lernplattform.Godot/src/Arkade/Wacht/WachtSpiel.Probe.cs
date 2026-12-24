@@ -31,7 +31,7 @@ public sealed partial class WachtSpiel
         WachtHeld.OhneDrehung = Hat("--wacht-ohne-drehung");
         if (Angabe("--wacht-protokoll") is not { } datei) { return; }
         _protokoll = new StreamWriter(datei) { AutoFlush = true };
-        _protokoll.WriteLine("zeit;breite;hoehe;los_x;los_y;maus;fuss_x;fuss_y;kopf_x;kopf_y;brust_x;brust_y;huefte_x;huefte_y;tun;leben;seelen;gegner;besiegt;aufrufe;dreiecke;figuren;bild_ms;ziele");
+        _protokoll.WriteLine("zeit;breite;hoehe;los_x;los_y;maus;fuss_x;fuss_y;kopf_x;kopf_y;brust_x;brust_y;huefte_x;huefte_y;tun;leben;seelen;gegner;besiegt;aufrufe;dreiecke;figuren;bild_ms;ziele;neigung;schatten_aufrufe;schatten_dreiecke");
         RenderingServer.FramePostDraw += ProbeZeile;
     }
 
@@ -50,11 +50,12 @@ public sealed partial class WachtSpiel
         var f = _bild.Bildpunkt(fuss);
         // eine Gerade am Boden bleibt im Bild eine Gerade: die Richtung im Bild haengt nicht von der Laenge ab
         string Hin(float w) => _bild.Bildpunkt(fuss + new Vector3(MathF.Sin(w), 0, MathF.Cos(w))) is var p ? string.Create(CultureInfo.InvariantCulture, $"{p.X - f.X:0.00};{p.Y - f.Y:0.00}") : "";
-        int Last(Viewport.RenderInfo was) => _fenster.GetRenderInfo(Viewport.RenderInfoType.Visible, was) + _fenster.GetRenderInfo(Viewport.RenderInfoType.Shadow, was);
+        int Schatten(Viewport.RenderInfo was) => _fenster.GetRenderInfo(Viewport.RenderInfoType.Shadow, was);
+        int Last(Viewport.RenderInfo was) => _fenster.GetRenderInfo(Viewport.RenderInfoType.Visible, was) + Schatten(was);
         var g = _rahmen.Size;
         var los = _tafel.Erster is { } k ? k.GlobalPosition + (k.Size / 2) : -Vector2.One;
         var ziele = string.Join(' ', System.Linq.Enumerable.Select(_welt.Gegner, a => _bild.Figurenort(a.Nr) is { } o && _bild.Bildpunkt(o + new Vector3(0, 0.8f, 0)) is var p ? string.Create(CultureInfo.InvariantCulture, $"{a.Nr},{p.X:0},{p.Y:0},{a.Tun},{System.Numerics.Vector2.Distance(a.Ort, _welt.Ort):0.0}") : ""));
         ziele += "|" + string.Join(' ', System.Linq.Enumerable.Select(_welt.Seelen, s => _bild.Bildpunkt(WachtBild.Welt(s.Ort)) is var p ? string.Create(CultureInfo.InvariantCulture, $"{p.X:0},{p.Y:0}") : ""));
-        _protokoll.WriteLine(string.Create(CultureInfo.InvariantCulture, $"{Time.GetTicksMsec()};{g.X:0};{g.Y:0};{los.X:0};{los.Y:0};{(_zeiger.Maus ? 1 : 0)};{f.X:0.0};{f.Y:0.0};{Hin(kopf)};{Hin(brust)};{Hin(huefte)};{_welt.Tun};{_welt.Leben};{_welt.Seelenvorrat};{_welt.Gegner.Count};{_welt.Besiegt};{Last(Viewport.RenderInfo.DrawCallsInFrame)};{Last(Viewport.RenderInfo.PrimitivesInFrame)};{_bild.Figurenzahl};{Performance.GetMonitor(Performance.Monitor.TimeProcess) * 1000:0.0};{ziele}"));
+        _protokoll.WriteLine(string.Create(CultureInfo.InvariantCulture, $"{Time.GetTicksMsec()};{g.X:0};{g.Y:0};{los.X:0};{los.Y:0};{(_zeiger.Maus ? 1 : 0)};{f.X:0.0};{f.Y:0.0};{Hin(kopf)};{Hin(brust)};{Hin(huefte)};{_welt.Tun};{_welt.Leben};{_welt.Seelenvorrat};{_welt.Gegner.Count};{_welt.Besiegt};{Last(Viewport.RenderInfo.DrawCallsInFrame)};{Last(Viewport.RenderInfo.PrimitivesInFrame)};{_bild.Figurenzahl};{Performance.GetMonitor(Performance.Monitor.TimeProcess) * 1000:0.0};{ziele};{_bild.Held.Neigung:0.0};{Schatten(Viewport.RenderInfo.DrawCallsInFrame)};{Schatten(Viewport.RenderInfo.PrimitivesInFrame)}"));
     }
 }

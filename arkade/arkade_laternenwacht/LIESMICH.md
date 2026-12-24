@@ -1,37 +1,37 @@
-# Laternenwacht (Arkade-Prototyp, Weisung ARK-1)
+# Laternenwacht (Automatenspiel, Neubau nach Konzept AR-7)
 
-Ein Raum der Klosterruine mit dem Weg des Totenbeschwörers. Dieser Ordner enthält nur Daten, der Code liegt in
-`src/Lernplattform.Godot/src/Arkade/Rpg/` (Regeln ohne Godot in `Logik/`, Prüfungen in `tests/Lernplattform.Tests/ArkadeRpgTests.cs`).
+Schritt 1: eine Halle der Klosterruine, die Maus führt. Der Ordner enthält nur Daten, der Code liegt in `src/Lernplattform.Godot/src/Arkade/Wacht/`
+(Regeln ohne Godot in `Logik/`, Prüfungen in `tests/Lernplattform.Tests/ArkadeWachtTests.cs`).
 
 | Ordner | Inhalt |
 |---|---|
-| `daten/` | alle Zahlen (`zahlen.json`), der Raum als Textkarte mit Wellen (`raum_kreuzgang.json`), alle Texte (`texte.json`) |
-| `grafik/` | Bauteile, Bewegungen, Schwert, Oberflächen (Shader) |
-| `ton/` | Geräusche und Hintergrundschleife |
-| `werkzeug/` | Python-Erzeuger für Bauteile, Töne und die Auswahl der Bewegungen (kommen nicht ins Paket) |
+| `daten/wacht_*.json` | alle Zahlen, die Halle, alle Texte, Zeichen und Leiste (SVG) |
+| `grafik/wacht/` | Steinbilder, Aschling, weitere Bewegungen, Oberflächen (Shader) |
+| `schrift/` | Alegreya und Alegreya Sans |
+| `ton/wacht/` | Kampftöne |
+| `werkzeug/neu/` | Erzeuger für Bilder, Zeichen, Aschling und Töne, dazu die Blickprobe (kommen nicht ins Paket) |
+
+Aus der alten Fassung (Weisung ARK-1, `src/…/Arkade/Rpg/`) benutzt der Neubau weiter `ruine.glb`, `bewegungen.glb`, `schwert.fbx`, `kleidung.gdshader`, einige Töne und die Bausteine
+`RpgBewegungen`, `RpgStoffe`, `RpgFaust`, `RpgLaternenlage`, `RpgTeilchen`. Der Rest der alten Fassung liegt noch daneben und wird erst nach der Abnahme aufgeräumt.
 
 ## Herkunft
 | Datei | Quelle | Lizenz |
 |---|---|---|
-| `grafik/ruine.glb`, `ton/*.wav`, `*.gdshader` | selbst erzeugt (`werkzeug/`) | eigene |
+| `grafik/ruine.glb`, `ton/`, `*.gdshader`, `daten/wacht_zeichen.json`, `grafik/wacht/*.png` | selbst erzeugt (`werkzeug/`) | eigene |
 | `grafik/bewegungen.glb` | Quaternius, Universal Animation Library (23 Bewegungen, unverändert) | CC0 |
+| `grafik/wacht/bewegungen2.glb` | Quaternius, Universal Animation Library 2 (10 Bewegungen, unverändert) | CC0 |
+| `grafik/wacht/aschling.glb` | Körper aus der Universal Animation Library (Quaternius), vereinfacht und umgeformt (`erzeuge_aschling.mjs`) | CC0 |
 | `grafik/schwert.fbx` | Quaternius, Medieval Weapons Pack (`Sword.fbx`, unverändert) | CC0 |
+| `schrift/*.woff2` | Alegreya, Alegreya Sans (Juan Pablo del Peral, Huerta Tipográfica) | SIL Open Font License 1.1, `schrift/OFL.txt` |
 
-Der Held ist die Figur, die die App mitgibt. Skelettkrieger, Aschling und Seelenfresser sind eigene einfache Körper (`RpgKoerper.cs`).
+Der Held ist die Figur, die die App mitgibt.
 
 ## Steuerungshinweise
-Tasten stehen nur auf der Steintafel im Boden (Lage: `"tafel"` in der Raumdatei, gemalt von `ArkadeSchild`) und in der Pause, nie eingeblendet. Die Leiste oben zeigt
-nur Zustände. Das prüfen die Eingabeprobe und `ArkadeRpgTests`, auch gegen doppelte Tasten (`RpgAufgaben`).
+Tasten stehen nur auf der einen Tafel am Start und in der Pause, nie eingeblendet. Die Leiste unten zeigt nur Zustände und Preise.
 
 ## Prüfen
     bash werkzeuge/arkade/arkade.sh bauen arkade_laternenwacht
-    bash werkzeuge/arkade/arkade.sh starten arkade_laternenwacht -- --kleidung peasant --grafik hoch
-    … -- --rpg-eingabeprobe                          # alle Steuerungen mit echten Eingaben, Rückgabewert 0 = gut
-    … -- --rpg-probe --rpg-bilder <ordner> 20,50     # automatischer Spieler, Bilder nach Spielsekunden
-    … -- --rpg-probe --rpg-bilder <ordner> 5 --rpg-rundum   # Handlaterne nah aus vier Richtungen
-    … -- --rpg-probe --rpg-bilder <ordner> 1 --rpg-controller   # Steintafel wie mit Controller (mit --touch wie am Handy)
-    … -- --rpg-probe --rpg-zaehlen                 # höchste Zeichenaufrufe und Dreiecke einer ganzen Runde
-    … -- --rpg-probe --rpg-messen                  # ganze Runde messen: Faust um den Bügel, Durchdringung der Figuren, Blick ins Leere
-    … -- --rpg-probe --rpg-messen ohne-bild        # dasselbe schneller, ohne Blick ins Leere
-Gegenproben dazu (die Messung muss dann Fehler zeigen): `--rpg-ohne-faust`, `--rpg-ohne-abstand`, `--rpg-ohne-ausweichen` (Laterne). `--rpg-ohne-seelen`: der automatische
-Spieler gibt keine Seelen aus und verliert meist, damit auch der Fall des Helden gemessen wird.
+    bash werkzeuge/arkade/arkade.sh starten arkade_laternenwacht -- --kleidung ranger --grafik hoch --wacht-protokoll /tmp/p.csv --wacht-ohne-gegner --wacht-ohne-pause
+    python3 -I arkade/arkade_laternenwacht/werkzeug/neu/blickprobe.py /tmp/p.csv "Arkade Wirt" [bildordner]
+Die Blickprobe bewegt den echten Zeiger und vergleicht mit den Knochen der gezeichneten Figur. Gegenprobe: dasselbe mit `--wacht-ohne-drehung`, dann muss sie durchfallen.
+Ist die Halle voll (ohne `--wacht-ohne-gegner`), stehen im Protokoll je Bild auch Zeichenaufrufe und Dreiecke.

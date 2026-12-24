@@ -148,11 +148,11 @@ public sealed partial class WachtHeld : Node3D
     private static float Kurz(float w) => MathF.IEEERemainder(w, MathF.Tau);
 
     /// <summary>Ein Bild: Lage aus den Regeln, dann Haltung, Blick und Laterne.</summary>
-    public void Zeigen(WachtWelt w, Vector3 ort, float zeit)
+    public void Zeigen(WachtWelt w, System.Numerics.Vector2 hin, Vector3 ort, float zeit)
     {
         Position = ort;
         _ganzRest -= zeit;
-        var blick = OhneDrehung ? 0 : Winkel(new(w.Blick.X, w.Blick.Y));
+        var blick = OhneDrehung ? 0 : Winkel(new(hin.X, hin.Y));
         var lauf = new Vector2(w.Lauf.X, w.Lauf.Y);
         var geht = w.Tun == HeldTun.Geht && lauf.Length() > 0.3f;
         var soll = blick;
@@ -180,6 +180,9 @@ public sealed partial class WachtHeld : Node3D
         _baum.Set(LinkerArm, _arm);
         // im Stehen haengt der Schwertarm ruhig, beim Laufen schwingt er mit
         _baum.Set(RechterArm, _arm * (1 - MathF.Min(1, _lauf.Length())));
+        // spine_01 hat in keiner Bewegung eine eigene Spur: ohne Zuruecksetzen bliebe die Drehung vom vorigen Bild stehen, der Held neigte sich mit jeder Wendung weiter vor
+        foreach (var k in _ruecken) { _skelett.ResetBonePose(k); }
+        foreach (var k in _nacken) { _skelett.ResetBonePose(k); }
         _baum.Advance(zeit);
 
         if (w.Lebt && !OhneDrehung)
@@ -212,6 +215,9 @@ public sealed partial class WachtHeld : Node3D
 
     /// <summary>Wohin ein Knochen in der Welt zeigt (Winkel um die Hochachse), so wie er gezeichnet wird.</summary>
     private float Richtung(int knochen, Vector3 vorn) => _skelett.GlobalBasis * (_skelett.GetBoneGlobalPose(knochen).Basis * vorn) is var r ? MathF.Atan2(r.X, r.Z) : 0;
+
+    /// <summary>Wie weit der Koerper gerade aus dem Lot steht (Grad, Huefte bis Kopf); nur zum Messen.</summary>
+    public float Neigung => (_skelett.GlobalBasis * (_skelett.GetBoneGlobalPose(_kopf).Origin - _skelett.GetBoneGlobalPose(_ruecken[0]).Origin)) is var r ? Mathf.RadToDeg(r.AngleTo(Vector3.Up)) : 0;
 
     /// <summary>Gezeichnete Richtungen von Kopf, Brust und Huefte (nur zum Messen, aus den Knochen dieses Bildes).</summary>
     public (float Kopf, float Brust, float Huefte) Gezeichnet => (Richtung(_kopf, _kopfVorn), Richtung(_brust, _brustVorn), GlobalRotation.Y);
@@ -246,7 +252,7 @@ public sealed partial class WachtAschling : Node3D
         a._netz = sk.GetChildren().OfType<MeshInstance3D>().First();
         a._netz.MaterialOverride = a._haut;
         a._netz.CustomAabb = new Aabb(new Vector3(-1.2f, -0.3f, -1.2f), new Vector3(2.4f, 2.9f, 2.4f));
-        a._netz.Layers = WachtBild.FigurenEbene | 1u;
+        a._netz.Layers = WachtBild.FigurenEbene | WachtBild.GegnerEbene | 1u;
 
         AnimationNodeAnimation A(string name) => new() { Animation = "rpg/" + bewegungen.Da(name) };
         var lauf = new AnimationNodeBlendSpace1D { MinSpace = 0, MaxSpace = 1 };

@@ -12,7 +12,9 @@ namespace Lernplattform.GodotSpiel.Arkade.Wacht;
 public sealed partial class WachtBild : Node3D
 {
     /// <summary>Alle Figuren (eigenes schwaches Licht hebt sie vom Boden ab) und nur der Held (rotes Licht beim Treffer).</summary>
-    public const uint FigurenEbene = 2, HeldEbene = 16;
+    public const uint FigurenEbene = 2, HeldEbene = 16, GegnerEbene = 64;
+
+    private const uint SaeulenEbene = 32;
 
     private const float Drehung = 45, Neigung = 46, Sichtwinkel = 26, Abstand = 17;
     private const int Hoechstens = 700;
@@ -141,8 +143,9 @@ public sealed partial class WachtBild : Node3D
         stoff.SetShaderParameter("zeichen", MitStufen(GD.Load<Texture2D>(g + "zeichen.png")));
         var z = _welt.Raum.Zeichen;
         stoff.SetShaderParameter("zeichen_ort", new Vector3(z[0], z[1], z[2]));
-        var (bild, schatten) = WachtHalle.Bauen(_welt.Raum, n => _teile[n]);
+        var (bild, schatten, saeulen) = WachtHalle.Bauen(_welt.Raum, n => _teile[n]);
         AddChild(new MeshInstance3D { Name = "Halle", Mesh = bild, MaterialOverride = stoff, CastShadow = GeometryInstance3D.ShadowCastingSetting.Off });
+        AddChild(new MeshInstance3D { Name = "Saeulenschatten", Mesh = saeulen, Layers = SaeulenEbene, CastShadow = GeometryInstance3D.ShadowCastingSetting.ShadowsOnly });
         AddChild(new MeshInstance3D { Name = "Hallenschatten", Mesh = schatten, MaterialOverride = new StandardMaterial3D { CullMode = BaseMaterial3D.CullModeEnum.Disabled }, CastShadow = GeometryInstance3D.ShadowCastingSetting.ShadowsOnly });
     }
 
@@ -166,7 +169,7 @@ public sealed partial class WachtBild : Node3D
         _mond = new DirectionalLight3D
         {
             LightColor = new Color("8fb0e8"), LightEnergy = 1.15f * Licht, DirectionalShadowMode = DirectionalLight3D.ShadowMode.Orthogonal, DirectionalShadowMaxDistance = 34,
-            ShadowBlur = 1.2f, LightSpecular = 0.4f,
+            ShadowBlur = 1.2f, LightSpecular = 0.4f, ShadowCasterMask = ~SaeulenEbene,
         };
         AddChild(_mond);
         _mond.LookAtFromPosition(new Vector3(-9, 13, -3), Vector3.Zero);
@@ -178,6 +181,9 @@ public sealed partial class WachtBild : Node3D
         foreach (var b in r.BoegenLinks.Where(b => b.Art == "glut")) { Lampe(new Color("ff5020"), 30, 7, new Vector3(0.5f, 1.4f, b.Bei)); }
         foreach (var b in r.BoegenHinten.Where(b => b.Art == "gang")) { Lampe(new Color("7aa0ff"), 14, 7, new Vector3(b.Bei, 1.6f, 0.6f)); }
         _heldlicht = Lampe(new Color("ffb860"), 19, 10, Vector3.Zero);
+        // das Licht um den Helden zeichnet sechs Schattenseiten: nur Saeulen und Gegner, sonst liefe allein dafuer die ganze Halle sechsmal mit
+        // und hinter dem Helden laege ein grosser dunkler Fleck
+        _heldlicht.ShadowCasterMask = SaeulenEbene | GegnerEbene;
         _seelenlicht = Lampe(new Color("40f0d0"), 0, 4, Vector3.Zero);
     }
 
@@ -272,13 +278,19 @@ public sealed partial class WachtBild : Node3D
     private void Stueck(Vector3 ort, float breit, Color farbe, float art, float a = 0, float b = 0, float c = 0) => Stueck(new Transform3D(Basis.FromScale(Vector3.One * breit), ort), farbe, art, a, b, c);
 
     /// <summary>Ein Bild zeichnen; <paramref name="anteil"/> = wie weit zwischen zwei Takten (0 bis 1).</summary>
-    public void Zeigen(float anteil, float zeit)
+    /// <param name="zeiger">Mauszeiger im Bild. Der Held schaut dorthin, wo der Zeiger in DIESEM Bild steht: die Regeln kennen nur die Kamera des vorigen Bildes,
+    /// im Laufen laege der Blick sonst bei langsamen Bildern bis 25 Grad daneben.</param>
+    public void Zeigen(float anteil, float zeit, Vector2? zeiger = null)
     {
         _zeit += zeit;
         _n = 0;
         if (_welt.Tun == HeldTun.Hiebt && _welt.Zeit <= WachtWelt.Takt && zeit > 0) { Held.Hieb(_welt.Z.Seelenhieb.Dauer); }
         var held = Welt(NVec.Lerp(_heldVorher, _welt.Ort, anteil));
-        Held.Zeigen(_welt, held, zeit);
+        KameraFuehren(held, zeit);
+        var blick = _welt.Blick;
+        if (zeiger is { } z && _welt.BlickFrei && Unter(z) is var (boden, gegner) && (Figurenort(gegner) is { } figur ? new NVec(figur.X, figur.Z) : boden) is { } da
+            && da - new NVec(held.X, held.Z) is var hin && hin.Length() > 0.12f) { blick = NVec.Normalize(hin); }
+        Held.Zeigen(_welt, blick, held, zeit);
         _halle.SetShaderParameter(HeldOrt, held + new Vector3(0, 0.9f, 0));
         foreach (var g in _welt.Gegner) { (_figuren.TryGetValue(g.Nr, out var f) ? f : Neu(g)).Zeigen(g, Mischen(g.Nr, g.Ort, anteil), zeit, _welt.Z); }
         for (var i = _zerfallend.Count - 1; i >= 0; i--) { if (_zerfallend[i].ZerfallWeiter(zeit)) { _zerfallend[i].QueueFree(); _zerfallend.RemoveAt(i); } }
@@ -297,7 +309,10 @@ public sealed partial class WachtBild : Node3D
         HeldlichtFuehren(held, zeit);
         _teilchen.Weiter(zeit, (o, g, d, farbe) => Stueck(o, g, farbe, 2, d));
         _effekte.VisibleInstanceCount = _n;
+    }
 
+    private void KameraFuehren(Vector3 held, float zeit)
+    {
         _blick = _blick.Lerp(Blickpunkt(held), 1 - MathF.Exp(-7 * zeit));
         _wackeln = Mathf.MoveToward(_wackeln, 0, zeit);
         var w = _wackeln * 0.3f;

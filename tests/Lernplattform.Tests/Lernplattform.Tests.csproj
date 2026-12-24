@@ -26,6 +26,7 @@
     <Compile Include="..\..\src\Lernplattform.Godot\src\Logik\*.cs" LinkBase="GodotTeil" />
     <!-- Arkade-Prototyp Laternenwacht (Weisung ARK-1): Regeln ohne Godot, dieselben Dateien wie im Godot-Teil -->
     <Compile Include="..\..\src\Lernplattform.Godot\src\Arkade\Rpg\Logik\*.cs" LinkBase="ArkadeRpg" />
+    <Compile Include="..\..\src\Lernplattform.Godot\src\Arkade\Wacht\Logik\*.cs" LinkBase="ArkadeWacht" />
     <!-- GP-36 Punkt 4: Runde mit Waechter (Neustart nach Haenger) wie in der App -->
     <Compile Include="..\..\src\Lernplattform.App\Spiel\SoundFlowLeser.cs" Link="GodotTeil\SoundFlowLeser.cs" />
     <Compile Include="..\..\src\Lernplattform.App\Spiel\Godot\GodotStart.cs" Link="GodotTeil\GodotStart.cs" />

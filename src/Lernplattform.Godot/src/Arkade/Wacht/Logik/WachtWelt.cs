@@ -78,6 +78,9 @@ public sealed class WachtWelt
 
     /// <summary>Wohin der Held schaut: zum Zeiger, waehrend eines Schlags zu dem, den er trifft.</summary>
     public Vector2 Blick { get; private set; } = Vector2.UnitY;
+
+    /// <summary>Der Blick folgt gerade dem Zeiger (nicht mitten im Schlag, Hieb oder Ausweichen).</summary>
+    public bool BlickFrei => Tun is HeldTun.Steht or HeldTun.Geht;
     public Vector2 Lauf { get; private set; }
     public HeldTun Tun { get; private set; }
 

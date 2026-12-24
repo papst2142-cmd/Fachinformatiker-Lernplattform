@@ -1,8 +1,10 @@
-﻿Laternenwacht - Testprogramm für Windows
-========================================
+﻿Laternenwacht - Testprogramm 5 für Windows
+==========================================
 
-Das ist ein Prototyp zum Ausprobieren: ein Raum (Klosterruine) mit vier Wellen.
-Es gehört nicht zur Lernplattform, wird nicht installiert und ändert dort nichts.
+Das ist das erste kleine Stück der neuen Laternenwacht zum Ausprobieren: eine Halle
+der Klosterruine mit Aschlingen. Alles ist neu gebaut, von der alten Fassung ist
+nichts mehr zu sehen. Es gehört nicht zur Lernplattform, wird nicht installiert und
+ändert dort nichts.
 
 Starten
 1. Die zip-Datei mit der rechten Maustaste anklicken und "Alle extrahieren" wählen.
@@ -12,30 +14,26 @@ Starten
    nicht unterschrieben: "Weitere Informationen" und dann "Trotzdem ausführen".
 Beim ersten Start kann das Fenster einen Moment dunkel bleiben.
 Bleibt es dunkel oder schließt sich gleich wieder: "Spiel starten (OpenGL).bat" nehmen.
-Das ist dasselbe Spiel über einen anderen Weg der Grafikkarte.
-"Spiel starten (Pixel).bat" startet gleich in der Pixel-Darstellung (Grafikstufe
-niedrig). Im Spiel lässt sich die Darstellung auch in der Pause umschalten.
+Ruckelt es: "Spiel starten (schwache Grafik).bat" nehmen.
 
-Tastatur und Maus
-  W A S D            gehen
-  Maus               zielen, linke Taste: Funke schießen
-  Pfeiltasten        ohne Maus: zielen und zugleich schießen
-  Leertaste          ausweichen
-  Q                  Skelettkrieger rufen (2 Seelen)
+Maus
+  bewegen            die Figur schaut immer zum Zeiger, auch ohne Klick
+  links              auf den Boden: hingehen, auf einen Aschling: hinlaufen und
+                     zuschlagen, gedrückt halten: weitermachen
+  rechts             Seelenhieb rundum (2 Seelen)
+
+Tasten
   F                  mit der Laterne heilen (3 Seelen)
-  Esc                Pause
+  Leertaste          ausweichen, zum Zeiger hin
+  Q                  Eisenhaut: 6 Sekunden nur halber Schaden (3 Seelen)
+  Umschalt           stehen bleiben und zuschlagen
+  W A S D            gehen, geht zusätzlich zur Maus
+  Esc                Pause mit der ganzen Steuerung
 
-Controller (vor dem Start anschließen)
-  Linker Stick       gehen
-  Rechter Stick      zielen
-  RT                 Funke schießen
-  LT                 ausweichen
-  RB                 Skelettkrieger rufen
-  X                  mit der Laterne heilen
-  Start              Pause
-
-Ziel
-Besiegte Dämonen lassen Seelen zurück. Geh hin und sammle sie ein, bevor die
-Seelenfresser (violett, mit Hörnern) sie holen. Überstehe alle vier Wellen.
+Was es schon gibt und was nicht
+Eine Halle, Schwert, zwei Kräfte, Laterne, Aschlinge und die Leiste unten. Besiegte
+Aschlinge lassen eine Seele zurück, sie füllt die Laterne. Ist die Halle still, kommen
+nach einer Weile neue Aschlinge durch das rote Tor. Weitere Räume, Beute, Ausrüstung
+und Karte gibt es noch nicht.
 
 Löschen: einfach den entpackten Ordner löschen.

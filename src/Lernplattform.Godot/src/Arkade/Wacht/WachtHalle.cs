@@ -111,8 +111,8 @@ public static class WachtHalle
 {
     private const float Hoch = 3.3f, Dick = 0.55f, Tritt = 0.45f;
 
-    /// <summary>Boden und alles Feste als zwei Netze: gezeichnet wird beides in einem, Schatten wirft nur das Feste.</summary>
-    public static (ArrayMesh Bild, ArrayMesh Schatten) Bauen(WachtRaum r, Func<string, Mesh> teile)
+    /// <summary>Boden und alles Feste als zwei Netze: gezeichnet wird beides in einem, Schatten wirft nur das Feste; die Saeulen noch einmal allein fuer das Licht der Laterne.</summary>
+    public static (ArrayMesh Bild, ArrayMesh Schatten, ArrayMesh Saeulen) Bauen(WachtRaum r, Func<string, Mesh> teile)
     {
         var (bild, schatten) = (new WachtNetz(), new WachtNetz());
         var weiss = new Color(1, 1, 1, 0);
@@ -138,7 +138,9 @@ public static class WachtHalle
             bild.Teil(teile("kerzen"), o);
             bild.Teil(teile("kerzen_licht"), o, 1, 1);
         }
-        return (bild.Fertig(), schatten.Fertig());
+        var saeulen = new WachtNetz();
+        foreach (var s in r.Saeulen) { Saeule(saeulen, new Vector3(s.Ort[0], 0, s.Ort[1]), s.Hoch); }
+        return (bild.Fertig(), schatten.Fertig(), saeulen.Fertig());
     }
 
     private static void Boden(WachtNetz n, WachtRaum r)

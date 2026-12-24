@@ -30,6 +30,7 @@ public sealed partial class WachtSpiel : ArkadeSpiel
     private SubViewportContainer _rahmen = null!;
     private SubViewport _fenster = null!;
     private WachtEingabe _tipps;
+    private Vector2? _klickOrt;
     private bool _laeuft, _ende, _haelt;
     private float _rest, _nachEnde;
     private int _startzahl;
@@ -184,7 +185,12 @@ public sealed partial class WachtSpiel : ArkadeSpiel
         }
         if (e.IsActionPressed(ArkadeBelegung.Pause)) { Pause(); GetViewport().SetInputAsHandled(); return; }
         // Tastendruck bis zum naechsten Takt merken, damit kein kurzer Klick zwischen zwei Bildern verloren geht
-        if (e.IsActionPressed(ArkadeBelegung.Schiessen)) { (_haelt, _tipps) = (true, _tipps with { Klick = true }); }
+        if (e.IsActionPressed(ArkadeBelegung.Schiessen)) 
+        {
+            (_haelt, _tipps) = (true, _tipps with { Klick = true });
+            // der Klick gilt dort, wo geklickt wurde, auch wenn die Maus bis zum naechsten Bild schon weiter ist
+            _klickOrt = e is InputEventMouseButton m ? m.GlobalPosition - _rahmen.GlobalPosition : null;
+        }
         if (e.IsActionPressed(ArkadeBelegung.Kraft1)) { _tipps = _tipps with { Seelenhieb = true }; }
         if (e.IsActionPressed(ArkadeBelegung.Kraft2)) { _tipps = _tipps with { Eisenhaut = true }; }
         if (e.IsActionPressed(ArkadeBelegung.Laterne)) { _tipps = _tipps with { Laterne = true }; }
@@ -207,7 +213,7 @@ public sealed partial class WachtSpiel : ArkadeSpiel
         var e = _tipps with { Gehen = Halle(ArkadeEingabe.Richtung()), Halten = _haelt };
         if (_zeiger.Maus)
         {
-            var (boden, gegner) = _bild.Unter(_rahmen.GetLocalMousePosition());
+            var (boden, gegner) = _bild.Unter(e.Klick && _klickOrt is { } k ? k : _rahmen.GetLocalMousePosition());
             return e with { Zeiger = boden, Gegner = gegner, Schlag = (_haelt || e.Klick) && Input.IsActionPressed(ArkadeBelegung.Stehen) };
         }
         var ziel = ArkadeEingabe.Ziel();
@@ -233,7 +239,7 @@ public sealed partial class WachtSpiel : ArkadeSpiel
         var unter = _zeiger.Maus && !_ende ? _bild.Unter(_rahmen.GetLocalMousePosition()).Gegner : 0;
         _zeiger.Ueber(unter != 0);
         _bild.Markiert = _anzeige.Gegner = unter != 0 ? unter : _welt.Ziel;
-        _bild.Zeigen(Math.Clamp(_rest / WachtWelt.Takt, 0, 1), zeit);
+        _bild.Zeigen(Math.Clamp(_rest / WachtWelt.Takt, 0, 1), zeit, _zeiger.Maus ? _rahmen.GetLocalMousePosition() : null);
         _anzeige.Zeigen(zeit);
     }
 
