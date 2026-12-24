@@ -1,0 +1,492 @@
+using System.Text.Json;
+using Godot;
+using Lernplattform.GodotTeil;
+using FileAccess = Godot.FileAccess;
+
+namespace Lernplattform.GodotSpiel.Arkade.Jumprun;
+
+/// <summary>
+/// Automatenspiel „Neustart“ (Weisung ARK-1): zeigt einen <see cref="Lauf"/> an. Die Regeln rechnen im festen Takt ohne Godot, hier sind
+/// nur Eingabe, Bild, Ton und die Tafeln. Level, Zahlen, Grafik und Toene kommen aus dem Paket.
+/// </summary>
+public sealed partial class Neustart : ArkadeSpiel
+{
+    private const string ErfolgProbe = "neustart_probe_geschafft";
+    private string _ordner = "";
+    private Level _level = null!;
+    private Werte _werte = null!;
+    private Lauf _lauf = null!;
+    private Node3D _welt = null!;
+    private Station _station = null!;
+    private Figur _figur = null!;
+    private Camera3D _kamera = null!;
+    private Anzeige _anzeige = null!;
+    private Klang _klang = null!;
+    private readonly List<(Node3D Knoten, AnimationPlayer? Spieler, string Jetzt)> _gegner = [];
+    private MeshInstance3D _ping = null!;
+    private ShaderMaterial _pingFarbe = null!, _schild = null!;
+    private MultiMesh _schein = null!, _zellen = null!;
+    private readonly List<(Vector3 Ort, Color Farbe, float Groesse, float Alter, float Dauer)> _blitze = [];
+    private Vector3 _pingOrt, _schildZu;
+    private float _rest, _zeit, _stromZiel, _strom, _kameraY, _schildAn, _wackeln;
+    private bool _dauerfeuer, _springen, _aktion, _waffe;
+    private Einstellung _einstellung = new();
+
+    /// <summary>Was sich das Spiel merkt (Speicherort des Automaten).</summary>
+    public sealed record Einstellung
+    {
+        public bool Ruhig { get; init; }
+
+        /// <summary>false = Schießen antippen (Dauerfeuer an/aus), true = gedrueckt halten; ohne eigene Wahl auf Touch antippen, sonst halten.</summary>
+        public bool? Halten { get; init; }
+    }
+
+    protected override void Beginnen()
+    {
+        _ordner = $"res://arkade/{Kontext.Kennung}";
+        ArkadeEingabe.Einrichten(Kontext.Tasten);
+        ProbeLesen();
+        // vereinfachte Fassungen der Modelle (macht der Import von selbst) je nach Grafikstufe frueher nehmen; am Ende zurueck
+        _lodVorher = GetViewport().MeshLodThreshold;
+        GetViewport().MeshLodThreshold = Kontext.Grafik switch { ArkadeGrafik.Niedrig => 4, ArkadeGrafik.Mittel => 2, _ => 1 };
+        _einstellung = Laden();
+        _werte = Werte.Lesen(Text("werte.json"));
+        _level = Level.Lesen(Text("level/probe.json"));
+        _klang = new Klang($"{_ordner}/ton", Kontext.Ton, Kontext.Musik);
+        AddChild(_klang);
+        Aufbauen();
+        _anzeige = new Anzeige(Kontext.Touch);
+        _anzeige.Weiter += () => Pause(false);
+        _anzeige.Verlassen += () => Beenden(_lauf.AnzahlZellen);
+        _anzeige.NochEinmal += Neu;
+        _anzeige.RuhigGeaendert += r => { _lauf.Schwierigkeit(r); Merken(_einstellung with { Ruhig = r }); };
+        _anzeige.HaltenGeaendert += h => { _dauerfeuer = false; Merken(_einstellung with { Halten = h }); };
+        AddChild(_anzeige);
+        _anzeige.Einstellen(_einstellung.Ruhig, Halten);
+        Neu();
+    }
+
+    public override void _ExitTree()
+    {
+        if (Kontext is not null)
+        {
+            GetViewport().MeshLodThreshold = _lodVorher;
+            _anzeige?.AllesLos();
+            ArkadeEingabe.Aufraeumen();
+        }
+    }
+
+    private string Text(string datei) => FileAccess.GetFileAsString($"{_ordner}/{datei}") is { Length: > 0 } t ? t : throw new InvalidOperationException("Datei fehlt im Paket: " + datei);
+
+    private bool Halten => _einstellung.Halten ?? !Kontext.Touch;
+
+    private Einstellung Laden()
+    {
+        try
+        {
+            var pfad = Kontext.Speicherort + "einstellung.json";
+            return FileAccess.FileExists(pfad) ? JsonSerializer.Deserialize<Einstellung>(FileAccess.GetFileAsString(pfad)) ?? new() : new();
+        }
+        catch (JsonException)
+        {
+            return new();
+        }
+    }
+
+    private void Merken(Einstellung e)
+    {
+        _einstellung = e;
+        DirAccess.MakeDirRecursiveAbsolute(Kontext.Speicherort);
+        using var f = FileAccess.Open(Kontext.Speicherort + "einstellung.json", FileAccess.ModeFlags.Write);
+        f?.StoreString(JsonSerializer.Serialize(e));
+    }
+
+    // ---------- Aufbau ----------
+
+    private void Aufbauen()
+    {
+        _welt = new Node3D { Name = "Welt" };
+        AddChild(_welt);
+        var himmel = new Sky { SkyMaterial = new ProceduralSkyMaterial { SkyTopColor = new("9db4e0"), SkyHorizonColor = new("6d7fa8"), GroundHorizonColor = new("3a4358"), GroundBottomColor = new("20283c"), SunAngleMax = 0 }, RadianceSize = Sky.RadianceSizeEnum.Size64 };
+        _welt.AddChild(new WorldEnvironment
+        {
+            Environment = new Godot.Environment
+            {
+                BackgroundMode = Godot.Environment.BGMode.Color,
+                BackgroundColor = new("02040c"),
+                Sky = himmel,
+                AmbientLightSource = Godot.Environment.AmbientSource.Sky,
+                AmbientLightSkyContribution = 1,
+                AmbientLightEnergy = 0.75f,
+                ReflectedLightSource = Godot.Environment.ReflectionSource.Sky,
+                TonemapMode = Godot.Environment.ToneMapper.Aces,
+                TonemapExposure = 1.15f,
+            },
+        });
+        _welt.AddChild(new DirectionalLight3D { Position = new(-5, 10, 14), LightColor = new("fff0d8"), LightEnergy = 1.5f, ShadowEnabled = false }.Blickend());
+        _kamera = new Camera3D { KeepAspect = Camera3D.KeepAspectEnum.Width, Fov = 42, Far = 120 };
+        _welt.AddChild(_kamera);
+        var grafik = _ordner + "/grafik";
+        _station = new Station(_level, grafik);
+        _welt.AddChild(_station);
+        foreach (var g in _level.Gegner)
+        {
+            var n = _station.Einzeln("roboter/" + (g.Art == "auge" ? "Enemy_EyeDrone" : "Enemy_QuadShell"), g.Von, g.Y, 0, 0, g.Art == "auge" ? 0.95f : 0.9f);
+            _gegner.Add((n, null, ""));
+        }
+        _figur = new Figur(Kontext.Figur?.Invoke(), grafik);
+        _welt.AddChild(_figur);
+
+        _pingFarbe = _station.Shader("form");
+        _ping = new MeshInstance3D { Mesh = Formen.Ping(), MaterialOverride = _pingFarbe, Scale = Vector3.One * 1.15f };
+        _welt.AddChild(_ping);
+        _schild = _station.Shader("schild");
+        _ping.AddChild(new MeshInstance3D { Name = "Schild", Mesh = Formen.Schild(), MaterialOverride = _schild, Position = new(0, 0, -0.12f) });
+
+        _schein = new MultiMesh { TransformFormat = MultiMesh.TransformFormatEnum.Transform3D, UseColors = true, UseCustomData = true, Mesh = new QuadMesh { Size = new(2, 2) }, InstanceCount = 96 };
+        _welt.AddChild(new MultiMeshInstance3D { Multimesh = _schein, MaterialOverride = _station.Shader("schein"), CustomAabb = Ueberall });
+        _zellen = new MultiMesh { TransformFormat = MultiMesh.TransformFormatEnum.Transform3D, Mesh = Formen.Zelle(), InstanceCount = _level.Zellen.Sum(z => z.Anzahl) };
+        _welt.AddChild(new MultiMeshInstance3D { Multimesh = _zellen, MaterialOverride = _station.Shader("form"), CustomAabb = Ueberall });
+    }
+
+    private static readonly Aabb Ueberall = new(new(-1000, -1000, -50), new(3000, 3000, 100));
+
+    private void Neu()
+    {
+        _lauf = new Lauf(_level, _werte, _einstellung.Ruhig, _alleWaffen) { Zielhilfe = Kontext.Touch };
+        (_dauerfeuer, _rest, _strom, _stromZiel) = (false, 0, -30, -30);
+        _station.Strom = _strom;
+        _kameraY = _lauf.Y;
+        _pingOrt = Ort(-1, 2);
+        _blitze.Clear();
+        for (var i = 0; i < _level.Dinge.Count; i++)
+        {
+            if (_station.Dinge[i] is { } n)
+            {
+                n.Visible = true;
+                Station.Spielen(n, "Close", false);
+            }
+        }
+        _anzeige.Titel(_level.Name);
+        _anzeige.Tafel(Anzeige.Welche.Keine);
+        GetTree().Paused = false;
+        ProbeNeu();
+    }
+
+    private Vector3 Ort(float dx, float dy) => new(_lauf.X + dx, _lauf.Y + dy, 0);
+
+    // ---------- Eingabe und Takt ----------
+
+    public override void _UnhandledInput(InputEvent e)
+    {
+        if (Kontext is null || _lauf.Geschafft)
+        {
+            return;
+        }
+        if (e.IsActionPressed(ArkadeBelegung.Pause) || (_anzeige.InPause && e.IsActionPressed(ArkadeBelegung.Zurueck)))
+        {
+            Pause(!_anzeige.InPause);
+            GetViewport().SetInputAsHandled();
+        }
+    }
+
+    public override void _Notification(int was)
+    {
+        // Fenster verloren oder App im Hintergrund: von selbst anhalten
+        if (was is (int)NotificationApplicationFocusOut or (int)NotificationApplicationPaused && Kontext is not null && _lauf is { Geschafft: false } && !Probe)
+        {
+            Pause(true);
+        }
+    }
+
+    private void Pause(bool an)
+    {
+        _anzeige.Tafel(an ? Anzeige.Welche.Pause : Anzeige.Welche.Keine);
+        _springen = _aktion = false;
+        // der Knopf, der die Tafel schliesst, soll nicht gleich springen
+        _sperre = 0.15f;
+    }
+
+    private float _sperre, _lodVorher = 1;
+
+    public override void _Process(double delta)
+    {
+        if (Kontext is null)
+        {
+            return;
+        }
+        var dt = (float)Math.Min(delta, 0.1);
+        _zeit += dt;
+        if (!_anzeige.InPause && !_lauf.Geschafft)
+        {
+            Takten(dt);
+        }
+        Zeichnen(_anzeige.InPause ? 0 : dt);
+        ProbeBild();
+    }
+
+    private void Takten(float dt)
+    {
+        _sperre -= dt;
+        var frei = _sperre <= 0;
+        var r = ArkadeEingabe.Richtung();
+        if (Halten)
+        {
+            _dauerfeuer = _lauf.WaffeNr >= 0 && Input.IsActionPressed(ArkadeBelegung.Schiessen);
+        }
+        else if (frei && Input.IsActionJustPressed(ArkadeBelegung.Schiessen) && _lauf.WaffeNr >= 0)
+        {
+            _dauerfeuer = !_dauerfeuer;
+        }
+        (_springen, _aktion, _waffe) = (frei && Input.IsActionPressed(ArkadeBelegung.Springen), frei && Input.IsActionPressed(ArkadeBelegung.Handeln), Input.IsActionPressed(ArkadeBelegung.Waffe));
+        var e = new Eingabe(Math.Abs(r.X) < 0.2f ? 0 : r.X, r.Y > 0.6f, _springen, _dauerfeuer, _aktion, _waffe);
+        _rest += dt;
+        while (_rest >= Lauf.Dt)
+        {
+            _rest -= Lauf.Dt;
+            _lauf.Schritt(ProbeEingabe(e));
+            foreach (var was in _lauf.Ereignisse)
+            {
+                Geschehen(was);
+            }
+            if (_lauf.Geschafft)
+            {
+                break;
+            }
+        }
+    }
+
+    private void Geschehen(Ereignis e)
+    {
+        var ort = new Vector3(e.X, e.Y, 0.3f);
+        var (tuerkis, orange) = (new Color("2fe6d6"), new Color("ff8a3a"));
+        _klang.Spielen(e.Was);
+        switch (e.Was)
+        {
+            case Was.Doppelsprung:
+                _blitze.Add((ort, tuerkis with { A = 0.7f }, 0.6f, 0, 0.18f));
+                break;
+            case Was.GegnerTreffer:
+                _blitze.Add((ort, tuerkis, 0.35f, 0, 0.12f));
+                break;
+            case Was.Aufprall:
+                _blitze.Add((ort, e.Nr == 1 ? tuerkis : orange, 0.25f, 0, 0.12f));
+                break;
+            case Was.GegnerAus:
+                _blitze.Add((ort + new Vector3(0, 0.5f, 0.6f), orange, 1.1f, 0, 0.3f));
+                break;
+            case Was.Kopfsprung:
+                _blitze.Add((ort, tuerkis, 0.9f, 0, 0.2f));
+                break;
+            case Was.PingFaengt:
+                _blitze.Add((ort, orange, 0.6f, 0, 0.25f));
+                _schildZu = ort;
+                _schildAn = 0.6f;
+                _pingOrt = new(Mathf.Lerp(_lauf.X, e.X, 0.35f), Mathf.Lerp(_lauf.Y + 1, e.Y, 0.35f), 0.2f);
+                break;
+            case Was.Getroffen:
+                _wackeln = 0.3f;
+                break;
+            case Was.Pult:
+                _stromZiel = _level.Dinge.Skip(e.Nr + 1).FirstOrDefault(d => d.Art == "pult")?.X - 4 ?? _level.Dinge[^1].X - 6;
+                _strom = Math.Max(_strom, e.X - 10);
+                if (_lauf.SpruchNr < 0)
+                {
+                    _anzeige.Hinweis("Licht an. Hier geht es weiter, falls dir die Herzen ausgehen.");
+                }
+                break;
+            case Was.Ziel:
+                _stromZiel = _level.Boeden.Max(b => b.Bis) + 40;
+                _anzeige.Geschafft(_lauf, _lauf.ZelleWeg.Length + (10 * _level.Dinge.Count(d => d.Art == "truhe")), _level.Dinge.Count(d => d.Art == "karte"));
+                Erfolg(ErfolgProbe);
+                break;
+            case Was.Truhe or Was.Ping:
+                Station.Spielen(_station.Dinge[e.Nr]!, "Open", false);
+                break;
+            case Was.Karte:
+                _anzeige.Hinweis(_level.Dinge[e.Nr].Text, 7);
+                break;
+        }
+    }
+
+    // ---------- Bild ----------
+
+    private void Zeichnen(float dt)
+    {
+        var l = _lauf;
+        var ort = new Vector3(l.X + (l.Vx * _rest), l.Y + (l.AmBoden ? 0 : l.Vy * _rest), 0);
+        _figur.Zeigen(l, ort, dt, _dauerfeuer && !l.FeuerRuht);
+
+        // Licht laeuft vom Pult aus durch die Halle
+        if (_strom < _stromZiel)
+        {
+            _strom = Math.Min(_stromZiel, _strom + (dt * 32));
+            _station.Strom = _strom;
+        }
+
+        _wackeln = Math.Max(0, _wackeln - dt);
+        var boden = l.BodenUnter(ort.X, ort.Y);
+        var sollY = boden < -50 ? _kameraY : Math.Max(boden, ort.Y - 3.4f);
+        _kameraY = Mathf.Lerp(_kameraY, sollY, 1 - MathF.Exp(-dt * 5));
+        var schub = MathF.Sin(_zeit * 90) * _wackeln * 0.25f;
+        var blickY = _kameraY + 2.5f;
+        _kamera.Position = new(ort.X + schub, blickY + 1.8f, 26);
+        _kamera.Rotation = new(-MathF.Atan2(1.8f, 26), 0, 0);
+        _station.Mitwandern(_kamera.Position);
+
+        GegnerZeigen(dt);
+        PingZeigen(ort, dt);
+        ScheinZeigen(dt, ort, boden);
+        var dreh = Basis.FromEuler(new(0, _zeit * 2.5f, 0.25f));
+        for (var i = 0; i < l.ZelleWeg.Length; i++)
+        {
+            var (x, y) = l.ZellenOrte[i];
+            _zellen.SetInstanceTransform(i, new(l.ZelleWeg[i] ? Basis.FromScale(Vector3.Zero) : dreh, new(x, y + (0.06f * MathF.Sin((_zeit * 3) + x)), 0)));
+        }
+        for (var i = 0; i < _level.Dinge.Count; i++)
+        {
+            if (_level.Dinge[i].Art is "karte" or "waffe" && _station.Dinge[i] is { } n)
+            {
+                n.Visible = !l.DingFertig[i];
+                n.RotationDegrees = new(0, (180 * (_level.Dinge[i].Art == "waffe" ? 1 : 0)) + (35 * MathF.Sin(_zeit * 1.6f)), 0);
+            }
+        }
+        _anzeige.Zeigen(l, _dauerfeuer, _anzeige.InPause ? 0 : dt);
+    }
+
+    private void GegnerZeigen(float dt)
+    {
+        for (var i = 0; i < _gegner.Count; i++)
+        {
+            var (n, spieler, jetzt) = _gegner[i];
+            var g = _lauf.Gegner[i];
+            n.Visible = Math.Abs(g.X - _lauf.X) < 12.5f && !(g.IstAuge && g.Aus);
+            if (!n.Visible)
+            {
+                continue;
+            }
+            var schweben = g.IstAuge ? 0.12f * MathF.Sin((_zeit * 2) + i) : 0;
+            n.Position = new(g.X, g.Y + schweben, 0);
+            var soll = g.Richtung * (Mathf.Pi / 2 - 0.35f);
+            var neigung = 0f;
+            if (g is { IstAuge: true, Laedt: > 0 })
+            {
+                neigung = MathF.Atan2(g.Y - g.ZielY, Math.Abs(g.ZielX - g.X) + 0.1f);
+            }
+            n.Rotation = new(Mathf.MoveToward(n.Rotation.X, neigung, dt * 6), Mathf.MoveToward(n.Rotation.Y, soll, dt * 8), 0);
+            var will = g.Aus ? "TurnOff" : g.Laedt > 0 ? (g.IstAuge ? "Charging" : "Charge") : g.IstAuge ? "Idle" : "Walk";
+            if (will != jetzt)
+            {
+                spieler = Station.Spielen(n, will, !g.Aus && g.Laedt <= 0) ?? spieler;
+                _gegner[i] = (n, spieler, will);
+            }
+            if (spieler is not null)
+            {
+                spieler.SpeedScale = dt <= 0 ? 0 : 1;
+            }
+        }
+    }
+
+    private void PingZeigen(Vector3 ort, float dt)
+    {
+        _ping.Visible = _lauf.PingDa;
+        _schildAn = Math.Max(0, _schildAn - dt);
+        _schild.SetShaderParameter("staerke", Math.Min(1, _schildAn * 4));
+        _ping.GetNode<Node3D>("Schild").Visible = _schildAn > 0;
+        var platz = ort + new Vector3(-_lauf.Blick * 0.75f, 2.15f + (0.1f * MathF.Sin(_zeit * 2.4f)), 0.25f);
+        if (_schildAn <= 0.25f)
+        {
+            _pingOrt = _pingOrt.Lerp(platz, 1 - MathF.Exp(-dt * 9));
+        }
+        else
+        {
+            _pingOrt.X += _lauf.Vx * dt;
+        }
+        _ping.Position = _pingOrt;
+        var ziel = _schildAn > 0 ? _schildZu - _pingOrt : new Vector3(_lauf.Blick, 0, 0.9f);
+        _ping.Rotation = new(-MathF.Atan2(ziel.Y, new Vector2(ziel.X, ziel.Z).Length()), MathF.Atan2(ziel.X, ziel.Z), 0);
+        // leer = Gesicht dunkel, laedt = flackert auf
+        _pingFarbe.SetShaderParameter("hell", _lauf.PingLadung >= 1 ? 1.4f : 0.35f + (0.3f * MathF.Sin(_zeit * 9)));
+    }
+
+    private void ScheinZeigen(float dt, Vector3 ort, float boden)
+    {
+        var n = 0;
+        void Dazu(Vector3 o, float breit, float hoch, float winkel, Color f, int form)
+        {
+            if (n >= _schein.InstanceCount)
+            {
+                return;
+            }
+            var (s, c) = MathF.SinCos(winkel);
+            _schein.SetInstanceTransform(n, new(new Basis(new(c * breit, s * breit, 0), new(-s * hoch, c * hoch, 0), new(0, 0, 1)), o));
+            _schein.SetInstanceColor(n, f);
+            _schein.SetInstanceCustomData(n, new(form, 0, 0, 0));
+            n++;
+        }
+        void Schatten(float x, float y, float breit)
+        {
+            if (y > -50)
+            {
+                // liegt auf dem Boden: flach gelegt
+                _schein.SetInstanceTransform(n, new(new Basis(new(breit, 0, 0), new(0, 0, -0.55f * breit), new(0, 1, 0)), new(x, y + 0.02f, 0)));
+                _schein.SetInstanceColor(n, Colors.Black);
+                _schein.SetInstanceCustomData(n++, new(3, 0, 0, 0));
+            }
+        }
+        Schatten(ort.X, boden, Math.Clamp(0.75f - ((ort.Y - boden) * 0.08f), 0.3f, 0.75f));
+        var (orange, tuerkis) = (new Color("ff6a1a"), new Color("2fe6d6"));
+        foreach (var g in _lauf.Gegner)
+        {
+            if (Math.Abs(g.X - _lauf.X) > 14 || (g.Aus && g.IstAuge))
+            {
+                continue;
+            }
+            Schatten(g.X, _lauf.BodenUnter(g.X, g.Y), g.IstAuge ? 0.55f : 1.2f);
+            if (g.Laedt > 0)
+            {
+                // Ankuendigung: oranges Licht waechst an der Muendung
+                var w = 1 - (g.Laedt / _werte.Ankuendigung);
+                var (dx, dy) = g.IstAuge ? (g.ZielX - g.X, g.ZielY - g.Y) : (g.Richtung, 0f);
+                var lang = Math.Max(0.1f, MathF.Sqrt((dx * dx) + (dy * dy)));
+                Dazu(new(g.X + (dx / lang * 0.9f), g.Y + (g.IstAuge ? 0 : 0.9f) + (dy / lang * 0.9f), 0.75f), 0.15f + (0.45f * w), 0.15f + (0.45f * w), _zeit * 6, orange, w > 0.75f ? 2 : 0);
+            }
+        }
+        foreach (var s in _lauf.Schuesse)
+        {
+            var o = new Vector3(s.X + (s.Vx * _rest), s.Y + (s.Vy * _rest), 0.3f);
+            if (s.Eigen)
+            {
+                Dazu(o, 0.5f, 0.13f, MathF.Atan2(s.Vy, s.Vx), tuerkis, 1);
+            }
+            else
+            {
+                Dazu(o, 0.3f, 0.3f, 0, orange, 0);
+            }
+        }
+        for (var i = _blitze.Count - 1; i >= 0; i--)
+        {
+            var b = _blitze[i];
+            b.Alter += dt;
+            if (b.Alter > b.Dauer)
+            {
+                _blitze.RemoveAt(i);
+                continue;
+            }
+            _blitze[i] = b;
+            var w = b.Alter / b.Dauer;
+            Dazu(b.Ort, b.Groesse * (0.5f + (0.5f * w)), b.Groesse * (0.5f + (0.5f * w)), w, b.Farbe with { A = b.Farbe.A * (1 - (w * w)) }, 2);
+        }
+        _schein.VisibleInstanceCount = n;
+    }
+}
+
+internal static class Licht
+{
+    /// <summary>Richtet ein Licht von seinem Ort auf den Ursprung.</summary>
+    public static DirectionalLight3D Blickend(this DirectionalLight3D l)
+    {
+        l.LookAtFromPosition(l.Position, Vector3.Zero);
+        return l;
+    }
+}

@@ -24,6 +24,8 @@
     <Compile Include="..\..\werkzeuge\bau\LernenTeile.cs" Link="LernenTeile.cs" />
     <!-- Phase 1 (GP-31 B, GP-32): Austausch App/Godot und Plan des Grafikwegs, dieselben Dateien wie im Godot-Teil -->
     <Compile Include="..\..\src\Lernplattform.Godot\src\Logik\*.cs" LinkBase="GodotTeil" />
+    <!-- Weisung ARK-1: Spielregeln des Automatenspiels „Neustart“ (reines C# ohne Godot) -->
+    <Compile Include="..\..\src\Lernplattform.Godot\src\Arkade\jumprun\Regeln\*.cs" LinkBase="ArkadeNeustart" />
     <!-- GP-36 Punkt 4: Runde mit Waechter (Neustart nach Haenger) wie in der App -->
     <Compile Include="..\..\src\Lernplattform.App\Spiel\SoundFlowLeser.cs" Link="GodotTeil\SoundFlowLeser.cs" />
     <Compile Include="..\..\src\Lernplattform.App\Spiel\Godot\GodotStart.cs" Link="GodotTeil\GodotStart.cs" />

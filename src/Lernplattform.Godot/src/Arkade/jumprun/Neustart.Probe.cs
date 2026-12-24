@@ -1,0 +1,167 @@
+using System.Globalization;
+using Godot;
+using Lernplattform.GodotTeil;
+using FileAccess = Godot.FileAccess;
+
+namespace Lernplattform.GodotSpiel.Arkade.Jumprun;
+
+/// <summary>
+/// Proben ueber die Kommandozeile des Test-Wirts (nach <c>--</c>), im normalen Spiel ohne Wirkung: <c>--lauf datei</c> spielt gespeicherte
+/// Eingaben (Zeichen 0 bis 5 wie in den Tests), <c>--bei x</c> beginnt an einer Stelle, <c>--waffe 0|1|2</c> gibt alle drei Waffen und feuert mit dieser,
+/// <c>--bilder ordner s1,s2,…</c> speichert Bilder zu diesen Sekunden und beendet, <c>--messen</c> meldet Dreiecke und Zeichenaufrufe,
+/// <c>--eingabeprobe</c> spielt mit gestellten Tasten, Controller und (mit <c>--touch</c>) Fingern und meldet je Punkt gut oder FEHLER.
+/// </summary>
+public sealed partial class Neustart
+{
+    private string _griffe = "", _bilder = "";
+    private readonly Queue<float> _bildZeiten = [];
+    private float _bei = float.NaN;
+    private bool _alleWaffen, _messen, _eingabeprobe;
+    private int _bildNr, _waffeNr = -1;
+    private int _dreiecke, _aufrufe;
+
+    private bool Probe => _griffe.Length > 0 || _bilder.Length > 0 || _messen || _eingabeprobe;
+
+    private void ProbeLesen()
+    {
+        var a = OS.GetCmdlineUserArgs();
+        string? Wert(string name, int n = 1) => Array.IndexOf(a, name) is >= 0 and var i && i + n < a.Length ? a[i + n] : null;
+        _griffe = Wert("--lauf") is { } datei ? FileAccess.GetFileAsString(datei).Trim() : "";
+        _bilder = Wert("--bilder") ?? "";
+        foreach (var s in (Wert("--bilder", 2) ?? "").Split(',', StringSplitOptions.RemoveEmptyEntries))
+        {
+            _bildZeiten.Enqueue(float.Parse(s, CultureInfo.InvariantCulture));
+        }
+        _bei = float.TryParse(Wert("--bei"), CultureInfo.InvariantCulture, out var x) ? x : float.NaN;
+        _waffeNr = int.TryParse(Wert("--waffe"), out var w) ? w : -1;
+        (_alleWaffen, _messen) = (_waffeNr >= 0, a.Contains("--messen"));
+        if (_eingabeprobe = a.Contains("--eingabeprobe"))
+        {
+            _alleWaffen = true;
+            Callable.From(Eingabeprobe).CallDeferred();
+        }
+    }
+
+    private void ProbeNeu()
+    {
+        if (_waffeNr >= 0)
+        {
+            _lauf.WaffeNr = _waffeNr;
+        }
+        if (!float.IsNaN(_bei))
+        {
+            (_lauf.X, _lauf.Y) = (_bei, Math.Max(0, _lauf.BodenUnter(_bei, 1.5f)));
+            _lauf.PingDa = _bei > 117;
+            foreach (var d in _level.Dinge.Where(d => d.Art == "pult" && d.X < _bei))
+            {
+                _stromZiel = _strom = _level.Dinge.SkipWhile(p => p != d).Skip(1).FirstOrDefault(p => p.Art == "pult")?.X - 4 ?? _level.Dinge[^1].X - 6;
+            }
+            _station.Strom = _strom;
+        }
+    }
+
+    private Eingabe ProbeEingabe(Eingabe e)
+    {
+        var i = _lauf.Schritte / 12;
+        if (i >= _griffe.Length)
+        {
+            _dauerfeuer |= _waffeNr >= 0;
+            return _waffeNr >= 0 ? e with { Schiessen = true } : e;
+        }
+        var g = _griffe[i] - '0';
+        _dauerfeuer = _lauf.WaffeNr >= 0;
+        return new(1 - (g / 2), false, g % 2 == 1, true, _lauf.DingHier() >= 0 && _lauf.Schritte % 12 % 2 == 0, false);
+    }
+
+    private void ProbeBild()
+    {
+        if (_messen)
+        {
+            var v = GetViewport();
+            var (d, z) = (v.GetRenderInfo(Viewport.RenderInfoType.Visible, Viewport.RenderInfo.PrimitivesInFrame), v.GetRenderInfo(Viewport.RenderInfoType.Visible, Viewport.RenderInfo.DrawCallsInFrame));
+            if (d > _dreiecke || z > _aufrufe)
+            {
+                (_dreiecke, _aufrufe) = (Math.Max(d, _dreiecke), Math.Max(z, _aufrufe));
+                GD.Print($"MESSUNG x {_lauf.X:0} Dreiecke {d} Aufrufe {z} (hoechstens {_dreiecke} / {_aufrufe})");
+            }
+        }
+        if (_bilder.Length > 0 && (_bildZeiten.Count == 0 || _lauf.Zeit >= _bildZeiten.Peek() || _lauf.Geschafft))
+        {
+            if (_bildZeiten.Count == 0)
+            {
+                _bilder = "";
+                GetTree().Quit();
+                return;
+            }
+            var s = _bildZeiten.Dequeue();
+            GetViewport().GetTexture().GetImage().SavePng($"{_bilder}/{_bildNr++:00}.png");
+            GD.Print($"BILD {_bildNr - 1} bei {s} s, x {_lauf.X:0.0}, Herzen {_lauf.Herzen}, Ping {_lauf.PingLadung:0.0}");
+        }
+    }
+
+    /// <summary>Echte Ereignisse durch Godots Eingabe schicken (nicht nur Aktionen setzen) und sehen, was die Figur tut.</summary>
+    private async void Eingabeprobe()
+    {
+        async Task Warten(double s) => await ToSignal(GetTree().CreateTimer(s), SceneTreeTimer.SignalName.Timeout);
+        void Pruefen(string was, bool gut) => GD.Print($"EINGABE {(gut ? "gut" : "FEHLER")}: {was} (x {_lauf.X:0.0}, y {_lauf.Y:0.0})");
+        async Task Weg(string womit, Action<bool> rechts, Action<bool> springen, Action<bool> schiessen)
+        {
+            var halten = womit != "Finger";
+            _einstellung = _einstellung with { Halten = halten };
+            _lauf.X = 4;
+            rechts(true);
+            await Warten(0.4);
+            Pruefen(womit + ": laufen", _lauf.X > 5);
+            springen(true);
+            await Warten(0.2);
+            Pruefen(womit + ": laufen und springen zugleich", _lauf.Y > 0.5f && _lauf.Vx > 3);
+            springen(false);
+            rechts(false);
+            await Warten(0.8);
+            Pruefen(womit + ": losgelassen steht die Figur", Math.Abs(_lauf.Vx) < 0.01f && _lauf.AmBoden);
+            schiessen(true);
+            await Warten(0.6);
+            Pruefen(womit + ": Schießen schießt", _lauf.Schuesse.Count > 0);
+            schiessen(false);
+            await Warten(0.1);
+            Pruefen(womit + (halten ? ": losgelassen hört das Schießen auf" : ": einmal antippen schießt dauerhaft"), _dauerfeuer != halten);
+            if (!halten)
+            {
+                schiessen(true);
+                await Warten(0.1);
+                schiessen(false);
+                await Warten(0.1);
+                Pruefen(womit + ": noch einmal antippen hört auf", !_dauerfeuer);
+            }
+        }
+        void Taste(Key k, bool an) => Input.ParseInputEvent(new InputEventKey { Keycode = k, PhysicalKeycode = k, Pressed = an });
+        void Achse(JoyAxis a, float w) => Input.ParseInputEvent(new InputEventJoypadMotion { Axis = a, AxisValue = w });
+        void Knopf(JoyButton b, bool an) => Input.ParseInputEvent(new InputEventJoypadButton { ButtonIndex = b, Pressed = an, Pressure = an ? 1 : 0 });
+        void Finger(int nr, string aktion, bool an) => Input.ParseInputEvent(new InputEventScreenTouch { Index = nr, Pressed = an, Position = _anzeige.Ort(aktion) });
+        await Warten(0.5);
+        await Weg("Tastatur", an => Taste(Key.D, an), an => Taste(Key.Space, an), an => Taste(Key.J, an));
+        await Weg("Controller", an => Achse(JoyAxis.LeftX, an ? 1 : 0), an => Knopf(JoyButton.X, an), an => Achse(JoyAxis.TriggerRight, an ? 1 : 0));
+        if (Kontext.Touch)
+        {
+            await Weg("Finger", an => Finger(0, ArkadeBelegung.Rechts, an), an => Finger(1, ArkadeBelegung.Springen, an), an => Finger(2, ArkadeBelegung.Schiessen, an));
+            Finger(0, ArkadeBelegung.Rechts, true);
+            await Warten(0.2);
+            Finger(3, ArkadeBelegung.Pause, true);
+            Finger(3, ArkadeBelegung.Pause, false);
+            await Warten(0.2);
+            Pruefen("Finger: Pause öffnet, Laufen ist losgelassen", _anzeige.InPause && !Input.IsActionPressed(ArkadeBelegung.Rechts));
+            _anzeige.EmitSignal(Anzeige.SignalName.Weiter);
+            await Warten(0.3);
+        }
+        Knopf(JoyButton.Start, true);
+        Knopf(JoyButton.Start, false);
+        await Warten(0.2);
+        Pruefen("Controller: Start öffnet die Pause", _anzeige.InPause);
+        Knopf(JoyButton.A, true);
+        await Warten(0.1);
+        Knopf(JoyButton.A, false);
+        await Warten(0.3);
+        Pruefen("Controller: A wählt Weiterspielen, ohne zu springen", !_anzeige.InPause && _lauf.AmBoden);
+        GetTree().Quit();
+    }
+}
