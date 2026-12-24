@@ -239,7 +239,7 @@ public sealed partial class RpgAnzeige : Control
         {
             // Tasten zwischen Leben und Punkten; matt, solange die Seelen nicht reichen
             var x = 366 * s;
-            _hinweisEnde = rechts - (22 * s) - MathF.Max(_normal.GetStringSize(ort, HorizontalAlignment.Left, -1, (int)MathF.Round(17 * s)).X, 120 * s);
+            _hinweisEnde = rechts - (22 * s) - MathF.Max(_normal.GetStringSize(ort, HorizontalAlignment.Left, -1, (int)MathF.Round(17 * s)).X, 200 * s);
             Hinweis(ref x, ArkadeBelegung.Kraft1, _t("krieger"), _welt.Z.Krieger.Seelen, _welt.Vorrat >= _welt.Z.Krieger.Seelen && _welt.Krieger < _welt.Z.Krieger.Hoechstens);
             Hinweis(ref x, ArkadeBelegung.Laterne, _t("laterne"), _welt.Z.Laterne.Seelen, _welt.Vorrat >= _welt.Z.Laterne.Seelen && h.Leben < h.LebenVoll);
             Hinweis(ref x, ArkadeBelegung.Ausweichen, _t("ausweichen_lang"), 0, true);
@@ -271,7 +271,7 @@ public sealed partial class RpgAnzeige : Control
         DrawString(_fett, new Vector2(x, y + (20 * s)), taste, HorizontalAlignment.Center, b, g, Schrift with { A = a });
         x += b + (8 * s);
         // schmales Fenster: nur die Tasten, die Woerter stehen auch in der Pause
-        if (_hinweisEnde < 790 * s)
+        if (_hinweisEnde < 900 * s)
         {
             for (var i = 0; i < seelen; i++) { DrawCircle(new Vector2(x + (6 * s), y + (14 * s)), 5 * s, Tuerkis with { A = a }, antialiased: true); x += 14 * s; }
             x += 14 * s;
