@@ -1,0 +1,10 @@
+{
+ "held": { "leben": 100, "tempo": 4.4, "radius": 0.32, "seelen_start": 4, "seelen_grenze": 10, "ausweich_weg": 3.0, "ausweich_dauer": 0.32, "ausweich_pause": 0.9, "schutz_nach_treffer": 0.5 },
+ "funken": { "schaden": 6, "alle": 0.6, "tempo": 12, "reichweite": 9, "radius": 0.18, "auto_winkel": 35 },
+ "laterne": { "seelen": 3, "heilt": 30 },
+ "krieger": { "seelen": 2, "hoechstens": 3, "leben": 40, "tempo": 3.6, "radius": 0.34, "schaden": 6, "schlag_alle": 1.0, "schlag_vorlauf": 0.35, "schlag_weite": 0.55, "aufstehen": 0.7 },
+ "aschling": { "leben": 20, "tempo": 3.8, "radius": 0.28, "schaden": 8, "schlag_alle": 1.4, "schlag_vorlauf": 0.45, "schlag_weite": 0.4, "fressen": 0, "punkte": 10, "schwach_gegen": "", "stark_gegen": "" },
+ "seelenfresser": { "leben": 40, "tempo": 3.2, "radius": 0.42, "schaden": 14, "schlag_alle": 1.9, "schlag_vorlauf": 0.6, "schlag_weite": 0.55, "fressen": 1.0, "punkte": 30, "schwach_gegen": "feuer", "stark_gegen": "eis" },
+ "seele_anziehen": 1.6,
+ "seele_nehmen": 0.5
+}
