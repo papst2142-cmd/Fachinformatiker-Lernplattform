@@ -25,7 +25,7 @@ public sealed partial class Schilder : Node3D
     private readonly List<Schild> _alle = [];
     private float _hoehe;
 
-    /// <summary>Nur fuer die Gegenprobe: Tafeln haengen zu tief und verschwinden nie.</summary>
+    /// <summary>Nur fuer die Gegenprobe: keine Tafel verschwindet rechtzeitig, jede zweite haengt ausserdem zu tief.</summary>
     public bool Falsch { get; set; }
 
     public Schilder()
@@ -73,7 +73,7 @@ public sealed partial class Schilder : Node3D
             var passt = links > frei.X + luft && rechts < frei.Y;
             s.Unten = Mathf.MoveToward(s.Unten, passt || Falsch ? 1 : 0, dt / Gleiten);
             s.Tafel.Visible = rechts > 0 && links < bild.X;
-            s.Tafel.Transform = new Transform3D(Basis.FromScale(Vector3.One * Gross), new Vector3(x, himmel - (Mathf.SmoothStep(0f, 1f, s.Unten) * hub) - (Falsch ? 12 : 0), Tiefe));
+            s.Tafel.Transform = new Transform3D(Basis.FromScale(Vector3.One * Gross), new Vector3(x, himmel - (Mathf.SmoothStep(0f, 1f, s.Unten) * hub) - (Falsch && _alle.IndexOf(s) % 2 == 1 ? 12 : 0), Tiefe));
         }
     }
 

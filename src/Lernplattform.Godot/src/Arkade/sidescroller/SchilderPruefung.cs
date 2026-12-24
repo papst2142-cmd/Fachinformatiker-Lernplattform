@@ -4,7 +4,7 @@ namespace Lernplattform.GodotSpiel.Arkade.SideScroller;
 
 /// <summary>
 /// Mit <c>--zaehlen</c>: sieht in jedem Bild nach, ob eine Tafel unter der Anzeige, hinter Stick oder Knoepfen oder hinter dem Boot liegt, und misst,
-/// wie lange jede Tafel ganz zu lesen ist. Gegenprobe: <c>--schild-falsch</c> haengt die Tafeln zu tief, dann muss sie Funde melden.
+/// wie lange jede Tafel ganz zu lesen ist. Gegenprobe: <c>--schild-falsch</c> laesst sie zu lange und jede zweite zu tief haengen, dann muss sie Funde melden.
 /// </summary>
 public sealed class SchilderPruefung(Vector3[] boot)
 {
