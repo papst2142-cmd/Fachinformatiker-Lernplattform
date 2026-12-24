@@ -32,9 +32,6 @@ public sealed partial class Anzeige : CanvasLayer
     private Camera3D? _kamera;
     private bool _finger;
 
-    /// <summary>Vorhandene Tafel (Start, Pause, Ergebnis) offen.</summary>
-    public bool TafelOffen => _tafel.Visible;
-
     public event Action? PauseGedrueckt;
 
     public Anzeige(IReadOnlyDictionary<string, string> texte, Abschnitt abschnitt)
@@ -218,15 +215,6 @@ public sealed partial class Anzeige : CanvasLayer
         HinweisWeg();
         FingerZeigen();
         erster?.GrabFocus();
-    }
-
-    /// <summary>Den markierten Knopf der offenen Tafel ausloesen.</summary>
-    public void KnopfWaehlen()
-    {
-        if (GetViewport().GuiGetFocusOwner() is Button b && _tafel.IsAncestorOf(b))
-        {
-            b.EmitSignal(BaseButton.SignalName.Pressed);
-        }
     }
 
     public void TafelWeg()

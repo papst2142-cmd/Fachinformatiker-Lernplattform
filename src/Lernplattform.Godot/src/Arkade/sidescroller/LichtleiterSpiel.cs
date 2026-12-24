@@ -234,13 +234,7 @@ public partial class LichtleiterSpiel : ArkadeSpiel
         {
             return;
         }
-        if (_anzeige.TafelOffen && e.IsActionPressed(Tasten.Greifarm))
-        {
-            // „Handeln“ (Knopf A) waehlt aus, auch wenn die App ihn nicht zusaetzlich auf ui_accept legt
-            _anzeige.KnopfWaehlen();
-            GetViewport().SetInputAsHandled();
-        }
-        else if (_laeuft && e.IsActionPressed(Tasten.Pause))
+        if (_laeuft && e.IsActionPressed(Tasten.Pause))
         {
             Pausieren();
             GetViewport().SetInputAsHandled();
