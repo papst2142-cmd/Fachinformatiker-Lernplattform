@@ -579,7 +579,7 @@ public sealed partial class Regeln
     }
 
     /// <summary>Der naechste Stoerer in dem Winkel vor dem Punkt oder null.</summary>
-    private (float X, float Y)? NaechsterStoerer(float vonX, float vonY, float weite, bool mitMinen)
+    public (float X, float Y)? NaechsterStoerer(float vonX, float vonY, float weite, bool mitMinen)
     {
         var ziele = _krabben.Where(k => k is { Weg: false, Wach: true }).Select(k => (X: k.Meter, Y: _a.KabelHoehe(k.Meter) + 0.5f))
             .Concat(_quallen.Where(q => !q.Weg).Select(q => (q.X, q.Y)))

@@ -37,6 +37,13 @@ public sealed partial class Anzeige : CanvasLayer
 
     public event Action? PauseGedrueckt;
 
+    /// <summary>Eine neue Tafel mit dieser Ueberschrift ist aufgegangen.</summary>
+    public event Action<string>? TafelOffen;
+
+    /// <summary>Alle waehlbaren Knoepfe der offenen Tafel mit ihrer Mitte auf dem Bildschirm.</summary>
+    public IEnumerable<(string Text, Vector2 Mitte)> Knoepfe() => _tafel.Visible
+        ? _tafel.FindChildren("*", nameof(Button), owned: false).Cast<Button>().Where(b => !b.Disabled).Select(b => (b.GetChild<Label>(0).Text, b.GetGlobalRect().GetCenter())) : [];
+
     public Anzeige(IReadOnlyDictionary<string, string> texte)
     {
         _texte = texte;
@@ -276,6 +283,7 @@ public sealed partial class Anzeige : CanvasLayer
         FingerZeigen();
         _erster = erster;
         erster?.GrabFocus();
+        TafelOffen?.Invoke(titel);
     }
 
     /// <summary>Neue Aufschrift fuer den eben gedrueckten Knopf.</summary>

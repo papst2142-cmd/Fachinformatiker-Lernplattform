@@ -77,6 +77,7 @@ public partial class LichtleiterSpiel : ArkadeSpiel
         // auf den Schildern steht, was auf den Bildschirmknoepfen dieses Spiels steht
         ArkadeEingabe.FingerNamen(Tasten.Schweben.Select(a => (a, "Stick")).Append((Tasten.Echolot, _texte["echolot"])).Append((Tasten.Greifarm, _texte["greifarm"])).ToDictionary(n => n.Item1, n => n.Item2));
         var angaben = OS.GetCmdlineUserArgs();
+        MitschriftBeginnen(angaben);
         _allesOffen = angaben.Contains("--alles-offen");
         _helligkeit = Math.Clamp(Holen(Vorlieben, t => JsonSerializer.Deserialize<Dictionary<string, int>>(t) ?? [])?.GetValueOrDefault("helligkeit") ?? 0, 0, Helligkeiten.Length - 1);
         // ohne Angabe steht die Karte dort, wo es weitergeht
@@ -112,6 +113,7 @@ public partial class LichtleiterSpiel : ArkadeSpiel
         if (_anzeige is not null)
         {
             Input.JoyConnectionChanged -= ControllerWechsel;
+            _mitschrift?.Dispose();
             if (_pruefung is not null)
             {
                 GD.Print(_pruefung.Ergebnis());
@@ -187,6 +189,7 @@ public partial class LichtleiterSpiel : ArkadeSpiel
             WeltBauen(a);
         }
         _regeln = new Regeln(a, _ausbau.Werte(Eingebaut), ruhig, _mit is { } m && _etappe > 1 ? m : null);
+        SpielMitschreiben(ruhig);
         (_laeuft, _rest, _schritt, _endeIn) = (true, 0, 0, -1);
         if (_etappe <= 1)
         {
@@ -263,6 +266,7 @@ public partial class LichtleiterSpiel : ArkadeSpiel
         _anzeige.Fadenkreuz = _kreuz.An = _laeuft && Geraet.Maus;
         _welt.Zeigen(r, (float)dt, _laeuft ? (float)(_rest / Regeln.Takt) : 0f, _laeuft ? _ziel = MausZiel() : _ziel);
         _anzeige.Zeigen(r, _welt.Kamera);
+        BildMitschreiben();
         Zaehlen(delta);
         _pruefung?.Bild(_schilder, _anzeige.LeistenGross, _welt.Schilder, _welt.Kamera, _welt.Boot, _welt.AnkerPunkte, _anzeige.Felder(), dt);
     }
@@ -298,6 +302,7 @@ public partial class LichtleiterSpiel : ArkadeSpiel
     {
         var e = _wiedergabe is { } w ? (_schritt < w.Length ? w[_schritt] : default) : Tasten.Lesen(MausZiel());
         _schritt++;
+        _mitschrift?.WriteLine("E " + Aufzeichnung.Schreiben(e));
         foreach (var m in r.Schritt(e))
         {
             _welt.Aufblitzen(m);
