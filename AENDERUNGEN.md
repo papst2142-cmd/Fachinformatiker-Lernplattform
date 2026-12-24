@@ -1,5 +1,12 @@
 # Änderungen
 
+## A 1.67.3
+Kleine Fehlerbehebung im gemeinsamen Teil mit dem Stadtbau-Werkzeug.
+
+- Welche Tannen-Form ein Baum bekommt, hängt jetzt nur noch von seiner Sorte ab und nicht mehr davon, wie viele Bäume anderer Sorten es in der Stadt gibt. Das Werkzeug kann eine Änderung an einem Haus dadurch schneller zeigen.
+- Im Spiel sieht die Stadt aus wie bisher.
+- Lernstand und Spielstände bleiben erhalten.
+
 ## A 1.67.2
 Fehlerbehebung im Spiel auf Handy und Tablet: die Steuerung mit den Fingern bleibt nicht mehr hängen.
 

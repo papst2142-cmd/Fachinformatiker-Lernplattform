@@ -3,6 +3,15 @@
 Das Stadtbau-Werkzeug ist ein eigenes Programm neben der Lernplattform (Windows-PC und Android-Tablet). Damit werden
 Häuser und Innenräume der Spielstadt gebaut; die fertige Datei wird geprüft und in die Lernplattform eingebaut.
 
+## S 0.84.1
+
+Fehlerbehebung: Ein Haus drehen geht in 3D schneller.
+
+- Nach dem Drehen eines Hauses rechnet das Werkzeug nur noch die Stadtteile neu, in denen sich wirklich etwas ändert. Vorher wechselten dabei oft Bäume in weit entfernten Teilen der Stadt ihre Form, und das Werkzeug musste diese Teile mit neu rechnen.
+- Die Stadt sieht nach jeder Änderung genau so aus, als hätte man das Projekt frisch geöffnet.
+- In der Stadt des Spiels sehen alle Bäume aus wie bisher. In der allerersten Fassung der Stadt und in der Probe-Karte haben die Bäume einer Sorte jetzt eine andere der vier Tannen-Formen.
+- Alle Projekte, Städte und Einstellungen bleiben beim Update erhalten.
+
 ## S 0.84.0
 
 Das ganze Werkzeug läuft jetzt in einem neuen Fenster, am PC und auf dem Android-Tablet. Karte, Grundriss, Listen, Quests, Einstellungen und die 3D-Ansicht sind ein Fenster.

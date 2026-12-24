@@ -218,4 +218,110 @@ public class KachelVorratTests
         _ = Folge(true, out var alt);
         Assert.True(alt > 0, "Gegenprobe: der Umkreis packte keine Kachel zu viel");
     }
+
+    /// <summary>
+    /// SL 622 (Weisung GU-45as, Haus drehen unter 0,4 s an der Wurzel): ein gedrehtes Haus tauscht eine Tanne an seiner Stelle; dadurch
+    /// wuchs in Stadt 1 tree_small auf 8 Baeume (grosse Gruppe). Bis S 0.84.0 rutschte damit die feste Art aller anderen grossen Gruppen
+    /// weiter (Platz in der Liste aller grossen Gruppen) und fast jeder Stadtteil wurde neu. Jetzt: die Art haengt nur an der Baumart,
+    /// jede Kachel bleibt gleich wie der volle Bau, und neu gepackt werden genau die Kacheln, die sich wirklich aendern. Gegenprobe mit
+    /// der alten Regel: derselbe Schritt aendert wirklich mehr Kacheln (sonst prueft der Test nichts).
+    /// </summary>
+    [Fact]
+    public void HausDrehen_NurKachelnMitEchtemUnterschiedNeu_ArtFestJeBaumart()
+    {
+        int Folge(bool alteRegel, List<string> bericht)
+        {
+            Tannenersatz.ArtNachReiheFuerTests = alteRegel;
+            try
+            {
+                var p = WerkzeugSchnellTests.Oeffnen("aktiv");
+                var haus = AussenBearbeitung.Alle(p.AussenStand).First(x => x.Stelle.Art == AussenArt.Haus).Stelle;
+                var vorrat = new StadtSzene.Vorrat();
+                _ = Packen(p.Stand(), false, vorrat);
+                var vorher = Voll(p.Stand(), false);
+                var ersterSchritt = -1;
+                for (var schritt = 1; schritt <= 4; schritt++)
+                {
+                    p.AussenAendern("SL 622 Haus drehen", a => AussenBearbeitung.Drehen(a, haus));
+                    var f = p.Stand();
+                    var mitVorrat = Packen(f, false, vorrat);
+                    var voll = Voll(f, false);
+                    Assert.Empty(Unterschiede(mitVorrat.Mit, voll.Mit));
+                    Assert.Empty(Unterschiede(mitVorrat.Ohne, voll.Ohne));
+                    var echt = WirklichAnders(vorher, voll);
+                    bericht.Add((alteRegel ? "alt " : "neu ") + schritt + ": " + vorrat.KachelnNeu + " neu/" + echt + " wirklich anders");
+                    // nie weniger als wirklich anders (sonst falsches Bild); der erste Schritt (die Kopplung aus SL 622) genau
+                    Assert.True(vorrat.KachelnNeu >= echt, string.Join("; ", bericht));
+                    if (!alteRegel && schritt == 1)
+                    {
+                        Assert.True(vorrat.KachelnNeu == echt, string.Join("; ", bericht));
+                    }
+                    if (schritt == 1)
+                    {
+                        ersterSchritt = echt;
+                    }
+                    vorher = voll;
+                }
+                return ersterSchritt;
+            }
+            finally
+            {
+                Tannenersatz.ArtNachReiheFuerTests = false;
+            }
+        }
+        var bericht = new List<string>();
+        var neu = Folge(false, bericht);
+        var alt = Folge(true, bericht);
+        Assert.True(alt > neu, "Gegenprobe: mit der alten Regel aendert der erste Schritt nicht mehr Kacheln; " + string.Join("; ", bericht));
+    }
+
+    /// <summary>
+    /// SL 622: die feste Art je Baumart laesst die geltende Stadt 1 aussehen wie bisher (Wahl jeder Tanne gleich der alten Regel):
+    /// Fassungen 2 bis 9 und die Paket-Stadt der Probe-Quests (grosse Gruppen gy-pine und wd-tree_4_a). Wo wd-tree_4_a die einzige oder
+    /// nach den anderen Gruppen eine andere Art hatte (Fassung 1, Testkarte), wechselt diese Gruppe von A1 nach B2 und mit ihr
+    /// wenige freie Nachbar-Tannen (gierige Wahl gegen den Nachbarn).
+    /// </summary>
+    [Fact]
+    public void GrosseTannengruppen_WahlWieBisher_InDerGeltendenStadt()
+    {
+        Dictionary<System.Numerics.Vector2, Tannenersatz.Wahl> Wahl(byte[] datei, bool alt, out HashSet<System.Numerics.Vector2> wd)
+        {
+            Tannenersatz.ArtNachReiheFuerTests = alt;
+            try
+            {
+                var p = Projekt.AusStadtDatei(datei, Daten.Spiel, Daten.NeueAblage(), "SL 622");
+                var sz = Ansicht3D.Bauen(p.Stand(), Daten.Spiel, Ansicht3D.Einstellung.Standard).Szene;
+                wd = sz.Stuecke.Concat(sz.GruenKlein?.Baeume ?? []).Where(x => Tannenersatz.Grundname(x.Name) == "wd-tree_4_a")
+                    .Select(x => Tannenersatz.Platz(x.Lage)).ToHashSet();
+                return sz.TannenWahl.ToDictionary();
+            }
+            finally
+            {
+                Tannenersatz.ArtNachReiheFuerTests = false;
+            }
+        }
+        List<string> Anders(string datei, out int wdAnders)
+        {
+            var bytes = File.ReadAllBytes(Path.Combine(Daten.Wurzel, datei));
+            var (neu, alt) = (Wahl(bytes, false, out var wd), Wahl(bytes, true, out _));
+            Assert.True(neu.Count > 0 && neu.Count == alt.Count, datei);
+            var anders = neu.Where(w => alt[w.Key] != w.Value).ToList();
+            // wd-tree_4_a: jede Tanne dieser Gruppe wechselt genau von A1 nach B2 (nichts sonst an ihr)
+            Assert.True(wd.All(o => !alt.ContainsKey(o) || alt[o] == neu[o] || (alt[o].Art == 11 && alt[o] with { Art = 22 } == neu[o])), datei);
+            wdAnders = anders.Count(w => wd.Contains(w.Key));
+            return [.. anders.Select(w => w.Key + ": " + alt[w.Key] + " -> " + w.Value + (wd.Contains(w.Key) ? " (wd)" : ""))];
+        }
+        var gleich = Enumerable.Range(2, 8).Select(n => $"inhalte_csharp/spiel/stadtbau/stadt1_fassung{n}.fistadt").Append("pakete/probe_quests/stadt.fistadt").ToList();
+        foreach (var f in gleich)
+        {
+            Assert.True(Anders(f, out _) is [], f + ": Wahl der Tannen anders als bisher");
+        }
+        foreach (var f in new[] { "inhalte_csharp/spiel/stadtbau/stadt1_fassung1.fistadt", "tests/Lernplattform.Tests/Testdaten/testkarte_256.fistadt" })
+        {
+            var anders = Anders(f, out var wdAnders);
+            // sonst wechseln nur freie Tannen mit gieriger Wahl, deren Nachbar eine wd-Tanne ist (hoechstens jede zehnte Aenderung)
+            Assert.True(wdAnders > 0 && (anders.Count - wdAnders) * 10 <= anders.Count + 9, f + ": " + anders.Count + " anders, davon wd A1 -> B2: " + wdAnders + "; "
+                + string.Join("; ", anders.Where(a => !a.EndsWith("(wd)"))));
+        }
+    }
 }
