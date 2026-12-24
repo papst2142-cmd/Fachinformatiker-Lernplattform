@@ -16,6 +16,9 @@ namespace Lernplattform.GodotSpiel;
 public partial class Haupt
 {
     private readonly GodotBildLog _bildLog = new();
+
+    /// <summary>Patch 2 Teil 1 (Weisung GU-45au): Godot-Monitore, gelesen nur alle 10 s beim Schreiben des Berichts (nie je Bild).</summary>
+    private readonly MonitorVerlauf _monitore = new();
     private readonly StartZeiten _startZeiten = new();
     private string _startPlan = "";
     private bool _startGeschrieben;
@@ -101,6 +104,8 @@ public partial class Haupt
         _bildLog.DurchWegeZeilen = _durchWege?.Zeilen() ?? [];
         _bildLog.ZeitbuchZeilen = _zeitbuchStart.Zeilen();
         _bildLog.EingabeZeilen = _eingabe.Zeilen(VerloreneLoslassenGesamt);
+        _monitore.Aufnehmen((_uhr.Elapsed.TotalMilliseconds - _bildLogAb) / 1000.0, Monitore.Lesen());
+        _bildLog.MonitorZeilen = _monitore.Zeilen();
         try
         {
             Austausch.Schreiben(Path.Combine(ordner, GodotBildLog.DateiName), _bildLog.Text());
