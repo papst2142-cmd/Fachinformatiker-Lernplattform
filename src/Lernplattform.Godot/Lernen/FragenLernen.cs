@@ -235,9 +235,16 @@ internal sealed partial class FragenLernen : ScrollContainer
         Zeigen();
     }
 
+    /// <summary>A 1.67.6 (EE-W8 A5, nur Bildlauf-Probe <c>--uhr-aus</c>): die Uhr der Sitzung zaehlt nicht weiter.</summary>
+    public bool UhrAnhalten { get; set; }
+
     public override void _Process(double delta)
     {
         FrageZeileAbgleichen();
+        if (UhrAnhalten)
+        {
+            return;
+        }
         _uhrTakt += delta;
         if (_uhrTakt >= 0.5)
         {

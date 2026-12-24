@@ -24,8 +24,10 @@ public static class GodotOptionen
 
     public const string LernProbeKnopf = "Probe starten";
 
+    /// <summary>A 1.67.6 (Weisung EE-W8 A6): weist auf den Knopf „Zurück zur App“ hin (vorher: „Mit der Zurück-Taste endest du die Probe“).</summary>
     public const string LernProbeSatz = "Zeigt den Lernteil, wie er künftig in Godot aussieht (nur zur Messung). Dein Lernstand wird nur gelesen, "
-        + "nichts wird gespeichert. Mit der Zurück-Taste endest du die Probe; die Zeiten stehen danach im Bericht.";
+        + "nichts wird gespeichert. Oben rechts bringt dich der Knopf „" + GodotTeil.LernProbeTexte.ZurueckZurApp + "“ jederzeit zurück; "
+        + "die Zeiten stehen danach im Bericht.";
 
     public const string NochNichtGemessen = "noch nicht gemessen (misst beim ersten Start der neuen Darstellung)";
 

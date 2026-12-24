@@ -1,19 +1,22 @@
 #!/bin/bash
 # A 1.67.6 (Weisung EE-W8 A1-A5): Emulator-Probe der Lern-Probe, wie Nico sie aus den Optionen oeffnet (Uebergabe lern_probe).
-# Die App startet mit "--ei godot_lernprobe 6" sechs Runden (GodotSpielStart.LernProbeRunden); dieses Skript beendet jede Runde
+# Die App startet mit "--ei godot_lernprobe 7" sieben Runden (GodotSpielStart.LernProbeRunden); dieses Skript beendet jede Runde
 # auf einem anderen Weg und prueft, dass die Probe sauber endet (Ende-Datei, App wieder vorn, derselbe App-Prozess) und ihre
 # Messzeile in godot_start.log steht:
 #   1 taste_start   Zurueck-Taste auf dem Startbildschirm                -> Ende, Messzeile "stand":"ende"
 #   2 taste_lernen  "Lernen", Zurueck-Taste (-> Startbildschirm), Zurueck -> Ende
 #   3 knopf         "Lernen", Bildlauf (Wischen), Knopf "Zurueck zur App"   -> Ende, Messzeile mit rollen_bilder > 0
 #   4 beenden       "Lernen", "Programm beenden" in der Seitenleiste        -> Ende
-#   5 geste         Gestensteuerung an, vom linken Rand wischen (Zurueck-Geste) auf dem Startbildschirm -> Ende
+#   5 geste         Gestensteuerung an, zweimal vom linken Rand wischen (der erste Wisch zeigt die ausgeblendeten Leisten, der
+#                   zweite ist "Zurueck", wie in der App) auf dem Startbildschirm -> Ende
 #   6 hart          Prozess ":spiel" hart beenden (kill -9)                  -> Messzeile "stand":"laufend" trotzdem da
+#   7 geste_gegenprobe  wie 5, aber die App startet den Godot-Teil ohne "--leisten-wie-app" (Leisten wie im Spiel, wie A 1.67.4):
+#                   die Geste kommt nicht an, die Probe endet NICHT (Beleg der Ursache), danach hart beendet
 # Gegen einen Stand ohne die Zeilen "LERNPROBE bereit ..." (A 1.67.4) laeuft es auch (Gegenprobe): dann wird nach fester Wartezeit
 # gedrueckt, Runden ohne Lage der Knoepfe heissen "nicht pruefbar", eine Runde, die nicht endet, wird nach 90 s hart beendet.
 #   lernprobe_emulator.sh <apk> <paketname> <ausgabeordner>
 set -uo pipefail
-apk=$1; pkg=$2; aus=$3; n=6
+apk=$1; pkg=$2; aus=$3; n=7
 mkdir -p "$aus"
 wurzel=nein; adb root > /dev/null 2>&1 && sleep 3 && adb wait-for-device && [ "$(adb shell id -u | tr -d '\r')" = 0 ] && wurzel=ja
 echo "== adb root: $wurzel"
@@ -43,7 +46,7 @@ tippen() { [ -n "$1" ] || return 1; adb shell input tap $1; }
 spielpid() { adb shell pidof "$pkg:spiel" 2>/dev/null | tr -d '\r' | awk '{print $1}'; }
 apppid_vorher=""
 for r in $(seq 1 $n); do
-  art=$(echo "taste_start taste_lernen knopf beenden geste hart" | cut -d ' ' -f $r)
+  art=$(echo "taste_start taste_lernen knopf beenden geste hart geste_gegenprobe" | cut -d ' ' -f $r)
   warte_zeile "lernprobe_start runde=$r" 1 300 > /dev/null || { echo "RUNDE $r ($art): kein Start"; break; }
   [ -z "$apppid_vorher" ] && apppid_vorher=$(adb shell pidof $pkg | tr -d '\r' | awk '{print $1}')
   # Zeile "LERNPROBE bereit seite=start" dieser Runde (= r-te) oder, ohne sie (alter Stand), feste Wartezeit
@@ -79,24 +82,28 @@ for r in $(seq 1 $n); do
     beenden)
       if [ -n "$start" ] && lernen_seite 3; then tippen "$(mitte "$lz" programm_beenden)"
       else geprueft="nicht pruefbar"; adb shell input keyevent KEYCODE_BACK; fi ;;
-    geste)
+    geste|geste_gegenprobe)
       adb shell cmd overlay enable com.android.internal.systemui.navbar.gestural > /dev/null 2>&1 || true
-      sleep 4
+      sleep 6
       echo "RUNDE $r: navigation_mode=$(adb shell settings get secure navigation_mode | tr -d '\r')"
-      adb shell input swipe 2 $((hoehe / 2)) $((breite / 3)) $((hoehe / 2)) 250 ;;
+      for w in 1 2; do
+        adb shell input swipe 2 $((hoehe / 2)) $((breite / 3)) $((hoehe / 2)) 250; sleep 1.5
+        adb exec-out screencap -p > "$aus/runde${r}_wisch$w.png" 2>/dev/null || true
+      done ;;
     hart)
       sleep 12; p=$(spielpid); echo "RUNDE $r: kill -9 $p"; [ -n "$p" ] && adb shell kill -9 "$p" ;;
   esac
   # Ende der Runde abwarten; haengt sie (Probe endet nicht), nach 90 s hart beenden und das festhalten
   if ! warte_zeile "lernprobe_runde=$r " 1 90 > /dev/null; then
-    echo "RUNDE $r ($art): FEHLER endet nicht von selbst, hart beendet"; echo "haengt $r" >> "$aus/haengt.txt"
+    if [ "$art" = geste_gegenprobe ]; then echo "RUNDE $r ($art): endet nicht (erwartet: Geste kommt ohne --leisten-wie-app nicht an), hart beendet"
+    else echo "RUNDE $r ($art): FEHLER endet nicht von selbst, hart beendet"; echo "haengt $r" >> "$aus/haengt.txt"; fi
     adb exec-out screencap -p > "$aus/runde${r}_haengt.png" 2>/dev/null || true
     for k in 1 2 3; do p=$(spielpid); [ -n "$p" ] && adb shell kill -9 "$p"; sleep 8; done
     warte_zeile "lernprobe_runde=$r " 1 60 > /dev/null || true
   fi
   # A 1.67.6: bei "hart" startet die App den Godot-Teil eventuell neu (Startweg OpenGL), wenn er nichts geschrieben hatte
-  if [ "$art" = hart ]; then sleep 5; p=$(spielpid); [ -n "$p" ] && { echo "RUNDE $r: Neustart des Godot-Teils nach hartem Ende, beende ihn"; adb shell kill -9 "$p"; }; fi
-  [ "$art" = geste ] && adb shell cmd overlay enable com.android.internal.systemui.navbar.threebutton > /dev/null 2>&1
+  if [ "$art" = hart ] || [ "$art" = geste_gegenprobe ]; then sleep 5; p=$(spielpid); [ -n "$p" ] && { echo "RUNDE $r: Neustart des Godot-Teils nach hartem Ende, beende ihn"; adb shell kill -9 "$p"; }; fi
+  case $art in geste*) adb shell cmd overlay enable com.android.internal.systemui.navbar.threebutton > /dev/null 2>&1; sleep 4 ;; esac
   echo "$r $art $geprueft" >> "$aus/runden.txt"
   sleep 2
   adb exec-out screencap -p > "$aus/runde${r}_danach.png" 2>/dev/null || true
@@ -105,13 +112,13 @@ warte_zeile "probe_fertig lernprobe=" 1 60 > /dev/null || true
 apppid_nachher=$(adb shell pidof $pkg | tr -d '\r' | awk '{print $1}')
 adb logcat -d > "$aus/logcat.txt" 2>/dev/null
 adb shell run-as $pkg sh -c 'cat files/.local/share/Fachinformatiker-Lernplattform/godot/godot_start.log' > "$aus/godot_start.log" 2>/dev/null || true
-echo "== LPSPIEL und LERNPROBE"; grep -E "LPSPIEL|LERNPROBE|lernprobe" "$aus/logcat.txt" | cut -c1-600
+echo "== LPSPIEL und LERNPROBE"; grep -E "LPSPIEL|LERNPROBE|lernprobe" "$aus/logcat.txt" | grep -v "LEISTEN nach=" | cut -c1-600
 echo "== Fehler der Probe (Auszug)"; grep -E "LERNPROBE .*fehler|ERROR|Exception|USER ERROR" "$aus/logcat.txt" | grep -iE "godot|lernprobe" | cut -c1-400 | head -40
 python3 -I - "$aus/logcat.txt" "$aus/runden.txt" "$apppid_vorher" "$apppid_nachher" <<'PY'
 import json, re, sys
 t = open(sys.argv[1], encoding="utf-8", errors="replace").read()
 runden = [z.split(" ", 2) for z in open(sys.argv[2], encoding="utf-8").read().splitlines()] if len(sys.argv) > 2 else []
-ok = sys.argv[3] != "" and sys.argv[3] == sys.argv[4] and len(runden) == 6
+ok = sys.argv[3] != "" and sys.argv[3] == sys.argv[4] and len(runden) == 7
 print(f"App-Prozess vorher {sys.argv[3]} nachher {sys.argv[4]}: {'gleich' if ok else 'ANDERS'}")
 for nr, art, geprueft in runden:
     m = re.search(rf"lernprobe_runde={nr} ms=(\d+) gestartet=(\S+) ende=(\S+)", t)
@@ -124,8 +131,8 @@ for nr, art, geprueft in runden:
         except ValueError:
             pass
     stand = messung.get("stand", "-")
-    soll = "laufend" if art == "hart" else "ende"
-    gut = bool(m) and stand == soll and (art == "hart" or m.group(3) == "True")
+    soll = "laufend" if art in ("hart", "geste_gegenprobe") else "ende"
+    gut = bool(m) and stand == soll and (m.group(3) == ("False" if soll == "laufend" else "True"))
     if art == "knopf":
         gut = gut and messung.get("rollen_bilder", 0) > 0
     urteil = "ok" if gut else ("nicht pruefbar" if geprueft != "ja" else "ROT")

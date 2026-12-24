@@ -1,5 +1,14 @@
 # Änderungen
 
+## A 1.67.6
+Messversion: die Probe des künftigen Lernteils lässt sich jetzt sicher wieder verlassen, und ihre Messwerte gehen nicht mehr verloren.
+
+- Oben rechts auf jeder Seite der Probe steht der Knopf „Zurück zur App“. Ein Druck beendet die Probe, und die gewohnte App ist sofort wieder da.
+- „Programm beenden“ in der Seitenleiste der Probe beendet sie ebenso.
+- „← Zurück“ oben und die Zurück-Geste gehen wie in der App eine Seite zurück; auf dem Startbildschirm „Lernen | Spielen“ beenden sie die Probe.
+- Die Probe sichert ihre Messwerte schon während der Benutzung alle paar Sekunden. Auch wenn sie einmal hart beendet werden muss, stehen Startzeiten, Bilder je Sekunde und die Bildzeiten beim Scrollen danach in „Bericht senden“.
+- Die App selbst, das Spiel und der Lernstand bleiben unverändert.
+
 ## A 1.67.4
 Messversion: eine Probe des Lernteils, wie er künftig aussehen soll, zum Ausprobieren auf dem eigenen Gerät.
 

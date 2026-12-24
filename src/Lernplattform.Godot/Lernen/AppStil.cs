@@ -303,32 +303,106 @@ internal sealed partial class Verlauf : Control
 /// <summary>Logo-Ring der App (VerlaufRing voll, Dicke 5, Verlauf accent -> accent2 ab 12 Uhr im Uhrzeigersinn, Punkt 12 in accent2).</summary>
 internal sealed partial class LogoRing : Control
 {
-    private readonly Color _a, _b, _grund;
+    private readonly Color _a, _b;
 
     public LogoRing(Palette p, float groesse)
     {
         _a = AppStil.F(p, "accent");
         _b = AppStil.F(p, "accent2");
-        _grund = AppStil.F(p, "ring_bg");
+        // der Grundring (ring_bg) lag ganz unter dem vollen Verlauf und war nie zu sehen (A 1.67.6: nicht mehr gezeichnet)
         CustomMinimumSize = new Vector2(groesse, groesse);
         MouseFilter = MouseFilterEnum.Ignore;
     }
 
+    /// <summary>
+    /// A 1.67.6 (Weisung EE-W8 A5, Scrollen hakelt am Lenovo): der Ring ist EIN Dreiecksnetz mit Farben je Ecke (ein Zeichenaufruf).
+    /// Vorher zeichnete er 96 einzelne geglaettete Boegen plus Grundring: gemessen 293 von 416 Zeichenaufrufen je Bild der Lernseite
+    /// (LernStart --aufrufe-zerlegen), bei jedem Bild des Bildlaufs neu. Gleiches Aussehen: Verlauf accent -> accent2 ab 12 Uhr im
+    /// Uhrzeigersinn, Dicke 5, Kanten geglaettet wie Godot (je Kante ein Saum von 1 Bildpunkt, aussen durchsichtig).
+    /// </summary>
     public override void _Draw()
     {
         var g = Mathf.Min(Size.X, Size.Y);
         const float dicke = 5;
         var mitte = Size / 2;
         var r = (g - dicke) / 2;
-        DrawArc(mitte, r, 0, Mathf.Tau, 64, _grund, dicke, true);
-        const int teile = 96;
-        for (var i = 0; i < teile; i++)
+        if (AltFuerGegenprobe)
         {
-            var t0 = (float)i / teile;
-            var t1 = (float)(i + 1) / teile;
-            // 0 = 12 Uhr, im Uhrzeigersinn (Godot: Winkel ab 3 Uhr, im Uhrzeigersinn bei y nach unten)
-            DrawArc(mitte, r, -Mathf.Pi / 2 + t0 * Mathf.Tau, -Mathf.Pi / 2 + t1 * Mathf.Tau + 0.01f, 3, _a.Lerp(_b, (t0 + t1) / 2), dicke, true);
+            AltZeichnen(mitte, r, dicke);
+        }
+        else
+        {
+            RenderingServer.CanvasItemAddTriangleArray(GetCanvasItem(), RingDreiecke, RingPunkte(mitte, r, dicke / 2), RingFarben(_a, _b));
         }
         DrawCircle(mitte, 6, _b, true, -1, true);
+    }
+
+    /// <summary>Nur Gegenprobe der Bildlauf-Messung (LernStart <c>--logo-alt</c>): der Ring wie bis A 1.67.4 aus 96 Boegen.</summary>
+    public static bool AltFuerGegenprobe { get; set; }
+
+    private void AltZeichnen(Vector2 mitte, float r, float dicke)
+    {
+        for (var i = 0; i < Teile; i++)
+        {
+            var t0 = (float)i / Teile;
+            var t1 = (float)(i + 1) / Teile;
+            DrawArc(mitte, r, -Mathf.Pi / 2 + t0 * Mathf.Tau, -Mathf.Pi / 2 + t1 * Mathf.Tau + 0.01f, 3, _a.Lerp(_b, (t0 + t1) / 2), dicke, true);
+        }
+    }
+
+    /// <summary>Teile des Rings (wie vorher 96 Boegen).</summary>
+    private const int Teile = 96;
+
+    /// <summary>Saum der Glaettung in Bildpunkten (Godot: FEATHER_SIZE 1).</summary>
+    private const float Saum = 1;
+
+    /// <summary>Je Teilstrich 4 Punkte von innen nach aussen: Saum innen, Band innen, Band aussen, Saum aussen.</summary>
+    internal static Vector2[] RingPunkte(Vector2 mitte, float r, float halb)
+    {
+        var p = new Vector2[(Teile + 1) * 4];
+        ReadOnlySpan<float> radien = [r - halb - Saum, r - halb, r + halb, r + halb + Saum];
+        for (var i = 0; i <= Teile; i++)
+        {
+            // 0 = 12 Uhr, im Uhrzeigersinn (Godot: Winkel ab 3 Uhr, im Uhrzeigersinn bei y nach unten)
+            var w = -Mathf.Pi / 2 + (float)i / Teile * Mathf.Tau;
+            var d = new Vector2(Mathf.Cos(w), Mathf.Sin(w));
+            for (var k = 0; k < 4; k++)
+            {
+                p[i * 4 + k] = mitte + d * radien[k];
+            }
+        }
+        return p;
+    }
+
+    /// <summary>Farbe je Punkt: Verlauf von <paramref name="a"/> (12 Uhr) bis <paramref name="b"/> (wieder 12 Uhr), Saum durchsichtig.</summary>
+    internal static Color[] RingFarben(Color a, Color b)
+    {
+        var f = new Color[(Teile + 1) * 4];
+        for (var i = 0; i <= Teile; i++)
+        {
+            var c = a.Lerp(b, (float)i / Teile);
+            f[i * 4] = c with { A = 0 };
+            f[i * 4 + 1] = c;
+            f[i * 4 + 2] = c;
+            f[i * 4 + 3] = c with { A = 0 };
+        }
+        return f;
+    }
+
+    /// <summary>Je Teil drei Vierecke (Saum innen, Band, Saum aussen) zu je zwei Dreiecken.</summary>
+    private static readonly int[] RingDreiecke = Dreiecke();
+
+    private static int[] Dreiecke()
+    {
+        var d = new List<int>(Teile * 18);
+        for (var i = 0; i < Teile; i++)
+        {
+            for (var k = 0; k < 3; k++)
+            {
+                int a = i * 4 + k, b = a + 1, c = a + 4, e = a + 5;
+                d.AddRange([a, b, c, b, e, c]);
+            }
+        }
+        return [.. d];
     }
 }

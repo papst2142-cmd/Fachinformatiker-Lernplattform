@@ -18,6 +18,9 @@ internal static class GodotSpielStart
 
     private static int _probeGestartet;
 
+    /// <summary>Nur Emulator-Probe (letzte Runde der Lern-Probe): Systemleisten wie im Spiel (Gegenprobe der Zurueck-Geste).</summary>
+    private static bool LeistenAltFuerGegenprobe;
+
     /// <summary>
     /// Emulator-Probe (CI, Lauf godot_spiel): Start mit <c>--ei godot_runden n</c> spielt n Runden App -> Godot -> App von
     /// selbst (Godot endet je Runde nach 8 s wie "Zurueck"); Zeilen "LPSPIEL runde=..." im Systemprotokoll. Die letzte Runde
@@ -97,6 +100,8 @@ internal static class GodotSpielStart
             var farbwelt = string.Join("|", Core.Design.Farbwelt.Hell, Core.Design.Farbwelt.StandardGrundfarbe, Core.Design.Farbwelt.StandardHintergrund);
             for (var r = 1; r <= n; r++)
             {
+                // letzte Runde: Gegenprobe der Zurueck-Geste mit den Systemleisten wie im Spiel (A 1.67.4)
+                LeistenAltFuerGegenprobe = r == n;
                 var uhr = System.Diagnostics.Stopwatch.StartNew();
                 var u = Lernplattform.Spiel.Godot.GodotFarben.MitRingFarben(new GodotTeil.Uebergabe("niedrig", "2026-12-08", "Handy", version)) with { LernProbe = farbwelt };
                 global::Android.Util.Log.Info("LPSPIEL", $"lernprobe_start runde={r}");
@@ -194,7 +199,10 @@ internal static class GodotSpielStart
         var i = new Intent();
         i.SetClassName(app, Activity);
         i.AddFlags(ActivityFlags.NewTask);
-        i.PutExtra("command_line_params", (string[])[GodotTeil.Austausch.Schalter, ordner, .. Zusatz]);
+        // A 1.67.6 (Weisung EE-W8 A3): Lern-Probe (Uebergabe lern_probe) -> Systemleisten wie in der App (Spiel.java, Zurueck-Geste)
+        var lernProbe = GodotTeil.Uebergabe.Lesen(GodotTeil.Austausch.Lesen(Path.Combine(ordner, GodotTeil.Austausch.UebergabeDatei))) is { LernProbe.Length: > 0 };
+        string[] wieApp = lernProbe && !LeistenAltFuerGegenprobe ? ["--leisten-wie-app"] : [];
+        i.PutExtra("command_line_params", (string[])[GodotTeil.Austausch.Schalter, ordner, .. Zusatz, .. wieApp]);
         app.StartActivity(i);
         var ende = Path.Combine(ordner, GodotTeil.Austausch.EndeDatei);
         var uhr = System.Diagnostics.Stopwatch.StartNew();

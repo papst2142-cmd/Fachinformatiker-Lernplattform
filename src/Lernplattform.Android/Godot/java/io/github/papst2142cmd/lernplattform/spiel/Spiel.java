@@ -51,6 +51,31 @@ public class Spiel extends GodotActivity {
      * erkennen, sonst misst sie nichts.
      */
     private boolean leistenGegenprobe;
+
+    /**
+     * A 1.67.6 (Weisung EE-W8 A3, Lern-Probe aus den Optionen; die App setzt den Schalter "--leisten-wie-app"): die Zurueck-Geste
+     * muss wie in der App wirken. Bei ausgeblendeten Leisten zeigt der erste Wisch vom Rand die Leisten kurz (Android,
+     * BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE), erst der zweite ist "Zurueck". Die Schleife oben blendete die gezeigten Leisten nach
+     * 100 ms wieder aus, also war jeder Wisch wieder der erste: die Geste kam nie an (Emulator-Probe lernprobe_emulator.sh,
+     * Runde "geste_gegenprobe"). Darum blendet sie in der Lern-Probe nur noch aus, bis die Probe ihr erstes Bild gezeigt hat
+     * (sie schreibt dann godot_start.log): danach zeigt nur noch der Finger die Leisten, und Android blendet sie selbst wieder aus.
+     */
+    private boolean leistenWieApp;
+    private final long startMs = System.currentTimeMillis();
+    private boolean lernProbeBereitGemeldet;
+
+    private boolean lernProbeBereit() {
+        if (!leistenWieApp || ordner == null) {
+            return false;
+        }
+        File log = new File(ordner, "godot_start.log");
+        boolean bereit = log.exists() && log.lastModified() >= startMs - 1000;
+        if (bereit && !lernProbeBereitGemeldet) {
+            lernProbeBereitGemeldet = true;
+            Log.i(TAG, "LEISTEN wie_app=ja ab jetzt (Lern-Probe bereit) pid=" + Process.myPid());
+        }
+        return bereit;
+    }
     private Boolean leistenVorher;
 
     /** GP-36 Punkt 4: so lange ohne Fortschritt waehrend einer Messung = Haenger (gleich Waechter.Grenze, nicht lockern). */
@@ -70,7 +95,7 @@ public class Spiel extends GodotActivity {
             if (sichtbar != null && !sichtbar.equals(leistenVorher)) {
                 Log.i(TAG, "LEISTEN wechsel sichtbar=" + (sichtbar ? "ja" : "nein") + " pid=" + Process.myPid());
                 leistenVorher = sichtbar;
-                if (sichtbar && !leistenGegenprobe) {
+                if (sichtbar && !leistenGegenprobe && !lernProbeBereit()) {
                     leistenAus("wieder");
                 }
             }
@@ -88,6 +113,9 @@ public class Spiel extends GodotActivity {
                 // Schalter ohne Wert: auch als letzter Eintrag (godot_spiel Lauf 48296658105: Gegenprobe nie erkannt)
                 if ("--leisten-gegenprobe".equals(params[i])) {
                     leistenGegenprobe = true;
+                }
+                if ("--leisten-wie-app".equals(params[i])) {
+                    leistenWieApp = true;
                 }
                 if ("--austausch".equals(params[i]) && i + 1 < params.length) {
                     ordner = new File(params[i + 1]);
