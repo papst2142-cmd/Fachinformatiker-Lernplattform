@@ -1,0 +1,11 @@
+[gd_scene load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://app/ArkadeLevel.cs" id="1"]
+[ext_resource type="Texture2D" path="res://level1/grafik.png" id="2"]
+[ext_resource type="AudioStream" path="res://level1/ton.wav" id="3"]
+
+[node name="Level" type="Node2D"]
+script = ExtResource("1")
+Grafik = ExtResource("2")
+Ton = ExtResource("3")
+LevelDatei = "res://level1/level.json"
