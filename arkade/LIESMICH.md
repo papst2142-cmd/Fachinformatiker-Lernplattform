@@ -1,0 +1,25 @@
+# Arkade-Spiele (Prototypen, Weisungen ARK-1 und ARK-2)
+
+Je Spiel ein Ordner `arkade/<kennung>/` mit **nur Daten** (Szenen, Level, Grafik, Töne, Texte, Zahlen). Der Spiel-Code liegt in der App:
+gemeinsam in `src/Lernplattform.Godot/src/Arkade/` und `src/Logik/Arkade*.cs`, je Spielart in `src/Arkade/<spielart>/`.
+Die gemeinsamen Dateien, `arkade/wirt/` und `werkzeuge/arkade/` ändert nur der Zweig `claude/arkade-grundlage`.
+
+## Ein Spiel anlegen
+1. `arkade/<kennung>/arkade.json`:
+   `{"kennung":"arkade_x","titel":"X","stand":1,"braucht_app":"1.67.3","startszene":"res://arkade/arkade_x/start.tscn","erfolge":["arkade_x_geschafft"]}`
+2. `arkade/<kennung>/start.tscn`: die Wurzel hat ein Skript, das von `ArkadeSpiel` ableitet und `Beginnen()` überschreibt.
+   Alles über `Kontext` (Speicherort, Ton, Musik, Grafik, Touch, Figur). Ende mit `Beenden(punkte)`, auch beim Verlassen über die Pause;
+   Erfolg mit `Erfolg(kennung)`.
+3. Eingabe nur über Aktionen: Namen in `ArkadeBelegung`, Laufen über `ArkadeEingabe.Richtung()`, Zielen über `ArkadeEingabe.Ziel()`.
+   Bildschirmknöpfe lösen dieselben Aktionen aus (`Input.ActionPress`).
+4. Meldungen „invalid UID … using text path instead“ beim Laden aus dem Paket sind ohne Folge (Godot nimmt den Pfad).
+
+## Bauen und starten
+    bash werkzeuge/godot/holen.sh                      # einmal: Godot 4.8 .NET
+    bash werkzeuge/arkade/arkade.sh bauen arkade_x     # Paket und Linux-Programm unter /tmp/arkade/arkade_x
+    bash werkzeuge/arkade/arkade.sh starten arkade_x -- --touch --grafik niedrig
+    bash werkzeuge/arkade/arkade.sh vorbereiten arkade_x   # nur Projekt, dann: godot --path /tmp/arkade/arkade_x/projekt
+
+Angaben des Wirts: `--kennung`, `--paket <ordner>` (ohne: direkt aus dem Projekt), `--touch`, `--grafik niedrig|mittel|hoch`, `--stumm`,
+`--app <version>`, `--nur-pruefen`. Alles andere liest das Spiel selbst mit `OS.GetCmdlineUserArgs()`.
+Protokoll: `WIRT Paket …`, `WIRT Erfolg …`, `WIRT Beendet …`.

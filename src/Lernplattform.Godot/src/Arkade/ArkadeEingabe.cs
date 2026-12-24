@@ -1,0 +1,115 @@
+using Godot;
+using Lernplattform.GodotTeil;
+
+namespace Lernplattform.GodotSpiel.Arkade;
+
+/// <summary>
+/// Gemeinsame Eingabe der Arkade-Spiele (Weisung ARK-2): Tastatur, Controller und Bildschirmknoepfe loesen dieselben Godot-Aktionen aus
+/// (<see cref="ArkadeBelegung"/>). Gilt nur, solange ein Spiel laeuft: <see cref="Einrichten"/> merkt sich, was es hinzufuegt, und
+/// <see cref="Aufraeumen"/> nimmt genau das wieder weg. Aktionen, die die Stadt schon hat (Patch 2a), behalten ihren Knopf.
+/// </summary>
+public static class ArkadeEingabe
+{
+    private static readonly List<string> NeueAktionen = [];
+    private static readonly List<(string Aktion, InputEvent Ereignis)> NeueEreignisse = [];
+
+    public static void Einrichten(Func<string, IReadOnlyList<string>?>? tasten = null)
+    {
+        Aufraeumen();
+        foreach (var (id, vorgabe, knopf) in ArkadeBelegung.Aufgaben)
+        {
+            var neu = Aktion(id);
+            foreach (var taste in (ArkadeBelegung.NurArkade(id) ? null : tasten?.Invoke(id)) ?? vorgabe)
+            {
+                var code = OS.FindKeycodeFromString(ArkadeBelegung.GodotTaste(taste));
+                if (code != Key.None)
+                {
+                    Ereignis(id, new InputEventKey { Keycode = code, Device = -1 });
+                }
+                else if (taste.Length > 0)
+                {
+                    GD.PushWarning($"Arkade: Taste {taste} fuer {id} ist unbekannt");
+                }
+            }
+            if (!neu)
+            {
+                continue;
+            }
+            if (ArkadeBelegung.Knopfnummer(knopf) is { } nr)
+            {
+                Ereignis(id, new InputEventJoypadButton { ButtonIndex = (JoyButton)nr, Device = -1 });
+            }
+            else if (ArkadeBelegung.Abzug(knopf) is { } achse)
+            {
+                Ereignis(id, new InputEventJoypadMotion { Axis = (JoyAxis)achse, AxisValue = 1, Device = -1 });
+            }
+        }
+        foreach (var (id, achse, richtung) in ArkadeBelegung.Sticks)
+        {
+            // Geh-Aktionen der Stadt (Patch 2a) behalten ihren Stick; alles, was hier neu ist, bekommt ihn
+            if (Aktion(id) || NeueAktionen.Contains(id))
+            {
+                InputMap.ActionSetDeadzone(id, 0.05f);
+                Ereignis(id, new InputEventJoypadMotion { Axis = (JoyAxis)achse, AxisValue = richtung, Device = -1 });
+            }
+        }
+    }
+
+    /// <summary>Linke Maustaste schiesst zusaetzlich (nur fuer Spiele, die mit der Maus zielen).</summary>
+    public static void MausSchiesst() => Ereignis(ArkadeBelegung.Schiessen, new InputEventMouseButton { ButtonIndex = MouseButton.Left, Device = -1 });
+
+    public static void Aufraeumen()
+    {
+        foreach (var (aktion, ereignis) in NeueEreignisse)
+        {
+            if (InputMap.HasAction(aktion))
+            {
+                InputMap.ActionEraseEvent(aktion, ereignis);
+            }
+        }
+        foreach (var aktion in NeueAktionen)
+        {
+            if (InputMap.HasAction(aktion))
+            {
+                InputMap.EraseAction(aktion);
+            }
+        }
+        NeueEreignisse.Clear();
+        NeueAktionen.Clear();
+    }
+
+    /// <summary>Laufrichtung: x nach rechts, y nach oben (je -1 bis 1), aus Tasten, Bildschirmknoepfen und Stick.</summary>
+    public static Vector2 Richtung()
+    {
+        var x = Achse(ArkadeBelegung.Links, ArkadeBelegung.Rechts) + Achse(ArkadeBelegung.StickLinks, ArkadeBelegung.StickRechts);
+        var y = Achse(ArkadeBelegung.Runter, ArkadeBelegung.Hoch) + Achse(ArkadeBelegung.StickRunter, ArkadeBelegung.StickHoch);
+        return new(Mathf.Clamp(x, -1, 1), Mathf.Clamp(y, -1, 1));
+    }
+
+    /// <summary>Zielrichtung: x nach rechts, y nach oben (je -1 bis 1), aus Pfeiltasten und rechtem Stick.</summary>
+    public static Vector2 Ziel() =>
+        new(Achse(ArkadeBelegung.ZielLinks, ArkadeBelegung.ZielRechts), Achse(ArkadeBelegung.ZielRunter, ArkadeBelegung.ZielHoch));
+
+    private static float Achse(string minus, string plus) =>
+        ArkadeBelegung.OhneTotzone(Input.GetActionRawStrength(plus) - Input.GetActionRawStrength(minus));
+
+    private static bool Aktion(string id, float totzone = 0.5f)
+    {
+        if (InputMap.HasAction(id))
+        {
+            return false;
+        }
+        InputMap.AddAction(id, totzone);
+        NeueAktionen.Add(id);
+        return true;
+    }
+
+    private static void Ereignis(string id, InputEvent e)
+    {
+        if (!InputMap.ActionHasEvent(id, e))
+        {
+            InputMap.ActionAddEvent(id, e);
+            NeueEreignisse.Add((id, e));
+        }
+    }
+}
