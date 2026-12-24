@@ -17,7 +17,7 @@ public sealed partial class WachtHeld : Node3D
 {
     private const float Groesse = 1.12f, Oberkoerper = 1.25f, Hals = 1.0f;
 
-    private static readonly StringName Mischung = "parameters/lauf/blend_position", LaufTempo = "parameters/lauf_tempo/scale", LinkerArm = "parameters/arm/blend_amount",
+    private static readonly StringName Mischung = "parameters/lauf/blend_position", LaufTempo = "parameters/lauf_tempo/scale", LinkerArm = "parameters/arm/blend_amount", RechterArm = "parameters/arm_rechts/blend_amount",
         RechteHand = "parameters/hand/blend_amount", ObenStart = "parameters/oben_einmal/request", ObenTempo = "parameters/oben_tempo/scale", GanzStart = "parameters/ganz_einmal/request", GanzTempo = "parameters/ganz_tempo/scale";
 
     private AnimationTree _baum = null!;
@@ -72,25 +72,26 @@ public sealed partial class WachtHeld : Node3D
     {
         AnimationNodeAnimation A(string name) => new() { Animation = "rpg/" + _bewegungen.Da(name) };
         var lauf = new AnimationNodeBlendSpace2D { MinSpace = new Vector2(-1.2f, -1.2f), MaxSpace = new Vector2(1.2f, 1.2f), AutoTriangles = true, SyncMode = AnimationNodeBlendSpace2D.SyncModeEnum.Independent };
-        lauf.AddBlendPoint(A("Sword_Idle"), Vector2.Zero, -1, "steht");
+        lauf.AddBlendPoint(A("Idle_Lantern"), Vector2.Zero, -1, "steht");
         lauf.AddBlendPoint(A("Jog_Fwd"), new Vector2(0, 1), -1, "vor");
         lauf.AddBlendPoint(A("Jog_Bwd"), new Vector2(0, -1), -1, "zurueck");
         lauf.AddBlendPoint(A("Jog_Left"), new Vector2(-1, 0), -1, "links");
         lauf.AddBlendPoint(A("Jog_Right"), new Vector2(1, 0), -1, "rechts");
         (_oben, _ganz) = (A("Hit_Chest"), A("Sword_Regular_A"));
         var arm = Gefiltert(new AnimationNodeBlend2(), n => Unter(n, "clavicle_l"));
+        var armRechts = Gefiltert(new AnimationNodeBlend2(), n => Unter(n, "clavicle_r"));
         var hand = Gefiltert(new AnimationNodeBlend2(), n => Unter(n, "hand_r") && n != "hand_r");
         var oben = Gefiltert(new AnimationNodeOneShot { FadeInTime = 0.05f, FadeOutTime = 0.15f }, n => Unter(n, "spine_02"));
         var ganz = new AnimationNodeOneShot { FadeInTime = 0.05f, FadeOutTime = 0.2f };
         var b = new AnimationNodeBlendTree();
         foreach (var (name, knoten) in new (string, AnimationNode)[]
         {
-            ("lauf", lauf), ("lauf_tempo", new AnimationNodeTimeScale()), ("fackel", A("Idle_Torch")), ("arm", arm), ("griff", A("Sword_Idle")), ("hand", hand),
+            ("lauf", lauf), ("lauf_tempo", new AnimationNodeTimeScale()), ("fackel", A("Idle_Lantern")), ("arm", arm), ("haengt", A("Idle")), ("arm_rechts", armRechts), ("griff", A("Sword_Idle")), ("hand", hand),
             ("oben", _oben), ("oben_tempo", new AnimationNodeTimeScale()), ("oben_einmal", oben), ("ganz", _ganz), ("ganz_tempo", new AnimationNodeTimeScale()), ("ganz_einmal", ganz),
         }) { b.AddNode(name, knoten); }
         foreach (var (nach, eingang, von) in new[]
         {
-            ("lauf_tempo", 0, "lauf"), ("arm", 0, "lauf_tempo"), ("arm", 1, "fackel"), ("oben_tempo", 0, "oben"), ("oben_einmal", 0, "arm"), ("oben_einmal", 1, "oben_tempo"),
+            ("lauf_tempo", 0, "lauf"), ("arm", 0, "lauf_tempo"), ("arm", 1, "fackel"), ("oben_tempo", 0, "oben"), ("arm_rechts", 0, "arm"), ("arm_rechts", 1, "haengt"), ("oben_einmal", 0, "arm_rechts"), ("oben_einmal", 1, "oben_tempo"),
             ("ganz_tempo", 0, "ganz"), ("ganz_einmal", 0, "oben_einmal"), ("ganz_einmal", 1, "ganz_tempo"), ("hand", 0, "ganz_einmal"), ("hand", 1, "griff"), ("output", 0, "hand"),
         }) { b.ConnectNode(nach, eingang, von); }
         _baum = new AnimationTree { TreeRoot = b, RootNode = new NodePath(".."), CallbackModeProcess = AnimationMixer.AnimationCallbackModeProcess.Manual };
@@ -177,6 +178,8 @@ public sealed partial class WachtHeld : Node3D
         _baum.Set(LaufTempo, geht ? Math.Clamp(lauf.Length() / (5f * Groesse), 0.6f, 1.6f) : 1.2f);
         _arm = Mathf.MoveToward(_arm, fest ? 0 : 1, zeit * 8);
         _baum.Set(LinkerArm, _arm);
+        // im Stehen haengt der Schwertarm ruhig, beim Laufen schwingt er mit
+        _baum.Set(RechterArm, _arm * (1 - MathF.Min(1, _lauf.Length())));
         _baum.Advance(zeit);
 
         if (w.Lebt && !OhneDrehung)

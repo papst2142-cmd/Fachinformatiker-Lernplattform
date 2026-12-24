@@ -1,6 +1,5 @@
 using System;
 using Godot;
-using Lernplattform.GodotTeil;
 
 namespace Lernplattform.GodotSpiel.Arkade.Wacht;
 
@@ -73,36 +72,5 @@ public sealed partial class WachtZeiger : Node
     {
         Input.SetCustomMouseCursor(null);
         Input.MouseMode = Input.MouseModeEnum.Visible;
-    }
-}
-
-/// <summary>Eigene Aufgaben dieses Spiels neben der gemeinsamen Belegung; nach dem Spiel sind sie wieder weg.</summary>
-public static class WachtTasten
-{
-    public const string Kraft1 = "wacht_kraft1", Kraft2 = "wacht_kraft2", Stehen = "wacht_stehen";
-
-    private static readonly (string Name, InputEvent[] Womit)[] Alle =
-    [
-        (Kraft1, [new InputEventMouseButton { ButtonIndex = MouseButton.Right, Device = -1 }, new InputEventJoypadButton { ButtonIndex = JoyButton.RightShoulder, Device = -1 }]),
-        (Kraft2, [new InputEventKey { Keycode = Key.Q, Device = -1 }, new InputEventJoypadButton { ButtonIndex = JoyButton.LeftShoulder, Device = -1 }]),
-        (Stehen, [new InputEventKey { Keycode = Key.Shift, Device = -1 }]),
-    ];
-
-    public static void Einrichten(ArkadeKontext k)
-    {
-        ArkadeEingabe.Einrichten(k.Tasten);
-        ArkadeEingabe.MausTaste(ArkadeBelegung.Schiessen, MouseButton.Left);
-        foreach (var (name, womit) in Alle)
-        {
-            if (InputMap.HasAction(name)) { continue; }
-            InputMap.AddAction(name);
-            foreach (var e in womit) { InputMap.ActionAddEvent(name, e); }
-        }
-    }
-
-    public static void Aufraeumen()
-    {
-        foreach (var (name, _) in Alle) { if (InputMap.HasAction(name)) { InputMap.EraseAction(name); } }
-        ArkadeEingabe.Aufraeumen();
     }
 }

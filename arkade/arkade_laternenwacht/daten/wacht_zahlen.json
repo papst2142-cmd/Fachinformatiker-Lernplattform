@@ -4,7 +4,7 @@
  "seelenhieb": { "seelen": 2, "schaden": 20, "radius": 2.6, "dauer": 0.55, "trifft_nach": 0.24, "stoss": 9 },
  "eisenhaut": { "seelen": 3, "dauer": 6, "anteil": 0.5 },
  "laterne": { "seelen": 3, "heilt": 30 },
- "aschling": { "leben": 20, "tempo": 3.3, "radius": 0.34, "schaden": 8, "holt_aus": 0.5, "erholt": 0.9, "reichweite": 0.75, "sieht": 7.5, "taumelt": 0.28, "stoss": 3.5 },
+ "aschling": { "leben": 20, "tempo": 3.3, "radius": 0.34, "schaden": 8, "holt_aus": 0.5, "erholt": 0.9, "reichweite": 0.75, "sieht": 6.2, "taumelt": 0.28, "stoss": 3.5 },
  "seele_anziehen": 2.0,
  "seele_nehmen": 0.55
 }

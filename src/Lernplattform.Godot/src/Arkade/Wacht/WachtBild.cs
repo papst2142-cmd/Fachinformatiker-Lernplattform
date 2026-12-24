@@ -26,13 +26,15 @@ public sealed partial class WachtBild : Node3D
     private readonly Dictionary<int, NVec> _vorher = [];
     private readonly List<(OmniLight3D Licht, float Staerke, float Eigen)> _feuer = [];
     private readonly List<(Vector3 Ort, float Alter, float Dauer, float Von, float Bis, float Innen, Color Farbe)> _ringe = [];
+    private static readonly StringName HeldOrt = "held";
+
     private readonly RpgTeilchen _teilchen = new();
     private readonly Random _wuerfel = new(5);
     private WachtWelt _welt = null!;
     private RpgBewegungen _bewegungen = null!;
     private Mesh _schwert = null!, _laterne = null!;
     private PackedScene _koerper = null!;
-    private ShaderMaterial _haut = null!;
+    private ShaderMaterial _haut = null!, _halle = null!;
     private Shader _teileShader = null!, _kleidung = null!;
     private MultiMesh _effekte = null!;
     private OmniLight3D _heldlicht = null!, _seelenlicht = null!;
@@ -133,7 +135,7 @@ public sealed partial class WachtBild : Node3D
 
     private void HalleBauen(string g)
     {
-        var stoff = new ShaderMaterial { Shader = GD.Load<Shader>(g + "halle.gdshader") };
+        var stoff = _halle = new ShaderMaterial { Shader = GD.Load<Shader>(g + "halle.gdshader") };
         stoff.SetShaderParameter("farben", Stapel(g, ""));
         stoff.SetShaderParameter("richtungen", Stapel(g, "_richtung"));
         stoff.SetShaderParameter("zeichen", MitStufen(GD.Load<Texture2D>(g + "zeichen.png")));
@@ -156,20 +158,20 @@ public sealed partial class WachtBild : Node3D
         _umgebung = new Godot.Environment
         {
             BackgroundMode = Godot.Environment.BGMode.Color, BackgroundColor = new Color("07080b"),
-            AmbientLightSource = Godot.Environment.AmbientSource.Color, AmbientLightColor = new Color("6d86b8"), AmbientLightEnergy = 0.30f,
+            AmbientLightSource = Godot.Environment.AmbientSource.Color, AmbientLightColor = new Color("7b7896"), AmbientLightEnergy = 0.32f,
             TonemapMode = Godot.Environment.ToneMapper.Aces, TonemapWhite = 8, TonemapExposure = 1.2f,
             GlowIntensity = 0.55f, GlowBloom = 0, GlowHdrThreshold = 1.1f,
         };
         AddChild(new WorldEnvironment { Environment = _umgebung });
         _mond = new DirectionalLight3D
         {
-            LightColor = new Color("8fb0e8"), LightEnergy = 1.15f * Licht * 1.5f, DirectionalShadowMode = DirectionalLight3D.ShadowMode.Orthogonal, DirectionalShadowMaxDistance = 34,
+            LightColor = new Color("8fb0e8"), LightEnergy = 1.15f * Licht, DirectionalShadowMode = DirectionalLight3D.ShadowMode.Orthogonal, DirectionalShadowMaxDistance = 34,
             ShadowBlur = 1.2f, LightSpecular = 0.4f,
         };
         AddChild(_mond);
         _mond.LookAtFromPosition(new Vector3(-9, 13, -3), Vector3.Zero);
         // schwaches Licht von der Kamera her nur auf Figuren, damit niemand im Dunkeln verschwindet
-        AddChild(new DirectionalLight3D { LightColor = new Color(1f, 0.93f, 0.84f), LightEnergy = 0.42f, RotationDegrees = new Vector3(-40, Drehung + 20, 0), LightCullMask = FigurenEbene, LightSpecular = 0.2f });
+        AddChild(new DirectionalLight3D { LightColor = new Color(1f, 0.93f, 0.84f), LightEnergy = 0.20f, RotationDegrees = new Vector3(-40, Drehung + 20, 0), LightCullMask = FigurenEbene, LightSpecular = 0.2f });
 
         var r = _welt.Raum;
         foreach (var f in r.Feuer) { _feuer.Add((Lampe(new Color("ff8a30"), 18, 8, new Vector3(f[0], 1.9f, f[1])), 18 * Licht, f[0] * 1.7f)); }
@@ -248,7 +250,7 @@ public sealed partial class WachtBild : Node3D
             case WachtArt.HeldGefallen: Held.Fallen(); break;
             case WachtArt.Seele: _teilchen.Stoss(o, new Color(0.38f, 0.90f, 0.81f), 8, 1.6f, 0.4f, 0.05f, 2f); break;
             case WachtArt.Seelenhieb:
-                for (var i = 0; i < 3; i++) { _ringe.Add((o - new Vector3(0, 0.05f + (0.12f * i), 0), -0.05f * i, 0.42f, 0.7f, _welt.Z.Seelenhieb.Radius + 0.3f - (0.3f * i), 0.80f, new[] { new Color(0.75f, 1f, 0.94f), new Color(0.31f, 0.94f, 0.85f), new Color(0.13f, 0.66f, 0.56f) }[i])); }
+                for (var i = 0; i < 3; i++) { _ringe.Add((o - new Vector3(0, 0.05f + (0.12f * i), 0), -0.05f * i, 0.42f, 0.7f, _welt.Z.Seelenhieb.Radius + 0.3f - (0.3f * i), 0.80f, new[] { new Color(0.55f, 1f, 0.92f, 0.6f), new Color(0.31f, 0.94f, 0.85f, 0.5f), new Color(0.13f, 0.66f, 0.56f, 0.45f) }[i])); }
                 _teilchen.Stoss(o, new Color(0.38f, 1f, 0.85f), 22, 4.2f, 0.5f, 0.06f, -1f);
                 (_blitz, _wackeln) = (1, 0.12f);
                 break;
@@ -277,6 +279,7 @@ public sealed partial class WachtBild : Node3D
         if (_welt.Tun == HeldTun.Hiebt && _welt.Zeit <= WachtWelt.Takt && zeit > 0) { Held.Hieb(_welt.Z.Seelenhieb.Dauer); }
         var held = Welt(NVec.Lerp(_heldVorher, _welt.Ort, anteil));
         Held.Zeigen(_welt, held, zeit);
+        _halle.SetShaderParameter(HeldOrt, held + new Vector3(0, 0.9f, 0));
         foreach (var g in _welt.Gegner) { (_figuren.TryGetValue(g.Nr, out var f) ? f : Neu(g)).Zeigen(g, Mischen(g.Nr, g.Ort, anteil), zeit, _welt.Z); }
         for (var i = _zerfallend.Count - 1; i >= 0; i--) { if (_zerfallend[i].ZerfallWeiter(zeit)) { _zerfallend[i].QueueFree(); _zerfallend.RemoveAt(i); } }
 
@@ -386,7 +389,7 @@ public sealed partial class WachtBild : Node3D
     {
         var r = _welt.Raum;
         var p = held + new Vector3(0.45f, 0, 0.45f);
-        return new Vector3(Math.Clamp(p.X, 4.5f, r.Breite - 3), 0.6f, Math.Clamp(p.Z, 4.5f, r.Tiefe - 3));
+        return new Vector3(Math.Clamp(p.X, 3.5f, r.Breite - 3), 0.6f, Math.Clamp(p.Z, 3.5f, r.Tiefe - 3));
     }
 
     public override void _ExitTree() => _bewegungen.Dispose();

@@ -51,7 +51,12 @@ public sealed partial class WachtSpiel : ArkadeSpiel
         _fenster = new SubViewport { OwnWorld3D = true, HandleInputLocally = false, AudioListenerEnable3D = false };
         _rahmen.AddChild(_fenster);
 
-        WachtTasten.Einrichten(Kontext);
+        ArkadeEingabe.Einrichten(Kontext.Tasten);
+        ArkadeEingabe.MausTaste(ArkadeBelegung.Schiessen, MouseButton.Left);
+        // die erste Kraft liegt auf der rechten Maustaste, dadurch rueckt die zweite auf Q
+        ArkadeEingabe.Taste(ArkadeBelegung.Kraft1, "");
+        ArkadeEingabe.MausTaste(ArkadeBelegung.Kraft1, MouseButton.Right);
+        ArkadeEingabe.Taste(ArkadeBelegung.Kraft2, "Q");
         AddChild(_zeiger = new WachtZeiger(Kontext.Touch && !OS.HasFeature("pc")));
         AddChild(_ton = new WachtTon());
         _ton.Beginnen(_ordner, Kontext.Ton, Kontext.Musik);
@@ -73,7 +78,7 @@ public sealed partial class WachtSpiel : ArkadeSpiel
         GetTree().Root.SizeChanged += Masse;
         Masse();
         _bild.Zeigen(1, 0);
-        _tafel.Start(T("tafel"), Kurz(), T("los"), Spielen);
+        _tafel.Start(T("tafel"), Kurz(), T("los"), Los);
         ProbeBeginnen();
     }
 
@@ -109,7 +114,7 @@ public sealed partial class WachtSpiel : ArkadeSpiel
     {
         var a = Controller ? ArkadeGeraet.Art.Controller : ArkadeGeraet.Art.Tastatur;
         return Controller
-            ? [new(T("nur_gehen"), Wort: T("stick_links")), new(T("schlagen"), Tasten: Taste(ArkadeBelegung.Schiessen, a)), new(T("rechts"), Tasten: "RB"), new(T("heilen"), Tasten: Taste(ArkadeBelegung.Laterne, a)), new(T("ausweichen"), Tasten: Taste(ArkadeBelegung.Ausweichen, a))]
+            ? [new(T("nur_gehen"), Wort: T("stick_links")), new(T("schlagen"), Tasten: Taste(ArkadeBelegung.Schiessen, a)), new(T("rechts"), Tasten: Taste(ArkadeBelegung.Kraft1, a)), new(T("heilen"), Tasten: Taste(ArkadeBelegung.Laterne, a)), new(T("ausweichen"), Tasten: Taste(ArkadeBelegung.Ausweichen, a))]
             : [new(T("links"), "maus_links"), new(T("rechts"), "maus_rechts"), new(T("heilen"), Tasten: Taste(ArkadeBelegung.Laterne, a)), new(T("ausweichen"), Tasten: Taste(ArkadeBelegung.Ausweichen, a))];
     }
 
@@ -118,15 +123,21 @@ public sealed partial class WachtSpiel : ArkadeSpiel
         var a = Controller ? ArkadeGeraet.Art.Controller : ArkadeGeraet.Art.Tastatur;
         string K(string aufgabe) => Taste(aufgabe, a);
         return Controller
-            ? [new(T("nur_gehen"), Wort: T("stick_links")), new(T("zielen"), Wort: T("stick_rechts")), new(T("schlagen"), Tasten: K(ArkadeBelegung.Schiessen)), new(T("seelenhieb"), Tasten: "RB"), new(T("eisenhaut"), Tasten: "LB"),
+            ? [new(T("nur_gehen"), Wort: T("stick_links")), new(T("zielen"), Wort: T("stick_rechts")), new(T("schlagen"), Tasten: K(ArkadeBelegung.Schiessen)), new(T("seelenhieb"), Tasten: Taste(ArkadeBelegung.Kraft1, a)), new(T("eisenhaut"), Tasten: K(ArkadeBelegung.Kraft2)),
                 new(T("laterne"), Tasten: K(ArkadeBelegung.Laterne)), new(T("ausweichen"), Tasten: K(ArkadeBelegung.Ausweichen)), new(T("taste_pause"), Tasten: K(ArkadeBelegung.Pause))]
-            : [new(T("links"), Wort: T("maus_links")), new(T("seelenhieb"), Wort: T("maus_rechts")), new(T("eisenhaut"), Tasten: "Q"), new(T("laterne"), Tasten: K(ArkadeBelegung.Laterne)), new(T("ausweichen"), Tasten: K(ArkadeBelegung.Ausweichen)),
-                new(T("stehen"), Tasten: "Umschalt"), new(T("gehen"), Tasten: [K(ArkadeBelegung.Hoch), K(ArkadeBelegung.Links), K(ArkadeBelegung.Runter), K(ArkadeBelegung.Rechts)]), new(T("taste_pause"), Tasten: K(ArkadeBelegung.Pause))];
+            : [new(T("links"), Wort: T("maus_links")), new(T("seelenhieb"), Wort: T("maus_rechts")), new(T("eisenhaut"), Tasten: K(ArkadeBelegung.Kraft2)), new(T("laterne"), Tasten: K(ArkadeBelegung.Laterne)), new(T("ausweichen"), Tasten: K(ArkadeBelegung.Ausweichen)),
+                new(T("stehen"), Tasten: K(ArkadeBelegung.Stehen)), new(T("gehen"), Tasten: [K(ArkadeBelegung.Hoch), K(ArkadeBelegung.Links), K(ArkadeBelegung.Runter), K(ArkadeBelegung.Rechts)]), new(T("taste_pause"), Tasten: K(ArkadeBelegung.Pause))];
     }
 
     // ---------- Ablauf ----------
 
     private WachtWelt NeueWelt() => new(_zahlen, _raum, _wege, _startzahl, OhneGegner);
+
+    private void Los()
+    {
+        SanftAnfangen();
+        Spielen();
+    }
 
     private void Spielen()
     {
@@ -174,8 +185,8 @@ public sealed partial class WachtSpiel : ArkadeSpiel
         if (e.IsActionPressed(ArkadeBelegung.Pause)) { Pause(); GetViewport().SetInputAsHandled(); return; }
         // Tastendruck bis zum naechsten Takt merken, damit kein kurzer Klick zwischen zwei Bildern verloren geht
         if (e.IsActionPressed(ArkadeBelegung.Schiessen)) { (_haelt, _tipps) = (true, _tipps with { Klick = true }); }
-        if (e.IsActionPressed(WachtTasten.Kraft1)) { _tipps = _tipps with { Seelenhieb = true }; }
-        if (e.IsActionPressed(WachtTasten.Kraft2)) { _tipps = _tipps with { Eisenhaut = true }; }
+        if (e.IsActionPressed(ArkadeBelegung.Kraft1)) { _tipps = _tipps with { Seelenhieb = true }; }
+        if (e.IsActionPressed(ArkadeBelegung.Kraft2)) { _tipps = _tipps with { Eisenhaut = true }; }
         if (e.IsActionPressed(ArkadeBelegung.Laterne)) { _tipps = _tipps with { Laterne = true }; }
         if (e.IsActionPressed(ArkadeBelegung.Ausweichen)) { _tipps = _tipps with { Ausweichen = true }; }
     }
@@ -197,7 +208,7 @@ public sealed partial class WachtSpiel : ArkadeSpiel
         if (_zeiger.Maus)
         {
             var (boden, gegner) = _bild.Unter(_rahmen.GetLocalMousePosition());
-            return e with { Zeiger = boden, Gegner = gegner, Schlag = (_haelt || e.Klick) && Input.IsActionPressed(WachtTasten.Stehen) };
+            return e with { Zeiger = boden, Gegner = gegner, Schlag = (_haelt || e.Klick) && Input.IsActionPressed(ArkadeBelegung.Stehen) };
         }
         var ziel = ArkadeEingabe.Ziel();
         return e with { Klick = false, Halten = false, Schlag = _haelt || e.Klick, Richtung = ziel.Length() > 0.3f ? Halle(ziel) : null };
@@ -246,7 +257,7 @@ public sealed partial class WachtSpiel : ArkadeSpiel
     {
         if (_welt is null) { return; }
         GetTree().Root.SizeChanged -= Masse;
-        WachtTasten.Aufraeumen();
+        ArkadeEingabe.Aufraeumen();
         _wege.Dispose();
         ProbeEnde();
     }

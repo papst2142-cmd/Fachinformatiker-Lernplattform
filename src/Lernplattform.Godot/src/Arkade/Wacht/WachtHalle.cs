@@ -74,12 +74,20 @@ public sealed class WachtNetz
     }
 
     /// <summary>Fertiges Bauteil (Farbe in den Ecken) dazulegen.</summary>
-    public void Teil(Mesh netz, Transform3D lage, float hell = 1, float leuchtet = 0)
+    public void Teil(Mesh netz, Transform3D lage, float hell = 1, float leuchtet = 0, Color? stein = null)
     {
         var a = netz.SurfaceGetArrays(0);
         var (p, n, f) = ((Vector3[])a[(int)Mesh.ArrayType.Vertex], (Vector3[])a[(int)Mesh.ArrayType.Normal], (Color[])a[(int)Mesh.ArrayType.Color]);
         var folge = a[(int)Mesh.ArrayType.Index].VariantType == Variant.Type.Nil ? Enumerable.Range(0, p.Length) : (int[])a[(int)Mesh.ArrayType.Index];
-        foreach (var i in folge) { var c = f[i].SrgbToLinear() * hell; c.A = leuchtet; Ecke(lage * p[i], (lage.Basis * n[i]).Normalized(), Vector2.Zero, Vector3.Right, Farbig, c); }
+        foreach (var i in folge)
+        {
+            var c = f[i].SrgbToLinear() * hell;
+            // Steinteile stammen aus der alten, blaueren Fassung: ihre Helligkeit bleibt, der Ton kommt vom Stein dieser Halle
+            if (stein is { } s) { c = s.SrgbToLinear() * (0.8f + (1.2f * f[i].Luminance)); }
+            c.A = leuchtet;
+            var r = (lage.Basis * n[i]).Normalized();
+            Ecke(lage * p[i], r, Vector2.Zero, MathF.Abs(r.Y) > 0.7f ? Vector3.Right : Vector3.Up.Cross(r).Normalized(), Farbig, c);
+        }
     }
 
     public ArrayMesh Fertig()
@@ -120,7 +128,7 @@ public static class WachtHalle
             n.Quader(new Vector3(r.Breite, 0, 0), new Vector3(r.Breite + 0.5f, 0.42f, r.Tiefe + 0.5f), WachtNetz.Mauer, f);
             n.Quader(new Vector3(-Dick, 0, r.Tiefe), new Vector3(r.Breite, 0.42f, r.Tiefe + 0.5f), WachtNetz.Mauer, f);
             foreach (var s in r.Saeulen) { Saeule(n, new Vector3(s.Ort[0], 0, s.Ort[1]), s.Hoch); }
-            foreach (var d in r.Dinge) { n.Teil(teile(d.Teil), new Transform3D(new Basis(Vector3.Up, d.Drehung).Scaled(Vector3.One * d.Groesse), new Vector3(d.Ort[0], 0, d.Ort[1])), 0.85f); }
+            foreach (var d in r.Dinge) { n.Teil(teile(d.Teil), new Transform3D(new Basis(Vector3.Up, d.Drehung).Scaled(Vector3.One * d.Groesse), new Vector3(d.Ort[0], 0, d.Ort[1])), 1, 0, new Color("8a7a6a")); }
             foreach (var q in r.Feuer) { n.Teil(teile("feuerschale"), new Transform3D(Basis.Identity, new Vector3(q[0], 0, q[1])), 0.9f); }
         }
         foreach (var q in r.Feuer) { bild.Teil(teile("glut"), new Transform3D(Basis.Identity, new Vector3(q[0], 0, q[1])), 1, 1); }
@@ -253,7 +261,7 @@ public static class WachtHalle
 /// <summary>Wege um Saeulen und Schutt mit Godots Navigation (NavigationServer3D), gebacken aus <see cref="WachtRaum.Kreise"/>.</summary>
 public sealed class WachtWege : IWachtWege, IDisposable
 {
-    private const float Feld = 0.1f, Platz = 0.42f;
+    private const float Feld = 0.1f, Platz = 0.4f;
     private readonly Rid _karte, _gebiet;
     private readonly NavigationMesh _netz;
 

@@ -7,13 +7,13 @@ uniform float zerfall = 0.0;
 
 void fragment() {
 	vec4 b = texture(bild, UV);
-	float glut = (1.0 - b.a) * 1.3;
-	vec3 haut = b.rgb * COLOR.rgb * mix(1.0, 0.25, zerfall);
+	float glut = pow((1.0 - b.a) * 1.27, 1.6);
+	vec3 haut = b.rgb * COLOR.rgb * 0.62 * mix(1.0, 0.25, zerfall);
 	float kante = pow(1.0 - clamp(dot(NORMAL, VIEW), 0.0, 1.0), 3.0);
 	ALBEDO = haut * (1.0 - COLOR.a);
 	ROUGHNESS = 0.6;
 	SPECULAR = 0.4;
-	vec3 licht = vec3(1.0, 0.16, 0.02) * glut * (2.0 + gluehen * 3.0) + COLOR.rgb * COLOR.a * 2.2 + vec3(1.0, 0.25, 0.08) * kante * (0.18 + gluehen * 0.5);
+	vec3 licht = vec3(1.0, 0.16, 0.02) * glut * (2.0 + gluehen * 3.0) + COLOR.rgb * COLOR.a * 2.2 + vec3(1.0, 0.25, 0.08) * kante * (0.07 + gluehen * 0.5);
 	licht += vec3(1.0, 0.8, 0.6) * treffer * 0.7;
 	if (zerfall > 0.0) {
 		float w = fract(sin(dot(floor(UV * 40.0), vec2(12.9898, 78.233))) * 43758.5453);

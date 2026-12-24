@@ -19,7 +19,10 @@ void vertex() {
 			VERTEX.xy = mat2(vec2(c, s), vec2(-s, c)) * VERTEX.xy;
 		}
 		float g = length(MODEL_MATRIX[0].xyz);
-		MODELVIEW_MATRIX = VIEW_MATRIX * mat4(INV_VIEW_MATRIX[0] * g, INV_VIEW_MATRIX[1] * g, INV_VIEW_MATRIX[2] * g, MODEL_MATRIX[3]);
+		// so weit zur Kamera geholt und verkleinert, dass es gleich aussieht, aber nicht am Boden abgeschnitten wird
+		vec3 o = (VIEW_MATRIX * MODEL_MATRIX[3]).xyz;
+		float k = 1.0 - 0.5 * g / length(o);
+		MODELVIEW_MATRIX = mat4(vec4(g * k, 0.0, 0.0, 0.0), vec4(0.0, g * k, 0.0, 0.0), vec4(0.0, 0.0, g * k, 0.0), vec4(o * k, 1.0));
 	}
 }
 

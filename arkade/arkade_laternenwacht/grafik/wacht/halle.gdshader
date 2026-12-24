@@ -8,6 +8,8 @@ uniform sampler2DArray richtungen : hint_normal, filter_linear_mipmap, repeat_en
 uniform sampler2D zeichen : filter_linear_mipmap, repeat_disable;
 uniform vec3 zeichen_ort = vec3(0.0);
 
+uniform vec3 held = vec3(0.0, -50.0, 0.0);
+
 varying flat float ebene;
 varying vec3 welt;
 
@@ -17,6 +19,18 @@ void vertex() {
 }
 
 void fragment() {
+	// Guckloch: was zwischen Kamera und Held steht, wird rund um ihn durchscheinend (Punktmuster)
+	vec3 zum = held - CAMERA_POSITION_WORLD;
+	float weit = length(zum);
+	vec3 ab = welt - CAMERA_POSITION_WORLD;
+	float tief = dot(ab, zum) / weit;
+	if (welt.y > 0.5 && tief < weit - 0.45) {
+		float nah = 1.0 - smoothstep(0.75, 1.25, length(ab - zum * (tief / weit)));
+		float muster = fract(52.9829189 * fract(dot(floor(FRAGCOORD.xy), vec2(0.06711056, 0.00583715))));
+		if (muster < nah * 0.78) {
+			discard;
+		}
+	}
 	vec3 c = COLOR.rgb;
 	ROUGHNESS = 0.9;
 	if (ebene < 2.5) {

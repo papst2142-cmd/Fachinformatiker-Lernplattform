@@ -14,7 +14,7 @@ public sealed class RpgBewegungen : IDisposable
 {
     public const string SkelettName = "Skelett";
 
-    private static readonly string[] Schleifen = ["Idle", "Jog", "Crouch", "Walk", "Sprint", "Sword_Idle", "Zombie_Idle", "Zombie_Walk"];
+    private static readonly string[] Schleifen = ["Idle", "Jog", "Crouch", "Walk", "Sprint", "Sword_Idle", "Idle_Lantern", "Zombie_Idle", "Zombie_Walk"];
 
     /// <summary>Bewegungen, die auch nur mit dem Oberkoerper ueber den laufenden Beinen gespielt werden.</summary>
     private static readonly string[] NurOben = ["Spell_Simple_Shoot", "Spell_Double_Enter", "Hit_Chest", "Hit_Head"];
