@@ -273,7 +273,7 @@ public sealed partial class Meereswelt : Node3D
         if (_abschnitt.Laenge < r.Rechts + 6f)
         {
             // das Ziel des Abschnitts: der Verstaerker, bei dem das Signal ankommt
-            _scharen["verstaerker"].Dazu(AmKabel(_abschnitt.Laenge), Colors.White);
+            _scharen["verstaerker"].Dazu(new Transform3D(Basis.Identity, AmKabel(_abschnitt.Laenge).Origin), Colors.White);
             if (r.Ausgang == Ausgang.Geschafft)
             {
                 Licht(AmKabel(_abschnitt.Laenge).Origin + new Vector3(0, 1.2f, 0.9f), Color.FromHtml("#8dffb0"), 7f, 0.8f + (0.2f * Mathf.Sin(_zeit * 5f)));

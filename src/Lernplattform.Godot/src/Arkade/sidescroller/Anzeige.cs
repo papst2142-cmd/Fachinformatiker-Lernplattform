@@ -98,7 +98,8 @@ public sealed partial class Anzeige : CanvasLayer
         }
         var m = Mass;
         _flaeche.RandLinks = rand.Links;
-        _pause.Size = new Vector2(236 * m, 48 * m);
+        // so breit wie der Name des Abschnitts, damit er nie unter das Pausezeichen laeuft
+        _pause.Size = new Vector2(Mathf.Max(200 * m, ThemeDB.FallbackFont.GetStringSize(AbschnittText, HorizontalAlignment.Left, -1, LeistenGross).X + (74 * m)), 48 * m);
         _pause.Position = new Vector2(bild.X - rand.Rechts - _pause.Size.X - (22 * m), 20 * m);
         _hinweis.AddThemeFontSizeOverride("font_size", HinweisGross);
         _hinweisTafel.AddThemeStyleboxOverride("panel", Kasten(Grund, 12 * m, 20 * m));
@@ -123,11 +124,15 @@ public sealed partial class Anzeige : CanvasLayer
 
     private int HinweisGross => (int)(22 * Mass);
 
+    private int LeistenGross => (int)(21 * Mass);
+
+    private string AbschnittText => string.Format(_texte["abschnitt"], _abschnitt.Name, _abschnitt.Nummer);
+
     /// <summary>Zwischen Signal und Pause; die Hoehe kommt aus dem umbrochenen Text.</summary>
     private void HinweisAnordnen()
     {
         var (m, bild) = (Mass, GetViewport().GetVisibleRect().Size);
-        var breit = Mathf.Min(660 * m, bild.X - (590 * m));
+        var breit = Mathf.Min(660 * m, bild.X - (2 * Mathf.Max(295 * m, bild.X - _pause.Position.X + (14 * m))));
         var text = ThemeDB.FallbackFont.GetMultilineStringSize(_hinweis.Text, HorizontalAlignment.Center, breit - (36 * m), HinweisGross);
         _hinweisTafel.Size = new Vector2(breit, text.Y + (24 * m));
         _hinweisTafel.Position = new Vector2((bild.X - breit) / 2, 20 * m);
@@ -213,6 +218,15 @@ public sealed partial class Anzeige : CanvasLayer
         HinweisWeg();
         FingerZeigen();
         erster?.GrabFocus();
+    }
+
+    /// <summary>Den markierten Knopf der offenen Tafel ausloesen.</summary>
+    public void KnopfWaehlen()
+    {
+        if (GetViewport().GuiGetFocusOwner() is Button b && _tafel.IsAncestorOf(b))
+        {
+            b.EmitSignal(BaseButton.SignalName.Pressed);
+        }
     }
 
     public void TafelWeg()
@@ -319,7 +333,7 @@ public sealed partial class Anzeige : CanvasLayer
                 return;
             }
             var (m, schrift) = (_a.Mass, ThemeDB.FallbackFont);
-            var gross = (int)(21 * m);
+            var gross = _a.LeistenGross;
             float Breit(string t) => schrift.GetStringSize(t, HorizontalAlignment.Left, -1, gross).X;
             _schrift.Clear();
 
@@ -340,7 +354,7 @@ public sealed partial class Anzeige : CanvasLayer
             Rund(pause, 10 * m, _a._pause.IsHovered() ? Grund.Lightened(0.15f) : Grund);
             Rechteck(new Rect2(pause.End.X - (38 * m), pause.Position.Y + (14 * m), 7 * m, 20 * m), Colors.White);
             Rechteck(new Rect2(pause.End.X - (26 * m), pause.Position.Y + (14 * m), 7 * m, 20 * m), Colors.White);
-            _schrift.Add((pause.Position + new Vector2(18 * m, 32 * m), string.Format(_a._texte["abschnitt"], _a._abschnitt.Name, _a._abschnitt.Nummer), Colors.White));
+            _schrift.Add((pause.Position + new Vector2(18 * m, 32 * m), _a.AbschnittText, Colors.White));
             var punkte = string.Format(_a._texte["punkte"], r.Punkte);
             var pOrt = new Vector2(pause.End.X - Breit(punkte) - (6 * m), pause.End.Y + (28 * m));
             _schrift.Add((pOrt + (new Vector2(2, 2) * m), punkte, Schriftschatten));

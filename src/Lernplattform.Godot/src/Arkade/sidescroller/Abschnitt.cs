@@ -10,6 +10,8 @@ public sealed record Werte
 {
     public float FeldBreite { get; init; }
     public float FeldHoehe { get; init; }
+    /// <summary>So weit bleibt das Boot unter dem oberen Bildrand (dort stehen Signal und Hinweise).</summary>
+    public float PlatzOben { get; init; }
     /// <summary>Platz links vom Signal im Bild.</summary>
     public float SignalAbstand { get; init; }
     public float BootTempo { get; init; }

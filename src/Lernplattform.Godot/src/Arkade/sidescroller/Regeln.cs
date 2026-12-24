@@ -313,7 +313,7 @@ public sealed class Regeln
             BootY += BootVY * Takt;
         }
         BootX = Math.Clamp(BootX, Links + 1.6f, Rechts - 1.6f);
-        BootY = Math.Clamp(BootY, _a.KabelHoehe(BootX) + _w.MindestHoehe, _w.FeldHoehe - 1.2f);
+        BootY = Math.Clamp(BootY, _a.KabelHoehe(BootX) + _w.MindestHoehe, _w.FeldHoehe - _w.PlatzOben);
         if (AmArm is { } m)
         {
             (m.X, m.Y) = (BootX + 0.35f, BootY - 1.45f);

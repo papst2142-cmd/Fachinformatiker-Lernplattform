@@ -1,5 +1,5 @@
 {
-  "feld_breite": 24, "feld_hoehe": 11.5, "signal_abstand": 5,
+  "feld_breite": 24, "feld_hoehe": 11.5, "platz_oben": 2.9, "signal_abstand": 5,
   "boot_tempo": 8, "boot_traegheit": 0.18, "boot_radius": 0.9, "mindest_hoehe": 1.35,
   "balken": 5,
   "flick_dauer": 1.5, "flick_reichweite": 1.5, "flick_hoehe": 3.2,
