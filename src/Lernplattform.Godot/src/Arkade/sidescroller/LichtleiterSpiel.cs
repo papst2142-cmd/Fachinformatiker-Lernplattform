@@ -6,15 +6,14 @@ namespace Lernplattform.GodotSpiel.Arkade.SideScroller;
 
 /// <summary>
 /// Automatenspiel „Lichtleiter“ (Weisungen ARK-1/ARK-2, Konzept Fassung 3): ein kleines Reparatur-U-Boot flickt ein Internetkabel vor dem
-/// laufenden Signal. Stufe 1 des Konzepts: bisher „Riff“ (am Tag und bei Nacht), „Tangwald“, „Wrackfeld“, „Netzgrund“ und „Ankerplatz“. Dieses Skript verbindet <see cref="Regeln"/> (rechnen),
+/// laufenden Signal. Dieses Skript verbindet <see cref="Regeln"/> (rechnen),
 /// <see cref="Meereswelt"/> (zeichnen), <see cref="Anzeige"/> und <see cref="Klang"/>; Zahlen, Texte und Modelle kommen aus dem Paket.
 /// Zum Pruefen: <c>--wiedergabe &lt;datei&gt;</c> spielt aufgezeichnete Eingaben ab (<c>--ab &lt;sekunde&gt;</c> springt vor), <c>--zaehlen</c> meldet Dreiecke und Zeichenaufrufe,
-/// <c>--mission &lt;datei ohne .json&gt;</c> waehlt die Mission.
+/// <c>--mission &lt;datei ohne .json&gt;</c> waehlt die Mission, <c>--alles-offen</c> gibt die ganze Seekarte frei.
 /// </summary>
 public partial class LichtleiterSpiel : ArkadeSpiel
 {
     private const string Ordner = "res://arkade/arkade_lichtleiter/";
-    private const string Bestwerte = "bestwerte.json";
 
     private IReadOnlyDictionary<string, string> _texte = null!;
     private Werte _werte = null!;
@@ -49,6 +48,7 @@ public partial class LichtleiterSpiel : ArkadeSpiel
     {
         _texte = JsonSerializer.Deserialize<Dictionary<string, string>>(Lesen("texte.json"))!;
         _werte = Werte.Lesen(Lesen("werte.json"));
+        _ausbau = new Ausbau(Lesen("ausbau.json"), Lesen("werte.json"));
         _schilder = Schilder(Lesen("schilder.json"));
         _missionen = [.. DirAccess.GetFilesAt(Ordner + "abschnitte").Where(d => d.EndsWith(".json", StringComparison.Ordinal)).Order(StringComparer.Ordinal)
             .Select(d => (d[..^5], Abschnitt.Lesen(Lesen("abschnitte/" + d))))];
@@ -59,7 +59,7 @@ public partial class LichtleiterSpiel : ArkadeSpiel
         // glatte Kanten nur auf den staerkeren Stufen; beim Verlassen gilt wieder die Einstellung der App
         _kantenVorher = GetViewport().Msaa3D;
         GetViewport().Msaa3D = Kontext.Grafik switch { ArkadeGrafik.Hoch => Viewport.Msaa.Msaa4X, ArkadeGrafik.Mittel => Viewport.Msaa.Msaa2X, _ => Viewport.Msaa.Disabled };
-        _klang = new Klang(Kontext.Ton);
+        _klang = new Klang(Kontext.Ton, Kontext.Musik);
         AddChild(_klang);
         _anzeige = new Anzeige(_texte) { Finger = Kontext.Touch };
         _anzeige.PauseGedrueckt += Pausieren;
@@ -77,7 +77,11 @@ public partial class LichtleiterSpiel : ArkadeSpiel
         // auf den Schildern steht, was auf den Bildschirmknoepfen dieses Spiels steht
         ArkadeEingabe.FingerNamen(Tasten.Schweben.Select(a => (a, "Stick")).Append((Tasten.Echolot, _texte["echolot"])).Append((Tasten.Greifarm, _texte["greifarm"])).ToDictionary(n => n.Item1, n => n.Item2));
         var angaben = OS.GetCmdlineUserArgs();
-        MissionWaehlen(Array.IndexOf(angaben, "--mission") is >= 0 and var n && n + 1 < angaben.Length ? _missionen.FindIndex(m => m.Datei == angaben[n + 1]) : 0);
+        _allesOffen = angaben.Contains("--alles-offen");
+        _helligkeit = Math.Clamp(Holen(Vorlieben, t => JsonSerializer.Deserialize<Dictionary<string, int>>(t) ?? [])?.GetValueOrDefault("helligkeit") ?? 0, 0, Helligkeiten.Length - 1);
+        // ohne Angabe steht die Karte dort, wo es weitergeht
+        MissionWaehlen(Array.IndexOf(angaben, "--mission") is >= 0 and var n && n + 1 < angaben.Length ? _missionen.FindIndex(m => m.Datei == angaben[n + 1])
+            : _missionen.FindIndex(m => m.Abschnitt.Nummer == Math.Min(Erreicht(), Reise.Stationen)));
         _zaehlen = angaben.Contains("--zaehlen");
         _pruefung = _zaehlen ? new SchilderPruefung(GD.Load<Mesh>(Ordner + "modelle/boot.res").GetFaces()) : null;
         if (_zaehlen)
@@ -146,40 +150,49 @@ public partial class LichtleiterSpiel : ArkadeSpiel
 
     // ---------- Ablauf ----------
 
-    /// <summary>Baut die Welt der Mission auf; sie ist auch die Vorschau hinter der Starttafel.</summary>
     private void MissionWaehlen(int welche)
     {
         _mission = welche;
-        var a = _missionen[welche].Abschnitt;
+        WeltBauen(_missionen[welche].Abschnitt);
+    }
+
+    /// <summary>Baut die Welt eines Abschnitts auf; sie ist auch die Vorschau hinter der Starttafel.</summary>
+    private void WeltBauen(Abschnitt a)
+    {
+        KuesteWeg();
         if (_welt is not null)
         {
-            RemoveChild(_welt);
+            if (_welt.IsInsideTree())
+            {
+                RemoveChild(_welt);
+            }
             _welt.QueueFree();
         }
-        _welt = new Meereswelt(a, Kontext.Grafik, _schilder) { Finger = Kontext.Touch };
+        _welt = new Meereswelt(a, Kontext.Grafik, _schilder) { Finger = Kontext.Touch, Helligkeit = _helligkeit };
         AddChild(_welt);
         if (_bereit)
         {
             SchilderZeigen();
         }
+        _anzeige.Etappe = _etappe;
         _anzeige.Abschnitt = a;
         _regeln = new Regeln(a, _werte, true);
     }
 
     private void Neu(bool ruhig)
     {
-        _regeln = new Regeln(_missionen[_mission].Abschnitt, _werte, ruhig);
+        var a = _regeln!.Abschnitt;
+        if (_kueste is not null)
+        {
+            WeltBauen(a);
+        }
+        _regeln = new Regeln(a, _ausbau.Werte(Eingebaut), ruhig, _mit is { } m && _etappe > 1 ? m : null);
         (_laeuft, _rest, _schritt, _endeIn) = (true, 0, 0, -1);
-        _klang.Neu();
+        if (_etappe <= 1)
+        {
+            _klang.Neu();
+        }
         _anzeige.TafelWeg();
-    }
-
-    private void StartTafel()
-    {
-        _anzeige.TafelZeigen(_texte["titel"], [_texte["untertitel"]], false,
-            (_texte["ruhig"], () => Neu(true)), (_texte["normal"], () => Neu(false)), (_texte["zurueck"], Verlassen));
-        var bestwerte = BestwerteLesen();
-        _anzeige.KarteZeigen([.. _missionen.Select(m => m.Abschnitt)], _mission, i => bestwerte.ContainsKey(BestwertName(i, true)) || bestwerte.ContainsKey(BestwertName(i, false)), MissionWaehlen);
     }
 
     private void Pausieren() => Pausieren("");
@@ -192,8 +205,7 @@ public partial class LichtleiterSpiel : ArkadeSpiel
         }
         _laeuft = false;
         _klang.Flicken(false);
-        _anzeige.TafelZeigen(_texte["pause"], grund.Length > 0 ? [grund] : [], mitBedienung: !Kontext.Touch,
-            (_texte["weiter"], Weiter), (_texte["neu"], () => Neu(_regeln!.Ruhig)), (_texte["zurueck"], Verlassen));
+        PauseTafel(grund);
     }
 
     private void Weiter()
@@ -202,70 +214,10 @@ public partial class LichtleiterSpiel : ArkadeSpiel
         _anzeige.TafelWeg();
     }
 
-    private void Verlassen() => Beenden(_regeln?.Punkte ?? 0);
-
-    private void EndeTafel(Regeln r)
+    private void Verlassen()
     {
-        var geschafft = r.Ausgang == Ausgang.Geschafft;
-        List<string> zeilen = [string.Format(_texte["punkte"], r.Punkte)];
-        zeilen.Add(geschafft ? _texte[r.Abschnitt.Wissen] : _texte["verloren_text"]);
-        if (geschafft)
-        {
-            zeilen.Insert(1, BestwertMerken(r) ? _texte["bestwert_neu"] : string.Format(_texte["bestwert"], Bestwert(r.Ruhig)));
-            if (r.Abschnitt.Erfolg.Length > 0)
-            {
-                Erfolg(r.Abschnitt.Erfolg);
-            }
-        }
-        _anzeige.TafelZeigen(_texte[geschafft ? "geschafft" : "verloren"], zeilen, false,
-            (_texte["nochmal"], () => Neu(r.Ruhig)), (_texte["andere_mission"], ZurStarttafel), (_texte["zurueck"], Verlassen));
-    }
-
-    private void ZurStarttafel()
-    {
-        MissionWaehlen(_mission);
-        StartTafel();
-    }
-
-    // ---------- Bestwert (nur auf dem Geraet, getrennt vom Lernstand) ----------
-
-    private Dictionary<string, int> BestwerteLesen()
-    {
-        var pfad = Kontext.Speicherort + Bestwerte;
-        try
-        {
-            return Godot.FileAccess.FileExists(pfad) ? JsonSerializer.Deserialize<Dictionary<string, int>>(Godot.FileAccess.GetFileAsString(pfad)) ?? [] : [];
-        }
-        catch (JsonException e)
-        {
-            GD.PushWarning("Lichtleiter: Bestwerte unlesbar, sie beginnen neu: " + e.Message);
-            return [];
-        }
-    }
-
-    /// <summary>Je Mission und Stufe; die erste Mission behaelt ihre alten Namen, damit schon erreichte Bestwerte bleiben.</summary>
-    private string BestwertName(int mission, bool ruhig) => (mission == 0 ? "" : _missionen[mission].Datei + "_") + (ruhig ? "ruhig" : "normal");
-
-    private int Bestwert(bool ruhig) => BestwerteLesen().GetValueOrDefault(BestwertName(_mission, ruhig));
-
-    /// <summary>true = neuer Bestwert.</summary>
-    private bool BestwertMerken(Regeln r)
-    {
-        var alle = BestwerteLesen();
-        var stufe = BestwertName(_mission, r.Ruhig);
-        if (r.Punkte <= alle.GetValueOrDefault(stufe))
-        {
-            return false;
-        }
-        alle[stufe] = r.Punkte;
-        using var d = Godot.FileAccess.Open(Kontext.Speicherort + Bestwerte, Godot.FileAccess.ModeFlags.Write);
-        if (d is null)
-        {
-            GD.PushWarning($"Lichtleiter: Bestwert nicht gespeichert ({Godot.FileAccess.GetOpenError()})");
-            return true;
-        }
-        d.StoreString(JsonSerializer.Serialize(alle));
-        return true;
+        EndlosMerken();
+        Beenden(_regeln?.Punkte ?? 0);
     }
 
     // ---------- Jedes Bild ----------
@@ -281,7 +233,12 @@ public partial class LichtleiterSpiel : ArkadeSpiel
             Zaehlen(delta);
             return;
         }
-        _klang.Brummen(r.Zeit > 0, (float)delta);
+        _klang.Mischen(_laeuft || _endeIn >= 0 || _kueste is not null, r.Zeit > 0 && _kueste is null, r.Knaeuel is { Da: true } || r.AlleAnker.Any(a => a.Haengt), (float)delta);
+        if (KuesteLaeuft())
+        {
+            Zaehlen(delta);
+            return;
+        }
         // nach einem Haenger hoechstens eine Viertelsekunde nachholen
         var dt = Math.Min(delta, 0.25);
         if (_laeuft)
@@ -295,6 +252,11 @@ public partial class LichtleiterSpiel : ArkadeSpiel
         }
         if (_endeIn >= 0 && (_endeIn -= dt) < 0)
         {
+            if (r.Abschnitt.Kueste && r.Ausgang == Ausgang.Geschafft)
+            {
+                KuesteZeigen();
+                return;
+            }
             EndeTafel(r);
         }
         _anzeige.Fadenkreuz = _kreuz.An = _laeuft && Geraet.Maus;
@@ -377,6 +339,16 @@ public partial class LichtleiterSpiel : ArkadeSpiel
     {
         if (_regeln is null || e.IsEcho())
         {
+            return;
+        }
+        if (_kueste is not null && !_anzeige.Visible)
+        {
+            // wer weiter will, muss nicht zusehen
+            if (_kueste.Zeit > 1 && (e.IsPressed() && e is InputEventScreenTouch or InputEventMouseButton { Pressed: true } || e.IsActionPressed(Tasten.Echolot) || e.IsActionPressed(Tasten.Greifarm) || e.IsActionPressed(Tasten.Pause) || e.IsActionPressed("ui_accept")))
+            {
+                _kueste.Vorspringen();
+                GetViewport().SetInputAsHandled();
+            }
             return;
         }
         if (_laeuft && e.IsActionPressed(Tasten.Pause))

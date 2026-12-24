@@ -3,6 +3,9 @@ using Lernplattform.GodotTeil;
 
 namespace Lernplattform.GodotSpiel.Arkade.SideScroller;
 
+/// <summary>Ein Knopf auf einer Tafel, wahlweise mit einer Erklaerung darunter.</summary>
+public readonly record struct Tafelknopf(string Text, Action Tun, string Dazu = "");
+
 /// <summary>
 /// Alles, was flach ueber dem Meer liegt: Signalbalken, Abschnitt mit Pause, Ring am Bruch, Bildschirm-Stick und Tafeln.
 /// Der Stick ist probeweise Godots <see cref="VirtualJoystick"/> (Antwort zu Meldung SS-1); er loest dieselben Aktionen aus wie Tastatur und Controller.
@@ -21,13 +24,11 @@ public sealed partial class Anzeige : CanvasLayer
     private float _kastenMass;
     private ImageTexture? _kaesten;
     private readonly PanelContainer _tafel = new() { Visible = false };
-    private Button? _erster;
+    private Button? _erster, _gedrueckt;
     private readonly VirtualJoystick _stick = new();
     private readonly TouchScreenButton _greifarm = new() { Action = Tasten.Greifarm };
     private readonly TouchScreenButton _echolot = new() { Action = Tasten.Echolot };
     private const float Breite = 520;
-    /// <summary>So viele Abschnitte hat die Reise (Konzept, Abschnitt 5).</summary>
-    private const int Stationen = 10;
 
     private Abschnitt _abschnitt = new();
     private Regeln? _regeln;
@@ -176,7 +177,10 @@ public sealed partial class Anzeige : CanvasLayer
     /// <summary>Fadenkreuz am Mauszeiger, gezeichnet mit der uebrigen Anzeige und darum ohne eigenen Zeichenaufruf.</summary>
     public bool Fadenkreuz { get; set; }
 
-    private string AbschnittText => string.Format(_texte["abschnitt"], _abschnitt.Name, _abschnitt.Nummer);
+    /// <summary>Etappe der Endlosfahrt statt der Nummer des Abschnitts, 0 = Reise.</summary>
+    public int Etappe { get; set; }
+
+    private string AbschnittText => string.Format(_texte[Etappe > 0 ? "abschnitt_endlos" : "abschnitt"], _abschnitt.Name, Etappe > 0 ? Etappe : _abschnitt.Nummer);
 
     private void FingerZeigen()
     {
@@ -225,7 +229,8 @@ public sealed partial class Anzeige : CanvasLayer
 
     // ---------- Tafeln ----------
 
-    public void TafelZeigen(string titel, IReadOnlyList<string> zeilen, bool mitBedienung, params (string Text, Action Tun)[] knoepfe)
+    /// <param name="reihen">Knoepfe von oben nach unten; mehrere in einer Reihe teilen sich ihre Breite.</param>
+    public void TafelZeigen(string titel, IReadOnlyList<string> zeilen, bool mitBedienung, params Tafelknopf[][] reihen)
     {
         foreach (var k in _tafel.GetChildren())
         {
@@ -248,17 +253,53 @@ public sealed partial class Anzeige : CanvasLayer
             spalte.AddChild(Bedienung(m));
         }
         Button? erster = null;
-        foreach (var (text, tun) in knoepfe)
+        foreach (var reihe in reihen)
         {
-            var b = Knopf(text, m);
-            b.Pressed += tun;
-            spalte.AddChild(b);
-            erster ??= b;
+            var neben = new HBoxContainer();
+            neben.AddThemeConstantOverride("separation", (int)(12 * m));
+            spalte.AddChild(neben);
+            foreach (var (text, tun, dazu) in reihe)
+            {
+                var b = dazu.Length > 0 ? Wahlknopf(text, dazu, m) : Knopf(text, m);
+                b.SizeFlagsHorizontal = Control.SizeFlags.ExpandFill;
+                b.CustomMinimumSize = new Vector2(((Breite * m) - (12 * m * (reihe.Length - 1))) / reihe.Length, b.CustomMinimumSize.Y);
+                b.Pressed += () =>
+                {
+                    _gedrueckt = b;
+                    tun();
+                };
+                neben.AddChild(b);
+                erster ??= b;
+            }
         }
         (_schleier.Visible, _tafel.Visible, _pause.Visible) = (true, true, false);
         FingerZeigen();
         _erster = erster;
         erster?.GrabFocus();
+    }
+
+    /// <summary>Neue Aufschrift fuer den eben gedrueckten Knopf.</summary>
+    public void Beschriften(string text) => _gedrueckt!.GetChild<Label>(0).Text = text;
+
+    /// <summary>Name in Hellblau, darunter in Weiss, was es bringt.</summary>
+    private Button Wahlknopf(string name, string dazu, float m)
+    {
+        var b = Knopf(name, m);
+        var oben = b.GetChild<Label>(0);
+        oben.AddThemeColorOverride("font_color", Hell);
+        oben.VerticalAlignment = VerticalAlignment.Top;
+        var unten = Text(dazu, TextGross * m, Colors.White);
+        unten.MouseFilter = Control.MouseFilterEnum.Ignore;
+        unten.CustomMinimumSize = Vector2.Zero;
+        var zeile = ThemeDB.FallbackFont.GetHeight((int)(TextGross * m));
+        var innen = (Breite - 32) * m;
+        var hoch = ThemeDB.FallbackFont.GetMultilineStringSize(dazu, HorizontalAlignment.Center, innen, (int)(TextGross * m)).Y;
+        (oben.OffsetTop, oben.OffsetBottom) = (10 * m, 0);
+        unten.SetAnchorsPreset(Control.LayoutPreset.FullRect);
+        (unten.OffsetLeft, unten.OffsetRight, unten.OffsetTop) = (16 * m, -16 * m, (12 * m) + zeile);
+        b.AddChild(unten);
+        b.CustomMinimumSize = new Vector2(0, (26 * m) + zeile + hoch);
+        return b;
     }
 
     /// <summary>Nach dem Laden sichtbar geworden: ein unsichtbarer Knopf haelt keinen Fokus.</summary>
@@ -288,13 +329,13 @@ public sealed partial class Anzeige : CanvasLayer
     }
 
     /// <summary>
-    /// Seekarte zwischen Untertitel und Knoepfen der offenen Tafel: eine Station je Abschnitt entlang des Kabels, geschaffte leuchten. Gibt es einen
+    /// Seekarte zwischen Untertitel und Knoepfen der offenen Tafel: eine Station je Abschnitt entlang des Kabels, geschaffte leuchten, noch nicht erreichte sind grau. Gibt es einen
     /// Abschnitt mehrfach (Tag und Nacht), stehen seine Missionen darunter zur Wahl; sonst steht dort sein Name.
     /// </summary>
-    public void KarteZeigen(IReadOnlyList<Abschnitt> missionen, int gewaehlt, Func<int, bool> geschafft, Action<int> waehlen)
+    public void KarteZeigen(IReadOnlyList<Abschnitt> missionen, int gewaehlt, Func<int, bool> geschafft, Func<int, bool> offen, Action<int> waehlen)
     {
         var m = Mass;
-        var stationen = Enumerable.Range(1, Stationen).Select(n => Enumerable.Range(0, missionen.Count).Where(i => missionen[i].Nummer == n).ToList()).ToList();
+        var stationen = Enumerable.Range(1, Reise.Stationen).Select(n => Enumerable.Range(0, missionen.Count).Where(i => missionen[i].Nummer == n).ToList()).ToList();
         var karte = new Seekarte(Kasten(new Color(0, 0.1f, 0.16f), 0), Kasten(Colors.White, 0, Form.Rund), [.. stationen.Select(s => s.Any(geschafft))], m);
         var wahl = new HBoxContainer { CustomMinimumSize = new Vector2(0, 54 * m) };
         wahl.AddThemeConstantOverride("separation", (int)(12 * m));
@@ -316,7 +357,7 @@ public sealed partial class Anzeige : CanvasLayer
                 waehlen(hier[0]);
                 Wahl(hier, hier[0]);
             });
-            if (hier.Count == 0)
+            if (hier.Count == 0 || !offen(i + 1))
             {
                 (b.Disabled, b.FocusMode) = (true, Control.FocusModeEnum.None);
                 b.GetChild<Label>(0).AddThemeColorOverride("font_color", new Color(1, 1, 1, 0.45f));

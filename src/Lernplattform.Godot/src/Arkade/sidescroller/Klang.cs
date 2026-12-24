@@ -2,8 +2,8 @@ using Godot;
 
 namespace Lernplattform.GodotSpiel.Arkade.SideScroller;
 
-/// <summary>Einfache Toene aus dem Paket. Jeder geflickte Bruch klingt etwas hoeher als der davor, bis ein Balken verloren geht.</summary>
-public sealed partial class Klang(float laut) : Node
+/// <summary>Toene und Musik aus dem Paket. Jeder geflickte Bruch klingt etwas hoeher als der davor, bis ein Balken verloren geht.</summary>
+public sealed partial class Klang(float laut, float musik) : Node
 {
     private const string Ordner = "res://arkade/arkade_lichtleiter/toene/";
 
@@ -13,6 +13,13 @@ public sealed partial class Klang(float laut) : Node
     private const float ImSpiel = -9, VorDemSpiel = -16, Stumm = -50;
     private readonly AudioStreamPlayer _brummen = new() { VolumeDb = Stumm };
     private readonly AudioStreamPlayer _flicken = new() { VolumeDb = -6 };
+    // sieben Spuren, die zusammen ein Stueck ergeben: mit jedem geflickten Bruch kommt eine dazu, die letzte gehoert den grossen Gegnern (Konzept Abschnitt 3)
+    private static readonly string[] Spuren = ["1_flaeche", "2_bass", "3_puls", "4_schlag", "5_melodie", "6_glanz", "7_gefahr"];
+    private const float MusikImSpiel = 0.5f, MusikDavor = 0.16f;
+    private readonly AudioStreamPlayer _musik = new() { VolumeDb = Stumm };
+    private readonly AudioStreamSynchronized _spuren = new() { StreamCount = Spuren.Length };
+    private readonly float[] _spurLaut = [1, 0, 0, 0, 0, 0, 0];
+    private int _an = 1;
     private int _naechste;
     private int _folge;
 
@@ -44,19 +51,47 @@ public sealed partial class Klang(float laut) : Node
         AddChild(_brummen);
         AddChild(_flicken);
         _brummen.Play();
+        for (var i = 0; i < Spuren.Length; i++)
+        {
+            _spuren.SetSyncStream(i, GD.Load<AudioStream>($"{Ordner}musik_{Spuren[i]}.res"));
+            _spuren.SetSyncStreamVolume(i, Mathf.LinearToDb(Mathf.Max(1e-3f, _spurLaut[i])));
+        }
+        _musik.Stream = _spuren;
+        AddChild(_musik);
+        if (musik > 0)
+        {
+            _musik.Play();
+        }
     }
 
-    /// <summary>Das Brummen gleitet zur passenden Lautstaerke, es springt nie an.</summary>
-    public void Brummen(bool imSpiel, float dt)
+    /// <summary>Alles gleitet zu seiner Lautstaerke, nichts springt an. Auf den Tafeln ist es leiser.</summary>
+    /// <param name="gross">Ein grosser Gegner ist da.</param>
+    public void Mischen(bool imSpiel, bool brummen, bool gross, float dt)
     {
-        var soll = Mathf.DbToLinear(imSpiel ? ImSpiel : VorDemSpiel) * laut;
-        _brummen.VolumeLinear = Mathf.MoveToward(_brummen.VolumeLinear, soll, dt * 0.25f);
+        _brummen.VolumeLinear = Mathf.MoveToward(_brummen.VolumeLinear, Mathf.DbToLinear(brummen ? ImSpiel : VorDemSpiel) * laut, dt * 0.25f);
+        _musik.VolumeLinear = Mathf.MoveToward(_musik.VolumeLinear, (imSpiel ? MusikImSpiel : MusikDavor) * musik, dt * 0.3f);
+        for (var i = 0; i < Spuren.Length; i++)
+        {
+            var soll = i == Spuren.Length - 1 ? (gross ? 1f : 0f) : i < _an ? 1f : 0f;
+            if (_spurLaut[i] != soll)
+            {
+                _spurLaut[i] = Mathf.MoveToward(_spurLaut[i], soll, dt * 0.7f);
+                _spuren.SetSyncStreamVolume(i, Mathf.LinearToDb(Mathf.Max(1e-3f, _spurLaut[i])));
+            }
+        }
     }
 
-    public void Neu() => _folge = 0;
+    /// <summary>Am Ziel spielt alles zusammen.</summary>
+    public void AlleSpuren() => _an = Spuren.Length - 1;
+
+    public void Neu() => (_folge, _an) = (0, 1);
 
     public void Spielen(Ereignis e)
     {
+        if (e is Ereignis.Geflickt or Ereignis.Notgeflickt)
+        {
+            _an = Math.Min(Spuren.Length - 1, _an + 1);
+        }
         if (e == Ereignis.Geflickt)
         {
             // Durtonleiter aufwaerts, ueber eine Oktave bleibt es oben
@@ -65,7 +100,10 @@ public sealed partial class Klang(float laut) : Node
         }
         else if (Zu.TryGetValue(e, out var name))
         {
-            _folge = e == Ereignis.BalkenWeg ? 0 : _folge;
+            if (e == Ereignis.BalkenWeg)
+            {
+                (_folge, _an) = (0, Math.Max(1, _an - 1));
+            }
             Ton(name, 1f);
         }
     }

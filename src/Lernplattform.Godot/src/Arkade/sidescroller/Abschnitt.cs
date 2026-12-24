@@ -250,7 +250,7 @@ public sealed record Stueck
 
 internal static class Daten
 {
-    private static readonly JsonSerializerOptions Wie = new()
+    internal static readonly JsonSerializerOptions Wie = new()
     {
         PropertyNamingPolicy = JsonNamingPolicy.SnakeCaseLower,
         UnmappedMemberHandling = System.Text.Json.Serialization.JsonUnmappedMemberHandling.Disallow,

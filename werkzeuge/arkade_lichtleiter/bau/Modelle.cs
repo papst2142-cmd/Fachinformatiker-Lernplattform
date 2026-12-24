@@ -49,11 +49,73 @@ public static class Modelle
         yield return ("knaeuel", Knaeuel());
         yield return ("greifer", new Netz().Mit("#b8913a").Ort(0, 0.5f, 0).Kasten(0.42f, 1f, 0.42f, 0.8f));
         yield return ("klaue", Klaue());
+        // Schlussbild an der Kueste; das Haus ist einen Meter gross, Farbe und Masse kommen je Stueck aus der Kueste
+        yield return ("kueste", Kueste());
+        yield return ("haus", Haus());
         // frueherer eigener Fisch und fruehere neue Muffe: das Spiel nimmt sie nicht mehr, liegen nur noch als Vorlage da
         yield return ("fisch", Fisch());
         yield return ("muffe_neu", new Netz().Mit("#bff6ff", 0.55f).Gedreht(6, (-0.42f, 0.38f), (0.42f, 0.38f)));
         yield return ("blase", new Netz().Mit("#eafcff", 0.5f).Kugel(1f, 0));
         yield return ("funke", new Netz().Mit("#ffe04a", 1f).Kasten(1, 1, 1));
+    }
+
+    /// <summary>Meer, Strand, Hang in drei Stufen, Landestation des Kabels und Leuchtturm.</summary>
+    private static Netz Kueste()
+    {
+        var n = new Netz();
+        var z = new Random(5);
+        // Streifen von vorn nach hinten: Meer, nasser und trockener Sand, Uferstrasse, Hang, Huegel am Horizont
+        (float Tiefe, float Hoch, float Rau, string Farbe)[] linien =
+        [
+            (30, -0.1f, 0.14f, "#12365a"), (22, -0.1f, 0.16f, "#12365a"), (15, -0.1f, 0.16f, "#143c62"), (9, -0.08f, 0.14f, "#17456c"), (4.6f, -0.04f, 0.05f, "#1d5478"),
+            (3.2f, 0.06f, 0.03f, "#8d8468"), (0.6f, 0.55f, 0.06f, "#b3a57e"), (-1.2f, 0.95f, 0f, "#4a5560"), (-2.9f, 1.05f, 0f, "#4d6a52"),
+            (-6.6f, 1.15f, 0.05f, "#476650"), (-7.2f, 2.5f, 0.05f, "#41604c"), (-11.4f, 2.6f, 0.05f, "#3c5a48"), (-12f, 4.1f, 0.05f, "#365344"), (-16.4f, 4.3f, 0.2f, "#2c4a40"), (-27, 7.6f, 1.5f, "#22393a"), (-31, -2, 0, "#22393a"),
+        ];
+        const int Felder = 26;
+        const float Breit = 3.4f;
+        var punkte = linien.Select(l => Enumerable.Range(0, Felder + 1).Select(i => new Vector3((i - (Felder / 2f)) * Breit, l.Hoch + ((z.NextSingle() - 0.5f) * 2 * l.Rau), l.Tiefe)).ToArray()).ToArray();
+        for (var r = 0; r + 1 < punkte.Length; r++)
+        {
+            n.Mit(linien[r].Farbe).Ort();
+            for (var i = 0; i < Felder; i++)
+            {
+                var mitte = (punkte[r][i] + punkte[r + 1][i + 1]) / 2 + new Vector3(0, -4, -4);
+                n.Viereck(punkte[r][i], punkte[r][i + 1], punkte[r + 1][i + 1], punkte[r + 1][i], mitte);
+            }
+        }
+        // Landestation: hier kommt das Kabel an Land
+        n.Mit("#d6dbe0").Ort(0, 1.75f, -2.4f).Kasten(2.3f, 1.5f, 1.7f);
+        n.Mit(Orange).Ort(0, 2.6f, -2.4f).Kasten(2.6f, 0.22f, 2f);
+        n.Mit(Dunkel).Ort(0, 1.42f, -1.54f).Kasten(0.62f, 0.86f, 0.06f);
+        n.Mit(Dunkel).Ort().Stange(new(0.8f, 2.7f, -2.4f), new(0.8f, 4.1f, -2.4f), 0.05f, 0.03f, 5);
+        // Leuchtturm auf seinem Felsen
+        n.Mit("#4d5a60").Ort(-15.2f, 1.2f, -7, 0, 20, 0, 1, 0.55f, 0.8f).Kugel(3.6f, 1, 0.16f, 9);
+        var streifen = new[] { (Hoch: 2.6f, Unten: 1.05f, Oben: 0.95f, Farbe: "#e4e6e4"), (4.1f, 0.95f, 0.85f, "#c04a3a"), (5.6f, 0.85f, 0.76f, "#e4e6e4"), (7.1f, 0.76f, 0.7f, "#c04a3a") };
+        foreach (var (hoch, unten, oben, farbe) in streifen)
+        {
+            n.Mit(farbe).Ort(-15.2f, hoch, -7).Saeule(8, unten, oben, 1.5f);
+        }
+        n.Mit(Dunkel).Ort(-15.2f, 8.2f, -7).Saeule(8, 1.05f, 1.05f, 0.18f);
+        n.Mit("#ffe9b0", 0.5f).Ort(-15.2f, 8.38f, -7).Saeule(8, 0.5f, 0.5f, 0.8f);
+        n.Mit("#c04a3a").Ort(-15.2f, 9.18f, -7).Saeule(8, 0.72f, 0.05f, 0.6f);
+        return n;
+    }
+
+    private static Netz Haus()
+    {
+        var n = new Netz().Mit("#ffffff").Ort(0, 0.5f, 0).Kasten(1, 1, 1);
+        // Satteldach, First quer zum Betrachter
+        Vector3 L(float x, float y, float z) => new(x, y, z);
+        var innen = L(0, 1.1f, 0);
+        n.Mit("#7c4a44").Ort();
+        n.Viereck(L(-0.56f, 0.97f, 0.6f), L(0.56f, 0.97f, 0.6f), L(0.56f, 1.42f, 0), L(-0.56f, 1.42f, 0), innen);
+        n.Viereck(L(-0.56f, 0.97f, -0.6f), L(0.56f, 0.97f, -0.6f), L(0.56f, 1.42f, 0), L(-0.56f, 1.42f, 0), innen);
+        n.Mit("#ffffff");
+        foreach (var x in new[] { -0.5f, 0.5f })
+        {
+            n.Dreieck(L(x, 0.98f, 0.5f), L(x, 0.98f, -0.5f), L(x, 1.38f, 0), innen);
+        }
+        return n;
     }
 
     private static Netz Boot()

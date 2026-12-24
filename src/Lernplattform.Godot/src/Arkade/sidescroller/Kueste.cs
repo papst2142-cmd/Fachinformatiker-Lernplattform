@@ -1,0 +1,190 @@
+using Godot;
+
+namespace Lernplattform.GodotSpiel.Arkade.SideScroller;
+
+/// <summary>
+/// Schlussbild der Reise (Konzept, Abschnitt 3): das Signal laeuft aus dem Meer an Land, und in der Stadt an der Kueste gehen die Lichter an, Haus fuer
+/// Haus, zuletzt der Leuchtturm. Gezeichnet mit denselben Mitteln wie die Meereswelt, eine Handvoll Zeichenaufrufe.
+/// </summary>
+public sealed partial class Kueste : Node3D
+{
+    private const string Ordner = "res://arkade/arkade_lichtleiter/";
+    /// <summary>Sekunden: das Signal ist an Land, die letzte Lampe ist an, die Tafel darf kommen.</summary>
+    private const float AnLand = 3.2f, AllesAn = 8f;
+    public const float Dauer = 10f;
+
+    private static readonly Color Himmel = Color.FromHtml("#0c1d3c"), Signalblau = Color.FromHtml("#2fe0fa"), Dunkel = Color.FromHtml("#20303c"), Warm = Color.FromHtml("#ffc861");
+    private static readonly string[] Waende = ["#c9b89c", "#b98f7d", "#9fb0b8", "#c4a87a", "#a9b59c", "#b8a4b4"];
+    // der Weg des Kabels: aus dem Meer ueber den Strand zur Station in der Mitte
+    private static readonly Vector3[] Weg = [new(-15, 0.05f, 9), new(-9.5f, 0.05f, 6.2f), new(-5, 0.05f, 4.4f), new(-1.8f, 0.12f, 2.6f), new(0, 0.62f, 0.4f), new(0, 1.05f, -1.4f)];
+    private static readonly Vector3 Turmlicht = new(-15.2f, 8.75f, -7);
+
+    private readonly Dictionary<string, Schar> _scharen = [];
+    private readonly List<(Transform3D Ort, Color Farbe)> _haeuser = [];
+    /// <summary>Fenster und Strassenlampen mit der Sekunde, in der sie angehen.</summary>
+    private readonly List<(Transform3D Ort, float An, bool Lampe)> _lichter = [];
+    private readonly List<(Vector3 Ort, float Gross)> _sterne = [];
+    private readonly Camera3D _kamera = new() { Fov = 40 };
+    private int _angegangen;
+
+    public float Zeit { get; private set; }
+
+    /// <summary>Wieder ist ein Teil der Stadt hell geworden (fuer den Ton).</summary>
+    public event Action? Heller;
+
+    public override void _Ready()
+    {
+        AddChild(new WorldEnvironment
+        {
+            Environment = new Godot.Environment
+            {
+                BackgroundMode = Godot.Environment.BGMode.Color, BackgroundColor = Himmel,
+                AmbientLightSource = Godot.Environment.AmbientSource.Color, AmbientLightColor = Color.FromHtml("#8fb0dc"), AmbientLightEnergy = 0.42f,
+                FogEnabled = true, FogMode = Godot.Environment.FogModeEnum.Depth, FogLightColor = Himmel, FogDepthBegin = 24, FogDepthEnd = 90, FogDensity = 1,
+            },
+        });
+        AddChild(new DirectionalLight3D { RotationDegrees = new Vector3(-38, 28, 0), LightColor = Color.FromHtml("#a9c8ff"), LightEnergy = 0.35f, ShadowEnabled = false });
+        AddChild(_kamera);
+        _kamera.MakeCurrent();
+        var stoff = new ShaderMaterial { Shader = GD.Load<Shader>(Ordner + "stoffe/stoff.gdshader") };
+        AddChild(new MeshInstance3D { Mesh = GD.Load<Mesh>(Ordner + "modelle/kueste.res"), MaterialOverride = stoff });
+        _scharen["haus"] = new Schar(GD.Load<Mesh>(Ordner + "modelle/haus.res"), stoff, 40);
+        _scharen["funke"] = new Schar(GD.Load<Mesh>(Ordner + "modelle/funke.res"), stoff, 400);
+        // die weisse Muffe nimmt jede Farbe an, daraus ist hier das Kabel
+        _scharen["muffe"] = new Schar(GD.Load<Mesh>(Ordner + "modelle/muffe.res"), stoff, 90);
+        _scharen["blase"] = new Schar(GD.Load<Mesh>(Ordner + "modelle/blase.res"), stoff, 90);
+        _scharen["licht"] = new Schar(new QuadMesh { Size = Vector2.One }, new ShaderMaterial { Shader = GD.Load<Shader>(Ordner + "stoffe/licht.gdshader") }, 60, mitForm: true);
+        foreach (var s in _scharen.Values)
+        {
+            AddChild(s);
+        }
+        StadtBauen();
+    }
+
+    private void StadtBauen()
+    {
+        var z = new Random(7);
+        // drei Reihen, jede hoeher am Hang; in der Mitte vorn steht die Landestation
+        foreach (var (reihe, tiefe, hoch, zahl) in new[] { (0, -4.2f, 1.1f, 9), (1, -8.8f, 2.5f, 11), (2, -13.6f, 4.1f, 12) })
+        {
+            for (var i = 0; i < zahl; i++)
+            {
+                var x = ((i - ((zahl - 1) / 2f)) * 3.15f) + ((z.NextSingle() - 0.5f) * 0.7f);
+                if (reihe == 0 && Mathf.Abs(x) < 1.4f)
+                {
+                    continue;
+                }
+                var gross = new Vector3(1.9f + (z.NextSingle() * 0.5f), 1.5f + (z.NextSingle() * 1.3f), 1.8f);
+                var ort = new Vector3(x, hoch, tiefe + ((z.NextSingle() - 0.5f) * 0.8f));
+                _haeuser.Add((new Transform3D(Basis.FromScale(gross), ort), Color.FromHtml(Waende[z.Next(Waende.Length)])));
+                // je weiter weg von der Station, desto spaeter
+                var an = AnLand + 0.3f + ((AllesAn - AnLand - 1f) * Mathf.Min(1, (new Vector2(x, (tiefe + 4) * 1.2f).Length() / 19f) + (z.NextSingle() * 0.06f)));
+                var stock = gross.Y > 2.1f ? 2 : 1;
+                for (var h = 0; h < stock; h++)
+                {
+                    for (var f = -1; f <= 1; f += 2)
+                    {
+                        if (z.Next(7) > 0)
+                        {
+                            _lichter.Add((new Transform3D(Basis.FromScale(new Vector3(0.42f, 0.5f, 0.06f)), ort + new Vector3(f * gross.X * 0.24f, gross.Y * (stock == 1 ? 0.5f : 0.28f + (h * 0.42f)), gross.Z / 2)), an + (z.NextSingle() * 0.4f), false));
+                        }
+                    }
+                }
+            }
+        }
+        // Lampen an der Uferstrasse, von der Station nach beiden Seiten
+        for (var i = -6; i <= 6; i++)
+        {
+            _lichter.Add((new Transform3D(Basis.FromScale(new Vector3(0.09f, 1.5f, 0.09f)), new Vector3((i * 2.3f) + 1.15f, 1.75f, -2.1f)), AnLand + (Mathf.Abs(i + 0.5f) * 0.3f), true));
+        }
+        _lichter.Sort((a, b) => a.An.CompareTo(b.An));
+        for (var i = 0; i < 70; i++)
+        {
+            _sterne.Add((new Vector3((z.NextSingle() - 0.5f) * 74, 12f + (z.NextSingle() * 20), -34), 0.05f + (z.NextSingle() * z.NextSingle() * 0.12f)));
+        }
+    }
+
+    private static Vector3 AmKabel(float t)
+    {
+        var s = Mathf.Clamp(t, 0, 1) * (Weg.Length - 1);
+        var i = Math.Min((int)s, Weg.Length - 2);
+        return Weg[i].Lerp(Weg[i + 1], s - i);
+    }
+
+    /// <summary>Gleich ans Ende: alles leuchtet.</summary>
+    public void Vorspringen() => Zeit = Mathf.Max(Zeit, Dauer);
+
+    public override void _Process(double delta)
+    {
+        Zeit += (float)Math.Min(delta, 0.1);
+        foreach (var s in _scharen.Values)
+        {
+            s.Leeren();
+        }
+        // die Kamera steigt langsam mit dem Licht den Hang hinauf
+        var fahrt = Mathf.SmoothStep(0, AllesAn, Zeit);
+        _kamera.LookAtFromPosition(new Vector3(Mathf.Lerp(-3f, 0, fahrt), Mathf.Lerp(3.6f, 7.2f, fahrt), Mathf.Lerp(19, 27, fahrt)), new Vector3(Mathf.Lerp(-2.4f, 0, fahrt), Mathf.Lerp(2.4f, 4.4f, fahrt), -4));
+        foreach (var (ort, farbe) in _haeuser)
+        {
+            _scharen["haus"].Dazu(ort, farbe);
+        }
+        foreach (var (ort, gross) in _sterne)
+        {
+            _scharen["blase"].Dazu(new Transform3D(Basis.FromScale(Vector3.One * gross), ort), new Color(1, 1, 1, 1.5f));
+        }
+
+        const int Stuecke = 90;
+        var signal = Zeit / AnLand;
+        for (var i = 0; i < Stuecke; i++)
+        {
+            var (a, b) = (AmKabel(i / (float)Stuecke), AmKabel((i + 1.15f) / Stuecke));
+            var an = (i + 0.5f) / Stuecke < signal;
+            var laengs = (b - a).Normalized();
+            var quer = Vector3.Up.Cross(laengs).Normalized();
+            _scharen["muffe"].Dazu(new Transform3D(new Basis((b - a) / 0.84f, laengs.Cross(quer) * 0.33f, -quer * 0.33f), (a + b) / 2), new Color(an ? Signalblau : Dunkel, an ? 0.9f : 0));
+        }
+        if (signal < 1)
+        {
+            // ein Stueck zur Kamera hin, sonst schneidet der Strand den Schein an
+            Fleck(AmKabel(signal).MoveToward(_kamera.Position, 2.5f), 3f, new Color(0.75f, 0.95f, 1f, 1));
+        }
+
+        var hell = 0;
+        foreach (var (ort, ab, lampe) in _lichter)
+        {
+            var an = Mathf.Clamp((Zeit - ab) * 5f, 0, 1);
+            hell += an > 0 ? 1 : 0;
+            _scharen["funke"].Dazu(ort, lampe ? new Color(Dunkel, 0) : new Color(Dunkel.Lerp(Warm, an), an));
+            if (lampe && an > 0)
+            {
+                var kopf = ort.Origin + new Vector3(0, 0.85f, 0);
+                _scharen["funke"].Dazu(new Transform3D(Basis.FromScale(new Vector3(0.26f, 0.2f, 0.26f)), kopf), new Color(Warm, 1.2f * an));
+                Fleck(kopf, 1.9f, new Color(Warm, 0.55f * an));
+            }
+        }
+        if (hell >= _angegangen + 9)
+        {
+            _angegangen = hell;
+            Heller?.Invoke();
+        }
+
+        // zuletzt der Leuchtturm: sein Strahl streicht ueber das Meer
+        var turm = Mathf.Clamp((Zeit - AllesAn) * 2f, 0, 1);
+        if (turm > 0)
+        {
+            Fleck(Turmlicht, 5f, new Color(1f, 0.93f, 0.7f, turm));
+            var winkel = (Zeit - AllesAn) * 0.7f;
+            foreach (var seite in new[] { 1f, -1f })
+            {
+                var vor = new Vector3(Mathf.Cos(winkel) * seite, 0.02f, 0) * 26f;
+                _scharen["licht"].Dazu(new Transform3D(new Basis(vor, Vector3.Up * 5f, Vector3.Back), Turmlicht + (vor / 2)), new Color(1f, 0.93f, 0.7f, 0.34f * turm * Mathf.Abs(Mathf.Cos(winkel))), new Color(1, 0, 0, 0));
+            }
+        }
+        foreach (var s in _scharen.Values)
+        {
+            s.Fertig();
+        }
+    }
+
+    private void Fleck(Vector3 ort, float gross, Color farbe) => _scharen["licht"].Dazu(new Transform3D(_kamera.Basis * Basis.FromScale(Vector3.One * gross), ort), farbe);
+}
