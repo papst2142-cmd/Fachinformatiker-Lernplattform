@@ -12,6 +12,7 @@ public static class ArkadeEingabe
 {
     private static readonly List<string> NeueAktionen = [];
     private static readonly List<(string Aktion, InputEvent Ereignis)> NeueEreignisse = [], Beiseite = [];
+    private static IReadOnlyDictionary<string, string> _fingerNamen = new Dictionary<string, string>();
 
     public static void Einrichten(Func<string, IReadOnlyList<string>?>? tasten = null)
     {
@@ -68,15 +69,21 @@ public static class ArkadeEingabe
         KnopfDazu(aufgabe, knopf);
     }
 
+    /// <summary>Wie die Bildschirmknoepfe in diesem Spiel heissen (Aufgabe zu Name), fuer Schilder und Hinweise; nach <see cref="Einrichten"/>.</summary>
+    public static void FingerNamen(IReadOnlyDictionary<string, string> namen) => _fingerNamen = namen;
+
+    /// <summary>Maustaste loest zusaetzlich eine Aufgabe aus; nach <see cref="Einrichten"/>, <see cref="Aufraeumen"/> nimmt sie wieder weg.</summary>
+    public static void MausTaste(string aufgabe, MouseButton taste) => Ereignis(aufgabe, new InputEventMouseButton { ButtonIndex = taste, Device = -1 });
+
     /// <summary>Linke Maustaste schiesst zusaetzlich (nur fuer Spiele, die mit der Maus zielen).</summary>
-    public static void MausSchiesst() => Ereignis(ArkadeBelegung.Schiessen, new InputEventMouseButton { ButtonIndex = MouseButton.Left, Device = -1 });
+    public static void MausSchiesst() => MausTaste(ArkadeBelegung.Schiessen, MouseButton.Left);
 
     /// <summary>Rechte Maustaste und Mausrad wechseln zusaetzlich die Waffe. Das Rad meldet Druck und Loslassen im selben Augenblick: als Ereignis auswerten.</summary>
     public static void MausWechselt()
     {
         foreach (var b in new[] { MouseButton.Right, MouseButton.WheelUp, MouseButton.WheelDown })
         {
-            Ereignis(ArkadeBelegung.Waffe, new InputEventMouseButton { ButtonIndex = b, Device = -1 });
+            MausTaste(ArkadeBelegung.Waffe, b);
         }
     }
 
@@ -102,7 +109,7 @@ public static class ArkadeEingabe
         }
         if (geraet == ArkadeGeraet.Art.Finger)
         {
-            return [new(ArkadeZeichenForm.Wort, aufgabe switch
+            return [new(ArkadeZeichenForm.Wort, _fingerNamen.TryGetValue(aufgabe, out var name) ? name : aufgabe switch
             {
                 ArkadeBelegung.Links or ArkadeBelegung.Rechts => "Pfeile", ArkadeBelegung.Springen => "Springen", ArkadeBelegung.Handeln => "Aktion",
                 ArkadeBelegung.Schiessen => "Schießen", ArkadeBelegung.Waffe => "Waffe", ArkadeBelegung.Pause => "II", _ => aufgabe,
@@ -128,12 +135,13 @@ public static class ArkadeEingabe
             }).OfType<string>().Take(1).Select(n => new ArkadeZeichen(ArkadeZeichenForm.Knopf, n))];
         }
         // die Maus zuerst: wo sie eine Aufgabe hat, ist sie der bequemere Weg
-        return alle.OfType<InputEventMouseButton>().FirstOrDefault()?.ButtonIndex switch
+        var maus = alle.OfType<InputEventMouseButton>().Select(e => e.ButtonIndex switch
         {
-            MouseButton.Left => [new(ArkadeZeichenForm.MausLinks, "linke Maustaste")],
-            MouseButton.Right => [new(ArkadeZeichenForm.MausRechts, "rechte Maustaste"), new(ArkadeZeichenForm.MausRad, "Mausrad")],
-            _ => [.. alle.OfType<InputEventKey>().Take(1).Select(k => new ArkadeZeichen(ArkadeZeichenForm.Taste, Tastenname(k)))],
-        };
+            MouseButton.Left => new ArkadeZeichen(ArkadeZeichenForm.MausLinks, "linke Maustaste"),
+            MouseButton.Right => new ArkadeZeichen(ArkadeZeichenForm.MausRechts, "rechte Maustaste"),
+            _ => new ArkadeZeichen(ArkadeZeichenForm.MausRad, "Mausrad"),
+        }).Distinct().ToList();
+        return maus.Count > 0 ? maus : [.. alle.OfType<InputEventKey>().Take(1).Select(k => new ArkadeZeichen(ArkadeZeichenForm.Taste, Tastenname(k)))];
     }
 
     private static string Tastenname(InputEventKey k)
@@ -169,6 +177,7 @@ public static class ArkadeEingabe
                 InputMap.ActionAddEvent(aktion, ereignis);
             }
         }
+        _fingerNamen = new Dictionary<string, string>();
         Beiseite.Clear();
         NeueEreignisse.Clear();
         NeueAktionen.Clear();
