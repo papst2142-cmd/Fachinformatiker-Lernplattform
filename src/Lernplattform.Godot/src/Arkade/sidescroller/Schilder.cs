@@ -10,7 +10,7 @@ namespace Lernplattform.GodotSpiel.Arkade.SideScroller;
 public sealed partial class Schilder : Node3D
 {
     /// <summary>Hoehe einer Tafel mit Rahmen in Bildschirmeinheiten (720 = ganze Hoehe). Damit ist ihre Schrift so gross wie die der Anzeige.</summary>
-    public const float Hoch = 94f;
+    public const float Hoch = 96f;
     private const float Tiefe = -30f, Rahmen = 0.07f, PfostenTief = 14f;
 
     private sealed class Schild
