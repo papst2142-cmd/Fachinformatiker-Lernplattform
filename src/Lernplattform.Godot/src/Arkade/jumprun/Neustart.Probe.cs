@@ -101,7 +101,7 @@ public sealed partial class Neustart
         {
             if (_unten)
             {
-                GetTree().Quit();
+                ArkadeEnde.Beenden(GetTree());
             }
             (_unten, _lauf.X) = (true, _level.StartX);
         }
@@ -140,7 +140,7 @@ public sealed partial class Neustart
             if (_bildZeiten.Count == 0)
             {
                 _bilder = "";
-                GetTree().Quit();
+                ArkadeEnde.Beenden(GetTree());
                 return;
             }
             var s = _bildZeiten.Dequeue();
@@ -318,6 +318,6 @@ public sealed partial class Neustart
         Knopf(JoyButton.A, false);
         await Warten(0.3);
         Pruefen("Controller: A wählt Weiterspielen, ohne zu springen", !_anzeige.InPause && _lauf.AmBoden);
-        GetTree().Quit();
+        ArkadeEnde.Beenden(GetTree());
     }
 }
