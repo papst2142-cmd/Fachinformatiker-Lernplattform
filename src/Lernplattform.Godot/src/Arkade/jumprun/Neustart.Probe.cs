@@ -136,7 +136,7 @@ public sealed partial class Neustart
         }
         void Taste(Key k, bool an) => Input.ParseInputEvent(new InputEventKey { Keycode = k, PhysicalKeycode = k, Pressed = an });
         void Achse(JoyAxis a, float w) => Input.ParseInputEvent(new InputEventJoypadMotion { Axis = a, AxisValue = w });
-        void Knopf(JoyButton b, bool an) => Input.ParseInputEvent(new InputEventJoypadButton { ButtonIndex = b, Pressed = an, Pressure = an ? 1 : 0 });
+        void Knopf(JoyButton b, bool an) => Input.ParseInputEvent(new InputEventJoypadButton { ButtonIndex = b, Pressed = an });
         void Finger(int nr, string aktion, bool an) => Input.ParseInputEvent(new InputEventScreenTouch { Index = nr, Pressed = an, Position = _anzeige.Ort(aktion) });
         await Warten(0.5);
         await Weg("Tastatur", an => Taste(Key.D, an), an => Taste(Key.Space, an), an => Taste(Key.J, an));
