@@ -110,6 +110,9 @@ public sealed class ControllerKanten
     /// <summary>Gerade gehaltene Aufgaben.</summary>
     public IReadOnlyCollection<string> Gehalten => _gehalten.Keys;
 
+    /// <summary>Seit wann (s) die Aufgabe gehalten ist, null = nicht gehalten (nur lesen, fuer die Eingabe-Probe).</summary>
+    public double? GehaltenSeit(string aufgabe) => _gehalten.TryGetValue(aufgabe, out var seit) ? seit : null;
+
     /// <summary>
     /// Zustand einer Aufgabe zur Zeit <paramref name="t"/> (s). Rueckgabe: true = eben gedrueckt, false = eben losgelassen, null = keine
     /// Aenderung. <paramref name="stetig"/> = ein Abzug (meldet sich bei jeder Bewegung neu): nach <see cref="AlleLos"/> gilt er erst

@@ -159,6 +159,24 @@ public sealed class ControllerTests : IDisposable
     }
 
     [Fact]
+    public void GehaltenSeit_ZeitDesDrucks_NachLoslassenUndAllesLosNichts()
+    {
+        // die Eingabe-Probe misst die Haltezeit ab der Ankunft des Drucks bei Godot (GU-86), nicht ab ihrem Plan
+        var k = new ControllerKanten();
+        Assert.Null(k.GehaltenSeit(Tastenbelegung.DrehLinks));
+        k.Setzen(Tastenbelegung.DrehLinks, true, 2.5);
+        Assert.Equal(2.5, k.GehaltenSeit(Tastenbelegung.DrehLinks));
+        // ein wiederholter Druck ohne Loslassen aendert die Zeit nicht
+        k.Setzen(Tastenbelegung.DrehLinks, true, 3);
+        Assert.Equal(2.5, k.GehaltenSeit(Tastenbelegung.DrehLinks));
+        k.Setzen(Tastenbelegung.DrehLinks, false, 3.5);
+        Assert.Null(k.GehaltenSeit(Tastenbelegung.DrehLinks));
+        k.Setzen(Tastenbelegung.DrehRechts, true, 4);
+        k.AlleLos();
+        Assert.Null(k.GehaltenSeit(Tastenbelegung.DrehRechts));
+    }
+
+    [Fact]
     public void Wiederholung_NurKameraKnoepfe_WieEineGehalteneTaste()
     {
         var k = new ControllerKanten();

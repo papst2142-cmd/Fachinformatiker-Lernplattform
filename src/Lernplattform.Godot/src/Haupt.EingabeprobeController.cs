@@ -31,10 +31,10 @@ namespace Lernplattform.GodotSpiel;
 public partial class Haupt
 {
     private static void EpPad(int achse, float wert) =>
-        Input.ParseInputEvent(new InputEventJoypadMotion { Device = 0, Axis = (JoyAxis)achse, AxisValue = wert });
+        EpEreignis(new InputEventJoypadMotion { Device = 0, Axis = (JoyAxis)achse, AxisValue = wert });
 
     private static void EpPadKnopf(int knopf, bool an) =>
-        Input.ParseInputEvent(new InputEventJoypadButton { Device = 0, ButtonIndex = (JoyButton)knopf, Pressed = an });
+        EpEreignis(new InputEventJoypadButton { Device = 0, ButtonIndex = (JoyButton)knopf, Pressed = an });
 
     private (float X, float Z) EpFigur() => (_kern!.Spiel!.FigurX, _kern.Spiel.FigurZ);
 
@@ -46,6 +46,7 @@ public partial class Haupt
     private static float EpGrad(float von, float bis) => (((bis - von) % 360f) + 540f) % 360f - 180f;
     private (float X, float Z) _epOrt;
     private int _epGehalten;
+    private double _epHaltDauer;
 
     /// <summary>Godot-Knopf der Tafel mit dieser Beschriftung (der <paramref name="stelle"/>-te), null = keiner.</summary>
     private KastenFeld? EpTafelKnopf(string text, int stelle = 0) =>
@@ -101,12 +102,20 @@ public partial class Haupt
                 string.Create(CultureInfo.InvariantCulture, $"C3: Schulter links kurz, ein Schritt {d:0.0} Grad (wie die Taste)"));
         }));
         _epPlan.Add((t + 0.5, () => { _epDreh = _kameraFuehrung!.Aktuell.Drehung; _padAusgeloest = 0; _padWiederholt = 0; EpPadKnopf(9, true); }));
-        _epPlan.Add((t + 1.5, () =>
+        // gehalten wird ab der Ankunft des Drucks bei Godot (ein Bild spaeter), nicht ab dem Plan: der Plan wartet, bis der Knopf
+        // wirklich 1 s gehalten ist (sonst zaehlte ein langes Bild nach dem Druck als nicht gehalten, Lauf 1749)
+        _epPlan.Add((t + 0.6, () => _epWarten = () => _padKanten.GehaltenSeit(Tastenbelegung.DrehLinks) is { } seit
+            && (Time.GetTicksMsec() / 1000.0) - seit >= 1.0));
+        _epPlan.Add((t + 0.61, () =>
         {
+            _epHaltDauer = (Time.GetTicksMsec() / 1000.0) - (_padKanten.GehaltenSeit(Tastenbelegung.DrehLinks) ?? double.NaN);
             EpPadKnopf(9, false);
+        }));
+        _epPlan.Add((t + 0.7, () =>
+        {
             // 1 s gehalten: der Druck und ab 0,4 s etwa 25 Wiederholungen je Sekunde (je 15 Grad, ueber 360 hinweg)
             EpPruefen(_padAusgeloest == 1 && _padWiederholt >= 10,
-                string.Create(CultureInfo.InvariantCulture, $"C3: Schulter 1 s gehalten, {_padAusgeloest} Druck, {_padWiederholt} Wiederholungen (mindestens 10)"));
+                string.Create(CultureInfo.InvariantCulture, $"C3: Schulter {_epHaltDauer:0.00} s gehalten, {_padAusgeloest} Druck, {_padWiederholt} Wiederholungen (mindestens 10)"));
         }));
         // C4: Tafel offen: Stick wirkt nicht, erster Knopf waehlt ein Feld, B schliesst
         t += 2;
