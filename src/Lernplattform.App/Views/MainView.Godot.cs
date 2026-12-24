@@ -75,6 +75,8 @@ public partial class MainView
             {
                 Core.Spiel.Probe.Belastung.Merken(belastung);
             }
+            // Patch 2a (Weisung GU-45ax): die im Spiel belegte Controller-Belegung (Wunsch des Spiels) nur hier ueber Einstellungen.Aendern
+            Lernplattform.Spiel.ControllerUebernahme.Ausfuehren();
             // Umstieg Godot (GU-02, L9): den Umbau-Hinweis, den das Spiel gezeigt hat, merkt die App wie bisher (nur ueber Einstellungen.Aendern)
             if (rueckgabe?.UmbauGesehen is { } umbau)
             {

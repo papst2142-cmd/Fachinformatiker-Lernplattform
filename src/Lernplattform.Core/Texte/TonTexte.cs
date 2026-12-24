@@ -49,5 +49,14 @@ public static class TonTexte
     public const string TasteDruecken = "Taste drücken …";
     public const string TastenSatz = "Auf einen Knopf klicken, dann die neue Taste drücken. Esc bricht ab. Jede Taste kann nur einmal belegt sein.";
     public const string Standard = "Standard wiederherstellen";
+
+    /// <summary>Patch 2a (Weisung GU-45ax): Ueberschrift des Controller-Teils in der Karte „Steuerung“.</summary>
+    public const string ControllerTitel = "Controller";
+
+    /// <summary>Patch 2a: wo der Controller belegt wird (im Spiel, Tafel „Controller“).</summary>
+    public const string ControllerSatz = "Belegen kannst du den Controller im Spiel: Übersicht, Karte „Steuerung“, „Controller belegen“. Hier steht die Belegung.";
+
+    /// <summary>Patch 2a: Knopf, der die uebliche Belegung des Controllers herstellt.</summary>
+    public const string ControllerStandard = "Controller zurücksetzen";
     public const string Gesperrt = "„{0}“ bleibt dem Programm vorbehalten. Bitte eine andere Taste wählen.";
 }

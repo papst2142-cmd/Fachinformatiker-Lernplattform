@@ -123,6 +123,7 @@ grep -E "^MESSPUNKT Durchsicht Weg|^FEHLER|^STARTMESSUNG" "$aus/durchsicht_wege_
 echo "== Bericht: Durchsicht-Wege (durchsicht_mali) und Zeitbuch Start (messung)"
 grep -E "^Durchsicht-Wege|^  Weg |^  ohne Durchsicht" "$aus/durchsicht_mali/austausch/godot/godot_bilder.log" 2>/dev/null || echo "keine Wege-Zeilen"
 grep -E "^Zeitbuch Start" "$aus/daten/austausch/godot/godot_bilder.log" 2>/dev/null || echo "keine Zeitbuch-Zeile"
+echo "== Godot-Monitore im Bericht (Patch 2 Teil 1, nur Angabe)"; grep -E "^Godot-Monitore|^  [0-9][0-9]:[0-9][0-9]:[0-9][0-9] .*neu uebersetzt" "$aus/daten/austausch/godot/godot_bilder.log" 2>/dev/null | head -22 || echo "keine Monitor-Zeilen"
 echo "== Gegenprobe (muss rot sein)"; grep -E "ragt ueber den Rand|Grenze:|^STARTMESSUNG" "$aus/gegenprobe.txt" 2>/dev/null | head -8
 ok=1
 for f in startmessung startmessung2 startmessung3 pruefzeilen durchsicht_mali; do grep -q "^STARTMESSUNG gruen" "$aus/$f.txt" 2>/dev/null || ok=0; done

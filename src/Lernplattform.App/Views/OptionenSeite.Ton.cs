@@ -399,7 +399,55 @@ public sealed partial class OptionenSeite
         standard.HorizontalAlignment = HorizontalAlignment.Left;
         standard.Click += (_, _) => TastenStandard();
         panel.Children.Add(standard);
+        ControllerAnhaengen(panel);
         return panel;
+    }
+
+    // -- Controller (Patch 2a, Weisung GU-45ax): dieselbe Belegung wie im Spiel als Text, dazu „Zurücksetzen“ --------------------
+
+    private StackPanel? _controllerZeilen;
+
+    /// <summary>Start-Test und Tests: die Zeilen der Controller-Belegung (Aufgabe: Knopf).</summary>
+    public IEnumerable<string> ControllerText =>
+        _controllerZeilen?.Children.OfType<TextBlock>().Select(t => t.Text ?? "") ?? [];
+
+    private void ControllerAnhaengen(StackPanel panel)
+    {
+        panel.Children.Add(new LernText(TonTexte.ControllerTitel, "Normal", FontWeight.Bold, "Pinsel.text") { Margin = new Thickness(0, 10, 0, 0) });
+        panel.Children.Add(new LernText(TonTexte.ControllerSatz, "Klein", FontWeight.Normal, "Pinsel.muted"));
+        _controllerZeilen = new StackPanel { Spacing = 2 };
+        panel.Children.Add(_controllerZeilen);
+        ControllerZeilenNeu();
+        var zurueck = Schrift.Knopf(TonTexte.ControllerStandard);
+        zurueck.HorizontalAlignment = HorizontalAlignment.Left;
+        zurueck.Click += (_, _) => ControllerStandard();
+        panel.Children.Add(zurueck);
+    }
+
+    private void ControllerZeilenNeu()
+    {
+        if (_controllerZeilen is null)
+        {
+            return;
+        }
+        _controllerZeilen.Children.Clear();
+        foreach (var zeile in Controllerbelegung.Aktuell.Zeilen())
+        {
+            _controllerZeilen.Children.Add(new LernText(zeile, "Klein", FontWeight.Normal, "Pinsel.text_dim") { TextWrapping = TextWrapping.Wrap });
+        }
+    }
+
+    /// <summary>„Controller zurücksetzen“ (auch fuer den Start-Test): Belegung ab Werk, gespeichert ueber Einstellungen.Aendern.</summary>
+    public bool ControllerStandard()
+    {
+        var neu = new Controllerbelegung();
+        if (!Ergebnis(Zustand.Aendere(neu.Schreiben)))
+        {
+            return false;
+        }
+        Controllerbelegung.Aktuell = neu;
+        ControllerZeilenNeu();
+        return true;
     }
 
     /// <summary>Knopf einer Aufgabe gedrueckt: wartet auf die naechste Taste (auch fuer den Start-Test).</summary>

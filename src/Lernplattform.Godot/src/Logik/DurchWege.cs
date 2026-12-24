@@ -99,9 +99,9 @@ public sealed class DurchWege
     {
         public readonly long[]? Fach = haeufigkeit ? new long[(int)(Bis / Schritt) + 1] : null;
         public long N;
-        public Summe Abstand, Gpu, Cpu;
+        public Summe Abstand, Gpu, Cpu, Aufrufe;
 
-        public void Dazu(double ms, double gpu, double cpu)
+        public void Dazu(double ms, double gpu, double cpu, double aufrufe = 0)
         {
             if (Fach is not null)
             {
@@ -111,6 +111,7 @@ public sealed class DurchWege
             Abstand.Dazu(ms);
             Gpu.Dazu(gpu);
             Cpu.Dazu(cpu);
+            Aufrufe.Dazu(aufrufe);
         }
 
         public double Anteil(double anteil)
@@ -203,7 +204,7 @@ public sealed class DurchWege
     /// und Bildanteil des durchsichtigen Hauses. Gibt true zurueck, wenn sich Durchsicht an/aus oder der Weg geaendert hat (fuer
     /// Anzeige und Ereignis; der neue Weg gilt ab dem naechsten Abschnitt).
     /// </summary>
-    public bool Bild(double abstandMs, bool mitDurchsicht, double gpuMs = 0, double cpuMs = 0, double anteil = 0)
+    public bool Bild(double abstandMs, bool mitDurchsicht, double gpuMs = 0, double cpuMs = 0, double anteil = 0, double aufrufe = 0)
     {
         if (abstandMs <= 0)
         {
@@ -224,12 +225,12 @@ public sealed class DurchWege
             _imAbschnittBilder++;
             if (_imAbschnittMs <= BeginnS * 1000 || _imAbschnittBilder <= Ruhe)
             {
-                _beginn[Aktuell].Dazu(abstandMs, gpuMs, cpuMs);
+                _beginn[Aktuell].Dazu(abstandMs, gpuMs, cpuMs, aufrufe);
             }
             else
             {
-                _dauer[Aktuell].Dazu(abstandMs, gpuMs, cpuMs);
-                _jeKlasse[Aktuell, Klasse(anteil)].Dazu(abstandMs, gpuMs, cpuMs);
+                _dauer[Aktuell].Dazu(abstandMs, gpuMs, cpuMs, aufrufe);
+                _jeKlasse[Aktuell, Klasse(anteil)].Dazu(abstandMs, gpuMs, cpuMs, aufrufe);
             }
             return neu;
         }
@@ -252,7 +253,7 @@ public sealed class DurchWege
             _nachEndeMs += abstandMs;
             if (_nachEndeMs <= EndeS * 1000)
             {
-                _ende[_endeWeg].Dazu(abstandMs, gpuMs, cpuMs);
+                _ende[_endeWeg].Dazu(abstandMs, gpuMs, cpuMs, aufrufe);
             }
             else if (_erholungMs >= 0)
             {
@@ -280,9 +281,41 @@ public sealed class DurchWege
                 return ende;
             }
         }
-        _ohne.Dazu(abstandMs, gpuMs, cpuMs);
+        _ohne.Dazu(abstandMs, gpuMs, cpuMs, aufrufe);
         return ende;
     }
+
+    private long _uebersLetzt = -1, _uebersOhne;
+    private long[]? _uebers;
+
+    /// <summary>
+    /// Patch 2a (Weisung GU-45aw "Fuer 2a besonders"): Godots Zaehler der Shader-Uebersetzungen (<c>Monitore.Uebersetzungen</c>),
+    /// nur gelesen, wenn <see cref="Bild"/> true lieferte (Durchsicht an oder aus, nie je Bild). Der Zuwachs seit dem letzten Aufruf
+    /// gehoert zu dem, was davor lief: beim Beginn einer Durchsicht zu "ohne", bei ihrem Ende zum Weg, der gerade endete.
+    /// </summary>
+    public void Uebersetzungen(long zaehler)
+    {
+        _uebers ??= new long[Wege.Count];
+        if (_uebersLetzt >= 0)
+        {
+            var zuwachs = Math.Max(0, zaehler - _uebersLetzt);
+            if (_mit)
+            {
+                _uebersOhne += zuwachs;
+            }
+            else
+            {
+                _uebers[_endeWeg] += zuwachs;
+            }
+        }
+        _uebersLetzt = zaehler;
+    }
+
+    /// <summary>Neue Shader-Uebersetzungen waehrend der Abschnitte dieses Wegs (Zuwachs, siehe <see cref="Uebersetzungen"/>).</summary>
+    public long UebersetzungenWeg(int weg) => _uebers?[weg] ?? 0;
+
+    /// <summary>Neue Shader-Uebersetzungen ohne Durchsicht (Zuwachs, siehe <see cref="Uebersetzungen"/>).</summary>
+    public long UebersetzungenOhne => _uebersOhne;
 
     private void ErholungAbbrechen()
     {
@@ -294,8 +327,9 @@ public sealed class DurchWege
         var (am, astr) = z.Abstand.Werte(z.N);
         var (gm, gs) = z.Gpu.Werte(z.N);
         var (cm, cs) = z.Cpu.Werte(z.N);
+        var (rm, rs) = z.Aufrufe.Werte(z.N);
         return string.Create(CultureInfo.InvariantCulture,
-            $"Abstand Mittel {am:0.0} ms (Streuung {astr:0.0}), GPU Mittel {gm:0.00} ms (Streuung {gs:0.00}), CPU Mittel {cm:0.00} ms (Streuung {cs:0.00})");
+            $"Abstand Mittel {am:0.0} ms (Streuung {astr:0.0}), GPU Mittel {gm:0.00} ms (Streuung {gs:0.00}), CPU Mittel {cm:0.00} ms (Streuung {cs:0.00}), Aufrufe Mittel {rm:0.0} (Streuung {rs:0.0})");
     }
 
     private static string Kurz(Zahlen z) => z.N == 0 ? "kein Bild" : string.Create(CultureInfo.InvariantCulture, $"{z.N} Bilder, ") + Streu(z);
@@ -323,7 +357,7 @@ public sealed class DurchWege
         };
         for (var i = 0; i < Wege.Count; i++)
         {
-            z.Add(string.Create(inv, $"  Weg {i + 1} ({Wege[i].Name}): {_abschnitte[i]} Abschnitte, Dauer {Werte(_dauer[i])}"));
+            z.Add(string.Create(inv, $"  Weg {i + 1} ({Wege[i].Name}): {_abschnitte[i]} Abschnitte, Dauer {Werte(_dauer[i])}, neue Shader-Uebersetzungen {UebersetzungenWeg(i)}"));
             z.Add("    Beginn (Einbruch): " + Kurz(_beginn[i]));
             z.Add("    Ende (Erholung): " + Kurz(_ende[i]));
             z.Add(string.Create(inv, $"    Erholung bis normal: {_erholt[i]} mal, ")
@@ -338,7 +372,7 @@ public sealed class DurchWege
                 }
             }
         }
-        z.Add("  ohne Durchsicht (Vergleich): " + Werte(_ohne));
+        z.Add("  ohne Durchsicht (Vergleich): " + Werte(_ohne) + string.Create(inv, $", neue Shader-Uebersetzungen {_uebersOhne}"));
         return z;
     }
 

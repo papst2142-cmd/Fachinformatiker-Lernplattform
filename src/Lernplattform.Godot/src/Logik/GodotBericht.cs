@@ -125,6 +125,9 @@ public sealed class GodotBildLog
     /// <summary>A 1.67.2 (Weisung GU-45al Punkt 2): Zeilen der Eingabe-Messung (<see cref="Eingabemessung.Zeilen"/>).</summary>
     public IReadOnlyList<string> EingabeZeilen { get; set; } = [];
 
+    /// <summary>Patch 2 Teil 1 (Weisung GU-45au): Zeilen der Godot-Monitore (<see cref="Lernplattform.GodotEngine.MonitorVerlauf.Zeilen"/>).</summary>
+    public IReadOnlyList<string> MonitorZeilen { get; set; } = [];
+
     /// <summary>A 1.66.1 (Weisung GU-29 Punkt 2): Zeilen der Zeitbuch-Zerlegung im Spiel (<see cref="ZeitbuchStart.Zeilen"/>).</summary>
     public IReadOnlyList<string> ZeitbuchZeilen { get; set; } = [];
 
@@ -233,6 +236,8 @@ public sealed class GodotBildLog
         }
         // A 1.67.2 (Weisung GU-45al Punkt 2): Eingabe-Messung (Finger, Sticks, Knoepfe)
         _zeiten.Probe.AddRange(EingabeZeilen);
+        // Patch 2 Teil 1 (Weisung GU-45au): Godot-Monitore (Speicher, Knoten, Shader-Uebersetzungen; alle 10 s gelesen)
+        _zeiten.Probe.AddRange(MonitorZeilen);
         return _zeiten.Text();
     }
 }
