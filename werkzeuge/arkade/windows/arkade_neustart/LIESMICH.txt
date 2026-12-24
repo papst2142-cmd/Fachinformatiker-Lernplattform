@@ -23,4 +23,4 @@ Pause                    Esc                Start
 In der Pause kannst du die Schwierigkeit ändern und einstellen, ob Schießen gehalten oder einmal angetippt wird.
 Im Level gibt es bisher nur die Handpistole. Mit "Alle Waffen.bat" startest du mit allen drei Waffen.
 
-Falls das Fenster gleich wieder zugeht: "Ersatz-Start (OpenGL).bat" nehmen. Die Farben sind dort etwas anders.
+Falls das Fenster gleich wieder zugeht: "Ersatz-Start.bat" nehmen. Die Farben sind dort etwas anders.
