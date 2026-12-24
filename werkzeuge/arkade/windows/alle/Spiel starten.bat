@@ -27,5 +27,5 @@ exit /b
 
 :windows
 rem nur lesen: Eintraege zu diesem Programm und Neustarts des Grafiktreibers
-powershell -NoProfile -Command "Get-WinEvent -FilterHashtable @{LogName='Application';Id=1000,1001,1026} -MaxEvents 500 -ErrorAction SilentlyContinue | Where-Object { $_.Message -like '*ArkadeWirt*' } | Select-Object -First 30 | ForEach-Object { '=== ' + $_.TimeCreated + ' ' + $_.ProviderName + ' ' + $_.Id; $_.Message }; Get-WinEvent -FilterHashtable @{LogName='System';ProviderName='Display','nvlddmkm','amdkmdag'} -MaxEvents 20 -ErrorAction SilentlyContinue | ForEach-Object { '=== ' + $_.TimeCreated + ' ' + $_.ProviderName + ' ' + $_.Id; $_.Message }" > protokoll\windows.txt 2>&1
+powershell -NoProfile -Command "Get-WinEvent -FilterHashtable @{LogName='Application';Id=1000,1001,1026} -MaxEvents 500 -ErrorAction SilentlyContinue | Where-Object { $_.Message -like '*ArkadeWirt*' } | Select-Object -First 30 | ForEach-Object { '=== ' + $_.TimeCreated + ' ' + $_.ProviderName + ' ' + $_.Id; $_.Message }; Get-WinEvent -FilterHashtable @{LogName='System';Id=4101,153,13,14} -MaxEvents 200 -ErrorAction SilentlyContinue | Where-Object { $_.ProviderName -in 'Display','nvlddmkm','amdkmdag','igfx' } | Select-Object -First 20 | ForEach-Object { '=== ' + $_.TimeCreated + ' ' + $_.ProviderName + ' ' + $_.Id; $_.Message }" > protokoll\windows.txt 2>&1
 exit /b
