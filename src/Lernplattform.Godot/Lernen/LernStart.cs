@@ -11,7 +11,7 @@ namespace Lernplattform.GodotLernen;
 /// "Lernen | Spielen" in Godot, rein 2D, ohne Stadt. "Lernen" oeffnet sofort das Fragen-Lernen (<see cref="FragenLernen"/>) mit
 /// dem echten Core; "Spielen" laedt die Stadt wie heute (<c>res://Haupt.tscn</c>). Nur Probe: gestartet mit der Szene
 /// <c>res://Lernen/LernStart.tscn</c> auf der Befehlszeile; das Spiel und die App bleiben unveraendert.
-/// <para>Schalter nach <c>--</c>: <c>--skala 1|1.5|2</c>, <c>--dunkel</c>, <c>--lernen</c> (selbst "Lernen" tippen), <c>--messen</c> (selbst "Lernen" tippen, drei Fragen
+/// <para>Schalter nach <c>--</c>: <c>--skala 1|1.5|2</c>, <c>--dunkel</c>, <c>--lernen</c> (selbst "Lernen" tippen), <c>--ap1</c> (Weg der App am Tablet: Trainer eingebettet in AP1, EE-W6 F6), <c>--messen</c> (selbst "Lernen" tippen, drei Fragen
 /// beantworten, Zeiten messen, beenden), <c>--aus &lt;datei&gt;</c> (JSON-Zeile anhaengen), <c>--bild &lt;praefix&gt;</c> (Bilder
 /// Startbildschirm, Frage, Antwort speichern), <c>--uhr &lt;s&gt;</c> (vor den Bildern s Sekunden warten, EE-W3 F2), <c>--lernstand &lt;db&gt;</c> (Lernstand, Vorgabe die Datei im Datenordner; immer
 /// nur eine Kopie wird gelesen, nie geschrieben).</para>
@@ -85,7 +85,29 @@ public partial class LernStart : Control
             seite.OptionenVorgabe = optionen.Split('\n', StringSplitOptions.RemoveEmptyEntries);
         }
         start.QueueFree();
-        AddChild(new LernRahmen(_palette, Lernplattform.Core.Texte.Navigation.KopfPc.First(k => k.Id == "quiz"), seite));
+        if (_args.Contains("--ap1"))
+        {
+            // EE-W6 F6: Weg der App am Tablet (Seitenleiste "Prüfung" = AP1, "Prüfungsfragen" Üben): Pruefungstrainer eingebettet
+            // unter dem Kopf der Seite AP1, die Uebung startet sofort mit hoechstens 50 Fragen (Uebung.RundeMax) wie in der App;
+            // mit der Probe-Frage zuerst, danach die uebrigen in der Reihenfolge des Katalogs
+            var fr = Lernplattform.Core.Pruefung.Fachrichtung.Nach("si");
+            var teil = Lernplattform.Core.Texte.Pruefungsteile.Teil1;
+            var huelle = new VBoxContainer();
+            huelle.AddThemeConstantOverride("separation", 0);
+            huelle.AddChild(Ap1Kopf.Bauen(_palette, fr));
+            seite.Eingebettet();
+            seite.SizeFlagsVertical = SizeFlags.ExpandFill;
+            huelle.AddChild(seite);
+            AddChild(new LernRahmen(_palette, Lernplattform.Core.Texte.Pruefungsteile.Kopf(teil, fr, pc: true)!, huelle, teil));
+            if (feste is { Count: > 0 })
+            {
+                feste = [.. feste, .. daten.Fragetexte.Where(f => !feste.Contains(f))];
+            }
+        }
+        else
+        {
+            AddChild(new LernRahmen(_palette, Lernplattform.Core.Texte.Navigation.KopfPc.First(k => k.Id == "quiz"), seite));
+        }
         seite.Starten(feste);
         await Bild();
         var ersteFrage = SeitStart;

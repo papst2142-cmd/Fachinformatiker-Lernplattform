@@ -25,6 +25,7 @@ internal sealed partial class FragenLernen : ScrollContainer
     private readonly TextEdit _freitext = new();
     private readonly Button _einreichen, _abbrechen, _starten;
     private readonly ButtonGroup _gruppe = new();
+    private readonly Control _artPillen, _sessionKarte;
     private readonly List<(PanelContainer Zeile, CheckBox Wahl, string Text)> _zeilen = [];
     private double _uhrTakt;
 
@@ -39,21 +40,26 @@ internal sealed partial class FragenLernen : ScrollContainer
         {
             rand.AddThemeConstantOverride("margin_" + seite, 16);
         }
-        // die App legt die Scrollleiste (6) ueber den Inhalt, Godot stellt sie daneben: rechts 6 weniger Rand, gleiche Kartenbreite
-        rand.AddThemeConstantOverride("margin_right", 10);
+        // die App legt die Scrollleiste (6) ueber den Inhalt, Godot stellt sie daneben: rechts 6 weniger Rand, gleiche Kartenbreite.
+        // EE-W6 F6: nur solange Godot die Leiste zeigt; passt alles (Trainer eingebettet am Tablet), bleibt der Rand 16 wie die App
+        var leiste = GetVScrollBar();
+        void RandRechts() => rand.AddThemeConstantOverride("margin_right", leiste.Visible ? 10 : 16);
+        leiste.VisibilityChanged += RandRechts;
+        RandRechts();
         AddChild(rand);
         var liste = AppStil.Stapel(14);
         rand.AddChild(liste);
-        liste.AddChild(Pillen(TrainerTexte.Arten, TrainerTexte.Uebung));
+        _artPillen = Pillen(p, TrainerTexte.Arten, TrainerTexte.Uebung);
+        liste.AddChild(_artPillen);
 
         // Karte Test-Session (Abstand 6)
         var session = AppStil.Stapel(6);
         session.AddChild(AppStil.Text(TrainerTexte.SessionTitel, AppStil.Mittel, true, F("text")));
         session.AddChild(AppStil.Text(U.Katalog, AppStil.Klein, false, F("muted")));
         session.AddChild(AppStil.Beschriftung(KartenTexte.Fachbereich, p));
-        session.AddChild(Pillen(Fachbereiche.Alle.Select(f => (f, Fachbereiche.Kurzname[f])).Prepend((KartenTexte.Alle, KartenTexte.Alle)), KartenTexte.Alle));
+        session.AddChild(Pillen(p, Fachbereiche.Alle.Select(f => (f, Fachbereiche.Kurzname[f])).Prepend((KartenTexte.Alle, KartenTexte.Alle)), KartenTexte.Alle));
         session.AddChild(AppStil.Beschriftung(KartenTexte.Status, p));
-        session.AddChild(Pillen(KartenTexte.StatusReiter, FragenStatus.Alle));
+        session.AddChild(Pillen(p, KartenTexte.StatusReiter, FragenStatus.Alle));
         session.AddChild(AppStil.Beschriftung(KartenTexte.Thema, p));
         session.AddChild(Themenliste());
         var anzahlZeile = AppStil.Umbruch(0, 0);
@@ -72,7 +78,8 @@ internal sealed partial class FragenLernen : ScrollContainer
         session.AddChild(Rand(anzahlZeile, 0, 8, 0, 0));
         _pool = AppStil.Text(U.PoolText, AppStil.Normal, false, F("muted"));
         session.AddChild(_pool);
-        liste.AddChild(AppStil.Karte(session, p));
+        _sessionKarte = AppStil.Karte(session, p);
+        liste.AddChild(_sessionKarte);
 
         // Karte Fortschritt
         var kopf = new HBoxContainer();
@@ -150,8 +157,9 @@ internal sealed partial class FragenLernen : ScrollContainer
 
     /// <summary>Pillen der App (Views/Pillen.cs): Innenabstand 14/6, Rand 8 rechts und unten, Ecken 16, Rand 1 border; gewaehlt
     /// Verlauf primary (schraeg) mit on_accent, sonst card_alt mit text_dim. Bricht bei wenig Platz um.</summary>
-    private MarginContainer Pillen(IEnumerable<(string Wert, string Text)> optionen, string gewaehlt)
+    internal static MarginContainer Pillen(Palette p, IEnumerable<(string Wert, string Text)> optionen, string gewaehlt)
     {
+        Color F(string n) => AppStil.F(p, n);
         var reihe = AppStil.Umbruch();
         foreach (var (wert, text) in optionen)
         {
@@ -165,7 +173,7 @@ internal sealed partial class FragenLernen : ScrollContainer
             AppStil.SchriftFarbe(k, F(aktiv ? "on_accent" : "text_dim"));
             if (aktiv)
             {
-                var v = new Verlauf(_p.Verlaeufe["primary"], waagerecht: false, ecke: 16);
+                var v = new Verlauf(p.Verlaeufe["primary"], waagerecht: false, ecke: 16);
                 k.AddChild(v);
                 v.SetAnchorsPreset(LayoutPreset.FullRect);
                 v.ShowBehindParent = true;
@@ -196,6 +204,16 @@ internal sealed partial class FragenLernen : ScrollContainer
     }
 
     private Uebung U => _daten.Uebung;
+
+    /// <summary>
+    /// EE-W6 F6: wie die App, wenn der Pruefungstrainer in AP1/AP2 eingebettet erscheint (TrainerSeite.Eingebettet): ohne die Pillen
+    /// Übung | Prüfung und ohne die Karte "Test-Session"; darueber steht der Kopf der Seite (<see cref="Ap1Kopf"/>).
+    /// </summary>
+    public void Eingebettet()
+    {
+        _artPillen.Visible = false;
+        _sessionKarte.Visible = false;
+    }
 
     /// <summary>EE-W3 F2: die angezeigte Uhr (Beleg, dass sie laeuft).</summary>
     public string UhrText => _uhr.Text;

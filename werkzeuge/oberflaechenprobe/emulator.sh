@@ -197,8 +197,9 @@ if [ -n "$app" ]; then
     if grep -qi "einreichen" "$aus/paar_lernen_app_2_frage.ocr.txt"; then
       # dieselbe Frage in Godot: gelesene Zeilen (Frage und Antworten in der Reihenfolge der App) als Base64
       b64=$(cut -d' ' -f5- "$aus/paar_lernen_app_2_frage.ocr.txt" | base64 -w 0)
-      hand paar_lernen_godot_2_frage "$A_SPIEL" "--lernstart,--lernen,--skala,2,--dunkel,--frage-b64,$b64,--optionen-b64,$b64" "LERNPROBE hand"
-      hand paar_lernen_godot_3_antwort "$A_SPIEL" "--lernstart,--lernen,--skala,2,--dunkel,--frage-b64,$b64,--optionen-b64,$b64,--einreichen" "LERNPROBE hand"
+      # EE-W6 F6: Godot auf demselben Weg wie die App am Tablet (Pruefung > AP1 > Pruefungsfragen Ueben: Trainer eingebettet)
+      hand paar_lernen_godot_2_frage "$A_SPIEL" "--lernstart,--lernen,--ap1,--skala,2,--dunkel,--frage-b64,$b64,--optionen-b64,$b64" "LERNPROBE hand"
+      hand paar_lernen_godot_3_antwort "$A_SPIEL" "--lernstart,--lernen,--ap1,--skala,2,--dunkel,--frage-b64,$b64,--optionen-b64,$b64,--einreichen" "LERNPROBE hand"
       k=$(grep -aoE "LERNPROBE knoepfe option1 [0-9]+ [0-9]+ [0-9]+ [0-9]+ einreichen [0-9]+ [0-9]+ [0-9]+ [0-9]+" "$aus/hand_paar_lernen_godot_2_frage.txt" | head -n 1)
       echo "Godot: $(grep -aoE "LERNPROBE frage gewaehlt: .*" "$aus/hand_paar_lernen_godot_2_frage.txt" | head -n 1) | $k"
       adb shell monkey -p $APP_PKG -c android.intent.category.LAUNCHER 1 > /dev/null 2>&1; sleep 8

@@ -57,7 +57,10 @@ internal sealed partial class LernRahmen : HBoxContainer
         rollen.AddChild(oben);
         foreach (var z in Pruefungsteile.Seitenleiste(Lernplattform.Core.Pruefung.Fachrichtung.Nach("si")))
         {
-            obenStapel.AddChild(z.Art == LeistenArt.Gruppe ? Gruppenkopf(z.Titel) : Eintrag(z, z.Id == markiert));
+            // EE-W6 F6: wie die App (Navigationsleisten.Markiere) traegt der Hauptpunkt die Flaeche auch fuer seinen Unterpunkt, der
+            // Unterpunkt selbst wird fett in text
+            obenStapel.AddChild(z.Art == LeistenArt.Gruppe ? Gruppenkopf(z.Titel)
+                : Eintrag(z, markiert is not null && (z.Id == markiert || (z.Art != LeistenArt.Unter && Pruefungsteile.Oberpunkt(markiert) == z.Id))));
         }
         var unten = Rand(12, 8, 12, 12 - 1, out var untenStapel);   // Bildvergleich: auf App-Hoehe
         foreach (var z in Pruefungsteile.SeitenleisteUnten)
@@ -124,7 +127,7 @@ internal sealed partial class LernRahmen : HBoxContainer
     {
         var unter = z.Art == LeistenArt.Unter;
         var k = new Button { AccessibilityName = z.Titel, FocusMode = FocusModeEnum.All, SizeFlagsHorizontal = SizeFlags.ExpandFill };
-        var flaeche = gewaehlt ? new StyleBoxFlat { BgColor = F("card_hi"), BorderColor = F("accent"), BorderWidthLeft = 3 } : new StyleBoxFlat { BgColor = Colors.Transparent };
+        var flaeche = gewaehlt && !unter ? new StyleBoxFlat { BgColor = F("card_hi"), BorderColor = F("accent"), BorderWidthLeft = 3 } : new StyleBoxFlat { BgColor = Colors.Transparent };
         flaeche.SetCornerRadiusAll(12);
         AppStil.Flaechen(k, flaeche);
         var inhalt = new HBoxContainer { MouseFilter = MouseFilterEnum.Ignore };
@@ -138,7 +141,7 @@ internal sealed partial class LernRahmen : HBoxContainer
         Label text;
         if (unter)
         {
-            text = AppStil.Text(z.Titel, 13, false, F("text_dim"));
+            text = AppStil.Text(z.Titel, 13, gewaehlt, F(gewaehlt ? "text" : "text_dim"));
         }
         else
         {
