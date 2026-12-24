@@ -1,0 +1,49 @@
+{
+  "nummer": 10, "name": "Letzte Landung", "licht": "nacht", "wissen": "wissen_landung", "erfolg": "arkade_lichtleiter_landung", "laenge": 310, "tempo_ruhig": 1.75, "tempo_normal": 2.05, "kettenknall": true, "kueste": true, "wellen": [0.3, 27, 0.13, 9],
+  "vorkommen": [
+    { "meter": 12, "art": "hinweis", "text": "hinweis_knaeuel" },
+    { "meter": 27, "art": "bruch" },
+    { "meter": 35, "art": "hinweis", "text": "hinweis_ende" },
+    { "meter": 36, "art": "krabbe" },
+    { "meter": 42, "art": "bruch" },
+    { "meter": 47, "art": "kiste", "hoehe": 7.8 },
+    { "meter": 54, "art": "bruch" },
+    { "meter": 64, "art": "knaeuel", "kabel": 5 },
+    { "meter": 90, "art": "bruch" },
+    { "meter": 116, "art": "bruch" },
+    { "meter": 140, "art": "kiste", "hoehe": 7.8 },
+    { "meter": 142, "art": "bruch" },
+    { "meter": 168, "art": "bruch" },
+    { "meter": 182, "art": "kiste", "hoehe": 7.8 },
+    { "meter": 194, "art": "bruch" },
+    { "meter": 208, "art": "krabbe" },
+    { "meter": 220, "art": "bruch" },
+    { "meter": 226, "art": "kiste", "hoehe": 7.8 },
+    { "meter": 244, "art": "bruch" },
+    { "meter": 247, "art": "krabbe" },
+    { "meter": 266, "art": "bruch" },
+    { "meter": 270, "art": "kiste", "hoehe": 7.8 },
+    { "meter": 284, "art": "bruch" },
+    { "meter": 302, "art": "bruch" }
+  ],
+  "kulisse": {
+    "zufall": 110, "wasser": "#12385a", "sand": "#93a3ae", "dichte": {"fels": 44, "saeule": 22, "tang": 30, "gras": 12},
+    "stuecke": [
+      { "modell": "geruest", "meter": 20, "tiefe": -11.339908472118218, "drehung": 11.235395524034296, "kippen": 0, "hoehe": 0, "farbe": "#55626e" },
+      { "modell": "geruest", "meter": 58, "tiefe": -11.393619363589698, "drehung": -3.2286327932619407, "kippen": 0, "hoehe": 0, "farbe": "#55626e" },
+      { "modell": "geruest", "meter": 96, "tiefe": -10.196936496960818, "drehung": -11.893887188690272, "kippen": 0, "hoehe": 0, "farbe": "#55626e" },
+      { "modell": "geruest", "meter": 143, "tiefe": -10.902868697057126, "drehung": -13.132565351439373, "kippen": 0, "hoehe": 0, "farbe": "#55626e" },
+      { "modell": "geruest", "meter": 187, "tiefe": -9.202042847529075, "drehung": -8.737104436615066, "kippen": 0, "hoehe": 0, "farbe": "#55626e" },
+      { "modell": "geruest", "meter": 231, "tiefe": -9.486909563316292, "drehung": -4.798390433029699, "kippen": 0, "hoehe": 0, "farbe": "#55626e" },
+      { "modell": "geruest", "meter": 276, "tiefe": -9.1577268116708, "drehung": -14.993001542959302, "kippen": 0, "hoehe": 0, "farbe": "#55626e" },
+      { "modell": "geruest", "meter": 318, "tiefe": -9.453794796838284, "drehung": -11.956068959322105, "kippen": 0, "hoehe": 0, "farbe": "#55626e" },
+      { "modell": "fass", "meter": 14, "tiefe": -2.4, "drehung": 65.44978596622278, "kippen": 0, "hoehe": 0, "farbe": "#c06a3c" },
+      { "modell": "fass", "meter": 72, "tiefe": -2.4, "drehung": 4.590159599906225, "kippen": 0, "hoehe": 0, "farbe": "#c06a3c" },
+      { "modell": "fass", "meter": 121, "tiefe": -2.4, "drehung": 157.37982792728752, "kippen": 0, "hoehe": 0, "farbe": "#c06a3c" },
+      { "modell": "fass", "meter": 166, "tiefe": -2.4, "drehung": 110.53241780192617, "kippen": 0, "hoehe": 0, "farbe": "#c06a3c" },
+      { "modell": "fass", "meter": 210, "tiefe": -2.4, "drehung": 26.739087359560457, "kippen": 0, "hoehe": 0, "farbe": "#c06a3c" },
+      { "modell": "fass", "meter": 254, "tiefe": -2.4, "drehung": 45.40639618027391, "kippen": 0, "hoehe": 0, "farbe": "#c06a3c" },
+      { "modell": "fass", "meter": 298, "tiefe": -2.4, "drehung": 62.53011828966628, "kippen": 0, "hoehe": 0, "farbe": "#c06a3c" }
+    ]
+  }
+}

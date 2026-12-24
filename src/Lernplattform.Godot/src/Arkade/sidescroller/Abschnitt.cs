@@ -69,6 +69,35 @@ public sealed record Werte
     public int AnkerGeduld { get; init; }
     /// <summary>So viele Schallringe haelt ein gelbes Kettenglied aus.</summary>
     public int GliedTreffer { get; init; }
+    /// <summary>Dampfventil: so lange zu, Warnung (kleine Stoesse am Ende davon), offen; halbe Breite der Saeule.</summary>
+    public float DampfAus { get; init; }
+    public float DampfWarnung { get; init; }
+    public float DampfAn { get; init; }
+    public float DampfBreite { get; init; }
+    /// <summary>Bohrer: so lange blinkt es am Bildrand, dann saust er quer durchs Bild; halbe Laenge und Dicke.</summary>
+    public float BohrerWarnung { get; init; }
+    public float BohrerTempo { get; init; }
+    public float BohrerLang { get; init; }
+    public float BohrerDick { get; init; }
+    /// <summary>Tiefsee: so weit links und rechts seiner Mitte zeigt der Scheinwerfer Brueche, bis zu dieser Hoehe ueber dem Kabel und so lange danach.</summary>
+    public float LampeBreite { get; init; }
+    public float LampeHoehe { get; init; }
+    public float LampeZeigt { get; init; }
+    /// <summary>Knaeuel: so weit vor dem linken Bildrand rollt es, Mitte ueber dem Kabel und Radius.</summary>
+    public float KnaeuelVorn { get; init; }
+    public float KnaeuelMitte { get; init; }
+    public float KnaeuelRadius { get; init; }
+    /// <summary>Ein Greifarm zielt so lange auf das Boot, steht dann so lange auf dem Punkt fest, stoesst zu und kommt zurueck; dazwischen liegt die Pause.</summary>
+    public float GreiferZielt { get; init; }
+    public float GreiferFest { get; init; }
+    public float GreiferStoesst { get; init; }
+    public float GreiferZurueck { get; init; }
+    public float GreiferPause { get; init; }
+    public float GreiferRadius { get; init; }
+    /// <summary>Sind alle Greifarme verheddert, liegt so lange ein loses Ende frei; so weit reicht der Greifarm dahin, und so lange zieht er.</summary>
+    public float KnaeuelOffen { get; init; }
+    public float EndeReichweite { get; init; }
+    public float KabelZieht { get; init; }
     public float KistenRadius { get; init; }
     public float BruchAbstand { get; init; }
     /// <summary>So lange leuchtet ein verdeckter Bruch nach einem Schallring.</summary>
@@ -78,8 +107,13 @@ public sealed record Werte
     public int PunkteGegner { get; init; }
     public int PunkteNetz { get; init; }
     public int PunkteAnker { get; init; }
+    public int PunkteKabel { get; init; }
+    public int PunkteKnaeuel { get; init; }
     public int PunkteKiste { get; init; }
     public int PunkteBalken { get; init; }
+
+    /// <summary>So viele offene Brueche schliessen sich von allein, wenn das Signal kommt (Ausbauteil).</summary>
+    public int Notflicken { get; init; }
 
     public static Werte Lesen(string json) => Daten.Lesen<Werte>(json);
 }
@@ -88,26 +122,36 @@ public sealed record Werte
 public sealed record Vorkommen
 {
     public float Meter { get; init; }
-    /// <summary><c>bruch</c>, <c>krabbe</c>, <c>qualle</c>, <c>mine</c>, <c>kiste</c>, <c>netz</c>, <c>anker</c> (kommt, sobald der Meter ins Bild rueckt), <c>tang</c> (dichter Bueschel ohne Bruch) oder <c>hinweis</c>.</summary>
+    /// <summary><c>bruch</c>, <c>krabbe</c>, <c>qualle</c>, <c>mine</c>, <c>kiste</c>, <c>netz</c>, <c>anker</c> (kommt, sobald der Meter ins Bild rueckt), <c>tang</c> (dichter Bueschel ohne Bruch),
+    /// <c>ventil</c> (Dampf im Takt), <c>bohrer</c> (saust quer durchs Bild), <c>stroemung</c>, <c>knaeuel</c> oder <c>hinweis</c>.</summary>
     public string Art { get; init; } = "";
-    /// <summary>Hoehe ueber dem Kabel (Qualle, Mine, Kiste, Mitte eines Netzes).</summary>
+    /// <summary>Hoehe ueber dem Kabel (Qualle, Mine, Kiste, Bohrer, Mitte eines Netzes) oder Hoehe der Dampfsaeule (Ventil).</summary>
     public float Hoehe { get; init; }
-    /// <summary>Nur Bruch: liegt unter dichtem Tang, erst das Echolot laesst ihn leuchten.</summary>
+    /// <summary>Nur Bruch: liegt unter dichtem Tang, erst das Echolot laesst ihn leuchten. In der Tiefsee: erloschen, Scheinwerfer oder Echolot zeigen ihn.</summary>
     public bool Verdeckt { get; init; }
     /// <summary>Nur Krabbe: gepanzert, erst eine Magnetmine vertreibt sie.</summary>
     public bool Panzer { get; init; }
     /// <summary>Nur Anker: welche Kettenglieder gelb und schwach sind, vom Anker aus gezaehlt (0 bis <see cref="Anker.OberstesGlied"/>).</summary>
     public int[] Glieder { get; init; } = [];
+    /// <summary>Nur Qualle und Ventil: an dieser Stelle ihres Takts beginnen sie; ohne Angabe ergibt er sich aus dem Meter.</summary>
+    public float? Takt { get; init; }
+    /// <summary>Nur Qualle: Farbe der leuchtenden Sorte; ohne Angabe die violette.</summary>
+    public string Farbe { get; init; } = "";
+    /// <summary>Nur Stroemung: Laenge und Richtung mit Staerke (Meter je Sekunde nach rechts und nach oben).</summary>
+    public float Laenge { get; init; }
+    public float[] Kraft { get; init; } = [];
+    /// <summary>Nur Knaeuel: so viele Kabel stecken darin.</summary>
+    public int Kabel { get; init; }
     /// <summary>Schluessel des Textes (Hinweis).</summary>
     public string Text { get; init; } = "";
 }
 
-/// <summary>Eine Mission (ein Abschnitt der Reise, am Tag oder bei Nacht) als Liste aus dem Paket (<c>abschnitte/01_riff.json</c>). Jede Datei dort steht auf der Starttafel.</summary>
+/// <summary>Eine Mission (ein Abschnitt der Reise, am Tag oder bei Nacht) als Liste aus dem Paket (<c>abschnitte/01_riff.json</c>). Jede Datei dort steht auf der Seekarte.</summary>
 public sealed record Abschnitt
 {
     public int Nummer { get; init; }
     public string Name { get; init; } = "";
-    /// <summary><c>tag</c> oder <c>nacht</c> (dunkel, mit Scheinwerfer).</summary>
+    /// <summary><c>tag</c>, <c>nacht</c> (dunkel, mit Scheinwerfer) oder <c>tiefsee</c> (fast schwarz).</summary>
     public string Licht { get; init; } = "tag";
     /// <summary>Schluessel des Textes „Schon gewusst?“ nach dem Schaffen.</summary>
     public string Wissen { get; init; } = "wissen";
@@ -121,16 +165,25 @@ public sealed record Abschnitt
     public float TempoNormal { get; init; }
     /// <summary>Wellen des Kabels: Hoehe und Laenge der grossen und der kleinen Welle.</summary>
     public float[] Wellen { get; init; } = [];
+    /// <summary>So steil faellt (negativ) oder steigt das Kabel, Meter je Meter; das Bild wandert mit und liegt um <see cref="Tiefer"/> Meter tiefer.</summary>
+    public float Gefaelle { get; init; }
+    public float Tiefer { get; init; }
+    /// <summary>Nach dem Schaffen kommt das Schlussbild an der Kueste.</summary>
+    public bool Kueste { get; init; }
     public IReadOnlyList<Vorkommen> Vorkommen { get; init; } = [];
     public Kulissenplan Kulisse { get; init; } = new();
 
-    public static readonly IReadOnlySet<string> Arten = new HashSet<string>(StringComparer.Ordinal) { "bruch", "krabbe", "qualle", "mine", "kiste", "netz", "anker", "tang", "hinweis" };
+    public static readonly IReadOnlySet<string> Arten = new HashSet<string>(StringComparer.Ordinal) { "bruch", "krabbe", "qualle", "mine", "kiste", "netz", "anker", "tang", "ventil", "bohrer", "stroemung", "knaeuel", "hinweis" };
 
-    public bool Nacht => Licht == "nacht";
+    public bool Nacht => Licht != "tag";
+    public bool Tiefsee => Licht == "tiefsee";
+
+    /// <summary>Mittlere Hoehe des Kabels ohne seine Wellen.</summary>
+    public float Grund(float meter) => Gefaelle * meter;
 
     /// <summary>Hoehe des Kabels an einem Meter.</summary>
     public float KabelHoehe(float meter) =>
-        (Wellen[0] * MathF.Sin(meter * MathF.Tau / Wellen[1])) + (Wellen[2] * MathF.Sin((meter * MathF.Tau / Wellen[3]) + 1.3f));
+        Grund(meter) + (Wellen[0] * MathF.Sin(meter * MathF.Tau / Wellen[1])) + (Wellen[2] * MathF.Sin((meter * MathF.Tau / Wellen[3]) + 1.3f));
 
     /// <summary>Liest und prueft: ein fehlerhaftes Paket ist ein klarer Fehler, nie ein halber Abschnitt.</summary>
     public static Abschnitt Lesen(string json)
@@ -140,7 +193,7 @@ public sealed record Abschnitt
         {
             throw new InvalidDataException("Abschnitt: Laenge, Tempo oder Wellen fehlen");
         }
-        if (a.Licht is not ("tag" or "nacht"))
+        if (a.Licht is not ("tag" or "nacht" or "tiefsee"))
         {
             throw new InvalidDataException($"Abschnitt: unbekanntes Licht „{a.Licht}“");
         }
@@ -153,6 +206,14 @@ public sealed record Abschnitt
             if (v.Art == "anker" ? v.Glieder.Length == 0 || v.Glieder.Distinct().Count() != v.Glieder.Length || v.Glieder.Any(g => g is < 0 or > Anker.OberstesGlied) : v.Glieder.Length > 0)
             {
                 throw new InvalidDataException($"Abschnitt: gelbe Glieder bei Meter {v.Meter} passen nicht (nur beim Anker, jedes einmal, 0 bis {Anker.OberstesGlied})");
+            }
+            if (v.Art == "stroemung" ? v.Laenge <= 0 || v.Kraft.Length != 2 : v.Laenge != 0 || v.Kraft.Length > 0)
+            {
+                throw new InvalidDataException($"Abschnitt: Laenge und Kraft bei Meter {v.Meter} passen nicht (beide nur bei der Stroemung)");
+            }
+            if (v.Art == "knaeuel" ? v.Kabel <= 0 : v.Kabel != 0)
+            {
+                throw new InvalidDataException($"Abschnitt: Kabel bei Meter {v.Meter} passen nicht (nur beim Knaeuel, mindestens eins)");
             }
         }
         return a;

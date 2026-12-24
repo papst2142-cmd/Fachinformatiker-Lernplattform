@@ -24,7 +24,8 @@ public sealed class Automatik(int reaktion = 15, bool mitEcholot = true, bool ke
             return default;
         }
         var (x, y, echolot, greifarm) = _spaeter.Dequeue();
-        return new Eingabe(Math.Clamp((x - r.BootX) * 0.7f, -1, 1), Math.Clamp((y - r.BootY) * 0.7f, -1, 1), echolot, greifarm);
+        // gegen die Stroemung haelt er dagegen
+        return new Eingabe(Math.Clamp(((x - r.BootX) * 0.7f) - (r.StromX / r.Werte.BootTempo), -1, 1), Math.Clamp(((y - r.BootY) * 0.7f) - (r.StromY / r.Werte.BootTempo), -1, 1), echolot, greifarm);
     }
 
     private (float X, float Y, bool Echolot, bool Greifarm) Entscheiden(Regeln r)
@@ -75,7 +76,7 @@ public sealed class Automatik(int reaktion = 15, bool mitEcholot = true, bool ke
             (zx, zy) = (bruch.Meter, a.KabelHoehe(bruch.Meter) + w.MindestHoehe + 0.6f);
             greif = MathF.Abs(r.BootX - bruch.Meter) < 1.0f && r.BootY - a.KabelHoehe(bruch.Meter) < w.FlickHoehe;
         }
-        else if (mitEcholot && a.Vorkommen.Any(v => (v.Verdeckt || v.Art == "tang") && v.Meter > r.BootX - 1f && v.Meter < r.Rechts))
+        else if (mitEcholot && !a.Tiefsee && a.Vorkommen.Any(v => (v.Verdeckt || v.Art == "tang") && v.Meter > r.BootX - 1f && v.Meter < r.Rechts))
         {
             // Tang in Sicht: hineinhorchen (ob ein Bruch darunter liegt, weiss er nicht)
             echo = true;
@@ -100,6 +101,25 @@ public sealed class Automatik(int reaktion = 15, bool mitEcholot = true, bool ke
                 (zx, greif) = (anker.X - 3.4f, false);
             }
         }
+        // Tiefsee: ohne sichtbares Ziel tief bleiben, damit der Scheinwerfer das Kabel absucht
+        if (a.Tiefsee && bruch is null && kiste is null)
+        {
+            zy = a.KabelHoehe(zx) + 3f;
+        }
+        // Knaeuel: loses Ende holen, sonst hoch vor ihm bleiben und jedem Griff ausweichen
+        if (r.Knaeuel is { Da: true } berg && !eilig)
+        {
+            if (berg.Zustand == KnaeuelZustand.Offen && mitEcholot)
+            {
+                var (ex, ey) = r.EndeOrt(berg);
+                return (ex - 1.2f, ey, false, Weit(ex, ey, r) < w.EndeReichweite);
+            }
+            if (bruch is null)
+            {
+                (zx, zy, echo) = (r.Links + 9f, a.KabelHoehe(r.Links + 9f) + 5.2f, false);
+            }
+            zx = MathF.Min(zx, berg.X - w.KnaeuelRadius - 3f);
+        }
         // Netz: haengt er drin oder liegt eins ueber dem Bruch, aufschneiden; sonst drumherum
         var netz = r.Netze.Where(n => !n.Weg && n.X > r.Signal && MathF.Abs(n.X - r.BootX) < w.NetzBreite + 2.6f).MinBy(n => MathF.Abs(n.X - r.BootX));
         if (r.AmArm is null && netz is not null)
@@ -114,6 +134,29 @@ public sealed class Automatik(int reaktion = 15, bool mitEcholot = true, bool ke
         foreach (var q in r.Quallen.Where(q => !q.Weg && (q.FeldAn || q.Warnt) && Weit(q.X, q.Y, r) < w.QualleFeld + 2.2f))
         {
             (zx, zy, greif) = (zx + ((r.BootX - q.X) * 2f), zy + ((r.BootY - q.Y) * 2f), false);
+        }
+        // Dampf: vor der Saeule warten, bis sie zu ist
+        foreach (var v in r.Ventile.Where(v => v.Meter > r.Links && v.Meter < r.Rechts && (v.An || v.Warnt || v.Takt > w.DampfAus - w.DampfWarnung - 0.7f)))
+        {
+            var rand = w.DampfBreite + w.BootRadius + 0.5f;
+            var seite = r.BootX < v.Meter ? -1f : 1f;
+            if (r.BootY < a.KabelHoehe(v.Meter) + v.Hoch + 1.2f && (zx - v.Meter) * seite < rand && (r.AmBruch is null || MathF.Abs(r.BootX - v.Meter) < rand))
+            {
+                (zx, greif) = (v.Meter + (seite * (rand + 0.4f)), greif && MathF.Abs(r.BootX - v.Meter) >= rand);
+            }
+        }
+        foreach (var b in r.AlleBohrer.Where(b => b.Zustand is BohrerZustand.Warnt or BohrerZustand.Saust && b.X >= 0 && (b.Zustand == BohrerZustand.Warnt || b.X > r.BootX - 1f)))
+        {
+            if (MathF.Abs(r.BootY - b.Y) < 2.4f || MathF.Abs(zy - b.Y) < 2.2f)
+            {
+                var unten = b.Y - 2.6f > a.KabelHoehe(r.BootX) + w.MindestHoehe;
+                (zy, greif) = (unten && (r.BootY < b.Y || b.Y + 2.6f > r.Decke) ? b.Y - 2.8f : b.Y + 2.8f, false);
+            }
+        }
+        foreach (var g in r.Knaeuel?.Greifer.Where(g => g.Fest || g.Zustand == GreiferZustand.Stoesst) ?? [])
+        {
+            var hoch = r.BootY + 3f < r.Decke;
+            (zx, zy, greif) = (r.BootX, r.BootY + (hoch ? 3.5f : -3.5f), false);
         }
         foreach (var m in r.Minen.Where(m => m.Zustand == MinenZustand.Treibt && Weit(m.X, m.Y, r) < 2.9f))
         {

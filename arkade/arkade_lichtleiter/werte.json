@@ -10,7 +10,13 @@
   "mine_radius": 0.75, "greif_weite": 2.9, "wurf_tempo": 30, "wurf_weite": 13, "wurf_voraus": 12, "knall_weite": 2.6, "knall_pause": 0.18,
   "netz_breite": 1.9, "netz_hoehe": 2.1, "netz_fahrt": 0.22, "netz_dauer": 0.9,
   "anker_vorn": 17.5, "anker_hoch": 5, "anker_pause": 2.6, "anker_warnung": 1.1, "anker_senkt": 0.8, "anker_schleift": 5.4, "anker_reisst": 3.8, "anker_geduld": 3, "glied_treffer": 3,
+  "dampf_aus": 3.3, "dampf_warnung": 0.8, "dampf_an": 1.6, "dampf_breite": 0.75,
+  "bohrer_warnung": 1.5, "bohrer_tempo": 19, "bohrer_lang": 1.6, "bohrer_dick": 0.55,
+  "lampe_breite": 2.6, "lampe_hoehe": 5.2, "lampe_zeigt": 4,
+  "knaeuel_vorn": 19.6, "knaeuel_mitte": 2.9, "knaeuel_radius": 2.7, "greifer_zielt": 0.7, "greifer_fest": 0.65, "greifer_stoesst": 0.25, "greifer_zurueck": 0.9, "greifer_pause": 1.5, "greifer_radius": 0.9,
+  "knaeuel_offen": 7, "ende_reichweite": 2.4, "kabel_zieht": 1.5,
   "kisten_radius": 0.7, "bruch_abstand": 3.5,
   "echolot_zeigt": 5, "echolot_sicht": 1,
-  "punkte_bruch": 100, "punkte_gegner": 50, "punkte_netz": 25, "punkte_anker": 150, "punkte_kiste": 75, "punkte_balken": 200
+  "punkte_bruch": 100, "punkte_gegner": 50, "punkte_netz": 25, "punkte_anker": 150, "punkte_kabel": 100, "punkte_knaeuel": 500, "punkte_kiste": 75, "punkte_balken": 200,
+  "notflicken": 0
 }

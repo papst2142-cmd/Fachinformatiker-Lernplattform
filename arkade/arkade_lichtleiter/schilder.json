@@ -12,5 +12,15 @@
   "hinweis_netz": {"breite": 6.8, "zeilen": [{"text": "Netz schneiden", "tasten": ["greifarm"]}, {"text": "Hineinschweben und halten", "tasten": []}]},
   "hinweis_netzbruch": {"breite": 6.6, "zeilen": [{"text": "Netz über dem Bruch", "tasten": []}, {"text": "Erst schneiden, dann flicken", "tasten": []}]},
   "hinweis_anker": {"breite": 6.6, "zeilen": [{"text": "Schleppanker", "tasten": []}, {"text": "Er reißt das Kabel auf", "tasten": []}]},
-  "hinweis_glied": {"breite": 7.2, "zeilen": [{"text": "Kette sprengen", "tasten": ["echolot"]}, {"text": "Triff die gelben Glieder", "tasten": []}]}
+  "hinweis_glied": {"breite": 7.2, "zeilen": [{"text": "Kette sprengen", "tasten": ["echolot"]}, {"text": "Triff die gelben Glieder", "tasten": []}]},
+  "hinweis_schwarm": {"breite": 6.6, "zeilen": [{"text": "Quallenschwarm", "tasten": []}, {"text": "Der Strom geht an und aus", "tasten": []}]},
+  "hinweis_takt": {"breite": 6.6, "zeilen": [{"text": "Wegschieben", "tasten": ["echolot"]}, {"text": "Oder warten, bis er aus ist", "tasten": []}]},
+  "hinweis_dunkel": {"breite": 6.6, "zeilen": [{"text": "Fast kein Licht", "tasten": []}, {"text": "Fliege tief, das Licht hilft", "tasten": []}]},
+  "hinweis_erloschen": {"breite": 6.7, "zeilen": [{"text": "Brüche suchen", "tasten": ["echolot"]}, {"text": "Manche leuchten nicht", "tasten": []}]},
+  "hinweis_dampf": {"breite": 6.4, "zeilen": [{"text": "Dampfventil", "tasten": []}, {"text": "Warte, bis der Dampf stoppt", "tasten": []}]},
+  "hinweis_bohrer": {"breite": 5.9, "zeilen": [{"text": "Bohrer", "tasten": []}, {"text": "Blinkt es rechts, weiche aus", "tasten": []}]},
+  "hinweis_stroemung": {"breite": 6.2, "zeilen": [{"text": "Strömung", "tasten": []}, {"text": "Sie drückt dein Boot weg", "tasten": []}]},
+  "hinweis_festhalten": {"breite": 6.9, "zeilen": [{"text": "Festhalten", "tasten": ["greifarm"]}, {"text": "Am Bruch hältst du stand", "tasten": []}]},
+  "hinweis_knaeuel": {"breite": 6.4, "zeilen": [{"text": "Das Knäuel greift nach dir", "tasten": []}, {"text": "Weiche aus, bis es klemmt", "tasten": []}]},
+  "hinweis_ende": {"breite": 7.0, "zeilen": [{"text": "Kabel ziehen", "tasten": ["greifarm"]}, {"text": "Am hellen Ende halten", "tasten": []}]}
 }

@@ -1,7 +1,8 @@
 using Lernplattform.GodotSpiel.Arkade.SideScroller;
 using Lichtleiter.Werkzeug;
 
-// Aufruf: dotnet run -- <Paketordner> [ruhig|normal <aufzeichnung> [<mission>]]. Rueckgabe 0 = alles gruen. Mit Aufzeichnung: schreibt die Eingaben
+// Aufruf: dotnet run -- <Paketordner> [<mission>|allgemein | ruhig|normal <aufzeichnung> [<mission>]]. Mit Mission oder „allgemein“ laeuft nur dieser Teil
+// (pruefen.sh laesst alle Teile nebeneinander laufen). Rueckgabe 0 = alles gruen. Mit Aufzeichnung: schreibt die Eingaben
 // des automatischen Spielers fuer --wiedergabe im Spiel.
 var ordner = args[0];
 var werte = Werte.Lesen(File.ReadAllText(Path.Combine(ordner, "werte.json")));
@@ -37,7 +38,7 @@ void Pruefe(string was, bool gut, string wert)
 void Unversehrt(Regeln r)
 {
     if (!float.IsFinite(r.BootX + r.BootY) || r.BootX < r.Links || r.BootX > r.Rechts || r.BootY < abschnitt.KabelHoehe(r.BootX) + werte.MindestHoehe - 0.001f
-        || r.BootY > werte.FeldHoehe || r.Balken < 0 || r.Balken > werte.Balken || r.Brueche.Any(b => b.Fortschritt is < 0 or > 1)
+        || r.BootY > r.Decke + 0.001f || r.Balken < 0 || r.Balken > werte.Balken || r.Brueche.Any(b => b.Fortschritt is < 0 or > 1)
         || r.Minen.Count(m => m.Zustand == MinenZustand.AmArm) > 1 || r.Krabben.Any(k => k.Schnitte > werte.KrabbeSchnitte))
     {
         throw new InvalidOperationException($"Spiel ausserhalb seiner Regeln bei {r.Zeit:0.00} s");
@@ -63,7 +64,8 @@ if (args.Length >= 3)
     return 0;
 }
 
-foreach (var (mission, a) in missionen)
+var teil = args.Length == 2 ? args[1] : "";
+foreach (var (mission, a) in missionen.Where(m => teil.Length == 0 || m.Name == teil))
 {
     abschnitt = a;
     foreach (var ruhig in new[] { true, false })
@@ -78,7 +80,7 @@ foreach (var (mission, a) in missionen)
         }
         var nichts = Spiele(ruhig, _ => default);
         Pruefe($"{mission}: {stufe}, Gegenprobe: wer nichts tut, verliert", nichts.R.Ausgang == Ausgang.Verloren, Kurz(nichts));
-        if (a.Vorkommen.Any(v => v.Verdeckt))
+        if (!a.Tiefsee && a.Vorkommen.Any(v => v.Verdeckt))
         {
             var taub = Spiele(ruhig, new Automatik(15, mitEcholot: false).Naechste);
             Pruefe($"{mission}: {stufe}, ohne Echolot findet man die verdeckten Brueche nicht", taub.R.Ausgang == Ausgang.Verloren && taub.Zahl.GetValueOrDefault(Ereignis.Entdeckt) == 0, Kurz(taub));
@@ -89,6 +91,14 @@ foreach (var (mission, a) in missionen)
             var ueber = a.Vorkommen.Where(v => v.Art == "netz" && a.Vorkommen.Any(b => b.Art == "bruch" && b.Meter == v.Meter)).Select(v => v.Meter).ToHashSet();
             var geflickt = mit.R.Brueche.Where(b => b.Geflickt && ueber.Contains(b.Meter)).ToList();
             Pruefe($"{mission}: {stufe}, unter einem Netz wird erst nach dem Aufschneiden geflickt", geflickt.Count > 0 && geflickt.All(b => mit.R.Netze.Single(n => n.X == b.Meter).Weg), $"{geflickt.Count} von {ueber.Count} Bruechen, {mit.Zahl.GetValueOrDefault(Ereignis.NetzWeg)} von {mit.R.Netze.Count} Netzen geschnitten");
+        }
+        if (a.Vorkommen.FirstOrDefault(v => v.Art == "knaeuel") is { } kn)
+        {
+            foreach (var reaktion in new[] { 15, 30 })
+            {
+                var mit = Spiele(ruhig, new Automatik(reaktion).Naechste);
+                Pruefe($"{mission}: {stufe}, {reaktion / 60.0:0.00} s Reaktion, jedes Kabel kommt aus dem Knaeuel", mit.R.Knaeuel is { Zustand: KnaeuelZustand.Zerfallen, Kabel: 0 } && mit.Zahl[Ereignis.KabelGezogen] == kn.Kabel, $"{mit.Zahl.GetValueOrDefault(Ereignis.KabelGezogen)} von {kn.Kabel} Kabeln, {mit.Zahl.GetValueOrDefault(Ereignis.GreiferVerheddert)} von {mit.Zahl.GetValueOrDefault(Ereignis.GreiferStoesst)} Griffen ins Leere");
+            }
         }
         if (a.Vorkommen.Any(v => v.Art == "anker"))
         {
@@ -109,7 +119,8 @@ foreach (var (mission, a) in missionen)
         {
             // hier wirft er auch mal eine Mine nur weg, dafuer trifft ein Knall mehrere
             Pruefe($"{mission}: {stufe}, gezielt geworfene Minen treffen", wuerfe > 0 && treffer > 0 && daneben == 0, $"{wuerfe} Wuerfe, {treffer} Gegner, {daneben} daneben");
-            foreach (var reaktion in new[] { 15, 30 })
+            // nur wo Minen das Thema sind, muss es sich auch lohnen
+            foreach (var reaktion in a.Vorkommen.Count(v => v.Panzer) >= 5 ? new[] { 15, 30 } : [])
             {
                 var mit = Spiele(ruhig, new Automatik(reaktion).Naechste);
                 var nie = Spiele(ruhig, new Automatik(reaktion, wirft: false).Naechste);
@@ -238,13 +249,19 @@ static string Streuung(List<float> l)
     return $"{s.Count} Wuerfe, Mitte {s[s.Count / 2]:0.000}, 90 von 100 bis {s[s.Count * 9 / 10]:0.000}, hoechstens {s[^1]:0.000} m daneben";
 }
 
-foreach (var (mission, a) in missionen.Where(m => m.Abschnitt.Vorkommen.Count(v => v.Art == "mine") >= 5))
+foreach (var (mission, a) in missionen.Where(m => (teil.Length == 0 || m.Name == teil) && m.Abschnitt.Vorkommen.Count(v => v.Art == "mine") >= 5))
 {
     var (nah, fern, linie) = Werfen(a, 0);
     Pruefe($"{mission}: geworfene Mine knallt genau am Mauszeiger", nah.Count > 200 && nah.Max() < 0.01f, Streuung(nah));
     Pruefe($"{mission}: zu weit gezeigt, landet sie am Rand der Reichweite", fern.Count > 0 && fern.Max() < 0.05f, $"{fern.Count} Wuerfe");
     Pruefe($"{mission}: die Zielmarke stand dort, wo es knallt", linie < 0.5f, $"hoechstens {linie:0.000} m, so weit faehrt das Boot in dem einen Bild des Drucks");
     Pruefe($"{mission}: Gegenprobe, ein um 0,5 m falscher Punkt faellt auf", Werfen(a, 0.5f).Nah.Min() > 0.4f, "ja");
+}
+
+if (teil.Length > 0 && teil != "allgemein")
+{
+    Console.WriteLine(rot == 0 ? "TEIL GRUEN" : $"TEIL ROT: {rot}");
+    return rot == 0 ? 0 : 1;
 }
 
 // Treibnetz: bremst das Boot, bis der Greifarm es aufschneidet
@@ -285,6 +302,101 @@ Pruefe("Anker: unzerstoerbar, nach einigen Malen faehrt das Schiff weiter", eise
 var gelb = AmAnker((r, k) => r.GliedOrt(k, (k.Glieder.FirstOrDefault(g => !g.Auf) ?? k.Glieder[0]).Platz));
 Pruefe("Anker: sind alle gelben Glieder offen, reisst die Kette", gelb.R.AlleAnker[0].Zustand == AnkerZustand.Gefallen && gelb.R.Punkte == (2 * werte.PunkteGegner) + werte.PunkteAnker, $"nach {gelb.R.AlleAnker[0].Aufgesetzt}-mal Aufsetzen, {gelb.R.Punkte} Punkte");
 
+// Kleine eigene Strecken fuer jede Maschine: flaches Kabel, nur das eine darauf
+Regeln Strecke(string vorkommen, Werte? w = null, string dazu = "") =>
+    new(Abschnitt.Lesen("{\"laenge\":400,\"tempo_ruhig\":2,\"tempo_normal\":2,\"wellen\":[0,1,0,1]" + dazu + ",\"vorkommen\":[" + vorkommen + "]}"), w ?? werte with { Balken = 1000 }, false);
+
+// steuert das Boot zu einem Punkt und zaehlt Treffer
+int Halten(Regeln r, float dauer, Func<Regeln, (float X, float Y)> wohin, bool echolot = false, bool greifarm = false)
+{
+    var lahm = 0;
+    for (var i = 0; i < dauer * 60; i++)
+    {
+        var (x, y) = wohin(r);
+        lahm += r.Schritt(new Eingabe(Math.Clamp(x - r.BootX, -1, 1), Math.Clamp(y - r.BootY, -1, 1), echolot, greifarm)).Count(m => m.Art == Ereignis.Lahm);
+    }
+    return lahm;
+}
+
+// Dampf: sperrt im Takt, darueber und in den Pausen ist frei
+var umlauf = werte.DampfAus + werte.DampfAn;
+int Dampf(float hoehe) => Halten(Strecke("{\"meter\":16,\"art\":\"ventil\",\"hoehe\":4,\"takt\":0}"), umlauf * 2, _ => (16, hoehe));
+Pruefe("Dampf: wer in der Saeule steht, wird getroffen, darueber nicht", Dampf(2.5f) >= 1 && Dampf(6.5f) == 0, $"{Dampf(2.5f)} und {Dampf(6.5f)} Treffer in zwei Umlaeufen");
+var zu = Strecke("{\"meter\":16,\"art\":\"ventil\",\"hoehe\":9,\"takt\":0}");
+Pruefe("Dampf: in der Pause kommt man hindurch", Halten(zu, 2.7f, _ => (16, 3)) == 0 && zu.BootX > 14, $"{werte.DampfAus:0.0} s frei, davon {werte.DampfWarnung:0.0} s Warnung");
+
+// Bohrer: Warnung, dann eine gerade Bahn
+(int Treffer, float Vorher) Bohren(float hoehe)
+{
+    var r = Strecke("{\"meter\":24,\"art\":\"bohrer\",\"hoehe\":4}");
+    var (treffer, warnt, trifft) = (0, 0f, 0f);
+    while (r.AlleBohrer[0].Zustand != BohrerZustand.Weg)
+    {
+        foreach (var m in r.Schritt(new Eingabe(0, Math.Clamp(hoehe - r.BootY, -1, 1), false, false)))
+        {
+            warnt = m.Art == Ereignis.BohrerWarnt ? r.Zeit : warnt;
+            (treffer, trifft) = m.Art == Ereignis.Lahm ? (treffer + 1, r.Zeit) : (treffer, trifft);
+        }
+    }
+    return (treffer, trifft - warnt);
+}
+
+var (imWeg, daneben2) = (Bohren(4), Bohren(6.2f));
+Pruefe("Bohrer: trifft nur auf seiner Bahn und kuendigt sich an", imWeg.Treffer == 1 && daneben2.Treffer == 0 && imWeg.Vorher > 1.5f, $"{imWeg.Vorher:0.00} s vom ersten Blinken bis zum Treffer in der Bildmitte");
+
+// Stroemung: drueckt das freie Boot weg, der Greifarm am Bruch haelt es
+float Treiben(string kraft, bool andocken)
+{
+    var r = Strecke("{\"meter\":14,\"art\":\"bruch\"},{\"meter\":5,\"art\":\"stroemung\",\"laenge\":200,\"kraft\":" + kraft + "}", werte with { Balken = 1000, FlickDauer = 60 });
+    Halten(r, andocken ? 2.5f : 1.5f, _ => (14, 1.6f), greifarm: andocken);
+    for (var i = 0; i < 60; i++)
+    {
+        r.Schritt(new Eingabe(0, 0, false, andocken));
+    }
+    var von = r.BootX - (andocken ? 0 : r.Links);
+    for (var i = 0; i < 60; i++)
+    {
+        r.Schritt(new Eingabe(0, 0, false, andocken));
+    }
+    return r.BootX - (andocken ? 0 : r.Links) - von;
+}
+
+var (still, treibt, fest) = (Treiben("[0,0]", false), Treiben("[-4,0]", false), Treiben("[-4,0]", true));
+Pruefe("Stroemung: treibt das freie Boot ab, am Bruch haelt der Greifarm es fest", MathF.Abs(still) < 0.3f && treibt < -3f && MathF.Abs(fest) < 0.2f, $"in 1 s frei {treibt:0.0} m, ohne Stroemung {still:0.0} m, am Bruch {fest:0.0} m");
+
+// Tiefsee: tief geflogen findet der Scheinwerfer erloschene Brueche, hoch geflogen nur das Echolot
+int Finden(float hoehe, bool echolot)
+{
+    var r = Strecke("{\"meter\":40,\"art\":\"bruch\",\"verdeckt\":true},{\"meter\":60,\"art\":\"bruch\",\"verdeckt\":true}", dazu: ",\"licht\":\"tiefsee\"");
+    var funde = 0;
+    while (r.Signal < 62)
+    {
+        funde += r.Schritt(new Eingabe(0, Math.Clamp(hoehe - r.BootY, -1, 1), echolot, false)).Count(m => m.Art == Ereignis.Entdeckt);
+    }
+    return funde;
+}
+
+Pruefe("Tiefsee: tief findet der Scheinwerfer jeden erloschenen Bruch, hoch oben nur das Echolot", Finden(3, false) >= 2 && Finden(7, false) == 0 && Finden(7, true) >= 2, $"tief {Finden(3, false)}, hoch {Finden(7, false)}, hoch mit Echolot {Finden(7, true)} Funde bei 2 Bruechen");
+
+// Knaeuel: wer nicht ausweicht oder nur Ringe schickt, zieht nichts heraus, und jedes Kabel darin kostet einen Balken
+(Regeln R, int Balken) AmKnaeuel(Eingabe e)
+{
+    var r = new Regeln(Abschnitt.Lesen("{\"laenge\":120,\"tempo_ruhig\":2,\"tempo_normal\":2,\"wellen\":[0,1,0,1],\"vorkommen\":[{\"meter\":24,\"art\":\"knaeuel\",\"kabel\":3}]}"), werte with { Balken = 9 }, false);
+    while (r.Ausgang == Ausgang.Laeuft)
+    {
+        r.Schritt(e);
+    }
+    return (r, 9 - r.Balken);
+}
+
+var ringe = AmKnaeuel(new Eingabe(0, 0.2f, true, false));
+Pruefe("Knaeuel: das Echolot allein zieht kein Kabel, jedes kostet am Ende einen Balken", ringe.R.Knaeuel!.Kabel == 3 && ringe.Balken == 3, $"{ringe.R.Knaeuel.Kabel} Kabel uebrig, {ringe.Balken} Balken weniger");
+
+// Notflicken (Ausbauteil) schliesst genau so viele offene Brueche
+var not = Strecke("{\"meter\":10,\"art\":\"bruch\"},{\"meter\":15,\"art\":\"bruch\"},{\"meter\":20,\"art\":\"bruch\"}", werte with { Notflicken = 2 });
+Halten(not, 12, r => (r.BootX, 8));
+Pruefe("Notflicken: zwei von drei Bruechen schliessen sich", not.Balken == werte.Balken - 1, $"{werte.Balken - not.Balken} Balken verloren");
+
 // Das U-Boot (Form, Kuppel, Lampe, Farben) und die Fische sind von Nico abgenommen und bleiben, wie sie sind
 foreach (var zeile in File.ReadLines(Path.Combine(AppContext.BaseDirectory, "abgenommen.sha256")).Where(z => z.Length > 0 && z[0] != '#'))
 {
@@ -301,6 +413,8 @@ foreach (var (was, json) in new[]
     ("ohne Laenge", "{}"),
     ("Anker ohne gelbes Glied", "{\"laenge\":10,\"tempo_ruhig\":1,\"tempo_normal\":1,\"wellen\":[0,1,0,1],\"vorkommen\":[{\"meter\":1,\"art\":\"anker\"}]}"),
     ("gelbes Glied zu hoch", "{\"laenge\":10,\"tempo_ruhig\":1,\"tempo_normal\":1,\"wellen\":[0,1,0,1],\"vorkommen\":[{\"meter\":1,\"art\":\"anker\",\"glieder\":[9]}]}"),
+    ("Stroemung ohne Kraft", "{\"laenge\":10,\"tempo_ruhig\":1,\"tempo_normal\":1,\"wellen\":[0,1,0,1],\"vorkommen\":[{\"meter\":1,\"art\":\"stroemung\",\"laenge\":5}]}"),
+    ("Knaeuel ohne Kabel", "{\"laenge\":10,\"tempo_ruhig\":1,\"tempo_normal\":1,\"wellen\":[0,1,0,1],\"vorkommen\":[{\"meter\":1,\"art\":\"knaeuel\"}]}"),
     ("unbekanntes Licht", "{\"laenge\":10,\"tempo_ruhig\":1,\"tempo_normal\":1,\"wellen\":[0,1,0,1],\"licht\":\"abend\"}"),
 })
 {

@@ -38,6 +38,18 @@ public enum Ereignis
     GliedGetroffen,
     GliedAuf,
     AnkerFaellt,
+    Dampf,
+    BohrerWarnt,
+    BohrerSaust,
+    StroemungBeginn,
+    KnaeuelKommt,
+    GreiferZielt,
+    GreiferStoesst,
+    GreiferVerheddert,
+    EndeFrei,
+    KabelGezogen,
+    KnaeuelWeg,
+    Notgeflickt,
     Hinweis,
     Geschafft,
     Verloren,
@@ -50,7 +62,7 @@ public sealed class Bruch(float meter, bool gerissen, bool verdeckt = false)
     public float Meter { get; } = meter;
     /// <summary>Erst im Spiel entstanden, durch eine Krabbe oder den Schleppanker.</summary>
     public bool Gerissen { get; } = gerissen;
-    /// <summary>Liegt unter dichtem Tang.</summary>
+    /// <summary>Liegt unter dichtem Tang oder ist in der Tiefsee erloschen.</summary>
     public bool Verdeckt { get; } = verdeckt;
     /// <summary>So viele Sekunden leuchtet er nach dem letzten Schallring noch.</summary>
     public float Gezeigt { get; internal set; }
@@ -81,8 +93,9 @@ public sealed class Krabbe(float meter, bool panzer = false)
     public bool Weg => Flucht > 0;
 }
 
-public sealed class Qualle(float x, float hoehe, float takt)
+public sealed class Qualle(float x, float hoehe, float takt, string farbe = "")
 {
+    public string Farbe { get; } = farbe;
     public float X { get; internal set; } = x;
     public float Y { get; internal set; }
     public float Hoehe { get; internal set; } = hoehe;
@@ -220,7 +233,7 @@ public sealed class Ring
 /// spielt der automatische Spieler der Pruefung (<c>werkzeuge/arkade_lichtleiter/pruefung</c>) genau dieses Spiel. Alle Zahlen kommen
 /// aus dem Paket (<see cref="Werte"/>, <see cref="Abschnitt"/>); die Anzeige (<see cref="LichtleiterSpiel"/>) liest nur.
 /// </summary>
-public sealed class Regeln
+public sealed partial class Regeln
 {
     /// <summary>Ein Rechenschritt in Sekunden.</summary>
     public const float Takt = 1f / 60f;
@@ -241,13 +254,15 @@ public sealed class Regeln
     private bool _greifarmVorher;
     private float _dockVersatz;
 
-    public Regeln(Abschnitt abschnitt, Werte werte, bool ruhig)
+    /// <param name="mit">Balken und Punkte aus der vorigen Etappe der Endlosfahrt.</param>
+    public Regeln(Abschnitt abschnitt, Werte werte, bool ruhig, (int Balken, int Punkte)? mit = null)
     {
         _a = abschnitt;
         _w = werte;
         Ruhig = ruhig;
         Tempo = ruhig ? abschnitt.TempoRuhig : abschnitt.TempoNormal;
-        Balken = werte.Balken;
+        (Balken, Punkte) = mit ?? (werte.Balken, 0);
+        Notflicken = werte.Notflicken;
         foreach (var v in abschnitt.Vorkommen)
         {
             var y = abschnitt.KabelHoehe(v.Meter) + v.Hoehe;
@@ -255,11 +270,15 @@ public sealed class Regeln
             {
                 case "bruch": _brueche.Add(new Bruch(v.Meter, false, v.Verdeckt)); break;
                 case "krabbe": _krabben.Add(new Krabbe(v.Meter, v.Panzer) { Pause = werte.KrabbePause }); break;
-                case "qualle": _quallen.Add(new Qualle(v.Meter, v.Hoehe, v.Meter % (werte.QualleAn + werte.QualleAus)) { Y = y }); break;
+                case "qualle": _quallen.Add(new Qualle(v.Meter, v.Hoehe, (v.Takt ?? v.Meter) % (werte.QualleAn + werte.QualleAus), v.Farbe) { Y = y }); break;
                 case "mine": _minen.Add(new Mine(v.Meter, y)); break;
                 case "kiste": _kisten.Add(new Kiste(v.Meter, y)); break;
                 case "netz": _netze.Add(new Treibnetz(v.Meter, y)); break;
                 case "anker": _anker.Add(new Anker(v.Meter, v.Glieder)); break;
+                case "ventil": _ventile.Add(new Ventil(v.Meter, v.Hoehe) { Takt = (v.Takt ?? v.Meter) % (werte.DampfAus + werte.DampfAn) }); break;
+                case "bohrer": _bohrer.Add(new Bohrer(v.Meter, y)); break;
+                case "stroemung": _stroemungen.Add(new Stroemung(v.Meter, v.Laenge, v.Kraft[0], v.Kraft[1])); break;
+                case "knaeuel": Knaeuel = new Knaeuel(v.Meter, v.Kabel); break;
             }
         }
         _hinweise = new Queue<Vorkommen>(abschnitt.Vorkommen.Where(v => v.Art == "hinweis").OrderBy(v => v.Meter));
@@ -302,6 +321,10 @@ public sealed class Regeln
     public IReadOnlyList<Treibnetz> Netze => _netze;
     public IReadOnlyList<Anker> AlleAnker => _anker;
     public IReadOnlyList<Ring> Ringe => _ringe;
+    /// <summary>So hoch darf das Boot steigen: das Bild wandert mit dem Gefaelle.</summary>
+    public float Decke => _a.Grund((Links + Rechts) / 2) + _w.FeldHoehe - _w.PlatzOben - _a.Tiefer;
+    /// <summary>So viele Brueche schliessen sich noch von allein.</summary>
+    public int Notflicken { get; private set; }
 
     /// <summary>Ein Schritt. Die Liste gilt bis zum naechsten Aufruf.</summary>
     public IReadOnlyList<Meldung> Schritt(Eingabe e)
@@ -332,6 +355,10 @@ public sealed class Regeln
         QuallenBewegen();
         MinenBewegen();
         AnkerBewegen();
+        VentileBewegen();
+        BohrerBewegen();
+        KnaeuelBewegen();
+        LampeZeigen();
         KistenSammeln();
         SignalPruefen();
         return _meldungen;
@@ -353,10 +380,11 @@ public sealed class Regeln
         if (!e.Greifarm || AmArm is not null)
         {
             AmNetz = null;
+            AmEnde = false;
             BruchLoslassen();
             return;
         }
-        if (AmBruch is null && NetzSchneiden())
+        if (AmBruch is null && (EndeZiehen() || NetzSchneiden()))
         {
             return;
         }
@@ -503,11 +531,12 @@ public sealed class Regeln
         {
             // im Netz haengt das Boot fast fest, waehrend das Bild weiterwandert
             var frei = ImNetz is null ? 1f : _w.NetzFahrt;
-            BootX += (Tempo + BootVX) * frei * Takt;
-            BootY += BootVY * frei * Takt;
+            StroemungSpueren();
+            BootX += (Tempo + BootVX + StromX) * frei * Takt;
+            BootY += (BootVY + StromY) * frei * Takt;
         }
         BootX = Math.Clamp(BootX, Links + 1.6f, Rechts - 1.6f);
-        BootY = Math.Clamp(BootY, _a.KabelHoehe(BootX) + _w.MindestHoehe, _w.FeldHoehe - _w.PlatzOben);
+        BootY = Math.Clamp(BootY, _a.KabelHoehe(BootX) + _w.MindestHoehe, Decke);
         if (AmArm is { } m)
         {
             (m.X, m.Y) = (BootX + 0.35f, BootY - 1.45f);
@@ -632,6 +661,7 @@ public sealed class Regeln
             {
                 AnkerRing(a, r, radius);
             }
+            KnaeuelRing(r, radius);
         }
         _ringe.RemoveAll(r => r.Weg >= _w.RingWeite);
     }
@@ -803,6 +833,7 @@ public sealed class Regeln
             Punkte += _w.PunkteGegner;
             Melden(Ereignis.GegnerWeg, q.X, q.Y);
         }
+        BohrerKnall(m);
         var daneben = _meldungen.Count == vorher;
         foreach (var n in _minen.Where(n => _a.Kettenknall && n is { Zustand: MinenZustand.Treibt, Zuender: 0 } && Abstand(n.X, n.Y, m.X, m.Y) < _w.KnallWeite))
         {
@@ -821,7 +852,7 @@ public sealed class Regeln
     }
 
     /// <summary>Ein heiles gelbes Glied, das nicht hinter der Anzeige am oberen Bildrand steckt.</summary>
-    public bool Erreichbar(Anker a, Kettenglied g) => a.Haengt && !g.Auf && GliedOrt(a, g.Platz).Y < _w.FeldHoehe - _w.PlatzOben + 1.5f;
+    public bool Erreichbar(Anker a, Kettenglied g) => a.Haengt && !g.Auf && GliedOrt(a, g.Platz).Y < Decke + 1.5f;
 
     /// <summary>Abstand eines Punktes vom Anker (Schaft und Arme), 0 = mittendrin.</summary>
     public float ZumAnker(Anker a, float x, float y)
@@ -980,6 +1011,13 @@ public sealed class Regeln
                 continue;
             }
             b.Vorbei = true;
+            if (!b.Geflickt && Notflicken > 0)
+            {
+                Notflicken--;
+                b.Geflickt = true;
+                AmBruch = AmBruch == b ? null : AmBruch;
+                Melden(Ereignis.Notgeflickt, b.Meter, _a.KabelHoehe(b.Meter));
+            }
             if (b.Geflickt)
             {
                 Melden(Ereignis.SignalDurch, b.Meter, _a.KabelHoehe(b.Meter));
@@ -998,7 +1036,8 @@ public sealed class Regeln
                 return;
             }
         }
-        if (Signal >= _a.Laenge)
+        SignalAmKnaeuel();
+        if (Ausgang == Ausgang.Laeuft && Signal >= _a.Laenge)
         {
             Ausgang = Ausgang.Geschafft;
             Punkte += Balken * _w.PunkteBalken;
