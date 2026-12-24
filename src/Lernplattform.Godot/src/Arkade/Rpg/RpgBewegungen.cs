@@ -10,7 +10,7 @@ namespace Lernplattform.GodotSpiel.Arkade.Rpg;
 /// Knoten, hier werden daraus einmal Spuren fuer <c>Skelett:Knochen</c>. Die Wurzelspur faellt weg, weil die Regeln die Figur fuehren (wie
 /// im Hauptspiel). Dazu das Skelett selbst fuer die eigenen Figuren.
 /// </summary>
-public sealed class RpgBewegungen
+public sealed class RpgBewegungen : IDisposable
 {
     public const string SkelettName = "Skelett";
 
@@ -36,7 +36,9 @@ public sealed class RpgBewegungen
         }
     }
 
-    public float Laenge(string name) => Alle.GetAnimation(name).Length;
+    public void Dispose() => _quelle.Free();
+
+    public float Laenge(string name) => (float)Alle.GetAnimation(name).Length;
 
     /// <summary>Ein neues Skelett mit den Knochen und der Ruhelage der Bewegungsdatei.</summary>
     public Skeleton3D NeuesSkelett()

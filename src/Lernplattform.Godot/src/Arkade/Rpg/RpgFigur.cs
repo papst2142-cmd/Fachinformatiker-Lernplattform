@@ -2,14 +2,16 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using Godot;
-using Lernplattform.GodotSpiel.Figuren;
 using Lernplattform.GodotTeil.Arkade.Rpg;
 
 namespace Lernplattform.GodotSpiel.Arkade.Rpg;
 
+/// <summary>Gemeinsame Oberflaechen des Pakets fuer alle Figuren.</summary>
+public sealed record RpgHaut(Shader Haut, Shader Zerfall, Material Stein, Material Licht);
+
 /// <summary>
-/// Eine Figur im Bild: der Held ist die Figur des Hauptspiels in der Waldlaeufer-Kleidung (unveraendert), alle anderen eigene Platzhalter
-/// (<see cref="RpgKoerper"/>). Godots AnimationTree mischt Gehen nach Tempo und Richtung, darueber einmalige Bewegungen fuer den
+/// Eine Figur im Bild: der Held ist die Figur, die die App mitgibt (<c>ArkadeKontext.Figur</c>), ohne sie und bei allen anderen ein eigener
+/// Koerper (<see cref="RpgKoerper"/>). Godots AnimationTree mischt Gehen nach Tempo und Richtung, darueber einmalige Bewegungen fuer den
 /// Oberkoerper (Funke) oder den ganzen Koerper (Schlag, Treffer, Rolle).
 /// </summary>
 public sealed partial class RpgFigur : Node3D
@@ -18,6 +20,7 @@ public sealed partial class RpgFigur : Node3D
     private AnimationTree _baum = null!;
     private Skeleton3D _skelett = null!;
     private ShaderMaterial? _haut;
+    private Shader? _zerfallHaut;
     private MeshInstance3D? _netz;
     private readonly List<MeshInstance3D> _heldNetze = [];
     private StandardMaterial3D? _blitz;
@@ -41,44 +44,55 @@ public sealed partial class RpgFigur : Node3D
 
     private static readonly StringName UTreffer = "treffer", UGluehen = "gluehen", UZerfall = "zerfall";
 
-    public static RpgFigur Bauen(WesenArt art, RpgBewegungen bewegungen, Func<string, Mesh> teile, PackedScene schwert, Shader haut)
+    public static RpgFigur Bauen(WesenArt art, RpgBewegungen bewegungen, Func<string, Mesh> teile, PackedScene schwert, RpgHaut haut, Node3D? figur = null)
     {
         var f = new RpgFigur { _art = art, _bewegungen = bewegungen, Name = art.ToString() };
-        if (art == WesenArt.Held) { f.HeldBauen(teile); } else { f.EigeneBauen(art, teile, schwert, haut); }
+        if (art != WesenArt.Held || figur is null || !f.FigurNehmen(figur)) { f.EigeneBauen(art, teile, schwert, haut); }
+        if (art == WesenArt.Held) { f.LaterneBauen(teile, haut); }
         f.BaumBauen(art);
         return f;
     }
 
-    private void HeldBauen(Func<string, Mesh> teile)
+    /// <summary>Figur der App uebernehmen; false = sie hat kein passendes Skelett.</summary>
+    private bool FigurNehmen(Node3D figur)
     {
-        var m = FigurModell.Bauen("mann", "ranger", null, bart: true, fern: false);
+        if (figur.FindChildren("*", "Skeleton3D", true, false).OfType<Skeleton3D>().FirstOrDefault() is not { } sk
+            || sk.FindBone("spine_02") < 0 || sk.FindBone("middle_01_l") < 0)
+        {
+            figur.QueueFree();
+            return false;
+        }
         Groesse = 1.85f;
-        m.Wurzel.Scale = Vector3.One * m.Skala;
-        AddChild(m.Wurzel);
-        _skelett = m.Skelett;
+        AddChild(figur);
+        _skelett = sk;
         _skelett.Name = RpgBewegungen.SkelettName;
         _blitz = new StandardMaterial3D { ShadingMode = BaseMaterial3D.ShadingModeEnum.Unshaded, Transparency = BaseMaterial3D.TransparencyEnum.Alpha, AlbedoColor = new Color(1, 0.25f, 0.2f, 0f) };
-        foreach (var n in m.Haut.Concat(m.Kleidung).Concat(m.Haar)) { _heldNetze.Add(n); }
+        _heldNetze.AddRange(figur.FindChildren("*", "MeshInstance3D", true, false).OfType<MeshInstance3D>());
+        return true;
+    }
 
+    private void LaterneBauen(Func<string, Mesh> teile, RpgHaut haut)
+    {
         // Laterne in der linken Hand: haengt immer senkrecht (Lage folgt der Hand, Drehung nicht)
         var hand = new BoneAttachment3D { BoneName = "middle_01_l" };
         _skelett.AddChild(hand);
         Laterne = new Node3D { TopLevel = true };
         hand.AddChild(Laterne);
-        Laterne.AddChild(new MeshInstance3D { Mesh = teile("laterne") });
-        Laterne.AddChild(new MeshInstance3D { Mesh = teile("laterne_licht"), Name = "Licht" });
+        Laterne.AddChild(new MeshInstance3D { Mesh = teile("laterne"), MaterialOverride = haut.Stein });
+        Laterne.AddChild(new MeshInstance3D { Mesh = teile("laterne_licht"), MaterialOverride = haut.Licht });
     }
 
-    private void EigeneBauen(WesenArt art, Func<string, Mesh> teile, PackedScene schwert, Shader haut)
+    private void EigeneBauen(WesenArt art, Func<string, Mesh> teile, PackedScene schwert, RpgHaut haut)
     {
-        Groesse = art switch { WesenArt.Aschling => 1.25f, WesenArt.Seelenfresser => 2.05f, _ => 1.75f };
+        Groesse = art switch { WesenArt.Aschling => 1.25f, WesenArt.Seelenfresser => 2.05f, WesenArt.Held => 1.85f, _ => 1.75f };
         _skelett = _bewegungen.NeuesSkelett();
         var w = new Node3D { Name = "Koerper", Scale = Vector3.One * (Groesse / 1.80f) };
         AddChild(w);
         w.AddChild(_skelett);
-        _haut = new ShaderMaterial { Shader = haut };
-        _haut.SetShaderParameter("rand", art switch { WesenArt.Krieger => new Color(0.2f, 1f, 0.85f), WesenArt.Aschling => new Color(1f, 0.35f, 0.1f), _ => new Color(0.7f, 0.35f, 1f) });
-        _netz = new MeshInstance3D { Mesh = Netz(art, _skelett, teile), MaterialOverride = _haut, CustomAabb = FigurModell.Sichtbox };
+        _haut = new ShaderMaterial { Shader = haut.Haut };
+        _zerfallHaut = haut.Zerfall;
+        _haut.SetShaderParameter("rand", art switch { WesenArt.Krieger => new Color(0.2f, 1f, 0.85f), WesenArt.Aschling => new Color(1f, 0.35f, 0.1f), WesenArt.Held => new Color(1f, 0.75f, 0.35f), _ => new Color(0.7f, 0.35f, 1f) });
+        _netz = new MeshInstance3D { Mesh = Netz(art, _skelett, teile), MaterialOverride = _haut, CustomAabb = new Aabb(new Vector3(-1.2f, -0.3f, -1.2f), new Vector3(2.4f, 2.8f, 2.4f)) };
         _skelett.AddChild(_netz);
         _netz.Skin = _skelett.CreateSkinFromRestTransforms();
         _netz.Skeleton = new NodePath("..");
@@ -180,6 +194,7 @@ public sealed partial class RpgFigur : Node3D
     public void Zerfallen()
     {
         Zerfall = 0f;
+        if (_haut is not null && _art != WesenArt.Held) { _haut.Shader = _zerfallHaut; }
         Ganz("Death01", _art == WesenArt.Held ? 1.9f : 1.5f);
         ((AnimationNodeOneShot)((AnimationNodeBlendTree)_baum.TreeRoot).GetNode("ganz_einmal")).FadeOutTime = 0f;
     }

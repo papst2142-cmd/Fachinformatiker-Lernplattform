@@ -7,7 +7,7 @@ using Lernplattform.GodotTeil.Arkade.Rpg;
 namespace Lernplattform.GodotSpiel.Arkade.Rpg;
 
 /// <summary>
-/// Eigene, einfache Koerper fuer Skelettkrieger und Daemonen (Platzhalter bis zu den richtigen Modellen): kantige Formen starr an den Knochen
+/// Eigene, einfache Koerper fuer Skelettkrieger, Daemonen und den Helden ohne App-Figur (Platzhalter bis zu den richtigen Modellen): kantige Formen starr an den Knochen
 /// des Quaternius-Skeletts, ein Netz und ein Zeichenaufruf je Figur. Die Ecken-Deckung (Alpha) sagt, wie stark eine Stelle glueht.
 /// </summary>
 public static class RpgKoerper
@@ -119,6 +119,7 @@ public static class RpgKoerper
         var b = new Bau(sk, teile);
         switch (art)
         {
+            case WesenArt.Held: Held(b); break;
             case WesenArt.Krieger: Krieger(b); break;
             case WesenArt.Aschling: Daemon(b, false); break;
             case WesenArt.Seelenfresser: Daemon(b, true); break;
@@ -128,6 +129,43 @@ public static class RpgKoerper
     }
 
     private static readonly string[] Seiten = ["_l", "_r"];
+
+    /// <summary>Laternenwaechter mit Kapuze und Umhang, solange die App keine Figur mitgibt.</summary>
+    private static void Held(Bau b)
+    {
+        var stoff = new Color(0.30f, 0.42f, 0.24f, 0f);
+        var tief = new Color(0.17f, 0.25f, 0.16f, 0f);
+        var leder = new Color(0.50f, 0.32f, 0.18f, 0f);
+        var hose = new Color(0.27f, 0.22f, 0.20f, 0f);
+        var gold = new Color(0.86f, 0.62f, 0.26f, 0.12f);
+        var haut = new Color(0.86f, 0.66f, 0.52f, 0f);
+        foreach (var s in Seiten)
+        {
+            b.Glied("upperarm" + s, "lowerarm" + s, 0.075f, 0.068f, 0.056f, stoff, tief);
+            b.Glied("lowerarm" + s, "hand" + s, 0.055f, 0.058f, 0.044f, leder, leder.Darkened(0.2f));
+            b.Glied("thigh" + s, "calf" + s, 0.092f, 0.084f, 0.064f, hose, hose);
+            b.Glied("calf" + s, "foot" + s, 0.068f, 0.074f, 0.056f, leder, leder.Darkened(0.25f));
+            Hand(b, s, 0.046f, haut, haut);
+            Fuss(b, s, 0.056f, leder.Darkened(0.35f));
+            b.Kugel("upperarm" + s, b.Ruhe("upperarm" + s).Origin + new Vector3(0, 0.01f, 0), 0.095f, stoff);
+        }
+        var (becken, brust, hals, kopf) = (b.Ruhe("pelvis").Origin, b.Ruhe("spine_03").Origin, b.Ruhe("neck_01").Origin, b.Ruhe("Head").Origin);
+        // Rock des Wamses, Guertel, Brust
+        b.Rohr("pelvis", [(becken + new Vector3(0, -0.24f, 0), 0.215f, 0.18f, tief), (becken + new Vector3(0, -0.02f, 0), 0.165f, 0.125f, stoff), (becken + new Vector3(0, 0.08f, 0), 0.145f, 0.11f, stoff)], 8);
+        b.Rohr("spine_01", [(becken + new Vector3(0, 0.04f, 0), 0.155f, 0.122f, leder), (becken + new Vector3(0, 0.11f, 0), 0.155f, 0.122f, leder)], 8);
+        b.Rohr("spine_01", [(becken + new Vector3(0, 0.05f, 0.115f), 0.03f, 0.018f, gold), (becken + new Vector3(0, 0.10f, 0.115f), 0.03f, 0.018f, gold)], 4);
+        b.Rohr("spine_02", [(becken + new Vector3(0, 0.08f, 0), 0.140f, 0.108f, stoff), (brust, 0.170f, 0.122f, stoff)], 8);
+        b.Rohr("spine_03", [(brust + new Vector3(0, -0.02f, 0), 0.170f, 0.122f, stoff), (brust + new Vector3(0, 0.12f, 0), 0.190f, 0.130f, stoff), (hals + new Vector3(0, 0.03f, 0), 0.095f, 0.085f, tief)], 8);
+        // Umhang: zwei Bahnen am Ruecken, Kragen
+        b.Rohr("spine_03", [(hals + new Vector3(0, 0.02f, -0.07f), 0.13f, 0.05f, tief), (brust + new Vector3(0, 0f, -0.15f), 0.21f, 0.03f, stoff), (becken + new Vector3(0, 0.02f, -0.19f), 0.24f, 0.022f, tief)], 6);
+        b.Rohr("pelvis", [(becken + new Vector3(0, 0.05f, -0.185f), 0.235f, 0.022f, tief), (becken + new Vector3(0, -0.42f, -0.26f), 0.27f, 0.016f, tief.Darkened(0.3f))], 6);
+        b.Glied("neck_01", "Head", 0.05f, 0.05f, 0.05f, haut, haut);
+        // Gesicht und Kapuze
+        b.Rohr("Head", [(kopf + new Vector3(0, -0.01f, 0.035f), 0.05f, 0.05f, haut), (kopf + new Vector3(0, 0.08f, 0.035f), 0.078f, 0.075f, haut), (kopf + new Vector3(0, 0.17f, 0.02f), 0.07f, 0.07f, haut)], 8);
+        b.Rohr("Head", [(kopf + new Vector3(0, -0.07f, -0.045f), 0.125f, 0.09f, tief), (kopf + new Vector3(0, 0.08f, -0.035f), 0.125f, 0.105f, stoff), (kopf + new Vector3(0, 0.19f, -0.005f), 0.115f, 0.118f, stoff), (kopf + new Vector3(0, 0.265f, -0.045f), 0.045f, 0.06f, stoff)], 8);
+        b.Rohr("Head", [(kopf + new Vector3(0, 0.165f, 0.075f), 0.095f, 0.03f, tief), (kopf + new Vector3(0, 0.225f, 0.045f), 0.075f, 0.05f, stoff)], 6);
+        foreach (var s in new[] { -1, 1 }) { b.Kugel("Head", kopf + new Vector3(s * 0.032f, 0.095f, 0.102f), 0.012f, new Color(0.12f, 0.10f, 0.10f, 0f)); }
+    }
 
     /// <summary>Skelettkrieger: duenne helle Knochen, seelengruenes Leuchten in Brust und Augen, verrosteter Helm.</summary>
     private static void Krieger(Bau b)
