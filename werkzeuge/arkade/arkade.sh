@@ -21,6 +21,8 @@ vorbereiten() {
   local p=$A/projekt; mkdir -p "$p"
   # Import-Vorrat (.godot) bleibt stehen, die Quellen kommen jedes Mal frisch
   find "$p" -mindepth 1 -maxdepth 1 ! -name .godot -exec rm -rf {} +
+  # umgewandelte Szenen nicht: sie nennen die Kennnummern (UID) der alten Kopie, Godot vergibt fuer die neuen Skripte neue
+  rm -rf "$p/.godot/exported"
   cp -r "$WURZEL/arkade/wirt/." "$p/"
   mkdir -p "$p/src/Logik" "$p/arkade"
   cp -r "$WURZEL/src/Lernplattform.Godot/src/Arkade" "$p/src/"
