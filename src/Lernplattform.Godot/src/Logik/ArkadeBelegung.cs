@@ -15,6 +15,7 @@ public static class ArkadeBelegung
     public const string Springen = "springen", Handeln = "handeln", Zurueck = "zurueck";
     public const string Schiessen = "arkade_schiessen", Waffe = "arkade_waffe", Pause = "arkade_pause", Ausweichen = "arkade_ausweichen";
     public const string Kraft1 = "arkade_kraft1", Kraft2 = "arkade_kraft2", Kraft3 = "arkade_kraft3", Laterne = "arkade_laterne";
+    public const string Stehen = "arkade_stehen", Ausruestung = "arkade_ausruestung", Kraefte = "arkade_kraefte", Karte = "arkade_karte";
     public const string ZielLinks = "arkade_ziel_links", ZielRechts = "arkade_ziel_rechts", ZielHoch = "arkade_ziel_hoch", ZielRunter = "arkade_ziel_runter";
 
     /// <summary>Nur fuer Schilder: „zielen“ ist keine Aktion, die Maus zielt mit ihrem Ort.</summary>
@@ -41,6 +42,10 @@ public static class ArkadeBelegung
         (Kraft2, ["E"], "LB"),
         (Kraft3, ["R"], "Y"),
         (Laterne, ["F"], "X"),
+        (Stehen, ["LeftShift"], ""),
+        (Ausruestung, ["I"], ""),
+        (Kraefte, ["K"], ""),
+        (Karte, ["Tab"], "Back"),
         (ZielLinks, ["Left"], ""),
         (ZielRechts, ["Right"], ""),
         (ZielHoch, ["Up"], ""),
@@ -103,6 +108,9 @@ public static class ArkadeBelegung
         "Decimal" => "Kp Period",
         "Back" => "Backspace",
         "Return" => "Enter",
+        // Godot kennt links und rechts nur als eine Taste
+        "LeftShift" or "RightShift" => "Shift",
+        "LeftCtrl" or "RightCtrl" => "Ctrl",
         _ when taste.Length == 2 && taste[0] == 'D' && char.IsAsciiDigit(taste[1]) => taste[1..],
         _ when taste.StartsWith("NumPad", StringComparison.Ordinal) => "Kp " + taste["NumPad".Length..],
         _ => taste,
