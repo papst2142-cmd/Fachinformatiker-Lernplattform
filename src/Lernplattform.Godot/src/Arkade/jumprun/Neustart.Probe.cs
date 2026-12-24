@@ -397,6 +397,17 @@ public sealed partial class Neustart
         doppelt = Steuerung.Doppelt(ArkadeEingabe.Womit);
         Pruefen($"Belegung, Gegenprobe: F doppelt wird gefunden ({doppelt.FirstOrDefault()})", doppelt.Count == 3);
         InputMap.ActionEraseEvent(ArkadeBelegung.Schiessen, zuviel);
+        // Belegung je Spiel: Umschalt bleibt stehen; Kraefte und Waffe liegen beide auf K, bis ein Spiel eine Taste aendert
+        List<string> BeideAufK() => ArkadeBelegung.Doppelt([("Kraefte", ArkadeEingabe.Womit(ArkadeBelegung.Kraefte)), ("Waffe", ArkadeEingabe.Womit(ArkadeBelegung.Waffe))]);
+        Taste(Key.Shift, true);
+        await Warten(0.05);
+        var steht = Input.IsActionPressed(ArkadeBelegung.Stehen);
+        Taste(Key.Shift, false);
+        await Warten(0.05);
+        Pruefen("Belegung: Umschalt loest stehen bleiben aus und laesst los", steht && !Input.IsActionPressed(ArkadeBelegung.Stehen));
+        var vorherK = BeideAufK().Count;
+        ArkadeEingabe.Taste(ArkadeBelegung.Kraefte, "C");
+        Pruefen("Belegung: eine Taste laesst sich je Spiel aendern, der Zusammenstoß auf K ist dann weg", vorherK == 1 && BeideAufK().Count == 0);
         // Gegenprobe: der alte Hinweis am Pult, wieder eingeblendet, muss auffallen
         _anzeige.Titel("F: Licht einschalten", "");
         await Warten(0.1);
