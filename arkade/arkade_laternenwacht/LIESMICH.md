@@ -24,3 +24,5 @@ Der Held ist die Figur, die die App mitgibt. Skelettkrieger, Aschling und Seelen
     bash werkzeuge/arkade/arkade.sh starten arkade_laternenwacht -- --kleidung ranger --grafik hoch
     … -- --rpg-eingabeprobe                          # alle Steuerungen mit echten Eingaben, Rückgabewert 0 = gut
     … -- --rpg-probe --rpg-bilder <ordner> 20,50     # automatischer Spieler, Bilder nach Spielsekunden
+    … -- --rpg-probe --rpg-bilder <ordner> 5 --rpg-rundum   # Handlaterne nah aus vier Richtungen
+    … -- --rpg-probe --rpg-zaehlen                 # höchste Zeichenaufrufe und Dreiecke einer ganzen Runde

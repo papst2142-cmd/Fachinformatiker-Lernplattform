@@ -202,9 +202,13 @@ def laterne(glas):
     ring(n, -0.39, -0.34, 0.075, 0.075, gold, 6, deckel=True, boden=True); ring(n, -0.17, -0.145, 0.08, 0.08, gold, 6, boden=True); ring(n, -0.145, -0.08, 0.08, 0.015, gold, 6)
     for i in range(6):
         w = math.pi / 8 + i * math.pi / 3; block(n, (0.064 * math.cos(w), -0.255, -0.064 * math.sin(w)), (0.012, 0.18, 0.012), gold, 0.001, 0)
-    for i in range(6):
-        w0, w1 = math.pi * i / 6, math.pi * (i + 1) / 6; a = np.array([0.045 * math.cos(w0), -0.05 + 0.05 * math.sin(w0), 0]); b = np.array([0.045 * math.cos(w1), -0.05 + 0.05 * math.sin(w1), 0]); d = np.array([0, 0, 0.007])
-        n.vier(a - d, a + d, b + d, b - d, gold); n.vier(b - d, b + d, a + d, a - d, gold * 0.7)
+    # Buegel: kantiger Draht aus dem Dach heraus, Bogen bis zum Nullpunkt (dort liegt er in der Faust)
+    bahn = [(0.052, -0.125)] + [(0.045 * math.cos(w), -0.045 + 0.045 * math.sin(w)) for w in np.linspace(0, math.pi, 7)] + [(-0.052, -0.125)]; ringe = []
+    for i, (x, y) in enumerate(bahn):
+        (x0, y0), (x1, y1) = bahn[max(i - 1, 0)], bahn[min(i + 1, len(bahn) - 1)]; q = np.array([y1 - y0, x0 - x1, 0]); q = q / np.linalg.norm(q) * 0.005; z = np.array([0, 0, 0.006]); o = np.array([x, y, 0])
+        ringe.append([o + q + z, o - q + z, o - q - z, o + q - z])
+    for u, v in zip(ringe, ringe[1:]):
+        for k in range(4): n.vier(u[k], u[(k + 1) % 4], v[(k + 1) % 4], v[k], gold * (0.75, 1.0, 0.75, 1.15)[k])
     return n
 
 

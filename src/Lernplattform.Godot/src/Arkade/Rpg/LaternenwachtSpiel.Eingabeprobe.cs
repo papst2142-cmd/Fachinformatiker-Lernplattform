@@ -37,6 +37,7 @@ public sealed partial class LaternenwachtSpiel
             Sagen(false, "Ausnahme " + e.Message);
         }
         GD.Print($"RPG Eingabeprobe {(_probeFehler == 0 ? "gruen" : "ROT " + _probeFehler)}");
+        await _ton.Verstummen();
         GetTree().Quit(_probeFehler == 0 ? 0 : 1);
     }
 
@@ -128,7 +129,7 @@ public sealed partial class LaternenwachtSpiel
         await Bilder(3);
     }
 
-    private Vector2 Bildpunkt(NVec ort) => _buehne.Kamera.UnprojectPosition(RpgBuehne.Welt(ort, 1.05f)) * _rahmen.StretchShrink;
+    private Vector2 Bildpunkt(NVec ort) => (_buehne.Kamera.UnprojectPosition(RpgBuehne.Welt(ort, 1.05f)) * _rahmen.StretchShrink) + _rahmen.Position;
 
     private async Task ProbeTastaturMaus()
     {

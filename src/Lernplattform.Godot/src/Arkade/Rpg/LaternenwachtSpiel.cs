@@ -13,8 +13,8 @@ namespace Lernplattform.GodotSpiel.Arkade.Rpg;
 /// Regeln (<see cref="RpgWelt"/>), Bild, Eingabe, Anzeige und Ton zusammen. Grafikstufe niedrig zeigt dieselbe 3D-Szene klein berechnet
 /// als Pixel-Optik, sonst volles 3D; in der Pause laesst sich das umschalten.
 /// Angaben nur zum Pruefen: <c>--rpg-probe</c> (automatischer Spieler), <c>--rpg-startzahl n</c>, <c>--rpg-bilder ordner s1,s2,…</c>
-/// (Bilder nach Spielsekunden, danach Ende), <c>--rpg-tafel beginn|pause|ende</c>, <c>--rpg-nah 0.5</c> (Kamera naeher),
-/// <c>--rpg-eingabeprobe</c>.
+/// (Bilder nach Spielsekunden, danach Ende), <c>--rpg-tafel beginn|pause|ende</c>, <c>--rpg-nah 0.5</c> (Kamera naeher), <c>--rpg-rundum</c> (Laterne nah aus vier Richtungen),
+/// <c>--rpg-eingabeprobe</c>, <c>--rpg-zaehlen</c> (hoechste Zeichenlast der ganzen Runde, danach Ende).
 /// </summary>
 public sealed partial class LaternenwachtSpiel : ArkadeSpiel
 {
@@ -85,6 +85,7 @@ public sealed partial class LaternenwachtSpiel : ArkadeSpiel
         if (_probe is null || Angabe("--rpg-tafel") == "beginn") { BeginnTafel(); } else { Spielen(); }
         if (Angabe("--rpg-bilder") is { } ziel) { BilderMachen(ziel); }
         if (Hat("--rpg-eingabeprobe")) { Eingabeprobe(); }
+        if (Hat("--rpg-zaehlen")) { Zaehlen(); }
     }
 
     private static string Datei(string pfad, string ordner) => Godot.FileAccess.GetFileAsString(ordner + pfad) is { Length: > 0 } t ? t : throw new InvalidOperationException("Datei fehlt: " + pfad);
@@ -106,6 +107,8 @@ public sealed partial class LaternenwachtSpiel : ArkadeSpiel
 
     private void Darstellung()
     {
+        // Anzeige oben in einem eigenen Streifen, das Spielfeld beginnt darunter: so verschwindet kein Gegner hinter Leben oder Punkten
+        _rahmen.OffsetTop = MathF.Round(RpgAnzeige.Streifen * _rahmen.GetViewportRect().Size.Y / 720f);
         var hoehe = _rahmen.GetViewportRect().Size.Y;
         _rahmen.StretchShrink = _pixel ? Math.Max(1, (int)MathF.Round(hoehe / PixelZeilen)) : 1;
         _rahmen.TextureFilter = _pixel ? CanvasItem.TextureFilterEnum.Nearest : CanvasItem.TextureFilterEnum.Linear;
@@ -185,9 +188,10 @@ public sealed partial class LaternenwachtSpiel : ArkadeSpiel
         MausZeigen(true);
     }
 
-    private void Verlassen()
+    private async void Verlassen()
     {
         _laeuft = false;
+        await _ton.Verstummen();
         Beenden(_welt.Punkte);
     }
 
@@ -250,8 +254,8 @@ public sealed partial class LaternenwachtSpiel : ArkadeSpiel
     {
         var anteil = _ende ? 1f : Math.Clamp(_rest / RpgWelt.Takt, 0f, 1f);
         _buehne.Zeigen(anteil, zeit);
-        _anzeige.Zielkreuz = _laeuft && _probe is null && _steuerung.MausZielt ? _rahmen.GetLocalMousePosition() : null;
-        _anzeige.Zeigen(zeit, _buehne.UeberKoepfen(anteil), _rahmen.StretchShrink);
+        _anzeige.Zielkreuz = _laeuft && _probe is null && _steuerung.MausZielt ? _rahmen.GetLocalMousePosition() + _rahmen.Position : null;
+        _anzeige.Zeigen(zeit, _buehne.UeberKoepfen(anteil), _rahmen.StretchShrink, _rahmen.Position);
     }
 
     private void Klang(in Ereignis e)
@@ -292,6 +296,30 @@ public sealed partial class LaternenwachtSpiel : ArkadeSpiel
 
     private static string? Angabe(string name, int weiter = 1) => Array.IndexOf(Angaben, name) is >= 0 and var i && i + weiter < Angaben.Length ? Angaben[i + weiter] : null;
 
+    /// <summary>Zeichenaufrufe und Dreiecke jedes Bildes der ganzen Runde (bis zur Ende-Tafel), einmal sichtbar und einmal fuer Schatten.</summary>
+    private async void Zaehlen()
+    {
+        int Info(Viewport.RenderInfoType art, Viewport.RenderInfo was) => _bild.GetRenderInfo(art, was);
+        (int A, int S, float Zeit, int Figuren) aufrufe = default, dreiecke = default;
+        long summe = 0;
+        var bilder = 0;
+        while (_laeuft)
+        {
+            await ToSignal(RenderingServer.Singleton, RenderingServer.SignalName.FramePostDraw);
+            var figuren = _welt.Gegner + _welt.Krieger + 1;
+            var a = (Info(Viewport.RenderInfoType.Visible, Viewport.RenderInfo.DrawCallsInFrame), Info(Viewport.RenderInfoType.Shadow, Viewport.RenderInfo.DrawCallsInFrame), _welt.Zeit, figuren);
+            var d = (Info(Viewport.RenderInfoType.Visible, Viewport.RenderInfo.PrimitivesInFrame), Info(Viewport.RenderInfoType.Shadow, Viewport.RenderInfo.PrimitivesInFrame), _welt.Zeit, figuren);
+            if (a.Item1 + a.Item2 > aufrufe.A + aufrufe.S) { aufrufe = a; }
+            if (d.Item1 + d.Item2 > dreiecke.A + dreiecke.S) { dreiecke = d; }
+            summe += a.Item1 + a.Item2;
+            bilder++;
+        }
+        string Zeile(string was, (int A, int S, float Zeit, int Figuren) x) => string.Create(CultureInfo.InvariantCulture, $"{was} hoechstens {x.A + x.S} (sichtbar {x.A}, Schatten {x.S}) bei {x.Zeit:0.0} s mit {x.Figuren} Figuren");
+        GD.Print($"RPG Zaehlung {RenderingServer.GetCurrentRenderingMethod()} {(_pixel ? "Pixel" : Kontext.Grafik)}, {bilder} Bilder, {_welt.Stand}: {Zeile("Zeichenaufrufe", aufrufe)}, im Mittel {(double)summe / Math.Max(1, bilder):0.0}; {Zeile("Dreiecke", dreiecke)}");
+        await _ton.Verstummen();
+        GetTree().Quit();
+    }
+
     private async void BilderMachen(string ziel)
     {
         async System.Threading.Tasks.Task Bild(string name)
@@ -318,8 +346,16 @@ public sealed partial class LaternenwachtSpiel : ArkadeSpiel
             }
             if (Angabe("--rpg-tafel") == "pause" && _laeuft) { Pause(); }
             _bild.RenderTargetUpdateMode = SubViewport.UpdateMode.Always;
+            if (Hat("--rpg-rundum"))
+            {
+                _laeuft = false;
+                foreach (var grad in new[] { 0, 90, 180, 270 }) { _buehne.Rundum = grad; await Bild($"{s.Replace('.', '_')}_{grad}"); }
+                _laeuft = true;
+                continue;
+            }
             await Bild(s.Replace('.', '_'));
         }
+        await _ton.Verstummen();
         GetTree().Quit();
     }
 }

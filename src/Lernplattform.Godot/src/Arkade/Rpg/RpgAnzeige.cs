@@ -31,6 +31,9 @@ public sealed partial class RpgAnzeige : Control
     /// <summary>Lage des Zielkreuzes in Bildpunkten oder null.</summary>
     public Vector2? Zielkreuz { get; set; }
 
+    /// <summary>Hoehe des Streifens am oberen Rand (bei 720 Zeilen), in dem Leben, Seelen, Tasten und Punkte stehen.</summary>
+    public const float Streifen = 66;
+
     private float S => Size.Y / 720f;
 
     public void Beginnen(Func<string, string> texte, RpgSteuerung steuerung, RpgWelt welt, Font normal, Font fett)
@@ -105,7 +108,7 @@ public sealed partial class RpgAnzeige : Control
         Lage(_krieger, 206, 186, 92);
         Lage(_laterne, 322, 74, 92);
         _pause.Size = Vector2.One * 50 * s;
-        _pause.Position = new Vector2(Size.X - (74 * s), 22 * s);
+        _pause.Position = new Vector2(Size.X - (66 * s), 8 * s);
         if (_stick is not null)
         {
             _stick.JoystickSize = 168 * s;
@@ -136,13 +139,13 @@ public sealed partial class RpgAnzeige : Control
 
     private void Melden(string text) => (_meldung, _meldungZeit) = (text, 1.8f);
 
-    public void Zeigen(float zeit, IEnumerable<(Wesen Wer, Vector2 Bildpunkt)> koepfe, float massstab)
+    public void Zeigen(float zeit, IEnumerable<(Wesen Wer, Vector2 Bildpunkt)> koepfe, float massstab, Vector2 ort)
     {
         _balken.Clear();
         foreach (var (w, p) in koepfe)
         {
             if (w == _welt.Held || w.Leben >= w.LebenVoll) { continue; }
-            _balken.Add((p * massstab, w.Leben / w.LebenVoll, w.IstGegner ? new Color(0.95f, 0.35f, 0.22f) : Tuerkis, w.Art == WesenArt.Seelenfresser ? 64 : 44));
+            _balken.Add(((p * massstab) + ort, w.Leben / w.LebenVoll, w.IstGegner ? new Color(0.95f, 0.35f, 0.22f) : Tuerkis, w.Art == WesenArt.Seelenfresser ? 64 : 44));
         }
         (_meldungZeit, _bannerZeit, _rotZeit, _seeleZeit) = (_meldungZeit - zeit, _bannerZeit - zeit, _rotZeit - zeit, _seeleZeit - zeit);
         _lebenGezeigt = Mathf.MoveToward(_lebenGezeigt, _welt.Held.Leben / _welt.Held.LebenVoll, zeit * 0.6f);
@@ -200,37 +203,43 @@ public sealed partial class RpgAnzeige : Control
         }
         foreach (var (p, anteil, f, breite) in _balken)
         {
+            if (p.Y < (Streifen + 5) * s) { continue; }
             var b = breite * s;
             var r = new Rect2(p.X - (b / 2), p.Y - (3 * s), b, 6 * s);
             DrawRect(r.Grow(1.5f * s), new Color(0.03f, 0.02f, 0.05f, 0.85f));
             DrawRect(new Rect2(r.Position, new Vector2(b * anteil, r.Size.Y)), f);
         }
 
-        Text(new Vector2(24, 40) * s, F("leben", (int)MathF.Ceiling(h.Leben), (int)h.LebenVoll), 18, Schrift);
-        var leiste = new Rect2(24 * s, 50 * s, 262 * s, 20 * s);
+        DrawRect(new Rect2(0, 0, Size.X, Streifen * s), new Color(0.055f, 0.045f, 0.085f));
+        DrawRect(new Rect2(0, (Streifen - 2) * s, Size.X, 2 * s), new Color(0.52f, 0.42f, 0.30f));
+
+        var leiste = new Rect2(20 * s, 8 * s, 262 * s, 24 * s);
         Kasten(leiste, Dunkel, 5, new Color(0.52f, 0.42f, 0.30f));
         var innen = leiste.Grow(-3 * s);
         if (_lebenGezeigt > 0.01f) { Kasten(new Rect2(innen.Position, new Vector2(innen.Size.X * _lebenGezeigt, innen.Size.Y)), new Color(1f, 0.75f, 0.5f), 3); }
         if (h.Leben > 0) { Kasten(new Rect2(innen.Position, new Vector2(MathF.Max(4 * s, innen.Size.X * h.Leben / h.LebenVoll), innen.Size.Y)), Rot, 3); }
+        Text(new Vector2(151, 26) * s, F("leben", (int)MathF.Ceiling(h.Leben), (int)h.LebenVoll), 16, Schrift, HorizontalAlignment.Center);
 
-        Text(new Vector2(24, 96) * s, F("seelen", _welt.Vorrat, _welt.Z.Held.SeelenGrenze), 18, Schrift);
         for (var i = 0; i < _welt.Z.Held.SeelenGrenze; i++)
         {
-            var m = new Vector2((32 + (i * 23)) * s, 114 * s);
+            var m = new Vector2((29 + (i * 21)) * s, 48 * s);
             var voll = i < _welt.Vorrat;
             var neu = voll && i == _welt.Vorrat - 1 && _seeleZeit > 0 ? 1f + (_seeleZeit * 1.6f) : 1f;
             DrawCircle(m, 7.5f * s * neu, voll ? Tuerkis : Dunkel, antialiased: true);
             DrawArc(m, 7.5f * s * neu, 0, MathF.Tau, 24, new Color(0.35f, 0.66f, 0.60f), 1.8f * s, true);
         }
+        Text(new Vector2(238, 54) * s, F("seelen", _welt.Vorrat, _welt.Z.Held.SeelenGrenze), 16, Schrift);
 
-        var rechts = Size.X - (90 * s);
-        Text(new Vector2(rechts, 42 * s), _welt.WelleNr == 0 ? _welt.Raum.Name : F("ort", _welt.Raum.Name, _welt.WelleNr, _welt.Raum.Wellen.Count), 18, Schrift, HorizontalAlignment.Right);
-        Text(new Vector2(rechts, 66 * s), F("punkte", _welt.Punkte.ToString("#,0", Zahl)), 18, Gold, HorizontalAlignment.Right);
+        var rechts = Size.X - (80 * s);
+        var ort = _welt.WelleNr == 0 ? _welt.Raum.Name : F("ort", _welt.Raum.Name, _welt.WelleNr, _welt.Raum.Wellen.Count);
+        Text(new Vector2(rechts, 27 * s), ort, 17, Schrift, HorizontalAlignment.Right);
+        Text(new Vector2(rechts, 52 * s), F("punkte", _welt.Punkte.ToString("#,0", Zahl)), 17, Gold, HorizontalAlignment.Right);
 
         if (_steuerung.Geraet != RpgGeraet.Touch)
         {
-            // Tastenleiste unten: matt, solange die Seelen nicht reichen
-            var x = 24 * s;
+            // Tasten zwischen Leben und Punkten; matt, solange die Seelen nicht reichen
+            var x = 366 * s;
+            _hinweisEnde = rechts - (22 * s) - MathF.Max(_normal.GetStringSize(ort, HorizontalAlignment.Left, -1, (int)MathF.Round(17 * s)).X, 120 * s);
             Hinweis(ref x, ArkadeBelegung.Kraft1, _t("krieger"), _welt.Z.Krieger.Seelen, _welt.Vorrat >= _welt.Z.Krieger.Seelen && _welt.Krieger < _welt.Z.Krieger.Hoechstens);
             Hinweis(ref x, ArkadeBelegung.Laterne, _t("laterne"), _welt.Z.Laterne.Seelen, _welt.Vorrat >= _welt.Z.Laterne.Seelen && h.Leben < h.LebenVoll);
             Hinweis(ref x, ArkadeBelegung.Ausweichen, _t("ausweichen_lang"), 0, true);
@@ -248,17 +257,26 @@ public sealed partial class RpgAnzeige : Control
     /// <summary>Tausender mit schmalem Abstand wie im Konzept („2 480“).</summary>
     private static readonly NumberFormatInfo Zahl = new() { NumberGroupSeparator = "\u00a0" };
 
+    private float _hinweisEnde;
+
     private void Hinweis(ref float x, string aktion, string text, int seelen, bool geht)
     {
         var s = S;
         var a = geht ? 1f : 0.45f;
         var taste = _steuerung.Taste(aktion);
-        var y = Size.Y - (46 * s);
+        var y = 18 * s;
         var g = (int)MathF.Round(17 * s);
         var b = MathF.Max(28 * s, _fett.GetStringSize(taste, HorizontalAlignment.Left, -1, g).X + (16 * s));
         Kasten(new Rect2(x, y, b, 28 * s), Dunkel, 6, new Color(0.80f, 0.70f, 0.47f, a));
         DrawString(_fett, new Vector2(x, y + (20 * s)), taste, HorizontalAlignment.Center, b, g, Schrift with { A = a });
         x += b + (8 * s);
+        // schmales Fenster: nur die Tasten, die Woerter stehen auch in der Pause
+        if (_hinweisEnde < 790 * s)
+        {
+            for (var i = 0; i < seelen; i++) { DrawCircle(new Vector2(x + (6 * s), y + (14 * s)), 5 * s, Tuerkis with { A = a }, antialiased: true); x += 14 * s; }
+            x += 14 * s;
+            return;
+        }
         Text(new Vector2(x, y + (20 * s)), text, 17, Schrift with { A = a });
         x += _normal.GetStringSize(text, HorizontalAlignment.Left, -1, g).X + (8 * s);
         for (var i = 0; i < seelen; i++) { DrawCircle(new Vector2(x + (6 * s), y + (14 * s)), 5 * s, Tuerkis with { A = a }, antialiased: true); x += 14 * s; }

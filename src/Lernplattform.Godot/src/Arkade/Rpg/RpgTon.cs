@@ -1,6 +1,8 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
+using System.Linq;
+using System.Threading.Tasks;
 using Godot;
 
 namespace Lernplattform.GodotSpiel.Arkade.Rpg;
@@ -48,6 +50,18 @@ public sealed partial class RpgTon : Node
         s.VolumeDb = Mathf.LinearToDb(_laut * laut);
         s.PitchScale = 0.94f + (_w.NextSingle() * 0.12f);
         s.Play();
+    }
+
+    /// <summary>
+    /// Alle Toene beenden und warten, bis Godots Tonausgabe die laufenden Wiedergaben wirklich freigegeben hat (sie tut das erst in
+    /// ihrem eigenen Takt, alle paar hundertstel Sekunden). Endet das Programm vorher, bleibt der Hintergrundton belegt.
+    /// </summary>
+    public async Task Verstummen()
+    {
+        _laut = 0;   // ab jetzt beginnt auch kein neuer Ton mehr
+        foreach (var s in _spieler.Append(_musik)) { s?.Stop(); }
+        var bis = Time.GetTicksMsec() + 150;
+        while (Time.GetTicksMsec() < bis) { await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame); }
     }
 
     public void MusikLeise(bool leise)

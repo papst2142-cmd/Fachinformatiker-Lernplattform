@@ -68,6 +68,20 @@ public sealed class RpgBewegungen : IDisposable
         foreach (var (t, q) in werte) { a.RotationTrackInsertKey(oben, t, q); }
     }
 
+    /// <summary>Fingerdrehungen einer geschlossenen Hand (aus der stehenden Haltung), Seite „_l“ oder „_r“.</summary>
+    public IEnumerable<(string Knochen, Quaternion Drehung)> Faust(string seite)
+    {
+        var a = Alle.GetAnimation(Da("Idle"));
+        for (var i = 0; i < a.GetTrackCount(); i++)
+        {
+            var knochen = a.TrackGetPath(i).ToString().Split(':')[^1];
+            if (a.TrackGetType(i) == Animation.TrackType.Rotation3D && knochen.EndsWith(seite, StringComparison.Ordinal)
+                && Array.Exists(Finger, f => knochen.StartsWith(f, StringComparison.Ordinal))) { yield return (knochen, a.RotationTrackInterpolate(i, 0)); }
+        }
+    }
+
+    private static readonly string[] Finger = ["thumb_", "index_", "middle_", "ring_", "pinky_"];
+
     public void Dispose() => _quelle.Free();
 
     public float Laenge(string name) => (float)Alle.GetAnimation(Da(name)).Length;
@@ -100,6 +114,4 @@ public sealed class RpgBewegungen : IDisposable
             return t;
         }
     }
-
-    public void Freigeben() => _quelle.Free();
 }

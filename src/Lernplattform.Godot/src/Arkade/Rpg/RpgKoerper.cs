@@ -83,17 +83,19 @@ public static class RpgKoerper
             Rohr(knochen, [(mitte - new Vector3(0, r, 0), r * 0.35f, r * 0.35f, f), (mitte - new Vector3(0, r * 0.3f, 0), r, r, f), (mitte + new Vector3(0, r * 0.45f, 0), r * 0.9f, r * 0.9f, f), (mitte + new Vector3(0, r, 0), r * 0.35f, r * 0.35f, f)]);
 
         /// <summary>Ein Bauteil des Pakets (Hoerner, Stacheln) fest an den Knochen setzen, Lage im Raum der stehenden Figur.</summary>
-        public void Teil(string knochen, string name, Vector3 ort, float groesse)
+        public void Teil(string knochen, string name, Vector3 ort, float groesse) => Fest(knochen, teile(name), new Transform3D(Basis.FromScale(Vector3.One * groesse), ort));
+
+        public void Fest(string knochen, Mesh netz, Transform3D lage)
         {
             var k = Knochen(knochen);
-            var ar = teile(name).SurfaceGetArrays(0);
+            var ar = netz.SurfaceGetArrays(0);
             var p = (Vector3[])ar[(int)Mesh.ArrayType.Vertex];
             var n = (Vector3[])ar[(int)Mesh.ArrayType.Normal];
             var f = (Color[])ar[(int)Mesh.ArrayType.Color];
             var idx = ar[(int)Mesh.ArrayType.Index].VariantType == Variant.Type.Nil ? Enumerable.Range(0, p.Length).ToArray() : (int[])ar[(int)Mesh.ArrayType.Index];
             foreach (var i in idx)
             {
-                _p.Add(ort + (p[i] * groesse)); _n.Add(n[i]); _f.Add(new Color(f[i], 0f));
+                _p.Add(lage * p[i]); _n.Add((lage.Basis * n[i]).Normalized()); _f.Add(new Color(f[i], 0f));
                 _b.AddRange([k, 0, 0, 0]);
                 _g.AddRange([1f, 0f, 0f, 0f]);
             }
@@ -114,13 +116,16 @@ public static class RpgKoerper
         }
     }
 
-    public static ArrayMesh Bauen(WesenArt art, Skeleton3D sk, Func<string, Mesh> teile)
+    /// <summary>Griff des Schwerts (Quaternius, unveraendert, dort 5,5 m lang) in der rechten Hand: Klinge zur Daumenseite, Schneide in Schlagrichtung.</summary>
+    private static readonly Transform3D SchwertInHand = new(new Basis(Vector3.Up, Vector3.Back, Vector3.Right).Scaled(Vector3.One * 0.19f), new Vector3(-0.03f, 0.095f, 0.03f));
+
+    public static ArrayMesh Bauen(WesenArt art, Skeleton3D sk, Func<string, Mesh> teile, Mesh schwert)
     {
         var b = new Bau(sk, teile);
         switch (art)
         {
             case WesenArt.Held: Held(b); break;
-            case WesenArt.Krieger: Krieger(b); break;
+            case WesenArt.Krieger: Krieger(b); b.Fest("hand_r", schwert, b.Ruhe("hand_r") * SchwertInHand); break;
             case WesenArt.Aschling: Daemon(b, false); break;
             case WesenArt.Seelenfresser: Daemon(b, true); break;
             default: throw new ArgumentOutOfRangeException(nameof(art), art, "kein eigener Koerper");

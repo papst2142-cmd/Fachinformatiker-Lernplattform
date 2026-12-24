@@ -15,8 +15,14 @@ public sealed partial class RpgBuehne : Node3D
 {
     private const float Neigung = 54f, Sichtwinkel = 30f, Abstand = 14.5f;
 
+    /// <summary>Zeichenebene des Schattennetzes der Ruine.</summary>
+    private const uint SchattenEbene = 8;
+
     /// <summary>Zeichenebene der Figuren: ein schwaches Licht nur fuer sie hebt sie vom dunklen Boden ab.</summary>
     public const uint FigurenEbene = 2;
+
+    /// <summary>Nur der Held (rotes Licht beim Treffer).</summary>
+    public const uint HeldEbene = 16;
 
     private readonly Dictionary<string, Mesh> _teile = new(StringComparer.Ordinal);
     private readonly Dictionary<int, RpgFigur> _figuren = [];
@@ -41,6 +47,9 @@ public sealed partial class RpgBuehne : Node3D
     /// <summary>1 = Spielabstand, kleiner = naeher (nur fuer Pruefbilder).</summary>
     public float Naehe { get; set; } = 1f;
 
+    /// <summary>Nur fuer Pruefbilder: Kamera nah an der Handlaterne, aus dieser Richtung (Grad um die Figur, 0 = von vorn).</summary>
+    public float? Rundum { get; set; }
+
     public Camera3D Kamera { get; private set; } = null!;
 
     public static Vector3 Welt(NVec p, float hoch = 0) => new(p.X, hoch, p.Y);
@@ -52,12 +61,13 @@ public sealed partial class RpgBuehne : Node3D
         foreach (var n in ruine.FindChildren("*", "MeshInstance3D", true, false).OfType<MeshInstance3D>()) { _teile[n.Name] = n.Mesh; }
         ruine.Free();
         _bewegungen = new RpgBewegungen(GD.Load<PackedScene>(ordner + "grafik/bewegungen.glb"));
+        _teile["laterne"] = MitLicht(_teile["laterne"], _teile["laterne_licht"]);
         _schwert = InEinem(GD.Load<PackedScene>(ordner + "grafik/schwert.fbx"));
         ShaderMaterial M(string name) => new() { Shader = GD.Load<Shader>($"{ordner}grafik/{name}.gdshader") };
         (_stein, _glut, _flamme, _schein, _fleck) = (M("stein"), M("leuchten"), M("leuchten"), M("schein"), M("bodenfleck"));
         _flamme.SetShaderParameter("flackern", 1f);
         _flamme.SetShaderParameter("staerke", 2.2f);
-        _haut = new RpgHaut(GD.Load<Shader>(ordner + "grafik/haut.gdshader"), GD.Load<Shader>(ordner + "grafik/haut_zerfall.gdshader"), _stein, _glut);
+        _haut = new RpgHaut(GD.Load<Shader>(ordner + "grafik/haut.gdshader"), GD.Load<Shader>(ordner + "grafik/haut_zerfall.gdshader"), _stein);
 
         LichtBauen();
         _raum = new Node3D { Name = "Raum" };
@@ -85,7 +95,9 @@ public sealed partial class RpgBuehne : Node3D
     public void Grafik(ArkadeGrafik g)
     {
         _mond.ShadowEnabled = g == ArkadeGrafik.Hoch;
-        _laterne.ShadowEnabled = g == ArkadeGrafik.Hoch;
+        // Mit OpenGL zeichnet Godot fuer jedes Licht mit Schatten alles Beschienene noch einmal: dort wirft nur der Mond Schatten
+        _laterne.ShadowEnabled = g == ArkadeGrafik.Hoch && RenderingServer.GetCurrentRenderingMethod() != "gl_compatibility";
+        if (_figuren.TryGetValue(_welt.Held.Nr, out var held)) { held.Feinheiten = g != ArkadeGrafik.Niedrig; }
         _umgebung.GlowEnabled = g != ArkadeGrafik.Niedrig;
     }
 
@@ -118,8 +130,8 @@ public sealed partial class RpgBuehne : Node3D
         };
         AddChild(_mond);
         AddChild(new DirectionalLight3D { LightColor = new Color(1f, 0.93f, 0.84f), LightEnergy = 1.15f, RotationDegrees = new Vector3(-38, -20, 0), LightCullMask = FigurenEbene });
-        _laterne = new OmniLight3D { LightColor = new Color(1f, 0.74f, 0.40f), LightEnergy = 2.6f, OmniRange = 6.5f, OmniAttenuation = 1.1f, ShadowBlur = 1.5f, ShadowCasterMask = 1 };
-        // der Held traegt sie: sein eigener Koerper wirft dabei keinen Schatten, sonst stuende er selbst im Dunkeln
+        _laterne = new OmniLight3D { LightColor = new Color(1f, 0.74f, 0.40f), LightEnergy = 2.6f, OmniRange = 6.5f, OmniAttenuation = 1.1f, ShadowBlur = 1.5f, ShadowCasterMask = SchattenEbene };
+        // Schatten der Handlaterne nur von Mauern, Saeulen und Graebern; Figuren werfen ihren Schatten im Mondlicht
         AddChild(_laterne);
         _seelenlicht = new OmniLight3D { LightColor = new Color(0.35f, 1f, 0.86f), LightEnergy = 0f, OmniRange = 4.5f };
         AddChild(_seelenlicht);
@@ -169,9 +181,11 @@ public sealed partial class RpgBuehne : Node3D
                 if (c == RpgRaum.Grab && Eins(3) == 0) { var k = o + new Vector3(Zufall(-0.25f, 0.25f), 0.12f, 0.42f); Setzen("kerzen", k); Setzen("kerzen_licht", k); }
             }
         }
-        // Alles, was fest steht, je Raumviertel zu drei Netzen: Boden, Aufbauten (werfen Schatten), Leuchtendes
+        // Alles, was fest steht, in einem Netz, dazu eins nur fuer Schatten: dort sind die Mauern glatte Quader, denn ihre vielen Einzelsteine sieht
+        // man im Schatten nicht, sie kosten aber je Lichtrichtung noch einmal. Leuchtendes hat die Deckung 0 (siehe stein.gdshader)
         var licht = new HashSet<string> { "glut", "kerzen_licht", "riss", "fensterglas" };
-        var netze = new Dictionary<(string Art, int X, int Y), (List<Vector3> P, List<Vector3> N, List<Color> F)>();
+        var raum = (P: new List<Vector3>(), N: new List<Vector3>(), F: new List<Color>());
+        var schatten = (P: new List<Vector3>(), N: new List<Vector3>(), F: new List<Color>());
         foreach (var (teil, l) in lage)
         {
             if (teil == "flamme")
@@ -181,33 +195,24 @@ public sealed partial class RpgBuehne : Node3D
                 m.VisibleInstanceCount = l.Count;
                 continue;
             }
-            var art = licht.Contains(teil) ? "licht" : teil == "gras" || teil.StartsWith("platte", StringComparison.Ordinal) ? "boden" : "aufbau";
+            var leuchtet = licht.Contains(teil);
+            var wirft = !leuchtet && teil != "gras" && !teil.StartsWith("platte", StringComparison.Ordinal);
+            var glatt = teil.StartsWith("mauer", StringComparison.Ordinal) && teil != "mauer_fenster" ? new BoxMesh { Size = _teile[teil].GetAabb().Size }.GetFaces().Select(e => e + _teile[teil].GetAabb().GetCenter()).ToArray() : null;
             var a = _teile[teil].SurfaceGetArrays(0);
             var (p, n, f) = ((Vector3[])a[(int)Mesh.ArrayType.Vertex], (Vector3[])a[(int)Mesh.ArrayType.Normal], (Color[])a[(int)Mesh.ArrayType.Color]);
             var folge = a[(int)Mesh.ArrayType.Index].VariantType == Variant.Type.Nil ? Enumerable.Range(0, p.Length).ToArray() : (int[])a[(int)Mesh.ArrayType.Index];
             foreach (var (t, farbe) in l)
             {
-                var k = (art, t.Origin.X < r.Breite / 2f ? 0 : 1, t.Origin.Z < r.Hoehe / 2f ? 0 : 1);
-                if (!netze.TryGetValue(k, out var z)) { netze[k] = z = ([], [], []); }
-                foreach (var i in folge) { z.P.Add(t * p[i]); z.N.Add((t.Basis * n[i]).Normalized()); z.F.Add(f[i] * farbe); }
+                foreach (var i in folge) { raum.P.Add(t * p[i]); raum.N.Add((t.Basis * n[i]).Normalized()); raum.F.Add(new Color(f[i] * farbe, leuchtet ? 0f : 1f)); }
+                if (!wirft) { continue; }
+                foreach (var e in glatt ?? folge.Select(i => p[i])) { schatten.P.Add(t * e); schatten.N.Add(Vector3.Up); schatten.F.Add(Colors.White); }
             }
         }
-        foreach (var ((art, _, _), z) in netze)
-        {
-            _raum.AddChild(new MeshInstance3D
-            {
-                Mesh = Netz(z.P, z.N, z.F),
-                MaterialOverride = art == "licht" ? _glut : _stein,
-                CastShadow = art == "aufbau" ? GeometryInstance3D.ShadowCastingSetting.On : GeometryInstance3D.ShadowCastingSetting.Off,
-            });
-        }
         // dunkler Grund rund um den Raum
-        _raum.AddChild(new MeshInstance3D
-        {
-            Mesh = new PlaneMesh { Size = new Vector2(80, 60) },
-            Position = new Vector3(r.Breite / 2f, -0.25f, r.Hoehe / 2f),
-            MaterialOverride = new StandardMaterial3D { AlbedoColor = new Color(0.03f, 0.035f, 0.06f), Roughness = 1f, MetallicSpecular = 0f },
-        });
+        var grund = new[] { new Vector3(-27, -0.25f, -22), new Vector3(r.Breite + 27, -0.25f, -22), new Vector3(r.Breite + 27, -0.25f, r.Hoehe + 22), new Vector3(-27, -0.25f, r.Hoehe + 22) };
+        foreach (var i in new[] { 0, 1, 2, 0, 2, 3 }) { raum.P.Add(grund[i]); raum.N.Add(Vector3.Up); raum.F.Add(new Color(0.03f, 0.035f, 0.06f)); }
+        _raum.AddChild(new MeshInstance3D { Mesh = Netz(raum.P, raum.N, raum.F), MaterialOverride = _stein, CastShadow = GeometryInstance3D.ShadowCastingSetting.Off });
+        _raum.AddChild(new MeshInstance3D { Mesh = Netz(schatten.P, schatten.N, schatten.F), MaterialOverride = _stein, CastShadow = GeometryInstance3D.ShadowCastingSetting.ShadowsOnly, Layers = SchattenEbene });
     }
 
     /// <summary>Netz mit mehreren einfarbigen Flaechen zu einer Flaeche mit Eckenfarben: ein Zeichenaufruf statt fuenf.</summary>
@@ -226,6 +231,20 @@ public sealed partial class RpgBuehne : Node3D
             }
         }
         szene.Free();
+        return Netz(p, n, f);
+    }
+
+    /// <summary>Bauteil und sein Leuchtendes (Deckung 0) in einem Netz.</summary>
+    private static ArrayMesh MitLicht(Mesh fest, Mesh licht)
+    {
+        var (p, n, f) = (new List<Vector3>(), new List<Vector3>(), new List<Color>());
+        foreach (var (m, deckung) in new[] { (fest, 1f), (licht, 0f) })
+        {
+            var a = m.SurfaceGetArrays(0);
+            var (ecken, richtungen, farben) = ((Vector3[])a[(int)Mesh.ArrayType.Vertex], (Vector3[])a[(int)Mesh.ArrayType.Normal], (Color[])a[(int)Mesh.ArrayType.Color]);
+            var folge = a[(int)Mesh.ArrayType.Index].VariantType == Variant.Type.Nil ? Enumerable.Range(0, ecken.Length).ToArray() : (int[])a[(int)Mesh.ArrayType.Index];
+            foreach (var i in folge) { p.Add(ecken[i]); n.Add(richtungen[i]); f.Add(new Color(farben[i], deckung)); }
+        }
         return Netz(p, n, f);
     }
 
@@ -394,6 +413,12 @@ public sealed partial class RpgBuehne : Node3D
         _blick = _blick.Lerp(Blickpunkt(held), 1f - MathF.Exp(-7f * zeit));
         _wackeln = Mathf.MoveToward(_wackeln, 0, zeit);
         var w0 = _wackeln * 0.35f;
+        if (Rundum is { } grad && hf?.Laterne is { } nahe)
+        {
+            Kamera.RotationDegrees = new Vector3(-12, Mathf.RadToDeg(hf.Rotation.Y) + grad, 0);
+            (Kamera.Near, Kamera.Position) = (0.05f, nahe.GlobalPosition + new Vector3(0, -0.05f, 0) + (Kamera.Basis.Z * 1.7f));
+            return;
+        }
         Kamera.Position = _blick + (Kamera.Basis.Z * Abstand * Naehe) + new Vector3(MathF.Sin(_zeit * 71f) * w0, MathF.Sin(_zeit * 57f) * w0, 0);
     }
 
