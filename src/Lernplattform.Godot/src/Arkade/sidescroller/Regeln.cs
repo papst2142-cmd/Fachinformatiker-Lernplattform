@@ -52,8 +52,10 @@ public sealed class Bruch(float meter, bool vonKrabbe, bool verdeckt = false)
     public float Fortschritt { get; internal set; }
 }
 
-public sealed class Krabbe(float meter)
+public sealed class Krabbe(float meter, bool panzer = false)
 {
+    /// <summary>Gepanzert: Schallringe schieben sie nur zurueck, vertreiben kann sie erst eine Magnetmine.</summary>
+    public bool Panzer { get; } = panzer;
     public float Meter { get; internal set; } = meter;
     public int Treffer { get; internal set; }
     public int Schnitte { get; internal set; }
@@ -97,6 +99,10 @@ public sealed class Mine(float x, float y)
     public float VX { get; internal set; }
     public float VY { get; internal set; }
     public float Geflogen { get; internal set; }
+    /// <summary>Ein Knall in der Naehe hat sie gezuendet: Zeit bis zu ihrem eigenen Knall (0 = nicht gezuendet).</summary>
+    public float Zuender { get; internal set; }
+    /// <summary>Beim Wurf stand ein Stoerer in der Zielhilfe.</summary>
+    public bool Gezielt { get; internal set; }
     public MinenZustand Zustand { get; internal set; }
 }
 
@@ -154,7 +160,7 @@ public sealed class Regeln
             switch (v.Art)
             {
                 case "bruch": _brueche.Add(new Bruch(v.Meter, false, v.Verdeckt)); break;
-                case "krabbe": _krabben.Add(new Krabbe(v.Meter) { Pause = werte.KrabbePause }); break;
+                case "krabbe": _krabben.Add(new Krabbe(v.Meter, v.Panzer) { Pause = werte.KrabbePause }); break;
                 case "qualle": _quallen.Add(new Qualle(v.Meter, v.Hoehe, v.Meter % (werte.QualleAn + werte.QualleAus)) { Y = y }); break;
                 case "mine": _minen.Add(new Mine(v.Meter, y)); break;
                 case "kiste": _kisten.Add(new Kiste(v.Meter, y)); break;
@@ -285,7 +291,7 @@ public sealed class Regeln
 
     /// <summary>Die naechste treibende Mine in Reichweite des Arms oder null.</summary>
     public Mine? NaechsteMine() => _minen
-        .Where(m => m.Zustand == MinenZustand.Treibt && Abstand(m.X, m.Y, BootX, BootY) <= _w.GreifWeite)
+        .Where(m => m is { Zustand: MinenZustand.Treibt, Zuender: 0 } && Abstand(m.X, m.Y, BootX, BootY) <= _w.GreifWeite)
         .MinBy(m => Abstand(m.X, m.Y, BootX, BootY));
 
     private void Werfen(Mine m)
@@ -293,6 +299,7 @@ public sealed class Regeln
         // gezielt wird vom Arm aus, dort haengt die Mine; sie treibt beim Flug mit dem Bild nach rechts, darum etwas kuerzer zielen
         var (x, y) = Zielrichtung(m.X, m.Y, _w.WurfWeite, mitMinen: false, mitdrift: Tempo / _w.WurfTempo);
         (m.VX, m.VY) = (x * _w.WurfTempo, y * _w.WurfTempo);
+        m.Gezielt = (x, y) != (1f, 0f);
         m.Zustand = MinenZustand.Fliegt;
         m.Geflogen = 0;
         AmArm = null;
@@ -437,7 +444,7 @@ public sealed class Regeln
 
     private void KrabbeTreffen(Krabbe k)
     {
-        k.Treffer++;
+        k.Treffer += k.Panzer ? 0 : 1;
         k.Schub = _w.KrabbeSchub;
         k.Schneidet = 0;
         k.Pause = _w.KrabbePause;
@@ -545,7 +552,11 @@ public sealed class Regeln
     {
         foreach (var m in _minen)
         {
-            if (m.Zustand == MinenZustand.Treibt && m.X < Rechts + 4f)
+            if (m.Zuender > 0 && (m.Zuender -= Takt) <= 0)
+            {
+                Knall(m);
+            }
+            else if (m.Zustand == MinenZustand.Treibt && m.X < Rechts + 4f)
             {
                 m.VX -= m.VX * MathF.Min(1f, Takt * 1.5f);
                 m.VY += ((m.RuheY + (0.3f * MathF.Sin(Zeit + m.RuheY)) - m.Y) * Takt) - (m.VY * MathF.Min(1f, Takt * 1.5f));
@@ -553,7 +564,8 @@ public sealed class Regeln
                 m.Y = MathF.Max(m.Y + (m.VY * Takt), _a.KabelHoehe(m.X) + _w.MineRadius);
                 if (Abstand(m.X, m.Y, BootX, BootY) < _w.MineRadius + _w.BootRadius && Schutz <= 0)
                 {
-                    Knall(m);
+                    m.Zustand = MinenZustand.Weg;
+                    Melden(Ereignis.MineKnall, m.X, m.Y);
                     BootTreffen(m.X, m.Y);
                 }
             }
@@ -562,19 +574,8 @@ public sealed class Regeln
                 m.X += (m.VX + Tempo) * Takt;
                 m.Y += m.VY * Takt;
                 m.Geflogen += _w.WurfTempo * Takt;
-                var krabbe = _krabben.FirstOrDefault(k => k is { Weg: false, Wach: true } && Abstand(k.Meter, _a.KabelHoehe(k.Meter) + 0.5f, m.X, m.Y) < 1.3f);
-                var qualle = _quallen.FirstOrDefault(q => !q.Weg && Abstand(q.X, q.Y, m.X, m.Y) < 1.5f);
-                if (krabbe is not null)
-                {
-                    KrabbeVertreiben(krabbe, true);
-                }
-                else if (qualle is not null)
-                {
-                    qualle.Weg = true;
-                    Punkte += _w.PunkteGegner;
-                    Melden(Ereignis.GegnerWeg, qualle.X, qualle.Y);
-                }
-                if (krabbe is not null || qualle is not null || m.Geflogen >= _w.WurfWeite || m.Y <= _a.KabelHoehe(m.X))
+                if (_krabben.Any(k => k is { Weg: false, Wach: true } && Abstand(k.Meter, _a.KabelHoehe(k.Meter) + 0.5f, m.X, m.Y) < 1.3f)
+                    || _quallen.Any(q => !q.Weg && Abstand(q.X, q.Y, m.X, m.Y) < 1.5f) || m.Geflogen >= _w.WurfWeite || m.Y <= _a.KabelHoehe(m.X))
                 {
                     Knall(m);
                 }
@@ -586,10 +587,27 @@ public sealed class Regeln
         }
     }
 
+    /// <summary>Der Knall einer geworfenen oder gezuendeten Mine vertreibt alle Stoerer in der Naehe und zuendet die Minen daneben. Dem Boot tut er nichts.</summary>
     private void Knall(Mine m)
     {
         m.Zustand = MinenZustand.Weg;
-        Melden(Ereignis.MineKnall, m.X, m.Y);
+        var vorher = _meldungen.Count;
+        foreach (var k in _krabben.Where(k => k is { Weg: false, Wach: true } && Abstand(k.Meter, _a.KabelHoehe(k.Meter) + 0.5f, m.X, m.Y) < _w.KnallWeite))
+        {
+            KrabbeVertreiben(k, true);
+        }
+        foreach (var q in _quallen.Where(q => !q.Weg && Abstand(q.X, q.Y, m.X, m.Y) < _w.KnallWeite))
+        {
+            q.Weg = true;
+            Punkte += _w.PunkteGegner;
+            Melden(Ereignis.GegnerWeg, q.X, q.Y);
+        }
+        var daneben = _meldungen.Count == vorher;
+        foreach (var n in _minen.Where(n => n is { Zustand: MinenZustand.Treibt, Zuender: 0 } && Abstand(n.X, n.Y, m.X, m.Y) < _w.KnallWeite))
+        {
+            n.Zuender = _w.KnallPause;
+        }
+        Melden(Ereignis.MineKnall, m.X, m.Y, daneben && m.Gezielt ? "daneben" : "");
     }
 
     private void KistenSammeln()

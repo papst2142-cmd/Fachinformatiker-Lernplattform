@@ -23,6 +23,7 @@
   "wissen": "Schon gewusst? Rund 200-mal im Jahr wird ein Seekabel beschädigt, meist durch Fischerei oder Anker.",
   "wissen_nacht": "Schon gewusst? Rund 99 Prozent des Internetverkehrs zwischen den Kontinenten laufen durch Seekabel.",
   "wissen_tangwald": "Schon gewusst? In der Tiefsee sind Seekabel meist nur so dick wie ein Gartenschlauch.",
+  "wissen_wrackfeld": "Schon gewusst? Wird ein Seekabel beschädigt, holt ein Reparaturschiff beide Enden an Bord und flickt sie dort zusammen.",
   "controller_weg": "Controller getrennt",
   "hinweis_schweben": "Schwebe frei in alle Richtungen. Das Licht im Kabel läuft von selbst.",
   "hinweis_nacht": "Nachtschicht im Riff: Dein Scheinwerfer leuchtet voraus auf das Kabel.",
@@ -31,5 +32,8 @@
   "hinweis_krabbe": "Rostkrabben schneiden neue Brüche. Halte „Echolot“ und dränge sie weg.",
   "hinweis_tang": "Dichter Tang verdeckt Brüche. Halte „Echolot“: Der Schall lässt sie kurz aufleuchten.",
   "hinweis_qualle": "Störqualle: Ihr Stromfeld geht an und aus. Warte, bis es aus ist.",
-  "hinweis_mine": "Magnetmine: Nicht berühren! „Greifarm“ packt sie, noch einmal drücken wirft sie nach vorn."
+  "hinweis_mine": "Magnetmine: Nicht berühren! „Greifarm“ packt sie, noch einmal drücken wirft sie nach vorn.",
+  "hinweis_wurf": "Das Wrackfeld liegt voller Magnetminen. Pack sie mit „Greifarm“ und wirf sie auf Krabben und Quallen.",
+  "hinweis_panzer": "Gepanzerte Krabbe: Das Echolot schiebt sie nur zurück. Eine Magnetmine vertreibt sie.",
+  "hinweis_kette": "Der Knall trifft alles in der Nähe, auch andere Minen."
 }

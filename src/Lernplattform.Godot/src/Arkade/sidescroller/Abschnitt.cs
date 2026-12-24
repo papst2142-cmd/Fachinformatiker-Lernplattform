@@ -46,6 +46,9 @@ public sealed record Werte
     public float GreifWeite { get; init; }
     public float WurfTempo { get; init; }
     public float WurfWeite { get; init; }
+    /// <summary>So weit reicht der Knall einer geworfenen Mine, und nach dieser Pause gehen die Minen daneben hoch.</summary>
+    public float KnallWeite { get; init; }
+    public float KnallPause { get; init; }
     public float KistenRadius { get; init; }
     public float BruchAbstand { get; init; }
     /// <summary>So lange leuchtet ein verdeckter Bruch nach einem Schallring.</summary>
@@ -69,6 +72,8 @@ public sealed record Vorkommen
     public float Hoehe { get; init; }
     /// <summary>Nur Bruch: liegt unter dichtem Tang, erst das Echolot laesst ihn leuchten.</summary>
     public bool Verdeckt { get; init; }
+    /// <summary>Nur Krabbe: gepanzert, erst eine Magnetmine vertreibt sie.</summary>
+    public bool Panzer { get; init; }
     /// <summary>Schluessel des Textes (Hinweis).</summary>
     public string Text { get; init; } = "";
 }
@@ -135,13 +140,18 @@ public sealed record Kulissenplan
     public IReadOnlyList<Stueck> Stuecke { get; init; } = [];
 }
 
-/// <summary>Festes Kulissenstueck (Container, Fass) mit Ort, Drehung in Grad und Farbe.</summary>
+/// <summary>Festes Kulissenstueck (Container, Fass, Wrack) mit Ort, Drehung in Grad und Farbe.</summary>
 public sealed record Stueck
 {
     public string Modell { get; init; } = "";
     public float Meter { get; init; }
     public float Tiefe { get; init; }
     public float Drehung { get; init; }
+    /// <summary>Steht auf dem vorigen Stueck der Liste statt auf dem Boden.</summary>
+    public bool Darauf { get; init; }
+    /// <summary>Hoeher oder tiefer als sein Untergrund und zur Seite gekippt, in Metern und Grad.</summary>
+    public float Hoehe { get; init; }
+    public float Kippen { get; init; }
     public string Farbe { get; init; } = "#ffffff";
 }
 

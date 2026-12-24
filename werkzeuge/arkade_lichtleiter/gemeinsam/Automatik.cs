@@ -6,15 +6,18 @@ namespace Lichtleiter.Werkzeug;
 /// Automatischer Spieler: nutzt nur, was ein Mensch auch sieht und drueckt (Stick, Echolot, Greifarm). Er dient der Pruefung und den Videos.
 /// <paramref name="reaktion"/> = Verzoegerung in Schritten, damit er nicht schneller ist als ein Mensch.
 /// <paramref name="kenntAlles"/> = weiss auswendig, wo verdeckte Brueche liegen.
+/// <paramref name="wirft"/> = holt sich Magnetminen fuer gepanzerte Krabben; sonst weicht er Minen dort nur aus.
 /// </summary>
-public sealed class Automatik(int reaktion = 15, bool mitEcholot = true, bool kenntAlles = false)
+public sealed class Automatik(int reaktion = 15, bool mitEcholot = true, bool kenntAlles = false, bool wirft = true)
 {
     private readonly Queue<(float X, float Y, bool Echolot, bool Greifarm)> _spaeter = new();
     private int _griff;
+    private int _ruhe;
 
     public Eingabe Naechste(Regeln r)
     {
         // Was er vorhat (Ziel, Knoepfe), kommt verspaetet; gelenkt wird wie von Hand laufend zum gemerkten Ziel
+        _ruhe--;
         _spaeter.Enqueue(Entscheiden(r));
         if (_spaeter.Count <= reaktion)
         {
@@ -30,13 +33,37 @@ public sealed class Automatik(int reaktion = 15, bool mitEcholot = true, bool ke
         var w = r.Werte;
         var bruch = r.Brueche.Where(b => !b.Geflickt && !b.Vorbei && (b.Zusehen || kenntAlles) && b.Meter > r.Signal + 0.5f && b.Meter < r.Rechts - 1.7f).MinBy(b => b.Meter);
         // Stoerer nahe am Ziel zuerst wegdraengen
-        var krabbe = r.Krabben.Where(k => k is { Weg: false, Wach: true } && k.Meter > r.Signal + 1f).MinBy(k => MathF.Abs(k.Meter - (bruch?.Meter ?? r.BootX)));
+        // (eine gepanzerte geht dabei nicht weg, das lohnt nur dicht am Bruch)
+        var krabbe = r.Krabben.Where(k => k is { Weg: false, Wach: true } && k.Meter > r.Signal + 1f && (!k.Panzer || (bruch is not null && MathF.Abs(k.Meter - bruch.Meter) < 2.6f))).MinBy(k => MathF.Abs(k.Meter - (bruch?.Meter ?? r.BootX)));
         var kiste = r.Kisten.Where(k => !k.Weg && k.X > r.Links + 3f && k.X < r.Rechts - 2f).MinBy(k => k.X);
         var (zx, zy) = (r.Links + 11f, a.KabelHoehe(r.Links + 11f) + 3.4f);
         var (echo, greif) = (false, false);
-        if (r.AmArm is not null)
+        var panzer = r.Krabben.Where(k => k is { Weg: false, Wach: true, Panzer: true } && k.Meter > r.Signal + 1f).MinBy(k => k.Meter);
+        var minen = r.Minen.Where(m => m is { Zustand: MinenZustand.Treibt, Zuender: 0 } && m.X > r.Signal && m.X < r.Rechts - 3f);
+        var holen = wirft && panzer is not null ? minen.Where(m => m.X < panzer.Meter + 3f).MinBy(m => Weit(m.X, m.Y, r)) : null;
+        // ein Bruch kurz vor dem Signal geht immer vor
+        var wartet = wirft && a.Vorkommen.Any(v => v.Panzer);
+        var eilig = bruch is not null && bruch.Meter - r.Signal < 7f;
+        if (r.AmArm is not null && !eilig && panzer is not null)
         {
-            greif = ++_griff % 40 == 0;
+            // so weit weg, dass die Zielhilfe sie erfasst
+            (zx, zy) = (panzer.Meter - 5f, a.KabelHoehe(panzer.Meter) + 3f);
+            var (dx, dy) = (panzer.Meter - r.BootX - 0.35f, r.BootY - 1.95f - a.KabelHoehe(panzer.Meter));
+            greif = dx is > 2f and < 9f && dy < dx && Druecken();
+        }
+        else if (r.AmArm is not null)
+        {
+            // ohne gepanzerte Krabbe in Sicht: auf andere Stoerer, spaetestens vor einem eiligen Bruch einfach weg damit
+            var ziel = r.Krabben.Any(k => k is { Weg: false, Wach: true } && k.Meter - r.BootX is > 2f and < 9f && r.BootY - 1.95f - a.KabelHoehe(k.Meter) < k.Meter - r.BootX)
+                || r.Quallen.Any(q => !q.Weg && q.X - r.BootX is > 2f and < 9f && MathF.Abs(q.Y - r.BootY + 1.45f) < q.X - r.BootX);
+            greif = wartet ? (ziel || eilig) && Druecken() : ++_griff % 40 == 0;
+        }
+        else if (holen is not null && !eilig)
+        {
+            // von der Seite, auf der er gerade ist: nie quer durch die Mine
+            (zx, zy) = (holen.X + (r.BootX > holen.X ? 2.4f : -2.4f), holen.Y - 0.4f);
+            greif = Weit(holen.X, holen.Y, r) < w.GreifWeite + 0.3f && Druecken();
+            return (zx, zy, false, greif);
         }
         else if (mitEcholot && krabbe is not null && (bruch is null || MathF.Abs(krabbe.Meter - bruch.Meter) < 4.5f || bruch.Meter - r.Signal > 9f))
         {
@@ -65,10 +92,27 @@ public sealed class Automatik(int reaktion = 15, bool mitEcholot = true, bool ke
         }
         foreach (var m in r.Minen.Where(m => m.Zustand == MinenZustand.Treibt && Weit(m.X, m.Y, r) < 2.9f))
         {
-            greif = ++_griff % 20 == 0;
+            if (wartet && r.AmArm is not null)
+            {
+                // Hand voll: drumherum, unten vorbei
+                (zx, zy) = (r.BootX - 0.5f, zy + ((r.BootY - m.Y) * 1.5f) - 0.5f);
+                continue;
+            }
+            greif = wirft && ++_griff % 20 == 0;
             zx = r.BootX - 1f;
         }
         return (zx, zy, echo, greif);
+    }
+
+    /// <summary>Ein kurzer Druck; der naechste erst, wenn er gesehen haben kann, was der letzte bewirkt hat.</summary>
+    private bool Druecken()
+    {
+        if (_ruhe > 0)
+        {
+            return false;
+        }
+        _ruhe = reaktion + 6;
+        return true;
     }
 
     private static float Weit(float x, float y, Regeln r) => MathF.Sqrt(((x - r.BootX) * (x - r.BootX)) + ((y - r.BootY) * (y - r.BootY)));

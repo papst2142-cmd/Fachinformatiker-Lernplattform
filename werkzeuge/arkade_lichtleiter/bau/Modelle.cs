@@ -30,6 +30,8 @@ public static class Modelle
         yield return ("gras", Gras());
         yield return ("fass", Fass());
         yield return ("container", Container());
+        yield return ("wrack", Wrack());
+        yield return ("panzer", Panzer());
         // frueherer eigener Fisch und fruehere neue Muffe: das Spiel nimmt sie nicht mehr, liegen nur noch als Vorlage da
         yield return ("fisch", Fisch());
         yield return ("muffe_neu", new Netz().Mit("#bff6ff", 0.55f).Gedreht(6, (-0.42f, 0.38f), (0.42f, 0.38f)));
@@ -147,6 +149,29 @@ public static class Modelle
                 n.Stange(new((1.12f + (0.08f * i)) * s, 0.72f, z), new((1.4f + (0.1f * i)) * s, 0f, z * 1.3f), 0.07f, 0.03f, 4);
             }
         }
+        return n;
+    }
+
+    /// <summary>Panzer ueber der Rostkrabbe: Stahlplatten mit gelbem Warnstreifen und Nieten, laesst die roten Augen frei.</summary>
+    private static Netz Panzer()
+    {
+        const string Stahl = "#7d8b99", StahlHell = "#a3b1be", Gelb = "#e3b341";
+        var n = new Netz();
+        // zwei Platten wie ein Dach, dazu eine Stirnplatte mit Streifen
+        foreach (var s in new[] { -1f, 1f })
+        {
+            n.Mit(Stahl).Ort(0.44f * s, 1.0f, -0.05f, 0, 0, -24 * s).Kasten(0.94f, 0.12f, 1.25f, 0.92f);
+            n.Mit(StahlHell);
+            foreach (var z in new[] { -0.5f, 0.38f })
+            {
+                n.Ort(0.7f * s, 0.98f, z).Kugel(0.075f, 0);
+            }
+        }
+        n.Mit(Gelb).Ort(0, 1.2f, -0.05f).Kasten(0.2f, 0.12f, 1.3f);
+        n.Mit(Stahl).Ort(0, 0.36f, 0.62f, -12).Kasten(1.1f, 0.26f, 0.1f);
+        n.Mit(Gelb).Ort(-0.28f, 0.36f, 0.68f, -12, 0, 30).Kasten(0.1f, 0.24f, 0.03f);
+        n.Ort(0.02f, 0.36f, 0.68f, -12, 0, 30).Kasten(0.1f, 0.24f, 0.03f);
+        n.Ort(0.32f, 0.36f, 0.68f, -12, 0, 30).Kasten(0.1f, 0.24f, 0.03f);
         return n;
     }
 
@@ -298,6 +323,75 @@ public static class Modelle
         var n = new Netz();
         n.Mit("#ffffff").Saeule(10, 0.42f, 0.42f, 1.05f);
         n.Mit("#9aa3a8").Ort(0, 0.42f, 0).Saeule(10, 0.44f, 0.44f, 0.24f);
+        return n;
+    }
+
+    /// <summary>
+    /// Vorderer Teil eines gesunkenen Frachters, Bug rechts, hinten abgerissen: Rumpf aus Spanten, Deck, Bruecke, Mast. Der Ursprung liegt am
+    /// Kiel; die Szene kippt ihn und versenkt ihn im Sand.
+    /// </summary>
+    private static Netz Wrack()
+    {
+        const string Rumpf = "#4a5a66", Wasserlinie = "#7a3a30", Deck = "#5c5348", Innen = "#1d252c", Aufbau = "#8b9390", Fenster = "#16202a";
+        var n = new Netz();
+        // Spanten: x am Deck, x am Kiel, halbe Breite, Hoehe des Decks
+        (float Oben, float Unten, float Breit, float Hoch)[] spant =
+            [(-7.4f, -5.9f, 2.0f, 3.7f), (-4.5f, -4.0f, 2.1f, 3.7f), (-1.5f, -1.5f, 2.1f, 3.75f), (1.5f, 1.3f, 2.0f, 3.9f), (4.3f, 3.6f, 1.5f, 4.2f), (6.4f, 5.0f, 0.8f, 4.6f), (7.9f, 5.8f, 0.06f, 5.0f)];
+        Vector3 P(int i, int k, float s)
+        {
+            var (o, u, b, h) = spant[i];
+            var (t, breit) = k switch { 0 => (0f, 0.25f), 1 => (0.36f, 0.86f), 2 => (0.5f, 0.92f), _ => (1f, 1f) };
+            return new Vector3(Mathf.Lerp(u, o, t), h * t, b * breit * s);
+        }
+        for (var i = 0; i + 1 < spant.Length; i++)
+        {
+            foreach (var s in new[] { -1f, 1f })
+            {
+                for (var k = 0; k < 3; k++)
+                {
+                    // Punkt auf der Mittelebene dahinter: am schraegen Steven laege ein fester Punkt schon vor dem Bug
+                    var innen = (P(i, k, s) + P(i + 1, k, s) + P(i + 1, k + 1, s) + P(i, k + 1, s)) / 4 * new Vector3(1, 1, 0);
+                    n.Mit(k == 1 ? "#c9c4b4" : k == 0 ? Wasserlinie : Rumpf);
+                    if (i == 0 && k == 2)
+                    {
+                        // abgerissene Kante: hier fehlt eine Ecke der Bordwand
+                        n.Dreieck(P(0, k, s), P(1, k, s), P(1, k + 1, s), innen);
+                        continue;
+                    }
+                    n.Viereck(P(i, k, s), P(i + 1, k, s), P(i + 1, k + 1, s), P(i, k + 1, s), innen);
+                }
+            }
+            if (i > 0)
+            {
+                n.Mit(Deck).Viereck(P(i, 3, -1) + (Vector3.Down * 0.3f), P(i, 3, 1) + (Vector3.Down * 0.3f), P(i + 1, 3, 1) + (Vector3.Down * 0.3f), P(i + 1, 3, -1) + (Vector3.Down * 0.3f), new(spant[i].Unten, 0, 0));
+            }
+        }
+        // Blick in den abgerissenen Rumpf: dunkle Wand mit zwei freien Spanten davor
+        n.Mit(Innen).Viereck(P(1, 0, -1), P(1, 0, 1), P(1, 3, 1), P(1, 3, -1), new(0, 1.8f, 0));
+        // Kielbalken und freie Spanten, wo die Bordwand fehlt
+        n.Mit(Wasserlinie).Stange(new(-4.2f, 0.1f, 0), new(-8.2f, 0.25f, 0), 0.16f, 0.1f, 4);
+        foreach (var (x, hoch) in new[] { (-6.3f, 3.3f), (-7.3f, 2.3f) })
+        {
+            foreach (var s in new[] { -1f, 1f })
+            {
+                n.Stange(new(x, 0.2f, 0), new(x - 0.1f, 1.1f, 1.55f * s), 0.1f, 0.09f, 4);
+                n.Stange(new(x - 0.1f, 1.1f, 1.55f * s), new(x - 0.35f, s > 0 ? hoch : hoch - 0.7f, 1.95f * s), 0.09f, 0.05f, 4);
+            }
+        }
+        // Bruecke mit Fenstern, Schornstein, Mast mit Rah, Anker am Bug
+        n.Mit(Aufbau).Ort(-2.4f, 4.5f, 0).Kasten(2.6f, 1.9f, 3.0f, 0.94f);
+        n.Mit(Fenster);
+        for (var i = 0; i < 4; i++)
+        {
+            n.Ort(-3.3f + (i * 0.6f), 4.85f, 1.45f, -2).Kasten(0.4f, 0.45f, 0.06f);
+        }
+        n.Mit(Aufbau).Ort(-2.5f, 5.75f, 0).Kasten(1.7f, 0.7f, 2.0f);
+        n.Mit(Wasserlinie).Ort(-3.1f, 5.9f, 0, 0, 0, 6).Saeule(7, 0.38f, 0.34f, 1.5f);
+        n.Mit(Innen).Ort().Stange(new(2.3f, 3.6f, 0), new(2.0f, 8.0f, 0), 0.12f, 0.05f, 5);
+        n.Stange(new(2.1f, 6.6f, -1.3f), new(2.1f, 6.6f, 1.3f), 0.06f, 0.06f, 4);
+        n.Stange(new(2.02f, 7.8f, 0), new(7.6f, 4.9f, 0), 0.025f, 0.025f, 3);
+        n.Mit(Innen).Ort(5.2f, 3.3f, 1.15f, 0, -28, 0).Kasten(0.14f, 1.0f, 0.12f);
+        n.Ort(5.2f, 2.85f, 1.15f, 0, -28, 0).Kasten(0.8f, 0.16f, 0.12f);
         return n;
     }
 

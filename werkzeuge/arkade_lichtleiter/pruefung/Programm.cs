@@ -9,6 +9,7 @@ var missionen = Directory.GetFiles(Path.Combine(ordner, "abschnitte"), "*.json")
     .Select(d => (Name: Path.GetFileNameWithoutExtension(d), Abschnitt: Abschnitt.Lesen(File.ReadAllText(d)))).ToList();
 var abschnitt = missionen[0].Abschnitt;
 var rot = 0;
+var daneben = 0;
 
 void Pruefe(string was, bool gut, string wert)
 {
@@ -25,6 +26,7 @@ void Pruefe(string was, bool gut, string wert)
         foreach (var m in r.Schritt(wer(r)))
         {
             zahl[m.Art] = zahl.GetValueOrDefault(m.Art) + 1;
+            daneben += m is { Art: Ereignis.MineKnall, Text: "daneben" } ? 1 : 0;
         }
         Unversehrt(r);
     }
@@ -81,11 +83,27 @@ foreach (var (mission, a) in missionen)
             Pruefe($"{mission}: {stufe}, ohne Echolot findet man die verdeckten Brueche nicht", taub.R.Ausgang == Ausgang.Verloren && taub.Zahl.GetValueOrDefault(Ereignis.Entdeckt) == 0, Kurz(taub));
         }
         var ohne = new Automatik(15, mitEcholot: false, kenntAlles: true);
+        daneben = 0;
         var o = Spiele(ruhig, ohne.Naechste);
         Console.WriteLine($"Info: {mission}: {stufe} ohne Echolot: " + Kurz(o));
         // ohne Echolot kann nur eine geworfene Mine einen Gegner vertreiben
         var (wuerfe, treffer) = (o.Zahl.GetValueOrDefault(Ereignis.MineGeworfen), o.Zahl.GetValueOrDefault(Ereignis.GegnerWeg));
-        Pruefe($"{mission}: {stufe}, geworfene Minen treffen", wuerfe > 0 && treffer == wuerfe, $"{treffer} von {wuerfe}");
+        if (a.Vorkommen.Any(v => v.Panzer))
+        {
+            // hier wirft er auch mal eine Mine nur weg, dafuer trifft ein Knall mehrere
+            Pruefe($"{mission}: {stufe}, gezielt geworfene Minen treffen", wuerfe > 0 && treffer > 0 && daneben == 0, $"{wuerfe} Wuerfe, {treffer} Gegner, {daneben} daneben");
+            foreach (var reaktion in new[] { 15, 30 })
+            {
+                var mit = Spiele(ruhig, new Automatik(reaktion).Naechste);
+                var nie = Spiele(ruhig, new Automatik(reaktion, wirft: false).Naechste);
+                Console.WriteLine($"Info: {mission}: {stufe} ohne Greifen von Minen, {reaktion / 60.0:0.00} s: " + Kurz(nie));
+                Pruefe($"{mission}: {stufe}, {reaktion / 60.0:0.00} s Reaktion, Werfen lohnt sich", nie.Zahl.GetValueOrDefault(Ereignis.MineGeworfen) == 0 && mit.R.Punkte > nie.R.Punkte + werte.PunkteBalken, $"{mit.R.Punkte} statt {nie.R.Punkte} Punkte");
+            }
+        }
+        else
+        {
+            Pruefe($"{mission}: {stufe}, geworfene Minen treffen", wuerfe > 0 && treffer == wuerfe && daneben == 0, $"{treffer} von {wuerfe}");
+        }
     }
 
     // gleiche Eingaben = gleiches Spiel

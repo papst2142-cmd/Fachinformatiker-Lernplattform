@@ -125,11 +125,11 @@ public sealed partial class Meereswelt : Node3D
         foreach (var (name, zahl) in new[]
         {
             // Spielfiguren und Kabelteile, danach Kulisse
-            ("krabbe", 8), ("schere", 16), ("qualle", 6), ("stromfeld", 6), ("mine", 6), ("kiste", 6), ("bruch", 12), ("muffe", 40), ("ring", 16), ("verstaerker", 1), ("funke", 60),
-            ("fels", 70), ("saeule", 30), ("gras", 110), ("fass", 14), ("container", 6), ("blase", 60),
+            ("krabbe", 8), ("schere", 16), ("qualle", 6), ("stromfeld", 6), ("mine", 14), ("kiste", 6), ("bruch", 12), ("muffe", 40), ("ring", 16), ("verstaerker", 1), ("funke", 60),
+            ("fels", 70), ("saeule", 30), ("gras", 110), ("fass", 14), ("container", 14), ("wrack", 3), ("panzer", 8), ("blase", 60),
         })
         {
-            _scharen[name] = new Schar(Netz(name), name is "fels" or "saeule" or "gras" or "fass" or "container" ? _stoff : _spielStoff, zahl);
+            _scharen[name] = new Schar(Netz(name), name is "fels" or "saeule" or "gras" or "fass" or "container" or "wrack" ? _stoff : _spielStoff, zahl);
             AddChild(_scharen[name]);
         }
         for (var i = 1; i <= 3; i++)
@@ -197,13 +197,15 @@ public sealed partial class Meereswelt : Node3D
                 liste.Add((new Transform3D(dreh.Scaled(form * gross), new Vector3(x, _kabel.Boden(x, tiefe) - 0.08f, tiefe)), farbe));
             }
         }
+        var unten = 0f;
         foreach (var s in plan.Stuecke)
         {
+            unten = (s.Darauf ? unten : _kabel.Boden(s.Meter, s.Tiefe) - 0.35f) + s.Hoehe;
             if (!_kulisse.TryGetValue(s.Modell, out var liste))
             {
                 liste = _kulisse[s.Modell] = [];
             }
-            liste.Add((new Transform3D(new Basis(Vector3.Up, Mathf.DegToRad(s.Drehung)), new Vector3(s.Meter, _kabel.Boden(s.Meter, s.Tiefe) - 0.35f, s.Tiefe)), Color.FromHtml(s.Farbe)));
+            liste.Add((new Transform3D(new Basis(Vector3.Up, Mathf.DegToRad(s.Drehung)) * new Basis(Vector3.Back, Mathf.DegToRad(s.Kippen)), new Vector3(s.Meter, unten, s.Tiefe)), Color.FromHtml(s.Farbe)));
         }
         for (var i = 0; i < 18; i++)
         {
@@ -226,7 +228,7 @@ public sealed partial class Meereswelt : Node3D
             foreach (var (ort, farbe) in liste)
             {
                 // je weiter hinten, desto breiter der sichtbare Streifen
-                if (Mathf.Abs(ort.Origin.X - mitte) < 14.5f - (ort.Origin.Z * 0.62f) + (name == "container" ? 4f : 1.5f))
+                if (Mathf.Abs(ort.Origin.X - mitte) < 14.5f - (ort.Origin.Z * 0.62f) + (name switch { "container" => 4f, "wrack" => 9f, _ => 1.5f }))
                 {
                     _scharen[name].Dazu(ort, farbe);
                 }
@@ -462,6 +464,10 @@ public sealed partial class Meereswelt : Node3D
             var ort = new Vector3(k.Meter + (k.Flucht * 2.2f), hoch + (Mathf.Sin(Mathf.Min(k.Flucht, 0.8f) * 3.9f) * 1.1f) - (k.Flucht * 0.3f), -k.Flucht * 3.2f);
             var dreh = new Basis(Vector3.Back, (laeuft * 0.05f) + (k.Schub > 0 ? 0.3f : 0f) - (k.Flucht * 4f));
             _scharen["krabbe"].Dazu(new Transform3D(dreh, ort), Colors.White);
+            if (k.Panzer)
+            {
+                _scharen["panzer"].Dazu(new Transform3D(dreh, ort), Colors.White);
+            }
             var auf = k.Schneidet > 0 ? 0.55f * Mathf.Abs(Mathf.Sin(_zeit * 16f)) : 0.1f * laeuft;
             foreach (var s in new[] { -1f, 1f })
             {
