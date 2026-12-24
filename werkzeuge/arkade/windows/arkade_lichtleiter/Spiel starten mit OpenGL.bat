@@ -1,3 +1,4 @@
 @echo off
-cd /d "%~dp0"
-start "" ArkadeWirt.exe --rendering-method gl_compatibility --rendering-driver opengl3 -- --kennung arkade_lichtleiter --paket "%~dp0paket" %*
+rem Dasselbe Spiel ueber einen anderen Weg der Grafikkarte, mit demselben Protokoll
+set GODOT_ANGABEN=--rendering-method gl_compatibility --rendering-driver opengl3
+call "%~dp0Spiel starten.bat" %*

@@ -15,6 +15,11 @@ Beim ersten Start kann das Fenster einen Moment dunkel bleiben.
 Bleibt es dunkel oder schließt sich gleich wieder: "Spiel starten mit OpenGL.bat" nehmen.
 Das ist dasselbe Spiel über einen anderen Weg der Grafikkarte.
 
+Geht das Spiel einmal von selbst aus
+Neben dem Spiel öffnet sich ein kleines schwarzes Fenster. Es hält fest, wie das Spiel zu
+Ende ging, und schließt sich von selbst. Stürzt das Spiel ab, steht der Grund im Ordner
+"protokoll" neben "Spiel starten.bat". Diesen Ordner dann bitte schicken.
+
 Tastatur
   W A S D            schweben
   Leertaste (halten) Echolot, drängt Rostkrabben weg und findet Brüche unter Tang

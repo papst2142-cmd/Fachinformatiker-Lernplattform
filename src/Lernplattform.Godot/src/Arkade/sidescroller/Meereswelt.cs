@@ -352,11 +352,11 @@ public sealed partial class Meereswelt : Node3D
                 var seite = i % 2 == 0 ? -1f : 1f;
                 var niedrig = i < Niedrig;
                 var weit = niedrig ? (i / 2) / ((Niedrig / 2) - 1f) : ((i - Niedrig) / 2) / (((Halme - Niedrig) / 2) - 1f);
-                var ort = new Vector3(m + (seite * (niedrig ? 0.08f + (weit * 0.5f) : 0.68f + (weit * 0.9f))), 0, 0.7f + (Mathf.PosMod(h * 7.3f, 1f) * 0.9f));
+                var ort = new Vector3(m + (seite * (niedrig ? 0.08f + (weit * 0.55f) : 0.92f + (weit * 0.7f))), 0, niedrig ? 1.6f + (Mathf.PosMod(h * 7.3f, 1f) * 0.4f) : 0.7f + (Mathf.PosMod(h * 7.3f, 1f) * 0.9f));
                 ort.Y = _kabel.Boden(ort.X, ort.Z) - 0.08f;
-                var zu = -seite * (niedrig ? h * 0.5f : (1f - (weit * 0.8f)) * (1.25f + (h * 0.55f)));
-                var weg = seite * (niedrig ? 2.1f + (h * 0.3f) : 1.55f - (weit * 0.65f) + (h * 0.3f));
-                _scharen["tang"].Dazu(new Transform3D(Basis.FromScale(Vector3.One * (niedrig ? 0.56f + (h * 0.14f) : 0.72f + (h * 0.3f))), ort), Colors.White.Lerp(Colors.Gray, h * 0.3f), new Color(Mathf.Lerp(zu, weg, Mathf.SmoothStep(0f, 1f, auf)), 0, 0, 0));
+                var zu = -seite * (niedrig ? h * 0.5f : (1f - (weit * 0.8f)) * (1.4f + (h * 0.5f)));
+                var weg = seite * (niedrig ? 2.7f + (h * 0.3f) : 1.55f - (weit * 0.65f) + (h * 0.3f));
+                _scharen["tang"].Dazu(new Transform3D(Basis.FromScale(Vector3.One * (niedrig ? 0.62f + (h * 0.14f) : 0.72f + (h * 0.3f))), ort), Colors.White.Lerp(Colors.Gray, h * 0.3f), new Color(Mathf.Lerp(zu, weg, Mathf.SmoothStep(0f, 1f, auf)), 0, 0, 0));
             }
         }
     }
