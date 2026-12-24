@@ -20,8 +20,8 @@ public static class Modelle
         yield return ("mine", Mine());
         yield return ("kiste", Kiste());
         yield return ("bruch", Bruch());
-        yield return ("muffe", new Netz().Mit("#59636f").Gedreht(6, (-0.42f, 0.36f), (0.42f, 0.36f)));
-        yield return ("muffe_neu", new Netz().Mit("#bff6ff", 0.55f).Gedreht(6, (-0.42f, 0.38f), (0.42f, 0.38f)));
+        // alte und neue Muffe sind dasselbe Netz, Farbe und Leuchten kommen je Stueck aus der Meereswelt
+        yield return ("muffe", new Netz().Mit("#ffffff", 1f).Gedreht(6, (-0.42f, 0.36f), (0.42f, 0.36f)));
         yield return ("ring", new Netz().Mit("#a9f4ff", 0.8f).Reif(1f, 0.11f, 18, 5));
         yield return ("verstaerker", Verstaerker());
         yield return ("fels", new Netz().Mit("#66787a").Ort(gx: 1f, gy: 0.72f, gz: 0.9f).Kugel(1f, 1, 0.2f, 3));
@@ -30,7 +30,9 @@ public static class Modelle
         yield return ("gras", Gras());
         yield return ("fass", Fass());
         yield return ("container", Container());
+        // frueherer eigener Fisch und fruehere neue Muffe: das Spiel nimmt sie nicht mehr, liegen nur noch als Vorlage da
         yield return ("fisch", Fisch());
+        yield return ("muffe_neu", new Netz().Mit("#bff6ff", 0.55f).Gedreht(6, (-0.42f, 0.38f), (0.42f, 0.38f)));
         yield return ("blase", new Netz().Mit("#eafcff", 0.5f).Kugel(1f, 0));
         yield return ("funke", new Netz().Mit("#ffe04a", 1f).Kasten(1, 1, 1));
     }

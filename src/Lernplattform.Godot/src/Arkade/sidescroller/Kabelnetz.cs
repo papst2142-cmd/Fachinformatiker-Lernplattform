@@ -4,7 +4,8 @@ namespace Lernplattform.GodotSpiel.Arkade.SideScroller;
 
 /// <summary>
 /// Kabel und Meeresboden. Das Kabel liegt in Stuecken von <see cref="Stueck"/> Metern; nur ein Stueck mit einem neuen oder geflickten
-/// Bruch wird neu gebaut. Der Boden ist ein kantiges Netz, das in denselben Stuecken mitwandert.
+/// Bruch wird neu gerechnet. Der Boden ist ein kantiges Netz, das in denselben Stuecken mitwandert. Alle sichtbaren Stuecke zusammen sind je
+/// ein Netz (ein Zeichenaufruf fuer das Kabel, einer fuer den Boden).
 /// </summary>
 public sealed partial class Kabelnetz : Node3D
 {
@@ -14,14 +15,19 @@ public sealed partial class Kabelnetz : Node3D
     private const float Hinten = -44f;
     private const float Vorn = 16f;
 
-    private readonly Dictionary<int, (MeshInstance3D Kabel, MeshInstance3D Boden, string Luecken)> _stuecke = [];
+    private readonly Dictionary<int, (Ecken Kabel, Ecken Boden, string Luecken)> _stuecke = [];
+    private readonly MeshInstance3D _kabel = new(), _boden = new();
     private readonly Abschnitt _abschnitt;
     private readonly ShaderMaterial _kabelStoff;
-    private readonly Material _bodenStoff;
+
+    private sealed record Ecken(Vector3[] Ort, Vector3[] Richtung);
 
     public Kabelnetz(Abschnitt abschnitt, ShaderMaterial kabelStoff, Material bodenStoff)
     {
-        (_abschnitt, _kabelStoff, _bodenStoff) = (abschnitt, kabelStoff, bodenStoff);
+        (_abschnitt, _kabelStoff) = (abschnitt, kabelStoff);
+        (_kabel.MaterialOverride, _boden.MaterialOverride) = (kabelStoff, bodenStoff);
+        AddChild(_kabel);
+        AddChild(_boden);
     }
 
     /// <summary>Hoehe des Sandes: am Kabel knapp darunter, hinten huegelig, vorn faellt er zur Kamera ab.</summary>
@@ -37,11 +43,11 @@ public sealed partial class Kabelnetz : Node3D
     {
         _kabelStoff.SetShaderParameter("signal", signal);
         var (von, bis) = (Mathf.FloorToInt((links - 20f) / Stueck), Mathf.FloorToInt((rechts + 20f) / Stueck));
+        var (kabelNeu, bodenNeu) = (false, false);
         foreach (var alt in _stuecke.Keys.Where(k => k < von || k > bis).ToList())
         {
-            _stuecke[alt].Kabel.QueueFree();
-            _stuecke[alt].Boden.QueueFree();
             _stuecke.Remove(alt);
+            (kabelNeu, bodenNeu) = (true, true);
         }
         var offen = brueche.Where(b => !b.Geflickt).Select(b => b.Meter).Order().ToList();
         for (var i = von; i <= bis; i++)
@@ -49,24 +55,49 @@ public sealed partial class Kabelnetz : Node3D
             var (a, e) = ((float)i * Stueck, (i + 1f) * Stueck);
             var luecken = offen.Where(m => m > a - Luecke && m < e + Luecke).ToList();
             var schluessel = string.Join(";", luecken);
-            if (_stuecke.TryGetValue(i, out var s))
+            var da = _stuecke.TryGetValue(i, out var s);
+            if (da && s.Luecken == schluessel)
             {
-                if (s.Luecken != schluessel)
-                {
-                    s.Kabel.Mesh = KabelBauen(a, e, luecken);
-                    _stuecke[i] = s with { Luecken = schluessel };
-                }
                 continue;
             }
-            var kabel = new MeshInstance3D { Mesh = KabelBauen(a, e, luecken), MaterialOverride = _kabelStoff };
-            var boden = new MeshInstance3D { Mesh = BodenBauen(a, e), MaterialOverride = _bodenStoff };
-            AddChild(kabel);
-            AddChild(boden);
-            _stuecke[i] = (kabel, boden, schluessel);
+            _stuecke[i] = (KabelBauen(a, e, luecken), da ? s.Boden : BodenBauen(a, e), schluessel);
+            (kabelNeu, bodenNeu) = (true, bodenNeu || !da);
+        }
+        if (kabelNeu)
+        {
+            _kabel.Mesh = Zusammen(_stuecke.Values.Select(s => s.Kabel), null);
+        }
+        if (bodenNeu)
+        {
+            _boden.Mesh = Zusammen(_stuecke.Values.Select(s => s.Boden), Color.FromHtml("#e0d6a4"));
         }
     }
 
-    private ArrayMesh? KabelBauen(float a, float e, List<float> luecken)
+    private static ArrayMesh? Zusammen(IEnumerable<Ecken> teile, Color? farbe)
+    {
+        var alle = teile.ToList();
+        Vector3[] ort = [.. alle.SelectMany(t => t.Ort)];
+        if (ort.Length == 0)
+        {
+            return null;
+        }
+        var f = new Godot.Collections.Array();
+        f.Resize((int)Mesh.ArrayType.Max);
+        f[(int)Mesh.ArrayType.Vertex] = ort;
+        f[(int)Mesh.ArrayType.Normal] = alle.SelectMany(t => t.Richtung).ToArray();
+        if (farbe is { } c)
+        {
+            var farben = new Color[ort.Length];
+            Array.Fill(farben, c);
+            f[(int)Mesh.ArrayType.Color] = farben;
+            f[(int)Mesh.ArrayType.TexUV] = new Vector2[ort.Length];
+        }
+        var netz = new ArrayMesh();
+        netz.AddSurfaceFromArrays(Mesh.PrimitiveType.Triangles, f);
+        return netz;
+    }
+
+    private Ecken KabelBauen(float a, float e, List<float> luecken)
     {
         const int Seiten = 6;
         const float Schritt = 0.6f;
@@ -78,17 +109,7 @@ public sealed partial class Kabelnetz : Node3D
             start = Mathf.Max(start, m + Luecke);
         }
         Teil(start, e);
-        if (ecken.Count == 0)
-        {
-            return null;
-        }
-        var f = new Godot.Collections.Array();
-        f.Resize((int)Mesh.ArrayType.Max);
-        f[(int)Mesh.ArrayType.Vertex] = ecken.ToArray();
-        f[(int)Mesh.ArrayType.Normal] = richtung.ToArray();
-        var netz = new ArrayMesh();
-        netz.AddSurfaceFromArrays(Mesh.PrimitiveType.Triangles, f);
-        return netz;
+        return new Ecken([.. ecken], [.. richtung]);
 
         void Teil(float von, float bis)
         {
@@ -116,7 +137,7 @@ public sealed partial class Kabelnetz : Node3D
         }
     }
 
-    private ArrayMesh BodenBauen(float a, float e)
+    private Ecken BodenBauen(float a, float e)
     {
         // hinten groessere Dreiecke: dort sieht man sie klein
         var tiefen = new List<float>();
@@ -126,8 +147,7 @@ public sealed partial class Kabelnetz : Node3D
         }
         tiefen.Add(Hinten);
         const float Breite = 2f;
-        var (ecken, richtung, farben, werte) = (new List<Vector3>(), new List<Vector3>(), new List<Color>(), new List<Vector2>());
-        var sand = Color.FromHtml("#e0d6a4");
+        var (ecken, richtung) = (new List<Vector3>(), new List<Vector3>());
         for (var x = a; x < e; x += Breite)
         {
             for (var i = 0; i + 1 < tiefen.Count; i++)
@@ -137,15 +157,7 @@ public sealed partial class Kabelnetz : Node3D
                 Dreieck(p, s, r);
             }
         }
-        var f = new Godot.Collections.Array();
-        f.Resize((int)Mesh.ArrayType.Max);
-        f[(int)Mesh.ArrayType.Vertex] = ecken.ToArray();
-        f[(int)Mesh.ArrayType.Normal] = richtung.ToArray();
-        f[(int)Mesh.ArrayType.Color] = farben.ToArray();
-        f[(int)Mesh.ArrayType.TexUV] = werte.ToArray();
-        var netz = new ArrayMesh();
-        netz.AddSurfaceFromArrays(Mesh.PrimitiveType.Triangles, f);
-        return netz;
+        return new Ecken([.. ecken], [.. richtung]);
 
         Vector3 Ort(float x, float z)
         {
@@ -162,8 +174,6 @@ public sealed partial class Kabelnetz : Node3D
             {
                 ecken.Add(v);
                 richtung.Add(n);
-                farben.Add(sand);
-                werte.Add(Vector2.Zero);
             }
         }
     }

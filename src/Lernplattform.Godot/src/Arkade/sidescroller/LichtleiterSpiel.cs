@@ -28,6 +28,7 @@ public partial class LichtleiterSpiel : ArkadeSpiel
     private double _endeIn = -1;
     private bool _zaehlen;
     private double _zaehlZeit;
+    private (ulong Dreiecke, ulong Aufrufe, ulong Davon3D) _hoechstens;
     private Viewport.Msaa _kantenVorher;
 
     protected override void Beginnen()
@@ -215,15 +216,22 @@ public partial class LichtleiterSpiel : ArkadeSpiel
         }
     }
 
+    /// <summary>Je Sekunde die hoechsten Werte aller Bilder dieser Sekunde, damit keine volle Stelle zwischen zwei Messungen faellt.</summary>
     private void Zaehlen(double delta)
     {
-        if (!_zaehlen || (_zaehlZeit += delta) < 1)
+        if (!_zaehlen)
         {
             return;
         }
-        _zaehlZeit = 0;
-        GD.Print($"ZAEHLEN Meter {_regeln!.Signal:0} Dreiecke {RenderingServer.GetRenderingInfo(RenderingServer.RenderingInfo.TotalPrimitivesInFrame)} "
-            + $"Aufrufe {RenderingServer.GetRenderingInfo(RenderingServer.RenderingInfo.TotalDrawCallsInFrame)} davon 3D {GetViewport().GetRenderInfo(Viewport.RenderInfoType.Visible, Viewport.RenderInfo.DrawCallsInFrame)}");
+        var jetzt = (RenderingServer.GetRenderingInfo(RenderingServer.RenderingInfo.TotalPrimitivesInFrame), RenderingServer.GetRenderingInfo(RenderingServer.RenderingInfo.TotalDrawCallsInFrame),
+            (ulong)GetViewport().GetRenderInfo(Viewport.RenderInfoType.Visible, Viewport.RenderInfo.DrawCallsInFrame));
+        _hoechstens = (Math.Max(_hoechstens.Dreiecke, jetzt.Item1), Math.Max(_hoechstens.Aufrufe, jetzt.Item2), Math.Max(_hoechstens.Davon3D, jetzt.Item3));
+        if ((_zaehlZeit += delta) < 1)
+        {
+            return;
+        }
+        GD.Print($"ZAEHLEN Meter {_regeln!.Signal:0} Dreiecke {_hoechstens.Dreiecke} Aufrufe {_hoechstens.Aufrufe} davon 3D {_hoechstens.Davon3D}");
+        (_zaehlZeit, _hoechstens) = (0, default);
     }
 
     // ---------- Pause ----------

@@ -1,5 +1,5 @@
 shader_type spatial;
-// Ein Stoff fuer alle Modelle: glatte Farben je Ecke, UV.x = leuchtet selbst (0 bis 1), UV.y = wie stark die Ecke im Wasser schwingt.
+// Ein Stoff fuer alle Modelle: glatte Farben je Ecke, UV.x = leuchtet selbst (0 bis 1, je Stueck mal COLOR.a), UV.y = wie stark die Ecke im Wasser schwingt.
 render_mode specular_disabled, diffuse_lambert, cull_back;
 
 void vertex() {
@@ -13,6 +13,6 @@ void vertex() {
 
 void fragment() {
 	ALBEDO = COLOR.rgb;
-	EMISSION = COLOR.rgb * UV.x;
+	EMISSION = COLOR.rgb * UV.x * COLOR.a;
 	ROUGHNESS = 1.0;
 }

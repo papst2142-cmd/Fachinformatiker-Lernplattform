@@ -8,12 +8,19 @@ namespace Lichtleiter.Bau;
 /// </summary>
 public partial class Bau : Node
 {
-    public override void _Ready()
+    public override async void _Ready()
     {
         var a = OS.GetCmdlineUserArgs();
         try
         {
-            Bauen(a[0]);
+            if (a.Length > 1)
+            {
+                await Fische.Umrechnen(this, a[1], (r, name) => Ablegen(a[0], r, "modelle", name));
+            }
+            else
+            {
+                Bauen(a[0]);
+            }
             GetTree().Quit();
         }
         catch (Exception x)
@@ -27,20 +34,20 @@ public partial class Bau : Node
     {
         foreach (var (name, netz) in Modelle.Alle())
         {
-            Ablegen(netz.Fertig(), "modelle", name);
+            Ablegen(ziel, netz.Fertig(), "modelle", name);
             GD.Print($"Modell {name}: {netz.Dreiecke} Dreiecke");
         }
         foreach (var (name, ton) in Toene.Alle())
         {
-            Ablegen(ton, "toene", name);
+            Ablegen(ziel, ton, "toene", name);
         }
+    }
 
-        void Ablegen(Resource r, string ordner, string name)
-        {
-            var d = Path.Combine(ziel, ordner, name + ".res");
-            Directory.CreateDirectory(Path.GetDirectoryName(d)!);
-            Pruefen(ResourceSaver.Save(r, d, ResourceSaver.SaverFlags.Compress), d);
-        }
+    private static void Ablegen(string ziel, Resource r, string ordner, string name)
+    {
+        var d = Path.Combine(ziel, ordner, name + ".res");
+        Directory.CreateDirectory(Path.GetDirectoryName(d)!);
+        Pruefen(ResourceSaver.Save(r, d, ResourceSaver.SaverFlags.Compress), d);
     }
 
     private static void Pruefen(Error e, string was)

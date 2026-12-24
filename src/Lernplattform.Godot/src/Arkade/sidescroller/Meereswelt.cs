@@ -11,6 +11,8 @@ public sealed partial class Meereswelt : Node3D
     private const string Ordner = "res://arkade/arkade_lichtleiter/";
     private static readonly Color Wasser = Color.FromHtml("#1787a8");
     private static readonly Color Signallicht = Color.FromHtml("#9ff4ff");
+    // Deckkraft = wie stark die Muffe selbst leuchtet
+    private static readonly Color MuffeAlt = new(Color.FromHtml("#59636f"), 0f), MuffeNeu = new(Color.FromHtml("#bff6ff"), 0.55f);
 
     private readonly Abschnitt _abschnitt;
     private readonly Material _stoff;
@@ -31,7 +33,7 @@ public sealed partial class Meereswelt : Node3D
     {
         public Vector3 Ort;
         public float Tempo;
-        public Color Farbe;
+        public string Art = "";
         public float Phase;
     }
 
@@ -91,12 +93,18 @@ public sealed partial class Meereswelt : Node3D
         AddChild(_arm);
         foreach (var (name, zahl) in new[]
         {
-            ("krabbe", 8), ("schere", 16), ("qualle", 6), ("stromfeld", 6), ("mine", 6), ("kiste", 6), ("bruch", 12), ("muffe", 24), ("muffe_neu", 16), ("ring", 16), ("verstaerker", 1), ("funke", 60),
-            ("fels", 70), ("saeule", 30), ("tang", 110), ("gras", 110), ("fass", 14), ("container", 6), ("fisch", 24), ("blase", 60),
+            ("krabbe", 8), ("schere", 16), ("qualle", 6), ("stromfeld", 6), ("mine", 6), ("kiste", 6), ("bruch", 12), ("muffe", 40), ("ring", 16), ("verstaerker", 1), ("funke", 60),
+            ("fels", 70), ("saeule", 30), ("tang", 110), ("gras", 110), ("fass", 14), ("container", 6), ("blase", 60),
         })
         {
             _scharen[name] = new Schar(Netz(name), _stoff, zahl);
             AddChild(_scharen[name]);
+        }
+        for (var i = 1; i <= 3; i++)
+        {
+            var stoff = new ShaderMaterial { Shader = GD.Load<Shader>(Ordner + "stoffe/fisch.gdshader") };
+            stoff.SetShaderParameter("bewegung", GD.Load<Texture2D>($"{Ordner}modelle/fisch{i}_bewegung.res"));
+            AddChild(_scharen["fisch" + i] = new Schar(Netz("fisch" + i), stoff, 8));
         }
         _scharen["licht"] = new Schar(new QuadMesh { Size = Vector2.One }, new ShaderMaterial { Shader = GD.Load<Shader>(Ordner + "stoffe/licht.gdshader") }, 40);
         AddChild(_scharen["licht"]);
@@ -161,13 +169,12 @@ public sealed partial class Meereswelt : Node3D
             }
             liste.Add((new Transform3D(new Basis(Vector3.Up, Mathf.DegToRad(s.Drehung)), new Vector3(s.Meter, _kabel.Boden(s.Meter, s.Tiefe) - 0.35f, s.Tiefe)), Color.FromHtml(s.Farbe)));
         }
-        string[] fischFarben = ["#3f66dd", "#d9567c", "#e0a02e"];
         for (var i = 0; i < 18; i++)
         {
             _fische.Add(new Fisch
             {
                 Ort = new Vector3((z.NextSingle() * 34f) - 5f, 4.6f + (z.NextSingle() * 5f), -2.5f - (z.NextSingle() * 7f)), Tempo = 0.7f + (z.NextSingle() * 0.8f),
-                Farbe = Color.FromHtml(fischFarben[i % 3]), Phase = z.NextSingle() * 6f,
+                Art = "fisch" + (((i + 1) % 3) + 1), Phase = z.NextSingle() * 6f,
             });
         }
         for (var i = 0; i < 46; i++)
@@ -195,8 +202,7 @@ public sealed partial class Meereswelt : Node3D
             // wandert im Kreis mit dem Bild
             var x = mitte - 22f + Mathf.PosMod(f.Ort.X - mitte + 22f, 44f);
             f.Ort.X = x;
-            var dreh = new Basis(Vector3.Up, Mathf.Sin((_zeit * 5f) + f.Phase) * 0.22f);
-            _scharen["fisch"].Dazu(new Transform3D(dreh, f.Ort + new Vector3(0, Mathf.Sin((_zeit * 0.7f) + f.Phase) * 0.3f, 0)), f.Farbe);
+            _scharen[f.Art].Dazu(new Transform3D(Basis.Identity, f.Ort + new Vector3(0, Mathf.Sin((_zeit * 0.7f) + f.Phase) * 0.3f, 0)), new Color(1, 1, 1, f.Phase / 6f));
         }
         foreach (var (ort, groesse, tempo) in _blasen)
         {
@@ -249,7 +255,7 @@ public sealed partial class Meereswelt : Node3D
         {
             if (r.Brueche.All(b => Mathf.Abs(b.Meter - m) > 1.3f))
             {
-                _scharen[m < signal ? "muffe_neu" : "muffe"].Dazu(AmKabel(m), Colors.White);
+                Muffe(AmKabel(m), m < signal);
             }
         }
         foreach (var b in r.Brueche.Where(b => b.Meter > r.Links - 4f && b.Meter < r.Rechts + 4f))
@@ -257,7 +263,7 @@ public sealed partial class Meereswelt : Node3D
             var ort = AmKabel(b.Meter);
             if (b.Geflickt)
             {
-                _scharen["muffe_neu"].Dazu(ort, Colors.White);
+                Muffe(ort, true);
                 continue;
             }
             _scharen["bruch"].Dazu(ort, Colors.White);
@@ -283,6 +289,9 @@ public sealed partial class Meereswelt : Node3D
         Licht(new Vector3(signal, y, 0.3f), Signallicht, 6.2f + (0.5f * Mathf.Sin(_zeit * 9f)), 0.9f);
         Licht(new Vector3(signal, y, 0.4f), Colors.White, 2.4f, 1f);
     }
+
+    private void Muffe(Transform3D ort, bool neu) =>
+        _scharen["muffe"].Dazu(neu ? ort.ScaledLocal(new Vector3(1f, 0.38f / 0.36f, 0.38f / 0.36f)) : ort, neu ? MuffeNeu : MuffeAlt);
 
     private Transform3D AmKabel(float m)
     {
