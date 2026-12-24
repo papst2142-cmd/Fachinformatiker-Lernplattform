@@ -3,10 +3,10 @@ using Godot;
 
 namespace Lernplattform.GodotSpiel.Arkade.Rpg;
 
-/// <summary>Kleine leuchtende oder dunkle Splitter (Asche, Funken, Seelenstaub): ein Zeichenaufruf fuer alle, ohne eigene Knoten je Stoss.</summary>
-public sealed partial class RpgTeilchen : MultiMeshInstance3D
+/// <summary>Kleine leuchtende oder dunkle Splitter (Asche, Funken, Seelenstaub), ohne eigene Knoten je Stoss; gezeichnet mit den Seelen und Funken in einem Aufruf (<see cref="RpgBuehne"/>).</summary>
+public sealed class RpgTeilchen
 {
-    private const int Hoechstens = 360;
+    public const int Hoechstens = 360;
 
     private struct Eins
     {
@@ -18,14 +18,6 @@ public sealed partial class RpgTeilchen : MultiMeshInstance3D
     private readonly Eins[] _alle = new Eins[Hoechstens];
     private readonly Random _w = new(11);
     private int _naechstes;
-
-    public void Bauen()
-    {
-        Multimesh = new MultiMesh { TransformFormat = MultiMesh.TransformFormatEnum.Transform3D, UseColors = true, Mesh = new BoxMesh { Size = Vector3.One }, InstanceCount = Hoechstens, VisibleInstanceCount = 0 };
-        MaterialOverride = new StandardMaterial3D { ShadingMode = BaseMaterial3D.ShadingModeEnum.Unshaded, VertexColorUseAsAlbedo = true, VertexColorIsSrgb = true };
-        CastShadow = ShadowCastingSetting.Off;
-        CustomAabb = new Aabb(new Vector3(-50, -5, -50), new Vector3(120, 20, 120));
-    }
 
     private float Z(float a, float b) => a + (_w.NextSingle() * (b - a));
 
@@ -55,9 +47,8 @@ public sealed partial class RpgTeilchen : MultiMeshInstance3D
         _naechstes = (_naechstes + 1) % Hoechstens;
     }
 
-    public void Weiter(float zeit)
+    public void Weiter(float zeit, Action<Transform3D, Color> zeichnen)
     {
-        var n = 0;
         for (var i = 0; i < _alle.Length; i++)
         {
             ref var t = ref _alle[i];
@@ -67,9 +58,7 @@ public sealed partial class RpgTeilchen : MultiMeshInstance3D
             t.Ort += t.Tempo * zeit;
             if (t.Ort.Y < 0.03f) { t.Ort.Y = 0.03f; t.Tempo *= 0.6f; }
             var g = t.Groesse * MathF.Max(0.01f, 1f - (t.Alter / t.Dauer));
-            Multimesh.SetInstanceTransform(n, new Transform3D(new Basis(new Vector3(0.6f, 0.8f, 0), t.Alter * 7f).Scaled(Vector3.One * g), t.Ort));
-            Multimesh.SetInstanceColor(n++, t.Farbe);
+            zeichnen(new Transform3D(new Basis(new Vector3(0.6f, 0.8f, 0), t.Alter * 7f).Scaled(Vector3.One * g), t.Ort), t.Farbe);
         }
-        Multimesh.VisibleInstanceCount = n;
     }
 }

@@ -32,6 +32,10 @@ public sealed class Wesen
     /// <summary>Wen dieses Wesen gerade angreift (Nr) bzw. welche Seele es frisst.</summary>
     public int Ziel = -1;
 
+    /// <summary>Seelenfresser auf dem Weg zu einer Seele: wo er zuletzt vorankam, wie lange er schon feststeckt und bis wann er Seelen liegen laesst.</summary>
+    public Vector2 Wegmarke;
+    public float Steckt, OhneSeeleBis;
+
     public bool Lebt => Tun != WesenTun.Tot;
     public bool IstGegner => Art is WesenArt.Aschling or WesenArt.Seelenfresser;
 }
@@ -51,7 +55,7 @@ public sealed class Funke
     public float Weg;
 }
 
-public enum EreignisArt { Funke, Treffer, HeldGetroffen, Zerfallen, SeeleLiegt, SeeleGenommen, SeeleGefressen, KriegerGerufen, Geheilt, ZuWenigSeelen, GrenzeErreicht, Ausgewichen, Welle, Gewonnen, Verloren, FunkeWeg }
+public enum EreignisArt { Funke, Treffer, HeldGetroffen, Zerfallen, SeeleLiegt, SeeleGenommen, SeeleGefressen, KriegerGerufen, Geheilt, ZuWenigSeelen, GrenzeErreicht, KeinPlatz, Ausgewichen, Welle, Gewonnen, Verloren, FunkeWeg }
 
 public readonly record struct Ereignis(EreignisArt Art, Vector2 Ort, int Nr = -1, float Wert = 0f, WesenArt Wer = WesenArt.Held);
 
@@ -124,6 +128,7 @@ public sealed class RpgWelt
     public void Schritt(in RpgEingabe e)
     {
         _ereignisse.Clear();
+        if (Stand == RundenStand.Verloren) { Nachlauf(); }
         if (Stand != RundenStand.Laeuft) { return; }
         Zeit += Takt;
         Alle.RemoveAll(w => !w.Lebt);
@@ -202,16 +207,15 @@ public sealed class RpgWelt
     private void KriegerRufen()
     {
         if (Krieger >= Z.Krieger.Hoechstens) { Melden(EreignisArt.GrenzeErreicht, Held.Ort); return; }
-        if (!Bezahlen(Z.Krieger.Seelen)) { return; }
-        // vor dem Helden, sonst der naechste freie Platz rundherum
-        var platz = Held.Ort;
-        for (var i = 0; i < 12; i++)
-        {
-            var winkel = (i + 1) / 2 * (i % 2 == 0 ? 1 : -1) * MathF.PI / 6f;
-            var p = Held.Ort + (Vector2.Transform(Held.Blick, Matrix3x2.CreateRotation(winkel)) * 1.3f);
-            if (Raum.Sicht(Held.Ort, p, Z.Krieger.Radius)) { platz = p; break; }
-        }
-        var k = Neu(WesenArt.Krieger, Raum.Schieben(platz, Z.Krieger.Radius), Z.Krieger.Leben, Z.Krieger.Radius);
+        if (Vorrat < Z.Krieger.Seelen) { Melden(EreignisArt.ZuWenigSeelen, Held.Ort, -1, Z.Krieger.Seelen); return; }
+        // vor dem Helden, sonst der naechste freie Platz rundherum, im Gedraenge auch etwas weiter weg
+        Vector2 Platz(int i, float weit) => Held.Ort + (Vector2.Transform(Held.Blick, Matrix3x2.CreateRotation((i + 1) / 2 * (i % 2 == 0 ? 1 : -1) * MathF.PI / 6f)) * weit);
+        // Sicht nur auf die Mitte, dann von der Wand weg: sonst faende ein Held, der an einer Wand steht, nirgends Platz
+        var plaetze = (from weit in new[] { 1.4f, 1.1f, 1.7f, 2f, 2.7f, 3.5f, 4.5f } from i in Enumerable.Range(0, 12) select Platz(i, weit))
+            .Where(p => Raum.Sicht(Held.Ort, p)).Select(p => Raum.Schieben(p, Z.Krieger.Radius));
+        if (plaetze.Cast<Vector2?>().FirstOrDefault(p => PlatzFrei(p!.Value, Z.Krieger.Platz)) is not { } platz) { Melden(EreignisArt.KeinPlatz, Held.Ort); return; }
+        Vorrat -= Z.Krieger.Seelen;
+        var k = Neu(WesenArt.Krieger, platz, Z.Krieger.Leben, Z.Krieger.Radius);
         k.Blick = Held.Blick;
         Tun(k, WesenTun.Erscheint);
         Melden(EreignisArt.KriegerGerufen, k.Ort, k.Nr);
@@ -262,7 +266,7 @@ public sealed class RpgWelt
             if (g.Zeit >= ErscheinenDauer) { Tun(g, WesenTun.Steht); }
             return;
         }
-        if (z.Fressen > 0 && g.Tun is not (WesenTun.HoltAus or WesenTun.Erholt) && Fressen(g, z)) { return; }
+        if (z.Fressen > 0 && Zeit >= g.OhneSeeleBis && g.Tun is not (WesenTun.HoltAus or WesenTun.Erholt) && Fressen(g, z)) { return; }
         var ziel = Naechster(g, w => !w.IstGegner && w.Tun != WesenTun.Erscheint);
         if (Schlagen(g, ziel, z.Schaden, z.SchlagAlle, z.SchlagVorlauf, z.SchlagWeite)) { return; }
         if (ziel is not null) { Zu(g, ziel.Ort, z.Tempo); } else { Stehen(g); }
@@ -274,14 +278,21 @@ public sealed class RpgWelt
     private bool Fressen(Wesen g, GegnerZahlen z)
     {
         var s = g.Tun == WesenTun.Frisst ? Seelen.Find(x => x.Nr == g.Ziel) : null;
-        s ??= Seelen.OrderBy(x => Vector2.DistanceSquared(x.Ort, g.Ort)).ThenBy(x => x.Nr).FirstOrDefault();
+        // eine Seele, an der schon ein anderer frisst, ist vergeben
+        s ??= Seelen.Where(x => !Alle.Any(a => a != g && a.Lebt && a.Tun == WesenTun.Frisst && a.Ziel == x.Nr)).OrderBy(x => Vector2.DistanceSquared(x.Ort, g.Ort)).ThenBy(x => x.Nr).FirstOrDefault();
         if (s is null)
         {
             if (g.Tun == WesenTun.Frisst) { Tun(g, WesenTun.Steht); }
             return false;
         }
-        if (Vector2.Distance(s.Ort, g.Ort) > g.Radius + 0.35f)
+        // steht jemand auf der Seele, greift er an ihm vorbei: sonst warteten beide aufeinander
+        var steht = Alle.Find(a => a != g && a.Lebt && Vector2.Distance(a.Ort, s.Ort) < Platz(a));
+        // wer schon frisst, bleibt dabei
+        if ((g.Tun != WesenTun.Frisst || g.Ziel != s.Nr) && Vector2.Distance(s.Ort, g.Ort) > (steht is null ? g.Radius + 0.35f : Platz(g) + Platz(steht) + 0.1f))
         {
+            // im Gedraenge kein Durchkommen: dann erst einmal auf den Helden los
+            if (Vector2.Distance(g.Ort, g.Wegmarke) > 0.4f) { (g.Wegmarke, g.Steckt) = (g.Ort, 0); }
+            else if ((g.Steckt += Takt) > 1.2f) { (g.Steckt, g.OhneSeeleBis) = (0, Zeit + 3f); }
             Zu(g, s.Ort, z.Tempo);
             return true;
         }
@@ -345,6 +356,7 @@ public sealed class RpgWelt
         Tun(w, WesenTun.Tot);
         w.Lauf = Vector2.Zero;
         Melden(EreignisArt.Zerfallen, w.Ort, w.Nr, 0, w.Art);
+        if (w != Held) { _asche.Add((w, ZerfallDauer)); }
         if (!w.IstGegner) { return; }
         Punkte += w.Art == WesenArt.Aschling ? Z.Aschling.Punkte : Z.Seelenfresser.Punkte;
         var s = new Seele { Nr = _nr++, Ort = w.Ort };
@@ -388,28 +400,71 @@ public sealed class RpgWelt
         w.Lauf = (w.Ort - vorher) / Takt;
     }
 
-    /// <summary>Niemand steht im anderen: beide weichen halb aus, danach wieder aus den Waenden.</summary>
+    /// <summary>So lange zerfaellt jemand an Ort und Stelle; so lange tritt niemand hinein.</summary>
+    public const float ZerfallDauer = 0.8f;
+
+    private readonly List<(Wesen Wer, float Noch)> _asche = [];
+
+    private float Platz(Wesen w) => w.Art switch { WesenArt.Held => Z.Held.Platz, WesenArt.Krieger => Z.Krieger.Platz, WesenArt.Aschling => Z.Aschling.Platz, _ => Z.Seelenfresser.Platz };
+
+    /// <summary>Wer steht, waehrend andere ausweichen: zerfallende, auftauchende, fressende und der Held, wenn er rollt; eigene Krieger machen ihm immer Platz.
+    /// Kommen sich zwei in einem engen Gang entgegen, hat der aeltere Vortritt: sonst stuenden beide dort fuer immer.</summary>
+    private bool Fest(Wesen w, Wesen gegen) => !w.Lebt || w.Tun is WesenTun.Erscheint or WesenTun.Frisst || (w == Held && (w.Tun == WesenTun.Weicht || gegen.Art == WesenArt.Krieger))
+        || (w != Held && gegen != Held && w.Tun == WesenTun.Geht && gegen.Tun == WesenTun.Geht && w.Nr < gegen.Nr);
+
+    /// <summary>Niemand steht im anderen: beide weichen halb aus, danach wieder aus den Waenden. Mehrere Durchgaenge, weil im Gedraenge einer den naechsten schiebt.</summary>
     private void Abstand()
     {
-        for (var i = 0; i < Alle.Count; i++)
+        for (var i = _asche.Count - 1; i >= 0; i--)
         {
-            for (var j = i + 1; j < Alle.Count; j++)
+            _asche[i] = (_asche[i].Wer, _asche[i].Noch - Takt);
+            if (_asche[i].Noch <= 0) { _asche.RemoveAt(i); }
+        }
+        Wesen[] alle = [.. Alle.Where(w => w.Lebt), .. _asche.Select(a => a.Wer)];
+        const int Runden = 8;
+        for (var runde = 0; runde < Runden; runde++)
+        {
+            var ruhig = true;
+            for (var i = 0; i < alle.Length; i++)
             {
-                var (a, b) = (Alle[i], Alle[j]);
-                if (!a.Lebt || !b.Lebt) { continue; }
-                // eigene Krieger schieben den Helden nicht und stehen ihm nicht im Weg
-                if ((a == Held && b.Art == WesenArt.Krieger) || a.Tun == WesenTun.Weicht) { continue; }
-                var weg = b.Ort - a.Ort;
-                var d = weg.Length();
-                var soll = a.Radius + b.Radius;
-                if (d >= soll) { continue; }
-                var r = d < 1e-4f ? new Vector2(1, 0) : weg / d;
-                var halb = (soll - d) / 2f;
-                a.Ort = Raum.Schieben(a.Ort - (r * halb), a.Radius);
-                b.Ort = Raum.Schieben(b.Ort + (r * halb), b.Radius);
+                for (var j = i + 1; j < alle.Length; j++)
+                {
+                    var (a, b) = (alle[i], alle[j]);
+                    if (!a.Lebt && !b.Lebt) { continue; }
+                    var weg = b.Ort - a.Ort;
+                    var d = weg.Length();
+                    var soll = Platz(a) + Platz(b);
+                    if (d >= soll - 1e-4f) { continue; }
+                    ruhig = false;
+                    var r = d < 1e-4f ? new Vector2(1, 0) : weg / d;
+                    // reicht das Ausweichen des einen an einer Wand nicht, weichen am Ende beide; Asche nie
+                    var (fa, fb) = (Fest(a, b), Fest(b, a));
+                    var anteil = !a.Lebt ? 0f : !b.Lebt ? 1f : fa == fb || runde >= Runden / 2 ? 0.5f : fa ? 0f : 1f;
+                    a.Ort = Raum.Schieben(a.Ort - (r * ((soll - d) * anteil)), a.Radius);
+                    b.Ort = Raum.Schieben(b.Ort + (r * ((soll - d) * (1f - anteil))), b.Radius);
+                }
             }
+            if (ruhig) { break; }
         }
     }
+
+    /// <summary>Ist an dieser Stelle Platz fuer eine neue Figur?</summary>
+    private bool PlatzFrei(Vector2 ort, float platz) => Alle.All(w => !w.Lebt || Vector2.Distance(w.Ort, ort) >= platz + Platz(w)) && _asche.All(a => Vector2.Distance(a.Wer.Ort, ort) >= platz + Platz(a.Wer));
+
+    /// <summary>Der Held faellt nach hinten: wer dort steht, weicht zurueck. Sonst ruht die Welt.</summary>
+    private void Nachlauf()
+    {
+        _nachlauf += Takt;
+        var mitte = Held.Ort - (Held.Blick * 0.85f);
+        var weit = 1.05f * MathF.Min(1f, _nachlauf / 0.55f);
+        foreach (var w in Alle.Where(w => w.Lebt))
+        {
+            var weg = w.Ort - mitte;
+            if (weg.Length() is var d && d < weit + Platz(w)) { w.Ort = Raum.Schieben(w.Ort + (Richtung(mitte, w.Ort, Held.Blick) * MathF.Min(weit + Platz(w) - d, 4f * Takt)), w.Radius); }
+        }
+    }
+
+    private float _nachlauf;
 
     // ---------- Funken, Seelen, Wellen ----------
 
@@ -458,11 +513,14 @@ public sealed class RpgWelt
             if (_bisNaechster > 0 || Gegner >= HoechstensGegner) { return; }
             _bisNaechster = 0.35f;
             var art = _kommen[0];
+            var z = art == WesenArt.Aschling ? Z.Aschling : Z.Seelenfresser;
+            // nur Risse, auf denen niemand steht; sonst wartet er im Boden
+            var frei = Raum.Risse.Where(r => PlatzFrei(r, z.Platz + 0.22f)).ToList();
+            if (frei.Count == 0) { return; }
             _kommen.RemoveAt(0);
             // Risse, die nicht direkt beim Helden liegen, zufaellig gewaehlt
-            var risse = Raum.Risse.Where(r => Vector2.Distance(r, Held.Ort) > 3f).ToList();
-            if (risse.Count == 0) { risse = [Raum.Risse.MaxBy(r => Vector2.DistanceSquared(r, Held.Ort))]; }
-            var z = art == WesenArt.Aschling ? Z.Aschling : Z.Seelenfresser;
+            var risse = frei.Where(r => Vector2.Distance(r, Held.Ort) > 3f).ToList();
+            if (risse.Count == 0) { risse = [frei.MaxBy(r => Vector2.DistanceSquared(r, Held.Ort))]; }
             var ort = risse[_zufall.Next(risse.Count)] + (new Vector2(_zufall.NextSingle() - 0.5f, _zufall.NextSingle() - 0.5f) * 0.3f);
             var g = Neu(art, Raum.Schieben(ort, z.Radius), z.Leben, z.Radius);
             g.Blick = Richtung(g.Ort, Held.Ort, g.Blick);

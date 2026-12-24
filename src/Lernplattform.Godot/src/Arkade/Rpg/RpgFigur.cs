@@ -19,8 +19,7 @@ public sealed partial class RpgFigur : Node3D
     private AnimationNodeAnimation _oben = null!, _ganz = null!;
     private AnimationTree _baum = null!;
     private Skeleton3D _skelett = null!;
-    private int[] _griff = [];
-    private (int Knochen, Quaternion Drehung)[] _faust = [];
+    private RpgFaust _faust = null!;
     private ShaderMaterial? _haut;
     private Shader? _zerfallHaut;
     private MeshInstance3D? _netz;
@@ -37,11 +36,17 @@ public sealed partial class RpgFigur : Node3D
     /// <summary>Sekunden seit dem Zerfallen, negativ = lebt.</summary>
     public float Zerfall { get; private set; } = -1f;
 
+    /// <summary>Breite des weichen Schattens am Boden.</summary>
+    public float Fleckbreite { get; set; }
+
+    /// <summary>Wie viel von der Figur noch da ist: 1 = lebt, 0 = zerfallen.</summary>
+    public float Rest => Zerfall < 0 ? 1f : Math.Clamp(1f - (Zerfall / ZerfallDauer), 0f, 1f);
+
     /// <summary>Lage der Handlaterne (nur Held).</summary>
     public Node3D? Laterne { get; private set; }
 
     private static readonly StringName Mischung = "parameters/lauf/blend_position", ObenStart = "parameters/oben_einmal/request", GanzStart = "parameters/ganz_einmal/request",
-        ObenTempo = "parameters/oben_tempo/scale", GanzTempo = "parameters/ganz_tempo/scale", LaufTempo = "parameters/lauf_tempo/scale", GanzAktiv = "parameters/ganz_einmal/active";
+        ObenTempo = "parameters/oben_tempo/scale", GanzTempo = "parameters/ganz_tempo/scale", LaufTempo = "parameters/lauf_tempo/scale", GanzAktiv = "parameters/ganz_einmal/active", ObenAktiv = "parameters/oben_einmal/active";
 
     private static readonly StringName UTreffer = "treffer", UGluehen = "gluehen", UZerfall = "zerfall";
 
@@ -163,8 +168,7 @@ public sealed partial class RpgFigur : Node3D
     private void LaterneBauen(Func<string, Mesh> teile, RpgHaut haut)
     {
         // Laterne in der linken Hand: haengt immer senkrecht, deshalb an der Figur und nicht am Knochen (Lage siehe Haltung)
-        _griff = [.. new[] { "index_01_l", "index_02_l", "index_03_l", "ring_01_l", "ring_02_l", "ring_03_l" }.Select(k => _skelett.FindBone(k))];
-        _faust = [.. _bewegungen.Faust("_l").Select(f => (_skelett.FindBone(f.Knochen), f.Drehung)).Where(f => f.Item1 >= 0)];
+        _faust = new RpgFaust(_skelett);
         _bein = [(_skelett.FindBone("thigh_l"), _skelett.FindBone("calf_l")), (_skelett.FindBone("calf_l"), _skelett.FindBone("foot_l"))];
         Laterne = new Node3D();
         AddChild(Laterne);
@@ -271,8 +275,11 @@ public sealed partial class RpgFigur : Node3D
     public void Zerfallen()
     {
         Zerfall = 0f;
+        // der scharfe Schatten kostet je Figur einen Zeichenaufruf; im Zerfallen reicht der weiche Fleck am Boden, der mit ihr verblasst
+        if (_netz is not null && _art != WesenArt.Held) { _netz.CastShadow = GeometryInstance3D.ShadowCastingSetting.Off; }
         if (_haut is not null && _art != WesenArt.Held) { _haut.Shader = _zerfallHaut; }
-        Ganz("Death01", _art == WesenArt.Held ? 1.9f : 1.5f);
+        // Daemonen und Krieger sacken nur an, dann sind sie Asche: ein ganzer Sturz laege quer in den anderen
+        Ganz("Death01", _art == WesenArt.Held ? 1.9f : ZerfallDauer * 4f);
         ((AnimationNodeOneShot)((AnimationNodeBlendTree)_baum.TreeRoot).GetNode("ganz_einmal")).FadeOutTime = 0f;
     }
 
@@ -325,6 +332,8 @@ public sealed partial class RpgFigur : Node3D
         Farben(zeit);
     }
 
+    private const float ZerfallDauer = RpgWelt.ZerfallDauer;
+
     /// <summary>Nur noch zerfallen; true = fertig, kann weg.</summary>
     public bool ZerfallWeiter(float zeit)
     {
@@ -332,8 +341,8 @@ public sealed partial class RpgFigur : Node3D
         Haltung(zeit);
         Farben(zeit);
         if (_art == WesenArt.Held) { return false; }
-        _haut?.SetShaderParameter(UZerfall, Math.Clamp((Zerfall - 0.25f) / 0.95f, 0f, 1f));
-        return Zerfall > 1.25f;
+        _haut?.SetShaderParameter(UZerfall, Math.Clamp((Zerfall - 0.08f) / (ZerfallDauer - 0.12f), 0f, 1f));
+        return Zerfall > ZerfallDauer;
     }
 
     private void Farben(float zeit)
@@ -357,48 +366,111 @@ public sealed partial class RpgFigur : Node3D
     {
         _baum.Advance(zeit);
         if (Laterne is null) { return; }
-        // Die linke Hand bleibt um den Buegel geschlossen, auch wenn die Bewegung (Schuss, Rufen) sie oeffnen wuerde
-        foreach (var (knochen, drehung) in _faust) { _skelett.SetBonePoseRotation(knochen, drehung); }
+        // Die Zeit zaehlt mit, damit die Laterne nicht springt, wenn sie dem Bein ausweicht
+        var (griff, achse) = _faust.Schliessen(_skelett);
         var lage = GlobalTransform.AffineInverse() * _skelett.GlobalTransform;
-        Vector3 Finger(int i) => lage * _skelett.GetBoneGlobalPose(_griff[i]).Origin;
-        var (zeige, ring) = ((Finger(0) + Finger(1) + Finger(2)) / 3f, (Finger(3) + Finger(4) + Finger(5)) / 3f);
-        // Der Buegel liegt laengs in der Faust; zeigt sie fast senkrecht, bleibt er in der letzten Richtung
-        var quer = new Vector2(zeige.X - ring.X, zeige.Z - ring.Z);
-        if (quer.Length() > 0.012f) { _buegel = MathF.Atan2(-quer.Y, quer.X); }
-        var griff = (zeige + ring) / 2f;
-        Laterne.Transform = new Transform3D(Abstand(griff, lage) * new Basis(Vector3.Up, _buegel) * new Basis(Vector3.Right, MathF.Sin(Time.GetTicksMsec() * 0.004f) * 0.06f), griff);
+        (griff, achse) = (lage * griff, (lage.Basis * achse).Normalized());
+        // Buegel laengs in der Faust, die Laterne haengt darunter und pendelt nur um den Buegel
+        var tief = (Vector3.Down - (achse * Vector3.Down.Dot(achse))).Normalized();
+        var ruhe = new Basis(achse, -tief, achse.Cross(-tief));
+        _pendel = Mathf.Lerp(_pendel, Ausweichwinkel(griff, ruhe, lage), 1f - MathF.Exp(-18f * zeit));
+        Laterne.Transform = new Transform3D(ruhe * new Basis(Vector3.Right, _pendel + (MathF.Sin(Time.GetTicksMsec() * 0.004f) * 0.03f)), griff);
+        if (Pruefung is not null) { GriffMessen(griff, achse, lage); }
     }
 
-    /// <summary>Haengt die Laterne am Bein an, liegt sie aussen daran an, statt hindurchzugehen: so weit schraeg, wie noetig.</summary>
-    private Basis Abstand(Vector3 griff, Transform3D lage)
+    /// <summary>Nur zum Pruefen: hier hinein meldet jede Figur ihre Messwerte.</summary>
+    public static RpgPruefung? Pruefung { get; set; }
+
+    /// <summary>Nur zum Pruefen (Gegenprobe): Hand so offen, wie die Bewegung sie haelt.</summary>
+    public bool HandOffen { set => _faust.Offen = value; }
+
+    private void GriffMessen(Vector3 griff, Vector3 achse, Transform3D lage)
     {
-        var drehung = Basis.Identity;
-        for (var runde = 0; runde < 2; runde++)
+        var tun = _treffer > 0 ? "getroffen" : (bool)_baum.Get(ObenAktiv) ? (_lauf.Length() > 0.5f ? "schiesst im Gehen" : "schiesst im Stehen") : _tun switch { WesenTun.Geht => "geht", WesenTun.Weicht => "weicht aus", _ => Zerfall >= 0 ? "faellt" : "steht" };
+        // die Stange dort messen, wo die Laterne wirklich haengt
+        var l = lage.AffineInverse() * Laterne!.Transform;
+        Pruefung!.Griff(tun, _faust.Messen(_skelett, l.Origin, l.Basis.X));
+    }
+
+    private RpgGlied[]? _glieder;
+
+    /// <summary>Glieder in der Welt, wie sie ohne <see cref="Versatz"/> laegen (siehe <see cref="RpgAbstand"/>).</summary>
+    public (Vector3 Von, Vector3 Bis, float Dicke)[] Lage { get; private set; } = [];
+
+    /// <summary>So weit rueckt die Figur im Bild zur Seite, damit sie in keiner anderen steht.</summary>
+    public Vector2 Versatz { get; set; }
+
+    private Vector3 _ohneVersatz;
+
+    /// <summary>Standpunkt mit Versatz.</summary>
+    public Vector2 Stand => new Vector2(_ohneVersatz.X, _ohneVersatz.Z) + Versatz;
+
+    /// <summary>Weicht anderen nicht aus.</summary>
+    public bool StehtFest => _art == WesenArt.Held || Zerfall >= 0 || _tun == WesenTun.Erscheint;
+
+    public void GliederHolen()
+    {
+        _glieder ??= RpgAbstand.Glieder(_art, _skelett);
+        if (Lage.Length == 0) { Lage = new (Vector3, Vector3, float)[_glieder.Length]; }
+        if (Zerfall < 0) { _ohneVersatz = Position; }
+        Position = _ohneVersatz;
+        var w = _skelett.GlobalTransform;
+        var g = _art == WesenArt.Held && _blitz is not null ? 1f : Groesse / 1.80f;
+        for (var i = 0; i < Lage.Length; i++)
         {
-            foreach (var (oben, unten) in _bein)
+            var k = _glieder[i];
+            Lage[i] = (w * _skelett.GetBoneGlobalPose(k.Von).Origin, w * _skelett.GetBoneGlobalPose(k.Bis).Origin, k.Dicke * g);
+        }
+    }
+
+    public void Ruecken() => Position = _ohneVersatz + new Vector3(Versatz.X, 0, Versatz.Y);
+
+    public string Kurz => _art + (Zerfall >= 0 ? " (zerfaellt)" : _tun == WesenTun.Erscheint ? " (erscheint)" : _tun == WesenTun.Weicht ? " (rollt)" : "");
+
+    /// <summary>Was die Figur gerade tut (nur zum Pruefen).</summary>
+    public string Taetigkeit => _treffer > 0 ? "getroffen" : _tun.ToString();
+
+    /// <summary>Glieder dieser Figur in der Welt (nur zum Pruefen).</summary>
+    public List<(string Name, Vector3 Von, Vector3 Bis, float Dicke)> Koerperlage()
+    {
+        _glieder ??= RpgAbstand.Glieder(_art, _skelett);
+        var w = _skelett.GlobalTransform;
+        var g = _art == WesenArt.Held && _blitz is not null ? 1f : Groesse / 1.80f;
+        return [.. _glieder.Select(x => (x.Name, w * _skelett.GetBoneGlobalPose(x.Von).Origin, w * _skelett.GetBoneGlobalPose(x.Bis).Origin, x.Dicke * g))];
+    }
+
+    private float _pendel;
+
+    /// <summary>Haengt die Laterne am Bein an, pendelt sie so weit zur Seite, wie noetig ist, damit sie nicht hindurchgeht (hoechstens 40 Grad).</summary>
+    private float Ausweichwinkel(Vector3 griff, Basis ruhe, Transform3D lage)
+    {
+        var beine = Array.ConvertAll(_bein, b => (A: lage * _skelett.GetBoneGlobalPose(b.Oben).Origin, B: lage * _skelett.GetBoneGlobalPose(b.Unten).Origin));
+        float Frei(float winkel)
+        {
+            var hin = ruhe * new Basis(Vector3.Right, winkel) * Vector3.Down;
+            var frei = float.MaxValue;
+            foreach (var (a, b) in beine)
             {
-                var (a, b) = (lage * _skelett.GetBoneGlobalPose(oben).Origin, lage * _skelett.GetBoneGlobalPose(unten).Origin);
                 foreach (var tiefe in new[] { 0.14f, 0.36f })
                 {
-                    var ort = griff + (drehung * new Vector3(0, -tiefe, 0));
-                    var weg = ort - Geometry3D.GetClosestPointToSegment(ort, a, b);
-                    weg.Y = 0;
-                    var fehlt = Beinabstand - weg.Length();
-                    if (fehlt <= 0 || weg.LengthSquared() < 1e-6f) { continue; }
-                    var hin = weg.Normalized();
-                    drehung = new Basis(new Vector3(-hin.Z, 0, hin.X), MathF.Min(0.6f, MathF.Atan(fehlt / tiefe))) * drehung;
+                    var ort = griff + (hin * tiefe);
+                    frei = MathF.Min(frei, ort.DistanceTo(Geometry3D.GetClosestPointToSegment(ort, a, b)));
                 }
             }
+            return frei;
         }
-        return drehung;
+        var (bester, weit) = (0f, Frei(0f));
+        for (var i = 1; i <= 14 && weit < Beinabstand; i++)
+        {
+            foreach (var w in new[] { i * 0.05f, -i * 0.05f }) { if (Frei(w) is var f && f > weit) { (bester, weit) = (w, f); } }
+        }
+        return bester;
     }
 
     /// <summary>Dicke des Beins samt Stiefel und halbe Laterne.</summary>
     private const float Beinabstand = 0.155f;
 
     private (int Oben, int Unten)[] _bein = [];
-
-    private float _buegel;
 
     public bool Beschaeftigt => (bool)_baum.Get(GanzAktiv);
 }

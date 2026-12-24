@@ -21,8 +21,12 @@ Der Held ist die Figur, die die App mitgibt. Skelettkrieger, Aschling und Seelen
 
 ## Prüfen
     bash werkzeuge/arkade/arkade.sh bauen arkade_laternenwacht
-    bash werkzeuge/arkade/arkade.sh starten arkade_laternenwacht -- --kleidung ranger --grafik hoch
+    bash werkzeuge/arkade/arkade.sh starten arkade_laternenwacht -- --kleidung peasant --grafik hoch
     … -- --rpg-eingabeprobe                          # alle Steuerungen mit echten Eingaben, Rückgabewert 0 = gut
     … -- --rpg-probe --rpg-bilder <ordner> 20,50     # automatischer Spieler, Bilder nach Spielsekunden
     … -- --rpg-probe --rpg-bilder <ordner> 5 --rpg-rundum   # Handlaterne nah aus vier Richtungen
     … -- --rpg-probe --rpg-zaehlen                 # höchste Zeichenaufrufe und Dreiecke einer ganzen Runde
+    … -- --rpg-probe --rpg-messen                  # ganze Runde messen: Faust um den Bügel, Durchdringung der Figuren, Blick ins Leere
+    … -- --rpg-probe --rpg-messen ohne-bild        # dasselbe schneller, ohne Blick ins Leere
+Gegenproben dazu (die Messung muss dann Fehler zeigen): `--rpg-ohne-faust`, `--rpg-ohne-abstand`. `--rpg-ohne-seelen`: der automatische
+Spieler gibt keine Seelen aus und verliert meist, damit auch der Fall des Helden gemessen wird.

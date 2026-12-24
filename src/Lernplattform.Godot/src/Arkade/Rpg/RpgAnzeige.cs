@@ -126,6 +126,7 @@ public sealed partial class RpgAnzeige : Control
         switch (e.Art)
         {
             case EreignisArt.ZuWenigSeelen: Melden(F("zu_wenig", (int)e.Wert)); break;
+            case EreignisArt.KeinPlatz: Melden(_t("kein_platz")); break;
             case EreignisArt.GrenzeErreicht: Melden(F("grenze", _welt.Z.Krieger.Hoechstens)); break;
             case EreignisArt.SeeleGefressen: Melden(_t("gefressen")); break;
             case EreignisArt.HeldGetroffen: _rotZeit = 0.45f; break;

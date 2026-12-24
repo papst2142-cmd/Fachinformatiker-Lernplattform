@@ -42,6 +42,10 @@ public sealed record RpgZahlen
         Positiv(Funken.Alle, "funken.alle");
         Positiv(Krieger.Hoechstens, "krieger.hoechstens");
         Positiv(SeeleNehmen, "seele_nehmen");
+        Mindestens(Held.Platz, Held.Radius, "held.platz");
+        Mindestens(Krieger.Platz, Krieger.Radius, "krieger.platz");
+        Mindestens(Aschling.Platz, Aschling.Radius, "aschling.platz");
+        Mindestens(Seelenfresser.Platz, Seelenfresser.Radius, "seelenfresser.platz");
         foreach (var (g, n) in new[] { (Aschling, "aschling"), (Seelenfresser, "seelenfresser") })
         {
             Positiv(g.Leben, n + ".leben");
@@ -50,6 +54,11 @@ public sealed record RpgZahlen
         }
         if (Held.SeelenStart < 0 || Held.SeelenStart > Held.SeelenGrenze) { throw new FormatException("held.seelen_start liegt nicht zwischen 0 und der Grenze"); }
 
+        static void Mindestens(float wert, float radius, string name)
+        {
+            if (!(wert >= radius)) { throw new FormatException(name + " muss mindestens so gross wie der Radius sein"); }
+        }
+
         static void Positiv(float wert, string name)
         {
             if (!(wert > 0)) { throw new FormatException(name + " muss groesser als 0 sein"); }
@@ -57,19 +66,21 @@ public sealed record RpgZahlen
     }
 }
 
-public sealed record HeldZahlen(float Leben, float Tempo, float Radius, int SeelenStart, int SeelenGrenze, float AusweichWeg, float AusweichDauer, float AusweichPause, float SchutzNachTreffer);
+/// <param name="Radius">Halbe Breite gegen Mauern und fuer Treffer (m).</param>
+/// <param name="Platz">So viel Platz haelt die Figur zu anderen Figuren, samt Armen und Beinen (m).</param>
+public sealed record HeldZahlen(float Leben, float Tempo, float Radius, float Platz, int SeelenStart, int SeelenGrenze, float AusweichWeg, float AusweichDauer, float AusweichPause, float SchutzNachTreffer);
 
 /// <param name="AutoWinkel">Auto-Aim auf Touch: Gegner bis zu diesem Winkel neben der Blickrichtung (Grad).</param>
 public sealed record FunkenZahlen(float Schaden, float Alle, float Tempo, float Reichweite, float Radius, float AutoWinkel);
 
 public sealed record LaternenZahlen(int Seelen, float Heilt);
 
-public sealed record KriegerZahlen(int Seelen, int Hoechstens, float Leben, float Tempo, float Radius, float Schaden, float SchlagAlle, float SchlagVorlauf, float SchlagWeite, float Aufstehen);
+public sealed record KriegerZahlen(int Seelen, int Hoechstens, float Leben, float Tempo, float Radius, float Platz, float Schaden, float SchlagAlle, float SchlagVorlauf, float SchlagWeite, float Aufstehen);
 
 /// <param name="SchlagVorlauf">So lange holt der Daemon sichtbar aus, bevor der Schlag trifft (s).</param>
 /// <param name="Fressen">Dauer, bis eine liegende Seele gefressen ist (0 = frisst keine).</param>
 /// <param name="SchwachGegen">Element, das doppelt trifft ("" = keins; Elemente kommen erst mit dem Magie-Weg).</param>
-public sealed record GegnerZahlen(float Leben, float Tempo, float Radius, float Schaden, float SchlagAlle, float SchlagVorlauf, float SchlagWeite, float Fressen, int Punkte, string SchwachGegen, string StarkGegen);
+public sealed record GegnerZahlen(float Leben, float Tempo, float Radius, float Platz, float Schaden, float SchlagAlle, float SchlagVorlauf, float SchlagWeite, float Fressen, int Punkte, string SchwachGegen, string StarkGegen);
 
 /// <summary>Ein Raum aus dem Paket: Karte als Text (ein Zeichen = 1 m), dazu die Wellen.</summary>
 public sealed class RpgRaum

@@ -231,6 +231,67 @@ public sealed class ArkadeRpgTests
         Assert.Equal(Lauf(), Lauf());
     }
 
+    /// <summary>Niemand steht im anderen, auch nicht im Gedraenge, beim Rollen, beim Auftauchen und bei Zerfallenden; und niemand haelt sich fuer immer fest.</summary>
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void GanzeRunde_NiemandStehtImAnderen_UndKeineRundeHaengt(bool nutztSeelen)
+    {
+        var raum = EchterRaum();
+        Parallel.For(1, 41, new ParallelOptions { CancellationToken = TestContext.Current.CancellationToken }, n =>
+        {
+            var w = Welt(raum, n);
+            var s = new RpgProbespieler(new RasterWege(raum)) { NutztSeelen = nutztSeelen };
+            var asche = new List<(Wesen Wer, float Bis)>();
+            while (w.Stand == RundenStand.Laeuft)
+            {
+                w.Schritt(s.Naechste(w));
+                Assert.True(w.Zeit < 300, $"Startzahl {n}: Runde endet nicht");
+                asche.RemoveAll(a => a.Bis <= w.Zeit);
+                asche.AddRange(w.Alle.Where(x => !x.Lebt && x != w.Held && asche.All(a => a.Wer != x)).Select(x => (x, w.Zeit + RpgWelt.ZerfallDauer - 0.05f)));
+                Wesen[] alle = [.. w.Alle.Where(x => x.Lebt), .. asche.Select(a => a.Wer)];
+                for (var i = 0; i < alle.Length; i++)
+                {
+                    for (var j = i + 1; j < alle.Length; j++)
+                    {
+                        var (a, b) = (alle[i], alle[j]);
+                        var frei = Vector2.Distance(a.Ort, b.Ort) - a.Radius - b.Radius;
+                        Assert.True(frei > (a.Lebt && b.Lebt ? 0f : -0.05f), $"Startzahl {n}, {w.Zeit:0.0} s: {a.Art} und {b.Art} {frei * 100:0} cm");
+                    }
+                }
+            }
+        });
+    }
+
+    [Fact]
+    public void KaputterPlatz_WirdAbgelehnt() =>
+        Assert.Throws<FormatException>(() => RpgZahlen.Lesen(Datei("zahlen.json").Replace("\"platz\": 0.50", "\"platz\": 0.10", StringComparison.Ordinal)));
+
+    [Fact]
+    public void KriegerRufen_ImGedraenge_KostetNichts_WennKeinPlatzIst()
+    {
+        // Gang von einem Meter Breite: der erste Krieger passt, fuer weitere ist irgendwann kein Platz mehr
+        var raum = RpgRaum.Lesen("""{"name":"Gang","wellen_pause":60,"karte":["######","#H..R#","######"],"wellen":[{"aschlinge":1,"seelenfresser":0}]}""");
+        var w = Welt(raum, zahlen: Zahlen with { Held = Zahlen.Held with { SeelenStart = 10 } });
+        for (var i = 0; i < 6; i++) { w.Schritt(Nichts with { Kraft1 = true, Zielen = new Vector2(1, 0) }); }
+        Assert.InRange(w.Krieger, 1, 2);
+        Assert.Equal(10 - (w.Krieger * Zahlen.Krieger.Seelen), w.Vorrat);
+        Assert.Contains(w.Ereignisse, e => e.Art == EreignisArt.KeinPlatz);
+    }
+
+    /// <summary>Faellt der Held, machen die Umstehenden ihm Platz: niemand steht dort, wo er hinfaellt.</summary>
+    [Fact]
+    public void HeldFaellt_UmstehendeWeichenZurueck()
+    {
+        var raum = EchterRaum();
+        var w = Welt(raum, 3);
+        while (w.Stand == RundenStand.Laeuft) { w.Schritt(Nichts); }
+        Assert.Equal(RundenStand.Verloren, w.Stand);
+        for (var i = 0; i < 60; i++) { w.Schritt(Nichts); }
+        var mitte = w.Held.Ort - (w.Held.Blick * 0.85f);
+        Assert.All(w.Alle.Where(x => x.Lebt), x => Assert.True(Vector2.Distance(x.Ort, mitte) > 1.05f, $"{x.Art} steht {Vector2.Distance(x.Ort, mitte):0.00} m neben dem Gefallenen"));
+    }
+
     /// <summary>Kern des Konzepts: Seelen ausgeben muss sich lohnen. Gegenprobe ist derselbe Spieler, der nie eine ausgibt.</summary>
     [Fact]
     public void SeelenAusgeben_LohntSich()

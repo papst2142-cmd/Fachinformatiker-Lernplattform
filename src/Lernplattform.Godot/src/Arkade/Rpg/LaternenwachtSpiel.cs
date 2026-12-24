@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Globalization;
+using System.Linq;
 using System.Text.Json;
 using Godot;
 using Lernplattform.GodotTeil;
@@ -14,7 +15,9 @@ namespace Lernplattform.GodotSpiel.Arkade.Rpg;
 /// als Pixel-Optik, sonst volles 3D; in der Pause laesst sich das umschalten.
 /// Angaben nur zum Pruefen: <c>--rpg-probe</c> (automatischer Spieler), <c>--rpg-startzahl n</c>, <c>--rpg-bilder ordner s1,s2,…</c>
 /// (Bilder nach Spielsekunden, danach Ende), <c>--rpg-tafel beginn|pause|ende</c>, <c>--rpg-nah 0.5</c> (Kamera naeher), <c>--rpg-rundum</c> (Laterne nah aus vier Richtungen),
-/// <c>--rpg-eingabeprobe</c>, <c>--rpg-zaehlen</c> (hoechste Zeichenlast der ganzen Runde, danach Ende).
+/// <c>--rpg-eingabeprobe</c>, <c>--rpg-zaehlen</c> (hoechste Zeichenlast der ganzen Runde, danach Ende),
+/// <c>--rpg-messen [ohne-bild]</c> (Faust, Durchdringung, Blick ins Leere ueber die ganze Runde), <c>--rpg-ohne-seelen</c> (automatischer
+/// Spieler ohne Seelen), Gegenproben <c>--rpg-ohne-faust</c> und <c>--rpg-ohne-abstand</c>.
 /// </summary>
 public sealed partial class LaternenwachtSpiel : ArkadeSpiel
 {
@@ -50,7 +53,7 @@ public sealed partial class LaternenwachtSpiel : ArkadeSpiel
         _raum = RpgRaum.Lesen(Datei("daten/raum_kreuzgang.json"));
         _wege = new RpgWege(_raum);
         _startzahl = int.TryParse(Angabe("--rpg-startzahl"), NumberStyles.None, CultureInfo.InvariantCulture, out var n) ? n : (int)(Time.GetUnixTimeFromSystem() % 100000);
-        if (Hat("--rpg-probe")) { _probe = new RpgProbespieler(_wege); }
+        if (Hat("--rpg-probe")) { _probe = new RpgProbespieler(_wege) { NutztSeelen = !Hat("--rpg-ohne-seelen") }; }
 
         _rahmen = new SubViewportContainer { Stretch = true, MouseFilter = Control.MouseFilterEnum.Ignore };
         _rahmen.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);
@@ -80,12 +83,17 @@ public sealed partial class LaternenwachtSpiel : ArkadeSpiel
         _pixel = Kontext.Grafik == ArkadeGrafik.Niedrig;
         BuehneBauen();
         GetTree().Root.SizeChanged += Darstellung;
+        _schliesstSelbst = GetTree().AutoAcceptQuit;
+        if (_schliesstSelbst) { GetTree().AutoAcceptQuit = false; }
         Darstellung();
         BildAnzeigen(0);
         if (_probe is null || Angabe("--rpg-tafel") == "beginn") { BeginnTafel(); } else { Spielen(); }
         if (Angabe("--rpg-bilder") is { } ziel) { BilderMachen(ziel); }
         if (Hat("--rpg-eingabeprobe")) { Eingabeprobe(); }
         if (Hat("--rpg-zaehlen")) { Zaehlen(); }
+        if (Hat("--rpg-ohne-faust")) { _buehne.Heldfigur.HandOffen = true; }
+        RpgAbstand.Aus = Hat("--rpg-ohne-abstand");
+        if (Hat("--rpg-messen")) { Messen(); }
     }
 
     private static string Datei(string pfad, string ordner) => Godot.FileAccess.GetFileAsString(ordner + pfad) is { Length: > 0 } t ? t : throw new InvalidOperationException("Datei fehlt: " + pfad);
@@ -206,10 +214,25 @@ public sealed partial class LaternenwachtSpiel : ArkadeSpiel
 
     public override void _Notification(int was)
     {
+        // Fenster ueber das X geschlossen: erst die Toene ausklingen lassen, dann gehen (siehe RpgTon.Verstummen)
+        if (was == NotificationWMCloseRequest && _schliesstSelbst) { FensterZu(); }
         // Anruf, App-Wechsel, anderes Fenster: von selbst Pause (Konzept Abschnitt 5)
         if (_welt is null) { return; }
         if (was == NotificationApplicationFocusOut || was == NotificationApplicationPaused) { if (_probe is null) { Pause(); } }
         else if (was == NotificationWMGoBackRequest) { if (_laeuft) { Pause(); } else if (!_ende && _welt.Zeit > 0) { Spielen(); } }
+    }
+
+    /// <summary>Solange das Spiel laeuft, beendet nicht Godot das Programm beim X, sondern das Spiel, einen Augenblick spaeter.</summary>
+    private bool _schliesstSelbst, _geht;
+
+    private async void FensterZu()
+    {
+        if (_geht) { return; }
+        _geht = true;
+        _laeuft = false;
+        var baum = GetTree();
+        await _ton.Verstummen();
+        baum.Quit();
     }
 
     public override void _Process(double delta)
@@ -255,7 +278,7 @@ public sealed partial class LaternenwachtSpiel : ArkadeSpiel
         var anteil = _ende ? 1f : Math.Clamp(_rest / RpgWelt.Takt, 0f, 1f);
         _buehne.Zeigen(anteil, zeit);
         _anzeige.Zielkreuz = _laeuft && _probe is null && _steuerung.MausZielt ? _rahmen.GetLocalMousePosition() + _rahmen.Position : null;
-        _anzeige.Zeigen(zeit, _buehne.UeberKoepfen(anteil), _rahmen.StretchShrink, _rahmen.Position);
+        _anzeige.Zeigen(zeit, _buehne.UeberKoepfen(), _rahmen.StretchShrink, _rahmen.Position);
     }
 
     private void Klang(in Ereignis e)
@@ -270,7 +293,7 @@ public sealed partial class LaternenwachtSpiel : ArkadeSpiel
             EreignisArt.SeeleGefressen => ("seele_gefressen", 0.9f),
             EreignisArt.KriegerGerufen => ("krieger", 0.9f),
             EreignisArt.Geheilt => ("laterne", 0.9f),
-            EreignisArt.ZuWenigSeelen or EreignisArt.GrenzeErreicht => ("geht_nicht", 0.7f),
+            EreignisArt.ZuWenigSeelen or EreignisArt.GrenzeErreicht or EreignisArt.KeinPlatz => ("geht_nicht", 0.7f),
             EreignisArt.Ausgewichen => ("ausweichen", 0.6f),
             EreignisArt.Welle => ("welle", 0.8f),
             EreignisArt.Gewonnen => ("gewonnen", 1f),
@@ -284,6 +307,7 @@ public sealed partial class LaternenwachtSpiel : ArkadeSpiel
     {
         if (_welt is null) { return; }
         GetTree().Root.SizeChanged -= Darstellung;
+        if (_schliesstSelbst) { GetTree().AutoAcceptQuit = true; }
         MausZeigen(true);
         _wege.Dispose();
     }
@@ -302,11 +326,14 @@ public sealed partial class LaternenwachtSpiel : ArkadeSpiel
         int Info(Viewport.RenderInfoType art, Viewport.RenderInfo was) => _bild.GetRenderInfo(art, was);
         (int A, int S, float Zeit, int Figuren) aufrufe = default, dreiecke = default;
         long summe = 0;
-        var bilder = 0;
+        int bilder = 0, fest = 0, meiste = 0;
         while (_laeuft)
         {
             await ToSignal(RenderingServer.Singleton, RenderingServer.SignalName.FramePostDraw);
-            var figuren = _welt.Gegner + _welt.Krieger + 1;
+            // je Figur ein Aufruf und einer fuer ihren Schatten (Zerfallende ohne), dazu ein fester Teil: daraus folgt die Obergrenze jeder Runde
+            var figuren = _buehne.AlleFiguren.Count;
+            fest = Math.Max(fest, Info(Viewport.RenderInfoType.Visible, Viewport.RenderInfo.DrawCallsInFrame) + Info(Viewport.RenderInfoType.Shadow, Viewport.RenderInfo.DrawCallsInFrame) - figuren - _buehne.AlleFiguren.Count(f => f.Zerfall < 0));
+            meiste = Math.Max(meiste, figuren);
             var a = (Info(Viewport.RenderInfoType.Visible, Viewport.RenderInfo.DrawCallsInFrame), Info(Viewport.RenderInfoType.Shadow, Viewport.RenderInfo.DrawCallsInFrame), _welt.Zeit, figuren);
             var d = (Info(Viewport.RenderInfoType.Visible, Viewport.RenderInfo.PrimitivesInFrame), Info(Viewport.RenderInfoType.Shadow, Viewport.RenderInfo.PrimitivesInFrame), _welt.Zeit, figuren);
             if (a.Item1 + a.Item2 > aufrufe.A + aufrufe.S) { aufrufe = a; }
@@ -315,7 +342,29 @@ public sealed partial class LaternenwachtSpiel : ArkadeSpiel
             bilder++;
         }
         string Zeile(string was, (int A, int S, float Zeit, int Figuren) x) => string.Create(CultureInfo.InvariantCulture, $"{was} hoechstens {x.A + x.S} (sichtbar {x.A}, Schatten {x.S}) bei {x.Zeit:0.0} s mit {x.Figuren} Figuren");
-        GD.Print($"RPG Zaehlung {RenderingServer.GetCurrentRenderingMethod()} {(_pixel ? "Pixel" : Kontext.Grafik)}, {bilder} Bilder, {_welt.Stand}: {Zeile("Zeichenaufrufe", aufrufe)}, im Mittel {(double)summe / Math.Max(1, bilder):0.0}; {Zeile("Dreiecke", dreiecke)}");
+        GD.Print($"RPG Zaehlung {RenderingServer.GetCurrentRenderingMethod()} {(_pixel ? "Pixel" : Kontext.Grafik)}, {bilder} Bilder, {_welt.Stand}: {Zeile("Zeichenaufrufe", aufrufe)}, im Mittel {(double)summe / Math.Max(1, bilder):0.0}; {Zeile("Dreiecke", dreiecke)}; fester Teil {fest}, meiste Figuren {meiste}");
+        await _ton.Verstummen();
+        GetTree().Quit();
+    }
+
+    /// <summary>Griff, Abstand der Figuren und Blick ins Leere in jedem Bild einer ganzen Runde.</summary>
+    private async void Messen()
+    {
+        var p = RpgFigur.Pruefung = new RpgPruefung();
+        _buehne.LeereZeigen();
+        var ohneBild = Angabe("--rpg-messen") == "ohne-bild";
+        if (ohneBild) { _bild.RenderTargetUpdateMode = SubViewport.UpdateMode.Disabled; }
+        while (_laeuft)
+        {
+            await ToSignal(RenderingServer.Singleton, RenderingServer.SignalName.FramePostDraw);
+            p.Figuren(_buehne.AlleFiguren, _welt.Zeit);
+            if (ohneBild) { continue; }
+            using var bild = _bild.GetTexture().GetImage();
+            p.Leere(bild, _welt.Zeit);
+        }
+        RpgFigur.Pruefung = null;
+        GD.Print($"RPG Messung Startzahl {_startzahl}, {_welt.Stand}, {_welt.Zeit.ToString("0.0", CultureInfo.InvariantCulture)} s, Leben {_welt.Held.Leben}, {_bild.Size.X}x{_bild.Size.Y}");
+        foreach (var z in p.Bericht()) { GD.Print("RPG   " + z); }
         await _ton.Verstummen();
         GetTree().Quit();
     }
