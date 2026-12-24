@@ -16,7 +16,7 @@
     { "meter": 84, "art": "bruch" },
     { "meter": 90, "art": "krabbe", "panzer": true },
     { "meter": 98, "art": "mine", "hoehe": 6.2 },
-    { "meter": 99, "art": "hinweis", "text": "hinweis_kette" },
+    { "meter": 91, "art": "hinweis", "text": "hinweis_kette" },
     { "meter": 100, "art": "mine", "hoehe": 5.0 },
     { "meter": 104, "art": "bruch" },
     { "meter": 110, "art": "krabbe" },

@@ -14,6 +14,15 @@ public static class Tasten
     public static readonly IReadOnlyList<string> Schweben =
         [ArkadeBelegung.Hoch, ArkadeBelegung.Links, ArkadeBelegung.Runter, ArkadeBelegung.Rechts, ArkadeBelegung.StickHoch];
 
+    /// <summary>Aufgaben zu einem Namen aus <c>schilder.json</c>.</summary>
+    public static IReadOnlyList<string> Aufgaben(string name) => name switch
+    {
+        "schweben" => [ArkadeBelegung.Hoch, ArkadeBelegung.Links, ArkadeBelegung.Runter, ArkadeBelegung.Rechts],
+        "echolot" => [Echolot],
+        "greifarm" => [Greifarm],
+        _ => throw new ArgumentException("Schild: unbekannte Aufgabe " + name),
+    };
+
     public static Eingabe Lesen()
     {
         var v = ArkadeEingabe.Richtung();

@@ -16,6 +16,9 @@ public sealed partial class Meereswelt : Node3D
     // Deckkraft = wie stark die Muffe selbst leuchtet
     private static readonly Color MuffeAlt = new(Color.FromHtml("#59636f"), 0f), MuffeNeu = new(Color.FromHtml("#bff6ff"), 0.55f);
 
+    /// <summary>Schilder stehen dicht hinter dem Kabel: Boot und Stoerer schwimmen davor, die Fische dahinter.</summary>
+    private const float SchildTiefe = -2.3f, SchildBreite = 4.9f, SchildGross = 1.8f;
+
     private readonly Abschnitt _abschnitt;
     private readonly ShaderMaterial _stoff;
     /// <summary>Wie <see cref="_stoff"/>, aber bei Nacht nie ganz dunkel: Boot, Stoerer, Bruch und Kisten muessen immer zu erkennen sein.</summary>
@@ -34,6 +37,7 @@ public sealed partial class Meereswelt : Node3D
     private readonly List<Blitzlicht> _lichter = [];
     /// <summary>Dichte Bueschel vor dem Kabel: Meter und wie weit sie gerade auseinandergebogen sind (0 bis 1).</summary>
     private readonly Dictionary<float, float> _bueschel = [];
+    private readonly List<ArkadeSchild> _schilder = [];
     private float _zeit;
     private float _armLaenge = 1f;
 
@@ -55,7 +59,8 @@ public sealed partial class Meereswelt : Node3D
         public float Alter { get; set; }
     }
 
-    public Meereswelt(Abschnitt abschnitt, ArkadeGrafik grafik)
+    /// <param name="schilder">Zeilen der Hinweistafeln je Schluessel; sie stehen als Schilder am Meeresboden, nie als Einblendung (Nico 24.12.2026).</param>
+    public Meereswelt(Abschnitt abschnitt, ArkadeGrafik grafik, ArkadeGeraet geraet, IReadOnlyDictionary<string, ArkadeSchild.Zeile[]> schilder)
     {
         _abschnitt = abschnitt;
         _stoff = Stoff("stoff");
@@ -70,13 +75,39 @@ public sealed partial class Meereswelt : Node3D
                 _scheinwerfer = new SpotLight3D { SpotRange = 24, SpotAngle = 24, SpotAngleAttenuation = 0.8f, SpotAttenuation = 0.35f, LightEnergy = 3.2f, LightColor = Lampenlicht, ShadowEnabled = false };
             }
         }
-        _kabel = new Kabelnetz(abschnitt, kabelStoff, _stoff);
+        var gestelle = new List<Kabelnetz.Festes>();
+        _kabel = new Kabelnetz(abschnitt, kabelStoff, _stoff, gestelle);
+        foreach (var v in abschnitt.Vorkommen.Where(v => v.Art == "hinweis"))
+        {
+            var schild = new ArkadeSchild(geraet, schilder[v.Text], SchildBreite, 2.2f)
+            {
+                Transform = new Transform3D(Basis.FromScale(Vector3.One * SchildGross), new Vector3(v.Meter, _kabel.Boden(v.Meter, SchildTiefe) - 0.25f, SchildTiefe)),
+            };
+            _schilder.Add(schild);
+            gestelle.Add(Gestell(schild, v.Meter));
+        }
         foreach (var v in abschnitt.Vorkommen.Where(v => v.Art == "tang" || v.Verdeckt))
         {
             _bueschel[v.Meter] = 0;
         }
         _schraube = Teil("schraube");
         _arm = Teil("arm");
+    }
+
+    /// <summary>Nimmt das Gestell aus dem Schild heraus, damit es im Netz des Bodens gezeichnet wird: so kostet ein Schild einen Zeichenaufruf statt zwei.</summary>
+    private static Kabelnetz.Festes Gestell(ArkadeSchild schild, float meter)
+    {
+        var teil = schild.GetNode<MeshInstance3D>("Gestell");
+        var ecken = teil.Mesh.GetFaces().Select(p => schild.Transform * p).ToArray();
+        var richtung = new Vector3[ecken.Length];
+        for (var i = 0; i < ecken.Length; i++)
+        {
+            var d = i - (i % 3);
+            richtung[i] = (ecken[d + 2] - ecken[d]).Cross(ecken[d + 1] - ecken[d]).Normalized();
+        }
+        schild.RemoveChild(teil);
+        teil.QueueFree();
+        return new Kabelnetz.Festes(meter, ecken, richtung, Color.FromHtml("#3f5876"));
     }
 
     public Camera3D Kamera => _kamera;
@@ -113,6 +144,10 @@ public sealed partial class Meereswelt : Node3D
         AddChild(new DirectionalLight3D { RotationDegrees = new Vector3(-48, -24, 0), LightEnergy = nacht ? 0.16f : 0.7f, LightColor = Color.FromHtml(nacht ? "#9fc4ff" : "#fff4dc"), ShadowEnabled = false });
         AddChild(_kamera);
         AddChild(_kabel);
+        foreach (var s in _schilder)
+        {
+            AddChild(s);
+        }
         _boot.AddChild(Teil("boot"));
         _schraube.Position = new Vector3(-1.62f, 0, 0);
         _boot.AddChild(_schraube);
@@ -194,6 +229,11 @@ public sealed partial class Meereswelt : Node3D
                 }
                 // der Tang im Hintergrund ist hoeher als der am Kabel
                 var form = name == "tang" ? new Vector3(1.35f, 1.8f, 1.35f) : Vector3.One;
+                if (tiefe > SchildTiefe - 2.5f && _schilder.Any(s => Mathf.Abs(s.Position.X - x) < (SchildBreite * SchildGross / 2) + 0.8f))
+                {
+                    // nichts davor und nichts, was hindurchragt: das Schild muss zu lesen sein
+                    continue;
+                }
                 liste.Add((new Transform3D(dreh.Scaled(form * gross), new Vector3(x, _kabel.Boden(x, tiefe) - 0.08f, tiefe)), farbe));
             }
         }

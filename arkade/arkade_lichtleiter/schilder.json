@@ -1,0 +1,13 @@
+{
+  "hinweis_schweben": [{"text": "Schweben", "tasten": ["schweben"], "klein": "Das Signal läuft von selbst"}],
+  "hinweis_nacht": [{"text": "Nachtschicht", "tasten": [], "klein": "Dein Licht zeigt das Kabel"}],
+  "hinweis_flicken": [{"text": "Bruch flicken", "tasten": ["greifarm"], "klein": "Darüber schweben und halten"}],
+  "hinweis_kiste": [{"text": "Bonuskiste", "tasten": [], "klein": "Schwebe oben einfach hindurch"}],
+  "hinweis_krabbe": [{"text": "Wegdrängen", "tasten": ["echolot"], "klein": "Halten, bis die Krabbe flieht"}],
+  "hinweis_tang": [{"text": "Absuchen", "tasten": ["echolot"], "klein": "Der Schall zeigt Brüche im Tang"}],
+  "hinweis_qualle": [{"text": "Störqualle", "tasten": [], "klein": "Warte, bis ihr Stromfeld aus ist"}],
+  "hinweis_mine": [{"text": "Mine packen", "tasten": ["greifarm"], "klein": "Nie selbst berühren"}, {"text": "Mine werfen", "tasten": ["greifarm"], "klein": "Noch einmal drücken"}],
+  "hinweis_wurf": [{"text": "Mine werfen", "tasten": ["greifarm", "greifarm"], "klein": "Packen, dann auf Störer werfen"}],
+  "hinweis_panzer": [{"text": "Gepanzerte Krabbe", "tasten": [], "klein": "Nur eine Magnetmine vertreibt sie"}],
+  "hinweis_kette": [{"text": "Großer Knall", "tasten": [], "klein": "Trifft alles in der Nähe"}]
+}

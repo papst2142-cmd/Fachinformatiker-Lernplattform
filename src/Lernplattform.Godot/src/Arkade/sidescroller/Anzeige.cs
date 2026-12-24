@@ -4,7 +4,7 @@ using Lernplattform.GodotTeil;
 namespace Lernplattform.GodotSpiel.Arkade.SideScroller;
 
 /// <summary>
-/// Alles, was flach ueber dem Meer liegt: Signalbalken, Abschnitt mit Pause, Hinweise, Ring am Bruch, Bildschirm-Stick und Tafeln.
+/// Alles, was flach ueber dem Meer liegt: Signalbalken, Abschnitt mit Pause, Ring am Bruch, Bildschirm-Stick und Tafeln.
 /// Der Stick ist probeweise Godots <see cref="VirtualJoystick"/> (Antwort zu Meldung SS-1); er loest dieselben Aktionen aus wie Tastatur und Controller.
 /// </summary>
 public sealed partial class Anzeige : CanvasLayer
@@ -25,8 +25,6 @@ public sealed partial class Anzeige : CanvasLayer
     private const float Breite = 520;
 
     private Abschnitt _abschnitt = new();
-    private float _hinweisRest;
-    private string[] _hinweis = [];
     private Regeln? _regeln;
     private Camera3D? _kamera;
     private bool _finger;
@@ -138,23 +136,11 @@ public sealed partial class Anzeige : CanvasLayer
         _flaeche.QueueRedraw();
     }
 
-    public void Zeigen(Regeln r, Camera3D kamera, float dt)
+    public void Zeigen(Regeln r, Camera3D kamera)
     {
         (_regeln, _kamera) = (r, kamera);
-        if (_hinweisRest > 0)
-        {
-            _hinweisRest -= dt;
-        }
         _flaeche.QueueRedraw();
     }
-
-    public void Hinweis(string schluessel)
-    {
-        _hinweis = _texte[schluessel].Split(' ');
-        _hinweisRest = 7f;
-    }
-
-    public void HinweisWeg() => _hinweisRest = 0;
 
     // ---------- Tafeln ----------
 
@@ -189,7 +175,6 @@ public sealed partial class Anzeige : CanvasLayer
             erster ??= b;
         }
         (_schleier.Visible, _tafel.Visible, _pause.Visible) = (true, true, false);
-        HinweisWeg();
         FingerZeigen();
         erster?.GrabFocus();
     }
@@ -377,19 +362,6 @@ public sealed partial class Anzeige : CanvasLayer
             Rund(new Rect2(pause.End.X - pBreit, pause.End.Y + (6 * m), pBreit, 36 * m), 8 * m, Grund);
             _schrift.Add((new Vector2(pause.End.X - pBreit + (14 * m), pause.End.Y + (31 * m)), punkte, Colors.White));
 
-            if (_a._hinweisRest > 0)
-            {
-                // zwischen Signal und Pause; die Hoehe kommt aus dem umbrochenen Text
-                var hinweisBreit = Mathf.Min(660 * m, Size.X - (2 * Mathf.Max(295 * m, Size.X - pause.Position.X + (14 * m))));
-                var zeilen = Umbrechen(_a._hinweis, hinweisBreit - (36 * m));
-                var zeileHoch = 30 * m;
-                var deckt = Mathf.Clamp(_a._hinweisRest * 2f, 0f, 1f);
-                Rund(new Rect2((Size.X - hinweisBreit) / 2, 20 * m, hinweisBreit, (zeilen.Count * zeileHoch) + (20 * m)), 12 * m, new Color(Grund, Grund.A * deckt));
-                for (var i = 0; i < zeilen.Count; i++)
-                {
-                    _schrift.Add((new Vector2((Size.X - Breit(zeilen[i])) / 2, (52 * m) + (i * zeileHoch)), zeilen[i], new Color(1, 1, 1, deckt)));
-                }
-            }
             if (_a._greifarm.Visible)
             {
                 Knopf(_a._greifarm, "greifarm", Tasten.Greifarm);
@@ -410,24 +382,6 @@ public sealed partial class Anzeige : CanvasLayer
             foreach (var (wo, text, farbe) in _schrift)
             {
                 DrawString(schrift, wo, text, HorizontalAlignment.Left, -1, gross, farbe);
-            }
-
-            List<string> Umbrechen(string[] worte, float platz)
-            {
-                List<string> zeilen = [""];
-                foreach (var w in worte)
-                {
-                    var probe = zeilen[^1].Length == 0 ? w : zeilen[^1] + " " + w;
-                    if (zeilen[^1].Length > 0 && Breit(probe) > platz)
-                    {
-                        zeilen.Add(w);
-                    }
-                    else
-                    {
-                        zeilen[^1] = probe;
-                    }
-                }
-                return zeilen;
             }
 
             void Knopf(TouchScreenButton k, string text, string aktion)

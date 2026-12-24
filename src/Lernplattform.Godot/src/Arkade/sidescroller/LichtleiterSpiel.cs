@@ -17,6 +17,7 @@ public partial class LichtleiterSpiel : ArkadeSpiel
 
     private IReadOnlyDictionary<string, string> _texte = null!;
     private Werte _werte = null!;
+    private Dictionary<string, ArkadeSchild.Zeile[]> _schilder = null!;
     /// <summary>Alle Missionen des Pakets nach Dateiname: eine neue Mission braucht nur eine Datei im Paket.</summary>
     private List<(string Datei, Abschnitt Abschnitt)> _missionen = [];
     private int _mission;
@@ -38,6 +39,7 @@ public partial class LichtleiterSpiel : ArkadeSpiel
     {
         _texte = JsonSerializer.Deserialize<Dictionary<string, string>>(Lesen("texte.json"))!;
         _werte = Werte.Lesen(Lesen("werte.json"));
+        _schilder = Schilder(Lesen("schilder.json"));
         _missionen = [.. DirAccess.GetFilesAt(Ordner + "abschnitte").Where(d => d.EndsWith(".json", StringComparison.Ordinal)).Order(StringComparer.Ordinal)
             .Select(d => (d[..^5], Abschnitt.Lesen(Lesen("abschnitte/" + d))))];
         if (_missionen.Count == 0)
@@ -83,6 +85,14 @@ public partial class LichtleiterSpiel : ArkadeSpiel
 
     private static string Lesen(string datei) => Godot.FileAccess.GetFileAsString(Ordner + datei) is { Length: > 0 } t ? t : throw new FileNotFoundException(Ordner + datei);
 
+    /// <summary>Hinweistafeln aus dem Paket: je Schluessel Zeilen mit Text, Aufgaben (<c>schweben</c>, <c>echolot</c>, <c>greifarm</c>) und kleiner zweiter Zeile.</summary>
+    private static Dictionary<string, ArkadeSchild.Zeile[]> Schilder(string json)
+    {
+        using var d = JsonDocument.Parse(json);
+        return d.RootElement.EnumerateObject().ToDictionary(s => s.Name, s => s.Value.EnumerateArray().Select(z => new ArkadeSchild.Zeile(
+            z.GetProperty("text").GetString()!, [.. z.GetProperty("tasten").EnumerateArray().SelectMany(t => Tasten.Aufgaben(t.GetString()!))], z.GetProperty("klein").GetString()!)).ToArray());
+    }
+
     // ---------- Ablauf ----------
 
     /// <summary>Baut die Welt der Mission auf; sie ist auch die Vorschau hinter der Starttafel.</summary>
@@ -95,7 +105,7 @@ public partial class LichtleiterSpiel : ArkadeSpiel
             RemoveChild(_welt);
             _welt.QueueFree();
         }
-        _welt = new Meereswelt(a, Kontext.Grafik) { Finger = Kontext.Touch };
+        _welt = new Meereswelt(a, Kontext.Grafik, Geraet, _schilder) { Finger = Kontext.Touch };
         AddChild(_welt);
         _anzeige.Abschnitt = a;
         _regeln = new Regeln(a, _werte, true);
@@ -111,7 +121,7 @@ public partial class LichtleiterSpiel : ArkadeSpiel
 
     private void StartTafel()
     {
-        _anzeige.TafelZeigen(_texte["titel"], [_texte["untertitel"]], mitBedienung: !Kontext.Touch,
+        _anzeige.TafelZeigen(_texte["titel"], [_texte["untertitel"]], false,
             (_texte["ruhig"], () => Neu(true)), (_texte["normal"], () => Neu(false)), (_texte["zurueck"], Verlassen));
         _anzeige.MissionenZeigen([.. _missionen.Select(m => m.Abschnitt)], _mission, MissionWaehlen);
     }
@@ -226,7 +236,7 @@ public partial class LichtleiterSpiel : ArkadeSpiel
             EndeTafel(r);
         }
         _welt.Zeigen(r, (float)dt, _laeuft ? (float)(_rest / Regeln.Takt) : 0f);
-        _anzeige.Zeigen(r, _welt.Kamera, (float)dt);
+        _anzeige.Zeigen(r, _welt.Kamera);
         Zaehlen(delta);
     }
 
@@ -238,10 +248,6 @@ public partial class LichtleiterSpiel : ArkadeSpiel
         {
             _welt.Aufblitzen(m);
             _klang.Spielen(m.Art);
-            if (m.Art == Ereignis.Hinweis)
-            {
-                _anzeige.Hinweis(m.Text);
-            }
         }
         _klang.Flicken(r.AmBruch is not null);
         if (r.Ausgang != Ausgang.Laeuft)
