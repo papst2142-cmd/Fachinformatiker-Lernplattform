@@ -72,10 +72,68 @@ public sealed class ControllerTests : IDisposable
         var e = new Einstellungen(ordner.Pfad);
         Assert.True(Controllerwunsch.Uebernehmen(e));
         Assert.Equal("Y", Controllerbelegung.Lesen(e.Laden()).Knopf(Tastenbelegung.Springen));
-        File.WriteAllText(Controllerwunsch.Pfad(ordner.Pfad), "{kaputt");
+        File.WriteAllText(Path.Combine(ordner.Pfad, Controllerwunsch.NeuerName()), "{kaputt");
         Assert.Null(Controllerwunsch.Uebernehmen(e));
         Assert.False(Controllerwunsch.Offen(ordner.Pfad));
         Assert.Equal("Y", Controllerbelegung.Lesen(e.Laden()).Knopf(Tastenbelegung.Springen));
+    }
+
+    /// <summary>GU-45bf: jeder Wunsch bekommt einen eigenen Namen, nie wird eine vorhandene Datei ersetzt; es gilt der neueste.</summary>
+    [Fact]
+    public void Wunsch_EigenerNameJeSchreiben_NeuesterGilt_NieErsetzt()
+    {
+        using var ordner = new TempOrdner();
+        var namen = Enumerable.Range(0, 50).Select(_ => Controllerwunsch.NeuerName()).ToList();
+        Assert.Equal(namen.Count, namen.Distinct().Count());
+        Assert.Equal(namen, namen.Order(StringComparer.Ordinal).ToList());
+        Assert.All(namen, n => Assert.Matches(@"^controller_wunsch_\d{19}_\d{6}\.json$", n));
+        foreach (var knopf in new[] { "Back", "Hoch", "Runter" })
+        {
+            var b = new Controllerbelegung();
+            Assert.Equal(Tastenbelegung.Ergebnis.Ok, b.Setzen(Tastenbelegung.Naeher, knopf, out _));
+            Assert.True(Controllerwunsch.Schreiben(ordner.Pfad, b));
+        }
+        Assert.Equal(3, Directory.GetFiles(ordner.Pfad, Controllerwunsch.Praefix + "*.json").Length);
+        Assert.False(File.Exists(Controllerwunsch.AlterPfad(ordner.Pfad)));
+        Assert.Equal("Runter", Controllerwunsch.Lesen(ordner.Pfad, []).Knopf(Tastenbelegung.Naeher));
+        // ein kaputter neuester Wunsch: der neueste lesbare gilt, danach ist alles weg
+        File.WriteAllText(Path.Combine(ordner.Pfad, Controllerwunsch.NeuerName()), "{kaputt");
+        Assert.Equal("Runter", Controllerwunsch.Lesen(ordner.Pfad, []).Knopf(Tastenbelegung.Naeher));
+        var e = new Einstellungen(ordner.Pfad);
+        Assert.True(Controllerwunsch.Uebernehmen(e));
+        Assert.Equal("Runter", Controllerbelegung.Lesen(e.Laden()).Knopf(Tastenbelegung.Naeher));
+        Assert.False(Controllerwunsch.Offen(ordner.Pfad));
+        Assert.Empty(Directory.GetFiles(ordner.Pfad, "controller_wunsch*"));
+    }
+
+    /// <summary>GU-45bf: die alte feste Datei controller_wunsch.json (und .uebernahme) wird noch uebernommen, ist aber aelter als neue.</summary>
+    [Fact]
+    public void Wunsch_AlteDateiControllerWunschJson_WirdNochUebernommen()
+    {
+        using var ordner = new TempOrdner();
+        var e = new Einstellungen(ordner.Pfad);
+        File.WriteAllText(Controllerwunsch.AlterPfad(ordner.Pfad), "{\"controller\":{\"knoepfe\":{\"naeher\":\"Back\"}}}");
+        Assert.True(Controllerwunsch.Offen(ordner.Pfad));
+        Assert.Equal("Back", Controllerwunsch.Lesen(ordner.Pfad, e.Laden()).Knopf(Tastenbelegung.Naeher));
+        Assert.True(Controllerwunsch.Uebernehmen(e));
+        Assert.Equal("Back", Controllerbelegung.Lesen(e.Laden()).Knopf(Tastenbelegung.Naeher));
+        Assert.False(File.Exists(Controllerwunsch.AlterPfad(ordner.Pfad)));
+        // alt in Uebernahme liegen geblieben (Absturz) und alt daneben: beide werden uebernommen und entfernt, die feste Datei gilt
+        File.WriteAllText(Controllerwunsch.AlterPfad(ordner.Pfad) + Controllerwunsch.AlteUebernahmeEndung,
+            "{\"controller\":{\"knoepfe\":{\"naeher\":\"Hoch\"}}}");
+        File.WriteAllText(Controllerwunsch.AlterPfad(ordner.Pfad), "{\"controller\":{\"knoepfe\":{\"naeher\":\"Runter\"}}}");
+        Assert.True(Controllerwunsch.Uebernehmen(e));
+        Assert.Equal("Runter", Controllerbelegung.Lesen(e.Laden()).Knopf(Tastenbelegung.Naeher));
+        Assert.Empty(Directory.GetFiles(ordner.Pfad, "controller_wunsch*"));
+        // alt und neu zugleich: der neue Wunsch ist neuer
+        File.WriteAllText(Controllerwunsch.AlterPfad(ordner.Pfad), "{\"controller\":{\"knoepfe\":{\"naeher\":\"Back\"}}}");
+        var b = new Controllerbelegung();
+        Assert.Equal(Tastenbelegung.Ergebnis.Ok, b.Setzen(Tastenbelegung.Naeher, "Links", out _));
+        Assert.True(Controllerwunsch.Schreiben(ordner.Pfad, b));
+        Assert.Equal("Links", Controllerwunsch.Lesen(ordner.Pfad, []).Knopf(Tastenbelegung.Naeher));
+        Assert.True(Controllerwunsch.Uebernehmen(e));
+        Assert.Equal("Links", Controllerbelegung.Lesen(e.Laden()).Knopf(Tastenbelegung.Naeher));
+        Assert.False(Controllerwunsch.Offen(ordner.Pfad));
     }
 
     /// <summary>
@@ -96,7 +154,11 @@ public sealed class ControllerTests : IDisposable
             {
                 var b = new Controllerbelegung();
                 Assert.Equal(Tastenbelegung.Ergebnis.Ok, b.Setzen(Tastenbelegung.Naeher, knoepfe[i % knoepfe.Length], out _));
-                Assert.True(Controllerwunsch.Schreiben(ordner.Pfad, b));
+                // bei false die echte Ausnahme mit Fehlernummer (Windows: HResult), damit ein naechstes Rot belegt ist (GU-45bf)
+                var ok = Controllerwunsch.Schreiben(ordner.Pfad, b, out var fehler);
+                Assert.True(ok, "Schreiben " + i + ": " + (fehler is null ? "ohne Ausnahme"
+                    : fehler.GetType().FullName + " HResult 0x" + fehler.HResult.ToString("X8", System.Globalization.CultureInfo.InvariantCulture)
+                        + ": " + fehler.Message));
                 letzte = b;
             }
         }, TestContext.Current.CancellationToken);

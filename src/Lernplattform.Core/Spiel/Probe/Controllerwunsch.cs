@@ -11,37 +11,77 @@ namespace Lernplattform.Core.Spiel.Probe;
 /// feste Hilfsdatei <c>einstellungen.json.tmp</c>; App und Godot-Spiel sind zwei Prozesse. Schrieben beide die Datei, koennte eine
 /// Aenderung der App (z. B. Abgleich, Optionen) die des Spiels ueberschreiben oder umgekehrt.
 /// <para>
-/// Darum schreibt das Spiel jede Aenderung sofort und atomar in eine eigene kleine Datei <see cref="DateiName"/> (der "Wunsch", ganze
-/// Belegung). Die App uebernimmt ihn mit <see cref="Uebernehmen"/> in einstellungen.json: nach jeder Runde des Spiels und beim Start
-/// (falls das Spiel abstuerzte oder das System es beendete). So gibt es fuer einstellungen.json nur einen Schreiber, und keine
-/// Aenderung geht verloren: der Wunsch wird vor der Uebernahme atomar umbenannt; schreibt das Spiel waehrenddessen neu, bleibt der
-/// neue Wunsch liegen und gilt beim naechsten Mal. Das Spiel liest die Belegung aus den Einstellungen und legt einen noch nicht
-/// uebernommenen Wunsch darueber (<see cref="Lesen"/>).
+/// Darum schreibt das Spiel jede Aenderung sofort in eine eigene kleine Datei (der "Wunsch", ganze Belegung). Seit Weisung GU-45bf
+/// (Lauf 1753, Windows) hat jeder Wunsch einen EIGENEN Namen <c>controller_wunsch_&lt;Zeit&gt;_&lt;Nr&gt;.json</c>: Hilfsdatei schreiben,
+/// dann auf den neuen Namen umbenennen, nie eine vorhandene Datei ersetzen. Vorher ersetzte das Spiel immer dieselbe Datei
+/// <c>controller_wunsch.json</c>, waehrend die App sie wegbenannte; unter Windows ist Ersetzen dabei nicht atomar und scheiterte
+/// (<c>ZweiSchreiber_KeineVerloreneAenderung</c> Zeile 99). Mit eigenen Namen greifen Spiel und App nie dieselbe Datei an.
+/// </para>
+/// <para>
+/// Die App uebernimmt mit <see cref="Uebernehmen"/> den neuesten Wunsch in einstellungen.json (nach jeder Runde des Spiels und beim
+/// Start, falls das Spiel abstuerzte) und loescht danach diesen und alle aelteren. Ein Wunsch, der waehrend der Uebernahme dazukommt,
+/// ist neuer, bleibt liegen und gilt beim naechsten Mal. So gibt es fuer einstellungen.json nur einen Schreiber, und keine Aenderung
+/// geht verloren. Das Spiel liest die Belegung aus den Einstellungen und legt den neuesten noch nicht uebernommenen Wunsch darueber
+/// (<see cref="Lesen"/>). Die alte Datei <c>controller_wunsch.json</c> (und <c>.uebernahme</c>) wird weiter gelesen und uebernommen,
+/// gilt aber als aelter als jeder neue Wunsch.
 /// </para>
 /// </summary>
 public static class Controllerwunsch
 {
-    public const string DateiName = "controller_wunsch.json";
+    /// <summary>Anfang jedes Wunsch-Namens.</summary>
+    public const string Praefix = "controller_wunsch_";
 
-    /// <summary>Endung des Wunschs waehrend der Uebernahme durch die App (bleibt liegen, wenn das Speichern scheitert).</summary>
-    public const string UebernahmeEndung = ".uebernahme";
+    public const string Endung = ".json";
 
-    public static string Pfad(string ordner) => Path.Combine(ordner, DateiName);
+    /// <summary>Alter fester Name (vor GU-45bf): wird nur noch gelesen und uebernommen, nie mehr geschrieben.</summary>
+    public const string AlterDateiName = "controller_wunsch.json";
 
-    /// <summary>Spiel: ganze Belegung als Wunsch schreiben (atomar; eigene Hilfsdatei je Schreiben). false = ging nicht.</summary>
-    public static bool Schreiben(string ordner, Controllerbelegung belegung)
+    /// <summary>Alte Endung waehrend der Uebernahme (vor GU-45bf): wird nur noch gelesen und uebernommen.</summary>
+    public const string AlteUebernahmeEndung = ".uebernahme";
+
+    public static string AlterPfad(string ordner) => Path.Combine(ordner, AlterDateiName);
+
+    private static readonly object Sperre = new();
+    private static long _letzteZeit;
+    private static long _nummer;
+
+    /// <summary>
+    /// Neuer eindeutiger Name: Zeit (UTC-Ticks der Geraeteuhr <see cref="Uhr.System"/>, 19 Stellen, im Prozess nie rueckwaerts) und laufende Nummer (6 Stellen). Die
+    /// Reihenfolge der Namen ist die Reihenfolge der Wuensche.
+    /// </summary>
+    public static string NeuerName()
     {
-        var ziel = Pfad(ordner);
-        var temp = ziel + "." + Guid.NewGuid().ToString("N") + ".tmp";
+        lock (Sperre)
+        {
+            _letzteZeit = Math.Max(_letzteZeit, Uhr.System.Jetzt().UtcTicks);
+            _nummer = (_nummer + 1) % 1_000_000;
+            return Praefix + _letzteZeit.ToString("D19", System.Globalization.CultureInfo.InvariantCulture) + "_"
+                + _nummer.ToString("D6", System.Globalization.CultureInfo.InvariantCulture) + Endung;
+        }
+    }
+
+    /// <summary>Spiel: ganze Belegung als neuen Wunsch schreiben. false = ging nicht.</summary>
+    public static bool Schreiben(string ordner, Controllerbelegung belegung) => Schreiben(ordner, belegung, out _);
+
+    /// <summary>
+    /// Spiel: ganze Belegung als neuen Wunsch schreiben (Hilfsdatei, dann Umbenennen auf einen NEUEN Namen, nie ersetzen).
+    /// false = ging nicht; <paramref name="fehler"/> ist dann die echte Ausnahme (mit <see cref="Exception.HResult"/>).
+    /// </summary>
+    public static bool Schreiben(string ordner, Controllerbelegung belegung, out Exception? fehler)
+    {
+        fehler = null;
+        var ziel = Path.Combine(ordner, NeuerName());
+        var temp = Path.Combine(ordner, "controller_wunsch." + Guid.NewGuid().ToString("N") + ".tmp");
         try
         {
             var text = new JsonObject { [Controllerbelegung.Schluessel] = belegung.AlsJson() }.ToJsonString();
             File.WriteAllText(temp, text, new UTF8Encoding(false));
-            File.Move(temp, ziel, true);
+            File.Move(temp, ziel, false);
             return true;
         }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException)
         {
+            fehler = e;
             try
             {
                 File.Delete(temp);
@@ -53,15 +93,49 @@ public static class Controllerwunsch
         }
     }
 
-    /// <summary>
-    /// Spiel: Belegung aus den Einstellungen, darueber ein noch nicht uebernommener Wunsch (der neueste: erst <see cref="DateiName"/>,
-    /// sonst der gerade in Uebernahme liegende).
-    /// </summary>
-    public static Controllerbelegung Lesen(string ordner, JsonObject einstellungen) =>
-        WunschLesen(Pfad(ordner)) ?? WunschLesen(Pfad(ordner) + UebernahmeEndung) ?? Controllerbelegung.Lesen(einstellungen);
+    /// <summary>Alle Wuensche im Ordner, aelteste zuerst (alte feste Namen vor allen neuen).</summary>
+    public static IReadOnlyList<string> Wuensche(string ordner)
+    {
+        var liste = new List<string>();
+        foreach (var alt in new[] { AlterPfad(ordner) + AlteUebernahmeEndung, AlterPfad(ordner) })
+        {
+            if (File.Exists(alt))
+            {
+                liste.Add(alt);
+            }
+        }
+        if (!Directory.Exists(ordner))
+        {
+            return liste;
+        }
+        try
+        {
+            liste.AddRange(Directory.GetFiles(ordner, Praefix + "*")
+                .Where(p => Path.GetFileName(p).EndsWith(Endung, StringComparison.Ordinal))
+                .Order(StringComparer.Ordinal));
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+        {
+        }
+        return liste;
+    }
+
+    /// <summary>Spiel: Belegung aus den Einstellungen, darueber der neueste lesbare, noch nicht uebernommene Wunsch.</summary>
+    public static Controllerbelegung Lesen(string ordner, JsonObject einstellungen)
+    {
+        var liste = Wuensche(ordner);
+        for (var i = liste.Count - 1; i >= 0; i--)
+        {
+            if (WunschLesen(liste[i]) is { } b)
+            {
+                return b;
+            }
+        }
+        return Controllerbelegung.Lesen(einstellungen);
+    }
 
     /// <summary>Gibt es einen Wunsch, den die App noch nicht uebernommen hat?</summary>
-    public static bool Offen(string ordner) => File.Exists(Pfad(ordner)) || File.Exists(Pfad(ordner) + UebernahmeEndung);
+    public static bool Offen(string ordner) => Wuensche(ordner).Count > 0;
 
     private static Controllerbelegung? WunschLesen(string pfad)
     {
@@ -78,37 +152,37 @@ public static class Controllerwunsch
     }
 
     /// <summary>
-    /// App: einen Wunsch des Spiels mit <paramref name="aendern"/> (der App-Weg ueber <see cref="Einstellungen.Aendern"/>) in
-    /// einstellungen.json schreiben. Rueckgabe: null = kein Wunsch, true = uebernommen, false = Speichern ging nicht (der Wunsch bleibt
-    /// liegen und gilt beim naechsten Mal).
+    /// App: den neuesten Wunsch des Spiels mit <paramref name="aendern"/> (der App-Weg ueber <see cref="Einstellungen.Aendern"/>) in
+    /// einstellungen.json schreiben, danach ihn und alle aelteren loeschen. Rueckgabe: null = kein Wunsch, true = uebernommen,
+    /// false = Speichern ging nicht (die Wuensche bleiben liegen und gelten beim naechsten Mal).
     /// </summary>
     public static bool? Uebernehmen(string ordner, Func<Action<JsonObject>, bool> aendern)
     {
-        var wunsch = Pfad(ordner);
-        var uebernahme = wunsch + UebernahmeEndung;
-        try
+        // Stand jetzt: was danach dazukommt, ist neuer und bleibt liegen
+        var liste = Wuensche(ordner);
+        Controllerbelegung? belegung = null;
+        for (var i = liste.Count - 1; i >= 0 && belegung is null; i--)
         {
-            if (File.Exists(wunsch))
+            belegung = WunschLesen(liste[i]);
+        }
+        if (belegung is null)
+        {
+            // kein (lesbarer) Wunsch: kaputte werden entfernt, damit sie nicht bei jedem Start wieder gelesen werden
+            foreach (var pfad in liste)
             {
-                // atomar beiseite: ein neuer Wunsch des Spiels waehrend der Uebernahme ist eine neue Datei und bleibt liegen
-                File.Move(wunsch, uebernahme, true);
+                Loeschen(pfad);
             }
-        }
-        catch (Exception e) when (e is IOException or UnauthorizedAccessException)
-        {
-            return false;
-        }
-        if (WunschLesen(uebernahme) is not { } belegung)
-        {
-            // kein (lesbarer) Wunsch: ein kaputter wird entfernt, damit er nicht bei jedem Start wieder gelesen wird
-            Loeschen(uebernahme);
             return null;
         }
         if (!aendern(belegung.Schreiben))
         {
             return false;
         }
-        Loeschen(uebernahme);
+        // der uebernommene, alle aelteren und kaputte neuere aus demselben Stand; spaetere Wuensche stehen nicht in der Liste
+        foreach (var pfad in liste)
+        {
+            Loeschen(pfad);
+        }
         return true;
     }
 
