@@ -9,7 +9,7 @@ namespace Lernplattform.GodotSpiel.Arkade;
 /// <summary>
 /// Weisung ARK-2: vertritt beim Testen den Automaten der App. Startet ein Spiel aus einem Paket-Ordner (<c>--paket</c>) oder, wenn das
 /// Spiel im selben Projekt liegt, direkt. Wird nie ausgeliefert. Aufruf nach <c>--</c>: <c>--kennung arkade_x [--paket ordner] [--touch]
-/// [--grafik niedrig|mittel|hoch] [--stumm] [--kleidung alltag] [--app 1.67.3] [--nur-pruefen]</c>. Andere Angaben darf das Spiel selbst lesen.
+/// [--pegel datei.wav [--dauer 30]] (nimmt auf, was aus den Lautsprechern kaeme, und beendet) [--grafik niedrig|mittel|hoch] [--stumm] [--kleidung alltag] [--app 1.67.3] [--nur-pruefen]</c>. Andere Angaben darf das Spiel selbst lesen.
 /// Ohne Angaben (Doppelklick auf das Programm) nimmt er das Paket im Ordner <c>paket</c> neben dem Programm. Schreibt laufend ein Protokoll
 /// (Godots <c>logs/godot.log</c>, jede Zeile sofort), damit nach einem Absturz dasteht, was zuletzt geschah.
 /// </summary>
@@ -23,6 +23,8 @@ public partial class Wirt : Control
     private double _seitZeile;
     private int _bilder;
     private double _laengstes;
+    private ArkadeGeraet? _geraet;
+    private AudioEffectRecord? _aufnahme;
 
     public override void _Ready()
     {
@@ -33,7 +35,8 @@ public partial class Wirt : Control
         _kennung = Wert("--kennung") ?? PaketKennung(_paket) ?? ErsteKennung() ?? "";
         Protokoll($"Start {Time.GetDatetimeStringFromSystem()} {_kennung}, {OS.GetName()} {OS.GetVersion()}, {OS.GetProcessorName()}, "
             + $"{RenderingServer.GetVideoAdapterName()} {RenderingServer.GetVideoAdapterApiVersion()} Treiber {string.Join(' ', OS.GetVideoAdapterDriverInfo())}, "
-            + $"Fenster {DisplayServer.WindowGetSize()} bei {DisplayServer.ScreenGetRefreshRate():0} Hz, Ton {AudioServer.GetDriverName()} {AudioServer.GetMixRate():0} {AudioServer.GetSpeakerMode()}");
+            + $"Fenster {DisplayServer.WindowGetSize()} bei {DisplayServer.ScreenGetRefreshRate():0} Hz, Ton {AudioServer.GetDriverName()} {AudioServer.GetMixRate():0} {AudioServer.GetSpeakerMode()}, "
+            + $"Controller [{string.Join(", ", Input.GetConnectedJoypads().Select(Input.GetJoyName))}], Beruehrungsbildschirm {(DisplayServer.IsTouchscreenAvailable() ? "ja" : "nein")}");
         SetAnchorsPreset(LayoutPreset.FullRect);
         var mitte = new CenterContainer();
         mitte.SetAnchorsPreset(LayoutPreset.FullRect);
@@ -48,6 +51,13 @@ public partial class Wirt : Control
         _knopf.AddThemeFontSizeOverride("font_size", 24);
         _knopf.Pressed += Starten;
         kasten.AddChild(_knopf);
+        if (Wert("--pegel") is not null)
+        {
+            _aufnahme = new AudioEffectRecord { Format = AudioStreamWav.FormatEnum.Format16Bits };
+            AudioServer.AddBusEffect(0, _aufnahme);
+            _aufnahme.SetRecordingActive(true);
+            ArkadeTon.Aus = Hat("--pegel-alt");
+        }
         // das Schliessen uebernimmt ArkadeEnde, siehe dort
         GetTree().AutoAcceptQuit = false;
         Starten();
@@ -76,7 +86,8 @@ public partial class Wirt : Control
         {
             Kennung = _kennung,
             Speicherort = $"user://arkade/{_kennung}/",
-            Touch = Hat("--touch") || DisplayServer.IsTouchscreenAvailable(),
+            // ein PC mit Beruehrungsbildschirm oder Stifttablett bleibt ein PC: dort zielt die Maus
+            Touch = Hat("--touch") || (OS.HasFeature("mobile") && DisplayServer.IsTouchscreenAvailable()),
             Ton = Hat("--stumm") ? 0 : 1,
             Musik = Hat("--stumm") ? 0 : 1,
             Grafik = Enum.TryParse<ArkadeGrafik>(Wert("--grafik"), true, out var stufe) ? stufe : ArkadeGrafik.Mittel,
@@ -91,6 +102,11 @@ public partial class Wirt : Control
         });
         _knopf.Visible = false;
         _text.Text = "";
+        if (spiel?.GetNodeOrNull<ArkadeGeraet>("Geraet") is { } geraet)
+        {
+            geraet.Gewechselt += () => Protokoll("Bedient mit " + geraet.Jetzt);
+            _geraet = geraet;
+        }
         if (spiel is null)
         {
             GD.Print("WIRT Startszene fehlt: " + szene);
@@ -101,6 +117,13 @@ public partial class Wirt : Control
     /// <summary>Jede Sekunde eine Zeile: Bilder, laengstes Bild, Speicher und wie viele Grafik-Programme der Treiber bisher bauen musste.</summary>
     public override void _Process(double delta)
     {
+        if (_aufnahme is not null && Wert("--pegel") is { } wav && Time.GetTicksMsec() > double.Parse(Wert("--dauer") ?? "30", CultureInfo.InvariantCulture) * 1000)
+        {
+            _aufnahme.SetRecordingActive(false);
+            _aufnahme.GetRecording().SaveToWav(wav);
+            _aufnahme = null;
+            ArkadeEnde.Beenden(GetTree());
+        }
         _bilder++;
         _laengstes = Math.Max(_laengstes, delta);
         _seitZeile += delta;
@@ -108,12 +131,12 @@ public partial class Wirt : Control
         {
             return;
         }
-        static double Wert(Performance.Monitor m) => Performance.GetMonitor(m);
-        var gebaut = Wert(Performance.Monitor.PipelineCompilationsCanvas) + Wert(Performance.Monitor.PipelineCompilationsMesh) + Wert(Performance.Monitor.PipelineCompilationsSurface)
-            + Wert(Performance.Monitor.PipelineCompilationsDraw) + Wert(Performance.Monitor.PipelineCompilationsSpecialization);
-        Protokoll($"{_bilder / _seitZeile:0} Bilder/s, laengstes {_laengstes * 1000:0} ms, Speicher {Wert(Performance.Monitor.MemoryStatic) / 1e6:0} + C# {GC.GetTotalMemory(false) / 1e6:0} MB, "
-            + $"Grafik {Wert(Performance.Monitor.RenderVideoMemUsed) / 1e6:0} MB, Knoten {Wert(Performance.Monitor.ObjectNodeCount):0}, Objekte {Wert(Performance.Monitor.ObjectCount):0}, "
-            + $"gebaut {gebaut:0}, Aufraeumen {GC.CollectionCount(0)}/{GC.CollectionCount(2)}");
+        static double Zahl(Performance.Monitor m) => Performance.GetMonitor(m);
+        var gebaut = Zahl(Performance.Monitor.PipelineCompilationsCanvas) + Zahl(Performance.Monitor.PipelineCompilationsMesh) + Zahl(Performance.Monitor.PipelineCompilationsSurface)
+            + Zahl(Performance.Monitor.PipelineCompilationsDraw) + Zahl(Performance.Monitor.PipelineCompilationsSpecialization);
+        Protokoll($"{_bilder / _seitZeile:0} Bilder/s, laengstes {_laengstes * 1000:0} ms, Speicher {Zahl(Performance.Monitor.MemoryStatic) / 1e6:0} + C# {GC.GetTotalMemory(false) / 1e6:0} MB, "
+            + $"Grafik {Zahl(Performance.Monitor.RenderVideoMemUsed) / 1e6:0} MB, Knoten {Zahl(Performance.Monitor.ObjectNodeCount):0}, Objekte {Zahl(Performance.Monitor.ObjectCount):0}, "
+            + $"Maus {(_geraet is not null && IsInstanceValid(_geraet) && _geraet.Maus ? "zielt" : "aus")}, gebaut {gebaut:0}, Aufraeumen {GC.CollectionCount(0)}/{GC.CollectionCount(2)}");
         (_bilder, _laengstes, _seitZeile) = (0, 0, 0);
     }
 

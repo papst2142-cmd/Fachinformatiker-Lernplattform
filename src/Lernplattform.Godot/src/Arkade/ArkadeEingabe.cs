@@ -13,6 +13,8 @@ public static class ArkadeEingabe
     private static readonly List<string> NeueAktionen = [];
     private static readonly List<(string Aktion, InputEvent Ereignis)> NeueEreignisse = [], Beiseite = [];
     private static IReadOnlyDictionary<string, string> _fingerNamen = new Dictionary<string, string>();
+    private const string LinkerStickHoch = "Stick hoch";
+    private static string _controllerZielt = LinkerStickHoch;
 
     public static void Einrichten(Func<string, IReadOnlyList<string>?>? tasten = null)
     {
@@ -22,15 +24,7 @@ public static class ArkadeEingabe
             var neu = Aktion(id);
             foreach (var taste in (ArkadeBelegung.NurArkade(id) ? null : tasten?.Invoke(id)) ?? vorgabe)
             {
-                var code = OS.FindKeycodeFromString(ArkadeBelegung.GodotTaste(taste));
-                if (code != Key.None)
-                {
-                    Ereignis(id, new InputEventKey { Keycode = code, Device = -1 });
-                }
-                else if (taste.Length > 0)
-                {
-                    GD.PushWarning($"Arkade: Taste {taste} fuer {id} ist unbekannt");
-                }
+                TasteDazu(id, taste);
             }
             if (!neu)
             {
@@ -58,7 +52,23 @@ public static class ArkadeEingabe
     /// </summary>
     public static void Knopf(string aufgabe, string knopf)
     {
-        foreach (var e in InputMap.ActionGetEvents(aufgabe).Where(e => e is InputEventJoypadButton || (e is InputEventJoypadMotion { Axis: JoyAxis.TriggerLeft or JoyAxis.TriggerRight })))
+        BeiseiteLegen(aufgabe, e => e is InputEventJoypadButton || (e is InputEventJoypadMotion { Axis: JoyAxis.TriggerLeft or JoyAxis.TriggerRight }));
+        KnopfDazu(aufgabe, knopf);
+    }
+
+    /// <summary>
+    /// Andere Taste nur fuer dieses Spiel (Namen wie die Tastenbelegung), z. B. wenn zwei seiner Aufgaben ab Werk dieselbe haben; sonst wie
+    /// <see cref="Knopf"/>. <see cref="ArkadeBelegung.Doppelt"/> mit <see cref="Womit"/> findet solche Zusammenstoeße.
+    /// </summary>
+    public static void Taste(string aufgabe, string taste)
+    {
+        BeiseiteLegen(aufgabe, e => e is InputEventKey);
+        TasteDazu(aufgabe, taste);
+    }
+
+    private static void BeiseiteLegen(string aufgabe, Func<InputEvent, bool> welche)
+    {
+        foreach (var e in InputMap.ActionGetEvents(aufgabe).Where(welche))
         {
             InputMap.ActionEraseEvent(aufgabe, e);
             if (!NeueEreignisse.Remove((aufgabe, e)))
@@ -66,11 +76,26 @@ public static class ArkadeEingabe
                 Beiseite.Add((aufgabe, e));
             }
         }
-        KnopfDazu(aufgabe, knopf);
+    }
+
+    private static void TasteDazu(string aufgabe, string taste)
+    {
+        var code = OS.FindKeycodeFromString(ArkadeBelegung.GodotTaste(taste));
+        if (code != Key.None)
+        {
+            Ereignis(aufgabe, new InputEventKey { Keycode = code, Device = -1 });
+        }
+        else if (taste.Length > 0)
+        {
+            GD.PushWarning($"Arkade: Taste {taste} fuer {aufgabe} ist unbekannt");
+        }
     }
 
     /// <summary>Wie die Bildschirmknoepfe in diesem Spiel heissen (Aufgabe zu Name), fuer Schilder und Hinweise; nach <see cref="Einrichten"/>.</summary>
     public static void FingerNamen(IReadOnlyDictionary<string, string> namen) => _fingerNamen = namen;
+
+    /// <summary>Womit der Controller in diesem Spiel zielt (fuer Schilder), z. B. „rechter Stick“; nach <see cref="Einrichten"/>.</summary>
+    public static void ControllerZielt(string womit) => _controllerZielt = womit;
 
     /// <summary>Maustaste loest zusaetzlich eine Aufgabe aus; nach <see cref="Einrichten"/>, <see cref="Aufraeumen"/> nimmt sie wieder weg.</summary>
     public static void MausTaste(string aufgabe, MouseButton taste) => Ereignis(aufgabe, new InputEventMouseButton { ButtonIndex = taste, Device = -1 });
@@ -103,7 +128,7 @@ public static class ArkadeEingabe
             return geraet switch
             {
                 ArkadeGeraet.Art.Tastatur => [new(ArkadeZeichenForm.MausZeigen, "Maus bewegen")],
-                ArkadeGeraet.Art.Controller => [new(ArkadeZeichenForm.Wort, "Stick hoch")],
+                ArkadeGeraet.Art.Controller => [new(ArkadeZeichenForm.Wort, _controllerZielt)],
                 _ => [new(ArkadeZeichenForm.Wort, "von selbst")],
             };
         }
@@ -188,6 +213,7 @@ public static class ArkadeEingabe
             }
         }
         _fingerNamen = new Dictionary<string, string>();
+        _controllerZielt = LinkerStickHoch;
         Beiseite.Clear();
         NeueEreignisse.Clear();
         NeueAktionen.Clear();
