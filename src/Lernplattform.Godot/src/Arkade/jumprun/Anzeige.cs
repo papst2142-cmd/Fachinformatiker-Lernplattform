@@ -225,6 +225,9 @@ internal sealed partial class Anzeige : CanvasLayer
             _spruchTafel.Position = new((g.X - b) / 2, 66 * _mass);
         }
         _spruchTafel.Visible = spricht;
+        // auch solange man sie nicht sieht, sonst ist die Tafel in ihrem ersten Bild haushoch
+        var tafel = Math.Min(860 * _mass, g.X * 0.9f);
+        Umbruch(_tafelText, tafel);
         if (_tafel.Visible)
         {
             _tafelTitel.AddThemeFontSizeOverride("font_size", Groesse(34));
@@ -232,9 +235,7 @@ internal sealed partial class Anzeige : CanvasLayer
             {
                 c.AddThemeFontSizeOverride("font_size", Groesse(22));
             }
-            var b = Math.Min(860 * _mass, g.X * 0.9f);
-            Umbruch(_tafelText, b);
-            _tafel.Size = new(b, 0);
+            _tafel.Size = new(tafel, 0);
             _tafel.Position = (g - _tafel.Size) / 2;
         }
     }

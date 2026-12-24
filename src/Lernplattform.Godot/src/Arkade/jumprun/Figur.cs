@@ -15,6 +15,7 @@ internal sealed partial class Figur : Node3D
     private readonly IReadOnlyList<Waffe> _werte = [];
     private readonly List<Node3D> _waffen = [];
     private readonly Node3D _griff = new() { Name = "Griff" }, _links = new() { Name = "Links" };
+    private readonly Transform3D _handAmGriff = Transform3D.Identity, _skelettHier = Transform3D.Identity;
     private readonly SkeletonModifier3D[] _greifen = [];
     private readonly Vector3 _linksAmGriff;
     private readonly int _huefte = -1, _ruecken = -1;
@@ -92,6 +93,7 @@ internal sealed partial class Figur : Node3D
         // die Handflaeche liegt etwas hinter und unter den Fingerknochen
         var griff = Hand("middle_01_r").Origin - new Vector3(0, 0.025f, 0.04f);
         var rechts = new Node3D { Name = "Rechts", Transform = Hand("hand_r").Translated(-griff) };
+        (_handAmGriff, _skelettHier) = (rechts.Transform, zuMir);
         _links.Transform = Hand("hand_l").Translated(-griff);
         _linksAmGriff = _links.Position;
         _griff.AddChild(rechts);
@@ -194,6 +196,10 @@ internal sealed partial class Figur : Node3D
         // beim Rutschen und Stampfen gehoeren die Arme zur Bewegung
         var frei = l.Rutscht || l.Stampft || l.Haftet;
         _zielt = Mathf.MoveToward(_zielt, frei ? 0 : mitWaffe && (schiesst || !l.AmBoden || tempo > 0.6f) ? 1 : mitWaffe ? 0.999f : 0, dt * (frei ? 14 : 6));
+        if (l.SeitSchuss < Lauf.Dt)
+        {
+            _zielt = 1;
+        }
         // beim Schuss zeigt der Lauf sofort dorthin, wohin geschossen wird
         var winkel = MathF.Asin(MathF.Sin(l.Zielwinkel()));
         _hoehe = l.SeitSchuss < Lauf.Dt ? winkel : Mathf.MoveToward(_hoehe, winkel, dt * 16);
@@ -233,6 +239,12 @@ internal sealed partial class Figur : Node3D
         var zurueck = Rueckstoss * MathF.Max(0, MathF.Sin(MathF.Min(l.SeitSchuss / 0.14f, 1) * Mathf.Pi));
         var platz = new Vector3(0, Lauf.Anschlag, 0) + (wende * new Vector3(0, 0, WaffenTiefe * l.Blick)) + (dreh * new Vector3(0, -w.Lauf[1] * w.Groesse, w.Griff - zurueck));
         _griff.Transform = new Transform3D(Transform.Basis.Inverse(), Vector3.Zero) * new Transform3D(dreh, platz);
+        if (_zielt < 0.99f)
+        {
+            // wer nicht zielt (rutschen, stampfen), traegt die Waffe in der Hand, sonst schwebte sie ueber der liegenden Figur
+            var hand = (_skelettHier * _skelett.GetBoneGlobalPose(_skelett.FindBone("hand_r"))).Orthonormalized();
+            _griff.Transform = (hand * _handAmGriff.Inverse()).InterpolateWith(_griff.Transform, _zielt);
+        }
         _links.Position = w.Stuetze is { } s ? new Vector3(_linksAmGriff.X, s[1] * w.Groesse, s[0] * w.Groesse) : _linksAmGriff;
     }
 
