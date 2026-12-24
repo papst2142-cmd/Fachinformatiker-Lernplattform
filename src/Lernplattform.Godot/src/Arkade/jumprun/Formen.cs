@@ -38,8 +38,8 @@ internal static class Formen
         return st.Commit();
     }
 
-    /// <summary>Tor zwischen zwei Haelften eines Balkens, Ursprung unten in der Mitte; orange Lampen = gesperrt.</summary>
-    public static ArrayMesh Tor(float breit, float hoch)
+    /// <summary>Tor zwischen zwei Haelften eines Balkens, Ursprung unten in der Mitte; orange Lampen = Sicherungen halten es zu, sonst (Schott) ohne.</summary>
+    public static ArrayMesh Tor(float breit, float hoch, bool gesperrt = true)
     {
         var st = Neu();
         Kasten(st, new("2a3654"), new(0, hoch / 2, 0), new(breit, hoch, 1.6f));
@@ -47,7 +47,7 @@ internal static class Formen
         {
             var y = hoch * (i + 0.5f) / 4;
             Kasten(st, new("465a86"), new(0, y, 0.82f), new(breit * 0.86f, hoch * 0.2f, 0.06f));
-            Kasten(st, Leucht(Orange), new(0, y, 0.86f), new(breit * 0.7f, 0.16f, 0.04f));
+            Kasten(st, gesperrt ? Leucht(Orange) : new Color("d8dfec"), new(0, y, 0.86f), new(breit * 0.7f, 0.16f, 0.04f));
         }
         return st.Commit();
     }
@@ -85,6 +85,67 @@ internal static class Formen
         // Arm zum Balken dahinter
         Kasten(st, Dunkel, new(0.3f, 0.37f, -0.1f), new(0.5f, 0.1f, 0.14f));
         Kasten(st, Dunkel, new(0.3f, -0.37f, -0.1f), new(0.5f, 0.1f, 0.14f));
+        return st.Commit();
+    }
+
+    /// <summary>Stempel einer Presse, Ursprung = Mitte der Unterkante; gelb und dunkel gestreift.</summary>
+    public static ArrayMesh Presse(float breit, float hoch)
+    {
+        var st = Neu();
+        Kasten(st, new("6b7386"), new(0, 0.45f, 0), new(breit, 0.9f, 2.6f));
+        const int streifen = 6;
+        for (var i = 0; i < streifen; i++)
+        {
+            Kasten(st, i % 2 == 0 ? new Color("e0a818") : Dunkel, new(((i + 0.5f) * breit / streifen) - (breit / 2), 0.2f, 1.31f), new(breit / streifen, 0.36f, 0.04f));
+        }
+        Kasten(st, new("9aa3b5"), new(0, (hoch + 0.9f) / 2, 0), new(breit * 0.42f, hoch - 0.9f, 0.9f));
+        return st.Commit();
+    }
+
+    /// <summary>Bewegliche Platte, Ursprung = Mitte der Oberkante.</summary>
+    public static ArrayMesh Platte(float breit)
+    {
+        var st = Neu();
+        Kasten(st, new("55658c"), new(0, -0.15f, 0), new(breit, 0.3f, 2.6f));
+        Kasten(st, Leucht(Tuerkis), new(0, -0.08f, 1.32f), new(breit, 0.1f, 0.05f));
+        foreach (var s in new[] { -1, 1 })
+        {
+            Dazu(st, new CylinderMesh { TopRadius = 0.34f, BottomRadius = 0.18f, Height = 0.3f, RadialSegments = 12, Rings = 1 }, Dunkel, new(Basis.Identity, new(s * breit * 0.3f, -0.44f, 0)));
+            Dazu(st, new CylinderMesh { TopRadius = 0.16f, BottomRadius = 0.05f, Height = 0.2f, RadialSegments = 12, Rings = 1 }, Leucht(Tuerkis), new(Basis.Identity, new(s * breit * 0.3f, -0.65f, 0)));
+        }
+        return st.Commit();
+    }
+
+    /// <summary>Container am Kran, Ursprung = Mitte der Oberkante; zwei Seile reichen weit nach oben aus dem Bild.</summary>
+    public static ArrayMesh Container(float breit)
+    {
+        var st = Neu();
+        const float hoch = 2.2f, tief = 2.4f;
+        Kasten(st, new("b8862c"), new(0, -hoch / 2, 0), new(breit - 0.2f, hoch - 0.1f, tief));
+        var rippen = (int)(breit / 0.5f);
+        for (var i = 0; i < rippen; i++)
+        {
+            Kasten(st, new("8a6420"), new(((i + 0.5f) * (breit - 0.5f) / rippen) - ((breit - 0.5f) / 2), -hoch / 2, (tief / 2) + 0.03f), new(0.14f, hoch - 0.5f, 0.06f));
+        }
+        foreach (var y in new[] { -0.1f, -hoch + 0.1f })
+        {
+            Kasten(st, new("5e4416"), new(0, y, 0), new(breit, 0.2f, tief + 0.16f));
+        }
+        Kasten(st, Leucht(Tuerkis), new(0, -0.06f, (tief / 2) + 0.1f), new(breit, 0.09f, 0.04f));
+        foreach (var s in new[] { -1, 1 })
+        {
+            Kasten(st, new("5e4416"), new(s * (breit - 0.2f) / 2, -hoch / 2, 0), new(0.2f, hoch, tief + 0.16f));
+            Kasten(st, Dunkel, new(s * breit * 0.4f, 12, -0.95f), new(0.07f, 24, 0.07f));
+        }
+        return st.Commit();
+    }
+
+    /// <summary>Schalter auf dem Ruecken des Riesenkrabblers, Ursprung unten: orange, solange er noch Treffer braucht.</summary>
+    public static ArrayMesh Knopf()
+    {
+        var st = Neu();
+        Dazu(st, new CylinderMesh { TopRadius = 0.42f, BottomRadius = 0.5f, Height = 0.16f, RadialSegments = 16, Rings = 1 }, Dunkel, new(Basis.Identity, new(0, 0.08f, 0)));
+        Dazu(st, new CylinderMesh { TopRadius = 0.3f, BottomRadius = 0.34f, Height = 0.26f, RadialSegments = 16, Rings = 1 }, Leucht(Orange), new(Basis.Identity, new(0, 0.24f, 0)));
         return st.Commit();
     }
 

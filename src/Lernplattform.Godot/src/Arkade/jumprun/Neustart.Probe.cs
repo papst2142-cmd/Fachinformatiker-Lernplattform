@@ -8,7 +8,7 @@ namespace Lernplattform.GodotSpiel.Arkade.Jumprun;
 /// <summary>
 /// Proben ueber die Kommandozeile des Test-Wirts (nach <c>--</c>), im normalen Spiel ohne Wirkung: <c>--lauf datei</c> spielt gespeicherte
 /// Eingaben (<see cref="Griffe"/>, wie in den Tests), <c>--bei x</c> beginnt an einer Stelle (<c>--hoehe y</c>: auf dem Boden unter dieser Hoehe), <c>--waffe 0|1|2</c> gibt alle drei Waffen und feuert mit dieser,
-/// <c>--alle-waffen</c> gibt sie nur, <c>--abschnitt 2</c> beginnt im zweiten Abschnitt,
+/// <c>--alle-waffen</c> gibt sie nur, <c>--level 1-2</c> beginnt in diesem Level, <c>--rutschen</c> kann schon alle Bewegungen, <c>--licht</c> schaltet ueberall das Licht ein,
 /// <c>--bilder ordner s1,s2,…</c> speichert Bilder zu diesen Sekunden und beendet, <c>--messen</c> meldet Dreiecke und Zeichenaufrufe, <c>--abfahrt</c>
 /// faehrt dazu das ganze Level ohne Spielregeln ab (oben und in den Gaengen darunter, alle Gegner an) und beendet,
 /// <c>--hologramm</c> laesst Nachtweih dauernd stehen, <c>--nah x,y,abstand</c> stellt die Kamera davor, <c>--ziel grad</c> zielt und schießt fest in diese Richtung,
@@ -21,6 +21,8 @@ public sealed partial class Neustart
     private readonly Queue<float> _bildZeiten = [];
     private float _bei = float.NaN, _hoehe = 1.5f;
     private bool _alleWaffen, _messen, _eingabeprobe, _abfahrt, _unten, _holoProbe;
+    private string _probeLevel = "";
+    private bool _rutschen, _licht;
     private float[] _nah = [];
     private float? _zielGrad;
     private int _bildNr, _waffeNr = -1;
@@ -43,7 +45,8 @@ public sealed partial class Neustart
         _holoProbe = a.Contains("--hologramm");
         _zielGrad = float.TryParse(Wert("--ziel"), CultureInfo.InvariantCulture, out var z) ? z : null;
         _nah = [.. (Wert("--nah") ?? "").Split(',', StringSplitOptions.RemoveEmptyEntries).Select(t => float.Parse(t, CultureInfo.InvariantCulture))];
-        _abschnitt = Wert("--abschnitt") == "2" ? 1 : 0;
+        _probeLevel = Wert("--level") ?? "";
+        (_rutschen, _licht) = (a.Contains("--rutschen"), a.Contains("--licht"));
         _waffeNr = int.TryParse(Wert("--waffe"), out var w) ? w : -1;
         (_alleWaffen, _messen) = (_waffeNr >= 0 || a.Contains("--alle-waffen"), a.Contains("--messen"));
         if (_abfahrt = a.Contains("--abfahrt"))
@@ -67,6 +70,8 @@ public sealed partial class Neustart
         }
     }
 
+    private Level ProbeLevel(Level l) => _rutschen ? l with { Rutschen = true, Stampfen = true } : l;
+
     private void ProbeNeu()
     {
         if (_waffeNr >= 0)
@@ -84,12 +89,16 @@ public sealed partial class Neustart
         if (!float.IsNaN(_bei))
         {
             (_lauf.X, _lauf.Y) = (_bei, Math.Max(0, _lauf.BodenUnter(_bei, _hoehe)));
-            _lauf.PingDa |= _bei > 117;
+            _lauf.PingDa |= _level.Dinge.Any(d => d.Art == "ping" && d.X < _bei);
             foreach (var d in _level.Dinge.Where(d => d.Art == "pult" && d.X < _bei))
             {
                 _stromZiel = _strom = _level.Dinge.SkipWhile(p => p != d).Skip(1).FirstOrDefault(p => p.Art == "pult")?.X - 4 ?? _level.Dinge[^1].X - 6;
             }
             _station.Strom = _strom;
+        }
+        if (_licht)
+        {
+            _station.Strom = _strom = _stromZiel = 9999;
         }
     }
 
@@ -269,7 +278,7 @@ public sealed partial class Neustart
         {
             var halten = womit != "Finger";
             _einstellung = _einstellung with { Halten = halten };
-            var start = _abschnitt == 0 ? 4 : 14;
+            const float start = 1;
             _lauf.X = start;
             rechts(true);
             await Warten(0.4);
@@ -307,7 +316,7 @@ public sealed partial class Neustart
             wechseln(false);
             await Warten(0.1);
             Pruefen(womit + ": Waffe wechseln", _lauf.WaffeNr != waffe);
-            // beide Abschnitte: im ersten kann die Figur beides noch nicht, dort ist es die Gegenprobe
+            // mit und ohne --rutschen: ohne kann die Figur beides noch nicht, dort ist es die Gegenprobe
             async Task<bool> Sehen(Func<bool> was)
             {
                 handeln(true);
@@ -323,15 +332,15 @@ public sealed partial class Neustart
             _lauf.X = start;
             rechts(true);
             await Warten(0.3);
-            var (rutscht, soll) = (await Sehen(() => _lauf.Rutscht), _abschnitt == 1);
+            var (rutscht, soll) = (await Sehen(() => _lauf.Rutscht), _level.Rutschen);
             rechts(false);
-            Pruefen(womit + (soll ? ": Aktion beim Laufen rutscht" : ": Abschnitt 1, Aktion rutscht noch nicht"), rutscht == soll);
+            Pruefen(womit + (soll ? ": Aktion beim Laufen rutscht" : ": Level ohne Rutschen, Aktion rutscht noch nicht"), rutscht == soll);
             await Warten(1);
             springen(true);
             await Warten(0.15);
             var stampft = await Sehen(() => _lauf.Stampft || _lauf.Haftet);
             springen(false);
-            Pruefen(womit + (soll ? ": Aktion in der Luft stampft" : ": Abschnitt 1, Aktion stampft noch nicht"), stampft == soll);
+            Pruefen(womit + (soll ? ": Aktion in der Luft stampft" : ": Level ohne Stampfen, Aktion stampft noch nicht"), stampft == soll);
             await Warten(0.6);
         }
         void Taste(Key k, bool an) => Input.ParseInputEvent(new InputEventKey { Keycode = k, PhysicalKeycode = k, Pressed = an });
@@ -364,7 +373,7 @@ public sealed partial class Neustart
                 return geschossen;
             }
             _einstellung = _einstellung with { Halten = true };
-            _lauf.X = _abschnitt == 0 ? 4 : 14;
+            _lauf.X = 1;
             await Zielen(0.6f, 0.6f);
             var (hoch, tief) = (await Zielen(0.8f, 0.1f), await Zielen(0.8f, 0.98f));
             Pruefen($"Maus: Zeiger oben und unten ergibt verschiedene Richtungen ({hoch:0} und {tief:0} Grad), Fadenkreuz an", hoch > 15 && tief < hoch - 15 && _kreuz.An);
@@ -409,10 +418,10 @@ public sealed partial class Neustart
         ArkadeEingabe.Taste(ArkadeBelegung.Kraefte, "C");
         Pruefen("Belegung: eine Taste laesst sich je Spiel aendern, der Zusammenstoß auf K ist dann weg", vorherK == 1 && BeideAufK().Count == 0);
         // Gegenprobe: der alte Hinweis am Pult, wieder eingeblendet, muss auffallen
-        _anzeige.Titel("F: Licht einschalten", "");
+        _anzeige.Titel("F: Licht einschalten");
         await Warten(0.1);
         Pruefen("Einblendung, Gegenprobe: ein Tastenhinweis über dem Spiel fällt auf", _hinweise > 0);
-        _anzeige.Titel(_level.Name, "");
+        _anzeige.Titel(_level.Name);
         await Warten(0.1);
         _hinweise = 0;
         await Weg("Tastatur", an => Taste(Key.D, an), an => Taste(Key.Space, an), an => Taste(Key.J, an), an => Taste(Key.F, an), an => Taste(Key.K, an));
@@ -443,7 +452,7 @@ public sealed partial class Neustart
         if (Kontext.Touch)
         {
             await Weg("Finger", an => Finger(0, ArkadeBelegung.Rechts, an), an => Finger(1, ArkadeBelegung.Springen, an), an => Finger(2, ArkadeBelegung.Schiessen, an),
-                an => Finger(3, _abschnitt == 1 ? ArkadeBelegung.Handeln : ArkadeBelegung.Springen, an), an => Finger(4, ArkadeBelegung.Waffe, an));
+                an => Finger(3, _level.Rutschen ? ArkadeBelegung.Handeln : ArkadeBelegung.Springen, an), an => Finger(4, ArkadeBelegung.Waffe, an));
             Finger(0, ArkadeBelegung.Rechts, true);
             await Warten(0.2);
             Finger(3, ArkadeBelegung.Pause, true);
@@ -453,10 +462,11 @@ public sealed partial class Neustart
             _anzeige.EmitSignal(Anzeige.SignalName.Weiter);
             await Warten(0.3);
         }
-        var vorher = _abschnitt;
-        _anzeige.EmitSignal(Anzeige.SignalName.Abschnitt);
+        var vorher = _kennung;
+        var anderes = _reihe.Alle.First(k => k != vorher);
+        _anzeige.EmitSignal(Anzeige.SignalName.Gewaehlt, anderes);
         await Warten(0.5);
-        Pruefen("Knopf im Menü wechselt den Abschnitt", _abschnitt != vorher && _level.Name == _alle[_abschnitt].Name && !_anzeige.InPause && _lauf.Zeit > 0.1f);
+        Pruefen("Auswahl wechselt das Level", _kennung == anderes && _level.Name == _alle[anderes].Name && !_anzeige.Steht && _lauf.Zeit > 0.1f);
         Knopf(JoyButton.Start, true);
         Knopf(JoyButton.Start, false);
         await Warten(0.2);

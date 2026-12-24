@@ -8,8 +8,8 @@ public sealed class ArkadeNeustartTests
 {
     private static readonly string Ordner = Path.Combine(Pfade.Wurzel, "arkade", "arkade_neustart");
     private static readonly Werte W = Werte.Lesen(File.ReadAllText(Path.Combine(Ordner, "werte.json")));
-    private static readonly Level Probe = Level.Lesen(File.ReadAllText(Path.Combine(Ordner, "level", "probe.json")));
-    private static readonly Level Zweiter = Level.Lesen(File.ReadAllText(Path.Combine(Ordner, "level", "abschnitt2.json")));
+    private static readonly Level Probe = Level.Lesen(File.ReadAllText(Path.Combine(Pfade.Wurzel, "tests", "Lernplattform.Tests", "Testdaten", "arkade_neustart", "level_abschnitt1.json")));
+    private static readonly Level Zweiter = Level.Lesen(File.ReadAllText(Path.Combine(Pfade.Wurzel, "tests", "Lernplattform.Tests", "Testdaten", "arkade_neustart", "level_abschnitt2.json")));
 
     private static readonly Level Leer = new() { Name = "Test", StartX = 0, StartY = 0, Abgrund = -7, Boeden = [new(-50, 200, 0)] };
 

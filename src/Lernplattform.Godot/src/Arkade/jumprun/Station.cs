@@ -23,6 +23,11 @@ internal sealed partial class Station : Node3D
 
     /// <summary>Je Sperre ihr beweglicher Teil (Tor, morsche Wand, morscher Boden), null = fest eingebaut.</summary>
     public Node3D?[] Sperren { get; } = [];
+    public IReadOnlyList<Node3D> Pressen { get; } = [];
+    public IReadOnlyList<Node3D> Bahnen { get; } = [];
+
+    /// <summary>Foerderbaender; ihr Muster laeuft mit der Spielzeit und steht in der Pause.</summary>
+    public List<ShaderMaterial> Laufend { get; } = [];
     private readonly IReadOnlyList<string> _waffen = [];
 
     public Station()
@@ -36,66 +41,71 @@ internal sealed partial class Station : Node3D
         _weltall = Shader("weltall");
         AddChild(new MeshInstance3D { Name = "Weltall", Mesh = new QuadMesh { Size = new(160, 80), Material = _weltall }, Position = new(0, 0, -45) });
 
-        var (von, bis) = (level.Boeden.Min(b => b.Von) - 16, level.Boeden.Max(b => b.Bis) + 16);
-        var wand = new Color("8b9fcb");
-        for (var (x, i) = (von, 0); x < bis; x += 4, i++)
+        _orte = level.Orte.Count > 0 ? level.Orte : [new("halle", level.Boeden.Min(b => b.Von), level.Boeden.Max(b => b.Bis))];
+        _boeden = level.Boeden;
+        for (var i = 0; i < _orte.Count; i++)
         {
-            var fenster = i % 3 != 0;
-            Teil(fenster ? "WallAstra_Straight_Flat_Window" : "WallAstra_Straight", x, 0, -5, 90, ton: wand);
-            // Aufsaetze beginnen im Baukasten schon auf Wandhoehe (3 bis 5 Meter)
-            Teil(i % 3 == 0 ? "TopCables_Straight" : "TopAstra_Straight", x, 0, -5, 90, ton: wand);
-            Teil(fenster ? "WallAstra_Straight" : "WallAstra_Straight_Flat_Window", x, 5, -5, 90, ton: wand);
-            Teil("TopAstra_Straight", x, 5, -5, 90, ton: wand);
-            Teil("Platform_DarkPlates", x, -0.03f, -4);
+            Einrichten(_orte[i], i);
+            if (i > 0)
+            {
+                Durchgang(_orte[i - 1], _orte[i]);
+            }
         }
-        // die Waende stehen einen Meter hinter den Bodenplatten: Streifen dazwischen, sonst scheint dort das Weltall durch
-        Quader(new(von - 2, -0.3f, -7.1f), new(bis + 2, -0.03f, -5.9f), new("46557a"));
         foreach (var b in level.Boeden)
         {
-            var n = Math.Max(1, (int)MathF.Round((b.Bis - b.Von) / 4));
-            var breite = (b.Bis - b.Von) / n;
-            for (var i = 0; i < n; i++)
-            {
-                var x = b.Von + ((i + 0.5f) * breite);
-                Teil("Platform_Squares", x, b.Y, 0, breite: breite / 4);
-                for (var y = 1; y <= 5; y++)
-                {
-                    Teil("ShortWall_DarkMetal2_Straight", x, b.Y - (y * 2), 4, 90, breite: breite / 4);
-                }
-            }
-            Quader(new(b.Von, b.Y - 10, -2), new(b.Von + 0.02f, b.Y - 0.01f, 2), new("232c42"));
-            Quader(new(b.Bis - 0.02f, b.Y - 10, -2), new(b.Bis, b.Y - 0.01f, 2), new("232c42"));
-            Leiste(new(b.Von, b.Y - 0.13f, 1.98f), new(b.Bis, b.Y - 0.01f, 2.06f));
+            Deck(b, level.Luefter);
         }
         foreach (var p in level.Platten)
         {
+            Unter(p.X);
             var h = p.Breite / 2;
-            Quader(new(p.X - h, p.Y - 0.45f, -1.4f), new(p.X + h, p.Y, 1.4f), new("46557a"));
-            Leiste(new(p.X - h, p.Y - 0.14f, 1.38f), new(p.X + h, p.Y - 0.02f, 1.45f));
+            Quader(new(p.X - h, p.Y - 0.28f, -1.3f), new(p.X + h, p.Y, 1.3f), new("55658c"));
+            Quader(new(p.X - h + 0.2f, p.Y - 0.5f, -0.9f), new(p.X + h - 0.2f, p.Y - 0.28f, 0.9f), new("2a3450"));
+            Leiste(new(p.X - h, p.Y - 0.13f, 1.28f), new(p.X + h, p.Y - 0.02f, 1.35f));
+            // Traeger nach hinten: eine Platte haengt nicht in der Luft
+            foreach (var s in new[] { -1, 1 })
+            {
+                Quader(new(p.X + (s * h * 0.6f) - 0.12f, p.Y - 0.5f, -5), new(p.X + (s * h * 0.6f) + 0.12f, p.Y - 0.25f, -1.3f), new("2a3450"));
+            }
         }
         foreach (var k in level.Kisten)
         {
+            Unter(k.X);
             for (var i = 0; i < k.Breit * k.Hoch; i++)
             {
                 Teil("Prop_Crate3", k.X + (i % k.Breit) + 0.5f, k.Y + (i / k.Breit) + 0.5f, 0);
             }
         }
-        foreach (var b in level.Boeden.Where(b => b.Y < -4))
+        foreach (var b in level.Baender)
         {
-            // Gang unter dem Deck: eigene Rueckwand bis hinauf zum Hauptdeck
-            var n = Math.Max(1, (int)MathF.Round((b.Bis - b.Von) / 4));
-            var breite = (b.Bis - b.Von) / n;
-            for (var i = 0; i < n; i++)
-            {
-                var x = b.Von + ((i + 0.5f) * breite);
-                for (var y = 0; y < 3; y++)
-                {
-                    // schlichte Platten statt der Fensterwand: hier sind beide Decks zugleich im Bild, das kostet sonst zu viele Dreiecke
-                    Teil("ShortWall_DarkMetal2_Straight", x, b.Y + (y * 5f / 3), -4, 90, breite: breite / 4, hoehe: 5f / 6, ton: Colors.White);
-                }
-                Teil("Platform_DarkPlates", x, b.Y - 0.03f, -4, breite: breite / 4);
-            }
+            // Wangen und Rollen; das laufende Band selbst ist ein eigener Knoten
+            Unter(b.Von);
+            Quader(new(b.Von, b.Y - 0.5f, 1.95f), new(b.Bis, b.Y + 0.05f, 2.15f), new("3a3f4a"));
+            var netz = new BoxMesh { Size = new(b.Bis - b.Von, 0.06f, 3.6f) };
+            var farbe = Shader("band");
+            farbe.SetShaderParameter("tempo", b.Tempo);
+            Laufend.Add(farbe);
+            AddChild(new MeshInstance3D { Name = "Band", Mesh = netz, MaterialOverride = farbe, Position = new((b.Von + b.Bis) / 2, b.Y - 0.005f, 0) });
         }
+        Pressen = [.. level.Pressen.Select(p =>
+        {
+            Unter(p.Von);
+            var (l, r) = (p.Von, p.Bis);
+            foreach (var x in new[] { l - 0.35f, r + 0.1f })
+            {
+                Quader(new(x, p.Y, -2.3f), new(x + 0.25f, p.Y + p.Hoch + 3, -1.9f), new("4a4f5c"));
+            }
+            Quader(new(l - 0.5f, p.Y + p.Hoch + 2.6f, -2.4f), new(r + 0.5f, p.Y + p.Hoch + 3.6f, 1.4f), new("4a4f5c"));
+            var n = new MeshInstance3D { Name = "Presse", Mesh = Formen.Presse(r - l, 3.4f), MaterialOverride = Shader("form") };
+            AddChild(n);
+            return (Node3D)n;
+        })];
+        Bahnen = [.. level.Bahnen.Select(b =>
+        {
+            var n = new MeshInstance3D { Name = "Bahn", Mesh = b.Art == "container" ? Formen.Container(b.Breite) : Formen.Platte(b.Breite), MaterialOverride = Shader("form") };
+            AddChild(n);
+            return (Node3D)n;
+        })];
         Sperren = new Node3D?[level.Sperren.Count];
         for (var i = 0; i < level.Sperren.Count; i++)
         {
@@ -104,6 +114,7 @@ internal sealed partial class Station : Node3D
         Dinge = new Node3D?[level.Dinge.Count];
         foreach (var d in level.Dinge.Where(d => d.Art == "schalter"))
         {
+            Unter(d.X);
             // Hauptschalter: eigener Schrank mit Leuchtkanten, daran der Schalter
             Quader(new(d.X - 0.8f, d.Y, -1.7f), new(d.X + 0.8f, d.Y + 2.7f, -1.1f), new("46557a"));
             Leiste(new(d.X - 0.8f, d.Y + 2.5f, -1.12f), new(d.X + 0.8f, d.Y + 2.6f, -1.05f));
@@ -139,6 +150,9 @@ internal sealed partial class Station : Node3D
             _material.SetShaderParameter("strom_x", value);
         }
     }
+
+    /// <summary>Hier (x) steht gerade die Lichtwelle nach dem Hauptschalter.</summary>
+    public float Welle { set => _material.SetShaderParameter("welle_x", value); }
 
     public void Mitwandern(Vector3 kamera)
     {
@@ -177,12 +191,13 @@ internal sealed partial class Station : Node3D
         var (b, h, mitte) = (s.Bis - s.Von, s.Oben - s.Unten, (s.Von + s.Bis) / 2);
         if (s.Art != "balken")
         {
-            var netz = s.Art == "tor" ? Formen.Tor(b, h) : Formen.Morsch(b, h, s.Art == "boden" ? 3.8f : 1.7f);
+            var netz = s.Art is "tor" or "schott" ? Formen.Tor(b, h, s.Art == "tor") : Formen.Morsch(b, h, s.Art == "boden" ? 3.8f : 1.7f);
             var teil = new MeshInstance3D { Name = "Sperre", Mesh = netz, MaterialOverride = Shader("form"), Position = new(mitte, s.Unten, 0) };
             AddChild(teil);
             return teil;
         }
         // Decken und Zwischenboeden so tief wie das Deck, stehende Waende schmaler: darunter soll man die Figur ganz sehen
+        Unter(mitte);
         var tief = b > h ? 2 : 0.9f;
         var (spalten, zeilen) = (Math.Max(1, (int)MathF.Round(b / 4)), Math.Max(1, (int)MathF.Round(h / 2)));
         for (var i = 0; i < spalten * zeilen; i++)
@@ -236,7 +251,7 @@ internal sealed partial class Station : Node3D
         var lage = new Transform3D(new Basis(new(breite, 0, 0), new(0, hoehe, 0), new(0, 0, 1)) * dreh, new(x, y, z));
         foreach (var (netz, t, schicht, farbe) in netze)
         {
-            Stelle(x).Dazu(netz, lage * t, schicht, farbe * (ton ?? Colors.White));
+            Stelle(x).Dazu(netz, lage * t, schicht, farbe * (ton ?? _ton), _lampe);
         }
     }
 
@@ -291,7 +306,7 @@ internal sealed partial class Station : Node3D
         {
             var ende = Math.Min(b.X, (MathF.Floor((x + 0.001f) / Stueck) + 1) * Stueck);
             var netz = new BoxMesh { Size = new(ende - x, b.Y - a.Y, b.Z - a.Z) };
-            Stelle(x + 0.001f).Dazu(netz.GetMeshArrays(), new(Basis.Identity, new((x + ende) / 2, (a.Y + b.Y) / 2, (a.Z + b.Z) / 2)), schicht, farbe);
+            Stelle(x + 0.001f).Dazu(netz.GetMeshArrays(), new(Basis.Identity, new((x + ende) / 2, (a.Y + b.Y) / 2, (a.Z + b.Z) / 2)), schicht, farbe, _lampe);
             x = ende;
         }
     }

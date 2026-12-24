@@ -44,6 +44,20 @@ public sealed record Werte
 
     public required int KrabblerLeben { get; init; }
     public required float KrabblerTempo { get; init; }
+    /// <summary>So nah bemerkt ein Krabbler die Figur: er stutzt (s) und kommt dann mit diesem Tempo auf sie zu; 0 = er laeuft nur hin und her.</summary>
+    public required float AufmerkWeite { get; init; }
+    public required float AufmerkZeit { get; init; }
+    public required float AufmerkTempo { get; init; }
+
+    /// <summary>Riesenkrabbler: so oft muss man auf seinen Schalter springen; Tempo des Anlaufs, je Treffer um so viel schneller.</summary>
+    public required int RieseLeben { get; init; }
+    public required float RieseAnlauf { get; init; }
+    public required float RieseSchneller { get; init; }
+
+    /// <summary>Riesenkrabbler (s): scharren vor dem Anlauf, danach in der Wand feststecken.</summary>
+    public required float RieseScharrt { get; init; }
+    public required float RieseSteckt { get; init; }
+
     public required int AugeLeben { get; init; }
     public required float AugeTempo { get; init; }
 

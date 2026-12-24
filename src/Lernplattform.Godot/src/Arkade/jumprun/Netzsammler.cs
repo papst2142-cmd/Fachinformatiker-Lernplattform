@@ -9,13 +9,17 @@ namespace Lernplattform.GodotSpiel.Arkade.Jumprun;
 internal sealed class Netzsammler
 {
     private const float Schraeg = 0.5f;
+
+    /// <summary>UV2.y traegt die Hoehe der Lampenreihe des Ortes (Shader <c>station</c>); so tief unten heisst: keine.</summary>
+    public const float OhneLampe = -1000;
+
     private readonly List<Vector3> _orte = [], _normalen = [];
     private readonly List<float> _tangenten = [];
     private readonly List<Vector2> _uv = [], _uv2 = [];
     private readonly List<Color> _farben = [];
     private readonly List<int> _ecken = [];
 
-    public void Dazu(Godot.Collections.Array a, Transform3D lage, int schicht, Color ton)
+    public void Dazu(Godot.Collections.Array a, Transform3D lage, int schicht, Color ton, float lampe = OhneLampe)
     {
         var (v, n, uv, idx) = ((Vector3[])a[(int)Mesh.ArrayType.Vertex], (Vector3[])a[(int)Mesh.ArrayType.Normal], (Vector2[])a[(int)Mesh.ArrayType.TexUV], (int[])a[(int)Mesh.ArrayType.Index]);
         var t = a[(int)Mesh.ArrayType.Tangent].VariantType == Variant.Type.PackedFloat32Array ? (float[])a[(int)Mesh.ArrayType.Tangent] : [];
@@ -42,7 +46,7 @@ internal sealed class Netzsammler
                     var tan = t.Length > 0 ? (lage.Basis * new Vector3(t[k * 4], t[(k * 4) + 1], t[(k * 4) + 2])).Normalized() : Vector3.Right;
                     _tangenten.AddRange([tan.X, tan.Y, tan.Z, t.Length > 0 ? t[(k * 4) + 3] : 1]);
                     _uv.Add(uv.Length > 0 ? uv[k] : Vector2.Zero);
-                    _uv2.Add(new(schicht, 0));
+                    _uv2.Add(new(schicht, lampe));
                     _farben.Add(ton);
                 }
                 _ecken.Add(neu[k]);

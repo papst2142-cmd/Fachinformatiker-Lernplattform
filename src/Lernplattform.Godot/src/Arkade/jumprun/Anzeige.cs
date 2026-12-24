@@ -3,10 +3,10 @@ using Lernplattform.GodotTeil;
 
 namespace Lernplattform.GodotSpiel.Arkade.Jumprun;
 
-/// <summary>Herzen, Zellen, Ping, Sprueche, Bildschirmknoepfe und die Tafeln (Pause, Geschafft). Die Knoepfe loesen Godot-Aktionen aus.</summary>
+/// <summary>Herzen, Zellen, Ping, Sprueche, Bildschirmknoepfe und die Tafeln (Titel, Levelauswahl, Pause, Geschafft). Die Knoepfe loesen Godot-Aktionen aus.</summary>
 internal sealed partial class Anzeige : CanvasLayer
 {
-    public enum Welche { Keine, Pause, Ende }
+    public enum Welche { Keine, Titel, Auswahl, Pause, Ende }
 
     [Signal]
     public delegate void WeiterEventHandler();
@@ -17,9 +17,17 @@ internal sealed partial class Anzeige : CanvasLayer
     [Signal]
     public delegate void NochEinmalEventHandler();
 
-    /// <summary>Zum anderen Abschnitt (im Prototyp jederzeit frei).</summary>
+    /// <summary>Dieses Level spielen.</summary>
     [Signal]
-    public delegate void AbschnittEventHandler();
+    public delegate void GewaehltEventHandler(string kennung);
+
+    /// <summary>Die Levelauswahl zeigen.</summary>
+    [Signal]
+    public delegate void AuswahlEventHandler();
+
+    /// <summary>Aus der Levelauswahl zurueck.</summary>
+    [Signal]
+    public delegate void ZurueckEventHandler();
 
     [Signal]
     public delegate void RuhigGeaendertEventHandler(bool ruhig);
@@ -35,7 +43,10 @@ internal sealed partial class Anzeige : CanvasLayer
     private readonly Label _titel = null!, _wer = null!, _spruch = null!;
     private readonly PanelContainer _spruchTafel = null!, _tafel = null!;
     private readonly Label _tafelTitel = null!, _tafelText = null!;
-    private readonly Button _weiter = null!, _ruhig = null!, _halten = null!, _nochmal = null!, _abschnitt = null!, _verlassen = null!;
+    private readonly Button _weiter = null!, _ruhig = null!, _halten = null!, _nochmal = null!, _naechstes = null!, _auswahl = null!, _zurueck = null!, _verlassen = null!;
+    private readonly GridContainer _liste = null!;
+    private string _naechste = "";
+    private Welche _welche;
     private readonly Dictionary<int, string> _finger = [];
     private bool _istRuhig, _istHalten;
     private float _mass = 1;
@@ -43,7 +54,16 @@ internal sealed partial class Anzeige : CanvasLayer
     /// <summary>Hoehe der Tafel mit dem Spruch als Anteil des Bildes, 0 = keine da.</summary>
     public float SpruchHoehe => _spruchTafel.Visible ? _spruchTafel.Size.Y / GetViewport().GetVisibleRect().Size.Y : 0;
 
-    public bool InPause => _tafel.Visible && _weiter.Visible;
+    public bool InPause => _welche == Welche.Pause;
+
+    /// <summary>Eine andere Tafel als die Pause ist offen.</summary>
+    public bool InTafel => _welche is not (Welche.Keine or Welche.Pause);
+
+    /// <summary>Irgendeine Tafel ist offen, das Spiel steht.</summary>
+    public bool Steht => _welche != Welche.Keine;
+
+    /// <summary>Wo im Bild der Sprecher ist; null = er ist nicht zu sehen (Durchsage), dann steht der Spruch oben in der Mitte.</summary>
+    public Vector2? Sprecher { get; set; }
 
     public Anzeige()
     {
@@ -74,11 +94,17 @@ internal sealed partial class Anzeige : CanvasLayer
         _tafelText = new Label { HorizontalAlignment = HorizontalAlignment.Center, AutowrapMode = TextServer.AutowrapMode.WordSmart };
         spalte.AddChild(_tafelTitel);
         spalte.AddChild(_tafelText);
+        _liste = new GridContainer { Columns = 2, SizeFlagsHorizontal = Control.SizeFlags.ExpandFill };
+        _liste.AddThemeConstantOverride("h_separation", 8);
+        _liste.AddThemeConstantOverride("v_separation", 8);
+        spalte.AddChild(_liste);
+        _naechstes = Knopf(spalte, () => EmitSignal(SignalName.Gewaehlt, _naechste));
         _weiter = Knopf(spalte, () => EmitSignal(SignalName.Weiter));
         _weiter.Text = "Weiterspielen";
         _nochmal = Knopf(spalte, () => EmitSignal(SignalName.NochEinmal));
         _nochmal.Text = "Noch einmal";
-        _abschnitt = Knopf(spalte, () => EmitSignal(SignalName.Abschnitt));
+        _auswahl = Knopf(spalte, () => EmitSignal(SignalName.Auswahl));
+        _auswahl.Text = "Level wählen";
         _ruhig = Knopf(spalte, () =>
         {
             Einstellen(!_istRuhig, _istHalten);
@@ -89,6 +115,8 @@ internal sealed partial class Anzeige : CanvasLayer
             Einstellen(_istRuhig, !_istHalten);
             EmitSignal(SignalName.HaltenGeaendert, _istHalten);
         });
+        _zurueck = Knopf(spalte, () => EmitSignal(SignalName.Zurueck));
+        _zurueck.Text = "Zurück";
         _verlassen = Knopf(spalte, () => EmitSignal(SignalName.Verlassen));
         _verlassen.Text = "Zurück zur Halle";
     }
@@ -146,7 +174,7 @@ internal sealed partial class Anzeige : CanvasLayer
         return b;
     }
 
-    public void Titel(string name, string anderer) => (_titel.Text, _abschnitt.Text) = (name, anderer);
+    public void Titel(string name) => _titel.Text = name;
 
     public void Einstellen(bool ruhig, bool halten)
     {
@@ -158,21 +186,70 @@ internal sealed partial class Anzeige : CanvasLayer
     public void Tafel(Welche w)
     {
         AllesLos();
-        _tafel.Visible = w != Welche.Keine;
-        (_weiter.Visible, _nochmal.Visible) = (w == Welche.Pause, w == Welche.Ende);
-        _ruhig.Visible = _halten.Visible = w == Welche.Pause;
-        if (w == Welche.Pause)
+        (_welche, _tafel.Visible) = (w, w != Welche.Keine);
+        _weiter.Visible = w is Welche.Pause or Welche.Titel;
+        _nochmal.Visible = w is Welche.Pause or Welche.Ende;
+        _naechstes.Visible = w == Welche.Ende && _naechste.Length > 0;
+        _auswahl.Visible = w is not Welche.Auswahl;
+        _liste.Visible = _zurueck.Visible = w == Welche.Auswahl;
+        _verlassen.Visible = w != Welche.Auswahl;
+        _ruhig.Visible = w is Welche.Pause or Welche.Titel;
+        _halten.Visible = w == Welche.Pause;
+        _tafelText.Visible = w != Welche.Pause || !_touch;
+        _tafelText.HorizontalAlignment = HorizontalAlignment.Center;
+        switch (w)
         {
-            _tafelTitel.Text = "Pause";
-            _tafelText.Text = _touch ? "" : Steuerung();
-            _tafelText.Visible = !_touch;
-            _weiter.GrabFocus();
+            case Welche.Pause:
+                (_tafelTitel.Text, _tafelText.Text, _weiter.Text) = ("Pause", _touch ? "" : Steuerung(), "Weiterspielen");
+                _weiter.GrabFocus();
+                break;
+            case Welche.Titel:
+                _weiter.GrabFocus();
+                break;
+            case Welche.Ende:
+                (_naechste.Length > 0 ? _naechstes : _auswahl).GrabFocus();
+                break;
         }
-        else if (w == Welche.Ende)
+    }
+
+    public void Titelbild(string level, bool schonGespielt)
+    {
+        Tafel(Welche.Titel);
+        (_tafelTitel.Text, _tafelText.Text) = ("Neustart", "Die Raumstation über der Stadt ist dunkel. Oben, ganz am Ende, sitzt der Hauptschalter.");
+        _weiter.Text = (schonGespielt ? "Weiter: " : "Los: ") + level;
+        _auswahl.Visible = schonGespielt;
+    }
+
+    private static string Uhr(float zeit) => $"{(int)zeit / 60}:{(int)zeit % 60:00}";
+
+    private static string Notizen(Level l, LevelStand s) => string.Join("\n", l.Dinge.Where(d => d.Art == "karte").Select((d, nr) => s.Karten.Contains(nr) ? "„" + d.Text + "“" : "").Where(x => x.Length > 0));
+
+    /// <summary>Levelauswahl: je Welt ihre Level; gesperrte zeigen nur ihre Nummer. Wer ein Level anwaehlt, liest darunter die gefundenen Notizen.</summary>
+    public void Karte(Reihe reihe, Fortschritt stand, IReadOnlyDictionary<string, Level> alle)
+    {
+        foreach (var alt in _liste.GetChildren())
         {
-            _tafelText.Visible = true;
-            (_ersterFertig ? _abschnitt : _nochmal).GrabFocus();
+            _liste.RemoveChild(alt);
+            alt.QueueFree();
         }
+        Tafel(Welche.Auswahl);
+        _tafelTitel.Text = "Level wählen";
+        Button? zuerst = null;
+        foreach (var k in reihe.Alle)
+        {
+            var (frei, s, l) = (stand.Frei(reihe, k), stand.Von(k), alle[k]);
+            var karten = l.Dinge.Count(d => d.Art == "karte");
+            var b = Knopf(_liste, () => EmitSignal(SignalName.Gewaehlt, k));
+            b.SizeFlagsHorizontal = Control.SizeFlags.ExpandFill;
+            b.Disabled = !frei;
+            b.FocusMode = frei ? Control.FocusModeEnum.All : Control.FocusModeEnum.None;
+            b.Text = !frei ? $"{k}   noch dunkel" : $"{k}   {l.Name}\n" + (s.Geschafft ? $"Bestzeit {Uhr(s.Bestzeit)}   Karten {s.Karten.Count} von {karten}" : "noch nicht geschafft");
+            void Lesen() => _tafelText.Text = Notizen(l, s) is { Length: > 0 } n ? $"Notizen aus {k}:\n{n}" : $"{k}: noch keine Notiz gefunden";
+            b.FocusEntered += Lesen;
+            b.MouseEntered += Lesen;
+            zuerst = frei ? b : zuerst;
+        }
+        (zuerst ?? _zurueck).GrabFocus();
     }
 
     /// <summary>Alles, was gerade als Schrift ueber dem Spiel steht, ohne die Tafel der Pause (fuer die Probe: nie eine Taste nennen).</summary>
@@ -191,14 +268,15 @@ internal sealed partial class Anzeige : CanvasLayer
         return string.Join("\n\n", zeilen);
     }
 
-    private bool _ersterFertig;
-
-    public void Geschafft(Lauf l, int alleZellen, int alleKarten, bool weiter)
+    public void Geschafft(Lauf l, LevelStand stand, (string Kennung, string Name)? weiter)
     {
-        _ersterFertig = weiter;
+        _naechste = weiter?.Kennung ?? "";
+        _naechstes.Text = weiter is { } w ? $"Weiter: {w.Name}" : "";
         Tafel(Welche.Ende);
         _tafelTitel.Text = "Der Strom ist wieder da!";
-        _tafelText.Text = $"Zeit {(int)l.Zeit / 60}:{(int)l.Zeit % 60:00}   Stromzellen {l.AnzahlZellen} von {alleZellen}   Schlüsselkarten {l.Karten} von {alleKarten}\nRoboter abgeschaltet {l.Abgeschaltet} von {l.Gegner.Count(g => g.IstRoboter)}   Treffer {l.Treffer}   Abstürze {l.Stuerze}";
+        var notizen = Notizen(l.Level, stand);
+        _tafelText.Text = $"Zeit {Uhr(l.Zeit)}   Stromzellen {l.AnzahlZellen} von {l.Level.Zellen.Count}   Schlüsselkarten {l.Karten} von {l.Level.Dinge.Count(d => d.Art == "karte")}\nRoboter abgeschaltet {l.Abgeschaltet} von {l.Gegner.Count(g => g.IstRoboter)}   Treffer {l.Treffer}   Abstürze {l.Stuerze}"
+            + (notizen.Length > 0 ? "\n\nAuf den Karten steht:\n" + notizen : "");
     }
 
     public void Zeigen(Lauf l, bool feuer)
@@ -215,14 +293,18 @@ internal sealed partial class Anzeige : CanvasLayer
         if (spricht)
         {
             var s = l.Level.Sprueche[l.SpruchNr];
-            var b = Math.Min(760 * _mass, g.X * 0.6f);
+            var b = Math.Min((Sprecher is null ? 760 : 520) * _mass, g.X * 0.6f);
             Umbruch(_spruch, b);
             (_wer.Text, _wer.Visible, _spruch.Text) = (s.Wer, s.Wer.Length > 0, s.Text);
             _wer.AddThemeFontSizeOverride("font_size", Groesse(20));
             _wer.AddThemeColorOverride("font_color", s.Wer == "Ping" ? Tuerkis : new("ff7a5c"));
             _spruch.AddThemeFontSizeOverride("font_size", Groesse(22));
             _spruchTafel.Size = new(b, 0);
-            _spruchTafel.Position = new((g.X - b) / 2, 66 * _mass);
+            // die Blase steht ueber dem Sprecher und bleibt immer ganz im Bild und unter der Leiste oben
+            var oben = 66 * _mass;
+            _spruchTafel.Position = Sprecher is { } wo
+                ? new(Math.Clamp(wo.X - (b / 2), 14 * _mass, g.X - b - (14 * _mass)), Math.Max(oben, wo.Y - _spruchTafel.Size.Y - (18 * _mass)))
+                : new((g.X - b) / 2, oben);
         }
         _spruchTafel.Visible = spricht;
         // auch solange man sie nicht sieht, sonst ist die Tafel in ihrem ersten Bild haushoch
@@ -231,7 +313,7 @@ internal sealed partial class Anzeige : CanvasLayer
         if (_tafel.Visible)
         {
             _tafelTitel.AddThemeFontSizeOverride("font_size", Groesse(34));
-            foreach (var c in new Control[] { _tafelText, _weiter, _nochmal, _abschnitt, _ruhig, _halten, _verlassen })
+            foreach (var c in new Control[] { _tafelText, _naechstes, _weiter, _nochmal, _auswahl, _ruhig, _halten, _zurueck, _verlassen }.Concat(_liste.GetChildren().OfType<Control>()))
             {
                 c.AddThemeFontSizeOverride("font_size", Groesse(22));
             }
@@ -369,12 +451,29 @@ internal sealed partial class Anzeige : CanvasLayer
             }
             var m = Haupt._mass;
             var schrift = GetThemeDefaultFont();
+            if (Haupt._welche is Welche.Titel or Welche.Auswahl)
+            {
+                DrawRect(new(Vector2.Zero, Size), new(0, 0, 0, 0.45f));
+                Haupt._titel.Visible = false;
+                return;
+            }
+            Haupt._titel.Visible = true;
             // eine Tafel hinter allem, damit Schrift und Zeichen vor jeder Wand lesbar sind
             var waffe = l.WaffeNr >= 0 ? l.Werte.Waffen[l.WaffeNr].Name + (Feuer ? ": an" : ": aus") : "";
             var breit = Math.Max((150 + (l.HerzenMax * 36)) * m, (waffe.Length > 0 ? 32 * m : 0) + schrift.GetStringSize(waffe, HorizontalAlignment.Left, -1, Haupt.Groesse(20)).X);
             var titel = schrift.GetStringSize(Haupt._titel.Text, HorizontalAlignment.Left, -1, Haupt.Groesse(26)).X + (36 * m);
             DrawStyleBox(Haupt._grund, new((Size.X - titel) / 2, 10 * m, titel, 48 * m));
             DrawStyleBox(Haupt._grund, new(14 * m, 10 * m, breit, (56 + (l.PingDa ? 36 : 0) + (waffe.Length > 0 ? 36 : 0)) * m));
+            if (Haupt._spruchTafel.Visible && Haupt.Sprecher is { } wo)
+            {
+                // Zipfel der Blase zum Sprecher hin
+                var unten = Haupt._spruchTafel.Position.Y + Haupt._spruchTafel.Size.Y;
+                var mitte = Math.Clamp(wo.X, Haupt._spruchTafel.Position.X + (30 * m), Haupt._spruchTafel.Position.X + Haupt._spruchTafel.Size.X - (30 * m));
+                if (wo.Y > unten + (4 * m))
+                {
+                    DrawColoredPolygon([new(mitte - (12 * m), unten - 2), new(mitte + (12 * m), unten - 2), wo], Tuerkis);
+                }
+            }
             for (var i = 0; i < l.HerzenMax; i++)
             {
                 Herz(new((44 + (i * 36)) * m, 38 * m), 15 * m, i < l.Herzen ? new("ff5a5f") : new(1, 1, 1, 0.22f));

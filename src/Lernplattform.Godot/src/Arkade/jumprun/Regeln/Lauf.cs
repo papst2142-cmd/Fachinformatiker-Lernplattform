@@ -11,6 +11,7 @@ public enum Was
     Sprung, Doppelsprung, Landung, Schuss, GegnerLaedt, GegnerSchuss, GegnerTreffer, GegnerAus, Kopfsprung, PingFaengt, PingVoll, Getroffen,
     Sturz, Zurueckgesetzt, Zelle, Herz, Karte, Truhe, Waffe, Ping, Pult, Ziel, Spruch, Aufprall,
     Rutschen, Stampfen, Stampfer, Explosion, Bricht, TorAuf,
+    Bemerkt, Presse, Abprall, RieseWach, RieseScharrt, RieseRennt, RiesePrallt, RieseTreffer, RieseAus,
 }
 
 /// <summary>Was im letzten Schritt geschah (fuer Bild und Ton).</summary>
@@ -48,19 +49,34 @@ public sealed class Gegner(GegnerAngabe a)
     /// <summary>Mine: noch so lange, bis sie nach einer Nachbarexplosion mitgeht (0 = ruhig).</summary>
     public float Zuendet;
 
+    /// <summary>Hat die Figur bemerkt; so lange stutzt er noch, bevor er losgeht.</summary>
+    public bool Bemerkt;
+    public float Stutzt;
+
+    /// <summary>Nur der Riesenkrabbler: was er gerade tut und wie lange noch.</summary>
+    public Riese Tut;
+    public float TutNoch;
+
+    public bool IstRiese => Angabe.Art == "riese";
     public bool IstAuge => Angabe.Art == "auge";
     public bool IstMine => Angabe.Art == "mine";
     public bool IstSicherung => Angabe.Art == "sicherung";
     public bool IstRoboter => !IstMine && !IstSicherung;
-    public float Halb => IstAuge ? 0.5f : IstMine ? 0.55f : IstSicherung ? 0.3f : 0.85f;
+    public float Halb => IstRiese ? 1.65f : IstAuge ? 0.5f : IstMine ? 0.55f : IstSicherung ? 0.3f : 0.85f;
     public float Unten => IstAuge ? Y - 0.5f : IstSicherung ? Y - 0.45f : Y;
     // die Mine ist so hoch, dass auch der gerade Schuss ohne Maus sie trifft
-    public float Oben => IstAuge || IstSicherung ? Y + 0.45f : Y + (IstMine ? 1.2f : Aus ? 0.75f : 1.25f);
+    public float Oben => IstRiese ? Y + (Aus ? 2 : 2.5f) : IstAuge || IstSicherung ? Y + 0.45f : Y + (IstMine ? 1.2f : Aus ? 0.75f : 1.25f);
 
     /// <summary>Hoehe der Kanone ueber dem Boden.</summary>
-    public float Kanone => Angabe.Hoch ? 1.3f : 0.9f;
+    public float Kanone => IstRiese ? 1 : Angabe.Hoch ? 1.3f : 0.9f;
 
     public Gegner Kopie() => (Gegner)MemberwiseClone();
+}
+
+/// <summary>Ablauf des Riesenkrabblers: schläft, wacht auf, geht und schießt, scharrt, rennt, steckt in der Wand fest, schüttelt sich nach einem Treffer.</summary>
+public enum Riese
+{
+    Schlaeft, Erwacht, Geht, Scharrt, Rennt, Steckt, Schuettelt,
 }
 
 /// <summary>
@@ -87,6 +103,7 @@ public sealed class Lauf
     public float Schutz;
     public int WaffeNr = -1;
     private bool[] _waffen;
+    public bool HatWaffe(int nr) => _waffen[nr];
     public int WaffenAnzahl => _waffen.Count(w => w);
     private float? _ziel;
     private float _kante, _merk, _feuer, _sicherX, _sicherY;
@@ -106,6 +123,10 @@ public sealed class Lauf
     /// <summary>Je Sperre: offen (Tor), durchbrochen (Wand, Boden).</summary>
     public bool[] SperreOffen { get; private set; }
     private int[] _sperreLeben;
+
+    /// <summary>Je Bahn: seit diesem Schritt unterwegs, -1 = wartet auf ihr Ereignis.</summary>
+    private int[] _bahnAb;
+    private int _traeger = -1;
 
     // Ping
     public bool PingDa;
@@ -147,7 +168,7 @@ public sealed class Lauf
     public int Treffer, Stuerze;
     public float Zeit => Schritte * Dt;
 
-    public Lauf(Level level, Werte werte, bool ruhig = false, bool alleWaffen = false)
+    public Lauf(Level level, Werte werte, bool ruhig = false, bool alleWaffen = false, IReadOnlyList<int>? mitgebracht = null)
     {
         Level = level;
         Werte = werte;
@@ -161,7 +182,7 @@ public sealed class Lauf
             Array.Fill(_waffen, true);
             WaffeNr = 0;
         }
-        foreach (var w in level.Waffen)
+        foreach (var w in level.Waffen.Union(mitgebracht ?? []))
         {
             _waffen[w] = true;
             WaffeNr = Math.Max(WaffeNr, w);
@@ -173,6 +194,7 @@ public sealed class Lauf
         _spruchWar = new bool[level.Sprueche.Count];
         SperreOffen = new bool[level.Sperren.Count];
         _sperreLeben = [.. level.Sperren.Select(_ => werte.WandLeben)];
+        _bahnAb = [.. level.Bahnen.Select(b => b.Nach.Length > 0 ? -1 : 0)];
         PingDa = level.Ping;
     }
 
@@ -190,8 +212,17 @@ public sealed class Lauf
     public float BodenUnter(float x, float y) => Level.Boeden.Where(b => x > b.Von && x < b.Bis).Select(b => b.Y)
         .Concat(Level.Kisten.Where(k => x > k.X && x < k.X + k.Breit).Select(k => k.Y + k.Hoch))
         .Concat(Level.Platten.Where(p => Math.Abs(x - p.X) < p.Breite / 2).Select(p => p.Y))
+        .Concat(Level.Bahnen.Select((b, i) => (b, Ort: BahnOrt(i))).Where(b => Math.Abs(x - b.Ort.X) < b.b.Breite / 2).Select(b => b.Ort.Y))
         .Concat(Level.Sperren.Where((s, i) => !SperreOffen[i] && x > s.Von && x < s.Bis).Select(s => s.Oben))
         .Where(o => o <= y + 0.1f).DefaultIfEmpty(-100).Max();
+
+    /// <summary>Mitte und Oberkante einer Bahn jetzt oder vor <paramref name="vorher"/> Schritten.</summary>
+    public (float X, float Y) BahnOrt(int i, int vorher = 0)
+    {
+        var b = Level.Bahnen[i];
+        var weg = _bahnAb[i] < 0 ? 0 : b.Weg(Math.Max(0, Schritte - vorher - _bahnAb[i]) * Dt);
+        return (b.X + (b.Dx * weg), b.Y + (b.Dy * weg));
+    }
 
     /// <summary>Unabhaengige Kopie (fuer die Wegsuche der Tests).</summary>
     public Lauf Kopie()
@@ -205,15 +236,16 @@ public sealed class Lauf
         k._waffen = [.. _waffen];
         k.SperreOffen = [.. SperreOffen];
         k._sperreLeben = [.. _sperreLeben];
+        k._bahnAb = [.. _bahnAb];
         k.Ereignisse = [];
         return k;
     }
 
     private Gegner Neu(GegnerAngabe a) => new(a)
     {
-        Leben = a.Art switch { "auge" => Werte.AugeLeben, "mine" => 1, "sicherung" => Werte.SicherungLeben, _ => Werte.KrabblerLeben },
+        Leben = a.Art switch { "auge" => Werte.AugeLeben, "mine" => 1, "sicherung" => Werte.SicherungLeben, "riese" => Werte.RieseLeben, _ => Werte.KrabblerLeben },
         // ein Jaeger wartet am rechten Ende seiner Strecke
-        X = a.Jagt ? a.Bis : (a.Von + a.Bis) / 2,
+        X = a.Jagt || a.Art == "riese" ? a.Bis - (a.Art == "riese" ? 2.5f : 0) : (a.Von + a.Bis) / 2,
     };
 
     public void Schritt(Eingabe e)
@@ -226,6 +258,7 @@ public sealed class Lauf
         Schritte++;
         Schutz = Math.Max(0, Schutz - Dt);
         Sprechen();
+        Pressen();
         Bewegen(e);
         Handeln(e);
         Feuern(e);
@@ -326,6 +359,7 @@ public sealed class Lauf
         _aufstieg &= Vy > 0;
 
         X += Vx * Dt;
+        Mitfahren();
         foreach (var (l, r, u, o) in Feste())
         {
             if (X + Halb > l && X - Halb < r && Y < o - Eps && Y + Hoehe > u + Eps)
@@ -338,6 +372,7 @@ public sealed class Lauf
         var alt = Y;
         Y += (vorher + Vy) / 2 * Dt;
         var warAmBoden = AmBoden;
+        _traeger = -1;
         var fall = Vy;
         AmBoden = false;
         if (Stampft && _anlauf <= 0)
@@ -370,6 +405,14 @@ public sealed class Lauf
             {
                 Auflage(p.X - (p.Breite / 2), p.X + (p.Breite / 2), p.Y);
             }
+            for (var i = 0; i < Level.Bahnen.Count; i++)
+            {
+                var ((x, y), (_, davor), halb) = (BahnOrt(i), BahnOrt(i, 1), Level.Bahnen[i].Breite / 2);
+                if (Auflage(x - halb, x + halb, y, davor))
+                {
+                    _traeger = i;
+                }
+            }
             foreach (var g in Gegner)
             {
                 if (g.Aus && !g.IstAuge)
@@ -394,12 +437,15 @@ public sealed class Lauf
             Rutscht = false;
         }
 
-        void Auflage(float l, float r, float o)
+        // davor = wo die Oberkante im Schritt davor war: eine steigende Bahn nimmt die Figur mit
+        bool Auflage(float l, float r, float o, float? davor = null)
         {
-            if (X + Halb > l && X - Halb < r && alt >= o - Eps && Y < o)
+            if (X + Halb > l && X - Halb < r && alt >= Math.Min(o, davor ?? o) - Eps && Y < o)
             {
                 Aufsetzen(o);
+                return true;
             }
+            return false;
         }
 
         void Aufsetzen(float o)
@@ -407,6 +453,43 @@ public sealed class Lauf
             Y = o;
             Vy = 0;
             AmBoden = true;
+        }
+    }
+
+    /// <summary>Wer auf einer Bahn oder einem Foerderband steht, faehrt mit.</summary>
+    private void Mitfahren()
+    {
+        if (_traeger >= 0 && AmBoden)
+        {
+            var (jetzt, davor) = (BahnOrt(_traeger), BahnOrt(_traeger, 1));
+            X += jetzt.X - davor.X;
+            Y += jetzt.Y - davor.Y;
+        }
+        foreach (var b in Level.Baender)
+        {
+            if (AmBoden && X > b.Von && X < b.Bis && Math.Abs(Y - b.Y) < 0.05f)
+            {
+                X += b.Tempo * Dt;
+            }
+        }
+    }
+
+    /// <summary>Eine Presse, die herunterkommt, kostet ein Herz und schiebt die Figur zur naeheren Seite hinaus.</summary>
+    private void Pressen()
+    {
+        foreach (var p in Level.Pressen)
+        {
+            var (u, davor) = (p.Unterkante(Zeit), p.Unterkante(Zeit - Dt));
+            if (u <= p.Y && davor > p.Y && Math.Abs(((p.Von + p.Bis) / 2) - X) < 14)
+            {
+                Melden(Was.Presse, (p.Von + p.Bis) / 2, p.Y);
+            }
+            if (u < davor && X + Halb > p.Von + Eps && X - Halb < p.Bis - Eps && Y + Hoehe > u && Y < p.Y + p.Hoch)
+            {
+                X = X < (p.Von + p.Bis) / 2 ? p.Von - Halb : p.Bis + Halb;
+                Vx = 0;
+                Treffen();
+            }
         }
     }
 
@@ -504,10 +587,18 @@ public sealed class Lauf
                 yield return (s.Von, s.Bis, s.Unten, s.Oben);
             }
         }
+        foreach (var p in Level.Pressen)
+        {
+            if (Math.Abs(X - Math.Clamp(X, p.Von, p.Bis)) < 2)
+            {
+                yield return (p.Von, p.Bis, p.Unterkante(Zeit), p.Y + p.Hoch + 3);
+            }
+        }
     }
 
     private bool ImFesten(float x, float y) =>
-        Level.Boeden.Any(b => x > b.Von && x < b.Bis && y < b.Y) || Level.Kisten.Any(k => x > k.X && x < k.X + k.Breit && y > k.Y && y < k.Y + k.Hoch) || SperreBei(x, y) >= 0;
+        Level.Boeden.Any(b => x > b.Von && x < b.Bis && y < b.Y) || Level.Kisten.Any(k => x > k.X && x < k.X + k.Breit && y > k.Y && y < k.Y + k.Hoch) || SperreBei(x, y) >= 0
+        || Level.Pressen.Any(p => x > p.Von && x < p.Bis && y > p.Unterkante(Zeit) && y < p.Y + p.Hoch + 3);
 
     private int SperreBei(float x, float y)
     {
@@ -658,6 +749,21 @@ public sealed class Lauf
 
     private void Ausloesen(string nach)
     {
+        for (var i = 0; i < Level.Sperren.Count; i++)
+        {
+            if (Level.Sperren[i] is { Art: "schott" } s && s.Gruppe == nach && !SperreOffen[i])
+            {
+                SperreOffen[i] = true;
+                Melden(Was.TorAuf, s.Von, s.Unten, i);
+            }
+        }
+        for (var i = 0; i < _bahnAb.Length; i++)
+        {
+            if (_bahnAb[i] < 0 && Level.Bahnen[i].Nach == nach)
+            {
+                _bahnAb[i] = Schritte;
+            }
+        }
         for (var i = 0; i < Level.Sprueche.Count; i++)
         {
             if (!_spruchWar[i] && Level.Sprueche[i].Nach == nach)
@@ -796,6 +902,17 @@ public sealed class Lauf
             foreach (var g in Gegner)
             {
                 // fremde Schuesse treffen nur Minen
+                if (g is { IstRiese: true, Aus: false })
+                {
+                    // sein Panzer haelt alles ab: nur der Schalter auf dem Ruecken hilft
+                    if (s.Eigen && Math.Abs(s.X - g.X) < g.Halb && s.Y > g.Unten && s.Y < g.Oben)
+                    {
+                        weg = true;
+                        Melden(Was.Abprall, s.X, s.Y, Gegner.IndexOf(g));
+                        break;
+                    }
+                    continue;
+                }
                 if (!g.Aus && (s.Eigen || g.IstMine) && Math.Abs(s.X - g.X) < g.Halb + 0.1f && s.Y > g.Unten - 0.1f && s.Y < g.Oben + 0.15f)
                 {
                     g.Leben -= Math.Max(1, s.Schaden);
@@ -891,6 +1008,11 @@ public sealed class Lauf
                 }
                 continue;
             }
+            if (g.IstRiese)
+            {
+                RieseBewegen(g);
+                continue;
+            }
             var (dx, dy) = (X - g.X, Y + 0.9f - ((g.Unten + g.Oben) / 2));
             var sieht = g.Angabe.Schiesst && Math.Abs(dx) < Werte.Sicht && Math.Abs(dy) < (g.IstAuge ? 7 : 3.5f);
             if (g.Laedt > 0)
@@ -927,7 +1049,7 @@ public sealed class Lauf
                         g.X = Math.Clamp(g.X + (g.Richtung * Werte.KrabblerTempo * Dt), g.Angabe.Von, g.Angabe.Bis);
                     }
                 }
-                else
+                else if (!Aufmerken(g, dx, dy))
                 {
                     g.X += g.Richtung * (g.IstAuge ? Werte.AugeTempo : Werte.KrabblerTempo) * Dt;
                     if (g.X <= g.Angabe.Von || g.X >= g.Angabe.Bis)
@@ -938,6 +1060,158 @@ public sealed class Lauf
                 }
             }
             Beruehren(g);
+        }
+    }
+
+    /// <summary>Ein Krabbler, der die Figur nah vor sich hat, stutzt und kommt dann auf sie zu, aber nie ueber seine Strecke hinaus.</summary>
+    private bool Aufmerken(Gegner g, float dx, float dy)
+    {
+        if (g.IstAuge || Math.Abs(dx) > Werte.AufmerkWeite * (g.Bemerkt ? 1.5f : 1) || Math.Abs(dy) > 2.2f)
+        {
+            g.Bemerkt = false;
+            return false;
+        }
+        if (!g.Bemerkt)
+        {
+            (g.Bemerkt, g.Stutzt) = (true, Werte.AufmerkZeit);
+            g.Richtung = dx < 0 ? -1 : 1;
+            Melden(Was.Bemerkt, g.X, g.Oben, Gegner.IndexOf(g));
+        }
+        if (g.Stutzt > 0)
+        {
+            g.Stutzt -= Dt;
+        }
+        else if (Math.Abs(dx) > 0.2f)
+        {
+            g.Richtung = dx < 0 ? -1 : 1;
+            g.X = Math.Clamp(g.X + (g.Richtung * Werte.AufmerkTempo * Dt), g.Angabe.Von, g.Angabe.Bis);
+        }
+        return true;
+    }
+
+    // ---------- Riesenkrabbler ----------
+
+    private int RieseGetroffen(Gegner g) => Werte.RieseLeben - g.Leben;
+
+    private void RieseBewegen(Gegner g)
+    {
+        var (dx, nr) = (X - g.X, Gegner.IndexOf(g));
+        var (links, rechts) = (g.Angabe.Von + g.Halb, g.Angabe.Bis - g.Halb);
+        g.TutNoch -= Dt;
+        switch (g.Tut)
+        {
+            case Riese.Schlaeft when X > g.Angabe.Von + 1 && X < g.Angabe.Bis && Math.Abs(Y - g.Y) < 1.5f:
+                Tun(Riese.Erwacht, 1.3f, Was.RieseWach);
+                break;
+            case Riese.Erwacht or Riese.Schuettelt when g.TutNoch <= 0:
+                Tun(Riese.Geht, 2.4f - (0.3f * RieseGetroffen(g)));
+                g.Pause = 0.2f;
+                break;
+            case Riese.Geht:
+                Schießen();
+                if (!g.Feuert)
+                {
+                    g.Richtung = dx < 0 ? -1 : 1;
+                    g.X = Math.Clamp(g.X + (Math.Abs(dx) > 3 ? g.Richtung * Werte.KrabblerTempo * Dt : 0), links, rechts);
+                    if (g.TutNoch <= 0)
+                    {
+                        Tun(Riese.Scharrt, Werte.RieseScharrt, Was.RieseScharrt);
+                    }
+                }
+                break;
+            case Riese.Scharrt when g.TutNoch <= 0:
+                Tun(Riese.Rennt, 9, Was.RieseRennt);
+                break;
+            case Riese.Rennt:
+                // immer bis zur Wand: wer ueber ihn hinwegspringt, hat danach seinen Ruecken vor sich
+                g.X += g.Richtung * (Werte.RieseAnlauf + (Werte.RieseSchneller * RieseGetroffen(g))) * Dt;
+                if (g.X <= links || g.X >= rechts)
+                {
+                    g.X = Math.Clamp(g.X, links, rechts);
+                    Tun(Riese.Steckt, Werte.RieseSteckt, Was.RiesePrallt);
+                }
+                break;
+            case Riese.Steckt when g.TutNoch <= 0:
+                Tun(Riese.Geht, 1.6f);
+                g.Pause = 0.4f;
+                break;
+        }
+        RieseBeruehren(g);
+
+        void Tun(Riese was, float sekunden, Was? melden = null)
+        {
+            (g.Tut, g.TutNoch) = (was, sekunden);
+            if (melden is { } m)
+            {
+                Melden(m, g.X, g.Y, nr);
+            }
+        }
+
+        // eine Salve je Runde, tief genug zum Ueberspringen
+        void Schießen()
+        {
+            if (g.Laedt > 0)
+            {
+                if ((g.Laedt -= Dt) <= 0)
+                {
+                    g.Laedt = 0;
+                    g.SalveRest = g.Angabe.Salve;
+                    SalveWeiter(g);
+                    g.Pause = 99;
+                }
+            }
+            else if (g.SalveRest > 0)
+            {
+                if ((g.SalveZeit -= Dt) <= 0)
+                {
+                    SalveWeiter(g);
+                    g.Pause = 99;
+                }
+            }
+            else if ((g.Pause -= Dt) <= 0 && Math.Abs(dx) > 3 && Math.Abs(dx) < Werte.Sicht)
+            {
+                g.Laedt = Werte.Ankuendigung;
+                g.Richtung = dx < 0 ? -1 : 1;
+                Melden(Was.GegnerLaedt, g.X, g.Y, nr);
+            }
+        }
+    }
+
+    /// <summary>Von oben federt man immer ab; nur solange er feststeckt, trifft man dabei den Schalter. Von der Seite tut er weh, außer er schlaeft.</summary>
+    private void RieseBeruehren(Gegner g)
+    {
+        if (!Beruehrt(g))
+        {
+            return;
+        }
+        if (Vy < -0.5f && Y > g.Oben - 0.6f)
+        {
+            Y = g.Oben;
+            Vy = Werte.Absprung;
+            _doppelt = true;
+            _aufstieg = Stampft = false;
+            if (g.Tut != Riese.Steckt)
+            {
+                Melden(Was.Abprall, X, g.Oben, Gegner.IndexOf(g));
+                return;
+            }
+            PingLadung = Math.Min(PingMax, PingLadung + 1);
+            g.Leben--;
+            Melden(Was.RieseTreffer, X, g.Oben, Gegner.IndexOf(g));
+            (g.Tut, g.TutNoch) = (Riese.Schuettelt, 1);
+            if (g.Leben > 0)
+            {
+                return;
+            }
+            g.Aus = true;
+            Abgeschaltet++;
+            Schuesse.RemoveAll(s => !s.Eigen);
+            Melden(Was.RieseAus, g.X, g.Y, Gegner.IndexOf(g));
+            Ausloesen("riese");
+        }
+        else if (g.Tut is not (Riese.Schlaeft or Riese.Erwacht or Riese.Schuettelt))
+        {
+            Treffen();
         }
     }
 
@@ -959,7 +1233,7 @@ public sealed class Lauf
             var l = MathF.Max(0.1f, MathF.Sqrt((zx * zx) + (zy * zy)));
             (vx, vy, y) = (zx / l * Werte.SchussTempo, zy / l * Werte.SchussTempo, g.Y);
         }
-        Schuesse.Add(new Schuss { X = g.X + (vx / Werte.SchussTempo * 0.9f), Y = y + (vy / Werte.SchussTempo * 0.9f), Vx = vx, Vy = vy, Rest = 20 });
+        Schuesse.Add(new Schuss { X = g.X + (vx / Werte.SchussTempo * Math.Max(0.9f, g.Halb + 0.05f)), Y = y + (vy / Werte.SchussTempo * 0.9f), Vx = vx, Vy = vy, Rest = 20 });
         Melden(Was.GegnerSchuss, g.X, y, Gegner.IndexOf(g));
     }
 

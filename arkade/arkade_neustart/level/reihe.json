@@ -1,0 +1,14 @@
+{
+ "welten": [
+  {
+   "name": "Ladedeck",
+   "level": [
+    "1-1",
+    "1-2",
+    "1-3",
+    "1-4"
+   ],
+   "licht": "Der Hafen"
+  }
+ ]
+}

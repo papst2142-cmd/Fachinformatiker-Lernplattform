@@ -6,6 +6,9 @@ namespace Lernplattform.GodotSpiel.Arkade.Jumprun;
 public sealed record Level
 {
     public required string Name { get; init; }
+
+    /// <summary>Orte von links nach rechts: jeder hat sein eigenes Aussehen und seinen eigenen Zweck.</summary>
+    public IReadOnlyList<Ort> Orte { get; init; } = [];
     public required float StartX { get; init; }
     public required float StartY { get; init; }
 
@@ -23,6 +26,13 @@ public sealed record Level
 
     /// <summary>Feste Hindernisse, die im Weg stehen; Tore, morsche Waende und morsche Boeden lassen sich oeffnen.</summary>
     public IReadOnlyList<Sperre> Sperren { get; init; } = [];
+
+    /// <summary>Bewegliche Plattformen: von unten durchspringbar, von oben fest, wer darauf steht, faehrt mit.</summary>
+    public IReadOnlyList<Bahn> Bahnen { get; init; } = [];
+
+    /// <summary>Foerderbaender auf dem Boden.</summary>
+    public IReadOnlyList<Band> Baender { get; init; } = [];
+    public IReadOnlyList<Presse> Pressen { get; init; } = [];
 
     public IReadOnlyList<Luefter> Luefter { get; init; } = [];
     public IReadOnlyList<GegnerAngabe> Gegner { get; init; } = [];
@@ -44,9 +54,54 @@ public sealed record Level
     public static Level Lesen(string json) => JsonSerializer.Deserialize<Level>(json, Json.Art) ?? throw new FormatException("Level ist leer");
 }
 
+/// <param name="Art">Welches Aussehen <c>Station</c> dafuer baut, z. B. <c>schleuse</c>, <c>gang</c>, <c>halle</c>, <c>kran</c>.</param>
+/// <param name="Boden">Fußhoehe der Rueckwand.</param>
+/// <param name="Decke">Unterkante der Decke, 0 = keine zu sehen. Nur Bild: sie liegt immer hoeher, als man springen kann.</param>
+public sealed record Ort(string Art, float Von, float Bis, float Boden = 0, float Decke = 0);
+
 public sealed record Boden(float Von, float Bis, float Y);
 
 public sealed record Platte(float X, float Y, float Breite);
+
+/// <summary>Faehrt zwischen (X, Y) und (X + Dx, Y + Dy) hin und her und wartet an jedem Ende; Y = Oberkante, X = Mitte.</summary>
+/// <param name="Nach">Leer = faehrt immer; sonst faehrt sie nach diesem Ereignis (z. B. <c>pult2</c>) einmal hinueber und bleibt dort.</param>
+/// <param name="Art"><c>platte</c> oder <c>container</c> (haengt am Kran).</param>
+public sealed record Bahn(float X, float Y, float Breite, float Dx, float Dy, float Dauer, float Pause = 0.8f, float Start = 0, string Nach = "", string Art = "platte")
+{
+    /// <summary>Wie weit sie nach <paramref name="zeit"/> Sekunden ist, 0 bis 1.</summary>
+    public float Weg(float zeit)
+    {
+        var t = zeit + Start;
+        if (Nach.Length == 0)
+        {
+            t = (t % (2 * (Dauer + Pause))) - Pause;
+            t = t > Dauer + Pause ? (2 * Dauer) + Pause - t : t;
+        }
+        t = Math.Clamp(t / Dauer, 0, 1);
+        return t * t * (3 - (2 * t));
+    }
+}
+
+/// <param name="Tempo">Meter je Sekunde, nach rechts positiv.</param>
+public sealed record Band(float Von, float Bis, float Y, float Tempo);
+
+/// <summary>Presse, die von <c>Y + Hoch</c> bis auf <c>Y</c> herunterfaehrt; sie ruettelt, bevor sie kommt.</summary>
+/// <param name="Takt">Sekunden von einem Schlag zum naechsten.</param>
+public sealed record Presse(float Von, float Bis, float Y, float Hoch, float Takt, float Start = 0)
+{
+    public const float Warnung = 0.6f, Fallen = 0.12f, Liegen = 0.5f, Heben = 0.7f;
+
+    private float Phase(float zeit) => (zeit + Start) % Takt;
+
+    public bool Warnt(float zeit) => Phase(zeit) > Takt - Warnung;
+
+    /// <summary>Unterkante des Stempels.</summary>
+    public float Unterkante(float zeit)
+    {
+        var t = Phase(zeit);
+        return Y + (Hoch * (t < Fallen ? 1 - (t / Fallen) : t < Fallen + Liegen ? 0 : Math.Min(1, (t - Fallen - Liegen) / Heben)));
+    }
+}
 
 public sealed record Kisten(float X, float Y, int Breit, int Hoch);
 
@@ -54,11 +109,15 @@ public sealed record Luefter(float X, float Y, float Hoehe, float Halb, float Te
 
 /// <param name="Art">
 /// <c>balken</c> bleibt immer; <c>tor</c> geht auf, wenn alle Sicherungen seiner <paramref name="Gruppe"/> aus sind; <c>wand</c> bricht nur durch eine
-/// Waffe mit <see cref="Waffe.Bricht"/>; <c>boden</c> bricht nur durch Stampfen.
+/// Waffe mit <see cref="Waffe.Bricht"/>; <c>boden</c> bricht nur durch Stampfen; <c>schott</c> geht nach dem Ereignis auf, das <paramref name="Gruppe"/> nennt
+/// (z. B. <c>pult1</c> oder <c>riese</c>).
 /// </param>
 public sealed record Sperre(string Art, float Von, float Bis, float Unten, float Oben, string Gruppe = "");
 
-/// <param name="Art"><c>krabbler</c>, <c>auge</c>, <c>mine</c> oder <c>sicherung</c> (die letzten beiden stehen fest bei <paramref name="Von"/>).</param>
+/// <param name="Art">
+/// <c>krabbler</c>, <c>auge</c>, <c>mine</c> oder <c>sicherung</c> (die letzten beiden stehen fest bei <paramref name="Von"/>), dazu <c>riese</c>, der
+/// Riesenkrabbler: <paramref name="Von"/> und <paramref name="Bis"/> sind die Waende, gegen die er rennt.
+/// </param>
 /// <param name="Schiesst">false = noch ohne Strom in den Kanonen.</param>
 /// <param name="Hoch">Krabbler schießt in Kopfhoehe: darunter durchrutschen.</param>
 /// <param name="Jagt">Krabbler wartet am Ende seiner Strecke und laeuft auf die Figur zu, sobald er sie sieht (auch in eine Mine).</param>
@@ -68,7 +127,8 @@ public sealed record GegnerAngabe(string Art, float Von, float Bis, float Y, boo
 
 /// <param name="Art"><c>pult</c>, <c>schalter</c> (Ziel), <c>ping</c>, <c>waffe</c>, <c>karte</c>, <c>truhe</c>.</param>
 /// <param name="Nr">Welche Waffe hier liegt.</param>
-public sealed record Ding(string Art, float X, float Y, int Nr = 0);
+/// <param name="Text">Nur Karten: die Notiz darauf, zu lesen nach dem Level und in der Auswahl.</param>
+public sealed record Ding(string Art, float X, float Y, int Nr = 0, string Text = "");
 
 public sealed record Zellen(float X, float Y, int Anzahl, float Dx = 1, float Dy = 0);
 
