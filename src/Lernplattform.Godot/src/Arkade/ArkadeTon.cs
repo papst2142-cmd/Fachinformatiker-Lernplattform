@@ -19,6 +19,13 @@ public sealed partial class ArkadeTon : Node
 
     private float _zeit;
 
+    /// <summary>Noch einmal sanft von vorn, z. B. wenn die Starttafel zugeht und erst dann die Startmusik kommt.</summary>
+    public void VonVorn()
+    {
+        _zeit = 0;
+        SetProcess(true);
+    }
+
     public override void _EnterTree()
     {
         Name = "Ton";
