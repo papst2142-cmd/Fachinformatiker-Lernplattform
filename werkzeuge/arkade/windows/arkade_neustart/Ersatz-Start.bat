@@ -1,3 +1,3 @@
 @echo off
-cd /d "%~dp0"
-start "" ArkadeWirt.exe --rendering-method gl_compatibility --rendering-driver opengl3 -- --kennung arkade_neustart --paket "%~dp0paket" %*
+set GODOT_ANGABEN=--rendering-method gl_compatibility --rendering-driver opengl3
+"%~dp0Spiel starten.bat" %*
