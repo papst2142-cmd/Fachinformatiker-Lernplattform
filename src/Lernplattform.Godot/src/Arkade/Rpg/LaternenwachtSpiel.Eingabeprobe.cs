@@ -23,6 +23,14 @@ public sealed partial class LaternenwachtSpiel
             await ProbeController();
             await ProbeTouch();
             await ProbeFenster();
+            // Verlassen: der Automat bekommt die Punkte und raeumt das Spiel weg, die Eingabe ist wieder wie vorher
+            var baum = GetTree();
+            Verlassen();
+            for (var i = 0; i < 6; i++) { await baum.ToSignal(baum, SceneTree.SignalName.ProcessFrame); }
+            Sagen(!IsInstanceValid(this) && !InputMap.HasAction(GodotTeil.ArkadeBelegung.Schiessen) && Input.MouseMode == Input.MouseModeEnum.Visible, "Verlassen: Spiel weg, Aktionen weg, Mauszeiger wieder da");
+            GD.Print($"RPG Eingabeprobe {(_probeFehler == 0 ? "gruen" : "ROT " + _probeFehler)}");
+            baum.Quit(_probeFehler == 0 ? 0 : 1);
+            return;
         }
         catch (Exception e) when (e is not OperationCanceledException)
         {
