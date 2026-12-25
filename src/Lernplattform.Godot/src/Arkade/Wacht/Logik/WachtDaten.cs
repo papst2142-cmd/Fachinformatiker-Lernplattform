@@ -6,13 +6,21 @@ namespace Lernplattform.GodotTeil.Arkade.Wacht;
 
 /// <summary>Alle Zahlen der Laternenwacht (<c>daten/wacht_zahlen.json</c>); eine fehlende Angabe ist ein Fehler, keine Null.</summary>
 public sealed record WachtZahlen(WachtZahlen.HeldWerte Held, WachtZahlen.SchwertWerte Schwert, WachtZahlen.HiebWerte Seelenhieb, WachtZahlen.EisenWerte Eisenhaut,
-    WachtZahlen.LaternenWerte Laterne, WachtZahlen.AschlingWerte Aschling, float SeeleAnziehen, float SeeleNehmen)
+    WachtZahlen.LaternenWerte Laterne, WachtZahlen.AschlingWerte Aschling, float SeeleAnziehen, float SeeleNehmen, Dictionary<string, WachtZahlen.BossWerte> Bosse)
 {
     public sealed record HeldWerte(int Leben, float Tempo, float Radius, int SeelenStart, int SeelenGrenze, float AusweichWeg, float AusweichDauer, float AusweichPause, float SchutzNachTreffer);
     public sealed record SchwertWerte(int Schaden, float Alle, float TrifftNach, float Reichweite, float Winkel);
     public sealed record HiebWerte(int Seelen, int Schaden, float Radius, float Dauer, float TrifftNach, float Stoss);
     public sealed record EisenWerte(int Seelen, float Dauer, float Anteil);
     public sealed record LaternenWerte(int Seelen, int Heilt);
+    /// <summary>
+    /// Ein Boss: <c>Leben</c> = so viel mal das Leben eines Aschlings derselben Stufe, <c>Pause</c> = Sekunden zwischen zwei Angriffen, <c>Eile</c> = Anteil
+    /// der Pause, sobald er unter halbem Leben ist. Je Angriff: <c>Warnung</c> = so lange steht die Warnung am Boden, bevor er trifft, <c>Schaden</c> = so
+    /// viel mal der Schaden eines Aschlings; die anderen Angaben nutzt nur der Angriff, der sie braucht (Breite eines Rings oder einer Linie, Tempo einer
+    /// Welle, Zahl der Blitze oder Federn, Weite = Abstand oder Folgezeit, Dauer = wie lange der Engel erschoepft ist).
+    /// </summary>
+    public sealed record BossWerte(float Leben, float Radius, float Tempo, float Pause, float Eile, Dictionary<string, AngriffWerte> Angriffe);
+    public sealed record AngriffWerte(float Warnung, float Radius, float Schaden, float Breite = 0, float Tempo = 0, int Zahl = 0, float Weite = 0, float Dauer = 0);
     public sealed record AschlingWerte(int Leben, float Tempo, float Radius, int Schaden, float HoltAus, float Erholt, float Reichweite, float Sieht, float Taumelt, float Stoss);
 
     public static WachtZahlen Lesen(string json) => WachtJson.Lesen<WachtZahlen>(json);

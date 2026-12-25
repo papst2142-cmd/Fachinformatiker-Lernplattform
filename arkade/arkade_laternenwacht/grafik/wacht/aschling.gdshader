@@ -4,16 +4,22 @@ uniform sampler2D bild : source_color, filter_linear_mipmap, repeat_enable;
 uniform float treffer = 0.0;
 uniform float gluehen = 0.0;
 uniform float zerfall = 0.0;
+// Bosse: andere Glut in den Rissen (Donnerfuerst blau, Engel golden) und hellere Haut (Engel)
+uniform vec3 glutfarbe = vec3(1.0, 0.16, 0.02);
+uniform float hell = 1.0;
+// Bosse: so viel grauer (0 = Farbe des Bildes, 1 = ganz grau), der Donnerfuerst schiefergrau, der Engel bleich wie Stein
+uniform float grau = 0.0;
 
 void fragment() {
 	vec4 b = texture(bild, UV);
 	float glut = pow((1.0 - b.a) * 1.27, 1.6);
 	vec3 haut = b.rgb * COLOR.rgb * 0.62 * mix(1.0, 0.25, zerfall);
+	haut = mix(haut, vec3(dot(haut, vec3(0.3, 0.59, 0.11))), grau) * hell;
 	float kante = pow(1.0 - clamp(dot(NORMAL, VIEW), 0.0, 1.0), 3.0);
 	ALBEDO = haut * (1.0 - COLOR.a);
 	ROUGHNESS = 0.6;
 	SPECULAR = 0.4;
-	vec3 licht = vec3(1.0, 0.16, 0.02) * glut * (2.0 + gluehen * 3.0) + COLOR.rgb * COLOR.a * 2.2 + vec3(1.0, 0.25, 0.08) * kante * (0.07 + gluehen * 0.5);
+	vec3 licht = glutfarbe * glut * (2.0 + gluehen * 3.0) + COLOR.rgb * COLOR.a * 2.2 + mix(vec3(1.0, 0.25, 0.08), glutfarbe, 0.5) * kante * (0.07 + gluehen * 0.5);
 	licht += vec3(1.0, 0.8, 0.6) * treffer * 0.7;
 	if (zerfall > 0.0) {
 		float w = fract(sin(dot(floor(UV * 40.0), vec2(12.9898, 78.233))) * 43758.5453);

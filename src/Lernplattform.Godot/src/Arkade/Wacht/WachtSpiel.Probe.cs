@@ -33,6 +33,7 @@ public sealed partial class WachtSpiel
         if (Angabe("--wacht-raumprobe") is { } ergebnis) { Raumprobe(ergebnis, Angabe("--wacht-raumbilder")); }
         if (Angabe("--wacht-tascheprobe") is { } ordner) { Tascheprobe(ordner); }
         if (Angabe("--wacht-textprobe") is { } liste) { Textprobe(liste, Hat("--wacht-textprobe-alt")); }
+        if (Angabe("--wacht-bossprobe") is { } bossordner) { Bossprobe(bossordner); }
         if (Angabe("--wacht-protokoll") is not { } datei) { return; }
         _protokoll = new StreamWriter(datei) { AutoFlush = true };
         _protokoll.WriteLine("zeit;breite;hoehe;los_x;los_y;maus;fuss_x;fuss_y;kopf_x;kopf_y;brust_x;brust_y;huefte_x;huefte_y;tun;leben;seelen;gegner;besiegt;aufrufe;dreiecke;figuren;bild_ms;ziele;neigung;schatten_aufrufe;schatten_dreiecke");
@@ -234,6 +235,113 @@ public sealed partial class WachtSpiel
             }
         }
         aus.WriteLine(string.Create(CultureInfo.InvariantCulture, $"fertig: {bilder} Bilder, {fehler.Count} Fehler, alte Breiten {(alt ? "ja" : "nein")}"));
+        GetTree().Quit();
+    }
+
+    /// <summary>
+    /// Bossprobe (Weisung ARK-36): je Boss ein Bild des Kampfs, je Angriff ein Bild der Warnung und eines vom Treffer, beim Engel dazu Flug und
+    /// Erschoepfung, beim Gloeckner der Ruf; dazu Nahbilder jedes Bosses aus vier Blickwinkeln. Schreibt je Bild die gemessene Last neben die
+    /// Vorhersage des Raums (<c>messung.csv</c>, Grenze 48 Aufrufe / 200 000 Dreiecke). Der Held steht still; die Regeln laufen Takt fuer Takt wie im Spiel.
+    /// </summary>
+    private async void Bossprobe(string ordner)
+    {
+        using var aus = new StreamWriter(ordner + "/messung.csv") { AutoFlush = true };
+        aus.WriteLine("boss;bild;vorher_aufrufe;vorher_dreiecke;aufrufe;dreiecke;gegner");
+        _tafel.Schliessen();
+        _anzeige.Visible = true;
+        string[][] angriffe = [["glocke", "welle", "ruf"], ["blitz", "sprung"], ["federn", "sturz", "feuerkreis"]];
+        for (var a = 0; a < 3; a++)
+        {
+            DungeonBeginnen(a, 10);
+            var nr = _dungeon.Hauptweg[^1];
+            RaumBetreten(nr, 0);
+            _welt = new WachtWelt(_zahlen, _raum, _wege, _startzahl + nr, false, null, _dungeon.Schwierigkeit, _besitz, Erledigt());
+            BildNeu();
+            _anzeige.Runde(_welt);
+            LageZeigen();
+            for (var f = 0; f < 3; f++) { await ToSignal(GetTree(), SceneTree.SignalName.PhysicsFrame); }
+            var boss = System.Linq.Enumerable.First(_welt.Gegner, g => g.Boss);
+            var name = WachtWelt.Schluessel(boss.Art);
+            // der Held nahe der Mitte, der Boss rechts neben ihm im Bild (die Kamera schaut um 45 Grad gedreht)
+            var mitte = new System.Numerics.Vector2(_raum.Breite / 2, _raum.Tiefe / 2);
+            var held = System.Linq.Enumerable.First(System.Linq.Enumerable.Range(0, 300).Select(i => mitte + (new System.Numerics.Vector2((i % 17) - 8, (i / 17) - 8) * 0.6f)),
+                p => _raum.Frei(p, 1.2f) && _raum.Frei(p + new System.Numerics.Vector2(2.4f, -2.4f), 1.2f) && _raum.FreieLinie(p, p + new System.Numerics.Vector2(2.4f, -2.4f), 0.5f));
+            void Hinstellen(float weit)
+            {
+                _welt.HeldNach(held);
+                _welt.HeldAuffuellen();
+                boss.Ort = _raum.Herausschieben(held + (new System.Numerics.Vector2(1, -1) * (weit / MathF.Sqrt(2))), boss.Radius);
+                _bild.Merken();
+            }
+            void Takte(int n)
+            {
+                for (var i = 0; i < n; i++)
+                {
+                    _bild.Merken();
+                    // nach dem Ruf sollen die Aschlinge auf dem Bild bleiben: der Held wehrt sich nicht
+                    _welt.Schritt(default);
+                    foreach (var e in _welt.Ereignisse) { _bild.Ereignis(e); _anzeige.Ereignis(e); }
+                    _bild.Zeigen(1, WachtWelt.Takt);
+                    _anzeige.Zeigen(WachtWelt.Takt);
+                }
+            }
+            async System.Threading.Tasks.Task Bild(string bild)
+            {
+                var (auf, drei) = (0, 0);
+                for (var b = 0; b < 8; b++)
+                {
+                    await ToSignal(RenderingServer.Singleton, RenderingServer.SignalName.FramePostDraw);
+                    int S(Viewport.RenderInfo was) => _fenster.GetRenderInfo(Viewport.RenderInfoType.Shadow, was);
+                    int L(Viewport.RenderInfo was) => _fenster.GetRenderInfo(Viewport.RenderInfoType.Visible, was) + S(was);
+                    if (b >= 4) { (auf, drei) = (Math.Max(auf, L(Viewport.RenderInfo.DrawCallsInFrame)), Math.Max(drei, L(Viewport.RenderInfo.PrimitivesInFrame))); }
+                }
+                GetViewport().GetTexture().GetImage().SavePng($"{ordner}/{a + 1}_{name}_{bild}.png");
+                var k = _dungeon.Raeume[nr].Kosten;
+                aus.WriteLine(string.Create(CultureInfo.InvariantCulture, $"{name};{bild};{k.Aufrufe};{k.Dreiecke};{auf};{drei};{_welt.Gegner.Count}"));
+            }
+            Hinstellen(3.4f);
+            boss.Tun = AschlingTun.Kommt;
+            boss.Bereit = 99;
+            // bis die Titeltafel des Dungeons ausgeblendet ist
+            Takte(260);
+            Hinstellen(3.4f);
+            Takte(20);
+            await Bild("0_kampf");
+            foreach (var angriff in angriffe[a])
+            {
+                Hinstellen(angriff is "glocke" ? 2.4f : 3.4f);
+                _welt.Erzwingen(boss, angriff);
+                WachtGefahr? g = null;
+                for (var i = 0; i < 400 && (g is null || g.Alter < g.Warnung * 0.7f); i++) { Takte(1); g ??= System.Linq.Enumerable.FirstOrDefault(_welt.Gefahren); }
+                await Bild($"{angriff}_1_warnung");
+                if (angriff == "welle") { for (var i = 0; i < 400 && g!.Ring < 2.6f; i++) { Takte(1); } }
+                else { for (var i = 0; i < 400 && g is not null && !(g.Scharf && g.Alter > g.Warnung + 0.07f); i++) { Takte(1); } }
+                await Bild($"{angriff}_2_treffer");
+                if (angriff == "sturz")
+                {
+                    for (var i = 0; i < 30; i++) { Takte(1); }
+                    await Bild("sturz_3_erschoepft");
+                }
+                if (angriff == "blitz")
+                {
+                    var kette = (WachtGefahr?)null;
+                    for (var i = 0; i < 200 && (kette is null || !(kette.Scharf && kette.Alter > kette.Warnung + 0.05f)); i++) { Takte(1); kette ??= System.Linq.Enumerable.FirstOrDefault(_welt.Gefahren, x => x.Angriff == "kette"); if (kette is not null && !kette.Scharf && kette.Alter > kette.Warnung * 0.6f && !System.IO.File.Exists($"{ordner}/{a + 1}_{name}_kette_1_warnung.png")) { await Bild("kette_1_warnung"); } }
+                    await Bild("kette_2_treffer");
+                }
+                if (angriff == "ruf") { Takte(50); await Bild("ruf_3_aschlinge"); }
+                // bis der Boss wieder geht und alles verschwunden ist
+                for (var i = 0; i < 600 && (_welt.Gefahren.Count > 0 || boss.BossTun != WachtBossTun.Geht); i++) { Takte(1); }
+                boss.Bereit = 99;
+            }
+            // Nahbilder aus vier Blickwinkeln
+            foreach (var winkel in new[] { 0, 90, 180, 270 })
+            {
+                var v = _bild.BossBild(this, boss.Art, winkel, new Vector2I(700, 900), _zahlen);
+                for (var b = 0; b < 6; b++) { await ToSignal(RenderingServer.Singleton, RenderingServer.SignalName.FramePostDraw); }
+                v.GetTexture().GetImage().SavePng($"{ordner}/{a + 1}_{name}_nah_{winkel:000}.png");
+                v.QueueFree();
+            }
+        }
         GetTree().Quit();
     }
 }

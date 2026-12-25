@@ -328,13 +328,8 @@ public static class WachtHalle
                 Kasten(new(-0.44f, 0.42f, -0.40f), new(0.44f, 0.98f, -0.28f), new Color("7a5230"));
                 break;
             case "wachfeuer":
-                // Wachfeuer: Ring aus acht Steinen, gekreuzte Scheite, darin leuchtende Glut (ohne eigenes Licht: das kostet Schatten)
-                for (var k = 0; k < 8; k++)
-                {
-                    var w = k * MathF.Tau / 8;
-                    var m = new Vector3(MathF.Sin(w) * 0.58f, 0, MathF.Cos(w) * 0.58f);
-                    Kasten(m + new Vector3(-0.13f, 0, -0.11f), m + new Vector3(0.13f, 0.17f + (k % 3 * 0.03f), 0.11f), new Color(k % 2 == 0 ? "6f6a62" : "807a70"));
-                }
+                // Wachfeuer: den Steinring zeichnet das Modell aus Poly Haven (WachtBild, CC0), hier nur die gekreuzten Scheite und die leuchtende Glut
+                // darin (ohne eigenes Licht: das kostet Schatten)
                 Kasten(new(-0.42f, 0.02f, -0.07f), new(0.42f, 0.14f, 0.07f), new Color("3a2616"));
                 n.Teil(Quader(new(-0.07f, 0.02f, -0.42f), new(0.07f, 0.14f, 0.42f)), lage, 1, 0, null, new Color("44301c"));
                 // Glut: kleine Stuecke verschieden hoch und hell statt einer flachen Platte

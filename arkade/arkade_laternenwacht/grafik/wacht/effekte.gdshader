@@ -3,13 +3,17 @@ shader_type spatial;
 //  0 weicher Schatten am Boden   1 Lichthof zur Kamera   2 Splitter (y = Drehung)
 //  3 Ring oder Bogen in der Ebene des Stuecks (y = innerer Rand 0 bis 1, z = Anfangswinkel, w = Laenge in Umdrehungen; unter 1 laeuft er weich aus)
 //  4 Seelenflamme zur Kamera (y = Zeit)   5 Flamme zur Kamera (y = Zeit)
+//  6 Warnung eines Bosses am Boden: Scheibe mit hellem Rand (y = innerer Rand 0 bis 1, z = Richtung der Luecke im Bogenmass, w = halbe Luecke, 0 = keine;
+//    die Farbe a ist die Fuellung, der Rand bleibt hell)
+//  7 Warnung als Streifen am Boden (Laenge und Breite stehen in der Lage des Stuecks; Farbe a = Fuellung)
+//  8 Blitz zur Kamera, von unten bis oben durch das ganze Stueck (y = Zeit)
 render_mode unshaded, blend_premul_alpha, depth_draw_never, cull_disabled, shadows_disabled, fog_disabled;
 
 varying flat vec4 angabe;
 
 void vertex() {
 	angabe = INSTANCE_CUSTOM;
-	bool boden = angabe.x < 0.5 || (angabe.x > 2.5 && angabe.x < 3.5);
+	bool boden = angabe.x < 0.5 || (angabe.x > 2.5 && angabe.x < 3.5) || (angabe.x > 5.5 && angabe.x < 7.5);
 	if (boden) {
 		VERTEX = vec3(VERTEX.x, 0.0, -VERTEX.y);
 	} else {
@@ -57,6 +61,41 @@ void fragment() {
 		}
 		ALBEDO = f * a * COLOR.a;
 		ALPHA = a * COLOR.a * 0.25;
+	} else if (art > 5.5 && art < 6.5) {
+		float r = length(p) * 2.0;
+		float weich = fwidth(r) * 1.5;
+		float drin = 1.0 - smoothstep(1.0 - weich, 1.0, r);
+		float rand = smoothstep(0.9 - weich, 0.9, r) * drin;
+		float flaeche = drin * smoothstep(angabe.y - weich, angabe.y + weich, r);
+		if (angabe.w > 0.0) {
+			// Luecke: dort ist nichts, nur ein dunkler Saum zeigt ihren Rand
+			float w = abs(mod(atan(p.y, p.x) - angabe.z + PI, TAU) - PI);
+			float zu = smoothstep(angabe.w, angabe.w + 0.04, w);
+			flaeche *= zu;
+			rand *= zu;
+		}
+		float a = max(rand, flaeche * COLOR.a);
+		ALBEDO = f * a;
+		ALPHA = a * 0.55;
+	} else if (art > 6.5 && art < 7.5) {
+		float q = abs(p.y) * 2.0;
+		float l = abs(p.x) * 2.0;
+		float weich = fwidth(q) * 1.5;
+		float drin = (1.0 - smoothstep(1.0 - weich, 1.0, q)) * (1.0 - smoothstep(1.0 - fwidth(l) * 1.5, 1.0, l));
+		float rand = smoothstep(0.72 - weich, 0.72, q) * drin;
+		float a = max(rand, drin * COLOR.a);
+		ALBEDO = f * a;
+		ALPHA = a * 0.55;
+	} else if (art > 7.5) {
+		float t = angabe.y;
+		float y = UV.y;
+		float mitte = 0.5 + 0.07 * sin(y * 23.0 + t * 31.0) + 0.04 * sin(y * 61.0 - t * 47.0);
+		float d = abs(UV.x - mitte);
+		float kern = 1.0 - smoothstep(0.006, 0.02, d);
+		float hof = (1.0 - smoothstep(0.0, 0.16, d)) * 0.45;
+		float enden = smoothstep(0.0, 0.08, y) * smoothstep(0.0, 0.08, 1.0 - y);
+		ALBEDO = (f * hof + vec3(1.0) * kern) * enden * COLOR.a;
+		ALPHA = 0.0;
 	} else {
 		vec2 q = vec2(p.x * 2.0, 1.0 - UV.y);
 		float t = angabe.y;

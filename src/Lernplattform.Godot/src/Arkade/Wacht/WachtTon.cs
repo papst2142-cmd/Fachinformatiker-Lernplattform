@@ -18,6 +18,7 @@ public sealed partial class WachtTon : Node
         [WachtArt.Schlag] = ("wacht/schwung", 0.55f), [WachtArt.Treffer] = ("wacht/klinge", 0.9f), [WachtArt.Zerfallen] = ("zerfallen", 0.75f), [WachtArt.HeldGetroffen] = ("held_getroffen", 1f),
         [WachtArt.HeldGefallen] = ("verloren", 0.8f), [WachtArt.Seele] = ("seele", 0.65f), [WachtArt.Seelenhieb] = ("wacht/seelenhieb", 1f), [WachtArt.Eisenhaut] = ("wacht/eisenhaut", 0.8f),
         [WachtArt.Geheilt] = ("laterne", 0.85f), [WachtArt.Ausgewichen] = ("ausweichen", 0.6f), [WachtArt.ZuWenigSeelen] = ("geht_nicht", 0.6f), [WachtArt.Nachschub] = ("wacht/tor", 0.7f), [WachtArt.Bemerkt] = ("wacht/fauchen", 0.6f),
+        [WachtArt.BossHolt] = ("wacht/fauchen", 0.75f), [WachtArt.BossSchlag] = ("welle", 0.85f), [WachtArt.BossRuf] = ("wacht/tor", 0.85f), [WachtArt.BossLandet] = ("treffer", 0.9f),
     };
 
     private readonly Dictionary<WachtArt, AudioStream> _toene = [];

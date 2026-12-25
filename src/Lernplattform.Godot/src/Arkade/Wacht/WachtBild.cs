@@ -104,6 +104,27 @@ public sealed partial class WachtBild : Node3D
         return (v, held);
     }
 
+    /// <summary>
+    /// Nur zum Pruefen (Bossprobe): ein Boss allein in eigener kleiner Welt, von der Seite <paramref name="winkel"/> (Grad) gesehen, mit dem Licht
+    /// der Halle (Mond kuehl, Feuer warm). Fuer Nahbilder aus vier Blickwinkeln.
+    /// </summary>
+    public SubViewport BossBild(Node eltern, WachtBossArt art, float winkel, Vector2I groesse, WachtZahlen z)
+    {
+        var v = new SubViewport { OwnWorld3D = true, Size = groesse, Msaa3D = Viewport.Msaa.Msaa4X, RenderTargetUpdateMode = SubViewport.UpdateMode.Always };
+        // erst in den Baum, sonst stimmt die Lage der Knochen fuer das Kennzeichen nicht
+        eltern.AddChild(v);
+        v.AddChild(new WorldEnvironment { Environment = _umgebung });
+        v.AddChild(new DirectionalLight3D { LightColor = new Color("8fb0e8"), LightEnergy = 1.6f * Licht, RotationDegrees = new Vector3(-40, 160, 0) });
+        v.AddChild(new OmniLight3D { LightColor = new Color("ffb860"), LightEnergy = 19 * Licht, OmniRange = 10, OmniAttenuation = 1.7f, Position = new Vector3(1.2f, 2.6f, 3.2f) });
+        var f = WachtAschling.Bauen(_koerper, _bewegungen, _haut, 1);
+        f.AlsBoss(art, WachtBossSchmuck.Bauen(art), _schmuckStoff ??= new ShaderMaterial { Shader = new Shader { Code = SchmuckShader } });
+        v.AddChild(f);
+        var a = new Aschling { Nr = 1, Art = art, Radius = 0.7f, Blick = new System.Numerics.Vector2(MathF.Sin(winkel * MathF.PI / 180), MathF.Cos(winkel * MathF.PI / 180)), Tun = AschlingTun.Kommt };
+        f.Zeigen(a, Vector3.Zero, 0.5f, z);
+        v.AddChild(new Camera3D { Fov = 30, Position = new Vector3(0, 2.0f, 8.6f), RotationDegrees = new Vector3(-6, 0, 0), Current = true });
+        return v;
+    }
+
     /// <summary>Neue Runde in derselben Halle.</summary>
     public void Runde(WachtWelt welt)
     {
@@ -121,11 +142,25 @@ public sealed partial class WachtBild : Node3D
     private WachtAschling Neu(Aschling a)
     {
         var f = _figuren[a.Nr] = WachtAschling.Bauen(_koerper, _bewegungen, _haut, a.Nr);
-        // Platzhalter fuer den Boss des Abschnitts: ein Aschling, fast doppelt so gross
-        if (a.Boss) { f.Scale *= 1.9f; }
+        // der Boss des Abschnitts: ein grosser Aschling mit eigener Glut und seinem Kennzeichen
+        if (a.Boss) { f.AlsBoss(a.Art, WachtBossSchmuck.Bauen(a.Art), _schmuckStoff ??= new ShaderMaterial { Shader = new Shader { Code = SchmuckShader } }); }
         AddChild(f);
         return f;
     }
+
+    private ShaderMaterial? _schmuckStoff;
+
+    /// <summary>Stoff fuer die Kennzeichen der Bosse: Farbe aus dem Netz, Farbe a = Leuchten.</summary>
+    private const string SchmuckShader = """
+        shader_type spatial;
+        render_mode cull_disabled;
+        void fragment() {
+            ALBEDO = COLOR.rgb * (1.0 - COLOR.a * 0.7);
+            METALLIC = 0.55;
+            ROUGHNESS = 0.42;
+            EMISSION = COLOR.rgb * COLOR.a * 3.0;
+        }
+        """;
 
     private static ImageTexture MitStufen(Texture2D t)
     {
@@ -166,7 +201,17 @@ public sealed partial class WachtBild : Node3D
         AddChild(new MeshInstance3D { Name = "Halle", Mesh = bild, MaterialOverride = stoff, CastShadow = GeometryInstance3D.ShadowCastingSetting.Off });
         AddChild(new MeshInstance3D { Name = "Saeulenschatten", Mesh = saeulen, Layers = SaeulenEbene, CastShadow = GeometryInstance3D.ShadowCastingSetting.ShadowsOnly });
         AddChild(new MeshInstance3D { Name = "Hallenschatten", Mesh = schatten, MaterialOverride = new StandardMaterial3D { CullMode = BaseMaterial3D.CullModeEnum.Disabled }, CastShadow = GeometryInstance3D.ShadowCastingSetting.ShadowsOnly });
+        // Wachfeuer: Steinring „Stone Fire Pit“ von Poly Haven (CC0), Scheite und Glut zeichnet die Halle hinein
+        foreach (var d in _welt.Raum.Dinge.Where(d => d.Teil == "wachfeuer"))
+        {
+            var ring = GD.Load<PackedScene>(g + "wachfeuer.glb").Instantiate<Node3D>();
+            ring.Transform = new Transform3D(new Basis(Vector3.Up, d.Drehung).Scaled(Vector3.One * d.Groesse), new Vector3(d.Ort[0], 0, d.Ort[1]));
+            AddChild(ring);
+            _wachfeuer.Add(new Vector3(d.Ort[0], 0, d.Ort[1]));
+        }
     }
+
+    private readonly List<Vector3> _wachfeuer = [];
 
     private OmniLight3D Lampe(Color farbe, float candela, float weit, Vector3 ort)
     {
@@ -298,6 +343,111 @@ public sealed partial class WachtBild : Node3D
                 break;
             case WachtArt.Wachfeuer: _teilchen.Ring(Welt(e.Ort, 0.12f), new Color(1f, 0.6f, 0.2f), 30, 0.7f); _aufflammen = 1; break;
             case WachtArt.Nachschub: _teilchen.Stoss(o, new Color(1f, 0.32f, 0.08f), 30, 2.4f, 0.9f, 0.08f, 0.5f); break;
+            case WachtArt.BossHolt:
+                if (_figuren.TryGetValue(e.Wert, out var boss) && Gefahr(e.Nr) is { } holt) { boss.Ausholen(holt.Angriff, holt.Warnung); }
+                break;
+            case WachtArt.BossSchlag when Gefahr(e.Nr) is { } f:
+                var farbe = Gefahrfarbe(f.Angriff);
+                var boden = Welt(e.Ort, 0.2f);
+                switch (f.Angriff)
+                {
+                    case "blitz": _teilchen.Stoss(boden, new Color(0.7f, 0.85f, 1f), 18, 4f, 0.45f, 0.05f, 1f); _wackeln = MathF.Max(_wackeln, 0.14f); break;
+                    case "glocke" or "sturz": _teilchen.Stoss(boden, new Color(0.45f, 0.40f, 0.36f), 22, 3f, 0.8f, 0.09f, 0.6f); _teilchen.Stoss(boden, farbe, 14, 3.5f, 0.5f, 0.05f, 1f); _wackeln = MathF.Max(_wackeln, 0.22f); break;
+                    case "feuerkreis": _wackeln = MathF.Max(_wackeln, 0.18f); break;
+                    case "welle": _wackeln = MathF.Max(_wackeln, 0.16f); break;
+                    case "ruf": _teilchen.Ring(boden, farbe, 30, f.Radius); break;
+                }
+                break;
+            case WachtArt.BossLandet: _teilchen.Stoss(Welt(e.Ort, 0.2f), new Color(0.45f, 0.40f, 0.36f), 26, 3.2f, 0.9f, 0.1f, 0.6f); _wackeln = MathF.Max(_wackeln, 0.25f); break;
+            case WachtArt.BossRuf: _teilchen.Stoss(Welt(e.Ort, 1.5f), new Color(1f, 0.35f, 0.1f), 30, 3f, 0.9f, 0.08f, 0.5f); break;
+        }
+    }
+
+    private WachtGefahr? Gefahr(int nr) => _welt.Gefahren.FirstOrDefault(f => f.Nr == nr);
+
+    /// <summary>Farbe der Warnung je Angriff: Gloeckner glutrot, Donnerfuerst blau, Engel golden, sein Feuerkreis rot.</summary>
+    private static Color Gefahrfarbe(string angriff) => angriff switch
+    {
+        "glocke" or "welle" => new Color(1f, 0.42f, 0.10f),
+        "ruf" => new Color(0.85f, 0.18f, 0.08f),
+        "blitz" or "kette" or "sprung" or "donnerschlag" => new Color(0.42f, 0.66f, 1f),
+        "feuerkreis" => new Color(1f, 0.30f, 0.06f),
+        _ => new Color(1f, 0.76f, 0.32f),
+    };
+
+    /// <summary>
+    /// Warnungen der Bosse am Boden: ein Kreis, der sich fuellt, bis er trifft; ein Ring, der waechst; ein Streifen (Blitzkette, Feder); eine Scheibe mit
+    /// dunkler Luecke (Feuerkreis). Danach kurz der Einschlag. Alles im einen Effekt-Aufruf.
+    /// </summary>
+    private void GefahrenZeichnen()
+    {
+        foreach (var f in _welt.Gefahren)
+        {
+            var farbe = Gefahrfarbe(f.Angriff);
+            var t = Math.Clamp(f.Alter / MathF.Max(0.01f, f.Warnung), 0, 1);
+            var nach = Math.Clamp((f.Alter - f.Warnung) / WachtGefahr.Nachleuchten, 0, 1);
+            var puls = 0.8f + (0.2f * MathF.Sin(_zeit * 16));
+            var o = Welt(f.Ort, 0.045f);
+            switch (f.Form)
+            {
+                case WachtGefahrForm.Kreis when !f.Scharf:
+                    if (f.Angriff == "sturz") { Stueck(o with { Y = 0.03f }, 2 * f.Radius * (0.3f + (0.7f * t)), new Color(0.01f, 0.01f, 0.015f, 0.75f), 0); }
+                    Stueck(o, 2 * f.Radius, farbe with { A = 0.12f + (0.5f * t * t) }, 6, 0, 0, 0);
+                    // ein innerer Ring laeuft zum Rand: wenn er ihn erreicht, trifft es
+                    Stueck(o + new Vector3(0, 0.005f, 0), 2 * f.Radius * MathF.Max(0.05f, t), (farbe * 1.4f) with { A = 0.9f * puls }, 3, 0.86f, 0, 1);
+                    break;
+                case WachtGefahrForm.Kreis:
+                    Stueck(o, 2 * f.Radius * (1 + (0.25f * nach)), (farbe * 2f) with { A = 1 - nach }, 6, 0, 0, 0);
+                    Stueck(o + new Vector3(0, 0.6f, 0), 2.2f * f.Radius, farbe with { A = 0.7f * (1 - nach) }, 1);
+                    if (f.Angriff == "blitz") { Stueck(Welt(f.Ort, 2.4f), 4.8f, farbe with { A = 0.9f * (1 - (nach * nach)) }, 8, f.Nr + (_zeit * 0.2f)); }
+                    break;
+                case WachtGefahrForm.Welle when !f.Scharf:
+                    // vor dem Ausloesen: wie weit sie reichen wird, und ein pulsierender Kern am Boss
+                    Stueck(o, 2 * f.Radius, farbe with { A = 0.05f + (0.1f * t) }, 6, 0.97f, 0, 0);
+                    Stueck(o, 3.2f * t, (farbe * 1.4f) with { A = 0.9f * puls }, 3, 0.7f, 0, 1);
+                    break;
+                case WachtGefahrForm.Welle:
+                    var aussen = f.Ring + (f.Breite / 2);
+                    var schwinden = 1 - Math.Clamp((f.Ring - (f.Radius * 0.8f)) / (f.Radius * 0.2f), 0, 1);
+                    Stueck(o, 2 * aussen, (farbe * 2f) with { A = 0.95f * schwinden }, 3, Math.Clamp((f.Ring - (f.Breite / 2)) / aussen, 0, 0.98f), 0, 1);
+                    break;
+                case WachtGefahrForm.Linie:
+                    var d = f.Bis - f.Ort;
+                    var lang = d.Length();
+                    var lage = new Basis(Vector3.Up, MathF.Atan2(-d.Y, d.X)) * Basis.FromScale(new Vector3(lang, 1, f.Breite));
+                    var mitte = Welt((f.Ort + f.Bis) / 2, 0.05f);
+                    Stueck(new Transform3D(lage, mitte), (f.Scharf ? farbe * 2.2f : farbe) with { A = f.Scharf ? 1 - nach : 0.1f + (0.5f * t * t) }, 7);
+                    if (f.Scharf && f.Angriff == "kette")
+                    {
+                        // der Strom springt zwischen den Einschlaegen: kleine Blitze entlang der Linie
+                        for (var i = 1; i < 4; i++) { Stueck(Welt(f.Ort + (d * (i / 4f)), 0.9f), 1.8f, (farbe * 1.6f) with { A = 1 - nach }, 8, (i * 3.1f) + (_zeit * 0.4f)); }
+                    }
+                    if (f.Scharf && f.Angriff == "federn") { Stueck(Welt(f.Ort + (d * nach), 0.6f), 0.7f, (farbe * 2f) with { A = 1 - nach }, 1); }
+                    break;
+                case WachtGefahrForm.Scheibe:
+                    var luecke = MathF.Atan2(f.Bis.Y, f.Bis.X);
+                    var halb = f.Breite * MathF.PI / 180;
+                    Stueck(o, 2 * f.Radius, (f.Scharf ? farbe * 2f : farbe) with { A = f.Scharf ? 1 - nach : 0.12f + (0.45f * t * t) }, 6, 0, luecke, halb);
+                    // die beiden Kanten der Luecke als helle Linien, damit man sie sofort sieht
+                    foreach (var kante in new[] { luecke - halb, luecke + halb })
+                    {
+                        var k = new System.Numerics.Vector2(MathF.Cos(kante), MathF.Sin(kante)) * f.Radius;
+                        Stueck(new Transform3D(new Basis(Vector3.Up, MathF.Atan2(-k.Y, k.X)) * Basis.FromScale(new Vector3(f.Radius, 1, 0.16f)), Welt(f.Ort + (k / 2), 0.055f)), new Color(1.6f, 0.9f, 0.5f, 1 - nach), 7);
+                    }
+                    // am Rand der Scheibe lodern Flammen, beim Ausloesen ueberall
+                    var zahl = f.Scharf ? 26 : 14;
+                    for (var i = 0; i < zahl; i++)
+                    {
+                        var w = i * MathF.Tau / zahl;
+                        var ab = MathF.Abs(MathF.IEEERemainder(w - luecke, MathF.Tau));
+                        if (ab < halb + 0.05f) { continue; }
+                        var r2 = f.Scharf ? f.Radius * (0.35f + (0.6f * ((i * 7) % 10) / 10f)) : f.Radius * 0.96f;
+                        var p = f.Ort + (new System.Numerics.Vector2(MathF.Cos(w), MathF.Sin(w)) * r2);
+                        var gross = f.Scharf ? 1.4f * (1 - nach) : 0.35f + (0.55f * t);
+                        Stueck(Welt(p, gross * 0.45f), gross, new Color(1.5f, 0.45f, 0.1f, 0.85f), 5, _zeit + i);
+                    }
+                    break;
+            }
         }
     }
 
@@ -337,6 +487,7 @@ public sealed partial class WachtBild : Node3D
         foreach (var f in _figuren.Values) { Fleck(f.Position, dunkel); }
         if (Figurenort(Markiert) is { } ziel) { Stueck(ziel with { Y = 0.035f }, 1.24f, new Color(1.0f, 0.10f, 0.04f), 3, 0.86f, 0, 1); }
         if (_welt.Eisen > 0) { Stueck(held with { Y = 0.04f }, 1.35f, new Color(0.70f, 0.80f, 0.95f, 0.9f), 3, 0.88f, 0, MathF.Min(1, _welt.Eisen / _welt.Z.Eisenhaut.Dauer)); }
+        GefahrenZeichnen();
         RingeZeichnen(zeit);
         Schwung(held, zeit);
         FeuerZeichnen(zeit);
@@ -394,6 +545,18 @@ public sealed partial class WachtBild : Node3D
                 Stueck(o + new Vector3(MathF.Cos(i * 2.1f) * 0.11f, (g / 2) - 0.08f, MathF.Sin(i * 2.1f) * 0.11f), g, new Color(1.5f, 0.52f + (0.12f * i), 0.12f, 0.8f), 5, _zeit + (i * 0.7f) + eigen);
             }
             if (_wuerfel.NextSingle() < zeit * 6) { _teilchen.Stoss(o + new Vector3(0, 0.3f, 0), new Color(1f, 0.55f, 0.2f), 1, 0.35f, 1.4f, 0.03f, 1.2f); }
+        }
+        // Wachfeuer: Flammen ueber den Scheiten, Funken steigen auf (ohne eigenes Licht, das kostet Schatten)
+        foreach (var w in _wachfeuer)
+        {
+            var eigen = w.X * 1.3f;
+            Stueck(w + new Vector3(0, 0.55f, 0), 2.6f, new Color(1f, 0.45f, 0.12f, 0.45f), 1);
+            for (var i = 0; i < 4; i++)
+            {
+                var g = (0.55f + (0.12f * i)) * (0.9f + (0.12f * MathF.Sin((_zeit * (8 + i)) + eigen + i)));
+                Stueck(w + new Vector3(MathF.Cos(i * 1.7f) * 0.14f, 0.12f + (g / 2) - 0.06f, MathF.Sin(i * 1.7f) * 0.14f), g, new Color(1.5f, 0.5f + (0.1f * i), 0.1f, 0.85f), 5, _zeit + (i * 0.6f) + eigen);
+            }
+            if (_wuerfel.NextSingle() < zeit * 8) { _teilchen.Stoss(w + new Vector3(0, 0.6f, 0), new Color(1f, 0.55f, 0.2f), 1, 0.4f, 1.6f, 0.03f, 1.3f); }
         }
         foreach (var k in _welt.Raum.Kerzen) { Stueck(new Vector3(k[0], 0.42f, k[1]), 1.5f + (0.08f * MathF.Sin((_zeit * 8) + k[0])), new Color(1f, 0.60f, 0.22f, 0.5f), 1); }
         // schwebender Staub im Licht
