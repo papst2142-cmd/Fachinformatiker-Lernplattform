@@ -51,9 +51,9 @@ def fit(a):
             if c1<=c0: p,c0=z,c1
         if best is None or c0<best[0]: best=(c0,p)
     S=sdf(best[1],G,sym)<0
-    return ra,te,best[1].round(2).tolist(),round((S&T).sum()/T.sum(),3),round((S&~T).sum()/T.sum(),3),lo.round(2).tolist(),hi.round(2).tolist()
+    return ra,te,best[1].round(2).tolist(),round(float((S&T).sum()/T.sum()),3),round(float((S&~T).sum()/T.sum()),3),lo.round(2).tolist(),hi.round(2).tolist()
 if __name__=='__main__':
-    J=[(ra,'rumpf',4,True) for ra in D]+[(ra,'arm1',2,False) for ra in D]
+    J=[(ra,'rumpf',4,True) for ra in D]+[(ra,'arm1',3 if ra=='titan' else 2,False) for ra in D]
     with Pool(4) as P:
         R=[]
         for r in P.imap_unordered(fit,J): print(r,flush=True); R.append(r)

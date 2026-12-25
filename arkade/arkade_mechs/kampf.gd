@@ -276,17 +276,21 @@ func einheit_beginnt(_m: Mech) -> void: klang.spiel("einheit", 0.0); melden("EIN
 func stoss_beginnt(m: Mech) -> void:
 	klang.spiel("stoss", -2.0 if m == spieler else -8.0); eff.staub(m.global_position, 7, 1.8 * m.gr)
 func schuss(m: Mech, p: String, art: String, q: Dictionary, mu: Vector3, z: Vector3) -> void:
-	var eigen := m == spieler; var ri := (z - mu).normalized(); var gross: float = {"kanone": 1.5, "gatling": 0.85, "schiene": 1.8, "raketen": 1.1, "moerser": 1.4, "laser": 0.4, "plasma": 1.3, "spritze": 0.35}[art] * m.gr * (0.45 if innen and eigen else 1.0)
+	var ton: String = {"mini": "gatling", "zwilling": "kanone", "kasten9": "raketen"}.get(art, art); var leise := -6.0 if art == "zwilling" else 0.0; art = q.get("wie", art)
+	var eigen := m == spieler; var ri := (z - mu).normalized(); var gross: float = {"kanone": 1.5, "gatling": 0.85, "schiene": 1.8, "raketen": 1.1, "moerser": 1.4, "laser": 0.4, "plasma": 1.3, "spritze": 0.35, "emp": 1.3, "klinge": 0.0}[art] * m.gr * (0.45 if innen and eigen else 1.0)
 	var f: Color = Color(1.0, 0.7, 0.3) if q.sa in ["projektil", "wucht"] and art != "schiene" else (Color(0.4, 0.75, 1.0) if art == "schiene" else Daten.ARTEN[q.sa].f)
-	eff.teilchen(mu + ri * 0.4, Vector3.ZERO, gross, gross * 1.15, f, 5.0, 2, 0.055); eff.teilchen(mu, Vector3.ZERO, gross * 0.6, gross * 0.7, f.lightened(0.3), 3.0, 0, 0.06); eff.blitz(mu + ri * 0.6, f, 4.0, 9.0, 0.07)
-	if art != "laser" or m.waffe[p].strahl <= 0.0: klang.spiel(art, 0.0 if eigen else -7.0)
+	if gross > 0.0: eff.teilchen(mu + ri * 0.4, Vector3.ZERO, gross, gross * 1.15, f, 5.0, 2, 0.055); eff.teilchen(mu, Vector3.ZERO, gross * 0.6, gross * 0.7, f.lightened(0.3), 3.0, 0, 0.06); eff.blitz(mu + ri * 0.6, f, 4.0, 9.0, 0.07)
+	if art != "laser" or m.waffe[p].strahl <= 0.0: klang.spiel(ton, leise + (0.0 if eigen else -7.0))
 	match art:
+		"klinge":      # Satz nach vorn, wenn der Gegner knapp zu weit weg ist; der Hieb trifft in der Mitte des Schwungs
+			m.waffe[p].hieb = 1.0; var hin := (gegner if eigen else spieler).global_position - m.global_position; hin.y = 0.0
+			if hin.length() > 5.0 * m.gr and hin.length() < 15.0 and hin.normalized().dot(m.vorn()) > 0.7: m.v += hin.normalized() * 17.0
 		"laser":
 			var feind := gegner if eigen else spieler; var w: Dictionary = m.waffe[p]; var tr := _strahltreffer(mu, ri, feind); w.strahl = 0.16; w.ende = tr.ort
 			if tr.was == "": w.warm = maxf(0.0, w.warm - 0.25)
 			else: _wirkt(feind, tr.zone, q.schaden * (0.6 + 0.9 * w.warm) * (1.0 if eigen else 0.30), "energie", tr.ort, ri, m, art, mu, tr.was == "schild"); w.warm = minf(1.0, w.warm + 0.07)
 			if randf() < 0.5: eff.funken(tr.ort, -ri, 2, f.lightened(0.4), 6.0)
-		"plasma": geschosse.append({art = art, sa = q.sa, o = mu, v = ri * q.v * (1.0 if eigen else 0.45), von = m, s = q.schaden * (1.0 if eigen else 0.30), t = 0.0, d = 3.0, her = mu})
+		"plasma", "emp": geschosse.append({art = art, sa = q.sa, o = mu, v = ri * q.v * (1.0 if eigen else 0.45), von = m, s = q.schaden * (1.0 if eigen else 0.30), t = 0.0, d = 3.0, her = mu})
 		"spritze":
 			var T: float = minf(mu.distance_to(z) / q.v, 0.66); var ziel_: Vector3 = mu + ri * q.v * T; var st: float = deg_to_rad(q.streu)
 			geschosse.append({art = art, sa = q.sa, o = mu, v = (ziel_ - mu) / T + Vector3(0, 9.0 * T, 0) + Eff.zuf(st * q.v * 0.5), von = m, s = q.schaden * (1.0 if eigen else 0.30), t = 0.0, d = 1.6, her = mu, zz = randf()})
@@ -310,6 +314,19 @@ func schuss(m: Mech, p: String, art: String, q: Dictionary, mu: Vector3, z: Vect
 				geschosse.append({art = art, sa = q.sa, her = mu, o = mu + quer * 0.1, v = m.vorn() * 12.0 + Vector3(0, 13.0 + i * 2.0, 0) + quer, von = m, s = q.schaden * (1.0 if eigen else 0.45), t = -0.07 * i, d = 5.0, ziel = _raketenziel(z) if eigen else null, z = z, wende = [3.0, 3.8, 6.0][m.w.ziel - 1] if eigen else 2.0, tempo = q.v * (1.0 if eigen else 0.62), spur = 0.0})
 		"moerser":
 			var zi := Vector3(z.x, maxf(z.y, 0.0), z.z); var T: float = 0.75 + mu.distance_to(zi) / q.v; geschosse.append({art = art, sa = q.sa, her = mu, o = mu, v = (zi - mu - Vector3(0, -9.0 * T * T, 0)) / T, von = m, s = q.schaden, t = 0.0, d = T, z = zi, r = q.umkreis})
+# Laserschwert: trifft, was vor dem Mech in Reichweite steht
+func hieb(m: Mech, _p: String, q: Dictionary, z: Vector3) -> void:
+	var feind := gegner if m == spieler else spieler; var von := m.global_position + Vector3(0, m.rumpfhoehe(), 0); var best := {}
+	for ort in [z, _zonenmitte(feind, "rumpf")]:      # erst genau der Mauspunkt, sonst der Rumpf
+		var ri: Vector3 = (ort - von).normalized(); var tr := _strahltreffer(von, ri, feind)
+		if tr.was != "" and von.distance_to(tr.ort) <= q.reich * m.gr and ri.dot(m.vorn()) > 0.3: best = tr; best.ri = ri; break
+	if best.is_empty(): return
+	_wirkt(feind, best.zone, q.schaden * (1.0 if m == spieler else 0.30), q.sa, best.ort, best.ri, m, "klinge", von, best.was == "schild"); wackel = minf(1.0, wackel + 0.3)
+# EMP sitzt im Panzer: Gegner lahm, seine angefangenen Angriffe fallen aus
+func _emp(m: Mech, o: Vector3) -> void:
+	if not m.laehmen(): klang.spiel("prallt", -4.0); return
+	klang.spiel("gelaehmt", 0.0); eff.knall(o, 1.8, Color(0.45, 0.65, 1.0))
+	for b in bahnen.duplicate(): if is_same(b.von, m) and b.nach <= 0.0: _weg(b)
 func feindraketen(m: Mech, plan: Dictionary) -> void: schuss(m, plan.von, "raketen", Daten.teil("schulter1", "raketen"), m.muendung(plan.von), spieler.global_position + Vector3(0, 3, 0))
 # Rakete merkt sich die Zone, die dem Mauspunkt am naechsten liegt
 func _raketenziel(z: Vector3) -> Variant:
@@ -358,7 +375,7 @@ func _geschosse(dt: float, dg: float) -> void:
 			weg = true
 			if g.art == "moerser": _spreng(g, b)
 			elif g.art == "raketen": eff.knall(b, 1.2)
-			elif g.art == "plasma": eff.knall(b, 1.0, Daten.ARTEN.energie.f)
+			elif g.art in ["plasma", "emp"]: eff.knall(b, 1.0, Daten.ARTEN.energie.f)
 			elif g.art == "spritze": eff.teilchen(b + Vector3(0, 0.1, 0), Vector3.ZERO, 0.4, 0.8, Color(0.20, 0.52, 0.04), 0.5, 1, 0.8)
 			else: eff.funken(b, -g.v.normalized(), 3 if g.art == "gatling" else 8); eff.staub(b, 1 if g.art == "gatling" else 3, 0.7 if g.art == "gatling" else 1.3)
 		if weg: geschosse.remove_at(i)
@@ -431,13 +448,19 @@ func _zeichen(von: Mech, o: Vector3, w: float, sa: String) -> void:
 	if w < 1.0 and randf() < 0.4: eff.funken(o, Vector3.UP, 2, Color(0.6, 0.6, 0.62), 5.0)
 	elif w > 1.0: eff.teilchen(o, Vector3.ZERO, 0.7, 1.0, Daten.ARTEN[sa].f, 3.0, 2, 0.08)
 func _strahlbild(m: Mech) -> void:
+	if m.gelaehmt > 0.0:      # Blitze zucken ueber den Mech
+		for i in 5:
+			var f = m.formen().pick_random(); var a: Vector3 = (f[1] as Vector3).lerp(f[2], randf()) + Eff.zuf(f[3]); var b := a + Eff.zuf(1.5); var c := (a + b) * 0.5 + Eff.zuf(0.5)
+			eff.strahl(a, c, 0.10, Color(0.45, 0.65, 1.0), 7.0); eff.strahl(c, b, 0.08, Color(0.7, 0.85, 1.0), 7.0)
 	for p in m.waffe:
 		var w: Dictionary = m.waffe[p]
+		for i in range(1, w.spur.size()): var u: float = float(i) / w.spur.size(); eff.strahl(w.spur[i - 1], w.spur[i], 0.55 * u, Daten.ARTEN.energie.f, 2.5 * u); eff.strahl(w.spur[i - 1], w.spur[i], 0.14 * u, Color(0.8, 0.95, 1.0), 7.0 * u)
 		if m.bau[p] != "laser" or w.strahl <= 0.0 or not m.hat(p) or m.tot: continue
 		var a := m.muendung(p); var st: float = 0.5 + 0.8 * w.warm; var f: Color = Daten.ARTEN.energie.f
 		eff.strahl(a, w.ende, 0.34 * st, f, 1.6, 3); eff.strahl(a, w.ende, 0.09 * st, f.lightened(0.6), 8.0, 3); eff.bb(w.ende, 0.5 * st, f, 3.0, 0); eff.bb(a, 0.4 * st, f, 3.0, 0)
 func _trifft(m: Mech, zone: String, s: float, o: Vector3, ri: Vector3, von: Mech, art: String) -> void:
 	var echt := m.treffer(zone, s, ri)
+	if art == "emp": _emp(m, o)
 	if art == "gatling": eff.funken(o, -ri, 3); eff.teilchen(o, Vector3.ZERO, 0.4, 0.5, Color(1.0, 0.7, 0.35), 3.0, 2, 0.05)
 	elif art == "laser": pass
 	elif art != "moerser": eff.knall(o, 1.0 if art != "schiene" else 1.6, Color(1.0, 0.6, 0.25) if art in ["kanone", "raketen"] else Color(0.45, 0.75, 1.0))
@@ -455,6 +478,7 @@ func _geschossbild(g: Dictionary) -> void:
 		"raketen": var r: Vector3 = g.v.normalized(); eff.strahl(g.o - r * 1.1, g.o + r * 0.1, 0.16, Color(0.9, 0.88, 0.85), 1.2); eff.bb(g.o - r * 0.9, 0.75, Color(1.0, 0.45, 0.12), 3.0, 0); eff.bb(g.o - r * 0.8, 0.25, Color(1.0, 0.85, 0.6), 7.0, 0)
 		"moerser": eff.bb(g.o, 0.55, Color(1.0, 0.5, 0.15), 4.0, 0); eff.bb(g.o, 0.22, Color(1.0, 0.9, 0.7), 8.0, 0)
 		"plasma": eff.bb(g.o, 1.1, Daten.ARTEN.energie.f, 2.2, 0); eff.bb(g.o, 0.42, Color(0.8, 0.92, 1.0), 6.0, 0); eff.strahl(g.o - g.v.normalized() * 2.2, g.o, 0.35, Daten.ARTEN.energie.f, 1.6)
+		"emp": var r := 0.55 + 0.12 * sin(g.t * 60.0); eff.bb(g.o, r * 2.4, Color(0.25, 0.4, 1.0), 1.6, 0); eff.bb(g.o, r, Color(0.7, 0.85, 1.0), 6.0, 2, g.t * 9.0); for i in 3: eff.strahl(g.o, g.o + Eff.zuf(1.3), 0.06, Color(0.6, 0.8, 1.0), 6.0)
 		"spritze": var q: float = 0.16 + 0.5 * g.t; eff.bb(g.o, q, Daten.ARTEN.korrosion.f, 1.2, 0); eff.bb(g.o, q * 1.3, Color(0.14, 0.42, 0.03, g.zz), 0.5, 1, g.zz * 6.0)
 		"strahl": var h: float = 1.0 - g.t / g.d; eff.strahl(g.o, g.z, 0.55 * h, Color(0.25, 0.6, 1.0), 4.0); eff.strahl(g.o, g.z, 0.16 * h, Color(0.8, 0.92, 1.0), 10.0)
 

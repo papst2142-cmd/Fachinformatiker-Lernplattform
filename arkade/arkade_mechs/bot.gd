@@ -19,7 +19,8 @@ func eingabe(dt: float) -> Dictionary:
 	var e := {gier = clampf(angle_difference(k.gier, sg), -5.0 * dt, 5.0 * dt), nick = clampf(sn - k.nick, -3.0 * dt, 3.0 * dt), lauf = Vector3.ZERO}
 	if seite_t < 0.0: seite = -seite; seite_t = 2.0 + fposmod(uhr * 0.7, 2.0)
 	var nah: bool = s.bau.arm0 == "spritze" or s.bau.arm1 == "spritze"
-	var li := quer * seite * 0.7 + ri * clampf((ab - (14.0 if nah else 18.0)) / 5.0, -1.0, 1.0) * 0.8
+	var schwert: bool = "klinge" in [s.bau.arm0, s.bau.arm1]
+	var li := quer * seite * 0.7 + ri * clampf((ab - (5.5 if schwert else (14.0 if nah else 18.0))) / 5.0, -1.0, 1.0) * 0.8
 	var p := s.global_position
 	if Vector2(p.x, p.z).length() > 27.0: li += -p.normalized() * 1.2
 	# Bahnen: raus, sobald man sie erkannt hat

@@ -17,6 +17,8 @@ var kampf: Node                   # nimmt Schuesse und Effekte an; darf fehlen (
 var zonen := {}                   # Name -> [jetzt, voll]
 var ab := {}                      # abgefallene Zonen
 var hitze := 0.0
+var gelaehmt := 0.0               # EMP: weder laufen noch schiessen, Restzeit
+var emp_schutz := 0.0             # danach so lange unempfindlich
 var aus := 0.0                    # Notabschaltung, Restzeit
 var seit_schuss := 9.0
 var schild := 1.0                  # Frontschild, jetziger Stand
@@ -65,7 +67,7 @@ var zeit := 0.0
 static var vorrat := {}
 
 static func forme(o: Dictionary, f1: Color, f2: Color, li: Color, fein: float, grenze := 0) -> Dictionary:
-	var k := str([o.rahmen, o.unten, o.arme, o.schultern, o.panzer, o.module, o.get("det", 0), o.get("waffenfarbe", 0), o.get("mit_ort", false), f1, f2, li, fein, grenze])
+	var k := str([o.rahmen, o.unten, o.arme, o.schultern, o.panzer, o.module, o.get("det", 0), o.get("waffenfarbe", 0), o.get("mit_ort", false), o.get("spiel", false), f1, f2, li, fein, grenze])
 	if vorrat.has(k): return vorrat[k]
 	var b := Bau.new(); b.fein = fein; var neu: GDScript = Entwurf if o.rahmen in Entwurf.ARTEN else Chassis
 	var m: Chassis = neu.new(b, Transform3D(), f1, f2, li); m.baue(o)
@@ -88,8 +90,9 @@ static func forme(o: Dictionary, f1: Color, f2: Color, li: Color, fein: float, g
 	vorrat[k] = r; return r
 
 func aufbauen(b: Dictionary, f1: Color, f2: Color, li: Color, mat: Material, groesse := 1.0, fein := 0.8, grenze := 0) -> void:
-	bau = b; w = Daten.werte(b.merged({rahmen = "meissel"}, true) if b.rahmen in Entwurf.ARTEN else b); fw = Daten.FAHRWERK[b.unten]; gr = groesse
-	var o := {rahmen = b.rahmen, unten = b.unten, arme = [b.arm0, b.arm1], schultern = [b.schulter0, b.schulter1], panzer = int(b.panzer), module = [b.modul]}
+	bau = b; w = Daten.werte(b if Daten.TEILE.rahmen.has(b.rahmen) else b.merged({rahmen = "meissel"}, true))      # die sieben Arten ohne Werte gibt es nur auf Bildern
+	; fw = Daten.FAHRWERK[b.unten]; gr = groesse
+	var o := {rahmen = b.rahmen, unten = b.unten, arme = [b.arm0, b.arm1], schultern = [b.schulter0, b.schulter1], panzer = int(b.panzer), module = [b.modul], spiel = b.get("spiel", true)}
 	for q in ["det", "waffenfarbe", "mit_ort"]:
 		if b.has(q): o[q] = b[q]
 	var f := forme(o, f1, f2, li, fein, grenze); form = f; nr = f.nr; ruhe = f.ruhe; masse = f.masse; punkte = f.punkte; teile = f.teile
@@ -100,7 +103,7 @@ func aufbauen(b: Dictionary, f1: Color, f2: Color, li: Color, mat: Material, gro
 	for z in w.zonen: zonen[z] = [w.zonen[z], w.zonen[z]]
 	for p in ["arm0", "arm1", "schulter0", "schulter1"]:
 		var q := Daten.teil(p, b[p])
-		if q.has("schaden"): waffe[p] = {t = 0.0, mun = q.get("munition", -1), lad = 0.0, laden = 0.0, warm = 0.0, strahl = 0.0, ende = Vector3.ZERO}
+		if q.has("schaden"): waffe[p] = {t = 0.0, mun = q.get("munition", -1), lad = 0.0, laden = 0.0, warm = 0.0, hieb = 0.0, spur = [], strahl = 0.0, ende = Vector3.ZERO}
 	if waffe.has("schulter1"): schulterwahl = 1
 	stoss_vorrat = stossmenge()
 	if sk == null:
@@ -133,6 +136,10 @@ func anteil(z: String) -> float: return clampf(zonen[z][0] / zonen[z][1], 0.0, 1
 func tick(dt: float, ein: Dictionary) -> void:
 	if tot: _fallen(dt); return
 	zeit += dt; getroffen = maxf(0.0, getroffen - dt); offen = maxf(0.0, offen - dt); seit_schuss += dt; schildblitz = maxf(0.0, schildblitz - dt * 3.0)
+	if gelaehmt > 0.0:
+		gelaehmt -= dt
+		if gelaehmt <= 0.0: gelaehmt = 0.0; emp_schutz = EMP_SCHUTZ
+	else: emp_schutz = maxf(0.0, emp_schutz - dt)
 	# Hitze
 	if aus > 0.0:
 		aus -= dt; hitze = maxf(35.0, hitze - dt * 30.0)
@@ -146,7 +153,7 @@ func tick(dt: float, ein: Dictionary) -> void:
 		if kampf: kampf.einheit_beginnt(self)
 	# Schild
 	schild_kaputt = maxf(0.0, schild_kaputt - dt)
-	schild_an = ein.get("schild", false) and hat_schild() >= 0 and schild_kaputt <= 0.0 and aus <= 0.0 and offen <= 0.0
+	schild_an = ein.get("schild", false) and hat_schild() >= 0 and schild_kaputt <= 0.0 and aus <= 0.0 and offen <= 0.0 and gelaehmt <= 0.0
 	if schild_an: schild = maxf(0.0, schild - 0.03 * w.schild_voll * dt)
 	elif schild_kaputt <= 0.0: schild = minf(w.schild_voll, schild + w.schild_lad * dt)
 	if schild <= 0.0 and schild_kaputt <= 0.0: schild_kaputt = 6.0; schild = 0.0; schild_an = false
@@ -161,16 +168,27 @@ func tick(dt: float, ein: Dictionary) -> void:
 	# Waffen
 	for p in waffe:
 		var s: Dictionary = waffe[p]; var q := Daten.teil(p, bau[p]); s.t = maxf(0.0, s.t - dt); s.strahl = maxf(0.0, s.strahl - dt); s.warm = maxf(0.0, s.warm - dt * (0.0 if s.strahl > 0.0 else 1.5))
+		if s.hieb > 0.0:
+			var vor: float = s.hieb; s.hieb = maxf(0.0, s.hieb - dt / HIEB)
+			if vor > 0.5 and s.hieb <= 0.5 and kampf and hat(p) and gelaehmt <= 0.0: kampf.hieb(self, p, q, ein.ziel)
+			s.spur.append(muendung(p))
+		elif not s.spur.is_empty(): s.spur.clear()
 		if q.has("munition") and s.mun <= 0:
-			s.lad += dt / (q.nachladen * w.takt)
+			s.lad += dt / (q.nachladen * w.lader)
 			if s.lad >= 1.0: s.mun = q.munition; s.lad = 0.0
 	_laufen(dt, ein)
 	bewegen(dt, ein.ziel)
-	if aus <= 0.0 and offen <= 0.0 and not schild_an:
+	if aus <= 0.0 and offen <= 0.0 and gelaehmt <= 0.0 and not schild_an:
 		for i in 2: _feuern("arm%d" % i, ein.get("feuer", false), dt, ein.ziel)
 		_feuern("schulter%d" % schulterwahl, ein.get("feuer2", false), dt, ein.ziel)
 	elif waffe.has("arm0") or waffe.has("arm1"):
 		for p in waffe: waffe[p].laden = 0.0
+
+const EMP_DAUER := 2.0; const EMP_SCHUTZ := 8.0; const HIEB := 0.34      # Sekunden (Nico, MX-W11: 3 = a)
+# EMP-Treffer. false = geschuetzt oder schon gelaehmt
+func laehmen() -> bool:
+	if tot or gelaehmt > 0.0 or emp_schutz > 0.0: return false
+	gelaehmt = EMP_DAUER; stoss = 0.0; v = Vector3.ZERO; schild_an = false; return true
 
 func schulter_wechseln() -> void:
 	var a := 1 - schulterwahl
@@ -188,10 +206,10 @@ func _feuern(p: String, will: bool, dt: float, ziel: Vector3) -> void:
 			s.laden = 0.001
 			if kampf: kampf.laedt(self, p)
 		return
-	if p.begins_with("arm") and bau[p] == "gatling": laufv[i] = move_toward(laufv[i], 28.0 if will else 0.0, dt * (90.0 if will else 30.0))
+	if p.begins_with("arm") and Daten.wie(p, bau[p]) == "gatling": laufv[i] = move_toward(laufv[i], 28.0 if will else 0.0, dt * (90.0 if will else 30.0))
 	if not will or s.t > 0.0 or s.mun == 0: return
 	if p.begins_with("arm") and not ausgerichtet[i]: return
-	if bau[p] == "gatling" and laufv[i] < 26.0: return      # Laeufe muessen erst anlaufen
+	if Daten.wie(p, bau[p]) == "gatling" and laufv[i] < 26.0: return      # Laeufe muessen erst anlaufen
 	_schuss(p, q, s, i, ziel)
 
 func _schuss(p: String, q: Dictionary, s: Dictionary, i: int, ziel: Vector3) -> void:
@@ -202,7 +220,7 @@ func _schuss(p: String, q: Dictionary, s: Dictionary, i: int, ziel: Vector3) -> 
 		if hitze >= 100.0:
 			hitze = 100.0; aus = 2.4
 			if kampf: kampf.notaus(self)
-	if p.begins_with("arm"): rueck[i] = {"kanone": 0.45, "schiene": 0.7, "plasma": 0.3, "laser": 0.0, "spritze": 0.03}.get(bau[p], 0.07)
+	if p.begins_with("arm"): rueck[i] = {"kanone": 0.45, "schiene": 0.7, "plasma": 0.3, "laser": 0.0, "spritze": 0.03, "schwer": 0.5, "zwilling": 0.2, "emp": 0.35, "klinge": 0.0}.get(bau[p], 0.07)
 	if kampf: kampf.schuss(self, p, bau[p], q, muendung(p), ziel)
 
 # Ort der Muendung in der Welt
@@ -251,18 +269,18 @@ func _laufen(dt: float, ein: Dictionary) -> void:
 	var lauf: Vector3 = ein.get("lauf", Vector3.ZERO); lauf.y = 0.0
 	if lauf.length() > 1.0: lauf = lauf.normalized()
 	if aus > 0.0: lauf *= 0.45
-	if offen > 0.0: lauf = Vector3.ZERO
+	if offen > 0.0 or gelaehmt > 0.0: lauf = Vector3.ZERO
 	var tempo: float = w.tempo * gr * ein.get("tempo", 1.0) * (0.5 if zonen.unten[0] <= 0.0 else 1.0) * (0.55 if schild_an else 1.0)
 	stoss_pause -= dt
 	if stoss_pause <= 0.0 and stoss_vorrat < stossmenge(): stoss_vorrat += 1; stoss_pause = fw.pause
-	if ein.get("stoss", false) and stoss <= 0.0 and stoss_vorrat > 0 and aus <= 0.0 and offen <= 0.0:
+	if ein.get("stoss", false) and stoss <= 0.0 and stoss_vorrat > 0 and aus <= 0.0 and offen <= 0.0 and gelaehmt <= 0.0:
 		stoss_ri = lauf.normalized() if lauf.length() > 0.2 else -vorn(); stoss_ri.y = 0.0; stoss_ri = stoss_ri.normalized()
 		stoss = 0.30; stoss_vorrat -= 1; stoss_pause = fw.pause
 		if kampf: kampf.stoss_beginnt(self)
 	var soll := lauf * tempo
 	var zy := atan2(-(ein.ziel.x - global_position.x), -(ein.ziel.z - global_position.z))
 	# Rumpf dreht zum Ziel
-	var dr := deg_to_rad(fw.dreh if spieler else ein.get("dreh", 120.0)) * (0.35 if offen > 0.0 or aus > 0.0 else 1.0)
+	var dr := deg_to_rad(fw.dreh if spieler else ein.get("dreh", 120.0)) * (0.35 if offen > 0.0 or aus > 0.0 else 1.0) * (0.0 if gelaehmt > 0.0 else 1.0)
 	rumpf = rotate_toward(rumpf, zy, dr * dt)
 	if fw.wende:
 		if lauf.length() > 0.1:
@@ -283,7 +301,7 @@ func _laufen(dt: float, ein: Dictionary) -> void:
 		stoss -= dt; v = stoss_ri * (fw.stoss * gr / 0.30)
 		if stoss <= 0.0: v = stoss_ri * maxf(tempo * 0.8, 4.0)
 	else: v = v.move_toward(soll, fw.beschl * dt * (1.6 if lauf.length() < 0.1 or v.dot(soll) < 0.0 else 1.0))
-	if ein.has("zwang"): v = ein.zwang
+	if ein.has("zwang") and gelaehmt <= 0.0: v = ein.zwang
 	global_position += v * dt; global_position.y = 0.0
 	if kampf: kampf.begrenzen(self)
 
@@ -345,7 +363,7 @@ func bewegen(dt: float, ziel: Vector3) -> void:
 		if bau["arm%d" % i] == "schild":
 			soll = R.basis * Basis(Vector3.UP, x * (0.30 if schild_an else -0.10)) * Basis(Vector3.RIGHT, 0.12 if schild_an else -0.35)
 			ausgerichtet[i] = false
-		elif offen > 0.0 or aus > 0.0 or tot: soll = R.basis * Basis(Vector3.RIGHT, -0.75); ausgerichtet[i] = false
+		elif offen > 0.0 or aus > 0.0 or gelaehmt > 0.0 or tot: soll = R.basis * Basis(Vector3.RIGHT, -0.75); ausgerichtet[i] = false
 		else:
 			var d := (zl - E)
 			if d.length() > 0.5:
@@ -360,6 +378,8 @@ func bewegen(dt: float, ziel: Vector3) -> void:
 			armlage[i] = Basis(a.slerp(z, 1.0 if dt <= 0.0 or an < 0.001 else minf(1.0, 9.0 * dt / an)))
 		rueck[i] = lerpf(rueck[i], 0.0, 1.0 - exp(-9.0 * dt))
 		var F := Transform3D(armlage[i], E + (armlage[i] as Basis).z * rueck[i])
+		if waffe.has("arm%d" % i) and waffe["arm%d" % i].hieb > 0.0:      # Hieb: der Arm zieht von aussen oben nach innen unten durch
+			var u := smoothstep(0.0, 1.0, 1.0 - waffe["arm%d" % i].hieb); F.basis = F.basis * Basis(Vector3.UP, x * lerpf(-1.0, 1.15, u)) * Basis(Vector3.RIGHT, lerpf(0.35, -0.75, u))
 		var weg := ab.has("arm%d" % i)
 		_setze("arm%d" % i, A, weg); _setze("unterarm%d" % i, F, weg)
 		if nr.has("dreh%d" % i):

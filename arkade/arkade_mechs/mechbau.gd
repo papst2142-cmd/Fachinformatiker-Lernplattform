@@ -85,13 +85,15 @@ func baue(o: Dictionary) -> void:
 		var x := -1.0 if i == 0 else 1.0
 		_arm(Vector3(x * R.sx, R.sy, 0), x, s, (o.get("arme", ["", ""]) as Array)[i], i)
 		var art: String = (o.get("schultern", ["", ""]) as Array)[i]
-		if art != "":
-			b.knochen(nr["rumpf"])
-			var tt := T(Vector3(x * R.wp[0], R.wp[1], R.wp[2]))
-			b.dreh(tt, [[0.34 * s, -0.42 * s], [0.30 * s, 0.0], [0.40 * s, 0.06 * s], [0.40 * s, 0.20 * s], [0.01, 0.22 * s]], DK, Bau.METALL, 14)
-			var dp := tt * Vector3(0, 0.60 * s, 0); K("schulter%d" % i, Transform3D(Basis(), dp))
-			waffe(Transform3D(Basis().scaled(Vector3.ONE * s * 0.92), dp), art, "schulter%d" % i)
+		if art != "": _schulterwaffe(x, i, art, R)
 	t = Transform3D()
+
+func _schulterwaffe(x: float, i: int, art: String, R: Dictionary) -> void:
+	var s: float = R.s; b.knochen(nr["rumpf"])
+	var tt := T(Vector3(x * R.wp[0], R.wp[1], R.wp[2]))
+	b.dreh(tt, [[0.34 * s, -0.42 * s], [0.30 * s, 0.0], [0.40 * s, 0.06 * s], [0.40 * s, 0.20 * s], [0.01, 0.22 * s]], DK, Bau.METALL, 14)
+	var dp := tt * Vector3(0, 0.60 * s, 0); K("schulter%d" % i, Transform3D(Basis(), dp))
+	waffe(Transform3D(Basis().scaled(Vector3.ONE * s * 0.92), dp), art, "schulter%d" % i)
 
 func _taille(hy: float, r: float) -> void: b.dreh(T(Vector3(0, hy, 0)), [[0.62 * r, -0.12], [0.70 * r, -0.02], [0.70 * r, 0.14], [0.58 * r, 0.22], [0.50 * r, 0.42]], DK, Bau.METALL, 20)
 # ---------------------------------------------------------------- Beine

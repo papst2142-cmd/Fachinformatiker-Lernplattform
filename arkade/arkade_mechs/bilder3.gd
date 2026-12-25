@@ -6,7 +6,7 @@ var eff: Eff
 var marken := {}
 var b := Bau.new()
 const ROT := Kampf.ROT; const CREME := Kampf.CREME; const GLUT := Kampf.GLUT
-const HELD := {rahmen = "zange", unten = "zweibein", arm0 = "schild", arm1 = "gatling", schulter0 = "moerser", schulter1 = "raketen", motor = "3", steuerung = "2", zielhilfe = "2", modul = "kuehler", panzer = "0"}
+const HELD := {rahmen = "zange", unten = "zweibein", arm0 = "schild", arm1 = "gatling", schulter0 = "moerser", schulter1 = "raketen", motor = "3", steuerung = "2", zielhilfe = "2", modul = "kuehler", panzer = "0", spiel = false}
 func start(a: PackedStringArray) -> void:
 	cam = Camera3D.new(); add_child(cam); cam.far = 400; cam.near = 0.05; cam.current = true
 	eff = Eff.new(); eff.cam = cam; add_child(eff); seed(11)
@@ -248,6 +248,13 @@ func nahbild(a: PackedStringArray) -> void:
 	_halle(); var q: Array = RAHMENBILD[a[3]]; var w := float(a[4]); var zi: Vector2 = q[4] if q.size() > 4 else Vector2(30, 2.5); var h := mech(q[0].merged({det = 1}), O_, w, Vector3(sin(deg_to_rad(-w)) * zi.x, zi.y, -cos(deg_to_rad(w)) * zi.x), q[1], q[2], q[3], 1.0, 1.0); setz(h, STUFE[1])
 	var ls := float(a[9]) if a.size() > 9 else 1.0; Arena.spot(self, Vector3(-8 * ls, 15, -16), Vector3(0, 3.5, 0), Color(1.0, 0.92, 0.80), 36, 40, 36, true); Arena.spot(self, Vector3(8 * ls, 8, -14), Vector3(0, 4, 0), Color(0.75, 0.86, 1.0), 12, 34, 36, false); Arena.spot(self, Vector3(6 * ls, 13, 8), Vector3(0, 5, 0), Color(0.55, 0.72, 1.0), 40, 30, 36, false)
 	var y := float(a[5]); var sx := float(a[8]) if a.size() > 8 else 0.0; sicht(Vector3(sx, y + 1.0, -float(a[6])), Vector3(sx, y, 0), float(a[7]))
+# griff <datei> <rahmen> <arm 0/1> <kamera: seitlich,hoch,vor> <abstand> [waffe]: Nahbild einer Hand; mit Waffe in der Kampfhaltung
+func griff(a: PackedStringArray) -> void:
+	_halle(); var q: Array = RAHMENBILD[a[3]]; var w := 0.0; var tut := {}; var o: Dictionary = q[0].merged({det = 1})
+	if a.size() > 7: o = o.merged({spiel = true, arm0 = a[7], arm1 = a[7]}, true)
+	var h := mech(o, O_, w, Vector3(0, 4, -30), q[1], q[2], q[3], 1.0, 1.0, tut); setz(h, STUFE[1]); licht(); var k := a[5].split_floats(",")
+	var u: Transform3D = h.L[h.nr["unterarm" + a[4]]]; var o_ := h.global_transform * (u * Vector3(0, 0, -1.1 * h.masse.s)); if a.size() <= 7: o_ = h.global_transform * (h.L[h.nr["unterarm" + a[4]]] * (h.umk[h.nr["unterarm" + a[4]]] * (h.punkte["arm" + a[4]] as Vector3)))
+	Arena.spot(self, o_ + Vector3(-3, 5, -9), o_, Color(1.0, 0.95, 0.88), 30, 30, 30, false); sicht(o_ + Vector3(k[0], k[1], k[2]).normalized() * float(a[6]), o_, 30)
 # alle neuen Waffenformen an einer Wand, Seitenansicht, gleicher Massstab
 const TAFEL := [["kanone", 1.45], ["gatling", 1.0], ["schiene", 1.6], ["laser", 1.0], ["plasma", 0.7], ["spritze", 0.7], ["granat", 0.7], ["schwarm", 0.0], ["raketen", 0.0], ["moerser", 0.0], ["turm", 0.6], ["saege", 1.1], ["hammer", 0.9], ["schild", 0.0], ["kuppel", 0.0],
 	["mini", 0.8], ["sturm", 0.7], ["schwer", 1.3], ["praezision", 1.4], ["emp", 0.8], ["klinge", 1.5], ["faust", 0.6], ["klaue", 1.2], ["rotation", 1.3], ["doppel", 0.4], ["kasten9", 0.0], ["artillerie", 1.6], ["waben", 0.0]]

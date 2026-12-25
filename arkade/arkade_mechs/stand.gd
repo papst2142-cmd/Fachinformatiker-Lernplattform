@@ -16,14 +16,20 @@ func laden() -> void:
 	for k in alt.optionen: if not d.optionen.has(k): d.optionen[k] = alt.optionen[k]
 	for p in Daten.PLAETZE:
 		if not d.bau.has(p) or not Daten.TEILE[Daten.GRUPPE[p]].has(d.bau[p]): d.bau = Daten.START.bau.duplicate(); break
-	if not Daten.werte(d.bau).geht or not Daten.waehlbar("rahmen").has(d.bau.rahmen): d.bau = Daten.START.bau.duplicate()
+	if not Daten.werte(d.bau).geht or not Daten.waehlbar("rahmen").has(d.bau.rahmen) or Daten.umbau(d.bau, d.bau.rahmen) != d.bau: d.bau = Daten.START.bau.duplicate()
 func sichern() -> void:
 	var f := FileAccess.open(ort + ".neu", FileAccess.WRITE)
 	if f == null: return
 	f.store_string(JSON.stringify(d, " ")); f.close(); DirAccess.rename_absolute(ProjectSettings.globalize_path(ort + ".neu"), ProjectSettings.globalize_path(ort))
 # Warum geht der Einbau nicht? Leer = geht
+# So saehe der Bauplan mit diesem Teil aus; ein neuer Rahmen bringt seine Hauptwaffe mit
+func plan(platz: String, k: String) -> Dictionary:
+	if platz == "rahmen": return Daten.umbau(d.bau, k)
+	var b: Dictionary = d.bau.duplicate(); b[platz] = k; return b
 func hindernis(platz: String, k: String) -> String:
-	var b: Dictionary = d.bau.duplicate(); b[platz] = k; var w := Daten.werte(b)
+	var b := plan(platz, k); var w := Daten.werte(b)
+	if platz != "rahmen" and Daten.fest(d.bau.rahmen, platz) not in ["", k]: return "Hier sitzt die Hauptwaffe, sie ist fest verbaut"
+	if platz != "rahmen" and Daten.teil(platz, k).get("nur", d.bau.rahmen) != d.bau.rahmen: return "Passt nur an den Rahmen %s" % Daten.TEILE.rahmen[Daten.teil(platz, k).nur].n
 	if not w.motor_passt: return "Motor Stufe %d passt nicht in den Rahmen %s" % [Daten.teil("motor", b.motor).stufe, Daten.teil("rahmen", b.rahmen).n]
 	if w.rest < 0: return "Dem Motor fehlen %d Energie" % -w.rest
 	if not Daten.frei(d.lager, d.bau, platz, k):
@@ -38,7 +44,7 @@ func einbauen(platz: String, k: String) -> bool:
 	if not Daten.frei(d.lager, d.bau, platz, k):
 		var t := Daten.teil(platz, k); d.kronen -= t.k; d.stahl -= t.s; d.kupfer -= t.get("c", 0)
 		var n: String = Daten.GRUPPE[platz] + ":" + k; d.lager[n] = d.lager.get(n, 0) + 1
-	d.bau[platz] = k; sichern(); return true
+	d.bau = plan(platz, k); sichern(); return true
 # Ergebnis eintragen; Rueckgabe {best, platz, neu}
 func eintragen(e: Dictionary) -> Dictionary:
 	d.kronen += e.kronen; d.stahl += e.stahl; d.kupfer += e.kupfer; var n := str(e.nummer); d.versuche[n] = int(d.versuche.get(n, 0)) + 1; var r := {}

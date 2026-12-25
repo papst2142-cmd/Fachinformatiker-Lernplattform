@@ -22,6 +22,9 @@ func tick(dt: float) -> Dictionary:
 	var hin := s.global_position - m.global_position; hin.y = 0.0; var ab := hin.length(); var ri := hin / maxf(ab, 0.01); var quer := ri.cross(Vector3.UP)
 	var wackel := Vector3(sin(uhr * 1.3) * 1.3, sin(uhr * 1.9) * 0.6, cos(uhr * 1.1) * 1.3)
 	var ein := {lauf = Vector3.ZERO, ziel = s.global_position + Vector3(0, s.rumpfhoehe() * 0.85, 0) + wackel, dreh = d.dreh, tempo = 0.55}
+	if m.gelaehmt > 0.0:      # EMP: der angefangene Angriff ist hin, danach braucht er kurz
+		if zustand != "warten": zustand = "warten"; rest = []; t = d.pause * 0.5
+		t = maxf(t, 0.4); return ein
 	if m.offen > 0.0: zustand = "warten"; t = maxf(t, 0.8); return ein
 	match zustand:
 		"warten":

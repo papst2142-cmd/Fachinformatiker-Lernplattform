@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # Erzeugt alle Klaenge und die zwei Musikschleifen selbst (nur gerechnet, keine fremden Aufnahmen). Aufruf: python3 klang.py <zielordner>
 import sys,os,wave,subprocess,numpy as np
-SR=44100; Z=np.random.default_rng(7); ziel=sys.argv[1]; os.makedirs(ziel,exist_ok=True)
+SR=44100; Z=np.random.default_rng(7); ziel=sys.argv[1]; NUR=set(sys.argv[2:]); os.makedirs(ziel,exist_ok=True)
 def t(d): return np.arange(int(SR*d))/SR
 def rausch(d): return Z.uniform(-1,1,int(SR*d))
 def filt(x,lo=0,hi=20000,w=.25):       # weiches Bandfilter ueber die Frequenzen
@@ -21,6 +21,7 @@ def satt(x,g): return np.tanh(x*g)/np.tanh(g)
 def metall(d,fs,k): return sum(np.sin(2*np.pi*f*t(d)+i)*np.exp(-t(d)*k*(1+i*.35)) for i,f in enumerate(fs))/len(fs)
 L={}
 def raus(n,x,laut=.8):
+    if NUR and n not in NUR: return
     x=x-np.mean(x); m=int(SR*.004); x[-m:]*=np.linspace(1,0,m); x=x/np.abs(x).max()*laut; w=wave.open(f'{ziel}/{n}.wav','wb'); w.setnchannels(1); w.setsampwidth(2); w.setframerate(SR); w.writeframes((x*32767).astype('<i2').tobytes()); w.close(); L[n]=(len(x)/SR,np.sqrt(np.mean(x**2)))
 def bumm(d,f0,f1,k,rk,hi): return mix(d,(0,1,gleit(f0,f1,d,.5)*np.exp(-t(d)*k)),(0,.8,filt(rausch(d),40,hi)*np.exp(-t(d)*rk)))
 raus('klick',mix(.06,(0,1,aus(np.sin(2*np.pi*1500*t(.05)),110)),(0,.4,aus(filt(rausch(.03),2000,8000),160))),.35)
@@ -90,5 +91,12 @@ def werkm(setz,b,T):
         for s in (0,2.5): setz(a+s,filt(KICK,30,700),.45)
         setz(a+2,AMB,.12,.3); setz(a+.75+(q%3)*.5,HUT,.08,-.4); setz(a,filt(saege(note(ak[0]-12),b*3.6,6)*np.exp(-t(b*3.6)*.9),30,320),.28)
 for n,(bpm,T,f) in {'musik_kampf':(128,32,kampfm),'musik_werkstatt':(92,16,werkm)}.items():
+    if NUR and n not in NUR: continue
     y=schleife(bpm,T,f); p=subprocess.run(['ffmpeg','-loglevel','error','-y','-f','f32le','-ar',str(SR),'-ac','2','-i','-','-c:a','libvorbis','-q:a','4',f'{ziel}/{n}.ogg'],input=y.T.astype('<f4').tobytes()); L[n]=(y.shape[1]/SR,np.sqrt(np.mean(y**2)))
+# ---- Waffen aus MX-5, eigener Zufall: die Klaenge davor bleiben gleich
+Z=np.random.default_rng(23)
+raus('schwer',hall(satt(mix(.5,(0,1,bumm(.45,240,52,10,15,3600)),(0,.4,metall(.2,[380,720,1310],30))),2.4),.5,.3,3000),.85)
+raus('klinge',an(satt(mix(.46,(0,1,(gleit(150,70,.44)+.6*gleit(302,143,.44)+.3*gleit(760,240,.44))*np.sin(np.pi*t(.44)/.44)**1.3),(.02,.45,filt(rausch(.4),900,7000)*np.sin(np.pi*t(.4)/.4)**2)),1.5),.01),.6)
+raus('emp',hall(satt(mix(.6,(0,1,gleit(60,620,.16,1.6)*np.linspace(.2,1,int(SR*.16))),(.14,1,gleit(1500,80,.42,.4)*np.exp(-t(.42)*8)),(.14,.5,aus(filt(rausch(.3),1200,9000),18))),1.8),.4,.25),.75)
+raus('gelaehmt',an(satt(mix(1.5,(0,1,gleit(520,40,1.2,.6)*np.exp(-t(1.2)*2)),*[(.05+.13*i,.6,aus(filt(rausch(.07),1800,9500),45)) for i in range(10)],(0,.35,np.sign(np.sin(2*np.pi*50*t(1.3)))*np.exp(-t(1.3)*2))),1.6),.005),.65)
 for n in L: print(f'{n:16} {L[n][0]:6.2f} s  Lautheit {20*np.log10(L[n][1]):6.1f} dB')

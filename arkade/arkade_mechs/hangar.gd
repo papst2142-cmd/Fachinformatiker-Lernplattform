@@ -177,7 +177,7 @@ func bildname(p: String, k: String) -> String:
 func _platz(p: String, fokus := true) -> void:
 	platz = p; wahl = stand.d.bau[p]
 	for c in karten.get_children(): karten.remove_child(c); c.queue_free()
-	var alle: Dictionary = Daten.waehlbar(Daten.GRUPPE[p]); var br := minf(268.0, (1112.0 - 12.0 * (alle.size() - 1)) / alle.size())
+	var alle: Dictionary = Daten.waehlbar(Daten.GRUPPE[p], stand.d.bau.rahmen, p); var br := minf(268.0, (1112.0 - 12.0 * (alle.size() - 1)) / alle.size())
 	for k in alle:
 		var b := _knopf(""); b.custom_minimum_size = Vector2(br, 178); b.name = "k_" + (k if k != "" else "leer"); b.pressed.connect(func(): klang.spiel("klick", -8.0); _waehlen(k)); b.draw.connect(_karte_malen.bind(b, k)); karten.add_child(b)
 	_waehlen(wahl); auffrischen()
@@ -202,7 +202,7 @@ func _karte_malen(b: Button, k: String) -> void:
 		Stil.text(b, Vector2(4, 133), u, g2, Stil.B, 2, W - 8, HORIZONTAL_ALIGNMENT_CENTER)
 		var pr := "eingebaut" if ist else ("im Lager" if hat else "%s Kronen" % Stil.geld(t.k)); Stil.text(b, Vector2(4, 161), pr, g2, Stil.G if ist else (Stil.C if hat else Stil.O), 2, W - 8, HORIZONTAL_ALIGNMENT_CENTER)
 		if t.has("sa"): b.draw_circle(Vector2(W - 14, 14), 6, Daten.ARTEN[t.sa].f)
-func _probebau() -> Dictionary: var b: Dictionary = stand.d.bau.duplicate(); b[platz] = wahl; return b
+func _probebau() -> Dictionary: return stand.plan(platz, wahl)
 func _waehlen(k: String) -> void:
 	wahl = k; zeigen(_probebau())
 	for c in karten.get_children(): c.queue_redraw()

@@ -6,7 +6,7 @@ var bilder := {}
 var tafel := Stil.tafel(); var tafel_an := Stil.tafel(20, Color(0.14, 0.11, 0.07, 0.88), Stil.O, 3); var tafel_w := Stil.tafel(20)
 func _init(kampf: Kampf) -> void:
 	k = kampf; mouse_filter = Control.MOUSE_FILTER_IGNORE; set_anchors_preset(Control.PRESET_FULL_RECT)
-	for n in ["kanone", "gatling", "schiene", "raketen", "moerser", "schild", "laser", "plasma", "spritze"]: bilder[n] = load("res://tex/teil_%s.png" % n)
+	for n in ["kanone", "gatling", "schiene", "raketen", "moerser", "schild", "laser", "plasma", "spritze", "mini", "schwer", "zwilling", "klinge", "emp", "kasten9"]: bilder[n] = load("res://tex/teil_%s.png" % n)
 func farbe(u: float) -> Color: return Color(0.35, 0.37, 0.40, 0.5) if u <= 0.0 else (Stil.R if u < 0.34 else (Stil.O if u < 0.67 else Stil.G))
 func eck(r: Rect2, rad: float, f: Color) -> void: var s := StyleBoxFlat.new(); s.bg_color = f; s.set_corner_radius_all(int(rad)); draw_style_box(s, r)
 # Umriss des Mechs, spiegel = Gegner von vorn gesehen
@@ -94,7 +94,7 @@ func waffen() -> Array:   # [Bild, Name, Text, an, Anteil bereit, tot]
 		if art == "schild": o.append([bilder[art], "Schild", "%d %%" % roundi(100.0 * s.schild / s.w.schild_voll), s.schild_an, (s.schild / s.w.schild_voll), s.ab.has(p) or s.schild_kaputt > 0.0]); continue
 		var w: Dictionary = s.waffe[p]; var u: float = 1.0 - w.t / (t.takt * s.w.takt) if t.takt > 0.5 else 1.0
 		if w.mun == 0: u = w.lad
-		o.append([bilder[art], t.n.replace("Schienenkanone", "Schiene").replace("Raketenwerfer", "Raketen").replace("Lasergewehr", "Laser").replace("Plasmawerfer", "Plasma").replace("Säurespritze", "Säure"), str(maxi(w.mun, 0)) if t.has("munition") else "", p.begins_with("arm") or int(p.right(1)) == s.schulterwahl, clampf(u, 0.0, 1.0), s.ab.has(p), Daten.ARTEN[t.sa].f])
+		o.append([bilder[art], t.n.replace("Schienenkanone", "Schiene").replace("Raketenwerfer", "Raketen").replace("Lasergewehr", "Laser").replace("Plasmawerfer", "Plasma").replace("Säurespritze", "Säure").replace("Leichte Gatling", "Gatling").replace("Schwergewehr", "Schwer").replace("Zwillingsrohr", "Zwilling").replace("Laserschwert", "Schwert").replace("EMP-Gewehr", "EMP").replace("Raketenkasten", "Raketen"), str(maxi(w.mun, 0)) if t.has("munition") else "", p.begins_with("arm") or int(p.right(1)) == s.schulterwahl, clampf(u, 0.0, 1.0), s.ab.has(p), Daten.ARTEN[t.sa].f])
 	return o
 func _aussen(W: float, H: float) -> void:
 	var s := k.spieler; var g := k.gegner; var d := k.d

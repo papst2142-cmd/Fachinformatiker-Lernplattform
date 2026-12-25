@@ -33,6 +33,16 @@ func kampf(a: PackedStringArray) -> void:
 	for q in Mech.vorrat: print("MECH ", Mech.vorrat[q].dreiecke, " fein ", Mech.vorrat[q].fein, " Schatten ", Mech.vorrat[q].schatten.surface_get_array_len(0) / 3, " ", q.left(70))
 	get_tree().quit()
 const BAUTEN := {
+	"scout": {rahmen = "scout", unten = "zweibein", arm0 = "", arm1 = "mini", schulter0 = "", schulter1 = "", motor = "1", steuerung = "1", zielhilfe = "1", modul = "", panzer = "0"},
+	"scout2": {rahmen = "scout", unten = "zweibein", arm0 = "klinge", arm1 = "mini", schulter0 = "", schulter1 = "raketen", motor = "2", steuerung = "1", zielhilfe = "1", modul = "kuehler", panzer = "1"},
+	"scout3": {rahmen = "scout", unten = "raeder", arm0 = "emp", arm1 = "mini", schulter0 = "moerser", schulter1 = "raketen", motor = "2", steuerung = "2", zielhilfe = "2", modul = "kuehler", panzer = "2"},
+	"bastion": {rahmen = "bastion", unten = "zweibein", arm0 = "", arm1 = "zwilling", schulter0 = "kasten9", schulter1 = "kasten9", motor = "1", steuerung = "1", zielhilfe = "1", modul = "", panzer = "0"},
+	"bastion2": {rahmen = "bastion", unten = "ketten", arm0 = "laser", arm1 = "kanone", schulter0 = "kasten9", schulter1 = "kasten9", motor = "2", steuerung = "2", zielhilfe = "1", modul = "kuehler", panzer = "2"},
+	"bastion3": {rahmen = "bastion", unten = "vierbein", arm0 = "emp", arm1 = "laser", schulter0 = "kasten9", schulter1 = "kasten9", motor = "3", steuerung = "2", zielhilfe = "3", modul = "huelle", panzer = "3"},
+	"titan1": {rahmen = "titan", unten = "zweibein", arm0 = "", arm1 = "schwer", schulter0 = "", schulter1 = "", motor = "1", steuerung = "1", zielhilfe = "1", modul = "", panzer = "0"},
+	"titan2": {rahmen = "titan", unten = "zweibein", arm0 = "klinge", arm1 = "schwer", schulter0 = "", schulter1 = "raketen", motor = "2", steuerung = "2", zielhilfe = "2", modul = "kuehler", panzer = "2"},
+	"titan3": {rahmen = "titan", unten = "vierbein", arm0 = "emp", arm1 = "schwer", schulter0 = "moerser", schulter1 = "raketen", motor = "3", steuerung = "2", zielhilfe = "2", modul = "kuehler", panzer = "2"},
+	"beste": {rahmen = "titan", unten = "zweibein", arm0 = "schwer", arm1 = "schwer", schulter0 = "moerser", schulter1 = "raketen", motor = "4", steuerung = "3", zielhilfe = "3", modul = "kuehler", panzer = "4"},
 	"start": {rahmen = "niete", unten = "zweibein", arm0 = "", arm1 = "kanone", schulter0 = "", schulter1 = "", motor = "1", steuerung = "1", zielhilfe = "1", modul = "", panzer = "0"},
 	"start+": {rahmen = "niete", unten = "zweibein", arm0 = "gatling", arm1 = "kanone", schulter0 = "", schulter1 = "", motor = "1", steuerung = "1", zielhilfe = "1", modul = "", panzer = "1"},
 	"real1": {rahmen = "niete", unten = "zweibein", arm0 = "laser", arm1 = "kanone", schulter0 = "", schulter1 = "", motor = "2", steuerung = "1", zielhilfe = "1", modul = "", panzer = "1"},
@@ -78,19 +88,20 @@ func groesse(_a: PackedStringArray) -> void:
 					if f.dreiecke + sch > g[0] + g[1]: g = [f.dreiecke, sch, f.fein, f.det, str(ar, su)]
 			print("GROESSE %s %s %s ms %d" % [ra, un, g, Time.get_ticks_msec() - t0])
 	get_tree().quit()
-# teile <ordner>   freigestellte Vorschaubilder aller Teile fuer Hangar und Kampfanzeige
+# teile <ordner> [namen,...]   freigestellte Vorschaubilder aller Teile fuer Hangar und Kampfanzeige
 func teile(a: PackedStringArray) -> void:
 	var v := SubViewport.new(); v.size = Vector2i(420, 260); v.transparent_bg = true; v.msaa_3d = Viewport.MSAA_4X; v.render_target_update_mode = SubViewport.UPDATE_ALWAYS; v.own_world_3d = true; add_child(v)
 	var w := WorldEnvironment.new(); w.environment = Arena.umwelt("empty_warehouse_01.hdr", 1.0); w.environment.ssao_enabled = false; w.environment.glow_enabled = false; v.add_child(w)
 	var l := DirectionalLight3D.new(); v.add_child(l); l.rotation_degrees = Vector3(-40, 205, 0); l.light_energy = 2.4
 	var c := Camera3D.new(); v.add_child(c); c.projection = Camera3D.PROJECTION_ORTHOGONAL; c.position = Vector3(0, 0, -40); c.rotation_degrees = Vector3(0, 180, 0); c.current = true
 	var B := Basis.from_euler(Vector3(deg_to_rad(-14), deg_to_rad(35), 0)); var R := Kampf.ROT; var C := Kampf.CREME
-	for u in ["zweibein", "vierbein", "ketten", "raeder", "kanone", "gatling", "schiene", "raketen", "moerser", "schild", "niete", "feile", "meissel", "ramme", "amboss", "hochofen", "motor", "steuerung", "zielhilfe", "kuehler", "duese", "platten", "flicker", "panzer", "laser", "plasma", "spritze", "huelle"]:
+	var NW := ["mini", "schwer", "zwilling", "klinge", "emp", "kasten9"]
+	for u in a[2].split(",") if a.size() > 2 else PackedStringArray(NEU + NW + ["zweibein", "vierbein", "ketten", "raeder", "kanone", "gatling", "schiene", "raketen", "moerser", "schild", "niete", "feile", "meissel", "ramme", "amboss", "hochofen", "motor", "steuerung", "zielhilfe", "kuehler", "duese", "platten", "flicker", "panzer", "laser", "plasma", "spritze", "huelle"]):
 		var n := Node3D.new(); v.add_child(n); var b := Bau.new(); b.schatten = false; var ST := MechBau.ST; var DK := MechBau.DK
 		if u in ["zweibein", "vierbein", "ketten", "raeder", "hover"]:
 			var me := Chassis.new(b, Transform3D(), R, C, Kampf.GLUT); me.det = 1; me.K("unten", Transform3D()); me.call("_" + u, {"zweibein": 3.65, "vierbein": 3.3, "ketten": 2.2, "raeder": 2.0, "hover": 3.2}[u], 1.0, 1.0, {})
 		elif u in SPIELBAR:
-			var me := Chassis.new(b, Transform3D(), R, C, Kampf.GLUT); me.det = 1; me.baue({rahmen = u, unten = "zweibein", arme = ["", ""], schultern = ["", ""], det = 1})
+			var me: Chassis = (Entwurf if u in NEU else Chassis).new(b, Transform3D(), R, C, Kampf.GLUT); me.det = 1; var pl := Daten.umbau(BAUTEN.start, u) if u in NEU else {arm0 = "", arm1 = "", schulter0 = "", schulter1 = ""}; me.baue({spiel = true, rahmen = u, unten = "zweibein", arme = [pl.arm0, pl.arm1], schultern = [pl.schulter0, pl.schulter1], det = 1})
 		else:
 			match u:
 				"motor":
@@ -119,8 +130,11 @@ func teile(a: PackedStringArray) -> void:
 				"flicker":
 					b.dreh(Transform3D(Basis(), Vector3(-0.8, -1.0, 0)), [[0.6, 0.0], [0.6, 0.2], [0.35, 0.4], [0.3, 0.6]], R, Bau.LACK, 22); b.stab(Vector3(-0.8, -0.4, 0), Vector3(-0.3, 0.8, 0), 0.18, ST, Bau.METALL, 14); b.dreh(Bau.zw(Vector3(-0.3, 0.8, -0.3), Vector3(-0.3, 0.8, 0.3)), [[0.01, -0.35], [0.32, -0.3], [0.32, 0.3], [0.01, 0.35]], C, Bau.LACK, 18); b.stab(Vector3(-0.3, 0.8, 0), Vector3(0.9, 0.3, 0), 0.15, ST, Bau.METALL, 14); b.dreh(Bau.zw(Vector3(0.9, 0.3, 0), Vector3(1.15, -0.4, 0)), [[0.2, -0.45], [0.22, -0.1], [0.06, 0.37]], R, Bau.LACK, 16); b.dreh(Transform3D(Basis(), Vector3(1.17, -0.45, 0)), [[0.01, -0.12], [0.12, 0.0], [0.01, 0.12]], Color(0.5, 0.8, 1.0), Bau.GLAS, 12, 4.0)
 				_:
-					var me := Chassis.new(b, Transform3D(), R, C, Kampf.GLUT); me.det = 1; me.waffe(Transform3D(), u)
-			B = Basis.from_euler(Vector3(deg_to_rad(-10), deg_to_rad(68), 0)) if u in ["kanone", "gatling", "schiene", "raketen", "moerser", "schild", "laser", "plasma", "spritze"] else Basis.from_euler(Vector3(deg_to_rad(-22), deg_to_rad(28), 0))
+					var me := Chassis.new(b, Transform3D(), R, C, Kampf.GLUT); me.det = 1
+					if u in NW: me = Entwurf.new(b, Transform3D(), R, C, Kampf.GLUT); me.ra = "bastion"; me.det = 1
+					if u == "zwilling": (me as Entwurf)._zwillingsrohr(Transform3D(), 1.0, 1.0)
+					else: me.waffe(Transform3D(), u)
+			B = Basis.from_euler(Vector3(deg_to_rad(-10), deg_to_rad(68), 0)) if u in ["kanone", "gatling", "schiene", "raketen", "moerser", "schild", "laser", "plasma", "spritze"] + NW else Basis.from_euler(Vector3(deg_to_rad(-22), deg_to_rad(28), 0))
 		b.rein(n, m.mat); var bx := AABB(b.v[0], Vector3.ZERO)
 		if u in ["zweibein", "vierbein", "ketten", "raeder"]: B = Basis.from_euler(Vector3(deg_to_rad(-14), deg_to_rad(35), 0))
 		if u in ["panzer", "platten"]: B = Basis.from_euler(Vector3(deg_to_rad(-16), deg_to_rad(-62 if u == "panzer" else -48), 0))
@@ -158,8 +172,9 @@ func pruefen(a: PackedStringArray) -> void:
 	print("PRUEFUNG %s: %d Fehler" % [a[1], rot]); get_tree().quit(1 if rot else 0)
 func _kampf(bau: Dictionary, nr := 0) -> Kampf:
 	var k := Kampf.new(); m.add_child(k); k.bauen(m.mat, m.klang, bau, nr, false); k.set_process(false); return k
-const SPIELBAR := ["niete", "feile", "meissel", "ramme", "amboss", "hochofen"]
-# Alle Spieler-Bauplaene fuer Bewegung und Schuss: 6 Rahmen x 4 Unterteile
+const NEU := ["scout", "bastion", "titan"]      # im Testprogramm waehlbar
+const SPIELBAR := ["scout", "bastion", "titan", "niete", "feile", "meissel", "ramme", "amboss", "hochofen"]
+# Alle Spieler-Bauplaene fuer Bewegung und Schuss: 9 Rahmen x 4 Unterteile
 func _plaene() -> Array:
 	var o := []
 	for r in SPIELBAR:
@@ -169,7 +184,8 @@ func _plaene() -> Array:
 func _schussfehler(schief: float) -> Array:
 	var weit := 0.0; var zahl := 0
 	for b in _plaene():
-		for w in ["kanone", "gatling", "laser", "plasma", "spritze", "schiene"]:
+		for w in ["kanone", "gatling", "laser", "plasma", "spritze", "schiene", "emp", "mini", "schwer", "zwilling"]:
+			if Daten.TEILE.arm[w].get("nur", b.rahmen) != b.rahmen: continue
 			var bb: Dictionary = b.merged({arm0 = w, arm1 = "", schulter0 = "", schulter1 = "", zielhilfe = "3"}, true); var k := _kampf(bb); k.phase = "kampf"; k.gegner.global_position = Vector3(20, 0, 24); var sp := k.spieler
 			for z in [Vector3(0, 0.0, 2), Vector3(-9, 6.0, -8), Vector3(8, 3.0, -20)]:
 				k.geschosse.clear(); var g0: int = sp.gefeuert; sp.hitze = 0.0; sp.aus = 0.0; var art0: float = Daten.TEILE.arm[w].streu
@@ -260,8 +276,8 @@ func p_schaden() -> void:
 	sagt("  Gegenprobe: Projektil auf Verbund ist nicht gleich Projektil auf Stahl", Daten.GEGEN_PANZER.verbund.projektil != Daten.GEGEN_PANZER.stahl.projektil)
 # 6  Die Leiter ist mit selbst verdientem Geld zu schaffen, auch fuer schwache Spieler
 const EINKAUF := [["arm0:kanone"], ["motor:2", "arm0:laser", "schulter1:raketen", "panzer:1"], ["rahmen:?", "modul:kuehler", "schulter1:raketen", "schulter0:moerser", "panzer:2"]]
-func p_leiter() -> void: _leiter("feile")
-func p_leiter2() -> void: _leiter("meissel")
+func p_leiter() -> void: _leiter("bastion")
+func p_leiter2() -> void: _leiter("titan")
 func _leiter(kauf: String) -> void:
 	for gut in [0.4, 0.9]:
 		var zeiten := []; var meist := 0
@@ -275,13 +291,13 @@ func _leiter(kauf: String) -> void:
 				vers += 1; k.free()
 			meist = maxi(meist, vers); zeiten.append(roundi(s.d.leiter)); if nr < 3: zeiten.append(-1)
 		sagt("Leiter mit %s zu schaffen, Koennen %.1f" % [kauf, gut], not zeiten.has(-1), "Sekunden %s, hoechstens %d Kaempfe" % [zeiten, meist])
-	var k2 := _kampf(BAUTEN.start, 0); k2.eingabe = func(_dt): return {lauf = Vector3.ZERO}
+	var k2 := _kampf(BAUTEN.scout, 0); k2.eingabe = func(_dt): return {lauf = Vector3.ZERO}
 	var t2 := 0.0
 	while k2.phase != "ende" and t2 < 300.0: k2.takt(1.0 / 60.0); k2.eff.l.clear(); t2 += 1.0 / 60.0
 	sagt("  Gegenprobe: wer nichts tut, verliert", k2.spieler.tot, "nach %.0f s" % k2.zeit); k2.free()
 # 9  Die Trefferformen passen zum sichtbaren Netz: Strahlen gegen das Netz und gegen die Kapseln
 func _deckung(ra: String, form_von: String) -> Array:
-	var f := Mech.forme({rahmen = ra, unten = "zweibein", arme = ["", ""], schultern = ["", ""], panzer = 0, module = [""], det = 1}, Kampf.ROT, Kampf.CREME, Kampf.GLUT, 0.5); var o := []; seed(4)
+	var f := Mech.forme({spiel = true, rahmen = ra, unten = "zweibein", arme = ["", ""], schultern = ["", ""], panzer = 0, module = [""], det = 1}, Kampf.ROT, Kampf.CREME, Kampf.GLUT, 0.5); var o := []; seed(4)
 	for teil in ["rumpf", "arm0", "arm1"]:
 		var k: int = f.nr[teil]; var tm: TriangleMesh = f.bau.teilnetz([k], Vector3.ZERO).generate_triangle_mesh(); var R: Transform3D = f.ruhe[k]; var e: float = f.masse.r if teil == "rumpf" else f.masse.s
 		var L := Trefferform.liste(form_von, "rumpf" if teil == "rumpf" else "arm", -1.0 if teil == "arm0" else 1.0); var bx: AABB = f.bau.teilnetz([k], Vector3.ZERO).get_aabb().grow(0.3); var netz := 0; var beide := 0; var nur := 0
@@ -309,6 +325,18 @@ func p_rahmen() -> void:
 			var k := _kampf(BAUTEN.real2.merged({rahmen = ra}, true), 0); var g := k.gegner; g.rumpf = 0.0; k.phase = "kampf"; k.spieler.global_position = g.global_position + Vector3(0, 0, -z); var r0: float = g.zonen.rumpf[0]
 			k._wirkt(g, "rumpf", 20.0, "wucht", g.global_position, Vector3.FORWARD, k.spieler, "kanone", Vector3.ZERO, false); e.append(r0 - g.zonen.rumpf[0]); k.free()
 		sagt("Von hinten %s: %s" % ["staerker" if ra == "feile" else "gleich (Gegenprobe)", ra], is_equal_approx(e[1], e[0] * (1.25 if ra == "feile" else 1.0)), "%.1f vorn, %.1f hinten" % e)
+	for ra in ["scout", "titan"]:
+		var e := []
+		for z in [30.0, -30.0]:
+			var k := _kampf(BAUTEN[{"scout": "scout", "titan": "titan1"}[ra]], 0); var g := k.gegner; g.rumpf = 0.0; k.phase = "kampf"; k.spieler.global_position = g.global_position + Vector3(0, 0, -z); var r0: float = g.zonen.rumpf[0]
+			k._wirkt(g, "rumpf", 20.0, "wucht", g.global_position, Vector3.FORWARD, k.spieler, "kanone", Vector3.ZERO, false); e.append(r0 - g.zonen.rumpf[0]); k.free()
+		sagt("Von hinten %s: %s" % ["staerker" if ra == "scout" else "gleich (Gegenprobe)", ra], is_equal_approx(e[1], e[0] * (1.25 if ra == "scout" else 1.0)), "%.1f vorn, %.1f hinten" % e)
+	var la := []      # Nachladezeit des leeren Raketenkastens
+	for ra in ["bastion", "titan"]:
+		var k := _kampf(BAUTEN.bastion.merged({rahmen = ra}, true), 0); var sp := k.spieler; sp.waffe.schulter1.mun = 0; var t := 0.0
+		while sp.waffe.schulter1.mun == 0 and t < 30.0: sp.tick(1.0 / 60.0, {ziel = Vector3(0, 3, -20)}); t += 1.0 / 60.0
+		la.append(t); k.free()
+	sagt("Bastion laedt Raketen in 75 % der Zeit", absf(la[0] / la[1] - 0.75) < 0.01, "%.2f s statt %.2f s" % la)
 	for ra in ["ramme", "hochofen"]:
 		var k := _kampf(BAUTEN.real2.merged({rahmen = ra}, true), 0); k.phase = "kampf"; k.gegner.global_position = Vector3(0, 0, 0); k.spieler.global_position = Vector3(0, 0, 6.0); k.ki.d = k.ki.d.duplicate(); k.ki.d.feuer = 0.0; k.ki.t = 99.0; var r0: float = k.gegner.zonen.rumpf[0]; var i := 0; k.eingabe = func(_dt): i += 1; return {lauf = Vector3(0, 0, -1), stoss = true}
 		for q in 25: k.takt(1.0 / 60.0)
@@ -316,10 +344,68 @@ func p_rahmen() -> void:
 	for ra in ["amboss", "hochofen"]:
 		var k := _kampf(BAUTEN.real2.merged({rahmen = ra, arm0 = "schild"}, true), 0); var sp := k.spieler; sp.rumpf = 0.0; sp.schild_an = true; var seite := sp.schild_deckt(sp.global_position + Vector3(10, 0, 0)); var vorn := sp.schild_deckt(sp.global_position + Vector3(0, 0, -10)); var hinten := sp.schild_deckt(sp.global_position + Vector3(0, 0, 10)); k.free()
 		sagt("Schild deckt %s: %s" % ["auch die Seite" if ra == "amboss" else "nur vorn (Gegenprobe)", ra], vorn and not hinten and seite == (ra == "amboss"))
+# 11 EMP: 2 s weder laufen noch schiessen, danach 8 s Schutz, der Schild haelt es ab
+func p_emp() -> void:
+	var trifft := func(k: Kampf, wand := false) -> void: k._wirkt(k.gegner, "rumpf", 5.0, "energie", k.gegner.global_position + Vector3(0, 4, 0), Vector3.FORWARD, k.spieler, "emp", Vector3.ZERO, wand)
+	for emp in [true, false]:
+		var k := _kampf(BAUTEN.scout3, 0); k.phase = "kampf"; var g := k.gegner; k.spieler.global_position = Vector3(18, 0, 18); k.eingabe = func(_dt): return {lauf = Vector3.ZERO}
+		for i in 240: k.takt(1.0 / 60.0); k.spieler.zonen.rumpf[0] = 9999.0
+		k.bahn(g.global_position, Vector3.FORWARD, 4.0, 1.0, 10.0, g, "arm1"); if emp: trifft.call(k)
+		var bahnen_weg: bool = k.bahnen.filter(func(b): return is_same(b.von, g) and b.nach <= 0.0).is_empty(); var p0 := g.global_position; var s0 := g.gefeuert; var weg := 0.0; var dauer := 0.0; var neue := 0
+		for i in 108: k.takt(1.0 / 60.0); weg = maxf(weg, g.global_position.distance_to(p0)); neue = maxi(neue, k.bahnen.size())
+		var still: bool = weg < 0.05 and g.gefeuert == s0 and neue == 0; dauer = 1.8
+		while g.gelaehmt > 0.0 and dauer < 9.0: k.takt(1.0 / 60.0); dauer += 1.0 / 60.0
+		if emp:
+			sagt("EMP laehmt: kein Schritt, kein Schuss, Angriffe fallen aus", still and bahnen_weg, "%.2f m, %d Schuesse" % [weg, g.gefeuert - s0]); sagt("EMP dauert 2 s", absf(dauer - 2.0) < 0.04, "%.2f s" % dauer)
+			var frueh := 0.0
+			for i in 900:
+				trifft.call(k); if g.gelaehmt > 0.0: break
+				g.zonen.rumpf[0] = 9999.0; k.takt(1.0 / 60.0); frueh += 1.0 / 60.0
+			sagt("Danach 8 s Schutz", absf(frueh - 8.0) < 0.05, "%.2f s" % frueh); p0 = g.global_position; g.gelaehmt = 0.0; g.emp_schutz = 0.0; weg = 0.0
+			for i in 200: k.takt(1.0 / 60.0); weg = maxf(weg, g.global_position.distance_to(p0))
+			sagt("Danach laeuft er wieder", weg > 1.0, "%.1f m" % weg)
+		else: sagt("  Gegenprobe: ohne EMP bewegt er sich oder schiesst", not still, "%.2f m, %d Schuesse" % [weg, g.gefeuert - s0])
+		k.free()
+	var k := _kampf(BAUTEN.scout3, 1); trifft.call(k); var h := k.gegner.gelaehmt; k.gegner.huelle = 0.0; trifft.call(k); sagt("Huellschild haelt EMP ab, ohne ihn wirkt es", h == 0.0 and k.gegner.gelaehmt > 0.0); k.free()
+	k = _kampf(BAUTEN.scout3, 2); trifft.call(k, true); sagt("Frontschild haelt EMP ab", k.gegner.gelaehmt == 0.0); k.free()
+# 12 Das Laserschwert trifft nur in Reichweite
+func p_schwert() -> void:
+	for ab in [6.0, 24.0]:
+		var k := _kampf(BAUTEN.scout2, 0); k.phase = "kampf"; k.gegner.global_position = Vector3.ZERO; k.spieler.global_position = Vector3(0, 0, ab); k.spieler.rumpf = 0.0; k.spieler.kurs = 0.0; var r0: float = k.gegner.zonen.values().reduce(func(a, z): return a + z[0], 0.0); var sp := k.spieler; sp.waffe.erase("arm1")
+		for i in 50: sp.tick(1.0 / 60.0, {ziel = Vector3(0, 4, 0), feuer = true}); sp.global_position = Vector3(0, 0, ab)
+		var r1: float = k.gegner.zonen.values().reduce(func(a, z): return a + z[0], 0.0); sagt("Schwert auf %d m: %s" % [ab, "Treffer" if ab < 10.0 else "nichts (Gegenprobe)"], (r1 < r0) == (ab < 10.0), "%.0f Schaden, %d Hiebe" % [r0 - r1, sp.gefeuert]); k.free()
+# 13 Jede Handwaffe sitzt im Griff: Mitte und Richtung des Griffstuecks gegen die geschlossene Faust, in jedem Bild von Gehen, Schiessen, Schlagen
+func _griffe(versatz: Vector3) -> Array:
+	var weit := 0.0; var schief := 0.0; var bilder := 0; var haende := 0; var wo := ""; Mech.vorrat.clear(); Entwurf.griff_versatz = versatz
+	for ra in Entwurf.ARTEN:
+		for w in ["schwer", "emp", "klinge", "sturm"]:
+			var h := Mech.new(); add_child(h); h.aufbauen(BAUTEN.titan1.merged({rahmen = ra, arm0 = w, arm1 = w}, true), Kampf.ROT, Kampf.CREME, Kampf.GLUT, m.mat, 1.0, 0.3)
+			var F: Array = h.masse.get("faeuste", []); haende += F.size()
+			if F.is_empty() and ra not in ["scout", "spider"]: weit = 99.0; wo = ra + " ohne Faust"
+			for n in 150:
+				var u := n / 25.0; h.tick(1.0 / 60.0, {lauf = Vector3(sin(u), 0, -1), ziel = h.global_position + Vector3(sin(u * 2.0) * 14.0, 4.0 + 3.0 * cos(u), -14), feuer = true, stoss = n == 90}); h.hitze = 0.0; bilder += 1
+				for i in F.size():
+					var f: Dictionary = F[i]; var g: Dictionary = h.masse.griffe.filter(func(q): return q.wo == w)[i]; var A: Transform3D = h.L[f.kn] * h.umk[f.kn]; var B: Transform3D = h.L[g.kn] * h.umk[g.kn]
+					var d: float = (A * (f.p as Vector3)).distance_to(B * (g.p as Vector3)); var q := rad_to_deg((A.basis * (f.a as Vector3)).angle_to(B.basis * (g.a as Vector3)))
+					if d > weit: weit = d; wo = ra + " " + w
+					schief = maxf(schief, q)
+			h.free()
+	for ra in ["titan", "phantom", "specter"]:      # Bildhaltung der Vorbilder
+		var f := Mech.forme({rahmen = ra, unten = "raeder" if ra == "specter" else "zweibein", arme = ["", ""], schultern = ["", ""], panzer = 0, module = [""], det = 0}, Kampf.ROT, Kampf.CREME, Kampf.GLUT, 0.3)
+		for e in f.masse.faeuste:
+			var best := 99.0; var sch := 0.0; haende += 1
+			for g in f.masse.griffe: if (g.p as Vector3).distance_to(e.p) < best: best = g.p.distance_to(e.p); sch = rad_to_deg((g.a as Vector3).angle_to(e.a))
+			if best > weit: weit = best; wo = ra + " Bildhaltung"
+			schief = maxf(schief, sch)
+	Entwurf.griff_versatz = Vector3.ZERO; Mech.vorrat.clear(); return [weit, schief, haende, bilder, wo]
+func p_griff() -> void:
+	var g := _griffe(Vector3.ZERO); sagt("Jede Handwaffe sitzt fest im Griff", g[0] < 0.02 and g[1] < 1.0, "%d Haende, %d Bilder, groesster Abstand %.3f m, %.1f Grad, %s" % [g[2], g[3], g[0], g[1], g[4]])
+	var s := _griffe(Vector3(0, 0.05, 0)); sagt("  Gegenprobe: 5 cm neben der Hand faellt auf", s[0] >= 0.02, "%.3f m" % s[0])
+	s = _griffe(Vector3(-0.04, 0.44, -0.10)); sagt("  Gegenprobe: alte Lage des Titan-Gewehrs faellt auf", s[0] >= 0.02, "%.2f m" % s[0])
 # 7  Alle Texte passen in ihre Felder
 func p_text() -> void:
 	var f := []; var alt := Daten.rahmenwahl
-	for w in [["niete", "feile", "meissel"], ["ramme", "amboss", "hochofen"]]: Daten.rahmenwahl = w; f.append_array(_texte())
+	for w in [["scout", "bastion", "titan"], ["niete", "feile", "meissel"], ["ramme", "amboss", "hochofen"]]: Daten.rahmenwahl = w; f.append_array(_texte())
 	Daten.rahmenwahl = alt
 	sagt("Texte passen", f.is_empty(), str(f)); sagt("  Gegenprobe: zu langer Name faellt auf", Stil.breite("Schienenkanone Schienenkanone", 19, 3) > 120)
 func _texte() -> Array:
