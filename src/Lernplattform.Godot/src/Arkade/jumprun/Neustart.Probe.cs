@@ -11,7 +11,7 @@ namespace Lernplattform.GodotSpiel.Arkade.Jumprun;
 /// <c>--alle-waffen</c> gibt sie nur, <c>--level 1-2</c> beginnt in diesem Level, <c>--rutschen</c> kann schon alle Bewegungen, <c>--licht</c> schaltet ueberall das Licht ein, <c>--dunkel</c> laesst es auch dort aus, wo ein Riese es einschaltet,
 /// <c>--bilder ordner s1,s2,…</c> speichert Bilder zu diesen Sekunden und beendet, <c>--messen</c> meldet Dreiecke und Zeichenaufrufe, <c>--abfahrt</c>
 /// faehrt dazu das ganze Level ohne Spielregeln ab (oben und in den Gaengen darunter, alle Gegner an) und beendet,
-/// <c>--hologramm</c> laesst Nachtweih dauernd stehen, <c>--nah x,y,abstand[,drehung,neigung]</c> stellt die Kamera davor, <c>--ziel grad</c> zielt und schießt fest in diese Richtung,
+/// <c>--hologramm</c> laesst Nachtweih dauernd stehen, <c>--nah x,y,abstand[,drehung,neigung]</c> stellt die Kamera davor, <c>--mit-maus</c> spielt den Durchlauf mit echten Tasten- und Mausereignissen, <c>--ziel grad</c> zielt und schießt fest in diese Richtung,
 /// <c>--trefferprobe</c> (mit <c>--lauf</c>) misst Stocken und Ausschlag der Kamera je Treffer und beendet nach dem Lauf,
 /// <c>--muendungsprobe</c> prueft, ob jeder Schuss aus der gezeichneten Muendung kommt (geht auch ohne Fenster),
 /// <c>--eingabeprobe</c> spielt mit gestellten Tasten, Controller und (mit <c>--touch</c>) Fingern und meldet je Punkt gut oder FEHLER.
@@ -55,6 +55,8 @@ public sealed partial class Neustart
         _waffeNr = int.TryParse(Wert("--waffe"), out var w) ? w : -1;
         (_alleWaffen, _messen) = (_waffeNr >= 0 || a.Contains("--alle-waffen"), a.Contains("--messen"));
         _abfahrt = a.Contains("--abfahrt");
+        _mitMaus = a.Contains("--mit-maus");
+        _zeigerWeit = float.TryParse(Wert("--mit-maus"), CultureInfo.InvariantCulture, out var zw) ? zw : 7;
         if (_messen)
         {
             // weniger Bildpunkte rechnen: die Auswahl der vereinfachten Modelle haengt nur an der Fenstergroesse
@@ -140,8 +142,52 @@ public sealed partial class Neustart
         }
     }
 
+    private bool _mitMaus, _linkeMaustaste;
+    private float _zeigerWeit;
+    private readonly Dictionary<Key, bool> _gedrueckt = [];
+
+    /// <summary>
+    /// <c>--mit-maus [Meter]</c>: Der gespeicherte Durchlauf wird mit echten Ereignissen gespielt, Tasten fuer Laufen, Springen und Aktion, der Zeiger zielt nach
+    /// vorn (so viele Meter vor die Figur), die linke Maustaste schießt. Braucht ein Fenster und <c>--fixed-fps 120</c> (ein Bild = ein Rechenschritt); je feiner das Fenster, desto genauer der Zeiger.
+    /// </summary>
+    private void MitMausSpielen()
+    {
+        // ohne Bild, sonst dauert ein Durchlauf ohne Grafikchip viele Minuten
+        GetViewport().Disable3D = true;
+        _sperre = 0;
+        var i = _lauf.Schritte / Griffe.Schritte;
+        var g = i < _griffe.Length ? Griffe.Lesen(_lauf, _griffe[i] - '0', _lauf.Schritte % Griffe.Schritte) : new Eingabe(1, false, false, false, false, false);
+        void Taste(Key k, bool an)
+        {
+            if (_gedrueckt.GetValueOrDefault(k) != an)
+            {
+                _gedrueckt[k] = an;
+                Input.ParseInputEvent(new InputEventKey { Keycode = k, PhysicalKeycode = k, Pressed = an });
+            }
+        }
+        Taste(Key.D, g.X > 0);
+        Taste(Key.A, g.X < 0);
+        Taste(Key.Space, g.Springen);
+        Taste(Key.F, g.Aktion);
+        Taste(Key.K, g.Waffe);
+        var ort = GetViewport().GetMousePosition();
+        // Maustaste gehalten oder, je nach Einstellung, einmal angetippt
+        if (Halten ? _linkeMaustaste != g.Schiessen && _lauf.WaffeNr >= 0 : _linkeMaustaste || (_lauf.WaffeNr >= 0 && !_dauerfeuer))
+        {
+            _linkeMaustaste = !_linkeMaustaste;
+            Input.ParseInputEvent(new InputEventMouseButton { ButtonIndex = MouseButton.Left, Pressed = _linkeMaustaste, Position = ort, GlobalPosition = ort });
+        }
+        Input.FlushBufferedEvents();
+        var seite = g.X != 0 ? Math.Sign(g.X) : _lauf.Blick;
+        Input.WarpMouse(_kamera.UnprojectPosition(new(_lauf.X + (seite * _zeigerWeit), _lauf.Y + Lauf.Anschlag, 0)).Round());
+    }
+
     private Eingabe ProbeEingabe(Eingabe e)
     {
+        if (_mitMaus)
+        {
+            return e;
+        }
         if (_zielGrad is { } grad)
         {
             // stehende Aufnahme: in diese Richtung zielen und schießen

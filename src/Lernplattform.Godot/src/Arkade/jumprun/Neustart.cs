@@ -527,6 +527,12 @@ public sealed partial class Neustart : ArkadeSpiel
 
     private void Takten(float dt)
     {
+        if (_mitMaus)
+        {
+            // die ersten Bilder ohne Rechenschritt: Zeiger und Maustaste stehen dann schon
+            dt = _zeit < 0.3f ? 0 : dt;
+            MitMausSpielen();
+        }
         _sperre -= dt;
         var frei = _sperre <= 0;
         var r = ArkadeEingabe.Richtung();
