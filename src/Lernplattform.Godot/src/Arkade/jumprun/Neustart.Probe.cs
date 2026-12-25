@@ -19,6 +19,7 @@ namespace Lernplattform.GodotSpiel.Arkade.Jumprun;
 public sealed partial class Neustart
 {
     private string _griffe = "", _bilder = "";
+    private bool _griffeSchiessen = true;
     private readonly Queue<float> _bildZeiten = [];
     private float _bei = float.NaN, _hoehe = 1.5f;
     private bool _alleWaffen, _messen, _eingabeprobe, _abfahrt, _unten, _holoProbe;
@@ -36,7 +37,7 @@ public sealed partial class Neustart
     {
         var a = OS.GetCmdlineUserArgs();
         string? Wert(string name, int n = 1) => Array.IndexOf(a, name) is >= 0 and var i && i + n < a.Length ? a[i + n] : null;
-        _griffe = Wert("--lauf") is { } datei ? FileAccess.GetFileAsString(datei).Trim() : "";
+        (_griffe, _griffeSchiessen) = Griffe.Gespeichert(Wert("--lauf") is { } datei ? FileAccess.GetFileAsString(datei) : "");
         _bilder = Wert("--bilder") ?? "";
         foreach (var s in (Wert("--bilder", 2) ?? "").Split(',', StringSplitOptions.RemoveEmptyEntries))
         {
@@ -157,7 +158,7 @@ public sealed partial class Neustart
         GetViewport().Disable3D = true;
         _sperre = 0;
         var i = _lauf.Schritte / Griffe.Schritte;
-        var g = i < _griffe.Length ? Griffe.Lesen(_lauf, _griffe[i] - '0', _lauf.Schritte % Griffe.Schritte) : new Eingabe(1, false, false, false, false, false);
+        var g = i < _griffe.Length ? Griffe.Lesen(_lauf, _griffe[i] - '0', _lauf.Schritte % Griffe.Schritte, _griffeSchiessen) : new Eingabe(1, false, false, false, false, false);
         if (i == _griffe.Length + 30 && _trefferprobe)
         {
             // der Durchlauf ist zu Ende und das Ziel nicht erreicht
@@ -211,8 +212,8 @@ public sealed partial class Neustart
             _dauerfeuer |= _waffeNr >= 0;
             return _waffeNr >= 0 ? e with { Schiessen = true } : e;
         }
-        _dauerfeuer = _lauf.WaffeNr >= 0;
-        return Griffe.Lesen(_lauf, _griffe[i] - '0', _lauf.Schritte % Griffe.Schritte);
+        _dauerfeuer = _griffeSchiessen && _lauf.WaffeNr >= 0;
+        return Griffe.Lesen(_lauf, _griffe[i] - '0', _lauf.Schritte % Griffe.Schritte, _griffeSchiessen);
     }
 
     private void Abfahren()

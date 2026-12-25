@@ -44,12 +44,23 @@ public sealed class ArkadeNeustartWeltTests
     public void Level_IstOhneTrefferZuSchaffen(string kennung, bool ohnePing)
     {
         var l = new Lauf(Alle[kennung], W) { OhnePing = ohnePing };
-        foreach (var g in ArkadeNeustartSuche.Lesen(File.ReadAllText(Path.Combine(Daten, $"{kennung}_{(ohnePing ? "ohne" : "mit")}.txt"))))
-        {
-            ArkadeNeustartSuche.Spielen(l, g, !OhneSchiessen(kennung));
-        }
+        var text = File.ReadAllText(Path.Combine(Daten, $"{kennung}_{(ohnePing ? "ohne" : "mit")}.txt"));
+        Assert.Equal(!OhneSchiessen(kennung), Griffe.Gespeichert(text).Schiessen);
+        ArkadeNeustartSuche.Abspielen(l, text);
         Assert.True(l.Geschafft, $"stehen geblieben bei x {l.X}");
         Assert.Equal((0, 0), (l.Treffer, l.Stuerze));
+    }
+
+    /// <summary>
+    /// Ob geschossen wird, gehoert zum gespeicherten Durchlauf: der Weg mit Ping durch 1-2 ist ohne Schießen aufgenommen. Wird dabei geschossen, liegen andere
+    /// Huellen im Weg, und er kommt nicht an.
+    /// </summary>
+    [Fact]
+    public void Durchlauf_OhneSchiessen_KommtMitSchuessenNichtAn()
+    {
+        var l = new Lauf(Alle["1-2"], W);
+        ArkadeNeustartSuche.Abspielen(l, File.ReadAllText(Path.Combine(Daten, "1-2_mit.txt")), true);
+        Assert.False(l.Geschafft);
     }
 
     /// <summary>

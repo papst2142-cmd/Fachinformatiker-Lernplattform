@@ -129,8 +129,17 @@ internal static class ArkadeNeustartSuche
         }
     }
 
-    /// <summary>Als Text: je Griff ein Zeichen.</summary>
-    public static string Text(int[] weg) => string.Concat(weg.Select(g => g.ToString(CultureInfo.InvariantCulture)));
+    /// <summary>Als Text: je Griff ein Zeichen, davor das Kennzeichen, wenn nicht geschossen wird.</summary>
+    public static string Text(int[] weg, bool schiessen = true) => (schiessen ? "" : Griffe.OhneSchiessen.ToString()) + string.Concat(weg.Select(g => g.ToString(CultureInfo.InvariantCulture)));
 
-    public static IEnumerable<int> Lesen(string text) => text.Trim().Select(c => c - '0');
+    /// <summary>Spielt einen gespeicherten Durchlauf genau so, wie ihn auch das Programm mit <c>--lauf</c> spielt.</summary>
+    public static void Abspielen(Lauf l, string text, bool? schiessen = null)
+    {
+        foreach (var g in Lesen(text))
+        {
+            Spielen(l, g, schiessen ?? Griffe.Gespeichert(text).Schiessen);
+        }
+    }
+
+    public static IEnumerable<int> Lesen(string text) => Griffe.Gespeichert(text).Folge.Select(c => c - '0');
 }

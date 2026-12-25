@@ -10,6 +10,12 @@ public static class Griffe
     private static readonly (float X, bool Sprung, bool Aktion)[] Alle =
         [(1, false, false), (1, true, false), (0, false, false), (0, true, false), (-1, false, false), (-1, true, false), (1, false, true), (0, false, true)];
 
+    /// <summary>Steht dieses Zeichen vorn, wird im ganzen Durchlauf nicht geschossen: abgeschossene Gegner bleiben als Huelle liegen, mit Schuessen kaeme die Figur anders voran.</summary>
+    public const char OhneSchiessen = '-';
+
+    /// <summary>Gespeicherter Durchlauf: seine Griffe und ob dabei geschossen wird.</summary>
+    public static (string Folge, bool Schiessen) Gespeichert(string text) => text.Trim() is var t && t.StartsWith(OhneSchiessen) ? (t[1..], false) : (t, true);
+
     public static int Anzahl(Level l) => l.Stampfen ? Alle.Length : l.Rutschen ? Alle.Length - 1 : 6;
 
     /// <summary>Eingabe im Schritt <paramref name="i"/> des Zeichens; steht etwas davor, wird die Aktion von selbst gedrueckt.</summary>
