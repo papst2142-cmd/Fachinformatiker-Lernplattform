@@ -25,8 +25,10 @@ public sealed partial class Meereswelt
         ("zapfen", 10), ("kruste", 8), ("frost", 16), ("kiel", 2), ("bims", 10), ("koeder_klein", 6), ("koederlicht", 8), ("welle", 6), ("schiffsschraube", 2), ("baggerkopf", 2),
         ("eisberg", 1), ("riss", 3), ("brocken", 20), ("schlot_gross", 3), ("deckel", 3), ("deckel_zu", 3), ("lavabombe", 8), ("faenger", 1), ("kiefer", 1), ("krake", 1), ("tentakel", 180), ("saugnapf", 60),
         ("auge", 2), ("spalte", 5), ("geroell", 4), ("rauch", 90),
-        ("g_muraene", 1), ("g_muraenenfels", 1), ("g_kugelfisch", 1), ("g_barrakuda", 8), ("g_robbe", 1), ("g_hai", 1), ("g_maehne", 1), ("g_glutaal", 1), ("g_eisenschnecke", 1),
-        ("g_spuckfisch", 1), ("g_glutblase", 3), ("g_viperfisch", 1), ("g_schleimaal", 1), ("g_schleim", 4), ("g_staatsglied", 18), ("g_muell", 2), ("g_kormoran", 1), ("g_blase", 6), ("g_wollkrabbe", 5),
+        // die 15 Tiere (ARK-62): so viele, wie davon gleichzeitig im Bild sein koennen (zwei Reihen Barrakudas, zwei Ketten Staatsquallen, zwei Zuege Krabben)
+        ("g_muraene", 3), ("g_muraenenfels", 3), ("g_kugelfisch", 3), ("g_barrakuda", 2 * Regeln.Barrakudas), ("g_robbe", 2), ("g_hai", 2), ("g_maehne", 3), ("g_maehne_faeden", 3),
+        ("g_glutaal", 3), ("g_eisenschnecke", 4), ("g_spuckfisch", 3), ("g_glutblase", 9), ("g_viperfisch", 3), ("g_schleimaal", 3), ("g_schleim", 12), ("g_staatsglied", 2 * Regeln.StaatsGlieder),
+        ("g_muell", 4), ("g_kormoran", 2), ("g_blase", 24), ("g_wollkrabbe", 2 * Regeln.Wollkrabben),
     ];
 
     /// <summary>Kulisse der neuen Landschaften: bei Nacht so dunkel wie Fels und Klippen.</summary>

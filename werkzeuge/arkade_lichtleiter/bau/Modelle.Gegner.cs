@@ -3,7 +3,7 @@ using Godot;
 namespace Lichtleiter.Bau;
 
 /// <summary>
-/// VORSCHLAG ARK-45 (Plan SS-18): je Gebiet drei neue Gegnerarten. Alle schauen nach links (-x, dem Boot entgegen), die Seite zur Kamera ist +z.
+/// Die 15 Tiere (Plan SS-18, gebaut nach ARK-62): je Gebiet drei. Alle schauen nach links (-x, dem Boot entgegen), die Seite zur Kamera ist +z.
 /// Farbregel: Orange/Rot = Gefahr, Gelb = Schallziel, gelber Griffring = greifen. Tiere werden nur vertrieben, nie verletzt.
 /// </summary>
 public static partial class Modelle
@@ -19,6 +19,7 @@ public static partial class Modelle
         yield return ("g_robbe", Robbe());
         yield return ("g_hai", Hai());
         yield return ("g_maehne", Maehne());
+        yield return ("g_maehne_faeden", MaehneFaeden());
         // Feuergrund (16 bis 20)
         yield return ("g_glutaal", Glutaal());
         yield return ("g_eisenschnecke", Eisenschnecke());
@@ -183,20 +184,30 @@ public static partial class Modelle
         return n;
     }
 
-    /// <summary>Loewenmaehnenqualle: rot-oranger Schirm 1,4 m, darunter ein Vorhang aus langen Nesselfaeden bis 6 m tief (Gefahr).</summary>
+    /// <summary>Loewenmaehnenqualle: rot-oranger Schirm 1,4 m (der Vorhang aus Nesselfaeden ist ein eigenes Modell, damit er wachsen kann).</summary>
     private static Netz Maehne()
     {
         var n = new Netz();
         n.Mit("#c8502a", 0.35f).Ort(gx: 1.4f, gy: 0.8f, gz: 1.4f).Kugel(1f, 2, nur: p => p.Y > 0.02f);
         n.Mit("#e8a050", 0.3f).Ort(0, -0.05f, 0, gx: 1.1f, gy: 0.35f, gz: 1.1f).Kugel(1f, 1);
+        return n;
+    }
+
+    /// <summary>
+    /// Vorhang aus 26 Nesselfaeden unter dem Schirm (Gefahr, orange leuchtend), oben bei y 0, unten zwischen 0,7 und 1 (lang = 1): die Anzeige streckt
+    /// ihn in y so weit, wie die Faeden gerade herabhaengen (<c>MaehneSpitze</c>), die Dicke bleibt dabei gleich.
+    /// </summary>
+    private static Netz MaehneFaeden()
+    {
+        var n = new Netz();
         n.Mit("#ff7a3a", 0.6f).Ort();
         var z = new Random(21);
         for (var i = 0; i < 26; i++)
         {
             var x = -1.3f + (i * 0.1f);
             var t = (z.NextSingle() - 0.5f) * 0.6f;
-            var tief = 4.5f + (z.NextSingle() * 1.8f);
-            n.Stange(new(x, -0.1f, t), new(x + ((z.NextSingle() - 0.5f) * 0.6f), -tief, t), 0.025f, 0.008f, 3);
+            var tief = 0.7f + (z.NextSingle() * 0.3f);
+            n.Stange(new(x, 0f, t), new(x + ((z.NextSingle() - 0.5f) * 0.6f), -tief, t), 0.025f, 0.008f, 3);
         }
         return n;
     }

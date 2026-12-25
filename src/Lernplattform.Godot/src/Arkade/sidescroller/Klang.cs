@@ -38,6 +38,9 @@ public sealed partial class Klang(float laut, float musik) : Node
         [Ereignis.BossKommt] = "boss_kommt", [Ereignis.BossTreffer] = "boss_treffer", [Ereignis.BossBesiegt] = "boss_besiegt", [Ereignis.RissLeuchtet] = "riss", [Ereignis.SchlotGlueht] = "brodeln",
         [Ereignis.Ausbruch] = "ausbruch", [Ereignis.DeckelGegriffen] = "greifen", [Ereignis.DeckelFaellt] = "stein", [Ereignis.SchlotZu] = "schlot_zu", [Ereignis.FaengerNaht] = "faenger", [Ereignis.Maul] = "maul",
         [Ereignis.Geblendet] = "geblendet", [Ereignis.SchlagWarnt] = "schlag_warnt", [Ereignis.Schlag] = "schlag", [Ereignis.ArmLos] = "arm_los", [Ereignis.Tinte] = "tinte", [Ereignis.AugenAuf] = "augen_auf",
+        // die 15 Tiere (ARK-62): Warnung, Stupser, Greifen, Platzen, Zurueckweichen mit vorhandenen Toenen (ein Tier ist keine Maschine: kein neues Getoese)
+        [Ereignis.TierWarnt] = "schlag_warnt", [Ereignis.TierStupst] = "abprall", [Ereignis.TierGegriffen] = "greifen", [Ereignis.BlasePlatzt] = "bims",
+        [Ereignis.RingGeschluckt] = "verheddert", [Ereignis.TierZurueck] = "krabbe",
     };
 
     /// <summary>Gefahr-Spur je grossem Gegner (ab Abschnitt 11 hat jeder seine eigene, Plan SS-12 Abschnitt 4).</summary>

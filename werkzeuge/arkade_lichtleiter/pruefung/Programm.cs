@@ -65,10 +65,43 @@ if (args.Length >= 3)
     return 0;
 }
 
+// Gefahrendichte (Weisung ARK-62 Frage 4 a, Nico: kein Abschnitt darf leer wirken): auf Normal mindestens 7 Gefahren je Minute, nie laenger als
+// 15 s ohne Gefahr, mindestens 3 Arten (jede Tier-Sorte eine eigene Art). Bims zaehlt nicht (Bimsbrocken treiben nur). Wo ein grosser Gegner kommt,
+// zaehlt das Ende nach ihm nicht als Luecke (die Arena haelt das Signal an).
+static (bool Gut, string Text) Dichte(Abschnitt a)
+{
+    string[] gefahren = ["krabbe", "qualle", "mine", "netz", "anker", "ventil", "bohrer", "stroemung", "knaeuel", "faellt", "sog", "koeder", "eisfinger", "kiel", "boss", "tier"];
+    var g = a.Vorkommen.Where(v => gefahren.Contains(v.Art)).OrderBy(v => v.Meter).ToList();
+    var (vor, luecke) = (0f, 0f);
+    foreach (var v in g)
+    {
+        luecke = MathF.Max(luecke, v.Meter - vor);
+        vor = MathF.Max(vor, v.Meter + v.Laenge);
+    }
+    if (!g.Any(v => v.Art == "boss"))
+    {
+        luecke = MathF.Max(luecke, a.Laenge - vor);
+    }
+    var jeMinute = g.Count / (a.Laenge / a.TempoNormal) * 60f;
+    var sekunden = luecke / a.TempoNormal;
+    var arten = g.Select(v => v.Art == "tier" ? "tier:" + v.Sorte : v.Art).Distinct().Count();
+    return (jeMinute >= 7f && sekunden <= 15f && arten >= 3, $"{jeMinute:0.0} je Minute, laengste Luecke {sekunden:0.0} s, {arten} Arten");
+}
+
 var teil = args.Length == 2 ? args[1] : "";
 foreach (var (mission, a) in missionen.Where(m => teil.Length == 0 || m.Name == teil))
 {
     abschnitt = a;
+    var dichte = Dichte(a);
+    Pruefe($"{mission}: Normal, Gefahren dicht genug (mindestens 7 je Minute, Luecke hoechstens 15 s, mindestens 3 Arten, Bims zaehlt nicht)", dichte.Gut, dichte.Text);
+    // Gegenproben: ein Loch von 16 s mitten im Abschnitt, und nur noch eine Art, muessen rot werden
+    var mitte = a.Laenge / 2;
+    var loch = a with { Vorkommen = [.. a.Vorkommen.Where(v => v.Meter + v.Laenge < mitte || v.Meter > mitte + (16f * a.TempoNormal))] };
+    Pruefe($"{mission}: Gegenprobe Dichte, 16 s ohne Gefahr wird rot", !Dichte(loch).Gut, Dichte(loch).Text);
+    static string Art(Vorkommen v) => v.Art == "tier" ? "tier:" + v.Sorte : v.Art;
+    var haeufigste = a.Vorkommen.Where(v => v.Art is not ("bruch" or "bims")).GroupBy(Art).OrderByDescending(x => x.Count()).First().Key;
+    var eine = a with { Vorkommen = [.. a.Vorkommen.Where(v => Art(v) == haeufigste || v.Art == "bruch")] };
+    Pruefe($"{mission}: Gegenprobe Dichte, nur eine Art wird rot", !Dichte(eine).Gut, Dichte(eine).Text);
     foreach (var ruhig in new[] { true, false })
     {
         var stufe = ruhig ? "Ruhig" : "Normal";
