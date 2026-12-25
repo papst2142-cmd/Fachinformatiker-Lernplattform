@@ -74,8 +74,8 @@
   {"art": "mine", "von": 178, "bis": 178, "y": 0},
   {"art": "mine", "von": 180, "bis": 180, "y": 0},
   {"art": "krabbler", "von": 181.5, "bis": 188, "y": 0, "salve": 3},
-  {"art": "sicherung", "von": 203.4, "bis": 203.4, "y": 1.35, "gruppe": "a"},
-  {"art": "sicherung", "von": 203.4, "bis": 203.4, "y": 4.6, "gruppe": "a"},
+  {"art": "sicherung", "von": 203.2, "bis": 203.2, "y": 1.35, "gruppe": "a"},
+  {"art": "sicherung", "von": 203.2, "bis": 203.2, "y": 4.6, "gruppe": "a"},
   {"art": "krabbler", "von": 211.5, "bis": 215.5, "y": 0, "salve": 3},
   {"art": "krabbler", "von": 226, "bis": 232, "y": 0, "salve": 3},
   {"art": "auge", "von": 224, "bis": 230, "y": 5}

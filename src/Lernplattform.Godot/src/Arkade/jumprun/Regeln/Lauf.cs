@@ -37,6 +37,12 @@ public sealed class Gegner(GegnerAngabe a)
     public int Leben;
     public bool Aus;
 
+    /// <summary>Wie weit ein gehender Gegner (<see cref="Geht"/>) mit seiner Mitte kommt: seine Strecke ohne alles Feste (<see cref="Umriss.Strecke"/>).</summary>
+    public float Links = a.Von, Rechts = a.Bis;
+
+    /// <summary>Krabbler und Augen gehen auf ihrer Strecke hin und her; Bosse, Minen und Sicherungen haben eigene Regeln.</summary>
+    public bool Geht => Angabe.Art is "krabbler" or "auge";
+
     /// <summary>Noch so lange, bis der angekuendigte Schuss kommt (0 = keiner).</summary>
     public float Laedt;
 
@@ -293,15 +299,25 @@ public sealed partial class Lauf
         return k;
     }
 
-    private Gegner Neu(GegnerAngabe a) => new(a)
+    private Gegner Neu(GegnerAngabe a)
     {
-        Leben = a.Art switch { "auge" => Werte.AugeLeben, "mine" => 1, "sicherung" => a.Leben > 0 ? a.Leben : Werte.SicherungLeben, "null" => 1, "riese" or "riesenauge" or "koloss" => Werte.RieseLeben, _ => Werte.KrabblerLeben },
-        Klappe = Werte.KlappeLeben,
-        Beine = Werte.KolossBeine,
-        Y = a.Art == "riesenauge" ? a.Y + AugeHoch : a.Y,
-        // ein Jaeger wartet am rechten Ende seiner Strecke
-        X = a.Jagt || a.Art is "riese" or "koloss" ? a.Bis - (a.Art == "riese" ? 2.5f : a.Art == "koloss" ? 5 : 0) : (a.Von + a.Bis) / 2,
-    };
+        var g = new Gegner(a)
+        {
+            Leben = a.Art switch { "auge" => Werte.AugeLeben, "mine" => 1, "sicherung" => a.Leben > 0 ? a.Leben : Werte.SicherungLeben, "null" => 1, "riese" or "riesenauge" or "koloss" => Werte.RieseLeben, _ => Werte.KrabblerLeben },
+            Klappe = Werte.KlappeLeben,
+            Beine = Werte.KolossBeine,
+            Y = a.Art == "riesenauge" ? a.Y + AugeHoch : a.Y,
+            // ein Jaeger wartet am rechten Ende seiner Strecke
+            X = a.Jagt || a.Art is "riese" or "koloss" ? a.Bis - (a.Art == "riese" ? 2.5f : a.Art == "koloss" ? 5 : 0) : (a.Von + a.Bis) / 2,
+        };
+        // Weisung ARK-35: Krabbler und Augen gehen nur so weit, wie nichts Festes im Weg ist (Nico: eine Spinne lief in eine Kiste und steckte fest)
+        if (g.Geht)
+        {
+            (g.Links, g.Rechts) = Umriss.Strecke(Level, a, g.Halb, g.Unten, g.Oben);
+            g.X = Math.Clamp(g.X, g.Links, g.Rechts);
+        }
+        return g;
+    }
 
     public void Schritt(Eingabe e)
     {
@@ -1216,16 +1232,16 @@ public sealed partial class Lauf
                     if (Math.Abs(dx) < Werte.Sicht && Math.Abs(dx) > 0.2f)
                     {
                         g.Richtung = dx < 0 ? -1 : 1;
-                        g.X = Math.Clamp(g.X + (g.Richtung * Werte.KrabblerTempo * Dt), g.Angabe.Von, g.Angabe.Bis);
+                        g.X = Math.Clamp(g.X + (g.Richtung * Werte.KrabblerTempo * Dt), g.Links, g.Rechts);
                     }
                 }
                 else if (!Aufmerken(g, dx, dy))
                 {
                     g.X += g.Richtung * (g.IstAuge ? Werte.AugeTempo : Werte.KrabblerTempo) * Dt;
-                    if (g.X <= g.Angabe.Von || g.X >= g.Angabe.Bis)
+                    if (g.X <= g.Links || g.X >= g.Rechts)
                     {
-                        g.X = Math.Clamp(g.X, g.Angabe.Von, g.Angabe.Bis);
-                        g.Richtung = g.X <= g.Angabe.Von ? 1 : -1;
+                        g.X = Math.Clamp(g.X, g.Links, g.Rechts);
+                        g.Richtung = g.X <= g.Links ? 1 : -1;
                     }
                 }
             }
@@ -1254,7 +1270,7 @@ public sealed partial class Lauf
         else if (Math.Abs(dx) > 0.2f)
         {
             g.Richtung = dx < 0 ? -1 : 1;
-            g.X = Math.Clamp(g.X + (g.Richtung * Werte.AufmerkTempo * Dt), g.Angabe.Von, g.Angabe.Bis);
+            g.X = Math.Clamp(g.X + (g.Richtung * Werte.AufmerkTempo * Dt), g.Links, g.Rechts);
         }
         return true;
     }

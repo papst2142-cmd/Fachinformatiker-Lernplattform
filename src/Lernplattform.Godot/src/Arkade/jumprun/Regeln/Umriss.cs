@@ -69,6 +69,27 @@ public static class Umriss
         }
     }
 
+    /// <summary>
+    /// Weisung ARK-35 (Nico: eine kleine Spinne lief in eine Kiste und steckte darin fest): so weit kommt ein gehender Gegner mit seiner Mitte. Von seiner
+    /// Strecke im Level faellt alles weg, wo sein Umriss (halbe Breite, Unterkante, Oberkante) in etwas Festem stecken wuerde. Bleiben mehrere Stuecke, gilt
+    /// das um seine Mitte, sonst das laengste. Dieselbe Regel gilt im Spiel und im Test.
+    /// </summary>
+    public static (float Links, float Rechts) Strecke(Level l, GegnerAngabe a, float halb, float unten, float oben)
+    {
+        var stuecke = new List<(float L, float R)> { (a.Von, a.Bis) };
+        foreach (var f in Feste(l).Where(f => unten < f.O - 0.01f && oben > f.U + 0.01f))
+        {
+            var (zuL, zuR) = (f.L - halb, f.R + halb);
+            stuecke = [.. stuecke.SelectMany(s => zuR <= s.L || zuL >= s.R ? [s] : new[] { (s.L, Math.Min(s.R, zuL)), (Math.Max(s.L, zuR), s.R) }.Where(t => t.Item2 - t.Item1 > 0.01f))];
+        }
+        if (stuecke.Count == 0)
+        {
+            throw new InvalidOperationException($"Gegner {a.Art} {a.Von}..{a.Bis} hat keinen freien Platz");
+        }
+        var mitte = (a.Von + a.Bis) / 2;
+        return stuecke.FirstOrDefault(s => mitte >= s.L && mitte <= s.R, stuecke.MaxBy(s => s.R - s.L));
+    }
+
     /// <summary>Was ein Rechteck schneidet (Beruehren an der Kante zaehlt nicht: das Hologramm steht auf dem Boden).</summary>
     public static IEnumerable<string> SteckteIn(Level l, (float L, float R, float U, float O) r) =>
         Feste(l).Where(f => r.L < f.R - 0.01f && r.R > f.L + 0.01f && r.U < f.O - 0.01f && r.O > f.U + 0.01f).Select(f => $"{f.Was} {f.L:0.##}..{f.R:0.##} / {f.U:0.##}..{f.O:0.##}");

@@ -409,6 +409,61 @@ public sealed class ArkadeNeustartWeltTests
         }
     }
 
+    /// <summary>
+    /// Weisung ARK-35 (Nico: eine kleine Spinne lief in eine Kiste und steckte darin fest): in beiden gespeicherten Laeufen jedes Levels steckt in keinem Bild
+    /// ein Gegner in etwas Festem (<see cref="Umriss.Feste"/>), ob er geht, jagt, aufmerkt, schiesst oder abgeschaltet daliegt, auch die Bosse und die Sicherungen. Die Zahl der Bilder je Art steht
+    /// in der Ausgabe.
+    /// </summary>
+    [Theory]
+    [MemberData(nameof(Laeufe))]
+    public void Gegner_SteckenInKeinemBildInFestem(string kennung, bool ohnePing)
+    {
+        var l = new Lauf(Alle[kennung], W) { OhnePing = ohnePing };
+        var text = File.ReadAllText(Path.Combine(Daten, $"{kennung}_{(ohnePing ? "ohne" : "mit")}.txt"));
+        var (bilder, funde) = (new Dictionary<string, int>(), new List<string>());
+        foreach (var griff in ArkadeNeustartSuche.Lesen(text))
+        {
+            for (var i = 0; i < Griffe.Schritte && !l.Geschafft; i++)
+            {
+                l.Schritt(Griffe.Lesen(l, griff, i, Griffe.Gespeichert(text).Schiessen, true));
+                foreach (var g in l.Gegner)
+                {
+                    bilder[g.Angabe.Art] = bilder.GetValueOrDefault(g.Angabe.Art) + 1;
+                    var r = (g.X - g.Halb, g.X + g.Halb, g.Unten, g.Oben);
+                    funde.AddRange(Umriss.SteckteIn(Alle[kennung], r).Select(f => $"{g.Angabe.Art} {g.Angabe.Von}..{g.Angabe.Bis} bei x {g.X:0.##}: {f}"));
+                }
+            }
+        }
+        TestContext.Current.SendDiagnosticMessage($"ARK-35 {kennung} {(ohnePing ? "ohne" : "mit")}: {string.Join(", ", bilder.Select(b => $"{b.Key} {b.Value}"))}, Funde {funde.Count}");
+        Assert.True(l.Geschafft);
+        Assert.True(funde.Count == 0, $"{kennung}: {funde.Count} Bilder, zuerst {funde.FirstOrDefault()}");
+    }
+
+    /// <summary>
+    /// Gegenprobe zu ARK-35: die Strecken in den Level-Dateien reichen an sieben Stellen in Kisten und Sperren hinein (so lief die Spinne in 3-4 in die Kiste);
+    /// erst <see cref="Umriss.Strecke"/> haelt die Gegner heraus. Kein gehender Gegner bleibt dabei ohne Strecke, und seine Strecke wird nie laenger.
+    /// </summary>
+    [Fact]
+    public void Gegner_StreckenOhneFestes()
+    {
+        var roh = new List<string>();
+        foreach (var (k, l) in Alle)
+        {
+            var lauf = new Lauf(l, W);
+            foreach (var g in lauf.Gegner.Where(g => g.Geht))
+            {
+                if (Umriss.SteckteIn(l, (g.Angabe.Von - g.Halb, g.Angabe.Bis + g.Halb, g.Unten, g.Oben)).Any())
+                {
+                    roh.Add($"{k} {g.Angabe.Art} {g.Angabe.Von}");
+                }
+                Assert.False(Umriss.SteckteIn(l, (g.Links - g.Halb, g.Rechts + g.Halb, g.Unten, g.Oben)).Any(), $"{k} {g.Angabe.Art} {g.Angabe.Von}");
+                Assert.InRange(g.Links, g.Angabe.Von, g.Rechts - 0.5f);
+                Assert.InRange(g.Rechts, g.Links + 0.5f, g.Angabe.Bis);
+            }
+        }
+        Assert.Equal(["2-2 auge 205", "2-4 krabbler 13.5", "3-3 krabbler 102.8", "3-3 krabbler 125.8", "3-3 krabbler 211.5", "3-4 krabbler 12.5", "3-4 krabbler 67.5"], roh.Order());
+    }
+
     /// <summary>Die Masse in <see cref="Umriss"/> stimmen mit dem Modell des Hologramms und dem Tablet ueberein (aus der Datei gerechnet).</summary>
     [Fact]
     public void Umriss_PasstZuDenModellen()
