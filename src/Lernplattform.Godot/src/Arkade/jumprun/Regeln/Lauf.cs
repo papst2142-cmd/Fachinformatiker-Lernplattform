@@ -95,6 +95,12 @@ public sealed class Gegner(GegnerAngabe a)
     public const float LaeuferUmrissHoch = 2.5f;
 
     /// <summary>
+    /// So hoch ist ein abgeschalteter Laeufer (Auflage fuer die Figur): er knickt nur in den Knien ein (Bild <c>Formen.LaeuferAusTief</c> = 2,5 - dies).
+    /// ARK-55: frueher 1,3, das Bild war aber ueber 2 m hoch, die Figur haette im Koerper gestanden.
+    /// </summary>
+    public const float LaeuferAusHoch = 2.27f;
+
+    /// <summary>
     /// Was die Pruefung „nie in Festem“ (und die Strecke) als Umriss nimmt: wie gezeichnet, auch was nicht trifft (Antenne, Schildplatte, Rotoren). Bei
     /// den alten Gegnern derselbe Kasten wie fuer Treffer. ARK-55 Fund 4: die Probe <c>--messen</c> misst das Gezeichnete in jeder Drehung, Neigung und
     /// beim Schweben (Zeile GEGNERUMRISS, FEHLER wenn etwas herausragt); Laeufer mit der Kanone 0,95, Suchdrohne mit Antenne und Lampe.
@@ -117,7 +123,7 @@ public sealed class Gegner(GegnerAngabe a)
     public float Halb => IstLaeufer ? 0.5f : IstSchilddrohne ? 0.6f : IstSpaeher ? 0.85f : IstNull ? 0.9f : IstKoloss ? 1.6f : IstRiese ? 1.65f : IstRiesenauge ? 1.25f : IstAuge ? 0.5f : IstMine ? 0.55f : IstSicherung ? 0.3f : 0.85f;
     public float Unten => IstSchilddrohne ? Y - 0.6f : IstSpaeher ? Y - 0.45f : IstNull ? Y - 0.9f : IstRiesenauge ? Y - 1.25f : IstAuge ? Y - 0.5f : IstSicherung ? Y - 0.45f : Y;
     // die Mine ist so hoch, dass auch der gerade Schuss ohne Maus sie trifft
-    public float Oben => IstLaeufer ? Y + (Aus ? 1.3f : 2.15f) : IstSchilddrohne ? Y + 0.6f : IstSpaeher ? Y + 0.35f : IstNull ? Y + 0.9f : IstKoloss ? Y + (Aus ? 1.9f : Macht == Koloss.Kniet ? KolossTief : KolossHoch) : IstRiese ? Y + (Aus ? 2 : 2.5f) : IstRiesenauge ? Y + 1.25f : IstAuge || IstSicherung ? Y + 0.45f : Y + (IstMine ? 1.2f : Aus ? 0.75f : 1.25f);
+    public float Oben => IstLaeufer ? Y + (Aus ? LaeuferAusHoch : 2.15f) : IstSchilddrohne ? Y + 0.6f : IstSpaeher ? Y + 0.35f : IstNull ? Y + 0.9f : IstKoloss ? Y + (Aus ? 1.9f : Macht == Koloss.Kniet ? KolossTief : KolossHoch) : IstRiese ? Y + (Aus ? 2 : 2.5f) : IstRiesenauge ? Y + 1.25f : IstAuge || IstSicherung ? Y + 0.45f : Y + (IstMine ? 1.2f : Aus ? 0.75f : 1.25f);
 
     /// <summary>Oberkante der Kanzel des Wachkolosses, stehend und kniend.</summary>
     public const float KolossHoch = 5.4f, KolossTief = 2.8f;
@@ -1216,6 +1222,11 @@ public sealed partial class Lauf
             if (g is { IstSicherung: true, Aus: false, Angabe.Weg.Length: > 0 })
             {
                 HaubeBeruehren(g);
+            }
+            if (g is { Aus: true, IstLaeufer: true, AmBoden: false })
+            {
+                // ARK-55: im Sprung abgeschaltet blieb er in der Luft haengen (und war dort eine Auflage); jetzt faellt er auf den Boden
+                LaeuferFaellt(g);
             }
             if (g.Aus || g.IstSicherung)
             {

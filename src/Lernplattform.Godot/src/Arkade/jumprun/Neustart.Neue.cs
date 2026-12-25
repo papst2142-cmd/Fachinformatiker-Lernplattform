@@ -80,13 +80,13 @@ public sealed partial class Neustart
             }
             m.SetInstanceShaderParameter("schritt", _schritt.GetValueOrDefault(i));
             m.SetInstanceShaderParameter("weit", laeuft ? Formen.LaeuferSchwung : 0);
-            m.SetInstanceShaderParameter("hocke", g.AmBoden ? 0 : Formen.LaeuferAnziehen);
+            m.SetInstanceShaderParameter("hocke", g.Aus ? Formen.LaeuferAusAnziehen : g.AmBoden ? 0 : Formen.LaeuferAnziehen);
             m.SetInstanceShaderParameter("heben", Formen.LaeuferHeben);
-            // im Sprung nach vorn geneigt; abgeschaltet sackt er zusammen und kippt nach hinten
-            kippen = g.Aus ? -0.9f : g.AmBoden ? 0 : -Formen.LaeuferSprungNeigung;
+            // im Sprung etwas geneigt; abgeschaltet knicken die Beine ein, und er sackt ab, bis die Fuesse auf dem Boden stehen
+            kippen = g.Aus || g.AmBoden ? 0 : -Formen.LaeuferSprungNeigung;
             if (g.Aus)
             {
-                n.Position = new(g.X, g.Y - 0.55f, 0);
+                n.Position = new(g.X, g.Y - Formen.LaeuferAusTief, 0);
             }
         }
         else if (g.IstSpaeher)

@@ -82,16 +82,18 @@ public sealed partial class Neustart
                 var uvs = flaeche[(int)Mesh.ArrayType.TexUV].AsVector2Array();
                 var (l, r, u, o) = (float.MaxValue, float.MinValue, float.MaxValue, float.MinValue);
                 var schweben = g.Fliegt ? 0.1f : 0;
-                // (Beinwinkel, Neigung, im Sprung): am Boden laufend ohne Neigung (Winkel je Seite mal UV.x), im Sprung angezogen und geneigt
+                // (Beinwinkel, Neigung, beide Beine gleich, abgesenkt): am Boden laufend ohne Neigung (Winkel je Seite mal UV.x), im Sprung angezogen
+                // und geneigt, abgeschaltet eingeknickt und abgesenkt (ARK-55: frueher gekippt, lag dann bis 0,81 m im Boden)
                 var haltungen = g.IstLaeufer
-                    ? Enumerable.Range(0, 21).Select(j => ((j - 10) * Formen.LaeuferSchwung / 10, 0f, false))
-                        .Concat(new[] { -1f, 0f, 1f }.Select(k => (-Formen.LaeuferAnziehen, k * Formen.LaeuferSprungNeigung, true))).ToArray()
-                    : [(0f, 0f, false)];
+                    ? Enumerable.Range(0, 21).Select(j => ((j - 10) * Formen.LaeuferSchwung / 10, 0f, false, 0f))
+                        .Concat(new[] { -1f, 0f, 1f }.Select(k => (-Formen.LaeuferAnziehen, k * Formen.LaeuferSprungNeigung, true, 0f)))
+                        .Append((-Formen.LaeuferAusAnziehen, 0f, true, Formen.LaeuferAusTief)).ToArray()
+                    : [(0f, 0f, false, 0f)];
                 var neigen = g.IstSpaeher ? 0.17f : 0;
                 for (var i = 0; i <= 40; i++)
                 {
                     var dreh = (i - 20) * Formen.ZurLaufrichtung(art) / 20;
-                    foreach (var (bein, k, springt) in haltungen)
+                    foreach (var (bein, k, springt, tief) in haltungen)
                     {
                         var b = Basis.FromEuler(new(neigen, dreh, k));
                         for (var e = 0; e < ecken.Length; e++)
@@ -106,10 +108,17 @@ public sealed partial class Neustart
                                 var (c, sn) = (MathF.Cos(winkel), MathF.Sin(winkel));
                                 p = new(p.X, 1.3f + (py * c) - (pz * sn) + (Formen.LaeuferHeben * MathF.Abs(sn) * unten), -0.05f + (py * sn) + (pz * c));
                             }
-                            var q = b * p;
+                            var q = (b * p) - new Vector3(0, tief, 0);
                             (l, r, u, o) = (Math.Min(l, q.X), Math.Max(r, q.X), Math.Min(u, q.Y - schweben), Math.Max(o, q.Y + schweben));
                         }
                     }
+                }
+                if (g.IstLaeufer)
+                {
+                    // abgeschaltet ist er eine Auflage in Hoehe Oben: das Bild muss genau so hoch sein (ARK-55)
+                    var oben = ecken.Max(p => p.Y) - Formen.LaeuferAusTief;
+                    var aus = new Gegner(new GegnerAngabe(art, 0, 0, 0)) { Aus = true };
+                    GD.Print(FormattableString.Invariant($"GEGNERUMRISS laeufer abgeschaltet oben {oben:0.00}, Auflage {aus.Oben - aus.Y:0.00}") + (Math.Abs(oben - (aus.Oben - aus.Y)) > 0.05f ? " FEHLER: Auflage passt nicht zum Bild" : ""));
                 }
                 var (ul, ur, uu, uo) = (-g.UmrissHalb, g.UmrissHalb, g.UmrissUnten - g.Y, g.UmrissOben - g.Y);
                 var raus = l < ul - 0.005f || r > ur + 0.005f || u < uu - 0.005f || o > uo + 0.005f;

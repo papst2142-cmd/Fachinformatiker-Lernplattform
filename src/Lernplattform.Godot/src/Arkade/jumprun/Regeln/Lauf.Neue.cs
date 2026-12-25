@@ -51,6 +51,26 @@ public sealed partial class Lauf
     private float? LaeuferBoden(float x, float halb, float bis) =>
         UmrissFeste.Where(f => x + halb > f.L + Eps && x - halb < f.R - Eps && f.O <= bis + Eps).Select(f => (float?)f.O).Max();
 
+    /// <summary>Abgeschaltet in der Luft: faellt senkrecht, bis er auf etwas Festem steht.</summary>
+    private void LaeuferFaellt(Gegner g)
+    {
+        g.Vy -= LaeuferSchwere * Dt;
+        var ny = g.Y + (g.Vy * Dt);
+        if (LaeuferFrei(g.X, ny, g.UmrissHalb))
+        {
+            g.Y = ny;
+        }
+        else if (g.Vy < 0)
+        {
+            g.Y = LaeuferBoden(g.X, g.UmrissHalb, g.Y) ?? g.Y;
+            (g.Vy, g.AmBoden) = (0, true);
+        }
+        else
+        {
+            g.Vy = 0;
+        }
+    }
+
     private void LaeuferBewegen(Gegner g)
     {
         var (dx, dy) = (X - g.X, Y + 0.9f - (g.Y + 1.2f));

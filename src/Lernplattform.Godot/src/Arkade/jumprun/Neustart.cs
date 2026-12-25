@@ -1080,7 +1080,8 @@ public sealed partial class Neustart : ArkadeSpiel
                 }
                 continue;
             }
-            if (n is MeshInstance3D sicherung && g.Aus != (jetzt == "aus"))
+            // nur die Sicherungen wechseln ihr Netz (ARK-55: der Laeufer ist auch ein MeshInstance3D und wurde abgeschaltet zur Sicherung)
+            if (g.IstSicherung && n is MeshInstance3D sicherung && g.Aus != (jetzt == "aus"))
             {
                 sicherung.Mesh = SicherungNetz(g.Angabe, !g.Aus);
                 _gegner[i] = (n, null, g.Aus ? "aus" : "");

@@ -92,6 +92,37 @@ public sealed class ArkadeNeustartGegnerTests
         Assert.True(weit < 9, $"durch die hohe Kiste bis {weit}");
     }
 
+    /// <summary>
+    /// ARK-55 (das blaue Ding in Bild 10 der Meldung JR-26): im Sprung abgeschaltet blieb der Laeufer in der Luft stehen und war dort eine Auflage fuer die Figur.
+    /// Jetzt faellt er auf das, was unter ihm fest ist: vor der Kiste auf den Boden, ueber der Kiste auf die Kiste (Gegenprobe: er faellt nicht durch Festes).
+    /// </summary>
+    [Fact]
+    public void Laeufer_ImSprungAbgeschaltet_FaelltAufFestes()
+    {
+        var level = Leer with { Kisten = [new(9, 0, 1, 1)], Gegner = [new("laeufer", 2, 40, 0, Schiesst: false)] };
+        foreach (var (ab, boden) in new[] { ((Func<Gegner, bool>)(g => g.X < 8.4f && g.Y > 0.5f), 0f), (g => g.X > 9.2f && g.X < 9.8f && g.Y > 1.2f, 1f) })
+        {
+            var l = new Lauf(level, W) { X = -40 };
+            var g = l.Gegner[0];
+            (g.X, g.Richtung) = (4, 1);
+            for (var i = 0; i < 10 * Lauf.Takt && !ab(g); i++)
+            {
+                l.Schritt(new(0, false, false, false, false, false));
+            }
+            Assert.True(ab(g), $"nie in der Luft an der Stelle (x {g.X}, y {g.Y})");
+            var (x, y) = (g.X, g.Y);
+            g.Aus = true;
+            for (var i = 0; i < 3 * Lauf.Takt; i++)
+            {
+                l.Schritt(new(0, false, false, false, false, false));
+            }
+            Assert.Equal(boden, g.Y, 3);
+            Assert.True(g.AmBoden);
+            Assert.Equal(x, g.X);
+            Assert.True(y > boden + 0.2f, $"war gar nicht in der Luft ({y})");
+        }
+    }
+
     // ---------- Schilddrohne ----------
 
     private static Level Geschuetzt(bool mitDrohne) => Leer with

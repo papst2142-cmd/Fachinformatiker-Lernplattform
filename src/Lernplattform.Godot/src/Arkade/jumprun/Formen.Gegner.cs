@@ -91,6 +91,13 @@ internal static partial class Formen
     public const float LaeuferSchwung = 0.25f, LaeuferAnziehen = 0.25f, LaeuferHeben = 0.5f;
 
     /// <summary>
+    /// Abgeschaltet knicken dem Laeufer die Beine ein (<see cref="LaeuferAusAnziehen"/>), und er sackt so weit ab, dass die Fuesse auf dem Boden bleiben
+    /// (<see cref="LaeuferAusTief"/>). ARK-55 (das blaue Ding in Bild 10 der Meldung JR-26): frueher kippte er um 0,9 rad zur Seite und sackte 0,55 m ab,
+    /// dann lag er bis 0,81 m im Boden und ragte 1,1 m aus seinem Umriss.
+    /// </summary>
+    public const float LaeuferAusAnziehen = 0.25f, LaeuferAusTief = Gegner.LaeuferUmrissHoch - Gegner.LaeuferAusHoch;
+
+    /// <summary>
     /// Wie weit sich ein neuer Gegner im Bild zur Laufrichtung dreht (0 = Gesicht zur Kamera): wie die Krabbler, nur die Schilddrohne bleibt mehr
     /// zur Kamera, damit ihre Platte vorn in beiden Richtungen gleich gut zu sehen ist (ARK-55 Fund 4).
     /// </summary>
