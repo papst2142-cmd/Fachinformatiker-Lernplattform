@@ -58,6 +58,17 @@ public sealed record Werte
     public required float RieseScharrt { get; init; }
     public required float RieseSteckt { get; init; }
 
+    /// <summary>Riesenauge: Tempo des Strahls (je Treffer so viel schneller), halbe Breite und Hoehe der Glut am Boden.</summary>
+    public required float StrahlTempo { get; init; }
+    public required float StrahlSchneller { get; init; }
+    public required float StrahlHalb { get; init; }
+    public required float StrahlHoehe { get; init; }
+
+    /// <summary>Riesenauge: so viele Strahlen der Schrotflinte haelt die Klappe aus; so lange (s) liegt es ueberhitzt am Boden, so lange bleibt die Klappe offen.</summary>
+    public required int KlappeLeben { get; init; }
+    public required float AugeHeiss { get; init; }
+    public required float AugeOffen { get; init; }
+
     public required int AugeLeben { get; init; }
     public required float AugeTempo { get; init; }
 

@@ -1,5 +1,5 @@
-// Die ganze feste Station mit einem Material: UV2.x = Schicht der Texturen (-1 glatte Farbe, -2 Leuchtkante, -3 Lampe, -4 Notlicht),
-// UV2.y = Hoehe der Lampenreihe an diesem Ort, COLOR = Toenung.
+// Die ganze feste Station mit einem Material: UV2.x = Schicht der Texturen (-1 glatte Farbe, -2 Leuchtkante, -3 Lampe, -4 Notlicht, -5 glimmt),
+// UV2.y = Hoehe der Lampenreihe an diesem Ort, COLOR = Toenung, Alpha = Klarheit der Luft (1 = kein Nebel).
 // Hell bis zur Lichtgrenze (strom_x), dahinter dunkel mit rotem Notlicht unter den Lampen; an der Grenze laeuft ein tuerkiser Schein mit.
 // welle_x: Lichtwelle, die nach dem Hauptschalter durch die Station zuruecklaeuft.
 shader_type spatial;
@@ -19,7 +19,11 @@ void fragment() {
 	float licht = 1.0 - smoothstep(strom_x - 1.5, strom_x, ort_w.x);
 	float welle = exp(-abs(ort_w.x - welle_x) * 0.35);
 	vec3 ton = COLOR.rgb * COLOR.rgb;
-	if (art.x < -1.5) {
+	float nebel = (1.0 - COLOR.a) * (1.0 - smoothstep(-11.0, -2.2, ort_w.z));
+	if (art.x < -4.5) {
+		ALBEDO = ton * 0.3;
+		EMISSION = ton * mix(0.9, 0.6, licht);
+	} else if (art.x < -1.5) {
 		ALBEDO = vec3(0.0);
 		if (art.x > -2.5) {
 			EMISSION = vec3(0.03, 0.66, 0.58) * (mix(0.32, 1.25, licht) + welle * 2.0);
@@ -50,4 +54,8 @@ void fragment() {
 		EMISSION = grund * fleck * mix(vec3(1.5, 0.16, 0.08), vec3(0.75, 0.8, 0.9), licht);
 		EMISSION += vec3(0.05, 0.6, 0.55) * exp(-abs(ort_w.x - strom_x) * 1.5) + grund * welle * vec3(0.5, 1.6, 1.5);
 	}
+	// Nebel: nach hinten hin wird alles gleich hell, ohne Strom gleich dunkel
+	ALBEDO *= 1.0 - nebel;
+	SPECULAR *= 1.0 - nebel;
+	EMISSION = mix(EMISSION, mix(vec3(0.022, 0.045, 0.042), vec3(0.42, 0.62, 0.54), licht), nebel);
 }

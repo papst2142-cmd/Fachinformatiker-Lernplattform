@@ -66,14 +66,18 @@ internal static class ArkadeNeustartSuche
     }
 
     /// <summary>Der Kampf entscheidet sich daran, wo der Riesenkrabbler steht und was er tut, nicht daran, wie weit rechts die Figur ist.</summary>
-    private static (Riese, float) RieseLage(Lauf l) => l.Gegner.Find(g => g.IstRiese && !g.Aus) is { } r ? (r.Tut, MathF.Round(r.X)) : default;
+    private static (int, float, float) RieseLage(Lauf l) => l.Gegner.Find(g => g.IstGross && !g.Aus) is { } r
+        ? r.IstRiese ? ((int)r.Tut, MathF.Round(r.X), 0) : ((int)r.Blickt, MathF.Round(r.Blickt == Riesenauge.Strahlt ? r.StrahlX : r.X), r.Klappe) : default;
 
     /// <summary>Wie viel vom Weg schon aufgemacht ist: Sperren und die Sicherungen davor. Sonst faellt der, der stehen bleibt und schießt, aus dem Strahl.</summary>
     private static float Offen(Lauf l) => l.SperreOffen.Count(o => o) + (0.1f * l.Gegner.Where(g => g.IstSicherung).Sum(g => l.Werte.SicherungLeben - Math.Max(0, g.Leben)) / l.Werte.SicherungLeben);
 
     /// <summary>Im Kampf zaehlen Treffer am Riesenkrabbler, sonst die Strecke; wer ihm nah ist, waehrend er feststeckt, ist naeher dran, sonst steht man in der Mitte gut.</summary>
     private static float Weit(Lauf l) => l.Gegner.Find(g => g.IstRiese && !g.Aus && g.Tut != Riese.Schlaeft) is { } r
-        ? r.Angabe.Von + (100 * (l.Werte.RieseLeben - r.Leben)) + (10 * (int)r.Tut) - (r.Tut == Riese.Steckt ? Math.Abs(r.X - l.X) : 0.1f * Math.Abs(((r.Angabe.Von + r.Angabe.Bis) / 2) - l.X)) : l.X + (l.Gegner.Exists(g => g.IstRiese && g.Aus) ? 500 : 0);
+        ? r.Angabe.Von + (100 * (l.Werte.RieseLeben - r.Leben)) + (10 * (int)r.Tut) - (r.Tut == Riese.Steckt ? Math.Abs(r.X - l.X) : 0.1f * Math.Abs(((r.Angabe.Von + r.Angabe.Bis) / 2) - l.X)) : l.Gegner.Find(g => g.IstRiesenauge && !g.Aus && g.Blickt != Riesenauge.Schlaeft) is { } a
+        ? a.Angabe.Von + (100 * (l.Werte.RieseLeben - a.Leben)) + (10 * (a.Blickt == Riesenauge.Schuettelt ? 0 : (int)a.Blickt)) + (2 * (l.Werte.KlappeLeben - a.Klappe))
+            - (a.Blickt == Riesenauge.Offen ? Math.Abs(a.X - l.X) : a.Blickt == Riesenauge.Heiss ? Math.Abs(Math.Abs(a.X - l.X) - 3) : 0.1f * Math.Abs(((a.Angabe.Von + a.Angabe.Bis) / 2) - l.X))
+        : l.X + (l.Gegner.Exists(g => g.IstGross && g.Aus) ? 500 : 0);
 
     public static void Spielen(Lauf l, int griff, bool schiessen = true)
     {

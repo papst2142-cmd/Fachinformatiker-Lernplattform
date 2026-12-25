@@ -9,6 +9,16 @@
     "1-4"
    ],
    "licht": "Der Hafen"
+  },
+  {
+   "name": "Gewächshaus",
+   "level": [
+    "2-1",
+    "2-2",
+    "2-3",
+    "2-4"
+   ],
+   "licht": "Die Altstadt"
   }
  ]
 }

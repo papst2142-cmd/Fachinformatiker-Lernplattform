@@ -42,7 +42,7 @@ internal sealed partial class Station : Node3D
         AddChild(new MeshInstance3D { Name = "Weltall", Mesh = new QuadMesh { Size = new(160, 80), Material = _weltall }, Position = new(0, 0, -45) });
 
         _orte = level.Orte.Count > 0 ? level.Orte : [new("halle", level.Boeden.Min(b => b.Von), level.Boeden.Max(b => b.Bis))];
-        _boeden = level.Boeden;
+        (_boeden, _bewuchs) = (level.Boeden, level.Bewuchs);
         for (var i = 0; i < _orte.Count; i++)
         {
             Einrichten(_orte[i], i);
@@ -55,14 +55,35 @@ internal sealed partial class Station : Node3D
         {
             // die aeussersten Boeden gehen wie ihre Orte ueber den Rand des Bildes hinaus weiter
             Deck(b with { Von = b.Von <= _orte[0].Von ? b.Von - Ueberstand : b.Von, Bis = b.Bis >= _orte[^1].Bis ? b.Bis + Ueberstand : b.Bis }, level.Luefter);
+            if (_bewuchs)
+            {
+                Bewachsen(b, level.Luefter);
+            }
         }
         foreach (var p in level.Platten)
         {
-            Unter(p.X);
             var h = p.Breite / 2;
+            if (Unter(p.X).Art == "nebel")
+            {
+                // im Nebelhaus tragen Pilze: flacher Hut genau in der Hoehe, auf der man steht, damit er nicht taeuscht
+                var hier = level.Boeden.Where(b => p.X > b.Von && p.X < b.Bis).Select(b => b.Y).DefaultIfEmpty(p.Y - 8).Max();
+                Roehre(new(p.X, (hier + p.Y - 0.5f) / 2, -0.6f), 0.36f, p.Y - 0.5f - hier, false, new("d9cdb4"));
+                Form(new CylinderMesh { TopRadius = h * 0.96f, BottomRadius = h * 0.25f, Height = 0.5f, RadialSegments = 18, Rings = 1, CapBottom = false, CapTop = false }, new(Basis.FromScale(new(1, 1, 0.8f)), new(p.X, p.Y - 0.5f, 0)), new("b9a98c"));
+                Form(new CylinderMesh { TopRadius = h * 0.96f, BottomRadius = h * 1.02f, Height = 0.26f, RadialSegments = 18, Rings = 1, CapBottom = false }, new(Basis.FromScale(new(1, 1, 0.8f)), new(p.X, p.Y - 0.13f, 0)), Pilzrot);
+                for (var i = -2; i <= 2; i++)
+                {
+                    Form(new SphereMesh { Radius = 0.1f, Height = 0.2f, RadialSegments = 7, Rings = 3 }, new(Basis.FromScale(new(1.3f, 0.8f, 0.5f)), new(p.X + (i * h * 0.36f), p.Y - 0.14f, h * 0.8f * MathF.Sqrt(1 - (0.13f * i * i)))), new("9ff0d0"), Glimmen);
+                }
+                continue;
+            }
             Quader(new(p.X - h, p.Y - 0.28f, -1.3f), new(p.X + h, p.Y, 1.3f), new("55658c"));
             Quader(new(p.X - h + 0.2f, p.Y - 0.5f, -0.9f), new(p.X + h - 0.2f, p.Y - 0.28f, 0.9f), new("2a3450"));
             Leiste(new(p.X - h, p.Y - 0.13f, 1.28f), new(p.X + h, p.Y - 0.02f, 1.35f));
+            if (_bewuchs)
+            {
+                Ranke(p.X - (h * 0.7f), p.Y - 0.2f, 1.36f, 0.7f + (0.7f * Wuerfel(p.X)));
+                Ranke(p.X + (h * 0.5f), p.Y - 0.2f, 1.36f, 0.5f + (0.6f * Wuerfel(p.X, 1)));
+            }
             // Traeger nach hinten: eine Platte haengt nicht in der Luft
             foreach (var s in new[] { -1, 1 })
             {
@@ -213,6 +234,10 @@ internal sealed partial class Station : Node3D
         Quader(new(s.Bis - 0.02f, s.Unten, -tief), new(s.Bis, s.Oben - 0.01f, tief), new("232c42"));
         Quader(new(s.Von, s.Unten, -tief), new(s.Bis, s.Unten + 0.02f, tief), new("232c42"));
         Leiste(new(s.Von, s.Unten + 0.02f, tief - 0.02f), new(s.Bis, s.Unten + 0.14f, tief + 0.06f));
+        if (_boeden.Any(b => s.Von > b.Von && s.Von < b.Bis && s.Unten - b.Y is > 0.5f and < Lauf.Groesse))
+        {
+            Rutschzeichen(s, tief + 0.08f);
+        }
         return null;
     }
 
@@ -252,7 +277,7 @@ internal sealed partial class Station : Node3D
         var lage = new Transform3D(new Basis(new(breite, 0, 0), new(0, hoehe, 0), new(0, 0, 1)) * dreh, new(x, y, z));
         foreach (var (netz, t, schicht, farbe) in netze)
         {
-            Stelle(x).Dazu(netz, lage * t, schicht, farbe * (ton ?? _ton), _lampe);
+            Stelle(x).Dazu(netz, lage * t, schicht, (farbe * (ton ?? _ton)) with { A = _klar }, _lampe);
         }
     }
 
@@ -307,7 +332,7 @@ internal sealed partial class Station : Node3D
         {
             var ende = Math.Min(b.X, (MathF.Floor((x + 0.001f) / Stueck) + 1) * Stueck);
             var netz = new BoxMesh { Size = new(ende - x, b.Y - a.Y, b.Z - a.Z) };
-            Stelle(x + 0.001f).Dazu(netz.GetMeshArrays(), new(Basis.Identity, new((x + ende) / 2, (a.Y + b.Y) / 2, (a.Z + b.Z) / 2)), schicht, farbe, _lampe);
+            Stelle(x + 0.001f).Dazu(netz.GetMeshArrays(), new(Basis.Identity, new((x + ende) / 2, (a.Y + b.Y) / 2, (a.Z + b.Z) / 2)), schicht, farbe with { A = _klar }, _lampe);
             x = ende;
         }
     }

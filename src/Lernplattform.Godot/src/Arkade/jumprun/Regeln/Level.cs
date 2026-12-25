@@ -35,6 +35,7 @@ public sealed record Level
     public IReadOnlyList<Presse> Pressen { get; init; } = [];
 
     public IReadOnlyList<Luefter> Luefter { get; init; } = [];
+    public IReadOnlyList<Wind> Winde { get; init; } = [];
     public IReadOnlyList<GegnerAngabe> Gegner { get; init; } = [];
     public IReadOnlyList<Ding> Dinge { get; init; } = [];
     public IReadOnlyList<Zellen> Zellen { get; init; } = [];
@@ -46,6 +47,9 @@ public sealed record Level
 
     /// <summary>Ping ist von Anfang an dabei.</summary>
     public bool Ping { get; init; }
+
+    /// <summary>Welt 2: Pflanzen haben die Station ueberwuchert (nur Bild).</summary>
+    public bool Bewuchs { get; init; }
 
     /// <summary>Hier kann die Figur schon rutschen und stampfen.</summary>
     public bool Rutschen { get; init; }
@@ -105,6 +109,27 @@ public sealed record Presse(float Von, float Bis, float Y, float Hoch, float Tak
 
 public sealed record Kisten(float X, float Y, int Breit, int Hoch);
 
+/// <summary>Seitenwind in einem Kasten: schiebt in der Luft voll, am Boden halb, und wer flach rutscht, den trifft er kaum.</summary>
+/// <param name="Tempo">Meter je Sekunde, nach rechts positiv.</param>
+/// <param name="Takt">Sekunden von einem Stoß zum naechsten, 0 = weht immer.</param>
+/// <param name="An">So lange weht er je Takt.</param>
+public sealed record Wind(float Von, float Bis, float Unten, float Oben, float Tempo, float Takt = 0, float An = 0, float Start = 0)
+{
+    /// <summary>So lange (s) schwillt ein Stoß an und ab: man sieht und hoert ihn kommen.</summary>
+    public const float Anlauf = 0.5f;
+
+    /// <summary>0 = still, 1 = voll.</summary>
+    public float Staerke(float zeit)
+    {
+        if (Takt <= 0)
+        {
+            return 1;
+        }
+        var t = (zeit + Start) % Takt;
+        return Math.Clamp(Math.Min(t, An - t) / Anlauf, 0, 1);
+    }
+}
+
 public sealed record Luefter(float X, float Y, float Hoehe, float Halb, float Tempo);
 
 /// <param name="Art">
@@ -116,14 +141,15 @@ public sealed record Sperre(string Art, float Von, float Bis, float Unten, float
 
 /// <param name="Art">
 /// <c>krabbler</c>, <c>auge</c>, <c>mine</c> oder <c>sicherung</c> (die letzten beiden stehen fest bei <paramref name="Von"/>), dazu <c>riese</c>, der
-/// Riesenkrabbler: <paramref name="Von"/> und <paramref name="Bis"/> sind die Waende, gegen die er rennt.
+/// Riesenkrabbler: <paramref name="Von"/> und <paramref name="Bis"/> sind die Waende, gegen die er rennt, und <c>riesenauge</c>, das zwischen ihnen schwebt.
 /// </param>
 /// <param name="Schiesst">false = noch ohne Strom in den Kanonen.</param>
 /// <param name="Hoch">Krabbler schießt in Kopfhoehe: darunter durchrutschen.</param>
 /// <param name="Jagt">Krabbler wartet am Ende seiner Strecke und laeuft auf die Figur zu, sobald er sie sieht (auch in eine Mine).</param>
+/// <param name="AufPing">Auge zielt auf Ping statt auf die Figur; trifft es ihn, sind seine Ladungen weg.</param>
 /// <param name="Gruppe">Welches Tor diese Sicherung haelt.</param>
 /// <param name="Salve">So viele Schuesse gibt er nach einer Ankuendigung kurz hintereinander ab.</param>
-public sealed record GegnerAngabe(string Art, float Von, float Bis, float Y, bool Schiesst = true, bool Hoch = false, bool Jagt = false, string Gruppe = "", int Salve = 1);
+public sealed record GegnerAngabe(string Art, float Von, float Bis, float Y, bool Schiesst = true, bool Hoch = false, bool Jagt = false, string Gruppe = "", int Salve = 1, bool AufPing = false);
 
 /// <param name="Art"><c>pult</c>, <c>schalter</c> (Ziel), <c>ping</c>, <c>waffe</c>, <c>karte</c>, <c>truhe</c>.</param>
 /// <param name="Nr">Welche Waffe hier liegt.</param>

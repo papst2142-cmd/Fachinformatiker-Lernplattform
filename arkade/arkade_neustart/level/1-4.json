@@ -56,6 +56,6 @@
  ],
  "sprueche": [
   {"wer": "Dr. Nachtweih", "text": "Hinter diesem Tor wartet mein größter Krabbler. Er hat noch nie verloren.", "dauer": 4, "nach": "pult2", "holo": 87.8},
-  {"wer": "Ping", "text": "Er steckt fest, wenn er gegen die Wand rennt. Spring auf den Schalter!", "dauer": 4, "x": 94}
+  {"wer": "Ping", "text": "Der ist ja riesig! Und so schnell! Hoffentlich vergisst er wieder zu bremsen.", "dauer": 4, "x": 94}
  ]
 }

@@ -22,6 +22,10 @@ internal sealed partial class Station
     private Color _ton = Colors.White;
     private float _lampe = Netzsammler.OhneLampe;
 
+    /// <summary>So klar ist die Luft hier: 1 = klar, darunter versinkt alles weiter hinten im Nebel (Alpha der Eckenfarbe, Shader <c>station</c>).</summary>
+    private float _klar = 1;
+    private readonly bool _bewuchs;
+
     private static readonly Color Dunkel = new("1d2436"), Stahl = new("5a6684"), Hell = new("aab6d2"), Gelb = new("d8a21e"), Rot = new("a8433a"), Gruen = new("3f8f6c"), Blau = new("3c6bb0"), Rost = new("a4683a");
     private static readonly Color[] Bunt = [Blau, Rost, new("7d8794"), Gruen, Rot, Gelb];
 
@@ -38,11 +42,18 @@ internal sealed partial class Station
         "werkstatt" => (new("d2b795"), 3.6f),
         "band" => (new("a9ae90"), 5.4f),
         "verlade" => (new("9aa0b4"), 9),
+        "glashaus" => (new("a8c4a4"), 6.4f),
+        "beete" => (new("b9b2c6"), 3.6f),
+        "wurzel" => (new("a08f78"), 5),
+        "tank" => (new("86aab8"), 7),
+        "nebel" => (new("7fa58c"), 6.6f),
+        "roehre" => (new("a3bcc4"), 7.4f),
+        "kuppel" => (new("a9c0a0"), 9),
         _ => throw new FormatException("Unbekannter Ort: " + art),
     };
 
     /// <summary>So weit steht die Kamera weg: in großen Raeumen weiter, damit man sie sieht.</summary>
-    public float Abstand(float x) => OrtBei(x).Art switch { "halle" or "kran" or "verlade" => 30.5f, _ => 27 };
+    public float Abstand(float x) => OrtBei(x).Art switch { "halle" or "kran" or "verlade" or "tank" or "kuppel" => 30.5f, _ => 27 };
 
     private Ort OrtBei(float x) => _orte.FirstOrDefault(o => x < o.Bis) ?? _orte[^1];
 
@@ -52,6 +63,7 @@ internal sealed partial class Station
         var o = OrtBei(x);
         (_ton, var lampen) = Stimmung(o.Art);
         _lampe = lampen > 0 ? o.Boden + lampen : Netzsammler.OhneLampe;
+        _klar = o.Art switch { "nebel" => 0.12f, "tank" or "kuppel" => 0.72f, "glashaus" => 0.8f, _ => 1 };
         return o;
     }
 
@@ -145,12 +157,45 @@ internal sealed partial class Station
             case "verlade":
                 Verladehalle(o, von, bis);
                 break;
+            case "glashaus":
+                Glashaus(o, von, bis);
+                break;
+            case "beete":
+                Beete(o, von, bis);
+                break;
+            case "wurzel":
+                Wurzelkeller(o, von, bis);
+                break;
+            case "tank":
+                Speicher(o, von, bis);
+                break;
+            case "nebel":
+                Nebelhaus(o, von, bis);
+                break;
+            case "roehre":
+                Windroehre(o, von, bis);
+                break;
+            case "kuppel":
+                Kuppel(o, von, bis);
+                break;
         }
         if (o.Decke > 0)
         {
             Decke(o, von, bis);
         }
         Lampen(o, von, bis);
+        if (_bewuchs && o.Art is "kanzel" or "schacht" or "halle" or "gang")
+        {
+            // Orte aus der ersten Welt, inzwischen zugewachsen
+            foreach (var (x, _, nr) in Felder(von, bis, 3))
+            {
+                Ranke(x, o.Boden + 8.6f, -4.4f, 1.5f + (3 * Wuerfel(x)));
+                if (nr % 2 == 0)
+                {
+                    Farn(x + 1.2f, o.Boden, -3.6f, 1.6f + Wuerfel(x, 1));
+                }
+            }
+        }
     }
 
     private void Decke(Ort o, float von, float bis)
@@ -270,14 +315,7 @@ internal sealed partial class Station
             Roehre(new(x - (breit / 2), o.Boden + 7.5f, -4.9f), 0.55f, 18, false, nr % 2 == 0 ? Hell : Gruen);
             if (nr % 2 == 1)
             {
-                // Ventilator: Ring, Nabe und schraege Blaetter
-                var m = new Vector3(x, o.Boden + 8.4f, -5.3f);
-                Form(new TorusMesh { InnerRadius = 1.35f, OuterRadius = 1.75f, Rings = 20, RingSegments = 6 }, new(Basis.FromEuler(new(Mathf.Pi / 2, 0, 0)), m), Hell);
-                Form(new CylinderMesh { TopRadius = 1.4f, BottomRadius = 1.4f, Height = 0.05f, RadialSegments = 20, Rings = 1 }, new(Basis.FromEuler(new(Mathf.Pi / 2, 0, 0)), m + new Vector3(0, 0, -0.2f)), Dunkel);
-                for (var b = 0; b < 5; b++)
-                {
-                    Schraeg(m + (new Vector3(MathF.Cos(b * Mathf.Tau / 5), MathF.Sin(b * Mathf.Tau / 5), 0.1f) * 0.75f), new(1.1f, 0.42f, 0.06f), 0, b * 72, Stahl);
-                }
+                Ventilator(new(x, o.Boden + 8.4f, -5.3f), 1.7f, 0);
             }
             for (var l = 0; l < 5; l++)
             {
@@ -552,5 +590,5 @@ internal sealed partial class Station
     private void Schraeg(Vector3 ort, Vector3 groesse, float gradX, float gradZ, Color farbe) =>
         Form(new BoxMesh { Size = groesse }, new(Basis.FromEuler(new(Mathf.DegToRad(gradX), 0, Mathf.DegToRad(gradZ))), ort), farbe);
 
-    private void Form(PrimitiveMesh netz, Transform3D lage, Color farbe) => Stelle(lage.Origin.X).Dazu(netz.GetMeshArrays(), lage, -1, farbe, _lampe);
+    private void Form(PrimitiveMesh netz, Transform3D lage, Color farbe, int schicht = -1) => Stelle(lage.Origin.X).Dazu(netz.GetMeshArrays(), lage, schicht, farbe with { A = _klar }, _lampe);
 }

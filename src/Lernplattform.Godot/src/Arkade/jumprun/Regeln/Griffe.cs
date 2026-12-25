@@ -10,7 +10,7 @@ public static class Griffe
     private static readonly (float X, bool Sprung, bool Aktion)[] Alle =
         [(1, false, false), (1, true, false), (0, false, false), (0, true, false), (-1, false, false), (-1, true, false), (1, false, true), (0, false, true)];
 
-    public static int Anzahl(Level l) => l.Rutschen || l.Stampfen ? Alle.Length : 6;
+    public static int Anzahl(Level l) => l.Stampfen ? Alle.Length : l.Rutschen ? Alle.Length - 1 : 6;
 
     /// <summary>Eingabe im Schritt <paramref name="i"/> des Zeichens; steht etwas davor, wird die Aktion von selbst gedrueckt.</summary>
     public static Eingabe Lesen(Lauf l, int griff, int i, bool schiessen = true)

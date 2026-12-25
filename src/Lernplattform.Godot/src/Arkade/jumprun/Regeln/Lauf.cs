@@ -12,6 +12,7 @@ public enum Was
     Sturz, Zurueckgesetzt, Zelle, Herz, Karte, Truhe, Waffe, Ping, Pult, Ziel, Spruch, Aufprall,
     Rutschen, Stampfen, Stampfer, Explosion, Bricht, TorAuf,
     Bemerkt, Presse, Abprall, RieseWach, RieseScharrt, RieseRennt, RiesePrallt, RieseTreffer, RieseAus,
+    StrahlLaedt, Strahl, AugeSinkt, KlappeTreffer, KlappeAuf, PingGetroffen,
 }
 
 /// <summary>Was im letzten Schritt geschah (fuer Bild und Ton).</summary>
@@ -20,7 +21,7 @@ public readonly record struct Ereignis(Was Was, float X, float Y, int Nr = 0);
 public sealed class Schuss
 {
     public float X, Y, Vx, Vy, Rest;
-    public bool Eigen, Bricht;
+    public bool Eigen, Bricht, AufPing;
     public int Schaden;
 
     public Schuss Kopie() => (Schuss)MemberwiseClone();
@@ -60,15 +61,24 @@ public sealed class Gegner(GegnerAngabe a)
     public float Anlauf;
     public float TutNoch;
 
+    /// <summary>Nur das Riesenauge: was es gerade tut, wo sein Strahl den Boden trifft, wohin er wandert, wie oft er noch umkehrt, was die Klappe noch aushaelt.</summary>
+    public Riesenauge Blickt;
+    public float StrahlX;
+    public int StrahlRichtung, StrahlRest, Klappe;
+
     public bool IstRiese => Angabe.Art == "riese";
+    public bool IstRiesenauge => Angabe.Art == "riesenauge";
+
+    /// <summary>Einer der großen Gegner am Ende einer Welt.</summary>
+    public bool IstGross => IstRiese || IstRiesenauge;
     public bool IstAuge => Angabe.Art == "auge";
     public bool IstMine => Angabe.Art == "mine";
     public bool IstSicherung => Angabe.Art == "sicherung";
     public bool IstRoboter => !IstMine && !IstSicherung;
-    public float Halb => IstRiese ? 1.65f : IstAuge ? 0.5f : IstMine ? 0.55f : IstSicherung ? 0.3f : 0.85f;
-    public float Unten => IstAuge ? Y - 0.5f : IstSicherung ? Y - 0.45f : Y;
+    public float Halb => IstRiese ? 1.65f : IstRiesenauge ? 1.25f : IstAuge ? 0.5f : IstMine ? 0.55f : IstSicherung ? 0.3f : 0.85f;
+    public float Unten => IstRiesenauge ? Y - 1.25f : IstAuge ? Y - 0.5f : IstSicherung ? Y - 0.45f : Y;
     // die Mine ist so hoch, dass auch der gerade Schuss ohne Maus sie trifft
-    public float Oben => IstRiese ? Y + (Aus ? 2 : 2.5f) : IstAuge || IstSicherung ? Y + 0.45f : Y + (IstMine ? 1.2f : Aus ? 0.75f : 1.25f);
+    public float Oben => IstRiese ? Y + (Aus ? 2 : 2.5f) : IstRiesenauge ? Y + 1.25f : IstAuge || IstSicherung ? Y + 0.45f : Y + (IstMine ? 1.2f : Aus ? 0.75f : 1.25f);
 
     /// <summary>Hoehe der Kanone ueber dem Boden.</summary>
     public float Kanone => IstRiese ? 1 : Angabe.Hoch ? 1.3f : 0.9f;
@@ -80,6 +90,15 @@ public sealed class Gegner(GegnerAngabe a)
 public enum Riese
 {
     Schlaeft, Erwacht, Geht, Scharrt, Rennt, Steckt, Schuettelt,
+}
+
+/// <summary>
+/// Ablauf des Riesenauges: schläft, wacht auf, schwebt und schießt, zielt auf die Wand, führt den Strahl über den Boden, sinkt überhitzt herunter, liegt
+/// mit geschlossener und dann mit offener Klappe da, schüttelt sich nach einem Treffer.
+/// </summary>
+public enum Riesenauge
+{
+    Schlaeft, Erwacht, Schwebt, Zielt, Strahlt, Sinkt, Heiss, Offen, Schuettelt,
 }
 
 /// <summary>
@@ -247,7 +266,9 @@ public sealed class Lauf
 
     private Gegner Neu(GegnerAngabe a) => new(a)
     {
-        Leben = a.Art switch { "auge" => Werte.AugeLeben, "mine" => 1, "sicherung" => Werte.SicherungLeben, "riese" => Werte.RieseLeben, _ => Werte.KrabblerLeben },
+        Leben = a.Art switch { "auge" => Werte.AugeLeben, "mine" => 1, "sicherung" => Werte.SicherungLeben, "riese" or "riesenauge" => Werte.RieseLeben, _ => Werte.KrabblerLeben },
+        Klappe = Werte.KlappeLeben,
+        Y = a.Art == "riesenauge" ? a.Y + AugeHoch : a.Y,
         // ein Jaeger wartet am rechten Ende seiner Strecke
         X = a.Jagt || a.Art == "riese" ? a.Bis - (a.Art == "riese" ? 2.5f : 0) : (a.Von + a.Bis) / 2,
     };
@@ -367,13 +388,16 @@ public sealed class Lauf
         }
         _aufstieg &= Vy > 0;
 
+        var vorX = X;
         X += Vx * Dt;
         Mitfahren();
+        Wehen();
         foreach (var (l, r, u, o) in Feste())
         {
             if (X + Halb > l && X - Halb < r && Y < o - Eps && Y + Hoehe > u + Eps)
             {
-                X = Vx > 0 || (Vx == 0 && X < (l + r) / 2) ? l - Halb : r + Halb;
+                // auf die Seite zurueck, von der sie kam: Wind und Baender schieben auch gegen die Laufrichtung
+                X = vorX + Halb <= l + Eps || (vorX - Halb < r - Eps && (Vx > 0 || (Vx == 0 && X < (l + r) / 2))) ? l - Halb : r + Halb;
                 Vx = 0;
             }
         }
@@ -479,6 +503,17 @@ public sealed class Lauf
             if (AmBoden && X > b.Von && X < b.Bis && Math.Abs(Y - b.Y) < 0.05f)
             {
                 X += b.Tempo * Dt;
+            }
+        }
+    }
+
+    private void Wehen()
+    {
+        foreach (var w in Level.Winde)
+        {
+            if (X > w.Von && X < w.Bis && Y >= w.Unten - Eps && Y < w.Oben)
+            {
+                X += w.Tempo * w.Staerke(Zeit) * (Rutscht ? 0.15f : AmBoden ? 0.5f : 1) * Dt;
             }
         }
     }
@@ -794,7 +829,10 @@ public sealed class Lauf
     // ---------- Schiessen ----------
 
     /// <summary>Hier ruht das Dauerfeuer: beim Rutschen und Stampfen, solange jemand spricht oder man am Pult steht.</summary>
-    public bool FeuerRuht => Rutscht || Stampft || (SpruchNr >= 0 && Level.Sprueche[SpruchNr].Wer.Length > 0) || DingHier() >= 0;
+    public bool FeuerRuht => HaendeVoll || (SpruchNr >= 0 && Level.Sprueche[SpruchNr].Wer.Length > 0) || DingHier() >= 0;
+
+    /// <summary>Beim Rutschen und Stampfen gehoeren die Haende zur Bewegung: kein Schuss. Das Bild zeigt es an der Waffe und am Fadenkreuz.</summary>
+    public bool HaendeVoll => Rutscht || Stampft;
 
     /// <summary>So steil nach oben oder unten kann die Figur zielen (75 Grad).</summary>
     public const float ZielGrenze = 75 * MathF.PI / 180;
@@ -922,6 +960,16 @@ public sealed class Lauf
                     }
                     continue;
                 }
+                if (g is { IstRiesenauge: true, Aus: false })
+                {
+                    if (s.Eigen && AugeDa(g) && Math.Abs(s.X - g.X) < g.Halb && s.Y > g.Unten && s.Y < g.Oben)
+                    {
+                        weg = true;
+                        KlappeTreffen(g, s);
+                        break;
+                    }
+                    continue;
+                }
                 if (!g.Aus && (s.Eigen || g.IstMine) && Math.Abs(s.X - g.X) < g.Halb + 0.1f && s.Y > g.Unten - 0.1f && s.Y < g.Oben + 0.15f)
                 {
                     g.Leben -= Math.Max(1, s.Schaden);
@@ -934,6 +982,12 @@ public sealed class Lauf
                     break;
                 }
             }
+        }
+        if (!weg && s.AufPing && PingDa && Math.Abs(s.X - PingX) < 0.45f && Math.Abs(s.Y - PingY) < 0.45f)
+        {
+            PingLadung = 0;
+            weg = true;
+            Melden(Was.PingGetroffen, s.X, s.Y);
         }
         if (!weg && !s.Eigen && Schutz <= 0)
         {
@@ -951,6 +1005,10 @@ public sealed class Lauf
         }
         return weg;
     }
+
+    /// <summary>Hier fliegt Ping: hinter der Figur ueber ihrer Schulter.</summary>
+    public float PingX => X - (Blick * 0.75f);
+    public float PingY => Y + 2.15f;
 
     private void WandTreffen(Schuss s)
     {
@@ -1022,6 +1080,11 @@ public sealed class Lauf
                 RieseBewegen(g);
                 continue;
             }
+            if (g.IstRiesenauge)
+            {
+                RiesenaugeBewegen(g);
+                continue;
+            }
             var (dx, dy) = (X - g.X, Y + 0.9f - ((g.Unten + g.Oben) / 2));
             var sieht = g.Angabe.Schiesst && Math.Abs(dx) < Werte.Sicht && Math.Abs(dy) < (g.IstAuge ? 7 : 3.5f);
             if (g.Laedt > 0)
@@ -1047,7 +1110,7 @@ public sealed class Lauf
                 {
                     g.Laedt = Werte.Ankuendigung;
                     g.Richtung = dx < 0 ? -1 : 1;
-                    (g.ZielX, g.ZielY) = (X, Y + 0.9f);
+                    (g.ZielX, g.ZielY) = g.Angabe.AufPing && PingDa ? (PingX, PingY) : (X, Y + 0.9f);
                     Melden(Was.GegnerLaedt, g.X, g.Y, Gegner.IndexOf(g));
                 }
                 else if (g.Angabe.Jagt)
@@ -1204,33 +1267,207 @@ public sealed class Lauf
         }
         if (Vy < -0.5f && Y > g.Oben - 0.6f)
         {
-            Y = g.Oben;
-            Vy = Werte.Absprung;
-            _doppelt = true;
-            _aufstieg = Stampft = false;
-            if (g.Tut != Riese.Steckt)
-            {
-                Melden(Was.Abprall, X, g.Oben, Gegner.IndexOf(g));
-                return;
-            }
-            PingLadung = Math.Min(PingMax, PingLadung + 1);
-            g.Leben--;
-            Melden(Was.RieseTreffer, X, g.Oben, Gegner.IndexOf(g));
-            (g.Tut, g.TutNoch) = (Riese.Schuettelt, 1);
-            if (g.Leben > 0)
-            {
-                return;
-            }
-            g.Aus = true;
-            Abgeschaltet++;
-            Schuesse.RemoveAll(s => !s.Eigen);
-            Melden(Was.RieseAus, g.X, g.Y, Gegner.IndexOf(g));
-            Ausloesen("riese");
+            DraufSpringen(g, g.Tut == Riese.Steckt, () => (g.Tut, g.TutNoch) = (Riese.Schuettelt, 1));
         }
         else if (g.Tut is not (Riese.Schlaeft or Riese.Erwacht or Riese.Schuettelt))
         {
             Treffen();
         }
+    }
+
+    // ---------- Riesenauge ----------
+
+    /// <summary>Mitte des Riesenauges ueber dem Boden: schwebend und liegend.</summary>
+    private const float AugeHoch = 6, AugeTief = 1.25f;
+
+    /// <summary>Steht es in der Ebene der Figur? Fuer den Strahl weicht es nach hinten aus und ist dort nicht zu beruehren.</summary>
+    private static bool AugeDa(Gegner g) => g.Blickt is Riesenauge.Schwebt or Riesenauge.Heiss or Riesenauge.Offen or Riesenauge.Schuettelt;
+
+    private void RiesenaugeBewegen(Gegner g)
+    {
+        var (nr, dran) = (Gegner.IndexOf(g), RieseGetroffen(g));
+        var (links, rechts, grund) = (g.Angabe.Von, g.Angabe.Bis, g.Angabe.Y);
+        g.TutNoch -= Dt;
+        switch (g.Blickt)
+        {
+            case Riesenauge.Schlaeft when X > links + 5 && X < rechts && Math.Abs(Y - grund) < 1.5f:
+                Tun(Riesenauge.Erwacht, 1.4f, Was.RieseWach);
+                break;
+            case Riesenauge.Erwacht when g.TutNoch <= 0:
+                Schweben(2.6f);
+                break;
+            case Riesenauge.Schuettelt when g.TutNoch <= 0:
+                Schweben(2.6f - (0.3f * dran));
+                break;
+            case Riesenauge.Schwebt:
+                g.Y = Math.Min(grund + AugeHoch, g.Y + (6 * Dt));
+                Schießen();
+                if (!g.Feuert)
+                {
+                    g.Richtung = X < g.X ? -1 : 1;
+                    if (Math.Abs(X - g.X) > 2.5f)
+                    {
+                        g.X = Math.Clamp(g.X + (g.Richtung * 2 * Werte.AugeTempo * Dt), links + g.Halb, rechts - g.Halb);
+                    }
+                    if (g.TutNoch <= 0)
+                    {
+                        // der Strahl beginnt an der Wand, von der die Figur weiter weg ist
+                        g.StrahlRichtung = X < (links + rechts) / 2 ? -1 : 1;
+                        g.StrahlX = g.StrahlRichtung > 0 ? links : rechts;
+                        g.StrahlRest = dran > 0 ? 1 : 0;
+                        Tun(Riesenauge.Zielt, 1.1f, Was.StrahlLaedt);
+                    }
+                }
+                break;
+            case Riesenauge.Zielt when g.TutNoch <= 0:
+                Tun(Riesenauge.Strahlt, 99, Was.Strahl);
+                break;
+            case Riesenauge.Strahlt:
+                g.StrahlX += g.StrahlRichtung * (Werte.StrahlTempo + (Werte.StrahlSchneller * dran)) * Dt;
+                if (Schutz <= 0 && Math.Abs(g.StrahlX - X) < Werte.StrahlHalb + Halb && Y < grund + Werte.StrahlHoehe)
+                {
+                    Treffen();
+                }
+                if (g.StrahlX > links && g.StrahlX < rechts)
+                {
+                    break;
+                }
+                g.StrahlX = Math.Clamp(g.StrahlX, links, rechts);
+                if (g.StrahlRest-- > 0)
+                {
+                    g.StrahlRichtung = -g.StrahlRichtung;
+                    break;
+                }
+                // sinkt auf der Seite herunter, auf der die Figur nicht steht
+                g.X = ((links + rechts) / 2) + (X < (links + rechts) / 2 ? 4 : -4);
+                g.Klappe = Werte.KlappeLeben;
+                Tun(Riesenauge.Sinkt, 0.8f, Was.AugeSinkt);
+                break;
+            case Riesenauge.Sinkt:
+                g.Y = grund + AugeTief + ((AugeHoch - AugeTief) * Math.Clamp(g.TutNoch / 0.8f, 0, 1));
+                if (g.TutNoch <= 0)
+                {
+                    if (Beruehrt(g))
+                    {
+                        // wer doch darunter steht, wird beiseite geschoben statt zerdrueckt
+                        X = X < g.X ? g.X - g.Halb - Halb - 0.05f : g.X + g.Halb + Halb + 0.05f;
+                    }
+                    Tun(Riesenauge.Heiss, Werte.AugeHeiss, Was.RiesePrallt);
+                }
+                break;
+            case Riesenauge.Heiss or Riesenauge.Offen when g.TutNoch <= 0:
+                Schweben(2);
+                break;
+        }
+        if (AugeDa(g))
+        {
+            RiesenaugeBeruehren(g);
+        }
+
+        void Schweben(float sekunden)
+        {
+            Tun(Riesenauge.Schwebt, sekunden);
+            g.Pause = 0.9f;
+        }
+
+        void Tun(Riesenauge was, float sekunden, Was? melden = null)
+        {
+            (g.Blickt, g.TutNoch) = (was, sekunden);
+            if (melden is { } m)
+            {
+                Melden(m, g.X, g.Unten, nr);
+            }
+        }
+
+        // eine Salve je Runde auf die Stelle, an der die Figur beim Aufleuchten stand
+        void Schießen()
+        {
+            if (g.Laedt > 0)
+            {
+                if ((g.Laedt -= Dt) > 0)
+                {
+                    return;
+                }
+                (g.Laedt, g.SalveRest) = (0, g.Angabe.Salve);
+            }
+            else if (g.SalveRest == 0)
+            {
+                if ((g.Pause -= Dt) <= 0)
+                {
+                    g.Laedt = Werte.Ankuendigung;
+                    (g.ZielX, g.ZielY) = (X, Y + 0.9f);
+                    Melden(Was.GegnerLaedt, g.X, g.Y, nr);
+                }
+                return;
+            }
+            else if ((g.SalveZeit -= Dt) > 0)
+            {
+                return;
+            }
+            SalveWeiter(g);
+            g.Pause = 99;
+        }
+    }
+
+    /// <summary>Nur die Schrotflinte bringt die Klappe auf, und nur solange es ueberhitzt am Boden liegt; alles andere prallt ab.</summary>
+    private void KlappeTreffen(Gegner g, Schuss s)
+    {
+        var nr = Gegner.IndexOf(g);
+        if (g.Blickt != Riesenauge.Heiss || !s.Bricht)
+        {
+            Melden(Was.Abprall, s.X, s.Y, nr);
+            return;
+        }
+        Melden(Was.KlappeTreffer, s.X, s.Y, nr);
+        if (--g.Klappe <= 0)
+        {
+            (g.Blickt, g.TutNoch) = (Riesenauge.Offen, Werte.AugeOffen);
+            Melden(Was.KlappeAuf, g.X, g.Oben, nr);
+        }
+    }
+
+    private void RiesenaugeBeruehren(Gegner g)
+    {
+        if (!Beruehrt(g))
+        {
+            return;
+        }
+        if (Vy < -0.5f && Y > g.Oben - 0.6f)
+        {
+            DraufSpringen(g, g.Blickt == Riesenauge.Offen, () => (g.Blickt, g.TutNoch) = (Riesenauge.Schuettelt, 1));
+        }
+        else if (g.Blickt != Riesenauge.Schuettelt)
+        {
+            Treffen();
+        }
+    }
+
+    /// <summary>Auf einem großen Gegner federt man immer ab; <paramref name="offen"/> = dabei trifft man seinen Schalter.</summary>
+    private void DraufSpringen(Gegner g, bool offen, Action schuetteln)
+    {
+        var nr = Gegner.IndexOf(g);
+        Y = g.Oben;
+        Vy = Werte.Absprung;
+        _doppelt = true;
+        _aufstieg = Stampft = false;
+        if (!offen)
+        {
+            Melden(Was.Abprall, X, g.Oben, nr);
+            return;
+        }
+        PingLadung = Math.Min(PingMax, PingLadung + 1);
+        g.Leben--;
+        Melden(Was.RieseTreffer, X, g.Oben, nr);
+        schuetteln();
+        if (g.Leben > 0)
+        {
+            return;
+        }
+        g.Aus = true;
+        Abgeschaltet++;
+        Schuesse.RemoveAll(s => !s.Eigen);
+        Melden(Was.RieseAus, g.X, g.Unten, nr);
+        Ausloesen("riese");
     }
 
     /// <summary>Naechster Schuss der Salve; die Pause beginnt erst nach dem letzten.</summary>
@@ -1245,13 +1482,13 @@ public sealed class Lauf
     private void Abfeuern(Gegner g)
     {
         float vx = g.Richtung * Werte.SchussTempo, vy = 0, y = g.Y + g.Kanone;
-        if (g.IstAuge)
+        if (g.IstAuge || g.IstRiesenauge)
         {
             var (zx, zy) = (g.ZielX - g.X, g.ZielY - g.Y);
             var l = MathF.Max(0.1f, MathF.Sqrt((zx * zx) + (zy * zy)));
             (vx, vy, y) = (zx / l * Werte.SchussTempo, zy / l * Werte.SchussTempo, g.Y);
         }
-        Schuesse.Add(new Schuss { X = g.X + (vx / Werte.SchussTempo * Math.Max(0.9f, g.Halb + 0.05f)), Y = y + (vy / Werte.SchussTempo * 0.9f), Vx = vx, Vy = vy, Rest = 20 });
+        Schuesse.Add(new Schuss { X = g.X + (vx / Werte.SchussTempo * Math.Max(0.9f, g.Halb + 0.05f)), Y = y + (vy / Werte.SchussTempo * Math.Max(0.9f, g.IstRiesenauge ? g.Halb : 0)), Vx = vx, Vy = vy, Rest = 20, AufPing = g.Angabe.AufPing });
         Melden(Was.GegnerSchuss, g.X, y, Gegner.IndexOf(g));
     }
 

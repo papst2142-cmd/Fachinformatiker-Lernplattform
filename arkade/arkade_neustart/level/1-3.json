@@ -94,6 +94,6 @@
  ],
  "sprueche": [
   {"wer": "Funk der Besatzung", "text": "Falls das jemand hört: Nachtweih schraubt nachts an etwas. Es hat ein Auge.", "dauer": 4.5, "nach": "pult1"},
-  {"wer": "Ping", "text": "Das Tor hängt an einer Sicherung. Schieß sie aus!", "dauer": 3, "nach": "pult2"}
+  {"wer": "Ping", "text": "Sicherungen. Davon hat er hier jede Menge versteckt.", "dauer": 3, "nach": "pult2"}
  ]
 }

@@ -1,0 +1,86 @@
+{
+ "name": "2-2 Nebelhaus", "waffen": [0, 1], "startX": 1, "startY": 0, "abgrund": -9, "ping": true, "rutschen": true, "bewuchs": true,
+ "orte": [
+  {"art": "nebel", "von": -10, "bis": 60, "boden": 0, "decke": 0},
+  {"art": "wurzel", "von": 60, "bis": 92, "boden": 0, "decke": 8},
+  {"art": "tank", "von": 92, "bis": 136, "boden": 0, "decke": 0},
+  {"art": "nebel", "von": 136, "bis": 186, "boden": 0, "decke": 0},
+  {"art": "kanzel", "von": 186, "bis": 232, "boden": 0, "decke": 0}
+ ],
+ "boeden": [
+  {"von": -10, "bis": 20, "y": 0},
+  {"von": 20, "bis": 33, "y": -1.8},
+  {"von": 33, "bis": 94.5, "y": 0},
+  {"von": 100, "bis": 110, "y": 5},
+  {"von": 126, "bis": 136, "y": 3},
+  {"von": 136, "bis": 150, "y": 0},
+  {"von": 168, "bis": 232, "y": 0}
+ ],
+ "bahnen": [
+  {"x": 22.4, "y": 0, "breite": 3.6, "dx": 8, "dy": 0, "dauer": 2.6, "pause": 1},
+  {"x": 97.2, "y": 0, "breite": 3.6, "dx": 0, "dy": 5, "dauer": 2.4, "pause": 1},
+  {"x": 112.6, "y": 5, "breite": 3.6, "dx": 10.4, "dy": 0, "dauer": 3.2, "pause": 1},
+  {"x": 152.6, "y": 0, "breite": 3.6, "dx": 4.4, "dy": 0, "dauer": 2, "pause": 0.8},
+  {"x": 165.4, "y": 0, "breite": 3.6, "dx": -4, "dy": 1.6, "dauer": 2, "pause": 0.8, "start": 1.4}
+ ],
+ "platten": [
+  {"x": 44, "y": 2.4, "breite": 3.6},
+  {"x": 49, "y": 4.6, "breite": 3.6},
+  {"x": 173, "y": 2.4, "breite": 3.6},
+  {"x": 178, "y": 4.6, "breite": 3.6}
+ ],
+ "kisten": [
+  {"x": 36, "y": 0, "breit": 1, "hoch": 1},
+  {"x": 63, "y": 0, "breit": 1, "hoch": 1},
+  {"x": 139, "y": 0, "breit": 1, "hoch": 1},
+  {"x": 190, "y": 0, "breit": 1, "hoch": 1},
+  {"x": 203, "y": 0, "breit": 2, "hoch": 1}
+ ],
+ "sperren": [
+  {"art": "balken", "von": 78, "bis": 83, "unten": 1.0, "oben": 14},
+  {"art": "balken", "von": 211, "bis": 214, "unten": 1.0, "oben": 14}
+ ],
+ "gegner": [
+  {"art": "krabbler", "von": 9, "bis": 15, "y": 0, "salve": 3},
+  {"art": "krabbler", "von": 40, "bis": 47, "y": 0, "salve": 3},
+  {"art": "auge", "von": 67, "bis": 73, "y": 5, "aufPing": true},
+  {"art": "krabbler", "von": 85, "bis": 91, "y": 0, "salve": 3},
+  {"art": "auge", "von": 106, "bis": 112, "y": 9.6, "aufPing": true},
+  {"art": "krabbler", "von": 141.5, "bis": 148, "y": 0, "salve": 3},
+  {"art": "auge", "von": 155, "bis": 161, "y": 6.4, "aufPing": true},
+  {"art": "krabbler", "von": 172, "bis": 180, "y": 0, "salve": 3},
+  {"art": "krabbler", "von": 193, "bis": 200, "y": 0, "salve": 3},
+  {"art": "auge", "von": 205, "bis": 211, "y": 5, "aufPing": true}
+ ],
+ "dinge": [
+  {"art": "pult", "x": 5, "y": 0},
+  {"art": "karte", "x": 49.4, "y": 4.6, "text": "Der Nebel ist kein Fehler. Farne mögen das. Der Nebel bleibt! Die Gärtnerei."},
+  {"art": "pult", "x": 56, "y": 0},
+  {"art": "pult", "x": 105, "y": 5},
+  {"art": "karte", "x": 118, "y": 8.6, "text": "Ping hat heute dreimal einen Balken abgefangen, der mich getroffen hätte. Danach hat er sich entschuldigt."},
+  {"art": "pult", "x": 132, "y": 3},
+  {"art": "karte", "x": 159.6, "y": 4.4, "text": "Neue Anweisung von N.: Die Augen sollen zuerst auf den Kleinen schießen."},
+  {"art": "truhe", "x": 178.4, "y": 4.6},
+  {"art": "schalter", "x": 222, "y": 0}
+ ],
+ "zellen": [
+  {"x": 22, "y": 1, "anzahl": 4, "dx": 2.2, "dy": 0},
+  {"x": 24, "y": -1, "anzahl": 3, "dx": 2, "dy": 0},
+  {"x": 43.2, "y": 3.2, "anzahl": 3, "dx": 0.8, "dy": 0},
+  {"x": 48.4, "y": 5.4, "anzahl": 2, "dx": 1, "dy": 0},
+  {"x": 76.5, "y": 0.45, "anzahl": 8, "dx": 0.9, "dy": 0},
+  {"x": 97.2, "y": 1.6, "anzahl": 4, "dx": 0, "dy": 1.3},
+  {"x": 102, "y": 5.8, "anzahl": 3, "dx": 1, "dy": 0},
+  {"x": 112.5, "y": 6, "anzahl": 5, "dx": 2.4, "dy": 0},
+  {"x": 128, "y": 3.8, "anzahl": 3, "dx": 1, "dy": 0},
+  {"x": 152.5, "y": 1, "anzahl": 3, "dx": 2.2, "dy": 0},
+  {"x": 161.5, "y": 2.6, "anzahl": 2, "dx": 2, "dy": 0},
+  {"x": 172.4, "y": 3.2, "anzahl": 2, "dx": 1, "dy": 0},
+  {"x": 209.5, "y": 0.45, "anzahl": 6, "dx": 0.9, "dy": 0},
+  {"x": 216, "y": 0.8, "anzahl": 3, "dx": 1, "dy": 0}
+ ],
+ "sprueche": [
+  {"wer": "Dr. Nachtweih", "text": "Der Kleine lebt noch? Dann zielt auf den Kleinen!", "dauer": 3.5, "nach": "pult2", "holo": 59},
+  {"wer": "Ping", "text": "Die meinen mich! Ich halte das aus. Glaube ich.", "dauer": 3.2, "x": 62.5}
+ ]
+}
