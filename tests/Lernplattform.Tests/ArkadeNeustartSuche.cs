@@ -45,9 +45,11 @@ internal static class ArkadeNeustartSuche
                 }
                 return [.. weg];
             }
-            strahl = [.. neu.OfType<Stand>()
+            List<Stand> alle = [.. neu.OfType<Stand>()
                 .DistinctBy(s => (MathF.Round(s.Lauf.X * 4), MathF.Round(s.Lauf.Y * 4), MathF.Round(s.Lauf.Vy / 2), s.Lauf.AmBoden, s.Lauf.Rutscht, s.Lauf.Stampft, Offen(s.Lauf), RieseLage(s.Lauf)))
-                .OrderByDescending(s => Wert(s.Lauf)).Take(breite)];
+                .OrderByDescending(s => Wert(s.Lauf))];
+            // dazu die besten, die stehen: wer zu frueh ueber den Abgrund springt, ist weit rechts und verdraengt sonst jeden, der auf die Bahn wartet
+            strahl = [.. alle.Take(breite), .. alle.Skip(breite).Where(s => s.Lauf.AmBoden).Take(breite / 4)];
             var jetzt = strahl.Count > 0 ? strahl[0].Lauf : null;
             if (jetzt is not null && Wert(jetzt) > beste + 0.5f)
             {
@@ -65,19 +67,59 @@ internal static class ArkadeNeustartSuche
         float Wert(Lauf l) => karte is null ? Weit(l) + (20 * Offen(l)) : -MathF.Sqrt(((l.X - karte.X) * (l.X - karte.X)) + ((l.Y - karte.Y) * (l.Y - karte.Y)));
     }
 
-    /// <summary>Der Kampf entscheidet sich daran, wo der Riesenkrabbler steht und was er tut, nicht daran, wie weit rechts die Figur ist.</summary>
-    private static (int, float, float) RieseLage(Lauf l) => l.Gegner.Find(g => g.IstGross && !g.Aus) is { } r
-        ? r.IstRiese ? ((int)r.Tut, MathF.Round(r.X), 0) : ((int)r.Blickt, MathF.Round(r.Blickt == Riesenauge.Strahlt ? r.StrahlX : r.X), r.Klappe) : default;
+    /// <summary>Der Kampf entscheidet sich daran, wo der große Gegner steht und was er tut, nicht daran, wie weit rechts die Figur ist.</summary>
+    private static (int, float, float) RieseLage(Lauf l) => l.Gegner.Find(g => g.IstGross && !g.Aus) switch
+    {
+        null => default,
+        { IstRiese: true } r => ((int)r.Tut, MathF.Round(r.X), 0),
+        { IstKoloss: true } k => ((int)k.Macht, MathF.Round(k.X), k.Beine),
+        { IstNull: true } => ((int)l.Arm.Tut, MathF.Round(l.Arm.X), l.Gegner.Where(g => g.IstSicherung).Sum(g => Math.Max(0, g.Leben))),
+        { } a => ((int)a.Blickt, MathF.Round(a.Blickt == Riesenauge.Strahlt ? a.StrahlX : a.X), a.Klappe),
+    };
 
     /// <summary>Wie viel vom Weg schon aufgemacht ist: Sperren und die Sicherungen davor. Sonst faellt der, der stehen bleibt und schießt, aus dem Strahl.</summary>
-    private static float Offen(Lauf l) => l.SperreOffen.Count(o => o) + (0.1f * l.Gegner.Where(g => g.IstSicherung).Sum(g => l.Werte.SicherungLeben - Math.Max(0, g.Leben)) / l.Werte.SicherungLeben);
+    private static float Offen(Lauf l) => l.SperreOffen.Count(o => o) + (0.1f * l.Gegner.Where(g => g.IstSicherung && g.Angabe.Leben == 0).Sum(g => l.Werte.SicherungLeben - Math.Max(0, g.Leben)) / l.Werte.SicherungLeben);
 
-    /// <summary>Im Kampf zaehlen Treffer am Riesenkrabbler, sonst die Strecke; wer ihm nah ist, waehrend er feststeckt, ist naeher dran, sonst steht man in der Mitte gut.</summary>
-    private static float Weit(Lauf l) => l.Gegner.Find(g => g.IstRiese && !g.Aus && g.Tut != Riese.Schlaeft) is { } r
-        ? r.Angabe.Von + (100 * (l.Werte.RieseLeben - r.Leben)) + (10 * (int)r.Tut) - (r.Tut == Riese.Steckt ? Math.Abs(r.X - l.X) : 0.1f * Math.Abs(((r.Angabe.Von + r.Angabe.Bis) / 2) - l.X)) : l.Gegner.Find(g => g.IstRiesenauge && !g.Aus && g.Blickt != Riesenauge.Schlaeft) is { } a
-        ? a.Angabe.Von + (100 * (l.Werte.RieseLeben - a.Leben)) + (10 * (a.Blickt == Riesenauge.Schuettelt ? 0 : (int)a.Blickt)) + (2 * (l.Werte.KlappeLeben - a.Klappe))
-            - (a.Blickt == Riesenauge.Offen ? Math.Abs(a.X - l.X) : a.Blickt == Riesenauge.Heiss ? Math.Abs(Math.Abs(a.X - l.X) - 3) : 0.1f * Math.Abs(((a.Angabe.Von + a.Angabe.Bis) / 2) - l.X))
-        : l.X + (l.Gegner.Exists(g => g.IstGross && g.Aus) ? 500 : 0);
+    /// <summary>Im Kampf zaehlen Treffer am großen Gegner, sonst die Strecke; ist er gerade offen, zaehlt die Naehe zu ihm, sonst steht man in der Mitte gut.</summary>
+    private static float Weit(Lauf l)
+    {
+        if (l.Gegner.Find(g => g.IstGross) is not { } g)
+        {
+            return l.X;
+        }
+        if (g.Aus)
+        {
+            return l.X + 500;
+        }
+        var mitte = 0.1f * Math.Abs(((g.Angabe.Von + g.Angabe.Bis) / 2) - l.X);
+        var treffer = g.Angabe.Von + (100 * (l.Werte.RieseLeben - g.Leben));
+        return g switch
+        {
+            { IstRiese: true, Tut: not Riese.Schlaeft } => treffer + (10 * (int)g.Tut) - (g.Tut == Riese.Steckt ? Math.Abs(g.X - l.X) : mitte),
+            { IstRiesenauge: true, Blickt: not Riesenauge.Schlaeft } => treffer + (10 * (g.Blickt == Riesenauge.Schuettelt ? 0 : (int)g.Blickt)) + (2 * (l.Werte.KlappeLeben - g.Klappe))
+                - (g.Blickt == Riesenauge.Offen ? Math.Abs(g.X - l.X) : g.Blickt == Riesenauge.Heiss ? Math.Abs(Math.Abs(g.X - l.X) - 3) : mitte),
+            // stehend: Beine beschießen und Abstand halten; kniend: hinauf und stampfen
+            { IstKoloss: true, Macht: Koloss.Kniet } => treffer + 60 - (2 * Math.Abs(g.X - l.X)) + Math.Min(l.Y - g.Y, 4),
+            { IstKoloss: true, Macht: not Koloss.Schlaeft } => treffer + (2 * (l.Werte.KolossBeine - g.Beine)) - (0.5f * Math.Abs(Math.Abs(g.X - l.X) - 7)) - mitte + (Math.Sign(g.X - l.X) == l.Blick ? 1 : 0),
+            { IstNull: true, Blickt: not Riesenauge.Schlaeft } => g.Angabe.Von + Null(l, g),
+            _ => l.X,
+        };
+    }
+
+    /// <summary>NULL: erst auf die linke Platte und die Sicherung beschießen, dann mit Hilfe des Arms auf die rechte, zuletzt von dort auf die Haube oben.</summary>
+    private static float Null(Lauf l, Gegner g)
+    {
+        var raus = l.NullSicherungen;
+        var naechste = l.Gegner.Find(s => s is { IstSicherung: true, Aus: false } && s.Angabe.Weg == (raus == 0 ? "" : raus == 1 ? "ziehen" : "stampfen"))!;
+        if (raus == 0)
+        {
+            var platte = l.Level.Platten[^2];
+            return (2 * (naechste.Angabe.Leben - naechste.Leben)) - Math.Abs(l.X - platte.X) + (l.Y >= platte.Y ? 5 : 0) + l.Blick;
+        }
+        var oben = l.Level.Platten[^1];
+        var ziel = l.Y >= oben.Y - 0.1f ? 60 - Math.Abs(l.X - naechste.X) : l.ArmLiegt ? 30 - Math.Abs(l.Arm.X - l.X) + (2 * l.Y) : l.Arm.Tut is Greifarm.Zielt or Greifarm.Schlaegt ? 15 - (2 * Math.Abs(l.Arm.X - oben.X)) : -Math.Abs(l.X - oben.X);
+        return (200 * raus) + ziel;
+    }
 
     public static void Spielen(Lauf l, int griff, bool schiessen = true)
     {

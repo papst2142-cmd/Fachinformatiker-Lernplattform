@@ -1,0 +1,106 @@
+{
+ "name": "3-2 Minenlager", "waffen": [0, 1, 2], "startX": 1, "startY": 0, "abgrund": -22, "ping": true, "rutschen": true, "stampfen": true, "stimmung": "reaktor",
+ "orte": [
+  {"art": "stollen", "von": -10, "bis": 24, "boden": 0, "decke": 0},
+  {"art": "lager", "von": 24, "bis": 60, "boden": 0, "decke": 9},
+  {"art": "stollen", "von": 60, "bis": 112, "boden": -6, "decke": 0},
+  {"art": "reaktorgang", "von": 112, "bis": 142, "boden": -12, "decke": 8},
+  {"art": "stollen", "von": 142, "bis": 176, "boden": -6, "decke": 0},
+  {"art": "kanzel", "von": 176, "bis": 222, "boden": 0, "decke": 0}
+ ],
+ "boeden": [
+  {"von": -10, "bis": 26, "y": 0},
+  {"von": 30.5, "bis": 60, "y": 0},
+  {"von": 60, "bis": 86, "y": -6},
+  {"von": 86, "bis": 112, "y": -6},
+  {"von": 112, "bis": 142, "y": -12},
+  {"von": 142, "bis": 222, "y": 0}
+ ],
+ "platten": [
+  {"x": 38, "y": 2.4, "breite": 3.6},
+  {"x": 43, "y": 4.6, "breite": 3.6},
+  {"x": 90, "y": -3.6, "breite": 3.6},
+  {"x": 95, "y": -1.4, "breite": 3.6}
+ ],
+ "bahnen": [
+  {"x": 139.95, "y": -12, "breite": 3.9, "dx": 0, "dy": 12, "dauer": 4.2, "pause": 1.4}
+ ],
+ "kisten": [
+  {"x": 9, "y": 0, "breit": 1, "hoch": 1},
+  {"x": 78, "y": -6, "breit": 1, "hoch": 1},
+  {"x": 186, "y": 0, "breit": 1, "hoch": 1}
+ ],
+ "sperren": [
+  {"art": "balken", "von": 60, "bis": 65, "unten": -1.2, "oben": 0},
+  {"art": "boden", "von": 65, "bis": 68, "unten": -1.0, "oben": 0},
+  {"art": "balken", "von": 68, "bis": 69.2, "unten": -1.2, "oben": 14},
+  {"art": "balken", "von": 112, "bis": 118, "unten": -7.2, "oben": -6},
+  {"art": "boden", "von": 118, "bis": 121, "unten": -7.0, "oben": -6},
+  {"art": "balken", "von": 121, "bis": 122.2, "unten": -7.2, "oben": 8},
+  {"art": "tor", "von": 163, "bis": 163.8, "unten": 0, "oben": 4, "gruppe": "a"},
+  {"art": "balken", "von": 162.5, "bis": 164.3, "unten": 4, "oben": 14}
+ ],
+ "gegner": [
+  {"art": "mine", "von": 15, "bis": 15, "y": 0},
+  {"art": "mine", "von": 17.2, "bis": 17.2, "y": 0},
+  {"art": "krabbler", "von": 20, "bis": 24.5, "y": 0, "salve": 3},
+  {"art": "mine", "von": 35.5, "bis": 35.5, "y": 0},
+  {"art": "krabbler", "von": 38, "bis": 48, "y": 0, "jagt": true, "schiesst": false},
+  {"art": "mine", "von": 49.5, "bis": 49.5, "y": 0},
+  {"art": "mine", "von": 51.2, "bis": 51.2, "y": 0},
+  {"art": "auge", "von": 52, "bis": 57, "y": 4.6},
+  {"art": "mine", "von": 74, "bis": 74, "y": -6},
+  {"art": "krabbler", "von": 80, "bis": 85, "y": -6, "salve": 3},
+  {"art": "mine", "von": 88.5, "bis": 88.5, "y": -6},
+  {"art": "mine", "von": 91, "bis": 91, "y": -6},
+  {"art": "mine", "von": 93.5, "bis": 93.5, "y": -6},
+  {"art": "mine", "von": 96, "bis": 96, "y": -6},
+  {"art": "auge", "von": 92, "bis": 99, "y": 1.4},
+  {"art": "krabbler", "von": 101, "bis": 108, "y": -6, "salve": 3},
+  {"art": "krabbler", "von": 124, "bis": 128, "y": -12, "salve": 3},
+  {"art": "mine", "von": 130.4, "bis": 130.4, "y": -12},
+  {"art": "krabbler", "von": 131.5, "bis": 136, "y": -12, "jagt": true, "schiesst": false},
+  {"art": "mine", "von": 151, "bis": 151, "y": 0},
+  {"art": "mine", "von": 153, "bis": 153, "y": 0},
+  {"art": "krabbler", "von": 155, "bis": 160, "y": 0, "salve": 3},
+  {"art": "sicherung", "von": 162.2, "bis": 162.2, "y": 1.35, "gruppe": "a"},
+  {"art": "krabbler", "von": 189, "bis": 196, "y": 0, "salve": 3},
+  {"art": "mine", "von": 199.5, "bis": 199.5, "y": 0},
+  {"art": "mine", "von": 201.5, "bis": 201.5, "y": 0},
+  {"art": "krabbler", "von": 203, "bis": 208, "y": 0, "jagt": true},
+  {"art": "auge", "von": 196, "bis": 203, "y": 5}
+ ],
+ "dinge": [
+  {"art": "pult", "x": 5, "y": 0},
+  {"art": "karte", "x": 28.2, "y": 2.8, "text": "Bitte nicht auf die runden Dinger treten. Bitte auch nicht dagegen schießen, wenn ich danebenstehe."},
+  {"art": "pult", "x": 33, "y": 0},
+  {"art": "karte", "x": 43.4, "y": 4.6, "text": "Schaltplan Projekt 1 und Projekt 13: dieselbe Handschrift, derselbe Kern. Ping und NULL sind Geschwister."},
+  {"art": "pult", "x": 71, "y": -6},
+  {"art": "karte", "x": 95.4, "y": -1.4, "text": "Projekt 13 schläft nie und fragt nie. Ich nenne ihn NULL. Endlich einer, der zuhört. N."},
+  {"art": "pult", "x": 110, "y": -6},
+  {"art": "truhe", "x": 123.9, "y": -12},
+  {"art": "pult", "x": 147, "y": 0},
+  {"art": "pult", "x": 168, "y": 0},
+  {"art": "schalter", "x": 212, "y": 0}
+ ],
+ "zellen": [
+  {"x": 8, "y": 0.8, "anzahl": 3, "dx": -1, "dy": 0},
+  {"x": 27.2, "y": 2.6, "anzahl": 3, "dx": 1.1, "dy": 0},
+  {"x": 37.2, "y": 3.2, "anzahl": 3, "dx": 0.8, "dy": 0},
+  {"x": 54, "y": 0.8, "anzahl": 4, "dx": 1, "dy": 0},
+  {"x": 66.5, "y": -1.6, "anzahl": 3, "dx": 0, "dy": -1.5},
+  {"x": 75.5, "y": -3.6, "anzahl": 3, "dx": 1, "dy": 0},
+  {"x": 89.2, "y": -2.8, "anzahl": 3, "dx": 0.8, "dy": 0},
+  {"x": 102, "y": -5.2, "anzahl": 4, "dx": 1, "dy": 0},
+  {"x": 119.5, "y": -7.6, "anzahl": 3, "dx": 0, "dy": -1.4},
+  {"x": 133, "y": -11.2, "anzahl": 3, "dx": 1, "dy": 0},
+  {"x": 139.9, "y": -9, "anzahl": 6, "dx": 0, "dy": 1.6},
+  {"x": 156, "y": 0.8, "anzahl": 4, "dx": 1, "dy": 0},
+  {"x": 178, "y": 0.8, "anzahl": 5, "dx": 1, "dy": 0},
+  {"x": 204, "y": 0.8, "anzahl": 3, "dx": 1, "dy": 0}
+ ],
+ "sprueche": [
+  {"wer": "Ping", "text": "NULL und ich. Dasselbe Bauteil, dieselbe Werkbank. Ich wollte immer Geschwister haben.", "dauer": 4.8, "nach": "pult3"},
+  {"wer": "Dr. Nachtweih", "text": "Vorsicht, frisch verlegt. Das hier war einmal mein bestes Lager.", "dauer": 4, "nach": "pult2", "holo": 36.9}
+ ]
+}

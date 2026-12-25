@@ -69,6 +69,16 @@ public sealed record Werte
     public required float AugeHeiss { get; init; }
     public required float AugeOffen { get; init; }
 
+    /// <summary>Wachkoloss: so viele Schuesse des Maschinengewehrs halten seine Beine aus; so lange (s) kniet er dann; Tempo beim Gehen und das seiner Stoßwellen.</summary>
+    public required int KolossBeine { get; init; }
+    public required float KolossKniet { get; init; }
+    public required float KolossTempo { get; init; }
+    public required float WellenTempo { get; init; }
+
+    /// <summary>NULL (s): der Schatten des Greifarms wandert nicht mehr, dann schlaegt er zu und steckt so lange fest.</summary>
+    public required float ArmZielt { get; init; }
+    public required float ArmSteckt { get; init; }
+
     public required int AugeLeben { get; init; }
     public required float AugeTempo { get; init; }
 
@@ -111,8 +121,9 @@ public sealed record Werte
 /// <param name="Lauf">Vorderes Ende des Laufs im Modell, vom Griff aus: nach vorn, nach oben (die Tests vergleichen es mit dem Modell).</param>
 /// <param name="Stuetze">Hier fasst die linke Hand an, vom Griff aus; null = beide Haende am Griff.</param>
 /// <param name="Bricht">Bricht morsche Waende auf.</param>
+/// <param name="Bremst">Schießt schnell genug, um die Beine des Wachkolosses lahmzulegen.</param>
 public sealed record Waffe(string Name, string Modell, float JeSekunde, int Schaden, float Tempo, float Weite, IReadOnlyList<float> Winkel,
-    float Griff, float Groesse, float[] Lauf, float[]? Stuetze = null, bool Bricht = false)
+    float Griff, float Groesse, float[] Lauf, float[]? Stuetze = null, bool Bricht = false, bool Bremst = false)
 {
     /// <summary>Von der Koerpermitte bis zur Muendung.</summary>
     public float Muendung => Griff + (Lauf[0] * Groesse);

@@ -36,6 +36,12 @@ public sealed record Level
 
     public IReadOnlyList<Luefter> Luefter { get; init; } = [];
     public IReadOnlyList<Wind> Winde { get; init; } = [];
+
+    /// <summary>Dampf aus undichten Rohren.</summary>
+    public IReadOnlyList<Dampf> Daempfe { get; init; } = [];
+
+    /// <summary>Hier ruft NULL ueber sein Stoersignal: Ping faellt aus.</summary>
+    public IReadOnlyList<Stoerung> Stoerungen { get; init; } = [];
     public IReadOnlyList<GegnerAngabe> Gegner { get; init; } = [];
     public IReadOnlyList<Ding> Dinge { get; init; } = [];
     public IReadOnlyList<Zellen> Zellen { get; init; } = [];
@@ -50,6 +56,12 @@ public sealed record Level
 
     /// <summary>Welt 2: Pflanzen haben die Station ueberwuchert (nur Bild).</summary>
     public bool Bewuchs { get; init; }
+
+    /// <summary>Grundlicht: leer = Station, <c>reaktor</c> = dunkler und roetlich, <c>erinnerung</c> = von Anfang an alles hell und warm (nur Bild).</summary>
+    public string Stimmung { get; init; } = "";
+
+    /// <summary>Bonuslevel: diese Zeit (s) gilt es zu schlagen; 0 = keine.</summary>
+    public float Zielzeit { get; init; }
 
     /// <summary>Hier kann die Figur schon rutschen und stampfen.</summary>
     public bool Rutschen { get; init; }
@@ -130,6 +142,23 @@ public sealed record Wind(float Von, float Bis, float Unten, float Oben, float T
     }
 }
 
+/// <summary>Dampfstrahl aus einem undichten Rohr: zischt erst, dann ist er so lange an und kostet ein Herz.</summary>
+/// <param name="Y">Unterkante des Strahls.</param>
+/// <param name="VonOben">Kommt von oben statt aus dem Boden (nur Bild).</param>
+public sealed record Dampf(float X, float Y, float Hoehe, float Takt, float An, float Start = 0, bool VonOben = false)
+{
+    public const float Halb = 0.4f, Warnung = 0.7f;
+
+    private float Phase(float zeit) => (zeit + Start) % Takt;
+
+    public bool Heiss(float zeit) => Phase(zeit) < An;
+
+    public bool Warnt(float zeit) => Phase(zeit) > Takt - Warnung;
+}
+
+/// <param name="Endet">Nach diesem Ereignis (z. B. <c>pult2</c>) ist es fuer immer vorbei, leer = nie.</param>
+public sealed record Stoerung(float Von, float Bis, string Endet = "");
+
 public sealed record Luefter(float X, float Y, float Hoehe, float Halb, float Tempo);
 
 /// <param name="Art">
@@ -141,15 +170,18 @@ public sealed record Sperre(string Art, float Von, float Bis, float Unten, float
 
 /// <param name="Art">
 /// <c>krabbler</c>, <c>auge</c>, <c>mine</c> oder <c>sicherung</c> (die letzten beiden stehen fest bei <paramref name="Von"/>), dazu <c>riese</c>, der
-/// Riesenkrabbler: <paramref name="Von"/> und <paramref name="Bis"/> sind die Waende, gegen die er rennt, und <c>riesenauge</c>, das zwischen ihnen schwebt.
+/// Riesenkrabbler: <paramref name="Von"/> und <paramref name="Bis"/> sind die Waende, gegen die er rennt, und <c>riesenauge</c>, das zwischen ihnen schwebt;
+/// <c>koloss</c>, der Wachkoloss, und <c>null</c>, dessen Mitte bei <paramref name="Y"/> ueber der Mitte des Kernraums haengt.
 /// </param>
 /// <param name="Schiesst">false = noch ohne Strom in den Kanonen.</param>
 /// <param name="Hoch">Krabbler schießt in Kopfhoehe: darunter durchrutschen.</param>
 /// <param name="Jagt">Krabbler wartet am Ende seiner Strecke und laeuft auf die Figur zu, sobald er sie sieht (auch in eine Mine).</param>
 /// <param name="AufPing">Auge zielt auf Ping statt auf die Figur; trifft es ihn, sind seine Ladungen weg.</param>
 /// <param name="Gruppe">Welches Tor diese Sicherung haelt.</param>
+/// <param name="Leben">So viel haelt diese Sicherung aus, 0 = wie jede andere.</param>
+/// <param name="Weg">Nur Sicherungen von NULL: leer = abschießen, <c>ziehen</c> = hingehen und beruehren, <c>stampfen</c> = der Stampfer bricht ihre Haube.</param>
 /// <param name="Salve">So viele Schuesse gibt er nach einer Ankuendigung kurz hintereinander ab.</param>
-public sealed record GegnerAngabe(string Art, float Von, float Bis, float Y, bool Schiesst = true, bool Hoch = false, bool Jagt = false, string Gruppe = "", int Salve = 1, bool AufPing = false);
+public sealed record GegnerAngabe(string Art, float Von, float Bis, float Y, bool Schiesst = true, bool Hoch = false, bool Jagt = false, string Gruppe = "", int Salve = 1, bool AufPing = false, int Leben = 0, string Weg = "");
 
 /// <param name="Art"><c>pult</c>, <c>schalter</c> (Ziel), <c>ping</c>, <c>waffe</c>, <c>karte</c>, <c>truhe</c>.</param>
 /// <param name="Nr">Welche Waffe hier liegt.</param>

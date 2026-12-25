@@ -13,6 +13,7 @@ public enum Was
     Rutschen, Stampfen, Stampfer, Explosion, Bricht, TorAuf,
     Bemerkt, Presse, Abprall, RieseWach, RieseScharrt, RieseRennt, RiesePrallt, RieseTreffer, RieseAus,
     StrahlLaedt, Strahl, AugeSinkt, KlappeTreffer, KlappeAuf, PingGetroffen,
+    Dampf, PingGestoert, PingFrei, KolossHebt, KolossStampft, BeinTreffer, KolossKniet, ArmZielt, ArmSchlaegt, SicherungAus, NullAus,
 }
 
 /// <summary>Was im letzten Schritt geschah (fuer Bild und Ton).</summary>
@@ -21,7 +22,7 @@ public readonly record struct Ereignis(Was Was, float X, float Y, int Nr = 0);
 public sealed class Schuss
 {
     public float X, Y, Vx, Vy, Rest;
-    public bool Eigen, Bricht, AufPing;
+    public bool Eigen, Bricht, Bremst, AufPing;
     public int Schaden;
 
     public Schuss Kopie() => (Schuss)MemberwiseClone();
@@ -66,19 +67,28 @@ public sealed class Gegner(GegnerAngabe a)
     public float StrahlX;
     public int StrahlRichtung, StrahlRest, Klappe;
 
+    /// <summary>Nur der Wachkoloss: was er gerade tut, was seine Beine noch aushalten, wie oft er noch stampft.</summary>
+    public Koloss Macht;
+    public int Beine, StampfRest;
+
+    public bool IstKoloss => Angabe.Art == "koloss";
+    public bool IstNull => Angabe.Art == "null";
     public bool IstRiese => Angabe.Art == "riese";
     public bool IstRiesenauge => Angabe.Art == "riesenauge";
 
     /// <summary>Einer der großen Gegner am Ende einer Welt.</summary>
-    public bool IstGross => IstRiese || IstRiesenauge;
+    public bool IstGross => IstRiese || IstRiesenauge || IstKoloss || IstNull;
     public bool IstAuge => Angabe.Art == "auge";
     public bool IstMine => Angabe.Art == "mine";
     public bool IstSicherung => Angabe.Art == "sicherung";
     public bool IstRoboter => !IstMine && !IstSicherung;
-    public float Halb => IstRiese ? 1.65f : IstRiesenauge ? 1.25f : IstAuge ? 0.5f : IstMine ? 0.55f : IstSicherung ? 0.3f : 0.85f;
-    public float Unten => IstRiesenauge ? Y - 1.25f : IstAuge ? Y - 0.5f : IstSicherung ? Y - 0.45f : Y;
+    public float Halb => IstNull ? 0.9f : IstKoloss ? 1.6f : IstRiese ? 1.65f : IstRiesenauge ? 1.25f : IstAuge ? 0.5f : IstMine ? 0.55f : IstSicherung ? 0.3f : 0.85f;
+    public float Unten => IstNull ? Y - 0.9f : IstRiesenauge ? Y - 1.25f : IstAuge ? Y - 0.5f : IstSicherung ? Y - 0.45f : Y;
     // die Mine ist so hoch, dass auch der gerade Schuss ohne Maus sie trifft
-    public float Oben => IstRiese ? Y + (Aus ? 2 : 2.5f) : IstRiesenauge ? Y + 1.25f : IstAuge || IstSicherung ? Y + 0.45f : Y + (IstMine ? 1.2f : Aus ? 0.75f : 1.25f);
+    public float Oben => IstNull ? Y + 0.9f : IstKoloss ? Y + (Aus ? 1.9f : Macht == Koloss.Kniet ? KolossTief : KolossHoch) : IstRiese ? Y + (Aus ? 2 : 2.5f) : IstRiesenauge ? Y + 1.25f : IstAuge || IstSicherung ? Y + 0.45f : Y + (IstMine ? 1.2f : Aus ? 0.75f : 1.25f);
+
+    /// <summary>Oberkante der Kanzel des Wachkolosses, stehend und kniend.</summary>
+    public const float KolossHoch = 5.4f, KolossTief = 2.8f;
 
     /// <summary>Hoehe der Kanone ueber dem Boden.</summary>
     public float Kanone => IstRiese ? 1 : Angabe.Hoch ? 1.3f : 0.9f;
@@ -106,7 +116,7 @@ public enum Riesenauge
 /// Takt von <see cref="Takt"/> Schritten je Sekunde, kein Zufall: gleiche Eingaben ergeben immer denselben Lauf. Darum spielen Tests
 /// gespeicherte Eingaben ab.
 /// </summary>
-public sealed class Lauf
+public sealed partial class Lauf
 {
     public const int Takt = 120;
     public const float Dt = 1f / Takt;
@@ -218,6 +228,7 @@ public sealed class Lauf
         SperreOffen = new bool[level.Sperren.Count];
         _sperreLeben = [.. level.Sperren.Select(_ => werte.WandLeben)];
         _bahnAb = [.. level.Bahnen.Select(b => b.Nach.Length > 0 ? -1 : 0)];
+        _stoerungAus = new bool[level.Stoerungen.Count];
         PingDa = level.Ping;
     }
 
@@ -236,6 +247,7 @@ public sealed class Lauf
         .Concat(Level.Kisten.Where(k => x > k.X && x < k.X + k.Breit).Select(k => k.Y + k.Hoch))
         .Concat(Level.Platten.Where(p => Math.Abs(x - p.X) < p.Breite / 2).Select(p => p.Y))
         .Concat(Level.Bahnen.Select((b, i) => (b, Ort: BahnOrt(i))).Where(b => Math.Abs(x - b.Ort.X) < b.b.Breite / 2).Select(b => b.Ort.Y))
+        .Concat(ArmLiegt && Math.Abs(x - Arm.X) < ArmHalb ? [Arm.Y + ArmHoch] : [])
         .Concat(Level.Sperren.Where((s, i) => !SperreOffen[i] && x > s.Von && x < s.Bis).Select(s => s.Oben))
         .Where(o => o <= y + 0.1f).DefaultIfEmpty(-100).Max();
 
@@ -260,17 +272,20 @@ public sealed class Lauf
         k.SperreOffen = [.. SperreOffen];
         k._sperreLeben = [.. _sperreLeben];
         k._bahnAb = [.. _bahnAb];
+        k._stoerungAus = [.. _stoerungAus];
+        k.Wellen = [.. Wellen.Select(w => w.Kopie())];
         k.Ereignisse = [];
         return k;
     }
 
     private Gegner Neu(GegnerAngabe a) => new(a)
     {
-        Leben = a.Art switch { "auge" => Werte.AugeLeben, "mine" => 1, "sicherung" => Werte.SicherungLeben, "riese" or "riesenauge" => Werte.RieseLeben, _ => Werte.KrabblerLeben },
+        Leben = a.Art switch { "auge" => Werte.AugeLeben, "mine" => 1, "sicherung" => a.Leben > 0 ? a.Leben : Werte.SicherungLeben, "null" => 1, "riese" or "riesenauge" or "koloss" => Werte.RieseLeben, _ => Werte.KrabblerLeben },
         Klappe = Werte.KlappeLeben,
+        Beine = Werte.KolossBeine,
         Y = a.Art == "riesenauge" ? a.Y + AugeHoch : a.Y,
         // ein Jaeger wartet am rechten Ende seiner Strecke
-        X = a.Jagt || a.Art == "riese" ? a.Bis - (a.Art == "riese" ? 2.5f : 0) : (a.Von + a.Bis) / 2,
+        X = a.Jagt || a.Art is "riese" or "koloss" ? a.Bis - (a.Art == "riese" ? 2.5f : a.Art == "koloss" ? 5 : 0) : (a.Von + a.Bis) / 2,
     };
 
     public void Schritt(Eingabe e)
@@ -284,6 +299,7 @@ public sealed class Lauf
         Schutz = Math.Max(0, Schutz - Dt);
         Sprechen();
         Pressen();
+        Dampfen();
         Bewegen(e);
         if (Level.Orte.Count > 0)
         {
@@ -293,8 +309,10 @@ public sealed class Lauf
         Handeln(e);
         Feuern(e);
         GegnerBewegen();
+        WellenBewegen();
         SchuesseBewegen();
         Sammeln();
+        PingStoeren();
         PingLaden();
         if (Y < Level.Abgrund)
         {
@@ -446,9 +464,13 @@ public sealed class Lauf
                     _traeger = i;
                 }
             }
+            if (ArmLiegt)
+            {
+                Auflage(Arm.X - ArmHalb, Arm.X + ArmHalb, Arm.Y + ArmHoch);
+            }
             foreach (var g in Gegner)
             {
-                if (g.Aus && !g.IstAuge)
+                if (g.Aus && !g.IstAuge && !g.IstNull && !g.IstSicherung)
                 {
                     Auflage(g.X - g.Halb, g.X + g.Halb, g.Oben);
                 }
@@ -801,6 +823,10 @@ public sealed class Lauf
                 Melden(Was.TorAuf, s.Von, s.Unten, i);
             }
         }
+        for (var i = 0; i < _stoerungAus.Length; i++)
+        {
+            _stoerungAus[i] |= Level.Stoerungen[i].Endet == nach;
+        }
         for (var i = 0; i < _bahnAb.Length; i++)
         {
             if (_bahnAb[i] < 0 && Level.Bahnen[i].Nach == nach)
@@ -908,7 +934,7 @@ public sealed class Lauf
         foreach (var grad in w.Winkel)
         {
             var (s, c) = MathF.SinCos(ziel + (grad * MathF.PI / 180));
-            Schuesse.Add(new Schuss { X = x, Y = y, Vx = c * w.Tempo, Vy = s * w.Tempo, Rest = w.Weite, Eigen = true, Schaden = w.Schaden, Bricht = w.Bricht });
+            Schuesse.Add(new Schuss { X = x, Y = y, Vx = c * w.Tempo, Vy = s * w.Tempo, Rest = w.Weite, Eigen = true, Schaden = w.Schaden, Bricht = w.Bricht, Bremst = w.Bremst });
         }
         Melden(Was.Schuss, x, y, WaffeNr);
     }
@@ -966,6 +992,32 @@ public sealed class Lauf
                     {
                         weg = true;
                         KlappeTreffen(g, s);
+                        break;
+                    }
+                    continue;
+                }
+                if (g.IstNull)
+                {
+                    // NULL haengt hinter der Spielebene
+                    continue;
+                }
+                if (g is { IstKoloss: true, Aus: false })
+                {
+                    if (s.Eigen && Math.Abs(s.X - g.X) < g.Halb && s.Y > g.Unten && s.Y < g.Oben)
+                    {
+                        weg = true;
+                        KolossTreffen(g, s);
+                        break;
+                    }
+                    continue;
+                }
+                if (g is { IstSicherung: true, Aus: false, Angabe.Weg.Length: > 0 })
+                {
+                    // unter ihrer Haube: hier hilft kein Schuss
+                    if (s.Eigen && Math.Abs(s.X - g.X) < g.Halb + 0.1f && s.Y > g.Unten - 0.1f && s.Y < g.Oben + 0.15f)
+                    {
+                        weg = true;
+                        Melden(Was.Abprall, s.X, s.Y, Gegner.IndexOf(g));
                         break;
                     }
                     continue;
@@ -1063,13 +1115,27 @@ public sealed class Lauf
     {
         foreach (var g in Gegner)
         {
+            if (g is { IstSicherung: true, Aus: false, Angabe.Weg.Length: > 0 })
+            {
+                HaubeBeruehren(g);
+            }
             if (g.Aus || g.IstSicherung)
             {
                 continue;
             }
+            if (g.IstKoloss)
+            {
+                KolossBewegen(g);
+                continue;
+            }
+            if (g.IstNull)
+            {
+                NullBewegen(g);
+                continue;
+            }
             if (g.IstMine)
             {
-                if ((g.Zuendet > 0 && (g.Zuendet -= Dt) <= 0) || Beruehrt(g) || Gegner.Any(k => !k.Aus && k.IstRoboter && !k.IstAuge && Math.Abs(k.X - g.X) < k.Halb && Math.Abs(k.Y - g.Y) < 1))
+                if ((g.Zuendet > 0 && (g.Zuendet -= Dt) <= 0) || Beruehrt(g) || Gegner.Any(k => !k.Aus && k.IstRoboter && !k.IstAuge && !k.IstNull && Math.Abs(k.X - g.X) < k.Halb && Math.Abs(k.Y - g.Y) < 1))
                 {
                     Abschalten(g);
                 }
@@ -1466,6 +1532,7 @@ public sealed class Lauf
         g.Aus = true;
         Abgeschaltet++;
         Schuesse.RemoveAll(s => !s.Eigen);
+        Wellen.Clear();
         Melden(Was.RieseAus, g.X, g.Unten, nr);
         Ausloesen("riese");
     }
@@ -1482,13 +1549,17 @@ public sealed class Lauf
     private void Abfeuern(Gegner g)
     {
         float vx = g.Richtung * Werte.SchussTempo, vy = 0, y = g.Y + g.Kanone;
-        if (g.IstAuge || g.IstRiesenauge)
+        if (g.IstKoloss)
         {
-            var (zx, zy) = (g.ZielX - g.X, g.ZielY - g.Y);
-            var l = MathF.Max(0.1f, MathF.Sqrt((zx * zx) + (zy * zy)));
-            (vx, vy, y) = (zx / l * Werte.SchussTempo, zy / l * Werte.SchussTempo, g.Y);
+            y = g.Y + KolossKanone;
         }
-        Schuesse.Add(new Schuss { X = g.X + (vx / Werte.SchussTempo * Math.Max(0.9f, g.Halb + 0.05f)), Y = y + (vy / Werte.SchussTempo * Math.Max(0.9f, g.IstRiesenauge ? g.Halb : 0)), Vx = vx, Vy = vy, Rest = 20, AufPing = g.Angabe.AufPing });
+        if (g.IstAuge || g.IstRiesenauge || g.IstKoloss || g.IstNull)
+        {
+            var (zx, zy) = (g.ZielX - g.X, g.ZielY - (g.IstKoloss ? y : g.Y));
+            var l = MathF.Max(0.1f, MathF.Sqrt((zx * zx) + (zy * zy)));
+            (vx, vy, y) = (zx / l * Werte.SchussTempo, zy / l * Werte.SchussTempo, g.IstKoloss ? y : g.Y);
+        }
+        Schuesse.Add(new Schuss { X = g.X + (vx / Werte.SchussTempo * Math.Max(0.9f, g.Halb + 0.05f)), Y = y + (vy / Werte.SchussTempo * Math.Max(0.9f, g.IstRiesenauge || g.IstNull ? g.Halb : 0)), Vx = vx, Vy = vy, Rest = 20, AufPing = g.Angabe.AufPing });
         Melden(Was.GegnerSchuss, g.X, y, Gegner.IndexOf(g));
     }
 
@@ -1531,6 +1602,10 @@ public sealed class Lauf
             Abgeschaltet++;
             return;
         }
+        if (Gegner.Find(k => k.IstNull && !k.Aus) is { } herr)
+        {
+            NullVerliertSicherung(herr);
+        }
         for (var i = 0; i < Level.Sperren.Count; i++)
         {
             var s = Level.Sperren[i];
@@ -1550,7 +1625,7 @@ public sealed class Lauf
         foreach (var g in Gegner)
         {
             var (dx, dy) = (Math.Max(0, Math.Abs(g.X - x) - g.Halb), y - Math.Clamp(y, g.Unten, g.Oben));
-            if (g.Aus || g.IstSicherung || (dx * dx) + (dy * dy) > Werte.MinenRadius * Werte.MinenRadius)
+            if (g.Aus || g.IstSicherung || g.IstGross || (dx * dx) + (dy * dy) > Werte.MinenRadius * Werte.MinenRadius)
             {
                 continue;
             }
@@ -1596,6 +1671,8 @@ public sealed class Lauf
         Rutscht = Stampft = false;
         _haften = 0;
         Schuesse.Clear();
+        Wellen.Clear();
+        Arm = default;
     }
 
     private void Melden(Was was, float x, float y, int nr = 0) => Ereignisse.Add(new(was, x, y, nr));

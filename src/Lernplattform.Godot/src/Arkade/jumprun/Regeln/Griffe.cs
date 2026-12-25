@@ -16,6 +16,28 @@ public static class Griffe
     public static Eingabe Lesen(Lauf l, int griff, int i, bool schiessen = true)
     {
         var (x, sprung, aktion) = Alle[griff];
-        return new(x, false, sprung, schiessen, (l.DingHier() >= 0 && i % 2 == 0) || (aktion && i > 0), false);
+        return new(x, false, sprung, schiessen, (l.DingHier() >= 0 && i % 2 == 0) || (aktion && i > 0), i % 2 == 0 && Wechseln(l));
+    }
+
+    /// <summary>Vor einer morschen Wand die Waffe, die sie bricht, sonst die zuletzt gefundene.</summary>
+    private static bool Wechseln(Lauf l)
+    {
+        if (l.WaffeNr < 0)
+        {
+            return false;
+        }
+        var wand = false;
+        for (var i = 0; i < l.Level.Sperren.Count && !wand; i++)
+        {
+            wand = l.Level.Sperren[i].Art == "wand" && !l.SperreOffen[i] && l.Level.Sperren[i].Von - l.X is > -1 and < 9;
+        }
+        for (var nr = l.Werte.Waffen.Count - 1; nr >= 0; nr--)
+        {
+            if (l.HatWaffe(nr) && (!wand || l.Werte.Waffen[nr].Bricht))
+            {
+                return nr != l.WaffeNr;
+            }
+        }
+        return false;
     }
 }
