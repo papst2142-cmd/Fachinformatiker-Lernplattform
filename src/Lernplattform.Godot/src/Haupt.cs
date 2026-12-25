@@ -56,6 +56,9 @@ public partial class Haupt : StadtBild
         Lernplattform.Core.Spiel.Probe.Bahnuebergang.NeuImProzess();
         // Phase 2: die Zurueck-Taste des Handys beendet Godot nicht selbst (zuerst schliesst sie die Tafel, Haupt.Austausch)
         GetTree().QuitOnGoBack = false;
+        // A 1.67.7 (GU-45bh): das Fenster-X beendet nicht Godot selbst, sondern ueber GodotEnde (Schlange der Hilfsarbeiter leeren, sonst
+        // haengt Godot unter Vulkan beim Beenden); siehe _Notification in Haupt.Austausch.cs
+        GetTree().AutoAcceptQuit = false;
         // Patch 2a (SL 631): Controller abgezogen = alles los
         Input.JoyConnectionChanged += ControllerVerbindung;
         if (AustauschStart())
@@ -698,7 +701,7 @@ public partial class Haupt : StadtBild
         var neu = RendererFuerNaechstenStart();
         _status.Text = "Renderer beim nächsten Start: " + (neu == "mobile" ? "Mobile (Vulkan)" : "Compatibility (OpenGL)") + ". Startet neu …";
         OS.SetRestartOnExit(true, OS.GetCmdlineArgs());
-        GetTree().Quit();
+        GodotEnde.Beenden(GetTree());
     }
 
     // ---------- Messlauf (GP-04): feste Kamerarunde 60 s um den Startpunkt, jedes Mal gleich ----------
@@ -1055,7 +1058,7 @@ public partial class Haupt : StadtBild
         _fotoWarten = 0;
         if (_fotoNr >= liste.Length || args.Contains("--nur"))
         {
-            GetTree().Quit();
+            GodotEnde.Beenden(GetTree());
         }
     }
 

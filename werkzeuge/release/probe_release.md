@@ -1,22 +1,20 @@
-Messversion: die Probe des künftigen Lernteils lässt sich jetzt sicher wieder verlassen, und ihre Messwerte gehen nicht mehr verloren.
+Fehlerbehebung: Spiel und Stadtbau beenden sich wieder zuverlässig.
 
-- Oben rechts auf jeder Seite der Probe steht der Knopf „Zurück zur App“. Ein Druck beendet die Probe, und die gewohnte App ist sofort wieder da.
-- „Programm beenden“ in der Seitenleiste der Probe beendet sie ebenso.
-- „← Zurück“ oben und die Zurück-Geste gehen wie in der App eine Seite zurück; auf dem Startbildschirm „Lernen | Spielen“ beenden sie die Probe.
-- Die Probe sichert ihre Messwerte schon während der Benutzung alle paar Sekunden. Auch wenn sie einmal hart beendet werden muss, stehen Startzeiten, Bilder je Sekunde und die Bildzeiten beim Scrollen danach in „Bericht senden“.
-- Die App selbst, das Spiel und der Lernstand bleiben unverändert.
+- Unter Windows und Linux blieb das Spiel manchmal hängen, wenn man es kurz nach dem Start schloss (über das X des Fensters oder „Zurück zur App“): das Fenster blieb stehen und das Programm lief im Hintergrund weiter. Grund war ein Fehler in der Spiel-Engine Godot, wenn die Grafikkarte noch Vorarbeit erledigte. Spiel und Stadtbau warten jetzt kurz, bis diese Vorarbeit fertig ist, und beenden sich dann sauber.
+- Das Beenden dauert dadurch höchstens einen kaum merklichen Augenblick länger.
+- Lernstand und Spielstände bleiben erhalten.
 
 ### Herunterladen
 
-**Fachinformatiker Lernplattform A 1.67.6**: privates Lernprogramm für die Ausbildung Fachinformatiker/in (Alphaversion „A“). Copyright Nico H, alle Rechte vorbehalten (siehe `LICENSE.txt`).
+**Fachinformatiker Lernplattform A 1.67.7**: privates Lernprogramm für die Ausbildung Fachinformatiker/in (Alphaversion „A“). Copyright Nico H, alle Rechte vorbehalten (siehe `LICENSE.txt`).
 
 ## Welche Datei für welches Gerät?
 
 - **Windows:** `Fachinformatiker-Lernplattform-win-Setup.exe` herunterladen und starten. Das Programm ist nicht digital signiert. Erscheint „Der Computer wurde durch Windows geschützt“, auf „Weitere Informationen“ und dann „Trotzdem ausführen“ klicken.
-- **Linux:** `Fachinformatiker-Lernplattform-A-1.67.6-AppImage.tar.gz` herunterladen und entpacken, dann `Fachinformatiker-Lernplattform.AppImage` doppelklicken. Die einzelne Datei `Fachinformatiker-Lernplattform.AppImage` braucht das Update im Programm; lädst du sie direkt, fehlt ihr das Recht „Als Programm ausführen“.
-- **Android** (64-Bit, arm64-v8a): `Fachinformatiker-Lernplattform-A-1.67.6-android-arm64.apk` am Handy herunterladen und öffnen. Android fragt, ob der Browser Apps installieren darf.
-- **macOS mit Apple-Chip (M1 bis M4):** `Fachinformatiker-Lernplattform-A-1.67.6-osx-arm64.pkg`. Nicht signiert: nach dem ersten Öffnen unter „Systemeinstellungen“ → „Datenschutz & Sicherheit“ „Dennoch öffnen“ wählen. Neue Versionen kommen danach über das Update im Programm („Optionen“ → „Updates“).
-- **macOS mit Intel-Prozessor (macOS 14 oder neuer):** `Fachinformatiker-Lernplattform-A-1.67.6-osx-x64.pkg`. Nicht signiert: nach dem ersten Öffnen unter „Systemeinstellungen“ → „Datenschutz & Sicherheit“ „Dennoch öffnen“ wählen. Neue Versionen kommen danach über das Update im Programm („Optionen“ → „Updates“).
+- **Linux:** `Fachinformatiker-Lernplattform-A-1.67.7-AppImage.tar.gz` herunterladen und entpacken, dann `Fachinformatiker-Lernplattform.AppImage` doppelklicken. Die einzelne Datei `Fachinformatiker-Lernplattform.AppImage` braucht das Update im Programm; lädst du sie direkt, fehlt ihr das Recht „Als Programm ausführen“.
+- **Android** (64-Bit, arm64-v8a): `Fachinformatiker-Lernplattform-A-1.67.7-android-arm64.apk` am Handy herunterladen und öffnen. Android fragt, ob der Browser Apps installieren darf.
+- **macOS mit Apple-Chip (M1 bis M4):** `Fachinformatiker-Lernplattform-A-1.67.7-osx-arm64.pkg`. Nicht signiert: nach dem ersten Öffnen unter „Systemeinstellungen“ → „Datenschutz & Sicherheit“ „Dennoch öffnen“ wählen. Neue Versionen kommen danach über das Update im Programm („Optionen“ → „Updates“).
+- **macOS mit Intel-Prozessor (macOS 14 oder neuer):** `Fachinformatiker-Lernplattform-A-1.67.7-osx-x64.pkg`. Nicht signiert: nach dem ersten Öffnen unter „Systemeinstellungen“ → „Datenschutz & Sicherheit“ „Dennoch öffnen“ wählen. Neue Versionen kommen danach über das Update im Programm („Optionen“ → „Updates“).
 - Die übrigen Dateien (`.nupkg`, `RELEASES…`, `releases.*.json`) braucht das Update im Programm. Lizenzen der Fremdbestandteile: `THIRD_PARTY_NOTICES.txt` (Übersicht) und `THIRD_PARTY_LICENSES.txt` (volle Texte).
 
 ## Prüfsummen (SHA-256)

@@ -4,6 +4,7 @@ using Lernplattform.Core.Update;
 using Stadtbau.Core;
 using Stadtbau.Oberflaeche;
 using B = Stadtbau.Bausteine;
+using Lernplattform.GodotEngine;
 
 namespace Stadtbau.GodotWerkzeug.Flaeche;
 
@@ -47,7 +48,7 @@ internal sealed partial class Fenster
         StadtbauApp.GeraetBeenden = () =>
         {
             TabletEnde("beenden");
-            GetTree().Quit();
+            GodotEnde.Beenden(GetTree());
         };
         GD.Print("STADTBAU_GODOT tablet austausch=" + ordner);
     }

@@ -130,6 +130,14 @@ jobs:
           bash werkzeuge/godot/export.sh linux ausgabe/godot/linux
           echo "Export Linux: $(( $(date +%s) - s )) s"
           xvfb-run -a -s "-screen 0 1280x800x24" bash werkzeuge/godot/starttest.sh ausgabe/godot/linux/Spiel - ausgabe/starttest_export
+      # A 1.67.7 (Weisung GU-45bh, Meldung GU-90): Ende-Probe. Fenster-X 10 s nach dem Start unter Vulkan (llvmpipe), 12 Laeufe muessen
+      # enden; 3 Gegenproben mit --ende-ohne-leeren (Godot wie vor GodotEnde) muessen haengen, sonst trifft die Probe den Fall nicht.
+      - name: Ende-Probe (Fenster-X unter Vulkan, GodotEnde)
+        run: |
+          set -euo pipefail
+          sudo apt-get install -y -q gdb > /dev/null
+          python3 -m pip install -q python-xlib==0.33
+          xvfb-run -a -s "-screen 0 1280x800x24 -noreset" bash werkzeuge/godot/endeprobe.sh ausgabe/godot/linux/Spiel ausgabe/endeprobe 12 10 3
       - name: Probe-Schluessel (nur fuer Probe-APKs dieses Laufs)
         uses: actions/cache@v5
         with:
@@ -176,6 +184,12 @@ jobs:
         with:
           name: godot-starttest-export
           path: ausgabe/starttest_export/
+          if-no-files-found: warn
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: godot-endeprobe
+          path: ausgabe/endeprobe/
           if-no-files-found: warn
       - uses: actions/upload-artifact@v7
         with:

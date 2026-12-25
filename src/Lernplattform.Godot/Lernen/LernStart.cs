@@ -3,6 +3,7 @@ using System.Globalization;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using Godot;
+using Lernplattform.GodotEngine;
 using Lernplattform.Core.Design;
 
 namespace Lernplattform.GodotLernen;
@@ -40,9 +41,10 @@ public partial class LernStart : Control
         // A 1.67.4 (Weisung EE-W7): aus der App (Optionen > "Probe: Lernen in Godot (Messung)") ohne Schalter: Skala des Geraets,
         // Farbwelt der App, Freitextfeld, am Handy/Tablet der Weg der App (AP1); Nico tippt selbst, die Zeiten gehen in den Bericht
         _appOrdner = GodotSpiel.Haupt.LernProbeOrdner();
+        // A 1.67.7 (GU-45bh): das Fenster-X beendet nie Godot selbst, sondern ueber GodotEnde (_Notification), auch ohne App
+        GetTree().AutoAcceptQuit = false;
         if (_appOrdner is not null)
         {
-            GetTree().AutoAcceptQuit = false;
             GetTree().QuitOnGoBack = false;
             // Datenordner wie das Spiel (Haupt.Datenordner): der Ordner ueber dem Austausch; LernDaten liest daraus nur eine Kopie
             // des Lernstands und die Pakete (Ablage.Datenordner folgt LERNPLATTFORM_DATEN, nur in diesem Godot-Prozess gesetzt)
@@ -111,8 +113,8 @@ public partial class LernStart : Control
         }
         spielen.Pressed += () =>
         {
-            // A 1.67.4: aus der App spielt "Spielen" wie immer weiter (die Stadt schreibt dann selbst Rueckgabe und Ende)
-            GetTree().AutoAcceptQuit = true;
+            // A 1.67.4: aus der App spielt "Spielen" wie immer weiter (die Stadt schreibt dann selbst Rueckgabe und Ende; das
+            // Fenster-X bleibt seit A 1.67.7 ohne AutoAcceptQuit, Haupt beendet ueber GodotEnde)
             _appOrdner = null;
             GetTree().ChangeSceneToFile("res://Haupt.tscn");
         };
@@ -203,7 +205,7 @@ public partial class LernStart : Control
             GD.Print("LERNPROBE hand: Startbild " + Ms(startbild) + " ms, erste Frage " + Ms(ersteFrage - tipp) + " ms nach dem Tippen");
             if (_args.Contains("--ende"))
             {
-                GetTree().Quit();
+                GodotEnde.Beenden(GetTree());
             }
             return;
         }
@@ -258,11 +260,11 @@ public partial class LernStart : Control
             catch (Exception fehler) when (fehler is IOException or UnauthorizedAccessException)
             {
                 GD.PrintErr("FEHLER: Ergebnis nicht geschrieben: " + Path.GetFullPath(aus) + ": " + fehler.Message);
-                GetTree().Quit(1);
+                GodotEnde.Beenden(GetTree(), 1);
                 return;
             }
         }
-        GetTree().Quit();
+        GodotEnde.Beenden(GetTree());
     }
 
     /// <summary>
@@ -534,6 +536,10 @@ public partial class LernStart : Control
     {
         if (_appOrdner is null)
         {
+            if (what == (int)NotificationWMCloseRequest)
+            {
+                GodotEnde.Beenden(GetTree());
+            }
             return;
         }
         if (what == (int)NotificationWMGoBackRequest)
@@ -581,7 +587,7 @@ public partial class LernStart : Control
             GD.Print("LERNPROBE knopf zurueck_zur_app");
             if (_appOrdner is null)
             {
-                GetTree().Quit();
+                GodotEnde.Beenden(GetTree());
                 return;
             }
             Beenden();
@@ -625,7 +631,7 @@ public partial class LernStart : Control
         {
             GD.PrintErr("LERNPROBE ende_fehler ende_datei " + f.GetType().Name + ": " + f.Message);
         }
-        GetTree().Quit();
+        GodotEnde.Beenden(GetTree());
     }
 
     /// <summary>Teil jeder Messzeile dieses Laufs, ueber den <see cref="GodotTeil.GodotStartLog.Ersetzen"/> sie wiederfindet.</summary>

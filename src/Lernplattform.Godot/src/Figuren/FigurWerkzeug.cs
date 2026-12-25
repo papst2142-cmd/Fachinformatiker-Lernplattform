@@ -1,3 +1,4 @@
+using Lernplattform.GodotEngine;
 // A 1.62.0 (Weisung P12-861, Schritt E1): Werkzeug-Laeufe der Figurteile aus der Befehlszeile (nie im normalen Spiel):
 //   -- --figuren-bauen <quellen> <ziel>      fertige Figurteile bauen (FigurBau)
 //   -- --figuren-pruefen <bericht.json>      Figurteile aus res://figuren pruefen (FigurPruefung: Haut, Frisur, Durchstich)
@@ -47,7 +48,7 @@ public static class FigurWerkzeug
             GD.PrintErr("FIGUREN FEHLER " + e);
             ok = false;
         }
-        wurzel.GetTree().Quit(ok ? 0 : 1);
+        GodotEnde.Beenden(wurzel.GetTree(), ok ? 0 : 1);
         return true;
     }
 }

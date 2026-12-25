@@ -4,6 +4,7 @@ using Lernplattform.Core.Spiel.Probe;
 using Lernplattform.Core.Stadtbau;
 using Lernplattform.GodotSpiel;
 using Stadtbau.Core;
+using Lernplattform.GodotEngine;
 
 namespace Stadtbau.GodotWerkzeug;
 
@@ -252,7 +253,7 @@ public partial class Ansicht
                 if (leistenAnders != 0)
                 {
                     GD.PrintErr("ENTWURFPROBE FEHLER: Leisten aendern sich mit dem Szenenlicht");
-                    GetTree().Quit(1);
+                    GodotEnde.Beenden(GetTree(), 1);
                     return;
                 }
                 GD.Print("ENTWURFPROBE Bilder mit Leisten fertig");
@@ -319,7 +320,7 @@ public partial class Ansicht
         var rot = EntwurfBytesGegenprobe ? _entwurfBytesUngleich == 0 : _entwurfBytesUngleich > 0 || _entwurfBytesGleich == 0;
         GD.Print(string.Create(CultureInfo.InvariantCulture,
             $"ENTWURF BYTES ERGEBNIS {_entwurfBytesGleich + _entwurfBytesUngleich} Vergleiche, gleich {_entwurfBytesGleich}, ungleich {_entwurfBytesUngleich}{(EntwurfOhneVorrat ? " (ohne Vorrat)" : "")}{(rot ? " ROT" : "")}"));
-        GetTree().Quit(rot ? 1 : 0);
+        GodotEnde.Beenden(GetTree(), rot ? 1 : 0);
     }
 
     private void Weiter()
@@ -331,7 +332,7 @@ public partial class Ansicht
     private void Fehler(string text)
     {
         GD.PrintErr("ENTWURFPROBE FEHLER " + text);
-        GetTree().Quit(1);
+        GodotEnde.Beenden(GetTree(), 1);
     }
 
     private Image? _epTagBild, _epOhneSchatten;

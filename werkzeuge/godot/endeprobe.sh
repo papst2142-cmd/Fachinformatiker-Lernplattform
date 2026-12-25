@@ -1,0 +1,84 @@
+#!/bin/bash
+# A 1.67.7 (Weisung GU-45bh, Meldung GU-90): Ende-Probe. Godot 4.8 blieb unter Vulkan beim Beenden haengen, wenn die Grafik noch
+# Auftraege in der Schlange der Hilfsarbeiter hatte (Fenster-X 10 s nach dem Start: 12 von 12). GodotEnde leert die Schlange vorher.
+#   endeprobe.sh <exportiertes Spiel> <ausgabe> [laeufe=12] [sekunden=10] [gegenproben=3]
+# Je Lauf: Spiel wie aus der App (--austausch, Grafikweg fest Vulkan), nach <sekunden> das X des Fensters; "endet" = Prozess ist
+# hoechstens 20 s danach weg. Gruen nur, wenn alle Laeufe enden UND alle Gegenproben (Schalter --ende-ohne-leeren, Godot wie vor
+# A 1.67.7) haengen: endet eine Gegenprobe, trifft die Probe den Fall nicht mehr (falsches Gruen) und ist rot.
+# Braucht Xvfb mit -noreset (xvfb-run -a -s "-screen 0 1280x800x24 -noreset"), mesa-vulkan-drivers, python-xlib.
+# Zeilen: ENDEPROBE <art> <nr>: endet|HAENGT nach <ms> | rc | Zustand beim X; zum Schluss Spannweite und Zahl der Abstuerze (SL 641).
+set -uo pipefail
+G=$(realpath "$1"); aus=$(realpath -m "$2"); N=${3:-12}; S=${4:-10}; M=${5:-3}
+HIER=$(cd "$(dirname "$0")" && pwd)
+rm -rf "$aus"; mkdir -p "$aus"
+python3 -I "$HIER/fenster_x.py" atome > /dev/null || { echo "FEHLER: Atome nicht angelegt (python-xlib? Xvfb?)"; exit 1; }
+rot=0; zeiten=(); absturz=0
+VORRAT="${XDG_DATA_HOME:-$HOME/.local/share}/godot/app_userdata/Fachinformatiker Lernplattform Spiel"
+# Renderer wie der Grafikweg ihn fuer Vulkan schreibt (Haupt.Austausch WegFuerNaechstenStart): sonst bleibt ein frueherer Stand
+# (gl_compatibility) liegen. Wie die App ohne --rendering-driver starten: mit --rendering-driver vulkan nimmt Godot Forward+ statt Mobile
+renderer() {
+  mkdir -p "$VORRAT"
+  printf '[rendering]\n\nrenderer/rendering_method="mobile"\nrenderer/rendering_method.mobile="mobile"\n' > "$VORRAT/renderer.cfg"
+}
+# Vorlauf: Treiberstand von Vulkan auf diesem Rechner lesen (Zeile GRAFIKWEG plan=... treiber=...), damit der Grafikweg-Stand
+# passt und Godot ohne Neustart und ohne Messung gleich mit Vulkan spielt (sonst endet der gemessene Prozess selbst: falsches Gruen)
+v="$aus/vorlauf"; mkdir -p "$v"; renderer
+printf '{"format":1,"stufe":"niedrig","datum":"2026-12-08","geraet":"PC","app_version":"endeprobe"}' > "$v/uebergabe.json"
+stdbuf -oL -eL "$G" --resolution 1280x720 -- --austausch "$v" > "$v/godot.log" 2>&1 &
+vp=$!
+for _ in $(seq 1 600); do grep -aq "^GRAFIKWEG plan=" "$v/godot.log" && break; sleep 0.1; done
+kill -9 $vp 2>/dev/null; wait $vp 2>/dev/null; pkill -9 -f -- "--austausch $v" 2>/dev/null
+TREIBER=$(grep -a "^GRAFIKWEG plan=" "$v/godot.log" | head -n 1 | sed -n 's/.* aktuell=vulkan .* treiber=//p')
+[ -n "$TREIBER" ] || { echo "FEHLER: Vulkan-Treiberstand im Vorlauf nicht gefunden"; exit 1; }
+echo "ENDEPROBE Vulkan-Treiber: $TREIBER"
+sleep 1
+lauf() { # art nr schalter...
+  local art=$1 nr=$2 d="$aus/$1_$2" pid x t1 rc ms zust; shift 2
+  mkdir -p "$d"
+  printf '{"format":1,"stufe":"niedrig","datum":"2026-12-08","geraet":"PC","app_version":"endeprobe"}' > "$d/uebergabe.json"
+  python3 -I -c 'import json,sys; json.dump({"format":1,"weg":"vulkan","laeuft":"","mess_beginn":False,"neustarts":0,"opengl":{"mitte_ms":0,"p95_ms":0,"bilder_je_s":0,"treiber":"","nicht_verfuegbar":True,"dreiecke":0,"aufrufe":0,"gpu_mitte_ms":0},"vulkan":{"mitte_ms":50,"p95_ms":60,"bilder_je_s":20,"treiber":sys.argv[1],"nicht_verfuegbar":False,"dreiecke":0,"aufrufe":0,"gpu_mitte_ms":0},"datum":"25.12.2026","app_version":"endeprobe","system":""},open(sys.argv[2],"w"))' "$TREIBER" "$d/grafikweg.json"
+  # jeder Lauf wie der erste Start nach einem Update: Shader- und Pipeline-Vorrat leer (mit vollem Vorrat ist die Schlange nach 10 s
+  # schon leer und auch Godot ohne Leeren endet, die Probe traefe den Fall dann nicht)
+  rm -rf "$VORRAT/shader_cache" "$VORRAT/vulkan" "$HOME/.cache/mesa_shader_cache" "$HOME/.cache/mesa_shader_cache_db"
+  renderer
+  stdbuf -oL -eL "$G" --resolution 1280x720 -- --austausch "$d" "$@" > "$d/godot.log" 2>&1 &
+  pid=$!
+  sleep "$S"
+  x=$(python3 -I "$HIER/fenster_x.py" schliessen $pid 2>&1 | tail -n 1)
+  zust=$(grep -a LADEBILD "$d/godot.log" | tail -n 1 | grep -oE 'zustand=[a-z]+')
+  t1=$(date +%s%N); rc=HAENGT
+  for _ in $(seq 1 200); do kill -0 $pid 2>/dev/null || { wait $pid; rc=$?; break; }; sleep 0.1; done
+  ms=$(( ($(date +%s%N) - t1) / 1000000 ))
+  if [ "$rc" = HAENGT ]; then
+    timeout 60 gdb -p $pid -batch -ex "thread apply all bt 8" > "$d/stapel.txt" 2>&1 || true
+    kill -9 $pid 2>/dev/null; wait $pid 2>/dev/null
+    echo "ENDEPROBE $art $nr: HAENGT (Prozess 20 s nach dem X noch da) | X $x | ${zust:-zustand=?}"
+  else
+    [ "$rc" = 139 ] && absturz=$((absturz + 1))
+    echo "ENDEPROBE $art $nr: endet nach $ms ms | rc $rc | X $x | ${zust:-zustand=?} | $(grep -aoE 'GODOTENDE [a-z_]+( ms=[0-9]+)?' "$d/godot.log" | tail -n 1)"
+  fi
+  pkill -9 -f -- "--austausch $d" 2>/dev/null
+  # falsches Gruen verhindern: der gemessene Prozess muss selbst mit Vulkan spielen (kein Neustart in einen anderen Grafikweg,
+  # keine Grafikweg-Messung) und beim X noch sein Fenster haben
+  if ! grep -aq "^GRAFIKWEG plan=Spielen weg=vulkan" "$d/godot.log" || ! grep -aq "^Vulkan .* - Forward Mobile - " "$d/godot.log" || grep -aq "^UEBERNAHME" "$d/godot.log"; then
+    echo "FEHLER: $art $nr spielte nicht selbst mit Vulkan ($(grep -a '^GRAFIKWEG plan=' "$d/godot.log" | head -n 1 | cut -c1-120))"; rot=1
+  fi
+  case "$x" in *gesendet*) ;; *) echo "FEHLER: $art $nr: X nicht gesendet ($x)"; rot=1;; esac
+  LETZT=$rc; LETZT_MS=$ms
+  sleep 1
+}
+for i in $(seq 1 "$N"); do
+  lauf probe "$i"
+  if [ "$LETZT" = HAENGT ]; then rot=1; else zeiten+=("$LETZT_MS"); fi
+done
+for i in $(seq 1 "$M"); do
+  lauf gegenprobe "$i" --ende-ohne-leeren
+  [ "$LETZT" = HAENGT ] || { echo "FEHLER: Gegenprobe $i endete (ohne Leeren muss Godot haengen, sonst trifft die Probe den Fall nicht)"; rot=1; }
+done
+if [ ${#zeiten[@]} -gt 0 ]; then
+  sortiert=$(printf '%s\n' "${zeiten[@]}" | sort -n | tr '\n' ' ')
+  echo "ENDEPROBE Ende-Zeit nach dem X (ms, alle Laeufe sortiert): $sortiert"
+fi
+echo "ENDEPROBE Abstuerze rc 139 (SL 641): $absturz"
+[ "$rot" -eq 0 ] && echo "ENDEPROBE OK: $N von $N enden, $M von $M Gegenproben haengen" || echo "FEHLER: Ende-Probe rot"
+exit $rot

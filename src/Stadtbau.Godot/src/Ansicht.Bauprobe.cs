@@ -2,6 +2,7 @@ using System.Globalization;
 using Godot;
 using Lernplattform.Core.Stadtbau;
 using Stadtbau.Core;
+using Lernplattform.GodotEngine;
 
 namespace Stadtbau.GodotWerkzeug;
 
@@ -81,7 +82,7 @@ public partial class Ansicht
         {
             Speichern(ordner, "2_frisch.png");
             GD.Print("BAUPROBE OK frisch");
-            GetTree().Quit(0);
+            GodotEnde.Beenden(GetTree(), 0);
             return;
         }
         switch (_bauSchritt)
@@ -107,7 +108,7 @@ public partial class Ansicht
                     if (++_bauVersuch >= 9)
                     {
                         GD.PrintErr("BAUPROBE FEHLER kein Baum gesetzt");
-                        GetTree().Quit(1);
+                        GodotEnde.Beenden(GetTree(), 1);
                     }
                     return;
                 }
@@ -139,7 +140,7 @@ public partial class Ansicht
                 {
                     // sonst wiederholt jedes Bild denselben Fehler bis zur Zeitgrenze
                     GD.PrintErr("TEILBAU FEHLER " + e);
-                    GetTree().Quit(1);
+                    GodotEnde.Beenden(GetTree(), 1);
                     return;
                 }
                 Speichern(ordner, "1_nach_aenderung.png");
@@ -147,7 +148,7 @@ public partial class Ansicht
                 GD.Print(string.Create(CultureInfo.InvariantCulture, $"BAUPROBE OK nach Aenderung, Neubauten {_neubauten}, Neubau {_neubauMs:0} ms, Datei {_projekt!.Datei}"));
                 if (!AlleArgs().Contains("--bauprobe-leisten"))
                 {
-                    GetTree().Quit(0);
+                    GodotEnde.Beenden(GetTree(), 0);
                     return;
                 }
                 // nur fuer Bilder an Chat: Leisten und Anzeigen sichtbar, Schatten eines Baums neben dem gesetzten
@@ -187,7 +188,7 @@ public partial class Ansicht
                 {
                     // „Grenzen messen“ startete hier neu (Winter, Weihnachten): die Probe endet, Bild 5 nur mit --jahreszeit/--fest
                     GD.Print("BAUPROBE Grenzen nur mit Winter und Weihnachten");
-                    GetTree().Quit(0);
+                    GodotEnde.Beenden(GetTree(), 0);
                     return;
                 }
                 _bauSchritt = 5;
@@ -214,7 +215,7 @@ public partial class Ansicht
                 }
                 Speichern(ordner, "5_grenzen.png");
                 GD.Print("BAUPROBE Grenzen " + GrenzenDraussen + " " + _grenzText.Text);
-                GetTree().Quit(ZaehlungPasst() ? 0 : 1);
+                GodotEnde.Beenden(GetTree(), ZaehlungPasst() ? 0 : 1);
                 return;
         }
     }

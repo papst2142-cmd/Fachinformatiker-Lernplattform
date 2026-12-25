@@ -4,6 +4,7 @@ using Lernplattform.Core.Daten;
 using Lernplattform.Core.Spiel;
 using Lernplattform.Core.Spiel.Probe;
 using Lernplattform.GodotTeil;
+using Lernplattform.GodotEngine;
 
 namespace Lernplattform.GodotSpiel;
 
@@ -117,7 +118,7 @@ public partial class Haupt
     {
         GD.Print("BILDERPROBE " + zeile);
         _bpBild = -1;
-        GetTree().Quit(zeile.StartsWith("FEHLER", StringComparison.Ordinal) ? 1 : 0);
+        GodotEnde.Beenden(GetTree(), zeile.StartsWith("FEHLER", StringComparison.Ordinal) ? 1 : 0);
     }
 
     /// <summary>Gegenprobe der Bilderprobe: Autos und Festgestalten nicht zeichnen.</summary>
