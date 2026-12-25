@@ -1,0 +1,12 @@
+<Project Sdk="Godot.NET.Sdk/4.8.0">
+  <!-- Weisung ARK-2: Test-Wirt der Arkade-Spiele, nie ausgeliefert. Gebaut wird nur die Arbeitskopie aus werkzeuge/arkade/arkade.sh:
+       dort liegen die Bausteine der App (src/Arkade, src/Logik) unter demselben res://-Pfad wie in der App. -->
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <EnableDynamicLoading>true</EnableDynamicLoading>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <LangVersion>latest</LangVersion>
+    <RootNamespace>Lernplattform.GodotSpiel</RootNamespace>
+  </PropertyGroup>
+</Project>

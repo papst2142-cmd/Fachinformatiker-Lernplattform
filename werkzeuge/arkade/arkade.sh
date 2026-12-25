@@ -1,0 +1,74 @@
+#!/bin/bash
+# Weisung ARK-2: baut ein Arkade-Spiel zum Testen (Test-Wirt als Programm, das Spiel als nachgeladenes Paket).
+#   arkade.sh bauen <kennung> [arbeitsordner]     Arbeitskopie, Import, Paket und Linux-Programm
+#   arkade.sh vorbereiten <kennung> [arbeitsordner]  nur Arbeitskopie und Import (danach: godot --path <arbeitsordner>/projekt)
+#   arkade.sh starten <kennung> [arbeitsordner] [-- Angaben]  das gebaute Programm mit dem Paket starten
+#   arkade.sh windows <kennung> [arbeitsordner]   Arbeitskopie, Import, Paket und Windows-Testprogramm als zip (ohne Installer)
+# Arbeitsordner: Vorgabe /tmp/arkade/<kennung>. GODOT = Editor Godot 4.8 .NET (Vorgabe: der aus werkzeuge/godot/holen.sh).
+# Die Arbeitskopie enthaelt die Bausteine der App unter demselben res://-Pfad wie src/Lernplattform.Godot (src/Arkade, src/Logik, Figur der Stadt).
+set -euo pipefail
+SYSTEM=Linux
+WAS=${1:?bauen, vorbereiten oder starten}; KENNUNG=${2:?Kennung fehlt}; shift 2
+WURZEL=$(cd "$(dirname "$0")/../.." && pwd)
+A=/tmp/arkade/$KENNUNG
+if [ $# -gt 0 ] && [ "$1" != "--" ]; then A=$1; shift; fi
+[ "${1:-}" = "--" ] && shift
+GODOT=${GODOT:-$HOME/godot/Godot_v4.8-stable_mono_linux_x86_64/Godot_v4.8-stable_mono_linux.x86_64}
+[[ "$KENNUNG" =~ ^arkade_[a-z0-9_]+$ ]] || { echo "FEHLER: Kennung wie arkade_name"; exit 1; }
+
+vorbereiten() {
+  [ -f "$WURZEL/arkade/$KENNUNG/arkade.json" ] || { echo "FEHLER: arkade/$KENNUNG/arkade.json fehlt"; exit 1; }
+  local p=$A/projekt; mkdir -p "$p"
+  # Import-Vorrat (.godot) bleibt stehen, die Quellen kommen jedes Mal frisch
+  find "$p" -mindepth 1 -maxdepth 1 ! -name .godot -exec rm -rf {} +
+  # umgewandelte Szenen nicht: sie nennen die Kennnummern (UID) der alten Kopie, Godot vergibt fuer die neuen Skripte neue
+  rm -rf "$p/.godot/exported"
+  cp -r "$WURZEL/arkade/wirt/." "$p/"
+  mkdir -p "$p/src/Logik" "$p/arkade"
+  cp -r "$WURZEL/src/Lernplattform.Godot/src/Arkade" "$p/src/"
+  cp "$WURZEL/src/Lernplattform.Godot/src/Logik/"Arkade*.cs "$p/src/Logik/"
+  cp -r "$WURZEL/arkade/$KENNUNG" "$p/arkade/"
+  # Figur der Stadt (Mann) unveraendert fuer den Wirt; paket.py laesst alles ausserhalb von arkade/<kennung> weg
+  local q=$WURZEL/src/Lernplattform.Godot
+  mkdir -p "$p/src/Figuren" "$p/figuren"
+  cp "$q/src/Figuren/"{FigurModell,FigurNetz,FigurWimpern}.cs "$p/src/Figuren/"
+  cp "$q/src/Logik/FigurTabelle.cs" "$p/src/Logik/"
+  cp -r "$q/figuren/"{*_mann*.glb*,fusshoehe.json,materialien,texturen} "$p/figuren/"
+  # eigene global.json: die Arbeitskopie nimmt das vorhandene .NET-10-SDK (die des Repos bleibt unberuehrt)
+  echo '{"sdk":{"version":"10.0.100","rollForward":"latestFeature"}}' > "$p/global.json"
+  (cd "$p" && { [ -f ArkadeWirt.sln ] || { dotnet new sln -n ArkadeWirt --format sln && dotnet sln ArkadeWirt.sln add ArkadeWirt.csproj; }; } > /dev/null
+   dotnet build ArkadeWirt.sln -c Debug -v q -nologo -clp:NoSummary
+   "$GODOT" --headless --path . --import > "$A/import.log" 2>&1 || { tail -30 "$A/import.log"; exit 1; })
+  if grep -E "^(SCRIPT )?ERROR" "$A/import.log"; then echo "FEHLER: Import, siehe $A/import.log"; exit 1; fi
+}
+export_godot() { # $1 Art, $2 Ziel, $3 Protokoll
+  (cd "$A/projekt" && "$GODOT" --headless --path . "$1" "$SYSTEM" "$2" > "$3" 2>&1) || { tail -30 "$3"; exit 1; }
+  [ -s "$2" ] || { echo "FEHLER: $2 fehlt"; tail -30 "$3"; exit 1; }
+}
+
+case "$WAS" in
+  vorbereiten) vorbereiten ;;
+  bauen | windows)
+    vorbereiten
+    ZIEL=$A/programm; PROGRAMM=$ZIEL/ArkadeWirt
+    if [ "$WAS" = windows ]; then SYSTEM=Windows; ZIEL=$A/windows/$KENNUNG; PROGRAMM=$ZIEL/ArkadeWirt.exe; rm -rf "$A/windows"; fi
+    mkdir -p "$ZIEL" "$A/paket"
+    export_godot --export-pack "$A/roh.pck" "$A/paket.log"
+    python3 -I "$WURZEL/werkzeuge/arkade/paket.py" "$A/roh.pck" "$WURZEL/arkade/$KENNUNG/arkade.json" "$A/paket"
+    # das Programm enthaelt das Spiel nicht: es kommt nur ueber das Paket
+    mv "$A/projekt/arkade" "$A/arkade_beiseite"; trap 'mv "$A/arkade_beiseite" "$A/projekt/arkade"' EXIT
+    export_godot --export-release "$PROGRAMM" "$A/programm.log"
+    if [ "$WAS" = windows ]; then
+      cp -r "$A/paket" "$ZIEL/paket"
+      # Startdatei fuer alle Spiele, dazu je Spiel eigene Beigaben (LIESMICH.txt, weitere .bat), mit Windows-Zeilenenden
+      for d in "$WURZEL/werkzeuge/arkade/windows/"{alle,"$KENNUNG"}/*; do
+        [ -f "$d" ] && sed 's/\r*$/\r/' "$d" > "$ZIEL/$(basename "$d")"
+      done
+      (cd "$A/windows" && python3 -I -m zipfile -c "$KENNUNG.zip" "$KENNUNG")
+      echo "Testprogramm: $A/windows/$KENNUNG.zip"
+    else
+      echo "Programm: $PROGRAMM"
+    fi ;;
+  starten) exec "$A/programm/ArkadeWirt" ${GODOT_ANGABEN:-} -- --kennung "$KENNUNG" --paket "$A/paket" "$@" ;;
+  *) echo "FEHLER: unbekannt $WAS"; exit 1 ;;
+esac
