@@ -1,4 +1,6 @@
 # Packt ein glTF von Poly Haven (gltf + bin + Texturen) unveraendert in eine einzelne .glb (Wachfeuer, Weisung ARK-36).
+# Stand ARK-63: wachfeuer.glb ist geloescht (Steinring und Feuer baut das Spiel selbst, WachtHalle.Wachfeuer);
+# das Werkzeug bleibt nur fuer kuenftige Poly-Haven-Modelle, jedes neue Modell braucht eine Zeile in LIESMICH.md.
 # Aufruf: python3 -I glb_packen.py <ordner>/stone_fire_pit_1k.gltf grafik/wacht/wachfeuer.glb
 import json, struct, sys, os
 src, out = sys.argv[1], sys.argv[2]

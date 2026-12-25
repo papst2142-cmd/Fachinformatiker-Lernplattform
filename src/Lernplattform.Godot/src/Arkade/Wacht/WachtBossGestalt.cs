@@ -456,14 +456,7 @@ public static class WachtBossGestalt
     /// </summary>
     public static Kleidung KleidMitDaten(WachtBossArt art, Skeleton3D sk, Koerper koerper, bool alt)
     {
-        Vector3 Rest(string knochen) => sk.GetBoneGlobalRest(sk.FindBone(knochen)).Origin;
-        var (wurzel, kopf) = (Rest("root"), Rest("Head"));
-        var oben = (kopf - wurzel).Normalized();
-        var links = (Rest("hand_l") - Rest("hand_r")).Normalized();
-        var vorn = links.Cross(oben).Normalized();
-        links = oben.Cross(vorn).Normalized();
-        var mass = (kopf - wurzel).Length() / KopfHoehe;
-        var f = new Former(new Transform3D(new Basis(links * mass, oben * mass, vorn * mass), wurzel), sk, koerper);
+        var f = new Former(Modell(sk), sk, koerper);
         int K(string knochen) => sk.FindBone(knochen);
         switch (art)
         {
@@ -472,6 +465,19 @@ public static class WachtBossGestalt
             default: Gewand(f, K); break;
         }
         return f.Bauen(true, alt);
+    }
+
+    /// <summary>Von den Metern des Modells in den Raum des Skeletts (Ruhelage).</summary>
+    public static Transform3D Modell(Skeleton3D sk)
+    {
+        Vector3 Rest(string knochen) => sk.GetBoneGlobalRest(sk.FindBone(knochen)).Origin;
+        var (wurzel, kopf) = (Rest("root"), Rest("Head"));
+        var oben = (kopf - wurzel).Normalized();
+        var links = (Rest("hand_l") - Rest("hand_r")).Normalized();
+        var vorn = links.Cross(oben).Normalized();
+        links = oben.Cross(vorn).Normalized();
+        var mass = (kopf - wurzel).Length() / KopfHoehe;
+        return new Transform3D(new Basis(links * mass, oben * mass, vorn * mass), wurzel);
     }
 
     /// <summary>Innen einer Drehhuelle: auf der Achse in derselben Hoehe.</summary>
@@ -648,14 +654,15 @@ public static class WachtBossGestalt
 
     private static void Gewand(Former f, Func<string, int> k)
     {
-        // langes zerschlissenes Gewand in Falten mit goldenem Saum; es folgt Becken und Beinen und ist so weit, dass es die Beine in der Ruhelage mit
-        // 3 cm Luft umschliesst (ARK-56 Fund 1: vorher ein starrer Kasten, aus dem Beine und Brust heraushingen)
-        f.Knochen = k("pelvis");
+        // langes zerschlissenes Gewand in Falten mit goldenem Saum von der Brust bis unters Knie; es folgt Rumpf und Beinen und ist so weit, dass es den
+        // Koerper in der Ruhelage mit 3 cm Luft umschliesst (ARK-56 Fund 1). Oben reicht es bis unter die Stola (ARK-63 Fund 3: vorher endete es an der
+        // Huefte als offenes Rohr, darueber stand eine flache Schaerpe ab)
+        (f.Knochen, f.Grenze, f.KnochenUnten) = (k("spine_02"), 1.0f, k("pelvis"));
         f.Folgt = Rumpf;
         f.Rock = (0.95f, 0.30f, 0.9f);
         var mitte = new Vector3(0, 0, -0.01f);
-        (float, float)[] rock = [(0.15f, 1.08f), (0.17f, 0.95f), (0.20f, 0.70f), (0.23f, 0.45f), (0.25f, 0.30f)];
-        string[] deckt = ["pelvis", "spine_01", .. Beine];
+        (float, float)[] rock = [(0.15f, 1.36f), (0.19f, 1.24f), (0.17f, 1.10f), (0.18f, 0.95f), (0.20f, 0.70f), (0.23f, 0.45f), (0.25f, 0.30f)];
+        string[] deckt = ["pelvis", "spine_01", "spine_02", .. Beine];
         rock = f.Anpassen(rock, mitte, 0.85f, deckt, 0.04f, 0.10f);
         f.Huelle(5, "Gewand", deckt, Achse(mitte));
         f.Drehen(rock, mitte, 28, _ => GewandStoff, oval: 0.85f, falten: 0.10f);
@@ -665,12 +672,33 @@ public static class WachtBossGestalt
         f.Drehen([(rs, ys), (rs * 1.02f, ys - 0.03f)], mitte, 28, _ => Gold, oval: 0.85f, falten: 0.10f);
         f.Metall = 0;
         f.Saum(GewandStoff, mitte, rs * 1.02f, ys - 0.03f, 0.16f, 28, falten: 0.10f, oval: 0.85f);
-        f.Rock = null;
-        // Schaerpe schraeg ueber die Brust
-        f.Knochen = k("spine_03");
-        f.Folgt = ["spine_03", "spine_02", "clavicle_l", "clavicle_r"];
-        f.Kasten(GewandStoff, new Vector3(0, 1.36f, 0.0f), new Vector3(0.17f, 0.15f, 0), new Vector3(-0.035f, 0.04f, 0), new Vector3(0, 0, 0.15f));
+        (f.Grenze, f.KnochenUnten, f.Rock) = (float.NegativeInfinity, 0, null);
+        // Stola ueber Schultern und Brust mit goldenem Rand: sie deckt den oberen Rand des Gewands und folgt Hals, Brust, Schluesselbeinen
+        // (wie der Schulterumhang des Gloeckners; ersetzt die flache Schaerpe)
+        f.Knochen = k("neck_01");
+        f.Folgt = ["neck_01", "spine_03", "spine_02", "clavicle_l", "clavicle_r"];
+        var um = new Vector3(0, 0, -0.02f);
+        (float, float)[] stola = [(0.13f, 1.53f), (0.20f, 1.47f), (0.26f, 1.38f), (0.28f, 1.28f)];
+        stola = f.Anpassen(stola, um, 0.8f, ["neck_01", "spine_03", "clavicle_l", "clavicle_r"], 0.05f, 0.06f, faellt: false);
+        f.Huelle(6, "Stola", ["neck_01", "spine_03", "clavicle_l", "clavicle_r"], Achse(um));
+        f.Drehen(stola, um, 20, _ => GewandStoff, oval: 0.8f, falten: 0.06f);
+        f.OhneHuelle();
+        var (rst, yst) = stola[^1];
+        f.Metall = 0.5f;
+        f.Drehen([(rst, yst), (rst * 1.02f, yst - 0.025f)], um, 20, _ => Gold, oval: 0.8f, falten: 0.06f);
+        f.Metall = 0;
+        // Heiligenschein: gebrochener goldener Ring, der frei ueber dem Kopf schwebt und mit ihm geht (am Kopfknochen, ohne Stab; ARK-63 Fund 2: der
+        // Stab aus dem Ruecken stach durch Kopf und Nacken, sobald der Engel den Kopf neigte)
+        f.Knochen = k("Head");
+        f.Folgt = ["Head"];
+        f.Metall = 0.5f;
+        f.Wulst(Gold, ScheinMitte, new Vector3(0, 1, 0.35f), ScheinRadius, 0.015f, 0.5f, 0.5f + 5.2f);
+        f.Metall = 0;
     }
+
+    /// <summary>Heiligenschein (Meter im Modell): Mitte ueber dem Kopf (Scheitel bei 1,965 m) und Radius des Rings.</summary>
+    public static readonly Vector3 ScheinMitte = new(0, 2.11f, -0.05f);
+    public const float ScheinRadius = 0.12f;
 
     /// <summary>Was pendelt oder schlaegt (Meter in der Welt): Glocke am Seil (Ursprung = Faust) bzw. Fluegel (Ursprung = zwischen den Schultern); keins beim Donnerfuersten.</summary>
     public static ArrayMesh? Beweglich(WachtBossArt art)
@@ -705,8 +733,7 @@ public static class WachtBossGestalt
 
     /// <summary>
     /// Zwei Fluegel nach hinten oben: ein Fluegelknochen (Schulter, Ellbogen, Spitze), daran zehn breite Schwungfedern, die einander ueberdecken, und darueber
-    /// eine Reihe kurzer Deckfedern; jede Feder hat Dicke. Dazu der gebrochene Heiligenschein auf einem goldenen Stab, der zwischen den Fluegeln im
-    /// Ruecken steckt (er schwebt nicht).
+    /// eine Reihe kurzer Deckfedern; jede Feder hat Dicke. Der Heiligenschein sitzt nicht hier, sondern schwebt am Kopf (<see cref="Gewand"/>).
     /// </summary>
     private static void Fluegel(Former f)
     {
@@ -739,12 +766,5 @@ public static class WachtBossGestalt
                 }
             }
         }
-        f.Metall = 0.5f;
-        // Heiligenschein: Wulst schraeg ueber dem Kopf, gebrochen (300 Grad), auf einem Stab aus dem Ruecken
-        var schein = new Vector3(0, 1.02f, -0.30f);
-        f.Wulst(Gold, schein, new Vector3(0, 1, 0.35f), 0.19f, 0.026f, 0.5f, 0.5f + 5.2f);
-        var unten = schein + new Vector3(0, -0.18f, -0.065f);
-        f.Stab(Gold, new Vector3(0, -0.02f, -0.14f), unten, 0.018f);
-        f.Dorn(Gold, unten + new Vector3(0, 0.01f, 0), unten + new Vector3(0, -0.05f, 0), 0.03f);
     }
 }

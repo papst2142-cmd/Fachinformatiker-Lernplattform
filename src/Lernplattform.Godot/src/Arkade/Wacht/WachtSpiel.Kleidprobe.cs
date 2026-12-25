@@ -65,6 +65,7 @@ public sealed partial class WachtSpiel
                     }
                 }
             }
+            if (art == WachtBossArt.Engel) { ScheinPruefen(aus, fehler, figur, sk, koerper, mass); }
             // wie weit ein Fuss je Schritt vor und zurueck geht (Schrittweite im Modell), fuer das Tempo der Gehbewegung
             foreach (var gang in new[] { "Jog_Fwd", "Zombie_Walk_Fwd" })
             {
@@ -84,6 +85,47 @@ public sealed partial class WachtSpiel
         aus.WriteLine($"summe: neu {summeNeu} Durchstiche, alte Bindung (Gegenprobe) {summeAlt}");
         aus.WriteLine(summeNeu == 0 && summeAlt > 0 ? "ok: kein Durchstich, Gegenprobe rot" : "FEHLER gesamt");
         GetTree().Quit();
+    }
+
+    /// <summary>
+    /// ARK-63 Fund 2: der Heiligenschein haengt am Kopf und schwebt frei. In jeder Haltung des Engels (je 24 Zeitpunkte) der kleinste Abstand zwischen dem
+    /// Ring (Mittellinie, 72 Punkte, abzueglich seiner Dicke) und dem Koerper; unter 1 cm = FEHLER. Gegenprobe: der alte Stab (fest am Ruecken bei
+    /// spine_03, vom Ruecken bis unter den alten Ring, Masse wie vorher in Metern der Welt), Abstand zum Kopf: er muss durch den Kopf gehen.
+    /// </summary>
+    private void ScheinPruefen(StreamWriter aus, List<string> fehler, WachtAschling figur, Skeleton3D sk, WachtBossGestalt.Koerper koerper, float mass)
+    {
+        var achse = new Vector3(0, 1, 0.35f).Normalized();
+        var q = achse.Cross(Vector3.Right).Normalized();
+        var r = achse.Cross(q);
+        var modell = WachtBossGestalt.Modell(sk);
+        var ring = Enumerable.Range(0, 72).Select(i => modell * (WachtBossGestalt.ScheinMitte + (((q * MathF.Cos(i * MathF.Tau / 72)) + (r * MathF.Sin(i * MathF.Tau / 72))) * WachtBossGestalt.ScheinRadius))).ToArray();
+        var dicke = 0.015f * modell.Basis.Scale.X;
+        var (kopf, ruecken) = (sk.FindBone("Head"), sk.FindBone("spine_03"));
+        var (kopfRuhe, rueckenRuhe) = (sk.GetBoneGlobalRest(kopf).AffineInverse(), sk.GetBoneGlobalRest(ruecken).AffineInverse());
+        var (kleinstNeu, kleinstAlt) = (float.MaxValue, float.MaxValue);
+        // alter Stab: von (0, -0,02, -0,14) bis (0, 0,84, -0,365) Meter neben dem Rueckenknochen, in die Achsen des Modells und den Massstab der Figur gerechnet
+        var b = modell.Basis.Orthonormalized();
+        var stabRuhe = Enumerable.Range(0, 31).Select(i => new Vector3(0, -0.02f, -0.14f).Lerp(new Vector3(0, 0.84f, -0.365f), i / 30f))
+            .Select(p => sk.GetBoneGlobalRest(ruecken).Origin + (b * new Vector3(p.X / figur.Scale.X, p.Y / figur.Scale.Y, p.Z / figur.Scale.Z))).ToArray();
+        var stabDicke = 0.018f / figur.Scale.Y;
+        var kopfEcken = Enumerable.Range(0, koerper.Netz.Length).Where(i => koerper.Haupt(i) == kopf).ToArray();
+        foreach (var bewegung in KleidBewegungen(WachtBossArt.Engel))
+        {
+            var laenge = _bild.BewegungLaenge(bewegung);
+            for (var s = 0; s < 24; s++)
+            {
+                figur.HaltungFuerProbe(bewegung, laenge * s / 24);
+                var lage = Enumerable.Range(0, sk.GetBoneCount()).Select(sk.GetBoneGlobalPose).ToArray();
+                var leib = Enumerable.Range(0, koerper.Netz.Length).Select(i => koerper.Bei(i, lage)).ToArray();
+                float Abstand(Transform3D t) => ring.Min(p => { var w = t * p; return leib.Min(v => v.DistanceTo(w)); }) - dicke;
+                var neu = Abstand(lage[kopf] * kopfRuhe);
+                var alt = stabRuhe.Min(p => { var w = lage[ruecken] * rueckenRuhe * p; return kopfEcken.Min(i => leib[i].DistanceTo(w)); }) - stabDicke;
+                (kleinstNeu, kleinstAlt) = (MathF.Min(kleinstNeu, neu), MathF.Min(kleinstAlt, alt));
+                if (neu * mass < 0.01f) { fehler.Add(string.Create(CultureInfo.InvariantCulture, $"FEHLER: engel {bewegung} {laenge * s / 24:0.00} s: Heiligenschein {neu * mass * 100:0.0} cm am Koerper")); }
+            }
+        }
+        aus.WriteLine(string.Create(CultureInfo.InvariantCulture, $"schein;engel;kleinster Abstand zum Koerper {kleinstNeu * mass * 100:0.0} cm (am Kopf); Gegenprobe alter Stab bis zum Kopf {kleinstAlt * mass * 100:0.0} cm"));
+        if (kleinstAlt * mass >= 0.01f) { fehler.Add("FEHLER: Gegenprobe alter Stab beruehrt den Kopf nie"); }
     }
 
     /// <summary>Die Huellen einer Kleidung mit allem, was sich nicht mit der Haltung aendert (Kanten am Rand, Richtung nach aussen, gepruefte Ecken).</summary>
@@ -195,7 +237,7 @@ public sealed partial class WachtSpiel
         }
 
         /// <summary>Naechster Punkt auf einem Dreieck (Ericson, Real-Time Collision Detection 5.1.5) und seine Anteile an a, b, c.</summary>
-        private static (Vector3 Punkt, Vector3 Anteil) Naechster(Vector3 p, Vector3 a, Vector3 b, Vector3 c)
+        internal static (Vector3 Punkt, Vector3 Anteil) Naechster(Vector3 p, Vector3 a, Vector3 b, Vector3 c)
         {
             var (ab, ac, ap) = (b - a, c - a, p - a);
             var (d1, d2) = (ab.Dot(ap), ac.Dot(ap));

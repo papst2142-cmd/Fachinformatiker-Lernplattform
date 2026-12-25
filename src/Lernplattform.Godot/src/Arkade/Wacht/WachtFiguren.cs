@@ -236,6 +236,7 @@ public sealed partial class WachtAschling : Node3D
     private AnimationTree _baum = null!;
     private AnimationNodeAnimation _einmal = null!;
     private RpgBewegungen _bewegungen = null!;
+    private AnimationLibrary _bibliothek = null!;
     private ShaderMaterial _haut = null!;
     private MeshInstance3D _netz = null!;
     private Skeleton3D _skelett = null!;
@@ -262,6 +263,7 @@ public sealed partial class WachtAschling : Node3D
         a._netz.MaterialOverride = a._haut;
         a._netz.CustomAabb = new Aabb(new Vector3(-1.2f, -0.3f, -1.2f), new Vector3(2.4f, 2.9f, 2.4f));
         a._netz.Layers = WachtBild.FigurenEbene | WachtBild.GegnerEbene | 1u;
+        a._bibliothek = AlteGelenkeFuerProbe ? bewegungen.Alle : GelenkeStrecken(sk, a._netz, bewegungen);
 
         AnimationNodeAnimation A(string name) => new() { Animation = "rpg/" + bewegungen.Da(name) };
         var lauf = new AnimationNodeBlendSpace1D { MinSpace = 0, MaxSpace = 1 };
@@ -273,12 +275,75 @@ public sealed partial class WachtAschling : Node3D
         b.AddNode("einmal", new AnimationNodeOneShot { FadeInTime = 0.06f, FadeOutTime = 0.18f });
         b.ConnectNode("lauf_tempo", 0, "lauf"); b.ConnectNode("einmal_tempo", 0, "bewegung"); b.ConnectNode("einmal", 0, "lauf_tempo"); b.ConnectNode("einmal", 1, "einmal_tempo"); b.ConnectNode("output", 0, "einmal");
         a._baum = new AnimationTree { TreeRoot = b, RootNode = new NodePath(".."), CallbackModeProcess = AnimationMixer.AnimationCallbackModeProcess.Manual };
-        a._baum.AddAnimationLibrary("rpg", bewegungen.Alle);
+        a._baum.AddAnimationLibrary("rpg", a._bibliothek);
         sk.GetParent().AddChild(a._baum);
         a._baum.Active = true;
         // nicht alle im gleichen Tritt
         a._baum.Advance(0.37 * (nr % 7));
         return a;
+    }
+
+    /// <summary>
+    /// So viel groesser hat <c>werkzeug/neu/erzeuge_aschling.mjs</c> diese Teile des Koerpers gemacht (Tabelle <c>mass</c> dort, je um das eigene Gelenk).
+    /// </summary>
+    public static readonly IReadOnlyDictionary<string, float> Vergroessert = new Dictionary<string, float>
+    {
+        ["Head"] = 1.5f, ["hand_l"] = 1.75f, ["hand_r"] = 1.75f, ["lowerarm_l"] = 1.12f, ["lowerarm_r"] = 1.12f, ["foot_l"] = 1.28f, ["foot_r"] = 1.28f,
+    };
+
+    /// <summary>Nur zum Pruefen (Handprobe): die Gegenprobe mit den alten Gelenken (Finger und Zehen drehen um ihre Stelle in der kleinen Hand).</summary>
+    internal static bool AlteGelenkeFuerProbe;
+
+    private static Skin? _gestreckteHaut;
+    private static Dictionary<string, float>? _gelenkFaktor;
+
+    /// <summary>
+    /// Je Knochen: um so viel liegt er weiter von seinem Eltern-Knochen weg, weil ein Vorfahre vergroessert wurde (Finger in der Hand: 1,75; Zehen
+    /// im Fuss: 1,28). Ein vergroesserter Knochen selbst bleibt, wo er ist: das Netz wurde um sein eigenes Gelenk gestreckt.
+    /// </summary>
+    internal static float GelenkFaktor(Skeleton3D sk, int knochen)
+    {
+        for (var k = knochen; k >= 0; k = sk.GetBoneParent(k))
+        {
+            if (Vergroessert.TryGetValue(sk.GetBoneName(k), out var f)) { return k == knochen ? 1 : f; }
+        }
+        return 1;
+    }
+
+    /// <summary>
+    /// Wurzel von ARK-63 Fund 1 (Haende zerfallen): das Netz hat grosse Haende, die Fingerknochen sassen aber noch dort, wo sie in der kleinen Hand
+    /// waren, also tief in der grossen Handflaeche. Jeder gebeugte Finger drehte darum um eine Stelle in der Handflaeche, nicht um sein Gelenk, und
+    /// riss vom Rest der Hand weg. Hier ruecken die Gelenke dorthin, wo sie im gestreckten Netz liegen: Ruhelage des Skeletts, Bindung des Netzes
+    /// (Godots Skin, einmal kopiert) und die Lage-Spuren der Bewegungen (<see cref="RpgBewegungen.Gestreckt"/>). Drehungen bleiben unveraendert.
+    /// </summary>
+    private static AnimationLibrary GelenkeStrecken(Skeleton3D sk, MeshInstance3D netz, RpgBewegungen bewegungen)
+    {
+        var faktor = new float[sk.GetBoneCount()];
+        var alt = new Transform3D[faktor.Length];
+        for (var b = 0; b < faktor.Length; b++) { (faktor[b], alt[b]) = (GelenkFaktor(sk, b), sk.GetBoneGlobalRest(b)); }
+        for (var b = 0; b < faktor.Length; b++)
+        {
+            if (faktor[b] == 1) { continue; }
+            var ruhe = sk.GetBoneRest(b);
+            ruhe.Origin *= faktor[b];
+            sk.SetBoneRest(b, ruhe);
+            sk.SetBonePosePosition(b, ruhe.Origin);
+        }
+        if (_gestreckteHaut is null)
+        {
+            var haut = (Skin)netz.Skin.Duplicate();
+            for (var i = 0; i < haut.GetBindCount(); i++)
+            {
+                var b = haut.GetBindBone(i);
+                if (b < 0) { b = sk.FindBone(haut.GetBindName(i)); }
+                // vom Netz in den Raum des Knochens: erst wie bisher in seinen alten Raum, von dort in die Halle, dann in seinen neuen Raum
+                if (faktor[b] != 1) { haut.SetBindPose(i, sk.GetBoneGlobalRest(b).AffineInverse() * alt[b] * haut.GetBindPose(i)); }
+            }
+            _gestreckteHaut = haut;
+            _gelenkFaktor = Enumerable.Range(0, faktor.Length).Where(b => faktor[b] != 1).ToDictionary(sk.GetBoneName, b => faktor[b]);
+        }
+        netz.Skin = _gestreckteHaut;
+        return bewegungen.Gestreckt(_gelenkFaktor!);
     }
 
     private void Einmal(string bewegung, float dauer)
@@ -334,6 +399,29 @@ public sealed partial class WachtAschling : Node3D
         AddChild(_schmuck = new MeshInstance3D { Name = "Schmuck", Mesh = beweglich, MaterialOverride = stoff, Layers = ebenen, TopLevel = true });
     }
 
+    /// <summary>
+    /// Nur zum Pruefen (Bossbilder, ARK-63 Fund 4): Punkte im Raum, die die ganze Figur in ihrer jetzigen Haltung umschliessen: jede Ecke von Koerper
+    /// und Gestalt so, wie Godot sie zeichnet (ueber Knochen und Gewichte), dazu die Ecken des Kastens um Glocke bzw. Fluegel.
+    /// </summary>
+    internal IEnumerable<Vector3> HuellePunkte()
+    {
+        var lage = Enumerable.Range(0, _skelett.GetBoneCount()).Select(_skelett.GetBoneGlobalPose).ToArray();
+        var welt = _skelett.GlobalTransform;
+        var koerper = WachtBossGestalt.Koerper.Lesen(_netz, _skelett);
+        for (var i = 0; i < koerper.Netz.Length; i++) { yield return welt * koerper.Bei(i, lage); }
+        if (_gestalt is not null)
+        {
+            var kleid = WachtBossGestalt.KleidMitDaten(_art, _skelett, koerper, false);
+            var ruheInvers = Enumerable.Range(0, _skelett.GetBoneCount()).Select(i => _skelett.GetBoneGlobalRest(i).AffineInverse()).ToArray();
+            for (var e = 0; e < kleid.Ecken.Length; e++) { yield return welt * kleid.Bei(e, lage, ruheInvers); }
+        }
+        if (_schmuck is not null)
+        {
+            var kasten = _schmuck.GetAabb();
+            for (var k = 0; k < 8; k++) { yield return _schmuck.GlobalTransform * kasten.GetEndpoint(k); }
+        }
+    }
+
     /// <summary>Nur zum Pruefen (Kleidprobe): Skelett und Koerpernetz.</summary>
     internal (Skeleton3D Skelett, MeshInstance3D Netz) ProbeTeile => (_skelett, _netz);
 
@@ -346,7 +434,7 @@ public sealed partial class WachtAschling : Node3D
         {
             _baum.Active = false;
             _probeSpieler = new AnimationPlayer { RootNode = new NodePath(".."), CallbackModeProcess = AnimationMixer.AnimationCallbackModeProcess.Manual };
-            _probeSpieler.AddAnimationLibrary("rpg", _bewegungen.Alle);
+            _probeSpieler.AddAnimationLibrary("rpg", _bibliothek);
             _skelett.GetParent().AddChild(_probeSpieler);
         }
         _probeSpieler.Play("rpg/" + _bewegungen.Da(bewegung));

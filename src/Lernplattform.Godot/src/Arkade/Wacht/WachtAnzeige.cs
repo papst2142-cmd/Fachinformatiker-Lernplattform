@@ -95,6 +95,10 @@ public sealed partial class WachtAnzeige : Control
         _kosten = [0, welt.Z.Seelenhieb.Seelen, welt.Z.Eisenhaut.Seelen, welt.Z.Laterne.Seelen];
         _zahlen.Clear();
         (_lebenSpur, _satzAlter, _einblenden, Gegner) = (1, 99, 0, 0);
+        // neuer Raum: noch keine Warnung, die Leiste ist voll zu sehen (ARK-63 Fund 6: vorher blieb sie so durchsichtig wie bei der letzten Warnung
+        // im vorigen Raum, bis das Spiel wieder lief; in der Bossprobe blieb sie das fuer jedes folgende Bild)
+        LeisteSicht = 1;
+        if (_leiste is not null) { _leiste.Modulate = Colors.White; }
     }
 
     /// <summary>Bildpunkte je Einheit der Skizze (1920 x 1080).</summary>

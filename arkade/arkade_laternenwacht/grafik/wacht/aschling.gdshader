@@ -9,21 +9,27 @@ uniform vec3 glutfarbe = vec3(1.0, 0.16, 0.02);
 uniform float hell = 1.0;
 // Bosse: so viel grauer (0 = Farbe des Bildes, 1 = ganz grau), der Donnerfuerst schiefergrau, der Engel bleich wie Stein
 uniform float grau = 0.0;
-// OpenGL: Ausgleich der geringeren Belichtung der Halle (WachtBild.FigurAusgleich, ARK-56 Fund 3)
-uniform float ausgleich = 1.0;
+
+// OpenGL (Compatibility) liefert Bilder mit source_color ungewandelt in Bildschirmwerten und nimmt alles, was der Stoff ausgibt, als
+// Bildschirmwerte (ARK-63 2a/3a, gemessen in Meldung AR-15). Gerechnet wird darum ueberall in Lichtwerten: Bilder einlesen mit lichtwert(),
+// Eckenfarben stehen schon in Lichtwerten (in beiden Darstellern unveraendert), am Ende ausgeben(). Dann zeigen Vulkan und OpenGL dasselbe.
+vec3 lichtwert(vec3 c, bool bildschirm) {
+	return bildschirm ? mix(c / 12.92, pow((c + 0.055) / 1.055, vec3(2.4)), step(vec3(0.04045), c)) : c;
+}
+vec3 ausgeben(vec3 c, bool bildschirm) {
+	c = max(c, vec3(0.0));
+	return bildschirm ? mix(c * 12.92, pow(c, vec3(1.0 / 2.4)) * 1.055 - 0.055, step(vec3(0.0031308), c)) : c;
+}
 
 void fragment() {
 	vec4 farbe = COLOR;
-	if (OUTPUT_IS_SRGB) {
-		// OpenGL rechnet Eckenfarben selbst in Lichtwerte um, sie stehen aber schon fertig in der Ecke: einmal zuruecknehmen (ARK-56 Fund 3)
-		farbe.rgb = mix(farbe.rgb * 12.92, pow(farbe.rgb, vec3(1.0 / 2.4)) * 1.055 - 0.055, step(vec3(0.0031308), farbe.rgb));
-	}
 	vec4 b = texture(bild, UV);
+	b.rgb = lichtwert(b.rgb, OUTPUT_IS_SRGB);
 	float glut = pow((1.0 - b.a) * 1.27, 1.6);
 	vec3 haut = b.rgb * farbe.rgb * 0.62 * mix(1.0, 0.25, zerfall);
 	haut = mix(haut, vec3(dot(haut, vec3(0.3, 0.59, 0.11))), grau) * hell;
 	float kante = pow(1.0 - clamp(dot(NORMAL, VIEW), 0.0, 1.0), 3.0);
-	ALBEDO = haut * (1.0 - farbe.a) * ausgleich;
+	ALBEDO = ausgeben(haut * (1.0 - farbe.a), OUTPUT_IS_SRGB);
 	ROUGHNESS = 0.6;
 	SPECULAR = 0.4;
 	vec3 licht = glutfarbe * glut * (2.0 + gluehen * 3.0) + farbe.rgb * farbe.a * 2.2 + mix(vec3(1.0, 0.25, 0.08), glutfarbe, 0.5) * kante * (0.07 + gluehen * 0.5);
@@ -35,5 +41,5 @@ void fragment() {
 		}
 		licht += vec3(1.0, 0.3, 0.05) * smoothstep(0.16, 0.0, w - zerfall) * 2.5;
 	}
-	EMISSION = licht * ausgleich;
+	EMISSION = ausgeben(licht, OUTPUT_IS_SRGB);
 }

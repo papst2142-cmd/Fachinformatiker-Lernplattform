@@ -30,6 +30,16 @@ void vertex() {
 	}
 }
 
+// OpenGL (Compatibility) nimmt alles, was ein Stoff ausgibt, als Bildschirmwerte und liefert Bilder mit source_color ungewandelt (ARK-63 2a,
+// gemessen in Meldung AR-15). Gerechnet wird in Lichtwerten, am Ende ausgeben(): dann zeigen Vulkan und OpenGL dasselbe.
+vec3 lichtwert(vec3 c, bool bildschirm) {
+	return bildschirm ? mix(c / 12.92, pow((c + 0.055) / 1.055, vec3(2.4)), step(vec3(0.04045), c)) : c;
+}
+vec3 ausgeben(vec3 c, bool bildschirm) {
+	c = max(c, vec3(0.0));
+	return bildschirm ? mix(c * 12.92, pow(c, vec3(1.0 / 2.4)) * 1.055 - 0.055, step(vec3(0.0031308), c)) : c;
+}
+
 float tropfen(vec2 p, float breit) {
 	// p.y 0 unten bis 1 oben
 	float w = breit * sqrt(max(0.0, p.y)) * pow(max(0.0, 1.0 - p.y), 0.85) * 2.1;
@@ -106,4 +116,5 @@ void fragment() {
 		ALBEDO = c * COLOR.a;
 		ALPHA = aussen * 0.35 * COLOR.a;
 	}
+	ALBEDO = ausgeben(ALBEDO, OUTPUT_IS_SRGB);
 }

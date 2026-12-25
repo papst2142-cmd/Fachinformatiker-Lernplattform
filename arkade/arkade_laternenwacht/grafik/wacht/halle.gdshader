@@ -1,6 +1,6 @@
 shader_type spatial;
 // Die ganze Halle in einem Zeichenaufruf: Farbbilder und Oberflaechen liegen als Stapel uebereinander, UV2.x sagt je Ecke, welche Ebene gilt
-// (0 Mauer, 1 Boden, 2 Rahmenstein, 3 = einfarbig aus der Ecke). Eckenfarbe a = die Stelle leuchtet selbst.
+// (0 Mauer, 1 Boden, 2 Rahmenstein, 3 = einfarbig aus der Ecke, 4 = Glut in einer Grube). Eckenfarbe a = die Stelle leuchtet selbst.
 render_mode specular_schlick_ggx;
 
 uniform sampler2DArray farben : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
@@ -12,6 +12,17 @@ uniform vec3 held = vec3(0.0, -50.0, 0.0);
 
 // Abschnitt (ARK-46 Fund 5): 0 Klosterruine wie gemalt, 1 Gruft kalter gruener Stein mit Moos in den Fugen, 2 Glutschlund schwarzer Basalt, in den Fugen glueht es
 uniform int abschnitt = 0;
+
+// OpenGL (Compatibility) liefert Bilder mit source_color ungewandelt in Bildschirmwerten und nimmt alles, was der Stoff ausgibt, als
+// Bildschirmwerte (ARK-63 2a/3a, gemessen in Meldung AR-15). Gerechnet wird darum ueberall in Lichtwerten: Bilder einlesen mit lichtwert(),
+// Eckenfarben stehen schon in Lichtwerten (in beiden Darstellern unveraendert), am Ende ausgeben(). Dann zeigen Vulkan und OpenGL dasselbe.
+vec3 lichtwert(vec3 c, bool bildschirm) {
+	return bildschirm ? mix(c / 12.92, pow((c + 0.055) / 1.055, vec3(2.4)), step(vec3(0.04045), c)) : c;
+}
+vec3 ausgeben(vec3 c, bool bildschirm) {
+	c = max(c, vec3(0.0));
+	return bildschirm ? mix(c * 12.92, pow(c, vec3(1.0 / 2.4)) * 1.055 - 0.055, step(vec3(0.0031308), c)) : c;
+}
 
 varying flat float ebene;
 varying vec3 welt;
@@ -35,16 +46,26 @@ void fragment() {
 		}
 	}
 	vec3 c = COLOR.rgb;
-	if (OUTPUT_IS_SRGB) {
-		// OpenGL rechnet Eckenfarben schon selbst um, sie stehen aber fertig in der Ecke: einmal zuruecknehmen, sonst ist alles Graue dunkelbraun
-		c = mix(c * 12.92, pow(c, vec3(1.0 / 2.4)) * 1.055 - 0.055, step(vec3(0.0031308), c));
-	}
 	ROUGHNESS = 0.9;
 	// ohne eigenes Oberflaechenbild gerade nach vorn; bleibt das offen, sind diese Stellen mit OpenGL fast unbeleuchtet
 	NORMAL_MAP = vec3(0.5, 0.5, 1.0);
 	float glut = 0.0;
-	if (ebene < 2.5) {
-		vec3 bild = texture(farben, vec3(UV, ebene)).rgb;
+	vec3 hitze = vec3(0.0);
+	if (ebene > 3.5) {
+		// Glutgrube (ARK-63 Fund 5): Platten aus erkaltender Kruste wie der Boden, in den Fugen fluessige Glut, die langsam wogt; auch die Kruste
+		// glimmt von unten, heller wo sie duenn ist (dunkle Stellen des Bodenbilds)
+		vec3 bild = lichtwert(texture(farben, vec3(UV, 1.0)).rgb, OUTPUT_IS_SRGB);
+		float hell = dot(bild, vec3(0.3, 0.59, 0.11));
+		float welle = 0.5 + 0.5 * sin(TIME * 0.9 + welt.x * 1.3 - welt.z * 0.8 + hell * 14.0);
+		glut = (1.0 - smoothstep(0.01, 0.07, hell)) * (0.75 + 0.25 * welle) / (0.7 + 0.3 * sin(TIME * 1.3 + welt.x * 0.7 + welt.z * 0.45));
+		// Bodenbild in Lichtwerten: Fugen unter 0,04, Plattenmitte um 0,14; nur nahe den Fugen glimmt die Kruste, die Mitte bleibt dunkel
+		hitze = vec3(0.5, 0.07, 0.015) * (1.0 - smoothstep(0.04, 0.16, hell)) * (0.3 + 0.4 * welle) + vec3(0.04, 0.006, 0.001);
+		c *= hell * vec3(0.30, 0.20, 0.17);
+		NORMAL_MAP = texture(richtungen, vec3(UV, 1.0)).rgb;
+		NORMAL_MAP_DEPTH = 1.0;
+		ROUGHNESS = 0.7;
+	} else if (ebene < 2.5) {
+		vec3 bild = lichtwert(texture(farben, vec3(UV, ebene)).rgb, OUTPUT_IS_SRGB);
 		float hell = dot(bild, vec3(0.3, 0.59, 0.11));
 		if (abschnitt == 1) {
 			bild = mix(bild, hell * vec3(0.74, 0.92, 0.88), 0.7) * 0.8;
@@ -68,6 +89,6 @@ void fragment() {
 		}
 	}
 	SPECULAR = 0.35;
-	ALBEDO = c * (1.0 - COLOR.a);
-	EMISSION = c * COLOR.a * 1.6 + vec3(1.6, 0.34, 0.05) * glut * (0.7 + 0.3 * sin(TIME * 1.3 + welt.x * 0.7 + welt.z * 0.45));
+	ALBEDO = ausgeben(c * (1.0 - COLOR.a), OUTPUT_IS_SRGB);
+	EMISSION = ausgeben(c * COLOR.a * 1.6 + hitze + vec3(1.6, 0.34, 0.05) * glut * (0.7 + 0.3 * sin(TIME * 1.3 + welt.x * 0.7 + welt.z * 0.45)), OUTPUT_IS_SRGB);
 }

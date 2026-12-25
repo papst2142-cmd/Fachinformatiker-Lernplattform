@@ -38,6 +38,7 @@ public sealed partial class WachtSpiel
         if (Angabe("--wacht-textprobe") is { } liste) { Textprobe(liste, Hat("--wacht-textprobe-alt")); }
         if (Angabe("--wacht-bossprobe") is { } bossordner) { Bossprobe(bossordner); }
         if (Angabe("--wacht-kleidprobe") is { } kleid) { Kleidprobe(kleid); }
+        if (Angabe("--wacht-handprobe") is { } hand) { Handprobe(hand); }
         if (Angabe("--wacht-protokoll") is not { } datei) { return; }
         _protokoll = new StreamWriter(datei) { AutoFlush = true };
         _protokoll.WriteLine("zeit;breite;hoehe;los_x;los_y;maus;fuss_x;fuss_y;kopf_x;kopf_y;brust_x;brust_y;huefte_x;huefte_y;tun;leben;seelen;gegner;besiegt;aufrufe;dreiecke;figuren;bild_ms;ziele;neigung;schatten_aufrufe;schatten_dreiecke");
@@ -424,6 +425,7 @@ public sealed partial class WachtSpiel
         using var warn = new StreamWriter(ordner + "/warnung.txt") { AutoFlush = true };
         _anzeige.AlteLeiste = Hat("--wacht-bossprobe-alt");
         var (unterZeit, warnFehler, warnGesehen, aktuell) = (0f, 0, 0, "");
+        var (huelleNeu, huelleAlt) = (0, 0);
         _tafel.Schliessen();
         _anzeige.Visible = true;
         string[][] angriffe = [["glocke", "welle", "ruf"], ["blitz", "sprung"], ["federn", "sturz", "feuerkreis"]];
@@ -482,6 +484,7 @@ public sealed partial class WachtSpiel
                     if (b >= 4) { (auf, drei) = (Math.Max(auf, L(Viewport.RenderInfo.DrawCallsInFrame)), Math.Max(drei, L(Viewport.RenderInfo.PrimitivesInFrame))); }
                 }
                 GetViewport().GetTexture().GetImage().SavePng($"{ordner}/{a + 1}_{name}_{bild}.png");
+                LeistePruefen($"{a + 1}_{name}_{bild}");
                 var k = _dungeon.Raeume[nr].Kosten;
                 aus.WriteLine(string.Create(CultureInfo.InvariantCulture, $"{name};{bild};{k.Aufrufe};{k.Dreiecke};{auf};{drei};{_welt.Gegner.Count}"));
             }
@@ -546,7 +549,16 @@ public sealed partial class WachtSpiel
                 LageZeigen();
                 for (var b = 0; b < 8; b++) { await ToSignal(RenderingServer.Singleton, RenderingServer.SignalName.FramePostDraw); }
                 GetViewport().GetTexture().GetImage().SavePng($"{ordner}/{a + 1}_{name}_nebenraum_{plan.Form}.png");
+                LeistePruefen($"{a + 1}_{name}_nebenraum_{plan.Form}");
                 warn.WriteLine(string.Create(CultureInfo.InvariantCulture, $"{name}: Nebenraum {wahl} {plan.Form}, Glutspalt {plan.Grube.Count} Zellen, Feuerschalen {System.Linq.Enumerable.Count(plan.Dinge, d => d.Art == "feuerschale")}"));
+            }
+
+            // ARK-63 Fund 6: liegt keine Warnung unter der Leiste, muss sie voll zu sehen sein (sonst FEHLER); mit Warnung darf sie durchsichtig sein
+            void LeistePruefen(string bild)
+            {
+                var unter = _bild.WarnungIn(_anzeige.LeisteFlaeche);
+                warn.WriteLine(string.Create(CultureInfo.InvariantCulture, $"leiste {bild}: Warnung darunter {(unter ? "ja" : "nein")}, Sicht {_anzeige.LeisteSicht:0.00}"));
+                if (!unter && _anzeige.LeisteSicht < 0.99f) { warnFehler++; warn.WriteLine($"FEHLER: {bild}: Leiste blass ohne Warnung"); }
             }
 
             // Nahbilder aus vier Blickwinkeln von der Seite und dieselben von schraeg oben wie im Spiel (Neigung der Spielkamera)
@@ -568,12 +580,22 @@ public sealed partial class WachtSpiel
                         var v = _bild.BossBild(this, boss.Art, winkel, new Vector2I(700, 900), _zahlen, neigung, haltung);
                         for (var b = 0; b < 6; b++) { await ToSignal(RenderingServer.Singleton, RenderingServer.SignalName.FramePostDraw); }
                         v.GetTexture().GetImage().SavePng($"{ordner}/{a + 1}_{name}_{art}_{winkel:000}.png");
+                        // ARK-63 Fund 4: liegt die ganze Figur im Bild? Gegenprobe mit der alten festen Kamera
+                        var (punkte, alte) = _bild.BossBildHuelle;
+                        v.AddChild(alte);
+                        int Draussen(Camera3D k) => punkte.Count(p => k.UnprojectPosition(p) is var q && (q.X < 0 || q.Y < 0 || q.X > 700 || q.Y > 900));
+                        var (neu, alt) = (Draussen(v.GetCamera3D()), Draussen(alte));
+                        huelleNeu += neu; huelleAlt += alt;
+                        warn.WriteLine($"huelle {a + 1}_{name}_{art}_{winkel:000}: {punkte.Length} Punkte, ausserhalb des Bildes {neu}, alte Kamera {alt}, Abstand {v.GetCamera3D().Position.Length():0.00} m");
+                        if (neu > 0) { warnFehler++; warn.WriteLine($"FEHLER: {a + 1}_{name}_{art}_{winkel:000} ragt aus dem Bild"); }
                         v.QueueFree();
                     }
                 }
             }
         }
-        warn.WriteLine(warnFehler == 0 ? "ok: keine Warnung unter sichtbarer Leiste" : $"Fehler gesamt {warnFehler}");
+        warn.WriteLine($"huelle gesamt: ausserhalb des Bildes {huelleNeu} Punkte, alte Kamera (Gegenprobe) {huelleAlt}");
+        if (huelleAlt == 0) { warnFehler++; warn.WriteLine("FEHLER: Gegenprobe alte Kamera schneidet nichts ab"); }
+        warn.WriteLine(warnFehler == 0 ? "ok: keine Warnung unter sichtbarer Leiste, jede Figur ganz im Bild" : $"Fehler gesamt {warnFehler}");
         GetTree().Quit();
     }
 }

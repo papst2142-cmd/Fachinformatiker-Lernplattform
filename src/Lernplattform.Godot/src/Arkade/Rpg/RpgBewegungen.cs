@@ -74,6 +74,35 @@ public sealed class RpgBewegungen : IDisposable
         foreach (var (t, q) in werte) { a.RotationTrackInsertKey(oben, t, q); }
     }
 
+    private AnimationLibrary? _gestreckt;
+    private IReadOnlyDictionary<string, float>? _gestrecktNach;
+
+    /// <summary>
+    /// Dieselben Bewegungen fuer ein Skelett, dessen Gelenke weiter auseinander liegen (Aschling: Haende und Fuesse vergroessert, ARK-63 Fund 1):
+    /// die Lage-Spur jedes Knochens in <paramref name="faktor"/> wird mit seinem Faktor gestreckt, Drehungen bleiben. Einmal gebaut, danach geteilt.
+    /// </summary>
+    public AnimationLibrary Gestreckt(IReadOnlyDictionary<string, float> faktor)
+    {
+        if (_gestreckt is not null)
+        {
+            return ReferenceEquals(faktor, _gestrecktNach) ? _gestreckt : throw new InvalidOperationException("Nur eine Streckung je Paket");
+        }
+        _gestreckt = new AnimationLibrary();
+        _gestrecktNach = faktor;
+        foreach (var name in Alle.GetAnimationList())
+        {
+            var a = (Animation)Alle.GetAnimation(name).Duplicate();
+            for (var i = 0; i < a.GetTrackCount(); i++)
+            {
+                if (a.TrackGetType(i) != Animation.TrackType.Position3D) { continue; }
+                if (!faktor.TryGetValue(a.TrackGetPath(i).ToString().Split(':')[^1], out var f) || f == 1) { continue; }
+                for (var k = 0; k < a.TrackGetKeyCount(i); k++) { a.TrackSetKeyValue(i, k, (Vector3)a.TrackGetKeyValue(i, k) * f); }
+            }
+            _gestreckt.AddAnimation(name, a);
+        }
+        return _gestreckt;
+    }
+
     public void Dispose() => _quelle.Free();
 
     public float Laenge(string name) => (float)Alle.GetAnimation(Da(name)).Length;

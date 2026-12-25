@@ -7,13 +7,13 @@ using NVec = System.Numerics.Vector2;
 
 namespace Lernplattform.GodotSpiel.Arkade.Wacht;
 
-/// <summary>Sammelt Flaechen einer Halle in ein einziges Netz. Ebene: 0 Mauer, 1 Boden, 2 Rahmenstein, 3 einfarbig; Eckenfarbe a = wie stark die Stelle selbst leuchtet.</summary>
+/// <summary>Sammelt Flaechen einer Halle in ein einziges Netz. Ebene: 0 Mauer, 1 Boden, 2 Rahmenstein, 3 einfarbig, 4 Glut (Grube); Eckenfarbe a = wie stark die Stelle selbst leuchtet.</summary>
 public sealed class WachtNetz
 {
-    public const int Mauer = 0, Boden = 1, Rahmen = 2, Farbig = 3;
+    public const int Mauer = 0, Boden = 1, Rahmen = 2, Farbig = 3, Glut = 4;
 
     /// <summary>Bilder je Meter.</summary>
-    private static readonly float[] Mass = [0.25f, 1 / 9f, 0.6f, 1f];
+    private static readonly float[] Mass = [0.25f, 1 / 9f, 0.6f, 1f, 1 / 4.5f];
 
     private readonly List<Vector3> _p = [], _n = [];
     private readonly List<float> _t = [];
@@ -170,8 +170,9 @@ public static class WachtHalle
                 var (x0, z0, x1, z1) = (i * Z, j * Z, (i + 1) * Z, (j + 1) * Z);
                 if (p.Grube.Contains((i, j)))
                 {
-                    // Glutspalt: tief unten leuchtet es, die Raender sind dunkler Stein
-                    bild.Viereck(new(x0, -0.9f, z0), new(x1, -0.9f, z0), new(x1, -0.9f, z1), new(x0, -0.9f, z1), Vector3.Up, WachtNetz.Farbig, new Color(1.6f, 0.30f, 0.06f, 1), new Color(1.2f, 0.18f, 0.04f, 1), new Color(1.6f, 0.30f, 0.06f, 1), new Color(1.0f, 0.15f, 0.03f, 1));
+                    // Glutspalt: tief unten Glut mit Kruste und gluehenden Fugen, die wogen (ARK-63 Fund 5: vorher eine glatte helle Flaeche), die Raender
+                    // sind dunkler Stein
+                    bild.Viereck(new(x0, -0.9f, z0), new(x1, -0.9f, z0), new(x1, -0.9f, z1), new(x0, -0.9f, z1), Vector3.Up, WachtNetz.Glut, weiss);
                     foreach (var (di, dj, n) in new[] { (0, -1, Vector3.Back), (0, 1, Vector3.Forward), (-1, 0, Vector3.Right), (1, 0, Vector3.Left) })
                     {
                         if (p.Grube.Contains((i + di, j + dj))) { continue; }

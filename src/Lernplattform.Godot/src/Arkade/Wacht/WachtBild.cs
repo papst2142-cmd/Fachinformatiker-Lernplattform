@@ -70,7 +70,6 @@ public sealed partial class WachtBild : Node3D
         _schwert = RpgBuehne.InEinem(GD.Load<PackedScene>(g + "schwert.fbx"));
         _koerper = GD.Load<PackedScene>(g + "wacht/aschling.glb");
         _haut = new ShaderMaterial { Shader = GD.Load<Shader>(g + "wacht/aschling.gdshader") };
-        _haut.SetShaderParameter("ausgleich", FigurAusgleich);
         _haut.SetShaderParameter("bild", MitStufen(GD.Load<Texture2D>(g + "wacht/aschling.png")));
         (_teileShader, _kleidung) = (GD.Load<Shader>(g + "wacht/teile.gdshader"), GD.Load<Shader>(g + "kleidung.gdshader"));
 
@@ -124,10 +123,37 @@ public sealed partial class WachtBild : Node3D
         f.Zeigen(a, Vector3.Zero, 0.5f, z);
         // eine Kampfhaltung: die Bewegung an dieser Stelle (0 = Anfang, 1 = Ende)
         if (haltung is { } h) { f.HaltungFuerProbe(h.Bewegung, _bewegungen.Laenge(h.Bewegung) * h.Anteil); }
-        // die Kamera schaut aus 8,6 m auf die Figur (1,1 m ueber dem Boden), um <paramref name="neigung"/> Grad von oben
-        var w = Mathf.DegToRad(neigung);
-        v.AddChild(new Camera3D { Fov = 30, Position = new Vector3(0, 1.1f + (8.6f * MathF.Sin(w)), 8.6f * MathF.Cos(w)), RotationDegrees = new Vector3(-neigung, 0, 0), Current = true });
+        // die Kamera schaut um <paramref name="neigung"/> Grad von oben auf die Mitte der ganzen Figur mit allem, was sie traegt (Hoerner, Krone,
+        // Heiligenschein, Fluegel), aus mindestens 8,6 m und so weit, dass nichts aus dem Bild ragt (ARK-63 Fund 4: vorher fest auf 1,1 m Hoehe aus
+        // 8,6 m, hohe Bosse verloren Hoerner und Schein am oberen Rand)
+        var huelle = f.HuellePunkte().ToArray();
+        var (unten, oben) = (huelle.Min(p => p.Y), huelle.Max(p => p.Y));
+        var kamera = BossKamera(huelle, new Vector3(0, (unten + oben) / 2, 0), neigung, groesse);
+        v.AddChild(kamera);
+        BossBildHuelle = (huelle, BossKamera(huelle, new Vector3(0, 1.1f, 0), neigung, groesse, 8.6f));
         return v;
+    }
+
+    /// <summary>Nur zum Pruefen: Punkte der Huelle des letzten Bossbilds und zur Gegenprobe die alte feste Kamera (1,1 m Hoehe, 8,6 m).</summary>
+    public (Vector3[] Punkte, Camera3D AlteKamera) BossBildHuelle { get; private set; }
+
+    /// <summary>
+    /// Kamera um <paramref name="neigung"/> Grad von oben auf <paramref name="ziel"/>: aus <paramref name="fest"/> Metern, oder (ohne) aus mindestens
+    /// 8,6 m und so weit, dass jeder Punkt der Huelle mit 4 Prozent Rand im Bild liegt (Oeffnung 30 Grad senkrecht).
+    /// </summary>
+    private static Camera3D BossKamera(Vector3[] huelle, Vector3 ziel, float neigung, Vector2I groesse, float? fest = null)
+    {
+        var w = Mathf.DegToRad(neigung);
+        var rueck = new Vector3(0, MathF.Sin(w), MathF.Cos(w));
+        var hoch = new Vector3(0, MathF.Cos(w), -MathF.Sin(w));
+        var senkrecht = MathF.Tan(Mathf.DegToRad(15)) * 0.96f;
+        var waagrecht = senkrecht * groesse.X / groesse.Y;
+        var abstand = fest ?? huelle.Aggregate(8.6f, (m, p) =>
+        {
+            var d = p - ziel;
+            return MathF.Max(m, MathF.Max((MathF.Abs(d.Dot(hoch)) / senkrecht) + d.Dot(rueck), (MathF.Abs(d.X) / waagrecht) + d.Dot(rueck)));
+        });
+        return new Camera3D { Fov = 30, Position = ziel + (rueck * abstand), RotationDegrees = new Vector3(-neigung, 0, 0), Current = fest is null };
     }
 
     /// <summary>Nur zum Pruefen (Kleidprobe): Laenge einer Bewegung in Sekunden.</summary>
@@ -140,6 +166,9 @@ public sealed partial class WachtBild : Node3D
         f.AlsBoss(art, _schmuckStoff ??= Schmuckstoff());
         return f;
     }
+
+    /// <summary>Nur zum Pruefen (Handprobe): ein einfacher Aschling als Figur, noch nicht im Baum.</summary>
+    public WachtAschling AschlingFigur() => WachtAschling.Bauen(_koerper, _bewegungen, _haut, 1);
 
     /// <summary>Neue Runde in derselben Halle.</summary>
     public void Runde(WachtWelt welt)
@@ -169,7 +198,6 @@ public sealed partial class WachtBild : Node3D
     private static ShaderMaterial Schmuckstoff()
     {
         var m = new ShaderMaterial { Shader = new Shader { Code = SchmuckShader } };
-        m.SetShaderParameter("ausgleich", FigurAusgleich);
         return m;
     }
 
@@ -177,18 +205,17 @@ public sealed partial class WachtBild : Node3D
     private const string SchmuckShader = """
         shader_type spatial;
         render_mode cull_disabled;
-        uniform float ausgleich = 1.0;
         void fragment() {
             vec3 c = COLOR.rgb;
-            if (OUTPUT_IS_SRGB) {
-                // OpenGL rechnet Eckenfarben selbst in Lichtwerte um, sie stehen aber schon fertig in der Ecke: einmal zuruecknehmen, sonst ist die
-                // dunkle Kutte fast schwarz (ARK-56 Fund 3, wie in halle.gdshader)
-                c = mix(c * 12.92, pow(c, vec3(1.0 / 2.4)) * 1.055 - 0.055, step(vec3(0.0031308), c));
-            }
-            ALBEDO = c * (1.0 - COLOR.a * 0.7) * ausgleich;
+            ALBEDO = c * (1.0 - COLOR.a * 0.7);
             METALLIC = UV.x;
             ROUGHNESS = mix(0.9, 0.42, clamp(UV.x / 0.6, 0.0, 1.0));
-            EMISSION = c * COLOR.a * 3.0 * ausgleich;
+            EMISSION = c * COLOR.a * 3.0;
+            if (OUTPUT_IS_SRGB) {
+                // OpenGL nimmt die Ausgabe als Bildschirmwerte: umrechnen, Eckenfarben stehen in Lichtwerten (ARK-63 2a, wie aschling.gdshader)
+                ALBEDO = mix(ALBEDO * 12.92, pow(ALBEDO, vec3(1.0 / 2.4)) * 1.055 - 0.055, step(vec3(0.0031308), ALBEDO));
+                EMISSION = mix(EMISSION * 12.92, pow(EMISSION, vec3(1.0 / 2.4)) * 1.055 - 0.055, step(vec3(0.0031308), EMISSION));
+            }
         }
         """;
 
@@ -251,15 +278,11 @@ public sealed partial class WachtBild : Node3D
     /// <summary>Abschnitt des Raums (0 Klosterruine, 1 Gruft, 2 Glutschlund): jeder hat sein eigenes Licht und seinen eigenen Stein (ARK-46 Fund 5).</summary>
     private int Abschnitt => _welt.Raum.Plan?.Abschnitt ?? 0;
 
-    /// <summary>Belichtung der Halle: OpenGL rechnet das Licht der Halle heller zusammen, darum dort 0,8 statt 1,2.</summary>
-    private static float Belichtung => RenderingServer.GetCurrentRenderingMethod() == "gl_compatibility" ? 0.8f : 1.2f;
-
     /// <summary>
-    /// Ausgleich fuer Aschlinge und Bosse (ARK-56 Fund 3): die geringere Belichtung unter OpenGL gilt der Halle, die Figuren kommen in OpenGL aber
-    /// nicht heller heraus als in Vulkan. Ohne Ausgleich: Bosse nah 0,56 bis 0,8 der Helligkeit in Vulkan; mit 1,5: 1,08 bis 1,34; mit 1,25: 0,88 bis 1,13
-    /// (Mittel der Bildpunkte ueber 8, alle 24 Bossbilder). Vulkan bleibt unveraendert (1).
+    /// Belichtung der Halle, in Vulkan und OpenGL gleich (ARK-63 2a/3a). Vorher OpenGL 0,8 statt 1,2 und Figuren dort mal 1,25: beides glich nur aus,
+    /// dass die Stoffe in OpenGL ihre Ausgabe nicht in Bildschirmwerte umrechneten (jetzt ausgeben() in jedem Stoff der Laternenwacht).
     /// </summary>
-    public static float FigurAusgleich => Belichtung < 1 ? 1.25f : 1f;
+    private const float Belichtung = 1.2f;
 
     private void LichtBauen()
     {
@@ -274,7 +297,7 @@ public sealed partial class WachtBild : Node3D
         {
             BackgroundMode = Godot.Environment.BGMode.Color, BackgroundColor = grund,
             AmbientLightSource = Godot.Environment.AmbientSource.Color, AmbientLightColor = umher, AmbientLightEnergy = umherStaerke,
-            TonemapMode = Godot.Environment.ToneMapper.Aces, TonemapWhite = 8, // OpenGL rechnet Licht anders zusammen, dasselbe Bild kaeme deutlich heller heraus
+            TonemapMode = Godot.Environment.ToneMapper.Aces, TonemapWhite = 8,
             TonemapExposure = Belichtung,
             GlowIntensity = 0.55f, GlowBloom = 0, GlowHdrThreshold = 1.1f,
         };
@@ -654,9 +677,11 @@ public sealed partial class WachtBild : Node3D
         foreach (var w in OhneFlammenFuerProbe ? [] : _wachfeuer)
         {
             var eigen = w.X * 1.3f;
-            Stueck(w + new Vector3(0, 0.30f, 0), 2.4f, new Color(1f, 0.42f, 0.12f, 0.45f), 1);
-            // innerer Lichthof ueber den Flammen, nicht auf den Scheiten: sonst ueberstrahlt er Rinde, Schnittflaechen und Glut (ARK-56 Fund 4)
-            Stueck(w + new Vector3(0, 0.40f, 0), 0.9f, new Color(1f, 0.55f, 0.18f, 0.4f), 1);
+            // Lichthof um das Feuer und ein innerer ueber den Flammen, nicht auf den Scheiten (ARK-56 Fund 4). So schwach wie er unter OpenGL zu sehen war:
+            // dort wurde er (wie jeder Effekt) als Bildschirmwert genommen und kam etwa mit Staerke hoch 2,2 heraus (0,45 -> 0,17; 0,4 -> 0,13), Vulkan
+            // zeigte ihn voll und legte einen Schleier ueber Steine und Boden (ARK-63 Fund 7). Jetzt rechnen beide gleich, darum die Staerken selbst kleiner
+            Stueck(w + new Vector3(0, 0.30f, 0), 2.4f, new Color(1f, 0.42f, 0.12f, 0.17f), 1);
+            Stueck(w + new Vector3(0, 0.40f, 0), 0.9f, new Color(1f, 0.55f, 0.18f, 0.13f), 1);
             for (var i = 0; i < Zungen.Length; i++)
             {
                 var (weit, winkel, gross, kern) = Zungen[i];

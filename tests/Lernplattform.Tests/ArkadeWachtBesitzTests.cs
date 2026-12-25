@@ -317,5 +317,9 @@ public sealed class ArkadeWachtBesitzTests
         // das alte Modell (offene Scan-Schale, halb im Boden) wird nicht mehr geladen
         var bild = File.ReadAllText(Path.Combine(Pfade.Wurzel, "src", "Lernplattform.Godot", "src", "Arkade", "Wacht", "WachtBild.cs"));
         Assert.DoesNotContain("wachfeuer.glb", bild);
+        // ARK-63 Antwort 1a: die Datei selbst ist geloescht, und die Herkunftsliste nennt sie nicht mehr
+        var ordner = Path.Combine(Pfade.Wurzel, "arkade", "arkade_laternenwacht");
+        Assert.False(File.Exists(Path.Combine(ordner, "grafik", "wacht", "wachfeuer.glb")));
+        Assert.DoesNotContain("wachfeuer.glb", File.ReadAllText(Path.Combine(ordner, "LIESMICH.md")));
     }
 }
