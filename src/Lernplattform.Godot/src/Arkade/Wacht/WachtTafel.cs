@@ -17,8 +17,16 @@ public sealed partial class WachtTafel : Control
     /// <summary>Knopf, der zuerst gewaehlt ist.</summary>
     public Button? Erster { get; private set; }
 
-    /// <summary>Eine Zeile der Steuerung: Bild oder Tasten oder Worte, dann was sie tut.</summary>
-    public readonly record struct Zeile(string Tut, string Bild = "", string Wort = "", params string[] Tasten);
+    /// <summary>
+    /// Eine Zeile der Steuerung, gebaut aus <c>WachtSteuerung.Liste</c>: womit (Maus-Zeichen oder Tastenname), Zeichen der Leiste (leer = keins), was
+    /// sie tut, Controller-Knopf (leer = keiner). <c>Aufgabe</c> nur fuer das Umbelegen.
+    /// </summary>
+    public readonly record struct Zeile(string Tut, Womit Taste, string Feld = "", string Knopf = "", string Aufgabe = "");
+
+    /// <summary>Womit eine Aufgabe ausgeloest wird, wie es zu sehen ist: Maus links/rechts als Zeichnung, sonst der Tastenname.</summary>
+    public readonly record struct Womit(string Maus, string Text);
+
+    private Action<string>? _wartet;
 
     public void Beginnen(WachtZeichen zeichen, WachtSchrift schrift)
     {
@@ -37,7 +45,7 @@ public sealed partial class WachtTafel : Control
     public void Schliessen()
     {
         Leeren();
-        (Visible, Erster, _neu) = (false, null, null);
+        (Visible, Erster, _neu, _wartet) = (false, null, null, null);
     }
 
     private void Leeren()
@@ -108,28 +116,83 @@ public sealed partial class WachtTafel : Control
         return k;
     }
 
-    private GridContainer Steuerung(IEnumerable<Zeile> zeilen, float groesse, bool mittig)
+    /// <summary>Tastenkappe oder Maus-Zeichen, wie auf der Tafel „Bevor du gehst“ und unter der Leiste.</summary>
+    private Control Zeichen(Womit w, float groesse)
     {
-        var g = Abstand(Abstand(new GridContainer { Columns = 2, SizeFlagsHorizontal = SizeFlags.ShrinkCenter }, "h_separation", G(28)), "v_separation", G(12));
+        if (w.Maus.Length > 0)
+        {
+            var h = Abstand(new HBoxContainer(), "separation", G(4));
+            h.AddChild(new TextureRect { Texture = _zeichen.Bild(w.Maus, _f * 0.8f), StretchMode = TextureRect.StretchModeEnum.KeepCentered });
+            var t = Text(w.Text, _schrift.Text, groesse - 8, Matt);
+            t.SizeFlagsVertical = SizeFlags.ShrinkEnd;
+            h.AddChild(t);
+            return h;
+        }
+        return Kappe(w.Text, groesse);
+    }
+
+    private Label Kappe(string text, float groesse, bool controller = false)
+    {
+        var taste = Text(text, _schrift.Fett, groesse - 4, controller ? Knochen : new Color("1c1712"));
+        var s = Kasten(controller ? new Color("232a33") : new Color("f3ead8"), controller ? new Color("4a5562") : new Color("a9977a"), controller ? 1 : 0, 10, 2);
+        s.SetCornerRadiusAll(G(6));
+        if (!controller) { s.BorderWidthBottom = Math.Max(1, G(3)); }
+        taste.AddThemeStyleboxOverride("normal", s);
+        (taste.SizeFlagsVertical, taste.SizeFlagsHorizontal) = (SizeFlags.ShrinkCenter, SizeFlags.ShrinkBegin);
+        return taste;
+    }
+
+    /// <summary>Spalten Taste | Leiste | was sie tut | Controller (Skizze 02, von Nico angenommen); mit <paramref name="waehlen"/> ist jede Zeile ein Knopf.</summary>
+    private GridContainer Steuerung(IEnumerable<Zeile> zeilen, float groesse, bool controller, Action<Zeile>? waehlen = null, string ueber = "")
+    {
+        var g = Abstand(Abstand(new GridContainer { Columns = controller ? 4 : 3, SizeFlagsHorizontal = SizeFlags.ShrinkCenter }, "h_separation", G(24)), "v_separation", G(8));
+        foreach (var kopf in (string[])[.. _kopf.Take(controller ? 4 : 3)])
+        {
+            g.AddChild(Text(kopf, _schrift.Text, groesse - 9, new Color("9a8f7c")));
+        }
         foreach (var z in zeilen)
         {
-            var links = Abstand(new HBoxContainer { Alignment = mittig ? BoxContainer.AlignmentMode.Center : BoxContainer.AlignmentMode.Begin }, "separation", G(6));
-            if (z.Bild.Length > 0) { links.AddChild(new TextureRect { Texture = _zeichen.Bild(z.Bild, _f * 0.9f), StretchMode = TextureRect.StretchModeEnum.KeepCentered }); }
-            if (z.Wort.Length > 0) { links.AddChild(Text(z.Wort, _schrift.Text, groesse, Knochen)); }
-            foreach (var t in z.Tasten)
-            {
-                var taste = Text(t, _schrift.Fett, groesse - 2, new Color("1c1712"));
-                var s = Kasten(new Color("f3ead8"), new Color("a9977a"), 0, 12, 3);
-                s.SetCornerRadiusAll(G(6));
-                s.BorderWidthBottom = Math.Max(1, G(3));
-                taste.AddThemeStyleboxOverride("normal", s);
-                taste.SizeFlagsVertical = SizeFlags.ShrinkCenter;
-                links.AddChild(taste);
-            }
+            var warten = z.Aufgabe.Length > 0 && z.Aufgabe == ueber;
+            // eigene Zeile, damit die Tastenkappe nur so breit ist wie ihr Name
+            var links = new HBoxContainer { CustomMinimumSize = new Vector2(G(130), G(groesse * 1.45f)) };
+            links.AddChild(warten ? Text(_t("taste_druecken"), _schrift.Fett, groesse - 4, Gold) : Zeichen(z.Taste, groesse));
             g.AddChild(links);
-            g.AddChild(Text(z.Tut, _schrift.Text, groesse, Knochen));
+            var feld = new Control { CustomMinimumSize = new Vector2(G(40), 0) };
+            if (z.Feld.Length > 0) { feld = new TextureRect { Texture = _zeichen.Bild(z.Feld, _f * 0.5f), StretchMode = TextureRect.StretchModeEnum.KeepCentered, CustomMinimumSize = new Vector2(G(40), 0) }; }
+            g.AddChild(feld);
+            if (waehlen is null) { g.AddChild(Text(z.Tut, _schrift.Text, groesse, Knochen)); }
+            else
+            {
+                var k = Knopf(z.Tut, () => waehlen(z), false);
+                k.AddThemeFontOverride("font", _schrift.Text);
+                k.AddThemeFontSizeOverride("font_size", G(groesse));
+                g.AddChild(k);
+            }
+            if (controller)
+            {
+                var rechts = new HBoxContainer { Alignment = BoxContainer.AlignmentMode.End };
+                if (z.Knopf.Length > 0) { rechts.AddChild(Kappe(z.Knopf, groesse, true)); }
+                g.AddChild(rechts);
+            }
         }
         return g;
+    }
+
+    private Func<string, string> _t = s => s;
+    private string[] _kopf = [];
+
+    /// <summary>Texte des Pakets fuer Spaltenkoepfe und Hinweise.</summary>
+    public void Texte(Func<string, string> t)
+    {
+        _t = t;
+        _kopf = [t("kopf_taste"), t("kopf_leiste"), t("kopf_tut"), t("kopf_controller")];
+    }
+
+    private Label Fuss(string text, float groesse)
+    {
+        var l = Text(text, _schrift.Text, groesse, Matt);
+        l.HorizontalAlignment = HorizontalAlignment.Center;
+        return l;
     }
 
     private void Titel(VBoxContainer v, string titel)
@@ -139,14 +202,14 @@ public sealed partial class WachtTafel : Control
         v.AddChild(t);
     }
 
-    public void Start(string titel, IReadOnlyList<Zeile> zeilen, string los, Action tun)
+    public void Start(string titel, IReadOnlyList<Zeile> zeilen, string fuss, string los, Action tun)
     {
         _neu = () =>
         {
             var v = Rahmen(110);
             Titel(v, titel);
             v.AddChild(Steuerung(zeilen, 27, true));
-            v.AddChild(new Control { CustomMinimumSize = new Vector2(0, G(4)) });
+            v.AddChild(Fuss(fuss, 19));
             var k = Knopf(los, tun, true);
             k.SizeFlagsHorizontal = SizeFlags.ShrinkCenter;
             k.CustomMinimumSize = new Vector2(G(260), 0);
@@ -156,7 +219,7 @@ public sealed partial class WachtTafel : Control
         _neu();
     }
 
-    public void Pause(string titel, string steuerung, IReadOnlyList<Zeile> zeilen, params (string Text, Action Tun)[] knoepfe)
+    public void Pause(string titel, string steuerung, IReadOnlyList<Zeile> zeilen, string fuss, params (string Text, Action Tun)[] knoepfe)
     {
         _neu = () =>
         {
@@ -168,13 +231,102 @@ public sealed partial class WachtTafel : Control
             foreach (var (text, tun) in knoepfe) { links.AddChild(Knopf(text, tun, false)); }
             h.AddChild(links);
             h.AddChild(new ColorRect { Color = new Color("4a3a22"), CustomMinimumSize = new Vector2(Math.Max(1, G(2)), 0) });
-            var rechts = Abstand(new VBoxContainer(), "separation", G(16));
+            var rechts = Abstand(new VBoxContainer(), "separation", G(12));
             rechts.AddChild(Text(steuerung, _schrift.Titel, 32, Knochen));
-            var g = Steuerung(zeilen, 25, false);
+            var g = Steuerung(zeilen, 23, true);
             g.SizeFlagsHorizontal = SizeFlags.ShrinkBegin;
             rechts.AddChild(g);
+            var f = Fuss(fuss, 17);
+            f.HorizontalAlignment = HorizontalAlignment.Left;
+            rechts.AddChild(f);
             h.AddChild(rechts);
             Erster?.GrabFocus();
+        };
+        _neu();
+    }
+
+    /// <summary>
+    /// Tasten umbelegen: eine Zeile waehlen, dann die neue Taste oder Maustaste druecken. <paramref name="belegen"/> bekommt Aufgabe und Taste
+    /// (Godots Name oder „Maus links/rechts/Mitte“) und baut die Tafel neu, damit sie gleich die neue Belegung zeigt.
+    /// </summary>
+    public void Belegen(string titel, Func<IReadOnlyList<Zeile>> zeilen, string fuss, Action<string, string> belegen, (string Text, Action Tun) vorgabe, (string Text, Action Tun) zurueck)
+    {
+        var ueber = "";
+        _neu = () =>
+        {
+            var v = Rahmen(0);
+            Titel(v, titel);
+            v.AddChild(Steuerung(zeilen(), 24, false, z =>
+            {
+                ueber = z.Aufgabe;
+                _wartet = womit => { ueber = ""; _wartet = null; belegen(z.Aufgabe, womit); };
+                _neu?.Invoke();
+            }, ueber));
+            v.AddChild(Fuss(fuss, 18));
+            var h = Abstand(new HBoxContainer { Alignment = BoxContainer.AlignmentMode.Center }, "separation", G(48));
+            h.AddChild(Knopf(zurueck.Text, () => { _wartet = null; zurueck.Tun(); }, true));
+            h.AddChild(Knopf(vorgabe.Text, () => { _wartet = null; ueber = ""; vorgabe.Tun(); }, false));
+            v.AddChild(h);
+            if (ueber.Length == 0) { Erster?.GrabFocus(); }
+        };
+        _neu();
+    }
+
+    /// <summary>Waehrend auf eine neue Taste gewartet wird, nimmt die Tafel den naechsten Druck selbst (Escape bricht ab).</summary>
+    public override void _Input(InputEvent e)
+    {
+        if (_wartet is null || !e.IsPressed() || e.IsEcho()) { return; }
+        string? womit = e switch
+        {
+            InputEventKey k when (k.Keycode != Key.None ? k.Keycode : k.PhysicalKeycode) is var c && c != Key.Escape => OS.GetKeycodeString(c),
+            InputEventKey => "",
+            InputEventMouseButton { ButtonIndex: MouseButton.Left } => "Maus links",
+            InputEventMouseButton { ButtonIndex: MouseButton.Right } => "Maus rechts",
+            InputEventMouseButton { ButtonIndex: MouseButton.Middle } => "Maus Mitte",
+            _ => null,
+        };
+        if (womit is null) { return; }
+        GetViewport().SetInputAsHandled();
+        var tun = _wartet;
+        _wartet = null;
+        tun(womit);
+    }
+
+    /// <summary>Wer traegt die Laterne? Zwei Bilder der Figuren (Skizze 01_b), Pfeiltasten, Maus oder Controller waehlen, dann Weiter.</summary>
+    public void Figurwahl(string titel, string fuss, (string Name, Texture2D Bild)[] wahl, int vorher, string weiter, Action<int> tun)
+    {
+        var gewaehlt = vorher;
+        _neu = () =>
+        {
+            var v = Rahmen(0);
+            Titel(v, titel);
+            var h = Abstand(new HBoxContainer { Alignment = BoxContainer.AlignmentMode.Center }, "separation", G(64));
+            v.AddChild(h);
+            for (var i = 0; i < wahl.Length; i++)
+            {
+                var nr = i;
+                var k = new Button { ToggleMode = true, ButtonPressed = i == gewaehlt, MouseDefaultCursorShape = CursorShape.Arrow, CustomMinimumSize = new Vector2(G(340), G(470)) };
+                foreach (var (zustand, rand) in new[] { ("normal", "4a3a22"), ("hover", "8a6630"), ("pressed", "f0b04c"), ("focus", "f5c268"), ("hover_pressed", "f0b04c") })
+                {
+                    k.AddThemeStyleboxOverride(zustand, Kasten(new Color("0e141c"), new Color(rand), zustand is "pressed" or "hover_pressed" ? 4 : 2, 8, 8));
+                }
+                var innen = Abstand(new VBoxContainer { MouseFilter = MouseFilterEnum.Ignore }, "separation", G(4));
+                innen.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
+                innen.AddChild(new TextureRect { Texture = wahl[i].Bild, ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize, StretchMode = TextureRect.StretchModeEnum.KeepAspectCentered, SizeFlagsVertical = SizeFlags.ExpandFill, MouseFilter = MouseFilterEnum.Ignore });
+                var name = Text(wahl[i].Name, _schrift.Titel, 36, i == gewaehlt ? Gold : Knochen);
+                name.HorizontalAlignment = HorizontalAlignment.Center;
+                innen.AddChild(name);
+                k.AddChild(innen);
+                k.MouseEntered += () => k.GrabFocus();
+                k.Pressed += () => { gewaehlt = nr; _neu?.Invoke(); };
+                h.AddChild(k);
+                if (i == gewaehlt) { Callable.From(() => { if (IsInstanceValid(k) && k.IsInsideTree()) { k.GrabFocus(); } }).CallDeferred(); }
+            }
+            var w = Knopf(weiter, () => tun(gewaehlt), true);
+            w.SizeFlagsHorizontal = SizeFlags.ShrinkCenter;
+            w.CustomMinimumSize = new Vector2(G(260), 0);
+            v.AddChild(w);
+            v.AddChild(Fuss(fuss, 18));
         };
         _neu();
     }

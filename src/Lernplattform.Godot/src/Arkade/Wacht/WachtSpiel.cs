@@ -53,11 +53,9 @@ public sealed partial class WachtSpiel : ArkadeSpiel
         _rahmen.AddChild(_fenster);
 
         ArkadeEingabe.Einrichten(Kontext.Tasten);
-        ArkadeEingabe.MausTaste(ArkadeBelegung.Schiessen, MouseButton.Left);
-        // die erste Kraft liegt auf der rechten Maustaste, dadurch rueckt die zweite auf Q
-        ArkadeEingabe.Taste(ArkadeBelegung.Kraft1, "");
-        ArkadeEingabe.MausTaste(ArkadeBelegung.Kraft1, MouseButton.Right);
-        ArkadeEingabe.Taste(ArkadeBelegung.Kraft2, "Q");
+        _belegung = WachtBelegung.Lesen(Lesen("tasten.json"));
+        Belegen();
+        _frau = Lesen("figur.txt")?.Trim() == "frau";
         AddChild(_zeiger = new WachtZeiger(Kontext.Touch && !OS.HasFeature("pc")));
         AddChild(_ton = new WachtTon());
         _ton.Beginnen(_ordner, Kontext.Ton, Kontext.Musik);
@@ -65,7 +63,7 @@ public sealed partial class WachtSpiel : ArkadeSpiel
         _welt = NeueWelt();
         _bild = new WachtBild();
         _fenster.AddChild(_bild);
-        _bild.Aufbauen(_ordner, _welt, Kontext.Figur);
+        _bild.Aufbauen(_ordner, _welt, () => WachtFigur.Bauen(_frau));
         _zeichen = new WachtZeichen(Datei("daten/wacht_zeichen.json"));
         var schrift = new WachtSchrift(_ordner);
         var ebene = new CanvasLayer { Layer = 5 };
@@ -74,12 +72,14 @@ public sealed partial class WachtSpiel : ArkadeSpiel
         _anzeige.Beginnen(_zeichen, schrift, T, _bild.Bildpunkt, _welt);
         ebene.AddChild(_tafel = new WachtTafel());
         _tafel.Beginnen(_zeichen, schrift);
+        _tafel.Texte(T);
+        _anzeige.Tasten = Leistenzeichen;
 
         GrafikStellen();
         GetTree().Root.SizeChanged += Masse;
         Masse();
         _bild.Zeigen(1, 0);
-        _tafel.Start(T("tafel"), Kurz(), T("los"), Los);
+        Figurwahl();
         ProbeBeginnen();
     }
 
@@ -105,29 +105,91 @@ public sealed partial class WachtSpiel : ArkadeSpiel
         _zeiger.Bilder(_zeichen, Math.Clamp(f, 0.55f, 2));
     }
 
-    // ---------- Steuerung auf den Tafeln: nur, was es schon gibt ----------
+    // ---------- Steuerung: Leiste, Starttafel und Pause aus der einen Liste (WachtSteuerung) ----------
 
-    private static string Taste(string aufgabe, ArkadeGeraet.Art a) => ArkadeEingabe.Zeichen(aufgabe, a) is { Count: > 0 } z ? z[0].Text : "";
+    private WachtBelegung _belegung = null!;
+    private bool _frau;
+    private readonly List<(SubViewport Bild, WachtHeld Held)> _vorschau = [];
+
+    private string? Lesen(string datei) => Godot.FileAccess.FileExists(Kontext.Speicherort + datei) ? Godot.FileAccess.GetFileAsString(Kontext.Speicherort + datei) : null;
+
+    private void Speichern(string datei, string text)
+    {
+        using var f = Godot.FileAccess.Open(Kontext.Speicherort + datei, Godot.FileAccess.ModeFlags.Write);
+        f?.StoreString(text);
+    }
+
+    /// <summary>Die Belegung des Spielers in Godots Eingabe; Controller-Knoepfe bleiben, wie Godot sie ab Werk hat.</summary>
+    private void Belegen()
+    {
+        foreach (var e in WachtSteuerung.Liste) { ArkadeEingabe.Belegen(e.Aufgabe, _belegung.Womit(e.Aufgabe)); }
+    }
 
     private bool Controller => Geraet.Jetzt == ArkadeGeraet.Art.Controller;
 
-    private IReadOnlyList<WachtTafel.Zeile> Kurz()
+    /// <summary>Womit eine Aufgabe ausgeloest wird, aus Godots echter Belegung gelesen (nie aus einer zweiten Liste).</summary>
+    private static WachtTafel.Womit Womit(string aufgabe)
     {
-        var a = Controller ? ArkadeGeraet.Art.Controller : ArkadeGeraet.Art.Tastatur;
-        return Controller
-            ? [new(T("nur_gehen"), Wort: T("stick_links")), new(T("schlagen"), Tasten: Taste(ArkadeBelegung.Schiessen, a)), new(T("rechts"), Tasten: Taste(ArkadeBelegung.Kraft1, a)), new(T("heilen"), Tasten: Taste(ArkadeBelegung.Laterne, a)), new(T("ausweichen"), Tasten: Taste(ArkadeBelegung.Ausweichen, a))]
-            : [new(T("links"), "maus_links"), new(T("rechts"), "maus_rechts"), new(T("heilen"), Tasten: Taste(ArkadeBelegung.Laterne, a)), new(T("ausweichen"), Tasten: Taste(ArkadeBelegung.Ausweichen, a))];
+        if (ArkadeEingabe.Zeichen(aufgabe, ArkadeGeraet.Art.Tastatur) is not { Count: > 0 } z) { return new("", ""); }
+        return z[0].Form switch
+        {
+            ArkadeZeichenForm.MausLinks => new("maus_links", "Maus links"),
+            ArkadeZeichenForm.MausRechts => new("maus_rechts", "Maus rechts"),
+            _ => new("", z[0].Text),
+        };
     }
 
-    private IReadOnlyList<WachtTafel.Zeile> Lang()
+    private static string Knopf(string aufgabe) => ArkadeEingabe.Zeichen(aufgabe, ArkadeGeraet.Art.Controller) is { Count: > 0 } z ? z[0].Text : "";
+
+    /// <summary>Alle Zeilen ausser den vier Gehrichtungen (die stehen zusammen im Fuss der Tafel).</summary>
+    private IReadOnlyList<WachtTafel.Zeile> Zeilen(bool nurUmbelegbar = false) =>
+        [.. WachtSteuerung.Liste.Where(e => nurUmbelegbar ? WachtSteuerung.Umbelegbar(e) : !e.Gehen).Select(e => new WachtTafel.Zeile(T(e.Text), Womit(e.Aufgabe), e.Feld, nurUmbelegbar ? "" : Knopf(e.Aufgabe), e.Aufgabe))];
+
+    private string Fuss() => string.Format(CultureInfo.InvariantCulture, T("fuss"), string.Join(" ", new[] { ArkadeBelegung.Hoch, ArkadeBelegung.Links, ArkadeBelegung.Runter, ArkadeBelegung.Rechts }.Select(a => Womit(a).Text)));
+
+    /// <summary>Zeichen unter einem Feld der Leiste: Maus-Zeichen, Tastenname oder mit Controller der Knopf.</summary>
+    private (string Maus, string Text, bool Knopf) Leistenzeichen(int feld)
     {
-        var a = Controller ? ArkadeGeraet.Art.Controller : ArkadeGeraet.Art.Tastatur;
-        string K(string aufgabe) => Taste(aufgabe, a);
-        return Controller
-            ? [new(T("nur_gehen"), Wort: T("stick_links")), new(T("zielen"), Wort: T("stick_rechts")), new(T("schlagen"), Tasten: K(ArkadeBelegung.Schiessen)), new(T("seelenhieb"), Tasten: Taste(ArkadeBelegung.Kraft1, a)), new(T("eisenhaut"), Tasten: K(ArkadeBelegung.Kraft2)),
-                new(T("laterne"), Tasten: K(ArkadeBelegung.Laterne)), new(T("ausweichen"), Tasten: K(ArkadeBelegung.Ausweichen)), new(T("taste_pause"), Tasten: K(ArkadeBelegung.Pause))]
-            : [new(T("links"), Wort: T("maus_links")), new(T("seelenhieb"), Wort: T("maus_rechts")), new(T("eisenhaut"), Tasten: K(ArkadeBelegung.Kraft2)), new(T("laterne"), Tasten: K(ArkadeBelegung.Laterne)), new(T("ausweichen"), Tasten: K(ArkadeBelegung.Ausweichen)),
-                new(T("stehen"), Tasten: K(ArkadeBelegung.Stehen)), new(T("gehen"), Tasten: [K(ArkadeBelegung.Hoch), K(ArkadeBelegung.Links), K(ArkadeBelegung.Runter), K(ArkadeBelegung.Rechts)]), new(T("taste_pause"), Tasten: K(ArkadeBelegung.Pause))];
+        var aufgabe = WachtSteuerung.Leiste[feld].Aufgabe;
+        if (Controller) { return ("", Knopf(aufgabe), true); }
+        var w = Womit(aufgabe);
+        return (w.Maus, w.Text, false);
+    }
+
+    private void Figurwahl()
+    {
+        var groesse = new Vector2I(340, 420);
+        (string, Texture2D)[] wahl = [(T("waechter"), Bild(false)), (T("waechterin"), Bild(true))];
+        Texture2D Bild(bool frau)
+        {
+            var v = _bild.Vorschau(WachtFigur.Bauen(frau), groesse);
+            AddChild(v.Bild);
+            _vorschau.Add(v);
+            return v.Bild.GetTexture();
+        }
+        _tafel.Figurwahl(T("wer"), T("gleich"), wahl, _frau ? 1 : 0, T("weiter"), nr =>
+        {
+            foreach (var v in _vorschau) { v.Bild.QueueFree(); }
+            _vorschau.Clear();
+            if ((nr == 1) != _frau)
+            {
+                _frau = nr == 1;
+                Speichern("figur.txt", _frau ? "frau" : "mann");
+                _bild.Runde(_welt);
+            }
+            Starttafel();
+        });
+    }
+
+    private void Starttafel() => _tafel.Start(T("tafel"), Zeilen(), Fuss(), T("los"), Los);
+
+    private void Tastentafel()
+    {
+        _tafel.Belegen(T("tasten"), () => Zeilen(true), T("tasten_fuss"), (aufgabe, womit) =>
+        {
+            if (_belegung.Belegen(aufgabe, womit)) { Belegen(); Speichern("tasten.json", _belegung.Schreiben()); }
+            Tastentafel();
+        }, (T("vorgabe"), () => { _belegung.Zuruecksetzen(); Belegen(); Speichern("tasten.json", _belegung.Schreiben()); Tastentafel(); }), (T("zurueck"), Pausetafel));
     }
 
     // ---------- Ablauf ----------
@@ -154,8 +216,10 @@ public sealed partial class WachtSpiel : ArkadeSpiel
         _laeuft = false;
         _ton.Leise(true);
         _zeiger.Ueber(false);
-        _tafel.Pause(T("pause"), T("steuerung"), Lang(), (T("weiter"), Spielen), (T("neu"), Neu), (T("verlassen"), Verlassen));
+        Pausetafel();
     }
+
+    private void Pausetafel() => _tafel.Pause(T("pause"), T("steuerung"), Zeilen(), Fuss(), (T("weiter"), Spielen), (T("tasten"), Tastentafel), (T("neu"), Neu), (T("verlassen"), Verlassen));
 
     private void Neu()
     {
@@ -224,6 +288,8 @@ public sealed partial class WachtSpiel : ArkadeSpiel
     {
         if (_welt is null) { return; }
         var zeit = MathF.Min((float)delta, 0.1f);
+        // die beiden Figuren der Wahl stehen wie im Spiel, leicht zur Seite gedreht
+        foreach (var v in _vorschau) { v.Held.Zeigen(_welt, new NVec(0.3f, 1), Vector3.Zero, zeit); }
         if (_laeuft)
         {
             _rest += zeit;

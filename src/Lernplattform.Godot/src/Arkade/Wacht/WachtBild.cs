@@ -87,6 +87,23 @@ public sealed partial class WachtBild : Node3D
         Runde(welt);
     }
 
+    /// <summary>
+    /// Bild einer Figur fuer die Wahl am Anfang (Skizze 01_b): eigene kleine Welt mit warmem Licht von vorn und kuehlem von hinten, die Figur steht
+    /// mit Schwert und Laterne wie im Spiel. Lebt nur, solange die Wahl offen ist.
+    /// </summary>
+    public (SubViewport Bild, WachtHeld Held) Vorschau(Node3D figur, Vector2I groesse)
+    {
+        var v = new SubViewport { OwnWorld3D = true, Size = groesse, Msaa3D = Viewport.Msaa.Msaa4X, RenderTargetUpdateMode = SubViewport.UpdateMode.Always };
+        var umgebung = new Godot.Environment { BackgroundMode = Godot.Environment.BGMode.Color, BackgroundColor = new Color("0e141c"), AmbientLightSource = Godot.Environment.AmbientSource.Color, AmbientLightColor = new Color("5a6478"), AmbientLightEnergy = 0.55f, TonemapMode = Godot.Environment.ToneMapper.Filmic };
+        v.AddChild(new WorldEnvironment { Environment = umgebung });
+        v.AddChild(new DirectionalLight3D { LightColor = new Color("ffc888"), LightEnergy = 1.6f, RotationDegrees = new Vector3(-30, 35, 0) });
+        v.AddChild(new DirectionalLight3D { LightColor = new Color("9ab8ff"), LightEnergy = 1.1f, RotationDegrees = new Vector3(-25, 200, 0) });
+        var held = WachtHeld.Bauen(figur, _bewegungen, _schwert, _laterne, _teileShader, _kleidung);
+        v.AddChild(held);
+        v.AddChild(new Camera3D { Fov = 24, Position = new Vector3(0, 1.08f, 5.9f), RotationDegrees = new Vector3(-1, 0, 0), Current = true });
+        return (v, held);
+    }
+
     /// <summary>Neue Runde in derselben Halle.</summary>
     public void Runde(WachtWelt welt)
     {

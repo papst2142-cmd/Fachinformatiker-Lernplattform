@@ -66,6 +66,23 @@ public static class ArkadeEingabe
         TasteDazu(aufgabe, taste);
     }
 
+    /// <summary>
+    /// Laternenwacht (ARK-26): die Aufgabe loest nur noch <paramref name="womit"/> aus, eine Taste (Godots Name) oder eine Maustaste
+    /// (<c>Maus links</c>, <c>Maus rechts</c>, <c>Maus Mitte</c>); Controller-Knoepfe bleiben. Nach <see cref="Einrichten"/>.
+    /// </summary>
+    public static void Belegen(string aufgabe, string womit)
+    {
+        BeiseiteLegen(aufgabe, e => e is InputEventKey or InputEventMouseButton);
+        if (womit switch { "Maus links" => MouseButton.Left, "Maus rechts" => MouseButton.Right, "Maus Mitte" => MouseButton.Middle, _ => MouseButton.None } is var m and not MouseButton.None)
+        {
+            MausTaste(aufgabe, m);
+        }
+        else
+        {
+            TasteDazu(aufgabe, womit);
+        }
+    }
+
     private static void BeiseiteLegen(string aufgabe, Func<InputEvent, bool> welche)
     {
         foreach (var e in InputMap.ActionGetEvents(aufgabe).Where(welche))

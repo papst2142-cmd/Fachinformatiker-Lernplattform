@@ -186,7 +186,7 @@ public sealed class ArkadeWachtTests
         Assert.Equal(erste, Runde());
     }
 
-    /// <summary>Nico: Tasten nur auf der Starttafel und in der Pause. Darum nennt kein Text eine Taste, die Tafeln holen sie aus der echten Belegung.</summary>
+    /// <summary>Nico: Tasten auf der Starttafel, in der Pause und unter der Leiste (ARK-26). Darum nennt kein Text eine Taste, alle holen sie aus der echten Belegung.</summary>
     [Fact]
     public void Texte_NennenKeineTasten()
     {

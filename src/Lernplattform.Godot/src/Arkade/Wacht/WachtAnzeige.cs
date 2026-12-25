@@ -35,7 +35,8 @@ public sealed class WachtSchrift(string ordner)
 
 /// <summary>
 /// Leiste unten wie in Skizze 01: links das Leben, in der Mitte die Laterne mit dem Seelenvorrat, rechts die vier Kraefte mit ihrem Preis. Dazu oben Name
-/// und Leben des Gegners unter dem Zeiger und die Schadenszahlen. Tasten stehen hier nie.
+/// und Leben des Gegners unter dem Zeiger und die Schadenszahlen. Unter jedem Feld der Leiste das Zeichen seiner Taste (Nico 25.12., Weisung ARK-26):
+/// Maus-Zeichen mit markierter Taste statt „L“/„R“, sonst der Tastenname, mit Controller der Knopf.
 /// </summary>
 public sealed partial class WachtAnzeige : Control
 {
@@ -52,6 +53,9 @@ public sealed partial class WachtAnzeige : Control
     private float _f = 1, _lebenSpur = 1, _satzAlter = 99, _blinkt, _einblenden;
     private float[] _gedrueckt = new float[4];
     private string _satz = "";
+
+    /// <summary>Taste eines Feldes (0 bis 3): Maus-Zeichnung oder leer, Text, ob es ein Controller-Knopf ist.</summary>
+    public Func<int, (string Maus, string Text, bool Knopf)> Tasten { get; set; } = _ => ("", "", false);
 
     /// <summary>Gegner, dessen Leben oben steht (0 = keiner).</summary>
     public int Gegner { get; set; }
@@ -155,8 +159,30 @@ public sealed partial class WachtAnzeige : Control
             Malen("feld", o, new Color(1, 1, 1).Lerp(new Color(2.2f, 1.9f, 1.3f), _gedrueckt[i]));
             Malen(Felder[i], o + (new Vector2(12, 8) * _f), geht ? null : new Color(0.45f, 0.45f, 0.5f, 0.45f), 0.875f);
             if (i == 2 && _welt.Eisen > 0) { DrawRect(new Rect2(o + (new Vector2(2, 66) * _f), new Vector2(76 * _welt.Eisen / _welt.Z.Eisenhaut.Dauer, 4) * _f), new Color("dfe3ea")); }
+            Taste(o + (new Vector2(80, 76) * _f), Tasten(i));
             for (var k = 0; k < _kosten[i]; k++) { DrawCircle(o + (new Vector2(40 + ((k - ((_kosten[i] - 1) / 2f)) * 16), 90) * _f), 5.5f * _f, geht ? Seele : new Color("3a5550"), antialiased: true); }
         }
+    }
+
+    /// <summary>Kleines Schild an der unteren rechten Ecke eines Feldes (Skizze 02, von Nico angenommen).</summary>
+    private void Taste(Vector2 ecke, (string Maus, string Text, bool Knopf) t)
+    {
+        if (t.Maus.Length > 0)
+        {
+            var bild = _zeichen.Bild(t.Maus, _f * 0.5f);
+            var r = new Rect2(ecke - bild.GetSize() + new Vector2(4, 6) * _f, bild.GetSize());
+            DrawRect(r.Grow(3 * _f), new Color("f3ead8"));
+            DrawRect(r.Grow(3 * _f), new Color("a9977a"), false, MathF.Max(1, 1.5f * _f));
+            DrawTextureRect(bild, r, false);
+            return;
+        }
+        if (t.Text.Length == 0) { return; }
+        var g = Math.Max(8, (int)MathF.Round(19 * _f));
+        var breit = MathF.Max(26 * _f, _schrift.Fett.GetStringSize(t.Text, fontSize: g).X + (12 * _f));
+        var kasten = new Rect2(ecke - new Vector2(breit - (4 * _f), 22 * _f), new Vector2(breit, 28 * _f));
+        DrawRect(kasten, t.Knopf ? new Color("232a33") : new Color("f3ead8"));
+        DrawRect(new Rect2(kasten.Position + new Vector2(0, kasten.Size.Y - (3 * _f)), new Vector2(kasten.Size.X, 3 * _f)), t.Knopf ? new Color("4a5562") : new Color("a9977a"));
+        DrawString(_schrift.Fett, new Vector2(kasten.Position.X + ((breit - _schrift.Fett.GetStringSize(t.Text, fontSize: g).X) / 2), kasten.Position.Y + (20 * _f)), t.Text, fontSize: g, modulate: t.Knopf ? Knochen : new Color("1c1712"));
     }
 
     private void Balken(Rect2 r, float anteil)
