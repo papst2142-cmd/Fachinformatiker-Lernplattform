@@ -94,6 +94,17 @@ public partial class LernStart : Control
         {
             Speichern(praefix + "_1_start.png");
         }
+        // EE-W11: --arkade zeigt gleich die Arkade-Seite (Bild "_1b_arkade.png" mit --bild)
+        if (_args.Contains("--arkade"))
+        {
+            ArkadeZeigen();
+            await Bild();
+            await Bild();
+            if (Wert("--bild") is { } praefixArkade)
+            {
+                Speichern(praefixArkade + "_1b_arkade.png");
+            }
+        }
         var getippt = new TaskCompletionSource();
         // A 1.67.6 (EE-W8 A3): nach "Zurueck" vom Fragen-Lernen zum Startbildschirm oeffnet "Lernen" die Seite wieder (sie bleibt gebaut)
         lernen.Pressed += () =>
@@ -558,6 +569,10 @@ public partial class LernStart : Control
     /// <summary>A 1.67.6 (EE-W8 A3): eine Seite zurueck; auf dem Startbildschirm das Ende der Probe.</summary>
     private void EineSeiteZurueck()
     {
+        if (ArkadeZurueck())
+        {
+            return;
+        }
         if (_lernSeite is not null && _start is not null && LernenSichtbar)
         {
             SeiteZeigen(lernen: false);
@@ -814,7 +829,7 @@ public partial class LernStart : Control
         banner.AddChild(verlauf);
         var bannerText = AppStil.Stapel(6);
         bannerText.AddChild(AppStil.Text("Fachinformatiker Lernplattform", AppStil.Titel, true, F("on_accent")));
-        bannerText.AddChild(AppStil.Text("Lernen für die Abschlussprüfung oder in der Stadt spielen", AppStil.Klein, false, F("on_accent")));
+        bannerText.AddChild(AppStil.Text("Lernen für die Abschlussprüfung, in der Stadt spielen oder ein Spiel in der Arkade", AppStil.Klein, false, F("on_accent")));
         var bannerRand = new MarginContainer();
         foreach (var (seite, wert) in (ReadOnlySpan<(string, int)>)[("left", 20), ("right", 20), ("top", 18), ("bottom", 18)])
         {
@@ -823,12 +838,16 @@ public partial class LernStart : Control
         bannerRand.AddChild(bannerText);
         banner.AddChild(bannerRand);
         stapel.AddChild(banner);
-        var karten = new HBoxContainer();
-        karten.AddThemeConstantOverride("separation", 14);
+        // EE-W11: drei Karten; auf schmalen Bildschirmen (Handy hochkant) brechen sie um statt ueber den Rand zu ragen
+        var karten = AppStil.Umbruch(14, 14);
         lernen = AppStil.Knopf("Lernen", true, p);
         spielen = AppStil.Knopf("Spielen", true, p);
         karten.AddChild(StartKarte("LERNEN", "Lernen", "Prüfungstrainer, Karteikarten und Prüfungen", lernen));
         karten.AddChild(StartKarte("SPIEL", "Spielen", "Die Stadt erkunden und Aufgaben lösen", spielen));
+        // EE-W11 (Nico 25.12. 14:55): dritte gleichwertige Wahl "Arkade" mit den fertigen Arkade-Spielen (LernStart.Arkade.cs)
+        var arkade = AppStil.Knopf("Arkade", true, p);
+        arkade.Pressed += ArkadeZeigen;
+        karten.AddChild(StartKarte(ArkadeSymbol, "Arkade", "Fertige Arkade-Spiele, jedes füllt den Bildschirm", arkade));
         stapel.AddChild(karten);
         lernen.CallDeferred(Control.MethodName.GrabFocus);
         // A 1.67.6 (EE-W8 A1): "Zurueck zur App" oben rechts ueber dem Startbildschirm, mittig zur Logo-Zeile (Rand 16, Logo 34 hoch),
@@ -846,7 +865,7 @@ public partial class LernStart : Control
     }
 
     /// <summary>Karte mit Kopf wie Schrift.KopfKarte (Strich 4 x 14 accent, Titel 11 fett accent), Symbol 40, Titel 16 fett, Zeile 12 muted, Knopf.</summary>
-    private Control StartKarte(string symbol, string titel, string zeile, Button knopf)
+    private Control StartKarte(string symbol, string titel, string zeile, Button knopf, string? kopfText = null)
     {
         var p = _palette;
         Color F(string n) => AppStil.F(p, n);
@@ -854,13 +873,13 @@ public partial class LernStart : Control
         var kopf = new HBoxContainer();
         kopf.AddThemeConstantOverride("separation", 8);
         kopf.AddChild(new ColorRect { Color = F("accent"), CustomMinimumSize = new Vector2(4, 14), SizeFlagsVertical = SizeFlags.ShrinkCenter });
-        kopf.AddChild(AppStil.Zeile(titel.ToUpperInvariant(), AppStil.Winzig, true, F("accent")));
+        kopf.AddChild(AppStil.Zeile((kopfText ?? titel).ToUpperInvariant(), AppStil.Winzig, true, F("accent")));
         inhalt.AddChild(kopf);
         var zeileOben = new HBoxContainer();
         zeileOben.AddThemeConstantOverride("separation", 12);
         zeileOben.AddChild(new TextureRect
         {
-            Texture = LernSymbol.Satz(symbol, F("muted"), F("accent2"), F("card"), 40),
+            Texture = symbol == ArkadeSymbol ? LernSymbol.Automat(F("muted"), F("accent2"), F("card"), 40) : LernSymbol.Satz(symbol, F("muted"), F("accent2"), F("card"), 40),
             CustomMinimumSize = new Vector2(40, 40),
             ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize,
             StretchMode = TextureRect.StretchModeEnum.KeepAspectCentered,
@@ -877,6 +896,7 @@ public partial class LernStart : Control
         inhalt.AddChild(knopf);
         var karte = AppStil.Karte(inhalt, p);
         karte.SizeFlagsHorizontal = SizeFlags.ExpandFill;
+        karte.CustomMinimumSize = new Vector2(KarteMinBreite, 0);
         return karte;
     }
 }

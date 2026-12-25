@@ -77,6 +77,24 @@ internal static class LernSymbol
         return AusSvg(svg.ToString(), string.Join("|", name, Hex(form), Hex(akzent), Hex(grund), groesse, Skala));
     }
 
+    /// <summary>
+    /// EE-W11: Symbol "Arkade" (Spielautomat) im Stil von Satz 3 (Form, Grund, Akzent wie "SPIEL"): Gehaeuse mit Bildschirm,
+    /// Steuerknueppel und zwei Knoepfen, darunter die Bodenleiste. Satz 3 hat kein Arkade-Symbol; der Core bleibt unveraendert.
+    /// </summary>
+    private const string Knueppel = "M9.4 13.2h1.2v2.6H9.4zM10 10.9a1.3 1.3 0 1 1 0 2.6a1.3 1.3 0 1 1 0-2.6z";
+
+    public static Texture2D Automat(Color form, Color akzent, Color grund, int groesse)
+    {
+        var svg = $"<svg xmlns='http://www.w3.org/2000/svg' width='{groesse}' height='{groesse}' viewBox='0 0 24 24'>"
+            + $"<path fill='{Hex(form)}' d='M6 2.5h12V9l1.5 2.5v9h-15v-9L6 9z'/>"
+            + $"<path fill='{Hex(grund)}' d='M8 4.5h8v5.5H8zM13.4 13.6h1.5v1.5h-1.5zM15.7 13.6h1.5v1.5h-1.5zM11 17.4h2v1.6h-2z'/>"
+            // Steuerknueppel wie ein Akzent von Satz 3: erst ein Spalt in der Grundfarbe, dann der Akzent (sonst kaum sichtbar)
+            + $"<path fill='none' stroke='{Hex(grund)}' stroke-width='{SymbolSatz.AkzentSpalt.ToString(CultureInfo.InvariantCulture)}' stroke-linejoin='round' d='{Knueppel}'/>"
+            + $"<path fill='{Hex(akzent)}' d='{Knueppel}M1.5 20.5h21v1.7h-21z'/>"
+            + "</svg>";
+        return AusSvg(svg, string.Join("|", "AUTOMAT", Hex(form), Hex(akzent), Hex(grund), groesse, Skala));
+    }
+
     /// <summary>Einfarbiges Symbol aus einem Pfad (Lupe).</summary>
     public static Texture2D Pfad(string pfad, Color farbe, int groesse) =>
         AusSvg($"<svg xmlns='http://www.w3.org/2000/svg' width='{groesse}' height='{groesse}' viewBox='0 0 24 24'><path fill='{Hex(farbe)}' d='{pfad}'/></svg>",

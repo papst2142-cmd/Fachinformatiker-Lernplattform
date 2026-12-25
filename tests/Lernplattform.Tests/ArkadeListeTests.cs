@@ -1,0 +1,60 @@
+using Lernplattform.GodotTeil;
+
+namespace Lernplattform.Tests;
+
+/// <summary>
+/// Weisung EE-W11 (Nico 25.12.2026 14:55): der Startbildschirm hat "Lernen | Spielen | Arkade"; "Arkade" zeigt nur FERTIGE Spiele.
+/// Abnahmesaetze: (1) die Liste enthaelt genau die von Chat freigegebenen Spiele (heute Neustart und Lichtleiter, nicht Laternenwacht
+/// oder Aeterna); (2) jede Kennung folgt der Paket-Regel und kommt einmal vor; (3) eine Karte zeigt "Spielen" nur, wenn das Paket mit
+/// derselben Kennung und demselben Titel da ist, sonst nie einen toten Knopf.
+/// </summary>
+public sealed class ArkadeListeTests
+{
+    [Fact]
+    public void Liste_NurFreigegebeneSpiele()
+    {
+        // Ein neues Spiel kommt nur nach Chats Freigabe dazu: dann hier und in ArkadeListe.Spiele je eine Zeile
+        Assert.Equal(["arkade_neustart", "arkade_lichtleiter"], ArkadeListe.Spiele.Select(s => s.Kennung));
+        Assert.DoesNotContain(ArkadeListe.Spiele, s => s.Kennung.Contains("laternen", StringComparison.Ordinal) || s.Kennung.Contains("aeterna", StringComparison.Ordinal));
+    }
+
+    [Fact]
+    public void Kennungen_GueltigUndEinmalig()
+    {
+        Assert.All(ArkadeListe.Spiele, s => Assert.True(ArkadeListe.KennungGueltig(s.Kennung), s.Kennung));
+        Assert.Equal(ArkadeListe.Spiele.Count, ArkadeListe.Spiele.Select(s => s.Kennung).Distinct(StringComparer.Ordinal).Count());
+        Assert.All(ArkadeListe.Spiele, s => Assert.False(string.IsNullOrWhiteSpace(s.Titel) || string.IsNullOrWhiteSpace(s.Art) || string.IsNullOrWhiteSpace(s.Zeile), s.Kennung));
+        Assert.False(ArkadeListe.KennungGueltig("Arkade_X"));
+        Assert.False(ArkadeListe.KennungGueltig("arkade_"));
+        Assert.False(ArkadeListe.KennungGueltig("neustart"));
+    }
+
+    [Fact]
+    public void PaketDa_NurMitPassendemKopf()
+    {
+        var wurzel = Path.Combine(Path.GetTempPath(), "arkade_liste_" + Guid.NewGuid().ToString("N"));
+        var spiel = ArkadeListe.Spiele[0];
+        try
+        {
+            Assert.False(ArkadeListe.PaketDa(wurzel, spiel));
+            var ordner = Directory.CreateDirectory(Path.Combine(wurzel, spiel.Kennung)).FullName;
+            var kopf = Path.Combine(ordner, "arkade.json");
+            File.WriteAllText(kopf, "{\"kennung\":\"" + spiel.Kennung + "\",\"titel\":\"" + spiel.Titel + "\",\"stand\":1}");
+            Assert.True(ArkadeListe.PaketDa(wurzel, spiel));
+            // Gegenproben: anderer Titel, andere Kennung, kaputte Datei
+            File.WriteAllText(kopf, "{\"kennung\":\"" + spiel.Kennung + "\",\"titel\":\"Anders\"}");
+            Assert.False(ArkadeListe.PaketDa(wurzel, spiel));
+            File.WriteAllText(kopf, "{\"kennung\":\"arkade_anders\",\"titel\":\"" + spiel.Titel + "\"}");
+            Assert.False(ArkadeListe.PaketDa(wurzel, spiel));
+            File.WriteAllText(kopf, "{kaputt");
+            Assert.False(ArkadeListe.PaketDa(wurzel, spiel));
+        }
+        finally
+        {
+            if (Directory.Exists(wurzel))
+            {
+                Directory.Delete(wurzel, recursive: true);
+            }
+        }
+    }
+}
