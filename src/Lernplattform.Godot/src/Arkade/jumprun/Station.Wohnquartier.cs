@@ -23,6 +23,8 @@ internal sealed partial class Station
     private void Kantine(Ort o, float von, float bis)
     {
         var y = o.Boden;
+        // Fussboden bis an die Rueckwand, sonst sieht man unten das All durch
+        Quader(new(von, y - 0.3f, -7), new(bis, y - 0.02f, -2), Holzhell.Darkened(0.45f));
         foreach (var (x, breit, nr) in Felder(von, bis, 6))
         {
             for (var i = 0; i < 4; i++)
@@ -106,6 +108,7 @@ internal sealed partial class Station
     private void Zimmer(Ort o, float von, float bis)
     {
         var (y, farbe) = (o.Boden, Bewohner(o.Art));
+        Quader(new(von, y - 0.3f, -7), new(bis, y - 0.02f, -2), Stahl.Darkened(0.35f));
         foreach (var (x, breit, _) in Felder(von, bis, 5))
         {
             for (var i = 0; i < 4; i++)
