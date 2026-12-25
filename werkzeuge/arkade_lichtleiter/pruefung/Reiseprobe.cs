@@ -42,10 +42,12 @@ public sealed class Reiseprobe(string ordner, IReadOnlyList<Abschnitt> missionen
                 var nochmal = _ausbau.Angebot(lauf.Teile, missionen.Where(m => m.Nummer >= n), n, lauf.Wuerfel);
                 // bis 10 nur neue Teile, ab 11 auch die zweite Stufe, nie eine dritte
                 var stufe = n >= Ausbau.ZweiteStufeAb ? 2 : 1;
-                falsch += a.Count == 3 && a.Distinct().Count() == 3 && a.All(t => lauf.Teile.Count(k => k == t.Kennung) < stufe) && a.SequenceEqual(nochmal) ? 0 : 1;
+                // drei Teile, nur wenn weniger frei sind (ganz am Ende der Reise), alle freien
+                var frei = _ausbau.Teile.Count(t => lauf.Teile.Count(k => k == t.Kennung) < stufe);
+                falsch += a.Count == Math.Min(3, frei) && a.Count > 0 && a.Distinct().Count() == a.Count && a.All(t => lauf.Teile.Count(k => k == t.Kennung) < stufe) && a.SequenceEqual(nochmal) ? 0 : 1;
                 angebote++;
                 gesehen.UnionWith(a.Select(t => (Ausbau.IstZweite(lauf.Teile, t) ? "2:" : "") + t.Kennung));
-                lauf = lauf.Mit(a[z.Next(3)]);
+                lauf = lauf.Mit(a[z.Next(a.Count)]);
             }
             var zurueck = Lauf.Lesen(lauf.Schreiben());
             falsch += zurueck with { Teile = lauf.Teile } == lauf && zurueck.Teile.SequenceEqual(lauf.Teile) ? 0 : 1;

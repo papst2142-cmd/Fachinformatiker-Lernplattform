@@ -87,9 +87,19 @@ public sealed class Ausbau
     {
         var arten = voraus.SelectMany(a => a.Vorkommen).Select(v => v.Art).ToHashSet(StringComparer.Ordinal);
         var hoechstens = nummer >= ZweiteStufeAb ? 2 : 1;
-        var moeglich = Teile.Where(t => eingebaut.Count(k => k == t.Kennung) < hoechstens && (t.Fuer.Length == 0 || t.Fuer.Any(arten.Contains))).ToArray();
-        new Random(zufall).Shuffle(moeglich);
-        return [.. moeglich.Take(Wahl)];
+        var frei = Teile.Where(t => eingebaut.Count(k => k == t.Kennung) < hoechstens).ToArray();
+        var moeglich = frei.Where(t => t.Fuer.Length == 0 || t.Fuer.Any(arten.Contains)).ToArray();
+        var zufaellig = new Random(zufall);
+        zufaellig.Shuffle(moeglich);
+        if (moeglich.Length >= Wahl)
+        {
+            return [.. moeglich.Take(Wahl)];
+        }
+        // gegen Ende der Reise hilft kaum noch ein freies Teil gegen das, was kommt: dann fuellen die uebrigen freien Teile auf. Sind weniger als drei
+        // frei (bei 30 Abschnitten und 15 Teilen in zwei Stufen am Schluss moeglich), gibt es nur noch diese.
+        var rest = frei.Except(moeglich).ToArray();
+        zufaellig.Shuffle(rest);
+        return [.. moeglich.Concat(rest).Take(Wahl)];
     }
 
     /// <summary>true = dieses Teil ist schon eingebaut, die Wahl waere seine zweite Stufe.</summary>
