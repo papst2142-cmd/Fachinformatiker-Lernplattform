@@ -19,7 +19,9 @@ public sealed record WachtZahlen(WachtZahlen.HeldWerte Held, WachtZahlen.Schwert
     /// viel mal der Schaden eines Aschlings; die anderen Angaben nutzt nur der Angriff, der sie braucht (Breite eines Rings oder einer Linie, Tempo einer
     /// Welle, Zahl der Blitze oder Federn, Weite = Abstand oder Folgezeit, Dauer = wie lange der Engel erschoepft ist).
     /// </summary>
-    public sealed record BossWerte(float Leben, float Radius, float Tempo, float Pause, float Eile, Dictionary<string, AngriffWerte> Angriffe);
+    /// <param name="Platz">Wie weit seine Gestalt (Kutte, Glocke, Schulterstuecke, Fluegel) von der Mitte reicht: so weit bleibt er von Saeulen, Mauern und anderen
+    /// Gegnern weg (Weisung ARK-46 Fund 2 und 3). <c>Radius</c> ist sein Koerper fuer Treffer und Held.</param>
+    public sealed record BossWerte(float Leben, float Radius, float Platz, float Tempo, float Pause, float Eile, Dictionary<string, AngriffWerte> Angriffe);
     public sealed record AngriffWerte(float Warnung, float Radius, float Schaden, float Breite = 0, float Tempo = 0, int Zahl = 0, float Weite = 0, float Dauer = 0);
     public sealed record AschlingWerte(int Leben, float Tempo, float Radius, int Schaden, float HoltAus, float Erholt, float Reichweite, float Sieht, float Taumelt, float Stoss);
 
@@ -91,8 +93,39 @@ public sealed partial record WachtRaum(string Name, float Breite, float Tiefe, f
         return true;
     }
 
-    /// <summary>Aus Mauern und festen Dingen herausschieben.</summary>
+    /// <summary>
+    /// Aus Mauern und festen Dingen herausschieben. Wer aus einem Kreis geschoben wird, kann im naechsten landen (zwei Saeulen nah beieinander, Saeule an
+    /// der Mauer): darum in Runden, bis die Stelle frei ist (ARK-46 Fund 2: der Boss stand sonst in der Saeule).
+    /// </summary>
     public Vector2 Herausschieben(Vector2 p, float radius)
+    {
+        var wunsch = p;
+        for (var runde = 0; runde < 6; runde++)
+        {
+            p = EinmalHeraus(p, radius);
+            if (Frei(p, radius - 1e-3f)) { return p; }
+        }
+        // in einem Winkel, der schmaler ist als er selbst (Saeule an der Mauer), hilft Schieben nicht: dann die naechste freie Stelle
+        return Suchen(wunsch, radius, null) ?? p;
+    }
+
+    private Vector2? Suchen(Vector2 wunsch, float radius, Func<Vector2, bool>? auch)
+    {
+        for (var ring = 0; ring < 40; ring++)
+        {
+            var weit = ring * 0.25f;
+            var zahl = ring == 0 ? 1 : 8 + (ring * 4);
+            for (var i = 0; i < zahl; i++)
+            {
+                var w = i * MathF.Tau / zahl;
+                var p = wunsch + (new Vector2(MathF.Cos(w), MathF.Sin(w)) * weit);
+                if (Frei(p, radius) && (auch is null || auch(p))) { return p; }
+            }
+        }
+        return null;
+    }
+
+    private Vector2 EinmalHeraus(Vector2 p, float radius)
     {
         foreach (var (ort, r) in Kreise)
         {
@@ -118,6 +151,12 @@ public sealed partial record WachtRaum(string Name, float Breite, float Tiefe, f
         }
         return Vector2.Clamp(p, new(radius + Rand), new(Breite - radius - Rand, Tiefe - radius - Rand));
     }
+
+    /// <summary>
+    /// Die naechste freie Stelle zu <paramref name="wunsch"/>, an der <paramref name="auch"/> gilt (z. B. Abstand zum Boss): sucht in Ringen von 0,25 m
+    /// nach aussen. Gibt es keine, die Stelle aus <see cref="Herausschieben"/>.
+    /// </summary>
+    public Vector2 FreierPlatz(Vector2 wunsch, float radius, Func<Vector2, bool>? auch = null) => Suchen(wunsch, radius, auch) ?? Herausschieben(wunsch, radius);
 }
 
 internal static class WachtJson

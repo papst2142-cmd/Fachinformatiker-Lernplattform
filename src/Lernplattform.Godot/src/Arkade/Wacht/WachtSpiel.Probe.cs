@@ -401,15 +401,16 @@ public sealed partial class WachtSpiel
             for (var f = 0; f < 3; f++) { await ToSignal(GetTree(), SceneTree.SignalName.PhysicsFrame); }
             var boss = System.Linq.Enumerable.First(_welt.Gegner, g => g.Boss);
             var name = WachtWelt.Schluessel(boss.Art);
+            if (Hat("--wacht-bossnah")) { await Nahbilder(); continue; }
             // der Held nahe der Mitte, der Boss rechts neben ihm im Bild (die Kamera schaut um 45 Grad gedreht)
             var mitte = new System.Numerics.Vector2(_raum.Breite / 2, _raum.Tiefe / 2);
             var held = System.Linq.Enumerable.First(System.Linq.Enumerable.Range(0, 300).Select(i => mitte + (new System.Numerics.Vector2((i % 17) - 8, (i / 17) - 8) * 0.6f)),
-                p => _raum.Frei(p, 1.2f) && _raum.Frei(p + new System.Numerics.Vector2(2.4f, -2.4f), 1.2f) && _raum.FreieLinie(p, p + new System.Numerics.Vector2(2.4f, -2.4f), 0.5f));
+                p => _raum.Frei(p, 1.2f) && _raum.Frei(p + new System.Numerics.Vector2(2.4f, -2.4f), boss.Platz) && _raum.FreieLinie(p, p + new System.Numerics.Vector2(2.4f, -2.4f), 0.5f));
             void Hinstellen(float weit)
             {
                 _welt.HeldNach(held);
                 _welt.HeldAuffuellen();
-                boss.Ort = _raum.Herausschieben(held + (new System.Numerics.Vector2(1, -1) * (weit / MathF.Sqrt(2))), boss.Radius);
+                _welt.BossNach(boss, held + (new System.Numerics.Vector2(1, -1) * (weit / MathF.Sqrt(2))));
                 _bild.Merken();
             }
             void Takte(int n)
@@ -472,13 +473,21 @@ public sealed partial class WachtSpiel
                 for (var i = 0; i < 600 && (_welt.Gefahren.Count > 0 || boss.BossTun != WachtBossTun.Geht); i++) { Takte(1); }
                 boss.Bereit = 99;
             }
-            // Nahbilder aus vier Blickwinkeln
-            foreach (var winkel in new[] { 0, 90, 180, 270 })
+            await Nahbilder();
+
+            // Nahbilder aus vier Blickwinkeln von der Seite und dieselben von schraeg oben wie im Spiel (Neigung der Spielkamera)
+            async System.Threading.Tasks.Task Nahbilder()
             {
-                var v = _bild.BossBild(this, boss.Art, winkel, new Vector2I(700, 900), _zahlen);
-                for (var b = 0; b < 6; b++) { await ToSignal(RenderingServer.Singleton, RenderingServer.SignalName.FramePostDraw); }
-                v.GetTexture().GetImage().SavePng($"{ordner}/{a + 1}_{name}_nah_{winkel:000}.png");
-                v.QueueFree();
+                foreach (var (art, neigung) in new[] { ("nah", 6f), ("oben", 46f) })
+                {
+                    foreach (var winkel in new[] { 0, 90, 180, 270 })
+                    {
+                        var v = _bild.BossBild(this, boss.Art, winkel, new Vector2I(700, 900), _zahlen, neigung);
+                        for (var b = 0; b < 6; b++) { await ToSignal(RenderingServer.Singleton, RenderingServer.SignalName.FramePostDraw); }
+                        v.GetTexture().GetImage().SavePng($"{ordner}/{a + 1}_{name}_{art}_{winkel:000}.png");
+                        v.QueueFree();
+                    }
+                }
             }
         }
         GetTree().Quit();

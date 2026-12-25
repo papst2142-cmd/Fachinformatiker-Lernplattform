@@ -242,7 +242,7 @@ public sealed partial class WachtAschling : Node3D
     private AschlingTun _tun;
     private WachtBossArt _art;
     private WachtBossTun _bossTun;
-    private MeshInstance3D? _schmuck;
+    private MeshInstance3D? _schmuck, _gestalt;
     private int _schmuckKnochen = -1;
     private float _flattern;
     private float _treffer, _gluehen, _lauf, _drehung = float.NaN;
@@ -299,14 +299,18 @@ public sealed partial class WachtAschling : Node3D
     /// <summary>Groesser als ein Aschling, je Boss so viel mal.</summary>
     public static float BossGroesse(WachtBossArt art) => art switch { WachtBossArt.Gloeckner => 2.0f, WachtBossArt.Donnerfuerst => 2.1f, _ => 1.95f };
 
+    /// <summary>Wie die Gestalt die Figur streckt: der Donnerfuerst breit, der Engel hager und hoch (Weisung ARK-46 Fund 1).</summary>
+    public static Vector3 BossForm(WachtBossArt art) => art switch { WachtBossArt.Donnerfuerst => new Vector3(1.14f, 1, 1.12f), WachtBossArt.Engel => new Vector3(0.9f, 1.06f, 0.9f), _ => Vector3.One };
+
     /// <summary>
-    /// Aus dem Aschling wird ein Boss: groesser, andere Glut in den Rissen und sein Kennzeichen (Glocke in der Hand, Dornenkrone, Fluegel mit zerbrochenem
-    /// Ring), alles ein Netz mit einem Stoff (<see cref="WachtBossSchmuck"/>), damit er nur einen Zeichenaufruf mehr kostet.
+    /// Aus dem Aschling wird ein Boss: groesser, andere Glut in den Rissen und seine eigene Gestalt (<see cref="WachtBossGestalt"/>): Kleidung, Ruestung,
+    /// Krone und Schein haengen an den Knochen (ein Netz, ein Zeichenaufruf), Glocke bzw. Fluegel sind ein zweites Netz, das pendelt bzw. schlaegt.
     /// </summary>
-    public void AlsBoss(WachtBossArt art, Mesh schmuck, Material stoff)
+    public void AlsBoss(WachtBossArt art, Material stoff)
     {
         _art = art;
         Scale *= BossGroesse(art);
+        Scale *= BossForm(art);
         var (glut, hell, grau) = art switch
         {
             WachtBossArt.Gloeckner => (new Vector3(1.0f, 0.30f, 0.04f), 1.0f, 0.2f),
@@ -316,8 +320,11 @@ public sealed partial class WachtAschling : Node3D
         _haut.SetShaderParameter("glutfarbe", glut);
         _haut.SetShaderParameter("hell", hell);
         _haut.SetShaderParameter("grau", grau);
-        _schmuckKnochen = _skelett.FindBone(art switch { WachtBossArt.Gloeckner => "hand_r", WachtBossArt.Donnerfuerst => "Head", _ => "spine_03" });
-        AddChild(_schmuck = new MeshInstance3D { Name = "Schmuck", Mesh = schmuck, MaterialOverride = stoff, Layers = WachtBild.FigurenEbene | WachtBild.GegnerEbene | 1u, TopLevel = true });
+        var ebenen = WachtBild.FigurenEbene | WachtBild.GegnerEbene | 1u;
+        _skelett.AddChild(_gestalt = new MeshInstance3D { Name = "Gestalt", Mesh = WachtBossGestalt.Kleid(art, _skelett), MaterialOverride = stoff, Layers = ebenen, Skeleton = new NodePath(".."), CustomAabb = _netz.CustomAabb });
+        if (WachtBossGestalt.Beweglich(art) is not { } beweglich) { return; }
+        _schmuckKnochen = _skelett.FindBone(art == WachtBossArt.Gloeckner ? "hand_r" : "spine_03");
+        AddChild(_schmuck = new MeshInstance3D { Name = "Schmuck", Mesh = beweglich, MaterialOverride = stoff, Layers = ebenen, TopLevel = true });
     }
 
     /// <summary>Ausholen zu einem Angriff: jede Art hat ihre eigene Bewegung, so lange wie die Warnung am Boden steht.</summary>
@@ -368,35 +375,57 @@ public sealed partial class WachtAschling : Node3D
         SchmuckFuehren(g, zeit);
     }
 
-    /// <summary>Das Kennzeichen folgt seinem Knochen, steht aber aufrecht (die Glocke haengt, die Krone sitzt gerade, die Fluegel schlagen im Flug).</summary>
+    /// <summary>
+    /// Glocke und Fluegel folgen ihrem Knochen, stehen aber aufrecht. Die Glocke haengt am Seil in der Faust; reicht die Faust nicht weit genug vom
+    /// Koerper weg, haelt der Gloeckner sie schraeg nach aussen, damit sie nie in die Beine schneidet (ARK-46 Fund 1). Die Fluegel schlagen im Flug weit,
+    /// atmen am Boden und haengen, wenn der Engel erschoepft ist.
+    /// </summary>
     private void SchmuckFuehren(Aschling g, float zeit)
     {
         if (_schmuck is null || _schmuckKnochen < 0) { return; }
         var knochen = _skelett.GlobalTransform * _skelett.GetBoneGlobalPose(_schmuckKnochen);
         var dreh = new Basis(Vector3.Up, Rotation.Y);
         var vorn = dreh * Vector3.Back;
-        switch (_art)
+        if (_art == WachtBossArt.Gloeckner)
         {
-            case WachtBossArt.Gloeckner:
-                // die Glocke haengt am Griff in der Faust und pendelt etwas nach
-                _schmuck.GlobalTransform = new Transform3D(dreh.Rotated(dreh * Vector3.Right, MathF.Sin(Time.GetTicksMsec() * 0.003f) * 0.12f), knochen.Origin);
-                break;
-            case WachtBossArt.Donnerfuerst:
-                _schmuck.GlobalTransform = new Transform3D(dreh, knochen.Origin + new Vector3(0, 0.2f * Scale.Y, 0));
-                break;
-            default:
-                // im Flug schlagen die Fluegel weit, am Boden atmen sie, erschoepft haengen sie
-                _flattern += zeit * (g.BossTun == WachtBossTun.Fliegt ? 9 : 2.2f);
-                var weit = g.BossTun switch { WachtBossTun.Fliegt => 0.82f + (0.3f * MathF.Sin(_flattern)), WachtBossTun.Erschoepft => 0.62f, _ => 0.95f + (0.05f * MathF.Sin(_flattern)) };
-                _schmuck.GlobalTransform = new Transform3D(dreh * Basis.FromScale(new Vector3(weit, g.BossTun == WachtBossTun.Erschoepft ? 0.8f : 1, 1)), knochen.Origin - (vorn * 0.18f));
-                break;
+            _schmuck.GlobalTransform = new Transform3D(GlockeNeigung(knochen.Origin), knochen.Origin);
+            return;
         }
+        _flattern += zeit * (g.BossTun == WachtBossTun.Fliegt ? 9 : 2.2f);
+        var weit = g.BossTun switch { WachtBossTun.Fliegt => 0.82f + (0.3f * MathF.Sin(_flattern)), WachtBossTun.Erschoepft => 0.62f, _ => 0.95f + (0.05f * MathF.Sin(_flattern)) };
+        _schmuck.GlobalTransform = new Transform3D(dreh * Basis.FromScale(new Vector3(weit, g.BossTun == WachtBossTun.Erschoepft ? 0.8f : 1, 1)), knochen.Origin - (vorn * 0.18f));
+    }
+
+    /// <summary>Seitlicher Abstand der Glockenmitte von der Koerperachse, den sie mindestens braucht (Saum der Kutte, 0,30 m im Modell, plus Glockenrand, Meter).</summary>
+    public float GlockeAbstand => (0.30f * Scale.X / BossForm(_art).X) + WachtBossGestalt.GlockeRand + 0.04f;
+
+    /// <summary>Drehung der Glocke um die Faust: senkrecht, ausser die Glocke kaeme dem Koerper zu nah, dann so weit nach aussen gekippt, wie noetig.</summary>
+    private Basis GlockeNeigung(Vector3 faust)
+    {
+        var achse = new Vector3(Position.X, faust.Y, Position.Z);
+        var weg = faust - achse;
+        var seitlich = new Vector3(weg.X, 0, weg.Z);
+        var abstand = seitlich.Length();
+        var lang = WachtBossGestalt.Seil + (WachtBossGestalt.GlockeHoch * 0.5f);
+        var fehlt = GlockeAbstand - abstand;
+        var pendel = MathF.Sin(Time.GetTicksMsec() * 0.003f) * 0.10f;
+        var dreh = new Basis(Vector3.Up, Rotation.Y);
+        if (fehlt <= 0) { return dreh.Rotated(dreh * Vector3.Right, pendel); }
+        var aussen = abstand < 1e-3f ? dreh * Vector3.Left : seitlich / abstand;
+        // um die Achse quer zu "aussen" kippen, so dass das untere Ende nach aussen zeigt
+        var kipp = MathF.Asin(Math.Clamp(fehlt / lang, 0, 0.85f)) + MathF.Abs(pendel);
+        var quer = Vector3.Up.Cross(aussen).Normalized();
+        return dreh.Rotated(quer, -kipp);
     }
 
     /// <summary>true = ganz zerfallen.</summary>
     public bool ZerfallWeiter(float zeit)
     {
         Zerfall += zeit;
+        // Kleidung, Glocke und Fluegel zerfallen mit: sie sinken in sich zusammen, bevor der Koerper zu Asche ist
+        var rest = Math.Clamp(1 - (Zerfall / (ZerfallDauer * 0.8f)), 0.01f, 1);
+        if (_gestalt is not null) { _gestalt.Scale = new Vector3(1, rest, 1); _gestalt.Visible = rest > 0.02f; }
+        if (_schmuck is not null) { _schmuck.Scale = Vector3.One * rest; _schmuck.Visible = rest > 0.02f; }
         _baum.Advance(zeit);
         Farben(zeit);
         _haut.SetShaderParameter(UZerfall, Math.Clamp((Zerfall - 0.1f) / (ZerfallDauer - 0.12f), 0f, 1f));
@@ -408,120 +437,5 @@ public sealed partial class WachtAschling : Node3D
         _treffer = Mathf.MoveToward(_treffer, 0, zeit * 6);
         _haut.SetShaderParameter(UTreffer, _treffer);
         _haut.SetShaderParameter(UGluehen, _gluehen);
-    }
-}
-
-/// <summary>
-/// Kennzeichen der drei Bosse, selbst gebaut (keine fertigen Modelle in CC0 gefunden, Konzept AR-7: "Gloeckner mit Glocke, Donnerfuerst mit Blitzen,
-/// Engel mit Fluegeln"). Farbe a = Leuchten. Je Boss ein Netz.
-/// </summary>
-public static class WachtBossSchmuck
-{
-    public static Mesh Bauen(WachtBossArt art)
-    {
-        var st = new SurfaceTool();
-        st.Begin(Mesh.PrimitiveType.Triangles);
-        switch (art)
-        {
-            case WachtBossArt.Gloeckner: Glocke(st); break;
-            case WachtBossArt.Donnerfuerst: Krone(st); break;
-            default: Fluegel(st); break;
-        }
-        st.GenerateNormals();
-        return st.Commit();
-    }
-
-    private static void Dreieck(SurfaceTool st, Color c, Vector3 a, Vector3 b, Vector3 d)
-    {
-        st.SetColor(c); st.AddVertex(a);
-        st.SetColor(c); st.AddVertex(b);
-        st.SetColor(c); st.AddVertex(d);
-    }
-
-    /// <summary>Drehkoerper aus einem Umriss (Radius, Hoehe), unten offen; <paramref name="farbe"/> je Ring.</summary>
-    private static void Drehen(SurfaceTool st, (float R, float Y)[] umriss, Vector3 mitte, int teile, Func<int, Color> farbe)
-    {
-        for (var k = 0; k < umriss.Length - 1; k++)
-        {
-            for (var i = 0; i < teile; i++)
-            {
-                var (w0, w1) = (i * MathF.Tau / teile, (i + 1) * MathF.Tau / teile);
-                Vector3 P(int ring, float w) => mitte + new Vector3(MathF.Cos(w) * umriss[ring].R, umriss[ring].Y, MathF.Sin(w) * umriss[ring].R);
-                Dreieck(st, farbe(k), P(k, w0), P(k + 1, w0), P(k + 1, w1));
-                Dreieck(st, farbe(k), P(k, w0), P(k + 1, w1), P(k, w1));
-            }
-        }
-    }
-
-    /// <summary>Grosse Bronzeglocke am Griff, darunter der Kloeppel; der Rand glueht matt (sie ist heiss vom Glutschlund).</summary>
-    private static void Glocke(SurfaceTool st)
-    {
-        var bronze = new Color(0.50f, 0.34f, 0.15f, 0);
-        var dunkel = new Color(0.30f, 0.20f, 0.10f, 0);
-        var rand = new Color(1.0f, 0.45f, 0.12f, 0.35f);
-        // Griff (Hoehe 0) bis zum Rand 0,8 m darunter
-        // so gross, dass man sie im Spiel von oben sofort als Glocke erkennt (1,2 m hoch, fast 1,2 m breit)
-        const float G = 1.5f;
-        (float R, float Y)[] umriss = [(0.03f, 0.02f), (0.06f, -0.04f), (0.13f, -0.10f), (0.17f, -0.20f), (0.19f, -0.40f), (0.23f, -0.60f), (0.33f, -0.75f), (0.37f, -0.80f), (0.33f, -0.79f), (0.22f, -0.62f), (0.12f, -0.30f)];
-        Drehen(st, [.. umriss.Select(p => (p.R * G, p.Y * G))], Vector3.Zero, 20, k => k == 7 ? rand : k > 7 ? dunkel : bronze);
-        // Kloeppel als kleine Kugel
-        (float R, float Y)[] kloeppel = [(0.0f, -0.62f), (0.06f, -0.66f), (0.08f, -0.72f), (0.06f, -0.78f), (0.0f, -0.80f)];
-        Drehen(st, [.. kloeppel.Select(p => (p.R * G, p.Y * G))], Vector3.Zero, 10, _ => dunkel);
-    }
-
-    /// <summary>Dornenkrone, deren Spitzen blau leuchten wie die Risse des Donnerfuersten.</summary>
-    private static void Krone(SurfaceTool st)
-    {
-        var eisen = new Color(0.22f, 0.22f, 0.26f, 0);
-        var blitz = new Color(0.45f, 0.70f, 1.0f, 1.0f);
-        (float, float)[] reif = [(0.17f, -0.02f), (0.18f, 0.04f), (0.17f, 0.08f)];
-        Drehen(st, reif, Vector3.Zero, 16, _ => eisen);
-        for (var i = 0; i < 7; i++)
-        {
-            var w = i * MathF.Tau / 7;
-            var hoch = i % 2 == 0 ? 0.30f : 0.20f;
-            var m = new Vector3(MathF.Cos(w) * 0.17f, 0.06f, MathF.Sin(w) * 0.17f);
-            var seite = new Vector3(-MathF.Sin(w), 0, MathF.Cos(w)) * 0.045f;
-            var spitze = new Vector3(MathF.Cos(w) * 0.20f, hoch, MathF.Sin(w) * 0.20f);
-            var aussen = new Vector3(MathF.Cos(w), 0, MathF.Sin(w)) * 0.02f;
-            Dreieck(st, blitz, m - seite + aussen, m + seite + aussen, spitze);
-            Dreieck(st, blitz, m + seite - aussen, m - seite - aussen, spitze);
-        }
-    }
-
-    /// <summary>Zwei Fluegel aus je sieben Schwungfedern (verrusst, Kiel golden) und ein zerbrochener Lichtring ueber dem Kopf.</summary>
-    private static void Fluegel(SurfaceTool st)
-    {
-        var russ = new Color(0.16f, 0.15f, 0.15f, 0);
-        var kiel = new Color(1.0f, 0.72f, 0.30f, 0.55f);
-        foreach (var seite in new[] { -1f, 1f })
-        {
-            for (var i = 0; i < 7; i++)
-            {
-                // Federn faechern von der Schulter nach aussen und unten
-                // breite Schwungfedern, die einander ueberlappen: von oben gesehen eine geschlossene Flaeche
-                var w = (0.35f + (i * 0.2f)) * seite;
-                var richtung = new Vector3(MathF.Sin(MathF.Abs(w)) * seite, MathF.Cos(w) * 0.8f, 0);
-                var lang = 1.45f - (i * 0.08f);
-                var wurzel = new Vector3(0.12f * seite, 0.05f, -0.05f);
-                var spitze = wurzel + (richtung.Normalized() * lang) + new Vector3(0, -0.2f * i / 6, -0.10f - (0.02f * i));
-                var quer = richtung.Cross(Vector3.Back).Normalized() * 0.2f;
-                var mitte = wurzel.Lerp(spitze, 0.5f);
-                Dreieck(st, russ, wurzel, mitte + quer, spitze);
-                Dreieck(st, russ, wurzel, spitze, mitte - quer);
-                // der Kiel als duenner Lichtstreifen
-                var k = quer * 0.12f + new Vector3(0, 0, 0.005f);
-                Dreieck(st, kiel, wurzel - k, wurzel + k, spitze);
-            }
-        }
-        // zerbrochener Ring: 300 Grad, ueber dem Kopf, leicht geneigt
-        var ring = new Color(1.0f, 0.80f, 0.40f, 1.0f);
-        for (var i = 0; i < 20; i++)
-        {
-            var (w0, w1) = (0.5f + (i * 5.2f / 20), 0.5f + ((i + 1) * 5.2f / 20));
-            Vector3 P(float w, float r) => new(MathF.Cos(w) * r, 0.98f + (MathF.Sin(w) * 0.03f), (MathF.Sin(w) * r) + 0.02f);
-            Dreieck(st, ring, P(w0, 0.15f), P(w0, 0.19f), P(w1, 0.19f));
-            Dreieck(st, ring, P(w0, 0.15f), P(w1, 0.19f), P(w1, 0.15f));
-        }
     }
 }

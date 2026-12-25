@@ -231,4 +231,114 @@ public sealed class ArkadeWachtBossTests
         Assert.Empty(w.Gefahren);
         _ = tun;
     }
+
+    /// <summary>Zahlen wie vor ARK-46: der Boss haelt sich nur mit seinem Koerper (Radius) von Festem und anderen fern, nicht mit seiner ganzen Gestalt.</summary>
+    private static WachtZahlen OhnePlatz() => Zahlen with { Bosse = Zahlen.Bosse.ToDictionary(b => b.Key, b => b.Value with { Platz = b.Value.Radius }) };
+
+    /// <summary>
+    /// Ein Kampf, in dem der Held von Saeule zu Saeule springt (der Boss folgt ihm dorthin, springt, stuerzt und landet): zaehlt die Takte, in denen der Boss
+    /// am Boden mit seiner ganzen Gestalt (<paramref name="gestalt"/>) in einer Saeule, Mauer oder einem festen Ding steht.
+    /// </summary>
+    /// <summary>Erste Stelle, an der der Boss mit seiner Gestalt in Festem stand (fuer die Meldung des Tests).</summary>
+    private static string? Erster;
+
+    private static int TakteInFestem(WachtZahlen zahlen, int abschnitt, int startzahl, float gestalt)
+    {
+        var d = WachtGenerator.Dungeon(startzahl, abschnitt, 10, Bausteine);
+        var raum = WachtRaum.AusPlan(d.Raeume[d.Hauptweg[^1]], 0);
+        var w = new WachtWelt(zahlen, raum, new Gerade(), startzahl, stufe: d.Schwierigkeit);
+        var boss = Assert.Single(w.Gegner, g => g.Boss);
+        boss.Tun = AschlingTun.Kommt;
+        var wuerfel = new Random(startzahl);
+        var saeulen = raum.Kreise.ToList();
+        var falsch = 0;
+        for (var i = 0; i < 60 * 40; i++)
+        {
+            if (i % 120 == 0)
+            {
+                // neben eine zufaellige Saeule (oder ein festes Ding), auf die Seite zum Boss hin
+                var (ort, r) = saeulen[wuerfel.Next(saeulen.Count)];
+                var zum = boss.Ort - ort;
+                w.HeldNach(ort + ((zum.Length() < 0.01f ? Vector2.UnitX : Vector2.Normalize(zum)) * (r + Zahlen.Held.Radius + 0.05f)));
+                w.HeldAuffuellen();
+            }
+            w.Schritt(default);
+            if (boss.Hoehe <= 0 && !raum.Frei(boss.Ort, gestalt - 0.02f))
+            {
+                falsch++;
+                // die erste Stelle steht in der Meldung des Tests
+                if (zahlen == Zahlen) { Erster ??= $"{boss.BossTun} bei {boss.Ort}, Takt {i}"; }
+            }
+        }
+        return falsch;
+    }
+
+    [Theory]
+    [InlineData(0)]
+    [InlineData(1)]
+    [InlineData(2)]
+    public void Boss_StehtNieMitSeinerGestaltInEinerSaeule_MitGegenprobe(int abschnitt)
+    {
+        // Weisung ARK-46 Fund 2: Gloeckner und Engel standen mit Glocke, Koerper oder Fluegeln in Saeulen
+        var gestalt = Zahlen.Bosse[WachtWelt.Schluessel(WachtWelt.BossFuer((abschnitt * 10) + 10))].Platz;
+        Assert.True(gestalt > Zahlen.Bosse[WachtWelt.Schluessel(WachtWelt.BossFuer((abschnitt * 10) + 10))].Radius + 0.2f);
+        var (neu, alt) = (0, 0);
+        foreach (var startzahl in new[] { 3, 5, 8, 13 })
+        {
+            neu += TakteInFestem(Zahlen, abschnitt, startzahl, gestalt);
+            alt += TakteInFestem(OhnePlatz(), abschnitt, startzahl, gestalt);
+        }
+        Assert.True(neu == 0, Erster);
+        // Gegenprobe: haelt sich der Boss nur mit dem Koerper fern, steckt seine Gestalt oft in Festem; die Pruefung schlaegt also an
+        Assert.True(alt > 50, $"Gegenprobe zu schwach: nur {alt} Takte");
+    }
+
+    /// <summary>Der Gloeckner ruft an einer Stelle nahe Saeulen und Mauer: wie oft steht danach ein gerufener Aschling in seiner Gestalt oder in Festem?</summary>
+    private static int GerufeneInDerGestalt(WachtZahlen zahlen, int startzahl)
+    {
+        var d = WachtGenerator.Dungeon(startzahl, 0, 10, Bausteine);
+        var raum = WachtRaum.AusPlan(d.Raeume[d.Hauptweg[^1]], 0);
+        var gestalt = Zahlen.Bosse["gloeckner"].Platz;
+        var r = Zahlen.Aschling.Radius;
+        var falsch = 0;
+        foreach (var (ort, kr) in raum.Kreise.Take(6))
+        {
+            var w = new WachtWelt(zahlen, raum, new Gerade(), startzahl, stufe: d.Schwierigkeit);
+            var boss = Assert.Single(w.Gegner, g => g.Boss);
+            // Boss dicht an die Saeule, der Held vor ihm
+            w.BossNach(boss, ort + new Vector2(kr + gestalt, 0));
+            w.HeldNach(boss.Ort + new Vector2(2.2f, 0.4f));
+            w.HeldAuffuellen();
+            var vorher = w.Gegner.Where(g => !g.Boss).Select(g => g.Nr).ToHashSet();
+            w.Erzwingen(boss, "ruf");
+            var e = new List<WachtEreignis>();
+            for (var i = 0; i < 400 && !e.Any(x => x.Art == WachtArt.BossRuf); i++) { w.Schritt(default); e.AddRange(w.Ereignisse); }
+            Assert.Contains(e, x => x.Art == WachtArt.BossRuf);
+            // gleich nach dem Ruf und die zwei Sekunden danach, in denen sie zum Helden laufen
+            for (var i = 0; i < 120; i++)
+            {
+                foreach (var g in w.Gegner.Where(g => !g.Boss && !vorher.Contains(g.Nr)))
+                {
+                    if (Vector2.Distance(g.Ort, boss.Ort) < gestalt + r - 0.02f || !raum.Frei(g.Ort, r - 0.02f)) { falsch++; }
+                }
+                w.Schritt(default);
+                w.HeldAuffuellen();
+            }
+        }
+        return falsch;
+    }
+
+    [Fact]
+    public void Ruf_AschlingeErscheinenAufFreierStelle_NieImBoss_MitGegenprobe()
+    {
+        // Weisung ARK-46 Fund 3: die gerufenen Aschlinge erschienen im Koerper des Gloeckners
+        var (neu, alt) = (0, 0);
+        foreach (var startzahl in new[] { 3, 5, 8 })
+        {
+            neu += GerufeneInDerGestalt(Zahlen, startzahl);
+            alt += GerufeneInDerGestalt(OhnePlatz(), startzahl);
+        }
+        Assert.Equal(0, neu);
+        Assert.True(alt > 20, $"Gegenprobe zu schwach: nur {alt}");
+    }
 }

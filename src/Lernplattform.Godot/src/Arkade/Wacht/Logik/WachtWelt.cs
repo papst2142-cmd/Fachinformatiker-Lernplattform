@@ -63,8 +63,11 @@ public sealed class Aschling
     /// <summary>Welcher Boss (Keiner = ein Aschling).</summary>
     public WachtBossArt Art { get; init; }
 
-    /// <summary>Wie breit er ist (Meter); ein Boss ist groesser als ein Aschling.</summary>
+    /// <summary>Wie breit sein Koerper ist (Meter, fuer Treffer und den Helden); ein Boss ist groesser als ein Aschling.</summary>
     public float Radius { get; init; }
+
+    /// <summary>Wie weit seine ganze Gestalt reicht (Meter): so weit bleibt er von Festem und anderen Gegnern weg. Beim Aschling = <see cref="Radius"/>.</summary>
+    public float Platz { get; init; }
 
     /// <summary>Was der Boss gerade tut (nur bei Bossen).</summary>
     public WachtBossTun BossTun { get; internal set; }
@@ -196,7 +199,8 @@ public sealed partial class WachtWelt
         {
             foreach (var p in raum.Gruppen[g]) { Neu(WachtRaum.Punkt(p), g, AschlingTun.Wartet); }
         }
-        if (raum.Boss is { } boss && !ohneGegner) { Neu(WachtRaum.Punkt(boss), 999, AschlingTun.Wartet, BossFuer(Stufe)); }
+        // der Boss steht dort, wo seine ganze Gestalt Platz hat
+        if (raum.Boss is { } boss && !ohneGegner) { var art = BossFuer(Stufe); Neu(raum.FreierPlatz(WachtRaum.Punkt(boss), BossWerte(art).Platz), 999, AschlingTun.Wartet, art); }
     }
 
     public int Stufe { get; }
@@ -216,7 +220,7 @@ public sealed partial class WachtWelt
         var schaden = (int)MathF.Round(Z.Aschling.Schaden * (1 + (0.04f * (Stufe - 1))));
         var a = new Aschling
         {
-            Nr = _naechsteNr++, Ort = ort, Gruppe = gruppe, Leben = leben, Voll = leben, Schaden = schaden, Art = art, Radius = b?.Radius ?? Z.Aschling.Radius, Tun = tun,
+            Nr = _naechsteNr++, Ort = ort, Gruppe = gruppe, Leben = leben, Voll = leben, Schaden = schaden, Art = art, Radius = b?.Radius ?? Z.Aschling.Radius, Platz = b?.Platz ?? Z.Aschling.Radius, Tun = tun,
             Blick = new(MathF.Sin(w), MathF.Cos(w)), Zeit = _wuerfel.NextSingle(), Bereit = b?.Pause ?? 0,
         };
         _gegner.Add(a);
@@ -515,7 +519,7 @@ public sealed partial class WachtWelt
         var frueher = g.Ort;
         if (g.Stoss.LengthSquared() > 0.01f)
         {
-            g.Ort = Raum.Herausschieben(g.Ort + (g.Stoss * Takt), a.Radius);
+            g.Ort = Raum.Herausschieben(g.Ort + (g.Stoss * Takt), g.Platz);
             g.Stoss *= MathF.Exp(-9 * Takt);
         }
         var hin = Ort - g.Ort;
@@ -551,7 +555,7 @@ public sealed partial class WachtWelt
 
     private void GegnerFolgt(Aschling g, float tempo = 0)
     {
-        var r = g.Radius;
+        var r = g.Platz;
         g.WegAlter += Takt;
         if (Raum.FreieLinie(g.Ort, Ort, r)) { (g.Weg, g.WegBei) = ([Ort], 0); }
         else if (g.WegAlter > 0.4f || g.WegBei >= g.Weg.Count) { (g.Weg, g.WegBei, g.WegAlter) = (_wege.Weg(g.Ort, Ort), 0, 0); }
@@ -616,13 +620,13 @@ public sealed partial class WachtWelt
             {
                 if (_gegner[k].Unverwundbar) { continue; }
                 var ab = _gegner[k].Ort - _gegner[i].Ort;
-                var fehlt = _gegner[i].Radius + _gegner[k].Radius + 0.25f - ab.Length();
+                var fehlt = _gegner[i].Platz + _gegner[k].Platz + 0.25f - ab.Length();
                 if (fehlt <= 0) { continue; }
                 var hin = ab.Length() < 1e-3f ? new Vector2(1, 0) : Vector2.Normalize(ab);
                 // der schwerere Boss wird kaum geschoben
                 var (wi, wk) = (_gegner[i].Boss ? 0.05f : 0.25f, _gegner[k].Boss ? 0.05f : 0.25f);
-                _gegner[i].Ort = Raum.Herausschieben(_gegner[i].Ort - (hin * (fehlt * wi)), _gegner[i].Radius);
-                _gegner[k].Ort = Raum.Herausschieben(_gegner[k].Ort + (hin * (fehlt * wk)), _gegner[k].Radius);
+                _gegner[i].Ort = Raum.Herausschieben(_gegner[i].Ort - (hin * (fehlt * wi)), _gegner[i].Platz);
+                _gegner[k].Ort = Raum.Herausschieben(_gegner[k].Ort + (hin * (fehlt * wk)), _gegner[k].Platz);
             }
             if (Tun == HeldTun.Weicht || !Lebt) { continue; }
             var g = _gegner[i];
@@ -633,7 +637,7 @@ public sealed partial class WachtWelt
             var raus = zum.Length() < 1e-3f ? Blick : Vector2.Normalize(zum);
             // gegen einen Aschling ist der Held der schwerere, gegen einen Boss der leichtere
             var (gw, hw) = g.Boss ? (0.1f, 0.6f) : (0.6f, 0.2f);
-            g.Ort = Raum.Herausschieben(g.Ort + (raus * (eng * gw)), r);
+            g.Ort = Raum.Herausschieben(g.Ort + (raus * (eng * gw)), g.Platz);
             Ort = Raum.Herausschieben(Ort - (raus * (eng * hw)), Z.Held.Radius);
         }
     }

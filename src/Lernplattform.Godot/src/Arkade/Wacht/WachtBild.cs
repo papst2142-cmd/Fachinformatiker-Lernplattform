@@ -108,7 +108,7 @@ public sealed partial class WachtBild : Node3D
     /// Nur zum Pruefen (Bossprobe): ein Boss allein in eigener kleiner Welt, von der Seite <paramref name="winkel"/> (Grad) gesehen, mit dem Licht
     /// der Halle (Mond kuehl, Feuer warm). Fuer Nahbilder aus vier Blickwinkeln.
     /// </summary>
-    public SubViewport BossBild(Node eltern, WachtBossArt art, float winkel, Vector2I groesse, WachtZahlen z)
+    public SubViewport BossBild(Node eltern, WachtBossArt art, float winkel, Vector2I groesse, WachtZahlen z, float neigung = 6)
     {
         var v = new SubViewport { OwnWorld3D = true, Size = groesse, Msaa3D = Viewport.Msaa.Msaa4X, RenderTargetUpdateMode = SubViewport.UpdateMode.Always };
         // erst in den Baum, sonst stimmt die Lage der Knochen fuer das Kennzeichen nicht
@@ -117,11 +117,13 @@ public sealed partial class WachtBild : Node3D
         v.AddChild(new DirectionalLight3D { LightColor = new Color("8fb0e8"), LightEnergy = 1.6f * Licht, RotationDegrees = new Vector3(-40, 160, 0) });
         v.AddChild(new OmniLight3D { LightColor = new Color("ffb860"), LightEnergy = 19 * Licht, OmniRange = 10, OmniAttenuation = 1.7f, Position = new Vector3(1.2f, 2.6f, 3.2f) });
         var f = WachtAschling.Bauen(_koerper, _bewegungen, _haut, 1);
-        f.AlsBoss(art, WachtBossSchmuck.Bauen(art), _schmuckStoff ??= new ShaderMaterial { Shader = new Shader { Code = SchmuckShader } });
+        f.AlsBoss(art, _schmuckStoff ??= new ShaderMaterial { Shader = new Shader { Code = SchmuckShader } });
         v.AddChild(f);
         var a = new Aschling { Nr = 1, Art = art, Radius = 0.7f, Blick = new System.Numerics.Vector2(MathF.Sin(winkel * MathF.PI / 180), MathF.Cos(winkel * MathF.PI / 180)), Tun = AschlingTun.Kommt };
         f.Zeigen(a, Vector3.Zero, 0.5f, z);
-        v.AddChild(new Camera3D { Fov = 30, Position = new Vector3(0, 2.0f, 8.6f), RotationDegrees = new Vector3(-6, 0, 0), Current = true });
+        // die Kamera schaut aus 8,6 m auf die Figur (1,1 m ueber dem Boden), um <paramref name="neigung"/> Grad von oben
+        var w = Mathf.DegToRad(neigung);
+        v.AddChild(new Camera3D { Fov = 30, Position = new Vector3(0, 1.1f + (8.6f * MathF.Sin(w)), 8.6f * MathF.Cos(w)), RotationDegrees = new Vector3(-neigung, 0, 0), Current = true });
         return v;
     }
 
@@ -143,21 +145,21 @@ public sealed partial class WachtBild : Node3D
     {
         var f = _figuren[a.Nr] = WachtAschling.Bauen(_koerper, _bewegungen, _haut, a.Nr);
         // der Boss des Abschnitts: ein grosser Aschling mit eigener Glut und seinem Kennzeichen
-        if (a.Boss) { f.AlsBoss(a.Art, WachtBossSchmuck.Bauen(a.Art), _schmuckStoff ??= new ShaderMaterial { Shader = new Shader { Code = SchmuckShader } }); }
+        if (a.Boss) { f.AlsBoss(a.Art, _schmuckStoff ??= new ShaderMaterial { Shader = new Shader { Code = SchmuckShader } }); }
         AddChild(f);
         return f;
     }
 
     private ShaderMaterial? _schmuckStoff;
 
-    /// <summary>Stoff fuer die Kennzeichen der Bosse: Farbe aus dem Netz, Farbe a = Leuchten.</summary>
+    /// <summary>Stoff fuer die Gestalt der Bosse: Farbe aus dem Netz, Farbe a = Leuchten, UV.x = Metall (0 = Stoff, matt).</summary>
     private const string SchmuckShader = """
         shader_type spatial;
         render_mode cull_disabled;
         void fragment() {
             ALBEDO = COLOR.rgb * (1.0 - COLOR.a * 0.7);
-            METALLIC = 0.55;
-            ROUGHNESS = 0.42;
+            METALLIC = UV.x;
+            ROUGHNESS = mix(0.9, 0.42, clamp(UV.x / 0.6, 0.0, 1.0));
             EMISSION = COLOR.rgb * COLOR.a * 3.0;
         }
         """;

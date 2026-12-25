@@ -105,6 +105,9 @@ public sealed partial class WachtWelt
     /// <summary>Nur zum Pruefen: den Helden an eine Stelle setzen (die Tests stellen so eine Lage her).</summary>
     internal void HeldNach(Vector2 p) => Ort = Raum.Herausschieben(p, Z.Held.Radius);
 
+    /// <summary>Nur zum Pruefen: den Boss an die naechste Stelle setzen, an der seine ganze Gestalt Platz hat (die Proben stellen so eine Lage her).</summary>
+    internal void BossNach(Aschling boss, Vector2 p) => boss.Ort = Raum.FreierPlatz(p, boss.Platz);
+
     /// <summary>Nur zum Pruefen: Leben voll, damit eine Bilderprobe alle Angriffe nacheinander zeigen kann.</summary>
     internal void HeldAuffuellen() => Leben = LebenVoll;
 
@@ -212,8 +215,8 @@ public sealed partial class WachtWelt
                 erste = Warnen(WachtGefahrForm.Scheibe, g.Ort, luecke, breite: a.Breite);
                 break;
             default:
-                // sprung, sturz: in die Luft, die Warnung liegt dort, wo er landet
-                erste = Warnen(WachtGefahrForm.Kreis, Drinnen(Ort), folgt: name == "sturz" ? a.Weite : 0);
+                // sprung, sturz: in die Luft, die Warnung liegt dort, wo er landet: an einer Stelle, an der seine ganze Gestalt Platz hat
+                erste = Warnen(WachtGefahrForm.Kreis, Raum.FreierPlatz(Ort, g.Platz), folgt: name == "sturz" ? a.Weite : 0);
                 (g.BossTun, g.Abflug, g.FlugGefahr, g.Zeit) = (WachtBossTun.Fliegt, g.Ort, erste.Nr, 0);
                 Melden(WachtArt.BossHolt, erste.Ort, erste.Nr, g.Nr);
                 return;
@@ -226,7 +229,7 @@ public sealed partial class WachtWelt
 
     private void Landen(Aschling g, Vector2 wo)
     {
-        (g.Ort, g.Hoehe, g.Zeit) = (Raum.Herausschieben(wo, g.Radius), 0, 0);
+        (g.Ort, g.Hoehe, g.Zeit) = (Raum.FreierPlatz(wo, g.Platz), 0, 0);
         Melden(WachtArt.BossLandet, g.Ort, g.Nr);
         if (g.Art == WachtBossArt.Engel) { g.BossTun = WachtBossTun.Erschoepft; return; }
         // der Donnerfuerst schlaegt beim Landen auf: eine kurze Welle laeuft aus
@@ -245,7 +248,11 @@ public sealed partial class WachtWelt
             var vorher = f.Alter;
             f.Alter += Takt;
             // der Schatten des Sturzflugs folgt dem Helden noch eine Weile, dann bleibt er stehen
-            if (f.Folgt > 0 && f.Alter < f.Folgt && Lebt) { f.Ort = Vector2.Lerp(f.Ort, Raum.Herausschieben(Ort, Z.Held.Radius), 1 - MathF.Exp(-6 * Takt)); }
+            if (f.Folgt > 0 && f.Alter < f.Folgt && Lebt && _gegner.Find(g => g.Boss && g.FlugGefahr == f.Nr) is { } stuerzt)
+            {
+                // auch zwischen zwei freien Stellen kann eine Saeule stehen: der Schatten bleibt immer dort, wo der Engel Platz hat
+                f.Ort = Raum.FreierPlatz(Vector2.Lerp(f.Ort, Ort, 1 - MathF.Exp(-6 * Takt)), stuerzt.Platz);
+            }
             if (f.Form == WachtGefahrForm.Welle)
             {
                 if (f.Alter < f.Warnung) { continue; }
@@ -279,13 +286,23 @@ public sealed partial class WachtWelt
         }
     }
 
+    /// <summary>
+    /// Der Gloeckner ruft Aschlinge: sie erscheinen im Kreis um ihn, jeder an einer freien Stelle ausserhalb seiner Gestalt und nicht ineinander
+    /// (ARK-46 Fund 3: sie standen sonst in seinem Koerper).
+    /// </summary>
     private void Rufen(Aschling boss)
     {
         var a = Angriff(boss, "ruf");
+        var r = Z.Aschling.Radius;
+        var neu = new List<Vector2>();
+        bool Weg(Vector2 p) => Vector2.Distance(p, boss.Ort) >= boss.Platz + r + 0.3f && neu.All(n => Vector2.Distance(n, p) >= (2 * r) + 0.25f)
+            && _gegner.All(g => g.Nr == boss.Nr || Vector2.Distance(g.Ort, p) >= g.Platz + r + 0.25f);
         for (var i = 0; i < a.Zahl; i++)
         {
             var w = (i * MathF.Tau / a.Zahl) + 0.4f;
-            Neu(Raum.Herausschieben(boss.Ort + (new Vector2(MathF.Cos(w), MathF.Sin(w)) * a.Radius), Z.Aschling.Radius), 998, AschlingTun.Kommt);
+            var p = Raum.FreierPlatz(boss.Ort + (new Vector2(MathF.Cos(w), MathF.Sin(w)) * MathF.Max(a.Radius, boss.Platz + r + 0.4f)), r, Weg);
+            neu.Add(p);
+            Neu(p, 998, AschlingTun.Kommt);
         }
         Melden(WachtArt.BossRuf, boss.Ort, boss.Nr, a.Zahl);
     }
