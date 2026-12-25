@@ -32,7 +32,20 @@ public sealed partial class Klang(float laut, float musik) : Node
         [Ereignis.Dampf] = "dampf", [Ereignis.BohrerWarnt] = "bohrer_warnt", [Ereignis.BohrerSaust] = "bohrer", [Ereignis.StroemungBeginn] = "stroemung", [Ereignis.KnaeuelKommt] = "schiff",
         [Ereignis.GreiferZielt] = "kette", [Ereignis.GreiferStoesst] = "greifer", [Ereignis.GreiferVerheddert] = "verheddert", [Ereignis.EndeFrei] = "ende_frei", [Ereignis.KabelGezogen] = "kabel", [Ereignis.KnaeuelWeg] = "knall", [Ereignis.Notgeflickt] = "kiste",
         [Ereignis.Hinweis] = "hinweis", [Ereignis.Geschafft] = "geschafft", [Ereignis.Verloren] = "verloren",
+        // ab Abschnitt 11 (Plan SS-12: jede neue Gefahr erkennt man auch am Ton)
+        [Ereignis.FallWarnt] = "knacken", [Ereignis.Faellt] = "fallen", [Ereignis.Aufschlag] = "aufschlag", [Ereignis.Vereist] = "vereist", [Ereignis.EisBricht] = "eis_bricht",
+        [Ereignis.FingerZurueck] = "eis_bricht", [Ereignis.KielKommt] = "kiel", [Ereignis.BimsGetroffen] = "bims", [Ereignis.Biss] = "biss", [Ereignis.SogWarnt] = "sog", [Ereignis.MineFrei] = "mine_frei",
+        [Ereignis.BossKommt] = "boss_kommt", [Ereignis.BossTreffer] = "boss_treffer", [Ereignis.BossBesiegt] = "boss_besiegt", [Ereignis.RissLeuchtet] = "riss", [Ereignis.SchlotGlueht] = "brodeln",
+        [Ereignis.Ausbruch] = "ausbruch", [Ereignis.DeckelGegriffen] = "greifen", [Ereignis.DeckelFaellt] = "stein", [Ereignis.SchlotZu] = "schlot_zu", [Ereignis.FaengerNaht] = "faenger", [Ereignis.Maul] = "maul",
+        [Ereignis.Geblendet] = "geblendet", [Ereignis.SchlagWarnt] = "schlag_warnt", [Ereignis.Schlag] = "schlag", [Ereignis.ArmLos] = "arm_los", [Ereignis.Tinte] = "tinte", [Ereignis.AugenAuf] = "augen_auf",
     };
+
+    /// <summary>Gefahr-Spur je grossem Gegner (ab Abschnitt 11 hat jeder seine eigene, Plan SS-12 Abschnitt 4).</summary>
+    private static readonly IReadOnlyDictionary<string, string> GefahrJeGegner = new Dictionary<string, string>
+    {
+        ["eisberg"] = "7_eisberg", ["feuerberg"] = "7_feuerberg", ["faenger"] = "7_faenger", ["krake"] = "7_krake",
+    };
+    private string _gefahr = "7_gefahr";
 
     public override void _Ready()
     {
@@ -85,6 +98,22 @@ public sealed partial class Klang(float laut, float musik) : Node
     public void AlleSpuren() => _an = Spuren.Length - 1;
 
     public void Neu() => (_folge, _an) = (0, 1);
+
+    /// <summary>Waehlt die Gefahr-Spur fuer den grossen Gegner dieses Abschnitts (ohne Gegner oder in 1 bis 10 die bisherige).</summary>
+    public void Gegner(string? sorte)
+    {
+        var spur = sorte is not null && GefahrJeGegner.TryGetValue(sorte, out var s) ? s : "7_gefahr";
+        if (spur != _gefahr && IsInsideTree())
+        {
+            _gefahr = spur;
+            _spuren.SetSyncStream(Spuren.Length - 1, GD.Load<AudioStream>($"{Ordner}musik_{spur}.res"));
+            if (_musik.Playing)
+            {
+                // die Wiedergabe uebernimmt eine neue Spur erst beim Start; zu Beginn eines Abschnitts ist kaum etwas zu hoeren
+                _musik.Play();
+            }
+        }
+    }
 
     public void Spielen(Ereignis e)
     {

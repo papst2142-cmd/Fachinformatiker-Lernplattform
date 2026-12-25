@@ -41,6 +41,34 @@ public static class Toene
         yield return ("verheddert", Ton(0.6f, t => 0.26f * ((Sinus(520 - (380 * t), t) * Aus(t, 6)) + (0.5f * Rauschen() * Aus(t % 0.15f, 60)))));
         yield return ("ende_frei", Ton(0.9f, t => 0.2f * (Note(587.3f, t, 0) + Note(880f, t, 0.12f) + Note(1174.7f, t, 0.24f))));
         yield return ("kabel", Ton(1.0f, t => 0.28f * ((Sinus(180 + (520 * t), t) * Aus(t, 4)) + (0.5f * Sinus(1318.5f, t - 0.3f) * Aus(t - 0.3f, 5)))));
+        // ab Abschnitt 11: jede neue Gefahr und jeder grosse Gegner hat einen eigenen Ton (man erkennt sie am Ton, Plan SS-12 Abschnitt 3 und 4)
+        var dumpf = 0f;
+        yield return ("knacken", Ton(0.9f, t => 0.22f * ((Rauschen() * Aus(t % 0.17f, 80)) + (0.5f * Sinus(2400 - (900 * (t % 0.17f)), t) * Aus(t % 0.17f, 60)))));
+        yield return ("fallen", Ton(0.7f, t => 0.2f * (weich += (Rauschen() - weich) * (0.08f + (0.3f * t))) * Mathf.Min(1f, t * 6)));
+        yield return ("aufschlag", Ton(0.8f, t => 0.42f * ((Sinus(70 - (30 * t), t) * Aus(t, 7)) + (0.6f * (dumpf += (Rauschen() - dumpf) * 0.2f) * Aus(t, 9)))));
+        yield return ("vereist", Ton(0.9f, t => 0.16f * Rauschen() * Aus(t % 0.05f, 140) * Mathf.Min(1f, t * 3) * Aus(Mathf.Max(0, t - 0.5f), 4)));
+        yield return ("eis_bricht", Ton(0.8f, t => 0.26f * ((Rauschen() * Aus(t, 12)) + (0.6f * Sinus(3136, t) * Aus(t, 9)) + (0.4f * Sinus(2093, t - 0.05f) * Aus(t - 0.05f, 10)))));
+        yield return ("kiel", Ton(1.6f, t => 0.3f * Mathf.Min(1f, Mathf.Min(t * 2, (1.6f - t) * 2)) * ((Eckig(38 + (4 * Sinus(2, t)), t) * 0.4f) + (0.6f * (dumpf += (Rauschen() - dumpf) * 0.05f)))));
+        yield return ("bims", Ton(0.6f, t => 0.3f * Rauschen() * (Aus(t % 0.09f, 50) + (0.3f * Aus(t, 6)))));
+        yield return ("biss", Ton(0.4f, t => 0.38f * ((Sinus(180, t) * Aus(t, 22)) + (Rauschen() * Aus(t, 40)) + (0.5f * Sinus(120, t - 0.1f) * Aus(t - 0.1f, 25)))));
+        yield return ("sog", Ton(1.6f, t => 0.3f * Mathf.Min(1f, Mathf.Min(t * 1.2f, (1.6f - t) * 4)) * ((weich += (Rauschen() - weich) * 0.04f) + (0.4f * Sinus(48 + (30 * t), t)))));
+        yield return ("mine_frei", Ton(0.6f, t => 0.24f * ((Rauschen() * Aus(t, 25)) + (Sinus(1568, t - 0.12f) * Aus(t - 0.12f, 8)))));
+        yield return ("boss_kommt", Ton(2.6f, t => 0.2f * Mathf.Min(1f, Mathf.Min(t * 1.5f, (2.6f - t) * 2)) * (Sinus(41.2f, t) + (0.7f * Sinus(61.7f, t)) + (0.4f * Sinus(82.4f, t)) + (0.25f * Sinus(87.3f, t)))));
+        yield return ("boss_treffer", Ton(1.2f, t => (0.34f * Sinus(60 - (20 * t), t) * Aus(t, 5)) + (0.14f * (Note(440f, t, 0.05f, 3) + Note(554.4f, t, 0.05f, 3) + Note(659.3f, t, 0.05f, 3)))));
+        yield return ("boss_besiegt", Ton(3f, t => 0.18f * (Note(392f, t, 0, 1.6f) + Note(523.3f, t, 0.2f, 1.6f) + Note(659.3f, t, 0.4f, 1.4f) + Note(784f, t, 0.6f, 1.2f) + Note(1046.5f, t, 0.9f, 1f))));
+        yield return ("riss", Ton(0.7f, t => 0.2f * ((Sinus(1760, t) * Aus(t, 7)) + (0.6f * Sinus(2637, t - 0.06f) * Aus(t - 0.06f, 9)) + (0.4f * Rauschen() * Aus(t, 50)))));
+        yield return ("brodeln", Ton(1.5f, t => 0.26f * Mathf.Min(1f, Mathf.Min(t * 2, (1.5f - t) * 2)) * ((Sinus(55, t) * (0.5f + (0.5f * Sinus(7, t)))) + (0.6f * (dumpf += (Rauschen() - dumpf) * 0.1f) * Aus(t % 0.2f, 18)))));
+        yield return ("ausbruch", Ton(1.6f, t => Mathf.Clamp(2.2f * (tief += (Rauschen() - tief) * 0.06f) * Aus(t, 2.6f), -0.85f, 0.85f) + (0.3f * Sinus(42, t) * Aus(t, 3))));
+        yield return ("stein", Ton(0.6f, t => 0.38f * ((Sinus(95 - (30 * t), t) * Aus(t, 10)) + (0.5f * Rauschen() * Aus(t, 30)))));
+        yield return ("schlot_zu", Ton(1.4f, t => (0.36f * Sinus(80 - (30 * t), t) * Aus(t, 7)) + (0.14f * (weich += (Rauschen() - weich) * 0.5f) * Aus(Mathf.Max(0, t - 0.15f), 2.5f))));
+        yield return ("faenger", Ton(2.2f, t => 0.18f * Mathf.Sin(Mathf.Pi * t / 2.2f) * (Sinus(73.4f, t) + (0.8f * Sinus(77.8f, t)))));
+        yield return ("maul", Ton(0.7f, t => 0.34f * ((Sinus(90 - (40 * t), t) * Aus(t, 6)) + ((weich += (Rauschen() - weich) * 0.3f) * Mathf.Min(1f, t * 10) * Aus(t, 4)))));
+        yield return ("geblendet", Ton(0.8f, t => 0.2f * ((Sinus(1200 + (1800 * t), t) * Aus(t, 5)) + (0.5f * Sinus(2400 + (2400 * t), t) * Aus(t, 7)))));
+        yield return ("schlag_warnt", Ton(1.0f, t => 0.22f * (weich += (Rauschen() - weich) * (0.05f + (0.4f * t))) * Mathf.Min(1f, t * 2)));
+        yield return ("schlag", Ton(0.9f, t => 0.44f * ((Sinus(52 - (20 * t), t) * Aus(t, 5)) + (0.7f * (dumpf += (Rauschen() - dumpf) * 0.25f) * Aus(t, 8)))));
+        yield return ("arm_los", Ton(0.5f, t => 0.3f * ((Sinus(420 - (300 * t), t) * Aus(t, 9)) + (0.3f * Rauschen() * Aus(t, 30)))));
+        yield return ("tinte", Ton(1.4f, t => 0.3f * Mathf.Min(1f, Mathf.Min(t * 8, (1.4f - t) * 2)) * (dumpf += (Rauschen() - dumpf) * 0.03f)));
+        yield return ("augen_auf", Ton(1.4f, t => 0.24f * Mathf.Min(1f, Mathf.Min(t * 3, (1.4f - t) * 3)) * Eckig(55 + (25 * t) + (6 * Sinus(9, t)), t) * (0.5f + (0.5f * Rauschen()))));
         // 4 s, alle Anteile gehen ganzzahlig auf: ohne Knacken in der Schleife
         yield return ("brummen", Ton(4f, t => (0.15f * Sinus(55, t)) + (0.07f * Sinus(82.5f, t) * (0.6f + (0.4f * Sinus(0.5f, t)))) + (0.035f * Sinus(110, t) * (0.5f + (0.5f * Sinus(0.25f, t)))), schleife: true));
 

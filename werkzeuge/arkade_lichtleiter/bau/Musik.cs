@@ -94,7 +94,67 @@ public static class Musik
                 s.Dazu(i * 2, 1.9f, t => 0.05f * Mathf.Min(1f, Mathf.Min(t * 2, (1.9f - t) * 2)) * (Sinus(Hz(i % 4 == 3 ? 13 : 12), t) + (0.6f * Sinus(Hz(i % 4 == 3 ? 1 : 0), t))));
             }
         }));
+        // ab Abschnitt 11 hat jeder grosse Gegner seine eigene Gefahr-Spur (Plan SS-12 Abschnitt 4), gleich lang und im selben Takt wie die anderen sechs
+        // Eisberg: kaltes, langsames Glockenspiel im Tritonus ueber tiefem Knarren
+        yield return ("musik_7_eisberg", Spur(s =>
+        {
+            for (var i = 0; i < 16; i++)
+            {
+                s.Dazu(i * 2, 1.95f, t => 0.16f * Aus(t, 1.6f) * (Sinus(Hz(i % 2 == 0 ? 0 : 6) / 2, t) + (0.5f * Sinus(Hz(i % 2 == 0 ? 0 : 6), t) * (0.6f + (0.4f * Sinus(3, t))))));
+                Hall(s, (i * 2) + 0.5f, 1.4f, 0.05f, t => Aus(t, 3.5f) * (Sinus(Hz(48 + (i % 4 == 3 ? 6 : 0)), t) + (0.4f * Sinus(Hz(55 + (i % 4 == 3 ? 6 : 0)), t))));
+                Hall(s, (i * 2) + 1.25f, 1.2f, 0.035f, t => Aus(t, 4f) * Sinus(Hz(51 + (i % 3)), t));
+            }
+        }));
+        // Feuerberg: schnelle, tiefe Trommeln im Achtel und ein brodelnder Ton darunter
+        yield return ("musik_7_feuerberg", Spur(s =>
+        {
+            var brodeln = 0f;
+            for (var i = 0; i < 128; i++)
+            {
+                var laut = i % 8 == 0 ? 0.36f : i % 4 == 2 ? 0.26f : i % 2 == 1 ? 0.1f : 0.16f;
+                s.Dazu(i * 0.25f, 0.3f, t => laut * Aus(t, 14) * Mathf.Sin(Mathf.Tau * ((46 * t) + (3f * (1 - Mathf.Exp(-t * 30))))));
+            }
+            for (var i = 0; i < 8; i++)
+            {
+                s.Dazu(i * Akkord, 4.1f, t => 0.12f * Mathf.Min(1f, Mathf.Min(t * 3, (4.1f - t) * 3)) * ((0.6f * (brodeln += ((((z.NextSingle() * 2) - 1)) - brodeln) * 0.02f)) + (0.5f * Sinus(Hz(Folge[i][0] - 12), t))));
+            }
+        }));
+        // Lichtfaenger: fast nichts, ein langsamer Herzschlag und ein hoher, reibender Ton, der kommt und geht
+        yield return ("musik_7_faenger", Spur(s =>
+        {
+            for (var i = 0; i < 32; i++)
+            {
+                s.Dazu(i * 1f, 0.5f, t => 0.3f * Aus(t, 13) * Sinus(48 - (10 * t), t));
+                s.Dazu((i * 1f) + 0.28f, 0.5f, t => 0.18f * Aus(t, 15) * Sinus(44 - (10 * t), t));
+            }
+            for (var i = 0; i < 4; i++)
+            {
+                s.Dazu(i * 8, 8f, t => 0.035f * Mathf.Sin(Mathf.Pi * t / 8f) * (Sinus(Hz(43), t) + Sinus(Hz(44), t)));
+            }
+        }));
+        // Krake: das Finale, grosse Trommeln, Bass in Halben und eine drohende Melodie in Moll
+        yield return ("musik_7_krake", Spur(s =>
+        {
+            for (var i = 0; i < 64; i++)
+            {
+                if (i % 4 == 0 || i % 8 == 3 || i % 16 == 14)
+                {
+                    s.Dazu(i * 0.5f, 0.6f, t => 0.38f * Aus(t, 7) * Mathf.Sin(Mathf.Tau * ((40 * t) + (5f * (1 - Mathf.Exp(-t * 24))))));
+                }
+            }
+            for (var a = 0; a < 8; a++)
+            {
+                s.Dazu(a * Akkord, 2f, t => 0.2f * Aus(t, 1.5f) * (Sinus(Hz(Folge[a][0] - 12), t) + (0.4f * Sinus(Hz(Folge[a][0]), t))));
+                s.Dazu((a * Akkord) + 2, 2f, t => 0.16f * Aus(t, 1.5f) * (Sinus(Hz(Folge[a][0] - 12 + 1), t) + (0.4f * Sinus(Hz(Folge[a][0] + 1), t))));
+            }
+            foreach (var (schlag, h) in new[] { (0, 12), (2, 13), (4, 12), (6, 8), (16, 15), (18, 13), (20, 12), (22, 8), (32, 12), (34, 13), (36, 17), (38, 15), (48, 13), (50, 12), (52, 11), (54, 12) })
+            {
+                Hall(s, schlag * 0.5f, 1.2f, 0.08f, t => Aus(t, 2.2f) * (Eckig(Hz(h + 12), t) * 0.4f + Sinus(Hz(h + 12), t)));
+            }
+        }));
     }
+
+    private static float Eckig(float hz, float t) => Sinus(hz, t) >= 0 ? 1 : -1;
 
     private sealed class Band
     {

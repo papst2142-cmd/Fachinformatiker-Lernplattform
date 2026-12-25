@@ -193,6 +193,7 @@ public partial class LichtleiterSpiel : ArkadeSpiel
         _neuerAnbau = "";
         _regeln = new Regeln(a, _ausbau.Werte(Eingebaut), ruhig, _mit is { } m && _etappe > 1 ? m : null);
         SpielMitschreiben(ruhig);
+        _klang.Gegner(a.Vorkommen.FirstOrDefault(v => v.Art == "boss")?.Sorte);
         (_laeuft, _rest, _schritt, _endeIn) = (true, 0, 0, -1);
         if (_etappe <= 1)
         {
@@ -240,7 +241,7 @@ public partial class LichtleiterSpiel : ArkadeSpiel
             Zaehlen(delta);
             return;
         }
-        _klang.Mischen(_laeuft || _endeIn >= 0 || _kueste is not null, r.Zeit > 0 && _kueste is null, r.Knaeuel is { Da: true } || r.AlleAnker.Any(a => a.Haengt), (float)delta);
+        _klang.Mischen(_laeuft || _endeIn >= 0 || _kueste is not null, r.Zeit > 0 && _kueste is null, r.Knaeuel is { Da: true } || r.AlleAnker.Any(a => a.Haengt) || r.Boss is { Zustand: BossZustand.Kommt or BossZustand.Kampf }, (float)delta);
         if (KuesteLaeuft())
         {
             Zaehlen(delta);
