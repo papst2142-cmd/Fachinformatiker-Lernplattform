@@ -16,6 +16,11 @@
  ],
  "vorkommen": [
   {
+   "meter": 16.9,
+   "art": "tier",
+   "sorte": "glutaal"
+  },
+  {
    "meter": 22.5,
    "art": "bims",
    "hoehe": 4.6
@@ -25,12 +30,23 @@
    "art": "bruch"
   },
   {
+   "meter": 33.9,
+   "art": "tier",
+   "sorte": "glutaal"
+  },
+  {
    "meter": 39.1,
    "art": "bruch"
   },
   {
    "meter": 55.1,
    "art": "bruch"
+  },
+  {
+   "meter": 58.8,
+   "art": "tier",
+   "sorte": "spuckfisch",
+   "hoehe": 3.8
   },
   {
    "meter": 69.1,
@@ -47,8 +63,18 @@
    "hoehe": 4.6
   },
   {
+   "meter": 75.7,
+   "art": "tier",
+   "sorte": "glutaal"
+  },
+  {
    "meter": 82.3,
    "art": "bruch"
+  },
+  {
+   "meter": 87.7,
+   "art": "tier",
+   "sorte": "glutaal"
   },
   {
    "meter": 95,
@@ -58,6 +84,11 @@
   {
    "meter": 97.2,
    "art": "bruch"
+  },
+  {
+   "meter": 107.5,
+   "art": "tier",
+   "sorte": "eisenschnecke"
   },
   {
    "meter": 112.2,
@@ -74,8 +105,20 @@
    "hoehe": 4.6
   },
   {
+   "meter": 123.0,
+   "art": "tier",
+   "sorte": "spuckfisch",
+   "hoehe": 3.8
+  },
+  {
    "meter": 127.0,
    "art": "bruch"
+  },
+  {
+   "meter": 132.0,
+   "art": "tier",
+   "sorte": "spuckfisch",
+   "hoehe": 3.8
   },
   {
    "meter": 140,
@@ -89,6 +132,12 @@
   {
    "meter": 155.4,
    "art": "bruch"
+  },
+  {
+   "meter": 161.0,
+   "art": "tier",
+   "sorte": "spuckfisch",
+   "hoehe": 3.8
   },
   {
    "meter": 166.5,
@@ -124,8 +173,19 @@
    "hoehe": 8
   },
   {
+   "meter": 193.6,
+   "art": "tier",
+   "sorte": "glutaal"
+  },
+  {
    "meter": 199.0,
    "art": "bruch"
+  },
+  {
+   "meter": 206.1,
+   "art": "tier",
+   "sorte": "spuckfisch",
+   "hoehe": 3.8
   },
   {
    "meter": 212.5,
@@ -152,6 +212,17 @@
    "art": "bruch"
   },
   {
+   "meter": 222.2,
+   "art": "tier",
+   "sorte": "eisenschnecke"
+  },
+  {
+   "meter": 226.9,
+   "art": "tier",
+   "sorte": "spuckfisch",
+   "hoehe": 3.8
+  },
+  {
    "meter": 231.8,
    "art": "bruch"
   },
@@ -161,8 +232,18 @@
    "hoehe": 6.4
   },
   {
+   "meter": 240.2,
+   "art": "tier",
+   "sorte": "eisenschnecke"
+  },
+  {
    "meter": 249.0,
    "art": "bruch"
+  },
+  {
+   "meter": 254.3,
+   "art": "tier",
+   "sorte": "eisenschnecke"
   },
   {
    "meter": 258.5,
@@ -191,6 +272,11 @@
   {
    "meter": 280.0,
    "art": "bruch"
+  },
+  {
+   "meter": 284.1,
+   "art": "tier",
+   "sorte": "glutaal"
   },
   {
    "meter": 293.5,

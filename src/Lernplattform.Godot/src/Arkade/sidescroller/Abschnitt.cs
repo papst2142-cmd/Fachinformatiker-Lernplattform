@@ -165,6 +165,41 @@ public sealed record Werte
     public int ArmTreffer { get; init; }
     public float SchlagPause { get; init; }
     public float SchlagWarnung { get; init; }
+    /// <summary>Tiere ab ARK-62: Warnung, Pause zwischen zwei Angriffen, so lange bleibt ein vertriebenes Tier zurueck.</summary>
+    public float TierWarnung { get; init; }
+    public float TierPause { get; init; }
+    public float TierZurueck { get; init; }
+    /// <summary>Muraene und Viperfisch: so weit schnellen sie vor.</summary>
+    public float MuraeneWeite { get; init; }
+    public float ViperWeite { get; init; }
+    /// <summary>Kugelfisch: so nah blaeht er sich auf, so lange dauert das.</summary>
+    public float KugelNah { get; init; }
+    public float KugelBlaeht { get; init; }
+    public float BarrakudaWarnung { get; init; }
+    public float BarrakudaTempo { get; init; }
+    public float RobbeTempo { get; init; }
+    public float RobbeStoss { get; init; }
+    public float RobbeDauer { get; init; }
+    public float HaiTempo { get; init; }
+    public float HaiDauer { get; init; }
+    /// <summary>Loewenmaehne: so lange bleiben die Faeden nach einem Schallring oben, so lange wachsen sie wieder herab.</summary>
+    public float MaehneZu { get; init; }
+    public float MaehneWaechst { get; init; }
+    public float GlutHoch { get; init; }
+    public float SchneckeTempo { get; init; }
+    /// <summary>Spuckfisch: alle so viele Sekunden eine Glutblase, so lange fliegt sie bis zum Ziel.</summary>
+    public float SpuckTakt { get; init; }
+    public float SpuckFlug { get; init; }
+    /// <summary>Staatsqualle: halbe Hoehe der Luecke, so lange bleibt ein Riss offen.</summary>
+    public float StaatsLuecke { get; init; }
+    public float StaatsRiss { get; init; }
+    /// <summary>So viel Fahrt bleibt mit Muell in der Schraube (0 bis 1).</summary>
+    public float MuellFahrt { get; init; }
+    public float KormoranWarnung { get; init; }
+    public float KormoranTempo { get; init; }
+    /// <summary>Wollhandkrabben: Tempo, alle so viele Sekunden graben sie einen Bruch frei.</summary>
+    public float WollTempo { get; init; }
+    public float WollReisst { get; init; }
 
     public static Werte Lesen(string json) => Daten.Lesen<Werte>(json);
 }
@@ -233,7 +268,7 @@ public sealed record Abschnitt
     public Kulissenplan Kulisse { get; init; } = new();
 
     public static readonly IReadOnlySet<string> Arten = new HashSet<string>(StringComparer.Ordinal) { "bruch", "krabbe", "qualle", "mine", "kiste", "netz", "anker", "tang", "ventil", "bohrer", "stroemung", "knaeuel", "hinweis",
-        "faellt", "eisfinger", "kiel", "bims", "koeder", "sog", "boss" };
+        "faellt", "eisfinger", "kiel", "bims", "koeder", "sog", "boss", "tier" };
 
     /// <summary>Erlaubte Sorten je Art.</summary>
     public static readonly IReadOnlyDictionary<string, string[]> Sorten = new Dictionary<string, string[]>(StringComparer.Ordinal)
@@ -241,6 +276,7 @@ public sealed record Abschnitt
         ["faellt"] = ["zapfen", "container"],
         ["sog"] = ["welle", "schraube", "bagger"],
         ["boss"] = ["eisberg", "feuerberg", "lichtfaenger", "krake"],
+        ["tier"] = ["muraene", "kugelfisch", "barrakuda", "robbe", "hai", "maehne", "glutaal", "eisenschnecke", "spuckfisch", "viperfisch", "schleimaal", "staatsqualle", "muell", "kormoran", "wollkrabbe"],
     };
 
     public bool Nacht => Licht != "tag";

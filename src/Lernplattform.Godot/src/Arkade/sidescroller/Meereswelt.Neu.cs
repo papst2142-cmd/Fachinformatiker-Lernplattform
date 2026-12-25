@@ -25,6 +25,8 @@ public sealed partial class Meereswelt
         ("zapfen", 10), ("kruste", 8), ("frost", 16), ("kiel", 2), ("bims", 10), ("koeder_klein", 6), ("koederlicht", 8), ("welle", 6), ("schiffsschraube", 2), ("baggerkopf", 2),
         ("eisberg", 1), ("riss", 3), ("brocken", 20), ("schlot_gross", 3), ("deckel", 3), ("deckel_zu", 3), ("lavabombe", 8), ("faenger", 1), ("kiefer", 1), ("krake", 1), ("tentakel", 180), ("saugnapf", 60),
         ("auge", 2), ("spalte", 5), ("geroell", 4), ("rauch", 90),
+        ("g_muraene", 1), ("g_muraenenfels", 1), ("g_kugelfisch", 1), ("g_barrakuda", 8), ("g_robbe", 1), ("g_hai", 1), ("g_maehne", 1), ("g_glutaal", 1), ("g_eisenschnecke", 1),
+        ("g_spuckfisch", 1), ("g_glutblase", 3), ("g_viperfisch", 1), ("g_schleimaal", 1), ("g_schleim", 4), ("g_staatsglied", 18), ("g_muell", 2), ("g_kormoran", 1), ("g_blase", 6), ("g_wollkrabbe", 5),
     ];
 
     /// <summary>Kulisse der neuen Landschaften: bei Nacht so dunkel wie Fels und Klippen.</summary>

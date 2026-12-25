@@ -25,6 +25,12 @@
    "art": "bruch"
   },
   {
+   "meter": 35.0,
+   "art": "tier",
+   "sorte": "muell",
+   "hoehe": 3.2
+  },
+  {
    "meter": 40,
    "art": "kiste",
    "hoehe": 6.4
@@ -41,6 +47,12 @@
   {
    "meter": 55.4,
    "art": "bruch"
+  },
+  {
+   "meter": 67.7,
+   "art": "tier",
+   "sorte": "muell",
+   "hoehe": 3.2
   },
   {
    "meter": 72.4,
@@ -95,6 +107,11 @@
    "art": "bruch"
   },
   {
+   "meter": 165.0,
+   "art": "tier",
+   "sorte": "wollkrabbe"
+  },
+  {
    "meter": 174.9,
    "art": "bruch"
   },
@@ -125,6 +142,11 @@
    "art": "bruch"
   },
   {
+   "meter": 226.0,
+   "art": "tier",
+   "sorte": "kormoran"
+  },
+  {
    "meter": 230,
    "art": "kiste",
    "hoehe": 6.4
@@ -143,6 +165,11 @@
    "art": "bruch"
   },
   {
+   "meter": 254.3,
+   "art": "tier",
+   "sorte": "kormoran"
+  },
+  {
    "meter": 264.5,
    "art": "bruch"
   },
@@ -154,6 +181,11 @@
   {
    "meter": 280.9,
    "art": "bruch"
+  },
+  {
+   "meter": 292.0,
+   "art": "tier",
+   "sorte": "wollkrabbe"
   },
   {
    "meter": 295.6,

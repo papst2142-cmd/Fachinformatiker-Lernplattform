@@ -16,8 +16,19 @@
  ],
  "vorkommen": [
   {
+   "meter": 22.0,
+   "art": "tier",
+   "sorte": "staatsqualle"
+  },
+  {
    "meter": 26,
    "art": "bruch"
+  },
+  {
+   "meter": 29.9,
+   "art": "tier",
+   "sorte": "viperfisch",
+   "hoehe": 2.4
   },
   {
    "meter": 39.3,
@@ -29,8 +40,19 @@
    "hoehe": 3.6
   },
   {
+   "meter": 48.0,
+   "art": "tier",
+   "sorte": "viperfisch",
+   "hoehe": 2.4
+  },
+  {
    "meter": 55.8,
    "art": "bruch"
+  },
+  {
+   "meter": 65.2,
+   "art": "tier",
+   "sorte": "staatsqualle"
   },
   {
    "meter": 71.9,
@@ -43,12 +65,22 @@
    "farbe": "#ff6ad5"
   },
   {
+   "meter": 78.0,
+   "art": "tier",
+   "sorte": "staatsqualle"
+  },
+  {
    "meter": 84.2,
    "art": "bruch"
   },
   {
    "meter": 100.4,
    "art": "bruch"
+  },
+  {
+   "meter": 100.4,
+   "art": "tier",
+   "sorte": "schleimaal"
   },
   {
    "meter": 104,
@@ -60,8 +92,19 @@
    "art": "bruch"
   },
   {
+   "meter": 115.2,
+   "art": "tier",
+   "sorte": "schleimaal"
+  },
+  {
    "meter": 126.5,
    "art": "bruch"
+  },
+  {
+   "meter": 131.6,
+   "art": "tier",
+   "sorte": "viperfisch",
+   "hoehe": 2.4
   },
   {
    "meter": 160,

@@ -80,6 +80,14 @@ public enum Ereignis
     ArmLos,
     Tinte,
     AugenAuf,
+    // Tiere ab ARK-62
+    TierKommt,
+    TierWarnt,
+    TierZurueck,
+    TierStupst,
+    TierGegriffen,
+    BlasePlatzt,
+    RingGeschluckt,
     Geschafft,
     Verloren,
 }
@@ -420,7 +428,7 @@ public sealed partial class Regeln
             Werfen(last, e.Ziel);
             return;
         }
-        if (neu && AmBruch is null && NaechsterBruch() is null && (DeckelGreifen() || KoederGreifen()))
+        if (neu && AmBruch is null && NaechsterBruch() is null && (DeckelGreifen() || KoederGreifen() || TierGreifen()))
         {
             return;
         }
@@ -515,7 +523,7 @@ public sealed partial class Regeln
 
     /// <summary>Der naechste offene Bruch in Reichweite des Arms oder null.</summary>
     public Bruch? NaechsterBruch() => _brueche
-        .Where(b => !b.Geflickt && !b.Vorbei && !b.Vereist && MathF.Abs(BruchX(b) - BootX) <= (b.Schwingt ? 0.7f : _w.FlickReichweite) && BootY - _a.KabelHoehe(b.Meter) <= _w.FlickHoehe)
+        .Where(b => !b.Geflickt && !b.Vorbei && !b.Vereist && !UnterAal(b) && MathF.Abs(BruchX(b) - BootX) <= (b.Schwingt ? 0.7f : _w.FlickReichweite) && BootY - _a.KabelHoehe(b.Meter) <= _w.FlickHoehe)
         .MinBy(b => MathF.Abs(BruchX(b) - BootX));
 
     /// <summary>Die naechste treibende Mine in Reichweite des Arms oder null.</summary>
@@ -594,7 +602,7 @@ public sealed partial class Regeln
         else
         {
             // im Netz haengt das Boot fast fest, waehrend das Bild weiterwandert
-            var frei = (ImNetz is null ? 1f : _w.NetzFahrt) * (_amDeckel is null ? 1f : 0.6f);
+            var frei = (ImNetz is null ? 1f : _w.NetzFahrt) * (_amDeckel is null ? 1f : 0.6f) * (MuellHaengt ? _w.MuellFahrt : 1f);
             StroemungSpueren();
             SogSpueren();
             BootX += ((Haelt ? 0 : Tempo) + BootVX + StromX + SogX) * frei * Takt;
@@ -742,6 +750,7 @@ public sealed partial class Regeln
             BimsRing(r, radius);
             KoederRing(r, radius);
             BossRing(r, radius);
+            TiereRing(r, radius);
         }
         _ringe.RemoveAll(r => r.Weg >= _w.RingWeite);
     }

@@ -16,6 +16,12 @@
  ],
  "vorkommen": [
   {
+   "meter": 20.0,
+   "art": "tier",
+   "sorte": "robbe",
+   "hoehe": 3.0
+  },
+  {
    "meter": 26,
    "art": "bruch",
    "vereist": true
@@ -39,6 +45,12 @@
    "meter": 62,
    "art": "kiste",
    "hoehe": 6.4
+  },
+  {
+   "meter": 67.7,
+   "art": "tier",
+   "sorte": "robbe",
+   "hoehe": 3.0
   },
   {
    "meter": 72.8,
@@ -80,9 +92,20 @@
    "art": "krabbe"
   },
   {
+   "meter": 135.9,
+   "art": "tier",
+   "sorte": "robbe",
+   "hoehe": 3.0
+  },
+  {
    "meter": 142.5,
    "art": "bruch",
    "vereist": false
+  },
+  {
+   "meter": 146.5,
+   "art": "tier",
+   "sorte": "maehne"
   },
   {
    "meter": 158.6,
@@ -93,6 +116,16 @@
    "meter": 160,
    "art": "kiste",
    "hoehe": 6.4
+  },
+  {
+   "meter": 165.0,
+   "art": "tier",
+   "sorte": "maehne"
+  },
+  {
+   "meter": 169.2,
+   "art": "tier",
+   "sorte": "maehne"
   },
   {
    "meter": 174.2,
@@ -118,6 +151,12 @@
    "meter": 205.5,
    "art": "bruch",
    "vereist": false
+  },
+  {
+   "meter": 210.5,
+   "art": "tier",
+   "sorte": "hai",
+   "hoehe": 2.0
   },
   {
    "meter": 215,
@@ -149,9 +188,21 @@
    "vereist": true
   },
   {
+   "meter": 252.3,
+   "art": "tier",
+   "sorte": "hai",
+   "hoehe": 2.0
+  },
+  {
    "meter": 263.5,
    "art": "bruch",
    "vereist": false
+  },
+  {
+   "meter": 268.6,
+   "art": "tier",
+   "sorte": "hai",
+   "hoehe": 2.0
   },
   {
    "meter": 275.8,

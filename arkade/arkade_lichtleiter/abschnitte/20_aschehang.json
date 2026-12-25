@@ -25,6 +25,12 @@
    "art": "bruch"
   },
   {
+   "meter": 37.0,
+   "art": "tier",
+   "sorte": "spuckfisch",
+   "hoehe": 3.8
+  },
+  {
    "meter": 42.1,
    "art": "bruch"
   },
@@ -41,6 +47,11 @@
    "meter": 66,
    "art": "bohrer",
    "hoehe": 6.5
+  },
+  {
+   "meter": 69.7,
+   "art": "tier",
+   "sorte": "glutaal"
   },
   {
    "meter": 73.9,
@@ -68,6 +79,11 @@
    "art": "bruch"
   },
   {
+   "meter": 125.0,
+   "art": "tier",
+   "sorte": "glutaal"
+  },
+  {
    "meter": 130,
    "art": "kiste",
    "hoehe": 6.4
@@ -86,12 +102,24 @@
    "art": "bruch"
   },
   {
+   "meter": 157.0,
+   "art": "tier",
+   "sorte": "spuckfisch",
+   "hoehe": 3.8
+  },
+  {
    "meter": 161.5,
    "art": "bruch"
   },
   {
    "meter": 165,
    "art": "krabbe"
+  },
+  {
+   "meter": 171.2,
+   "art": "tier",
+   "sorte": "spuckfisch",
+   "hoehe": 3.8
   },
   {
    "meter": 175.1,
@@ -105,6 +133,11 @@
   {
    "meter": 189.0,
    "art": "bruch"
+  },
+  {
+   "meter": 198.5,
+   "art": "tier",
+   "sorte": "eisenschnecke"
   },
   {
    "meter": 202.6,
@@ -137,6 +170,11 @@
    "art": "krabbe"
   },
   {
+   "meter": 252.3,
+   "art": "tier",
+   "sorte": "eisenschnecke"
+  },
+  {
    "meter": 258.5,
    "art": "bruch"
   },
@@ -157,6 +195,11 @@
   {
    "meter": 284.1,
    "art": "bruch"
+  },
+  {
+   "meter": 288.0,
+   "art": "tier",
+   "sorte": "glutaal"
   },
   {
    "meter": 297.4,

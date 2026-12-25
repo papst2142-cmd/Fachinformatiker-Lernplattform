@@ -26,5 +26,9 @@
   "boss_frist": 14, "punkte_boss": 1000, "eisberg_reisst": 6, "riss_leuchtet": 3.5, "riss_dunkel": 2.5,
   "schlot_warm": 2.6, "schlot_heiss": 2.0, "schlot_pause": 2.2, "bombe_flug": 1.7, "bombe_weite": 1.2,
   "faenger_lauert": 4.5, "faenger_naht": 4.0, "faenger_geblendet": 3, "faenger_reisst": 7,
-  "arm_treffer": 4, "schlag_pause": 4.2, "schlag_warnung": 1.5
+  "arm_treffer": 4, "schlag_pause": 4.2, "schlag_warnung": 1.5,
+  "tier_warnung": 0.7, "tier_pause": 1.6, "tier_zurueck": 5, "muraene_weite": 3.2, "viper_weite": 3.6, "kugel_nah": 4.2, "kugel_blaeht": 0.8,
+  "barrakuda_warnung": 1.4, "barrakuda_tempo": 13, "robbe_tempo": 4, "robbe_stoss": 7, "robbe_dauer": 30, "hai_tempo": 1.4, "hai_dauer": 40,
+  "maehne_zu": 4, "maehne_waechst": 3.5, "glut_hoch": 3.2, "schnecke_tempo": 1.6, "spuck_takt": 2.6, "spuck_flug": 1.5, "staats_luecke": 1.1, "staats_riss": 3.5,
+  "muell_fahrt": 0.6, "kormoran_warnung": 1.3, "kormoran_tempo": 10, "woll_tempo": 0.9, "woll_reisst": 6
 }

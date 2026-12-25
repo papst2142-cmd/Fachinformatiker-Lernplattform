@@ -336,6 +336,7 @@ public sealed partial class Meereswelt : Node3D
         LandschaftZeigen(r, mitte);
         NeueGefahrenZeigen(r);
         BossZeigen(r);
+        SchauZeigen(r);
         LichterZeigen(dt);
         foreach (var s in _scharen.Values)
         {

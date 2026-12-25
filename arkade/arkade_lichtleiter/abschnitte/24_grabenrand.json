@@ -27,6 +27,11 @@
    "art": "bruch"
   },
   {
+   "meter": 36.0,
+   "art": "tier",
+   "sorte": "staatsqualle"
+  },
+  {
    "meter": 43.5,
    "art": "bruch"
   },
@@ -38,6 +43,12 @@
   {
    "meter": 61.2,
    "art": "bruch"
+  },
+  {
+   "meter": 67.7,
+   "art": "tier",
+   "sorte": "viperfisch",
+   "hoehe": 2.4
   },
   {
    "meter": 72,
@@ -75,12 +86,28 @@
    "hoehe": 3.4
   },
   {
+   "meter": 131.9,
+   "art": "tier",
+   "sorte": "viperfisch",
+   "hoehe": 2.4
+  },
+  {
    "meter": 136.4,
    "art": "bruch"
   },
   {
+   "meter": 136.4,
+   "art": "tier",
+   "sorte": "schleimaal"
+  },
+  {
    "meter": 149.2,
    "art": "bruch"
+  },
+  {
+   "meter": 157.0,
+   "art": "tier",
+   "sorte": "staatsqualle"
   },
   {
    "meter": 162,
@@ -99,6 +126,12 @@
    "meter": 180,
    "art": "kiste",
    "hoehe": 6.6
+  },
+  {
+   "meter": 184.0,
+   "art": "tier",
+   "sorte": "viperfisch",
+   "hoehe": 2.4
   },
   {
    "meter": 190.3,
@@ -133,6 +166,11 @@
   {
    "meter": 246.0,
    "art": "bruch"
+  },
+  {
+   "meter": 246.0,
+   "art": "tier",
+   "sorte": "schleimaal"
   },
   {
    "meter": 252,

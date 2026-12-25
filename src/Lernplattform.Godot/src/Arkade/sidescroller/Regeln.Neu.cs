@@ -130,6 +130,7 @@ public sealed partial class Regeln
             case "koeder": _koeder.Add(new Koeder(v.Meter, v.Hoehe)); return true;
             case "sog": _soege.Add(new Sog(v.Meter, v.Laenge, v.Kraft[0], v.Kraft[1], v.Sorte, (v.Takt ?? v.Meter) % _w.SogUmlauf)); return true;
             case "boss": _boss = new Boss(v.Meter, v.Sorte); return true;
+            case "tier": TierDazu(v); return true;
             default: return false;
         }
     }
@@ -142,6 +143,7 @@ public sealed partial class Regeln
         BimsBewegen();
         KoederBewegen();
         BossBewegen();
+        TiereBewegen();
     }
 
     // ---------- Fallen ----------
@@ -503,5 +505,6 @@ public sealed partial class Regeln
             .Concat(_bims.Where(b => b is { Weg: false, Wach: true }).Select(BimsOrt))
             .Concat(_finger.Where(f => f.Laenge > 0.5f).Select(f => (f.X, Math.Clamp(BootY, FingerSpitze(f) + 0.4f, MathF.Max(FingerSpitze(f) + 0.4f, Eisdecke - 0.5f)))))
             .Concat(_faller.Where(f => f is { Zustand: FallZustand.Zittert, Container: false }).Select(f => (f.X, f.Y - 1.2f)))
-            .Concat(BossRingziele());
+            .Concat(BossRingziele())
+            .Concat(TierRingziele());
 }

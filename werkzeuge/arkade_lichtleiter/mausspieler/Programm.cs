@@ -51,6 +51,9 @@ void Zeigen(float x, float y)
     }
 }
 
+// Titel der letzten Ergebnistafel: danach richtet sich der Knopf auf der Wissen-Karte
+var ergebnis = "";
+
 void Tafel(string zeile)
 {
     var teile = zeile.Split('|');
@@ -65,20 +68,25 @@ void Tafel(string zeile)
         // mit --alles-offen steht die Endlosfahrt schon auf der Starttafel, sonst kommt sie nach der ganzen Reise
         "Lichtleiter" => endlos && knoepfe.Any(k => k.Text == "Endlosfahrt") ? Knopf("Endlosfahrt") : Knopf(stufe),
         "Signal verloren" => Knopf("Noch einmal"),
-        "Das Signal ist durch!" => Knopf("Weiter"),
+        // nach dem Schaffen erst das Ergebnis mit "Weiter", dann die Karte "Hast du schon gewusst?" mit den Knoepfen fuer den naechsten Schritt (ARK-62 Frage 1 a)
+        "Das Signal ist durch!" or "Signal angekommen!" or "Die Vulkaninsel leuchtet!" or "Die Stadt ist online!" => Knopf("Weiter"),
         // nach 10 und 20 geht die Reise im naechsten Meer weiter, nach 30 ist sie zu Ende
-        "Signal angekommen!" or "Die Vulkaninsel leuchtet!" => endlos ? Knopf("Endlosfahrt") : Knopf("Weiter"),
-        "Die Stadt ist online!" => endlos ? Knopf("Endlosfahrt") : Knopf("Zurück"),
+        "Hast du schon gewusst?" when ergebnis is "Signal angekommen!" or "Die Vulkaninsel leuchtet!" => endlos ? Knopf("Endlosfahrt") : Knopf("Weiter"),
+        "Hast du schon gewusst?" when ergebnis == "Die Stadt ist online!" => endlos ? Knopf("Endlosfahrt") : Knopf("Zurück"),
+        "Hast du schon gewusst?" => Knopf("Weiter"),
         "Ende der Endlosfahrt" => Knopf("Zurück"),
         "Pause" => Knopf("Weiter"),
         _ => knoepfe[zufall.Next(knoepfe.Count)],
     };
+    var wissen = teile[0] == "Hast du schon gewusst?";
+    ergebnis = wissen ? ergebnis : teile[0];
     fertig = wahl.Text.StartsWith("Zurück", StringComparison.Ordinal);
     verloren += teile[0] == "Signal verloren" ? 1 : 0;
     klicks++;
     Console.WriteLine($"TAFEL „{teile[0]}“: Klick auf „{wahl.Text}“");
     // erst hinfahren, dann druecken wie von Hand
-    hand.WriteLine($"mousemove {wahl.X} {wahl.Y}\nsleep 0.25\nmousedown 1\nsleep 0.12\nmouseup 1");
+    // die Knoepfe der Wissen-Karte nehmen erst nach 1 s einen Druck an: so lange liest ein Mensch
+    hand.WriteLine($"mousemove {wahl.X} {wahl.Y}\nsleep {(wissen ? "1.2" : "0.25")}\nmousedown 1\nsleep 0.12\nmouseup 1");
     maus = (-100, -100);
 }
 

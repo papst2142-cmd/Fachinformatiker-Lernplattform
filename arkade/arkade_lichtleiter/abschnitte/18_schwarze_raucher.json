@@ -21,9 +21,20 @@
    "verdeckt": true
   },
   {
+   "meter": 30.0,
+   "art": "tier",
+   "sorte": "spuckfisch",
+   "hoehe": 3.8
+  },
+  {
    "meter": 41.1,
    "art": "bruch",
    "verdeckt": false
+  },
+  {
+   "meter": 48.4,
+   "art": "tier",
+   "sorte": "eisenschnecke"
   },
   {
    "meter": 58.0,
@@ -36,6 +47,11 @@
    "hoehe": 8
   },
   {
+   "meter": 69.7,
+   "art": "tier",
+   "sorte": "glutaal"
+  },
+  {
    "meter": 75.7,
    "art": "bruch",
    "verdeckt": false
@@ -44,6 +60,11 @@
    "meter": 89.5,
    "art": "bruch",
    "verdeckt": true
+  },
+  {
+   "meter": 95.3,
+   "art": "tier",
+   "sorte": "eisenschnecke"
   },
   {
    "meter": 100,
@@ -80,14 +101,30 @@
    "verdeckt": true
   },
   {
+   "meter": 159.0,
+   "art": "tier",
+   "sorte": "spuckfisch",
+   "hoehe": 3.8
+  },
+  {
    "meter": 163.1,
    "art": "bruch",
    "verdeckt": false
   },
   {
+   "meter": 172.2,
+   "art": "tier",
+   "sorte": "eisenschnecke"
+  },
+  {
    "meter": 177.4,
    "art": "bruch",
    "verdeckt": true
+  },
+  {
+   "meter": 189.5,
+   "art": "tier",
+   "sorte": "glutaal"
   },
   {
    "meter": 193.9,
@@ -103,6 +140,12 @@
    "meter": 207.4,
    "art": "bruch",
    "verdeckt": true
+  },
+  {
+   "meter": 212.8,
+   "art": "tier",
+   "sorte": "spuckfisch",
+   "hoehe": 3.8
   },
   {
    "meter": 220,
@@ -124,9 +167,24 @@
    "hoehe": 8
   },
   {
+   "meter": 243.8,
+   "art": "tier",
+   "sorte": "glutaal"
+  },
+  {
+   "meter": 248.3,
+   "art": "tier",
+   "sorte": "eisenschnecke"
+  },
+  {
    "meter": 253.4,
    "art": "bruch",
    "verdeckt": false
+  },
+  {
+   "meter": 266.6,
+   "art": "tier",
+   "sorte": "glutaal"
   },
   {
    "meter": 271.0,
@@ -141,6 +199,12 @@
    "meter": 285.5,
    "art": "bruch",
    "verdeckt": false
+  },
+  {
+   "meter": 289.1,
+   "art": "tier",
+   "sorte": "spuckfisch",
+   "hoehe": 3.8
   }
  ],
  "kulisse": {

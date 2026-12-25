@@ -47,6 +47,12 @@
    "sorte": "zapfen"
   },
   {
+   "meter": 69.7,
+   "art": "tier",
+   "sorte": "robbe",
+   "hoehe": 3.0
+  },
+  {
    "meter": 73.6,
    "art": "bruch"
   },
@@ -100,6 +106,11 @@
    "art": "krabbe"
   },
   {
+   "meter": 159.0,
+   "art": "tier",
+   "sorte": "maehne"
+  },
+  {
    "meter": 162.9,
    "art": "bruch"
   },
@@ -151,6 +162,12 @@
    "meter": 238,
    "art": "faellt",
    "sorte": "zapfen"
+  },
+  {
+   "meter": 246.3,
+   "art": "tier",
+   "sorte": "hai",
+   "hoehe": 2.0
   },
   {
    "meter": 251.6,

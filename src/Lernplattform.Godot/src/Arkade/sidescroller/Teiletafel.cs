@@ -14,8 +14,10 @@ public sealed partial class Teiletafel : VBoxContainer
     private static readonly Color Voll = Color.FromHtml("#ffd24a"), Feld = new(0f, 0.1f, 0.16f), Leer = new(1, 1, 1, 0.25f);
 
     /// <param name="teile">Kennung, Name und Stufe (1 oder 2) jedes eingebauten Teils, in der Reihenfolge des Einbaus.</param>
+    /// <param name="alleNamen">Namen aller Teile, die es gibt: fuer jedes ein Feld (noch nicht eingebaute leer und blass), und nach ihnen richtet sich die Schrift.
+    /// So hat die Tafel immer dieselbe Groesse, ob wenig oder alles eingebaut ist (ARK-59, ARK-62a).</param>
     /// <param name="kopf">Zeile ueber den Feldern (Gesamtzahl).</param>
-    public Teiletafel(IReadOnlyList<(string Kennung, string Name, int Stufe)> teile, string kopf, float m, float breite, Color hell)
+    public Teiletafel(IReadOnlyList<(string Kennung, string Name, int Stufe)> teile, IReadOnlyList<string> alleNamen, string kopf, float m, float breite, Color hell)
     {
         AddThemeConstantOverride("separation", (int)(8 * m));
         var titel = new Label { Text = kopf, HorizontalAlignment = HorizontalAlignment.Center, CustomMinimumSize = new Vector2(breite, 0), AutowrapMode = TextServer.AutowrapMode.WordSmart };
@@ -31,24 +33,28 @@ public sealed partial class Teiletafel : VBoxContainer
         // Eine Schriftgroesse fuer alle Namen: so gross wie moeglich, aber jedes Wort passt ganz ins Feld (nie mitten im Wort getrennt).
         var platz = feldBreite - (8 * m);
         var groesse = (int)(14 * m);
-        while (groesse > 6 && teile.Any(t => t.Name.Split(' ').Any(w => ThemeDB.FallbackFont.GetStringSize(w, HorizontalAlignment.Left, -1, groesse).X > platz)))
+        while (groesse > 6 && alleNamen.Any(n => n.Split(' ').Any(w => ThemeDB.FallbackFont.GetStringSize(w, HorizontalAlignment.Left, -1, groesse).X > platz)))
         {
             groesse--;
         }
 
-        foreach (var (kennung, name, stufe) in teile)
+        // jedes Feld gleich hoch: Platz fuer zwei Zeilen Namen
+        var zeilen = 2 * ThemeDB.FallbackFont.GetHeight(groesse);
+        foreach (var (kennung, name, stufe) in teile.Concat(Enumerable.Repeat(("", "", 0), Math.Max(0, alleNamen.Count - teile.Count))))
         {
             var feld = new PanelContainer { CustomMinimumSize = new Vector2(feldBreite, 0) };
             var kasten = new StyleBoxFlat { BgColor = Feld, CornerDetail = 4 };
             kasten.SetCornerRadiusAll((int)(10 * m));
             kasten.SetBorderWidthAll((int)Mathf.Max(1, (stufe >= 2 ? 3 : 1) * m));
-            kasten.BorderColor = stufe >= 2 ? Voll : new Color(hell, 0.35f);
+            kasten.BorderColor = stufe >= 2 ? Voll : stufe == 0 ? Leer : new Color(hell, 0.35f);
+            kasten.BgColor = stufe == 0 ? new Color(Feld, 0.45f) : Feld;
             kasten.SetContentMarginAll(4 * m);
             feld.AddThemeStyleboxOverride("panel", kasten);
             var innen = new VBoxContainer();
             innen.AddThemeConstantOverride("separation", (int)(2 * m));
-            innen.AddChild(new Symbol(kennung, stufe, m, hell) { CustomMinimumSize = new Vector2(feldBreite - (8 * m), 54 * m) });
-            var schrift = new Label { Text = name, HorizontalAlignment = HorizontalAlignment.Center, AutowrapMode = TextServer.AutowrapMode.WordSmart, CustomMinimumSize = new Vector2(feldBreite - (8 * m), 0) };
+            // ein noch freier Platz: leeres Feld in Symbolgroesse, ohne Punkte
+            innen.AddChild(stufe == 0 ? new Control { CustomMinimumSize = new Vector2(feldBreite - (8 * m), 54 * m) } : new Symbol(kennung, stufe, m, hell) { CustomMinimumSize = new Vector2(feldBreite - (8 * m), 54 * m) });
+            var schrift = new Label { Text = name, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center, AutowrapMode = TextServer.AutowrapMode.WordSmart, CustomMinimumSize = new Vector2(feldBreite - (8 * m), zeilen) };
             schrift.AddThemeFontSizeOverride("font_size", groesse);
             schrift.AddThemeColorOverride("font_color", stufe >= 2 ? Voll : Colors.White);
             innen.AddChild(schrift);

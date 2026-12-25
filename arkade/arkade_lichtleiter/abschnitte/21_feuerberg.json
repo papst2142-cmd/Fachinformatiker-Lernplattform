@@ -16,8 +16,19 @@
  ],
  "vorkommen": [
   {
+   "meter": 20.0,
+   "art": "tier",
+   "sorte": "eisenschnecke"
+  },
+  {
    "meter": 26,
    "art": "bruch"
+  },
+  {
+   "meter": 35.2,
+   "art": "tier",
+   "sorte": "spuckfisch",
+   "hoehe": 3.8
   },
   {
    "meter": 40,
@@ -29,8 +40,18 @@
    "art": "bruch"
   },
   {
+   "meter": 47.0,
+   "art": "tier",
+   "sorte": "glutaal"
+  },
+  {
    "meter": 57.6,
    "art": "bruch"
+  },
+  {
+   "meter": 62.0,
+   "art": "tier",
+   "sorte": "glutaal"
   },
   {
    "meter": 65.5,
@@ -47,6 +68,17 @@
    "art": "bruch"
   },
   {
+   "meter": 78.5,
+   "art": "tier",
+   "sorte": "eisenschnecke"
+  },
+  {
+   "meter": 85.0,
+   "art": "tier",
+   "sorte": "spuckfisch",
+   "hoehe": 3.8
+  },
+  {
    "meter": 89.6,
    "art": "bruch"
   },
@@ -58,6 +90,11 @@
   {
    "meter": 102.1,
    "art": "bruch"
+  },
+  {
+   "meter": 109.8,
+   "art": "tier",
+   "sorte": "glutaal"
   },
   {
    "meter": 117.0,
@@ -74,8 +111,18 @@
    "hoehe": 5.2
   },
   {
+   "meter": 124.5,
+   "art": "tier",
+   "sorte": "glutaal"
+  },
+  {
    "meter": 133.4,
    "art": "bruch"
+  },
+  {
+   "meter": 139.0,
+   "art": "tier",
+   "sorte": "eisenschnecke"
   },
   {
    "meter": 149.6,
@@ -85,6 +132,12 @@
    "meter": 150,
    "art": "ventil",
    "hoehe": 8
+  },
+  {
+   "meter": 162.0,
+   "art": "tier",
+   "sorte": "spuckfisch",
+   "hoehe": 3.8
   },
   {
    "meter": 190,

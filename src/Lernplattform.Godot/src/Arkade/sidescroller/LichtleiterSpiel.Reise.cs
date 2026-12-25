@@ -112,13 +112,11 @@ public partial class LichtleiterSpiel
     /// </summary>
     private Func<float, float, Control>? EingebautTafel()
     {
-        if (_lauf.Teile.Count == 0)
-        {
-            return null;
-        }
+        // auch vor dem ersten Teil: dieselbe Tafel mit lauter freien Plaetzen, damit das Fenster immer gleich gross ist (ARK-59)
+        var alle = _ausbau.Teile.Select(t => t.Name).ToList();
         var teile = Eingebaut.GroupBy(t => t.Kennung).Select(g => (g.Key, g.First().Name, Math.Min(2, g.Count()))).ToList();
         var kopf = string.Format(_texte["ausbau_stand"], teile.Count, _ausbau.Teile.Count, teile.Count(t => t.Item3 >= 2));
-        return (m, breite) => new Teiletafel(teile, kopf, m, breite, Color.FromHtml("#2fe0fa"));
+        return (m, breite) => new Teiletafel(teile, alle, kopf, m, breite, Color.FromHtml("#2fe0fa"));
     }
 
     /// <summary>Eins von drei Teilen, danach geht es sofort weiter.</summary>
@@ -228,7 +226,8 @@ public partial class LichtleiterSpiel
             return;
         }
         var neu = BestwertMerken(BestwertName(_mission, r.Ruhig), r.Punkte);
-        List<string> zeilen = [string.Format(_texte["punkte"], r.Punkte), neu ? _texte["bestwert_neu"] : string.Format(_texte["bestwert"], BestwerteLesen().GetValueOrDefault(BestwertName(_mission, r.Ruhig))), _texte[r.Abschnitt.Wissen]];
+        List<string> zeilen = [string.Format(_texte["punkte"], r.Punkte), neu ? _texte["bestwert_neu"] : string.Format(_texte["bestwert"], BestwerteLesen().GetValueOrDefault(BestwertName(_mission, r.Ruhig)))];
+        var satz = _texte[r.Abschnitt.Wissen];
         if (r.Abschnitt.Erfolg.Length > 0)
         {
             Erfolg(r.Abschnitt.Erfolg);
@@ -247,7 +246,7 @@ public partial class LichtleiterSpiel
         {
             Ablegen<Lauf>(Reisestand, null);
             zeilen.Add(_texte["endlos_alle"]);
-            _anzeige.TafelZeigen(_texte["angekommen_30"], zeilen, false, [new(_texte["endlos"], EndlosBeginnen)], [wieder, karte], [halle]);
+            MitWissen(_texte["angekommen_30"], zeilen, satz, [new(_texte["endlos"], EndlosBeginnen)], [wieder, karte], [halle]);
             return;
         }
         if (r.Abschnitt.Nummer % Reise.JeMeer == 0)
@@ -255,12 +254,20 @@ public partial class LichtleiterSpiel
             // Schluss eines Meers: die Reise bleibt liegen, es geht im naechsten Meer weiter
             ReiseMerken(naechster);
             zeilen.Add(_texte[r.Abschnitt.Nummer == Reise.JeMeer ? "endlos_offen" : "meer_weiter"]);
-            _anzeige.TafelZeigen(_texte[r.Abschnitt.Nummer == Reise.JeMeer ? "angekommen" : "angekommen_20"], zeilen, false,
+            MitWissen(_texte[r.Abschnitt.Nummer == Reise.JeMeer ? "angekommen" : "angekommen_20"], zeilen, satz,
                 [new(string.Format(_texte["weiter_nach"], naechster.Nummer, Station(naechster.Nummer).Name), () => Fortsetzen(naechster))], [new(_texte["endlos"], EndlosBeginnen), wieder], [karte, halle]);
             return;
         }
         ReiseMerken(naechster);
-        _anzeige.TafelZeigen(_texte["geschafft"], zeilen, false, [new(string.Format(_texte["weiter_nach"], naechster.Nummer, Station(naechster.Nummer).Name), () => Fortsetzen(naechster))], [wieder, karte], [halle]);
+        MitWissen(_texte["geschafft"], zeilen, satz, [new(string.Format(_texte["weiter_nach"], naechster.Nummer, Station(naechster.Nummer).Name), () => Fortsetzen(naechster))], [wieder, karte], [halle]);
+    }
+
+    /// <summary>Nach dem Schaffen (Nico, ARK-62 Frage 1 a): erst das Ergebnis mit "Weiter", dann eine eigene Karte "Hast du schon gewusst?" mit den Knoepfen fuer den naechsten Schritt. Nach einem Fehlversuch nur die Tafel "Signal verloren" (Frage 2 a).</summary>
+    private void MitWissen(string titel, List<string> zeilen, string satz, params Tafelknopf[][] reihen)
+    {
+        var kopf = _texte["wissen_kopf"];
+        satz = satz.StartsWith(kopf, StringComparison.Ordinal) ? satz[kopf.Length..].TrimStart() : satz;
+        _anzeige.TafelZeigen(titel, zeilen, false, [new Tafelknopf(_texte["weiter"], () => _anzeige.WissenZeigen(kopf, satz, reihen))]);
     }
 
     private void EtappeZuEnde(Regeln r)

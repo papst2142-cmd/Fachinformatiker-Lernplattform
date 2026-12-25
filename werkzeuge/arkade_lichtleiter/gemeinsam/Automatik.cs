@@ -31,7 +31,8 @@ public sealed class Automatik(int reaktion = 15, bool mitEcholot = true, bool ke
     private (float X, float Y, bool Echolot, bool Greifarm) Entscheiden(Regeln r)
     {
         var z = r.Boss is { Haelt: true } ? Boss(r) : Normal(r);
-        return Ausweichen(r, z);
+        z = Tiere(r, z);
+        return TierAusweichen(r, Ausweichen(r, z));
     }
 
     private (float X, float Y, bool Echolot, bool Greifarm) Normal(Regeln r)
@@ -356,6 +357,178 @@ public sealed class Automatik(int reaktion = 15, bool mitEcholot = true, bool ke
             if (fisch.Phase == FaengerPhase.Schnappt && Weit(fisch.X - 2.2f, fisch.Y - 0.6f, r) < 5.5f)
             {
                 (zx, zy, greif) = (r.BootX - 4f, r.BootY - 1f, false);
+            }
+        }
+        return (zx, zy, echo, greif);
+    }
+
+    /// <summary>
+    /// Tiere ab ARK-62: Schallringe auf alles, was ein Ring vertreibt und vor dem Boot ist; Eisenschnecke, Schleimaal und Muell mit dem Greifarm.
+    /// Was nur ausweicht (Barrakudas, Kormoran), regelt <see cref="TierAusweichen"/>.
+    /// </summary>
+    private (float X, float Y, bool Echolot, bool Greifarm) Tiere(Regeln r, (float X, float Y, bool Echolot, bool Greifarm) z)
+    {
+        var (zx, zy, echo, greif) = z;
+        var a = r.Abschnitt;
+        var w = r.Werte;
+        var (ax, ay) = (r.BootX + 0.35f, r.BootY - 1.45f);
+        var eilig = r.Brueche.Any(b => !b.Geflickt && !b.Vorbei && b.Zusehen && b.Meter > r.Signal && b.Meter - r.Signal < 6f);
+        foreach (var t in r.Tiere.Where(t => t.Zustand is not (TierZustand.Wartet or TierZustand.Weg)))
+        {
+            switch (t.Sorte)
+            {
+                case "muell" when t.Haengt:
+                    // in der Schraube: sofort greifen
+                    return (zx, zy, false, Druecken());
+                case "schleimaal" when r.AmArm is null && t.X > r.Signal && t.X < r.Rechts - 1.5f:
+                {
+                    // haengt er ueber dem naechsten Bruch: hin und abziehen, bevor geflickt wird
+                    var reicht = MathF.Sqrt(((t.X - ax) * (t.X - ax)) + ((t.Y - ay) * (t.Y - ay))) < w.GreifWeite - 0.5f;
+                    var naechster = r.Brueche.Where(b => !b.Geflickt && !b.Vorbei && b.Meter > r.Signal + 0.5f).MinBy(b => b.Meter);
+                    if (naechster is not null && MathF.Abs(naechster.Meter - t.X) < 1.6f)
+                    {
+                        (zx, zy, greif) = (t.X - 0.6f, a.KabelHoehe(t.X) + w.MindestHoehe + 0.8f, reicht && Druecken());
+                        return (zx, zy, false, greif);
+                    }
+                    break;
+                }
+                case "muell" or "eisenschnecke" when r.AmBruch is null && r.AmArm is null:
+                    var weit = MathF.Sqrt(((t.X - ax) * (t.X - ax)) + ((t.Y - ay) * (t.Y - ay)));
+                    if (weit < w.GreifWeite - 0.3f)
+                    {
+                        greif = Druecken();
+                    }
+                    else if (t.Sorte == "eisenschnecke" && t.X > r.BootX - 1f && t.X < r.BootX + 9f && !eilig)
+                    {
+                        // ueber ihr warten, bis sie in Reichweite rollt
+                        (zx, zy) = (t.X - 1.2f, a.KabelHoehe(t.X) + 2.8f);
+                    }
+                    break;
+            }
+        }
+        // Schallringe: ist vor dem Boot etwas, das ein Ring vertreibt, und ist nichts am Arm
+        if (mitEcholot && r.AmArm is null && r.AmBruch is null)
+        {
+            foreach (var t in r.Tiere.Where(t => t.Zustand is TierZustand.Lauert or TierZustand.Warnt or TierZustand.Greift && t.X > r.BootX + 0.5f && t.X < r.BootX + w.RingWeite - 1f))
+            {
+                switch (t.Sorte)
+                {
+                    case "wollkrabbe" when !eilig:
+                        // von links oben auf den Zug
+                        (zx, zy) = (t.X - 4.5f, a.KabelHoehe(t.X) + 2.8f);
+                        echo = r.BootX < t.X - 2f;
+                        break;
+                    // Vorhang und Kette: aufschallen, das Warten davor regelt TierAusweichen
+                    case "maehne" or "staatsqualle" when t.X - r.BootX < 8f && t.Riss <= 0:
+                        echo = true;
+                        break;
+                    case "muraene" or "viperfisch" or "kugelfisch" or "glutaal" or "robbe" or "hai" when MathF.Abs(t.Y - r.BootY) < t.X - r.BootX + 1f && t.X - r.BootX < 8f:
+                        echo = true;
+                        break;
+                    case "spuckfisch" when t.Blasen.Any(b => !b.Weg):
+                        echo = true;
+                        break;
+                }
+            }
+        }
+        return (zx, zy, echo, greif);
+    }
+
+    /// <summary>Was ein Tier gerade gefaehrlich macht: drumherum, dort nicht greifen.</summary>
+    private (float X, float Y, bool Echolot, bool Greifarm) TierAusweichen(Regeln r, (float X, float Y, bool Echolot, bool Greifarm) z)
+    {
+        var (zx, zy, echo, greif) = z;
+        // greift das Knaeuel gerade zu, geht dessen Ausweichen vor
+        if (r.Knaeuel?.Greifer.Any(g => g.Fest || g.Zustand == GreiferZustand.Stoesst) == true)
+        {
+            return z;
+        }
+        var a = r.Abschnitt;
+        var w = r.Werte;
+        var unten = a.KabelHoehe(r.BootX) + w.MindestHoehe;
+        foreach (var t in r.Tiere.Where(t => t.Zustand is not (TierZustand.Wartet or TierZustand.Weg)))
+        {
+            switch (t.Sorte)
+            {
+                case "barrakuda" when t.Zustand is TierZustand.Warnt || (t.Zustand == TierZustand.Greift && r.BarrakudaOrt(t, Regeln.Barrakudas - 1).X > r.BootX - 1.5f):
+                    if (MathF.Abs(r.BootY - t.Y) < 2.2f || MathF.Abs(zy - t.Y) < 2.2f)
+                    {
+                        (zy, greif) = (t.Y - 2.6f > unten && (r.BootY < t.Y || t.Y + 2.6f > r.Decke) ? t.Y - 2.8f : t.Y + 2.8f, false);
+                    }
+                    break;
+                case "kormoran" when t.Zustand == TierZustand.Greift:
+                {
+                    // senkrecht zur Sturzlinie weg
+                    var (px, py) = (r.BootX - t.X, r.BootY - t.Y);
+                    var vor = (px * t.ZielX) + (py * t.ZielY);
+                    var (nx, ny) = (px - (vor * t.ZielX), py - (vor * t.ZielY));
+                    var quer = MathF.Sqrt((nx * nx) + (ny * ny));
+                    if (vor > -1f && quer < 2.6f)
+                    {
+                        var (ex, ey) = quer > 0.05f ? (nx / quer, ny / quer) : (-t.ZielY, t.ZielX);
+                        (zx, zy, greif) = (r.BootX + (ex * 3.5f), r.BootY + (ey * 3.5f), false);
+                    }
+                    break;
+                }
+                case "kormoran" when t.Zustand == TierZustand.Warnt && MathF.Abs(t.X - r.BootX) < 5f:
+                    // gleich stoesst er herab: nicht angedockt bleiben
+                    greif = false;
+                    break;
+                case "muraene" or "viperfisch" when t.Zustand is TierZustand.Warnt or TierZustand.Greift:
+                {
+                    var (hx, hy) = r.TierHeim(t);
+                    var reicht = (t.Sorte == "viperfisch" ? w.ViperWeite : w.MuraeneWeite) + 1.6f;
+                    if (Weit(hx, hy, r) < reicht)
+                    {
+                        var d = MathF.Max(0.1f, Weit(hx, hy, r));
+                        (zx, zy, greif) = (hx + ((r.BootX - hx) / d * (reicht + 0.5f)), hy + ((r.BootY - hy) / d * (reicht + 0.5f)), false);
+                    }
+                    break;
+                }
+                case "kugelfisch" when t.Offen > 0.2f && Weit(t.X, t.Y, r) < Regeln.KugelRadius(t) + w.BootRadius + 1.5f:
+                    (zx, zy) = (zx + ((r.BootX - t.X) * 2f), zy + ((r.BootY - t.Y) * 2f));
+                    break;
+                case "robbe" or "hai" when Weit(t.X, t.Y, r) < 3f && t.Zustand != TierZustand.Zurueck:
+                    (zx, zy) = (zx + ((r.BootX - t.X) * 1.5f), zy + ((r.BootY - t.Y) * 1.5f));
+                    break;
+                case "glutaal" when t.Zustand is TierZustand.Warnt or TierZustand.Greift:
+                {
+                    var rand = 0.45f + w.BootRadius + 0.9f;
+                    var seite = r.BootX < t.Meter ? -1f : 1f;
+                    if (r.BootY < a.KabelHoehe(t.Meter) + w.GlutHoch + 1.4f && (zx - t.Meter) * seite < rand)
+                    {
+                        (zx, greif) = (t.Meter + (seite * (rand + 0.4f)), greif && MathF.Abs(r.BootX - t.Meter) >= rand);
+                    }
+                    break;
+                }
+                case "eisenschnecke" when MathF.Abs(t.X - r.BootX) < 2.4f && r.BootY - t.Y < 2.4f:
+                    (zy, greif) = (MathF.Max(zy, t.Y + 2.8f), greif && r.AmBruch is null);
+                    break;
+                case "muell" when !t.Haengt && Weit(t.X, t.Y, r) < 2.6f:
+                    (zx, zy) = (zx + ((r.BootX - t.X) * 2f), zy + ((r.BootY - t.Y) * 2f));
+                    break;
+                case "spuckfisch":
+                    foreach (var (x, y) in t.Blasen.Where(b => !b.Weg).Select(r.BlasenOrt).Where(p => Weit(p.X, p.Y, r) < 2.6f))
+                    {
+                        (zx, zy) = (zx + ((r.BootX - x) * 2f), zy + ((r.BootY - y) * 2f));
+                    }
+                    break;
+                case "maehne" when t.Zustand != TierZustand.Zurueck && t.Offen > 0.2f && r.BootX < t.X:
+                    zx = MathF.Min(zx, t.X - Regeln.MaehneBreite - w.BootRadius - 0.6f);
+                    break;
+                case "staatsqualle" when r.BootX < t.X + 1f && t.X - r.BootX < 5f:
+                {
+                    var (_, ganzUnten) = r.StaatsKette(t);
+                    var luecke = t.Riss > 0 ? t.RissY : r.StaatsLuecke(t);
+                    var offen = t.Riss > 0 ? w.StaatsLuecke * 1.3f : w.StaatsLuecke;
+                    zy = MathF.Max(luecke, ganzUnten + w.MindestHoehe);
+                    if (MathF.Abs(r.BootY - luecke) > offen - 0.45f && r.BootX < t.X)
+                    {
+                        zx = MathF.Min(zx, t.X - 0.45f - w.BootRadius - 0.8f);
+                    }
+                    greif = greif && r.AmBruch is not null && MathF.Abs(r.BootX - t.X) > 1.6f;
+                    break;
+                }
             }
         }
         return (zx, zy, echo, greif);

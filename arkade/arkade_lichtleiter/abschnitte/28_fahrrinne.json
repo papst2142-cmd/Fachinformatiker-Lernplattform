@@ -16,6 +16,12 @@
  ],
  "vorkommen": [
   {
+   "meter": 20.0,
+   "art": "tier",
+   "sorte": "muell",
+   "hoehe": 3.2
+  },
+  {
    "meter": 24,
    "art": "sog",
    "sorte": "schraube",
@@ -43,6 +49,17 @@
    "hoehe": 5.6
   },
   {
+   "meter": 65.3,
+   "art": "tier",
+   "sorte": "wollkrabbe"
+  },
+  {
+   "meter": 69.7,
+   "art": "tier",
+   "sorte": "muell",
+   "hoehe": 3.2
+  },
+  {
    "meter": 75.8,
    "art": "bruch"
   },
@@ -61,6 +78,11 @@
    "art": "bruch"
   },
   {
+   "meter": 96.6,
+   "art": "tier",
+   "sorte": "kormoran"
+  },
+  {
    "meter": 101.4,
    "art": "bruch"
   },
@@ -77,6 +99,12 @@
    "art": "bruch"
   },
   {
+   "meter": 137.9,
+   "art": "tier",
+   "sorte": "muell",
+   "hoehe": 3.2
+  },
+  {
    "meter": 145,
    "art": "sog",
    "sorte": "schraube",
@@ -91,8 +119,18 @@
    "art": "bruch"
   },
   {
+   "meter": 159.0,
+   "art": "tier",
+   "sorte": "wollkrabbe"
+  },
+  {
    "meter": 163.5,
    "art": "bruch"
+  },
+  {
+   "meter": 171.2,
+   "art": "tier",
+   "sorte": "wollkrabbe"
   },
   {
    "meter": 175,
@@ -126,6 +164,11 @@
    "art": "bruch"
   },
   {
+   "meter": 212.5,
+   "art": "tier",
+   "sorte": "kormoran"
+  },
+  {
    "meter": 221.4,
    "art": "bruch"
   },
@@ -137,6 +180,11 @@
    "meter": 240,
    "art": "kiste",
    "hoehe": 5.6
+  },
+  {
+   "meter": 250.3,
+   "art": "tier",
+   "sorte": "kormoran"
   },
   {
    "meter": 254.4,

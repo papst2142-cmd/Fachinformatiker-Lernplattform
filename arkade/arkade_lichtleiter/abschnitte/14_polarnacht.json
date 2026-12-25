@@ -25,6 +25,11 @@
    "vereist": false
   },
   {
+   "meter": 34.5,
+   "art": "tier",
+   "sorte": "maehne"
+  },
+  {
    "meter": 39.6,
    "art": "bruch",
    "vereist": false
@@ -37,6 +42,12 @@
   {
    "meter": 58,
    "art": "eisfinger"
+  },
+  {
+   "meter": 67.7,
+   "art": "tier",
+   "sorte": "robbe",
+   "hoehe": 3.0
   },
   {
    "meter": 71.8,
@@ -52,6 +63,12 @@
    "meter": 88.9,
    "art": "bruch",
    "vereist": false
+  },
+  {
+   "meter": 92.6,
+   "art": "tier",
+   "sorte": "hai",
+   "hoehe": 2.0
   },
   {
    "meter": 97,
@@ -81,6 +98,12 @@
    "art": "eisfinger"
   },
   {
+   "meter": 137.9,
+   "art": "tier",
+   "sorte": "robbe",
+   "hoehe": 3.0
+  },
+  {
    "meter": 141.6,
    "art": "bruch",
    "vereist": false
@@ -94,6 +117,11 @@
    "meter": 158.0,
    "art": "bruch",
    "vereist": false
+  },
+  {
+   "meter": 163.0,
+   "art": "tier",
+   "sorte": "maehne"
   },
   {
    "meter": 170.8,
@@ -138,6 +166,12 @@
    "hoehe": 6.4
   },
   {
+   "meter": 231.5,
+   "art": "tier",
+   "sorte": "robbe",
+   "hoehe": 3.0
+  },
+  {
    "meter": 244.6,
    "art": "bruch",
    "vereist": true
@@ -145,6 +179,12 @@
   {
    "meter": 247,
    "art": "eisfinger"
+  },
+  {
+   "meter": 252.3,
+   "art": "tier",
+   "sorte": "hai",
+   "hoehe": 2.0
   },
   {
    "meter": 260.3,

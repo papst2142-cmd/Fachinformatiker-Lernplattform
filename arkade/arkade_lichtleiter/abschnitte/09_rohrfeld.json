@@ -2,6 +2,7 @@
   "nummer": 8, "name": "Rohrfeld", "licht": "tag", "wissen": "wissen_rohrfeld", "erfolg": "arkade_lichtleiter_rohrfeld", "laenge": 310, "tempo_ruhig": 1.75, "tempo_normal": 2.1, "kettenknall": true, "wellen": [0.34, 27, 0.14, 9],
   "vorkommen": [
     { "meter": 12, "art": "hinweis", "text": "hinweis_dampf" },
+    { "meter": 18.0, "art": "tier", "sorte": "muraene", "hoehe": 1.0 },
     { "meter": 27, "art": "bruch" },
     { "meter": 36, "art": "ventil", "hoehe": 9, "takt": 0 },
     { "meter": 44, "art": "bruch" },

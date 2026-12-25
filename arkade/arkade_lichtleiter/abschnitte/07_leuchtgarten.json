@@ -2,6 +2,7 @@
   "nummer": 6, "name": "Leuchtgarten", "licht": "nacht", "wissen": "wissen_leuchtgarten", "erfolg": "arkade_lichtleiter_leuchtgarten", "laenge": 310, "tempo_ruhig": 1.75, "tempo_normal": 2.1, "kettenknall": true, "wellen": [0.34, 24, 0.14, 9],
   "vorkommen": [
     { "meter": 12, "art": "hinweis", "text": "hinweis_schwarm" },
+    { "meter": 17.0, "art": "tier", "sorte": "muraene", "hoehe": 1.0 },
     { "meter": 26, "art": "bruch" },
     { "meter": 34, "art": "qualle", "hoehe": 5.0, "takt": 0, "farbe": "#ff7ad0" },
     { "meter": 36, "art": "hinweis", "text": "hinweis_takt" },
@@ -29,6 +30,7 @@
     { "meter": 143, "art": "bruch" },
     { "meter": 151, "art": "qualle", "hoehe": 6.4, "takt": 3, "farbe": "#8fb0ff" },
     { "meter": 151.5, "art": "qualle", "hoehe": 3.3, "takt": 1, "farbe": "#8fb0ff" },
+    { "meter": 155.0, "art": "tier", "sorte": "kugelfisch", "hoehe": 3.6 },
     { "meter": 160, "art": "bruch" },
     { "meter": 168, "art": "qualle", "hoehe": 3.4, "takt": 0, "farbe": "#ff7ad0" },
     { "meter": 169, "art": "qualle", "hoehe": 6.3, "takt": 2, "farbe": "#6cf5bf" },
@@ -51,6 +53,7 @@
     { "meter": 249, "art": "kiste", "hoehe": 8 },
     { "meter": 253, "art": "qualle", "hoehe": 6.2, "takt": 3, "farbe": "#8fb0ff" },
     { "meter": 253.5, "art": "qualle", "hoehe": 3.3, "takt": 1, "farbe": "#ff7ad0" },
+    { "meter": 258.3, "art": "tier", "sorte": "barrakuda" },
     { "meter": 262, "art": "bruch" },
     { "meter": 265, "art": "krabbe" },
     { "meter": 270, "art": "qualle", "hoehe": 3.4, "takt": 0, "farbe": "#8fb0ff" },

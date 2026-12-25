@@ -92,6 +92,7 @@ public partial class LichtleiterSpiel : ArkadeSpiel
         }
         _welt.Schilder.Falsch = angaben.Contains("--schild-falsch");
         _welt.EisFalsch = angaben.Contains("--eis-falsch");
+        _welt.Schau = Array.IndexOf(angaben, "--schau") is >= 0 and var sch && sch + 1 < angaben.Length ? angaben[sch + 1] : "";
         _anzeige.Einspaltig = angaben.Contains("--tafel-einspaltig");
         if (_zaehlen)
         {

@@ -63,6 +63,10 @@ public static partial class Modelle
         // ---------- Schlussbilder nach 20 und 30 ----------
         yield return ("insel", Insel());
         yield return ("rechenzentrum_land", RechenzentrumLand());
+        foreach (var g in Gegner())
+        {
+            yield return g;
+        }
     }
 
     private static Netz Zapfen()

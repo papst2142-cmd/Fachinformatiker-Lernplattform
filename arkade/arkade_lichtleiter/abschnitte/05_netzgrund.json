@@ -29,6 +29,7 @@
     { "meter": 160, "art": "krabbe" },
     { "meter": 165, "art": "bruch" },
     { "meter": 165, "art": "netz", "hoehe": 3.3 },
+    { "meter": 169.0, "art": "tier", "sorte": "kugelfisch", "hoehe": 3.6 },
     { "meter": 175, "art": "qualle", "hoehe": 5.0 },
     { "meter": 182, "art": "bruch" },
     { "meter": 189, "art": "netz", "hoehe": 5.6 },

@@ -282,6 +282,10 @@ public sealed partial class Anzeige : CanvasLayer
                 b.CustomMinimumSize = new Vector2(((Breite * m) - (12 * m * (reihe.Length - 1))) / reihe.Length, b.CustomMinimumSize.Y);
                 b.Pressed += () =>
                 {
+                    if (Time.GetTicksMsec() < _gesperrtBis)
+                    {
+                        return;
+                    }
                     _gedrueckt = b;
                     tun();
                 };
@@ -312,6 +316,93 @@ public sealed partial class Anzeige : CanvasLayer
         _erster = erster;
         erster?.GrabFocus();
         TafelOffen?.Invoke(titel);
+    }
+
+    /// <summary>Bis hierher (Godot-Uhr in ms) nehmen die Knoepfe der Wissen-Karte noch keinen Druck an.</summary>
+    private ulong _gesperrtBis;
+
+    /// <summary>Eigene Karte "Hast du schon gewusst?" (ARK-62 Frage 1 a) mit neutralem Wissens-Zeichen (Gluehbirne) und grosser Schrift; die Knoepfe nehmen erst nach 1 s einen Druck an.</summary>
+    public void WissenZeigen(string kopf, string satz, params Tafelknopf[][] reihen)
+    {
+        TafelZeigen(kopf, [satz], (m, b) => Kabelbild(150 * m), false, reihen);
+        var knoepfe = _tafel.FindChildren("*", nameof(Button), owned: false).Cast<Button>().ToList();
+        foreach (var l in _tafel.FindChildren("*", nameof(Label), owned: false).Cast<Label>().Where(l => l.Text == satz))
+        {
+            l.AddThemeFontSizeOverride("font_size", (int)(30 * Mass));
+        }
+        // erst nach 1 s bereit (nicht Disabled: dessen eigener Kasten kostet je Knopf einen Zeichenaufruf), so lange blass
+        _gesperrtBis = Time.GetTicksMsec() + 1000;
+        foreach (var k in knoepfe)
+        {
+            k.Modulate = new Color(1, 1, 1, 0.4f);
+        }
+        GetTree().CreateTimer(1.0).Timeout += () =>
+        {
+            foreach (var k in knoepfe.Where(GodotObject.IsInstanceValid))
+            {
+                k.Modulate = Colors.White;
+            }
+        };
+    }
+
+    /// <summary>
+    /// Neutrales Wissens-Zeichen (ARK-57 Punkt 4): eine leuchtende Gluehbirne mit tuerkisem Glas, warmem Gluehfaden und Schraubsockel, dazu
+    /// Strahlen. Sie sagt nur "hier kommt Wissen" und verspricht kein Thema, passt also zu jedem Satz. Ein Bild, ein Zeichenaufruf.
+    /// </summary>
+    private static TextureRect Kabelbild(float hoch)
+    {
+        var n = Math.Max(16, (int)hoch);
+        var bild = Image.CreateEmpty(n, n, false, Image.Format.Rgba8);
+        var s = n / 100f;
+        var glas = new Vector2(50, 40) * s;
+        for (var y = 0; y < n; y++)
+        {
+            for (var x = 0; x < n; x++)
+            {
+                var p = new Vector2(x + 0.5f, y + 0.5f);
+                var farbe = new Color(0, 0, 0, 0);
+                void Mal(float abstand, Color f)
+                {
+                    var a = Mathf.Clamp(0.5f - abstand, 0f, 1f);
+                    if (a > 0)
+                    {
+                        farbe = farbe.Lerp(f, a) with { A = Mathf.Max(farbe.A, a * f.A) };
+                    }
+                }
+                var d = p - glas;
+                // Strahlen rundum (8 kurze Striche)
+                var w = Mathf.Atan2(d.Y, d.X);
+                var stufe = Mathf.PosMod(w + (Mathf.Pi / 8), Mathf.Pi / 4) - (Mathf.Pi / 8);
+                var r = d.Length();
+                if (d.Y < 20 * s)
+                {
+                    Mal(Mathf.Max(Mathf.Abs(stufe * r) - (2.2f * s), Mathf.Max((38 * s) - r, r - (47 * s))), new Color(Hell, 0.9f));
+                }
+                // weicher Schein hinter dem Glas
+                Mal((r - (34 * s)) / (6 * s), new Color(Hell, 0.25f));
+                // Glas: Kugel, unten in den Hals uebergehend
+                var hals = Mathf.Max(Mathf.Abs(p.X - (50 * s)) - Mathf.Lerp(16f, 11f, Mathf.Clamp((p.Y - (55 * s)) / (14 * s), 0f, 1f)) * s, Mathf.Max((52 * s) - p.Y, p.Y - (70 * s)));
+                var kolben = Mathf.Min(r - (26 * s), hals);
+                Mal(kolben, Color.FromHtml("#bff6ff"));
+                Mal(kolben + (3 * s), Color.FromHtml("#3fd8e8"));
+                // Gluehfaden: kleiner Bogen mit zwei Haltedraehten
+                var faden = Mathf.Abs(new Vector2(p.X - (50 * s), (p.Y - (40 * s)) * 1.4f).Length() - (8 * s)) - (1.6f * s);
+                Mal(p.Y < 40 * s ? faden : 9e9f, Color.FromHtml("#fff2b0"));
+                foreach (var dx in new[] { -8f, 8f })
+                {
+                    Mal(Mathf.Max(Mathf.Abs(p.X - ((50 + dx) * s)) - (1.3f * s), Mathf.Max((40 * s) - p.Y, p.Y - (62 * s))), Color.FromHtml("#e8d890"));
+                }
+                // Sockel: drei Gewinderinge und die Spitze
+                for (var i = 0; i < 3; i++)
+                {
+                    var oy = (72 + (i * 6.5f)) * s;
+                    Mal(Mathf.Max(Mathf.Abs(p.X - (50 * s)) - (11.5f * s), Mathf.Abs(p.Y - oy) - (2.6f * s)), Color.FromHtml(i % 2 == 0 ? "#b8c4cc" : "#8a98a2"));
+                }
+                Mal(Mathf.Max(Mathf.Abs(p.X - (50 * s)) - (5 * s), Mathf.Abs(p.Y - (93 * s)) - (3 * s)), Color.FromHtml("#5a666e"));
+                bild.SetPixel(x, y, farbe);
+            }
+        }
+        return new TextureRect { Texture = ImageTexture.CreateFromImage(bild), StretchMode = TextureRect.StretchModeEnum.KeepCentered, CustomMinimumSize = new Vector2(n, n) };
     }
 
     private static VBoxContainer Spalte(float m)

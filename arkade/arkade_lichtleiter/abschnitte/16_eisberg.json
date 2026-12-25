@@ -16,8 +16,18 @@
  ],
  "vorkommen": [
   {
+   "meter": 18.0,
+   "art": "tier",
+   "sorte": "maehne"
+  },
+  {
    "meter": 26,
    "art": "bruch"
+  },
+  {
+   "meter": 30.2,
+   "art": "tier",
+   "sorte": "maehne"
   },
   {
    "meter": 36,
@@ -29,6 +39,12 @@
    "art": "bruch"
   },
   {
+   "meter": 47.8,
+   "art": "tier",
+   "sorte": "robbe",
+   "hoehe": 3.0
+  },
+  {
    "meter": 52,
    "art": "kiste",
    "hoehe": 6.4
@@ -38,8 +54,20 @@
    "art": "bruch"
   },
   {
+   "meter": 63.9,
+   "art": "tier",
+   "sorte": "hai",
+   "hoehe": 2.0
+  },
+  {
    "meter": 69.3,
    "art": "bruch"
+  },
+  {
+   "meter": 73.5,
+   "art": "tier",
+   "sorte": "hai",
+   "hoehe": 2.0
   },
   {
    "meter": 80,
@@ -51,6 +79,11 @@
    "art": "bruch"
   },
   {
+   "meter": 93.5,
+   "art": "tier",
+   "sorte": "maehne"
+  },
+  {
    "meter": 98.1,
    "art": "bruch"
   },
@@ -58,6 +91,12 @@
    "meter": 100,
    "art": "kiste",
    "hoehe": 6.4
+  },
+  {
+   "meter": 104.8,
+   "art": "tier",
+   "sorte": "robbe",
+   "hoehe": 3.0
   },
   {
    "meter": 109.2,
@@ -71,6 +110,11 @@
   {
    "meter": 125.5,
    "art": "bruch"
+  },
+  {
+   "meter": 134.0,
+   "art": "tier",
+   "sorte": "maehne"
   },
   {
    "meter": 140,
@@ -89,6 +133,11 @@
   {
    "meter": 156.8,
    "art": "bruch"
+  },
+  {
+   "meter": 166.5,
+   "art": "tier",
+   "sorte": "maehne"
   },
   {
    "meter": 195,

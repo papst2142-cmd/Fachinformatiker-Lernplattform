@@ -2,6 +2,7 @@
   "nummer": 9, "name": "Graben", "licht": "nacht", "wissen": "wissen_graben", "erfolg": "arkade_lichtleiter_graben", "laenge": 310, "tempo_ruhig": 1.75, "tempo_normal": 2.1, "kettenknall": true, "wellen": [0.4, 23, 0.18, 8], "gefaelle": -0.14, "tiefer": 1.6,
   "vorkommen": [
     { "meter": 12, "art": "hinweis", "text": "hinweis_stroemung" },
+    { "meter": 17.0, "art": "tier", "sorte": "muraene", "hoehe": 1.0 },
     { "meter": 27, "art": "bruch" },
     { "meter": 30, "art": "stroemung", "laenge": 22, "kraft": [-4.5, 0] },
     { "meter": 37, "art": "hinweis", "text": "hinweis_festhalten" },
