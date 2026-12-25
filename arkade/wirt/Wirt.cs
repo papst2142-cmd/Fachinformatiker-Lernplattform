@@ -9,7 +9,7 @@ namespace Lernplattform.GodotSpiel.Arkade;
 /// <summary>
 /// Weisung ARK-2: vertritt beim Testen den Automaten der App. Startet ein Spiel aus einem Paket-Ordner (<c>--paket</c>) oder, wenn das
 /// Spiel im selben Projekt liegt, direkt. Wird nie ausgeliefert. Aufruf nach <c>--</c>: <c>--kennung arkade_x [--paket ordner] [--touch]
-/// [--pegel datei.wav [--dauer 30]] (nimmt auf, was aus den Lautsprechern kaeme, und beendet) [--grafik niedrig|mittel|hoch] [--stumm] [--kleidung alltag] [--app 1.67.3] [--nur-pruefen]</c>. Andere Angaben darf das Spiel selbst lesen.
+/// [--pegel datei.wav [--dauer 30]] (nimmt auf, was aus den Lautsprechern kaeme, und beendet) [--grafik niedrig|mittel|hoch] [--stumm] [--kleidung alltag] [--app 1.67.3] [--nur-pruefen] [--klickprobe [--klickprobe-alt]]</c>. Andere Angaben darf das Spiel selbst lesen.
 /// Ohne Angaben (Doppelklick auf das Programm) nimmt er das Paket im Ordner <c>paket</c> neben dem Programm. Schreibt laufend ein Protokoll
 /// (Godots <c>logs/godot.log</c>, jede Zeile sofort), damit nach einem Absturz dasteht, was zuletzt geschah.
 /// </summary>
@@ -18,6 +18,7 @@ public partial class Wirt : Control
     private string[] _angaben = [];
     private string _kennung = "";
     private Label _text = null!;
+    private CenterContainer _schirm = null!;
     private Button _knopf = null!;
     private string? _paket;
     private double _seitZeile;
@@ -37,13 +38,15 @@ public partial class Wirt : Control
             + $"{RenderingServer.GetVideoAdapterName()} {RenderingServer.GetVideoAdapterApiVersion()} Treiber {string.Join(' ', OS.GetVideoAdapterDriverInfo())}, "
             + $"Fenster {DisplayServer.WindowGetSize()} bei {DisplayServer.ScreenGetRefreshRate():0} Hz, Ton {AudioServer.GetDriverName()} {AudioServer.GetMixRate():0} {AudioServer.GetSpeakerMode()}, "
             + $"Controller [{string.Join(", ", Input.GetConnectedJoypads().Select(Input.GetJoyName))}], Beruehrungsbildschirm {(DisplayServer.IsTouchscreenAvailable() ? "ja" : "nein")}");
-        SetAnchorsPreset(LayoutPreset.FullRect);
-        var mitte = new CenterContainer();
-        mitte.SetAnchorsPreset(LayoutPreset.FullRect);
-        AddChild(mitte);
+        // SetAnchorsPreset allein behaelt die Groesse 0: der Text laege oben links statt in der Mitte
+        SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
+        MouseFilter = MouseFilterEnum.Ignore;
+        _schirm = new CenterContainer();
+        AddChild(_schirm);
+        _schirm.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
         var kasten = new VBoxContainer { CustomMinimumSize = new(560, 0) };
         kasten.AddThemeConstantOverride("separation", 24);
-        mitte.AddChild(kasten);
+        _schirm.AddChild(kasten);
         _text = new Label { HorizontalAlignment = HorizontalAlignment.Center, AutowrapMode = TextServer.AutowrapMode.WordSmart };
         _text.AddThemeFontSizeOverride("font_size", 26);
         kasten.AddChild(_text);
@@ -100,6 +103,8 @@ public partial class Wirt : Control
             // erst nach dem laufenden Bild: ein Spiel darf sich auch schon beim Starten beenden
             s.Beendet += p => Callable.From(() => Fertig(s, p)).CallDeferred();
         });
+        // solange gespielt wird, ist der Startbildschirm weg: auch leer finge er sonst Klicks ab (Weisung ARK-10)
+        _schirm.Visible = Hat("--klickprobe-alt");
         _knopf.Visible = false;
         _text.Text = "";
         if (spiel?.GetNodeOrNull<ArkadeGeraet>("Geraet") is { } geraet)
@@ -112,6 +117,35 @@ public partial class Wirt : Control
             GD.Print("WIRT Startszene fehlt: " + szene);
             Zeigen("Das Spiel lässt sich nicht starten (Startszene fehlt).", false);
         }
+        else if (Hat("--klickprobe"))
+        {
+            Klickprobe();
+        }
+    }
+
+    /// <summary>
+    /// Kommt die Maus ueberall beim Spiel an? Faehrt ein Raster ueber das ganze Fenster ab und fragt Godot, wer dort die Klicks bekaeme.
+    /// <c>--klickprobe-alt</c> laesst den leeren Startbildschirm liegen (Gegenprobe).
+    /// </summary>
+    private async void Klickprobe()
+    {
+        await ToSignal(GetTree().CreateTimer(1), SceneTreeTimer.SignalName.Timeout);
+        var (gross, alle, gefangen) = (GetViewport().GetVisibleRect().Size, 0, new List<Vector2>());
+        for (var x = 10f; x < gross.X; x += 20)
+        {
+            for (var y = 10f; y < gross.Y; y += 20)
+            {
+                GetViewport().PushInput(new InputEventMouseMotion { Position = new(x, y), GlobalPosition = new(x, y) }, true);
+                alle++;
+                if (GetViewport().GuiGetHoveredControl() is { } c && (c == this || c == _schirm || _schirm.IsAncestorOf(c)))
+                {
+                    gefangen.Add(new(x, y));
+                }
+            }
+        }
+        var bereich = gefangen.Count == 0 ? "" : $", von {gefangen.Aggregate((a, b) => a.Min(b)) - new Vector2(10, 10)} bis {gefangen.Aggregate((a, b) => a.Max(b)) + new Vector2(10, 10)}";
+        GD.Print($"KLICKPROBE {(gefangen.Count == 0 ? "gut" : "FEHLER")}: der Startbildschirm faengt {gefangen.Count} von {alle} Punkten{bereich}");
+        ArkadeEnde.Beenden(GetTree());
     }
 
     /// <summary>Jede Sekunde eine Zeile: Bilder, laengstes Bild, Speicher und wie viele Grafik-Programme der Treiber bisher bauen musste.</summary>
@@ -189,6 +223,7 @@ public partial class Wirt : Control
 
     private void Zeigen(string text, bool nochmal)
     {
+        _schirm.Visible = true;
         _text.Text = text;
         _knopf.Visible = nochmal;
         if (nochmal)
