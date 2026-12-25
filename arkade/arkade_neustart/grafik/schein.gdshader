@@ -1,4 +1,4 @@
-// Schuesse, Blitze und Schatten als flache Quadrate: COLOR = Farbe, INSTANCE_CUSTOM.x = Form (0 Kugel mit Ring, 1 Strich, 2 Stern, 3 Schatten).
+// Schuesse, Blitze und Schatten als flache Quadrate: COLOR = Farbe, INSTANCE_CUSTOM.x = Form (0 Kugel mit Ring, 1 Strich, 2 Stern, 3 Schatten, 4 Ring).
 shader_type spatial;
 render_mode unshaded, cull_disabled, depth_draw_never;
 varying flat float form;
@@ -20,6 +20,8 @@ void fragment() {
 		float zack = mix(0.45, 1.0, abs(fract(atan(p.y, p.x) / 6.2832 * 8.0) * 2.0 - 1.0));
 		c = mix(c, vec3(1.0), smoothstep(0.6, 0.3, r / zack));
 		a = smoothstep(1.0, 0.92, r / zack);
+	} else if (form > 3.5) {
+		a = smoothstep(0.12, 0.04, abs(r - 0.88));
 	} else {
 		a = 0.55 * smoothstep(1.0, 0.2, r);
 	}

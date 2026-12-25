@@ -6,7 +6,7 @@ namespace Lernplattform.GodotSpiel.Arkade.Jumprun;
 /// <summary>Herzen, Zellen, Ping, Sprueche, Bildschirmknoepfe und die Tafeln (Titel, Levelauswahl, Pause, Geschafft). Die Knoepfe loesen Godot-Aktionen aus.</summary>
 internal sealed partial class Anzeige : CanvasLayer
 {
-    public enum Welche { Keine, Titel, Auswahl, Pause, Ende }
+    public enum Welche { Keine, Titel, Auswahl, Pause, Ende, Bilder }
 
     [Signal]
     public delegate void WeiterEventHandler();
@@ -94,7 +94,7 @@ internal sealed partial class Anzeige : CanvasLayer
         _tafelText = new Label { HorizontalAlignment = HorizontalAlignment.Center, AutowrapMode = TextServer.AutowrapMode.WordSmart };
         spalte.AddChild(_tafelTitel);
         spalte.AddChild(_tafelText);
-        _liste = new GridContainer { Columns = 2, SizeFlagsHorizontal = Control.SizeFlags.ExpandFill };
+        _liste = new GridContainer { Columns = 5, SizeFlagsHorizontal = Control.SizeFlags.ExpandFill };
         _liste.AddThemeConstantOverride("h_separation", 8);
         _liste.AddThemeConstantOverride("v_separation", 8);
         spalte.AddChild(_liste);
@@ -220,7 +220,7 @@ internal sealed partial class Anzeige : CanvasLayer
         _auswahl.Visible = schonGespielt;
     }
 
-    private static string Uhr(float zeit) => $"{(int)zeit / 60}:{(int)zeit % 60:00}";
+    internal static string Uhr(float zeit) => $"{(int)zeit / 60}:{(int)zeit % 60:00}";
 
     private static string Notizen(Level l, LevelStand s) => string.Join("\n", l.Dinge.Where(d => d.Art == "karte").Select((d, nr) => s.Karten.Contains(nr) ? "„" + d.Text + "“" : "").Where(x => x.Length > 0));
 
@@ -235,7 +235,7 @@ internal sealed partial class Anzeige : CanvasLayer
         Tafel(Welche.Auswahl);
         _tafelTitel.Text = "Level wählen";
         Button? zuerst = null;
-        foreach (var k in reihe.Alle)
+        foreach (var k in reihe.MitBonus)
         {
             var (frei, s, l) = (stand.Frei(reihe, k), stand.Von(k), alle[k]);
             var karten = l.Dinge.Count(d => d.Art == "karte");
@@ -243,8 +243,11 @@ internal sealed partial class Anzeige : CanvasLayer
             b.SizeFlagsHorizontal = Control.SizeFlags.ExpandFill;
             b.Disabled = !frei;
             b.FocusMode = frei ? Control.FocusModeEnum.All : Control.FocusModeEnum.None;
-            b.Text = !frei ? $"{k}   noch dunkel" : $"{l.Name}\n" + (s.Geschafft ? $"Bestzeit {Uhr(s.Bestzeit)}   Karten {s.Karten.Count} von {karten}" : "noch nicht geschafft");
-            void Lesen() => _tafelText.Text = Notizen(l, s) is { Length: > 0 } n ? $"Notizen aus {k}:\n{n}" : $"{k}: noch keine Notiz gefunden";
+            var bonus = reihe.WeltVon(k) is var welt && welt.Bonus == k;
+            b.ClipText = true;
+            b.Text = bonus && !frei ? $"{k}\nKarten: {stand.Karten(welt)} von {Fortschritt.KartenFuerBonus}" : !frei ? $"{k}\nnoch dunkel"
+                : $"{l.Name}\n" + (!s.Geschafft ? "noch nicht geschafft" : bonus ? $"{Uhr(s.Bestzeit)}, Ziel {Uhr(l.Zielzeit)}" : karten > 0 ? $"{Uhr(s.Bestzeit)}, Karten {s.Karten.Count} von {karten}" : Uhr(s.Bestzeit));
+            void Lesen() => _tafelText.Text = karten == 0 ? bonus ? $"{l.Name}: eine Erinnerung von Ping an die Station, als sie noch hell war" : l.Name : Notizen(l, s) is { Length: > 0 } n ? $"Notizen aus {k}:\n{n}" : $"{k}: noch keine Notiz gefunden";
             b.FocusEntered += Lesen;
             b.MouseEntered += Lesen;
             zuerst = frei ? b : zuerst;
@@ -268,14 +271,17 @@ internal sealed partial class Anzeige : CanvasLayer
         return string.Join("\n\n", zeilen);
     }
 
-    public void Geschafft(Lauf l, LevelStand stand, (string Kennung, string Name)? weiter)
+    public void Geschafft(Lauf l, LevelStand stand, (string Kennung, string Name)? weiter, (string Titel, string Zeile) nachricht)
     {
         _naechste = weiter?.Kennung ?? "";
         _naechstes.Text = weiter is { } w ? $"Weiter: {w.Name}" : "";
         Tafel(Welche.Ende);
-        _tafelTitel.Text = "Der Strom ist wieder da!";
+        _tafelTitel.Text = nachricht.Titel;
         var notizen = Notizen(l.Level, stand);
-        _tafelText.Text = $"Zeit {Uhr(l.Zeit)}   Stromzellen {l.AnzahlZellen} von {l.ZellenOrte.Count}   Schlüsselkarten {l.Karten} von {l.Level.Dinge.Count(d => d.Art == "karte")}\nRoboter abgeschaltet {l.Abgeschaltet} von {l.Gegner.Count(g => g.IstRoboter)}   Treffer {l.Treffer}   Abstürze {l.Stuerze}"
+        var (karten, roboter) = (l.Level.Dinge.Count(d => d.Art == "karte"), l.Gegner.Count(g => g.IstRoboter));
+        _tafelText.Text = $"Zeit {Uhr(l.Zeit)}   Stromzellen {l.AnzahlZellen} von {l.ZellenOrte.Count}" + (karten > 0 ? $"   Schlüsselkarten {l.Karten} von {karten}" : "")
+            + "\n" + (roboter > 0 ? $"Roboter abgeschaltet {l.Abgeschaltet} von {roboter}   Treffer {l.Treffer}   " : "") + $"Abstürze {l.Stuerze}"
+            + (nachricht.Zeile.Length > 0 ? "\n\n" + nachricht.Zeile : "")
             + (notizen.Length > 0 ? "\n\nAuf den Karten steht:\n" + notizen : "");
     }
 
@@ -286,6 +292,11 @@ internal sealed partial class Anzeige : CanvasLayer
         _bild.Size = g;
         (_bild.Lauf, _bild.Feuer) = (l, feuer);
         _bild.QueueRedraw();
+        BilderSetzen(g);
+        if (l.Level.Zielzeit > 0)
+        {
+            _titel.Text = $"{l.Level.Name}   {Uhr(l.Zeit)} / {Uhr(l.Level.Zielzeit)}";
+        }
         var gross = Groesse(26);
         Setzen(_titel, new(g.X / 2 - (250 * _mass), 14 * _mass), new(500 * _mass, 44 * _mass), gross);
 
@@ -308,14 +319,14 @@ internal sealed partial class Anzeige : CanvasLayer
         }
         _spruchTafel.Visible = spricht;
         // auch solange man sie nicht sieht, sonst ist die Tafel in ihrem ersten Bild haushoch
-        var tafel = Math.Min(860 * _mass, g.X * 0.9f);
+        var tafel = Math.Min((_welche == Welche.Auswahl ? 1180 : 860) * _mass, g.X * 0.94f);
         Umbruch(_tafelText, tafel);
         if (_tafel.Visible)
         {
             _tafelTitel.AddThemeFontSizeOverride("font_size", Groesse(34));
             foreach (var c in new Control[] { _tafelText, _naechstes, _weiter, _nochmal, _auswahl, _ruhig, _halten, _zurueck, _verlassen }.Concat(_liste.GetChildren().OfType<Control>()))
             {
-                c.AddThemeFontSizeOverride("font_size", Groesse(22));
+                c.AddThemeFontSizeOverride("font_size", Groesse(c.GetParent() == _liste ? 17 : 22));
             }
             _tafel.Size = new(tafel, 0);
             _tafel.Position = (g - _tafel.Size) / 2;
@@ -454,7 +465,7 @@ internal sealed partial class Anzeige : CanvasLayer
             }
             var m = Haupt._mass;
             var schrift = GetThemeDefaultFont();
-            if (Haupt._welche is Welche.Titel or Welche.Auswahl)
+            if (Haupt._welche is Welche.Titel or Welche.Auswahl or Welche.Bilder)
             {
                 DrawRect(new(Vector2.Zero, Size), new(0, 0, 0, 0.45f));
                 Haupt._titel.Visible = false;
@@ -462,8 +473,9 @@ internal sealed partial class Anzeige : CanvasLayer
             }
             Haupt._titel.Visible = true;
             // eine Tafel hinter allem, damit Schrift und Zeichen vor jeder Wand lesbar sind
-            var waffe = l.WaffeNr >= 0 ? l.Werte.Waffen[l.WaffeNr].Name + (Ruht ? ": ruht" : Feuer ? ": an" : ": aus") : "";
+            var waffe = l.WaffeNr >= 0 ? l.Werte.Waffen[l.WaffeNr].Name + (Ruht ? ": ruht" : Feuer ? ": schießt" : "") : "";
             var breit = Math.Max((150 + (l.HerzenMax * 36)) * m, (waffe.Length > 0 ? 32 * m : 0) + schrift.GetStringSize(waffe, HorizontalAlignment.Left, -1, Haupt.Groesse(20)).X + (12 * m));
+            breit = l.PingGestoert ? Math.Max(breit, (176 + (l.PingMax * 28)) * m) : breit;
             var titel = schrift.GetStringSize(Haupt._titel.Text, HorizontalAlignment.Left, -1, Haupt.Groesse(26)).X + (36 * m);
             DrawStyleBox(Haupt._grund, new((Size.X - titel) / 2, 10 * m, titel, 48 * m));
             DrawStyleBox(Haupt._grund, new(14 * m, 10 * m, breit, (56 + (l.PingDa ? 36 : 0) + (waffe.Length > 0 ? 36 : 0)) * m));
@@ -494,7 +506,11 @@ internal sealed partial class Anzeige : CanvasLayer
                     var c = new Vector2((98 + (i * 28)) * m, y);
                     Vector2[] raute = [c + new Vector2(0, -12 * m), c + new Vector2(11 * m, 0), c + new Vector2(0, 12 * m), c + new Vector2(-11 * m, 0)];
                     DrawColoredPolygon(raute, l.PingLadung >= i + 1 ? Tuerkis : new(0, 0, 0, 0.45f));
-                    DrawPolyline([.. raute, raute[0]], l.PingLadung >= i + 1 ? Tuerkis : new(1, 1, 1, 0.6f), 2 * m, true);
+                    DrawPolyline([.. raute, raute[0]], l.PingGestoert ? new("ff3a2a") : l.PingLadung >= i + 1 ? Tuerkis : new(1, 1, 1, 0.6f), 2 * m, true);
+                }
+                if (l.PingGestoert)
+                {
+                    Text(schrift, new((90 + (l.PingMax * 28)) * m, y + (8 * m)), "gestört", 20, new("ff6a5a"));
                 }
                 y += 36 * m;
             }

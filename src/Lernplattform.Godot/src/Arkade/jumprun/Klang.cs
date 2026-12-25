@@ -42,10 +42,33 @@ internal sealed partial class Klang : Node
                 _toene[was] = p;
             }
         }
-        if (musik > 0 && ResourceLoader.Exists(ordner + "/musik.ogg") && GD.Load<AudioStream>(ordner + "/musik.ogg") is AudioStreamOggVorbis m)
+        _ordner = ordner;
+        if (musik > 0)
+        {
+            _musik = new AudioStreamPlayer { VolumeDb = Mathf.LinearToDb(musik * 0.5f) };
+            AddChild(_musik);
+        }
+    }
+
+    private readonly string _ordner = "";
+    private readonly AudioStreamPlayer? _musik;
+    private string _stueck = "";
+
+    /// <summary>Musik <c>musik&lt;welt&gt;.ogg</c> spielen; laeuft sie schon, laeuft sie weiter. Leer = Stille.</summary>
+    public void Musik(string welt)
+    {
+        var pfad = $"{_ordner}/musik{welt}.ogg";
+        if (_musik is null || welt == _stueck)
+        {
+            return;
+        }
+        _stueck = welt;
+        _musik.Stop();
+        if (welt.Length > 0 && ResourceLoader.Exists(pfad) && GD.Load<AudioStream>(pfad) is AudioStreamOggVorbis m)
         {
             m.Loop = true;
-            AddChild(new AudioStreamPlayer { Stream = m, VolumeDb = Mathf.LinearToDb(musik * 0.5f), Autoplay = true });
+            _musik.Stream = m;
+            _musik.Play();
         }
     }
 

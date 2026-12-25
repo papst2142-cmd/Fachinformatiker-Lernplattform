@@ -49,11 +49,17 @@ internal sealed partial class Station
         "nebel" => (new("6b9079"), 6.6f),
         "roehre" => (new("7d99a6"), 7.4f),
         "kuppel" => (new("a9c0a0"), 9),
+        "reaktorgang" => (new("a08a92"), 4.6f),
+        "meiler" => (new("8f7f90"), 9),
+        "stollen" => (new("9a7f6c"), 5),
+        "kuehl" => (new("86a4bc"), 7),
+        "torhalle" => (new("94828a"), 9),
+        "kern" => (new("8a7a90"), 10.5f),
         _ => throw new FormatException("Unbekannter Ort: " + art),
     };
 
     /// <summary>So weit steht die Kamera weg: in großen Raeumen weiter, damit man sie sieht.</summary>
-    public float Abstand(float x) => OrtBei(x).Art switch { "halle" or "kran" or "verlade" or "tank" or "kuppel" => 30.5f, _ => 27 };
+    public float Abstand(float x) => OrtBei(x).Art switch { "halle" or "kran" or "verlade" or "tank" or "kuppel" or "meiler" or "torhalle" or "kern" => 30.5f, _ => 27 };
 
     private Ort OrtBei(float x) => _orte.FirstOrDefault(o => x < o.Bis) ?? _orte[^1];
 
@@ -177,6 +183,24 @@ internal sealed partial class Station
                 break;
             case "kuppel":
                 Kuppel(o, von, bis);
+                break;
+            case "reaktorgang":
+                Reaktorgang(o, von, bis);
+                break;
+            case "meiler":
+                Meilerhalle(o, von, bis);
+                break;
+            case "stollen":
+                Stollen(o, von, bis);
+                break;
+            case "kuehl":
+                Kuehlkreis(o, von, bis);
+                break;
+            case "torhalle":
+                Torhalle(o, von, bis);
+                break;
+            case "kern":
+                Kernraum(o, von, bis);
                 break;
         }
         if (o.Decke > 0)

@@ -163,6 +163,165 @@ internal static class Formen
         return st.Commit();
     }
 
+    /// <summary>Kanzel des Wachkolosses, Ursprung = Mitte der Oberkante, vorn = +Z: gepanzerte Kabine mit gluehendem Sehschlitz und Kanone.</summary>
+    public static ArrayMesh KolossKanzel()
+    {
+        var st = Neu();
+        var (panzer, kante) = (new Color("5b5560"), new Color("8f8894"));
+        Kasten(st, panzer, new(0, -1.15f, -0.1f), new(2.5f, 1.5f, 2.4f));
+        Kasten(st, panzer.Darkened(0.25f), new(0, -2, -0.1f), new(1.9f, 0.45f, 1.9f));
+        Kasten(st, kante, new(0, -0.32f, -0.1f), new(2.7f, 0.24f, 2.6f));
+        // Dach mit Warnring: hier muss man treffen
+        Dazu(st, new CylinderMesh { TopRadius = 0.85f, BottomRadius = 1, Height = 0.2f, RadialSegments = 18, Rings = 1 }, Gelb, new(Basis.Identity, new(0, -0.12f, -0.1f)));
+        Dazu(st, new CylinderMesh { TopRadius = 0.66f, BottomRadius = 0.66f, Height = 0.05f, RadialSegments = 18, Rings = 1 }, Dunkel, new(Basis.Identity, new(0, -0.01f, -0.1f)));
+        // schraege Stirn mit Sehschlitz
+        Dazu(st, new BoxMesh { Size = new(2.2f, 1.1f, 0.3f) }, kante.Darkened(0.2f), new(Basis.FromEuler(new(-0.35f, 0, 0)), new(0, -0.95f, 1.15f)));
+        Dazu(st, new BoxMesh { Size = new(1.7f, 0.2f, 0.12f) }, Leucht(Orange), new(Basis.FromEuler(new(-0.35f, 0, 0)), new(0, -0.8f, 1.34f)));
+        var vor = Basis.FromEuler(new(Mathf.Pi / 2, 0, 0));
+        Dazu(st, new CylinderMesh { TopRadius = 0.26f, BottomRadius = 0.36f, Height = 0.9f, RadialSegments = 14, Rings = 1 }, Dunkel, new(vor, new(0, -1.7f, 1.35f)));
+        Dazu(st, new CylinderMesh { TopRadius = 0.18f, BottomRadius = 0.18f, Height = 0.05f, RadialSegments = 12, Rings = 1 }, Leucht(Orange), new(vor, new(0, -1.7f, 1.81f)));
+        foreach (var s in new[] { -1, 1 })
+        {
+            Kasten(st, kante.Darkened(0.1f), new(s * 1.35f, -1.2f, -0.2f), new(0.3f, 1.1f, 1.6f));
+            for (var i = 0; i < 3; i++)
+            {
+                Dazu(st, new BoxMesh { Size = new(0.05f, 0.9f, 0.22f) }, Gelb.Darkened(0.1f), new(Basis.FromEuler(new(0.5f, 0, 0)), new(s * 1.52f, -1.2f, -0.7f + (i * 0.5f))));
+            }
+            // Auspuff
+            Dazu(st, new CylinderMesh { TopRadius = 0.13f, BottomRadius = 0.13f, Height = 0.9f, RadialSegments = 10, Rings = 1 }, Dunkel, new(Basis.Identity, new(s * 0.8f, -0.25f, -1.3f)));
+        }
+        return st.Commit();
+    }
+
+    /// <summary>Ein Glied eines Beins oder Arms, einen Meter lang entlang y, Ursprung in der Mitte; wird auf seine Laenge gestreckt.</summary>
+    public static ArrayMesh Glied()
+    {
+        var st = Neu();
+        Dazu(st, new CylinderMesh { TopRadius = 0.24f, BottomRadius = 0.2f, Height = 1, RadialSegments = 10, Rings = 1, CapTop = false, CapBottom = false }, new("4a4552"), Transform3D.Identity);
+        Kasten(st, new("8f8894"), new(0, 0.05f, 0.12f), new(0.26f, 0.62f, 0.3f));
+        return st.Commit();
+    }
+
+    /// <summary>Kugelgelenk mit leuchtendem Ring.</summary>
+    public static ArrayMesh Gelenk()
+    {
+        var st = Neu();
+        Dazu(st, new SphereMesh { Radius = 0.34f, Height = 0.68f, RadialSegments = 14, Rings = 7 }, new("9a93a2"), Transform3D.Identity);
+        Dazu(st, new CylinderMesh { TopRadius = 0.2f, BottomRadius = 0.2f, Height = 0.72f, RadialSegments = 12, Rings = 1 }, Leucht(Orange.Darkened(0.2f)), new(Basis.FromEuler(new(Mathf.Pi / 2, 0, 0)), Vector3.Zero));
+        return st.Commit();
+    }
+
+    /// <summary>Fuß des Wachkolosses, Ursprung = Mitte der Sohle.</summary>
+    public static ArrayMesh Fuss()
+    {
+        var st = Neu();
+        Dazu(st, new CylinderMesh { TopRadius = 0.34f, BottomRadius = 0.62f, Height = 0.34f, RadialSegments = 8, Rings = 1 }, new("5b5560"), new(Basis.Identity, new(0, 0.17f, 0)));
+        Dazu(st, new CylinderMesh { TopRadius = 0.64f, BottomRadius = 0.64f, Height = 0.1f, RadialSegments = 8, Rings = 1 }, Gelb, new(Basis.Identity, new(0, 0.05f, 0)));
+        return st.Commit();
+    }
+
+    /// <summary>Der Ring von NULL aus vierzehn Bloecken, Ursprung in der Mitte, vorn = +Z; an drei Stellen sitzen Fassungen fuer die Sicherungen.</summary>
+    public static ArrayMesh NullRing(float radius)
+    {
+        var st = Neu();
+        const int bloecke = 14;
+        for (var i = 0; i < bloecke; i++)
+        {
+            var w = ((i + 0.5f) * Mathf.Tau / bloecke) + (Mathf.Pi / 2);
+            var dreh = Basis.FromEuler(new(0, 0, w));
+            Transform3D Lage(float r, float quer, float z) => new(dreh, (dreh * new Vector3(r, quer, 0)) + new Vector3(0, 0, z));
+            var lang = radius * Mathf.Tau / bloecke;
+            Dazu(st, new BoxMesh { Size = new(1, lang * 0.93f, 1.1f) }, new("454052"), Lage(radius, 0, 0));
+            Dazu(st, new BoxMesh { Size = new(0.62f, lang * 0.6f, 0.12f) }, new("2a2632"), Lage(radius - 0.08f, 0, 0.56f));
+            Dazu(st, new BoxMesh { Size = new(0.12f, lang * 0.72f, 0.1f) }, Leucht(new("ff4a24")), Lage(radius + 0.36f, 0, 0.56f));
+            Dazu(st, new CylinderMesh { TopRadius = 0.07f, BottomRadius = 0.07f, Height = 0.1f, RadialSegments = 8, Rings = 1 }, new("d8d2e0"), new(Basis.FromEuler(new(Mathf.Pi / 2, 0, 0)), (dreh * new Vector3(radius - 0.36f, lang * 0.36f, 0)) + new Vector3(0, 0, 0.58f)));
+        }
+        // Kabel vom Ring zum Auge
+        for (var i = 0; i < 6; i++)
+        {
+            var w = (i * Mathf.Tau / 6) + 0.4f;
+            Vector3 P(float r, float um) => new(MathF.Cos(w + um) * r, MathF.Sin(w + um) * r, -0.1f);
+            Vector3[] punkte = [P(radius - 0.4f, 0), P(radius * 0.62f, 0.28f), P(radius * 0.4f, 0.1f), P(0.7f, 0.02f)];
+            for (var k = 0; k < 3; k++)
+            {
+                var (a, b) = (punkte[k], punkte[k + 1]);
+                var y = (b - a).Normalized();
+                var x = y.Cross(Vector3.Back).Normalized();
+                Dazu(st, new CylinderMesh { TopRadius = 0.1f, BottomRadius = 0.1f, Height = (b - a).Length() + 0.08f, RadialSegments = 7, Rings = 1, CapTop = false, CapBottom = false }, new("17141e"), new(new Basis(x, y, x.Cross(y)), (a + b) / 2));
+            }
+        }
+        return st.Commit();
+    }
+
+    /// <summary>Das Auge von NULL, Blick nach +Z: ein leuchtender Strich im Ring; nach dem Neustart tuerkis statt rot.</summary>
+    public static ArrayMesh NullAuge(bool gut)
+    {
+        var st = Neu();
+        var (vor, licht) = (Basis.FromEuler(new(Mathf.Pi / 2, 0, 0)), gut ? Tuerkis : new Color("ff4a24"));
+        Dazu(st, new SphereMesh { Radius = 1, Height = 2, RadialSegments = 26, Rings = 14 }, new("17141e"), Transform3D.Identity);
+        Dazu(st, new TorusMesh { InnerRadius = 0.62f, OuterRadius = 0.76f, Rings = 26, RingSegments = 6 }, Leucht(gut ? new Color("c8fff6") : new Color("ffd2c8")), new(vor, new(0, 0, 0.72f)));
+        Dazu(st, new CylinderMesh { TopRadius = 0.64f, BottomRadius = 0.64f, Height = 0.1f, RadialSegments = 24, Rings = 1 }, new("08070c"), new(vor, new(0, 0, 0.8f)));
+        Dazu(st, new CapsuleMesh { Radius = 0.15f, Height = 0.84f, RadialSegments = 12, Rings = 3 }, Leucht(licht), new(Basis.FromScale(new(1, 1, 0.4f)), new(0, 0, 0.88f)));
+        Dazu(st, new CapsuleMesh { Radius = 0.06f, Height = 0.6f, RadialSegments = 8, Rings = 2 }, Leucht(Colors.White), new(Basis.FromScale(new(1, 1, 0.4f)), new(0, 0, 0.94f)));
+        return st.Commit();
+    }
+
+    /// <summary>Greifhand von NULL, Ursprung = Mitte der Unterkante; oben eine flache Platte, auf der man stehen kann.</summary>
+    public static ArrayMesh NullHand(float halb, float hoch)
+    {
+        var st = Neu();
+        Dazu(st, new CylinderMesh { TopRadius = halb, BottomRadius = halb * 0.8f, Height = 0.3f, RadialSegments = 16, Rings = 1 }, new("8f8894"), new(Basis.Identity, new(0, hoch - 0.15f, 0)));
+        Dazu(st, new CylinderMesh { TopRadius = halb + 0.02f, BottomRadius = halb + 0.02f, Height = 0.08f, RadialSegments = 16, Rings = 1 }, Leucht(Tuerkis), new(Basis.Identity, new(0, hoch - 0.12f, 0)));
+        Dazu(st, new SphereMesh { Radius = 0.62f, Height = 1.24f, RadialSegments = 16, Rings = 8 }, new("26222e"), new(Basis.Identity, new(0, hoch - 0.85f, 0)));
+        Dazu(st, new SphereMesh { Radius = 0.24f, Height = 0.48f, RadialSegments = 10, Rings = 5 }, Leucht(new("ff4a24")), new(Basis.Identity, new(0, hoch - 1.25f, 0.42f)));
+        for (var i = 0; i < 4; i++)
+        {
+            var w = (i * Mathf.Pi / 2) + (Mathf.Pi / 4);
+            var weg = new Vector3(MathF.Cos(w), 0, MathF.Sin(w));
+            var (a, b) = ((weg * 0.62f) + new Vector3(0, 1.1f, 0), (weg * 0.34f));
+            var y = (a - b).Normalized();
+            var x = y.Cross(Vector3.Back).Normalized();
+            Dazu(st, new CylinderMesh { TopRadius = 0.2f, BottomRadius = 0.02f, Height = (a - b).Length(), RadialSegments = 6, Rings = 1 }, new("3a3442"), new(new Basis(x, y, x.Cross(y)), (a + b) / 2));
+        }
+        return st.Commit();
+    }
+
+    /// <summary>Sicherung von NULL mit Halter zum Ring dahinter: offen, mit Griff zum Herausziehen oder unter einer Haube, die ein Stampfer zerbricht.</summary>
+    public static ArrayMesh NullSicherung(bool an, string weg)
+    {
+        var st = Neu();
+        var vor = Basis.FromEuler(new(Mathf.Pi / 2, 0, 0));
+        Kasten(st, Dunkel, new(0, -0.1f, -0.75f), new(0.5f, 0.5f, 1.2f));
+        Dazu(st, new CylinderMesh { TopRadius = 0.5f, BottomRadius = 0.5f, Height = 0.3f, RadialSegments = 18, Rings = 1 }, new("c9c3d2"), new(vor, new(0, 0, -0.2f)));
+        if (!an)
+        {
+            // leere Fassung
+            Dazu(st, new CylinderMesh { TopRadius = 0.33f, BottomRadius = 0.33f, Height = 0.06f, RadialSegments = 16, Rings = 1 }, Leucht(Tuerkis), new(vor, new(0, 0, -0.03f)));
+            return st.Commit();
+        }
+        Dazu(st, new CylinderMesh { TopRadius = 0.2f, BottomRadius = 0.2f, Height = 0.62f, RadialSegments = 14, Rings = 1 }, Leucht(Gelb), new(Basis.Identity, new(0, 0, 0.12f)));
+        foreach (var s in new[] { -1, 1 })
+        {
+            Dazu(st, new CylinderMesh { TopRadius = 0.28f, BottomRadius = 0.28f, Height = 0.14f, RadialSegments = 14, Rings = 1 }, new("5d709c"), new(Basis.Identity, new(0, s * 0.34f, 0.12f)));
+        }
+        if (weg == "ziehen")
+        {
+            // breiter Griff nach vorn
+            Dazu(st, new TorusMesh { InnerRadius = 0.32f, OuterRadius = 0.46f, Rings = 16, RingSegments = 6 }, Leucht(Tuerkis), new(vor, new(0, 0, 0.42f)));
+        }
+        else if (weg == "stampfen")
+        {
+            // gelbe Haube mit Druckplatte
+            Dazu(st, new CylinderMesh { TopRadius = 0.62f, BottomRadius = 0.72f, Height = 0.16f, RadialSegments = 18, Rings = 1 }, Leucht(Gelb.Darkened(0.2f)), new(Basis.Identity, new(0, 0.46f, 0.1f)));
+            for (var i = 0; i < 6; i++)
+            {
+                var w = i * Mathf.Tau / 6;
+                Kasten(st, Dunkel, new(0.58f * MathF.Cos(w), 0.02f, 0.1f + (0.58f * MathF.Sin(w))), new(0.08f, 0.8f, 0.08f));
+            }
+        }
+        return st.Commit();
+    }
+
     /// <summary>Ein Truemmerstueck (Farbe je Stueck).</summary>
     public static ArrayMesh Brocken()
     {

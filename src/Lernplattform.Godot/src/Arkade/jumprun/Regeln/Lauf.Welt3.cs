@@ -52,6 +52,9 @@ public sealed partial class Lauf
     /// <summary>NULL ruft: Ping faengt nichts ab.</summary>
     public bool PingGestoert { get; private set; }
 
+    /// <summary>Dieses Stoersignal des Levels ist noch an.</summary>
+    public bool StoertNoch(int nr) => !_stoerungAus[nr];
+
     /// <summary>Im Stoersignal sind Pings Ladungen weg, und sie laden nicht nach; danach ist er sofort wieder ganz da.</summary>
     private void PingStoeren()
     {

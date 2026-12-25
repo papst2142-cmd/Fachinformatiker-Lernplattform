@@ -109,6 +109,15 @@ internal sealed partial class Station : Node3D
             Laufend.Add(farbe);
             AddChild(new MeshInstance3D { Name = "Band", Mesh = netz, MaterialOverride = farbe, Position = new((b.Von + b.Bis) / 2, b.Y - 0.005f, 0) });
         }
+        foreach (var d in level.Daempfe)
+        {
+            Ventil(d);
+        }
+        foreach (var s in level.Stoerungen)
+        {
+            Sender(s.Von);
+            Sender(s.Bis);
+        }
         Pressen = [.. level.Pressen.Select(p =>
         {
             Unter(p.Von);
@@ -153,6 +162,8 @@ internal sealed partial class Station : Node3D
             Luefter.Add(f);
         }
         _material = Shader("station");
+        // in der dritten Welt ist es ohne Strom noch dunkler; im Kernraum muss man den Kampf sehen
+        _material.SetShaderParameter("dunkel", level.Gegner.Any(g => g.Art == "null") ? 0.2f : level.Stimmung == "reaktor" ? 0.075f : 0.1f);
         _material.SetShaderParameter("farbe", Stapel(m => m.AlbedoTexture));
         _material.SetShaderParameter("normale", Stapel(m => m.NormalTexture));
         _material.SetShaderParameter("orm", Stapel(m => m.RoughnessTexture));

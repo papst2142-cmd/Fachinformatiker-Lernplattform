@@ -179,7 +179,9 @@ internal sealed partial class Station
     private void Wurzel(float dick, params Vector3[] punkte) => Strang(dick, dick / punkte.Length, punkte);
 
     /// <summary>Rohrstuecke durch die Punkte, gleichmaessig von <paramref name="anfang"/> zu <paramref name="ende"/> duenner.</summary>
-    private void Strang(float anfang, float ende, params Vector3[] punkte)
+    private void Strang(float anfang, float ende, params Vector3[] punkte) => Kette(anfang, ende, Holz, punkte);
+
+    private void Kette(float anfang, float ende, Color farbe, params Vector3[] punkte)
     {
         for (var i = 0; i + 1 < punkte.Length; i++)
         {
@@ -187,7 +189,7 @@ internal sealed partial class Station
             var (unten, oben) = (Mathf.Lerp(anfang, ende, i / (punkte.Length - 1f)), Mathf.Lerp(anfang, ende, (i + 1f) / (punkte.Length - 1)));
             var y = (b - a).Normalized();
             var x = y.Cross(Vector3.Back).Normalized();
-            Form(new CylinderMesh { BottomRadius = unten, TopRadius = oben, Height = (b - a).Length() + (anfang * 0.3f), RadialSegments = 8, Rings = 1, CapTop = false, CapBottom = false }, new(new Basis(x, y, x.Cross(y)), (a + b) / 2), Holz);
+            Form(new CylinderMesh { BottomRadius = unten, TopRadius = oben, Height = (b - a).Length() + (anfang * 0.3f), RadialSegments = 8, Rings = 1, CapTop = false, CapBottom = false }, new(new Basis(x, y, x.Cross(y)), (a + b) / 2), farbe);
         }
     }
 
