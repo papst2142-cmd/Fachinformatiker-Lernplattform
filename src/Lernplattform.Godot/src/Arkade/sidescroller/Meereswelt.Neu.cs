@@ -469,12 +469,15 @@ public sealed partial class Meereswelt
         }
     }
 
+    /// <summary>Tiefe der Schlote am Feuerberg; ein Deckelstein darauf sitzt genau hier.</summary>
+    private const float SchlotTiefe = -1.3f;
+
     private void FeuerbergZeigen(Regeln r, Boss b)
     {
         _scharen["feuerberg"].Dazu(new Transform3D(Basis.Identity, new Vector3(b.X, _abschnitt.KabelHoehe(b.X) - 1.2f, -12f)), Colors.White);
         foreach (var s in b.Schlote)
         {
-            var fuss = new Vector3(s.X, _abschnitt.KabelHoehe(s.X) - 0.5f, -1.3f);
+            var fuss = new Vector3(s.X, _abschnitt.KabelHoehe(s.X) - 0.5f, SchlotTiefe);
             _scharen["schlot_gross"].Dazu(new Transform3D(Basis.Identity, fuss), Colors.White);
             var muendung = fuss + new Vector3(0, 3.3f, 0.4f);
             switch (s.Zustand)
@@ -493,8 +496,9 @@ public sealed partial class Meereswelt
         }
         foreach (var d in b.Deckel)
         {
-            var dreh = d.Auf is not null ? Basis.Identity : new Basis(Vector3.Back, 0.15f);
-            _scharen["deckel"].Dazu(new Transform3D(dreh, new Vector3(d.X, d.Y, 0)), Colors.White);
+            // auf dem Schlot sitzt er gerade auf der Muendung (gleiche Tiefe wie der Schlot), sonst liegt er schraeg vorn am Grund
+            var (dreh, tiefe) = d.Auf is not null ? (Basis.Identity, SchlotTiefe) : (new Basis(Vector3.Back, 0.15f), 0f);
+            _scharen["deckel"].Dazu(new Transform3D(dreh, new Vector3(d.X, d.Y, tiefe)), Colors.White);
         }
         foreach (var bombe in b.Bomben.Where(x => !x.Weg))
         {
