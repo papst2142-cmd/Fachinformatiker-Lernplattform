@@ -257,7 +257,7 @@ internal sealed partial class Anzeige : CanvasLayer
             var bonus = reihe.WeltVon(k) is var welt && welt.Bonus == k;
             b.ClipText = true;
             b.Text = bonus && !frei ? $"{k}\nKarten: {stand.Karten(welt)} von {Fortschritt.KartenFuerBonus}" : !frei ? $"{k}\nnoch dunkel"
-                : $"{l.Name}\n" + (!s.Geschafft ? "noch nicht geschafft" : bonus ? $"{Uhr(s.Bestzeit)}, Ziel {Uhr(l.Zielzeit)}" : karten > 0 ? $"{Uhr(s.Bestzeit)}, Karten {s.Karten.Count} von {karten}" : Uhr(s.Bestzeit));
+                : $"{l.Name}\n" + (!s.Geschafft ? "nicht geschafft" : bonus ? $"{Uhr(s.Bestzeit)}, Ziel {Uhr(l.Zielzeit)}" : karten > 0 ? $"{Uhr(s.Bestzeit)}, Karten {s.Karten.Count} von {karten}" : Uhr(s.Bestzeit));
             void Lesen() => _tafelText.Text = karten == 0 ? bonus ? $"{l.Name}: eine Erinnerung von Ping an die Station, als sie noch hell war" : l.Name : Notizen(l, s) is { Length: > 0 } n ? $"Notizen aus {k}:\n{n}" : $"{k}: noch keine Notiz gefunden";
             b.FocusEntered += Lesen;
             b.MouseEntered += Lesen;
@@ -529,13 +529,17 @@ internal sealed partial class Anzeige : CanvasLayer
                 Haupt._titel.Visible = false;
                 return;
             }
-            Haupt._titel.Visible = true;
+            // solange eine Tafel offen ist, kein Levelname: er stuende halb verdeckt hinter ihrem oberen Rand
+            Haupt._titel.Visible = !Haupt._tafel.Visible;
             // eine Tafel hinter allem, damit Schrift und Zeichen vor jeder Wand lesbar sind
             var waffe = l.WaffeNr >= 0 ? l.Werte.Waffen[l.WaffeNr].Name + (l.Geschafft ? "" : Ruht ? ": ruht" : Feuer ? ": schießt" : "") : "";
             var breit = Math.Max((150 + (l.HerzenMax * 36)) * m, (waffe.Length > 0 ? 32 * m : 0) + schrift.GetStringSize(waffe, HorizontalAlignment.Left, -1, Haupt.Groesse(20)).X + (12 * m));
             breit = l.PingGestoert ? Math.Max(breit, (176 + (l.PingMax * 28)) * m) : breit;
             var titel = schrift.GetStringSize(Haupt._titel.Text, HorizontalAlignment.Left, -1, Haupt.Groesse(26)).X + (36 * m);
-            DrawStyleBox(Haupt._grund, new((Size.X - titel) / 2, 10 * m, titel, 48 * m));
+            if (Haupt._titel.Visible)
+            {
+                DrawStyleBox(Haupt._grund, new((Size.X - titel) / 2, 10 * m, titel, 48 * m));
+            }
             Haupt.Leiste = new(14 * m, 10 * m, breit, (56 + (l.PingDa ? 36 : 0) + (waffe.Length > 0 ? 36 : 0)) * m);
             DrawStyleBox(Haupt._grund, Haupt.Leiste);
             if (Haupt._spruchTafel.Visible && Haupt.Sprecher is { } wo && new Rect2(default, Size).HasPoint(wo))
