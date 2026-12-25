@@ -242,8 +242,8 @@ public static partial class Modelle
     private static Netz Feuerberg()
     {
         var n = new Netz();
-        n.Mit("#2a2224").Ort(0, -1, 0, gx: 1f, gy: 1f, gz: 0.5f).Saeule(10, 14f, 5f, 11f);
-        n.Mit("#3a2a26").Ort(0, 9.6f, 0, gx: 1f, gy: 1f, gz: 0.5f).Saeule(10, 5.2f, 4.2f, 0.6f);
+        n.Mit("#5a4440").Ort(0, -1, 0, gx: 1f, gy: 1f, gz: 0.5f).Saeule(10, 14f, 5f, 11f);
+        n.Mit("#6a4a40").Ort(0, 9.6f, 0, gx: 1f, gy: 1f, gz: 0.5f).Saeule(10, 5.2f, 4.2f, 0.6f);
         n.Mit(Glut, 0.9f);
         foreach (var (x, y, w) in new[] { (-4f, 4f, 20f), (3f, 6f, -15f), (-1f, 7.5f, 5f), (6f, 2.5f, -30f) })
         {
@@ -257,7 +257,7 @@ public static partial class Modelle
     {
         var n = new Netz();
         n.Mit("#38302e").Saeule(8, 1.6f, 0.75f, 3.2f);
-        n.Mit("#ffffff", 1f).Ort(0, 3.15f, 0).Saeule(8, 0.7f, 0.55f, 0.12f);
+        n.Mit("#1e1412").Ort(0, 3.15f, 0).Saeule(8, 0.7f, 0.55f, 0.12f);
         return n;
     }
 
