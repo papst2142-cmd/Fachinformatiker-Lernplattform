@@ -42,3 +42,6 @@ Thumbs.db
 
 # Welle Fehlerpruefung Teil 2 (Sammelliste 424): Stapel-Dateien des Wachhunds (nur CI-Artefakt)
 wachhund_stapel/
+
+# EE-W14: Arkade-Pakete fuer die APK, baut werkzeuge/godot/export.sh (nie einchecken)
+src/Lernplattform.Godot/arkade_apk/

@@ -34,8 +34,26 @@ public partial class LernStart
     private bool ArkadeSichtbar => _arkadeSeite is { Visible: true };
 
     /// <summary>Ordner der Arkade-Pakete (je Spiel ein Unterordner mit <c>arkade.json</c> und <c>spiel.pck</c>).</summary>
-    private string ArkadePakete() => Wert("--arkade-pakete")
-        ?? Path.Combine(Path.GetDirectoryName(OS.GetExecutablePath()) ?? ".", ArkadeListe.Ordner);
+    /// EE-W14: am Mac in <c>Spiel.app/Contents/Resources/arkade</c>, auf Android aus der APK in den Datenordner kopiert
+    /// (<see cref="ArkadeApk.Bereitstellen"/>).
+    private string ArkadePakete()
+    {
+        if (Wert("--arkade-pakete") is { } ordner)
+        {
+            return ordner;
+        }
+        var programm = Path.GetDirectoryName(OS.GetExecutablePath()) ?? ".";
+        if (_args.Contains("--arkade-apk"))
+        {
+            return ArkadeApk.Bereitstellen();   // Probe am PC: Weg wie auf Android (aus res://arkade_apk kopieren)
+        }
+        return OS.GetName() switch
+        {
+            "Android" => ArkadeApk.Bereitstellen(),
+            "macOS" => Path.Combine(programm, "..", "Resources", ArkadeListe.Ordner),
+            _ => Path.Combine(programm, ArkadeListe.Ordner),
+        };
+    }
 
     private void ArkadeZeigen()
     {
