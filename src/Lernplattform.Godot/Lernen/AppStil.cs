@@ -15,7 +15,23 @@ internal static class AppStil
     public const int Winzig = 11, Klein = 12, Normal = 14, Mittel = 16, Gross = 18, Titel = 22, Banner = 26;
 
     /// <summary>Hoehe eines Knopfs bei Stufe Normal (Schrift.KnopfHoehe, GradientButton height=46).</summary>
-    public const int KnopfHoehe = 46;
+    public const int KnopfHoeheNormal = 46;
+
+    /// <summary>
+    /// EE-W11 U1: Faktor der Schriftstufe aus den Einstellungen (LernEinstellungen.Schriftwahl, wie Zustand.SchriftFaktor der App),
+    /// einmal beim Start gesetzt, bevor etwas gebaut wird. Alle Groessen der Bausteine hier sind Grundgroessen bei Stufe Normal;
+    /// <see cref="G"/> rechnet sie wie Schrift.Anwenden der App um.
+    /// </summary>
+    public static double Faktor { get; set; } = 1.0;
+
+    /// <summary>Schriftgroesse der Grundgroesse <paramref name="basis"/> bei der gewaehlten Stufe (Ueberschriften mit Obergrenze wie die App).</summary>
+    public static int G(int basis) => GodotTeil.LernEinstellungen.Groesse(basis, Faktor);
+
+    /// <summary>Mass, das in der App mit der Schrift mitwaechst (Knopfhoehe, Symbole der Leiste).</summary>
+    public static int M(int basis) => GodotTeil.LernEinstellungen.Mitwachsen(basis, Faktor);
+
+    /// <summary>Hoehe eines Knopfs bei der gewaehlten Stufe (App: KnopfHoehe x Schrift.Normal / 14).</summary>
+    public static int KnopfHoehe => M(KnopfHoeheNormal);
 
     public static Color F(Palette p, string name) => LernThema.Farbe(p, name);
 
@@ -24,7 +40,7 @@ internal static class AppStil
     {
         var l = new Label { Text = text, AutowrapMode = TextServer.AutowrapMode.WordSmart, VerticalAlignment = VerticalAlignment.Center };
         Schrift(l, groesse, fett);
-        l.AddThemeConstantOverride("line_spacing", MehrzeilenAusgleich(groesse));
+        l.AddThemeConstantOverride("line_spacing", MehrzeilenAusgleich(G(groesse)));
         l.AddThemeColorOverride("font_color", farbe);
         return l;
     }
@@ -49,6 +65,7 @@ internal static class AppStil
     /// ganzen Zahl (14 -> 16): je Text 1 Bildpunkt zu niedrig, unten im Lernen bis 7 Bildpunkte.
     /// Godot nach den groesseren OS/2-Werten (oben 1,048, unten 0,271, aufgerundet; gemessen: 14 Punkte = 20 statt 16,4 hoch).
     /// Ausgleich mit Godots eigenem Mittel FontVariation (Abstand oben und unten), je Groesse einmal.
+    /// <paramref name="groesse"/> ist die wirkliche Groesse (bei anderer Schriftstufe schon mit <see cref="G"/> umgerechnet).
     /// </summary>
     public static Font Schrift(int groesse, bool fett)
     {
@@ -78,8 +95,9 @@ internal static class AppStil
     /// Zeilenabstand dazu (Godot setzt ihn auch nach der letzten Zeile: eine Zeile genau wie die App; mehrere Zeilen je ganze Zeile,
     /// die App rundet erst die Summe auf, darum je weitere Zeile hoechstens 1 Bildpunkt mehr).
     /// </summary>
-    public static (Font Schrift, int Zeilenabstand) SchriftRichText(int groesse, bool fett)
+    public static (Font Schrift, int Zeilenabstand) SchriftRichText(int grundgroesse, bool fett)
     {
+        var groesse = G(grundgroesse);
         var basis = fett ? LernThema.Fett : LernThema.Normal;
         var schluessel = (basis.GetInstanceId(), groesse);
         if (!VariantenRichText.TryGetValue(schluessel, out var w))
@@ -99,9 +117,10 @@ internal static class AppStil
         return w;
     }
 
-    /// <summary>Schrift und Groesse an einem Control setzen (Label, Button, OptionButton).</summary>
-    public static void Schrift(Control c, int groesse, bool fett)
+    /// <summary>Schrift und Groesse an einem Control setzen (Label, Button, OptionButton); <paramref name="grundgroesse"/> bei Stufe Normal.</summary>
+    public static void Schrift(Control c, int grundgroesse, bool fett)
     {
+        var groesse = G(grundgroesse);
         c.AddThemeFontOverride("font", Schrift(groesse, fett));
         c.AddThemeFontSizeOverride("font_size", groesse);
         c.AddThemeConstantOverride("line_spacing", 0);

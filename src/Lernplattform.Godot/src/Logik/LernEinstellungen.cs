@@ -8,6 +8,9 @@ namespace Lernplattform.GodotTeil;
 /// <summary>Farbwelt, mit der die Lern-Oberflaeche in Godot startet (wie die drei Werte der App: Darstellung, Grundfarbe, Hintergrund).</summary>
 public sealed record LernFarbwahl(string Darstellung, string Grundfarbe, string Hintergrund, string Quelle);
 
+/// <summary>Schriftstufe, mit der die Lern-Oberflaeche in Godot startet (Wert wie die Option "Schriftgroesse" der App, Faktor wie Zustand.SchriftFaktor).</summary>
+public sealed record LernSchriftwahl(string Stufe, double Faktor, string Quelle);
+
 /// <summary>
 /// Weisung EE-W11, Umbau U1 (Plan GU-79 Abschnitt 6 "Einstellungen"): das Godot-Programm liest die Einstellungen der Lernplattform
 /// selbst aus dem Datenordner, damit es spaeter ohne die Avalonia-App startet. Heute laeuft es nur neben der App (nicht ausgeliefert).
@@ -36,6 +39,43 @@ public static class LernEinstellungen
         }
         return new(Farbwelt.Hell, Farbwelt.StandardGrundfarbe, Farbwelt.StandardHintergrund, "vorgabe");
     }
+
+    /// <summary>
+    /// EE-W11 U1 (Schriftgroesse aus den Einstellungen): (1) Schalter <c>--schrift &lt;stufe&gt;</c> der Proben (nur gueltige Stufen der App),
+    /// (2) <c>einstellungen.json</c> im Datenordner, gleich geprueft wie in der App (<see cref="Einstellungen.Schriftgroesse"/>),
+    /// (3) Stufe "normal". Die App uebergibt keine Schrift: die Datei ist dieselbe, die die App schreibt.
+    /// </summary>
+    public static LernSchriftwahl Schriftwahl(IReadOnlyList<string> args, string datenordner)
+    {
+        var i = args.ToList().IndexOf("--schrift");
+        if (i >= 0 && i + 1 < args.Count && Einstellungen.Schriftgroessen.Contains(args[i + 1]))
+        {
+            return new(args[i + 1], TafelModell.TafelSitzung.SchriftFaktor(args[i + 1]), "schalter");
+        }
+        if (Lesen(datenordner) is { } werte)
+        {
+            var stufe = Einstellungen.Schriftgroesse(werte);
+            return new(stufe, TafelModell.TafelSitzung.SchriftFaktor(stufe), "datei");
+        }
+        return new(Einstellungen.SchriftNormal, 1.0, "vorgabe");
+    }
+
+    /// <summary>Ueberschriften wachsen nur bis zu dieser Groesse mit (wie Schrift.Hoechstens der App: Gross 18, Titel 22, Banner 26, Zahl 30).</summary>
+    public static readonly IReadOnlyDictionary<int, int> Hoechstens = new Dictionary<int, int> { [18] = 28, [22] = 30, [26] = 32, [30] = 36 };
+
+    /// <summary>
+    /// Schriftgroesse bei Faktor <paramref name="faktor"/> wie Schrift.Anwenden der App (Groesse x Faktor; die vier Ueberschrift-Stufen
+    /// hoechstens bis <see cref="Hoechstens"/>, nie kleiner als bei Normal). Godot nimmt nur ganze Punkte: gerundet (bewusst anders:
+    /// die App setzt z. B. 14 x 1,15 = 16,1, Godot 16). Bei Faktor 1 genau die Grundgroesse, also unveraendert wie bisher.
+    /// </summary>
+    public static int Groesse(int basis, double faktor)
+    {
+        var genau = Hoechstens.TryGetValue(basis, out var grenze) ? Math.Max(basis, Math.Min(grenze, basis * faktor)) : basis * faktor;
+        return (int)Math.Round(genau, MidpointRounding.AwayFromZero);
+    }
+
+    /// <summary>Mass, das in der App mit der Schrift mitwaechst (Knopfhoehe 46, Symbole; App: basis x Faktor), auf ganze Punkte gerundet.</summary>
+    public static int Mitwachsen(int basis, double faktor) => (int)Math.Round(basis * faktor, MidpointRounding.AwayFromZero);
 
     /// <summary>Inhalt von <c>einstellungen.json</c>; null, wenn die Datei fehlt, nicht lesbar ist oder kein Objekt enthaelt.</summary>
     internal static JsonObject? Lesen(string datenordner)

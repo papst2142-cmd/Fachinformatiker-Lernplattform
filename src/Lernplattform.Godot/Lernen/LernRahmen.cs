@@ -55,7 +55,7 @@ internal sealed partial class LernRahmen : HBoxContainer
 
     private Control Seitenleiste(string? markiert)
     {
-        var leiste = new PanelContainer { CustomMinimumSize = new Vector2(244, 0) };
+        var leiste = new PanelContainer { CustomMinimumSize = new Vector2(AppStil.M(244), 0) };   // waechst mit der Schrift wie die App (244 x Schrift.Normal / 14)
         var flaeche = new StyleBoxFlat { BgColor = F("sidebar"), BorderColor = F("border"), BorderWidthRight = 1 };
         leiste.AddThemeStyleboxOverride("panel", flaeche);
         var aufbau = new VBoxContainer();
@@ -114,7 +114,7 @@ internal sealed partial class LernRahmen : HBoxContainer
         var zeile = new HBoxContainer();
         zeile.AddThemeConstantOverride("separation", 0);
         rand.AddChild(zeile);
-        zeile.AddChild(new LogoRing(_p, 34) { SizeFlagsVertical = SizeFlags.ShrinkCenter });
+        zeile.AddChild(new LogoRing(_p, AppStil.M(34)) { SizeFlagsVertical = SizeFlags.ShrinkCenter });
         zeile.AddChild(new Control { CustomMinimumSize = new Vector2(12, 0) });
         zeile.AddChild(AppStil.Zeile(Navigation.Logo, 21, true, F("text")));
         zeile.AddChild(new Control { CustomMinimumSize = new Vector2(7, 0) });
@@ -166,8 +166,8 @@ internal sealed partial class LernRahmen : HBoxContainer
         {
             var symbol = new TextureRect
             {
-                Texture = LernSymbol.Satz(Pruefungsteile.Symbole[z.Id!], F(gewaehlt ? "accent" : "muted"), F("accent2"), F(gewaehlt ? "card_hi" : "sidebar"), 20),
-                CustomMinimumSize = new Vector2(20, 20),
+                Texture = LernSymbol.Satz(Pruefungsteile.Symbole[z.Id!], F(gewaehlt ? "accent" : "muted"), F("accent2"), F(gewaehlt ? "card_hi" : "sidebar"), AppStil.M(20)),
+                CustomMinimumSize = new Vector2(AppStil.M(20), AppStil.M(20)),
                 ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize,
                 StretchMode = TextureRect.StretchModeEnum.KeepAspectCentered,
                 SizeFlagsVertical = SizeFlags.ShrinkCenter,
@@ -187,9 +187,9 @@ internal sealed partial class LernRahmen : HBoxContainer
         {
             // EE-W5 Punkt 4: der Text (jetzt 17 hoch wie die App) steht mittig in der Zeile des Symbols (20). Die App rundet die
             // halbe Differenz 1,5 zur geraden Zahl (2), Godot schneidet ab (1, Text 1 Bildpunkt zu hoch): Abstand oben wie die App.
-            var hoehe = (int)AppStil.Schrift(14, true).GetHeight(14);
+            var hoehe = (int)AppStil.Schrift(AppStil.G(14), true).GetHeight(AppStil.G(14));
             var mitte = new MarginContainer { SizeFlagsHorizontal = SizeFlags.ExpandFill, SizeFlagsVertical = SizeFlags.ShrinkBegin, MouseFilter = MouseFilterEnum.Ignore };
-            mitte.AddThemeConstantOverride("margin_top", (int)Math.Round(Math.Max(0, 20 - hoehe) / 2.0, MidpointRounding.ToEven));
+            mitte.AddThemeConstantOverride("margin_top", (int)Math.Round(Math.Max(0, AppStil.M(20) - hoehe) / 2.0, MidpointRounding.ToEven));
             mitte.AddChild(text);
             inhalt.AddChild(mitte);
         }

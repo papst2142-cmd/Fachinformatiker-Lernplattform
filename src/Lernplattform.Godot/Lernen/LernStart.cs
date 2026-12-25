@@ -14,7 +14,7 @@ namespace Lernplattform.GodotLernen;
 /// "Lernen | Spielen" in Godot, rein 2D, ohne Stadt. "Lernen" oeffnet sofort das Fragen-Lernen (<see cref="FragenLernen"/>) mit
 /// dem echten Core; "Spielen" laedt die Stadt wie heute (<c>res://Haupt.tscn</c>). Nur Probe: gestartet mit der Szene
 /// <c>res://Lernen/LernStart.tscn</c> auf der Befehlszeile; das Spiel und die App bleiben unveraendert.
-/// <para>Schalter nach <c>--</c>: <c>--skala 1|1.5|2</c>, <c>--dunkel</c>, <c>--lernen</c> (selbst "Lernen" tippen), <c>--ap1</c> (Weg der App am Tablet: Trainer eingebettet in AP1, EE-W6 F6), <c>--messen</c> (selbst "Lernen" tippen, drei Fragen
+/// <para>Schalter nach <c>--</c>: <c>--skala 1|1.5|2</c>, <c>--dunkel</c>, <c>--schrift normal|gross|sehr_gross|extra_gross|riesig</c>, <c>--lernen</c> (selbst "Lernen" tippen), <c>--ap1</c> (Weg der App am Tablet: Trainer eingebettet in AP1, EE-W6 F6), <c>--messen</c> (selbst "Lernen" tippen, drei Fragen
 /// beantworten, Zeiten messen, beenden), <c>--aus &lt;datei&gt;</c> (JSON-Zeile anhaengen), <c>--bild &lt;praefix&gt;</c> (Bilder
 /// Startbildschirm, Frage, Antwort speichern), <c>--uhr &lt;s&gt;</c> (vor den Bildern s Sekunden warten, EE-W3 F2), <c>--lernstand &lt;db&gt;</c> (Lernstand, Vorgabe die Datei im Datenordner; immer
 /// nur eine Kopie wird gelesen, nie geschrieben).</para>
@@ -76,6 +76,12 @@ public partial class LernStart : Control
         // EE-W11 U1: Uebergabe der App, sonst Probe-Schalter, sonst einstellungen.json im Datenordner (nur lesen), sonst Hell
         var wahl = LernEinstellungen.Farbwahl(_args, GodotSpiel.Haupt.LernProbeFarbwelt(), Core.Daten.Ablage.Datenordner());
         _palette = Farbwelt.Berechne(wahl.Darstellung, wahl.Grundfarbe, wahl.Hintergrund);
+        // EE-W11 U1: Schriftstufe wie die Option "Schriftgroesse" der App (Schalter --schrift, sonst einstellungen.json, nur lesen),
+        // vor dem Bau der Oberflaeche: alle Bausteine rechnen ihre Groessen ueber AppStil.G/M um
+        var schrift = LernEinstellungen.Schriftwahl(_args, Core.Daten.Ablage.Datenordner());
+        AppStil.Faktor = schrift.Faktor;
+        _messung["schrift"] = schrift.Stufe;
+        GD.Print($"LERNPROBE schrift {schrift.Stufe} faktor {schrift.Faktor.ToString(CultureInfo.InvariantCulture)} quelle {schrift.Quelle}");
         _thema = LernThema.Bauen(_palette);
         Theme = _thema;
         SetAnchorsPreset(LayoutPreset.FullRect);
