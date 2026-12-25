@@ -394,6 +394,8 @@ public sealed partial class AeProben : Node
         {
             (_wegeNach, _wegeStand) = (true, 1);
             Halten(() => Aufnahme("M2_Bruecke_fertig", new Vector3(4, 0, -2), 30, 25, 50, mess: true));
+            // Nahbild der Stelle aus Weisung AE-44 Fund 2 (unteres Ufer rechts in Bild 4/6, dort lagen die Schattenstufen auf dem Wasser)
+            Halten(() => Aufnahme("Nah_Ufer", new Vector3(16, 0, AeKarte.Fluss(16) + 2.5f), 14, 25, 45));
         }
         // Kartografin: erst am Lager (Osten im Blick), nach der Bruecke zum Ahnenstein
         if (karto is not null && karto.Tun == Tun.Steht)
@@ -435,7 +437,8 @@ public sealed partial class AeProben : Node
         }
         if (_sim.IstNacht && s.Nacht == 1 && _sim.ImZyklus - _sim.W.TagSekunden > 60 && Einmal("nacht1"))
         {
-            Halten(() => Aufnahme("Nacht1_Lager", AeKarte.Lager + new Vector3(4, 0, -4), 34, 20, 52, mess: true));
+            // mit der Meldung vom Einbruch der Nacht: Kontrast-Pruefung des Meldetexts auch auf dem Nachtboden (Weisung AE-44 Fund 1)
+            Halten(() => Aufnahme("Nacht1_Lager", AeKarte.Lager + new Vector3(4, 0, -4), 34, 20, 52, mess: true, meldung: "Die Nacht bricht an. Bleibt im Licht!"));
         }
         // Tag 3: Golem am Pass, dann der Professor zum Obelisken
         var golem = s.Wesen.Find(w => w.Art == WesenArt.Golem);
@@ -801,8 +804,12 @@ public sealed partial class AeProben : Node
     }
 
     // ---------------- Aufnahmen und Messungen
-    private async Task Aufnahme(string name, Vector3 fokus, float abstand, float dreh, float neigung, bool mess = false, bool frei = true)
+    private async Task Aufnahme(string name, Vector3 fokus, float abstand, float dreh, float neigung, bool mess = false, bool frei = true, string? meldung = null)
     {
+        if (meldung is not null)
+        {
+            _spiel.MeldenFuerProbe(meldung);
+        }
         var st = _spiel.Steuerung;
         (st.Dreh, st.Neigung) = (dreh, neigung);
         st.Schauen(fokus, abstand);
@@ -825,6 +832,14 @@ public sealed partial class AeProben : Node
         if (_sim.Dunkel > 0.9f)
         {
             await LichtPruefen(name, img);
+        }
+        if (_sim.Dunkel < 0.1f)
+        {
+            await WasserPruefen(name, img);
+        }
+        if (_spiel.Oberflaeche.MeldungRahmen is { } mr)
+        {
+            await KontrastPruefen(name, img, mr);
         }
         var s = _sim.S;
         var lage = $"Tag {_sim.Tag} {(_sim.IstNacht ? "Nacht" : "Tag")}, Leute {s.Leute.Count(p => !p.Umgefallen)}, Wesen {s.Wesen.Count}, Leuchtfeuer {s.Gebaeude.Count(g => g.Art == GebArt.Leuchtfeuer && g.Fertig)}, Gebaeude {s.Gebaeude.Count}";
@@ -928,6 +943,18 @@ public sealed partial class AeProben : Node
             }
         }
         return [.. funde.Distinct()];
+    }
+
+    // ---------------- Feldbuch ohne nackte Zahlen in Klammern (Weisung AE-44 Fund 4)
+    private static readonly System.Text.RegularExpressions.Regex NackteZahl = new(@"\(\d+\)");
+
+    /// <summary>Kein Feldbuch-Eintrag enthaelt eine Zahl in Klammern wie „(0)“. Gegenprobe: der alte Morgen-Eintrag muss rot sein.</summary>
+    private void ZahlenPruefen()
+    {
+        var funde = _sim.S.Feldbuch.Where(t => NackteZahl.IsMatch(t)).Distinct().ToList();
+        Zeile(funde.Count == 0 ? $"PROBE Feldbuch: {_sim.S.Feldbuch.Count} Eintraege ohne Zahl in Klammern gruen; Morgen-Eintraege: {string.Join(" | ", _sim.S.Feldbuch.Where(t => t.Contains("Morgen.")))}"
+            : $"FEHLER: Feldbuch mit Zahl in Klammern: {string.Join(" | ", funde)}");
+        Zeile(NackteZahl.IsMatch("Tag 2: Morgen. Die Wesen zerfallen im ersten Licht (0).") ? "PROBE Gegenprobe Feldbuch: alter Eintrag „... im ersten Licht (0).“ rot wie verlangt" : "FEHLER: Gegenprobe Feldbuch bleibt gruen");
     }
 
     private void UmlautePruefen()
@@ -1129,6 +1156,306 @@ public sealed partial class AeProben : Node
         return (n, d);
     }
 
+    // ---------------- Wasser ohne Schattenstufen (Weisung AE-44 Fund 2)
+    private int _wasserBilder, _wasserGegenRot;
+
+    /// <summary>
+    /// Bei Tag keine harten Kanten auf dem Wasser: das Wasser selbst ist glatt (Farbverlauf, sanfte Wellen), Schattenstufen haben dagegen
+    /// harte Raender. Gezaehlt werden Wasser-Bildpunkte (Maske, 3 Bildpunkte vom Rand der Wasserflaeche weg), deren Helligkeit sich zum
+    /// Nachbarn rechts oder unten um mehr als 12 von 255 aendert; hoechstens 0,1 % duerfen es sein. Gegenprobe: dasselbe Bild mit dem
+    /// alten Wasser, das Schatten annimmt (Stand AEA-8a), muss mit Schatten (mittel, hoch) in mindestens einem Bild darueber liegen.
+    /// </summary>
+    private async Task WasserPruefen(string name, Image spiel)
+    {
+        _bild.WasserPruefung = 1;
+        await Bilder(2);
+        var maske = GetViewport().GetTexture().GetImage();
+        _bild.WasserPruefung = 2;
+        await Bilder(2);
+        var alt = GetViewport().GetTexture().GetImage();
+        _bild.WasserPruefung = 0;
+        await Bilder(2);
+        var (n, kanten) = WasserKanten(maske, spiel);
+        if (n < 2000)
+        {
+            return; // kaum Wasser im Bild
+        }
+        if (_ausfuehrlich)
+        {
+            maske.SavePng($"{_aus}/{name}_{_stufe}_wassermaske.png");
+            alt.SavePng($"{_aus}/{name}_{_stufe}_wasser_mit_schatten.png");
+        }
+        var (_, kantenAlt) = WasserKanten(maske, alt);
+        _wasserBilder++;
+        var anteil = (float)kanten / n;
+        var anteilAlt = (float)kantenAlt / n;
+        if (anteilAlt > 0.001f)
+        {
+            _wasserGegenRot++;
+        }
+        Zeile(anteil <= 0.001f
+            ? $"PROBE Wasser {name}: {n} Bildpunkte Wasser, harte Kanten {anteil * 100:0.000} % (Grenze 0,1 %) gruen; altes Wasser mit Schatten {anteilAlt * 100:0.000} %"
+            : $"FEHLER: Wasser {name}: {n} Bildpunkte, harte Kanten {anteil * 100:0.000} % (Grenze 0,1 %); altes Wasser {anteilAlt * 100:0.000} %");
+    }
+
+    private static (int N, int Kanten) WasserKanten(Image maske, Image bild)
+    {
+        static byte[] Daten(Image i)
+        {
+            var k = (Image)i.Duplicate();
+            k.Convert(Image.Format.Rgb8);
+            return k.GetData();
+        }
+        var m = Daten(maske);
+        var b = Daten(bild);
+        var w = maske.GetWidth();
+        var h = maske.GetHeight();
+        // Wasser: kraeftig rot in der Maske (eine Tafel der Oberflaeche darueber dunkelt es ab und faellt heraus)
+        var wasser = new bool[w * h];
+        for (var i = 0; i < w * h; i++)
+        {
+            wasser[i] = m[i * 3] > 200 && m[(i * 3) + 1] < 60 && m[(i * 3) + 2] < 60;
+        }
+        float L(int i) => (0.2126f * b[i * 3]) + (0.7152f * b[(i * 3) + 1]) + (0.0722f * b[(i * 3) + 2]);
+        bool Innen(int x, int y)
+        {
+            for (var dy = -3; dy <= 3; dy++)
+            {
+                for (var dx = -3; dx <= 3; dx++)
+                {
+                    var (xx, yy) = (x + dx, y + dy);
+                    if (xx < 0 || yy < 0 || xx >= w || yy >= h || !wasser[(yy * w) + xx])
+                    {
+                        return false;
+                    }
+                }
+            }
+            return true;
+        }
+        int n = 0, k = 0;
+        for (var y = 0; y < h - 1; y++)
+        {
+            for (var x = 0; x < w - 1; x++)
+            {
+                var i = (y * w) + x;
+                if (!wasser[i] || !Innen(x, y))
+                {
+                    continue;
+                }
+                n++;
+                var l = L(i);
+                if (Math.Abs(l - L(i + 1)) > 12 || Math.Abs(l - L(i + w)) > 12)
+                {
+                    k++;
+                }
+            }
+        }
+        return (n, k);
+    }
+
+    // ---------------- Meldetext lesbar (Weisung AE-44 Fund 1)
+    private int _kontrastBilder, _kontrastGegenRot;
+    private float _kontrastMin = float.MaxValue;
+
+    /// <summary>
+    /// Jede Meldung ist auf Tag- und Nachtboden lesbar: Kontrast (WCAG, relative Leuchtdichte) zwischen der goldenen Schrift und dem Grund
+    /// direkt um die Schrift (Streifen oben und unten in der Meldungsflaeche, wo nie Schrift steht) mindestens 4,5 : 1 (WCAG AA fuer Text).
+    /// Gegenprobe: dasselbe Bild ohne die Platte (Stand AEA-8a, Schrift frei auf dem Boden) muss bei Tag rot sein.
+    /// </summary>
+    private async Task KontrastPruefen(string name, Image spiel, Rect2 r)
+    {
+        var o = _spiel.Oberflaeche;
+        o.MeldungOhnePlatte = true;
+        await Bilder(2);
+        var alt = GetViewport().GetTexture().GetImage();
+        o.MeldungOhnePlatte = false;
+        await Bilder(2);
+        if (_ausfuehrlich)
+        {
+            alt.SavePng($"{_aus}/{name}_{_stufe}_meldung_ohne_platte.png");
+        }
+        var (k, schrift, grund) = Kontrast(spiel, r);
+        var (kAlt, _, grundAlt) = Kontrast(alt, r);
+        if (schrift < 30)
+        {
+            Zeile($"FEHLER: Meldetext {name}: nur {schrift} Bildpunkte goldene Schrift in der Meldung gefunden");
+            return;
+        }
+        _kontrastBilder++;
+        _kontrastMin = Math.Min(_kontrastMin, k);
+        if (kAlt < 4.5f)
+        {
+            _kontrastGegenRot++;
+        }
+        var lage = _sim.IstNacht ? "Nacht" : "Tag";
+        Zeile(k >= 4.5f
+            ? $"PROBE Meldetext {name} ({lage}): Kontrast Schrift zu Grund {k:0.0} : 1 (verlangt mindestens 4,5) gruen, Leuchtdichte Grund {grund:0.000}; ohne Platte {kAlt:0.0} : 1, Grund {grundAlt:0.000}"
+            : $"FEHLER: Meldetext {name} ({lage}): Kontrast {k:0.0} : 1 (verlangt mindestens 4,5), Grund {grund:0.000}; ohne Platte {kAlt:0.0} : 1");
+    }
+
+    private static float Leucht(byte r, byte g, byte b)
+    {
+        static float Lin(byte c)
+        {
+            var v = c / 255f;
+            return v <= 0.04045f ? v / 12.92f : MathF.Pow((v + 0.055f) / 1.055f, 2.4f);
+        }
+        return (0.2126f * Lin(r)) + (0.7152f * Lin(g)) + (0.0722f * Lin(b));
+    }
+
+    private static (float Kontrast, int Schrift, float Grund) Kontrast(Image bild, Rect2 r)
+    {
+        var k = (Image)bild.Duplicate();
+        k.Convert(Image.Format.Rgb8);
+        var d = k.GetData();
+        var w = k.GetWidth();
+        var h = k.GetHeight();
+        var gold = AeOberflaeche.Gold;
+        var (gr, gg, gb) = ((int)(gold.R * 255), (int)(gold.G * 255), (int)(gold.B * 255));
+        int x0 = Math.Max(0, (int)r.Position.X), x1 = Math.Min(w - 1, (int)r.End.X), y0 = Math.Max(0, (int)r.Position.Y), y1 = Math.Min(h - 1, (int)r.End.Y);
+        var schrift = new List<float>();
+        var grund = new List<float>();
+        for (var y = y0; y <= y1; y++)
+        {
+            // Streifen 3-6 Bildpunkte innerhalb des oberen und unteren Rands: dort steht nie Schrift (Innenabstand 8)
+            var streifen = (y >= y0 + 3 && y <= y0 + 6) || (y <= y1 - 3 && y >= y1 - 6);
+            for (var x = x0 + 8; x <= x1 - 8; x++)
+            {
+                var i = ((y * w) + x) * 3;
+                var (pr, pg, pb) = (d[i], d[i + 1], d[i + 2]);
+                if (streifen)
+                {
+                    grund.Add(Leucht(pr, pg, pb));
+                }
+                else if (Math.Abs(pr - gr) + Math.Abs(pg - gg) + Math.Abs(pb - gb) < 40)
+                {
+                    schrift.Add(Leucht(pr, pg, pb));
+                }
+            }
+        }
+        if (schrift.Count == 0 || grund.Count == 0)
+        {
+            return (0, schrift.Count, 0);
+        }
+        schrift.Sort();
+        grund.Sort();
+        var ls = schrift[schrift.Count / 2];
+        // der hellste Teil des Grundes zaehlt (90 %-Wert): ein einzelner heller Fleck hinter der Schrift macht sie schon unleserlich
+        var lg = grund[(int)(grund.Count * 0.9f)];
+        var (hell, dunkel) = ls > lg ? (ls, lg) : (lg, ls);
+        return ((hell + 0.05f) / (dunkel + 0.05f), schrift.Count, lg);
+    }
+
+    // ---------------- Drache ganz im Bild (Weisung AE-44 Fund 5)
+
+    /// <summary>
+    /// Blick fuer die Bilder nach dem Sieg: Drache und Obelisk zusammen. Von nah nach weit und reihum (ab 180 Grad) der erste Blick, in dem
+    /// der Drache ganz im Bild ist (alle 8 Ecken seiner Huelle und die Mitte), nichts davon unter einer Anzeige oder hinter einer Baumkrone,
+    /// und der Obelisk (Fuss und Spitze) auch im Bild ist.
+    /// </summary>
+    private (Vector3 Fokus, float Abstand, float Dreh) DracheBlick()
+    {
+        var st = _spiel.Steuerung;
+        var fokus = (AeKarte.Obelisk + _bild.DracheLandeplatz) / 2;
+        foreach (var abstand in new[] { 30f, 34f, 38f, 44f, 50f })
+        {
+            for (var i = 0; i < 24; i++)
+            {
+                var dreh = (180 + (i * 15)) % 360;
+                (st.Dreh, st.Neigung) = (dreh, 40);
+                st.Schauen(fokus, abstand);
+                if (DracheSicht(_bild.DracheEcken().ToList()).Count == 0)
+                {
+                    Zeile($"PROBE Drache: Landeplatz ({_bild.DracheLandeplatz.X:0.0}, {_bild.DracheLandeplatz.Z:0.0}), {AeBild.FreiRaum(_sim, _bild.DracheLandeplatz):0.0} m bis zur naechsten Baumkrone oder Hauswand; Blick {dreh} Grad aus {abstand} m");
+                    return (fokus, abstand, dreh);
+                }
+            }
+        }
+        Zeile("FEHLER: Drache: kein Blick gefunden, in dem Drache und Obelisk ganz zu sehen sind");
+        return (fokus, 34, 200);
+    }
+
+    /// <summary>Was am Drachen nicht zu sehen ist (leer = ganz im Bild und frei), fuer die gegebenen Ecken und den aktuellen Blick.</summary>
+    private List<string> DracheSicht(List<Vector3> ecken)
+    {
+        var kamera = _bild.Kamera;
+        var groesse = GetViewport().GetVisibleRect().Size;
+        var bild = new Rect2(new Vector2(4, 4), groesse - new Vector2(8, 8));
+        var anzeigen = _spiel.Oberflaeche.Anzeigen().ToList();
+        var mitte = ecken.Aggregate(Vector3.Zero, (a, b) => a + b) / ecken.Count;
+        var punkte = ecken.Append(mitte).ToList();
+        var funde = new List<string>();
+        foreach (var p in punkte)
+        {
+            if (kamera.IsPositionBehind(p) || !bild.HasPoint(kamera.UnprojectPosition(p)))
+            {
+                funde.Add("ausserhalb");
+            }
+            else if (anzeigen.FirstOrDefault(a => a.Rahmen.HasPoint(kamera.UnprojectPosition(p))).Name is { } n)
+            {
+                funde.Add($"unter {n}");
+            }
+            else if (HinterBaum(kamera.GlobalPosition, p))
+            {
+                funde.Add("hinter Baum");
+            }
+        }
+        var ob = _sim.Karte.Auf(AeKarte.Obelisk);
+        foreach (var p in new[] { ob, ob + new Vector3(0, 7, 0) })
+        {
+            if (kamera.IsPositionBehind(p) || !bild.HasPoint(kamera.UnprojectPosition(p)))
+            {
+                funde.Add("Obelisk ausserhalb");
+            }
+        }
+        return funde;
+    }
+
+    /// <summary>Liegt eine Baumkrone (Zylinder: Radius 1,35 x Groesse, Hoehe 1,1-3,6 x Groesse ueber dem Boden) zwischen Kamera und Punkt?</summary>
+    private bool HinterBaum(Vector3 von, Vector3 nach)
+    {
+        var baeume = _sim.S.Quellen.Where(q => q.Art == QuelleArt.Baum && q.Menge > 0).ToList();
+        for (var i = 1; i < 60; i++)
+        {
+            var p = von.Lerp(nach, i / 60f);
+            foreach (var q in baeume)
+            {
+                var g = q.Groesse;
+                if (new Vector2(p.X - q.Pos.X, p.Z - q.Pos.Z).Length() < 1.35f * g && p.Y > q.Pos.Y + (1.1f * g) && p.Y < q.Pos.Y + (3.6f * g))
+                {
+                    return true;
+                }
+            }
+        }
+        return false;
+    }
+
+    /// <summary>
+    /// Pruefung „Drache ganz im Bild“ im aktuellen Blick. Gegenprobe: alter Landeplatz (Obelisk + (-14, 0, -8), Drehung 2,6) mit altem
+    /// Blick (Fokus Obelisk + (-4, 0, 2), 34 m, 200 Grad, Stand AEA-8a) muss rot sein.
+    /// </summary>
+    private void DracheGanzPruefen(string name, bool gegenprobe)
+    {
+        var funde = DracheSicht(_bild.DracheEcken().ToList());
+        Zeile(funde.Count == 0 ? $"PROBE Drache ganz im Bild {name}: alle 8 Ecken und die Mitte im Bild, frei von Anzeigen und Baumkronen, Obelisk im Bild gruen"
+            : $"FEHLER: Drache {name}: {string.Join(", ", funde.Distinct())}");
+        if (!gegenprobe)
+        {
+            return;
+        }
+        var st = _spiel.Steuerung;
+        var (d0, n0, f0, a0) = (st.Dreh, st.Neigung, st.Fokus, st.Abstand);
+        (st.Dreh, st.Neigung) = (200, 40);
+        st.Schauen(AeKarte.Obelisk + new Vector3(-4, 0, 2), 34);
+        var altT = new Transform3D(new Basis(Vector3.Up, 2.6f).Scaled(Vector3.One * 1.6f), _sim.Karte.Auf(AeKarte.Obelisk + new Vector3(-14, 0, -8)));
+        var alt = _bild.DracheEcken().Select(e => altT * (_bild.DracheTransform.AffineInverse() * e)).ToList();
+        var gegen = DracheSicht(alt);
+        (st.Dreh, st.Neigung) = (d0, n0);
+        st.Schauen(f0, a0);
+        Zeile(gegen.Count > 0 ? $"PROBE Gegenprobe Drache (alter Landeplatz und Blick, Stand AEA-8a): {string.Join(", ", gegen.Distinct())}, rot wie verlangt; Abstand alter Platz zur naechsten Baumkrone {AeBild.FreiRaum(_sim, AeKarte.Obelisk + new Vector3(-14, 0, -8)):0.0} m"
+            : "FEHLER: Gegenprobe Drache bleibt gruen");
+    }
+
     private async Task VierSeiten(string name, Vector3 fokus, float abstand)
     {
         for (var i = 0; i < 4; i++)
@@ -1142,7 +1469,10 @@ public sealed partial class AeProben : Node
         var s = _sim.S;
         if (s.Sieg && !_ohneBilder)
         {
-            await Aufnahme("M5_Obelisk_erwacht", AeKarte.Obelisk + new Vector3(-4, 0, 2), 34, 200, 40, mess: true);
+            await Bilder(2);
+            var blick = DracheBlick();
+            await Aufnahme("M5_Obelisk_erwacht", blick.Fokus, blick.Abstand, blick.Dreh, 40, mess: true);
+            DracheGanzPruefen("M5_Obelisk_erwacht", gegenprobe: true);
         }
         // M6: Zeit je Spielschritt und Backzeiten
         var l = _schrittMs.OrderBy(x => x).ToList();
@@ -1159,6 +1489,13 @@ public sealed partial class AeProben : Node
             Zeile(_lichtBilder == 0 ? "FEHLER: Licht im Kreis: kein Nachtbild geprueft"
                 : _lichtGegenRot > 0 ? $"PROBE Gegenprobe Licht im Kreis (ohne Fuellung, Stand AEA-8): rot in {_lichtGegenRot} von {_lichtBilder} Nachtbildern, wie verlangt"
                 : $"FEHLER: Gegenprobe Licht im Kreis bleibt in allen {_lichtBilder} Nachtbildern gruen");
+            Zeile(_wasserBilder == 0 ? "FEHLER: Wasser: kein Tagbild mit Wasser geprueft"
+                : _stufe == "niedrig" ? $"PROBE Gegenprobe Wasser: Stufe niedrig ohne Schatten, altes Wasser rot in {_wasserGegenRot} von {_wasserBilder} Bildern (ohne Schatten gibt es keine Stufen, Gegenprobe gilt fuer mittel und hoch)"
+                : _wasserGegenRot > 0 ? $"PROBE Gegenprobe Wasser (altes Wasser mit Schatten, Stand AEA-8a): rot in {_wasserGegenRot} von {_wasserBilder} Tagbildern, wie verlangt"
+                : $"FEHLER: Gegenprobe Wasser bleibt in allen {_wasserBilder} Tagbildern gruen");
+            Zeile(_kontrastBilder == 0 ? "FEHLER: Meldetext: kein Bild mit Meldung geprueft"
+                : _kontrastGegenRot > 0 ? $"PROBE Gegenprobe Meldetext (ohne Platte, Stand AEA-8a): rot in {_kontrastGegenRot} von {_kontrastBilder} Bildern mit Meldung, wie verlangt; kleinster Kontrast mit Platte {_kontrastMin:0.0} : 1"
+                : $"FEHLER: Gegenprobe Meldetext bleibt in allen {_kontrastBilder} Bildern gruen");
         }
         // Nichts steckt (ueber den ganzen Durchlauf) und Gegenprobe
         Zeile(_steckt == 0 ? $"PROBE Nichts steckt: {_steckProben} Pruefungen im Durchlauf gruen" : $"FEHLER: Nichts steckt: in {_steckt} von {_steckProben} Pruefungen: {string.Join(" | ", _steckFunde)}");
@@ -1201,11 +1538,21 @@ public sealed partial class AeProben : Node
             await Bilder(3);
             if (!_ohneBilder)
             {
-                await Aufnahme(s.Sieg ? "Ende_Tafel" : "Ende_Tafel_Niederlage", AeKarte.Obelisk + new Vector3(-4, 0, 2), 34, 200, 40, frei: false);
+                if (s.Sieg)
+                {
+                    var blick = DracheBlick();
+                    await Aufnahme("Ende_Tafel", blick.Fokus, blick.Abstand, blick.Dreh, 40, frei: false);
+                    DracheGanzPruefen("Ende_Tafel", gegenprobe: false);
+                }
+                else
+                {
+                    await Aufnahme("Ende_Tafel_Niederlage", AeKarte.Obelisk + new Vector3(-4, 0, 2), 34, 200, 40, frei: false);
+                }
             }
             TexteSammeln(_spiel.Oberflaeche);
         }
         UmlautePruefen();
+        ZahlenPruefen();
         Zeile($"PROBE Ende: {_fehler} Fehler");
         GetTree().Quit(_fehler == 0 ? 0 : 1);
     }

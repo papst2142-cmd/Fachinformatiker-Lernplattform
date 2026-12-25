@@ -180,10 +180,15 @@ public sealed partial class AeBild : Node3D
     /// <summary>Halbe Breite der sichtbaren Wasserflaeche (Uferlinie), in m.</summary>
     public const float Ufer = 3.2f;
 
-    private static readonly string WasserShader = """
-        shader_type spatial;
-        """ + $"const float UFER = {Ufer.ToString(System.Globalization.CultureInfo.InvariantCulture)};\n" + NebelTeil + """
+    // Weisung AE-44 Fund 2: das Wasser nimmt keinen Schatten an (shadows_disabled). Vorher fielen die Schatten der Uferfelsen auf die flache
+    // Wasserflaeche; im flachen Winkel zur Sonne werden die Texel der Schattenkarte dort lang gezogen und zeigten sich als dunkelblaue
+    // Treppenstufen (auf dem gemusterten Boden fallen sie nicht auf, auf dem glatten Wasser schon). Echtes Flusswasser spiegelt vor allem
+    // den Himmel, ein Felsschatten ist darauf kaum zu sehen. Der alte Stand (mit Schatten) bleibt nur fuer die Gegenprobe.
+    private static string WasserShader(bool schatten) => "shader_type spatial;\n" + (schatten ? "" : "render_mode shadows_disabled;\n") + WasserRumpf;
+
+    private static readonly string WasserRumpf = $"const float UFER = {Ufer.ToString(System.Globalization.CultureInfo.InvariantCulture)};\n" + NebelTeil + """
         uniform float nacht = 0.0;
+        uniform int pruef = 0;
         void vertex() { welt = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz; }
         // Uferlinie (Weisung AE-33 Fund 5): das Wasser endet an einer glatten Kurve 3,2 m neben der Flussmitte (AeKarte.Fluss, gleiche Formel).
         // Vorher endete es dort, wo das Gelaendenetz (2 m x 0,8 m) die Wasserflaeche schneidet: das gab Treppenstufen. Innerhalb von 3,2 m
@@ -199,6 +204,8 @@ public sealed partial class AeBild : Node3D
             ALBEDO = neblig(mix(mix(vec3(0.1, 0.2, 0.22), vec3(0.2, 0.27, 0.24), flach * 0.6), vec3(0.03, 0.05, 0.09), nacht), e);
             ROUGHNESS = 0.18; METALLIC = 0.1; SPECULAR = 0.6;
             EMISSION = vec3(0.03, 0.08, 0.09) * (1.0 - nacht) * e;
+            // Probe: Maske (das Wasser leuchtet kraeftig rot), damit die Probe weiss, welche Bildpunkte Wasser sind
+            if (pruef == 1) { ALBEDO = vec3(0.0); EMISSION = vec3(1.0, 0.0, 0.0); ROUGHNESS = 1.0; SPECULAR = 0.0; METALLIC = 0.0; }
         }
         """;
 
@@ -258,8 +265,10 @@ public sealed partial class AeBild : Node3D
         _gelaendeMat.SetShaderParameter("fels", Textur("mossy_rock_diff_1k.jpg"));
         _gelaendeMat.SetShaderParameter("pfad", Textur("rock_ground_diff_1k.jpg"));
         AddChild(new MeshInstance3D { Mesh = sim.Karte.Netz(), MaterialOverride = _gelaendeMat, CastShadow = GeometryInstance3D.ShadowCastingSetting.Off, Name = "Gelaende" });
-        _wasserMat = Mat(WasserShader);
-        AddChild(new MeshInstance3D { Mesh = sim.Karte.Wasser(), MaterialOverride = _wasserMat, CastShadow = GeometryInstance3D.ShadowCastingSetting.Off, Name = "Wasser" });
+        _wasserMat = Mat(WasserShader(false));
+        _wasserMatAlt = Mat(WasserShader(true));
+        _wasser = new MeshInstance3D { Mesh = sim.Karte.Wasser(), MaterialOverride = _wasserMat, CastShadow = GeometryInstance3D.ShadowCastingSetting.Off, Name = "Wasser" };
+        AddChild(_wasser);
         var geb = Mat(GebShader);
         _natur = new MeshInstance3D { MaterialOverride = geb, Name = "Natur" };
         _gebaeude = new MeshInstance3D { MaterialOverride = geb, Name = "Gebaeude" };
@@ -296,7 +305,23 @@ public sealed partial class AeBild : Node3D
         }
     }
 
-    private ShaderMaterial _wasserMat = null!;
+    private ShaderMaterial _wasserMat = null!, _wasserMatAlt = null!;
+    private MeshInstance3D _wasser = null!;
+
+    /// <summary>Nur fuer die Probe „Wasser ohne Schattenstufen“: 0 = Spiel, 1 = Wasser als rote Maske, 2 = alter Stand (Wasser nimmt Schatten an).</summary>
+    public int WasserPruefung
+    {
+        get => _wasser.MaterialOverride == _wasserMatAlt ? 2 : (int)_wasserMat.GetShaderParameter("pruef");
+        set
+        {
+            _wasserMat.SetShaderParameter("pruef", value == 1 ? 1 : 0);
+            _wasser.MaterialOverride = value == 2 ? _wasserMatAlt : _wasserMat;
+            _umwelt.GlowEnabled = value != 1 && _lichtPruefung == 0;
+            _umwelt.FogEnabled = value != 1 && _lichtPruefung == 0;
+            _umwelt.TonemapMode = value == 1 ? Godot.Environment.ToneMapper.Linear : Godot.Environment.ToneMapper.Aces;
+            _umwelt.AdjustmentEnabled = value != 1;
+        }
+    }
     private readonly List<ShaderMaterial> _modellMats = [];
     private float _fuellung = 0.55f;
     private int _lichtPruefung;
@@ -352,6 +377,70 @@ public sealed partial class AeBild : Node3D
     /// <summary>Wo der Drache steht (nur wenn er zu sehen ist), fuer die Probe „nichts Wichtiges unter einer Anzeige“.</summary>
     public Vector3? DrachePos => _drache.Visible ? _drache.GlobalPosition : null;
 
+    public Transform3D DracheTransform => _drache.GlobalTransform;
+
+    /// <summary>Wo der Drache nach dem Sieg landet (nur gueltig, wenn er zu sehen ist).</summary>
+    public Vector3 DracheLandeplatz { get; private set; }
+
+    /// <summary>Drehung des Drachen gegen die Richtung zum Obelisken (Bogenmass): er schaut schraeg hin, die Seite bleibt sichtbar.</summary>
+    public const float DracheSchraeg = 0.7f;
+
+    /// <summary>Ecken des Drachen in der Welt (aus der Huelle seines Modells), fuer die Probe „ganz im Bild“.</summary>
+    public IEnumerable<Vector3> DracheEcken()
+    {
+        var h = _drache.Mesh.GetAabb();
+        for (var i = 0; i < 8; i++)
+        {
+            yield return _drache.GlobalTransform * h.GetEndpoint(i);
+        }
+    }
+
+    /// <summary>
+    /// Landeplatz des Drachen: auf einem Ring 9-12 m um den Obelisken (flache Lichtung, ausserhalb der Plattform 3,2 m) der Punkt mit dem
+    /// groessten Abstand zum naechsten Baum, Gebaeude oder Riss; bei gleichem Abstand der suedlichere (zur Kamera des Spielers).
+    /// </summary>
+    public static Vector3 Landeplatz(AeSim sim)
+    {
+        var beste = AeKarte.Obelisk + new Vector3(0, 0, 10);
+        var besterWert = float.MinValue;
+        var hoehe = sim.Karte.Boden(AeKarte.Obelisk.X, AeKarte.Obelisk.Z);
+        for (var r = 9f; r <= 12f; r += 1)
+        {
+            for (var w = 0; w < 360; w += 10)
+            {
+                var a = Mathf.DegToRad(w);
+                var p = AeKarte.Obelisk + new Vector3(r * Mathf.Cos(a), 0, r * Mathf.Sin(a));
+                if (Mathf.Abs(sim.Karte.Boden(p.X, p.Z) - hoehe) > 0.6f)
+                {
+                    continue;
+                }
+                var frei = FreiRaum(sim, p);
+                var wert = frei + ((p.Z - AeKarte.Obelisk.Z) * 0.02f);
+                if (wert > besterWert)
+                {
+                    (beste, besterWert) = (p, wert);
+                }
+            }
+        }
+        return beste;
+    }
+
+    /// <summary>Abstand (m) vom Punkt zur naechsten Baumkrone (Radius 1,35 x Groesse) oder Gebaeudekante.</summary>
+    public static float FreiRaum(AeSim sim, Vector3 p)
+    {
+        var frei = float.MaxValue;
+        foreach (var q in sim.S.Quellen.Where(q => q.Art == QuelleArt.Baum && q.Menge > 0))
+        {
+            frei = Mathf.Min(frei, new Vector2(q.Pos.X - p.X, q.Pos.Z - p.Z).Length() - (1.35f * q.Groesse));
+        }
+        foreach (var g in sim.S.Gebaeude)
+        {
+            var (mitte, rg) = sim.Grundriss(g);
+            frei = Mathf.Min(frei, new Vector2(mitte.X - p.X, mitte.Z - p.Z).Length() - rg);
+        }
+        return frei;
+    }
+
     private ShaderMaterial Mat(string code)
     {
         var m = new ShaderMaterial { Shader = new Shader { Code = code } };
@@ -404,13 +493,13 @@ public sealed partial class AeBild : Node3D
         Effekte(zeit);
         if (_sim.S.Sieg && !_drache.Visible)
         {
+            // Weisung AE-44 Fund 5: vorher fest bei Obelisk + (-14, 0, -8), dort stand er zwischen Baeumen; jetzt auf dem freiesten Platz
+            // am Rand der flachen Lichtung um den Obelisken, den Kopf schraeg zum Obelisken (Seite zur Kamera)
+            DracheLandeplatz = Landeplatz(_sim);
+            var zum = AeKarte.Obelisk - DracheLandeplatz;
+            var dreh = Mathf.Atan2(-zum.X, -zum.Z) + DracheSchraeg;
+            _drache.Transform = new Transform3D(new Basis(Vector3.Up, dreh).Scaled(Vector3.One * 1.6f), _sim.Karte.Auf(DracheLandeplatz));
             _drache.Visible = true;
-        }
-        if (_drache.Visible)
-        {
-            var t = Mathf.Clamp((float)(zeit % 1000) / 1000, 0, 1);
-            _drache.Transform = new Transform3D(new Basis(Vector3.Up, 2.6f).Scaled(Vector3.One * 1.6f), _sim.Karte.Auf(AeKarte.Obelisk + new Vector3(-14, 0, -8)));
-            _ = t;
         }
     }
 
@@ -446,6 +535,7 @@ public sealed partial class AeBild : Node3D
             m.SetShaderParameter("nacht", nacht);
         }
         _wasserMat.SetShaderParameter("nacht", nacht);
+        _wasserMatAlt.SetShaderParameter("nacht", nacht);
         for (var i = 0; i < _lichter.Count; i++)
         {
             var l = _lichter[i];

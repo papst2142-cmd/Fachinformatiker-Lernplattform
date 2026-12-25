@@ -22,6 +22,22 @@ public sealed partial class AeOberflaeche : CanvasLayer
     private Label _feldbuchText = null!, _endeText = null!;
     private VBoxContainer _endeKnoepfe = null!;
     private double _meldungBis;
+    private PanelContainer _meldungTafel = null!;
+    private StyleBoxFlat _meldungPlatte = null!;
+
+    /// <summary>Nur fuer die Gegenprobe der Kontrast-Pruefung: Meldung ohne Platte (Stand AEA-8a).</summary>
+    public bool MeldungOhnePlatte
+    {
+        get => _meldungPlatte.BgColor.A == 0;
+        set
+        {
+            _meldungPlatte.BgColor = _meldungPlatte.BgColor with { A = value ? 0 : 0.82f };
+            _meldungPlatte.BorderColor = _meldungPlatte.BorderColor with { A = value ? 0 : 0.8f };
+        }
+    }
+
+    /// <summary>Rahmen der Meldung auf dem Bild (leer, wenn keine Meldung steht) und ihre Schriftfarbe.</summary>
+    public Rect2? MeldungRahmen => _meldungTafel.Visible ? _meldungTafel.GetGlobalRect() : null;
     private float _schrift = 1;
     public Action<GebArt>? Bauen;
     public Action? Weiter, AmMorgen, Verlassen, Pausieren;
@@ -55,12 +71,21 @@ public sealed partial class AeOberflaeche : CanvasLayer
         Balkenfarbe(_mut, new Color(0.95f, 0.75f, 0.3f));
         mutBox.AddChild(_mut);
         // Meldungszeile
-        _meldung = new Label { HorizontalAlignment = HorizontalAlignment.Center, Visible = false, MouseFilter = Control.MouseFilterEnum.Ignore };
-        _meldung.SetAnchorsPreset(Control.LayoutPreset.CenterTop);
-        _meldung.Position = new Vector2(-300, 64 * _schrift);
-        _meldung.Size = new Vector2(600, 30);
+        // Meldungszeile auf einer dunklen Platte (Weisung AE-44 Fund 1: goldene Schrift mit duennem Umriss stand frei auf dem hellen
+        // Tagboden, Helligkeit fast wie der Sand, der Umriss wirkte wie eine zweite, verschobene Schrift). Feste Breite (ARK-59),
+        // nur der Text wechselt; lange Meldungen brechen um.
+        var mStreifen = new CenterContainer { MouseFilter = Control.MouseFilterEnum.Ignore };
+        wurzel.AddChild(mStreifen);
+        mStreifen.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.TopWide);
+        mStreifen.GrowVertical = Control.GrowDirection.End;
+        (mStreifen.OffsetTop, mStreifen.OffsetBottom) = (60 * _schrift, 60 * _schrift);
+        _meldungTafel = new PanelContainer { Visible = false, MouseFilter = Control.MouseFilterEnum.Ignore, CustomMinimumSize = new Vector2(660 * _schrift, 0) };
+        _meldungPlatte = Rahmen(new Color(0.05f, 0.07f, 0.06f, 0.82f), new Color(0.6f, 0.5f, 0.3f, 0.8f));
+        _meldungTafel.AddThemeStyleboxOverride("panel", _meldungPlatte);
+        mStreifen.AddChild(_meldungTafel);
+        _meldung = new Label { HorizontalAlignment = HorizontalAlignment.Center, MouseFilter = Control.MouseFilterEnum.Ignore, AutowrapMode = TextServer.AutowrapMode.WordSmart };
         Stil(_meldung, 18, Gold);
-        wurzel.AddChild(_meldung);
+        _meldungTafel.AddChild(_meldung);
         // links: die drei Forschenden
         var links = Tafel(wurzel, Control.LayoutPreset.CenterLeft, new Vector2(8, -120));
         _helden = new VBoxContainer();
@@ -220,7 +245,7 @@ public sealed partial class AeOberflaeche : CanvasLayer
     {
         Gemeldet.Add(text);
         _meldung.Text = text;
-        _meldung.Visible = true;
+        _meldungTafel.Visible = true;
         _meldungBis = jetzt + 3.5;
     }
 
@@ -278,9 +303,9 @@ public sealed partial class AeOberflaeche : CanvasLayer
         _zeit.Text = (_sim.IstNacht ? $"Nacht {s.Nacht}: Morgen in {AeBestenliste.Uhr(rest)}" : $"Tag {_sim.Tag}: Nacht in {AeBestenliste.Uhr(rest)}") + (pause ? "   PAUSE" : "");
         _zeit.AddThemeColorOverride("font_color", _sim.IstNacht ? new Color(0.7f, 0.75f, 1f) : rest < 60 ? new Color(1, 0.6f, 0.35f) : new Color(0.93f, 0.9f, 0.82f));
         _mut.Value = s.Leute.Count == 0 ? 0 : s.Leute.Where(p => !p.Umgefallen).DefaultIfEmpty().Average(p => p?.Mut ?? 0);
-        if (_meldung.Visible && jetzt > _meldungBis)
+        if (_meldungTafel.Visible && jetzt > _meldungBis)
         {
-            _meldung.Visible = false;
+            _meldungTafel.Visible = false;
         }
         Helden();
         var stand = HashCode.Combine(auswahl.Count, auswahl.FirstOrDefault()?.Id ?? -1, geb?.Id ?? -1, geb?.Fertig ?? false, geb?.Art ?? GebArt.Zelt, baut, (int)(jetzt * 2), HashCode.Combine(s.Ausbildung.Count, _bauOffen));
@@ -537,9 +562,9 @@ public sealed partial class AeOberflaeche : CanvasLayer
         {
             yield return (f == _auswahl ? "unten" : f == _bauTafel ? "Bauen" : f == _helden.GetParent() ? "Forschende" : f == _vorrat.GetParent().GetParent() ? "oben" : "Tafel", f.GetGlobalRect());
         }
-        if (_meldung.Visible)
+        if (_meldungTafel.Visible)
         {
-            yield return ("Meldung", _meldung.GetGlobalRect());
+            yield return ("Meldung", _meldungTafel.GetGlobalRect());
         }
         if (_wesenTafelRahmen.Visible)
         {

@@ -238,6 +238,9 @@ public partial class Aeterna : ArkadeSpiel
 
     private void Melden(string t) => Oberflaeche.Melden(t, _jetzt);
 
+    /// <summary>Nur fuer die Probe: eine Meldung zeigen, wie das Spiel sie zeigt (Kontrast-Pruefung bei Nacht, Weisung AE-44 Fund 1).</summary>
+    public void MeldenFuerProbe(string t) => Melden(t);
+
     public override void _UnhandledInput(InputEvent e)
     {
         if (_ende)

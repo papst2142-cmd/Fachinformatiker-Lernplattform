@@ -1060,7 +1060,13 @@ public sealed class AeSim
             }
             Feldbuch("Zu wenig Nahrung: alle haben Hunger, der Mut sinkt.");
         }
-        Feldbuch($"Morgen. Die Wesen zerfallen im ersten Licht ({zerfallen}).");
+        // Weisung AE-44 Fund 4: Anzahl im Klartext, nur wenn ueberhaupt Wesen zerfallen (vorher „(0)“)
+        Feldbuch(zerfallen switch
+        {
+            0 => "Morgen. Die Nacht ist vorbei, kein Wesen ist mehr übrig.",
+            1 => "Morgen. Ein Wesen zerfällt im ersten Licht.",
+            _ => $"Morgen. {zerfallen} Wesen zerfallen im ersten Licht.",
+        });
         Ereignisse.Add(new("morgen", Vector3.Zero));
         Protokoll?.Invoke($"MORGEN Tag {Tag} Zeit {S.Zeit:0} Leute {S.Leute.Count} Vorrat {string.Join(",", S.Vorrat)}");
         if (Tag == 3 && !S.GolemBesiegt)
