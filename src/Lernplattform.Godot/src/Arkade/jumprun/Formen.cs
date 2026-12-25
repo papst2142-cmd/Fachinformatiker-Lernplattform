@@ -149,6 +149,20 @@ internal static class Formen
         return st.Commit();
     }
 
+    /// <summary>Klappe oben auf dem Riesenauge: Deckel aus Blech mit gluehendem Rand, Ursprung wie beim Schalter.</summary>
+    public static ArrayMesh Klappe()
+    {
+        var st = Neu();
+        Dazu(st, new CylinderMesh { TopRadius = 0.62f, BottomRadius = 0.78f, Height = 0.14f, RadialSegments = 18, Rings = 1 }, Leucht(Orange), new(Basis.Identity, new(0, 0.02f, 0)));
+        Dazu(st, new SphereMesh { Radius = 0.62f, Height = 0.62f, IsHemisphere = true, RadialSegments = 18, Rings = 5 }, new("8a93a8"), new(Basis.FromScale(new(1, 0.5f, 1)), new(0, 0.09f, 0)));
+        for (var i = 0; i < 4; i++)
+        {
+            var w = (i * Mathf.Pi / 2) + 0.6f;
+            Kasten(st, Dunkel, new(0.5f * MathF.Cos(w), 0.24f, 0.5f * MathF.Sin(w)), new(0.13f, 0.12f, 0.13f));
+        }
+        return st.Commit();
+    }
+
     /// <summary>Ein Truemmerstueck (Farbe je Stueck).</summary>
     public static ArrayMesh Brocken()
     {

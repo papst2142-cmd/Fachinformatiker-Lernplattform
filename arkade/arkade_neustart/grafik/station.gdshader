@@ -57,5 +57,5 @@ void fragment() {
 	// Nebel: nach hinten hin wird alles gleich hell, ohne Strom gleich dunkel
 	ALBEDO *= 1.0 - nebel;
 	SPECULAR *= 1.0 - nebel;
-	EMISSION = mix(EMISSION, mix(vec3(0.022, 0.045, 0.042), vec3(0.42, 0.62, 0.54), licht), nebel);
+	EMISSION = mix(EMISSION, mix(vec3(0.022, 0.045, 0.042), vec3(0.13, 0.25, 0.21), licht), nebel);
 }

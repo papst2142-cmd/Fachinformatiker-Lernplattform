@@ -46,8 +46,8 @@ internal sealed partial class Station
         "beete" => (new("b9b2c6"), 3.6f),
         "wurzel" => (new("a08f78"), 5),
         "tank" => (new("86aab8"), 7),
-        "nebel" => (new("7fa58c"), 6.6f),
-        "roehre" => (new("a3bcc4"), 7.4f),
+        "nebel" => (new("6b9079"), 6.6f),
+        "roehre" => (new("7d99a6"), 7.4f),
         "kuppel" => (new("a9c0a0"), 9),
         _ => throw new FormatException("Unbekannter Ort: " + art),
     };
@@ -187,10 +187,10 @@ internal sealed partial class Station
         if (_bewuchs && o.Art is "kanzel" or "schacht" or "halle" or "gang")
         {
             // Orte aus der ersten Welt, inzwischen zugewachsen
-            foreach (var (x, _, nr) in Felder(von, bis, 3))
+            foreach (var (x, _, feld) in Felder(von, bis, 3))
             {
                 Ranke(x, o.Boden + 8.6f, -4.4f, 1.5f + (3 * Wuerfel(x)));
-                if (nr % 2 == 0)
+                if (feld % 2 == 0)
                 {
                     Farn(x + 1.2f, o.Boden, -3.6f, 1.6f + Wuerfel(x, 1));
                 }

@@ -11,7 +11,7 @@ internal sealed partial class Station
     /// <summary>Glimmt von selbst, mit und ohne Strom (Pilze, Blueten).</summary>
     private const int Glimmen = -5;
 
-    private static readonly Color Laub = new("4f9a45"), Tief = new("2f6b3f"), Jung = new("8cc152"), Holz = new("7a5a3c"), Erde = new("4a3526"), Stein = new("6f7d78"), Rosa = new("e0609a"), Pilzrot = new("c9503c");
+    private static readonly Color Laub = new("37802f"), Tief = new("1f5530"), Jung = new("6a9c2c"), Holz = new("7a5a3c"), Erde = new("4a3526"), Stein = new("6f7d78"), Rosa = new("e0609a"), Pilzrot = new("c9503c");
 
     /// <summary>Sammelt die Blaetter einer Pflanze zu einem Netz.</summary>
     private sealed class Blattwerk

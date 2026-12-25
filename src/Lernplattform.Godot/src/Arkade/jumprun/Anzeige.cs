@@ -354,7 +354,7 @@ internal sealed partial class Anzeige : CanvasLayer
         {
             if (l.WaffeNr >= 0)
             {
-                yield return (ArkadeBelegung.Schiessen, _bild.Feuer ? "Schießen\nan" : "Schießen\naus", new(g.X - (258 * m), g.Y - (92 * m)), 64 * m);
+                yield return (ArkadeBelegung.Schiessen, _bild.Ruht ? "Schießen\nruht" : _bild.Feuer ? "Schießen\nan" : "Schießen\naus", new(g.X - (258 * m), g.Y - (92 * m)), 64 * m);
             }
             if (l.WaffenAnzahl > 1)
             {
@@ -439,6 +439,9 @@ internal sealed partial class Anzeige : CanvasLayer
         public Lauf? Lauf { get; set; }
         public bool Feuer { get; set; }
 
+        /// <summary>Schießen ist an, aber die Figur rutscht oder stampft gerade und hat keine Hand frei.</summary>
+        public bool Ruht => Feuer && Lauf is { HaendeVoll: true };
+
         /// <summary>Welche Worte das letzte Bild enthielt.</summary>
         public List<string> Geschrieben { get; } = [];
 
@@ -459,8 +462,8 @@ internal sealed partial class Anzeige : CanvasLayer
             }
             Haupt._titel.Visible = true;
             // eine Tafel hinter allem, damit Schrift und Zeichen vor jeder Wand lesbar sind
-            var waffe = l.WaffeNr >= 0 ? l.Werte.Waffen[l.WaffeNr].Name + (Feuer ? ": an" : ": aus") : "";
-            var breit = Math.Max((150 + (l.HerzenMax * 36)) * m, (waffe.Length > 0 ? 32 * m : 0) + schrift.GetStringSize(waffe, HorizontalAlignment.Left, -1, Haupt.Groesse(20)).X);
+            var waffe = l.WaffeNr >= 0 ? l.Werte.Waffen[l.WaffeNr].Name + (Ruht ? ": ruht" : Feuer ? ": an" : ": aus") : "";
+            var breit = Math.Max((150 + (l.HerzenMax * 36)) * m, (waffe.Length > 0 ? 32 * m : 0) + schrift.GetStringSize(waffe, HorizontalAlignment.Left, -1, Haupt.Groesse(20)).X + (12 * m));
             var titel = schrift.GetStringSize(Haupt._titel.Text, HorizontalAlignment.Left, -1, Haupt.Groesse(26)).X + (36 * m);
             DrawStyleBox(Haupt._grund, new((Size.X - titel) / 2, 10 * m, titel, 48 * m));
             DrawStyleBox(Haupt._grund, new(14 * m, 10 * m, breit, (56 + (l.PingDa ? 36 : 0) + (waffe.Length > 0 ? 36 : 0)) * m));
@@ -497,7 +500,7 @@ internal sealed partial class Anzeige : CanvasLayer
             }
             if (waffe.Length > 0)
             {
-                Text(schrift, new(30 * m, y + (8 * m)), waffe, 20);
+                Text(schrift, new(30 * m, y + (8 * m)), waffe, 20, Ruht ? new("9aa3b5") : null);
             }
             if (Haupt._tafel.Visible)
             {
@@ -507,7 +510,7 @@ internal sealed partial class Anzeige : CanvasLayer
             foreach (var (aktion, text, mitte, r) in Haupt.Knoepfe())
             {
                 var gedrueckt = Haupt._finger.ContainsValue(aktion);
-                var an = aktion == ArkadeBelegung.Schiessen && Feuer;
+                var an = aktion == ArkadeBelegung.Schiessen && Feuer && !Ruht;
                 DrawCircle(mitte, r, an ? Tuerkis with { A = 0.6f } : new(0.08f, 0.1f, 0.16f, gedrueckt ? 0.75f : 0.5f));
                 DrawArc(mitte, r, 0, Mathf.Tau, 48, an || gedrueckt ? Tuerkis : new(1, 1, 1, 0.75f), 3 * m, true);
                 if (text is "◀" or "▶")
@@ -536,12 +539,12 @@ internal sealed partial class Anzeige : CanvasLayer
             }
         }
 
-        private void Text(Font f, Vector2 ort, string text, float groesse)
+        private void Text(Font f, Vector2 ort, string text, float groesse, Color? farbe = null)
         {
             Geschrieben.Add(text);
             var g = Haupt.Groesse(groesse);
             DrawStringOutline(f, ort, text, HorizontalAlignment.Left, -1, g, 6, new(0, 0, 0, 0.75f));
-            DrawString(f, ort, text, HorizontalAlignment.Left, -1, g);
+            DrawString(f, ort, text, HorizontalAlignment.Left, -1, g, farbe);
         }
 
         private void Herz(Vector2 c, float r, Color f)

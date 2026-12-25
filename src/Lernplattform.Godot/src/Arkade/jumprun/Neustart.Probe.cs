@@ -12,6 +12,7 @@ namespace Lernplattform.GodotSpiel.Arkade.Jumprun;
 /// <c>--bilder ordner s1,s2,…</c> speichert Bilder zu diesen Sekunden und beendet, <c>--messen</c> meldet Dreiecke und Zeichenaufrufe, <c>--abfahrt</c>
 /// faehrt dazu das ganze Level ohne Spielregeln ab (oben und in den Gaengen darunter, alle Gegner an) und beendet,
 /// <c>--hologramm</c> laesst Nachtweih dauernd stehen, <c>--nah x,y,abstand[,drehung,neigung]</c> stellt die Kamera davor, <c>--ziel grad</c> zielt und schießt fest in diese Richtung,
+/// <c>--trefferprobe</c> (mit <c>--lauf</c>) misst Stocken und Ausschlag der Kamera je Treffer und beendet nach dem Lauf,
 /// <c>--muendungsprobe</c> prueft, ob jeder Schuss aus der gezeichneten Muendung kommt (geht auch ohne Fenster),
 /// <c>--eingabeprobe</c> spielt mit gestellten Tasten, Controller und (mit <c>--touch</c>) Fingern und meldet je Punkt gut oder FEHLER.
 /// </summary>
@@ -44,6 +45,7 @@ public sealed partial class Neustart
         _hoehe = float.TryParse(Wert("--hoehe"), CultureInfo.InvariantCulture, out var h) ? h : 1.5f;
         _bei = float.TryParse(Wert("--bei"), CultureInfo.InvariantCulture, out var x) ? x : float.NaN;
         _holoProbe = a.Contains("--hologramm");
+        _trefferprobe = a.Contains("--trefferprobe");
         _zielGrad = float.TryParse(Wert("--ziel"), CultureInfo.InvariantCulture, out var z) ? z : null;
         _nah = [.. (Wert("--nah") ?? "").Split(',', StringSplitOptions.RemoveEmptyEntries).Select(t => float.Parse(t, CultureInfo.InvariantCulture))];
         _probeLevel = Wert("--level") ?? "";
@@ -134,6 +136,11 @@ public sealed partial class Neustart
         var i = _lauf.Schritte / Griffe.Schritte;
         if (i >= _griffe.Length)
         {
+            if (_trefferprobe && !_abfahrt)
+            {
+                _trefferprobe = false;
+                ProbeEnde();
+            }
             _dauerfeuer |= _waffeNr >= 0;
             return _waffeNr >= 0 ? e with { Schiessen = true } : e;
         }

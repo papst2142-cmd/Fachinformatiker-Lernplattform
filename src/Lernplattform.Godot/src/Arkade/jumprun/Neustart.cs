@@ -192,7 +192,7 @@ public sealed partial class Neustart : ArkadeSpiel
     private void Aufbauen()
     {
         _level = _alle[_kennung];
-        _knopf = null;
+        (_knopf, _klappe) = (null, null);
         _welt?.QueueFree();
         _gegner.Clear();
         _schilder.Clear();
@@ -249,16 +249,21 @@ public sealed partial class Neustart : ArkadeSpiel
                 _gegner.Add((_station.Einzeln("roboter/Prop_Mine", g.Von, g.Y, 0, 20, 1.5f), null, ""));
                 continue;
             }
-            var n = _station.Einzeln("roboter/" + (g.Art == "auge" ? "Enemy_EyeDrone" : "Enemy_QuadShell"), g.Von, g.Y, 0, 0, g.Art switch { "auge" => 0.95f, "riese" => 1.85f, _ => 0.9f });
+            var n = _station.Einzeln("roboter/" + (g.Art is "auge" or "riesenauge" ? "Enemy_EyeDrone" : "Enemy_QuadShell"), g.Von, g.Y, 0, 0, g.Art switch { "auge" => 0.95f, "riese" => 1.85f, "riesenauge" => 2.5f, _ => 0.9f });
             // Gruppen von Robotern: vereinfachte Fassung etwas frueher, sonst reisst der Kampf die Grenze von 40 000 Dreiecken
             foreach (var m in n.FindChildren("*", "MeshInstance3D", true, false).OfType<MeshInstance3D>())
             {
-                m.LodBias = g.Art == "riese" ? 1 : 0.4f;
+                m.LodBias = g.Art is "riese" or "riesenauge" ? 1 : 0.4f;
             }
-            if (g.Art == "riese")
+            if (g.Art is "riese" or "riesenauge")
             {
                 _knopf = new MeshInstance3D { Name = "Knopf", Mesh = Formen.Knopf(), MaterialOverride = _station.Shader("form"), Visible = false };
                 _welt.AddChild(_knopf);
+            }
+            if (g.Art == "riesenauge")
+            {
+                _klappe = new MeshInstance3D { Name = "Klappe", Mesh = Formen.Klappe(), MaterialOverride = _station.Shader("form"), Visible = false };
+                _welt.AddChild(_klappe);
             }
             _gegner.Add((n, null, ""));
         }
@@ -279,7 +284,7 @@ public sealed partial class Neustart : ArkadeSpiel
         _schild = _station.Shader("schild");
         _ping.AddChild(new MeshInstance3D { Name = "Schild", Mesh = Formen.Schild(), MaterialOverride = _schild, Position = new(0, 0, -0.12f) });
 
-        _schein = new MultiMesh { TransformFormat = MultiMesh.TransformFormatEnum.Transform3D, UseColors = true, UseCustomData = true, Mesh = new QuadMesh { Size = new(2, 2) }, InstanceCount = 96 };
+        _schein = new MultiMesh { TransformFormat = MultiMesh.TransformFormatEnum.Transform3D, UseColors = true, UseCustomData = true, Mesh = new QuadMesh { Size = new(2, 2) }, InstanceCount = 128 };
         _welt.AddChild(new MultiMeshInstance3D { Multimesh = _schein, MaterialOverride = _station.Shader("schein"), CustomAabb = Ueberall });
         _brocken = new MultiMesh { TransformFormat = MultiMesh.TransformFormatEnum.Transform3D, UseColors = true, Mesh = Formen.Brocken(), InstanceCount = 48, VisibleInstanceCount = 0 };
         _welt.AddChild(new MultiMeshInstance3D { Multimesh = _brocken, MaterialOverride = _station.Shader("form"), CustomAabb = Ueberall });
@@ -367,7 +372,7 @@ public sealed partial class Neustart : ArkadeSpiel
         _sperre = 0.15f;
     }
 
-    private float _sperre, _lodVorher = 1;
+    private float _sperre, _schub, _lodVorher = 1;
 
     public override void _Process(double delta)
     {
@@ -376,6 +381,7 @@ public sealed partial class Neustart : ArkadeSpiel
             return;
         }
         var dt = (float)Math.Min(delta, 0.1);
+        var (vergangen, steht) = (dt, false);
         _zeit += dt;
         if (_abfahrt)
         {
@@ -393,14 +399,17 @@ public sealed partial class Neustart : ArkadeSpiel
         {
             // ein Treffer haelt das Bild einen Wimpernschlag an, die Regeln merken davon nichts
             _stockt -= dt;
-            dt = 0;
+            (dt, steht) = (0, true);
         }
         else
         {
             Takten(dt);
         }
         _kreuz.An = Geraet.Maus && !Kontext.Touch && _lauf.WaffeNr >= 0 && !_anzeige.Steht && !_lauf.Geschafft;
+        // beim Rutschen und Stampfen sind die Haende beschaeftigt: das Fadenkreuz wird grau
+        _kreuz.Farbe = _dauerfeuer && _lauf.HaendeVoll ? new("9aa3b5") : new("2fe6d6");
         Zeichnen(dt);
+        TrefferMessen(vergangen, steht, _schub);
         ProbeBild();
     }
 
@@ -469,6 +478,7 @@ public sealed partial class Neustart : ArkadeSpiel
         var ort = new Vector3(e.X, e.Y, 0.3f);
         var (tuerkis, orange) = (new Color("2fe6d6"), new Color("ff8a3a"));
         _klang.Spielen(e.Was);
+        TrefferMerken(e.Was);
         if (e.Was is not (Was.Schuss or Was.Aufprall or Was.Zelle))
         {
             Kontext.Protokoll?.Invoke($"{e.Was} nach {_lauf.Zeit:0.00} s x {_lauf.X:0.0} y {_lauf.Y:0.0}");
@@ -508,6 +518,34 @@ public sealed partial class Neustart : ArkadeSpiel
                 // mit ihm geht das Licht in seiner Halle an: den Kampf soll man sehen
                 _stromZiel = Math.Max(_stromZiel, _level.Gegner[e.Nr].Bis);
                 _wackeln = 0.2f;
+                break;
+            case Was.StrahlLaedt:
+                _wackeln = Math.Max(_wackeln, 0.12f);
+                break;
+            case Was.Strahl:
+                _wackeln = 0.3f;
+                break;
+            case Was.KlappeTreffer:
+                _zuckt[e.Nr] = 0.12f;
+                _blitze.Add((ort + new Vector3(0, 0, 0.6f), new Color("ffd060"), 0.6f, 0, 0.15f));
+                break;
+            case Was.KlappeAuf:
+                (_stockt, _wackeln) = (0.08f, 0.35f);
+                _blitze.Add((ort + new Vector3(0, 0, 0.6f), new Color("ffd060"), 1.6f, 0, 0.3f));
+                Zerspringen(ort, new(1.2f, 0.4f, 1), new Color("8a93a8"), 14);
+                break;
+            case Was.PingGetroffen:
+                // Ping geht aus und taumelt zurueck
+                _blitze.Add((ort + new Vector3(0, 0, 0.4f), orange, 0.8f, 0, 0.3f));
+                Zerspringen(ort + new Vector3(0, 0, 0.3f), new(0.3f, 0.3f, 0.2f), tuerkis, 5);
+                _pingOrt.X -= _lauf.Blick * 0.9f;
+                break;
+            case Was.RiesePrallt when _lauf.Gegner[e.Nr].IstRiesenauge:
+                _wackeln = 0.5f;
+                for (var i = -1; i <= 1; i += 2)
+                {
+                    _blitze.Add((ort + new Vector3(i * 1.5f, 0.2f, 1), new Color("c8c2b0") with { A = 0.6f }, 0.8f, 0, 0.3f));
+                }
                 break;
             case Was.RiesePrallt:
                 _wackeln = 0.6f;
@@ -595,7 +633,7 @@ public sealed partial class Neustart : ArkadeSpiel
         var sollY = boden < -50 ? _kameraY : Math.Max(boden, ort.Y - 3.4f);
         _kameraY = Mathf.Lerp(_kameraY, sollY, 1 - MathF.Exp(-dt * 5));
         // zittert um die Achse zurueck in die Ruhe, unabhaengig davon, wie lange das Spiel schon laeuft
-        var schub = MathF.Sin(_wackeln * 90) * _wackeln * 0.35f;
+        var schub = _schub = MathF.Sin(_wackeln * 90) * _wackeln * 0.35f;
         if (_ende <= EndeWarten)
         {
             // am Schluss bleibt die Kamera stehen und die Figur laeuft aus dem Bild
@@ -702,9 +740,7 @@ public sealed partial class Neustart : ArkadeSpiel
         }
         // mit dem dritten Treffer ist der Schalter zersprungen
         _knopf!.Visible = n.Visible && !g.Aus;
-        _knopf.Position = new(g.X, g.Oben - 0.2f, RieseTiefe);
-        _knopf.Rotation = new(0, 0, -g.Richtung * n.Rotation.X);
-        ((ShaderMaterial)((MeshInstance3D)_knopf).MaterialOverride).SetShaderParameter("hell", steckt ? 1.6f + (0.8f * MathF.Sin(_zeit * 14)) : 0.12f);
+        SchalterZeigen(new(g.X, g.Oben - 0.2f, RieseTiefe), -g.Richtung * n.Rotation.X, steckt);
     }
 
     private void GegnerZeigen(float dt)
@@ -726,6 +762,11 @@ public sealed partial class Neustart : ArkadeSpiel
             if (g.IstRiese)
             {
                 RieseZeigen(i, g, dt);
+                continue;
+            }
+            if (g.IstRiesenauge)
+            {
+                RiesenaugeZeigen(i, g, dt);
                 continue;
             }
             var schweben = g.IstAuge ? 0.12f * MathF.Sin((_zeit * 2) + i) : 0;
@@ -871,12 +912,38 @@ public sealed partial class Neustart : ArkadeSpiel
                 _schein.SetInstanceCustomData(n++, new(3, 0, 0, 0));
             }
         }
+        void Strich(Vector3 a, Vector3 b, float breit, Color f)
+        {
+            // Streifen zwischen zwei Punkten im Raum, zur Kamera gedreht
+            if (n < _schein.InstanceCount)
+            {
+                var weg = (b - a) / 2;
+                _schein.SetInstanceTransform(n, new(new Basis(weg, new Vector3(-weg.Y, weg.X, 0).Normalized() * breit, new(0, 0, 1)), (a + b) / 2));
+                _schein.SetInstanceColor(n, f);
+                _schein.SetInstanceCustomData(n++, new(1, 0, 0, 0));
+            }
+        }
         Schatten(ort.X, boden, Math.Clamp(0.75f - ((ort.Y - boden) * 0.08f), 0.3f, 0.75f));
         var (orange, tuerkis) = (new Color("ff6a1a"), new Color("2fe6d6"));
         if (_holoDa > 0)
         {
             // Lichtfleck, aus dem das Hologramm aufsteigt
             Schatten(_holo.Position.X, _holo.Position.Y, 1.1f, tuerkis with { A = _holoDa }, HoloTiefe);
+        }
+        SchalterSchein(Dazu);
+        WindSchein(Dazu);
+        if (_dauerfeuer && _lauf.HaendeVoll)
+        {
+            // es wird nicht geschossen: aus der Waffe kommt nur ein graues Woelkchen
+            var t = Mathf.PosMod(_zeit * 3, 1);
+            Dazu(new(ort.X + (_lauf.Blick * (0.55f + (0.3f * t))), ort.Y + 0.6f + (0.5f * t), 0.5f), 0.16f + (0.2f * t), 0.16f + (0.2f * t), 0, new Color("b9c0cf") with { A = 1 - t }, 3);
+        }
+        for (var i = 0; i < _lauf.Gegner.Count; i++)
+        {
+            if (_lauf.Gegner[i] is { IstRiesenauge: true, Aus: false } auge && Math.Abs(auge.X - _lauf.X) < Sichtweite + 8)
+            {
+                StrahlSchein(auge, _gegner[i].Knoten.Position, Strich, Dazu, (o, breit, f) => Schatten(o.X, o.Y, breit, f));
+            }
         }
         foreach (var g in _lauf.Gegner)
         {
@@ -894,14 +961,14 @@ public sealed partial class Neustart : ArkadeSpiel
                 }
                 continue;
             }
-            Schatten(g.X, _lauf.BodenUnter(g.X, g.Y), g.IstAuge ? 0.55f : g.IstRiese ? 2.3f : 1.2f);
+            Schatten(g.X, _lauf.BodenUnter(g.X, g.Y), g.IstAuge ? 0.55f : g.IstRiese ? 2.3f : g.IstRiesenauge ? 1.4f : 1.2f);
             if (g.Feuert)
             {
                 // Ankuendigung: oranges Licht waechst an der Muendung und bleibt an, bis die Salve vorbei ist
                 var w = 1 - (g.Laedt / _werte.Ankuendigung);
-                var (dx, dy) = g.IstAuge ? (g.ZielX - g.X, g.ZielY - g.Y) : (g.Richtung, 0f);
+                var (dx, dy) = g.IstAuge || g.IstRiesenauge ? (g.ZielX - g.X, g.ZielY - g.Y) : (g.Richtung, 0f);
                 var lang = Math.Max(0.1f, MathF.Sqrt((dx * dx) + (dy * dy)));
-                Dazu(new(g.X + (dx / lang * Math.Max(0.9f, g.Halb)), g.Y + (g.IstAuge ? 0 : g.Kanone) + (dy / lang * 0.9f), 0.75f), 0.15f + (0.45f * w), 0.15f + (0.45f * w), _zeit * 6, orange, w > 0.75f ? 2 : 0);
+                Dazu(new(g.X + (dx / lang * Math.Max(0.9f, g.Halb)), g.Y + (g.IstAuge || g.IstRiesenauge ? 0 : g.Kanone) + (dy / lang * Math.Max(0.9f, g.IstRiesenauge ? g.Halb : 0)), 0.75f), 0.15f + (0.45f * w), 0.15f + (0.45f * w), _zeit * 6, orange, w > 0.75f ? 2 : 0);
             }
         }
         for (var i = 0; i < _level.Dinge.Count; i++)

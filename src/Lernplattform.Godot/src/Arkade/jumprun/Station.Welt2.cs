@@ -5,7 +5,7 @@ namespace Lernplattform.GodotSpiel.Arkade.Jumprun;
 /// <summary>Die Orte der zweiten Welt „Gewaechshaus“ (Konzept Kapitel 6: gruen ueberwuchert, Farne, Pilze, Felsen).</summary>
 internal sealed partial class Station
 {
-    private static readonly Color Rahmen = new("c9dccf"), Wasser = new("2c8fa3");
+    private static readonly Color Rahmen = new("a9bfb0"), Wasser = new("2c8fa3");
 
     /// <summary>Glashaus: Glaswand und Glasdach aus weißen Streben, dahinter das All, davor Hochbeete und Ranken.</summary>
     private void Glashaus(Ort o, float von, float bis)
@@ -106,8 +106,11 @@ internal sealed partial class Station
                 Flaeche(x, o.Boden + (i * 2), -4.6f, breit, 2, _ton.Darkened(0.15f));
             }
             var w = Wuerfel(x);
-            Wurzel(0.42f, new(x - 2.2f + w, o.Boden + 8.4f, -4.4f), new(x - 1 + w, o.Boden + 5.6f, -4), new(x - 1.8f + (2 * w), o.Boden + 3.2f, -3.7f), new(x + (2 * w) - 0.6f, o.Boden + 1.3f, -3.6f), new(x + 0.7f + w, o.Boden - 0.1f, -3.2f));
-            Wurzel(0.22f, new(x - 1 + w, o.Boden + 5.6f, -4), new(x + 0.6f + w, o.Boden + 4.4f, -3.8f), new(x + 1.5f, o.Boden + 2.2f, -3.8f), new(x + 1.2f + w, o.Boden + 0.6f, -3.6f));
+            // jede zweite gespiegelt und verschieden dick, sonst sieht man die Wiederholung
+            var (seite, dick) = (nr % 2 == 0 ? 1 : -1, 0.28f + (0.24f * Wuerfel(x, 5)));
+            Vector3 P(float px, float py, float pz) => new(x + (seite * px), o.Boden + py, pz);
+            Wurzel(dick, P(-2.2f + w, 8.4f, -4.4f), P(-1 + w, 5.6f + w, -4), P(-1.8f + (2 * w), 3.2f, -3.7f), P((2 * w) - 0.6f, 1.3f, -3.6f), P(0.7f + w, -0.1f, -3.2f));
+            Wurzel(dick * 0.55f, P(-1 + w, 5.6f + w, -4), P(0.6f + w, 4.4f, -3.8f), P(1.5f, 2.2f + w, -3.8f), P(1.2f + w, 0.6f, -3.6f));
             if (nr % 2 == 0)
             {
                 Pilz(x + 1.6f, o.Boden, -3.1f, 0.5f + (0.4f * w), 0.4f, Pilzrot);
