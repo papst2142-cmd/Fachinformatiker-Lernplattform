@@ -1,0 +1,84 @@
+﻿Lichtleiter - Testprogramm für Windows
+======================================
+
+Das ist das ganze Automaten-Spiel zum Ausprobieren: die Reise durch dreißig Abschnitte in
+drei Meeren, vom Riff bis zum Heimathafen, dazu die Endlosfahrt.
+Es gehört nicht zur Lernplattform, wird nicht installiert und ändert dort nichts.
+
+Starten
+1. Die zip-Datei mit der rechten Maustaste anklicken und "Alle extrahieren" wählen.
+   (Nicht direkt aus der zip-Datei heraus starten.)
+2. Im entpackten Ordner doppelt auf "Spiel starten.bat" klicken.
+3. Meldet Windows "Der Computer wurde durch Windows geschützt", ist das Programm nur
+   nicht unterschrieben: "Weitere Informationen" und dann "Trotzdem ausführen".
+Beim ersten Start kann das Fenster einen Moment dunkel bleiben.
+Bleibt es dunkel oder schließt sich gleich wieder: "Spiel starten mit OpenGL.bat" nehmen.
+Das ist dasselbe Spiel über einen anderen Weg der Grafikkarte.
+
+Geht das Spiel einmal von selbst aus
+Neben dem Spiel öffnet sich ein kleines schwarzes Fenster. Es hält fest, wie das Spiel zu
+Ende ging, und schließt sich von selbst. Stürzt das Spiel ab, steht der Grund im Ordner
+"protokoll" neben "Spiel starten.bat". Diesen Ordner dann bitte schicken.
+
+Tastatur und Maus
+  W A S D            schweben
+  Maus               zielen mit dem Fadenkreuz
+  Linke Maustaste    Echolot zum Fadenkreuz (halten): drängt Rostkrabben weg,
+                     findet versteckte Brüche, sprengt gelbe Kettenglieder
+  Rechte Maustaste   Greifarm: Bruch flicken, Netz schneiden, Kabel ziehen (halten),
+                     Mine packen,
+                     noch einmal: zum Fadenkreuz werfen
+  Leertaste, F       Echolot und Greifarm ohne Maus, das Spiel hilft beim Zielen
+  Esc                Pause (dort steht auch die Übersicht der Tasten)
+  In den Menüs: Pfeiltasten und Enter, oder die Maus
+
+Controller (vor dem Start anschließen)
+  Linker Stick       schweben
+  X (halten)         Echolot
+  A (halten)         Greifarm, in den Menüs: auswählen
+  Start              Pause
+  B                  in der Pause: weiterspielen
+
+Ziel
+Flicke jeden Bruch im Kabel, bevor das Lichtsignal dort ankommt. "Ruhig" ist langsamer
+und verzeiht mehr, "Normal" ist zügiger. Schilder auf Pfosten im Hintergrund zeigen,
+welche Taste gerade gebraucht wird, passend zu Maus, Tastatur oder Controller.
+Hängt eine Mine am Greifarm, zeigt eine gepunktete Linie, wohin sie fliegt. Am PC landet
+sie genau am Fadenkreuz. Orange heißt: Der Knall trifft dort jemanden. Der große Kreis
+ist die Reichweite des Knalls.
+
+Die Reise
+Am Anfang ist nur Abschnitt 1 offen. Jeder geschaffte Abschnitt öffnet den nächsten.
+Dazwischen wählst du eins von drei Teilen für dein Boot, es bleibt bis zum Ende der Reise.
+Nach jedem Abschnitt wird gespeichert: Mit "Reise fortsetzen" geht es beim nächsten Start
+dort weiter. Auf der Seekarte kannst du jeden erreichten Abschnitt noch einmal spielen,
+dann ohne Teile. Deine Reise bleibt dabei erhalten.
+   1 Riff          schweben, flicken, Krabben wegdrängen (auch bei Nacht wählbar)
+   2 Tangwald      das Echolot findet Brüche unter dem Tang
+   3 Wrackfeld     viele Magnetminen, gepanzerte Krabben vertreibt nur ein Knall
+   4 Netzgrund     Netze bremsen das Boot, der Greifarm schneidet sie auf
+   5 Ankerplatz    großer Gegner: sprenge die gelben Glieder der Ankerkette
+   6 Leuchtgarten  Quallenschwärme, ihr Strom geht an und aus
+   7 Tiefsee       fast dunkel, Scheinwerfer und Echolot zeigen die Brüche
+   8 Rohrfeld      Dampf im Takt, Bohrer sausen quer durchs Bild
+   9 Graben        steil bergab, die Strömung drückt das Boot weg
+  10 Letzte Landung  das Knäuel: weiche den Greifarmen aus, bis sie sich verheddern,
+                   dann zieh am hellen Ende ein Kabel nach dem anderen heraus
+Danach öffnet sich die Endlosfahrt. Sie wird mit jeder Etappe schneller.
+
+Weiter geht es ins Nordmeer und in den Feuergrund (11 bis 20), dann in den Abgrund und
+zum Heimathafen (21 bis 30). Dort erklärt dir niemand mehr etwas: Schau, hör hin und finde
+selbst heraus, was zu tun ist. Ab 11 kannst du ein Teil, das du schon hast, ein zweites Mal
+wählen; es wirkt dann noch einmal halb so stark, und man sieht es am Boot. Startest du 11
+oder 21 ohne laufende Reise, rüstest du dein Boot vorher in der Werft aus. Die Endlosfahrt
+nimmt jede Landschaft auf, die du schon erreicht hast.
+Hast du mit Testprogramm 10 schon die Küste erreicht, ist 11 auf der Seekarte offen.
+
+Ist es dir zu dunkel, stelle auf der Starttafel oder in der Pause die Helligkeit um.
+
+Alles von vorn: Der Spielstand liegt in dem Ordner, den du mit der Windows-Taste und R
+und dieser Zeile öffnest:
+  %APPDATA%\Godot\app_userdata\Arkade Wirt\arkade\arkade_lichtleiter
+Lösche dort die Dateien, dann beginnt die Reise neu.
+
+Löschen: einfach den entpackten Ordner löschen.

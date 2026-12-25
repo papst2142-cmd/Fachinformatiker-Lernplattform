@@ -1,0 +1,118 @@
+{
+ "nummer": 30,
+ "name": "Die Krake",
+ "licht": "tag",
+ "wissen": "wissen_30",
+ "erfolg": "arkade_lichtleiter_30",
+ "laenge": 232,
+ "tempo_ruhig": 1.9,
+ "tempo_normal": 2.25,
+ "kettenknall": true,
+ "wellen": [
+  0.32,
+  25,
+  0.15,
+  10
+ ],
+ "vorkommen": [
+  {
+   "meter": 26,
+   "art": "bruch"
+  },
+  {
+   "meter": 36,
+   "art": "faellt",
+   "sorte": "container"
+  },
+  {
+   "meter": 41.2,
+   "art": "bruch"
+  },
+  {
+   "meter": 55.0,
+   "art": "bruch"
+  },
+  {
+   "meter": 67.1,
+   "art": "bruch"
+  },
+  {
+   "meter": 70,
+   "art": "sog",
+   "sorte": "schraube",
+   "laenge": 40,
+   "kraft": [
+    0,
+    4.0
+   ]
+  },
+  {
+   "meter": 83.1,
+   "art": "bruch"
+  },
+  {
+   "meter": 96.3,
+   "art": "bruch"
+  },
+  {
+   "meter": 109.9,
+   "art": "bruch"
+  },
+  {
+   "meter": 120,
+   "art": "faellt",
+   "sorte": "container"
+  },
+  {
+   "meter": 124.3,
+   "art": "bruch"
+  },
+  {
+   "meter": 140.1,
+   "art": "bruch"
+  },
+  {
+   "meter": 150,
+   "art": "sog",
+   "sorte": "welle",
+   "laenge": 40,
+   "kraft": [
+    0.8,
+    5.0
+   ]
+  },
+  {
+   "meter": 158.0,
+   "art": "bruch"
+  },
+  {
+   "meter": 172.8,
+   "art": "bruch"
+  },
+  {
+   "meter": 190.8,
+   "art": "bruch"
+  },
+  {
+   "meter": 232,
+   "art": "boss",
+   "sorte": "krake"
+  }
+ ],
+ "kulisse": {
+  "zufall": 230,
+  "wasser": "#4a7a72",
+  "sand": "#8a8a78",
+  "dichte": {
+   "fels": 26,
+   "reifen": 10,
+   "fass": 10,
+   "gras": 24,
+   "poller": 6
+  },
+  "landschaft": "hafen",
+  "ziel": "rechenzentrum",
+  "stuecke": []
+ },
+ "kueste": true
+}

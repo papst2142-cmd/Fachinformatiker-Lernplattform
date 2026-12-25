@@ -1,0 +1,223 @@
+{
+ "nummer": 22,
+ "name": "Walfall",
+ "licht": "nacht",
+ "wissen": "wissen_22",
+ "erfolg": "arkade_lichtleiter_22",
+ "laenge": 310,
+ "tempo_ruhig": 1.85,
+ "tempo_normal": 2.2,
+ "kettenknall": true,
+ "wellen": [
+  0.32,
+  25,
+  0.15,
+  10
+ ],
+ "vorkommen": [
+  {
+   "meter": 26,
+   "art": "bruch",
+   "schwingt": false
+  },
+  {
+   "meter": 43.7,
+   "art": "bruch",
+   "schwingt": true
+  },
+  {
+   "meter": 56.6,
+   "art": "bruch",
+   "schwingt": false
+  },
+  {
+   "meter": 68.7,
+   "art": "bruch",
+   "schwingt": false
+  },
+  {
+   "meter": 70,
+   "art": "qualle",
+   "hoehe": 4.8,
+   "farbe": "#5af0c0"
+  },
+  {
+   "meter": 86.7,
+   "art": "bruch",
+   "schwingt": true
+  },
+  {
+   "meter": 99.8,
+   "art": "bruch",
+   "schwingt": false
+  },
+  {
+   "meter": 110,
+   "art": "kiste",
+   "hoehe": 6.4
+  },
+  {
+   "meter": 112.6,
+   "art": "bruch",
+   "schwingt": false
+  },
+  {
+   "meter": 128.5,
+   "art": "bruch",
+   "schwingt": true
+  },
+  {
+   "meter": 140,
+   "art": "krabbe"
+  },
+  {
+   "meter": 142.5,
+   "art": "bruch",
+   "schwingt": false
+  },
+  {
+   "meter": 159.9,
+   "art": "bruch",
+   "schwingt": false
+  },
+  {
+   "meter": 170,
+   "art": "qualle",
+   "hoehe": 4.8,
+   "farbe": "#5af0c0"
+  },
+  {
+   "meter": 173.3,
+   "art": "bruch",
+   "schwingt": true
+  },
+  {
+   "meter": 191.0,
+   "art": "bruch",
+   "schwingt": false
+  },
+  {
+   "meter": 204.9,
+   "art": "bruch",
+   "schwingt": false
+  },
+  {
+   "meter": 210,
+   "art": "kiste",
+   "hoehe": 6.4
+  },
+  {
+   "meter": 220.5,
+   "art": "bruch",
+   "schwingt": true
+  },
+  {
+   "meter": 230,
+   "art": "krabbe"
+  },
+  {
+   "meter": 238.1,
+   "art": "bruch",
+   "schwingt": false
+  },
+  {
+   "meter": 250,
+   "art": "qualle",
+   "hoehe": 4.8,
+   "farbe": "#5af0c0"
+  },
+  {
+   "meter": 254.2,
+   "art": "bruch",
+   "schwingt": false
+  },
+  {
+   "meter": 271.8,
+   "art": "bruch",
+   "schwingt": true
+  },
+  {
+   "meter": 288.0,
+   "art": "bruch",
+   "schwingt": false
+  },
+  {
+   "meter": 290,
+   "art": "krabbe"
+  },
+  {
+   "meter": 300.3,
+   "art": "bruch",
+   "schwingt": false
+  }
+ ],
+ "kulisse": {
+  "zufall": 222,
+  "wasser": "#082a2c",
+  "sand": "#7c766a",
+  "dichte": {
+   "fels": 30,
+   "klippe": 12,
+   "kristall": 8,
+   "gras": 12
+  },
+  "landschaft": "abgrund",
+  "ziel": "verstaerker_rippen",
+  "stuecke": [
+   {
+    "modell": "walskelett",
+    "meter": 30,
+    "tiefe": -5.5,
+    "drehung": 8,
+    "kippen": 0,
+    "hoehe": 0,
+    "farbe": "#e4dccb"
+   },
+   {
+    "modell": "walskelett",
+    "meter": 85,
+    "tiefe": -9,
+    "drehung": -20,
+    "kippen": 0,
+    "hoehe": 0,
+    "farbe": "#e4dccb"
+   },
+   {
+    "modell": "walskelett",
+    "meter": 140,
+    "tiefe": -4.5,
+    "drehung": 14,
+    "kippen": 0,
+    "hoehe": 0,
+    "farbe": "#e4dccb"
+   },
+   {
+    "modell": "walskelett",
+    "meter": 195,
+    "tiefe": -8,
+    "drehung": -12,
+    "kippen": 0,
+    "hoehe": 0,
+    "farbe": "#e4dccb"
+   },
+   {
+    "modell": "walskelett",
+    "meter": 250,
+    "tiefe": -5,
+    "drehung": 20,
+    "kippen": 0,
+    "hoehe": 0,
+    "farbe": "#e4dccb"
+   },
+   {
+    "modell": "walskelett",
+    "meter": 300,
+    "tiefe": -9,
+    "drehung": -6,
+    "kippen": 0,
+    "hoehe": 0,
+    "farbe": "#e4dccb"
+   }
+  ]
+ }
+}

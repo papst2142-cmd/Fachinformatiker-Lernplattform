@@ -1,0 +1,181 @@
+{
+ "nummer": 19,
+ "name": "Aschehang",
+ "licht": "tag",
+ "wissen": "wissen_19",
+ "erfolg": "arkade_lichtleiter_19",
+ "laenge": 310,
+ "tempo_ruhig": 1.8,
+ "tempo_normal": 2.15,
+ "kettenknall": true,
+ "wellen": [
+  0.32,
+  25,
+  0.15,
+  10
+ ],
+ "vorkommen": [
+  {
+   "meter": 24,
+   "art": "bohrer",
+   "hoehe": 4.2
+  },
+  {
+   "meter": 26,
+   "art": "bruch"
+  },
+  {
+   "meter": 42.1,
+   "art": "bruch"
+  },
+  {
+   "meter": 50,
+   "art": "kiste",
+   "hoehe": 6.4
+  },
+  {
+   "meter": 58.8,
+   "art": "bruch"
+  },
+  {
+   "meter": 66,
+   "art": "bohrer",
+   "hoehe": 6.5
+  },
+  {
+   "meter": 73.9,
+   "art": "bruch"
+  },
+  {
+   "meter": 86,
+   "art": "krabbe"
+  },
+  {
+   "meter": 89.0,
+   "art": "bruch"
+  },
+  {
+   "meter": 103.3,
+   "art": "bruch"
+  },
+  {
+   "meter": 104,
+   "art": "bohrer",
+   "hoehe": 3.4
+  },
+  {
+   "meter": 121.3,
+   "art": "bruch"
+  },
+  {
+   "meter": 130,
+   "art": "kiste",
+   "hoehe": 6.4
+  },
+  {
+   "meter": 135.0,
+   "art": "bruch"
+  },
+  {
+   "meter": 142,
+   "art": "bohrer",
+   "hoehe": 5.6
+  },
+  {
+   "meter": 147.9,
+   "art": "bruch"
+  },
+  {
+   "meter": 161.5,
+   "art": "bruch"
+  },
+  {
+   "meter": 165,
+   "art": "krabbe"
+  },
+  {
+   "meter": 175.1,
+   "art": "bruch"
+  },
+  {
+   "meter": 183,
+   "art": "bohrer",
+   "hoehe": 4.0
+  },
+  {
+   "meter": 189.0,
+   "art": "bruch"
+  },
+  {
+   "meter": 202.6,
+   "art": "bruch"
+  },
+  {
+   "meter": 205,
+   "art": "kiste",
+   "hoehe": 6.4
+  },
+  {
+   "meter": 215.3,
+   "art": "bruch"
+  },
+  {
+   "meter": 222,
+   "art": "bohrer",
+   "hoehe": 6.8
+  },
+  {
+   "meter": 229.2,
+   "art": "bruch"
+  },
+  {
+   "meter": 243.1,
+   "art": "bruch"
+  },
+  {
+   "meter": 245,
+   "art": "krabbe"
+  },
+  {
+   "meter": 258.5,
+   "art": "bruch"
+  },
+  {
+   "meter": 262,
+   "art": "bohrer",
+   "hoehe": 3.6
+  },
+  {
+   "meter": 271.7,
+   "art": "bruch"
+  },
+  {
+   "meter": 280,
+   "art": "kiste",
+   "hoehe": 6.4
+  },
+  {
+   "meter": 284.1,
+   "art": "bruch"
+  },
+  {
+   "meter": 297.4,
+   "art": "bruch"
+  }
+ ],
+ "kulisse": {
+  "zufall": 219,
+  "wasser": "#6a3a32",
+  "sand": "#3e3a3c",
+  "dichte": {
+   "lavastein": 34,
+   "fels": 22,
+   "roehrenwurm": 28,
+   "klippe": 22
+  },
+  "landschaft": "feuergrund",
+  "ziel": "kraftwerk",
+  "stuecke": [],
+  "bohrer": "geroell"
+ }
+}
