@@ -365,6 +365,21 @@ public sealed class ArkadeNeustartWeltTests
         static bool Anweisung(string text) => System.Text.RegularExpressions.Regex.IsMatch(text, @"(^|[.!?] )(Spring|Schieß|Rutsch|Stampf|Lauf|Drück|Benutz|Nimm|Ziel|Triff|Geh|Warte|Pass)\b");
     }
 
+    /// <summary>
+    /// Nico ARK-20 Antwort 3 („so spaet wie moeglich, so frueh wie noetig“): der Name faellt erst im letzten Level von Welt 1 (beim Riesenkrabbler, seit
+    /// dem Wohnquartier 1-5), in keinem Satz, Sprecher, Tablet, Wissen oder Einsatzbuch davor; dort aber sicher. Gegenprobe: ein Name schon in 1-3 faellt auf.
+    /// </summary>
+    [Fact]
+    public void Name_FaelltErstAmEndeVonWelt1()
+    {
+        var erst = Folge.Welten[0].Level[^1];
+        Assert.Equal("1-5", erst);
+        static bool Nennt(LevelTexte t) => System.Text.Json.JsonSerializer.Serialize(t, new System.Text.Json.JsonSerializerOptions { Encoder = System.Text.Encodings.Web.JavaScriptEncoder.UnsafeRelaxedJsonEscaping }).Contains("Nachtweih", StringComparison.Ordinal);
+        Assert.DoesNotContain(Folge.MitBonus.TakeWhile(k => k != erst), k => Nennt(Woerter.Von(k)));
+        Assert.True(Nennt(Woerter.Von(erst)));
+        Assert.True(Nennt(Woerter.Von("1-3") with { Sprueche = [new("Dr. Nachtweih", "Raus.")] }));
+    }
+
     /// <summary>Nachtweih erscheint nur als Hologramm, auf festem Boden, in keiner Kiste und dicht an dem Pult, das ihn ruft. Ping und der Funk nie so.</summary>
     [Theory]
     [MemberData(nameof(Kennungen))]
