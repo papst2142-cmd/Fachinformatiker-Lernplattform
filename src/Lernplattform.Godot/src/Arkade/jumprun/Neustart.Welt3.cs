@@ -419,7 +419,8 @@ public sealed partial class Neustart
         _station.Welle = ((kern.Von + kern.Bis) / 2) + ((_ende - DunkelBis) * 9);
         if (vorher < NeustartEnde && _ende >= NeustartEnde)
         {
-            BilderZeigen(false, EndeZeigen);
+            // nach den Schlussbildern die ganze Geschichte zum Nachlesen, dann die Ergebnis-Tafel
+            BilderZeigen(false, () => _anzeige.Nachwort(_woerter.Nachwort, EndeZeigen));
         }
     }
 }

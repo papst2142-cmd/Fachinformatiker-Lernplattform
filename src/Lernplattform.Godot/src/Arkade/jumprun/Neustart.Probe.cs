@@ -138,6 +138,20 @@ public sealed partial class Neustart
         {
             _anzeige.Karte(_reihe, _fortschritt, _alle);
         }
+        else if (_tafelProbe.StartsWith("nachwort", StringComparison.Ordinal))
+        {
+            // Weisung ARK-25: die Seite nach dem Schluss; „nachwortunten“ rollt ans Ende (Moral)
+            _anzeige.Nachwort(_woerter.Nachwort, () => { });
+            Unten(_tafelProbe.EndsWith("unten", StringComparison.Ordinal));
+        }
+        else if (_tafelProbe.StartsWith("buch", StringComparison.Ordinal))
+        {
+            // „buchvorher“: alles bis vor das Finale geschafft, der vierte Reiter fehlt; „buchgerettet“: Station gerettet, vierter Reiter offen
+            var gerettet = _tafelProbe.StartsWith("buchgerettet", StringComparison.Ordinal);
+            _fortschritt = new Fortschritt { Level = _reihe.MitBonus.Where(k => gerettet || k != _reihe.Alle[^1]).ToDictionary(k => k, _ => new LevelStand(true, 60, 20) { Karten = [0, 1, 2], Wissen = true }) };
+            _anzeige.Buch(_reihe, _fortschritt, _alle, _woerter, gerettet ? 3 : 2);
+            Unten(_tafelProbe.EndsWith("unten", StringComparison.Ordinal));
+        }
         else
         {
             BilderZeigen(_tafelProbe.StartsWith("anfang", StringComparison.Ordinal), () => { });
@@ -145,6 +159,15 @@ public sealed partial class Neustart
             {
                 _anzeige.Umblaettern();
             }
+        }
+    }
+
+    private void Unten(bool ja)
+    {
+        if (ja)
+        {
+            // erst wenn die Tafel ihre Groesse kennt, weiss die Rolle, wie weit es nach unten geht
+            GetTree().CreateTimer(1.5).Timeout += _anzeige.GanzUnten;
         }
     }
 

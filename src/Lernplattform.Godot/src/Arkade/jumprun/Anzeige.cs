@@ -6,7 +6,7 @@ namespace Lernplattform.GodotSpiel.Arkade.Jumprun;
 /// <summary>Herzen, Zellen, Ping, Sprueche, Bildschirmknoepfe und die Tafeln (Titel, Levelauswahl, Pause, Geschafft). Die Knoepfe loesen Godot-Aktionen aus.</summary>
 internal sealed partial class Anzeige : CanvasLayer
 {
-    public enum Welche { Keine, Titel, Auswahl, Pause, Ende, Bilder, Lesen, Buch }
+    public enum Welche { Keine, Titel, Auswahl, Pause, Ende, Bilder, Lesen, Buch, Nachwort }
 
     [Signal]
     public delegate void WeiterEventHandler();
@@ -58,6 +58,7 @@ internal sealed partial class Anzeige : CanvasLayer
     private readonly ScrollContainer _rolle = null!;
     private readonly Label _buchText = null!;
     private Action<int>? _reiterWahl;
+    private Action _nachwortDanach = () => { };
     private string _naechste = "";
     private Welche _welche;
     private readonly Dictionary<int, string> _finger = [];
@@ -129,7 +130,7 @@ internal sealed partial class Anzeige : CanvasLayer
         _reiter = new HBoxContainer { Alignment = BoxContainer.AlignmentMode.Center };
         _reiter.AddThemeConstantOverride("separation", 8);
         spalte.AddChild(_reiter);
-        foreach (var (name, nr) in new[] { ("Tablets", 0), ("Einsatzbuch", 1), ("Hast du schon gewusst?", 2) })
+        foreach (var (name, nr) in new[] { ("Tablets", 0), ("Einsatzbuch", 1), ("Hast du schon gewusst?", 2), ("Was wirklich geschah", 3) })
         {
             Knopf(_reiter, () => _reiterWahl?.Invoke(nr)).Text = name;
         }
@@ -138,7 +139,17 @@ internal sealed partial class Anzeige : CanvasLayer
         _buchText = new Label { AutowrapMode = TextServer.AutowrapMode.WordSmart };
         _rolle.AddChild(_buchText);
         _naechstes = Knopf(spalte, () => EmitSignal(SignalName.Gewaehlt, _naechste));
-        _weiter = Knopf(spalte, () => EmitSignal(_welche == Welche.Lesen ? SignalName.Gelesen : SignalName.Weiter));
+        _weiter = Knopf(spalte, () =>
+        {
+            if (_welche == Welche.Nachwort)
+            {
+                NachwortZu();
+            }
+            else
+            {
+                EmitSignal(_welche == Welche.Lesen ? SignalName.Gelesen : SignalName.Weiter);
+            }
+        });
         _weiter.Text = "Weiterspielen";
         _nochmal = Knopf(spalte, () => EmitSignal(SignalName.NochEinmal));
         _nochmal.Text = "Noch einmal";
@@ -228,18 +239,19 @@ internal sealed partial class Anzeige : CanvasLayer
     {
         AllesLos();
         (_welche, _tafel.Visible) = (w, w != Welche.Keine);
-        _weiter.Visible = w is Welche.Pause or Welche.Titel or Welche.Lesen;
+        _weiter.Visible = w is Welche.Pause or Welche.Titel or Welche.Lesen or Welche.Nachwort;
         _nochmal.Visible = w is Welche.Pause or Welche.Ende;
         _naechstes.Visible = w == Welche.Ende && _naechste.Length > 0;
-        _auswahl.Visible = w is not (Welche.Auswahl or Welche.Lesen or Welche.Buch);
+        _auswahl.Visible = w is not (Welche.Auswahl or Welche.Lesen or Welche.Buch or Welche.Nachwort);
         _liste.Visible = w == Welche.Auswahl;
         _zurueck.Visible = w is Welche.Auswahl or Welche.Buch;
         _buch.Visible = w is Welche.Pause or Welche.Auswahl;
-        _reiter.Visible = _rolle.Visible = w == Welche.Buch;
-        _verlassen.Visible = w is not (Welche.Auswahl or Welche.Lesen or Welche.Buch);
+        _reiter.Visible = w == Welche.Buch;
+        _rolle.Visible = w is Welche.Buch or Welche.Nachwort;
+        _verlassen.Visible = w is not (Welche.Auswahl or Welche.Lesen or Welche.Buch or Welche.Nachwort);
         _ruhig.Visible = w is Welche.Pause or Welche.Titel;
         _halten.Visible = w == Welche.Pause;
-        _tafelText.Visible = (w != Welche.Pause || !_touch) && w != Welche.Buch;
+        _tafelText.Visible = (w != Welche.Pause || !_touch) && w is not (Welche.Buch or Welche.Nachwort);
         _tafelText.HorizontalAlignment = HorizontalAlignment.Center;
         switch (w)
         {
@@ -250,7 +262,7 @@ internal sealed partial class Anzeige : CanvasLayer
             case Welche.Titel:
                 _weiter.GrabFocus();
                 break;
-            case Welche.Lesen:
+            case Welche.Lesen or Welche.Nachwort:
                 _weiter.Text = "Weiter";
                 _weiter.GrabFocus();
                 break;
@@ -285,6 +297,10 @@ internal sealed partial class Anzeige : CanvasLayer
         Tafel(Welche.Buch);
         _tafelTitel.Text = "Einsatzbuch";
         _reiterWahl = nr => Buch(reihe, stand, alle, texte, nr);
+        // „Was wirklich geschah“ verraet die ganze Geschichte: den Reiter gibt es erst, wenn die Station gerettet ist (Weisung ARK-25)
+        var gerettet = stand.Von(reihe.Alle[^1]).Geschafft;
+        _reiter.GetChild<Button>(3).Visible = gerettet;
+        reiter = reiter == 3 && !gerettet ? 0 : reiter;
         var zeilen = new List<string>();
         switch (reiter)
         {
@@ -307,6 +323,9 @@ internal sealed partial class Anzeige : CanvasLayer
                     }
                 }
                 break;
+            case 3:
+                zeilen.Add(texte.Nachwort.Ganz);
+                break;
             default:
                 foreach (var k in reihe.MitBonus.Where(k => alle[k].Dinge.Any(d => d.Art == "wissen")))
                 {
@@ -320,6 +339,26 @@ internal sealed partial class Anzeige : CanvasLayer
         _rolle.ScrollVertical = 0;
         (_reiter.GetChild<Button>(reiter)).GrabFocus();
     }
+
+    /// <summary>
+    /// Nach den Schlussbildern: „Was wirklich geschah“ als eigene Seite (Weisung ARK-25), undurchsichtig wie ein Tablet und mit derselben Schrift wie das Buch.
+    /// Der Text rollt wie im Buch; „Weiter“, Zurueck und Pause schliessen sie sofort, danach geht es mit <paramref name="danach"/> weiter.
+    /// </summary>
+    public void Nachwort(NachwortText text, Action danach)
+    {
+        Tafel(Welche.Nachwort);
+        (_tafelTitel.Text, _buchText.Text, _nachwortDanach) = (text.Titel, text.Ganz, danach);
+        _rolle.ScrollVertical = 0;
+    }
+
+    private void NachwortZu()
+    {
+        Tafel(Welche.Keine);
+        _nachwortDanach();
+    }
+
+    /// <summary>Rollt den Text im Buch oder im Nachwort so weit wie moeglich nach unten (fuer die Bilderprobe).</summary>
+    public void GanzUnten() => _rolle.ScrollVertical = (int)_rolle.GetVScrollBar().MaxValue;
 
     /// <summary>Levelauswahl: je Welt ihre Level; gesperrte zeigen nur ihre Nummer. Wer ein Level anwaehlt, liest darunter die gefundenen Notizen.</summary>
     public void Karte(Reihe reihe, Fortschritt stand, IReadOnlyDictionary<string, Level> alle)
@@ -430,7 +469,7 @@ internal sealed partial class Anzeige : CanvasLayer
             {
                 c.AddThemeFontSizeOverride("font_size", Groesse(c.GetParent() == _liste ? 17 : 22));
             }
-            if (_welche == Welche.Buch)
+            if (_welche is Welche.Buch or Welche.Nachwort)
             {
                 // das Buch ist laenger als jedes Bild: es rollt in einem festen Fenster, statt die Tafel zu verkleinern
                 _buchText.CustomMinimumSize = new(tafel - (2 * TafelRand) - (14 * _mass), 0);
@@ -536,6 +575,12 @@ internal sealed partial class Anzeige : CanvasLayer
 
     public override void _Input(InputEvent e)
     {
+        if (_tafel is not null && _welche == Welche.Nachwort && (e.IsActionPressed(ArkadeBelegung.Zurueck) || e.IsActionPressed(ArkadeBelegung.Pause)))
+        {
+            NachwortZu();
+            GetViewport().SetInputAsHandled();
+            return;
+        }
         if (_tafel is not null && _welche is Welche.Lesen or Welche.Buch && (e.IsActionPressed(ArkadeBelegung.Zurueck) || e.IsActionPressed(ArkadeBelegung.Pause)))
         {
             // Zurueck und Pause schliessen ein Tablet und das Buch wie der Knopf
@@ -543,7 +588,7 @@ internal sealed partial class Anzeige : CanvasLayer
             GetViewport().SetInputAsHandled();
             return;
         }
-        if (_tafel is not null && _welche == Welche.Buch && (e.IsActionPressed("ui_down") || e.IsActionPressed("ui_up")))
+        if (_tafel is not null && _welche is Welche.Buch or Welche.Nachwort && (e.IsActionPressed("ui_down") || e.IsActionPressed("ui_up")))
         {
             // im Buch rollen Pfeile und Steuerkreuz den Text, die Reiter wechselt man nach links und rechts
             _rolle.ScrollVertical += (int)((e.IsActionPressed("ui_down") ? 1 : -1) * 80 * _mass);

@@ -23,6 +23,19 @@
    "text": "Netzwerke beschreibt man in sieben Schichten, dem OSI-Modell. Liegt der Fehler beim Menschen davor, sagen Techniker im Spaß: „Fehler in Schicht 8“."
   }
  ],
+ "nachwort": {
+  "titel": "Was wirklich geschah",
+  "absaetze": [
+   "Dr. Viktor Nachtweih hat elf Jahre lang an der Steuerung der Station gebaut. Sie war sein Leben. Sein erster Roboter war Ping, der auf die Besatzung aufpassen sollte.",
+   "In diesem Jahr fiel viermal kurz der Strom aus, immer nachts um drei. Jedes Mal gab Nachtweih jemandem aus der Besatzung die Schuld, denn seine Steuerung durfte keinen Fehler haben.",
+   "Nach der zweiten Störung sperrte er die Gärtner aus dem Gewächshaus aus. Bei der dritten war Ping dabei und sagte vor allen: „Am Pult saß niemand.“ Dafür kam Ping in die Kiste.",
+   "Heimlich baute Nachtweih NULL. NULL sollte die Station ganz ohne Menschen führen, dann konnte auch niemand mehr einen Fehler machen.",
+   "Nach der vierten Störung wollte die Leiterin Falk die Steuerung von Fremden prüfen lassen. Dabei fand die Besatzung NULL und wollte ihn am nächsten Morgen um acht abschalten.",
+   "In derselben Nacht startete Nachtweih NULL, obwohl er noch nicht fertig war. NULL nahm sich den ganzen Strom, die Türen gingen zu, und die Wachroboter hielten jeden Menschen für eine Störung. Die Besatzung floh in den Kapseln, nur Nachtweih blieb.",
+   "Am Ende sperrte NULL auch Nachtweih aus. Und die vier Störungen? Die Steuerung startete sich jede Nacht um drei selbst neu und stürzte dabei manchmal ab. Der Fehler war von Anfang an sein eigener."
+  ],
+  "moral": "Die Moral der Geschichte: Nachtweih suchte die Schuld bei allen anderen, nur nicht bei sich selbst. Wer seinen eigenen Fehler nicht sehen will, macht ihn am Ende nur größer."
+ },
  "level": {
   "1-1": {
    "sprueche": [

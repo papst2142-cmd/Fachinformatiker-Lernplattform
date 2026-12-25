@@ -214,6 +214,35 @@ public sealed class ArkadeNeustartWeltTests
     }
 
     /// <summary>
+    /// Weisung ARK-25: nach dem Schluss die Seite „Was wirklich geschah“ mit den sieben Punkten der Geschichte und am Ende der Moral (Nachtweih gab anderen
+    /// die Schuld fuer seinen eigenen Fehler). Der Name im Spiel bleibt „Nachtweih“. Weder Titel noch Vorspann
+    /// verraten die Aufloesung (die Tablets klaeren sie erst nach und nach auf). Die Seite kommt im Spiel genau nach den Schlussbildern.
+    /// </summary>
+    [Fact]
+    public void Nachwort_SiebenPunkteUndMoral_ErstNachDemSchluss()
+    {
+        var n = Woerter.Nachwort;
+        Assert.Equal("Was wirklich geschah", n.Titel);
+        Assert.Equal(7, n.Absaetze.Count);
+        Assert.All(n.Absaetze, a => Assert.InRange(System.Text.RegularExpressions.Regex.Matches(a, @"[.!?“](\s|$)").Count, 2, 4));
+        Assert.StartsWith("Die Moral der Geschichte:", n.Moral, StringComparison.Ordinal);
+        Assert.Contains("Nachtweih", n.Moral, StringComparison.Ordinal);
+        Assert.Contains("Viktor Nachtweih", n.Absaetze[0], StringComparison.Ordinal);
+        Assert.Contains("sein eigener", n.Absaetze[^1], StringComparison.Ordinal);
+        Assert.DoesNotContain("Nachtwey", n.Ganz, StringComparison.Ordinal);
+        Assert.EndsWith(n.Moral, n.Ganz, StringComparison.Ordinal);
+        string[] namen = ["Leertaste", "Esc", "Maustaste", "Mausrad", "Stick", "Start", .. ArkadeBelegung.Aufgaben.SelectMany(a => a.Tasten.Append(a.Knopf))];
+        Assert.False(ArkadeBelegung.NenntTaste(n.Ganz, namen), n.Ganz);
+        // kein Spoiler vorher: Titel und Vorspann verraten die Aufloesung nicht, und die Seite steht nirgends sonst
+        Assert.All(Woerter.Anfang.Append(Woerter.Titel), t => Assert.False(t.Contains("selbst neu", StringComparison.Ordinal) || t.Contains("NULL", StringComparison.Ordinal), t));
+        var sonst = Folge.MitBonus.SelectMany(k => Woerter.Von(k).Sprueche.Select(s => s.Text).Concat(Woerter.Von(k).Tablets).Append(Woerter.Von(k).Einsatzbuch)).Concat(Woerter.Schluss);
+        Assert.All(sonst, t => Assert.DoesNotContain("Was wirklich geschah", t, StringComparison.Ordinal));
+        // im Spiel: nach den Schlussbildern zuerst die Seite, dann die Ergebnis-Tafel
+        var quelle = File.ReadAllText(Path.Combine(Pfade.Wurzel, "src", "Lernplattform.Godot", "src", "Arkade", "jumprun", "Neustart.Welt3.cs"));
+        Assert.Contains("BilderZeigen(false, () => _anzeige.Nachwort(_woerter.Nachwort, EndeZeigen));", quelle, StringComparison.Ordinal);
+    }
+
+    /// <summary>
     /// Wissens-Tablet aufheben: merkt der Lauf und der Fortschritt, zaehlt aber nicht als Geschichts-Tablet (nicht fuers Bonuslevel, E1 JR-16).
     /// Ein alter Spielstand ohne den Eintrag laedt mit „nicht gefunden“. In der Pause zeigt das Einsatzbuch das schon Gefundene (Gefunden), ohne das Level zu schaffen.
     /// </summary>

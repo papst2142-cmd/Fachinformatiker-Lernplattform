@@ -8,6 +8,13 @@ public sealed record SpruchText(string Wer, string Text);
 /// <summary>Ein Wissens-Tablet: kurze Ueberschrift und hoechstens zwei Saetze.</summary>
 public sealed record WissenText(string Titel, string Text);
 
+/// <summary>Die Seite „Was wirklich geschah“ nach dem Schluss (Weisung ARK-25): Ueberschrift, die Absaetze der Zusammenfassung und am Ende die Moral.</summary>
+public sealed record NachwortText(string Titel, IReadOnlyList<string> Absaetze, string Moral)
+{
+    /// <summary>Der ganze Text, wie er auf der Seite und im Einsatzbuch steht.</summary>
+    public string Ganz => string.Join("\n\n", Absaetze.Append(Moral));
+}
+
 /// <summary>Alle Woerter eines Levels, in derselben Reihenfolge wie die Saetze und Geschichts-Tablets in seiner Level-Datei.</summary>
 public sealed record LevelTexte
 {
@@ -30,6 +37,9 @@ public sealed record Texte
     public IReadOnlyList<string> Anfang { get; init; } = [];
     public IReadOnlyList<string> Schluss { get; init; } = [];
     public IReadOnlyList<WissenText> NachSchluss { get; init; } = [];
+
+    /// <summary>Erst nach dem Schluss zu lesen, danach im Einsatzbuch.</summary>
+    public NachwortText Nachwort { get; init; } = new("", [], "");
     public IReadOnlyDictionary<string, LevelTexte> Level { get; init; } = new Dictionary<string, LevelTexte>();
 
     public LevelTexte Von(string kennung) => Level.TryGetValue(kennung, out var t) ? t : new();
