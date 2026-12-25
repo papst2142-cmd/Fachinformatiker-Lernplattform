@@ -1,6 +1,12 @@
-NEUSTART - Testprogramm 12 (Windows), das ganze Spiel
+NEUSTART - Testprogramm 13 (Windows), das ganze Spiel
 
-Neu gegenüber Nummer 11:
+Neu gegenüber Nummer 12:
+- Die Fenster bleiben gleich groß. Fährst du in der Levelauswahl mit der Maus (oder Tastatur, Controller) über die
+  Level, wechselt nur der Text oben; das Fenster springt und flackert nicht mehr. Jedes Fenster ist so groß wie sein
+  längster möglicher Text: Levelauswahl, Tablets, Tafel im Ziel, Einsatzbuch (auch wenn später ein Reiter dazukommt),
+  Titel, Pause und Nachwort.
+
+Aus Nummer 12 (unverändert):
 - Acht neue Level, je Welt jetzt sieben: 1-3 Frachtaufzug, 1-6 Sortieranlage, 2-2 Wurzelgrund, 2-4 Bewässerung,
   2-6 Samenspeicher, 3-2 Leitwarte (dunkel), 3-4 Kabelschacht, 3-6 Rechenkern. Mit Bonus und Finale sind es 25 Level.
   Die alten Level haben dadurch teils neue Nummern; dein Spielstand von Nummer 11 wandert mit.

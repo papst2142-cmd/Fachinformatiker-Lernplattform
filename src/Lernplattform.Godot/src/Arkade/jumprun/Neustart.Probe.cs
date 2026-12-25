@@ -31,7 +31,10 @@ public sealed partial class Neustart
     private int _bildNr, _waffeNr = -1;
     private int _dreiecke, _aufrufe;
 
-    private bool Probe => _griffe.Length > 0 || _bilder.Length > 0 || _messen || _eingabeprobe;
+    private bool Probe => _griffe.Length > 0 || _bilder.Length > 0 || _messen || _eingabeprobe || _fensterprobe;
+
+    /// <summary>ARK-59: Fensterprobe laeuft, nichts wird gespeichert.</summary>
+    private bool _fensterprobe;
 
     private void ProbeLesen()
     {
@@ -137,6 +140,11 @@ public sealed partial class Neustart
         if (a.Contains("--nullprobe"))
         {
             Callable.From(NullProbe).CallDeferred();
+        }
+        if (_fensterprobe = a.Contains("--fensterprobe"))
+        {
+            var ordner = Wert("--fensterprobe") is { } o && !o.StartsWith("--", StringComparison.Ordinal) ? o : "";
+            Callable.From(() => Fensterprobe(ordner, a.Contains("--fensterprobe-alt"))).CallDeferred();
         }
         _gespeichert = a.Contains("--gespeichert");
         if (_eingabeprobe = a.Contains("--eingabeprobe"))

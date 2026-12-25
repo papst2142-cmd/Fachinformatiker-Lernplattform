@@ -565,8 +565,49 @@ public sealed partial class Neustart : ArkadeSpiel
     private void EndeZeigen()
     {
         var weiter = _reihe.Alle.SkipWhile(k => k != _kennung).Skip(1).FirstOrDefault();
-        _anzeige.Geschafft(_lauf, _fortschritt.Von(_kennung), weiter is null ? null : (weiter, _alle[weiter].Name), Nachricht(), _woerter.Von(_kennung).Einsatzbuch, _ergebnis, _durchErgebnis);
+        _anzeige.Geschafft(_lauf, _fortschritt.Von(_kennung), weiter is null ? null : (weiter, _alle[weiter].Name), Nachricht(), _woerter.Von(_kennung).Einsatzbuch, _ergebnis, _durchErgebnis,
+            EndeVorrat());
     }
+
+    /// <summary>ARK-59: alle Titel und Texte, die ein Tablet zeigen kann (jedes Tablet-Fenster ist so gross wie das laengste).</summary>
+    private (IEnumerable<string>, IEnumerable<string>) LesenVorrat()
+    {
+        var dinge = _alle.Values.SelectMany(l => l.Dinge).Where(d => d.Art is "karte" or "wissen").ToList();
+        return (dinge.Select(d => d.Art == "wissen" ? "Hast du schon gewusst?  " + d.Titel : "Tablet"), dinge.Select(d => d.Art == "wissen" ? d.Text : "„" + d.Text + "“"));
+    }
+
+    /// <summary>
+    /// ARK-59: die laengste Tafel im Ziel je Level (alle Tablets gefunden, Wissen noch versteckt, jede Zahl mit den meisten Stellen, Platz ausserhalb der Liste,
+    /// die laengere Zeile der Nachricht, nach dem Finale der ganze Durchlauf); das Fenster ist in jedem Level so gross wie die laengste von allen.
+    /// </summary>
+    private (IEnumerable<string>, IEnumerable<string>) EndeVorrat()
+    {
+        if (_endeVorrat is { } fertig)
+        {
+            return fertig;
+        }
+        var lang = Anzeige.Ergebnis("Zeit", new(35999, 35999, 0, false)) + "\n";
+        var (titel, texte) = (new List<string> { "Zielzeit geschlagen!", "Angekommen!", "Der Strom ist wieder da!" }, new List<string>());
+        foreach (var k in _reihe.MitBonus)
+        {
+            var (l, w) = (_alle[k], _reihe.WeltVon(k));
+            titel.Add(w.Licht + " leuchtet wieder!");
+            var zellen = l.Zellen.Sum(z => z.Anzahl);
+            var zellenZeile = $"Stromzellen {zellen} von {zellen}" + (l.Dinge.Any(d => d.Art == "truhe") ? $", dazu {Lauf.TruheZellen} aus der Truhe" : "");
+            var karten = l.Dinge.Where(d => d.Art == "karte").Select(d => "„" + d.Text + "“").ToList();
+            var roboter = l.Gegner.Count(g => new Gegner(g).IstRoboter);
+            var zeilen = k == w.Bonus ? new[] { "9:59 schneller als die Besatzung von damals", "Die Besatzung von damals brauchte 9:59" }
+                : [w.Bonus.Length > 0 ? $"Das Bonuslevel {_alle[w.Bonus].Name} ist offen" : ""];
+            foreach (var zeile in zeilen)
+            {
+                texte.Add(Anzeige.EndeText(lang, k == _reihe.Alle[^1] ? Anzeige.Ergebnis("Ganzer Durchlauf", new(35999, 35999, 0, false)) + "\n" : "", zellenZeile,
+                    (karten.Count, karten.Count), l.Dinge.Any(d => d.Art == "wissen") ? false : null, (roboter, roboter, 999, 999), zeile, _woerter.Von(k).Einsatzbuch, string.Join("\n", karten)));
+            }
+        }
+        return (_endeVorrat = (titel, texte)).Value;
+    }
+
+    private (IEnumerable<string>, IEnumerable<string>)? _endeVorrat;
 
     // ---------- Bestzeiten (Weisung ARK-39) ----------
 
@@ -690,7 +731,7 @@ public sealed partial class Neustart : ArkadeSpiel
             return;
         }
         var d = _level.Dinge[_lesen.Dequeue()];
-        _anzeige.Lesen(d.Art == "wissen" ? "Hast du schon gewusst?  " + d.Titel : "Tablet", d.Art == "wissen" ? d.Text : "„" + d.Text + "“");
+        _anzeige.Lesen(d.Art == "wissen" ? "Hast du schon gewusst?  " + d.Titel : "Tablet", d.Art == "wissen" ? d.Text : "„" + d.Text + "“", LesenVorrat());
         (_springen, _aktion, _dauerfeuer, _ruheSeit) = (false, false, false, 0);
     }
 

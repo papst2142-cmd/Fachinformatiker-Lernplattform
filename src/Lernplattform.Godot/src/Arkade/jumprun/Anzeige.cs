@@ -123,7 +123,7 @@ internal sealed partial class Anzeige : CanvasLayer
         var spalte = new VBoxContainer();
         spalte.AddThemeConstantOverride("separation", 8);
         _tafel.AddChild(spalte);
-        _tafelTitel = new Label { HorizontalAlignment = HorizontalAlignment.Center };
+        _tafelTitel = new Label { HorizontalAlignment = HorizontalAlignment.Center, AutowrapMode = TextServer.AutowrapMode.WordSmart };
         _tafelText = new Label { HorizontalAlignment = HorizontalAlignment.Center, AutowrapMode = TextServer.AutowrapMode.WordSmart };
         spalte.AddChild(_tafelTitel);
         spalte.AddChild(_tafelText);
@@ -200,6 +200,62 @@ internal sealed partial class Anzeige : CanvasLayer
 
     private const int TafelRand = 16;
 
+    /// <summary>
+    /// Weisung ARK-59 (Nico: das Auswahlfenster wurde beim Ueberfahren mit der Maus groesser und kleiner und flackerte): jedes Fenster bekommt beim
+    /// Oeffnen einmal die Hoehe fuer den laengsten Titel und den laengsten Text, die darin je erscheinen koennen (<see cref="Vorrat"/>), danach wechselt
+    /// nur noch die Schrift. Gemessen wird mit Godots eigener Zeilenrechnung (das Label selbst bei seiner festen Breite und Schriftgroesse).
+    /// </summary>
+    private string[] _titelVorrat = [], _textVorrat = [];
+    private (Welche, float, int, int, int) _vorratStand;
+
+    /// <summary>Gegenprobe der Fensterprobe: die alte Fassung ohne Vorrat (Hoehe folgt dem Text, fehlende Knoepfe nehmen keinen Platz).</summary>
+    public static bool OhneVorrat;
+
+    /// <summary>Alle Titel und Texte, die das gerade geoeffnete Fenster zeigen kann; der jetzige zaehlt immer mit.</summary>
+    public void Vorrat(IEnumerable<string> titel, IEnumerable<string> text)
+    {
+        (_titelVorrat, _textVorrat) = ([.. titel.Append(_tafelTitel.Text)], [.. text.Append(_tafelText.Text)]);
+        _vorratStand = default;
+    }
+
+    /// <summary>Ein Knopf, den es in diesem Fenster gerade nicht gibt, haelt trotzdem seinen Platz (unsichtbar, nicht waehlbar), damit das Fenster gleich gross bleibt.</summary>
+    private static void Platzhalter(Button b, bool da)
+    {
+        b.Visible = b.Visible && (da || !OhneVorrat);
+        (b.Modulate, b.Disabled) = (da ? Colors.White : Colors.Transparent, !da);
+        (b.FocusMode, b.MouseFilter) = da ? (Control.FocusModeEnum.All, Control.MouseFilterEnum.Stop) : (Control.FocusModeEnum.None, Control.MouseFilterEnum.Ignore);
+    }
+
+    /// <summary>Hoechste Hoehe, die das Label bei seiner jetzigen Breite fuer einen dieser Texte braucht; der angezeigte Text bleibt.</summary>
+    private static float Hoehe(Label l, string[] texte)
+    {
+        var (alt, h) = (l.Text, 0f);
+        foreach (var t in texte)
+        {
+            l.Text = t;
+            h = Math.Max(h, l.GetMinimumSize().Y);
+        }
+        l.Text = alt;
+        return h;
+    }
+
+    /// <summary>Fuer die Fensterprobe: wo die Tafel steht und wie gross sie ist (mit Verkleinerung), und was darin steht.</summary>
+    public Rect2 TafelRechteck => new(_tafel.Position, _tafel.Size * _tafel.Scale);
+
+    public string TafelInhalt => _tafelTitel.Text + "\n" + (_tafelText.Visible ? _tafelText.Text : "") + (_rolle.Visible ? _buchText.Text : "")
+        + string.Concat(_reiter.GetChildren().OfType<Button>().Where(r => r.IsVisibleInTree()).Select(r => r.Text));
+
+    /// <summary>Fuer die Fensterprobe: was man im offenen Fenster umschalten kann, ohne es zu schliessen (Ueberfahren, Auswahl, Reiter, Einstellungen).</summary>
+    public IEnumerable<(string Name, Action Schalten)> Zustaende() => _welche switch
+    {
+        Welche.Auswahl => _liste.GetChildren().OfType<Button>().Where(b => !b.Disabled).SelectMany(b => new (string, Action)[]
+            { ($"Maus {b.Text.Split('\n')[0]}", () => b.EmitSignal(Control.SignalName.MouseEntered)), ($"Fokus {b.Text.Split('\n')[0]}", b.GrabFocus) }),
+        Welche.Pause => [("Schwierigkeit", () => _ruhig.EmitSignal(BaseButton.SignalName.Pressed)), ("Schiessen", () => _halten.EmitSignal(BaseButton.SignalName.Pressed)),
+            ("Schwierigkeit zurueck", () => _ruhig.EmitSignal(BaseButton.SignalName.Pressed)), ("Schiessen zurueck", () => _halten.EmitSignal(BaseButton.SignalName.Pressed))],
+        Welche.Buch => _reiter.GetChildren().OfType<Button>().Where(b => b.Visible).Select(b => ($"Reiter {b.Text}", (Action)(() => b.EmitSignal(BaseButton.SignalName.Pressed)))),
+        _ => [],
+    };
+
     private Label Schrift(HorizontalAlignment lage)
     {
         var l = new Label { HorizontalAlignment = lage, VerticalAlignment = VerticalAlignment.Center, MouseFilter = Control.MouseFilterEnum.Ignore };
@@ -250,10 +306,13 @@ internal sealed partial class Anzeige : CanvasLayer
     {
         AllesLos();
         (_welche, _tafel.Visible) = (w, w != Welche.Keine);
+        (_titelVorrat, _textVorrat, _vorratStand) = ([], [], default);
         _weiter.Visible = w is Welche.Pause or Welche.Titel or Welche.Lesen or Welche.Nachwort;
         _nochmal.Visible = w is Welche.Pause or Welche.Ende;
-        _naechstes.Visible = w == Welche.Ende && _naechste.Length > 0;
+        _naechstes.Visible = w == Welche.Ende;
+        Platzhalter(_naechstes, _naechste.Length > 0);
         _auswahl.Visible = w is not (Welche.Auswahl or Welche.Lesen or Welche.Buch or Welche.Nachwort);
+        Platzhalter(_auswahl, true);
         _liste.Visible = w == Welche.Auswahl;
         _zurueck.Visible = w is Welche.Auswahl or Welche.Buch;
         _buch.Visible = w is Welche.Pause or Welche.Auswahl;
@@ -288,7 +347,8 @@ internal sealed partial class Anzeige : CanvasLayer
         Tafel(Welche.Titel);
         (_tafelTitel.Text, _tafelText.Text) = ("Neustart", satz);
         _weiter.Text = (schonGespielt ? "Weiter: " : "Los: ") + level;
-        _auswahl.Visible = schonGespielt;
+        Platzhalter(_auswahl, schonGespielt);
+        Vorrat([], []);
     }
 
     internal static string Uhr(float zeit) => $"{(int)zeit / 60}:{(int)zeit % 60:00}";
@@ -296,10 +356,12 @@ internal sealed partial class Anzeige : CanvasLayer
     private static string Notizen(Level l, LevelStand s) => string.Join("\n", l.Dinge.Where(d => d.Art == "karte").Select((d, nr) => s.Karten.Contains(nr) ? "„" + d.Text + "“" : "").Where(x => x.Length > 0));
 
     /// <summary>Ein aufgehobenes Tablet: geht sofort auf, ein Druck schliesst es (Nico, Weisung ARK-20).</summary>
-    public void Lesen(string titel, string text)
+    /// <param name="vorrat">Alle Titel und Texte, die ein Tablet haben kann (ARK-59: jedes Tablet ist gleich gross).</param>
+    public void Lesen(string titel, string text, (IEnumerable<string> Titel, IEnumerable<string> Text) vorrat = default)
     {
         Tafel(Welche.Lesen);
         (_tafelTitel.Text, _tafelText.Text) = (titel, text);
+        Vorrat(vorrat.Titel ?? [], vorrat.Text ?? []);
     }
 
     /// <summary>Einsatzbuch: in Ruhe nachlesen, was man gefunden hat. Drei Reiter: Geschichts-Tablets, Eintraege am Ende jeder Welt, Wissen.</summary>
@@ -398,8 +460,9 @@ internal sealed partial class Anzeige : CanvasLayer
             alt.QueueFree();
         }
         Tafel(Welche.Auswahl);
-        _tafelTitel.Text = "Level wählen";
+        (_tafelTitel.Text, _tafelText.Text) = ("Level wählen", "");
         Button? zuerst = null;
+        var texte = new List<string>();
         foreach (var k in reihe.MitBonus)
         {
             var (frei, s, l) = (stand.Frei(reihe, k), stand.Von(k), alle[k]);
@@ -413,11 +476,18 @@ internal sealed partial class Anzeige : CanvasLayer
             b.ClipText = true;
             b.Text = bonus && !frei ? $"{k}\nTablets: {stand.Karten(welt)} von {Fortschritt.KartenFuerBonus(welt)}" : !frei ? $"{k}\nnoch dunkel"
                 : $"{l.Name}\n" + (!s.Geschafft ? "nicht geschafft" : bonus ? $"{Uhr(s.Bestzeit)}, Ziel {Uhr(l.Zielzeit)}" : karten > 0 ? $"{Uhr(s.Bestzeit)}, Tablets {s.Karten.Count} von {karten}" : Uhr(s.Bestzeit));
-            void Lesen() => _tafelText.Text = karten == 0 ? bonus ? $"{l.Name}: eine Erinnerung von Ping an die Station, als sie noch hell war" : l.Name : Notizen(l, s) is { Length: > 0 } n ? $"Tablets aus {k}:\n{n}" : $"{k}: noch kein Tablet gefunden";
+            string Text(LevelStand st) => karten == 0 ? bonus ? $"{l.Name}: eine Erinnerung von Ping an die Station, als sie noch hell war" : l.Name : Notizen(l, st) is { Length: > 0 } n ? $"Tablets aus {k}:\n{n}" : $"{k}: noch kein Tablet gefunden";
+            void Lesen() => _tafelText.Text = Text(s);
             b.FocusEntered += Lesen;
             b.MouseEntered += Lesen;
             zuerst = frei ? b : zuerst;
+            // ARK-59: auch der Text, wenn alle Tablets gefunden sind, damit das Fenster mit dem Spielstand nicht waechst
+            texte.Add(Text(s));
+            texte.Add(Text(s with { Karten = [.. Enumerable.Range(0, karten)] }));
         }
+        // ARK-59: die Hoehe fuer den laengsten Text, der beim Ueberfahren erscheinen kann (vorher wuchs und schrumpfte das Fenster mit ihm)
+        _tafelText.Text = "";
+        Vorrat([], texte);
         (zuerst ?? _zurueck).GrabFocus();
     }
 
@@ -440,24 +510,32 @@ internal sealed partial class Anzeige : CanvasLayer
     /// <param name="einsatzbuch">Am Ende einer Welt der Eintrag ins Einsatzbuch, sonst leer.</param>
     /// <param name="ergebnis">Zeit des Levels mit Fehlversuchen, Bestzeit und Platz (Weisung ARK-39); null = nur die Zeit dieses Laufs.</param>
     /// <param name="durchlauf">Nach dem Finale: der ganze Durchlauf.</param>
+    /// <param name="vorrat">Alle Titel und Texte, die diese Tafel je zeigen kann (ARK-59, <see cref="EndeText"/>).</param>
     public void Geschafft(Lauf l, LevelStand stand, (string Kennung, string Name)? weiter, (string Titel, string Zeile) nachricht, string einsatzbuch = "",
-        ArkadeErgebnis? ergebnis = null, ArkadeErgebnis? durchlauf = null)
+        ArkadeErgebnis? ergebnis = null, ArkadeErgebnis? durchlauf = null, (IEnumerable<string> Titel, IEnumerable<string> Text) vorrat = default)
     {
         _naechste = weiter?.Kennung ?? "";
-        _naechstes.Text = weiter is { } w ? $"Weiter: {w.Name}" : "";
+        // ohne naechstes Level haelt der Knopf seinen Platz (ARK-59), darum auch dann eine Zeile Text
+        _naechstes.Text = weiter is { } w ? $"Weiter: {w.Name}" : "Weiter";
         Tafel(Welche.Ende);
         _tafelTitel.Text = nachricht.Titel;
-        var notizen = Notizen(l.Level, stand);
-        var (karten, roboter, wissen) = (l.Level.Dinge.Count(d => d.Art == "karte"), l.Gegner.Count(g => g.IstRoboter), l.Level.Dinge.Any(d => d.Art == "wissen"));
-        _tafelText.Text = (ergebnis is { } e ? Ergebnis("Zeit", e) + "\n" : $"Zeit {Uhr(l.Zeit)}   ")
-            + (durchlauf is { } d ? Ergebnis("Ganzer Durchlauf", d) + "\n" : "")
-            + l.ZellenZeile + (karten > 0 ? $"   Tablets {l.Karten} von {karten}" : "")
-            + (wissen ? stand.Wissen || l.Wissen ? "   Wissen gefunden" : "   Wissen noch versteckt" : "")
-            + "\n" + (roboter > 0 ? $"Roboter abgeschaltet {l.Abgeschaltet} von {roboter}   Treffer {l.Treffer}   " : "") + $"Abstürze {l.Stuerze}"
-            + (nachricht.Zeile.Length > 0 ? "\n\n" + nachricht.Zeile : "")
-            + (einsatzbuch.Length > 0 ? "\n\nEinsatzbuch: " + einsatzbuch : "")
-            + (notizen.Length > 0 ? "\n\nAuf den Tablets steht:\n" + notizen : "");
+        var (karten, roboter) = (l.Level.Dinge.Count(d => d.Art == "karte"), l.Gegner.Count(g => g.IstRoboter));
+        _tafelText.Text = EndeText(ergebnis is { } e ? Ergebnis("Zeit", e) + "\n" : $"Zeit {Uhr(l.Zeit)}   ", durchlauf is { } d ? Ergebnis("Ganzer Durchlauf", d) + "\n" : "",
+            l.ZellenZeile, (karten, l.Karten), l.Level.Dinge.Any(d => d.Art == "wissen") ? stand.Wissen || l.Wissen : null, (roboter, l.Abgeschaltet, l.Treffer, l.Stuerze),
+            nachricht.Zeile, einsatzbuch, Notizen(l.Level, stand));
+        Vorrat(vorrat.Titel ?? [], vorrat.Text ?? []);
     }
+
+    /// <summary>Text der Tafel im Ziel; auch fuer den Vorrat der laengsten moeglichen Tafel (ARK-59).</summary>
+    /// <param name="wissen">null = das Level hat kein Wissens-Tablet.</param>
+    internal static string EndeText(string zeit, string durchlauf, string zellen, (int Alle, int Gefunden) karten, bool? wissen, (int Alle, int Aus, int Treffer, int Stuerze) roboter,
+        string zeile, string einsatzbuch, string notizen) =>
+        zeit + durchlauf + zellen + (karten.Alle > 0 ? $"   Tablets {karten.Gefunden} von {karten.Alle}" : "")
+        + (wissen is { } w ? w ? "   Wissen gefunden" : "   Wissen noch versteckt" : "")
+        + "\n" + (roboter.Alle > 0 ? $"Roboter abgeschaltet {roboter.Aus} von {roboter.Alle}   Treffer {roboter.Treffer}   " : "") + $"Abstürze {roboter.Stuerze}"
+        + (zeile.Length > 0 ? "\n\n" + zeile : "")
+        + (einsatzbuch.Length > 0 ? "\n\nEinsatzbuch: " + einsatzbuch : "")
+        + (notizen.Length > 0 ? "\n\nAuf den Tablets steht:\n" + notizen : "");
 
     /// <summary>Eine Zeile wie „Zeit 0:41   Bestzeit 0:38   Platz 4 von 10“; ein Platz ausserhalb der Liste wird so gesagt.</summary>
     internal static string Ergebnis(string was, ArkadeErgebnis e) =>
@@ -502,6 +580,7 @@ internal sealed partial class Anzeige : CanvasLayer
         // auch solange man sie nicht sieht, sonst ist die Tafel in ihrem ersten Bild haushoch
         var tafel = Math.Min((_welche == Welche.Auswahl ? 1180 : 860) * _mass, g.X * 0.94f);
         Umbruch(_tafelText, tafel);
+        Umbruch(_tafelTitel, tafel);
         if (_tafel.Visible)
         {
             _tafelTitel.AddThemeFontSizeOverride("font_size", Groesse(34));
@@ -509,11 +588,22 @@ internal sealed partial class Anzeige : CanvasLayer
             {
                 c.AddThemeFontSizeOverride("font_size", Groesse(c.GetParent() == _liste ? 17 : 22));
             }
+            // ARK-59: einmal je Fenster (und wenn sich Breite oder Schrift aendern) die Hoehe fuer den laengsten Inhalt, nie beim Ueberfahren
+            var stand = (_welche, tafel, Groesse(22), _titelVorrat.Length, _textVorrat.Length);
+            if (stand != _vorratStand)
+            {
+                _vorratStand = stand;
+                _tafelTitel.CustomMinimumSize = new(_tafelTitel.CustomMinimumSize.X, OhneVorrat ? 0 : Hoehe(_tafelTitel, _titelVorrat));
+                _tafelText.CustomMinimumSize = new(_tafelText.CustomMinimumSize.X, OhneVorrat ? 0 : Hoehe(_tafelText, _textVorrat));
+            }
             if (_welche is Welche.Buch or Welche.Nachwort)
             {
                 // das Buch ist laenger als jedes Bild: es rollt in einem festen Fenster, statt die Tafel zu verkleinern
                 _buchText.CustomMinimumSize = new(tafel - (2 * TafelRand) - (14 * _mass), 0);
                 _rolle.CustomMinimumSize = new(0, g.Y * 0.5f);
+                // ARK-59: Platz fuer alle Reiter, auch die, die erst spaeter dazukommen (sonst wird das Buch nach der Rettung breiter)
+                var reiter = _reiter.GetChildren().OfType<Button>().ToList();
+                _reiter.CustomMinimumSize = new(OhneVorrat ? 0 : reiter.Sum(r => r.GetMinimumSize().X) + (_reiter.GetThemeConstant("separation") * (reiter.Count - 1)), 0);
                 _bestenText.CustomMinimumSize = _buchText.CustomMinimumSize;
                 foreach (var c in _besten.GetChildren().OfType<Label>())
                 {
