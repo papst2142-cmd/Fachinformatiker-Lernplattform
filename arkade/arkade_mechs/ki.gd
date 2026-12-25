@@ -39,7 +39,7 @@ func tick(dt: float) -> Dictionary:
 			for r in rest: r[0] -= dt
 			while not rest.is_empty() and rest[0][0] <= 0.0: _bahn(rest.pop_front()[1], s)
 			ein.ziel = blick; ein.dreh = d.dreh * 1.6
-			if t <= 0.0: zustand = "warten"; t = d.pause
+			if t <= 0.0: zustand = "warten"; t = d.pause * (1.0 if m.anteil("rumpf") > 0.5 else 0.65)
 		"anlauf":
 			ein.ziel = m.global_position + renn * 20.0 + Vector3(0, 4, 0); ein.dreh = 260.0
 			if t <= 0.0: zustand = "rennt"; t = 3.0; renn_treffer = false; k.klang.spiel("ansturm", 0.0)
@@ -48,7 +48,7 @@ func tick(dt: float) -> Dictionary:
 			var p := m.global_position + renn * 1.5; var vor := s.global_position - m.global_position; vor.y = 0.0
 			if not renn_treffer and vor.length() < 2.1 * m.gr + 1.4: renn_treffer = true; k.schwer_treffen(s, plan.schaden, m.global_position, renn)
 			if Vector2(p.x, p.z).length() > Arena.INNEN - 1.2 * m.gr or k.arena.saeule_auf(m.global_position + Vector3(0, 1, 0), p + renn * 1.2 + Vector3(0, 1, 0), 1.0) < INF or t <= 0.0:
-				m.v = Vector3.ZERO; m.offen = 2.8; zustand = "warten"; t = d.pause; k.prall(m, m.global_position + renn * 2.5)
+				m.v = Vector3.ZERO; m.offen = 2.8; zustand = "warten"; t = d.pause * (1.0 if m.anteil("rumpf") > 0.5 else 0.65); k.prall(m, m.global_position + renn * 2.5)
 	return ein
 
 func _beginnen(s: Mech) -> void:

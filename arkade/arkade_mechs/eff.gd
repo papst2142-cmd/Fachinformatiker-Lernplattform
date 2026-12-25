@@ -36,7 +36,7 @@ func staub(o: Vector3, n: int, g: float, f := Color(0.42, 0.33, 0.25), dichte :=
 	for i in n: var a := randf() * TAU; teilchen(o + Vector3(cos(a), 0.25, sin(a)) * g * 0.5, Vector3(cos(a) * 2.4, randf_range(0.4, 1.2), sin(a) * 2.4) * g * 0.7, g * 0.6, g * 1.5, f, dichte, 1, randf_range(0.6, 1.1), 0.0, 2.4)
 func rauch(o: Vector3, g: float, d := 1.2, f := Color(0.30, 0.29, 0.29), dichte := 0.45, v := Vector3(0, 1.0, 0)) -> void: teilchen(o + zuf(g * 0.2), v + zuf(0.3), g * 0.6, g * 1.7, f, dichte, 1, d, 0.0, 0.6)
 func knall(o: Vector3, g: float, f := Color(1.0, 0.55, 0.18)) -> void:
-	teilchen(o, Vector3.ZERO, g * 0.7, g * 1.3, f, 5.0, 2, 0.13); teilchen(o, Vector3.ZERO, g * 1.1, g * 1.5, f, 2.4, 0, 0.30); teilchen(o, Vector3.ZERO, g * 0.4, g * 2.0, f, 1.3, 4, 0.32)
+	teilchen(o, Vector3.ZERO, g * 0.7, g * 1.3, f, 5.0, 2, 0.13); teilchen(o, Vector3.ZERO, g * 0.8, g * 1.1, f, 1.8, 0, 0.22); teilchen(o, Vector3.ZERO, g * 0.3, g * 1.15, f, 0.7, 4, 0.20)
 	for i in int(4 + g * 1.5): teilchen(o + zuf(g * 0.35), zuf(g * 1.1) + Vector3(0, g * 0.5, 0), g * 0.35, g * 0.95, Color(0.24, 0.20, 0.18), 0.55, 1, randf_range(0.7, 1.4), -0.6, 1.8)
 	funken(o, Vector3(0, 0.5, 0), int(6 + g * 3.0), f.lightened(0.2), 7.0 + g * 2.0); blitz(o, f, 5.0 + g * 2.0, 7.0 + g * 4.0, 0.28)
 func tick(dt: float) -> void:

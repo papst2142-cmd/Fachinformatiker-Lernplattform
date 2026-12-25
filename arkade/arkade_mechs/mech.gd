@@ -19,7 +19,10 @@ var ab := {}                      # abgefallene Zonen
 var hitze := 0.0
 var aus := 0.0                    # Notabschaltung, Restzeit
 var seit_schuss := 9.0
-var schild := 100.0
+var schild := 1.0                  # Frontschild, jetziger Stand
+var huelle := 0.0; var huelle_voll := 0.0; var huelle_kaputt := 0.0; var huelle_ruhe := 0.0; var huelltreffer := Vector4.ZERO
+var saeure := {}                  # Zone -> Saeure, die noch frisst
+var panzerart := "stahl"
 var schild_an := false
 var schild_kaputt := 0.0
 var einheit := 0.0
@@ -41,6 +44,7 @@ var treffer_schild := Vector3.ZERO
 var schildblitz := 0.0
 
 # ---- Figur
+var form := {}
 var nr := {}
 var ruhe: Array[Transform3D] = []
 var umk: Array[Transform3D] = []
@@ -60,11 +64,14 @@ var armlage := [Basis(), Basis()]
 var zeit := 0.0
 static var vorrat := {}
 
-static func forme(o: Dictionary, f1: Color, f2: Color, li: Color, fein: float) -> Dictionary:
-	var k := str([o.rahmen, o.unten, o.arme, o.schultern, o.panzer, o.module, o.get("det", 0), o.get("waffenfarbe", 0), o.get("mit_ort", false), f1, f2, li, fein])
+static func forme(o: Dictionary, f1: Color, f2: Color, li: Color, fein: float, grenze := 0) -> Dictionary:
+	var k := str([o.rahmen, o.unten, o.arme, o.schultern, o.panzer, o.module, o.get("det", 0), o.get("waffenfarbe", 0), o.get("mit_ort", false), f1, f2, li, fein, grenze])
 	if vorrat.has(k): return vorrat[k]
 	var b := Bau.new(); b.fein = fein
 	var m := MechBau.new(b, Transform3D(), f1, f2, li); m.baue(o)
+	while grenze > 0 and b.v.size() / 3 > grenze and fein > 0.16:      # zu viele Dreiecke: Rundungen groeber, notfalls ohne aufgesetzte Technik
+		if fein <= 0.35 and o.get("det", 0) > 0: o = o.duplicate(); o.det = 0; fein = 0.6
+		fein = maxf(0.15, fein - 0.1); b = Bau.new(); b.fein = fein; m = MechBau.new(b, Transform3D(), f1, f2, li); m.baue(o)
 	var skin := Skin.new()
 	for i in m.ruhe.size(): skin.add_bind(i, m.ruhe[i].affine_inverse())
 	var te := {}
@@ -74,23 +81,26 @@ static func forme(o: Dictionary, f1: Color, f2: Color, li: Color, fein: float) -
 		var mi: Vector3 = m.ruhe[m.nr["unterarm%d" % i]].origin; te["arm%d" % i] = [b.teilnetz(kn, mi), mi, kn]
 		if m.nr.has("schulter%d" % i):
 			var ks: int = m.nr["schulter%d" % i]; te["schulter%d" % i] = [b.teilnetz([ks], m.ruhe[ks].origin), m.ruhe[ks].origin, [ks]]
-	var r := {netz = b.netz(true, o.get("mit_ort", false)), schatten = b.schattennetz(true), skin = skin, nr = m.nr, ruhe = m.ruhe, masse = m.masse, punkte = m.punkte, teile = te, dreiecke = b.v.size() / 3}
+	var sn := b.schattennetz(true)
+	for z in te: te[z].append(b.teilschatten(te[z][2], te[z][1]))
+	var r := {bau = b, fein = fein, det = o.get("det", 0), netz = b.netz(true, o.get("mit_ort", false)), schatten = sn, skin = skin, nr = m.nr, ruhe = m.ruhe, masse = m.masse, punkte = m.punkte, teile = te, dreiecke = b.v.size() / 3}
 	if vorrat.size() > 12: vorrat.erase(vorrat.keys()[0])
 	vorrat[k] = r; return r
 
-func aufbauen(b: Dictionary, f1: Color, f2: Color, li: Color, mat: Material, groesse := 1.0, fein := 0.8) -> void:
+func aufbauen(b: Dictionary, f1: Color, f2: Color, li: Color, mat: Material, groesse := 1.0, fein := 0.8, grenze := 0) -> void:
 	bau = b; w = Daten.werte(b); fw = Daten.FAHRWERK[b.unten]; gr = groesse
 	var o := {rahmen = b.rahmen, unten = b.unten, arme = [b.arm0, b.arm1], schultern = [b.schulter0, b.schulter1], panzer = int(b.panzer), module = [b.modul]}
 	for q in ["det", "waffenfarbe", "mit_ort"]:
 		if b.has(q): o[q] = b[q]
-	var f := forme(o, f1, f2, li, fein); nr = f.nr; ruhe = f.ruhe; masse = f.masse; punkte = f.punkte; teile = f.teile
+	var f := forme(o, f1, f2, li, fein, grenze); form = f; nr = f.nr; ruhe = f.ruhe; masse = f.masse; punkte = f.punkte; teile = f.teile
 	umk.clear()
 	for r in ruhe: umk.append(r.affine_inverse())
 	L.assign(ruhe)
+	schild = w.schild_voll; huelle_voll = w.huelle_voll; huelle = huelle_voll
 	for z in w.zonen: zonen[z] = [w.zonen[z], w.zonen[z]]
 	for p in ["arm0", "arm1", "schulter0", "schulter1"]:
 		var q := Daten.teil(p, b[p])
-		if q.has("schaden"): waffe[p] = {t = 0.0, mun = q.get("munition", -1), lad = 0.0, laden = 0.0}
+		if q.has("schaden"): waffe[p] = {t = 0.0, mun = q.get("munition", -1), lad = 0.0, laden = 0.0, warm = 0.0, strahl = 0.0, ende = Vector3.ZERO}
 	if waffe.has("schulter1"): schulterwahl = 1
 	stoss_vorrat = stossmenge()
 	if sk == null:
@@ -101,7 +111,9 @@ func aufbauen(b: Dictionary, f1: Color, f2: Color, li: Color, mat: Material, gro
 			mi.custom_aabb = AABB(Vector3(-6, -1, -6), Vector3(12, 12, 12))
 			if e[2]:
 				var mm := StandardMaterial3D.new(); mm.cull_mode = BaseMaterial3D.CULL_DISABLED; mi.material_override = mm; mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY; mi.name = "Schatten"
-			else: mi.material_override = mat; mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; mi.name = "Netz"
+			else:
+				mi.material_override = mat; mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; mi.name = "Netz"
+				if o.get("det", 0) > 0: mi.set_instance_shader_parameter("technik", 1.0); mi.set_instance_shader_parameter("abnutzung", 0.45)
 	basis = Basis(Vector3.UP, kurs).scaled(Vector3.ONE * gr)
 	_fuesse_setzen()
 	bewegen(0.0, global_position + Vector3(0, 4, 0) + vorn() * 20.0)
@@ -135,13 +147,20 @@ func tick(dt: float, ein: Dictionary) -> void:
 	# Schild
 	schild_kaputt = maxf(0.0, schild_kaputt - dt)
 	schild_an = ein.get("schild", false) and hat_schild() >= 0 and schild_kaputt <= 0.0 and aus <= 0.0 and offen <= 0.0
-	if schild_an: schild = maxf(0.0, schild - 4.0 * dt)
-	elif schild_kaputt <= 0.0: schild = minf(100.0, schild + w.schild_lad * dt)
-	if schild <= 0.0 and schild_kaputt <= 0.0: schild_kaputt = 4.0; schild_an = false
+	if schild_an: schild = maxf(0.0, schild - 0.03 * w.schild_voll * dt)
+	elif schild_kaputt <= 0.0: schild = minf(w.schild_voll, schild + w.schild_lad * dt)
+	if schild <= 0.0 and schild_kaputt <= 0.0: schild_kaputt = 6.0; schild = 0.0; schild_an = false
+	# Huellschild: laedt nach 6 s Ruhe, gebrochen kommt er nach 12 s halb gefuellt wieder
+	huelltreffer.w = maxf(0.0, huelltreffer.w - dt * 3.0); huelle_ruhe += dt
+	if huelle_voll > 0.0:
+		if huelle_kaputt > 0.0:
+			huelle_kaputt -= dt
+			if huelle_kaputt <= 0.0: huelle = huelle_voll * 0.5
+		elif huelle_ruhe > 6.0: huelle = minf(huelle_voll, huelle + huelle_voll * 0.12 * dt)
 	if bau.modul == "flicker": zonen.rumpf[0] = minf(zonen.rumpf[1], zonen.rumpf[0] + 1.6 * dt)
 	# Waffen
 	for p in waffe:
-		var s: Dictionary = waffe[p]; var q := Daten.teil(p, bau[p]); s.t = maxf(0.0, s.t - dt)
+		var s: Dictionary = waffe[p]; var q := Daten.teil(p, bau[p]); s.t = maxf(0.0, s.t - dt); s.strahl = maxf(0.0, s.strahl - dt); s.warm = maxf(0.0, s.warm - dt * (0.0 if s.strahl > 0.0 else 1.5))
 		if q.has("munition") and s.mun <= 0:
 			s.lad += dt / (q.nachladen * w.takt)
 			if s.lad >= 1.0: s.mun = q.munition; s.lad = 0.0
@@ -172,6 +191,7 @@ func _feuern(p: String, will: bool, dt: float, ziel: Vector3) -> void:
 	if p.begins_with("arm") and bau[p] == "gatling": laufv[i] = move_toward(laufv[i], 28.0 if will else 0.0, dt * (90.0 if will else 30.0))
 	if not will or s.t > 0.0 or s.mun == 0: return
 	if p.begins_with("arm") and not ausgerichtet[i]: return
+	if bau[p] == "gatling" and laufv[i] < 26.0: return      # Laeufe muessen erst anlaufen
 	_schuss(p, q, s, i, ziel)
 
 func _schuss(p: String, q: Dictionary, s: Dictionary, i: int, ziel: Vector3) -> void:
@@ -182,7 +202,7 @@ func _schuss(p: String, q: Dictionary, s: Dictionary, i: int, ziel: Vector3) -> 
 		if hitze >= 100.0:
 			hitze = 100.0; aus = 2.4
 			if kampf: kampf.notaus(self)
-	if p.begins_with("arm"): rueck[i] = {"kanone": 0.45, "schiene": 0.7}.get(bau[p], 0.07)
+	if p.begins_with("arm"): rueck[i] = {"kanone": 0.45, "schiene": 0.7, "plasma": 0.3, "laser": 0.0, "spritze": 0.03}.get(bau[p], 0.07)
 	if kampf: kampf.schuss(self, p, bau[p], q, muendung(p), ziel)
 
 # Ort der Muendung in der Welt
@@ -215,7 +235,12 @@ func _abfallen(zone: String) -> void:
 	if zone.begins_with("schulter") and int(zone.right(1)) == schulterwahl: schulter_wechseln()
 	if kampf and teile.has(zone) and teile[zone][0] != null:
 		var kn: int = teile[zone][2][-1 if zone.begins_with("schulter") else 1]
-		kampf.teil_faellt(self, zone, teile[zone][0], global_transform * L[kn])
+		kampf.teil_faellt(self, zone, teile[zone][0], global_transform * L[kn], teile[zone][3])
+		if sk:
+			var weg := []
+			for z in ab:
+				if teile.has(z): weg.append_array(teile[z][2])
+			(sk.get_node("Netz") as MeshInstance3D).mesh = form.bau.netz_ohne(weg)
 
 func _fallen(dt: float) -> void:
 	zeit += dt; senk = minf(masse.hy * 0.55, senk + dt * 1.6); nick.x = move_toward(nick.x, 0.75, dt * 0.55); v = v.move_toward(Vector3.ZERO, dt * 20.0)
@@ -447,6 +472,17 @@ func strahl(a: Vector3, b: Vector3, dick := 0.0) -> Array:
 		var t := clampf(a.distance_to(q[0]) - sqrt(r * r - ab_ * ab_), 0.0, lang)
 		if best.is_empty() or t < best[2]: best = [f[0], a + d * t, t]
 	return best
+
+# Schildstand fuer die Anzeige: 0..1, -1 = kein Schild
+func schirm() -> float: return huelle / huelle_voll if huelle_voll > 0.0 else (schild / w.schild_voll if hat_schild() >= 0 else -1.0)
+func schirm_bricht() -> bool: return huelle_kaputt > 0.0 if huelle_voll > 0.0 else schild_kaputt > 0.0
+# Huellschild am Netz zeigen (steckt im Lack-Shader, kostet keinen Aufruf)
+var _hzuletzt := -1.0
+func huellbild(f: Color) -> void:
+	if huelle_voll <= 0.0 or sk == null: return
+	var a := 0.0 if huelle <= 0.0 or tot else 0.16 + 0.22 * huelle / huelle_voll + 0.35 * huelltreffer.w
+	if absf(a - _hzuletzt) < 0.002: return
+	_hzuletzt = a; var n := sk.get_node("Netz") as MeshInstance3D; n.set_instance_shader_parameter("huelle", Color(f.r, f.g, f.b, a)); n.set_instance_shader_parameter("huelltreffer", huelltreffer)
 
 # Schildflaeche in der Welt: Mitte und Richtung
 func schildlage() -> Transform3D:

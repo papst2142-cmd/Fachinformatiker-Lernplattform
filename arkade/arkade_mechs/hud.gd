@@ -6,7 +6,7 @@ var bilder := {}
 var tafel := Stil.tafel(); var tafel_an := Stil.tafel(20, Color(0.14, 0.11, 0.07, 0.88), Stil.O, 3); var tafel_w := Stil.tafel(20)
 func _init(kampf: Kampf) -> void:
 	k = kampf; mouse_filter = Control.MOUSE_FILTER_IGNORE; set_anchors_preset(Control.PRESET_FULL_RECT)
-	for n in ["kanone", "gatling", "schiene", "raketen", "moerser", "schild"]: bilder[n] = load("res://tex/teil_%s.png" % n)
+	for n in ["kanone", "gatling", "schiene", "raketen", "moerser", "schild", "laser", "plasma", "spritze"]: bilder[n] = load("res://tex/teil_%s.png" % n)
 func farbe(u: float) -> Color: return Color(0.35, 0.37, 0.40, 0.5) if u <= 0.0 else (Stil.R if u < 0.34 else (Stil.O if u < 0.67 else Stil.G))
 func eck(r: Rect2, rad: float, f: Color) -> void: var s := StyleBoxFlat.new(); s.bg_color = f; s.set_corner_radius_all(int(rad)); draw_style_box(s, r)
 # Umriss des Mechs, spiegel = Gegner von vorn gesehen
@@ -69,8 +69,12 @@ func _draw() -> void:
 		else: _pfeil(g)
 		if k.innen and not hinten and not erst:
 			var x := clampf(r.get_center().x - 170, 30, W - 370); var y := maxf(r.position.y - 84, 40); Stil.text(self, Vector2(x, y), "%s  %d m" % [d.name, s.global_position.distance_to(g.global_position)], 28, Stil.C, 3, -1, 0, 6)
-			if g.hat_schild() >= 0: Stil.balken(self, Rect2(x, y + 12, 340, 11), g.schild / 100.0, Stil.B)
+			if g.schirm() >= 0.0: Stil.balken(self, Rect2(x, y + 12, 340, 11), g.schirm(), Stil.B)
 			Stil.balken(self, Rect2(x, y + 28, 340, 11), g.anteil("rumpf"), Stil.R)
+	for z in k.zeichen:
+		if k.cam.is_position_behind(z.o): continue
+		var u: float = z.t / 0.8; var q := k.cam.unproject_position(z.o) + Vector2(46, -34 - 46 * u); var gross: bool = z.w > 1.0
+		Stil.text(self, q, Daten.mal(z.w), 44 if gross else 32, Color(z.f.r, z.f.g, z.f.b, minf(1.0, (1.0 - u) * 2.5)), 3, -1, 0, 8)
 	if not s.tot: kreuz(mitte, Color.WHITE if not k.ziel_gegner else Color(1.0, 0.78, 0.62), k.treffer_zeichen)
 	if not k.innen or k.phase == "ende" and s.tot: _aussen(W, H)
 	else: _innen()
@@ -91,22 +95,22 @@ func waffen() -> Array:   # [Bild, Name, Text, an, Anteil bereit, tot]
 		var art: String = s.bau[p]
 		if art == "": continue
 		var t := Daten.teil(p, art)
-		if art == "schild": o.append([bilder[art], "Schild", "%d %%" % roundi(s.schild), s.schild_an, s.schild / 100.0, s.ab.has(p) or s.schild_kaputt > 0.0]); continue
+		if art == "schild": o.append([bilder[art], "Schild", "%d %%" % roundi(100.0 * s.schild / s.w.schild_voll), s.schild_an, (s.schild / s.w.schild_voll), s.ab.has(p) or s.schild_kaputt > 0.0]); continue
 		var w: Dictionary = s.waffe[p]; var u: float = 1.0 - w.t / (t.takt * s.w.takt) if t.takt > 0.5 else 1.0
 		if w.mun == 0: u = w.lad
-		o.append([bilder[art], t.n.replace("Schienenkanone", "Schiene").replace("Raketenwerfer", "Raketen"), str(maxi(w.mun, 0)) if t.has("munition") else "", p.begins_with("arm") or int(p.right(1)) == s.schulterwahl, clampf(u, 0.0, 1.0), s.ab.has(p)])
+		o.append([bilder[art], t.n.replace("Schienenkanone", "Schiene").replace("Raketenwerfer", "Raketen").replace("Lasergewehr", "Laser").replace("Plasmawerfer", "Plasma").replace("Säurespritze", "Säure"), str(maxi(w.mun, 0)) if t.has("munition") else "", p.begins_with("arm") or int(p.right(1)) == s.schulterwahl, clampf(u, 0.0, 1.0), s.ab.has(p), Daten.ARTEN[t.sa].f])
 	return o
 func _aussen(W: float, H: float) -> void:
 	var s := k.spieler; var g := k.gegner; var d := k.d
 	draw_style_box(tafel, Rect2(28, 24, 320, 98)); Stil.text(self, Vector2(52, 68), d.ort, 36, Stil.C, 3); Stil.text(self, Vector2(52, 102), "Kampf %d von 3 · Rang %d" % [k.nummer + 1, d.rang], 23, Stil.M)
 	var x := W * 0.5 - 310; draw_style_box(tafel, Rect2(x, 24, 620, 124)); mech(g, Vector2(x + 18, 32), 0.83, true, schwach())
 	Stil.text(self, Vector2(x + 114, 64), d.name, 32, Stil.C, 3); var rt: String = Daten.TEILE.rahmen[d.bau.rahmen].n + ", " + Daten.TEILE.unten[d.bau.unten].n; Stil.text(self, Vector2(x + 594 - Stil.breite(rt, 22), 62), rt, 22, Stil.M)
-	if g.hat_schild() >= 0: Stil.balken(self, Rect2(x + 114, 84, 480, 13), g.schild / 100.0, Stil.B if g.schild_kaputt <= 0.0 else Stil.M)
+	if g.schirm() >= 0.0: Stil.balken(self, Rect2(x + 114, 84, 480, 13), g.schirm(), Stil.B if not g.schirm_bricht() else Stil.M)
 	Stil.balken(self, Rect2(x + 114, 108, 480, 13), g.anteil("rumpf"), Stil.R)
 	var y := H - 200; draw_style_box(tafel, Rect2(28, y, 470, 172)); mech(s, Vector2(46, y + 18), 1.05)
 	Stil.text(self, Vector2(164, y + 42), Daten.TEILE.rahmen[s.bau.rahmen].n, 30, Stil.C, 3)
 	var hz := s.hitze / 100.0
-	for z in [["Rumpf", s.anteil("rumpf"), farbe(s.anteil("rumpf")), str(ceili(s.zonen.rumpf[0]))], ["Schild", s.schild / 100.0, Stil.B, str(roundi(s.schild))] if s.hat_schild() >= 0 else ["Antrieb", s.anteil("unten"), farbe(s.anteil("unten")), str(ceili(s.zonen.unten[0]))], ["Hitze", hz, Stil.O if hz < 0.8 else Stil.R, "%d %%" % roundi(s.hitze)]]:
+	for z in [["Rumpf", s.anteil("rumpf"), farbe(s.anteil("rumpf")), str(ceili(s.zonen.rumpf[0]))], ["Schild", s.schirm(), Stil.B if not s.schirm_bricht() else Stil.M, "%d %%" % roundi(100.0 * s.schirm())] if s.schirm() >= 0.0 else ["Antrieb", s.anteil("unten"), farbe(s.anteil("unten")), str(ceili(s.zonen.unten[0]))], ["Hitze", hz, Stil.O if hz < 0.8 else Stil.R, "%d %%" % roundi(s.hitze)]]:
 		y += 38; Stil.text(self, Vector2(164, y + 38), z[0], 23); Stil.balken(self, Rect2(262, y + 24, 140, 13), z[1], z[2]); Stil.text(self, Vector2(404, y + 38), z[3], 24, Stil.C, 3, 72, HORIZONTAL_ALIGNMENT_RIGHT)
 	draw_line(Vector2(262 + 112, y + 20), Vector2(262 + 112, y + 41), Color.WHITE, 2.5)
 	var l := waffen(); x = W - 230 - l.size() * 190; y = H - 144
@@ -114,6 +118,7 @@ func _aussen(W: float, H: float) -> void:
 		draw_style_box(tafel_an if w[3] and not w[5] else tafel_w, Rect2(x, y, 176, 116)); var f := Color(1, 1, 1, 1) if not w[5] else Color(0.4, 0.4, 0.4, 0.5)
 		var t: Texture2D = w[0]; var h := 68.0; var b := h * t.get_width() / t.get_height(); draw_texture_rect(t, Rect2(x + 88 - b * 0.5, y + 6, b, h), false, f)
 		Stil.text(self, Vector2(x + 15, y + 98), w[1], 21, f); Stil.text(self, Vector2(x + 96, y + 99), w[2], 25, Stil.O * f, 3, 66, HORIZONTAL_ALIGNMENT_RIGHT)
+		if w.size() > 6 and not w[5]: draw_circle(Vector2(x + 160, y + 17), 6.5, w[6])      # Farbe der Schadensart
 		if w[4] < 1.0 and not w[5]: Stil.balken(self, Rect2(x + 14, y + 104, 148, 6), w[4], Stil.O)
 		x += 190
 	_einheit(Vector2(W - 116, H - 112), 78)
@@ -132,7 +137,7 @@ func _innen() -> void:
 		match i:
 			0:
 				Stil.text(self, Vector2(18, 46), "Hitze", 34); Stil.text(self, Vector2(200, 46), "%d %%" % roundi(s.hitze), 34, Stil.C, 3, 142, HORIZONTAL_ALIGNMENT_RIGHT); Stil.balken(self, Rect2(18, 58, 324, 14), hz, Stil.O if hz < 0.8 else Stil.R)
-				if s.hat_schild() >= 0: Stil.text(self, Vector2(18, 118), "Schild", 34); Stil.text(self, Vector2(200, 118), str(roundi(s.schild)), 34, Stil.C, 3, 142, HORIZONTAL_ALIGNMENT_RIGHT); Stil.balken(self, Rect2(18, 130, 324, 14), s.schild / 100.0, Stil.B)
+				if s.schirm() >= 0.0: Stil.text(self, Vector2(18, 118), "Schild", 34); Stil.text(self, Vector2(200, 118), "%d %%" % roundi(100.0 * s.schirm()), 34, Stil.C, 3, 142, HORIZONTAL_ALIGNMENT_RIGHT); Stil.balken(self, Rect2(18, 130, 324, 14), s.schirm(), Stil.B)
 			1: mech(s, Vector2(22, 8), 1.2); Stil.text(self, Vector2(165, 42), "Rumpf", 28, Stil.M); Stil.text(self, Vector2(165, 94), str(ceili(s.zonen.rumpf[0])), 60, Stil.C, 3); Stil.text(self, Vector2(165, 140), "Einheit %d" % roundi(s.einheit), 30, Stil.B if s.einheit < 100.0 else Color.WHITE, 3)
 			2:
 				var y := 38.0

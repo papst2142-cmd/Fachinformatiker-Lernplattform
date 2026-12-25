@@ -23,18 +23,20 @@ const TEILE := {
 		"raeder": {n = "Räder", t = "Am schnellsten geradeaus, dreht weit", hp = 220.0, tempo = 15.0, e = 8, k = 0, s = 0, werte = [5, 2, 1]}},
 	# "bald" = gebaut und fuer die Spielbilder gebraucht, im Testprogramm noch nicht waehlbar
 	"arm": {
-		"laser": {n = "Laser", bald = true, e = 18, schaden = 9.0, takt = 0.1, hitze = 2.0, v = 0.0, streu = 0.0, k = 0, s = 0}, "plasma": {n = "Plasmawerfer", bald = true, e = 22, schaden = 40.0, takt = 0.9, hitze = 11.0, v = 60.0, streu = 0.0, k = 0, s = 0},
-		"spritze": {n = "Säurespritze", bald = true, e = 14, schaden = 6.0, takt = 0.1, hitze = 1.5, v = 40.0, streu = 2.0, k = 0, s = 0}, "granat": {n = "Granatwerfer", bald = true, e = 12, schaden = 40.0, takt = 0.8, hitze = 6.0, v = 30.0, streu = 1.0, k = 0, s = 0},
+		"granat": {n = "Granatwerfer", bald = true, sa = "wucht", e = 12, schaden = 40.0, takt = 0.8, hitze = 6.0, v = 30.0, streu = 1.0, k = 0, s = 0},
 		"": {n = "leer", t = "Kein Teil an diesem Arm", e = 0, k = 0, s = 0},
-		"kanone": {n = "Kanone", t = "Wuchtiger Einzelschuss gegen Panzerung", e = 10, k = 0, s = 0, schaden = 34.0, takt = 1.15, hitze = 8.0, v = 150.0, streu = 0.0},
-		"gatling": {n = "Drehkanone", t = "Dauerfeuer, bricht Schilde, heizt schnell", e = 14, k = 500, s = 40, schaden = 5.6, takt = 0.09, hitze = 1.75, v = 190.0, streu = 0.55},
-		"schild": {n = "Schildwerfer", t = "Fängt Treffer von vorn ab, belegt einen Arm", e = 12, k = 400, s = 50},
-		"schiene": {n = "Schienenkanone", t = "Lädt auf, dann geht der Strahl durch alles hindurch", e = 26, k = 1500, s = 120, schaden = 105.0, takt = 2.5, hitze = 24.0, v = 0.0, streu = 0.0, laden = 0.7}},
+		"kanone": {n = "Kanone", t = "Wuchtiger Einzelschuss, bricht den Frontschild", sa = "wucht", e = 14, k = 0, s = 0, schaden = 41.0, takt = 1.1, hitze = 8.0, v = 150.0, streu = 0.0},
+		"gatling": {n = "Gatling", t = "Läuft an, dann Kugelregen durch den Schild auf den Stahl", sa = "projektil", e = 14, k = 500, s = 40, schaden = 4.3, takt = 0.09, hitze = 1.6, v = 190.0, streu = 0.55},
+		"laser": {n = "Lasergewehr", t = "Strahl auf dem Ziel halten, er wird immer stärker", sa = "energie", e = 16, k = 600, s = 40, schaden = 4.3, takt = 0.1, hitze = 1.7, v = 0.0, streu = 0.0},
+		"plasma": {n = "Plasmawerfer", t = "Langsame Kugel, reißt leuchtende Schilde weg", sa = "energie", e = 20, k = 900, s = 70, schaden = 52.0, takt = 0.95, hitze = 13.0, v = 62.0, streu = 0.0},
+		"spritze": {n = "Säurespritze", t = "Geht durch jeden Schild und frisst weiter, reicht aber nur 25 m", sa = "korrosion", e = 14, k = 500, s = 50, schaden = 2.1, takt = 0.1, hitze = 0.55, v = 38.0, streu = 1.2},
+		"schild": {n = "Frontschild", t = "Wand vor dem Mech, stark gegen Geschosse, belegt einen Arm", e = 12, k = 400, s = 50, haelt = 300.0},
+		"schiene": {n = "Schienenkanone", t = "Lädt auf, dann geht der Schuss durch alle Teile in einer Linie", sa = "projektil", e = 26, k = 1500, s = 120, schaden = 130.0, takt = 2.3, hitze = 22.0, v = 0.0, streu = 0.0, laden = 0.7}},
 	"schulter": {
-		"schwarm": {n = "Schwarmraketen", bald = true, e = 18, schaden = 9.0, takt = 1.1, hitze = 9.0, v = 34.0, munition = 20, salve = 20, nachladen = 11.0, k = 0, s = 0}, "kuppel": {n = "Kuppelwerfer", bald = true, e = 24, k = 0, s = 0},
+		"schwarm": {n = "Schwarmraketen", bald = true, sa = "wucht", e = 18, schaden = 9.0, takt = 1.1, hitze = 9.0, v = 34.0, munition = 20, salve = 20, nachladen = 11.0, k = 0, s = 0}, "kuppel": {n = "Kuppelwerfer", bald = true, e = 24, k = 0, s = 0},
 		"": {n = "leer", t = "Kein Teil auf dieser Schulter", e = 0, k = 0, s = 0},
-		"raketen": {n = "Raketenwerfer", t = "9 Raketen, suchen ihr Ziel", e = 16, k = 700, s = 60, schaden = 24.0, takt = 1.1, hitze = 7.0, v = 34.0, munition = 9, salve = 3, nachladen = 9.0},
-		"moerser": {n = "Mörser", t = "Hoher Bogen, trifft hinter Deckung", e = 12, k = 450, s = 40, schaden = 62.0, takt = 1.6, hitze = 11.0, v = 30.0, munition = 3, salve = 1, nachladen = 8.0, umkreis = 5.0}},
+		"raketen": {n = "Raketenwerfer", t = "9 Raketen, suchen ihr Ziel", sa = "wucht", e = 16, k = 700, s = 60, schaden = 30.0, takt = 1.1, hitze = 7.0, v = 34.0, munition = 9, salve = 3, nachladen = 9.0},
+		"moerser": {n = "Mörser", t = "Hoher Bogen, trifft hinter Schild und Deckung", sa = "wucht", e = 12, k = 450, s = 40, schaden = 62.0, takt = 1.6, hitze = 11.0, v = 30.0, munition = 3, salve = 1, nachladen = 8.0, umkreis = 5.0}},
 	"motor": {
 		"1": {n = "Stufe 1", t = "Liefert 70 Energie", liefert = 70, stufe = 1, k = 0, s = 0},
 		"2": {n = "Stufe 2", t = "Liefert 100 Energie", liefert = 100, stufe = 2, k = 600, s = 40, c = 20},
@@ -53,6 +55,7 @@ const TEILE := {
 		"kuehler": {n = "Kühler", t = "Hitze sinkt deutlich schneller", e = 2, k = 300, s = 30},
 		"duese": {n = "Sprungdüse", t = "Ein zweiter Ausweichstoß gleich danach", e = 4, k = 500, s = 40},
 		"platten": {n = "Zusatzpanzer", t = "Der Rumpf hält 20 % mehr aus", e = 3, k = 450, s = 80},
+		"huelle": {n = "Hüllschild", t = "Leuchtende Haut rundum, lädt nach 6 Sekunden Ruhe nach", e = 10, k = 700, s = 50, haelt = 160.0},
 		"flicker": {n = "Reparaturarm", t = "Flickt den Rumpf während des Kampfs", e = 6, k = 800, s = 60}},
 	"panzer": {
 		"0": {n = "Grundstahl", t = "Panzerung ohne Verstärkung", stufe = 0, k = 0, s = 0},
@@ -60,6 +63,28 @@ const TEILE := {
 		"2": {n = "Stufe 2", t = "16 % mehr Panzerung, dazu Schürzen an der Hüfte", stufe = 2, k = 200, s = 110},
 		"3": {n = "Stufe 3", t = "24 % mehr Panzerung, dazu Platten an den Unterarmen", stufe = 3, k = 300, s = 170},
 		"4": {n = "Stufe 4", t = "32 % mehr Panzerung, dazu ein Kragen um den Rumpf", stufe = 4, k = 450, s = 240}}}
+
+# ---------------------------------------------------------------- Schadensarten (Konzept Fassung 3, Abschnitt 3b)
+const ARTEN := {
+	"projektil": {n = "Projektil", f = Color(1.0, 0.72, 0.30)},
+	"wucht": {n = "Wucht", f = Color(1.0, 0.48, 0.14)},
+	"energie": {n = "Energie", f = Color(0.30, 0.68, 1.0)},
+	"korrosion": {n = "Korrosion", f = Color(0.48, 0.95, 0.16)}}
+# Schild: [Wirkung auf den Schild, Anteil, der hindurchgeht]
+const GEGEN_SCHILD := {
+	"huelle": {"projektil": [0.5, 0.30], "wucht": [0.75, 0.05], "energie": [2.0, 0.0], "korrosion": [0.0, 1.0]},
+	"front": {"projektil": [0.25, 0.20], "wucht": [2.0, 0.0], "energie": [0.75, 0.0], "korrosion": [0.0, 1.0]}}
+const GEGEN_PANZER := {
+	"stahl": {"projektil": 1.25, "wucht": 0.75, "energie": 0.75, "korrosion": 1.5},
+	"verbund": {"projektil": 0.5, "wucht": 1.5, "energie": 0.75, "korrosion": 0.75}}
+const SCHILDNAME := {"": "keiner", "front": "Frontschild", "huelle": "Hüllschild"}
+const PANZERNAME := {"stahl": "Stahl", "verbund": "Verbund"}
+static func mal(w: float) -> String:
+	if is_equal_approx(w, 0.25): return "¼"
+	if is_equal_approx(w, 0.5): return "½"
+	if is_equal_approx(w, 0.75): return "¾"
+	return "×" + str(snappedf(w, 0.01)).trim_suffix(".0").replace(".", ",")
+static func schildart(bau: Dictionary) -> String: return "huelle" if bau.modul == "huelle" else ("front" if "schild" in [bau.arm0, bau.arm1] else "")
 
 const START := {
 	bau = {rahmen = "niete", unten = "zweibein", arm0 = "", arm1 = "kanone", schulter0 = "", schulter1 = "", motor = "1", steuerung = "1", zielhilfe = "1", modul = "", panzer = "0"},
@@ -75,20 +100,20 @@ const FAHRWERK := {
 
 # art: linie, doppel, dreischlag, kreuz, ansturm. von = Teil, das den Angriff traegt; faellt es ab, faellt auch der Angriff weg
 const GEGNER := [
-	{name = "Blechkopf", ort = "Schrottplatz", rang = 30, gr = 1.0, vorhalt = 0.0, dreh = 110.0, stark = 1.0, abstand = 17.0, hp = 1.0,
-		text = "Ein alter Haudegen mit zwei Kanonen. Seine rote Bahn verrät jeden schweren Schuss.",
+	{name = "Blechkopf", ort = "Schrottplatz", rang = 30, gr = 1.0, vorhalt = 0.0, dreh = 110.0, stark = 1.0, abstand = 17.0, hp = 3.6, schirm = 1.0,
+		text = "Ein alter Haudegen mit zwei Kanonen. Seine rote Bahn verrät jeden schweren Schuss.", panzer = "stahl",
 		bau = {rahmen = "niete", unten = "zweibein", arm0 = "kanone", arm1 = "kanone", schulter0 = "", schulter1 = "", motor = "2", steuerung = "1", zielhilfe = "1", modul = "", panzer = "0"},
 		muster = [{art = "linie", dauer = 1.7, von = "arm1", schaden = 85.0}, {art = "linie", dauer = 1.5, von = "arm0", schaden = 85.0}], pause = 2.2, feuer = 0.35,
 		preis = 700, stahl = 60, kupfer = 20, farbe = [Color(0.20, 0.30, 0.18), Color(0.62, 0.60, 0.50)], licht = Color(1.0, 0.75, 0.2), mustertext = "Linie"},
-	{name = "Zwickmühle", ort = "Schrottplatz", rang = 27, gr = 1.08, vorhalt = 0.45, dreh = 130.0, stark = 1.0, abstand = 19.0, hp = 1.0,
-		text = "Steht auf vier Beinen und versteckt sich hinter einem Schild. Fällt der Schildarm, steht er offen da.",
-		bau = {rahmen = "zange", unten = "vierbein", arm0 = "schild", arm1 = "gatling", schulter0 = "", schulter1 = "raketen", motor = "3", steuerung = "1", zielhilfe = "1", modul = "", panzer = "1"},
-		muster = [{art = "linie", dauer = 1.5, von = "arm1", schaden = 90.0}, {art = "doppel", dauer = 1.7, von = "schulter1", schaden = 95.0}, {art = "raketen", dauer = 0.6, von = "schulter1", schaden = 20.0}], pause = 2.0, feuer = 0.5,
+	{name = "Zwickmühle", ort = "Schrottplatz", rang = 27, gr = 1.08, vorhalt = 0.45, dreh = 130.0, stark = 1.0, abstand = 19.0, hp = 3.6, schirm = 2.6,
+		text = "Steht auf vier Beinen und trägt einen leuchtenden Hüllschild. Bricht er, bleiben dir nur Sekunden.", panzer = "verbund",
+		bau = {rahmen = "zange", unten = "vierbein", arm0 = "plasma", arm1 = "gatling", schulter0 = "", schulter1 = "raketen", motor = "3", steuerung = "1", zielhilfe = "1", modul = "huelle", panzer = "1"},
+		muster = [{art = "linie", dauer = 1.5, von = "arm1", schaden = 90.0}, {art = "doppel", dauer = 1.7, von = "schulter1", schaden = 95.0}, {art = "raketen", dauer = 0.6, von = "schulter1", schaden = 20.0}], pause = 2.0, feuer = 0.28,
 		preis = 1300, stahl = 100, kupfer = 45, farbe = [Color(0.10, 0.22, 0.40), Color(0.62, 0.62, 0.62)], licht = Color(0.35, 0.8, 1.0), mustertext = "Linie, Doppellinie, Raketen"},
-	{name = "Bulldogge", ort = "Eisenring", rang = 23, gr = 1.32, vorhalt = 0.7, dreh = 120.0, stark = 1.0, abstand = 20.0, hp = 1.0,
-		text = "Ein Koloss mit Schienenkanone. Rennt er seine Bahn entlang und prallt an die Wand, ist er für Sekunden wehrlos.",
+	{name = "Bulldogge", ort = "Eisenring", rang = 23, gr = 1.32, vorhalt = 0.7, dreh = 120.0, stark = 1.0, abstand = 20.0, hp = 4.4, schirm = 2.0,
+		text = "Ein Koloss mit Schienenkanone. Rennt er seine Bahn entlang und prallt an die Wand, ist er für Sekunden wehrlos.", panzer = "stahl",
 		bau = {rahmen = "ramme", unten = "zweibein", arm0 = "schild", arm1 = "schiene", schulter0 = "moerser", schulter1 = "", motor = "4", steuerung = "2", zielhilfe = "1", modul = "", panzer = "1"},
-		muster = [{art = "dreischlag", dauer = 1.45, von = "arm1", schaden = 95.0}, {art = "ansturm", dauer = 1.5, von = "", schaden = 130.0}, {art = "kreuz", dauer = 1.7, von = "schulter0", schaden = 100.0}, {art = "linie", dauer = 1.2, von = "arm1", schaden = 110.0}], pause = 1.8, feuer = 0.0,
+		muster = [{art = "dreischlag", dauer = 1.45, von = "arm1", schaden = 95.0}, {art = "ansturm", dauer = 1.5, von = "", schaden = 130.0}, {art = "kreuz", dauer = 1.7, von = "schulter0", schaden = 100.0}, {art = "linie", dauer = 1.2, von = "arm1", schaden = 110.0}], pause = 1.0, feuer = 0.0,
 		preis = 2400, stahl = 180, kupfer = 90, farbe = [Color(0.13, 0.14, 0.17), Color(0.62, 0.36, 0.04)], licht = Color(1.0, 0.12, 0.05), mustertext = "Dreischlag, Ansturm, Kreuz, Linie"}]
 
 # Wissenskarten, passend zum gewaehlten Teil. Wortlaut prueft Chat.
@@ -98,6 +123,8 @@ const WISSEN := {
 	"unten:ketten": "Ketten verteilen das Gewicht auf viel Fläche. Deshalb sinkt ein schweres Fahrzeug auf weichem Boden weniger ein.",
 	"unten:raeder": "Räder rollen auf hartem Boden mit wenig Widerstand. Darum brauchen sie dort weniger Energie als Ketten.",
 	"arm:schiene": "Eine Schienenkanone braucht kein Pulver. Sehr starker Strom und sein Magnetfeld schieben das Geschoss zwischen zwei Schienen an.",
+	"arm:laser": "Laserlicht besteht aus Wellen, die im Gleichtakt schwingen. Darum bleibt der Strahl schmal und bringt viel Energie auf einen kleinen Fleck.",
+	"arm:spritze": "Säure löst viele Metalle auf. Edelstahl schützt sich durch eine hauchdünne Schicht aus Chromoxid, die von selbst nachwächst.",
 	"arm:gatling": "Drehkanonen haben mehrere Läufe. Jeder Lauf feuert nur jedes sechste Mal und kann dazwischen abkühlen.",
 	"steuerung": "Im Auto reden Steuergeräte über gemeinsame Leitungen, etwa den CAN-Bus. Wollen zwei zugleich senden, hat die wichtigere Nachricht Vorrang.",
 	"modul:kuehler": "Fast der ganze Strom eines Prozessors wird zu Wärme. Wird es ihm zu heiß, drosselt er sich selbst, genau wie dein Mech.",
@@ -132,7 +159,8 @@ static func werte(bau: Dictionary) -> Dictionary:
 	var st: int = teil("steuerung", bau.steuerung).stufe; w.takt = [1.0, 0.90, 0.80][st - 1]; w.heiz = [1.0, 0.88, 0.76][st - 1]
 	w.ziel = teil("zielhilfe", bau.zielhilfe).stufe
 	w.kuehl = 13.0 * (1.5 if bau.modul == "kuehler" else 1.0)
-	w.schild_lad = 6.0 + 0.35 * maxf(0.0, w.rest)
+	w.schild_voll = TEILE.arm.schild.haelt; w.schild_lad = 0.05 * w.schild_voll + maxf(0.0, w.rest)
+	w.huelle_voll = TEILE.modul.huelle.haelt if bau.modul == "huelle" else 0.0
 	# Feuerkraft = Schaden je Sekunde, Heizrate = Hitze je Sekunde bei Dauerfeuer
 	var f := 0.0; var h := 0.0
 	for p in ["arm0", "arm1", "schulter0", "schulter1"]:

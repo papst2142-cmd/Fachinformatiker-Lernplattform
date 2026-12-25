@@ -121,12 +121,17 @@ func dreh(t: Transform3D, pr: Array, f: Color, typ := METALL, seg := 16, l := 0.
 	if schatten:
 		var rm := 0.0
 		for q in pr: rm = maxf(rm, q[0])
-		if rm * t.basis.get_scale().x > 0.22: _sch(t, [[pr[0][1], rm, rm, 0, 0, 2.0], [pr[-1][1], rm, rm, 0, 0, 2.0]], 8)
+		if rm * t.basis.get_scale().x > 0.22: _sch(t, [[pr[0][1], rm, rm, 0, 0, 2.0], [pr[-1][1], rm, rm, 0, 0, 2.0]])
 
 static func _rp(R: Array, w: float, plus := 0.0) -> Vector3:
 	var c0 := cos(w); var s0 := sin(w); var e: float = 2.0 / R[5]
 	return Vector3(R[3] + signf(c0) * pow(absf(c0), e) * (R[1] + plus), R[0], R[4] + signf(s0) * pow(absf(s0), e) * (R[2] + plus))
-func _sch(t: Transform3D, R: Array, seg := 8) -> void:
+func _sch(t: Transform3D, R: Array, seg := 6) -> void:
+	if R.size() > 3:      # Schatten braucht nur Enden und dickste Stelle
+		var d := 1
+		for i in range(1, R.size() - 1):
+			if R[i][1] + R[i][2] > R[d][1] + R[d][2]: d = i
+		R = [R[0], R[d], R[-1]]
 	for r in R.size() - 1:
 		for i in seg:
 			var a := TAU * (i + 0.5) / seg; var c2 := TAU * (i + 1.5) / seg
@@ -173,7 +178,7 @@ func loft(t: Transform3D, ringe: Array, f: Color, typ := LACK, seg := 16, runde 
 			var L: Array = R[r]; var uw := []
 			for q in k: var z := _rp(L, TAU * (q + 0.5) / seg); uw.append(Vector2(z.x, z.z) + ofs)
 			tri([P[r][0], P[r][i], P[r][i + 1]], [no, no, no] if ns.is_empty() else [ns[0], ns[i], ns[i + 1]], f, typ, l, uw)
-	if schatten and maxf(R[nr / 2][1], R[nr / 2][2]) * t.basis.get_scale().x > 0.2: _sch(t, ringe, 8)
+	if schatten and maxf(R[nr / 2][1], R[nr / 2][2]) * t.basis.get_scale().x > 0.2: _sch(t, ringe)
 
 # Schlauch/Bogen durch Punkte [Vector3, halbe Breite, halbe Tiefe], runder Querschnitt mit Form e; seite = Breitenrichtung
 var teiler := 1      # Zwischenpunkte fuer weiche Boegen (Cockpit)
@@ -371,6 +376,22 @@ func teilnetz(kn_liste: Array, mitte: Vector3) -> ArrayMesh:
 	if V.is_empty(): return null
 	a[Mesh.ARRAY_VERTEX] = V; a[Mesh.ARRAY_NORMAL] = N; a[Mesh.ARRAY_COLOR] = C; a[Mesh.ARRAY_TEX_UV] = U; a[Mesh.ARRAY_TEX_UV2] = W
 	var m := ArrayMesh.new(); m.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, a); return m
+# Schattennetz bestimmter Knochen (abgefallene Teile)
+func teilschatten(kn_liste: Array, mitte: Vector3) -> ArrayMesh:
+	var a := []; a.resize(Mesh.ARRAY_MAX); var V := PackedVector3Array()
+	for i in sv.size():
+		if sbo[i * 4] in kn_liste: V.append(sv[i] - mitte)
+	if V.is_empty(): return null
+	a[Mesh.ARRAY_VERTEX] = V; var m := ArrayMesh.new(); m.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, a); return m
+# Netz ohne bestimmte Knochen: abgefallene Teile kosten am Mech nichts mehr
+func netz_ohne(weg: Array, mit_ort := false) -> ArrayMesh:
+	var q := Bau.new()
+	var ab := {}
+	for k in weg: ab[k] = true
+	for i in range(0, v.size(), 3):
+		if ab.has(bo[i * 4]): continue
+		q.v.append_array(v.slice(i, i + 3)); q.n.append_array(n.slice(i, i + 3)); q.c.append_array(c.slice(i, i + 3)); q.uv.append_array(uv.slice(i, i + 3)); q.u2.append_array(u2.slice(i, i + 3)); q.bo.append_array(bo.slice(i * 4, i * 4 + 12)); q.gw.append_array(gw.slice(i * 4, i * 4 + 12))
+	return q.netz(true, mit_ort)
 func rein(eltern: Node3D, mat: Material) -> void:
 	var i := MeshInstance3D.new(); i.mesh = netz(); i.material_override = mat; i.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; eltern.add_child(i)
 	if sv.size() > 0:
