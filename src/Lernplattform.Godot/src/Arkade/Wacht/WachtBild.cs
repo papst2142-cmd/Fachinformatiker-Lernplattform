@@ -232,26 +232,14 @@ public sealed partial class WachtBild : Node3D
         AddChild(new MeshInstance3D { Name = "Halle", Mesh = bild, MaterialOverride = stoff, CastShadow = GeometryInstance3D.ShadowCastingSetting.Off });
         AddChild(new MeshInstance3D { Name = "Saeulenschatten", Mesh = saeulen, Layers = SaeulenEbene, CastShadow = GeometryInstance3D.ShadowCastingSetting.ShadowsOnly });
         AddChild(new MeshInstance3D { Name = "Hallenschatten", Mesh = schatten, MaterialOverride = new StandardMaterial3D { CullMode = BaseMaterial3D.CullModeEnum.Disabled }, CastShadow = GeometryInstance3D.ShadowCastingSetting.ShadowsOnly });
-        // Wachfeuer: Steinring „Stone Fire Pit“ von Poly Haven (CC0), Scheite und Glut zeichnet die Halle hinein
-        foreach (var d in _welt.Raum.Dinge.Where(d => d.Teil == "wachfeuer"))
-        {
-            var ring = GD.Load<PackedScene>(g + "wachfeuer.glb").Instantiate<Node3D>();
-            ring.Transform = new Transform3D(new Basis(Vector3.Up, d.Drehung).Scaled(Vector3.One * d.Groesse), new Vector3(d.Ort[0], 0, d.Ort[1]));
-            AddChild(ring);
-            _wachfeuerRinge.Add(ring);
-            _wachfeuer.Add(new Vector3(d.Ort[0], 0, d.Ort[1]));
-        }
+        // Wachfeuer: Steinring, Scheite und Glut baut die Halle selbst (WachtHalle.Wachfeuer); hier nur der Ort fuer Flammen und Funken
+        foreach (var d in _welt.Raum.Dinge.Where(d => d.Teil == "wachfeuer")) { _wachfeuer.Add(new Vector3(d.Ort[0], 0, d.Ort[1])); }
     }
 
     private readonly List<Vector3> _wachfeuer = [];
-    private readonly List<Node3D> _wachfeuerRinge = [];
 
-    /// <summary>Nur fuer die Raumprobe: Steinring des Wachfeuers aus- und wieder einblenden, um seine Kosten allein zu messen.</summary>
-    public int WachfeuerRingZeigen(bool an)
-    {
-        foreach (var r in _wachfeuerRinge) { r.Visible = an; }
-        return _wachfeuerRinge.Count;
-    }
+    /// <summary>Nur fuer die Tascheprobe: ein Pruefbild des Wachfeuers ohne Flammen und Lichthof, damit man Scheite, Glut und Kohlen darunter sieht.</summary>
+    public bool OhneFlammenFuerProbe { get; set; }
 
     private OmniLight3D Lampe(Color farbe, float candela, float weit, Vector3 ort)
     {
@@ -663,11 +651,12 @@ public sealed partial class WachtBild : Node3D
         // Wachfeuer: Flammen ueber den Scheiten, Funken steigen auf (ohne eigenes Licht, das kostet Schatten). Statt einer grossen Flamme viele
         // Zungen verschieden gross, hoch und hell, ueber die Glut verteilt und je fuer sich flackernd: so wirkt das Feuer aus jeder Richtung
         // rund und nicht wie ein flaches Blatt (ARK-46 Frage 1 a). Alles im einen Zeichenaufruf der Effekte.
-        foreach (var w in _wachfeuer)
+        foreach (var w in OhneFlammenFuerProbe ? [] : _wachfeuer)
         {
             var eigen = w.X * 1.3f;
             Stueck(w + new Vector3(0, 0.30f, 0), 2.4f, new Color(1f, 0.42f, 0.12f, 0.45f), 1);
-            Stueck(w + new Vector3(0, 0.10f, 0), 1.1f, new Color(1f, 0.55f, 0.18f, 0.6f), 1);
+            // innerer Lichthof ueber den Flammen, nicht auf den Scheiten: sonst ueberstrahlt er Rinde, Schnittflaechen und Glut (ARK-56 Fund 4)
+            Stueck(w + new Vector3(0, 0.40f, 0), 0.9f, new Color(1f, 0.55f, 0.18f, 0.4f), 1);
             for (var i = 0; i < Zungen.Length; i++)
             {
                 var (weit, winkel, gross, kern) = Zungen[i];

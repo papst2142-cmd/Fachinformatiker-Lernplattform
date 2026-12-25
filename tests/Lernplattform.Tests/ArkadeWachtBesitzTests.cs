@@ -294,28 +294,28 @@ public sealed class ArkadeWachtBesitzTests
     }
 
     /// <summary>
-    /// Wachfeuer (ARK-36): der Preis des Bausteins deckt den Steinring von Poly Haven, der sichtbar und im Schatten je einmal gezeichnet wird
-    /// (Raumprobe: 2 Aufrufe, doppelte Dreiecke des Modells), dazu Asche, runde Scheite und Kohlen der Halle (1 Aufruf, hoechstens 400 Dreiecke, ARK-46: 364). Gezaehlt aus der Datei.
+    /// Wachfeuer (ARK-36, ARK-56 Fund 4 und 5): alles ist selbst gebaut und liegt in der Halle (kein eigener Zeichenaufruf, kein fremdes Modell mehr):
+    /// Steinring, Asche, Scheite, Glutbett, Glutstuecke und Kohlen. Die Dreiecke rechnet die Formel aus den Zahlen in WachtHalle; die Probe
+    /// <c>--wacht-tascheprobe</c> zaehlt sie im gebauten Netz nach (wachfeuer_pruefung.txt). Grenze 800 bis 1600 (heute 1293, vorher 364 eigene plus
+    /// 3887 des Modells = 4251); der Preis in wacht_bausteine.json (3 / 8200) deckt sie doppelt (sichtbar und Schatten) plus 400.
     /// </summary>
     [Fact]
     public void Wachfeuer_PreisDecktDasModell()
     {
-        var glb = File.ReadAllBytes(Path.Combine(Pfade.Wurzel, "arkade", "arkade_laternenwacht", "grafik", "wacht", "wachfeuer.glb"));
-        var laenge = BitConverter.ToInt32(glb, 12);
-        using var j = JsonDocument.Parse(glb.AsMemory(20, laenge));
-        var teile = j.RootElement.GetProperty("meshes").EnumerateArray().SelectMany(m => m.GetProperty("primitives").EnumerateArray()).ToList();
-        var dreiecke = teile.Sum(t => j.RootElement.GetProperty("accessors")[t.GetProperty("indices").GetInt32()].GetProperty("count").GetInt32() / 3);
-        Assert.Equal(3887, dreiecke);
-        var preis = Bausteine.Teile["wachfeuer"];
-        Assert.True(preis.Aufrufe >= (2 * teile.Count) + 1, $"Aufrufe {preis.Aufrufe}");
-        Assert.True(preis.Dreiecke >= (2 * dreiecke) + 400, $"Dreiecke {preis.Dreiecke}");
-        // ARK-46 Frage 1 a: Asche, runde Scheite und Kohlen der Halle bleiben in den 400 Dreiecken (gerechnet wie in WachtHalle.Wachfeuer)
         var halle = File.ReadAllText(Path.Combine(Pfade.Wurzel, "src", "Lernplattform.Godot", "src", "Arkade", "Wacht", "WachtHalle.cs"));
-        int Wert(string name) => int.Parse(System.Text.RegularExpressions.Regex.Match(halle, name + @" = (\d+)[,;]").Groups[1].Value, System.Globalization.CultureInfo.InvariantCulture);
-        var (asche, scheite, seiten, kohlen, ecken, bett) = (Wert("AscheTeile"), Wert("Scheite"), Wert("ScheitSeiten"), Wert("Kohlen"), Wert("KohleEcken"), Wert("BettTeile"));
-        var eigene = (asche * 3) + (scheite * ((seiten * 2 * 2) + (seiten * 2))) + (bett * 5) + (kohlen * ecken * 2);
-        Assert.InRange(eigene, 200, 400);
-        Assert.Contains("WachfeuerDreiecke = (AscheTeile * 3) + (Scheite * ScheitDreiecke) + (BettTeile * 5) + (Kohlen * KohleEcken * 2)", halle);
-        Assert.Contains("ScheitDreiecke = (ScheitSeiten * 2 * 2) + (ScheitSeiten * 2)", halle);
+        int Wert(string name) => int.Parse(System.Text.RegularExpressions.Regex.Match(halle, @"\b" + name + @" = (\d+)[,;]").Groups[1].Value, System.Globalization.CultureInfo.InvariantCulture);
+        var (steine, ecken, asche, bett, glut, kohlen, scheite, seiten) = (Wert("Steine"), Wert("SteinEcken"), Wert("AscheTeile"), Wert("BettTeile"), Wert("Glutstuecke"), Wert("Kohlen"), Wert("Scheite"), Wert("ScheitSeiten"));
+        var eigene = (steine * ecken * 5) + (asche * 5) + (scheite * seiten * (6 + 7 + 1)) + (bett * 5) + ((glut + kohlen) * 12);
+        Assert.InRange(eigene, 800, 1600);
+        Assert.Contains("WachfeuerDreiecke = (Steine * SteinDreiecke) + (AscheTeile * 5) + (Scheite * ScheitDreiecke) + (BettTeile * 5) + ((Glutstuecke + Kohlen) * BrockenDreiecke)", halle);
+        Assert.Contains("SteinDreiecke = SteinEcken * 5", halle);
+        Assert.Contains("ScheitDreiecke = ScheitSeiten * (6 + 7 + 1)", halle);
+        Assert.Contains("BrockenDreiecke = 12", halle);
+        var preis = Bausteine.Teile["wachfeuer"];
+        Assert.True(preis.Aufrufe >= 1, $"Aufrufe {preis.Aufrufe}");
+        Assert.True(preis.Dreiecke >= (2 * eigene) + 400, $"Dreiecke {preis.Dreiecke}");
+        // das alte Modell (offene Scan-Schale, halb im Boden) wird nicht mehr geladen
+        var bild = File.ReadAllText(Path.Combine(Pfade.Wurzel, "src", "Lernplattform.Godot", "src", "Arkade", "Wacht", "WachtBild.cs"));
+        Assert.DoesNotContain("wachfeuer.glb", bild);
     }
 }

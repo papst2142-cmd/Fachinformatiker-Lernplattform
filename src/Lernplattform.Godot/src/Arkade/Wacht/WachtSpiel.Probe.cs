@@ -76,7 +76,7 @@ public sealed partial class WachtSpiel
     private async void Raumprobe(string datei, string? bilder)
     {
         using var aus = new StreamWriter(datei) { AutoFlush = true };
-        aus.WriteLine("startzahl;abschnitt;dungeon;raum;tuer;art;signatur;vorher_aufrufe;vorher_dreiecke;aufrufe;dreiecke;schatten_aufrufe;schatten_dreiecke;gegner;ohne_ring_aufrufe;ohne_ring_dreiecke");
+        aus.WriteLine("startzahl;abschnitt;dungeon;raum;tuer;art;signatur;vorher_aufrufe;vorher_dreiecke;aufrufe;dreiecke;schatten_aufrufe;schatten_dreiecke;gegner");
         _tafel.Schliessen();
         _anzeige.Visible = true;
         var proben = Angabe("--wacht-raumprobe-dungeons") is { } d ? d.Split(',') : ["1:0:1", "2:0:5", "3:1:3", "4:2:10"];
@@ -95,15 +95,7 @@ public sealed partial class WachtSpiel
                     BildNeu();
                     _anzeige.Runde(_welt);
                     var (a, p, sa, sp) = await Last();
-                    // Wachfeuer (ARK-36): derselbe Raum noch einmal ohne den Steinring, der Unterschied ist sein Preis allein
-                    var ohneRing = "";
-                    if (_bild.WachfeuerRingZeigen(false) > 0)
-                    {
-                        var (oa, op, _, _) = await Last();
-                        ohneRing = string.Create(CultureInfo.InvariantCulture, $"{oa};{op}");
-                    }
-                    _bild.WachfeuerRingZeigen(true);
-                    aus.WriteLine(string.Create(CultureInfo.InvariantCulture, $"{_startzahl};{abschnitt};{nummer};{r};{t};{plan.Art};{plan.Signatur};{plan.Kosten.Aufrufe};{plan.Kosten.Dreiecke};{a};{p};{sa};{sp};{_welt.Gegner.Count};{ohneRing}"));
+                    aus.WriteLine(string.Create(CultureInfo.InvariantCulture, $"{_startzahl};{abschnitt};{nummer};{r};{t};{plan.Art};{plan.Signatur};{plan.Kosten.Aufrufe};{plan.Kosten.Dreiecke};{a};{p};{sa};{sp};{_welt.Gegner.Count}"));
                     if (bilder is not null && t == 0)
                     {
                         GetViewport().GetTexture().GetImage().SavePng($"{bilder}/{_startzahl}_{abschnitt}_{nummer}_{r:00}_{plan.Form}.png");
@@ -136,6 +128,10 @@ public sealed partial class WachtSpiel
     /// </summary>
     private async void Tascheprobe(string ordner)
     {
+        // ARK-56 Fund 5: das Wachfeuer allein gezaehlt (Dreiecke gegen die Formel, offene Kanten nur unter dem Boden)
+        var (fd, fo, fu) = WachtHalle.WachfeuerPruefen();
+        File.WriteAllText(ordner + "/wachfeuer_pruefung.txt", string.Create(CultureInfo.InvariantCulture,
+            $"{(fd == WachtHalle.WachfeuerDreiecke && fu == 0 ? "ok" : "FEHLER")}: Dreiecke {fd} (Formel {WachtHalle.WachfeuerDreiecke}), offene Kanten des Steinrings {fo}, davon ueber dem Boden {fu}\n"));
         var z = WachtZufall.Aus(_startzahl, 77);
         _besitz.AscheDazu(260);
         _besitz.SteinDazu(WachtStein.Klein, 4);
@@ -182,12 +178,19 @@ public sealed partial class WachtSpiel
         await Hin(ende, d => d.Teil == "wachfeuer", () => _welt.AmFeuer);
         Spielen();
         await Bild("2_am_wachfeuer");
-        // Wachfeuer aus der Naehe (ARK-36, Steinring von Poly Haven): angehalten, die Kamera schaut aus vier Richtungen schraeg von oben darauf
+        // Wachfeuer aus der Naehe (ARK-36, ARK-56: alles selbst gebaut): angehalten, die Kamera schaut aus vier Richtungen schraeg von oben darauf
         if (System.Linq.Enumerable.FirstOrDefault(_raum.Dinge, d => d.Teil == "wachfeuer") is { } feuer)
         {
             _laeuft = false;
             _anzeige.Visible = false;
             var alt = _bild.Kamera.GlobalTransform;
+            // ARK-56 Fund 5: die Spielkamera schneidet alles naeher als 3 m ab (Near 3, sie steht im Spiel weit weg). Die Nahkamera steht nur 3,3 m vor
+            // der Mitte: der vordere Teil des Steinrings lag davor und wurde zu Splittern abgeschnitten. Fuer die Nahbilder darum Near 0,05;
+            // --wacht-nah-alte-kamera ist die Gegenprobe mit Near 3 (dort muessen die vorderen Steine wieder fehlen).
+            var nahGrenze = _bild.Kamera.Near;
+            _bild.Kamera.Near = Hat("--wacht-nah-alte-kamera") ? nahGrenze : 0.05f;
+            // der Held steht am Feuer und waere mit der nahen Kamera mitten im Bild: fuer die Nahbilder ausgeblendet
+            _bild.Held.Visible = false;
             var mitte = new Vector3(feuer.Ort[0], 0.3f, feuer.Ort[1]);
             foreach (var winkel in new[] { 0, 90, 180, 270 })
             {
@@ -195,7 +198,21 @@ public sealed partial class WachtSpiel
                 _bild.Kamera.GlobalTransform = Transform3D.Identity.Translated(mitte + new Vector3(MathF.Sin(w) * 2.6f, 2.0f, MathF.Cos(w) * 2.6f)).LookingAt(mitte, Vector3.Up);
                 await Bild(string.Create(CultureInfo.InvariantCulture, $"2b_wachfeuer_nah_{winkel:000}"));
             }
+            // Pruefbild (ARK-56 Fund 4): dieselbe Nahsicht 000 und von steil oben ohne Flammen und Lichthof, nur um Scheite, Glut und Kohlen zu sehen
+            _bild.OhneFlammenFuerProbe = true;
+            // die Flammen sind Stuecke der Effekte: einmal neu zeichnen, damit sie verschwinden (die Kamera wird danach wieder gesetzt)
+            _bild.Zeigen(1, 0);
+            foreach (var (name, weit, hoch) in new[] { ("000", 2.6f, 2.0f), ("oben", 1.2f, 2.6f) })
+            {
+                var w = Mathf.DegToRad(45);
+                _bild.Kamera.GlobalTransform = Transform3D.Identity.Translated(mitte + new Vector3(MathF.Sin(w) * weit, hoch, MathF.Cos(w) * weit)).LookingAt(mitte with { Y = 0.1f }, Vector3.Up);
+                await Bild("2c_wachfeuer_ohne_flammen_" + name);
+            }
+            _bild.OhneFlammenFuerProbe = false;
+            _bild.Zeigen(1, 0);
             _bild.Kamera.GlobalTransform = alt;
+            _bild.Kamera.Near = nahGrenze;
+            _bild.Held.Visible = true;
             _anzeige.Visible = true;
             Spielen();
         }
@@ -339,6 +356,9 @@ public sealed partial class WachtSpiel
                     RaumBetreten(r, 0);
                     _besucht.UnionWith(System.Linq.Enumerable.Range(0, _dungeon.Raeume.Count));
                     _welt = new WachtWelt(_zahlen, _raum, _wege, _startzahl + r, true, null, _dungeon.Schwierigkeit, _besitz, Erledigt());
+                    // ARK-56 Fund 6: fuer die Belegbilder das Bild des Raums neu bauen (sonst bliebe der Raum stehen, mit dem die Probe begann);
+                    // die Tafeln pruefen braucht das Bild nicht, deshalb nur dort (spart Zeit)
+                    if (Belegbild(r, n)) { BildNeu(); }
                     _anzeige.Runde(_welt);
                     LageZeigen();
                     _anzeige.Karte = true;
@@ -350,7 +370,7 @@ public sealed partial class WachtSpiel
                     await ToSignal(RenderingServer.Singleton, RenderingServer.SignalName.FramePostDraw);
                     _anzeige.Pruefung = null;
                     bilder++;
-                    if (r == 0 && n is 1 or 10)
+                    if (Belegbild(r, n))
                     {
                         // Belegbilder neben der Datei: Titeltafel, Ortstafel und Karte am Anfang von Dungeon 1 und 10 jedes Abschnitts
                         // (Titeltafel und Satz blenden erst ein: die Anzeige laeuft 50 Bilder weiter wie im Spiel)
@@ -388,6 +408,9 @@ public sealed partial class WachtSpiel
         GetTree().Quit();
     }
 
+    /// <summary>Belegbilder der Textprobe: erster Raum von Dungeon 1 und 10 jedes Abschnitts.</summary>
+    private static bool Belegbild(int raum, int dungeon) => raum == 0 && dungeon is 1 or 10;
+
     /// <summary>
     /// Bossprobe (Weisung ARK-36): je Boss ein Bild des Kampfs, je Angriff ein Bild der Warnung und eines vom Treffer, beim Engel dazu Flug und
     /// Erschoepfung, beim Gloeckner der Ruf; dazu Nahbilder jedes Bosses aus vier Blickwinkeln. Schreibt je Bild die gemessene Last neben die
@@ -416,7 +439,7 @@ public sealed partial class WachtSpiel
             for (var f = 0; f < 3; f++) { await ToSignal(GetTree(), SceneTree.SignalName.PhysicsFrame); }
             var boss = System.Linq.Enumerable.First(_welt.Gegner, g => g.Boss);
             var name = WachtWelt.Schluessel(boss.Art);
-            if (Hat("--wacht-bossnah")) { await Nahbilder(); continue; }
+            if (Hat("--wacht-bossnah")) { await Nahbilder(); await Nebenraum(); continue; }
             // der Held nahe der Mitte, der Boss rechts neben ihm im Bild (die Kamera schaut um 45 Grad gedreht)
             var mitte = new System.Numerics.Vector2(_raum.Breite / 2, _raum.Tiefe / 2);
             var held = System.Linq.Enumerable.First(System.Linq.Enumerable.Range(0, 300).Select(i => mitte + (new System.Numerics.Vector2((i % 17) - 8, (i / 17) - 8) * 0.6f)),
@@ -499,6 +522,32 @@ public sealed partial class WachtSpiel
             }
             warn.WriteLine(string.Create(CultureInfo.InvariantCulture, $"{name}: Takte mit Warnung unter der Leiste {warnGesehen}, Fehler bisher {warnFehler}"));
             await Nahbilder();
+            await Nebenraum();
+
+            // ARK-56 Fund 6 und 7: je Abschnitt ein Nebenraum (nicht der Bossraum), bevorzugt mit Glutspalt und Feuerschalen; der Held steht daneben.
+            // Erst ein Bild OHNE neu gebautes Bild (Gegenprobe: dort steht noch der Bossraum), dann mit BildNeu (der Nebenraum in seinem Stein).
+            async System.Threading.Tasks.Task Nebenraum()
+            {
+                int Wert(int i) => (_dungeon.Raeume[i].Grube.Count > 0 ? 10 : 0) + System.Linq.Enumerable.Count(_dungeon.Raeume[i].Dinge, d => d.Art == "feuerschale");
+                var wahl = System.Linq.Enumerable.First(System.Linq.Enumerable.OrderByDescending(System.Linq.Enumerable.Where(System.Linq.Enumerable.Range(0, _dungeon.Raeume.Count), i => i != nr), Wert));
+                var plan = _dungeon.Raeume[wahl];
+                RaumBetreten(wahl, 0);
+                _welt = new WachtWelt(_zahlen, _raum, _wege, _startzahl + wahl, true, null, _dungeon.Schwierigkeit, _besitz, Erledigt());
+                var ziel = plan.Grube.Count > 0 ? WachtRaum.Mitte(System.Linq.Enumerable.First(plan.Grube).I, System.Linq.Enumerable.First(plan.Grube).J)
+                    : System.Linq.Enumerable.FirstOrDefault(plan.Dinge, d => d.Art == "feuerschale") is { } fs ? WachtRaum.Mitte(fs.I, fs.J) : WachtRaum.Punkt(_raum.Start);
+                var stand = System.Linq.Enumerable.First(System.Linq.Enumerable.Range(0, 400).Select(i => ziel + (new System.Numerics.Vector2((i % 21) - 10, (i / 21) - 10) * 0.4f)).OrderBy(p => MathF.Abs(System.Numerics.Vector2.Distance(p, ziel) - 2.6f)), p => _raum.Frei(p, 0.6f));
+                _welt.HeldNach(stand);
+                _anzeige.Runde(_welt);
+                LageZeigen();
+                for (var b = 0; b < 8; b++) { await ToSignal(RenderingServer.Singleton, RenderingServer.SignalName.FramePostDraw); }
+                GetViewport().GetTexture().GetImage().SavePng($"{ordner}/{a + 1}_{name}_nebenraum_ohne_neubau.png");
+                BildNeu();
+                _anzeige.Runde(_welt);
+                LageZeigen();
+                for (var b = 0; b < 8; b++) { await ToSignal(RenderingServer.Singleton, RenderingServer.SignalName.FramePostDraw); }
+                GetViewport().GetTexture().GetImage().SavePng($"{ordner}/{a + 1}_{name}_nebenraum_{plan.Form}.png");
+                warn.WriteLine(string.Create(CultureInfo.InvariantCulture, $"{name}: Nebenraum {wahl} {plan.Form}, Glutspalt {plan.Grube.Count} Zellen, Feuerschalen {System.Linq.Enumerable.Count(plan.Dinge, d => d.Art == "feuerschale")}"));
+            }
 
             // Nahbilder aus vier Blickwinkeln von der Seite und dieselben von schraeg oben wie im Spiel (Neigung der Spielkamera)
             async System.Threading.Tasks.Task Nahbilder()
