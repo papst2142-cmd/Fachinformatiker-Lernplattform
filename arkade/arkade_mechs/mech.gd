@@ -51,6 +51,7 @@ var nr := {}
 var ruhe: Array[Transform3D] = []
 var umk: Array[Transform3D] = []
 var masse := {}
+var halbbreit := 3.0               # halbe Breite in Ruhe (Rumpf, Arme, Schultern), fuer die Kamera
 var punkte := {}
 var teile := {}                   # Zone -> [Netz, Mitte]
 var sk: Skeleton3D
@@ -96,6 +97,7 @@ func aufbauen(b: Dictionary, f1: Color, f2: Color, li: Color, mat: Material, gro
 	for q in ["det", "waffenfarbe", "mit_ort"]:
 		if b.has(q): o[q] = b[q]
 	var f := forme(o, f1, f2, li, fein, grenze); form = f; nr = f.nr; ruhe = f.ruhe; masse = f.masse; punkte = f.punkte; teile = f.teile
+	var bx: AABB = f.netz.get_aabb(); halbbreit = maxf(-bx.position.x, bx.end.x) * gr
 	umk.clear()
 	for r in ruhe: umk.append(r.affine_inverse())
 	L.assign(ruhe)

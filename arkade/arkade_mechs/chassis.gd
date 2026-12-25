@@ -352,7 +352,7 @@ func _waffe(w: Transform3D, art: String, name := "") -> void:
 			b.kasten(w * Transform3D(Basis(), Vector3(0.58, 0.08, 0.05)), Vector3(0.26, 0.40, 0.56), f2); b.kasten(w * Transform3D(Basis(), Vector3(-0.20, 0.44, -0.10)), Vector3(0.18, 0.16, 0.30), DK, Bau.METALL); b.kasten(w * Transform3D(Basis(), Vector3(-0.20, 0.44, -0.26)), Vector3(0.12, 0.10, 0.03), licht, Bau.GLAS, 0.0, 4.0); m = Vector3(0, 0.08, -1.9)
 		"plasma":      # Brennkammer aus Glas zwischen drei Krallen
 			b.facett(V, [[-0.45, _okt(0.26, 0.28)], [-0.10, _okt(0.42, 0.44)], [0.40, _okt(0.36, 0.38)]], f1); b.dreh(V, [[0.36, 0.36], [0.47, 0.40], [0.47, 0.52], [0.36, 0.56]], ST, Bau.METALL, 16)
-			b.dreh(V, [[0.10, 0.45], [0.30, 0.55], [0.42, 0.82], [0.38, 1.10], [0.20, 1.32], [0.01, 1.36]], Color(0.16, 0.42, 1.0), Bau.GLAS, 16, 1.1)
+			b.kugel(V * Transform3D(Basis(), Vector3(0, 0.90, 0)), 0.43, Color(0.16, 0.42, 1.0), Bau.GLAS, 1.1)
 			for i in 3: b.zug(V * Transform3D(Basis(Vector3.UP, TAU * i / 3.0 + 0.52), O), [[Vector3(0.34, 0.30, 0), 0.10, 0.15], [Vector3(0.54, 0.75, 0), 0.08, 0.14], [Vector3(0.50, 1.25, 0), 0.07, 0.11], [Vector3(0.24, 1.85, 0), 0.02, 0.04]], Vector3.RIGHT, f2, Bau.LACK, 6, 3.4)
 			m = Vector3(0, 0, -1.8)
 		"schild":      # kantiger Turmschild mit Leuchtstreifen

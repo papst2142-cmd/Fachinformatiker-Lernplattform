@@ -104,6 +104,11 @@ func keil(t: Transform3D, un: Vector2, ob: Vector2, h: float, f: Color, typ := L
 
 # ---- Runde Formen -------------------------------------------------------
 # Drehkoerper um Y. pr = [[Radius, Hoehe], ...] von unten nach oben; weiche Uebergaenge unter 50 Grad
+# Kugel, die auch aus der Naehe rund bleibt: feste Teilung, unabhaengig von der Feinheit des Mechs
+const KUGEL_SEG := 24; const KUGEL_RING := 12
+func kugel(t: Transform3D, r: float, f: Color, typ := METALL, l := 0.0) -> void:
+	var pr := []; for i in KUGEL_RING + 1: var w := PI * i / KUGEL_RING; pr.append([maxf(r * sin(w), 0.0005), -r * cos(w)])
+	var alt := fein; fein = 1.0; dreh(t, pr, f, typ, KUGEL_SEG, l); fein = alt
 func dreh(t: Transform3D, pr: Array, f: Color, typ := METALL, seg := 16, l := 0.0) -> void:
 	f.a = 0.0; seg = maxi(6, int(seg * fein)); var nb := t.basis.inverse().transposed(); var N := []
 	for i in pr.size() - 1:

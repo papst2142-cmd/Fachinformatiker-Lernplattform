@@ -428,7 +428,7 @@ func p_schwert() -> void:
 func _griffe(versatz: Vector3) -> Array:
 	var weit := 0.0; var schief := 0.0; var bilder := 0; var haende := 0; var wo := ""; Mech.vorrat.clear(); Entwurf.griff_versatz = versatz
 	for ra in Entwurf.ARTEN:
-		for w in ["schwer", "emp", "klinge", "sturm"]:
+		for w in ["schwer", "emp", "klinge", "sturm", "praezision"]:
 			var h := Mech.new(); add_child(h); h.aufbauen(BAUTEN.titan1.merged({rahmen = ra, arm0 = w, arm1 = w}, true), Kampf.ROT, Kampf.CREME, Kampf.GLUT, m.mat, 1.0, 0.3)
 			var F: Array = h.masse.get("faeuste", []); haende += F.size()
 			if F.is_empty() and ra not in ["scout", "spider"]: weit = 99.0; wo = ra + " ohne Faust"
@@ -485,6 +485,109 @@ func _texte() -> Array:
 	for d in Daten.GEGNER:
 		if Stil.f1.get_multiline_string_size(d.text, HORIZONTAL_ALIGNMENT_LEFT, 460, 22).y > 3.05 * Stil.f1.get_height(22): f.append("Gegner " + d.name)
 	return f
+# 14 Der eigene Mech verdeckt den Gegner nicht. Strahlen von der Kamera durch das Bild gegen die echten Netze beider Mechs, nur was im Bild liegt.
+# Wert: sichtbarer Anteil der Gegnerflaeche. Verdeckt eine Saeule den Gegner, zaehlt der Strahl nicht (das ist Deckung). Dazu: wie viel vom Bild der eigene Mech fuellt.
+class Schau:
+	var t := []; var h: Mech
+	func _init(q: Mech) -> void:
+		h = q
+		for i in q.ruhe.size():
+			var n: ArrayMesh = q.form.bau.teilnetz([i], Vector3.ZERO); if n: t.append([i, n.generate_triangle_mesh(), n.get_aabb()])
+	func lagen() -> Array:
+		var o := []
+		for e in t:
+			if not h.ab.has(zone(e[0])): o.append([h.global_transform * h.L[e[0]] * h.umk[e[0]], e[1], e[2]])
+		return o
+	func zone(i: int) -> String:
+		for z in h.teile: if i in h.teile[z][2]: return z
+		return ""
+	static func naechst(l: Array, a: Vector3, b: Vector3) -> float:
+		var best := INF
+		for e in l:
+			var T: Transform3D = e[0].affine_inverse(); var x := T * a; var y := T * b
+			if not (e[2] as AABB).intersects_segment(x, y): continue
+			var q: Dictionary = e[1].intersect_segment(x, y)
+			if not q.is_empty(): best = minf(best, a.distance_to(e[0] * q.position))
+		return best
+# [sichtbarer Anteil oder -1, Anteil des Bildes, den der eigene Mech fuellt]
+func _frei(k: Kampf, ich: Schau, er: Schau, voll := false) -> Array:
+	var K := k._kamlage(); var o := K.origin; var ty := tan(deg_to_rad(30.0)); var tx := ty * 16.0 / 9.0; var le := er.lagen(); var li := ich.lagen(); var r := Rect2(); var erst := true; var inv := K.affine_inverse()
+	for e in le:
+		for i in 8:
+			var p: Vector3 = inv * ((e[0] as Transform3D) * (e[2] as AABB).get_endpoint(i)); if p.z > -0.3: continue
+			var q := Vector2(p.x / -p.z / tx, p.y / -p.z / ty); if erst: r = Rect2(q, Vector2.ZERO); erst = false
+			else: r = r.expand(q)
+	r = r.intersection(Rect2(-1, -1, 2, 2)) if not erst else Rect2(); var da := 0; var zu := 0; var n := 11
+	if r.size.x > 0.02 and r.size.y > 0.02:
+		for i in n:
+			for j in n:
+				var q := r.position + r.size * Vector2((i + 0.5) / n, (j + 0.5) / n); var ri := (K.basis * Vector3(q.x * tx, q.y * ty, -1)).normalized(); var b := o + ri * 90.0
+				var g := Schau.naechst(le, o, b); if g == INF: continue
+				if k.arena.saeule_auf(o, o + ri * g) < g: continue
+				da += 1; if Schau.naechst(li, o, b) < g: zu += 1
+	var fuell := 0; var tafel := 0
+	if voll:
+		for i in 16:
+			for j in 9: if Schau.naechst(li, o, o + (K.basis * Vector3(((i + 0.5) / 8.0 - 1.0) * tx, ((j + 0.5) / 4.5 - 1.0) * ty, -1)) * 60.0) < INF: fuell += 1
+		for i in 12:      # Lebensanzeige unten links: 28 bis 498 von 1920, 880 bis 1052 von 1080
+			for j in 5: if Schau.naechst(li, o, o + (K.basis * Vector3(((28 + 470 * (i + 0.5) / 12.0) / 960.0 - 1.0) * tx, (1.0 - (880 + 172 * (j + 0.5) / 5.0) / 540.0) * ty, -1)) * 60.0) < INF: tafel += 1
+	return [1.0 - float(zu) / da if da >= 6 else -1.0, fuell / 144.0, tafel / 60.0]
+# Kaempfe mit dem Probespieler, vier Blicke je Sekunde: [alle Anteile sortiert, Fuellung sortiert, schlechteste Stelle]
+func _sichtlauf(bauten: Array, zeit := 45.0, irre := 0.0) -> Array:
+	var A := []; var F := []; var wo := [2.0]; var bodenlos := 0; var N := []; var P := []
+	for nr in 3:
+		for bn in bauten:
+			seed(7); var k := _kampf(BAUTEN[bn], nr); var ich := Schau.new(k.spieler); var er := Schau.new(k.gegner); var bot := Bot.new(k, 0.9); k.eingabe = bot.eingabe; var i := 0; if nr == 0: print("BREIT ", bn, " ", k.spieler.halbbreit, " hoch ", k.spieler.rumpfhoehe())
+			while k.phase != "ende" and i < zeit * 60:
+				k.takt(1.0 / 60.0); k.eff.l.clear(); i += 1
+				if i % 15 == 0:
+					var g0 := k.gier; if irre > 0.0: k.gier += sin(i * 0.031) * irre      # der Blick liegt neben dem Gegner
+					var q := _frei(k, ich, er, i % 60 == 0); if i % 60 == 0: F.append(q[1]); P.append(q[2])
+					var K := k._kamlage(); if K.origin.y < 0.4: bodenlos += 1
+					N.append(k.nick)
+					k.gier = g0
+					if q[0] >= 0.0:
+						A.append(q[0]); if q[0] < wo[0]: wo = [q[0], nr + 1, bn, snappedf(i / 60.0, 0.01), k.spieler.global_position.snapped(Vector3.ONE * 0.1), k.gegner.global_position.snapped(Vector3.ONE * 0.1), snappedf(k.nick, 0.01)]
+			k.free()
+	A.sort(); F.sort(); N.sort(); P.sort(); return [A, F, wo, bodenlos, N, P]
+
+# 15 Waffenformen: die Plasmakugel ist rund, das Praezisionsgewehr hat genau einen Lauf. Gegenproben: grobe Kugel, Doppelrohr der Viper
+func _netz(bauen: Callable, fein := 0.2) -> Bau:
+	var b := Bau.new(); b.fein = fein; bauen.call(Entwurf.new(b, Transform3D(), Kampf.ROT, Kampf.CREME, Kampf.GLUT)); return b
+func _rund(b: Bau) -> float:      # kleinster Abstand einer Flaechenmitte vom Mittelpunkt, geteilt durch den Halbmesser (1 = vollkommen rund)
+	var P := []; for i in b.v.size(): if b.c[i].b > 0.95 and b.c[i].r < 0.2: P.append(b.v[i])
+	if P.is_empty(): return 0.0
+	var bx := AABB(P[0], Vector3.ZERO); for p in P: bx = bx.expand(p)
+	var r := 0.0; for p in P: r = maxf(r, bx.get_center().distance_to(p))
+	var o := 1.0; for i in range(0, P.size(), 3): o = minf(o, bx.get_center().distance_to((P[i] + P[i + 1] + P[i + 2]) / 3.0) / r)
+	return o
+func _laeufe(b: Bau, z: float) -> int:      # wie viele getrennte Rohre ein Schnitt quer durch den Lauf zeigt
+	var I := []
+	for i in range(0, b.v.size(), 3):
+		var t := [b.v[i], b.v[i + 1], b.v[i + 2]]; if minf(t[0].z, minf(t[1].z, t[2].z)) > z or maxf(t[0].z, maxf(t[1].z, t[2].z)) < z: continue
+		I.append([minf(t[0].y, minf(t[1].y, t[2].y)), maxf(t[0].y, maxf(t[1].y, t[2].y))])
+	I.sort(); var n := 0; var bis := -INF
+	for q in I:
+		if q[0] > bis + 0.01: n += 1
+		bis = maxf(bis, q[1])
+	return n
+func p_formen() -> void:
+	var g := _rund(_netz(func(e): e.waffe(Transform3D(), "plasma"))); sagt("Plasmakugel ist rund, auch beim groebsten Mech", g > 0.97, "%.3f" % g)
+	var s := _rund(_netz(func(e): e.b.dreh(Transform3D(), [[0.10, 0.45], [0.30, 0.55], [0.42, 0.82], [0.38, 1.10], [0.20, 1.32], [0.01, 1.36]], Color(0.16, 0.42, 1.0), Bau.GLAS, 16, 1.1))); sagt("  Gegenprobe: Kugel aus Testprogramm 1 faellt auf", s < 0.97, "%.3f" % s)
+	var l := _laeufe(_netz(func(e): e.waffe(Transform3D(), "praezision")), -3.4); sagt("Praezisionsgewehr hat einen Lauf", l == 1, "%d" % l)
+	l = _laeufe(_netz(func(e): e._vipergewehr(Transform3D())), -3.4); sagt("  Gegenprobe: Doppelrohr der Viper zaehlt zwei", l == 2, "%d" % l)
+const SICHT_MIN := 0.5; const SICHT_5 := 0.75      # Vorschlag MX-5a, die Grenze legt Nico fest
+func _sichtsagt(name: String, e: Array, soll := true) -> void:
+	var A: Array = e[0]; var ok: bool = A.size() > 200 and A[0] >= SICHT_MIN and A[A.size() / 20] >= SICHT_5
+	sagt(name, ok == soll, "%d Blicke, schlechtester %.0f %%, 95 von 100 mindestens %.0f %%, Mitte %.0f %%, eigener Mech fuellt hoechstens %.0f %% des Bildes, schlechteste Stelle %s" % [A.size(), A[0] * 100, A[A.size() / 20] * 100, A[A.size() / 2] * 100, e[1][-1] * 100, e[2]])
+func p_sicht() -> void: _sichtsagt("Gegner frei zu sehen, mittlere Bauplaene", _sichtlauf(["scout2", "bastion3", "titan2"]))
+func p_sicht2() -> void: _sichtsagt("Gegner frei zu sehen, einfache und volle Bauplaene", _sichtlauf(["scout", "scout3", "bastion", "bastion2", "titan1", "titan3"]))
+func p_sichtalt() -> void:
+	Kampf.kam = Kampf.KAM_ALT; _sichtsagt("  Gegenprobe: Kamera aus Testprogramm 1 faellt auf", _sichtlauf(["scout2", "bastion3", "titan2"]), false); Kampf.kam = Kampf.KAM.duplicate()
+func sichttest(a: PackedStringArray) -> void:      # sichttest <bauten> [wert=zahl ...]   Kamera ausmessen
+	for q in a.slice(2): if q.contains("="): Kampf.kam[q.split("=")[0]] = float(q.split("=")[1])
+	var e := _sichtlauf(a[1].split(","), 45.0, 0.35 if a.has("irre") else 0.0); var A: Array = e[0]; var F: Array = e[1]
+	print("SICHT %s n %d min %.2f 1%% %.2f 5%% %.2f 20%% %.2f Mitte %.2f | unter 0.5: %d, unter 0.7: %d | Fuellung Mitte %.2f 95%% %.2f max %.2f | %s boden %d | Blick nach unten 5%% %.2f 20%% %.2f Mitte %.2f | Anzeige verdeckt Mitte %.2f 95%% %.2f" % [" ".join(a.slice(2)), A.size(), A[0], A[A.size() / 100], A[A.size() / 20], A[A.size() / 5], A[A.size() / 2], A.filter(func(x): return x < 0.5).size(), A.filter(func(x): return x < 0.7).size(), F[F.size() / 2], F[F.size() * 95 / 100], F[-1], e[2], e[3], e[4][e[4].size() / 20], e[4][e[4].size() / 5], e[4][e[4].size() / 2], e[5][e[5].size() / 2], e[5][e[5].size() * 95 / 100]]); get_tree().quit()
 # 8  Echte Tasten, Maus und Controller laufen durch das ganze Spiel
 func _druck(e: InputEvent, an: bool) -> void:
 	e = e.duplicate()

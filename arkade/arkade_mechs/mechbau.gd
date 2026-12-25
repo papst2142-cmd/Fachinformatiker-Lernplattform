@@ -447,7 +447,7 @@ func _waffe(w: Transform3D, art: String, name := "") -> void:
 			m = Vector3(0, 0, -2.4)
 		"plasma":     # runde Brennkammer zwischen drei Krallen
 			b.loft(V, [[-0.45, 0.28, 0.28, 0, 0, 2.6], [0.0, 0.42, 0.42, 0, 0, 2.6], [0.45, 0.36, 0.36, 0, 0, 2.6]], f1, Bau.LACK, 18, 0.08)
-			b.dreh(V, [[0.10, 0.45], [0.30, 0.55], [0.40, 0.80], [0.38, 1.05], [0.22, 1.28], [0.10, 1.32]], Color(0.30, 0.62, 1.0), Bau.GLAS, 18, 3.2)
+			b.kugel(V * Transform3D(Basis(), Vector3(0, 0.88, 0)), 0.41, Color(0.30, 0.62, 1.0), Bau.GLAS, 3.2)
 			for i in 3:
 				var g := V * Transform3D(Basis(Vector3.UP, TAU * i / 3.0 + 0.52), Vector3.ZERO); b.zug(g, [[Vector3(0.34, 0.30, 0), 0.10, 0.13], [Vector3(0.50, 0.70, 0), 0.08, 0.13], [Vector3(0.47, 1.10, 0), 0.07, 0.11], [Vector3(0.30, 1.50, 0), 0.055, 0.09], [Vector3(0.26, 1.80, 0), 0.03, 0.05]], Vector3.RIGHT, f2 if i == 0 else DK, Bau.LACK if i == 0 else Bau.METALL, 8, 2.6)
 			b.dreh(V, [[0.36, 0.40], [0.47, 0.44], [0.47, 0.54], [0.36, 0.58]], ST, Bau.METALL, 18)

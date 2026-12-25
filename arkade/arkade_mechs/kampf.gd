@@ -88,7 +88,7 @@ func takt(dt: float) -> void:
 		tempo = move_toward(tempo, 1.0, dt * 0.35)
 	dt *= tempo
 	var ein: Dictionary = eingabe.call(dt)
-	if ein.has("gier"): gier = wrapf(gier + ein.gier, -PI, PI); nick = clampf(nick + ein.nick, -0.62, 0.55)
+	if ein.has("gier"): gier = wrapf(gier + ein.gier, -PI, PI); nick = clampf(nick + ein.nick, -0.62 if innen else -kam.tief, 0.55)
 	if ein.get("sicht", false): innen = not innen; klang.spiel("klick", -4.0)
 	if ein.get("wechsel", false): spieler.schulter_wechseln(); klang.spiel("klick", -8.0)
 	_zielen(); ein.ziel = ein.get("zielpunkt", ziel)
@@ -121,18 +121,26 @@ func bild() -> void:
 func melden(t: String, dauer := 1.2) -> void: meldung = t; meldung_t = dauer
 
 # =============================================================== Zielen und Kamera
+# Masse der Aussenkamera. seite/breit: Abstand zur Schulter (breit mal halbe Breite des Mechs), hoch: ueber der Rumpfhoehe, *_nah: Zuschlag bei nahem Gegner (ab nah_ab Metern),
+# neben: Zuschlag, wenn der Gegner links vom Fadenkreuz steht, steig: wie stark sie steigt, wenn sie heranruecken muss, tief: groesster Blick nach unten
+const KAM_ALT := {seite = 3.1, breit = 0.0, seite_nah = 0.0, hoch = 1.5, hoch_nah = 0.0, weit = 11.5, steig = 0.28, tief = 0.62, nah_ab = 26.0, neben = 0.0, eng = 9.0, weit_nah = 0.0, weit_breit = 0.0, hoch_eng = 0.0}      # Testprogramm 1, nur noch Gegenprobe
+const KAM := {seite = 1.5, breit = 0.9, seite_nah = 0.0, hoch = 2.6, hoch_nah = 0.55, weit = 12.0, steig = 0.8, tief = 1.2, nah_ab = 26.0, neben = 3.5, eng = 0.6, weit_nah = 2.0, weit_breit = 2.0, hoch_eng = 3.0}      # ausgemessen mit der Probe sichttest
+static var kam: Dictionary = KAM.duplicate()
 func blickri() -> Vector3: return Basis.from_euler(Vector3(nick, gier, 0)) * Vector3(0, 0, -1)
 func _kamlage() -> Transform3D:
 	var B := Basis.from_euler(Vector3(nick, gier, 0)); var p := spieler.global_position
 	if innen:
 		var R: Transform3D = spieler.global_transform * spieler.L[spieler.nr.rumpf]
 		return Transform3D(B, R * Vector3(0, spieler.masse.sy * 0.95, -0.7 * spieler.masse.r))
-	var h := spieler.rumpfhoehe(); var kopf := p + Vector3(0, h + 1.5, 0); var seite := Basis(Vector3.UP, gier) * Vector3(3.1, 0, 0); seite *= clampf(arena.saeule_auf(kopf, kopf + seite, 0.6) / 3.1, 0.0, 1.0); var dreh := kopf + seite; var weit := 11.5; var zur := -(B * Vector3(0, 0, -1))
+	var h := spieler.rumpfhoehe(); var q := gegner.global_position - p; q.y = 0.0
+	var nah := 0.0 if gegner.tot else smoothstep(kam.nah_ab, 6.0, q.length())      # je naeher der Gegner, desto breiter steht er im Bild: Kamera weiter zur Seite und hoeher
+	var links := angle_difference(gier, atan2(-q.x, -q.z)); var neben := 0.0 if gegner.tot else smoothstep(0.0, 0.25, links) * (1.0 - smoothstep(0.55, 0.9, links))      # Gegner links vom Fadenkreuz stuende hinter dem eigenen Mech: Kamera weiter nach rechts
+	var kopf := p + Vector3(0, h + kam.hoch + kam.hoch_nah * h * nah + kam.hoch_eng * smoothstep(6.5, 4.0, q.length()), 0); var br: float = kam.seite + kam.breit * spieler.halbbreit + kam.seite_nah * nah + kam.neben * neben; br = minf(br, maxf(q.length() * kam.eng, 1.5)); var seite := Basis(Vector3.UP, gier) * Vector3(br, 0, 0); seite *= clampf(arena.saeule_auf(kopf, kopf + seite, 0.6) / br, 0.0, 1.0); var dreh := kopf + seite; var weit: float = kam.weit + kam.weit_breit * maxf(0.0, spieler.halbbreit - 2.5) - kam.weit_nah * nah; var zur := -(B * Vector3(0, 0, -1))
 	var l := Vector2(dreh.x, dreh.z).length()
 	if l > Arena.R - 0.8: dreh.x *= (Arena.R - 0.8) / l; dreh.z *= (Arena.R - 0.8) / l
 	var fuss := p + Vector3(0, 1.0, 0); var hin := dreh + zur * weit      # Saeule darf auch die Beine nicht verdecken, nicht nur die Blicklinie
 	var frei := minf(weit, Arena.ende(Vector3(dreh.x, maxf(dreh.y, 0.5), dreh.z), zur) - 0.5); frei = minf(frei, arena.saeule_auf(dreh, dreh + zur * weit, 0.3)); frei = minf(frei, weit * arena.saeule_auf(fuss, hin, 0.3) / fuss.distance_to(hin)); frei = maxf(frei, 1.2)
-	return Transform3D(B, dreh + zur * frei + Vector3(0, (weit - frei) * 0.28, 0))
+	return Transform3D(B, dreh + zur * frei + Vector3(0, (weit - frei) * kam.steig, 0))
 func _zielen() -> void:
 	var K := _kamlage(); var o := K.origin; var ri := -K.basis.z; var lang := Arena.ende(o, ri)
 	var s := arena.saeule_auf(o, o + ri * lang)

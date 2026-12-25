@@ -51,7 +51,7 @@ func _hand(H: Transform3D, x: float, zu := true, hell := false) -> void:      # 
 			var l := 1.0 - 0.14 * absf(q - 1.2); b.stab(g * Vector3(0, 0.06, -0.42), g * Vector3(0, 0.04, -0.42 - 0.34 * l), 0.075, DK, Bau.METALL, 7); b.stab(g * Vector3(0, 0.05, -0.42 - 0.36 * l), g * Vector3(0, -0.10, -0.42 - 0.70 * l), 0.062, GRAU, Bau.METALL, 7)
 	var D := H * _an(Vector3(-x * 0.36, -0.04, -0.10), Basis(Vector3.UP, x * (0.22 if zu else 0.45))); b.stab(D * Vector3(0, 0, 0), D * Vector3(0, -0.06, -0.32), 0.085, DK, Bau.METALL, 7); b.stab(D * Vector3(0, -0.06, -0.32), D * Vector3(x * (0.10 if zu else 0.0), -0.14, -0.60), 0.070, GRAU, Bau.METALL, 7)
 # ---- Griffe (MX-W12). GRIFF: oberes und unteres Ende des Griffstuecks im Raum der Waffe, Halbmesser. Die Hand richtet sich nach dem Griff.
-const GRIFF := {"schwer": [Vector3(0, -0.28, 0.10), Vector3(0, -0.96, 0.26), 0.10], "emp": [Vector3(0, -0.20, 0.14), Vector3(0, -0.88, 0.30), 0.09], "sturm": [Vector3(0, -0.10, 0.12), Vector3(0, -0.64, 0.25), 0.07], "vorn": [Vector3(0, -0.06, -0.80), Vector3(0, -0.60, -0.80), 0.07], "klinge": [Vector3(0, 0, -0.24), Vector3(0, 0, 0.48), 0.075]}
+const GRIFF := {"schwer": [Vector3(0, -0.28, 0.10), Vector3(0, -0.96, 0.26), 0.10], "emp": [Vector3(0, -0.20, 0.14), Vector3(0, -0.88, 0.30), 0.09], "sturm": [Vector3(0, -0.10, 0.12), Vector3(0, -0.64, 0.25), 0.07], "vorn": [Vector3(0, -0.06, -0.80), Vector3(0, -0.60, -0.80), 0.07], "praezision": [Vector3(0, -0.16, 0.12), Vector3(0, -0.80, 0.28), 0.085], "klinge": [Vector3(0, 0, -0.24), Vector3(0, 0, 0.48), 0.075]}
 const HANDGROESSE := {"phantom": 0.72, "viper": 0.72, "specter": 0.72, "bastion": 1.0}
 static var griff_versatz := Vector3.ZERO      # nur fuer die Gegenprobe: so weit sitzt die Waffe neben der Hand
 static func _greif(rb: float) -> Vector3: return Vector3(0, -0.10, -0.46 - rb)      # Mitte der geschlossenen Faust, Griff laeuft laengs X
@@ -231,7 +231,7 @@ func _rumpf_viper(_o: Dictionary) -> void:
 	# Gewehr auf der Schulter
 	var G := T(Vector3(-0.80, 2.50, -0.06), 15, 26)
 	b.dreh(T(Vector3(-0.70, 1.78, 0.12)), [[0.26, -0.06], [0.30, 0.04], [0.22, 0.12], [0.16, 0.30]], DK, Bau.METALL, 14); b.kolben(t * Vector3(-0.50, 1.55, 0.86), G * Vector3(0, -0.10, 0.80), 0.07); b.kasten(G * _an(Vector3(0, -0.24, 0.10)), Vector3(0.24, 0.22, 0.44), ST, Bau.METALL)
-	_praezision(G)
+	_vipergewehr(G)
 	b.kasten(G * _an(Vector3(0, -0.52, 0.30), Basis(Vector3.RIGHT, 0.16)), Vector3(0.26, 0.36, 0.40), GRAU, Bau.METALL); _schlauch([Vector3(-0.26, 1.60, 1.24), Vector3(-0.52, 1.96, 1.16), Vector3(-0.70, 2.04, 0.56)], 0.08, GU)
 	punkte["kopf"] = t * Vector3(0, 3.0, 0)
 
@@ -445,7 +445,7 @@ func _armwaffe(F: Transform3D, x: float, s: float, l: float, art: String, i: int
 			else: b.dreh(F * _vorn(), [[0.20 * s, l - 0.14 * s], [0.24 * s, l], [0.18 * s, l + 0.10 * s], [0.01, l + 0.14 * s]], f2, Bau.LACK, 14)
 		"zwilling": _zwillingsrohr(F, x, s); _hand(H * _gr(hs), x, true); punkte[name] = F * Vector3(x * 0.46 * s, 0, -1.62 * s)
 		"mini": var M := F * _an(Vector3(0, 0, -l * 0.6)); _minigun(M, x, s * 1.06, "dreh%d" % i); punkte[name] = M * Vector3(0, 0, -2.4 * s)
-		"schwer", "emp", "klinge", "sturm":
+		"schwer", "emp", "klinge", "sturm", "praezision":
 			var W := F.basis.orthonormalized() * (Basis(Vector3.RIGHT, 0.85) if art == "klinge" else Basis())
 			if hand: _fassen(F, l, x, hs, W, s * (1.06 if art != "sturm" else 1.16), art, name); return
 			# ohne Hand: die Waffe steckt mit dem Griff in einer Halterung unter dem Arm
@@ -568,7 +568,7 @@ func _waffe(w: Transform3D, art: String, name := "") -> void:
 		"emp": _emp(w); m.z = -2.5
 		"sturm": _sturmgewehr(w); m = Vector3(0, 0.04, -2.1)
 		"schwer": _schwergewehr(w); m.z = -3.6
-		"praezision": _praezision(w); m.z = -3.8
+		"praezision": _praezision(w); m = Vector3(0, 0.02, -4.75)
 		"klinge": _klinge(w); m.z = -3.6
 		"faust": _hydraulikfaust(w, 1.0, 1.0, 1.1); m.z = -2.3
 		"rotation": _rotationskanone(w, 1.0, 1.0); m.z = -2.9
@@ -612,7 +612,24 @@ func _sturmgewehr(G: Transform3D) -> void:
 	b.dreh(G * _vorn(Vector3(0, 0.04, 0)), [[0.045, 1.30], [0.045, 1.86], [0.075, 1.88], [0.075, 2.10], [0.045, 2.12], [0.03, 2.0]], ST, Bau.METALL, 10)
 	b.riss(G, [[-0.16, -0.12, 0.06], [-0.40, -0.12, 0.06], [-0.52, -0.58, 0.06], [-0.28, -0.64, 0.06]], DK, Bau.METALL); _griffstueck(G, "sturm"); _griffstueck(G, "vorn")
 	b.dreh(G * _vorn(Vector3(0, 0.29, 0)), [[0.06, -0.26], [0.075, -0.20], [0.055, 0.0], [0.07, 0.22], [0.09, 0.30], [0.07, 0.30]], DK, Bau.METALL, 12); b.dreh(G * _vorn(Vector3(0, 0.29, 0)), [[0.07, 0.28], [0.001, 0.31]], licht, Bau.GLAS, 10, 4.0); b.kasten(G * _an(Vector3(0.115, 0.06, -0.05)), Vector3(0.03, 0.05, 0.34), licht, Bau.GLAS, 0.0, 3.0)
-func _praezision(G: Transform3D) -> void:      # Viper: schweres Gewehr, zwei Rohre uebereinander, Leuchtstreifen im Gehaeuse und zwischen den Rohren
+func _praezision(G: Transform3D) -> void:      # Handwaffe: schlanker Schaft, EIN langer duenner Lauf, grosses Zielfernrohr auf der Schiene, Zweibein angeklappt
+	b.riss(G, [[1.42, 0.04, 0.085], [1.42, -0.42, 0.085], [1.24, -0.44, 0.09], [0.52, -0.16, 0.09], [0.40, 0.06, 0.10], [0.58, 0.14, 0.09], [1.30, 0.14, 0.085]], f1); b.riss(G, [[1.50, 0.12, 0.10], [1.50, -0.44, 0.10], [1.41, -0.44, 0.10], [1.41, 0.12, 0.10]], DK, Bau.METALL)
+	b.riss(G, [[0.92, 0.24, 0.07], [0.72, 0.14, 0.07], [1.22, 0.14, 0.07], [1.22, 0.24, 0.07]], DK, Bau.METALL)
+	b.riss(G, [[0.56, 0.16, 0.12], [0.40, 0.22, 0.14], [-0.92, 0.22, 0.14], [-1.02, 0.14, 0.13], [-1.02, -0.14, 0.13], [-0.70, -0.20, 0.14], [0.36, -0.20, 0.14], [0.56, -0.08, 0.12]], GRAU, Bau.METALL)
+	b.riss(G, [[-1.00, 0.13, 0.11], [-2.20, 0.10, 0.09], [-2.30, 0.03, 0.08], [-2.20, -0.11, 0.09], [-1.00, -0.16, 0.12]], f1)
+	b.riss(G, [[-0.26, -0.18, 0.09], [-0.66, -0.18, 0.09], [-0.70, -0.52, 0.09], [-0.32, -0.56, 0.09]], DK, Bau.METALL)
+	for x in [-1.0, 1.0]:
+		b.kasten(G * _an(Vector3(x * 0.145, 0.05, -0.42)), Vector3(0.03, 0.06, 0.62), licht, Bau.GLAS, 0.0, 2.6)
+		b.stab(G * Vector3(x * 0.10, -0.12, -2.10), G * Vector3(x * 0.13, -0.17, -1.22), 0.032, ST, Bau.METALL, 6)
+	b.dreh(G * _vorn(Vector3(0, 0.02, 0)), [[0.095, 2.20], [0.095, 2.46], [0.062, 2.52], [0.052, 4.30]], DK, Bau.METALL, 12)
+	b.dreh(G * _vorn(Vector3(0, 0.02, 0)), [[0.05, 4.24], [0.10, 4.28], [0.10, 4.42], [0.07, 4.44], [0.07, 4.49], [0.10, 4.51], [0.10, 4.70], [0.045, 4.72], [0.04, 4.50]], ST, Bau.METALL, 12)
+	b.kasten(G * _an(Vector3(0, 0.25, -0.28)), Vector3(0.12, 0.06, 1.16), DK, Bau.METALL)
+	for z in [0.10, -0.62]: b.kasten(G * _an(Vector3(0, 0.34, z)), Vector3(0.10, 0.18, 0.12), ST, Bau.METALL)
+	b.dreh(G * _vorn(Vector3(0, 0.52, 0)), [[0.09, -0.52], [0.135, -0.48], [0.135, -0.26], [0.085, -0.16], [0.085, 0.50], [0.175, 0.72], [0.175, 1.06], [0.145, 1.06]], DK, Bau.METALL, 16); b.dreh(G * _vorn(Vector3(0, 0.52, 0)), [[0.15, 1.02], [0.08, 1.04], [0.001, 1.05]], licht, Bau.GLAS, 16, 3.4)
+	b.dreh(G * _an(Vector3(0, 0.58, -0.16)), [[0.07, 0.0], [0.07, 0.12], [0.001, 0.13]], ST, Bau.METALL, 10)
+	b.stab(G * Vector3(0.12, 0.10, 0.22), G * Vector3(0.34, 0.02, 0.30), 0.03, ST, Bau.METALL, 6); b.dreh(G * _an(Vector3(0.35, 0.015, 0.30)), [[0.001, -0.06], [0.055, -0.03], [0.055, 0.03], [0.001, 0.06]], DK, Bau.METALL, 8)
+	_griffstueck(G, "praezision")
+func _vipergewehr(G: Transform3D) -> void:      # Viper: schweres Gewehr, zwei Rohre uebereinander, Leuchtstreifen im Gehaeuse und zwischen den Rohren
 	var V := G * _vorn(); var OR := Color(1.0, 0.42, 0.06)
 	b.facett(V, [[-1.30, Bau.acht(0.16, 0.22, 0.05)], [-1.16, Bau.acht(0.24, 0.32, 0.07)], [-0.62, Bau.acht(0.25, 0.30, 0.07)], [-0.50, Bau.acht(0.20, 0.24, 0.05)]], f2)
 	b.facett(V, [[-0.56, Bau.acht(0.24, 0.30, 0.07)], [-0.40, Bau.acht(0.33, 0.40, 0.10)], [0.62, Bau.acht(0.33, 0.40, 0.10)], [0.86, Bau.acht(0.27, 0.35, 0.08)]], GRAU, Bau.METALL)
