@@ -8,10 +8,11 @@
 #                                                                       Sommer mit und ohne das Einfaerben gewaehlter Fassaden
 #                                                                       (GU-45v: kein Haus ist gefaerbt, Baeume und alles andere
 #                                                                       muessen bildgleich sein)
-#   bilderprobe.sh <godot> <projektordner> <ausgabeordner> durchwege   A 1.66.1 (GU-29): je Weg der Mess-Fassung (DurchWege) ein Lauf
-#                                                                       wie am Lenovo (Godot ohne Tiefen-Vorpass, override.cfg), das
-#                                                                       naechste Haus durchsichtig; alle vier Laeufe muessen bildgleich
-#                                                                       sein (Vergleich je Bild mit png_lesen/unterschied aus bilderprobe.py)
+#   bilderprobe.sh <godot> <projektordner> <ausgabeordner> durchsicht  A 1.67.9 (GU-45br): wie am Lenovo (Godot ohne Tiefen-Vorpass,
+#                                                                       override.cfg), das naechste Haus durchsichtig, je zwei Feste und
+#                                                                       Stufen: ohne discard (neu), mit discard (--durch-discard, Weg bis
+#                                                                       A 1.67.8) und ohne Durchsicht; Tor bilderprobe.py durchsicht
+#                                                                       (bis A 1.67.8 Satz "durchwege" je Weg der Mess-Fassung)
 # Je Lauf ein Unterordner <fest>_<jahreszeit>_<stufe> mit den Bildern und bilder.txt; Vergleich: bilderprobe.py.
 # A 1.67.1 (Sammelliste 616): steht im Protokoll eines Laufs eine Fehlerzeile, ist die Probe rot (Rueckgabe 1), auch wenn
 # alle Bilder da sind (vorher blieben 417 Ausnahmen an Ostern unbemerkt). Die Vorversion laeuft mit ihrem eigenen Skript.
@@ -59,10 +60,16 @@ case "$satz" in
     lauf weihnachten_winter_mittel_gegenprobe --fest weihnachten --jahreszeit winter --stufe mittel --bilderprobe-gegenprobe
     lauf kein_sommer_mittel --fest kein --jahreszeit sommer --stufe mittel
     lauf kein_sommer_mittel_ohne_fassade --fest kein --jahreszeit sommer --stufe mittel --ohne-fassadenfarbe ;;
-  durchwege)
+  durchsicht)
     printf '[rendering]\n\ndriver/depth_prepass/enable=false\n' > "$p/override.cfg"
-    for w in 1 2 3 4; do lauf weg$w --fest weihnachten --jahreszeit winter --stufe niedrig --bilderprobe-durchsicht --durch-weg $w; done
-    rm -f "$p/override.cfg" ;;
+    for f in "weihnachten winter niedrig" "kein sommer mittel"; do
+      set -- $f
+      lauf "neu/$1_$2_$3" --fest "$1" --jahreszeit "$2" --stufe "$3" --bilderprobe-durchsicht
+      lauf "discard/$1_$2_$3" --fest "$1" --jahreszeit "$2" --stufe "$3" --bilderprobe-durchsicht --durch-discard
+      lauf "ohne/$1_$2_$3" --fest "$1" --jahreszeit "$2" --stufe "$3" --bilderprobe-durchsicht --ohne-durchsicht
+    done
+    rm -f "$p/override.cfg"
+    python3 -I "$(dirname "$0")/bilderprobe.py" durchsicht "$aus/neu" "$aus/discard" "$aus/ohne" "$aus/vergleich" || fehler=1 ;;
   *) echo "Satz unbekannt: $satz"; exit 2 ;;
 esac
 exit $fehler

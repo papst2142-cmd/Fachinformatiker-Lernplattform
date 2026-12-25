@@ -169,7 +169,7 @@ public partial class Haupt
         var m = DaAbstaende[_daNr];
         var (ohne, mit) = (DaWert(_daOhne, 0.5), DaWert(_daMit, 0.5));
         GD.Print(string.Create(inv,
-            $"DURCHSICHTABSTAND {m:0.0} m: Bildanteil Haus {_daAnteil * 100:0} %, ohne Mitte {ohne:0.0} ms (10 % {DaWert(_daOhne, 0.1):0.0}, 90 % {DaWert(_daOhne, 0.9):0.0}), mit Mitte {mit:0.0} ms (10 % {DaWert(_daMit, 0.1):0.0}, 90 % {DaWert(_daMit, 0.9):0.0}), Faktor {mit / ohne:0.00}, Hausteile {_durchTeile}, Dreiecke Haus {_durchDreiecke}, im Bild ohne {_daDreieckeOhne:0} mit {_daDreieckeMit:0}, Aufrufe ohne {_daAufrufeOhne:0} mit {_daAufrufeMit:0}, Vorpass {(VorpassFuerDurchsicht() ? "an" : "aus")}"));
+            $"DURCHSICHTABSTAND {m:0.0} m: Bildanteil Haus {_daAnteil * 100:0} %, ohne Mitte {ohne:0.0} ms (10 % {DaWert(_daOhne, 0.1):0.0}, 90 % {DaWert(_daOhne, 0.9):0.0}), mit Mitte {mit:0.0} ms (10 % {DaWert(_daMit, 0.1):0.0}, 90 % {DaWert(_daMit, 0.9):0.0}), Faktor {mit / ohne:0.00}, Hausteile {_durchTeile}, Dreiecke Haus {_durchDreiecke}, im Bild ohne {_daDreieckeOhne:0} mit {_daDreieckeMit:0}, Aufrufe ohne {_daAufrufeOhne:0} mit {_daAufrufeMit:0}, Weg {(DurchDiscard ? "discard" : "ohne discard")}"));
         _sm!.Punkt(string.Create(inv, $"Durchsicht Abstand {m:0.0} m ohne"), ohne);
         _sm.Punkt(string.Create(inv, $"Durchsicht Abstand {m:0.0} m mit"), mit);
     }
