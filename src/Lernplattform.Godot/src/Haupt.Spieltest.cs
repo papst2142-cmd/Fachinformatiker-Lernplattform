@@ -3,6 +3,7 @@ using Lernplattform.Core.Daten;
 using Lernplattform.Core.Spiel;
 using Lernplattform.Core.Spiel.Probe;
 using Lernplattform.GodotTeil;
+using Lernplattform.GodotEngine;
 
 namespace Lernplattform.GodotSpiel;
 
@@ -208,6 +209,6 @@ public partial class Haupt
         _testHandy = false;
         _testEingabe = false;
         GD.Print("SPIELTEST " + text);
-        GetTree().Quit(text.StartsWith("OK", StringComparison.Ordinal) ? 0 : 1);
+        GodotEnde.Beenden(GetTree(), text.StartsWith("OK", StringComparison.Ordinal) ? 0 : 1);
     }
 }

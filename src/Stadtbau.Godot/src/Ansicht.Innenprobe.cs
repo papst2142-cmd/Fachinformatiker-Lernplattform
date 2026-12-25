@@ -3,6 +3,7 @@ using Godot;
 using Lernplattform.Core.Spiel;
 using Lernplattform.Core.Stadtbau;
 using Stadtbau.Core;
+using Lernplattform.GodotEngine;
 
 namespace Stadtbau.GodotWerkzeug;
 
@@ -92,7 +93,7 @@ public partial class Ansicht
                 {
                     Speichern(ordner, "i2_frisch.png");
                     GD.Print(string.Create(CultureInfo.InvariantCulture, $"INNENPROBE OK frisch, Raum {InnenMs:0} ms"));
-                    GetTree().Quit(0);
+                    GodotEnde.Beenden(GetTree(), 0);
                     return;
                 }
                 GD.Print(string.Create(CultureInfo.InvariantCulture, $"INNENPROBE erstes Oeffnen {InnenMs:0} ms"));
@@ -119,7 +120,7 @@ public partial class Ansicht
                 }
                 if (!AlleArgs().Contains("--innenprobe-leisten"))
                 {
-                    GetTree().Quit(0);
+                    GodotEnde.Beenden(GetTree(), 0);
                     return;
                 }
                 IpWeiter();
@@ -132,7 +133,7 @@ public partial class Ansicht
                 GD.Print(string.Create(CultureInfo.InvariantCulture, $"INNENPROBE Moebel {(_ip == 11 ? "verschieben" : _ip == 12 ? "drehen" : "loeschen")} {InnenMs:0} ms"));
                 if (_ip == 13)
                 {
-                    GetTree().Quit(0);
+                    GodotEnde.Beenden(GetTree(), 0);
                     return;
                 }
                 IpMoebel(p, _ip == 11 ? g => g.Drehen() : g => g.Loeschen());
@@ -145,7 +146,7 @@ public partial class Ansicht
             case 4 when IpGewartet(60):
                 Speichern(ordner, "i3_leisten.png");
                 GD.Print("INNENPROBE Bilder mit Leisten fertig");
-                GetTree().Quit(0);
+                GodotEnde.Beenden(GetTree(), 0);
                 return;
         }
     }
@@ -182,7 +183,7 @@ public partial class Ansicht
             if (_ipRaum >= _ipRaeume.Count)
             {
                 GD.Print($"INNENPROBE OK {_ipRaeume.Count} Raeume des Spiels");
-                GetTree().Quit(_ipRaeume.Count > 0 ? 0 : 1);
+                GodotEnde.Beenden(GetTree(), _ipRaeume.Count > 0 ? 0 : 1);
                 return;
             }
             InnenOeffnen(_ipRaeume[_ipRaum].Schluessel);
@@ -297,6 +298,6 @@ public partial class Ansicht
     private void InnenFehler(string text)
     {
         GD.PrintErr("INNENPROBE FEHLER " + text);
-        GetTree().Quit(1);
+        GodotEnde.Beenden(GetTree(), 1);
     }
 }

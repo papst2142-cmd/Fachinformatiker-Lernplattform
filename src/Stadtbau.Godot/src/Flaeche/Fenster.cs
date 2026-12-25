@@ -4,6 +4,7 @@ using Lernplattform.Core.Spiel.Ton;
 using Stadtbau.Core;
 using Stadtbau.Oberflaeche;
 using B = Stadtbau.Bausteine;
+using Lernplattform.GodotEngine;
 
 namespace Stadtbau.GodotWerkzeug.Flaeche;
 
@@ -111,7 +112,7 @@ internal sealed partial class Fenster(string[] argumente) : Node, Messung.IFenst
     void Messung.IFenster.Beenden(int rueckgabe)
     {
         _beendet = true;
-        GetTree().Quit(rueckgabe);
+        GodotEnde.Beenden(GetTree(), rueckgabe);
     }
 
     /// <summary>Das Startprogramm im Paket (Windows): es sucht nach Updates und spielt sie ein; null = nicht aus dem Paket.</summary>
@@ -137,7 +138,7 @@ internal sealed partial class Fenster(string[] argumente) : Node, Messung.IFenst
                 geraet();
                 return;
             }
-            GetTree().Quit();
+            GodotEnde.Beenden(GetTree());
         }
     }
 

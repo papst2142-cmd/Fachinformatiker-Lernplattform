@@ -1,6 +1,7 @@
 using System.Globalization;
 using Godot;
 using Lernplattform.Core.Spiel.Probe;
+using Lernplattform.GodotEngine;
 
 namespace Lernplattform.GodotSpiel;
 
@@ -147,6 +148,6 @@ public partial class Haupt
         _gpNr = -1;
         GD.Print("GUCKLOCH_PROBE " + text);
         AustauschEnde("zurueck");
-        GetTree().Quit(text.StartsWith("OK", StringComparison.Ordinal) ? 0 : 1);
+        GodotEnde.Beenden(GetTree(), text.StartsWith("OK", StringComparison.Ordinal) ? 0 : 1);
     }
 }

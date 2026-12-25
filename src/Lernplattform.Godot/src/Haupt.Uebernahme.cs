@@ -1,5 +1,6 @@
 using Godot;
 using Lernplattform.GodotTeil;
+using Lernplattform.GodotEngine;
 
 namespace Lernplattform.GodotSpiel;
 
@@ -64,7 +65,7 @@ public partial class Haupt
         if (durchreichen)
         {
             GD.Print("UEBERNAHME neuer Prozess " + pid + " gestartet, dieser endet sofort (Fenster davor bleibt oben)");
-            GetTree().Quit();
+            GodotEnde.Beenden(GetTree());
             return true;
         }
         GD.Print("UEBERNAHME neuer Prozess " + pid + " gestartet, warte");
@@ -85,7 +86,7 @@ public partial class Haupt
         {
             GD.Print("UEBERNAHME " + (fertig ? "fertig" : "ohne Meldung nach 15 s") + ", alter Prozess endet");
             _uebergibtAb = double.MaxValue;
-            GetTree().Quit();
+            GodotEnde.Beenden(GetTree());
         }
         return true;
     }

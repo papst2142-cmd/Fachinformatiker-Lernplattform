@@ -6,7 +6,13 @@
 #   starttest.sh <godot> <projektordner> <ausgabeordner>
 #   starttest.sh <exportiertes Spiel> - <ausgabeordner>   (Welle 2, GP-58: derselbe Test mit dem Export, z. B. spiel/Spiel aus dem
 #     Linux-Paket; ohne --path, Godot laeuft wie aus der App)
+#   starttest.sh <exportiertes Spiel> - <ausgabeordner> --leck-gegenprobe   (Weisung GU-45bl 2a): eine Runde mit --ende-leck-probe
+#     (GodotEnde laesst absichtlich einen Knoten liegen); gruen nur, wenn die Leck-Pruefung dabei rot wird (kein falsches Gruen)
+# GU-45bl 2a (Meldung GU-93, Lauf 1766): stdout je Runde in runde<n>.log, stderr getrennt in runde<n>.err; die Messzeilen werden nur
+#   auf stdout gesucht (eine Godot-Warnung auf stderr kann sie nicht mehr zerschneiden). Rot, wer im stderr "ObjectDB instances
+#   were leaked at exit" oder "resources still in use at exit" mit Zahl > 0 hat (leckpruefung.py).
 set -uo pipefail
+L=$(dirname "$(realpath "$0")")/leckpruefung.py
 G=$1; aus=$(realpath -m "$3")
 if [ "$2" = "-" ]; then G=$(realpath "$G"); p=$(dirname "$G"); pfad=(); else p=$(realpath "$2"); pfad=(--path .); fi
 a="$aus/austausch/godot"; rm -rf "$aus"; mkdir -p "$a"
@@ -15,14 +21,19 @@ rm -f "$HOME/.local/share/godot/app_userdata/Fachinformatiker Lernplattform Spie
 runde() { # $1 Name, $2 weitere Schalter (GU-15 Schritt 2: Runde 1 rechnet die Stadt, dort auch die Teilbau-Probe)
   rm -f "$a/ende.txt" "$a/rueckgabe.json"
   local s=$SECONDS
-  (cd "$p" && "$G" ${pfad[@]+"${pfad[@]}"} --resolution 1280x720 -- --austausch "$a" --ende-nach 8 --pruefsummen "$aus/pruefsummen.txt" ${2:-} >> "$aus/$1.log" 2>&1 &)
+  (cd "$p" && "$G" ${pfad[@]+"${pfad[@]}"} --resolution 1280x720 -- --austausch "$a" --ende-nach 8 --pruefsummen "$aus/pruefsummen.txt" ${2:-} >> "$aus/$1.log" 2>> "$aus/$1.err" &)
   # Godot startet sich fuer die Messung selbst neu: auf ende.txt warten (hoechstens 6 Minuten)
   while [ ! -f "$a/ende.txt" ] && [ $((SECONDS - s)) -lt 360 ]; do sleep 2; done
   echo "$1: $((SECONDS - s)) s, ende.txt $(test -f "$a/ende.txt" && echo da || echo FEHLT)"
   sleep 3; pkill -f "$G .*--resolution" || true   # nur das Spiel, nie dieses Skript (seine Zeile nennt $G auch)
 }
+if [ "${4:-}" = "--leck-gegenprobe" ]; then
+  runde runde1 --ende-leck-probe
+  python3 -I "$L" "$aus" gegenprobe; exit $?
+fi
 runde runde1 --stadtteile-pruefen
 runde runde2
+grep -hE "ERROR|WARNING" "$aus"/runde*.err | cut -c1-400
 grep -hE "GRAFIKWEG|AUSTAUSCH|Stadt gerechnet|^Schere|Abgesenkt|Tuerplatten|Tuerwege|Wege-Stoss|Modelle:|Bodenflicken:|Teilbau:|Parks:|Laden \(ms\)|STADT_FEHLER|ERROR" "$aus"/runde*.log | cut -c1-400
 echo "== grafikweg.json"; cat "$a/grafikweg.json"; echo; echo "== rueckgabe.json"; cat "$a/rueckgabe.json"; echo
 echo "== Netze: $(wc -l < "$aus/pruefsummen.txt" 2>/dev/null)"
@@ -106,3 +117,6 @@ print(f"Weg {g['weg']}, OpenGL {g['opengl']}, Vulkan {g['vulkan']}; Runde 2 ohne
 print("ERGEBNIS: " + ("gruen" if ok else "rot"))
 sys.exit(0 if ok else 1)
 PY
+st=$?
+python3 -I "$L" "$aus" pruefen; lk=$?
+if [ $st = 0 ] && [ $lk = 0 ]; then echo "ERGEBNIS gesamt: gruen"; else echo "ERGEBNIS gesamt: rot"; exit 1; fi
