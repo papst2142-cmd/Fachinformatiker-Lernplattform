@@ -117,18 +117,26 @@ public sealed partial class Neustart
         }
     }
 
-    /// <summary>Titel oder Levelauswahl mit einem erfundenen Stand zeigen (<c>--tafel titel</c>, <c>--tafel auswahl</c>).</summary>
+    /// <summary>Titel oder Levelauswahl mit einem erfundenen Stand zeigen (<c>--tafel titel</c>, <c>auswahl</c>, <c>auswahlvoll</c>) oder eines der Bilder (<c>anfang1</c> bis <c>schluss4</c>).</summary>
     private void ProbeTafel()
     {
-        var level = _reihe.Alle.Take(2).ToDictionary(k => k, k => new LevelStand(true, 20 + (12 * (k[^1] - '0')), 20) { Karten = k[^1] == '1' ? [0, 2] : [0, 1, 2] });
+        var level = _reihe.Alle.Take(_tafelProbe == "auswahlvoll" ? 11 : 2).ToDictionary(k => k, k => new LevelStand(true, 20 + (4 * (k[^1] % 8)), 20) { Karten = k[^1] == '1' ? [0, 2] : [0, 1, 2] });
         _fortschritt = new Fortschritt { Level = level };
         if (_tafelProbe == "titel")
         {
             Titelbild();
         }
-        else if (_tafelProbe == "auswahl")
+        else if (_tafelProbe.StartsWith("auswahl", StringComparison.Ordinal))
         {
             _anzeige.Karte(_reihe, _fortschritt, _alle);
+        }
+        else
+        {
+            BilderZeigen(_tafelProbe.StartsWith("anfang", StringComparison.Ordinal), () => { });
+            for (var i = '1'; i < _tafelProbe[^1]; i++)
+            {
+                _anzeige.Umblaettern();
+            }
         }
     }
 

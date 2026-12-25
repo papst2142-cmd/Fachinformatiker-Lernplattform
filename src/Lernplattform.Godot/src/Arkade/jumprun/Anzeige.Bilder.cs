@@ -47,17 +47,7 @@ internal sealed partial class Anzeige
             _satzTafel.AddChild(_satz);
             _ueberspringen = Knopf(_seite, BilderEnde);
             _ueberspringen.Text = "Überspringen";
-            _umblaettern = Knopf(_seite, () =>
-            {
-                if (++_seitenNr >= _seiten.Count)
-                {
-                    BilderEnde();
-                }
-                else
-                {
-                    Seite();
-                }
-            });
+            _umblaettern = Knopf(_seite, Umblaettern);
             _umblaettern.Text = "Weiter";
         }
         (_seiten, _seitenNr, _danach) = (seiten, 0, danach);
@@ -66,6 +56,18 @@ internal sealed partial class Anzeige
         _seite.Visible = true;
         Seite();
         _umblaettern.GrabFocus();
+    }
+
+    public void Umblaettern()
+    {
+        if (++_seitenNr >= _seiten.Count)
+        {
+            BilderEnde();
+        }
+        else
+        {
+            Seite();
+        }
     }
 
     private void Seite() => (_seitenbild.Texture, _satz.Text) = _seiten[_seitenNr];

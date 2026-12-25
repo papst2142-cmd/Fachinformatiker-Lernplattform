@@ -132,7 +132,10 @@ public sealed partial class Neustart : ArkadeSpiel
         _klang.Musik(anfang ? "4" : "5");
         _anzeige.Bilder([.. (anfang ? Anfangsbilder : Schlussbilder).Select((satz, i) => (GD.Load<Texture2D>($"{_ordner}/grafik/bilder/{(anfang ? "anfang" : "schluss")}{i + 1}.jpg"), satz))], () =>
         {
-            _klang.Musik(Musikwelt);
+            if (anfang)
+            {
+                _klang.Musik(Musikwelt);
+            }
             danach();
         });
     }

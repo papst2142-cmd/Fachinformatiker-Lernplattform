@@ -473,7 +473,7 @@ internal sealed partial class Anzeige : CanvasLayer
             }
             Haupt._titel.Visible = true;
             // eine Tafel hinter allem, damit Schrift und Zeichen vor jeder Wand lesbar sind
-            var waffe = l.WaffeNr >= 0 ? l.Werte.Waffen[l.WaffeNr].Name + (Ruht ? ": ruht" : Feuer ? ": schießt" : "") : "";
+            var waffe = l.WaffeNr >= 0 ? l.Werte.Waffen[l.WaffeNr].Name + (l.Geschafft ? "" : Ruht ? ": ruht" : Feuer ? ": schießt" : "") : "";
             var breit = Math.Max((150 + (l.HerzenMax * 36)) * m, (waffe.Length > 0 ? 32 * m : 0) + schrift.GetStringSize(waffe, HorizontalAlignment.Left, -1, Haupt.Groesse(20)).X + (12 * m));
             breit = l.PingGestoert ? Math.Max(breit, (176 + (l.PingMax * 28)) * m) : breit;
             var titel = schrift.GetStringSize(Haupt._titel.Text, HorizontalAlignment.Left, -1, Haupt.Groesse(26)).X + (36 * m);

@@ -221,7 +221,7 @@ internal static class Formen
     }
 
     /// <summary>Der Ring von NULL aus vierzehn Bloecken, Ursprung in der Mitte, vorn = +Z; an drei Stellen sitzen Fassungen fuer die Sicherungen.</summary>
-    public static ArrayMesh NullRing(float radius)
+    public static ArrayMesh NullRing(float radius, bool gut)
     {
         var st = Neu();
         const int bloecke = 14;
@@ -233,7 +233,7 @@ internal static class Formen
             var lang = radius * Mathf.Tau / bloecke;
             Dazu(st, new BoxMesh { Size = new(1, lang * 0.93f, 1.1f) }, new("454052"), Lage(radius, 0, 0));
             Dazu(st, new BoxMesh { Size = new(0.62f, lang * 0.6f, 0.12f) }, new("2a2632"), Lage(radius - 0.08f, 0, 0.56f));
-            Dazu(st, new BoxMesh { Size = new(0.12f, lang * 0.72f, 0.1f) }, Leucht(new("ff4a24")), Lage(radius + 0.36f, 0, 0.56f));
+            Dazu(st, new BoxMesh { Size = new(0.12f, lang * 0.72f, 0.1f) }, Leucht(gut ? Tuerkis : new("ff4a24")), Lage(radius + 0.36f, 0, 0.56f));
             Dazu(st, new CylinderMesh { TopRadius = 0.07f, BottomRadius = 0.07f, Height = 0.1f, RadialSegments = 8, Rings = 1 }, new("d8d2e0"), new(Basis.FromEuler(new(Mathf.Pi / 2, 0, 0)), (dreh * new Vector3(radius - 0.36f, lang * 0.36f, 0)) + new Vector3(0, 0, 0.58f)));
         }
         // Kabel vom Ring zum Auge
@@ -267,13 +267,13 @@ internal static class Formen
     }
 
     /// <summary>Greifhand von NULL, Ursprung = Mitte der Unterkante; oben eine flache Platte, auf der man stehen kann.</summary>
-    public static ArrayMesh NullHand(float halb, float hoch)
+    public static ArrayMesh NullHand(float halb, float hoch, bool gut)
     {
         var st = Neu();
         Dazu(st, new CylinderMesh { TopRadius = halb, BottomRadius = halb * 0.8f, Height = 0.3f, RadialSegments = 16, Rings = 1 }, new("8f8894"), new(Basis.Identity, new(0, hoch - 0.15f, 0)));
         Dazu(st, new CylinderMesh { TopRadius = halb + 0.02f, BottomRadius = halb + 0.02f, Height = 0.08f, RadialSegments = 16, Rings = 1 }, Leucht(Tuerkis), new(Basis.Identity, new(0, hoch - 0.12f, 0)));
         Dazu(st, new SphereMesh { Radius = 0.62f, Height = 1.24f, RadialSegments = 16, Rings = 8 }, new("26222e"), new(Basis.Identity, new(0, hoch - 0.85f, 0)));
-        Dazu(st, new SphereMesh { Radius = 0.24f, Height = 0.48f, RadialSegments = 10, Rings = 5 }, Leucht(new("ff4a24")), new(Basis.Identity, new(0, hoch - 1.25f, 0.42f)));
+        Dazu(st, new SphereMesh { Radius = 0.24f, Height = 0.48f, RadialSegments = 10, Rings = 5 }, Leucht(gut ? Tuerkis : new("ff4a24")), new(Basis.Identity, new(0, hoch - 1.25f, 0.42f)));
         for (var i = 0; i < 4; i++)
         {
             var w = (i * Mathf.Pi / 2) + (Mathf.Pi / 4);

@@ -166,7 +166,8 @@ func sterne(tief: float) -> void:
 		ball(g, Vector3(zufall.randf_range(-190, 190), zufall.randf_range(-60, 190), tief + zufall.randf_range(-20, 20)), m).mesh.radial_segments = 6
 
 
-func schein(ort: Vector3, groesse: float, farbe: Color, wie: float) -> void:
+func schein(ort: Vector3, groesse: float, ton: Color, wie: float) -> void:
+	var farbe := ton.srgb_to_linear()
 	var g := Gradient.new()
 	g.set_color(0, Color(farbe, wie))
 	g.set_color(1, Color(farbe, 0))
@@ -341,7 +342,7 @@ func nachtweih(grafik: String, ort: Vector3, dreh: float, m: Material) -> Node3D
 
 func geburt(grafik: String) -> void:
 	kamera.fov = 36
-	kamera.look_at_from_position(Vector3(2.8, 1.7, 9.0), Vector3(0.7, 2.35, 0))
+	kamera.look_at_from_position(Vector3(2.8, 1.7, 9.0), Vector3(0.7, 1.95, 0))
 	umgebung.ambient_light_energy = 0.25
 	halle(ROT)
 	auge(Vector3(-0.9, 4.7, -3.2), 1.0, ROT)

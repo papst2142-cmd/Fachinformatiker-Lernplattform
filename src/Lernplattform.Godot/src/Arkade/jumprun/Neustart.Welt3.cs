@@ -39,11 +39,11 @@ public sealed partial class Neustart
             return _kanzel;
         }
         _ringFarbe = _station.Shader("form");
-        var ring = new MeshInstance3D { Name = "Null", Mesh = Formen.NullRing(NullRadius), MaterialOverride = _ringFarbe, Position = new((g.Von + g.Bis) / 2, g.Y, NullTiefe) };
+        var ring = new MeshInstance3D { Name = "Null", Mesh = Formen.NullRing(NullRadius, false), MaterialOverride = _ringFarbe, Position = new((g.Von + g.Bis) / 2, g.Y, NullTiefe) };
         _welt.AddChild(ring);
         _auge = new MeshInstance3D { Name = "Auge", Mesh = Formen.NullAuge(false), MaterialOverride = _station.Shader("form") };
         ring.AddChild(_auge);
-        Gliedmassen(2, Formen.NullHand(Lauf.ArmHalb, Lauf.ArmHoch));
+        Gliedmassen(2, Formen.NullHand(Lauf.ArmHalb, Lauf.ArmHoch, false));
         return ring;
     }
 
@@ -278,6 +278,8 @@ public sealed partial class Neustart
         {
             _nullGut = true;
             _auge!.Mesh = Formen.NullAuge(true);
+            _auge.GetParent<MeshInstance3D>().Mesh = Formen.NullRing(NullRadius, true);
+            _enden!.Mesh = Formen.NullHand(Lauf.ArmHalb, Lauf.ArmHoch, true);
             _klang.Spielen(Was.Ziel);
             _klang.Musik("5");
             _strom = _stromZiel = 9999;
