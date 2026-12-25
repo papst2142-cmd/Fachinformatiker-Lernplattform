@@ -812,7 +812,8 @@ public sealed partial class AeProben : Node
         }
         else if (_ohneLeuchtfeuer)
         {
-            Zeile(s.Niederlage && s.Nacht == 2 ? "PROBE Gegenprobe ohne Leuchtfeuer: Lager faellt in Nacht 2, wie verlangt" : $"FEHLER: Gegenprobe ohne Leuchtfeuer: Lager faellt nicht in Nacht 2 (Niederlage {s.Niederlage}, Nacht {s.Nacht}, Sieg {s.Sieg})");
+            // Weisung AE-33 Antwort 1a: so, wie das Spiel ist: ohne Leuchtfeuer kein Sieg, das Lager faellt spaetestens in Nacht 3
+            Zeile(!s.Sieg && s.Niederlage && s.Nacht <= 3 ? $"PROBE Gegenprobe ohne Leuchtfeuer: kein Sieg, Lager faellt in Nacht {s.Nacht}, wie verlangt" : $"FEHLER: Gegenprobe ohne Leuchtfeuer: Sieg {s.Sieg}, Niederlage {s.Niederlage}, Nacht {s.Nacht} (verlangt: kein Sieg, Lager faellt spaetestens in Nacht 3)");
         }
         else if (s.Sieg)
         {

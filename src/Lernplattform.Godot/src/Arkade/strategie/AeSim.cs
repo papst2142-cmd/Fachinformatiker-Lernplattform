@@ -547,7 +547,7 @@ public sealed class AeSim
         }
         if (AufWeg(p) && art is not (GebArt.Leuchtfeuer or GebArt.Palisade or GebArt.Tor or GebArt.Vorposten or GebArt.Wachturm))
         {
-            return "Hier fuehrt der Weg entlang";
+            return "Hier führt der Weg entlang";
         }
         if (Flach(p, AeKarte.Pass) < 6 || Flach(p, AeKarte.Obelisk) < 7 || Flach(p, AeKarte.Runenstein) < 2.5f || Flach(p, AeKarte.Ahnenstein) < 2.5f)
         {
@@ -871,7 +871,7 @@ public sealed class AeSim
         var gs = S.Gebaeude.Where(g => g.Fertig && Flach(g.Pos, t.Pos) < 10).ToList();
         if (gs.Count == 0)
         {
-            return "Kein Gebaeude in der Naehe";
+            return "Kein Gebäude in der Nähe";
         }
         foreach (var g in gs)
         {
@@ -1230,7 +1230,7 @@ public sealed class AeSim
             p.Rueckruf = -1;
             p.Tun = Tun.Steht;
             Ereignisse.Add(new("held_faellt", p.Pos));
-            Feldbuch($"{Name(p.Beruf)} ist umgefallen. Am Lagerfeuer kann man sie zurueckrufen.");
+            Feldbuch($"{Name(p.Beruf)} ist umgefallen. Am Lagerfeuer kann man sie zurückrufen.");
             return;
         }
         S.Leute.Remove(p);
@@ -1240,10 +1240,10 @@ public sealed class AeSim
     public static string Name(Beruf b) => b switch
     {
         Beruf.Arbeiter => "Arbeiter",
-        Beruf.Traeger => "Traeger",
+        Beruf.Traeger => "Träger",
         Beruf.Speer => "Speerwache",
         Beruf.Armbrust => "Armbrustwache",
-        Beruf.Laterne => "Laternentraeger",
+        Beruf.Laterne => "Laternenträger",
         Beruf.Kartografin => "Die Kartografin",
         Beruf.Professor => "Der Professor",
         _ => "Der Techniker",
@@ -1555,7 +1555,7 @@ public sealed class AeSim
         {
             Hindernis(g);
             Backen();
-            Feldbuch("Die Holzbruecke steht. Der Weg nach Norden ist offen.");
+            Feldbuch("Die Holzbrücke steht. Der Weg nach Norden ist offen.");
         }
         if (g.Art == GebArt.Lager2)
         {
@@ -1728,7 +1728,7 @@ public sealed class AeSim
         if (f.Name == "Runenstein")
         {
             S.BrueckePlan = true;
-            Feldbuch("Fund: Runenstein am Fluss. Die Ritzung zeigt eine Balkenbruecke. Neuer Bauplan: Holzbruecke.");
+            Feldbuch("Fund: Runenstein am Fluss. Die Ritzung zeigt eine Balkenbrücke. Neuer Bauplan: Holzbrücke.");
             Ereignisse.Add(new("bauplan_frei", f.Pos));
         }
     }
@@ -2012,7 +2012,7 @@ public sealed class AeSim
             r.Versiegelt = true;
             GebaeudeGeaendert = true;
             Ereignisse.Add(new("versiegelt", r.Pos));
-            Feldbuch($"Das Licht hat die Nacht ueber gehalten: der Schattenriss im {(r.Name == "Ost" ? "Osten" : "Westen")} ist versiegelt.");
+            Feldbuch($"Das Licht hat die Nacht über gehalten: der Schattenriss im {(r.Name == "Ost" ? "Osten" : "Westen")} ist versiegelt.");
             Protokoll?.Invoke($"RISS {r.Name} versiegelt Tag {Tag} Zeit {S.Zeit:0}");
         }
         foreach (var r in S.Risse)
@@ -2038,7 +2038,7 @@ public sealed class AeSim
         {
             S.AhnensteinBesetzt = true;
             GebaeudeGeaendert = true;
-            Feldbuch("Fund: Der Ahnenstein leuchtet. Er gibt Lichtkristall und bewacht den Riss im Westen: haelt sein Licht eine Nacht lang, ist der Riss am Morgen zu.");
+            Feldbuch("Fund: Der Ahnenstein leuchtet. Er gibt Lichtkristall und bewacht den Riss im Westen: hält sein Licht eine Nacht lang, ist der Riss am Morgen zu.");
             Ereignisse.Add(new("ahnenstein", stein));
         }
         if (S.AhnensteinBesetzt)

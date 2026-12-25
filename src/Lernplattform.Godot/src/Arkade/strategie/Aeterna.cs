@@ -143,7 +143,7 @@ public partial class Aeterna : ArkadeSpiel
         {
             Sim.AmMorgenNeu();
             PauseMenue(false);
-            Melden("Zurueck am letzten Morgen");
+            Melden("Zurück am letzten Morgen");
         };
         Oberflaeche.Verlassen = Verlassen;
     }
@@ -153,11 +153,11 @@ public partial class Aeterna : ArkadeSpiel
         // die eine Tafel mit Funktion und Tasten, in der Welt an der Landestelle (Nico: keine eingeblendeten Hinweise)
         _starttafel = new ArkadeSchild(Geraet,
         [
-            new("Fuehre die Expedition zum Obelisken", [], "Lager bauen, sammeln, Bruecke bauen, nachts ins Licht"),
-            new("Waehlen", [ArkadeBelegung.Handeln], Kontext.Touch ? "tippen, lange halten und ziehen fuer mehrere" : "ziehen fuer mehrere"),
-            new("Befehl", [ArkadeBelegung.Laterne], Kontext.Touch ? "danach tippen: gehen, faellen, bauen, angreifen" : "auf Boden, Baum, Baustelle oder Wesen"),
+            new("Führe die Expedition zum Obelisken", [], "Lager bauen, sammeln, Brücke bauen, nachts ins Licht"),
+            new("Wählen", [ArkadeBelegung.Handeln], Kontext.Touch ? "tippen, lange halten und ziehen für mehrere" : "ziehen für mehrere"),
+            new("Befehl", [ArkadeBelegung.Laterne], Kontext.Touch ? "danach tippen: gehen, fällen, bauen, angreifen" : "auf Boden, Baum, Baustelle oder Wesen"),
             new("Pause", [ArkadeBelegung.Springen], "Befehle gehen auch in der Pause"),
-            new("Uebersicht", [ArkadeBelegung.Pause]),
+            new("Übersicht", [ArkadeBelegung.Pause]),
         ], breite: 5.6f, unterkante: 0.4f);
         AddChild(_starttafel);
         // rechts neben der Landestelle: mitten im Startbild, und die Leute stehen nicht vor der Schrift
@@ -217,10 +217,10 @@ public partial class Aeterna : ArkadeSpiel
                     Melden($"Morgen, Tag {Sim.Tag}. Gespeichert.");
                     break;
                 case "bauplan_frei":
-                    Melden("Neuer Bauplan: Holzbruecke (im Baumenue)");
+                    Melden("Neuer Bauplan: Holzbrücke (im Baumenü)");
                     break;
                 case "held_faellt":
-                    Melden("Ein Forschender ist umgefallen: am Lagerfeuer zurueckrufen");
+                    Melden("Ein Forschender ist umgefallen: am Lagerfeuer zurückrufen");
                     break;
                 case "versiegelt":
                     Melden("Ein Schattenriss ist versiegelt");
@@ -346,7 +346,7 @@ public partial class Aeterna : ArkadeSpiel
                     return;
                 }
                 var n = Sim.PalisadenLinie(s, t.Boden);
-                Melden(n > 0 ? $"{n} Stuecke Palisade geplant" : "Hier kann keine Palisade stehen");
+                Melden(n > 0 ? $"{n} Stücke Palisade geplant" : "Hier kann keine Palisade stehen");
                 _ton.Spielen("bauplan");
                 Abbrechen();
                 return;
@@ -469,7 +469,7 @@ public partial class Aeterna : ArkadeSpiel
         _ende = true;
         if (Sim.S.Niederlage)
         {
-            Oberflaeche.EndeZeigen("Das Lager ist gefallen.\nDer Abschnitt beginnt am letzten Morgen neu; die Zeit laeuft weiter.",
+            Oberflaeche.EndeZeigen("Das Lager ist gefallen.\nDer Abschnitt beginnt am letzten Morgen neu; die Zeit läuft weiter.",
             [
                 ("Am letzten Morgen weiter", () => { Oberflaeche.EndeWeg(); Sim.AmMorgenNeu(); _ende = false; }),
                 ("Spiel verlassen", Verlassen),
@@ -486,7 +486,7 @@ public partial class Aeterna : ArkadeSpiel
         Oberflaeche.EndeZeigen(
             $"Der Obelisk der Wurzeln ist erwacht!\nIn der Ferne landet ein Drache.\n\nAbschnitt Flussschlucht: {AeBestenliste.Uhr(Spielzeit)}" +
             $"{(Sim.Neustarts > 0 ? $" (mit {Sim.Neustarts} Neustarts)" : "")}\nBestzeit: {AeBestenliste.Uhr(Math.Min(alteBest ?? double.MaxValue, Spielzeit))}   Platz {platz}\n\n{tabelle}",
-            [("Zurueck zur Arkadehalle", Verlassen)]);
+            [("Zurück zur Arkadehalle", Verlassen)]);
     }
 
     private void Verlassen()

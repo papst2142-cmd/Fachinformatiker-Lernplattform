@@ -84,7 +84,7 @@ public sealed partial class AeOberflaeche : CanvasLayer
         _feldbuchText = Text(fb, "", 15);
         _feldbuchText.AutowrapMode = TextServer.AutowrapMode.WordSmart;
         _feldbuchText.CustomMinimumSize = new Vector2(640 * _schrift, 0);
-        Knopf(fb, "Schliessen", () => _feldbuch.Visible = false);
+        Knopf(fb, "Schließen", () => _feldbuch.Visible = false);
         _pause = Gross(wurzel, out var pa);
         Text(pa, "Pause", 26).AddThemeColorOverride("font_color", Gold);
         var befehle = Text(pa, Uebersicht(finger), 15);
@@ -103,8 +103,8 @@ public sealed partial class AeOberflaeche : CanvasLayer
     }
 
     public static string Uebersicht(bool finger) => finger
-        ? "Tippen: Leute waehlen. Danach tippen: Befehl (gehen, faellen, bauen, angreifen, lesen). Lange halten und ziehen: mehrere waehlen. Ziehen: Karte schieben, zwei Finger: zoomen.\nBaumenue unten, Faehigkeiten links bei den Forschenden. Die Nacht kommt: Leute ins Licht bringen, Leuchtfeuer bauen."
-        : "Linke Maustaste: waehlen (ziehen fuer mehrere). Rechte Maustaste: Befehl (gehen, faellen, bauen, angreifen, lesen). Mausrad: zoomen, mittlere Taste: drehen. WASD oder Bildrand: Karte schieben.\nLeertaste: Pause an/aus (Befehle gehen auch in der Pause). B: Baumenue. Q: Spaehen (Kartografin), E: alle ins Licht, R: Reparieren (Techniker), I: Feldbuch, Tab: ganze Karte.\nController: linker Stick Zeiger, A waehlen, X Befehl, rechter Stick Karte, LT/RT zoomen, Back Pause.";
+        ? "Tippen: Leute wählen. Danach tippen: Befehl (gehen, fällen, bauen, angreifen, lesen). Lange halten und ziehen: mehrere wählen. Ziehen: Karte schieben, zwei Finger: zoomen.\nBaumenue unten, Fähigkeiten links bei den Forschenden. Die Nacht kommt: Leute ins Licht bringen, Leuchtfeuer bauen."
+        : "Linke Maustaste: wählen (ziehen für mehrere). Rechte Maustaste: Befehl (gehen, fällen, bauen, angreifen, lesen). Mausrad: zoomen, mittlere Taste: drehen. WASD oder Bildrand: Karte schieben.\nLeertaste: Pause an/aus (Befehle gehen auch in der Pause). B: Baumenü. Q: Spähen (Kartografin), E: alle ins Licht, R: Reparieren (Techniker), I: Feldbuch, Tab: ganze Karte.\nController: linker Stick Zeiger, A wählen, X Befehl, rechter Stick Karte, LT/RT zoomen, Back Pause.";
 
     // ---------------- Bausteine
     private PanelContainer Tafel(Control wurzel, Control.LayoutPreset ort, Vector2 versatz)
@@ -208,9 +208,9 @@ public sealed partial class AeOberflaeche : CanvasLayer
         GebArt.Lager1 => "Zeltlager",
         GebArt.Lager2 => "Holzlager",
         GebArt.Zelt => "Zelt",
-        GebArt.Holzfaeller => "Holzfaeller",
+        GebArt.Holzfaeller => "Holzfäller",
         GebArt.Steinbruch => "Steinbruch",
-        GebArt.Sammler => "Sammlerhuette",
+        GebArt.Sammler => "Sammlerhütte",
         GebArt.Fischer => "Fischer",
         GebArt.Vorrat => "Vorratszelt",
         GebArt.Palisade => "Palisade",
@@ -218,7 +218,7 @@ public sealed partial class AeOberflaeche : CanvasLayer
         GebArt.Wachturm => "Wachturm",
         GebArt.Leuchtfeuer => "Leuchtfeuer",
         GebArt.Vorposten => "Vorposten",
-        _ => "Holzbruecke",
+        _ => "Holzbrücke",
     };
 
     public static string WesenName(WesenArt a) => a switch
@@ -234,9 +234,9 @@ public sealed partial class AeOberflaeche : CanvasLayer
     public static string WesenInfo(WesenArt a, bool verwundbar) => a switch
     {
         WesenArt.Echse => "schnell, kommt in Rudeln",
-        WesenArt.Baum => "langsam, reisst Gebaeude ein",
+        WesenArt.Baum => "langsam, reißt Gebäude ein",
         WesenArt.Netzweber => "spinnt Netze, macht langsam",
-        WesenArt.Schwarm => "fliegt ueber den Fluss",
+        WesenArt.Schwarm => "fliegt über den Fluss",
         WesenArt.Golem => verwundbar ? "Runen erloschen: jetzt verwundbar" : "unverwundbar, solange ein Riss offen ist",
         _ => "nimmt den Mut",
     };
@@ -304,13 +304,13 @@ public sealed partial class AeOberflaeche : CanvasLayer
                 else
                 {
                     var held = p;
-                    Knopf(box, $"Zurueckrufen ({Kosten(_sim.RueckrufKosten())}, {_sim.W.RueckrufSekunden:0} s)", () => Faehigkeit?.Invoke("rueckruf:" + (int)held.Beruf));
+                    Knopf(box, $"Zurückrufen ({Kosten(_sim.RueckrufKosten())}, {_sim.W.RueckrufSekunden:0} s)", () => Faehigkeit?.Invoke("rueckruf:" + (int)held.Beruf));
                 }
                 continue;
             }
             var (titel, kennung) = b switch
             {
-                Beruf.Kartografin => ("Spaehen", "spaehen"),
+                Beruf.Kartografin => ("Spähen", "spaehen"),
                 Beruf.Professor => ("Zum Obelisken", "obelisk"),
                 _ => ("Reparieren", "reparieren"),
             };
@@ -358,13 +358,13 @@ public sealed partial class AeOberflaeche : CanvasLayer
             if (!geb.Fertig && geb.Art is not (GebArt.Lager1 or GebArt.Lager2))
             {
                 var g = geb;
-                Knopf(_knoepfe, "Abbrechen (Vorrat zurueck)", () => Faehigkeit?.Invoke("abbrechen:" + g.Id));
+                Knopf(_knoepfe, "Abbrechen (Vorrat zurück)", () => Faehigkeit?.Invoke("abbrechen:" + g.Id));
             }
             return;
         }
         if (auswahl.Count == 0)
         {
-            _auswahlText.Text = "Niemand gewaehlt";
+            _auswahlText.Text = "Niemand gewählt";
             BauKnoepfe();
             return;
         }
@@ -398,8 +398,8 @@ public sealed partial class AeOberflaeche : CanvasLayer
     {
         Tun.Sammelt => p.Last is { } l ? $"bringt {GutName((int)l)}" : "sammelt",
         Tun.Baut => "baut",
-        Tun.Traegt => "traegt",
-        Tun.Kaempft => "kaempft",
+        Tun.Traegt => "trägt",
+        Tun.Kaempft => "kämpft",
         Tun.Liest => "liest Runen",
         Tun.Fischt => "fischt",
         Tun.Flieht => "flieht ins Licht",
@@ -439,7 +439,7 @@ public sealed partial class AeOberflaeche : CanvasLayer
         var t = string.Join("\n", _sim.S.Feldbuch.TakeLast(14));
         if (_sim.S.BrueckePlan)
         {
-            t += "\n\nHast du schon gewusst? Die Balkenbruecke\n" + AeTexte.Balkenbruecke;
+            t += "\n\nHast du schon gewusst? Die Balkenbrücke\n" + AeTexte.Balkenbruecke;
         }
         return t;
     }
@@ -475,8 +475,8 @@ public sealed partial class AeOberflaeche : CanvasLayer
 public static class AeTexte
 {
     public const string Balkenbruecke =
-        "Die Balkenbruecke ist die einfachste Bruecke: Balken liegen auf zwei Auflagern an den Ufern, bei laengeren Strecken zusaetzlich auf Pfeilern. " +
+        "Die Balkenbrücke ist die einfachste Brücke: Balken liegen auf zwei Auflagern an den Ufern, bei längeren Strecken zusätzlich auf Pfeilern. " +
         "Unter Last biegt sich der Balken: oben wird das Holz zusammengedrueckt, unten auseinandergezogen. " +
-        "Weil die Biegung mit der Spannweite schnell waechst, braucht eine laengere Holzbruecke Pfeiler dazwischen oder dickere Balken. " +
-        "So ist auch die Bruecke der Expedition gebaut: zwei Pfeilerpaare im Fluss tragen die Laengsbalken, darauf liegen die Bohlen.";
+        "Weil die Biegung mit der Spannweite schnell wächst, braucht eine längere Holzbrücke Pfeiler dazwischen oder dickere Balken. " +
+        "So ist auch die Brücke der Expedition gebaut: zwei Pfeilerpaare im Fluss tragen die Längsbalken, darauf liegen die Bohlen.";
 }
