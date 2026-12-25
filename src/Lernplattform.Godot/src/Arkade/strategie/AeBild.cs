@@ -725,7 +725,8 @@ public sealed partial class AeBild : Node3D
 
     private void Effekte(double zeit)
     {
-        var st = new SurfaceTool();
+        // jedes Bild neu: sofort freigeben (sonst wartet die Huelle auf die .NET-Muellabfuhr, die Objekt-Zahl wuchs um eins je Bild)
+        using var st = new SurfaceTool();
         st.Begin(Mesh.PrimitiveType.Triangles);
         var n = 0;
         foreach (var e in _sim.Effekte)
