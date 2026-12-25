@@ -260,9 +260,9 @@ internal static class Formen
         var (vor, licht) = (Basis.FromEuler(new(Mathf.Pi / 2, 0, 0)), gut ? Tuerkis : new Color("ff4a24"));
         Dazu(st, new SphereMesh { Radius = 1, Height = 2, RadialSegments = 26, Rings = 14 }, new("17141e"), Transform3D.Identity);
         Dazu(st, new TorusMesh { InnerRadius = 0.62f, OuterRadius = 0.76f, Rings = 26, RingSegments = 6 }, Leucht(gut ? new Color("c8fff6") : new Color("ffd2c8")), new(vor, new(0, 0, 0.72f)));
-        Dazu(st, new CylinderMesh { TopRadius = 0.64f, BottomRadius = 0.64f, Height = 0.1f, RadialSegments = 24, Rings = 1 }, new("08070c"), new(vor, new(0, 0, 0.8f)));
-        Dazu(st, new CapsuleMesh { Radius = 0.15f, Height = 0.84f, RadialSegments = 12, Rings = 3 }, Leucht(licht), new(Basis.FromScale(new(1, 1, 0.4f)), new(0, 0, 0.88f)));
-        Dazu(st, new CapsuleMesh { Radius = 0.06f, Height = 0.6f, RadialSegments = 8, Rings = 2 }, Leucht(Colors.White), new(Basis.FromScale(new(1, 1, 0.4f)), new(0, 0, 0.94f)));
+        Dazu(st, new CylinderMesh { TopRadius = 0.64f, BottomRadius = 0.64f, Height = 0.3f, RadialSegments = 24, Rings = 1 }, new("08070c"), new(vor, new(0, 0, 0.86f)));
+        Dazu(st, new CapsuleMesh { Radius = 0.15f, Height = 0.84f, RadialSegments = 12, Rings = 3 }, Leucht(licht), new(Basis.FromScale(new(1, 1, 0.4f)), new(0, 0, 1.01f)));
+        Dazu(st, new CapsuleMesh { Radius = 0.06f, Height = 0.6f, RadialSegments = 8, Rings = 2 }, Leucht(Colors.White), new(Basis.FromScale(new(1, 1, 0.4f)), new(0, 0, 1.06f)));
         return st.Commit();
     }
 

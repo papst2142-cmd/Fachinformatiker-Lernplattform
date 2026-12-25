@@ -206,7 +206,11 @@ internal sealed partial class Station
         }
         Quader(new(d.X - 0.38f, d.Y, -0.7f), new(d.X + 0.38f, d.Y + 0.03f, 0.7f), new("0c0f18"));
         Roehre(new(d.X, d.Y + 0.7f, -2.5f), 0.26f, 1.4f, true, Hell);
-        Zahnrad(new(d.X, d.Y + 1, -2.1f), 0.3f, Rot);
+        // Handrad: Reifen mit Kreuz, kein grosses Zahnrad (das sah wie eine Zielscheibe aus)
+        var rad = new Vector3(d.X, d.Y + 0.95f, -2.15f);
+        Form(new TorusMesh { InnerRadius = 0.15f, OuterRadius = 0.21f, Rings = 14, RingSegments = 5 }, new(Basis.FromEuler(new(Mathf.Pi / 2, 0, 0)), rad), Rot);
+        Quader(rad - new Vector3(0.17f, 0.025f, 0.02f), rad + new Vector3(0.17f, 0.025f, 0.02f), Rot);
+        Quader(rad - new Vector3(0.025f, 0.17f, 0.02f), rad + new Vector3(0.025f, 0.17f, 0.02f), Rot);
     }
 
     /// <summary>Sender des Stoersignals an beiden Enden seines Bereichs: Mast mit roten Ringen.</summary>
