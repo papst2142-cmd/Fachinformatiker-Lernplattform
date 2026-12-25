@@ -33,6 +33,10 @@ internal static class AppStil
     /// <summary>Hoehe eines Knopfs bei der gewaehlten Stufe (App: KnopfHoehe x Schrift.Normal / 14).</summary>
     public static int KnopfHoehe => M(KnopfHoeheNormal);
 
+    /// <summary>EE-W14 Gegenprobe (Schalter <c>--kopf-alt</c>, nur Proben): Logo-Zeile und Kopfleiste wachsen nicht mit dem Knopf
+    /// "Zurueck zur App" mit (Stand vor dem Fund); belegt, dass <see cref="GodotTeil.KopfRand"/> den Fund findet.</summary>
+    public static bool KopfAltFuerGegenprobe { get; set; }
+
     public static Color F(Palette p, string name) => LernThema.Farbe(p, name);
 
     /// <summary>TextBlock der App (Schrift.Text): umbrechend, Groesse, fett oder normal, Farbe aus der Farbwelt.</summary>

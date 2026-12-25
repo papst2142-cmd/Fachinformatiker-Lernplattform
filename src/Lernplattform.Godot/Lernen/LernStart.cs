@@ -65,6 +65,7 @@ public partial class LernStart : Control
         // A 1.67.6 (EE-W8 A5): Zeichenzeit je Bild (Hauptprozessor und Grafikchip) fuer die Bildlauf-Messung
         RenderingServer.ViewportSetMeasureRenderTime(GetViewport().GetViewportRid(), true);
         LogoRing.AltFuerGegenprobe = _args.Contains("--logo-alt");
+        AppStil.KopfAltFuerGegenprobe = _args.Contains("--kopf-alt");
         var messen = _args.Contains("--messen");
         if (messen)
         {
@@ -99,6 +100,7 @@ public partial class LernStart : Control
         var startbild = SeitStart;
         _messung["startbild_ms"] = Ms(startbild);
         KartenPruefen("start", _startKarten);
+        KopfPruefen("start", start);
         if (Wert("--bild") is { } praefix)
         {
             Speichern(praefix + "_1_start.png");
@@ -198,6 +200,7 @@ public partial class LernStart : Control
         await Bild();
         var ersteFrage = SeitStart;
         _messung["erste_frage_nach_tipp_ms"] = Ms(ersteFrage - tipp);
+        KopfPruefen("frage", _lernSeite);
         if (_appOrdner is not null)
         {
             // Nico bedient selbst; gemessen wird weiter bis zum Ende (Bilder je Sekunde, Bildschirmtastatur, Bildlauf), siehe _Process
@@ -788,6 +791,45 @@ public partial class LernStart : Control
 
     private void Speichern(string datei) => GetViewport().GetTexture().GetImage().SavePng(datei);
 
+    /// <summary>
+    /// EE-W14 (Fund U1): Knopf "Zurueck zur App" frei von Fensterrand und Nachbarn (<see cref="KopfRand"/>). Nachbarn sind alle
+    /// sichtbaren Bausteine der Seite ohne sichtbare Kinder (Text, Bilder, Knoepfe, Flaechen wie das Band), ohne den Knopf selbst und
+    /// ohne leere Platzhalter. Zeile <c>LERNPROBE kopf &lt;seite&gt; frei</c> oder je Fund <c>LERNPROBE FEHLER kopf &lt;seite&gt;: ...</c>.
+    /// </summary>
+    private void KopfPruefen(string name, Control? wurzel)
+    {
+        if (wurzel is null || _zurueckKnopf is not { } knopf || !knopf.IsVisibleInTree())
+        {
+            GD.Print($"LERNPROBE FEHLER kopf {name}: Knopf {ZurueckZurAppText} nicht sichtbar");
+            return;
+        }
+        static KopfLage Lage(Control c, string n) => new(n, c.GlobalPosition.X, c.GlobalPosition.Y, c.Size.X, c.Size.Y);
+        var andere = new List<KopfLage>();
+        void Sammeln(Node n)
+        {
+            if (n == knopf)
+            {
+                return;
+            }
+            var kinder = n.GetChildren().OfType<Control>().Where(c => c.Visible).ToList();
+            if (n is Control c && c.IsVisibleInTree() && kinder.Count == 0 && c.GetType() != typeof(Control))
+            {
+                andere.Add(Lage(c, c is Label l ? "Text \"" + l.Text + "\"" : c is Button b && b.Text.Length > 0 ? "Knopf \"" + b.Text + "\"" : c.GetType().Name));
+            }
+            foreach (var k in kinder)
+            {
+                Sammeln(k);
+            }
+        }
+        Sammeln(wurzel);
+        var fenster = GetViewport().GetVisibleRect().Size;
+        var funde = KopfRand.Fehler(Lage(knopf, "Knopf"), fenster.X, fenster.Y, andere);
+        var r = knopf.GetGlobalRect();
+        GD.Print(funde.Count == 0
+            ? $"LERNPROBE kopf {name} frei (Knopf {r.Position.X:0} {r.Position.Y:0} {r.Size.X:0}x{r.Size.Y:0}, {andere.Count} Nachbarn)"
+            : string.Join("\n", funde.Select(f => $"LERNPROBE FEHLER kopf {name}: {f}")));
+    }
+
     private async Task Bild() => await ToSignal(RenderingServer.Singleton, RenderingServer.SignalName.FramePostDraw);
 
     /// <summary>
@@ -823,6 +865,12 @@ public partial class LernStart : Control
         logoRechts.AddChild(AppStil.Zeile(Lernplattform.Core.Texte.Navigation.LogoZusatz, AppStil.Winzig, false, F("muted")));
         logoRechts.AddChild(AppStil.Zeile(Lernplattform.Core.Texte.Beschriftungen.Einsetzen(Lernplattform.Core.Texte.Navigation.Fusszeile, LernRahmen.Version()), AppStil.Winzig, false, F("muted")));
         logo.AddChild(logoRechts);
+        // EE-W14 (Fund U1): die Logo-Zeile waechst mit dem Knopf "Zurueck zur App" mit (KopfRand), damit er oben 10 vom Rand und
+        // unten 8 vom Band bleibt; bei Stufe normal (Knopf 46) bleibt sie 34 hoch wie bisher
+        if (!AppStil.KopfAltFuerGegenprobe)
+        {
+            logo.CustomMinimumSize = new Vector2(0, Math.Max(34, AppStil.KnopfHoehe - 12));
+        }
         stapel.AddChild(logo);
         // Banner wie "Dein Lernstand" (Verlauf hero schraeg, Ecken 16, Titel 22 fett und Zeile 12 in on_accent)
         var banner = new PanelContainer();
@@ -867,7 +915,8 @@ public partial class LernStart : Control
         knopf.SetAnchorsPreset(LayoutPreset.TopRight);
         knopf.GrowHorizontal = GrowDirection.Begin;
         knopf.OffsetRight = -16;
-        knopf.OffsetTop = 16 + 34 / 2 - AppStil.KnopfHoehe / 2;
+        // EE-W14 (Fund U1): oben nie naeher als 10 am Rand (Stufe normal: genau 10), mittig zur mitgewachsenen Logo-Zeile
+        knopf.OffsetTop = AppStil.KopfAltFuerGegenprobe ? 16 + 34 / 2 - AppStil.KnopfHoehe / 2 : Math.Max(10, 16 + 34 / 2 - AppStil.KnopfHoehe / 2);
         return huelle;
     }
 

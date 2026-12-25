@@ -204,7 +204,10 @@ internal sealed partial class LernRahmen : HBoxContainer
     /// <summary>Kopfleiste wie die App (bg, 56 hoch): Brotkrumen 12 fett (Seite in accent, "/" muted, Abstand 7), rechts Hilfe und Lupe (je 48, Symbol 24 text_dim, Rand rechts 6).</summary>
     private Control Kopfleiste(Kopftitel kopf)
     {
-        var leiste = new PanelContainer { CustomMinimumSize = new Vector2(0, 56) };
+        // EE-W14 (Fund U1): die Kopfleiste waechst mit dem Knopf "Zurueck zur App" mit (je 5 Rand oben und unten wie bei Stufe normal,
+        // dort bleibt sie 56 hoch)
+        var hoehe = AppStil.KopfAltFuerGegenprobe ? 56 : Math.Max(56, AppStil.KnopfHoehe + 10);
+        var leiste = new PanelContainer { CustomMinimumSize = new Vector2(0, hoehe) };
         leiste.AddThemeStyleboxOverride("panel", new StyleBoxFlat { BgColor = F("bg") });
         var zeile = new HBoxContainer();
         zeile.AddThemeConstantOverride("separation", 0);
