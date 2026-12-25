@@ -16,6 +16,8 @@ public partial class Haupt
     private readonly Lastanpassung _anpassung = new() { An = false };
     private bool _anpassungGeprueft;
     private int _anpassungBilder = -1;
+    private bool _anpassungOption = true;
+    private SpielGrafikZeile.AusGrund _anpassungAusGrund;
 
     /// <summary>Werte der Anpassung (Proben).</summary>
     internal Lastanpassung Anpassung => _anpassung;
@@ -29,8 +31,14 @@ public partial class Haupt
                 return;
             }
             _anpassungGeprueft = true;
-            _anpassung.An = AnpassungGodot.Erlaubt(_uebergabe is not null, _messlauf || BilderprobeAn || _messPhase >= 0,
-                Lastanpassung.Lesen(EinstellungWerte()));
+            var ausDerApp = _uebergabe is not null;
+            var messung = _messlauf || BilderprobeAn || _messPhase >= 0;
+            _anpassungOption = Lastanpassung.Lesen(EinstellungWerte());
+            _anpassungAusGrund = !ausDerApp ? SpielGrafikZeile.AusGrund.OhneApp
+                : messung ? SpielGrafikZeile.AusGrund.Messung : SpielGrafikZeile.AusGrund.Keiner;
+            _anpassung.An = AnpassungGodot.Erlaubt(ausDerApp, messung, _anpassungOption);
+            // A 1.67.10 (Weisung GU-45bv Punkt 1): jede Umschaltung als Ereignis in den Bericht (nur beim Wechsel, nie je Bild)
+            _anpassung.BeiWechsel = (_, grund) => BerichtEreignis("Anpassung: " + grund);
             GD.Print("ANPASSUNG an=" + _anpassung.An);
         }
         var eigene = _uebergabe?.Werte;
@@ -57,6 +65,14 @@ public partial class Haupt
         }
         AnpassungSetzen(jetzt, _anpassung.Anwenden(grund));
     }
+
+    /// <summary>
+    /// A 1.67.10 (Weisung GU-45bv Punkt 10): Zeile "Einstellungen im Spiel" mit den Werten, die jetzt gelten (Aufloesung des 3D-Bilds,
+    /// Bildbremse, Anpassung); null vor dem ersten Bild der Stadt. Nur beim Schreiben des Berichts (alle 10 s).
+    /// </summary>
+    private string? AnpassungBerichtZeile() => !_anpassungGeprueft ? null
+        : SpielGrafikZeile.Zeile(_uebergabe?.Stufe, GetViewport().Scaling3DScale, Engine.MaxFps, _anpassungOption, _anpassung.An,
+            _anpassungAusGrund);
 
     /// <summary>Aufloesung und Bildbremse setzen (nur bei Aenderung, mit Protokollzeile ANPASSUNG).</summary>
     private void AnpassungSetzen(double jetzt, Grafikwerte w)
