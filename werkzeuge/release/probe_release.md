@@ -1,21 +1,21 @@
-Verbesserung: das Durchsehen durch Häuser ist neu gebaut, die Messungen dafür sind wieder entfernt.
+Neu: das Spiel kennt jetzt eine Arkadehalle in einer Paket-Stadt; als erstes Paket kommt das kleine „Arkadeviertel“.
 
-- Steht ein Haus zwischen Kamera und Spielfigur, wird es wie bisher gitterartig durchsichtig. Das Gitter sieht genauso aus wie vorher, wird aber auf eine andere Art gezeichnet: die Grafik rechnet das Haus jetzt so, wie es die Spiel-Engine Godot für Durchsichtiges vorsieht, statt einzelne Bildpunkte wegzuwerfen. Das soll Tablets und Handys mit schwächerer Grafik beim Durchsehen weniger ausbremsen.
-- Die zusätzlichen Messungen der Version A 1.67.8 (Grafik-Zeit je Bild, wechselnde Zeichenarten beim Durchsehen, die Anzeige „Messung Durchsicht“ oben im Bild) sind entfernt. Sie haben das Spiel selbst gebremst.
-- Ohne Durchsicht läuft das Spiel damit wieder wie in A 1.67.7.
+- Eine Stadt aus einem Inhaltspaket kann jetzt eine Arkadehalle haben. Man geht hinein und sieht die Spielhalle mit ihren Spielautomaten. Spielen kann man an den Automaten noch nicht, das kommt in einer späteren Version.
+- Das „Arkadeviertel“ ist ein kleines Viertel mit Bahnhof, Arkadehalle, Kiosk, Straße und Grün. Es kommt als Inhaltspaket über „Paket laden“ und ist mit dem Zug aus Stadt 1 erreichbar und zurück.
+- Ohne das Paket ändert sich im Spiel nichts.
 - Lernstand und Spielstände bleiben erhalten.
 
 ### Herunterladen
 
-**Fachinformatiker Lernplattform A 1.67.9**: privates Lernprogramm für die Ausbildung Fachinformatiker/in (Alphaversion „A“). Copyright Nico H, alle Rechte vorbehalten (siehe `LICENSE.txt`).
+**Fachinformatiker Lernplattform A 1.67.10**: privates Lernprogramm für die Ausbildung Fachinformatiker/in (Alphaversion „A“). Copyright Nico H, alle Rechte vorbehalten (siehe `LICENSE.txt`).
 
 ## Welche Datei für welches Gerät?
 
 - **Windows:** `Fachinformatiker-Lernplattform-win-Setup.exe` herunterladen und starten. Das Programm ist nicht digital signiert. Erscheint „Der Computer wurde durch Windows geschützt“, auf „Weitere Informationen“ und dann „Trotzdem ausführen“ klicken.
-- **Linux:** `Fachinformatiker-Lernplattform-A-1.67.9-AppImage.tar.gz` herunterladen und entpacken, dann `Fachinformatiker-Lernplattform.AppImage` doppelklicken. Die einzelne Datei `Fachinformatiker-Lernplattform.AppImage` braucht das Update im Programm; lädst du sie direkt, fehlt ihr das Recht „Als Programm ausführen“.
-- **Android** (64-Bit, arm64-v8a): `Fachinformatiker-Lernplattform-A-1.67.9-android-arm64.apk` am Handy herunterladen und öffnen. Android fragt, ob der Browser Apps installieren darf.
-- **macOS mit Apple-Chip (M1 bis M4):** `Fachinformatiker-Lernplattform-A-1.67.9-osx-arm64.pkg`. Nicht signiert: nach dem ersten Öffnen unter „Systemeinstellungen“ → „Datenschutz & Sicherheit“ „Dennoch öffnen“ wählen. Neue Versionen kommen danach über das Update im Programm („Optionen“ → „Updates“).
-- **macOS mit Intel-Prozessor (macOS 14 oder neuer):** `Fachinformatiker-Lernplattform-A-1.67.9-osx-x64.pkg`. Nicht signiert: nach dem ersten Öffnen unter „Systemeinstellungen“ → „Datenschutz & Sicherheit“ „Dennoch öffnen“ wählen. Neue Versionen kommen danach über das Update im Programm („Optionen“ → „Updates“).
+- **Linux:** `Fachinformatiker-Lernplattform-A-1.67.10-AppImage.tar.gz` herunterladen und entpacken, dann `Fachinformatiker-Lernplattform.AppImage` doppelklicken. Die einzelne Datei `Fachinformatiker-Lernplattform.AppImage` braucht das Update im Programm; lädst du sie direkt, fehlt ihr das Recht „Als Programm ausführen“.
+- **Android** (64-Bit, arm64-v8a): `Fachinformatiker-Lernplattform-A-1.67.10-android-arm64.apk` am Handy herunterladen und öffnen. Android fragt, ob der Browser Apps installieren darf.
+- **macOS mit Apple-Chip (M1 bis M4):** `Fachinformatiker-Lernplattform-A-1.67.10-osx-arm64.pkg`. Nicht signiert: nach dem ersten Öffnen unter „Systemeinstellungen“ → „Datenschutz & Sicherheit“ „Dennoch öffnen“ wählen. Neue Versionen kommen danach über das Update im Programm („Optionen“ → „Updates“).
+- **macOS mit Intel-Prozessor (macOS 14 oder neuer):** `Fachinformatiker-Lernplattform-A-1.67.10-osx-x64.pkg`. Nicht signiert: nach dem ersten Öffnen unter „Systemeinstellungen“ → „Datenschutz & Sicherheit“ „Dennoch öffnen“ wählen. Neue Versionen kommen danach über das Update im Programm („Optionen“ → „Updates“).
 - Die übrigen Dateien (`.nupkg`, `RELEASES…`, `releases.*.json`) braucht das Update im Programm. Lizenzen der Fremdbestandteile: `THIRD_PARTY_NOTICES.txt` (Übersicht) und `THIRD_PARTY_LICENSES.txt` (volle Texte).
 
 ## Prüfsummen (SHA-256)
