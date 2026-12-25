@@ -5,6 +5,8 @@
 #                             wirkungslos). Xvfb dazu mit -noreset starten, sonst sind die Atome nach dem letzten Programm wieder weg.
 #   fenster_x.py schliessen <pid>   Rueckgabe 0 = gesendet, 2 = kein sichtbares Fenster des Prozesses
 #   fenster_x.py sichtbar     Zahl der sichtbaren Fenster
+#   fenster_x.py eingaben <pid> <anzahl>   GU-45bk 2a (Last-Probe): so viele Mausbewegungen ueber dem Fenster (XTest); jede wird in
+#                             Godot ein Eingabe-Ereignis, das .NET als weggeworfenes Godot-Ding aufraeumen muss. Rueckgabe wie schliessen.
 import sys
 from Xlib import display, X, protocol
 
@@ -46,6 +48,19 @@ pp = w.get_full_property(proto, X.AnyPropertyType)
 if not pp or dele not in list(pp.value):
     print("WM_DELETE_WINDOW fehlt im Fenster (WM_PROTOCOLS %s)" % (pp and list(pp.value)))
     sys.exit(3)
+if sys.argv[1] == "eingaben":
+    from Xlib.ext import xtest
+    g = w.get_geometry()
+    ursprung = w.translate_coords(d.screen().root, 0, 0)
+    x0, y0 = -ursprung.x, -ursprung.y
+    n = int(sys.argv[3])
+    for i in range(n):
+        xtest.fake_input(d, X.MotionNotify, x=x0 + 20 + (i * 7) % max(1, g.width - 40), y=y0 + 20 + (i * 3) % max(1, g.height - 40))
+        if i % 200 == 0:
+            d.sync()
+    d.sync()
+    print("eingaben %d" % n)
+    sys.exit(0)
 w.send_event(protocol.event.ClientMessage(window=w, client_type=proto, data=(32, [dele, X.CurrentTime, 0, 0, 0])))
 d.flush()
 print("gesendet")

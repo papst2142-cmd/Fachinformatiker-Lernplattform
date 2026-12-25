@@ -1,6 +1,7 @@
 Fehlerbehebung: Spiel und Stadtbau beenden sich wieder zuverlässig.
 
 - Unter Windows und Linux blieb das Spiel manchmal hängen, wenn man es kurz nach dem Start schloss (über das X des Fensters oder „Zurück zur App“): das Fenster blieb stehen und das Programm lief im Hintergrund weiter. Grund war ein Fehler in der Spiel-Engine Godot, wenn die Grafikkarte noch Vorarbeit erledigte. Spiel und Stadtbau warten jetzt kurz, bis diese Vorarbeit fertig ist, und beenden sich dann sauber.
+- Zusätzlich räumt das Programm vor dem Beenden seinen Speicher auf, damit es beim Schließen nicht abstürzen kann.
 - Das Beenden dauert dadurch höchstens einen kaum merklichen Augenblick länger.
 - Lernstand und Spielstände bleiben erhalten.
 

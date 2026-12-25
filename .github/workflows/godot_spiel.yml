@@ -132,12 +132,14 @@ jobs:
           xvfb-run -a -s "-screen 0 1280x800x24" bash werkzeuge/godot/starttest.sh ausgabe/godot/linux/Spiel - ausgabe/starttest_export
       # A 1.67.7 (Weisung GU-45bh, Meldung GU-90): Ende-Probe. Fenster-X 10 s nach dem Start unter Vulkan (llvmpipe), 12 Laeufe muessen
       # enden; 3 Gegenproben mit --ende-ohne-leeren (Godot wie vor GodotEnde) muessen haengen, sonst trifft die Probe den Fall nicht.
+      # GU-45bk 1a: Gegenproben mit festem Blocker (--ende-blocker, Godots Haenger-Bedingung auf jedem Rechner), dazu 3 Laeufe GodotEnde
+      # mit Blocker, die enden muessen.
       - name: Ende-Probe (Fenster-X unter Vulkan, GodotEnde)
         run: |
           set -euo pipefail
           # GU-45bj 1a: python-xlib aus dem System-Paket (pip als Benutzer runner legt es nach ~/.local, das python3 -I nicht sieht)
           sudo apt-get install -y -q gdb python3-xlib > /dev/null
-          xvfb-run -a -s "-screen 0 1280x800x24 -noreset" bash werkzeuge/godot/endeprobe.sh ausgabe/godot/linux/Spiel ausgabe/endeprobe 12 10 3
+          xvfb-run -a -s "-screen 0 1280x800x24 -noreset" bash werkzeuge/godot/endeprobe.sh ausgabe/godot/linux/Spiel ausgabe/endeprobe 12 10 3 3
       # GU-45bj 3 (SL 643): bei Rot die letzten 200 Zeilen des Godot-Protokolls jeder Runde bzw. jedes roten Laufs direkt ins Job-Log
       # (die Artefakte kann die Fachaufsicht nicht laden). Nur Ausgabe.
       - name: Godot-Protokolle bei Rot ins Job-Log (SL 643)
@@ -151,7 +153,7 @@ jobs:
             [ -f "$d/godot.log" ] || continue
             [ "$(basename "$d")" = vorlauf ] && continue
             # gruene Laeufe auslassen: Schlange beim X voll und Probe endete bzw. Gegenprobe hing (stapel.txt nur bei Haengern)
-            case "$(basename "$d")" in probe_*) [ -f "$d/stapel.txt" ] || ! grep -aq "^GODOTENDE schlange=voll" "$d/godot.log" || continue;;
+            case "$(basename "$d")" in probe_*|blockerprobe_*) [ -f "$d/stapel.txt" ] || ! grep -aq "^GODOTENDE schlange=voll" "$d/godot.log" || continue;;
               gegenprobe_*) [ ! -f "$d/stapel.txt" ] || ! grep -aq "^GODOTENDE schlange=voll" "$d/godot.log" || continue;; esac
             echo "===== $d/godot.log (letzte 200 Zeilen)"; tail -n 200 "$d/godot.log" | cut -c1-400
             [ -f "$d/stapel.txt" ] && { echo "===== $d/stapel.txt"; head -n 120 "$d/stapel.txt" | cut -c1-300; }

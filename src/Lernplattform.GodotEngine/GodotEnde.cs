@@ -18,6 +18,9 @@ public static class GodotEnde
     /// <summary>Schalter nur fuer die Gegenprobe der Ende-Probe (Job godot_spiel): ohne Leeren, Godot haengt dann wie vorher.</summary>
     public const string OhneLeerenSchalter = "--ende-ohne-leeren";
 
+    /// <summary>Schalter nur fuer die Gegenprobe der Last-Probe (GU-45bk 2a): ohne .NET-Aufraeumen vor dem Beenden, sonst wie GodotEnde.</summary>
+    public const string OhneAufraeumenSchalter = "--ende-ohne-aufraeumen";
+
     /// <summary>Schalter nur fuer die Ende-Probe (Weisung GU-45bj 2a): Stand der Schlange messen und melden (<see cref="SchlangenStand"/>),
     /// damit die Probe das X erst bei voller Schlange sendet und die Gegenprobe nur zaehlt, wenn sie beim X voll war.</summary>
     public const string SchlangeMessenSchalter = "--schlange-messen";
@@ -87,7 +90,15 @@ public static class GodotEnde
         {
             GD.Print("GODOTENDE " + _schlange.Ende(SchlangeJetztMs()));
         }
-        var ohneLeeren = Array.IndexOf(OS.GetCmdlineUserArgs(), OhneLeerenSchalter) >= 0;
+        var argumente = OS.GetCmdlineUserArgs();
+        if (EndeBlocker.Verlangt(argumente))
+        {
+            // nur Ende-Probe (GU-45bk 1a): Godots Haenger-Bedingung fest herstellen, ein Auftrag belegt den Platz, einer wartet dahinter
+            GD.Print("GODOTENDE blocker ms=" + EndeBlocker.SchlafMs.ToString(System.Globalization.CultureInfo.InvariantCulture));
+            WorkerThreadPool.AddTask(Callable.From(() => Thread.Sleep(EndeBlocker.SchlafMs)), highPriority: false, description: "GodotEnde Blocker");
+            WorkerThreadPool.AddTask(Callable.From(() => { }), highPriority: false, description: "GodotEnde Blocker wartet");
+        }
+        var ohneLeeren = Array.IndexOf(argumente, OhneLeerenSchalter) >= 0;
         if (ohneLeeren)
         {
             GD.Print($"GODOTENDE ohne_leeren code={code}");
@@ -101,8 +112,25 @@ public static class GodotEnde
         {
             Leeren();
             GD.Print($"GODOTENDE geleert ms={uhr.ElapsedMilliseconds} code={code}");
+            NetAufraeumen();
             baum.Quit(code);
         }), (uint)GodotObject.ConnectFlags.OneShot);
+    }
+
+    /// <summary>
+    /// A 1.67.7 (Weisung GU-45bk Frage 2a, wie <c>ArkadeEnde</c> 76a3f73): .NET raeumt seine weggeworfenen Godot-Dinge (jedes Eingabe-Ereignis
+    /// ist eines) jetzt auf, solange Godot noch steht. Laeuft der Aufraeumer erst waehrend Godots Abbau, greift er in freigegebenen Speicher
+    /// und das Programm stuerzt beim Beenden ab (Arkade unter Last 12 von 12, SL 641). Nicht im Weg ohne Leeren (Gegenprobe wie vorher).
+    /// </summary>
+    private static void NetAufraeumen()
+    {
+        if (Array.IndexOf(OS.GetCmdlineUserArgs(), OhneAufraeumenSchalter) >= 0)
+        {
+            GD.Print("GODOTENDE ohne_aufraeumen");
+            return;
+        }
+        GC.Collect();
+        GC.WaitForPendingFinalizers();
     }
 
     private static void Leeren()

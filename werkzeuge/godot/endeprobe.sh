@@ -1,20 +1,27 @@
 #!/bin/bash
 # A 1.67.7 (Weisung GU-45bh, Meldung GU-90): Ende-Probe. Godot 4.8 blieb unter Vulkan beim Beenden haengen, wenn die Grafik noch
 # Auftraege in der Schlange der Hilfsarbeiter hatte (Fenster-X 10 s nach dem Start: 12 von 12). GodotEnde leert die Schlange vorher.
-#   endeprobe.sh <exportiertes Spiel> <ausgabe> [laeufe=12] [sekunden=10] [gegenproben=3]
+#   endeprobe.sh <exportiertes Spiel> <ausgabe> [laeufe=12] [sekunden=10] [gegenproben=3] [blockerproben=3] [lastproben=0]
 # Je Lauf: Spiel wie aus der App (--austausch, Grafikweg fest Vulkan), nach <sekunden> das X des Fensters; "endet" = Prozess ist
 # hoechstens 20 s danach weg. Gruen nur, wenn alle Laeufe enden UND alle Gegenproben (Schalter --ende-ohne-leeren, Godot wie vor
 # A 1.67.7) haengen: endet eine Gegenprobe, trifft die Probe den Fall nicht mehr (falsches Gruen) und ist rot.
 # Braucht Xvfb mit -noreset (xvfb-run -a -s "-screen 0 1280x800x24 -noreset"), mesa-vulkan-drivers, python-xlib.
+# GU-45bk 1a (Meldung GU-92): Godot haengt nur, wenn beim Abbau (exit_languages_threads, erst nach dem Szenen-Abbau) noch ein Auftrag
+# niedrigen Vorrangs wartet; auf schnellen Rechnern ist die Schlange bis dahin leer. Darum laufen Gegenproben mit --ende-blocker (ein 3-s-
+# Auftrag und einer dahinter, Godots Haenger-Bedingung fest) und muessen haengen; <blockerproben> Laeufe mit GodotEnde + Blocker muessen
+# enden. Die <laeufe> echten Laeufe bleiben ohne Blocker.
+# GU-45bk 2a Last-Probe (nur mit <lastproben> > 0, lokal): je Lauf 3000 Mausbewegungen vor dem X, mit GodotEnde ("last") und mit
+# --ende-ohne-aufraeumen ("last_ohne"); gezaehlt werden Abstuerze rc 139 je Fassung und "resources still in use"; rot nur, wenn "last" endet
+# nicht oder abstuerzt (die Gegenprobe zaehlt ehrlich, auch 0).
 # Zeilen: ENDEPROBE <art> <nr>: endet|HAENGT nach <ms> | rc | Zustand beim X; zum Schluss Spannweite und Zahl der Abstuerze (SL 641).
 # GU-45bj 2a: das Spiel laeuft mit --schlange-messen (meldet SCHLANGE voll|leer); das X kommt erst bei voller Schlange, und jeder Lauf
 # (Probe und Gegenprobe) zaehlt nur mit "GODOTENDE schlange=voll", sonst rot "Fall nicht getroffen" (vorher hing das vom Rechnertempo ab).
 set -uo pipefail
-G=$(realpath "$1"); aus=$(realpath -m "$2"); N=${3:-12}; S=${4:-10}; M=${5:-3}
+G=$(realpath "$1"); aus=$(realpath -m "$2"); N=${3:-12}; S=${4:-10}; M=${5:-3}; B=${6:-3}; L=${7:-0}
 HIER=$(cd "$(dirname "$0")" && pwd)
 rm -rf "$aus"; mkdir -p "$aus"
 python3 -I "$HIER/fenster_x.py" atome > /dev/null || { echo "FEHLER: Atome nicht angelegt (python-xlib? Xvfb?)"; exit 1; }
-rot=0; zeiten=(); absturz=0
+rot=0; zeiten=(); absturz=0; EINGABEN=0; declare -A rc139 resinuse
 VORRAT="${XDG_DATA_HOME:-$HOME/.local/share}/godot/app_userdata/Fachinformatiker Lernplattform Spiel"
 # Renderer wie der Grafikweg ihn fuer Vulkan schreibt (Haupt.Austausch WegFuerNaechstenStart): sonst bleibt ein frueherer Stand
 # (gl_compatibility) liegen. Wie die App ohne --rendering-driver starten: mit --rendering-driver vulkan nimmt Godot Forward+ statt Mobile
@@ -53,6 +60,7 @@ lauf() { # art nr schalter...
     kill -0 $pid 2>/dev/null || break
     sleep 0.05
   done
+  if [ "$EINGABEN" -gt 0 ]; then echo "ENDEPROBE $art $nr: $(python3 -I "$HIER/fenster_x.py" eingaben $pid "$EINGABEN" 2>&1 | tail -n 1)"; sleep 0.5; fi
   x=$(python3 -I "$HIER/fenster_x.py" schliessen $pid 2>&1 | tail -n 1)
   zust=$(grep -a LADEBILD "$d/godot.log" | tail -n 1 | grep -oE 'zustand=[a-z]+')
   t1=$(date +%s%N); rc=HAENGT
@@ -63,11 +71,13 @@ lauf() { # art nr schalter...
     kill -9 $pid 2>/dev/null; wait $pid 2>/dev/null
     echo "ENDEPROBE $art $nr: HAENGT (Prozess 20 s nach dem X noch da) | X $x | ${zust:-zustand=?}"
   else
-    [ "$rc" = 139 ] && absturz=$((absturz + 1))
+    [ "$rc" = 139 ] && { absturz=$((absturz + 1)); rc139[$art]=$(( ${rc139[$art]:-0} + 1 )); }
+    grep -aq "resources still in use at exit" "$d/godot.log" && resinuse[$art]=$(( ${resinuse[$art]:-0} + 1 ))
     echo "ENDEPROBE $art $nr: endet nach $ms ms | rc $rc | X $x | ${zust:-zustand=?} | $(grep -aoE 'GODOTENDE [a-z_]+( ms=[0-9]+)?' "$d/godot.log" | tail -n 1) | $(grep -aoE 'GODOTENDE schlange=[a-z]+ wartet_ms=[0-9]+' "$d/godot.log" | tail -n 1)"
   fi
   # GU-45bj 2a: Probe und Gegenprobe zaehlen nur, wenn die Schlange beim X nachweislich voll war (sonst trifft der Lauf den Fall nicht)
-  if ! grep -aq "^GODOTENDE schlange=voll" "$d/godot.log"; then
+  # (Last-Probe ausgenommen: dort zaehlt der Absturz nach vielen Eingaben, nicht die Schlange)
+  if [ "${art#last}" = "$art" ] && ! grep -aq "^GODOTENDE schlange=voll" "$d/godot.log"; then
     echo "FEHLER: $art $nr: Fall nicht getroffen, Schlange beim X nicht voll ($(grep -aoE 'GODOTENDE schlange=[a-z]+ wartet_ms=[0-9]+' "$d/godot.log" | tail -n 1))"; rot=1
   fi
   pkill -9 -f -- "--austausch $d" 2>/dev/null
@@ -84,14 +94,30 @@ for i in $(seq 1 "$N"); do
   lauf probe "$i"
   if [ "$LETZT" = HAENGT ]; then rot=1; else zeiten+=("$LETZT_MS"); fi
 done
+for i in $(seq 1 "$B"); do
+  lauf blockerprobe "$i" --ende-blocker
+  [ "$LETZT" = HAENGT ] && { echo "FEHLER: Blockerprobe $i haengt (GodotEnde muss auch die volle Schlange abwarten)"; rot=1; }
+  [ "$LETZT" = 139 ] && { echo "FEHLER: Blockerprobe $i stuerzte ab (rc 139)"; rot=1; }
+done
 for i in $(seq 1 "$M"); do
-  lauf gegenprobe "$i" --ende-ohne-leeren
+  lauf gegenprobe "$i" --ende-ohne-leeren --ende-blocker
   [ "$LETZT" = HAENGT ] || { echo "FEHLER: Gegenprobe $i endete (ohne Leeren muss Godot haengen, sonst trifft die Probe den Fall nicht)"; rot=1; }
 done
+EINGABEN=3000
+for i in $(seq 1 "$L"); do
+  lauf last "$i"
+  case "$LETZT" in HAENGT|139) echo "FEHLER: Last-Probe $i: $LETZT"; rot=1;; esac
+  lauf last_ohne "$i" --ende-ohne-aufraeumen
+done
+EINGABEN=0
+if [ "$L" -gt 0 ]; then
+  echo "ENDEPROBE Last-Probe ($L je Fassung): rc 139 mit Aufraeumen ${rc139[last]:-0}, ohne ${rc139[last_ohne]:-0}; resources still in use mit ${resinuse[last]:-0}, ohne ${resinuse[last_ohne]:-0}"
+fi
+echo "ENDEPROBE resources still in use (Laeufe): probe ${resinuse[probe]:-0}, blockerprobe ${resinuse[blockerprobe]:-0}"
 if [ ${#zeiten[@]} -gt 0 ]; then
   sortiert=$(printf '%s\n' "${zeiten[@]}" | sort -n | tr '\n' ' ')
   echo "ENDEPROBE Ende-Zeit nach dem X (ms, alle Laeufe sortiert): $sortiert"
 fi
 echo "ENDEPROBE Abstuerze rc 139 (SL 641): $absturz"
-[ "$rot" -eq 0 ] && echo "ENDEPROBE OK: $N von $N enden, $M von $M Gegenproben haengen" || echo "FEHLER: Ende-Probe rot"
+[ "$rot" -eq 0 ] && echo "ENDEPROBE OK: $N von $N enden, $B von $B Blockerproben enden, $M von $M Gegenproben (mit Blocker) haengen" || echo "FEHLER: Ende-Probe rot"
 exit $rot
