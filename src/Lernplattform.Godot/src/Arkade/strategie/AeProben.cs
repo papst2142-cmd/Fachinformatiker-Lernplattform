@@ -89,8 +89,8 @@ public sealed partial class AeProben : Node
         if (!_ohneBilder)
         {
             // die eine Starttafel in der Welt, von vorn und aus der Spielansicht (ganz sichtbar, Maussymbole statt Tasten)
-            // Weisung AE-33 Fund 6: so weit weg, dass die Tafel ganz unter der Anzeige oben steht (vorher 12 m, „Wählen“ halb verdeckt)
-            await Aufnahme("M0_Starttafel_nah", AeKarte.Landestelle + new Vector3(6, 0, -2), 15, 0, 30, frei: false);
+            // Weisung AE-33 Fund 6: Blick auf einen Punkt 3,5 m hinter der Tafel, so steht sie ganz unter der Anzeige oben (vorher Blick auf die Tafel aus 12 m, „Wählen“ halb verdeckt)
+            await Aufnahme("M0_Starttafel_nah", AeKarte.Landestelle + new Vector3(6, 0, -5.5f), 15, 0, 30, frei: false);
             // genau die Kamera beim Start (AeSteuerung: Fokus Landestelle - 8 m, Abstand 34, Neigung 54)
             await Aufnahme("M0_Starttafel_Spielansicht", AeKarte.Landestelle + new Vector3(0, 0, -8), 34, 0, 54, mess: true);
             _spiel.StarttafelWeg();
@@ -265,6 +265,11 @@ public sealed partial class AeProben : Node
     private void Belege()
     {
         var s = _sim.S;
+        // nur im Durchlauf mit Bildern (die Gegenproben spielen wie bisher, ohne Rueckruf)
+        if (_ohneBilder || _ohneBruecke || _ohneLeuchtfeuer)
+        {
+            return;
+        }
         // Rueckruf: faellt ein Forschender, ruft der Skript-Spieler ihn sofort zurueck (wie ein Mensch ueber den Knopf links)
         if (s.Leute.FirstOrDefault(p => AeSim.Held(p.Beruf) && p.Umgefallen && p.Rueckruf < 0) is { } gefallen && Einmal("rueckruf"))
         {
@@ -273,10 +278,6 @@ public sealed partial class AeProben : Node
             _rueckrufHeld = gefallen;
         }
         // faellt bis nach dem Golem keiner von selbst, laesst die Probe den Techniker umfallen (nur fuer das Bild; der Professor geht weiter zum Obelisken)
-        if (_ohneBilder || _ohneBruecke || _ohneLeuchtfeuer)
-        {
-            return;
-        }
         if (s.GolemBesiegt && !_erledigt.Contains("rueckruf") && Held(Beruf.Techniker) is { } tech && Einmal("rueckruf_erzwungen"))
         {
             Zeile("PROBE Rueckruf: kein Forschender ist von selbst umgefallen; die Probe setzt das Leben des Technikers auf 0 (nur fuer den Beleg)");
@@ -1187,6 +1188,9 @@ public sealed partial class AeProben : Node
         // Ende-Tafel wie im Spiel (ARK-39: Zeit, Bestzeit, Platz), dann alle Texte auf Umlaute pruefen
         if (s.Sieg || s.Niederlage)
         {
+            // frische Liste wie beim ersten Spiel: 10 ausgedachte Plaetze, dazu dieser Lauf
+            _spiel.BestenlisteFuerProbe = $"{_aus}/bestenliste.json";
+            DirAccess.RemoveAbsolute(_spiel.BestenlisteFuerProbe);
             _spiel.EndeFuerProbe();
             await Bilder(3);
             if (!_ohneBilder)

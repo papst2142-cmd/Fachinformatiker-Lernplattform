@@ -153,10 +153,12 @@ public sealed partial class AeOberflaeche : CanvasLayer
     {
         var p = new PanelContainer { Visible = false };
         p.AddThemeStyleboxOverride("panel", Rahmen(new Color(0.05f, 0.06f, 0.05f, 0.94f), Gold));
-        wurzel.AddChild(p);
-        p.SetAnchorsPreset(Control.LayoutPreset.Center);
-        p.GrowHorizontal = Control.GrowDirection.Both;
-        p.GrowVertical = Control.GrowDirection.Both;
+        // in einem Behaelter ueber das ganze Bild, der die Tafel mittig haelt: frei mit Anker „Mitte“ wuchs die Tafel nach links oben aus dem
+        // Bild (Feldbuch und Ende-Tafel halb abgeschnitten, gefunden mit den Belegbildern zu Weisung AE-33)
+        var mitte = new CenterContainer { MouseFilter = Control.MouseFilterEnum.Ignore };
+        wurzel.AddChild(mitte);
+        mitte.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);
+        mitte.AddChild(p);
         innen = new VBoxContainer();
         innen.AddThemeConstantOverride("separation", 10);
         p.AddChild(innen);

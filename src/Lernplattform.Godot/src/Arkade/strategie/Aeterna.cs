@@ -477,6 +477,9 @@ public partial class Aeterna : ArkadeSpiel
     /// <summary>Nur fuer die Probe: die Ende-Tafel zeigen wie im Spiel (Weisung AE-33: Beleg Zeit, Bestzeit, Platz).</summary>
     public void EndeFuerProbe() => Ende();
 
+    /// <summary>Nur fuer die Probe: eigene Bestenliste im Ausgabeordner (sonst sammelten sich die Probe-Laeufe in der echten Liste).</summary>
+    public string? BestenlisteFuerProbe { get; set; }
+
     private void Ende()
     {
         _ende = true;
@@ -490,7 +493,7 @@ public partial class Aeterna : ArkadeSpiel
             return;
         }
         Erfolg("arkade_aeterna_a_geschafft");
-        var pfad = Kontext.Speicherort.TrimEnd('/') + "/bestenliste.json";
+        var pfad = BestenlisteFuerProbe ?? (Kontext.Speicherort.TrimEnd('/') + "/bestenliste.json");
         var liste = AeBestenliste.Laden(pfad, Bestwert);
         var alteBest = liste.Bestzeit;
         var platz = liste.Eintragen("Du", Spielzeit);
