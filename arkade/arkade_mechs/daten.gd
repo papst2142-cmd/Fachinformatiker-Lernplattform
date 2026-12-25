@@ -77,6 +77,13 @@ const GEGEN_SCHILD := {
 const GEGEN_PANZER := {
 	"stahl": {"projektil": 1.25, "wucht": 0.75, "energie": 0.75, "korrosion": 1.5},
 	"verbund": {"projektil": 0.5, "wucht": 1.5, "energie": 0.75, "korrosion": 0.75}}
+# Was wirkt gut? [[Art, Wirkung]], staerkste zuerst
+static func schwaeche(tab: Dictionary, ab_wert: float) -> Array:
+	var o := []
+	for a in tab:
+		var w: float = tab[a][0] if tab[a] is Array else tab[a]
+		if w >= ab_wert: o.append([a, w])
+	o.sort_custom(func(x, y): return x[1] > y[1]); return o
 const SCHILDNAME := {"": "keiner", "front": "Frontschild", "huelle": "Hüllschild"}
 const PANZERNAME := {"stahl": "Stahl", "verbund": "Verbund"}
 static func mal(w: float) -> String:
@@ -184,14 +191,14 @@ static func frei(lager: Dictionary, bau: Dictionary, platz: String, k: String) -
 # Bestwerte B in Sekunden: schnellster fehlerfreier Lauf des Probespielers mit bestem Mech (Probe "messen"). Platz 1 = 1,25 B, Platz 10 = 4 B (ARK-39)
 const BESTWERT := [30.0, 45.0, 60.0]
 const NAMEN := ["Falkenherz", "Schraubenkönigin", "Oma Hildes Enkel", "Nachtschicht", "Kupferkralle", "Paule Panzer", "Funkenflug", "Bolzen-Betty", "Leise Sohle", "Rostlaube 3000"]
-static func liste(nr: int, eigene: Array) -> Array:      # [{name, wert, herkunft}] sortiert, nr 3 = ganze Leiter
+static func liste(nr: int, eigene: Array, ich := "Du") -> Array:      # [{name, wert, herkunft}] sortiert, nr 3 = ganze Leiter
 	var b: float = BESTWERT[nr] if nr < 3 else BESTWERT[0] + BESTWERT[1] + BESTWERT[2]; var o := []
 	for i in 10: o.append({name = NAMEN[(i * 3 + nr * 7) % 10], wert = 1.25 * b * pow(3.2, i / 9.0), herkunft = "ausgedacht"})
 	if not eigene.is_empty():
 		var best: Dictionary = eigene[0]
 		for e in eigene:
 			if e.wert < best.wert: best = e
-		o.append({name = "Du", wert = best.wert, herkunft = "hier"})
+		o.append({name = ich, wert = best.wert, herkunft = "hier"})
 	o.sort_custom(func(x, y): return x.wert < y.wert); return o
 static func platz(nr: int, wert: float) -> int:
 	var n := 1

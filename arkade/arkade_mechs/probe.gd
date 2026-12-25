@@ -56,6 +56,17 @@ func messen(a: PackedStringArray) -> void:
 			schwer += k.schwere; aus += k.notaus_zahl; ab_ += k.getrennt; k.free()
 		zt.sort(); print("G%s %-8s gut %s Siege %d/%s Zeit %s Rest %.2f schwer %.1f notaus %.1f ab %.1f" % [a[1], n, a[2], siege, a[3], zt.map(func(x): return roundi(x)), rest / maxf(siege, 1), schwer / float(a[3]), aus / float(a[3]), ab_ / float(a[3])])
 	get_tree().quit()
+# werkstatt <ordner>   Bilder von Starttafel, Werkstatt, Gegnerwahl, Bestenliste, Pause, Ergebnis
+func werkstatt(a: PackedStringArray) -> void:
+	m.stand.d.siege = 2; m.stand.d.kronen = 5400; m.stand.d.stahl = 420; m.stand.d.kupfer = 160; m.stand.d.zeiten["0"] = [{wert = 52.3}]; m.stand.d.leiter = 140.0; m.werkstatt(); var h: Hangar = m.hangar
+	m.start_tafel(); await bild(a[1] + "/w1_start.png"); m._zu()
+	for q in [["arm1", "laser"], ["unten", "ketten"], ["schulter1", "raketen"], ["modul", "huelle"], ["motor", "2"]]: h._platz(q[0]); h._waehlen(q[1]); await bild(a[1] + "/w2_%s.png" % q[0])
+	h._arena_auf(); await bild(a[1] + "/w3_gegner.png"); h._arena_auf(true); await bild(a[1] + "/w4_liste.png"); h._arena_zu()
+	m.pausieren(); await bild(a[1] + "/w5_pause.png"); m.weiter()
+	for s in [true, false]:
+		var e := {sieg = s, zeit = 71.4, nummer = 1, getrennt = 2, rumpf = 0.6, stahl = 100, kupfer = 45, kronen = 1980 if s else 150, zeilen = [["Preisgeld", 1300], ["Abgetrennte Teile: 2", 200], ["Heiler Rumpf: 60 %", 230], ["Kühler Kopf, keine Abschaltung", 130]] if s else [["Antrittsgeld", 150]]}
+		m.stand.d.siege = 1; m.fertig(e); await bild(a[1] + "/w6_%s.png" % ("sieg" if s else "niederlage")); m._zu()
+	get_tree().quit()
 # groesse   schwerste Bauplaene des Spielers und alle Gegner: Dreiecke je Mech
 func groesse(_a: PackedStringArray) -> void:
 	for ra in ["niete", "zange", "ramme"]:
@@ -121,3 +132,191 @@ func teile(a: PackedStringArray) -> void:
 		v.get_texture().get_image().save_png("%s/teil_%s.png" % [a[1], u]); n.queue_free(); await get_tree().process_frame
 	get_tree().quit()
 func mx3(a: PackedStringArray) -> void: var n = load("res://bilder3.gd").new(); n.m = m; add_child(n); n.start(a)
+# gegner <ordner>   Bilder der drei Gegner fuer die Gegnerwahl
+func gegner(a: PackedStringArray) -> void:
+	var v := SubViewport.new(); v.size = Vector2i(920, 420); v.transparent_bg = true; v.msaa_3d = Viewport.MSAA_4X; v.render_target_update_mode = SubViewport.UPDATE_ALWAYS; v.own_world_3d = true; add_child(v)
+	var w := WorldEnvironment.new(); w.environment = Arena.umwelt("empty_warehouse_01.hdr", 1.0); w.environment.ssao_enabled = false; w.environment.glow_enabled = false; v.add_child(w)
+	var l := DirectionalLight3D.new(); v.add_child(l); l.rotation_degrees = Vector3(-35, 215, 0); l.light_energy = 2.2; var c := Camera3D.new(); v.add_child(c); c.fov = 24; c.current = true
+	for n in 3:
+		var d: Dictionary = Daten.GEGNER[n]; var h := Mech.new(); v.add_child(h); h.kurs = deg_to_rad(24); h.rumpf = h.kurs; h.panzerart = d.panzer; h.aufbauen(d.bau.merged({det = 1}), d.farbe[0], d.farbe[1], d.licht, m.mat, 1.0, 0.8)
+		for i in 60: h.bewegen(1.0 / 60.0, Vector3(-3, 3.0, -20))
+		var ho: float = [6.2, 7.4, 8.6][n]
+		c.look_at_from_position(Vector3(0, ho * 0.52, -ho * 2.55), Vector3(0, ho * 0.47, 0))
+		for i in 4: await get_tree().process_frame
+		await RenderingServer.frame_post_draw
+		v.get_texture().get_image().save_png("%s/gegner%d.png" % [a[1], n]); h.queue_free(); await get_tree().process_frame
+	get_tree().quit()
+
+# =============================================================== Pruefungen mit Gegenprobe:  pruefen <name,...>
+var rot := 0
+func sagt(n: String, gut: bool, t := "") -> void:
+	if not gut: rot += 1
+	print("%s %s%s" % ["GUT   " if gut else "FEHLER", n, "  " + t if t != "" else ""])
+func pruefen(a: PackedStringArray) -> void:
+	for n in a[1].split(","): await call("p_" + n)
+	print("PRUEFUNG %s: %d Fehler" % [a[1], rot]); get_tree().quit(1 if rot else 0)
+func _kampf(bau: Dictionary, nr := 0) -> Kampf:
+	var k := Kampf.new(); m.add_child(k); k.bauen(m.mat, m.klang, bau, nr, false); k.set_process(false); return k
+# Alle Spieler-Bauplaene fuer Bewegung und Schuss: 3 Rahmen x 4 Unterteile
+func _plaene() -> Array:
+	var o := []
+	for r in ["niete", "zange", "ramme"]:
+		for u in ["zweibein", "vierbein", "ketten", "raeder"]: o.append(BAUTEN.stark.merged({rahmen = r, unten = u}, true))
+	return o
+# 1  Der Schuss kommt aus der Muendung und fliegt durch den Mauspunkt
+func _schussfehler(schief: float) -> Array:
+	var weit := 0.0; var zahl := 0
+	for b in _plaene():
+		for w in ["kanone", "gatling", "laser", "plasma", "spritze", "schiene"]:
+			var bb: Dictionary = b.merged({arm0 = w, arm1 = "", schulter0 = "", schulter1 = "", zielhilfe = "3"}, true); var k := _kampf(bb); k.phase = "kampf"; k.gegner.global_position = Vector3(20, 0, 24); var sp := k.spieler
+			for z in [Vector3(0, 0.0, 2), Vector3(-9, 6.0, -8), Vector3(8, 3.0, -20)]:
+				k.geschosse.clear(); var g0: int = sp.gefeuert; sp.hitze = 0.0; sp.aus = 0.0; var art0: float = Daten.TEILE.arm[w].streu
+				for i in 260:
+					sp.tick(1.0 / 60.0, {ziel = z, feuer = true}); sp.hitze = 0.0
+					if sp.gefeuert > g0 + 1 or (sp.gefeuert > g0 and i > 60): break
+				if sp.gefeuert == g0: sagt("Schuss faellt", false, "%s %s" % [bb.unten, w]); continue
+				var mu := sp.muendung("arm0"); zahl += 1; var ab := 0.0
+				if w in ["laser", "schiene"]:
+					var ende: Vector3 = sp.waffe.arm0.ende if w == "laser" else k.geschosse[-1].z; var st: Vector3 = k.geschosse[-1].o if w == "schiene" else mu
+					ab = Geometry3D.get_closest_point_to_segment_uncapped(z + Vector3(schief, 0, 0), st, ende).distance_to(z)
+				else:
+					var g: Dictionary = k.geschosse[-1]; var p: Vector3 = g.o; var v: Vector3 = g.v; ab = INF; var t := 0.0
+					if (p - mu).length() > 0.9: ab = 99.0      # nicht aus der Muendung
+					while t < 2.0 and ab < 90.0 or t == 0.0:
+						ab = minf(ab, p.distance_to(z + Vector3(schief, 0, 0)))
+						if w == "spritze": v.y -= 18.0 * 0.002
+						p += v * 0.002; t += 0.002
+					var streu := deg_to_rad(art0) * mu.distance_to(z) * 1.5; ab = maxf(0.0, ab - streu)      # gewollte Streuung abziehen
+					if w == "spritze" and mu.distance_to(z) > 25.0: ab = 0.0      # reicht mit Absicht nicht so weit
+				weit = maxf(weit, ab)
+			k.free()
+	return [weit, zahl]
+func p_schuss() -> void:
+	var g := _schussfehler(0.0); sagt("Schuss trifft den Mauspunkt", g[0] < 0.25, "%d Schuesse, groesste Abweichung %.2f m" % [g[1], g[0]]); var s := _schussfehler(1.5); sagt("  Gegenprobe: 1,5 m versetzt faellt auf", s[0] >= 0.25, "%.2f m" % s[0])
+# 2  Ein stehender Fuss bleibt fest und kein Fuss steckt im Boden
+func _fuesse(schub: float) -> Array:
+	var rutsch := 0.0; var tief := 0.0
+	for b in _plaene():
+		if b.unten in ["ketten", "raeder"]: continue
+		var k := _kampf(b); k.gegner.global_position = Vector3(0, 0, -30); var sp := k.spieler; var alt := []
+		for i in 900:
+			var u := i / 60.0; sp.tick(1.0 / 60.0, {ziel = sp.global_position + Vector3(sin(u) * 20.0, 3, -20), lauf = Vector3(sin(u * 0.9), 0, cos(u * 0.63)) if fmod(u, 5.0) < 4.0 else Vector3.ZERO, stoss = i % 190 == 0})
+			for f in sp.fuss: if schub > 0.0 and f.steht: f.p += Vector3(schub, -schub, 0)
+			for j in sp.fuss.size():
+				var f: Dictionary = sp.fuss[j]
+				if j < alt.size() and f.steht and alt[j][1]: rutsch = maxf(rutsch, (f.p as Vector3).distance_to(alt[j][0]))
+				tief = minf(tief, f.p.y)
+			alt = sp.fuss.map(func(f): return [f.p, f.steht])
+		k.free()
+	return [rutsch, tief]
+func p_fuss() -> void:
+	var g := _fuesse(0.0); sagt("Fuss rutscht nicht und steht nicht im Boden", g[0] < 0.002 and g[1] > -0.001, "Rutschen %.4f m, tiefster Punkt %.4f m" % g); var s := _fuesse(0.02); sagt("  Gegenprobe: 2 cm Schub faellt auf", s[0] > 0.002 and s[1] < -0.001, "%.4f m" % s[0])
+# 3  Getroffen wird genau, wer auf der gezeichneten roten Flaeche steht
+func _bahnfehler(breiter: float) -> int:
+	var k := _kampf(BAUTEN.real2, 2); var falsch := 0; seed(3)
+	for i in 60:
+		var w := randf() * TAU; var b := k.bahn(Vector3(randf_range(-15, 15), 0, randf_range(-15, 15)), Vector3(cos(w), 0, sin(w)), 4.2, 1.0, 10.0, k.gegner, "arm1"); b.t = 0.5; k._bahnbild()
+		var V: PackedVector3Array = (k.bahnnetz.mesh as ArrayMesh).surface_get_arrays(0)[Mesh.ARRAY_VERTEX]; var P := PackedVector2Array([Vector2(V[0].x, V[0].z), Vector2(V[1].x, V[1].z), Vector2(V[2].x, V[2].z), Vector2(V[5].x, V[5].z)]); b.br += breiter
+		for j in 200:
+			var p := Vector3(randf_range(-33, 33), 0, randf_range(-33, 33)); if j % 2: p = b.a + b.ri * randf_range(-1, b.l + 1) + (b.ri as Vector3).cross(Vector3.UP) * randf_range(-3, 3)
+			if Geometry2D.is_point_in_polygon(Vector2(p.x, p.z), P) != Kampf.auf_bahn(b, p): falsch += 1
+		k.bahnen.clear()
+	k.free(); return falsch
+func p_bahn() -> void:
+	var g := _bahnfehler(0.0); sagt("Bahn trifft genau ihre Flaeche", g == 0, "12000 Punkte, %d falsch" % g); var s := _bahnfehler(0.6); sagt("  Gegenprobe: 60 cm breiter faellt auf", s > 0, "%d falsch" % s)
+# 4  Man kann nie mehr Energie verbauen, als der Motor liefert, und nie Geld ausgeben, das man nicht hat
+func p_energie() -> void:
+	var s := Stand.new("user://pruefung_e.json"); seed(5); var falsch := 0; var ein := 0; var nein := 0
+	for i in 6000:
+		if i % 400 == 0: s.neu(); s.d.kronen = randi() % 12000; s.d.stahl = randi() % 900; s.d.kupfer = randi() % 400
+		var p: String = Daten.PLAETZE.pick_random(); var w: String = Daten.waehlbar(Daten.GRUPPE[p]).keys().pick_random()
+		if s.einbauen(p, w): ein += 1
+		else: nein += 1
+		var q := Daten.werte(s.d.bau)
+		if q.verbrauch > q.liefert or not q.motor_passt or s.d.kronen < 0 or s.d.stahl < 0 or s.d.kupfer < 0: falsch += 1
+	sagt("Energie und Kasse nie ueberzogen", falsch == 0 and ein > 200 and nein > 200, "%d Einbauten, %d abgelehnt, %d falsch" % [ein, nein, falsch])
+	s.d.bau = BAUTEN.stark.merged({motor = "1"}, true); sagt("  Gegenprobe: starker Bauplan mit kleinem Motor faellt auf", not Daten.werte(s.d.bau).geht and s.hindernis("panzer", "0") != "")
+# 5  Jede Schadensart wirkt im Kampf genau so, wie die Tabelle sagt
+func p_schaden() -> void:
+	var falsch := []; var n := 0
+	for sa in Daten.ARTEN:
+		for sch in ["", "huelle", "front"]:
+			for pz in Daten.GEGEN_PANZER:
+				var k := _kampf(BAUTEN.real2, {"": 0, "huelle": 1, "front": 2}[sch]); k.phase = "kampf"; var g := k.gegner; g.panzerart = pz; var r0: float = g.zonen.rumpf[0]; var h0 := g.huelle; var s0 := g.schild; var s := 20.0; n += 1
+				var w: Array = Daten.GEGEN_SCHILD.get(sch, {}).get(sa, [0.0, 1.0]); var rest := s
+				if sch == "front": k._wirkt(g, "", s, sa, g.global_position, Vector3.FORWARD, k.spieler, "kanone", Vector3.ZERO, true); rest = s * w[1]
+				k._wirkt(g, "rumpf", rest, sa, g.global_position, Vector3.FORWARD, k.spieler, "kanone", Vector3.ZERO, false)
+				for i in 900: k._saeure(g, 1.0 / 60.0)
+				var soll_p: float = s * w[1] * Daten.GEGEN_PANZER[pz][sa]; var soll_s: float = s * (1.0 - w[1]) * w[0]; var ist_p: float = r0 - g.zonen.rumpf[0]; var ist_s: float = (h0 - g.huelle) + (s0 - g.schild)
+				if absf(soll_p - ist_p) > 0.03 or absf(soll_s - ist_s) > 0.03: falsch.append([sa, sch, pz, soll_p, ist_p, soll_s, ist_s])
+				k.free()
+	sagt("Schadensarten wie in der Tabelle", falsch.is_empty(), "%d Faelle, falsch: %s" % [n, falsch])
+	sagt("  Gegenprobe: Projektil auf Verbund ist nicht gleich Projektil auf Stahl", Daten.GEGEN_PANZER.verbund.projektil != Daten.GEGEN_PANZER.stahl.projektil)
+# 6  Die Leiter ist mit selbst verdientem Geld zu schaffen, auch fuer schwache Spieler
+const EINKAUF := [["arm0:kanone"], ["motor:2", "arm0:laser", "schulter1:raketen", "panzer:1"], ["rahmen:zange", "modul:kuehler", "schulter1:raketen", "schulter0:moerser", "panzer:2"]]
+func p_leiter() -> void:
+	for gut in [0.4, 0.9]:
+		var zeiten := []; var meist := 0
+		for lauf in 4:
+			var s := Stand.new("user://pruefung_l.json"); s.neu(); var nr := 0; var vers := 0
+			while nr < 3 and vers < 15:
+				for q in EINKAUF[nr]: s.einbauen(q.split(":")[0], q.split(":")[1])
+				seed(200 + lauf * 17 + vers); var k := _kampf(s.d.bau, nr); var bot := Bot.new(k, gut); bot.uhr = lauf * 1.3 + vers; k.eingabe = bot.eingabe; var t := 0.0
+				while k.phase != "ende" and t < 400.0: k.takt(1.0 / 60.0); k.eff.l.clear(); t += 1.0 / 60.0
+				s.eintragen(k.ergebnis()); if k.gegner.tot: nr += 1
+				vers += 1; k.free()
+			meist = maxi(meist, vers); zeiten.append(roundi(s.d.leiter)); if nr < 3: zeiten.append(-1)
+		sagt("Leiter zu schaffen, Koennen %.1f" % gut, not zeiten.has(-1), "Sekunden %s, hoechstens %d Kaempfe" % [zeiten, meist])
+	var k2 := _kampf(BAUTEN.start, 0); k2.eingabe = func(_dt): return {lauf = Vector3.ZERO}
+	var t2 := 0.0
+	while k2.phase != "ende" and t2 < 300.0: k2.takt(1.0 / 60.0); k2.eff.l.clear(); t2 += 1.0 / 60.0
+	sagt("  Gegenprobe: wer nichts tut, verliert", k2.spieler.tot, "nach %.0f s" % k2.zeit); k2.free()
+# 7  Alle Texte passen in ihre Felder
+func p_text() -> void:
+	var f := []
+	for p in Daten.PLAETZE:
+		var al := Daten.waehlbar(Daten.GRUPPE[p]); var br := minf(268.0, (1112.0 - 12.0 * (al.size() - 1)) / al.size()); var g1 := 25 if br > 170 else 19; var g2 := 21 if br > 170 else 18
+		if Stil.breite(Daten.PLATZNAME[p], 19) > 270: f.append(p)
+		for k in al:
+			var t: Dictionary = al[k]
+			if Stil.breite(t.n, g1, 3) > br - 8: f.append("Karte " + t.n)
+			if Stil.breite("%s Kronen" % Stil.geld(t.k), g2) > br - 8: f.append("Preis " + t.n)
+			if Stil.f1.get_multiline_string_size(t.t, HORIZONTAL_ALIGNMENT_LEFT, 346, 21).y > 2.05 * Stil.f1.get_height(21): f.append("Beschreibung " + t.n)
+			if Stil.breite((Daten.PLATZNAME[p] + " " if t.n.begins_with("Stufe") else "") + t.n, 32, 3) > 346: f.append("Titel " + t.n)
+	for d in Daten.GEGNER:
+		if Stil.f1.get_multiline_string_size(d.text, HORIZONTAL_ALIGNMENT_LEFT, 460, 22).y > 3.05 * Stil.f1.get_height(22): f.append("Gegner " + d.name)
+	sagt("Texte passen", f.is_empty(), str(f)); sagt("  Gegenprobe: zu langer Name faellt auf", Stil.breite("Schienenkanone Schienenkanone", 19, 3) > 120)
+# 8  Echte Tasten, Maus und Controller laufen durch das ganze Spiel
+func _druck(e: InputEvent, an: bool) -> void:
+	e = e.duplicate()
+	if e is InputEventJoypadMotion: e.axis_value = e.axis_value if an else 0.0
+	else: e.pressed = an
+	Input.parse_input_event(e)
+func _warte(n: int) -> void:
+	for i in n: await get_tree().process_frame
+func p_eingabe() -> void:
+	m.stand.d.bau = BAUTEN.real2.merged({arm0 = "schild", schulter1 = "raketen"}, true); m.kaempfen(0); await _warte(6); var k: Kampf = m.kampf; var sp := k.spieler; k.phase = "kampf"; m.menue = null
+	k.gegner.global_position = Vector3(25, 0, -20); k.ki.d = k.ki.d.duplicate(); k.ki.d.pause = 999.0; k.ki.t = 999.0; k.ki.d.feuer = 0.0
+	for geraet in [0, 1]:
+		var E := func(n: String) -> InputEvent:
+			for e in InputMap.action_get_events(n): if (e is InputEventJoypadButton or e is InputEventJoypadMotion) == (geraet == 1): return e
+			return null
+		var na: String = ["Maus und Tasten", "Controller"][geraet]; var p0 := sp.global_position
+		_druck(E.call("vor"), true); await _warte(40); _druck(E.call("vor"), false); sagt(na + ": Laufen", sp.global_position.distance_to(p0) > 1.0, "%.1f m" % sp.global_position.distance_to(p0))
+		var g0 := k.gier
+		if geraet == 0: Input.mouse_mode = Input.MOUSE_MODE_CAPTURED; m.maus += Vector2(200, 0)
+		else: _druck(E.call("blick_rechts"), true)
+		await _warte(6); if geraet: _druck(E.call("blick_rechts"), false)
+		sagt(na + ": Blick nach rechts", k.gier < g0 - 0.05); await _warte(60); sp.hitze = 0.0
+		var s0 := sp.gefeuert; _druck(E.call("feuer"), true); await _warte(90); _druck(E.call("feuer"), false); sagt(na + ": Armwaffe", sp.gefeuert > s0); sp.hitze = 0.0
+		var sw := sp.schulterwahl; _druck(E.call("wechsel"), true); await _warte(2); _druck(E.call("wechsel"), false); await _warte(2); sagt(na + ": Schulter wechseln", sp.schulterwahl != sw)
+		s0 = sp.gefeuert; _druck(E.call("feuer2"), true); await _warte(60); _druck(E.call("feuer2"), false); sagt(na + ": Schulterwaffe", sp.gefeuert > s0); await _warte(3)
+		_druck(E.call("schild"), true); await _warte(3); sagt(na + ": Frontschild", sp.schild_an); _druck(E.call("schild"), false); await _warte(3); sagt(na + ": Frontschild weg", not sp.schild_an)
+		var st := sp.stoss_vorrat; _druck(E.call("stoss"), true); await _warte(2); sagt(na + ": Ausweichen", sp.stoss > 0.0 and sp.stoss_vorrat == st - 1); _druck(E.call("stoss"), false); await _warte(130)
+		var inn := k.innen; _druck(E.call("sicht"), true); await _warte(3); _druck(E.call("sicht"), false); await _warte(2); sagt(na + ": Sicht wechselt genau einmal", k.innen != inn)
+		sp.einheit = 100.0; _druck(E.call("einheit"), true); await _warte(3); _druck(E.call("einheit"), false); sagt(na + ": Einheit", sp.einheit_an > 0.0); sp.einheit_an = 0.0
+		_druck(E.call("pause"), true); await _warte(3); _druck(E.call("pause"), false); await _warte(3); var z0 := k.zeit; await _warte(10); sagt(na + ": Pause haelt an", get_tree().paused and k.zeit == z0)
+		_druck(E.call("pause"), true); await _warte(3); _druck(E.call("pause"), false); await _warte(5); sagt(na + ": Pause endet", not get_tree().paused and k.zeit > z0)
+	k.gegner.zonen.rumpf[0] = 1.0; k._trifft(k.gegner, "rumpf", 9.0, Vector3.ZERO, Vector3.FORWARD, sp, "kanone"); var t := 0.0
+	while (m.menue == null or m.menue.name != "Ergebnis") and t < 30.0: t += 0.016; await get_tree().process_frame
+	sagt("Ergebnistafel kommt", m.menue != null and m.menue.name == "Ergebnis"); await _warte(70); var a := InputEventAction.new(); a.action = "ui_accept"; a.pressed = true; Input.parse_input_event(a); await _warte(8); sagt("Zurueck in die Werkstatt", m.hangar != null and m.kampf == null)

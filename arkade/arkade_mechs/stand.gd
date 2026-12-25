@@ -5,7 +5,7 @@ const FORMAT := 1
 var ort := "user://stand.json"
 var d := {}
 func _init(pfad := "user://stand.json") -> void: ort = pfad; neu()
-func neu() -> void: d = {format = FORMAT, kronen = Daten.START.kronen, stahl = Daten.START.stahl, kupfer = Daten.START.kupfer, bau = Daten.START.bau.duplicate(), lager = {}, siege = 0, zeiten = {"0": [], "1": [], "2": [], "3": []}, versuche = {}, leiter = 0.0, optionen = {maus = 1.0, laut = 0.8, grafik = 2, umkehr = false}}
+func neu() -> void: d = {format = FORMAT, kronen = Daten.START.kronen, stahl = Daten.START.stahl, kupfer = Daten.START.kupfer, bau = Daten.START.bau.duplicate(), lager = {}, siege = 0, zeiten = {"0": [], "1": [], "2": [], "3": []}, versuche = {}, leiter = 0.0, name = "Hagen Voss", optionen = {zeichen = true, voll = true, maus = 1.0, laut = 0.8, grafik = 2, umkehr = false}}
 func laden() -> void:
 	if not FileAccess.file_exists(ort): return
 	var q = JSON.parse_string(FileAccess.get_file_as_string(ort))

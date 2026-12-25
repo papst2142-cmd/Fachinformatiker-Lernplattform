@@ -16,7 +16,7 @@ static func thema() -> Theme:
 	t.set_color("font_disabled_color", "Button", Color(1, 1, 1, 0.35)); t.set_stylebox("panel", "PanelContainer", tafel()); return t
 static func text(ci: CanvasItem, p: Vector2, s: String, g: int, f := C, dick := 2, br := -1.0, ausr := HORIZONTAL_ALIGNMENT_LEFT, umriss := 0) -> void:
 	var fo: Font = [f1, f1, f2, f3][dick]
-	if umriss > 0: ci.draw_string_outline(fo, p, s, ausr, br, g, umriss, Color(0, 0, 0, 0.75))
+	if umriss > 0: ci.draw_string_outline(fo, p, s, ausr, br, g, umriss, Color(0, 0, 0, 0.75 * f.a))
 	ci.draw_string(fo, p, s, ausr, br, g, f)
 static func breite(s: String, g: int, dick := 2) -> float: return ([f1, f1, f2, f3][dick] as Font).get_string_size(s, HORIZONTAL_ALIGNMENT_LEFT, -1, g).x
 static func balken(ci: CanvasItem, r: Rect2, u: float, f: Color) -> void:

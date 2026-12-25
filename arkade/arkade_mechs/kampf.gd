@@ -43,7 +43,6 @@ const GRENZE_S := 14000; const GRENZE_G := 10500      # Dreiecke je Mech, damit 
 var bilanz := {aus = 0.0, ein = 0.0}
 var zeichen := []                 # Trefferzeichen: {o, v, t, f, w}
 var zeichen_an := true
-var sparen := false               # Fehlt etwas an Bildern je Sekunde? (Option Grafik)
 
 func bauen(material: Material, ton: Node, bau: Dictionary, nr: int, mit_bild := true) -> void:
 	mat = material; klang = ton; nummer = nr; d = Daten.GEGNER[nr]
