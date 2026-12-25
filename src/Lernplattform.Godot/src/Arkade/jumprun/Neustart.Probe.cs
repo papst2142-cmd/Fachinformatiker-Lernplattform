@@ -56,6 +56,7 @@ public sealed partial class Neustart
         _waffeNr = int.TryParse(Wert("--waffe"), out var w) ? w : -1;
         (_alleWaffen, _messen) = (_waffeNr >= 0 || a.Contains("--alle-waffen"), a.Contains("--messen"));
         _abfahrt = a.Contains("--abfahrt");
+        _rieseform = a.Contains("--rieseform");
         _mitMaus = a.Contains("--mit-maus");
         _zeigerWeit = float.TryParse(Wert("--mit-maus"), CultureInfo.InvariantCulture, out var zw) ? zw : 7;
         if (_messen)
@@ -376,8 +377,47 @@ public sealed partial class Neustart
         }
     }
 
+    private readonly Dictionary<string, (Vector3 Soll, int Bilder, int Aussen, int Weg, int Schwebt, float Max)> _teile = [];
+
+    /// <summary>
+    /// Weisung ARK-30, fuer alle Bosse mit Schalter oder Klappe: in jedem Bild, auch ausser Sicht, sitzt das Teil am selben Ort seines Koerpers (gemessen
+    /// im Raum des Knochens „Body“ bzw. des Koerpers, Soll = erstes Bild), und es ist nie zu sehen, wenn der Koerper es nicht ist. Unabhaengig davon,
+    /// wie das Teil befestigt ist; so prueft dieselbe Probe auch den alten Stand (Gegenprobe).
+    /// </summary>
+    private void TeilePruefen()
+    {
+        var r = _lauf.Gegner.FindIndex(g => g.IstRiese || g.IstRiesenauge || g.IstKoloss);
+        if (r < 0 || _lauf.Gegner[r].Aus)
+        {
+            return;
+        }
+        var koerper = _gegner[r].Knoten;
+        var bezug = koerper.GlobalTransform;
+        if (koerper.FindChildren("*", "Skeleton3D", true, false).OfType<Skeleton3D>().FirstOrDefault() is { } gerippe && gerippe.FindBone("Body") is var k and >= 0)
+        {
+            bezug = gerippe.GlobalTransform * gerippe.GetBoneGlobalPose(k);
+        }
+        foreach (var (name, teil) in new[] { ("Schalter", _knopf), ("Klappe", (Node3D?)_klappe) })
+        {
+            if (teil is null)
+            {
+                continue;
+            }
+            var ort = bezug.AffineInverse() * teil.GlobalPosition;
+            (Vector3 Soll, int Bilder, int Aussen, int Weg, int Schwebt, float Max) t = _teile.TryGetValue(name, out var alt) ? alt : (ort, 0, 0, 0, 0, 0f);
+            var ab = (bezug * ort).DistanceTo(bezug * t.Soll);
+            t = (t.Soll, t.Bilder + 1, t.Aussen + (koerper.Visible ? 0 : 1), t.Weg + (ab > 0.005f ? 1 : 0), t.Schwebt + (teil.IsVisibleInTree() && !koerper.Visible ? 1 : 0), Math.Max(t.Max, ab));
+            _teile[name] = t;
+        }
+    }
+
     private void ProbeEnde()
     {
+        RieseformEnde();
+        foreach (var (name, t) in _teile)
+        {
+            GD.Print($"TEIL {name} {(t.Weg == 0 && t.Schwebt == 0 ? "gut" : "FEHLER")}: {t.Bilder} Bilder mit Boss, davon {t.Aussen} ausser Sicht; in {t.Weg} Bildern nicht am Koerper (groesster Abstand {t.Max * 100:0.0} cm), in {t.Schwebt} sichtbar ohne Koerper");
+        }
         GD.Print($"BLASE {(_blasenVerdeckt == 0 ? "gut" : "FEHLER")}: in {_blasenVerdeckt} von {_blasen} Bildern mit Sprechblase verdeckt sie die Leiste oben links oder Ping, in {_blasenFigur} die Figur");
         GD.Print($"PING {(_pingDrin == 0 ? "gut" : "FEHLER")}: in {_pingDrin} von {_pingBilder} Bildern steckt er in der Figur, kleinster Abstand {_pingNah * 100:0} cm");
         GD.Print($"SPRUCHTAFEL {(_verdeckt == 0 ? "gut" : "FEHLER")}: in {_verdeckt} Bildern hoeher als ein Viertel des Bildes");
@@ -394,6 +434,8 @@ public sealed partial class Neustart
         {
             EinblendungPruefen();
             PingUndBlasePruefen();
+            TeilePruefen();
+            RieseformPruefen();
             if (_trefferprobe && _ende >= EndeWarten)
             {
                 _trefferprobe = false;

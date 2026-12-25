@@ -33,8 +33,7 @@ public sealed partial class Neustart
         {
             _kanzel = new MeshInstance3D { Name = "Koloss", Mesh = Formen.KolossKanzel(), MaterialOverride = _station.Shader("form") };
             _welt.AddChild(_kanzel);
-            _knopf = new MeshInstance3D { Name = "Knopf", Mesh = Formen.Knopf(), MaterialOverride = _station.Shader("form"), Visible = false };
-            _welt.AddChild(_knopf);
+            _knopf = Anheften(new MeshInstance3D { Name = "Knopf", Mesh = Formen.Knopf(), MaterialOverride = _station.Shader("form"), Visible = false }, _kanzel, new(0, -0.12f, 0));
             Gliedmassen(4, Formen.Fuss());
             return _kanzel;
         }
@@ -107,8 +106,8 @@ public sealed partial class Neustart
             _enden!.SetInstanceTransform(b, new(Basis.Identity, fuss));
             _enden.SetInstanceColor(b, farbe);
         }
-        _knopf!.Visible = n.Visible && !g.Aus;
-        SchalterZeigen(mitte + new Vector3(0, -0.12f, 0), 0, g is { Aus: false, Macht: Koloss.Kniet });
+        _knopf!.Visible = !g.Aus;
+        SchalterZeigen(g is { Aus: false, Macht: Koloss.Kniet });
     }
 
     /// <summary>Stoßwelle: ein Kamm aus orangem Licht mit Staub dahinter, so hoch, wie sie trifft.</summary>

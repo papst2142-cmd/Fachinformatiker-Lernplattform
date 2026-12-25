@@ -380,6 +380,63 @@ public sealed class ArkadeNeustartWeltTests
         Assert.True(Nennt(Woerter.Von("1-3") with { Sprueche = [new("Dr. Nachtweih", "Raus.")] }));
     }
 
+    /// <summary>
+    /// Weisung ARK-33 (Nico: in 3-2 steckte das Hologramm des Professors in der Plattform): kein Hologramm und kein Tablet steckt in etwas Festem, das
+    /// man sieht (Boden, Kiste, Sperre, Plattform mit Duesen, Fahrbahn auf ihrem ganzen Weg, Presse, Decke), und alles liegt im Level. Gegenprobe: das
+    /// Hologramm von 3-2 an seinem alten Ort (36,9) unter der Plattform faellt auf.
+    /// </summary>
+    [Theory]
+    [MemberData(nameof(Kennungen))]
+    public void HologrammeUndTablets_SteckenNirgendsDrin(string kennung)
+    {
+        var l = Alle[kennung];
+        var (anfang, ende) = (l.Orte[0].Von, l.Orte[^1].Bis);
+        foreach (var s in l.Sprueche.Where(s => s.Holo is not null))
+        {
+            var r = Umriss.Holo(l, s.Holo!.Value);
+            Assert.True(!Umriss.SteckteIn(l, r).Any(), $"{kennung}: Hologramm bei {s.Holo} steckt in {string.Join(", ", Umriss.SteckteIn(l, r))}");
+            Assert.InRange(r.L, anfang, ende - (2 * Umriss.HoloHalb));
+        }
+        foreach (var d in l.Dinge.Where(d => d.Art is "karte" or "wissen"))
+        {
+            var r = Umriss.Tablet(d);
+            Assert.True(!Umriss.SteckteIn(l, r).Any(), $"{kennung}: Tablet ({d.Art}) bei {d.X}/{d.Y} steckt in {string.Join(", ", Umriss.SteckteIn(l, r))}");
+            Assert.InRange(r.L, anfang, ende - (2 * Umriss.TabletHalb));
+        }
+        if (kennung == "3-2")
+        {
+            Assert.Contains(Umriss.SteckteIn(l, Umriss.Holo(l, 36.9f)), f => f.StartsWith("Plattform", StringComparison.Ordinal));
+        }
+    }
+
+    /// <summary>Die Masse in <see cref="Umriss"/> stimmen mit dem Modell des Hologramms und dem Tablet ueberein (aus der Datei gerechnet).</summary>
+    [Fact]
+    public void Umriss_PasstZuDenModellen()
+    {
+        var glb = File.ReadAllBytes(Directory.GetFiles(Ordner, "nachtweih.glb", SearchOption.AllDirectories).Single());
+        var laenge = BitConverter.ToInt32(glb, 12);
+        using var json = System.Text.Json.JsonDocument.Parse(glb.AsMemory(20, laenge));
+        var bin = 20 + laenge + 8;
+        var (halb, hoch) = (0f, 0f);
+        var (sin, cos) = MathF.SinCos(Umriss.HoloDrehung);
+        foreach (var prim in json.RootElement.GetProperty("meshes").EnumerateArray().SelectMany(m => m.GetProperty("primitives").EnumerateArray()))
+        {
+            var a = json.RootElement.GetProperty("accessors")[prim.GetProperty("attributes").GetProperty("POSITION").GetInt32()];
+            var v = json.RootElement.GetProperty("bufferViews")[a.GetProperty("bufferView").GetInt32()];
+            var start = bin + v.GetProperty("byteOffset").GetInt32() + (a.TryGetProperty("byteOffset", out var o) ? o.GetInt32() : 0);
+            var schritt = v.TryGetProperty("byteStride", out var st) ? st.GetInt32() : 12;
+            for (var i = 0; i < a.GetProperty("count").GetInt32(); i++)
+            {
+                var (x, y, z) = (BitConverter.ToSingle(glb, start + (i * schritt)), BitConverter.ToSingle(glb, start + (i * schritt) + 4), BitConverter.ToSingle(glb, start + (i * schritt) + 8));
+                // Drehung um die Hochachse wie im Spiel, dann in die Spielebene
+                halb = Math.Max(halb, Math.Abs((x * cos) + (z * sin)) * Umriss.HoloGroesse);
+                hoch = Math.Max(hoch, y * Umriss.HoloGroesse);
+            }
+        }
+        Assert.InRange(Umriss.HoloHalb - halb, 0, 0.02f);
+        Assert.InRange(Umriss.HoloHoch - hoch, 0, 0.02f);
+    }
+
     /// <summary>Nachtweih erscheint nur als Hologramm, auf festem Boden, in keiner Kiste und dicht an dem Pult, das ihn ruft. Ping und der Funk nie so.</summary>
     [Theory]
     [MemberData(nameof(Kennungen))]
@@ -553,6 +610,36 @@ public sealed class ArkadeNeustartWeltTests
         {
             (l.X, l.Y, l.Vy, l.AmBoden) = (l.Gegner[0].X, l.Gegner[0].Oben + 0.4f, -3, false);
             return Laufen(l, 0.3f);
+        }
+    }
+
+    /// <summary>
+    /// Weisung ARK-30 (Nico: in der Naehe seines Beins kostete es schon ein Leben): Schaden nur, wo sein sichtbarer Koerper die Figur erreicht. Knapp
+    /// hinter ihm im Hochspringen (Fuesse 1,6 m hoch, 1,9 m neben der Mitte) kein Schaden, obwohl der alte Kasten dort getroffen haette (Gegenprobe);
+    /// am Boden an den Beinen Schaden; von oben auf den Ruecken weiter ein Treffer bzw. Abprall wie bisher, auch 1,9 m neben der Mitte.
+    /// </summary>
+    [Fact]
+    public void Riese_SchadetNurBeiEchterBeruehrung()
+    {
+        var l = Kampf();
+        Bis(l, Riese.Geht);
+        var g = l.Gegner[0];
+        Assert.Equal(0, Treffer(-1.9f, 1.6f, 2));
+        Assert.True(1.9f <= Lauf.Halb + g.Halb && 1.6f <= g.Oben - g.Y);
+        Assert.Equal(1, Treffer(1.9f, 0, 0));
+        Assert.Equal(1, Treffer(-1.9f, 0, 0));
+        Assert.Equal(1, Treffer(0.5f, 2.1f, 2));
+        (l.X, l.Y, l.Vy, l.AmBoden) = (g.X + (g.Richtung * 1.9f), g.Oben + 0.3f, -3, false);
+        var vorher = l.Treffer;
+        Assert.Contains(Was.Abprall, Laufen(l, 0.3f));
+        Assert.Equal(vorher, l.Treffer);
+
+        int Treffer(float neben, float fuesse, float hoch)
+        {
+            var vor = l.Treffer;
+            (l.X, l.Y, l.Vy, l.AmBoden) = (g.X + (g.Richtung * neben), g.Y + fuesse, hoch, fuesse == 0);
+            l.Schritt(default);
+            return l.Treffer - vor;
         }
     }
 

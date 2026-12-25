@@ -102,6 +102,6 @@
  ],
  "sprueche": [
   {"dauer": 4.8, "nach": "pult3"},
-  {"dauer": 4, "nach": "pult2", "holo": 36.9}
+  {"dauer": 4, "nach": "pult2", "holo": 41.5}
  ]
 }

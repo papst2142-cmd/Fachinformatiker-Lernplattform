@@ -15,11 +15,32 @@ public sealed partial class Neustart
     /// <summary>
     /// Der Schalter auf dem Ruecken: kann man ihn treffen, blinkt er hart und ein Lichtkegel steigt ueber ihm auf; sonst ist er dunkel (Weisung ARK-8).
     /// </summary>
-    private void SchalterZeigen(Vector3 ort, float neigung, bool frei)
+    private void SchalterZeigen(bool frei)
     {
         _schalterFrei = frei;
-        (_knopf!.Position, _knopf.Rotation) = (ort, new(0, 0, neigung));
         ((ShaderMaterial)((MeshInstance3D)_knopf).MaterialOverride).SetShaderParameter("hell", frei ? 0.5f + (1.1f * Blinken) : 0.02f);
+    }
+
+    /// <summary>
+    /// Weisung ARK-30 (Nico: der Schalter blieb in der Luft stehen und glitschte beim Fliegen aus dem Boss heraus): Schalter und Klappe waren eigene
+    /// Knoten der Welt, die jedes Bild an einen gerechneten Ort gesetzt wurden. Der Koerper bewegt sich aber auch mit seinen Knochen (Schuetteln, Gehen,
+    /// Abschalten), und ausser Sicht wurde der Ort gar nicht mehr gesetzt. Darum haengt jedes solche Teil jetzt fest am Koerper: an seinem Knochen
+    /// „Body“ (Modelle mit Gerippe) oder am Koerper selbst; Godot bewegt und verbirgt es mit ihm, in jedem Bild, auch ausser Sicht.
+    /// <paramref name="ueberUrsprung"/> ist der Ort in Metern ueber dem Ursprung des Modells, wie es gerade steht (in Ruhe).
+    /// </summary>
+    private static T Anheften<T>(T teil, Node3D koerper, Vector3 ueberUrsprung) where T : Node3D
+    {
+        Node3D halter = koerper;
+        var lage = koerper.GlobalTransform;
+        if (koerper.FindChildren("*", "Skeleton3D", true, false).OfType<Skeleton3D>().FirstOrDefault() is { } gerippe && gerippe.FindBone("Body") is var k and >= 0)
+        {
+            halter = new BoneAttachment3D { Name = teil.Name + "Halter", BoneName = "Body" };
+            gerippe.AddChild(halter);
+            lage = gerippe.GlobalTransform * gerippe.GetBoneGlobalRest(k);
+        }
+        teil.Transform = lage.AffineInverse() * new Transform3D(Basis.Identity, koerper.GlobalPosition + ueberUrsprung);
+        halter.AddChild(teil);
+        return teil;
     }
 
     /// <summary>0 bis 1, gut drei Mal in der Sekunde, mit harten Kanten.</summary>
@@ -29,12 +50,12 @@ public sealed partial class Neustart
 
     private void SchalterSchein(Schein dazu)
     {
-        if (_knopf is not { Visible: true } || !_schalterFrei)
+        if (_knopf is null || !_knopf.IsVisibleInTree() || !_schalterFrei)
         {
             return;
         }
         var orange = new Color("ff7a1a");
-        var o = _knopf.Position + new Vector3(0, 0.3f, 0.6f);
+        var o = _knopf.GlobalPosition + new Vector3(0, 0.3f, 0.6f);
         dazu(o, 1.7f, 1.7f, 0, orange with { A = 0.55f + (0.45f * Blinken) }, 3);
         // Lichtkegel nach oben und Ringe, die aufsteigen
         dazu(o + new Vector3(0, 1.5f, -0.1f), 1.7f, 0.5f, Mathf.Pi / 2, orange with { A = 0.35f + (0.35f * Blinken) }, 3);
@@ -69,15 +90,13 @@ public sealed partial class Neustart
         {
             spieler.SpeedScale = dt <= 0 || schlapp ? 0 : 1;
         }
-        // oben sitzt die Klappe, darunter der Schalter; beide stecken in der Kugel, deren Mitte unter dem Ursprung des Modells liegt.
-        // Die Oberkante des Schalters liegt damit eine Handbreit unter der Hoehe, ab der die Regeln treffen (Gegner.Oben).
+        // Klappe und Schalter haengen am Koerper (Anheften): sie schweben, zittern und schuetteln mit
         var offen = g.Aus || g.Blickt is Riesenauge.Offen or Riesenauge.Schuettelt;
-        _klappe!.Visible = n.Visible && !offen;
-        _klappe.Position = n.Position + new Vector3(0, g.Halb - 0.54f, 0);
+        _klappe!.Visible = !offen;
         var heiss = g.Blickt == Riesenauge.Heiss;
         ((ShaderMaterial)_klappe.MaterialOverride).SetShaderParameter("hell", heiss ? 0.5f + (0.9f * (1 - (g.Klappe / (float)_werte.KlappeLeben))) + (0.25f * MathF.Sin(_zeit * 8)) : 0.05f);
-        _knopf!.Visible = n.Visible && offen && !g.Aus;
-        SchalterZeigen(n.Position + new Vector3(0, g.Halb - 0.5f, 0), 0, g is { Aus: false, Blickt: Riesenauge.Offen });
+        _knopf!.Visible = offen && !g.Aus;
+        SchalterZeigen(g is { Aus: false, Blickt: Riesenauge.Offen });
     }
 
     /// <summary>Strahl des Riesenauges: erst eine duenne flackernde Linie zu der Stelle, an der er beginnt, dann der volle Strahl; am Boden ein heller Fleck.</summary>

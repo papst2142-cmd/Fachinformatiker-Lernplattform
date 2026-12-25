@@ -75,7 +75,7 @@
   {"art": "karte", "x": 169.4, "y": 4.6},
   {"art": "truhe", "x": 174.5, "y": 0},
   {"art": "pult", "x": 187, "y": 0},
-  {"art": "wissen", "x": 115.5, "y": -2.4},
+  {"art": "wissen", "x": 115.5, "y": -2.48},
   {"art": "schalter", "x": 225, "y": 0}
  ],
  "zellen": [

@@ -329,15 +329,17 @@ public sealed partial class Neustart : ArkadeSpiel
             {
                 m.LodBias = g.Art is "riese" or "riesenauge" ? 1 : 0.4f;
             }
+            // oben sitzt beim Riesenauge die Klappe, darunter der Schalter; beide stecken in der Kugel, deren Mitte unter dem Ursprung des Modells liegt.
+            // Die Oberkante des Schalters liegt damit eine Handbreit unter der Hoehe, ab der die Regeln treffen (Gegner.Oben).
             if (g.Art is "riese" or "riesenauge")
             {
-                _knopf = new MeshInstance3D { Name = "Knopf", Mesh = Formen.Knopf(), MaterialOverride = _station.Shader("form"), Visible = false };
-                _welt.AddChild(_knopf);
+                var halb = new Gegner(g).Halb;
+                _knopf = Anheften(new MeshInstance3D { Name = "Knopf", Mesh = Formen.Knopf(), MaterialOverride = _station.Shader("form"), Visible = false }, n,
+                    new(0, g.Art == "riese" ? RieseSchalterHoch : halb - 0.5f, 0));
             }
             if (g.Art == "riesenauge")
             {
-                _klappe = new MeshInstance3D { Name = "Klappe", Mesh = Formen.Klappe(), MaterialOverride = _station.Shader("form"), Visible = false };
-                _welt.AddChild(_klappe);
+                _klappe = Anheften(new MeshInstance3D { Name = "Klappe", Mesh = Formen.Klappe(), MaterialOverride = _station.Shader("form"), Visible = false }, n, new(0, new Gegner(g).Halb - 0.54f, 0));
             }
             _gegner.Add((n, null, ""));
         }
@@ -348,7 +350,7 @@ public sealed partial class Neustart : ArkadeSpiel
         var nachtweih = GD.Load<PackedScene>($"{grafik}/nachtweih.glb").Instantiate();
         _holoFarbe = _station.Shader("hologramm");
         _holoFarbe.SetShaderParameter("bild", GD.Load<Texture2D>($"{grafik}/nachtweih.png"));
-        _holo = new MeshInstance3D { Mesh = nachtweih.FindChildren("*", "MeshInstance3D", true, false).OfType<MeshInstance3D>().First().Mesh, MaterialOverride = _holoFarbe, Rotation = new(0, -0.3f, 0), Scale = Vector3.One * HoloGroesse, Visible = false };
+        _holo = new MeshInstance3D { Mesh = nachtweih.FindChildren("*", "MeshInstance3D", true, false).OfType<MeshInstance3D>().First().Mesh, MaterialOverride = _holoFarbe, Rotation = new(0, Umriss.HoloDrehung, 0), Scale = Vector3.One * Umriss.HoloGroesse, Visible = false };
         nachtweih.Free();
         _welt.AddChild(_holo);
 
@@ -420,7 +422,7 @@ public sealed partial class Neustart : ArkadeSpiel
     }
 
     /// <summary>Etwas groesser als die Figur, damit man das Gesicht erkennt.</summary>
-    private const float HoloGroesse = 1.3f, HoloTiefe = -1.1f;
+    private const float HoloTiefe = -1.1f;
 
     private Vector3 Ort(float dx, float dy) => new(_lauf.X + dx, _lauf.Y + dy, 0);
 
@@ -964,9 +966,12 @@ public sealed partial class Neustart : ArkadeSpiel
             spieler.SpeedScale = dt <= 0 ? 0 : will == "Run" ? 1.6f : 1;
         }
         // mit dem dritten Treffer ist der Schalter zersprungen
-        _knopf!.Visible = n.Visible && !g.Aus;
-        SchalterZeigen(new(g.X, g.Oben - 0.2f, RieseTiefe), -g.Richtung * n.Rotation.X, steckt);
+        _knopf!.Visible = !g.Aus;
+        SchalterZeigen(steckt);
     }
+
+    /// <summary>Der Schalter sitzt so hoch ueber dem Boden des stehenden Riesen wie bisher: 20 cm unter der Hoehe, ab der die Regeln treffen.</summary>
+    private const float RieseSchalterHoch = 2.3f;
 
     private void GegnerZeigen(float dt)
     {
@@ -1133,7 +1138,7 @@ public sealed partial class Neustart : ArkadeSpiel
         var x = _lauf.BlaseNr >= 0 ? _level.Sprueche[_lauf.BlaseNr].Holo : _holoProbe ? _level.Sprueche.First(s => s.Holo is not null).Holo : null;
         if (x is { } hier)
         {
-            _holo.Position = new(hier, _lauf.BodenUnter(hier, 1.5f), HoloTiefe);
+            _holo.Position = new(hier, Umriss.HoloBoden(_level, hier), HoloTiefe);
         }
         _holoDa = Mathf.MoveToward(_holoDa, x is null ? 0 : 1, dt * 2.5f);
         _holo.Visible = _holoDa > 0;

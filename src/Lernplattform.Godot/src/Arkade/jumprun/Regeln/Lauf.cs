@@ -1356,7 +1356,10 @@ public sealed partial class Lauf
         }
     }
 
-    /// <summary>Von oben federt man immer ab; nur solange er feststeckt, trifft man dabei den Schalter. Von der Seite tut er weh, außer er schlaeft.</summary>
+    /// <summary>
+    /// Von oben federt man immer ab; nur solange er feststeckt, trifft man dabei den Schalter. Von der Seite tut er weh, außer er schlaeft, aber nur wo
+    /// sein sichtbarer Koerper die Figur erreicht (<see cref="RieseKoerper"/>); fuers Draufspringen bleibt der ganze Kasten wie bisher.
+    /// </summary>
     private void RieseBeruehren(Gegner g)
     {
         if (!Beruehrt(g))
@@ -1367,10 +1370,34 @@ public sealed partial class Lauf
         {
             DraufSpringen(g, g.Tut == Riese.Steckt, () => (g.Tut, g.TutNoch) = (Riese.Schuettelt, 1));
         }
-        else if (g.Tut is not (Riese.Schlaeft or Riese.Erwacht or Riese.Schuettelt))
+        else if (g.Tut is not (Riese.Schlaeft or Riese.Erwacht or Riese.Schuettelt) && RieseKoerperBeruehrt(g))
         {
             Treffen();
         }
+    }
+
+    /// <summary>
+    /// Weisung ARK-30 (Nico: „wenn man in der Naehe von seinem Bein schon ist, kriegt man schon ein Leben abgezogen“): wie weit der sichtbare Koerper
+    /// des wachen Riesenkrabblers von seiner Mitte reicht, je Hoehe ueber seinem Boden, nach vorn (in Blickrichtung) und nach hinten. Gemessen mit der
+    /// Probe <c>--rieseform</c> am gezeichneten Modell in allen Bewegungen eines ganzen Kampfes (Median); unten bleibt die bisherige Breite, die die
+    /// Beine sogar noch uebertreffen, so trifft er nie frueher als vorher. Der Kasten der Regeln (1,65 m) reichte oben viel weiter als der Ruecken.
+    /// </summary>
+    public static readonly (float Ab, float Vorn, float Hinten)[] RieseKoerper = [(0, 1.65f, 1.65f), (1.5f, 1.52f, 1.12f), (2, 0.46f, 0.76f)];
+
+    /// <summary>Erreicht der sichtbare Koerper des Riesen die Figur?</summary>
+    private bool RieseKoerperBeruehrt(Gegner g)
+    {
+        var (dx, unten, oben) = ((X - g.X) * g.Richtung, Y - g.Y, Y + Hoehe - g.Y);
+        for (var i = 0; i < RieseKoerper.Length; i++)
+        {
+            var (ab, bis) = (RieseKoerper[i].Ab, i + 1 < RieseKoerper.Length ? RieseKoerper[i + 1].Ab : g.Oben - g.Y);
+            var reicht = dx >= 0 ? RieseKoerper[i].Vorn : RieseKoerper[i].Hinten;
+            if (unten < bis && oben > ab && Math.Abs(dx) <= Halb + reicht)
+            {
+                return true;
+            }
+        }
+        return false;
     }
 
     // ---------- Riesenauge ----------
@@ -1593,6 +1620,19 @@ public sealed partial class Lauf
         }
         Schuesse.Add(new Schuss { X = g.X + (vx / Werte.SchussTempo * Math.Max(0.9f, g.Halb + 0.05f)), Y = y + (vy / Werte.SchussTempo * Math.Max(0.9f, g.IstRiesenauge || g.IstNull ? g.Halb : 0)), Vx = vx, Vy = vy, Rest = 20, AufPing = g.Angabe.AufPing });
         Melden(Was.GegnerSchuss, g.X, y, Gegner.IndexOf(g));
+    }
+
+    /// <summary>Nur fuer die Probe <c>--rieseform</c>: sehen die Regeln eine Beruehrung?</summary>
+    public bool BeruehrtFuerProbe(Gegner g) => Beruehrt(g) && (!g.IstRiese || RieseKoerperBeruehrt(g));
+
+    /// <summary>Nur fuer die Probe: wuerde die Figur, um <paramref name="dx"/> neben ihm und <paramref name="fuesse"/> ueber seinem Boden, ihn beruehren?</summary>
+    public bool BeruehrtFuerProbe(Gegner g, float dx, float fuesse)
+    {
+        var (x, y) = (X, Y);
+        (X, Y) = (g.X + dx, g.Y + fuesse);
+        var ja = BeruehrtFuerProbe(g);
+        (X, Y) = (x, y);
+        return ja;
     }
 
     private bool Beruehrt(Gegner g) => Math.Abs(X - g.X) <= Halb + g.Halb && Y <= g.Oben && Y + Hoehe >= g.Unten;
