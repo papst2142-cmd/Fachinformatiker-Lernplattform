@@ -211,17 +211,15 @@ const RAHMENBILD := {
 	ramme = [{rahmen = "ramme", arm0 = "saege", arm1 = "hammer", schulter0 = "", schulter1 = ""}, Color(0.26, 0.07, 0.04), Color(0.60, 0.42, 0.16), Color(1.0, 0.25, 0.08)],
 	amboss = [{rahmen = "amboss", arm0 = "gatling", arm1 = "gatling", schulter0 = "moerser", schulter1 = ""}, Color(0.17, 0.23, 0.12), Color(0.56, 0.47, 0.30), Color(1.0, 0.80, 0.35)],
 	hochofen = [{rahmen = "hochofen", arm0 = "kanone", arm1 = "plasma", schulter0 = "", schulter1 = ""}, Color(0.10, 0.115, 0.135), Color(0.42, 0.20, 0.09), GLUT],
-	# MX-4b
-	ramme_a = [{rahmen = "ramme_a", arm0 = "kanone", arm1 = "", schulter0 = "", schulter1 = ""}, Color(0.02, 0.10, 0.44), Color(0.74, 0.75, 0.77), Color(1.0, 0.78, 0.20)],
-	ramme_b = [{rahmen = "ramme_b", arm0 = "granat", arm1 = "", schulter0 = "", schulter1 = ""}, Color(0.03, 0.10, 0.22), Color(0.74, 0.76, 0.78), Color(0.55, 0.90, 1.0)],
-	amboss_a = [{rahmen = "amboss_a", arm0 = "schild", arm1 = "", schulter0 = "", schulter1 = ""}, Color(0.16, 0.035, 0.24), Color(0.70, 0.46, 0.12), Color(1.0, 0.42, 0.75)],
-	amboss_b = [{rahmen = "amboss_b", arm0 = "", arm1 = "", schulter0 = "", schulter1 = ""}, Color(0.055, 0.06, 0.07), Color(0.50, 0.53, 0.57), Color(0.55, 1.0, 0.25), Vector2(7.5, -0.5)],
-	hochofen_a = [{rahmen = "hochofen_a", arm0 = "granat", arm1 = "kanone", schulter0 = "", schulter1 = ""}, Color(0.06, 0.055, 0.06), Color(0.40, 0.17, 0.07), Color(1.0, 0.34, 0.05)],
-	hochofen_b = [{rahmen = "hochofen_b", arm0 = "plasma", arm1 = "laser", schulter0 = "", schulter1 = ""}, Color(0.70, 0.71, 0.73), Color(0.03, 0.22, 0.30), Color(0.25, 0.75, 1.0)],
-	funke = [{rahmen = "funke", arm0 = "gatling", arm1 = "gatling", schulter0 = "", schulter1 = ""}, Color(0.28, 0.52, 0.03), Color(0.09, 0.11, 0.10), Color(1.0, 0.90, 0.30)],
-	zange_a = [{rahmen = "zange_a", unten = "vierbein", arm0 = "spritze", arm1 = "spritze", schulter0 = "", schulter1 = ""}, Color(0.01, 0.34, 0.36), Color(0.78, 0.70, 0.52), Color(1.0, 0.72, 0.25)],
-	esse = [{rahmen = "esse", arm0 = "hammer", arm1 = "", schulter0 = "", schulter1 = ""}, Color(0.62, 0.57, 0.47), Color(0.40, 0.15, 0.06), GLUT],
-	walze = [{rahmen = "walze", arm0 = "saege", arm1 = "hammer", schulter0 = "", schulter1 = ""}, Color(0.80, 0.52, 0.01), Color(0.11, 0.115, 0.125), Color(1.0, 0.70, 0.25)]}
+	# MX-4b, Farben nach Nicos Vorbildern
+	phantom = [{rahmen = "phantom", arm0 = "", arm1 = "", schulter0 = "", schulter1 = ""}, Color(0.46, 0.48, 0.53), Color(0.09, 0.11, 0.16), Color(0.10, 0.85, 0.95)],
+	spider = [{rahmen = "spider", unten = "vierbein", arm0 = "", arm1 = "", schulter0 = "", schulter1 = ""}, Color(0.06, 0.12, 0.30), Color(0.26, 0.30, 0.38), Color(1.0, 0.62, 0.18)],
+	viper = [{rahmen = "viper", arm0 = "", arm1 = "", schulter0 = "", schulter1 = ""}, Color(0.58, 0.47, 0.30), Color(0.27, 0.23, 0.17), Color(0.20, 0.80, 1.0)],
+	crusher = [{rahmen = "crusher", arm0 = "", arm1 = "", schulter0 = "", schulter1 = ""}, Color(0.78, 0.26, 0.02), Color(0.24, 0.25, 0.27), Color(1.0, 0.72, 0.25)],
+	atlas = [{rahmen = "atlas", unten = "ketten", arm0 = "", arm1 = "", schulter0 = "", schulter1 = ""}, Color(0.50, 0.045, 0.03), Color(0.66, 0.60, 0.48), Color(1.0, 0.62, 0.18)],
+	specter = [{rahmen = "specter", unten = "raeder", arm0 = "", arm1 = "", schulter0 = "", schulter1 = ""}, Color(0.20, 0.07, 0.42), Color(0.30, 0.28, 0.36), Color(0.72, 0.36, 1.0)],
+	aegis = [{rahmen = "aegis", unten = "hover", arm0 = "", arm1 = "", schulter0 = "", schulter1 = ""}, Color(0.66, 0.58, 0.42), Color(0.02, 0.21, 0.26), Color(0.15, 0.85, 1.0)],
+	bastion = [{rahmen = "bastion", arm0 = "", arm1 = "", schulter0 = "", schulter1 = ""}, Color(0.16, 0.20, 0.08), Color(0.30, 0.33, 0.20), Color(1.0, 0.62, 0.18)]}
 func _halle(h := 26.0) -> void:
 	var en := himmel("empty_warehouse_01.hdr", 0.65); en.ssr_enabled = true; Arena.nebel(en, 0.003, Color(0.9, 0.88, 0.85), 60)
 	Arena.ebene(self, 160, Arena.boden_mat("hangar_concrete_floor", 0.10, Color(0.62, 0.62, 0.64), 0, 0.6)); b.grob = 0.6; b.schatten = false

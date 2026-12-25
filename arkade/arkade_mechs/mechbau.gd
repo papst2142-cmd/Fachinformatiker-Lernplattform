@@ -31,17 +31,15 @@ const RAHMEN := {
 	"meissel": {r = 1.06, hy = 4.55, s = 0.96, sx = 1.62, sy = 1.72, wp = [0.86, 2.10, 0.50], bein = "klinge"},
 	"amboss": {r = 1.34, hy = 2.35, s = 1.16, sx = 2.30, sy = 1.18, wp = [1.10, 2.16, 0.45], bein = "block", al = 0.72},
 	"hochofen": {r = 1.62, hy = 3.95, s = 1.50, sx = 2.52, sy = 2.55, wp = [1.30, 3.35, -0.10], bein = "block"},
-	# Entwuerfe zu MX-4b (Formen in entwurf.gd), noch nicht im Spiel waehlbar
-	"ramme_a": {r = 1.15, hy = 4.05, s = 1.06, sx = 1.98, sy = 1.90, wp = [0.9, 2.5, 0.6], bein = "stiefel", kant = true},
-	"ramme_b": {r = 1.22, hy = 3.75, s = 1.10, sx = 1.95, sy = 1.62, wp = [0.9, 2.6, 0.8], bein = "saeule", kant = true},
-	"amboss_a": {r = 1.20, hy = 4.30, s = 1.10, sx = 1.90, sy = 1.98, wp = [0.9, 2.6, 0.7], bein = "lamelle", kant = true},
-	"amboss_b": {r = 1.38, hy = 2.85, s = 1.18, sx = 2.28, sy = 2.30, wp = [1.0, 3.3, 0.8], bein = "block", kant = true, al = 1.30},
-	"hochofen_a": {r = 1.50, hy = 4.80, s = 1.36, sx = 2.50, sy = 2.45, wp = [1.2, 3.4, 0.6], bein = "stiefel", kant = true},
-	"hochofen_b": {r = 1.45, hy = 4.60, s = 1.28, sx = 2.50, sy = 2.10, wp = [1.2, 3.4, 0.6], bein = "saeule"},
-	"funke": {r = 0.72, hy = 2.45, s = 0.58, sx = 0.94, sy = 0.86, wp = [0.4, 1.5, 0.3], bein = "sprung"},
-	"zange_a": {r = 1.22, hy = 2.75, s = 0.98, sx = 2.02, sy = 1.00, wp = [0.9, 1.7, 0.6], bein = "krebs"},
-	"esse": {r = 1.05, hy = 4.35, s = 0.90, sx = 1.50, sy = 1.84, wp = [0.7, 2.6, 0.5], bein = "gestell"},
-	"walze": {r = 1.28, hy = 3.30, s = 1.12, sx = 2.12, sy = 1.62, wp = [0.8, 3.0, 0.2], bein = "saeule"}}
+	# Entwuerfe zu MX-4b nach Nicos Arten (Formen in entwurf.gd), noch nicht im Spiel waehlbar. hu = feste Huefthoehe auch ohne Beine
+	"phantom": {r = 0.92, hy = 4.55, s = 0.90, sx = 1.20, sy = 1.50, wp = [0.5, 2.0, 0.5], bein = "klingenlauf", kant = true},
+	"spider": {r = 1.30, hy = 2.85, s = 1.10, sx = 0.80, sy = 1.72, wp = [0.5, 1.6, 0.5], bein = "spinne", kant = true},
+	"viper": {r = 0.96, hy = 4.70, s = 0.90, sx = 1.18, sy = 1.50, wp = [0.5, 2.0, 0.5], bein = "stelze", kant = true},
+	"crusher": {r = 1.34, hy = 3.55, s = 1.20, sx = 2.02, sy = 2.15, wp = [0.9, 2.4, 0.5], bein = "stempel", kant = true},
+	"atlas": {r = 1.34, hy = 2.6, s = 1.14, sx = 2.02, sy = 1.72, wp = [0.9, 2.4, 0.5], kant = true},
+	"specter": {r = 1.02, hy = 3.55, hu = 3.55, s = 0.96, sx = 1.22, sy = 1.50, wp = [0.5, 2.0, 0.5], bein = "dreirad", kant = true},
+	"aegis": {r = 1.32, hy = 3.60, hu = 3.60, s = 1.12, sx = 1.98, sy = 2.05, wp = [0.9, 2.4, 0.5], kant = true},
+	"bastion": {r = 1.30, hy = 3.85, s = 1.16, sx = 1.96, sy = 1.94, wp = [0.9, 2.4, 0.5], bein = "bunker", kant = true}}
 
 func _init(bau: Bau, tt: Transform3D, lack: Color, lack2: Color, li := Color(1.0, 0.55, 0.16)) -> void:
 	b = bau; t = tt; f1 = lack; f2 = lack2; licht = li
@@ -66,6 +64,7 @@ func baue(o: Dictionary) -> void:
 		"ketten": hy = 2.2 * s
 		"raeder": hy = 2.0 * s
 		"hover": hy = 1.85 * s
+	hy = R.get("hu", hy)
 	masse = {hy = hy, s = s, r = R.r, unten = u, sy = R.sy, sx = R.sx}
 	K("unten", Transform3D(Basis(), Vector3(0, hy, 0)))
 	call("_" + u, hy, s, R.r, o)
