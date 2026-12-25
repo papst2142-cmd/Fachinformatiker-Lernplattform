@@ -18,6 +18,7 @@ public sealed partial class AeProben : Node
     private AeBild _bild = null!;
     private string _aus = "/tmp/aeterna_probe";
     private bool _ohneBruecke, _ohneLeuchtfeuer, _ohneBilder;
+    private float _lagerMin = float.MaxValue;
     private bool _haelt, _fertig;
     private int _fehler;
     private readonly Stopwatch _uhr = new();
@@ -57,9 +58,17 @@ public sealed partial class AeProben : Node
         }
         _ohneBruecke = a.Contains("--ohne-bruecke");
         _ohneLeuchtfeuer = a.Contains("--ohne-leuchtfeuer");
-        _ohneBilder = a.Contains("--ohne-bilder") || _ohneBruecke || _ohneLeuchtfeuer;
+        _ohneBilder = a.Contains("--ohne-bilder") || ((_ohneBruecke || _ohneLeuchtfeuer) && !a.Contains("--mit-bildern"));
         DirAccess.MakeDirRecursiveAbsolute(_aus);
-        _spiel.StarttafelWeg();
+        // Werte des Prototyps als Datei fuer das Paket (arkade/arkade_aeterna_a/werte.json, dort aenderbar)
+        using (var w = FileAccess.Open($"{_aus}/werte.json", FileAccess.ModeFlags.Write))
+        {
+            w?.StoreString(_sim.W.Text());
+        }
+        if (_ohneBilder)
+        {
+            _spiel.StarttafelWeg();
+        }
         Zeile($"PROBE Start Stufe {_stufe} ohne-bruecke {_ohneBruecke} ohne-leuchtfeuer {_ohneLeuchtfeuer} Ausgabe {_aus}");
         Ablauf();
     }
@@ -79,6 +88,12 @@ public sealed partial class AeProben : Node
         await Bilder(3);
         if (!_ohneBilder)
         {
+            // die eine Starttafel in der Welt, von vorn und aus der Spielansicht (ganz sichtbar, Maussymbole statt Tasten)
+            await Aufnahme("M0_Starttafel_nah", AeKarte.Landestelle + new Vector3(6, 0, -2), 12, 0, 30);
+            // genau die Kamera beim Start (AeSteuerung: Fokus Landestelle - 8 m, Abstand 34, Neigung 54)
+            await Aufnahme("M0_Starttafel_Spielansicht", AeKarte.Landestelle + new Vector3(0, 0, -8), 34, 0, 54, mess: true);
+            _spiel.StarttafelWeg();
+            await Bilder(2);
             await Feindfarbe();
             await Aufnahme("M1_Ankunft", AeKarte.Landestelle + new Vector3(0, 0, -10), 40, 0, 54, mess: true);
         }
@@ -91,7 +106,7 @@ public sealed partial class AeProben : Node
         while (!_fertig)
         {
             var budget = Stopwatch.StartNew();
-            while (!_haelt && !_fertig && budget.ElapsedMilliseconds < 40 && _sim.Wege.Bereit)
+            while (!_haelt && !_fertig && budget.ElapsedMilliseconds < (_ohneBilder ? 400 : 40) && _sim.Wege.Bereit)
             {
                 EinSchritt();
             }
@@ -154,6 +169,10 @@ public sealed partial class AeProben : Node
         }
         _maxWesen = Math.Max(_maxWesen, _sim.S.Wesen.Count);
         _maxLeute = Math.Max(_maxLeute, _sim.S.Leute.Count);
+        if (_sim.Lager is { } lager)
+        {
+            _lagerMin = Math.Min(_lagerMin, lager.Leben);
+        }
         _spiel.ZeitFuerProbe(_sim.S.Zeit);
         var nr = (int)Mathf.Round(_sim.S.Zeit / AeSim.Schritt);
         if (nr % 5 == 0)
@@ -302,7 +321,10 @@ public sealed partial class AeProben : Node
         }
         if (!_sim.IstNacht && _sim.ImZyklus < 5 && _sim.Tag > 1 && Einmal("morgen" + _sim.Tag))
         {
-            Zeile($"PROBE Morgen Tag {_sim.Tag}: Leute {s.Leute.Count}, Vorrat {string.Join(",", s.Vorrat)}, Gebaeude fertig {s.Gebaeude.Count(g => g.Fertig)}, Leuchtfeuer {string.Join(" ", s.Gebaeude.Where(g => g.Art == GebArt.Leuchtfeuer).Select(g => $"({g.Pos.X:0},{g.Pos.Z:0}) {g.Leben:0}"))}, Risse {string.Join(" ", s.Risse.Select(r => $"{r.Name} zu={r.Versiegelt}"))}");
+            Zeile($"PROBE Morgen Tag {_sim.Tag}: Leute {s.Leute.Count}, Vorrat {string.Join(",", s.Vorrat)}, Gebaeude fertig {s.Gebaeude.Count(g => g.Fertig)}, Leuchtfeuer {string.Join(" ", s.Gebaeude.Where(g => g.Art == GebArt.Leuchtfeuer).Select(g => $"({g.Pos.X:0},{g.Pos.Z:0}) {g.Leben:0}"))}, Risse {string.Join(" ", s.Risse.Select(r => $"{r.Name} zu={r.Versiegelt}"))}, Lager Leben {(_sim.Lager?.Leben ?? 0):0} (tiefster Stand seit gestern {_lagerMin:0})");
+            _lagerMin = float.MaxValue;
+            Zeile($"PROBE Nacht {s.Nacht} Zahlen: {string.Join("; ", _sim.Statistik.OrderBy(x => x.Key).Select(x => $"{x.Key} {x.Value:0}"))}");
+            _sim.Statistik.Clear();
         }
         // nach der Bruecke: Kartografin nach Norden, Vorposten am Ahnenstein, Ader
         var bruecke = Fertig(GebArt.Bruecke);

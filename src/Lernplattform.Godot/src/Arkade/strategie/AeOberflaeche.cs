@@ -36,8 +36,9 @@ public sealed partial class AeOberflaeche : CanvasLayer
         _schrift = finger ? 1.35f : 1;
         Layer = 5;
         var wurzel = new Control { MouseFilter = Control.MouseFilterEnum.Ignore };
-        wurzel.SetAnchorsPreset(Control.LayoutPreset.FullRect);
         AddChild(wurzel);
+        // erst im Baum und mit Offsets: sonst blieb die Wurzel 0 breit und „mittig“ hiess „am linken Rand“ (Anzeige oben ragte links hinaus)
+        wurzel.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);
         // oben: Vorrat, Tag/Nacht, Mut
         var oben = Tafel(wurzel, Control.LayoutPreset.CenterTop, new Vector2(0, 8));
         var zeile = new HBoxContainer();
@@ -110,12 +111,25 @@ public sealed partial class AeOberflaeche : CanvasLayer
     {
         var p = new PanelContainer();
         p.AddThemeStyleboxOverride("panel", Rahmen(new Color(0.05f, 0.07f, 0.06f, 0.78f), new Color(0.6f, 0.5f, 0.3f, 0.8f)));
+        _flaechen.Add(p);
+        if (ort is Control.LayoutPreset.CenterTop or Control.LayoutPreset.CenterBottom)
+        {
+            // ein Streifen ueber die ganze Breite, die Tafel immer mittig darin: waechst der Text, rechnet Godot die Mitte neu
+            // (vorher wuchs die Tafel oben nach links aus dem Bild, „e 6/10“)
+            var oben = ort == Control.LayoutPreset.CenterTop;
+            var streifen = new CenterContainer { MouseFilter = Control.MouseFilterEnum.Ignore };
+            wurzel.AddChild(streifen);
+            streifen.SetAnchorsAndOffsetsPreset(oben ? Control.LayoutPreset.TopWide : Control.LayoutPreset.BottomWide);
+            streifen.GrowVertical = oben ? Control.GrowDirection.End : Control.GrowDirection.Begin;
+            (streifen.OffsetTop, streifen.OffsetBottom) = (versatz.Y, versatz.Y);
+            streifen.AddChild(p);
+            return p;
+        }
         wurzel.AddChild(p);
         p.SetAnchorsPreset(ort);
         p.GrowHorizontal = ort is Control.LayoutPreset.CenterLeft ? Control.GrowDirection.End : Control.GrowDirection.Both;
         p.GrowVertical = ort == Control.LayoutPreset.CenterBottom ? Control.GrowDirection.Begin : ort == Control.LayoutPreset.CenterTop ? Control.GrowDirection.End : Control.GrowDirection.Both;
         p.Position += versatz;
-        _flaechen.Add(p);
         return p;
     }
 

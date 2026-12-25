@@ -368,8 +368,9 @@ public sealed partial class AeBild : Node3D
             l.Visible = nacht > 0 && i < lichter.Count;
             if (l.Visible)
             {
-                l.Position = lichter[i].P + new Vector3(0, 3.2f, 0);
-                l.OmniRange = lichter[i].R + 3;
+                // hoch ueber dem Feuer, damit auch Daecher und die abgewandten Zeltseiten im Lichtkreis Licht bekommen (mit 3,2 m blieben sie schwarz)
+                l.Position = lichter[i].P + new Vector3(0, 6f, 0);
+                l.OmniRange = lichter[i].R + 6;
                 l.LightEnergy = 2.6f * nacht;
             }
         }

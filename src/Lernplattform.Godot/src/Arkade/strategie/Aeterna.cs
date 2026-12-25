@@ -40,6 +40,10 @@ public partial class Aeterna : ArkadeSpiel
         ArkadeEingabe.Taste(ArkadeBelegung.Kraft2, "E");
         ArkadeEingabe.Knopf(ArkadeBelegung.Springen, "Back");
         ArkadeEingabe.Knopf(ArkadeBelegung.Karte, "LS");
+        // Maus: links waehlen, rechts Befehl (die Steuerung liest die Maus selbst und nimmt bei diesen Aufgaben nur Controller-Knoepfe;
+        // hier stehen sie, damit die Starttafel die echte Belegung zeigt: Maussymbol statt Taste F)
+        ArkadeEingabe.MausTaste(ArkadeBelegung.Handeln, MouseButton.Left);
+        ArkadeEingabe.MausTaste(ArkadeBelegung.Laterne, MouseButton.Right);
         var werte = AeWerte.Laden(FileAccess.FileExists(Pfad + "werte.json") ? FileAccess.GetFileAsString(Pfad + "werte.json") : null);
         if (FileAccess.FileExists(Pfad + "bestwert.txt") && double.TryParse(FileAccess.GetFileAsString(Pfad + "bestwert.txt").Trim(), System.Globalization.CultureInfo.InvariantCulture, out var b))
         {
@@ -67,6 +71,11 @@ public partial class Aeterna : ArkadeSpiel
         Verbinden();
         Starttafel();
         Bild.Schatten = Kontext.Grafik != ArkadeGrafik.Niedrig;
+        // Stufen ohne mehr Aufrufe (Grenze 40 000 / 32 gilt auf allen): niedrig ohne Schatten, mittel Schatten 2048, hoch Schatten 4096
+        // mit weichem Rand und Kantenglaettung (MSAA 2x)
+        RenderingServer.DirectionalShadowAtlasSetSize(Kontext.Grafik == ArkadeGrafik.Hoch ? 4096 : 2048, true);
+        RenderingServer.DirectionalSoftShadowFilterSetQuality(Kontext.Grafik == ArkadeGrafik.Hoch ? RenderingServer.ShadowQuality.SoftLow : RenderingServer.ShadowQuality.Hard);
+        GetViewport().Msaa3D = Kontext.Grafik == ArkadeGrafik.Hoch ? Viewport.Msaa.Msaa2X : Viewport.Msaa.Disabled;
         Kontext.Protokoll?.Invoke("AETERNA bereit");
         if (Probe)
         {
@@ -143,14 +152,15 @@ public partial class Aeterna : ArkadeSpiel
         // die eine Tafel mit Funktion und Tasten, in der Welt an der Landestelle (Nico: keine eingeblendeten Hinweise)
         _starttafel = new ArkadeSchild(Geraet,
         [
-            new("Fuehre die Expedition zum Obelisken", [], "Lager bauen, Waren sammeln, Bruecke bauen, die Nacht im Licht ueberstehen"),
-            new("Waehlen", [ArkadeBelegung.Handeln], Kontext.Touch ? "tippen" : "linke Maustaste, ziehen fuer mehrere"),
-            new("Befehl", [ArkadeBelegung.Laterne], Kontext.Touch ? "danach tippen" : "rechte Maustaste"),
+            new("Fuehre die Expedition zum Obelisken", [], "Lager bauen, sammeln, Bruecke bauen, nachts ins Licht"),
+            new("Waehlen", [ArkadeBelegung.Handeln], Kontext.Touch ? "tippen, lange halten und ziehen fuer mehrere" : "ziehen fuer mehrere"),
+            new("Befehl", [ArkadeBelegung.Laterne], Kontext.Touch ? "danach tippen: gehen, faellen, bauen, angreifen" : "auf Boden, Baum, Baustelle oder Wesen"),
             new("Pause", [ArkadeBelegung.Springen], "Befehle gehen auch in der Pause"),
             new("Uebersicht", [ArkadeBelegung.Pause]),
         ], breite: 5.6f, unterkante: 0.4f);
         AddChild(_starttafel);
-        var ort = Sim.Karte.Auf(AeKarte.Landestelle + new Vector3(0, 0, 5.5f));
+        // rechts neben der Landestelle: mitten im Startbild, und die Leute stehen nicht vor der Schrift
+        var ort = Sim.Karte.Auf(AeKarte.Landestelle + new Vector3(6, 0, -2));
         _starttafel.Position = ort;
         _starttafel.Rotation = new Vector3(Mathf.DegToRad(-30), 0, 0);
     }
@@ -486,5 +496,15 @@ public partial class Aeterna : ArkadeSpiel
 
     public void ZeitFuerProbe(double s) => Spielzeit = s;
 
-    public override void _ExitTree() => Sim?.Wege.Dispose();
+    public override void _ExitTree()
+    {
+        Sim?.Wege.Dispose();
+        // Schatten und Kantenglaettung gelten fuer das ganze Programm: zurueck auf die Einstellungen des Projekts
+        RenderingServer.DirectionalShadowAtlasSetSize((int)ProjectSettings.GetSetting("rendering/lights_and_shadows/directional_shadow/size", 4096), true);
+        RenderingServer.DirectionalSoftShadowFilterSetQuality((RenderingServer.ShadowQuality)(int)ProjectSettings.GetSetting("rendering/lights_and_shadows/directional_shadow/soft_shadow_filter_quality", 2));
+        if (GetViewport() is { } v)
+        {
+            v.Msaa3D = (Viewport.Msaa)(int)ProjectSettings.GetSetting("rendering/anti_aliasing/quality/msaa_3d", 0);
+        }
+    }
 }

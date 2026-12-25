@@ -1100,8 +1100,14 @@ public sealed class AeSim
             var art = W.Wesen[w.Art];
             var wesen = new Wesen { Id = Id(), Art = w.Art, Pos = art.Fliegt ? Karte.Auf(p) : Wege.Naechster(Karte.Auf(p)), Leben = art.Leben, Phase = nr };
             S.Wesen.Add(wesen);
+            Zaehlen($"Erschienen {w.Art} {w.Von}", 1);
         }
     }
+
+    /// <summary>Zaehler fuer die Probe (was erschien, wer wem wie viel Schaden machte); die Probe liest und leert sie jeden Morgen.</summary>
+    public Dictionary<string, float> Statistik { get; } = [];
+
+    private void Zaehlen(string was, float wie) => Statistik[was] = Statistik.GetValueOrDefault(was) + wie;
 
     private void Ausbilden()
     {
@@ -1737,6 +1743,7 @@ public sealed class AeSim
             w.Leben -= W.LichtBrennt * Schritt;
             if (w.Leben <= 0)
             {
+                Zaehlen($"Verbrannt {w.Art}", 1);
                 WesenWeg(w);
                 return;
             }
@@ -1870,7 +1877,9 @@ public sealed class AeSim
         w.Phase += 1;
         if (w.ZielIstGebaeude && Geb(w.Ziel) is { } g)
         {
-            g.Leben -= wert.Schaden * faktor * (w.Art == WesenArt.Baum ? 2 : 1);
+            var schaden = wert.Schaden * faktor * (w.Art == WesenArt.Baum ? 2 : 1);
+            g.Leben -= schaden;
+            Zaehlen($"Schaden {w.Art}>{g.Art}", schaden);
             Ereignisse.Add(new("geb_treffer", g.Pos));
             if (g.Leben <= 0 && g.Art is not (GebArt.Lager1 or GebArt.Lager2))
             {
