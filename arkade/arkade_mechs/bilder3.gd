@@ -254,19 +254,19 @@ const TAFEL := [["kanone", 1.45], ["gatling", 1.0], ["schiene", 1.6], ["laser", 
 # Waffentafel: Ziel, fein, dann die Namen; Reihen zu drei (sieben Waffen: 2, 3, 2), alles im gleichen Massstab. Kaesten mit Rohren stehen schraeg von vorn
 const TAFELWINKEL := {"kasten9": -34.0, "raketen": -40.0, "schwarm": -40.0, "kuppel": -40.0}
 func waffenwand(a: PackedStringArray) -> void:
-	var en := himmel("empty_warehouse_01.hdr", 0.75); Arena.nebel(en, 0.002, Color(0.9, 0.88, 0.85), 60); b.schatten = false
-	b.kasten(Transform3D(Basis(), Vector3(0, 6, 1.4)), Vector3(60, 40, 0.6), Color(0.16, 0.175, 0.205), Bau.GUMMI); b.schatten = true      # matte Wand, sonst spiegelt sich eine Lampe darin
+	var en := himmel("empty_warehouse_01.hdr", 0.75); en.fog_enabled = false      # der Nebel faerbte die Wand mit den Lampen des Himmelsbildes: Lichtfleck links
+	var wa := MeshInstance3D.new(); wa.mesh = BoxMesh.new(); wa.mesh.size = Vector3(60, 40, 0.6); wa.position = Vector3(0, 6, 1.4); var wm := StandardMaterial3D.new(); wm.albedo_color = Color(0.24, 0.26, 0.30); wm.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED; wa.material_override = wm; add_child(wa)      # Wand ohne Licht und Schatten: ueberall gleich hell
 	var FARBE := {"mini": "scout", "schwer": "titan", "klinge": "phantom", "praezision": "viper", "faust": "crusher", "klaue": "atlas", "rotation": "atlas", "sturm": "specter", "doppel": "aegis", "waben": "aegis", "kasten9": "bastion", "artillerie": "spider"}; var ALT := [[ROT, CREME, GLUT], [Color(0.17, 0.23, 0.12), Color(0.56, 0.47, 0.30), GLUT], [Color(0.10, 0.115, 0.135), Color(0.42, 0.20, 0.09), Color(0.35, 0.80, 1.0)], [TARN, CREME, GLUT]]
 	var L := a[4].split(","); b.fein = float(a[3])
 	for i in L.size():
 		var d := 0.0
 		for q in TAFEL:
 			if q[0] == L[i]: d = q[1]
-		var q: Array = RAHMENBILD[FARBE[L[i]]].slice(1) if FARBE.has(L[i]) else ALT[i % 4]; var me := Entwurf.new(b, Transform3D(), q[0], q[1], q[2]); me.det = 1; var re := i / 3; var p := Vector2(-7.5 + 7.5 * (i % 3), 8.9 - 4.1 * re)
-		if L.size() == 7: re = 0 if i < 2 else (1 if i < 5 else 2); p = Vector2([-3.75, 3.75, -7.5, 0.0, 7.5, -3.75, 3.75][i], 8.9 - 4.1 * re)
-		me.waffe(Transform3D(Basis(Vector3.UP, deg_to_rad(TAFELWINKEL.get(L[i], -64.0))), Vector3(-p.x - d * 0.9, p.y, -1.4)), L[i]); marken[L[i]] = Vector3(-p.x, p.y - 1.9, -1.4)
+		var q: Array = RAHMENBILD[FARBE[L[i]]].slice(1) if FARBE.has(L[i]) else ALT[i % 4]; var me := Entwurf.new(b, Transform3D(), q[0], q[1], q[2]); me.det = 1; var re := i / 3; var p := Vector2(-6.3 + 6.3 * (i % 3), 8.3 - 3.5 * re)
+		if L.size() == 7: re = 0 if i < 2 else (1 if i < 5 else 2); p = Vector2([-3.2, 3.2, -6.3, 0.0, 6.3, -3.2, 3.2][i], 8.3 - 3.5 * re)
+		me.waffe(Transform3D(Basis(Vector3.UP, deg_to_rad(TAFELWINKEL.get(L[i], -64.0))), Vector3(-p.x - d * 0.9, p.y, -1.4)), L[i]); marken[L[i]] = Vector3(-p.x, p.y - 1.65, -1.4)
 	Arena.spot(self, Vector3(-5, 20, -24), Vector3(0, 4.5, 0), Color(1.0, 0.94, 0.86), 60, 60, 50, true); Arena.spot(self, Vector3(6, 3, -26), Vector3(0, 4.5, 0), Color(0.80, 0.89, 1.0), 22, 60, 50, false)
-	sicht(Vector3(0, 4.55, -26), Vector3(0, 4.55, 0), 27)
+	sicht(Vector3(0, 4.55, -26), Vector3(0, 4.55, 0), 23.6)
 # Kampf mit drei verschiedenen Chassis
 func kampf6(a: PackedStringArray) -> void:
 	arena(); sicht(Vector3(-1.2, 7.4, 23.0), Vector3(1.0, 4.4, 0), 54); var q: Array

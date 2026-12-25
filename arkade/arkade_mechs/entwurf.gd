@@ -536,6 +536,7 @@ func _schwergewehr(G: Transform3D) -> void:      # Titan: langes Schwergewehr mi
 	for q in 4: b.kasten(G * _an(Vector3(0, 0.245, -1.56 - q * 0.26)), Vector3(0.20, 0.08, 0.13), DK, Bau.METALL)
 	for y in [0.09, -0.12]: b.dreh(G * _vorn(Vector3(0, y, 0)), [[0.085, 2.60], [0.085, 3.10], [0.125, 3.14], [0.125, 3.50], [0.08, 3.52], [0.07, 3.30]], DK, Bau.METALL, 12)
 	b.riss(G, [[-0.46, -0.30, 0.13], [-0.86, -0.30, 0.13], [-0.96, -0.80, 0.13], [-0.60, -0.84, 0.13]], DK, Bau.METALL); b.riss(G, [[0.24, -0.28, 0.08], [-0.02, -0.28, 0.08], [0.10, -0.72, 0.08], [0.32, -0.70, 0.08]], DK, Bau.METALL)
+	for z in [0.02, -0.34]: b.kasten(G * _an(Vector3(0, 0.50, z)), Vector3(0.09, 0.16, 0.10), ST, Bau.METALL)      # Halter: das Zielrohr sitzt auf der Schiene
 	b.dreh(G * _vorn(Vector3(0, 0.62, 0)), [[0.09, -0.20], [0.12, -0.12], [0.08, 0.10], [0.10, 0.46], [0.13, 0.56], [0.10, 0.56]], DK, Bau.METALL, 12); b.dreh(G * _vorn(Vector3(0, 0.62, 0)), [[0.105, 0.54], [0.001, 0.58]], licht, Bau.GLAS, 10, 4.0)
 func _sturmgewehr(G: Transform3D) -> void:
 	b.riss(G, [[0.62, 0.10, 0.07], [0.16, 0.13, 0.10], [-0.62, 0.13, 0.11], [-0.66, -0.10, 0.10], [-0.10, -0.14, 0.11], [0.20, -0.08, 0.09], [0.62, -0.20, 0.07]], GRAU, Bau.METALL)
