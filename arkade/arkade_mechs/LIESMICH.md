@@ -1,5 +1,7 @@
-# Arkade: Mech-Spiel (Reihe MX) - Baustand
-Reines Godot-4.8-Projekt (GDScript), Baustand fuer das kleine Testprogramm MX-4. Noch kein fertiges Spiel, nicht in die Lernplattform eingebunden.
-- Regeln und Werte: `daten.gd`; Mech: `bau.gd`, `mechbau.gd`, `mech.gd`; Kampf: `kampf.gd`, `ki.gd`, `bot.gd`, `arena.gd`, `eff.gd`; Anzeige: `hud.gd`, `cockpit.gd`, `stil.gd`; Hangar (nur uebersetzt, noch nie angesehen): `hangar.gd`; Spielstand (ungetestet): `stand.gd`.
-- Pruefen: `werkzeug/chk.sh` (uebersetzen), `werkzeug/g.sh <probe>` (Bild unter xvfb); Pfade darin ggf. anpassen.
-- Texturen und Himmel: Poly Haven (CC0); alles andere selbst gebaut. Schrift Saira Condensed: Lizenztext vor der Auslieferung belegen und beilegen.
+# Arkade: Mech-Spiel "Schweiss, Stahl und Mechs" (Reihe MX)
+Reines Godot-4.8-Projekt (GDScript), Stand Testprogramm 1 (MX-5). Einzelprojekt, nicht in die Lernplattform eingebunden.
+- Inhalt: Werkstatt, Scout, Bastion, Titan, vier Unterteile, drei Kaempfe, Sicht per Taste, Bestenliste.
+- Regeln und Werte: `daten.gd`; Mech: `bau.gd`, `mechbau.gd`, `chassis.gd`, `entwurf.gd`, `mech.gd`; Kampf: `kampf.gd`, `ki.gd`, `bot.gd`, `arena.gd`, `eff.gd`; Anzeige: `hud.gd`, `cockpit.gd`, `stil.gd`, `menue.gd`; Werkstatt: `hangar.gd`; Spielstand: `stand.gd`.
+- Werkzeuge in `werkzeug/`: `einrichten.sh` (neuer Container), `chk.sh` (uebersetzen), `pruefen.sh` (alle Pruefungen, je mit Gegenprobe), `g.sh <probe>` und `r3.sh <szene>` (Bilder), `export.sh <nummer>` (Windows-ZIP), `wine.sh <nummer>` (Windows-Fassung starten, spielen, beenden).
+- Proben: Kopf von `probe.gd`; Bildszenen: `bilder3.gd` (modular: `umbau`, Griffe: `griff`).
+- Lizenzen: `LIZENZEN.txt` und `schrift/OFL.txt`, liegen auch der ZIP bei. Klaenge erzeugt `werkzeug/klang.py`.

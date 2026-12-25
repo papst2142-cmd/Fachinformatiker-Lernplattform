@@ -9,6 +9,8 @@ cat > /tmp/wh/s.sh <<'S'
 $WE DISPLAY=$DISPLAY XAUTHORITY=$XAUTHORITY /usr/lib/wine/wine64 $E --log-file 'Z:\tmp\aus\godot.log' > /tmp/aus/wine.log 2>&1 & p=$!
 b(){ import -window root /tmp/aus/w$1.png; }
 for i in $(seq 40); do sleep 1; xdotool search --name Mechs >/dev/null 2>&1 && break; done; echo "Fenster nach $i s"; sleep ${VOR:-15}; b 1; xdotool key Return; sleep 8; b 2
+k(){ xdotool mousemove $1 $2; sleep 1; xdotool mousedown 1; sleep 0.5; xdotool mouseup 1; }
+k 1131 675; sleep 5; b 5; k 290 627; sleep 25; xdotool keydown w mousedown 1; sleep 8; b 6; xdotool keyup w mouseup 1      # Arena, erster Gegner, laufen und schiessen
 xdotool key Escape; sleep 8; b 3; for i in 1 2 3 4 5 6 7 8; do xdotool key Down; sleep 0.5; done; sleep 3; b 4; xdotool key Return
 for i in $(seq 30); do kill -0 $p 2>/dev/null || break; sleep 1; done; if kill -0 $p 2>/dev/null; then echo "laeuft noch"; kill $p; else wait $p; echo "Ende mit Zahl $?"; fi
 S
