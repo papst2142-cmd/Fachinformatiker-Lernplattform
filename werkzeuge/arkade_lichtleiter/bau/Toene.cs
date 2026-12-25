@@ -43,6 +43,7 @@ public static class Toene
         yield return ("kabel", Ton(1.0f, t => 0.28f * ((Sinus(180 + (520 * t), t) * Aus(t, 4)) + (0.5f * Sinus(1318.5f, t - 0.3f) * Aus(t - 0.3f, 5)))));
         // ab Abschnitt 11: jede neue Gefahr und jeder grosse Gegner hat einen eigenen Ton (man erkennt sie am Ton, Plan SS-12 Abschnitt 3 und 4)
         var dumpf = 0f;
+        var zischTief = 0f;
         yield return ("knacken", Ton(0.9f, t => 0.22f * ((Rauschen() * Aus(t % 0.17f, 80)) + (0.5f * Sinus(2400 - (900 * (t % 0.17f)), t) * Aus(t % 0.17f, 60)))));
         yield return ("fallen", Ton(0.7f, t => 0.2f * (weich += (Rauschen() - weich) * (0.08f + (0.3f * t))) * Mathf.Min(1f, t * 6)));
         yield return ("aufschlag", Ton(0.8f, t => 0.42f * ((Sinus(70 - (30 * t), t) * Aus(t, 7)) + (0.6f * (dumpf += (Rauschen() - dumpf) * 0.2f) * Aus(t, 9)))));
@@ -60,7 +61,8 @@ public static class Toene
         yield return ("brodeln", Ton(1.5f, t => 0.26f * Mathf.Min(1f, Mathf.Min(t * 2, (1.5f - t) * 2)) * ((Sinus(55, t) * (0.5f + (0.5f * Sinus(7, t)))) + (0.6f * (dumpf += (Rauschen() - dumpf) * 0.1f) * Aus(t % 0.2f, 18)))));
         yield return ("ausbruch", Ton(1.6f, t => Mathf.Clamp(2.2f * (tief += (Rauschen() - tief) * 0.06f) * Aus(t, 2.6f), -0.85f, 0.85f) + (0.3f * Sinus(42, t) * Aus(t, 3))));
         yield return ("stein", Ton(0.6f, t => 0.38f * ((Sinus(95 - (30 * t), t) * Aus(t, 10)) + (0.5f * Rauschen() * Aus(t, 30)))));
-        yield return ("schlot_zu", Ton(1.4f, t => (0.36f * Sinus(80 - (30 * t), t) * Aus(t, 7)) + (0.14f * (weich += (Rauschen() - weich) * 0.5f) * Aus(Mathf.Max(0, t - 0.15f), 2.5f))));
+        // dumpfer Schlag des Steins, dann ein deutliches Zischen (helles Rauschen, Weisung ARK-52: die Glut erlischt)
+        yield return ("schlot_zu", Ton(1.4f, t => (0.36f * Sinus(80 - (30 * t), t) * Aus(t, 7)) + (0.2f * WeichZisch() * Mathf.Min(1f, Mathf.Max(0, t - 0.1f) * 12) * Aus(Mathf.Max(0, t - 0.1f), 2.2f))));
         yield return ("faenger", Ton(2.2f, t => 0.18f * Mathf.Sin(Mathf.Pi * t / 2.2f) * (Sinus(73.4f, t) + (0.8f * Sinus(77.8f, t)))));
         yield return ("maul", Ton(0.7f, t => 0.34f * ((Sinus(90 - (40 * t), t) * Aus(t, 6)) + ((weich += (Rauschen() - weich) * 0.3f) * Mathf.Min(1f, t * 10) * Aus(t, 4)))));
         yield return ("geblendet", Ton(0.8f, t => 0.2f * ((Sinus(1200 + (1800 * t), t) * Aus(t, 5)) + (0.5f * Sinus(2400 + (2400 * t), t) * Aus(t, 7)))));
@@ -73,6 +75,13 @@ public static class Toene
         yield return ("brummen", Ton(4f, t => (0.15f * Sinus(55, t)) + (0.07f * Sinus(82.5f, t) * (0.6f + (0.4f * Sinus(0.5f, t)))) + (0.035f * Sinus(110, t) * (0.5f + (0.5f * Sinus(0.25f, t)))), schleife: true));
 
         float Rauschen() => (z.NextSingle() * 2) - 1;
+        // Hochpass: Rauschen ohne seinen tiefen Anteil; fuehrt "weich" wie frueher mit, damit die folgenden Toene gleich bleiben
+        float WeichZisch()
+        {
+            var r = Rauschen();
+            weich += (r - weich) * 0.5f;
+            return r - (zischTief += (r - zischTief) * 0.35f);
+        }
     }
 
     private static float Sinus(float hz, float t) => Mathf.Sin(Mathf.Tau * hz * t);

@@ -35,6 +35,7 @@ public static partial class Modelle
         yield return ("feuerberg", Feuerberg());
         yield return ("schlot_gross", SchlotGross());
         yield return ("deckel", Deckel());
+        yield return ("deckel_zu", DeckelZu());
         yield return ("lavabombe", new Netz().Mit("#ff6a1a", 1f).Kugel(1f, 1, 0.18f, 3));
         yield return ("faenger", Faenger());
         yield return ("kiefer", Kiefer());
@@ -87,16 +88,46 @@ public static partial class Modelle
     }
 
     /// <summary>Ein Glied des kriechenden Frosts: gezackte Eisnadeln, aneinandergehaengt bis zur Spitze.</summary>
+    /// <summary>
+    /// Ein Glied des Eiszapfens (ARK-52): kantiger, geschlossener Eisblock, oben 1 m breit, unten 0,8, 1,1 m hoch (Ursprung oben, haengt nach -y).
+    /// Die Meereswelt stapelt die Glieder ueberlappend und immer schmaler von der Eisdecke bis zur Spitze: so entsteht eine massive Eissaeule.
+    /// Weiss-blaeulich mit hellen Kanten, ohne Leuchten (Farbregel: leuchtendes Weiss-Hellblau = Minenziel).
+    /// </summary>
     private static Netz Frost()
     {
-        var n = new Netz().Mit("#f2fbff", 0.35f);
+        var n = new Netz();
         var z = new Random(13);
-        for (var i = 0; i < 6; i++)
+        const int seiten = 7;
+        var ringe = new List<Vector3[]>();
+        foreach (var (y, r) in new[] { (0.1f, 0.5f), (-0.35f, 0.47f), (-0.75f, 0.43f), (-1.0f, 0.4f) })
         {
-            var w = (z.NextSingle() - 0.5f) * 1.6f;
-            n.Ort((z.NextSingle() - 0.5f) * 0.3f, 0, (z.NextSingle() - 0.5f) * 0.3f, rz: 180 + Mathf.RadToDeg(w)).Saeule(4, 0.06f, 0.005f, 0.35f + (z.NextSingle() * 0.25f));
+            var ring = new Vector3[seiten];
+            for (var i = 0; i < seiten; i++)
+            {
+                var w = Mathf.Tau * (i + (ringe.Count % 2 * 0.5f)) / seiten;
+                var rr = r * (0.84f + (z.NextSingle() * 0.3f));
+                ring[i] = new Vector3(Mathf.Cos(w) * rr, y + ((z.NextSingle() - 0.5f) * 0.12f), Mathf.Sin(w) * rr);
+            }
+            ringe.Add(ring);
         }
-        n.Ort(0, -0.25f, 0, gx: 0.16f).Kugel(1f, 0);
+        n.Mit(Eis).Haut(ringe);
+        foreach (var (ring, unten) in new[] { (ringe[0], 1f), (ringe[^1], -1f) })
+        {
+            var mitte = Netz.Mitte(ring);
+            n.Mit(unten > 0 ? EisBlau : EisTief);
+            for (var i = 0; i < seiten; i++)
+            {
+                n.Dreieck(mitte + new Vector3(0, unten * 0.04f, 0), ring[i], ring[(i + 1) % seiten], mitte - new Vector3(0, unten * 0.3f, 0));
+            }
+        }
+        // blaue Spalten und Schichten im Eis, eng an der Oberflaeche: sie zeigen die Masse
+        n.Mit(EisBlau);
+        for (var i = 0; i < 4; i++)
+        {
+            var w = (i * 97f) + (z.NextSingle() * 40f);
+            var y = -0.15f - (z.NextSingle() * 0.7f);
+            n.Ort(Mathf.Cos(Mathf.DegToRad(w)) * 0.42f, y, Mathf.Sin(Mathf.DegToRad(w)) * 0.42f, ry: -w, rz: (z.NextSingle() - 0.5f) * 40f).Kasten(0.05f, 0.5f, 0.12f);
+        }
         return n;
     }
 
@@ -324,6 +355,15 @@ public static partial class Modelle
     }
 
     /// <summary>Deckelstein mit gelbem Griffring wie an den Minen.</summary>
+    /// <summary>Zugesetzter Deckelstein (ARK-52): ohne Griffring (fertig, nicht mehr greifen), dunkel abgekuehlt, mit grauer Aschekruste am Rand.</summary>
+    private static Netz DeckelZu()
+    {
+        var n = new Netz();
+        n.Mit("#3a3634").Ort(0, 0, 0, gx: 1.05f, gy: 0.38f, gz: 0.9f).Kugel(1f, 1, 0.12f, 9);
+        n.Mit("#8a8680").Ort(0, -0.12f, 0, gx: 1.18f, gy: 0.16f, gz: 1.02f).Kugel(1f, 1, 0.2f, 12);
+        return n;
+    }
+
     private static Netz Deckel()
     {
         var n = new Netz();

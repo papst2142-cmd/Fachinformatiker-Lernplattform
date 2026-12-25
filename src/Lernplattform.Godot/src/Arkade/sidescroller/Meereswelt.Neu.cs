@@ -23,7 +23,7 @@ public sealed partial class Meereswelt
     private static readonly (string Name, int Zahl)[] NeueFiguren =
     [
         ("zapfen", 10), ("kruste", 8), ("frost", 110), ("kiel", 2), ("bims", 10), ("koeder_klein", 6), ("koederlicht", 8), ("welle", 6), ("schiffsschraube", 2), ("baggerkopf", 2),
-        ("eisberg", 1), ("riss", 3), ("brocken", 8), ("schlot_gross", 3), ("deckel", 3), ("lavabombe", 8), ("faenger", 1), ("kiefer", 1), ("krake", 1), ("tentakel", 70), ("saugnapf", 60),
+        ("eisberg", 1), ("riss", 3), ("brocken", 8), ("schlot_gross", 3), ("deckel", 3), ("deckel_zu", 3), ("lavabombe", 8), ("faenger", 1), ("kiefer", 1), ("krake", 1), ("tentakel", 70), ("saugnapf", 60),
         ("auge", 2), ("spalte", 5), ("geroell", 4), ("rauch", 90),
     ];
 
@@ -192,6 +192,36 @@ public sealed partial class Meereswelt
         }
     }
 
+    /// <summary>
+    /// Massiver Eiszapfen (ARK-52): oben ein breiter Ansatz in der Eisdecke, darunter ueberlappende Eisbloecke, deren Breite genau
+    /// <see cref="Regeln.ZapfenHalb"/> folgt (so weit macht er lahm); <paramref name="zerfall"/> 0 bis 1 = vom Schallring zerschlagen.
+    /// </summary>
+    private void EiszapfenZeigen(Regeln r, float x, float oben, float spitze, float zerfall)
+    {
+        var lang = Mathf.Max(0.3f, oben - spitze);
+        var glieder = Mathf.Max(1, Mathf.CeilToInt(lang / 0.9f));
+        var schritt = lang / glieder;
+        for (var k = 0; k <= glieder; k++)
+        {
+            // k = 0: der breite, flache Ansatz an der Decke; danach Bloecke, deren letzter mit seiner Unterkante genau auf der Spitze endet.
+            // Das Glied ist oben 1,0 und unten 0,8 breit: oben genau die Breite an seiner Oberkante, die Unterkante liegt knapp innerhalb.
+            var y = k == 0 ? oben + 0.15f : oben - (schritt * (k - 1));
+            var breit = k == 0 ? 3.0f : 2f * Regeln.ZapfenHalb((r.Eisdecke - y) / Mathf.Max(0.3f, r.Eisdecke - spitze));
+            var hoch = k == 0 ? 0.8f : schritt;
+            var drehen = new Basis(Vector3.Up, (k * 0.35f) + x);
+            var ort = new Vector3(x, y, 0.1f);
+            if (zerfall > 0)
+            {
+                var seite = Mathf.Sin((k * 5.3f) + x);
+                ort += new Vector3(seite * 1.4f * zerfall, -3f * zerfall * zerfall, Mathf.Cos(k * 3.7f) * 0.6f * zerfall);
+                drehen = new Basis(Vector3.Back, seite * 3f * zerfall) * drehen;
+                breit *= 1f - zerfall;
+                hoch *= 1f - zerfall;
+            }
+            _scharen["frost"].Dazu(new Transform3D(drehen.Scaled(new Vector3(breit, hoch, breit)), ort), Colors.White);
+        }
+    }
+
     public string EisErgebnis() => $"EISFINGER Finger-Bilder {_eisBilder} lose unter der Decke {_eisLuecken} | bis zum Grund {_eisAmGrund}";
 
     // ---------- Landschaft und Ziel ----------
@@ -300,26 +330,13 @@ public sealed partial class Meereswelt
             var oben = r.Eisdecke + 0.3f - (EisFalsch ? 1.2f : 0f);
             EisPruefen(oben, spitze, r.FingerGrund(f));
             _fingerZuletzt[f.X] = (oben, spitze);
-            for (var y = oben; y > spitze; y -= 0.32f)
-            {
-                var w = Mathf.Sin((y * 7.1f) + f.X) * 0.18f;
-                _scharen["frost"].Dazu(new Transform3D(new Basis(Vector3.Up, y * 3f).Scaled(Vector3.One * 0.9f), new Vector3(f.X + w, y, 0.1f)), Colors.White);
-            }
-            if (!f.Fertig)
-            {
-                Licht(new Vector3(f.X, spitze, 0.6f), Eislicht, 1.4f, 0.4f + (0.2f * Mathf.Sin(_zeit * 21f)));
-            }
+            EiszapfenZeigen(r, f.X, oben, spitze, 0f);
+            // kein Licht an der Spitze: leuchtendes Weiss-Hellblau ist nach der Farbregel ein Minenziel (ARK-52)
         }
         // vom Schallring zerschlagen: die Glieder fallen auseinander, sinken und vergehen in einer Dreiviertelsekunde
         foreach (var (x, oben, spitze, seit) in _eisScherben)
         {
-            var t = Mathf.Clamp((_zeit - seit) / 0.75f, 0f, 1f);
-            for (var y = oben; y > spitze; y -= 0.64f)
-            {
-                var seite = Mathf.Sin((y * 5.3f) + x);
-                var ort = new Vector3(x + (seite * 1.4f * t), y - (3f * t * t), 0.1f + (Mathf.Cos(y * 3.7f) * 0.6f * t));
-                _scharen["frost"].Dazu(new Transform3D(new Basis(Vector3.Back, seite * 3f * t).Scaled(Vector3.One * 0.9f * (1f - t)), ort), Colors.White);
-            }
+            EiszapfenZeigen(r, x, oben, spitze, Mathf.Clamp((_zeit - seit) / 0.75f, 0f, 1f));
         }
         _eisScherben.RemoveAll(e => _zeit - e.Seit >= 0.75f);
         foreach (var k in r.Kiele.Where(k => k.Da && !k.Weg && Mathf.Abs(k.X - Mitte(r)) < _halb + 6f))
@@ -470,6 +487,11 @@ public sealed partial class Meereswelt
         }
     }
 
+    private const float SchlotZuDauer = 2f;
+
+    /// <summary>Schlote, die eben zugesetzt wurden (Ort des Steins, seit wann), fuer Dampfstoss und erloeschende Glut.</summary>
+    private readonly List<(float X, float Y, float Seit)> _schlotZu = [];
+
     /// <summary>Tiefe der Schlote am Feuerberg; ein Deckelstein darauf sitzt genau hier.</summary>
     private const float SchlotTiefe = -1.3f;
 
@@ -497,10 +519,26 @@ public sealed partial class Meereswelt
         }
         foreach (var d in b.Deckel)
         {
-            // auf dem Schlot sitzt er gerade auf der Muendung (gleiche Tiefe wie der Schlot), sonst liegt er schraeg vorn am Grund
+            // auf dem Schlot sitzt er gerade auf der Muendung (gleiche Tiefe wie der Schlot), dunkel und ohne Griffring: zu ist fertig (ARK-52);
+            // sonst liegt er schraeg vorn am Grund, mit gelbem Griffring
             var (dreh, tiefe) = d.Auf is not null ? (Basis.Identity, SchlotTiefe) : (new Basis(Vector3.Back, 0.15f), 0f);
-            _scharen["deckel"].Dazu(new Transform3D(dreh, new Vector3(d.X, d.Y, tiefe)), Colors.White);
+            _scharen[d.Auf is not null ? "deckel_zu" : "deckel"].Dazu(new Transform3D(dreh, new Vector3(d.X, d.Y, tiefe)), Colors.White);
         }
+        // eben zugesetzt: die Glut unter dem Stein erlischt, ein Dampfstoss zischt aus den Fugen und steigt auf
+        foreach (var (x, y, seit) in _schlotZu)
+        {
+            var t = (_zeit - seit) / SchlotZuDauer;
+            var ort = new Vector3(x, y, SchlotTiefe + 0.4f);
+            Licht(ort, Glutfarbe, 3f * (1f - t), 0.8f * (1f - t) * (1f - t));
+            for (var i = 0; i < 24; i++)
+            {
+                var a = Mathf.PosMod((t * 1.6f) + (i / 24f), 1f) * Mathf.Min(1f, t * 6f);
+                var seite = Mathf.Sin(i * 2.4f);
+                _scharen["blase"].Dazu(new Transform3D(Basis.FromScale(Vector3.One * (0.08f + (0.22f * a))), ort + new Vector3((seite * 0.8f) + (seite * a * 0.6f), 0.2f + (a * 3f), Mathf.Cos(i * 1.7f) * 0.3f)),
+                    new Color(0.92f, 0.94f, 0.96f, 0.75f * (1f - a) * (1f - t)));
+            }
+        }
+        _schlotZu.RemoveAll(z => _zeit - z.Seit >= SchlotZuDauer);
         foreach (var bombe in b.Bomben.Where(x => !x.Weg))
         {
             var t = Mathf.Clamp(bombe.Geflogen / r.Werte.BombeFlug, 0f, 1f);

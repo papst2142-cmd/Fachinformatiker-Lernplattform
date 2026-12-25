@@ -225,6 +225,15 @@ public sealed partial class Regeln
     /// <summary>Spitze eines Eisfingers.</summary>
     public float FingerSpitze(Eisfinger f) => Eisdecke - f.Laenge;
 
+    /// <summary>
+    /// Halbe Breite des Eiszapfens auf Hoehe <paramref name="y"/> (ARK-52): oben an der Decke 1,1 m, nach unten spitz zulaufend.
+    /// Genau so breit zeichnet ihn die Meereswelt, und genau so weit macht er das Boot lahm.
+    /// </summary>
+    public float FingerHalb(Eisfinger f, float y) => ZapfenHalb((Eisdecke - y) / MathF.Max(0.3f, f.Laenge));
+
+    /// <summary>Form des Eiszapfens: halbe Breite bei <paramref name="u"/> = 0 (Decke) bis 1 (Spitze).</summary>
+    public static float ZapfenHalb(float u) => 1.1f * (1f - (0.88f * MathF.Pow(Math.Clamp(u, 0f, 1f), 1.8f)));
+
     /// <summary>Bis hierher waechst ein Eisfinger hoechstens: auf den Grund (der liegt 0,2 unter dem Kabel).</summary>
     public float FingerGrund(Eisfinger f) => KabelY(f.X) - 0.2f;
 
@@ -237,7 +246,7 @@ public sealed partial class Regeln
             f.Pause = MathF.Max(0, f.Pause - Takt);
             f.Laenge = MathF.Min(Eisdecke - FingerGrund(f), f.Laenge + (f.Pause > 0 ? 0 : _w.FingerTempo * Takt));
             var spitze = FingerSpitze(f);
-            if (MathF.Abs(f.X - BootX) < 0.45f + (_w.BootRadius * 0.6f) && BootY > spitze - (_w.BootRadius * 0.6f))
+            if (MathF.Abs(f.X - BootX) < FingerHalb(f, BootY) + (_w.BootRadius * 0.6f) && BootY > spitze - (_w.BootRadius * 0.6f))
             {
                 BootTreffen(f.X, BootY);
             }
