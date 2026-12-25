@@ -5,13 +5,20 @@ namespace Lernplattform.GodotSpiel.Arkade.Jumprun;
 /// <summary>Reihenfolge der Level aus <c>level/reihe.json</c> des Pakets; je Kennung (z. B. <c>1-1</c>) eine Datei daneben.</summary>
 public sealed record Reihe(IReadOnlyList<Welt> Welten)
 {
+    /// <summary>Der Weg durch das Spiel, ohne die Bonuslevel.</summary>
     public IReadOnlyList<string> Alle => [.. Welten.SelectMany(w => w.Level)];
+
+    /// <summary>Dazu die Bonuslevel, jedes hinter seiner Welt.</summary>
+    public IReadOnlyList<string> MitBonus => [.. Welten.SelectMany(w => w.Bonus.Length > 0 ? w.Level.Append(w.Bonus) : w.Level)];
+
+    public Welt WeltVon(string kennung) => Welten.First(w => w.Bonus == kennung || w.Level.Contains(kennung));
 
     public static Reihe Lesen(string json) => JsonSerializer.Deserialize<Reihe>(json, Json.Art) ?? throw new FormatException("reihe.json ist leer");
 }
 
 /// <param name="Licht">Dieser Teil der Stadt leuchtet nach dem letzten Level der Welt wieder.</param>
-public sealed record Welt(string Name, IReadOnlyList<string> Level, string Licht = "");
+/// <param name="Bonus">Kennung des Bonuslevels, frei ab <see cref="Fortschritt.KartenFuerBonus"/> Karten dieser Welt; leer = keines.</param>
+public sealed record Welt(string Name, IReadOnlyList<string> Level, string Licht = "", string Bonus = "");
 
 /// <summary>Was in einem Level erreicht ist. <c>Karten</c> = Nummern der gefundenen Schluesselkarten im Level (0, 1, 2).</summary>
 public sealed record LevelStand(bool Geschafft = false, float Bestzeit = 0, int Zellen = 0)
@@ -35,11 +42,16 @@ public sealed record Fortschritt
 
     public LevelStand Von(string kennung) => Level.TryGetValue(kennung, out var s) ? s : new();
 
-    /// <summary>Spielbar ist das erste Level und jedes, vor dem alle geschafft sind.</summary>
-    public bool Frei(Reihe reihe, string kennung) => reihe.Alle.TakeWhile(k => k != kennung).All(k => Von(k).Geschafft);
+    /// <summary>So viele der zwoelf Schluesselkarten einer Welt oeffnen ihr Bonuslevel (Konzept Kapitel 6).</summary>
+    public const int KartenFuerBonus = 9;
+
+    public int Karten(Welt w) => w.Level.Sum(k => Von(k).Karten.Count);
+
+    /// <summary>Spielbar ist das erste Level und jedes, vor dem alle geschafft sind; ein Bonuslevel, sobald genug Karten seiner Welt gefunden sind.</summary>
+    public bool Frei(Reihe reihe, string kennung) => reihe.WeltVon(kennung) is { } w && w.Bonus == kennung ? Karten(w) >= KartenFuerBonus : reihe.Alle.TakeWhile(k => k != kennung).All(k => Von(k).Geschafft);
 
     /// <summary>Wo es weitergeht: das erste noch nicht geschaffte Level, sonst das zuletzt gespielte.</summary>
-    public string Weiter(Reihe reihe) => reihe.Alle.FirstOrDefault(k => !Von(k).Geschafft) ?? (reihe.Alle.Contains(Zuletzt) ? Zuletzt : reihe.Alle[0]);
+    public string Weiter(Reihe reihe) => reihe.Alle.FirstOrDefault(k => !Von(k).Geschafft) ?? (reihe.MitBonus.Contains(Zuletzt) ? Zuletzt : reihe.Alle[0]);
 
     public Fortschritt Mit(string kennung, Lauf l)
     {

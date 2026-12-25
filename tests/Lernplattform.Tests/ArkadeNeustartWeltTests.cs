@@ -13,12 +13,12 @@ public sealed class ArkadeNeustartWeltTests
     private static readonly string Daten = Path.Combine(Pfade.Wurzel, "tests", "Lernplattform.Tests", "Testdaten", "arkade_neustart");
     private static readonly Werte W = Werte.Lesen(File.ReadAllText(Path.Combine(Ordner, "werte.json")));
     private static readonly Reihe Folge = Reihe.Lesen(File.ReadAllText(Path.Combine(Ordner, "level", "reihe.json")));
-    private static readonly Dictionary<string, Level> Alle = Folge.Alle.ToDictionary(k => k, k => Level.Lesen(File.ReadAllText(Path.Combine(Ordner, "level", k + ".json"))));
+    private static readonly Dictionary<string, Level> Alle = Folge.MitBonus.ToDictionary(k => k, k => Level.Lesen(File.ReadAllText(Path.Combine(Ordner, "level", k + ".json"))));
     private static readonly Level Leer = new() { Name = "Test", StartX = 0, StartY = 0, Abgrund = -7, Boeden = [new(-50, 200, 0)] };
 
-    public static TheoryData<string> Kennungen => [.. Folge.Alle];
+    public static TheoryData<string> Kennungen => [.. Folge.MitBonus];
 
-    public static TheoryData<string, bool> Laeufe => [.. Folge.Alle.SelectMany(k => new (string, bool)[] { (k, false), (k, true) })];
+    public static TheoryData<string, bool> Laeufe => [.. Folge.MitBonus.SelectMany(k => new (string, bool)[] { (k, false), (k, true) })];
 
     public static TheoryData<string, int> Karten => [.. Folge.Alle.SelectMany(k => Enumerable.Range(0, Alle[k].Dinge.Count(d => d.Art == "karte")).Select(i => (k, i)))];
 
@@ -55,6 +55,7 @@ public sealed class ArkadeNeustartWeltTests
     /// <summary>
     /// Gegenproben: ohne das, was ein Level verlangt, ist genau dort Schluss. 1-1: Pult am Schott, Pult am Kran; 1-2: Pings Kiste; 1-3 und 1-4: Schießen am
     /// Tor. Damit ist auch belegt, dass jedes dieser Pulte etwas bewirkt. Welt 2: Schrotflinte an der morschen Wand, Rutschen unter dem Balken, Rueckenwind.
+    /// Welt 3: Stampfer durch den morschen Boden, Luefter wieder hinauf, Schrotflinte statt Maschinengewehr an der morschen Wand.
     /// </summary>
     [Theory]
     [InlineData("1-1", "pult", 49, true, 53, 54.6f)]
@@ -69,12 +70,25 @@ public sealed class ArkadeNeustartWeltTests
     [InlineData("2-3", "rutschen", 0, true, 101, 103)]
     [InlineData("2-3", "wind", 0, true, 148, 150.4f)]
     [InlineData("2-4", "", 0, false, 79, 81)]
+    [InlineData("3-1", "stampfen", 0, true, 45, 46.5f)]
+    [InlineData("3-1", "luft", 0, true, 138, 140)]
+    [InlineData("3-1", "", 0, false, 181, 183)]
+    [InlineData("3-2", "stampfen", 0, true, 66, 68)]
+    [InlineData("3-3", "mg", 0, true, 54, 56)]
+    [InlineData("3-4", "stampfen", 0, true, 62, 63.5f)]
     public void OhneDasNoetige_IstDortSchluss(string kennung, string art, float x, bool schiessen, float von, float bis)
     {
         var level = Alle[kennung];
-        if (art is "rutschen" or "wind")
+        if (art is "rutschen" or "wind" or "stampfen" or "luft" or "mg")
         {
-            level = art == "wind" ? level with { Winde = [] } : level with { Rutschen = false };
+            level = art switch
+            {
+                "wind" => level with { Winde = [] },
+                "stampfen" => level with { Stampfen = false },
+                "luft" => level with { Luefter = [] },
+                "mg" => level with { Waffen = [2] },
+                _ => level with { Rutschen = false },
+            };
         }
         else if (art.Length > 0)
         {
@@ -84,7 +98,8 @@ public sealed class ArkadeNeustartWeltTests
         }
         var start = new Lauf(level, W) { OhnePing = true };
         start.X = Math.Max(level.StartX, von - 12);
-        start.Y = start.BodenUnter(start.X, 20);
+        // ohne Luefter geht es im unteren Gang los, sonst auf dem obersten Boden
+        start.Y = start.BodenUnter(start.X, art == "luft" ? -1.5f : 20);
         Assert.Null(ArkadeNeustartSuche.Suchen(start, 60, 40, out var weit, schiessen));
         Assert.InRange(weit, von, bis);
     }
@@ -119,10 +134,14 @@ public sealed class ArkadeNeustartWeltTests
         Assert.StartsWith(kennung + " ", l.Name);
         Assert.All(l.Orte.Zip(l.Orte.Skip(1)), p => Assert.Equal(p.First.Bis, p.Second.Von));
         Assert.True(l.Orte[0].Von <= l.StartX - 8 && l.Orte[^1].Bis >= l.Boeden.Max(b => b.Bis));
+        // Bonuslevel sind Erinnerungen ohne Gegner und Karten; im Finale zaehlt nur der Kernraum
+        var (bonus, finale) = (kennung.EndsWith("Bonus", StringComparison.Ordinal), kennung == "Finale");
         Assert.True(l.Orte.Select(o => o.Art).Distinct().Count() >= 4, "zu wenig verschiedene Orte");
         Assert.All(l.Orte.Zip(l.Orte.Skip(1)), p => Assert.True(p.First.Art != p.Second.Art || p.First.Decke != p.Second.Decke, "zweimal derselbe Ort"));
         Assert.Equal("schalter", l.Dinge[^1].Art);
-        Assert.Equal(3, l.Dinge.Count(d => d.Art == "karte"));
+        Assert.Equal(bonus || finale ? 0 : 3, l.Dinge.Count(d => d.Art == "karte"));
+        Assert.Equal((bonus, bonus), (l.Gegner.Count == 0, l.Zielzeit > 0));
+        Assert.Equal(bonus ? "erinnerung" : kennung[0] is '3' or 'F' ? "reaktor" : "", l.Stimmung);
         Assert.True(l.Dinge[^1].X > l.Orte[^1].Von, "Hauptschalter nicht in der letzten Kanzel");
     }
 
@@ -549,6 +568,21 @@ public sealed class ArkadeNeustartWeltTests
             }
             return l;
         }
+    }
+
+    /// <summary>Neun der zwoelf Karten einer Welt oeffnen ihr Bonuslevel, acht nicht und die einer anderen Welt auch nicht; auf dem Weg zum Finale liegt es nie.</summary>
+    [Fact]
+    public void Bonuslevel_OeffnetMitNeunKarten()
+    {
+        Assert.Equal(["1-Bonus", "2-Bonus", "3-Bonus", ""], Folge.Welten.Select(w => w.Bonus));
+        Assert.Equal((13, 16, 36), (Folge.Alle.Count, Folge.MitBonus.Count, Alle.Values.Sum(l => l.Dinge.Count(d => d.Art == "karte"))));
+        Assert.Equal((false, true, false), (Mit(8).Frei(Folge, "1-Bonus"), Mit(9).Frei(Folge, "1-Bonus"), Mit(12).Frei(Folge, "2-Bonus")));
+        Assert.Equal("2-1", Mit(12).Weiter(Folge));
+
+        static Fortschritt Mit(int karten) => new()
+        {
+            Level = Folge.Welten[0].Level.Select((k, i) => (k, i)).ToDictionary(k => k.k, k => new LevelStand(true) { Karten = [.. Enumerable.Range(0, Math.Clamp(karten - (3 * k.i), 0, 3))] }),
+        };
     }
 
     /// <summary>Wer mit seiner Pistole noch einmal in 1-2 kommt, findet sie dort nicht ein zweites Mal.</summary>

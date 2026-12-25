@@ -1,0 +1,72 @@
+{
+ "name": "1-Bonus Ladehast", "abgrund": -9, "zielzeit": 38, "startX": 1, "startY": 0, "ping": true, "stimmung": "erinnerung",
+ "orte": [
+  {"art": "schleuse", "von": -10, "bis": 20, "boden": 0, "decke": 8},
+  {"art": "band", "von": 20, "bis": 64, "boden": 0, "decke": 9},
+  {"art": "kran", "von": 64, "bis": 106, "boden": 0, "decke": 0},
+  {"art": "schacht", "von": 106, "bis": 122, "boden": 0, "decke": 0},
+  {"art": "lager", "von": 122, "bis": 150, "boden": 5, "decke": 8},
+  {"art": "kanzel", "von": 150, "bis": 186, "boden": 5, "decke": 0}
+ ],
+ "boeden": [
+  {"von": -10, "bis": 26, "y": 0},
+  {"von": 30, "bis": 48, "y": 0},
+  {"von": 52, "bis": 68, "y": 0},
+  {"von": 98, "bis": 113.5, "y": 0},
+  {"von": 113.5, "bis": 186, "y": 5}
+ ],
+ "platten": [
+  {"x": 36, "y": 2.6, "breite": 3},
+  {"x": 41, "y": 4.8, "breite": 3},
+  {"x": 87, "y": 3.4, "breite": 3.4},
+  {"x": 92.5, "y": 5.2, "breite": 3.4}
+ ],
+ "kisten": [
+  {"x": 9, "y": 0, "breit": 1, "hoch": 1},
+  {"x": 15, "y": 0, "breit": 2, "hoch": 2},
+  {"x": 129, "y": 5, "breit": 1, "hoch": 1},
+  {"x": 135, "y": 5, "breit": 2, "hoch": 2},
+  {"x": 141, "y": 5, "breit": 1, "hoch": 1}
+ ],
+ "baender": [
+  {"von": 31, "bis": 47, "y": 0, "tempo": 3},
+  {"von": 53, "bis": 64, "y": 0, "tempo": 3}
+ ],
+ "pressen": [
+  {"von": 38, "bis": 40.4, "y": 0, "hoch": 4, "takt": 2.8},
+  {"von": 57, "bis": 59.4, "y": 0, "hoch": 4, "takt": 2.6, "start": 0.7}
+ ],
+ "bahnen": [
+  {"x": 72, "y": 0.4, "breite": 4, "dx": 6, "dy": 1.6, "dauer": 2, "pause": 0.6, "art": "container"},
+  {"x": 82.4, "y": 1.6, "breite": 3.2, "dx": 0, "dy": 1.6, "dauer": 1.4, "pause": 0.5}
+ ],
+ "luefter": [
+  {"x": 111, "y": 0, "hoehe": 7.2, "halb": 1.4, "tempo": 9}
+ ],
+ "dinge": [
+  {"art": "schalter", "x": 176, "y": 5}
+ ],
+ "zellen": [
+  {"x": 9.5, "y": 2, "anzahl": 1, "dx": 1, "dy": 0},
+  {"x": 15.5, "y": 3, "anzahl": 2, "dx": 1, "dy": 0},
+  {"x": 27, "y": 2.4, "anzahl": 3, "dx": 1, "dy": 0},
+  {"x": 31, "y": 0.8, "anzahl": 6, "dx": 1, "dy": 0},
+  {"x": 43, "y": 0.8, "anzahl": 4, "dx": 1, "dy": 0},
+  {"x": 49, "y": 2.4, "anzahl": 3, "dx": 0.8, "dy": 0},
+  {"x": 53, "y": 0.8, "anzahl": 4, "dx": 1, "dy": 0},
+  {"x": 61, "y": 0.8, "anzahl": 4, "dx": 1, "dy": 0},
+  {"x": 71, "y": 2, "anzahl": 3, "dx": 1, "dy": 0.3},
+  {"x": 86, "y": 4.2, "anzahl": 3, "dx": 1, "dy": 0},
+  {"x": 91.5, "y": 6, "anzahl": 3, "dx": 1, "dy": 0},
+  {"x": 99, "y": 0.8, "anzahl": 6, "dx": 1, "dy": 0},
+  {"x": 111, "y": 1.2, "anzahl": 5, "dx": 0, "dy": 1.3},
+  {"x": 116, "y": 5.8, "anzahl": 6, "dx": 1, "dy": 0},
+  {"x": 129.5, "y": 7, "anzahl": 1, "dx": 1, "dy": 0},
+  {"x": 135.5, "y": 8, "anzahl": 2, "dx": 1, "dy": 0},
+  {"x": 141.5, "y": 7, "anzahl": 1, "dx": 1, "dy": 0},
+  {"x": 152, "y": 5.8, "anzahl": 12, "dx": 1, "dy": 0}
+ ],
+ "sprueche": [
+  {"wer": "Ping", "text": "So hell war es hier, bevor jemand den ersten Schalter umgelegt hat.", "dauer": 3.6, "x": 3}
+ ]
+}

@@ -611,7 +611,7 @@ public sealed class ArkadeNeustartTests
         var l = new Lauf(waffe == 0 ? Probe : Zweiter, Alt) { OhnePing = ohnePing };
         foreach (var g in ArkadeNeustartSuche.Lesen(File.ReadAllText(Path.Combine(Pfade.Wurzel, "tests", "Lernplattform.Tests", "Testdaten", "arkade_neustart", datei + ".txt"))))
         {
-            ArkadeNeustartSuche.Spielen(l, g, schiessen);
+            ArkadeNeustartSuche.Spielen(l, g, schiessen, wechseln: false);
             Assert.True(schiessen || l.Schuesse.All(s => !s.Eigen));
         }
         Assert.True(l.Geschafft, $"stehen geblieben bei x {l.X}");

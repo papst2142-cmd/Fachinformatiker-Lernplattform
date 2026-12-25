@@ -101,7 +101,7 @@ internal static class ArkadeNeustartSuche
             // stehend: Beine beschießen und Abstand halten; kniend: hinauf und stampfen
             { IstKoloss: true, Macht: Koloss.Kniet } => treffer + 60 - (2 * Math.Abs(g.X - l.X)) + Math.Min(l.Y - g.Y, 4),
             { IstKoloss: true, Macht: not Koloss.Schlaeft } => treffer + (2 * (l.Werte.KolossBeine - g.Beine)) - (0.5f * Math.Abs(Math.Abs(g.X - l.X) - 7)) - mitte + (Math.Sign(g.X - l.X) == l.Blick ? 1 : 0),
-            { IstNull: true, Blickt: not Riesenauge.Schlaeft } => g.Angabe.Von + Null(l, g),
+            { IstNull: true, Blickt: not Riesenauge.Schlaeft } => g.Angabe.Bis + Null(l, g),
             _ => l.X,
         };
     }
@@ -121,11 +121,11 @@ internal static class ArkadeNeustartSuche
         return (200 * raus) + ziel;
     }
 
-    public static void Spielen(Lauf l, int griff, bool schiessen = true)
+    public static void Spielen(Lauf l, int griff, bool schiessen = true, bool wechseln = true)
     {
         for (var i = 0; i < Griffe.Schritte && !l.Geschafft; i++)
         {
-            l.Schritt(Griffe.Lesen(l, griff, i, schiessen));
+            l.Schritt(Griffe.Lesen(l, griff, i, schiessen, wechseln));
         }
     }
 

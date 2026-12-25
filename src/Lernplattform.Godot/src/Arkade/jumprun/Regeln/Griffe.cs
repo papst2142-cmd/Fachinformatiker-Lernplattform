@@ -13,29 +13,25 @@ public static class Griffe
     public static int Anzahl(Level l) => l.Stampfen ? Alle.Length : l.Rutschen ? Alle.Length - 1 : 6;
 
     /// <summary>Eingabe im Schritt <paramref name="i"/> des Zeichens; steht etwas davor, wird die Aktion von selbst gedrueckt.</summary>
-    public static Eingabe Lesen(Lauf l, int griff, int i, bool schiessen = true)
+    /// <param name="wechseln">Vor einer morschen Wand die Waffe nehmen, die sie bricht.</param>
+    public static Eingabe Lesen(Lauf l, int griff, int i, bool schiessen = true, bool wechseln = true)
     {
         var (x, sprung, aktion) = Alle[griff];
-        return new(x, false, sprung, schiessen, (l.DingHier() >= 0 && i % 2 == 0) || (aktion && i > 0), i % 2 == 0 && Wechseln(l));
+        return new(x, false, sprung, schiessen, (l.DingHier() >= 0 && i % 2 == 0) || (aktion && i > 0), wechseln && i % 2 == 0 && Wechseln(l));
     }
 
-    /// <summary>Vor einer morschen Wand die Waffe, die sie bricht, sonst die zuletzt gefundene.</summary>
+    /// <summary>Vor einer morschen Wand wechseln, bis die Waffe in der Hand sie bricht; sonst bleibt sie, wie sie ist.</summary>
     private static bool Wechseln(Lauf l)
     {
-        if (l.WaffeNr < 0)
+        if (l.WaffeNr < 0 || l.Werte.Waffen[l.WaffeNr].Bricht || !Enumerable.Range(0, l.Werte.Waffen.Count).Any(w => l.HatWaffe(w) && l.Werte.Waffen[w].Bricht))
         {
             return false;
         }
-        var wand = false;
-        for (var i = 0; i < l.Level.Sperren.Count && !wand; i++)
+        for (var i = 0; i < l.Level.Sperren.Count; i++)
         {
-            wand = l.Level.Sperren[i].Art == "wand" && !l.SperreOffen[i] && l.Level.Sperren[i].Von - l.X is > -1 and < 9;
-        }
-        for (var nr = l.Werte.Waffen.Count - 1; nr >= 0; nr--)
-        {
-            if (l.HatWaffe(nr) && (!wand || l.Werte.Waffen[nr].Bricht))
+            if (l.Level.Sperren[i].Art == "wand" && !l.SperreOffen[i] && l.Level.Sperren[i].Von - l.X is > -1 and < 9)
             {
-                return nr != l.WaffeNr;
+                return true;
             }
         }
         return false;

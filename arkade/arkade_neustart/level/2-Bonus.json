@@ -1,0 +1,67 @@
+{
+ "name": "2-Bonus Gartenlauf", "abgrund": -9, "zielzeit": 33, "rutschen": true, "bewuchs": true, "startX": 1, "startY": 0, "ping": true, "stimmung": "erinnerung",
+ "orte": [
+  {"art": "glashaus", "von": -10, "bis": 34, "boden": 0, "decke": 0},
+  {"art": "beete", "von": 34, "bis": 64, "boden": 0, "decke": 9},
+  {"art": "roehre", "von": 64, "bis": 106, "boden": 0, "decke": 0},
+  {"art": "tank", "von": 106, "bis": 146, "boden": 0, "decke": 0},
+  {"art": "kanzel", "von": 146, "bis": 186, "boden": 0, "decke": 0}
+ ],
+ "boeden": [
+  {"von": -10, "bis": 28, "y": 0},
+  {"von": 32, "bis": 76, "y": 0},
+  {"von": 86, "bis": 106, "y": 0},
+  {"von": 106, "bis": 112, "y": 0},
+  {"von": 136, "bis": 186, "y": 0}
+ ],
+ "platten": [
+  {"x": 92, "y": 2.4, "breite": 3.4},
+  {"x": 97, "y": 4.6, "breite": 3.4},
+  {"x": 116, "y": 1.6, "breite": 3.4},
+  {"x": 121.5, "y": 3.2, "breite": 3.4},
+  {"x": 127, "y": 2, "breite": 3.4}
+ ],
+ "kisten": [
+  {"x": 9, "y": 0, "breit": 2, "hoch": 1},
+  {"x": 40, "y": 0, "breit": 1, "hoch": 1},
+  {"x": 150, "y": 0, "breit": 2, "hoch": 1}
+ ],
+ "sperren": [
+  {"art": "balken", "von": 18, "bis": 23, "unten": 1.0, "oben": 14},
+  {"art": "balken", "von": 46, "bis": 52, "unten": 1.0, "oben": 14},
+  {"art": "balken", "von": 56, "bis": 60, "unten": 1.0, "oben": 14},
+  {"art": "balken", "von": 156, "bis": 162, "unten": 1.0, "oben": 14}
+ ],
+ "winde": [
+  {"von": 72, "bis": 90, "unten": -3, "oben": 12, "tempo": 5},
+  {"von": 100, "bis": 106, "unten": -3, "oben": 9, "tempo": -3}
+ ],
+ "bahnen": [
+  {"x": 132, "y": 1, "breite": 3.6, "dx": 0, "dy": 2.4, "dauer": 1.6, "pause": 0.6}
+ ],
+ "dinge": [
+  {"art": "schalter", "x": 176, "y": 0}
+ ],
+ "zellen": [
+  {"x": 9.5, "y": 2, "anzahl": 2, "dx": 1, "dy": 0},
+  {"x": 17.5, "y": 0.45, "anzahl": 7, "dx": 0.9, "dy": 0},
+  {"x": 29, "y": 2.4, "anzahl": 3, "dx": 1, "dy": 0},
+  {"x": 40.5, "y": 2, "anzahl": 1, "dx": 1, "dy": 0},
+  {"x": 45.5, "y": 0.45, "anzahl": 8, "dx": 0.9, "dy": 0},
+  {"x": 55.5, "y": 0.45, "anzahl": 6, "dx": 0.9, "dy": 0},
+  {"x": 66, "y": 0.8, "anzahl": 6, "dx": 1, "dy": 0},
+  {"x": 77, "y": 2.8, "anzahl": 8, "dx": 1, "dy": 0},
+  {"x": 91, "y": 3.2, "anzahl": 3, "dx": 1, "dy": 0},
+  {"x": 96, "y": 5.4, "anzahl": 3, "dx": 1, "dy": 0},
+  {"x": 107, "y": 0.8, "anzahl": 4, "dx": 1, "dy": 0},
+  {"x": 115, "y": 2.4, "anzahl": 3, "dx": 1, "dy": 0},
+  {"x": 120.5, "y": 4, "anzahl": 3, "dx": 1, "dy": 0},
+  {"x": 126, "y": 2.8, "anzahl": 3, "dx": 1, "dy": 0},
+  {"x": 138, "y": 0.8, "anzahl": 6, "dx": 1, "dy": 0},
+  {"x": 155.5, "y": 0.45, "anzahl": 8, "dx": 0.9, "dy": 0},
+  {"x": 165, "y": 0.8, "anzahl": 8, "dx": 1, "dy": 0}
+ ],
+ "sprueche": [
+  {"wer": "Ping", "text": "Tomaten, Sonnenlicht, jemand singt. So roch die Station einmal nach zu Hause.", "dauer": 3.8, "x": 3}
+ ]
+}

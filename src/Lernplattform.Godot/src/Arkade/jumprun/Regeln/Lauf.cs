@@ -1086,7 +1086,7 @@ public sealed partial class Lauf
 
     private void PingLaden()
     {
-        if (PingDa && PingLadung < PingMax)
+        if (PingDa && !PingGestoert && PingLadung < PingMax)
         {
             var alt = (int)PingLadung;
             PingLadung = Math.Min(PingMax, PingLadung + (Dt / Werte.PingLaden));

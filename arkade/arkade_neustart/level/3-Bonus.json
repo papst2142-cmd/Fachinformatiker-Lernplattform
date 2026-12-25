@@ -1,0 +1,71 @@
+{
+ "name": "3-Bonus Schichtwechsel", "abgrund": -9, "zielzeit": 36, "rutschen": true, "stampfen": true, "startX": 1, "startY": 0, "ping": true, "stimmung": "erinnerung",
+ "orte": [
+  {"art": "reaktorgang", "von": -10, "bis": 26, "boden": 0, "decke": 8},
+  {"art": "meiler", "von": 26, "bis": 62, "boden": -5, "decke": 0},
+  {"art": "kuehl", "von": 62, "bis": 110, "boden": 0, "decke": 0},
+  {"art": "reaktorgang", "von": 110, "bis": 142, "boden": 0, "decke": 8},
+  {"art": "kanzel", "von": 142, "bis": 186, "boden": 0, "decke": 0}
+ ],
+ "boeden": [
+  {"von": -10, "bis": 28, "y": 0},
+  {"von": 28, "bis": 56, "y": -5},
+  {"von": 56, "bis": 68, "y": 0},
+  {"von": 92, "bis": 186, "y": 0}
+ ],
+ "platten": [
+  {"x": 98, "y": 2.6, "breite": 3.4},
+  {"x": 103, "y": 4.8, "breite": 3.4}
+ ],
+ "kisten": [
+  {"x": 10, "y": 0, "breit": 1, "hoch": 1},
+  {"x": 34, "y": -5, "breit": 1, "hoch": 1},
+  {"x": 150, "y": 0, "breit": 2, "hoch": 2}
+ ],
+ "sperren": [
+  {"art": "balken", "von": 16, "bis": 21, "unten": 1.0, "oben": 14},
+  {"art": "balken", "von": 28, "bis": 30, "unten": -1.2, "oben": 0},
+  {"art": "boden", "von": 30, "bis": 33, "unten": -1.0, "oben": 0},
+  {"art": "balken", "von": 33, "bis": 46, "unten": -1.2, "oben": 0},
+  {"art": "balken", "von": 37.4, "bis": 38.6, "unten": 0, "oben": 14},
+  {"art": "balken", "von": 113, "bis": 119, "unten": 1.0, "oben": 14},
+  {"art": "balken", "von": 126, "bis": 127, "unten": 1.0, "oben": 14}
+ ],
+ "luefter": [
+  {"x": 52, "y": -5, "hoehe": 7, "halb": 1.4, "tempo": 9}
+ ],
+ "bahnen": [
+  {"x": 71.6, "y": 0, "breite": 3.6, "dx": 5, "dy": 1, "dauer": 1.8, "pause": 0.6},
+  {"x": 82, "y": 1, "breite": 3.6, "dx": 6, "dy": -0.6, "dauer": 1.8, "pause": 0.6, "start": 1.2}
+ ],
+ "daempfe": [
+  {"x": 41, "y": -5, "hoehe": 3.6, "takt": 2.6, "an": 0.9},
+  {"x": 45, "y": -5, "hoehe": 3.6, "takt": 2.6, "an": 0.9, "start": 1.3},
+  {"x": 107, "y": 0, "hoehe": 3.6, "takt": 2.6, "an": 0.9},
+  {"x": 134, "y": 0, "hoehe": 3.6, "takt": 2.4, "an": 0.9},
+  {"x": 138, "y": 0, "hoehe": 3.6, "takt": 2.4, "an": 0.9, "start": 1.2}
+ ],
+ "dinge": [
+  {"art": "schalter", "x": 176, "y": 0}
+ ],
+ "zellen": [
+  {"x": 10.5, "y": 2, "anzahl": 1, "dx": 1, "dy": 0},
+  {"x": 15.5, "y": 0.45, "anzahl": 7, "dx": 0.9, "dy": 0},
+  {"x": 24, "y": 0.8, "anzahl": 4, "dx": 1, "dy": 0},
+  {"x": 31.5, "y": -1.6, "anzahl": 3, "dx": 0, "dy": -1.4},
+  {"x": 38, "y": -4.2, "anzahl": 3, "dx": 1, "dy": 0},
+  {"x": 52, "y": -3.8, "anzahl": 5, "dx": 0, "dy": 1.4},
+  {"x": 58, "y": 0.8, "anzahl": 8, "dx": 1, "dy": 0},
+  {"x": 72, "y": 2, "anzahl": 3, "dx": 1.6, "dy": 0},
+  {"x": 84, "y": 2, "anzahl": 3, "dx": 1.6, "dy": 0},
+  {"x": 97, "y": 3.4, "anzahl": 3, "dx": 1, "dy": 0},
+  {"x": 102, "y": 5.6, "anzahl": 3, "dx": 1, "dy": 0},
+  {"x": 112.5, "y": 0.45, "anzahl": 8, "dx": 0.9, "dy": 0},
+  {"x": 128, "y": 0.8, "anzahl": 5, "dx": 1, "dy": 0},
+  {"x": 150.5, "y": 3, "anzahl": 2, "dx": 1, "dy": 0},
+  {"x": 156, "y": 0.8, "anzahl": 12, "dx": 1, "dy": 0}
+ ],
+ "sprueche": [
+  {"wer": "Ping", "text": "Schichtwechsel! Damals rannte man hier um die Wette zum Abendbrot.", "dauer": 3.6, "x": 3}
+ ]
+}
