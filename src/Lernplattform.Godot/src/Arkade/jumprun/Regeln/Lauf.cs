@@ -78,6 +78,30 @@ public sealed class Gegner(GegnerAngabe a)
     public Koloss Macht;
     public int Beine, StampfRest;
 
+    /// <summary>Nur die neuen Gegner (ARK-40/42): Laeufer am Boden und im Sprung, wohin die Schilddrohne sich gerade dreht, wen sie schuetzt und
+    /// wie weit sie neben ihm schwebt, ob die Suchdrohne die Figur sieht, und wie lange ein gerufener Gegner noch auf die Figur zuläuft.</summary>
+    public bool AmBoden = true, Sieht;
+    public float Vy, SprungVon, Wende, Abstand, Alarm;
+    public int Schuetzling = -1;
+
+    public bool IstLaeufer => Angabe.Art == "laeufer";
+    public bool IstSchilddrohne => Angabe.Art == "schilddrohne";
+    public bool IstSpaeher => Angabe.Art == "spaeher";
+
+    /// <summary>Schwebt und zielt wie ein Auge (Schuesse zur Figur, nicht waagerecht).</summary>
+    public bool Fliegt => IstAuge || IstSpaeher || IstSchilddrohne;
+
+    /// <summary>Laeufer: bis zur Antennenspitze; Breite mit Kanone und Rumpf in jeder Drehung.</summary>
+    public const float LaeuferUmrissHoch = 2.5f;
+
+    /// <summary>
+    /// Was die Pruefung „nie in Festem“ (und die Strecke) als Umriss nimmt: wie gezeichnet, auch was nicht trifft (Antenne, Schildplatte, Rotoren). Bei
+    /// den alten Gegnern derselbe Kasten wie fuer Treffer.
+    /// </summary>
+    public float UmrissHalb => IstLaeufer ? 0.8f : IstSchilddrohne ? 1.15f : IstSpaeher ? 2.2f : Halb;
+    public float UmrissUnten => IstSchilddrohne ? Y - 0.95f : IstSpaeher ? Y - 0.5f : Unten;
+    public float UmrissOben => IstLaeufer ? Y + LaeuferUmrissHoch : IstSchilddrohne ? Y + 0.7f : IstSpaeher ? Y + 1.2f : Oben;
+
     public bool IstKoloss => Angabe.Art == "koloss";
     public bool IstNull => Angabe.Art == "null";
     public bool IstRiese => Angabe.Art == "riese";
@@ -89,16 +113,16 @@ public sealed class Gegner(GegnerAngabe a)
     public bool IstMine => Angabe.Art == "mine";
     public bool IstSicherung => Angabe.Art == "sicherung";
     public bool IstRoboter => !IstMine && !IstSicherung;
-    public float Halb => IstNull ? 0.9f : IstKoloss ? 1.6f : IstRiese ? 1.65f : IstRiesenauge ? 1.25f : IstAuge ? 0.5f : IstMine ? 0.55f : IstSicherung ? 0.3f : 0.85f;
-    public float Unten => IstNull ? Y - 0.9f : IstRiesenauge ? Y - 1.25f : IstAuge ? Y - 0.5f : IstSicherung ? Y - 0.45f : Y;
+    public float Halb => IstLaeufer ? 0.5f : IstSchilddrohne ? 0.6f : IstSpaeher ? 0.85f : IstNull ? 0.9f : IstKoloss ? 1.6f : IstRiese ? 1.65f : IstRiesenauge ? 1.25f : IstAuge ? 0.5f : IstMine ? 0.55f : IstSicherung ? 0.3f : 0.85f;
+    public float Unten => IstSchilddrohne ? Y - 0.6f : IstSpaeher ? Y - 0.45f : IstNull ? Y - 0.9f : IstRiesenauge ? Y - 1.25f : IstAuge ? Y - 0.5f : IstSicherung ? Y - 0.45f : Y;
     // die Mine ist so hoch, dass auch der gerade Schuss ohne Maus sie trifft
-    public float Oben => IstNull ? Y + 0.9f : IstKoloss ? Y + (Aus ? 1.9f : Macht == Koloss.Kniet ? KolossTief : KolossHoch) : IstRiese ? Y + (Aus ? 2 : 2.5f) : IstRiesenauge ? Y + 1.25f : IstAuge || IstSicherung ? Y + 0.45f : Y + (IstMine ? 1.2f : Aus ? 0.75f : 1.25f);
+    public float Oben => IstLaeufer ? Y + (Aus ? 1.3f : 2.15f) : IstSchilddrohne ? Y + 0.6f : IstSpaeher ? Y + 0.35f : IstNull ? Y + 0.9f : IstKoloss ? Y + (Aus ? 1.9f : Macht == Koloss.Kniet ? KolossTief : KolossHoch) : IstRiese ? Y + (Aus ? 2 : 2.5f) : IstRiesenauge ? Y + 1.25f : IstAuge || IstSicherung ? Y + 0.45f : Y + (IstMine ? 1.2f : Aus ? 0.75f : 1.25f);
 
     /// <summary>Oberkante der Kanzel des Wachkolosses, stehend und kniend.</summary>
     public const float KolossHoch = 5.4f, KolossTief = 2.8f;
 
     /// <summary>Hoehe der Kanone ueber dem Boden.</summary>
-    public float Kanone => IstRiese ? 1 : Angabe.Hoch ? 1.3f : 0.9f;
+    public float Kanone => IstLaeufer ? 1.42f : IstRiese ? 1 : Angabe.Hoch ? 1.3f : 0.9f;
 
     public Gegner Kopie() => (Gegner)MemberwiseClone();
 }
@@ -315,7 +339,7 @@ public sealed partial class Lauf
     {
         var g = new Gegner(a)
         {
-            Leben = a.Art switch { "auge" => Werte.AugeLeben, "mine" => 1, "sicherung" => a.Leben > 0 ? a.Leben : Werte.SicherungLeben, "null" => 1, "riese" or "riesenauge" or "koloss" => Werte.RieseLeben, _ => Werte.KrabblerLeben },
+            Leben = a.Art switch { "auge" => Werte.AugeLeben, "laeufer" => Werte.LaeuferLeben, "schilddrohne" => Werte.SchildLeben, "spaeher" => Werte.SpaeherLeben, "mine" => 1, "sicherung" => a.Leben > 0 ? a.Leben : Werte.SicherungLeben, "null" => 1, "riese" or "riesenauge" or "koloss" => Werte.RieseLeben, _ => Werte.KrabblerLeben },
             Klappe = Werte.KlappeLeben,
             Beine = Werte.KolossBeine,
             Y = a.Art == "riesenauge" ? a.Y + AugeHoch : a.Y,
@@ -323,10 +347,15 @@ public sealed partial class Lauf
             X = a.Jagt || a.Art is "riese" or "koloss" ? a.Bis - (a.Art == "riese" ? 2.5f : a.Art == "koloss" ? 5 : 0) : (a.Von + a.Bis) / 2,
         };
         // Weisung ARK-35: Krabbler und Augen gehen nur so weit, wie nichts Festes im Weg ist (Nico: eine Spinne lief in eine Kiste und steckte fest)
-        if (g.Geht)
+        if (g.Geht || g.IstSpaeher || g.IstSchilddrohne)
         {
-            (g.Links, g.Rechts) = Umriss.Strecke(Level, a, g.Halb, g.Unten, g.Oben);
+            (g.Links, g.Rechts) = Umriss.Strecke(Level, a, g.UmrissHalb, g.UmrissUnten, g.UmrissOben);
             g.X = Math.Clamp(g.X, g.Links, g.Rechts);
+        }
+        if (g.IstSchilddrohne && SchuetzlingVon(a) is >= 0 and var s)
+        {
+            g.Schuetzling = s;
+            g.Abstand = g.X - ((Level.Gegner[s].Von + Level.Gegner[s].Bis) / 2);
         }
         return g;
     }
@@ -513,7 +542,7 @@ public sealed partial class Lauf
             }
             foreach (var g in Gegner)
             {
-                if (g.Aus && !g.IstAuge && !g.IstNull && g.Angabe.Gruppe != "null")
+                if (g.Aus && !g.Fliegt && !g.IstNull && g.Angabe.Gruppe != "null")
                 {
                     Auflage(g.X - g.Halb, g.X + g.Halb, g.Oben);
                 }
@@ -1083,6 +1112,13 @@ public sealed partial class Lauf
                     }
                     continue;
                 }
+                if (s.Eigen && !g.Aus && s.Y > g.Unten - 0.1f && s.Y < g.Oben + 0.15f && Prallt(g, s))
+                {
+                    // Kuppel einer Schilddrohne, oder ihre Schildplatte von vorn (Weisung ARK-42): der Schuss prallt ab
+                    weg = true;
+                    Melden(Was.Abprall, s.X, s.Y, Gegner.IndexOf(g));
+                    break;
+                }
                 if (!g.Aus && (s.Eigen || g.IstMine) && Math.Abs(s.X - g.X) < g.Halb + 0.1f && s.Y > g.Unten - 0.1f && s.Y < g.Oben + 0.15f)
                 {
                     g.Leben -= Math.Max(1, s.Schaden);
@@ -1196,7 +1232,7 @@ public sealed partial class Lauf
             }
             if (g.IstMine)
             {
-                if ((g.Zuendet > 0 && (g.Zuendet -= Dt) <= 0) || Beruehrt(g) || Gegner.Any(k => !k.Aus && k.IstRoboter && !k.IstAuge && !k.IstNull && Math.Abs(k.X - g.X) < k.Halb && Math.Abs(k.Y - g.Y) < 1))
+                if ((g.Zuendet > 0 && (g.Zuendet -= Dt) <= 0) || Beruehrt(g) || Gegner.Any(k => !k.Aus && k.IstRoboter && !k.Fliegt && !k.IstNull && Math.Abs(k.X - g.X) < k.Halb && Math.Abs(k.Y - g.Y) < 1))
                 {
                     Abschalten(g);
                 }
@@ -1210,6 +1246,21 @@ public sealed partial class Lauf
             if (g.IstRiesenauge)
             {
                 RiesenaugeBewegen(g);
+                continue;
+            }
+            if (g.IstLaeufer)
+            {
+                LaeuferBewegen(g);
+                continue;
+            }
+            if (g.IstSchilddrohne)
+            {
+                SchilddrohneBewegen(g);
+                continue;
+            }
+            if (g.IstSpaeher)
+            {
+                SpaeherBewegen(g);
                 continue;
             }
             var (dx, dy) = (X - g.X, Y + 0.9f - ((g.Unten + g.Oben) / 2));
@@ -1240,8 +1291,9 @@ public sealed partial class Lauf
                     (g.ZielX, g.ZielY) = g.Angabe.AufPing && PingDa ? (PingX, PingY) : (X, Y + 0.9f);
                     Melden(Was.GegnerLaedt, g.X, g.Y, Gegner.IndexOf(g));
                 }
-                else if (g.Angabe.Jagt)
+                else if (g.Angabe.Jagt || g.Alarm > 0)
                 {
+                    g.Alarm = Math.Max(0, g.Alarm - Dt);
                     if (Math.Abs(dx) < Werte.Sicht && Math.Abs(dx) > 0.2f)
                     {
                         g.Richtung = dx < 0 ? -1 : 1;
@@ -1641,7 +1693,7 @@ public sealed partial class Lauf
         {
             y = g.Y + KolossKanone;
         }
-        if (g.IstAuge || g.IstRiesenauge || g.IstKoloss || g.IstNull)
+        if (g.Fliegt || g.IstRiesenauge || g.IstKoloss || g.IstNull)
         {
             var (zx, zy) = (g.ZielX - g.X, g.ZielY - (g.IstKoloss ? y : g.Y));
             var l = MathF.Max(0.1f, MathF.Sqrt((zx * zx) + (zy * zy)));
@@ -1672,18 +1724,29 @@ public sealed partial class Lauf
         {
             return;
         }
+        if (Vy < -0.5f && Y > g.Oben - 0.45f && Geschuetzt(g))
+        {
+            // unter der Kuppel: man federt ab, ohne ihn abzuschalten
+            Y = g.Oben;
+            Vy = Werte.Absprung * 0.75f;
+            _doppelt = true;
+            _aufstieg = Stampft = false;
+            Melden(Was.Abprall, X, g.Oben, Gegner.IndexOf(g));
+            return;
+        }
         if (Vy < -0.5f && Y > g.Oben - 0.45f)
         {
             Y = g.Oben;
-            Vy = Werte.Absprung * (g.IstAuge ? 1 : 0.75f);
+            Vy = Werte.Absprung * (g.Fliegt ? 1 : 0.75f);
             _doppelt = true;
             _aufstieg = Stampft = false;
             PingLadung = Math.Min(PingMax, PingLadung + 1);
             Melden(Was.Kopfsprung, g.X, g.Oben);
             Abschalten(g);
         }
-        else
+        else if (!g.IstSchilddrohne)
         {
+            // die Schilddrohne greift selbst nicht an
             Treffen();
         }
     }
@@ -1726,7 +1789,7 @@ public sealed partial class Lauf
         foreach (var g in Gegner)
         {
             var (dx, dy) = (Math.Max(0, Math.Abs(g.X - x) - g.Halb), y - Math.Clamp(y, g.Unten, g.Oben));
-            if (g.Aus || g.IstSicherung || g.IstGross || (dx * dx) + (dy * dy) > Werte.MinenRadius * Werte.MinenRadius)
+            if (g.Aus || g.IstSicherung || g.IstGross || Geschuetzt(g) || (dx * dx) + (dy * dy) > Werte.MinenRadius * Werte.MinenRadius)
             {
                 continue;
             }

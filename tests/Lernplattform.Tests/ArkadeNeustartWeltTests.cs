@@ -429,7 +429,7 @@ public sealed class ArkadeNeustartWeltTests
                 foreach (var g in l.Gegner)
                 {
                     bilder[g.Angabe.Art] = bilder.GetValueOrDefault(g.Angabe.Art) + 1;
-                    var r = (g.X - g.Halb, g.X + g.Halb, g.Unten, g.Oben);
+                    var r = (g.X - g.UmrissHalb, g.X + g.UmrissHalb, g.UmrissUnten, g.UmrissOben);
                     funde.AddRange(Umriss.SteckteIn(Alle[kennung], r).Select(f => $"{g.Angabe.Art} {g.Angabe.Von}..{g.Angabe.Bis} bei x {g.X:0.##}: {f}"));
                 }
             }

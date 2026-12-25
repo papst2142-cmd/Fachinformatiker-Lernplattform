@@ -107,6 +107,26 @@ public sealed record Werte
 
     public required IReadOnlyList<Waffe> Waffen { get; init; }
 
+    /// <summary>Laeufer (ARK-42): Treffer, Tempo, Sprunghoehe (m) und Pause zwischen zwei Schuessen (s): er schiesst langsam.</summary>
+    public required int LaeuferLeben { get; init; }
+    public required float LaeuferTempo { get; init; }
+    public required float LaeuferSprung { get; init; }
+    public required float LaeuferPause { get; init; }
+
+    /// <summary>Schilddrohne (ARK-42): Treffer von hinten, Tempo hinter ihrem Schuetzling her, und so lange (s) dauert es, bis sie sich umdreht.</summary>
+    public required int SchildLeben { get; init; }
+    public required float SchildTempo { get; init; }
+    public required float SchildWende { get; init; }
+
+    /// <summary>Suchdrohne (ARK-40/42): Treffer, Tempo; der Kegel wird je Meter unter der Lampe so viel breiter (zu jeder Seite).</summary>
+    public required int SpaeherLeben { get; init; }
+    public required float SpaeherTempo { get; init; }
+    public required float KegelBreite { get; init; }
+
+    /// <summary>Sieht die Suchdrohne die Figur, laufen gehende Gegner so nah (m) so lange (s) auf sie zu.</summary>
+    public required float AlarmWeite { get; init; }
+    public required float AlarmZeit { get; init; }
+
     public float Schwerkraft => 8 * SprungHoehe * LaufTempo * LaufTempo / (SprungWeite * SprungWeite);
     public float Absprung => MathF.Sqrt(2 * Schwerkraft * SprungHoehe);
     public float Zweiter => MathF.Sqrt(2 * Schwerkraft * (DoppelHoehe - SprungHoehe));
