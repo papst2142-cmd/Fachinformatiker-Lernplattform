@@ -377,6 +377,11 @@ public sealed class WachtWelt
         g.Lauf = g.Tun == AschlingTun.Kommt ? (g.Ort - frueher) / Takt : Vector2.Zero;
     }
 
+    /// <summary>Ab hier (Meter) verteilen sich Aschlinge um den Helden, jeder braucht so viel Bogen (rund 50 Grad).</summary>
+    private const float Umringen = 3.6f, Platz = 0.88f;
+
+    private float Seite(Aschling g) => MathF.Atan2(g.Ort.Y - Ort.Y, g.Ort.X - Ort.X);
+
     private void GegnerFolgt(Aschling g)
     {
         var r = Z.Aschling.Radius;
@@ -387,8 +392,28 @@ public sealed class WachtWelt
         if (g.WegBei >= g.Weg.Count) { return; }
         var hin = g.Weg[g.WegBei] - g.Ort;
         if (hin.Length() < 0.01f) { return; }
+        hin = Vector2.Normalize(hin);
+        // nah am Helden sucht sich jeder einen freien Platz rund um ihn, statt sich mit den anderen auf einer Seite uebereinander zu draengen
+        if (Vector2.Distance(g.Ort, Ort) < Umringen)
+        {
+            var w = Seite(g);
+            var weg = 0f;
+            foreach (var n in _gegner)
+            {
+                if (n.Nr == g.Nr || Vector2.Distance(n.Ort, Ort) > Umringen) { continue; }
+                var ab = MathF.IEEERemainder(w - Seite(n), MathF.Tau);
+                if (MathF.Abs(ab) < Platz) { weg += (ab == 0 ? g.Nr > n.Nr : ab > 0) ? Platz - MathF.Abs(ab) : MathF.Abs(ab) - Platz; }
+            }
+            if (MathF.Abs(weg) > 0.05f)
+            {
+                // im Bogen um den Helden herum, dabei naeher heran
+                w += Math.Clamp(weg, -0.9f, 0.9f);
+                var ziel = Ort + (new Vector2(MathF.Cos(w), MathF.Sin(w)) * MathF.Max(1.5f, Vector2.Distance(g.Ort, Ort) * 0.85f));
+                if (Raum.FreieLinie(g.Ort, ziel, r) && Vector2.Distance(ziel, g.Ort) > 0.05f) { hin = Vector2.Normalize(ziel - g.Ort); }
+            }
+        }
         g.Blick = Drehen(g.Blick, hin, 9);
-        g.Ort = Raum.Herausschieben(g.Ort + (Vector2.Normalize(hin) * (Z.Aschling.Tempo * Takt)), r);
+        g.Ort = Raum.Herausschieben(g.Ort + (hin * (Z.Aschling.Tempo * Takt)), r);
     }
 
     private static Vector2 Drehen(Vector2 blick, Vector2 hin, float tempo)

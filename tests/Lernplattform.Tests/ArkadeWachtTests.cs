@@ -139,6 +139,19 @@ public sealed class ArkadeWachtTests
         Assert.Equal(0, Schaden((w, _) => { var jetzt = !gerollt && w.Gegner[0] is { Tun: AschlingTun.HoltAus, Zeit: > 0.3f }; gerollt |= jetzt; return new(Zeiger: new Vector2(5, 10), Ausweichen: jetzt); }));
     }
 
+    /// <summary>Kommen viele von einer Seite, umringen sie den Helden, statt uebereinander zu stehen.</summary>
+    [Fact]
+    public void Aschlinge_UmringenDenHelden_StattSichZuStapeln()
+    {
+        var w = Welt([14, 9], [14, 10], [14, 11], [15, 9], [15, 10], [15, 11]);
+        Lauf(w, 3.5f, _ => default);
+        Assert.Equal(6, w.Gegner.Count);
+        var winkel = w.Gegner.Select(g => MathF.Atan2(g.Ort.Y - w.Ort.Y, g.Ort.X - w.Ort.X)).Order().ToArray();
+        var luecke = winkel.Select((a, i) => i == 0 ? a + MathF.Tau - winkel[^1] : a - winkel[i - 1]).Max();
+        Assert.True(luecke < MathF.PI, $"alle auf einer Seite, Luecke {luecke * 180 / MathF.PI:0} Grad");
+        Assert.All(w.Gegner.SelectMany(a => w.Gegner.Where(b => b.Nr > a.Nr).Select(b => Vector2.Distance(a.Ort, b.Ort))), d => Assert.True(d > 0.8f, $"zu eng: {d:0.00}"));
+    }
+
     [Fact]
     public void Laterne_Heilt_AuchMittenImSchlag()
     {
