@@ -42,7 +42,9 @@ public static class LernEinstellungen
     {
         try
         {
-            var pfad = Path.Combine(datenordner, Einstellungen.DateiName);
+            // Pfad von Einstellungen selbst (kein eigener Dateiname, ControllerTests.GodotSpiel_SchreibtEinstellungenNie); gelesen ohne Laden(),
+            // das bei einer defekten Datei eine Kopie schreiben wuerde
+            var pfad = new Einstellungen(datenordner).Pfad;
             return File.Exists(pfad) ? JsonNode.Parse(File.ReadAllBytes(pfad)) as JsonObject : null;
         }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException or JsonException or ArgumentException)
