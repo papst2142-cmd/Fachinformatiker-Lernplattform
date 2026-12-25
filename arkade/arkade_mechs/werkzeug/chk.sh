@@ -1,6 +1,6 @@
 #!/bin/bash
 # Schnelle Pruefung: alle Skripte laden (ohne Bild)
-cd /home/user/fachinformatiker-lernplattform/arkade/arkade_mechs
+cd "$(dirname "$0")/.."
 cat > /tmp/chk.gd <<'G'
 extends SceneTree
 func _init():

@@ -30,6 +30,11 @@ func _buegel(g: Transform3D, br: float, h: float, r: float, f: Color) -> void:  
 func _schub(g: Transform3D, r: float) -> void:      # Duese, +Y ist die Richtung des Strahls
 	b.dreh(g, [[r * 0.55, -r * 1.5], [r * 0.9, -r * 0.9], [r * 0.95, r * 0.1], [r * 0.72, r * 0.35], [r, r * 1.25], [r * 0.86, r * 1.25], [r * 0.7, r * 0.6]], ST, Bau.METALL, 16)
 	_ring(g, r * 0.95, -r * 0.4, r * 0.16, f2); b.dreh(g, [[r * 0.80, r * 0.95], [0.01, r * 0.95]], Color(0.35, 0.72, 1.0), Bau.GLAS, 14, 3.5)
+func _hinten(p := O) -> Transform3D: return Transform3D(Basis(Vector3.RIGHT, PI / 2), p)      # +Y zeigt nach hinten
+const MESSING := Color(0.62, 0.38, 0.10)
+func _stilleduese(g: Transform3D, r: float) -> void:      # abgestellte Duese, +Y ist die Richtung des Strahls: innen dunkel
+	b.dreh(g, [[r * 0.50, -r * 1.6], [r * 0.80, -r * 1.1], [r * 0.80, -r * 0.3], [r * 0.66, 0.0], [r * 0.86, r * 0.9], [r, r * 1.9], [r * 0.90, r * 1.9], [r * 0.60, r * 0.4]], GRAU, Bau.METALL, 16); b.dreh(g, [[r * 0.72, r * 0.8], [0.01, r * 0.5]], GU, Bau.GUMMI, 12)
+	for q in [0.5, 1.2]: _ring(g, r * (0.72 + q * 0.13), r * q, r * 0.08, ST, Bau.METALL, 16)
 func _lauf(V: Transform3D, r: float, a: float, e: float, bremse := true) -> void:      # Geschuetzrohr entlang +Y von a bis e, mit Mantel und Muendungsbremse
 	var l := e - a
 	b.dreh(V, [[r * 1.55, a], [r * 1.65, a + 0.06], [r * 1.65, a + l * 0.24], [r * 1.35, a + l * 0.28], [r * 1.30, a + l * 0.52], [r, a + l * 0.55], [r * 0.9, e], [r * 0.6, e], [r * 0.55, e - r]], GRAU, Bau.METALL, 16)
@@ -107,7 +112,8 @@ func _rumpf_scout(_o: Dictionary) -> void:
 		b.front(g * _an(Vector3(x * 0.60, -0.06, -0.20), Basis(Vector3.UP, x * PI / 2 - x * 0.16)), [[-0.42 * x, 0.12, 0.04, 0], [0.44 * x, 0.06, 0.04, 0], [0.30 * x, -0.16, 0.04, 0], [-0.34 * x, -0.14, 0.04, 0]], f2, x); _gitter(g * _an(Vector3(x * 0.60, 0.10, 0.30), Basis(Vector3.UP, -x * PI / 2)), 0.30, 0.20, 3)
 		b.stab(g * Vector3(x * 0.40, 0.30, 0.40), g * Vector3(x * 0.56, 0.60, 0.34), 0.07, DK, Bau.METALL, 8); var L_ := g * _an(Vector3(x * 0.60, 0.64, 0.24)) * _vorn()      # Scheinwerfer
 		b.facett(L_, [[-0.26, Bau.acht(0.10, 0.10, 0.03)], [-0.14, Bau.acht(0.17, 0.15, 0.05)], [0.16, Bau.acht(0.18, 0.16, 0.05)]], f1); b.dreh(L_, [[0.14, 0.14], [0.145, 0.24], [0.11, 0.24]], DK, Bau.METALL, 14); b.dreh(L_, [[0.115, 0.20], [0.05, 0.25], [0.001, 0.26]], licht, Bau.GLAS, 14, 5.0)
-		_schub(g * _an(Vector3(x * 0.20, 0.10, 0.86)) * Transform3D(Basis(Vector3.RIGHT, PI / 2), O), 0.14)
+		b.riss(g * _an(Vector3(x * 0.38, -0.02, 0), Basis(Vector3.BACK, x * 0.55)), [[0.36, 0.0, 0.05], [0.74, 0.02, 0.05], [1.18, -0.40, 0.012], [1.06, -0.56, 0.012], [0.56, -0.30, 0.04]], f1)      # zwei Leitflossen nach unten
+	_gitter(g * _an(Vector3(0, 0.08, 0.90), Basis(Vector3.UP, PI)), 0.40, 0.34, 5); b.riss(g, [[0.10, 0.44, 0.06], [0.58, 0.92, 0.03], [0.96, 1.00, 0.012], [0.92, 0.46, 0.04], [0.80, 0.28, 0.06]], f1); b.riss(g, [[0.46, 0.56, 0.055], [0.66, 0.80, 0.04], [0.84, 0.84, 0.03], [0.80, 0.54, 0.05]], f2)      # Kuehler und Rueckenflosse
 	b.stab(g * Vector3(0.0, 0.40, 0.55), g * Vector3(0.04, 1.10, 0.72), 0.016, ST, Bau.METALL, 6)
 	punkte["kopf"] = t * Vector3(0, 2.2, 0)
 func _arm_scout(p: Vector3, x: float, s: float, i: int) -> void:      # kurzer Ausleger, darunter die Gatling
@@ -127,9 +133,10 @@ func _rumpf_titan(_o: Dictionary) -> void:
 		b.front(T(Vector3(x * 0.40, 0.90, -0.74), 26, -x * 26), [[-0.14, 0.20, 0.06, 0], [0.30, 0.22, 0.06, 0], [0.22, -0.12, 0.06, 0], [-0.04, -0.28, 0.06, 0]], GRAU, x, Bau.METALL)
 		b.facett(T(Vector3(x * 0.52, 1.74, -0.22), 14, 0, -x * 8), [[0.0, Bau.acht(0.17, 0.26, 0.05)], [0.30, Bau.acht(0.17, 0.24, 0.05)], [0.44, Bau.acht(0.12, 0.16, 0.04)]], GRAU, Bau.METALL); _gitter(T(Vector3(x * 0.54, 1.92, -0.46), 14), 0.22, 0.22, 3)      # Luftschaechte neben dem Kopf
 		b.front(T(Vector3(x * 0.92, 1.10, -0.10), 0, -x * 82), [[-0.30, 0.30, 0.05, 0], [0.30, 0.36, 0.05, 0], [0.26, -0.20, 0.05, 0], [0.0, -0.40, 0.05, 0.06], [-0.24, -0.16, 0.05, 0]], f1, x)
-		b.kolben(t * Vector3(x * 0.40, 0.70, 0.46), t * Vector3(x * 0.72, 1.44, 0.58), 0.08); _schub(T(Vector3(x * 0.36, 1.02, 0.98), 122), 0.25)
+		b.kolben(t * Vector3(x * 0.40, 0.70, 0.46), t * Vector3(x * 0.72, 1.44, 0.58), 0.08); b.facett(T(Vector3(x * 0.34, 0, 0.98)), [[0.50, Bau.acht(0.22, 0.20, 0.06)], [0.78, Bau.acht(0.28, 0.26, 0.08)], [1.30, Bau.acht(0.24, 0.20, 0.06)]], f1); _stilleduese(T(Vector3(x * 0.34, 0.40, 1.08), 164), 0.20)
 		b.riss(T(Vector3(x * 0.40, 1.40, 0.72), 0, x * 14, -x * 16), [[-0.10, 0.0, 0.06], [0.28, 0.0, 0.06], [0.46, 0.56, 0.04], [0.30, 1.16, 0.012], [0.02, 0.50, 0.05]], f1)      # Rueckenfinnen
-	b.facett(T(Vector3(0, 0.80, 0.66)), [[0.0, Bau.acht(0.32, 0.22, 0.08)], [0.16, Bau.acht(0.52, 0.32, 0.12)], [0.86, Bau.acht(0.54, 0.30, 0.12)], [1.02, Bau.acht(0.38, 0.18, 0.08)]], GRAU, Bau.METALL); _gitter(T(Vector3(0, 1.36, 0.98), 0, 180), 0.44, 0.44, 5)
+	b.facett(T(Vector3(0, 0.80, 0.66)), [[0.0, Bau.acht(0.32, 0.22, 0.08)], [0.16, Bau.acht(0.52, 0.32, 0.12)], [0.86, Bau.acht(0.54, 0.30, 0.12)], [1.02, Bau.acht(0.38, 0.18, 0.08)]], GRAU, Bau.METALL)
+	for q in 4: b.front(T(Vector3(0, 0.92 + q * 0.25, 1.10 - q * 0.03), -8, 180), [[-0.17, 0.15, 0.05, 0], [0.0, 0.04, 0.05, 0.06], [0.17, 0.15, 0.05, 0], [0.14, -0.06, 0.05, 0], [0.0, -0.18, 0.05, 0.08], [-0.14, -0.06, 0.05, 0]], f1 if q % 2 else GRAU)      # Rueckgrat aus Panzerschuppen
 	# Helm: gelbes V-Visier, Wangenschutz, zwei schlanke Hoerner, Kamm
 	b.facett(T(Vector3(0, 1.78, 0.0)), [[0.0, Bau.acht(0.18, 0.18, 0.05)], [0.26, Bau.acht(0.15, 0.15, 0.04)]], DK, Bau.METALL); var H := T(Vector3(0, 2.02, -0.08)) * _gr(1.02)
 	b.facett(H, [[-0.10, [[0.04, -0.32], [0.13, -0.24], [0.16, 0.06], [0.08, 0.16]]], [0.10, [[0.05, -0.38], [0.22, -0.20], [0.25, 0.12], [0.12, 0.26]]], [0.22, [[0.05, -0.34], [0.23, -0.18], [0.26, 0.16], [0.13, 0.30]]]], DK, Bau.METALL)
@@ -149,23 +156,27 @@ func _rumpf_phantom(_o: Dictionary) -> void:
 	b.front(T(Vector3(0, 1.12, -0.99), -8), [[0.0, 0.18, 0.03, 0.08], [0.08, 0.05, 0.04, 0], [0.0, -0.20, 0.03, 0.08], [-0.08, 0.05, 0.04, 0]], licht, 1.0, Bau.GLAS, 0.0, 3.0)
 	for x in [-1.0, 1.0]:
 		b.front(T(Vector3(x * 0.42, 1.22, -0.80), -6, -x * 38), [[-0.30, 0.30, 0.05, 0.03], [0.28, 0.40, 0.05, 0.06], [0.42, 0.10, 0.05, 0.02], [0.10, -0.34, 0.05, 0.05], [-0.26, -0.20, 0.05, 0]], f1, x); b.front(T(Vector3(x * 0.44, 1.20, -0.88), -6, -x * 38), [[-0.12, 0.16, 0.02, 0.03], [0.26, 0.24, 0.02, 0.05], [0.30, 0.17, 0.02, 0.05], [-0.10, 0.07, 0.02, 0.03]], DK, x, Bau.METALL)
-		b.front(T(Vector3(x * 0.26, 0.76, -0.60), 20, -x * 30), [[-0.16, 0.18, 0.04, 0], [0.18, 0.22, 0.04, 0], [0.14, -0.10, 0.04, 0], [-0.10, -0.24, 0.04, 0]], f2, x)
+		b.front(T(Vector3(x * 0.26, 0.76, -0.60), 38, -x * 42), [[-0.16, 0.18, 0.04, 0], [0.18, 0.22, 0.04, 0], [0.14, -0.10, 0.04, 0], [-0.10, -0.24, 0.04, 0]], f2, x)
 		_gitter(T(Vector3(x * 0.72, 1.02, -0.20), 0, -x * 62), 0.30, 0.26, 3)
 		b.riss(T(Vector3(x * 0.40, 1.70, 0), 0, 0, -x * 24), [[-0.42, 0.0, 0.05], [-0.62, 0.34, 0.025], [0.10, 0.52, 0.03], [0.40, 0.0, 0.05]], f1)      # Kragen
 		b.riss(T(Vector3(x * 0.80, 1.30, 0.10), 0, 0, x * 8), [[-0.30, 0.20, 0.05], [0.30, 0.28, 0.05], [0.44, -0.30, 0.03], [0.06, -0.62, 0.02], [-0.20, -0.20, 0.05]], f1)
-		_schub(T(Vector3(x * 0.24, 0.92, 0.86), 118), 0.17)
-		# Schwingen: fuenf Klingen je Seite, mit Gelenk am Ruecken
-		b.dreh(T(Vector3(x * 0.42, 1.50, 0.72)) * _vorn(), [[0.20, -0.16], [0.26, -0.10], [0.26, 0.10], [0.20, 0.16]], DK, Bau.METALL, 14)
-		for q in [[20.0, 1.55, 0.0], [40.0, 1.90, 0.12], [62.0, 1.45, 0.24], [142.0, 1.25, 0.06]]:
-			var W := T(Vector3(x * 0.42, 1.50, 0.80 + q[2]), 0, 0, -x * q[0]) * Transform3D(Basis(Vector3.RIGHT, 0.22), O); var l: float = q[1]
-			b.front(W, [[-0.10, 0.10, 0.05, 0], [0.12, 0.16, 0.05, 0], [0.25, l * 0.44, 0.045, 0], [0.10, l * 1.32, 0.012, 0], [-0.10, l * 0.62, 0.045, 0]], f1, x); b.front(W, [[-0.04, l * 0.26, 0.065, 0], [0.10, l * 0.34, 0.065, 0], [0.13, l * 0.52, 0.06, 0], [-0.03, l * 0.58, 0.06, 0]], f2, x); b.front(W, [[0.17, l * 0.40, 0.055, 0], [0.225, l * 0.46, 0.055, 0], [0.12, l * 1.02, 0.03, 0], [0.08, l * 0.98, 0.03, 0]], licht, x, Bau.GLAS, 0.0, 2.6)
-	b.facett(T(Vector3(0, 0.84, 0.58)), [[0.0, Bau.acht(0.20, 0.18, 0.06)], [0.16, Bau.acht(0.32, 0.26, 0.08)], [0.76, Bau.acht(0.34, 0.24, 0.08)], [0.94, Bau.acht(0.22, 0.14, 0.05)]], DK, Bau.METALL); _gitter(T(Vector3(0, 1.28, 0.83), 0, 180), 0.34, 0.40, 5)
+		# Schwingen: drei lange Blaetter je Seite, nach hinten gezogen, an einem Drehgelenk am Ruecken
+		b.dreh(T(Vector3(x * 0.40, 1.46, 0.70)) * _vorn(), [[0.20, -0.20], [0.27, -0.12], [0.27, 0.12], [0.20, 0.20]], DK, Bau.METALL, 14); b.stab(t * Vector3(x * 0.12, 1.36, 0.60), t * Vector3(x * 0.42, 1.46, 0.74), 0.12, ST, Bau.METALL, 10)
+		for q in [[8.0, 2.60, 0.0, 0.66], [38.0, 3.70, 0.12, 0.62], [56.0, 2.10, 0.26, 0.40]]:
+			var W := T(Vector3(x * 0.40, 1.46, 0.74 + q[2]), 0, 0, -x * q[0]) * Transform3D(Basis(Vector3.RIGHT, 0.42), O); var l: float = q[1]; var w: float = q[3]
+			# Hinterkante gerade, Vorderkante mit Knick, die Spitze zieht nach aussen
+			b.front(W, [[-0.08, 0.0, 0.07, 0], [0.12, 0.0, 0.07, 0], [w * 0.80, l * 0.22, 0.06, 0], [w * 0.92, l * 0.52, 0.05, 0], [w * 0.62, l, 0.010, 0], [-w * 0.06, l * 0.56, 0.05, 0], [-w * 0.22, l * 0.20, 0.06, 0]], f1, x)
+			b.front(W, [[0.03, l * 0.08, 0.085, 0], [w * 0.52, l * 0.23, 0.08, 0], [w * 0.60, l * 0.40, 0.07, 0], [w * 0.10, l * 0.30, 0.075, 0]], f2, x); b.front(W, [[w * 0.12, l * 0.36, 0.068, 0], [w * 0.64, l * 0.46, 0.068, 0], [w * 0.60, l * 0.78, 0.036, 0], [w * 0.24, l * 0.58, 0.056, 0]], GRAU, x, Bau.METALL)
+			b.front(W, [[w * 0.74, l * 0.28, 0.066, 0], [w * 0.82, l * 0.50, 0.058, 0], [w * 0.72, l * 0.74, 0.036, 0], [w * 0.68, l * 0.72, 0.036, 0], [w * 0.75, l * 0.49, 0.058, 0]], licht, x, Bau.GLAS, 0.0, 1.5)
+	# Rueckgrat: schmale Wirbel, nach unten spitz
+	b.facett(T(Vector3(0, 0.70, 0.52)), [[0.0, Bau.acht(0.12, 0.14, 0.04)], [0.30, Bau.acht(0.20, 0.22, 0.06)], [0.90, Bau.acht(0.24, 0.20, 0.06)], [1.08, Bau.acht(0.14, 0.12, 0.04)]], DK, Bau.METALL)
+	for q in 5: b.front(T(Vector3(0, 0.80 + q * 0.20, 0.78 - absf(q - 2) * 0.03), 12, 180), [[-0.05 - q * 0.022, 0.12, 0.04, 0], [0.05 + q * 0.022, 0.12, 0.04, 0], [0.08 + q * 0.02, 0.0, 0.04, 0], [0.0, -0.17, 0.02, 0.08], [-0.08 - q * 0.02, 0.0, 0.04, 0]], f1)
 	# Kopf: schmales Visier, Kinnspitze, zwei hohe Ohrklingen
 	b.facett(T(Vector3(0, 1.84, 0.02)), [[0.0, Bau.acht(0.15, 0.15, 0.05)], [0.20, Bau.acht(0.13, 0.13, 0.04)]], DK, Bau.METALL)
 	var H := T(Vector3(0, 2.02, -0.06)); b.facett(H, [[-0.06, [[0, -0.36], [0.08, -0.24], [0.14, 0.10], [0.08, 0.18]]], [0.20, [[0, -0.36], [0.21, -0.18], [0.24, 0.16], [0.12, 0.28]]], [0.34, [[0, -0.42], [0.23, -0.18], [0.25, 0.20], [0.12, 0.34]]], [0.56, [[0, -0.20], [0.13, -0.08], [0.15, 0.20], [0.07, 0.32]]]], f1)
 	for x in [-1.0, 1.0]:
 		b.front(H * _an(Vector3(x * 0.12, 0.22, -0.30), Basis(Vector3.UP, -x * 0.72)), [[-0.13, -0.06, 0.03, 0], [0.15, 0.02, 0.03, 0], [0.15, 0.09, 0.03, 0], [-0.13, 0.02, 0.03, 0]], licht, x, Bau.GLAS, 0.0, 5.0)
-		b.riss(H * _an(Vector3(x * 0.25, 0.24, 0), Basis(Vector3.BACK, -x * 0.20)), [[-0.16, -0.06, 0.04], [-0.04, 0.16, 0.04], [0.34, 1.05, 0.012], [0.26, 0.20, 0.035], [0.14, -0.08, 0.04]], f1); b.dreh(H * _quer(Vector3(x * 0.25, 0.18, 0.02), x), [[0.10, -0.02], [0.10, 0.05], [0.06, 0.08], [0.001, 0.08]], ST, Bau.METALL, 12)
+		b.riss(H * _an(Vector3(x * 0.25, 0.24, 0), Basis(Vector3.BACK, -x * 0.20)), [[-0.16, -0.06, 0.04], [-0.04, 0.16, 0.04], [0.34, 0.62, 0.012], [0.26, 0.16, 0.035], [0.14, -0.08, 0.04]], f1); b.dreh(H * _quer(Vector3(x * 0.25, 0.18, 0.02), x), [[0.10, -0.02], [0.10, 0.05], [0.06, 0.08], [0.001, 0.08]], ST, Bau.METALL, 12)
 	b.riss(H, [[-0.44, 0.36, 0.03], [-0.20, 0.60, 0.04], [0.40, 0.78, 0.012], [0.24, 0.48, 0.04]], f2)
 	punkte["kopf"] = t * Vector3(0, 3.0, 0)
 
@@ -182,7 +193,8 @@ func _rumpf_viper(_o: Dictionary) -> void:
 	b.facett(T(Vector3(0, 0.74, 0.72)), [[0.0, Bau.acht(0.36, 0.22, 0.08)], [0.12, Bau.acht(0.50, 0.32, 0.10)], [0.98, Bau.acht(0.50, 0.30, 0.10)], [1.10, Bau.acht(0.38, 0.18, 0.06)]], f1)
 	b.dreh(T(Vector3(-0.26, 1.36, 1.08)) * _vorn(), [[0.34, -0.26], [0.38, -0.20], [0.38, 0.16], [0.34, 0.22]], DK, Bau.METALL, 20); _ring(T(Vector3(-0.26, 1.36, 1.08)) * _vorn(), 0.38, -0.02, 0.05, f2, Bau.LACK, 20)
 	for q in 6: var w := TAU * q / 6.0; b.dreh(T(Vector3(-0.26 + cos(w) * 0.22, 1.36 + sin(w) * 0.22, 1.33)) * Transform3D(Basis(Vector3.RIGHT, PI / 2), O), [[0.07, 0.0], [0.07, 0.05], [0.001, 0.06]], Color(0.75, 0.45, 0.10), Bau.METALL, 8)
-	_gitter(T(Vector3(0.28, 1.10, 1.05), 0, 180), 0.34, 0.56, 6); _schub(T(Vector3(0.0, 0.72, 0.92), 150), 0.15)
+	_gitter(T(Vector3(0.28, 1.10, 1.05), 0, 180), 0.34, 0.56, 6)
+	for q in 3: b.facett(T(Vector3(-0.30 + q * 0.30, 0.44, 0.92), -8), [[0.0, Bau.acht(0.11, 0.14, 0.03)], [0.34, Bau.acht(0.12, 0.16, 0.03)]], f2); b.kasten(T(Vector3(-0.30 + q * 0.30, 0.52, 1.07), -8), Vector3(0.14, 0.05, 0.03), MESSING, Bau.METALL)      # Magazintaschen
 	# Kopf: runder Helm mit grossem Zielauge und zwei kleinen
 	b.facett(T(Vector3(0.06, 1.80, -0.02)), [[0.0, Bau.acht(0.16, 0.16, 0.05)], [0.22, Bau.acht(0.14, 0.14, 0.04)]], DK, Bau.METALL)
 	var H := T(Vector3(0.06, 2.02, -0.08), 0, 0, 0); b.loft(H, [[-0.04, 0.16, 0.20, 0, 0, 2.6], [0.14, 0.25, 0.32, 0, 0, 2.6], [0.36, 0.25, 0.32, 0, 0.02, 2.4], [0.52, 0.12, 0.18, 0, 0.06, 2.2]], f1, Bau.LACK, 16, 0.03)
@@ -192,10 +204,10 @@ func _rumpf_viper(_o: Dictionary) -> void:
 	b.riss(H, [[-0.30, 0.42, 0.05], [0.0, 0.58, 0.06], [0.34, 0.50, 0.05], [0.30, 0.34, 0.06]], f2)
 	b.stab(H * Vector3(0.26, 0.20, 0.10), H * Vector3(0.32, 0.95, 0.20), 0.018, ST, Bau.METALL, 6)
 	# Gewehr auf der Schulter
-	var G := T(Vector3(-0.74, 2.36, -0.10), 15, 26)
+	var G := T(Vector3(-0.80, 2.50, -0.06), 15, 26)
 	b.dreh(T(Vector3(-0.70, 1.78, 0.12)), [[0.26, -0.06], [0.30, 0.04], [0.22, 0.12], [0.16, 0.30]], DK, Bau.METALL, 14); b.kolben(t * Vector3(-0.50, 1.55, 0.86), G * Vector3(0, -0.10, 0.80), 0.07); b.kasten(G * _an(Vector3(0, -0.24, 0.10)), Vector3(0.24, 0.22, 0.44), ST, Bau.METALL)
 	_praezision(G)
-	b.kasten(G * _an(Vector3(0, -0.40, 0.34), Basis(Vector3.RIGHT, 0.16)), Vector3(0.20, 0.34, 0.34), GRAU, Bau.METALL); _schlauch([Vector3(-0.26, 1.60, 1.24), Vector3(-0.52, 1.96, 1.16), Vector3(-0.70, 2.04, 0.56)], 0.08, GU)
+	b.kasten(G * _an(Vector3(0, -0.52, 0.30), Basis(Vector3.RIGHT, 0.16)), Vector3(0.26, 0.36, 0.40), GRAU, Bau.METALL); _schlauch([Vector3(-0.26, 1.60, 1.24), Vector3(-0.52, 1.96, 1.16), Vector3(-0.70, 2.04, 0.56)], 0.08, GU)
 	punkte["kopf"] = t * Vector3(0, 3.0, 0)
 
 # ================================================================ Spider: flache Wanne auf vier Beinen, zwei lange Rohre
@@ -210,12 +222,17 @@ func _rumpf_spider(_o: Dictionary) -> void:
 		b.front(T(Vector3(x * 1.02, 0.58, -1.02), 14, -x * 44), [[-0.22, 0.14, 0.05, 0], [0.24, 0.14, 0.05, 0], [0.28, -0.14, 0.05, 0], [-0.24, -0.14, 0.05, 0]], f2, x)
 		_gitter(T(Vector3(x * 1.27, 0.50, 0.0), 0, -x * 90), 0.70, 0.20, 3); _warn(T(Vector3(x * 0.62, 0.42, 1.30), 0, 180 + x * 18), 0.36, 0.16)
 		b.kasten(T(Vector3(x * 0.84, 0.88, 0.42)), Vector3(0.36, 0.22, 0.50), f2); b.stab(t * Vector3(x * 1.02, 0.80, 1.0), t * Vector3(x * 1.10, 1.70, 1.10), 0.02, ST, Bau.METALL, 6)
-		_schub(T(Vector3(x * 0.36, 0.52, 1.36), 92), 0.16)
 	b.facett(T(Vector3(0, 0.90, 0.36)), [[0.0, Bau.acht(0.50, 0.60, 0.16)], [0.26, Bau.acht(0.42, 0.50, 0.14)]], DK, Bau.METALL)
 	b.dreh(T(Vector3(0, 1.24, 0.40)) * _quer(O), [[0.001, -0.92], [0.17, -0.92], [0.20, -0.84], [0.20, 0.84], [0.17, 0.92], [0.001, 0.92]], ST, Bau.METALL, 16)      # Hoehenrichtachse
 	for i in 5: b.kasten(T(Vector3(0, 1.02 + 0.07 * i, 0.98 - 0.03 * i), -20), Vector3(0.56, 0.03, 0.20), DK, Bau.METALL, 0.0)
+	_ruecken_spider()
 	punkte["kopf"] = t * Vector3(0, 2.8, 0)
 
+func _ruecken_spider() -> void:      # fuenf Granaten im Magazin, darunter der Erdsporn gegen den Rueckstoss
+	b.kasten(T(Vector3(0, 0.62, 1.30)), Vector3(1.34, 0.12, 0.40), GRAU, Bau.METALL); b.kasten(T(Vector3(0, 0.98, 1.44)), Vector3(1.34, 0.08, 0.07), GRAU, Bau.METALL)
+	for q in 5: b.dreh(T(Vector3((q - 2) * 0.255, 0.66, 1.32)), [[0.095, 0.0], [0.10, 0.44], [0.075, 0.50], [0.075, 0.56]], MESSING, Bau.METALL, 12); b.dreh(T(Vector3((q - 2) * 0.255, 0.66, 1.32)), [[0.080, 0.55], [0.060, 0.70], [0.001, 0.86]], f1 if q % 2 else Color(0.34, 0.06, 0.03), Bau.LACK, 10)
+	for x in [-1.0, 1.0]: b.stab(t * Vector3(x * 0.40, 0.30, 1.05), t * Vector3(x * 0.34, 0.12, 1.72), 0.06, DK, Bau.METALL, 8); b.kolben(t * Vector3(x * 0.50, 0.46, 1.10), t * Vector3(x * 0.36, 0.20, 1.70), 0.05)
+	b.front(T(Vector3(0, 0.08, 1.78), -14, 180), [[-0.62, 0.20, 0.05, 0], [0.62, 0.20, 0.05, 0], [0.56, -0.18, 0.05, 0], [0.30, -0.30, 0.03, 0], [0.0, -0.18, 0.05, 0], [-0.30, -0.30, 0.03, 0], [-0.56, -0.18, 0.05, 0]], f2)
 # ================================================================ Crusher: massiger Nahkaempfer, Kraft aus Hydraulik
 func _rumpf_crusher(_o: Dictionary) -> void:
 	_bauch(0.42, 0.62)
@@ -315,14 +332,17 @@ func _rumpf_aegis(_o: Dictionary) -> void:
 	for x in [-1.0, 1.0]:
 		b.facett(T(Vector3(x * 0.80, 0, -0.30)), [[1.86, Bau.acht(0.20, 0.30, 0.08)], [2.02, Bau.acht(0.22, 0.32, 0.08)], [2.12, Bau.acht(0.14, 0.24, 0.05)]], f1); b.kasten(T(Vector3(x * 0.80, 1.98, -0.63)), Vector3(0.24, 0.07, 0.05), licht, Bau.GLAS, 0.0, 3.4)
 		b.front(T(Vector3(x * 0.98, 1.20, -0.82), 0, -x * 40), [[-0.10, 0.44, 0.06, 0], [0.24, 0.32, 0.06, 0], [0.30, -0.20, 0.06, 0], [0.06, -0.46, 0.06, 0], [-0.10, -0.42, 0.06, 0]], f1, x); b.kasten(T(Vector3(x * 1.05, 1.18, -0.86), 0, -x * 40), Vector3(0.07, 0.36, 0.05), licht, Bau.GLAS, 0.0, 3.4)
-		_gitter(T(Vector3(x * 1.16, 1.30, 0.12), 0, -x * 90), 0.60, 0.46, 5); _schub(T(Vector3(x * 0.42, 0.86, 1.10), 112), 0.20)
+		_gitter(T(Vector3(x * 1.16, 1.30, 0.12), 0, -x * 90), 0.60, 0.46, 5)
+		b.dreh(T(Vector3(x * 0.80, 0.66, 0.92)), [[0.10, 0.0], [0.13, 0.06], [0.08, 0.12], [0.08, 0.96], [0.13, 1.02], [0.10, 1.10], [0.001, 1.14]], DK, Bau.METALL, 14)
+		for q in 5: _ring(T(Vector3(x * 0.80, 0.66, 0.92)), 0.09, 0.22 + q * 0.16, 0.055, Color(0.70, 0.36, 0.12), Bau.METALL, 16)      # Spulensaeulen des Schildgenerators
 		b.kolben(t * Vector3(x * 0.54, 0.02, -0.60), t * Vector3(x * 0.84, 0.70, -0.70), 0.09)
 		# Zwillingsturm ueber der Schulter: vier Laeufe, davon je zwei uebereinander
 		var Q := T(Vector3(x * 1.52, 2.36, 0.02)); b.dreh(Q, [[0.30, -0.36], [0.34, -0.28], [0.24, -0.18], [0.24, -0.06]], DK, Bau.METALL, 16); _ring(Q, 0.33, -0.28, 0.04, ST, Bau.METALL)
 		b.stab(t * Vector3(x * 1.02, 1.76, 0.10), Q * Vector3(0, -0.30, 0), 0.13, DK, Bau.METALL, 9)
 		_zwillingsturm(Q, x)
 	b.facett(T(Vector3(0, 0.62, 0.92)), [[0.0, Bau.acht(0.44, 0.22, 0.10)], [0.14, Bau.acht(0.62, 0.34, 0.12)], [1.06, Bau.acht(0.62, 0.32, 0.12)], [1.22, Bau.acht(0.44, 0.20, 0.08)]], GRAU, Bau.METALL)
-	b.dreh(T(Vector3(0, 1.24, 1.22)) * Transform3D(Basis(Vector3.RIGHT, PI / 2), O), [[0.40, -0.06], [0.44, 0.02], [0.38, 0.10], [0.32, 0.04]], f1, Bau.LACK, 24); b.dreh(T(Vector3(0, 1.24, 1.22)) * Transform3D(Basis(Vector3.RIGHT, PI / 2), O), [[0.33, 0.04], [0.20, 0.10], [0.001, 0.12]], licht, Bau.GLAS, 18, 2.6)      # Schildgenerator
+	b.dreh(T(Vector3(0, 1.24, 1.22)) * Transform3D(Basis(Vector3.RIGHT, PI / 2), O), [[0.40, -0.06], [0.44, 0.02], [0.38, 0.10], [0.32, 0.04]], f1, Bau.LACK, 24); b.dreh(T(Vector3(0, 1.24, 1.22)) * Transform3D(Basis(Vector3.RIGHT, PI / 2), O), [[0.33, 0.04], [0.20, 0.08], [0.16, 0.16], [0.001, 0.18]], DK, Bau.METALL, 18); _ring(T(Vector3(0, 1.24, 1.22)) * _hinten(), 0.265, 0.075, 0.018, licht, Bau.GLAS, 24, 2.4)
+	for q in 6: b.kasten(T(Vector3(0, 1.24, 1.30)) * _an(O, Basis(Vector3.BACK, TAU * q / 6.0)) * _an(Vector3(0, 0.29, 0)), Vector3(0.06, 0.20, 0.06), ST, Bau.METALL)      # Schildgenerator
 	# Leiter fuer den Piloten
 	for x in [-0.12, 0.12]: b.stab(t * Vector3(0.62 + x, 0.56, -1.10), t * Vector3(0.58 + x, -0.24, -0.98), 0.028, Color(0.90, 0.56, 0.02), Bau.LACK, 6)
 	for q in 4: b.stab(t * Vector3(0.50 - 0.01 * q, 0.44 - q * 0.19, -1.08 + 0.03 * q), t * Vector3(0.74 - 0.01 * q, 0.44 - q * 0.19, -1.08 + 0.03 * q), 0.022, Color(0.90, 0.56, 0.02), Bau.LACK, 6)
@@ -368,11 +388,13 @@ func _rumpf_bastion(_o: Dictionary) -> void:
 	for x in [-1.0, 1.0]:
 		b.front(T(Vector3(x * 0.74, 1.36, -0.92), 0, -x * 30), [[-0.18, 0.28, 0.07, 0.03], [0.26, 0.24, 0.07, 0.03], [0.30, -0.24, 0.07, 0], [-0.18, -0.30, 0.07, 0]], f2, x); _schrauben(T(Vector3(x * 0.78, 1.36, -1.0), 0, -x * 30), 0.30, 0.36, 0.04)
 		b.front(T(Vector3(x * 0.42, 0.66, -0.82), 24, -x * 12), [[-0.28, 0.18, 0.07, 0], [0.26, 0.18, 0.07, 0], [0.20, -0.20, 0.07, 0], [-0.24, -0.20, 0.07, 0]], f2, x); b.dreh(T(Vector3(x * 1.0, 0.86, -0.70), 0, -x * 40) * _vorn(), [[0.10, -0.06], [0.13, 0.06], [0.10, 0.08]], DK, Bau.METALL, 12); b.dreh(T(Vector3(x * 1.0, 0.86, -0.70), 0, -x * 40) * _vorn(), [[0.10, 0.05], [0.001, 0.09]], Color(1.0, 0.92, 0.74), Bau.GLAS, 10, 3.4)
-		_schub(T(Vector3(x * 0.44, 0.74, 0.98), 116), 0.21)
+		for q in 3: b.zug(t, [[Vector3(x * 0.40, 1.40 - q * 0.17, 1.10), 0.062, 0.062], [Vector3(x * 0.78, 1.46 - q * 0.17, 1.24), 0.062, 0.062], [Vector3(x * (1.16 + q * 0.13), 1.60 - q * 0.04, 1.12), 0.062, 0.062], [Vector3(x * (1.30 + q * 0.15), 1.92, 0.66), 0.062, 0.062]], Vector3.UP, GU, Bau.GUMMI, 8, 2.0)      # Kuehlschlaeuche zum Raketenkasten
 		# Raketenkasten: neun Rohre, Traeger, Klappe offen nach oben
 		var Q := T(Vector3(x * 1.50, 2.36, -0.06), 4); _raketenkasten(Q, x)
 		b.kasten(T(Vector3(x * 1.20, 1.74, 0.06), 0, 0, x * 24), Vector3(0.60, 0.22, 0.50), DK, Bau.METALL); b.kolben(t * Vector3(x * 0.72, 1.72, 0.52), Q * Vector3(-x * 0.30, -0.56, 0.46), 0.09)
-	b.facett(T(Vector3(0, 0.66, 0.92)), [[0.0, Bau.acht(0.42, 0.22, 0.10)], [0.14, Bau.acht(0.58, 0.32, 0.12)], [0.98, Bau.acht(0.58, 0.30, 0.12)], [1.12, Bau.acht(0.42, 0.18, 0.08)]], GRAU, Bau.METALL); _gitter(T(Vector3(0, 1.14, 1.24), 0, 180), 0.70, 0.50, 6)
+	b.facett(T(Vector3(0, 0.66, 0.92)), [[0.0, Bau.acht(0.42, 0.22, 0.10)], [0.14, Bau.acht(0.58, 0.32, 0.12)], [0.98, Bau.acht(0.58, 0.30, 0.12)], [1.12, Bau.acht(0.42, 0.18, 0.08)]], f1); b.kasten(T(Vector3(0, 1.20, 1.235)), Vector3(0.94, 0.66, 0.05), GU, Bau.METALL)
+	for q in 6: var V := T(Vector3((q % 3 - 1) * 0.30, 1.04 + (q / 3) * 0.31, 1.24)) * _hinten(); b.dreh(V, [[0.125, 0.0], [0.135, 0.10], [0.105, 0.10], [0.10, 0.03]], ST, Bau.METALL, 12); b.dreh(V, [[0.10, 0.03], [0.09, 0.12], [0.045, 0.20], [0.001, 0.22]], Color(0.34, 0.06, 0.03), Bau.LACK, 10)      # sechs Ersatzraketen
+	_warn(T(Vector3(0, 0.80, 1.235), 0, 180), 0.80, 0.10)
 	# Kopf: Panzerkuppel mit Sehschlitz
 	b.dreh(T(Vector3(0, 1.88, -0.20)), [[0.40, -0.04], [0.42, 0.06], [0.36, 0.10]], DK, Bau.METALL, 18); b.facett(T(Vector3(0, 1.92, -0.22)), [[0.0, [[0.20, -0.42], [0.36, -0.24], [0.36, 0.24], [0.20, 0.36]]], [0.26, [[0.19, -0.40], [0.34, -0.22], [0.34, 0.24], [0.19, 0.36]]], [0.44, [[0.12, -0.24], [0.22, -0.12], [0.22, 0.18], [0.12, 0.26]]]], f1)
 	b.kasten(T(Vector3(0, 2.08, -0.62)), Vector3(0.42, 0.09, 0.06), licht, Bau.GLAS, 0.0, 5.0); b.kasten(T(Vector3(0, 2.18, -0.60), -14), Vector3(0.56, 0.06, 0.20), f2); b.stab(t * Vector3(0.24, 2.2, 0.0), t * Vector3(0.28, 2.95, 0.06), 0.02, ST, Bau.METALL, 6)
@@ -522,14 +544,20 @@ func _sturmgewehr(G: Transform3D) -> void:
 	b.dreh(G * _vorn(Vector3(0, 0.04, 0)), [[0.045, 1.30], [0.045, 1.86], [0.075, 1.88], [0.075, 2.10], [0.045, 2.12], [0.03, 2.0]], ST, Bau.METALL, 10)
 	b.riss(G, [[-0.16, -0.12, 0.06], [-0.40, -0.12, 0.06], [-0.52, -0.58, 0.06], [-0.28, -0.64, 0.06]], DK, Bau.METALL); b.riss(G, [[0.20, -0.08, 0.05], [0.06, -0.10, 0.05], [0.12, -0.42, 0.05], [0.28, -0.40, 0.05]], DK, Bau.METALL)
 	b.dreh(G * _vorn(Vector3(0, 0.29, 0)), [[0.06, -0.26], [0.075, -0.20], [0.055, 0.0], [0.07, 0.22], [0.09, 0.30], [0.07, 0.30]], DK, Bau.METALL, 12); b.dreh(G * _vorn(Vector3(0, 0.29, 0)), [[0.07, 0.28], [0.001, 0.31]], licht, Bau.GLAS, 10, 4.0); b.kasten(G * _an(Vector3(0.115, 0.06, -0.05)), Vector3(0.03, 0.05, 0.34), licht, Bau.GLAS, 0.0, 3.0)
-func _praezision(G: Transform3D) -> void:
-	var V := G * _vorn()
-	b.facett(V, [[-1.24, Bau.acht(0.10, 0.20, 0.04)], [-1.10, Bau.acht(0.15, 0.27, 0.05)], [-0.30, Bau.acht(0.17, 0.22, 0.05)]], f2)
-	b.facett(V, [[-0.40, Bau.acht(0.17, 0.20, 0.05)], [-0.24, Bau.acht(0.24, 0.27, 0.07)], [0.72, Bau.acht(0.23, 0.26, 0.07)], [0.98, Bau.acht(0.15, 0.17, 0.05)]], f1); b.facett(V, [[0.10, Bau.acht(0.255, 0.285, 0.08)], [0.40, Bau.acht(0.25, 0.28, 0.08)]], DK, Bau.METALL)
-	for x in [-1.0, 1.0]: _gitter(G * _an(Vector3(x * 0.245, 0.02, -0.56), Basis(Vector3.UP, -x * PI / 2)), 0.30, 0.20, 3); b.kasten(G * _an(Vector3(x * 0.25, 0.02, -0.25)), Vector3(0.04, 0.10, 0.20), licht, Bau.GLAS, 0.0, 3.4)
-	_lauf(V, 0.085, 0.90, 3.75); b.stab(G * Vector3(0, -0.17, -0.90), G * Vector3(0, -0.14, -2.05), 0.05, ST, Bau.METALL, 8)
-	b.dreh(V * _an(Vector3(0, 0, 0.44)), [[0.11, -0.44], [0.13, -0.36], [0.10, -0.12], [0.10, 0.22], [0.16, 0.42], [0.16, 0.56], [0.13, 0.56]], DK, Bau.METALL, 14); b.dreh(V * _an(Vector3(0, 0, 0.44)), [[0.135, 0.50], [0.001, 0.54]], licht, Bau.GLAS, 12, 4.0)
-	for q in [-0.18, 0.12]: b.kasten(G * _an(Vector3(0, 0.33, -q)), Vector3(0.10, 0.14, 0.10), ST, Bau.METALL)
+func _praezision(G: Transform3D) -> void:      # Viper: schweres Gewehr, zwei Rohre uebereinander, Leuchtstreifen im Gehaeuse und zwischen den Rohren
+	var V := G * _vorn(); var OR := Color(1.0, 0.42, 0.06)
+	b.facett(V, [[-1.30, Bau.acht(0.16, 0.22, 0.05)], [-1.16, Bau.acht(0.24, 0.32, 0.07)], [-0.62, Bau.acht(0.25, 0.30, 0.07)], [-0.50, Bau.acht(0.20, 0.24, 0.05)]], f2)
+	b.facett(V, [[-0.56, Bau.acht(0.24, 0.30, 0.07)], [-0.40, Bau.acht(0.33, 0.40, 0.10)], [0.62, Bau.acht(0.33, 0.40, 0.10)], [0.86, Bau.acht(0.27, 0.35, 0.08)]], GRAU, Bau.METALL)
+	b.facett(V, [[0.82, Bau.acht(0.24, 0.32, 0.07)], [1.34, Bau.acht(0.21, 0.30, 0.06)], [1.44, Bau.acht(0.16, 0.24, 0.05)]], DK, Bau.METALL); b.front(G * _an(Vector3(0, 0.42, -0.10), Basis(Vector3.RIGHT, -PI / 2)), [[-0.24, -0.40, 0.05, 0], [0.24, -0.40, 0.05, 0], [0.18, 0.56, 0.05, 0], [-0.18, 0.56, 0.05, 0]], f1)
+	for x in [-1.0, 1.0]:
+		b.front(G * _an(Vector3(x * 0.34, 0.10, -0.12), Basis(Vector3.UP, -x * PI / 2)), [[-0.50, 0.17, 0.04, 0], [0.36, 0.17, 0.04, 0], [0.46, 0.02, 0.04, 0], [0.30, -0.14, 0.04, 0], [-0.40, -0.14, 0.04, 0], [-0.50, -0.02, 0.04, 0]], f1, -x)
+		b.kasten(G * _an(Vector3(x * 0.375, 0.12, -0.42)), Vector3(0.04, 0.12, 0.30), OR, Bau.GLAS, 0.0, 3.0); b.kasten(G * _an(Vector3(x * 0.375, 0.12, 0.02)), Vector3(0.04, 0.06, 0.34), OR, Bau.GLAS, 0.0, 3.0); _gitter(G * _an(Vector3(x * 0.335, -0.22, -0.30), Basis(Vector3.UP, -x * PI / 2)), 0.52, 0.16, 2)
+		for q in 5: b.kasten(G * _an(Vector3(x * 0.075, 0.0, -1.62 - q * 0.36)), Vector3(0.05, 0.07, 0.20), OR, Bau.GLAS, 0.0, 2.4)
+	for y in [-0.17, 0.17]: _lauf(V * _an(Vector3(0, 0, y)), 0.105, 1.20, 3.85)
+	b.kasten(G * _an(Vector3(0, 0, -2.30)), Vector3(0.10, 0.16, 1.90), DK, Bau.METALL)
+	for q in [1.62, 2.34, 3.04]: b.facett(V, [[q - 0.06, Bau.acht(0.17, 0.33, 0.07)], [q + 0.06, Bau.acht(0.17, 0.33, 0.07)]], GRAU, Bau.METALL)
+	b.dreh(V * _an(Vector3(0, 0, 0.62)), [[0.10, -0.44], [0.13, -0.36], [0.10, -0.12], [0.10, 0.22], [0.15, 0.42], [0.15, 0.56], [0.12, 0.56]], DK, Bau.METALL, 14); b.dreh(V * _an(Vector3(0, 0, 0.62)), [[0.125, 0.50], [0.001, 0.54]], licht, Bau.GLAS, 12, 3.0)
+	for q in [-0.18, 0.12]: b.kasten(G * _an(Vector3(0, 0.50, -q)), Vector3(0.10, 0.16, 0.10), ST, Bau.METALL)
 func _zwillingsturm(Q: Transform3D, x: float) -> void:
 	b.facett(Q * _vorn(Vector3(0, 0.18, 0)), [[-0.62, Bau.acht(0.22, 0.18, 0.07)], [-0.44, Bau.acht(0.34, 0.28, 0.10)], [0.30, Bau.acht(0.36, 0.29, 0.11)], [0.50, Bau.acht(0.26, 0.21, 0.08)]], f1); b.facett(Q * _vorn(Vector3(0, 0.18, 0)), [[-0.30, Bau.acht(0.375, 0.31, 0.12)], [0.06, Bau.acht(0.38, 0.31, 0.12)]], f2)
 	b.kasten(Q * _an(Vector3(0, 0.52, 0.06)), Vector3(0.16, 0.12, 0.30), DK, Bau.METALL); b.kasten(Q * _an(Vector3(0, 0.52, -0.105)), Vector3(0.10, 0.07, 0.04), licht, Bau.GLAS, 0.0, 4.0); b.kasten(Q * _an(Vector3(x * 0.385, 0.20, 0.12)), Vector3(0.04, 0.10, 0.26), licht, Bau.GLAS, 0.0, 3.4)
@@ -562,9 +590,11 @@ func _schulter(S: Transform3D, x: float, s: float) -> void:
 			b.front(A * _an(Vector3(x * 0.56 * s, 0.0, -0.40 * s)), [[-0.06 * s, 0.16 * s, 0.03 * s, 0], [0.12 * s, 0.14 * s, 0.03 * s, 0], [0.24 * s, -0.40 * s, 0.03 * s, 0], [0.10 * s, -0.34 * s, 0.03 * s, 0]], GRAU, x, Bau.METALL)
 		"phantom":      # zwei uebereinander liegende Klingenblaetter
 			b.front(S, [[-0.26 * s, 0.24 * s, 0.30 * s, 0], [0.16 * s, 0.36 * s, 0.34 * s, 0], [0.72 * s, 0.24 * s, 0.10 * s, 0.10 * s], [0.62 * s, -0.10 * s, 0.24 * s, 0.03 * s], [0.40 * s, -0.42 * s, 0.14 * s, 0], [0.26 * s, 0.02 * s, 0.30 * s, 0]], f1, x); b.front(S, [[0.10 * s, 0.33 * s, 0.10 * s, 0], [0.30 * s, 0.40 * s, 0.08 * s, 0.02 * s], [0.98 * s, 0.52 * s, 0.015 * s, 0.26 * s], [0.60 * s, 0.24 * s, 0.10 * s, 0.05 * s]], f2, x)
-		"viper":
-			b.facett(S * _gr(0.80) * _an(Vector3(x * 0.16 * s, 0.02 * s, 0), Basis(Vector3.BACK, -x * 0.16)), [[-0.46 * s, Bau.acht(0.24 * s, 0.30 * s, 0.09 * s)], [-0.10 * s, Bau.acht(0.34 * s, 0.44 * s, 0.12 * s)], [0.22 * s, Bau.acht(0.32 * s, 0.40 * s, 0.12 * s)], [0.36 * s, Bau.acht(0.20 * s, 0.26 * s, 0.08 * s)]], f1)
-			b.front(S * _gr(0.80) * _an(Vector3(x * 0.52 * s, 0.0, 0), Basis(Vector3.UP, x * PI / 2) * Basis(Vector3.RIGHT, 0.0)), [[-0.24 * s, 0.20 * s, 0.04 * s, 0], [0.24 * s, 0.20 * s, 0.04 * s, 0], [0.18 * s, -0.36 * s, 0.04 * s, 0], [-0.18 * s, -0.36 * s, 0.04 * s, 0]], f2)
+		"viper":      # breite Panzerschale, darunter eine zweite Lage
+			var A := S * _an(Vector3(x * 0.24 * s, 0.06 * s, 0), Basis(Vector3.BACK, -x * 0.20)); b.facett(A, [[-0.36 * s, Bau.acht(0.36 * s, 0.42 * s, 0.12 * s)], [0.02 * s, Bau.acht(0.48 * s, 0.56 * s, 0.17 * s)], [0.28 * s, Bau.acht(0.42 * s, 0.50 * s, 0.16 * s)], [0.42 * s, Bau.acht(0.24 * s, 0.30 * s, 0.09 * s)]], f1)
+			b.facett(A * _an(Vector3(x * 0.10 * s, 0, 0)), [[-0.74 * s, Bau.acht(0.26 * s, 0.30 * s, 0.10 * s)], [-0.40 * s, Bau.acht(0.35 * s, 0.40 * s, 0.12 * s)]], f2)
+			b.front(A * _an(Vector3(x * 0.50 * s, -0.02 * s, 0), Basis(Vector3.UP, -x * PI / 2)), [[-0.34 * s, 0.18 * s, 0.05 * s, 0], [0.34 * s, 0.18 * s, 0.05 * s, 0], [0.38 * s, -0.14 * s, 0.05 * s, 0], [0.18 * s, -0.50 * s, 0.04 * s, 0], [-0.18 * s, -0.50 * s, 0.04 * s, 0], [-0.38 * s, -0.14 * s, 0.05 * s, 0]], f1); _schrauben(A * _an(Vector3(x * 0.56 * s, 0.0, 0), Basis(Vector3.UP, -x * PI / 2)), 0.46 * s, 0.20 * s, 0.04)
+			b.front(A * _an(Vector3(0, -0.02 * s, -0.56 * s)), [[-0.24 * s, 0.18 * s, 0.04 * s, 0], [0.28 * s, 0.18 * s, 0.04 * s, 0], [0.24 * s, -0.24 * s, 0.04 * s, 0], [-0.16 * s, -0.24 * s, 0.04 * s, 0]], f2, x)
 		"specter":
 			for q in 2: b.facett(S * _an(Vector3(x * (0.14 + q * 0.08) * s, (0.04 - q * 0.36) * s, 0), Basis(Vector3.BACK, -x * (0.10 - q * 0.22))), [[-0.24 * s, [[0.24 * s, -0.40 * s], [0.38 * s, -0.20 * s], [0.38 * s, 0.22 * s], [0.24 * s, 0.38 * s]]], [0.14 * s, [[0.20 * s, -0.38 * s], [0.36 * s, -0.18 * s], [0.36 * s, 0.20 * s], [0.20 * s, 0.36 * s]]], [0.30 * s, [[0.08 * s, -0.22 * s], [0.20 * s, -0.10 * s], [0.20 * s, 0.12 * s], [0.08 * s, 0.22 * s]]]], f1 if q == 0 else f2)
 			b.kasten(S * _an(Vector3(x * 0.50 * s, 0.02 * s, 0), Basis(Vector3.BACK, -x * 0.10)), Vector3(0.06, 0.08, 0.34) * s, licht, Bau.GLAS, 0.0, 3.6)
@@ -595,7 +625,7 @@ func _zweibein(hy: float, s: float, r: float, o: Dictionary) -> void:
 			for x in [-1.0, 1.0]: b.riss(T(Vector3(x * 0.84 * r, hy + 0.04, 0.06), 0, 0, x * 20), [[-0.30 * s, 0.06 * s, 0.05], [0.30 * s, 0.10 * s, 0.05], [0.62 * s, -1.20 * s, 0.012], [0.08 * s, -0.70 * s, 0.035]], f1); b.riss(T(Vector3(x * 0.42 * r, hy, 0.50 * r), 0, x * 24, x * 6), [[0.0, 0.0, 0.05], [0.16 * s, 0.0, 0.05], [0.44 * s, -1.05 * s, 0.012], [0.10 * s, -0.72 * s, 0.03]], f1)
 		"stelze":
 			b.front(g, [[-0.26 * s, 0.02, 0.06, 0], [0.26 * s, 0.02, 0.06, 0], [0.22 * s, -0.42 * s, 0.06, -0.04], [0.10 * s, -0.66 * s, 0.05, 0.03], [-0.10 * s, -0.66 * s, 0.05, 0.03], [-0.22 * s, -0.42 * s, 0.06, -0.04]], f1); _leuchte(g * _an(Vector3(0, -0.24 * s, -0.09)), 0.16 * s, 0.06 * s)
-			for x in [-1.0, 1.0]: b.kasten(T(Vector3(x * 0.90 * r, hy - 0.20 * s, 0.04)), Vector3(0.18 * s, 0.50 * s, 0.44 * s), f2)
+			for x in [-1.0, 1.0]: b.kasten(T(Vector3(x * 0.90 * r, hy - 0.20 * s, 0.04)), Vector3(0.22 * s, 0.62 * s, 0.52 * s), f2); b.kasten(T(Vector3(x * 0.90 * r + x * 0.12 * s, hy - 0.10 * s, 0.04)), Vector3(0.05 * s, 0.24 * s, 0.42 * s), f1)
 		_:
 			b.front(g, [[-0.34 * s, 0.02, 0.09, 0], [0.34 * s, 0.02, 0.09, 0], [0.40 * s, -0.26 * s, 0.09, -0.06], [0.18 * s, -0.74 * s, 0.07, 0.04], [-0.18 * s, -0.74 * s, 0.07, 0.04], [-0.40 * s, -0.26 * s, 0.09, -0.06]], f1 if stil == "bunker" else f2); _leuchte(g * _an(Vector3(0, -0.22 * s, -0.15)), 0.26 * s, 0.08 * s)
 			for x in [-1.0, 1.0]: b.front(T(Vector3(x * 0.98 * r + x * 0.12 * s, hy - 0.10 * s, 0), 0, x * 90, x * 0) * _an(O, Basis(Vector3.RIGHT, 0.16)), [[-0.42 * s, 0.10 * s, 0.05 * s, 0], [0.42 * s, 0.10 * s, 0.05 * s, 0], [0.46 * s, -0.44 * s, 0.05 * s, 0], [0.30 * s, -0.60 * s, 0.05 * s, 0], [-0.30 * s, -0.60 * s, 0.05 * s, 0], [-0.46 * s, -0.44 * s, 0.05 * s, 0]], f1)
@@ -605,7 +635,7 @@ func _zweibein(hy: float, s: float, r: float, o: Dictionary) -> void:
 		masse.l = l; masse.haft.append(h - Vector3(0, hy, 0)); masse.heim.append(a); _bein(i, h, knie(h, a, l, l, Vector3(0, 0, -1)), a, s, x); K("fuss%d" % i, Transform3D(Basis(), a)); _fuss(a, s, 0.0)
 func _bein(i: int, h: Vector3, k: Vector3, a: Vector3, s: float, x: float) -> void:      # wie im Grundbau, aber die Hydraulik endet am Schenkel
 	if not MASS.has(stil): super(i, h, k, a, s, x); return
-	var o := t * Bau.zw(k, h); o.origin = t * h; var un := t * Bau.zw(a, k); un.origin = t * k; var lo := h.distance_to(k); var lu := a.distance_to(k); var d: float = {"klingenlauf": 0.74, "stelze": 0.80}.get(stil, 1.0) * s
+	var o := t * Bau.zw(k, h); o.origin = t * h; var un := t * Bau.zw(a, k); un.origin = t * k; var lo := h.distance_to(k); var lu := a.distance_to(k); var d: float = {"klingenlauf": 0.80, "stelze": 0.92}.get(stil, 1.0) * s
 	var ko := K("ober%d" % i, o); _ober(o, lo, s, x); _gelenk(h, 0.38 * d, 0.74 * d); var ku := K("unter%d" % i, un); _unter(un, lu, s, x); _gelenk(k, 0.28 * d, 0.70 * d); _gelenk(a, 0.20 * d, 0.52 * d, Vector3.RIGHT, false)
 	b.knochen(ko)
 	for q in [-0.14, 0.14]: b.kolben(o * Vector3(q * d, -lo * 0.50, 0.30 * d), un * Vector3(q * d, -lu * 0.28, 0.32 * d), 0.07 * d, ku)
@@ -617,12 +647,15 @@ func _ober(G: Transform3D, l: float, s: float, x: float) -> void:
 		"ritter":
 			_kern(G, l, 0.23 * s); b.facett(G, [[-0.10 * s, Bau.acht(0.30 * s, 0.34 * s, 0.10 * s)], [-l * 0.40, Bau.acht(0.33 * s, 0.38 * s, 0.11 * s)], [-l * 0.62, Bau.acht(0.27 * s, 0.30 * s, 0.09 * s)]], GRAU, Bau.METALL)
 			b.facett(G * _an(Vector3(0, 0, -0.04 * s)), [[-l * 0.36, [[0.12 * s, -0.44 * s], [0.30 * s, -0.34 * s], [0.38 * s, 0.06 * s]]], [-l * 0.60, [[0.16 * s, -0.52 * s], [0.38 * s, -0.36 * s], [0.42 * s, 0.10 * s]]], [-l * 0.92, [[0.08 * s, -0.42 * s], [0.28 * s, -0.30 * s], [0.32 * s, 0.06 * s]]]], f1); b.kolben(G * Vector3(x * 0.34 * s, -l * 0.10, 0.18 * s), G * Vector3(x * 0.30 * s, -l * 0.95, 0.12 * s), 0.07 * s)
-		"klingenlauf":
-			_kern(G, l, 0.17 * s); b.facett(G, [[-0.02 * s, [[0, -0.30 * s], [0.22 * s, -0.16 * s], [0.25 * s, 0.18 * s], [0.12 * s, 0.26 * s]]], [-l * 0.30, [[0, -0.42 * s], [0.30 * s, -0.18 * s], [0.32 * s, 0.20 * s], [0.14 * s, 0.32 * s]]], [-l * 0.86, [[0, -0.24 * s], [0.17 * s, -0.12 * s], [0.18 * s, 0.14 * s], [0.10 * s, 0.20 * s]]]], f1)
-			b.riss(G * _an(Vector3(x * 0.32 * s, 0, 0)), [[-0.10 * s, -0.06 * s, 0.03 * s], [0.16 * s, -0.06 * s, 0.03 * s], [0.12 * s, -l * 0.40, 0.04 * s], [0.0, -l * 0.72, 0.015 * s]], f2); b.kasten(G * _an(Vector3(0, -l * 0.42, -0.40 * s), Basis(Vector3.RIGHT, -0.10)), Vector3(0.04, 0.30, 0.05) * s, licht, Bau.GLAS, 0.0, 3.0)
-		"stelze":
-			_kern(G, l, 0.19 * s); b.facett(G, [[-l * 0.10, _okt(0.26 * s, 0.30 * s)], [-l * 0.44, _okt(0.30 * s, 0.34 * s)], [-l * 0.56, _okt(0.25 * s, 0.28 * s)]], f1); b.facett(G, [[-l * 0.62, _okt(0.24 * s, 0.28 * s)], [-l * 0.84, _okt(0.22 * s, 0.24 * s)]], f2)
-			b.front(G * _an(Vector3(0, -l * 0.30, -0.34 * s)), [[-0.14 * s, 0.22 * s, 0.05 * s, 0], [0.14 * s, 0.22 * s, 0.05 * s, 0], [0.18 * s, -0.10 * s, 0.05 * s, 0], [0.0, -0.32 * s, 0.05 * s, 0.03 * s], [-0.18 * s, -0.10 * s, 0.05 * s, 0]], f2); _gitter(G * _an(Vector3(x * 0.31 * s, -l * 0.30, 0), Basis(Vector3.UP, -x * PI / 2)), 0.24 * s, 0.26 * s, 3)
+		"klingenlauf":      # Oberschenkel: breite Schale, davor eine spitze Platte, aussen eine Klinge
+			_kern(G, l, 0.19 * s); b.facett(G, [[0.02 * s, [[0, -0.30 * s], [0.25 * s, -0.18 * s], [0.28 * s, 0.20 * s], [0.14 * s, 0.30 * s]]], [-l * 0.26, [[0, -0.48 * s], [0.38 * s, -0.22 * s], [0.40 * s, 0.22 * s], [0.18 * s, 0.38 * s]]], [-l * 0.62, [[0, -0.40 * s], [0.30 * s, -0.18 * s], [0.32 * s, 0.18 * s], [0.15 * s, 0.30 * s]]], [-l * 0.80, [[0, -0.26 * s], [0.20 * s, -0.13 * s], [0.21 * s, 0.14 * s], [0.10 * s, 0.20 * s]]]], f1)
+			for q in [-1.0, 1.0]: b.front(G * _an(Vector3(q * 0.17 * s, -l * 0.34, -0.40 * s), Basis(Vector3.UP, -q * 0.62)), [[-0.15 * s, 0.32 * s, 0.05 * s, 0], [0.18 * s, 0.38 * s, 0.05 * s, 0], [0.22 * s, 0.0, 0.05 * s, 0], [0.0, -0.52 * s, 0.03 * s, 0], [-0.16 * s, -0.40 * s, 0.05 * s, 0]], f1, q)
+			b.front(G * _an(Vector3(0, -l * 0.10, -0.47 * s), Basis(Vector3.RIGHT, 0.10)), [[-0.10 * s, 0.14 * s, 0.04 * s, 0], [0.10 * s, 0.14 * s, 0.04 * s, 0], [0.06 * s, -0.16 * s, 0.04 * s, 0], [0.0, -0.30 * s, 0.02 * s, 0], [-0.06 * s, -0.16 * s, 0.04 * s, 0]], f2)
+			b.riss(G * _an(Vector3(x * 0.42 * s, 0, 0)), [[-0.18 * s, 0.02 * s, 0.05 * s], [0.24 * s, 0.06 * s, 0.05 * s], [0.30 * s, -l * 0.34, 0.05 * s], [0.42 * s, -l * 0.80, 0.012 * s], [-0.04 * s, -l * 0.50, 0.05 * s]], f1); b.riss(G * _an(Vector3(x * 0.46 * s, 0, 0)), [[-0.02 * s, -l * 0.08, 0.03 * s], [0.10 * s, -l * 0.08, 0.03 * s], [0.18 * s, -l * 0.46, 0.03 * s], [0.06 * s, -l * 0.38, 0.03 * s]], f2)
+		"stelze":      # gegliederter Oberschenkel: lange Vorderplatte, Seitenkasten, Ring ueber dem Knie
+			_kern(G, l, 0.22 * s); b.facett(G, [[0.02 * s, _okt(0.28 * s, 0.32 * s)], [-l * 0.24, _okt(0.38 * s, 0.42 * s)], [-l * 0.54, _okt(0.34 * s, 0.38 * s)], [-l * 0.62, _okt(0.27 * s, 0.30 * s)]], f1); b.facett(G, [[-l * 0.67, _okt(0.27 * s, 0.31 * s)], [-l * 0.86, _okt(0.25 * s, 0.27 * s)]], f2)
+			b.front(G * _an(Vector3(0, -l * 0.32, -0.44 * s)), [[-0.20 * s, 0.38 * s, 0.06 * s, -0.04 * s], [0.20 * s, 0.38 * s, 0.06 * s, -0.04 * s], [0.26 * s, 0.04 * s, 0.06 * s, 0], [0.16 * s, -0.44 * s, 0.05 * s, -0.04 * s], [-0.16 * s, -0.44 * s, 0.05 * s, -0.04 * s], [-0.26 * s, 0.04 * s, 0.06 * s, 0]], f1); b.kasten(G * _an(Vector3(0, -l * 0.30, -0.50 * s)), Vector3(0.10, 0.34, 0.05) * s, DK, Bau.METALL)
+			b.kasten(G * _an(Vector3(x * 0.40 * s, -l * 0.30, 0.02 * s)), Vector3(0.12, 0.54, 0.46) * s, f1); _gitter(G * _an(Vector3(x * 0.47 * s, -l * 0.30, 0.02 * s), Basis(Vector3.UP, -x * PI / 2)), 0.28 * s, 0.34 * s, 4)
 		"stempel":
 			_kern(G, l, 0.26 * s); b.facett(G, [[-0.02 * s, Bau.acht(0.38 * s, 0.42 * s, 0.13 * s)], [-l * 0.30, Bau.acht(0.48 * s, 0.52 * s, 0.16 * s)], [-l * 0.66, Bau.acht(0.42 * s, 0.46 * s, 0.14 * s)]], f1); b.front(G * _an(Vector3(0, -l * 0.34, -0.53 * s)), [[-0.24 * s, 0.24 * s, 0.05 * s, 0.02 * s], [0.24 * s, 0.24 * s, 0.05 * s, 0.02 * s], [0.28 * s, -0.14 * s, 0.05 * s, 0], [0.14 * s, -0.30 * s, 0.05 * s, 0.05 * s], [-0.14 * s, -0.30 * s, 0.05 * s, 0.05 * s], [-0.28 * s, -0.14 * s, 0.05 * s, 0]], f1); _warn(G * _an(Vector3(0, -l * 0.30, -0.585 * s)), 0.34 * s, 0.12 * s)
 			for q in [-1.0, 1.0]: b.kolben(G * Vector3(q * 0.44 * s, -l * 0.22, 0.14 * s), G * Vector3(q * 0.36 * s, -l * 0.98, 0.06 * s), 0.09 * s)
@@ -640,14 +673,19 @@ func _unter(G: Transform3D, l: float, s: float, x: float) -> void:
 			b.facett(G * _an(Vector3(0, 0, -0.10 * s)), [[-0.50 * s, [[0, -0.60 * s], [0.12 * s, -0.46 * s], [0.12 * s, -0.36 * s]]], [-0.02 * s, [[0.06 * s, -0.56 * s], [0.30 * s, -0.36 * s], [0.32 * s, -0.10 * s]]], [0.34 * s, [[0.04 * s, -0.42 * s], [0.20 * s, -0.30 * s], [0.22 * s, -0.12 * s]]]], f1); b.riss(G * _an(Vector3(0, -l * 0.52, -0.02 * s)), [[-0.54 * s, 0.26 * s, 0.05 * s], [-0.60 * s, 0.0, 0.05 * s], [-0.54 * s, -0.40 * s, 0.04 * s], [-0.40 * s, 0.0, 0.05 * s]], GRAU, Bau.METALL)
 			for q in [-1.0, 1.0]: b.riss(G * _an(Vector3(q * 0.44 * s, 0, 0), Basis(Vector3.UP, q * 0.24)), [[0.10 * s, -l * 0.18, 0.04 * s], [0.46 * s, -l * 0.10, 0.03 * s], [0.74 * s, -l * 0.44, 0.02 * s], [0.58 * s, -l * 0.86, 0.012 * s], [0.20 * s, -l * 0.62, 0.04 * s]], f1)
 			_gitter(G * _an(Vector3(0, -l * 0.40, 0.54 * s), Basis(Vector3.UP, PI)), 0.30 * s, 0.34 * s, 4)
-		"klingenlauf":
-			_kern(G, l, 0.14 * s); b.facett(G, [[-0.10 * s, [[0, -0.28 * s], [0.18 * s, -0.12 * s], [0.20 * s, 0.14 * s], [0.10 * s, 0.24 * s]]], [-l * 0.32, [[0, -0.38 * s], [0.26 * s, -0.12 * s], [0.28 * s, 0.22 * s], [0.12 * s, 0.42 * s]]], [-l * 0.94, [[0, -0.22 * s], [0.14 * s, -0.10 * s], [0.15 * s, 0.12 * s], [0.08 * s, 0.20 * s]]]], f1)
-			b.riss(G, [[-0.24 * s, 0.52 * s, 0.012 * s], [-0.30 * s, 0.10 * s, 0.10 * s], [-0.44 * s, -0.10 * s, 0.10 * s], [-0.42 * s, -l * 0.34, 0.06 * s], [-0.30 * s, -l * 0.62, 0.02 * s], [-0.26 * s, -0.10 * s, 0.10 * s]], f1); b.riss(G, [[0.30 * s, -l * 0.18, 0.05 * s], [0.44 * s, -l * 0.30, 0.04 * s], [0.86 * s, 0.10 * s, 0.01 * s], [0.52 * s, -l * 0.46, 0.04 * s], [0.30 * s, -l * 0.62, 0.04 * s]], f2)
-			b.riss(G * _an(Vector3(x * 0.27 * s, 0, 0)), [[-0.02 * s, -l * 0.24, 0.02 * s], [0.05 * s, -l * 0.24, 0.02 * s], [0.08 * s, -l * 0.58, 0.02 * s], [0.02 * s, -l * 0.58, 0.02 * s]], licht, Bau.GLAS, 0.0, 3.0)
-		"stelze":
-			_kern(G, l, 0.16 * s); b.facett(G, [[-0.10 * s, _okt(0.21 * s, 0.25 * s)], [-l * 0.26, _okt(0.27 * s, 0.33 * s, 0.03 * s)], [-l * 0.52, _okt(0.25 * s, 0.30 * s, 0.03 * s)]], f1); b.facett(G, [[-l * 0.58, _okt(0.23 * s, 0.27 * s)], [-l * 0.90, _okt(0.18 * s, 0.21 * s)]], f2)
-			b.front(G * _an(Vector3(0, -0.02 * s, -0.30 * s)), [[-0.14 * s, 0.18 * s, 0.05 * s, 0.05 * s], [0.14 * s, 0.18 * s, 0.05 * s, 0.05 * s], [0.18 * s, -0.10 * s, 0.05 * s, 0], [0.0, -0.32 * s, 0.05 * s, 0.03 * s], [-0.18 * s, -0.10 * s, 0.05 * s, 0]], f2); b.kasten(G * _an(Vector3(0, -l * 0.42, -0.30 * s)), Vector3(0.08, 0.20, 0.06) * s, licht, Bau.GLAS, 0.0, 3.0)
-			b.stab(G * Vector3(x * 0.28 * s, -l * 0.30, 0.14 * s), G * Vector3(x * 0.22 * s, -l * 0.96, 0.10 * s), 0.05 * s, ST, Bau.METALL, 8)
+		"klingenlauf":      # Schienbein: hoher Kniedorn, Grat vorn, breite Wade, Klingen an Wade und Knoechel
+			_kern(G, l, 0.15 * s); b.facett(G, [[-0.16 * s, [[0, -0.32 * s], [0.20 * s, -0.16 * s], [0.22 * s, 0.14 * s], [0.10 * s, 0.24 * s]]], [-l * 0.30, [[0, -0.46 * s], [0.34 * s, -0.16 * s], [0.38 * s, 0.24 * s], [0.16 * s, 0.50 * s]]], [-l * 0.58, [[0, -0.38 * s], [0.26 * s, -0.14 * s], [0.28 * s, 0.18 * s], [0.13 * s, 0.36 * s]]], [-l * 0.86, [[0, -0.28 * s], [0.18 * s, -0.12 * s], [0.19 * s, 0.13 * s], [0.09 * s, 0.22 * s]]]], f1)
+			b.riss(G, [[-0.22 * s, 0.62 * s, 0.012 * s], [-0.32 * s, 0.14 * s, 0.17 * s], [-0.52 * s, -0.10 * s, 0.17 * s], [-0.52 * s, -l * 0.34, 0.09 * s], [-0.38 * s, -l * 0.68, 0.02 * s], [-0.30 * s, -0.12 * s, 0.17 * s]], f1); b.riss(G * _an(Vector3(0, 0.02 * s, -0.045 * s)), [[-0.36 * s, 0.10 * s, 0.05 * s], [-0.50 * s, -0.10 * s, 0.05 * s], [-0.50 * s, -l * 0.26, 0.04 * s], [-0.40 * s, -0.08 * s, 0.05 * s]], f2)
+			for q in [-1.0, 1.0]:
+				b.front(G * _an(Vector3(q * 0.33 * s, -l * 0.34, -0.02 * s), Basis(Vector3.UP, -q * 1.25)), [[-0.20 * s, 0.30 * s, 0.04 * s, 0], [0.20 * s, 0.40 * s, 0.04 * s, 0], [0.26 * s, 0.0, 0.04 * s, 0], [0.02 * s, -0.58 * s, 0.015 * s, 0], [-0.18 * s, -0.20 * s, 0.04 * s, 0]], f1, q)
+				b.riss(G * _an(Vector3(q * 0.17 * s, 0, 0), Basis(Vector3.UP, q * 0.30)), [[-0.24 * s, -l * 0.98, 0.04 * s], [-0.26 * s, -l * 0.78, 0.05 * s], [0.10 * s, -l * 0.74, 0.05 * s], [0.52 * s, -l * 0.46, 0.012 * s], [0.30 * s, -l * 0.90, 0.04 * s]], f1)
+			b.riss(G, [[0.38 * s, -l * 0.16, 0.05 * s], [0.50 * s, -l * 0.28, 0.05 * s], [0.96 * s, 0.14 * s, 0.01 * s], [0.62 * s, -l * 0.46, 0.04 * s], [0.34 * s, -l * 0.60, 0.04 * s]], f2)
+		"stelze":      # Knieblock, breites Schienbein in zwei Lagen, Knoechelplatten
+			_kern(G, l, 0.19 * s); b.facett(G, [[-0.18 * s, _okt(0.27 * s, 0.32 * s)], [-l * 0.30, _okt(0.38 * s, 0.46 * s, 0.04 * s)], [-l * 0.56, _okt(0.32 * s, 0.38 * s, 0.03 * s)], [-l * 0.64, _okt(0.25 * s, 0.30 * s, 0.02 * s)]], f1); b.facett(G, [[-l * 0.68, _okt(0.24 * s, 0.28 * s)], [-l * 0.92, _okt(0.21 * s, 0.24 * s)]], f2)
+			b.facett(G * _an(Vector3(0, 0, -0.06 * s)), [[-0.42 * s, [[0.07 * s, -0.50 * s], [0.20 * s, -0.36 * s], [0.22 * s, -0.16 * s]]], [-0.02 * s, [[0.12 * s, -0.54 * s], [0.31 * s, -0.36 * s], [0.32 * s, -0.08 * s]]], [0.30 * s, [[0.08 * s, -0.46 * s], [0.22 * s, -0.32 * s], [0.24 * s, -0.12 * s]]]], f1); b.kasten(G * _an(Vector3(0, 0.02 * s, -0.60 * s)), Vector3(0.14, 0.22, 0.05) * s, f2)
+			b.front(G * _an(Vector3(0, -l * 0.46, -0.42 * s), Basis(Vector3.RIGHT, -0.10)), [[-0.18 * s, 0.30 * s, 0.05 * s, 0], [0.18 * s, 0.30 * s, 0.05 * s, 0], [0.24 * s, 0.0, 0.05 * s, 0], [0.12 * s, -0.50 * s, 0.04 * s, 0], [-0.12 * s, -0.50 * s, 0.04 * s, 0], [-0.24 * s, 0.0, 0.05 * s, 0]], f1); b.kasten(G * _an(Vector3(0, -l * 0.44, -0.48 * s), Basis(Vector3.RIGHT, -0.10)), Vector3(0.07, 0.20, 0.05) * s, licht, Bau.GLAS, 0.0, 2.6)
+			b.front(G * _an(Vector3(x * 0.38 * s, -l * 0.40, 0.04 * s), Basis(Vector3.UP, -x * PI / 2)), [[-0.24 * s, 0.26 * s, 0.05 * s, 0], [0.24 * s, 0.26 * s, 0.05 * s, 0], [0.20 * s, -0.34 * s, 0.05 * s, 0], [-0.20 * s, -0.34 * s, 0.05 * s, 0]], f2)
+			for q in [-1.0, 1.0]: b.front(G * _an(Vector3(q * 0.24 * s, -l * 0.90, -0.04 * s), Basis(Vector3.UP, -q * PI / 2)), [[-0.18 * s, 0.22 * s, 0.04 * s, 0], [0.18 * s, 0.22 * s, 0.04 * s, 0], [0.24 * s, -0.16 * s, 0.04 * s, 0], [-0.24 * s, -0.16 * s, 0.04 * s, 0]], f1)
 		"stempel":
 			_kern(G, l, 0.24 * s); b.facett(G, [[-0.16 * s, Bau.acht(0.36 * s, 0.40 * s, 0.12 * s)], [-l * 0.42, Bau.acht(0.54 * s, 0.58 * s, 0.18 * s)], [-l * 0.92, Bau.acht(0.56 * s, 0.60 * s, 0.18 * s)]], f1)
 			b.facett(G * _an(Vector3(0, 0, -0.06 * s)), [[-0.36 * s, [[0.14 * s, -0.54 * s], [0.34 * s, -0.36 * s], [0.36 * s, -0.10 * s]]], [0.04 * s, [[0.16 * s, -0.56 * s], [0.40 * s, -0.36 * s], [0.42 * s, -0.06 * s]]], [0.26 * s, [[0.12 * s, -0.44 * s], [0.28 * s, -0.30 * s], [0.30 * s, -0.10 * s]]]], f2); _leuchte(G * _an(Vector3(0, -0.10 * s, -0.63 * s)), 0.24 * s, 0.08 * s)

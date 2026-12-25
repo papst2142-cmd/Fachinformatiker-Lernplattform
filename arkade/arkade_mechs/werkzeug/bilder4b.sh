@@ -6,7 +6,7 @@ if [ "$1" = rechnen ]; then case $2 in
 1) lauf <<'T'
 nahbild scout scout 25 2.9 16 26
 nahbild bastion bastion 25 3.8 18 31
-nahbild phantom phantom 25 4.1 18 29
+nahbild phantom phantom 25 4.1 18 33
 nahbild titan titan 25 5.0 20 33
 nahbild spider spider 28 3.7 18 36
 nahbild viper viper 25 4.3 18 32 -0.9
@@ -18,7 +18,7 @@ T
 ;; 2) lauf <<'T'
 nahbild h_scout scout 205 3.0 16 26
 nahbild h_bastion bastion 205 3.8 18 31
-nahbild h_phantom phantom 205 4.1 18 30
+nahbild h_phantom phantom 205 4.1 18 34
 nahbild h_titan titan 205 5.0 20 33
 nahbild h_spider spider 205 3.6 18 36
 nahbild h_viper viper 205 4.3 18 32
@@ -45,8 +45,11 @@ blatt(){ # nummer art name vorbild ausschnitt satz
 ( blatt 04 titan Titan $A7 470x560+780+35 "der große Ritter mit Schwergewehr"; blatt 05 spider Spider $A7 500x450+1180+130 "vier Beine, zwei Artilleriegeschütze"; blatt 06 viper Viper $A7 310x450+1605+125 "Präzisionsgewehr auf der Schulter"; blatt 07 crusher Crusher $A7 370x380+1795+200 "Nahkampf mit zwei Hydraulikfäusten" ) &
 ( blatt 08 atlas Atlas $A3 780x510+25+115 "Ketten, Rotationskanone, Greifklaue, Bergekran"; blatt 09 specter Specter $A3 690x620+775+30 "drei Radbeine, Sturmgewehr, Störtechnik"; blatt 10 aegis Aegis $A3 740x560+1430+65 "vier Schwebetriebwerke, Schulterkanonen, Energieschilde" ) &
 wait
-L=(); for a in $ARTEN; do convert $W/s_$a.png -gravity north -crop 680x760+0+200 +repage -resize 384x $W/z_$a.png; marke $W/z_$a.png "${a^}"; L+=($W/z_$a.png); done
-kopf "Alle zehn Arten" "gleicher Maßstab, gleiche Kamera" $W/kopf.png; convert "${L[@]:0:5}" +append $W/za.png; convert "${L[@]:5:5}" +append $W/zb.png; convert $W/kopf.png $W/za.png $W/zb.png -append "$Z/00_Alle_zehn.png"
+uebersicht(){ # vorsatz breite hoehe oben titel zeile datei: alle zehn in zwei Reihen
+	local L=(); for a in $ARTEN; do convert $W/$1$a.png -gravity north -crop $2x$3+0+$4 +repage -resize 384x $W/z_$a.png; marke $W/z_$a.png "${a^}"; L+=($W/z_$a.png); done
+	kopf "$5" "$6" $W/kopf.png; convert "${L[@]:0:5}" +append $W/za.png; convert "${L[@]:5:5}" +append $W/zb.png; convert $W/kopf.png $W/za.png $W/zb.png -append "$Z/$7"; }
+uebersicht s_ 680 760 200 "Alle zehn Arten" "gleicher Maßstab, gleiche Kamera" 00_Alle_zehn.png
+uebersicht h_ 960 1080 0 "Alle zehn von schräg hinten" "jede Art mit eigenem Rücken" 15_Rueckansichten.png
 # Waffentafel: je Waffe der Name aus der Liste, Ort aus der Rechnung
 declare -A T=([kanone]=Kanone [gatling]=Gatling [schiene]=Schienenkanone [laser]=Lasergewehr [plasma]=Plasmawerfer [spritze]=Säurespritze [granat]=Granatwerfer [schwarm]=Schwarmraketen [raketen]=Raketenwerfer [moerser]=Mörser [turm]=Schulter-MG [kuppel]=Kuppelwerfer [saege]=Säge [hammer]=Hammer [schild]=Frontschild [mini]="Leichte Gatling (Scout)" [schwer]="Schwergewehr (Titan)" [sturm]="Sturmgewehr (Specter)" [emp]=EMP-Gewehr [praezision]="Präzisionsgewehr (Viper)" [artillerie]="Artilleriegeschütz (Spider)" [rotation]="Rotationskanone (Atlas)" [doppel]="Schulter-Doppelkanone (Aegis)" [kasten9]="Raketenkasten (Bastion)" [klinge]="Laserschwert (Phantom)" [faust]="Hydraulikfaust (Crusher)" [klaue]="Greifklaue (Atlas)" [waben]="Energieschild (Aegis)")
-U=("" "bisherige Arm-Waffen" "bisherige Schulterwaffen und Schilde" "neue Gewehre und Kanonen" "neue Nahkampf-, Schulter- und Schildwaffen"); for i in 1 2 3 4; do A=(); while read -r _ n x y; do case $n in waben) y=$((y+30));; schild) y=$((y+14));; esac; A+=(-annotate +$((x-960))+$((y-44)) " ${T[$n]} "); done < <(grep -a PUNKT $W/w$i.png.log); convert $W/w$i.png -font $H -pointsize 32 -fill '#f6f3ec' -gravity north "${A[@]}" $W/wt.png; kopf "Waffentafel $i von 4" "${U[$i]}, gleicher Maßstab" $W/kopf.png; convert $W/kopf.png $W/wt.png -append "$Z/$((10+i))_Waffen_$i.png"; done
+U=("" "bisherige Arm-Waffen" "bisherige Schulterwaffen und Schilde" "neue Gewehre und Kanonen" "neue Nahkampf-, Schulter- und Schildwaffen"); for i in 1 2 3 4; do A=(); while read -r _ n x y; do case $n in waben) y=$((y+30));; schild) y=$((y+14));; esac; A+=(-annotate +$((x-960))+$((y-44)) " ${T[$n]} "); done < <(grep -a PUNKT $W/w$i.png.log); convert $W/w$i.png -font $H -pointsize 32 -fill '#f6f3ec' -gravity north "${A[@]}" $W/wt.png; kopf "Waffentafel $i von 4" "${U[$i]}, gleicher Maßstab" $W/kopf.png; h=1080; [ $(grep -ac PUNKT $W/w$i.png.log) = 6 ] && h=740; convert $W/wt.png -crop 1920x$h+0+0 +repage $W/wt.png; convert $W/kopf.png $W/wt.png -append "$Z/$((10+i))_Waffen_$i.png"; done
