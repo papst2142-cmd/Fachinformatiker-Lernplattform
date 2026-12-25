@@ -8,7 +8,7 @@ namespace Lernplattform.GodotSpiel.Arkade.Jumprun;
 /// <summary>
 /// Proben ueber die Kommandozeile des Test-Wirts (nach <c>--</c>), im normalen Spiel ohne Wirkung: <c>--lauf datei</c> spielt gespeicherte
 /// Eingaben (<see cref="Griffe"/>, wie in den Tests), <c>--bei x</c> beginnt an einer Stelle (<c>--hoehe y</c>: auf dem Boden unter dieser Hoehe), <c>--waffe 0|1|2</c> gibt alle drei Waffen und feuert mit dieser,
-/// <c>--alle-waffen</c> gibt sie nur, <c>--level 1-2</c> beginnt in diesem Level, <c>--rutschen</c> kann schon alle Bewegungen, <c>--licht</c> schaltet ueberall das Licht ein,
+/// <c>--alle-waffen</c> gibt sie nur, <c>--level 1-2</c> beginnt in diesem Level, <c>--rutschen</c> kann schon alle Bewegungen, <c>--licht</c> schaltet ueberall das Licht ein, <c>--dunkel</c> laesst es auch dort aus, wo ein Riese es einschaltet,
 /// <c>--bilder ordner s1,s2,…</c> speichert Bilder zu diesen Sekunden und beendet, <c>--messen</c> meldet Dreiecke und Zeichenaufrufe, <c>--abfahrt</c>
 /// faehrt dazu das ganze Level ohne Spielregeln ab (oben und in den Gaengen darunter, alle Gegner an) und beendet,
 /// <c>--hologramm</c> laesst Nachtweih dauernd stehen, <c>--nah x,y,abstand[,drehung,neigung]</c> stellt die Kamera davor, <c>--ziel grad</c> zielt und schießt fest in diese Richtung,
@@ -24,7 +24,7 @@ public sealed partial class Neustart
     private bool _alleWaffen, _messen, _eingabeprobe, _abfahrt, _unten, _holoProbe;
     private string _probeLevel = "";
     private string _tafelProbe = "";
-    private bool _rutschen, _licht;
+    private bool _rutschen, _licht, _dunkel;
     private float[] _nah = [];
     private float? _zielGrad;
     private int _bildNr, _waffeNr = -1;
@@ -50,6 +50,7 @@ public sealed partial class Neustart
         _nah = [.. (Wert("--nah") ?? "").Split(',', StringSplitOptions.RemoveEmptyEntries).Select(t => float.Parse(t, CultureInfo.InvariantCulture))];
         _probeLevel = Wert("--level") ?? "";
         (_rutschen, _licht) = (a.Contains("--rutschen"), a.Contains("--licht"));
+        _dunkel = a.Contains("--dunkel");
         _tafelProbe = Wert("--tafel") ?? "";
         _waffeNr = int.TryParse(Wert("--waffe"), out var w) ? w : -1;
         (_alleWaffen, _messen) = (_waffeNr >= 0 || a.Contains("--alle-waffen"), a.Contains("--messen"));
@@ -108,6 +109,10 @@ public sealed partial class Neustart
         if (_licht)
         {
             _station.Strom = _strom = _stromZiel = 9999;
+        }
+        if (_dunkel)
+        {
+            _strom = float.PositiveInfinity;
         }
     }
 
@@ -262,6 +267,12 @@ public sealed partial class Neustart
         if (Probe)
         {
             EinblendungPruefen();
+            if (_trefferprobe && _ende >= EndeWarten)
+            {
+                _trefferprobe = false;
+                ProbeEnde();
+                return;
+            }
             _verdeckt += _anzeige.SpruchHoehe > 0.25f ? 1 : 0;
         }
         if (_messen)

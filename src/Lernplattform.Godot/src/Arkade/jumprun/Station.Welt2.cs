@@ -151,7 +151,7 @@ internal sealed partial class Station
     {
         foreach (var (x, breit, _) in Felder(von, bis, 6))
         {
-            for (var i = 0; i < 7; i++)
+            for (var i = 0; i < 11; i++)
             {
                 Flaeche(x, o.Boden - 1 + (i * 2), -13, breit, 2, _ton);
             }

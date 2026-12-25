@@ -155,7 +155,16 @@ public sealed partial class Neustart
     {
         if (_trefferprobe && was is Was.Kopfsprung or Was.Getroffen or Was.RieseTreffer or Was.RiesePrallt or Was.RieseAus or Was.Explosion or Was.GegnerTreffer or Was.KlappeAuf or Was.Karte or Was.Zelle)
         {
+            // zwei Ereignisse im selben Bild (letzter Treffer, dann aus): es zaehlt nur das zweite. Gegenproben nur bei ruhiger Kamera
+            if (_trefferSeit <= 0)
+            {
+                _trefferWas = null;
+            }
             TrefferMelden();
+            if (_wackeln > 0 && was is Was.Karte or Was.Zelle)
+            {
+                return;
+            }
             (_trefferWas, _trefferSteht, _trefferWackelt, _trefferSeit) = (was, 0, 0, 0);
         }
     }
