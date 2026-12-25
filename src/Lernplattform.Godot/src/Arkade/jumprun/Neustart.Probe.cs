@@ -64,6 +64,12 @@ public sealed partial class Neustart
         {
             // weniger Bildpunkte rechnen: die Auswahl der vereinfachten Modelle haengt nur an der Fenstergroesse
             GetViewport().Scaling3DScale = 0.25f;
+            // die neuen Gegner (ARK-42): je Form hoechstens 1 500 Dreiecke; die Probe meldet jede und bricht bei mehr mit FEHLER ab
+            foreach (var (name, form) in new[] { ("laeufer", Formen.Laeufer()), ("schilddrohne", Formen.Schilddrohne()), ("kuppel", Formen.Schild()), ("spaeher", Formen.Spaeher()), ("kegel", Formen.Kegel()) })
+            {
+                var dreiecke = Enumerable.Range(0, form.GetSurfaceCount()).Sum(i => form.SurfaceGetArrayIndexLen(i) > 0 ? form.SurfaceGetArrayIndexLen(i) / 3 : form.SurfaceGetArrayLen(i) / 3);
+                GD.Print($"GEGNERFORM {name} Dreiecke {dreiecke}" + (dreiecke > 1500 ? " FEHLER: mehr als 1 500" : ""));
+            }
         }
         if (a.Contains("--controller"))
         {

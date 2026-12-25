@@ -79,6 +79,27 @@
    "sprueche": [
     {
      "wer": "Fremder",
+     "text": "Der Aufzug fährt nur noch für mich. Bleib unten!"
+    },
+    {
+     "wer": "Ping",
+     "text": "Die mit den zwei Beinen kenne ich nicht. Die springen ja!"
+    }
+   ],
+   "tablets": [
+    "Aufzug 2 fährt nachts allein nach oben. Im Fahrtenbuch steht keiner. Tarek",
+    "Lieferschein: zwölf Läufer, zwei Beine, je eine Kanone. Lieferort: oben. Unterschrift unleserlich.",
+    "Der Aufzug hält nicht mehr bei den Zimmern. Wir nehmen die Treppe. Mira"
+   ],
+   "wissen": {
+    "titel": "Die Fangvorrichtung",
+    "text": "Reißt bei einem Aufzug das Seil, greift die Fangvorrichtung: Klemmbacken packen die Führungsschienen und halten die Kabine fest. Elisha Otis zeigte diese Sicherung 1854 in New York: Er stand selbst auf der Plattform und ließ das Seil durchtrennen."
+   }
+  },
+  "1-4": {
+   "sprueche": [
+    {
+     "wer": "Fremder",
      "text": "Raus aus den Zimmern! Hier wohnt niemand mehr."
     },
     {
@@ -96,7 +117,7 @@
     "text": "Ein Zettel mit dem Passwort am Bildschirm ist das Erste, wonach ein Angreifer sucht. Sicherer ist ein Passwort-Manager, der sich alle Passwörter merkt."
    }
   },
-  "1-4": {
+  "1-5": {
    "sprueche": [
     {
      "wer": "Funk der Besatzung",
@@ -117,7 +138,28 @@
     "text": "Eine Sicherung schaltet den Strom ab, wenn zu viel fließt. So schützt sie die Kabel in der Wand davor, zu heiß zu werden."
    }
   },
-  "1-5": {
+  "1-6": {
+   "sprueche": [
+    {
+     "wer": "Ping",
+     "text": "Auf jeder Kiste klebt ein Strichmuster. Das kann ich lesen!"
+    },
+    {
+     "wer": "Fremder",
+     "text": "Jede Kiste hat ihren Platz. Du hast keinen."
+    }
+   ],
+   "tablets": [
+    "Schon wieder ein Paket für ganz oben. Absender: die Station selbst. Tarek",
+    "Die Läufer springen jetzt über die Kisten. Wer hat ihnen das beigebracht?",
+    "Morgen schaue ich nach, wohin die Pakete gehen. Falk"
+   ],
+   "wissen": {
+    "titel": "Strichcode und RFID",
+    "text": "Ein Strichcode wird mit Licht gelesen: Der Scanner misst, wo die dunklen Striche sind, und erhält daraus eine Zahl. Ein RFID-Etikett dagegen funkt: Ein Lesegerät schickt ein Funksignal, der kleine Chip antwortet mit seiner Nummer, auch ohne Sichtkontakt und meist ohne eigene Batterie."
+   }
+  },
+  "1-7": {
    "sprueche": [
     {
      "wer": "Dr. Nachtweih",
@@ -175,6 +217,27 @@
   "2-2": {
    "sprueche": [
     {
+     "wer": "Ping",
+     "text": "Die Drohne schützt den Krabbler. Vorn hat sie ein Schild, hinten nicht."
+    },
+    {
+     "wer": "Dr. Nachtweih",
+     "text": "Unter den Beeten ist kein Platz für dich. Nur für Wurzeln."
+    }
+   ],
+   "tablets": [
+    "Die Wurzeln wachsen jetzt durch die Kabelkanäle. Das hat keiner geplant. Mira",
+    "Die neuen Schilddrohnen passen auf die Wachroboter auf. Wer passt auf die Drohnen auf? Tarek",
+    "Gärtner nur noch mit Begleitung in den Wurzelgang. Begleitung durch einen Roboter. Die Leitung"
+   ],
+   "wissen": {
+    "titel": "Das Netz unter der Erde",
+    "text": "Viele Pflanzen leben mit Pilzen zusammen, deren feine Fäden die Wurzeln umspinnen. Der Pilz bringt Wasser und Nährstoffe wie Phosphor, die Pflanze gibt ihm dafür Zucker; in einem Teelöffel Erde leben mehr Kleinstlebewesen, als es Menschen auf der Erde gibt."
+   }
+  },
+  "2-3": {
+   "sprueche": [
+    {
      "wer": "Dr. Nachtweih",
      "text": "Der Kleine läuft noch? Der redet zu viel, zielt auf ihn!"
     },
@@ -193,7 +256,28 @@
     "text": "Auf der ISS wächst Gemüse in einer kleinen Pflanzenkammer namens „Veggie“, unter rotem, blauem und grünem Licht. Im August 2015 haben Astronauten dort Salat geerntet und gegessen, den sie selbst gezogen hatten."
    }
   },
-  "2-3": {
+  "2-4": {
+   "sprueche": [
+    {
+     "wer": "Ping",
+     "text": "Auf den Rohren mitfahren? Gut festhalten!"
+    },
+    {
+     "wer": "Dr. Nachtweih",
+     "text": "Jede Pflanze bekommt genau ihre Tropfen. Menschen bekommen nichts."
+    }
+   ],
+   "tablets": [
+    "Jede Pflanze bekommt genau ihre Tropfen. Seit gestern bekommt der Kernraum auch welche. Mira",
+    "Die Rohre fahren, damit das Wasser überall hinkommt. Wer darauf mitfährt, bekommt Ärger. Mit mir. Tarek",
+    "Gärtnerei gesperrt. Wasser kommt von selbst. Pflanzen brauchen keine Menschen. Die Steuerung"
+   ],
+   "wissen": {
+    "titel": "Tropfbewässerung",
+    "text": "Bei der Tropfbewässerung kommt das Wasser durch dünne Schläuche Tropfen für Tropfen direkt an die Wurzel, so verdunstet kaum etwas, und man braucht deutlich weniger Wasser als beim Sprengen von oben. Im großen Stil wurde sie in Israel entwickelt, wo Wasser knapp ist."
+   }
+  },
+  "2-5": {
    "sprueche": [
     {
      "wer": "Dr. Nachtweih",
@@ -214,7 +298,28 @@
     "text": "Im europäischen Stromnetz schwingt der Strom 50-mal in der Sekunde hin und her. Wird mehr verbraucht als erzeugt, sinkt dieser Takt, und Kraftwerke müssen sofort nachregeln."
    }
   },
-  "2-4": {
+  "2-6": {
+   "sprueche": [
+    {
+     "wer": "Ping",
+     "text": "Hier ist es kalt. Meine Lämpchen frieren."
+    },
+    {
+     "wer": "Dr. Nachtweih",
+     "text": "Die Samen sind sicher. Vor allem vor euch."
+    }
+   ],
+   "tablets": [
+    "Samen von tausend Sorten, gut gekühlt. Falls die Station je ganz neu anfangen muss. Mira",
+    "Die Drohne dreht ihr Schild immer zu mir. Ich gehe jetzt rückwärts. Tarek",
+    "Der Speicher braucht kein Licht. Die Steuerung hat es trotzdem abgeschaltet, nur zur Sicherheit."
+   ],
+   "wissen": {
+    "titel": "Der Saatgut-Tresor",
+    "text": "Auf Spitzbergen, weit im Norden Norwegens, lagern seit 2008 tief in einem Berg Samen aus aller Welt bei minus 18 Grad. Fällt der Strom aus, bleiben die Samen im Dauerfrost des Berges trotzdem gefroren."
+   }
+  },
+  "2-7": {
    "sprueche": [
     {
      "wer": "Dr. Nachtweih",
@@ -272,6 +377,27 @@
   "3-2": {
    "sprueche": [
     {
+     "wer": "Dr. Nachtweih",
+     "text": "Hier sehe ich alles. Und meine Drohnen sehen dich."
+    },
+    {
+     "wer": "Ping",
+     "text": "Im Licht sehen sie dich. Hinter den Kisten ist es dunkel."
+    }
+   ],
+   "tablets": [
+    "Notbetrieb: Nur noch die Bildschirme leuchten. Wer hier steht, wird gesehen. Tarek",
+    "Die Suchdrohnen sehen nur, was im Licht steht. Hinter den hohen Kisten ist man sicher. Habe ich ausprobiert.",
+    "Die Leitwarte zeigt jede Nacht um drei denselben Fehler. Keiner von uns hat ihn ausgelöst. Falk"
+   ],
+   "wissen": {
+    "titel": "USV und Notstrom",
+    "text": "Eine USV (unterbrechungsfreie Stromversorgung) hält Rechner und Leitwarten bei einem Stromausfall ohne Pause am Laufen: Akkus springen sofort ein. Sie reichen meist nur für Minuten, so lange, bis ein Notstromaggregat angelaufen ist oder alles sauber heruntergefahren wurde."
+   }
+  },
+  "3-3": {
+   "sprueche": [
+    {
      "wer": "Ping",
      "text": "NULL hat denselben Kern wie ich. Er ist mein kleiner Bruder."
     },
@@ -290,7 +416,28 @@
     "text": "Computer kennen im Innersten nur zwei Zustände: Spannung an oder aus, geschrieben als 1 und 0. Aus solchen Nullen und Einsen bestehen alle Texte, Bilder und Spiele."
    }
   },
-  "3-3": {
+  "3-4": {
+   "sprueche": [
+    {
+     "wer": "Ping",
+     "text": "So viele Kabel. Und alle führen nach oben zu ihm."
+    },
+    {
+     "wer": "Dr. Nachtweih",
+     "text": "Jedes Kabel hier habe ich selbst verlegt. Ordentlich beschriftet."
+    }
+   ],
+   "tablets": [
+    "Gelb ist Strom, blau ist Netz, grün weiß keiner mehr. Tarek",
+    "Neue dicke Leitungen nach oben in den Kernraum. Ohne Plan, ohne Antrag, über Nacht verlegt.",
+    "Ping fragt, ob sein Bruder auch Suppe mag. Ich weiß nicht, was ich sagen soll. Mira"
+   ],
+   "wissen": {
+    "titel": "Strukturierte Verkabelung",
+    "text": "In großen Gebäuden wird das Netz in Stufen verlegt: zwischen Gebäuden die Primärverkabelung, zwischen den Etagen im Steigbereich die Sekundärverkabelung, auf jeder Etage vom Verteiler bis zur Dose die Tertiärverkabelung. Alle Kabel enden beschriftet an Patchfeldern."
+   }
+  },
+  "3-5": {
    "sprueche": [
     {
      "wer": "Ping",
@@ -311,7 +458,28 @@
     "text": "Ein Prozessor wird beim Rechnen heiß. Wird es ihm zu heiß, bremst er sich selbst und schaltet im Notfall ganz ab, damit er nicht kaputtgeht."
    }
   },
-  "3-4": {
+  "3-6": {
+   "sprueche": [
+    {
+     "wer": "Ping",
+     "text": "Hier denkt mein Bruder. Es ist sehr laut in seinem Kopf."
+    },
+    {
+     "wer": "Dr. Nachtweih",
+     "text": "Er rechnet schneller als wir alle zusammen. Er braucht nur mehr Strom."
+    }
+   ],
+   "tablets": [
+    "Die Schränke stehen Rücken an Rücken. Vorn saugen sie kalte Luft an, hinten blasen sie warme aus. Tarek",
+    "NULL rechnet die ganze Nacht. Was er rechnet, sagt er keinem.",
+    "Er läuft. Er ist schneller, als ich dachte. Viel schneller. N."
+   ],
+   "wissen": {
+    "titel": "Kalt- und Warmgang",
+    "text": "Im Rechenzentrum stehen die Serverschränke in Reihen, Vorderseite an Vorderseite; dazwischen liegt der Kaltgang, in den kühle Luft von unten durch den Doppelboden strömt. Die Rechner blasen ihre warme Luft nach hinten in den Warmgang, wo die Klimaanlage sie wieder absaugt, so mischen sich warm und kalt nicht."
+   }
+  },
+  "3-7": {
    "sprueche": [
     {
      "wer": "Ping",

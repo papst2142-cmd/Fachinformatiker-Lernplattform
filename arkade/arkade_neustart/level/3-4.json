@@ -1,77 +1,79 @@
 {
- "name": "3-4 Reaktortor", "waffen": [0, 1, 2], "startX": 1, "startY": 0, "abgrund": -14, "ping": true, "rutschen": true, "stampfen": true, "stimmung": "reaktor",
+ "name": "3-4 Kabelschacht", "waffen": [0, 1, 2], "startX": 1, "startY": 0, "abgrund": -10, "ping": true, "rutschen": true, "stampfen": true, "stimmung": "reaktor",
  "orte": [
-  {"art": "reaktorgang", "von": -10, "bis": 24, "boden": 0, "decke": 8},
-  {"art": "meiler", "von": 24, "bis": 56, "boden": 0, "decke": 0},
-  {"art": "stollen", "von": 56, "bis": 92, "boden": -5, "decke": 0},
-  {"art": "torhalle", "von": 92, "bis": 132, "boden": -5, "decke": 0},
-  {"art": "kanzel", "von": 132, "bis": 170, "boden": -5, "decke": 0}
+  {"art": "stollen", "von": -10, "bis": 22, "boden": 0, "decke": 0},
+  {"art": "kabelschacht", "von": 22, "bis": 126, "boden": 0, "decke": 0},
+  {"art": "reaktorgang", "von": 126, "bis": 156, "boden": 6, "decke": 8},
+  {"art": "kanzel", "von": 156, "bis": 200, "boden": 6, "decke": 0}
  ],
  "boeden": [
-  {"von": -10, "bis": 28, "y": 0},
-  {"von": 32.5, "bis": 56, "y": 0},
-  {"von": 56, "bis": 78, "y": -5},
-  {"von": 82.5, "bis": 92, "y": -5},
-  {"von": 92, "bis": 170, "y": -5}
+  {"von": -10, "bis": 40, "y": 0},
+  {"von": 44, "bis": 66, "y": 0},
+  {"von": 70, "bis": 82, "y": 3},
+  {"von": 86, "bis": 104, "y": 6},
+  {"von": 108, "bis": 200, "y": 6}
  ],
  "platten": [
-  {"x": 41, "y": 2.4, "breite": 3.6},
-  {"x": 46, "y": 4.6, "breite": 3.6}
+  {"x": 30, "y": 2.6, "breite": 3.6},
+  {"x": 35, "y": 4.8, "breite": 3.6},
+  {"x": 56, "y": 2.6, "breite": 3.6},
+  {"x": 61, "y": 4.8, "breite": 3.6},
+  {"x": 76, "y": 6.2, "breite": 3},
+  {"x": 96, "y": 9, "breite": 3.6},
+  {"x": 101, "y": 11.2, "breite": 3.6}
+ ],
+ "pressen": [
+  {"von": 48, "bis": 50.4, "y": 0, "hoch": 4, "takt": 2.8},
+  {"von": 90, "bis": 92.4, "y": 6, "hoch": 4, "takt": 2.6, "start": 1.2},
+  {"von": 132, "bis": 134.4, "y": 6, "hoch": 4, "takt": 2.6}
  ],
  "kisten": [
-  {"x": 12, "y": 0, "breit": 2, "hoch": 1},
-  {"x": 66, "y": -5, "breit": 1, "hoch": 1}
+  {"x": 12, "y": 0, "breit": 1, "hoch": 1},
+  {"x": 116, "y": 6, "breit": 1, "hoch": 1},
+  {"x": 144, "y": 6, "breit": 1, "hoch": 1},
+  {"x": 170, "y": 6, "breit": 1, "hoch": 1}
  ],
  "sperren": [
-  {"art": "balken", "von": 18, "bis": 22, "unten": 1.0, "oben": 14},
-  {"art": "balken", "von": 56, "bis": 60.5, "unten": -1.2, "oben": 0},
-  {"art": "boden", "von": 60.5, "bis": 63.5, "unten": -1.0, "oben": 0},
-  {"art": "balken", "von": 63.5, "bis": 64.7, "unten": -1.2, "oben": 14},
-  {"art": "tor", "von": 74.4, "bis": 75.2, "unten": -5, "oben": -1, "gruppe": "a"},
-  {"art": "balken", "von": 73.9, "bis": 75.7, "unten": -1, "oben": 14},
-  {"art": "schott", "von": 131, "bis": 132.4, "unten": -5, "oben": 2, "gruppe": "riese"},
-  {"art": "balken", "von": 130.8, "bis": 132.6, "unten": 2, "oben": 14}
- ],
- "daempfe": [
-  {"x": 36, "y": 0, "hoehe": 3.6, "takt": 3, "an": 1.1},
-  {"x": 50, "y": 0, "hoehe": 3.6, "takt": 3, "an": 1.1, "start": 1.5}
- ],
- "stoerungen": [
-  {"von": 26, "bis": 100, "endet": "pult4"}
+  {"art": "boden", "von": 19, "bis": 22, "unten": -1.0, "oben": 0},
+  {"art": "balken", "von": 14, "bis": 19, "unten": -1.2, "oben": 0},
+  {"art": "balken", "von": 22, "bis": 24, "unten": -1.2, "oben": 0}
  ],
  "gegner": [
-  {"art": "krabbler", "von": 12.5, "bis": 17, "y": 0, "salve": 3},
-  {"art": "mine", "von": 25, "bis": 25, "y": 0},
-  {"art": "krabbler", "von": 38.5, "bis": 47, "y": 0, "salve": 3},
-  {"art": "auge", "von": 43, "bis": 49, "y": 6.6, "aufPing": true},
-  {"art": "krabbler", "von": 67.5, "bis": 72, "y": -5, "salve": 3},
-  {"art": "sicherung", "von": 73.6, "bis": 73.6, "y": -3.65, "gruppe": "a"},
-  {"art": "koloss", "von": 92, "bis": 131, "y": -5, "salve": 2}
+  {"art": "krabbler", "von": 4, "bis": 9, "y": 0, "salve": 2},
+  {"art": "krabbler", "von": 26, "bis": 28.5, "y": 0, "salve": 2},
+  {"art": "auge", "von": 54, "bis": 60, "y": 7},
+  {"art": "krabbler", "von": 44, "bis": 46.6, "y": 0, "salve": 2},
+  {"art": "laeufer", "von": 110, "bis": 128, "y": 6},
+  {"art": "krabbler", "von": 135.5, "bis": 142.5, "y": 6, "salve": 3},
+  {"art": "laeufer", "von": 160, "bis": 184, "y": 6}
  ],
  "dinge": [
   {"art": "pult", "x": 5, "y": 0},
-  {"art": "karte", "x": 30.2, "y": 3},
-  {"art": "pult", "x": 34.2, "y": 0},
-  {"art": "karte", "x": 46.4, "y": 4.6},
-  {"art": "truhe", "x": 53.4, "y": 0},
-  {"art": "pult", "x": 58, "y": 0},
-  {"art": "karte", "x": 80.2, "y": -2.2},
-  {"art": "pult", "x": 87, "y": -5},
-  {"art": "wissen", "x": 71.5, "y": -1.4},
-  {"art": "schalter", "x": 155, "y": -5}
+  {"art": "karte", "x": 35, "y": 4.8},
+  {"art": "pult", "x": 42, "y": 0},
+  {"art": "karte", "x": 61, "y": 4.8},
+  {"art": "pult", "x": 87, "y": 6},
+  {"art": "wissen", "x": 101, "y": 11.2},
+  {"art": "pult", "x": 112, "y": 6},
+  {"art": "truhe", "x": 76, "y": 6.2},
+  {"art": "karte", "x": 170.5, "y": 7},
+  {"art": "schalter", "x": 190, "y": 6}
  ],
  "zellen": [
-  {"x": 12.5, "y": 2, "anzahl": 2, "dx": 1, "dy": 0},
-  {"x": 17.5, "y": 0.45, "anzahl": 5, "dx": 1.1, "dy": 0},
-  {"x": 29.3, "y": 2.8, "anzahl": 3, "dx": 1, "dy": 0},
-  {"x": 40.2, "y": 3.2, "anzahl": 3, "dx": 0.8, "dy": 0},
-  {"x": 62, "y": -1.6, "anzahl": 3, "dx": 0, "dy": -1.4},
-  {"x": 68, "y": -4.2, "anzahl": 4, "dx": 1, "dy": 0},
-  {"x": 79.2, "y": -2.4, "anzahl": 3, "dx": 1.1, "dy": 0},
-  {"x": 136, "y": -4.2, "anzahl": 6, "dx": 1, "dy": 0}
+  {"x": 14, "y": 0.8, "anzahl": 3, "dx": 1, "dy": 0},
+  {"x": 29, "y": 3.4, "anzahl": 3, "dx": 1, "dy": 0},
+  {"x": 46, "y": 0.8, "anzahl": 4, "dx": 1, "dy": 0},
+  {"x": 55, "y": 3.4, "anzahl": 3, "dx": 1, "dy": 0},
+  {"x": 72, "y": 3.8, "anzahl": 3, "dx": 1, "dy": 0},
+  {"x": 88, "y": 6.8, "anzahl": 3, "dx": 1, "dy": 0},
+  {"x": 95, "y": 9.8, "anzahl": 3, "dx": 1, "dy": 0},
+  {"x": 118, "y": 6.8, "anzahl": 4, "dx": 1, "dy": 0},
+  {"x": 140, "y": 6.8, "anzahl": 3, "dx": 1, "dy": 0},
+  {"x": 160, "y": 6.8, "anzahl": 4, "dx": 1, "dy": 0},
+  {"x": 176, "y": 6.8, "anzahl": 4, "dx": 1, "dy": 0}
  ],
  "sprueche": [
-  {"dauer": 5, "nach": "pult4"},
-  {"dauer": 3.6, "nach": "pult3", "holo": 52.4}
+  {"dauer": 3.4, "nach": "pult1"},
+  {"dauer": 3.8, "nach": "pult4", "holo": 122}
  ]
 }

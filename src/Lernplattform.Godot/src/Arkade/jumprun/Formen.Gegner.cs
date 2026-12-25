@@ -4,8 +4,8 @@ namespace Lernplattform.GodotSpiel.Arkade.Jumprun;
 
 /// <summary>
 /// Weisungen ARK-40/42: die drei neuen Gegner, selbst gebaut aus Grundformen (keine fremde Grafik), je ein Netz mit Eckenfarben fuer den Shader
-/// <c>form</c> (Alpha 0 = leuchtet) und damit ein Zeichenaufruf. Wenige Segmente: je Gegner hoechstens 1 500 Dreiecke (Test
-/// <c>NeueGegner_HoechstensTausendfuenfhundertDreiecke</c>). Vorn ist +Z wie bei den Modellen; Masse wie im abgenommenen Entwurf JR-24a.
+/// <c>form</c> (Alpha 0 = leuchtet) und damit ein Zeichenaufruf. Wenige Segmente: je Gegner hoechstens 1 500 Dreiecke (die Probe
+/// mit <c>--messen</c> meldet je Form eine Zeile <c>GEGNERFORM</c>, bei mehr mit FEHLER). Vorn ist +Z wie bei den Modellen; Masse wie im abgenommenen Entwurf JR-24a.
 /// </summary>
 internal static partial class Formen
 {
