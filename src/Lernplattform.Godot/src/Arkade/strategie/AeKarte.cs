@@ -59,6 +59,10 @@ public sealed class AeKarte
 
     private static float Glatt(float a, float b, float x) => Mathf.SmoothStep(a, b, x);
 
+    /// <summary>Hoehe, die der Hoehenzug vor dem Plateau an dieser Stelle dazugibt (0 am Pass und weit weg).</summary>
+    public static float Hoehenzug(float x, float z) =>
+        5.5f * Mathf.Exp(-(z - Pass.Z) * (z - Pass.Z) / 10f) * Mathf.SmoothStep(3.2f, 6.5f, Mathf.Abs(x - Pass.X));
+
     /// <summary>Hoehenfunktion (wie rts_hf in den Spielbildern, dazu der Pass).</summary>
     public float Hoehe(float x, float z)
     {
@@ -70,8 +74,7 @@ public sealed class AeKarte
         var ds = new Vector2(x - Steinhuegel.X, z - Steinhuegel.Z).Length();
         y += 2.2f * Mathf.Exp(-ds * ds / 30);
         // Hoehenzug vor dem Plateau, nur am Pass offen
-        var lucke = Glatt(3.2f, 6.5f, Mathf.Abs(x - Pass.X));
-        y += 5.5f * Mathf.Exp(-(z - Pass.Z) * (z - Pass.Z) / 10f) * lucke;
+        y += Hoehenzug(x, z);
         if (x < -48)
         {
             y += (-48 - x) * 0.45f;

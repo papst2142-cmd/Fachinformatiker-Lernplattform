@@ -137,6 +137,10 @@ public sealed class AeWerte
         new() { Nacht = 2, Von = "Ost", Art = WesenArt.Baum, Anzahl = 3, Ab = 50, Abstand = 25 },
         new() { Nacht = 2, Von = "West", Art = WesenArt.Echse, Anzahl = 10, Ab = 10, Abstand = 8 },
         new() { Nacht = 2, Von = "West", Art = WesenArt.Baum, Anzahl = 2, Ab = 60, Abstand = 30 },
+        // Nacht 2: auch die Wildnis selbst greift an (kommt, auch wenn die Risse zu sind)
+        new() { Nacht = 2, Von = "Wald", Art = WesenArt.Echse, Anzahl = 10, Ab = 15, Abstand = 5 },
+        new() { Nacht = 2, Von = "Wald", Art = WesenArt.Netzweber, Anzahl = 3, Ab = 35, Abstand = 15 },
+        new() { Nacht = 2, Von = "Wald", Art = WesenArt.Baum, Anzahl = 3, Ab = 60, Abstand = 20 },
         new() { Nacht = 2, Von = "Wald", Art = WesenArt.Schwarm, Anzahl = 6, Ab = 20, Abstand = 12 },
         new() { Nacht = 2, Von = "Wald", Art = WesenArt.Irrgeist, Anzahl = 4, Ab = 45, Abstand = 25 },
     ];

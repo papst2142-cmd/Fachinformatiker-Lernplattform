@@ -251,7 +251,7 @@ public sealed partial class AeProben : Node
         Plan("fischer", GebArt.Fischer, new Vector3(-4, 0, AeKarte.Fluss(-4) + 7), 6);
         if (_sim.Erkundet(AeKarte.RissOst))
         {
-            Plan("lf_ost", GebArt.Leuchtfeuer, AeKarte.RissOst + new Vector3(-4, 0, 0), 4);
+            Plan("lf_ost", GebArt.Leuchtfeuer, AeKarte.RissOst + new Vector3(-6, 0, 0), 3);
         }
         Plan("zelt2", GebArt.Zelt, AeKarte.Lager + new Vector3(7, 0, 5), 8);
         if (s.Vorrat[(int)Gut.Holz] > 30 && Fertig(GebArt.Holzfaeller) is not null)
@@ -292,10 +292,17 @@ public sealed partial class AeProben : Node
         {
             _sim.AlleInsLicht();
             _huetten.Clear();
+            // Wachen schuetzen das Leuchtfeuer am offenen Riss im Osten (es soll die ganze Nacht brennen)
+            var ost = s.Risse.Find(r => r.Name == "Ost")!;
+            var wachen = s.Leute.Where(p => AeSim.Wache(p.Beruf) && !p.Umgefallen).ToList();
+            if (!ost.Versiegelt && wachen.Count > 0)
+            {
+                _sim.Befehl(wachen, AeKarte.RissOst + new Vector3(-9, 0, 1));
+            }
         }
         if (!_sim.IstNacht && _sim.ImZyklus < 5 && _sim.Tag > 1 && Einmal("morgen" + _sim.Tag))
         {
-            Zeile($"PROBE Morgen Tag {_sim.Tag}: Leute {s.Leute.Count}, Vorrat {string.Join(",", s.Vorrat)}, Gebaeude fertig {s.Gebaeude.Count(g => g.Fertig)}");
+            Zeile($"PROBE Morgen Tag {_sim.Tag}: Leute {s.Leute.Count}, Vorrat {string.Join(",", s.Vorrat)}, Gebaeude fertig {s.Gebaeude.Count(g => g.Fertig)}, Leuchtfeuer {string.Join(" ", s.Gebaeude.Where(g => g.Art == GebArt.Leuchtfeuer).Select(g => $"({g.Pos.X:0},{g.Pos.Z:0}) {g.Leben:0}"))}, Risse {string.Join(" ", s.Risse.Select(r => $"{r.Name} zu={r.Versiegelt}"))}");
         }
         // nach der Bruecke: Kartografin nach Norden, Vorposten am Ahnenstein, Ader
         var bruecke = Fertig(GebArt.Bruecke);
@@ -429,8 +436,9 @@ public sealed partial class AeProben : Node
                 Zeile($"PROBE Anwerben {beruf} Tag {_sim.Tag} Zeit {s.Zeit:0}");
             }
         }
-        // Wachen stehen am Lager Richtung Osten und Norden
-        foreach (var p in s.Leute.Where(p => AeSim.Wache(p.Beruf) && p.Tun == Tun.Steht && AeSim.Flach(p.Pos, p.Halten) < 2 && AeSim.Flach(p.Pos, AeKarte.Lager) > 14))
+        // Wachen stehen am Lager Richtung Osten und Norden (tagsueber, sobald der Osten zu ist)
+        foreach (var p in s.Leute.Where(p => AeSim.Wache(p.Beruf) && p.Tun == Tun.Steht && AeSim.Flach(p.Pos, p.Halten) < 2 && AeSim.Flach(p.Pos, AeKarte.Lager) > 14
+            && (s.Risse[0].Versiegelt || _sim.BisNacht > 120)))
         {
             _sim.Befehl([p], AeKarte.Lager + new Vector3(p.Beruf == Beruf.Speer ? 8 : 3, 0, -6));
         }

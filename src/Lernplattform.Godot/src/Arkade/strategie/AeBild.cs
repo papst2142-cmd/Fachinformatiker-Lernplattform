@@ -379,6 +379,18 @@ public sealed partial class AeBild : Node3D
     public Vector3 Fokus { get; set; } = AeKarte.Lager;
 
     // ---------------- Netze zusammensetzen
+    /// <summary>
+    /// Haelt jedes erzeugte Netz auch auf der C#-Seite fest, bis es ersetzt ist. Sonst kann .NET die Huelle eines Netzes einsammeln,
+    /// das Godot noch zeigt; beim Ersetzen meldet Godot dann "Handle is not initialized".
+    /// </summary>
+    private readonly Dictionary<MeshInstance3D, Mesh?> _gehalten = [];
+
+    private void Setzen(MeshInstance3D mi, Mesh? m)
+    {
+        mi.Mesh = m;
+        _gehalten[mi] = m;
+    }
+
     private (Vector3[] V, Vector3[] N, Color[] C, Vector2[] U2, float H) Arrays(string name)
     {
         if (_arrays.TryGetValue(name, out var a))
@@ -386,6 +398,13 @@ public sealed partial class AeBild : Node3D
             return a;
         }
         var m = (ArrayMesh)_m[name];
+        if (m.GetSurfaceCount() == 0)
+        {
+            // z. B. Bruecke bei Fortschritt 0: noch kein Teil gebaut
+            a = ([], [], [], [], 0.5f);
+            _arrays[name] = a;
+            return a;
+        }
         var arr = m.SurfaceGetArrays(0);
         var v = arr[(int)Mesh.ArrayType.Vertex].AsVector3Array();
         var n = arr[(int)Mesh.ArrayType.Normal].AsVector3Array();
@@ -481,8 +500,8 @@ public sealed partial class AeBild : Node3D
                 plan.Dazu(a, t, f);
             }
         }
-        _gebaeude.Mesh = fest.Netz();
-        _geist.Mesh = plan.Netz();
+        Setzen(_gebaeude, fest.Netz());
+        Setzen(_geist, plan.Netz());
     }
 
     private void Bruecke(Gebaeude g, Sammler fest, Sammler plan)
@@ -560,7 +579,7 @@ public sealed partial class AeBild : Node3D
             }
         }
         _ = nacht;
-        _natur.Mesh = s.Netz();
+        Setzen(_natur, s.Netz());
     }
 
     private bool ImBild(Vector3 p, float rand = 60)
@@ -740,7 +759,7 @@ public sealed partial class AeBild : Node3D
             }
             n++;
         }
-        _effekte.Mesh = n > 0 ? st.Commit() : null;
+        Setzen(_effekte, n > 0 ? st.Commit() : null);
         _ = zeit;
     }
 

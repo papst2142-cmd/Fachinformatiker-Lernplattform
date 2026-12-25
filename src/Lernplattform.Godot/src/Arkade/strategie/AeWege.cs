@@ -67,6 +67,8 @@ public sealed class AeWege : IDisposable
                 }
                 var gebiet = NavigationServer3D.RegionCreate();
                 NavigationServer3D.RegionSetMap(gebiet, _karteRid);
+                // Netz einer Kachel wird beim naechsten Abgleich der Karte vollstaendig uebernommen (nicht in einem eigenen Faden spaeter)
+                NavigationServer3D.RegionSetUseAsyncIterations(gebiet, false);
                 _kacheln[(j * KachelnX) + i] = new Kachel
                 {
                     Gebiet = gebiet,
@@ -76,7 +78,7 @@ public sealed class AeWege : IDisposable
                     {
                         CellSize = 0.3f,
                         CellHeight = 0.2f,
-                        AgentRadius = 0.45f,
+                        AgentRadius = 0.6f, // ganze Zellen (2 x 0,3 m); 0,45 rundete Godot ohnehin auf 0,6 auf (Warnung)
                         AgentHeight = 1.8f,
                         AgentMaxClimb = 0.6f,
                         AgentMaxSlope = 38,
@@ -246,7 +248,10 @@ public sealed class AeWege : IDisposable
 
     private ulong _abgleich;
 
-    /// <summary>Hat Godot das zuletzt gebackene Netz schon in die Karte uebernommen? (Die Proben warten darauf.)</summary>
+    /// <summary>
+    /// Hat Godot das zuletzt gebackene Netz schon in die Karte uebernommen? (Die Proben warten darauf.) Die Kacheln rechnen ohne
+    /// eigenen Faden (RegionSetUseAsyncIterations aus), darum enthaelt der naechste Abgleich der Karte sicher die neuen Netze.
+    /// </summary>
     public bool Bereit => NavigationServer3D.MapGetIterationId(_karteRid) != _abgleich;
 
     public Vector3[] Suche(Vector3 von, Vector3 nach) => NavigationServer3D.MapGetPath(_karteRid, von, nach, true);

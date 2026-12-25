@@ -252,7 +252,7 @@ public sealed class AeSim
             (new Vector3(-6, 0, -20), 7),
         };
         bool Frei(Vector3 p) => frei.All(f => new Vector2(p.X - f.P.X, p.Z - f.P.Z).Length() > f.R)
-            && !Karte.ImFluss(p, 2) && !AufWeg(p);
+            && !Karte.ImFluss(p, 2) && !AufWeg(p) && !Steil(p);
         var n = 0;
         for (var k = 0; k < 4000 && n < 340; k++)
         {
@@ -280,6 +280,14 @@ public sealed class AeSim
             }
         }
         S.Quellen.Add(new Quelle { Id = Id(), Art = QuelleArt.Ader, Pos = Karte.Auf(AeKarte.Ader), Menge = 40 });
+    }
+
+    /// <summary>Am Steilhang (Felskante) waechst nichts, was man ernten soll: dort kommt kein Arbeiter hin.</summary>
+    private bool Steil(Vector3 p)
+    {
+        var h = new[] { Karte.Boden(p.X - 1.5f, p.Z), Karte.Boden(p.X + 1.5f, p.Z), Karte.Boden(p.X, p.Z - 1.5f), Karte.Boden(p.X, p.Z + 1.5f), Karte.Boden(p.X, p.Z) };
+        // auf dem Kamm des Hoehenzugs ist es oben flach, aber kein Weg fuehrt hinauf
+        return h.Max() - h.Min() > 1.3f || AeKarte.Hoehenzug(p.X, p.Z) > 1.2f;
     }
 
     /// <summary>Freie Gassen fuer die Hauptwege (Lager - Bruecke - Vorposten - Pass), damit dort kein Wald steht.</summary>
