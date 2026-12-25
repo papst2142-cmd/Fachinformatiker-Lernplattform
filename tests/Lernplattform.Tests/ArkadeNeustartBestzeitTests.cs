@@ -71,4 +71,41 @@ public sealed class ArkadeNeustartBestzeitTests
         Assert.DoesNotContain(Folge.Alle, k => k.Contains("Bonus", StringComparison.Ordinal));
         Assert.Throws<KeyNotFoundException>(() => B.Von("9-9"));
     }
+
+    /// <summary>
+    /// Weisung ARK-47 (Frage 2 a): auf der Ende-Tafel zaehlt die Zahl vor „von“ nur die Zellen, die im Level liegen, nie mehr als dort liegen; die
+    /// Zellen aus der Truhe stehen dahinter. In jedem kompletten Lauf. Gegenprobe: mit einer Truhe zaehlt der Lauf mehr Zellen, als im Level liegen
+    /// (so stand frueher „Stromzellen 33 von 32“), die Zeile aber nicht.
+    /// </summary>
+    [Theory]
+    [MemberData(nameof(Kennungen))]
+    public void Zellenzeile_NieMehrAlsImLevel(string kennung)
+    {
+        var l = new Lauf(Laden(kennung), W);
+        ArkadeNeustartSuche.Abspielen(l, File.ReadAllText(Path.Combine(Daten, kennung + "_komplett.txt")));
+        Assert.InRange(l.AnzahlZellen - l.AusTruhen, 0, l.ZellenOrte.Count);
+        Assert.StartsWith($"Stromzellen {l.AnzahlZellen - l.AusTruhen} von {l.ZellenOrte.Count}", l.ZellenZeile, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void Zellenzeile_Gegenprobe_TruheZaehltExtra()
+    {
+        var level = Laden("1-1") with
+        {
+            StartX = 1, StartY = 0, Boeden = [new(-10, 30, 0)], Platten = [], Kisten = [], Sperren = [], Bahnen = [], Baender = [], Pressen = [], Gegner = [],
+            Luefter = [], Winde = [], Daempfe = [], Sprueche = [], Schilder = [], Zellen = [new(3, 0.8f, 3)], Dinge = [new("truhe", 7, 0), new("schalter", 25, 0)],
+        };
+        var l = new Lauf(level, W);
+        for (var i = 0; i < 600 && l.X < 7; i++)
+        {
+            l.Schritt(new(1, false, false, false, false, false));
+        }
+        for (var i = 0; i < 4; i++)
+        {
+            l.Schritt(new(0, false, false, false, i == 2, false));
+        }
+        Assert.Equal((13, 10, 3), (l.AnzahlZellen, l.AusTruhen, l.ZellenOrte.Count));
+        Assert.True(l.AnzahlZellen > l.ZellenOrte.Count, "Gegenprobe: ohne die Truhe waere der Fund nicht zu sehen");
+        Assert.Equal("Stromzellen 3 von 3, dazu 10 aus der Truhe", l.ZellenZeile);
+    }
 }

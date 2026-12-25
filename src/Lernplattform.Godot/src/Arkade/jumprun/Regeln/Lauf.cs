@@ -140,6 +140,18 @@ public sealed partial class Lauf
     public bool AmBoden, ZielHoch;
     public int Herzen, HerzenMax, AnzahlZellen, Karten, Abgeschaltet;
 
+    /// <summary>So viele Zellen liegen in einer Truhe.</summary>
+    public const int TruheZellen = 10;
+
+    /// <summary>Davon aus Truhen: sie zaehlen nicht zu den Zellen, die im Level liegen (<see cref="ZellenOrte"/>).</summary>
+    public int AusTruhen;
+
+    /// <summary>
+    /// Weisung ARK-47 (Chat, Frage 2 a): die Zeile der Ende-Tafel. Die Zahl vor „von“ zaehlt nur die Zellen, die im Level liegen, nie mehr als dort
+    /// liegen; was aus einer Truhe kam, steht dahinter (vorher stand „Stromzellen 33 von 32“).
+    /// </summary>
+    public string ZellenZeile => $"Stromzellen {AnzahlZellen - AusTruhen} von {ZellenOrte.Count}" + (AusTruhen > 0 ? $", dazu {AusTruhen} aus der Truhe" : "");
+
     /// <summary>Das Wissens-Tablet dieses Levels ist aufgehoben.</summary>
     public bool Wissen;
     public float Schutz;
@@ -772,8 +784,9 @@ public sealed partial class Lauf
                 Ausloesen("ping");
                 break;
             case "truhe":
-                AnzahlZellen += 10;
-                HerzPruefen(10);
+                AnzahlZellen += TruheZellen;
+                AusTruhen += TruheZellen;
+                HerzPruefen(TruheZellen);
                 Melden(Was.Truhe, d.X, d.Y, i);
                 break;
         }
