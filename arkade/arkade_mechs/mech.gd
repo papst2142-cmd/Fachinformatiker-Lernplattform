@@ -61,7 +61,7 @@ var zeit := 0.0
 static var vorrat := {}
 
 static func forme(o: Dictionary, f1: Color, f2: Color, li: Color, fein: float) -> Dictionary:
-	var k := str([o.rahmen, o.unten, o.arme, o.schultern, o.panzer, o.module, f1, f2, li, fein])
+	var k := str([o.rahmen, o.unten, o.arme, o.schultern, o.panzer, o.module, o.get("det", 0), o.get("waffenfarbe", 0), o.get("mit_ort", false), f1, f2, li, fein])
 	if vorrat.has(k): return vorrat[k]
 	var b := Bau.new(); b.fein = fein
 	var m := MechBau.new(b, Transform3D(), f1, f2, li); m.baue(o)
@@ -74,13 +74,15 @@ static func forme(o: Dictionary, f1: Color, f2: Color, li: Color, fein: float) -
 		var mi: Vector3 = m.ruhe[m.nr["unterarm%d" % i]].origin; te["arm%d" % i] = [b.teilnetz(kn, mi), mi, kn]
 		if m.nr.has("schulter%d" % i):
 			var ks: int = m.nr["schulter%d" % i]; te["schulter%d" % i] = [b.teilnetz([ks], m.ruhe[ks].origin), m.ruhe[ks].origin, [ks]]
-	var r := {netz = b.netz(true), schatten = b.schattennetz(true), skin = skin, nr = m.nr, ruhe = m.ruhe, masse = m.masse, punkte = m.punkte, teile = te, dreiecke = b.v.size() / 3}
+	var r := {netz = b.netz(true, o.get("mit_ort", false)), schatten = b.schattennetz(true), skin = skin, nr = m.nr, ruhe = m.ruhe, masse = m.masse, punkte = m.punkte, teile = te, dreiecke = b.v.size() / 3}
 	if vorrat.size() > 12: vorrat.erase(vorrat.keys()[0])
 	vorrat[k] = r; return r
 
 func aufbauen(b: Dictionary, f1: Color, f2: Color, li: Color, mat: Material, groesse := 1.0, fein := 0.8) -> void:
 	bau = b; w = Daten.werte(b); fw = Daten.FAHRWERK[b.unten]; gr = groesse
 	var o := {rahmen = b.rahmen, unten = b.unten, arme = [b.arm0, b.arm1], schultern = [b.schulter0, b.schulter1], panzer = int(b.panzer), module = [b.modul]}
+	for q in ["det", "waffenfarbe", "mit_ort"]:
+		if b.has(q): o[q] = b[q]
 	var f := forme(o, f1, f2, li, fein); nr = f.nr; ruhe = f.ruhe; masse = f.masse; punkte = f.punkte; teile = f.teile
 	umk.clear()
 	for r in ruhe: umk.append(r.affine_inverse())
@@ -293,6 +295,9 @@ func bewegen(dt: float, ziel: Vector3) -> void:
 				for i in 4:
 					var r: Vector3 = ruhe[nr["rad%d" % i]].origin
 					_setze("rad%d" % i, Transform3D(Basis(Vector3.UP, lenk if i < 2 else -lenk * 0.4) * Basis(Vector3.RIGHT, -rollt[0]), r))
+		"hover":      # Duesen kippen in Fahrtrichtung, der Koerper wippt weich
+			var kx := clampf(vl.z * 0.045, -0.5, 0.5); var kz := clampf(-vl.x * 0.045, -0.5, 0.5)
+			for i in 4: _setze("pod%d" % i, Transform3D(U.basis * Basis.from_euler(Vector3(kx, 0, kz)), U * (ruhe[nr["pod%d" % i]].origin - Vector3(0, masse.hy, 0))))
 		"ketten":
 			for k in 2:
 				var x: float = masse.kx * (-1.0 if k == 0 else 1.0); rollt[k] += (vl.z + lenk * 2.0 * (1.0 if k == 0 else -1.0) * clampf(tempo, 0.0, 1.0)) * dt / (masse.rad * gr) * 0.62

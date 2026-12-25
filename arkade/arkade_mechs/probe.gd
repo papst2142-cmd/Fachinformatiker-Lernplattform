@@ -70,3 +70,4 @@ func teile(a: PackedStringArray) -> void:
 		await RenderingServer.frame_post_draw
 		v.get_texture().get_image().save_png("%s/teil_%s.png" % [a[1], u]); n.queue_free(); await get_tree().process_frame
 	get_tree().quit()
+func mx3(a: PackedStringArray) -> void: var n = load("res://bilder3.gd").new(); n.m = m; add_child(n); n.start(a)

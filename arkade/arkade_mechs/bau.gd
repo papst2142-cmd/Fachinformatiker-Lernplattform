@@ -2,7 +2,8 @@
 # und daneben ein einfaches Schattennetz ohne Kanten.
 class_name Bau
 extends RefCounted
-enum {LACK, METALL, GUMMI, STREIFEN, BILD, GLAS}
+enum {LACK, METALL, GUMMI, STREIFEN, BILD, GLAS, HAUPT}      # HAUPT = Lack in der Hauptfarbe, darauf liegen die Muster
+var haupt := Color(0, 0, 0, 0)      # Lack in genau dieser Farbe wird zu HAUPT
 var v := PackedVector3Array()
 var n := PackedVector3Array()
 var c := PackedColorArray()
@@ -22,13 +23,15 @@ var versatz := 0
 var uvm := 1.0        # Massstab des Oberflaechenmusters (Cockpit: feiner)
 var grob := 0.0       # Teile, deren kleinste Kante darunter liegt, bekommen keine gebrochenen Kanten
 
-func tri(p: Array, nn: Array, f: Color, typ: int, l: float, w: Array) -> void:
+# ka = Kantennaehe je Ecke (1 = Kante): dort platzt der Lack zuerst ab. Steht im Alphawert der Farbe.
+func tri(p: Array, nn: Array, f: Color, typ: int, l: float, w: Array, ka_ := []) -> void:
 	var g: Vector3 = (p[1] - p[0]).cross(p[2] - p[0])
 	if g.length_squared() < 1e-14: return
 	var s: Vector3 = nn[0] + nn[1] + nn[2]
 	var o := [0, 2, 1] if g.dot(s) > 0.0 else [0, 1, 2]
+	if typ == LACK and haupt.a > 0.0 and absf(f.r - haupt.r) + absf(f.g - haupt.g) + absf(f.b - haupt.b) < 0.002: typ = HAUPT
 	for i in o:
-		v.append(p[i]); n.append(nn[i]); c.append(f); uv.append(w[i] * (uvm if typ != BILD else 1.0)); u2.append(Vector2(l, float(typ)))
+		v.append(p[i]); n.append(nn[i]); c.append(f if ka_.is_empty() else Color(f.r, f.g, f.b, ka_[i])); uv.append(w[i] * (uvm if typ != BILD else 1.0)); u2.append(Vector2(l, float(typ)))
 		if kn2 < 0:
 			bo.append(kn); bo.append(0); bo.append(0); bo.append(0); gw.append(1.0); gw.append(0.0); gw.append(0.0); gw.append(0.0)
 		else:
@@ -102,7 +105,7 @@ func keil(t: Transform3D, un: Vector2, ob: Vector2, h: float, f: Color, typ := L
 # ---- Runde Formen -------------------------------------------------------
 # Drehkoerper um Y. pr = [[Radius, Hoehe], ...] von unten nach oben; weiche Uebergaenge unter 50 Grad
 func dreh(t: Transform3D, pr: Array, f: Color, typ := METALL, seg := 16, l := 0.0) -> void:
-	seg = maxi(6, int(seg * fein)); var nb := t.basis.inverse().transposed(); var N := []
+	f.a = 0.0; seg = maxi(6, int(seg * fein)); var nb := t.basis.inverse().transposed(); var N := []
 	for i in pr.size() - 1:
 		var d := Vector2(pr[i + 1][0] - pr[i][0], pr[i + 1][1] - pr[i][1]); N.append(Vector2(d.y, -d.x).normalized())
 	for i in pr.size() - 1:
@@ -135,7 +138,7 @@ func _sch(t: Transform3D, R: Array, seg := 8) -> void:
 # Schale aus Querschnitten. Ring = [y, halbe Breite x, halbe Tiefe z, Versatz x, Versatz z, Form (2 = Ellipse, 4 = rundes Viereck)]
 # runde > 0 rundet beide Enden ab
 func loft(t: Transform3D, ringe: Array, f: Color, typ := LACK, seg := 16, runde := 0.0, l := 0.0) -> void:
-	var R := ringe
+	f.a = 0.0; var R := ringe
 	if runde > 0.0:
 		R = []; var A: Array = ringe[0]; var Z: Array = ringe[-1]; var vz: float = signf(Z[0] - A[0])
 		for q in [[0.0, 1.0], [0.22, 0.38], [0.75, 0.05]]: R.append([A[0] + vz * runde * q[0], maxf(A[1] - runde * q[1], 0.01), maxf(A[2] - runde * q[1], 0.01), A[3], A[4], A[5]])
@@ -156,10 +159,12 @@ func loft(t: Transform3D, ringe: Array, f: Color, typ := LACK, seg := 16, runde 
 			if i > 0: bog += (_rp(R[r], w) - _rp(R[r], TAU * (i - 0.5) / seg)).length()
 			ww.append(Vector2(bog, q.y) + ofs)
 		P.append(p); N.append(no); W.append(ww)
+	var kr := func(q: int) -> float: return 0.0 if runde <= 0.0 else {0: 0.4, 1: 0.9, 2: 0.8, nr - 1: 0.4, nr - 2: 0.9, nr - 3: 0.8}.get(q, 0.0)
 	for r in nr - 1:
 		for i in seg:
-			tri([P[r][i], P[r][i + 1], P[r + 1][i + 1]], [N[r][i], N[r][i + 1], N[r + 1][i + 1]], f, typ, l, [W[r][i], W[r][i + 1], W[r + 1][i + 1]])
-			tri([P[r][i], P[r + 1][i + 1], P[r + 1][i]], [N[r][i], N[r + 1][i + 1], N[r + 1][i]], f, typ, l, [W[r][i], W[r + 1][i + 1], W[r + 1][i]])
+			var k0 := kr.call(r) as float; var k1 := kr.call(r + 1) as float
+			tri([P[r][i], P[r][i + 1], P[r + 1][i + 1]], [N[r][i], N[r][i + 1], N[r + 1][i + 1]], f, typ, l, [W[r][i], W[r][i + 1], W[r + 1][i + 1]], [k0, k0, k1])
+			tri([P[r][i], P[r + 1][i + 1], P[r + 1][i]], [N[r][i], N[r + 1][i + 1], N[r + 1][i]], f, typ, l, [W[r][i], W[r + 1][i + 1], W[r + 1][i]], [k0, k1, k1])
 	for r in [0, nr - 1]:
 		var no := (nb * Vector3(0, up if r > 0 else -up, 0)).normalized()
 		var ns: Array = N[r] if runde > 0.0 else []
@@ -173,7 +178,7 @@ func loft(t: Transform3D, ringe: Array, f: Color, typ := LACK, seg := 16, runde 
 # Schlauch/Bogen durch Punkte [Vector3, halbe Breite, halbe Tiefe], runder Querschnitt mit Form e; seite = Breitenrichtung
 var teiler := 1      # Zwischenpunkte fuer weiche Boegen (Cockpit)
 func zug(t: Transform3D, roh: Array, seite: Vector3, f: Color, typ := LACK, seg := 10, e := 2.6, l := 0.0) -> void:
-	var pts := roh
+	f.a = 0.0; var pts := roh
 	if teiler > 1 and roh.size() > 2:
 		pts = []
 		for i in roh.size() - 1:
@@ -228,11 +233,12 @@ func platte(t: Transform3D, R: Array, f: Color, dicke := 0.08, plus := 0.0, seg 
 		if art == 0: return [P[r][i] - d * fa, N[r][i]]
 		if art == 1: return [P[r][i] - N[r][i] * fa, (N[r][i] * 0.35 + d).normalized()]
 		return [I[r][i] - d * fa * 0.5, d]
-	var st := func(A: Array, w: Array) -> void:
-		tri([t * A[0][0], t * A[1][0], t * A[2][0]], [(nb * A[0][1]).normalized(), (nb * A[1][1]).normalized(), (nb * A[2][1]).normalized()], f, typ, l, [w[0], w[1], w[2]])
-		tri([t * A[0][0], t * A[2][0], t * A[3][0]], [(nb * A[0][1]).normalized(), (nb * A[2][1]).normalized(), (nb * A[3][1]).normalized()], f, typ, l, [w[0], w[2], w[3]])
+	var st := func(A: Array, w: Array, e := [1.0, 1.0, 1.0, 1.0]) -> void:
+		tri([t * A[0][0], t * A[1][0], t * A[2][0]], [(nb * A[0][1]).normalized(), (nb * A[1][1]).normalized(), (nb * A[2][1]).normalized()], f, typ, l, [w[0], w[1], w[2]], [e[0], e[1], e[2]])
+		tri([t * A[0][0], t * A[2][0], t * A[3][0]], [(nb * A[0][1]).normalized(), (nb * A[2][1]).normalized(), (nb * A[3][1]).normalized()], f, typ, l, [w[0], w[2], w[3]], [e[0], e[2], e[3]])
+	var ke := func(r: int, i: int) -> float: return 1.0 if r == 0 or r == nr - 1 or i == 0 or i == seg else 0.0
 	for r in nr - 1:
-		for i in seg: st.call([G.call(r, i, 0), G.call(r, i + 1, 0), G.call(r + 1, i + 1, 0), G.call(r + 1, i, 0)], [W[r][i], W[r][i + 1], W[r + 1][i + 1], W[r + 1][i]])
+		for i in seg: st.call([G.call(r, i, 0), G.call(r, i + 1, 0), G.call(r + 1, i + 1, 0), G.call(r + 1, i, 0)], [W[r][i], W[r][i + 1], W[r + 1][i + 1], W[r + 1][i]], [ke.call(r, i), ke.call(r, i + 1), ke.call(r + 1, i + 1), ke.call(r + 1, i)])
 	if innen:
 		for r in nr - 1:
 			for i in seg: st.call([[I[r][i], -N[r][i]], [I[r][i + 1], -N[r][i + 1]], [I[r + 1][i + 1], -N[r + 1][i + 1]], [I[r + 1][i], -N[r + 1][i]]], [ofs, ofs, ofs, ofs])
@@ -302,6 +308,28 @@ func kolben(a: Vector3, b: Vector3, r: float, k2 := -1) -> void:   # k2 = Knoche
 	stab(m, b, r * 0.55, Color(0.85, 0.86, 0.88), METALL, 6)
 	kn2 = -1; schatten = ss
 
+# Ort und Richtung auf einer Schale (Ringe wie bei loft): q = Ring (auch dazwischen), w = Winkel in Grad. Y zeigt nach aussen
+static func auf(R: Array, q: float, w: float, plus := 0.0) -> Transform3D:
+	var i := clampi(int(q), 0, R.size() - 2); var u := q - i; var a := deg_to_rad(w); var A: Array = R[i]; var B: Array = R[i + 1]
+	var p := _rp(A, a, plus).lerp(_rp(B, a, plus), u); var tu := _rp(A, a + 0.1, plus).lerp(_rp(B, a + 0.1, plus), u) - _rp(A, a - 0.1, plus).lerp(_rp(B, a - 0.1, plus), u)
+	var tv := (_rp(B, a, plus) - _rp(A, a, plus)) * signf(B[0] - A[0]); var y := tv.cross(tu).normalized(); var x := tu.normalized()
+	return Transform3D(Basis(x, y, x.cross(y)), p)
+# Aufkleber, der sich der Schale anschmiegt: Ringe q0..q1, Winkel w0..w1
+func aufkleber(t: Transform3D, R: Array, q0: float, q1: float, w0: float, w1: float, plus: float, nr: int, f := Color.WHITE, nx := 4, ny := 2) -> void:
+	var nb := t.basis.inverse().transposed(); var hoch: bool = R[-1][0] > R[0][0]; var P := []; var N := []; var W := []
+	for j in ny + 1:
+		for i in nx + 1:
+			var u := float(i) / nx; var h := float(j) / ny; var T := auf(R, lerpf(q0, q1, h), lerpf(w0, w1, u), plus)
+			P.append(t * (T.origin + T.basis.y * 0.012)); N.append((nb * T.basis.y).normalized()); W.append(Vector2((nr % 4) * 0.25 + 0.25 * (1.0 - u), (nr / 4) * 0.25 + 0.25 * (1.0 - h if hoch else h)))
+	for j in ny:
+		for i in nx:
+			var a := j * (nx + 1) + i; var c4 := [a, a + 1, a + nx + 2, a + nx + 1]
+			for k in [[0, 1, 2], [0, 2, 3]]: tri([P[c4[k[0]]], P[c4[k[1]]], P[c4[k[2]]]], [N[c4[k[0]]], N[c4[k[1]]], N[c4[k[2]]]], Color(f.r, f.g, f.b, 0.0), BILD, 0.0, [W[c4[k[0]]], W[c4[k[1]]], W[c4[k[2]]]])
+# Bolzenkoepfe auf einer Schale, orte = [[Ring, Winkel], ...]
+func bolzen(t: Transform3D, R: Array, orte: Array, plus: float, r: float, f := Color(0.62, 0.64, 0.67)) -> void:
+	var alt := schatten; schatten = false; var fa := fein; fein = 0.375
+	for o in orte: dreh(t * auf(R, o[0], o[1], plus), [[r, -r * 0.3], [r * 0.92, r * 0.42], [r * 0.45, r * 0.60], [0.001, r * 0.60]], f, METALL, 16)
+	schatten = alt; fein = fa
 func bild(t: Transform3D, g: Vector2, nr: int, f := Color.WHITE) -> void:   # Abziehbild, schaut nach -Z von t
 	var x0 := (nr % 4) * 0.25; var y0 := (nr / 4) * 0.25
 	var p := [t * Vector3(g.x * 0.5, g.y * 0.5, 0), t * Vector3(-g.x * 0.5, g.y * 0.5, 0), t * Vector3(-g.x * 0.5, -g.y * 0.5, 0), t * Vector3(g.x * 0.5, -g.y * 0.5, 0)]
@@ -317,11 +345,16 @@ func _schattenknochen() -> PackedInt32Array:
 		for i in range(a, e[0]): o.append(e[1]); o.append(0); o.append(0); o.append(0)
 		a = e[0]
 	_sk = []; return o
-func netz(mit_knochen := false) -> ArrayMesh:
+func netz(mit_knochen := false, mit_ort := false) -> ArrayMesh:
 	var m := ArrayMesh.new(); var a := []; a.resize(Mesh.ARRAY_MAX)
 	a[Mesh.ARRAY_VERTEX] = v; a[Mesh.ARRAY_NORMAL] = n; a[Mesh.ARRAY_COLOR] = c; a[Mesh.ARRAY_TEX_UV] = uv; a[Mesh.ARRAY_TEX_UV2] = u2
 	if mit_knochen: a[Mesh.ARRAY_BONES] = bo; a[Mesh.ARRAY_WEIGHTS] = gw
-	m.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, a); return m
+	var art := 0
+	if mit_ort:      # Ruhelage je Ecke: Lackmuster kleben am Mech und wandern nicht
+		var o := PackedFloat32Array(); o.resize(v.size() * 3)
+		for i in v.size(): o[i * 3] = v[i].x; o[i * 3 + 1] = v[i].y; o[i * 3 + 2] = v[i].z
+		a[Mesh.ARRAY_CUSTOM0] = o; art = Mesh.ARRAY_CUSTOM_RGB_FLOAT << Mesh.ARRAY_FORMAT_CUSTOM0_SHIFT
+	m.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, a, [], {}, art); return m
 func schattennetz(mit_knochen := false) -> ArrayMesh:
 	var m := ArrayMesh.new(); var a := []; a.resize(Mesh.ARRAY_MAX); a[Mesh.ARRAY_VERTEX] = sv
 	if mit_knochen:

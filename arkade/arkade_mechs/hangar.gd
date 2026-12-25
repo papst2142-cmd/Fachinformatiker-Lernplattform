@@ -172,7 +172,7 @@ func bildname(p: String, k: String) -> String:
 func _platz(p: String, fokus := true) -> void:
 	platz = p; wahl = stand.d.bau[p]
 	for c in karten.get_children(): karten.remove_child(c); c.queue_free()
-	var alle: Dictionary = Daten.TEILE[Daten.GRUPPE[p]]; var br := 268.0 if alle.size() <= 4 else 206.0
+	var alle: Dictionary = Daten.waehlbar(Daten.GRUPPE[p]); var br := 268.0 if alle.size() <= 4 else 206.0
 	for k in alle:
 		var b := _knopf(""); b.custom_minimum_size = Vector2(br, 178); b.name = "k_" + (k if k != "" else "leer"); b.pressed.connect(func(): klang.spiel("klick", -8.0); _waehlen(k)); b.draw.connect(_karte_malen.bind(b, k)); karten.add_child(b)
 	_waehlen(wahl); auffrischen()

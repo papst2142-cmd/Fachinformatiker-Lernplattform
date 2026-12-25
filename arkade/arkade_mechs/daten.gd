@@ -13,19 +13,25 @@ const TEILE := {
 	"rahmen": {
 		"niete": {n = "Niete", t = "Leichter Rahmen, billig zu reparieren", hp = 300.0, tempo = 1.0, raum = 2, k = 0, s = 0},
 		"zange": {n = "Zange", t = "Mittlerer Rahmen, kann von allem etwas", hp = 430.0, tempo = 0.97, raum = 3, k = 900, s = 60},
+		"darksider": {n = "Darksider", bald = true, hp = 900.0, tempo = 0.95, raum = 5, k = 0, s = 0},
 		"ramme": {n = "Ramme", t = "Schwerer Rahmen, breite Brust", hp = 600.0, tempo = 0.88, raum = 4, k = 2200, s = 160}},
 	"unten": {
+		"hover": {n = "Schweber", bald = true, t = "Schwebt und fliegt", hp = 150.0, tempo = 12.5, e = 32, k = 0, s = 0, werte = [4, 1, 5]},
 		"zweibein": {n = "2 Beine", t = "Schnell und wendig, aber hungrig und dünn gepanzert", hp = 170.0, tempo = 11.5, e = 24, k = 0, s = 0, werte = [4, 1, 4]},
 		"vierbein": {n = "4 Beine", t = "Fällt nie aus dem Tritt und schießt ruhig", hp = 290.0, tempo = 8.0, e = 18, k = 0, s = 0, werte = [2, 3, 3]},
 		"ketten": {n = "Ketten", t = "Langsam, stark gepanzert, überrollt Deckung", hp = 460.0, tempo = 6.3, e = 12, k = 0, s = 0, werte = [1, 5, 2]},
 		"raeder": {n = "Räder", t = "Am schnellsten geradeaus, dreht weit", hp = 220.0, tempo = 15.0, e = 8, k = 0, s = 0, werte = [5, 2, 1]}},
+	# "bald" = gebaut und fuer die Spielbilder gebraucht, im Testprogramm noch nicht waehlbar
 	"arm": {
+		"laser": {n = "Laser", bald = true, e = 18, schaden = 9.0, takt = 0.1, hitze = 2.0, v = 0.0, streu = 0.0, k = 0, s = 0}, "plasma": {n = "Plasmawerfer", bald = true, e = 22, schaden = 40.0, takt = 0.9, hitze = 11.0, v = 60.0, streu = 0.0, k = 0, s = 0},
+		"spritze": {n = "Säurespritze", bald = true, e = 14, schaden = 6.0, takt = 0.1, hitze = 1.5, v = 40.0, streu = 2.0, k = 0, s = 0}, "granat": {n = "Granatwerfer", bald = true, e = 12, schaden = 40.0, takt = 0.8, hitze = 6.0, v = 30.0, streu = 1.0, k = 0, s = 0},
 		"": {n = "leer", t = "Kein Teil an diesem Arm", e = 0, k = 0, s = 0},
 		"kanone": {n = "Kanone", t = "Wuchtiger Einzelschuss gegen Panzerung", e = 10, k = 0, s = 0, schaden = 34.0, takt = 1.15, hitze = 8.0, v = 150.0, streu = 0.0},
 		"gatling": {n = "Drehkanone", t = "Dauerfeuer, bricht Schilde, heizt schnell", e = 14, k = 500, s = 40, schaden = 5.6, takt = 0.09, hitze = 1.75, v = 190.0, streu = 0.55},
 		"schild": {n = "Schildwerfer", t = "Fängt Treffer von vorn ab, belegt einen Arm", e = 12, k = 400, s = 50},
 		"schiene": {n = "Schienenkanone", t = "Lädt auf, dann geht der Strahl durch alles hindurch", e = 26, k = 1500, s = 120, schaden = 105.0, takt = 2.5, hitze = 24.0, v = 0.0, streu = 0.0, laden = 0.7}},
 	"schulter": {
+		"schwarm": {n = "Schwarmraketen", bald = true, e = 18, schaden = 9.0, takt = 1.1, hitze = 9.0, v = 34.0, munition = 20, salve = 20, nachladen = 11.0, k = 0, s = 0}, "kuppel": {n = "Kuppelwerfer", bald = true, e = 24, k = 0, s = 0},
 		"": {n = "leer", t = "Kein Teil auf dieser Schulter", e = 0, k = 0, s = 0},
 		"raketen": {n = "Raketenwerfer", t = "9 Raketen, suchen ihr Ziel", e = 16, k = 700, s = 60, schaden = 24.0, takt = 1.1, hitze = 7.0, v = 34.0, munition = 9, salve = 3, nachladen = 9.0},
 		"moerser": {n = "Mörser", t = "Hoher Bogen, trifft hinter Deckung", e = 12, k = 450, s = 40, schaden = 62.0, takt = 1.6, hitze = 11.0, v = 30.0, munition = 3, salve = 1, nachladen = 8.0, umkreis = 5.0}},
@@ -61,6 +67,7 @@ const START := {
 
 # Unterteil: Stoss = Ausweichweite, Drehen in Grad je Sekunde, wende: faehrt nur in Blickrichtung des Fahrwerks
 const FAHRWERK := {
+	"hover": {stoss = 11.0, pause = 1.4, dreh = 200.0, beschl = 22.0, wende = false, ruhig = 1.3},
 	"zweibein": {stoss = 9.5, pause = 1.5, dreh = 260.0, beschl = 42.0, wende = false, ruhig = 1.0},
 	"vierbein": {stoss = 7.0, pause = 1.7, dreh = 170.0, beschl = 34.0, wende = false, ruhig = 0.35},
 	"ketten": {stoss = 6.0, pause = 2.0, dreh = 110.0, beschl = 18.0, wende = true, ruhig = 0.6},
@@ -97,6 +104,12 @@ const WISSEN := {
 	"motor": "Leistung ist Energie pro Zeit. Ein Netzteil muss die Summe aller Verbraucher liefern können, sonst schaltet es ab.",
 	"panzer": "Glühender Stahl, der schnell abkühlt, wird hart, aber spröde. Danach erwärmt man ihn mäßig, das nennt man Anlassen: Er wird wieder zäher."}
 
+# Teile, die im Hangar zur Wahl stehen
+static func waehlbar(gruppe: String) -> Dictionary:
+	var o := {}
+	for k in TEILE[gruppe]:
+		if not TEILE[gruppe][k].get("bald", false): o[k] = TEILE[gruppe][k]
+	return o
 static func teil(platz: String, k: String) -> Dictionary: return TEILE[GRUPPE[platz]][k]
 
 static func werte(bau: Dictionary) -> Dictionary:
