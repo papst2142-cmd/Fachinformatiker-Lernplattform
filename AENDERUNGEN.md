@@ -1,5 +1,14 @@
 # Änderungen
 
+## A 1.67.8
+Messversion: das Spiel misst jetzt genauer, was das Durchsehen durch Häuser auf dem Tablet kostet.
+
+- Auf Handy und Tablet misst das Spiel zusätzlich, wie lange die Grafik selbst für jedes Bild braucht. Bisher war dort nur die Arbeit des Prozessors messbar.
+- Für jedes Durchsehen vergleicht die Messung jetzt mit den Sekunden kurz davor am selben Ort, ohne Durchsicht. So zeigt sich ehrlich, wie viel das Durchsehen allein kostet.
+- Im Spiel ändert sich nichts Sichtbares; die Messung bremst das Spiel nicht.
+- So hilfst du bei der Messung am Tablet: Spiel starten und ein bis zwei Minuten draußen spielen. Dabei mehrmals zu einem Haus gehen und hinsehen, bis oben „Messung Durchsicht AN“ steht, etwa 10 Sekunden stehen bleiben, dann wegsehen, bis „AUS“ steht. Danach zurück zur Lernplattform und „Bericht senden“.
+- Lernstand und Spielstände bleiben erhalten.
+
 ## A 1.67.7
 Fehlerbehebung: Spiel und Stadtbau beenden sich wieder zuverlässig.
 
