@@ -6,52 +6,121 @@ namespace Lernplattform.GodotSpiel.Arkade.Strategie;
 /// <summary>
 /// Wegsuche ueber Godots NavigationServer3D (Plan AEA-7, Abschnitt 3: Godot statt eigenem A*). Das Wegnetz wird zur Laufzeit aus dem
 /// Gelaende gebacken; der Fluss, jedes Gebaeude und der Golem am Pass sind Hindernisse, die fertige Bruecke legt begehbare Flaechen ueber
-/// die Schlucht. Nach jeder Aenderung wird neu gebacken (Zeit dafuer: Messpunkt M6).
+/// die Schlucht. Die Karte ist in Kacheln geteilt (je eine NavigationRegion3D, Godots kachelgenaues Backen ueber BorderSize und
+/// FilterBakingAabb); nach einer Aenderung wird nur die betroffene Kachel neu gebacken (Zeit dafuer: Messpunkt M6).
 /// Fliegende Wesen brauchen kein Wegnetz.
 /// </summary>
 public sealed class AeWege : IDisposable
 {
+    /// <summary>Kacheln je Richtung und Rand (m) um jede Kachel, der beim Backen mitgerechnet und danach abgeschnitten wird.</summary>
+    public const int KachelnX = 4, KachelnZ = 5;
+    private const float Rand = 2.4f;
+
     private readonly AeKarte _karte;
-    private readonly Rid _karteRid, _gebiet;
-    private readonly Vector3[] _gelaende;
-    private readonly NavigationMesh _netz;
-    public bool Veraltet { get; private set; } = true;
+    private readonly Rid _karteRid;
+    private readonly Kachel[] _kacheln;
+    public bool Veraltet => _kacheln.Any(k => k.Veraltet);
     public List<double> BackZeiten { get; } = [];
-    public int Version { get; private set; }
+    private int _version;
 
     /// <summary>Hindernisse in x/z (Vieleck), jeweils mit Kennung, damit sie wieder herausgenommen werden koennen.</summary>
     private readonly Dictionary<string, Vector3[]> _hindernisse = new(StringComparer.Ordinal);
     private Vector3[]? _bruecke;
 
+    private sealed class Kachel
+    {
+        public required Rid Gebiet;
+        public required Rect2 Feld;
+        public required Vector3[] Gelaende;
+        public required NavigationMesh Netz;
+        public bool Veraltet = true;
+    }
+
     public AeWege(AeKarte karte, World3D welt)
     {
         _karte = karte;
-        _gelaende = karte.Flaechen();
         _karteRid = welt.NavigationMap;
         NavigationServer3D.MapSetCellSize(_karteRid, 0.3f);
         NavigationServer3D.MapSetCellHeight(_karteRid, 0.2f);
         NavigationServer3D.MapSetEdgeConnectionMargin(_karteRid, 0.6f);
-        _gebiet = NavigationServer3D.RegionCreate();
-        NavigationServer3D.RegionSetMap(_gebiet, _karteRid);
-        _netz = new NavigationMesh
+        var alle = karte.Flaechen();
+        var bx = (AeKarte.X1 - AeKarte.X0) / KachelnX;
+        var bz = (AeKarte.Z1 - AeKarte.Z0) / KachelnZ;
+        _kacheln = new Kachel[KachelnX * KachelnZ];
+        for (var j = 0; j < KachelnZ; j++)
         {
-            CellSize = 0.3f,
-            CellHeight = 0.2f,
-            AgentRadius = 0.45f,
-            AgentHeight = 1.8f,
-            AgentMaxClimb = 0.6f,
-            AgentMaxSlope = 38,
-            RegionMinSize = 4,
-            EdgeMaxError = 1.6f,
-            FilterBakingAabb = new Aabb(new Vector3(AeKarte.X0, -8, AeKarte.Z0), new Vector3(AeKarte.X1 - AeKarte.X0, 30, AeKarte.Z1 - AeKarte.Z0)),
-        };
+            for (var i = 0; i < KachelnX; i++)
+            {
+                var feld = new Rect2(AeKarte.X0 + (i * bx), AeKarte.Z0 + (j * bz), bx, bz);
+                var gross = feld.Grow(Rand + 1);
+                var teil = new List<Vector3>();
+                for (var t = 0; t < alle.Length; t += 3)
+                {
+                    var a = alle[t];
+                    var b = alle[t + 1];
+                    var c = alle[t + 2];
+                    var box = new Rect2(new Vector2(a.X, a.Z), Vector2.Zero).Expand(new Vector2(b.X, b.Z)).Expand(new Vector2(c.X, c.Z));
+                    if (box.Intersects(gross, true))
+                    {
+                        teil.AddRange([a, b, c]);
+                    }
+                }
+                var gebiet = NavigationServer3D.RegionCreate();
+                NavigationServer3D.RegionSetMap(gebiet, _karteRid);
+                _kacheln[(j * KachelnX) + i] = new Kachel
+                {
+                    Gebiet = gebiet,
+                    Feld = feld,
+                    Gelaende = [.. teil],
+                    Netz = new NavigationMesh
+                    {
+                        CellSize = 0.3f,
+                        CellHeight = 0.2f,
+                        AgentRadius = 0.45f,
+                        AgentHeight = 1.8f,
+                        AgentMaxClimb = 0.6f,
+                        AgentMaxSlope = 38,
+                        RegionMinSize = 4,
+                        EdgeMaxError = 0.6f,
+                        BorderSize = Rand,
+                        FilterBakingAabb = new Aabb(new Vector3(feld.Position.X - Rand, -8, feld.Position.Y - Rand), new Vector3(feld.Size.X + (2 * Rand), 30, feld.Size.Y + (2 * Rand))),
+                    },
+                };
+            }
+        }
         Hindernis("fluss", karte.FlussUmriss());
+    }
+
+    /// <summary>Stand des Wegnetzes: steigt erst, wenn Godot ein neu gebackenes Netz in die Karte uebernommen hat (dann suchen alle ihren Weg neu).</summary>
+    public int Version => Bereit ? _version : _version - 1;
+
+    private void Markieren(IEnumerable<Vector3> umriss)
+    {
+        var l = umriss.ToList();
+        if (l.Count == 0)
+        {
+            return;
+        }
+        var box = new Rect2(new Vector2(l[0].X, l[0].Z), Vector2.Zero);
+        foreach (var p in l)
+        {
+            box = box.Expand(new Vector2(p.X, p.Z));
+        }
+        box = box.Grow(1);
+        foreach (var k in _kacheln.Where(k => k.Feld.Grow(Rand + 1).Intersects(box, true)))
+        {
+            k.Veraltet = true;
+        }
     }
 
     public void Hindernis(string kennung, Vector3[] umriss)
     {
+        if (_hindernisse.TryGetValue(kennung, out var alt))
+        {
+            Markieren(alt);
+        }
         _hindernisse[kennung] = umriss;
-        Veraltet = true;
+        Markieren(umriss);
     }
 
     public void Kreis(string kennung, Vector3 mitte, float radius, int ecken = 10)
@@ -76,9 +145,9 @@ public sealed class AeWege : IDisposable
 
     public void Weg(string kennung)
     {
-        if (_hindernisse.Remove(kennung))
+        if (_hindernisse.Remove(kennung, out var alt))
         {
-            Veraltet = true;
+            Markieren(alt);
         }
     }
 
@@ -95,13 +164,31 @@ public sealed class AeWege : IDisposable
         {
             var p0 = a.Lerp(e, (float)i / Teile) + new Vector3(0, 0.05f, 0);
             var p1 = a.Lerp(e, (float)(i + 1) / Teile) + new Vector3(0, 0.05f, 0);
-            l.AddRange([p0 - q, p0 + q, p1 - q, p0 + q, p1 + q, p1 - q]);
+            // gleiche Umlaufrichtung wie das Gelaende (sonst zeigt die Flaeche nach unten und gilt als nicht begehbar)
+            l.AddRange([p0 - q, p1 - q, p0 + q, p0 + q, p1 - q, p1 + q]);
         }
         _bruecke = [.. l];
-        Veraltet = true;
+        Markieren(l);
+        // die Sperre des Flusses bekommt an der Bruecke eine Luecke (Godot nimmt sonst auch den Belag darueber heraus)
+        Weg("fluss");
+        Hindernis("fluss_w", _karte.FlussUmriss(von: AeKarte.X0 - 2, bis: anfang.X - 1.4f));
+        Hindernis("fluss_o", _karte.FlussUmriss(von: anfang.X + 1.4f, bis: AeKarte.X1 + 2));
     }
 
-    /// <summary>Backt das Wegnetz neu (nur wenn sich etwas geaendert hat) und gibt die Zeit in Millisekunden zurueck.</summary>
+    /// <summary>Beim Laden eines Morgens, an dem die Bruecke noch nicht stand: Belag weg, Fluss wieder ganz gesperrt.</summary>
+    public void OhneBruecke()
+    {
+        if (_bruecke is not null)
+        {
+            Markieren(_bruecke);
+            _bruecke = null;
+        }
+        Weg("fluss_w");
+        Weg("fluss_o");
+        Hindernis("fluss", _karte.FlussUmriss());
+    }
+
+    /// <summary>Backt die veraenderten Kacheln neu und gibt die Zeit in Millisekunden zurueck (0 = nichts zu tun).</summary>
     public double Backen()
     {
         if (!Veraltet)
@@ -109,34 +196,58 @@ public sealed class AeWege : IDisposable
             return 0;
         }
         var uhr = Stopwatch.StartNew();
-        var quelle = new NavigationMeshSourceGeometryData3D();
-        quelle.AddFaces(_gelaende, Transform3D.Identity);
-        if (_bruecke is not null)
+        foreach (var k in _kacheln.Where(k => k.Veraltet))
         {
-            quelle.AddFaces(_bruecke, Transform3D.Identity);
-        }
-        foreach (var (kennung, umriss) in _hindernisse)
-        {
-            // Fluss nur unten in der Schlucht sperren, damit die Bruecke darueber frei bleibt
-            if (kennung == "fluss")
+            var gross = k.Feld.Grow(Rand + 1);
+            var quelle = new NavigationMeshSourceGeometryData3D();
+            quelle.AddFaces(k.Gelaende, Transform3D.Identity);
+            if (_bruecke is not null)
             {
-                quelle.AddProjectedObstruction(umriss, -7, 5.5f, true);
+                quelle.AddFaces(_bruecke, Transform3D.Identity);
             }
-            else
+            foreach (var (kennung, umriss) in _hindernisse)
             {
-                var y = umriss.Min(p => _karte.Boden(p.X, p.Z));
-                quelle.AddProjectedObstruction(umriss, y - 1, 6, true);
+                if (!Schneidet(umriss, gross))
+                {
+                    continue;
+                }
+                // Fluss nur unten in der Schlucht sperren
+                if (kennung.StartsWith("fluss", StringComparison.Ordinal))
+                {
+                    quelle.AddProjectedObstruction(umriss, -7, 5.5f, true);
+                }
+                else
+                {
+                    var y = umriss.Min(p => _karte.Boden(p.X, p.Z));
+                    quelle.AddProjectedObstruction(umriss, y - 1, 6, false);
+                }
             }
+            NavigationServer3D.BakeFromSourceGeometryData(k.Netz, quelle);
+            NavigationServer3D.RegionSetNavigationMesh(k.Gebiet, k.Netz);
+            k.Veraltet = false;
         }
-        NavigationServer3D.BakeFromSourceGeometryData(_netz, quelle);
-        NavigationServer3D.RegionSetNavigationMesh(_gebiet, _netz);
-        NavigationServer3D.MapForceUpdate(_karteRid);
-        Veraltet = false;
-        Version++;
+        // Godot 4.8 uebernimmt neue Netze beim naechsten Abgleich der Karte (MapForceUpdate gibt es nicht mehr); bis dahin gilt das alte
+        _abgleich = NavigationServer3D.MapGetIterationId(_karteRid);
+        _version++;
         var ms = uhr.Elapsed.TotalMilliseconds;
         BackZeiten.Add(ms);
         return ms;
     }
+
+    private static bool Schneidet(Vector3[] umriss, Rect2 r)
+    {
+        var box = new Rect2(new Vector2(umriss[0].X, umriss[0].Z), Vector2.Zero);
+        foreach (var p in umriss)
+        {
+            box = box.Expand(new Vector2(p.X, p.Z));
+        }
+        return box.Intersects(r, true);
+    }
+
+    private ulong _abgleich;
+
+    /// <summary>Hat Godot das zuletzt gebackene Netz schon in die Karte uebernommen? (Die Proben warten darauf.)</summary>
+    public bool Bereit => NavigationServer3D.MapGetIterationId(_karteRid) != _abgleich;
 
     public Vector3[] Suche(Vector3 von, Vector3 nach) => NavigationServer3D.MapGetPath(_karteRid, von, nach, true);
 
@@ -156,6 +267,9 @@ public sealed class AeWege : IDisposable
 
     public void Dispose()
     {
-        NavigationServer3D.FreeRid(_gebiet);
+        foreach (var k in _kacheln)
+        {
+            NavigationServer3D.FreeRid(k.Gebiet);
+        }
     }
 }

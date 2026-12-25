@@ -183,12 +183,13 @@ public sealed class AeKarte
     }
 
     /// <summary>Umriss des Flusses (fuer das Wegnetz: dort kann niemand gehen), als Vieleck in x/z.</summary>
-    public Vector3[] FlussUmriss(float breite = 4.2f)
+    public Vector3[] FlussUmriss(float breite = 4.2f, float von = X0 - 2, float bis = X1 + 2)
     {
         var oben = new List<Vector3>();
         var unten = new List<Vector3>();
-        for (var x = X0 - 2; x <= X1 + 2; x += 2)
+        for (var i = 0; i <= Math.Max(1, (int)Mathf.Ceil((bis - von) / 2)); i++)
         {
+            var x = Math.Min(bis, von + (i * 2));
             oben.Add(new Vector3(x, 0, Fluss(x) - breite));
             unten.Add(new Vector3(x, 0, Fluss(x) + breite));
         }

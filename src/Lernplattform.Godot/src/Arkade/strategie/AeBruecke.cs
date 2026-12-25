@@ -66,6 +66,10 @@ public static class AeBruecke
         }
         st.GenerateNormals();
         var netz = st.Commit();
+        if (netz.GetSurfaceCount() == 0)
+        {
+            return new ArrayMesh();
+        }
         // gleiche Ablage wie die gebackenen Modelle (Farbe, Leuchten in UV2)
         var arr = netz.SurfaceGetArrays(0);
         var n = arr[(int)Mesh.ArrayType.Vertex].AsVector3Array().Length;

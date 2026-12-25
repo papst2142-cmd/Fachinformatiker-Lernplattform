@@ -52,6 +52,8 @@ public partial class Aeterna : ArkadeSpiel
         var wege = new AeWege(karte, Bild.GetWorld3D());
         Sim = new AeSim(werte, karte, wege) { Protokoll = Kontext.Protokoll };
         Bild.Aufbauen(Sim, lib);
+        var fels = Bild.Modell("fels").GetAabb();
+        Sim.FelsRadius = Mathf.Max(Mathf.Max(-fels.Position.X, fels.End.X), Mathf.Max(-fels.Position.Z, fels.End.Z));
         Sim.Neu();
         Steuerung = new AeSteuerung { Name = "Steuerung" };
         AddChild(Steuerung);
@@ -483,4 +485,6 @@ public partial class Aeterna : ArkadeSpiel
     }
 
     public void ZeitFuerProbe(double s) => Spielzeit = s;
+
+    public override void _ExitTree() => Sim?.Wege.Dispose();
 }

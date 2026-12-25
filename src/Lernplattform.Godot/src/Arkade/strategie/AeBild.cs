@@ -33,6 +33,11 @@ public sealed partial class AeBild : Node3D
     public int GewaehltesGebaeude { get; set; } = -1;
     public bool Schatten { get; set; } = true;
 
+    /// <summary>Nur fuer die Proben: Wesen bzw. Leute ausblenden (Maske = Bild mit minus Bild ohne).</summary>
+    public bool WesenZeigen { get; set; } = true;
+
+    public bool LeuteZeigen { get; set; } = true;
+
     private const string NebelTeil = """
         uniform sampler2D nebel : filter_linear, repeat_disable;
         uniform vec4 bereich;
@@ -619,6 +624,7 @@ public sealed partial class AeBild : Node3D
 
     private void Leute()
     {
+        _leute.Visible = _hand.Visible = _kopf.Visible = LeuteZeigen;
         var alle = _sim.S.Leute.Where(p => !p.Umgefallen).ToList();
         var mm = _leute.Multimesh;
         Groesse(mm, alle.Count);
@@ -682,7 +688,7 @@ public sealed partial class AeBild : Node3D
             var liste = _sim.S.Wesen.Where(w => w.Art == art && _sim.Erkundet(w.Pos)).ToList();
             var mm = mmi.Multimesh;
             Groesse(mm, liste.Count);
-            mmi.Visible = liste.Count > 0;
+            mmi.Visible = WesenZeigen && liste.Count > 0;
             for (var i = 0; i < liste.Count; i++)
             {
                 var w = liste[i];

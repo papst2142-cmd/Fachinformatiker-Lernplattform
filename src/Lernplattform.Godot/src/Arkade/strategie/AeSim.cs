@@ -97,6 +97,9 @@ public sealed class Riss
     public string Name { get; set; } = "";
     public Vector3 Pos { get; set; }
     public bool Versiegelt { get; set; }
+
+    /// <summary>Hat in der laufenden Nacht ein Leuchtfeuer (Osten) bzw. der Ahnenstein (Westen) den Riss bewacht? Dann ist er am Morgen zu.</summary>
+    public bool Bewacht { get; set; }
 }
 
 /// <summary>Ein Schuss oder Netz, nur fuer das Bild (lebt kurz).</summary>
@@ -154,6 +157,27 @@ public sealed class AeSim
     public Action<string>? Protokoll { get; set; }
     public double LetzteBackzeit { get; private set; }
 
+    /// <summary>Halber Durchmesser des Felsmodells bei Groesse 1 (aus dem Modell gemessen, setzt das Spiel vor <see cref="Neu"/>).</summary>
+    public float FelsRadius { get; set; } = 1;
+
+    /// <summary>Kreis, den ein Fels im Wegnetz sperrt; gilt auch fuer die Probe "nichts steckt".</summary>
+    public float FelsGrund(Quelle q) => q.Groesse * FelsRadius * 0.8f;
+
+    private void FelsenSperren()
+    {
+        foreach (var q in S.Quellen.Where(q => q.Art == QuelleArt.Fels))
+        {
+            if (q.Menge > 0)
+            {
+                Wege.Kreis("f" + q.Id, q.Pos, FelsGrund(q), 8);
+            }
+            else
+            {
+                Wege.Weg("f" + q.Id);
+            }
+        }
+    }
+
     private static readonly JsonSerializerOptions Json = new() { IncludeFields = true, Converters = { new JsonStringEnumConverter() } };
 
     public AeSim(AeWerte werte, AeKarte karte, AeWege wege)
@@ -210,6 +234,7 @@ public sealed class AeSim
         var golem = new Wesen { Id = Id(), Art = WesenArt.Golem, Pos = Karte.Auf(AeKarte.Pass), Leben = W.Wesen[WesenArt.Golem].Leben, Blick = 0 };
         S.Wesen.Add(golem);
         Wege.Kreis("golem", AeKarte.Pass, 3.2f);
+        FelsenSperren();
         Feldbuch("Ankunft in den Whispering Wilds. Hinter der Schlucht im Norden steht der Obelisk der Wurzeln.");
         Backen();
         Sicht(true);
@@ -299,10 +324,12 @@ public sealed class AeSim
         {
             Wege.Kreis("golem", AeKarte.Pass, 3.2f);
         }
+        Wege.OhneBruecke();
         foreach (var g in S.Gebaeude)
         {
             Hindernis(g);
         }
+        FelsenSperren();
         Backen();
         (GebaeudeGeaendert, QuellenGeaendert, NebelGeaendert) = (true, true, true);
     }
@@ -339,11 +366,9 @@ public sealed class AeSim
             case GebArt.Palisade:
                 Wege.Stueck(k, g.Pos, g.Dreh, 4.1f, 0.7f);
                 break;
-            case GebArt.Lager1 or GebArt.Lager2:
-                Wege.Kreis(k, g.Pos + (new Basis(Vector3.Up, g.Dreh) * new Vector3(0, 0, 3)), 2.6f);
-                break;
             default:
-                Wege.Kreis(k, g.Pos, r * 0.8f);
+                var (mitte, halb) = Grundriss(g);
+                Wege.Kreis(k, mitte, halb);
                 break;
         }
         _hindernisseNamen.Add(k);
@@ -552,10 +577,46 @@ public sealed class AeSim
         S.Gebaeude.Add(g);
         Hindernis(g);
         Backen();
+        Wegschieben(g);
         (GebaeudeGeaendert, QuellenGeaendert) = (true, true);
         Ereignisse.Add(new("bauplan", g.Pos));
         return g;
     }
+
+    /// <summary>Wer auf dem neuen Bauplatz steht, tritt zur Seite (sonst steckt er im Gebaeude, sobald es waechst).</summary>
+    private void Wegschieben(Gebaeude g)
+    {
+        if (g.Art == GebArt.Bruecke)
+        {
+            return;
+        }
+        var (mitte, r) = Grundriss(g);
+        foreach (var p in S.Leute.Where(p => !p.Umgefallen && Flach(p.Pos, mitte) < r + 0.5f))
+        {
+            var weg = p.Pos - mitte;
+            weg.Y = 0;
+            weg = weg.LengthSquared() < 0.01f ? Vector3.Back : weg.Normalized();
+            p.Pos = Auf(mitte + (weg * (r + 0.6f)));
+            p.Weg = [];
+        }
+        foreach (var w in S.Wesen.Where(w => !W.Wesen[w.Art].Fliegt && Flach(w.Pos, mitte) < r + 0.5f))
+        {
+            var weg = w.Pos - mitte;
+            weg.Y = 0;
+            weg = weg.LengthSquared() < 0.01f ? Vector3.Back : weg.Normalized();
+            w.Pos = Auf(mitte + (weg * (r + 0.6f)));
+            w.Weg = [];
+        }
+    }
+
+    /// <summary>Kreis, den das Gebaeude im Wegnetz sperrt (Mitte, Halbmesser); gilt auch fuer die Probe "nichts steckt".</summary>
+    public (Vector3 Mitte, float Radius) Grundriss(Gebaeude g) => g.Art switch
+    {
+        GebArt.Lager1 or GebArt.Lager2 => (g.Pos + (new Basis(Vector3.Up, g.Dreh) * new Vector3(0, 0, 3)), 2.6f),
+        GebArt.Palisade => (g.Pos, 0.35f),
+        GebArt.Bruecke or GebArt.Tor => (g.Pos, 0),
+        _ => (g.Pos, W.Gebaeude[g.Art].Radius * 0.8f),
+    };
 
     /// <summary>Palisade als Linie von a nach b, in Stuecken zu 4 m.</summary>
     public int PalisadenLinie(Vector3 a, Vector3 b)
@@ -947,6 +1008,7 @@ public sealed class AeSim
                 S.Vorrat[(int)Gut.Kristall]--;
             }
         }
+        RisseAmAbend();
         var n = Math.Min(S.Nacht, 2);
         var staerke = 1 + (0.5f * Math.Max(0, S.Nacht - 2));
         for (var k = 0; k < W.Wellen.Count; k++)
@@ -968,6 +1030,7 @@ public sealed class AeSim
 
     private void MorgenBeginnt()
     {
+        RisseAmMorgen();
         S.Plan.Clear();
         var zerfallen = S.Wesen.RemoveAll(w => w.Art != WesenArt.Golem);
         foreach (var g in S.Gebaeude)
@@ -1382,6 +1445,11 @@ public sealed class AeSim
         if (q.Menge <= 0)
         {
             QuellenGeaendert = true;
+            if (q.Art == QuelleArt.Fels)
+            {
+                Wege.Weg("f" + q.Id);
+                Backen();
+            }
             if (q.Art == QuelleArt.Busch)
             {
                 q.Nachwachsen = 25;
@@ -1428,10 +1496,14 @@ public sealed class AeSim
         var erlaubt = Geliefert(g);
         if (g.Fortschritt >= erlaubt)
         {
-            // wartet auf Material
+            // wartet auf Material; ist keins unterwegs, geht der Arbeiter weg (sonst stehen alle an einer Baustelle ohne Holz)
             if (g.Fortschritt >= 1)
             {
                 Fertig(g);
+            }
+            else if (g.Unterwegs.Sum() == 0)
+            {
+                p.Tun = Tun.Steht;
             }
             return;
         }
@@ -1513,8 +1585,8 @@ public sealed class AeSim
     {
         if (p.Beruf == Beruf.Traeger)
         {
-            // naechste Baustelle mit Bedarf, die man erreicht
-            foreach (var g in S.Gebaeude.Where(g => !g.Fertig).OrderBy(g => Flach(g.Pos, p.Pos)))
+            // Baustellen in der Reihenfolge, in der sie geplant wurden (sonst bekommt jede ein bisschen und keine wird fertig)
+            foreach (var g in S.Gebaeude.Where(g => !g.Fertig).OrderBy(g => g.Id))
             {
                 var bedarf = Bedarf(g);
                 for (var i = 0; i < 4; i++)
@@ -1900,24 +1972,46 @@ public sealed class AeSim
         }
     }
 
-    private void Siegel()
+    /// <summary>
+    /// Ein Riss schliesst sich am Morgen nach einer Nacht, in der er die ganze Nacht bewacht war: im Osten von einem brennenden
+    /// Leuchtfeuer daneben, im Westen vom leuchtenden Ahnenstein. So bleibt jede der zwei Naechte gefaehrlich.
+    /// </summary>
+    private bool Wache(Riss r) => r.Name == "West"
+        ? S.AhnensteinBesetzt
+        : S.Gebaeude.Any(g => g.Art == GebArt.Leuchtfeuer && g.Fertig && g.Brennt && Flach(g.Pos, r.Pos) < W.RissVersiegeln);
+
+    private void RisseAmAbend()
     {
         foreach (var r in S.Risse)
         {
-            if (r.Versiegelt)
+            r.Bewacht = !r.Versiegelt && Wache(r);
+        }
+    }
+
+    private void RisseAmMorgen()
+    {
+        foreach (var r in S.Risse.Where(r => !r.Versiegelt && r.Bewacht && Wache(r)))
+        {
+            r.Versiegelt = true;
+            GebaeudeGeaendert = true;
+            Ereignisse.Add(new("versiegelt", r.Pos));
+            Feldbuch($"Das Licht hat die Nacht ueber gehalten: der Schattenriss im {(r.Name == "Ost" ? "Osten" : "Westen")} ist versiegelt.");
+            Protokoll?.Invoke($"RISS {r.Name} versiegelt Tag {Tag} Zeit {S.Zeit:0}");
+        }
+        foreach (var r in S.Risse)
+        {
+            r.Bewacht = false;
+        }
+    }
+
+    private void Siegel()
+    {
+        // bricht das Licht in der Nacht weg, ist die Wache vorbei
+        if (IstNacht)
+        {
+            foreach (var r in S.Risse.Where(r => r.Bewacht && !Wache(r)))
             {
-                continue;
-            }
-            var zu = r.Name == "West"
-                ? S.AhnensteinBesetzt
-                : S.Gebaeude.Any(g => g.Art == GebArt.Leuchtfeuer && g.Fertig && Flach(g.Pos, r.Pos) < W.RissVersiegeln);
-            if (zu)
-            {
-                r.Versiegelt = true;
-                GebaeudeGeaendert = true;
-                Ereignisse.Add(new("versiegelt", r.Pos));
-                Feldbuch($"Der Schattenriss im {(r.Name == "Ost" ? "Osten" : "Westen")} ist versiegelt.");
-                Protokoll?.Invoke($"RISS {r.Name} versiegelt Tag {Tag} Zeit {S.Zeit:0}");
+                r.Bewacht = false;
             }
         }
         var stein = AeKarte.Ahnenstein;
@@ -1927,7 +2021,7 @@ public sealed class AeSim
         {
             S.AhnensteinBesetzt = true;
             GebaeudeGeaendert = true;
-            Feldbuch("Fund: Der Ahnenstein leuchtet. Er gibt Lichtkristall und haelt den Riss im Westen verschlossen.");
+            Feldbuch("Fund: Der Ahnenstein leuchtet. Er gibt Lichtkristall und bewacht den Riss im Westen: haelt sein Licht eine Nacht lang, ist der Riss am Morgen zu.");
             Ereignisse.Add(new("ahnenstein", stein));
         }
         if (S.AhnensteinBesetzt)
