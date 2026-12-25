@@ -99,6 +99,13 @@ public sealed class WachtPlan
     public required string Name { get; init; }
     public required WachtRaumArt Art { get; init; }
     public required int Stufe { get; init; }
+
+    /// <summary>Abschnitt des Raums aus seiner Stufe (0 Klosterruine, 1 Gruft, 2 Glutschlund): jeder Raum, nicht nur der Bossraum, traegt Stein
+    /// und Licht seines Abschnitts (ARK-46 Fund 5, ARK-56 Fund 6).</summary>
+    public int Abschnitt => AbschnittAus(Stufe);
+
+    public static int AbschnittAus(int stufe) => Math.Clamp((stufe - 1) / 10, 0, 2);
+
     public List<WachtTuer> Tueren { get; } = [];
     public HashSet<(int I, int J)> Hoch { get; } = [];
     public HashSet<(int I, int J)> Grube { get; } = [];
@@ -226,7 +233,7 @@ public static class WachtGenerator
         var (w, d) = klein ? (z.Zahl(4, 7), z.Zahl(4, 6)) : gross ? (z.Zahl(11, 12), z.Zahl(9, 10)) : (z.Zahl(7, 12), z.Zahl(6, 9));
         // Bossraum je Abschnitt (ARK-46 Fund 5): Glockenstube der Klosterruine mit Saeulenreihen, Gruft als Kreuzgewoelbe mit Saeulenring und Saergen,
         // Glutschlund als Achteck ohne Saeulen um einen Glutspalt
-        var abschnitt = Math.Clamp((stufe - 1) / 10, 0, 2);
+        var abschnitt = WachtPlan.AbschnittAus(stufe);
         var form = gross ? BossFormen[abschnitt] : z.Wahl(klein ? FormenKlein : FormenGross);
         // ein Gang ist lang und schmal
         if (form == "gang") { (w, d) = z.Chance(0.5) ? (z.Zahl(7, 9), 3) : (3, z.Zahl(6, 8)); }
@@ -275,7 +282,7 @@ public static class WachtGenerator
             Muster = klein ? "keine" : form == "kreuzgang" ? "ring" : gross ? BossMuster[abschnitt] : z.Wahl(Muster),
             Ausstattung = klein ? z.Wahl(Ausstattungen) : "leer",
             Licht = z.Wahl(Lichter),
-            Name = gross ? Bosse[Math.Clamp((stufe - 1) / 10, 0, 2)] : z.Wahl(klein ? Kammernamen : Raumnamen),
+            Name = gross ? Bosse[WachtPlan.AbschnittAus(stufe)] : z.Wahl(klein ? Kammernamen : Raumnamen),
         };
         if (form == "zweihallen")
         {

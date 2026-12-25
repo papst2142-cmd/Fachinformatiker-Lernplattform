@@ -70,6 +70,7 @@ public sealed partial class WachtBild : Node3D
         _schwert = RpgBuehne.InEinem(GD.Load<PackedScene>(g + "schwert.fbx"));
         _koerper = GD.Load<PackedScene>(g + "wacht/aschling.glb");
         _haut = new ShaderMaterial { Shader = GD.Load<Shader>(g + "wacht/aschling.gdshader") };
+        _haut.SetShaderParameter("ausgleich", FigurAusgleich);
         _haut.SetShaderParameter("bild", MitStufen(GD.Load<Texture2D>(g + "wacht/aschling.png")));
         (_teileShader, _kleidung) = (GD.Load<Shader>(g + "wacht/teile.gdshader"), GD.Load<Shader>(g + "kleidung.gdshader"));
 
@@ -117,7 +118,7 @@ public sealed partial class WachtBild : Node3D
         v.AddChild(new DirectionalLight3D { LightColor = new Color("8fb0e8"), LightEnergy = 1.6f * Licht, RotationDegrees = new Vector3(-40, 160, 0) });
         v.AddChild(new OmniLight3D { LightColor = new Color("ffb860"), LightEnergy = 19 * Licht, OmniRange = 10, OmniAttenuation = 1.7f, Position = new Vector3(1.2f, 2.6f, 3.2f) });
         var f = WachtAschling.Bauen(_koerper, _bewegungen, _haut, 1);
-        f.AlsBoss(art, _schmuckStoff ??= new ShaderMaterial { Shader = new Shader { Code = SchmuckShader } });
+        f.AlsBoss(art, _schmuckStoff ??= Schmuckstoff());
         v.AddChild(f);
         var a = new Aschling { Nr = 1, Art = art, Radius = 0.7f, Blick = new System.Numerics.Vector2(MathF.Sin(winkel * MathF.PI / 180), MathF.Cos(winkel * MathF.PI / 180)), Tun = AschlingTun.Kommt };
         f.Zeigen(a, Vector3.Zero, 0.5f, z);
@@ -145,22 +146,36 @@ public sealed partial class WachtBild : Node3D
     {
         var f = _figuren[a.Nr] = WachtAschling.Bauen(_koerper, _bewegungen, _haut, a.Nr);
         // der Boss des Abschnitts: ein grosser Aschling mit eigener Glut und seinem Kennzeichen
-        if (a.Boss) { f.AlsBoss(a.Art, _schmuckStoff ??= new ShaderMaterial { Shader = new Shader { Code = SchmuckShader } }); }
+        if (a.Boss) { f.AlsBoss(a.Art, _schmuckStoff ??= Schmuckstoff()); }
         AddChild(f);
         return f;
     }
 
     private ShaderMaterial? _schmuckStoff;
 
+    private static ShaderMaterial Schmuckstoff()
+    {
+        var m = new ShaderMaterial { Shader = new Shader { Code = SchmuckShader } };
+        m.SetShaderParameter("ausgleich", FigurAusgleich);
+        return m;
+    }
+
     /// <summary>Stoff fuer die Gestalt der Bosse: Farbe aus dem Netz, Farbe a = Leuchten, UV.x = Metall (0 = Stoff, matt).</summary>
     private const string SchmuckShader = """
         shader_type spatial;
         render_mode cull_disabled;
+        uniform float ausgleich = 1.0;
         void fragment() {
-            ALBEDO = COLOR.rgb * (1.0 - COLOR.a * 0.7);
+            vec3 c = COLOR.rgb;
+            if (OUTPUT_IS_SRGB) {
+                // OpenGL rechnet Eckenfarben selbst in Lichtwerte um, sie stehen aber schon fertig in der Ecke: einmal zuruecknehmen, sonst ist die
+                // dunkle Kutte fast schwarz (ARK-56 Fund 3, wie in halle.gdshader)
+                c = mix(c * 12.92, pow(c, vec3(1.0 / 2.4)) * 1.055 - 0.055, step(vec3(0.0031308), c));
+            }
+            ALBEDO = c * (1.0 - COLOR.a * 0.7) * ausgleich;
             METALLIC = UV.x;
             ROUGHNESS = mix(0.9, 0.42, clamp(UV.x / 0.6, 0.0, 1.0));
-            EMISSION = COLOR.rgb * COLOR.a * 3.0;
+            EMISSION = c * COLOR.a * 3.0 * ausgleich;
         }
         """;
 
@@ -233,7 +248,17 @@ public sealed partial class WachtBild : Node3D
     }
 
     /// <summary>Abschnitt des Raums (0 Klosterruine, 1 Gruft, 2 Glutschlund): jeder hat sein eigenes Licht und seinen eigenen Stein (ARK-46 Fund 5).</summary>
-    private int Abschnitt => _welt.Raum.Plan is { } p ? Math.Clamp((p.Stufe - 1) / 10, 0, 2) : 0;
+    private int Abschnitt => _welt.Raum.Plan?.Abschnitt ?? 0;
+
+    /// <summary>Belichtung der Halle: OpenGL rechnet das Licht der Halle heller zusammen, darum dort 0,8 statt 1,2.</summary>
+    private static float Belichtung => RenderingServer.GetCurrentRenderingMethod() == "gl_compatibility" ? 0.8f : 1.2f;
+
+    /// <summary>
+    /// Ausgleich fuer Aschlinge und Bosse (ARK-56 Fund 3): die geringere Belichtung unter OpenGL gilt der Halle, die Figuren kommen in OpenGL aber
+    /// nicht heller heraus als in Vulkan. Ohne Ausgleich: Bosse nah 0,56 bis 0,8 der Helligkeit in Vulkan; mit 1,5: 1,08 bis 1,34; mit 1,25: 0,88 bis 1,13
+    /// (Mittel der Bildpunkte ueber 8, alle 24 Bossbilder). Vulkan bleibt unveraendert (1).
+    /// </summary>
+    public static float FigurAusgleich => Belichtung < 1 ? 1.25f : 1f;
 
     private void LichtBauen()
     {
@@ -249,7 +274,7 @@ public sealed partial class WachtBild : Node3D
             BackgroundMode = Godot.Environment.BGMode.Color, BackgroundColor = grund,
             AmbientLightSource = Godot.Environment.AmbientSource.Color, AmbientLightColor = umher, AmbientLightEnergy = umherStaerke,
             TonemapMode = Godot.Environment.ToneMapper.Aces, TonemapWhite = 8, // OpenGL rechnet Licht anders zusammen, dasselbe Bild kaeme deutlich heller heraus
-            TonemapExposure = RenderingServer.GetCurrentRenderingMethod() == "gl_compatibility" ? 0.8f : 1.2f,
+            TonemapExposure = Belichtung,
             GlowIntensity = 0.55f, GlowBloom = 0, GlowHdrThreshold = 1.1f,
         };
         AddChild(new WorldEnvironment { Environment = _umgebung });

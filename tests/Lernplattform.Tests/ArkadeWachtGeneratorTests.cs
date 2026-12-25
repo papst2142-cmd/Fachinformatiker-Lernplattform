@@ -212,4 +212,25 @@ public sealed class ArkadeWachtRaumTests
             Assert.Empty(raeume[0].Grube);
         }
     }
+
+    [Fact]
+    public void JederRaum_TraegtDenAbschnittSeinesDungeons()
+    {
+        // Weisung ARK-56 Fund 6: Stein und Licht gelten fuer den ganzen Abschnitt, nicht nur fuer den Bossraum (WachtBild nimmt WachtPlan.Abschnitt)
+        var zahl = 0;
+        foreach (var startzahl in Enumerable.Range(1, 4))
+        {
+            for (var a = 0; a < 3; a++)
+            {
+                for (var n = 1; n <= 10; n++)
+                {
+                    var d = WachtGenerator.Dungeon(startzahl, a, n, Bausteine);
+                    foreach (var r in d.Raeume) { Assert.Equal(a, r.Abschnitt); zahl++; }
+                }
+            }
+        }
+        Assert.True(zahl > 1000, $"nur {zahl} Raeume");
+        var bild = File.ReadAllText(Path.Combine(Pfade.Wurzel, "src", "Lernplattform.Godot", "src", "Arkade", "Wacht", "WachtBild.cs"));
+        Assert.Contains("private int Abschnitt => _welt.Raum.Plan?.Abschnitt ?? 0;", bild);
+    }
 }
