@@ -196,7 +196,8 @@ public partial class Haupt
         else if (++_bpWarte < BpJeBild)
         {
             // A 1.66.1 (Weisung GU-29 Punkt 1, Beleg "Wege bildgleich"): mit --bilderprobe-durchsicht ist das Haus, das der Kamera am
-            // naechsten im Bild steht, durchsichtig (wie im Start-Test-Schritt "Durchsicht"); Weg fest per --durch-weg <n>
+            // naechsten im Bild steht, durchsichtig (wie im Start-Test-Schritt "Durchsicht"); seit A 1.67.9 Satz "durchsicht" (ohne
+            // discard gegen --durch-discard und --ohne-durchsicht)
             if (AlleArgs().Contains("--bilderprobe-durchsicht"))
             {
                 _durchErzwungen = DpHausWaehlen() ?? "";
@@ -205,7 +206,7 @@ public partial class Haupt
         }
         var datei = Path.Combine(_bpOrdner, e[0] + ".png");
         GetViewport().GetTexture().GetImage().SavePng(datei);
-        GD.Print(string.Create(CultureInfo.InvariantCulture, $"BILDERPROBE {e[0]} durch {DurchsichtZahl} {_durchErzwungen ?? "-"} weg {(_durchWege is { } dw ? dw.Aktuell + 1 : 0)} ziel {x:F2} {z:F2} abst {k.Abstand:F2} neig {k.Neigung:F1} dreh {k.Drehung:F0} uhr {Tageslicht.FesteUhr} kacheln {string.Join(",", _geladen.Order())} zeit {_zeit:R} kamera {_kamera.GlobalTransform} fov {_kamera.Fov:R} nah {_kamera.Near:R} proj {_kamera.Projection} frustum {_kamera.Size:R}/{_kamera.FrustumOffset} licht {string.Join(";", (_lichtSpiel ?? _d!.LichtUm(_minute)).Select(v => v.ToString("R", CultureInfo.InvariantCulture)))}"));
+        GD.Print(string.Create(CultureInfo.InvariantCulture, $"BILDERPROBE {e[0]} durch {DurchsichtZahl} {_durchErzwungen ?? "-"} weg {(DurchDiscard ? "discard" : "ohne-discard")} ziel {x:F2} {z:F2} abst {k.Abstand:F2} neig {k.Neigung:F1} dreh {k.Drehung:F0} uhr {Tageslicht.FesteUhr} kacheln {string.Join(",", _geladen.Order())} zeit {_zeit:R} kamera {_kamera.GlobalTransform} fov {_kamera.Fov:R} nah {_kamera.Near:R} proj {_kamera.Projection} frustum {_kamera.Size:R}/{_kamera.FrustumOffset} licht {string.Join(";", (_lichtSpiel ?? _d!.LichtUm(_minute)).Select(v => v.ToString("R", CultureInfo.InvariantCulture)))}"));
         _bpNr++;
         _bpWarte = 0;
         _bpZugGerufen = false;
