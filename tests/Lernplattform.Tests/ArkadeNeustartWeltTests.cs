@@ -138,6 +138,23 @@ public sealed class ArkadeNeustartWeltTests
     }
 
     /// <summary>
+    /// Bilder JR-17: kein Tablet (Geschichte oder Wissen) steckt in einer Stromzelle. Das Tablet schwebt mit der Mitte 0,75 m ueber seinem Ort,
+    /// ist 1,3 m breit und 0,91 m hoch; eine Zelle (gut 0,3 m breit, 0,5 m hoch) darf mit ihrer Mitte nicht naeher als halbe Breiten bzw. Hoehen
+    /// zusammen kommen. Vorher steckten Zellen in den Tablets von 2-2 und 3-1 und im Wissens-Tablet von 3-Bonus.
+    /// </summary>
+    [Theory]
+    [MemberData(nameof(Kennungen))]
+    public void Tablet_StecktNieInEinerZelle(string kennung)
+    {
+        var level = Alle[kennung];
+        var zellen = level.Zellen.SelectMany(z => Enumerable.Range(0, z.Anzahl).Select(i => (X: z.X + (i * z.Dx), Y: z.Y + (i * z.Dy)))).ToList();
+        foreach (var d in level.Dinge.Where(d => d.Art is "karte" or "wissen"))
+        {
+            Assert.DoesNotContain(zellen, z => Math.Abs(z.X - d.X) < 0.65f + 0.2f && Math.Abs(z.Y - (d.Y + 0.75f)) < 0.455f + 0.3f);
+        }
+    }
+
+    /// <summary>
     /// Plan JR-16: in jedem Level (auch Bonus und Finale) genau ein Wissens-Tablet, vom Boden davor zu holen, ohne Treffer; Gegenprobe acht Meter
     /// hoeher nicht. Es liegt nie im Kampfraum eines grossen Gegners (zwischen seinen Waenden bzw. im Kernraum).
     /// </summary>

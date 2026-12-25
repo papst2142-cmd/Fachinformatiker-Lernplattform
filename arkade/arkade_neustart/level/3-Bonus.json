@@ -46,7 +46,7 @@
   {"x": 138, "y": 0, "hoehe": 3.6, "takt": 2.4, "an": 0.9, "start": 1.2}
  ],
  "dinge": [
-  {"art": "wissen", "x": 103.0, "y": 4.8},
+  {"art": "wissen", "x": 103.0, "y": 5.8},
   {"art": "schalter", "x": 176, "y": 0}
  ],
  "zellen": [
