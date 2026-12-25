@@ -23,7 +23,7 @@ public sealed partial class Meereswelt
     private static readonly (string Name, int Zahl)[] NeueFiguren =
     [
         ("zapfen", 10), ("kruste", 8), ("frost", 110), ("kiel", 2), ("bims", 10), ("koeder_klein", 6), ("koederlicht", 8), ("welle", 6), ("schiffsschraube", 2), ("baggerkopf", 2),
-        ("eisberg", 1), ("riss", 3), ("brocken", 8), ("schlot_gross", 3), ("deckel", 3), ("deckel_zu", 3), ("lavabombe", 8), ("faenger", 1), ("kiefer", 1), ("krake", 1), ("tentakel", 70), ("saugnapf", 60),
+        ("eisberg", 1), ("riss", 3), ("brocken", 8), ("schlot_gross", 3), ("deckel", 3), ("deckel_zu", 3), ("lavabombe", 8), ("faenger", 1), ("kiefer", 1), ("krake", 1), ("tentakel", 140), ("saugnapf", 60),
         ("auge", 2), ("spalte", 5), ("geroell", 4), ("rauch", 90),
     ];
 
@@ -583,31 +583,53 @@ public sealed partial class Meereswelt
 
     private void KrakeZeigen(Regeln r, Boss b)
     {
-        // geschlagen zieht sich die Krake zuerst nach hinten zurueck (hinter Stationsrohr und Boot), dann sinkt sie ab: so geht sie durch nichts hindurch
+        // geschlagen zieht sich die Krake zuerst nach hinten zurueck (hinter Stationsrohr und Boot), dann stoesst sie sich nach oben rechts davon
         var zurueck = b.Zustand == BossZustand.Besiegt ? Mathf.SmoothStep(0f, 1f, Mathf.Min(1f, b.Uhr / 1.2f)) : 0f;
-        var koerper = new Vector3(b.X, b.Y, -1.4f - (KrakeZurueck * zurueck));
-        _scharen["krake"].Dazu(new Transform3D(new Basis(Vector3.Back, Mathf.Sin(_zeit * 0.5f) * 0.05f), koerper), Colors.White);
-        var (ax, ay) = r.AugeOrt(b);
-        if (b.AugenAuf)
+        var hinten = KrakeZurueck * zurueck;
+        // nach einer Mine ins Auge zuckt sie kurz zusammen und schuettelt sich
+        var zuck = b.Zuckt < 1.2f ? (1.2f - b.Zuckt) / 1.2f : 0f;
+        var atem = 1f + (0.03f * Mathf.Sin(_zeit * 1.3f));
+        var koerper = new Vector3(b.X + (Mathf.Sin(_zeit * 40f) * 0.18f * zuck), b.Y, -1.4f - hinten);
+        var form = new Vector3(1f + (0.08f * zuck), atem * (1f - (0.12f * zuck)), 1f);
+        _scharen["krake"].Dazu(new Transform3D(new Basis(Vector3.Back, Mathf.Sin(_zeit * 0.5f) * 0.04f).Scaled(form), koerper), Colors.White);
+        if (b.AugenAuf && b.Zustand != BossZustand.Besiegt)
         {
-            foreach (var z in new[] { 0.1f, -2.6f })
+            // offen: zwei grosse, gelb leuchtende Augen zum Boot hin (Minenziel)
+            foreach (var x in new[] { -0.95f, 0.95f })
             {
-                _scharen["auge"].Dazu(new Transform3D(Basis.Identity, new Vector3(ax, ay, z - (KrakeZurueck * zurueck))), new Color(1f, 0.84f, 0.2f, 1f));
+                _scharen["auge"].Dazu(new Transform3D(Basis.Identity, koerper + new Vector3(x, 0.3f, 1.62f)), new Color(1f, 0.84f, 0.2f, 1f));
             }
-            Licht(new Vector3(ax, ay, 0.8f - (KrakeZurueck * zurueck)), Warngelb, 2.2f, 0.6f);
+            Licht(koerper + new Vector3(0, 0.3f, 2.4f), Warngelb, 2.4f, 0.6f + (0.15f * Mathf.Sin(_zeit * 3f)));
         }
-        var fuss = koerper + new Vector3(-1.2f, -1.8f, 0.6f);
+        var fuss = koerper + new Vector3(0, -1.6f, 0.9f);
+        // vier freie Arme ringeln sich um den Kopf wie im Konzept (halten nichts, nur Gestalt)
+        for (var i = 0; i < 4; i++)
+        {
+            var seite = i % 2 == 0 ? 1f : -1f;
+            var oben = i < 2;
+            var wiegt = Mathf.Sin((_zeit * 0.9f) + (i * 1.7f));
+            var ende = oben
+                ? new Vector3(seite * (4.2f + (0.4f * wiegt)), 2.4f + (0.6f * wiegt), -0.6f)
+                : new Vector3(seite * (3.6f + (0.3f * wiegt)), -1.3f + (0.25f * wiegt), -0.3f);
+            Arm(koerper + new Vector3(seite * 1.1f, -1.2f, 0.2f), koerper + ende, 0.9f, false);
+        }
         foreach (var arm in b.Arme)
         {
             var kabel = new Vector3(arm.X, _abschnitt.KabelHoehe(arm.X), 0.25f);
-            if (arm.Los)
+            if (arm.Los || b.Zustand == BossZustand.Besiegt)
             {
                 // losgelassen: der Arm schwingt zurueck nach oben
-                Arm(fuss, fuss + new Vector3(-1.5f, 2.4f + Mathf.Sin(_zeit + arm.X), 0.4f), 0.75f, false);
+                Arm(fuss, fuss + new Vector3(-2.2f, 1.6f + Mathf.Sin(_zeit + arm.X), 0.2f), 0.7f, false);
                 continue;
             }
+            // ein Arm, der eben zugreift, schiesst erst heran (Da laeuft ab dem Zugriff)
+            var greift = Mathf.Clamp(arm.Da, 0f, 1f);
             var ruck = Mathf.Sin((_zeit * 2.2f) + arm.X) * 0.15f;
-            Arm(fuss, kabel + new Vector3(0.6f, 0.35f + ruck, 0), 0.8f, false);
+            Arm(fuss, fuss.Lerp(kabel + new Vector3(0.6f, 0.35f + ruck, 0), greift), 0.95f, false);
+            if (greift < 1f)
+            {
+                continue;
+            }
             // das Ende wickelt sich ums Kabel; die Saugnaepfe darauf leuchten gelb (Schallziel)
             for (var i = 0; i < 4; i++)
             {
@@ -617,7 +639,7 @@ public sealed partial class Meereswelt
                 _scharen["saugnapf"].Dazu(new Transform3D(Basis.FromScale(Vector3.One * 0.12f), new Vector3(x, y + 0.08f, 0.5f)), Colors.White);
             }
         }
-        if (b.Schlag > 0)
+        if (b.Schlag > 0 && b.Zustand != BossZustand.Besiegt)
         {
             var warnung = r.Werte.SchlagWarnung;
             var boden = new Vector3(b.SchlagX, _abschnitt.KabelHoehe(b.SchlagX), 0.2f);

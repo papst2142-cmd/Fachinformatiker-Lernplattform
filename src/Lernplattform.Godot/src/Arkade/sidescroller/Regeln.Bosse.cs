@@ -45,9 +45,11 @@ public sealed class Lavabombe(Wurf wurf)
     public bool Weg { get; internal set; }
 }
 
-public sealed class Haltearm(float x)
+public sealed class Haltearm(float x, int noetig = 0)
 {
     public float X { get; } = x;
+    /// <summary>So viele Schallringe braucht er, bis er loslaesst (0 = <see cref="Werte.ArmTreffer"/>).</summary>
+    public int Noetig { get; } = noetig;
     public int Treffer { get; internal set; }
     public bool Los { get; internal set; }
     /// <summary>Seit so vielen Sekunden im Wasser (taucht auf, nur Anzeige).</summary>
@@ -105,7 +107,14 @@ public sealed class Boss(float meter, string sorte)
     /// <summary>0 = Pause, sonst laeuft der Schlag seit so vielen Sekunden (Warnung, dann schlaegt er).</summary>
     public float Schlag { get; internal set; }
     public bool Tinte { get; internal set; }
+    /// <summary>Die Augen sind offen und ein Minenziel (in der dritten Stufe, solange kein Arm das Kabel haelt).</summary>
     public bool AugenAuf { get; internal set; }
+    /// <summary>Stufe des Kampfes: 1 zwei Arme halten, 2 Tinte und zwei neue Arme, 3 die Augen.</summary>
+    public int Stufe { get; internal set; }
+    /// <summary>Minen in die offenen Augen; nach <see cref="Regeln.AugenNoetig"/> ist sie geschlagen.</summary>
+    public int AugenTreffer { get; internal set; }
+    /// <summary>Seit so vielen Sekunden zuckt sie nach einem Treffer ins Auge (nur Anzeige; gross = ruhig).</summary>
+    public float Zuckt { get; internal set; } = 99f;
 
     public bool Haelt => Zustand is BossZustand.Kommt or BossZustand.Kampf;
 }
@@ -131,7 +140,11 @@ public sealed partial class Regeln
     /// <summary>Wo der Eisberg dem Boot im Weg steht (links von ihm ist frei).</summary>
     public float EisbergKante => _boss is { Sorte: "eisberg", Haelt: true } b ? b.X - 3.9f : float.MaxValue;
     public (float X, float Y) RissOrt(Boss b, int i) => (b.X + Risse[i].X, KabelY(b.X) + Risse[i].Y + b.Hub);
-    public (float X, float Y) AugeOrt(Boss b) => b.Sorte == "krake" ? (b.X - 1.5f, b.Y + 0.4f) : (b.X - 1.6f, b.Y + 0.55f);
+    public (float X, float Y) AugeOrt(Boss b) => b.Sorte == "krake" ? (b.X, b.Y + 0.3f) : (b.X - 1.6f, b.Y + 0.55f);
+    /// <summary>So viele Minen in die offenen Augen braucht die Krake; nach jeder greift ein Arm neu zu (Schlusskampf, ARK-53).</summary>
+    public const int AugenNoetig = 3;
+    /// <summary>Schallringe fuer einen Arm, der in der dritten Stufe neu zugreift.</summary>
+    public const int NachgreifTreffer = 2;
     /// <summary>Koeder des Lichtfaengers: an seiner Angel vor dem Maul; ab dem fuenften Treffer ein zweiter.</summary>
     public IEnumerable<(float X, float Y)> FaengerKoeder(Boss b)
     {
@@ -208,6 +221,7 @@ public sealed partial class Regeln
                 (b.X, b.Y) = (l + 21.5f, KabelY(l + 21.5f) + 5.1f);
                 b.Arme.Add(new Haltearm(l + 11f));
                 b.Arme.Add(new Haltearm(l + 16f));
+                (b.Stufe, b.AugenTreffer, b.Zuckt) = (1, 0, 99f);
                 b.Schlag = 0;
                 b.Reisst = 2.5f;
                 break;
@@ -258,7 +272,8 @@ public sealed partial class Regeln
         {
             case "eisberg": b.Hub += 2.2f * Takt; break;
             case "lichtfaenger": b.X += 9f * Takt; break;
-            case "krake": b.Y -= 0.8f * Takt; break;
+            // geschlagen laesst sie los und stoesst sich nach oben rechts davon (nie durch Grund oder Station)
+            case "krake" when b.Uhr > 1.2f: b.X += 2.4f * Takt; b.Y += 1.8f * Takt; break;
         }
     }
 
@@ -521,8 +536,9 @@ public sealed partial class Regeln
         {
             return;
         }
-        // Schlagarm: hebt sich ueber der Stelle (Schatten am Grund), dann schlaegt er zu
-        var pause = _w.SchlagPause * (b.AugenAuf ? 0.7f : b.Tinte ? 0.85f : 1f);
+        b.Zuckt += Takt;
+        // Schlagarm: hebt sich ueber der Stelle (Schatten am Grund), dann schlaegt er zu; jede Stufe schneller
+        var pause = _w.SchlagPause * (b.Stufe switch { 1 => 1f, 2 => 0.85f, _ => 0.75f - (0.08f * b.AugenTreffer) });
         if (b.Schlag <= 0)
         {
             b.Reisst -= Takt;
@@ -551,18 +567,19 @@ public sealed partial class Regeln
                 (b.Schlag, b.Reisst) = (0, pause);
             }
         }
-        if (b.Arme.All(a => a.Los) && !b.Tinte)
+        var alleLos = b.Arme.All(a => a.Los);
+        if (alleLos && b.Stufe == 1)
         {
-            // zweite Stufe: Tinte, ein Arm greift im Dunkeln neu zu
-            b.Tinte = true;
+            // zweite Stufe: Tinte, zwei Arme greifen im Dunkeln neu zu
+            (b.Stufe, b.Tinte) = (2, true);
             b.Arme.Add(new Haltearm(l + 8.5f));
+            b.Arme.Add(new Haltearm(l + 13.5f));
             Melden(Ereignis.Tinte, b.X - 2f, b.Y);
         }
-        else if (b.Arme.All(a => a.Los) && !b.AugenAuf)
+        else if (alleLos && !b.AugenAuf && b.Zuckt > 1.5f)
         {
-            // dritte Stufe: die Augen oeffnen sich, Minen treiben heran
-            b.AugenAuf = true;
-            b.MinenUhr = 0;
+            // dritte Stufe: die Augen oeffnen sich (wieder), Minen treiben heran
+            (b.Stufe, b.AugenAuf, b.MinenUhr) = (3, true, 0);
             Melden(Ereignis.AugenAuf, AugeOrt(b).X, AugeOrt(b).Y);
         }
         if (b.AugenAuf)
@@ -575,6 +592,22 @@ public sealed partial class Regeln
                 _minen.Add(new Mine(x, KabelY(x) + 6.2f));
             }
         }
+    }
+
+    /// <summary>Eine Mine in die offenen Augen: sie zuckt, schliesst die Augen, und ein Arm greift neu zu (immer naeher am Boot), bis die dritte sie schlaegt.</summary>
+    private void KrakeAuge(Boss k, float x, float y)
+    {
+        k.AugenTreffer++;
+        k.Treffer++;
+        Melden(Ereignis.BossTreffer, x, y);
+        if (k.AugenTreffer >= AugenNoetig)
+        {
+            BossGeschlagen(k);
+            return;
+        }
+        (k.AugenAuf, k.Zuckt) = (false, 0);
+        var stelle = Buehne + (k.AugenTreffer == 1 ? 15f : 10f);
+        k.Arme.Add(new Haltearm(stelle, NachgreifTreffer));
     }
 
     // ---------- Treffer am grossen Gegner ----------
@@ -613,7 +646,7 @@ public sealed partial class Regeln
                         r.Weg = _w.RingWeite;
                         a.Treffer++;
                         Melden(Ereignis.BossTreffer, a.X, KabelY(a.X) + 1.6f);
-                        if (a.Treffer >= _w.ArmTreffer)
+                        if (a.Treffer >= (a.Noetig > 0 ? a.Noetig : _w.ArmTreffer))
                         {
                             a.Los = true;
                             Punkte += _w.PunkteGegner;
@@ -648,9 +681,7 @@ public sealed partial class Regeln
                 }
                 break;
             case { Sorte: "krake", Zustand: BossZustand.Kampf, AugenAuf: true } k when Abstand(AugeOrt(k).X, AugeOrt(k).Y, m.X, m.Y) < 2.4f:
-                k.Treffer++;
-                Melden(Ereignis.BossTreffer, m.X, m.Y);
-                BossGeschlagen(k);
+                KrakeAuge(k, m.X, m.Y);
                 break;
         }
     }

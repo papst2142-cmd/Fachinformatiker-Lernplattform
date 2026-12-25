@@ -417,20 +417,32 @@ public static partial class Modelle
 
     // ---------- Krake (Abschnitt 30) ----------
 
-    /// <summary>Kopf und Mantel der Krake, 6 m hoch; die Augen setzt die Meereswelt einzeln darauf.</summary>
+    /// <summary>
+    /// Kopf und Mantel der Krake, gut 6 m hoch, von vorn gesehen wie im Konzept (SS-12 Bild 11): aufrechter Mantel, darunter der breite Kopf mit
+    /// zwei grossen Augenhoehlen, die zum Boot (+z) schauen, unten der Kranz, aus dem die Arme wachsen. Geschlossene Lider sitzen im Netz;
+    /// offen legt die Meereswelt die leuchtenden Augen (Modell <c>auge</c>) davor.
+    /// </summary>
     private static Netz Krake()
     {
         var n = new Netz();
-        n.Mit(Haut).Ort(0.6f, 1.6f, 0, rz: -25, gx: 2.4f, gy: 3.2f, gz: 2.1f).Kugel(1f, 2, 0.05f, 30);
-        n.Mit("#8c4656").Ort(-0.4f, -0.6f, 0, gx: 2.3f, gy: 1.4f, gz: 2f).Kugel(1f, 1, 0.05f, 31);
-        n.Mit("#a8566a");
-        foreach (var (x, y, g) in new[] { (1.2f, 3.4f, 0.35f), (0.2f, 2.6f, 0.28f), (1.8f, 1.6f, 0.3f), (-0.6f, 0.4f, 0.25f), (0.8f, 0.2f, 0.3f) })
+        // Mantel: aufrecht, leicht nach hinten geneigt, oben rund
+        n.Mit(Haut).Ort(0.25f, 2.2f, -0.5f, rx: -12, rz: -6, gx: 2.2f, gy: 2.7f, gz: 1.9f).Kugel(1f, 2, 0.04f, 30);
+        // Kopf mit den Augen, breiter als der Mantel
+        n.Ort(0, 0.2f, 0.1f, gx: 2.45f, gy: 1.55f, gz: 1.85f).Kugel(1f, 2, 0.03f, 31);
+        // Kranz, aus dem die Arme wachsen (unten 2,0 unter der Mitte, damit er ueber dem Stationsrohr bleibt)
+        n.Mit("#6a3040").Ort(0, -1.25f, 0.2f, gx: 2.0f, gy: 0.75f, gz: 1.6f).Kugel(1f, 1, 0.04f, 32);
+        // Augenhoehlen mit geschlossenen Lidern (dunkel, zum Boot hin)
+        n.Mit("#4a2230");
+        foreach (var x in new[] { -0.95f, 0.95f })
         {
-            n.Ort(x, y, 1.9f, gx: g).Kugel(1f, 0);
+            n.Ort(x, 0.3f, 1.45f, gx: 0.62f, gy: 0.5f, gz: 0.45f).Kugel(1f, 1);
         }
-        // Lider ueber den Augen
-        n.Mit("#5a2a36").Ort(-1.5f, 0.75f, 1.4f, gx: 0.6f, gy: 0.28f, gz: 0.5f).Kugel(1f, 0);
-        n.Ort(-1.5f, 0.75f, -1.4f, gx: 0.6f, gy: 0.28f, gz: 0.5f).Kugel(1f, 0);
+        // Wuelste ueber den Augen
+        n.Mit("#8c4656");
+        foreach (var x in new[] { -1f, 1f })
+        {
+            n.Ort(x * 0.95f, 0.88f, 1.3f, rz: x * -14f, gx: 0.75f, gy: 0.22f, gz: 0.42f).Kugel(1f, 1);
+        }
         return n;
     }
 
@@ -443,11 +455,12 @@ public static partial class Modelle
         return n;
     }
 
+    /// <summary>Auge der Krake, offen: gelb leuchtender Ball (Farbe setzt die Meereswelt) mit waagrechtem, schwarzem Schlitz zum Boot hin.</summary>
     private static Netz Auge()
     {
         var n = new Netz();
-        n.Mit("#ffffff", 1f).Kugel(0.42f, 1);
-        n.Mit("#0a0a0a").Ort(0, 0, 0.32f, gx: 0.12f, gy: 0.3f, gz: 0.12f).Kugel(1f, 0);
+        n.Mit("#ffffff", 1f).Ort(gx: 0.6f, gy: 0.5f, gz: 0.4f).Kugel(1f, 1);
+        n.Mit("#0a0a0a").Ort(0, 0, 0.36f, gx: 0.36f, gy: 0.09f, gz: 0.08f).Kugel(1f, 0);
         return n;
     }
 
