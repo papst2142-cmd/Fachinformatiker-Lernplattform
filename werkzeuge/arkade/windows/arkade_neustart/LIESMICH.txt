@@ -11,7 +11,7 @@ Neu gegenüber Nummer 11:
   Suchdrohne: leuchtet mit einem Lichtkegel nach unten. Wirst du gesehen, wird der Kegel rot, sie schießt und ruft
   Läufer und Krabbler in der Nähe herbei. Hinter hohen Kisten bist du im Schatten.
 - Zeit und Bestenliste: nach jedem Level stehen deine Zeit, die Bestzeit und dein Platz. Die Liste mit zehn ausgedachten
-  Gegnern steht im Einsatzbuch (Pause). Sie bleibt nur auf diesem Rechner. Während des Spiels läuft keine Uhr.
+  Mitspielern steht im Einsatzbuch (Pause). Sie bleibt nur auf diesem Rechner. Während des Spiels läuft keine Uhr.
 - Die Ergebnis-Tafel zählt die Stromzellen des Levels; die zehn aus der Truhe stehen extra dahinter.
 
 Starten
