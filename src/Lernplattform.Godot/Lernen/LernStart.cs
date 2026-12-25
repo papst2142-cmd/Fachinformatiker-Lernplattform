@@ -92,6 +92,7 @@ public partial class LernStart : Control
         await Bild();
         var startbild = SeitStart;
         _messung["startbild_ms"] = Ms(startbild);
+        KartenPruefen("start", _startKarten);
         if (Wert("--bild") is { } praefix)
         {
             Speichern(praefix + "_1_start.png");
@@ -824,7 +825,7 @@ public partial class LernStart : Control
         banner.AddChild(verlauf);
         var bannerText = AppStil.Stapel(6);
         bannerText.AddChild(AppStil.Text("Fachinformatiker Lernplattform", AppStil.Titel, true, F("on_accent")));
-        bannerText.AddChild(AppStil.Text("Lernen für die Abschlussprüfung, in der Stadt spielen oder ein Spiel in der Arkade", AppStil.Klein, false, F("on_accent")));
+        bannerText.AddChild(AppStil.Text(ArkadeListe.ImStartbildschirm ? "Lernen für die Abschlussprüfung, in der Stadt spielen oder ein Spiel in der Arkade" : "Lernen für die Abschlussprüfung oder in der Stadt spielen", AppStil.Klein, false, F("on_accent")));
         var bannerRand = new MarginContainer();
         foreach (var (seite, wert) in (ReadOnlySpan<(string, int)>)[("left", 20), ("right", 20), ("top", 18), ("bottom", 18)])
         {
@@ -837,12 +838,17 @@ public partial class LernStart : Control
         var karten = AppStil.Umbruch(14, 14);
         lernen = AppStil.Knopf("Lernen", true, p);
         spielen = AppStil.Knopf("Spielen", true, p);
-        karten.AddChild(StartKarte("LERNEN", "Lernen", "Prüfungstrainer, Karteikarten und Prüfungen", lernen));
-        karten.AddChild(StartKarte("SPIEL", "Spielen", "Die Stadt erkunden und Aufgaben lösen", spielen));
-        // EE-W11 (Nico 25.12. 14:55): dritte gleichwertige Wahl "Arkade" mit den fertigen Arkade-Spielen (LernStart.Arkade.cs)
-        var arkade = AppStil.Knopf("Arkade", true, p);
-        arkade.Pressed += ArkadeZeigen;
-        karten.AddChild(StartKarte(ArkadeSymbol, "Arkade", "Fertige Arkade-Spiele, jedes füllt den Bildschirm", arkade));
+        _startKarten.Clear();
+        karten.AddChild(StartKarte("LERNEN", "Lernen", "Prüfungstrainer, Karteikarten und Prüfungen", lernen, _startKarten));
+        karten.AddChild(StartKarte("SPIEL", "Spielen", "Die Stadt erkunden und Aufgaben lösen", spielen, _startKarten));
+        // EE-W11 (Nico 25.12. 14:55): dritte gleichwertige Wahl "Arkade" mit den fertigen Arkade-Spielen (LernStart.Arkade.cs);
+        // EE-W12 (Nico 15:57): nur bis Stadt 3, dann faellt sie hier weg (eine Stelle: ArkadeListe.ImStartbildschirm)
+        if (ArkadeListe.ImStartbildschirm)
+        {
+            var arkade = AppStil.Knopf("Arkade", true, p);
+            arkade.Pressed += ArkadeZeigen;
+            karten.AddChild(StartKarte(ArkadeSymbol, "Arkade", "Fertige Arkade-Spiele, jedes füllt den Bildschirm", arkade, _startKarten));
+        }
         stapel.AddChild(karten);
         lernen.CallDeferred(Control.MethodName.GrabFocus);
         // A 1.67.6 (EE-W8 A1): "Zurueck zur App" oben rechts ueber dem Startbildschirm, mittig zur Logo-Zeile (Rand 16, Logo 34 hoch),
@@ -860,11 +866,24 @@ public partial class LernStart : Control
     }
 
     /// <summary>Karte mit Kopf wie Schrift.KopfKarte (Strich 4 x 14 accent, Titel 11 fett accent), Symbol 40, Titel 16 fett, Zeile 12 muted, Knopf.</summary>
-    private Control StartKarte(string symbol, string titel, string zeile, Button knopf, string? kopfText = null)
+    private Control StartKarte(string symbol, string titel, string zeile, Button knopf, List<(Control Karte, Button Knopf)> reihe,
+        string? kopfText = null, string? bildPfad = null)
     {
         var p = _palette;
         Color F(string n) => AppStil.F(p, n);
         var inhalt = AppStil.Stapel(12);
+        // EE-W12 Fund 3: Kartenbild aus dem Spiel (Paket bringt karte.png mit), oben ueber die ganze Breite
+        if (bildPfad is not null && Image.LoadFromFile(bildPfad) is { } bild && !bild.IsEmpty())
+        {
+            inhalt.AddChild(new TextureRect
+            {
+                Texture = ImageTexture.CreateFromImage(bild),
+                CustomMinimumSize = new Vector2(0, 120),
+                ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize,
+                StretchMode = TextureRect.StretchModeEnum.KeepAspectCovered,
+                ClipContents = true,
+            });
+        }
         var kopf = new HBoxContainer();
         kopf.AddThemeConstantOverride("separation", 8);
         kopf.AddChild(new ColorRect { Color = F("accent"), CustomMinimumSize = new Vector2(4, 14), SizeFlagsVertical = SizeFlags.ShrinkCenter });
@@ -874,7 +893,9 @@ public partial class LernStart : Control
         zeileOben.AddThemeConstantOverride("separation", 12);
         zeileOben.AddChild(new TextureRect
         {
-            Texture = symbol == ArkadeSymbol ? LernSymbol.Automat(F("muted"), F("accent2"), F("card"), 40) : LernSymbol.Satz(symbol, F("muted"), F("accent2"), F("card"), 40),
+            Texture = symbol == ArkadeSymbol ? LernSymbol.Automat(F("muted"), F("accent2"), F("card"), 40)
+                : ArkadeListe.Spiele.Any(s => s.Symbol == symbol) ? LernSymbol.Spiel(symbol, F("muted"), F("accent2"), F("card"), 40)
+                : LernSymbol.Satz(symbol, F("muted"), F("accent2"), F("card"), 40),
             CustomMinimumSize = new Vector2(40, 40),
             ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize,
             StretchMode = TextureRect.StretchModeEnum.KeepAspectCentered,
@@ -886,12 +907,16 @@ public partial class LernStart : Control
         texte.AddChild(AppStil.Text(zeile, AppStil.Klein, false, F("muted")));
         zeileOben.AddChild(texte);
         inhalt.AddChild(zeileOben);
+        // EE-W12 Fund 1: Luecke schiebt den Knopf an den unteren Rand; die Karten einer Reihe sind gleich hoch (Umbruch fuellt die
+        // Reihenhoehe), so liegen die Knoepfe auch bei umbrochenem Text auf einer Linie (geprueft von KartenPruefen)
+        inhalt.AddChild(new Control { SizeFlagsVertical = SizeFlags.ExpandFill, MouseFilter = MouseFilterEnum.Ignore });
         knopf.SizeFlagsHorizontal = SizeFlags.ShrinkBegin;
         knopf.CustomMinimumSize = new Vector2(140, AppStil.KnopfHoehe);
         inhalt.AddChild(knopf);
         var karte = AppStil.Karte(inhalt, p);
         karte.SizeFlagsHorizontal = SizeFlags.ExpandFill;
         karte.CustomMinimumSize = new Vector2(KarteMinBreite, 0);
+        reihe.Add((karte, knopf));
         return karte;
     }
 }

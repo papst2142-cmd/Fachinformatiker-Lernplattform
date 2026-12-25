@@ -57,4 +57,50 @@ public sealed class ArkadeListeTests
             }
         }
     }
+
+    [Fact]
+    public void Symbole_JeSpielEigenes()
+    {
+        // EE-W12 Fund 3: jede Karte der Arkade-Liste hat ein eigenes Symbol, keins gleich dem Automaten des Startbildschirms
+        Assert.Equal(ArkadeListe.Spiele.Count, ArkadeListe.Spiele.Select(s => s.Symbol).Distinct(StringComparer.Ordinal).Count());
+        Assert.DoesNotContain(ArkadeListe.Spiele, s => s.Symbol is "ARKADE" or "AUTOMAT" or "");
+    }
+
+    [Fact]
+    public void Startbildschirm_BisStadt3()
+    {
+        // EE-W12 (Nico 15:57): der Eintrag "Arkade" bleibt im Startbildschirm, bis Stadt 3 kommt; dann hier und in ArkadeListe auf false
+        Assert.True(ArkadeListe.ImStartbildschirm);
+    }
+
+    [Fact]
+    public void KartenBild_NurWennImPaket()
+    {
+        var wurzel = Path.Combine(Path.GetTempPath(), "arkade_bild_" + Guid.NewGuid().ToString("N"));
+        var spiel = ArkadeListe.Spiele[1];
+        try
+        {
+            Assert.Null(ArkadeListe.KartenBild(wurzel, spiel));
+            var ordner = Directory.CreateDirectory(Path.Combine(wurzel, spiel.Kennung)).FullName;
+            File.WriteAllBytes(Path.Combine(ordner, ArkadeListe.KartenBildDatei), [1]);
+            Assert.Equal(Path.Combine(ordner, "karte.png"), ArkadeListe.KartenBild(wurzel, spiel));
+            Assert.Null(ArkadeListe.KartenBild(wurzel, ArkadeListe.Spiele[0]));
+        }
+        finally
+        {
+            Directory.Delete(wurzel, recursive: true);
+        }
+    }
+
+    [Fact]
+    public void KartenReihe_GleichHochUndKnoepfeAufEinerLinie()
+    {
+        // EE-W12 Fund 1: eine Reihe mit gleicher Hoehe und gleicher Knopf-Linie ist in Ordnung, auch mit Rundung bis 0,5 Bildpunkte
+        Assert.Null(KartenReihe.Fehler([new(100, 180, 240), new(100, 180, 240), new(100.2f, 180.4f, 240.3f)]));
+        // Handy hochkant: jede Karte eine eigene Reihe, Hoehen duerfen sich unterscheiden
+        Assert.Null(KartenReihe.Fehler([new(100, 180, 240), new(294, 210, 470), new(518, 160, 620)]));
+        // Gegenproben wie der Fund am Tablet: Arkade-Text bricht um, Karte hoeher bzw. Knopf tiefer
+        Assert.Contains("ungleich hoch", KartenReihe.Fehler([new(100, 180, 240), new(100, 180, 240), new(100, 200, 260)]));
+        Assert.Contains("nicht auf einer Linie", KartenReihe.Fehler([new(100, 200, 240), new(100, 200, 240), new(100, 200, 260)]));
+    }
 }

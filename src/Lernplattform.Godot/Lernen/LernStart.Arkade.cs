@@ -7,7 +7,7 @@ namespace Lernplattform.GodotLernen;
 /// <summary>
 /// Weisung EE-W11 (Nico 25.12.2026 14:55, U1 Geruest): dritte Wahl "Arkade" des Startbildschirms. Die Seite zeigt die FERTIGEN
 /// Arkade-Spiele aus <see cref="ArkadeListe.Spiele"/>; ein Spiel fuellt den Bildschirm (Szene im selben Programm, kein zweiter Prozess),
-/// danach geht es zurueck zum Startbildschirm. Gleiches Muster wie spaeter der Automat in der Arkadehalle (Stadt 3).
+/// danach geht es zurueck zur Arkade-Liste (EE-W12, Nico 15:57). Gleiches Muster wie spaeter der Automat in der Arkadehalle (Stadt 3).
 /// <para>Schalter nach <c>--</c>: <c>--arkade</c> (Seite gleich zeigen, fuer Bilder), <c>--arkade-pakete &lt;ordner&gt;</c> (Ordner der
 /// Pakete, Vorgabe <c>arkade/</c> neben dem Programm).</para>
 /// </summary>
@@ -26,6 +26,8 @@ public partial class LernStart
     public static Func<ArkadeEintrag, string, Node, Action, bool>? SpielStarten { get; set; }
 
     private Control? _arkadeSeite;
+    private readonly List<(Control Karte, Button Knopf)> _startKarten = [];
+    private readonly List<(Control Karte, Button Knopf)> _arkadeKarten = [];
     private Label? _arkadeHinweis;
 
     private bool ArkadeSichtbar => _arkadeSeite is { Visible: true };
@@ -47,6 +49,26 @@ public partial class LernStart
             _start.Visible = false;
         }
         GD.Print("LERNPROBE seite=arkade");
+        _ = ArkadeKartenPruefen();
+    }
+
+    private async Task ArkadeKartenPruefen()
+    {
+        await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
+        await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
+        KartenPruefen("arkade", _arkadeKarten);
+    }
+
+    /// <summary>
+    /// EE-W12 Fund 1: Karten einer Reihe gleich hoch, Knoepfe auf einer Linie (<see cref="KartenReihe"/>). Zeile
+    /// <c>LERNPROBE karten &lt;name&gt; gleich</c> oder <c>LERNPROBE FEHLER karten &lt;name&gt;: ...</c> (die Bilder-Probe wertet sie aus).
+    /// </summary>
+    private static void KartenPruefen(string name, List<(Control Karte, Button Knopf)> reihe)
+    {
+        var lagen = reihe.Where(k => k.Karte.IsVisibleInTree())
+            .Select(k => new KartenLage(k.Karte.GlobalPosition.Y, k.Karte.Size.Y, k.Knopf.GlobalPosition.Y)).ToList();
+        var fehler = lagen.Count == 0 ? "keine Karten sichtbar" : KartenReihe.Fehler(lagen);
+        GD.Print(fehler is null ? $"LERNPROBE karten {name} gleich ({lagen.Count} Karten)" : $"LERNPROBE FEHLER karten {name}: {fehler}");
     }
 
     /// <summary>Von der Arkade-Seite zurueck zum Startbildschirm; false = die Arkade-Seite war nicht offen.</summary>
@@ -101,7 +123,7 @@ public partial class LernStart
         zurueck.Pressed += () => ArkadeZurueck();
         kopf.AddChild(zurueck);
         stapel.AddChild(kopf);
-        stapel.AddChild(AppStil.Text("Wähle ein Spiel. Es füllt den ganzen Bildschirm; danach geht es zurück zum Startbildschirm.", AppStil.Klein, false, F("muted")));
+        stapel.AddChild(AppStil.Text("Wähle ein Spiel. Es füllt den ganzen Bildschirm; danach kommst du zurück zu dieser Liste.", AppStil.Klein, false, F("muted")));
         var karten = AppStil.Umbruch(14, 14);
         var pakete = ArkadePakete();
         Button? erster = null;
@@ -112,7 +134,7 @@ public partial class LernStart
             knopf.Disabled = !da;
             knopf.Pressed += () => SpielStarten_(spiel, pakete);
             erster ??= da ? knopf : null;
-            karten.AddChild(StartKarte(ArkadeSymbol, spiel.Titel, spiel.Zeile, knopf, spiel.Art));
+            karten.AddChild(StartKarte(spiel.Symbol, spiel.Titel, spiel.Zeile, knopf, _arkadeKarten, spiel.Art, ArkadeListe.KartenBild(pakete, spiel)));
             GD.Print("LERNPROBE arkade spiel=" + spiel.Kennung + " paket=" + (da ? "da" : "fehlt"));
         }
         stapel.AddChild(karten);
@@ -130,15 +152,12 @@ public partial class LernStart
         buehne.SetAnchorsPreset(LayoutPreset.FullRect);
         AddChild(buehne);
         _arkadeSeite!.Visible = false;
+        // EE-W12 (Nico 15:57): nach dem Spiel zurueck zur Arkade-Liste, dort das naechste Spiel waehlen
         void Rueckweg()
         {
             buehne.QueueFree();
-            _arkadeSeite!.Visible = false;
-            if (_start is not null)
-            {
-                _start.Visible = true;
-            }
-            GD.Print("LERNPROBE arkade ende=" + spiel.Kennung + " seite=start");
+            _arkadeSeite!.Visible = true;
+            GD.Print("LERNPROBE arkade ende=" + spiel.Kennung + " seite=arkade");
         }
         if (SpielStarten?.Invoke(spiel, pakete, buehne, Rueckweg) == true)
         {
