@@ -7,6 +7,8 @@
 # A 1.67.7) haengen: endet eine Gegenprobe, trifft die Probe den Fall nicht mehr (falsches Gruen) und ist rot.
 # Braucht Xvfb mit -noreset (xvfb-run -a -s "-screen 0 1280x800x24 -noreset"), mesa-vulkan-drivers, python-xlib.
 # Zeilen: ENDEPROBE <art> <nr>: endet|HAENGT nach <ms> | rc | Zustand beim X; zum Schluss Spannweite und Zahl der Abstuerze (SL 641).
+# GU-45bj 2a: das Spiel laeuft mit --schlange-messen (meldet SCHLANGE voll|leer); das X kommt erst bei voller Schlange, und jeder Lauf
+# (Probe und Gegenprobe) zaehlt nur mit "GODOTENDE schlange=voll", sonst rot "Fall nicht getroffen" (vorher hing das vom Rechnertempo ab).
 set -uo pipefail
 G=$(realpath "$1"); aus=$(realpath -m "$2"); N=${3:-12}; S=${4:-10}; M=${5:-3}
 HIER=$(cd "$(dirname "$0")" && pwd)
@@ -41,9 +43,16 @@ lauf() { # art nr schalter...
   # schon leer und auch Godot ohne Leeren endet, die Probe traefe den Fall dann nicht)
   rm -rf "$VORRAT/shader_cache" "$VORRAT/vulkan" "$HOME/.cache/mesa_shader_cache" "$HOME/.cache/mesa_shader_cache_db"
   renderer
-  stdbuf -oL -eL "$G" --resolution 1280x720 -- --austausch "$d" "$@" > "$d/godot.log" 2>&1 &
+  stdbuf -oL -eL "$G" --resolution 1280x720 -- --austausch "$d" --schlange-messen "$@" > "$d/godot.log" 2>&1 &
   pid=$!
   sleep "$S"
+  # GU-45bj 2a: das X erst, wenn das Spiel meldet, dass die Schlange voll ist (letzte Zeile SCHLANGE = voll), hoechstens 30 s warten;
+  # sonst trotzdem schliessen, der Lauf ist dann rot "Fall nicht getroffen" (Pruefung unten an der Zeile GODOTENDE schlange=...)
+  for _ in $(seq 1 600); do
+    [ "$(grep -aoE '^SCHLANGE (voll|leer)' "$d/godot.log" | tail -n 1)" = "SCHLANGE voll" ] && break
+    kill -0 $pid 2>/dev/null || break
+    sleep 0.05
+  done
   x=$(python3 -I "$HIER/fenster_x.py" schliessen $pid 2>&1 | tail -n 1)
   zust=$(grep -a LADEBILD "$d/godot.log" | tail -n 1 | grep -oE 'zustand=[a-z]+')
   t1=$(date +%s%N); rc=HAENGT
@@ -55,7 +64,11 @@ lauf() { # art nr schalter...
     echo "ENDEPROBE $art $nr: HAENGT (Prozess 20 s nach dem X noch da) | X $x | ${zust:-zustand=?}"
   else
     [ "$rc" = 139 ] && absturz=$((absturz + 1))
-    echo "ENDEPROBE $art $nr: endet nach $ms ms | rc $rc | X $x | ${zust:-zustand=?} | $(grep -aoE 'GODOTENDE [a-z_]+( ms=[0-9]+)?' "$d/godot.log" | tail -n 1)"
+    echo "ENDEPROBE $art $nr: endet nach $ms ms | rc $rc | X $x | ${zust:-zustand=?} | $(grep -aoE 'GODOTENDE [a-z_]+( ms=[0-9]+)?' "$d/godot.log" | tail -n 1) | $(grep -aoE 'GODOTENDE schlange=[a-z]+ wartet_ms=[0-9]+' "$d/godot.log" | tail -n 1)"
+  fi
+  # GU-45bj 2a: Probe und Gegenprobe zaehlen nur, wenn die Schlange beim X nachweislich voll war (sonst trifft der Lauf den Fall nicht)
+  if ! grep -aq "^GODOTENDE schlange=voll" "$d/godot.log"; then
+    echo "FEHLER: $art $nr: Fall nicht getroffen, Schlange beim X nicht voll ($(grep -aoE 'GODOTENDE schlange=[a-z]+ wartet_ms=[0-9]+' "$d/godot.log" | tail -n 1))"; rot=1
   fi
   pkill -9 -f -- "--austausch $d" 2>/dev/null
   # falsches Gruen verhindern: der gemessene Prozess muss selbst mit Vulkan spielen (kein Neustart in einen anderen Grafikweg,

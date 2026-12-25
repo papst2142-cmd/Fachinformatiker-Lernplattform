@@ -135,9 +135,28 @@ jobs:
       - name: Ende-Probe (Fenster-X unter Vulkan, GodotEnde)
         run: |
           set -euo pipefail
-          sudo apt-get install -y -q gdb > /dev/null
-          python3 -m pip install -q python-xlib==0.33
+          # GU-45bj 1a: python-xlib aus dem System-Paket (pip als Benutzer runner legt es nach ~/.local, das python3 -I nicht sieht)
+          sudo apt-get install -y -q gdb python3-xlib > /dev/null
           xvfb-run -a -s "-screen 0 1280x800x24 -noreset" bash werkzeuge/godot/endeprobe.sh ausgabe/godot/linux/Spiel ausgabe/endeprobe 12 10 3
+      # GU-45bj 3 (SL 643): bei Rot die letzten 200 Zeilen des Godot-Protokolls jeder Runde bzw. jedes roten Laufs direkt ins Job-Log
+      # (die Artefakte kann die Fachaufsicht nicht laden). Nur Ausgabe.
+      - name: Godot-Protokolle bei Rot ins Job-Log (SL 643)
+        if: failure()
+        run: |
+          for f in ausgabe/starttest_export/runde*.log ausgabe/starttest/runde*.log; do
+            [ -f "$f" ] || continue
+            echo "===== $f (letzte 200 Zeilen)"; tail -n 200 "$f" | cut -c1-400
+          done
+          for d in ausgabe/endeprobe/*/; do
+            [ -f "$d/godot.log" ] || continue
+            [ "$(basename "$d")" = vorlauf ] && continue
+            # gruene Laeufe auslassen: Schlange beim X voll und Probe endete bzw. Gegenprobe hing (stapel.txt nur bei Haengern)
+            case "$(basename "$d")" in probe_*) [ -f "$d/stapel.txt" ] || ! grep -aq "^GODOTENDE schlange=voll" "$d/godot.log" || continue;;
+              gegenprobe_*) [ ! -f "$d/stapel.txt" ] || ! grep -aq "^GODOTENDE schlange=voll" "$d/godot.log" || continue;; esac
+            echo "===== $d/godot.log (letzte 200 Zeilen)"; tail -n 200 "$d/godot.log" | cut -c1-400
+            [ -f "$d/stapel.txt" ] && { echo "===== $d/stapel.txt"; head -n 120 "$d/stapel.txt" | cut -c1-300; }
+          done
+          true
       - name: Probe-Schluessel (nur fuer Probe-APKs dieses Laufs)
         uses: actions/cache@v5
         with:

@@ -18,7 +18,56 @@ public static class GodotEnde
     /// <summary>Schalter nur fuer die Gegenprobe der Ende-Probe (Job godot_spiel): ohne Leeren, Godot haengt dann wie vorher.</summary>
     public const string OhneLeerenSchalter = "--ende-ohne-leeren";
 
+    /// <summary>Schalter nur fuer die Ende-Probe (Weisung GU-45bj 2a): Stand der Schlange messen und melden (<see cref="SchlangenStand"/>),
+    /// damit die Probe das X erst bei voller Schlange sendet und die Gegenprobe nur zaehlt, wenn sie beim X voll war.</summary>
+    public const string SchlangeMessenSchalter = "--schlange-messen";
+
     private static bool _laeuft;
+    private static SchlangenStand? _schlange;
+    private static readonly System.Diagnostics.Stopwatch SchlangeUhr = new();
+    private static long _schlangeErledigtTicks = -1;
+
+    /// <summary>
+    /// Nur mit <see cref="SchlangeMessenSchalter"/>: je Bild genau einen eigenen leeren Auftrag niedrigen Vorrangs anstehen lassen und
+    /// beim Wechsel <c>SCHLANGE voll|leer wartet_ms=...</c> ausgeben. Ohne Schalter tut es nichts. Einmal beim Start aufrufen.
+    /// </summary>
+    public static void SchlangeMessenFallsVerlangt(SceneTree baum)
+    {
+        if (_schlange is not null || Array.IndexOf(OS.GetCmdlineUserArgs(), SchlangeMessenSchalter) < 0)
+        {
+            return;
+        }
+        _schlange = new SchlangenStand();
+        SchlangeUhr.Start();
+        baum.ProcessFrame += SchlangeBild;
+        GD.Print("SCHLANGE messen ab_ms=" + VollGrenze());
+    }
+
+    private static string VollGrenze() => SchlangenStand.VollAbMs.ToString(System.Globalization.CultureInfo.InvariantCulture);
+
+    private static double SchlangeJetztMs() => SchlangeUhr.Elapsed.TotalMilliseconds;
+
+    private static void SchlangeBild()
+    {
+        if (_schlange is null || _laeuft)
+        {
+            return;
+        }
+        var t = Interlocked.Read(ref _schlangeErledigtTicks);
+        double? erledigt = t >= 0 ? t * 1000.0 / System.Diagnostics.Stopwatch.Frequency : null;
+        var zeile = _schlange.Bild(SchlangeJetztMs(), erledigt);
+        if (zeile is not null)
+        {
+            GD.Print(zeile);
+        }
+        if (!_schlange.Offen)
+        {
+            Interlocked.Exchange(ref _schlangeErledigtTicks, -1);
+            _schlange.Angestellt(SchlangeJetztMs());
+            WorkerThreadPool.AddTask(Callable.From(() => Interlocked.Exchange(ref _schlangeErledigtTicks, SchlangeUhr.ElapsedTicks)),
+                highPriority: false, description: "GodotEnde Schlange messen");
+        }
+    }
 
     /// <summary>
     /// Haelt Zeichnen und Verarbeitung an und beendet Godot mit <paramref name="code"/> im naechsten Bild, nachdem die Schlange der
@@ -34,6 +83,10 @@ public static class GodotEnde
             return;
         }
         _laeuft = true;
+        if (_schlange is not null)
+        {
+            GD.Print("GODOTENDE " + _schlange.Ende(SchlangeJetztMs()));
+        }
         var ohneLeeren = Array.IndexOf(OS.GetCmdlineUserArgs(), OhneLeerenSchalter) >= 0;
         if (ohneLeeren)
         {

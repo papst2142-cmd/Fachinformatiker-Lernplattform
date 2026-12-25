@@ -59,6 +59,8 @@ public partial class Haupt : StadtBild
         // A 1.67.7 (GU-45bh): das Fenster-X beendet nicht Godot selbst, sondern ueber GodotEnde (Schlange der Hilfsarbeiter leeren, sonst
         // haengt Godot unter Vulkan beim Beenden); siehe _Notification in Haupt.Austausch.cs
         GetTree().AutoAcceptQuit = false;
+        // GU-45bj 2a: nur fuer die Ende-Probe (Schalter --schlange-messen) den Stand der Schlange melden, sonst nichts
+        GodotEnde.SchlangeMessenFallsVerlangt(GetTree());
         // Patch 2a (SL 631): Controller abgezogen = alles los
         Input.JoyConnectionChanged += ControllerVerbindung;
         if (AustauschStart())
