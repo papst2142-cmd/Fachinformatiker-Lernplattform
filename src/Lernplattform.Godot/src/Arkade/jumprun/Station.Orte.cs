@@ -55,11 +55,14 @@ internal sealed partial class Station
         "kuehl" => (new("86a4bc"), 7),
         "torhalle" => (new("94828a"), 9),
         "kern" => (new("8a7a90"), 10.5f),
+        "kantine" => (new("d9c6a4"), 6),
+        "zimmer_falk" or "zimmer_tarek" or "zimmer_mira" or "zimmer_n" => (new("c9c2b6"), 6.4f),
+        "kapseln" => (new("a3aec4"), 10),
         _ => throw new FormatException("Unbekannter Ort: " + art),
     };
 
     /// <summary>So weit steht die Kamera weg: in großen Raeumen weiter, damit man sie sieht.</summary>
-    public float Abstand(float x) => OrtBei(x).Art switch { "halle" or "kran" or "verlade" or "tank" or "kuppel" or "meiler" or "torhalle" or "kern" => 30.5f, _ => 27 };
+    public float Abstand(float x) => OrtBei(x).Art switch { "halle" or "kran" or "verlade" or "tank" or "kuppel" or "meiler" or "torhalle" or "kern" or "kapseln" => 30.5f, _ => 27 };
 
     private Ort OrtBei(float x) => _orte.FirstOrDefault(o => x < o.Bis) ?? _orte[^1];
 
@@ -201,6 +204,15 @@ internal sealed partial class Station
                 break;
             case "kern":
                 Kernraum(o, von, bis);
+                break;
+            case "kantine":
+                Kantine(o, von, bis);
+                break;
+            case "zimmer_falk" or "zimmer_tarek" or "zimmer_mira" or "zimmer_n":
+                Zimmer(o, von, bis);
+                break;
+            case "kapseln":
+                Kapselhalle(o, von, bis);
                 break;
         }
         if (o.Decke > 0)
