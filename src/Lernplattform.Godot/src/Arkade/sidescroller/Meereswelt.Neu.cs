@@ -22,8 +22,8 @@ public sealed partial class Meereswelt
     /// <summary>Spielfiguren der neuen Gefahren und Gegner: bei Nacht nie ganz dunkel.</summary>
     private static readonly (string Name, int Zahl)[] NeueFiguren =
     [
-        ("zapfen", 10), ("kruste", 8), ("frost", 110), ("kiel", 2), ("bims", 10), ("koeder_klein", 6), ("koederlicht", 8), ("welle", 6), ("schiffsschraube", 2), ("baggerkopf", 2),
-        ("eisberg", 1), ("riss", 3), ("brocken", 8), ("schlot_gross", 3), ("deckel", 3), ("deckel_zu", 3), ("lavabombe", 8), ("faenger", 1), ("kiefer", 1), ("krake", 1), ("tentakel", 140), ("saugnapf", 60),
+        ("zapfen", 10), ("kruste", 8), ("frost", 16), ("kiel", 2), ("bims", 10), ("koeder_klein", 6), ("koederlicht", 8), ("welle", 6), ("schiffsschraube", 2), ("baggerkopf", 2),
+        ("eisberg", 1), ("riss", 3), ("brocken", 20), ("schlot_gross", 3), ("deckel", 3), ("deckel_zu", 3), ("lavabombe", 8), ("faenger", 1), ("kiefer", 1), ("krake", 1), ("tentakel", 180), ("saugnapf", 60),
         ("auge", 2), ("spalte", 5), ("geroell", 4), ("rauch", 90),
     ];
 
@@ -183,7 +183,7 @@ public sealed partial class Meereswelt
         }
     }
 
-    /// <summary>Jeder gezeichnete Eisfinger muss oben in der gezeichneten Eisdecke stecken (oberstes Glied ueber ihrer Unterkante).</summary>
+    /// <summary>Jeder gezeichnete Eisfinger muss oben in der gezeichneten Eisdecke stecken (sein oberes Ende ueber ihrer Unterkante).</summary>
     private void EisPruefen(float oberstesGlied, float spitze, float grund)
     {
         _eisBilder++;
@@ -198,33 +198,32 @@ public sealed partial class Meereswelt
     }
 
     /// <summary>
-    /// Massiver Eiszapfen (ARK-52): oben ein breiter Ansatz in der Eisdecke, darunter ueberlappende Eisbloecke, deren Breite genau
-    /// <see cref="Regeln.ZapfenHalb"/> folgt (so weit macht er lahm); <paramref name="zerfall"/> 0 bis 1 = vom Schallring zerschlagen.
+    /// Eiszapfen (ARK-52, ARK-57 Punkt 3): ein Netz, oben breit in der Eisdecke, spitz nach unten; in y auf seine Laenge gestreckt, so folgt die
+    /// Breite genau <see cref="Regeln.ZapfenHalb"/> (so weit macht er lahm). <paramref name="zerfall"/> 0 bis 1 = vom Schallring zerschlagen: er
+    /// bricht ab, kippt, sinkt und zerfaellt in Splitter.
     /// </summary>
     private void EiszapfenZeigen(Regeln r, float x, float oben, float spitze, float zerfall)
     {
-        var lang = Mathf.Max(0.3f, oben - spitze);
-        var glieder = Mathf.Max(1, Mathf.CeilToInt(lang / 0.9f));
-        var schritt = lang / glieder;
-        for (var k = 0; k <= glieder; k++)
+        // der Kragen des Netzes reicht 0,12 ueber den Ursprung: oben = Eisdecke + 0,3 setzt den Ursprung genau an die Unterkante der Decke
+        var decke = oben - 0.3f;
+        var lang = Mathf.Max(0.3f, decke - spitze);
+        var drehen = new Basis(Vector3.Up, x * 0.7f);
+        var ort = new Vector3(x, decke, 0.1f);
+        var gross = Vector3.One;
+        if (zerfall > 0)
         {
-            // k = 0: der breite, flache Ansatz an der Decke; danach Bloecke, deren letzter mit seiner Unterkante genau auf der Spitze endet.
-            // Das Glied ist oben 1,0 und unten 0,8 breit: oben genau die Breite an seiner Oberkante, die Unterkante liegt knapp innerhalb.
-            var y = k == 0 ? oben + 0.15f : oben - (schritt * (k - 1));
-            var breit = k == 0 ? 3.0f : 2f * Regeln.ZapfenHalb((r.Eisdecke - y) / Mathf.Max(0.3f, r.Eisdecke - spitze));
-            var hoch = k == 0 ? 0.8f : schritt;
-            var drehen = new Basis(Vector3.Up, (k * 0.35f) + x);
-            var ort = new Vector3(x, y, 0.1f);
-            if (zerfall > 0)
+            var seite = Mathf.Sin(x) < 0 ? -1f : 1f;
+            ort += new Vector3(seite * 0.6f * zerfall, -3f * zerfall * zerfall, 0);
+            drehen = new Basis(Vector3.Back, seite * 1.2f * zerfall) * drehen;
+            gross *= 1f - (0.8f * zerfall);
+            for (var i = 0; i < 6; i++)
             {
-                var seite = Mathf.Sin((k * 5.3f) + x);
-                ort += new Vector3(seite * 1.4f * zerfall, -3f * zerfall * zerfall, Mathf.Cos(k * 3.7f) * 0.6f * zerfall);
-                drehen = new Basis(Vector3.Back, seite * 3f * zerfall) * drehen;
-                breit *= 1f - zerfall;
-                hoch *= 1f - zerfall;
+                var w = (i * 1.05f) + x;
+                var p = new Vector3(x + (Mathf.Cos(w) * 1.8f * zerfall), decke - (lang * (0.2f + (0.13f * i))) - (2f * zerfall * zerfall), 0.3f + (Mathf.Sin(w) * 0.4f));
+                _scharen["brocken"].Dazu(new Transform3D(new Basis(Vector3.Back, w + (zerfall * 6f)).Scaled(Vector3.One * 0.12f * (1f - zerfall)), p), Colors.White);
             }
-            _scharen["frost"].Dazu(new Transform3D(drehen.Scaled(new Vector3(breit, hoch, breit)), ort), Colors.White);
         }
+        _scharen["frost"].Dazu(new Transform3D(drehen.Scaled(new Vector3(gross.X, lang * gross.Y, gross.Z)), ort), Colors.White);
     }
 
     public string EisErgebnis() => $"EISFINGER Finger-Bilder {_eisBilder} lose unter der Decke {_eisLuecken} | bis zum Grund {_eisAmGrund}";
@@ -601,31 +600,37 @@ public sealed partial class Meereswelt
             }
             Licht(koerper + new Vector3(0, 0.3f, 2.4f), Warngelb, 2.4f, 0.6f + (0.15f * Mathf.Sin(_zeit * 3f)));
         }
-        var fuss = koerper + new Vector3(0, -1.6f, 0.9f);
-        // vier freie Arme ringeln sich um den Kopf wie im Konzept (halten nichts, nur Gestalt)
+        // alle Arme setzen unten am Kopf an (unter dem Kranz), dick am Ansatz, spitz am Ende (Konzept SS-12 Bild 11)
+        Vector3 Ansatz(float x) => koerper + new Vector3(x, -1.6f, 0.9f);
+        // vier freie Arme: zwei seitlich hoch, zwei flach ueber den Grund, jede Spitze rollt sich ein; sie halten nichts, nur Gestalt
         for (var i = 0; i < 4; i++)
         {
             var seite = i % 2 == 0 ? 1f : -1f;
             var oben = i < 2;
             var wiegt = Mathf.Sin((_zeit * 0.9f) + (i * 1.7f));
-            var ende = oben
-                ? new Vector3(seite * (4.2f + (0.4f * wiegt)), 2.4f + (0.6f * wiegt), -0.6f)
-                : new Vector3(seite * (3.6f + (0.3f * wiegt)), -1.3f + (0.25f * wiegt), -0.3f);
-            Arm(koerper + new Vector3(seite * 1.1f, -1.2f, 0.2f), koerper + ende, 0.9f, false);
+            var (richtung, laenge, biegung, rollt) = oben ? (-0.35f, 6.5f, 0.28f, 2.0f) : (-1.0f, 5.5f, 0.32f, 1.8f);
+            FreierArm(Ansatz(seite * (oben ? 1.3f : 0.6f)), seite, richtung + (0.06f * Mathf.Sin((_zeit * 0.7f) + i)), laenge, biegung + (0.05f * wiegt), rollt, 1.5f);
+        }
+        // losgelassene Arme schwingen zurueck nach oben und rollen sich ein (die letzten zwei, mehr Arme hat sie nicht frei)
+        foreach (var arm in b.Arme.Where(a => a.Los || b.Zustand == BossZustand.Besiegt).TakeLast(2))
+        {
+            var w = Mathf.Sin(_zeit + arm.X);
+            FreierArm(Ansatz(-0.3f), -1f, 0.2f + (0.1f * w), 5f, 0.35f, 2.2f, 1.3f);
         }
         foreach (var arm in b.Arme)
         {
-            var kabel = new Vector3(arm.X, _abschnitt.KabelHoehe(arm.X), 0.25f);
             if (arm.Los || b.Zustand == BossZustand.Besiegt)
             {
-                // losgelassen: der Arm schwingt zurueck nach oben
-                Arm(fuss, fuss + new Vector3(-2.2f, 1.6f + Mathf.Sin(_zeit + arm.X), 0.2f), 0.7f, false);
                 continue;
             }
+            var kabel = new Vector3(arm.X, _abschnitt.KabelHoehe(arm.X), 0.25f);
             // ein Arm, der eben zugreift, schiesst erst heran (Da laeuft ab dem Zugriff)
             var greift = Mathf.Clamp(arm.Da, 0f, 1f);
             var ruck = Mathf.Sin((_zeit * 2.2f) + arm.X) * 0.15f;
-            Arm(fuss, fuss.Lerp(kabel + new Vector3(0.6f, 0.35f + ruck, 0), greift), 0.95f, false);
+            var von = Ansatz(-0.3f);
+            var bis = von.Lerp(kabel + new Vector3(0.6f, 0.35f + ruck, 0), greift);
+            // erst nach unten aus dem Kranz, dann im Bogen zum Kabel
+            ArmKette(Bogen(von, von + new Vector3(-0.4f, -2.2f, 0), bis + new Vector3(1.6f, 1.2f, 0), bis), 1.4f, 0.55f);
             if (greift < 1f)
             {
                 continue;
@@ -645,7 +650,9 @@ public sealed partial class Meereswelt
             var boden = new Vector3(b.SchlagX, _abschnitt.KabelHoehe(b.SchlagX), 0.2f);
             var oben = boden + new Vector3(0.4f, 6.5f, 0);
             var spitze = b.Schlag < warnung ? oben + new Vector3(0, Mathf.Sin(_zeit * 10f) * 0.2f, 0) : boden.Lerp(oben, Mathf.Clamp((b.Schlag - warnung) * 1.4f, 0f, 1f));
-            Arm(fuss, spitze, 0.85f, true);
+            var ansatz = Ansatz(0.3f);
+            ArmKette(Bogen(ansatz, ansatz + new Vector3(-0.6f, -2.4f, 0), spitze + new Vector3(2.4f, -1.4f, 0), spitze), 1.4f, 0.15f);
+            Licht(spitze + new Vector3(0, 0, 0.5f), Warnrot, 2.6f, 0.6f + (0.35f * Mathf.Sin(_zeit * 14f)));
             if (b.Schlag < warnung)
             {
                 // sein Schatten am Grund zeigt, wo er gleich zuschlaegt
@@ -685,27 +692,66 @@ public sealed partial class Meereswelt
         }
     }
 
-    /// <summary>Fangarm aus Gliedern von <paramref name="von"/> nach <paramref name="bis"/>, leicht gebogen; mit roter Spitze, wenn er gleich zuschlaegt.</summary>
-    private void Arm(Vector3 von, Vector3 bis, float dick, bool rot)
+    private const int ArmGlieder = 18;
+
+    /// <summary>
+    /// Freier Fangarm: waechst ab <paramref name="ansatz"/> in <paramref name="richtung"/> (Bogenmass, fuer die rechte Seite; <paramref name="seite"/> -1
+    /// spiegelt), biegt sich gleichmaessig und rollt die Spitze ein (Kruemmung waechst zur Spitze hin mit der dritten Potenz). Glieder werden zur
+    /// Spitze hin kuerzer, damit auch die enge Rolle rund bleibt.
+    /// </summary>
+    private void FreierArm(Vector3 ansatz, float seite, float richtung, float laenge, float biegung, float rollt, float dick)
     {
-        var strecke = bis - von;
-        var glieder = Mathf.Clamp((int)(strecke.Length() / 0.8f), 3, 12);
-        var bogen = strecke.Cross(Vector3.Back).Normalized() * strecke.Length() * 0.12f;
-        var vorher = von;
-        for (var i = 1; i <= glieder; i++)
+        var punkte = new Vector3[ArmGlieder + 1];
+        punkte[0] = ansatz;
+        var summe = 0f;
+        for (var i = 0; i < ArmGlieder; i++)
         {
-            var t = i / (float)glieder;
-            var punkt = von + (strecke * t) + (bogen * Mathf.Sin(t * Mathf.Pi)) + (Vector3.Up * Mathf.Sin((_zeit * 2f) + (t * 5f)) * 0.15f * t);
+            summe += 0.25f + (0.75f * (1f - ((i + 0.5f) / ArmGlieder)));
+        }
+        var (w, weg) = (richtung, 0f);
+        for (var i = 0; i < ArmGlieder; i++)
+        {
+            var ds = laenge * (0.25f + (0.75f * (1f - ((i + 0.5f) / ArmGlieder)))) / summe;
+            var s = (weg + (ds / 2f)) / laenge;
+            w += (biegung + (rollt * s * s * s)) * ds;
+            weg += ds;
+            punkte[i + 1] = punkte[i] + new Vector3(Mathf.Cos(w) * seite * ds, Mathf.Sin(w) * ds, 0);
+        }
+        ArmKette(punkte, dick, 0.1f);
+    }
+
+    /// <summary>Punkte auf einer kubischen Bezier-Kurve (Arme mit festem Ziel: Halten am Kabel, Schlagen).</summary>
+    private static Vector3[] Bogen(Vector3 a, Vector3 b, Vector3 c, Vector3 d)
+    {
+        var punkte = new Vector3[ArmGlieder + 1];
+        for (var i = 0; i <= ArmGlieder; i++)
+        {
+            var t = i / (float)ArmGlieder;
+            var u = 1f - t;
+            punkte[i] = (u * u * u * a) + (3f * u * u * t * b) + (3f * u * t * t * c) + (t * t * t * d);
+        }
+        return punkte;
+    }
+
+    /// <summary>Fangarm aus Gliedern entlang der Punkte: <paramref name="dick"/> am Ansatz, zur Spitze hin auf <paramref name="ende"/> davon; wiegt leicht.</summary>
+    private void ArmKette(Vector3[] punkte, float dick, float ende)
+    {
+        var n = punkte.Length - 1;
+        var vorher = punkte[0];
+        for (var i = 1; i <= n; i++)
+        {
+            var t = (i - 0.5f) / n;
+            var punkt = punkte[i] + (Vector3.Up * Mathf.Sin((_zeit * 2f) + (t * 5f)) * 0.12f * t);
             var stueck = punkt - vorher;
+            if (stueck.LengthSquared() < 1e-6f)
+            {
+                continue;
+            }
             var x = stueck.Normalized();
             var y = Vector3.Back.Cross(x).Normalized();
-            var gross = dick * (1.1f - (0.6f * t));
+            var gross = dick * (ende + ((1f - ende) * Mathf.Pow(1f - t, 1.1f)));
             _scharen["tentakel"].Dazu(new Transform3D(new Basis(x * stueck.Length(), y * gross, Vector3.Back * gross), vorher), Colors.White);
             vorher = punkt;
-        }
-        if (rot)
-        {
-            Licht(bis + new Vector3(0, 0, 0.5f), Warnrot, 2.6f, 0.6f + (0.35f * Mathf.Sin(_zeit * 14f)));
         }
     }
 

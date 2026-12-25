@@ -87,46 +87,58 @@ public static partial class Modelle
         return n;
     }
 
-    /// <summary>Ein Glied des kriechenden Frosts: gezackte Eisnadeln, aneinandergehaengt bis zur Spitze.</summary>
     /// <summary>
-    /// Ein Glied des Eiszapfens (ARK-52): kantiger, geschlossener Eisblock, oben 1 m breit, unten 0,8, 1,1 m hoch (Ursprung oben, haengt nach -y).
-    /// Die Meereswelt stapelt die Glieder ueberlappend und immer schmaler von der Eisdecke bis zur Spitze: so entsteht eine massive Eissaeule.
-    /// Weiss-blaeulich mit hellen Kanten, ohne Leuchten (Farbregel: leuchtendes Weiss-Hellblau = Minenziel).
+    /// Der wachsende Eiszapfen (ARK-52, ARK-57 Punkt 3) als EIN Netz: Ursprung an der Eisdecke, die Spitze genau bei y = -1; die Meereswelt streckt
+    /// ihn in y auf seine Laenge. Der Halbmesser folgt <c>Regeln.ZapfenHalb(u)</c> = 1,1 * (1 - 0,88 * u^1,8) (u = 0 Decke bis 1 Spitze; so weit
+    /// macht er lahm) und bleibt immer innerhalb davon: oben breit in der Decke, unten spitz. Waagrechte Wuelste wie bei echtem Eis, oben
+    /// blauer und dichter, zur Spitze hin heller und klarer (leicht durchscheinend), ohne starkes Leuchten (Farbregel: leuchtendes Weiss-Hellblau =
+    /// Minenziel).
     /// </summary>
     private static Netz Frost()
     {
         var n = new Netz();
         var z = new Random(13);
-        const int seiten = 7;
+        const int seiten = 9;
+        static float Halb(float u) => 1.1f * (1f - (0.88f * Mathf.Pow(Mathf.Clamp(u, 0f, 1f), 1.8f)));
+        // Kragen in der Decke, dann der Zapfen; der letzte Ring sitzt knapp ueber der Spitze
+        var stufen = new List<(float Y, float R)> { (0.12f, 1.5f), (0.05f, 1.3f) };
+        foreach (var u in new[] { 0f, 0.07f, 0.15f, 0.24f, 0.33f, 0.42f, 0.51f, 0.6f, 0.68f, 0.76f, 0.83f, 0.89f, 0.94f })
+        {
+            // Wuelste: jeder zweite Ring etwas eingezogen
+            var wulst = stufen.Count % 2 == 0 ? 1f : 0.86f;
+            stufen.Add((-u, Halb(u) * wulst));
+        }
         var ringe = new List<Vector3[]>();
-        foreach (var (y, r) in new[] { (0.1f, 0.5f), (-0.35f, 0.47f), (-0.75f, 0.43f), (-1.0f, 0.4f) })
+        foreach (var (y, r) in stufen)
         {
             var ring = new Vector3[seiten];
             for (var i = 0; i < seiten; i++)
             {
                 var w = Mathf.Tau * (i + (ringe.Count % 2 * 0.5f)) / seiten;
-                var rr = r * (0.84f + (z.NextSingle() * 0.3f));
-                ring[i] = new Vector3(Mathf.Cos(w) * rr, y + ((z.NextSingle() - 0.5f) * 0.12f), Mathf.Sin(w) * rr);
+                var rr = r * (0.86f + (z.NextSingle() * 0.12f));
+                ring[i] = new Vector3(Mathf.Cos(w) * rr, y, Mathf.Sin(w) * rr);
             }
             ringe.Add(ring);
         }
-        n.Mit(Eis).Haut(ringe);
-        foreach (var (ring, unten) in new[] { (ringe[0], 1f), (ringe[^1], -1f) })
+        for (var k = 0; k + 1 < ringe.Count; k++)
         {
-            var mitte = Netz.Mitte(ring);
-            n.Mit(unten > 0 ? EisBlau : EisTief);
-            for (var i = 0; i < seiten; i++)
-            {
-                n.Dreieck(mitte + new Vector3(0, unten * 0.04f, 0), ring[i], ring[(i + 1) % seiten], mitte - new Vector3(0, unten * 0.3f, 0));
-            }
+            var (farbe, leuchtet) = k < 4 ? (k % 2 == 0 ? EisBlau : "#bfe0f2", 0f)
+                : k < 9 ? (k % 2 == 0 ? Eis : "#c8e6f6", 0.08f)
+                : (k % 2 == 0 ? "#f2faff" : "#d6eefa", 0.14f);
+            n.Mit(farbe, leuchtet).Haut([ringe[k], ringe[k + 1]], k);
         }
-        // blaue Spalten und Schichten im Eis, eng an der Oberflaeche: sie zeigen die Masse
+        // oben zu (in der Decke), unten die Spitze
+        var oben = ringe[0];
+        var unten = ringe[^1];
         n.Mit(EisBlau);
-        for (var i = 0; i < 4; i++)
+        for (var i = 0; i < seiten; i++)
         {
-            var w = (i * 97f) + (z.NextSingle() * 40f);
-            var y = -0.15f - (z.NextSingle() * 0.7f);
-            n.Ort(Mathf.Cos(Mathf.DegToRad(w)) * 0.42f, y, Mathf.Sin(Mathf.DegToRad(w)) * 0.42f, ry: -w, rz: (z.NextSingle() - 0.5f) * 40f).Kasten(0.05f, 0.5f, 0.12f);
+            n.Dreieck(Netz.Mitte(oben) + new Vector3(0, 0.05f, 0), oben[i], oben[(i + 1) % seiten], Netz.Mitte(oben) - new Vector3(0, 0.3f, 0));
+        }
+        n.Mit("#f2faff", 0.14f);
+        for (var i = 0; i < seiten; i++)
+        {
+            n.Dreieck(new Vector3(0, -1f, 0), unten[i], unten[(i + 1) % seiten], Netz.Mitte(unten));
         }
         return n;
     }
@@ -431,11 +443,14 @@ public static partial class Modelle
         n.Ort(0, 0.2f, 0.1f, gx: 2.45f, gy: 1.55f, gz: 1.85f).Kugel(1f, 2, 0.03f, 31);
         // Kranz, aus dem die Arme wachsen (unten 2,0 unter der Mitte, damit er ueber dem Stationsrohr bleibt)
         n.Mit("#6a3040").Ort(0, -1.25f, 0.2f, gx: 2.0f, gy: 0.75f, gz: 1.6f).Kugel(1f, 1, 0.04f, 32);
-        // Augenhoehlen mit geschlossenen Lidern (dunkel, zum Boot hin)
-        n.Mit("#4a2230");
+        // Augen zum Boot hin: dunkler Rand, mattgelber Augapfel ohne Leuchten, darueber das schwere Lid in Hautfarbe (halb geschlossen),
+        // darunter ein Stueck des waagrechten Schlitzes; offen legt die Meereswelt das leuchtende Auge davor
         foreach (var x in new[] { -0.95f, 0.95f })
         {
-            n.Ort(x, 0.3f, 1.45f, gx: 0.62f, gy: 0.5f, gz: 0.45f).Kugel(1f, 1);
+            n.Mit("#5a2836").Ort(x, 0.3f, 1.36f, gx: 0.72f, gy: 0.6f, gz: 0.4f).Kugel(1f, 1);
+            n.Mit("#b8a24a").Ort(x, 0.3f, 1.5f, gx: 0.6f, gy: 0.5f, gz: 0.38f).Kugel(1f, 1);
+            n.Mit("#1a1214").Ort(x, 0.1f, 1.83f, gx: 0.28f, gy: 0.06f, gz: 0.06f).Kugel(1f, 0);
+            n.Mit("#9a5060").Ort(x, 0.47f, 1.53f, gx: 0.66f, gy: 0.42f, gz: 0.4f).Kugel(1f, 1);
         }
         // Wuelste ueber den Augen
         n.Mit("#8c4656");
@@ -446,12 +461,16 @@ public static partial class Modelle
         return n;
     }
 
-    /// <summary>Ein Glied eines Fangarms, 1 m lang entlang x, mit Saugnapf-Reihe unten (deren Farbe setzt die Meereswelt mit dem Saugnapf-Modell).</summary>
+    /// <summary>
+    /// Ein Glied eines Fangarms, 1 m lang entlang x, Halbmesser 0,34, mit gerundeten Enden (die Glieder greifen auch in engen Biegungen ohne Luecke
+    /// ineinander) und einem hellen Saugnapf-Punkt vorn zum Betrachter (Konzept SS-12 Bild 11). Gelb leuchtende Saugnaepfe (Schallziel) setzt die
+    /// Meereswelt nur an Armen, die das Kabel halten.
+    /// </summary>
     private static Netz Tentakel()
     {
         var n = new Netz();
-        n.Mit(Haut).Gedreht(7, (-0.05f, 0.34f), (0.5f, 0.31f), (1.05f, 0.28f));
-        n.Mit("#c87a86").Ort(0.5f, -0.24f, 0, gx: 0.52f, gy: 0.12f, gz: 0.22f).Kugel(1f, 0);
+        n.Mit(Haut).Gedreht(6, (-0.16f, 0f), (-0.08f, 0.27f), (0.5f, 0.31f), (1.08f, 0.26f), (1.16f, 0f));
+        n.Mit("#d6aab2").Ort(0.5f, -0.08f, 0.27f, gx: 0.12f, gy: 0.12f, gz: 0.06f).Kugel(1f, 0);
         return n;
     }
 
