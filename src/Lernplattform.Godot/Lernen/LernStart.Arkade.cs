@@ -176,7 +176,8 @@ public partial class LernStart
     /// <summary>EE-W14: die App hat gleich die Arkade gewuenscht (Optionen &gt; "Arkade"); "Zurueck" endet dann in der App.</summary>
     private bool _arkadeAusApp;
 
-    /// <summary>EE-W14 Probe: Spiel starten wie der Knopf, nach <paramref name="sekunden"/> Bild und Rueckweg, Bild der Liste.</summary>
+    /// <summary>EE-W14 Probe: Spiel starten wie der Knopf, nach <paramref name="sekunden"/> Bild und Rueckweg, Bild der Liste;
+    /// EE-W15: mit <c>--arkade-zurueck</c> danach "Zurueck" der Liste (aus der App = zurueck in die App).</summary>
     private async Task ArkadeProbe(ArkadeEintrag spiel, string? bild, double sekunden)
     {
         SpielStarten_(spiel, ArkadePakete());
@@ -198,6 +199,12 @@ public partial class LernStart
         if (bild is not null)
         {
             GetViewport().GetTexture().GetImage().SavePng(bild + "_6_zurueck.png");
+        }
+        // EE-W15 Antwort 4 (Beleg "Lernstand bleibt unberuehrt"): --arkade-zurueck geht danach wie der Knopf "Zurueck" der Liste
+        // weiter; aus der App (Uebergabe arkade) ist das der Rueckweg in die App (Ende-Datei, Programmende), Probe arkade_lernstand.sh
+        if (_args.Contains("--arkade-zurueck") && !ArkadeZurueck())
+        {
+            GD.Print("LERNPROBE FEHLER arkade probe: Liste nach dem Spiel nicht offen");
         }
     }
 
