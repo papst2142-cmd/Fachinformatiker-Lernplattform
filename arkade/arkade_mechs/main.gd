@@ -11,7 +11,7 @@ func _ready() -> void:
 	mat = ShaderMaterial.new(); mat.shader = load("res://s/stahl.gdshader")
 	for k in [["maske", "platte_m.png"], ["norm", "platte_n.png"], ["bilder", "bilder.png"]]: mat.set_shader_parameter(k[0], load("res://tex/" + k[1]))
 	klang = Klang.new(); add_child(klang)
-	aktionen(); process_mode = Node.PROCESS_MODE_ALWAYS
+	get_tree().auto_accept_quit = false; aktionen(); process_mode = Node.PROCESS_MODE_ALWAYS
 	var a := OS.get_cmdline_user_args(); var pfad := "user://stand.json" if a.is_empty() else "user://pruefung.json"
 	stand = Stand.new(pfad)
 	if a.size() > 0:
@@ -52,7 +52,15 @@ var _schon := {}
 func _process(_dt: float) -> void: _schon.clear()
 func _notification(w: int) -> void:
 	if w == NOTIFICATION_APPLICATION_FOCUS_OUT and kampf and not menue and kampf.phase != "ende" and stand and OS.get_cmdline_user_args().is_empty(): pausieren()
-	elif w == NOTIFICATION_WM_CLOSE_REQUEST and stand and hangar: stand.sichern()
+	elif w == NOTIFICATION_WM_CLOSE_REQUEST and klang: beenden()
+# Erst sichern, dann die Klaenge anhalten und freigeben lassen, dann zu: sonst bleiben sie beim Beenden liegen
+var _endet := false
+func beenden() -> void:
+	if _endet: return
+	_endet = true
+	if stand and OS.get_cmdline_user_args().is_empty(): stand.sichern()
+	klang.aus(); await get_tree().create_timer(0.25, true, false, true).timeout
+	get_tree().quit()
 func _unhandled_input(e: InputEvent) -> void:
 	if e.is_action_pressed("pause") and not e.is_echo():
 		if menue and menue.name == "Pause": weiter()
@@ -83,7 +91,7 @@ func fertig(e: Dictionary) -> void:
 func pausieren() -> void:
 	if menue: return
 	_maus(false); get_tree().paused = true; menue = Menue.new(klang, stand, 820); menue.name = "Pause"; add_child(menue)
-	menue.pause(kampf != null, {weiter = weiter, neu = _neu, werkstatt = werkstatt, ende = func(): stand.sichern(); get_tree().quit()})
+	menue.pause(kampf != null, {weiter = weiter, neu = _neu, werkstatt = werkstatt, ende = beenden})
 func weiter() -> void: _zu(); stand.sichern(); get_tree().paused = false; _maus(kampf != null)
 func _neu() -> void:
 	_fenster(); grafik()

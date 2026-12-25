@@ -27,3 +27,7 @@ func musik_an(n: String, db := -17.0) -> void:
 	musik.stream = ton[n]
 	if musik.stream is AudioStreamOggVorbis: musik.stream.loop = true
 	musik.volume_db = -45.0; musik.play(); create_tween().tween_property(musik, "volume_db", db, 2.5)
+# Alles anhalten; die Tonausgabe gibt die Klaenge erst nach ihrem naechsten Durchlauf frei
+func aus() -> void:
+	stumm = true; musik.stop()
+	for a in frei: a.stop()

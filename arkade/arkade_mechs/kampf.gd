@@ -127,10 +127,11 @@ func _kamlage() -> Transform3D:
 	if innen:
 		var R: Transform3D = spieler.global_transform * spieler.L[spieler.nr.rumpf]
 		return Transform3D(B, R * Vector3(0, spieler.masse.sy * 0.95, -0.7 * spieler.masse.r))
-	var h := spieler.rumpfhoehe(); var dreh := p + Vector3(0, h + 1.5, 0) + Basis(Vector3.UP, gier) * Vector3(3.1, 0, 0); var weit := 11.5; var zur := -(B * Vector3(0, 0, -1))
+	var h := spieler.rumpfhoehe(); var kopf := p + Vector3(0, h + 1.5, 0); var seite := Basis(Vector3.UP, gier) * Vector3(3.1, 0, 0); seite *= clampf(arena.saeule_auf(kopf, kopf + seite, 0.6) / 3.1, 0.0, 1.0); var dreh := kopf + seite; var weit := 11.5; var zur := -(B * Vector3(0, 0, -1))
 	var l := Vector2(dreh.x, dreh.z).length()
 	if l > Arena.R - 0.8: dreh.x *= (Arena.R - 0.8) / l; dreh.z *= (Arena.R - 0.8) / l
-	var frei := minf(weit, Arena.ende(Vector3(dreh.x, maxf(dreh.y, 0.5), dreh.z), zur) - 0.5); frei = minf(frei, arena.saeule_auf(dreh, dreh + zur * weit, 0.3)); frei = maxf(frei, 1.2)
+	var fuss := p + Vector3(0, 1.0, 0); var hin := dreh + zur * weit      # Saeule darf auch die Beine nicht verdecken, nicht nur die Blicklinie
+	var frei := minf(weit, Arena.ende(Vector3(dreh.x, maxf(dreh.y, 0.5), dreh.z), zur) - 0.5); frei = minf(frei, arena.saeule_auf(dreh, dreh + zur * weit, 0.3)); frei = minf(frei, weit * arena.saeule_auf(fuss, hin, 0.3) / fuss.distance_to(hin)); frei = maxf(frei, 1.2)
 	return Transform3D(B, dreh + zur * frei + Vector3(0, (weit - frei) * 0.28, 0))
 func _zielen() -> void:
 	var K := _kamlage(); var o := K.origin; var ri := -K.basis.z; var lang := Arena.ende(o, ri)

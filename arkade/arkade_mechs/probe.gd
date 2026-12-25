@@ -108,6 +108,11 @@ func groesse(_a: PackedStringArray) -> void:
 					if f.dreiecke + sch > g[0] + g[1]: g = [f.dreiecke, sch, f.fein, f.det, str(ar, su)]
 			print("GROESSE %s %s %s ms %d" % [ra, un, g, Time.get_ticks_msec() - t0])
 	get_tree().quit()
+# ende   spielt Klaenge und beendet wie der Knopf in der Pause (Gegenprobe: ende hart). Ausgabe des Programms darf keine liegengebliebenen Klaenge nennen
+func ende(a: PackedStringArray) -> void:
+	m.klang.musik_an("musik_kampf"); await get_tree().process_frame; m.klang.spiel("kanone"); m.klang.spiel("raketen"); await get_tree().process_frame
+	if a.has("hart"): get_tree().quit()
+	else: m.beenden()
 # hieb <ordner>   Laserschwert in vier Augenblicken des Hiebs, von hinten wie im Spiel
 func hieb(a: PackedStringArray) -> void:
 	seed(7); var k := Kampf.new(); m.add_child(k); k.bauen(m.mat, m.klang, BAUTEN.titan2, 0); m.kampf = k; m.anzeige(k); k.set_process(false); k.phase = "kampf"; k.ki.t = 99.0; var f := {an = false}

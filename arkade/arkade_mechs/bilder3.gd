@@ -281,6 +281,7 @@ func waffenwand(a: PackedStringArray) -> void:
 			if q[0] == L[i]: d = q[1]
 		var q: Array = RAHMENBILD[FARBE[L[i]]].slice(1) if FARBE.has(L[i]) else ALT[i % 4]; var me := Entwurf.new(b, Transform3D(), q[0], q[1], q[2]); me.det = 1; var re := i / 3; var p := Vector2(-6.3 + 6.3 * (i % 3), 8.3 - 3.5 * re)
 		if L.size() == 7: re = 0 if i < 2 else (1 if i < 5 else 2); p = Vector2([-3.2, 3.2, -6.3, 0.0, 6.3, -3.2, 3.2][i], 8.3 - 3.5 * re)
+		if L[i] == "schwer": p.x += 1.1      # langes Gewehr: gleicher Rand links wie die anderen Reihen
 		me.waffe(Transform3D(Basis(Vector3.UP, deg_to_rad(TAFELWINKEL.get(L[i], -64.0))), Vector3(-p.x - d * 0.9, p.y, -1.4)), L[i]); marken[L[i]] = Vector3(-p.x, p.y - 1.65, -1.4)
 	Arena.spot(self, Vector3(-5, 20, -24), Vector3(0, 4.5, 0), Color(1.0, 0.94, 0.86), 60, 60, 50, true); Arena.spot(self, Vector3(6, 3, -26), Vector3(0, 4.5, 0), Color(0.80, 0.89, 1.0), 22, 60, 50, false)
 	sicht(Vector3(0, 4.55, -26), Vector3(0, 4.55, 0), 23.6)
