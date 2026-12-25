@@ -1,0 +1,315 @@
+{
+ "nummer": 24,
+ "name": "Leuchtgrund",
+ "licht": "nacht",
+ "wissen": "wissen_24",
+ "erfolg": "arkade_lichtleiter_24",
+ "laenge": 310,
+ "tempo_ruhig": 1.85,
+ "tempo_normal": 2.2,
+ "kettenknall": true,
+ "wellen": [
+  0.32,
+  25,
+  0.15,
+  10
+ ],
+ "vorkommen": [
+  {
+   "meter": 26,
+   "art": "bruch"
+  },
+  {
+   "meter": 36.0,
+   "art": "qualle",
+   "hoehe": 7.4,
+   "farbe": "#ff6ad5",
+   "takt": 0.0,
+   "kraft": [
+    -1.4,
+    0
+   ]
+  },
+  {
+   "meter": 42.3,
+   "art": "bruch"
+  },
+  {
+   "meter": 59.3,
+   "art": "bruch"
+  },
+  {
+   "meter": 60,
+   "art": "kiste",
+   "hoehe": 6.4
+  },
+  {
+   "meter": 72.4,
+   "art": "bruch"
+  },
+  {
+   "meter": 90.4,
+   "art": "bruch"
+  },
+  {
+   "meter": 91.0,
+   "art": "qualle",
+   "hoehe": 2.8,
+   "farbe": "#ff6ad5",
+   "takt": 0.0,
+   "kraft": [
+    -1.4,
+    0
+   ]
+  },
+  {
+   "meter": 91.6,
+   "art": "qualle",
+   "hoehe": 4.6,
+   "farbe": "#ff6ad5",
+   "takt": 0.0,
+   "kraft": [
+    -1.4,
+    0
+   ]
+  },
+  {
+   "meter": 92.2,
+   "art": "qualle",
+   "hoehe": 6.4,
+   "farbe": "#ff6ad5",
+   "takt": 0.0,
+   "kraft": [
+    -1.4,
+    0
+   ]
+  },
+  {
+   "meter": 92.8,
+   "art": "qualle",
+   "hoehe": 8.2,
+   "farbe": "#ff6ad5",
+   "takt": 0.0,
+   "kraft": [
+    -1.4,
+    0
+   ]
+  },
+  {
+   "meter": 103.6,
+   "art": "bruch"
+  },
+  {
+   "meter": 112,
+   "art": "krabbe"
+  },
+  {
+   "meter": 119.6,
+   "art": "bruch"
+  },
+  {
+   "meter": 132.1,
+   "art": "bruch"
+  },
+  {
+   "meter": 146.0,
+   "art": "qualle",
+   "hoehe": 2.8,
+   "farbe": "#ff6ad5",
+   "takt": 0.0,
+   "kraft": [
+    -1.4,
+    0
+   ]
+  },
+  {
+   "meter": 146.6,
+   "art": "qualle",
+   "hoehe": 4.6,
+   "farbe": "#ff6ad5",
+   "takt": 0.0,
+   "kraft": [
+    -1.4,
+    0
+   ]
+  },
+  {
+   "meter": 147.2,
+   "art": "qualle",
+   "hoehe": 6.4,
+   "farbe": "#ff6ad5",
+   "takt": 0.0,
+   "kraft": [
+    -1.4,
+    0
+   ]
+  },
+  {
+   "meter": 147.8,
+   "art": "qualle",
+   "hoehe": 8.2,
+   "farbe": "#ff6ad5",
+   "takt": 0.0,
+   "kraft": [
+    -1.4,
+    0
+   ]
+  },
+  {
+   "meter": 148.7,
+   "art": "bruch"
+  },
+  {
+   "meter": 161.6,
+   "art": "bruch"
+  },
+  {
+   "meter": 170,
+   "art": "kiste",
+   "hoehe": 6.4
+  },
+  {
+   "meter": 177.8,
+   "art": "bruch"
+  },
+  {
+   "meter": 194.2,
+   "art": "bruch"
+  },
+  {
+   "meter": 201.0,
+   "art": "qualle",
+   "hoehe": 2.8,
+   "farbe": "#ff6ad5",
+   "takt": 0.0,
+   "kraft": [
+    -1.4,
+    0
+   ]
+  },
+  {
+   "meter": 201.6,
+   "art": "qualle",
+   "hoehe": 4.6,
+   "farbe": "#ff6ad5",
+   "takt": 0.0,
+   "kraft": [
+    -1.4,
+    0
+   ]
+  },
+  {
+   "meter": 202.2,
+   "art": "qualle",
+   "hoehe": 6.4,
+   "farbe": "#ff6ad5",
+   "takt": 0.0,
+   "kraft": [
+    -1.4,
+    0
+   ]
+  },
+  {
+   "meter": 202.8,
+   "art": "qualle",
+   "hoehe": 8.2,
+   "farbe": "#ff6ad5",
+   "takt": 0.0,
+   "kraft": [
+    -1.4,
+    0
+   ]
+  },
+  {
+   "meter": 210.8,
+   "art": "bruch"
+  },
+  {
+   "meter": 222,
+   "art": "krabbe"
+  },
+  {
+   "meter": 225.4,
+   "art": "bruch"
+  },
+  {
+   "meter": 242.6,
+   "art": "bruch"
+  },
+  {
+   "meter": 256.0,
+   "art": "qualle",
+   "hoehe": 2.8,
+   "farbe": "#ff6ad5",
+   "takt": 0.0,
+   "kraft": [
+    -1.4,
+    0
+   ]
+  },
+  {
+   "meter": 256.6,
+   "art": "qualle",
+   "hoehe": 4.6,
+   "farbe": "#ff6ad5",
+   "takt": 0.0,
+   "kraft": [
+    -1.4,
+    0
+   ]
+  },
+  {
+   "meter": 257.2,
+   "art": "qualle",
+   "hoehe": 6.4,
+   "farbe": "#ff6ad5",
+   "takt": 0.0,
+   "kraft": [
+    -1.4,
+    0
+   ]
+  },
+  {
+   "meter": 257.8,
+   "art": "qualle",
+   "hoehe": 8.2,
+   "farbe": "#ff6ad5",
+   "takt": 0.0,
+   "kraft": [
+    -1.4,
+    0
+   ]
+  },
+  {
+   "meter": 260.5,
+   "art": "bruch"
+  },
+  {
+   "meter": 273.2,
+   "art": "bruch"
+  },
+  {
+   "meter": 280,
+   "art": "kiste",
+   "hoehe": 6.4
+  },
+  {
+   "meter": 288.3,
+   "art": "bruch"
+  }
+ ],
+ "kulisse": {
+  "zufall": 224,
+  "wasser": "#04102a",
+  "sand": "#5a6478",
+  "dichte": {
+   "fels": 34,
+   "saeule": 18,
+   "kristall": 26,
+   "klippe": 40
+  },
+  "landschaft": "abgrund",
+  "ziel": "beobachtung",
+  "stuecke": []
+ }
+}

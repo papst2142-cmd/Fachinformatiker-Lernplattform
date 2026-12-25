@@ -24,15 +24,26 @@ public sealed class Automatik(int reaktion = 15, bool mitEcholot = true, bool ke
             return default;
         }
         var (x, y, echolot, greifarm) = _spaeter.Dequeue();
-        // gegen die Stroemung haelt er dagegen
-        return new Eingabe(Math.Clamp(((x - r.BootX) * 0.7f) - (r.StromX / r.Werte.BootTempo), -1, 1), Math.Clamp(((y - r.BootY) * 0.7f) - (r.StromY / r.Werte.BootTempo), -1, 1), echolot, greifarm);
+        // gegen Stroemung und Sog haelt er dagegen
+        return new Eingabe(Math.Clamp(((x - r.BootX) * 0.7f) - ((r.StromX + r.SogX) / r.Werte.BootTempo), -1, 1), Math.Clamp(((y - r.BootY) * 0.7f) - ((r.StromY + r.SogY) / r.Werte.BootTempo), -1, 1), echolot, greifarm);
     }
 
     private (float X, float Y, bool Echolot, bool Greifarm) Entscheiden(Regeln r)
     {
+        var z = r.Boss is { Haelt: true } ? Boss(r) : Normal(r);
+        return Ausweichen(r, z);
+    }
+
+    private (float X, float Y, bool Echolot, bool Greifarm) Normal(Regeln r)
+    {
         var a = r.Abschnitt;
         var w = r.Werte;
         var bruch = r.Brueche.Where(b => !b.Geflickt && !b.Vorbei && (b.Zusehen || kenntAlles) && b.Meter > r.Signal + 0.5f && b.Meter < r.Rechts - 1.7f).MinBy(b => b.Meter);
+        if (bruch is { Vereist: true } eis && mitEcholot)
+        {
+            // erst die Kruste wegschallen, von links schraeg darauf
+            return (eis.Meter - 4.5f, a.KabelHoehe(eis.Meter) + 2.2f, r.BootX < eis.Meter - 2f, false);
+        }
         // Stoerer nahe am Ziel zuerst wegdraengen
         // (eine gepanzerte geht dabei nicht weg, das lohnt nur dicht am Bruch)
         var krabbe = r.Krabben.Where(k => k is { Weg: false, Wach: true } && k.Meter > r.Signal + 1f && (!k.Panzer || (bruch is not null && MathF.Abs(k.Meter - bruch.Meter) < 2.6f))).MinBy(k => MathF.Abs(k.Meter - (bruch?.Meter ?? r.BootX)));
@@ -73,8 +84,9 @@ public sealed class Automatik(int reaktion = 15, bool mitEcholot = true, bool ke
         }
         else if (bruch is not null)
         {
-            (zx, zy) = (bruch.Meter, a.KabelHoehe(bruch.Meter) + w.MindestHoehe + 0.6f);
-            greif = MathF.Abs(r.BootX - bruch.Meter) < 1.0f && r.BootY - a.KabelHoehe(bruch.Meter) < w.FlickHoehe;
+            var bx = r.BruchX(bruch);
+            (zx, zy) = (bx, a.KabelHoehe(bruch.Meter) + w.MindestHoehe + 0.6f);
+            greif = MathF.Abs(r.BootX - bx) < (bruch.Schwingt ? 0.5f : 1.0f) && r.BootY - a.KabelHoehe(bruch.Meter) < w.FlickHoehe;
         }
         else if (mitEcholot && !a.Tiefsee && a.Vorkommen.Any(v => (v.Verdeckt || v.Art == "tang") && v.Meter > r.BootX - 1f && v.Meter < r.Rechts))
         {
@@ -85,6 +97,20 @@ public sealed class Automatik(int reaktion = 15, bool mitEcholot = true, bool ke
         else if (kiste is not null)
         {
             (zx, zy) = (kiste.X, kiste.Y);
+        }
+        // Bimsbrocken voraus und tiefe Eisfinger: Schallringe darauf
+        if (mitEcholot && !eilig && r.AmArm is null)
+        {
+            var bims = r.AlleBims.Where(b => b is { Weg: false, Wach: true } && b.X > r.BootX + 1.5f && b.X < r.BootX + 9f).Select(b => ((float X, float Y)?)r.BimsOrt(b)).MinBy(p => MathF.Abs(p!.Value.Y - r.BootY) + p!.Value.X);
+            var finger = r.Eisfinger.Where(f => !f.Fertig && f.Laenge > 2f && f.X > r.BootX + 1.5f && f.X < r.BootX + 9f).MinBy(f => f.X);
+            if (finger is not null)
+            {
+                (zx, zy, echo, greif) = (finger.X - 4.5f, MathF.Min(r.FingerSpitze(finger) - 0.6f, r.Decke - 0.3f), true, false);
+            }
+            else if (bims is { } bo)
+            {
+                (zx, zy, echo, greif) = (bo.X - 4.5f, bo.Y, true, false);
+            }
         }
         // Schleppanker: haengt ein gelbes Glied in Reichweite, von links unten darauf, ausser ein Bruch eilt; einem Bruch dicht am Anker erst nachgehen, wenn er vorbei ist
         if (r.AlleAnker.FirstOrDefault(a => a.Haengt) is { } anker)
@@ -168,6 +194,168 @@ public sealed class Automatik(int reaktion = 15, bool mitEcholot = true, bool ke
             }
             greif = wirft && ++_griff % 20 == 0;
             zx = r.BootX - 1f;
+        }
+        return (zx, zy, echo, greif);
+    }
+
+    /// <summary>Grosser Gegner: erst eilige Brueche, dann seine Schwaeche.</summary>
+    private (float X, float Y, bool Echolot, bool Greifarm) Boss(Regeln r)
+    {
+        var a = r.Abschnitt;
+        var w = r.Werte;
+        var b = r.Boss!;
+        var offen = r.Brueche.Where(k => k is { Geflickt: false, Vorbei: false, Vereist: false } && k.Meter < r.Rechts - 1f && k.Meter > r.Links + 1f).ToList();
+        var bruch = r.AmBruch ?? offen.OrderByDescending(k => k.Alter).FirstOrDefault();
+        var eilig = bruch is not null && (bruch.Alter > w.BossFrist - 7f || r.AmBruch is not null || b.Zustand == BossZustand.Kommt);
+        (float, float, bool, bool) Flicken(Bruch k) => (k.Meter, a.KabelHoehe(k.Meter) + w.MindestHoehe + 0.6f, false, MathF.Abs(r.BootX - k.Meter) < 1.0f && r.BootY - a.KabelHoehe(k.Meter) < w.FlickHoehe);
+        if (eilig && r.AmArm is null && r.AmDeckel is null)
+        {
+            return Flicken(bruch!);
+        }
+        switch (b.Sorte)
+        {
+            case "eisberg":
+                if (r.AmArm is not null)
+                {
+                    var (rx, ry) = r.RissOrt(b, Math.Min(b.Treffer, Regeln.Risse.Length - 1));
+                    var nah = MathF.Sqrt(((rx - r.BootX) * (rx - r.BootX)) + ((ry - r.BootY) * (ry - r.BootY))) < w.WurfWeite - 1.5f;
+                    return (rx - 7f, MathF.Max(ry - 1.5f, a.KabelHoehe(rx - 7f) + 2.4f), false, b.RissLeuchtet && nah && Druecken());
+                }
+                var frei = r.Minen.Where(m => m is { Zustand: MinenZustand.Treibt, Zuender: 0 }).MinBy(m => Weit(m.X, m.Y, r));
+                if (frei is not null)
+                {
+                    return (frei.X - 2.2f, frei.Y - 0.3f, false, Weit(frei.X, frei.Y, r) < w.GreifWeite + 0.2f && Druecken());
+                }
+                var eis = r.Minen.Where(m => m.Zustand == MinenZustand.Eis).MinBy(m => m.Y);
+                if (eis is not null)
+                {
+                    return (eis.X - 6f, eis.Y, r.BootX < eis.X - 2f, false);
+                }
+                break;
+            case "feuerberg":
+                if (r.AmDeckel is not null && bruch is not null && bruch.Alter > w.BossFrist - 4f)
+                {
+                    // ein Bruch brennt gleich durch: Stein fallen lassen
+                    return (r.BootX, r.BootY, false, Druecken());
+                }
+                if (r.AmDeckel is not null)
+                {
+                    var s = b.Schlote.Where(s => !s.Zu && s.Zustand == SchlotZustand.Kalt && b.Schlote.IndexOf(s) != AktivIndex(b)).MinBy(s => MathF.Abs(s.X - r.BootX))
+                        ?? b.Schlote.Where(s => !s.Zu).MinBy(s => MathF.Abs(s.X - r.BootX));
+                    if (s is not null)
+                    {
+                        var dort = MathF.Abs(r.BootX - s.X) < 1.1f && r.BootY - a.KabelHoehe(s.X) < 5f && s.Zustand == SchlotZustand.Kalt;
+                        // erst daneben warten, bis er dunkel ist
+                        return (s.Zustand == SchlotZustand.Kalt ? s.X : s.X - 3.2f, a.KabelHoehe(s.X) + 3.6f, false, dort && Druecken());
+                    }
+                }
+                if (bruch is not null && r.AmDeckel is null)
+                {
+                    return Flicken(bruch);
+                }
+                var d = b.Deckel.Where(d => d.Auf is null).MinBy(d => MathF.Abs(d.X - r.BootX));
+                if (d is not null && r.AmDeckel is null)
+                {
+                    var (dx, dy) = (d.X - 0.35f, d.Y + 1.6f);
+                    return (dx, MathF.Max(dy, a.KabelHoehe(dx) + w.MindestHoehe), false, Weit(d.X, d.Y + 1.45f, r) < 1.2f && r.NaechsterBruch() is null && Druecken());
+                }
+                break;
+            case "lichtfaenger":
+                if (b.Phase is FaengerPhase.Naht or FaengerPhase.Schnappt)
+                {
+                    var (ax, ay) = r.AugeOrt(b);
+                    return (ax - 6f, MathF.Min(ay - 1.5f, r.Decke - 0.5f), r.BootX < ax - 2f, false);
+                }
+                if (bruch is not null)
+                {
+                    return Flicken(bruch);
+                }
+                return (r.Links + 6f, a.KabelHoehe(r.Links + 6f) + 3f, false, false);
+            case "krake":
+                if (b.AugenAuf)
+                {
+                    var (ax, ay) = r.AugeOrt(b);
+                    if (r.AmArm is not null)
+                    {
+                        var nah = Weit(ax, ay, r) < w.WurfWeite - 1.5f;
+                        return (ax - 8f, MathF.Max(ay - 1f, a.KabelHoehe(ax - 8f) + 2.4f), false, nah && Druecken());
+                    }
+                    var mine = r.Minen.Where(m => m is { Zustand: MinenZustand.Treibt, Zuender: 0 }).MinBy(m => Weit(m.X, m.Y, r));
+                    if (mine is not null && bruch is null)
+                    {
+                        return (mine.X - 2.2f, mine.Y - 0.3f, false, Weit(mine.X, mine.Y, r) < w.GreifWeite + 0.2f && Druecken());
+                    }
+                }
+                var arm = b.Arme.Where(k => !k.Los && k.Da > 1f).MinBy(k => k.X);
+                if (arm is not null && (bruch is null || bruch.Alter < w.BossFrist - 9f))
+                {
+                    return (arm.X - 5f, a.KabelHoehe(arm.X) + 2.6f, r.BootX < arm.X - 2f, false);
+                }
+                break;
+        }
+        return bruch is not null ? Flicken(bruch) : (r.Links + 8f, a.KabelHoehe(r.Links + 8f) + 3.4f, false, false);
+    }
+
+    private static int AktivIndex(Boss b) => b.Schlote.FindIndex(s => s.Zustand is SchlotZustand.Warm or SchlotZustand.Heiss or SchlotZustand.Ausbruch);
+
+    /// <summary>Was faellt, kriecht, zieht, beisst oder einschlaegt: drumherum, und dort nicht greifen.</summary>
+    private (float X, float Y, bool Echolot, bool Greifarm) Ausweichen(Regeln r, (float X, float Y, bool Echolot, bool Greifarm) z)
+    {
+        var (zx, zy, echo, greif) = z;
+        var a = r.Abschnitt;
+        var w = r.Werte;
+        foreach (var f in r.Faller.Where(f => f.Zustand is FallZustand.Zittert or FallZustand.Faellt))
+        {
+            var breit = (f.Container ? w.ContainerBreite : w.FallBreite) + w.BootRadius + 0.9f;
+            if (f.Y > r.BootY - 1f && (MathF.Abs(f.X - r.BootX) < breit || MathF.Abs(f.X - zx) < breit) && r.AmBruch is null || (f.Zustand == FallZustand.Faellt && MathF.Abs(f.X - r.BootX) < breit && f.Y > r.BootY - 1.5f))
+            {
+                var links = r.BootX < f.X || f.X + breit + 0.6f > r.Rechts - 2f;
+                (zx, greif) = (f.X + (links ? -breit - 0.6f : breit + 0.6f), false);
+            }
+        }
+        foreach (var f in r.Eisfinger.Where(f => !f.Fertig && MathF.Abs(f.X - r.BootX) < 2.6f && r.BootY > r.FingerSpitze(f) - 1.8f))
+        {
+            (zx, greif) = (f.X + (r.BootX < f.X ? -2.6f : 2.6f), greif && r.AmBruch is not null);
+        }
+        foreach (var (x, y) in r.AlleBims.Where(b => b is { Weg: false, Wach: true }).Select(r.BimsOrt).Where(p => Weit(p.X, p.Y, r) < w.BimsRadius + w.BootRadius + 1.2f))
+        {
+            (zx, zy) = (zx + ((r.BootX - x) * 2f), zy + ((r.BootY - y) * 2f));
+        }
+        foreach (var k in r.AlleKoeder.Where(k => !k.Weg))
+        {
+            var (x, y) = r.KoederOrt(k);
+            if (Weit(x, y + 1.45f, r) < w.KoederBiss + 1.4f)
+            {
+                greif = greif && r.AmBruch is not null;
+            }
+        }
+        foreach (var s in r.Soege.Where(s => s is { Welle: false, Da: true, Weg: false } && Weit(s.X, s.Y, r) < w.SogBeruehrt + w.BootRadius + 2.4f))
+        {
+            (zx, zy) = (zx + ((r.BootX - s.X) * 2.5f), zy + ((r.BootY - s.Y) * 2.5f));
+        }
+        if (r.Boss is { Sorte: "feuerberg", Zustand: BossZustand.Kampf } berg)
+        {
+            foreach (var bombe in berg.Bomben.Where(x => MathF.Abs(x.Wurf.Ziel.X - r.BootX) < w.BombeWeite + w.BootRadius + 1.2f))
+            {
+                var links = bombe.Wurf.Ziel.X > r.BootX && r.BootX > r.Links + 4f;
+                (zx, greif) = (bombe.Wurf.Ziel.X + (links ? -3.4f : 3.4f), greif && r.AmBruch is not null && bombe.Geflogen < 0.3f);
+            }
+        }
+        if (r.Boss is { Sorte: "krake", Zustand: BossZustand.Kampf, Schlag: > 0 } krake && krake.Schlag < w.SchlagWarnung + 0.3f && MathF.Abs(krake.SchlagX - zx) < 2.8f)
+        {
+            var links = krake.SchlagX > r.Links + 5f;
+            (zx, greif) = (krake.SchlagX + (links ? -3.2f : 3.2f), false);
+        }
+        if (r.Boss is { Sorte: "lichtfaenger", Zustand: BossZustand.Kampf } fisch)
+        {
+            foreach (var (x, y) in r.FaengerKoeder(fisch).Where(k => Weit(k.X, k.Y, r) < 3.2f))
+            {
+                (zx, zy) = (zx + ((r.BootX - x) * 2f), zy + ((r.BootY - y) * 2f));
+            }
+            if (fisch.Phase == FaengerPhase.Schnappt && Weit(fisch.X - 2.2f, fisch.Y - 0.6f, r) < 5.5f)
+            {
+                (zx, zy, greif) = (r.BootX - 4f, r.BootY - 1f, false);
+            }
         }
         return (zx, zy, echo, greif);
     }

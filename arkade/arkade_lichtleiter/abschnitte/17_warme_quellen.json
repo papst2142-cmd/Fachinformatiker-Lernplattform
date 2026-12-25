@@ -1,0 +1,182 @@
+{
+ "nummer": 16,
+ "name": "Warme Quellen",
+ "licht": "tag",
+ "wissen": "wissen_16",
+ "erfolg": "arkade_lichtleiter_16",
+ "laenge": 310,
+ "tempo_ruhig": 1.8,
+ "tempo_normal": 2.15,
+ "kettenknall": true,
+ "wellen": [
+  0.32,
+  25,
+  0.15,
+  10
+ ],
+ "vorkommen": [
+  {
+   "meter": 21,
+   "art": "ventil",
+   "hoehe": 7
+  },
+  {
+   "meter": 26,
+   "art": "bruch"
+  },
+  {
+   "meter": 40.2,
+   "art": "bruch"
+  },
+  {
+   "meter": 49,
+   "art": "ventil",
+   "hoehe": 8
+  },
+  {
+   "meter": 55.1,
+   "art": "bruch"
+  },
+  {
+   "meter": 64,
+   "art": "kiste",
+   "hoehe": 6.6
+  },
+  {
+   "meter": 69.6,
+   "art": "bruch"
+  },
+  {
+   "meter": 80,
+   "art": "ventil",
+   "hoehe": 9
+  },
+  {
+   "meter": 84.2,
+   "art": "bruch"
+  },
+  {
+   "meter": 95,
+   "art": "krabbe"
+  },
+  {
+   "meter": 98.7,
+   "art": "bruch"
+  },
+  {
+   "meter": 112,
+   "art": "ventil",
+   "hoehe": 7
+  },
+  {
+   "meter": 114.6,
+   "art": "bruch"
+  },
+  {
+   "meter": 128.2,
+   "art": "bruch"
+  },
+  {
+   "meter": 144.0,
+   "art": "bruch"
+  },
+  {
+   "meter": 146,
+   "art": "ventil",
+   "hoehe": 8
+  },
+  {
+   "meter": 156.1,
+   "art": "bruch"
+  },
+  {
+   "meter": 158,
+   "art": "kiste",
+   "hoehe": 6.6
+  },
+  {
+   "meter": 169.9,
+   "art": "bruch"
+  },
+  {
+   "meter": 178,
+   "art": "ventil",
+   "hoehe": 9
+  },
+  {
+   "meter": 183.9,
+   "art": "bruch"
+  },
+  {
+   "meter": 195,
+   "art": "krabbe"
+  },
+  {
+   "meter": 196.7,
+   "art": "bruch"
+  },
+  {
+   "meter": 213,
+   "art": "ventil",
+   "hoehe": 7
+  },
+  {
+   "meter": 213.2,
+   "art": "bruch"
+  },
+  {
+   "meter": 227.1,
+   "art": "bruch"
+  },
+  {
+   "meter": 230,
+   "art": "kiste",
+   "hoehe": 6.6
+  },
+  {
+   "meter": 243.8,
+   "art": "bruch"
+  },
+  {
+   "meter": 246,
+   "art": "ventil",
+   "hoehe": 8
+  },
+  {
+   "meter": 261.5,
+   "art": "bruch"
+  },
+  {
+   "meter": 265,
+   "art": "krabbe"
+  },
+  {
+   "meter": 275.1,
+   "art": "bruch"
+  },
+  {
+   "meter": 280,
+   "art": "ventil",
+   "hoehe": 9
+  },
+  {
+   "meter": 292.4,
+   "art": "bruch"
+  }
+ ],
+ "kulisse": {
+  "zufall": 216,
+  "wasser": "#6a3a32",
+  "sand": "#3e3a3c",
+  "dichte": {
+   "lavastein": 34,
+   "fels": 22,
+   "roehrenwurm": 28,
+   "klippe": 22
+  },
+  "landschaft": "feuergrund",
+  "ziel": "tauchroboter",
+  "stuecke": [],
+  "ventil": "spalte"
+ }
+}

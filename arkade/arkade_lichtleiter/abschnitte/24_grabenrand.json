@@ -1,0 +1,178 @@
+{
+ "nummer": 23,
+ "name": "Grabenrand",
+ "licht": "nacht",
+ "wissen": "wissen_23",
+ "erfolg": "arkade_lichtleiter_23",
+ "laenge": 310,
+ "tempo_ruhig": 1.85,
+ "tempo_normal": 2.2,
+ "kettenknall": true,
+ "wellen": [
+  0.32,
+  25,
+  0.15,
+  10
+ ],
+ "gefaelle": -0.06,
+ "tiefer": 1,
+ "vorkommen": [
+  {
+   "meter": 18,
+   "art": "koeder",
+   "hoehe": 6.0
+  },
+  {
+   "meter": 26,
+   "art": "bruch"
+  },
+  {
+   "meter": 43.5,
+   "art": "bruch"
+  },
+  {
+   "meter": 54,
+   "art": "koeder",
+   "hoehe": 3.4
+  },
+  {
+   "meter": 61.2,
+   "art": "bruch"
+  },
+  {
+   "meter": 72,
+   "art": "kiste",
+   "hoehe": 6.6
+  },
+  {
+   "meter": 78.6,
+   "art": "bruch"
+  },
+  {
+   "meter": 90,
+   "art": "koeder",
+   "hoehe": 3.4
+  },
+  {
+   "meter": 91.1,
+   "art": "bruch"
+  },
+  {
+   "meter": 106.6,
+   "art": "bruch"
+  },
+  {
+   "meter": 108,
+   "art": "krabbe"
+  },
+  {
+   "meter": 121.2,
+   "art": "bruch"
+  },
+  {
+   "meter": 126,
+   "art": "koeder",
+   "hoehe": 3.4
+  },
+  {
+   "meter": 136.4,
+   "art": "bruch"
+  },
+  {
+   "meter": 149.2,
+   "art": "bruch"
+  },
+  {
+   "meter": 162,
+   "art": "koeder",
+   "hoehe": 3.4
+  },
+  {
+   "meter": 162.3,
+   "art": "bruch"
+  },
+  {
+   "meter": 177.0,
+   "art": "bruch"
+  },
+  {
+   "meter": 180,
+   "art": "kiste",
+   "hoehe": 6.6
+  },
+  {
+   "meter": 190.3,
+   "art": "bruch"
+  },
+  {
+   "meter": 198,
+   "art": "koeder",
+   "hoehe": 3.4
+  },
+  {
+   "meter": 205.0,
+   "art": "bruch"
+  },
+  {
+   "meter": 215,
+   "art": "krabbe"
+  },
+  {
+   "meter": 217.2,
+   "art": "bruch"
+  },
+  {
+   "meter": 229.7,
+   "art": "bruch"
+  },
+  {
+   "meter": 234,
+   "art": "koeder",
+   "hoehe": 3.4
+  },
+  {
+   "meter": 246.0,
+   "art": "bruch"
+  },
+  {
+   "meter": 252,
+   "art": "kiste",
+   "hoehe": 6.6
+  },
+  {
+   "meter": 260.5,
+   "art": "bruch"
+  },
+  {
+   "meter": 270,
+   "art": "koeder",
+   "hoehe": 3.4
+  },
+  {
+   "meter": 275.6,
+   "art": "bruch"
+  },
+  {
+   "meter": 290,
+   "art": "krabbe"
+  },
+  {
+   "meter": 292.0,
+   "art": "bruch"
+  }
+ ],
+ "kulisse": {
+  "zufall": 223,
+  "wasser": "#04102a",
+  "sand": "#5a6478",
+  "dichte": {
+   "fels": 34,
+   "saeule": 18,
+   "kristall": 26,
+   "klippe": 40
+  },
+  "landschaft": "abgrund",
+  "ziel": "kabelrolle",
+  "stuecke": []
+ }
+}

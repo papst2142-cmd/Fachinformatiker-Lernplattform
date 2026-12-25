@@ -1,0 +1,192 @@
+{
+ "nummer": 13,
+ "name": "Polarnacht",
+ "licht": "nacht",
+ "wissen": "wissen_13",
+ "erfolg": "arkade_lichtleiter_13",
+ "laenge": 310,
+ "tempo_ruhig": 1.8,
+ "tempo_normal": 2.15,
+ "kettenknall": true,
+ "wellen": [
+  0.36,
+  27,
+  0.15,
+  11
+ ],
+ "vorkommen": [
+  {
+   "meter": 19,
+   "art": "eisfinger"
+  },
+  {
+   "meter": 26,
+   "art": "bruch",
+   "vereist": false
+  },
+  {
+   "meter": 39.6,
+   "art": "bruch",
+   "vereist": false
+  },
+  {
+   "meter": 55.7,
+   "art": "bruch",
+   "vereist": false
+  },
+  {
+   "meter": 58,
+   "art": "eisfinger"
+  },
+  {
+   "meter": 71.8,
+   "art": "bruch",
+   "vereist": true
+  },
+  {
+   "meter": 76,
+   "art": "kiste",
+   "hoehe": 6.4
+  },
+  {
+   "meter": 88.9,
+   "art": "bruch",
+   "vereist": false
+  },
+  {
+   "meter": 97,
+   "art": "eisfinger"
+  },
+  {
+   "meter": 102.0,
+   "art": "bruch",
+   "vereist": false
+  },
+  {
+   "meter": 112,
+   "art": "krabbe"
+  },
+  {
+   "meter": 115.4,
+   "art": "bruch",
+   "vereist": false
+  },
+  {
+   "meter": 128.2,
+   "art": "bruch",
+   "vereist": true
+  },
+  {
+   "meter": 133,
+   "art": "eisfinger"
+  },
+  {
+   "meter": 141.6,
+   "art": "bruch",
+   "vereist": false
+  },
+  {
+   "meter": 152,
+   "art": "kiste",
+   "hoehe": 6.4
+  },
+  {
+   "meter": 158.0,
+   "art": "bruch",
+   "vereist": false
+  },
+  {
+   "meter": 170.8,
+   "art": "bruch",
+   "vereist": false
+  },
+  {
+   "meter": 171,
+   "art": "eisfinger"
+  },
+  {
+   "meter": 186.0,
+   "art": "bruch",
+   "vereist": true
+  },
+  {
+   "meter": 190,
+   "art": "krabbe"
+  },
+  {
+   "meter": 199.3,
+   "art": "bruch",
+   "vereist": false
+  },
+  {
+   "meter": 208,
+   "art": "eisfinger"
+  },
+  {
+   "meter": 213.0,
+   "art": "bruch",
+   "vereist": false
+  },
+  {
+   "meter": 227.6,
+   "art": "bruch",
+   "vereist": false
+  },
+  {
+   "meter": 228,
+   "art": "kiste",
+   "hoehe": 6.4
+  },
+  {
+   "meter": 244.6,
+   "art": "bruch",
+   "vereist": true
+  },
+  {
+   "meter": 247,
+   "art": "eisfinger"
+  },
+  {
+   "meter": 260.3,
+   "art": "bruch",
+   "vereist": false
+  },
+  {
+   "meter": 262,
+   "art": "krabbe"
+  },
+  {
+   "meter": 272.4,
+   "art": "bruch",
+   "vereist": false
+  },
+  {
+   "meter": 283,
+   "art": "eisfinger"
+  },
+  {
+   "meter": 286.0,
+   "art": "bruch",
+   "vereist": false
+  },
+  {
+   "meter": 298.9,
+   "art": "bruch",
+   "vereist": true
+  }
+ ],
+ "kulisse": {
+  "zufall": 213,
+  "wasser": "#06223a",
+  "sand": "#c8d4dc",
+  "dichte": {
+   "eisfels": 34,
+   "fels": 20,
+   "eisberg_fern": 7,
+   "gras": 6
+  },
+  "landschaft": "nordmeer",
+  "ziel": "messboje",
+  "stuecke": []
+ }
+}

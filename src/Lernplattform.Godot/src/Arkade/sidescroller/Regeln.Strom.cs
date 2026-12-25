@@ -32,7 +32,7 @@ public sealed class Bohrer(float meter, float y)
 }
 
 /// <summary>Stroemung auf einem Stueck des Wegs: drueckt das Boot in eine Richtung. Angedockt haelt der Greifarm es fest.</summary>
-public sealed record Stroemung(float Von, float Laenge, float KraftX, float KraftY)
+public sealed record Stroemung(float Von, float Laenge, float KraftX, float KraftY, bool Lenkt = false)
 {
     public float Bis => Von + Laenge;
 }

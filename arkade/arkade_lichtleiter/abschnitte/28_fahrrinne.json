@@ -1,0 +1,187 @@
+{
+ "nummer": 27,
+ "name": "Fahrrinne",
+ "licht": "tag",
+ "wissen": "wissen_27",
+ "erfolg": "arkade_lichtleiter_27",
+ "laenge": 310,
+ "tempo_ruhig": 1.9,
+ "tempo_normal": 2.25,
+ "kettenknall": true,
+ "wellen": [
+  0.32,
+  25,
+  0.15,
+  10
+ ],
+ "vorkommen": [
+  {
+   "meter": 24,
+   "art": "sog",
+   "sorte": "schraube",
+   "laenge": 40,
+   "kraft": [
+    0,
+    4.0
+   ]
+  },
+  {
+   "meter": 26,
+   "art": "bruch"
+  },
+  {
+   "meter": 41.9,
+   "art": "bruch"
+  },
+  {
+   "meter": 58.1,
+   "art": "bruch"
+  },
+  {
+   "meter": 60,
+   "art": "kiste",
+   "hoehe": 5.6
+  },
+  {
+   "meter": 75.8,
+   "art": "bruch"
+  },
+  {
+   "meter": 85,
+   "art": "sog",
+   "sorte": "schraube",
+   "laenge": 40,
+   "kraft": [
+    0,
+    4.0
+   ]
+  },
+  {
+   "meter": 89.0,
+   "art": "bruch"
+  },
+  {
+   "meter": 101.4,
+   "art": "bruch"
+  },
+  {
+   "meter": 110,
+   "art": "krabbe"
+  },
+  {
+   "meter": 118.4,
+   "art": "bruch"
+  },
+  {
+   "meter": 132.4,
+   "art": "bruch"
+  },
+  {
+   "meter": 145,
+   "art": "sog",
+   "sorte": "schraube",
+   "laenge": 40,
+   "kraft": [
+    0,
+    4.0
+   ]
+  },
+  {
+   "meter": 146.6,
+   "art": "bruch"
+  },
+  {
+   "meter": 163.5,
+   "art": "bruch"
+  },
+  {
+   "meter": 175,
+   "art": "kiste",
+   "hoehe": 5.6
+  },
+  {
+   "meter": 176.6,
+   "art": "bruch"
+  },
+  {
+   "meter": 190,
+   "art": "krabbe"
+  },
+  {
+   "meter": 194.0,
+   "art": "bruch"
+  },
+  {
+   "meter": 205,
+   "art": "sog",
+   "sorte": "schraube",
+   "laenge": 40,
+   "kraft": [
+    0,
+    4.0
+   ]
+  },
+  {
+   "meter": 209.0,
+   "art": "bruch"
+  },
+  {
+   "meter": 221.4,
+   "art": "bruch"
+  },
+  {
+   "meter": 238.9,
+   "art": "bruch"
+  },
+  {
+   "meter": 240,
+   "art": "kiste",
+   "hoehe": 5.6
+  },
+  {
+   "meter": 254.4,
+   "art": "bruch"
+  },
+  {
+   "meter": 262,
+   "art": "sog",
+   "sorte": "schraube",
+   "laenge": 40,
+   "kraft": [
+    0,
+    4.0
+   ]
+  },
+  {
+   "meter": 266.8,
+   "art": "bruch"
+  },
+  {
+   "meter": 283.9,
+   "art": "bruch"
+  },
+  {
+   "meter": 290,
+   "art": "krabbe"
+  },
+  {
+   "meter": 300.5,
+   "art": "bruch"
+  }
+ ],
+ "kulisse": {
+  "zufall": 227,
+  "wasser": "#4a7a72",
+  "sand": "#8a8a78",
+  "dichte": {
+   "fels": 26,
+   "reifen": 10,
+   "fass": 10,
+   "gras": 24,
+   "poller": 6
+  },
+  "landschaft": "hafen",
+  "ziel": "lotsenboje",
+  "stuecke": []
+ }
+}

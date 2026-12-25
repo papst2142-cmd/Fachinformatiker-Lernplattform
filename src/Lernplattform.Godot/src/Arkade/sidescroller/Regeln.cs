@@ -51,6 +51,35 @@ public enum Ereignis
     KnaeuelWeg,
     Notgeflickt,
     Hinweis,
+    // ab Abschnitt 11
+    FallWarnt,
+    Faellt,
+    Aufschlag,
+    Vereist,
+    EisBricht,
+    FingerZurueck,
+    KielKommt,
+    BimsGetroffen,
+    Biss,
+    SogWarnt,
+    MineFrei,
+    BossKommt,
+    BossTreffer,
+    BossBesiegt,
+    RissLeuchtet,
+    SchlotGlueht,
+    Ausbruch,
+    DeckelGegriffen,
+    DeckelFaellt,
+    SchlotZu,
+    FaengerNaht,
+    Maul,
+    Geblendet,
+    SchlagWarnt,
+    Schlag,
+    ArmLos,
+    Tinte,
+    AugenAuf,
     Geschafft,
     Verloren,
 }
@@ -73,6 +102,12 @@ public sealed class Bruch(float meter, bool gerissen, bool verdeckt = false)
     public bool Vorbei { get; internal set; }
     /// <summary>0 bis 1.</summary>
     public float Fortschritt { get; internal set; }
+    /// <summary>Unter einer Eiskruste: erst ein Schallring legt ihn frei.</summary>
+    public bool Vereist { get; internal set; }
+    /// <summary>Haengt frei und schwingt (<see cref="Regeln.BruchX"/>).</summary>
+    public bool Schwingt { get; init; }
+    /// <summary>So lange ist er offen, waehrend ein grosser Gegner das Signal aufhaelt.</summary>
+    public float Alter { get; internal set; }
 }
 
 public sealed class Krabbe(float meter, bool panzer = false)
@@ -105,6 +140,8 @@ public sealed class Qualle(float x, float hoehe, float takt, string farbe = "")
     public bool FeldAn { get; internal set; }
     public bool Warnt { get; internal set; }
     public bool Weg { get; internal set; }
+    /// <summary>Treibt so schnell quer durchs Bild (Quallenketten), Meter je Sekunde nach rechts.</summary>
+    public float Drift { get; internal set; }
 }
 
 public enum MinenZustand
@@ -113,6 +150,8 @@ public enum MinenZustand
     AmArm,
     Fliegt,
     Weg,
+    /// <summary>Steckt im Eis des Eisbergs; ein Schallring loest sie.</summary>
+    Eis,
 }
 
 public sealed class Mine(float x, float y)
@@ -268,17 +307,18 @@ public sealed partial class Regeln
             var y = abschnitt.KabelHoehe(v.Meter) + v.Hoehe;
             switch (v.Art)
             {
-                case "bruch": _brueche.Add(new Bruch(v.Meter, false, v.Verdeckt)); break;
+                case "bruch": _brueche.Add(new Bruch(v.Meter, false, v.Verdeckt) { Vereist = v.Vereist, Schwingt = v.Schwingt }); break;
                 case "krabbe": _krabben.Add(new Krabbe(v.Meter, v.Panzer) { Pause = werte.KrabbePause }); break;
-                case "qualle": _quallen.Add(new Qualle(v.Meter, v.Hoehe, (v.Takt ?? v.Meter) % (werte.QualleAn + werte.QualleAus), v.Farbe) { Y = y }); break;
+                case "qualle": _quallen.Add(new Qualle(v.Meter, v.Hoehe, (v.Takt ?? v.Meter) % (werte.QualleAn + werte.QualleAus), v.Farbe) { Y = y, Drift = v.Kraft.Length == 2 ? v.Kraft[0] : 0 }); break;
                 case "mine": _minen.Add(new Mine(v.Meter, y)); break;
                 case "kiste": _kisten.Add(new Kiste(v.Meter, y)); break;
                 case "netz": _netze.Add(new Treibnetz(v.Meter, y)); break;
                 case "anker": _anker.Add(new Anker(v.Meter, v.Glieder)); break;
                 case "ventil": _ventile.Add(new Ventil(v.Meter, v.Hoehe) { Takt = (v.Takt ?? v.Meter) % (werte.DampfAus + werte.DampfAn) }); break;
                 case "bohrer": _bohrer.Add(new Bohrer(v.Meter, y)); break;
-                case "stroemung": _stroemungen.Add(new Stroemung(v.Meter, v.Laenge, v.Kraft[0], v.Kraft[1])); break;
+                case "stroemung": _stroemungen.Add(new Stroemung(v.Meter, v.Laenge, v.Kraft[0], v.Kraft[1], v.Lenkt)); break;
                 case "knaeuel": Knaeuel = new Knaeuel(v.Meter, v.Kabel); break;
+                default: NeuesVorkommen(v); break;
             }
         }
         _hinweise = new Queue<Vorkommen>(abschnitt.Vorkommen.Where(v => v.Art == "hinweis").OrderBy(v => v.Meter));
@@ -335,7 +375,7 @@ public sealed partial class Regeln
             return _meldungen;
         }
         Zeit += Takt;
-        Signal += Tempo * Takt;
+        Signal += Haelt ? 0 : Tempo * Takt;
         while (_hinweise.TryPeek(out var h) && h.Meter <= Rechts)
         {
             _hinweise.Dequeue();
@@ -358,6 +398,7 @@ public sealed partial class Regeln
         VentileBewegen();
         BohrerBewegen();
         KnaeuelBewegen();
+        NeueBewegen();
         LampeZeigen();
         KistenSammeln();
         SignalPruefen();
@@ -365,6 +406,8 @@ public sealed partial class Regeln
     }
 
     private void Melden(Ereignis art, float x, float y, string text = "") => _meldungen.Add(new Meldung(art, x, y, text));
+
+    private float KabelY(float x) => _a.KabelHoehe(x);
 
     // ---------- Boot und Greifarm ----------
 
@@ -375,6 +418,14 @@ public sealed partial class Regeln
         if (neu && AmArm is { } last)
         {
             Werfen(last, e.Ziel);
+            return;
+        }
+        if (neu && AmBruch is null && NaechsterBruch() is null && (DeckelGreifen() || KoederGreifen()))
+        {
+            return;
+        }
+        if (_amDeckel is not null)
+        {
             return;
         }
         if (!e.Greifarm || AmArm is not null)
@@ -464,8 +515,8 @@ public sealed partial class Regeln
 
     /// <summary>Der naechste offene Bruch in Reichweite des Arms oder null.</summary>
     public Bruch? NaechsterBruch() => _brueche
-        .Where(b => !b.Geflickt && !b.Vorbei && MathF.Abs(b.Meter - BootX) <= _w.FlickReichweite && BootY - _a.KabelHoehe(b.Meter) <= _w.FlickHoehe)
-        .MinBy(b => MathF.Abs(b.Meter - BootX));
+        .Where(b => !b.Geflickt && !b.Vorbei && !b.Vereist && MathF.Abs(BruchX(b) - BootX) <= (b.Schwingt ? 0.7f : _w.FlickReichweite) && BootY - _a.KabelHoehe(b.Meter) <= _w.FlickHoehe)
+        .MinBy(b => MathF.Abs(BruchX(b) - BootX));
 
     /// <summary>Die naechste treibende Mine in Reichweite des Arms oder null.</summary>
     public Mine? NaechsteMine() => _minen
@@ -492,7 +543,7 @@ public sealed partial class Regeln
         {
             // immer im Bild, damit die Zielmarke zu sehen ist
             var voraus = MathF.Max(m.X + 1f, MathF.Min(m.X + _w.WurfVoraus, Rechts - 1.5f));
-            return NaechsterStoerer(m.X, m.Y, _w.WurfWeite, mitMinen: false) is { } s ? (new Wurf(von, s), true) : (new Wurf(von, (voraus, _a.KabelHoehe(voraus))), false);
+            return (BossWurfziel ?? NaechsterStoerer(m.X, m.Y, _w.WurfWeite, mitMinen: false)) is { } s ? (new Wurf(von, Begrenzt(m, s)), true) : (new Wurf(von, (voraus, _a.KabelHoehe(voraus))), false);
         }
         z.Y = MathF.Max(z.Y, _a.KabelHoehe(z.X));
         var weit = Abstand(z.X, z.Y, m.X, m.Y);
@@ -502,6 +553,19 @@ public sealed partial class Regeln
             z.Y = MathF.Max(z.Y, _a.KabelHoehe(z.X));
         }
         return (new Wurf(von, z), true);
+    }
+
+    /// <summary>Hoechstens so weit wie ein Wurf reicht und nie unter dem Kabel.</summary>
+    private (float X, float Y) Begrenzt(Mine m, (float X, float Y) z)
+    {
+        z.Y = MathF.Max(z.Y, _a.KabelHoehe(z.X));
+        var weit = Abstand(z.X, z.Y, m.X, m.Y);
+        if (weit > _w.WurfWeite)
+        {
+            z = (m.X + ((z.X - m.X) * _w.WurfWeite / weit), m.Y + ((z.Y - m.Y) * _w.WurfWeite / weit));
+            z.Y = MathF.Max(z.Y, _a.KabelHoehe(z.X));
+        }
+        return z;
     }
 
     /// <summary>So weit reicht der Knall einer geworfenen Mine: mit <see cref="Abschnitt.Kettenknall"/> trifft er alles darin, sonst nur einen.</summary>
@@ -523,23 +587,28 @@ public sealed partial class Regeln
             // angedockt: das Boot haelt ueber dem Bruch, waehrend das Bild weiterwandert
             var zug = MathF.Min(1f, Takt * 6f);
             _dockVersatz -= _dockVersatz * zug;
-            BootX = b.Meter + _dockVersatz;
+            BootX = BruchX(b) + _dockVersatz;
             BootY += (_a.KabelHoehe(b.Meter) + _w.MindestHoehe + 0.35f - BootY) * zug;
             BootVX = BootVY = 0;
         }
         else
         {
             // im Netz haengt das Boot fast fest, waehrend das Bild weiterwandert
-            var frei = ImNetz is null ? 1f : _w.NetzFahrt;
+            var frei = (ImNetz is null ? 1f : _w.NetzFahrt) * (_amDeckel is null ? 1f : 0.6f);
             StroemungSpueren();
-            BootX += (Tempo + BootVX + StromX) * frei * Takt;
-            BootY += (BootVY + StromY) * frei * Takt;
+            SogSpueren();
+            BootX += ((Haelt ? 0 : Tempo) + BootVX + StromX + SogX) * frei * Takt;
+            BootY += (BootVY + StromY + SogY) * frei * Takt;
         }
-        BootX = Math.Clamp(BootX, Links + 1.6f, Rechts - 1.6f);
+        BootX = Math.Clamp(BootX, Links + 1.6f, MathF.Min(Rechts - 1.6f, EisbergKante));
         BootY = Math.Clamp(BootY, _a.KabelHoehe(BootX) + _w.MindestHoehe, Decke);
         if (AmArm is { } m)
         {
             (m.X, m.Y) = (BootX + 0.35f, BootY - 1.45f);
+        }
+        if (_amDeckel is { } d)
+        {
+            (d.X, d.Y) = (BootX + 0.35f, BootY - 1.75f);
         }
     }
 
@@ -557,6 +626,11 @@ public sealed partial class Regeln
             // die Last faellt nicht auf das Boot zurueck: sie treibt nach oben weg
             m.Zustand = MinenZustand.Weg;
             AmArm = null;
+        }
+        if (_amDeckel is { } d)
+        {
+            _amDeckel = null;
+            Melden(Ereignis.DeckelFaellt, d.X, d.Y);
         }
         Melden(Ereignis.Lahm, x, y);
     }
@@ -584,7 +658,8 @@ public sealed partial class Regeln
         var ziele = _krabben.Where(k => k is { Weg: false, Wach: true }).Select(k => (X: k.Meter, Y: _a.KabelHoehe(k.Meter) + 0.5f))
             .Concat(_quallen.Where(q => !q.Weg).Select(q => (q.X, q.Y)))
             .Concat(mitMinen ? _minen.Where(m => m.Zustand == MinenZustand.Treibt).Select(m => (m.X, m.Y)) : [])
-            .Concat(mitMinen ? _anker.SelectMany(a => a.Glieder.Where(g => Erreichbar(a, g)).Select(g => GliedOrt(a, g.Platz))) : []);
+            .Concat(mitMinen ? _anker.SelectMany(a => a.Glieder.Where(g => Erreichbar(a, g)).Select(g => GliedOrt(a, g.Platz))) : [])
+            .Concat(mitMinen ? NeueRingziele() : []);
         var bester = float.MaxValue;
         (float X, float Y)? ziel = null;
         foreach (var (x, y) in ziele)
@@ -619,8 +694,9 @@ public sealed partial class Regeln
         foreach (var r in _ringe)
         {
             var weg = _w.RingTempo * Takt;
-            r.X += ((r.RX * _w.RingTempo) + Tempo) * Takt;
+            r.X += ((r.RX * _w.RingTempo) + (Haelt ? 0 : Tempo)) * Takt;
             r.Y += r.RY * weg;
+            RingLenken(r);
             r.Weg += weg;
             var radius = _w.RingRadius + (r.Weg * _w.RingWachstum);
             foreach (var b in _brueche)
@@ -662,6 +738,10 @@ public sealed partial class Regeln
                 AnkerRing(a, r, radius);
             }
             KnaeuelRing(r, radius);
+            EisRing(r, radius);
+            BimsRing(r, radius);
+            KoederRing(r, radius);
+            BossRing(r, radius);
         }
         _ringe.RemoveAll(r => r.Weg >= _w.RingWeite);
     }
@@ -761,7 +841,7 @@ public sealed partial class Regeln
             q.Warnt = !q.FeldAn && q.Takt >= _w.QualleAus - _w.QualleWarnung;
             var schub = q.SchubX * MathF.Min(1f, Takt * 3f);
             q.SchubX -= schub;
-            q.X += schub;
+            q.X += schub + (q.Drift * Takt);
             q.Y = _a.KabelHoehe(q.X) + q.Hoehe + (0.6f * MathF.Sin(Zeit * 0.9f + q.Hoehe));
             if (q.X < Links - 4f)
             {
@@ -834,6 +914,7 @@ public sealed partial class Regeln
             Melden(Ereignis.GegnerWeg, q.X, q.Y);
         }
         BohrerKnall(m);
+        BossKnall(m);
         var daneben = _meldungen.Count == vorher;
         foreach (var n in _minen.Where(n => _a.Kettenknall && n is { Zustand: MinenZustand.Treibt, Zuender: 0 } && Abstand(n.X, n.Y, m.X, m.Y) < _w.KnallWeite))
         {
@@ -1037,7 +1118,7 @@ public sealed partial class Regeln
             }
         }
         SignalAmKnaeuel();
-        if (Ausgang == Ausgang.Laeuft && Signal >= _a.Laenge)
+        if (Ausgang == Ausgang.Laeuft && Signal >= _a.Laenge && _boss is null or { Zustand: BossZustand.Besiegt })
         {
             Ausgang = Ausgang.Geschafft;
             Punkte += Balken * _w.PunkteBalken;

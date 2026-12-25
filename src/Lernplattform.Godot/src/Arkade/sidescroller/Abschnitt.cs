@@ -115,6 +115,57 @@ public sealed record Werte
     /// <summary>So viele offene Brueche schliessen sich von allein, wenn das Signal kommt (Ausbauteil).</summary>
     public int Notflicken { get; init; }
 
+    // ---------- ab Abschnitt 11 (Plan SS-12) ----------
+
+    /// <summary>Was faellt (Eiszapfen, Container, Brocken): so lange zittert es vorher, so schnell faellt es, halbe Breite.</summary>
+    public float FallWarnung { get; init; }
+    public float FallTempo { get; init; }
+    public float FallBreite { get; init; }
+    public float ContainerBreite { get; init; }
+    /// <summary>Eisfinger: so schnell kriecht er herab, so weit schiebt ihn ein Schallring zurueck.</summary>
+    public float FingerTempo { get; init; }
+    public float FingerRueck { get; init; }
+    /// <summary>Treibender Kiel: Tempo nach links in der Welt, alle so viele Meter reisst er in seiner Furche einen Bruch, so lange vorher sieht man die Stelle.</summary>
+    public float KielTempo { get; init; }
+    public float KielReisst { get; init; }
+    public float KielWarnung { get; init; }
+    /// <summary>Bimsbrocken: Steigtempo, Radius, Treffer bis er zerbroeselt.</summary>
+    public float BimsTempo { get; init; }
+    public float BimsRadius { get; init; }
+    public int BimsTreffer { get; init; }
+    /// <summary>Kleiner Lichtfaenger: so nah am Greifarm beisst er zu.</summary>
+    public float KoederBiss { get; init; }
+    /// <summary>Sog (Sturmwelle, Schiffsschraube, Saugbagger): Umlauf der Welle, davon Warnung und Zug; Reichweite und Beruehrung von Schraube und Bagger.</summary>
+    public float SogUmlauf { get; init; }
+    public float SogWarnung { get; init; }
+    public float SogAn { get; init; }
+    public float SogWeite { get; init; }
+    public float SogBeruehrt { get; init; }
+    public float SchraubeTempo { get; init; }
+    public float BaggerTempo { get; init; }
+    /// <summary>Ein offener Bruch, waehrend ein grosser Gegner das Signal aufhaelt: nach so vielen Sekunden brennt er durch und kostet einen Balken.</summary>
+    public float BossFrist { get; init; }
+    public int PunkteBoss { get; init; }
+    /// <summary>Eisberg: alle so viele Sekunden reisst sein Kiel einen Bruch; so lange leuchtet ein Riss, so lange ist er dunkel.</summary>
+    public float EisbergReisst { get; init; }
+    public float RissLeuchtet { get; init; }
+    public float RissDunkel { get; init; }
+    /// <summary>Feuerberg: warm, gluehend, Ausbruch, Flugzeit der Lavabombe, Schlagweite.</summary>
+    public float SchlotWarm { get; init; }
+    public float SchlotHeiss { get; init; }
+    public float SchlotPause { get; init; }
+    public float BombeFlug { get; init; }
+    public float BombeWeite { get; init; }
+    /// <summary>Lichtfaenger: so lange lauert er, so lange naht er, so lange ist er geblendet; alle so viele Sekunden schlaegt sein Schwanz einen Bruch.</summary>
+    public float FaengerLauert { get; init; }
+    public float FaengerNaht { get; init; }
+    public float FaengerGeblendet { get; init; }
+    public float FaengerReisst { get; init; }
+    /// <summary>Krake: Treffer je Haltearm, Pause zwischen den Schlaegen, Warnung vor einem Schlag.</summary>
+    public int ArmTreffer { get; init; }
+    public float SchlagPause { get; init; }
+    public float SchlagWarnung { get; init; }
+
     public static Werte Lesen(string json) => Daten.Lesen<Werte>(json);
 }
 
@@ -144,6 +195,14 @@ public sealed record Vorkommen
     public int Kabel { get; init; }
     /// <summary>Schluessel des Textes (Hinweis).</summary>
     public string Text { get; init; } = "";
+    /// <summary>Nur Bruch: unter einer Eiskruste, erst ein Schallring legt ihn frei (ab Abschnitt 12).</summary>
+    public bool Vereist { get; init; }
+    /// <summary>Nur Bruch: haengt frei ueber einer Senke und schwingt; man muss ihn genau treffen (Abschnitt 22).</summary>
+    public bool Schwingt { get; init; }
+    /// <summary>Nur Stroemung: lenkt auch Schallringe ab (Gasblasen-Saeule).</summary>
+    public bool Lenkt { get; init; }
+    /// <summary>Welche Sorte: beim Fallen <c>zapfen</c> oder <c>container</c>, beim Sog <c>welle</c>, <c>schraube</c> oder <c>bagger</c>, beim Boss <c>eisberg</c>, <c>feuerberg</c>, <c>lichtfaenger</c> oder <c>krake</c>.</summary>
+    public string Sorte { get; init; } = "";
 }
 
 /// <summary>Eine Mission (ein Abschnitt der Reise, am Tag oder bei Nacht) als Liste aus dem Paket (<c>abschnitte/01_riff.json</c>). Jede Datei dort steht auf der Seekarte.</summary>
@@ -173,7 +232,16 @@ public sealed record Abschnitt
     public IReadOnlyList<Vorkommen> Vorkommen { get; init; } = [];
     public Kulissenplan Kulisse { get; init; } = new();
 
-    public static readonly IReadOnlySet<string> Arten = new HashSet<string>(StringComparer.Ordinal) { "bruch", "krabbe", "qualle", "mine", "kiste", "netz", "anker", "tang", "ventil", "bohrer", "stroemung", "knaeuel", "hinweis" };
+    public static readonly IReadOnlySet<string> Arten = new HashSet<string>(StringComparer.Ordinal) { "bruch", "krabbe", "qualle", "mine", "kiste", "netz", "anker", "tang", "ventil", "bohrer", "stroemung", "knaeuel", "hinweis",
+        "faellt", "eisfinger", "kiel", "bims", "koeder", "sog", "boss" };
+
+    /// <summary>Erlaubte Sorten je Art.</summary>
+    public static readonly IReadOnlyDictionary<string, string[]> Sorten = new Dictionary<string, string[]>(StringComparer.Ordinal)
+    {
+        ["faellt"] = ["zapfen", "container"],
+        ["sog"] = ["welle", "schraube", "bagger"],
+        ["boss"] = ["eisberg", "feuerberg", "lichtfaenger", "krake"],
+    };
 
     public bool Nacht => Licht != "tag";
     public bool Tiefsee => Licht == "tiefsee";
@@ -207,14 +275,26 @@ public sealed record Abschnitt
             {
                 throw new InvalidDataException($"Abschnitt: gelbe Glieder bei Meter {v.Meter} passen nicht (nur beim Anker, jedes einmal, 0 bis {Anker.OberstesGlied})");
             }
-            if (v.Art == "stroemung" ? v.Laenge <= 0 || v.Kraft.Length != 2 : v.Laenge != 0 || v.Kraft.Length > 0)
+            if (v.Art is "stroemung" or "sog" ? v.Laenge <= 0 || v.Kraft.Length != 2 : v.Laenge != 0 || (v.Art == "qualle" ? v.Kraft.Length is not (0 or 2) : v.Kraft.Length > 0))
             {
-                throw new InvalidDataException($"Abschnitt: Laenge und Kraft bei Meter {v.Meter} passen nicht (beide nur bei der Stroemung)");
+                throw new InvalidDataException($"Abschnitt: Laenge und Kraft bei Meter {v.Meter} passen nicht (beide nur bei Stroemung und Sog, Kraft auch als Drift einer Qualle)");
+            }
+            if (Sorten.TryGetValue(v.Art, out var sorten) ? !sorten.Contains(v.Sorte) : v.Sorte.Length > 0)
+            {
+                throw new InvalidDataException($"Abschnitt: Sorte „{v.Sorte}“ bei Meter {v.Meter} passt nicht zur Art „{v.Art}“");
+            }
+            if ((v.Vereist || v.Schwingt) && v.Art != "bruch" || v.Lenkt && v.Art != "stroemung")
+            {
+                throw new InvalidDataException($"Abschnitt: vereist/schwingt nur beim Bruch, lenkt nur bei der Stroemung (Meter {v.Meter})");
             }
             if (v.Art == "knaeuel" ? v.Kabel <= 0 : v.Kabel != 0)
             {
                 throw new InvalidDataException($"Abschnitt: Kabel bei Meter {v.Meter} passen nicht (nur beim Knaeuel, mindestens eins)");
             }
+        }
+        if (a.Vorkommen.Count(v => v.Art == "boss") > 1)
+        {
+            throw new InvalidDataException("Abschnitt: hoechstens ein grosser Gegner");
         }
         return a;
     }
@@ -229,6 +309,14 @@ public sealed record Kulissenplan
     public string Sand { get; init; } = "#e0d6a4";
     /// <summary>Modell der Dampfventile: <c>ventil</c> oder <c>schlot</c>.</summary>
     public string Ventil { get; init; } = "ventil";
+    /// <summary>Modell der Bohrer: <c>bohrer</c> oder <c>geroell</c>; Bild verdeckter Brueche: <c>tang</c> oder <c>rauch</c>; Bild der Stroemung: leer oder <c>blasen</c>.</summary>
+    public string Bohrer { get; init; } = "bohrer";
+    public string Versteck { get; init; } = "tang";
+    public string Stroemung { get; init; } = "";
+    /// <summary>Modell des Ziels am Ende des Abschnitts; ohne Angabe der Verstaerker.</summary>
+    public string Ziel { get; init; } = "verstaerker";
+    /// <summary>Landschaft (Bild und Ton): <c>kueste</c> (1 bis 10), <c>nordmeer</c>, <c>feuergrund</c>, <c>abgrund</c>, <c>hafen</c>.</summary>
+    public string Landschaft { get; init; } = "kueste";
     public IReadOnlyDictionary<string, float> Dichte { get; init; } = new Dictionary<string, float>();
     public IReadOnlyList<Stueck> Stuecke { get; init; } = [];
 }
