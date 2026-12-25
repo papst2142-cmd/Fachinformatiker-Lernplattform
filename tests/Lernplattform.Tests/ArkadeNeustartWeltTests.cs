@@ -765,14 +765,22 @@ public sealed class ArkadeNeustartWeltTests
         }
     }
 
-    /// <summary>Neun Karten einer Welt (zwoelf, in Welt 1 seit dem Wohnquartier fuenfzehn) oeffnen ihr Bonuslevel, acht nicht und die einer anderen Welt auch nicht; auf dem Weg zum Finale liegt es nie.</summary>
+    /// <summary>
+    /// Drei Viertel der Karten einer Welt oeffnen ihr Bonuslevel (Nico 25.12. 14:40: Welt 1 mit dem Wohnquartier elf von fuenfzehn, Welt 2 und 3 neun
+    /// von zwoelf); eine weniger nicht, die alten neun in Welt 1 auch nicht mehr, und die Karten einer anderen Welt nie. Auf dem Weg zum Finale liegt es nie.
+    /// </summary>
     [Fact]
-    public void Bonuslevel_OeffnetMitNeunKarten()
+    public void Bonuslevel_OeffnetMitDreiViertelDerKarten()
     {
         Assert.Equal(["1-Bonus", "2-Bonus", "3-Bonus", ""], Folge.Welten.Select(w => w.Bonus));
         Assert.Equal((14, 17, 39), (Folge.Alle.Count, Folge.MitBonus.Count, Alle.Values.Sum(l => l.Dinge.Count(d => d.Art == "karte"))));
-        Assert.Equal((false, true, false), (Mit(8).Frei(Folge, "1-Bonus"), Mit(9).Frei(Folge, "1-Bonus"), Mit(12).Frei(Folge, "2-Bonus")));
-        Assert.Equal("2-1", Mit(12).Weiter(Folge));
+        foreach (var w in Folge.Welten.Where(w => w.Bonus.Length > 0))
+        {
+            Assert.Equal(w.Level.Count * Fortschritt.KartenJeLevel, w.Level.Sum(k => Alle[k].Dinge.Count(d => d.Art == "karte")));
+        }
+        Assert.Equal([11, 9, 9], Folge.Welten.Where(w => w.Bonus.Length > 0).Select(Fortschritt.KartenFuerBonus));
+        Assert.Equal((false, false, true, false), (Mit(9).Frei(Folge, "1-Bonus"), Mit(10).Frei(Folge, "1-Bonus"), Mit(11).Frei(Folge, "1-Bonus"), Mit(15).Frei(Folge, "2-Bonus")));
+        Assert.Equal("2-1", Mit(15).Weiter(Folge));
 
         static Fortschritt Mit(int karten) => new()
         {

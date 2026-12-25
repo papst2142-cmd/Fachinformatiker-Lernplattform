@@ -381,7 +381,7 @@ internal sealed partial class Anzeige : CanvasLayer
             b.FocusMode = frei ? Control.FocusModeEnum.All : Control.FocusModeEnum.None;
             var bonus = reihe.WeltVon(k) is var welt && welt.Bonus == k;
             b.ClipText = true;
-            b.Text = bonus && !frei ? $"{k}\nTablets: {stand.Karten(welt)} von {Fortschritt.KartenFuerBonus}" : !frei ? $"{k}\nnoch dunkel"
+            b.Text = bonus && !frei ? $"{k}\nTablets: {stand.Karten(welt)} von {Fortschritt.KartenFuerBonus(welt)}" : !frei ? $"{k}\nnoch dunkel"
                 : $"{l.Name}\n" + (!s.Geschafft ? "nicht geschafft" : bonus ? $"{Uhr(s.Bestzeit)}, Ziel {Uhr(l.Zielzeit)}" : karten > 0 ? $"{Uhr(s.Bestzeit)}, Tablets {s.Karten.Count} von {karten}" : Uhr(s.Bestzeit));
             void Lesen() => _tafelText.Text = karten == 0 ? bonus ? $"{l.Name}: eine Erinnerung von Ping an die Station, als sie noch hell war" : l.Name : Notizen(l, s) is { Length: > 0 } n ? $"Tablets aus {k}:\n{n}" : $"{k}: noch kein Tablet gefunden";
             b.FocusEntered += Lesen;
