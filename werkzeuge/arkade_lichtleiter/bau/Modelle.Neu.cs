@@ -157,6 +157,7 @@ public static partial class Modelle
         return n;
     }
 
+    /// <summary>Schiffsschraube allein (Nabe und vier Fluegel um die x-Achse); die Welle gehoert zum Rumpf <see cref="Schiffsrumpf"/>.</summary>
     private static Netz Schiffsschraube()
     {
         var n = new Netz();
@@ -167,17 +168,79 @@ public static partial class Modelle
             var w = (i * 90f) + 20f;
             n.Ort(0, 0, 0, rx: w).Kasten(0.15f, 3.0f, 0.9f, 0.6f);
         }
-        n.Mit("#2a2f36").Ort(-2f, 0, 0, rz: 90).Saeule(6, 0.25f, 0.25f, 1.5f);
         return n;
     }
 
-    /// <summary>Rumpf eines Schiffs von unten, 26 m lang: man sieht ihn oben vorbeiziehen.</summary>
+    /// <summary>
+    /// Frachtschiff von der Seite unter Wasser, 28 m lang, faehrt nach links (-x): Wulstbug vorn, flacher Boden, hinten hochgezogen.
+    /// Ursprung = Mitte der Schraubennabe; Welle, Heckueberhang und Ruder sitzen fest am Rumpf, die Schraube (<see cref="Schiffsschraube"/>)
+    /// dreht sich genau im Ursprung. Unter der Wasserlinie (y 1,6) rot, darueber schwarz; der Rumpf reicht bis ueber die Oberflaeche.
+    /// </summary>
     private static Netz Schiffsrumpf()
     {
+        const float wasserlinie = 1.6f, deck = 3.6f;
+        // Spanten: (x, halbe Breite, Boden)
+        (float X, float B, float U)[] spanten =
+        [
+            (-27.6f, 0.12f, 0.9f), (-27.2f, 0.45f, -0.4f), (-26.2f, 0.95f, -1.4f), (-24.2f, 1.25f, -1.75f), (-21f, 1.3f, -1.8f),
+            (-8f, 1.3f, -1.8f), (-5.2f, 1.2f, -1.6f), (-3.4f, 0.85f, -0.9f), (-2.2f, 0.45f, -0.2f), (-1.7f, 0.3f, 0.25f),
+        ];
+        Vector3[] Ring((float X, float B, float U) s, float von, float bis)
+        {
+            var (mitte, halb) = ((von + bis) / 2, (bis - von) / 2);
+            var ring = new Vector3[12];
+            for (var i = 0; i < ring.Length; i++)
+            {
+                var w = Mathf.Tau * (i + 0.5f) / ring.Length;
+                var (c, si) = (Mathf.Cos(w), Mathf.Sin(w));
+                // kastenfoermiger Querschnitt mit runder Kimm (Superellipse)
+                ring[i] = new Vector3(s.X, mitte + (halb * Mathf.Sign(si) * Mathf.Pow(Mathf.Abs(si), 0.35f)), s.B * Mathf.Sign(c) * Mathf.Pow(Mathf.Abs(c), 0.35f));
+            }
+            return ring;
+        }
+        var unten = spanten.Select(s => Ring(s, Mathf.Min(s.U, wasserlinie - 0.05f), wasserlinie)).ToList();
+        var ueber = spanten.Select(s => Ring(s, wasserlinie, deck)).ToList();
         var n = new Netz();
-        n.Mit("#20262c").Ort(0, 0, 0, gx: 13f, gy: 1.6f, gz: 3f).Kugel(1f, 1, 0, 1, p => p.Y > -0.5f);
-        n.Mit("#7a2a24").Ort(0, -0.55f, 0, gx: 12.4f, gy: 0.3f, gz: 2.6f).Kugel(1f, 1);
+        n.Mit("#7a2a24").Haut(unten);
+        n.Mit("#20262c").Haut(ueber);
+        // Heckspiegel: Deckel am letzten Spant (unten rot, oben schwarz)
+        n.Mit("#7a2a24");
+        Deckel(n, unten[^1], 1);
+        n.Mit("#20262c");
+        Deckel(n, ueber[^1], 1);
+        // Heckueberhang ueber der Schraube bis hinter das Ruder (Fluegelspitzen 1,5 m, Luft 0,3 m)
+        n.Mit("#20262c").Ort(0.4f, 2.7f, 0).Kasten(4.4f, 1.8f, 0.7f);
+        n.Mit("#7a2a24").Ort(0.1f, 1.95f, 0).Kasten(3.8f, 0.3f, 0.6f);
+        // Wulstbug vorn unten
+        n.Mit("#7a2a24").Ort(0, -1.05f, 0, gx: 1f, gy: 1f, gz: 0.8f).Gedreht(8, (-28.4f, 0f), (-28f, 0.45f), (-27f, 0.6f), (-25.4f, 0.45f));
+        // Stevenrohr und Welle vom Rumpf bis in die Nabe
+        n.Mit("#7a2a24").Ort().Gedreht(8, (-2.6f, 0.55f), (-1.6f, 0.38f), (-1.2f, 0.3f));
+        n.Mit("#2a2f36").Gedreht(6, (-1.25f, 0.2f), (-0.5f, 0.2f));
+        // Ruder hinter der Schraube, oben am Ueberhang
+        n.Mit("#6a2420").Ort(1.55f, 0.4f, 0).Kasten(1.1f, 3.0f, 0.22f);
+        n.Mit("#2a2f36").Ort(1.55f, -1.15f, 0).Kasten(0.5f, 0.12f, 0.3f);
+        // weisse Tiefgangmarken an Bug und Heck, beide Seiten
+        n.Mit("#e8e8e0");
+        foreach (var (x, b) in new[] { (-26.6f, 0.85f), (-3.9f, 0.98f) })
+        {
+            for (var k = 0; k < 4; k++)
+            {
+                foreach (var seite in new[] { -1f, 1f })
+                {
+                    n.Ort(x, -0.6f + (k * 0.55f), seite * (b + 0.03f)).Kasten(0.5f, 0.12f, 0.04f);
+                }
+            }
+        }
         return n;
+    }
+
+    private static void Deckel(Netz n, Vector3[] ring, float innen)
+    {
+        var mitte = Netz.Mitte(ring);
+        for (var i = 0; i < ring.Length; i++)
+        {
+            n.Dreieck(mitte, ring[i], ring[(i + 1) % ring.Length], mitte + new Vector3(-innen, 0, 0));
+        }
     }
 
     /// <summary>Saugkopf eines Baggers am Rohr: wandert ueber den Grund und zieht Sand und Boot an.</summary>

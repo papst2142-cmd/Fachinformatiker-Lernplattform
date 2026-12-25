@@ -216,6 +216,12 @@ public sealed partial class Regeln
     /// <summary>So weit liegt die Unterkante der Eisdecke ueber <see cref="Decke"/>.</summary>
     public const float EisdeckeAbstand = 2.6f;
 
+    /// <summary>So weit (Meter) reicht das Schiff einer Schiffsschraube vor sie: Rumpf von der Nabe bis zur Spitze des Wulstbugs (Modell <c>rumpf</c>).</summary>
+    public const float SchiffBug = 28.5f;
+
+    /// <summary>So weit reicht das Schiff hinter die Nabe (Heckueberhang und Ruder).</summary>
+    public const float SchiffHeck = 2.7f;
+
     /// <summary>Spitze eines Eisfingers.</summary>
     public float FingerSpitze(Eisfinger f) => Eisdecke - f.Laenge;
 
@@ -412,7 +418,8 @@ public sealed partial class Regeln
                     continue;
                 }
                 s.Da = true;
-                (s.X, s.Y) = s.Sorte == "schraube" ? (Rechts + 5f, Decke + 0.6f) : (Rechts + 2f, KabelY(Rechts + 2f) + 0.9f);
+                // die Schraube sitzt am Heck eines Schiffs, das Bug voran nach links faehrt: es taucht mit dem Bug rechts ausserhalb des Bildes auf
+                (s.X, s.Y) = s.Sorte == "schraube" ? (Rechts + 5f + SchiffBug, Decke + 0.6f) : (Rechts + 2f, KabelY(Rechts + 2f) + 0.9f);
                 Melden(Ereignis.SogWarnt, s.X, s.Y, s.Sorte);
             }
             // die Schraube faehrt ueber das Bild, der Bagger kriecht ueber den Grund; nach seiner Strecke ist der Spuk vorbei

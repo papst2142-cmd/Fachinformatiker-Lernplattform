@@ -42,4 +42,15 @@ public partial class LichtleiterSpiel
         }
         _mitschrift?.WriteLine($"TAFEL {titel}|{string.Join("|", _anzeige.Knoepfe().Select(k => $"{k.Text};{(int)k.Mitte.X};{(int)k.Mitte.Y}"))}");
     }
+
+    /// <summary>Nur mit <c>--zaehlen</c>: meldet je Tafel, ob sie mit allen Knoepfen ganz im Bild liegt (ARK-51: nie Text oder Knoepfe ausserhalb).</summary>
+    private async void TafelPruefen(string titel)
+    {
+        for (var bilder = 0; bilder < 3; bilder += _anzeige.Visible ? 1 : 0)
+        {
+            await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
+        }
+        var (passt, wo, neben) = _anzeige.TafelImBild();
+        GD.Print(string.Create(CultureInfo.InvariantCulture, $"TAFEL {(passt ? "im Bild" : "RAGT HINAUS")} {(neben ? "nebeneinander" : "einspaltig")} {wo.Position.X:0},{wo.Position.Y:0} {wo.Size.X:0}x{wo.Size.Y:0} Bild {GetViewport().GetVisibleRect().Size.X:0}x{GetViewport().GetVisibleRect().Size.Y:0} {titel}"));
+    }
 }

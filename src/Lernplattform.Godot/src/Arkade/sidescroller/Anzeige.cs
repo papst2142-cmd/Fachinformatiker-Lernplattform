@@ -25,6 +25,7 @@ public sealed partial class Anzeige : CanvasLayer
     private ImageTexture? _kaesten;
     private readonly PanelContainer _tafel = new() { Visible = false };
     private Button? _erster, _gedrueckt;
+    private VBoxContainer? _textSpalte;
     private readonly VirtualJoystick _stick = new();
     private readonly TouchScreenButton _greifarm = new() { Action = Tasten.Greifarm };
     private readonly TouchScreenButton _echolot = new() { Action = Tasten.Echolot };
@@ -247,10 +248,9 @@ public sealed partial class Anzeige : CanvasLayer
         var m = Mass;
         // undurchsichtig: sonst scheint die Schrift der Schilder dahinter durch
         _tafel.AddThemeStyleboxOverride("panel", Kasten(new Color(0.01f, 0.2f, 0.28f), 34 * m, Form.Tafel));
-        var spalte = new VBoxContainer();
-        spalte.AddThemeConstantOverride("separation", (int)(12 * m));
-        spalte.CustomMinimumSize = new Vector2(Breite * m, 0);
+        var spalte = Spalte(m);
         _tafel.AddChild(spalte);
+        _textSpalte = spalte;
         spalte.AddChild(Text(titel, 40 * m, Hell));
         foreach (var z in zeilen)
         {
@@ -260,12 +260,13 @@ public sealed partial class Anzeige : CanvasLayer
         {
             spalte.AddChild(Bedienung(m));
         }
+        var knopfSpalte = spalte;
         Button? erster = null;
         foreach (var reihe in reihen)
         {
             var neben = new HBoxContainer();
             neben.AddThemeConstantOverride("separation", (int)(12 * m));
-            spalte.AddChild(neben);
+            knopfSpalte.AddChild(neben);
             foreach (var (text, tun, dazu) in reihe)
             {
                 var b = dazu.Length > 0 ? Wahlknopf(text, dazu, m) : Knopf(text, m);
@@ -280,11 +281,72 @@ public sealed partial class Anzeige : CanvasLayer
                 erster ??= b;
             }
         }
+        // Waere die Tafel hoeher als das Bild (lange Liste eingebauter Teile vor der Teile-Wahl, ARK-51), stehen Text und Knoepfe
+        // nebeneinander: jede Zeile und jeder Knopf bleibt ganz im Bild und in voller Schriftgroesse lesbar.
+        if (!Einspaltig && reihen.Length > 0 && Hoehe(spalte, m) > TafelPlatz.Y)
+        {
+            knopfSpalte = Spalte(m);
+            knopfSpalte.Alignment = BoxContainer.AlignmentMode.Center;
+            foreach (var reihe in spalte.GetChildren().OfType<HBoxContainer>().ToList())
+            {
+                spalte.RemoveChild(reihe);
+                knopfSpalte.AddChild(reihe);
+            }
+            _tafel.RemoveChild(spalte);
+            var nebeneinander = new HBoxContainer();
+            nebeneinander.AddThemeConstantOverride("separation", (int)(18 * m));
+            nebeneinander.AddChild(spalte);
+            nebeneinander.AddChild(knopfSpalte);
+            _tafel.AddChild(nebeneinander);
+        }
         (_schleier.Visible, _tafel.Visible, _pause.Visible) = (true, true, false);
         FingerZeigen();
         _erster = erster;
         erster?.GrabFocus();
         TafelOffen?.Invoke(titel);
+    }
+
+    private static VBoxContainer Spalte(float m)
+    {
+        var spalte = new VBoxContainer();
+        spalte.AddThemeConstantOverride("separation", (int)(12 * m));
+        spalte.CustomMinimumSize = new Vector2(Breite * m, 0);
+        return spalte;
+    }
+
+    /// <summary>Platz fuer eine Tafel samt ihrem Rand: das ganze Bild ohne einen schmalen Rand rundherum.</summary>
+    private Vector2 TafelPlatz => GetViewport().GetVisibleRect().Size - (Vector2.One * 2 * 12 * Mass) - new Vector2(2 * 34 * Mass, 2 * 34 * 0.55f * Mass);
+
+    /// <summary>
+    /// Hoehe einer Spalte, wie sie gezeichnet wird: umgebrochener Text nach der Schrift auf der Spaltenbreite, Knoepfe nach ihrer Mindesthoehe
+    /// (vor dem ersten Zeichnen kennt Godot die Hoehe umbrechender Zeilen noch nicht).
+    /// </summary>
+    private static float Hoehe(VBoxContainer spalte, float m)
+    {
+        var teile = spalte.GetChildren().OfType<Control>().ToList();
+        var hoch = 12 * m * Math.Max(0, teile.Count - 1);
+        foreach (var c in teile)
+        {
+            hoch += c switch
+            {
+                Label l => ThemeDB.FallbackFont.GetMultilineStringSize(l.Text, HorizontalAlignment.Center, Breite * m, l.GetThemeFontSize("font_size")).Y,
+                HBoxContainer h => h.GetChildren().OfType<Control>().Select(k => k.CustomMinimumSize.Y).DefaultIfEmpty(0).Max(),
+                _ => c.GetCombinedMinimumSize().Y,
+            };
+        }
+        return hoch;
+    }
+
+    /// <summary>Nur fuer die Gegenprobe der Pruefung: Tafeln bleiben immer einspaltig (dann ragt die laengste Teile-Wahl aus dem Bild).</summary>
+    public bool Einspaltig { get; set; }
+
+    /// <summary>Liegt die offene Tafel mit allen Knoepfen ganz im Bild? Dazu ihre Lage und ob Text und Knoepfe nebeneinander stehen.</summary>
+    public (bool Passt, Rect2 Wo, bool Nebeneinander) TafelImBild()
+    {
+        var bild = GetViewport().GetVisibleRect();
+        var wo = _tafel.GetGlobalRect();
+        var knoepfe = _tafel.FindChildren("*", nameof(Button), owned: false).Cast<Control>().Select(b => b.GetGlobalRect());
+        return (bild.Encloses(wo) && knoepfe.All(bild.Encloses), wo, _tafel.GetChild(0) is HBoxContainer);
     }
 
     /// <summary>Neue Aufschrift fuer den eben gedrueckten Knopf.</summary>
@@ -401,7 +463,7 @@ public sealed partial class Anzeige : CanvasLayer
             karte.AddChild(b);
         }
         Wahl(stationen.First(s => s.Contains(gewaehlt)), gewaehlt);
-        var spalte = _tafel.GetChild(0);
+        var spalte = _textSpalte!;
         spalte.AddChild(kopf);
         spalte.MoveChild(kopf, 2);
         spalte.AddChild(karte);

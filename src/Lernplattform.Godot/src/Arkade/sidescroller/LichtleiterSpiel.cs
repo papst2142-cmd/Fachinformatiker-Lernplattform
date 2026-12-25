@@ -8,7 +8,7 @@ namespace Lernplattform.GodotSpiel.Arkade.SideScroller;
 /// Automatenspiel „Lichtleiter“ (Weisungen ARK-1/ARK-2, Konzept Fassung 3): ein kleines Reparatur-U-Boot flickt ein Internetkabel vor dem
 /// laufenden Signal. Dieses Skript verbindet <see cref="Regeln"/> (rechnen),
 /// <see cref="Meereswelt"/> (zeichnen), <see cref="Anzeige"/> und <see cref="Klang"/>; Zahlen, Texte und Modelle kommen aus dem Paket.
-/// Zum Pruefen: <c>--wiedergabe &lt;datei&gt;</c> spielt aufgezeichnete Eingaben ab (<c>--ab &lt;sekunde&gt;</c> springt vor), <c>--zaehlen</c> meldet Dreiecke und Zeichenaufrufe (dazu SCHILDER und EISFINGER, Gegenproben <c>--schild-falsch</c> und <c>--eis-falsch</c>),
+/// Zum Pruefen: <c>--wiedergabe &lt;datei&gt;</c> spielt aufgezeichnete Eingaben ab (<c>--ab &lt;sekunde&gt;</c> springt vor), <c>--zaehlen</c> meldet Dreiecke und Zeichenaufrufe (dazu SCHILDER, EISFINGER und TAFEL, Gegenproben <c>--schild-falsch</c>, <c>--eis-falsch</c> und <c>--tafel-einspaltig</c>),
 /// <c>--mission &lt;datei ohne .json&gt;</c> waehlt die Mission, <c>--alles-offen</c> gibt die ganze Seekarte frei.
 /// </summary>
 public partial class LichtleiterSpiel : ArkadeSpiel
@@ -92,6 +92,11 @@ public partial class LichtleiterSpiel : ArkadeSpiel
         }
         _welt.Schilder.Falsch = angaben.Contains("--schild-falsch");
         _welt.EisFalsch = angaben.Contains("--eis-falsch");
+        _anzeige.Einspaltig = angaben.Contains("--tafel-einspaltig");
+        if (_zaehlen)
+        {
+            _anzeige.TafelOffen += TafelPruefen;
+        }
         Bereitmachen();
         if (Array.IndexOf(angaben, "--wiedergabe") is >= 0 and var i && i + 1 < angaben.Length)
         {

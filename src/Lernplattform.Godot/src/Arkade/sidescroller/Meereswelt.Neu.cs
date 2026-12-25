@@ -16,6 +16,9 @@ public sealed partial class Meereswelt
     /// <summary>So weit zieht sich die geschlagene Krake nach hinten zurueck: ihr Koerper (halb 2,2 tief) bleibt dann ganz hinter Stationsrohr und Boot.</summary>
     private const float KrakeZurueck = 4.2f;
 
+    /// <summary>Mittellinie der Schiffe ueber der Fahrrinne: hinter dem Boot, so dass weder Rumpf (halbe Breite 1,3) noch Schraube (1,5) es schneiden.</summary>
+    private const float SchiffZ = -2.6f;
+
     /// <summary>Spielfiguren der neuen Gefahren und Gegner: bei Nacht nie ganz dunkel.</summary>
     private static readonly (string Name, int Zahl)[] NeueFiguren =
     [
@@ -234,12 +237,6 @@ public sealed partial class Meereswelt
                         Licht(new Vector3(x, oben + 0.5f, -12f), Color.FromHtml("#ffd890"), 2.6f, 0.65f, ohneKern: true);
                     }
                 }
-                else if (_abschnitt.Vorkommen.Any(v => v is { Art: "sog", Sorte: "schraube" }))
-                {
-                    // Schiffsruempfe ziehen oben vorbei
-                    var x = mitte + 30f - Mathf.PosMod(_zeit * 2.2f, 70f);
-                    _scharen["rumpf"].Dazu(new Transform3D(Basis.Identity, new Vector3(x, oben + 1.2f, -6f)), Colors.White);
-                }
                 break;
         }
     }
@@ -396,15 +393,19 @@ public sealed partial class Meereswelt
             }
             return;
         }
-        if (!s.Da || s.Weg || !Sichtbar(r, s.X))
+        // ein Schiff ist sichtbar, sobald irgendein Teil von Bug bis Heck im Bild ist, nicht erst seine Schraube
+        var sichtbar = s.Sorte == "schraube" ? Mathf.Abs(s.X + ((Regeln.SchiffHeck - Regeln.SchiffBug) / 2f) - Mitte(r)) < _halb + 3f + ((Regeln.SchiffBug + Regeln.SchiffHeck) / 2f) : Sichtbar(r, s.X);
+        if (!s.Da || s.Weg || !sichtbar)
         {
             return;
         }
         var kopf = new Vector3(s.X, s.Y, -0.6f);
         if (s.Sorte == "schraube")
         {
-            _scharen["schiffsschraube"].Dazu(new Transform3D(new Basis(Vector3.Right, _zeit * (s.An ? 9f : 2f)), kopf), Colors.White);
-            _scharen["rumpf"].Dazu(new Transform3D(Basis.Identity, kopf + new Vector3(13.6f, 1.2f, -0.4f)), Colors.White);
+            // Schraube und Schiff teilen einen Ort: der Rumpf liegt vor der Schraube (das Schiff faehrt nach links), seine Mittellinie hinter dem Boot
+            var heck = new Vector3(s.X, s.Y, SchiffZ);
+            _scharen["schiffsschraube"].Dazu(new Transform3D(new Basis(Vector3.Right, _zeit * (s.An ? 9f : 2f)), heck), Colors.White);
+            _scharen["rumpf"].Dazu(new Transform3D(Basis.Identity, heck), Colors.White);
         }
         else
         {
