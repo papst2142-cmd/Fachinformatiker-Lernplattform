@@ -3322,6 +3322,16 @@ Quelle: License.txt aus kenney_train-kit.zip (SHA-256 der ZIP cf50d77e8cbacbf38d
 	• Mastodon:  mastodon.gamedev.place/@kenney
 
 ##############################################################################
+Grafik Quaternius Animated Fish Pack (Seite abgerufen 26.12.2026), Lizenz CC0-1.0
+
+--- Quaternius_AnimatedFishPack_CC0.txt ---
+Quelle: Paketseite https://quaternius.com/packs/animatedfish.html (Quaternius), abgerufen am 26.12.2026, SHA-256 der Seite 5575315d4ce999398ca459dbe1f8179d1e69606073d3c52dd5d5451cf6d940b7. Die Seite nennt fuer "Animated Fish Pack" woertlich "License CC0" mit Verweis auf https://creativecommons.org/publicdomain/zero/1.0/. Dem Paket selbst liegt keine Lizenzdatei bei (arkade/arkade_lichtleiter/modelle/HERKUNFT.md). Verwendet fuer die Fische Fish1 bis Fish3 mit der Bewegung Swim im Arkade-Spiel Lichtleiter.
+
+Lizenz laut Paketseite (Wortlaut der Lizenz bei Creative Commons):
+CC0 1.0 Universal (CC0 1.0) Public Domain Dedication
+https://creativecommons.org/publicdomain/zero/1.0/
+
+##############################################################################
 Grafik Quaternius Modular Character Outfits Fantasy (Standard 11.12.2026), Lizenz CC0-1.0
 
 --- Quaternius_ModularCharacterOutfitsFantasy_CC0.txt ---
@@ -3347,6 +3357,44 @@ https://www.patreon.com/quaternius
 -------------------------------------------------------
 Join the Discord Server:
 https://discord.gg/vJqnRUYRfT
+
+##############################################################################
+Grafik Quaternius Modular Sci-Fi MegaKit (Standard, Seite abgerufen 26.12.2026), Lizenz CC0-1.0
+
+--- Quaternius_ModularSciFiMegaKit_CC0.txt ---
+Quelle: Paketseite https://quaternius.com/packs/modularscifimegakit.html (Quaternius), abgerufen am 26.12.2026, SHA-256 der Seite 5f7cd3b6029f85c035abf12f2abd942e568d18c209cd24aa29eae9f45d21dcc9. Die Seite nennt fuer "Modular Sci-Fi Megakit" woertlich "License CC0" mit Verweis auf https://creativecommons.org/publicdomain/zero/1.0/. Verwendet fuer die Raumstation im Arkade-Spiel Neustart (grafik/station, Texturen verkleinert).
+
+Lizenz laut Paketseite (Wortlaut der Lizenz bei Creative Commons):
+CC0 1.0 Universal (CC0 1.0) Public Domain Dedication
+https://creativecommons.org/publicdomain/zero/1.0/
+
+##############################################################################
+Grafik Quaternius Sci-Fi Essentials Kit (Standard, Seite abgerufen 26.12.2026), Lizenz CC0-1.0
+
+--- Quaternius_SciFiEssentialsKit_CC0.txt ---
+Quelle: Paketseite https://quaternius.com/packs/scifiessentialskit.html (Quaternius), abgerufen am 26.12.2026, SHA-256 der Seite cedb973572f9b0ae233c7c79388bed7c9b63fba3f83d4d906fcf8ed4ce5fb07d. Die Seite nennt fuer "Sci-Fi Essentials Kit" woertlich "License CC0" mit Verweis auf https://creativecommons.org/publicdomain/zero/1.0/. Verwendet fuer die Roboter im Arkade-Spiel Neustart (grafik/roboter, Texturen verkleinert).
+
+Lizenz laut Paketseite (Wortlaut der Lizenz bei Creative Commons):
+CC0 1.0 Universal (CC0 1.0) Public Domain Dedication
+https://creativecommons.org/publicdomain/zero/1.0/
+
+##############################################################################
+Grafik Quaternius Universal Animation Library 2 (Standard), Lizenz CC0-1.0
+
+--- Quaternius_UniversalAnimationLibrary2_CC0.txt ---
+Quelle: License.txt aus dem Paket "Universal Animation Library 2" (Standard, Quaternius), Arbeitskopie der Monster-Probe im Projektordner (arkade/monster_probe/ual2_arbeitskopie, SHA-256 der Datei 6d01f55c6e4c49a2c9963e147e561945ae2c83958c8ca667d90a6bffdbfac061); die Paketseite https://quaternius.com/packs/universalanimationlibrary2.html nennt am 26.12.2026 ebenfalls "License CC0". Ausgeliefert werden nur 16 ausgewaehlte Bewegungen in den Arkade-Paketen (arkade_neustart, grafik/bewegungen.glb).
+
+-------------------------------------------------------
+License:
+CC0 1.0 Universal (CC0 1.0) 
+Public Domain Dedication
+https://creativecommons.org/publicdomain/zero/1.0/
+
+------------------------------------------------------
+Models by @Quaternius
+Consider supporting me on Patreon!
+
+https://www.patreon.com/quaternius
 
 ##############################################################################
 Grafik Quaternius Universal Animation Library Source (Source UAL1), Lizenz CC0-1.0

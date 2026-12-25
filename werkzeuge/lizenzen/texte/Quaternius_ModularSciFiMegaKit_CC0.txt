@@ -1,0 +1,5 @@
+Quelle: Paketseite https://quaternius.com/packs/modularscifimegakit.html (Quaternius), abgerufen am 26.12.2026, SHA-256 der Seite 5f7cd3b6029f85c035abf12f2abd942e568d18c209cd24aa29eae9f45d21dcc9. Die Seite nennt fuer "Modular Sci-Fi Megakit" woertlich "License CC0" mit Verweis auf https://creativecommons.org/publicdomain/zero/1.0/. Verwendet fuer die Raumstation im Arkade-Spiel Neustart (grafik/station, Texturen verkleinert).
+
+Lizenz laut Paketseite (Wortlaut der Lizenz bei Creative Commons):
+CC0 1.0 Universal (CC0 1.0) Public Domain Dedication
+https://creativecommons.org/publicdomain/zero/1.0/

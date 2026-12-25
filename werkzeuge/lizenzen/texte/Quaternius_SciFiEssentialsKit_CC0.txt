@@ -1,0 +1,5 @@
+Quelle: Paketseite https://quaternius.com/packs/scifiessentialskit.html (Quaternius), abgerufen am 26.12.2026, SHA-256 der Seite cedb973572f9b0ae233c7c79388bed7c9b63fba3f83d4d906fcf8ed4ce5fb07d. Die Seite nennt fuer "Sci-Fi Essentials Kit" woertlich "License CC0" mit Verweis auf https://creativecommons.org/publicdomain/zero/1.0/. Verwendet fuer die Roboter im Arkade-Spiel Neustart (grafik/roboter, Texturen verkleinert).
+
+Lizenz laut Paketseite (Wortlaut der Lizenz bei Creative Commons):
+CC0 1.0 Universal (CC0 1.0) Public Domain Dedication
+https://creativecommons.org/publicdomain/zero/1.0/
