@@ -61,7 +61,9 @@ public sealed partial class AeBild : Node3D
     // Gebaeude: UV.x = Hoehe im Modell (0..1), UV.y = Baufortschritt; was darueber liegt, ist noch nicht gebaut
     private static readonly string GebShader = Bau(
         "void vertex() { welt = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz; }",
-        "if (UV.x > UV.y + 0.001) { discard; } ALBEDO = neblig(COLOR.rgb, e); ROUGHNESS = 0.75 - UV2.y * 0.5; EMISSION = COLOR.rgb * UV2.x * 1.4 * leucht_faktor * e;");
+        // Die Modelle tragen nach aussen gerichtete Normalen (bau.gd, „mitte“), ihre Dreiecke sind aber nicht alle gleich herum gewickelt.
+        // Ohne Rueckseiten-Abschnitt dreht Godot die Normale auf der Rueckseite um: Daecher zeigten dann nach innen und blieben nachts schwarz.
+        "if (UV.x > UV.y + 0.001) { discard; } if (!FRONT_FACING) { NORMAL = -NORMAL; } ALBEDO = neblig(COLOR.rgb, e); ROUGHNESS = 0.75 - UV2.y * 0.5; EMISSION = COLOR.rgb * UV2.x * 1.4 * leucht_faktor * e;");
 
     private static readonly string GeistShader = """
         shader_type spatial;
