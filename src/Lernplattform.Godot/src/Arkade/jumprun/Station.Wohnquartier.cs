@@ -3,8 +3,8 @@ using Godot;
 namespace Lernplattform.GodotSpiel.Arkade.Jumprun;
 
 /// <summary>
-/// ENTWURF Wohnquartier (Weisung ARK-25a, Plan JR-18): Kantine, die Zimmer der Besatzung und die Kapselhalle. Noch in keinem Level der Reihe; gebaut wird
-/// das Level erst nach Nicos OK. Wie alle Orte fest und in denselben Netzen, ein Ort kostet keinen Zeichenaufruf.
+/// Wohnquartier (Level 1-3, Weisungen ARK-25a und ARK-27, Nico „Dinge, die erzaehlt werden, auch erlebbar“): Kantine, die Zimmer der Besatzung, die
+/// Kapselhalle und der Leitstand mit dem leeren Pult. Wie alle Orte fest und in denselben Netzen, ein Ort kostet keinen Zeichenaufruf.
 /// </summary>
 internal sealed partial class Station
 {
@@ -264,5 +264,58 @@ internal sealed partial class Station
             Quader(new(x - 2.6f, y + 0.4f, -6.2f), new(x + 2.6f, y + 0.55f, -6), Gelb);
         }
         Rohr(von, bis, y + 9.4f, -8, 0.4f, Stahl);
+    }
+
+    /// <summary>
+    /// Leitstand: das Pult, an dem bei der dritten Stoerung niemand sass (Tablets in 2-2 und 2-3). Der Stuhl steht leer und weggedreht, die Bildschirme sind rot,
+    /// darueber die grosse Uhr: Punkt drei.
+    /// </summary>
+    private void Leitstand(Ort o, float von, float bis)
+    {
+        var y = o.Boden;
+        foreach (var (x, breit, nr) in Felder(von, bis))
+        {
+            Flaeche(x, y - 1, -6.4f, breit, 2, _ton);
+            // geschlossene Wand: ein Leitstand hat kein Fenster wie die Kanzel, die Uhr haengt an der Wand
+            for (var i = 0; i < 4; i++)
+            {
+                Flaeche(x, y + 1 + (i * 2), -6.4f, breit, 2, _ton.Darkened(i == 0 ? 0.1f : 0.2f));
+            }
+            Flaeche(x, y + 9.4f, -6.4f, breit, 3, _ton);
+            Quader(new(x - (breit / 2), y + 0.9f, -6.5f), new(x + (breit / 2), y + 1.1f, -5.8f), Hell);
+            if (nr % 2 == 0)
+            {
+                Schraeg(new(x - (breit / 2), y + 4.4f, -6.2f), new(0.28f, 7, 0.4f), 0, 12, Hell);
+            }
+        }
+        // das grosse Pult in der Mitte, fuenf Bildschirme mit rotem Bild
+        var m = ((o.Von + o.Bis) / 2) - 4;
+        Quader(new(m - 4, y, -5.6f), new(m + 4, y + 0.95f, -4.4f), Stahl);
+        Schraeg(new(m, y + 1.05f, -5), new(8.1f, 0.1f, 1.2f), 22, 0, Hell);
+        for (var i = -2; i <= 2; i++)
+        {
+            Quader(new(m + (i * 1.55f) - 0.7f, y + 1.3f, -5.75f), new(m + (i * 1.55f) + 0.7f, y + 2.3f, -5.65f), Dunkel);
+            Kasten(Lampe, new("e0403a"), new(m + (i * 1.55f) - 0.6f, y + 1.4f, -5.66f), new(m + (i * 1.55f) + 0.6f, y + 2.2f, -5.6f));
+        }
+        // der leere Stuhl, vom Pult weggedreht
+        var st = new Vector3(m + 1.2f, y, -3.6f);
+        Roehre(st + new Vector3(0, 0.3f, 0), 0.06f, 0.6f, true, Dunkel);
+        Quader(st + new Vector3(-0.45f, 0.05f, -0.45f), st + new Vector3(0.45f, 0.12f, 0.45f), Dunkel);
+        Schraeg(st + new Vector3(0, 0.66f, 0), new(0.9f, 0.14f, 0.85f), 0, 0, Blau.Darkened(0.2f));
+        Schraeg(st + new Vector3(0.48f, 1.2f, 0), new(0.14f, 1.0f, 0.85f), 0, -12, Blau.Darkened(0.2f));
+        // die Uhr: weisses Zifferblatt, zwoelf Striche, Stundenzeiger auf drei, Minutenzeiger auf zwoelf
+        var u = new Vector3(m, y + 5.8f, -6.3f);
+        var steh = Basis.FromEuler(new(Mathf.Pi / 2, 0, 0));
+        Form(new CylinderMesh { TopRadius = 1.25f, BottomRadius = 1.25f, Height = 0.12f, RadialSegments = 24, Rings = 1 }, new(steh, u), Weiss);
+        Form(new CylinderMesh { TopRadius = 1.38f, BottomRadius = 1.38f, Height = 0.1f, RadialSegments = 24, Rings = 1 }, new(steh, u - new Vector3(0, 0, 0.04f)), Stahl);
+        for (var i = 0; i < 12; i++)
+        {
+            var w = i * Mathf.Tau / 12;
+            Schraeg(u + new Vector3(MathF.Sin(w) * 1.05f, MathF.Cos(w) * 1.05f, 0.08f), new(0.07f, i % 3 == 0 ? 0.28f : 0.16f, 0.04f), 0, -Mathf.RadToDeg(w), Dunkel);
+        }
+        Quader(u + new Vector3(-0.05f, -0.05f, 0.07f), u + new Vector3(0.62f, 0.05f, 0.1f), Dunkel);
+        Quader(u + new Vector3(-0.035f, -0.05f, 0.1f), u + new Vector3(0.035f, 0.95f, 0.12f), Dunkel);
+        Form(new CylinderMesh { TopRadius = 0.09f, BottomRadius = 0.09f, Height = 0.08f, RadialSegments = 10, Rings = 1 }, new(steh, u + new Vector3(0, 0, 0.13f)), Rot);
+        Quader(new(von, y + 7.6f, -6.5f), new(bis, y + 8, -5.6f), Hell);
     }
 }

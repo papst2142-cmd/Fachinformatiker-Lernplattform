@@ -65,7 +65,7 @@ public sealed class ArkadeNeustartWeltTests
     }
 
     /// <summary>
-    /// Gegenproben: ohne das, was ein Level verlangt, ist genau dort Schluss. 1-1: Pult am Schott, Pult am Kran; 1-2: Pings Kiste; 1-3 und 1-4: Schießen am
+    /// Gegenproben: ohne das, was ein Level verlangt, ist genau dort Schluss. 1-1: Pult am Schott, Pult am Kran; 1-2: Pings Kiste; 1-3 bis 1-5: Schießen am
     /// Tor. Damit ist auch belegt, dass jedes dieser Pulte etwas bewirkt. Welt 2: Schrotflinte an der morschen Wand, Rutschen unter dem Balken, Rueckenwind.
     /// Welt 3: Stampfer durch den morschen Boden, Luefter wieder hinauf, Schrotflinte statt Maschinengewehr an der morschen Wand.
     /// </summary>
@@ -73,8 +73,9 @@ public sealed class ArkadeNeustartWeltTests
     [InlineData("1-1", "pult", 49, true, 53, 54.6f)]
     [InlineData("1-1", "pult", 134, true, 137, 146.75f)]
     [InlineData("1-2", "ping", 14, true, 23, 24.4f)]
-    [InlineData("1-3", "", 0, false, 98, 100)]
-    [InlineData("1-4", "", 0, false, 80, 81.6f)]
+    [InlineData("1-3", "", 0, false, 189, 192)]
+    [InlineData("1-4", "", 0, false, 98, 100)]
+    [InlineData("1-5", "", 0, false, 80, 81.6f)]
     [InlineData("2-1", "", 0, false, 58, 60)]
     [InlineData("2-1", "waffe", 53, true, 58, 60)]
     [InlineData("2-1", "rutschen", 0, true, 22, 24)]
@@ -203,7 +204,7 @@ public sealed class ArkadeNeustartWeltTests
         Assert.True(Woerter.Titel.Length > 20);
         // das Finale hat statt eines Einsatzbuch-Eintrags den Schluss
         Assert.Equal(Folge.Welten.Select(w => w.Level[^1]).Where(k => k != "Finale").Order(), Folge.MitBonus.Where(k => Woerter.Von(k).Einsatzbuch.Length > 0).Order());
-        Assert.Equal(16, Folge.MitBonus.Count(k => Woerter.Von(k).Wissen is not null));
+        Assert.Equal(17, Folge.MitBonus.Count(k => Woerter.Von(k).Wissen is not null));
         string[] namen = ["Leertaste", "Esc", "Maustaste", "Mausrad", "Stick", "Start", .. ArkadeBelegung.Aufgaben.SelectMany(a => a.Tasten.Append(a.Knopf))];
         var wissen = Folge.MitBonus.Select(k => Woerter.Von(k).Wissen!).Concat(Woerter.NachSchluss).ToList();
         Assert.All(wissen, w => Assert.InRange(System.Text.RegularExpressions.Regex.Matches(w.Text, @"[.!?](\s|$)").Count, 1, 2));
@@ -370,7 +371,7 @@ public sealed class ArkadeNeustartWeltTests
     public void Nachtweih_StehtFreiAufFestemBoden(string kennung)
     {
         var l = Alle[kennung];
-        // bis 1-4 heisst er noch „Fremder“ (Geschichte JR-15, Nico ARK-20 Antwort 3)
+        // bis 1-5 heisst er noch „Fremder“ (Geschichte JR-15, Nico ARK-20 Antwort 3)
         Assert.All(l.Sprueche, s => Assert.Equal(s.Wer is "Dr. Nachtweih" or "Fremder", s.Holo is not null));
         Assert.All(l.Sprueche.Where(s => s.Holo is not null), s =>
         {
@@ -764,12 +765,12 @@ public sealed class ArkadeNeustartWeltTests
         }
     }
 
-    /// <summary>Neun der zwoelf Karten einer Welt oeffnen ihr Bonuslevel, acht nicht und die einer anderen Welt auch nicht; auf dem Weg zum Finale liegt es nie.</summary>
+    /// <summary>Neun Karten einer Welt (zwoelf, in Welt 1 seit dem Wohnquartier fuenfzehn) oeffnen ihr Bonuslevel, acht nicht und die einer anderen Welt auch nicht; auf dem Weg zum Finale liegt es nie.</summary>
     [Fact]
     public void Bonuslevel_OeffnetMitNeunKarten()
     {
         Assert.Equal(["1-Bonus", "2-Bonus", "3-Bonus", ""], Folge.Welten.Select(w => w.Bonus));
-        Assert.Equal((13, 16, 36), (Folge.Alle.Count, Folge.MitBonus.Count, Alle.Values.Sum(l => l.Dinge.Count(d => d.Art == "karte"))));
+        Assert.Equal((14, 17, 39), (Folge.Alle.Count, Folge.MitBonus.Count, Alle.Values.Sum(l => l.Dinge.Count(d => d.Art == "karte"))));
         Assert.Equal((false, true, false), (Mit(8).Frei(Folge, "1-Bonus"), Mit(9).Frei(Folge, "1-Bonus"), Mit(12).Frei(Folge, "2-Bonus")));
         Assert.Equal("2-1", Mit(12).Weiter(Folge));
 

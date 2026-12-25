@@ -78,6 +78,27 @@
   "1-3": {
    "sprueche": [
     {
+     "wer": "Fremder",
+     "text": "Raus aus den Zimmern! Hier wohnt niemand mehr."
+    },
+    {
+     "wer": "Ping",
+     "text": "Vier Kapseln sind weg. Eine hängt noch. Wer ist hiergeblieben?"
+    }
+   ],
+   "tablets": [
+    "Kantine: Wer den letzten Kaffee nimmt, kocht neuen. Das gilt auch für die Leitung. Falk",
+    "Nachtdienst um drei will keiner machen. Da passiert doch eh nie etwas. Tarek",
+    "Ping hat heute beim Kochen geholfen. Die Suppe war blau, aber gut. Mira"
+   ],
+   "wissen": {
+    "titel": "Das Passwort am Bildschirm",
+    "text": "Ein Zettel mit dem Passwort am Bildschirm ist das Erste, wonach ein Angreifer sucht. Sicherer ist ein Passwort-Manager, der sich alle Passwörter merkt."
+   }
+  },
+  "1-4": {
+   "sprueche": [
+    {
      "wer": "Funk der Besatzung",
      "text": "Falls uns jemand hört: Wir sind in den Kapseln. Einer ist oben geblieben."
     },
@@ -96,7 +117,7 @@
     "text": "Eine Sicherung schaltet den Strom ab, wenn zu viel fließt. So schützt sie die Kabel in der Wand davor, zu heiß zu werden."
    }
   },
-  "1-4": {
+  "1-5": {
    "sprueche": [
     {
      "wer": "Dr. Nachtweih",

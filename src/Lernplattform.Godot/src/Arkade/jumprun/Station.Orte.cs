@@ -58,6 +58,7 @@ internal sealed partial class Station
         "kantine" => (new("d9c6a4"), 6),
         "zimmer_falk" or "zimmer_tarek" or "zimmer_mira" or "zimmer_n" => (new("c9c2b6"), 6.4f),
         "kapseln" => (new("a3aec4"), 10),
+        "leitstand" => (new("9c9ccf"), 5.6f),
         _ => throw new FormatException("Unbekannter Ort: " + art),
     };
 
@@ -213,6 +214,9 @@ internal sealed partial class Station
                 break;
             case "kapseln":
                 Kapselhalle(o, von, bis);
+                break;
+            case "leitstand":
+                Leitstand(o, von, bis);
                 break;
         }
         if (o.Decke > 0)

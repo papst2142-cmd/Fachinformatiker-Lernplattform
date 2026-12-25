@@ -45,7 +45,7 @@ public sealed record Fortschritt
 
     public LevelStand Von(string kennung) => Level.TryGetValue(kennung, out var s) ? s : new();
 
-    /// <summary>So viele der zwoelf Schluesselkarten einer Welt oeffnen ihr Bonuslevel (Konzept Kapitel 6).</summary>
+    /// <summary>So viele Schluesselkarten einer Welt oeffnen ihr Bonuslevel (Konzept Kapitel 6: neun von zwoelf; Welt 1 hat seit dem Wohnquartier fuenfzehn, der Wert blieb).</summary>
     public const int KartenFuerBonus = 9;
 
     public int Karten(Welt w) => w.Level.Sum(k => Von(k).Karten.Count);
