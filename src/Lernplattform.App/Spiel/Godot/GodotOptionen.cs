@@ -29,6 +29,15 @@ public static class GodotOptionen
         + "nichts wird gespeichert. Oben rechts bringt dich der Knopf „" + GodotTeil.LernProbeTexte.ZurueckZurApp + "“ jederzeit zurück; "
         + "die Zeiten stehen danach im Bericht.";
 
+    /// <summary>Weisung EE-W14 (frueher Arkade-Zugang zum Lenovo-Test): Eingang zur Arkade-Liste im Godot-Teil, solange
+    /// <c>ArkadeListe.ImStartbildschirm</c> gilt (eine Stelle, faellt mit Stadt 3 weg).</summary>
+    public const string ArkadeTitel = "Arkade";
+
+    public const string ArkadeKnopf = "Arkade öffnen";
+
+    public const string ArkadeSatz = "Fertige Arkade-Spiele (Neustart, Lichtleiter); jedes füllt den Bildschirm. Nach einem Spiel kommst du "
+        + "zur Liste zurück, „Zurück“ dort bringt dich wieder in die App. Dein Lernstand bleibt unberührt.";
+
     public const string NochNichtGemessen = "noch nicht gemessen (misst beim ersten Start der neuen Darstellung)";
 
     /// <summary>

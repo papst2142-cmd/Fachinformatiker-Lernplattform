@@ -97,6 +97,12 @@ public partial class LernStart
         {
             return false;
         }
+        if (_arkadeAusApp)
+        {
+            GD.Print("LERNPROBE arkade zurueck_zur_app");
+            Beenden();
+            return true;
+        }
         _arkadeSeite!.Visible = false;
         if (_start is not null)
         {
@@ -166,6 +172,9 @@ public partial class LernStart
 
     /// <summary>Buehne des laufenden Spiels (null = kein Spiel) und ihr Rueckweg, fuer die Probe <c>--arkade-start</c>.</summary>
     private (Control Buehne, Action Rueckweg)? _arkadeLaeuft;
+
+    /// <summary>EE-W14: die App hat gleich die Arkade gewuenscht (Optionen &gt; "Arkade"); "Zurueck" endet dann in der App.</summary>
+    private bool _arkadeAusApp;
 
     /// <summary>EE-W14 Probe: Spiel starten wie der Knopf, nach <paramref name="sekunden"/> Bild und Rueckweg, Bild der Liste.</summary>
     private async Task ArkadeProbe(ArkadeEintrag spiel, string? bild, double sekunden)

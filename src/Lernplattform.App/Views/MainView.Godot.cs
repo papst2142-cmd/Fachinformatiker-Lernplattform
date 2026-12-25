@@ -32,7 +32,7 @@ public partial class MainView
     /// der Godot-Teil nicht an (keine 3D-Grafik), sagt es ein Hinweis (A 1.67.0, Weisung GU-45b Punkt 2 = a; frueher oeffnete die
     /// App die alte Spielseite); App und Lernteil laufen weiter, der Grund steht im Fehlerprotokoll.
     /// </summary>
-    private async Task GodotSpielAsync(bool anordnen = false, bool lernProbe = false)
+    private async Task GodotSpielAsync(bool anordnen = false, bool lernProbe = false, bool arkade = false)
     {
         if (Interlocked.Exchange(ref _godotLaeuft, 1) == 1)
         {
@@ -53,7 +53,7 @@ public partial class MainView
             while (true)
             {
                 var uebergabe = GodotStart.UebergabeFuer(Programm.Zustand.Werte, OperatingSystem.IsAndroid(), version).MitRingFarben();
-                uebergabe = MitFenster(uebergabe).MitSpielPaketen().MitFahrplan(fahrplanZeile) with { Anordnen = anordnen, LernProbe = lernProbe ? LernProbeFarbwelt() : "" };
+                uebergabe = MitFenster(uebergabe).MitSpielPaketen().MitFahrplan(fahrplanZeile) with { Anordnen = anordnen, LernProbe = lernProbe || arkade ? LernProbeFarbwelt() : "", Arkade = arkade };
                 SpeicherFreigeben();
                 (rueckgabe, gestartet) = await GodotStart.RundeImHintergrund(Core.Daten.Ablage.Datenordner(), uebergabe);
                 // A 1.67.0 (GU-45b Punkt 1 = a): Knopf des Fahrplans (Paket laden oder suchen) fuehrt die App aus, dann geht das Spiel

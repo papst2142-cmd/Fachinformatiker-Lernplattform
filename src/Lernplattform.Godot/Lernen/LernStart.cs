@@ -106,7 +106,9 @@ public partial class LernStart : Control
             Speichern(praefix + "_1_start.png");
         }
         // EE-W11: --arkade zeigt gleich die Arkade-Seite (Bild "_1b_arkade.png" mit --bild)
-        if (_args.Contains("--arkade"))
+        // EE-W14: aus der App ueber Optionen > "Arkade" (Uebergabe arkade) gleich die Arkade-Liste; "Zurueck" dort fuehrt in die App
+        _arkadeAusApp = _appOrdner is not null && GodotSpiel.Haupt.ArkadeAusApp();
+        if (_args.Contains("--arkade") || _arkadeAusApp)
         {
             ArkadeZeigen();
             await Bild();
