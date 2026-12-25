@@ -342,7 +342,9 @@ internal sealed partial class Anzeige : CanvasLayer
                 c.AddThemeFontSizeOverride("font_size", Groesse(c.GetParent() == _liste ? 17 : 22));
             }
             _tafel.Size = new(tafel, 0);
-            _tafel.Position = (g - _tafel.Size) / 2;
+            // in einem niedrigen Fenster waere die Pause hoeher als das Bild: dann schrumpft sie als Ganzes, bis alle Knoepfe zu sehen sind
+            _tafel.Scale = Vector2.One * Math.Min(1, (g.Y - (16 * _mass)) / _tafel.Size.Y);
+            _tafel.Position = (g - (_tafel.Size * _tafel.Scale)) / 2;
         }
     }
 

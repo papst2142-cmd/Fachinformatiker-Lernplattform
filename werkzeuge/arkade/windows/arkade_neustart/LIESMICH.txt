@@ -26,6 +26,8 @@ Nur mit Tastatur geht es auch: J schießt, W zielt schräg nach oben, K wechselt
 Am Anfang des ersten Levels steht eine kleine Tafel mit den wichtigsten Tasten. Die ganze Übersicht zeigt die Pause.
 
 Gut zu wissen
+- Beenden: einfach das Fenster schließen. "Zurück zur Halle" führt hier nur zu einem grauen Bild, denn die Halle gibt es noch
+  nicht; von dort geht es mit "Noch einmal spielen" weiter.
 - Du startest ohne Waffe. Die Handpistole liegt in Level 1-2, die Schrotflinte in 2-1, das Maschinengewehr in 3-1.
 - In der Pause kannst du die Schwierigkeit ändern (Normal 3 Herzen, Ruhig 5 Herzen) und einstellen, ob Schießen gehalten oder
   einmal angetippt wird.
@@ -41,7 +43,8 @@ Wenn das Spiel ausgeht oder hakt
 Im Ordner "protokoll" steht dann, was zuletzt geschah und wie das Programm endete. Bitte den ganzen Ordner "protokoll"
 schicken (Rechtsklick, "In ZIP-Datei komprimieren"). Es wird nichts von selbst verschickt. Darin stehen die Schritte im Spiel,
 Angaben zu Grafikkarte und Prozessor und die Einträge von Windows zu diesem Programm und zum Grafiktreiber.
-"Ersatz-Start.bat" startet dasselbe Spiel über einen anderen Weg der Grafikkarte, die Farben sind etwas anders.
+"Ersatz-Start.bat" startet dasselbe Spiel über einen anderen Weg der Grafikkarte. Das Bild ist dort deutlich
+dunkler, deshalb nur nehmen, wenn das normale Starten nicht geht.
 
 Entfernen
 Es wird nichts installiert. Die Lernplattform und dein Lernstand werden nicht berührt. Zum Entfernen den Ordner löschen.
