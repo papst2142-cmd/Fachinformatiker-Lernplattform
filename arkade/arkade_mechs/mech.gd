@@ -171,13 +171,17 @@ func tick(dt: float, ein: Dictionary) -> void:
 		if s.hieb > 0.0:
 			var vor: float = s.hieb; s.hieb = maxf(0.0, s.hieb - dt / HIEB)
 			if vor > 0.5 and s.hieb <= 0.5 and kampf and hat(p) and gelaehmt <= 0.0: kampf.hieb(self, p, q, ein.ziel)
-			s.spur.append(muendung(p))
-		elif not s.spur.is_empty(): s.spur.clear()
 		if q.has("munition") and s.mun <= 0:
 			s.lad += dt / (q.nachladen * w.lader)
 			if s.lad >= 1.0: s.mun = q.munition; s.lad = 0.0
 	_laufen(dt, ein)
 	bewegen(dt, ein.ziel)
+	for p in waffe:      # Schweif der Klinge: [nahe der Hand, Spitze], erst nach der Bewegung, sonst haengt er ein Bild nach
+		var s: Dictionary = waffe[p]
+		if s.hieb > 0.0 and 1.0 - s.hieb > HIEB_VON and 1.0 - s.hieb < HIEB_BIS:
+			var hand: Vector3 = global_transform * (L[nr["unter" + p]] * Vector3(0, 0, -1.1 * masse.s)); var sp := muendung(p); s.spur.append([hand.lerp(sp, 0.28), sp])
+			if s.spur.size() > 8: s.spur.pop_front()
+		elif not s.spur.is_empty(): s.spur.pop_front()
 	if aus <= 0.0 and offen <= 0.0 and gelaehmt <= 0.0 and not schild_an:
 		for i in 2: _feuern("arm%d" % i, ein.get("feuer", false), dt, ein.ziel)
 		_feuern("schulter%d" % schulterwahl, ein.get("feuer2", false), dt, ein.ziel)
@@ -185,6 +189,13 @@ func tick(dt: float, ein: Dictionary) -> void:
 		for p in waffe: waffe[p].laden = 0.0
 
 const EMP_DAUER := 2.0; const EMP_SCHUTZ := 8.0; const HIEB := 0.34      # Sekunden (Nico, MX-W11: 3 = a)
+const HIEB_VON := 0.28; const HIEB_BIS := 0.72      # Teil des Hiebs, in dem die Klinge schneidet und den Schweif zieht
+# Drehung des Unterarms im Hieb (seitlich, hoch), t = 0..1. Beginnt und endet in Ruhe, damit der Arm nie springt
+static func hiebwinkel(t: float) -> Vector2:
+	var aus := Vector2(-1.0, 0.35); var durch := Vector2(1.15, -0.75)
+	if t < HIEB_VON: return aus * smoothstep(0.0, HIEB_VON, t)
+	if t < HIEB_BIS: return aus.lerp(durch, (t - HIEB_VON) / (HIEB_BIS - HIEB_VON))
+	return durch * (1.0 - smoothstep(HIEB_BIS, 1.0, t))
 # EMP-Treffer. false = geschuetzt oder schon gelaehmt
 func laehmen() -> bool:
 	if tot or gelaehmt > 0.0 or emp_schutz > 0.0: return false
@@ -378,8 +389,8 @@ func bewegen(dt: float, ziel: Vector3) -> void:
 			armlage[i] = Basis(a.slerp(z, 1.0 if dt <= 0.0 or an < 0.001 else minf(1.0, 9.0 * dt / an)))
 		rueck[i] = lerpf(rueck[i], 0.0, 1.0 - exp(-9.0 * dt))
 		var F := Transform3D(armlage[i], E + (armlage[i] as Basis).z * rueck[i])
-		if waffe.has("arm%d" % i) and waffe["arm%d" % i].hieb > 0.0:      # Hieb: der Arm zieht von aussen oben nach innen unten durch
-			var u := smoothstep(0.0, 1.0, 1.0 - waffe["arm%d" % i].hieb); F.basis = F.basis * Basis(Vector3.UP, x * lerpf(-1.0, 1.15, u)) * Basis(Vector3.RIGHT, lerpf(0.35, -0.75, u))
+		if waffe.has("arm%d" % i) and waffe["arm%d" % i].hieb > 0.0:      # Hieb: ausholen, von aussen oben nach innen unten durchziehen, zurueck
+			var h := hiebwinkel(1.0 - waffe["arm%d" % i].hieb); F.basis = F.basis * Basis(Vector3.UP, x * h.x) * Basis(Vector3.RIGHT, h.y)
 		var weg := ab.has("arm%d" % i)
 		_setze("arm%d" % i, A, weg); _setze("unterarm%d" % i, F, weg)
 		if nr.has("dreh%d" % i):

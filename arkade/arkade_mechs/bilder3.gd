@@ -243,6 +243,16 @@ func reihe(a: PackedStringArray) -> void:
 	Arena.spot(self, Vector3(-9, 24, -24), Vector3(0, 3.0, 0), Color(1.0, 0.92, 0.82), 110, 56, 27, true); Arena.spot(self, Vector3(9, 12, -20), Vector3(0, 4, 0), Color(0.80, 0.88, 1.0), 14, 40, 36, false)
 	for x in [-7.0, 7.0]: Arena.spot(self, Vector3(x + 5, 13, 8), Vector3(x, 5, 0), Color(0.55, 0.72, 1.0), 26, 30, 38, false)
 	sicht(Vector3(0, C[0], -C[1]), Vector3(0, C[2], 0), C[3])
+# umbau <datei> <rahmen> <winkel> <y,z,blick y,fov> <abstand> <platz=teil:platz=teil> ...: dieselbe Art mehrmals mit verschiedenen Waffen und Unterteilen, Farben und Haltung wie im Spiel
+func umbau(a: PackedStringArray) -> void:
+	_halle(); var C := a[5].split_floats(","); var ab := float(a[6]); var N := a.slice(7)
+	for j in N.size():
+		var o := Daten.umbau({rahmen = a[3], unten = "zweibein", arm0 = "", arm1 = "", schulter0 = "", schulter1 = "", panzer = "0", modul = ""}, a[3]); o.det = 1; o.spiel = true
+		for q in N[j].split(":", false): o[q.split("=")[0]] = q.split("=")[1]
+		var x := ab * ((N.size() - 1) * 0.5 - j); var ku := float(a[4]); var p := Vector3(x, 0, 0); var h := mech(o, p, ku, p + Vector3(-sin(deg_to_rad(ku)) * 30.0, 3.5, -cos(deg_to_rad(ku)) * 30.0)); setz(h, STUFE[1]); marken["m%d" % j] = p
+	Arena.spot(self, Vector3(-9, 24, -24), Vector3(0, 3.0, 0), Color(1.0, 0.92, 0.82), 110, 56, 27, true); Arena.spot(self, Vector3(9, 12, -20), Vector3(0, 4, 0), Color(0.80, 0.88, 1.0), 14, 40, 36, false)
+	for x in [-7.0, 7.0]: Arena.spot(self, Vector3(x + 5, 13, 8), Vector3(x, 5, 0), Color(0.55, 0.72, 1.0), 26, 30, 38, false)
+	sicht(Vector3(0, C[0], -C[1]), Vector3(0, C[2], 0), C[3])
 # nahbild <datei> <rahmen> <winkel> <blickhoehe> <abstand> <fov> [seite] [lichtseite, -1 = Lampen links und rechts vertauscht]: ein Chassis gross
 func nahbild(a: PackedStringArray) -> void:
 	_halle(); var q: Array = RAHMENBILD[a[3]]; var w := float(a[4]); var zi: Vector2 = q[4] if q.size() > 4 else Vector2(30, 2.5); var h := mech(q[0].merged({det = 1}), O_, w, Vector3(sin(deg_to_rad(-w)) * zi.x, zi.y, -cos(deg_to_rad(w)) * zi.x), q[1], q[2], q[3], 1.0, 1.0); setz(h, STUFE[1])

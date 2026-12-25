@@ -26,10 +26,17 @@ var wissentafel: PanelContainer
 var arena_tafel: Control
 var gezeigt := ""
 func bauen(m: Material, k: Klang, s: Stand, mit_bild := true) -> void:
-	mat = m; klang = k; stand = s; cam = Camera3D.new(); add_child(cam); cam.fov = 47; cam.current = true; cam.look_at_from_position(Vector3(-6.4, 2.9, -13.8), Vector3(-0.35, 4.1, 0)); cam.far = 200
+	mat = m; klang = k; stand = s; cam = Camera3D.new(); add_child(cam); cam.fov = 47; cam.current = true; cam.far = 200; _kamera(0.0)
 	eff = Eff.new(); eff.cam = cam; add_child(eff)
 	if mit_bild: _halle()
 	_flaeche(); _platz("rahmen")
+# weit 0: ganzer Platz fuer den Mech; 1: weiter weg, hoeher und weiter rechts, damit er neben der Wissenstafel und ueber zwei Kartenreihen ganz zu sehen ist.
+# Haengt nur am gewaehlten Platz, damit das Bild beim Blaettern durch die Karten ruhig bleibt
+var weit := 0.0
+static func mit_wissen(g: String) -> bool: return Daten.WISSEN.keys().any(func(k): return k == g or k.begins_with(g + ":"))
+func _kamera(w: float) -> void:
+	weit = w; var u := smoothstep(0.0, 1.0, w)
+	cam.look_at_from_position(Vector3(-6.4, 2.9, -13.8).lerp(Vector3(-9.0, 1.7, -20.6), u), Vector3(-0.35, 4.1, 0).lerp(Vector3(-0.35, 2.35, 0), u)); cam.h_offset = -4.6 * u
 func dr(p: Vector3, g: float) -> Transform3D: return Transform3D(Basis(Vector3.UP, deg_to_rad(g)), p)
 func spot(p: Vector3, z: Vector3, f: Color, e: float, r := 40.0, w := 40.0, sch := true) -> void: Arena.spot(self, p, z, f, e, r, w, sch)
 func mensch(b: Bau, t: Transform3D, f: Color, art := 0) -> void:   # Technik-Team 1,8 m, schaut nach -Z
@@ -116,6 +123,8 @@ func _haltung(dt: float) -> void:
 	mech.bewegen(maxf(dt, 0.0001), mech.global_position + Basis(Vector3.UP, mech.rumpf) * Vector3(0, 3.2, -14))
 func _process(dt: float) -> void:
 	if mech == null: return
+	var soll := 1.0 if spalten(karten.get_child_count()) < karten.get_child_count() or mit_wissen(Daten.GRUPPE[platz]) else 0.0
+	if weit != soll: _kamera(move_toward(weit, soll, dt * 4.0))
 	if not ziehen: dreh += Input.get_axis("blick_links", "blick_rechts") * dt * 120.0
 	_haltung(dt); eff.tick(dt)
 	if blitz > 0.0:

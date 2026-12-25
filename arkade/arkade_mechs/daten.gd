@@ -230,11 +230,13 @@ static func frei(lager: Dictionary, bau: Dictionary, platz: String, k: String) -
 		if p != platz and GRUPPE[p] == GRUPPE[platz] and bau[p] == k and fest(bau.rahmen, p) != k: belegt += 1
 	return lager.get(GRUPPE[platz] + ":" + k, 0) > belegt
 
-# Bestwerte B in Sekunden: schnellster fehlerfreier Lauf des Probespielers mit bestem Mech (Probe "messen"). Platz 1 = 1,25 B, Platz 10 = 4 B (ARK-39)
-const BESTWERT := [30.0, 45.0, 60.0]
+# Bestwerte B in Sekunden (ARK-39): Platz 1 = 1,25 B, Platz 10 = 4 B. Gemessen am 25.12.2026 mit dem fehlerfreien Probespieler:
+# je Kampf mit dem besten Mech (Probe "messen", Bau beste:schulter0=raketen, Kampf 1 und 3 mit Raedern, Kampf 2 mit Plasma und 4 Beinen),
+# ganze Leiter vom Startmech an mit selbst verdientem Geld (Probe "leiterzeit", schulter1:raketen|arm0:kanone,motor:2|rahmen:titan,schulter0:raketen)
+const BESTWERT := [4.4, 13.1, 19.4, 103.5]
 const NAMEN := ["Falkenherz", "Schraubenkönigin", "Oma Hildes Enkel", "Nachtschicht", "Kupferkralle", "Paule Panzer", "Funkenflug", "Bolzen-Betty", "Leise Sohle", "Rostlaube 3000"]
 static func liste(nr: int, eigene: Array, ich := "Du") -> Array:      # [{name, wert, herkunft}] sortiert, nr 3 = ganze Leiter
-	var b: float = BESTWERT[nr] if nr < 3 else BESTWERT[0] + BESTWERT[1] + BESTWERT[2]; var o := []
+	var b: float = BESTWERT[nr]; var o := []
 	for i in 10: o.append({name = NAMEN[(i * 3 + nr * 7) % 10], wert = 1.25 * b * pow(3.2, i / 9.0), herkunft = "ausgedacht"})
 	if not eigene.is_empty():
 		var best: Dictionary = eigene[0]

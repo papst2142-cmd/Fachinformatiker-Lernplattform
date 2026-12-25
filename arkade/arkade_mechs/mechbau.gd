@@ -32,8 +32,8 @@ const RAHMEN := {
 	"amboss": {r = 1.34, hy = 2.35, s = 1.16, sx = 2.30, sy = 1.18, wp = [1.10, 2.16, 0.45], bein = "block", al = 0.72},
 	"hochofen": {r = 1.62, hy = 3.95, s = 1.50, sx = 2.52, sy = 2.55, wp = [1.30, 3.35, -0.10], bein = "block"},
 	# Nicos zehn Arten zu MX-4b (Formen in entwurf.gd). hu = feste Huefthoehe auch ohne Beine
-	"scout": {r = 1.10, hy = 2.80, s = 0.78, sx = 1.16, sy = 1.14, wp = [0.5, 1.8, 0.4], bein = "vogel", kant = true, spreiz = 1.05},
-	"titan": {r = 1.26, hy = 5.45, s = 1.16, sx = 1.78, sy = 2.00, wp = [0.9, 2.4, 0.5], bein = "ritter", kant = true},
+	"scout": {r = 1.10, hy = 2.80, s = 0.78, sx = 1.16, sy = 1.14, wp = [0.80, 1.62, 0.30], bein = "vogel", kant = true, spreiz = 1.05},
+	"titan": {r = 1.26, hy = 5.45, s = 1.16, sx = 1.78, sy = 2.00, wp = [1.48, 2.30, 0.30], bein = "ritter", kant = true},
 	"phantom": {r = 0.92, hy = 4.55, s = 0.90, sx = 1.20, sy = 1.50, wp = [0.5, 2.0, 0.5], bein = "klingenlauf", kant = true},
 	"spider": {r = 1.30, hy = 2.85, s = 1.10, sx = 0.80, sy = 1.72, wp = [0.5, 1.6, 0.5], bein = "spinne", kant = true},
 	"viper": {r = 0.92, hy = 4.60, s = 0.90, sx = 1.06, sy = 1.50, wp = [0.5, 2.0, 0.5], bein = "stelze", kant = true},

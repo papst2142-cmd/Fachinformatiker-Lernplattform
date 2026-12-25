@@ -111,6 +111,7 @@ func takt(dt: float) -> void:
 	treffer_zeichen = maxf(0.0, treffer_zeichen - dt * 4.0); meldung_t = maxf(0.0, meldung_t - dt); wackel = maxf(0.0, wackel - dt * 2.2); schaden_t = maxf(0.0, schaden_t - dt)
 
 func bild() -> void:
+	if schweif: (schweif.mesh as ArrayMesh).clear_surfaces()
 	_kamera(); _schildbild(); _bahnbild(); _strahlbild(spieler); _strahlbild(gegner); spieler.huellbild(Schilde.EIGEN); gegner.huellbild(Schilde.FEIND)
 	for k in arena.kegel: eff.strahl(k[0], k[1], k[2], k[3], 1.0, 5)
 	for g in geschosse: _geschossbild(g)
@@ -447,6 +448,16 @@ func _zeichen(von: Mech, o: Vector3, w: float, sa: String) -> void:
 	klang.spiel("wirkt" if w > 1.0 else "prallt", -8.0)
 	if w < 1.0 and randf() < 0.4: eff.funken(o, Vector3.UP, 2, Color(0.6, 0.6, 0.62), 5.0)
 	elif w > 1.0: eff.teilchen(o, Vector3.ZERO, 0.7, 1.0, Daten.ARTEN[sa].f, 3.0, 2, 0.08)
+# Schweif der Klinge als ein Band; das Netz gibt es erst ab dem ersten Hieb
+var schweif: MeshInstance3D
+func _schweif(spur: Array) -> void:
+	if spur.size() < 2: return
+	if schweif == null:
+		schweif = MeshInstance3D.new(); schweif.mesh = ArrayMesh.new(); var sm := ShaderMaterial.new(); sm.shader = load("res://s/schweif.gdshader"); schweif.material_override = sm; schweif.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; add_child(schweif)
+	var V := PackedVector3Array(); var U := PackedVector2Array(); var C := PackedColorArray(); var n := float(spur.size() - 1)
+	for i in range(1, spur.size()):
+		for q in [[i - 1, 0], [i - 1, 1], [i, 1], [i - 1, 0], [i, 1], [i, 0]]: V.append(spur[q[0]][q[1]]); U.append(Vector2(q[1], q[0] / n)); C.append(Color(0.10, 0.62, 0.85))
+	var a := []; a.resize(Mesh.ARRAY_MAX); a[Mesh.ARRAY_VERTEX] = V; a[Mesh.ARRAY_TEX_UV] = U; a[Mesh.ARRAY_COLOR] = C; (schweif.mesh as ArrayMesh).add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, a)
 func _strahlbild(m: Mech) -> void:
 	if m.gelaehmt > 0.0:      # Blitze zucken ueber den Mech
 		for i in 5:
@@ -454,7 +465,7 @@ func _strahlbild(m: Mech) -> void:
 			eff.strahl(a, c, 0.10, Color(0.45, 0.65, 1.0), 7.0); eff.strahl(c, b, 0.08, Color(0.7, 0.85, 1.0), 7.0)
 	for p in m.waffe:
 		var w: Dictionary = m.waffe[p]
-		for i in range(1, w.spur.size()): var u: float = float(i) / w.spur.size(); eff.strahl(w.spur[i - 1], w.spur[i], 0.55 * u, Daten.ARTEN.energie.f, 2.5 * u); eff.strahl(w.spur[i - 1], w.spur[i], 0.14 * u, Color(0.8, 0.95, 1.0), 7.0 * u)
+		_schweif(w.spur)
 		if m.bau[p] != "laser" or w.strahl <= 0.0 or not m.hat(p) or m.tot: continue
 		var a := m.muendung(p); var st: float = 0.5 + 0.8 * w.warm; var f: Color = Daten.ARTEN.energie.f
 		eff.strahl(a, w.ende, 0.34 * st, f, 1.6, 3); eff.strahl(a, w.ende, 0.09 * st, f.lightened(0.6), 8.0, 3); eff.bb(w.ende, 0.5 * st, f, 3.0, 0); eff.bb(a, 0.4 * st, f, 3.0, 0)

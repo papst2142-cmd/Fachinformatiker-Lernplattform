@@ -56,22 +56,42 @@ const BAUTEN := {
 	"stark": {rahmen = "ramme", unten = "zweibein", arm0 = "kanone", arm1 = "schiene", schulter0 = "moerser", schulter1 = "raketen", motor = "4", steuerung = "3", zielhilfe = "3", modul = "kuehler", panzer = "4"}}
 # messen <gegner> <koennen> <wie oft> <bau,...>   Kaempfe ohne Bild: Sieg, Dauer, Rest
 func messen(a: PackedStringArray) -> void:
-	for n in a[4].split(","):
+	for n in a[4].split(","):      # Bau, danach Aenderungen: beste:arm0=klinge:panzer=2
+		var bau: Dictionary = BAUTEN[n.split(":")[0]].duplicate(); for q in n.split(":").slice(1): bau[q.split("=")[0]] = q.split("=")[1]
+		if not Daten.werte(bau).geht: print("GEHT NICHT ", n); continue
 		var zt := []; var siege := 0; var rest := 0.0; var schwer := 0; var aus := 0; var ab_ := 0; var hoch := 0.0
 		for i in int(a[3]):
-			seed(100 + i); var k := Kampf.new(); m.add_child(k); k.bauen(m.mat, m.klang, BAUTEN[n], int(a[1]), false); k.set_process(false); var bot := Bot.new(k, float(a[2])); bot.uhr = i * 1.7; k.eingabe = bot.eingabe
+			seed(100 + i); var k := Kampf.new(); m.add_child(k); k.bauen(m.mat, m.klang, bau, int(a[1]), false); k.set_process(false); var bot := Bot.new(k, float(a[2])); bot.uhr = i * 1.7; k.eingabe = bot.eingabe
 			var t := 0.0
 			while k.phase != "ende" and t < 400.0: k.takt(1.0 / 60.0); k.eff.l.clear(); t += 1.0 / 60.0
 			if k.gegner.tot: siege += 1; zt.append(k.zeit); rest += k.spieler.anteil("rumpf")
 			schwer += k.schwere; aus += k.notaus_zahl; ab_ += k.getrennt; k.free()
-		zt.sort(); print("G%s %-8s gut %s Siege %d/%s Zeit %s Rest %.2f schwer %.1f notaus %.1f ab %.1f" % [a[1], n, a[2], siege, a[3], zt.map(func(x): return roundi(x)), rest / maxf(siege, 1), schwer / float(a[3]), aus / float(a[3]), ab_ / float(a[3])])
+		zt.sort(); print("G%s %-8s gut %s Siege %d/%s Zeit %s Rest %.2f schwer %.1f notaus %.1f ab %.1f" % [a[1], n, a[2], siege, a[3], zt.map(func(x): return snappedf(x, 0.1)), rest / maxf(siege, 1), schwer / float(a[3]), aus / float(a[3]), ab_ / float(a[3])])
 	get_tree().quit()
-# werkstatt <ordner>   Bilder von Starttafel, Werkstatt, Gegnerwahl, Bestenliste, Pause, Ergebnis
+# leiterzeit <kauf|kauf|kauf> <kaempfe je Gegner>   ganze Leiter vom Start mit selbst verdientem Geld, schnellster Lauf ohne Niederlage. kauf = platz:teil,... vor jedem Gegner
+func leiterzeit(a: PackedStringArray) -> void:
+	for plan in a.slice(1):
+		var zeiten := []
+		for lauf in 4:
+			var s := Stand.new("user://leiterzeit_%d.json" % OS.get_process_id()); s.neu(); var ok := true; var einzeln := []
+			for nr in 3:
+				for q in plan.split("|")[nr].split(",", false): if not s.einbauen(q.split(":")[0], q.split(":")[1]): einzeln.append("NICHT " + q + " " + s.hindernis(q.split(":")[0], q.split(":")[1]))
+				seed(100 + lauf); var k := _kampf(s.d.bau, nr); var bot := Bot.new(k, 1.0); bot.uhr = lauf * 1.7; k.eingabe = bot.eingabe; var t := 0.0
+				while k.phase != "ende" and t < 200.0: k.takt(1.0 / 60.0); k.eff.l.clear(); t += 1.0 / 60.0
+				ok = ok and k.gegner.tot; einzeln.append(snappedf(k.zeit, 0.1)); s.eintragen(k.ergebnis()); k.free()
+			zeiten.append([snappedf(s.d.leiter, 0.1) if ok else -1.0, einzeln])
+		zeiten.sort_custom(func(x, y): return x[0] < y[0]); print("LEITER ", plan, " ", zeiten)
+	get_tree().quit()
+# werkstatt <ordner> [a|b|c]   (Teile einzeln, laufen nebeneinander) Bilder von Starttafel, Werkstatt, Gegnerwahl, Bestenliste, Pause, Ergebnis
 func werkstatt(a: PackedStringArray) -> void:
 	m.stand.d.siege = 2; m.stand.d.kronen = 5400; m.stand.d.stahl = 420; m.stand.d.kupfer = 160; m.stand.d.zeiten["0"] = [{wert = 52.3}]; m.stand.d.leiter = 140.0; m.werkstatt(); var h: Hangar = m.hangar
-	m.start_tafel(); await bild(a[1] + "/w1_start.png"); m._zu()
-	for q in [["arm0", "klinge"], ["arm1", "mini"], ["rahmen", "titan"], ["rahmen", "bastion"], ["unten", "ketten"], ["schulter1", "raketen"], ["modul", "huelle"], ["motor", "2"]]: h._platz(q[0]); h._waehlen(q[1]); await bild(a[1] + "/w2_%s_%s.png" % q)
-	h._arena_auf(); await bild(a[1] + "/w3_gegner.png"); h._arena_auf(true); await bild(a[1] + "/w4_liste.png"); h._arena_zu()
+	var nur := a[2] if a.size() > 2 else "abc"; var alle := [["arm0", "klinge"], ["arm1", "mini"], ["rahmen", "bastion"], ["rahmen", "titan"], ["titan", "emp"], ["unten", "ketten"], ["schulter1", "raketen"], ["modul", "huelle"], ["motor", "2"]]
+	for i in alle.size():
+		var q: Array = alle[i]; if not nur.contains("a" if i < 4 else "b"): continue
+		if q[0] == "titan": m.stand.d.bau = BAUTEN.titan2.duplicate(); q[0] = "arm0"      # grosser Mech ueber zwei Kartenreihen
+		h._platz(q[0]); h._waehlen(q[1]); await _warte(30); await bild(a[1] + "/w2_%s_%s.png" % q)
+	if not nur.contains("c"): get_tree().quit(); return
+	m.start_tafel(); await bild(a[1] + "/w1_start.png"); m._zu(); h._arena_auf(); await bild(a[1] + "/w3_gegner.png"); h._arena_auf(true); await bild(a[1] + "/w4_liste.png"); h._arena_zu()
 	m.pausieren(); await bild(a[1] + "/w5_pause.png"); m.weiter()
 	for s in [true, false]:
 		var e := {sieg = s, zeit = 71.4, nummer = 1, getrennt = 2, rumpf = 0.6, stahl = 100, kupfer = 45, kronen = 1980 if s else 150, zeilen = [["Preisgeld", 1300], ["Abgetrennte Teile: 2", 200], ["Heiler Rumpf: 60 %", 230], ["Kühler Kopf, keine Abschaltung", 130]] if s else [["Antrittsgeld", 150]]}
@@ -87,6 +107,31 @@ func groesse(_a: PackedStringArray) -> void:
 					var f := Mech.forme({rahmen = ra, unten = un, arme = ar, schultern = su, panzer = 4, module = ["duese"], det = 1}, Kampf.ROT, Kampf.CREME, Kampf.GLUT, 0.8, Kampf.GRENZE_S); var sch: int = f.schatten.surface_get_array_len(0) / 3
 					if f.dreiecke + sch > g[0] + g[1]: g = [f.dreiecke, sch, f.fein, f.det, str(ar, su)]
 			print("GROESSE %s %s %s ms %d" % [ra, un, g, Time.get_ticks_msec() - t0])
+	get_tree().quit()
+# hieb <ordner>   Laserschwert in vier Augenblicken des Hiebs, von hinten wie im Spiel
+func hieb(a: PackedStringArray) -> void:
+	seed(7); var k := Kampf.new(); m.add_child(k); k.bauen(m.mat, m.klang, BAUTEN.titan2, 0); m.kampf = k; m.anzeige(k); k.set_process(false); k.phase = "kampf"; k.ki.t = 99.0; var f := {an = false}
+	k.gegner.global_position = Vector3(0, 0, 10); k.spieler.global_position = Vector3(0, 0, 19); k.eingabe = func(_dt): return {lauf = Vector3.ZERO, feuer = f.an}
+	for i in 60: k.takt(1.0 / 60.0); k.eff.l.clear()
+	f.an = true; var n := 0; var s: Dictionary = k.spieler.waffe.arm0
+	for i in 60:
+		k.takt(1.0 / 60.0)
+		if s.hieb > 0.0 and 1.0 - s.hieb >= [0.2, 0.42, 0.6, 0.85][n]:
+			for j in 5: k.eff.l.clear(); k.bild(); await get_tree().process_frame
+			await RenderingServer.frame_post_draw
+			get_viewport().get_texture().get_image().save_png("%s/hieb%d.png" % [a[1], n]); n += 1
+			if n == 4: break
+		k.eff.l.clear()
+	get_tree().quit()
+# feinheit   Dreiecke der Kampf-Mechs je Rundungsstufe, mit und ohne aufgesetzte Technik
+func feinheit(_a: PackedStringArray) -> void:
+	for n in ["scout2", "bastion3", "titan2", "titan3"]:
+		for det in [1, 0]:
+			var z := []
+			for f in [0.8, 0.6, 0.5, 0.4, 0.35, 0.3, 0.25, 0.2, 0.15]:
+				var b: Dictionary = BAUTEN[n]; var r := Mech.forme({rahmen = b.rahmen, unten = b.unten, arme = [b.arm0, b.arm1], schultern = [b.schulter0, b.schulter1], panzer = int(b.panzer), module = [b.modul], spiel = true, det = det}, Kampf.ROT, Kampf.CREME, Kampf.GLUT, f)
+				z.append("%.2f: %d+%d" % [f, r.dreiecke, r.schatten.surface_get_array_len(0) / 3])
+			print("FEIN ", n, " det ", det, "  ", "  ".join(z))
 	get_tree().quit()
 # teile <ordner> [namen,...]   freigestellte Vorschaubilder aller Teile fuer Hangar und Kampfanzeige
 func teile(a: PackedStringArray) -> void:
