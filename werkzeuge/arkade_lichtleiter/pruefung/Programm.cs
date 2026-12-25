@@ -188,6 +188,12 @@ foreach (var (mission, a) in missionen.Where(m => teil.Length == 0 || m.Name == 
     var schilder = a.Vorkommen.Where(v => v.Art == "hinweis").OrderBy(v => v.Meter).ToList();
     var ohneText = schilder.Where(v => !schildtexte.RootElement.TryGetProperty(v.Text, out _)).Select(v => v.Text).ToList();
     Pruefe(mission + ": jedes Schild hat seinen Text", ohneText.Count == 0, ohneText.Count == 0 ? $"{schilder.Count} Schilder" : string.Join(" ", ohneText));
+    // ab Abschnitt 11 steht nirgends ein Hinweis, auch nicht bei den grossen Gegnern (Nico 25.12.2026 08:27, Nachtrag ARK-18): jedes Schild dort ist ein Fehler
+    if (a.Nummer >= 11)
+    {
+        var dort = a.Vorkommen.Where(v => v.Art == "hinweis" || v.Text.StartsWith("hinweis", StringComparison.Ordinal)).Select(v => $"{v.Text}@{v.Meter:0}").ToList();
+        Pruefe(mission + ": ab Abschnitt 11 kein Hinweis-Schild", dort.Count == 0, dort.Count == 0 ? "keins" : string.Join(" ", dort));
+    }
 
     // Minenknall: nur ab Wrackfeld trifft er alles in der Naehe (Riff und Tangwald bleiben, wie Nico sie gespielt hat)
     Pruefe(mission + ": Kettenknall nur ab Wrackfeld", a.Kettenknall == (a.Nummer >= 3), a.Kettenknall ? "an" : "aus");

@@ -277,9 +277,9 @@ public static partial class Modelle
     private static Netz Faenger()
     {
         var n = new Netz();
-        n.Mit("#232a34").Ort(0.6f, 0, 0, gx: 3.4f, gy: 2.4f, gz: 1.8f).Kugel(1f, 2, 0.06f, 4);
+        n.Mit("#3e4b5e").Ort(0.6f, 0, 0, gx: 3.4f, gy: 2.4f, gz: 1.8f).Kugel(1f, 2, 0.06f, 4);
         // Kopf mit Oberkiefer und Zaehnen
-        n.Mit("#2c3440").Ort(-2.2f, 0.4f, 0, gx: 1.9f, gy: 1.4f, gz: 1.6f).Kugel(1f, 1, 0.05f, 6);
+        n.Mit("#4a5970").Ort(-2.2f, 0.4f, 0, gx: 1.9f, gy: 1.4f, gz: 1.6f).Kugel(1f, 1, 0.05f, 6);
         n.Mit("#e8e4d8");
         for (var i = 0; i < 7; i++)
         {
@@ -303,7 +303,7 @@ public static partial class Modelle
     private static Netz Kiefer()
     {
         var n = new Netz();
-        n.Mit("#20262e").Ort(-1.1f, -0.2f, 0, gx: 1.5f, gy: 0.55f, gz: 1.45f).Kugel(1f, 1, 0.05f, 7);
+        n.Mit("#3a4658").Ort(-1.1f, -0.2f, 0, gx: 1.5f, gy: 0.55f, gz: 1.45f).Kugel(1f, 1, 0.05f, 7);
         n.Mit("#6a2a32").Ort(-1.1f, 0.15f, 0, gx: 1.2f, gy: 0.2f, gz: 1.1f).Kugel(1f, 0);
         n.Mit("#e8e4d8");
         for (var i = 0; i < 6; i++)
