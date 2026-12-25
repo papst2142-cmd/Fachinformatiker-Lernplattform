@@ -817,8 +817,10 @@ public sealed partial class AeProben : Node
         else if (s.Sieg)
         {
             Zeile($"PROBE Durchlauf gruen: Bestwert B = {s.Zeit:0.0} s");
-            using var f = FileAccess.Open($"{_aus}/bestwert.txt", FileAccess.ModeFlags.Write);
-            f?.StoreString(s.Zeit.ToString("0.0", CultureInfo.InvariantCulture));
+            // werte.json mit dem Bestwert: diese Datei kommt so ins Paket (arkade/arkade_aeterna_a/werte.json)
+            _sim.W.Bestwert = Math.Round(s.Zeit, 1);
+            using var f = FileAccess.Open($"{_aus}/werte.json", FileAccess.ModeFlags.Write);
+            f?.StoreString(_sim.W.Text());
         }
         else
         {

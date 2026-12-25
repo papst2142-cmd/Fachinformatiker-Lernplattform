@@ -45,9 +45,10 @@ public partial class Aeterna : ArkadeSpiel
         ArkadeEingabe.MausTaste(ArkadeBelegung.Handeln, MouseButton.Left);
         ArkadeEingabe.MausTaste(ArkadeBelegung.Laterne, MouseButton.Right);
         var werte = AeWerte.Laden(FileAccess.FileExists(Pfad + "werte.json") ? FileAccess.GetFileAsString(Pfad + "werte.json") : null);
-        if (FileAccess.FileExists(Pfad + "bestwert.txt") && double.TryParse(FileAccess.GetFileAsString(Pfad + "bestwert.txt").Trim(), System.Globalization.CultureInfo.InvariantCulture, out var b))
+        // Bestwert B steht in werte.json (nur .json kommt ins Paket, eine .txt fehlte dort)
+        if (werte.Bestwert > 0)
         {
-            Bestwert = b;
+            Bestwert = werte.Bestwert;
         }
         var karte = new AeKarte();
         Bild = new AeBild { Name = "Bild" };

@@ -60,6 +60,8 @@ public sealed class Welle
 /// </summary>
 public sealed class AeWerte
 {
+    /// <summary>Berechneter Bestwert B (Sekunden Spielzeit) aus der Durchlauf-Probe; die Bestenliste (ARK-39) richtet sich danach. 0 = nicht gemessen.</summary>
+    public double Bestwert { get; set; }
     public float TagSekunden { get; set; } = 600;
     public float NachtSekunden { get; set; } = 180;
     public float DaemmerungSekunden { get; set; } = 40;

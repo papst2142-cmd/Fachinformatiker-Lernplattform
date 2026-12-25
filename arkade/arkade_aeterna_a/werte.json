@@ -1,0 +1,479 @@
+{
+  "Bestwert": 1629.3,
+  "TagSekunden": 600,
+  "NachtSekunden": 180,
+  "DaemmerungSekunden": 40,
+  "Start": [
+    20,
+    6,
+    40,
+    3
+  ],
+  "StartArbeiter": 4,
+  "StartTraeger": 2,
+  "RueckrufKosten": [
+    0,
+    0,
+    20,
+    2
+  ],
+  "RueckrufSekunden": 40,
+  "RueckrufAufschlag": 0.5,
+  "MutVerlustDunkel": 3,
+  "MutGewinnLicht": 6,
+  "MutSchwach": 30,
+  "LichtRadiusLeuchtfeuer": 9,
+  "LichtRadiusLagerfeuer": 8,
+  "LichtRadiusLaterne": 5,
+  "LichtRadiusVorposten": 6,
+  "LichtBrennt": 4,
+  "RissVersiegeln": 8,
+  "AhnensteinKristallSekunden": 30,
+  "TraegerLast": 5,
+  "LesenSekunden": 10,
+  "ObeliskSekunden": 25,
+  "SpaehenRadius": 22,
+  "SpaehenTakt": 45,
+  "ReparierenTakt": 60,
+  "TechnikerBonus": 0.25,
+  "Leute": {
+    "Arbeiter": {
+      "Leben": 40,
+      "Schaden": 3,
+      "Takt": 1,
+      "Reichweite": 1.5,
+      "Tempo": 3.6,
+      "Sicht": 9,
+      "Kosten": [
+        0,
+        0,
+        8,
+        0
+      ]
+    },
+    "Traeger": {
+      "Leben": 35,
+      "Schaden": 2,
+      "Takt": 1,
+      "Reichweite": 1.5,
+      "Tempo": 4.2,
+      "Sicht": 9,
+      "Kosten": [
+        0,
+        0,
+        6,
+        0
+      ]
+    },
+    "Speer": {
+      "Leben": 75,
+      "Schaden": 9,
+      "Takt": 1,
+      "Reichweite": 1.8,
+      "Tempo": 3.6,
+      "Sicht": 9,
+      "Kosten": [
+        6,
+        0,
+        15,
+        0
+      ]
+    },
+    "Armbrust": {
+      "Leben": 50,
+      "Schaden": 10,
+      "Takt": 1.5,
+      "Reichweite": 12,
+      "Tempo": 3.6,
+      "Sicht": 9,
+      "Kosten": [
+        10,
+        0,
+        15,
+        0
+      ]
+    },
+    "Laterne": {
+      "Leben": 40,
+      "Schaden": 2,
+      "Takt": 1,
+      "Reichweite": 1.5,
+      "Tempo": 3.6,
+      "Sicht": 9,
+      "Kosten": [
+        0,
+        0,
+        8,
+        1
+      ]
+    },
+    "Kartografin": {
+      "Leben": 90,
+      "Schaden": 6,
+      "Takt": 1,
+      "Reichweite": 1.5,
+      "Tempo": 4,
+      "Sicht": 20,
+      "Kosten": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    "Professor": {
+      "Leben": 90,
+      "Schaden": 5,
+      "Takt": 1,
+      "Reichweite": 1.5,
+      "Tempo": 3.6,
+      "Sicht": 11,
+      "Kosten": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    "Techniker": {
+      "Leben": 90,
+      "Schaden": 7,
+      "Takt": 1,
+      "Reichweite": 1.5,
+      "Tempo": 3.6,
+      "Sicht": 11,
+      "Kosten": [
+        0,
+        0,
+        0,
+        0
+      ]
+    }
+  },
+  "Gebaeude": {
+    "Lager1": {
+      "Kosten": [
+        12,
+        0,
+        0,
+        0
+      ],
+      "Arbeit": 30,
+      "Leben": 400,
+      "Radius": 4.5,
+      "Plaetze": 10
+    },
+    "Lager2": {
+      "Kosten": [
+        40,
+        20,
+        0,
+        0
+      ],
+      "Arbeit": 60,
+      "Leben": 700,
+      "Radius": 4.5,
+      "Plaetze": 16
+    },
+    "Zelt": {
+      "Kosten": [
+        8,
+        0,
+        0,
+        0
+      ],
+      "Arbeit": 12,
+      "Leben": 80,
+      "Radius": 1.8,
+      "Plaetze": 4
+    },
+    "Holzfaeller": {
+      "Kosten": [
+        10,
+        0,
+        0,
+        0
+      ],
+      "Arbeit": 18,
+      "Leben": 120,
+      "Radius": 2.2,
+      "Plaetze": 0
+    },
+    "Steinbruch": {
+      "Kosten": [
+        12,
+        0,
+        0,
+        0
+      ],
+      "Arbeit": 18,
+      "Leben": 120,
+      "Radius": 2,
+      "Plaetze": 0
+    },
+    "Sammler": {
+      "Kosten": [
+        8,
+        0,
+        0,
+        0
+      ],
+      "Arbeit": 14,
+      "Leben": 100,
+      "Radius": 1.8,
+      "Plaetze": 0
+    },
+    "Fischer": {
+      "Kosten": [
+        10,
+        0,
+        0,
+        0
+      ],
+      "Arbeit": 16,
+      "Leben": 100,
+      "Radius": 2,
+      "Plaetze": 0
+    },
+    "Vorrat": {
+      "Kosten": [
+        12,
+        4,
+        0,
+        0
+      ],
+      "Arbeit": 20,
+      "Leben": 150,
+      "Radius": 2.4,
+      "Plaetze": 0
+    },
+    "Palisade": {
+      "Kosten": [
+        6,
+        0,
+        0,
+        0
+      ],
+      "Arbeit": 8,
+      "Leben": 220,
+      "Radius": 2,
+      "Plaetze": 0
+    },
+    "Tor": {
+      "Kosten": [
+        10,
+        0,
+        0,
+        0
+      ],
+      "Arbeit": 10,
+      "Leben": 260,
+      "Radius": 2,
+      "Plaetze": 0
+    },
+    "Wachturm": {
+      "Kosten": [
+        20,
+        12,
+        0,
+        0
+      ],
+      "Arbeit": 30,
+      "Leben": 260,
+      "Radius": 1.6,
+      "Plaetze": 0
+    },
+    "Leuchtfeuer": {
+      "Kosten": [
+        6,
+        6,
+        0,
+        1
+      ],
+      "Arbeit": 12,
+      "Leben": 150,
+      "Radius": 0.8,
+      "Plaetze": 0
+    },
+    "Vorposten": {
+      "Kosten": [
+        20,
+        8,
+        0,
+        0
+      ],
+      "Arbeit": 30,
+      "Leben": 260,
+      "Radius": 2.4,
+      "Plaetze": 0
+    },
+    "Bruecke": {
+      "Kosten": [
+        40,
+        10,
+        0,
+        0
+      ],
+      "Arbeit": 45,
+      "Leben": 1000,
+      "Radius": 0,
+      "Plaetze": 0
+    }
+  },
+  "Wesen": {
+    "Echse": {
+      "Leben": 30,
+      "Schaden": 6,
+      "Takt": 1,
+      "Tempo": 3.3,
+      "Reichweite": 1.4,
+      "Fliegt": false
+    },
+    "Baum": {
+      "Leben": 140,
+      "Schaden": 14,
+      "Takt": 1.6,
+      "Tempo": 1.5,
+      "Reichweite": 2.2,
+      "Fliegt": false
+    },
+    "Netzweber": {
+      "Leben": 45,
+      "Schaden": 4,
+      "Takt": 1.4,
+      "Tempo": 2.4,
+      "Reichweite": 8,
+      "Fliegt": false
+    },
+    "Schwarm": {
+      "Leben": 22,
+      "Schaden": 3,
+      "Takt": 0.8,
+      "Tempo": 4.6,
+      "Reichweite": 1.2,
+      "Fliegt": true
+    },
+    "Golem": {
+      "Leben": 600,
+      "Schaden": 25,
+      "Takt": 2,
+      "Tempo": 1.6,
+      "Reichweite": 2.6,
+      "Fliegt": false
+    },
+    "Irrgeist": {
+      "Leben": 40,
+      "Schaden": 0,
+      "Takt": 1,
+      "Tempo": 2.2,
+      "Reichweite": 5,
+      "Fliegt": true
+    }
+  },
+  "Wellen": [
+    {
+      "Nacht": 1,
+      "Von": "Ost",
+      "Art": "Echse",
+      "Anzahl": 10,
+      "Ab": 5,
+      "Abstand": 9
+    },
+    {
+      "Nacht": 1,
+      "Von": "Ost",
+      "Art": "Netzweber",
+      "Anzahl": 2,
+      "Ab": 40,
+      "Abstand": 30
+    },
+    {
+      "Nacht": 1,
+      "Von": "Ost",
+      "Art": "Baum",
+      "Anzahl": 1,
+      "Ab": 70,
+      "Abstand": 6
+    },
+    {
+      "Nacht": 2,
+      "Von": "Ost",
+      "Art": "Echse",
+      "Anzahl": 14,
+      "Ab": 5,
+      "Abstand": 7
+    },
+    {
+      "Nacht": 2,
+      "Von": "Ost",
+      "Art": "Netzweber",
+      "Anzahl": 3,
+      "Ab": 30,
+      "Abstand": 20
+    },
+    {
+      "Nacht": 2,
+      "Von": "Ost",
+      "Art": "Baum",
+      "Anzahl": 3,
+      "Ab": 50,
+      "Abstand": 25
+    },
+    {
+      "Nacht": 2,
+      "Von": "West",
+      "Art": "Echse",
+      "Anzahl": 10,
+      "Ab": 10,
+      "Abstand": 8
+    },
+    {
+      "Nacht": 2,
+      "Von": "West",
+      "Art": "Baum",
+      "Anzahl": 2,
+      "Ab": 60,
+      "Abstand": 30
+    },
+    {
+      "Nacht": 2,
+      "Von": "Wald",
+      "Art": "Echse",
+      "Anzahl": 10,
+      "Ab": 15,
+      "Abstand": 5
+    },
+    {
+      "Nacht": 2,
+      "Von": "Wald",
+      "Art": "Netzweber",
+      "Anzahl": 3,
+      "Ab": 35,
+      "Abstand": 15
+    },
+    {
+      "Nacht": 2,
+      "Von": "Wald",
+      "Art": "Baum",
+      "Anzahl": 3,
+      "Ab": 60,
+      "Abstand": 20
+    },
+    {
+      "Nacht": 2,
+      "Von": "Wald",
+      "Art": "Schwarm",
+      "Anzahl": 6,
+      "Ab": 20,
+      "Abstand": 12
+    },
+    {
+      "Nacht": 2,
+      "Von": "Wald",
+      "Art": "Irrgeist",
+      "Anzahl": 4,
+      "Ab": 45,
+      "Abstand": 25
+    }
+  ]
+}
