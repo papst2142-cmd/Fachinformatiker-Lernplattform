@@ -1,8 +1,8 @@
 ﻿Lichtleiter - Testprogramm für Windows
 ======================================
 
-Das ist das ganze Automaten-Spiel zum Ausprobieren: die Reise durch alle zehn Abschnitte,
-vom Riff bis zur letzten Landung an der Küste, danach die Endlosfahrt.
+Das ist das ganze Automaten-Spiel zum Ausprobieren: die Reise durch dreißig Abschnitte in
+drei Meeren, vom Riff bis zum Heimathafen, dazu die Endlosfahrt.
 Es gehört nicht zur Lernplattform, wird nicht installiert und ändert dort nichts.
 
 Starten
@@ -65,6 +65,14 @@ dann ohne Teile. Deine Reise bleibt dabei erhalten.
   10 Letzte Landung  das Knäuel: weiche den Greifarmen aus, bis sie sich verheddern,
                    dann zieh am hellen Ende ein Kabel nach dem anderen heraus
 Danach öffnet sich die Endlosfahrt. Sie wird mit jeder Etappe schneller.
+
+Weiter geht es ins Nordmeer und in den Feuergrund (11 bis 20), dann in den Abgrund und
+zum Heimathafen (21 bis 30). Dort erklärt dir niemand mehr etwas: Schau, hör hin und finde
+selbst heraus, was zu tun ist. Ab 11 kannst du ein Teil, das du schon hast, ein zweites Mal
+wählen; es wirkt dann noch einmal halb so stark, und man sieht es am Boot. Startest du 11
+oder 21 ohne laufende Reise, rüstest du dein Boot vorher in der Werft aus. Die Endlosfahrt
+nimmt jede Landschaft auf, die du schon erreicht hast.
+Hast du mit Testprogramm 10 schon die Küste erreicht, ist 11 auf der Seekarte offen.
 
 Ist es dir zu dunkel, stelle auf der Starttafel oder in der Pause die Helligkeit um.
 
