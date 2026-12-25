@@ -17,7 +17,7 @@ internal sealed partial class Anzeige : CanvasLayer
 
     /// <summary>Das Einsatzbuch soll aufgehen (aus der Pause oder der Levelauswahl).</summary>
     [Signal]
-    public delegate void BuchEventHandler();
+    public delegate void BuchGewuenschtEventHandler();
 
     [Signal]
     public delegate void VerlassenEventHandler();
@@ -144,7 +144,7 @@ internal sealed partial class Anzeige : CanvasLayer
         _nochmal.Text = "Noch einmal";
         _auswahl = Knopf(spalte, () => EmitSignal(SignalName.Auswahl));
         _auswahl.Text = "Level wählen";
-        _buch = Knopf(spalte, () => EmitSignal(SignalName.Buch));
+        _buch = Knopf(spalte, () => EmitSignal(SignalName.BuchGewuenscht));
         _buch.Text = "Einsatzbuch";
         _ruhig = Knopf(spalte, () =>
         {

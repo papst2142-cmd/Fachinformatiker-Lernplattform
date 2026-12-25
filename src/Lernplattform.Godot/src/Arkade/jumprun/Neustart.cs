@@ -19,7 +19,7 @@ public sealed partial class Neustart : ArkadeSpiel
     private string _ordner = "";
     private Level _level = null!;
     private Werte _werte = null!;
-    private Texte _texte = new();
+    private Texte _woerter = new();
 
     /// <summary>Aufgehobene Tablets (Nummer des Dings), die aufgehen, sobald eine Sekunde lang Ruhe ist (Plan JR-16).</summary>
     private readonly Queue<int> _lesen = new();
@@ -85,10 +85,10 @@ public sealed partial class Neustart : ArkadeSpiel
         _einstellung = Laden();
         _werte = Werte.Lesen(Text("werte.json"));
         _reihe = Reihe.Lesen(Text("level/reihe.json"));
-        _texte = Texte.Lesen(Text("texte.json"));
+        _woerter = Texte.Lesen(Text("texte.json"));
         foreach (var k in _reihe.MitBonus)
         {
-            _alle[k] = ProbeLevel(_texte.Einsetzen(k, Level.Lesen(Text($"level/{k}.json"))));
+            _alle[k] = ProbeLevel(_woerter.Einsetzen(k, Level.Lesen(Text($"level/{k}.json"))));
         }
         _fortschritt = Fortschritt.Lesen(Gespeichert("fortschritt.json"));
         _kennung = _probeLevel.Length > 0 ? _probeLevel : _fortschritt.Weiter(_reihe);
@@ -112,10 +112,10 @@ public sealed partial class Neustart : ArkadeSpiel
         _anzeige.Gewaehlt += Wechseln;
         _anzeige.Auswahl += () => _anzeige.Karte(_reihe, _fortschritt, _alle);
         _anzeige.Gelesen += () => Pause(false);
-        _anzeige.Buch += () =>
+        _anzeige.BuchGewuenscht += () =>
         {
             _buchAusAuswahl = !_anzeige.InPause;
-            _anzeige.Buch(_reihe, _fortschritt, _alle, _texte);
+            _anzeige.Buch(_reihe, _fortschritt, _alle, _woerter);
         };
         _anzeige.Zurueck += () =>
         {
@@ -164,7 +164,7 @@ public sealed partial class Neustart : ArkadeSpiel
     private void BilderZeigen(bool anfang, Action danach)
     {
         _klang.Musik(anfang ? "4" : "5");
-        _anzeige.Bilder([.. (anfang ? _texte.Anfang : _texte.Schluss).Select((satz, i) => (GD.Load<Texture2D>($"{_ordner}/grafik/bilder/{(anfang ? "anfang" : "schluss")}{i + 1}.jpg"), satz))], () =>
+        _anzeige.Bilder([.. (anfang ? _woerter.Anfang : _woerter.Schluss).Select((satz, i) => (GD.Load<Texture2D>($"{_ordner}/grafik/bilder/{(anfang ? "anfang" : "schluss")}{i + 1}.jpg"), satz))], () =>
         {
             if (anfang)
             {
@@ -178,7 +178,7 @@ public sealed partial class Neustart : ArkadeSpiel
     private string Musikwelt => _level.Stimmung == "erinnerung" ? "4" : _kennung[0] is >= '1' and <= '3' and var welt ? welt.ToString() : "3";
 
     /// <summary>Anfang: das naechste Level steht schon da, darueber der Titel.</summary>
-    private void Titelbild() => _anzeige.Titelbild(_level.Name, _reihe.Alle.Any(k => _fortschritt.Von(k).Geschafft), _texte.Titel);
+    private void Titelbild() => _anzeige.Titelbild(_level.Name, _reihe.Alle.Any(k => _fortschritt.Von(k).Geschafft), _woerter.Titel);
 
     private void Wechseln(string kennung)
     {
@@ -533,7 +533,7 @@ public sealed partial class Neustart : ArkadeSpiel
     private void EndeZeigen()
     {
         var weiter = _reihe.Alle.SkipWhile(k => k != _kennung).Skip(1).FirstOrDefault();
-        _anzeige.Geschafft(_lauf, _fortschritt.Von(_kennung), weiter is null ? null : (weiter, _alle[weiter].Name), Nachricht(), _texte.Von(_kennung).Einsatzbuch);
+        _anzeige.Geschafft(_lauf, _fortschritt.Von(_kennung), weiter is null ? null : (weiter, _alle[weiter].Name), Nachricht(), _woerter.Von(_kennung).Einsatzbuch);
     }
 
     /// <summary>Was nach einem Level außer Zeit und Karten zu sagen ist: Titel und eine Zeile.</summary>
@@ -589,7 +589,7 @@ public sealed partial class Neustart : ArkadeSpiel
                 break;
             }
         }
-        TabletOeffnen(vergangen);
+        TabletOeffnen(dt);
     }
 
     /// <summary>
