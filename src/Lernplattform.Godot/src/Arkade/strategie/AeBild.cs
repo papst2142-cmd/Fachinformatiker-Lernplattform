@@ -66,12 +66,15 @@ public sealed partial class AeBild : Node3D
         void fragment() { if (!voll && UV.x <= UV.y + 0.001) { discard; } ALBEDO = farbe; ALPHA = 0.33; }
         """;
 
-    // Menschen: Jacke (Alpha 0,5) aus INSTANCE_COLOR, Beine schwingen (INSTANCE_CUSTOM.x = Gangphase, .z = laeuft)
+    // Menschen: Jacke (Alpha 0,5) aus INSTANCE_CUSTOM.rgb; INSTANCE_CUSTOM.a = Gangphase * 0,5 + 0,5 wenn gewaehlt (leuchtet).
+    // Godot nimmt die Farbe je Stueck mal COLOR; sie bleibt deshalb weiss, sonst ginge die Teil-Kennung in COLOR.a verloren.
     private static readonly string MenschShader = Bau("""
         varying vec3 jacke;
+        varying float gewaehlt;
         void vertex() {
             jacke = INSTANCE_CUSTOM.rgb;
-            float schwung = sin(INSTANCE_CUSTOM.a * 6.2832) * 0.55;
+            gewaehlt = step(0.5, INSTANCE_CUSTOM.a);
+            float schwung = sin((INSTANCE_CUSTOM.a - gewaehlt * 0.5) * 2.0 * 6.2832) * 0.55;
             if (VERTEX.y < 0.86 && COLOR.a > 0.9) {
                 float s = VERTEX.x < 0.0 ? 1.0 : -1.0;
                 float w = schwung * s;
@@ -81,7 +84,7 @@ public sealed partial class AeBild : Node3D
             }
             welt = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
         }
-        """, "vec3 c = abs(COLOR.a - 0.5) < 0.1 ? jacke : COLOR.rgb; ALBEDO = neblig(c, e); ROUGHNESS = 0.8; EMISSION = c * INSTANCE_COLOR.r * 0.6;");
+        """, "vec3 c = abs(COLOR.a - 0.5) < 0.1 ? jacke : COLOR.rgb; ALBEDO = neblig(c, e); ROUGHNESS = 0.8; EMISSION = c * gewaehlt * 0.4 * 0.6;");
 
     // Werkzeug und Last: Teil-Nummer im Alpha, INSTANCE_CUSTOM.r = Maske der sichtbaren Teile
     private static readonly string HandShader = Bau("""
@@ -94,8 +97,8 @@ public sealed partial class AeBild : Node3D
         """, "ALBEDO = neblig(COLOR.rgb, e); ROUGHNESS = 0.75 - UV2.y * 0.5; EMISSION = COLOR.rgb * UV2.x * 1.4 * leucht_faktor;");
 
     private static readonly string KopfShader = Bau(
-        "void vertex() { welt = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz; }",
-        "ALBEDO = neblig(INSTANCE_CUSTOM.rgb * COLOR.r, e); ROUGHNESS = 0.6; METALLIC = INSTANCE_CUSTOM.a;");
+        "varying vec4 hut; void vertex() { hut = INSTANCE_CUSTOM; welt = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz; }",
+        "ALBEDO = neblig(hut.rgb * COLOR.r, e); ROUGHNESS = 0.6; METALLIC = hut.a;");
 
     // Wesen: wippen und wiegen sich (INSTANCE_CUSTOM.x = Phase, .y = Treffer-Aufleuchten)
     private static readonly string WesenShader = Bau("""
@@ -627,10 +630,10 @@ public sealed partial class AeBild : Node3D
             var t = new Transform3D(new Basis(Vector3.Up, p.Blick), p.Pos);
             mm.SetInstanceTransform(i, t);
             var gew = Auswahl.Contains(p.Id) ? 1f : 0f;
-            mm.SetInstanceColor(i, new Color(gew * 0.4f, 0, 0));
+            mm.SetInstanceColor(i, Colors.White);
             var phase = p.Laeuft ? Mathf.PosMod(p.Phase, 1) : 0;
             var j = Jacke(p.Beruf);
-            mm.SetInstanceCustomData(i, new Color(j.R, j.G, j.B, phase));
+            mm.SetInstanceCustomData(i, new Color(j.R, j.G, j.B, (Math.Min(phase, 0.999f) * 0.5f) + (gew * 0.5f)));
             var m = Maske(p);
             if (m != 0)
             {

@@ -118,7 +118,7 @@ public sealed class AeStand
     public List<Fund> Funde { get; set; } = [];
     public List<Riss> Risse { get; set; } = [];
     public List<(int Welle, int Nr, float Wann)> Plan { get; set; } = [];
-    public List<(Beruf Beruf, float Rest)> Ausbildung { get; set; } = [];
+    public List<(Beruf Beruf, float Bleibt)> Ausbildung { get; set; } = [];
     public bool BrueckePlan { get; set; }
     public bool GolemBesiegt { get; set; }
     public float ObeliskFortschritt { get; set; }
@@ -1039,12 +1039,12 @@ public sealed class AeSim
             var (b, rest) = S.Ausbildung[i];
             S.Ausbildung[i] = (b, rest - Schritt);
         }
-        var fertig = S.Ausbildung.Where(a => a.Rest <= 0).ToList();
+        var fertig = S.Ausbildung.Where(a => a.Bleibt <= 0).ToList();
         if (fertig.Count == 0)
         {
             return;
         }
-        S.Ausbildung.RemoveAll(a => a.Rest <= 0);
+        S.Ausbildung.RemoveAll(a => a.Bleibt <= 0);
         var lager = Lager!;
         var gruppe = Id();
         foreach (var (b, _) in fertig)

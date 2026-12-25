@@ -1,4 +1,5 @@
 using Godot;
+using FileAccess = Godot.FileAccess;
 using Lernplattform.GodotTeil;
 
 namespace Lernplattform.GodotSpiel.Arkade.Strategie;
@@ -48,10 +49,9 @@ public partial class Aeterna : ArkadeSpiel
         Bild = new AeBild { Name = "Bild" };
         AddChild(Bild);
         var lib = GD.Load<MeshLibrary>(Pfad + "modelle.res");
-        Bild.Aufbauen(null!, lib);
         var wege = new AeWege(karte, Bild.GetWorld3D());
         Sim = new AeSim(werte, karte, wege) { Protokoll = Kontext.Protokoll };
-        Bild.SetzeSim(Sim);
+        Bild.Aufbauen(Sim, lib);
         Sim.Neu();
         Steuerung = new AeSteuerung { Name = "Steuerung" };
         AddChild(Steuerung);
