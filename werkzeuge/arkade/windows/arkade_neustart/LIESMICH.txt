@@ -1,8 +1,12 @@
-NEUSTART - Testprogramm 8 (Windows), das ganze Spiel
+NEUSTART - Testprogramm 9 (Windows), das ganze Spiel mit der neuen Geschichte
 
-Das Spiel ist zum ersten Mal ganz da: drei Welten mit je vier Leveln, das Finale und drei Bonuslevel.
-Bisher hat nur ein Prüfprogramm alle Level durchgespielt. Du bist der erste Mensch, der es wirklich spielt, und auch die Musik
-hat noch niemand gehört. Stell den Ton deshalb am Anfang lieber etwas leiser.
+Neu gegenüber Nummer 8:
+- Die Geschichte ist neu: Der Anfang verrät nichts mehr, erst nach und nach wird klar, was auf der Station passiert ist.
+- In jedem Level liegen drei Tablets mit kurzen Notizen der Besatzung (türkis) und ein Wissens-Tablet mit Glühbirne (gelb):
+  "Hast du schon gewusst?". Ein Tablet geht beim Aufheben sofort auf, sobald gerade kein Kampf ist, und schließt mit "Weiter".
+- Alles Gefundene kannst du im Einsatzbuch in Ruhe nachlesen (in der Pause und in der Levelauswahl), mit drei Reitern:
+  Tablets, Einsatzbuch (am Ende jeder Welt) und "Hast du schon gewusst?".
+Ein Spielstand von Nummer 8 läuft weiter, die Wissens-Tablets sind darin noch nicht gefunden.
 
 Starten
 1. Die Zip-Datei ganz entpacken (Rechtsklick, "Alle extrahieren").
@@ -31,8 +35,8 @@ Gut zu wissen
 - Du startest ohne Waffe. Die Handpistole liegt in Level 1-2, die Schrotflinte in 2-1, das Maschinengewehr in 3-1.
 - In der Pause kannst du die Schwierigkeit ändern (Normal 3 Herzen, Ruhig 5 Herzen) und einstellen, ob Schießen gehalten oder
   einmal angetippt wird.
-- Ein Bonuslevel öffnet sich, wenn du 9 von 12 Schlüsselkarten einer Welt gefunden hast.
-- Geschaffte Level, Karten und Bestzeiten werden gespeichert. Beim nächsten Start geht es dort weiter. Mitten im Level wird
+- Ein Bonuslevel öffnet sich, wenn du 9 der 12 türkisen Tablets einer Welt gefunden hast. Die Wissens-Tablets zählen dafür nicht.
+- Geschaffte Level, Tablets und Bestzeiten werden gespeichert. Beim nächsten Start geht es dort weiter. Mitten im Level wird
   nicht gespeichert.
 - "Alle Waffen.bat" gibt dir sofort alle drei Waffen. Zum normalen Durchspielen bitte nicht benutzen: Schaffst du damit ein
   Level, behältst du die Waffen.
