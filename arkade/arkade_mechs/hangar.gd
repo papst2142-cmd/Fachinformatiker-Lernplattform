@@ -13,12 +13,12 @@ var env: Environment
 var mech: Mech
 var platz := "rahmen"
 var wahl := ""
-var dreh := 202.0
+var dreh := 28.0      # schraeg von vorn, damit Gesicht und Armwaffen zu sehen sind
 var ziehen := false
 var blitz := 0.0
 var oben: Control
 var knoepfe := {}
-var karten: HBoxContainer
+var karten: GridContainer
 var rechts: Control
 var einbau: Button
 var wissen: Label
@@ -148,10 +148,15 @@ func _flaeche() -> void:
 	rechts = Control.new(); rechts.set_anchors_preset(Control.PRESET_TOP_RIGHT); rechts.position = Vector2(-420, 112); rechts.custom_minimum_size = Vector2(392, 720); rechts.size = Vector2(392, 720); rechts.mouse_filter = Control.MOUSE_FILTER_STOP; rechts.draw.connect(_rechts_malen); oben.add_child(rechts)
 	einbau = _knopf("Einbauen", 29, true); einbau.position = Vector2(24, 628); einbau.size = Vector2(344, 66); einbau.pressed.connect(_einbauen); rechts.add_child(einbau)
 	var geld := Control.new(); geld.set_anchors_preset(Control.PRESET_TOP_RIGHT); geld.position = Vector2(-640, 24); geld.size = Vector2(612, 70); geld.name = "Geld"; geld.draw.connect(_geld_malen.bind(geld)); geld.mouse_filter = Control.MOUSE_FILTER_IGNORE; oben.add_child(geld)
-	karten = HBoxContainer.new(); karten.set_anchors_preset(Control.PRESET_CENTER_BOTTOM); karten.alignment = BoxContainer.ALIGNMENT_CENTER; karten.add_theme_constant_override("separation", 12); karten.grow_horizontal = Control.GROW_DIRECTION_BOTH; karten.grow_vertical = Control.GROW_DIRECTION_BEGIN; karten.position = Vector2(-32, -24); karten.mouse_filter = Control.MOUSE_FILTER_IGNORE; oben.add_child(karten)
+	karten = GridContainer.new(); karten.set_anchors_preset(Control.PRESET_CENTER_BOTTOM); karten.add_theme_constant_override("h_separation", 12); karten.add_theme_constant_override("v_separation", 10); karten.grow_horizontal = Control.GROW_DIRECTION_BOTH; karten.grow_vertical = Control.GROW_DIRECTION_BEGIN; karten.position = Vector2(-32, -24); karten.mouse_filter = Control.MOUSE_FILTER_IGNORE; oben.add_child(karten)
 	var z := _knopf("Zur Arena", 36, true); z.name = "Arena"; z.set_anchors_preset(Control.PRESET_BOTTOM_RIGHT); z.position = Vector2(-420, -124); z.size = Vector2(392, 96); z.pressed.connect(func(): klang.spiel("klick", -4.0); _arena_auf()); oben.add_child(z)
-	wissentafel = PanelContainer.new(); wissentafel.position = Vector2(382, 24); wissentafel.custom_minimum_size = Vector2(560, 0); wissentafel.mouse_filter = Control.MOUSE_FILTER_IGNORE; oben.add_child(wissentafel); var w := VBoxContainer.new(); w.mouse_filter = Control.MOUSE_FILTER_IGNORE; wissentafel.add_child(w); w.add_child(_label("Hast du schon gewusst?", 24, Stil.O, 3)); wissen = _label("", 22, Stil.C, 1); wissen.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART; wissen.custom_minimum_size = Vector2(524, 0); w.add_child(wissen)
+	wissentafel = PanelContainer.new(); wissentafel.position = Vector2(382, 24); wissentafel.custom_minimum_size = Vector2(560, 0); wissentafel.mouse_filter = Control.MOUSE_FILTER_IGNORE; oben.add_child(wissentafel); var w := VBoxContainer.new(); w.mouse_filter = Control.MOUSE_FILTER_IGNORE; wissentafel.add_child(w); w.add_child(_label("Hast du schon gewusst?", 24, Stil.O, 3)); wissen = _label("", 22, Stil.C, 1); wissen.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART; wissen.custom_minimum_size = Vector2(524, wissenshoehe()); w.add_child(wissen)
 	oben.get_node("Arena").set_meta("fokus", true); auffrischen()
+# Tafeln haben feste Groesse nach dem laengsten Text (ARK-59)
+static func wissenshoehe() -> float:
+	var h := 0.0
+	for t in Daten.WISSEN.values(): h = maxf(h, Stil.f1.get_multiline_string_size(t, HORIZONTAL_ALIGNMENT_LEFT, 524, 22).y)
+	return ceilf(h + 3.0 * h / Stil.f1.get_height(22))      # Label setzt 3 Punkte zwischen die Zeilen
 func _maus(e: InputEvent) -> void:
 	if e is InputEventMouseButton and e.button_index == MOUSE_BUTTON_LEFT: ziehen = e.pressed
 	elif e is InputEventMouseMotion and ziehen: dreh += e.relative.x * 0.35
@@ -174,10 +179,13 @@ func bildname(p: String, k: String) -> String:
 	if k == "": return ""
 	if p in ["motor", "steuerung", "zielhilfe", "panzer"]: return "res://tex/teil_%s.png" % p
 	return "res://tex/teil_%s.png" % k
+# Ab acht Teilen zwei Reihen, sonst werden die Karten zu schmal fuer ihre Namen
+static func spalten(n: int) -> int: return n if n < 8 else (n + 1) / 2
+static func kartenbreite(n: int) -> float: return minf(268.0, (1112.0 - 12.0 * (spalten(n) - 1)) / spalten(n))
 func _platz(p: String, fokus := true) -> void:
 	platz = p; wahl = stand.d.bau[p]
 	for c in karten.get_children(): karten.remove_child(c); c.queue_free()
-	var alle: Dictionary = Daten.waehlbar(Daten.GRUPPE[p], stand.d.bau.rahmen, p); var br := minf(268.0, (1112.0 - 12.0 * (alle.size() - 1)) / alle.size())
+	var alle: Dictionary = Daten.waehlbar(Daten.GRUPPE[p], stand.d.bau.rahmen, p); var br := kartenbreite(alle.size()); karten.columns = spalten(alle.size())
 	for k in alle:
 		var b := _knopf(""); b.custom_minimum_size = Vector2(br, 178); b.name = "k_" + (k if k != "" else "leer"); b.pressed.connect(func(): klang.spiel("klick", -8.0); _waehlen(k)); b.draw.connect(_karte_malen.bind(b, k)); karten.add_child(b)
 	_waehlen(wahl); auffrischen()
@@ -208,7 +216,7 @@ func _waehlen(k: String) -> void:
 	for c in karten.get_children(): c.queue_redraw()
 	var ist: bool = stand.d.bau[platz] == k; var h := stand.hindernis(platz, k); var hat := Daten.frei(stand.d.lager, stand.d.bau, platz, k)
 	einbau.disabled = ist or h != ""; einbau.text = "Eingebaut" if ist else ("Einbauen" if hat else "Kaufen und einbauen")
-	var g: String = Daten.GRUPPE[platz]; wissen.text = Daten.WISSEN.get(g + ":" + k, Daten.WISSEN.get(g, "")); wissentafel.visible = wissen.text != ""; wissentafel.reset_size()
+	var g: String = Daten.GRUPPE[platz]; wissen.text = Daten.WISSEN.get(g + ":" + k, Daten.WISSEN.get(g, "")); wissentafel.visible = wissen.text != ""
 	rechts.queue_redraw()
 func _einbauen() -> void:
 	if stand.einbauen(platz, wahl): klang.spiel("einbau", 0.0); blitz = 1.0; auffrischen(); _waehlen(wahl)
@@ -244,6 +252,7 @@ func _rechts_malen() -> void:
 		Stil.text(c, Vector2(180, 594), "   ".join(r), 25, Stil.O, 3, 188, HORIZONTAL_ALIGNMENT_RIGHT)
 
 # =============================================================== Arena-Auswahl und Bestenliste
+const TAFELHOEHE := 840.0      # Gegnerwahl und Bestenliste gleich gross
 func _arena_zu() -> void:
 	if arena_tafel: arena_tafel.queue_free(); arena_tafel = null
 	for n in ["Arena"]: oben.get_node(n).grab_focus.call_deferred()
@@ -259,7 +268,7 @@ func _arena_auf(bestenliste := false) -> void:
 		for n in 4: _liste(h, n)
 		um.grab_focus(); return
 	for n in 3:
-		var d: Dictionary = Daten.GEGNER[n]; var offen: bool = n <= int(stand.d.siege); var p := PanelContainer.new(); p.custom_minimum_size = Vector2(500, 620); h.add_child(p); var w := VBoxContainer.new(); w.add_theme_constant_override("separation", 8); p.add_child(w)
+		var d: Dictionary = Daten.GEGNER[n]; var offen: bool = n <= int(stand.d.siege); var p := PanelContainer.new(); p.custom_minimum_size = Vector2(508, TAFELHOEHE); h.add_child(p); var w := VBoxContainer.new(); w.add_theme_constant_override("separation", 8); p.add_child(w)
 		w.add_child(_label("Rang %d · %s" % [d.rang, d.ort], 23, Stil.O)); w.add_child(_label(d.name, 42, Stil.C, 3))
 		var bi := TextureRect.new(); bi.texture = load("res://tex/gegner%d.png" % n) if ResourceLoader.exists("res://tex/gegner%d.png" % n) else null; bi.custom_minimum_size = Vector2(460, 210); bi.expand_mode = TextureRect.EXPAND_IGNORE_SIZE; bi.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED; w.add_child(bi)
 		if not offen: bi.modulate = Color(0.12, 0.12, 0.14)
@@ -284,7 +293,7 @@ func _best(n: int) -> String:
 	for q in stand.d.zeiten[str(n)]: b = minf(b, q.wert)
 	return "%s, Platz %d" % [Stil.zeit(b), Daten.platz(n, b)] if b < INF else "noch keine"
 func _liste(h: Control, n: int) -> void:
-	var p := PanelContainer.new(); p.custom_minimum_size = Vector2(376, 600); h.add_child(p); var w := VBoxContainer.new(); w.add_theme_constant_override("separation", 6); p.add_child(w)
+	var p := PanelContainer.new(); p.custom_minimum_size = Vector2(376, TAFELHOEHE); h.add_child(p); var w := VBoxContainer.new(); w.add_theme_constant_override("separation", 6); p.add_child(w)
 	w.add_child(_label(Daten.GEGNER[n].name if n < 3 else "Ganze Leiter", 32, Stil.C, 3)); w.add_child(_label("Zeit je Kampf" if n < 3 else "alle Kämpfe, Fehlversuche zählen mit", 20, Stil.M)); var i := 0
 	for e in Daten.liste(n, stand.d.zeiten[str(n)], stand.d.name):
 		i += 1; var r := HBoxContainer.new(); w.add_child(r); var f := Stil.O if e.herkunft == "hier" else Stil.C; var a := _label("%d." % i, 23, f, 3); a.custom_minimum_size = Vector2(44, 0); r.add_child(a); var b := _label(e.name, 23, f, 3 if e.herkunft == "hier" else 2); b.size_flags_horizontal = Control.SIZE_EXPAND_FILL; r.add_child(b); r.add_child(_label(Stil.zeit(e.wert), 23, f, 3))

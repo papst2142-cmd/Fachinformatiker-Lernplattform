@@ -70,7 +70,7 @@ func messen(a: PackedStringArray) -> void:
 func werkstatt(a: PackedStringArray) -> void:
 	m.stand.d.siege = 2; m.stand.d.kronen = 5400; m.stand.d.stahl = 420; m.stand.d.kupfer = 160; m.stand.d.zeiten["0"] = [{wert = 52.3}]; m.stand.d.leiter = 140.0; m.werkstatt(); var h: Hangar = m.hangar
 	m.start_tafel(); await bild(a[1] + "/w1_start.png"); m._zu()
-	for q in [["arm1", "laser"], ["unten", "ketten"], ["schulter1", "raketen"], ["modul", "huelle"], ["motor", "2"]]: h._platz(q[0]); h._waehlen(q[1]); await bild(a[1] + "/w2_%s.png" % q[0])
+	for q in [["arm0", "klinge"], ["arm1", "mini"], ["rahmen", "titan"], ["rahmen", "bastion"], ["unten", "ketten"], ["schulter1", "raketen"], ["modul", "huelle"], ["motor", "2"]]: h._platz(q[0]); h._waehlen(q[1]); await bild(a[1] + "/w2_%s_%s.png" % q)
 	h._arena_auf(); await bild(a[1] + "/w3_gegner.png"); h._arena_auf(true); await bild(a[1] + "/w4_liste.png"); h._arena_zu()
 	m.pausieren(); await bild(a[1] + "/w5_pause.png"); m.weiter()
 	for s in [true, false]:
@@ -155,7 +155,7 @@ func gegner(a: PackedStringArray) -> void:
 	for n in 3:
 		var d: Dictionary = Daten.GEGNER[n]; var h := Mech.new(); v.add_child(h); h.kurs = deg_to_rad(24); h.rumpf = h.kurs; h.panzerart = d.panzer; h.aufbauen(d.bau.merged({det = 1}), d.farbe[0], d.farbe[1], d.licht, m.mat, 1.0, 0.8)
 		for i in 60: h.bewegen(1.0 / 60.0, Vector3(-3, 3.0, -20))
-		var ho: float = [6.2, 7.6, 9.4][n]
+		var ho: float = [6.2, 9.2, 11.4][n]
 		c.look_at_from_position(Vector3(0, ho * 0.52, -ho * 2.55), Vector3(0, ho * 0.47, 0))
 		for i in 4: await get_tree().process_frame
 		await RenderingServer.frame_post_draw
@@ -402,6 +402,19 @@ func p_griff() -> void:
 	var g := _griffe(Vector3.ZERO); sagt("Jede Handwaffe sitzt fest im Griff", g[0] < 0.02 and g[1] < 1.0, "%d Haende, %d Bilder, groesster Abstand %.3f m, %.1f Grad, %s" % [g[2], g[3], g[0], g[1], g[4]])
 	var s := _griffe(Vector3(0, 0.05, 0)); sagt("  Gegenprobe: 5 cm neben der Hand faellt auf", s[0] >= 0.02, "%.3f m" % s[0])
 	s = _griffe(Vector3(-0.04, 0.44, -0.10)); sagt("  Gegenprobe: alte Lage des Titan-Gewehrs faellt auf", s[0] >= 0.02, "%.2f m" % s[0])
+# 14 Kein Fenster aendert Groesse oder Lage, solange es offen ist (ARK-59)
+func p_fenster() -> void:
+	m.stand.d.siege = 2; m.werkstatt(); var h: Hangar = m.hangar; await _warte(3); var tafeln := {}
+	for p in Daten.PLAETZE:
+		for k in Daten.waehlbar(Daten.GRUPPE[p], h.stand.d.bau.rahmen, p):
+			h._platz(p); h._waehlen(k); await _warte(2)
+			if h.wissentafel.visible: tafeln[h.wissentafel.get_global_rect()] = true
+	sagt("Wissenstafel bleibt gleich gross", tafeln.size() == 1, str(tafeln.keys()))
+	h.wissen.custom_minimum_size.y = 0.0; var ohne := {}
+	for t in Daten.WISSEN.values(): h.wissen.text = t; h.wissentafel.reset_size(); await _warte(2); h.wissentafel.reset_size(); ohne[h.wissentafel.size] = true
+	sagt("  Gegenprobe: ohne feste Hoehe springt sie", ohne.size() > 1, "%d Groessen" % ohne.size()); var g := []
+	for b in [false, true]: h._arena_auf(b); await _warte(3); g.append((h.arena_tafel.get_child(0).get_child(0) as Control).get_global_rect())
+	sagt("Gegnerwahl und Bestenliste gleich gross", g[0] == g[1], str(g))
 # 7  Alle Texte passen in ihre Felder
 func p_text() -> void:
 	var f := []; var alt := Daten.rahmenwahl
@@ -410,8 +423,8 @@ func p_text() -> void:
 	sagt("Texte passen", f.is_empty(), str(f)); sagt("  Gegenprobe: zu langer Name faellt auf", Stil.breite("Schienenkanone Schienenkanone", 19, 3) > 120)
 func _texte() -> Array:
 	var f := []
-	for p in Daten.PLAETZE:
-		var al := Daten.waehlbar(Daten.GRUPPE[p]); var br := minf(268.0, (1112.0 - 12.0 * (al.size() - 1)) / al.size()); var g1 := 25 if br > 170 else 19; var g2 := 21 if br > 170 else 18
+	for z in Daten.PLAETZE.size() * Daten.rahmenwahl.size():
+		var p: String = Daten.PLAETZE[z / Daten.rahmenwahl.size()]; var al := Daten.waehlbar(Daten.GRUPPE[p], Daten.rahmenwahl[z % Daten.rahmenwahl.size()], p); var br := Hangar.kartenbreite(al.size()); var g1 := 25 if br > 170 else 19; var g2 := 21 if br > 170 else 18
 		if Stil.breite(Daten.PLATZNAME[p], 19) > 270: f.append(p)
 		for k in al:
 			var t: Dictionary = al[k]
