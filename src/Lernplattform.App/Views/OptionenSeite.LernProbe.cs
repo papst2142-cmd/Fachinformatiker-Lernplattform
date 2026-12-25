@@ -31,31 +31,4 @@ public sealed partial class OptionenSeite
         LernProbeKnopf = probe;
         panel.Children.Add(probe);
     }
-
-    private readonly Action? _arkade;
-
-    /// <summary>Weisung EE-W14: Knopf „Arkade öffnen“ (null ohne Godot-Teil, ohne Karte oder wenn die Arkade nicht mehr hier steht).</summary>
-    internal Button? ArkadeKnopf { get; private set; }
-
-    /// <summary>
-    /// Weisung EE-W14 (frueher Arkade-Zugang zum Lenovo-Test, Nico EE-W13): Eingang zur Arkade-Liste im Godot-Teil, gleicher Weg wie die
-    /// Probe (<c>MainView.ArkadeAsync</c>, Uebergabe <c>arkade</c>). Haengt an <see cref="GodotTeil.ArkadeListe.ImStartbildschirm"/>.
-    /// </summary>
-    private void ArkadeAnhaengen(Panel panel)
-    {
-        if (GodotTeil.ArkadeListe.ImStartbildschirm)
-        {
-            var titel = Abschnitt(Spiel.Godot.GodotOptionen.ArkadeTitel);
-            titel.Margin = new Thickness(0, 8, 0, 0);
-            panel.Children.Add(titel);
-            panel.Children.Add(new LernText(Spiel.Godot.GodotOptionen.ArkadeSatz, "Klein", FontWeight.Normal, "Pinsel.muted"));
-            var knopf = Schrift.Knopf(Spiel.Godot.GodotOptionen.ArkadeKnopf);
-            knopf.HorizontalAlignment = Avalonia.Layout.HorizontalAlignment.Left;
-            knopf.Margin = new Thickness(0, 4, 0, 0);
-            Avalonia.Automation.AutomationProperties.SetName(knopf, Spiel.Godot.GodotOptionen.ArkadeTitel);
-            knopf.Click += (_, _) => _arkade?.Invoke();
-            ArkadeKnopf = knopf;
-            panel.Children.Add(knopf);
-        }
-    }
 }

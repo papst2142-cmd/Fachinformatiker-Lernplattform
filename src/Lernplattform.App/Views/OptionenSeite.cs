@@ -63,11 +63,10 @@ public sealed partial class OptionenSeite : UserControl, IAufklappbar
     /// <param name="stueckweise">Weisung L-49: nur den Rahmen bauen, die Gruppen danach einzeln mit <see cref="GruppeBauen"/>
     /// (nur beim Vorbauen; die Seite kommt erst nach der letzten Gruppe in den Seitenstapel).</param>
     public OptionenSeite(Func<Control>? sicherung = null, Action? rundgang = null, Action? hilfe = null, Action? knoepfeAnordnen = null,
-        bool stueckweise = false, Action? lernProbe = null, Action? arkade = null)
+        bool stueckweise = false, Action? lernProbe = null)
     {
         _knoepfeAnordnen = knoepfeAnordnen;
         _lernProbe = lernProbe;
-        _arkade = arkade;
         _sicherung = sicherung;
         _rundgang = rundgang;
         _hilfe = hilfe;

@@ -141,7 +141,6 @@ public sealed partial class OptionenSeite
             _godotZeile = new LernText(Spiel.Godot.GodotOptionen.Zeile(Core.Daten.Ablage.Datenordner()), "Normal", FontWeight.Normal, "Pinsel.text_dim");
             panel.Children.Add(_godotZeile);
             LernProbeAnhaengen(panel);
-            ArkadeAnhaengen(panel);
         }
 
         var belastungTitel = Abschnitt(GrafikTexte.BelastungTitel);

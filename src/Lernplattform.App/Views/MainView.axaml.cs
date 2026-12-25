@@ -399,8 +399,6 @@ public partial class MainView : UserControl
     /// </summary>
     public async Task LernProbeAsync() => await GodotSpielAsync(lernProbe: true);
 
-    /// <summary>Weisung EE-W14 (frueher Arkade-Zugang): Optionen &gt; „Arkade“ oeffnet den Godot-Teil gleich auf der Arkade-Liste.</summary>
-    public async Task ArkadeAsync() => await GodotSpielAsync(arkade: true);
 
     public async Task RundgangAsync()
     {
@@ -800,7 +798,7 @@ public partial class MainView : UserControl
             {
                 Seiten.Dashboard => new DashboardSeite(() => _ = WiederholenAsync(), ziel => _ = ZeigeAsync(ziel)),
                 Seiten.Optionen => new OptionenSeite(BaueSicherung, () => _ = RundgangAsync(), () => _ = ZeigeAsync(Seiten.Hilfe), () => _ = KnoepfeAnordnenAsync(),
-                    lernProbe: () => _ = LernProbeAsync(), arkade: () => _ = ArkadeAsync()),
+                    lernProbe: () => _ = LernProbeAsync()),
                 // Phase 4, W4: Hilfe
                 Seiten.Hilfe => new HilfeSeite(() => _ = RundgangAsync()),
                 Seiten.Lernen => LernenSeite.Bauen(ziel => _ = ZeigeAsync(ziel), Programm.Zustand.Inhalte),
@@ -891,7 +889,7 @@ public partial class MainView : UserControl
             speicher = Programm.Vorbauen.Speicher();
             seite = id == Seiten.Optionen
                 ? optionen = new OptionenSeite(BaueSicherung, () => _ = RundgangAsync(), () => _ = ZeigeAsync(Seiten.Hilfe),
-                    () => _ = KnoepfeAnordnenAsync(), stueckweise: true, lernProbe: () => _ = LernProbeAsync(), arkade: () => _ = ArkadeAsync())
+                    () => _ = KnoepfeAnordnenAsync(), stueckweise: true, lernProbe: () => _ = LernProbeAsync())
                 : new RechnerSeite(stueckweise: true);
             (seite as RechnerSeite)?.TeileLoesen();   // Karten kommen einzeln beim Vorvermessen zurueck
             return true;

@@ -43,10 +43,15 @@ public sealed class ArkadeZugangTests
         {
             wurzel = wurzel.Parent;
         }
-        var optionen = File.ReadAllText(Path.Combine(wurzel!.FullName, "src/Lernplattform.App/Views/OptionenSeite.LernProbe.cs"));
-        Assert.Contains("if (GodotTeil.ArkadeListe.ImStartbildschirm)", optionen, StringComparison.Ordinal);
-        Assert.Contains("Neustart", Lernplattform.Spiel.Godot.GodotOptionen.ArkadeSatz, StringComparison.Ordinal);
-        Assert.Contains("Lichtleiter", Lernplattform.Spiel.Godot.GodotOptionen.ArkadeSatz, StringComparison.Ordinal);
+        // Weisung EE-W21 (Nico 25.12. 23:57): kein Arkade-Eingang in den Optionen der App, die Arkade nur im Godot-Startbildschirm
+        var views = Path.Combine(wurzel!.FullName, "src/Lernplattform.App");
+        foreach (var datei in Directory.EnumerateFiles(views, "*.cs", SearchOption.AllDirectories))
+        {
+            var text = File.ReadAllText(datei);
+            Assert.DoesNotContain("ArkadeAsync", text, StringComparison.Ordinal);
+            Assert.DoesNotContain("ArkadeKnopf", text, StringComparison.Ordinal);
+            Assert.DoesNotContain("Arkade = ", text, StringComparison.Ordinal);
+        }
         Assert.Equal(["arkade_neustart", "arkade_lichtleiter"], ArkadeListe.Spiele.Select(s => s.Kennung));
     }
 }
