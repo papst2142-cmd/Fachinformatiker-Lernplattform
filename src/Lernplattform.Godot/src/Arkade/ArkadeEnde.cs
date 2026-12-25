@@ -23,8 +23,8 @@ public static class ArkadeEnde
             return;
         }
         _laeuft = true;
-        await TonAus(baum);
         RenderingServer.RenderLoopEnabled = false;
+        await TonAus(baum);
         var letzter = WorkerThreadPool.AddTask(Callable.From(() => { }), highPriority: false, description: "ArkadeEnde");
         WorkerThreadPool.WaitForTaskCompletion(letzter);
         GC.Collect();
@@ -33,24 +33,39 @@ public static class ArkadeEnde
     }
 
     /// <summary>
-    /// Haelt alle Toene an, auch die, die gerade noch anfangen, und wartet, bis Godot sie losgelassen hat (wenige Bilder); ohne Tonfaden nach einer
-    /// halben Sekunde trotzdem weiter. Den Szenenbaum dafuer nicht anhalten: Pause und Stopp zugleich lassen einen Ton haengen.
+    /// Nimmt allen Spielern ihren Ton weg (das haelt ihn an) und wartet, bis Godot jeden davon wirklich freigegeben hat. Das dauert mehrere Mischungen und
+    /// Bilder: Der Tonfaden blendet erst aus, und aufgeraeumt wird nur in einem Bild, in dem er gerade nicht mischt. Eine feste Zahl Bilder reicht deshalb
+    /// nicht. Haelt das Spiel einen Ton selbst fest, wird er nie frei; dann genuegen 20 Bilder mit je einer neuen Mischung. Mischt eine Sekunde lang
+    /// niemand, gibt es keinen Tonfaden. Den Szenenbaum dafuer nicht anhalten: Pause und Stopp zugleich lassen einen Ton haengen.
     /// </summary>
     private static async Task TonAus(SceneTree baum)
     {
-        var start = Time.GetTicksMsec();
-        List<AudioStreamPlayback> laufend = [];
+        static double LetzteMischung() => Time.GetTicksUsec() / 1e6 - AudioServer.GetTimeSinceLastMix();
+        var toene = new HashSet<ulong>();
+        var (bilder, zuletzt) = (0, LetzteMischung());
         do
         {
-            foreach (var p in baum.Root.FindChildren("*", "AudioStreamPlayer", true, false).OfType<AudioStreamPlayer>().Where(p => p.Playing))
-            {
-                laufend.Add(p.GetStreamPlayback());
-                p.Stop();
-            }
+            Wegnehmen(baum, toene);
+            // auch .NET haelt weggeworfene Verweise auf die Toene, bis der Aufraeumer laeuft
+            GC.Collect();
+            GC.WaitForPendingFinalizers();
             await baum.ToSignal(baum, SceneTree.SignalName.ProcessFrame);
+            var jetzt = LetzteMischung();
+            bilder += jetzt > zuletzt + 0.002 ? 1 : 0;
+            zuletzt = jetzt;
         }
-        // eine Zaehlung bleibt: die eigene hier
-        while (laufend.Any(t => t.GetReferenceCount() > 1) && Time.GetTicksMsec() - start < 500);
-        laufend.ForEach(t => t.Dispose());
+        while (toene.Any(GodotObject.IsInstanceIdValid) && bilder < 20 && AudioServer.GetTimeSinceLastMix() < 1);
+    }
+
+    private static void Wegnehmen(SceneTree baum, HashSet<ulong> toene)
+    {
+        foreach (var p in baum.Root.FindChildren("*", "AudioStreamPlayer", true, false).OfType<AudioStreamPlayer>())
+        {
+            if (p.Stream is { } ton)
+            {
+                toene.Add(ton.GetInstanceId());
+                p.Stream = null;
+            }
+        }
     }
 }
