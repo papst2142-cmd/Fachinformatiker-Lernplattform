@@ -1,0 +1,59 @@
+NEUSTART - Testprogramm 11 (Windows), das ganze Spiel
+
+Neu gegenüber Nummer 10 (deine Funde beim Durchspielen):
+- Bosse in 1-5, 2-4 und 3-4: Schalter und Klappe sitzen jetzt fest am Boss, auch wenn er schüttelt, fliegt oder aus dem
+  Bild läuft. Sie bleiben nicht mehr in der Luft stehen.
+- Riesenkrabbler (1-5): Er kostet nur noch ein Leben, wenn sein Körper dich wirklich berührt. Wer neben ihm hochspringt,
+  wird nicht mehr zu früh getroffen. Draufspringen geht wie bisher.
+- Das Hologramm des Professors steht in 3-2 nicht mehr unter der Plattform. In 1-1 und 3-3 war es im Boden versteckt,
+  jetzt steht es sichtbar darauf.
+- Das Wissens-Tablet in 3-1 berührt den Balken darüber nicht mehr.
+Ein Spielstand von Nummer 10 läuft weiter.
+
+Starten
+1. Die Zip-Datei ganz entpacken (Rechtsklick, "Alle extrahieren").
+2. Im entpackten Ordner "Spiel starten.bat" doppelklicken.
+3. Warnt Windows vor einem unbekannten Herausgeber: "Weitere Informationen", dann "Trotzdem ausführen".
+   Das Programm ist nur ein Test und hat deshalb keine Signatur.
+
+Steuerung
+                         Maus und Tastatur          Controller
+Laufen                   A und D                    linker Stick
+Springen                 Leertaste                  A
+Doppelsprung             in der Luft gleich noch einmal springen
+Benutzen (Pult, Kiste)   F                          X
+Rutschen (ab Welt 2)     beim Laufen F              beim Laufen X
+Stampfen (ab Welt 3)     in der Luft F              in der Luft X
+Zielen                   Maus bewegen               Stick nach oben: schräg hoch
+Schießen (halten)        linke Maustaste            RT
+Waffe wechseln           rechte Maustaste, Mausrad  RB
+Pause                    Esc                        Start
+Nur mit Tastatur geht es auch: J schießt, W zielt schräg nach oben, K wechselt die Waffe.
+Am Anfang des ersten Levels steht eine kleine Tafel mit den wichtigsten Tasten. Die ganze Übersicht zeigt die Pause.
+
+Gut zu wissen
+- Beenden: einfach das Fenster schließen. "Zurück zur Halle" führt hier nur zu einem grauen Bild, denn die Halle gibt es noch
+  nicht; von dort geht es mit "Noch einmal spielen" weiter.
+- Du startest ohne Waffe. Die Handpistole liegt in Level 1-2, die Schrotflinte in 2-1, das Maschinengewehr in 3-1.
+- In der Pause kannst du die Schwierigkeit ändern (Normal 3 Herzen, Ruhig 5 Herzen) und einstellen, ob Schießen gehalten oder
+  einmal angetippt wird.
+- Ein Bonuslevel öffnet sich, wenn du drei Viertel der türkisen Tablets einer Welt gefunden hast (Welt 1: 11 von 15,
+  Welt 2 und 3: 9 von 12). Die Wissens-Tablets zählen dafür nicht.
+- Geschaffte Level, Tablets und Bestzeiten werden gespeichert. Beim nächsten Start geht es dort weiter. Mitten im Level wird
+  nicht gespeichert.
+- "Alle Waffen.bat" gibt dir sofort alle drei Waffen. Zum normalen Durchspielen bitte nicht benutzen: Schaffst du damit ein
+  Level, behältst du die Waffen.
+
+Neben dem Spiel bleibt ein kleines schwarzes Fenster offen. Es schreibt mit und schließt sich mit dem Spiel von selbst.
+
+Wenn das Spiel ausgeht oder hakt
+Im Ordner "protokoll" steht dann, was zuletzt geschah und wie das Programm endete. Bitte den ganzen Ordner "protokoll"
+schicken (Rechtsklick, "In ZIP-Datei komprimieren"). Es wird nichts von selbst verschickt. Darin stehen die Schritte im Spiel,
+Angaben zu Grafikkarte und Prozessor und die Einträge von Windows zu diesem Programm und zum Grafiktreiber.
+"Ersatz-Start.bat" startet dasselbe Spiel über einen anderen Weg der Grafikkarte. Das Bild ist dort deutlich
+dunkler, deshalb nur nehmen, wenn das normale Starten nicht geht.
+
+Entfernen
+Es wird nichts installiert. Die Lernplattform und dein Lernstand werden nicht berührt. Zum Entfernen den Ordner löschen.
+Der Spielstand liegt getrennt davon unter %APPDATA%\Godot\app_userdata\Arkade Wirt (diese Zeile in die Adresszeile des
+Explorers kopieren). Wer auch ihn loswerden oder ganz neu anfangen will, löscht dort den Ordner "arkade\arkade_neustart".

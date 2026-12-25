@@ -1,0 +1,50 @@
+{
+ "name": "Finale Kernraum", "waffen": [0, 1, 2], "startX": 1, "startY": 0, "abgrund": -10, "ping": true, "rutschen": true, "stampfen": true, "stimmung": "reaktor",
+ "orte": [
+  {"art": "reaktorgang", "von": -10, "bis": 24, "boden": 0, "decke": 8},
+  {"art": "kuehl", "von": 24, "bis": 42, "boden": 0, "decke": 0},
+  {"art": "kern", "von": 42, "bis": 86, "boden": 0, "decke": 0},
+  {"art": "kanzel", "von": 86, "bis": 124, "boden": 0, "decke": 0}
+ ],
+ "boeden": [
+  {"von": -10, "bis": 14, "y": 0},
+  {"von": 18.5, "bis": 124, "y": 0}
+ ],
+ "platten": [
+  {"x": 51, "y": 3.6, "breite": 4},
+  {"x": 67.9, "y": 6.3, "breite": 5}
+ ],
+ "sperren": [
+  {"art": "balken", "von": 20.5, "bis": 24, "unten": 1.0, "oben": 14},
+  {"art": "tor", "von": 85, "bis": 85.8, "unten": 0, "oben": 4, "gruppe": "null"},
+  {"art": "balken", "von": 84.5, "bis": 86.3, "unten": 4, "oben": 14}
+ ],
+ "daempfe": [
+  {"x": 28, "y": 0, "hoehe": 3.6, "takt": 3, "an": 1.1},
+  {"x": 32.5, "y": 0, "hoehe": 3.6, "takt": 3, "an": 1.1, "start": 1.5}
+ ],
+ "gegner": [
+  {"art": "krabbler", "von": 8, "bis": 12.5, "y": 0, "salve": 3},
+  {"art": "krabbler", "von": 25, "bis": 30.5, "y": 0, "salve": 3},
+  {"art": "null", "von": 42, "bis": 84, "y": 4.9, "salve": 2},
+  {"art": "sicherung", "von": 58.2, "bis": 58.2, "y": 4.9, "gruppe": "null", "leben": 24},
+  {"art": "sicherung", "von": 65.7, "bis": 65.7, "y": 7.3, "gruppe": "null", "weg": "ziehen"},
+  {"art": "sicherung", "von": 62, "bis": 62, "y": 8.75, "gruppe": "null", "weg": "stampfen"}
+ ],
+ "dinge": [
+  {"art": "pult", "x": 5, "y": 0},
+  {"art": "pult", "x": 37, "y": 0},
+  {"art": "wissen", "x": 40.0, "y": 3.6},
+  {"art": "schalter", "x": 100, "y": 0}
+ ],
+ "zellen": [
+  {"x": 16.2, "y": 2.4, "anzahl": 3, "dx": 1.1, "dy": 0.2},
+  {"x": 22, "y": 0.45, "anzahl": 4, "dx": 0.9, "dy": 0},
+  {"x": 33.5, "y": 0.8, "anzahl": 3, "dx": 1, "dy": 0},
+  {"x": 89, "y": 0.8, "anzahl": 6, "dx": 1, "dy": 0}
+ ],
+ "sprueche": [
+  {"dauer": 4, "nach": "pult1", "holo": 11},
+  {"dauer": 4, "nach": "pult2"}
+ ]
+}

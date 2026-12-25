@@ -1,0 +1,89 @@
+{
+ "name": "2-1 Überwuchert", "waffen": [0], "startX": 1, "startY": 0, "abgrund": -9, "ping": true, "rutschen": true, "bewuchs": true,
+ "orte": [
+  {"art": "glashaus", "von": -10, "bis": 44, "boden": 0, "decke": 0},
+  {"art": "beete", "von": 44, "bis": 84, "boden": 0, "decke": 9},
+  {"art": "wurzel", "von": 84, "bis": 114, "boden": 0, "decke": 8},
+  {"art": "glashaus", "von": 114, "bis": 166, "boden": 0, "decke": 0},
+  {"art": "beete", "von": 166, "bis": 196, "boden": 0, "decke": 9},
+  {"art": "kanzel", "von": 196, "bis": 244, "boden": 0, "decke": 0}
+ ],
+ "boeden": [
+  {"von": -10, "bis": 30, "y": 0},
+  {"von": 34, "bis": 114, "y": 0},
+  {"von": 114, "bis": 128, "y": 1.5},
+  {"von": 132.5, "bis": 146, "y": 1.5},
+  {"von": 150, "bis": 244, "y": 0}
+ ],
+ "platten": [
+  {"x": 104, "y": 2.2, "breite": 3},
+  {"x": 109, "y": 4.4, "breite": 4},
+  {"x": 137, "y": 3.7, "breite": 4},
+  {"x": 142, "y": 5.9, "breite": 4},
+  {"x": 159, "y": 2.2, "breite": 3},
+  {"x": 163.5, "y": 4.4, "breite": 3}
+ ],
+ "kisten": [
+  {"x": 9, "y": 0, "breit": 2, "hoch": 1},
+  {"x": 37, "y": 0, "breit": 1, "hoch": 1},
+  {"x": 120, "y": 1.5, "breit": 1, "hoch": 1},
+  {"x": 204, "y": 0, "breit": 2, "hoch": 1}
+ ],
+ "sperren": [
+  {"art": "balken", "von": 23, "bis": 25.4, "unten": 1.0, "oben": 14},
+  {"art": "wand", "von": 60, "bis": 61.2, "unten": 0, "oben": 4},
+  {"art": "balken", "von": 59.6, "bis": 61.6, "unten": 4, "oben": 14},
+  {"art": "balken", "von": 92, "bis": 97, "unten": 1.0, "oben": 14},
+  {"art": "balken", "von": 178, "bis": 184, "unten": 1.0, "oben": 14},
+  {"art": "wand", "von": 188, "bis": 189.2, "unten": 0, "oben": 4},
+  {"art": "balken", "von": 187.6, "bis": 189.6, "unten": 4, "oben": 14}
+ ],
+ "gegner": [
+  {"art": "krabbler", "von": 14, "bis": 20, "y": 0},
+  {"art": "krabbler", "von": 39.5, "bis": 45, "y": 0},
+  {"art": "auge", "von": 73, "bis": 79, "y": 4.6},
+  {"art": "krabbler", "von": 76, "bis": 82, "y": 0},
+  {"art": "krabbler", "von": 100, "bis": 107, "y": 0},
+  {"art": "auge", "von": 127, "bis": 133, "y": 6},
+  {"art": "krabbler", "von": 135, "bis": 143, "y": 1.5},
+  {"art": "krabbler", "von": 152, "bis": 160, "y": 0},
+  {"art": "auge", "von": 166, "bis": 172, "y": 4.8},
+  {"art": "krabbler", "von": 190.5, "bis": 195, "y": 0},
+  {"art": "krabbler", "von": 208, "bis": 214, "y": 0},
+  {"art": "krabbler", "von": 218, "bis": 224, "y": 0},
+  {"art": "auge", "von": 213, "bis": 219, "y": 4.6}
+ ],
+ "dinge": [
+  {"art": "pult", "x": 5, "y": 0},
+  {"art": "karte", "x": 32, "y": 2.8},
+  {"art": "waffe", "x": 53, "y": 0, "nr": 1},
+  {"art": "pult", "x": 66, "y": 0},
+  {"art": "karte", "x": 109.5, "y": 4.4},
+  {"art": "pult", "x": 124, "y": 1.5},
+  {"art": "truhe", "x": 142.4, "y": 5.9},
+  {"art": "karte", "x": 163.5, "y": 4.4},
+  {"art": "pult", "x": 171, "y": 0},
+  {"art": "wissen", "x": 104.0, "y": 3.8},
+  {"art": "schalter", "x": 234, "y": 0}
+ ],
+ "zellen": [
+  {"x": 9.5, "y": 2, "anzahl": 2, "dx": 1, "dy": 0},
+  {"x": 21.5, "y": 0.45, "anzahl": 6, "dx": 0.9, "dy": 0},
+  {"x": 30.7, "y": 2.2, "anzahl": 3, "dx": 1.1, "dy": 0},
+  {"x": 55, "y": 0.8, "anzahl": 3, "dx": 1, "dy": 0},
+  {"x": 63, "y": 0.8, "anzahl": 2, "dx": 1, "dy": 0},
+  {"x": 90.5, "y": 0.45, "anzahl": 8, "dx": 0.9, "dy": 0},
+  {"x": 103.5, "y": 3, "anzahl": 2, "dx": 1, "dy": 0},
+  {"x": 115.5, "y": 2.3, "anzahl": 3, "dx": 1, "dy": 0},
+  {"x": 129, "y": 4, "anzahl": 3, "dx": 1.1, "dy": 0},
+  {"x": 136.2, "y": 4.5, "anzahl": 3, "dx": 0.8, "dy": 0},
+  {"x": 158.4, "y": 3, "anzahl": 2, "dx": 1, "dy": 0},
+  {"x": 176.5, "y": 0.45, "anzahl": 8, "dx": 1.1, "dy": 0},
+  {"x": 197, "y": 0.8, "anzahl": 4, "dx": 1, "dy": 0},
+  {"x": 226, "y": 0.8, "anzahl": 4, "dx": 1, "dy": 0}
+ ],
+ "sprueche": [
+  {"dauer": 4.5, "nach": "pult1"},
+  {"dauer": 3.5, "nach": "pult2", "holo": 70}
+ ]
+}

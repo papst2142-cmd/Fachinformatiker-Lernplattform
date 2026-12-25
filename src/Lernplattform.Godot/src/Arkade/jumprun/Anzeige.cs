@@ -1,0 +1,802 @@
+using Godot;
+using Lernplattform.GodotTeil;
+
+namespace Lernplattform.GodotSpiel.Arkade.Jumprun;
+
+/// <summary>Herzen, Zellen, Ping, Sprueche, Bildschirmknoepfe und die Tafeln (Titel, Levelauswahl, Pause, Geschafft). Die Knoepfe loesen Godot-Aktionen aus.</summary>
+internal sealed partial class Anzeige : CanvasLayer
+{
+    public enum Welche { Keine, Titel, Auswahl, Pause, Ende, Bilder, Lesen, Buch, Nachwort }
+
+    [Signal]
+    public delegate void WeiterEventHandler();
+
+    /// <summary>Die Tafel eines aufgehobenen Tablets ist zu.</summary>
+    [Signal]
+    public delegate void GelesenEventHandler();
+
+    /// <summary>Das Einsatzbuch soll aufgehen (aus der Pause oder der Levelauswahl).</summary>
+    [Signal]
+    public delegate void BuchGewuenschtEventHandler();
+
+    [Signal]
+    public delegate void VerlassenEventHandler();
+
+    [Signal]
+    public delegate void NochEinmalEventHandler();
+
+    /// <summary>Dieses Level spielen.</summary>
+    [Signal]
+    public delegate void GewaehltEventHandler(string kennung);
+
+    /// <summary>Die Levelauswahl zeigen.</summary>
+    [Signal]
+    public delegate void AuswahlEventHandler();
+
+    /// <summary>Aus der Levelauswahl zurueck.</summary>
+    [Signal]
+    public delegate void ZurueckEventHandler();
+
+    [Signal]
+    public delegate void RuhigGeaendertEventHandler(bool ruhig);
+
+    [Signal]
+    public delegate void HaltenGeaendertEventHandler(bool halten);
+
+    private static readonly Color Tuerkis = new("2fd6c8"), Tafelgrund = new(0.03f, 0.06f, 0.13f, 1);
+    private readonly StyleBoxFlat _grund = new() { BgColor = new(0.03f, 0.06f, 0.13f, 0.72f) };
+    private readonly bool _touch;
+    private readonly ArkadeGeraet _geraet = null!;
+    private readonly Zeichnung _bild = null!;
+    private readonly Label _titel = null!, _wer = null!, _spruch = null!;
+    private readonly PanelContainer _spruchTafel = null!, _tafel = null!;
+    private readonly Label _tafelTitel = null!, _tafelText = null!;
+    private readonly Button _weiter = null!, _ruhig = null!, _halten = null!, _nochmal = null!, _naechstes = null!, _auswahl = null!, _zurueck = null!, _verlassen = null!;
+    private readonly GridContainer _liste = null!;
+    private readonly Button _buch = null!;
+    private readonly HBoxContainer _reiter = null!;
+    private readonly ScrollContainer _rolle = null!;
+    private readonly Label _buchText = null!;
+    private Action<int>? _reiterWahl;
+    private Action _nachwortDanach = () => { };
+    private string _naechste = "";
+    private Welche _welche;
+    private readonly Dictionary<int, string> _finger = [];
+    private bool _istRuhig, _istHalten;
+    private float _mass = 1;
+
+    /// <summary>Hoehe der Tafel mit dem Spruch als Anteil des Bildes, 0 = keine da.</summary>
+    public float SpruchHoehe => _spruchTafel.Visible ? _spruchTafel.Size.Y / GetViewport().GetVisibleRect().Size.Y : 0;
+
+    public bool InPause => _welche == Welche.Pause;
+
+    public bool InLesen => _welche == Welche.Lesen;
+
+    public bool InBuch => _welche == Welche.Buch;
+
+    /// <summary>Eine andere Tafel als die Pause ist offen.</summary>
+    public bool InTafel => _welche is not (Welche.Keine or Welche.Pause);
+
+    /// <summary>Irgendeine Tafel ist offen, das Spiel steht.</summary>
+    public bool Steht => _welche != Welche.Keine;
+
+    /// <summary>Wo im Bild der Sprecher ist; null = er ist nicht zu sehen (Durchsage), dann steht der Spruch oben in der Mitte.</summary>
+    public Vector2? Sprecher { get; set; }
+
+    /// <summary>Was die Blase nicht verdecken soll, das Wichtigste zuerst: Ping (wenn er da ist), zuletzt die Figur.</summary>
+    public IReadOnlyList<Rect2> Frei { get; set; } = [];
+
+    /// <summary>Wo die Blase steht, null = keine da.</summary>
+    public Rect2? Blase => _spruchTafel.Visible ? _spruchTafel.GetRect() : null;
+
+    /// <summary>Die Leiste oben links mit Herzen, Ping und Waffe.</summary>
+    public Rect2 Leiste { get; private set; }
+
+    private int _blasenPlatz;
+
+    public Anzeige()
+    {
+    }
+
+    public Anzeige(bool touch, ArkadeGeraet geraet)
+    {
+        (_touch, _geraet) = (touch, geraet);
+        Layer = 5;
+        _grund.SetCornerRadiusAll(10);
+        _bild = new Zeichnung { Haupt = this, MouseFilter = Control.MouseFilterEnum.Ignore };
+        AddChild(_bild);
+        _titel = Schrift(HorizontalAlignment.Center);
+        _spruchTafel = Tafelrahmen();
+        var zeilen = new VBoxContainer();
+        _spruchTafel.AddChild(zeilen);
+        _wer = new Label();
+        _spruch = new Label { AutowrapMode = TextServer.AutowrapMode.WordSmart };
+        zeilen.AddChild(_wer);
+        zeilen.AddChild(_spruch);
+
+        _tafel = Tafelrahmen();
+        _tafel.Visible = false;
+        var spalte = new VBoxContainer();
+        spalte.AddThemeConstantOverride("separation", 8);
+        _tafel.AddChild(spalte);
+        _tafelTitel = new Label { HorizontalAlignment = HorizontalAlignment.Center };
+        _tafelText = new Label { HorizontalAlignment = HorizontalAlignment.Center, AutowrapMode = TextServer.AutowrapMode.WordSmart };
+        spalte.AddChild(_tafelTitel);
+        spalte.AddChild(_tafelText);
+        _liste = new GridContainer { Columns = 5, SizeFlagsHorizontal = Control.SizeFlags.ExpandFill };
+        _liste.AddThemeConstantOverride("h_separation", 8);
+        _liste.AddThemeConstantOverride("v_separation", 8);
+        spalte.AddChild(_liste);
+        _reiter = new HBoxContainer { Alignment = BoxContainer.AlignmentMode.Center };
+        _reiter.AddThemeConstantOverride("separation", 8);
+        spalte.AddChild(_reiter);
+        foreach (var (name, nr) in new[] { ("Tablets", 0), ("Einsatzbuch", 1), ("Hast du schon gewusst?", 2), ("Was wirklich geschah", 3) })
+        {
+            Knopf(_reiter, () => _reiterWahl?.Invoke(nr)).Text = name;
+        }
+        _rolle = new ScrollContainer { HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled };
+        spalte.AddChild(_rolle);
+        _buchText = new Label { AutowrapMode = TextServer.AutowrapMode.WordSmart };
+        _rolle.AddChild(_buchText);
+        _naechstes = Knopf(spalte, () => EmitSignal(SignalName.Gewaehlt, _naechste));
+        _weiter = Knopf(spalte, () =>
+        {
+            if (_welche == Welche.Nachwort)
+            {
+                NachwortZu();
+            }
+            else
+            {
+                EmitSignal(_welche == Welche.Lesen ? SignalName.Gelesen : SignalName.Weiter);
+            }
+        });
+        _weiter.Text = "Weiterspielen";
+        _nochmal = Knopf(spalte, () => EmitSignal(SignalName.NochEinmal));
+        _nochmal.Text = "Noch einmal";
+        _auswahl = Knopf(spalte, () => EmitSignal(SignalName.Auswahl));
+        _auswahl.Text = "Level wählen";
+        _buch = Knopf(spalte, () => EmitSignal(SignalName.BuchGewuenscht));
+        _buch.Text = "Einsatzbuch";
+        _ruhig = Knopf(spalte, () =>
+        {
+            Einstellen(!_istRuhig, _istHalten);
+            EmitSignal(SignalName.RuhigGeaendert, _istRuhig);
+        });
+        _halten = Knopf(spalte, () =>
+        {
+            Einstellen(_istRuhig, !_istHalten);
+            EmitSignal(SignalName.HaltenGeaendert, _istHalten);
+        });
+        _zurueck = Knopf(spalte, () => EmitSignal(SignalName.Zurueck));
+        _zurueck.Text = "Zurück";
+        _verlassen = Knopf(spalte, () => EmitSignal(SignalName.Verlassen));
+        _verlassen.Text = "Zurück zur Halle";
+    }
+
+    /// <summary>
+    /// Ein umbrechender Text rechnet seine Hoehe aus der Breite, die er gerade hat, beim ersten Zeigen also aus null: ein Wort je Zeile, und die
+    /// Tafel verdeckt einen Augenblick lang das halbe Bild. Darum bekommt er seine Breite vor dem Text und bevor man die Tafel sieht.
+    /// </summary>
+    private static void Umbruch(Label text, float tafel)
+    {
+        var breite = tafel - (2 * TafelRand);
+        if (Math.Abs(text.CustomMinimumSize.X - breite) > 0.5f)
+        {
+            text.CustomMinimumSize = new(breite, 0);
+            text.Size = new(breite, 0);
+        }
+    }
+
+    private const int TafelRand = 16;
+
+    private Label Schrift(HorizontalAlignment lage)
+    {
+        var l = new Label { HorizontalAlignment = lage, VerticalAlignment = VerticalAlignment.Center, MouseFilter = Control.MouseFilterEnum.Ignore };
+        l.AddThemeConstantOverride("outline_size", 8);
+        l.AddThemeColorOverride("font_outline_color", new(0, 0, 0, 0.75f));
+        AddChild(l);
+        return l;
+    }
+
+    private PanelContainer Tafelrahmen()
+    {
+        var p = new PanelContainer { MouseFilter = Control.MouseFilterEnum.Ignore };
+        var s = new StyleBoxFlat { BgColor = Tafelgrund, BorderColor = Tuerkis };
+        s.SetBorderWidthAll(2);
+        s.SetCornerRadiusAll(12);
+        s.SetContentMarginAll(TafelRand);
+        p.AddThemeStyleboxOverride("panel", s);
+        AddChild(p);
+        return p;
+    }
+
+    private static Button Knopf(Control wohin, Action was)
+    {
+        var b = new Button();
+        foreach (var (name, farbe, rand) in new[] { ("normal", "1a2846", "3a4d78"), ("hover", "24375f", "2fd6c8"), ("pressed", "0f6f68", "2fd6c8"), ("focus", "00000000", "ffb300"), ("disabled", "0c1322", "22304f") })
+        {
+            var s = new StyleBoxFlat { BgColor = new(farbe), BorderColor = new(rand) };
+            s.SetBorderWidthAll(name == "focus" ? 4 : 2);
+            s.SetCornerRadiusAll(8);
+            s.SetContentMarginAll(10);
+            b.AddThemeStyleboxOverride(name, s);
+        }
+        b.Pressed += was;
+        wohin.AddChild(b);
+        return b;
+    }
+
+    public void Titel(string name) => _titel.Text = name;
+
+    public void Einstellen(bool ruhig, bool halten)
+    {
+        (_istRuhig, _istHalten) = (ruhig, halten);
+        _ruhig.Text = ruhig ? "Schwierigkeit: Ruhig (5 Herzen)" : "Schwierigkeit: Normal (3 Herzen)";
+        _halten.Text = halten ? "Schießen: gedrückt halten" : "Schießen: einmal antippen";
+    }
+
+    public void Tafel(Welche w)
+    {
+        AllesLos();
+        (_welche, _tafel.Visible) = (w, w != Welche.Keine);
+        _weiter.Visible = w is Welche.Pause or Welche.Titel or Welche.Lesen or Welche.Nachwort;
+        _nochmal.Visible = w is Welche.Pause or Welche.Ende;
+        _naechstes.Visible = w == Welche.Ende && _naechste.Length > 0;
+        _auswahl.Visible = w is not (Welche.Auswahl or Welche.Lesen or Welche.Buch or Welche.Nachwort);
+        _liste.Visible = w == Welche.Auswahl;
+        _zurueck.Visible = w is Welche.Auswahl or Welche.Buch;
+        _buch.Visible = w is Welche.Pause or Welche.Auswahl;
+        _reiter.Visible = w == Welche.Buch;
+        _rolle.Visible = w is Welche.Buch or Welche.Nachwort;
+        _verlassen.Visible = w is not (Welche.Auswahl or Welche.Lesen or Welche.Buch or Welche.Nachwort);
+        _ruhig.Visible = w is Welche.Pause or Welche.Titel;
+        _halten.Visible = w == Welche.Pause;
+        _tafelText.Visible = (w != Welche.Pause || !_touch) && w is not (Welche.Buch or Welche.Nachwort);
+        _tafelText.HorizontalAlignment = HorizontalAlignment.Center;
+        switch (w)
+        {
+            case Welche.Pause:
+                (_tafelTitel.Text, _tafelText.Text, _weiter.Text) = ("Pause", _touch ? "" : Steuerung(), "Weiterspielen");
+                _weiter.GrabFocus();
+                break;
+            case Welche.Titel:
+                _weiter.GrabFocus();
+                break;
+            case Welche.Lesen or Welche.Nachwort:
+                _weiter.Text = "Weiter";
+                _weiter.GrabFocus();
+                break;
+            case Welche.Ende:
+                (_naechste.Length > 0 ? _naechstes : _auswahl).GrabFocus();
+                break;
+        }
+    }
+
+    public void Titelbild(string level, bool schonGespielt, string satz)
+    {
+        Tafel(Welche.Titel);
+        (_tafelTitel.Text, _tafelText.Text) = ("Neustart", satz);
+        _weiter.Text = (schonGespielt ? "Weiter: " : "Los: ") + level;
+        _auswahl.Visible = schonGespielt;
+    }
+
+    internal static string Uhr(float zeit) => $"{(int)zeit / 60}:{(int)zeit % 60:00}";
+
+    private static string Notizen(Level l, LevelStand s) => string.Join("\n", l.Dinge.Where(d => d.Art == "karte").Select((d, nr) => s.Karten.Contains(nr) ? "„" + d.Text + "“" : "").Where(x => x.Length > 0));
+
+    /// <summary>Ein aufgehobenes Tablet: geht sofort auf, ein Druck schliesst es (Nico, Weisung ARK-20).</summary>
+    public void Lesen(string titel, string text)
+    {
+        Tafel(Welche.Lesen);
+        (_tafelTitel.Text, _tafelText.Text) = (titel, text);
+    }
+
+    /// <summary>Einsatzbuch: in Ruhe nachlesen, was man gefunden hat. Drei Reiter: Geschichts-Tablets, Eintraege am Ende jeder Welt, Wissen.</summary>
+    public void Buch(Reihe reihe, Fortschritt stand, IReadOnlyDictionary<string, Level> alle, Texte texte, int reiter = 0)
+    {
+        Tafel(Welche.Buch);
+        _tafelTitel.Text = "Einsatzbuch";
+        _reiterWahl = nr => Buch(reihe, stand, alle, texte, nr);
+        // „Was wirklich geschah“ verraet die ganze Geschichte: den Reiter gibt es erst, wenn die Station gerettet ist (Weisung ARK-25)
+        var gerettet = stand.Von(reihe.Alle[^1]).Geschafft;
+        _reiter.GetChild<Button>(3).Visible = gerettet;
+        reiter = reiter == 3 && !gerettet ? 0 : reiter;
+        var zeilen = new List<string>();
+        switch (reiter)
+        {
+            case 0:
+                foreach (var k in reihe.Alle.Where(k => alle[k].Dinge.Any(d => d.Art == "karte")))
+                {
+                    var (l, s) = (alle[k], stand.Von(k));
+                    var tablets = l.Dinge.Where(d => d.Art == "karte").Select((d, nr) => s.Karten.Contains(nr) ? "„" + d.Text + "“" : "noch nicht gefunden");
+                    zeilen.Add(l.Name + "\n" + string.Join("\n", tablets));
+                }
+                break;
+            case 1:
+                foreach (var w in reihe.Welten)
+                {
+                    var ende = w.Level[^1];
+                    var eintrag = texte.Von(ende).Einsatzbuch;
+                    if (eintrag.Length > 0)
+                    {
+                        zeilen.Add(w.Name + "\n" + (stand.Von(ende).Geschafft ? eintrag : "noch offen"));
+                    }
+                }
+                break;
+            case 3:
+                zeilen.Add(texte.Nachwort.Ganz);
+                break;
+            default:
+                foreach (var k in reihe.MitBonus.Where(k => alle[k].Dinge.Any(d => d.Art == "wissen")))
+                {
+                    var d = alle[k].Dinge.First(d => d.Art == "wissen");
+                    zeilen.Add(stand.Von(k).Wissen ? d.Titel + "\n" + d.Text : alle[k].Name + "\nnoch versteckt");
+                }
+                zeilen.AddRange(stand.Von(reihe.Alle[^1]).Geschafft ? texte.NachSchluss.Select(n => n.Titel + "\n" + n.Text) : ["Nach dem Schluss kommt hier noch etwas dazu."]);
+                break;
+        }
+        _buchText.Text = string.Join("\n\n", zeilen);
+        _rolle.ScrollVertical = 0;
+        (_reiter.GetChild<Button>(reiter)).GrabFocus();
+    }
+
+    /// <summary>
+    /// Nach den Schlussbildern: „Was wirklich geschah“ als eigene Seite (Weisung ARK-25), undurchsichtig wie ein Tablet und mit derselben Schrift wie das Buch.
+    /// Der Text rollt wie im Buch; „Weiter“, Zurueck und Pause schliessen sie sofort, danach geht es mit <paramref name="danach"/> weiter.
+    /// </summary>
+    public void Nachwort(NachwortText text, Action danach)
+    {
+        Tafel(Welche.Nachwort);
+        (_tafelTitel.Text, _buchText.Text, _nachwortDanach) = (text.Titel, text.Ganz, danach);
+        _rolle.ScrollVertical = 0;
+    }
+
+    private void NachwortZu()
+    {
+        Tafel(Welche.Keine);
+        _nachwortDanach();
+    }
+
+    /// <summary>Rollt den Text im Buch oder im Nachwort so weit wie moeglich nach unten (fuer die Bilderprobe).</summary>
+    public void GanzUnten() => _rolle.ScrollVertical = (int)_rolle.GetVScrollBar().MaxValue;
+
+    /// <summary>Levelauswahl: je Welt ihre Level; gesperrte zeigen nur ihre Nummer. Wer ein Level anwaehlt, liest darunter die gefundenen Notizen.</summary>
+    public void Karte(Reihe reihe, Fortschritt stand, IReadOnlyDictionary<string, Level> alle)
+    {
+        foreach (var alt in _liste.GetChildren())
+        {
+            _liste.RemoveChild(alt);
+            alt.QueueFree();
+        }
+        Tafel(Welche.Auswahl);
+        _tafelTitel.Text = "Level wählen";
+        Button? zuerst = null;
+        foreach (var k in reihe.MitBonus)
+        {
+            var (frei, s, l) = (stand.Frei(reihe, k), stand.Von(k), alle[k]);
+            var karten = l.Dinge.Count(d => d.Art == "karte");
+            var b = Knopf(_liste, () => EmitSignal(SignalName.Gewaehlt, k));
+            b.SizeFlagsHorizontal = Control.SizeFlags.ExpandFill;
+            b.Disabled = !frei;
+            b.FocusMode = frei ? Control.FocusModeEnum.All : Control.FocusModeEnum.None;
+            var bonus = reihe.WeltVon(k) is var welt && welt.Bonus == k;
+            b.ClipText = true;
+            b.Text = bonus && !frei ? $"{k}\nTablets: {stand.Karten(welt)} von {Fortschritt.KartenFuerBonus(welt)}" : !frei ? $"{k}\nnoch dunkel"
+                : $"{l.Name}\n" + (!s.Geschafft ? "nicht geschafft" : bonus ? $"{Uhr(s.Bestzeit)}, Ziel {Uhr(l.Zielzeit)}" : karten > 0 ? $"{Uhr(s.Bestzeit)}, Tablets {s.Karten.Count} von {karten}" : Uhr(s.Bestzeit));
+            void Lesen() => _tafelText.Text = karten == 0 ? bonus ? $"{l.Name}: eine Erinnerung von Ping an die Station, als sie noch hell war" : l.Name : Notizen(l, s) is { Length: > 0 } n ? $"Tablets aus {k}:\n{n}" : $"{k}: noch kein Tablet gefunden";
+            b.FocusEntered += Lesen;
+            b.MouseEntered += Lesen;
+            zuerst = frei ? b : zuerst;
+        }
+        (zuerst ?? _zurueck).GrabFocus();
+    }
+
+    /// <summary>Alles, was gerade als Schrift ueber dem Spiel steht, ohne die Tafel der Pause (fuer die Probe: nie eine Taste nennen).</summary>
+    public IEnumerable<string> Eingeblendet => _tafel.Visible ? [] : _bild.Geschrieben.Concat(new[] { _titel, _wer, _spruch }.Where(l => l.IsVisibleInTree()).Select(l => l.Text));
+
+    /// <summary>Uebersicht fuer die Pause: beide Geraete, denn hier schaut man nach, bevor man wechselt.</summary>
+    private static string Steuerung()
+    {
+        var zeilen = new List<string>();
+        foreach (var (geraet, kopf) in new[] { (ArkadeGeraet.Art.Tastatur, "Maus und Tastatur"), (ArkadeGeraet.Art.Controller, "Controller") })
+        {
+            string T(params string[] aufgaben) => string.Join(" / ", aufgaben.SelectMany(a => ArkadeEingabe.Zeichen(a, geraet)).Select(z => z.Text).Distinct());
+            zeilen.Add($"{kopf}\nLaufen: {T(ArkadeBelegung.Links, ArkadeBelegung.Rechts)}   Springen: {T(ArkadeBelegung.Springen)}   Aktion, Rutschen, Stampfen: {T(ArkadeBelegung.Handeln)}\n"
+                + $"Zielen: {T(ArkadeBelegung.MausZielen)}   Schießen: {T(ArkadeBelegung.Schiessen)}\nWaffe wechseln: {T(ArkadeBelegung.Waffe)}");
+        }
+        return string.Join("\n\n", zeilen);
+    }
+
+    /// <param name="einsatzbuch">Am Ende einer Welt der Eintrag ins Einsatzbuch, sonst leer.</param>
+    public void Geschafft(Lauf l, LevelStand stand, (string Kennung, string Name)? weiter, (string Titel, string Zeile) nachricht, string einsatzbuch = "")
+    {
+        _naechste = weiter?.Kennung ?? "";
+        _naechstes.Text = weiter is { } w ? $"Weiter: {w.Name}" : "";
+        Tafel(Welche.Ende);
+        _tafelTitel.Text = nachricht.Titel;
+        var notizen = Notizen(l.Level, stand);
+        var (karten, roboter, wissen) = (l.Level.Dinge.Count(d => d.Art == "karte"), l.Gegner.Count(g => g.IstRoboter), l.Level.Dinge.Any(d => d.Art == "wissen"));
+        _tafelText.Text = $"Zeit {Uhr(l.Zeit)}   Stromzellen {l.AnzahlZellen} von {l.ZellenOrte.Count}" + (karten > 0 ? $"   Tablets {l.Karten} von {karten}" : "")
+            + (wissen ? stand.Wissen || l.Wissen ? "   Wissen gefunden" : "   Wissen noch versteckt" : "")
+            + "\n" + (roboter > 0 ? $"Roboter abgeschaltet {l.Abgeschaltet} von {roboter}   Treffer {l.Treffer}   " : "") + $"Abstürze {l.Stuerze}"
+            + (nachricht.Zeile.Length > 0 ? "\n\n" + nachricht.Zeile : "")
+            + (einsatzbuch.Length > 0 ? "\n\nEinsatzbuch: " + einsatzbuch : "")
+            + (notizen.Length > 0 ? "\n\nAuf den Tablets steht:\n" + notizen : "");
+    }
+
+    public void Zeigen(Lauf l, bool feuer)
+    {
+        var g = GetViewport().GetVisibleRect().Size;
+        _mass = Math.Min(g.X / 1280, g.Y / 720);
+        _bild.Size = g;
+        (_bild.Lauf, _bild.Feuer) = (l, feuer);
+        _bild.QueueRedraw();
+        BilderSetzen(g);
+        if (l.Level.Zielzeit > 0)
+        {
+            _titel.Text = $"{l.Level.Name}   {Uhr(l.Zeit)} / {Uhr(l.Level.Zielzeit)}";
+        }
+        var gross = Groesse(26);
+        Setzen(_titel, new(g.X / 2 - (250 * _mass), 14 * _mass), new(500 * _mass, 44 * _mass), gross);
+
+        var spricht = l.BlaseNr >= 0 && !_tafel.Visible;
+        if (spricht)
+        {
+            var s = l.Level.Sprueche[l.BlaseNr];
+            var b = Math.Min((Sprecher is null ? 760 : 520) * _mass, g.X * 0.6f);
+            Umbruch(_spruch, b);
+            (_wer.Text, _wer.Visible, _spruch.Text) = (s.Wer, s.Wer.Length > 0, s.Text);
+            _wer.AddThemeFontSizeOverride("font_size", Groesse(20));
+            _wer.AddThemeColorOverride("font_color", s.Wer == "Ping" ? Tuerkis : new("ff7a5c"));
+            _spruch.AddThemeFontSizeOverride("font_size", Groesse(22));
+            _spruchTafel.Size = new(b, 0);
+            // die Blase steht ueber dem Sprecher und bleibt immer ganz im Bild und unter der Leiste oben
+            var oben = 66 * _mass;
+            _spruchTafel.Position = BlasenOrt(g, new(b, _spruchTafel.Size.Y), oben);
+        }
+        else
+        {
+            _blasenPlatz = 0;
+        }
+        _spruchTafel.Visible = spricht;
+        // auch solange man sie nicht sieht, sonst ist die Tafel in ihrem ersten Bild haushoch
+        var tafel = Math.Min((_welche == Welche.Auswahl ? 1180 : 860) * _mass, g.X * 0.94f);
+        Umbruch(_tafelText, tafel);
+        if (_tafel.Visible)
+        {
+            _tafelTitel.AddThemeFontSizeOverride("font_size", Groesse(34));
+            foreach (var c in new Control[] { _tafelText, _buchText, _buch, _naechstes, _weiter, _nochmal, _auswahl, _ruhig, _halten, _zurueck, _verlassen }.Concat(_liste.GetChildren().OfType<Control>()).Concat(_reiter.GetChildren().OfType<Control>()))
+            {
+                c.AddThemeFontSizeOverride("font_size", Groesse(c.GetParent() == _liste ? 17 : 22));
+            }
+            if (_welche is Welche.Buch or Welche.Nachwort)
+            {
+                // das Buch ist laenger als jedes Bild: es rollt in einem festen Fenster, statt die Tafel zu verkleinern
+                _buchText.CustomMinimumSize = new(tafel - (2 * TafelRand) - (14 * _mass), 0);
+                _rolle.CustomMinimumSize = new(0, g.Y * 0.5f);
+            }
+            _tafel.Size = new(tafel, 0);
+            // in einem niedrigen Fenster waere die Pause hoeher als das Bild: dann schrumpft sie als Ganzes, bis alle Knoepfe zu sehen sind
+            _tafel.Scale = Vector2.One * Math.Min(1, (g.Y - (16 * _mass)) / _tafel.Size.Y);
+            _tafel.Position = (g - (_tafel.Size * _tafel.Scale)) / 2;
+        }
+    }
+
+    /// <summary>
+    /// Platz fuer die Blase: am liebsten ueber dem Sprecher, sonst daneben oder darunter, nie ueber der Leiste oben links und nie ueber Ping. Der einmal gewaehlte
+    /// Platz bleibt, solange er frei ist, sonst huepfte sie hin und her.
+    /// </summary>
+    private Vector2 BlasenOrt(Vector2 g, Vector2 gross, float oben)
+    {
+        var (rand, luft) = (14 * _mass, 18 * _mass);
+        Vector2 Drin(float x, float y) => new(Math.Clamp(x, rand, g.X - gross.X - rand), Math.Clamp(y, oben, g.Y - gross.Y - rand));
+        var wo = Sprecher ?? new(g.X / 2, oben + gross.Y + luft);
+        var rechtsDaneben = Leiste.End.X + (8 * _mass);
+        var (links, rechts, tief) = (Frei.Append(new(wo, Vector2.Zero)).Min(r => r.Position.X), Frei.Append(new(wo, Vector2.Zero)).Max(r => r.End.X), Frei.Append(new(wo, Vector2.Zero)).Max(r => r.End.Y));
+        Vector2[] plaetze =
+        [
+            Drin(wo.X - (gross.X / 2), wo.Y - gross.Y - luft),
+            Drin(Math.Max(wo.X - (gross.X / 2), rechtsDaneben), wo.Y - gross.Y - luft),
+            // oben am Bildrand, dort ist der Weg vor der Figur frei
+            Drin(Math.Max(wo.X - (gross.X / 2), rechtsDaneben), oben),
+            Drin(Math.Max(rechts + luft, rechtsDaneben), oben),
+            Drin(links - gross.X - luft, Leiste.End.Y + luft),
+            Drin(rechts + luft, wo.Y),
+            Drin(links - gross.X - luft, wo.Y),
+            Drin(wo.X - (gross.X / 2), tief + luft),
+        ];
+        // je weniger verdeckt, desto besser: Leiste und Ping nie, dann die Figur (letztes Rechteck), zuletzt der Weg auf ihrer Hoehe, von dort kommen die Gegner
+        int Schlecht(Vector2 p)
+        {
+            var blase = new Rect2(p, gross);
+            var schlecht = blase.Intersects(Leiste) ? 100 : 0;
+            for (var i = 0; i < Frei.Count; i++)
+            {
+                schlecht += blase.Intersects(Frei[i]) ? i < Frei.Count - 1 ? 100 : 10 : 0;
+            }
+            schlecht += Frei.Count > 0 && blase.End.Y > Frei[^1].Position.Y ? 1 : 0;
+            return schlecht;
+        }
+        if (Schlecht(plaetze[_blasenPlatz]) > 0)
+        {
+            var besser = Enumerable.Range(0, plaetze.Length).MinBy(i => Schlecht(plaetze[i]));
+            _blasenPlatz = Schlecht(plaetze[besser]) < Schlecht(plaetze[_blasenPlatz]) ? besser : _blasenPlatz;
+        }
+        return plaetze[_blasenPlatz];
+    }
+
+    private int Groesse(float s) => Math.Max(12, (int)(s * _mass));
+
+    private static void Setzen(Label l, Vector2 ort, Vector2 groesse, int schrift)
+    {
+        l.AddThemeFontSizeOverride("font_size", schrift);
+        (l.Position, l.Size) = (ort, groesse);
+    }
+
+    // ---------- Bildschirmknoepfe ----------
+
+    /// <summary>Knoepfe auf dem Bildschirm: Aktion, Beschriftung, Mitte und Halbmesser.</summary>
+    private IEnumerable<(string Aktion, string Text, Vector2 Mitte, float R)> Knoepfe()
+    {
+        var g = _bild.Size;
+        var m = _mass;
+        if (!_touch && _geraet.Maus)
+        {
+            // beim Zielen mit der Maus soll ein Schuss nach rechts oben nicht die Pause treffen: die Taste steht auf der ersten Tafel
+            yield break;
+        }
+        yield return (ArkadeBelegung.Pause, "II", new(g.X - (50 * m), 46 * m), 30 * m);
+        if (!_touch)
+        {
+            yield break;
+        }
+        yield return (ArkadeBelegung.Links, "◀", new(98 * m, g.Y - (98 * m)), 66 * m);
+        yield return (ArkadeBelegung.Rechts, "▶", new(250 * m, g.Y - (98 * m)), 66 * m);
+        yield return (ArkadeBelegung.Springen, "Springen", new(g.X - (98 * m), g.Y - (98 * m)), 76 * m);
+        if (_bild.Lauf is { } l)
+        {
+            if (l.WaffeNr >= 0)
+            {
+                yield return (ArkadeBelegung.Schiessen, _bild.Ruht ? "Schießen\nruht" : _bild.Feuer ? "Schießen\nan" : "Schießen\naus", new(g.X - (258 * m), g.Y - (92 * m)), 64 * m);
+            }
+            if (l.WaffenAnzahl > 1)
+            {
+                yield return (ArkadeBelegung.Waffe, "Waffe", new(g.X - (238 * m), g.Y - (222 * m)), 46 * m);
+            }
+            if (l.DingHier() >= 0 || l.Level.Rutschen)
+            {
+                yield return (ArkadeBelegung.Handeln, l.AmBoden && l.DingHier() >= 0 ? "Aktion" : l.AmBoden || l.Stampft ? "Rutschen" : "Stampfen", new(g.X - (108 * m), g.Y - (254 * m)), 58 * m);
+            }
+        }
+    }
+
+    /// <summary>Mitte eines Knopfs (fuer die Eingabeprobe).</summary>
+    public Vector2 Ort(string aktion) => Knoepfe().First(k => k.Aktion == aktion).Mitte;
+
+    public override void _Input(InputEvent e)
+    {
+        if (_tafel is not null && _welche == Welche.Nachwort && (e.IsActionPressed(ArkadeBelegung.Zurueck) || e.IsActionPressed(ArkadeBelegung.Pause)))
+        {
+            NachwortZu();
+            GetViewport().SetInputAsHandled();
+            return;
+        }
+        if (_tafel is not null && _welche is Welche.Lesen or Welche.Buch && (e.IsActionPressed(ArkadeBelegung.Zurueck) || e.IsActionPressed(ArkadeBelegung.Pause)))
+        {
+            // Zurueck und Pause schliessen ein Tablet und das Buch wie der Knopf
+            EmitSignal(_welche == Welche.Lesen ? SignalName.Gelesen : SignalName.Zurueck);
+            GetViewport().SetInputAsHandled();
+            return;
+        }
+        if (_tafel is not null && _welche is Welche.Buch or Welche.Nachwort && (e.IsActionPressed("ui_down") || e.IsActionPressed("ui_up")))
+        {
+            // im Buch rollen Pfeile und Steuerkreuz den Text, die Reiter wechselt man nach links und rechts
+            _rolle.ScrollVertical += (int)((e.IsActionPressed("ui_down") ? 1 : -1) * 80 * _mass);
+            GetViewport().SetInputAsHandled();
+            return;
+        }
+        if (_tafel is null || _tafel.Visible)
+        {
+            return;
+        }
+        switch (e)
+        {
+            case InputEventScreenTouch { Pressed: true } t:
+                Finger(t.Index, t.Position);
+                break;
+            case InputEventScreenTouch t:
+                Finger(t.Index, null);
+                break;
+            case InputEventScreenDrag d when _finger.TryGetValue(d.Index, out var alt) && alt is ArkadeBelegung.Links or ArkadeBelegung.Rechts:
+                Finger(d.Index, d.Position);
+                break;
+            case InputEventMouseButton { ButtonIndex: MouseButton.Left, Pressed: true } b when !_touch && Knoepfe().FirstOrDefault() is { R: > 0 } k && b.Position.DistanceTo(k.Mitte) < 34 * _mass:
+                Ausloesen(ArkadeBelegung.Pause);
+                GetViewport().SetInputAsHandled();
+                break;
+        }
+    }
+
+    private void Finger(int nr, Vector2? ort)
+    {
+        var neu = ort is { } o ? Knoepfe().Where(k => k.Mitte.DistanceTo(o) < k.R * 1.25f).OrderBy(k => k.Mitte.DistanceTo(o) / k.R).Select(k => k.Aktion).FirstOrDefault() : null;
+        if (_finger.TryGetValue(nr, out var alt))
+        {
+            if (alt == neu)
+            {
+                return;
+            }
+            _finger.Remove(nr);
+            if (!_finger.ContainsValue(alt))
+            {
+                Input.ActionRelease(alt);
+            }
+        }
+        if (neu == ArkadeBelegung.Pause)
+        {
+            Ausloesen(neu);
+        }
+        else if (neu is not null)
+        {
+            _finger[nr] = neu;
+            Input.ActionPress(neu);
+        }
+    }
+
+    private static void Ausloesen(string aktion) => Input.ParseInputEvent(new InputEventAction { Action = aktion, Pressed = true });
+
+    /// <summary>Laesst alle Bildschirmknoepfe los (Tafel offen, Spiel zu Ende).</summary>
+    public void AllesLos()
+    {
+        foreach (var a in _finger.Values.Distinct())
+        {
+            Input.ActionRelease(a);
+        }
+        _finger.Clear();
+    }
+
+    /// <summary>Zeichnet Herzen, Zellen, Ping und die runden Knoepfe.</summary>
+    internal sealed partial class Zeichnung : Control
+    {
+        public Anzeige Haupt { get; set; } = null!;
+        public Lauf? Lauf { get; set; }
+        public bool Feuer { get; set; }
+
+        /// <summary>Schießen ist an, aber die Figur rutscht oder stampft gerade und hat keine Hand frei.</summary>
+        public bool Ruht => Feuer && Lauf is { HaendeVoll: true };
+
+        /// <summary>Welche Worte das letzte Bild enthielt.</summary>
+        public List<string> Geschrieben { get; } = [];
+
+        public override void _Draw()
+        {
+            Geschrieben.Clear();
+            if (Lauf is not { } l)
+            {
+                return;
+            }
+            var m = Haupt._mass;
+            var schrift = GetThemeDefaultFont();
+            if (Haupt._welche is Welche.Titel or Welche.Auswahl or Welche.Bilder)
+            {
+                DrawRect(new(Vector2.Zero, Size), new(0, 0, 0, 0.45f));
+                Haupt._titel.Visible = false;
+                return;
+            }
+            // solange eine Tafel offen ist, kein Levelname: er stuende halb verdeckt hinter ihrem oberen Rand
+            Haupt._titel.Visible = !Haupt._tafel.Visible;
+            // eine Tafel hinter allem, damit Schrift und Zeichen vor jeder Wand lesbar sind
+            var waffe = l.WaffeNr >= 0 ? l.Werte.Waffen[l.WaffeNr].Name + (l.Geschafft ? "" : Ruht ? ": ruht" : Feuer ? ": schießt" : "") : "";
+            var breit = Math.Max((150 + (l.HerzenMax * 36)) * m, (waffe.Length > 0 ? 32 * m : 0) + schrift.GetStringSize(waffe, HorizontalAlignment.Left, -1, Haupt.Groesse(20)).X + (12 * m));
+            breit = l.PingGestoert ? Math.Max(breit, (176 + (l.PingMax * 28)) * m) : breit;
+            var titel = schrift.GetStringSize(Haupt._titel.Text, HorizontalAlignment.Left, -1, Haupt.Groesse(26)).X + (36 * m);
+            if (Haupt._titel.Visible)
+            {
+                DrawStyleBox(Haupt._grund, new((Size.X - titel) / 2, 10 * m, titel, 48 * m));
+            }
+            Haupt.Leiste = new(14 * m, 10 * m, breit, (56 + (l.PingDa ? 36 : 0) + (waffe.Length > 0 ? 36 : 0)) * m);
+            DrawStyleBox(Haupt._grund, Haupt.Leiste);
+            if (Haupt._spruchTafel.Visible && Haupt.Sprecher is { } wo && new Rect2(default, Size).HasPoint(wo))
+            {
+                // Zipfel der Blase zum Sprecher hin, vom naechsten Rand aus, nur kurz: er zeigt hin und zieht keinen Strich durchs Bild
+                Vector2 Spitze(float x, float y) => new Vector2(x, y).MoveToward(wo, 34 * m);
+                var (von, bis) = (Haupt._spruchTafel.Position, Haupt._spruchTafel.Position + Haupt._spruchTafel.Size);
+                var mitte = wo.Clamp(von + new Vector2(30, 24) * m, bis - new Vector2(30, 24) * m);
+                if (wo.Y > bis.Y + (4 * m) || wo.Y < von.Y - (4 * m))
+                {
+                    var y0 = wo.Y > bis.Y ? bis.Y - 2 : von.Y + 2;
+                    DrawColoredPolygon([new(mitte.X - (12 * m), y0), new(mitte.X + (12 * m), y0), Spitze(mitte.X, y0)], Tuerkis);
+                }
+                else if (wo.X > bis.X + (4 * m) || wo.X < von.X - (4 * m))
+                {
+                    var x0 = wo.X > bis.X ? bis.X - 2 : von.X + 2;
+                    DrawColoredPolygon([new(x0, mitte.Y - (12 * m)), new(x0, mitte.Y + (12 * m)), Spitze(x0, mitte.Y)], Tuerkis);
+                }
+            }
+            for (var i = 0; i < l.HerzenMax; i++)
+            {
+                Herz(new((44 + (i * 36)) * m, 38 * m), 15 * m, i < l.Herzen ? new("ff5a5f") : new(1, 1, 1, 0.22f));
+            }
+            var x = (62 + (l.HerzenMax * 36)) * m;
+            DrawRect(new(x, 24 * m, 13 * m, 28 * m), new("ffb300"));
+            DrawRect(new(x + (3 * m), 19 * m, 7 * m, 5 * m), new("e6ebf2"));
+            Text(schrift, new(x + (24 * m), 48 * m), l.AnzahlZellen.ToString(System.Globalization.CultureInfo.InvariantCulture), 28);
+            var y = 84 * m;
+            if (l.PingDa)
+            {
+                Text(schrift, new(30 * m, y + (8 * m)), "Ping", 22);
+                for (var i = 0; i < l.PingMax; i++)
+                {
+                    var c = new Vector2((98 + (i * 28)) * m, y);
+                    Vector2[] raute = [c + new Vector2(0, -12 * m), c + new Vector2(11 * m, 0), c + new Vector2(0, 12 * m), c + new Vector2(-11 * m, 0)];
+                    DrawColoredPolygon(raute, l.PingLadung >= i + 1 ? Tuerkis : new(0, 0, 0, 0.45f));
+                    DrawPolyline([.. raute, raute[0]], l.PingGestoert ? new("ff3a2a") : l.PingLadung >= i + 1 ? Tuerkis : new(1, 1, 1, 0.6f), 2 * m, true);
+                }
+                if (l.PingGestoert)
+                {
+                    Text(schrift, new((90 + (l.PingMax * 28)) * m, y + (8 * m)), "gestört", 20, new("ff6a5a"));
+                }
+                y += 36 * m;
+            }
+            if (waffe.Length > 0)
+            {
+                Text(schrift, new(30 * m, y + (8 * m)), waffe, 20, Ruht ? new("9aa3b5") : null);
+            }
+            if (Haupt._tafel.Visible)
+            {
+                DrawRect(new(Vector2.Zero, Size), new(0, 0, 0, 0.5f));
+                return;
+            }
+            foreach (var (aktion, text, mitte, r) in Haupt.Knoepfe())
+            {
+                var gedrueckt = Haupt._finger.ContainsValue(aktion);
+                var an = aktion == ArkadeBelegung.Schiessen && Feuer && !Ruht;
+                DrawCircle(mitte, r, an ? Tuerkis with { A = 0.6f } : new(0.08f, 0.1f, 0.16f, gedrueckt ? 0.75f : 0.5f));
+                DrawArc(mitte, r, 0, Mathf.Tau, 48, an || gedrueckt ? Tuerkis : new(1, 1, 1, 0.75f), 3 * m, true);
+                if (text is "◀" or "▶")
+                {
+                    var v = new Vector2(text == "▶" ? 1 : -1, 0);
+                    var q = new Vector2(-v.Y, v.X);
+                    DrawColoredPolygon([mitte + (v * r * 0.45f), mitte - (v * r * 0.3f) + (q * r * 0.42f), mitte - (v * r * 0.3f) - (q * r * 0.42f)], Colors.White);
+                }
+                else if (text == "II")
+                {
+                    foreach (var s in new[] { -1, 1 })
+                    {
+                        DrawRect(new(mitte + new Vector2((s * r * 0.28f) - (r * 0.12f), -r * 0.4f), new(r * 0.24f, r * 0.8f)), Colors.White);
+                    }
+                }
+                else
+                {
+                    var zeilen = text.Split('\n');
+                    Geschrieben.AddRange(zeilen);
+                    var g = (int)Math.Min(24 * m, r * 0.4f);
+                    for (var i = 0; i < zeilen.Length; i++)
+                    {
+                        DrawString(schrift, mitte + new Vector2(-r, (g * 0.36f) + ((i - ((zeilen.Length - 1) / 2f)) * g * 1.15f)), zeilen[i], HorizontalAlignment.Center, r * 2, g);
+                    }
+                }
+            }
+        }
+
+        private void Text(Font f, Vector2 ort, string text, float groesse, Color? farbe = null)
+        {
+            Geschrieben.Add(text);
+            var g = Haupt.Groesse(groesse);
+            DrawStringOutline(f, ort, text, HorizontalAlignment.Left, -1, g, 6, new(0, 0, 0, 0.75f));
+            DrawString(f, ort, text, HorizontalAlignment.Left, -1, g, farbe);
+        }
+
+        private void Herz(Vector2 c, float r, Color f)
+        {
+            var p = new Vector2[24];
+            for (var i = 0; i < p.Length; i++)
+            {
+                var t = i / (float)p.Length * Mathf.Tau;
+                var s = MathF.Sin(t);
+                p[i] = c + (new Vector2(16 * s * s * s, -((13 * MathF.Cos(t)) - (5 * MathF.Cos(2 * t)) - (2 * MathF.Cos(3 * t)) - MathF.Cos(4 * t))) * r / 16);
+            }
+            DrawColoredPolygon(p, f);
+        }
+    }
+}
