@@ -516,12 +516,13 @@ public sealed partial class Meereswelt
         if (b.Tinte)
         {
             // Tinte macht es dunkel: dicke Wolken hinter Boot, Kabel und Armen; vorn bleiben nur Saugnaepfe, Boot und sein Licht zu sehen
-            for (var i = 0; i < 38; i++)
+            // (lockerer als eine Wand: Luecken lassen das Wasser dahinter ahnen)
+            for (var i = 0; i < 26; i++)
             {
                 var w = i * 2.39f;
                 var x = Mitte(r) - _halb - 2f + Mathf.PosMod((i * 0.61f * _halb) + (_zeit * 0.4f), (2f * _halb) + 4f);
                 var y = r.Decke + 1.5f - Mathf.PosMod(i * 1.37f, 12f);
-                _scharen["tinte"].Dazu(new Transform3D(new Basis(Vector3.Up, w).Scaled(Vector3.One * (1.8f + Mathf.PosMod(i * 0.77f, 1.4f))), new Vector3(x, y, -1.2f - Mathf.PosMod(i * 0.53f, 2.4f))), Colors.White);
+                _scharen["tinte"].Dazu(new Transform3D(new Basis(Vector3.Up, w).Scaled(Vector3.One * (1.3f + Mathf.PosMod(i * 0.77f, 1.1f))), new Vector3(x, y, -1.2f - Mathf.PosMod(i * 0.53f, 2.4f))), Colors.White);
             }
         }
     }

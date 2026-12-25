@@ -277,7 +277,7 @@ public partial class LichtleiterSpiel
     {
         RemoveChild(_welt);
         _anzeige.Visible = false;
-        _kueste = new Kueste();
+        _kueste = new Kueste(_regeln!.Abschnitt.Kulisse.Landschaft);
         _kueste.Heller += () => _klang.Spielen(Ereignis.Geflickt);
         AddChild(_kueste);
         _klang.Neu();

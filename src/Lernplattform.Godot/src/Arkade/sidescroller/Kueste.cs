@@ -4,7 +4,9 @@ namespace Lernplattform.GodotSpiel.Arkade.SideScroller;
 
 /// <summary>
 /// Schlussbild der Reise (Konzept, Abschnitt 3): das Signal laeuft aus dem Meer an Land, und in der Stadt an der Kueste gehen die Lichter an, Haus fuer
-/// Haus, zuletzt der Leuchtturm. Gezeichnet mit denselben Mitteln wie die Meereswelt, eine Handvoll Zeichenaufrufe.
+/// Haus, zuletzt der Leuchtturm. Gezeichnet mit denselben Mitteln wie die Meereswelt, eine Handvoll Zeichenaufrufe. Je Meer ein eigener Schluss
+/// (Weisung ARK-23, Frage 3a): nach 10 die Kuestenstadt, nach 20 die Vulkaninsel (Dorf und Erdwaerme-Kraftwerk, zuletzt glueht der Krater auf), nach 30 die
+/// Stadt mit dem Rechenzentrum am Ufer, das zuerst hochfaehrt.
 /// </summary>
 public sealed partial class Kueste : Node3D
 {
@@ -16,7 +18,9 @@ public sealed partial class Kueste : Node3D
     private static readonly Color Himmel = Color.FromHtml("#0c1d3c"), Signalblau = Color.FromHtml("#2fe0fa"), Dunkel = Color.FromHtml("#20303c"), Warm = Color.FromHtml("#ffc861");
     private static readonly string[] Waende = ["#c9b89c", "#b98f7d", "#9fb0b8", "#c4a87a", "#a9b59c", "#b8a4b4"];
     // der Weg des Kabels: aus dem Meer ueber den Strand zur Station in der Mitte
-    private static readonly Vector3[] Weg = [new(-15, 0.05f, 9), new(-9.5f, 0.05f, 6.2f), new(-5, 0.05f, 4.4f), new(-1.8f, 0.12f, 2.6f), new(0, 0.62f, 0.4f), new(0, 1.05f, -1.4f)];
+    private static readonly Vector3[] WegKueste = [new(-15, 0.05f, 9), new(-9.5f, 0.05f, 6.2f), new(-5, 0.05f, 4.4f), new(-1.8f, 0.12f, 2.6f), new(0, 0.62f, 0.4f), new(0, 1.05f, -1.4f)];
+    // auf der Insel: ueber den Strand (1,1 m hoch) durchs Dorf zum Kraftwerk
+    private static readonly Vector3[] WegInsel = [new(-17, 0.05f, 11), new(-13, 0.6f, 9.3f), new(-9, 1.17f, 6.5f), new(-3, 1.17f, 4), new(3, 1.17f, 1), new(6.5f, 1.17f, -3), new(7.5f, 1.4f, -5.6f)];
     private static readonly Vector3 Turmlicht = new(-15.2f, 8.75f, -7);
 
     private readonly Dictionary<string, Schar> _scharen = [];
@@ -25,7 +29,14 @@ public sealed partial class Kueste : Node3D
     private readonly List<(Transform3D Ort, float An, bool Lampe)> _lichter = [];
     private readonly List<(Vector3 Ort, float Gross)> _sterne = [];
     private readonly Camera3D _kamera = new() { Fov = 40 };
+    private readonly string _art;
     private int _angegangen;
+
+    /// <param name="landschaft">Landschaft des letzten Abschnitts: <c>feuergrund</c> = Vulkaninsel, <c>hafen</c> = Stadt mit Rechenzentrum, sonst Kuestenstadt.</param>
+    public Kueste(string landschaft = "kueste") => _art = landschaft switch { "feuergrund" => "insel", "hafen" => "stadt", _ => "kueste" };
+
+    private bool Insel => _art == "insel";
+    private Vector3[] Weg => Insel ? WegInsel : WegKueste;
 
     public float Zeit { get; private set; }
 
@@ -47,7 +58,16 @@ public sealed partial class Kueste : Node3D
         AddChild(_kamera);
         _kamera.MakeCurrent();
         var stoff = new ShaderMaterial { Shader = GD.Load<Shader>(Ordner + "stoffe/stoff.gdshader") };
-        AddChild(new MeshInstance3D { Mesh = GD.Load<Mesh>(Ordner + "modelle/kueste.res"), MaterialOverride = stoff });
+        AddChild(new MeshInstance3D { Mesh = GD.Load<Mesh>(Ordner + (Insel ? "modelle/insel.res" : "modelle/kueste.res")), MaterialOverride = stoff });
+        if (_art != "kueste")
+        {
+            // nach 20 das Kraftwerk im Dorf, nach 30 das Rechenzentrum hinter der Landestation (je ein Aufruf)
+            AddChild(new MeshInstance3D
+            {
+                Mesh = GD.Load<Mesh>(Ordner + (Insel ? "modelle/kraftwerk.res" : "modelle/rechenzentrum_land.res")), MaterialOverride = stoff,
+                Position = Insel ? RechtsImDorf : HinterDerStation, Scale = Insel ? Vector3.One * 1.4f : Vector3.One,
+            });
+        }
         _scharen["haus"] = new Schar(GD.Load<Mesh>(Ordner + "modelle/haus.res"), stoff, 40);
         _scharen["funke"] = new Schar(GD.Load<Mesh>(Ordner + "modelle/funke.res"), stoff, 400);
         // die weisse Muffe nimmt jede Farbe an, daraus ist hier das Kabel
@@ -61,16 +81,40 @@ public sealed partial class Kueste : Node3D
         StadtBauen();
     }
 
+    private static readonly Vector3 RechtsImDorf = new(7.5f, 1.1f, -7.5f), HinterDerStation = new(0, 1.1f, -5f), Krater = new(6, 11.5f, -26);
+
     private void StadtBauen()
     {
         var z = new Random(7);
-        // drei Reihen, jede hoeher am Hang; in der Mitte vorn steht die Landestation
-        foreach (var (reihe, tiefe, hoch, zahl) in new[] { (0, -4.2f, 1.1f, 9), (1, -8.8f, 2.5f, 11), (2, -13.6f, 4.1f, 12) })
+        // drei Reihen, jede hoeher am Hang; in der Mitte vorn steht die Landestation. Auf der Insel ein flaches Dorf aus zwei kurzen Reihen.
+        var reihen = Insel ? new[] { (0, -4.6f, 1.1f, 5), (1, -9.6f, 1.1f, 4) } : new[] { (0, -4.2f, 1.1f, 9), (1, -8.8f, 2.5f, 11), (2, -13.6f, 4.1f, 12) };
+        if (_art == "stadt")
+        {
+            // das Rechenzentrum faehrt zuerst hoch: Lampen an seiner Front, gleich wenn das Signal ankommt
+            for (var i = 0; i < 6; i++)
+            {
+                _lichter.Add((new Transform3D(Basis.FromScale(new Vector3(0.6f, 0.34f, 0.06f)), HinterDerStation + new Vector3(-2.3f + (i * 0.92f), 2.1f, 1.53f)), AnLand + 0.1f + (i * 0.12f), false));
+                _lichter.Add((new Transform3D(Basis.FromScale(new Vector3(0.6f, 0.34f, 0.06f)), HinterDerStation + new Vector3(-2.3f + (i * 0.92f), 1.2f, 1.53f)), AnLand + 0.2f + (i * 0.12f), false));
+            }
+        }
+        else if (Insel)
+        {
+            // die Fenster des Kraftwerks zuerst
+            for (var i = 0; i < 4; i++)
+            {
+                _lichter.Add((new Transform3D(Basis.FromScale(new Vector3(0.5f, 0.45f, 0.06f)), RechtsImDorf + new Vector3(-1.6f + (i * 1.05f), 1.6f, 1.7f)), AnLand + 0.1f + (i * 0.15f), false));
+            }
+        }
+        foreach (var (reihe, tiefe, hoch, zahl) in reihen)
         {
             for (var i = 0; i < zahl; i++)
             {
-                var x = ((i - ((zahl - 1) / 2f)) * 3.15f) + ((z.NextSingle() - 0.5f) * 0.7f);
-                if (reihe == 0 && Mathf.Abs(x) < 1.4f)
+                var x = ((i - ((zahl - 1) / 2f)) * 3.15f) + ((z.NextSingle() - 0.5f) * 0.7f) - (Insel ? 3f : 0f);
+                if (reihe == 0 && Mathf.Abs(x) < (_art == "stadt" ? 4f : 1.4f))
+                {
+                    continue;
+                }
+                if (Insel && Mathf.Abs(x - RechtsImDorf.X) < 3.6f)
                 {
                     continue;
                 }
@@ -93,7 +137,7 @@ public sealed partial class Kueste : Node3D
             }
         }
         // Lampen an der Uferstrasse, von der Station nach beiden Seiten
-        for (var i = -6; i <= 6; i++)
+        for (var i = Insel ? -4 : -6; i <= (Insel ? 4 : 6); i++)
         {
             _lichter.Add((new Transform3D(Basis.FromScale(new Vector3(0.09f, 1.5f, 0.09f)), new Vector3((i * 2.3f) + 1.15f, 1.75f, -2.1f)), AnLand + (Mathf.Abs(i + 0.5f) * 0.3f), true));
         }
@@ -104,7 +148,7 @@ public sealed partial class Kueste : Node3D
         }
     }
 
-    private static Vector3 AmKabel(float t)
+    private Vector3 AmKabel(float t)
     {
         var s = Mathf.Clamp(t, 0, 1) * (Weg.Length - 1);
         var i = Math.Min((int)s, Weg.Length - 2);
@@ -168,9 +212,14 @@ public sealed partial class Kueste : Node3D
             Heller?.Invoke();
         }
 
-        // zuletzt der Leuchtturm: sein Strahl streicht ueber das Meer
+        // zuletzt der Leuchtturm: sein Strahl streicht ueber das Meer (auf der Insel glueht statt dessen der Krater auf)
         var turm = Mathf.Clamp((Zeit - AllesAn) * 2f, 0, 1);
-        if (turm > 0)
+        if (Insel)
+        {
+            var glut = 0.35f + (0.65f * turm);
+            Fleck(Krater, 7f + (3f * turm), new Color(1f, 0.48f, 0.16f, glut * (0.85f + (0.15f * Mathf.Sin(Zeit * 3f)))));
+        }
+        else if (turm > 0)
         {
             Fleck(Turmlicht, 5f, new Color(1f, 0.93f, 0.7f, turm));
             var winkel = (Zeit - AllesAn) * 0.7f;

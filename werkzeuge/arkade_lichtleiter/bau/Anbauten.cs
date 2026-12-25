@@ -164,9 +164,10 @@ public static class Anbauten
                 {
                     Ring(b, V(1.05f, y, 0), 0.62f, 0.035f, Silber, V(90, 0, 0), 0, 12, V(0.75f, 1, 1));
                 }
+                // die Streben sitzen genau auf den Buegeln (Buegel: Mitte x 1,05, Halbachse vorn 0,62 x 0,75)
                 foreach (var z in new[] { 0.55f, -0.55f })
                 {
-                    Zyl(b, V(1.45f, 0.05f, z), 0.035f, 0.035f, 0.85f, Silber, default, 6);
+                    Zyl(b, V(1.05f + (0.465f * MathF.Sqrt(1f - (z * z / (0.62f * 0.62f)))), 0.05f, z), 0.035f, 0.035f, 0.85f, Silber, default, 6);
                 }
                 break;
             case "reservebalken":
@@ -217,7 +218,8 @@ public static class Anbauten
                 break;
             case "breiter_schall":
                 Ring(b, V(1.32f, 0f, 0), 1.08f, 0.04f, Tuerkis, V(0, 0, 90), 1f, 16);
-                Zyl(b, V(1.25f, 0f, 0), 1.1f, 1.02f, 0.12f, Grau, V(0, 0, -90), 14);
+                // als Ring, nicht als Scheibe: die Kuppel bleibt frei
+                Ring(b, V(1.25f, 0f, 0), 1.05f, 0.07f, Grau, V(0, 0, 90), 0f, 16);
                 break;
             case "weiter_schall":
                 Zyl(b, V(1.0f, 1.25f, 0), 0.04f, 0.04f, 1.5f, Grau, V(0, 0, -90), 6);
@@ -249,8 +251,12 @@ public static class Anbauten
                 Kugel(b, V(-0.68f, 1.8f, 0), 0.06f, Silber);
                 break;
             case "laengerer_schutz":
-                Ring(b, V(1.12f, 0.05f, 0), 0.7f, 0.035f, Silber, V(90, 0, 0), 0, 12, V(0.75f, 1, 1));
-                Zyl(b, V(1.55f, 0.05f, 0), 0.035f, 0.035f, 0.9f, Silber, default, 6);
+                // dritter Buegel in der Mitte und zwei Streben mehr, alle auf denselben Buegeln
+                Ring(b, V(1.05f, 0.05f, 0), 0.62f, 0.035f, Silber, V(90, 0, 0), 0, 12, V(0.75f, 1, 1));
+                foreach (var z in new[] { 0.3f, -0.3f })
+                {
+                    Zyl(b, V(1.05f + (0.465f * MathF.Sqrt(1f - (z * z / (0.62f * 0.62f)))), 0.05f, z), 0.035f, 0.035f, 0.85f, Silber, default, 6);
+                }
                 break;
             case "reservebalken":
                 Akku(b, 1.12f, 0.26f);

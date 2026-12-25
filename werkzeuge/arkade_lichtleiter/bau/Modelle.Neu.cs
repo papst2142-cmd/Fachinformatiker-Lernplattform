@@ -703,11 +703,12 @@ public static partial class Modelle
     {
         var n = new Netz();
         n.Mit("#12365a").Ort(0, -0.1f, 4).Kasten(80, 0.1f, 40);
-        n.Mit("#3a3436").Ort(0, -0.2f, -14).Saeule(10, 22f, 6f, 12f);
-        n.Mit("#2a2224").Ort(0, 11.6f, -14).Saeule(10, 6.2f, 5f, 0.8f);
-        n.Mit("#ff7a2a", 1f).Ort(0, 12.3f, -14).Saeule(10, 4.6f, 4.6f, 0.08f);
-        n.Mit("#4a4a3e").Ort(0, -0.05f, -2).Saeule(12, 16f, 14f, 1.1f);
-        n.Mit("#8d8468").Ort(0, -0.06f, -1).Saeule(12, 17f, 16f, 0.25f);
+        // der Berg steht hinter dem Dorf, rechts von der Mitte; Strand und Dorf liegen flach davor (das Kabel kommt bei z 9 aus dem Meer)
+        n.Mit("#3a3436").Ort(6, -0.2f, -26).Saeule(10, 16f, 5f, 11f);
+        n.Mit("#2a2224").Ort(6, 10.6f, -26).Saeule(10, 5.2f, 4.2f, 0.8f);
+        n.Mit("#ff7a2a", 1f).Ort(6, 11.3f, -26).Saeule(10, 3.8f, 3.8f, 0.08f);
+        n.Mit("#4a4a3e").Ort(0, -0.05f, -4).Saeule(12, 18f, 16f, 1.1f);
+        n.Mit("#8d8468").Ort(0, -0.06f, -3).Saeule(12, 19f, 18f, 0.25f);
         return n;
     }
 
