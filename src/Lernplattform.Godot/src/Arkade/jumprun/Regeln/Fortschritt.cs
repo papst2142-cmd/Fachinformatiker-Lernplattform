@@ -95,18 +95,41 @@ public sealed record Fortschritt
         };
     }
 
-    public string Schreiben() => JsonSerializer.Serialize(this, Json.Art);
+    /// <summary>
+    /// Stand der Levelnamen, in dem die Datei geschrieben ist: 0 = vor dem Wohnquartier (Testprogramm 9 und frueher), 1 = mit dem Wohnquartier als 1-3.
+    /// Aeltere Dateien haben das Feld nicht und lesen sich als 0.
+    /// </summary>
+    public int Stand { get; init; }
 
-    /// <summary>Eine kaputte Datei ist ein leerer Fortschritt, kein Absturz.</summary>
+    /// <summary>Der Stand, den <see cref="Schreiben"/> vermerkt.</summary>
+    public const int AktuellerStand = 1;
+
+    public string Schreiben() => JsonSerializer.Serialize(this with { Stand = AktuellerStand }, Json.Art);
+
+    /// <summary>Eine kaputte Datei ist ein leerer Fortschritt, kein Absturz. Ein aelterer Stand wird auf die heutigen Levelnamen gehoben.</summary>
     public static Fortschritt Lesen(string json)
     {
         try
         {
-            return JsonSerializer.Deserialize<Fortschritt>(json, Json.Art) is { Level: not null, Waffen: not null } f ? f : new();
+            return JsonSerializer.Deserialize<Fortschritt>(json, Json.Art) is { Level: not null, Waffen: not null } f ? Heben(f) : new();
         }
         catch (JsonException)
         {
             return new();
         }
+    }
+
+    /// <summary>
+    /// Weisung ARK-27: das Wohnquartier kam als neues 1-3 dazu, die alten Level 1-3 und 1-4 heissen seitdem 1-4 und 1-5. Ein Spielstand von vorher
+    /// gehoert darum zu den neuen Namen; sonst stuende das nie gespielte Wohnquartier als geschafft da und 1-5 waere wieder zu.
+    /// </summary>
+    private static Fortschritt Heben(Fortschritt f)
+    {
+        if (f.Stand >= 1)
+        {
+            return f;
+        }
+        static string Neu(string k) => k switch { "1-3" => "1-4", "1-4" => "1-5", _ => k };
+        return f with { Level = f.Level.ToDictionary(e => Neu(e.Key), e => e.Value), Zuletzt = Neu(f.Zuletzt), Stand = 1 };
     }
 }

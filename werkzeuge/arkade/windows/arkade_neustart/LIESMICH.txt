@@ -1,12 +1,12 @@
-NEUSTART - Testprogramm 9 (Windows), das ganze Spiel mit der neuen Geschichte
+NEUSTART - Testprogramm 10 (Windows), das ganze Spiel, fertig zum einmal Durchspielen
 
-Neu gegenüber Nummer 8:
-- Die Geschichte ist neu: Der Anfang verrät nichts mehr, erst nach und nach wird klar, was auf der Station passiert ist.
-- In jedem Level liegen drei Tablets mit kurzen Notizen der Besatzung (türkis) und ein Wissens-Tablet mit Glühbirne (gelb):
-  "Hast du schon gewusst?". Ein Tablet geht beim Aufheben sofort auf, sobald gerade kein Kampf ist, und schließt mit "Weiter".
-- Alles Gefundene kannst du im Einsatzbuch in Ruhe nachlesen (in der Pause und in der Levelauswahl), mit drei Reitern:
-  Tablets, Einsatzbuch (am Ende jeder Welt) und "Hast du schon gewusst?".
-Ein Spielstand von Nummer 8 läuft weiter, die Wissens-Tablets sind darin noch nicht gefunden.
+Neu gegenüber Nummer 9:
+- Neues Level 1-3 "Wohnquartier" gleich nach 1-2: Kantine, die Zimmer von Falk, Tarek und Mira, Nachtweihs verschlossene
+  Tür, die Kapselhalle und der Leitstand mit der Uhr auf drei. Die bisherigen Level 1-3 und 1-4 heißen jetzt 1-4 und 1-5.
+- Nach dem Schluss kommt die Seite "Was wirklich geschah": die ganze Geschichte in Ruhe zum Lesen, mit einer Moral am Ende.
+  Danach steht sie auch im Einsatzbuch.
+- Das Bonuslevel von Welt 1 öffnet jetzt ab 11 von 15 Tablets (Welt 2 und 3: 9 von 12).
+Ein Spielstand von Nummer 9 läuft weiter. Weil ein Level dazugekommen ist, ist 1-3 dort noch nicht geschafft.
 
 Starten
 1. Die Zip-Datei ganz entpacken (Rechtsklick, "Alle extrahieren").
@@ -35,7 +35,8 @@ Gut zu wissen
 - Du startest ohne Waffe. Die Handpistole liegt in Level 1-2, die Schrotflinte in 2-1, das Maschinengewehr in 3-1.
 - In der Pause kannst du die Schwierigkeit ändern (Normal 3 Herzen, Ruhig 5 Herzen) und einstellen, ob Schießen gehalten oder
   einmal angetippt wird.
-- Ein Bonuslevel öffnet sich, wenn du 9 der 12 türkisen Tablets einer Welt gefunden hast. Die Wissens-Tablets zählen dafür nicht.
+- Ein Bonuslevel öffnet sich, wenn du drei Viertel der türkisen Tablets einer Welt gefunden hast (Welt 1: 11 von 15,
+  Welt 2 und 3: 9 von 12). Die Wissens-Tablets zählen dafür nicht.
 - Geschaffte Level, Tablets und Bestzeiten werden gespeichert. Beim nächsten Start geht es dort weiter. Mitten im Level wird
   nicht gespeichert.
 - "Alle Waffen.bat" gibt dir sofort alle drei Waffen. Zum normalen Durchspielen bitte nicht benutzen: Schaffst du damit ein

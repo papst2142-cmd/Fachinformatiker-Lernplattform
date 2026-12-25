@@ -803,6 +803,26 @@ public sealed class ArkadeNeustartWeltTests
         };
     }
 
+    /// <summary>
+    /// Ein Spielstand aus der Zeit vor dem Wohnquartier (ohne Feld „stand“) gehoert zu den neuen Namen: das alte 1-3 ist jetzt 1-4, das alte 1-4 jetzt
+    /// 1-5; das Wohnquartier ist nicht geschafft und als naechstes dran. Einmal gehoben und wieder geschrieben, verschiebt sich nichts ein zweites Mal
+    /// (Gegenprobe), und ein neuer Stand mit 1-3 bleibt 1-3.
+    /// </summary>
+    [Fact]
+    public void AlterSpielstand_BekommtDieNeuenLevelnamen()
+    {
+        var alt = Fortschritt.Lesen("""{"level":{"1-1":{"geschafft":true,"karten":[0,1,2]},"1-2":{"geschafft":true,"karten":[0,1,2]},"1-3":{"geschafft":true,"bestzeit":61,"karten":[0,2]},"1-4":{"geschafft":true,"bestzeit":95,"karten":[1]}},"waffen":[0],"zuletzt":"1-4"}""");
+        Assert.Equal((false, true, 61f, true, 95f, "1-5"), (alt.Von("1-3").Geschafft, alt.Von("1-4").Geschafft, alt.Von("1-4").Bestzeit, alt.Von("1-5").Geschafft, alt.Von("1-5").Bestzeit, alt.Zuletzt));
+        Assert.Equal([0, 2], alt.Von("1-4").Karten);
+        Assert.Equal("1-3", alt.Weiter(Folge));
+        Assert.Equal(9, alt.Karten(Folge.Welten[0]));
+        var wieder = Fortschritt.Lesen(alt.Schreiben());
+        Assert.Equal((false, true, true), (wieder.Von("1-3").Geschafft, wieder.Von("1-4").Geschafft, wieder.Von("1-5").Geschafft));
+        Assert.Equal(alt.Schreiben(), wieder.Schreiben());
+        var neu = Fortschritt.Lesen(new Fortschritt { Level = new Dictionary<string, LevelStand> { ["1-3"] = new(true) } }.Schreiben());
+        Assert.Equal((true, false), (neu.Von("1-3").Geschafft, neu.Von("1-4").Geschafft));
+    }
+
     /// <summary>Wer mit seiner Pistole noch einmal in 1-2 kommt, findet sie dort nicht ein zweites Mal.</summary>
     [Fact]
     public void Waffe_DieManHat_LiegtNichtNochEinmalDa()
