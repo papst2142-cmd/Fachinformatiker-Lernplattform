@@ -9,9 +9,10 @@ ZIEL=$(mkdir -p "${1:?Zielordner fehlt}" && cd "$1" && pwd)
 WURZEL=$(cd "$(dirname "$0")/../.." && pwd)
 GODOT=${GODOT:-$HOME/godot/Godot_v4.8-stable_mono_linux_x86_64/Godot_v4.8-stable_mono_linux.x86_64}
 LISTE=$WURZEL/src/Lernplattform.Godot/src/Logik/ArkadeListe.cs
-mapfile -t KENNUNGEN < <(grep -oE 'new\("arkade_[a-z0-9_]+"' "$LISTE" | cut -d'"' -f2)
-[ "${#KENNUNGEN[@]}" -gt 0 ] || { echo "FEHLER: keine Spiele in $LISTE"; exit 1; }
-for k in "${KENNUNGEN[@]}"; do
+# macOS hat bash 3.2 (ohne mapfile, Lauf 1779 Mac rc 127): Kennungen als Wortliste; sie bestehen nur aus a-z, 0-9 und _
+KENNUNGEN=$(grep -oE 'new\("arkade_[a-z0-9_]+"' "$LISTE" | cut -d'"' -f2 || true)
+[ -n "$KENNUNGEN" ] || { echo "FEHLER: keine Spiele in $LISTE"; exit 1; }
+for k in $KENNUNGEN; do
   s=$SECONDS
   A=$(mktemp -d)
   GODOT=$GODOT bash "$WURZEL/werkzeuge/arkade/arkade.sh" vorbereiten "$k" "$A"
