@@ -8,6 +8,8 @@ instance uniform float schritt = 0.0;
 instance uniform float weit = 0.0;
 instance uniform float hocke = 0.0;
 instance uniform float heben = 0.0;
+// aus: abgeschaltet sind Visier, Muendung und Antennenspitze dunkel (ARK-58)
+instance uniform float aus = 0.0;
 varying vec4 f;
 void vertex() {
 	f = COLOR;
@@ -26,5 +28,5 @@ void fragment() {
 	vec3 c = pow(f.rgb, vec3(2.2));
 	ALBEDO = c * f.a;
 	ROUGHNESS = 0.4;
-	EMISSION = c * (1.0 - f.a) * hell;
+	EMISSION = c * (1.0 - f.a) * hell * (1.0 - aus);
 }

@@ -82,6 +82,8 @@ public sealed partial class Neustart
             m.SetInstanceShaderParameter("weit", laeuft ? Formen.LaeuferSchwung : 0);
             m.SetInstanceShaderParameter("hocke", g.Aus ? Formen.LaeuferAusAnziehen : g.AmBoden ? 0 : Formen.LaeuferAnziehen);
             m.SetInstanceShaderParameter("heben", Formen.LaeuferHeben);
+            // abgeschaltet sichtbar aus: Visier und Muendungslicht dunkel (ARK-58)
+            m.SetInstanceShaderParameter("aus", g.Aus ? 1f : 0f);
             // im Sprung etwas geneigt; abgeschaltet knicken die Beine ein, und er sackt ab, bis die Fuesse auf dem Boden stehen
             kippen = g.Aus || g.AmBoden ? 0 : -Formen.LaeuferSprungNeigung;
             if (g.Aus)
