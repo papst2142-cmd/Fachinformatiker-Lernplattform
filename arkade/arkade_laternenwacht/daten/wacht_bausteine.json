@@ -1,0 +1,29 @@
+{
+ "grenze": {"aufrufe": 48, "dreiecke": 200000},
+ "grund": {"aufrufe": 14, "dreiecke": 60000},
+ "teile": {
+  "boden": {"aufrufe": 1, "dreiecke": 36},
+  "mauer": {"aufrufe": 1, "dreiecke": 360},
+  "tuer": {"aufrufe": 1, "dreiecke": 400},
+  "podest": {"aufrufe": 1, "dreiecke": 120},
+  "treppe": {"aufrufe": 1, "dreiecke": 200},
+  "grube": {"aufrufe": 1, "dreiecke": 160},
+  "innenwand": {"aufrufe": 1, "dreiecke": 126},
+  "saeule": {"aufrufe": 1, "dreiecke": 1300},
+  "saeule_kaputt": {"aufrufe": 1, "dreiecke": 950},
+  "aschling": {"aufrufe": 1, "dreiecke": 9000},
+  "fresser": {"aufrufe": 1, "dreiecke": 12000},
+  "boss": {"aufrufe": 2, "dreiecke": 30000},
+  "truhe": {"aufrufe": 1, "dreiecke": 400},
+  "schnipsel": {"aufrufe": 1, "dreiecke": 100},
+  "stacheln": {"aufrufe": 1, "dreiecke": 120},
+  "schutt": {"aufrufe": 1, "dreiecke": 220},
+  "gras": {"aufrufe": 1, "dreiecke": 18},
+  "kerzen": {"aufrufe": 1, "dreiecke": 170},
+  "feuerschale": {"aufrufe": 2, "dreiecke": 360},
+  "grab": {"aufrufe": 1, "dreiecke": 110},
+  "sarg": {"aufrufe": 1, "dreiecke": 200},
+  "regal": {"aufrufe": 1, "dreiecke": 300},
+  "altar": {"aufrufe": 1, "dreiecke": 250}
+ }
+}
