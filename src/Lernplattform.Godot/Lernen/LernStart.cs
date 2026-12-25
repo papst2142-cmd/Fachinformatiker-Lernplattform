@@ -1,6 +1,7 @@
 using System.Diagnostics;
 using System.Globalization;
 using System.Text.Json;
+using System.Text.Json.Nodes;
 using Godot;
 using Lernplattform.Core.Design;
 
@@ -51,6 +52,16 @@ public partial class LernStart : Control
                 System.Environment.SetEnvironmentVariable("LERNPLATTFORM_DATEN", datenordner);
             }
         }
+        // A 1.67.6 (EE-W8 A3): am Handy Systemleisten wie in der App (Schalter der App, Spiel.java): sonst nimmt Android den ersten
+        // Wisch der Zurueck-Geste nur zum Zeigen der ausgeblendeten Leisten, und die Geste beendet die Probe scheinbar nicht
+        if (_appOrdner is not null && OS.GetName() == "Android" && OS.GetCmdlineArgs().Contains("--leisten-wie-app"))
+        {
+            DisplayServer.WindowSetMode(DisplayServer.WindowMode.Windowed);
+            GD.Print("LERNPROBE leisten wie_app: Systemleisten an");
+        }
+        // A 1.67.6 (EE-W8 A5): Zeichenzeit je Bild (Hauptprozessor und Grafikchip) fuer die Bildlauf-Messung
+        RenderingServer.ViewportSetMeasureRenderTime(GetViewport().GetViewportRid(), true);
+        LogoRing.AltFuerGegenprobe = _args.Contains("--logo-alt");
         var messen = _args.Contains("--messen");
         if (messen)
         {
@@ -72,6 +83,7 @@ public partial class LernStart : Control
         var frageHinweis = B64(Wert("--frage-b64"));
         var laden = Task.Run(() => LernDaten.Laden(Wert("--lernstand"), feste is not null || frageHinweis is not null));
         var start = StartBildschirm(out var lernen, out var spielen);
+        _start = start;
         AddChild(start);
         await Bild();
         var startbild = SeitStart;
@@ -81,7 +93,22 @@ public partial class LernStart : Control
             Speichern(praefix + "_1_start.png");
         }
         var getippt = new TaskCompletionSource();
-        lernen.Pressed += () => getippt.TrySetResult();
+        // A 1.67.6 (EE-W8 A3): nach "Zurueck" vom Fragen-Lernen zum Startbildschirm oeffnet "Lernen" die Seite wieder (sie bleibt gebaut)
+        lernen.Pressed += () =>
+        {
+            if (_lernSeite is not null)
+            {
+                SeiteZeigen(lernen: true);
+            }
+            getippt.TrySetResult();
+        };
+        if (_appOrdner is not null)
+        {
+            // A 1.67.6 (EE-W8 A4): Messzeile schon jetzt, danach alle 5 s ueberschreibend (auch ein hartes Ende hinterlaesst sie)
+            LaufendSchreiben();
+            await Bild();
+            GD.Print("LERNPROBE bereit seite=start lernen " + TippProbe.Text(TippProbe.Bildpunkte(lernen)) + " zurueck_zur_app " + TippProbe.Text(TippProbe.Bildpunkte(_zurueckKnopf!)));
+        }
         spielen.Pressed += () =>
         {
             // A 1.67.4: aus der App spielt "Spielen" wie immer weiter (die Stadt schreibt dann selbst Rueckgabe und Ende)
@@ -106,11 +133,20 @@ public partial class LernStart : Control
             feste = [gewaehlt];
         }
         var seite = new FragenLernen(daten, _palette, _appOrdner is not null || _args.Contains("--tastatur") || _args.Contains("--tippen"));
+        _rollen = seite;
         if (B64(Wert("--optionen-b64")) is { } optionen)
         {
             seite.OptionenVorgabe = optionen.Split('\n', StringSplitOptions.RemoveEmptyEntries);
         }
-        start.QueueFree();
+        if (_appOrdner is null)
+        {
+            start.QueueFree();
+            _start = null;
+        }
+        else
+        {
+            start.Visible = false;
+        }
         if (_args.Contains("--ap1") || (_appOrdner is not null && OS.GetName() == "Android"))
         {
             // EE-W6 F6: Weg der App am Tablet (Seitenleiste "Prüfung" = AP1, "Prüfungsfragen" Üben): Pruefungstrainer eingebettet
@@ -120,11 +156,12 @@ public partial class LernStart : Control
             var teil = Lernplattform.Core.Texte.Pruefungsteile.Teil1;
             var huelle = new VBoxContainer();
             huelle.AddThemeConstantOverride("separation", 0);
-            huelle.AddChild(Ap1Kopf.Bauen(_palette, fr));
+            huelle.AddChild(Ap1Kopf.Bauen(_palette, fr, EineSeiteZurueck));
             seite.Eingebettet();
             seite.SizeFlagsVertical = SizeFlags.ExpandFill;
             huelle.AddChild(seite);
-            AddChild(new LernRahmen(_palette, Lernplattform.Core.Texte.Pruefungsteile.Kopf(teil, fr, pc: true)!, huelle, teil));
+            _lernSeite = new LernRahmen(_palette, Lernplattform.Core.Texte.Pruefungsteile.Kopf(teil, fr, pc: true)!, huelle, teil, ZurueckZurAppKnopf(), Beenden);
+            AddChild(_lernSeite);
             if (feste is { Count: > 0 })
             {
                 feste = [.. feste, .. daten.Fragetexte.Where(f => !feste.Contains(f))];
@@ -132,7 +169,8 @@ public partial class LernStart : Control
         }
         else
         {
-            AddChild(new LernRahmen(_palette, Lernplattform.Core.Texte.Navigation.KopfPc.First(k => k.Id == "quiz"), seite));
+            _lernSeite = new LernRahmen(_palette, Lernplattform.Core.Texte.Navigation.KopfPc.First(k => k.Id == "quiz"), seite, null, ZurueckZurAppKnopf(), Beenden);
+            AddChild(_lernSeite);
         }
         seite.Starten(feste);
         await Bild();
@@ -140,7 +178,14 @@ public partial class LernStart : Control
         _messung["erste_frage_nach_tipp_ms"] = Ms(ersteFrage - tipp);
         if (_appOrdner is not null)
         {
-            // Nico bedient selbst; gemessen wird weiter bis zum Ende (Bilder je Sekunde, Bildschirmtastatur), siehe _Process
+            // Nico bedient selbst; gemessen wird weiter bis zum Ende (Bilder je Sekunde, Bildschirmtastatur, Bildlauf), siehe _Process
+            await Bild();
+            GD.Print("LERNPROBE bereit seite=lernen zurueck_zur_app " + TippProbe.Text(TippProbe.Bildpunkte(_zurueckKnopf!))
+                + " rollen " + TippProbe.Text(TippProbe.Bildpunkte(seite))
+                + " rollen_max " + (int)Math.Max(0, seite.GetVScrollBar().MaxValue - seite.GetVScrollBar().Page)
+                + " fenster " + DisplayServer.WindowGetSize().X + " " + DisplayServer.WindowGetSize().Y
+                + " lage " + DisplayServer.WindowGetPosition().X + " " + DisplayServer.WindowGetPosition().Y
+                + (_lernSeite is LernRahmen { BeendenKnopf: { } b } ? " programm_beenden " + TippProbe.Text(TippProbe.Bildpunkte(b)) : ""));
             return;
         }
         if (Wert("--bild") is { } p2)
@@ -227,6 +272,14 @@ public partial class LernStart : Control
     /// </summary>
     private async Task HandProben(FragenLernen seite)
     {
+        if (_args.Contains("--aufrufe-zerlegen"))
+        {
+            await AufrufeZerlegen();
+        }
+        if (Wert("--rollprobe") is { } zuege)
+        {
+            await RollProbe(seite, int.Parse(zuege, CultureInfo.InvariantCulture));
+        }
         if (_args.Contains("--markieren"))
         {
             var kopiert = seite.FrageMarkierenUndKopieren();
@@ -290,6 +343,77 @@ public partial class LernStart : Control
         }
     }
 
+    /// <summary>
+    /// A 1.67.6 (EE-W8 A5): Bildlauf ohne Geraet, wie ein Finger ihn ausloest: je Zug 0,6 s lang je Bild die Lage um 900 Bildpunkte je
+    /// Sekunde weiter (das tut der ScrollContainer bei jedem Fingerzug, ScrollContainer.gui_input -> scroll_to), danach 0,5 s Ruhe;
+    /// abwechselnd nach unten und oben. Danach die Zeile "LERNPROBE rollen {...}" mit den Werten von <see cref="GodotTeil.RollMessung"/>.
+    /// Mit <c>--uhr-aus</c> steht die Uhr der Sitzung still (Gegenprobe: kostet ihr Weiterzaehlen beim Bildlauf Zeit?).
+    /// </summary>
+    private async Task RollProbe(FragenLernen seite, int zuege)
+    {
+        if (_args.Contains("--uhr-aus"))
+        {
+            seite.UhrAnhalten = true;
+        }
+        for (var z = 0; z < zuege; z++)
+        {
+            var richtung = z % 2 == 0 ? 1 : -1;
+            double lage = seite.ScrollVertical;
+            for (var t = 0.0; t < 0.6;)
+            {
+                var d = GetProcessDeltaTime();
+                t += d;
+                lage += richtung * 900 * d;
+                seite.ScrollVertical = (int)Math.Round(lage);
+                await Bild();
+            }
+            await ToSignal(GetTree().CreateTimer(0.5), SceneTreeTimer.SignalName.Timeout);
+        }
+        var zeile = new JsonObject { ["knoten"] = (long)Performance.GetMonitor(Performance.Monitor.ObjectNodeCount) };
+        _rollMessung.Eintragen(zeile);
+        GD.Print("LERNPROBE rollen " + zeile.ToJsonString());
+    }
+
+    /// <summary>
+    /// A 1.67.6 (EE-W8 A5, Ursache suchen): Zeichenaufrufe je Bild der Lernseite, und wie viele davon jeder Teil kostet: je Teil
+    /// (zwei Ebenen tief) unsichtbar schalten, zwei Bilder warten, Aufrufe lesen, wieder sichtbar. Zeilen "LERNPROBE aufrufe ...".
+    /// </summary>
+    private async Task AufrufeZerlegen()
+    {
+        async Task<int> Aufrufe()
+        {
+            await Bild();
+            await Bild();
+            await Bild();
+            return (int)Performance.GetMonitor(Performance.Monitor.RenderTotalDrawCallsInFrame);
+        }
+        var alle = await Aufrufe();
+        GD.Print("LERNPROBE aufrufe alle " + alle);
+        async Task Teile(Node knoten, string pfad, int tiefe)
+        {
+            foreach (var k in knoten.GetChildren())
+            {
+                if (k is not CanvasItem c || !c.Visible)
+                {
+                    continue;
+                }
+                var name = pfad + "/" + k.GetType().Name + "#" + k.GetIndex();
+                c.Visible = false;
+                var ohne = await Aufrufe();
+                c.Visible = true;
+                if (alle - ohne >= 5)
+                {
+                    GD.Print("LERNPROBE aufrufe " + (alle - ohne) + " " + name);
+                    if (tiefe > 0)
+                    {
+                        await Teile(k, name, tiefe - 1);
+                    }
+                }
+            }
+        }
+        await Teile(_lernSeite!, "rahmen", 6);
+    }
+
     private static string? B64(string? wert) => wert is null ? null : System.Text.Encoding.UTF8.GetString(Convert.FromBase64String(wert));
 
     private int _tastatur;
@@ -297,8 +421,37 @@ public partial class LernStart : Control
     /// <summary>A 1.67.4 (EE-W7): Austausch-Ordner der App, wenn die Probe aus den Optionen der App kam, sonst null.</summary>
     private string? _appOrdner;
 
-    /// <summary>A 1.67.4 (EE-W7): Messwerte der Probe aus der App, beim Ende als eine Zeile in den Bericht (godot_start.log).</summary>
-    private readonly Dictionary<string, object> _messung = [];
+    /// <summary>
+    /// A 1.67.4 (EE-W7): Messwerte der Probe aus der App, als eine Zeile in den Bericht (godot_start.log). A 1.67.6 (EE-W8 A4): als
+    /// JsonObject (ohne Reflexion, auf Android sicher) und laufend ueberschrieben, nicht erst beim Ende.
+    /// </summary>
+    private readonly JsonObject _messung = [];
+
+    /// <summary>A 1.67.6 (EE-W8): Kennung dieses Laufs; die laufende Messzeile wird ueber sie gefunden und ersetzt.</summary>
+    private readonly string _lauf = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds().ToString(CultureInfo.InvariantCulture);
+
+    private readonly object _schreibSperre = new();
+    private volatile bool _schreibtGerade;
+    private double _schreibTakt;
+    private int _schreibZaehler;
+    private double _schreibMsMax;
+
+    /// <summary>A 1.67.6 (EE-W8 A3): Startbildschirm und Lernseite (beide bleiben gebaut, Zurueck schaltet um).</summary>
+    private Control? _start, _lernSeite;
+
+    /// <summary>A 1.67.6 (EE-W8 A1): der Knopf "Zurueck zur App" der zuletzt gebauten Seite (fuer die Emulator-Probe: Lage in Bildpunkten).</summary>
+    private Button? _zurueckKnopf;
+
+    /// <summary>A 1.67.6 (EE-W8 A5): Bildlauf des Fragen-Lernens, gemessen in <see cref="_Process"/>.</summary>
+    private ScrollContainer? _rollen;
+    private readonly GodotTeil.RollMessung _rollMessung = new();
+
+    /// <summary>
+    /// A 1.67.6 (EE-W8 A5): wie viele Fingerdruecke und wie viele Bildpunkte Fingerzug Godot bekommen hat (nur gezaehlt, nichts
+    /// behandelt). So trennt die Messzeile "der Finger kam nicht an" von "der Finger kam an, aber der Bildlauf bewegte sich nicht".
+    /// </summary>
+    private int _beruehrungen;
+    private double _zugPx;
 
     private readonly List<double> _bilderJeS = [];
     private double _sekunde;
@@ -323,15 +476,127 @@ public partial class LernStart : Control
         return t is { Length: 3 } && t.All(x => x.Length > 0) ? Farbwelt.Berechne(t[0], t[1], t[2]) : null;
     }
 
-    /// <summary>A 1.67.4 (EE-W7): Zurueck-Taste oder Fenster schliessen beendet die Probe; vorher Messzeile und Ende fuer die App.</summary>
+    /// <summary>
+    /// A 1.67.4 (EE-W7): Fenster schliessen beendet die Probe. A 1.67.6 (EE-W8 A3): die Zurueck-Taste und -Geste blaettert wie
+    /// in der App eine Seite zurueck (Fragen-Lernen -> Startbildschirm); auf dem Startbildschirm beendet sie die Probe.
+    /// </summary>
+    public override void _Input(InputEvent e)
+    {
+        if (e is InputEventScreenTouch { Pressed: true } t)
+        {
+            _beruehrungen++;
+            if (_appOrdner is not null && _beruehrungen <= 20)
+            {
+                // A 1.67.6 (EE-W8 A5): welches Control den Finger bekommt und ob er bis zum Bildlauf durchgereicht wird
+                GD.Print("LERNPROBE beruehrung " + (int)t.Position.X + " " + (int)t.Position.Y + " kette " + Kette(t.Position));
+            }
+        }
+        else if (e is InputEventScreenDrag d)
+        {
+            _zugPx += d.Relative.Length();
+        }
+    }
+
+    /// <summary>
+    /// Nur Probe: das oberste sichtbare Control unter dem Punkt (wie Godot es fuer den Finger waehlt: spaetere Kinder liegen oben,
+    /// Filter "Ignore" zaehlt nicht) und seine Eltern bis zum ersten ScrollContainer, je "Typ:Filter".
+    /// </summary>
+    private string Kette(Vector2 punkt)
+    {
+        Control? Treffer(Control c)
+        {
+            if (!c.IsVisibleInTree() || (c.ClipContents && !c.GetGlobalRect().HasPoint(punkt)))
+            {
+                return null;
+            }
+            for (var i = c.GetChildCount() - 1; i >= 0; i--)
+            {
+                if (c.GetChild(i) is Control k && Treffer(k) is { } tief)
+                {
+                    return tief;
+                }
+            }
+            return c.MouseFilter != MouseFilterEnum.Ignore && c.GetGlobalRect().HasPoint(punkt) ? c : null;
+        }
+        var teile = new List<string>();
+        for (Node? n = Treffer(this); n is Control c && teile.Count < 12; n = n.GetParent())
+        {
+            teile.Add(c.GetType().Name + ":" + c.MouseFilter);
+            if (c is ScrollContainer)
+            {
+                break;
+            }
+        }
+        return string.Join(" > ", teile);
+    }
+
     public override void _Notification(int what)
     {
-        if (_appOrdner is not null && what is (int)NotificationWMGoBackRequest or (int)NotificationWMCloseRequest)
+        if (_appOrdner is null)
+        {
+            return;
+        }
+        if (what == (int)NotificationWMGoBackRequest)
+        {
+            GD.Print("LERNPROBE zurueck_taste seite=" + (LernenSichtbar ? "lernen" : "start"));
+            EineSeiteZurueck();
+        }
+        else if (what == (int)NotificationWMCloseRequest)
         {
             Beenden();
         }
     }
 
+    private bool LernenSichtbar => _lernSeite is { Visible: true } && _start is not { Visible: true };
+
+    /// <summary>A 1.67.6 (EE-W8 A3): eine Seite zurueck; auf dem Startbildschirm das Ende der Probe.</summary>
+    private void EineSeiteZurueck()
+    {
+        if (_lernSeite is not null && _start is not null && LernenSichtbar)
+        {
+            SeiteZeigen(lernen: false);
+            return;
+        }
+        Beenden();
+    }
+
+    private void SeiteZeigen(bool lernen)
+    {
+        _lernSeite!.Visible = lernen;
+        _start!.Visible = !lernen;
+        GD.Print("LERNPROBE seite=" + (lernen ? "lernen" : "start"));
+    }
+
+    /// <summary>
+    /// A 1.67.6 (EE-W8 A1, vorlaeufig, nur in der Probe): Knopf "Zurueck zur App" oben auf jeder Seite der Probe. Ein Druck schreibt
+    /// die Messzeile und beendet die Probe; die App ist wieder da. Ohne App (Befehlszeile) endet nur das Programm.
+    /// </summary>
+    private Button ZurueckZurAppKnopf()
+    {
+        var k = AppStil.Knopf(ZurueckZurAppText, true, _palette);
+        k.CustomMinimumSize = new Vector2(0, AppStil.KnopfHoehe);
+        k.SizeFlagsVertical = SizeFlags.ShrinkCenter;
+        k.Pressed += () =>
+        {
+            GD.Print("LERNPROBE knopf zurueck_zur_app");
+            if (_appOrdner is null)
+            {
+                GetTree().Quit();
+                return;
+            }
+            Beenden();
+        };
+        _zurueckKnopf = k;
+        return k;
+    }
+
+    /// <summary>A 1.67.6 (EE-W8 A1): Beschriftung des Knopfs (eindeutig, Vorschlag der Weisung), gleich dem Hinweis in den Optionen der App.</summary>
+    public const string ZurueckZurAppText = GodotTeil.LernProbeTexte.ZurueckZurApp;
+
+    /// <summary>
+    /// Ende der Probe aus der App: Messzeile in den Bericht, Ende-Datei fuer die App, Programmende. A 1.67.6 (EE-W8): jeder Schritt
+    /// fuer sich abgesichert; das Programmende kommt immer (vorher konnte ein Fehler beim Schreiben das Ende verhindern).
+    /// </summary>
     private void Beenden()
     {
         if (_beendet || _appOrdner is not { } ordner)
@@ -339,6 +604,39 @@ public partial class LernStart : Control
             return;
         }
         _beendet = true;
+        try
+        {
+            var zeile = MessZeile(ende: true);
+            lock (_schreibSperre)
+            {
+                GodotTeil.GodotStartLog.Ersetzen(ordner, Kennung, "Lern-Probe " + zeile);
+            }
+            GD.Print("LERNPROBE ende " + zeile);
+        }
+        catch (Exception f)
+        {
+            GD.PrintErr("LERNPROBE ende_fehler messzeile " + f.GetType().Name + ": " + f.Message);
+        }
+        try
+        {
+            GodotTeil.Austausch.Schreiben(Path.Combine(ordner, GodotTeil.Austausch.EndeDatei), DateTimeOffset.UtcNow.ToUnixTimeMilliseconds().ToString(CultureInfo.InvariantCulture));
+        }
+        catch (Exception f)
+        {
+            GD.PrintErr("LERNPROBE ende_fehler ende_datei " + f.GetType().Name + ": " + f.Message);
+        }
+        GetTree().Quit();
+    }
+
+    /// <summary>Teil jeder Messzeile dieses Laufs, ueber den <see cref="GodotTeil.GodotStartLog.Ersetzen"/> sie wiederfindet.</summary>
+    private string Kennung => "\"lauf\":\"" + _lauf + "\"";
+
+    /// <summary>Messzeile (JSON, eine Zeile) mit allen Werten bis jetzt; <paramref name="ende"/> = sauberes Ende der Probe.</summary>
+    private string MessZeile(bool ende)
+    {
+        _messung["lauf"] = _lauf;
+        _messung["stand"] = ende ? "ende" : "laufend";
+        _messung["sekunden_seit_start"] = Math.Round(SeitStart / 1000, 1);
         _messung["system"] = OS.GetName() + " " + OS.GetVersion();
         _messung["grafik"] = RenderingServer.GetVideoAdapterName();
         _messung["skala"] = Math.Round(GetWindow().ContentScaleFactor, 2);
@@ -350,17 +648,60 @@ public partial class LernStart : Control
             _messung["bilder_je_s_min"] = Math.Round(_bilderJeS.Min(), 1);
             _messung["sekunden"] = _bilderJeS.Count;
         }
+        _rollMessung.Eintragen(_messung);
+        _messung["beruehrungen"] = _beruehrungen;
+        _messung["zug_px"] = (long)_zugPx;
+        _messung["schreiben_n"] = _schreibZaehler;
+        _messung["schreiben_ms_max"] = Math.Round(_schreibMsMax, 1);
+        return _messung.ToJsonString();
+    }
+
+    /// <summary>
+    /// A 1.67.6 (EE-W8 A4): Messzeile laufend sichern. Die Zeile entsteht im Hauptfaden (wenige Werte), geschrieben wird in einem
+    /// Hintergrund-Faden, damit kein Bild auf die Platte wartet; laeuft noch ein Schreiben, faellt dieser Takt aus.
+    /// </summary>
+    private void LaufendSchreiben()
+    {
+        if (_beendet || _appOrdner is not { } ordner || _schreibtGerade)
+        {
+            return;
+        }
+        string zeile;
         try
         {
-            GodotTeil.GodotStartLog.Anhaengen(ordner, "Lern-Probe " + JsonSerializer.Serialize(_messung));
-            GodotTeil.Austausch.Schreiben(Path.Combine(ordner, GodotTeil.Austausch.EndeDatei), DateTimeOffset.UtcNow.ToUnixTimeMilliseconds().ToString(CultureInfo.InvariantCulture));
+            zeile = MessZeile(ende: false);
         }
-        catch (Exception f) when (f is IOException or UnauthorizedAccessException)
+        catch (Exception f)
         {
-            GD.PrintErr("LERNPROBE ende_fehler " + f.Message);
+            GD.PrintErr("LERNPROBE laufend_fehler " + f.GetType().Name + ": " + f.Message);
+            return;
         }
-        GD.Print("LERNPROBE ende " + JsonSerializer.Serialize(_messung));
-        GetTree().Quit();
+        _schreibtGerade = true;
+        var kennung = Kennung;
+        _ = Task.Run(() =>
+        {
+            var uhr = Stopwatch.StartNew();
+            try
+            {
+                lock (_schreibSperre)
+                {
+                    if (!_beendet)
+                    {
+                        GodotTeil.GodotStartLog.Ersetzen(ordner, kennung, "Lern-Probe " + zeile);
+                        _schreibZaehler++;
+                    }
+                }
+            }
+            catch (Exception f) when (f is IOException or UnauthorizedAccessException)
+            {
+                GD.PrintErr("LERNPROBE laufend_fehler " + f.Message);
+            }
+            finally
+            {
+                _schreibMsMax = Math.Max(_schreibMsMax, uhr.Elapsed.TotalMilliseconds);
+                _schreibtGerade = false;
+            }
+        });
     }
 
     /// <summary>
@@ -377,6 +718,18 @@ public partial class LernStart : Control
                 _sekunde -= 1;
                 _bilderJeS.Add(Engine.GetFramesPerSecond());
             }
+            _schreibTakt += delta;
+            if (_schreibTakt >= 5)
+            {
+                _schreibTakt = 0;
+                LaufendSchreiben();
+            }
+        }
+        if (_rollen is { } rollen && rollen.IsVisibleInTree())
+        {
+            var vp = GetViewport().GetViewportRid();
+            _rollMessung.Bild(rollen.ScrollVertical, delta, (int)Performance.GetMonitor(Performance.Monitor.RenderTotalDrawCallsInFrame),
+                RenderingServer.ViewportGetMeasuredRenderTimeCpu(vp), RenderingServer.ViewportGetMeasuredRenderTimeGpu(vp));
         }
         if (!DisplayServer.HasFeature(DisplayServer.Feature.VirtualKeyboard))
         {
@@ -472,7 +825,18 @@ public partial class LernStart : Control
         karten.AddChild(StartKarte("SPIEL", "Spielen", "Die Stadt erkunden und Aufgaben lösen", spielen));
         stapel.AddChild(karten);
         lernen.CallDeferred(Control.MethodName.GrabFocus);
-        return flaeche;
+        // A 1.67.6 (EE-W8 A1): "Zurueck zur App" oben rechts ueber dem Startbildschirm, mittig zur Logo-Zeile (Rand 16, Logo 34 hoch),
+        // ohne Bildlauf erreichbar; liegt ueber der Flaeche, damit der Startbildschirm sonst unveraendert bleibt
+        var huelle = new Control { MouseFilter = MouseFilterEnum.Ignore };
+        huelle.SetAnchorsPreset(LayoutPreset.FullRect);
+        huelle.AddChild(flaeche);
+        var knopf = ZurueckZurAppKnopf();
+        huelle.AddChild(knopf);
+        knopf.SetAnchorsPreset(LayoutPreset.TopRight);
+        knopf.GrowHorizontal = GrowDirection.Begin;
+        knopf.OffsetRight = -16;
+        knopf.OffsetTop = 16 + 34 / 2 - AppStil.KnopfHoehe / 2;
+        return huelle;
     }
 
     /// <summary>Karte mit Kopf wie Schrift.KopfKarte (Strich 4 x 14 accent, Titel 11 fett accent), Symbol 40, Titel 16 fett, Zeile 12 muted, Knopf.</summary>

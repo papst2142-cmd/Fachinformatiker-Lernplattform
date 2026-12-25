@@ -311,6 +311,29 @@ public static class GodotStartLog
         alt.Add(zeile.ReplaceLineEndings(" | "));
         Austausch.Schreiben(pfad, string.Join("\n", alt.Skip(Math.Max(0, alt.Count - ZeilenMax))) + "\n");
     }
+
+    /// <summary>
+    /// A 1.67.6 (Weisung EE-W8 A4): ersetzt die letzte Zeile, die <paramref name="kennung"/> enthaelt, durch <paramref name="zeile"/>;
+    /// gibt es keine, wird <paramref name="zeile"/> angehaengt wie bei <see cref="Anhaengen"/>. So schreibt die Lern-Probe ihre
+    /// Messzeile laufend neu, ohne dass der Bericht je Lauf mehr als eine Zeile bekommt. Schreiben wie immer ueber
+    /// <see cref="Austausch.Schreiben"/> (erst neue Datei, dann umbenennen): ein hartes Ende laesst die alte oder die neue Datei.
+    /// </summary>
+    public static void Ersetzen(string ordner, string kennung, string zeile)
+    {
+        var pfad = Path.Combine(ordner, DateiName);
+        var alt = Austausch.Lesen(pfad)?.Split('\n', StringSplitOptions.RemoveEmptyEntries).ToList() ?? [];
+        var neu = zeile.ReplaceLineEndings(" | ");
+        var i = alt.FindLastIndex(z => z.Contains(kennung, StringComparison.Ordinal));
+        if (i >= 0)
+        {
+            alt[i] = neu;
+        }
+        else
+        {
+            alt.Add(neu);
+        }
+        Austausch.Schreiben(pfad, string.Join("\n", alt.Skip(Math.Max(0, alt.Count - ZeilenMax))) + "\n");
+    }
 }
 
 /// <summary>

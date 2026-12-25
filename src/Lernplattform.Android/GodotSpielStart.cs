@@ -18,6 +18,9 @@ internal static class GodotSpielStart
 
     private static int _probeGestartet;
 
+    /// <summary>Nur Emulator-Probe (letzte Runde der Lern-Probe): Systemleisten wie im Spiel (Gegenprobe der Zurueck-Geste).</summary>
+    private static bool LeistenAltFuerGegenprobe;
+
     /// <summary>
     /// Emulator-Probe (CI, Lauf godot_spiel): Start mit <c>--ei godot_runden n</c> spielt n Runden App -> Godot -> App von
     /// selbst (Godot endet je Runde nach 8 s wie "Zurueck"); Zeilen "LPSPIEL runde=..." im Systemprotokoll. Die letzte Runde
@@ -27,6 +30,13 @@ internal static class GodotSpielStart
     public static void Probe(Activity a)
     {
         var n = a.Intent?.GetIntExtra("godot_runden", 0) ?? 0;
+        // A 1.67.6 (Weisung EE-W8 A3/A4): Emulator-Probe der Lern-Probe wie aus den Optionen (Uebergabe lern_probe)
+        var lern = a.Intent?.GetIntExtra("godot_lernprobe", 0) ?? 0;
+        if (lern > 0)
+        {
+            LernProbeRunden(lern);
+            return;
+        }
         // nur einmal je App-Prozess: wird die MainActivity neu erzeugt (Lauf 48150110545: zwei Probe-Schleifen, "Runden: 4 von 3"),
         // liefe sonst eine zweite Schleife mit
         if (n > 0 && Interlocked.Exchange(ref _probeGestartet, 1) == 1)
@@ -65,6 +75,45 @@ internal static class GodotSpielStart
                 await Task.Delay(3000).ConfigureAwait(false);
             }
             global::Android.Util.Log.Info("LPSPIEL", $"probe_fertig runden={n}");
+        });
+    }
+
+    /// <summary>
+    /// A 1.67.6 (Weisung EE-W8 A3/A4, nur Probe-APK der CI): Start mit <c>--ei godot_lernprobe n</c> oeffnet n-mal die Lern-Probe
+    /// wie Optionen &gt; „Probe: Lernen in Godot (Messung)“ (Uebergabe mit der Farbwelt, ohne Zeitgrenze). Beendet wird sie von
+    /// aussen (werkzeuge/godot/lernprobe_emulator.sh: Zurueck-Taste, Geste, Knopf, hartes Ende). Je Runde eine Zeile
+    /// "LPSPIEL lernprobe_runde=..." mit Dauer, Ende-Datei und der Messzeile der Probe aus godot_start.log.
+    /// </summary>
+    private static void LernProbeRunden(int n)
+    {
+        if (Interlocked.Exchange(ref _probeGestartet, 1) == 1 || !Lernplattform.Spiel.Godot.GodotStart.Verfuegbar)
+        {
+            global::Android.Util.Log.Error("LPSPIEL", "lernprobe_nicht_gestartet");
+            return;
+        }
+        Zusatz = [];
+        _ = Task.Run(async () =>
+        {
+            await Task.Delay(15000).ConfigureAwait(false);
+            var daten = Core.Daten.Ablage.Datenordner();
+            var version = typeof(GodotSpielStart).Assembly.GetName().Version?.ToString(3) ?? "";
+            var farbwelt = string.Join("|", Core.Design.Farbwelt.Hell, Core.Design.Farbwelt.StandardGrundfarbe, Core.Design.Farbwelt.StandardHintergrund);
+            for (var r = 1; r <= n; r++)
+            {
+                // letzte Runde: Gegenprobe der Zurueck-Geste mit den Systemleisten wie im Spiel (A 1.67.4)
+                LeistenAltFuerGegenprobe = r == n;
+                var uhr = System.Diagnostics.Stopwatch.StartNew();
+                var u = Lernplattform.Spiel.Godot.GodotFarben.MitRingFarben(new GodotTeil.Uebergabe("niedrig", "2026-12-08", "Handy", version)) with { LernProbe = farbwelt };
+                global::Android.Util.Log.Info("LPSPIEL", $"lernprobe_start runde={r}");
+                var (rueck, gestartet) = await Lernplattform.Spiel.Godot.GodotStart.RundeMitStart(daten, u).ConfigureAwait(false);
+                var ordner = GodotTeil.Austausch.Ordner(daten);
+                var log = GodotTeil.Austausch.Lesen(Path.Combine(ordner, GodotTeil.GodotStartLog.DateiName)) ?? "";
+                var zeile = log.Split('\n').LastOrDefault(z => z.StartsWith("Lern-Probe ", StringComparison.Ordinal)) ?? "-";
+                global::Android.Util.Log.Info("LPSPIEL", $"lernprobe_runde={r} ms={uhr.ElapsedMilliseconds} gestartet={gestartet} ende={File.Exists(Path.Combine(ordner, GodotTeil.Austausch.EndeDatei))} rueckgabe={(rueck is null ? "-" : "ja")}");
+                global::Android.Util.Log.Info("LPSPIEL", $"lernprobe_messzeile runde={r} {zeile}");
+                await Task.Delay(3000).ConfigureAwait(false);
+            }
+            global::Android.Util.Log.Info("LPSPIEL", $"probe_fertig lernprobe={n}");
         });
     }
 
@@ -150,7 +199,10 @@ internal static class GodotSpielStart
         var i = new Intent();
         i.SetClassName(app, Activity);
         i.AddFlags(ActivityFlags.NewTask);
-        i.PutExtra("command_line_params", (string[])[GodotTeil.Austausch.Schalter, ordner, .. Zusatz]);
+        // A 1.67.6 (Weisung EE-W8 A3): Lern-Probe (Uebergabe lern_probe) -> Systemleisten wie in der App (Spiel.java, Zurueck-Geste)
+        var lernProbe = GodotTeil.Uebergabe.Lesen(GodotTeil.Austausch.Lesen(Path.Combine(ordner, GodotTeil.Austausch.UebergabeDatei))) is { LernProbe.Length: > 0 };
+        string[] wieApp = lernProbe && !LeistenAltFuerGegenprobe ? ["--leisten-wie-app"] : [];
+        i.PutExtra("command_line_params", (string[])[GodotTeil.Austausch.Schalter, ordner, .. Zusatz, .. wieApp]);
         app.StartActivity(i);
         var ende = Path.Combine(ordner, GodotTeil.Austausch.EndeDatei);
         var uhr = System.Diagnostics.Stopwatch.StartNew();

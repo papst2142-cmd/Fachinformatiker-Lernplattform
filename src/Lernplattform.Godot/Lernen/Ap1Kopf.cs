@@ -9,14 +9,15 @@ namespace Lernplattform.GodotLernen;
 /// EE-W6 F6 (Tablet-Weg wie die App): Kopf ueber dem eingebetteten Pruefungstrainer in AP1, wie
 /// <c>PruefungsteilSeite.RahmenKopf</c> der App: Segment-Leiste "AP1 / 20 % | AP2 / 80 %", Pillen "Üben | Prüfen" und die
 /// Zurück-Zeile "← Zurück  AP1 · Prüfungsfragen" (Stapel mit Abstand 12, Rand 16/4/16/4). Steht fest ueber dem Bildlauf des
-/// Trainers wie in der App (DockPanel oben). Nur Anzeige: die Knoepfe fuehren in der Probe nirgends hin.
+/// Trainers wie in der App (DockPanel oben). Nur Anzeige: die Knoepfe fuehren in der Probe nirgends hin, ausser "← Zurück" (A 1.67.6, EE-W8 A3: zum Startbildschirm).
 /// </summary>
 internal static class Ap1Kopf
 {
     /// <summary>Breite der Segment-Leiste am PC und Tablet (SegmentLeiste.BreiteHoechstens, Seite ab 600 breit).</summary>
     private const int SegmentBreite = 420;
 
-    public static Control Bauen(Palette p, Fachrichtung fr)
+    /// <param name="zurueck">A 1.67.6 (EE-W8 A3): "← Zurück" blaettert eine Seite zurueck (in der Probe zum Startbildschirm).</param>
+    public static Control Bauen(Palette p, Fachrichtung fr, Action? zurueck = null)
     {
         var flaeche = new PanelContainer();
         flaeche.AddThemeStyleboxOverride("panel", new StyleBoxFlat { BgColor = AppStil.F(p, "bg") });
@@ -36,7 +37,7 @@ internal static class Ap1Kopf
         kopf.AddChild(Segment(p, fr.Bereich("ap1").Gewicht, ap2));
         kopf.AddChild(FragenLernen.Pillen(p, [(Pruefungsteile.Ueben, Pruefungsteile.Ueben), (Pruefungsteile.Pruefen, Pruefungsteile.Pruefen)], Pruefungsteile.Ueben));
         kopf.AddChild(ZurueckZeile(p, Beschriftungen.Einsetzen(Pruefungsteile.ZurueckTitel,
-            Pruefungsteile.BereichKurz(Pruefungsteile.Teil1), Pruefungsteile.Pruefungsfragen)));
+            Pruefungsteile.BereichKurz(Pruefungsteile.Teil1), Pruefungsteile.Pruefungsfragen), zurueck));
         return flaeche;
     }
 
@@ -83,12 +84,17 @@ internal static class Ap1Kopf
     }
 
     /// <summary>Zurück-Zeile der App: Knopf "← Zurück" (wie "Session abbrechen", Rand rechts 12), daneben der Titel 14 fett text_soft.</summary>
-    private static Control ZurueckZeile(Palette p, string titel)
+    private static Control ZurueckZeile(Palette p, string titel, Action? zurueck)
     {
         var zeile = new HBoxContainer();
         zeile.AddThemeConstantOverride("separation", 12);
         var knopf = AppStil.Knopf("← " + Pruefungsteile.Zurueck, false, p);
         knopf.AccessibilityName = Pruefungsteile.Zurueck;
+        knopf.Pressed += () =>
+        {
+            GD.Print("LERNPROBE knopf zurueck_oben");
+            zurueck?.Invoke();
+        };
         knopf.SizeFlagsVertical = Control.SizeFlags.ShrinkCenter;
         zeile.AddChild(knopf);
         var text = AppStil.Zeile(titel, AppStil.Normal, true, AppStil.F(p, "text_soft"));

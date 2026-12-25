@@ -1,25 +1,22 @@
-Neu im Spiel: Steuern mit einem Controller (Gamepad), frei belegbar.
+Messversion: die Probe des künftigen Lernteils lässt sich jetzt sicher wieder verlassen, und ihre Messwerte gehen nicht mehr verloren.
 
-- Ein angesteckter Controller (zum Beispiel für Xbox oder PlayStation) steuert jetzt das Spiel: der linke Stick lässt die Figur gehen, der rechte bewegt die Kamera. Die Sticks lassen sich tauschen.
-- Ab Werk belegt: A = Handlung hier (Tür, Bus, Gegenstand), B = Zurück, X = Springen, Y = Hinweis, Schulter links und rechts = drehen, Start = Aufträge öffnen, Abzug links = näher heran, Abzug rechts = weiter weg, linken Stick drücken = ducken und wieder aufstehen, rechten Stick drücken = Ich-Sicht ein und aus.
-- Jeden Knopf kannst du selbst belegen: in der Übersicht des Spiels unter „Steuerung“ auf „Controller belegen“, bei einer Aufgabe „Belegen“ wählen und den gewünschten Knopf drücken. „Zurücksetzen“ stellt die Belegung ab Werk wieder her. Die Seite lässt sich auch mit dem Controller bedienen (Steuerkreuz wählt, A drückt, B geht zurück).
-- In den Optionen der Lernplattform steht unter der Tastenbelegung, wie der Controller gerade belegt ist, mit einem Knopf zum Zurücksetzen.
-- Lässt das Spiel den Fokus los, öffnet sich das Handy oder wird der Controller abgezogen, bleibt kein Knopf „hängen“.
-- „Bericht senden“ misst jetzt zusätzlich, wie viel Arbeit das Bild kostet. Die Messung beim Durchsehen durch Häuser bleibt: die kleine Anzeige oben im Bild zeigt weiter, welche Zeichenart gerade läuft.
-- So hilfst du bei der Messung am Tablet: Spiel starten, draußen zu einem Haus gehen und hinsehen, bis oben „Messung Durchsicht AN“ steht, etwa 10 Sekunden stehen bleiben, dann wegsehen, bis „AUS“ steht. Das wiederholen, bis die Anzeige jeden Weg (zum Beispiel „von 5“) mindestens zwei Mal gezeigt hat. Ist ein Controller da: anstecken, gehen, umsehen und in „Controller belegen“ einen Knopf umbelegen und ausprobieren. Danach zurück zur Lernplattform und „Bericht senden“.
-- Lernstand und Spielstände bleiben erhalten.
+- Oben rechts auf jeder Seite der Probe steht der Knopf „Zurück zur App“. Ein Druck beendet die Probe, und die gewohnte App ist sofort wieder da.
+- „Programm beenden“ in der Seitenleiste der Probe beendet sie ebenso.
+- „← Zurück“ oben und die Zurück-Geste gehen wie in der App eine Seite zurück; auf dem Startbildschirm „Lernen | Spielen“ beenden sie die Probe.
+- Die Probe sichert ihre Messwerte schon während der Benutzung alle paar Sekunden. Auch wenn sie einmal hart beendet werden muss, stehen Startzeiten, Bilder je Sekunde und die Bildzeiten beim Scrollen danach in „Bericht senden“.
+- Die App selbst, das Spiel und der Lernstand bleiben unverändert.
 
 ### Herunterladen
 
-**Fachinformatiker Lernplattform A 1.67.5**: privates Lernprogramm für die Ausbildung Fachinformatiker/in (Alphaversion „A“). Copyright Nico H, alle Rechte vorbehalten (siehe `LICENSE.txt`).
+**Fachinformatiker Lernplattform A 1.67.6**: privates Lernprogramm für die Ausbildung Fachinformatiker/in (Alphaversion „A“). Copyright Nico H, alle Rechte vorbehalten (siehe `LICENSE.txt`).
 
 ## Welche Datei für welches Gerät?
 
 - **Windows:** `Fachinformatiker-Lernplattform-win-Setup.exe` herunterladen und starten. Das Programm ist nicht digital signiert. Erscheint „Der Computer wurde durch Windows geschützt“, auf „Weitere Informationen“ und dann „Trotzdem ausführen“ klicken.
-- **Linux:** `Fachinformatiker-Lernplattform-A-1.67.5-AppImage.tar.gz` herunterladen und entpacken, dann `Fachinformatiker-Lernplattform.AppImage` doppelklicken. Die einzelne Datei `Fachinformatiker-Lernplattform.AppImage` braucht das Update im Programm; lädst du sie direkt, fehlt ihr das Recht „Als Programm ausführen“.
-- **Android** (64-Bit, arm64-v8a): `Fachinformatiker-Lernplattform-A-1.67.5-android-arm64.apk` am Handy herunterladen und öffnen. Android fragt, ob der Browser Apps installieren darf.
-- **macOS mit Apple-Chip (M1 bis M4):** `Fachinformatiker-Lernplattform-A-1.67.5-osx-arm64.pkg`. Nicht signiert: nach dem ersten Öffnen unter „Systemeinstellungen“ → „Datenschutz & Sicherheit“ „Dennoch öffnen“ wählen. Neue Versionen kommen danach über das Update im Programm („Optionen“ → „Updates“).
-- **macOS mit Intel-Prozessor (macOS 14 oder neuer):** `Fachinformatiker-Lernplattform-A-1.67.5-osx-x64.pkg`. Nicht signiert: nach dem ersten Öffnen unter „Systemeinstellungen“ → „Datenschutz & Sicherheit“ „Dennoch öffnen“ wählen. Neue Versionen kommen danach über das Update im Programm („Optionen“ → „Updates“).
+- **Linux:** `Fachinformatiker-Lernplattform-A-1.67.6-AppImage.tar.gz` herunterladen und entpacken, dann `Fachinformatiker-Lernplattform.AppImage` doppelklicken. Die einzelne Datei `Fachinformatiker-Lernplattform.AppImage` braucht das Update im Programm; lädst du sie direkt, fehlt ihr das Recht „Als Programm ausführen“.
+- **Android** (64-Bit, arm64-v8a): `Fachinformatiker-Lernplattform-A-1.67.6-android-arm64.apk` am Handy herunterladen und öffnen. Android fragt, ob der Browser Apps installieren darf.
+- **macOS mit Apple-Chip (M1 bis M4):** `Fachinformatiker-Lernplattform-A-1.67.6-osx-arm64.pkg`. Nicht signiert: nach dem ersten Öffnen unter „Systemeinstellungen“ → „Datenschutz & Sicherheit“ „Dennoch öffnen“ wählen. Neue Versionen kommen danach über das Update im Programm („Optionen“ → „Updates“).
+- **macOS mit Intel-Prozessor (macOS 14 oder neuer):** `Fachinformatiker-Lernplattform-A-1.67.6-osx-x64.pkg`. Nicht signiert: nach dem ersten Öffnen unter „Systemeinstellungen“ → „Datenschutz & Sicherheit“ „Dennoch öffnen“ wählen. Neue Versionen kommen danach über das Update im Programm („Optionen“ → „Updates“).
 - Die übrigen Dateien (`.nupkg`, `RELEASES…`, `releases.*.json`) braucht das Update im Programm. Lizenzen der Fremdbestandteile: `THIRD_PARTY_NOTICES.txt` (Übersicht) und `THIRD_PARTY_LICENSES.txt` (volle Texte).
 
 ## Prüfsummen (SHA-256)

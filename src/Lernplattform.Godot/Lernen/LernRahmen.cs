@@ -16,9 +16,16 @@ internal sealed partial class LernRahmen : HBoxContainer
 {
     private readonly Palette _p;
 
-    public LernRahmen(Palette p, Kopftitel kopf, Control seite, string? markiert = null)
+    /// <summary>A 1.67.6 (EE-W8 A2): "Programm beenden" in der Seitenleiste (in der Probe: Ende der Probe, zurueck in die App).</summary>
+    private readonly Action? _beenden;
+
+    /// <summary>A 1.67.6 (EE-W8 A1): <paramref name="kopfZusatz"/> steht rechts in der Kopfleiste vor Hilfe und Lupe (Knopf
+    /// "Zurueck zur App", immer ohne Bildlauf sichtbar).</summary>
+    public LernRahmen(Palette p, Kopftitel kopf, Control seite, string? markiert = null, Control? kopfZusatz = null, Action? beenden = null)
     {
         _p = p;
+        _beenden = beenden;
+        _kopfZusatz = kopfZusatz;
         SetAnchorsPreset(LayoutPreset.FullRect);
         AddThemeConstantOverride("separation", 0);
         AddChild(Seitenleiste(markiert));
@@ -29,6 +36,11 @@ internal sealed partial class LernRahmen : HBoxContainer
         rechts.AddChild(seite);
         AddChild(rechts);
     }
+
+    private readonly Control? _kopfZusatz;
+
+    /// <summary>A 1.67.6 (EE-W8 A2): "Programm beenden" (fuer die Emulator-Probe: Lage in Bildpunkten).</summary>
+    public Button? BeendenKnopf { get; private set; }
 
     private Color F(string n) => AppStil.F(_p, n);
 
@@ -67,7 +79,14 @@ internal sealed partial class LernRahmen : HBoxContainer
         {
             untenStapel.AddChild(Eintrag(z, z.Id == markiert));
         }
-        untenStapel.AddChild(Eintrag(new LeistenZeile(LeistenArt.Eintrag, Pruefungsteile.Beenden, Navigation.ProgrammBeenden), false));
+        var beenden = Eintrag(new LeistenZeile(LeistenArt.Eintrag, Pruefungsteile.Beenden, Navigation.ProgrammBeenden), false);
+        beenden.Pressed += () =>
+        {
+            Godot.GD.Print("LERNPROBE knopf programm_beenden");
+            _beenden?.Invoke();
+        };
+        untenStapel.AddChild(beenden);
+        BeendenKnopf = beenden;
         aufbau.AddChild(unten);
         return leiste;
     }
@@ -202,6 +221,11 @@ internal sealed partial class LernRahmen : HBoxContainer
         }
         krumen.AddChild(AppStil.Zeile(kopf.Seite, AppStil.Klein, true, F("accent")));
         zeile.AddChild(krumen);
+        if (_kopfZusatz is not null)
+        {
+            zeile.AddChild(_kopfZusatz);
+            zeile.AddChild(new Control { CustomMinimumSize = new Vector2(8, 0) });
+        }
         zeile.AddChild(Symbolknopf(LernSymbol.Satz(Pruefungsteile.Symbole["help"], F("text_dim"), F("accent2"), F("bg"), 24), Navigation.Hilfe));
         zeile.AddChild(Symbolknopf(LernSymbol.Pfad(LernSymbol.Lupe, F("text_dim"), 24), "Suche"));
         zeile.AddChild(new Control { CustomMinimumSize = new Vector2(6, 0) });
