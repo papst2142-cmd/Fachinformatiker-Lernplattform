@@ -42,32 +42,45 @@ public static class Anbauten
     private static void Zyl(Netz n, Vector3 p, float oben, float unten, float hoch, string farbe, Vector3 grad = default, int seiten = 8, float leuchtet = 0)
     {
         n.Mit(farbe, leuchtet).Lage = new Transform3D(Dreh(grad), p) * new Transform3D(Basis.Identity, new Vector3(0, -hoch / 2, 0));
+        var von = n.EckenZahl;
         n.Saeule(seiten, unten, Mathf.Max(oben, 0.001f), hoch);
+        Merken(n, von, "Zylinder", l =>
+        {
+            var rho = new Vector2(l.X, l.Z).Length();
+            return Mathf.Min(Mathf.Min(l.Y, hoch - l.Y), Mathf.Lerp(unten, oben, Mathf.Clamp(l.Y / hoch, 0, 1)) - rho);
+        });
     }
 
     private static void Kugel(Netz n, Vector3 p, float r, string farbe, float leuchtet = 0, Vector3? form = null)
     {
         n.Mit(farbe, leuchtet).Lage = new Transform3D(Basis.FromScale(form ?? Vector3.One), p);
+        var von = n.EckenZahl;
         n.Kugel(r, 0);
+        Merken(n, von, "Kugel", l => r - l.Length());
     }
 
     /// <summary>Ring wie Godots Torus: liegt flach, Achse nach oben, dann gedreht.</summary>
     private static void Ring(Netz n, Vector3 p, float r, float dick, string farbe, Vector3 grad = default, float leuchtet = 0, int seiten = 12, Vector3? form = null)
     {
         n.Mit(farbe, leuchtet).Lage = new Transform3D(Dreh(grad) * Basis.FromScale(form ?? Vector3.One) * new Basis(Vector3.Back, Mathf.Pi / 2), p);
+        var von = n.EckenZahl;
         n.Reif(r, dick, seiten, 4);
+        Merken(n, von, "Ring", l => dick - new Vector2(new Vector2(l.Y, l.Z).Length() - r, l.X).Length());
     }
 
     private static void Box(Netz n, Vector3 p, Vector3 g, string farbe, Vector3 grad = default, float leuchtet = 0)
     {
         n.Mit(farbe, leuchtet).Lage = new Transform3D(Dreh(grad), p);
+        var von = n.EckenZahl;
         n.Kasten(g.X, g.Y, g.Z);
+        Merken(n, von, "Kasten", l => Mathf.Min(Mathf.Min((g.X / 2) - Mathf.Abs(l.X), (g.Y / 2) - Mathf.Abs(l.Y)), (g.Z / 2) - Mathf.Abs(l.Z)));
     }
 
     /// <summary>Dreieckige Platte wie Godots Prisma: Spitze oben in der Mitte, Dicke nach vorn.</summary>
     private static void Prisma(Netz n, Vector3 p, Vector3 g, string farbe, Vector3 grad = default, float leuchtet = 0)
     {
         n.Mit(farbe, leuchtet).Lage = new Transform3D(Dreh(grad), p);
+        var von = n.EckenZahl;
         var (x, y, z) = (g.X / 2, g.Y / 2, g.Z / 2);
         Vector3 A(float s) => new(-x, -y, s * z);
         Vector3 B(float s) => new(x, -y, s * z);
@@ -78,14 +91,39 @@ public static class Anbauten
         n.Viereck(A(1), B(1), B(-1), A(-1), innen);
         n.Viereck(B(1), C(1), C(-1), B(-1), innen);
         n.Viereck(C(1), A(1), A(-1), C(-1), innen);
+        Merken(n, von, "Prisma", l => Mathf.Min(Mathf.Min(z - Mathf.Abs(l.Z), Mathf.Min(l.Y + y, y - l.Y)), (x * (y - l.Y) / (2 * y)) - Mathf.Abs(l.X)));
     }
 
     private static Vector3 V(float x, float y, float z) => new(x, y, z);
 
     // ---------- die Teile ----------
 
+    // ---------- Aufnahme fuer die Pruefung der Anbauten (AnbauPruefung, Weisung ARK-48 Punkt 3) ----------
+
+    /// <summary>Ein Grundkoerper eines Anbaus: Lage im Netz, wie tief ein Punkt (in seinen eigenen Koordinaten) in ihm steckt (positiv = innen), seine Ecken.</summary>
+    internal sealed record Stueck(string Teil, int Stufe, bool AmArm, string Form, Transform3D Lage, Func<Vector3, float> Tiefe, Vector3[] Ecken);
+
+    /// <summary>Nur waehrend der Pruefung gesetzt: hier landet jeder Grundkoerper.</summary>
+    internal static List<Stueck>? Aufnahme;
+
+    private static (string Teil, int Stufe, Netz Arm) _gerade;
+
+    private static void Merken(Netz n, int von, string form, Func<Vector3, float> tiefe)
+    {
+        if (Aufnahme is null)
+        {
+            return;
+        }
+        var ecken = Enumerable.Range(von, n.EckenZahl - von).Select(n.Ecke).Distinct().ToArray();
+        Aufnahme.Add(new Stueck(_gerade.Teil, _gerade.Stufe, ReferenceEquals(n, _gerade.Arm), form, n.Lage, tiefe, ecken));
+    }
+
+    /// <summary>Gegenprobe der Pruefung: baut die zwei Fehler, die Nico mit Testprogramm 13 sah (ARK-48 3a und 3b), wieder ein.</summary>
+    internal static bool AlteFehler;
+
     private static void Bauen(string k, int stufe, Netz b, Netz a)
     {
+        _gerade = (k, stufe, a);
         if (stufe == 2)
         {
             Zweite(k, b, a);
@@ -343,7 +381,9 @@ public static class Anbauten
     {
         // Hufeisen: ein halber Ring nach unten offen, silberne Pole an den Enden
         a.Mit(Rot).Lage = new Transform3D(new Basis(Vector3.Up, Mathf.Pi / 2), V(0, y + 0.02f, 0));
+        var von = a.EckenZahl;
         a.Reif(r, 0.08f, 12, 4, 180, 360);
+        Merken(a, von, "Hufeisen", l => Mathf.Atan2(l.Z, l.Y) > 0.01f ? -1f : 0.08f - new Vector2(new Vector2(l.Y, l.Z).Length() - r, l.X).Length());
         foreach (var x in new[] { -r, r })
         {
             Box(a, V(x, y - 0.1f, 0), V(0.16f, 0.17f, 0.16f), Silber);

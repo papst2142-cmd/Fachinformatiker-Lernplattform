@@ -13,6 +13,12 @@ public partial class Bau : Node
         var a = OS.GetCmdlineUserArgs();
         try
         {
+            if (a.Length > 1 && a[1] == "--anbauten-pruefen")
+            {
+                var funde = AnbauPruefung.Pruefen(a.Length > 2 && a[2] == "alt");
+                GetTree().Quit(funde == 0 ? 0 : 2);
+                return;
+            }
             if (a.Length > 1)
             {
                 await Fische.Umrechnen(this, a[1], (r, name) => Ablegen(a[0], r, "modelle", name));

@@ -18,6 +18,11 @@ public sealed class Netz
 
     public int Dreiecke => _ecken.Count / 3;
 
+    /// <summary>Fuer die Pruefung der Anbauten: Zahl der Ecken bisher und eine Ecke (schon in Netz-Koordinaten).</summary>
+    internal int EckenZahl => _ecken.Count;
+
+    internal Vector3 Ecke(int i) => _ecken[i];
+
     public Netz Mit(string farbe, float leuchtet = 0, float schwingt = 0)
     {
         (Farbe, Leuchtet, Schwingt) = (Color.FromHtml(farbe), leuchtet, schwingt);
