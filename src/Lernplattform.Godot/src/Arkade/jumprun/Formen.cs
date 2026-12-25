@@ -3,7 +3,7 @@ using Godot;
 namespace Lernplattform.GodotSpiel.Arkade.Jumprun;
 
 /// <summary>Einfache eigene Formen (Ping, Stromzelle, Schild) als je ein Netz mit Eckenfarben.</summary>
-internal static class Formen
+internal static partial class Formen
 {
     private static readonly Color Weiss = new("e6ebf2"), Dunkel = new("1c2740"), Tuerkis = new("25e0cf"), Gelb = new("ffb300"), Orange = new("ff6a1a");
 

@@ -59,6 +59,14 @@ internal sealed partial class Station
         "zimmer_falk" or "zimmer_tarek" or "zimmer_mira" or "zimmer_n" => (new("c9c2b6"), 6.4f),
         "kapseln" => (new("a3aec4"), 10),
         "leitstand" => (new("9c9ccf"), 5.6f),
+        "aufzugschacht" => (new("b9a46a"), 5),
+        "kabelschacht" => (new("7fa39a"), 4.5f),
+        "sortieranlage" => (new("c9a06a"), 5.4f),
+        "wurzelgrund" => (new("a8865e"), 2.7f),
+        "bewaesserung" => (new("6fa2c0"), 7),
+        "samenspeicher" => (new("c8d8e8"), 6),
+        "leitwarte" => (new("3a4258"), 0),
+        "rechenkern" => (new("8c98b0"), 4),
         _ => throw new FormatException("Unbekannter Ort: " + art),
     };
 
@@ -217,6 +225,9 @@ internal sealed partial class Station
                 break;
             case "leitstand":
                 Leitstand(o, von, bis);
+                break;
+            case "aufzugschacht" or "kabelschacht" or "sortieranlage" or "wurzelgrund" or "bewaesserung" or "samenspeicher" or "leitwarte" or "rechenkern":
+                NeuerOrt(o, von, bis);
                 break;
         }
         if (o.Decke > 0)

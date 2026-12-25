@@ -278,9 +278,12 @@ public sealed partial class Neustart : ArkadeSpiel
         _welt?.QueueFree();
         _gegner.Clear();
         _schilder.Clear();
+        _kegel.Clear();
+        _kuppel.Clear();
+        _schritt.Clear();
         _welt = new Node3D();
         AddChild(_welt);
-        var (reaktor, warm) = (_level.Stimmung == "reaktor", _level.Stimmung == "erinnerung");
+        var (reaktor, warm, notlicht) = (_level.Stimmung == "reaktor", _level.Stimmung == "erinnerung", _level.Stimmung == "dunkel");
         var himmel = new Sky { SkyMaterial = new ProceduralSkyMaterial { SkyTopColor = new("9db4e0"), SkyHorizonColor = new("6d7fa8"), GroundHorizonColor = new("3a4358"), GroundBottomColor = new("20283c"), SunAngleMax = 0 }, RadianceSize = Sky.RadianceSizeEnum.Size64 };
         _welt.AddChild(new WorldEnvironment
         {
@@ -291,13 +294,14 @@ public sealed partial class Neustart : ArkadeSpiel
                 Sky = himmel,
                 AmbientLightSource = Godot.Environment.AmbientSource.Sky,
                 AmbientLightSkyContribution = 1,
-                AmbientLightEnergy = reaktor ? 0.6f : 0.75f,
+                // Leitwarte (ARK-40): Notbetrieb, dunkel, aber als Raum lesbar; hell sind nur Bildschirme und der Kegel der Suchdrohne
+                AmbientLightEnergy = notlicht ? 0.3f : reaktor ? 0.6f : 0.75f,
                 ReflectedLightSource = Godot.Environment.ReflectionSource.Sky,
                 TonemapMode = Godot.Environment.ToneMapper.Aces,
                 TonemapExposure = 1.15f,
             },
         });
-        _welt.AddChild(new DirectionalLight3D { Position = new(-5, 10, 14), LightColor = new(warm ? "ffdca0" : "fff0d8"), LightEnergy = warm ? 1.9f : reaktor ? 1.3f : 1.5f, ShadowEnabled = false }.Blickend());
+        _welt.AddChild(new DirectionalLight3D { Position = new(-5, 10, 14), LightColor = new(warm ? "ffdca0" : "fff0d8"), LightEnergy = warm ? 1.9f : notlicht ? 0.55f : reaktor ? 1.3f : 1.5f, ShadowEnabled = false }.Blickend());
         _kamera = new Camera3D { KeepAspect = Camera3D.KeepAspectEnum.Width, Fov = 42, Far = 120 };
         _welt.AddChild(_kamera);
         var grafik = _ordner + "/grafik";
@@ -330,6 +334,11 @@ public sealed partial class Neustart : ArkadeSpiel
                 var s = new MeshInstance3D { Mesh = SicherungNetz(g, true), MaterialOverride = _station.Shader("form"), Position = new(g.Von, g.Y, 0) };
                 _welt.AddChild(s);
                 _gegner.Add((s, null, ""));
+                continue;
+            }
+            if (g.Art is "laeufer" or "schilddrohne" or "spaeher")
+            {
+                _gegner.Add((NeuerGegner(g), null, ""));
                 continue;
             }
             if (g.Art == "mine")
@@ -1042,11 +1051,12 @@ public sealed partial class Neustart : ArkadeSpiel
 
     private void GegnerZeigen(float dt)
     {
+        KuppelnZeigen();
         for (var i = 0; i < _gegner.Count; i++)
         {
             var (n, spieler, jetzt) = _gegner[i];
             var g = _lauf.Gegner[i];
-            n.Visible = Math.Abs(g.X - _lauf.X) < Sichtweite + g.Halb && !((g.IstAuge || g.IstMine) && g.Aus);
+            n.Visible = Math.Abs(g.X - _lauf.X) < Sichtweite + g.UmrissHalb && !((g.Fliegt || g.IstMine) && g.Aus);
             if (g.IstKoloss)
             {
                 (_glieder!.VisibleInstanceCount, _gelenke!.VisibleInstanceCount, _enden!.VisibleInstanceCount) = n.Visible ? (-1, -1, -1) : (0, 0, 0);
@@ -1087,6 +1097,11 @@ public sealed partial class Neustart : ArkadeSpiel
             if (g.IstRiesenauge)
             {
                 RiesenaugeZeigen(i, g, dt);
+                continue;
+            }
+            if (g.IstLaeufer || g.IstSchilddrohne || g.IstSpaeher)
+            {
+                NeuenZeigen(i, g, n, dt);
                 continue;
             }
             var schweben = g.IstAuge ? 0.12f * MathF.Sin((_zeit * 2) + i) : 0;
@@ -1303,9 +1318,16 @@ public sealed partial class Neustart : ArkadeSpiel
                 }
                 continue;
             }
-            if (Math.Abs(g.X - _lauf.X) > Sichtweite + 1 || (g.Aus && !(g.IstRoboter && !g.IstAuge)) || g.IstSicherung)
+            if (Math.Abs(g.X - _lauf.X) > Sichtweite + 1 || (g.Aus && !(g.IstRoboter && !g.Fliegt)) || g.IstSicherung)
             {
                 continue;
+            }
+            if (g.IstSchilddrohne && !g.Aus && g.Schuetzling >= 0 && _lauf.Gegner[g.Schuetzling] is { Aus: false } schuetzling)
+            {
+                // Strahl von der Drohne zur Kuppel ueber ihrem Schuetzling
+                var kuppel = new Vector3(schuetzling.X, schuetzling.Y + KuppelHoch(schuetzling), 0);
+                var drohne = _gegner[_lauf.Gegner.IndexOf(g)].Knoten.Position + new Vector3(0, -0.5f, 0);
+                Strich(drohne, kuppel, 0.06f + (0.02f * MathF.Sin(_zeit * 9)), new Color("6fd0ff"));
             }
             if (g.IstMine)
             {
@@ -1317,14 +1339,14 @@ public sealed partial class Neustart : ArkadeSpiel
                 }
                 continue;
             }
-            Schatten(g.X, _lauf.BodenUnter(g.X, g.Y), g.IstAuge ? 0.55f : g.IstRiese || g.IstKoloss ? 2.3f : g.IstRiesenauge ? 1.4f : 1.2f);
+            Schatten(g.X, _lauf.BodenUnter(g.X, g.Y), g.IstSpaeher ? 1.4f : g.IstSchilddrohne ? 0.9f : g.IstLaeufer ? 1.1f : g.IstAuge ? 0.55f : g.IstRiese || g.IstKoloss ? 2.3f : g.IstRiesenauge ? 1.4f : 1.2f);
             if (g.Feuert)
             {
                 // Ankuendigung: oranges Licht waechst an der Muendung und bleibt an, bis die Salve vorbei ist
                 var w = 1 - (g.Laedt / _werte.Ankuendigung);
-                var (dx, dy) = g.IstAuge || g.IstRiesenauge ? (g.ZielX - g.X, g.ZielY - g.Y) : g.IstKoloss ? (g.ZielX - g.X, g.ZielY - g.Y - Lauf.KolossKanone) : (g.Richtung, 0f);
+                var (dx, dy) = g.Fliegt || g.IstRiesenauge ? (g.ZielX - g.X, g.ZielY - g.Y) : g.IstKoloss ? (g.ZielX - g.X, g.ZielY - g.Y - Lauf.KolossKanone) : (g.Richtung, 0f);
                 var lang = Math.Max(0.1f, MathF.Sqrt((dx * dx) + (dy * dy)));
-                Dazu(new(g.X + (dx / lang * Math.Max(0.9f, g.Halb)), g.Y + (g.IstAuge || g.IstRiesenauge ? 0 : g.IstKoloss ? Lauf.KolossKanone : g.Kanone) + (dy / lang * Math.Max(0.9f, g.IstRiesenauge ? g.Halb : 0)), 0.75f), 0.15f + (0.45f * w), 0.15f + (0.45f * w), _zeit * 6, orange, w > 0.75f ? 2 : 0);
+                Dazu(new(g.X + (dx / lang * Math.Max(0.9f, g.Halb)), g.Y + (g.Fliegt || g.IstRiesenauge ? 0 : g.IstKoloss ? Lauf.KolossKanone : g.Kanone) + (dy / lang * Math.Max(0.9f, g.IstRiesenauge ? g.Halb : 0)), 0.75f), 0.15f + (0.45f * w), 0.15f + (0.45f * w), _zeit * 6, orange, w > 0.75f ? 2 : 0);
             }
         }
         for (var i = 0; i < _level.Dinge.Count; i++)

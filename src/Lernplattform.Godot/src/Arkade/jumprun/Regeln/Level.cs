@@ -57,7 +57,7 @@ public sealed record Level
     /// <summary>Welt 2: Pflanzen haben die Station ueberwuchert (nur Bild).</summary>
     public bool Bewuchs { get; init; }
 
-    /// <summary>Grundlicht: leer = Station, <c>reaktor</c> = dunkler und roetlich, <c>erinnerung</c> = von Anfang an alles hell und warm (nur Bild).</summary>
+    /// <summary>Grundlicht: leer = Station, <c>reaktor</c> = dunkler und roetlich, <c>erinnerung</c> = von Anfang an alles hell und warm, <c>dunkel</c> = Notbetrieb der Leitwarte (nur Bild).</summary>
     public string Stimmung { get; init; } = "";
 
     /// <summary>Bonuslevel: diese Zeit (s) gilt es zu schlagen; 0 = keine.</summary>

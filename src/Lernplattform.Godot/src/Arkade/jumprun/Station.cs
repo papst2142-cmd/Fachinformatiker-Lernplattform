@@ -103,6 +103,15 @@ internal sealed partial class Station : Node3D
         foreach (var k in level.Kisten)
         {
             Unter(k.X);
+            if (OrtBei(k.X).Art == "leitwarte")
+            {
+                Deckung(k);
+            }
+            if (OrtBei(k.X).Art == "rechenkern")
+            {
+                Schrank(k);
+                continue;
+            }
             for (var i = 0; i < k.Breit * k.Hoch; i++)
             {
                 Teil("Prop_Crate3", k.X + (i % k.Breit) + 0.5f, k.Y + (i / k.Breit) + 0.5f, 0);
@@ -143,7 +152,11 @@ internal sealed partial class Station : Node3D
         })];
         Bahnen = [.. level.Bahnen.Select(b =>
         {
-            var n = new MeshInstance3D { Name = "Bahn", Mesh = b.Art == "container" ? Formen.Container(b.Breite) : Formen.Platte(b.Breite), MaterialOverride = Shader("form") };
+            if (b.Dy > 0 && OrtBei(b.X).Art == "aufzugschacht")
+            {
+                Fuehrung(b);
+            }
+            var n = new MeshInstance3D { Name = "Bahn", Mesh = b.Art == "container" ? Formen.Container(b.Breite) : b.Art == "rohr" ? Formen.Rohr(b.Breite) : Formen.Platte(b.Breite), MaterialOverride = Shader("form") };
             AddChild(n);
             return (Node3D)n;
         })];
