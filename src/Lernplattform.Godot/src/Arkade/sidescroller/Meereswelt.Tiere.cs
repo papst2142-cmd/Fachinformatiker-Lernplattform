@@ -41,11 +41,23 @@ public sealed partial class Meereswelt
     /// <summary>Drehung um z, damit ein Modell mit Kopf bei -x in Richtung (dx, dy) schaut.</summary>
     private static float Blick(float dx, float dy) => Mathf.Atan2(-dy, -dx);
 
+    /// <summary>
+    /// Nur was ins Bild reicht, kommt in die Schar: ein Tier weit hinter dem Boot (oder seine Hoehle) kostet sonst einen Zeichenaufruf, obwohl man es
+    /// nicht sieht (die Scharen werden nie nach ihrem Kasten weggeblendet). Gerechnet wird mit Kopf, Heim und der ganzen Reihe der Barrakudas.
+    /// </summary>
+    private static bool ImBild(Regeln r, Tier t)
+    {
+        var reihe = t.Sorte switch { "barrakuda" => Regeln.Barrakudas * Regeln.BarrakudaAbstand, "wollkrabbe" => Regeln.Wollkrabben * Regeln.WollAbstand, _ => 0f };
+        var links = MathF.Min(t.X, t.Meter) - 4f;
+        var rechts = MathF.Max(t.X, t.Meter) + reihe + 4f;
+        return rechts >= r.Links && links <= r.Rechts;
+    }
+
     private void TiereZeigen(Regeln r)
     {
         foreach (var t in r.Tiere)
         {
-            if (t.Zustand == TierZustand.Wartet)
+            if (t.Zustand == TierZustand.Wartet || !ImBild(r, t))
             {
                 continue;
             }
