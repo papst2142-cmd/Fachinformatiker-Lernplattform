@@ -51,10 +51,35 @@ public sealed partial class AeBild : Node3D
         render_mode {{modus}};
         {{NebelTeil}}
         uniform float leucht_faktor = 1.0;
+        {{LichtTeil}}
         {{vertexZusatz}}
         void fragment() {
             float e = erkundet(welt);
             {{fragmentZusatz}}
+            // Lichtkreis (Weisung AE-33 Fund 2): im Kreis bekommt jede Flaeche Licht, auch die von allen Lampen abgewandte Seite
+            float innen = licht_innen(welt);
+            EMISSION += ALBEDO * vec3(1.0, 0.8, 0.6) * innen * nacht * fuellung;
+            // Proben: 1 = Maske (gruen im Kreis, blau draussen), 2 = eigene Farbe ohne Licht (Vergleichswert fuer die Mindesthelligkeit)
+            if (pruef > 0) { EMISSION = pruef == 1 ? (innen > 0.5 ? vec3(0.0, 1.0, 0.0) : vec3(0.0, 0.0, 1.0)) : ALBEDO; ALBEDO = vec3(0.0); ROUGHNESS = 1.0; SPECULAR = 0.0; METALLIC = 0.0; }
+        }
+        """;
+
+    // Lichtkreise nachts wie im Gelaende: innen = 1 im Kreis, am Rand 2 m weich. Die Godot-Lichter (oben ueber dem Feuer) beleuchten nur die
+    // ihnen zugewandten Flaechen; nachts ist das Umgebungslicht fast null. Ohne diese Fuellung blieben abgewandte Daecher und Waende im Kreis
+    // pechschwarz (AEA-8 Bilder 8-10, 17, 18, 20), obwohl der Boden daneben hell ist.
+    private const string LichtTeil = """
+        uniform vec4 lichter[16];
+        uniform int anzahl = 0;
+        uniform float nacht = 0.0;
+        uniform float fuellung = 0.55;
+        uniform int pruef = 0;
+        float licht_innen(vec3 w) {
+            float innen = 0.0;
+            for (int i = 0; i < anzahl; i++) {
+                float d = length(w.xz - lichter[i].xy);
+                innen = max(innen, smoothstep(lichter[i].z, lichter[i].z - 2.0, d) * lichter[i].w);
+            }
+            return innen;
         }
         """;
 
@@ -152,16 +177,26 @@ public sealed partial class AeBild : Node3D
         }
         """;
 
-    private const string WasserShader = """
+    /// <summary>Halbe Breite der sichtbaren Wasserflaeche (Uferlinie), in m.</summary>
+    public const float Ufer = 3.2f;
+
+    private static readonly string WasserShader = """
         shader_type spatial;
-        """ + NebelTeil + """
+        """ + $"const float UFER = {Ufer.ToString(System.Globalization.CultureInfo.InvariantCulture)};\n" + NebelTeil + """
         uniform float nacht = 0.0;
         void vertex() { welt = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz; }
+        // Uferlinie (Weisung AE-33 Fund 5): das Wasser endet an einer glatten Kurve 3,2 m neben der Flussmitte (AeKarte.Fluss, gleiche Formel).
+        // Vorher endete es dort, wo das Gelaendenetz (2 m x 0,8 m) die Wasserflaeche schneidet: das gab Treppenstufen. Innerhalb von 3,2 m
+        // liegt das Gelaende ueberall unter dem Wasser (Probe „Uferlinie“), die Kante zeichnet also nur noch diese Kurve.
+        float fluss(float x) { return -6.0 + 2.5 * sin(x * 0.06) + 0.8 * sin(x * 0.17); }
         void fragment() {
+            float dz = abs(welt.z - fluss(welt.x));
+            if (dz > UFER) { discard; }
+            float flach = smoothstep(UFER - 0.9, UFER, dz);
             float wel = sin(welt.x * 0.9 + TIME * 1.3) * 0.5 + sin(welt.z * 1.7 - TIME * 0.9 + welt.x * 0.4) * 0.5;
             NORMAL_MAP = normalize(vec3(0.5 + wel * 0.06, 0.5 + wel * 0.04, 1.0));
             float e = erkundet(welt);
-            ALBEDO = neblig(mix(vec3(0.1, 0.2, 0.22), vec3(0.03, 0.05, 0.09), nacht), e);
+            ALBEDO = neblig(mix(mix(vec3(0.1, 0.2, 0.22), vec3(0.2, 0.27, 0.24), flach * 0.6), vec3(0.03, 0.05, 0.09), nacht), e);
             ROUGHNESS = 0.18; METALLIC = 0.1; SPECULAR = 0.6;
             EMISSION = vec3(0.03, 0.08, 0.09) * (1.0 - nacht) * e;
         }
@@ -239,12 +274,14 @@ public sealed partial class AeBild : Node3D
         {
             AddChild(n);
         }
+        _modellMats.Add(geb);
         _baum0 = Viele("baum0", Mat(GebShader.Replace("if (UV.x > UV.y + 0.001) { discard; } ", "")), "Baeume0");
         _baum1 = Viele("baum1", (ShaderMaterial)_baum0.MaterialOverride, "Baeume1");
         _leute = Viele("mensch", Mat(MenschShader), "Leute", farbe: true, eigen: true);
         _hand = Viele("zubehoer", Mat(HandShader), "Zubehoer", eigen: true);
         _kopf = Viele("hut", Mat(KopfShader), "Huete", eigen: true);
         var wm = Mat(WesenShader);
+        _modellMats.AddRange([(ShaderMaterial)_baum0.MaterialOverride, (ShaderMaterial)_leute.MaterialOverride, (ShaderMaterial)_hand.MaterialOverride, (ShaderMaterial)_kopf.MaterialOverride, wm]);
         foreach (var art in Enum.GetValues<WesenArt>())
         {
             var mmi = Viele(WesenModell(art), wm, "Wesen_" + art, eigen: true);
@@ -260,6 +297,45 @@ public sealed partial class AeBild : Node3D
     }
 
     private ShaderMaterial _wasserMat = null!;
+    private readonly List<ShaderMaterial> _modellMats = [];
+    private float _fuellung = 0.55f;
+    private int _lichtPruefung;
+
+    /// <summary>Nur fuer die Proben (Gegenprobe): Fuellung im Lichtkreis (Spiel 0,55; 0 = Stand AEA-8).</summary>
+    public float Fuellung
+    {
+        get => _fuellung;
+        set
+        {
+            _fuellung = value;
+            foreach (var m in _modellMats)
+            {
+                m.SetShaderParameter("fuellung", value);
+            }
+        }
+    }
+
+    /// <summary>
+    /// Nur fuer die Proben: 1 = alle Modelle leuchten gruen im Lichtkreis und blau ausserhalb (Maske), 2 = jede Flaeche zeigt ihre eigene Farbe
+    /// ohne Licht (Vergleichswert); ohne Glanz, Nebel und Leuchten. 0 = Spiel.
+    /// </summary>
+    public int LichtPruefung
+    {
+        get => _lichtPruefung;
+        set
+        {
+            _lichtPruefung = value;
+            foreach (var m in _modellMats)
+            {
+                m.SetShaderParameter("pruef", value);
+            }
+            _umwelt.GlowEnabled = value == 0;
+            _umwelt.FogEnabled = value == 0;
+            // die Maske ohne Tonwert-Kurve und Farbanpassung (sonst wird kraeftiges Gruen blassgelb); der Vergleichswert (2) laeuft wie das Spielbild
+            _umwelt.TonemapMode = value == 1 ? Godot.Environment.ToneMapper.Linear : Godot.Environment.ToneMapper.Aces;
+            _umwelt.AdjustmentEnabled = value != 1;
+        }
+    }
 
     public static string WesenModell(WesenArt a) => a switch
     {
@@ -272,6 +348,9 @@ public sealed partial class AeBild : Node3D
     };
 
     public Mesh Modell(string name) => _m[name];
+
+    /// <summary>Wo der Drache steht (nur wenn er zu sehen ist), fuer die Probe „nichts Wichtiges unter einer Anzeige“.</summary>
+    public Vector3? DrachePos => _drache.Visible ? _drache.GlobalPosition : null;
 
     private ShaderMaterial Mat(string code)
     {
@@ -360,9 +439,12 @@ public sealed partial class AeBild : Node3D
         {
             feld[i] = new Vector4(lichter[i].P.X, lichter[i].P.Z, lichter[i].R, 1);
         }
-        _gelaendeMat.SetShaderParameter("lichter", feld);
-        _gelaendeMat.SetShaderParameter("anzahl", nacht > 0 ? lichter.Count : 0);
-        _gelaendeMat.SetShaderParameter("nacht", nacht);
+        foreach (var m in _modellMats.Append(_gelaendeMat))
+        {
+            m.SetShaderParameter("lichter", feld);
+            m.SetShaderParameter("anzahl", nacht > 0 || LichtPruefung > 0 ? lichter.Count : 0);
+            m.SetShaderParameter("nacht", nacht);
+        }
         _wasserMat.SetShaderParameter("nacht", nacht);
         for (var i = 0; i < _lichter.Count; i++)
         {

@@ -15,6 +15,8 @@ public sealed partial class AeOberflaeche : CanvasLayer
     private ProgressBar _mut = null!;
     private PanelContainer _auswahl = null!, _wesenTafelRahmen = null!;
     private HFlowContainer _knoepfe = null!;
+    private HBoxContainer _reihe = null!;
+    private PanelContainer _bauTafel = null!;
     private VBoxContainer _helden = null!;
     private PanelContainer _feldbuch = null!, _pause = null!, _ende = null!;
     private Label _feldbuchText = null!, _endeText = null!;
@@ -72,6 +74,20 @@ public sealed partial class AeOberflaeche : CanvasLayer
         _knoepfe.AddThemeConstantOverride("h_separation", 6);
         _knoepfe.AddThemeConstantOverride("v_separation", 6);
         unten.AddChild(_knoepfe);
+        // wenige Knoepfe (Bauen, Alle ins Licht, Abbrechen) in einer Reihe: die Tafel ist dann nur so breit wie sie
+        _reihe = new HBoxContainer();
+        _reihe.AddThemeConstantOverride("separation", 6);
+        unten.AddChild(_reihe);
+        // Knopf „Bauen“ klein in der Ecke unten rechts (Weisung AE-33 Fund 1: das offene Baumenue deckte die Bildmitte unten ab)
+        _bauTafel = new PanelContainer();
+        _bauTafel.AddThemeStyleboxOverride("panel", Rahmen(new Color(0.05f, 0.07f, 0.06f, 0.78f), new Color(0.6f, 0.5f, 0.3f, 0.8f)));
+        wurzel.AddChild(_bauTafel);
+        _bauTafel.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.BottomRight);
+        _bauTafel.GrowHorizontal = Control.GrowDirection.Begin;
+        _bauTafel.GrowVertical = Control.GrowDirection.Begin;
+        (_bauTafel.OffsetRight, _bauTafel.OffsetBottom) = (-8, -8);
+        Knopf(_bauTafel, "Bauen", () => BauOffen = true);
+        _flaechen.Add(_bauTafel);
         // Tafel am Wesen (Name und was es tut)
         _wesenTafelRahmen = new PanelContainer { Visible = false, MouseFilter = Control.MouseFilterEnum.Ignore };
         _wesenTafelRahmen.AddThemeStyleboxOverride("panel", Rahmen(new Color(0.1f, 0.05f, 0.16f, 0.9f), new Color(0.7f, 0.45f, 1f)));
@@ -103,8 +119,8 @@ public sealed partial class AeOberflaeche : CanvasLayer
     }
 
     public static string Uebersicht(bool finger) => finger
-        ? "Tippen: Leute wählen. Danach tippen: Befehl (gehen, fällen, bauen, angreifen, lesen). Lange halten und ziehen: mehrere wählen. Ziehen: Karte schieben, zwei Finger: zoomen.\nBaumenue unten, Fähigkeiten links bei den Forschenden. Die Nacht kommt: Leute ins Licht bringen, Leuchtfeuer bauen."
-        : "Linke Maustaste: wählen (ziehen für mehrere). Rechte Maustaste: Befehl (gehen, fällen, bauen, angreifen, lesen). Mausrad: zoomen, mittlere Taste: drehen. WASD oder Bildrand: Karte schieben.\nLeertaste: Pause an/aus (Befehle gehen auch in der Pause). B: Baumenü. Q: Spähen (Kartografin), E: alle ins Licht, R: Reparieren (Techniker), I: Feldbuch, Tab: ganze Karte.\nController: linker Stick Zeiger, A wählen, X Befehl, rechter Stick Karte, LT/RT zoomen, Back Pause.";
+        ? "Tippen: Leute wählen. Danach tippen: Befehl (gehen, fällen, bauen, angreifen, lesen). Lange halten und ziehen: mehrere wählen. Ziehen: Karte schieben, zwei Finger: zoomen.\nBaumenü: Knopf „Bauen“ unten. Fähigkeiten links bei den Forschenden. Die Nacht kommt: Leute ins Licht bringen, Leuchtfeuer bauen."
+        : "Linke Maustaste: wählen (ziehen für mehrere). Rechte Maustaste: Befehl (gehen, fällen, bauen, angreifen, lesen). Mausrad: zoomen, mittlere Taste: drehen. WASD oder Bildrand: Karte schieben.\nLeertaste: Pause an/aus (Befehle gehen auch in der Pause). B: Baumenü auf/zu. Q: Spähen (Kartografin), E: alle ins Licht, R: Reparieren (Techniker), I: Feldbuch, Tab: ganze Karte.\nController: linker Stick Zeiger, A wählen, X Befehl, rechter Stick Karte, LT/RT zoomen, Back Pause.";
 
     // ---------------- Bausteine
     private PanelContainer Tafel(Control wurzel, Control.LayoutPreset ort, Vector2 versatz)
@@ -192,8 +208,12 @@ public sealed partial class AeOberflaeche : CanvasLayer
     /// <summary>Liegt der Punkt auf einer Tafel der Oberflaeche (dann gehoert der Klick ihr)?</summary>
     public bool Auf(Vector2 p) => _flaechen.Any(f => f.Visible && f.GetGlobalRect().HasPoint(p));
 
+    /// <summary>Alle Meldungen, die gezeigt wurden (fuer die Umlaut-Probe).</summary>
+    public HashSet<string> Gemeldet { get; } = [];
+
     public void Melden(string text, double jetzt)
     {
+        Gemeldet.Add(text);
         _meldung.Text = text;
         _meldung.Visible = true;
         _meldungBis = jetzt + 3.5;
@@ -248,7 +268,7 @@ public sealed partial class AeOberflaeche : CanvasLayer
     public void Zeichnen(double jetzt, bool pause, IReadOnlyList<Person> auswahl, Gebaeude? geb, Wesen? wesen, GebArt? baut)
     {
         var s = _sim.S;
-        _vorrat.Text = $"Holz {s.Vorrat[0]}   Stein {s.Vorrat[1]}   Nahrung {s.Vorrat[2]}   Lichtkristall {s.Vorrat[3]}   Leute {_sim.Bewohner}/{_sim.Plaetze}";
+        _vorrat.Text = $"Holz {s.Vorrat[0]}   Stein {s.Vorrat[1]}   Nahrung {s.Vorrat[2]}   Lichtkristall {s.Vorrat[3]}   Leute {_sim.Bewohner}   Schlafplätze {_sim.Plaetze}";
         var rest = _sim.IstNacht ? _sim.BisMorgen : _sim.BisNacht;
         _zeit.Text = (_sim.IstNacht ? $"Nacht {s.Nacht}: Morgen in {AeBestenliste.Uhr(rest)}" : $"Tag {_sim.Tag}: Nacht in {AeBestenliste.Uhr(rest)}") + (pause ? "   PAUSE" : "");
         _zeit.AddThemeColorOverride("font_color", _sim.IstNacht ? new Color(0.7f, 0.75f, 1f) : rest < 60 ? new Color(1, 0.6f, 0.35f) : new Color(0.93f, 0.9f, 0.82f));
@@ -258,7 +278,7 @@ public sealed partial class AeOberflaeche : CanvasLayer
             _meldung.Visible = false;
         }
         Helden();
-        var stand = HashCode.Combine(auswahl.Count, auswahl.FirstOrDefault()?.Id ?? -1, geb?.Id ?? -1, geb?.Fertig ?? false, geb?.Art ?? GebArt.Zelt, baut, (int)(jetzt * 2), s.Ausbildung.Count);
+        var stand = HashCode.Combine(auswahl.Count, auswahl.FirstOrDefault()?.Id ?? -1, geb?.Id ?? -1, geb?.Fertig ?? false, geb?.Art ?? GebArt.Zelt, baut, (int)(jetzt * 2), HashCode.Combine(s.Ausbildung.Count, _bauOffen));
         if (stand != _auswahlStand)
         {
             _auswahlStand = stand;
@@ -321,14 +341,27 @@ public sealed partial class AeOberflaeche : CanvasLayer
 
     private void Auswahl(IReadOnlyList<Person> auswahl, Gebaeude? geb, GebArt? baut)
     {
-        foreach (var c in _knoepfe.GetChildren())
+        foreach (var c in _knoepfe.GetChildren().Concat(_reihe.GetChildren()))
         {
+            c.GetParent().RemoveChild(c);
             c.QueueFree();
         }
+        _auswahlText.Visible = true;
+        Auswahl2(auswahl, geb, baut);
+        _knoepfe.Visible = _knoepfe.GetChildCount() > 0;
+        _reihe.Visible = _reihe.GetChildCount() > 0;
+        // ohne Auswahl und bei geschlossenem Baumenue steht unten in der Mitte nichts
+        _auswahl.Visible = _knoepfe.Visible || _reihe.Visible || _auswahlText.Visible;
+        _auswahl.ResetSize();
+        _bauTafel.Visible = !_bauOffen && baut is null;
+    }
+
+    private void Auswahl2(IReadOnlyList<Person> auswahl, Gebaeude? geb, GebArt? baut)
+    {
         if (baut is { } b)
         {
             _auswahlText.Text = b == GebArt.Palisade ? "Palisade: Anfang und Ende der Linie anklicken (rechts oder B: abbrechen)" : $"{GebName(b)} setzen ({Kosten(_sim.W.Gebaeude[b].Kosten)})";
-            Knopf(_knoepfe, "Abbrechen", () => Bauen?.Invoke((GebArt)(-1)));
+            Knopf(_reihe, "Abbrechen", () => Bauen?.Invoke((GebArt)(-1)));
             return;
         }
         if (geb is not null)
@@ -362,17 +395,37 @@ public sealed partial class AeOberflaeche : CanvasLayer
             }
             return;
         }
+        // Weisung AE-33 Fund 1: das Baumenue ist zu, bis man es oeffnet (Knopf „Bauen“ oder Taste); sonst deckte es ein Fuenftel des Bildes ab
         if (auswahl.Count == 0)
         {
-            _auswahlText.Text = "Niemand gewählt";
-            BauKnoepfe();
-            return;
+            _auswahlText.Text = _bauOffen ? "Bauen" : "";
         }
-        var gruppen = auswahl.GroupBy(p => p.Beruf).Select(g => g.Count() > 1 ? $"{g.Count()} {AeSim.Name(g.Key)}" : AeSim.Name(g.Key));
-        var erste = auswahl[0];
-        _auswahlText.Text = string.Join(", ", gruppen) + (auswahl.Count == 1 ? $"   Leben {(int)erste.Leben}   Mut {(int)erste.Mut}   {TunText(erste)}" : "");
-        BauKnoepfe();
-        Knopf(_knoepfe, "Alle ins Licht", () => Faehigkeit?.Invoke("licht"));
+        else
+        {
+            var gruppen = auswahl.GroupBy(p => p.Beruf).Select(g => g.Count() > 1 ? $"{g.Count()} {AeSim.Name(g.Key)}" : AeSim.Name(g.Key));
+            var erste = auswahl[0];
+            _auswahlText.Text = string.Join(", ", gruppen) + (auswahl.Count == 1 ? $"   Leben {(int)erste.Leben}   Mut {(int)erste.Mut}   {TunText(erste)}" : "");
+            Knopf(_reihe, "Alle ins Licht", () => Faehigkeit?.Invoke("licht"));
+        }
+        if (_bauOffen)
+        {
+            BauKnoepfe();
+            Knopf(_knoepfe, "Schließen", () => BauOffen = false);
+        }
+        _auswahlText.Visible = _auswahlText.Text.Length > 0;
+    }
+
+    private bool _bauOffen;
+
+    /// <summary>Ist das Baumenue offen? (Setzen auch fuer die Gegenprobe der Probe.)</summary>
+    public bool BauOffen
+    {
+        get => _bauOffen;
+        set
+        {
+            _bauOffen = value;
+            _auswahlStand = -1;
+        }
     }
 
     private void BauKnoepfe()
@@ -390,7 +443,11 @@ public sealed partial class AeOberflaeche : CanvasLayer
                 GebArt.Bruecke => _sim.S.Gebaeude.Any(g => g.Art == GebArt.Bruecke),
                 _ => false,
             };
-            Knopf(_knoepfe, $"{GebName(a)} ({Kosten(_sim.W.Gebaeude[a].Kosten)})", () => Bauen?.Invoke(aa), verbot);
+            Knopf(_knoepfe, $"{GebName(a)} ({Kosten(_sim.W.Gebaeude[a].Kosten)})", () =>
+            {
+                BauOffen = false;
+                Bauen?.Invoke(aa);
+            }, verbot);
         }
     }
 
@@ -468,6 +525,23 @@ public sealed partial class AeOberflaeche : CanvasLayer
 
     public void EndeWeg() => _ende.Visible = false;
 
+    /// <summary>Alle sichtbaren Anzeigen auf dem Bild (Tafeln, Meldung, Tafel am Wesen) fuer die Probe „nichts Wichtiges darunter“.</summary>
+    public IEnumerable<(string Name, Rect2 Rahmen)> Anzeigen()
+    {
+        foreach (var f in _flaechen.Where(f => f.IsVisibleInTree()))
+        {
+            yield return (f == _auswahl ? "unten" : f == _bauTafel ? "Bauen" : f == _helden.GetParent() ? "Forschende" : f.GetParent() is CenterContainer ? "oben" : "Tafel", f.GetGlobalRect());
+        }
+        if (_meldung.Visible)
+        {
+            yield return ("Meldung", _meldung.GetGlobalRect());
+        }
+        if (_wesenTafelRahmen.Visible)
+        {
+            yield return ("Wesen-Tafel", _wesenTafelRahmen.GetGlobalRect());
+        }
+    }
+
     public Rect2 TafelRahmen(string welche) => (welche switch { "oben" => (Control)_vorrat.GetParent().GetParent(), "unten" => _auswahl, _ => _helden.GetParent<Control>() }).GetGlobalRect();
 }
 
@@ -476,7 +550,7 @@ public static class AeTexte
 {
     public const string Balkenbruecke =
         "Die Balkenbrücke ist die einfachste Brücke: Balken liegen auf zwei Auflagern an den Ufern, bei längeren Strecken zusätzlich auf Pfeilern. " +
-        "Unter Last biegt sich der Balken: oben wird das Holz zusammengedrueckt, unten auseinandergezogen. " +
+        "Unter Last biegt sich der Balken: oben wird das Holz zusammengedrückt, unten auseinandergezogen. " +
         "Weil die Biegung mit der Spannweite schnell wächst, braucht eine längere Holzbrücke Pfeiler dazwischen oder dickere Balken. " +
         "So ist auch die Brücke der Expedition gebaut: zwei Pfeilerpaare im Fluss tragen die Längsbalken, darauf liegen die Bohlen.";
 }

@@ -151,20 +151,23 @@ public partial class Aeterna : ArkadeSpiel
     private void Starttafel()
     {
         // die eine Tafel mit Funktion und Tasten, in der Welt an der Landestelle (Nico: keine eingeblendeten Hinweise)
-        _starttafel = new ArkadeSchild(Geraet,
-        [
-            new("Führe die Expedition zum Obelisken", [], "Lager bauen, sammeln, Brücke bauen, nachts ins Licht"),
-            new("Wählen", [ArkadeBelegung.Handeln], Kontext.Touch ? "tippen, lange halten und ziehen für mehrere" : "ziehen für mehrere"),
-            new("Befehl", [ArkadeBelegung.Laterne], Kontext.Touch ? "danach tippen: gehen, fällen, bauen, angreifen" : "auf Boden, Baum, Baustelle oder Wesen"),
-            new("Pause", [ArkadeBelegung.Springen], "Befehle gehen auch in der Pause"),
-            new("Übersicht", [ArkadeBelegung.Pause]),
-        ], breite: 5.6f, unterkante: 0.4f);
+        _starttafel = new ArkadeSchild(Geraet, StartZeilen(Kontext.Touch), breite: 5.6f, unterkante: 0.4f);
         AddChild(_starttafel);
         // rechts neben der Landestelle: mitten im Startbild, und die Leute stehen nicht vor der Schrift
         var ort = Sim.Karte.Auf(AeKarte.Landestelle + new Vector3(6, 0, -2));
         _starttafel.Position = ort;
         _starttafel.Rotation = new Vector3(Mathf.DegToRad(-30), 0, 0);
     }
+
+    /// <summary>Zeilen der Starttafel (auch fuer die Umlaut-Probe).</summary>
+    public static IReadOnlyList<ArkadeSchild.Zeile> StartZeilen(bool touch) =>
+    [
+        new("Führe die Expedition zum Obelisken", [], "Lager bauen, sammeln, Brücke bauen, nachts ins Licht"),
+        new("Wählen", [ArkadeBelegung.Handeln], touch ? "tippen, lange halten und ziehen für mehrere" : "ziehen für mehrere"),
+        new("Befehl", [ArkadeBelegung.Laterne], touch ? "danach tippen: gehen, fällen, bauen, angreifen" : "auf Boden, Baum, Baustelle oder Wesen"),
+        new("Pause", [ArkadeBelegung.Springen], "Befehle gehen auch in der Pause"),
+        new("Übersicht", [ArkadeBelegung.Pause]),
+    ];
 
     public override void _Process(double delta)
     {
@@ -225,6 +228,9 @@ public partial class Aeterna : ArkadeSpiel
                 case "versiegelt":
                     Melden("Ein Schattenriss ist versiegelt");
                     break;
+                case "zurueck":
+                    Melden("Zurück am Lagerfeuer: wieder auf den Beinen");
+                    break;
             }
         }
         Sim.Ereignisse.Clear();
@@ -247,6 +253,10 @@ public partial class Aeterna : ArkadeSpiel
             else if (_baut is not null)
             {
                 Abbrechen();
+            }
+            else if (Oberflaeche.BauOffen)
+            {
+                Oberflaeche.BauOffen = false;
             }
             else
             {
@@ -287,7 +297,7 @@ public partial class Aeterna : ArkadeSpiel
                 }
                 else
                 {
-                    Oberflaeche.Bauen?.Invoke(GebArt.Leuchtfeuer);
+                    Oberflaeche.BauOffen = !Oberflaeche.BauOffen;
                 }
             }
             else if (e.IsActionPressed(ArkadeBelegung.Karte))
@@ -464,6 +474,9 @@ public partial class Aeterna : ArkadeSpiel
     }
 
     // ---------------- Ende, Zeit und Bestenliste (ARK-39)
+    /// <summary>Nur fuer die Probe: die Ende-Tafel zeigen wie im Spiel (Weisung AE-33: Beleg Zeit, Bestzeit, Platz).</summary>
+    public void EndeFuerProbe() => Ende();
+
     private void Ende()
     {
         _ende = true;

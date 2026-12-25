@@ -89,7 +89,8 @@ public sealed partial class AeProben : Node
         if (!_ohneBilder)
         {
             // die eine Starttafel in der Welt, von vorn und aus der Spielansicht (ganz sichtbar, Maussymbole statt Tasten)
-            await Aufnahme("M0_Starttafel_nah", AeKarte.Landestelle + new Vector3(6, 0, -2), 12, 0, 30);
+            // Weisung AE-33 Fund 6: so weit weg, dass die Tafel ganz unter der Anzeige oben steht (vorher 12 m, „Wählen“ halb verdeckt)
+            await Aufnahme("M0_Starttafel_nah", AeKarte.Landestelle + new Vector3(6, 0, -2), 15, 0, 30, frei: false);
             // genau die Kamera beim Start (AeSteuerung: Fokus Landestelle - 8 m, Abstand 34, Neigung 54)
             await Aufnahme("M0_Starttafel_Spielansicht", AeKarte.Landestelle + new Vector3(0, 0, -8), 34, 0, 54, mess: true);
             _spiel.StarttafelWeg();
@@ -102,6 +103,7 @@ public sealed partial class AeProben : Node
             await Bilder(1);
         }
         WegePruefen(0);
+        UferPruefen();
         _uhr.Start();
         while (!_fertig)
         {
@@ -144,7 +146,13 @@ public sealed partial class AeProben : Node
         {
             return;
         }
-        _naechsterHalt = f;
+        // mehrere Halte im selben Schritt nacheinander (vorher ersetzte der zweite den ersten)
+        var vorher = _naechsterHalt;
+        _naechsterHalt = vorher is null ? f : async () =>
+        {
+            await vorher();
+            await f();
+        };
         _haelt = true;
     }
 
@@ -251,9 +259,61 @@ public sealed partial class AeProben : Node
 
     private int Anzahl(GebArt art, bool fertig = false) => _sim.S.Gebaeude.Count(g => g.Art == art && (!fertig || g.Fertig));
 
+    private Person? _rueckrufHeld;
+
+    /// <summary>Belege nach Weisung AE-33: Feldbuch offen, Rueckruf am Lagerfeuer, Riss und Golem bei Nacht (je ein Spielbild).</summary>
+    private void Belege()
+    {
+        var s = _sim.S;
+        // Rueckruf: faellt ein Forschender, ruft der Skript-Spieler ihn sofort zurueck (wie ein Mensch ueber den Knopf links)
+        if (s.Leute.FirstOrDefault(p => AeSim.Held(p.Beruf) && p.Umgefallen && p.Rueckruf < 0) is { } gefallen && Einmal("rueckruf"))
+        {
+            var grund = _sim.Zurueckrufen(gefallen);
+            Zeile(grund is null ? $"PROBE Rueckruf {AeSim.Name(gefallen.Beruf)} Tag {_sim.Tag} Zeit {s.Zeit:0}" : $"FEHLER: Rueckruf {AeSim.Name(gefallen.Beruf)} geht nicht: {grund}");
+            _rueckrufHeld = gefallen;
+        }
+        // faellt bis nach dem Golem keiner von selbst, laesst die Probe den Techniker umfallen (nur fuer das Bild; der Professor geht weiter zum Obelisken)
+        if (_ohneBilder || _ohneBruecke || _ohneLeuchtfeuer)
+        {
+            return;
+        }
+        if (s.GolemBesiegt && !_erledigt.Contains("rueckruf") && Held(Beruf.Techniker) is { } tech && Einmal("rueckruf_erzwungen"))
+        {
+            Zeile("PROBE Rueckruf: kein Forschender ist von selbst umgefallen; die Probe setzt das Leben des Technikers auf 0 (nur fuer den Beleg)");
+            tech.Leben = 0;
+        }
+        if (_rueckrufHeld is { Rueckruf: >= 0 } h && h.Rueckruf < _sim.W.RueckrufSekunden * 0.5f && Einmal("rueckruf_bild"))
+        {
+            Halten(() => Aufnahme("Rueckruf_am_Lagerfeuer", AeKarte.Lager + new Vector3(0, 0, -6), 24, 0, 50, mess: true));
+        }
+        if (_rueckrufHeld is { Umgefallen: false } && Einmal("rueckruf_zurueck"))
+        {
+            Halten(() => Aufnahme("Rueckruf_zurueck", AeKarte.Lager + new Vector3(0, 0, -6), 20, 0, 46, mess: true));
+        }
+        if (_sim.Tag == 2 && !_sim.IstNacht && _sim.ImZyklus > 280 && s.BrueckePlan && Einmal("feldbuch"))
+        {
+            Halten(async () =>
+            {
+                var o = _spiel.Oberflaeche;
+                o.FeldbuchZeigen();
+                await Aufnahme("Feldbuch_offen", AeKarte.Lager + new Vector3(0, 0, -10), 36, 0, 52, frei: false);
+                o.FeldbuchZeigen();
+            });
+        }
+        if (_sim.IstNacht && s.Nacht == 2 && _sim.ImZyklus - _sim.W.TagSekunden > 100 && Einmal("riss_nacht"))
+        {
+            Halten(() => Aufnahme("Nacht2_Riss_Ost", AeKarte.RissOst + new Vector3(-7, 0, 5), 28, 330, 50, mess: true));
+        }
+        if (_sim.IstNacht && s.Nacht == 2 && _sim.ImZyklus - _sim.W.TagSekunden > 105 && Einmal("golem_nacht"))
+        {
+            Halten(() => Aufnahme("Nacht2_Golem_am_Pass", AeKarte.Pass + new Vector3(0, 0, 7), 24, 0, 46, mess: true));
+        }
+    }
+
     private void Spieler()
     {
         var s = _sim.S;
+        Belege();
         var prof = Held(Beruf.Professor);
         var karto = Held(Beruf.Kartografin);
         // Tag 1: Runenstein lesen lassen, Gegend aufdecken, Grundversorgung bauen
@@ -739,7 +799,7 @@ public sealed partial class AeProben : Node
     }
 
     // ---------------- Aufnahmen und Messungen
-    private async Task Aufnahme(string name, Vector3 fokus, float abstand, float dreh, float neigung, bool mess = false)
+    private async Task Aufnahme(string name, Vector3 fokus, float abstand, float dreh, float neigung, bool mess = false, bool frei = true)
     {
         var st = _spiel.Steuerung;
         (st.Dreh, st.Neigung) = (dreh, neigung);
@@ -755,6 +815,15 @@ public sealed partial class AeProben : Node
         var img = GetViewport().GetTexture().GetImage();
         var datei = $"{_aus}/{name}_{_stufe}.png";
         img.SavePng(datei);
+        TexteSammeln(_spiel.Oberflaeche);
+        if (frei)
+        {
+            await FreiPruefen(name);
+        }
+        if (_sim.Dunkel > 0.9f)
+        {
+            await LichtPruefen(name, img);
+        }
         var s = _sim.S;
         var lage = $"Tag {_sim.Tag} {(_sim.IstNacht ? "Nacht" : "Tag")}, Leute {s.Leute.Count(p => !p.Umgefallen)}, Wesen {s.Wesen.Count}, Leuchtfeuer {s.Gebaeude.Count(g => g.Art == GebArt.Leuchtfeuer && g.Fertig)}, Gebaeude {s.Gebaeude.Count}";
         if (mess)
@@ -771,6 +840,286 @@ public sealed partial class AeProben : Node
         {
             Zeile($"PROBE Bild {name}: {lage}");
         }
+    }
+
+    // ---------------- Uferlinie (Weisung AE-33 Fund 5)
+    /// <summary>
+    /// Die Wasserflaeche endet an der glatten Kurve |z - Fluss(x)| = <see cref="AeBild.Ufer"/>. Glatt ist die Kante nur, wenn das Gelaendenetz
+    /// dort ueberall unter dem Wasser liegt (sonst schneidet es die Flaeche und zeichnet wieder seine Treppe). Geprueft alle 0,1 m auf beiden
+    /// Ufern von x = -48 bis 48 (dahinter steigt der Kartenrand an). Gegenprobe: die alte Kante (4,4 m) muss das Gelaende schneiden.
+    /// </summary>
+    private void UferPruefen()
+    {
+        var stellen = 0;
+        var orte = new List<string>();
+        int Schnitte(float abstand)
+        {
+            var n = 0;
+            stellen = 0;
+            orte.Clear();
+            for (var x = -48f; x <= 48f; x += 0.1f)
+            {
+                foreach (var seite in new[] { -1f, 1f })
+                {
+                    stellen++;
+                    if (_sim.Karte.Boden(x, AeKarte.Fluss(x) + (seite * abstand)) > AeKarte.WasserHoehe - 0.02f)
+                    {
+                        n++;
+                        orte.Add($"x {x:0.0} {(seite < 0 ? "Nord" : "Sued")}");
+                    }
+                }
+            }
+            return n;
+        }
+        var neu = Schnitte(AeBild.Ufer);
+        var neuOrte = string.Join(", ", orte.Take(12));
+        var alt = Schnitte(4.4f);
+        // groesste Kante ohne Schnitt (nur zur Auskunft)
+        var frei = 3f;
+        while (frei < 4.4f && Schnitte(frei + 0.05f) == 0)
+        {
+            frei += 0.05f;
+        }
+        Zeile($"PROBE Uferlinie: groesste glatte Kante ohne Schnitt {frei:0.00} m (gewaehlt {AeBild.Ufer} m)");
+        Zeile(neu == 0 ? $"PROBE Uferlinie: Wasserkante {AeBild.Ufer} m liegt an allen {stellen} Stellen ueber dem Gelaende (glatte Kurve) gruen" : $"FEHLER: Uferlinie: an {neu} Stellen schneidet das Gelaende die Wasserkante: {neuOrte}");
+        Zeile(alt > 0 ? $"PROBE Gegenprobe Uferlinie (alte Kante 4,4 m): Gelaende schneidet an {alt} Stellen, rot wie verlangt" : "FEHLER: Gegenprobe Uferlinie bleibt gruen");
+    }
+
+    // ---------------- Umlaute (Weisung AE-33 Fund 4)
+    private readonly HashSet<string> _texte = [];
+
+    private void TexteSammeln(Node n)
+    {
+        switch (n)
+        {
+            case Label l when l.Text.Length > 0:
+                _texte.Add(l.Text);
+                break;
+            case Button b when b.Text.Length > 0:
+                _texte.Add(b.Text);
+                break;
+        }
+        foreach (var c in n.GetChildren())
+        {
+            TexteSammeln(c);
+        }
+    }
+
+    // ae/oe/ue, die echte Buchstabenfolgen sind (Feuer, neue, Mauer, Quelle, aktuell ...), und Woerter mit ss statt ß
+    private static readonly System.Text.RegularExpressions.Regex Erlaubt = new("(eue|aue|äue|que|uell)", System.Text.RegularExpressions.RegexOptions.IgnoreCase);
+    private static readonly System.Text.RegularExpressions.Regex Ersatz = new("(ae|oe|ue)", System.Text.RegularExpressions.RegexOptions.IgnoreCase);
+    private static readonly System.Text.RegularExpressions.Regex Eszett = new("(gross|schliess|heiss|reiss|fuss|weiss|aussen|strasse|spass|stoss|fliess|giess|gemaess|massen)", System.Text.RegularExpressions.RegexOptions.IgnoreCase);
+
+    public static List<string> UmlautFunde(IEnumerable<string> texte)
+    {
+        var funde = new List<string>();
+        foreach (var t in texte)
+        {
+            foreach (System.Text.RegularExpressions.Match w in System.Text.RegularExpressions.Regex.Matches(t, @"\p{L}+"))
+            {
+                var wort = w.Value;
+                var ersatz = Ersatz.Matches(wort).Any(m => !Erlaubt.IsMatch(wort));
+                if (ersatz || Eszett.IsMatch(wort))
+                {
+                    funde.Add(wort);
+                }
+            }
+        }
+        return [.. funde.Distinct()];
+    }
+
+    private void UmlautePruefen()
+    {
+        var s = _sim.S;
+        var alle = new List<string>(_texte);
+        alle.AddRange(_spiel.Oberflaeche.Gemeldet);
+        alle.AddRange(s.Feldbuch);
+        alle.Add(AeTexte.Balkenbruecke);
+        alle.Add(AeOberflaeche.Uebersicht(true));
+        alle.Add(AeOberflaeche.Uebersicht(false));
+        foreach (var touch in new[] { true, false })
+        {
+            alle.AddRange(Aeterna.StartZeilen(touch).SelectMany(z => new[] { z.Text, z.Klein }));
+        }
+        alle.AddRange(Enum.GetValues<GebArt>().Select(AeOberflaeche.GebName));
+        alle.AddRange(Enum.GetValues<WesenArt>().SelectMany(a => new[] { AeOberflaeche.WesenName(a), AeOberflaeche.WesenInfo(a, true), AeOberflaeche.WesenInfo(a, false) }));
+        alle.AddRange(Enum.GetValues<Beruf>().Select(AeSim.Name));
+        var funde = UmlautFunde(alle);
+        Zeile(funde.Count == 0 ? $"PROBE Umlaute: {alle.Count} Spieltexte (Anzeigen, Knoepfe, Meldungen, Feldbuch, Starttafel, Ende, Namen) ohne ae/oe/ue/ss als Ersatz gruen"
+            : $"FEHLER: Umlaute: Ersatz in {string.Join(", ", funde)}");
+        var gegen = UmlautFunde(["Wählen", "Waehlen", "Holzfaeller", "Uebersicht", "fuer", "Schliessen", "Feuer", "Mauer", "aktuell"]);
+        Zeile(gegen.SequenceEqual(["Waehlen", "Holzfaeller", "Uebersicht", "fuer", "Schliessen"]) ? "PROBE Gegenprobe Umlaute: Waehlen, Holzfaeller, Uebersicht, fuer, Schliessen rot, Wählen, Feuer, Mauer, aktuell gruen, wie verlangt"
+            : $"FEHLER: Gegenprobe Umlaute findet {string.Join(", ", gegen)}");
+    }
+
+    // ---------------- Nichts Wichtiges unter einer Anzeige (Weisung AE-33 Fund 1)
+    private int _freiBilder, _freiGegenRot, _leuteVerdeckt, _leuteGesehen;
+
+    /// <summary>
+    /// Wichtiges im Bild = die drei Forschenden, das Lager (Mitte und vier Ecken), der Drache und der Obelisk. Kein Punkt davon, der im Bild ist,
+    /// darf unter einer Anzeige liegen (Tafel oben, unten, Forschende links, Meldung, Tafel am Wesen). Die uebrigen Leute werden gezaehlt und
+    /// gemeldet. Gegenprobe: dasselbe Bild mit offenem Baumenue (Stand AEA-8) muss in mindestens einem Bild rot sein.
+    /// </summary>
+    private async Task FreiPruefen(string name)
+    {
+        var (funde, leute, verdeckt) = Verdeckt();
+        _freiBilder++;
+        _leuteGesehen += leute;
+        _leuteVerdeckt += verdeckt;
+        var o = _spiel.Oberflaeche;
+        var offen = o.BauOffen;
+        o.BauOffen = true;
+        await Bilder(2);
+        var (gegen, _, _) = Verdeckt();
+        o.BauOffen = offen;
+        await Bilder(2);
+        if (gegen.Count > funde.Count)
+        {
+            _freiGegenRot++;
+        }
+        Zeile(funde.Count == 0
+            ? $"PROBE Frei {name}: nichts Wichtiges unter einer Anzeige; uebrige Leute {verdeckt} von {leute} unter einer Anzeige; mit offenem Baumenue verdeckt: {(gegen.Count == 0 ? "nichts" : string.Join(", ", gegen))}"
+            : $"FEHLER: Frei {name}: unter einer Anzeige: {string.Join(", ", funde)}");
+    }
+
+    private (List<string> Funde, int Leute, int Verdeckt) Verdeckt()
+    {
+        var kamera = _bild.Kamera;
+        var groesse = GetViewport().GetVisibleRect().Size;
+        var anzeigen = _spiel.Oberflaeche.Anzeigen().ToList();
+        string? Unter(Vector3 p)
+        {
+            if (kamera.IsPositionBehind(p))
+            {
+                return null;
+            }
+            var q = kamera.UnprojectPosition(p);
+            if (q.X < 0 || q.Y < 0 || q.X > groesse.X || q.Y > groesse.Y)
+            {
+                return null;
+            }
+            return anzeigen.FirstOrDefault(a => a.Rahmen.HasPoint(q)).Name;
+        }
+        var funde = new List<string>();
+        int leute = 0, verdeckt = 0;
+        foreach (var p in _sim.S.Leute.Where(p => !p.Umgefallen))
+        {
+            var unter = Unter(p.Pos + new Vector3(0, 1.0f, 0)) ?? Unter(p.Pos + new Vector3(0, 1.7f, 0));
+            var imBild = !kamera.IsPositionBehind(p.Pos) && new Rect2(Vector2.Zero, groesse).HasPoint(kamera.UnprojectPosition(p.Pos + new Vector3(0, 1.0f, 0)));
+            if (!imBild)
+            {
+                continue;
+            }
+            if (AeSim.Held(p.Beruf))
+            {
+                if (unter is not null)
+                {
+                    funde.Add($"{AeSim.Name(p.Beruf)} unter {unter}");
+                }
+            }
+            else
+            {
+                leute++;
+                verdeckt += unter is null ? 0 : 1;
+            }
+        }
+        if (_sim.Lager is { } lager)
+        {
+            var (mitte, r) = _sim.Grundriss(lager);
+            foreach (var d in new[] { Vector3.Zero, new Vector3(r * 0.7f, 0, 0), new Vector3(-r * 0.7f, 0, 0), new Vector3(0, 0, r * 0.7f), new Vector3(0, 0, -r * 0.7f) })
+            {
+                if (Unter(_sim.Karte.Auf(mitte + d) + new Vector3(0, 1.5f, 0)) is { } u)
+                {
+                    funde.Add($"Lager unter {u}");
+                    break;
+                }
+            }
+        }
+        if (_bild.DrachePos is { } dr && Unter(dr + new Vector3(0, 2, 0)) is { } ud)
+        {
+            funde.Add($"Drache unter {ud}");
+        }
+        if (_sim.S.Sieg && Unter(_sim.Karte.Auf(AeKarte.Obelisk) + new Vector3(0, 3, 0)) is { } uo)
+        {
+            funde.Add($"Obelisk unter {uo}");
+        }
+        return (funde, leute, verdeckt);
+    }
+
+    // ---------------- Licht im Lichtkreis (Weisung AE-33 Fund 2)
+    private int _lichtBilder, _lichtGegenRot;
+
+    /// <summary>
+    /// Keine Flaeche im Lichtkreis bleibt nachts schwarz: Jeder Bildpunkt eines Modells (Gebaeude, Baum, Mensch, Wesen) im Lichtkreis zeigt
+    /// mindestens 25 % der Helligkeit seiner eigenen Farbe (Vergleichsbild: Farbe ohne Licht). Hoechstens 3 % der Bildpunkte duerfen darunter
+    /// liegen (Kanten, Fugen). Gegenprobe: dasselbe Bild ohne die Fuellung im Kreis (Stand AEA-8) muss rot sein.
+    /// </summary>
+    private async Task LichtPruefen(string name, Image spiel)
+    {
+        _bild.LichtPruefung = 1;
+        await Bilder(2);
+        var maske = GetViewport().GetTexture().GetImage();
+        _bild.LichtPruefung = 2;
+        await Bilder(2);
+        var farbe = GetViewport().GetTexture().GetImage();
+        _bild.LichtPruefung = 0;
+        var fuellung = _bild.Fuellung;
+        _bild.Fuellung = 0;
+        await Bilder(2);
+        var alt = GetViewport().GetTexture().GetImage();
+        _bild.Fuellung = fuellung;
+        await Bilder(2);
+        if (_ausfuehrlich)
+        {
+            maske.SavePng($"{_aus}/{name}_{_stufe}_lichtmaske.png");
+            alt.SavePng($"{_aus}/{name}_{_stufe}_ohne_fuellung.png");
+        }
+        var (n, dunkel) = Dunkel(maske, farbe, spiel);
+        var (_, dunkelAlt) = Dunkel(maske, farbe, alt);
+        _lichtBilder++;
+        var anteil = n == 0 ? 0 : (float)dunkel / n;
+        var anteilAlt = n == 0 ? 0 : (float)dunkelAlt / n;
+        if (anteilAlt > 0.03f)
+        {
+            _lichtGegenRot++;
+        }
+        Zeile(n > 0 && anteil <= 0.03f
+            ? $"PROBE Licht im Kreis {name}: {n} Bildpunkte von Modellen im Lichtkreis, zu dunkel {anteil * 100:0.0} % (Grenze 3 %) gruen; ohne Fuellung {anteilAlt * 100:0.0} %"
+            : $"FEHLER: Licht im Kreis {name}: {n} Bildpunkte, zu dunkel {anteil * 100:0.0} % (Grenze 3 %); ohne Fuellung {anteilAlt * 100:0.0} %");
+    }
+
+    private static (int N, int Dunkel) Dunkel(Image maske, Image farbe, Image bild)
+    {
+        static byte[] Daten(Image i)
+        {
+            var k = (Image)i.Duplicate();
+            k.Convert(Image.Format.Rgb8);
+            return k.GetData();
+        }
+        var m = Daten(maske);
+        var f = Daten(farbe);
+        var b = Daten(bild);
+        int n = 0, d = 0;
+        for (var i = 0; i + 2 < m.Length; i += 3)
+        {
+            // Modell im Kreis: kraeftig gruen in der Maske (eine Tafel der Oberflaeche darueber dunkelt es ab und faellt heraus)
+            if (m[i + 1] < 150 || m[i] > 80 || m[i + 2] > 100)
+            {
+                continue;
+            }
+            var lf = (0.2126f * f[i]) + (0.7152f * f[i + 1]) + (0.0722f * f[i + 2]);
+            if (lf < 10)
+            {
+                continue; // fast schwarze eigene Farbe: nicht zu beurteilen
+            }
+            n++;
+            var lb = (0.2126f * b[i]) + (0.7152f * b[i + 1]) + (0.0722f * b[i + 2]);
+            if (lb < 0.25f * lf)
+            {
+                d++;
+            }
+        }
+        return (n, d);
     }
 
     private async Task VierSeiten(string name, Vector3 fokus, float abstand)
@@ -796,6 +1145,14 @@ public sealed partial class AeProben : Node
         }
         var b = _sim.Wege.BackZeiten;
         Zeile($"MESS M6 Wegnetz backen: {b.Count} mal, Mittel {(b.Count > 0 ? b.Average() : 0):0.0} ms, laengstes {(b.Count > 0 ? b.Max() : 0):0.0} ms; einzeln {string.Join(" ", b.Select(x => x.ToString("0.0", CultureInfo.InvariantCulture)))}");
+        if (!_ohneBilder)
+        {
+            Zeile(_freiGegenRot > 0 ? $"PROBE Gegenprobe Frei (Baumenue immer offen, Stand AEA-8): rot in {_freiGegenRot} von {_freiBilder} Bildern, wie verlangt; uebrige Leute unter einer Anzeige insgesamt {_leuteVerdeckt} von {_leuteGesehen}"
+                : $"FEHLER: Gegenprobe Frei bleibt in allen {_freiBilder} Bildern gruen");
+            Zeile(_lichtBilder == 0 ? "FEHLER: Licht im Kreis: kein Nachtbild geprueft"
+                : _lichtGegenRot > 0 ? $"PROBE Gegenprobe Licht im Kreis (ohne Fuellung, Stand AEA-8): rot in {_lichtGegenRot} von {_lichtBilder} Nachtbildern, wie verlangt"
+                : $"FEHLER: Gegenprobe Licht im Kreis bleibt in allen {_lichtBilder} Nachtbildern gruen");
+        }
         // Nichts steckt (ueber den ganzen Durchlauf) und Gegenprobe
         Zeile(_steckt == 0 ? $"PROBE Nichts steckt: {_steckProben} Pruefungen im Durchlauf gruen" : $"FEHLER: Nichts steckt: in {_steckt} von {_steckProben} Pruefungen: {string.Join(" | ", _steckFunde)}");
         if (s.Leute.FirstOrDefault(p => !p.Umgefallen) is { } opfer && s.Gebaeude.FirstOrDefault(g => g.Fertig && g.Art is GebArt.Zelt or GebArt.Holzfaeller or GebArt.Lager1 or GebArt.Lager2) is { } g)
@@ -827,6 +1184,18 @@ public sealed partial class AeProben : Node
         {
             Zeile("FEHLER: Durchlauf ohne Sieg");
         }
+        // Ende-Tafel wie im Spiel (ARK-39: Zeit, Bestzeit, Platz), dann alle Texte auf Umlaute pruefen
+        if (s.Sieg || s.Niederlage)
+        {
+            _spiel.EndeFuerProbe();
+            await Bilder(3);
+            if (!_ohneBilder)
+            {
+                await Aufnahme(s.Sieg ? "Ende_Tafel" : "Ende_Tafel_Niederlage", AeKarte.Obelisk + new Vector3(-4, 0, 2), 34, 200, 40, frei: false);
+            }
+            TexteSammeln(_spiel.Oberflaeche);
+        }
+        UmlautePruefen();
         Zeile($"PROBE Ende: {_fehler} Fehler");
         GetTree().Quit(_fehler == 0 ? 0 : 1);
     }

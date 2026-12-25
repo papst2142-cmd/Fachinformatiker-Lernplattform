@@ -260,11 +260,14 @@ static func runenstein(b: Bau, gelesen: bool) -> void:
 
 static func obelisk_wurzeln(b: Bau, wach: bool) -> void:
 	var r := RandomNumberGenerator.new(); r.seed = 88
-	Figuren.fels(b, tp(Vector3(0, -0.6, 0), 0.0, 3.0), Color(0.42, 0.44, 0.38), r)
+	# Erdhuegel flach UNTER der Steinplattform (Weisung AE-33 Fund 3: vorher ragte ein runder Fels 2,8 m hoch ueber die Plattform und
+	# verdeckte sie; der Kristall schwebte 5,8 m darueber und sah aus wie neben dem Bau)
+	Figuren.fels(b, Figuren.tf(Transform3D.IDENTITY, Vector3(0, -0.6, 0), Vector3(3.2, 1.0, 3.2)), Color(0.42, 0.44, 0.38), r)
 	for k in 7:
 		var w := TAU * k / 7.0
 		b.glied(Vector3(cos(w) * 1.6, 0.6, sin(w) * 1.6), Vector3(cos(w) * 4.2, -0.2, sin(w) * 4.2), 0.25, 0.08, Color(0.34, 0.24, 0.15), 5)
-	Figuren.obelisk(b, tp(Vector3(0, 0.6, 0)), WILDS_GRUEN if wach else WILDS_GRUEN.darkened(0.75), 4.2 if wach else 1.6)
+	# schlafend ruht der Kristall in seinem Sockel, erwacht hebt er sich ueber den Lichtschein (vorher 1,6 / 4,2 m)
+	Figuren.obelisk(b, tp(Vector3(0, 0.6, 0)), WILDS_GRUEN if wach else WILDS_GRUEN.darkened(0.75), 1.4 if wach else 0.6)
 
 # ---------------- Menschen und Zubehoer
 # Grundfigur fuer die Draufsicht (sparsam, etwa 110 Dreiecke): Jacke mit Alpha 0.5 (Shader setzt die Farbe je Figur);
