@@ -21,6 +21,13 @@ public static class GodotEnde
     /// <summary>Schalter nur fuer die Gegenprobe der Last-Probe (GU-45bk 2a): ohne .NET-Aufraeumen vor dem Beenden, sonst wie GodotEnde.</summary>
     public const string OhneAufraeumenSchalter = "--ende-ohne-aufraeumen";
 
+    /// <summary>Schalter nur fuer die Gegenprobe der Leck-Pruefung im Start-Test (Weisung GU-45bl 2a, <c>starttest.sh --leck-gegenprobe</c>):
+    /// laesst beim Beenden absichtlich einen Knoten liegen, Godot meldet dann "1 ObjectDB instance was leaked at exit" auf stderr.</summary>
+    public const string LeckProbeSchalter = "--ende-leck-probe";
+
+    // haelt den absichtlich liegen gelassenen Knoten der Leck-Gegenprobe fest (nie im normalen Spiel)
+    private static Node? _leckProbe;
+
     /// <summary>Schalter nur fuer die Ende-Probe (Weisung GU-45bj 2a): Stand der Schlange messen und melden (<see cref="SchlangenStand"/>),
     /// damit die Probe das X erst bei voller Schlange sendet und die Gegenprobe nur zaehlt, wenn sie beim X voll war.</summary>
     public const string SchlangeMessenSchalter = "--schlange-messen";
@@ -132,6 +139,7 @@ public static class GodotEnde
             Leeren();
             GD.Print($"GODOTENDE geleert ms={uhr.ElapsedMilliseconds} code={code}");
             NetAufraeumen();
+            LeckProbeFallsVerlangt();
             baum.Quit(code);
         }
         NaechstesBild();
@@ -192,6 +200,15 @@ public static class GodotEnde
         }
         GC.Collect();
         GC.WaitForPendingFinalizers();
+    }
+
+    private static void LeckProbeFallsVerlangt()
+    {
+        if (Array.IndexOf(OS.GetCmdlineUserArgs(), LeckProbeSchalter) >= 0)
+        {
+            _leckProbe = new Node { Name = "GodotEndeLeckProbe" };
+            GD.Print("GODOTENDE leck_probe");
+        }
     }
 
     private static void Leeren()

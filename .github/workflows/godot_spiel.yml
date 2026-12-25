@@ -130,6 +130,10 @@ jobs:
           bash werkzeuge/godot/export.sh linux ausgabe/godot/linux
           echo "Export Linux: $(( $(date +%s) - s )) s"
           xvfb-run -a -s "-screen 0 1280x800x24" bash werkzeuge/godot/starttest.sh ausgabe/godot/linux/Spiel - ausgabe/starttest_export
+          # GU-45bl 2a: Gegenprobe der Leck-Pruefung (stderr je Runde getrennt, rot bei "ObjectDB ... leaked" / "resources still in use"):
+          # mit --ende-leck-probe laesst GodotEnde einen Knoten liegen, die Pruefung muss dann rot werden (sonst falsches Gruen)
+          python3 -I werkzeuge/godot/leckpruefung.py selbsttest
+          xvfb-run -a -s "-screen 0 1280x800x24" bash werkzeuge/godot/starttest.sh ausgabe/godot/linux/Spiel - ausgabe/starttest_leck --leck-gegenprobe
       # A 1.67.7 (Weisung GU-45bh, Meldung GU-90): Ende-Probe. Fenster-X 10 s nach dem Start unter Vulkan (llvmpipe), 12 Laeufe muessen
       # enden; 3 Gegenproben mit --ende-ohne-leeren (Godot wie vor GodotEnde) muessen haengen, sonst trifft die Probe den Fall nicht.
       # GU-45bk 1a: Gegenproben mit festem Blocker (--ende-blocker, Godots Haenger-Bedingung auf jedem Rechner), dazu 3 Laeufe GodotEnde
@@ -145,7 +149,7 @@ jobs:
       - name: Godot-Protokolle bei Rot ins Job-Log (SL 643)
         if: failure()
         run: |
-          for f in ausgabe/starttest_export/runde*.log ausgabe/starttest/runde*.log; do
+          for f in ausgabe/starttest_export/runde*.log ausgabe/starttest_export/runde*.err ausgabe/starttest/runde*.log ausgabe/starttest/runde*.err ausgabe/starttest_leck/runde*.err; do
             [ -f "$f" ] || continue
             echo "===== $f (letzte 200 Zeilen)"; tail -n 200 "$f" | cut -c1-400
           done
