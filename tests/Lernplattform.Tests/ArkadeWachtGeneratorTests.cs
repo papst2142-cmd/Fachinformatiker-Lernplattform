@@ -194,4 +194,22 @@ public sealed class ArkadeWachtRaumTests
         Assert.False(r.FreieLinie(WachtRaum.Mitte(kante.I - 1, kante.J), WachtRaum.Mitte(kante.I, kante.J), 0.3f));
         Assert.Equal(WachtRaum.Podest, r.Hoehe(WachtRaum.Mitte(kante.I, kante.J)));
     }
+
+    [Fact]
+    public void Bossraum_JederAbschnittSeinEigener()
+    {
+        // Weisung ARK-46 Fund 5: Klosterruine, Gruft und Glutschlund zeigten im Bosskampf denselben Raum
+        foreach (var startzahl in Enumerable.Range(1, 12))
+        {
+            var raeume = Enumerable.Range(0, 3).Select(a => { var d = WachtGenerator.Dungeon(startzahl, a, 10, Bausteine); return d.Raeume[d.Hauptweg[^1]]; }).ToList();
+            Assert.Equal(["apsis", "kreuz", "achteck"], raeume.Select(r => r.Form));
+            Assert.Equal(["reihen", "ring", "keine"], raeume.Select(r => r.Muster));
+            Assert.Equal(3, raeume.Select(r => r.Signatur).Distinct().Count());
+            // Gruft mit Saergen und Graebern, Glutschlund mit Glutspalt und Feuerschalen, die Klosterruine wie bisher ohne
+            Assert.True(raeume[1].Dinge.Count(x => x.Art == "sarg") >= 3, $"Startzahl {startzahl}: zu wenig Saerge");
+            Assert.NotEmpty(raeume[2].Grube);
+            Assert.True(raeume[2].Dinge.Count(x => x.Art == "feuerschale") >= 2, $"Startzahl {startzahl}: zu wenig Feuerschalen");
+            Assert.Empty(raeume[0].Grube);
+        }
+    }
 }

@@ -84,6 +84,8 @@ public sealed partial class WachtAnzeige : Control
         SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
         // liegt ueber dem ganzen Bild und laesst jeden Klick ans Spiel durch: darunter schluckte sonst eine Flaeche des Startprogramms die Klicks am oberen Rand
         MouseFilter = MouseFilterEnum.Pass;
+        AddChild(_leiste = new WachtLeiste { Zeichnen = LeisteZeichnen, MouseFilter = MouseFilterEnum.Ignore });
+        _leiste.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
         Runde(welt);
     }
 
@@ -133,6 +135,10 @@ public sealed partial class WachtAnzeige : Control
         _blinkt = Mathf.MoveToward(_blinkt, 0, zeit * 1.8f);
         for (var i = 0; i < 4; i++) { _gedrueckt[i] = Mathf.MoveToward(_gedrueckt[i], 0, zeit * 5); }
         for (var i = _zahlen.Count - 1; i >= 0; i--) { var z = _zahlen[i]; if ((z.Alter += zeit) > 0.9f) { _zahlen.RemoveAt(i); } else { _zahlen[i] = z; } }
+        // liegt eine Warnung unter der Leiste, wird sie schnell durchsichtig, damit man die Warnung ganz sieht (ARK-46 Fund 4)
+        var soll2 = !AlteLeiste && WarnungIn?.Invoke(LeisteFlaeche) == true ? 0.15f : 1f;
+        LeisteSicht = Mathf.MoveToward(LeisteSicht, soll2, zeit * 7);
+        if (_leiste is not null) { _leiste.Modulate = new Color(1, 1, 1, LeisteSicht); }
         QueueRedraw();
     }
 
@@ -167,7 +173,7 @@ public sealed partial class WachtAnzeige : Control
         DrawString(schrift, ort, text, fontSize: g, modulate: farbe);
     }
 
-    private void Malen(string name, Vector2 ort, Color? farbe = null, float gross = 1) => DrawTextureRect(_zeichen.Bild(name, _f), new Rect2(ort, _zeichen.Bild(name, _f).GetSize() * gross), false, farbe);
+    private void Malen(CanvasItem z, string name, Vector2 ort, Color? farbe = null, float gross = 1) => z.DrawTextureRect(_zeichen.Bild(name, _f), new Rect2(ort, _zeichen.Bild(name, _f).GetSize() * gross), false, farbe);
 
     public override void _Draw()
     {
@@ -193,51 +199,73 @@ public sealed partial class WachtAnzeige : Control
         if (Lage is { } l2 && Karte) { KarteZeichnen(l2); }
         if (Lage is { } l3 && _titelAlter < 3.6f) { Titeltafel(l3); }
 
-        // unten: alles in den Einheiten der Skizze, Leiste 260 hoch
+        // unten: die Leiste zeichnet sich selbst (eigene Ebene, damit sie durchsichtig werden kann, ARK-46 Fund 4)
+        _leiste?.QueueRedraw();
+    }
+
+    /// <summary>Wo die Leiste unten das Bild verdeckt (Lampe, Lebensbalken, Felder), in Bildpunkten.</summary>
+    public Rect2 LeisteFlaeche => new(new Vector2((Size.X / 2) + ((420 - 960) * _f), Size.Y - (260 * _f)), new Vector2(1080 * _f, 260 * _f));
+
+    /// <summary>Wie deckend die Leiste gerade ist (1 = ganz, sonst durchsichtig, weil eine Warnung darunter liegt).</summary>
+    public float LeisteSicht { get; private set; } = 1;
+
+    /// <summary>Liegt eine Warnung eines Bosses in dieser Flaeche des Bildes? (WachtBild rechnet die Warnungen am Boden ins Bild.)</summary>
+    public Func<Rect2, bool>? WarnungIn { get; set; }
+
+    /// <summary>Gegenprobe der Bossprobe: die Leiste bleibt wie vorher immer deckend.</summary>
+    public bool AlteLeiste { get; set; }
+
+    private WachtLeiste? _leiste;
+
+    /// <summary>Unten: alles in den Einheiten der Skizze, Leiste 260 hoch.</summary>
+    private void LeisteZeichnen(CanvasItem z)
+    {
+        if (_welt is null) { return; }
+        var (b, h) = (Size.X, Size.Y);
         Vector2 P(float x, float y) => new((b / 2) + ((x - 960) * _f), h - ((260 - y) * _f));
-        Malen("leiste", P(420, 0));
+        Malen(z, "leiste", P(420, 0));
         var leben = (float)_welt.Leben / _welt.LebenVoll;
         var balken = _zeichen.Bild("leben", _f);
-        DrawRect(new Rect2(P(493, 199), new Vector2(334 * _lebenSpur, 28) * _f), new Color(1, 0.86f, 0.70f, 0.55f));
-        DrawTextureRectRegion(balken, new Rect2(P(493, 199), new Vector2(334 * leben, 28) * _f), new Rect2(0, 0, balken.GetWidth() * leben, balken.GetHeight()), leben < 0.3f ? Colors.White.Lerp(new Color(1.6f, 1.2f, 1.2f), 0.5f + (0.5f * MathF.Sin(Time.GetTicksMsec() * 0.008f))) : Colors.White);
-        Malen("lampe", P(830, 0), _welt.Lebt ? null : new Color(0.35f, 0.35f, 0.40f));
+        z.DrawRect(new Rect2(P(493, 199), new Vector2(334 * _lebenSpur, 28) * _f), new Color(1, 0.86f, 0.70f, 0.55f));
+        z.DrawTextureRectRegion(balken, new Rect2(P(493, 199), new Vector2(334 * leben, 28) * _f), new Rect2(0, 0, balken.GetWidth() * leben, balken.GetHeight()), leben < 0.3f ? Colors.White.Lerp(new Color(1.6f, 1.2f, 1.2f), 0.5f + (0.5f * MathF.Sin(Time.GetTicksMsec() * 0.008f))) : Colors.White);
+        Malen(z, "lampe", P(830, 0), _welt.Lebt ? null : new Color(0.35f, 0.35f, 0.40f));
         var voll = _welt.Z.Held.SeelenGrenze;
         for (var i = 0; i < voll; i++)
         {
             var a = MathF.PI * (0.92f + ((float)i / (voll - 1) * 1.16f));
-            Malen(i < _welt.Seelenvorrat ? "tropfen_voll" : "tropfen_leer", P(960 + (MathF.Cos(a) * 112) - 10, 138 + (MathF.Sin(a) * 112) - 16), i >= _welt.Seelenvorrat && _blinkt > 0 ? new Color(1 + (_blinkt * 2), 1, 1) : null);
+            Malen(z, i < _welt.Seelenvorrat ? "tropfen_voll" : "tropfen_leer", P(960 + (MathF.Cos(a) * 112) - 10, 138 + (MathF.Sin(a) * 112) - 16), i >= _welt.Seelenvorrat && _blinkt > 0 ? new Color(1 + (_blinkt * 2), 1, 1) : null);
         }
         for (var i = 0; i < 4; i++)
         {
             var geht = _welt.Seelenvorrat >= _kosten[i];
             var o = P(1092 + (89 * i), 144);
-            Malen("feld", o, new Color(1, 1, 1).Lerp(new Color(2.2f, 1.9f, 1.3f), _gedrueckt[i]));
-            Malen(Felder[i], o + (new Vector2(12, 8) * _f), geht ? null : new Color(0.45f, 0.45f, 0.5f, 0.45f), 0.875f);
-            if (i == 2 && _welt.Eisen > 0) { DrawRect(new Rect2(o + (new Vector2(2, 66) * _f), new Vector2(76 * _welt.Eisen / _welt.Z.Eisenhaut.Dauer, 4) * _f), new Color("dfe3ea")); }
-            Taste(o + (new Vector2(80, 76) * _f), Tasten(i));
-            for (var k = 0; k < _kosten[i]; k++) { DrawCircle(o + (new Vector2(40 + ((k - ((_kosten[i] - 1) / 2f)) * 16), 90) * _f), 5.5f * _f, geht ? Seele : new Color("3a5550"), antialiased: true); }
+            Malen(z, "feld", o, new Color(1, 1, 1).Lerp(new Color(2.2f, 1.9f, 1.3f), _gedrueckt[i]));
+            Malen(z, Felder[i], o + (new Vector2(12, 8) * _f), geht ? null : new Color(0.45f, 0.45f, 0.5f, 0.45f), 0.875f);
+            if (i == 2 && _welt.Eisen > 0) { z.DrawRect(new Rect2(o + (new Vector2(2, 66) * _f), new Vector2(76 * _welt.Eisen / _welt.Z.Eisenhaut.Dauer, 4) * _f), new Color("dfe3ea")); }
+            Taste(z, o + (new Vector2(80, 76) * _f), Tasten(i));
+            for (var k = 0; k < _kosten[i]; k++) { z.DrawCircle(o + (new Vector2(40 + ((k - ((_kosten[i] - 1) / 2f)) * 16), 90) * _f), 5.5f * _f, geht ? Seele : new Color("3a5550"), antialiased: true); }
         }
     }
 
     /// <summary>Kleines Schild an der unteren rechten Ecke eines Feldes (Skizze 02, von Nico angenommen).</summary>
-    private void Taste(Vector2 ecke, (string Maus, string Text, bool Knopf) t)
+    private void Taste(CanvasItem z, Vector2 ecke, (string Maus, string Text, bool Knopf) t)
     {
         if (t.Maus.Length > 0)
         {
             var bild = _zeichen.Bild(t.Maus, _f * 0.5f);
             var r = new Rect2(ecke - bild.GetSize() + new Vector2(4, 0) * _f, bild.GetSize());
-            DrawRect(r.Grow(3 * _f), new Color("f3ead8"));
-            DrawRect(r.Grow(3 * _f), new Color("a9977a"), false, MathF.Max(1, 1.5f * _f));
-            DrawTextureRect(bild, r, false);
+            z.DrawRect(r.Grow(3 * _f), new Color("f3ead8"));
+            z.DrawRect(r.Grow(3 * _f), new Color("a9977a"), false, MathF.Max(1, 1.5f * _f));
+            z.DrawTextureRect(bild, r, false);
             return;
         }
         if (t.Text.Length == 0) { return; }
         var g = Math.Max(8, (int)MathF.Round(19 * _f));
         var breit = MathF.Max(26 * _f, _schrift.Fett.GetStringSize(t.Text, fontSize: g).X + (12 * _f));
         var kasten = new Rect2(ecke - new Vector2(breit - (4 * _f), 26 * _f), new Vector2(breit, 28 * _f));
-        DrawRect(kasten, t.Knopf ? new Color("232a33") : new Color("f3ead8"));
-        DrawRect(new Rect2(kasten.Position + new Vector2(0, kasten.Size.Y - (3 * _f)), new Vector2(kasten.Size.X, 3 * _f)), t.Knopf ? new Color("4a5562") : new Color("a9977a"));
-        DrawString(_schrift.Fett, new Vector2(kasten.Position.X + ((breit - _schrift.Fett.GetStringSize(t.Text, fontSize: g).X) / 2), kasten.Position.Y + (20 * _f)), t.Text, fontSize: g, modulate: t.Knopf ? Knochen : new Color("1c1712"));
+        z.DrawRect(kasten, t.Knopf ? new Color("232a33") : new Color("f3ead8"));
+        z.DrawRect(new Rect2(kasten.Position + new Vector2(0, kasten.Size.Y - (3 * _f)), new Vector2(kasten.Size.X, 3 * _f)), t.Knopf ? new Color("4a5562") : new Color("a9977a"));
+        z.DrawString(_schrift.Fett, new Vector2(kasten.Position.X + ((breit - _schrift.Fett.GetStringSize(t.Text, fontSize: g).X) / 2), kasten.Position.Y + (20 * _f)), t.Text, fontSize: g, modulate: t.Knopf ? Knochen : new Color("1c1712"));
     }
 
     private static readonly Color Gold = new("f0b04c"), Matt = new("9a8f7c"), Feind = new("e0523a"), Tuerkis = new("5fd3c3"), Grund = new(0.03f, 0.035f, 0.05f, 0.82f);

@@ -386,6 +386,10 @@ public sealed partial class WachtSpiel
     {
         using var aus = new StreamWriter(ordner + "/messung.csv") { AutoFlush = true };
         aus.WriteLine("boss;bild;vorher_aufrufe;vorher_dreiecke;aufrufe;dreiecke;gegner");
+        // Fund 4 (ARK-46): liegt eine Warnung laenger als 0,25 s unter der Leiste, muss die Leiste durchsichtig sein (Gegenprobe --wacht-bossprobe-alt)
+        using var warn = new StreamWriter(ordner + "/warnung.txt") { AutoFlush = true };
+        _anzeige.AlteLeiste = Hat("--wacht-bossprobe-alt");
+        var (unterZeit, warnFehler, warnGesehen, aktuell) = (0f, 0, 0, "");
         _tafel.Schliessen();
         _anzeige.Visible = true;
         string[][] angriffe = [["glocke", "welle", "ruf"], ["blitz", "sprung"], ["federn", "sturz", "feuerkreis"]];
@@ -423,6 +427,14 @@ public sealed partial class WachtSpiel
                     foreach (var e in _welt.Ereignisse) { _bild.Ereignis(e); _anzeige.Ereignis(e); }
                     _bild.Zeigen(1, WachtWelt.Takt);
                     _anzeige.Zeigen(WachtWelt.Takt);
+                    var unter = _bild.WarnungIn(_anzeige.LeisteFlaeche);
+                    unterZeit = unter ? unterZeit + WachtWelt.Takt : 0;
+                    if (unter) { warnGesehen++; }
+                    if (unter && unterZeit > 0.25f && _anzeige.LeisteSicht > 0.3f)
+                    {
+                        warnFehler++;
+                        warn.WriteLine(string.Create(CultureInfo.InvariantCulture, $"FEHLER: {name} {aktuell}: Warnung seit {unterZeit:0.00} s unter der Leiste, Leiste sichtbar {_anzeige.LeisteSicht:0.00}"));
+                    }
                 }
             }
             async System.Threading.Tasks.Task Bild(string bild)
@@ -449,6 +461,7 @@ public sealed partial class WachtSpiel
             await Bild("0_kampf");
             foreach (var angriff in angriffe[a])
             {
+                aktuell = angriff;
                 Hinstellen(angriff is "glocke" ? 2.4f : 3.4f);
                 _welt.Erzwingen(boss, angriff);
                 WachtGefahr? g = null;
@@ -473,6 +486,7 @@ public sealed partial class WachtSpiel
                 for (var i = 0; i < 600 && (_welt.Gefahren.Count > 0 || boss.BossTun != WachtBossTun.Geht); i++) { Takte(1); }
                 boss.Bereit = 99;
             }
+            warn.WriteLine(string.Create(CultureInfo.InvariantCulture, $"{name}: Takte mit Warnung unter der Leiste {warnGesehen}, Fehler bisher {warnFehler}"));
             await Nahbilder();
 
             // Nahbilder aus vier Blickwinkeln von der Seite und dieselben von schraeg oben wie im Spiel (Neigung der Spielkamera)
@@ -490,6 +504,7 @@ public sealed partial class WachtSpiel
                 }
             }
         }
+        warn.WriteLine(warnFehler == 0 ? "ok: keine Warnung unter sichtbarer Leiste" : $"Fehler gesamt {warnFehler}");
         GetTree().Quit();
     }
 }

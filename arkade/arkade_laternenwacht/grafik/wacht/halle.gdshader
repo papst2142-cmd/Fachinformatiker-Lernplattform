@@ -10,6 +10,9 @@ uniform vec3 zeichen_ort = vec3(0.0);
 
 uniform vec3 held = vec3(0.0, -50.0, 0.0);
 
+// Abschnitt (ARK-46 Fund 5): 0 Klosterruine wie gemalt, 1 Gruft kalter gruener Stein mit Moos in den Fugen, 2 Glutschlund schwarzer Basalt, in den Fugen glueht es
+uniform int abschnitt = 0;
+
 varying flat float ebene;
 varying vec3 welt;
 
@@ -39,8 +42,20 @@ void fragment() {
 	ROUGHNESS = 0.9;
 	// ohne eigenes Oberflaechenbild gerade nach vorn; bleibt das offen, sind diese Stellen mit OpenGL fast unbeleuchtet
 	NORMAL_MAP = vec3(0.5, 0.5, 1.0);
+	float glut = 0.0;
 	if (ebene < 2.5) {
-		c *= texture(farben, vec3(UV, ebene)).rgb;
+		vec3 bild = texture(farben, vec3(UV, ebene)).rgb;
+		float hell = dot(bild, vec3(0.3, 0.59, 0.11));
+		if (abschnitt == 1) {
+			bild = mix(bild, hell * vec3(0.74, 0.92, 0.88), 0.7) * 0.8;
+			bild = mix(bild, vec3(0.035, 0.06, 0.03), (1.0 - smoothstep(0.012, 0.06, hell)) * 0.85);
+		} else if (abschnitt == 2) {
+			bild = hell * vec3(0.55, 0.44, 0.40) * 0.7;
+			if (ebene > 0.5 && ebene < 1.5) {
+				glut = 1.0 - smoothstep(0.008, 0.045, hell);
+			}
+		}
+		c *= bild;
 		NORMAL_MAP = texture(richtungen, vec3(UV, ebene)).rgb;
 		NORMAL_MAP_DEPTH = 1.0;
 		ROUGHNESS = 0.82;
@@ -54,5 +69,5 @@ void fragment() {
 	}
 	SPECULAR = 0.35;
 	ALBEDO = c * (1.0 - COLOR.a);
-	EMISSION = c * COLOR.a * 1.6;
+	EMISSION = c * COLOR.a * 1.6 + vec3(1.6, 0.34, 0.05) * glut * (0.7 + 0.3 * sin(TIME * 1.3 + welt.x * 0.7 + welt.z * 0.45));
 }

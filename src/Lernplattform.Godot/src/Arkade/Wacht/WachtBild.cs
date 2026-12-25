@@ -199,6 +199,7 @@ public sealed partial class WachtBild : Node3D
         stoff.SetShaderParameter("zeichen", MitStufen(GD.Load<Texture2D>(g + "zeichen.png")));
         var z = _welt.Raum.Zeichen;
         stoff.SetShaderParameter("zeichen_ort", new Vector3(z[0], z[1], z[2]));
+        stoff.SetShaderParameter("abschnitt", Abschnitt);
         var (bild, schatten, saeulen) = _welt.Raum.Plan is null ? WachtHalle.Bauen(_welt.Raum, n => _teile[n]) : WachtHalle.AusPlan(_welt.Raum, n => _teile[n], _welt.Offen);
         AddChild(new MeshInstance3D { Name = "Halle", Mesh = bild, MaterialOverride = stoff, CastShadow = GeometryInstance3D.ShadowCastingSetting.Off });
         AddChild(new MeshInstance3D { Name = "Saeulenschatten", Mesh = saeulen, Layers = SaeulenEbene, CastShadow = GeometryInstance3D.ShadowCastingSetting.ShadowsOnly });
@@ -231,12 +232,22 @@ public sealed partial class WachtBild : Node3D
         return l;
     }
 
+    /// <summary>Abschnitt des Raums (0 Klosterruine, 1 Gruft, 2 Glutschlund): jeder hat sein eigenes Licht und seinen eigenen Stein (ARK-46 Fund 5).</summary>
+    private int Abschnitt => _welt.Raum.Plan is { } p ? Math.Clamp((p.Stufe - 1) / 10, 0, 2) : 0;
+
     private void LichtBauen()
     {
+        // Klosterruine: kuehles Mondlicht; Gruft: fahles gruenes Licht, dunkler; Glutschlund: roter Widerschein von unten
+        var (grund, umher, umherStaerke, mond, mondStaerke) = Abschnitt switch
+        {
+            1 => (new Color("04080a"), new Color("5e807a"), 0.42f, new Color("8fdcc4"), 1.35f),
+            2 => (new Color("120504"), new Color("8c4a3a"), 0.46f, new Color("ff9058"), 1.25f),
+            _ => (new Color("07080b"), new Color("7b7896"), 0.50f, new Color("8fb0e8"), 1.6f),
+        };
         _umgebung = new Godot.Environment
         {
-            BackgroundMode = Godot.Environment.BGMode.Color, BackgroundColor = new Color("07080b"),
-            AmbientLightSource = Godot.Environment.AmbientSource.Color, AmbientLightColor = new Color("7b7896"), AmbientLightEnergy = 0.50f,
+            BackgroundMode = Godot.Environment.BGMode.Color, BackgroundColor = grund,
+            AmbientLightSource = Godot.Environment.AmbientSource.Color, AmbientLightColor = umher, AmbientLightEnergy = umherStaerke,
             TonemapMode = Godot.Environment.ToneMapper.Aces, TonemapWhite = 8, // OpenGL rechnet Licht anders zusammen, dasselbe Bild kaeme deutlich heller heraus
             TonemapExposure = RenderingServer.GetCurrentRenderingMethod() == "gl_compatibility" ? 0.8f : 1.2f,
             GlowIntensity = 0.55f, GlowBloom = 0, GlowHdrThreshold = 1.1f,
@@ -244,7 +255,7 @@ public sealed partial class WachtBild : Node3D
         AddChild(new WorldEnvironment { Environment = _umgebung });
         _mond = new DirectionalLight3D
         {
-            LightColor = new Color("8fb0e8"), LightEnergy = 1.6f * Licht, DirectionalShadowMode = DirectionalLight3D.ShadowMode.Orthogonal, DirectionalShadowMaxDistance = 34,
+            LightColor = mond, LightEnergy = mondStaerke * Licht, DirectionalShadowMode = DirectionalLight3D.ShadowMode.Orthogonal, DirectionalShadowMaxDistance = 34,
             ShadowBlur = 1.2f, LightSpecular = 0.4f, ShadowBias = 0.3f, ShadowCasterMask = ~SaeulenEbene,
         };
         AddChild(_mond);
@@ -385,6 +396,52 @@ public sealed partial class WachtBild : Node3D
         "feuerkreis" => new Color(1f, 0.30f, 0.06f),
         _ => new Color(1f, 0.76f, 0.32f),
     };
+
+    /// <summary>
+    /// Punkte jeder Warnung am Boden im Bild (Bildpunkte): Rand und Inneres jedes Kreises, Ring der Welle, beide Kanten jeder Linie, die Scheibe ohne ihre
+    /// Luecke. Fuer die Leiste (sie wird durchsichtig, wenn eine Warnung darunter liegt) und fuer die Bossprobe (Weisung ARK-46 Fund 4).
+    /// </summary>
+    public IEnumerable<Vector2> Warnpunkte(int dichte)
+    {
+        IEnumerable<NVec> Scheibe(NVec m, float r, float luecke = 0, float halb = -1)
+        {
+            yield return m;
+            foreach (var anteil in new[] { 0.35f, 0.7f, 1f })
+            {
+                for (var i = 0; i < dichte; i++)
+                {
+                    var w = i * MathF.Tau / dichte;
+                    if (halb >= 0 && MathF.Abs(MathF.IEEERemainder(w - luecke, MathF.Tau)) < halb) { continue; }
+                    yield return m + (new NVec(MathF.Cos(w), MathF.Sin(w)) * r * anteil);
+                }
+            }
+        }
+        foreach (var f in _welt.Gefahren)
+        {
+            var punkte = f.Form switch
+            {
+                WachtGefahrForm.Kreis => Scheibe(f.Ort, f.Radius),
+                WachtGefahrForm.Welle when !f.Scharf => Scheibe(f.Ort, 3.2f * Math.Clamp(f.Alter / MathF.Max(0.01f, f.Warnung), 0, 1)),
+                WachtGefahrForm.Welle => Enumerable.Range(0, dichte * 2).Select(i => f.Ort + (new NVec(MathF.Cos(i * MathF.Tau / (dichte * 2)), MathF.Sin(i * MathF.Tau / (dichte * 2))) * (f.Ring + (f.Breite / 2)))),
+                WachtGefahrForm.Linie => Enumerable.Range(0, dichte + 1).SelectMany(i =>
+                {
+                    var d = f.Bis - f.Ort;
+                    var quer = d.LengthSquared() < 1e-6f ? NVec.Zero : NVec.Normalize(new NVec(-d.Y, d.X)) * (f.Breite / 2);
+                    var p = f.Ort + (d * (i / (float)dichte));
+                    return new[] { p + quer, p - quer };
+                }),
+                _ => Scheibe(f.Ort, f.Radius, MathF.Atan2(f.Bis.Y, f.Bis.X), f.Breite * MathF.PI / 180),
+            };
+            foreach (var p in punkte)
+            {
+                var o = Welt(p, 0.05f);
+                if (!Kamera.IsPositionBehind(o)) { yield return Kamera.UnprojectPosition(o); }
+            }
+        }
+    }
+
+    /// <summary>Liegt ein Teil einer Warnung in dieser Flaeche des Bildes?</summary>
+    public bool WarnungIn(Rect2 flaeche) => Warnpunkte(24).Any(flaeche.HasPoint);
 
     /// <summary>
     /// Warnungen der Bosse am Boden: ein Kreis, der sich fuellt, bis er trifft; ein Ring, der waechst; ein Streifen (Blitzkette, Feder); eine Scheibe mit

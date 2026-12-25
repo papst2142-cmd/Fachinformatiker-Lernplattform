@@ -198,6 +198,8 @@ public static class WachtGenerator
     private static readonly string[] Muster = ["reihen", "reihen", "verstreut", "keine", "ring"];
     private static readonly string[] Deko = ["schutt", "schutt", "gras", "kerzen", "feuerschale", "grab"];
     private static readonly string[] Lichter = ["feuer", "feuer", "mond", "seelen"];
+    private static readonly string[] BossFormen = ["apsis", "kreuz", "achteck"];
+    private static readonly string[] BossMuster = ["reihen", "ring", "keine"];
 
     /// <summary>
     /// Ein Raum. <paramref name="tueren"/>: erste = Eingang. <paramref name="verboten"/>: Arten, die es im Dungeon schon gibt. Wuerfelt neu, bis alle
@@ -222,7 +224,10 @@ public static class WachtGenerator
         var klein = art == WachtRaumArt.Kammer;
         var gross = art == WachtRaumArt.Boss;
         var (w, d) = klein ? (z.Zahl(4, 7), z.Zahl(4, 6)) : gross ? (z.Zahl(11, 12), z.Zahl(9, 10)) : (z.Zahl(7, 12), z.Zahl(6, 9));
-        var form = gross ? "apsis" : z.Wahl(klein ? FormenKlein : FormenGross);
+        // Bossraum je Abschnitt (ARK-46 Fund 5): Glockenstube der Klosterruine mit Saeulenreihen, Gruft als Kreuzgewoelbe mit Saeulenring und Saergen,
+        // Glutschlund als Achteck ohne Saeulen um einen Glutspalt
+        var abschnitt = Math.Clamp((stufe - 1) / 10, 0, 2);
+        var form = gross ? BossFormen[abschnitt] : z.Wahl(klein ? FormenKlein : FormenGross);
         // ein Gang ist lang und schmal
         if (form == "gang") { (w, d) = z.Chance(0.5) ? (z.Zahl(7, 9), 3) : (3, z.Zahl(6, 8)); }
         var boden = new bool[w, d];
@@ -266,8 +271,8 @@ public static class WachtGenerator
         var p = new WachtPlan
         {
             Breite = w, Tiefe = d, Boden = boden, Form = form, Art = art, Stufe = stufe,
-            Ebene = klein || gross ? "flach" : z.Wahl(Ebenen),
-            Muster = klein ? "keine" : form == "kreuzgang" ? "ring" : gross ? "reihen" : z.Wahl(Muster),
+            Ebene = gross ? (abschnitt == 2 ? "grube" : "flach") : klein ? "flach" : z.Wahl(Ebenen),
+            Muster = klein ? "keine" : form == "kreuzgang" ? "ring" : gross ? BossMuster[abschnitt] : z.Wahl(Muster),
             Ausstattung = klein ? z.Wahl(Ausstattungen) : "leer",
             Licht = z.Wahl(Lichter),
             Name = gross ? Bosse[Math.Clamp((stufe - 1) / 10, 0, 2)] : z.Wahl(klein ? Kammernamen : Raumnamen),
@@ -379,6 +384,13 @@ public static class WachtGenerator
         var fallen = klein || gross ? 0 : z.Zahl(0, Math.Min(3, 1 + (stufe / 4)));
         for (var k = 0; k < fallen; k++) { Dazu("stacheln"); }
         for (var k = z.Zahl(2, 5); k > 0; k--) { Dazu(z.Wahl(Deko)); }
+        if (gross && abschnitt == 1)
+        {
+            // Gruft: Saerge an den Waenden, zwei Graeber im Boden
+            for (var k = 0; k < 4; k++) { Dazu("sarg", true); }
+            Dazu("grab"); Dazu("grab");
+        }
+        if (gross && abschnitt == 2) { for (var k = 0; k < 3; k++) { Dazu("feuerschale", true); } }
         if (gross) { Dazu("boss", tuerAbstand: 4); }
         // Treppe hinab: im Raum am Ende des Hauptwegs, beim Boss erst nach seinem Fall offen
         if (art is WachtRaumArt.Treppe or WachtRaumArt.Boss) { Dazu("abgang", tuerAbstand: 3); if (!p.Dinge.Any(x => x.Art == "abgang")) { return null; } }

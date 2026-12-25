@@ -82,6 +82,7 @@ public sealed partial class WachtSpiel : ArkadeSpiel
         AddChild(ebene);
         ebene.AddChild(_anzeige = new WachtAnzeige { Visible = false });
         _anzeige.Beginnen(_zeichen, schrift, T, _bild.Bildpunkt, _welt);
+        _anzeige.WarnungIn = r => _bild.WarnungIn(r);
         ebene.AddChild(_tafel = new WachtTafel());
         _tafel.Beginnen(_zeichen, schrift);
         _tafel.Texte(T);
