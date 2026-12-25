@@ -136,10 +136,33 @@ public sealed partial class WachtAnzeige : Control
         QueueRedraw();
     }
 
+    /// <summary>
+    /// Pruefung „Text passt in die Tafel“ (Weisung ARK-31 Fund 3): ist die Liste da, traegt jeder Text, der ueber den Rand seiner Tafel
+    /// (<see cref="_tafel"/>, abzueglich 6 Punkte Rand) ragt, eine Zeile <c>FEHLER:</c> ein. <see cref="AlteBreiten"/> ist die Gegenprobe:
+    /// feste Breiten wie vorher, dann muss die Pruefung anschlagen.
+    /// </summary>
+    public List<string>? Pruefung { get; set; }
+
+    public bool AlteBreiten { get; set; }
+
+    private (string Name, Rect2 Rahmen)? _tafel;
+
+    private float Breite(Font schrift, string text, float groesse) => schrift.GetStringSize(text, fontSize: Math.Max(8, (int)MathF.Round(groesse * _f))).X / _f;
+
     private void Schreiben(Font schrift, Vector2 ort, string text, float groesse, Color farbe, HorizontalAlignment wo = HorizontalAlignment.Left)
     {
         var g = Math.Max(8, (int)MathF.Round(groesse * _f));
-        if (wo == HorizontalAlignment.Center) { ort.X -= schrift.GetStringSize(text, fontSize: g).X / 2; }
+        var groesseText = schrift.GetStringSize(text, fontSize: g);
+        if (wo == HorizontalAlignment.Center) { ort.X -= groesseText.X / 2; }
+        if (Pruefung is not null && _tafel is { } t && text.Length > 0)
+        {
+            var innen = t.Rahmen.Grow(-6 * _f);
+            var feld = new Rect2(ort.X, ort.Y - schrift.GetAscent(g), groesseText.X, groesseText.Y);
+            if (feld.Position.X < innen.Position.X - 0.5f || feld.End.X > innen.End.X + 0.5f || feld.Position.Y < innen.Position.Y - 0.5f || feld.End.Y > innen.End.Y + 0.5f)
+            {
+                Pruefung.Add(string.Create(CultureInfo.InvariantCulture, $"FEHLER: \"{text}\" ragt aus {t.Name} (Text {feld.Position.X:0}..{feld.End.X:0} x {feld.Position.Y:0}..{feld.End.Y:0}, Tafel {innen.Position.X:0}..{innen.End.X:0} x {innen.Position.Y:0}..{innen.End.Y:0})"));
+            }
+        }
         DrawStringOutline(schrift, ort, text, fontSize: g, size: Math.Max(2, (int)(7 * _f)), modulate: Dunkel with { A = Dunkel.A * farbe.A });
         DrawString(schrift, ort, text, fontSize: g, modulate: farbe);
     }
@@ -159,12 +182,14 @@ public sealed partial class WachtAnzeige : Control
         // oben links: wo man ist, wer am Ende wartet, wie schwer (Skizze 03_b); ohne Dungeon wie in Schritt 1 nur der Name am Anfang
         if (Lage is { } lage) { Ortstafel(lage); }
         else if (_einblenden < 5) { Schreiben(_schrift.Titel, new Vector2(34, 56) * _f, _welt.Raum.Name, 32, Knochen with { A = Math.Clamp(5 - _einblenden, 0, 1) }); }
+        _tafel = ("Bild", new Rect2(Vector2.Zero, Size));
         if (_welt.Finden(Gegner) is { } g)
         {
             Schreiben(_schrift.Titel, new Vector2(b / 2, 52 * _f), g.Boss ? _welt.Raum.Name : _t("aschling"), 30, g.Boss ? new Color("ff7a5a") : Knochen, HorizontalAlignment.Center);
             Balken(new Rect2((b / 2) - (250 * _f), 66 * _f, 500 * _f, 18 * _f), (float)g.Leben / g.Voll);
         }
         else if (_satzAlter < 4) { Schreiben(_schrift.Titel, new Vector2(b / 2, 60 * _f), _satz, 34, Knochen with { A = Math.Clamp(MathF.Min(_satzAlter * 3, 4 - _satzAlter), 0, 1) }, HorizontalAlignment.Center); }
+        _tafel = null;
         if (Lage is { } l2 && Karte) { KarteZeichnen(l2); }
         if (Lage is { } l3 && _titelAlter < 3.6f) { Titeltafel(l3); }
 
@@ -227,10 +252,15 @@ public sealed partial class WachtAnzeige : Control
     private void Ortstafel(WachtLage l)
     {
         var d = l.Dungeon;
-        DrawRect(new Rect2(Vector2.Zero, new Vector2(560, 172) * _f), Grund);
-        Schreiben(_schrift.Titel, new Vector2(30, 44) * _f, string.Format(CultureInfo.InvariantCulture, _t("ort_dungeon"), WachtGenerator.Abschnitte[d.Abschnitt], d.Nummer), 30, Knochen);
+        var oben = string.Format(CultureInfo.InvariantCulture, _t("ort_dungeon"), WachtGenerator.Abschnitte[d.Abschnitt], d.Nummer);
         var haupt = d.Hauptweg.ToList().IndexOf(l.Raum);
         var raum = haupt >= 0 ? string.Format(CultureInfo.InvariantCulture, _t("ort_haupt"), _welt.Raum.Name, haupt + 1, d.Hauptweg.Count) : string.Format(CultureInfo.InvariantCulture, _t("ort_neben"), _welt.Raum.Name);
+        // so breit wie der laengste Text (Boss-Name rechts neben den Rauten), mindestens wie in Skizze 03_b
+        var breit = AlteBreiten ? 560 : MathF.Max(560, MathF.Max(MathF.Max(30 + Breite(_schrift.Titel, oben, 30), 30 + Breite(_schrift.Text, raum, 21)), 396 + Breite(_schrift.Titel, WachtGenerator.Bosse[d.Abschnitt], 24)) + 30);
+        var rahmen = new Rect2(Vector2.Zero, new Vector2(breit, 172) * _f);
+        _tafel = ("Ortstafel", rahmen);
+        DrawRect(rahmen, Grund);
+        Schreiben(_schrift.Titel, new Vector2(30, 44) * _f, oben, 30, Knochen);
         Schreiben(_schrift.Text, new Vector2(30, 76) * _f, raum, 21, Matt);
         for (var i = 0; i < 10; i++)
         {
@@ -246,6 +276,7 @@ public sealed partial class WachtAnzeige : Control
         var punkte = (int)MathF.Ceiling(d.Schwierigkeit / 3f);
         for (var i = 0; i < 10; i++) { DrawCircle(new Vector2(142 + (i * 13), 146) * _f, 4 * _f, i < punkte ? Gold : Matt with { A = 0.5f }, true, -1, true); }
         Schreiben(_schrift.Text, new Vector2(282, 152) * _f, string.Format(CultureInfo.InvariantCulture, _t("stufe"), d.Schwierigkeit), 18, Matt);
+        _tafel = null;
     }
 
     /// <summary>Karte des Dungeons (Tab): jedes Zeichen steht in der Legende darunter (Fund Chat: rote und gelbe Punkte fehlten).</summary>
@@ -254,12 +285,20 @@ public sealed partial class WachtAnzeige : Control
         var d = l.Dungeon;
         var (minX, maxX, maxY) = (d.Lage.Min(p => p.X), d.Lage.Max(p => p.X), d.Lage.Max(p => p.Y));
         const float Feld = 46, Abst = 64;
+        var kartentitel = string.Format(CultureInfo.InvariantCulture, _t("karte_titel"), d.Nummer, d.Titel);
         var breit = MathF.Max(520, ((maxX - minX + 1) * Abst) + 60);
+        if (!AlteBreiten)
+        {
+            // Titel und die zwei Spalten der Legende muessen hineinpassen
+            var legende = new[] { "legende_du", "legende_betreten", "legende_offen", "legende_neben", "legende_gegner", "legende_treppe", "legende_boss" }.Max(n => Breite(_schrift.Text, _t(n), 17));
+            breit = MathF.Max(breit, MathF.Max(Breite(_schrift.Titel, kartentitel, 26) + 60, 2 * (58 + legende + 16)));
+        }
         var hoch = ((maxY + 1) * Abst) + 220;
         var o = new Vector2(Size.X / _f - breit - 40, 200);
+        _tafel = ("Karte", new Rect2(o * _f, new Vector2(breit, hoch) * _f));
         DrawRect(new Rect2(o * _f, new Vector2(breit, hoch) * _f), new Color(0.03f, 0.035f, 0.05f, 0.92f));
         DrawRect(new Rect2(o * _f, new Vector2(breit, hoch) * _f), new Color("8a6630"), false, MathF.Max(1, 2 * _f));
-        Schreiben(_schrift.Titel, (o + new Vector2(24, 40)) * _f, string.Format(CultureInfo.InvariantCulture, _t("karte_titel"), d.Nummer, d.Titel), 26, Knochen);
+        Schreiben(_schrift.Titel, (o + new Vector2(24, 40)) * _f, kartentitel, 26, Knochen);
         // Norden oben: Y waechst nach oben, also von unten zeichnen
         Vector2 M(int r) => o + new Vector2(30 + ((d.Lage[r].X - minX) * Abst) + (Feld / 2), 70 + ((maxY - d.Lage[r].Y) * Abst) + (Feld / 2));
         bool Bekannt(int r) => l.Besucht.Contains(r) || d.Raeume[r].Tueren.Any(t => t.Ziel >= 0 && l.Besucht.Contains(t.Ziel));
@@ -300,6 +339,7 @@ public sealed partial class WachtAnzeige : Control
             zeilen[i].Zeichen(p * _f);
             Schreiben(_schrift.Text, (p + new Vector2(18, 6)) * _f, zeilen[i].Text, 17, Matt);
         }
+        _tafel = null;
     }
 
     private void Gestrichelt(Rect2 r, Color farbe)
@@ -318,12 +358,18 @@ public sealed partial class WachtAnzeige : Control
     {
         var a = Math.Clamp(MathF.Min(_titelAlter * 3, (3.6f - _titelAlter) * 2), 0, 1);
         var (b, h) = (Size.X / _f, Size.Y / _f);
-        var r = new Rect2(new Vector2((b / 2) - 290, h - 450) * _f, new Vector2(580, 118) * _f);
+        var d = l.Dungeon;
+        var titel = string.Format(CultureInfo.InvariantCulture, _t("titel_dungeon"), d.Nummer, d.Titel);
+        var unter = string.Format(CultureInfo.InvariantCulture, _t("titel_unter"), d.Abschnitt + 1, WachtGenerator.Abschnitte[d.Abschnitt], WachtGenerator.Bosse[d.Abschnitt]);
+        // breit genug fuer beide Zeilen mit Rand (Fund ARK-31: die Unterzeile stiess an den Rahmen)
+        var breit = AlteBreiten ? 580 : MathF.Max(580, MathF.Max(Breite(_schrift.Titel, titel, 38), Breite(_schrift.Text, unter, 21)) + 64);
+        var r = new Rect2(new Vector2((b / 2) - (breit / 2), h - 450) * _f, new Vector2(breit, 118) * _f);
+        _tafel = ("Titeltafel", r);
         DrawRect(r, new Color(0.03f, 0.035f, 0.05f, 0.92f * a));
         DrawRect(r, new Color(0.54f, 0.4f, 0.19f, a), false, MathF.Max(1, 2 * _f));
-        var d = l.Dungeon;
-        Schreiben(_schrift.Titel, new Vector2(b / 2, h - 386) * _f, string.Format(CultureInfo.InvariantCulture, _t("titel_dungeon"), d.Nummer, d.Titel), 38, Knochen with { A = a }, HorizontalAlignment.Center);
-        Schreiben(_schrift.Text, new Vector2(b / 2, h - 352) * _f, string.Format(CultureInfo.InvariantCulture, _t("titel_unter"), d.Abschnitt + 1, WachtGenerator.Abschnitte[d.Abschnitt], WachtGenerator.Bosse[d.Abschnitt]), 21, Matt with { A = a }, HorizontalAlignment.Center);
+        Schreiben(_schrift.Titel, new Vector2(b / 2, h - 386) * _f, titel, 38, Knochen with { A = a }, HorizontalAlignment.Center);
+        Schreiben(_schrift.Text, new Vector2(b / 2, h - 352) * _f, unter, 21, Matt with { A = a }, HorizontalAlignment.Center);
+        _tafel = null;
     }
 
     private void Balken(Rect2 r, float anteil)

@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
 using Godot;
@@ -7,133 +8,247 @@ using Lernplattform.GodotTeil.Arkade.Wacht;
 namespace Lernplattform.GodotSpiel.Arkade.Wacht;
 
 /// <summary>
-/// Tasche (Schritt 5 und 6, Plan AR-9 Bild 4/5): Zaehler fuer Asche und Glutsteine, 8 Faecher, getragene Teile mit Last und Schutz, die Fassungen von
-/// Schwert und Laterne, am Wachfeuer dazu Staerken, Verschmelzen und Herausnehmen. Jede Handlung baut die Tafel neu, damit sie gleich stimmt.
+/// Tasche (Schritt 5 und 6, Weisung ARK-31 Fund 1, Vorbild „wie Diablo“): links die Figur mit ihren Plaetzen (Kopf, Brust, Haende, Beine, Klinge mit
+/// zwei Fassungen, Laterne mit zwei Fassungen, Ring), in der Mitte 8 Faecher als gleich grosse Kaestchen und darunter die Zaehler, rechts die Werte
+/// dessen, worauf die Maus zeigt oder was der Controller gewaehlt hat. Linke Maustaste (Controller A) tut das Erste, rechte (Controller Y, Taste Entf)
+/// das Zweite; was es jeweils tut, steht rechts mit dem Maus-Zeichen. Am Wachfeuer kommt die Reihe „Staerken mit Asche“ dazu.
+/// Jede Handlung baut die Tafel neu; der Fokus bleibt auf demselben Kaestchen.
 /// </summary>
 public sealed partial class WachtTafel
 {
-    private Button Klein(string text, Action tun, bool an = true)
+    /// <summary>Was rechts steht: Name, Werte, und was linke und rechte Maustaste tun (leer = nichts).</summary>
+    private readonly record struct Wert(string Titel, string[] Zeilen, string Links = "", string Rechts = "");
+
+    private string _fokus = "";
+
+    /// <summary>Grundwerte ohne Funde (aus <c>wacht_zahlen.json</c>): Schaden der alten Klinge, Heilung der alten Laterne, Leben.</summary>
+    public readonly record struct Grund(int Schaden, int Heilt, int Leben);
+
+    /// <summary>Setzt den Fokus (wie Maus darueber oder Controller) auf ein Kaestchen, z. B. <c>platz_Waffe</c>, <c>fach_2</c>, <c>staerke_Klinge</c>.</summary>
+    public void FokusAuf(string schluessel) { _fokus = schluessel; _neu?.Invoke(); }
+
+    private StyleBoxFlat Feld(Color grund, Color rand, float dick) => Kasten(grund, rand, dick, 4, 4);
+
+    /// <summary>Ein Kaestchen: Bild, kleine Zahl darunter, Klick und Rechtsklick (Controller A und Y, Taste Entf).</summary>
+    private Button Kaestchen(Dictionary<string, Button> alle, string schluessel, Texture2D? bild, string unten, Wert wert, Action<Wert> zeigen, Action? links, Action? rechts, float groesse = 84, bool hell = false)
     {
-        var k = Knopf(text, tun, false);
-        k.AddThemeFontOverride("font", _schrift.Text);
-        k.AddThemeFontSizeOverride("font_size", G(19));
-        k.Disabled = !an;
-        k.AddThemeColorOverride("font_disabled_color", new Color("6a6254"));
-        k.AddThemeStyleboxOverride("disabled", Kasten(new Color(0, 0, 0, 0), Messing, 0, 0, 6));
+        var k = new Button
+        {
+            Icon = bild, ExpandIcon = true, IconAlignment = HorizontalAlignment.Center, VerticalIconAlignment = VerticalAlignment.Top, Text = unten, ClipText = true,
+            CustomMinimumSize = new Vector2(G(groesse), G(groesse)), Size = new Vector2(G(groesse), G(groesse)), MouseDefaultCursorShape = CursorShape.Arrow,
+        };
+        k.AddThemeFontOverride("font", _schrift.Fett);
+        k.AddThemeFontSizeOverride("font_size", Math.Max(9, G(groesse > 60 ? 17 : 13)));
+        k.AddThemeConstantOverride("icon_max_width", G(groesse * 0.62f));
+        var grund = hell ? new Color("2a2418") : new Color("121820");
+        k.AddThemeStyleboxOverride("normal", Feld(grund, hell ? Gold : new Color("6d5630"), 2));
+        foreach (var z in new[] { "hover", "focus", "pressed", "hover_pressed" }) { k.AddThemeStyleboxOverride(z, Feld(new Color("1f2a38"), Gold, 3)); }
+        foreach (var n in new[] { "font_color", "font_hover_color", "font_pressed_color", "font_focus_color", "font_hover_pressed_color" }) { k.AddThemeColorOverride(n, Knochen); }
+        k.MouseEntered += () => k.GrabFocus();
+        k.FocusEntered += () => { _fokus = schluessel; zeigen(wert); };
+        if (links is not null) { k.Pressed += links; }
+        if (rechts is not null)
+        {
+            k.GuiInput += e =>
+            {
+                if (e is InputEventMouseButton { ButtonIndex: MouseButton.Right, Pressed: true } or InputEventJoypadButton { ButtonIndex: JoyButton.Y, Pressed: true } or InputEventKey { Keycode: Key.Delete, Pressed: true })
+                {
+                    k.AcceptEvent();
+                    rechts();
+                }
+            };
+        }
+        alle[schluessel] = k;
         return k;
     }
 
-    private Label Satz(string text, float groesse = 21, Color? farbe = null) => Text(text, _schrift.Text, groesse, farbe ?? Matt);
-
     /// <summary>Kurzer Name eines Fundstuecks mit seinem Wert, z. B. „Brust (schwer) · Schutz 3“.</summary>
-    public static string FundName(WachtFund f, Func<string, string> t)
+    public static string FundName(WachtFund f, Func<string, string> t) => $"{FundTitel(f, t)} · {FundWert(f, t)}";
+
+    /// <summary>Name ohne Wert fuer die Ueberschrift rechts (der Wert steht dort in der ersten Zeile darunter).</summary>
+    private static string FundTitel(WachtFund f, Func<string, string> t)
     {
         var platz = t("platz_" + f.Platz.ToString().ToLowerInvariant());
-        var gewicht = f.Gewicht is { } g ? $" ({t("gewicht_" + g.ToString().ToLowerInvariant())})" : "";
-        var wert = string.Format(CultureInfo.InvariantCulture, t(f.Ruestung ? "wert_schutz" : "wert_" + f.Platz.ToString().ToLowerInvariant()), f.Staerke);
-        return $"{platz}{gewicht} · {wert}";
+        return f.Gewicht is { } g ? $"{platz} ({t("gewicht_" + g.ToString().ToLowerInvariant())})" : platz;
     }
 
-    public void Tasche(WachtBesitz b, bool amFeuer, Action geaendert, Action zu)
+    private static string FundWert(WachtFund f, Func<string, string> t) =>
+        string.Format(CultureInfo.InvariantCulture, t(f.Ruestung ? "wert_schutz" : "wert_" + f.Platz.ToString().ToLowerInvariant()), f.Staerke);
+
+    private static string Bildname(WachtPlatz p) => p switch { WachtPlatz.Waffe => "schwert", WachtPlatz.Laterne => "laterne", _ => p.ToString().ToLowerInvariant() };
+
+    private static string Steinbild(WachtStein s) => "stein_" + s.ToString().ToLowerInvariant();
+
+    public void Tasche(WachtBesitz b, bool amFeuer, Grund grund, bool controller, Action geaendert, Action zu)
     {
         var t = _t;
+        string F(string schluessel, params object[] werte) => string.Format(CultureInfo.InvariantCulture, t(schluessel), werte);
         string S(WachtStein s) => t("stein_" + s.ToString().ToLowerInvariant());
         void Tun(Func<bool> was) { if (was()) { geaendert(); } _neu?.Invoke(); }
+        _fokus = "";
         _neu = () =>
         {
             var v = Rahmen(0);
             Titel(v, t(amFeuer ? "tasche_feuer" : "tasche"));
-            v.AddChild(Satz(string.Format(CultureInfo.InvariantCulture, t("zaehler"), b.Asche, b.Steine(WachtStein.Klein), b.Steine(WachtStein.Mittel), b.Steine(WachtStein.Gross)), 24, Gold));
-
-            var h = Abstand(new HBoxContainer(), "separation", G(40));
+            var alle = new Dictionary<string, Button>();
+            var h = Abstand(new HBoxContainer(), "separation", G(34));
             v.AddChild(h);
 
-            // links: die 8 Faecher
-            var links = Abstand(new VBoxContainer(), "separation", G(8));
-            links.AddChild(Text(t("faecher"), _schrift.Titel, 28, Knochen));
-            var raster = new GridContainer { Columns = 2 };
-            Abstand(raster, "h_separation", G(18));
-            Abstand(raster, "v_separation", G(6));
+            // rechts: Werte des gewaehlten Kaestchens (Maus und Controller gleich)
+            var info = Abstand(new VBoxContainer { CustomMinimumSize = new Vector2(G(330), G(300)) }, "separation", G(8));
+            void Zeigen(Wert w)
+            {
+                foreach (var c in info.GetChildren()) { info.RemoveChild(c); c.QueueFree(); }
+                var kopf = Text(w.Titel, _schrift.Titel, 26, Knochen);
+                (kopf.AutowrapMode, kopf.CustomMinimumSize) = (TextServer.AutowrapMode.WordSmart, new Vector2(G(330), 0));
+                info.AddChild(kopf);
+                foreach (var z in w.Zeilen.Where(z => z.Length > 0))
+                {
+                    var l = Text(z, _schrift.Text, 20, Matt);
+                    (l.AutowrapMode, l.CustomMinimumSize) = (TextServer.AutowrapMode.WordSmart, new Vector2(G(330), 0));
+                    info.AddChild(l);
+                }
+                foreach (var (was, maus, knopf) in new[] { (w.Links, "maus_links", "A"), (w.Rechts, "maus_rechts", "Y") })
+                {
+                    if (was.Length == 0) { continue; }
+                    var zeile = Abstand(new HBoxContainer(), "separation", G(10));
+                    zeile.AddChild(controller ? Kappe(knopf, 22, true) : new TextureRect { Texture = _zeichen.Bild(maus, _f * 0.55f), StretchMode = TextureRect.StretchModeEnum.KeepCentered });
+                    var l = Text(was, _schrift.Text, 20, Gold);
+                    (l.AutowrapMode, l.CustomMinimumSize) = (TextServer.AutowrapMode.WordSmart, new Vector2(G(280), 0));
+                    zeile.AddChild(l);
+                    info.AddChild(zeile);
+                }
+            }
+
+            IEnumerable<string> Gesamt(WachtPlatz p) => p switch
+            {
+                WachtPlatz.Waffe => [F("info_schaden", grund.Schaden + b.MehrSchaden, grund.Schaden)],
+                WachtPlatz.Laterne => [F("info_heilung", grund.Heilt + b.MehrHeilung, grund.Heilt)],
+                WachtPlatz.Ring => [F("info_leben", grund.Leben + b.MehrLeben)],
+                _ => [F("last", t("gewicht_" + b.Last.ToString().ToLowerInvariant()), b.Gewicht, (int)MathF.Round(b.Tempo * 100), b.Schutz, (int)MathF.Round(MathF.Min(0.6f, b.Schutz * 0.04f) * 100))],
+            };
+
+            // links: die Figur mit ihren Plaetzen
+            var figur = new Control { CustomMinimumSize = new Vector2(G(360), G(400)) };
+            figur.AddChild(new TextureRect { Texture = _zeichen.Bild("figur", _f), Position = new Vector2(G(80), G(50)), MouseFilter = MouseFilterEnum.Ignore });
+            void Platz(WachtPlatz p, float x, float y)
+            {
+                var name = t("platz_" + p.ToString().ToLowerInvariant());
+                Button k;
+                if (b.Getragen.TryGetValue(p, out var f))
+                {
+                    var zeilen = new List<string> { FundWert(f, t) };
+                    if (f.Gewicht is { } g) { zeilen.Add(F("info_gewicht", t("gewicht_" + g.ToString().ToLowerInvariant()), (int)g)); }
+                    zeilen.AddRange(Gesamt(p));
+                    k = Kaestchen(alle, "platz_" + p, _zeichen.Bild(Bildname(p), _f), $"+{f.Staerke}", new Wert(FundTitel(f, t), [.. zeilen], t("ablegen")), Zeigen, () => Tun(() => b.Ablegen(p)), null, hell: true);
+                }
+                else
+                {
+                    // Klinge und Laterne ohne Fund: die alte, mit der jede Wacht beginnt (ARK-31 Fund 2: eine Quelle fuer Platz und Fassungen)
+                    var alt = p is WachtPlatz.Waffe or WachtPlatz.Laterne;
+                    var titel = alt ? t(p == WachtPlatz.Waffe ? "alte_klinge" : "alte_laterne") : name;
+                    k = Kaestchen(alle, "platz_" + p, alt ? _zeichen.Bild(Bildname(p), _f) : null, alt ? "" : name, new Wert(titel, [.. (alt ? Gesamt(p) : [t("platz_leer")])]), Zeigen, null, null);
+                    if (!alt) { k.Modulate = new Color(1, 1, 1, 0.6f); }
+                }
+                k.Position = new Vector2(G(x), G(y));
+                figur.AddChild(k);
+            }
+            Platz(WachtPlatz.Kopf, 138, 0);
+            Platz(WachtPlatz.Waffe, 8, 40);
+            Platz(WachtPlatz.Laterne, 268, 40);
+            Platz(WachtPlatz.Brust, 138, 110);
+            Platz(WachtPlatz.Haende, 8, 190);
+            Platz(WachtPlatz.Ring, 268, 190);
+            Platz(WachtPlatz.Beine, 138, 300);
+            // Fassungen direkt unter Klinge und Laterne
+            foreach (var (schwert, x) in new[] { (true, 8f), (false, 268f) })
+            {
+                var fassung = schwert ? b.SchwertFassung : b.LaternenFassung;
+                for (var i = 0; i < fassung.Length; i++)
+                {
+                    var platz = i;
+                    var ziel = t(schwert ? "fassung_schwert" : "fassung_laterne");
+                    Button k;
+                    if (fassung[i] is { } s)
+                    {
+                        var wert = schwert ? F("wert_waffe", WachtBesitz.SchwertStein(s)) : F("wert_laterne", WachtBesitz.LaternenStein(s));
+                        k = Kaestchen(alle, $"fassung_{schwert}_{i}", _zeichen.Bild(Steinbild(s), _f * 0.6f), "", new Wert(F("stein_in", S(s), ziel), [wert, amFeuer ? "" : t("nur_am_feuer")], amFeuer ? t("heraus") : ""), Zeigen,
+                            amFeuer ? () => Tun(() => b.Herausnehmen(schwert, platz, true)) : null, null, 40, true);
+                    }
+                    else { k = Kaestchen(alle, $"fassung_{schwert}_{i}", _zeichen.Bild("fassung", _f * 0.6f), "", new Wert(F("fassung_frei", ziel), [t("fassung_wie")]), Zeigen, null, null, 40); }
+                    k.Position = new Vector2(G(x + (i * 44)), G(130));
+                    figur.AddChild(k);
+                }
+            }
+            h.AddChild(figur);
+
+            // Mitte: 8 Faecher und die Zaehler
+            var mitte = Abstand(new VBoxContainer(), "separation", G(10));
+            mitte.AddChild(Text(t("faecher"), _schrift.Titel, 26, Knochen));
+            var raster = Abstand(Abstand(new GridContainer { Columns = 4 }, "h_separation", G(8)), "v_separation", G(8));
             for (var i = 0; i < WachtBesitz.Faecher; i++)
             {
                 var fach = i;
-                var feld = Abstand(new VBoxContainer(), "separation", G(2));
-                feld.CustomMinimumSize = new Vector2(G(300), 0);
                 if (b.Fach[i] is { } f)
                 {
-                    feld.AddChild(Satz(FundName(f, t), 19, Knochen));
-                    var knoepfe = Abstand(new HBoxContainer(), "separation", G(14));
-                    knoepfe.AddChild(Klein(t("anlegen"), () => Tun(() => b.Anlegen(fach))));
-                    knoepfe.AddChild(Klein(string.Format(CultureInfo.InvariantCulture, t("zu_asche"), f.Asche), () => Tun(() => b.ZuAsche(fach) > 0)));
-                    feld.AddChild(knoepfe);
+                    var zeilen = new List<string> { FundWert(f, t) };
+                    if (f.Gewicht is { } g) { zeilen.Add(F("info_gewicht", t("gewicht_" + g.ToString().ToLowerInvariant()), (int)g)); }
+                    if (b.Getragen.TryGetValue(f.Platz, out var an)) { zeilen.Add(F("info_getragen", FundWert(an, t))); }
+                    raster.AddChild(Kaestchen(alle, "fach_" + i, _zeichen.Bild(Bildname(f.Platz), _f), $"+{f.Staerke}", new Wert(FundTitel(f, t), [.. zeilen], t("anlegen"), F("zu_asche", f.Asche)), Zeigen,
+                        () => Tun(() => b.Anlegen(fach)), () => Tun(() => b.ZuAsche(fach) > 0)));
                 }
-                else { feld.AddChild(Satz(t("leer"), 19, new Color("6a6254"))); }
-                raster.AddChild(feld);
+                else { raster.AddChild(Kaestchen(alle, "fach_" + i, null, "", new Wert(t("fach_leer"), [t("fach_wie")]), Zeigen, null, null)); }
             }
-            links.AddChild(raster);
-            h.AddChild(links);
-            h.AddChild(new ColorRect { Color = new Color("4a3a22"), CustomMinimumSize = new Vector2(Math.Max(1, G(2)), 0) });
-
-            // rechts: getragen, Last, Fassungen, Wachfeuer
-            var rechts = Abstand(new VBoxContainer(), "separation", G(6));
-            rechts.AddChild(Text(t("getragen"), _schrift.Titel, 28, Knochen));
-            foreach (var platz in Enum.GetValues<WachtPlatz>())
+            mitte.AddChild(raster);
+            mitte.AddChild(Text(t("zaehler_titel"), _schrift.Titel, 22, Knochen));
+            var zaehler = Abstand(new HBoxContainer(), "separation", G(8));
+            zaehler.AddChild(Kaestchen(alle, "asche", _zeichen.Bild("asche", _f), b.Asche.ToString(CultureInfo.InvariantCulture), new Wert(t("asche_titel"), [F("asche_info", b.Asche)]), Zeigen, null, null));
+            foreach (var s in Enum.GetValues<WachtStein>())
             {
-                var zeile = Abstand(new HBoxContainer(), "separation", G(12));
-                var was = b.Getragen.TryGetValue(platz, out var f) ? FundName(f, t) : t("platz_" + platz.ToString().ToLowerInvariant()) + " · " + t("nichts");
-                zeile.AddChild(Satz(was, 19, f is null ? new Color("8a8270") : Knochen));
-                if (f is not null) { zeile.AddChild(Klein(t("ablegen"), () => Tun(() => b.Ablegen(platz)))); }
-                rechts.AddChild(zeile);
+                var n = b.Steine(s);
+                zaehler.AddChild(Kaestchen(alle, "stein_" + s, _zeichen.Bild(Steinbild(s), _f), n.ToString(CultureInfo.InvariantCulture),
+                    new Wert(F("stein_titel", S(s)), [F("stein_info", WachtBesitz.SchwertStein(s), WachtBesitz.LaternenStein(s))], n > 0 && b.SchwertFassung.Contains(null) ? t("in_schwert") : "", n > 0 && b.LaternenFassung.Contains(null) ? t("in_laterne") : ""), Zeigen,
+                    () => Tun(() => b.Einsetzen(s, true)), () => Tun(() => b.Einsetzen(s, false))));
             }
-            rechts.AddChild(Satz(string.Format(CultureInfo.InvariantCulture, t("last"), t("gewicht_" + b.Last.ToString().ToLowerInvariant()), b.Gewicht, (int)MathF.Round(b.Tempo * 100), b.Schutz, (int)MathF.Round(MathF.Min(0.6f, b.Schutz * 0.04f) * 100)), 19, Gold));
-
-            foreach (var schwert in new[] { true, false })
+            mitte.AddChild(zaehler);
+            if (amFeuer)
             {
-                var fassung = schwert ? b.SchwertFassung : b.LaternenFassung;
-                var zeile = Abstand(new HBoxContainer(), "separation", G(10));
-                zeile.AddChild(Satz(t(schwert ? "fassung_schwert" : "fassung_laterne"), 21, Knochen));
-                for (var k = 0; k < fassung.Length; k++)
-                {
-                    var platz = k;
-                    if (fassung[k] is { } s)
-                    {
-                        var wert = schwert ? WachtBesitz.SchwertStein(s) : WachtBesitz.LaternenStein(s);
-                        var text = $"[{S(s)} +{wert}]";
-                        if (amFeuer) { zeile.AddChild(Klein(text + " " + t("heraus"), () => Tun(() => b.Herausnehmen(schwert, platz, true)))); }
-                        else { zeile.AddChild(Satz(text, 19, Gold)); }
-                    }
-                    else { zeile.AddChild(Satz("[" + t("frei") + "]", 19, new Color("8a8270"))); }
-                }
-                rechts.AddChild(zeile);
-                var setzen = Abstand(new HBoxContainer(), "separation", G(10));
-                foreach (var s in Enum.GetValues<WachtStein>())
-                {
-                    setzen.AddChild(Klein(string.Format(CultureInfo.InvariantCulture, t("einsetzen"), S(s)), () => Tun(() => b.Einsetzen(s, schwert)), b.Steine(s) > 0 && fassung.Contains(null)));
-                }
-                rechts.AddChild(setzen);
-            }
-            if (!amFeuer) { rechts.AddChild(Satz(t("nur_am_feuer"), 17, new Color("8a8270"))); }
-            else
-            {
-                rechts.AddChild(Text(t("wachfeuer"), _schrift.Titel, 28, Knochen));
-                foreach (var art in Enum.GetValues<WachtStaerkung.Art>())
+                mitte.AddChild(Text(t("wachfeuer"), _schrift.Titel, 22, Knochen));
+                var feuer = Abstand(new HBoxContainer(), "separation", G(8));
+                foreach (var (art, bild) in new[] { (WachtStaerkung.Art.Klinge, "schwert"), (WachtStaerkung.Art.Leben, "herz"), (WachtStaerkung.Art.Laterne, "laterne") })
                 {
                     var stufe = b.Staerkung.Stufe(art);
-                    var text = stufe >= WachtBesitz.HoechsteStaerkung
-                        ? string.Format(CultureInfo.InvariantCulture, t("staerke_voll"), t("staerke_" + art.ToString().ToLowerInvariant()), stufe)
-                        : string.Format(CultureInfo.InvariantCulture, t("staerken"), t("staerke_" + art.ToString().ToLowerInvariant()), stufe, stufe + 1, WachtBesitz.Preis(stufe));
-                    rechts.AddChild(Klein(text, () => Tun(() => b.Staerken(art, true)), stufe < WachtBesitz.HoechsteStaerkung && b.Asche >= WachtBesitz.Preis(stufe)));
+                    var name = t("staerke_" + art.ToString().ToLowerInvariant());
+                    var voll = stufe >= WachtBesitz.HoechsteStaerkung;
+                    var preis = WachtBesitz.Preis(stufe);
+                    var je = art switch { WachtStaerkung.Art.Klinge => F("wert_waffe", WachtBesitz.KlingeJeStufe), WachtStaerkung.Art.Leben => F("wert_ring", WachtBesitz.LebenJeStufe), _ => F("wert_laterne", WachtBesitz.LaterneJeStufe) };
+                    string[] zeilen = voll ? [F("staerke_voll", name, stufe)] : [F("staerke_stufe", stufe, WachtBesitz.HoechsteStaerkung), F("staerke_je", je), F("staerke_preis", preis, b.Asche)];
+                    feuer.AddChild(Kaestchen(alle, "staerke_" + art, _zeichen.Bild(bild, _f), F("stufe_kurz", stufe), new Wert(F("staerke_titel", name), zeilen, !voll && b.Asche >= preis ? F("staerken_tun", preis) : ""), Zeigen,
+                        () => Tun(() => b.Staerken(art, true)), null));
                 }
                 foreach (var s in new[] { WachtStein.Klein, WachtStein.Mittel })
                 {
-                    rechts.AddChild(Klein(string.Format(CultureInfo.InvariantCulture, t("verschmelzen"), S(s), S(s + 1)), () => Tun(() => b.Verschmelzen(s, true)), b.Steine(s) >= WachtBesitz.ZumVerschmelzen));
+                    feuer.AddChild(Kaestchen(alle, "verschmelzen_" + s, _zeichen.Bild(Steinbild(s + 1), _f), "3→1", new Wert(F("verschmelzen", S(s), S(s + 1)), [F("verschmelzen_info", b.Steine(s))], b.Steine(s) >= WachtBesitz.ZumVerschmelzen ? t("verschmelzen_tun") : ""), Zeigen,
+                        () => Tun(() => b.Verschmelzen(s, true)), null));
                 }
+                mitte.AddChild(feuer);
             }
-            h.AddChild(rechts);
+            else
+            {
+                var l = Text(t("nur_am_feuer"), _schrift.Text, 17, new Color("8a8270"));
+                (l.AutowrapMode, l.CustomMinimumSize) = (TextServer.AutowrapMode.WordSmart, new Vector2(G(360), 0));
+                mitte.AddChild(l);
+            }
+            h.AddChild(mitte);
+            h.AddChild(new ColorRect { Color = new Color("4a3a22"), CustomMinimumSize = new Vector2(Math.Max(1, G(2)), 0) });
+            h.AddChild(info);
+
             var zurueck = Knopf(t("zurueck"), zu, true);
             zurueck.SizeFlagsHorizontal = SizeFlags.ShrinkCenter;
             v.AddChild(zurueck);
-            Erster?.GrabFocus();
+            var fokus = alle.TryGetValue(_fokus, out var war) ? war : alle["fach_0"];
+            fokus.GrabFocus();
+            fokus.EmitSignal(Control.SignalName.FocusEntered);
         };
         _neu();
     }

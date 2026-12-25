@@ -32,6 +32,7 @@ public sealed partial class WachtSpiel
         WachtHeld.OhneDrehung = Hat("--wacht-ohne-drehung");
         if (Angabe("--wacht-raumprobe") is { } ergebnis) { Raumprobe(ergebnis, Angabe("--wacht-raumbilder")); }
         if (Angabe("--wacht-tascheprobe") is { } ordner) { Tascheprobe(ordner); }
+        if (Angabe("--wacht-textprobe") is { } liste) { Textprobe(liste, Hat("--wacht-textprobe-alt")); }
         if (Angabe("--wacht-protokoll") is not { } datei) { return; }
         _protokoll = new StreamWriter(datei) { AutoFlush = true };
         _protokoll.WriteLine("zeit;breite;hoehe;los_x;los_y;maus;fuss_x;fuss_y;kopf_x;kopf_y;brust_x;brust_y;huefte_x;huefte_y;tun;leben;seelen;gegner;besiegt;aufrufe;dreiecke;figuren;bild_ms;ziele;neigung;schatten_aufrufe;schatten_dreiecke");
@@ -152,13 +153,17 @@ public sealed partial class WachtSpiel
         await Bild("0_start");
         Spielen();
         Tasche();
+        _tafel.FokusAuf("platz_Waffe");
         await Bild("1_tasche");
+        _tafel.FokusAuf("fach_2");
+        await Bild("1b_tasche_fund");
         Spielen();
         var ende = _dungeon.Hauptweg[^1];
         await Hin(ende, d => d.Teil == "wachfeuer", () => _welt.AmFeuer);
         Spielen();
         await Bild("2_am_wachfeuer");
         Tasche();
+        _tafel.FokusAuf("staerke_Klinge");
         await Bild("3_tasche_am_feuer");
         Spielen();
         Schnipsel();
@@ -180,6 +185,55 @@ public sealed partial class WachtSpiel
             await Bild("6_truhe_offen");
             break;
         }
+        GetTree().Quit();
+    }
+
+    /// <summary>
+    /// Textprobe (Weisung ARK-31 Fund 3): zeichnet fuer jeden Raum aller 30 Dungeons Ortstafel, Titeltafel, Karte und einen langen Satz oben und
+    /// schreibt jede Stelle, an der ein Text ueber den Rand seiner Tafel ragt, als <c>FEHLER:</c> in die Datei. <c>--wacht-textprobe-alt</c> ist die
+    /// Gegenprobe mit den alten festen Breiten: dort muss die Probe anschlagen.
+    /// </summary>
+    private async void Textprobe(string datei, bool alt)
+    {
+        using var aus = new StreamWriter(datei) { AutoFlush = true };
+        _tafel.Schliessen();
+        _anzeige.Visible = true;
+        _anzeige.AlteBreiten = alt;
+        var fehler = new System.Collections.Generic.HashSet<string>();
+        var bilder = 0;
+        for (var a = 0; a < 3; a++)
+        {
+            for (var n = 1; n <= 10; n++)
+            {
+                DungeonBeginnen(a, n);
+                for (var r = 0; r < _dungeon.Raeume.Count; r++)
+                {
+                    RaumBetreten(r, 0);
+                    _besucht.UnionWith(System.Linq.Enumerable.Range(0, _dungeon.Raeume.Count));
+                    _welt = new WachtWelt(_zahlen, _raum, _wege, _startzahl + r, true, null, _dungeon.Schwierigkeit, _besitz, Erledigt());
+                    _anzeige.Runde(_welt);
+                    LageZeigen();
+                    _anzeige.Karte = true;
+                    _anzeige.Titel();
+                    _anzeige.Ereignis(new WachtEreignis(WachtArt.TascheVoll, default));
+                    var liste = new System.Collections.Generic.List<string>();
+                    _anzeige.Pruefung = liste;
+                    _anzeige.QueueRedraw();
+                    await ToSignal(RenderingServer.Singleton, RenderingServer.SignalName.FramePostDraw);
+                    _anzeige.Pruefung = null;
+                    bilder++;
+                    if (r == 0 && n is 1 or 10)
+                    {
+                        // Belegbilder neben der Datei: Titeltafel, Ortstafel und Karte am Anfang von Dungeon 1 und 10 jedes Abschnitts
+                        // (Titeltafel und Satz blenden erst ein: die Anzeige laeuft 50 Bilder weiter wie im Spiel)
+                        for (var w = 0; w < 50; w++) { _anzeige.Zeigen(1f / 60); await ToSignal(RenderingServer.Singleton, RenderingServer.SignalName.FramePostDraw); }
+                        GetViewport().GetTexture().GetImage().SavePng(string.Create(CultureInfo.InvariantCulture, $"{datei}_{(alt ? "alt" : "neu")}_a{a + 1}_d{n}.png"));
+                    }
+                    foreach (var f in liste) { if (fehler.Add(f)) { aus.WriteLine(f); } }
+                }
+            }
+        }
+        aus.WriteLine(string.Create(CultureInfo.InvariantCulture, $"fertig: {bilder} Bilder, {fehler.Count} Fehler, alte Breiten {(alt ? "ja" : "nein")}"));
         GetTree().Quit();
     }
 }

@@ -440,7 +440,7 @@ public sealed partial class WachtSpiel : ArkadeSpiel
         (_laeuft, _inTasche) = (false, true);
         _ton.Leise(true);
         _zeiger.Ueber(false);
-        _tafel.Tasche(_besitz, _welt.AmFeuer, () => { Speichern("staerke.json", _besitz.Staerkung.Schreiben()); _anzeige.Runde(_welt); }, Spielen);
+        _tafel.Tasche(_besitz, _welt.AmFeuer, new WachtTafel.Grund(_zahlen.Schwert.Schaden, _zahlen.Laterne.Heilt, _zahlen.Held.Leben), Controller, () => { Speichern("staerke.json", _besitz.Staerkung.Schreiben()); _anzeige.Runde(_welt); }, Spielen);
     }
 
     /// <summary>Schnipsel aufgehoben: den naechsten der Geschichte zeigen; sind alle gelesen, ist er verwittert und gibt ein wenig Asche.</summary>
