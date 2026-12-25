@@ -102,6 +102,9 @@ public sealed partial class WachtWelt
 
     private string? _erzwungen;
 
+    /// <summary>Nur fuer die Gegenprobe der Tests: die alte Regel (Landeplatz frei, der Weg dorthin nicht geprueft). Gilt nur im eigenen Ablauf.</summary>
+    internal static readonly AsyncLocal<bool> AlteSprungRegelFuerTests = new();
+
     /// <summary>Nur zum Pruefen: den Helden an eine Stelle setzen (die Tests stellen so eine Lage her).</summary>
     internal void HeldNach(Vector2 p) => Ort = Raum.Herausschieben(p, Z.Held.Radius);
 
@@ -215,8 +218,16 @@ public sealed partial class WachtWelt
                 erste = Warnen(WachtGefahrForm.Scheibe, g.Ort, luecke, breite: a.Breite);
                 break;
             default:
-                // sprung, sturz: in die Luft, die Warnung liegt dort, wo er landet: an einer Stelle, an der seine ganze Gestalt Platz hat
-                erste = Warnen(WachtGefahrForm.Kreis, Raum.FreierPlatz(Ort, g.Platz), folgt: name == "sturz" ? a.Weite : 0);
+                // sprung, sturz: in die Luft, die Warnung liegt dort, wo er landet: an einer Stelle, an der seine ganze Gestalt Platz hat. Er fliegt auf
+                // gerader Linie dorthin, also muss auch der ganze Weg frei sein (ARK-56 Fund 2: der Donnerfuerst sprang mitten durch eine Saeule)
+                var landung = AlteSprungRegelFuerTests.Value ? Raum.FreierPlatz(Ort, g.Platz) : Raum.FreierPlatzNurWenn(Ort, g.Platz, p => Raum.FreieLinie(g.Ort, p, g.Platz));
+                if (landung is not { } ziel)
+                {
+                    // kein freier Weg: statt zu springen geht er weiter und versucht es beim naechsten Mal
+                    Weiter(g);
+                    return;
+                }
+                erste = Warnen(WachtGefahrForm.Kreis, ziel, folgt: name == "sturz" ? a.Weite : 0);
                 (g.BossTun, g.Abflug, g.FlugGefahr, g.Zeit) = (WachtBossTun.Fliegt, g.Ort, erste.Nr, 0);
                 Melden(WachtArt.BossHolt, erste.Ort, erste.Nr, g.Nr);
                 return;
@@ -251,7 +262,10 @@ public sealed partial class WachtWelt
             if (f.Folgt > 0 && f.Alter < f.Folgt && Lebt && _gegner.Find(g => g.Boss && g.FlugGefahr == f.Nr) is { } stuerzt)
             {
                 // auch zwischen zwei freien Stellen kann eine Saeule stehen: der Schatten bleibt immer dort, wo der Engel Platz hat
-                f.Ort = Raum.FreierPlatz(Vector2.Lerp(f.Ort, Ort, 1 - MathF.Exp(-6 * Takt)), stuerzt.Platz);
+                // und nur dorthin, wohin er auf gerader Linie vom Abflug aus kommt, ohne eine Saeule zu beruehren (ARK-56 Fund 2)
+                var wunsch = Vector2.Lerp(f.Ort, Ort, 1 - MathF.Exp(-6 * Takt));
+                f.Ort = AlteSprungRegelFuerTests.Value ? Raum.FreierPlatz(wunsch, stuerzt.Platz)
+                    : Raum.FreierPlatzNurWenn(wunsch, stuerzt.Platz, p => Raum.FreieLinie(stuerzt.Abflug, p, stuerzt.Platz)) ?? f.Ort;
             }
             if (f.Form == WachtGefahrForm.Welle)
             {

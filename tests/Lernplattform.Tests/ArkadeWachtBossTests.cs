@@ -293,6 +293,67 @@ public sealed class ArkadeWachtBossTests
         Assert.True(alt > 50, $"Gegenprobe zu schwach: nur {alt} Takte");
     }
 
+    /// <summary>
+    /// Ein Kampf, in dem sich der Held immer HINTER eine Saeule stellt (vom Boss aus gesehen) und oft weit weg: so springt der Donnerfuerst und
+    /// stuerzt der Engel ueber die Saeule hinweg zu ihm. Zaehlt die Takte, in denen die Gestalt des Bosses eine Saeule, Mauer oder ein festes Ding
+    /// beruehrt, am Boden UND in der Luft (Sprung, Sturz, Lauf), dazu wie oft er gesprungen oder gestuerzt ist.
+    /// </summary>
+    private static (int Falsch, int Fluege) BeruehrtFestes(int abschnitt, int startzahl, bool alt)
+    {
+        WachtWelt.AlteSprungRegelFuerTests.Value = alt;
+        try
+        {
+            var d = WachtGenerator.Dungeon(startzahl, abschnitt, 10, Bausteine);
+            var raum = WachtRaum.AusPlan(d.Raeume[d.Hauptweg[^1]], 0);
+            var w = new WachtWelt(Zahlen, raum, new Gerade(), startzahl, stufe: d.Schwierigkeit);
+            var boss = Assert.Single(w.Gegner, g => g.Boss);
+            boss.Tun = AschlingTun.Kommt;
+            var wuerfel = new Random(startzahl * 7);
+            var saeulen = raum.Kreise.ToList();
+            var (falsch, fluege) = (0, 0);
+            var flog = false;
+            for (var i = 0; i < 60 * 60; i++)
+            {
+                if (i % 90 == 0)
+                {
+                    // hinter eine zufaellige Saeule, auf die vom Boss abgewandte Seite, mal dicht dahinter, mal weit weg
+                    var (ort, r) = saeulen[wuerfel.Next(saeulen.Count)];
+                    var weg = ort - boss.Ort;
+                    var hin = weg.Length() < 0.01f ? Vector2.UnitX : Vector2.Normalize(weg);
+                    w.HeldNach(ort + (hin * (r + Zahlen.Held.Radius + 0.1f + (wuerfel.NextSingle() * 4))));
+                    w.HeldAuffuellen();
+                }
+                w.Schritt(default);
+                var fliegt = boss.BossTun == WachtBossTun.Fliegt;
+                if (fliegt && !flog) { fluege++; }
+                flog = fliegt;
+                if (!raum.Frei(boss.Ort, boss.Platz - 0.02f)) { falsch++; }
+            }
+            return (falsch, fluege);
+        }
+        finally { WachtWelt.AlteSprungRegelFuerTests.Value = false; }
+    }
+
+    [Theory]
+    [InlineData(1)]
+    [InlineData(2)]
+    public void Boss_BeruehrtImSprungSturzUndLaufKeineSaeule_MitGegenprobe(int abschnitt)
+    {
+        // Weisung ARK-56 Fund 2: der Donnerfuerst sprang mitten durch eine Saeule (ARK-46 Fund 2 gilt auch fuer Angriffswege)
+        var (neu, alt, fluege) = (0, 0, 0);
+        foreach (var startzahl in new[] { 3, 5, 8, 13, 21, 34 })
+        {
+            var n = BeruehrtFestes(abschnitt, startzahl, alt: false);
+            (neu, fluege) = (neu + n.Falsch, fluege + n.Fluege);
+            alt += BeruehrtFestes(abschnitt, startzahl, alt: true).Falsch;
+        }
+        // er springt bzw. stuerzt weiterhin oft: die Pruefung laeuft ueber echte Angriffswege
+        Assert.True(fluege > 20, $"nur {fluege} Spruenge oder Stuerze");
+        Assert.Equal(0, neu);
+        // Gegenprobe: mit der alten Regel (nur der Landeplatz frei) fliegt er durch Saeulen
+        Assert.True(alt > 500, $"Gegenprobe zu schwach: nur {alt} Takte");
+    }
+
     /// <summary>Der Gloeckner ruft an einer Stelle nahe Saeulen und Mauer: wie oft steht danach ein gerufener Aschling in seiner Gestalt oder in Festem?</summary>
     private static int GerufeneInDerGestalt(WachtZahlen zahlen, int startzahl)
     {

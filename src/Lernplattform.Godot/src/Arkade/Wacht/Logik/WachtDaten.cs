@@ -157,6 +157,9 @@ public sealed partial record WachtRaum(string Name, float Breite, float Tiefe, f
     /// nach aussen. Gibt es keine, die Stelle aus <see cref="Herausschieben"/>.
     /// </summary>
     public Vector2 FreierPlatz(Vector2 wunsch, float radius, Func<Vector2, bool>? auch = null) => Suchen(wunsch, radius, auch) ?? Herausschieben(wunsch, radius);
+
+    /// <summary>Wie <see cref="FreierPlatz"/>, aber ohne Ausweichstelle: gibt es keine freie Stelle, an der <paramref name="auch"/> gilt, dann null.</summary>
+    public Vector2? FreierPlatzNurWenn(Vector2 wunsch, float radius, Func<Vector2, bool> auch) => Suchen(wunsch, radius, auch);
 }
 
 internal static class WachtJson
