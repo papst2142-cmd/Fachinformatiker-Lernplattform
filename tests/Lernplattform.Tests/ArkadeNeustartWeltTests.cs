@@ -54,7 +54,7 @@ public sealed class ArkadeNeustartWeltTests
 
     /// <summary>
     /// Gegenproben: ohne das, was ein Level verlangt, ist genau dort Schluss. 1-1: Pult am Schott, Pult am Kran; 1-2: Pings Kiste; 1-3 und 1-4: Schießen am
-    /// Tor. Damit ist auch belegt, dass jedes dieser Pulte etwas bewirkt.
+    /// Tor. Damit ist auch belegt, dass jedes dieser Pulte etwas bewirkt. Welt 2: Schrotflinte an der morschen Wand, Rutschen unter dem Balken, Rueckenwind.
     /// </summary>
     [Theory]
     [InlineData("1-1", "pult", 49, true, 53, 54.6f)]
@@ -62,10 +62,21 @@ public sealed class ArkadeNeustartWeltTests
     [InlineData("1-2", "ping", 14, true, 23, 24.4f)]
     [InlineData("1-3", "", 0, false, 98, 100)]
     [InlineData("1-4", "", 0, false, 80, 81.6f)]
+    [InlineData("2-1", "", 0, false, 58, 60)]
+    [InlineData("2-1", "waffe", 53, true, 58, 60)]
+    [InlineData("2-1", "rutschen", 0, true, 22, 24)]
+    [InlineData("2-2", "rutschen", 0, true, 77, 79)]
+    [InlineData("2-3", "rutschen", 0, true, 101, 103)]
+    [InlineData("2-3", "wind", 0, true, 148, 150.4f)]
+    [InlineData("2-4", "", 0, false, 79, 81)]
     public void OhneDasNoetige_IstDortSchluss(string kennung, string art, float x, bool schiessen, float von, float bis)
     {
         var level = Alle[kennung];
-        if (art.Length > 0)
+        if (art is "rutschen" or "wind")
+        {
+            level = art == "wind" ? level with { Winde = [] } : level with { Rutschen = false };
+        }
+        else if (art.Length > 0)
         {
             var weg = Assert.Single(level.Dinge, d => d.Art == art && d.X == x);
             // ohne dieses Pult kaeme sonst das naechste an seine Stelle: darum bleibt es stehen, nur unerreichbar
@@ -118,6 +129,7 @@ public sealed class ArkadeNeustartWeltTests
     /// <summary>
     /// Nico 24.12.2026: am Start eine kleine Tafel mit Funktion und Tasten, sonst keine. Kein Spruch nennt eine Taste, hoechstens zwei je Level, und
     /// was man nicht benutzen kann, ist nicht da: im ersten Level weder Waffe noch Ping noch Schuesse. Salven gibt es in Welt 1 nur beim Riesenkrabbler.
+    /// Ping sagt nie, was zu tun ist (Weisung ARK-8).
     /// </summary>
     [Fact]
     public void Tafeln_NurEineEinzigeAmAnfang()
@@ -133,7 +145,11 @@ public sealed class ArkadeNeustartWeltTests
             Assert.All(l.Sprueche.Select(s => s.Text).Append(l.Name).Concat(l.Dinge.Select(d => d.Text).Where(t => t.Length > 0)), t => Assert.False(ArkadeBelegung.NenntTaste(t, namen), t));
         });
         Assert.True(Alle["1-1"].Gegner.All(g => !g.Schiesst) && !Alle["1-1"].Dinge.Any(d => d.Art is "waffe" or "ping"));
-        Assert.All(Alle.Values.SelectMany(l => l.Gegner), g => Assert.Equal(g.Art == "riese" ? 3 : 1, g.Salve));
+        Assert.All(Alle.Where(l => l.Key.StartsWith("1-", StringComparison.Ordinal)).SelectMany(l => l.Value.Gegner), g => Assert.Equal(g.Art == "riese" ? 3 : 1, g.Salve));
+        Assert.All(Alle.Values.SelectMany(l => l.Sprueche), s => Assert.False(Anweisung(s.Text), s.Text));
+        Assert.True(Anweisung("Spring auf den Schalter!") && Anweisung("Schieß sie aus!"));
+
+        static bool Anweisung(string text) => System.Text.RegularExpressions.Regex.IsMatch(text, @"(^|[.!?] )(Spring|Schieß|Rutsch|Stampf|Lauf|Drück|Benutz|Nimm|Ziel|Triff|Geh|Warte|Pass)\b");
     }
 
     /// <summary>Nachtweih erscheint nur als Hologramm, auf festem Boden, in keiner Kiste und dicht an dem Pult, das ihn ruft. Ping und der Funk nie so.</summary>
@@ -339,6 +355,168 @@ public sealed class ArkadeNeustartWeltTests
         schlaeft.X = 10.5f;
         Laufen(schlaeft, 3);
         Assert.Equal((Riese.Schlaeft, 0), (schlaeft.Gegner[0].Tut, schlaeft.Treffer));
+    }
+
+    // ---------- Wind ----------
+
+    /// <summary>Wind schiebt in der Luft voll, am Boden halb und beim Rutschen kaum; außerhalb und in der Pause eines Stoßes gar nicht.</summary>
+    [Fact]
+    public void Wind_Schiebt()
+    {
+        var level = Leer with { Rutschen = true, Winde = [new(-40, 40, -1, 50, 4)] };
+        var steht = new Lauf(level, W);
+        Laufen(steht, 1);
+        Assert.Equal(2, steht.X, 0.05f);
+        var springt = new Lauf(level, W) { Y = 30, AmBoden = false };
+        Laufen(springt, 0.5f);
+        Assert.False(springt.AmBoden);
+        Assert.Equal(2, springt.X, 0.05f);
+        var (mit, ohne) = (Rutschen(level), Rutschen(level with { Winde = [] }));
+        Assert.InRange(mit - ohne, 0.01f, 0.35f);
+        Assert.Equal(0, new Wind(0, 1, 0, 1, 4, 4, 2).Staerke(3));
+        Assert.Equal(1, new Wind(0, 1, 0, 1, 4, 4, 2).Staerke(1));
+        Assert.Equal(0.5f, new Wind(0, 1, 0, 1, 4, 4, 2).Staerke(0.25f), 0.001f);
+
+        static float Rutschen(Level level)
+        {
+            var l = new Lauf(level, W);
+            Laufen(l, 0.4f, -1);
+            var x = l.X;
+            for (var i = 0; i < 0.4f * Lauf.Takt; i++)
+            {
+                l.Schritt(new(-1, false, false, false, i < 5, false));
+                Assert.True(l.Rutscht);
+            }
+            return l.X - x;
+        }
+    }
+
+    /// <summary>Der staerkste Wind drueckt niemanden durch eine Wand, von keiner Seite.</summary>
+    [Theory]
+    [InlineData(1)]
+    [InlineData(-1)]
+    public void Wind_DruecktNichtDurchWaende(int seite)
+    {
+        var l = new Lauf(Leer with { Winde = [new(-40, 40, -1, 50, 30 * seite)], Sperren = [new("balken", seite > 0 ? 3 : -4, seite > 0 ? 4 : -3, 0, 20)] }, W);
+        Laufen(l, 3, seite);
+        Assert.Equal(seite * (3 - Lauf.Halb), l.X, 0.05f);
+    }
+
+    // ---------- Riesenauge ----------
+
+    private static Lauf AugeKampf(int waffe, float x = 13) => new(Leer with { Boeden = [new(-1, 27, 0)], Sperren = [new("balken", -1, 0, 0, 20), new("schott", 26, 27, 0, 20, "riese")], Waffen = [0, 1], Gegner = [new("riesenauge", 0, 26, 0, Salve: 2)] }, W with { Unverwundbar = 0, Herzen = 9999 }) { X = x, WaffeNr = waffe };
+
+    private static void Bis(Lauf l, Riesenauge was)
+    {
+        for (var i = 0; l.Gegner[0].Blickt != was; i++)
+        {
+            Assert.True(i < 40 * Lauf.Takt, $"nie {was}, haengt bei {l.Gegner[0].Blickt}");
+            l.Schritt(default);
+        }
+    }
+
+    /// <summary>Immer derselbe Ablauf; der Strahl kuendigt sich an und beginnt an der Wand, von der die Figur weiter weg ist.</summary>
+    [Fact]
+    public void Riesenauge_HatEinenFestenAblauf()
+    {
+        var l = AugeKampf(1, 20);
+        foreach (var was in new[] { Riesenauge.Erwacht, Riesenauge.Schwebt, Riesenauge.Zielt })
+        {
+            Bis(l, was);
+        }
+        Assert.InRange(l.Gegner[0].TutNoch, 1, 1.2f);
+        Bis(l, Riesenauge.Strahlt);
+        Assert.InRange(l.Gegner[0].StrahlX, 0, 0.5f);
+        Assert.Equal(1, l.Gegner[0].StrahlRichtung);
+        Bis(l, Riesenauge.Heiss);
+        Bis(l, Riesenauge.Schwebt);
+    }
+
+    /// <summary>Der Strahl trifft, wer am Boden stehen bleibt, und nicht, wer darueber ist.</summary>
+    [Fact]
+    public void Riesenauge_StrahlIstZuUeberspringen()
+    {
+        Assert.Equal((1, 0), (Strahl(0), Strahl(3)));
+
+        static int Strahl(float hoch)
+        {
+            var l = AugeKampf(1, 20);
+            Bis(l, Riesenauge.Strahlt);
+            var vorher = l.Treffer;
+            while (l.Gegner[0].Blickt == Riesenauge.Strahlt)
+            {
+                (l.X, l.Y, l.Vy) = (20, hoch, 0);
+                l.Schritt(default);
+                if (l.Treffer > vorher)
+                {
+                    return 1;
+                }
+            }
+            return 0;
+        }
+    }
+
+    /// <summary>Nur die Schrotflinte oeffnet die Klappe, nur die offene Klappe laesst den Sprung wirken; drei Mal, dann ist es aus und das Schott offen.</summary>
+    [Theory]
+    [InlineData(1, true)]
+    [InlineData(0, false)]
+    public void Riesenauge_DreiTreffer_NurMitSchrotflinte(int waffe, bool geht)
+    {
+        var l = AugeKampf(waffe);
+        for (var n = 1; n <= 3; n++)
+        {
+            Bis(l, Riesenauge.Heiss);
+            Assert.Contains(Was.Abprall, Drauf());
+            var g = l.Gegner[0];
+            l.X = g.X > 13 ? g.X - 4 : g.X + 4;
+            var gesehen = Laufen(l, 1.5f, g.X > l.X ? 0.21f : -0.21f, schiessen: true);
+            Assert.Equal(geht, gesehen.Contains(Was.KlappeAuf));
+            if (!geht)
+            {
+                Assert.Contains(Was.Abprall, gesehen);
+                return;
+            }
+            Assert.Equal(Riesenauge.Offen, g.Blickt);
+            Assert.Contains(Was.RieseTreffer, Drauf());
+            Assert.Equal(n == 3, g.Aus && l.SperreOffen[1]);
+            l.X = 13;
+        }
+
+        List<Was> Drauf()
+        {
+            (l.X, l.Y, l.Vy, l.AmBoden) = (l.Gegner[0].X, l.Gegner[0].Oben + 0.4f, -3, false);
+            return Laufen(l, 0.3f);
+        }
+    }
+
+    /// <summary>Ein Auge, das auf Ping zielt, nimmt ihm die Ladungen und nicht der Figur ein Herz; ohne Ping zielt es auf die Figur.</summary>
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void Auge_KannAufPingZielen(bool ping)
+    {
+        var l = new Lauf(Leer with { Gegner = [new("auge", 5, 5.1f, 4, AufPing: true)] }, W with { PingLadungen = 0 }) { PingDa = ping };
+        var gesehen = Laufen(l, 3);
+        Assert.Equal(ping, gesehen.Contains(Was.PingGetroffen));
+        Assert.Equal(!ping, l.Treffer > 0);
+    }
+
+    /// <summary>Beim Rutschen kommt kein Schuss, und das Bild erfaehrt es (<see cref="Lauf.HaendeVoll"/>); danach geht es weiter.</summary>
+    [Fact]
+    public void Rutschen_HatKeineHandFrei()
+    {
+        var l = new Lauf(Leer with { Rutschen = true, Waffen = [0] }, W) { WaffeNr = 0 };
+        Laufen(l, 0.5f, 1, schiessen: true);
+        var (rutscht, schuesse) = (0, 0);
+        for (var i = 0; i < Lauf.Takt * 2; i++)
+        {
+            l.Schritt(new(1, false, false, true, i < 5, false));
+            Assert.Equal(l.Rutscht || l.Stampft, l.HaendeVoll);
+            rutscht += l.Rutscht ? 1 : 0;
+            Assert.False(l.Rutscht && l.Ereignisse.Any(e => e.Was == Was.Schuss));
+            schuesse += l.Ereignisse.Count(e => e.Was == Was.Schuss);
+        }
+        Assert.True(rutscht > 20 && schuesse > 0);
     }
 
     // ---------- Fortschritt ----------
