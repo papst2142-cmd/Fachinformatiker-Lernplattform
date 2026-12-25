@@ -81,7 +81,7 @@ public static partial class StadtbauPruefung
     }
 
     /// <summary>Ansicht des Spiels zu einem Ort (Geschaeft oder Schalter).</summary>
-    public static string Ansicht(string ort) => SpielKern.SchalterOrte.Contains(ort) ? "schalter:" + ort : "geschaeft:" + ort;
+    public static string Ansicht(string ort) => SpielKern.SchalterOrte.Contains(ort) ? "schalter:" + ort : SpielKern.ArkadeOrte.Contains(ort) ? "arkade:" + ort : "geschaeft:" + ort;
 
     /// <summary>Ansicht des Spiels zu einer Etage (0 = Erdgeschoss wie <see cref="Ansicht(string)"/>).</summary>
     public static string Ansicht(string ort, int etage) => Ansicht(Stadtbau.Etagen.Schluessel(ort, etage));

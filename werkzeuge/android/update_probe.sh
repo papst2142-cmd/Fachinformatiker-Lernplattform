@@ -180,7 +180,7 @@ until grep -q "UPDATEPROBE: PAKET ENDE" "$LOG" || [ $t -ge 90 ]; do
   sleep 3; t=$((t + 3)); adb logcat -d -s UPDATEPROBE:I > "$LOG" 2>/dev/null || true
 done
 grep "UPDATEPROBE: PAKET" "$LOG" | sed 's/^.*UPDATEPROBE: /  /' | tee -a "$ERGEBNIS"
-grep -qE "UPDATEPROBE: PAKET LISTE probe_kaputt,probe_quests[[:space:]]*$" "$LOG" || { zeile "FEHLER: Paketliste nicht genau probe_kaputt,probe_quests"; rc=1; }
+grep -qE "UPDATEPROBE: PAKET LISTE arkadeviertel,probe_kaputt,probe_quests[[:space:]]*$" "$LOG" || { zeile "FEHLER: Paketliste nicht genau arkadeviertel,probe_kaputt,probe_quests"; rc=1; }
 grep -q "UPDATEPROBE: PAKET KAPUTT .*probe_kaputt_1.fipaket" "$LOG" || { zeile "FEHLER: falsche Pruefsumme nicht abgelehnt"; rc=1; }
 grep -q "UPDATEPROBE: PAKET GELADEN probe_quests 1 digest [0-9a-f]\{64\}" "$LOG" || { zeile "FEHLER: Paket probe_quests nicht geladen"; rc=1; }
 grep -q "/probe_quests_1.fipaket" "$SERVER/../server_$PORT.log" || { zeile "FEHLER: Paketdatei nie vom Testserver geholt"; rc=1; }

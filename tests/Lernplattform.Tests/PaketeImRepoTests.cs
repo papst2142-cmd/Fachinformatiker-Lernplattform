@@ -94,13 +94,17 @@ public sealed class PaketeImRepoTests
         foreach (var kennung in Kennungen)
         {
             var dateien = Dateien(kennung);
-            var ergebnis = Paket.Pruefen(dateien, "A 0.89.0");
+            // GU-45bs (H1): jedes Paket mit der App-Fassung, die es verlangt (Arkadeviertel braucht die Rolle arkade)
+            var braucht = JsonNode.Parse(dateien[Paket.KopfDatei])!["braucht_app"]!.GetValue<string>();
+            var ergebnis = Paket.Pruefen(dateien, braucht);
             Assert.True(ergebnis.Kopf is not null, kennung + ": " + ergebnis.Grund);
             Assert.Equal(kennung, ergebnis.Kopf!.Kennung);
             Assert.Equal(Paket.ArtStadt, ergebnis.Kopf.Art);
             var f = StadtFassung.Lesen(dateien[Paket.StadtDatei]);
             Assert.Equal((kennung, ergebnis.Kopf.Name), StadtPaket.Von(f.Stadtdaten));
-            Assert.Equal(4, StadtFassung.FormatFuer(f.Stadtdaten, f.Karte));
+            // Abschnitt "paket" verlangt mindestens Format 4; neuere Werkzeug-Teile heben die Nummer (Arkadeviertel 8), nie hoeher als die Datei sagt
+            Assert.InRange(StadtFassung.FormatFuer(f.Stadtdaten, f.Karte), 4L, StadtFassung.FormatVersion);
+            Assert.Equal(System.Text.Json.Nodes.JsonNode.Parse(dateien[Paket.StadtDatei])!["formatversion"]!.GetValue<long>(), StadtFassung.FormatFuer(f.Stadtdaten, f.Karte));
             Assert.Empty(StadtbauPruefung.Inhalt(f, SpielInhaltTests.Inhalt));
             // das Spiel laedt die Stadt wie die Sitzung (mit Vorsatz neben Stadt 1)
             var stadt = f.StadtFuer(f.MitKarte(SpielInhaltTests.Inhalt)).AlsPaket(kennung, ergebnis.Kopf.Name, SpielPaketStaedteTests.Stadt1());

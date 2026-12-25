@@ -8,6 +8,21 @@
   "assets": []
  },
  {
+  "tag_name": "vParkadeviertel.1",
+  "name": "Arkadeviertel",
+  "draft": false,
+  "prerelease": false,
+  "body": "Art: stadt\nKleines Viertel mit Bahnhof und Arkadehalle. Mit dem Zug aus Stadt 1 erreichbar.\n\nInhaltspaket „Arkadeviertel“ (Kennung arkadeviertel, Stand 1). Es braucht die Lernplattform ab A 1.67.10 und wird in der App unter Optionen, Inhaltspakete geladen; ein Programm-Update nimmt es nie.\n\n| Datei | Größe (Bytes) | SHA-256 |\n|---|---|---|\n| `arkadeviertel_1.fipaket` | 3175 | `025bfa9728c00f107759d36e9ec3a61319d8ccb7e9876ae0f85eb6c07fe62068` |\n\nRelease-Seite: https://github.com/papst2142-cmd/Fachinformatiker-Lernplattform/releases/tag/vParkadeviertel.1\n",
+  "assets": [
+   {
+    "name": "arkadeviertel_1.fipaket",
+    "size": 3175,
+    "digest": "sha256:025bfa9728c00f107759d36e9ec3a61319d8ccb7e9876ae0f85eb6c07fe62068",
+    "browser_download_url": "http://PAKETPROBE/arkadeviertel_1.fipaket"
+   }
+  ]
+ },
+ {
   "tag_name": "vPprobe_quests.1",
   "name": "Probe: Stadt mit Aufträgen",
   "draft": false,
