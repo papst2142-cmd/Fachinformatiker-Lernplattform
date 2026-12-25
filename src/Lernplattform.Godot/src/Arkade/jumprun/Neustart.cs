@@ -115,7 +115,7 @@ public sealed partial class Neustart : ArkadeSpiel
         _anzeige.BuchGewuenscht += () =>
         {
             _buchAusAuswahl = !_anzeige.InPause;
-            _anzeige.Buch(_reihe, _fortschritt, _alle, _woerter);
+            _anzeige.Buch(_reihe, _buchAusAuswahl ? _fortschritt : _fortschritt.Gefunden(_kennung, _lauf), _alle, _woerter);
         };
         _anzeige.Zurueck += () =>
         {

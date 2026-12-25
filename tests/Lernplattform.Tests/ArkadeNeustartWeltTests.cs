@@ -215,7 +215,7 @@ public sealed class ArkadeNeustartWeltTests
 
     /// <summary>
     /// Wissens-Tablet aufheben: merkt der Lauf und der Fortschritt, zaehlt aber nicht als Geschichts-Tablet (nicht fuers Bonuslevel, E1 JR-16).
-    /// Ein alter Spielstand ohne den Eintrag laedt mit „nicht gefunden“.
+    /// Ein alter Spielstand ohne den Eintrag laedt mit „nicht gefunden“. In der Pause zeigt das Einsatzbuch das schon Gefundene (Gefunden), ohne das Level zu schaffen.
     /// </summary>
     [Fact]
     public void Wissen_WirdGemerkt_UndZaehltNichtFuersBonuslevel()
@@ -230,6 +230,14 @@ public sealed class ArkadeNeustartWeltTests
         Assert.Equal([0], f.Von("1-1").Karten);
         Assert.False(Fortschritt.Lesen("""{"level":{"1-1":{"geschafft":true,"karten":[0]}}}""").Von("1-1").Wissen);
         Assert.True(Fortschritt.Lesen(f.Schreiben()).Von("1-1").Wissen);
+        // Pause (Einsatzbuch): das Gefundene ist schon zu lesen, das Level aber nicht geschafft und keine Bestzeit; Gegenprobe ohne Lauf-Funde
+        var pause = new Fortschritt().Gefunden("1-1", l);
+        Assert.True(pause.Von("1-1").Wissen);
+        Assert.Equal([0], pause.Von("1-1").Karten);
+        Assert.False(pause.Von("1-1").Geschafft);
+        Assert.Equal(new Fortschritt().Von("1-1").Bestzeit, pause.Von("1-1").Bestzeit);
+        Assert.False(new Fortschritt().Gefunden("1-1", new Lauf(l.Level, W)).Von("1-1").Wissen);
+        Assert.Empty(new Fortschritt().Gefunden("1-1", new Lauf(l.Level, W)).Von("1-1").Karten);
         var ohne = new Lauf(Leer with { Dinge = [new("karte", 4, 0, Text: "Notiz"), new("schalter", 30, 0)] }, W);
         Laufen(ohne, 1.5f, 1);
         Assert.False(ohne.Wissen);

@@ -56,10 +56,23 @@ public sealed record Fortschritt
     /// <summary>Wo es weitergeht: das erste noch nicht geschaffte Level, sonst das zuletzt gespielte.</summary>
     public string Weiter(Reihe reihe) => reihe.Alle.FirstOrDefault(k => !Von(k).Geschafft) ?? (reihe.MitBonus.Contains(Zuletzt) ? Zuletzt : reihe.Alle[0]);
 
+    /// <summary>
+    /// Nur zum Nachlesen in der Pause (Nico zu JR-15: Tablet spaeter in Ruhe nachlesen, nach dem Level oder in der Pause): was der laufende Versuch
+    /// schon gefunden hat, dazu. Geschafft, Bestzeit, Zellen und Waffen bleiben; gespeichert wird weiter erst im Ziel.
+    /// </summary>
+    public Fortschritt Gefunden(string kennung, Lauf l)
+    {
+        var alt = Von(kennung);
+        var neu = alt with { Karten = [.. alt.Karten.Union(KartenVon(l)).Order()], Wissen = alt.Wissen || l.Wissen };
+        return this with { Level = new Dictionary<string, LevelStand>(Level) { [kennung] = neu } };
+    }
+
+    private static IEnumerable<int> KartenVon(Lauf l) => l.Level.Dinge.Select((d, i) => (d, i)).Where(d => d.d.Art == "karte").Select((d, nr) => (nr, Da: l.DingFertig[d.i])).Where(k => k.Da).Select(k => k.nr);
+
     public Fortschritt Mit(string kennung, Lauf l)
     {
         var alt = Von(kennung);
-        var karten = l.Level.Dinge.Select((d, i) => (d, i)).Where(d => d.d.Art == "karte").Select((d, nr) => (nr, Da: l.DingFertig[d.i])).Where(k => k.Da).Select(k => k.nr);
+        var karten = KartenVon(l);
         var neu = alt with
         {
             Geschafft = true,
