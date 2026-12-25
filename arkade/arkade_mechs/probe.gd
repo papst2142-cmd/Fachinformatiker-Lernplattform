@@ -85,12 +85,12 @@ func teile(a: PackedStringArray) -> void:
 	var l := DirectionalLight3D.new(); v.add_child(l); l.rotation_degrees = Vector3(-40, 205, 0); l.light_energy = 2.4
 	var c := Camera3D.new(); v.add_child(c); c.projection = Camera3D.PROJECTION_ORTHOGONAL; c.position = Vector3(0, 0, -40); c.rotation_degrees = Vector3(0, 180, 0); c.current = true
 	var B := Basis.from_euler(Vector3(deg_to_rad(-14), deg_to_rad(35), 0)); var R := Kampf.ROT; var C := Kampf.CREME
-	for u in ["zweibein", "vierbein", "ketten", "raeder", "kanone", "gatling", "schiene", "raketen", "moerser", "schild", "niete", "zange", "ramme", "motor", "steuerung", "zielhilfe", "kuehler", "duese", "platten", "flicker", "panzer", "laser", "plasma", "spritze", "granat", "schwarm", "kuppel", "hover", "darksider", "huelle"]:
+	for u in ["zweibein", "vierbein", "ketten", "raeder", "kanone", "gatling", "schiene", "raketen", "moerser", "schild", "niete", "feile", "meissel", "ramme", "amboss", "hochofen", "motor", "steuerung", "zielhilfe", "kuehler", "duese", "platten", "flicker", "panzer", "laser", "plasma", "spritze", "huelle"]:
 		var n := Node3D.new(); v.add_child(n); var b := Bau.new(); b.schatten = false; var ST := MechBau.ST; var DK := MechBau.DK
 		if u in ["zweibein", "vierbein", "ketten", "raeder", "hover"]:
-			var me := MechBau.new(b, Transform3D(), R, C); me.K("unten", Transform3D()); me.call("_" + u, {"zweibein": 3.65, "vierbein": 3.3, "ketten": 2.2, "raeder": 2.0, "hover": 3.2}[u], 1.0, 1.0, {})
-		elif u in ["niete", "zange", "ramme", "darksider"]:
-			var me := MechBau.new(b, Transform3D(), R, C); me.baue({rahmen = u, unten = "zweibein", arme = ["", ""], schultern = ["", ""]})
+			var me := Chassis.new(b, Transform3D(), R, C, Kampf.GLUT); me.det = 1; me.K("unten", Transform3D()); me.call("_" + u, {"zweibein": 3.65, "vierbein": 3.3, "ketten": 2.2, "raeder": 2.0, "hover": 3.2}[u], 1.0, 1.0, {})
+		elif u in SPIELBAR:
+			var me := Chassis.new(b, Transform3D(), R, C, Kampf.GLUT); me.det = 1; me.baue({rahmen = u, unten = "zweibein", arme = ["", ""], schultern = ["", ""], det = 1})
 		else:
 			match u:
 				"motor":
@@ -115,15 +115,16 @@ func teile(a: PackedStringArray) -> void:
 					b.dreh(Transform3D(), [[0.55, -0.8], [0.75, -0.65], [0.75, -0.35], [0.5, -0.2], [0.4, 0.0]], DK, Bau.METALL, 26); b.dreh(Transform3D(), [[0.40, 0.0], [0.62, 0.25], [0.66, 0.6], [0.45, 0.95], [0.01, 1.08]], Color(0.25, 0.68, 1.0), Bau.GLAS, 26, 2.2)
 					for i in 3: b.stab(Basis(Vector3.UP, TAU * i / 3.0) * Vector3(0.72, -0.4, 0), Basis(Vector3.UP, TAU * i / 3.0) * Vector3(0.60, 0.95, 0), 0.08, ST, Bau.METALL, 10)
 				"platten", "panzer":
-					for i in (3 if u == "panzer" else 2): b.platte(Transform3D(Basis(), Vector3(0.25 * i - 0.2, 0.12 * i, 0.5 - 0.45 * i)), [[-1.0, 1.3, 1.0, 0, 0, 2.4, -130, -50], [0.0, 1.6, 1.2, 0, 0, 2.4, -140, -40], [1.0, 1.3, 1.0, 0, 0, 2.4, -130, -50]], [MechBau.PZ.lightened(0.15), R, C][i] if u == "panzer" else [R, C][i], 0.16, 0.0, 12, Bau.LACK, 0.0, true)
+					for i in (3 if u == "panzer" else 2): b.platte(Transform3D(Basis(), Vector3(0.25 * i - 0.2, 0.12 * i, 0.8 - 0.8 * i)), [[-1.0, 1.3, 1.0, 0, 0, 2.4, -130, -50], [0.0, 1.6, 1.2, 0, 0, 2.4, -140, -40], [1.0, 1.3, 1.0, 0, 0, 2.4, -130, -50]], [MechBau.PZ.lightened(0.15), R, C][i] if u == "panzer" else [R, C][i], 0.16, 0.0, 12, Bau.LACK, 0.0, true)
 				"flicker":
 					b.dreh(Transform3D(Basis(), Vector3(-0.8, -1.0, 0)), [[0.6, 0.0], [0.6, 0.2], [0.35, 0.4], [0.3, 0.6]], R, Bau.LACK, 22); b.stab(Vector3(-0.8, -0.4, 0), Vector3(-0.3, 0.8, 0), 0.18, ST, Bau.METALL, 14); b.dreh(Bau.zw(Vector3(-0.3, 0.8, -0.3), Vector3(-0.3, 0.8, 0.3)), [[0.01, -0.35], [0.32, -0.3], [0.32, 0.3], [0.01, 0.35]], C, Bau.LACK, 18); b.stab(Vector3(-0.3, 0.8, 0), Vector3(0.9, 0.3, 0), 0.15, ST, Bau.METALL, 14); b.dreh(Bau.zw(Vector3(0.9, 0.3, 0), Vector3(1.15, -0.4, 0)), [[0.2, -0.45], [0.22, -0.1], [0.06, 0.37]], R, Bau.LACK, 16); b.dreh(Transform3D(Basis(), Vector3(1.17, -0.45, 0)), [[0.01, -0.12], [0.12, 0.0], [0.01, 0.12]], Color(0.5, 0.8, 1.0), Bau.GLAS, 12, 4.0)
 				_:
-					var me := MechBau.new(b, Transform3D(), R, C); me.waffe(Transform3D(), u)
+					var me := Chassis.new(b, Transform3D(), R, C, Kampf.GLUT); me.det = 1; me.waffe(Transform3D(), u)
 			B = Basis.from_euler(Vector3(deg_to_rad(-10), deg_to_rad(68), 0)) if u in ["kanone", "gatling", "schiene", "raketen", "moerser", "schild", "laser", "plasma", "spritze"] else Basis.from_euler(Vector3(deg_to_rad(-22), deg_to_rad(28), 0))
 		b.rein(n, m.mat); var bx := AABB(b.v[0], Vector3.ZERO)
 		if u in ["zweibein", "vierbein", "ketten", "raeder"]: B = Basis.from_euler(Vector3(deg_to_rad(-14), deg_to_rad(35), 0))
-		if u in ["niete", "zange", "ramme"]: B = Basis.from_euler(Vector3(deg_to_rad(-6), deg_to_rad(24), 0))
+		if u in ["panzer", "platten"]: B = Basis.from_euler(Vector3(deg_to_rad(-16), deg_to_rad(-62 if u == "panzer" else -48), 0))
+		if u in SPIELBAR: B = Basis.from_euler(Vector3(deg_to_rad(-6), deg_to_rad(24), 0))
 		bx = AABB(B * b.v[0], Vector3.ZERO)
 		for p in b.v: bx = bx.expand(B * p)
 		n.basis = B; n.position = -bx.get_center(); c.size = maxf(bx.size.y, bx.size.x * 260.0 / 420.0) * 1.14
@@ -140,7 +141,7 @@ func gegner(a: PackedStringArray) -> void:
 	for n in 3:
 		var d: Dictionary = Daten.GEGNER[n]; var h := Mech.new(); v.add_child(h); h.kurs = deg_to_rad(24); h.rumpf = h.kurs; h.panzerart = d.panzer; h.aufbauen(d.bau.merged({det = 1}), d.farbe[0], d.farbe[1], d.licht, m.mat, 1.0, 0.8)
 		for i in 60: h.bewegen(1.0 / 60.0, Vector3(-3, 3.0, -20))
-		var ho: float = [6.2, 7.4, 8.6][n]
+		var ho: float = [6.2, 7.6, 9.4][n]
 		c.look_at_from_position(Vector3(0, ho * 0.52, -ho * 2.55), Vector3(0, ho * 0.47, 0))
 		for i in 4: await get_tree().process_frame
 		await RenderingServer.frame_post_draw
@@ -259,23 +260,21 @@ func p_schaden() -> void:
 	sagt("  Gegenprobe: Projektil auf Verbund ist nicht gleich Projektil auf Stahl", Daten.GEGEN_PANZER.verbund.projektil != Daten.GEGEN_PANZER.stahl.projektil)
 # 6  Die Leiter ist mit selbst verdientem Geld zu schaffen, auch fuer schwache Spieler
 const EINKAUF := [["arm0:kanone"], ["motor:2", "arm0:laser", "schulter1:raketen", "panzer:1"], ["rahmen:?", "modul:kuehler", "schulter1:raketen", "schulter0:moerser", "panzer:2"]]
-func p_leiter() -> void: _leiter(["niete", "feile", "amboss"])
-func p_leiter2() -> void: _leiter(["niete", "meissel", "ramme"])
-func _leiter(wahl: Array) -> void:
-	var alt := Daten.rahmenwahl; Daten.rahmenwahl = wahl
+func p_leiter() -> void: _leiter("feile")
+func p_leiter2() -> void: _leiter("meissel")
+func _leiter(kauf: String) -> void:
 	for gut in [0.4, 0.9]:
 		var zeiten := []; var meist := 0
 		for lauf in 4:
-			var s := Stand.new("user://pruefung_%s.json" % wahl[1]); s.neu(); var nr := 0; var vers := 0
+			var s := Stand.new("user://pruefung_%s.json" % kauf); s.neu(); var nr := 0; var vers := 0
 			while nr < 3 and vers < 15:
-				for q in EINKAUF[nr]: s.einbauen(q.split(":")[0], q.split(":")[1].replace("?", wahl[1]))
+				for q in EINKAUF[nr]: s.einbauen(q.split(":")[0], q.split(":")[1].replace("?", kauf))
 				seed(200 + lauf * 17 + vers); var k := _kampf(s.d.bau, nr); var bot := Bot.new(k, gut); bot.uhr = lauf * 1.3 + vers; k.eingabe = bot.eingabe; var t := 0.0
 				while k.phase != "ende" and t < 400.0: k.takt(1.0 / 60.0); k.eff.l.clear(); t += 1.0 / 60.0
 				s.eintragen(k.ergebnis()); if k.gegner.tot: nr += 1
 				vers += 1; k.free()
 			meist = maxi(meist, vers); zeiten.append(roundi(s.d.leiter)); if nr < 3: zeiten.append(-1)
-		sagt("Leiter mit %s zu schaffen, Koennen %.1f" % [", ".join(wahl), gut], not zeiten.has(-1), "Sekunden %s, hoechstens %d Kaempfe" % [zeiten, meist])
-	Daten.rahmenwahl = alt
+		sagt("Leiter mit %s zu schaffen, Koennen %.1f" % [kauf, gut], not zeiten.has(-1), "Sekunden %s, hoechstens %d Kaempfe" % [zeiten, meist])
 	var k2 := _kampf(BAUTEN.start, 0); k2.eingabe = func(_dt): return {lauf = Vector3.ZERO}
 	var t2 := 0.0
 	while k2.phase != "ende" and t2 < 300.0: k2.takt(1.0 / 60.0); k2.eff.l.clear(); t2 += 1.0 / 60.0
@@ -320,7 +319,7 @@ func p_rahmen() -> void:
 # 7  Alle Texte passen in ihre Felder
 func p_text() -> void:
 	var f := []; var alt := Daten.rahmenwahl
-	for w in [["niete", "feile", "amboss"], ["meissel", "ramme", "hochofen"]]: Daten.rahmenwahl = w; f.append_array(_texte())
+	for w in [["niete", "feile", "meissel"], ["ramme", "amboss", "hochofen"]]: Daten.rahmenwahl = w; f.append_array(_texte())
 	Daten.rahmenwahl = alt
 	sagt("Texte passen", f.is_empty(), str(f)); sagt("  Gegenprobe: zu langer Name faellt auf", Stil.breite("Schienenkanone Schienenkanone", 19, 3) > 120)
 func _texte() -> Array:

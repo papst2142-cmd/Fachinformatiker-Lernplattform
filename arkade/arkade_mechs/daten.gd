@@ -47,7 +47,7 @@ const TEILE := {
 		"1": {n = "Stufe 1", t = "Liefert 70 Energie", liefert = 70, stufe = 1, k = 0, s = 0},
 		"2": {n = "Stufe 2", t = "Liefert 100 Energie", liefert = 100, stufe = 2, k = 600, s = 40, c = 20},
 		"3": {n = "Stufe 3", t = "Liefert 130 Energie, zu groß für den Rahmen Niete", liefert = 130, stufe = 3, k = 1400, s = 90, c = 60},
-		"4": {n = "Stufe 4", t = "Liefert 165 Energie, passt nur in große Rahmen", liefert = 165, stufe = 4, k = 2600, s = 150, c = 110}},
+		"4": {n = "Stufe 4", t = "Liefert 165 Energie, braucht viel Platz im Rahmen", liefert = 165, stufe = 4, k = 2600, s = 150, c = 110}},
 	"steuerung": {
 		"1": {n = "Stufe 1", t = "Einfache Waffensteuerung", e = 3, stufe = 1, k = 0, s = 0},
 		"2": {n = "Stufe 2", t = "Schneller nachladen, weniger Hitze", e = 5, stufe = 2, k = 450, s = 0, c = 25},
@@ -118,14 +118,14 @@ const GEGNER := [
 		bau = {rahmen = "niete", unten = "zweibein", arm0 = "kanone", arm1 = "kanone", schulter0 = "", schulter1 = "", motor = "2", steuerung = "1", zielhilfe = "1", modul = "", panzer = "0"},
 		muster = [{art = "linie", dauer = 1.7, von = "arm1", schaden = 85.0}, {art = "linie", dauer = 1.5, von = "arm0", schaden = 85.0}], pause = 2.2, feuer = 0.35,
 		preis = 700, stahl = 60, kupfer = 20, farbe = [Color(0.20, 0.30, 0.18), Color(0.62, 0.60, 0.50)], licht = Color(1.0, 0.75, 0.2), mustertext = "Linie"},
-	{name = "Zwickmühle", ort = "Schrottplatz", rang = 27, gr = 1.08, vorhalt = 0.45, dreh = 130.0, stark = 1.0, abstand = 19.0, hp = 4.05, schirm = 2.6,
+	{name = "Zwickmühle", ort = "Schrottplatz", rang = 27, gr = 1.08, vorhalt = 0.45, dreh = 130.0, stark = 1.0, abstand = 19.0, hp = 5.3, schirm = 2.6,
 		text = "Steht auf vier Beinen und trägt einen leuchtenden Hüllschild. Bricht er, bleiben dir nur Sekunden.", panzer = "verbund",
-		bau = {rahmen = "meissel", unten = "vierbein", arm0 = "plasma", arm1 = "gatling", schulter0 = "", schulter1 = "raketen", motor = "3", steuerung = "1", zielhilfe = "1", modul = "huelle", panzer = "1"},
+		bau = {rahmen = "feile", unten = "vierbein", arm0 = "plasma", arm1 = "gatling", schulter0 = "", schulter1 = "raketen", motor = "3", steuerung = "1", zielhilfe = "1", modul = "huelle", panzer = "1"},
 		muster = [{art = "linie", dauer = 1.5, von = "arm1", schaden = 90.0}, {art = "doppel", dauer = 1.7, von = "schulter1", schaden = 95.0}, {art = "raketen", dauer = 0.6, von = "schulter1", schaden = 20.0}], pause = 2.0, feuer = 0.28,
 		preis = 1300, stahl = 100, kupfer = 45, farbe = [Color(0.10, 0.22, 0.40), Color(0.62, 0.62, 0.62)], licht = Color(0.35, 0.8, 1.0), mustertext = "Linie, Doppellinie, Raketen"},
-	{name = "Bulldogge", ort = "Eisenring", rang = 23, gr = 1.32, vorhalt = 0.7, dreh = 120.0, stark = 1.0, abstand = 20.0, hp = 4.4, schirm = 2.0,
+	{name = "Bulldogge", ort = "Eisenring", rang = 23, gr = 1.35, vorhalt = 0.7, dreh = 120.0, stark = 1.0, abstand = 20.0, hp = 6.9, schirm = 2.0,
 		text = "Ein Koloss mit Schienenkanone. Rennt er seine Bahn entlang und prallt an die Wand, ist er für Sekunden wehrlos.", panzer = "stahl",
-		bau = {rahmen = "ramme", unten = "zweibein", arm0 = "schild", arm1 = "schiene", schulter0 = "moerser", schulter1 = "", motor = "4", steuerung = "2", zielhilfe = "1", modul = "", panzer = "1"},
+		bau = {rahmen = "meissel", unten = "zweibein", arm0 = "schild", arm1 = "schiene", schulter0 = "moerser", schulter1 = "", motor = "4", steuerung = "2", zielhilfe = "1", modul = "", panzer = "1"},
 		muster = [{art = "dreischlag", dauer = 1.45, von = "arm1", schaden = 95.0}, {art = "ansturm", dauer = 1.5, von = "", schaden = 130.0}, {art = "kreuz", dauer = 1.7, von = "schulter0", schaden = 100.0}, {art = "linie", dauer = 1.2, von = "arm1", schaden = 110.0}], pause = 1.0, feuer = 0.0,
 		preis = 2400, stahl = 180, kupfer = 90, farbe = [Color(0.13, 0.14, 0.17), Color(0.62, 0.36, 0.04)], licht = Color(1.0, 0.12, 0.05), mustertext = "Dreischlag, Ansturm, Kreuz, Linie"}]
 
@@ -144,8 +144,8 @@ const WISSEN := {
 	"motor": "Leistung ist Energie pro Zeit. Ein Netzteil muss die Summe aller Verbraucher liefern können, sonst schaltet es ab.",
 	"panzer": "Glühender Stahl, der schnell abkühlt, wird hart, aber spröde. Danach erwärmt man ihn mäßig, das nennt man Anlassen: Er wird wieder zäher."}
 
-# Die drei Rahmen des kleinen Testprogramms. Nur diese Zeile aendert sich, wenn Nico andere waehlt; die Pruefungen laufen mit allen.
-static var rahmenwahl := ["niete", "feile", "amboss"]
+# Die drei Rahmen des kleinen Testprogramms (Nico, MX-W8a). Ramme, Amboss und Hochofen werden neu entworfen (MX-W8).
+static var rahmenwahl := ["niete", "feile", "meissel"]
 static func kniff(bau: Dictionary) -> String: return TEILE.rahmen[bau.rahmen].get("kniff", "")
 # Teile, die im Hangar zur Wahl stehen
 static func waehlbar(gruppe: String) -> Dictionary:

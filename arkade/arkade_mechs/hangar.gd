@@ -52,7 +52,7 @@ func mensch(b: Bau, t: Transform3D, f: Color, art := 0) -> void:   # Technik-Tea
 	b.fein = alt
 
 func waffenstaender(b: Bau, p: Vector3, g: float, l: Array) -> void:
-	var t := dr(p, g); var me := MechBau.new(b, t, ROT, CREME)
+	var t := dr(p, g); var me := Chassis.new(b, t, ROT, CREME, Kampf.GLUT); me.det = 1
 	b.kasten(t * Transform3D(Basis(), Vector3(0, 0.2, 0)), Vector3(8.4, 0.4, 2.0), Color(0.62, 0.36, 0.04), Bau.STREIFEN)
 	for x in [-4.0, 4.0]: b.kasten(t * Transform3D(Basis(), Vector3(x, 2.4, 0.6)), Vector3(0.35, 4.6, 0.35), Color(0.32, 0.16, 0.05))
 	for y in [2.0, 4.4]: b.kasten(t * Transform3D(Basis(), Vector3(0, y, 0.6)), Vector3(8.2, 0.25, 0.3), Color(0.32, 0.16, 0.05))
@@ -106,7 +106,7 @@ func zeigen(b: Dictionary, funkt := false) -> void:
 	if n == gezeigt: return
 	gezeigt = n
 	if mech: mech.queue_free()
-	mech = Mech.new(); add_child(mech); mech.position = Vector3(0, 0.5, 0); mech.kurs = deg_to_rad(dreh); mech.rumpf = mech.kurs; mech.aufbauen(b.merged({det = 2}), ROT, CREME, Kampf.GLUT, mat, 1.0, 0.8, 18000)
+	mech = Mech.new(); add_child(mech); mech.position = Vector3(0, 0.5, 0); mech.kurs = deg_to_rad(dreh); mech.rumpf = mech.kurs; mech.aufbauen(b.merged({det = 1}), ROT, CREME, Kampf.GLUT, mat, 1.0, 0.8, 18000)
 	_haltung(0.0)
 	if funkt: blitz = 1.0
 func _haltung(dt: float) -> void:
