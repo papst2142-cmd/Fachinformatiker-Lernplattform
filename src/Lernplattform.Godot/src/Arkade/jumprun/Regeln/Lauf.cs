@@ -470,7 +470,7 @@ public sealed partial class Lauf
             }
             foreach (var g in Gegner)
             {
-                if (g.Aus && !g.IstAuge && !g.IstNull && !g.IstSicherung)
+                if (g.Aus && !g.IstAuge && !g.IstNull && g.Angabe.Gruppe != "null")
                 {
                     Auflage(g.X - g.Halb, g.X + g.Halb, g.Oben);
                 }
