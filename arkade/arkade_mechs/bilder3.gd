@@ -242,7 +242,7 @@ func waffenwand(_a: PackedStringArray) -> void:
 	var en := himmel("empty_warehouse_01.hdr", 0.75); Arena.nebel(en, 0.002, Color(0.9, 0.88, 0.85), 60); b.schatten = false
 	b.kasten(Transform3D(Basis(), Vector3(0, 6, 1.4)), Vector3(60, 40, 0.6), Color(0.09, 0.10, 0.125), Bau.LACK); b.schatten = true
 	var L := [["kanone", ROT, CREME], ["gatling", Color(0.17, 0.23, 0.12), Color(0.56, 0.47, 0.30)], ["schiene", Color(0.02, 0.17, 0.19), Color(0.60, 0.40, 0.13)], ["laser", Color(0.80, 0.42, 0.02), CREME], ["plasma", Color(0.10, 0.115, 0.135), Color(0.42, 0.20, 0.09)], ["spritze", TARN, CREME], ["granat", BLAU, CREME], ["saege", Color(0.26, 0.07, 0.04), Color(0.60, 0.42, 0.16)], ["hammer", Color(0.26, 0.07, 0.04), Color(0.60, 0.42, 0.16)], ["raketen", ROT, CREME], ["schwarm", BLAU, CREME], ["moerser", Color(0.17, 0.23, 0.12), Color(0.56, 0.47, 0.30)], ["turm", Color(0.02, 0.17, 0.19), Color(0.60, 0.40, 0.13)]]
-	var P := [[-8.0, 8.7], [-3.4, 8.7], [2.2, 8.7], [7.9, 8.7], [-8.3, 5.2], [-4.6, 5.2], [-0.9, 5.2], [3.6, 5.2], [8.2, 5.2], [-7.6, 1.6], [-2.6, 1.6], [2.4, 1.6], [7.6, 1.6]]
+	var P := [[-7.6, 8.7], [-3.4, 8.7], [2.2, 8.7], [7.9, 8.7], [-8.3, 5.2], [-4.6, 5.2], [-0.9, 5.2], [3.6, 5.2], [8.2, 5.2], [-7.6, 1.6], [-2.6, 1.6], [2.4, 1.6], [7.6, 1.6]]
 	b.fein = 0.8
 	for i in L.size():
 		var me := Chassis.new(b, Transform3D(), L[i][1], L[i][2], GLUT); me.det = 1; var d: float = {"kanone": 1.45, "gatling": 1.0, "schiene": 1.6, "laser": 1.0, "plasma": 0.7, "spritze": 0.7, "granat": 0.7, "saege": 1.1, "hammer": 0.9}.get(L[i][0], 0.0)
