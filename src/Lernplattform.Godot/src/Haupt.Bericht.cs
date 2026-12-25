@@ -101,7 +101,8 @@ public partial class Haupt
             var (mitte, p95) = b.Messwerte();
             _bildLog.Bewegtes = GodotBildLog.BewegtesZeile(mitte, p95, b.Gemessen);
         }
-        _bildLog.DurchWegeZeilen = _durchWege?.Zeilen() ?? [];
+        // A 1.67.8 (Weisung GU-45bo): Zeile der GPU-Uhr unter OpenGL ES dazu (Haupt.GpuUhr.cs)
+        _bildLog.DurchWegeZeilen = GpuUhrZeile() is { Length: > 0 } uhr ? [.. _durchWege?.Zeilen() ?? [], uhr] : _durchWege?.Zeilen() ?? [];
         _bildLog.ZeitbuchZeilen = _zeitbuchStart.Zeilen();
         _bildLog.EingabeZeilen = _eingabe.Zeilen(VerloreneLoslassenGesamt);
         _monitore.Aufnehmen((_uhr.Elapsed.TotalMilliseconds - _bildLogAb) / 1000.0, Monitore.Lesen());
