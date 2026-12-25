@@ -1,0 +1,468 @@
+using Godot;
+
+namespace Lernplattform.GodotSpiel.Arkade.Strategie;
+
+/// <summary>
+/// Oberflaeche des Prototyps (Gestaltung wie in den Spielbildern AEA-6/6a, hud6.py): oben Vorrat, Leute, Tag/Nacht und Mut; links die
+/// drei Forschenden; unten die Auswahl mit ihren Befehlen und das Baumenue; Feldbuch, Pause und Ende als Tafeln. Keine Bedienungshinweise
+/// im Bild (Nico): die einzige Tafel mit Tasten steht am Start in der Welt; die Pause zeigt eine Uebersicht.
+/// </summary>
+public sealed partial class AeOberflaeche : CanvasLayer
+{
+    private AeSim _sim = null!;
+    private AeBild _bild = null!;
+    private Label _vorrat = null!, _zeit = null!, _meldung = null!, _auswahlText = null!, _wesenTafel = null!;
+    private ProgressBar _mut = null!;
+    private PanelContainer _auswahl = null!, _wesenTafelRahmen = null!;
+    private HFlowContainer _knoepfe = null!;
+    private VBoxContainer _helden = null!;
+    private PanelContainer _feldbuch = null!, _pause = null!, _ende = null!;
+    private Label _feldbuchText = null!, _endeText = null!;
+    private VBoxContainer _endeKnoepfe = null!;
+    private double _meldungBis;
+    private float _schrift = 1;
+    public Action<GebArt>? Bauen;
+    public Action? Weiter, AmMorgen, Verlassen, Pausieren;
+    public Action<string>? Faehigkeit;
+    public bool FeldbuchOffen => _feldbuch.Visible;
+    public bool PauseOffen => _pause.Visible;
+    public bool EndeOffen => _ende.Visible;
+    public static readonly Color Gold = new(0.95f, 0.8f, 0.45f);
+    private readonly List<Control> _flaechen = [];
+
+    public void Aufbauen(AeSim sim, AeBild bild, bool finger)
+    {
+        (_sim, _bild) = (sim, bild);
+        _schrift = finger ? 1.35f : 1;
+        Layer = 5;
+        var wurzel = new Control { MouseFilter = Control.MouseFilterEnum.Ignore };
+        wurzel.SetAnchorsPreset(Control.LayoutPreset.FullRect);
+        AddChild(wurzel);
+        // oben: Vorrat, Tag/Nacht, Mut
+        var oben = Tafel(wurzel, Control.LayoutPreset.CenterTop, new Vector2(0, 8));
+        var zeile = new HBoxContainer();
+        zeile.AddThemeConstantOverride("separation", 22);
+        oben.AddChild(zeile);
+        _vorrat = Text(zeile, "", 17);
+        _zeit = Text(zeile, "", 17);
+        var mutBox = new HBoxContainer();
+        zeile.AddChild(mutBox);
+        Text(mutBox, "Mut", 17);
+        _mut = new ProgressBar { MinValue = 0, MaxValue = 100, ShowPercentage = false, CustomMinimumSize = new Vector2(120 * _schrift, 16 * _schrift), SizeFlagsVertical = Control.SizeFlags.ShrinkCenter };
+        Balkenfarbe(_mut, new Color(0.95f, 0.75f, 0.3f));
+        mutBox.AddChild(_mut);
+        // Meldungszeile
+        _meldung = new Label { HorizontalAlignment = HorizontalAlignment.Center, Visible = false, MouseFilter = Control.MouseFilterEnum.Ignore };
+        _meldung.SetAnchorsPreset(Control.LayoutPreset.CenterTop);
+        _meldung.Position = new Vector2(-300, 64 * _schrift);
+        _meldung.Size = new Vector2(600, 30);
+        Stil(_meldung, 18, Gold);
+        wurzel.AddChild(_meldung);
+        // links: die drei Forschenden
+        var links = Tafel(wurzel, Control.LayoutPreset.CenterLeft, new Vector2(8, -120));
+        _helden = new VBoxContainer();
+        links.AddChild(_helden);
+        // unten: Auswahl und Befehle
+        _auswahl = Tafel(wurzel, Control.LayoutPreset.CenterBottom, new Vector2(0, -8));
+        var unten = new VBoxContainer();
+        _auswahl.AddChild(unten);
+        _auswahlText = Text(unten, "", 16);
+        _knoepfe = new HFlowContainer { CustomMinimumSize = new Vector2(760 * _schrift, 0) };
+        _knoepfe.AddThemeConstantOverride("h_separation", 6);
+        _knoepfe.AddThemeConstantOverride("v_separation", 6);
+        unten.AddChild(_knoepfe);
+        // Tafel am Wesen (Name und was es tut)
+        _wesenTafelRahmen = new PanelContainer { Visible = false, MouseFilter = Control.MouseFilterEnum.Ignore };
+        _wesenTafelRahmen.AddThemeStyleboxOverride("panel", Rahmen(new Color(0.1f, 0.05f, 0.16f, 0.9f), new Color(0.7f, 0.45f, 1f)));
+        _wesenTafel = Text(_wesenTafelRahmen, "", 15);
+        _wesenTafel.AutowrapMode = TextServer.AutowrapMode.Off;
+        wurzel.AddChild(_wesenTafelRahmen);
+        // Feldbuch, Pause, Ende
+        _feldbuch = Gross(wurzel, out var fb);
+        Text(fb, "Feldbuch", 24).AddThemeColorOverride("font_color", Gold);
+        _feldbuchText = Text(fb, "", 15);
+        _feldbuchText.AutowrapMode = TextServer.AutowrapMode.WordSmart;
+        _feldbuchText.CustomMinimumSize = new Vector2(640 * _schrift, 0);
+        Knopf(fb, "Schliessen", () => _feldbuch.Visible = false);
+        _pause = Gross(wurzel, out var pa);
+        Text(pa, "Pause", 26).AddThemeColorOverride("font_color", Gold);
+        var befehle = Text(pa, Uebersicht(finger), 15);
+        befehle.CustomMinimumSize = new Vector2(620 * _schrift, 0);
+        befehle.AutowrapMode = TextServer.AutowrapMode.WordSmart;
+        Knopf(pa, "Weiter", () => Weiter?.Invoke());
+        Knopf(pa, "Feldbuch", () => FeldbuchZeigen());
+        Knopf(pa, "Am letzten Morgen neu beginnen", () => AmMorgen?.Invoke());
+        Knopf(pa, "Spiel verlassen", () => Verlassen?.Invoke());
+        _ende = Gross(wurzel, out var en);
+        _endeText = Text(en, "", 18);
+        _endeText.CustomMinimumSize = new Vector2(560 * _schrift, 0);
+        _endeText.AutowrapMode = TextServer.AutowrapMode.WordSmart;
+        _endeKnoepfe = new VBoxContainer();
+        en.AddChild(_endeKnoepfe);
+    }
+
+    public static string Uebersicht(bool finger) => finger
+        ? "Tippen: Leute waehlen. Danach tippen: Befehl (gehen, faellen, bauen, angreifen, lesen). Lange halten und ziehen: mehrere waehlen. Ziehen: Karte schieben, zwei Finger: zoomen.\nBaumenue unten, Faehigkeiten links bei den Forschenden. Die Nacht kommt: Leute ins Licht bringen, Leuchtfeuer bauen."
+        : "Linke Maustaste: waehlen (ziehen fuer mehrere). Rechte Maustaste: Befehl (gehen, faellen, bauen, angreifen, lesen). Mausrad: zoomen, mittlere Taste: drehen. WASD oder Bildrand: Karte schieben.\nLeertaste: Pause an/aus (Befehle gehen auch in der Pause). B: Baumenue. Q: Spaehen (Kartografin), E: alle ins Licht, R: Reparieren (Techniker), I: Feldbuch, Tab: ganze Karte.\nController: linker Stick Zeiger, A waehlen, X Befehl, rechter Stick Karte, LT/RT zoomen, Back Pause.";
+
+    // ---------------- Bausteine
+    private PanelContainer Tafel(Control wurzel, Control.LayoutPreset ort, Vector2 versatz)
+    {
+        var p = new PanelContainer();
+        p.AddThemeStyleboxOverride("panel", Rahmen(new Color(0.05f, 0.07f, 0.06f, 0.78f), new Color(0.6f, 0.5f, 0.3f, 0.8f)));
+        wurzel.AddChild(p);
+        p.SetAnchorsPreset(ort);
+        p.GrowHorizontal = ort is Control.LayoutPreset.CenterLeft ? Control.GrowDirection.End : Control.GrowDirection.Both;
+        p.GrowVertical = ort == Control.LayoutPreset.CenterBottom ? Control.GrowDirection.Begin : ort == Control.LayoutPreset.CenterTop ? Control.GrowDirection.End : Control.GrowDirection.Both;
+        p.Position += versatz;
+        _flaechen.Add(p);
+        return p;
+    }
+
+    private PanelContainer Gross(Control wurzel, out VBoxContainer innen)
+    {
+        var p = new PanelContainer { Visible = false };
+        p.AddThemeStyleboxOverride("panel", Rahmen(new Color(0.05f, 0.06f, 0.05f, 0.94f), Gold));
+        wurzel.AddChild(p);
+        p.SetAnchorsPreset(Control.LayoutPreset.Center);
+        p.GrowHorizontal = Control.GrowDirection.Both;
+        p.GrowVertical = Control.GrowDirection.Both;
+        innen = new VBoxContainer();
+        innen.AddThemeConstantOverride("separation", 10);
+        p.AddChild(innen);
+        _flaechen.Add(p);
+        return p;
+    }
+
+    private static StyleBoxFlat Rahmen(Color grund, Color rand) => new()
+    {
+        BgColor = grund,
+        BorderColor = rand,
+        BorderWidthBottom = 2, BorderWidthTop = 2, BorderWidthLeft = 2, BorderWidthRight = 2,
+        CornerRadiusBottomLeft = 6, CornerRadiusBottomRight = 6, CornerRadiusTopLeft = 6, CornerRadiusTopRight = 6,
+        ContentMarginLeft = 12, ContentMarginRight = 12, ContentMarginTop = 8, ContentMarginBottom = 8,
+    };
+
+    private Label Text(Control eltern, string t, int groesse)
+    {
+        var l = new Label { Text = t, MouseFilter = Control.MouseFilterEnum.Ignore };
+        Stil(l, groesse, new Color(0.93f, 0.9f, 0.82f));
+        eltern.AddChild(l);
+        return l;
+    }
+
+    private void Stil(Label l, int groesse, Color farbe)
+    {
+        l.AddThemeFontSizeOverride("font_size", (int)(groesse * _schrift));
+        l.AddThemeColorOverride("font_color", farbe);
+        l.AddThemeColorOverride("font_outline_color", new Color(0, 0, 0, 0.85f));
+        l.AddThemeConstantOverride("outline_size", 4);
+    }
+
+    private Button Knopf(Control eltern, string t, Action wenn, bool aus = false)
+    {
+        var b = new Button { Text = t, Disabled = aus, FocusMode = Control.FocusModeEnum.None };
+        b.AddThemeFontSizeOverride("font_size", (int)(15 * _schrift));
+        b.CustomMinimumSize = new Vector2(0, 30 * _schrift);
+        b.Pressed += wenn;
+        eltern.AddChild(b);
+        return b;
+    }
+
+    private static void Balkenfarbe(ProgressBar b, Color c)
+    {
+        b.AddThemeStyleboxOverride("fill", new StyleBoxFlat { BgColor = c, CornerRadiusBottomLeft = 3, CornerRadiusTopLeft = 3, CornerRadiusBottomRight = 3, CornerRadiusTopRight = 3 });
+        b.AddThemeStyleboxOverride("background", new StyleBoxFlat { BgColor = new Color(0, 0, 0, 0.55f), CornerRadiusBottomLeft = 3, CornerRadiusTopLeft = 3, CornerRadiusBottomRight = 3, CornerRadiusTopRight = 3 });
+    }
+
+    /// <summary>Liegt der Punkt auf einer Tafel der Oberflaeche (dann gehoert der Klick ihr)?</summary>
+    public bool Auf(Vector2 p) => _flaechen.Any(f => f.Visible && f.GetGlobalRect().HasPoint(p));
+
+    public void Melden(string text, double jetzt)
+    {
+        _meldung.Text = text;
+        _meldung.Visible = true;
+        _meldungBis = jetzt + 3.5;
+    }
+
+    public static string GutName(int i) => i switch { 0 => "Holz", 1 => "Stein", 2 => "Nahrung", _ => "Lichtkristall" };
+
+    public static string Kosten(int[] k) => string.Join(" ", k.Select((v, i) => (v, i)).Where(x => x.v > 0).Select(x => $"{x.v} {GutName(x.i)}"));
+
+    public static string GebName(GebArt a) => a switch
+    {
+        GebArt.Lager1 => "Zeltlager",
+        GebArt.Lager2 => "Holzlager",
+        GebArt.Zelt => "Zelt",
+        GebArt.Holzfaeller => "Holzfaeller",
+        GebArt.Steinbruch => "Steinbruch",
+        GebArt.Sammler => "Sammlerhuette",
+        GebArt.Fischer => "Fischer",
+        GebArt.Vorrat => "Vorratszelt",
+        GebArt.Palisade => "Palisade",
+        GebArt.Tor => "Tor",
+        GebArt.Wachturm => "Wachturm",
+        GebArt.Leuchtfeuer => "Leuchtfeuer",
+        GebArt.Vorposten => "Vorposten",
+        _ => "Holzbruecke",
+    };
+
+    public static string WesenName(WesenArt a) => a switch
+    {
+        WesenArt.Echse => "Schatten-Echse",
+        WesenArt.Baum => "Wandelnder Baum",
+        WesenArt.Netzweber => "Netzweber",
+        WesenArt.Schwarm => "Schwarm",
+        WesenArt.Golem => "Runen-Golem",
+        _ => "Irrgeist",
+    };
+
+    public static string WesenInfo(WesenArt a, bool verwundbar) => a switch
+    {
+        WesenArt.Echse => "schnell, kommt in Rudeln",
+        WesenArt.Baum => "langsam, reisst Gebaeude ein",
+        WesenArt.Netzweber => "spinnt Netze, macht langsam",
+        WesenArt.Schwarm => "fliegt ueber den Fluss",
+        WesenArt.Golem => verwundbar ? "Runen erloschen: jetzt verwundbar" : "unverwundbar, solange ein Riss offen ist",
+        _ => "nimmt den Mut",
+    };
+
+    // ---------------- je Bild
+    private int _auswahlStand = -1;
+    private string _heldenStand = "";
+
+    public void Zeichnen(double jetzt, bool pause, IReadOnlyList<Person> auswahl, Gebaeude? geb, Wesen? wesen, GebArt? baut)
+    {
+        var s = _sim.S;
+        _vorrat.Text = $"Holz {s.Vorrat[0]}   Stein {s.Vorrat[1]}   Nahrung {s.Vorrat[2]}   Lichtkristall {s.Vorrat[3]}   Leute {_sim.Bewohner}/{_sim.Plaetze}";
+        var rest = _sim.IstNacht ? _sim.BisMorgen : _sim.BisNacht;
+        _zeit.Text = (_sim.IstNacht ? $"Nacht {s.Nacht}: Morgen in {AeBestenliste.Uhr(rest)}" : $"Tag {_sim.Tag}: Nacht in {AeBestenliste.Uhr(rest)}") + (pause ? "   PAUSE" : "");
+        _zeit.AddThemeColorOverride("font_color", _sim.IstNacht ? new Color(0.7f, 0.75f, 1f) : rest < 60 ? new Color(1, 0.6f, 0.35f) : new Color(0.93f, 0.9f, 0.82f));
+        _mut.Value = s.Leute.Count == 0 ? 0 : s.Leute.Where(p => !p.Umgefallen).DefaultIfEmpty().Average(p => p?.Mut ?? 0);
+        if (_meldung.Visible && jetzt > _meldungBis)
+        {
+            _meldung.Visible = false;
+        }
+        Helden();
+        var stand = HashCode.Combine(auswahl.Count, auswahl.FirstOrDefault()?.Id ?? -1, geb?.Id ?? -1, geb?.Fertig ?? false, geb?.Art ?? GebArt.Zelt, baut, (int)(jetzt * 2), s.Ausbildung.Count);
+        if (stand != _auswahlStand)
+        {
+            _auswahlStand = stand;
+            Auswahl(auswahl, geb, baut);
+        }
+        WesenTafel(wesen);
+        if (_feldbuch.Visible)
+        {
+            _feldbuchText.Text = FeldbuchText();
+        }
+    }
+
+    private void Helden()
+    {
+        var text = string.Join("|", _sim.S.Leute.Where(p => AeSim.Held(p.Beruf)).Select(p => $"{p.Beruf}{(int)p.Leben}{(int)p.Mut}{p.Umgefallen}{(int)p.Rueckruf}{(int)p.Faehigkeit}{_sim.RueckrufKosten().Sum()}"));
+        if (text == _heldenStand)
+        {
+            return;
+        }
+        _heldenStand = text;
+        foreach (var c in _helden.GetChildren())
+        {
+            c.QueueFree();
+        }
+        foreach (var b in new[] { Beruf.Kartografin, Beruf.Professor, Beruf.Techniker })
+        {
+            var p = _sim.HeldVon(b);
+            if (p is null)
+            {
+                continue;
+            }
+            var box = new VBoxContainer();
+            _helden.AddChild(box);
+            var name = b switch { Beruf.Kartografin => "Kartografin", Beruf.Professor => "Professor", _ => "Techniker" };
+            var l = Text(box, p.Umgefallen ? $"{name} (umgefallen)" : $"{name}  Leben {(int)p.Leben}  Mut {(int)p.Mut}", 15);
+            if (p.Umgefallen)
+            {
+                l.AddThemeColorOverride("font_color", new Color(1, 0.55f, 0.45f));
+                if (p.Rueckruf >= 0)
+                {
+                    Text(box, $"kommt in {p.Rueckruf:0} s ans Lagerfeuer", 13);
+                }
+                else
+                {
+                    var held = p;
+                    Knopf(box, $"Zurueckrufen ({Kosten(_sim.RueckrufKosten())}, {_sim.W.RueckrufSekunden:0} s)", () => Faehigkeit?.Invoke("rueckruf:" + (int)held.Beruf));
+                }
+                continue;
+            }
+            var (titel, kennung) = b switch
+            {
+                Beruf.Kartografin => ("Spaehen", "spaehen"),
+                Beruf.Professor => ("Zum Obelisken", "obelisk"),
+                _ => ("Reparieren", "reparieren"),
+            };
+            var wartet = p.Faehigkeit > 0;
+            Knopf(box, wartet ? $"{titel} ({p.Faehigkeit:0} s)" : titel, () => Faehigkeit?.Invoke(kennung), wartet || (kennung == "obelisk" && !_sim.S.GolemBesiegt));
+        }
+    }
+
+    private void Auswahl(IReadOnlyList<Person> auswahl, Gebaeude? geb, GebArt? baut)
+    {
+        foreach (var c in _knoepfe.GetChildren())
+        {
+            c.QueueFree();
+        }
+        if (baut is { } b)
+        {
+            _auswahlText.Text = b == GebArt.Palisade ? "Palisade: Anfang und Ende der Linie anklicken (rechts oder B: abbrechen)" : $"{GebName(b)} setzen ({Kosten(_sim.W.Gebaeude[b].Kosten)})";
+            Knopf(_knoepfe, "Abbrechen", () => Bauen?.Invoke((GebArt)(-1)));
+            return;
+        }
+        if (geb is not null)
+        {
+            var w = _sim.W.Gebaeude[geb.Art];
+            var bedarf = _sim.W.Gebaeude[geb.Art].Kosten.Select((k, i) => k - geb.Geliefert[i]).ToArray();
+            _auswahlText.Text = geb.Fertig
+                ? $"{GebName(geb.Art)}   Leben {(int)geb.Leben}/{(int)w.Leben}" + (geb.Art == GebArt.Leuchtfeuer ? "   (verbrennt je Nacht 1 Lichtkristall)" : "")
+                : $"{GebName(geb.Art)} im Bau: {(int)(geb.Fortschritt * 100)} %   fehlt noch: {(bedarf.Sum() > 0 ? Kosten(bedarf) : "nichts")}";
+            if (geb.Fertig && geb.Art is GebArt.Lager1 or GebArt.Lager2)
+            {
+                foreach (var beruf in new[] { Beruf.Arbeiter, Beruf.Traeger, Beruf.Speer, Beruf.Armbrust, Beruf.Laterne })
+                {
+                    var anz = AeSim.Wache(beruf) ? " (3)" : "";
+                    var bb = beruf;
+                    Knopf(_knoepfe, $"{AeSim.Name(beruf)}{anz}: {Kosten(_sim.W.Leute[beruf].Kosten)}", () => Faehigkeit?.Invoke("anwerben:" + (int)bb));
+                }
+                if (geb.Art == GebArt.Lager1)
+                {
+                    Knopf(_knoepfe, $"Ausbauen zum Holzlager: {Kosten(_sim.W.Gebaeude[GebArt.Lager2].Kosten)}", () => Bauen?.Invoke(GebArt.Lager2));
+                }
+                if (_sim.S.Ausbildung.Count > 0)
+                {
+                    _auswahlText.Text += $"   Ausbildung: {_sim.S.Ausbildung.Count}";
+                }
+            }
+            if (!geb.Fertig && geb.Art is not (GebArt.Lager1 or GebArt.Lager2))
+            {
+                var g = geb;
+                Knopf(_knoepfe, "Abbrechen (Vorrat zurueck)", () => Faehigkeit?.Invoke("abbrechen:" + g.Id));
+            }
+            return;
+        }
+        if (auswahl.Count == 0)
+        {
+            _auswahlText.Text = "Niemand gewaehlt";
+            BauKnoepfe();
+            return;
+        }
+        var gruppen = auswahl.GroupBy(p => p.Beruf).Select(g => g.Count() > 1 ? $"{g.Count()} {AeSim.Name(g.Key)}" : AeSim.Name(g.Key));
+        var erste = auswahl[0];
+        _auswahlText.Text = string.Join(", ", gruppen) + (auswahl.Count == 1 ? $"   Leben {(int)erste.Leben}   Mut {(int)erste.Mut}   {TunText(erste)}" : "");
+        BauKnoepfe();
+        Knopf(_knoepfe, "Alle ins Licht", () => Faehigkeit?.Invoke("licht"));
+    }
+
+    private void BauKnoepfe()
+    {
+        foreach (var a in new[] { GebArt.Zelt, GebArt.Holzfaeller, GebArt.Steinbruch, GebArt.Sammler, GebArt.Fischer, GebArt.Vorrat, GebArt.Palisade, GebArt.Tor, GebArt.Leuchtfeuer, GebArt.Wachturm, GebArt.Vorposten, GebArt.Bruecke })
+        {
+            if (a == GebArt.Bruecke && !_sim.S.BrueckePlan)
+            {
+                continue;
+            }
+            var aa = a;
+            var verbot = a switch
+            {
+                GebArt.Wachturm => _sim.Lager?.Art != GebArt.Lager2 || !(_sim.Lager?.Fertig ?? false),
+                GebArt.Bruecke => _sim.S.Gebaeude.Any(g => g.Art == GebArt.Bruecke),
+                _ => false,
+            };
+            Knopf(_knoepfe, $"{GebName(a)} ({Kosten(_sim.W.Gebaeude[a].Kosten)})", () => Bauen?.Invoke(aa), verbot);
+        }
+    }
+
+    private string TunText(Person p) => p.Tun switch
+    {
+        Tun.Sammelt => p.Last is { } l ? $"bringt {GutName((int)l)}" : "sammelt",
+        Tun.Baut => "baut",
+        Tun.Traegt => "traegt",
+        Tun.Kaempft => "kaempft",
+        Tun.Liest => "liest Runen",
+        Tun.Fischt => "fischt",
+        Tun.Flieht => "flieht ins Licht",
+        Tun.Geht => "geht",
+        _ => "wartet",
+    };
+
+    /// <summary>Tafel ueber dem gewaehlten Wesen; gibt Ort und Groesse fuer die Pruefung zurueck.</summary>
+    public (Vector2 Anker, Rect2 Tafel, float TextBreite)? WesenTafel(Wesen? w)
+    {
+        if (w is null || _bild.Kamera.IsPositionBehind(w.Pos))
+        {
+            _wesenTafelRahmen.Visible = false;
+            return null;
+        }
+        var hoehe = w.Art switch { WesenArt.Golem => 4.6f, WesenArt.Baum => 3.6f, WesenArt.Schwarm => 2.2f, _ => 1.9f };
+        var anker = _bild.Kamera.UnprojectPosition(w.Pos + new Vector3(0, hoehe, 0));
+        var text = $"{WesenName(w.Art)}: {WesenInfo(w.Art, _sim.Verwundbar(w))}";
+        if (_wesenTafel.Text != text)
+        {
+            _wesenTafel.Text = text;
+            _wesenTafelRahmen.ResetSize();
+        }
+        var gr = _wesenTafelRahmen.GetCombinedMinimumSize();
+        _wesenTafelRahmen.Size = gr;
+        _wesenTafelRahmen.Position = anker - new Vector2(gr.X / 2, gr.Y + 6);
+        _wesenTafelRahmen.Visible = true;
+        var schrift = _wesenTafel.GetThemeFont("font");
+        var breite = schrift.GetStringSize(text, HorizontalAlignment.Left, -1, _wesenTafel.GetThemeFontSize("font_size")).X;
+        return (anker, new Rect2(_wesenTafelRahmen.Position, gr), breite);
+    }
+
+    public Rect2 WesenTafelInnen => new(_wesenTafel.GlobalPosition, _wesenTafel.Size);
+
+    public string FeldbuchText()
+    {
+        var t = string.Join("\n", _sim.S.Feldbuch.TakeLast(14));
+        if (_sim.S.BrueckePlan)
+        {
+            t += "\n\nHast du schon gewusst? Die Balkenbruecke\n" + AeTexte.Balkenbruecke;
+        }
+        return t;
+    }
+
+    public void FeldbuchZeigen()
+    {
+        _feldbuchText.Text = FeldbuchText();
+        _feldbuch.Visible = !_feldbuch.Visible;
+    }
+
+    public void PauseZeigen(bool an) => _pause.Visible = an;
+
+    public void EndeZeigen(string text, IEnumerable<(string Titel, Action Wenn)> knoepfe)
+    {
+        _endeText.Text = text;
+        foreach (var c in _endeKnoepfe.GetChildren())
+        {
+            c.QueueFree();
+        }
+        foreach (var (titel, wenn) in knoepfe)
+        {
+            Knopf(_endeKnoepfe, titel, wenn);
+        }
+        _ende.Visible = true;
+    }
+
+    public void EndeWeg() => _ende.Visible = false;
+
+    public Rect2 TafelRahmen(string welche) => (welche switch { "oben" => (Control)_vorrat.GetParent().GetParent(), "unten" => _auswahl, _ => _helden.GetParent<Control>() }).GetGlobalRect();
+}
+
+/// <summary>Texte fuer Nico (Wissensseite: Chat prueft, ob sie sachlich stimmen).</summary>
+public static class AeTexte
+{
+    public const string Balkenbruecke =
+        "Die Balkenbruecke ist die einfachste Bruecke: Balken liegen auf zwei Auflagern an den Ufern, bei laengeren Strecken zusaetzlich auf Pfeilern. " +
+        "Unter Last biegt sich der Balken: oben wird das Holz zusammengedrueckt, unten auseinandergezogen. " +
+        "Weil die Biegung mit der Spannweite schnell waechst, braucht eine laengere Holzbruecke Pfeiler dazwischen oder dickere Balken. " +
+        "So ist auch die Bruecke der Expedition gebaut: zwei Pfeilerpaare im Fluss tragen die Laengsbalken, darauf liegen die Bohlen.";
+}

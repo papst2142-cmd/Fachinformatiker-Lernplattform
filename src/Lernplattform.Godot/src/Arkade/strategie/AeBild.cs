@@ -1,0 +1,803 @@
+using Godot;
+
+namespace Lernplattform.GodotSpiel.Arkade.Strategie;
+
+/// <summary>
+/// Zeichnet den Spielstand. Sparsam nach den Grenzen (40 000 Dreiecke, 32 Aufrufe mit Schatten): Gelaende, Wasser und alle festen
+/// Dinge je ein Netz; Gebaeude zusammen ein Netz (neu gebaut, wenn sich etwas aendert; Baustellen wachsen im Shader von unten);
+/// alle Menschen eine MultiMesh (Jacke je Figur, Beine schwingen im Shader), dazu Werkzeug/Last und Huete je eine MultiMesh;
+/// je Wesen-Art eine MultiMesh. Baeume werden je Bild nur gezeichnet, wenn sie im Bild sind (eigene Auswahl fuer die MultiMesh).
+/// </summary>
+public sealed partial class AeBild : Node3D
+{
+    private AeSim _sim = null!;
+    private readonly Dictionary<string, Mesh> _m = new(StringComparer.Ordinal);
+    private readonly Dictionary<string, (Vector3[] V, Vector3[] N, Color[] C, Vector2[] U2, float H)> _arrays = new(StringComparer.Ordinal);
+    public Camera3D Kamera { get; private set; } = null!;
+    private DirectionalLight3D _sonne = null!;
+    private Godot.Environment _umwelt = null!;
+    private ProceduralSkyMaterial _himmel = null!;
+    private Image _nebelBild = null!;
+    private ImageTexture _nebel = null!;
+    private readonly List<ShaderMaterial> _mitNebel = [];
+    private ShaderMaterial _gelaendeMat = null!;
+    private MeshInstance3D _natur = null!, _gebaeude = null!, _geist = null!, _effekte = null!, _vorschau = null!, _drache = null!;
+    private MultiMeshInstance3D _baum0 = null!, _baum1 = null!, _leute = null!, _hand = null!, _kopf = null!;
+    private readonly Dictionary<WesenArt, MultiMeshInstance3D> _wesen = [];
+    private readonly List<OmniLight3D> _lichter = [];
+    private ShaderMaterial _geistMat = null!, _vorschauMat = null!;
+    private float _fortschrittStand = -1;
+    private Transform3D _letzteKamera;
+    public HashSet<int> Auswahl { get; } = [];
+    public int GewaehltesWesen { get; set; } = -1;
+    public int GewaehltesGebaeude { get; set; } = -1;
+    public bool Schatten { get; set; } = true;
+
+    private const string NebelTeil = """
+        uniform sampler2D nebel : filter_linear, repeat_disable;
+        uniform vec4 bereich;
+        varying vec3 welt;
+        float erkundet(vec3 w) { return texture(nebel, vec2((w.x - bereich.x) * bereich.z, (w.z - bereich.y) * bereich.w)).r; }
+        vec3 neblig(vec3 c, float e) { return mix(vec3(0.045, 0.06, 0.055), c, 0.18 + (0.82 * e)); }
+        """;
+
+    private static string Bau(string vertexZusatz, string fragmentZusatz, string modus = "cull_disabled") => $$"""
+        shader_type spatial;
+        render_mode {{modus}};
+        {{NebelTeil}}
+        uniform float leucht_faktor = 1.0;
+        {{vertexZusatz}}
+        void fragment() {
+            float e = erkundet(welt);
+            {{fragmentZusatz}}
+        }
+        """;
+
+    // Gebaeude: UV.x = Hoehe im Modell (0..1), UV.y = Baufortschritt; was darueber liegt, ist noch nicht gebaut
+    private static readonly string GebShader = Bau(
+        "void vertex() { welt = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz; }",
+        "if (UV.x > UV.y + 0.001) { discard; } ALBEDO = neblig(COLOR.rgb, e); ROUGHNESS = 0.75 - UV2.y * 0.5; EMISSION = COLOR.rgb * UV2.x * 1.4 * leucht_faktor * e;");
+
+    private static readonly string GeistShader = """
+        shader_type spatial;
+        render_mode unshaded, cull_disabled, blend_mix, depth_draw_never;
+        uniform vec3 farbe = vec3(0.35, 0.75, 1.0);
+        uniform bool voll = false;
+        void fragment() { if (!voll && UV.x <= UV.y + 0.001) { discard; } ALBEDO = farbe; ALPHA = 0.33; }
+        """;
+
+    // Menschen: Jacke (Alpha 0,5) aus INSTANCE_COLOR, Beine schwingen (INSTANCE_CUSTOM.x = Gangphase, .z = laeuft)
+    private static readonly string MenschShader = Bau("""
+        varying vec3 jacke;
+        void vertex() {
+            jacke = INSTANCE_CUSTOM.rgb;
+            float schwung = sin(INSTANCE_CUSTOM.a * 6.2832) * 0.55;
+            if (VERTEX.y < 0.86 && COLOR.a > 0.9) {
+                float s = VERTEX.x < 0.0 ? 1.0 : -1.0;
+                float w = schwung * s;
+                float y = VERTEX.y - 0.86;
+                VERTEX.yz = vec2(y * cos(w) - VERTEX.z * sin(w), y * sin(w) + VERTEX.z * cos(w));
+                VERTEX.y += 0.86;
+            }
+            welt = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
+        }
+        """, "vec3 c = abs(COLOR.a - 0.5) < 0.1 ? jacke : COLOR.rgb; ALBEDO = neblig(c, e); ROUGHNESS = 0.8; EMISSION = c * INSTANCE_COLOR.r * 0.6;");
+
+    // Werkzeug und Last: Teil-Nummer im Alpha, INSTANCE_CUSTOM.r = Maske der sichtbaren Teile
+    private static readonly string HandShader = Bau("""
+        void vertex() {
+            int teil = int(round(COLOR.a * 32.0)) - 1;
+            int maske = int(INSTANCE_CUSTOM.r + 0.5);
+            if (((maske >> teil) & 1) == 0) { VERTEX = vec3(0.0); }
+            welt = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
+        }
+        """, "ALBEDO = neblig(COLOR.rgb, e); ROUGHNESS = 0.75 - UV2.y * 0.5; EMISSION = COLOR.rgb * UV2.x * 1.4 * leucht_faktor;");
+
+    private static readonly string KopfShader = Bau(
+        "void vertex() { welt = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz; }",
+        "ALBEDO = neblig(INSTANCE_CUSTOM.rgb * COLOR.r, e); ROUGHNESS = 0.6; METALLIC = INSTANCE_CUSTOM.a;");
+
+    // Wesen: wippen und wiegen sich (INSTANCE_CUSTOM.x = Phase, .y = Treffer-Aufleuchten)
+    private static readonly string WesenShader = Bau("""
+        varying float blitz;
+        void vertex() {
+            float p = INSTANCE_CUSTOM.x * 6.2832;
+            VERTEX.y += abs(sin(p)) * 0.08;
+            VERTEX.x += sin(p) * 0.04 * VERTEX.y;
+            blitz = INSTANCE_CUSTOM.y;
+            welt = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
+        }
+        """, "ALBEDO = neblig(COLOR.rgb, e); ROUGHNESS = 0.6 - UV2.y * 0.4; EMISSION = COLOR.rgb * (UV2.x * 1.4 + blitz * 2.0);");
+
+    private const string GelaendeShader = """
+        shader_type spatial;
+        render_mode cull_disabled;
+        uniform sampler2D gras : source_color, filter_linear_mipmap, repeat_enable;
+        uniform sampler2D fels : source_color, filter_linear_mipmap, repeat_enable;
+        uniform sampler2D pfad : source_color, filter_linear_mipmap, repeat_enable;
+        uniform vec4 lichter[16];
+        uniform int anzahl = 0;
+        uniform float nacht = 0.0;
+        """ + NebelTeil + """
+        varying vec3 farbe;
+        void vertex() { welt = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz; farbe = COLOR.rgb; }
+        void fragment() {
+            vec2 uv = welt.xz * 0.22;
+            vec3 g = texture(gras, uv).rgb * vec3(0.62, 0.78, 0.46);
+            vec3 f = texture(fels, uv * 0.8).rgb * vec3(0.62, 0.64, 0.56);
+            vec3 w = texture(pfad, uv).rgb * vec3(0.8, 0.72, 0.6);
+            vec3 c = mix(g, w, farbe.b * 0.75);
+            c = mix(c, f, clamp(farbe.r * 1.3 + farbe.g * 0.35, 0.0, 1.0));
+            float e = erkundet(welt);
+            float ring = 0.0; float innen = 0.0;
+            for (int i = 0; i < anzahl; i++) {
+                float d = length(welt.xz - lichter[i].xy);
+                float r = lichter[i].z;
+                innen = max(innen, smoothstep(r, r - 2.0, d) * lichter[i].w);
+                ring = max(ring, smoothstep(0.35, 0.0, abs(d - r)) * lichter[i].w);
+            }
+            ALBEDO = neblig(c, e);
+            ROUGHNESS = 0.92;
+            EMISSION = nacht * e * (vec3(1.0, 0.72, 0.38) * ring * 0.9 + vec3(0.32, 0.22, 0.12) * innen * 0.35);
+        }
+        """;
+
+    private const string WasserShader = """
+        shader_type spatial;
+        """ + NebelTeil + """
+        uniform float nacht = 0.0;
+        void vertex() { welt = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz; }
+        void fragment() {
+            float wel = sin(welt.x * 0.9 + TIME * 1.3) * 0.5 + sin(welt.z * 1.7 - TIME * 0.9 + welt.x * 0.4) * 0.5;
+            NORMAL_MAP = normalize(vec3(0.5 + wel * 0.06, 0.5 + wel * 0.04, 1.0));
+            float e = erkundet(welt);
+            ALBEDO = neblig(mix(vec3(0.1, 0.2, 0.22), vec3(0.03, 0.05, 0.09), nacht), e);
+            ROUGHNESS = 0.18; METALLIC = 0.1; SPECULAR = 0.6;
+            EMISSION = vec3(0.03, 0.08, 0.09) * (1.0 - nacht) * e;
+        }
+        """;
+
+    private const string EffektShader = """
+        shader_type spatial;
+        render_mode unshaded, cull_disabled, blend_add, depth_draw_never;
+        void fragment() { ALBEDO = COLOR.rgb; ALPHA = COLOR.a; }
+        """;
+
+    public void Aufbauen(AeSim sim, MeshLibrary lib)
+    {
+        _sim = sim;
+        foreach (var id in lib.GetItemList())
+        {
+            _m[lib.GetItemName(id)] = lib.GetItemMesh(id);
+        }
+        // Kamera, Licht, Himmel
+        Kamera = new Camera3D { Fov = 42, Near = 0.5f, Far = 260, Current = true };
+        AddChild(Kamera);
+        _himmel = new ProceduralSkyMaterial();
+        _umwelt = new Godot.Environment
+        {
+            BackgroundMode = Godot.Environment.BGMode.Sky,
+            Sky = new Sky { SkyMaterial = _himmel },
+            AmbientLightSource = Godot.Environment.AmbientSource.Sky,
+            TonemapMode = Godot.Environment.ToneMapper.Aces,
+            GlowEnabled = true,
+            GlowIntensity = 0.7f,
+            GlowHdrThreshold = 1.0f,
+            FogEnabled = true,
+            FogDensity = 0.0035f,
+            FogSkyAffect = 0.3f,
+            AdjustmentEnabled = true,
+            AdjustmentSaturation = 1.12f,
+            AdjustmentContrast = 1.05f,
+        };
+        AddChild(new WorldEnvironment { Environment = _umwelt });
+        _sonne = new DirectionalLight3D
+        {
+            ShadowEnabled = true,
+            DirectionalShadowMode = DirectionalLight3D.ShadowMode.Parallel2Splits,
+            DirectionalShadowMaxDistance = 70,
+        };
+        AddChild(_sonne);
+        for (var i = 0; i < 10; i++)
+        {
+            var l = new OmniLight3D { OmniRange = 9, LightEnergy = 0, LightColor = new Color(1, 0.75f, 0.45f), ShadowEnabled = false, Visible = false };
+            _lichter.Add(l);
+            AddChild(l);
+        }
+        // Nebel des Unbekannten
+        _nebelBild = Image.CreateEmpty(AeSim.Nebel, AeSim.Nebel, false, Image.Format.L8);
+        _nebel = ImageTexture.CreateFromImage(_nebelBild);
+        // Gelaende und Wasser
+        _gelaendeMat = Mat(GelaendeShader);
+        _gelaendeMat.SetShaderParameter("gras", Textur("forest_floor_diff_1k.jpg"));
+        _gelaendeMat.SetShaderParameter("fels", Textur("mossy_rock_diff_1k.jpg"));
+        _gelaendeMat.SetShaderParameter("pfad", Textur("rock_ground_diff_1k.jpg"));
+        AddChild(new MeshInstance3D { Mesh = sim.Karte.Netz(), MaterialOverride = _gelaendeMat, CastShadow = GeometryInstance3D.ShadowCastingSetting.Off, Name = "Gelaende" });
+        _wasserMat = Mat(WasserShader);
+        AddChild(new MeshInstance3D { Mesh = sim.Karte.Wasser(), MaterialOverride = _wasserMat, CastShadow = GeometryInstance3D.ShadowCastingSetting.Off, Name = "Wasser" });
+        var geb = Mat(GebShader);
+        _natur = new MeshInstance3D { MaterialOverride = geb, Name = "Natur" };
+        _gebaeude = new MeshInstance3D { MaterialOverride = geb, Name = "Gebaeude" };
+        _geistMat = new ShaderMaterial { Shader = new Shader { Code = GeistShader } };
+        _geist = new MeshInstance3D { MaterialOverride = _geistMat, CastShadow = GeometryInstance3D.ShadowCastingSetting.Off, Name = "Bauplaene" };
+        _vorschauMat = new ShaderMaterial { Shader = new Shader { Code = GeistShader } };
+        _vorschauMat.SetShaderParameter("voll", true);
+        _vorschau = new MeshInstance3D { MaterialOverride = _vorschauMat, CastShadow = GeometryInstance3D.ShadowCastingSetting.Off, Visible = false, Name = "Vorschau" };
+        _effekte = new MeshInstance3D { MaterialOverride = new ShaderMaterial { Shader = new Shader { Code = EffektShader } }, CastShadow = GeometryInstance3D.ShadowCastingSetting.Off, Name = "Effekte" };
+        _drache = new MeshInstance3D { Mesh = _m["drache"], MaterialOverride = geb, Visible = false, Name = "Drache" };
+        foreach (var n in new Node[] { _natur, _gebaeude, _geist, _vorschau, _effekte, _drache })
+        {
+            AddChild(n);
+        }
+        _baum0 = Viele("baum0", Mat(GebShader.Replace("if (UV.x > UV.y + 0.001) { discard; } ", "")), "Baeume0");
+        _baum1 = Viele("baum1", (ShaderMaterial)_baum0.MaterialOverride, "Baeume1");
+        _leute = Viele("mensch", Mat(MenschShader), "Leute", farbe: true, eigen: true);
+        _hand = Viele("zubehoer", Mat(HandShader), "Zubehoer", eigen: true);
+        _kopf = Viele("hut", Mat(KopfShader), "Huete", eigen: true);
+        var wm = Mat(WesenShader);
+        foreach (var art in Enum.GetValues<WesenArt>())
+        {
+            var mmi = Viele(WesenModell(art), wm, "Wesen_" + art, eigen: true);
+            // Schattenwesen werfen keinen Schatten (auch weniger Aufrufe)
+            mmi.CastShadow = GeometryInstance3D.ShadowCastingSetting.Off;
+            _wesen[art] = mmi;
+        }
+        foreach (var m in _mitNebel)
+        {
+            m.SetShaderParameter("nebel", _nebel);
+            m.SetShaderParameter("bereich", new Vector4(AeKarte.X0, AeKarte.Z0, 1 / (AeKarte.X1 - AeKarte.X0), 1 / (AeKarte.Z1 - AeKarte.Z0)));
+        }
+    }
+
+    private ShaderMaterial _wasserMat = null!;
+
+    public static string WesenModell(WesenArt a) => a switch
+    {
+        WesenArt.Echse => "wesen_schatten",
+        WesenArt.Baum => "wesen_baumwandler",
+        WesenArt.Netzweber => "wesen_netzweber",
+        WesenArt.Schwarm => "wesen_schwarm",
+        WesenArt.Golem => "wesen_golem",
+        _ => "wesen_irrgeist",
+    };
+
+    public Mesh Modell(string name) => _m[name];
+
+    private ShaderMaterial Mat(string code)
+    {
+        var m = new ShaderMaterial { Shader = new Shader { Code = code } };
+        _mitNebel.Add(m);
+        return m;
+    }
+
+    private static Texture2D Textur(string datei) => GD.Load<Texture2D>("res://arkade/arkade_aeterna_a/grafik/" + datei);
+
+    private MultiMeshInstance3D Viele(string modell, ShaderMaterial mat, string name, bool farbe = false, bool eigen = false)
+    {
+        var mm = new MultiMesh { TransformFormat = MultiMesh.TransformFormatEnum.Transform3D, UseColors = true, UseCustomData = eigen, Mesh = _m[modell] };
+        var n = new MultiMeshInstance3D { Multimesh = mm, MaterialOverride = mat, Name = name };
+        AddChild(n);
+        _ = farbe;
+        return n;
+    }
+
+    // ---------------- je Bild
+    public void Zeichnen(double zeit)
+    {
+        Licht();
+        if (_sim.NebelGeaendert)
+        {
+            _sim.NebelGeaendert = false;
+            _nebelBild.SetData(AeSim.Nebel, AeSim.Nebel, false, Image.Format.L8, _sim.S.Erkundet);
+            _nebel.Update(_nebelBild);
+        }
+        var fortschritt = _sim.S.Gebaeude.Where(g => !g.Fertig).Sum(g => Mathf.Floor(g.Fortschritt * 20) + (g.Geliefert.Sum() * 0.01f));
+        if (_sim.GebaeudeGeaendert || Math.Abs(fortschritt - _fortschrittStand) > 0.001f)
+        {
+            _sim.GebaeudeGeaendert = false;
+            _fortschrittStand = fortschritt;
+            Gebaeude();
+            Natur();
+        }
+        if (_sim.QuellenGeaendert)
+        {
+            _sim.QuellenGeaendert = false;
+            Natur();
+            _letzteKamera = default;
+        }
+        if (Kamera.GlobalTransform != _letzteKamera)
+        {
+            _letzteKamera = Kamera.GlobalTransform;
+            Baeume();
+        }
+        Leute();
+        Wesen();
+        Effekte(zeit);
+        if (_sim.S.Sieg && !_drache.Visible)
+        {
+            _drache.Visible = true;
+        }
+        if (_drache.Visible)
+        {
+            var t = Mathf.Clamp((float)(zeit % 1000) / 1000, 0, 1);
+            _drache.Transform = new Transform3D(new Basis(Vector3.Up, 2.6f).Scaled(Vector3.One * 1.6f), _sim.Karte.Auf(AeKarte.Obelisk + new Vector3(-14, 0, -8)));
+            _ = t;
+        }
+    }
+
+    private void Licht()
+    {
+        var d = _sim.Dunkel;
+        var tagAnteil = _sim.IstNacht ? 1 : _sim.ImZyklus / _sim.W.TagSekunden;
+        // Sonne wandert von Ost nach West; nachts kuehles Mondlicht
+        var hoehe = Mathf.Lerp(-62, -24, Mathf.Abs((tagAnteil * 2) - 1));
+        _sonne.RotationDegrees = new Vector3(Mathf.Lerp(hoehe, -48, d), Mathf.Lerp(60, -60, tagAnteil), 0);
+        _sonne.LightColor = new Color(1.0f, 0.93f, 0.8f).Lerp(new Color(0.5f, 0.6f, 0.95f), d).Lerp(new Color(1, 0.62f, 0.4f), _sim.IstNacht ? 0 : Mathf.Clamp(d * 2.5f, 0, 1) * (1 - d));
+        _sonne.LightEnergy = Mathf.Lerp(2.3f, 0.32f, d);
+        _sonne.ShadowEnabled = Schatten;
+        _umwelt.AmbientLightEnergy = Mathf.Lerp(0.75f, 0.22f, d);
+        _umwelt.FogLightColor = new Color(0.6f, 0.66f, 0.62f).Lerp(new Color(0.08f, 0.08f, 0.16f), d);
+        _himmel.SkyTopColor = new Color(0.32f, 0.5f, 0.78f).Lerp(new Color(0.02f, 0.03f, 0.08f), d);
+        _himmel.SkyHorizonColor = new Color(0.68f, 0.74f, 0.78f).Lerp(new Color(0.1f, 0.08f, 0.16f), d);
+        _himmel.GroundHorizonColor = _himmel.SkyHorizonColor;
+        _himmel.GroundBottomColor = new Color(0.2f, 0.22f, 0.2f).Lerp(new Color(0.02f, 0.02f, 0.04f), d);
+        _umwelt.TonemapExposure = Mathf.Lerp(1.0f, 1.25f, d);
+        // Lichtkreise nachts: Godot-Lichter (bis 10) und Ringe im Gelaende
+        var nacht = Mathf.Clamp((d - 0.3f) / 0.7f, 0, 1);
+        var lichter = _sim.Lichter().OrderBy(l => AeSim.Flach(l.P, Fokus)).Take(16).ToList();
+        var feld = new Vector4[16];
+        for (var i = 0; i < lichter.Count; i++)
+        {
+            feld[i] = new Vector4(lichter[i].P.X, lichter[i].P.Z, lichter[i].R, 1);
+        }
+        _gelaendeMat.SetShaderParameter("lichter", feld);
+        _gelaendeMat.SetShaderParameter("anzahl", nacht > 0 ? lichter.Count : 0);
+        _gelaendeMat.SetShaderParameter("nacht", nacht);
+        _wasserMat.SetShaderParameter("nacht", nacht);
+        for (var i = 0; i < _lichter.Count; i++)
+        {
+            var l = _lichter[i];
+            l.Visible = nacht > 0 && i < lichter.Count;
+            if (l.Visible)
+            {
+                l.Position = lichter[i].P + new Vector3(0, 3.2f, 0);
+                l.OmniRange = lichter[i].R + 3;
+                l.LightEnergy = 2.6f * nacht;
+            }
+        }
+    }
+
+    /// <summary>Mitte des Bildes auf dem Boden (dorthin schaut die Kamera).</summary>
+    public Vector3 Fokus { get; set; } = AeKarte.Lager;
+
+    // ---------------- Netze zusammensetzen
+    private (Vector3[] V, Vector3[] N, Color[] C, Vector2[] U2, float H) Arrays(string name)
+    {
+        if (_arrays.TryGetValue(name, out var a))
+        {
+            return a;
+        }
+        var m = (ArrayMesh)_m[name];
+        var arr = m.SurfaceGetArrays(0);
+        var v = arr[(int)Mesh.ArrayType.Vertex].AsVector3Array();
+        var n = arr[(int)Mesh.ArrayType.Normal].AsVector3Array();
+        var c = arr[(int)Mesh.ArrayType.Color].AsColorArray();
+        var u2 = arr[(int)Mesh.ArrayType.TexUV2].AsVector2Array();
+        var h = Math.Max(0.5f, v.Max(p => p.Y));
+        a = (v, n, c, u2, h);
+        _arrays[name] = a;
+        return a;
+    }
+
+    private sealed class Sammler
+    {
+        public readonly List<Vector3> V = [], N = [];
+        public readonly List<Color> C = [];
+        public readonly List<Vector2> U = [], U2 = [];
+
+        public void Dazu((Vector3[] V, Vector3[] N, Color[] C, Vector2[] U2, float H) a, Transform3D t, float fortschritt)
+        {
+            var b = t.Basis;
+            for (var i = 0; i < a.V.Length; i++)
+            {
+                V.Add(t * a.V[i]);
+                N.Add((b * a.N[i]).Normalized());
+                C.Add(a.C[i]);
+                U2.Add(a.U2[i]);
+                U.Add(new Vector2(Mathf.Clamp(a.V[i].Y / a.H, 0, 1), fortschritt));
+            }
+        }
+
+        public ArrayMesh? Netz()
+        {
+            if (V.Count == 0)
+            {
+                return null;
+            }
+            var arr = new Godot.Collections.Array();
+            arr.Resize((int)Mesh.ArrayType.Max);
+            arr[(int)Mesh.ArrayType.Vertex] = V.ToArray();
+            arr[(int)Mesh.ArrayType.Normal] = N.ToArray();
+            arr[(int)Mesh.ArrayType.Color] = C.ToArray();
+            arr[(int)Mesh.ArrayType.TexUV] = U.ToArray();
+            arr[(int)Mesh.ArrayType.TexUV2] = U2.ToArray();
+            var m = new ArrayMesh();
+            m.AddSurfaceFromArrays(Mesh.PrimitiveType.Triangles, arr);
+            return m;
+        }
+    }
+
+    public static string GebModell(Gebaeude g, bool nacht) => g.Art switch
+    {
+        GebArt.Lager1 => "lager1",
+        GebArt.Lager2 => g.Fertig ? "lager2" : "lager1",
+        GebArt.Zelt => "zelt",
+        GebArt.Holzfaeller => "holzfaeller",
+        GebArt.Steinbruch => "steinbruch",
+        GebArt.Sammler => "sammler",
+        GebArt.Fischer => "fischer",
+        GebArt.Vorrat => "vorrat",
+        GebArt.Palisade => "palisade",
+        GebArt.Tor => "tor",
+        GebArt.Wachturm => "wachturm",
+        GebArt.Leuchtfeuer => g.Brennt || (g.Fertig && !nacht) ? "leuchtfeuer_an" : "leuchtfeuer",
+        GebArt.Vorposten => "vorposten",
+        _ => "",
+    };
+
+    private void Gebaeude()
+    {
+        var fest = new Sammler();
+        var plan = new Sammler();
+        foreach (var g in _sim.S.Gebaeude)
+        {
+            if (g.Art == GebArt.Bruecke)
+            {
+                Bruecke(g, fest, plan);
+                continue;
+            }
+            var t = new Transform3D(new Basis(Vector3.Up, g.Dreh), g.Pos);
+            var a = Arrays(GebModell(g, _sim.IstNacht));
+            // Lager im Ausbau: das Zeltlager steht weiter, das Holzlager waechst daneben als Bauplan
+            if (g.Art == GebArt.Lager2 && !g.Fertig)
+            {
+                fest.Dazu(a, t, 1);
+                plan.Dazu(Arrays("lager2"), t, g.Fortschritt);
+                fest.Dazu(Arrays("lager2"), t, g.Fortschritt);
+                continue;
+            }
+            var f = g.Fertig ? 1 : g.Fortschritt;
+            fest.Dazu(a, t, f);
+            if (!g.Fertig)
+            {
+                plan.Dazu(a, t, f);
+            }
+        }
+        _gebaeude.Mesh = fest.Netz();
+        _geist.Mesh = plan.Netz();
+    }
+
+    private void Bruecke(Gebaeude g, Sammler fest, Sammler plan)
+    {
+        var (a, e) = _sim.Karte.BrueckenEnden();
+        var mitte = (a + e) / 2;
+        var name = $"bruecke_{(int)(g.Fortschritt * 10)}";
+        if (!_arrays.ContainsKey(name))
+        {
+            _m[name] = AeBruecke.Netz(a - mitte, e - mitte, AeKarte.WasserHoehe - 0.6f - mitte.Y, g.Fertig ? 1 : Mathf.Floor(g.Fortschritt * 10) / 10);
+        }
+        if (!_arrays.ContainsKey("bruecke_plan"))
+        {
+            _m["bruecke_plan"] = AeBruecke.Netz(a - mitte, e - mitte, AeKarte.WasserHoehe - 0.6f - mitte.Y, 1);
+        }
+        var t = new Transform3D(Basis.Identity, mitte);
+        fest.Dazu(Arrays(name), t, 1);
+        if (!g.Fertig)
+        {
+            // Bauplan: alles, was noch fehlt, halbdurchsichtig
+            plan.Dazu(Arrays("bruecke_plan"), t, -1);
+        }
+    }
+
+    private void Natur()
+    {
+        var s = new Sammler();
+        var nacht = _sim.IstNacht;
+        foreach (var q in _sim.S.Quellen)
+        {
+            var t = new Transform3D(new Basis(Vector3.Up, q.Dreh).Scaled(Vector3.One * q.Groesse), q.Pos);
+            switch (q.Art)
+            {
+                case QuelleArt.Baum when q.Menge <= 0:
+                    s.Dazu(Arrays("stumpf"), t, 1);
+                    break;
+                case QuelleArt.Fels when q.Menge > 0:
+                    s.Dazu(Arrays("fels"), new Transform3D(t.Basis.Scaled(new Vector3(1, 0.4f + (0.6f * q.Menge / 40f), 1)), q.Pos - new Vector3(0, 0.15f, 0)), 1);
+                    break;
+                case QuelleArt.Busch:
+                    s.Dazu(Arrays(q.Menge > 0 ? "busch_beeren" : "busch"), t, 1);
+                    break;
+                case QuelleArt.Ader when q.Menge > 0:
+                    s.Dazu(Arrays("ader"), t, 1);
+                    break;
+            }
+        }
+        // Uferfelsen entlang der Schlucht (fest, nur Zierde)
+        var r = new RandomNumberGenerator { Seed = 99 };
+        for (var x = AeKarte.X0 + 2; x < AeKarte.X1 - 2; x += r.RandfRange(3.2f, 4.6f))
+        {
+            foreach (var sd in new[] { -1f, 1f })
+            {
+                if (Mathf.Abs(x - AeKarte.BrueckeX) < 3)
+                {
+                    continue;
+                }
+                var p = new Vector3(x, AeKarte.WasserHoehe + 0.3f, AeKarte.Fluss(x) + (sd * 3.9f));
+                var gr = r.RandfRange(1.1f, 1.7f);
+                s.Dazu(Arrays("fels_ufer"), new Transform3D(new Basis(Vector3.Up, r.Randf() * 6).Scaled(new Vector3(gr * 1.2f, 1.6f, gr * 0.8f)), p), 1);
+            }
+        }
+        foreach (var f in _sim.S.Funde)
+        {
+            s.Dazu(Arrays(f.Gelesen ? "runenstein_gelesen" : "runenstein"), new Transform3D(Basis.Identity, f.Pos), 1);
+        }
+        s.Dazu(Arrays(_sim.S.AhnensteinBesetzt ? "ahnenstein_an" : "ahnenstein"), new Transform3D(Basis.Identity, _sim.Karte.Auf(AeKarte.Ahnenstein)), 1);
+        s.Dazu(Arrays(_sim.S.Sieg ? "obelisk_wach" : "obelisk"), new Transform3D(Basis.Identity, _sim.Karte.Auf(AeKarte.Obelisk)), 1);
+        foreach (var riss in _sim.S.Risse)
+        {
+            if (!riss.Versiegelt)
+            {
+                var dreh = Mathf.Atan2(-(AeKarte.Lager.X - riss.Pos.X), -(AeKarte.Lager.Z - riss.Pos.Z)) + Mathf.Pi;
+                s.Dazu(Arrays("riss"), new Transform3D(new Basis(Vector3.Up, dreh), riss.Pos), 1);
+            }
+        }
+        _ = nacht;
+        _natur.Mesh = s.Netz();
+    }
+
+    private bool ImBild(Vector3 p, float rand = 60)
+    {
+        if (Kamera.IsPositionBehind(p))
+        {
+            return false;
+        }
+        var s = Kamera.UnprojectPosition(p);
+        var g = GetViewport().GetVisibleRect().Size;
+        return s.X > -rand && s.Y > -rand * 2 && s.X < g.X + rand && s.Y < g.Y + rand;
+    }
+
+    private void Baeume()
+    {
+        foreach (var (mmi, form) in new[] { (_baum0, 0), (_baum1, 1) })
+        {
+            var liste = _sim.S.Quellen.Where(q => q.Art == QuelleArt.Baum && q.Menge > 0 && q.Form == form && ImBild(q.Pos + new Vector3(0, 2, 0), 80)).ToList();
+            var mm = mmi.Multimesh;
+            if (mm.InstanceCount < liste.Count)
+            {
+                mm.InstanceCount = Math.Max(liste.Count, mm.InstanceCount * 2);
+            }
+            mm.VisibleInstanceCount = liste.Count;
+            for (var i = 0; i < liste.Count; i++)
+            {
+                var q = liste[i];
+                mm.SetInstanceTransform(i, new Transform3D(new Basis(Vector3.Up, q.Dreh).Scaled(Vector3.One * q.Groesse), q.Pos - new Vector3(0, 0.1f, 0)));
+                var hell = 0.85f + (0.3f * Mathf.PosMod(q.Id * 0.618f, 1));
+                mm.SetInstanceColor(i, new Color(hell, hell, hell));
+            }
+        }
+    }
+
+    public static Color Jacke(Beruf b) => b switch
+    {
+        Beruf.Arbeiter => new Color(0.55f, 0.4f, 0.25f),
+        Beruf.Traeger => new Color(0.45f, 0.48f, 0.3f),
+        Beruf.Speer => new Color(0.2f, 0.35f, 0.6f),
+        Beruf.Armbrust => new Color(0.24f, 0.42f, 0.55f),
+        Beruf.Laterne => new Color(0.62f, 0.5f, 0.22f),
+        Beruf.Kartografin => new Color(0.36f, 0.4f, 0.27f),
+        Beruf.Professor => new Color(0.42f, 0.37f, 0.27f),
+        _ => new Color(0.25f, 0.42f, 0.2f),
+    };
+
+    private static int Maske(Person p)
+    {
+        // Reihenfolge wie ZUBEHOER in modelle_a.gd: axt brett stein korb kristall speer armbrust laterne
+        var m = p.Beruf switch { Beruf.Speer => 1 << 5, Beruf.Armbrust => 1 << 6, Beruf.Laterne => 1 << 7, _ => 0 };
+        if (p.Last is { } l)
+        {
+            m |= 1 << (1 + (int)l);
+        }
+        else if (p.Beruf == Beruf.Arbeiter)
+        {
+            m |= 1;
+        }
+        return m;
+    }
+
+    private void Leute()
+    {
+        var alle = _sim.S.Leute.Where(p => !p.Umgefallen).ToList();
+        var mm = _leute.Multimesh;
+        Groesse(mm, alle.Count);
+        var hand = new List<(Transform3D T, int M)>();
+        var kopf = new List<(Transform3D T, Color C, float Metall)>();
+        for (var i = 0; i < alle.Count; i++)
+        {
+            var p = alle[i];
+            var t = new Transform3D(new Basis(Vector3.Up, p.Blick), p.Pos);
+            mm.SetInstanceTransform(i, t);
+            var gew = Auswahl.Contains(p.Id) ? 1f : 0f;
+            mm.SetInstanceColor(i, new Color(gew * 0.4f, 0, 0));
+            var phase = p.Laeuft ? Mathf.PosMod(p.Phase, 1) : 0;
+            var j = Jacke(p.Beruf);
+            mm.SetInstanceCustomData(i, new Color(j.R, j.G, j.B, phase));
+            var m = Maske(p);
+            if (m != 0)
+            {
+                hand.Add((t, m));
+            }
+            if (AeSim.Held(p.Beruf) || AeSim.Wache(p.Beruf))
+            {
+                kopf.Add((t, p.Beruf switch
+                {
+                    Beruf.Kartografin => new Color(0.55f, 0.4f, 0.22f),
+                    Beruf.Professor => new Color(0.18f, 0.18f, 0.2f),
+                    Beruf.Techniker => new Color(0.75f, 0.5f, 0.15f),
+                    _ => new Color(0.55f, 0.56f, 0.6f),
+                }, AeSim.Wache(p.Beruf) ? 0.7f : 0));
+            }
+        }
+        Groesse(_hand.Multimesh, hand.Count);
+        for (var i = 0; i < hand.Count; i++)
+        {
+            _hand.Multimesh.SetInstanceTransform(i, hand[i].T);
+            _hand.Multimesh.SetInstanceColor(i, Colors.White);
+            _hand.Multimesh.SetInstanceCustomData(i, new Color(hand[i].M, 0, 0, 0));
+        }
+        Groesse(_kopf.Multimesh, kopf.Count);
+        for (var i = 0; i < kopf.Count; i++)
+        {
+            _kopf.Multimesh.SetInstanceTransform(i, kopf[i].T);
+            _kopf.Multimesh.SetInstanceColor(i, Colors.White);
+            _kopf.Multimesh.SetInstanceCustomData(i, new Color(kopf[i].C.R, kopf[i].C.G, kopf[i].C.B, kopf[i].Metall));
+        }
+    }
+
+    private static void Groesse(MultiMesh mm, int n)
+    {
+        if (mm.InstanceCount < n)
+        {
+            mm.InstanceCount = Math.Max(n, Math.Max(8, mm.InstanceCount * 2));
+        }
+        mm.VisibleInstanceCount = n;
+    }
+
+    private void Wesen()
+    {
+        foreach (var (art, mmi) in _wesen)
+        {
+            var liste = _sim.S.Wesen.Where(w => w.Art == art && _sim.Erkundet(w.Pos)).ToList();
+            var mm = mmi.Multimesh;
+            Groesse(mm, liste.Count);
+            mmi.Visible = liste.Count > 0;
+            for (var i = 0; i < liste.Count; i++)
+            {
+                var w = liste[i];
+                var hoch = art switch { WesenArt.Schwarm => 0.0f, WesenArt.Irrgeist => 0.0f, _ => 0f };
+                var gr = art == WesenArt.Golem ? 1.5f : 1f;
+                mm.SetInstanceTransform(i, new Transform3D(new Basis(Vector3.Up, w.Blick).Scaled(Vector3.One * gr), w.Pos + new Vector3(0, hoch, 0)));
+                mm.SetInstanceColor(i, Colors.White);
+                var schutz = art == WesenArt.Golem && !_sim.Verwundbar(w) ? 0.6f : 0;
+                var gew = w.Id == GewaehltesWesen ? 0.5f : 0;
+                mm.SetInstanceCustomData(i, new Color(w.Phase, w.Angreifen ? 0.25f + schutz + gew : schutz + gew, 0, 0));
+            }
+        }
+    }
+
+    private void Effekte(double zeit)
+    {
+        var st = new SurfaceTool();
+        st.Begin(Mesh.PrimitiveType.Triangles);
+        var n = 0;
+        foreach (var e in _sim.Effekte)
+        {
+            var farbe = e.Art switch { 0 => new Color(1, 0.9f, 0.6f, 1), 1 => new Color(0.75f, 0.6f, 1, 0.8f), _ => new Color(0.7f, 0.4f, 1, 0.9f) };
+            Strich(st, e.Von, e.Nach, e.Art == 1 ? 0.08f : 0.05f, farbe);
+            n++;
+        }
+        foreach (var p in _sim.S.Leute)
+        {
+            if (Auswahl.Contains(p.Id) && !p.Umgefallen)
+            {
+                Ring(st, p.Pos, 0.6f, new Color(0.4f, 1, 0.45f, 0.9f));
+                n++;
+            }
+        }
+        if (_sim.Wes(GewaehltesWesen) is { } w)
+        {
+            Ring(st, w.Pos, w.Art == WesenArt.Golem ? 2.6f : 1.0f, new Color(0.85f, 0.35f, 1, 0.9f));
+            n++;
+        }
+        if (_sim.Geb(GewaehltesGebaeude) is { } g)
+        {
+            Ring(st, g.Pos, Mathf.Max(1.2f, _sim.W.Gebaeude[g.Art].Radius + 0.5f), new Color(0.4f, 0.8f, 1, 0.8f));
+            n++;
+        }
+        if (_rahmen is { } r)
+        {
+            foreach (var (a, b) in r)
+            {
+                Strich(st, a, b, 0.07f, new Color(0.5f, 1, 0.6f, 0.7f));
+            }
+            n++;
+        }
+        _effekte.Mesh = n > 0 ? st.Commit() : null;
+        _ = zeit;
+    }
+
+    private List<(Vector3, Vector3)>? _rahmen;
+
+    /// <summary>Auswahlrahmen am Boden (Ecken in der Welt), null = keiner.</summary>
+    public void Rahmen(List<(Vector3, Vector3)>? kanten) => _rahmen = kanten;
+
+    private void Strich(SurfaceTool st, Vector3 a, Vector3 b, float breite, Color c)
+    {
+        var d = (b - a).Normalized();
+        var q = d.Cross((Kamera.GlobalPosition - a).Normalized()).Normalized() * breite;
+        st.SetColor(c);
+        st.AddVertex(a - q); st.AddVertex(a + q); st.AddVertex(b + q);
+        st.AddVertex(a - q); st.AddVertex(b + q); st.AddVertex(b - q);
+    }
+
+    private void Ring(SurfaceTool st, Vector3 m, float r, Color c)
+    {
+        const int Ecken = 20;
+        st.SetColor(c);
+        for (var i = 0; i < Ecken; i++)
+        {
+            var w0 = Mathf.Tau * i / Ecken;
+            var w1 = Mathf.Tau * (i + 1) / Ecken;
+            Vector3 P(float w, float rr) => _sim.Auf(m + new Vector3(Mathf.Cos(w) * rr, 0, Mathf.Sin(w) * rr)) + new Vector3(0, 0.08f, 0);
+            var (a, b, cc, d) = (P(w0, r - 0.07f), P(w1, r - 0.07f), P(w1, r + 0.07f), P(w0, r + 0.07f));
+            st.AddVertex(a); st.AddVertex(b); st.AddVertex(cc);
+            st.AddVertex(a); st.AddVertex(cc); st.AddVertex(d);
+        }
+    }
+
+    // ---------------- Bauvorschau unter dem Zeiger
+    public void Vorschau(GebArt? art, Vector3 p, float dreh, bool erlaubt)
+    {
+        if (art is null)
+        {
+            _vorschau.Visible = false;
+            return;
+        }
+        var name = art == GebArt.Bruecke ? "bruecke_plan" : GebModell(new Gebaeude { Art = art.Value, Fertig = true }, false);
+        if (art == GebArt.Bruecke)
+        {
+            var (a, e) = _sim.Karte.BrueckenEnden();
+            var mitte = (a + e) / 2;
+            if (!_m.ContainsKey(name))
+            {
+                _m[name] = AeBruecke.Netz(a - mitte, e - mitte, AeKarte.WasserHoehe - 0.6f - mitte.Y, 1);
+            }
+            p = mitte;
+            dreh = 0;
+        }
+        _vorschau.Mesh = _m[name];
+        _vorschau.Transform = new Transform3D(new Basis(Vector3.Up, dreh), art == GebArt.Bruecke ? p : _sim.Karte.Auf(p));
+        _vorschauMat.SetShaderParameter("farbe", erlaubt ? new Vector3(0.35f, 0.75f, 1) : new Vector3(1, 0.3f, 0.25f));
+        _vorschau.Visible = true;
+    }
+
+    // ---------------- Messung
+    public (int Dreiecke, int Aufrufe, int Schattenaufrufe, int Gesamt) Messen()
+    {
+        var rid = GetViewport().GetViewportRid();
+        var tris = (int)RenderingServer.ViewportGetRenderInfo(rid, RenderingServer.ViewportRenderInfoType.Visible, RenderingServer.ViewportRenderInfo.PrimitivesInFrame);
+        var calls = (int)RenderingServer.ViewportGetRenderInfo(rid, RenderingServer.ViewportRenderInfoType.Visible, RenderingServer.ViewportRenderInfo.DrawCallsInFrame);
+        var sc = (int)RenderingServer.ViewportGetRenderInfo(rid, RenderingServer.ViewportRenderInfoType.Shadow, RenderingServer.ViewportRenderInfo.DrawCallsInFrame);
+        var ges = (int)RenderingServer.GetRenderingInfo(RenderingServer.RenderingInfo.TotalDrawCallsInFrame);
+        return (tris, calls, sc, ges);
+    }
+}

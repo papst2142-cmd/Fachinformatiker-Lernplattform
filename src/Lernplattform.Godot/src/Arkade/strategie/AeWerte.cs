@@ -1,0 +1,156 @@
+using System.Text.Json;
+
+namespace Lernplattform.GodotSpiel.Arkade.Strategie;
+
+public enum Gut { Holz, Stein, Nahrung, Kristall }
+
+public enum Beruf { Arbeiter, Traeger, Speer, Armbrust, Laterne, Kartografin, Professor, Techniker }
+
+public enum GebArt { Lager1, Lager2, Zelt, Holzfaeller, Steinbruch, Sammler, Fischer, Vorrat, Palisade, Tor, Wachturm, Leuchtfeuer, Vorposten, Bruecke }
+
+public enum WesenArt { Echse, Baum, Netzweber, Schwarm, Golem, Irrgeist }
+
+public enum QuelleArt { Baum, Fels, Busch, Ader }
+
+/// <summary>Werte eines Wesens (Leben, Schaden je Schlag, Takt, Tempo, Reichweite).</summary>
+public sealed class WesenWert
+{
+    public float Leben { get; set; }
+    public float Schaden { get; set; }
+    public float Takt { get; set; } = 1;
+    public float Tempo { get; set; }
+    public float Reichweite { get; set; } = 1.4f;
+    public bool Fliegt { get; set; }
+}
+
+public sealed class LeuteWert
+{
+    public float Leben { get; set; }
+    public float Schaden { get; set; }
+    public float Takt { get; set; } = 1;
+    public float Reichweite { get; set; } = 1.5f;
+    public float Tempo { get; set; } = 3.6f;
+    public float Sicht { get; set; } = 9;
+    public int[] Kosten { get; set; } = [0, 0, 0, 0];
+}
+
+public sealed class GebWert
+{
+    public int[] Kosten { get; set; } = [0, 0, 0, 0];
+    public float Arbeit { get; set; } = 20;
+    public float Leben { get; set; } = 100;
+    public float Radius { get; set; } = 2;
+    public int Plaetze { get; set; }
+}
+
+/// <summary>Eine Gruppe Wesen einer Nacht: aus welchem Riss (Ost, West, Wald), welche Art, wie viele, ab welcher Sekunde der Nacht.</summary>
+public sealed class Welle
+{
+    public int Nacht { get; set; }
+    public string Von { get; set; } = "Ost";
+    public WesenArt Art { get; set; }
+    public int Anzahl { get; set; }
+    public float Ab { get; set; }
+    public float Abstand { get; set; } = 6;
+}
+
+/// <summary>
+/// Alle Zahlen des Prototyps an einer Stelle (Datei <c>arkade/arkade_aeterna_a/werte.json</c>), damit man sie nach Nicos Spiel aendern kann,
+/// ohne Code anzufassen. Fehlt ein Wert in der Datei, gilt die Vorgabe hier.
+/// </summary>
+public sealed class AeWerte
+{
+    public float TagSekunden { get; set; } = 600;
+    public float NachtSekunden { get; set; } = 180;
+    public float DaemmerungSekunden { get; set; } = 40;
+    public int[] Start { get; set; } = [20, 6, 40, 3];
+    public int StartArbeiter { get; set; } = 4;
+    public int StartTraeger { get; set; } = 2;
+    public int[] RueckrufKosten { get; set; } = [0, 0, 20, 2];
+    public float RueckrufSekunden { get; set; } = 40;
+    public float RueckrufAufschlag { get; set; } = 0.5f;
+    public float MutVerlustDunkel { get; set; } = 3;
+    public float MutGewinnLicht { get; set; } = 6;
+    public float MutSchwach { get; set; } = 30;
+    public float LichtRadiusLeuchtfeuer { get; set; } = 9;
+    public float LichtRadiusLagerfeuer { get; set; } = 8;
+    public float LichtRadiusLaterne { get; set; } = 5;
+    public float LichtRadiusVorposten { get; set; } = 6;
+    public float LichtBrennt { get; set; } = 4;
+    public float RissVersiegeln { get; set; } = 8;
+    public float AhnensteinKristallSekunden { get; set; } = 30;
+    public float TraegerLast { get; set; } = 5;
+    public float LesenSekunden { get; set; } = 10;
+    public float ObeliskSekunden { get; set; } = 25;
+    public float SpaehenRadius { get; set; } = 22;
+    public float SpaehenTakt { get; set; } = 45;
+    public float ReparierenTakt { get; set; } = 60;
+    public float TechnikerBonus { get; set; } = 0.25f;
+
+    public Dictionary<Beruf, LeuteWert> Leute { get; set; } = new()
+    {
+        [Beruf.Arbeiter] = new() { Leben = 40, Schaden = 3, Kosten = [0, 0, 8, 0] },
+        [Beruf.Traeger] = new() { Leben = 35, Schaden = 2, Tempo = 4.2f, Kosten = [0, 0, 6, 0] },
+        [Beruf.Speer] = new() { Leben = 75, Schaden = 9, Reichweite = 1.8f, Kosten = [6, 0, 15, 0] },
+        [Beruf.Armbrust] = new() { Leben = 50, Schaden = 10, Takt = 1.5f, Reichweite = 12, Kosten = [10, 0, 15, 0] },
+        [Beruf.Laterne] = new() { Leben = 40, Schaden = 2, Kosten = [0, 0, 8, 1] },
+        [Beruf.Kartografin] = new() { Leben = 90, Schaden = 6, Sicht = 20, Tempo = 4f },
+        [Beruf.Professor] = new() { Leben = 90, Schaden = 5, Sicht = 11 },
+        [Beruf.Techniker] = new() { Leben = 90, Schaden = 7, Sicht = 11 },
+    };
+
+    public Dictionary<GebArt, GebWert> Gebaeude { get; set; } = new()
+    {
+        [GebArt.Lager1] = new() { Kosten = [12, 0, 0, 0], Arbeit = 30, Leben = 400, Radius = 4.5f, Plaetze = 10 },
+        [GebArt.Lager2] = new() { Kosten = [40, 20, 0, 0], Arbeit = 60, Leben = 700, Radius = 4.5f, Plaetze = 16 },
+        [GebArt.Zelt] = new() { Kosten = [8, 0, 0, 0], Arbeit = 12, Leben = 80, Radius = 1.8f, Plaetze = 4 },
+        [GebArt.Holzfaeller] = new() { Kosten = [10, 0, 0, 0], Arbeit = 18, Leben = 120, Radius = 2.2f },
+        [GebArt.Steinbruch] = new() { Kosten = [12, 0, 0, 0], Arbeit = 18, Leben = 120, Radius = 2f },
+        [GebArt.Sammler] = new() { Kosten = [8, 0, 0, 0], Arbeit = 14, Leben = 100, Radius = 1.8f },
+        [GebArt.Fischer] = new() { Kosten = [10, 0, 0, 0], Arbeit = 16, Leben = 100, Radius = 2f },
+        [GebArt.Vorrat] = new() { Kosten = [12, 4, 0, 0], Arbeit = 20, Leben = 150, Radius = 2.4f },
+        [GebArt.Palisade] = new() { Kosten = [6, 0, 0, 0], Arbeit = 8, Leben = 220, Radius = 2f },
+        [GebArt.Tor] = new() { Kosten = [10, 0, 0, 0], Arbeit = 10, Leben = 260, Radius = 2f },
+        [GebArt.Wachturm] = new() { Kosten = [20, 12, 0, 0], Arbeit = 30, Leben = 260, Radius = 1.6f },
+        [GebArt.Leuchtfeuer] = new() { Kosten = [6, 6, 0, 1], Arbeit = 12, Leben = 150, Radius = 0.8f },
+        [GebArt.Vorposten] = new() { Kosten = [20, 8, 0, 0], Arbeit = 30, Leben = 260, Radius = 2.4f },
+        [GebArt.Bruecke] = new() { Kosten = [40, 10, 0, 0], Arbeit = 45, Leben = 1000, Radius = 0 },
+    };
+
+    public Dictionary<WesenArt, WesenWert> Wesen { get; set; } = new()
+    {
+        [WesenArt.Echse] = new() { Leben = 30, Schaden = 6, Tempo = 3.3f },
+        [WesenArt.Baum] = new() { Leben = 140, Schaden = 14, Takt = 1.6f, Tempo = 1.5f, Reichweite = 2.2f },
+        [WesenArt.Netzweber] = new() { Leben = 45, Schaden = 4, Takt = 1.4f, Tempo = 2.4f, Reichweite = 8 },
+        [WesenArt.Schwarm] = new() { Leben = 22, Schaden = 3, Takt = 0.8f, Tempo = 4.6f, Reichweite = 1.2f, Fliegt = true },
+        [WesenArt.Golem] = new() { Leben = 600, Schaden = 25, Takt = 2, Tempo = 1.6f, Reichweite = 2.6f },
+        [WesenArt.Irrgeist] = new() { Leben = 40, Schaden = 0, Takt = 1, Tempo = 2.2f, Reichweite = 5, Fliegt = true },
+    };
+
+    public List<Welle> Wellen { get; set; } =
+    [
+        new() { Nacht = 1, Von = "Ost", Art = WesenArt.Echse, Anzahl = 10, Ab = 5, Abstand = 9 },
+        new() { Nacht = 1, Von = "Ost", Art = WesenArt.Netzweber, Anzahl = 2, Ab = 40, Abstand = 30 },
+        new() { Nacht = 1, Von = "Ost", Art = WesenArt.Baum, Anzahl = 1, Ab = 70 },
+        new() { Nacht = 2, Von = "Ost", Art = WesenArt.Echse, Anzahl = 14, Ab = 5, Abstand = 7 },
+        new() { Nacht = 2, Von = "Ost", Art = WesenArt.Netzweber, Anzahl = 3, Ab = 30, Abstand = 20 },
+        new() { Nacht = 2, Von = "Ost", Art = WesenArt.Baum, Anzahl = 3, Ab = 50, Abstand = 25 },
+        new() { Nacht = 2, Von = "West", Art = WesenArt.Echse, Anzahl = 10, Ab = 10, Abstand = 8 },
+        new() { Nacht = 2, Von = "West", Art = WesenArt.Baum, Anzahl = 2, Ab = 60, Abstand = 30 },
+        new() { Nacht = 2, Von = "Wald", Art = WesenArt.Schwarm, Anzahl = 6, Ab = 20, Abstand = 12 },
+        new() { Nacht = 2, Von = "Wald", Art = WesenArt.Irrgeist, Anzahl = 4, Ab = 45, Abstand = 25 },
+    ];
+
+    private static readonly JsonSerializerOptions Optionen = new() { WriteIndented = true, IncludeFields = true, Converters = { new System.Text.Json.Serialization.JsonStringEnumConverter() } };
+
+    public static AeWerte Laden(string? text)
+    {
+        if (string.IsNullOrWhiteSpace(text))
+        {
+            return new AeWerte();
+        }
+        return JsonSerializer.Deserialize<AeWerte>(text, Optionen) ?? new AeWerte();
+    }
+
+    public string Text() => JsonSerializer.Serialize(this, Optionen);
+}

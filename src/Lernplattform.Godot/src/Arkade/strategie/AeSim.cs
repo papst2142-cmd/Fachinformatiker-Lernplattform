@@ -1,0 +1,1971 @@
+using System.Text.Json;
+using System.Text.Json.Serialization;
+using Godot;
+
+namespace Lernplattform.GodotSpiel.Arkade.Strategie;
+
+public enum Tun { Steht, Geht, Sammelt, Baut, Traegt, Kaempft, Liest, Fischt, Flieht }
+
+public sealed class Person
+{
+    public int Id { get; set; }
+    public Beruf Beruf { get; set; }
+    public Vector3 Pos { get; set; }
+    public float Blick { get; set; }
+    public float Leben { get; set; }
+    public float Mut { get; set; } = 100;
+    public Tun Tun { get; set; }
+    public int Ziel { get; set; } = -1;
+    public Vector3 ZielPos { get; set; }
+    public Vector3 Halten { get; set; }
+    public int Gruppe { get; set; } = -1;
+    public Gut? Last { get; set; }
+    public int Menge { get; set; }
+    public float Arbeit { get; set; }
+    public float Takt { get; set; }
+    public float Phase { get; set; }
+    public int Stufe { get; set; }
+    public bool Umgefallen { get; set; }
+    public float Rueckruf { get; set; } = -1;
+    public float Verlangsamt { get; set; }
+    public int Huette { get; set; } = -1;
+    public float Faehigkeit { get; set; }
+    public bool Laeuft { get; set; }
+    [JsonIgnore] public Vector3[] Weg { get; set; } = [];
+    [JsonIgnore] public int WegNr { get; set; }
+    [JsonIgnore] public int WegVersion { get; set; }
+}
+
+public sealed class Gebaeude
+{
+    public int Id { get; set; }
+    public GebArt Art { get; set; }
+    public Vector3 Pos { get; set; }
+    public float Dreh { get; set; }
+    public float Fortschritt { get; set; }
+    public int[] Geliefert { get; set; } = [0, 0, 0, 0];
+    public int[] Unterwegs { get; set; } = [0, 0, 0, 0];
+    public bool Fertig { get; set; }
+    public float Leben { get; set; }
+    public bool Brennt { get; set; }
+    public float Takt { get; set; }
+    public int Arbeiter { get; set; } = -1;
+}
+
+public sealed class Wesen
+{
+    public int Id { get; set; }
+    public WesenArt Art { get; set; }
+    public Vector3 Pos { get; set; }
+    public float Blick { get; set; }
+    public float Leben { get; set; }
+    public int Ziel { get; set; } = -1;
+    public bool ZielIstGebaeude { get; set; }
+    public float Takt { get; set; }
+    public float Phase { get; set; }
+    public float Suchen { get; set; }
+    public bool Angreifen { get; set; }
+    [JsonIgnore] public Vector3[] Weg { get; set; } = [];
+    [JsonIgnore] public int WegNr { get; set; }
+    [JsonIgnore] public int WegVersion { get; set; }
+    [JsonIgnore] public Vector3 WegZiel { get; set; }
+}
+
+public sealed class Quelle
+{
+    public int Id { get; set; }
+    public QuelleArt Art { get; set; }
+    public Vector3 Pos { get; set; }
+    public float Dreh { get; set; }
+    public float Groesse { get; set; } = 1;
+    public int Menge { get; set; }
+    public int Form { get; set; }
+    public float Nachwachsen { get; set; }
+}
+
+public sealed class Fund
+{
+    public int Id { get; set; }
+    public string Name { get; set; } = "";
+    public Vector3 Pos { get; set; }
+    public bool Gelesen { get; set; }
+    public float Fortschritt { get; set; }
+}
+
+public sealed class Riss
+{
+    public string Name { get; set; } = "";
+    public Vector3 Pos { get; set; }
+    public bool Versiegelt { get; set; }
+}
+
+/// <summary>Ein Schuss oder Netz, nur fuer das Bild (lebt kurz).</summary>
+public readonly record struct Effekt(Vector3 Von, Vector3 Nach, float Bis, int Art);
+
+/// <summary>Was im Spiel geschehen ist (fuer Ton, Feldbuch-Hinweis, Protokoll der Proben).</summary>
+public readonly record struct Ereignis(string Was, Vector3 Wo);
+
+/// <summary>Spielstand, der beim Speichern je Morgen ganz kopiert wird.</summary>
+public sealed class AeStand
+{
+    public float Zeit { get; set; }
+    public int NaechsteId { get; set; } = 1;
+    public int[] Vorrat { get; set; } = [0, 0, 0, 0];
+    public List<Person> Leute { get; set; } = [];
+    public List<Gebaeude> Gebaeude { get; set; } = [];
+    public List<Wesen> Wesen { get; set; } = [];
+    public List<Quelle> Quellen { get; set; } = [];
+    public List<Fund> Funde { get; set; } = [];
+    public List<Riss> Risse { get; set; } = [];
+    public List<(int Welle, int Nr, float Wann)> Plan { get; set; } = [];
+    public List<(Beruf Beruf, float Rest)> Ausbildung { get; set; } = [];
+    public bool BrueckePlan { get; set; }
+    public bool GolemBesiegt { get; set; }
+    public float ObeliskFortschritt { get; set; }
+    public bool Sieg { get; set; }
+    public bool Niederlage { get; set; }
+    public int Rueckrufe { get; set; }
+    public int Nacht { get; set; }
+    public bool AhnensteinBesetzt { get; set; }
+    public float AhnensteinTakt { get; set; }
+    public byte[] Erkundet { get; set; } = new byte[AeSim.Nebel * AeSim.Nebel];
+    public List<string> Feldbuch { get; set; } = [];
+}
+
+/// <summary>
+/// Der ganze Ablauf des Levels ohne Bild: Leute, Gebaeude, Waren, Tag und Nacht, Wesen, Licht und Mut. Schritte fester Laenge, damit die
+/// Durchlauf-Probe dasselbe Spiel schnell vorspulen kann. Wege kommen aus <see cref="AeWege"/> (Godot).
+/// </summary>
+public sealed class AeSim
+{
+    public const int Nebel = 128;
+    public const float Schritt = 0.1f;
+    public AeStand S { get; private set; } = new();
+    public AeWerte W { get; }
+    public AeKarte Karte { get; }
+    public AeWege Wege { get; }
+    public List<Effekt> Effekte { get; } = [];
+    public List<Ereignis> Ereignisse { get; } = [];
+    public string? Morgen { get; private set; }
+    public int Neustarts { get; private set; }
+    public bool GebaeudeGeaendert { get; set; } = true;
+    public bool QuellenGeaendert { get; set; } = true;
+    public bool NebelGeaendert { get; set; } = true;
+    public Action<string>? Protokoll { get; set; }
+    public double LetzteBackzeit { get; private set; }
+
+    private static readonly JsonSerializerOptions Json = new() { IncludeFields = true, Converters = { new JsonStringEnumConverter() } };
+
+    public AeSim(AeWerte werte, AeKarte karte, AeWege wege)
+    {
+        (W, Karte, Wege) = (werte, karte, wege);
+    }
+
+    // ---------------- Zeit
+    public float Zyklus => W.TagSekunden + W.NachtSekunden;
+    public int Tag => (int)(S.Zeit / Zyklus) + 1;
+    public float ImZyklus => S.Zeit % Zyklus;
+    public bool IstNacht => ImZyklus >= W.TagSekunden;
+    public float BisNacht => IstNacht ? 0 : W.TagSekunden - ImZyklus;
+    public float BisMorgen => IstNacht ? Zyklus - ImZyklus : 0;
+
+    /// <summary>0 = voller Tag, 1 = tiefe Nacht (weicher Uebergang in der Daemmerung).</summary>
+    public float Dunkel
+    {
+        get
+        {
+            var t = ImZyklus;
+            var d = W.DaemmerungSekunden;
+            if (t < W.TagSekunden - d)
+            {
+                return t < 12 && Tag > 1 ? 1 - (t / 12) : 0;
+            }
+            return t < W.TagSekunden ? (t - (W.TagSekunden - d)) / d : 1;
+        }
+    }
+
+    // ---------------- Aufbau
+    public void Neu()
+    {
+        S = new AeStand { Vorrat = [.. W.Start] };
+        var r = new RandomNumberGenerator { Seed = 4711 };
+        Quellen(r);
+        S.Funde.Add(new Fund { Id = Id(), Name = "Runenstein", Pos = Karte.Auf(AeKarte.Runenstein) });
+        S.Risse.Add(new Riss { Name = "Ost", Pos = Karte.Auf(AeKarte.RissOst) });
+        S.Risse.Add(new Riss { Name = "West", Pos = Karte.Auf(AeKarte.RissWest) });
+        var lager = Bauplan(GebArt.Lager1, AeKarte.Lager, 0, pruefen: false)!;
+        lager.Geliefert = [.. W.Gebaeude[GebArt.Lager1].Kosten];
+        var l = AeKarte.Landestelle;
+        Neu(Beruf.Kartografin, l + new Vector3(-2, 0, 0));
+        Neu(Beruf.Professor, l + new Vector3(0, 0, 1));
+        Neu(Beruf.Techniker, l + new Vector3(2, 0, 0));
+        for (var i = 0; i < W.StartArbeiter; i++)
+        {
+            Neu(Beruf.Arbeiter, l + new Vector3(-3 + (i * 2), 0, 3));
+        }
+        for (var i = 0; i < W.StartTraeger; i++)
+        {
+            Neu(Beruf.Traeger, l + new Vector3(-1 + (i * 2), 0, 5));
+        }
+        var golem = new Wesen { Id = Id(), Art = WesenArt.Golem, Pos = Karte.Auf(AeKarte.Pass), Leben = W.Wesen[WesenArt.Golem].Leben, Blick = 0 };
+        S.Wesen.Add(golem);
+        Wege.Kreis("golem", AeKarte.Pass, 3.2f);
+        Feldbuch("Ankunft in den Whispering Wilds. Hinter der Schlucht im Norden steht der Obelisk der Wurzeln.");
+        Backen();
+        Sicht(true);
+        MorgenSpeichern();
+    }
+
+    private int Id() => S.NaechsteId++;
+
+    private void Quellen(RandomNumberGenerator r)
+    {
+        var frei = new (Vector3 P, float R)[]
+        {
+            (AeKarte.Lager, 17), (AeKarte.Landestelle, 7), (AeKarte.Obelisk, 12), (AeKarte.Steinhuegel, 6), (AeKarte.RissOst, 5),
+            (AeKarte.RissWest, 5), (AeKarte.Ahnenstein, 6), (AeKarte.Runenstein, 3), (AeKarte.Ader, 4), (AeKarte.Pass, 6),
+            (new Vector3(-6, 0, -20), 7),
+        };
+        bool Frei(Vector3 p) => frei.All(f => new Vector2(p.X - f.P.X, p.Z - f.P.Z).Length() > f.R)
+            && !Karte.ImFluss(p, 2) && !AufWeg(p);
+        var n = 0;
+        for (var k = 0; k < 4000 && n < 340; k++)
+        {
+            var p = new Vector3(r.RandfRange(AeKarte.X0 + 4, AeKarte.X1 - 4), 0, r.RandfRange(AeKarte.Z0 + 4, AeKarte.Z1 - 4));
+            // Wald: dichter am Rand und im Nordosten, Lichtungen frei
+            var dichte = 0.35f + (0.5f * Mathf.Clamp((Mathf.Abs(p.X) - 18) / 20, 0, 1)) + (p.Z < -20 ? 0.25f : 0);
+            if (r.Randf() > dichte || !Frei(p))
+            {
+                continue;
+            }
+            S.Quellen.Add(new Quelle { Id = Id(), Art = QuelleArt.Baum, Pos = Karte.Auf(p), Dreh = r.Randf() * Mathf.Tau, Groesse = r.RandfRange(1.3f, 1.9f), Menge = 10, Form = r.Randf() < 0.3f ? 1 : 0 });
+            n++;
+        }
+        for (var k = 0; k < 7; k++)
+        {
+            var p = AeKarte.Steinhuegel + new Vector3(r.RandfRange(-4, 4), 0, r.RandfRange(-4, 4));
+            S.Quellen.Add(new Quelle { Id = Id(), Art = QuelleArt.Fels, Pos = Karte.Auf(p), Dreh = r.Randf() * 3, Groesse = r.RandfRange(1.1f, 1.8f), Menge = 40 });
+        }
+        foreach (var (m, anz) in new[] { (new Vector3(-12, 0, 36), 5), (new Vector3(15, 0, 37), 5), (new Vector3(-22, 0, -40), 4) })
+        {
+            for (var k = 0; k < anz; k++)
+            {
+                var p = m + new Vector3(r.RandfRange(-3.5f, 3.5f), 0, r.RandfRange(-3, 3));
+                S.Quellen.Add(new Quelle { Id = Id(), Art = QuelleArt.Busch, Pos = Karte.Auf(p), Dreh = r.Randf() * 3, Menge = 12 });
+            }
+        }
+        S.Quellen.Add(new Quelle { Id = Id(), Art = QuelleArt.Ader, Pos = Karte.Auf(AeKarte.Ader), Menge = 40 });
+    }
+
+    /// <summary>Freie Gassen fuer die Hauptwege (Lager - Bruecke - Vorposten - Pass), damit dort kein Wald steht.</summary>
+    public static bool AufWeg(Vector3 p)
+    {
+        if (p.Z < 22 && p.Z > -2 && Mathf.Abs(p.X - Mathf.Lerp(1, AeKarte.BrueckeX, Mathf.Clamp((16 - p.Z) / 12, 0, 1))) < 3.5f)
+        {
+            return true;
+        }
+        return p.Z < -10 && p.Z > -40 && Mathf.Abs(p.X - 4) < 4;
+    }
+
+    public Person Neu(Beruf b, Vector3 p, int gruppe = -1)
+    {
+        var w = W.Leute[b];
+        var pos = Wege.Naechster(Karte.Auf(p));
+        if (pos == Vector3.Zero)
+        {
+            pos = Karte.Auf(p);
+        }
+        var m = new Person { Id = Id(), Beruf = b, Pos = pos, Leben = w.Leben, Halten = pos, Gruppe = gruppe, Blick = Mathf.Pi };
+        S.Leute.Add(m);
+        return m;
+    }
+
+    // ---------------- Speichern je Morgen
+    public string Speichern() => JsonSerializer.Serialize(S, Json);
+
+    public void MorgenSpeichern() => Morgen = Speichern();
+
+    public void Laden(string text)
+    {
+        S = JsonSerializer.Deserialize<AeStand>(text, Json)!;
+        Effekte.Clear();
+        Wege.Weg("golem");
+        foreach (var k in new List<string>(_hindernisseNamen))
+        {
+            Wege.Weg(k);
+        }
+        _hindernisseNamen.Clear();
+        if (!S.GolemBesiegt)
+        {
+            Wege.Kreis("golem", AeKarte.Pass, 3.2f);
+        }
+        foreach (var g in S.Gebaeude)
+        {
+            Hindernis(g);
+        }
+        Backen();
+        (GebaeudeGeaendert, QuellenGeaendert, NebelGeaendert) = (true, true, true);
+    }
+
+    /// <summary>Das Lager ist gefallen: der Abschnitt beginnt am letzten Morgen neu (Neustarts zaehlen zur Zeit).</summary>
+    public void AmMorgenNeu()
+    {
+        if (Morgen is null)
+        {
+            return;
+        }
+        Laden(Morgen);
+        Neustarts++;
+        Ereignisse.Add(new("neustart", AeKarte.Lager));
+    }
+
+    private readonly HashSet<string> _hindernisseNamen = new(StringComparer.Ordinal);
+
+    private void Hindernis(Gebaeude g)
+    {
+        var k = "g" + g.Id;
+        var r = W.Gebaeude[g.Art].Radius;
+        switch (g.Art)
+        {
+            case GebArt.Bruecke:
+                if (g.Fertig)
+                {
+                    var (a, e) = Karte.BrueckenEnden();
+                    Wege.Bruecke(a, e);
+                }
+                return;
+            case GebArt.Tor:
+                return;
+            case GebArt.Palisade:
+                Wege.Stueck(k, g.Pos, g.Dreh, 4.1f, 0.7f);
+                break;
+            case GebArt.Lager1 or GebArt.Lager2:
+                Wege.Kreis(k, g.Pos + (new Basis(Vector3.Up, g.Dreh) * new Vector3(0, 0, 3)), 2.6f);
+                break;
+            default:
+                Wege.Kreis(k, g.Pos, r * 0.8f);
+                break;
+        }
+        _hindernisseNamen.Add(k);
+    }
+
+    public void Backen()
+    {
+        if (Wege.Veraltet)
+        {
+            LetzteBackzeit = Wege.Backen();
+            Protokoll?.Invoke($"WEGNETZ gebacken {LetzteBackzeit:0.0} ms");
+        }
+    }
+
+    // ---------------- Abfragen
+    public Person? Leut(int id) => S.Leute.Find(p => p.Id == id);
+
+    public Gebaeude? Geb(int id) => S.Gebaeude.Find(g => g.Id == id);
+
+    public Wesen? Wes(int id) => S.Wesen.Find(w => w.Id == id);
+
+    public Quelle? Que(int id) => S.Quellen.Find(q => q.Id == id);
+
+    public Gebaeude? Lager => S.Gebaeude.Find(g => g.Art is GebArt.Lager1 or GebArt.Lager2);
+
+    public int Plaetze => S.Gebaeude.Where(g => g.Fertig).Sum(g => W.Gebaeude[g.Art].Plaetze);
+
+    public int Bewohner => S.Leute.Count(p => !Held(p.Beruf)) + S.Ausbildung.Count;
+
+    public static bool Held(Beruf b) => b is Beruf.Kartografin or Beruf.Professor or Beruf.Techniker;
+
+    public static bool Wache(Beruf b) => b is Beruf.Speer or Beruf.Armbrust;
+
+    public Person? HeldVon(Beruf b) => S.Leute.Find(p => p.Beruf == b);
+
+    public float Hoehe(Vector3 p)
+    {
+        var bruecke = S.Gebaeude.Find(g => g.Art == GebArt.Bruecke && g.Fertig);
+        if (bruecke is not null && Mathf.Abs(p.X - AeKarte.BrueckeX) < 1.5f)
+        {
+            var (a, e) = Karte.BrueckenEnden();
+            var t = (p.Z - a.Z) / (e.Z - a.Z);
+            if (t > -0.05f && t < 1.05f)
+            {
+                return Mathf.Max(Mathf.Lerp(a.Y, e.Y, Mathf.Clamp(t, 0, 1)), Karte.Boden(p.X, p.Z));
+            }
+        }
+        return Karte.Boden(p.X, p.Z);
+    }
+
+    public Vector3 Auf(Vector3 p) => new(p.X, Hoehe(p), p.Z);
+
+    /// <summary>Lichtquellen (Ort, Radius) der Nacht; tagsueber ist alles hell.</summary>
+    public IEnumerable<(Vector3 P, float R)> Lichter()
+    {
+        foreach (var g in S.Gebaeude)
+        {
+            if (!g.Fertig)
+            {
+                continue;
+            }
+            if (g.Art is GebArt.Lager1 or GebArt.Lager2)
+            {
+                yield return (g.Pos, W.LichtRadiusLagerfeuer);
+            }
+            else if (g.Art == GebArt.Leuchtfeuer && (g.Brennt || !IstNacht))
+            {
+                yield return (g.Pos, W.LichtRadiusLeuchtfeuer);
+            }
+            else if (g.Art == GebArt.Vorposten)
+            {
+                yield return (g.Pos, W.LichtRadiusVorposten);
+            }
+        }
+        if (S.AhnensteinBesetzt)
+        {
+            yield return (Karte.Auf(AeKarte.Ahnenstein), 6);
+        }
+        foreach (var p in S.Leute)
+        {
+            if (p.Beruf == Beruf.Laterne && !p.Umgefallen)
+            {
+                yield return (p.Pos, W.LichtRadiusLaterne);
+            }
+        }
+    }
+
+    public bool ImLicht(Vector3 p)
+    {
+        foreach (var (q, r) in Lichter())
+        {
+            if (Flach(p, q) < r)
+            {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    public static float Flach(Vector3 a, Vector3 b) => new Vector2(a.X - b.X, a.Z - b.Z).Length();
+
+    public bool Verwundbar(Wesen w) => w.Art != WesenArt.Golem || (Tag >= 3 && S.Risse.All(r => r.Versiegelt));
+
+    public int[] Bedarf(Gebaeude g)
+    {
+        var k = W.Gebaeude[g.Art].Kosten;
+        return [.. k.Select((v, i) => v - g.Geliefert[i] - g.Unterwegs[i])];
+    }
+
+    public float Geliefert(Gebaeude g)
+    {
+        var k = W.Gebaeude[g.Art].Kosten;
+        var summe = k.Sum();
+        return summe == 0 ? 1 : (float)g.Geliefert.Sum() / summe;
+    }
+
+    // ---------------- Bauen
+    /// <summary>Warum hier nicht gebaut werden kann (null = es geht).</summary>
+    public string? Bauverbot(GebArt art, Vector3 p)
+    {
+        if (art == GebArt.Bruecke)
+        {
+            return !S.BrueckePlan ? "Bauplan fehlt (Runenstein am Fluss lesen)" : S.Gebaeude.Any(g => g.Art == GebArt.Bruecke) ? "Die Bruecke ist schon geplant" : null;
+        }
+        if (art == GebArt.Lager2)
+        {
+            return Lager is { Art: GebArt.Lager1, Fertig: true } ? null : "Erst das Zeltlager fertig bauen";
+        }
+        if (!Karte.AufKarte(p) || Karte.ImFluss(p, 1.2f))
+        {
+            return "Hier kann man nicht bauen";
+        }
+        if (!Erkundet(p))
+        {
+            return "Noch nicht erkundet";
+        }
+        var r = W.Gebaeude[art].Radius;
+        if (art == GebArt.Wachturm && Lager?.Art != GebArt.Lager2)
+        {
+            return "Wachturm erst mit dem Holzlager";
+        }
+        if (art == GebArt.Fischer && Mathf.Abs(p.Z - AeKarte.Fluss(p.X)) > 8)
+        {
+            return "Fischer nur am Ufer";
+        }
+        if (art == GebArt.Vorposten && (HeldVon(Beruf.Kartografin) is not { Umgefallen: false } k || Flach(k.Pos, p) > 14))
+        {
+            return "Vorposten nur dort, wo die Kartografin steht";
+        }
+        var hoehen = new[] { Karte.Boden(p.X - r, p.Z), Karte.Boden(p.X + r, p.Z), Karte.Boden(p.X, p.Z - r), Karte.Boden(p.X, p.Z + r), Karte.Boden(p.X, p.Z) };
+        if (hoehen.Max() - hoehen.Min() > Mathf.Max(1.2f, r * 0.5f))
+        {
+            return "Zu steil";
+        }
+        foreach (var g in S.Gebaeude)
+        {
+            if (g.Art != GebArt.Bruecke && Flach(g.Pos, p) < r + W.Gebaeude[g.Art].Radius - (art == GebArt.Palisade && g.Art is GebArt.Palisade or GebArt.Tor ? 1.5f : 0.2f))
+            {
+                return "Kein Platz";
+            }
+        }
+        foreach (var q in S.Quellen)
+        {
+            if (q.Art != QuelleArt.Baum && q.Menge > 0 && Flach(q.Pos, p) < r + 1)
+            {
+                return "Kein Platz";
+            }
+        }
+        if (AufWeg(p) && art is not (GebArt.Leuchtfeuer or GebArt.Palisade or GebArt.Tor or GebArt.Vorposten or GebArt.Wachturm))
+        {
+            return "Hier fuehrt der Weg entlang";
+        }
+        if (Flach(p, AeKarte.Pass) < 6 || Flach(p, AeKarte.Obelisk) < 7 || Flach(p, AeKarte.Runenstein) < 2.5f || Flach(p, AeKarte.Ahnenstein) < 2.5f)
+        {
+            return "Kein Platz";
+        }
+        return null;
+    }
+
+    public Gebaeude? Bauplan(GebArt art, Vector3 p, float dreh, bool pruefen = true)
+    {
+        if (art == GebArt.Bruecke)
+        {
+            var (a, e) = Karte.BrueckenEnden();
+            p = (a + e) / 2;
+        }
+        if (pruefen && Bauverbot(art, p) is not null)
+        {
+            return null;
+        }
+        if (art == GebArt.Lager2)
+        {
+            var alt = Lager!;
+            alt.Art = GebArt.Lager2;
+            alt.Fertig = false;
+            alt.Fortschritt = 0;
+            alt.Geliefert = [0, 0, 0, 0];
+            alt.Unterwegs = [0, 0, 0, 0];
+            GebaeudeGeaendert = true;
+            return alt;
+        }
+        var g = new Gebaeude { Id = Id(), Art = art, Pos = art == GebArt.Bruecke ? p : Karte.Auf(p), Dreh = dreh, Leben = W.Gebaeude[art].Leben * 0.3f };
+        // Baeume auf dem Bauplatz werden geraeumt
+        var r = W.Gebaeude[art].Radius;
+        S.Quellen.RemoveAll(q => q.Art == QuelleArt.Baum && Flach(q.Pos, g.Pos) < r + 0.8f && art != GebArt.Bruecke);
+        S.Gebaeude.Add(g);
+        Hindernis(g);
+        Backen();
+        (GebaeudeGeaendert, QuellenGeaendert) = (true, true);
+        Ereignisse.Add(new("bauplan", g.Pos));
+        return g;
+    }
+
+    /// <summary>Palisade als Linie von a nach b, in Stuecken zu 4 m.</summary>
+    public int PalisadenLinie(Vector3 a, Vector3 b)
+    {
+        var d = b - a;
+        d.Y = 0;
+        var n = Math.Max(1, (int)Mathf.Round(d.Length() / 4));
+        var dreh = Mathf.Atan2(-d.Z, d.X);
+        var gesetzt = 0;
+        for (var i = 0; i < n; i++)
+        {
+            var p = a + (d * ((i + 0.5f) / n));
+            if (Bauplan(GebArt.Palisade, p, dreh) is not null)
+            {
+                gesetzt++;
+            }
+        }
+        return gesetzt;
+    }
+
+    public void Abbrechen(Gebaeude g)
+    {
+        if (g.Fertig || g.Art is GebArt.Lager1 or GebArt.Lager2)
+        {
+            return;
+        }
+        for (var i = 0; i < 4; i++)
+        {
+            S.Vorrat[i] += g.Geliefert[i];
+        }
+        Entfernen(g);
+    }
+
+    private void Entfernen(Gebaeude g)
+    {
+        S.Gebaeude.Remove(g);
+        Wege.Weg("g" + g.Id);
+        _hindernisseNamen.Remove("g" + g.Id);
+        Backen();
+        GebaeudeGeaendert = true;
+    }
+
+    // ---------------- Leute anwerben und Helden zurueckrufen
+    public string? Anwerben(Beruf b)
+    {
+        var w = W.Leute[b];
+        var anzahl = Wache(b) ? 3 : 1;
+        if (Lager is not { Fertig: true })
+        {
+            return "Erst das Lager bauen";
+        }
+        if (Bewohner + anzahl > Plaetze)
+        {
+            return "Kein Platz im Lager (Zelte bauen)";
+        }
+        if (!Bezahlen(w.Kosten))
+        {
+            return "Zu wenig Vorrat";
+        }
+        for (var i = 0; i < anzahl; i++)
+        {
+            S.Ausbildung.Add((b, 8 + i));
+        }
+        return null;
+    }
+
+    public int[] RueckrufKosten() => [.. W.RueckrufKosten.Select(k => (int)Mathf.Ceil(k * Mathf.Pow(1 + W.RueckrufAufschlag, S.Rueckrufe)))];
+
+    public string? Zurueckrufen(Person held)
+    {
+        if (!held.Umgefallen || held.Rueckruf >= 0)
+        {
+            return "Steht schon";
+        }
+        if (!Bezahlen(RueckrufKosten()))
+        {
+            return "Zu wenig Vorrat";
+        }
+        S.Rueckrufe++;
+        held.Rueckruf = W.RueckrufSekunden;
+        return null;
+    }
+
+    public bool Bezahlen(int[] k)
+    {
+        if (k.Where((v, i) => S.Vorrat[i] < v).Any())
+        {
+            return false;
+        }
+        for (var i = 0; i < 4; i++)
+        {
+            S.Vorrat[i] -= k[i];
+        }
+        return true;
+    }
+
+    // ---------------- Befehle
+    /// <summary>Befehl an ausgewaehlte Leute: Ziel ist eine Quelle, ein Gebaeude, ein Wesen, ein Fund oder ein Ort.</summary>
+    public void Befehl(IEnumerable<Person> leute, Vector3 ort, Quelle? q = null, Gebaeude? g = null, Wesen? w = null, Fund? f = null)
+    {
+        var liste = leute.Where(p => !p.Umgefallen).ToList();
+        var i = 0;
+        foreach (var p in liste)
+        {
+            p.Arbeit = 0;
+            AblegenWennUnterwegs(p);
+            if (w is not null && w.Leben > 0)
+            {
+                (p.Tun, p.Ziel) = (Tun.Kaempft, w.Id);
+            }
+            else if (f is not null && p.Beruf == Beruf.Professor && !f.Gelesen)
+            {
+                (p.Tun, p.Ziel) = (Tun.Liest, f.Id);
+                Gehe(p, f.Pos);
+            }
+            else if (q is not null && p.Beruf == Beruf.Arbeiter && q.Menge > 0)
+            {
+                (p.Tun, p.Ziel, p.Huette) = (Tun.Sammelt, q.Id, -1);
+                Gehe(p, q.Pos);
+            }
+            else if (g is not null && !g.Fertig && p.Beruf is Beruf.Arbeiter or Beruf.Techniker)
+            {
+                (p.Tun, p.Ziel) = (Tun.Baut, g.Id);
+                Gehe(p, g.Pos);
+            }
+            else if (g is not null && g.Fertig && p.Beruf == Beruf.Arbeiter && Huette(g.Art))
+            {
+                (p.Tun, p.Huette, p.Ziel) = (g.Art == GebArt.Fischer ? Tun.Fischt : Tun.Sammelt, g.Id, -1);
+                g.Arbeiter = p.Id;
+                Gehe(p, g.Pos);
+            }
+            else
+            {
+                // Aufstellung: mehrere Leute verteilen sich im Kreis um den Zielort
+                var ring = liste.Count == 1 ? Vector3.Zero : new Vector3(Mathf.Cos(i * 2.4f), 0, Mathf.Sin(i * 2.4f)) * (0.9f + (0.35f * Mathf.Sqrt(i)));
+                p.Tun = Tun.Geht;
+                p.Halten = ort + ring;
+                Gehe(p, ort + ring);
+            }
+            i++;
+        }
+    }
+
+    public void ObeliskBefehl(IEnumerable<Person> leute)
+    {
+        foreach (var p in leute.Where(p => !p.Umgefallen))
+        {
+            p.Tun = Tun.Geht;
+            p.Halten = AeKarte.Obelisk + new Vector3(0, 0, 4);
+            Gehe(p, p.Halten);
+        }
+    }
+
+    public static bool Huette(GebArt a) => a is GebArt.Holzfaeller or GebArt.Steinbruch or GebArt.Sammler or GebArt.Fischer;
+
+    private void AblegenWennUnterwegs(Person p)
+    {
+        if (p.Tun == Tun.Traegt && p.Ziel >= 0 && Geb(p.Ziel) is { } g && p.Last is { } last)
+        {
+            g.Unterwegs[(int)last] -= p.Menge;
+            if (p.Stufe == 1)
+            {
+                S.Vorrat[(int)last] += p.Menge;
+            }
+            (p.Last, p.Menge) = (null, 0);
+        }
+        if (p.Huette >= 0 && Geb(p.Huette) is { } h && h.Arbeiter == p.Id)
+        {
+            h.Arbeiter = -1;
+            p.Huette = -1;
+        }
+    }
+
+    /// <summary>Alle ausser den Wachen gehen ins naechste Licht.</summary>
+    public void AlleInsLicht()
+    {
+        foreach (var p in S.Leute.Where(p => !Wache(p.Beruf) && !p.Umgefallen))
+        {
+            AblegenWennUnterwegs(p);
+            var ziel = NaechstesLicht(p.Pos);
+            p.Tun = Tun.Geht;
+            p.Halten = ziel + new Vector3(Mathf.Sin(p.Id * 1.7f), 0, Mathf.Cos(p.Id * 1.7f)) * 2.5f;
+            Gehe(p, p.Halten);
+        }
+    }
+
+    public Vector3 NaechstesLicht(Vector3 p)
+    {
+        var best = Lager?.Pos ?? AeKarte.Lager;
+        var bd = float.MaxValue;
+        foreach (var (q, _) in Lichter())
+        {
+            var d = Flach(p, q);
+            if (d < bd && Wege.Erreichbar(p, q, 4))
+            {
+                (best, bd) = (q, d);
+            }
+        }
+        return best;
+    }
+
+    private void Gehe(Person p, Vector3 ziel)
+    {
+        p.ZielPos = ziel;
+        p.Weg = Wege.Suche(p.Pos, Karte.Auf(ziel));
+        p.WegNr = 0;
+        p.WegVersion = Wege.Version;
+        p.Laeuft = p.Weg.Length > 0;
+    }
+
+    // ---------------- Faehigkeiten der Helden
+    public string? Spaehen(Vector3 ziel)
+    {
+        var k = HeldVon(Beruf.Kartografin);
+        if (k is null || k.Umgefallen)
+        {
+            return "Die Kartografin ist nicht da";
+        }
+        if (k.Faehigkeit > 0)
+        {
+            return $"Noch {k.Faehigkeit:0} s";
+        }
+        if (Flach(k.Pos, ziel) > 45)
+        {
+            return "Zu weit weg";
+        }
+        Aufdecken(ziel, W.SpaehenRadius);
+        k.Faehigkeit = W.SpaehenTakt;
+        Ereignisse.Add(new("spaehen", ziel));
+        return null;
+    }
+
+    public string? Reparieren()
+    {
+        var t = HeldVon(Beruf.Techniker);
+        if (t is null || t.Umgefallen)
+        {
+            return "Der Techniker ist nicht da";
+        }
+        if (t.Faehigkeit > 0)
+        {
+            return $"Noch {t.Faehigkeit:0} s";
+        }
+        var gs = S.Gebaeude.Where(g => g.Fertig && Flach(g.Pos, t.Pos) < 10).ToList();
+        if (gs.Count == 0)
+        {
+            return "Kein Gebaeude in der Naehe";
+        }
+        foreach (var g in gs)
+        {
+            g.Leben = Mathf.Min(W.Gebaeude[g.Art].Leben, g.Leben + (W.Gebaeude[g.Art].Leben * 0.4f));
+        }
+        t.Faehigkeit = W.ReparierenTakt;
+        Ereignisse.Add(new("reparieren", t.Pos));
+        return null;
+    }
+
+    // ---------------- Nebel
+    public bool Erkundet(Vector3 p)
+    {
+        var (i, j) = NebelFeld(p);
+        return S.Erkundet[(j * Nebel) + i] > 0;
+    }
+
+    public static (int I, int J) NebelFeld(Vector3 p)
+    {
+        var i = (int)((p.X - AeKarte.X0) / (AeKarte.X1 - AeKarte.X0) * Nebel);
+        var j = (int)((p.Z - AeKarte.Z0) / (AeKarte.Z1 - AeKarte.Z0) * Nebel);
+        return (Math.Clamp(i, 0, Nebel - 1), Math.Clamp(j, 0, Nebel - 1));
+    }
+
+    public void Aufdecken(Vector3 p, float r)
+    {
+        var fx = (AeKarte.X1 - AeKarte.X0) / Nebel;
+        var fz = (AeKarte.Z1 - AeKarte.Z0) / Nebel;
+        var (ci, cj) = NebelFeld(p);
+        var ri = (int)(r / fx) + 1;
+        var rj = (int)(r / fz) + 1;
+        for (var j = Math.Max(0, cj - rj); j <= Math.Min(Nebel - 1, cj + rj); j++)
+        {
+            for (var i = Math.Max(0, ci - ri); i <= Math.Min(Nebel - 1, ci + ri); i++)
+            {
+                var x = AeKarte.X0 + ((i + 0.5f) * fx);
+                var z = AeKarte.Z0 + ((j + 0.5f) * fz);
+                var d = new Vector2(x - p.X, z - p.Z).Length();
+                if (d < r)
+                {
+                    var wert = (byte)Mathf.Clamp(255 * Mathf.Clamp((r - d) / 3, 0, 1), 0, 255);
+                    var k = (j * Nebel) + i;
+                    if (wert > S.Erkundet[k])
+                    {
+                        S.Erkundet[k] = wert;
+                        NebelGeaendert = true;
+                    }
+                }
+            }
+        }
+    }
+
+    private float _sichtTakt;
+
+    private void Sicht(bool sofort = false)
+    {
+        _sichtTakt -= Schritt;
+        if (!sofort && _sichtTakt > 0)
+        {
+            return;
+        }
+        _sichtTakt = 0.5f;
+        foreach (var p in S.Leute)
+        {
+            if (!p.Umgefallen)
+            {
+                Aufdecken(p.Pos, W.Leute[p.Beruf].Sicht);
+            }
+        }
+        foreach (var g in S.Gebaeude.Where(g => g.Fertig))
+        {
+            Aufdecken(g.Pos, g.Art is GebArt.Vorposten or GebArt.Wachturm ? 16 : 8);
+        }
+    }
+
+    // ---------------- Feldbuch
+    public void Feldbuch(string text)
+    {
+        S.Feldbuch.Add($"Tag {Tag}: {text}");
+        Ereignisse.Add(new("feldbuch", Vector3.Zero));
+    }
+
+    // ================= ein Schritt =================
+    public void Schritt1()
+    {
+        if (S.Sieg || S.Niederlage)
+        {
+            return;
+        }
+        var warNacht = IstNacht;
+        var tag = Tag;
+        S.Zeit += Schritt;
+        if (!warNacht && IstNacht)
+        {
+            NachtBeginnt();
+        }
+        if (warNacht && !IstNacht)
+        {
+            MorgenBeginnt();
+        }
+        else if (Tag != tag)
+        {
+            MorgenBeginnt();
+        }
+        Effekte.RemoveAll(e => e.Bis < S.Zeit);
+        Ausbilden();
+        Spawnen();
+        foreach (var p in S.Leute.ToList())
+        {
+            Leute(p);
+        }
+        Trennen();
+        foreach (var w in S.Wesen.ToList())
+        {
+            WesenSchritt(w);
+        }
+        foreach (var g in S.Gebaeude.ToList())
+        {
+            GebSchritt(g);
+        }
+        Quellenschritt();
+        Siegel();
+        Obelisk();
+        Sicht();
+        if (Lager is { } l && l.Leben <= 0)
+        {
+            S.Niederlage = true;
+            Ereignisse.Add(new("niederlage", l.Pos));
+            Protokoll?.Invoke($"NIEDERLAGE Tag {Tag} Nacht {IstNacht} Zeit {S.Zeit:0}");
+        }
+    }
+
+    private void NachtBeginnt()
+    {
+        S.Nacht++;
+        // Leuchtfeuer verbrennen je Nacht einen Lichtkristall, die naechsten am Lager zuerst
+        foreach (var g in S.Gebaeude.Where(g => g.Art == GebArt.Leuchtfeuer && g.Fertig).OrderBy(g => Flach(g.Pos, AeKarte.Lager)))
+        {
+            g.Brennt = S.Vorrat[(int)Gut.Kristall] > 0;
+            if (g.Brennt)
+            {
+                S.Vorrat[(int)Gut.Kristall]--;
+            }
+        }
+        var n = Math.Min(S.Nacht, 2);
+        var staerke = 1 + (0.5f * Math.Max(0, S.Nacht - 2));
+        for (var k = 0; k < W.Wellen.Count; k++)
+        {
+            var w = W.Wellen[k];
+            if (w.Nacht != n)
+            {
+                continue;
+            }
+            var anz = (int)Mathf.Ceil(w.Anzahl * staerke);
+            for (var i = 0; i < anz; i++)
+            {
+                S.Plan.Add((k, i, S.Zeit + w.Ab + (i * w.Abstand / staerke)));
+            }
+        }
+        Ereignisse.Add(new("nacht", Vector3.Zero));
+        Protokoll?.Invoke($"NACHT {S.Nacht} beginnt, Wesen geplant {S.Plan.Count}, Leuchtfeuer an {S.Gebaeude.Count(g => g.Brennt)}");
+    }
+
+    private void MorgenBeginnt()
+    {
+        S.Plan.Clear();
+        var zerfallen = S.Wesen.RemoveAll(w => w.Art != WesenArt.Golem);
+        foreach (var g in S.Gebaeude)
+        {
+            g.Brennt = false;
+        }
+        var essen = S.Leute.Count;
+        if (S.Vorrat[(int)Gut.Nahrung] >= essen)
+        {
+            S.Vorrat[(int)Gut.Nahrung] -= essen;
+        }
+        else
+        {
+            S.Vorrat[(int)Gut.Nahrung] = 0;
+            foreach (var p in S.Leute)
+            {
+                p.Mut = Mathf.Max(0, p.Mut - 40);
+            }
+            Feldbuch("Zu wenig Nahrung: alle haben Hunger, der Mut sinkt.");
+        }
+        Feldbuch($"Morgen. Die Wesen zerfallen im ersten Licht ({zerfallen}).");
+        Ereignisse.Add(new("morgen", Vector3.Zero));
+        Protokoll?.Invoke($"MORGEN Tag {Tag} Zeit {S.Zeit:0} Leute {S.Leute.Count} Vorrat {string.Join(",", S.Vorrat)}");
+        if (Tag == 3 && !S.GolemBesiegt)
+        {
+            Feldbuch(S.Risse.All(r => r.Versiegelt)
+                ? "Die Risse sind versiegelt. Die Runen des Golems am Pass flackern: jetzt ist er verwundbar."
+                : "Der Golem am Pass ist noch unverwundbar, solange ein Schattenriss offen ist.");
+        }
+        MorgenSpeichern();
+    }
+
+    private void Spawnen()
+    {
+        for (var k = S.Plan.Count - 1; k >= 0; k--)
+        {
+            var (welle, nr, wann) = S.Plan[k];
+            if (wann > S.Zeit)
+            {
+                continue;
+            }
+            S.Plan.RemoveAt(k);
+            var w = W.Wellen[welle];
+            Vector3 ort;
+            if (w.Von == "Wald")
+            {
+                ort = nr % 2 == 0 ? new Vector3(-40, 0, 48) : new Vector3(40, 0, -50);
+            }
+            else
+            {
+                var riss = S.Risse.Find(r => r.Name == w.Von)!;
+                if (riss.Versiegelt)
+                {
+                    continue;
+                }
+                ort = riss.Pos;
+            }
+            var p = ort + new Vector3(Mathf.Sin(nr * 2.3f) * 2, 0, Mathf.Cos(nr * 1.7f) * 2);
+            var art = W.Wesen[w.Art];
+            var wesen = new Wesen { Id = Id(), Art = w.Art, Pos = art.Fliegt ? Karte.Auf(p) : Wege.Naechster(Karte.Auf(p)), Leben = art.Leben, Phase = nr };
+            S.Wesen.Add(wesen);
+        }
+    }
+
+    private void Ausbilden()
+    {
+        for (var i = 0; i < S.Ausbildung.Count; i++)
+        {
+            var (b, rest) = S.Ausbildung[i];
+            S.Ausbildung[i] = (b, rest - Schritt);
+        }
+        var fertig = S.Ausbildung.Where(a => a.Rest <= 0).ToList();
+        if (fertig.Count == 0)
+        {
+            return;
+        }
+        S.Ausbildung.RemoveAll(a => a.Rest <= 0);
+        var lager = Lager!;
+        var gruppe = Id();
+        foreach (var (b, _) in fertig)
+        {
+            var p = Neu(b, lager.Pos + new Vector3(Mathf.Sin(S.Zeit) * 3, 0, -4), Wache(b) ? gruppe : -1);
+            Ereignisse.Add(new("angeworben", p.Pos));
+        }
+    }
+
+    // ---------------- Leute
+    private float Kraft(Person p) => p.Mut < W.MutSchwach ? 0.5f : 1;
+
+    private void Leute(Person p)
+    {
+        if (p.Umgefallen)
+        {
+            if (p.Rueckruf >= 0)
+            {
+                p.Rueckruf -= Schritt;
+                if (p.Rueckruf < 0)
+                {
+                    p.Umgefallen = false;
+                    p.Leben = W.Leute[p.Beruf].Leben;
+                    p.Mut = 100;
+                    p.Pos = Wege.Naechster(Lager!.Pos + new Vector3(0, 0, -3));
+                    p.Tun = Tun.Steht;
+                    p.Halten = p.Pos;
+                    Ereignisse.Add(new("zurueck", p.Pos));
+                    Feldbuch($"{Name(p.Beruf)} ist am Lagerfeuer wieder auf den Beinen.");
+                }
+            }
+            return;
+        }
+        if (p.Faehigkeit > 0)
+        {
+            p.Faehigkeit -= Schritt;
+        }
+        if (p.Verlangsamt > 0)
+        {
+            p.Verlangsamt -= Schritt;
+        }
+        MutSchritt(p);
+        var lw = W.Leute[p.Beruf];
+        // Abwehr: wer angegriffen wird oder ein Wesen in Reichweite hat, wehrt sich (Wachen suchen aktiv)
+        if (p.Tun != Tun.Kaempft && p.Tun != Tun.Flieht)
+        {
+            var such = Wache(p.Beruf) ? (p.Beruf == Beruf.Armbrust ? 13f : 10f) : 2.2f;
+            var w = NaechstesWesen(p.Pos, such, nurVerwundbar: true);
+            if (w is not null && (Wache(p.Beruf) || Flach(w.Pos, p.Pos) < 2.2f))
+            {
+                AblegenWennUnterwegs(p);
+                (p.Tun, p.Ziel) = (Tun.Kaempft, w.Id);
+            }
+        }
+        switch (p.Tun)
+        {
+            case Tun.Steht:
+                AutoArbeit(p);
+                break;
+            case Tun.Geht:
+            case Tun.Flieht:
+                if (Laufen(p, p.Halten, 0.4f))
+                {
+                    p.Tun = Tun.Steht;
+                }
+                break;
+            case Tun.Sammelt:
+                Sammeln(p);
+                break;
+            case Tun.Fischt:
+                Fischen(p);
+                break;
+            case Tun.Baut:
+                Bauen(p);
+                break;
+            case Tun.Traegt:
+                Tragen(p);
+                break;
+            case Tun.Kaempft:
+                Kaempfen(p, lw);
+                break;
+            case Tun.Liest:
+                Lesen(p);
+                break;
+        }
+        // Mut bei null: ins Licht fliehen
+        if (IstNacht && p.Mut <= 0 && p.Tun != Tun.Flieht && !ImLicht(p.Pos))
+        {
+            AblegenWennUnterwegs(p);
+            p.Tun = Tun.Flieht;
+            p.Halten = NaechstesLicht(p.Pos);
+            Gehe(p, p.Halten);
+        }
+        if (p.Leben <= 0)
+        {
+            Umfallen(p);
+        }
+    }
+
+    private void Umfallen(Person p)
+    {
+        AblegenWennUnterwegs(p);
+        if (Held(p.Beruf))
+        {
+            p.Umgefallen = true;
+            p.Rueckruf = -1;
+            p.Tun = Tun.Steht;
+            Ereignisse.Add(new("held_faellt", p.Pos));
+            Feldbuch($"{Name(p.Beruf)} ist umgefallen. Am Lagerfeuer kann man sie zurueckrufen.");
+            return;
+        }
+        S.Leute.Remove(p);
+        Ereignisse.Add(new("faellt", p.Pos));
+    }
+
+    public static string Name(Beruf b) => b switch
+    {
+        Beruf.Arbeiter => "Arbeiter",
+        Beruf.Traeger => "Traeger",
+        Beruf.Speer => "Speerwache",
+        Beruf.Armbrust => "Armbrustwache",
+        Beruf.Laterne => "Laternentraeger",
+        Beruf.Kartografin => "Die Kartografin",
+        Beruf.Professor => "Der Professor",
+        _ => "Der Techniker",
+    };
+
+    private void MutSchritt(Person p)
+    {
+        if (!IstNacht)
+        {
+            p.Mut = Mathf.Min(100, p.Mut + (2 * Schritt));
+            return;
+        }
+        var gut = ImLicht(p.Pos) || S.Leute.Any(q => q != p && !q.Umgefallen && (Held(q.Beruf) ? Flach(q.Pos, p.Pos) < 6 : q.Beruf == Beruf.Laterne && Flach(q.Pos, p.Pos) < W.LichtRadiusLaterne));
+        p.Mut += (gut ? W.MutGewinnLicht : -W.MutVerlustDunkel) * Schritt;
+        foreach (var w in S.Wesen)
+        {
+            if (w.Art == WesenArt.Irrgeist && Flach(w.Pos, p.Pos) < W.Wesen[WesenArt.Irrgeist].Reichweite)
+            {
+                p.Mut -= 10 * Schritt;
+            }
+        }
+        p.Mut = Mathf.Clamp(p.Mut, 0, 100);
+    }
+
+    /// <summary>Folgt dem Weg; true, wenn angekommen (bis auf <paramref name="rand"/>).</summary>
+    private bool Laufen(Person p, Vector3 ziel, float rand)
+    {
+        if (Flach(p.Pos, ziel) <= rand)
+        {
+            p.Laeuft = false;
+            return true;
+        }
+        if (p.WegVersion != Wege.Version || p.Weg.Length == 0 || Flach(p.ZielPos, ziel) > 0.5f)
+        {
+            Gehe(p, ziel);
+            if (p.Weg.Length == 0)
+            {
+                p.Laeuft = false;
+                return true;
+            }
+        }
+        var tempo = W.Leute[p.Beruf].Tempo * (p.Verlangsamt > 0 ? 0.5f : 1) * (p.Last is not null ? 0.85f : 1);
+        var rest = tempo * Schritt;
+        while (rest > 0 && p.WegNr < p.Weg.Length)
+        {
+            var z = p.Weg[p.WegNr];
+            var d = z - p.Pos;
+            d.Y = 0;
+            var l = d.Length();
+            if (l <= rest)
+            {
+                p.Pos = new Vector3(z.X, p.Pos.Y, z.Z);
+                rest -= l;
+                p.WegNr++;
+            }
+            else
+            {
+                p.Pos += d / l * rest;
+                p.Blick = Mathf.Atan2(-d.X, -d.Z);
+                rest = 0;
+            }
+        }
+        p.Pos = Auf(p.Pos);
+        p.Phase += tempo * Schritt * 1.6f;
+        p.Laeuft = true;
+        if (p.WegNr >= p.Weg.Length)
+        {
+            p.Laeuft = false;
+            return true;
+        }
+        return false;
+    }
+
+    private void Trennen()
+    {
+        var l = S.Leute;
+        for (var i = 0; i < l.Count; i++)
+        {
+            if (l[i].Umgefallen)
+            {
+                continue;
+            }
+            for (var j = i + 1; j < l.Count; j++)
+            {
+                if (l[j].Umgefallen)
+                {
+                    continue;
+                }
+                var d = l[j].Pos - l[i].Pos;
+                d.Y = 0;
+                var dist = d.Length();
+                if (dist < 0.65f && dist > 0.0001f)
+                {
+                    var schub = d / dist * (0.65f - dist) * 0.5f;
+                    var a = l[i].Pos - schub;
+                    var b = l[j].Pos + schub;
+                    // nur verschieben, wenn der neue Ort auf dem Wegnetz liegt
+                    if (Flach(Wege.Naechster(a), a) < 0.3f)
+                    {
+                        l[i].Pos = Auf(a);
+                    }
+                    if (Flach(Wege.Naechster(b), b) < 0.3f)
+                    {
+                        l[j].Pos = Auf(b);
+                    }
+                }
+            }
+        }
+    }
+
+    private Gebaeude? NaechstesLager(Vector3 p, Gut gut, int huette)
+    {
+        if (huette >= 0 && Geb(huette) is { Fertig: true } h)
+        {
+            return h;
+        }
+        Gebaeude? best = null;
+        var bd = float.MaxValue;
+        foreach (var g in S.Gebaeude)
+        {
+            if (!g.Fertig && g.Art != GebArt.Lager2)
+            {
+                continue;
+            }
+            var passt = g.Art is GebArt.Lager1 or GebArt.Lager2 or GebArt.Vorrat or GebArt.Vorposten
+                || (g.Art == GebArt.Holzfaeller && gut == Gut.Holz) || (g.Art == GebArt.Steinbruch && gut == Gut.Stein)
+                || (g.Art == GebArt.Sammler && gut == Gut.Nahrung);
+            if (g.Art == GebArt.Lager2 && !g.Fertig && g.Fortschritt <= 0 && Lager != g)
+            {
+                passt = false;
+            }
+            var d = Flach(g.Pos, p);
+            if (passt && d < bd && Wege.Erreichbar(p, g.Pos, W.Gebaeude[g.Art].Radius + 2.5f))
+            {
+                (best, bd) = (g, d);
+            }
+        }
+        return best;
+    }
+
+    private Quelle? NaechsteQuelle(Vector3 p, QuelleArt art, float max)
+    {
+        Quelle? best = null;
+        var bd = max;
+        foreach (var q in S.Quellen)
+        {
+            if (q.Art == art && q.Menge > 0)
+            {
+                var d = Flach(q.Pos, p);
+                if (d < bd)
+                {
+                    (best, bd) = (q, d);
+                }
+            }
+        }
+        return best;
+    }
+
+    private static Gut GutVon(QuelleArt a) => a switch { QuelleArt.Baum => Gut.Holz, QuelleArt.Fels => Gut.Stein, QuelleArt.Busch => Gut.Nahrung, _ => Gut.Kristall };
+
+    private static QuelleArt ArtVon(GebArt h) => h switch { GebArt.Holzfaeller => QuelleArt.Baum, GebArt.Steinbruch => QuelleArt.Fels, _ => QuelleArt.Busch };
+
+    private void Sammeln(Person p)
+    {
+        // Stufe 0: zur Quelle, arbeiten; Stufe 1: abliefern
+        if (p.Last is { } last)
+        {
+            var ziel = NaechstesLager(p.Pos, last, p.Huette);
+            if (ziel is null)
+            {
+                return;
+            }
+            if (Laufen(p, ziel.Pos, W.Gebaeude[ziel.Art].Radius + 1.6f))
+            {
+                S.Vorrat[(int)last] += p.Menge;
+                Ereignisse.Add(new("abgeliefert", ziel.Pos));
+                (p.Last, p.Menge) = (null, 0);
+            }
+            return;
+        }
+        var q = p.Ziel >= 0 ? Que(p.Ziel) : null;
+        if (q is null || q.Menge <= 0)
+        {
+            // naechste Quelle derselben Art suchen (um die Huette herum oder in der Naehe)
+            var art = p.Huette >= 0 && Geb(p.Huette) is { } h ? ArtVon(h.Art) : q?.Art ?? QuelleArt.Baum;
+            var mitte = p.Huette >= 0 && Geb(p.Huette) is { } h2 ? h2.Pos : p.Pos;
+            q = NaechsteQuelle(mitte, art, p.Huette >= 0 ? 20 : 14);
+            if (q is null)
+            {
+                p.Tun = Tun.Steht;
+                return;
+            }
+            p.Ziel = q.Id;
+        }
+        if (!Laufen(p, q.Pos, q.Art == QuelleArt.Baum ? 1.1f : 1.6f))
+        {
+            return;
+        }
+        p.Blick = Mathf.Atan2(-(q.Pos.X - p.Pos.X), -(q.Pos.Z - p.Pos.Z));
+        var dauer = q.Art switch { QuelleArt.Baum => 6f, QuelleArt.Fels => 7f, QuelleArt.Busch => 4f, _ => 8f };
+        var bonus = p.Huette >= 0 ? 1.5f : 1;
+        p.Arbeit += Schritt * Kraft(p) * bonus;
+        p.Phase += Schritt * 3;
+        if (p.Arbeit < dauer)
+        {
+            return;
+        }
+        p.Arbeit = 0;
+        var menge = Math.Min(q.Menge, q.Art switch { QuelleArt.Baum => 5, QuelleArt.Fels => 4, QuelleArt.Busch => 4, _ => 1 });
+        q.Menge -= menge;
+        (p.Last, p.Menge) = (GutVon(q.Art), menge);
+        Ereignisse.Add(new(q.Art == QuelleArt.Baum ? "hacken" : "abbauen", q.Pos));
+        if (q.Menge <= 0)
+        {
+            QuellenGeaendert = true;
+            if (q.Art == QuelleArt.Busch)
+            {
+                q.Nachwachsen = 25;
+            }
+        }
+    }
+
+    private void Fischen(Person p)
+    {
+        var h = Geb(p.Huette);
+        if (h is null || !h.Fertig)
+        {
+            p.Tun = Tun.Steht;
+            return;
+        }
+        var ufer = Wege.Naechster(new Vector3(h.Pos.X, h.Pos.Y, AeKarte.Fluss(h.Pos.X) + (h.Pos.Z > AeKarte.Fluss(h.Pos.X) ? 4.8f : -4.8f)));
+        if (!Laufen(p, ufer, 1.2f))
+        {
+            return;
+        }
+        p.Arbeit += Schritt * Kraft(p);
+        if (p.Arbeit >= 5)
+        {
+            p.Arbeit = 0;
+            S.Vorrat[(int)Gut.Nahrung] += 1;
+            Ereignisse.Add(new("fisch", p.Pos));
+        }
+    }
+
+    private void Bauen(Person p)
+    {
+        var g = Geb(p.Ziel);
+        if (g is null || g.Fertig)
+        {
+            p.Tun = Tun.Steht;
+            return;
+        }
+        var ziel = g.Art == GebArt.Bruecke ? Karte.BrueckenEnden().Anfang : g.Pos;
+        if (!Laufen(p, ziel, g.Art == GebArt.Bruecke ? 1.5f : W.Gebaeude[g.Art].Radius + 1.4f))
+        {
+            return;
+        }
+        var w = W.Gebaeude[g.Art];
+        var erlaubt = Geliefert(g);
+        if (g.Fortschritt >= erlaubt)
+        {
+            // wartet auf Material
+            if (g.Fortschritt >= 1)
+            {
+                Fertig(g);
+            }
+            return;
+        }
+        var t = HeldVon(Beruf.Techniker);
+        var bonus = t is { Umgefallen: false } && Flach(t.Pos, g.Pos) < 9 ? 1 + W.TechnikerBonus : 1;
+        p.Phase += Schritt * 3;
+        g.Fortschritt = Mathf.Min(erlaubt, g.Fortschritt + (Schritt * Kraft(p) * bonus / w.Arbeit));
+        g.Leben = Mathf.Max(g.Leben, w.Leben * (0.3f + (0.7f * g.Fortschritt)));
+        if (Mathf.PosMod(g.Fortschritt * 40, 1) < Schritt * 40 / w.Arbeit)
+        {
+            Ereignisse.Add(new("bauen", g.Pos));
+        }
+        if (g.Art == GebArt.Bruecke)
+        {
+            GebaeudeGeaendert = true;
+        }
+        if (g.Fortschritt >= 1)
+        {
+            Fertig(g);
+        }
+    }
+
+    private void Fertig(Gebaeude g)
+    {
+        if (g.Fertig)
+        {
+            return;
+        }
+        g.Fertig = true;
+        g.Leben = W.Gebaeude[g.Art].Leben;
+        GebaeudeGeaendert = true;
+        Ereignisse.Add(new("fertig", g.Pos));
+        Protokoll?.Invoke($"FERTIG {g.Art} Tag {Tag} Zeit {S.Zeit:0}");
+        if (g.Art == GebArt.Bruecke)
+        {
+            Hindernis(g);
+            Backen();
+            Feldbuch("Die Holzbruecke steht. Der Weg nach Norden ist offen.");
+        }
+        if (g.Art == GebArt.Lager2)
+        {
+            Feldbuch("Aus dem Zeltlager ist ein Holzlager geworden.");
+        }
+    }
+
+    private void Tragen(Person p)
+    {
+        var g = Geb(p.Ziel);
+        if (g is null || g.Fertig)
+        {
+            AblegenWennUnterwegs(p);
+            p.Tun = Tun.Steht;
+            return;
+        }
+        if (p.Stufe == 0)
+        {
+            var quelle = NaechstesLager(p.Pos, p.Last ?? Gut.Holz, -1);
+            if (quelle is null || Laufen(p, quelle.Pos, W.Gebaeude[quelle.Art].Radius + 1.6f))
+            {
+                // Ware aufnehmen (ist schon reserviert)
+                p.Stufe = 1;
+                Ereignisse.Add(new("aufnehmen", p.Pos));
+            }
+            return;
+        }
+        var ziel = g.Art == GebArt.Bruecke ? Karte.BrueckenEnden().Anfang : g.Pos;
+        if (Laufen(p, ziel, g.Art == GebArt.Bruecke ? 1.5f : W.Gebaeude[g.Art].Radius + 1.4f))
+        {
+            var i = (int)p.Last!.Value;
+            g.Geliefert[i] += p.Menge;
+            g.Unterwegs[i] -= p.Menge;
+            (p.Last, p.Menge, p.Stufe) = (null, 0, 0);
+            p.Tun = Tun.Steht;
+            Ereignisse.Add(new("geliefert", g.Pos));
+        }
+    }
+
+    private void AutoArbeit(Person p)
+    {
+        if (p.Beruf == Beruf.Traeger)
+        {
+            // naechste Baustelle mit Bedarf, die man erreicht
+            foreach (var g in S.Gebaeude.Where(g => !g.Fertig).OrderBy(g => Flach(g.Pos, p.Pos)))
+            {
+                var bedarf = Bedarf(g);
+                for (var i = 0; i < 4; i++)
+                {
+                    var n = Math.Min(Math.Min(bedarf[i], S.Vorrat[i]), (int)W.TraegerLast);
+                    if (n <= 0)
+                    {
+                        continue;
+                    }
+                    var ziel = g.Art == GebArt.Bruecke ? Karte.BrueckenEnden().Anfang : g.Pos;
+                    if (!Wege.Erreichbar(p.Pos, ziel, W.Gebaeude[g.Art].Radius + 2.5f))
+                    {
+                        continue;
+                    }
+                    S.Vorrat[i] -= n;
+                    g.Unterwegs[i] += n;
+                    (p.Tun, p.Ziel, p.Last, p.Menge, p.Stufe) = (Tun.Traegt, g.Id, (Gut)i, n, 0);
+                    return;
+                }
+            }
+            return;
+        }
+        if (p.Beruf == Beruf.Arbeiter)
+        {
+            // Baustelle mit geliefertem Material, an der noch gearbeitet werden kann
+            var g = S.Gebaeude.Where(g => !g.Fertig && Geliefert(g) > g.Fortschritt + 0.01f && Wege.Erreichbar(p.Pos, g.Art == GebArt.Bruecke ? Karte.BrueckenEnden().Anfang : g.Pos, W.Gebaeude[g.Art].Radius + 2.5f))
+                .OrderBy(g => Flach(g.Pos, p.Pos)).FirstOrDefault();
+            if (g is not null && Flach(g.Pos, p.Pos) < 45)
+            {
+                (p.Tun, p.Ziel) = (Tun.Baut, g.Id);
+            }
+            return;
+        }
+        if (Wache(p.Beruf) && Flach(p.Pos, p.Halten) > 1.5f)
+        {
+            p.Tun = Tun.Geht;
+        }
+    }
+
+    private Wesen? NaechstesWesen(Vector3 p, float max, bool nurVerwundbar)
+    {
+        Wesen? best = null;
+        var bd = max;
+        foreach (var w in S.Wesen)
+        {
+            if (nurVerwundbar && !Verwundbar(w))
+            {
+                continue;
+            }
+            var d = Flach(w.Pos, p);
+            if (d < bd)
+            {
+                (best, bd) = (w, d);
+            }
+        }
+        return best;
+    }
+
+    private void Kaempfen(Person p, LeuteWert lw)
+    {
+        var w = Wes(p.Ziel);
+        if (w is null || w.Leben <= 0 || (!Wache(p.Beruf) && Flach(w.Pos, p.Pos) > 12))
+        {
+            p.Tun = Wache(p.Beruf) ? Tun.Geht : Tun.Steht;
+            p.Ziel = -1;
+            return;
+        }
+        var reich = lw.Reichweite + (w.Art is WesenArt.Golem or WesenArt.Baum ? 1.2f : 0.4f);
+        if (Flach(w.Pos, p.Pos) > reich)
+        {
+            Laufen(p, w.Pos, reich * 0.9f);
+            return;
+        }
+        p.Laeuft = false;
+        p.Blick = Mathf.Atan2(-(w.Pos.X - p.Pos.X), -(w.Pos.Z - p.Pos.Z));
+        p.Takt -= Schritt;
+        if (p.Takt > 0)
+        {
+            return;
+        }
+        p.Takt = lw.Takt;
+        p.Phase += 1;
+        if (!Verwundbar(w))
+        {
+            Effekte.Add(new(p.Pos + Vector3.Up, w.Pos + Vector3.Up * 1.5f, S.Zeit + 0.2f, 2));
+            return;
+        }
+        w.Leben -= lw.Schaden * Kraft(p);
+        if (p.Beruf == Beruf.Armbrust)
+        {
+            Effekte.Add(new(p.Pos + new Vector3(0, 1.35f, 0), w.Pos + new Vector3(0, 0.8f, 0), S.Zeit + 0.18f, 0));
+            Ereignisse.Add(new("bolzen", p.Pos));
+        }
+        else
+        {
+            Ereignisse.Add(new("schlag", p.Pos));
+        }
+        if (w.Leben <= 0)
+        {
+            WesenWeg(w);
+        }
+    }
+
+    private void Lesen(Person p)
+    {
+        var f = S.Funde.Find(f => f.Id == p.Ziel);
+        if (f is null || f.Gelesen)
+        {
+            p.Tun = Tun.Steht;
+            return;
+        }
+        if (!Laufen(p, f.Pos, 2.2f))
+        {
+            return;
+        }
+        p.Phase += Schritt;
+        f.Fortschritt += Schritt * Kraft(p);
+        if (f.Fortschritt < W.LesenSekunden)
+        {
+            return;
+        }
+        f.Gelesen = true;
+        p.Tun = Tun.Steht;
+        GebaeudeGeaendert = true;
+        if (f.Name == "Runenstein")
+        {
+            S.BrueckePlan = true;
+            Feldbuch("Fund: Runenstein am Fluss. Die Ritzung zeigt eine Balkenbruecke. Neuer Bauplan: Holzbruecke.");
+            Ereignisse.Add(new("bauplan_frei", f.Pos));
+        }
+    }
+
+    // ---------------- Wesen
+    private void WesenSchritt(Wesen w)
+    {
+        var wert = W.Wesen[w.Art];
+        var licht = IstNacht && ImLicht(w.Pos);
+        if (licht && w.Art != WesenArt.Golem)
+        {
+            w.Leben -= W.LichtBrennt * Schritt;
+            if (w.Leben <= 0)
+            {
+                WesenWeg(w);
+                return;
+            }
+        }
+        if (w.Art == WesenArt.Golem)
+        {
+            Golem(w, wert);
+            return;
+        }
+        w.Suchen -= Schritt;
+        if (w.Suchen <= 0 || !ZielGueltig(w))
+        {
+            w.Suchen = 1;
+            ZielSuchen(w);
+        }
+        var (ziel, radius) = ZielOrt(w);
+        var reich = wert.Reichweite + radius;
+        var d = Flach(w.Pos, ziel);
+        if (w.Ziel >= 0 && d <= reich)
+        {
+            w.Blick = Mathf.Atan2(-(ziel.X - w.Pos.X), -(ziel.Z - w.Pos.Z));
+            w.Takt -= Schritt;
+            w.Angreifen = true;
+            if (w.Takt <= 0)
+            {
+                w.Takt = wert.Takt;
+                Treffen(w, wert, licht);
+            }
+            return;
+        }
+        w.Angreifen = false;
+        var tempo = wert.Tempo * (licht ? 0.5f : 1);
+        if (wert.Fliegt)
+        {
+            var r = ziel - w.Pos;
+            r.Y = 0;
+            if (r.Length() > 0.01f)
+            {
+                var schritt = r.Normalized() * Mathf.Min(r.Length(), tempo * Schritt);
+                w.Pos = Karte.Auf(w.Pos + schritt);
+                w.Blick = Mathf.Atan2(-r.X, -r.Z);
+            }
+        }
+        else
+        {
+            if (w.WegVersion != Wege.Version || w.Weg.Length == 0 || w.WegNr >= w.Weg.Length || Flach(w.WegZiel, ziel) > 2)
+            {
+                w.Weg = Wege.Suche(w.Pos, ziel);
+                (w.WegNr, w.WegVersion, w.WegZiel) = (0, Wege.Version, ziel);
+            }
+            var rest = tempo * Schritt;
+            while (rest > 0 && w.WegNr < w.Weg.Length)
+            {
+                var z = w.Weg[w.WegNr];
+                var dd = z - w.Pos;
+                dd.Y = 0;
+                var l = dd.Length();
+                if (l <= rest)
+                {
+                    w.Pos = new Vector3(z.X, w.Pos.Y, z.Z);
+                    rest -= l;
+                    w.WegNr++;
+                }
+                else
+                {
+                    w.Pos += dd / l * rest;
+                    w.Blick = Mathf.Atan2(-dd.X, -dd.Z);
+                    rest = 0;
+                }
+            }
+            w.Pos = Auf(w.Pos);
+            // Weg zu Ende, aber Ziel nicht erreicht (versperrt): das naechste Gebaeude angreifen
+            if (w.WegNr >= w.Weg.Length && d > reich + 1)
+            {
+                var g = S.Gebaeude.Where(g => g.Art != GebArt.Bruecke).OrderBy(g => Flach(g.Pos, w.Pos)).FirstOrDefault();
+                if (g is not null && Flach(g.Pos, w.Pos) < W.Gebaeude[g.Art].Radius + 4)
+                {
+                    (w.Ziel, w.ZielIstGebaeude) = (g.Id, true);
+                }
+            }
+        }
+        w.Phase += tempo * Schritt * 1.4f;
+    }
+
+    private bool ZielGueltig(Wesen w) => w.Ziel >= 0 && (w.ZielIstGebaeude ? Geb(w.Ziel) is { } g && g.Leben > 0 : Leut(w.Ziel) is { Umgefallen: false });
+
+    private void ZielSuchen(Wesen w)
+    {
+        var such = W.Wesen[w.Art].Fliegt ? 11f : 8f;
+        Person? best = null;
+        var bd = such;
+        foreach (var p in S.Leute)
+        {
+            if (p.Umgefallen)
+            {
+                continue;
+            }
+            var d = Flach(p.Pos, w.Pos);
+            if (d < bd)
+            {
+                (best, bd) = (p, d);
+            }
+        }
+        if (best is not null)
+        {
+            (w.Ziel, w.ZielIstGebaeude) = (best.Id, false);
+            return;
+        }
+        // sonst Gebaeude in der Naehe oder das Lager
+        var g = S.Gebaeude.Where(g => g.Art != GebArt.Bruecke && Flach(g.Pos, w.Pos) < 7 + W.Gebaeude[g.Art].Radius).OrderBy(g => Flach(g.Pos, w.Pos)).FirstOrDefault() ?? Lager;
+        (w.Ziel, w.ZielIstGebaeude) = (g?.Id ?? -1, true);
+    }
+
+    private (Vector3 Ort, float Radius) ZielOrt(Wesen w)
+    {
+        if (w.Ziel < 0)
+        {
+            return (AeKarte.Lager, 0);
+        }
+        if (w.ZielIstGebaeude && Geb(w.Ziel) is { } g)
+        {
+            var r = g.Art is GebArt.Lager1 or GebArt.Lager2 ? 3.5f : W.Gebaeude[g.Art].Radius;
+            return (g.Pos, r);
+        }
+        return Leut(w.Ziel) is { } p ? (p.Pos, 0.3f) : (AeKarte.Lager, 0);
+    }
+
+    private void Treffen(Wesen w, WesenWert wert, bool licht)
+    {
+        var faktor = licht ? 0.5f : 1;
+        w.Phase += 1;
+        if (w.ZielIstGebaeude && Geb(w.Ziel) is { } g)
+        {
+            g.Leben -= wert.Schaden * faktor * (w.Art == WesenArt.Baum ? 2 : 1);
+            Ereignisse.Add(new("geb_treffer", g.Pos));
+            if (g.Leben <= 0 && g.Art is not (GebArt.Lager1 or GebArt.Lager2))
+            {
+                Ereignisse.Add(new("geb_weg", g.Pos));
+                Entfernen(g);
+            }
+            return;
+        }
+        if (Leut(w.Ziel) is not { } p)
+        {
+            return;
+        }
+        if (w.Art == WesenArt.Netzweber)
+        {
+            p.Verlangsamt = 4;
+            Effekte.Add(new(w.Pos + Vector3.Up * 0.6f, p.Pos + Vector3.Up, S.Zeit + 0.3f, 1));
+        }
+        if (w.Art == WesenArt.Irrgeist)
+        {
+            p.Mut = Mathf.Max(0, p.Mut - 12);
+            return;
+        }
+        p.Leben -= wert.Schaden * faktor;
+        Ereignisse.Add(new("treffer", p.Pos));
+    }
+
+    private void Golem(Wesen w, WesenWert wert)
+    {
+        var ziel = S.Leute.Where(p => !p.Umgefallen && Flach(p.Pos, w.Pos) < 6).OrderBy(p => Flach(p.Pos, w.Pos)).FirstOrDefault();
+        w.Angreifen = ziel is not null;
+        if (ziel is null)
+        {
+            w.Phase += Schritt * 0.3f;
+            return;
+        }
+        w.Blick = Mathf.Atan2(-(ziel.Pos.X - w.Pos.X), -(ziel.Pos.Z - w.Pos.Z));
+        w.Takt -= Schritt;
+        if (w.Takt > 0 || Flach(ziel.Pos, w.Pos) > wert.Reichweite + 0.8f)
+        {
+            return;
+        }
+        w.Takt = wert.Takt;
+        w.Phase += 1;
+        ziel.Leben -= wert.Schaden;
+        Ereignisse.Add(new("golem_schlag", w.Pos));
+    }
+
+    private void WesenWeg(Wesen w)
+    {
+        S.Wesen.Remove(w);
+        Ereignisse.Add(new("wesen_weg", w.Pos));
+        if (w.Art == WesenArt.Golem)
+        {
+            S.GolemBesiegt = true;
+            Wege.Weg("golem");
+            Backen();
+            Feldbuch("Der Runen-Golem am Pass ist zerfallen. Der Weg zum Obelisken ist frei.");
+            Protokoll?.Invoke($"GOLEM besiegt Tag {Tag} Zeit {S.Zeit:0}");
+        }
+    }
+
+    // ---------------- Gebaeude, Quellen, Siegel, Obelisk
+    private void GebSchritt(Gebaeude g)
+    {
+        if (!g.Fertig || g.Art != GebArt.Wachturm)
+        {
+            return;
+        }
+        g.Takt -= Schritt;
+        if (g.Takt > 0)
+        {
+            return;
+        }
+        var w = NaechstesWesen(g.Pos, 15, nurVerwundbar: true);
+        if (w is null)
+        {
+            return;
+        }
+        g.Takt = 1.6f;
+        w.Leben -= 12;
+        Effekte.Add(new(g.Pos + new Vector3(0, 4.5f, 0), w.Pos + new Vector3(0, 0.8f, 0), S.Zeit + 0.2f, 0));
+        Ereignisse.Add(new("bolzen", g.Pos));
+        if (w.Leben <= 0)
+        {
+            WesenWeg(w);
+        }
+    }
+
+    private void Quellenschritt()
+    {
+        foreach (var q in S.Quellen)
+        {
+            if (q.Art == QuelleArt.Busch && q.Menge < 12)
+            {
+                q.Nachwachsen -= Schritt;
+                if (q.Nachwachsen <= 0)
+                {
+                    q.Menge = Math.Min(12, q.Menge + 4);
+                    q.Nachwachsen = 25;
+                    QuellenGeaendert = true;
+                }
+            }
+        }
+        if (S.Quellen.RemoveAll(q => q.Art == QuelleArt.Baum && q.Menge <= 0 && !S.Leute.Any(p => p.Ziel == q.Id && p.Tun == Tun.Sammelt)) > 0)
+        {
+            QuellenGeaendert = true;
+        }
+    }
+
+    private void Siegel()
+    {
+        foreach (var r in S.Risse)
+        {
+            if (r.Versiegelt)
+            {
+                continue;
+            }
+            var zu = r.Name == "West"
+                ? S.AhnensteinBesetzt
+                : S.Gebaeude.Any(g => g.Art == GebArt.Leuchtfeuer && g.Fertig && Flach(g.Pos, r.Pos) < W.RissVersiegeln);
+            if (zu)
+            {
+                r.Versiegelt = true;
+                GebaeudeGeaendert = true;
+                Ereignisse.Add(new("versiegelt", r.Pos));
+                Feldbuch($"Der Schattenriss im {(r.Name == "Ost" ? "Osten" : "Westen")} ist versiegelt.");
+                Protokoll?.Invoke($"RISS {r.Name} versiegelt Tag {Tag} Zeit {S.Zeit:0}");
+            }
+        }
+        var stein = AeKarte.Ahnenstein;
+        var besetzt = S.Gebaeude.Any(g => g.Art == GebArt.Vorposten && g.Fertig && Flach(g.Pos, stein) < 11)
+            && S.Gebaeude.Any(g => g.Art == GebArt.Leuchtfeuer && g.Fertig && Flach(g.Pos, stein) < 11);
+        if (besetzt && !S.AhnensteinBesetzt)
+        {
+            S.AhnensteinBesetzt = true;
+            GebaeudeGeaendert = true;
+            Feldbuch("Fund: Der Ahnenstein leuchtet. Er gibt Lichtkristall und haelt den Riss im Westen verschlossen.");
+            Ereignisse.Add(new("ahnenstein", stein));
+        }
+        if (S.AhnensteinBesetzt)
+        {
+            S.AhnensteinTakt += Schritt;
+            if (S.AhnensteinTakt >= W.AhnensteinKristallSekunden)
+            {
+                S.AhnensteinTakt = 0;
+                S.Vorrat[(int)Gut.Kristall]++;
+            }
+        }
+    }
+
+    private void Obelisk()
+    {
+        if (!S.GolemBesiegt)
+        {
+            return;
+        }
+        var prof = HeldVon(Beruf.Professor);
+        if (prof is not { Umgefallen: false } || Flach(prof.Pos, AeKarte.Obelisk) > 6.5f)
+        {
+            return;
+        }
+        if (S.Wesen.Any(w => Flach(w.Pos, AeKarte.Obelisk) < 8))
+        {
+            return;
+        }
+        S.ObeliskFortschritt += Schritt * Kraft(prof);
+        prof.Phase += Schritt;
+        if (S.ObeliskFortschritt >= W.ObeliskSekunden)
+        {
+            S.Sieg = true;
+            GebaeudeGeaendert = true;
+            Feldbuch("Fund: Der Obelisk der Wurzeln ist erwacht. In der Ferne landet ein Drache.");
+            Ereignisse.Add(new("sieg", AeKarte.Obelisk));
+            Protokoll?.Invoke($"SIEG Tag {Tag} Zeit {S.Zeit:0}");
+        }
+    }
+}
+

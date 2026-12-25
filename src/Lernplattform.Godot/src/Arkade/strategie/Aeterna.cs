@@ -1,0 +1,486 @@
+using Godot;
+using Lernplattform.GodotTeil;
+
+namespace Lernplattform.GodotSpiel.Arkade.Strategie;
+
+/// <summary>
+/// "Pfade von Aeterna", Teil A: Aufbau-Echtzeit-Strategie. Prototyp "Flussschlucht" (Weisung AE-26): ein ganzes Level mit 3 Tagen und
+/// 2 Naechten, von der Ankunft bis zum erwachten Obelisken der Wurzeln. Spielablauf in <see cref="AeSim"/>, Bild in <see cref="AeBild"/>,
+/// Eingabe in <see cref="AeSteuerung"/>, Oberflaeche in <see cref="AeOberflaeche"/>, Proben und Messungen in <see cref="AeProben"/>.
+/// </summary>
+public partial class Aeterna : ArkadeSpiel
+{
+    public const string Pfad = "res://arkade/arkade_aeterna_a/";
+    public AeSim Sim { get; private set; } = null!;
+    public AeBild Bild { get; private set; } = null!;
+    public AeSteuerung Steuerung { get; private set; } = null!;
+    public AeOberflaeche Oberflaeche { get; private set; } = null!;
+    private AeTon _ton = null!;
+    public bool Pausiert { get; set; }
+    public double Spielzeit { get; private set; }
+    private double _rest, _jetzt;
+    private GebArt? _baut;
+    private Vector3? _palisadeAnfang;
+    private float _bauDreh;
+    private ArkadeSchild? _starttafel;
+    private bool _ende;
+    public bool Probe { get; private set; }
+    public double Bestwert { get; set; } = 2400;
+
+    protected override void Beginnen()
+    {
+        var args = OS.GetCmdlineUserArgs();
+        Probe = args.Any(a => a.StartsWith("--probe", StringComparison.Ordinal) || a == "--bild" || a == "--messen");
+        ArkadeEingabe.Einrichten(Kontext.Tasten);
+        // eigene Tasten dieses Spiels (gelten nur, solange es laeuft)
+        ArkadeEingabe.Taste(ArkadeBelegung.Ausweichen, "PageDown");
+        ArkadeEingabe.Taste(ArkadeBelegung.Schiessen, "PageUp");
+        ArkadeEingabe.Taste(ArkadeBelegung.Kraefte, "B");
+        ArkadeEingabe.Taste(ArkadeBelegung.Kraft2, "E");
+        ArkadeEingabe.Knopf(ArkadeBelegung.Springen, "Back");
+        ArkadeEingabe.Knopf(ArkadeBelegung.Karte, "LS");
+        var werte = AeWerte.Laden(FileAccess.FileExists(Pfad + "werte.json") ? FileAccess.GetFileAsString(Pfad + "werte.json") : null);
+        if (FileAccess.FileExists(Pfad + "bestwert.txt") && double.TryParse(FileAccess.GetFileAsString(Pfad + "bestwert.txt").Trim(), System.Globalization.CultureInfo.InvariantCulture, out var b))
+        {
+            Bestwert = b;
+        }
+        var karte = new AeKarte();
+        Bild = new AeBild { Name = "Bild" };
+        AddChild(Bild);
+        var lib = GD.Load<MeshLibrary>(Pfad + "modelle.res");
+        Bild.Aufbauen(null!, lib);
+        var wege = new AeWege(karte, Bild.GetWorld3D());
+        Sim = new AeSim(werte, karte, wege) { Protokoll = Kontext.Protokoll };
+        Bild.SetzeSim(Sim);
+        Sim.Neu();
+        Steuerung = new AeSteuerung { Name = "Steuerung" };
+        AddChild(Steuerung);
+        Steuerung.Einrichten(Sim, Bild);
+        Oberflaeche = new AeOberflaeche { Name = "Oberflaeche" };
+        AddChild(Oberflaeche);
+        Oberflaeche.Aufbauen(Sim, Bild, Kontext.Touch);
+        Steuerung.AufOberflaeche = Oberflaeche.Auf;
+        _ton = new AeTon(Kontext.Ton) { Name = "Ton" };
+        AddChild(_ton);
+        Verbinden();
+        Starttafel();
+        Bild.Schatten = Kontext.Grafik != ArkadeGrafik.Niedrig;
+        Kontext.Protokoll?.Invoke("AETERNA bereit");
+        if (Probe)
+        {
+            var p = new AeProben(this) { Name = "Proben" };
+            AddChild(p);
+            Steuerung.Rand = false;
+        }
+        SanftAnfangen();
+    }
+
+    private void Verbinden()
+    {
+        Steuerung.Klick += Klick;
+        Steuerung.Befehl += Befehl;
+        Steuerung.RahmenFertig += r =>
+        {
+            var l = Steuerung.ImRahmen(r);
+            Bild.Auswahl.Clear();
+            foreach (var p in l)
+            {
+                Bild.Auswahl.Add(p.Id);
+            }
+            Bild.GewaehltesGebaeude = -1;
+            Bild.GewaehltesWesen = -1;
+        };
+        Steuerung.Abbruch += Abbrechen;
+        Oberflaeche.Bauen = a =>
+        {
+            if ((int)a < 0)
+            {
+                Abbrechen();
+                return;
+            }
+            if (a == GebArt.Lager2)
+            {
+                if (Sim.Bauverbot(a, AeKarte.Lager) is { } grund)
+                {
+                    Melden(grund);
+                }
+                else if (Sim.Bauplan(a, AeKarte.Lager, 0) is not null)
+                {
+                    _ton.Spielen("bauplan");
+                }
+                return;
+            }
+            if (a == GebArt.Bruecke)
+            {
+                if (Sim.Bauverbot(a, Vector3.Zero) is { } grund)
+                {
+                    Melden(grund);
+                    return;
+                }
+                Sim.Bauplan(a, Vector3.Zero, 0);
+                _ton.Spielen("bauplan");
+                return;
+            }
+            _baut = a;
+            _palisadeAnfang = null;
+            Steuerung.TippenWaehlt = true;
+        };
+        Oberflaeche.Faehigkeit = Faehigkeit;
+        Oberflaeche.Weiter = () => PauseMenue(false);
+        Oberflaeche.AmMorgen = () =>
+        {
+            Sim.AmMorgenNeu();
+            PauseMenue(false);
+            Melden("Zurueck am letzten Morgen");
+        };
+        Oberflaeche.Verlassen = Verlassen;
+    }
+
+    private void Starttafel()
+    {
+        // die eine Tafel mit Funktion und Tasten, in der Welt an der Landestelle (Nico: keine eingeblendeten Hinweise)
+        _starttafel = new ArkadeSchild(Geraet,
+        [
+            new("Fuehre die Expedition zum Obelisken", [], "Lager bauen, Waren sammeln, Bruecke bauen, die Nacht im Licht ueberstehen"),
+            new("Waehlen", [ArkadeBelegung.Handeln], Kontext.Touch ? "tippen" : "linke Maustaste, ziehen fuer mehrere"),
+            new("Befehl", [ArkadeBelegung.Laterne], Kontext.Touch ? "danach tippen" : "rechte Maustaste"),
+            new("Pause", [ArkadeBelegung.Springen], "Befehle gehen auch in der Pause"),
+            new("Uebersicht", [ArkadeBelegung.Pause]),
+        ], breite: 5.6f, unterkante: 0.4f);
+        AddChild(_starttafel);
+        var ort = Sim.Karte.Auf(AeKarte.Landestelle + new Vector3(0, 0, 5.5f));
+        _starttafel.Position = ort;
+        _starttafel.Rotation = new Vector3(Mathf.DegToRad(-30), 0, 0);
+    }
+
+    public override void _Process(double delta)
+    {
+        _jetzt += delta;
+        if (!_ende && !Pausiert && !Probe)
+        {
+            Spielzeit += delta;
+            _rest += delta;
+            var n = 0;
+            while (_rest >= AeSim.Schritt && n < 8)
+            {
+                Sim.Schritt1();
+                _rest -= AeSim.Schritt;
+                n++;
+            }
+        }
+        Ereignisse();
+        Vorschau();
+        Bild.Zeichnen(_jetzt);
+        var auswahl = Sim.S.Leute.Where(p => Bild.Auswahl.Contains(p.Id)).ToList();
+        Oberflaeche.Zeichnen(_jetzt, Pausiert, auswahl, Sim.Geb(Bild.GewaehltesGebaeude), Sim.Wes(Bild.GewaehltesWesen), _baut);
+        if (_starttafel is not null && Spielzeit > 240)
+        {
+            _starttafel.QueueFree();
+            _starttafel = null;
+        }
+        if (!_ende && (Sim.S.Sieg || Sim.S.Niederlage) && !Probe)
+        {
+            Ende();
+        }
+    }
+
+    public void StarttafelWeg()
+    {
+        _starttafel?.QueueFree();
+        _starttafel = null;
+    }
+
+    private void Ereignisse()
+    {
+        foreach (var e in Sim.Ereignisse)
+        {
+            _ton.Spielen(e.Was);
+            switch (e.Was)
+            {
+                case "nacht":
+                    Melden("Die Nacht bricht an. Bleibt im Licht!");
+                    break;
+                case "morgen":
+                    Melden($"Morgen, Tag {Sim.Tag}. Gespeichert.");
+                    break;
+                case "bauplan_frei":
+                    Melden("Neuer Bauplan: Holzbruecke (im Baumenue)");
+                    break;
+                case "held_faellt":
+                    Melden("Ein Forschender ist umgefallen: am Lagerfeuer zurueckrufen");
+                    break;
+                case "versiegelt":
+                    Melden("Ein Schattenriss ist versiegelt");
+                    break;
+            }
+        }
+        Sim.Ereignisse.Clear();
+    }
+
+    private void Melden(string t) => Oberflaeche.Melden(t, _jetzt);
+
+    public override void _UnhandledInput(InputEvent e)
+    {
+        if (_ende)
+        {
+            return;
+        }
+        if (e.IsActionPressed(ArkadeBelegung.Pause))
+        {
+            if (Oberflaeche.FeldbuchOffen)
+            {
+                Oberflaeche.FeldbuchZeigen();
+            }
+            else if (_baut is not null)
+            {
+                Abbrechen();
+            }
+            else
+            {
+                PauseMenue(!Oberflaeche.PauseOffen);
+            }
+            GetViewport().SetInputAsHandled();
+            return;
+        }
+        if (e.IsActionPressed(ArkadeBelegung.Springen) && !e.IsEcho())
+        {
+            Pausiert = !Pausiert;
+            GetViewport().SetInputAsHandled();
+            return;
+        }
+        if (e is InputEventKey or InputEventJoypadButton)
+        {
+            if (e.IsActionPressed(ArkadeBelegung.Kraft1))
+            {
+                Faehigkeit("spaehen");
+            }
+            else if (e.IsActionPressed(ArkadeBelegung.Kraft2))
+            {
+                Faehigkeit("licht");
+            }
+            else if (e.IsActionPressed(ArkadeBelegung.Kraft3))
+            {
+                Faehigkeit("reparieren");
+            }
+            else if (e.IsActionPressed(ArkadeBelegung.Ausruestung))
+            {
+                Oberflaeche.FeldbuchZeigen();
+            }
+            else if (e.IsActionPressed(ArkadeBelegung.Kraefte) && e is InputEventKey)
+            {
+                if (_baut is not null)
+                {
+                    Abbrechen();
+                }
+                else
+                {
+                    Oberflaeche.Bauen?.Invoke(GebArt.Leuchtfeuer);
+                }
+            }
+            else if (e.IsActionPressed(ArkadeBelegung.Karte))
+            {
+                Steuerung.ZielAbstand = Steuerung.ZielAbstand > 80 ? 34 : 105;
+                if (Steuerung.ZielAbstand > 80)
+                {
+                    Steuerung.Fokus = new Vector3(2, 0, -6);
+                }
+            }
+        }
+    }
+
+    private void PauseMenue(bool an)
+    {
+        Oberflaeche.PauseZeigen(an);
+        Pausiert = an;
+    }
+
+    private void Abbrechen()
+    {
+        _baut = null;
+        _palisadeAnfang = null;
+        Steuerung.TippenWaehlt = false;
+        Bild.Vorschau(null, Vector3.Zero, 0, false);
+    }
+
+    private void Vorschau()
+    {
+        if (_baut is not { } a)
+        {
+            return;
+        }
+        var zeiger = Steuerung.ControllerZeiger ? Steuerung.Zeiger : GetViewport().GetMousePosition();
+        if (Steuerung.Boden(zeiger) is not { } p)
+        {
+            return;
+        }
+        if (a == GebArt.Palisade && _palisadeAnfang is { } s)
+        {
+            var d = p - s;
+            _bauDreh = Mathf.Atan2(-d.Z, d.X);
+        }
+        Bild.Vorschau(a, p, _bauDreh, Sim.Bauverbot(a, p) is null);
+    }
+
+    private void Klick(Treffer t, bool dazu)
+    {
+        if (_baut is { } a)
+        {
+            if (a == GebArt.Palisade)
+            {
+                if (_palisadeAnfang is not { } s)
+                {
+                    _palisadeAnfang = t.Boden;
+                    return;
+                }
+                var n = Sim.PalisadenLinie(s, t.Boden);
+                Melden(n > 0 ? $"{n} Stuecke Palisade geplant" : "Hier kann keine Palisade stehen");
+                _ton.Spielen("bauplan");
+                Abbrechen();
+                return;
+            }
+            if (Sim.Bauverbot(a, t.Boden) is { } grund)
+            {
+                Melden(grund);
+                return;
+            }
+            Sim.Bauplan(a, t.Boden, _bauDreh);
+            _ton.Spielen("bauplan");
+            if (!Input.IsKeyPressed(Key.Shift))
+            {
+                Abbrechen();
+            }
+            return;
+        }
+        Bild.GewaehltesGebaeude = -1;
+        Bild.GewaehltesWesen = -1;
+        if (!dazu)
+        {
+            Bild.Auswahl.Clear();
+        }
+        if (t.Person is { } p)
+        {
+            // Wachen werden als Trupp gewaehlt
+            foreach (var q in Sim.S.Leute.Where(q => q.Id == p.Id || (p.Gruppe >= 0 && q.Gruppe == p.Gruppe)))
+            {
+                Bild.Auswahl.Add(q.Id);
+            }
+            _ton.Spielen("waehlen");
+        }
+        else if (t.Wesen is { } w)
+        {
+            Bild.GewaehltesWesen = w.Id;
+        }
+        else if (t.Gebaeude is { } g)
+        {
+            Bild.GewaehltesGebaeude = g.Id;
+        }
+    }
+
+    private void Befehl(Treffer t)
+    {
+        if (_baut is not null)
+        {
+            Abbrechen();
+            return;
+        }
+        var leute = Sim.S.Leute.Where(p => Bild.Auswahl.Contains(p.Id)).ToList();
+        if (leute.Count == 0)
+        {
+            Klick(t, false);
+            return;
+        }
+        if (t.Obelisk && Sim.S.GolemBesiegt)
+        {
+            Sim.ObeliskBefehl(leute);
+        }
+        else
+        {
+            Sim.Befehl(leute, t.Boden, t.Quelle, t.Gebaeude, t.Wesen, t.Fund);
+        }
+        _ton.Spielen("befehl");
+    }
+
+    private void Faehigkeit(string was)
+    {
+        string? grund = null;
+        var teile = was.Split(':');
+        switch (teile[0])
+        {
+            case "spaehen":
+                var ziel = Steuerung.Boden(Steuerung.ControllerZeiger ? Steuerung.Zeiger : GetViewport().GetMousePosition()) ?? Steuerung.Fokus;
+                grund = Sim.Spaehen(ziel);
+                break;
+            case "reparieren":
+                grund = Sim.Reparieren();
+                break;
+            case "licht":
+                Sim.AlleInsLicht();
+                Melden("Alle gehen ins Licht");
+                break;
+            case "obelisk":
+                if (Sim.HeldVon(Beruf.Professor) is { } prof)
+                {
+                    Sim.ObeliskBefehl([prof]);
+                }
+                break;
+            case "rueckruf":
+                if (Sim.HeldVon((Beruf)int.Parse(teile[1], System.Globalization.CultureInfo.InvariantCulture)) is { } held)
+                {
+                    grund = Sim.Zurueckrufen(held);
+                }
+                break;
+            case "anwerben":
+                grund = Sim.Anwerben((Beruf)int.Parse(teile[1], System.Globalization.CultureInfo.InvariantCulture));
+                break;
+            case "abbrechen":
+                if (Sim.Geb(int.Parse(teile[1], System.Globalization.CultureInfo.InvariantCulture)) is { } g)
+                {
+                    Sim.Abbrechen(g);
+                    Bild.GewaehltesGebaeude = -1;
+                }
+                break;
+        }
+        if (grund is not null)
+        {
+            Melden(grund);
+        }
+        else
+        {
+            _ton.Spielen("befehl");
+        }
+    }
+
+    // ---------------- Ende, Zeit und Bestenliste (ARK-39)
+    private void Ende()
+    {
+        _ende = true;
+        if (Sim.S.Niederlage)
+        {
+            Oberflaeche.EndeZeigen("Das Lager ist gefallen.\nDer Abschnitt beginnt am letzten Morgen neu; die Zeit laeuft weiter.",
+            [
+                ("Am letzten Morgen weiter", () => { Oberflaeche.EndeWeg(); Sim.AmMorgenNeu(); _ende = false; }),
+                ("Spiel verlassen", Verlassen),
+            ]);
+            return;
+        }
+        Erfolg("arkade_aeterna_a_geschafft");
+        var pfad = Kontext.Speicherort.TrimEnd('/') + "/bestenliste.json";
+        var liste = AeBestenliste.Laden(pfad, Bestwert);
+        var alteBest = liste.Bestzeit;
+        var platz = liste.Eintragen("Du", Spielzeit);
+        liste.Speichern(pfad);
+        var tabelle = string.Join("\n", liste.Liste.Take(10).Select((e, i) => $"{i + 1,2}. {e.Wer,-12} {AeBestenliste.Uhr(e.Sekunden)}"));
+        Oberflaeche.EndeZeigen(
+            $"Der Obelisk der Wurzeln ist erwacht!\nIn der Ferne landet ein Drache.\n\nAbschnitt Flussschlucht: {AeBestenliste.Uhr(Spielzeit)}" +
+            $"{(Sim.Neustarts > 0 ? $" (mit {Sim.Neustarts} Neustarts)" : "")}\nBestzeit: {AeBestenliste.Uhr(Math.Min(alteBest ?? double.MaxValue, Spielzeit))}   Platz {platz}\n\n{tabelle}",
+            [("Zurueck zur Arkadehalle", Verlassen)]);
+    }
+
+    private void Verlassen()
+    {
+        ArkadeEingabe.Aufraeumen();
+        Beenden(Sim.S.Sieg ? 1 : 0);
+    }
+
+    public void ZeitFuerProbe(double s) => Spielzeit = s;
+}
