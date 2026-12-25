@@ -22,6 +22,59 @@ public sealed partial class Neustart
     private readonly (float Min, float Max, float Summe, int Anzahl)[,] _formKontakt = new (float, float, float, int)[5, 2];
     private readonly List<float>[,] _formWerte = { { [], [] }, { [], [] }, { [], [] }, { [], [] }, { [], [] } };
 
+    private bool _formenZeigen;
+    private MeshInstance3D? _formAlt, _formNeu;
+
+    /// <summary>
+    /// <c>--formen</c> zeichnet vor den Riesenkrabbler, wo seine Regeln die Figur treffen: rot der alte Kasten (1,65 m zu jeder Seite, bis Oben), gruen
+    /// der neue Umriss nach <see cref="Lauf.RieseKoerper"/>, beide in der Ebene der Figur. Die Figur wird getroffen, sobald ihr Rand (30 cm neben ihrer Mitte) die Flaeche erreicht.
+    /// </summary>
+    private void FormenZeigen()
+    {
+        var r = _lauf.Gegner.FindIndex(g => g.IstRiese);
+        if (!_formenZeigen || r < 0)
+        {
+            return;
+        }
+        var g = _lauf.Gegner[r];
+        if (_formAlt is null)
+        {
+            (_formAlt, _formNeu) = (Flaeche(new Color(1, 0.15f, 0.1f, 0.35f)), Flaeche(new Color(0.1f, 1, 0.3f, 0.45f)));
+        }
+        var hoch = g.Oben - g.Y;
+        var alt = new ImmediateMesh();
+        alt.SurfaceBegin(Mesh.PrimitiveType.Triangles);
+        Rechteck(alt, -g.Halb, g.Halb, 0, hoch, 0);
+        alt.SurfaceEnd();
+        var neu = new ImmediateMesh();
+        neu.SurfaceBegin(Mesh.PrimitiveType.Triangles);
+        for (var i = 0; i < Lauf.RieseKoerper.Length; i++)
+        {
+            var (ab, bis) = (Lauf.RieseKoerper[i].Ab, i + 1 < Lauf.RieseKoerper.Length ? Lauf.RieseKoerper[i + 1].Ab : hoch);
+            var (vorn, hinten) = (Lauf.RieseKoerper[i].Vorn * g.Richtung, -Lauf.RieseKoerper[i].Hinten * g.Richtung);
+            Rechteck(neu, Math.Min(vorn, hinten), Math.Max(vorn, hinten), ab, bis, 0.01f);
+        }
+        neu.SurfaceEnd();
+        (_formAlt.Mesh, _formNeu!.Mesh) = (alt, neu);
+        _formAlt.Position = _formNeu.Position = new(g.X, g.Y, 0);
+        _formAlt.Visible = _formNeu.Visible = !g.Aus;
+
+        MeshInstance3D Flaeche(Color farbe)
+        {
+            var m = new MeshInstance3D { MaterialOverride = new StandardMaterial3D { AlbedoColor = farbe, ShadingMode = BaseMaterial3D.ShadingModeEnum.Unshaded, Transparency = BaseMaterial3D.TransparencyEnum.Alpha, NoDepthTest = true, CullMode = BaseMaterial3D.CullModeEnum.Disabled } };
+            _welt.AddChild(m);
+            return m;
+        }
+
+        static void Rechteck(ImmediateMesh m, float l, float r, float u, float o, float z)
+        {
+            foreach (var (x, y) in new[] { (l, u), (r, u), (r, o), (l, u), (r, o), (l, o) })
+            {
+                m.SurfaceAddVertex(new(x, y, z));
+            }
+        }
+    }
+
     /// <summary>Hoehe eines Streifens der Messung.</summary>
     public const float FormStreifen = 0.25f;
 

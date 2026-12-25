@@ -57,6 +57,7 @@ public sealed partial class Neustart
         (_alleWaffen, _messen) = (_waffeNr >= 0 || a.Contains("--alle-waffen"), a.Contains("--messen"));
         _abfahrt = a.Contains("--abfahrt");
         _rieseform = a.Contains("--rieseform");
+        _formenZeigen = a.Contains("--formen");
         _mitMaus = a.Contains("--mit-maus");
         _zeigerWeit = float.TryParse(Wert("--mit-maus"), CultureInfo.InvariantCulture, out var zw) ? zw : 7;
         if (_messen)
@@ -436,6 +437,7 @@ public sealed partial class Neustart
             PingUndBlasePruefen();
             TeilePruefen();
             RieseformPruefen();
+            FormenZeigen();
             if (_trefferprobe && _ende >= EndeWarten)
             {
                 _trefferprobe = false;
