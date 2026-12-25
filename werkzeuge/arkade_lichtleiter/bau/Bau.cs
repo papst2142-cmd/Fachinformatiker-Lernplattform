@@ -32,8 +32,22 @@ public partial class Bau : Node
 
     private static void Bauen(string ziel)
     {
+        // Anbauten entstehen nur, wenn sie Dreiecke haben. Alte Dateien eines frueheren Stands bleiben sonst liegen, und ein leeres Netz
+        // laesst das Spiel beim Einbauen haengen (Mausspieler vor Abschnitt 28): erst alle Anbauten weg, dann neu.
+        var modelle = Path.Combine(ziel, "modelle");
+        if (Directory.Exists(modelle))
+        {
+            foreach (var alt in Directory.GetFiles(modelle, "anbau_*.res"))
+            {
+                File.Delete(alt);
+            }
+        }
         foreach (var (name, netz) in Modelle.Alle())
         {
+            if (netz.Dreiecke == 0)
+            {
+                throw new InvalidOperationException($"Modell {name} ist leer");
+            }
             Ablegen(ziel, netz.Fertig(), "modelle", name);
             GD.Print($"Modell {name}: {netz.Dreiecke} Dreiecke");
         }
