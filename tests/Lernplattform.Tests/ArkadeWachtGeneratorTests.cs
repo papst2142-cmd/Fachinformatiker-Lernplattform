@@ -101,3 +101,93 @@ public sealed class ArkadeWachtGeneratorTests
         Assert.Throws<InvalidOperationException>(() => Bausteine.Rechnen(new Dictionary<string, int> { ["drache"] = 1 }));
     }
 }
+
+/// <summary>Gewuerfelte Raeume im Spiel: der Held kommt von jeder Eingangstuer zu jeder anderen Tuer und geht dort hinaus (Raumwechsel).</summary>
+public sealed class ArkadeWachtRaumTests
+{
+    private static string Datei(string name) => File.ReadAllText(Path.Combine(Pfade.Wurzel, "arkade", "arkade_laternenwacht", "daten", name));
+
+    private static readonly WachtBausteine Bausteine = WachtBausteine.Lesen(Datei("wacht_bausteine.json"));
+    private static readonly WachtZahlen Zahlen = WachtZahlen.Lesen(Datei("wacht_zahlen.json"));
+
+    /// <summary>Wegsuche auf einem 0,25-m-Raster ueber <see cref="WachtRaum.Frei"/> (im Spiel macht das Godots Navigation).</summary>
+    private sealed class Raster(WachtRaum r, float radius) : IWachtWege
+    {
+        private const float F = 0.25f;
+
+        public IReadOnlyList<System.Numerics.Vector2> Weg(System.Numerics.Vector2 von, System.Numerics.Vector2 nach)
+        {
+            (int, int) Z(System.Numerics.Vector2 p) => ((int)(p.X / F), (int)(p.Y / F));
+            System.Numerics.Vector2 M((int X, int Y) z) => new((z.X + 0.5f) * F, (z.Y + 0.5f) * F);
+            var (a, b) = (Z(von), Z(nach));
+            var vor = new Dictionary<(int, int), (int, int)> { [a] = a };
+            var q = new Queue<(int X, int Y)>([a]);
+            while (q.Count > 0)
+            {
+                var c = q.Dequeue();
+                if (c == b) { break; }
+                foreach (var (dx, dy) in new[] { (1, 0), (-1, 0), (0, 1), (0, -1) })
+                {
+                    var n = (c.X + dx, c.Y + dy);
+                    if (vor.ContainsKey(n) || !r.Frei(M(n), radius)) { continue; }
+                    vor[n] = c;
+                    q.Enqueue(n);
+                }
+            }
+            if (!vor.ContainsKey(b)) { return []; }
+            var weg = new List<System.Numerics.Vector2> { nach };
+            for (var c = vor[b]; c != a; c = vor[c]) { weg.Add(M(c)); }
+            weg.Reverse();
+            return weg;
+        }
+    }
+
+    [Fact]
+    public void VonJederTuerZuJederTuer_UndHinaus()
+    {
+        var geprueft = 0;
+        foreach (var s in new[] { 1, 2, 3, 4, 5 })
+        {
+            foreach (var nr in new[] { 1, 5, 10 })
+            {
+                var d = WachtGenerator.Dungeon(s, nr == 10 ? 2 : 0, nr, Bausteine);
+                foreach (var p in d.Raeume)
+                {
+                    for (var rein = 0; rein < p.Tueren.Count; rein++)
+                    {
+                        var raum = WachtRaum.AusPlan(p, rein);
+                        Assert.True(raum.Frei(WachtRaum.Punkt(raum.Start), Zahlen.Held.Radius), "Start in etwas Festem");
+                        for (var raus = 0; raus < p.Tueren.Count; raus++)
+                        {
+                            if (raus == rein) { continue; }
+                            var w = new WachtWelt(Zahlen, raum, new Raster(raum, Zahlen.Held.Radius), 1, ohneGegner: true);
+                            var ziel = raum.TuerOrt(raus);
+                            var ging = -1;
+                            for (var i = 0; i < 60 * 40 && ging < 0; i++)
+                            {
+                                w.Schritt(new WachtEingabe(Zeiger: ziel, Klick: i % 30 == 0, Halten: true));
+                                if (w.Ereignisse.FirstOrDefault(e => e.Art == WachtArt.Tuer) is { Art: WachtArt.Tuer } e) { ging = e.Nr; }
+                            }
+                            Assert.True(ging == raus, $"Startzahl {s}, Dungeon {nr}, {p.Signatur}: von Tuer {rein} nicht hinaus durch Tuer {raus} (stand bei {w.Ort}, Ziel {ziel})");
+                            geprueft++;
+                        }
+                    }
+                }
+            }
+        }
+        Assert.True(geprueft > 150, geprueft.ToString());
+    }
+
+    [Fact]
+    public void Podest_NurUeberDieTreppe()
+    {
+        var p = Enumerable.Range(1, 400).Select(s => WachtGenerator.Raum(s, WachtRaumArt.Haupt, 5, [WachtSeite.S, WachtSeite.N], Bausteine)).First(x => x.Hoch.Count >= 4);
+        var r = WachtRaum.AusPlan(p, 0);
+        var (ti, tj) = p.Treppe[0];
+        // von unten durch die Treppe frei, quer ueber eine andere Kante nicht
+        Assert.True(r.FreieLinie(WachtRaum.Mitte(ti, tj + 1), WachtRaum.Mitte(ti, tj), 0.3f));
+        var kante = p.Hoch.First(h => p.Innen(h.I - 1, h.J) && !p.Hoch.Contains((h.I - 1, h.J)) && !p.Gesperrt(h.I - 1, h.J));
+        Assert.False(r.FreieLinie(WachtRaum.Mitte(kante.I - 1, kante.J), WachtRaum.Mitte(kante.I, kante.J), 0.3f));
+        Assert.Equal(WachtRaum.Podest, r.Hoehe(WachtRaum.Mitte(kante.I, kante.J)));
+    }
+}

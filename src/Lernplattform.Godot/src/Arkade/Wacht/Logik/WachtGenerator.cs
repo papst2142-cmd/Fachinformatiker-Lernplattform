@@ -131,7 +131,8 @@ public sealed class WachtPlan
                 var (a, b) = (i + di, j + dj);
                 if (Gesperrt(a, b) || gesehen.Contains((a, b))) { continue; }
                 // auf das Podest und herunter nur ueber die Treppe
-                if (Hoch.Contains((i, j)) != Hoch.Contains((a, b)) && !Treppe.Contains((i, j)) && !Treppe.Contains((a, b))) { continue; }
+                // nur ueber die Suedkante der Treppe (unten liegt die Zelle suedlich davon), wie die Kaesten im Spiel
+                if (Hoch.Contains((i, j)) != Hoch.Contains((a, b)) && !(Treppe.Contains((i, j)) && (a, b) == (i, j + 1)) && !(Treppe.Contains((a, b)) && (i, j) == (a, b + 1))) { continue; }
                 gesehen.Add((a, b));
                 schlange.Enqueue((a, b));
             }

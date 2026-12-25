@@ -19,8 +19,12 @@ public sealed record WachtZahlen(WachtZahlen.HeldWerte Held, WachtZahlen.Schwert
 }
 
 /// <summary>Eine Halle (<c>daten/wacht_halle.json</c>): Masse in Metern, x nach rechts hinten, y nach links vorn, Ursprung in der hinteren Ecke.</summary>
-public sealed record WachtRaum(string Name, float Breite, float Tiefe, float[] Start, float[] Zeichen, WachtRaum.Saeule[] Saeulen, float[][] Feuer, float[][] Kerzen, WachtRaum.Ding[] Dinge,
-    WachtRaum.Bogen[] BoegenHinten, WachtRaum.Bogen[] BoegenLinks, float[] Tor, float[][][] Gruppen, float NachschubPause, int[] Nachschub)
+/// <remarks>
+/// Gewuerfelte Raeume (<see cref="WachtPlan"/>, Schritt 2) kommen ueber <see cref="AusPlan"/> dazu: <c>Kaesten</c> sperren rechteckige Flaechen
+/// (Zellen ausserhalb der Grundform, Glutspalt, Innenwand, Kante des Podests), <c>Plan</c> traegt den Bauplan fuer das Bild.
+/// </remarks>
+public sealed partial record WachtRaum(string Name, float Breite, float Tiefe, float[] Start, float[] Zeichen, WachtRaum.Saeule[] Saeulen, float[][] Feuer, float[][] Kerzen, WachtRaum.Ding[] Dinge,
+    WachtRaum.Bogen[] BoegenHinten, WachtRaum.Bogen[] BoegenLinks, float[] Tor, float[][][] Gruppen, float NachschubPause, int[] Nachschub, float[][]? Kaesten = null)
 {
     public sealed record Saeule(float[] Ort, float Hoch);
     public sealed record Ding(string Teil, float[] Ort, float Drehung, float Groesse, float Radius);
@@ -39,7 +43,7 @@ public sealed record WachtRaum(string Name, float Breite, float Tiefe, float[] S
     public static WachtRaum Lesen(string json)
     {
         var r = WachtJson.Lesen<WachtRaum>(json);
-        r = r with { Kreise = [.. r.Saeulen.Select(s => (Punkt(s.Ort), SaeulenRadius)), .. r.Feuer.Select(f => (Punkt(f), FeuerRadius)), .. r.Dinge.Select(d => (Punkt(d.Ort), d.Radius))] };
+        r = r.MitKreisen();
         foreach (var p in r.Gruppen.SelectMany(g => g).Append(r.Start).Append(r.Tor))
         {
             if (!r.Frei(Punkt(p), 0.3f)) { throw new JsonException($"Platz {p[0]}/{p[1]} liegt in etwas Festem"); }
@@ -47,13 +51,30 @@ public sealed record WachtRaum(string Name, float Breite, float Tiefe, float[] S
         return r;
     }
 
+    /// <summary>Kreise aus Saeulen, Feuern und Dingen (ein Ding mit Radius 0 sperrt nichts, z. B. Gras oder Stacheln).</summary>
+    private WachtRaum MitKreisen() => this with { Kreise = [.. Saeulen.Select(s => (Punkt(s.Ort), SaeulenRadius)), .. Feuer.Select(f => (Punkt(f), FeuerRadius)), .. Dinge.Where(d => d.Radius > 0).Select(d => (Punkt(d.Ort), d.Radius))] };
+
     public bool Frei(Vector2 p, float radius) =>
-        p.X >= radius && p.Y >= radius && p.X <= Breite - radius && p.Y <= Tiefe - radius && Kreise.All(k => Vector2.Distance(k.Ort, p) >= k.Radius + radius);
+        p.X >= radius && p.Y >= radius && p.X <= Breite - radius && p.Y <= Tiefe - radius && Kreise.All(k => Vector2.Distance(k.Ort, p) >= k.Radius + radius)
+        && (Kaesten is null || Kaesten.All(k => Abstand(k, p) >= radius));
+
+    /// <summary>Abstand eines Punkts von einem Kasten (x0, y0, x1, y1); 0 = darin.</summary>
+    private static float Abstand(float[] k, Vector2 p) => Vector2.Distance(p, Vector2.Clamp(p, new(k[0], k[1]), new(k[2], k[3])));
 
     /// <summary>Kommt man auf gerader Linie hin?</summary>
     public bool FreieLinie(Vector2 von, Vector2 nach, float radius)
     {
         var d = nach - von;
+        if (Kaesten is { Length: > 0 })
+        {
+            // in Schritten von hoechstens 0,2 m: duenner ist kein Kasten
+            var n = (int)MathF.Ceiling(d.Length() / 0.2f);
+            for (var i = 0; i <= n; i++)
+            {
+                var p = von + (d * (n == 0 ? 0 : (float)i / n));
+                if (Kaesten.Any(k => Abstand(k, p) < radius)) { return false; }
+            }
+        }
         foreach (var (ort, r) in Kreise)
         {
             var t = d.LengthSquared() < 1e-6f ? 0 : Math.Clamp(Vector2.Dot(ort - von, d) / d.LengthSquared(), 0, 1);
@@ -70,6 +91,22 @@ public sealed record WachtRaum(string Name, float Breite, float Tiefe, float[] S
             var ab = p - ort;
             var weit = ab.Length();
             if (weit < r + radius) { p = ort + ((weit < 1e-4f ? Vector2.UnitX : ab / weit) * (r + radius)); }
+        }
+        // aus Kaesten auf dem kuerzesten Weg heraus; zweimal, falls zwei Kaesten in einer Ecke zusammenstossen
+        for (var runde = 0; runde < 2 && Kaesten is { Length: > 0 }; runde++)
+        {
+            foreach (var k in Kaesten)
+            {
+                var nah = Vector2.Clamp(p, new(k[0], k[1]), new(k[2], k[3]));
+                var ab = p - nah;
+                var weit = ab.Length();
+                if (weit >= radius) { continue; }
+                if (weit > 1e-4f) { p = nah + (ab / weit * radius); continue; }
+                // Mitte im Kasten: zur naechsten Kante
+                var (l, r, o, u) = (p.X - k[0], k[2] - p.X, p.Y - k[1], k[3] - p.Y);
+                var min = MathF.Min(MathF.Min(l, r), MathF.Min(o, u));
+                p = min == l ? p with { X = k[0] - radius } : min == r ? p with { X = k[2] + radius } : min == o ? p with { Y = k[1] - radius } : p with { Y = k[3] + radius };
+            }
         }
         return Vector2.Clamp(p, new(radius + Rand), new(Breite - radius - Rand, Tiefe - radius - Rand));
     }

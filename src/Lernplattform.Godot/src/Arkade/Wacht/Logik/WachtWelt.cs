@@ -20,7 +20,7 @@ public enum HeldTun { Steht, Geht, Schlaegt, Hiebt, Weicht, Faellt }
 
 public enum AschlingTun { Wartet, Kommt, HoltAus, Erholt, Taumelt }
 
-public enum WachtArt { Schlag, Treffer, Zerfallen, HeldGetroffen, HeldGefallen, Seele, Seelenhieb, Eisenhaut, Geheilt, Ausgewichen, ZuWenigSeelen, HalleStill, Nachschub, Bemerkt }
+public enum WachtArt { Schlag, Treffer, Zerfallen, HeldGetroffen, HeldGefallen, Seele, Seelenhieb, Eisenhaut, Geheilt, Ausgewichen, ZuWenigSeelen, HalleStill, Nachschub, Bemerkt, Tuer }
 
 /// <summary>Was in einem Takt geschah, fuer Bild, Ton und Anzeige.</summary>
 public readonly record struct WachtEreignis(WachtArt Art, Vector2 Ort, int Nr = 0, int Wert = 0);
@@ -70,6 +70,10 @@ public sealed class WachtWelt
     private bool _einmal, _haltenAufGegner, _haltenAufBoden, _getroffenHat;
     private float _wegAlter, _schlagPause, _ausweichPause, _schutz, _stille, _hiebWunsch;
     private Vector2 _schlagRichtung, _ausweichRichtung;
+    private readonly bool[] _scharf;
+
+    /// <summary>Abstand, ab dem eine Tuer den Helden hinauslaesst; scharf wird sie erst, wenn er einmal weiter weg war (sonst ginge er beim Hereinkommen gleich wieder hinaus).</summary>
+    public const float TuerNah = 0.8f, TuerScharf = 1.3f;
 
     public WachtZahlen Z { get; }
     public WachtRaum Raum { get; }
@@ -103,11 +107,19 @@ public sealed class WachtWelt
     public int Ziel => _ziel;
     public Vector2? Gehziel => _gehZiel;
 
-    public WachtWelt(WachtZahlen zahlen, WachtRaum raum, IWachtWege wege, int startzahl, bool ohneGegner = false)
+    /// <summary>Was der Held von Raum zu Raum mitnimmt.</summary>
+    public readonly record struct Mitnahme(int Leben, int Seelen, int Besiegt);
+
+    public Mitnahme Stand => new(Leben, Seelenvorrat, Besiegt);
+
+    /// <param name="mit">Leben, Seelen und Besiegte aus dem vorigen Raum (null = neuer Lauf).</param>
+    public WachtWelt(WachtZahlen zahlen, WachtRaum raum, IWachtWege wege, int startzahl, bool ohneGegner = false, Mitnahme? mit = null)
     {
         (Z, Raum, _wege, _wuerfel) = (zahlen, raum, wege, new Random(startzahl));
         Ort = WachtRaum.Punkt(raum.Start);
         (Leben, Seelenvorrat) = (zahlen.Held.Leben, zahlen.Held.SeelenStart);
+        if (mit is { } m) { (Leben, Seelenvorrat, Besiegt) = (m.Leben, m.Seelen, m.Besiegt); }
+        _scharf = new bool[raum.Plan?.Tueren.Count ?? 0];
         Friedlich = ohneGegner;
         for (var g = 0; g < raum.Gruppen.Length && !ohneGegner; g++)
         {
@@ -141,7 +153,19 @@ public sealed class WachtWelt
         foreach (var g in _gegner) { GegnerSchritt(g); }
         Abstand();
         SeelenSchritt();
-        if (!Friedlich) { NachschubSchritt(); }
+        if (!Friedlich && Raum.Plan is null) { NachschubSchritt(); }
+        if (Lebt) { Tueren(); }
+    }
+
+    /// <summary>Steht der Held an einer scharfen Tuer, meldet die Welt <see cref="WachtArt.Tuer"/> mit ihrer Nummer; das Spiel wechselt dann den Raum.</summary>
+    private void Tueren()
+    {
+        for (var t = 0; t < _scharf.Length; t++)
+        {
+            var weit = Vector2.Distance(Ort, Raum.TuerOrt(t));
+            if (weit > TuerScharf) { _scharf[t] = true; }
+            else if (_scharf[t] && weit < TuerNah) { _scharf[t] = false; Melden(WachtArt.Tuer, Ort, t); }
+        }
     }
 
     // ---------- Held ----------
