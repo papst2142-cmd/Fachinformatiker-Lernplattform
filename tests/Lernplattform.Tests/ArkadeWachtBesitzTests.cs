@@ -285,4 +285,22 @@ public sealed class ArkadeWachtBesitzTests
         var quelle = File.ReadAllText(Path.Combine(Pfade.Wurzel, "src", "Lernplattform.Godot", "src", "Arkade", "Wacht", "WachtTafel.Tasche.cs"));
         foreach (var h in WachtBesitz.Handlungen) { Assert.Contains($"\"{h}\"", quelle); }
     }
+
+    /// <summary>
+    /// Wachfeuer (ARK-36): der Preis des Bausteins deckt den Steinring von Poly Haven, der sichtbar und im Schatten je einmal gezeichnet wird
+    /// (Raumprobe: 2 Aufrufe, doppelte Dreiecke des Modells), dazu Scheite und Glut der Halle (1 Aufruf, 400 Dreiecke). Gezaehlt aus der Datei.
+    /// </summary>
+    [Fact]
+    public void Wachfeuer_PreisDecktDasModell()
+    {
+        var glb = File.ReadAllBytes(Path.Combine(Pfade.Wurzel, "arkade", "arkade_laternenwacht", "grafik", "wacht", "wachfeuer.glb"));
+        var laenge = BitConverter.ToInt32(glb, 12);
+        using var j = JsonDocument.Parse(glb.AsMemory(20, laenge));
+        var teile = j.RootElement.GetProperty("meshes").EnumerateArray().SelectMany(m => m.GetProperty("primitives").EnumerateArray()).ToList();
+        var dreiecke = teile.Sum(t => j.RootElement.GetProperty("accessors")[t.GetProperty("indices").GetInt32()].GetProperty("count").GetInt32() / 3);
+        Assert.Equal(3887, dreiecke);
+        var preis = Bausteine.Teile["wachfeuer"];
+        Assert.True(preis.Aufrufe >= (2 * teile.Count) + 1, $"Aufrufe {preis.Aufrufe}");
+        Assert.True(preis.Dreiecke >= (2 * dreiecke) + 400, $"Dreiecke {preis.Dreiecke}");
+    }
 }

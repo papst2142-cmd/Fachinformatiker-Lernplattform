@@ -46,6 +46,23 @@ public static class WachtSteuerung
 
     public static IReadOnlyList<Eintrag> Leiste => [.. Liste.Where(e => e.Feld.Length > 0)];
 
+    /// <summary>
+    /// Controller-Knoepfe, die die Laternenwacht neu vergibt (sonst gilt der Knopf aus <see cref="ArkadeBelegung.Aufgaben"/>). Weisung ARK-37 Nr. 3:
+    /// die Tasche muss auch mit dem Controller ohne Umweg aufgehen; ab Werk hatte sie keinen Knopf. Y ist im Spiel frei und ist in der Tasche schon
+    /// die zweite Handlung (zu Asche), B schliesst sie wie jede Tafel.
+    /// </summary>
+    public static readonly IReadOnlyDictionary<string, string> Knoepfe = new Dictionary<string, string> { [ArkadeBelegung.Ausruestung] = "Y" };
+
+    /// <summary>Der Controller-Knopf einer Aufgabe der Liste ("" = keiner).</summary>
+    public static string Knopf(string aufgabe) =>
+        Knoepfe.TryGetValue(aufgabe, out var k) ? k : ArkadeBelegung.Aufgaben.FirstOrDefault(a => a.Id == aufgabe).Knopf ?? "";
+
+    /// <summary>
+    /// Aufgaben ohne eigenen Controller-Knopf, mit Grund: die vier Gehrichtungen geht der linke Stick, und stehen bleibt der Held mit dem Controller
+    /// von selbst, wenn der linke Stick ruht (Stehen ist nur fuer die Maus noetig, die sonst beim Zuschlagen hingeht).
+    /// </summary>
+    public static bool OhneKnopf(Eintrag e) => e.Gehen || e.Aufgabe == ArkadeBelegung.Stehen;
+
     public static Eintrag Zu(string aufgabe) => Liste.FirstOrDefault(e => e.Aufgabe == aufgabe) ?? throw new ArgumentException("keine Aufgabe der Laternenwacht: " + aufgabe);
 }
 

@@ -63,6 +63,9 @@ public sealed partial class WachtSpiel : ArkadeSpiel
         ArkadeEingabe.Einrichten(Kontext.Tasten);
         _belegung = WachtBelegung.Lesen(Lesen("tasten.json"));
         Belegen();
+        // Controller-Knoepfe nur dieses Spiels (ARK-37 Nr. 3: Tasche auf Y); die alten kommen beim Verlassen zurueck
+        // (--wacht-truheprobe-alt ist die Gegenprobe ohne diese Knoepfe: dort muss die Truheprobe mit dem Controller anschlagen)
+        if (!Hat("--wacht-truheprobe-alt")) { foreach (var (aufgabe, knopf) in WachtSteuerung.Knoepfe) { ArkadeEingabe.Knopf(aufgabe, knopf); } }
         _frau = Lesen("figur.txt")?.Trim() == "frau";
         _besitz = new WachtBesitz(WachtStaerkung.Lesen(Lesen("staerke.json")));
         AddChild(_zeiger = new WachtZeiger(Kontext.Touch && !OS.HasFeature("pc")));

@@ -39,6 +39,24 @@ public sealed class ArkadeWachtSteuerungTests
         foreach (var n in new[] { "maus_links", "maus_rechts" }) { Assert.True(zeichen.ContainsKey(n)); }
     }
 
+    /// <summary>
+    /// ARK-37 Nr. 3: jede Aufgabe der Liste geht auch mit dem Controller, ausser Gehen (Stick) und Stehen (mit Grund in
+    /// <see cref="WachtSteuerung.OhneKnopf"/>), und kein Knopf tut im Spiel zwei Dinge. Vorher hatte die Tasche keinen Knopf.
+    /// </summary>
+    [Fact]
+    public void Controller_JedeAufgabeHatEinenKnopf_KeinerDoppelt_TascheAufY()
+    {
+        var mit = WachtSteuerung.Liste.Where(e => !WachtSteuerung.OhneKnopf(e)).ToList();
+        foreach (var e in mit) { Assert.True(WachtSteuerung.Knopf(e.Aufgabe).Length > 0, "kein Controller-Knopf: " + e.Aufgabe); }
+        Assert.Equal(mit.Count, mit.Select(e => WachtSteuerung.Knopf(e.Aufgabe)).Distinct().Count());
+        Assert.Equal("Y", WachtSteuerung.Knopf("arkade_ausruestung"));
+        Assert.Equal(["arkade_stehen", "geh_links", "geh_rechts", "geh_vor", "geh_zurueck"], WachtSteuerung.Liste.Where(WachtSteuerung.OhneKnopf).Select(e => e.Aufgabe).Order());
+        // gilt nur, wenn das Spiel die Knoepfe auch wirklich bei Godot anmeldet
+        Assert.Contains("ArkadeEingabe.Knopf(aufgabe, knopf); }", Quelle("WachtSpiel.cs"), StringComparison.Ordinal);
+        // die Tasche zeigt fuer die zweite Handlung dasselbe Y, das sie auch annimmt
+        Assert.Contains("JoyButton.Y", Quelle("WachtTafel.Tasche.cs"), StringComparison.Ordinal);
+    }
+
     [Fact]
     public void Umbelegen_TauschtStattDoppelt()
     {

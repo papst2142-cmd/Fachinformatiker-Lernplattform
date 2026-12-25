@@ -22,7 +22,7 @@
   "kerzen": {"aufrufe": 1, "dreiecke": 170},
   "feuerschale": {"aufrufe": 2, "dreiecke": 360},
   "abgang": {"aufrufe": 1, "dreiecke": 60},
-  "wachfeuer": {"aufrufe": 1, "dreiecke": 400},
+  "wachfeuer": {"aufrufe": 3, "dreiecke": 8200},
   "grab": {"aufrufe": 1, "dreiecke": 110},
   "sarg": {"aufrufe": 1, "dreiecke": 200},
   "regal": {"aufrufe": 1, "dreiecke": 300},

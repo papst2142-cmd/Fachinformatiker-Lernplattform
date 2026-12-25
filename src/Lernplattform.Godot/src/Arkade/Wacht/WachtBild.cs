@@ -207,11 +207,20 @@ public sealed partial class WachtBild : Node3D
             var ring = GD.Load<PackedScene>(g + "wachfeuer.glb").Instantiate<Node3D>();
             ring.Transform = new Transform3D(new Basis(Vector3.Up, d.Drehung).Scaled(Vector3.One * d.Groesse), new Vector3(d.Ort[0], 0, d.Ort[1]));
             AddChild(ring);
+            _wachfeuerRinge.Add(ring);
             _wachfeuer.Add(new Vector3(d.Ort[0], 0, d.Ort[1]));
         }
     }
 
     private readonly List<Vector3> _wachfeuer = [];
+    private readonly List<Node3D> _wachfeuerRinge = [];
+
+    /// <summary>Nur fuer die Raumprobe: Steinring des Wachfeuers aus- und wieder einblenden, um seine Kosten allein zu messen.</summary>
+    public int WachfeuerRingZeigen(bool an)
+    {
+        foreach (var r in _wachfeuerRinge) { r.Visible = an; }
+        return _wachfeuerRinge.Count;
+    }
 
     private OmniLight3D Lampe(Color farbe, float candela, float weit, Vector3 ort)
     {

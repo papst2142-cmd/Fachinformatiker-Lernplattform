@@ -32,6 +32,7 @@ public sealed partial class WachtSpiel
         WachtHeld.OhneDrehung = Hat("--wacht-ohne-drehung");
         if (Angabe("--wacht-raumprobe") is { } ergebnis) { Raumprobe(ergebnis, Angabe("--wacht-raumbilder")); }
         if (Angabe("--wacht-tascheprobe") is { } ordner) { Tascheprobe(ordner); }
+        if (Angabe("--wacht-truheprobe") is { } truhe) { Truheprobe(truhe); }
         if (Angabe("--wacht-textprobe") is { } liste) { Textprobe(liste, Hat("--wacht-textprobe-alt")); }
         if (Angabe("--wacht-bossprobe") is { } bossordner) { Bossprobe(bossordner); }
         if (Angabe("--wacht-protokoll") is not { } datei) { return; }
@@ -72,7 +73,7 @@ public sealed partial class WachtSpiel
     private async void Raumprobe(string datei, string? bilder)
     {
         using var aus = new StreamWriter(datei) { AutoFlush = true };
-        aus.WriteLine("startzahl;abschnitt;dungeon;raum;tuer;art;signatur;vorher_aufrufe;vorher_dreiecke;aufrufe;dreiecke;schatten_aufrufe;schatten_dreiecke;gegner");
+        aus.WriteLine("startzahl;abschnitt;dungeon;raum;tuer;art;signatur;vorher_aufrufe;vorher_dreiecke;aufrufe;dreiecke;schatten_aufrufe;schatten_dreiecke;gegner;ohne_ring_aufrufe;ohne_ring_dreiecke");
         _tafel.Schliessen();
         _anzeige.Visible = true;
         var proben = Angabe("--wacht-raumprobe-dungeons") is { } d ? d.Split(',') : ["1:0:1", "2:0:5", "3:1:3", "4:2:10"];
@@ -90,16 +91,16 @@ public sealed partial class WachtSpiel
                     _welt = new WachtWelt(_zahlen, _raum, _wege, _startzahl + r);
                     BildNeu();
                     _anzeige.Runde(_welt);
-                    var (a, p, sa, sp) = (0, 0, 0, 0);
-                    for (var b = 0; b < 30; b++)
+                    var (a, p, sa, sp) = await Last();
+                    // Wachfeuer (ARK-36): derselbe Raum noch einmal ohne den Steinring, der Unterschied ist sein Preis allein
+                    var ohneRing = "";
+                    if (_bild.WachfeuerRingZeigen(false) > 0)
                     {
-                        await ToSignal(RenderingServer.Singleton, RenderingServer.SignalName.FramePostDraw);
-                        if (b < 18) { continue; }
-                        int S(Viewport.RenderInfo was) => _fenster.GetRenderInfo(Viewport.RenderInfoType.Shadow, was);
-                        int L(Viewport.RenderInfo was) => _fenster.GetRenderInfo(Viewport.RenderInfoType.Visible, was) + S(was);
-                        (a, p, sa, sp) = (Math.Max(a, L(Viewport.RenderInfo.DrawCallsInFrame)), Math.Max(p, L(Viewport.RenderInfo.PrimitivesInFrame)), Math.Max(sa, S(Viewport.RenderInfo.DrawCallsInFrame)), Math.Max(sp, S(Viewport.RenderInfo.PrimitivesInFrame)));
+                        var (oa, op, _, _) = await Last();
+                        ohneRing = string.Create(CultureInfo.InvariantCulture, $"{oa};{op}");
                     }
-                    aus.WriteLine(string.Create(CultureInfo.InvariantCulture, $"{_startzahl};{abschnitt};{nummer};{r};{t};{plan.Art};{plan.Signatur};{plan.Kosten.Aufrufe};{plan.Kosten.Dreiecke};{a};{p};{sa};{sp};{_welt.Gegner.Count}"));
+                    _bild.WachfeuerRingZeigen(true);
+                    aus.WriteLine(string.Create(CultureInfo.InvariantCulture, $"{_startzahl};{abschnitt};{nummer};{r};{t};{plan.Art};{plan.Signatur};{plan.Kosten.Aufrufe};{plan.Kosten.Dreiecke};{a};{p};{sa};{sp};{_welt.Gegner.Count};{ohneRing}"));
                     if (bilder is not null && t == 0)
                     {
                         GetViewport().GetTexture().GetImage().SavePng($"{bilder}/{_startzahl}_{abschnitt}_{nummer}_{r:00}_{plan.Form}.png");
@@ -109,6 +110,21 @@ public sealed partial class WachtSpiel
         }
         aus.Flush();
         GetTree().Quit();
+    }
+
+    /// <summary>Hoechste Last (sichtbar + Schatten, dazu der Schatten allein) ueber 12 Bilder nach 18 Bildern Anlauf.</summary>
+    private async System.Threading.Tasks.Task<(int Aufrufe, int Dreiecke, int SchattenAufrufe, int SchattenDreiecke)> Last()
+    {
+        var (a, p, sa, sp) = (0, 0, 0, 0);
+        for (var b = 0; b < 30; b++)
+        {
+            await ToSignal(RenderingServer.Singleton, RenderingServer.SignalName.FramePostDraw);
+            if (b < 18) { continue; }
+            int S(Viewport.RenderInfo was) => _fenster.GetRenderInfo(Viewport.RenderInfoType.Shadow, was);
+            int L(Viewport.RenderInfo was) => _fenster.GetRenderInfo(Viewport.RenderInfoType.Visible, was) + S(was);
+            (a, p, sa, sp) = (Math.Max(a, L(Viewport.RenderInfo.DrawCallsInFrame)), Math.Max(p, L(Viewport.RenderInfo.PrimitivesInFrame)), Math.Max(sa, S(Viewport.RenderInfo.DrawCallsInFrame)), Math.Max(sp, S(Viewport.RenderInfo.PrimitivesInFrame)));
+        }
+        return (a, p, sa, sp);
     }
 
     /// <summary>
@@ -190,6 +206,96 @@ public sealed partial class WachtSpiel
     }
 
     /// <summary>
+    /// Truheprobe (Weisung ARK-37 Nr. 3): volle Tasche, der Held geht an eine Truhe mit Fundstueck, sie bleibt zu. Dann wie ein Spieler, nur mit echten
+    /// Eingaben an Godot: Tasche oeffnen, ein Fundstueck zu Asche machen, Tasche schliessen; die Truhe geht ohne Umweg auf. Einmal mit Tastatur und
+    /// Maus (I, Maus aufs erste Fach, rechte Maustaste, I) und einmal mit dem Controller (Y, Y auf dem gewaehlten Fach, B). Schreibt je Schritt
+    /// <c>ok</c> oder <c>FEHLER:</c> nach <c>ordner/ergebnis.txt</c> und je Schritt ein Bild. Danach beendet sich das Spiel.
+    /// </summary>
+    private async void Truheprobe(string ordner)
+    {
+        using var aus = new StreamWriter(ordner + "/ergebnis.txt") { AutoFlush = true };
+        var fehler = 0;
+        void Pruefen(string was, bool gut) { aus.WriteLine((gut ? "ok: " : "FEHLER: ") + was); if (!gut) { fehler++; } }
+        async System.Threading.Tasks.Task Bilder(int zahl) { for (var b = 0; b < zahl; b++) { await ToSignal(RenderingServer.Singleton, RenderingServer.SignalName.FramePostDraw); } }
+        async System.Threading.Tasks.Task Bild(string name) { await Bilder(14); GetViewport().GetTexture().GetImage().SavePng($"{ordner}/{name}.png"); }
+        async System.Threading.Tasks.Task Druecken(InputEvent an, InputEvent los) { Input.ParseInputEvent(an); await Bilder(3); Input.ParseInputEvent(los); await Bilder(3); }
+        InputEventKey Taste(Key k, bool an) => new() { Keycode = k, PhysicalKeycode = k, Pressed = an };
+        InputEventJoypadButton Knopf(JoyButton k, bool an) => new() { ButtonIndex = k, Pressed = an, Device = 0 };
+        // eine Truhe mit Fundstueck suchen (dieselbe Rechnung wie die Welt)
+        var (raum, truhe) = (-1, -1);
+        for (var r = 0; r < _dungeon.Raeume.Count && raum < 0; r++)
+        {
+            RaumBetreten(r, 0);
+            var stufe = new WachtWelt(_zahlen, _raum, _wege, _startzahl + r, true, null, _dungeon.Schwierigkeit, new WachtBesitz(), new System.Collections.Generic.HashSet<int>()).Stufe;
+            for (var k = 0; k < _raum.Dinge.Length && raum < 0; k++)
+            {
+                if (_raum.Dinge[k].Teil == "truhe" && WachtBeute.Truhe(WachtZufall.Aus(_startzahl + r, k, 31), stufe).Fund is not null) { (raum, truhe) = (r, k); }
+            }
+        }
+        Pruefen($"Truhe mit Fundstueck gefunden (Raum {raum}, Ding {truhe})", raum >= 0);
+        foreach (var (art, controller) in new[] { ("maus", false), ("controller", true) })
+        {
+            if (raum < 0) { break; }
+            // volle Tasche, der Held geht wie im Spiel ueber den Weg des Raums an die Truhe
+            _laeuft = false;
+            _besitz = new WachtBesitz();
+            var z = WachtZufall.Aus(_startzahl, 78);
+            for (var k = 0; k < WachtBesitz.Faecher; k++) { _besitz.Aufnehmen(WachtBeute.Fund(z, 6 + k)); }
+            RaumBetreten(raum, 0);
+            _welt = new WachtWelt(_zahlen, _raum, _wege, _startzahl + raum, true, null, _dungeon.Schwierigkeit, _besitz, new System.Collections.Generic.HashSet<int>());
+            for (var f = 0; f < 3; f++) { await ToSignal(GetTree(), SceneTree.SignalName.PhysicsFrame); }
+            var ziel = WachtRaum.Punkt(_raum.Dinge[truhe].Ort);
+            var alle = new System.Collections.Generic.List<WachtEreignis>();
+            var voll = false;
+            for (var i = 0; i < 1200 && !voll; i++)
+            {
+                _welt.Schritt(new WachtEingabe(Zeiger: ziel, Klick: i % 30 == 0, Halten: true));
+                alle.AddRange(_welt.Ereignisse);
+                voll = alle.Exists(e => e.Art == WachtArt.TascheVoll);
+            }
+            BildNeu();
+            _anzeige.Runde(_welt);
+            LageZeigen();
+            // erst nach Runde: sie setzt den Satz oben zurueck, der Spieler sieht die Meldung wie im Spiel
+            foreach (var e in alle) { _anzeige.Ereignis(e); }
+            Spielen();
+            await Bilder(20);
+            Pruefen($"{art}: Tasche voll, Truhe bleibt zu und meldet es", voll && System.Linq.Enumerable.Contains(_welt.Offen, truhe));
+            await Bild($"{art}_1_truhe_zu");
+            // Tasche oeffnen
+            if (controller) { await Druecken(Knopf(JoyButton.Y, true), Knopf(JoyButton.Y, false)); }
+            else { await Druecken(Taste(Key.I, true), Taste(Key.I, false)); }
+            Pruefen($"{art}: Tasche geht auf, gewaehlt ist {_tafel.Fokus}", _inTasche && !_laeuft);
+            Pruefen($"{art}: Geraet erkannt ({Geraet.Jetzt})", Controller == controller);
+            await Bild($"{art}_2_tasche_offen");
+            // ein Fundstueck zu Asche: mit der Maus aufs erste Fach zeigen und rechts klicken, mit dem Controller Y auf dem gewaehlten Fach
+            var vorher = _besitz.Asche;
+            if (controller) { await Druecken(Knopf(JoyButton.Y, true), Knopf(JoyButton.Y, false)); }
+            else if (_tafel.Mitte("fach_0") is { } m)
+            {
+                Input.WarpMouse(m);
+                Input.ParseInputEvent(new InputEventMouseMotion { Position = m, GlobalPosition = m, Relative = new Vector2(12, 0) });
+                await Bilder(3);
+                await Druecken(new InputEventMouseButton { ButtonIndex = MouseButton.Right, Pressed = true, Position = m, GlobalPosition = m },
+                    new InputEventMouseButton { ButtonIndex = MouseButton.Right, Pressed = false, Position = m, GlobalPosition = m });
+            }
+            var frei = System.Linq.Enumerable.Count(_besitz.Fach, f => f is null);
+            Pruefen($"{art}: ein Fundstueck zu Asche (Asche {vorher} -> {_besitz.Asche}, freie Faecher {frei}), Tasche noch offen", frei == 1 && _besitz.Asche > vorher && _inTasche);
+            await Bild($"{art}_3_zu_asche");
+            // Tasche schliessen: I bzw. B, dann laeuft das Spiel weiter und die Truhe geht auf, ohne dass der Held sich bewegt
+            if (controller) { await Druecken(Knopf(JoyButton.B, true), Knopf(JoyButton.B, false)); }
+            else { await Druecken(Taste(Key.I, true), Taste(Key.I, false)); }
+            Pruefen($"{art}: Tasche zu, Spiel laeuft", !_inTasche && _laeuft);
+            for (var i = 0; i < 60 && System.Linq.Enumerable.Contains(_welt.Offen, truhe); i++) { await Bilder(1); }
+            frei = System.Linq.Enumerable.Count(_besitz.Fach, f => f is null);
+            Pruefen($"{art}: Truhe offen, Fundstueck in der Tasche (freie Faecher {frei})", !System.Linq.Enumerable.Contains(_welt.Offen, truhe) && frei == 0);
+            await Bild($"{art}_4_truhe_offen");
+        }
+        aus.WriteLine(string.Create(CultureInfo.InvariantCulture, $"fertig: {fehler} Fehler"));
+        GetTree().Quit();
+    }
+
+    /// <summary>
     /// Textprobe (Weisung ARK-31 Fund 3): zeichnet fuer jeden Raum aller 30 Dungeons Ortstafel, Titeltafel, Karte und einen langen Satz oben und
     /// schreibt jede Stelle, an der ein Text ueber den Rand seiner Tafel ragt, als <c>FEHLER:</c> in die Datei. <c>--wacht-textprobe-alt</c> ist die
     /// Gegenprobe mit den alten festen Breiten: dort muss die Probe anschlagen.
@@ -234,6 +340,22 @@ public sealed partial class WachtSpiel
                 }
             }
         }
+        // jeder Story-Schnipsel als Tafel (ARK-36: 24 neue in Abschnitt 2 und 3): die Tafel muss ganz ins Bild passen; je Schnipsel ein Bild zum Lesen
+        var fenster = GetViewport().GetVisibleRect();
+        foreach (var s in _geschichte.Alle)
+        {
+            _tafel.Schnipsel(s.Titel, s.Text, string.Format(CultureInfo.InvariantCulture, T("gewusst"), s.Gewusst), T("schnipsel_weiter"), () => { });
+            for (var w = 0; w < 3; w++) { await ToSignal(RenderingServer.Singleton, RenderingServer.SignalName.FramePostDraw); }
+            bilder++;
+            var f = _tafel.Flaeche;
+            if (f is not { } r || !fenster.Encloses(r))
+            {
+                var satz = string.Create(CultureInfo.InvariantCulture, $"FEHLER: Schnipsel {s.Id} passt nicht ins Bild ({f}, Fenster {fenster.Size})");
+                if (fehler.Add(satz)) { aus.WriteLine(satz); }
+            }
+            GetViewport().GetTexture().GetImage().SavePng($"{datei}_schnipsel_{s.Id}.png");
+        }
+        _tafel.Schliessen();
         aus.WriteLine(string.Create(CultureInfo.InvariantCulture, $"fertig: {bilder} Bilder, {fehler.Count} Fehler, alte Breiten {(alt ? "ja" : "nein")}"));
         GetTree().Quit();
     }

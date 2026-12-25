@@ -9,7 +9,7 @@ Schritt 1: eine Halle der Klosterruine, die Maus führt. Der Ordner enthält nur
 | `grafik/wacht/` | Steinbilder, Aschling, weitere Bewegungen, Oberflächen (Shader) |
 | `schrift/` | Alegreya und Alegreya Sans |
 | `ton/wacht/` | Kampftöne |
-| `werkzeug/neu/` | Erzeuger für Bilder, Zeichen, Aschling und Töne, dazu die Blickprobe (kommen nicht ins Paket) |
+| `werkzeug/neu/` | Erzeuger für Bilder, Zeichen, Aschling und Töne, der Packer des Wachfeuers, dazu die Blickprobe (kommen nicht ins Paket) |
 
 Aus der alten Fassung (Weisung ARK-1, `src/…/Arkade/Rpg/`) benutzt der Neubau weiter `ruine.glb`, `bewegungen.glb`, `schwert.fbx`, `kleidung.gdshader`, einige Töne und die Bausteine
 `RpgBewegungen`, `RpgStoffe`, `RpgFaust`, `RpgLaternenlage`, `RpgTeilchen`. Der Rest der alten Fassung liegt noch daneben und wird erst nach der Abnahme aufgeräumt.
@@ -21,6 +21,7 @@ Aus der alten Fassung (Weisung ARK-1, `src/…/Arkade/Rpg/`) benutzt der Neubau 
 | `grafik/bewegungen.glb` | Quaternius, Universal Animation Library (23 Bewegungen, unverändert) | CC0 |
 | `grafik/wacht/bewegungen2.glb` | Quaternius, Universal Animation Library 2 (10 Bewegungen, unverändert) | CC0 |
 | `grafik/wacht/aschling.glb` | Körper aus der Universal Animation Library (Quaternius), vereinfacht und umgeformt (`erzeuge_aschling.mjs`) | CC0 |
+| `grafik/wacht/wachfeuer.glb` | Poly Haven, „Stone Fire Pit“ von Sebastian Platen (polyhaven.com/a/stone_fire_pit), glTF 1k mit Texturen, unverändert in eine Datei gepackt (`werkzeug/neu/glb_packen.py`); Scheite, Glut und Flammen zeichnet das Spiel selbst | CC0 |
 | `grafik/schwert.fbx` | Quaternius, Medieval Weapons Pack (`Sword.fbx`, unverändert) | CC0 |
 | `schrift/*.woff2` | Alegreya, Alegreya Sans (Juan Pablo del Peral, Huerta Tipográfica) | SIL Open Font License 1.1, `schrift/OFL.txt` |
 

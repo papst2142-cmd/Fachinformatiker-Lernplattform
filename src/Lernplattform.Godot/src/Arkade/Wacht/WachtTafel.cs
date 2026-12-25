@@ -76,6 +76,11 @@ public sealed partial class WachtTafel : Control
     private static T Abstand<T>(T k, string name, int wert) where T : Control { k.AddThemeConstantOverride(name, wert); return k; }
 
     /// <summary>Dunkler Grund ueber dem Spiel und darauf der Kasten mit doppeltem Rand.</summary>
+    private PanelContainer? _aussen;
+
+    /// <summary>Flaeche der offenen Tafel im Fenster (fuer die Textprobe: sie muss ganz ins Bild passen), null = keine offen.</summary>
+    public Rect2? Flaeche => Visible && _aussen is { } a && a.IsInsideTree() ? a.GetGlobalRect() : null;
+
     private VBoxContainer Rahmen(float rund)
     {
         Leeren();
@@ -87,6 +92,7 @@ public sealed partial class WachtTafel : Control
         mitte.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
         AddChild(mitte);
         var aussen = new PanelContainer();
+        _aussen = aussen;
         aussen.AddThemeStyleboxOverride("panel", Kasten(new Color("0b0f15"), new Color("4a3a22"), 2, 8, 8, rund > 0 ? rund + 8 : 0));
         mitte.AddChild(aussen);
         var innen = new PanelContainer();

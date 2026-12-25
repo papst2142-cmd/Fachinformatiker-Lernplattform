@@ -27,6 +27,15 @@ public sealed partial class WachtTafel
     /// <summary>Setzt den Fokus (wie Maus darueber oder Controller) auf ein Kaestchen, z. B. <c>platz_Waffe</c>, <c>fach_2</c>, <c>staerke_Klinge</c>.</summary>
     public void FokusAuf(string schluessel) { _fokus = schluessel; _neu?.Invoke(); }
 
+    /// <summary>Kaestchen der offenen Tasche (fuer die Truheprobe: dorthin zeigt die Maus wie ein Spieler).</summary>
+    private Dictionary<string, Button> _kaestchen = [];
+
+    /// <summary>Mitte eines Kaestchens der offenen Tasche im Fenster, null = gibt es nicht.</summary>
+    public Vector2? Mitte(string schluessel) => _kaestchen.TryGetValue(schluessel, out var k) && k.IsInsideTree() ? k.GetGlobalRect().GetCenter() : null;
+
+    /// <summary>Welches Kaestchen gerade gewaehlt ist (Maus darueber oder Controller).</summary>
+    public string Fokus => _fokus;
+
     private StyleBoxFlat Feld(Color grund, Color rand, float dick) => Kasten(grund, rand, dick, 4, 4);
 
     /// <summary>Ein Kaestchen: Bild, kleine Zahl darunter, Klick und Rechtsklick (Controller A und Y, Taste Entf).</summary>
@@ -91,6 +100,7 @@ public sealed partial class WachtTafel
             var v = Rahmen(0);
             Titel(v, t(amFeuer ? "tasche_feuer" : "tasche"));
             var alle = new Dictionary<string, Button>();
+            _kaestchen = alle;
             var h = Abstand(new HBoxContainer(), "separation", G(34));
             v.AddChild(h);
 
