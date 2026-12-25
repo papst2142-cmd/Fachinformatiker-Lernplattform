@@ -61,6 +61,8 @@ public partial class Haupt : StadtBild
         GetTree().AutoAcceptQuit = false;
         // GU-45bj 2a: nur fuer die Ende-Probe (Schalter --schlange-messen) den Stand der Schlange melden, sonst nichts
         GodotEnde.SchlangeMessenFallsVerlangt(GetTree());
+        // Meldung GU-93: auf jedem Weg zum Ende gibt der Ton seine Godot-Dinge frei, bevor GodotEnde wartet, bis Godot sie losgelassen hat
+        GodotEnde.VorDemEnde += TonEnde;
         // Patch 2a (SL 631): Controller abgezogen = alles los
         Input.JoyConnectionChanged += ControllerVerbindung;
         if (AustauschStart())

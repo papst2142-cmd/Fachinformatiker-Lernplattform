@@ -25,6 +25,13 @@ public static class GodotEnde
     /// damit die Probe das X erst bei voller Schlange sendet und die Gegenprobe nur zaehlt, wenn sie beim X voll war.</summary>
     public const string SchlangeMessenSchalter = "--schlange-messen";
 
+    /// <summary>
+    /// Meldung GU-93: laeuft auf jedem Weg zum Ende einmal, nachdem <see cref="Beenden"/> allen Tonspielern ihren Ton weggenommen hat und
+    /// bevor es wartet, bis Godot die Toene losgelassen hat. Wer eigene Verweise auf Godot-Toene haelt (das Spiel: Generator und Wiedergabe
+    /// seiner Tonausgabe), gibt sie hier frei; sonst wartet das Ende vergeblich, und Godot meldet beim Beenden "ObjectDB instances leaked".
+    /// </summary>
+    public static event Action? VorDemEnde;
+
     private static bool _laeuft;
     private static SchlangenStand? _schlange;
     private static readonly System.Diagnostics.Stopwatch SchlangeUhr = new();
@@ -108,13 +115,66 @@ public static class GodotEnde
         var uhr = System.Diagnostics.Stopwatch.StartNew();
         RenderingServer.RenderLoopEnabled = false;
         baum.Root.ProcessMode = Node.ProcessModeEnum.Disabled;
-        baum.Connect(SceneTree.SignalName.ProcessFrame, Callable.From(() =>
+        var toene = TonWegnehmen(baum);
+        VorDemEnde?.Invoke();
+        var ton = new TonWarten(LetzteMischung());
+        void Bild()
         {
+            // Meldung GU-93: erst beenden, wenn der Tonfaden die weggenommenen Toene ausgeblendet hat (zwei Mischungen); dann loest Godot
+            // sie aus seiner Liste und gibt sie beim Abbau vor seiner Zaehlung frei. Sofort beendet blieben sie in 4 von 10 Laeufen liegen.
+            if (ton.Weiter(toene.Count(GodotObject.IsInstanceIdValid), LetzteMischung(), AudioServer.GetTimeSinceLastMix()))
+            {
+                return;
+            }
+            baum.ProcessFrame -= Bild;
+            GD.Print($"GODOTENDE ton toene={toene.Count} offen={toene.Count(GodotObject.IsInstanceIdValid)} mischungen={ton.Mischungen} ms={uhr.ElapsedMilliseconds}");
             Leeren();
             GD.Print($"GODOTENDE geleert ms={uhr.ElapsedMilliseconds} code={code}");
             NetAufraeumen();
             baum.Quit(code);
-        }), (uint)GodotObject.ConnectFlags.OneShot);
+        }
+        baum.ProcessFrame += Bild;
+    }
+
+    private static double LetzteMischung() => (Time.GetTicksUsec() / 1e6) - AudioServer.GetTimeSinceLastMix();
+
+    /// <summary>
+    /// Meldung GU-93 (Grundgedanke wie <c>ArkadeEnde</c> 58df9bd): nimmt jedem Tonspieler seinen Ton weg (das haelt ihn an) und merkt sich die Toene.
+    /// Godot gibt einen Ton erst nach mehreren Mischungen frei (der Tonfaden blendet aus, aufgeraeumt wird in einem Bild, in dem er nicht
+    /// mischt). Beendet Godot vorher, bleibt der Ton liegen ("2 ObjectDB instances were leaked at exit", im Spiel Generator und Wiedergabe);
+    /// die Warnung kam auf stderr mitten in eine Messzeile des Start-Tests (Lauf 1766).
+    /// </summary>
+    private static List<ulong> TonWegnehmen(SceneTree baum)
+    {
+        var toene = new List<ulong>();
+        foreach (var knoten in baum.Root.FindChildren("*", "", true, false))
+        {
+            var ton = knoten switch
+            {
+                AudioStreamPlayer p => Weg(p.Stream, () => p.Stream = null),
+                AudioStreamPlayer2D p => Weg(p.Stream, () => p.Stream = null),
+                AudioStreamPlayer3D p => Weg(p.Stream, () => p.Stream = null),
+                _ => 0UL,
+            };
+            if (ton != 0)
+            {
+                toene.Add(ton);
+            }
+        }
+        return toene;
+    }
+
+    // die .NET-Huelle des Tons sofort loslassen, sonst haelt sie ihn bis zum naechsten Aufraeumen fest
+    private static ulong Weg(AudioStream? ton, Action wegnehmen)
+    {
+        if (ton is null)
+        {
+            return 0;
+        }
+        var id = ton.GetInstanceId();
+        wegnehmen();
+        ton.Dispose();
+        return id;
     }
 
     /// <summary>
