@@ -1,4 +1,4 @@
-NEUSTART - Testprogramm 7 (Windows), das ganze Spiel
+NEUSTART - Testprogramm 8 (Windows), das ganze Spiel
 
 Das Spiel ist zum ersten Mal ganz da: drei Welten mit je vier Leveln, das Finale und drei Bonuslevel.
 Bisher hat nur ein Prüfprogramm alle Level durchgespielt. Du bist der erste Mensch, der es wirklich spielt, und auch die Musik

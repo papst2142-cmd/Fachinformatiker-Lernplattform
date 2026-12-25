@@ -35,7 +35,7 @@ internal sealed partial class Anzeige : CanvasLayer
     [Signal]
     public delegate void HaltenGeaendertEventHandler(bool halten);
 
-    private static readonly Color Tuerkis = new("2fd6c8"), Tafelgrund = new(0.03f, 0.06f, 0.13f, 0.94f);
+    private static readonly Color Tuerkis = new("2fd6c8"), Tafelgrund = new(0.03f, 0.06f, 0.13f, 1);
     private readonly StyleBoxFlat _grund = new() { BgColor = new(0.03f, 0.06f, 0.13f, 0.72f) };
     private readonly bool _touch;
     private readonly ArkadeGeraet _geraet = null!;
