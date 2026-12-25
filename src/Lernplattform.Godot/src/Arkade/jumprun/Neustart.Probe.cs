@@ -54,7 +54,8 @@ public sealed partial class Neustart
         _tafelProbe = Wert("--tafel") ?? "";
         _waffeNr = int.TryParse(Wert("--waffe"), out var w) ? w : -1;
         (_alleWaffen, _messen) = (_waffeNr >= 0 || a.Contains("--alle-waffen"), a.Contains("--messen"));
-        if (_abfahrt = a.Contains("--abfahrt"))
+        _abfahrt = a.Contains("--abfahrt");
+        if (_messen)
         {
             // weniger Bildpunkte rechnen: die Auswahl der vereinfachten Modelle haengt nur an der Fenstergroesse
             GetViewport().Scaling3DScale = 0.25f;
