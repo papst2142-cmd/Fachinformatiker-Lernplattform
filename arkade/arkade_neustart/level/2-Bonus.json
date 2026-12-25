@@ -62,6 +62,6 @@
   {"x": 165, "y": 0.8, "anzahl": 8, "dx": 1, "dy": 0}
  ],
  "sprueche": [
-  {"wer": "Ping", "text": "Tomaten, Sonnenlicht, jemand singt. So roch die Station einmal nach zu Hause.", "dauer": 3.8, "x": 3}
+  {"wer": "Ping", "text": "Tomaten, Sonnenlicht, jemand singt. Das war einmal ein Zuhause.", "dauer": 3.8, "x": 3}
  ]
 }

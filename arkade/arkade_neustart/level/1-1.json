@@ -84,6 +84,6 @@
   {"x": 5.6, "y": 0, "breite": 5.0, "zeilen": [{"text": "Laufen", "tasten": ["geh_links", "geh_rechts"]}, {"text": "Springen", "tasten": ["springen"], "klein": "In der Luft gleich noch einmal"}, {"text": "Benutzen", "tasten": ["handeln"]}]}
  ],
  "sprueche": [
-  {"wer": "Dr. Nachtweih", "text": "Wer hat da mein Licht angemacht? Der Fehler sitzt wohl wieder vor dem Bildschirm!", "dauer": 4.5, "nach": "pult1", "holo": 61.5}
+  {"wer": "Dr. Nachtweih", "text": "Wer macht da mein Licht an? Der Fehler sitzt wohl vor dem Bildschirm!", "dauer": 4.5, "nach": "pult1", "holo": 61.5}
  ]
 }

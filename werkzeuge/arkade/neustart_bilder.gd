@@ -519,4 +519,9 @@ func schreibtisch(text: String, fertig: bool) -> void:
 func schluessel() -> void:
 	var stahl := stoff(Color("a9b4c8"), 0, 0.25, 0.9)
 	kasten(Vector3(0.24, 0.09, 1.7), Vector3(-2.5, 0.06, 0.2), stahl, Vector3(0, 18, 0))
-	reifen(0.17, 0.32, Vector3(-2.5 - sin(deg_to_rad(18)) * 0.98, 0.06, 0.2 - cos(deg_to_rad(18)) * 0.98), stahl)
+	# offenes Maul: Kopf mit zwei Backen
+	var kopf := Vector3(-2.5 - sin(deg_to_rad(18)) * 0.95, 0.06, 0.2 - cos(deg_to_rad(18)) * 0.95)
+	kasten(Vector3(0.62, 0.09, 0.26), kopf, stahl, Vector3(0, 18, 0))
+	for seite: float in [-1.0, 1.0]:
+		var weg := Vector3(seite * 0.23, 0, -0.26).rotated(Vector3.UP, deg_to_rad(18))
+		kasten(Vector3(0.17, 0.09, 0.34), kopf + weg, stahl, Vector3(0, 18, 0))

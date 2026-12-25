@@ -100,7 +100,7 @@
   {"x": 204, "y": 0.8, "anzahl": 3, "dx": 1, "dy": 0}
  ],
  "sprueche": [
-  {"wer": "Ping", "text": "NULL und ich. Dasselbe Bauteil, dieselbe Werkbank. Ich wollte immer Geschwister haben.", "dauer": 4.8, "nach": "pult3"},
+  {"wer": "Ping", "text": "NULL und ich: dasselbe Bauteil. Ich wollte immer Geschwister haben.", "dauer": 4.8, "nach": "pult3"},
   {"wer": "Dr. Nachtweih", "text": "Vorsicht, frisch verlegt. Das hier war einmal mein bestes Lager.", "dauer": 4, "nach": "pult2", "holo": 36.9}
  ]
 }

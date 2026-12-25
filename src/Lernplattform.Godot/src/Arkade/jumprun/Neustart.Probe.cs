@@ -142,6 +142,7 @@ public sealed partial class Neustart
         }
     }
 
+    private int _abgefeuert;
     private bool _mitMaus, _linkeMaustaste;
     private float _zeigerWeit;
     private readonly Dictionary<Key, bool> _gedrueckt = [];
@@ -394,14 +395,20 @@ public sealed partial class Neustart
             rechts(false);
             await Warten(0.8);
             Pruefen(womit + ": losgelassen steht die Figur", Math.Abs(_lauf.Vx) < 0.01f && _lauf.AmBoden);
+            // vor einem Pult und solange jemand spricht, ruht das Feuer absichtlich
+            _lauf.X = start;
+            for (var i = 0; i < 600 && _lauf.SpruchNr >= 0; i++)
+            {
+                await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
+            }
             schiessen(true);
-            // ein Schuss lebt nur kurz: laufend nachsehen, nicht nur einmal am Ende
-            var geschossen = false;
+            // die Schuesse zaehlen, nicht nachsehen: vor einer Wand lebt einer kuerzer als ein Bild
+            var vorher = _abgefeuert;
             for (var i = 0; i < 60; i++)
             {
                 await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
-                geschossen |= _lauf.Schuesse.Count > 0;
             }
+            var geschossen = _abgefeuert > vorher;
             Pruefen(womit + ": Schießen schießt", geschossen);
             schiessen(false);
             await Warten(0.1);
@@ -528,7 +535,8 @@ public sealed partial class Neustart
         Pruefen("Belegung: eine Taste laesst sich je Spiel aendern, der Zusammenstoß auf K ist dann weg", vorherK == 1 && BeideAufK().Count == 0);
         // Gegenprobe: der alte Hinweis am Pult, wieder eingeblendet, muss auffallen
         _anzeige.Titel("F: Licht einschalten");
-        await Warten(0.1);
+        // sofort lesen: im Bonuslevel schreibt die Uhr den Titel im naechsten Bild neu
+        EinblendungPruefen();
         Pruefen("Einblendung, Gegenprobe: ein Tastenhinweis über dem Spiel fällt auf", _hinweise > 0);
         _anzeige.Titel(_level.Name);
         await Warten(0.1);

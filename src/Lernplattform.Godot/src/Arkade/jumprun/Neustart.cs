@@ -577,6 +577,7 @@ public sealed partial class Neustart : ArkadeSpiel
             _klang.Spielen(e.Was);
         }
         TrefferMerken(e.Was);
+        _abgefeuert += e.Was == Was.Schuss ? 1 : 0;
         if (e.Was is not (Was.Schuss or Was.Aufprall or Was.Zelle))
         {
             Kontext.Protokoll?.Invoke($"{e.Was} nach {_lauf.Zeit:0.00} s x {_lauf.X:0.0} y {_lauf.Y:0.0}");
