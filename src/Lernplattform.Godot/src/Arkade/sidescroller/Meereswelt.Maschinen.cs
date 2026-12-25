@@ -75,7 +75,7 @@ public sealed partial class Meereswelt
 
     private void VentileZeigen(Regeln r)
     {
-        var schlot = _abschnitt.Kulisse.Ventil == "schlot";
+        var schlot = _abschnitt.Kulisse.Ventil is "schlot" or "spalte";
         var dampf = schlot ? new Color(1.1f, 0.66f, 0.36f, 0.9f) : new Color(0.86f, 0.95f, 1f, 0.8f);
         foreach (var v in r.Ventile.Where(v => Sichtbar(r, v.Meter)))
         {
@@ -123,7 +123,9 @@ public sealed partial class Meereswelt
             }
             else if (b.Zustand == BohrerZustand.Saust)
             {
-                _scharen["bohrer"].Dazu(new Transform3D(new Basis(Vector3.Right, _zeit * 22f), new Vector3(b.X, b.Y, 0)), Colors.White);
+                // Geroell (Abschnitt 19) rollt den Hang hinab, der Bohrer dreht sich um seine Achse
+                var geroell = _abschnitt.Kulisse.Bohrer == "geroell";
+                _scharen[_abschnitt.Kulisse.Bohrer].Dazu(new Transform3D(new Basis(geroell ? Vector3.Back : Vector3.Right, _zeit * (geroell ? 9f : 22f)), new Vector3(b.X, b.Y, 0)), Colors.White);
                 Licht(new Vector3(b.X + 0.1f, b.Y + 0.4f, 0.8f), Warnrot, 2.4f, 0.8f);
                 for (var i = 0; i < 14; i++)
                 {
@@ -142,6 +144,19 @@ public sealed partial class Meereswelt
         const int Striche = 46;
         foreach (var s in r.Stroemungen.Where(s => s.Bis > Mitte(r) - _halb && s.Von < Mitte(r) + _halb))
         {
+            if (_abschnitt.Kulisse.Stroemung == "blasen")
+            {
+                // Gasblasen-Saeulen (Abschnitt 21): steigen vom Grund auf, hellblau ohne Leuchten, so breit wie die Stroemung
+                for (var i = 0; i < 60; i++)
+                {
+                    var a = Mathf.PosMod(Mathf.Sin(i * 57.3f) * 431.7f, 1f);
+                    var t = Mathf.PosMod((_zeit * (0.35f + (a * 0.2f))) + a, 1f);
+                    var x = s.Von + (Mathf.PosMod(i * 0.618f, 1f) * s.Laenge) + (Mathf.Sin((_zeit * 3f) + i) * 0.12f);
+                    var y = _abschnitt.KabelHoehe(x) - 0.5f + (t * 11f);
+                    _scharen["blase"].Dazu(new Transform3D(Basis.FromScale(Vector3.One * (0.08f + (0.12f * t))), new Vector3(x, Mathf.Min(y, r.Decke + 0.8f), -0.6f + (a * 1.4f))), new Color(0.72f, 0.88f, 1f, 0.8f));
+                }
+                continue;
+            }
             var kraft = new Vector3(s.KraftX, s.KraftY, 0);
             var dreh = new Basis(Vector3.Back, Mathf.Atan2(s.KraftY, s.KraftX));
             for (var i = 0; i < Striche; i++)

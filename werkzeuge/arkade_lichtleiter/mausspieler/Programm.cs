@@ -66,7 +66,9 @@ void Tafel(string zeile)
         "Lichtleiter" => endlos && knoepfe.Any(k => k.Text == "Endlosfahrt") ? Knopf("Endlosfahrt") : Knopf(stufe),
         "Signal verloren" => Knopf("Noch einmal"),
         "Das Signal ist durch!" => Knopf("Weiter"),
-        "Signal angekommen!" => endlos ? Knopf("Endlosfahrt") : Knopf("Zurück"),
+        // nach 10 und 20 geht die Reise im naechsten Meer weiter, nach 30 ist sie zu Ende
+        "Signal angekommen!" or "Die Vulkaninsel leuchtet!" => endlos ? Knopf("Endlosfahrt") : Knopf("Weiter"),
+        "Die Stadt ist online!" => endlos ? Knopf("Endlosfahrt") : Knopf("Zurück"),
         "Ende der Endlosfahrt" => Knopf("Zurück"),
         "Pause" => Knopf("Weiter"),
         _ => knoepfe[zufall.Next(knoepfe.Count)],
@@ -128,7 +130,7 @@ while (still.Elapsed.TotalSeconds < 40)
         {
             var t = z.Split(' ');
             var (etappe, zahl) = (int.Parse(t[4], CultureInfo.InvariantCulture), int.Parse(t[5], CultureInfo.InvariantCulture));
-            regeln = new Regeln(etappe > 0 ? Reise.Etappe([.. missionen.Values], etappe, zahl) : missionen[t[1]], ausbau.Werte(ausbau.Zu(t[3]["teile:".Length..].Split(','))), t[2] == "ruhig",
+            regeln = new Regeln(etappe > 0 ? Reise.Etappe([.. missionen.Values], etappe, zahl, t.Length > 8 ? int.Parse(t[8], CultureInfo.InvariantCulture) : Reise.JeMeer) : missionen[t[1]], ausbau.Werte(ausbau.Zu(t[3]["teile:".Length..].Split(','))), t[2] == "ruhig",
                 (int.Parse(t[6], CultureInfo.InvariantCulture), int.Parse(t[7], CultureInfo.InvariantCulture)));
             // die Verzoegerung von Bild und Hand kommt hier noch dazu
             (bot, tafel) = (new Automatik(9), "");

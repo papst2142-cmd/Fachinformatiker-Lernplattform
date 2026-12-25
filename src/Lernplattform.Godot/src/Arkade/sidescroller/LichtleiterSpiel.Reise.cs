@@ -18,6 +18,12 @@ public partial class LichtleiterSpiel
     private int _helligkeit;
     private bool _allesOffen;
     private Kueste? _kueste;
+    /// <summary>Werft (ARK-23 2a): wer ab Abschnitt 11 neu losfaehrt, waehlt erst nacheinander die Teile, die er bis dahin haette; 0 = keine Werft.</summary>
+    private int _werftZiel;
+    /// <summary>Das zuletzt gewaehlte Teil, sein Anbau leuchtet zu Beginn des naechsten Abschnitts auf.</summary>
+    private string _neuerAnbau = "";
+    /// <summary>Bis zu diesem Abschnitt nimmt die laufende Endlosfahrt Landschaften auf.</summary>
+    private int _endlosBis = Reise.JeMeer;
 
     private static int Zufallszahl() => (int)(GD.Randi() & 0x7fffffff);
 
@@ -36,13 +42,34 @@ public partial class LichtleiterSpiel
         reihen.Add([new(_texte["zurueck"], Verlassen)]);
         _anzeige.TafelZeigen(_texte["titel"], [_texte["untertitel"]], false, [.. reihen]);
         var weit = _allesOffen ? Reise.Stationen : Erreicht();
-        _anzeige.KarteZeigen([.. _missionen.Select(m => m.Abschnitt)], _mission, Geschafft, n => n <= weit, MissionWaehlen);
+        _anzeige.KarteZeigen([.. _missionen.Select(m => m.Abschnitt)], _mission, Geschafft, n => n <= weit, MissionWaehlen, MeerWaehlen);
     }
 
-    /// <summary>Faehrt vom gewaehlten Abschnitt an los, noch ohne Ausbauteile.</summary>
+    /// <summary>Blaettert die Seekarte: es gilt der weiteste offene Abschnitt dieses Meers.</summary>
+    private void MeerWaehlen(int meer)
+    {
+        var weit = _allesOffen ? Reise.Stationen : Erreicht();
+        var ziel = Math.Min(weit, (meer + 1) * Reise.JeMeer);
+        if (ziel <= meer * Reise.JeMeer)
+        {
+            return;
+        }
+        MissionWaehlen(_missionen.FindIndex(m => m.Abschnitt.Nummer == ziel));
+        StartTafel();
+    }
+
+    /// <summary>Faehrt vom gewaehlten Abschnitt an los, noch ohne Ausbauteile; ab Abschnitt 11 geht es erst in die Werft.</summary>
     private void Losfahren(bool ruhig)
     {
-        _lauf = new Lauf { Ruhig = ruhig, Nummer = _missionen[_mission].Abschnitt.Nummer, Zufall = Zufallszahl() };
+        var nummer = _missionen[_mission].Abschnitt.Nummer;
+        _lauf = new Lauf { Ruhig = ruhig, Nummer = nummer, Zufall = Zufallszahl() };
+        if (nummer > Reise.JeMeer)
+        {
+            _werftZiel = nummer;
+            _lauf = _lauf with { Nummer = 2, Waehlen = true };
+            TeilWaehlen();
+            return;
+        }
         Neu(ruhig);
     }
 
@@ -79,14 +106,18 @@ public partial class LichtleiterSpiel
 
     private IReadOnlyList<Ausbauteil> Eingebaut => _ausbau.Zu(_lauf.Teile);
 
-    private string EingebautText => string.Format(_texte["eingebaut"], string.Join(", ", Eingebaut.Select(t => t.Name)));
+    private string EingebautText => string.Format(_texte["eingebaut"], string.Join(", ", Eingebaut.GroupBy(t => t.Kennung).Select(g => g.Count() > 1 ? string.Format(_texte["stufe2"], g.First().Name) : g.First().Name)));
 
     /// <summary>Eins von drei Teilen, danach geht es sofort weiter.</summary>
     private void TeilWaehlen()
     {
         var voraus = _missionen.Select(m => m.Abschnitt).Where(a => _etappe > 0 || a.Nummer >= _lauf.Nummer);
-        var angebot = _ausbau.Angebot(_lauf.Teile, voraus, _etappe > 0 ? unchecked((_lauf.Zufall * 31) + _etappe) : _lauf.Wuerfel);
-        List<string> zeilen = _etappe > 0 ? [string.Format(_texte["punkte"], _mit!.Value.Punkte)] : [string.Format(_texte["als_naechstes"], _lauf.Nummer, Station(_lauf.Nummer).Name)];
+        // in der Endlosfahrt gilt die zweite Stufe, sobald das zweite Meer erreicht ist
+        var vor = _etappe > 0 ? (Erreicht() > Reise.JeMeer ? Ausbau.ZweiteStufeAb : 1) : _lauf.Nummer;
+        var angebot = _ausbau.Angebot(_lauf.Teile, voraus, vor, _etappe > 0 ? unchecked((_lauf.Zufall * 31) + _etappe) : _lauf.Wuerfel);
+        List<string> zeilen = _etappe > 0 ? [string.Format(_texte["punkte"], _mit!.Value.Punkte)]
+            : _werftZiel > 0 ? [string.Format(_texte["werft_zeile"], _lauf.Nummer - 1, _werftZiel - 1, _werftZiel, Station(_werftZiel).Name)]
+            : [string.Format(_texte["als_naechstes"], _lauf.Nummer, Station(_lauf.Nummer).Name)];
         if (_lauf.Teile.Count > 0)
         {
             zeilen.Add(EingebautText);
@@ -95,14 +126,27 @@ public partial class LichtleiterSpiel
         {
             zeilen.Add(_texte["teil_frage"]);
         }
-        Tafelknopf[][] knoepfe = angebot.Count == 0 ? [[new(_texte["weiter"], () => Weiterfahren(null))]] : [.. angebot.Select(t => new Tafelknopf[] { new(t.Name, () => Weiterfahren(t), t.Text) })];
-        _anzeige.TafelZeigen(_etappe > 0 ? string.Format(_texte["etappe_geschafft"], _etappe) : _texte["teil_titel"], zeilen, false, knoepfe);
+        Tafelknopf[][] knoepfe = angebot.Count == 0 ? [[new(_texte["weiter"], () => Weiterfahren(null))]] : [.. angebot.Select(t => new Tafelknopf[] { Ausbau.IstZweite(_lauf.Teile, t)
+            ? new(string.Format(_texte["stufe2"], t.Name), () => Weiterfahren(t), t.Text2.Length > 0 ? t.Text2 : string.Format(_texte["stufe2_text"], t.Text)) : new(t.Name, () => Weiterfahren(t), t.Text) })];
+        _anzeige.TafelZeigen(_etappe > 0 ? string.Format(_texte["etappe_geschafft"], _etappe) : _werftZiel > 0 ? _texte["werft"] : _texte["teil_titel"], zeilen, false, knoepfe);
     }
 
     private void Weiterfahren(Ausbauteil? teil)
     {
         var vorher = _ausbau.Werte(Eingebaut).Balken;
         _lauf = teil is null ? _lauf with { Waehlen = false } : _lauf.Mit(teil);
+        if (teil is not null)
+        {
+            // man sieht, was dazugekommen ist: zu Beginn des naechsten Abschnitts dreht sich das Boot kurz, der Anbau leuchtet einmal auf
+            _neuerAnbau = teil.Kennung;
+        }
+        if (_werftZiel > 0 && _lauf.Nummer < _werftZiel)
+        {
+            _lauf = _lauf with { Nummer = _lauf.Nummer + 1, Waehlen = true };
+            TeilWaehlen();
+            return;
+        }
+        _werftZiel = 0;
         if (_etappe > 0)
         {
             // ein Balken mehr gilt sofort, nicht erst ab der naechsten Kiste
@@ -117,18 +161,20 @@ public partial class LichtleiterSpiel
 
     // ---------- Endlosfahrt ----------
 
-    private bool EndlosOffen => _allesOffen || _missionen.Select((m, i) => (m.Abschnitt.Nummer, i)).Any(m => m.Nummer == Reise.Stationen && Geschafft(m.i));
+    private bool EndlosOffen => _allesOffen || _missionen.Select((m, i) => (m.Abschnitt.Nummer, i)).Any(m => m.Nummer == Reise.JeMeer && Geschafft(m.i));
 
     private void EndlosBeginnen()
     {
         (_etappe, _mit) = (1, null);
+        // fest fuer die ganze Fahrt: welche Landschaften sie aufnimmt
+        _endlosBis = _allesOffen ? Reise.Stationen : Erreicht();
         _lauf = new Lauf { Ruhig = true, Zufall = Zufallszahl() };
         EtappeStarten();
     }
 
     private void EtappeStarten()
     {
-        WeltBauen(Reise.Etappe([.. _missionen.Select(m => m.Abschnitt)], _etappe, _lauf.Zufall));
+        WeltBauen(Reise.Etappe([.. _missionen.Select(m => m.Abschnitt)], _etappe, _lauf.Zufall, _endlosBis));
         Neu(true);
     }
 
@@ -181,18 +227,32 @@ public partial class LichtleiterSpiel
         {
             Erfolg(r.Abschnitt.Erfolg);
         }
-        if (Enumerable.Range(1, Reise.Stationen).All(n => Enumerable.Range(0, _missionen.Count).Any(i => _missionen[i].Abschnitt.Nummer == n && Geschafft(i))))
+        // je Meer ein Erfolg, wenn alle seine Abschnitte geschafft sind; „Signal angekommen“ bleibt beim ersten Meer
+        string[] meerErfolge = ["arkade_lichtleiter_signal_angekommen", "arkade_lichtleiter_nordmeer", "arkade_lichtleiter_stadt_online"];
+        for (var meer = 0; meer < meerErfolge.Length; meer++)
         {
-            Erfolg("arkade_lichtleiter_signal_angekommen");
+            if (Enumerable.Range((meer * Reise.JeMeer) + 1, Reise.JeMeer).All(n => Enumerable.Range(0, _missionen.Count).Any(i => _missionen[i].Abschnitt.Nummer == n && Geschafft(i))))
+            {
+                Erfolg(meerErfolge[meer]);
+            }
         }
+        var naechster = _lauf with { Nummer = r.Abschnitt.Nummer + 1, Waehlen = true };
         if (r.Abschnitt.Nummer == Reise.Stationen)
         {
             Ablegen<Lauf>(Reisestand, null);
-            zeilen.Add(_texte["endlos_offen"]);
-            _anzeige.TafelZeigen(_texte["angekommen"], zeilen, false, [new(_texte["endlos"], EndlosBeginnen)], [wieder, karte], [halle]);
+            zeilen.Add(_texte["endlos_alle"]);
+            _anzeige.TafelZeigen(_texte["angekommen_30"], zeilen, false, [new(_texte["endlos"], EndlosBeginnen)], [wieder, karte], [halle]);
             return;
         }
-        var naechster = _lauf with { Nummer = r.Abschnitt.Nummer + 1, Waehlen = true };
+        if (r.Abschnitt.Nummer % Reise.JeMeer == 0)
+        {
+            // Schluss eines Meers: die Reise bleibt liegen, es geht im naechsten Meer weiter
+            ReiseMerken(naechster);
+            zeilen.Add(_texte[r.Abschnitt.Nummer == Reise.JeMeer ? "endlos_offen" : "meer_weiter"]);
+            _anzeige.TafelZeigen(_texte[r.Abschnitt.Nummer == Reise.JeMeer ? "angekommen" : "angekommen_20"], zeilen, false,
+                [new(string.Format(_texte["weiter_nach"], naechster.Nummer, Station(naechster.Nummer).Name), () => Fortsetzen(naechster))], [new(_texte["endlos"], EndlosBeginnen), wieder], [karte, halle]);
+            return;
+        }
         ReiseMerken(naechster);
         _anzeige.TafelZeigen(_texte["geschafft"], zeilen, false, [new(string.Format(_texte["weiter_nach"], naechster.Nummer, Station(naechster.Nummer).Name), () => Fortsetzen(naechster))], [wieder, karte], [halle]);
     }

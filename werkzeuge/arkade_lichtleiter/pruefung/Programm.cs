@@ -1,7 +1,7 @@
 using Lernplattform.GodotSpiel.Arkade.SideScroller;
 using Lichtleiter.Werkzeug;
 
-// Aufruf: dotnet run -- <Paketordner> [<mission>|allgemein|reise|endlos | ruhig|normal <aufzeichnung> [<mission>]]. Mit Mission oder „allgemein“, „reise“, „endlos“ laeuft nur dieser Teil
+// Aufruf: dotnet run -- <Paketordner> [<mission>|allgemein|teile|voll|reise|einzeln|endlos | ruhig|normal <aufzeichnung> [<mission>]]. Mit Mission oder „allgemein“, „reise“, „endlos“ laeuft nur dieser Teil
 // (pruefen.sh laesst alle Teile nebeneinander laufen). Rueckgabe 0 = alles gruen. Mit Aufzeichnung: schreibt die Eingaben
 // des automatischen Spielers fuer --wiedergabe im Spiel.
 var ordner = args[0];
@@ -259,10 +259,21 @@ foreach (var (mission, a) in missionen.Where(m => (teil.Length == 0 || m.Name ==
 }
 
 var reise = new Lichtleiter.Pruefung.Reiseprobe(ordner, [.. missionen.Select(m => m.Abschnitt)], Pruefe);
-if (teil is "" or "reise")
+if (teil is "" or "teile")
 {
     reise.Teile();
+}
+if (teil is "" or "voll")
+{
+    reise.VollAusgebaut();
+}
+if (teil is "" or "reise")
+{
     reise.GanzeReise();
+}
+if (teil is "" or "einzeln")
+{
+    reise.EinzelneTeile();
 }
 if (teil is "" or "endlos")
 {

@@ -341,10 +341,37 @@ public sealed partial class Anzeige : CanvasLayer
     /// Seekarte zwischen Untertitel und Knoepfen der offenen Tafel: eine Station je Abschnitt entlang des Kabels, geschaffte leuchten, noch nicht erreichte sind grau. Gibt es einen
     /// Abschnitt mehrfach (Tag und Nacht), stehen seine Missionen darunter zur Wahl; sonst steht dort sein Name.
     /// </summary>
-    public void KarteZeigen(IReadOnlyList<Abschnitt> missionen, int gewaehlt, Func<int, bool> geschafft, Func<int, bool> offen, Action<int> waehlen)
+    /// <param name="meerWaehlen">Blaettert zu einem der drei Meere (je eine Seite mit zehn Stationen).</param>
+    public void KarteZeigen(IReadOnlyList<Abschnitt> missionen, int gewaehlt, Func<int, bool> geschafft, Func<int, bool> offen, Action<int> waehlen, Action<int> meerWaehlen)
     {
         var m = Mass;
-        var stationen = Enumerable.Range(1, Reise.Stationen).Select(n => Enumerable.Range(0, missionen.Count).Where(i => missionen[i].Nummer == n).ToList()).ToList();
+        var meer = Reise.Meer(missionen[gewaehlt].Nummer);
+        var erste = (meer * Reise.JeMeer) + 1;
+        var stationen = Enumerable.Range(erste, Reise.JeMeer).Select(n => Enumerable.Range(0, missionen.Count).Where(i => missionen[i].Nummer == n).ToList()).ToList();
+        // Kopf der Seite: Name des Meers, zu beiden Seiten ein Pfeil zum Blaettern (nur zu Meeren, die schon offen sind)
+        var kopf = new HBoxContainer { CustomMinimumSize = new Vector2(0, 54 * m) };
+        kopf.AddThemeConstantOverride("separation", (int)(12 * m));
+        foreach (var (richtung, ziel) in new[] { ("‹", meer - 1), ("", meer), ("›", meer + 1) })
+        {
+            if (richtung.Length == 0)
+            {
+                var name = Text(_texte["meer_" + meer], TextGross * m, Hell);
+                (name.SizeFlagsHorizontal, name.VerticalAlignment, name.CustomMinimumSize) = (Control.SizeFlags.ExpandFill, VerticalAlignment.Center, Vector2.Zero);
+                kopf.AddChild(name);
+                continue;
+            }
+            var pfeil = Knopf(richtung, m);
+            pfeil.CustomMinimumSize = new Vector2(70 * m, 54 * m);
+            if (ziel is < 0 or >= Reise.Stationen / Reise.JeMeer || !offen((ziel * Reise.JeMeer) + 1))
+            {
+                (pfeil.Disabled, pfeil.FocusMode, pfeil.Modulate) = (true, Control.FocusModeEnum.None, Colors.Transparent);
+            }
+            else
+            {
+                pfeil.Pressed += () => meerWaehlen(ziel);
+            }
+            kopf.AddChild(pfeil);
+        }
         var karte = new Seekarte(Kasten(new Color(0, 0.1f, 0.16f), 0), Kasten(Colors.White, 0, Form.Rund), [.. stationen.Select(s => s.Any(geschafft))], m);
         var wahl = new HBoxContainer { CustomMinimumSize = new Vector2(0, 54 * m) };
         wahl.AddThemeConstantOverride("separation", (int)(12 * m));
@@ -352,7 +379,7 @@ public sealed partial class Anzeige : CanvasLayer
         for (var i = 0; i < stationen.Count; i++)
         {
             var hier = stationen[i];
-            var b = Knopf((i + 1).ToString(System.Globalization.CultureInfo.InvariantCulture), m);
+            var b = Knopf((erste + i).ToString(System.Globalization.CultureInfo.InvariantCulture), m);
             b.CustomMinimumSize = Vector2.One * Seekarte.Station * m;
             b.Size = b.CustomMinimumSize;
             b.Position = (karte.Ort(i) * m) - (b.Size / 2);
@@ -366,7 +393,7 @@ public sealed partial class Anzeige : CanvasLayer
                 waehlen(hier[0]);
                 Wahl(hier, hier[0]);
             });
-            if (hier.Count == 0 || !offen(i + 1))
+            if (hier.Count == 0 || !offen(erste + i))
             {
                 (b.Disabled, b.FocusMode) = (true, Control.FocusModeEnum.None);
                 b.GetChild<Label>(0).AddThemeColorOverride("font_color", new Color(1, 1, 1, 0.45f));
@@ -375,10 +402,12 @@ public sealed partial class Anzeige : CanvasLayer
         }
         Wahl(stationen.First(s => s.Contains(gewaehlt)), gewaehlt);
         var spalte = _tafel.GetChild(0);
+        spalte.AddChild(kopf);
+        spalte.MoveChild(kopf, 2);
         spalte.AddChild(karte);
-        spalte.MoveChild(karte, 2);
+        spalte.MoveChild(karte, 3);
         spalte.AddChild(wahl);
-        spalte.MoveChild(wahl, 3);
+        spalte.MoveChild(wahl, 4);
 
         void Wahl(List<int> hier, int an)
         {

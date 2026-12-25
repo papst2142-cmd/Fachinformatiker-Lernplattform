@@ -13,6 +13,13 @@ public sealed record Ausbauteil
     public IReadOnlyDictionary<string, Aenderung> Aendert { get; init; } = new Dictionary<string, Aenderung>();
     /// <summary>Nuetzt nur, wo eine dieser Arten noch vorkommt; leer = immer.</summary>
     public string[] Fuer { get; init; } = [];
+    /// <summary>Zweite Stufe (ab Abschnitt 11 waehlbar, Weisung ARK-23 1a): ohne Angabe wirkt das Teil noch einmal halb so stark; bei ganzen Zahlen steht hier, was sie aendert.</summary>
+    public IReadOnlyDictionary<string, Aenderung> Stufe2 { get; init; } = new Dictionary<string, Aenderung>();
+    /// <summary>Text der zweiten Stufe; ohne Angabe der Text der ersten.</summary>
+    public string Text2 { get; init; } = "";
+
+    /// <summary>Was die zweite Stufe zusaetzlich aendert.</summary>
+    public IReadOnlyDictionary<string, Aenderung> Zweite => Stufe2.Count > 0 ? Stufe2 : Aendert.ToDictionary(a => a.Key, a => new Aenderung { Mal = 1 + ((a.Value.Mal - 1) / 2), Plus = a.Value.Plus / 2 });
 }
 
 /// <summary>Erst mal, dann plus.</summary>
@@ -27,6 +34,8 @@ public sealed class Ausbau
 {
     /// <summary>So viele Teile stehen zur Wahl.</summary>
     public const int Wahl = 3;
+    /// <summary>Ab diesem Abschnitt laesst sich ein eingebautes Teil ein zweites Mal waehlen.</summary>
+    public const int ZweiteStufeAb = 11;
 
     private readonly string _werte;
 
@@ -34,49 +43,66 @@ public sealed class Ausbau
     {
         Teile = Daten.Lesen<List<Ausbauteil>>(json);
         _werte = werteJson;
-        if (Teile.Select(t => t.Kennung).Distinct(StringComparer.Ordinal).Count() != Teile.Count || Teile.Any(t => t.Name.Length == 0 || t.Text.Length == 0 || t.Aendert.Count == 0 || !t.Fuer.All(Abschnitt.Arten.Contains)))
+        if (Teile.Select(t => t.Kennung).Distinct(StringComparer.Ordinal).Count() != Teile.Count || Teile.Any(t => t.Name.Length == 0 || t.Text.Length == 0 || t.Aendert.Count == 0 || !t.Fuer.All(Abschnitt.Arten.Contains)
+            || (t.Stufe2.Count > 0) != (t.Text2.Length > 0)))
         {
             throw new InvalidDataException("ausbau.json: Kennung doppelt oder Angaben fehlen");
         }
         // ein Teil mit einer unbekannten Zahl faellt schon beim Laden auf, nicht erst nach der Wahl
         Werte(Teile);
+        Werte([.. Teile, .. Teile]);
     }
 
     public IReadOnlyList<Ausbauteil> Teile { get; }
 
-    /// <summary>Teile zu gespeicherten Kennungen; was es in einem neuen Paketstand nicht mehr gibt, faellt weg.</summary>
+    /// <summary>Teile zu gespeicherten Kennungen (eine Kennung zweimal = zweite Stufe); was es in einem neuen Paketstand nicht mehr gibt, faellt weg.</summary>
     public IReadOnlyList<Ausbauteil> Zu(IEnumerable<string> kennungen) => [.. kennungen.Select(k => Teile.FirstOrDefault(t => t.Kennung == k)).OfType<Ausbauteil>()];
 
     public Werte Werte(IEnumerable<Ausbauteil> eingebaut)
     {
         var alle = JsonNode.Parse(_werte)!.AsObject();
-        foreach (var (name, wie) in eingebaut.SelectMany(t => t.Aendert))
+        var schon = new HashSet<string>(StringComparer.Ordinal);
+        foreach (var (name, wie) in eingebaut.SelectMany(t => schon.Add(t.Kennung) ? t.Aendert : t.Zweite))
         {
             var bisher = alle[name] ?? throw new InvalidDataException($"ausbau.json: „{name}“ gibt es in werte.json nicht");
             // ohne Nullen am Ende: ganze Zahlen bleiben ganz
-            alle[name] = JsonNode.Parse(((bisher.GetValue<decimal>() * wie.Mal) + wie.Plus).ToString("0.####", System.Globalization.CultureInfo.InvariantCulture));
+            var neu = (bisher.GetValue<decimal>() * wie.Mal) + wie.Plus;
+            // eine ganze Zahl bleibt ganz: eine halbe Krabbe gibt es nicht (ausbau.json nennt dafuer eine eigene zweite Stufe)
+            if (decimal.IsInteger(bisher.GetValue<decimal>()) && !decimal.IsInteger(neu) && wie.Mal == 1)
+            {
+                throw new InvalidDataException($"ausbau.json: „{name}“ ist eine ganze Zahl, die zweite Stufe braucht eine eigene Angabe");
+            }
+            alle[name] = JsonNode.Parse(neu.ToString("0.####", System.Globalization.CultureInfo.InvariantCulture));
         }
         return SideScroller.Werte.Lesen(alle.ToJsonString());
     }
 
-    /// <summary>Drei verschiedene Teile, die noch nicht eingebaut sind und auf dem Weg voraus nuetzen (weniger nur, wenn es keine drei mehr gibt).</summary>
+    /// <summary>
+    /// Drei verschiedene Teile, die auf dem Weg voraus nuetzen (weniger nur, wenn es keine drei mehr gibt): bis Abschnitt 10 nur neue, ab 11 auch ein
+    /// eingebautes ein zweites Mal (zweite Stufe), nie ein drittes Mal.
+    /// </summary>
+    /// <param name="nummer">Der Abschnitt, vor dem gewaehlt wird.</param>
     /// <param name="zufall">Gleiche Zahl = gleiches Angebot: neu starten bringt keine andere Auswahl.</param>
-    public IReadOnlyList<Ausbauteil> Angebot(IReadOnlyList<string> eingebaut, IEnumerable<Abschnitt> voraus, int zufall)
+    public IReadOnlyList<Ausbauteil> Angebot(IReadOnlyList<string> eingebaut, IEnumerable<Abschnitt> voraus, int nummer, int zufall)
     {
         var arten = voraus.SelectMany(a => a.Vorkommen).Select(v => v.Art).ToHashSet(StringComparer.Ordinal);
-        var moeglich = Teile.Where(t => !eingebaut.Contains(t.Kennung) && (t.Fuer.Length == 0 || t.Fuer.Any(arten.Contains))).ToArray();
+        var hoechstens = nummer >= ZweiteStufeAb ? 2 : 1;
+        var moeglich = Teile.Where(t => eingebaut.Count(k => k == t.Kennung) < hoechstens && (t.Fuer.Length == 0 || t.Fuer.Any(arten.Contains))).ToArray();
         new Random(zufall).Shuffle(moeglich);
         return [.. moeglich.Take(Wahl)];
     }
+
+    /// <summary>true = dieses Teil ist schon eingebaut, die Wahl waere seine zweite Stufe.</summary>
+    public static bool IstZweite(IReadOnlyList<string> eingebaut, Ausbauteil teil) => eingebaut.Contains(teil.Kennung);
 }
 
 /// <summary>Eine laufende Reise: sie liegt nach jedem Abschnitt im Speicherordner des Spiels und laesst sich spaeter fortsetzen.</summary>
 public sealed record Lauf
 {
     public bool Ruhig { get; init; }
-    /// <summary>Der Abschnitt (1 bis 10), der als naechster dran ist.</summary>
+    /// <summary>Der Abschnitt (1 bis 30), der als naechster dran ist. Staende aus der Zeit mit zehn Abschnitten gelten unveraendert weiter.</summary>
     public int Nummer { get; init; } = 1;
-    /// <summary>Kennungen der eingebauten Teile.</summary>
+    /// <summary>Kennungen der eingebauten Teile; eine Kennung zweimal = zweite Stufe.</summary>
     public IReadOnlyList<string> Teile { get; init; } = [];
     public int Zufall { get; init; }
     /// <summary>Vor dem naechsten Abschnitt steht noch die Wahl eines Teils an.</summary>
@@ -100,24 +126,32 @@ public sealed record Lauf
 /// <summary>Weg durch die Abschnitte und die Endlosfahrt danach.</summary>
 public static class Reise
 {
-    /// <summary>So viele Abschnitte hat die Reise (Konzept, Abschnitt 5).</summary>
-    public const int Stationen = 10;
+    /// <summary>So viele Abschnitte hat die Reise: drei Meere zu je zehn (Weisung ARK-23).</summary>
+    public const int Stationen = 30, JeMeer = 10;
+
+    /// <summary>Das Meer eines Abschnitts: 0 = Kuestenmeer (1 bis 10), 1 = Nordmeer und Feuergrund, 2 = Abgrund und Heimathafen.</summary>
+    public static int Meer(int nummer) => (nummer - 1) / JeMeer;
 
     /// <summary>Etappen der Endlosfahrt: so lang und so viel schneller als die vorige; mit einem grossen Gegner nur halb so viel, seine Arme und Ketten brauchen ihre Zeit.</summary>
     public const float EtappeLang = 150, Schneller = 0.05f, SchnellerGross = 0.025f;
     private const float Anlauf = 18, Auslauf = 6;
 
+    /// <summary>Abschnitte, die die Endlosfahrt aufnimmt, wenn man bis <paramref name="bis"/> gekommen ist: jede erreichte Landschaft, ohne die Bosse (ARK-23 4a).</summary>
+    public static int[] Landschaften(IReadOnlyList<Abschnitt> missionen, int bis) =>
+        [.. missionen.Where(m => m.Nummer <= Math.Max(bis, JeMeer) && !m.Vorkommen.Any(v => v.Art == "boss")).Select(m => m.Nummer).Distinct().Order()];
+
     /// <summary>
-    /// Etappe der Endlosfahrt (1, 2, …) aus den Strecken des Pakets: jede Folge von zehn Etappen kommt in neuer Reihenfolge durch alle zehn Landschaften,
+    /// Etappe der Endlosfahrt (1, 2, …) aus den Strecken des Pakets: jede Folge von Etappen kommt in neuer Reihenfolge durch alle erreichten Landschaften,
     /// jeweils an einer zufaelligen Stelle. Bei den grossen Gegnern beginnt die Etappe kurz vor ihnen; das Knaeuel ist hier kleiner.
     /// </summary>
-    public static Abschnitt Etappe(IReadOnlyList<Abschnitt> missionen, int nummer, int zufall)
+    /// <param name="bis">Der weiteste erreichte Abschnitt; die Endlosfahrt nimmt mindestens die ersten zehn.</param>
+    public static Abschnitt Etappe(IReadOnlyList<Abschnitt> missionen, int nummer, int zufall, int bis = JeMeer)
     {
-        var runde = (nummer - 1) / Stationen;
-        var folge = Enumerable.Range(1, Stationen).ToArray();
+        var folge = Landschaften(missionen, bis);
+        var runde = (nummer - 1) / folge.Length;
         new Random(unchecked((zufall * 31) + runde)).Shuffle(folge);
         var z = new Random(unchecked((zufall * 7919) + nummer));
-        var hier = missionen.Where(m => m.Nummer == folge[(nummer - 1) % Stationen]).ToList();
+        var hier = missionen.Where(m => m.Nummer == folge[(nummer - 1) % folge.Length]).ToList();
         var a = hier[z.Next(hier.Count)];
         var gross = a.Vorkommen.Where(v => v.Art is "anker" or "knaeuel").ToList();
         var (von, lang) = gross.Count == 0 ? (z.NextSingle() * (a.Laenge - EtappeLang), EtappeLang)

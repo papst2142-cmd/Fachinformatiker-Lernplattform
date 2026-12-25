@@ -188,6 +188,9 @@ public partial class LichtleiterSpiel : ArkadeSpiel
         {
             WeltBauen(a);
         }
+        // die Anbauten der eingebauten Teile sitzen sichtbar am Boot; das zuletzt gewaehlte leuchtet zu Beginn einmal auf
+        _welt.Ausbauen(_lauf.Teile, _neuerAnbau);
+        _neuerAnbau = "";
         _regeln = new Regeln(a, _ausbau.Werte(Eingebaut), ruhig, _mit is { } m && _etappe > 1 ? m : null);
         SpielMitschreiben(ruhig);
         (_laeuft, _rest, _schritt, _endeIn) = (true, 0, 0, -1);

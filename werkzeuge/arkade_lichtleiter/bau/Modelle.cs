@@ -3,7 +3,7 @@ using Godot;
 namespace Lichtleiter.Bau;
 
 /// <summary>Alle Modelle des Automatenspiels, selbst gebaut nach Skizze 1 des Konzepts (keine fremden Dateien). Masse in Metern.</summary>
-public static class Modelle
+public static partial class Modelle
 {
     private const string Orange = "#d9822b", Weiss = "#e4e6e4", Dunkel = "#2a2f36", Glas = "#84ecff", Rost = "#8c4030", RostDunkel = "#6d2f26",
         Eisen = "#30353c", Rot = "#ff3b2e", Lila = "#a06bf0";
@@ -57,6 +57,11 @@ public static class Modelle
         yield return ("muffe_neu", new Netz().Mit("#bff6ff", 0.55f).Gedreht(6, (-0.42f, 0.38f), (0.42f, 0.38f)));
         yield return ("blase", new Netz().Mit("#eafcff", 0.5f).Kugel(1f, 0));
         yield return ("funke", new Netz().Mit("#ffe04a", 1f).Kasten(1, 1, 1));
+        // Abschnitte 11 bis 30 und die Anbauten der Ausbauteile (Weisung ARK-23)
+        foreach (var m in Neu().Concat(Anbauten.Alle()))
+        {
+            yield return m;
+        }
     }
 
     /// <summary>Meer, Strand, Hang in drei Stufen, Landestation des Kabels und Leuchtturm.</summary>

@@ -21,7 +21,7 @@ public partial class LichtleiterSpiel
     }
 
     private void SpielMitschreiben(bool ruhig) =>
-        _mitschrift?.WriteLine($"SPIEL {_missionen[_mission].Datei} {(ruhig ? "ruhig" : "normal")} teile:{string.Join(",", _lauf.Teile)} {_etappe} {_lauf.Zufall} {_regeln!.Balken} {_regeln.Punkte}");
+        _mitschrift?.WriteLine($"SPIEL {_missionen[_mission].Datei} {(ruhig ? "ruhig" : "normal")} teile:{string.Join(",", _lauf.Teile)} {_etappe} {_lauf.Zufall} {_regeln!.Balken} {_regeln.Punkte} {_endlosBis}");
 
     /// <summary>Wo der Weltpunkt 0, 0 auf dem Bildschirm liegt und wie viele Bildpunkte ein Meter hat: die Kamera schaut gerade auf die Spielebene.</summary>
     private void BildMitschreiben()

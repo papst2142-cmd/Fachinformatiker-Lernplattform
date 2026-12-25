@@ -135,7 +135,8 @@ public sealed partial class Meereswelt : Node3D
         AddChild(_kamera);
         AddChild(_kabel);
         AddChild(Schilder);
-        _boot.AddChild(Teil("boot"));
+        _rumpf = Teil("boot");
+        _boot.AddChild(_rumpf);
         _schraube.Position = new Vector3(-1.62f, 0, 0);
         _boot.AddChild(_schraube);
         AddChild(_boot);
@@ -164,6 +165,7 @@ public sealed partial class Meereswelt : Node3D
         }
         _scharen["tang"] = new Schar(Netz("tang"), Stoff("tang"), 380, mitForm: true);
         AddChild(_scharen["tang"]);
+        NeueScharen();
         _scharen["licht"] = new Schar(new QuadMesh { Size = Vector2.One }, Stoff("licht"), 72, mitForm: true);
         AddChild(_scharen["licht"]);
         KulisseStellen();
@@ -188,7 +190,8 @@ public sealed partial class Meereswelt : Node3D
             {
                 var x = (z.NextSingle() * laenge) - 40f;
                 var w = z.NextSingle();
-                var tiefe = name switch
+                var neu = NeueKulisseStellen(name, w, z);
+                var tiefe = neu?.Tiefe ?? name switch
                 {
                     "gras" or "kristall" => w < 0.3f ? 0.9f + (z.NextSingle() * 2.2f) : -1f - (z.NextSingle() * 9f),
                     "tang" => -2.2f - (w * 15f),
@@ -202,7 +205,11 @@ public sealed partial class Meereswelt : Node3D
                     // vor einem Bruch waechst nichts: er muss immer zu sehen sein
                     continue;
                 }
-                var gross = name switch
+                if (name == "roehrenwurm" && tiefe > 0 && _abschnitt.Vorkommen.Any(v => v.Art == "bruch" && Mathf.Abs(v.Meter - x) < 2.2f))
+                {
+                    continue;
+                }
+                var gross = neu?.Gross ?? name switch
                 {
                     "fels" => 0.7f + (z.NextSingle() * 1.5f) + (w * w * 1.6f),
                     "saeule" => 0.8f + (z.NextSingle() * 1.1f),
@@ -217,10 +224,11 @@ public sealed partial class Meereswelt : Node3D
                     "gras" => Color.FromHtml(grasFarben[z.Next(grasFarben.Length)]),
                     "kristall" => Color.FromHtml(Leuchtfarben[z.Next(Leuchtfarben.Length)]),
                     "fass" => Color.FromHtml("#c06a3c"),
+                    "eisfels" or "eisberg_fern" or "lavastein" or "roehrenwurm" or "reifen" or "poller" => Colors.White.Lerp(Colors.Gray, z.NextSingle() * 0.2f),
                     _ => Colors.White.Lerp(Colors.Gray, z.NextSingle() * 0.35f),
                 };
                 var dreh = new Basis(Vector3.Up, z.NextSingle() * Mathf.Tau);
-                if (name is "fels" or "fass" && z.Next(3) == 0)
+                if (name is "fels" or "fass" or "eisfels" or "lavastein" && z.Next(3) == 0)
                 {
                     dreh *= new Basis(Vector3.Forward, name == "fass" ? Mathf.Pi / 2 : 0.5f);
                 }
@@ -320,6 +328,9 @@ public sealed partial class Meereswelt : Node3D
         BohrerZeigen(r);
         StroemungZeigen(r);
         KnaeuelZeigen(r);
+        LandschaftZeigen(r, mitte);
+        NeueGefahrenZeigen(r);
+        BossZeigen(r);
         LichterZeigen(dt);
         foreach (var s in _scharen.Values)
         {
@@ -354,7 +365,8 @@ public sealed partial class Meereswelt : Node3D
         }
         foreach (var b in r.Brueche.Where(b => Sichtbar(r, b.Meter)))
         {
-            var ort = AmKabel(b.Meter);
+            // ein frei haengender Bruch schwingt in der Stroemung (Abschnitt 22)
+            var ort = AmKabel(r.BruchX(b));
             if (b.Geflickt)
             {
                 Muffe(ort, true);
@@ -362,7 +374,9 @@ public sealed partial class Meereswelt : Node3D
             }
             // unter geschlossenem Tang sind die Kabelenden dunkel wie das Kabel, sonst verraet ihr Orange das Versteck
             _scharen["bruch"].Dazu(ort, b.Verdeckt ? new Color(0.1f, 0.12f, 0.14f).Lerp(Colors.White, _bueschel[b.Meter]) : Colors.White);
-            if (!b.Zusehen)
+            KrusteZeigen(r, b, ort);
+            // unter der Eiskruste: kein Funke, kein Flackern (Abschnitte 12 und 13)
+            if (!b.Zusehen || b.Vereist)
             {
                 continue;
             }
@@ -382,7 +396,7 @@ public sealed partial class Meereswelt : Node3D
         if (_abschnitt.Laenge < r.Rechts + 6f)
         {
             // das Ziel des Abschnitts: der Verstaerker, bei dem das Signal ankommt
-            _scharen["verstaerker"].Dazu(new Transform3D(Basis.Identity, AmKabel(_abschnitt.Laenge).Origin), Colors.White);
+            _scharen[_abschnitt.Kulisse.Ziel].Dazu(new Transform3D(Basis.Identity, AmKabel(_abschnitt.Laenge).Origin), Colors.White);
             if (r.Ausgang == Ausgang.Geschafft)
             {
                 Licht(AmKabel(_abschnitt.Laenge).Origin + new Vector3(0, 1.2f, 0.9f), Color.FromHtml("#8dffb0"), 7f, 0.8f + (0.2f * Mathf.Sin(_zeit * 5f)));
@@ -401,6 +415,18 @@ public sealed partial class Meereswelt : Node3D
         {
             var offen = r.Brueche.Any(b => b.Verdeckt && b.Meter == m && (b.Zusehen || b.Geflickt)) ? 1f : 0f;
             var auf = _bueschel[m] = Mathf.MoveToward(_bueschel[m], offen, dt * 2.5f);
+            if (_abschnitt.Kulisse.Versteck == "rauch")
+            {
+                // dunkle Rauchschwaden aus den Schwarzen Rauchern liegen darueber; das Echolot zeigt den Bruch, dann ziehen sie nach oben weg
+                for (var i = 0; i < 9; i++)
+                {
+                    var h = Mathf.PosMod(Mathf.Sin((m * 12.99f) + (i * 78.23f)) * 437.5f, 1f);
+                    var zieht = Mathf.SmoothStep(0f, 1f, auf);
+                    var ort = new Vector3(m - 1.4f + (i * 0.35f) + (Mathf.Sin((_zeit * 0.5f) + i) * 0.25f), _abschnitt.KabelHoehe(m) + 0.3f + (h * 0.9f) + (zieht * (2.5f + (h * 2f))), 0.9f + (h * 0.6f));
+                    _scharen["rauch"].Dazu(new Transform3D(new Basis(Vector3.Up, (_zeit * 0.2f) + i).Scaled(Vector3.One * (0.75f + (h * 0.4f)) * (1f - (0.5f * zieht))), ort), Colors.White);
+                }
+                continue;
+            }
             // in der Tiefsee liegt kein Tang darueber, dort ist der Bruch nur erloschen
             for (var i = 0; i < Halme && !_abschnitt.Tiefsee; i++)
             {
@@ -435,7 +461,9 @@ public sealed partial class Meereswelt : Node3D
         var ort = new Vector3(r.BootX + (angedockt ? 0 : weiter), r.BootY + (Mathf.Sin(_zeit * 1.7f) * 0.07f), 0);
         var neigen = Mathf.Clamp(r.BootVY * 0.035f, -0.3f, 0.3f) - Mathf.Clamp(r.BootVX * 0.015f, -0.12f, 0.12f);
         var zittern = lahm ? Mathf.Sin(_zeit * 47f) * 0.08f : 0f;
-        _boot.Transform = new Transform3D(new Basis(Vector3.Up, -0.3f) * new Basis(Vector3.Back, neigen + zittern), ort);
+        // nach der Wahl eines Teils dreht sich das Boot zu Beginn einmal um sich selbst, der neue Anbau leuchtet auf
+        var (drehen, _) = AnbauMoment(r);
+        _boot.Transform = new Transform3D(new Basis(Vector3.Up, -0.3f + drehen) * new Basis(Vector3.Back, neigen + zittern), ort);
         // nach einem Treffer blinkt das Boot, solange es geschuetzt ist
         _boot.Visible = lahm || r.Schutz <= 0 || Mathf.PosMod(_zeit, 0.24f) < 0.16f;
         _schraube.RotateX(dt * (lahm ? 1.5f : 14f + (Mathf.Abs(r.BootVX) * 3f)));
@@ -445,7 +473,7 @@ public sealed partial class Meereswelt : Node3D
             : r.AmNetz is { } netz ? new Vector3(Mathf.Clamp(haengt.X + 0.9f, netz.X - 1.2f, netz.X + 1.2f), Mathf.Clamp(haengt.Y + (Mathf.Sin(_zeit * 9f) * 0.7f), netz.Y - 1.6f, netz.Y + 1.6f), 1f)
             : r is { AmEnde: true, Knaeuel: { } berg } && r.EndeOrt(berg) is var ende ? new Vector3(ende.X + (Mathf.Sin(_zeit * 9f) * 0.12f), ende.Y, 0.5f)
             : r.AmArm is { } m ? new Vector3(m.X + weiter, m.Y + 0.55f, 0)
-            : haengt + new Vector3(0.12f - (r.BootVX * 0.03f), -0.85f, 0);
+            : haengt + new Vector3(0.12f - (r.BootVX * 0.03f), -0.85f - _armZusatz, 0);
         var strecke = ziel - haengt;
         _armLaenge = Mathf.Lerp(_armLaenge, strecke.Length(), Mathf.Min(1f, dt * 14f));
         var runter = -strecke.Normalized();

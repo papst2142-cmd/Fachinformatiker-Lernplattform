@@ -114,5 +114,6 @@
   "ziel": "vulkaninsel",
   "stuecke": [],
   "ventil": "schlot"
- }
+ },
+ "kueste": true
 }
