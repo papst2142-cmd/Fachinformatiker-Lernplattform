@@ -23,7 +23,8 @@ public partial class LernStart
     /// Startet ein Spiel unter dem uebergebenen Knoten und ruft am Ende den Rueckweg; false = konnte nicht starten. Gesetzt von der
     /// Arkade-Grundlage (Paket pruefen und laden, <c>ArkadeLader</c>), sobald sie auf main ist; bis dahin zeigt die Karte den Grund.
     /// </summary>
-    public static Func<ArkadeEintrag, string, Node, Action, bool>? SpielStarten { get; set; }
+    /// EE-W14: angebunden an <see cref="LernArkadeStart.Starten"/> (Lader der Grundlage); Proben duerfen ihn ersetzen.
+    public static Func<ArkadeEintrag, string, Node, Action, bool>? SpielStarten { get; set; } = LernArkadeStart.Starten;
 
     private Control? _arkadeSeite;
     private readonly List<(Control Karte, Button Knopf)> _startKarten = [];
@@ -145,6 +146,34 @@ public partial class LernStart
         return flaeche;
     }
 
+    /// <summary>Buehne des laufenden Spiels (null = kein Spiel) und ihr Rueckweg, fuer die Probe <c>--arkade-start</c>.</summary>
+    private (Control Buehne, Action Rueckweg)? _arkadeLaeuft;
+
+    /// <summary>EE-W14 Probe: Spiel starten wie der Knopf, nach <paramref name="sekunden"/> Bild und Rueckweg, Bild der Liste.</summary>
+    private async Task ArkadeProbe(ArkadeEintrag spiel, string? bild, double sekunden)
+    {
+        SpielStarten_(spiel, ArkadePakete());
+        if (_arkadeLaeuft is not { } laeuft)
+        {
+            GD.Print("LERNPROBE FEHLER arkade probe: " + spiel.Kennung + " startet nicht");
+            return;
+        }
+        await ToSignal(GetTree().CreateTimer(sekunden), SceneTreeTimer.SignalName.Timeout);
+        GD.Print($"LERNPROBE arkade laeuft={spiel.Kennung} knoten={laeuft.Buehne.GetChildCount()} bilder_je_s={Engine.GetFramesPerSecond():0}");
+        if (bild is not null)
+        {
+            GetViewport().GetTexture().GetImage().SavePng(bild + "_5_" + spiel.Kennung + ".png");
+        }
+        laeuft.Rueckweg();
+        await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
+        await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
+        GD.Print("LERNPROBE arkade zurueck liste_sichtbar=" + ArkadeSichtbar + " buehne_frei=" + !IsInstanceValid(laeuft.Buehne));
+        if (bild is not null)
+        {
+            GetViewport().GetTexture().GetImage().SavePng(bild + "_6_zurueck.png");
+        }
+    }
+
     private void SpielStarten_(ArkadeEintrag spiel, string pakete)
     {
         GD.Print("LERNPROBE arkade start=" + spiel.Kennung);
@@ -155,19 +184,25 @@ public partial class LernStart
         // EE-W12 (Nico 15:57): nach dem Spiel zurueck zur Arkade-Liste, dort das naechste Spiel waehlen
         void Rueckweg()
         {
+            if (!IsInstanceValid(buehne) || buehne.IsQueuedForDeletion())
+            {
+                return;   // schon zurueck (Spielende und Probe zugleich)
+            }
+            _arkadeLaeuft = null;
             buehne.QueueFree();
             _arkadeSeite!.Visible = true;
             GD.Print("LERNPROBE arkade ende=" + spiel.Kennung + " seite=arkade");
         }
         if (SpielStarten?.Invoke(spiel, pakete, buehne, Rueckweg) == true)
         {
+            _arkadeLaeuft = (buehne, Rueckweg);
             return;
         }
         buehne.QueueFree();
         _arkadeSeite.Visible = true;
         _arkadeHinweis!.Text = SpielStarten is null
             ? spiel.Titel + " startet, sobald die Arkade-Grundlage in der App ist."
-            : spiel.Titel + " konnte nicht starten.";
+            : LernArkadeStart.LetzterBefund is { Status: not ArkadeStatus.Bereit } befund ? befund.Text : spiel.Titel + " konnte nicht starten.";
         _arkadeHinweis.Visible = true;
         GD.Print("LERNPROBE arkade start_fehlt=" + spiel.Kennung + (SpielStarten is null ? " grund=keine_grundlage" : " grund=start"));
     }

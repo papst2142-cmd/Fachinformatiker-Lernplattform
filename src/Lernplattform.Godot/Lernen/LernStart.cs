@@ -115,6 +115,12 @@ public partial class LernStart : Control
             {
                 Speichern(praefixArkade + "_1b_arkade.png");
             }
+            // EE-W14 Probe: --arkade-start <kennung> startet das Spiel wie der Knopf "Spielen"; nach --arkade-sekunden <s> (Vorgabe 8)
+            // ein Bild (mit --bild) und der Rueckweg zur Arkade-Liste wie nach dem Spielende, dann ein Bild der Liste
+            if (Wert("--arkade-start") is { } kennung && ArkadeListe.Spiele.FirstOrDefault(s => s.Kennung == kennung) is { } spiel)
+            {
+                await ArkadeProbe(spiel, Wert("--bild"), double.Parse(Wert("--arkade-sekunden") ?? "8", CultureInfo.InvariantCulture));
+            }
         }
         var getippt = new TaskCompletionSource();
         // A 1.67.6 (EE-W8 A3): nach "Zurueck" vom Fragen-Lernen zum Startbildschirm oeffnet "Lernen" die Seite wieder (sie bleibt gebaut)
