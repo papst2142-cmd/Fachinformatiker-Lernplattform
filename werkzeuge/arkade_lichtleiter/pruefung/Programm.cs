@@ -52,7 +52,8 @@ if (args.Length >= 3)
 {
     abschnitt = missionen.Single(m => args.Length == 3 ? m == missionen[0] : m.Name == args[3]).Abschnitt;
     var zeilen = new List<string> { args[1] };
-    var spieler = new Automatik();
+    // fuenfte Angabe "ohne-echolot": der Spieler benutzt das Echolot nie (fuer Bilder, in denen Gefahren ungestoert wachsen)
+    var spieler = new Automatik(mitEcholot: !(args.Length > 4 && args[4] == "ohne-echolot"));
     var e = Spiele(args[1] == "ruhig", r =>
     {
         var ein = spieler.Naechste(r);

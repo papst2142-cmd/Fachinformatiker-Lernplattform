@@ -99,13 +99,14 @@ public sealed class Automatik(int reaktion = 15, bool mitEcholot = true, bool ke
             (zx, zy) = (kiste.X, kiste.Y);
         }
         // Bimsbrocken voraus und tiefe Eisfinger: Schallringe darauf
-        if (mitEcholot && !eilig && r.AmArm is null)
+        // ein Eisfinger, der bis ans Kabel gewachsen ist, versperrt den Weg: den zerschlaegt er auch, wenn ein Bruch eilt
+        if (mitEcholot && r.AmArm is null && (!eilig || r.Eisfinger.Any(f => f is { AmKabel: true } && f.X > r.BootX + 1.5f && f.X < zx)))
         {
             var bims = r.AlleBims.Where(b => b is { Weg: false, Wach: true } && b.X > r.BootX + 1.5f && b.X < r.BootX + 9f).Select(b => ((float X, float Y)?)r.BimsOrt(b)).MinBy(p => MathF.Abs(p!.Value.Y - r.BootY) + p!.Value.X);
-            var finger = r.Eisfinger.Where(f => !f.Fertig && f.Laenge > 2f && f.X > r.BootX + 1.5f && f.X < r.BootX + 9f).MinBy(f => f.X);
+            var finger = r.Eisfinger.Where(f => f.Laenge > 2f && f.X > r.BootX + 1.5f && f.X < r.BootX + 9f).MinBy(f => f.X);
             if (finger is not null)
             {
-                (zx, zy, echo, greif) = (finger.X - 4.5f, MathF.Min(r.FingerSpitze(finger) - 0.6f, r.Decke - 0.3f), true, false);
+                (zx, zy, echo, greif) = (finger.X - 4.5f, MathF.Min(MathF.Max(r.BootY, r.FingerSpitze(finger) + 0.6f), r.Decke - 0.3f), true, false);
             }
             else if (bims is { } bo)
             {
@@ -313,7 +314,7 @@ public sealed class Automatik(int reaktion = 15, bool mitEcholot = true, bool ke
                 (zx, greif) = (f.X + (links ? -breit - 0.6f : breit + 0.6f), false);
             }
         }
-        foreach (var f in r.Eisfinger.Where(f => !f.Fertig && MathF.Abs(f.X - r.BootX) < 2.6f && r.BootY > r.FingerSpitze(f) - 1.8f))
+        foreach (var f in r.Eisfinger.Where(f => MathF.Abs(f.X - r.BootX) < 2.6f && r.BootY > r.FingerSpitze(f) - 1.8f))
         {
             (zx, greif) = (f.X + (r.BootX < f.X ? -2.6f : 2.6f), greif && r.AmBruch is not null);
         }

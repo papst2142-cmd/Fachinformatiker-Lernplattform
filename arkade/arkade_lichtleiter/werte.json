@@ -20,7 +20,7 @@
   "punkte_bruch": 100, "punkte_gegner": 50, "punkte_netz": 25, "punkte_anker": 150, "punkte_kabel": 100, "punkte_knaeuel": 500, "punkte_kiste": 75, "punkte_balken": 200,
   "notflicken": 0,
   "fall_warnung": 1.7, "fall_tempo": 11, "fall_breite": 0.45, "container_breite": 1.4,
-  "finger_tempo": 0.55, "finger_rueck": 2.6, "kiel_tempo": 1.0, "kiel_reisst": 5, "kiel_warnung": 2.2,
+  "finger_tempo": 1.1, "finger_pause": 2.5, "kiel_tempo": 1.0, "kiel_reisst": 5, "kiel_warnung": 2.2,
   "bims_tempo": 1.3, "bims_radius": 0.85, "bims_treffer": 2, "koeder_biss": 1.5,
   "sog_umlauf": 5.5, "sog_warnung": 1.2, "sog_an": 1.8, "sog_weite": 6.5, "sog_beruehrt": 1.1, "schraube_tempo": 5, "bagger_tempo": 0.9,
   "boss_frist": 14, "punkte_boss": 1000, "eisberg_reisst": 6, "riss_leuchtet": 3.5, "riss_dunkel": 2.5,

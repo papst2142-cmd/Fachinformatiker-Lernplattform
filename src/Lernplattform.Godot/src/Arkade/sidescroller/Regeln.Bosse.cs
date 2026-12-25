@@ -415,6 +415,9 @@ public sealed partial class Regeln
         Melden(Ereignis.Ausbruch, s.X, oben.Item2);
     }
 
+    /// <summary>So hoch ueber dem Kabel sitzt ein Deckelstein auf der Muendung eines Schlots (Rand oben bei 2,77; der Stein sinkt etwas ein, Weisung ARK-49).</summary>
+    public const float DeckelAufSchlot = 2.9f;
+
     /// <summary>Greifarm am Feuerberg: einen Deckelstein packen oder auf einen dunklen Schlot setzen. true = der Druck ist verbraucht.</summary>
     private bool DeckelGreifen()
     {
@@ -432,7 +435,7 @@ public sealed partial class Regeln
                 Melden(Ereignis.DeckelFaellt, d.X, d.Y);
                 return true;
             }
-            (s.Zu, d.Auf, d.X, d.Y) = (true, s, s.X, KabelY(s.X) + 1.75f);
+            (s.Zu, d.Auf, d.X, d.Y) = (true, s, s.X, KabelY(s.X) + DeckelAufSchlot);
             Punkte += _w.PunkteGegner;
             Melden(Ereignis.SchlotZu, s.X, d.Y);
             return true;
