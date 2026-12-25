@@ -5,12 +5,13 @@ namespace Lernplattform.GodotEngine;
 /// durchsichtigen Haus jedes zweite Pixel weg (Schachbrett 1x1). Die Grafikkarte rechnet Pixel aber in kleinen Bloecken: mit dem
 /// feinen Schachbrett musste sie Haus UND Szene dahinter fast ganz rechnen (Messung P3-15: Bild 144 statt 94 ms). Jetzt fallen
 /// Felder von 4x4 Pixeln im Wechsel weg; ganze Bloecke entfallen, das Bild kostet etwa so viel wie ohne Durchsicht (96 ms).
-/// Die App (Avalonia) bleibt beim Schachbrett 1x1. Ohne Godot (Tests in Lernplattform.Tests).
+/// Die App (Avalonia) bleibt beim Schachbrett 1x1. Ohne Godot (Tests in Lernplattform.Tests). Seit A 1.67.9 ohne discard
+/// (<see cref="OhneDiscard"/>); <see cref="Block"/> mit discard bleibt nur fuer die Gegenprobe <c>--durch-discard</c> (Weg bis A 1.67.8).
 /// </summary>
 public static class DurchRaster
 {
     /// <summary>
-    /// A 1.59.1 (Weisung P12-863 Punkt 1): Zeichen-Rang der Durchsicht-Variante (Godot RenderPriority, -128 = vor allen anderen
+    /// Nur Gegenprobe <c>--durch-discard</c> (seit A 1.67.9). A 1.59.1 (Weisung P12-863 Punkt 1): Zeichen-Rang der Durchsicht-Variante (Godot RenderPriority, -128 = vor allen anderen
     /// undurchsichtigen Flaechen). Ein Programm mit discard laesst die Grafikkarte verdeckte Bildpunkte nicht vorab verwerfen; wird das
     /// durchsichtige Haus zuerst gezeichnet, liegen seine undurchsichtigen Bildpunkte schon in der Tiefe, wenn die Szene dahinter kommt,
     /// und die Grafikkarte verwirft sie dort wieder vorab. Gleiches Bild (Pixelvergleich), nur die Reihenfolge.
@@ -40,109 +41,98 @@ public static class DurchRaster
     }
 
     /// <summary>
-    /// A 1.66.0 (Weisung GU-09, Lenovo: ein durchsichtiges Haus halbiert die Bilder/s): Zeile, die das Programm der Durchsicht-Variante in
-    /// den Schablonenpuffer schreiben laesst. Sie aendert kein Bild (niemand liest den Wert), aber Godot (Compatibility) zeichnet in jedem Bild
-    /// mit einer solchen undurchsichtigen Flaeche zuerst nur die Tiefe aller undurchsichtigen Flaechen (Tiefen-Vorpass,
-    /// <c>used_opaque_stencil</c> in <c>rasterizer_scene_gles3.cpp</c>). Am PC laeuft dieser Vorpass immer; fuer Mali, Adreno, PowerVR und
-    /// Apple schaltet Godot ihn ab (<c>rendering/driver/depth_prepass/disable_for_vendors</c>). Ohne Vorpass rechnet die Grafikkarte in den
-    /// Loechern des Rasters alles, was hinter dem Haus liegt, Schicht fuer Schicht (discard nimmt ihr die fruehe Tiefenpruefung am Haus);
-    /// mit Vorpass rechnet sie je Bildpunkt nur noch die sichtbare Flaeche. Nur in Bildern mit Durchsicht.
+    /// A 1.67.9 (Weisung GU-45br, Nico 25.12.2026 20:53 MEZ "im Kern beheben"): Durchsicht OHNE discard. Bis A 1.67.8 warf das
+    /// Programm der Durchsicht-Variante die Bildpunkte der Felder mit discard weg (<see cref="Block"/>). Lenovo-Bericht A 1.67.8: mit
+    /// Durchsicht steigt die GPU-Zeit von 21-22 auf 30-36 ms, die CPU nur um 1-2 ms, auf jedem der vier Gitter-Wege und im Guckloch;
+    /// die Reihenfolge (Haus zuerst) und der Tiefen-Vorpass aendern daran wenig (bester Weg 83 %). Ein Programm mit discard nimmt
+    /// Grafikchips wie dem Mali die fruehe Tiefenpruefung und das fruehe Verwerfen verdeckter Bildpunkte (Mali: "late ZS",
+    /// Forward Pixel Kill aus) fuer das ganze Haus mit allen seinen Schichten (Aussenwand, Innenwaende, Decken). Jetzt nimmt das
+    /// Haus Godots eigenen Weg fuer Durchsichtiges: das Programm setzt ALPHA (1 = Haus, 0 = Feld frei), Godot zeichnet es damit im
+    /// Durchgang fuer Durchsichtiges NACH allen undurchsichtigen Flaechen (Figur, Strasse, Haeuser dahinter sind dann schon im Bild)
+    /// und mischt: in den freien Feldern bleibt das Bild dahinter, sonst steht das Haus (ALPHA 1 = genau seine Farbe). Kein discard
+    /// mehr im Programm, die Tiefe schreibt das Haus sofort (<c>depth_draw_always</c>, seine eigenen hinteren Waende werden so frueh
+    /// verworfen). In den freien Feldern rechnet das Programm nichts (Rest des Programms im else-Zweig). Gleiche Felder wie bis A 1.67.8
+    /// (<see cref="Weg"/>), gleiches Bild (Bildvergleich <c>bilderprobe.sh durchsicht</c> gegen <c>--durch-discard</c>).
     /// </summary>
-    public const string Vorpass = "stencil_mode write, compare_always, 1;\n";
+    public const string AlphaBlock =
+        "    ALPHA = 1.0;\n" +
+        "    if (uDurch > 0.5 && mod(floor(FRAGCOORD.x * 0.25) + floor(FRAGCOORD.y * 0.25), 2.0) < 0.5) {\n" +
+        "        ALPHA = 0.0;\n" +
+        "    } else {\n";
 
-    /// <summary>Shader-Text mit <see cref="Vorpass"/> direkt nach der Zeile render_mode (einmal; ohne render_mode unveraendert).</summary>
-    public static string MitVorpass(string code)
+    /// <summary>Ende des else-Zweigs von <see cref="AlphaBlock"/>, direkt vor der schliessenden Klammer von fragment().</summary>
+    public const string AlphaEnde = "    }\n";
+
+    /// <summary>
+    /// Shader-Text der Durchsicht ohne discard (<see cref="AlphaBlock"/>): ein vorhandener Raster-Block mit discard (<see cref="AlterBlock"/>,
+    /// <see cref="Block"/>) faellt weg, der ganze Rumpf von fragment() kommt in den else-Zweig, in render_mode wird
+    /// <c>depth_draw_opaque</c> zu <c>depth_draw_always</c> (sonst schriebe Godot im Durchgang fuer Durchsichtiges keine Tiefe, und
+    /// hintere Waende des Hauses ueberdeckten vordere). Ohne fragment() oder bei unpaarigen Klammern unveraendert.
+    /// </summary>
+    public static string OhneDiscard(string code)
     {
-        if (code.Contains(Vorpass, StringComparison.Ordinal))
+        code = code.Replace("\r", "", StringComparison.Ordinal);
+        if (code.Contains(AlphaBlock, StringComparison.Ordinal))
         {
             return code;
         }
-        var a = code.IndexOf("render_mode ", StringComparison.Ordinal);
-        var e = a < 0 ? -1 : code.IndexOf(";\n", a, StringComparison.Ordinal);
-        return e < 0 ? code : code.Insert(e + 2, Vorpass);
-    }
-
-    /// <summary>
-    /// Weisung GU-12 Punkt 2 (Frage 1 = a): braucht dieses Geraet <see cref="Vorpass"/>? Genau dann, wenn Godot den Tiefen-Vorpass abschaltet,
-    /// mit derselben Regel und derselben Liste wie Godot (<c>drivers/gles3/storage/config.cpp</c>, zur Laufzeit gelesen, nicht doppelt
-    /// gepflegt): nur im Compatibility-Weg (Treiber <c>opengl3*</c>; Vulkan, Metal und D3D12 kennen die Liste nicht), wenn
-    /// <c>rendering/driver/depth_prepass/enable</c> aus ist oder der Name des Grafikchips (GL_RENDERER) einen Eintrag aus
-    /// <c>rendering/driver/depth_prepass/disable_for_vendors</c> enthaelt (Gross/klein egal, Leerzeichen am Rand weg, leere Eintraege nicht).
-    /// Am PC (Vorpass laeuft ohnehin) bleibt die Durchsicht-Variante damit wie vor GU-09.
-    /// </summary>
-    public static bool VorpassNoetig(string treiber, string adapter, bool vorpassAn, string liste)
-    {
-        if (!treiber.StartsWith("opengl3", StringComparison.Ordinal))
-        {
-            return false;
-        }
-        if (!vorpassAn)
-        {
-            return true;
-        }
-        foreach (var eintrag in liste.Split(','))
-        {
-            var v = eintrag.Trim();
-            if (v.Length > 0 && adapter.Contains(v, StringComparison.OrdinalIgnoreCase))
-            {
-                return true;
-            }
-        }
-        return false;
-    }
-
-    /// <summary>
-    /// A 1.67.0 (Weisung GU-45f, Nico 21.12.2026 17:40 MEZ: GU-49 Frage 1 a): Guckloch um die Figur. Nur in einem Kreis fester
-    /// Bildgroesse (Radius <c>uLochR</c> als Anteil der Bildhoehe, Mitte <c>uLochMitte</c> in Bildkoordinaten 0..1, je Bild aus der
-    /// Lage der Figur) fallen Felder des Rasters weg; aussen bleibt das Haus voll. Der Preis haengt so am Kreis, nicht an der
-    /// Bildflaeche des Hauses (waechst beim Heranzoomen nicht). Rand weich (<c>uLochWeich</c> = 1): im aeusseren Viertel faellt nur
-    /// jedes vierte Feld weg; hart (0): bis zum Rand das volle Raster. Ohne Vorpass-Zeile (GU-45f Punkt 1).
-    /// </summary>
-    public const string LochUniforms = "uniform vec2 uLochMitte = vec2(0.5, 0.5);\nuniform float uLochR = 1000.0;\nuniform float uLochWeich = 1.0;\n";
-
-    /// <summary>Block des Gucklochs am Anfang von fragment() (ersetzt <see cref="Block"/>).</summary>
-    public const string LochBlock =
-        "    if (uDurch > 0.5) {\n" +
-        "        float lochD = length((SCREEN_UV - uLochMitte) * VIEWPORT_SIZE) / (uLochR * VIEWPORT_SIZE.y);\n" +
-        "        vec2 lochF = floor(FRAGCOORD.xy * 0.25);\n" +
-        "        bool lochRaster = mod(lochF.x + lochF.y, 2.0) < 0.5;\n" +
-        "        bool lochDuenn = mod(lochF.x, 2.0) < 0.5 && mod(lochF.y, 2.0) < 0.5;\n" +
-        "        if (lochD < 1.0 && (lochD < 1.0 - 0.25 * uLochWeich ? lochRaster : lochDuenn)) {\n" +
-        "            discard;\n" +
-        "        }\n" +
-        "    }\n";
-
-    /// <summary>Vorgaben des Gucklochs: Radius als Anteil der Bildhoehe, Rand weich.</summary>
-    public const float LochRadius = 0.22f;
-
-    /// <summary>
-    /// Radius ohne Guckloch (A 1.67.0, Lauf 1705): das Programm ohne Vorpass-Zeile hat den Guckloch-Block immer; ohne Guckloch ist der
-    /// Kreis so gross, dass jeder Bildpunkt weit innen liegt und das volle Raster gilt (gleiche Felder wie <see cref="Block"/>). So
-    /// braucht das Guckloch kein eigenes Programm (vorher 8 Programme mehr vorzuwaermen: der kalte Start war nicht mehr vor dem ersten
-    /// Gehen fertig, ein Bild stand 469/609 ms). Das Guckloch setzt nur den Radius.
-    /// </summary>
-    public const float LochAus = 1000f;
-
-    /// <summary>Shader-Text mit Guckloch statt Raster (aus dem Text mit <see cref="Block"/>, sonst unveraendert).</summary>
-    public static string MitLoch(string code)
-    {
-        code = Einsetzen(code);
-        if (!code.Contains(Block, StringComparison.Ordinal))
-        {
-            return code;
-        }
-        code = code.Replace(Block, LochBlock, StringComparison.Ordinal);
+        code = code.Replace(AlterBlock, "", StringComparison.Ordinal).Replace(Block, "", StringComparison.Ordinal);
         const string Anfang = "void fragment() {\n";
         var a = code.IndexOf(Anfang, StringComparison.Ordinal);
-        return a < 0 ? code : code.Insert(a, LochUniforms);
+        if (a < 0 || RumpfEnde(code, a + Anfang.Length) is not { } ende)
+        {
+            return code;
+        }
+        code = code.Insert(ende, AlphaEnde).Insert(a + Anfang.Length, AlphaBlock);
+        var r = code.IndexOf("render_mode ", StringComparison.Ordinal);
+        var re = r < 0 ? -1 : code.IndexOf(';', r);
+        if (re < 0)
+        {
+            return code;
+        }
+        var zeile = code[r..re];
+        var neu = zeile.Contains("depth_draw_", StringComparison.Ordinal)
+            ? zeile.Replace("depth_draw_opaque", "depth_draw_always", StringComparison.Ordinal).Replace("depth_draw_never", "depth_draw_always", StringComparison.Ordinal)
+            : zeile + ", depth_draw_always";
+        return code[..r] + neu + code[re..];
     }
 
-    /// <summary>Faellt das Pixel (x, y) im Guckloch weg? Gleiche Rechnung wie <see cref="LochBlock"/> (Abstand d zur Mitte in
-    /// Radien).</summary>
-    public static bool LochWeg(int x, int y, double d, bool weich)
+    /// <summary>Index der schliessenden Klammer des Rumpfs, der bei <paramref name="start"/> beginnt (Kommentare zaehlen nicht), sonst null.</summary>
+    private static int? RumpfEnde(string code, int start)
     {
-        var (fx, fy) = (x / Feld, y / Feld);
-        return d < 1 && (d < 1 - (weich ? 0.25 : 0) ? (fx + fy) % 2 == 0 : fx % 2 == 0 && fy % 2 == 0);
+        var tiefe = 1;
+        for (var i = start; i < code.Length; i++)
+        {
+            if (code[i] == '/' && i + 1 < code.Length && code[i + 1] == '/')
+            {
+                var nl = code.IndexOf('\n', i);
+                if (nl < 0)
+                {
+                    return null;
+                }
+                i = nl;
+                continue;
+            }
+            if (code[i] == '/' && i + 1 < code.Length && code[i + 1] == '*')
+            {
+                var ze = code.IndexOf("*/", i + 2, StringComparison.Ordinal);
+                if (ze < 0)
+                {
+                    return null;
+                }
+                i = ze + 1;
+                continue;
+            }
+            if (code[i] == '{')
+            {
+                tiefe++;
+            }
+            else if (code[i] == '}' && --tiefe == 0)
+            {
+                return i;
+            }
+        }
+        return null;
     }
 
     /// <summary>Faellt das Pixel (x, y) bei Durchsicht weg? Gleiche Rechnung wie <see cref="Block"/>.</summary>

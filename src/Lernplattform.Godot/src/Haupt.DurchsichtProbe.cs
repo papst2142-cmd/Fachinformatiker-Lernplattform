@@ -142,78 +142,17 @@ public partial class Haupt
                 if (_dpMit.Count >= DpBilder)
                 {
                     SmDurchsichtGrenzen();
-                    // A 1.66.1 (Weisung GU-29 Punkt 1): danach jeder weitere Weg der Mess-Fassung (DurchWege)
-                    if (DurchWegeJetzt().Wege.Count > 1)
-                    {
-                        (_dpPhase, _dpWeg, _dpBilder, _dpWegErstes) = (4, 1, 0, 0);
-                        _dpWegMs.Clear();
-                        DurchWegeJetzt().Setzen(_dpWeg);
-                    }
-                    else
-                    {
-                        SmDurchsichtEnde();
-                    }
+                    // A 1.66.1 bis A 1.67.8 folgte hier jeder weitere Weg der Mess-Fassung (DurchWege); seit A 1.67.9 (GU-45br) ein Weg
+                    SmDurchsichtEnde();
                 }
-                break;
-            case 4:
-                SmDurchsichtWegTakt(abstand);
                 break;
         }
     }
-
-    /// <summary>A 1.66.1 (GU-29): Bilder je Weg nach dem Wechsel (die ersten <see cref="DpErsteBilder"/> zaehlen als "erstes Bild").</summary>
-    private const int DpWegBilder = 30;
-
-    private int _dpWeg;
-    private double _dpWegErstes, _dpMitte0;
-    private readonly List<double> _dpWegMs = [];
 
     private void SmDurchsichtEnde()
     {
         _dpPhase = 3;
         _durchErzwungen = null;
-    }
-
-    /// <summary>
-    /// A 1.66.1 (Weisung GU-29 Punkt 1): Wechsel auf jeden weiteren Weg der Mess-Fassung, je Weg das erste Bild nach dem Wechsel und
-    /// die Mitte von <see cref="DpWegBilder"/> Bildern. Grenze wie das erste Durchsicht-Bild (Nico GU-29 Nachtrag): erstes Bild nach dem
-    /// Wechsel hoechstens Mitte mit (Weg 1) + <see cref="DpErstesZuschlagMs"/> ms (sonst uebersetzt der Wechsel am Geraet ein Programm
-    /// und die Mess-Fassung selbst wuerde alle 10 s stocken). Am Ende wieder Weg 1.
-    /// </summary>
-    private void SmDurchsichtWegTakt(double abstand)
-    {
-        var w = DurchWegeJetzt();
-        if (++_dpBilder <= DpErsteBilder)
-        {
-            _dpWegErstes = Math.Max(_dpWegErstes, abstand);
-            return;
-        }
-        _dpWegMs.Add(abstand);
-        if (_dpWegMs.Count < DpWegBilder)
-        {
-            return;
-        }
-        var inv = CultureInfo.InvariantCulture;
-        var mitte = DpMitte(_dpWegMs);
-        var name = w.Wege[_dpWeg].Name;
-        GD.Print(string.Create(inv, $"DURCHSICHTPROBE Weg {_dpWeg + 1} ({name}): erstes nach Wechsel {_dpWegErstes:0.0} ms, Mitte {mitte:0.0} ms ({1000 / mitte:0.0} B/s)"));
-        _sm!.Punkt("Durchsicht Weg " + (_dpWeg + 1) + " erstes Bild", _dpWegErstes);
-        _sm.Punkt("Durchsicht Weg " + (_dpWeg + 1) + " Mitte", mitte);
-        var faktor = Arg("--startmessung-grenzen-gegenprobe") ? 0.01 : 1;
-        var grenze = (_dpMitte0 + DpErstesZuschlagMs) * faktor;
-        if (_dpWegErstes > grenze)
-        {
-            _sm.Fehlt(string.Create(inv, $"Grenze: Durchsicht Wegwechsel Weg {_dpWeg + 1} ({name}) erstes Bild {_dpWegErstes:0.0} ms > {grenze:0.0} ms (Mitte mit Weg 1 + {DpErstesZuschlagMs * faktor:0.##} ms)"));
-        }
-        if (++_dpWeg < w.Wege.Count)
-        {
-            (_dpBilder, _dpWegErstes) = (0, 0);
-            _dpWegMs.Clear();
-            w.Setzen(_dpWeg);
-            return;
-        }
-        w.Setzen(0);
-        SmDurchsichtEnde();
     }
 
     private static double DpMitte(List<double> l)
@@ -228,13 +167,12 @@ public partial class Haupt
         var faktor = Arg("--startmessung-grenzen-gegenprobe") ? 0.01 : 1;
         var ohne = DpMitte(_dpOhne);
         var mit = DpMitte(_dpMit);
-        _dpMitte0 = mit;
         _sm!.Punkt("Durchsicht erstes Bild", _dpErstes);
         _sm.Punkt("Durchsicht Mitte ohne", ohne);
         _sm.Punkt("Durchsicht Mitte mit", mit);
         var inv = CultureInfo.InvariantCulture;
         GD.Print(string.Create(inv,
-            $"DURCHSICHTPROBE erstes {_dpErstes:0.0} ms, Mitte ohne {ohne:0.0} ms ({1000 / ohne:0.0} B/s), mit {mit:0.0} ms ({1000 / mit:0.0} B/s), Hausteile {_durchTeile}, Dreiecke {_durchDreiecke}, Vorpass {(VorpassFuerDurchsicht() ? "an" : "aus")}, Aufrufe ohne {DpMitte(_dpAufrufeOhne):0} mit {DpMitte(_dpAufrufeMit):0}, Dreiecke im Bild ohne {DpMitte(_dpDreieckeOhne):0} mit {DpMitte(_dpDreieckeMit):0}"));
+            $"DURCHSICHTPROBE erstes {_dpErstes:0.0} ms, Mitte ohne {ohne:0.0} ms ({1000 / ohne:0.0} B/s), mit {mit:0.0} ms ({1000 / mit:0.0} B/s), Hausteile {_durchTeile}, Dreiecke {_durchDreiecke}, Weg {(DurchDiscard ? "discard" : "ohne discard")}, Aufrufe ohne {DpMitte(_dpAufrufeOhne):0} mit {DpMitte(_dpAufrufeMit):0}, Dreiecke im Bild ohne {DpMitte(_dpDreieckeOhne):0} mit {DpMitte(_dpDreieckeMit):0}"));
         var grenzeErstes = (mit + DpErstesZuschlagMs) * faktor;
         if (_dpErstes > grenzeErstes)
         {

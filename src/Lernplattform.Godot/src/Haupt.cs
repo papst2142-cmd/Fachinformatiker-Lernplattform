@@ -65,8 +65,6 @@ public partial class Haupt : StadtBild
         GodotEnde.VorDemEnde += TonEnde;
         // Patch 2a (SL 631): Controller abgezogen = alles los
         Input.JoyConnectionChanged += ControllerVerbindung;
-        // A 1.67.8 (Weisung GU-45bo): GPU-Zeit unter OpenGL ES fuer die Messung der Durchsicht (Haupt.GpuUhr.cs)
-        GpuUhrStarten();
         if (AustauschStart())
         {
             return;
@@ -512,7 +510,6 @@ public partial class Haupt : StadtBild
             _laufend.Bild(abstand, gpu, cpu, dreiecke, aufrufe, aufrufeGesamt, schattenAufrufe);
         }
         BildLogSchritt(jetzt, abstand, Stopwatch.GetElapsedTime(_logikAb).TotalMilliseconds, cpu, gpu);
-        DurchWegTakt(abstand, GpuFuerMessung(gpu), cpu, aufrufe); // A 1.66.1 (Weisung GU-29 Punkt 1): Mess-Fassung der Durchsicht; A 1.67.8 GPU-Uhr
         FotoSchritt();
         GrafikwegSchritt(jetzt, abstand, gpu, cpu, dreiecke, aufrufe);
         AnpassungTakt(jetzt, abstand, gpu); // Umstieg Godot GU-02 L5

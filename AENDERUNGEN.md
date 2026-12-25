@@ -1,5 +1,13 @@
 # Änderungen
 
+## A 1.67.9
+Verbesserung: das Durchsehen durch Häuser ist neu gebaut, die Messungen dafür sind wieder entfernt.
+
+- Steht ein Haus zwischen Kamera und Spielfigur, wird es wie bisher gitterartig durchsichtig. Das Gitter sieht genauso aus wie vorher, wird aber auf eine andere Art gezeichnet: die Grafik rechnet das Haus jetzt so, wie es die Spiel-Engine Godot für Durchsichtiges vorsieht, statt einzelne Bildpunkte wegzuwerfen. Das soll Tablets und Handys mit schwächerer Grafik beim Durchsehen weniger ausbremsen.
+- Die zusätzlichen Messungen der Version A 1.67.8 (Grafik-Zeit je Bild, wechselnde Zeichenarten beim Durchsehen, die Anzeige „Messung Durchsicht“ oben im Bild) sind entfernt. Sie haben das Spiel selbst gebremst.
+- Ohne Durchsicht läuft das Spiel damit wieder wie in A 1.67.7.
+- Lernstand und Spielstände bleiben erhalten.
+
 ## A 1.67.8
 Messversion: das Spiel misst jetzt genauer, was das Durchsehen durch Häuser auf dem Tablet kostet.
 

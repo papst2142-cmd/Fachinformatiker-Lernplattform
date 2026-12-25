@@ -27,8 +27,8 @@ public sealed class GodotBildLog
         + CpuZeichnen + " = CPU-Zeit, die Godot für das Zeichnen des Bilds braucht (Grafiktreiber, Aufträge an die Grafikkarte)";
 
     /// <summary>
-    /// A 1.67.2 (Weisung GU-45al Punkt 3): Grenze der Datei. Fasst den festen Kopf (alle Durchsicht-Wege mit Streuung, Zeitbuch,
-    /// Eingabe-Messung, rund 25 KB), die langsamsten Bilder und gut drei Minuten Zeilen je 10 s; laengere Runden verlieren wie
+    /// A 1.67.2 (Weisung GU-45al Punkt 3): Grenze der Datei. Fasst den festen Kopf (Zeitbuch, Eingabe-Messung, Monitore;
+    /// bis A 1.67.8 auch die Durchsicht-Wege, rund 25 KB), die langsamsten Bilder und gut drei Minuten Zeilen je 10 s; laengere Runden verlieren wie
     /// bisher die aeltesten Zeilen je 10 s zuerst. Bis A 1.67.1 galten die 16 KB der App (Bericht nach Weg 1 abgeschnitten).
     /// </summary>
     public const int DateiMax = 64 * 1024;
@@ -109,18 +109,9 @@ public sealed class GodotBildLog
     /// </summary>
     public string? Bewegtes { get; set; }
 
-    /// <summary>A 1.59.1 (Sammelliste 579): GPU-Zeit mit und ohne durchsichtiges Haus.</summary>
-    public DurchsichtGpu Durchsicht { get; } = new();
-
-    /// <summary>A 1.63.0 (P12-900 Punkt 1b): je 10-s-Abschnitt Anteil der Bilder mit Durchsicht, Hausteile/Dreiecke, B/s mit und ohne.</summary>
-    public DurchsichtAbschnitte DurchsichtJe10s { get; } = new();
-
     /// <summary>Welle A 1.58.0: Text der Zeile "Bewegtes ms" (Werte in ms).</summary>
     public static string BewegtesZeile(double mitte, double p95, long bilder) => string.Create(CultureInfo.InvariantCulture,
         $"Bewegtes ms (Zug, Schranken, Verkehr je Bild, ganze Runde): Mitte {mitte:0.000}, 95 % {p95:0.000} ({bilder} Bilder)");
-
-    /// <summary>A 1.66.1 (Weisung GU-29 Punkt 1): Zeilen der Mess-Fassung der Durchsicht (<see cref="DurchWege.Zeilen"/>).</summary>
-    public IReadOnlyList<string> DurchWegeZeilen { get; set; } = [];
 
     /// <summary>A 1.67.2 (Weisung GU-45al Punkt 2): Zeilen der Eingabe-Messung (<see cref="Eingabemessung.Zeilen"/>).</summary>
     public IReadOnlyList<string> EingabeZeilen { get; set; } = [];
@@ -210,16 +201,6 @@ public sealed class GodotBildLog
         {
             _zeiten.Probe.Add(b);
         }
-        if (Durchsicht.Zeile() is { } d)
-        {
-            _zeiten.Probe.Add(d);
-        }
-        if (DurchsichtJe10s.Zeile() is { } dz)
-        {
-            _zeiten.Probe.Add(dz);
-        }
-        // A 1.66.1 (Weisung GU-29 Punkt 1): je Weg der Mess-Fassung eine eigene Zeile
-        _zeiten.Probe.AddRange(DurchWegeZeilen);
         // A 1.66.1 (Weisung GU-29 Punkt 2): Zerlegung der langsamen Bilder der ersten 30 s im Spiel
         _zeiten.Probe.AddRange(ZeitbuchZeilen);
         if (MessSchalterZeile() is { } m)
@@ -240,57 +221,6 @@ public sealed class GodotBildLog
         _zeiten.Probe.AddRange(MonitorZeilen);
         return _zeiten.Text();
     }
-}
-
-/// <summary>
-/// A 1.59.1 (Weisung P12-863 Punkt 1, Sammelliste 579): GPU-Zeit je Bild getrennt nach "ein Haus ist gerade durchsichtig" und
-/// "keins", gemessen auf dem Geraet selbst (der Container rechnet ohne Mali und zeigt den Einbruch nicht). Steht als Zeile im
-/// Problembericht (godot_bilder.log), Wert und Gegenprobe aus demselben Spiel. Haeufigkeit in Schritten von 0,1 ms bis 250 ms.
-/// </summary>
-public sealed class DurchsichtGpu
-{
-    public const double Schritt = 0.1, Bis = 250;
-    private readonly long[] _mit = new long[(int)(Bis / Schritt) + 1], _ohne = new long[(int)(Bis / Schritt) + 1];
-    private long _nMit, _nOhne;
-
-    /// <summary>Ein Bild: war ein Haus durchsichtig, GPU-Zeit (unter 0 = nicht messbar, zaehlt nicht).</summary>
-    public void Aufnehmen(bool durchsicht, double gpuMs)
-    {
-        if (gpuMs <= 0)
-        {
-            return;
-        }
-        var i = (int)Math.Min(Math.Round(gpuMs / Schritt), _mit.Length - 1);
-        if (durchsicht)
-        {
-            _mit[i]++;
-            _nMit++;
-        }
-        else
-        {
-            _ohne[i]++;
-            _nOhne++;
-        }
-    }
-
-    private static double Anteil(long[] h, long n, double anteil)
-    {
-        var ziel = (long)Math.Ceiling(n * anteil);
-        long summe = 0;
-        for (var i = 0; i < h.Length; i++)
-        {
-            summe += h[i];
-            if (summe >= Math.Max(1, ziel))
-            {
-                return i * Schritt;
-            }
-        }
-        return Bis;
-    }
-
-    /// <summary>Zeile fuer den Bericht oder null (kein Bild mit Durchsicht).</summary>
-    public string? Zeile() => _nMit == 0 ? null : string.Create(CultureInfo.InvariantCulture,
-        $"Durchsicht GPU ms: mit Mitte {Anteil(_mit, _nMit, 0.5):0.0}, 95 % {Anteil(_mit, _nMit, 0.95):0.0} ({_nMit} Bilder); ohne Mitte {(_nOhne == 0 ? 0 : Anteil(_ohne, _nOhne, 0.5)):0.0}, 95 % {(_nOhne == 0 ? 0 : Anteil(_ohne, _nOhne, 0.95)):0.0} ({_nOhne} Bilder)");
 }
 
 /// <summary>
@@ -380,118 +310,6 @@ public static class GodotBerichtTeil
             ? bilder.TrimEnd('\n')
             : "Bildzeiten des Godot-Teils: noch keine (erst nach einer Runde in der neuen Darstellung)");
         return z;
-    }
-}
-
-/// <summary>
-/// A 1.63.0 (Weisung P12-900 Punkt 1b, Nico: Einbruch bei Durchsicht am Lenovo): je 10-s-Abschnitt (Zeit wie die Bildzeiten) mit
-/// mindestens einem Bild mit Durchsicht: Anteil dieser Bilder, groesste Zahl durchsichtiger Hausteile (Flaechen) und ihrer Dreiecke,
-/// Bilder je Sekunde mit und ohne Durchsicht getrennt (Bilder durch ihre Abstaende). Abschnitte ohne Durchsicht stehen nicht da.
-/// </summary>
-public sealed class DurchsichtAbschnitte
-{
-    /// <summary>So viele Abschnitte stehen hoechstens im Bericht (die ersten fallen weg, die Zahl steht dabei).</summary>
-    public const int Max = 60;
-
-    private readonly struct Abschnitt
-    {
-        public readonly double Ab;
-        public readonly int Mit, Ohne, Teile, Dreiecke, GpuMit, GpuOhne;
-        public readonly double MsMit, MsOhne, GpuMsMit, GpuMsOhne, Anteil;
-
-        public Abschnitt(double ab, int mit, int ohne, double msMit, double msOhne, int teile, int dreiecke,
-            int gpuMit, int gpuOhne, double gpuMsMit, double gpuMsOhne, double anteil)
-        {
-            (Ab, Mit, Ohne, MsMit, MsOhne, Teile, Dreiecke) = (ab, mit, ohne, msMit, msOhne, teile, dreiecke);
-            (GpuMit, GpuOhne, GpuMsMit, GpuMsOhne, Anteil) = (gpuMit, gpuOhne, gpuMsMit, gpuMsOhne, anteil);
-        }
-    }
-
-    private readonly List<Abschnitt> _fertig = [];
-    private int _weg;
-    private double _ab = -1, _msMit, _msOhne, _gpuMsMit, _gpuMsOhne, _anteil;
-    private int _mit, _ohne, _teile, _dreiecke, _gpuMit, _gpuOhne;
-
-    private Abschnitt Laufend() => new(_ab, _mit, _ohne, _msMit, _msOhne, _teile, _dreiecke, _gpuMit, _gpuOhne, _gpuMsMit, _gpuMsOhne, _anteil);
-
-    /// <summary>Ein Bild: Zeit (s), Abstand zum vorigen (ms), durchsichtige Hausteile und ihre Dreiecke (0 = keine Durchsicht).
-    /// A 1.67.0 (Weisung GU-45a, Einbruch beim Heranzoomen): dazu die GPU-Zeit des Bilds (ms, 0 = nicht gemessen) und der Anteil
-    /// der durchsichtigen Haeuser an der Bildflaeche (0 bis 1); im Bericht GPU-Mitte mit/ohne und der hoechste Anteil je Abschnitt.</summary>
-    public void Aufnehmen(double zeitS, double abstandMs, int teile, int dreiecke, double gpuMs = 0, double anteil = 0)
-    {
-        if (_ab < 0)
-        {
-            _ab = Math.Floor(zeitS / BildZeiten.FensterSekunden) * BildZeiten.FensterSekunden;
-        }
-        while (zeitS - _ab >= BildZeiten.FensterSekunden)
-        {
-            Abschliessen();
-            _ab += BildZeiten.FensterSekunden;
-        }
-        if (abstandMs <= 0)
-        {
-            return;
-        }
-        if (teile > 0)
-        {
-            _mit++;
-            _msMit += abstandMs;
-            _teile = Math.Max(_teile, teile);
-            _dreiecke = Math.Max(_dreiecke, dreiecke);
-            _anteil = Math.Max(_anteil, anteil);
-            if (gpuMs > 0)
-            {
-                _gpuMit++;
-                _gpuMsMit += gpuMs;
-            }
-        }
-        else
-        {
-            _ohne++;
-            _msOhne += abstandMs;
-            if (gpuMs > 0)
-            {
-                _gpuOhne++;
-                _gpuMsOhne += gpuMs;
-            }
-        }
-    }
-
-    private void Abschliessen()
-    {
-        if (_mit > 0)
-        {
-            _fertig.Add(Laufend());
-            if (_fertig.Count > Max)
-            {
-                _fertig.RemoveAt(0);
-                _weg++;
-            }
-        }
-        (_mit, _ohne, _msMit, _msOhne, _teile, _dreiecke) = (0, 0, 0, 0, 0, 0);
-        (_gpuMit, _gpuOhne, _gpuMsMit, _gpuMsOhne, _anteil) = (0, 0, 0, 0, 0);
-    }
-
-    /// <summary>Zeile fuer den Bericht (abgeschlossene Abschnitte und der laufende) oder null (nie Durchsicht).</summary>
-    public string? Zeile()
-    {
-        var alle = new List<Abschnitt>(_fertig);
-        if (_mit > 0)
-        {
-            alle.Add(Laufend());
-        }
-        if (alle.Count == 0)
-        {
-            return null;
-        }
-        static string Bs(int n, double ms) => n == 0 || ms <= 0 ? "-" : (n * 1000.0 / ms).ToString("0.0", CultureInfo.InvariantCulture);
-        static string Ms(int n, double ms) => n == 0 ? "-" : (ms / n).ToString("0.0", CultureInfo.InvariantCulture);
-        // A 1.67.0 (GU-45a): GPU-Mitte mit/ohne und Bildanteil nur, wo gemessen (Bericht vor A 1.67.0 und Tests ohne Werte unveraendert)
-        static string Zusatz(Abschnitt a) => (a.GpuMit + a.GpuOhne > 0 ? $", GPU mit {Ms(a.GpuMit, a.GpuMsMit)} ohne {Ms(a.GpuOhne, a.GpuMsOhne)} ms" : "")
-            + (a.Anteil > 0 ? string.Create(CultureInfo.InvariantCulture, $", Bildanteil bis {100 * a.Anteil:0} %") : "");
-        var teile = alle.Select(a => string.Create(CultureInfo.InvariantCulture,
-            $"{TimeSpan.FromSeconds(a.Ab):hh\\:mm\\:ss} {100.0 * a.Mit / (a.Mit + a.Ohne):0} % ({a.Mit} von {a.Mit + a.Ohne} Bildern), {a.Teile} Hausteile, {a.Dreiecke} Dreiecke, B/s mit {Bs(a.Mit, a.MsMit)} ohne {Bs(a.Ohne, a.MsOhne)}{Zusatz(a)}"));
-        return "Durchsicht je 10 s" + (_weg > 0 ? $" (die ersten {_weg} weggelassen)" : "") + ": " + string.Join("; ", teile);
     }
 }
 
