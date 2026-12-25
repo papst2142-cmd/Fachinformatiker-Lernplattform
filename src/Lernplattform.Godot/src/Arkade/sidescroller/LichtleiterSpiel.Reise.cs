@@ -106,7 +106,20 @@ public partial class LichtleiterSpiel
 
     private IReadOnlyList<Ausbauteil> Eingebaut => _ausbau.Zu(_lauf.Teile);
 
-    private string EingebautText => string.Format(_texte["eingebaut"], string.Join(", ", Eingebaut.GroupBy(t => t.Kennung).Select(g => g.Count() > 1 ? string.Format(_texte["stufe2"], g.First().Name) : g.First().Name)));
+    /// <summary>
+    /// Uebersicht der eingebauten Teile als kleine Tafel (ARK-54): je Teil Symbol, Stufenpunkte und Name, voll ausgebaut in Gold, darueber die Gesamtzahl.
+    /// Nur bei der Teile-Wahl (Nico 20:16: waehrend des Spiels nicht).
+    /// </summary>
+    private Func<float, float, Control>? EingebautTafel()
+    {
+        if (_lauf.Teile.Count == 0)
+        {
+            return null;
+        }
+        var teile = Eingebaut.GroupBy(t => t.Kennung).Select(g => (g.Key, g.First().Name, Math.Min(2, g.Count()))).ToList();
+        var kopf = string.Format(_texte["ausbau_stand"], teile.Count, _ausbau.Teile.Count, teile.Count(t => t.Item3 >= 2));
+        return (m, breite) => new Teiletafel(teile, kopf, m, breite, Color.FromHtml("#2fe0fa"));
+    }
 
     /// <summary>Eins von drei Teilen, danach geht es sofort weiter.</summary>
     private void TeilWaehlen()
@@ -118,17 +131,13 @@ public partial class LichtleiterSpiel
         List<string> zeilen = _etappe > 0 ? [string.Format(_texte["punkte"], _mit!.Value.Punkte)]
             : _werftZiel > 0 ? [string.Format(_texte["werft_zeile"], _lauf.Nummer - 1, _werftZiel - 1, _werftZiel, Station(_werftZiel).Name)]
             : [string.Format(_texte["als_naechstes"], _lauf.Nummer, Station(_lauf.Nummer).Name)];
-        if (_lauf.Teile.Count > 0)
-        {
-            zeilen.Add(EingebautText);
-        }
         if (angebot.Count > 0)
         {
             zeilen.Add(_texte["teil_frage"]);
         }
         Tafelknopf[][] knoepfe = angebot.Count == 0 ? [[new(_texte["weiter"], () => Weiterfahren(null))]] : [.. angebot.Select(t => new Tafelknopf[] { Ausbau.IstZweite(_lauf.Teile, t)
             ? new(string.Format(_texte["stufe2"], t.Name), () => Weiterfahren(t), t.Text2.Length > 0 ? t.Text2 : string.Format(_texte["stufe2_text"], t.Text)) : new(t.Name, () => Weiterfahren(t), t.Text) })];
-        _anzeige.TafelZeigen(_etappe > 0 ? string.Format(_texte["etappe_geschafft"], _etappe) : _werftZiel > 0 ? _texte["werft"] : _texte["teil_titel"], zeilen, false, knoepfe);
+        _anzeige.TafelZeigen(_etappe > 0 ? string.Format(_texte["etappe_geschafft"], _etappe) : _werftZiel > 0 ? _texte["werft"] : _texte["teil_titel"], zeilen, EingebautTafel(), false, knoepfe);
     }
 
     private void Weiterfahren(Ausbauteil? teil)
@@ -185,11 +194,8 @@ public partial class LichtleiterSpiel
 
     private void PauseTafel(string grund)
     {
+        // die eingebauten Teile zeigt nur die Teile-Wahl (ARK-54, Nico 20:16)
         List<string> zeilen = grund.Length > 0 ? [grund] : [];
-        if (_lauf.Teile.Count > 0)
-        {
-            zeilen.Add(EingebautText);
-        }
         _anzeige.TafelZeigen(_texte["pause"], zeilen, mitBedienung: !Kontext.Touch,
             [new(_texte["weiter"], Weiter)],
             [_etappe > 0 ? new(_texte["endlos_neu"], () => { EndlosMerken(); EndlosBeginnen(); }) : new(_texte["neu"], () => Neu(_regeln!.Ruhig))],

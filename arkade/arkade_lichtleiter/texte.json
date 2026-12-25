@@ -21,7 +21,7 @@
   "teil_titel": "Ein Teil für dein Boot",
   "teil_frage": "Wähle eins, es bleibt bis zum Ende der Reise.",
   "als_naechstes": "Als Nächstes: {0} {1}",
-  "eingebaut": "Eingebaut: {0}",
+  "ausbau_stand": "Eingebaut: {0} von {1} Teilen · {2} voll ausgebaut",
   "hell_normal": "Helligkeit: normal",
   "hell_mehr": "Helligkeit: heller",
   "hell_viel": "Helligkeit: sehr hell",

@@ -238,7 +238,11 @@ public sealed partial class Anzeige : CanvasLayer
     // ---------- Tafeln ----------
 
     /// <param name="reihen">Knoepfe von oben nach unten; mehrere in einer Reihe teilen sich ihre Breite.</param>
-    public void TafelZeigen(string titel, IReadOnlyList<string> zeilen, bool mitBedienung, params Tafelknopf[][] reihen)
+    public void TafelZeigen(string titel, IReadOnlyList<string> zeilen, bool mitBedienung, params Tafelknopf[][] reihen) =>
+        TafelZeigen(titel, zeilen, null, mitBedienung, reihen);
+
+    /// <param name="zusatz">Steht unter den Zeilen, vor den Knoepfen (die Uebersicht der eingebauten Teile bei der Teile-Wahl, ARK-54).</param>
+    public void TafelZeigen(string titel, IReadOnlyList<string> zeilen, Func<float, float, Control>? zusatz, bool mitBedienung, params Tafelknopf[][] reihen)
     {
         foreach (var k in _tafel.GetChildren())
         {
@@ -255,6 +259,10 @@ public sealed partial class Anzeige : CanvasLayer
         foreach (var z in zeilen)
         {
             spalte.AddChild(Text(z, TextGross * m, Colors.White));
+        }
+        if (zusatz is not null)
+        {
+            spalte.AddChild(zusatz(m, Breite * m));
         }
         if (mitBedienung)
         {
