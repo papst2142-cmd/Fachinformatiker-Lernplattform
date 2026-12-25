@@ -251,4 +251,38 @@ public sealed class ArkadeWachtBesitzTests
         Assert.NotNull(boss.Fund);
         Assert.All(Enumerable.Range(1, 300).Select(z => WachtBeute.Fund(WachtZufall.Aus(z), 15)), f => Assert.Equal(f.Ruestung, f.Gewicht is not null));
     }
+
+    /// <summary>Weisung ARK-36 Fund 1: die Klammer im Wertefeld nennt nur vorhandene Teile, die Summe ist dieselbe wie in der Leiste.</summary>
+    [Fact]
+    public void Wertefeld_NenntNurVorhandeneTeile_SummeGleichLeiste()
+    {
+        var b = new WachtBesitz();
+        b.SteinDazu(WachtStein.Mittel);
+        Assert.True(b.Einsetzen(WachtStein.Mittel, true));
+        Assert.Equal([("teil_grund", 10), ("teil_steine", WachtBesitz.SchwertStein(WachtStein.Mittel))], b.SchadenAnteile.Teile(10));
+        Assert.Equal(b.MehrSchaden, b.SchadenAnteile.Summe);
+
+        // mit Fund und Staerkung: alle drei Teile, Summe weiter gleich
+        b.Aufnehmen(Klinge);
+        b.Anlegen(0);
+        b.AscheDazu(100);
+        Assert.True(b.Staerken(WachtStaerkung.Art.Klinge, amFeuer: true));
+        Assert.Equal(["teil_grund", "teil_fund", "teil_steine", "teil_feuer"], b.SchadenAnteile.Teile(10).Select(t => t.Schluessel));
+        Assert.Equal(Klinge.Staerke + WachtBesitz.SchwertStein(WachtStein.Mittel) + WachtBesitz.KlingeJeStufe, b.MehrSchaden);
+
+        // leer: nur der Grund
+        Assert.Equal([("teil_grund", 3)], new WachtBesitz().HeilungAnteile.Teile(3));
+        Assert.Equal([("teil_grund", 100)], new WachtBesitz().LebenAnteile.Teile(100));
+    }
+
+    /// <summary>Weisung ARK-36 Fund 2: alle Handlungen der Tasche stehen an einer Stelle und beginnen gross; jeder Teil der Klammer hat einen Text.</summary>
+    [Fact]
+    public void Handlungen_BeginnenGross_TeileHabenTexte()
+    {
+        var texte = JsonSerializer.Deserialize<Dictionary<string, string>>(Datei("wacht_texte.json"))!;
+        foreach (var h in WachtBesitz.Handlungen) { Assert.True(char.IsUpper(texte[h][0]), h + ": " + texte[h]); }
+        foreach (var k in new[] { "teil_grund", "teil_fund", "teil_steine", "teil_feuer" }) { Assert.Contains("{0}", texte[k]); }
+        var quelle = File.ReadAllText(Path.Combine(Pfade.Wurzel, "src", "Lernplattform.Godot", "src", "Arkade", "Wacht", "WachtTafel.Tasche.cs"));
+        foreach (var h in WachtBesitz.Handlungen) { Assert.Contains($"\"{h}\"", quelle); }
+    }
 }

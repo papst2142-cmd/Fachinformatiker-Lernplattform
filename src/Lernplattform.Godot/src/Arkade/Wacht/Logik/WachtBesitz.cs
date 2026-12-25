@@ -68,11 +68,25 @@ public sealed class WachtBesitz
 
     // ---------- was die Werte im Kampf aendert ----------
 
-    public int MehrSchaden => (Staerkung.Klinge * KlingeJeStufe) + SchwertFassung.Sum(s => s is { } x ? SchwertStein(x) : 0) + (Getragen.TryGetValue(WachtPlatz.Waffe, out var w) ? w.Staerke : 0);
+    public int MehrSchaden => SchadenAnteile.Summe;
 
-    public int MehrHeilung => (Staerkung.Laterne * LaterneJeStufe) + LaternenFassung.Sum(s => s is { } x ? LaternenStein(x) : 0) + (Getragen.TryGetValue(WachtPlatz.Laterne, out var l) ? l.Staerke : 0);
+    public int MehrHeilung => HeilungAnteile.Summe;
 
-    public int MehrLeben => (Staerkung.Leben * LebenJeStufe) + (Getragen.TryGetValue(WachtPlatz.Ring, out var r) ? r.Staerke : 0);
+    public int MehrLeben => LebenAnteile.Summe;
+
+    /// <summary>Woraus sich der Mehrschaden zusammensetzt (eine Rechnung fuer Leiste und Wertefeld, Weisung ARK-36 Fund 1).</summary>
+    public WachtAnteile SchadenAnteile => new(FundWert(WachtPlatz.Waffe), SchwertFassung.Sum(s => s is { } x ? SchwertStein(x) : 0), Staerkung.Klinge * KlingeJeStufe);
+
+    public WachtAnteile HeilungAnteile => new(FundWert(WachtPlatz.Laterne), LaternenFassung.Sum(s => s is { } x ? LaternenStein(x) : 0), Staerkung.Laterne * LaterneJeStufe);
+
+    public WachtAnteile LebenAnteile => new(FundWert(WachtPlatz.Ring), 0, Staerkung.Leben * LebenJeStufe);
+
+    private int FundWert(WachtPlatz p) => Getragen.TryGetValue(p, out var f) ? f.Staerke : 0;
+
+    /// <summary>
+    /// Schluessel der Handlungen, die die Tasche neben dem Maus-Zeichen zeigt (eine Stelle; alle beginnen gross, Weisung ARK-36 Fund 2).
+    /// </summary>
+    public static readonly string[] Handlungen = ["anlegen", "ablegen", "zu_asche", "heraus", "staerken_tun", "verschmelzen_tun"];
 
     /// <summary>Summe der Gewichte der vier Ruestungsplaetze (leer = 0, leicht 1, mittel 2, schwer 3; hoechstens 12).</summary>
     public int Gewicht => Getragen.Values.Where(f => f.Ruestung).Sum(f => (int)(f.Gewicht ?? WachtGewicht.Leicht));
@@ -234,5 +248,21 @@ public static class WachtBeute
             return new(platz, ((int)g) + (stufe / 10), asche, g);
         }
         return new(platz, platz switch { WachtPlatz.Waffe => 2 * rang, WachtPlatz.Laterne => 4 * rang, _ => 8 * rang }, asche);
+    }
+}
+
+/// <summary>Anteile eines Werts ueber dem Grundwert: getragener Fund, Steine in den Fassungen, Staerkung am Wachfeuer.</summary>
+public readonly record struct WachtAnteile(int Fund, int Steine, int Feuer)
+{
+    public int Summe => Fund + Steine + Feuer;
+
+    /// <summary>Die Teile fuer die Klammer im Wertefeld: Grund immer, sonst nur Teile mit Wert (Textschluessel, Wert).</summary>
+    public IReadOnlyList<(string Schluessel, int Wert)> Teile(int grund)
+    {
+        var teile = new List<(string, int)> { ("teil_grund", grund) };
+        if (Fund != 0) { teile.Add(("teil_fund", Fund)); }
+        if (Steine != 0) { teile.Add(("teil_steine", Steine)); }
+        if (Feuer != 0) { teile.Add(("teil_feuer", Feuer)); }
+        return teile;
     }
 }

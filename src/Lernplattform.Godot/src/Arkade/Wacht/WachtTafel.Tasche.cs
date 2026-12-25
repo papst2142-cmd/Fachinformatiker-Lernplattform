@@ -120,11 +120,12 @@ public sealed partial class WachtTafel
                 }
             }
 
+            string Klammer(WachtAnteile a, int g) => string.Join(", ", a.Teile(g).Select(x => F(x.Schluessel, x.Wert)));
             IEnumerable<string> Gesamt(WachtPlatz p) => p switch
             {
-                WachtPlatz.Waffe => [F("info_schaden", grund.Schaden + b.MehrSchaden, grund.Schaden)],
-                WachtPlatz.Laterne => [F("info_heilung", grund.Heilt + b.MehrHeilung, grund.Heilt)],
-                WachtPlatz.Ring => [F("info_leben", grund.Leben + b.MehrLeben)],
+                WachtPlatz.Waffe => [F("info_schaden", grund.Schaden + b.MehrSchaden, Klammer(b.SchadenAnteile, grund.Schaden))],
+                WachtPlatz.Laterne => [F("info_heilung", grund.Heilt + b.MehrHeilung, Klammer(b.HeilungAnteile, grund.Heilt))],
+                WachtPlatz.Ring => [F("info_leben", grund.Leben + b.MehrLeben, Klammer(b.LebenAnteile, grund.Leben))],
                 _ => [F("last", t("gewicht_" + b.Last.ToString().ToLowerInvariant()), b.Gewicht, (int)MathF.Round(b.Tempo * 100), b.Schutz, (int)MathF.Round(MathF.Min(0.6f, b.Schutz * 0.04f) * 100))],
             };
 
