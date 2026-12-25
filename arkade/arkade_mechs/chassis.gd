@@ -141,7 +141,7 @@ func _technik_rumpf(r: String) -> void:
 # ================================================================ Beine
 func _zweibein(hy: float, s: float, r: float, o: Dictionary) -> void:
 	if stil == "": super(hy, s, r, o); return
-	var br: float = {"vogel": 0.50, "klinge": 0.60, "block": 0.72, "huf": 0.70}[stil] * r; var fy: float = {"vogel": 1.55, "klinge": 0.60, "block": 0.50, "huf": 0.52}[stil] * s; var weit: float = {"vogel": 0.10, "klinge": 0.26, "block": 0.16, "huf": 0.22}[stil] * s
+	var br: float = {"vogel": 0.50, "klinge": 0.60, "block": 0.72, "huf": 0.70}[stil] * r; var fy: float = {"vogel": 1.55, "klinge": 0.60, "block": 0.50, "huf": 0.52}[stil] * s; var weit: float = ({"vogel": 0.10, "klinge": 0.26, "block": 0.16, "huf": 0.22}[stil] + RAHMEN[ra].get("spreiz", 0.0)) * s
 	var hint: float = {"vogel": 0.62, "klinge": 0.18, "block": 0.0, "huf": 0.12}[stil] * s
 	b.facett(T(Vector3(0, hy, 0)), [[-0.58 * s, Bau.acht(0.26 * r, 0.26 * r, 0.06)], [-0.34 * s, Bau.acht(0.46 * r, 0.42 * r, 0.12)], [-0.02, Bau.acht(0.58 * r, 0.50 * r, 0.14)]], DK, Bau.METALL)
 	match stil:

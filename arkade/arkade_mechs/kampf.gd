@@ -201,17 +201,19 @@ static func neben_bahn(b: Dictionary, p: Vector3) -> float:
 	var q := p - (b.a as Vector3); q.y = 0.0; var x := q.dot(b.ri)
 	return absf(q.dot((b.ri as Vector3).cross(Vector3.UP))) - b.br * 0.5 if x > -2.0 and x < b.l + 2.0 else INF
 func _bahnen(dt: float) -> void:
-	var i := bahnen.size() - 1
-	while i >= 0:
-		var b: Dictionary = bahnen[i]
+	var alle := bahnen.duplicate(); alle.reverse()      # Kopie: ein Einschlag kann den Kampf beenden und die Liste leeren
+	for b: Dictionary in alle:
+		if bahnen.is_empty(): return
 		if b.nach > 0.0:
 			b.nach -= dt
-			if b.nach <= 0.0: bahnen.remove_at(i)
-		else:
-			b.t += dt
-			if b.schaden > 0.0 and b.von.tot or (b.teil != "" and not b.von.hat(b.teil)): bahnen.remove_at(i)     # Teil abgeschossen: Angriff faellt aus
-			elif b.t >= b.dauer: _einschlag(b); b.nach = 0.22
-		i -= 1
+			if b.nach <= 0.0: _weg(b)
+			continue
+		b.t += dt
+		if b.schaden > 0.0 and b.von.tot or (b.teil != "" and not b.von.hat(b.teil)): _weg(b)     # Teil abgeschossen: Angriff faellt aus
+		elif b.t >= b.dauer: _einschlag(b); b.nach = 0.22
+func _weg(b: Dictionary) -> void:
+	for i in bahnen.size():
+		if is_same(bahnen[i], b): bahnen.remove_at(i); return
 func _einschlag(b: Dictionary) -> void:
 	if b.schaden <= 0.0: return
 	var m: Mech = b.von; var end: Vector3 = b.a + b.ri * b.l

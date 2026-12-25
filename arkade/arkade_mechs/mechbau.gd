@@ -31,15 +31,17 @@ const RAHMEN := {
 	"meissel": {r = 1.06, hy = 4.55, s = 0.96, sx = 1.62, sy = 1.72, wp = [0.86, 2.10, 0.50], bein = "klinge"},
 	"amboss": {r = 1.34, hy = 2.35, s = 1.16, sx = 2.30, sy = 1.18, wp = [1.10, 2.16, 0.45], bein = "block", al = 0.72},
 	"hochofen": {r = 1.62, hy = 3.95, s = 1.50, sx = 2.52, sy = 2.55, wp = [1.30, 3.35, -0.10], bein = "block"},
-	# Entwuerfe zu MX-4b nach Nicos Arten (Formen in entwurf.gd), noch nicht im Spiel waehlbar. hu = feste Huefthoehe auch ohne Beine
+	# Nicos zehn Arten zu MX-4b (Formen in entwurf.gd). hu = feste Huefthoehe auch ohne Beine
+	"scout": {r = 1.10, hy = 2.80, s = 0.78, sx = 1.16, sy = 1.14, wp = [0.5, 1.8, 0.4], bein = "vogel", kant = true, spreiz = 1.05},
+	"titan": {r = 1.26, hy = 5.45, s = 1.16, sx = 1.78, sy = 2.00, wp = [0.9, 2.4, 0.5], bein = "ritter", kant = true},
 	"phantom": {r = 0.92, hy = 4.55, s = 0.90, sx = 1.20, sy = 1.50, wp = [0.5, 2.0, 0.5], bein = "klingenlauf", kant = true},
 	"spider": {r = 1.30, hy = 2.85, s = 1.10, sx = 0.80, sy = 1.72, wp = [0.5, 1.6, 0.5], bein = "spinne", kant = true},
-	"viper": {r = 0.96, hy = 4.70, s = 0.90, sx = 1.18, sy = 1.50, wp = [0.5, 2.0, 0.5], bein = "stelze", kant = true},
-	"crusher": {r = 1.34, hy = 3.55, s = 1.20, sx = 2.02, sy = 2.15, wp = [0.9, 2.4, 0.5], bein = "stempel", kant = true},
-	"atlas": {r = 1.34, hy = 2.6, s = 1.14, sx = 2.02, sy = 1.72, wp = [0.9, 2.4, 0.5], kant = true},
-	"specter": {r = 1.02, hy = 3.55, hu = 3.55, s = 0.96, sx = 1.22, sy = 1.50, wp = [0.5, 2.0, 0.5], bein = "dreirad", kant = true},
+	"viper": {r = 0.92, hy = 4.60, s = 0.90, sx = 1.06, sy = 1.50, wp = [0.5, 2.0, 0.5], bein = "stelze", kant = true},
+	"crusher": {r = 1.30, hy = 3.10, s = 1.18, sx = 2.00, sy = 2.10, wp = [0.9, 2.4, 0.5], bein = "stempel", kant = true},
+	"atlas": {r = 1.34, hy = 3.05, hu = 3.05, s = 1.14, sx = 2.02, sy = 1.72, wp = [0.9, 2.4, 0.5], kant = true},
+	"specter": {r = 1.02, hy = 3.70, hu = 3.70, s = 0.96, sx = 1.22, sy = 1.50, wp = [0.5, 2.0, 0.5], bein = "dreirad", kant = true},
 	"aegis": {r = 1.32, hy = 3.60, hu = 3.60, s = 1.12, sx = 1.98, sy = 2.05, wp = [0.9, 2.4, 0.5], kant = true},
-	"bastion": {r = 1.30, hy = 3.85, s = 1.16, sx = 1.96, sy = 1.94, wp = [0.9, 2.4, 0.5], bein = "bunker", kant = true}}
+	"bastion": {r = 1.28, hy = 3.60, s = 1.16, sx = 1.96, sy = 1.94, wp = [0.9, 2.4, 0.5], bein = "bunker", kant = true}}
 
 func _init(bau: Bau, tt: Transform3D, lack: Color, lack2: Color, li := Color(1.0, 0.55, 0.16)) -> void:
 	b = bau; t = tt; f1 = lack; f2 = lack2; licht = li

@@ -328,7 +328,7 @@ func bewegen(dt: float, ziel: Vector3) -> void:
 				var x: float = masse.kx * (-1.0 if k == 0 else 1.0); rollt[k] += (vl.z + lenk * 2.0 * (1.0 if k == 0 else -1.0) * clampf(tempo, 0.0, 1.0)) * dt / (masse.rad * gr) * 0.62
 				var f := fposmod(rollt[k] / (TAU / MechBau.GLIEDER), 1.0)
 				for i in MechBau.GLIEDER:
-					var G := MechBau.kettenglied(TAU * (i + f) / MechBau.GLIEDER, TAU * (i + 1 + f) / MechBau.GLIEDER, s); G.origin.x += x; _setze("kette%d_%d" % [k, i], G)
+					var G := MechBau.kettenglied(TAU * (i + f) / MechBau.GLIEDER, TAU * (i + 1 + f) / MechBau.GLIEDER, masse.get("ks", s)); G.origin.x += x; _setze("kette%d_%d" % [k, i], G)
 	# Rumpf
 	var zl := gi * ziel; var rh := Vector3(0, masse.hy + 0.28 + masse.sy, 0); var dz := zl - rh
 	if not tot: neig = lerpf(neig, clampf(atan2(dz.y, Vector2(dz.x, dz.z).length()) * 0.45, -0.22, 0.25), 1.0 - exp(-8.0 * dt)) if dt > 0.0 else 0.0
@@ -461,7 +461,7 @@ func formen() -> Array:
 				o.append(["unten", g * h, g * k, 0.44 * s * gr]); o.append(["unten", g * k, g * a, 0.44 * s * gr])
 		_:
 			for x in [-1.0, 0.0, 1.0]:
-				var y: float = (0.85 if x != 0.0 else 1.25) * s; o.append(["unten", g * Vector3(x * masse.kx, y, -1.5 * s), g * Vector3(x * masse.kx, y, 1.5 * s), 0.72 * s * gr])
+				var y: float = (0.85 if x != 0.0 else 1.25) * masse.get("ks", s); o.append(["unten", g * Vector3(x * masse.kx, y, -1.5 * masse.get("ks", s)), g * Vector3(x * masse.kx, y, 1.5 * masse.get("ks", s)), 0.72 * masse.get("ks", s) * gr])
 	return o
 
 # Strecke a-b gegen alle Formen: [Zone, Ort, Abstand] oder leer
