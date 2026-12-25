@@ -27,11 +27,11 @@ func teile(a: PackedStringArray) -> void:
 	var l := DirectionalLight3D.new(); v.add_child(l); l.rotation_degrees = Vector3(-40, 205, 0); l.light_energy = 2.4
 	var c := Camera3D.new(); v.add_child(c); c.projection = Camera3D.PROJECTION_ORTHOGONAL; c.position = Vector3(0, 0, -40); c.rotation_degrees = Vector3(0, 180, 0); c.current = true
 	var B := Basis.from_euler(Vector3(deg_to_rad(-14), deg_to_rad(35), 0)); var R := Kampf.ROT; var C := Kampf.CREME
-	for u in ["zweibein", "vierbein", "ketten", "raeder", "kanone", "gatling", "schiene", "raketen", "moerser", "schild", "niete", "zange", "ramme", "motor", "steuerung", "zielhilfe", "kuehler", "duese", "platten", "flicker", "panzer"]:
+	for u in ["zweibein", "vierbein", "ketten", "raeder", "kanone", "gatling", "schiene", "raketen", "moerser", "schild", "niete", "zange", "ramme", "motor", "steuerung", "zielhilfe", "kuehler", "duese", "platten", "flicker", "panzer", "laser", "plasma", "spritze", "granat", "schwarm", "kuppel", "hover", "darksider"]:
 		var n := Node3D.new(); v.add_child(n); var b := Bau.new(); b.schatten = false; var ST := MechBau.ST; var DK := MechBau.DK
-		if u in ["zweibein", "vierbein", "ketten", "raeder"]:
-			var me := MechBau.new(b, Transform3D(), R, C); me.K("unten", Transform3D()); me.call("_" + u, {"zweibein": 3.65, "vierbein": 3.3, "ketten": 2.2, "raeder": 2.0}[u], 1.0, 1.0, {})
-		elif u in ["niete", "zange", "ramme"]:
+		if u in ["zweibein", "vierbein", "ketten", "raeder", "hover"]:
+			var me := MechBau.new(b, Transform3D(), R, C); me.K("unten", Transform3D()); me.call("_" + u, {"zweibein": 3.65, "vierbein": 3.3, "ketten": 2.2, "raeder": 2.0, "hover": 3.2}[u], 1.0, 1.0, {})
+		elif u in ["niete", "zange", "ramme", "darksider"]:
 			var me := MechBau.new(b, Transform3D(), R, C); me.baue({rahmen = u, unten = "zweibein", arme = ["", ""], schultern = ["", ""]})
 		else:
 			match u:

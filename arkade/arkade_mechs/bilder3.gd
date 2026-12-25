@@ -46,6 +46,9 @@ func licht() -> void:
 # Nahaufnahme einer Stufe (halbes Bild)
 func nah(a: PackedStringArray) -> void:
 	var i := int(a[3]); var en := himmel("empty_warehouse_01.hdr", 0.6); en.background_color = Color(0.03, 0.035, 0.045)
+	Arena.ebene(self, 120, Arena.boden_mat("hangar_concrete_floor", 0.10, Color(0.62, 0.62, 0.64), 0, 0.6)); b.schatten = false
+	for x in range(-6, 7): b.kasten(Transform3D(Basis(), Vector3(x * 3.5, 6, 9)), Vector3(3.4, 24, 0.6), Color(0.30, 0.32, 0.36), Bau.GUMMI)
+	b.schatten = true
 	var h := mech({det = i}, Vector3.ZERO, 30, Vector3(-16, 2.0, -26)); setz(h, STUFE[i])
 	licht()
 	sicht(Vector3(-5.0, 4.4, -10.5), Vector3(0.0, 3.35, 0), 29) if a.size() < 5 else sicht(Vector3(-7.5, 4.2, 9.0), Vector3(0.1, 3.3, 0), 30)
@@ -78,10 +81,10 @@ func bahn(li: Array, y := 0.05) -> void:      # [von, bis, Breite, gefuellt]
 
 # Spielsicht: spiel <datei> <Stufe eigener Mech> <Stufe Gegner>
 func spiel(a: PackedStringArray) -> void:
-	arena(); var i := int(a[3]); var j := int(a[4]); sicht(Vector3(3.2, 7.4, 23.6), Vector3(1.2, 4.0, 0), 56)
-	var h := mech({det = i}, Vector3(0.4, 0, 12.5), 0, Vector3(1.6, 4.2, -8), ROT, CREME, GLUT, 1.0, 0.8, {ph = 0.2, v = Vector3(2.5, 0, -3)}); setz(h, STUFE[i])
-	var g := mech({rahmen = "ramme", arm0 = "schiene", arm1 = "schild", schulter0 = "raketen", schulter1 = "", det = j}, Vector3(1.6, 0, -8), 180, h.position + Vector3(0, 4, 0), LILA, SENF, Color(1.0, 0.4, 0.1), 1.15, 0.8 if a.size() < 6 else 0.6); setz(g, STUFE[maxi(j, 1) if i > 0 else 0])
-	muendung(h.muendung("arm1"), PR, 1.0); leuchtspur(h.muendung("arm1"), Vector3(1.6, 5.2, -7), 4)
+	arena(); var i := int(a[3]); var j := int(a[4]); sicht(Vector3(-0.6, 7.2, 22.6), Vector3(0.6, 3.9, 0), 54)
+	var h := mech({det = i}, Vector3(-3.2, 0, 11.5), -12, Vector3(3.4, 4.2, -7), ROT, CREME, GLUT, 1.0, 0.8, {ph = 0.2, v = Vector3(2.5, 0, -3)}); setz(h, STUFE[i])
+	var g := mech({rahmen = "ramme", arm0 = "schiene", arm1 = "schild", schulter0 = "raketen", schulter1 = "", det = j}, Vector3(3.4, 0, -7), 165, h.position + Vector3(0, 4, 0), LILA, SENF, Color(1.0, 0.4, 0.1), 1.15, 0.8 if a.size() < 6 else 0.6); setz(g, STUFE[maxi(j, 1) if i > 0 else 0])
+	muendung(h.muendung("arm1"), PR, 1.0); leuchtspur(h.muendung("arm1"), Vector3(3.0, 5.4, -5.6), 4); treffer(Vector3(3.0, 5.4, -5.6), PR, 0.6)
 
 # Schweber in einer Arena mit drei Ebenen
 func _hoehe(x: float, z: float) -> float:
@@ -92,56 +95,58 @@ func deck(p: Vector3, bx: float, bz: float, ge := 0.0) -> void:      # runde Pla
 	b.loft(t, [[-0.72, bx + 0.05, bz + 0.05, 0, 0, 4.4], [-0.36, bx + 0.05, bz + 0.05, 0, 0, 4.4]], Color(0.85, 0.50, 0.05), Bau.STREIFEN, 40)
 	b.loft(t, [[-tief, minf(bx, bz) * 0.62, minf(bx, bz) * 0.62, 0, 0, 2.6], [-tief * 0.45, minf(bx, bz) * 0.36, minf(bx, bz) * 0.36, 0, 0, 2.6], [-1.4, minf(bx, bz) * 0.70, minf(bx, bz) * 0.70, 0, 0, 3.0]], Color(0.22, 0.23, 0.25), Bau.LACK, 20)
 	for w in 8: var A := Bau._rp([0.0, bx - 0.6, bz - 0.6, 0, 0, 4.4], TAU * (w + 0.5) / 8.0); b.kasten(t * Transform3D(Basis(), A + Vector3(0, 0.03, 0)), Vector3(0.5, 0.08, 0.5), Color(0.4, 0.8, 1.0), Bau.GLAS, 0.02, 3.0)
+func steg(a: Vector3, z: Vector3) -> void:      # Rampe, Oberseite bleibt waagrecht zur Seite
+	var y := (z - a).normalized(); var x := y.cross(Vector3.UP).normalized(); b.keil(Transform3D(Basis(x, y, x.cross(y)), (a + z) * 0.5), Vector2(4.6, 0.5), Vector2(4.6, 0.5), a.distance_to(z), Color(0.30, 0.31, 0.34))
 func hover(a: PackedStringArray) -> void:
 	var en := himmel("../tex3/industrial_sunset_02_puresky.hdr", 1.0); en.background_mode = Environment.BG_SKY; en.sky_rotation = Vector3(0, deg_to_rad(float(a[3]) if a.size() > 3 else 0.0), 0); en.fog_enabled = true; en.fog_density = 0.0045; en.fog_light_color = Color(0.62, 0.48, 0.44); en.fog_sky_affect = 0.0; en.glow_intensity = 0.5
-	var su := DirectionalLight3D.new(); add_child(su); su.look_at_from_position(Vector3(-30, 24, 16), Vector3.ZERO); su.light_color = Color(1.0, 0.76, 0.52); su.light_energy = 2.8; su.shadow_enabled = true; su.directional_shadow_mode = DirectionalLight3D.SHADOW_ORTHOGONAL; su.directional_shadow_max_distance = 70
-	var st := SurfaceTool.new(); st.begin(Mesh.PRIMITIVE_TRIANGLES); st.set_smooth_group(0); var N := 52
+	var su := DirectionalLight3D.new(); add_child(su); su.look_at_from_position(Vector3(-30, 24, 16), Vector3.ZERO); su.light_color = Color(1.0, 0.76, 0.52); su.light_energy = 2.3; su.shadow_enabled = true; su.directional_shadow_mode = DirectionalLight3D.SHADOW_ORTHOGONAL; su.directional_shadow_max_distance = 70
+	var st := SurfaceTool.new(); st.begin(Mesh.PRIMITIVE_TRIANGLES); st.set_smooth_group(0); var N := 34
 	for i in N:
 		for j in N:
 			var P := []
 			for q in [[0, 0], [1, 0], [1, 1], [0, 1]]: var x: float = -85.0 + 170.0 * (i + q[0]) / N; var z: float = -110.0 + 150.0 * (j + q[1]) / N; P.append(Vector3(x, _hoehe(x, z), z))
 			for k in [0, 1, 2, 0, 2, 3]: st.add_vertex(P[k])
-	st.generate_normals(); var gm := MeshInstance3D.new(); gm.mesh = st.commit(); var bm := Arena.boden_mat("../tex3/sandstone_cracks", 0.07, Color(0.86, 0.68, 0.58)); bm.set_shader_parameter("wand", true); gm.material_override = bm; gm.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; add_child(gm)
+	st.generate_normals(); var gm := MeshInstance3D.new(); gm.mesh = st.commit(); var bm := Arena.boden_mat("../tex3/sandstone_cracks", 0.07, Color(0.66, 0.54, 0.50)); bm.set_shader_parameter("wand", true); gm.material_override = bm; gm.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; add_child(gm)
 	b.grob = 0.25; b.fein = 0.8
 	deck(Vector3(8, 0, -9), 11, 8.5, 10); deck(Vector3(-15, 5.5, -22), 9, 8, -12); deck(Vector3(14, 11, -34), 11, 8, 4); deck(Vector3(-13, -4.5, 6), 7, 6, 0)
 	# Bruecke und Rampe
-	b.keil(Bau.zw(Vector3(-7.2, 5.2, -22.5), Vector3(3.6, 10.7, -32.5)), Vector2(4.6, 0.5), Vector2(4.6, 0.5), 15.0, Color(0.30, 0.31, 0.34)); b.keil(Bau.zw(Vector3(-2.4, -0.3, -11.5), Vector3(-8.2, 5.2, -18.0)), Vector2(4.6, 0.5), Vector2(4.6, 0.5), 10.6, Color(0.30, 0.31, 0.34))
+	steg(Vector3(-8.0, 5.2, -25.0), Vector3(4.5, 10.7, -33.0)); steg(Vector3(-1.2, -0.3, -11.5), Vector3(-8.6, 5.2, -18.5))
 	b.fein = 1.0; b.grob = 0.0
-	for p in [Vector3(14.6, 0, -4.0), Vector3(-19, 5.5, -25)]: b.dreh(Transform3D(Basis(), p), [[1.55, 0.0], [1.6, 0.1], [1.6, 0.5], [1.3, 0.8], [1.3, 3.0], [1.5, 3.2], [1.5, 3.6], [1.2, 3.8], [0.01, 3.85]], Color(0.45, 0.17, 0.05), Bau.LACK, 18)
+	for p in [Vector3(15.6, 0, -12.0), Vector3(-19, 5.5, -25)]: b.dreh(Transform3D(Basis(), p), [[1.55, 0.0], [1.6, 0.1], [1.6, 0.5], [1.3, 0.8], [1.3, 3.0], [1.5, 3.2], [1.5, 3.6], [1.2, 3.8], [0.01, 3.85]], Color(0.45, 0.17, 0.05), Bau.LACK, 18)
 	# Aufwind-Ringe: hier laedt der Schub nach
 	for p in [Vector3(-2.5, -13.0, -8.0), Vector3(21, -13, -21)]:
 		b.dreh(Transform3D(Basis(), p), [[3.4, -2.0], [3.6, 0.0], [3.3, 0.5], [2.7, 0.5], [2.5, 0.0]], Color(0.28, 0.29, 0.31), Bau.METALL, 26); b.dreh(Transform3D(Basis(), p), [[2.5, 0.1], [0.01, 0.1]], Color(0.35, 0.8, 1.0), Bau.GLAS, 22, 2.5)
 		for i in 26: var w := i * 2.4; var r := 2.4 * sqrt(fmod(i * 0.618, 1.0)); var y := fmod(i * 1.7, 17.0); eff.strahl(p + Vector3(cos(w) * r, y, sin(w) * r), p + Vector3(cos(w) * r, y + 2.8, sin(w) * r), 0.05, Color(0.5, 0.85, 1.0), 1.1 * (1.0 - y / 22.0))
-	var ho := Vector3(-5.2, 6.6, 7.5); var g1 := Vector3(6.5, 0, -8.5); var g2 := Vector3(13, 11, -31)
-	var h := mech({unten = "hover", arm0 = "plasma", arm1 = "gatling", schulter0 = "", schulter1 = "raketen", det = 1}, ho, -28, g1 + Vector3(0, 4, 0), ROT, CREME, GLUT, 1.0, 0.8, {v = Vector3(5.0, 0, -7.0)}); setz(h, STUFE[1])
+	var ho := Vector3(-7.4, 5.2, 5.5); var g1 := Vector3(9.0, 0, -7.5); var g2 := Vector3(9.5, 11, -30.5)
+	var h := mech({unten = "hover", arm0 = "plasma", arm1 = "gatling", schulter0 = "", schulter1 = "raketen", det = 1}, ho, -38, g1 + Vector3(0, 4, 0), ROT, CREME, GLUT, 1.0, 0.6, {v = Vector3(5.0, 0, -7.0)}); setz(h, STUFE[1])
 	h.rotation.z = -0.10; h.rotation.x = -0.10
 	for i in 4:
 		var L: Transform3D = h.global_transform * h.L[h.nr["pod%d" % i]]; var o := L * Vector3(0, -0.85, 0); var d := -L.basis.y
 		eff.strahl(o + d * 2.6, o, 0.62, Color(0.08, 0.35, 1.0), 1.8); eff.strahl(o + d * 1.5, o, 0.28, Color(0.5, 0.82, 1.0), 4.0); eff.bb(o, 0.7, Color(0.3, 0.65, 1.0), 1.6, 0)
 	lampe(ho + Vector3(0, -0.5, 0), Color(0.35, 0.65, 1.0), 2.5, 7)
-	var e1 := mech({rahmen = "zange", unten = "vierbein", arm0 = "schiene", arm1 = "schild", schulter0 = "", schulter1 = "", det = 0}, g1, 150, ho + Vector3(0, 2, 0), TARN, CREME.darkened(0.2), Color(1.0, 0.75, 0.2), 1.0, 0.55); setz(e1, STUFE[1])
-	var e2 := mech({rahmen = "niete", unten = "zweibein", arm0 = "kanone", arm1 = "kanone", schulter0 = "", schulter1 = "", det = 0}, g2, 170, ho, BLAU, CREME, Color(0.4, 0.8, 1.0), 1.0, 0.4); setz(e2, STUFE[1])
+	var e1 := mech({rahmen = "zange", unten = "vierbein", arm0 = "schiene", arm1 = "schild", schulter0 = "", schulter1 = "", det = 0}, g1, 150, ho + Vector3(0, 2, 0), TARN, CREME.darkened(0.2), Color(1.0, 0.75, 0.2), 1.0, 0.3); setz(e1, STUFE[1])
+	var e2 := mech({rahmen = "niete", unten = "zweibein", arm0 = "kanone", arm1 = "kanone", schulter0 = "", schulter1 = "", det = 0}, g2, 170, ho, BLAU, CREME, Color(0.4, 0.8, 1.0), 1.0, 0.2); setz(e2, STUFE[1])
 	var mu := h.muendung("arm1"); var z := e1.global_position + Vector3(-0.3, 4.4, 0.6); muendung(mu, PR, 0.9); leuchtspur(mu, z, 5); treffer(z, PR, 0.7)
 	var mp := h.muendung("arm0"); var zp := e1.global_position + Vector3(1.0, 5.0, 0); plasma(mp.lerp(zp, 0.38), (zp - mp).normalized()); plasma(mp.lerp(zp, 0.74), (zp - mp).normalized(), 0.5); muendung(mp, EN, 0.7)
 	var ma := e2.muendung("arm0"); eff.bb(ma, 1.2, WU, 4.0, 2); eff.strahl(ma.lerp(ho, 0.45), ma.lerp(ho, 0.52), 0.16, WU, 6.0); eff.bb(ma.lerp(ho, 0.52), 0.5, WU, 3.0, 0)
-	bahn([[g1 + Vector3(-1.6, 0, 1.2), g1 + Vector3(-7.6, 0, 6.0), 3.0, 0.7]], 0.06)
+	bahn([[g1 + Vector3(-1.6, 0, 1.2), g1 + Vector3(-6.6, 0, 4.4), 3.0, 0.7]], 0.06)
 	marken["g1"] = g1 + Vector3(0, 3.6, 0); marken["g2"] = g2 + Vector3(0, 3.2, 0); marken["h"] = ho; marken["z"] = z
-	sicht(Vector3(-8.8, 11.6, 19.5), Vector3(1.6, 4.9, -4), 58)
+	sicht(Vector3(-6.4, 11.8, 20.5), Vector3(2.2, 4.4, -4), 58)
 
 func waffen(_a: PackedStringArray) -> void:
-	arena(); var ho := Vector3(-3.4, 0, 12.0); var pa := Vector3(-7.6, 0, -7.0); var pb := Vector3(6.6, 0, -6.5); sicht(Vector3(-0.4, 7.6, 23.4), Vector3(0.4, 4.4, 0), 57)
-	var h := mech({arm0 = "plasma", arm1 = "laser", schulter0 = "schwarm", schulter1 = "", det = 1}, ho, 0, pb + Vector3(0, 4, 0), ROT, CREME, GLUT, 1.0, 0.8, {ph = 0.15, v = Vector3(2.0, 0, -3)}); setz(h, STUFE[1])
-	var g := mech({rahmen = "ramme", arm0 = "granat", arm1 = "gatling", schulter0 = "", schulter1 = "raketen"}, pb, 170, ho + Vector3(0, 4, 0), LILA, SENF, Color(1.0, 0.45, 0.1), 1.1, 0.55); setz(g, STUFE[1])
-	var f := mech({rahmen = "niete", unten = "raeder", arm0 = "spritze", arm1 = "kanone", schulter0 = "", schulter1 = ""}, pa, 195, ho + Vector3(0, 3, 0), TARN, CREME, KO, 1.05, 0.5); setz(f, STUFE[1])
+	arena(); var ho := Vector3(-6.2, 0, 9.5); var pa := Vector3(-0.6, 0, -8.0); var pb := Vector3(9.0, 0, -4.0); sicht(Vector3(-1.0, 7.8, 22.6), Vector3(0.9, 4.0, 0), 56)
+	var h := mech({arm0 = "plasma", arm1 = "laser", schulter0 = "schwarm", schulter1 = "", det = 1}, ho, -30, pb + Vector3(0, 4, 0), ROT, CREME, GLUT, 1.0, 0.6, {ph = 0.15, v = Vector3(2.0, 0, -3)}); setz(h, STUFE[1])
+	var g := mech({rahmen = "ramme", arm0 = "granat", arm1 = "gatling", schulter0 = "", schulter1 = "raketen"}, pb, 125, ho + Vector3(0, 4, 0), LILA, SENF, Color(1.0, 0.45, 0.1), 1.1, 0.3); setz(g, STUFE[1])
+	var f := mech({rahmen = "zange", unten = "raeder", arm0 = "spritze", arm1 = "kanone", schulter0 = "", schulter1 = ""}, pa, 165, ho + Vector3(0, 3, 0), TARN, CREME, KO, 1.3, 0.2); setz(f, STUFE[1])
 	# Laser auf den Huellschild
-	var ml := h.muendung("arm1"); var zl := pb + Vector3(-0.7, 5.4, 1.5); laser(ml, zl); treffer(zl, EN, 1.1); lampe(zl + Vector3(0, 0, 1), EN, 3, 7); setz(g, {huelle = Color(1.0, 0.34, 0.08, 1.0), huelltreffer = Vector4(zl.x, zl.y, zl.z, 1.0)})
+	var ml := h.muendung("arm1"); var zl := pb + Vector3(-1.5, 5.0, 1.0); laser(ml, zl); treffer(zl, EN, 1.1); lampe(zl + Vector3(0, 0, 1), EN, 3, 7); setz(g, {huelle = Color(1.0, 0.34, 0.08, 0.45), huelltreffer = Vector4(zl.x, zl.y, zl.z, 1.0)})
 	# Plasma auf die Frontwand
-	var t := Transform3D(Basis(Vector3.UP, f.rumpf), pa); var zp := t * Vector3(0.9, 4.2, -4.3); Schilde.zeige(self, Schilde.front(1.0, Schilde.FEIND), t, zp); var mp := h.muendung("arm0"); plasma(mp.lerp(zp, 0.30), (zp - mp).normalized()); plasma(mp.lerp(zp, 0.66), (zp - mp).normalized(), 0.55); treffer(zp, EN, 0.9); muendung(mp, EN, 0.7)
+	var t := Transform3D(Basis(Vector3.UP, f.rumpf), pa); var zp := t * Vector3(1.0, 5.4, -4.9); Schilde.zeige(self, Schilde.front(1.15, Schilde.FEIND), t, zp, 0.0, 0.38); lampe(pa + Vector3(1.0, 6.0, 7.5), Color(1.0, 0.9, 0.75), 9.0, 15); var mp := h.muendung("arm0"); plasma(mp.lerp(zp, 0.30), (zp - mp).normalized()); plasma(mp.lerp(zp, 0.66), (zp - mp).normalized(), 0.55); treffer(zp, EN, 0.9); muendung(mp, EN, 0.7)
 	# Schwarm
 	var ms := h.muendung("schulter0")
-	for i in 11: var w := i * 2.4; var r := 1.6 + 0.35 * (i % 5); rakete(ms, ms + Vector3(4.0 + cos(w) * r * 1.5, 5.4 + sin(w) * r * 0.9, -5.0), pb + Vector3(cos(w) * 1.3, 4.0 + sin(w) * 1.8, 0), 0.40 + 0.045 * i, 0.62, 9)
+	for i in 11: var w := i * 2.4; var r := 1.6 + 0.35 * (i % 5); rakete(ms, ms + Vector3(6.0 + cos(w) * r * 1.5, 5.4 + sin(w) * r * 0.9, -5.0), pb + Vector3(cos(w) * 1.3, 4.0 + sin(w) * 1.8, 0), 0.40 + 0.045 * i, 0.62, 9)
 	# Saeure vom Gegner
-	var mk := f.muendung("arm0"); var zk := ho + Vector3(-2.6, 0.2, -4.0)
+	var mk := f.muendung("arm0"); var zk := ho + Vector3(3.6, 0.35, -1.6)
 	for i in 26: var u := i / 25.0; var p := mk.lerp(zk, u) + Vector3(0, 6.5 * u * (1.0 - u), 0) + Eff.zuf(0.10 + 0.22 * u); eff.bb(p, 0.20 + 0.36 * u, KO, 1.3, 0); eff.bb(p, 0.26 + 0.5 * u, Color(0.14, 0.42, 0.03, fmod(i * 0.37, 1.0)), 0.5, 1, i)
 	for i in 12: eff.bb(zk + Vector3(cos(i * 2.4), 0.05, sin(i * 2.4)) * (0.4 + 0.12 * i), 0.7, Color(0.20, 0.52, 0.04, fmod(i * 0.31, 1.0)), 0.55, 1, i)
 	lampe(zk + Vector3(0, 0.8, 0), KO, 1.6, 5)
@@ -149,17 +154,17 @@ func waffen(_a: PackedStringArray) -> void:
 	muendung(g.muendung("arm1"), PR, 1.0); marken["a"] = pa + Vector3(0, 3, 0); marken["b"] = pb + Vector3(0, 4, 0); marken["zl"] = zl; marken["zp"] = zp
 
 func schilde(_a: PackedStringArray) -> void:
-	arena(); var ho := Vector3(4.8, 0, 6.0); var pg := Vector3(-5.0, 0, -11.0); sicht(Vector3(12.5, 8.2, 19.5), Vector3(0.4, 3.3, 0), 52)
-	var h := mech({arm0 = "granat", arm1 = "schiene", schulter0 = "kuppel", schulter1 = "", det = 1}, ho, 40, pg + Vector3(0, 4, 0)); setz(h, STUFE[1])
-	var zk := ho + Vector3(-3.6, 5.2, -1.2).normalized() * 6.6; Schilde.zeige(self, Schilde.kuppel(6.6, Schilde.EIGEN), Transform3D(Basis(), ho), zk, 1.1, 0.75)
-	eff.knall(zk, 1.6); eff.tick(0.10)
+	arena(); var ho := Vector3(6.6, 0, 1.5); var pg := Vector3(-10.5, 0, -6.0); sicht(Vector3(3.6, 7.0, 21.5), Vector3(-1.3, 3.6, 0), 55)
+	var h := mech({arm0 = "granat", arm1 = "schiene", schulter0 = "kuppel", schulter1 = "", det = 1}, ho, 62, pg + Vector3(0, 4, 0)); setz(h, STUFE[1])
+	var zk := ho + Vector3(-3.6, 5.2, -1.2).normalized() * 7.7; Schilde.zeige(self, Schilde.kuppel(7.7, Schilde.EIGEN), Transform3D(Basis(), ho), zk, 1.1, 0.75)
+	eff.knall(zk, 0.8); eff.tick(0.12)
 	# Aufstellschild davor
-	var pw := Vector3(-3.4, 0, 1.2); var ri := (pg - pw).normalized(); var T := Transform3D(Basis(Vector3.UP, atan2(-ri.x, -ri.z)), pw); MechBau.aufsteller(b, T, ROT, CREME); var za := T * Vector3(0.8, 3.2, -0.45); Schilde.zeige(self, Schilde.aufstell(3.1, Schilde.EIGEN), T, za, 0.0, 1.25)
+	var pw := Vector3(-3.0, 0, 0.2); var ri := (pg - pw).normalized(); var T := Transform3D(Basis(Vector3.UP, atan2(-ri.x, -ri.z)), pw); MechBau.aufsteller(b, T, ROT, CREME); var za := T * Vector3(0.8, 3.2, -0.45); Schilde.zeige(self, Schilde.aufstell(3.1, Schilde.EIGEN), T, za, 0.0, 1.25)
 	# Gegner mit Frontschild und Drehkanone
-	var g := mech({rahmen = "ramme", unten = "ketten", arm0 = "gatling", arm1 = "schild", schulter0 = "moerser", schulter1 = ""}, pg, 210, pw + Vector3(0, 3, 0), LILA, SENF, Color(1.0, 0.45, 0.1), 1.1, 0.55); setz(g, STUFE[1])
-	var tg := Transform3D(Basis(Vector3.UP, g.rumpf), pg); var zf := tg * Vector3(1.6, 4.6, -4.4); Schilde.zeige(self, Schilde.front(1.1, Schilde.FEIND), tg, zf)
+	var g := mech({rahmen = "ramme", unten = "ketten", arm0 = "gatling", arm1 = "schild", schulter0 = "moerser", schulter1 = ""}, pg, 250, pw + Vector3(0, 3, 0), LILA, SENF, Color(1.0, 0.45, 0.1), 1.1, 0.55); setz(g, STUFE[1])
+	var tg := Transform3D(Basis(Vector3.UP, g.rumpf), pg); var zf := tg * Vector3(1.6, 4.6, -4.4); Schilde.zeige(self, Schilde.front(1.1, Schilde.FEIND), tg, zf, 0.0, 0.5); lampe(pg + Vector3(3, 7, 6), Color(1.0, 0.9, 0.75), 6.0, 13)
 	var mg := g.muendung("arm0"); muendung(mg, PR, 1.1); leuchtspur(mg, za, 5); treffer(za, PR, 0.6)
-	var mr := h.muendung("arm0"); var w := (zf - mr).normalized(); muendung(mr, WU, 0.9); treffer(zf, WU, 1.1); eff.knall(zf, 1.0)
+	var mr := h.muendung("arm0"); var w := (zf - mr).normalized(); muendung(mr, WU, 0.9); treffer(zf, WU, 1.1); eff.bb(zf, 1.0, WU, 1.5, 0)
 	for i in 2: var u := 0.35 + 0.3 * i; var o := mr.lerp(zf, u) + Vector3(0, 8.0 * u * (1.0 - u), 0); eff.bb(o, 0.5, WU, 3.5, 0); eff.bb(o, 0.2, Color(1, 0.9, 0.7), 8.0, 0); eff.strahl(o - w * 1.4, o, 0.12, WU, 3.0)
 	marken["h"] = ho + Vector3(0, 3, 0); marken["g"] = pg + Vector3(0, 4, 0)
 
@@ -167,10 +172,10 @@ func schilde(_a: PackedStringArray) -> void:
 func lack(_a: PackedStringArray) -> void:
 	var en := himmel("empty_warehouse_01.hdr", 0.75); en.ssr_enabled = true; Arena.nebel(en, 0.004, Color(0.85, 0.92, 1.0), 60); Arena.ebene(self, 120, Arena.boden_mat("hangar_concrete_floor", 0.10, Color(0.72, 0.74, 0.78), 0, 0.85))
 	b.grob = 0.6; b.schatten = false
-	for x in range(-4, 5):
-		b.kasten(Transform3D(Basis(), Vector3(x * 5.0, 8, 9.5)), Vector3(4.9, 16, 0.5), Color(0.52, 0.55, 0.60), Bau.GUMMI); b.kasten(Transform3D(Basis(), Vector3(x * 5.0 - 2.5, 7.5, 9.0)), Vector3(0.35, 15, 0.3), Color(0.8, 0.92, 1.0), Bau.GLAS, 0.01, 2.2)
-	for z in 3: b.kasten(Transform3D(Basis(), Vector3(0, 14.0, 6.0 - z * 6.0)), Vector3(18, 0.2, 0.8), Color(0.85, 0.93, 1.0), Bau.GLAS, 0.01, 5.0)
-	b.schatten = true; b.grob = 0.0; b.rohr(Transform3D(Basis(), Vector3(0, 0.22, 0)), 4.6, 4.4, 0.45, Color(0.30, 0.31, 0.34), Bau.LACK, 32); b.dreh(Transform3D(Basis(), Vector3(0, 0.46, 0)), [[4.3, 0.0], [4.1, 0.02]], Color(0.2, 0.9, 0.9), Bau.GLAS, 32, 3.0)
+	for x in range(-8, 9):
+		b.kasten(Transform3D(Basis(), Vector3(x * 5.0, 13, 9.5)), Vector3(4.9, 26, 0.5), Color(0.20, 0.22, 0.25), Bau.GUMMI); b.kasten(Transform3D(Basis(), Vector3(x * 5.0 - 2.5, 13, 9.0)), Vector3(0.14, 26, 0.3), Color(0.5, 0.8, 1.0), Bau.GLAS, 0.01, 0.9)
+	for z in 3: b.kasten(Transform3D(Basis(), Vector3(0, 14.0, 6.0 - z * 6.0)), Vector3(18, 0.2, 0.8), Color(0.85, 0.93, 1.0), Bau.GLAS, 0.01, 2.0)
+	b.schatten = true; b.grob = 0.0; b.rohr(Transform3D(Basis(), Vector3(0, 0.22, 0)), 4.6, 4.4, 0.45, Color(0.12, 0.125, 0.14), Bau.GUMMI, 32); b.dreh(Transform3D(Basis(), Vector3(0, 0.46, 0)), [[4.3, 0.0], [4.1, 0.02]], Color(0.2, 0.9, 0.9), Bau.GLAS, 32, 3.0)
 	var h := mech({arm0 = "schild", arm1 = "laser", schulter0 = "moerser", schulter1 = "raketen", det = 1, mit_ort = true, waffenfarbe = Color(0.78, 0.50, 0.10)}, Vector3(0, 0.46, 0), 24, Vector3(-14, 3.0, -26), Color(0.03, 0.10, 0.26), Color(0.80, 0.82, 0.84), Color(0.15, 0.95, 0.90)); setz(h, {technik = 1.0, muster = 2, musterfarbe = Color(0.03, 0.55, 0.60)})
 	# Zwei Spritzarme
 	for x in [-1.0, 1.0]:
@@ -180,20 +185,20 @@ func lack(_a: PackedStringArray) -> void:
 		for q in [[S, 0.62], [E, 0.48], [H, 0.32]]: var g := Transform3D(Basis(Vector3.BACK, PI / 2), q[0]); b.dreh(g, [[0.01, -q[1]], [q[1] * 0.8, -q[1]], [q[1], -q[1] * 0.7], [q[1], q[1] * 0.7], [q[1] * 0.8, q[1]], [0.01, q[1]]], Color(0.16, 0.17, 0.19), Bau.METALL, 18)
 		var zi := Vector3(x * 1.3, H.y + 0.1, -0.3); var d := (zi - H).normalized(); b.rohr(Bau.zw(H, H + d * 0.9), 0.16, 0.09, 0.9, Color(0.7, 0.72, 0.75), Bau.METALL, 12); var o := H + d * 0.95
 		for i in 16: var u := i / 15.0; eff.bb(o.lerp(zi, u) + Eff.zuf(0.30 * u), 0.10 + 0.55 * u, Color(0.04, 0.62, 0.66, fmod(i * 0.37, 1.0)), 0.34 * (1.0 - 0.6 * u), 1, i)
-	Arena.spot(self, Vector3(-6, 13, -11), Vector3(0, 3.6, 0), Color(1.0, 0.96, 0.90), 55, 32, 28); Arena.spot(self, Vector3(7, 10, 6), Vector3(0, 5, 0), Color(0.6, 0.85, 1.0), 26, 26, 34, false)
+	Arena.spot(self, Vector3(-6, 13, -11), Vector3(0, 3.6, 0), Color(1.0, 0.96, 0.90), 22, 32, 28); Arena.spot(self, Vector3(7, 10, 6), Vector3(0, 5, 0), Color(0.6, 0.85, 1.0), 30, 26, 34, false)
 	sicht(Vector3(-4.6, 3.6, -14.2), Vector3(0.0, 4.1, 0), 46)
 
 # Gegner-Ansicht vor dem Kampf: Darksider
 func darksider(a: PackedStringArray) -> void:
 	var en := himmel("empty_warehouse_01.hdr", 0.30); en.ssr_enabled = true; Arena.nebel(en, 0.010, Color(0.70, 0.75, 1.0), 60); Arena.ebene(self, 120, Arena.boden_mat("hangar_concrete_floor", 0.10, Color(0.40, 0.41, 0.46), 0, 0.95)); b.grob = 0.6; b.schatten = false
 	for x in range(-5, 6): b.kasten(Transform3D(Basis(), Vector3(x * 6.0, 14, 14)), Vector3(5.8, 28, 0.6), Color(0.13, 0.135, 0.16), Bau.GUMMI); b.kasten(Transform3D(Basis(), Vector3(x * 6.0 - 3.0, 14, 13.2)), Vector3(1.1, 28, 1.1), Color(0.08, 0.085, 0.10), Bau.GUMMI)
-	for x in [-9.0, 9.0]: b.kasten(Transform3D(Basis(), Vector3(x, 11, 13.0)), Vector3(4.4, 14, 0.1), Color(0.10, 0.10, 0.14), Bau.GUMMI)
+	for x in [-9.0, 9.0]: b.kasten(Transform3D(Basis(), Vector3(x, 11, 12.3)), Vector3(4.4, 14, 0.1), Color(0.10, 0.10, 0.14), Bau.GUMMI)
 	b.schatten = true; b.grob = 0.0
 	for x in [-9.0, 9.0]:      # Fahnen mit der Mondsichel
 		var S := []
-		for i in 21: var w := lerpf(-135.0, 135.0, i / 20.0); var d := sin(i / 20.0 * PI); S.append([Vector3(x + sin(deg_to_rad(w)) * 1.4, 12.0 - cos(deg_to_rad(w)) * 1.4, 12.9), 0.04 + 0.34 * d, 0.02])
-		b.zug(Transform3D(), S, Vector3(0, 0, 1).cross(Vector3.UP), Color(0.75, 0.78, 0.88), Bau.METALL, 6, 3.0)
-	b.rohr(Transform3D(Basis(), Vector3(0, 0.25, 0)), 5.4, 5.0, 0.5, Color(0.15, 0.155, 0.18), Bau.LACK, 36)
-	var h := mech({rahmen = "darksider", arm0 = "schild", arm1 = "schiene", schulter0 = "schwarm", schulter1 = "", det = 1, panzer = "1", mit_ort = true}, Vector3(0, 0.5, 0), 20 if a.size() < 4 else 200, Vector3(-10, 4.0, -26), Color(0.035, 0.035, 0.05), Color(0.42, 0.43, 0.50), Color(0.92, 0.22, 0.30), 1.0, 1.0); setz(h, {technik = 1.0, abnutzung = 0.12, muster = 5, musterfarbe = Color(0.74, 0.76, 0.84)})
-	Arena.spot(self, Vector3(-9, 16, -13), Vector3(0, 5, 0), Color(0.86, 0.90, 1.0), 85, 40, 26); Arena.spot(self, Vector3(8, 12, 10), Vector3(0, 7, 0), Color(1.0, 0.25, 0.30), 90, 36, 34, false); Arena.spot(self, Vector3(-10, 9, 9), Vector3(0, 7, 0), Color(0.45, 0.6, 1.0), 60, 36, 34, false); Arena.spot(self, Vector3(0, 12, 3), Vector3(0, 11, 13), Color(0.6, 0.68, 1.0), 10, 40, 66, false)
+		for i in 21: var w := lerpf(-135.0, 135.0, i / 20.0); var d := sin(i / 20.0 * PI); S.append([Vector3(x + sin(deg_to_rad(w)) * 1.4, 12.0 - cos(deg_to_rad(w)) * 1.4, 12.15), 0.03, 0.04 + 0.34 * d])
+		b.zug(Transform3D(), S, Vector3(0, 0, 1), Color(0.75, 0.78, 0.88), Bau.METALL, 6, 3.0)
+	b.rohr(Transform3D(Basis(), Vector3(0, 0.25, 0)), 5.4, 5.0, 0.5, Color(0.10, 0.105, 0.12), Bau.GUMMI, 36)
+	var h := mech({rahmen = "darksider", arm0 = "schild", arm1 = "schiene", schulter0 = "schwarm", schulter1 = "", det = 1, panzer = "1", mit_ort = true}, Vector3(0, 0.5, 0), 20 if a.size() < 4 else 200, Vector3(-10, 4.0, -26), Color(0.035, 0.035, 0.05), Color(0.42, 0.43, 0.50), Color(0.92, 0.22, 0.30), 1.0, 1.0); setz(h, {technik = 1.0, abnutzung = 0.12, muster = 5, musterfarbe = Color(0.50, 0.52, 0.60)})
+	Arena.spot(self, Vector3(-9, 16, -13), Vector3(0, 5, 0), Color(0.86, 0.90, 1.0), 30, 40, 26); Arena.spot(self, Vector3(8, 12, 10), Vector3(0, 7, 0), Color(1.0, 0.25, 0.30), 45, 36, 34, false); Arena.spot(self, Vector3(-10, 9, 9), Vector3(0, 7, 0), Color(0.45, 0.6, 1.0), 40, 36, 34, false); Arena.spot(self, Vector3(0, 12, 3), Vector3(0, 11, 13), Color(0.6, 0.68, 1.0), 10, 40, 66, false)
 	sicht(Vector3(-3.2, 3.2, -19.5), Vector3(0.0, 5.0, 0), 42)
