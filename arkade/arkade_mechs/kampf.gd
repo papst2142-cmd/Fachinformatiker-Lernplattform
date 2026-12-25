@@ -168,7 +168,20 @@ func _saeule_weg(i: int) -> void:
 	var s: Array = arena.saeulen[i]; arena.saeulen.remove_at(i); (s[3] as Node3D).queue_free(); wackel = minf(1.2, wackel + 0.6); klang.spiel("bruch", 0.0)
 	for q in 5: eff.staub(s[0] + Vector3(0, q * 1.1, 0), 4, 2.6, Color(0.40, 0.38, 0.36), 0.35)
 	eff.funken(s[0] + Vector3(0, 2, 0), Vector3.UP, 14)
+static func von_hinten(m: Mech, o: Vector3) -> bool:
+	var q := o - m.global_position; q.y = 0.0; return q.normalized().dot(m.vorn()) < -0.35
+# Ramme: Trifft der Ausweichstoss den Gegner, kracht es einmal je Stoss
+const RAMMSCHADEN := 45.0
+var gerammt := false
+func _rammen() -> void:
+	if spieler.stoss <= 0.0: gerammt = false; return
+	if gerammt or Daten.kniff(spieler.bau) != "ramme" or gegner.tot or phase != "kampf": return
+	var q := gegner.global_position - spieler.global_position; q.y = 0.0
+	if q.length() > 1.9 * (1.0 + gegner.gr) + 0.3 or q.normalized().dot(spieler.stoss_ri) < 0.5: return
+	gerammt = true; var o := spieler.global_position + q * 0.5 + Vector3(0, 3.0, 0); eff.knall(o, 2.4, Color(1.0, 0.7, 0.4)); wackel = minf(1.2, wackel + 0.7); klang.spiel("bruch", 0.0); gegner.v += q.normalized() * 6.0
+	_wirkt(gegner, "rumpf", RAMMSCHADEN, "wucht", o, q.normalized(), spieler, "kanone", o, gegner.schild_deckt(spieler.global_position))
 func _trennen() -> void:
+	_rammen()
 	if ki.zustand == "rennt": return
 	var q := spieler.global_position - gegner.global_position; q.y = 0.0; var weg := 1.9 * (1.0 + gegner.gr)
 	if q.length() < weg:
@@ -276,7 +289,7 @@ func schuss(m: Mech, p: String, art: String, q: Dictionary, mu: Vector3, z: Vect
 			var T: float = minf(mu.distance_to(z) / q.v, 0.66); var ziel_: Vector3 = mu + ri * q.v * T; var st: float = deg_to_rad(q.streu)
 			geschosse.append({art = art, sa = q.sa, o = mu, v = (ziel_ - mu) / T + Vector3(0, 9.0 * T, 0) + Eff.zuf(st * q.v * 0.5), von = m, s = q.schaden * (1.0 if eigen else 0.30), t = 0.0, d = 1.6, her = mu, zz = randf()})
 		"kanone", "gatling":
-			var st: float = deg_to_rad(q.streu * m.fw.ruhig * [1.0, 0.6, 0.35][m.w.ziel - 1] * (1.0 if eigen else 2.5))
+			var st: float = deg_to_rad(q.streu * m.fw.ruhig * [1.0, 0.6, 0.35][m.w.ziel - 1] * (0.5 if Daten.kniff(m.bau) == "ruhig" else 1.0) * (1.0 if eigen else 2.5))
 			ri = (ri + Basis.looking_at(ri) * Vector3(randf_range(-st, st), randf_range(-st, st), 0)).normalized()
 			geschosse.append({art = art, sa = q.sa, her = mu, o = mu, v = ri * q.v * (1.0 if eigen else 0.36), von = m, s = q.schaden * (1.0 if eigen else 0.30), t = 0.0, d = 2.5})
 			if art == "kanone": eff.rauch(mu + ri, 0.6, 0.7); if eigen: wackel = minf(1.0, wackel + 0.22)
@@ -386,6 +399,7 @@ func _wirkt(m: Mech, zone: String, s: float, sa: String, o: Vector3, ri: Vector3
 			return
 	elif sa != "korrosion": _zeichen(von, o, Daten.GEGEN_PANZER[m.panzerart][sa], sa)
 	s *= Daten.GEGEN_PANZER[m.panzerart][sa]
+	if Daten.kniff(von.bau) == "ruecken" and von_hinten(m, von.global_position): s *= 1.25
 	if sa == "korrosion":      # frisst sich langsam hinein
 		if not m.hat(zone): zone = "rumpf"
 		m.saeure[zone] = m.saeure.get(zone, 0.0) + s; _zeichen(von, o, Daten.GEGEN_PANZER[m.panzerart][sa], sa); eff.teilchen(o, Vector3(0, 0.4, 0), 0.25, 0.6, Color(0.20, 0.52, 0.04), 0.5, 1, 0.6)

@@ -181,7 +181,7 @@ func _feuern(p: String, will: bool, dt: float, ziel: Vector3) -> void:
 	var s: Dictionary = waffe[p]; var q := Daten.teil(p, bau[p]); var i := int(p.right(1))
 	if q.has("laden"):         # Schienenkanone laedt von selbst weiter, sobald man einmal drueckt
 		if s.laden > 0.0:
-			s.laden += dt / q.laden
+			s.laden += dt / (q.laden * (0.7 if Daten.kniff(bau) == "ruhig" else 1.0))
 			if s.laden < 1.0: return
 			s.laden = 0.0; _schuss(p, q, s, i, ziel); return
 		if will and s.t <= 0.0 and (i > 1 or ausgerichtet[i]):
@@ -442,13 +442,14 @@ func _beine(U: Transform3D, gi: Transform3D) -> void:
 # =============================================================== Trefferformen (Kapseln in der Welt): [Zone, a, b, Radius]
 func formen() -> Array:
 	var o := []; var g := global_transform; var s: float = masse.s; var r: float = masse.r; var R := L[nr.rumpf]
-	o.append(["rumpf", g * (R * Vector3(0, 0.75 * r, 0)), g * (R * Vector3(0, 1.45 * r, 0)), 1.08 * r * gr])
-	o.append(["rumpf", g * (R * Vector3(0, 2.0 * r, -0.1)), g * (R * Vector3(0, 2.5 * r, -0.1)), 0.42 * r * gr])
+	for q in Trefferform.liste(bau.rahmen, "rumpf"): o.append(["rumpf", g * (R * (q[0] * r)), g * (R * (q[1] * r)), q[2] * r * gr])
 	for i in 2:
 		var z := "arm%d" % i
 		if hat(z):
 			var A := L[nr[z]]; var F := L[nr["unterarm%d" % i]]
-			o.append([z, g * A.origin, g * F.origin, 0.50 * s * gr]); o.append([z, g * F.origin, g * (F * Vector3(0, 0, -1.7 * s)), 0.42 * s * gr])
+			o.append([z, g * A.origin, g * F.origin, 0.30 * s * gr])
+			for q in Trefferform.liste(bau.rahmen, "arm", -1.0 if i == 0 else 1.0): o.append([z, g * (A * (q[0] * s)), g * (A * (q[1] * s)), q[2] * s * gr])
+			o.append([z, g * F.origin, g * (F * Vector3(0, 0, -1.7 * s)), 0.42 * s * gr])
 			if bau[z] == "schild": o.append([z, g * (F * Vector3(0, 0.7 * s, -1.3 * s)), g * (F * Vector3(0, -0.8 * s, -1.3 * s)), 0.75 * s * gr])
 		z = "schulter%d" % i
 		if hat(z): var S := L[nr[z]]; o.append([z, g * S.origin, g * (S * Vector3(0, 0.1, -0.4 * s)), 0.62 * s * gr])
@@ -489,4 +490,4 @@ func schildlage() -> Transform3D:
 	var c := global_position + Vector3(0, rumpfhoehe(), 0); return Transform3D(Basis(Vector3.UP, rumpf), c)
 func schild_deckt(von: Vector3) -> bool:
 	if not schild_an: return false
-	var d := von - global_position; d.y = 0.0; return d.normalized().dot(vorn()) > 0.42
+	var d := von - global_position; d.y = 0.0; return d.normalized().dot(vorn()) > (-0.35 if Daten.kniff(bau) == "breitschild" else 0.42)

@@ -11,14 +11,14 @@ const GRUPPE := {rahmen = "rahmen", unten = "unten", arm0 = "arm", arm1 = "arm",
 # e = Energieverbrauch, k = Kronen, s = Stahl, c = Kupfer
 const TEILE := {
 	"rahmen": {
-		"niete": {n = "Niete", t = "Leichter Rahmen, billig zu reparieren", hp = 300.0, tempo = 1.0, raum = 2, k = 0, s = 0},
-		"zange": {n = "Zange", t = "Mittlerer Rahmen, kann von allem etwas", hp = 430.0, tempo = 0.97, raum = 3, k = 900, s = 60},
-		"feile": {n = "Feile", bald = true, t = "Schlanker Läufer", hp = 260.0, tempo = 1.15, raum = 3, k = 0, s = 0},
-		"meissel": {n = "Meißel", bald = true, t = "Hoher Schütze", hp = 380.0, tempo = 0.98, raum = 4, k = 0, s = 0},
-		"amboss": {n = "Amboss", bald = true, t = "Flacher Klotz", hp = 700.0, tempo = 0.75, raum = 4, k = 0, s = 0},
-		"hochofen": {n = "Hochofen", bald = true, t = "Koloss mit Glutkern", hp = 900.0, tempo = 0.7, raum = 5, k = 0, s = 0},
-		"darksider": {n = "Darksider", bald = true, hp = 900.0, tempo = 0.95, raum = 5, k = 0, s = 0},
-		"ramme": {n = "Ramme", t = "Schwerer Rahmen, breite Brust", hp = 600.0, tempo = 0.88, raum = 4, k = 2200, s = 160}},
+		"niete": {n = "Niete", t = "Leichter Rahmen, der treue erste Mech", hp = 300.0, tempo = 1.0, raum = 2, k = 0, s = 0},
+		"feile": {n = "Feile", t = "Schneller Läufer, trifft von hinten 25 % stärker", hp = 290.0, tempo = 1.15, raum = 3, kniff = "ruecken", k = 800, s = 50},
+		"zange": {n = "Zange", bald = true, t = "Mittlerer Rahmen, kann von allem etwas", hp = 430.0, tempo = 0.97, raum = 3, k = 900, s = 60},
+		"meissel": {n = "Meißel", t = "Ruhige Hand: halbe Streuung, Schienenkanone lädt schneller", hp = 380.0, tempo = 0.98, raum = 4, kniff = "ruhig", k = 1300, s = 80},
+		"ramme": {n = "Ramme", t = "Stier: Der Ausweichstoß rammt den Gegner", hp = 600.0, tempo = 0.88, raum = 4, kniff = "ramme", k = 2200, s = 160},
+		"amboss": {n = "Amboss", t = "Dicker Klotz, sein Frontschild deckt auch die Seiten", hp = 700.0, tempo = 0.75, raum = 4, kniff = "breitschild", k = 2300, s = 180},
+		"hochofen": {n = "Hochofen", t = "Koloss, langsam und kaum kleinzukriegen", hp = 900.0, tempo = 0.7, raum = 4, k = 3600, s = 260},
+		"darksider": {n = "Darksider", bald = true, hp = 900.0, tempo = 0.95, raum = 5, k = 0, s = 0}},
 	"unten": {
 		"hover": {n = "Schweber", bald = true, t = "Schwebt und fliegt", hp = 150.0, tempo = 12.5, e = 32, k = 0, s = 0, werte = [4, 1, 5]},
 		"zweibein": {n = "2 Beine", t = "Schnell und wendig, aber hungrig und dünn gepanzert", hp = 170.0, tempo = 11.5, e = 24, k = 0, s = 0, werte = [4, 1, 4]},
@@ -46,8 +46,8 @@ const TEILE := {
 	"motor": {
 		"1": {n = "Stufe 1", t = "Liefert 70 Energie", liefert = 70, stufe = 1, k = 0, s = 0},
 		"2": {n = "Stufe 2", t = "Liefert 100 Energie", liefert = 100, stufe = 2, k = 600, s = 40, c = 20},
-		"3": {n = "Stufe 3", t = "Liefert 130 Energie, braucht mindestens den Rahmen Zange", liefert = 130, stufe = 3, k = 1400, s = 90, c = 60},
-		"4": {n = "Stufe 4", t = "Liefert 165 Energie, braucht den Rahmen Ramme", liefert = 165, stufe = 4, k = 2600, s = 150, c = 110}},
+		"3": {n = "Stufe 3", t = "Liefert 130 Energie, zu groß für den Rahmen Niete", liefert = 130, stufe = 3, k = 1400, s = 90, c = 60},
+		"4": {n = "Stufe 4", t = "Liefert 165 Energie, passt nur in große Rahmen", liefert = 165, stufe = 4, k = 2600, s = 150, c = 110}},
 	"steuerung": {
 		"1": {n = "Stufe 1", t = "Einfache Waffensteuerung", e = 3, stufe = 1, k = 0, s = 0},
 		"2": {n = "Stufe 2", t = "Schneller nachladen, weniger Hitze", e = 5, stufe = 2, k = 450, s = 0, c = 25},
@@ -118,9 +118,9 @@ const GEGNER := [
 		bau = {rahmen = "niete", unten = "zweibein", arm0 = "kanone", arm1 = "kanone", schulter0 = "", schulter1 = "", motor = "2", steuerung = "1", zielhilfe = "1", modul = "", panzer = "0"},
 		muster = [{art = "linie", dauer = 1.7, von = "arm1", schaden = 85.0}, {art = "linie", dauer = 1.5, von = "arm0", schaden = 85.0}], pause = 2.2, feuer = 0.35,
 		preis = 700, stahl = 60, kupfer = 20, farbe = [Color(0.20, 0.30, 0.18), Color(0.62, 0.60, 0.50)], licht = Color(1.0, 0.75, 0.2), mustertext = "Linie"},
-	{name = "Zwickmühle", ort = "Schrottplatz", rang = 27, gr = 1.08, vorhalt = 0.45, dreh = 130.0, stark = 1.0, abstand = 19.0, hp = 3.6, schirm = 2.6,
+	{name = "Zwickmühle", ort = "Schrottplatz", rang = 27, gr = 1.08, vorhalt = 0.45, dreh = 130.0, stark = 1.0, abstand = 19.0, hp = 4.05, schirm = 2.6,
 		text = "Steht auf vier Beinen und trägt einen leuchtenden Hüllschild. Bricht er, bleiben dir nur Sekunden.", panzer = "verbund",
-		bau = {rahmen = "zange", unten = "vierbein", arm0 = "plasma", arm1 = "gatling", schulter0 = "", schulter1 = "raketen", motor = "3", steuerung = "1", zielhilfe = "1", modul = "huelle", panzer = "1"},
+		bau = {rahmen = "meissel", unten = "vierbein", arm0 = "plasma", arm1 = "gatling", schulter0 = "", schulter1 = "raketen", motor = "3", steuerung = "1", zielhilfe = "1", modul = "huelle", panzer = "1"},
 		muster = [{art = "linie", dauer = 1.5, von = "arm1", schaden = 90.0}, {art = "doppel", dauer = 1.7, von = "schulter1", schaden = 95.0}, {art = "raketen", dauer = 0.6, von = "schulter1", schaden = 20.0}], pause = 2.0, feuer = 0.28,
 		preis = 1300, stahl = 100, kupfer = 45, farbe = [Color(0.10, 0.22, 0.40), Color(0.62, 0.62, 0.62)], licht = Color(0.35, 0.8, 1.0), mustertext = "Linie, Doppellinie, Raketen"},
 	{name = "Bulldogge", ort = "Eisenring", rang = 23, gr = 1.32, vorhalt = 0.7, dreh = 120.0, stark = 1.0, abstand = 20.0, hp = 4.4, schirm = 2.0,
@@ -144,11 +144,15 @@ const WISSEN := {
 	"motor": "Leistung ist Energie pro Zeit. Ein Netzteil muss die Summe aller Verbraucher liefern können, sonst schaltet es ab.",
 	"panzer": "Glühender Stahl, der schnell abkühlt, wird hart, aber spröde. Danach erwärmt man ihn mäßig, das nennt man Anlassen: Er wird wieder zäher."}
 
+# Die drei Rahmen des kleinen Testprogramms. Nur diese Zeile aendert sich, wenn Nico andere waehlt; die Pruefungen laufen mit allen.
+static var rahmenwahl := ["niete", "feile", "amboss"]
+static func kniff(bau: Dictionary) -> String: return TEILE.rahmen[bau.rahmen].get("kniff", "")
 # Teile, die im Hangar zur Wahl stehen
 static func waehlbar(gruppe: String) -> Dictionary:
 	var o := {}
 	for k in TEILE[gruppe]:
-		if not TEILE[gruppe][k].get("bald", false): o[k] = TEILE[gruppe][k]
+		if TEILE[gruppe][k].get("bald", false) or (gruppe == "rahmen" and k not in rahmenwahl): continue
+		o[k] = TEILE[gruppe][k]
 	return o
 static func teil(platz: String, k: String) -> Dictionary: return TEILE[GRUPPE[platz]][k]
 

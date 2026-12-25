@@ -16,7 +16,7 @@ func laden() -> void:
 	for k in alt.optionen: if not d.optionen.has(k): d.optionen[k] = alt.optionen[k]
 	for p in Daten.PLAETZE:
 		if not d.bau.has(p) or not Daten.TEILE[Daten.GRUPPE[p]].has(d.bau[p]): d.bau = Daten.START.bau.duplicate(); break
-	if not Daten.werte(d.bau).geht: d.bau = Daten.START.bau.duplicate()
+	if not Daten.werte(d.bau).geht or not Daten.waehlbar("rahmen").has(d.bau.rahmen): d.bau = Daten.START.bau.duplicate()
 func sichern() -> void:
 	var f := FileAccess.open(ort + ".neu", FileAccess.WRITE)
 	if f == null: return

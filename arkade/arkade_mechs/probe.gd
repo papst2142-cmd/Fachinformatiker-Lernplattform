@@ -17,7 +17,7 @@ func bild(pfad: String) -> void:
 	if m.kampf: m.kampf.bild()
 	await RenderingServer.frame_post_draw
 	get_viewport().get_texture().get_image().save_png(pfad); print("BILD %s sichtbar %d/%d Schatten %d/%d zusammen %d/%d" % [pfad.get_file(), g[0], g[1], g[2], g[3], g[0] + g[2], g[1] + g[3]])
-const GUT := {rahmen = "zange", unten = "zweibein", arm0 = "schild", arm1 = "gatling", schulter0 = "moerser", schulter1 = "raketen", motor = "3", steuerung = "2", zielhilfe = "2", modul = "kuehler", panzer = "2"}
+const GUT := {rahmen = "meissel", unten = "zweibein", arm0 = "schild", arm1 = "gatling", schulter0 = "moerser", schulter1 = "raketen", motor = "3", steuerung = "2", zielhilfe = "2", modul = "kuehler", panzer = "2"}
 # kampf <gegner> <unterteil> <ordner> <sekunden,...> [innen]   spielt mit dem Bot und macht Bilder
 func kampf(a: PackedStringArray) -> void:
 	var b: Dictionary = GUT.duplicate() if a[2] not in BAUTEN else BAUTEN[a[2]].duplicate(); b.unten = a[2] if a[2] not in BAUTEN else b.unten; seed(7)
@@ -37,12 +37,12 @@ const BAUTEN := {
 	"start+": {rahmen = "niete", unten = "zweibein", arm0 = "gatling", arm1 = "kanone", schulter0 = "", schulter1 = "", motor = "1", steuerung = "1", zielhilfe = "1", modul = "", panzer = "1"},
 	"real1": {rahmen = "niete", unten = "zweibein", arm0 = "laser", arm1 = "kanone", schulter0 = "", schulter1 = "", motor = "2", steuerung = "1", zielhilfe = "1", modul = "", panzer = "1"},
 	"real1k": {rahmen = "niete", unten = "vierbein", arm0 = "kanone", arm1 = "kanone", schulter0 = "", schulter1 = "raketen", motor = "2", steuerung = "1", zielhilfe = "1", modul = "", panzer = "1"},
-	"real2": {rahmen = "zange", unten = "zweibein", arm0 = "laser", arm1 = "kanone", schulter0 = "moerser", schulter1 = "", motor = "2", steuerung = "1", zielhilfe = "1", modul = "kuehler", panzer = "2"},
-	"wucht": {rahmen = "zange", unten = "vierbein", arm0 = "kanone", arm1 = "kanone", schulter0 = "moerser", schulter1 = "raketen", motor = "2", steuerung = "1", zielhilfe = "1", modul = "", panzer = "1"},
-	"laser": {rahmen = "zange", unten = "vierbein", arm0 = "laser", arm1 = "kanone", schulter0 = "moerser", schulter1 = "raketen", motor = "2", steuerung = "1", zielhilfe = "1", modul = "kuehler", panzer = "1"},
-	"kugel": {rahmen = "zange", unten = "vierbein", arm0 = "gatling", arm1 = "gatling", schulter0 = "moerser", schulter1 = "", motor = "2", steuerung = "1", zielhilfe = "1", modul = "kuehler", panzer = "1"},
-	"saeure": {rahmen = "zange", unten = "vierbein", arm0 = "spritze", arm1 = "spritze", schulter0 = "moerser", schulter1 = "raketen", motor = "2", steuerung = "1", zielhilfe = "1", modul = "kuehler", panzer = "1"},
-	"energie": {rahmen = "zange", unten = "vierbein", arm0 = "laser", arm1 = "plasma", schulter0 = "", schulter1 = "raketen", motor = "2", steuerung = "1", zielhilfe = "1", modul = "kuehler", panzer = "1"},
+	"real2": {rahmen = "meissel", unten = "zweibein", arm0 = "laser", arm1 = "kanone", schulter0 = "moerser", schulter1 = "", motor = "2", steuerung = "1", zielhilfe = "1", modul = "kuehler", panzer = "2"},
+	"wucht": {rahmen = "meissel", unten = "vierbein", arm0 = "kanone", arm1 = "kanone", schulter0 = "moerser", schulter1 = "raketen", motor = "2", steuerung = "1", zielhilfe = "1", modul = "", panzer = "1"},
+	"laser": {rahmen = "meissel", unten = "vierbein", arm0 = "laser", arm1 = "kanone", schulter0 = "moerser", schulter1 = "raketen", motor = "2", steuerung = "1", zielhilfe = "1", modul = "kuehler", panzer = "1"},
+	"kugel": {rahmen = "meissel", unten = "vierbein", arm0 = "gatling", arm1 = "gatling", schulter0 = "moerser", schulter1 = "", motor = "2", steuerung = "1", zielhilfe = "1", modul = "kuehler", panzer = "1"},
+	"saeure": {rahmen = "meissel", unten = "vierbein", arm0 = "spritze", arm1 = "spritze", schulter0 = "moerser", schulter1 = "raketen", motor = "2", steuerung = "1", zielhilfe = "1", modul = "kuehler", panzer = "1"},
+	"energie": {rahmen = "meissel", unten = "vierbein", arm0 = "laser", arm1 = "plasma", schulter0 = "", schulter1 = "raketen", motor = "2", steuerung = "1", zielhilfe = "1", modul = "kuehler", panzer = "1"},
 	"stark": {rahmen = "ramme", unten = "zweibein", arm0 = "kanone", arm1 = "schiene", schulter0 = "moerser", schulter1 = "raketen", motor = "4", steuerung = "3", zielhilfe = "3", modul = "kuehler", panzer = "4"}}
 # messen <gegner> <koennen> <wie oft> <bau,...>   Kaempfe ohne Bild: Sieg, Dauer, Rest
 func messen(a: PackedStringArray) -> void:
@@ -69,7 +69,7 @@ func werkstatt(a: PackedStringArray) -> void:
 	get_tree().quit()
 # groesse   schwerste Bauplaene des Spielers und alle Gegner: Dreiecke je Mech
 func groesse(_a: PackedStringArray) -> void:
-	for ra in ["niete", "zange", "ramme"]:
+	for ra in SPIELBAR:
 		for un in ["zweibein", "vierbein", "ketten", "raeder"]:
 			var g := [0, 0, 9.0, 1, ""]; var t0 := Time.get_ticks_msec()
 			for ar in [["kanone", "kanone"], ["gatling", "gatling"], ["laser", "laser"], ["plasma", "plasma"], ["spritze", "spritze"], ["schild", "gatling"], ["schiene", "schiene"]]:
@@ -157,10 +157,11 @@ func pruefen(a: PackedStringArray) -> void:
 	print("PRUEFUNG %s: %d Fehler" % [a[1], rot]); get_tree().quit(1 if rot else 0)
 func _kampf(bau: Dictionary, nr := 0) -> Kampf:
 	var k := Kampf.new(); m.add_child(k); k.bauen(m.mat, m.klang, bau, nr, false); k.set_process(false); return k
-# Alle Spieler-Bauplaene fuer Bewegung und Schuss: 3 Rahmen x 4 Unterteile
+const SPIELBAR := ["niete", "feile", "meissel", "ramme", "amboss", "hochofen"]
+# Alle Spieler-Bauplaene fuer Bewegung und Schuss: 6 Rahmen x 4 Unterteile
 func _plaene() -> Array:
 	var o := []
-	for r in ["niete", "zange", "ramme"]:
+	for r in SPIELBAR:
 		for u in ["zweibein", "vierbein", "ketten", "raeder"]: o.append(BAUTEN.stark.merged({rahmen = r, unten = u}, true))
 	return o
 # 1  Der Schuss kommt aus der Muendung und fliegt durch den Mauspunkt
@@ -257,26 +258,72 @@ func p_schaden() -> void:
 	sagt("Schadensarten wie in der Tabelle", falsch.is_empty(), "%d Faelle, falsch: %s" % [n, falsch])
 	sagt("  Gegenprobe: Projektil auf Verbund ist nicht gleich Projektil auf Stahl", Daten.GEGEN_PANZER.verbund.projektil != Daten.GEGEN_PANZER.stahl.projektil)
 # 6  Die Leiter ist mit selbst verdientem Geld zu schaffen, auch fuer schwache Spieler
-const EINKAUF := [["arm0:kanone"], ["motor:2", "arm0:laser", "schulter1:raketen", "panzer:1"], ["rahmen:zange", "modul:kuehler", "schulter1:raketen", "schulter0:moerser", "panzer:2"]]
-func p_leiter() -> void:
+const EINKAUF := [["arm0:kanone"], ["motor:2", "arm0:laser", "schulter1:raketen", "panzer:1"], ["rahmen:?", "modul:kuehler", "schulter1:raketen", "schulter0:moerser", "panzer:2"]]
+func p_leiter() -> void: _leiter(["niete", "feile", "amboss"])
+func p_leiter2() -> void: _leiter(["niete", "meissel", "ramme"])
+func _leiter(wahl: Array) -> void:
+	var alt := Daten.rahmenwahl; Daten.rahmenwahl = wahl
 	for gut in [0.4, 0.9]:
 		var zeiten := []; var meist := 0
 		for lauf in 4:
-			var s := Stand.new("user://pruefung_l.json"); s.neu(); var nr := 0; var vers := 0
+			var s := Stand.new("user://pruefung_%s.json" % wahl[1]); s.neu(); var nr := 0; var vers := 0
 			while nr < 3 and vers < 15:
-				for q in EINKAUF[nr]: s.einbauen(q.split(":")[0], q.split(":")[1])
+				for q in EINKAUF[nr]: s.einbauen(q.split(":")[0], q.split(":")[1].replace("?", wahl[1]))
 				seed(200 + lauf * 17 + vers); var k := _kampf(s.d.bau, nr); var bot := Bot.new(k, gut); bot.uhr = lauf * 1.3 + vers; k.eingabe = bot.eingabe; var t := 0.0
 				while k.phase != "ende" and t < 400.0: k.takt(1.0 / 60.0); k.eff.l.clear(); t += 1.0 / 60.0
 				s.eintragen(k.ergebnis()); if k.gegner.tot: nr += 1
 				vers += 1; k.free()
 			meist = maxi(meist, vers); zeiten.append(roundi(s.d.leiter)); if nr < 3: zeiten.append(-1)
-		sagt("Leiter zu schaffen, Koennen %.1f" % gut, not zeiten.has(-1), "Sekunden %s, hoechstens %d Kaempfe" % [zeiten, meist])
+		sagt("Leiter mit %s zu schaffen, Koennen %.1f" % [", ".join(wahl), gut], not zeiten.has(-1), "Sekunden %s, hoechstens %d Kaempfe" % [zeiten, meist])
+	Daten.rahmenwahl = alt
 	var k2 := _kampf(BAUTEN.start, 0); k2.eingabe = func(_dt): return {lauf = Vector3.ZERO}
 	var t2 := 0.0
 	while k2.phase != "ende" and t2 < 300.0: k2.takt(1.0 / 60.0); k2.eff.l.clear(); t2 += 1.0 / 60.0
 	sagt("  Gegenprobe: wer nichts tut, verliert", k2.spieler.tot, "nach %.0f s" % k2.zeit); k2.free()
+# 9  Die Trefferformen passen zum sichtbaren Netz: Strahlen gegen das Netz und gegen die Kapseln
+func _deckung(ra: String, form_von: String) -> Array:
+	var f := Mech.forme({rahmen = ra, unten = "zweibein", arme = ["", ""], schultern = ["", ""], panzer = 0, module = [""], det = 1}, Kampf.ROT, Kampf.CREME, Kampf.GLUT, 0.5); var o := []; seed(4)
+	for teil in ["rumpf", "arm0", "arm1"]:
+		var k: int = f.nr[teil]; var tm: TriangleMesh = f.bau.teilnetz([k], Vector3.ZERO).generate_triangle_mesh(); var R: Transform3D = f.ruhe[k]; var e: float = f.masse.r if teil == "rumpf" else f.masse.s
+		var L := Trefferform.liste(form_von, "rumpf" if teil == "rumpf" else "arm", -1.0 if teil == "arm0" else 1.0); var bx: AABB = f.bau.teilnetz([k], Vector3.ZERO).get_aabb().grow(0.3); var netz := 0; var beide := 0; var nur := 0
+		for i in 3000:
+			var p := bx.position + Vector3(randf(), randf(), randf()) * bx.size; var w := randf() * TAU; var h := randf_range(-0.05, 0.45); var d := Vector3(cos(w) * cos(h), -sin(h), sin(w) * cos(h)); var a := p - d * 12.0; var b := p + d * 12.0
+			var im := not tm.intersect_segment(a, b).is_empty(); var ik := false
+			for c in L:
+				var q := Geometry3D.get_closest_points_between_segments(a, b, R * (c[0] * e), R * (c[1] * e))
+				if q[0].distance_to(q[1]) < c[2] * e: ik = true; break
+			if im: netz += 1; beide += int(ik)
+			elif ik: nur += 1
+		o.append([teil, float(beide) / netz, float(nur) / netz])
+	return o
+func p_treffer() -> void:
+	for ra in SPIELBAR:
+		var schlecht := 1.0; var zuviel := 0.0
+		for q in _deckung(ra, ra): schlecht = minf(schlecht, q[1]); zuviel = maxf(zuviel, q[2])
+		sagt("Trefferform passt zum Netz: " + ra, schlecht > 0.80 and zuviel < 0.16, "mindestens %.0f %% getroffen, hoechstens %.0f %% daneben" % [schlecht * 100, zuviel * 100])
+	var g: Array = _deckung("feile", "amboss")[0]; sagt("  Gegenprobe: Form des Amboss an der Feile faellt auf", g[2] > 0.16, "%.0f %% daneben" % (g[2] * 100))
+# 10 Was die Rahmen koennen: jede Besonderheit wirkt, ohne sie nicht
+func p_rahmen() -> void:
+	for ra in ["feile", "hochofen"]:
+		var e := []
+		for z in [30.0, -30.0]:      # Gegner schaut nach vorn; Spieler davor oder dahinter
+			var k := _kampf(BAUTEN.real2.merged({rahmen = ra}, true), 0); var g := k.gegner; g.rumpf = 0.0; k.phase = "kampf"; k.spieler.global_position = g.global_position + Vector3(0, 0, -z); var r0: float = g.zonen.rumpf[0]
+			k._wirkt(g, "rumpf", 20.0, "wucht", g.global_position, Vector3.FORWARD, k.spieler, "kanone", Vector3.ZERO, false); e.append(r0 - g.zonen.rumpf[0]); k.free()
+		sagt("Von hinten %s: %s" % ["staerker" if ra == "feile" else "gleich (Gegenprobe)", ra], is_equal_approx(e[1], e[0] * (1.25 if ra == "feile" else 1.0)), "%.1f vorn, %.1f hinten" % e)
+	for ra in ["ramme", "hochofen"]:
+		var k := _kampf(BAUTEN.real2.merged({rahmen = ra}, true), 0); k.phase = "kampf"; k.gegner.global_position = Vector3(0, 0, 0); k.spieler.global_position = Vector3(0, 0, 6.0); k.ki.d = k.ki.d.duplicate(); k.ki.d.feuer = 0.0; k.ki.t = 99.0; var r0: float = k.gegner.zonen.rumpf[0]; var i := 0; k.eingabe = func(_dt): i += 1; return {lauf = Vector3(0, 0, -1), stoss = true}
+		for q in 25: k.takt(1.0 / 60.0)
+		var ab: float = r0 - k.gegner.zonen.rumpf[0]; k.free(); sagt("Stoss rammt %s: %s" % ["einmal" if ra == "ramme" else "nicht (Gegenprobe)", ra], is_equal_approx(ab, Kampf.RAMMSCHADEN * Daten.GEGEN_PANZER.stahl.wucht if ra == "ramme" else 0.0), "%.1f Schaden" % ab)
+	for ra in ["amboss", "hochofen"]:
+		var k := _kampf(BAUTEN.real2.merged({rahmen = ra, arm0 = "schild"}, true), 0); var sp := k.spieler; sp.rumpf = 0.0; sp.schild_an = true; var seite := sp.schild_deckt(sp.global_position + Vector3(10, 0, 0)); var vorn := sp.schild_deckt(sp.global_position + Vector3(0, 0, -10)); var hinten := sp.schild_deckt(sp.global_position + Vector3(0, 0, 10)); k.free()
+		sagt("Schild deckt %s: %s" % ["auch die Seite" if ra == "amboss" else "nur vorn (Gegenprobe)", ra], vorn and not hinten and seite == (ra == "amboss"))
 # 7  Alle Texte passen in ihre Felder
 func p_text() -> void:
+	var f := []; var alt := Daten.rahmenwahl
+	for w in [["niete", "feile", "amboss"], ["meissel", "ramme", "hochofen"]]: Daten.rahmenwahl = w; f.append_array(_texte())
+	Daten.rahmenwahl = alt
+	sagt("Texte passen", f.is_empty(), str(f)); sagt("  Gegenprobe: zu langer Name faellt auf", Stil.breite("Schienenkanone Schienenkanone", 19, 3) > 120)
+func _texte() -> Array:
 	var f := []
 	for p in Daten.PLAETZE:
 		var al := Daten.waehlbar(Daten.GRUPPE[p]); var br := minf(268.0, (1112.0 - 12.0 * (al.size() - 1)) / al.size()); var g1 := 25 if br > 170 else 19; var g2 := 21 if br > 170 else 18
@@ -289,7 +336,7 @@ func p_text() -> void:
 			if Stil.breite((Daten.PLATZNAME[p] + " " if t.n.begins_with("Stufe") else "") + t.n, 32, 3) > 346: f.append("Titel " + t.n)
 	for d in Daten.GEGNER:
 		if Stil.f1.get_multiline_string_size(d.text, HORIZONTAL_ALIGNMENT_LEFT, 460, 22).y > 3.05 * Stil.f1.get_height(22): f.append("Gegner " + d.name)
-	sagt("Texte passen", f.is_empty(), str(f)); sagt("  Gegenprobe: zu langer Name faellt auf", Stil.breite("Schienenkanone Schienenkanone", 19, 3) > 120)
+	return f
 # 8  Echte Tasten, Maus und Controller laufen durch das ganze Spiel
 func _druck(e: InputEvent, an: bool) -> void:
 	e = e.duplicate()
