@@ -245,7 +245,8 @@ public sealed partial class Anzeige : CanvasLayer
             k.QueueFree();
         }
         var m = Mass;
-        _tafel.AddThemeStyleboxOverride("panel", Kasten(new Color(0.01f, 0.2f, 0.28f, 0.96f), 34 * m, Form.Tafel));
+        // undurchsichtig: sonst scheint die Schrift der Schilder dahinter durch
+        _tafel.AddThemeStyleboxOverride("panel", Kasten(new Color(0.01f, 0.2f, 0.28f), 34 * m, Form.Tafel));
         var spalte = new VBoxContainer();
         spalte.AddThemeConstantOverride("separation", (int)(12 * m));
         spalte.CustomMinimumSize = new Vector2(Breite * m, 0);
