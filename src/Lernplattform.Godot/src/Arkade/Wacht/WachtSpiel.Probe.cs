@@ -1,6 +1,8 @@
 using System;
 using System.Globalization;
+using System.Collections.Generic;
 using System.IO;
+using System.Linq;
 using Godot;
 using Lernplattform.GodotTeil.Arkade.Wacht;
 
@@ -35,6 +37,7 @@ public sealed partial class WachtSpiel
         if (Angabe("--wacht-truheprobe") is { } truhe) { Truheprobe(truhe); }
         if (Angabe("--wacht-textprobe") is { } liste) { Textprobe(liste, Hat("--wacht-textprobe-alt")); }
         if (Angabe("--wacht-bossprobe") is { } bossordner) { Bossprobe(bossordner); }
+        if (Angabe("--wacht-kleidprobe") is { } kleid) { Kleidprobe(kleid); }
         if (Angabe("--wacht-protokoll") is not { } datei) { return; }
         _protokoll = new StreamWriter(datei) { AutoFlush = true };
         _protokoll.WriteLine("zeit;breite;hoehe;los_x;los_y;maus;fuss_x;fuss_y;kopf_x;kopf_y;brust_x;brust_y;huefte_x;huefte_y;tun;leben;seelen;gegner;besiegt;aufrufe;dreiecke;figuren;bild_ms;ziele;neigung;schatten_aufrufe;schatten_dreiecke");
@@ -500,11 +503,20 @@ public sealed partial class WachtSpiel
             // Nahbilder aus vier Blickwinkeln von der Seite und dieselben von schraeg oben wie im Spiel (Neigung der Spielkamera)
             async System.Threading.Tasks.Task Nahbilder()
             {
-                foreach (var (art, neigung) in new[] { ("nah", 6f), ("oben", 46f) })
+                // Kampfhaltungen (ARK-56 Fund 1): je Boss zwei Bewegungen aus dem Kampf an der Stelle, an der sie am weitesten ausholen
+                (string, string, float)[] haltungen = boss.Art switch
+                {
+                    WachtBossArt.Gloeckner => [("glocke", "Punch_Cross", 0.45f), ("gehen", WachtAschling.Gang, 0.3f)],
+                    WachtBossArt.Donnerfuerst => [("blitz", "Spell_Simple_Shoot", 0.5f), ("gehen", WachtAschling.Gang, 0.3f)],
+                    _ => [("federn", "Spell_Simple_Shoot", 0.5f), ("erschoepft", WachtAschling.Erschoepft, 0.5f)],
+                };
+                var arten = new List<(string Art, float Neigung, (string, float)? Haltung)> { ("nah", 6f, null) };
+                arten.AddRange(haltungen.Select(h => ("kampf_" + h.Item1, 6f, ((string, float)?)(h.Item2, h.Item3))));
+                foreach (var (art, neigung, haltung) in arten)
                 {
                     foreach (var winkel in new[] { 0, 90, 180, 270 })
                     {
-                        var v = _bild.BossBild(this, boss.Art, winkel, new Vector2I(700, 900), _zahlen, neigung);
+                        var v = _bild.BossBild(this, boss.Art, winkel, new Vector2I(700, 900), _zahlen, neigung, haltung);
                         for (var b = 0; b < 6; b++) { await ToSignal(RenderingServer.Singleton, RenderingServer.SignalName.FramePostDraw); }
                         v.GetTexture().GetImage().SavePng($"{ordner}/{a + 1}_{name}_{art}_{winkel:000}.png");
                         v.QueueFree();

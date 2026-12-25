@@ -30,32 +30,202 @@ public static class WachtBossGestalt
         Eisen = new(0.22f, 0.22f, 0.26f, 0), EisenHell = new(0.34f, 0.35f, 0.40f, 0), Blitz = new(0.45f, 0.70f, 1.0f, 1.0f), Umhang = new(0.05f, 0.07f, 0.19f, 0),
         GewandStoff = new(0.62f, 0.58f, 0.52f, 0), Gold = new(1.0f, 0.78f, 0.38f, 0.9f), Russ = new(0.16f, 0.15f, 0.15f, 0), Knochen = new(0.42f, 0.38f, 0.34f, 0);
 
+    /// <summary>
+    /// Der Koerper eines Aschlings, wie Godot ihn zeichnet: jede Ecke mit ihren Knochen und Gewichten (aus der Datei des Modells) und ihrer Lage in der
+    /// Ruhelage des Skeletts. Daraus uebernimmt die Kleidung ihre Gewichte (ARK-56 Fund 1) und daran misst die Kleidprobe, ob der Koerper durchstoesst.
+    /// </summary>
+    public sealed class Koerper
+    {
+        /// <summary>Lage jeder Ecke in der Ruhelage (Raum des Skeletts).</summary>
+        public required Vector3[] Ruhe { get; init; }
+
+        /// <summary>Lage jeder Ecke im Netz (so steht sie in der Datei).</summary>
+        public required Vector3[] Netz { get; init; }
+
+        /// <summary>Je Ecke <see cref="Je"/> Knochen (Nummer im Skelett) und Gewichte.</summary>
+        public required int[] Knochen { get; init; }
+        public required float[] Gewicht { get; init; }
+        public required int Je { get; init; }
+
+        /// <summary>Je Knochen des Skeletts: vom Netz in den Raum dieses Knochens (Godots Skin des Koerpers).</summary>
+        public required Transform3D[] Bind { get; init; }
+
+        /// <summary>Der Knochen, an dem eine Ecke am staerksten haengt.</summary>
+        public int Haupt(int ecke)
+        {
+            var (best, w) = (Knochen[ecke * Je], -1f);
+            for (var j = 0; j < Je; j++) { if (Gewicht[(ecke * Je) + j] > w) { (best, w) = (Knochen[(ecke * Je) + j], Gewicht[(ecke * Je) + j]); } }
+            return best;
+        }
+
+        /// <summary>Lage einer Ecke, wenn das Skelett so steht (<paramref name="lage"/> = Lage jedes Knochens im Raum des Skeletts).</summary>
+        public Vector3 Bei(int ecke, Transform3D[] lage)
+        {
+            var p = Vector3.Zero;
+            for (var j = 0; j < Je; j++)
+            {
+                var w = Gewicht[(ecke * Je) + j];
+                if (w <= 0) { continue; }
+                var k = Knochen[(ecke * Je) + j];
+                p += lage[k] * (Bind[k] * Netz[ecke]) * w;
+            }
+            return p;
+        }
+
+        public static Koerper Lesen(MeshInstance3D netz, Skeleton3D sk)
+        {
+            var arrays = ((ArrayMesh)netz.Mesh).SurfaceGetArrays(0);
+            var ecken = arrays[(int)Mesh.ArrayType.Vertex].AsVector3Array();
+            var knochen = arrays[(int)Mesh.ArrayType.Bones].AsInt32Array();
+            var gewicht = arrays[(int)Mesh.ArrayType.Weights].AsFloat32Array();
+            var je = knochen.Length / ecken.Length;
+            var skin = netz.Skin;
+            var bind = new Transform3D[sk.GetBoneCount()];
+            var nach = new int[skin.GetBindCount()];
+            for (var i = 0; i < skin.GetBindCount(); i++)
+            {
+                var b = skin.GetBindBone(i);
+                if (b < 0) { b = sk.FindBone(skin.GetBindName(i)); }
+                nach[i] = b;
+                bind[b] = skin.GetBindPose(i);
+            }
+            var k = knochen.Select(i => nach[i]).ToArray();
+            var ruhe = new Transform3D[sk.GetBoneCount()];
+            for (var i = 0; i < ruhe.Length; i++) { ruhe[i] = sk.GetBoneGlobalRest(i); }
+            var kd = new Koerper { Netz = ecken, Knochen = k, Gewicht = gewicht, Je = je, Bind = bind, Ruhe = [] };
+            return new Koerper { Netz = ecken, Knochen = k, Gewicht = gewicht, Je = je, Bind = bind, Ruhe = [.. Enumerable.Range(0, ecken.Length).Select(i => kd.Bei(i, ruhe))] };
+        }
+    }
+
+    /// <summary>
+    /// Die Kleidung eines Bosses mit allem, was die Kleidprobe braucht: je Ecke Lage in der Ruhelage, Knochen und Gewichte; je Dreieck, zu welcher
+    /// Huelle es gehoert (0 = keine, z. B. Saum, Guertel, Dornen) und wo innen ist; je Huelle die Knochen des Koerpers, die sie bedeckt.
+    /// </summary>
+    public sealed class Kleidung
+    {
+        public required ArrayMesh Netz { get; init; }
+        public required Vector3[] Ecken { get; init; }
+        public required int[] Knochen { get; init; }
+        public required float[] Gewicht { get; init; }
+        public required int[] Teil { get; init; }
+        public required Vector3[] Innen { get; init; }
+        public required Dictionary<int, (string Name, HashSet<int> Deckt, Func<Vector3, bool>? Ohne)> Huellen { get; init; }
+
+        /// <summary>Lage einer Ecke der Kleidung, wenn das Skelett so steht; <paramref name="ruheInvers"/> = Kehrwert der Ruhelage je Knochen.</summary>
+        public Vector3 Bei(int ecke, Transform3D[] lage, Transform3D[] ruheInvers)
+        {
+            var p = Vector3.Zero;
+            for (var j = 0; j < 4; j++)
+            {
+                var w = Gewicht[(ecke * 4) + j];
+                if (w <= 0) { continue; }
+                var k = Knochen[(ecke * 4) + j];
+                p += lage[k] * (ruheInvers[k] * Ecken[ecke]) * w;
+            }
+            return p;
+        }
+    }
+
     /// <summary>Ein Dreieck mit Farbe und Knochen je Ecke; <see cref="Netz"/> macht daraus ein Godot-Netz.</summary>
     private sealed class Former
     {
-        private readonly List<(Vector3 P, Color C, int K, float M)> _ecken = [];
-        private readonly Func<Vector3, Vector3> _ort;
+        private readonly List<(Vector3 P, Color C, int K, float M, string[]? Folgt, int Teil, Vector3 Innen, (float Huefte, float Saum, float Bein)? Rock)> _ecken = [];
+        private readonly Transform3D _ort;
+        private readonly Transform3D _zurueck;
+        private readonly Skeleton3D? _sk;
+        private readonly Koerper? _koerper;
+        private readonly Dictionary<int, (string Name, string[] Deckt, Func<Vector3, bool>? Ohne)> _huellen = [];
 
-        public Former(Func<Vector3, Vector3> ort) => _ort = ort;
+        public Former(Transform3D ort, Skeleton3D? sk = null, Koerper? koerper = null)
+        {
+            (_ort, _zurueck, _sk, _koerper) = (ort, ort.AffineInverse(), sk, koerper);
+        }
 
         public int Knochen { get; set; }
 
-        /// <summary>Haengt eine Ecke unterhalb dieser Hoehe an <see cref="KnochenUnten"/> (Umhang: oben an der Brust, unten am Becken, so faellt er senkrecht).</summary>
+        /// <summary>Alte Bindung (nur noch fuer die Gegenprobe): eine Ecke unterhalb dieser Hoehe haengt starr an <see cref="KnochenUnten"/>.</summary>
         public float Grenze { get; set; } = float.NegativeInfinity;
         public int KnochenUnten { get; set; }
+
+        /// <summary>
+        /// Die Knochen, denen dieses Teil folgt: jede Ecke uebernimmt die Gewichte der naechsten Ecken des Koerpers, die an diesen Knochen haengen,
+        /// so verformt sich der Stoff mit dem Koerper darunter (ARK-56 Fund 1). null = starr am <see cref="Knochen"/> (Ruestung, Krone).
+        /// </summary>
+        public string[]? Folgt { get; set; }
+
+        /// <summary>
+        /// Gewand ab der Huefte (Kutte, Gewand des Engels): unterhalb von <c>Huefte</c> haengt der Stoff am Becken und je nach Seite am linken oder
+        /// rechten Oberschenkel, nach unten immer mehr (am Saum <c>Bein</c>); in der Mitte vorn und hinten geht es weich von einem Bein ins andere.
+        /// Darueber gilt <see cref="Folgt"/>. So schwingt der Rock mit dem Schritt, ohne dass er zwischen den Beinen einfaellt (ARK-56 Fund 1).
+        /// </summary>
+        public (float Huefte, float Saum, float Bein)? Rock { get; set; }
+
+        /// <summary>Nummer der Huelle, zu der die folgenden Dreiecke gehoeren (0 = keine Huelle: Saum, Guertel, Dornen).</summary>
+        public int Teil { get; private set; }
+
+        /// <summary>Wo innen ist (Punkt im Modell zu einem Punkt der Huelle), fuer die Richtung "nach aussen".</summary>
+        public Func<Vector3, Vector3>? Innen { get; set; }
+
+        /// <summary>Hier faellt das Dreieck weg (Loecher, z. B. fuer die Hoerner in der Kapuze).</summary>
+        public Func<Vector3, bool>? Loch { get; set; }
 
         /// <summary>0 = Stoff, bis 1 = Metall (Glanz); geht als UV.x in den Stoff.</summary>
         public float Metall { get; set; }
 
+        /// <summary>Eine neue Huelle beginnt: sie bedeckt Ecken des Koerpers an diesen Knochen (ausser <paramref name="ohne"/>, Lage im Modell).</summary>
+        public void Huelle(int nr, string name, string[] deckt, Func<Vector3, Vector3> innen, Func<Vector3, bool>? ohne = null)
+        {
+            (Teil, Innen) = (nr, innen);
+            _huellen[nr] = (name, deckt, ohne);
+        }
+
+        public void OhneHuelle() => (Teil, Innen) = (0, null);
+
+        /// <summary>Lage einer Ecke des Koerpers im Mass des Modells (Kopfknochen 1,569 m).</summary>
+        public Vector3 ImModell(Vector3 ruhe) => _zurueck * ruhe;
+
+        /// <summary>Ecken des Koerpers (im Modell), die an einem dieser Knochen haengen.</summary>
+        public IEnumerable<Vector3> Koerperecken(string[] knochen)
+        {
+            if (_koerper is null || _sk is null) { yield break; }
+            var k = knochen.Select(_sk.FindBone).ToHashSet();
+            for (var i = 0; i < _koerper.Ruhe.Length; i++) { if (k.Contains(_koerper.Haupt(i))) { yield return ImModell(_koerper.Ruhe[i]); } }
+        }
+
         public void Dreieck(Color c, Vector3 a, Vector3 b, Vector3 d)
         {
-            foreach (var p in new[] { a, b, d }) { _ecken.Add((_ort(p), c, p.Y < Grenze ? KnochenUnten : Knochen, Metall)); }
+            if (Loch is not null && Loch((a + b + d) / 3)) { return; }
+            var innen = Innen is null ? Vector3.Zero : _ort * Innen((a + b + d) / 3);
+            foreach (var p in new[] { a, b, d }) { _ecken.Add((_ort * p, c, p.Y < Grenze ? KnochenUnten : Knochen, Metall, Folgt, Teil, innen, Rock)); }
         }
 
         public void Viereck(Color c, Vector3 a, Vector3 b, Vector3 d, Vector3 e)
         {
             Dreieck(c, a, b, d);
             Dreieck(c, a, d, e);
+        }
+
+        /// <summary>
+        /// Umriss so weit, dass er den Koerper darunter (Ecken an den Knochen <paramref name="deckt"/>) mit <paramref name="luft"/> Abstand umschliesst:
+        /// je Ring der groessere Radius aus Entwurf und Koerper. Von oben nach unten wird ein Gewand nicht wieder enger als 95 Prozent des Rings
+        /// darueber (Stoff faellt). Ohne Koerper bleibt der Entwurf.
+        /// </summary>
+        public (float R, float Y)[] Anpassen((float R, float Y)[] umriss, Vector3 mitte, float oval, string[] deckt, float luft, float falten = 0, Func<Vector3, bool>? ohne = null, bool faellt = true)
+        {
+            var koerper = Koerperecken(deckt).Where(p => ohne is null || !ohne(p)).ToList();
+            if (koerper.Count == 0) { return umriss; }
+            var neu = new (float R, float Y)[umriss.Length];
+            for (var k = 0; k < umriss.Length; k++)
+            {
+                var y = umriss[k].Y;
+                // die Falten machen den Stoff an manchen Stellen enger: so viel mehr muss er weit sein
+                var eng = 1 - (falten * (k / (float)(umriss.Length - 1)));
+                var noetig = koerper.Where(p => MathF.Abs(p.Y - y) < 0.05f).Select(p => MathF.Sqrt(((p.X - mitte.X) * (p.X - mitte.X)) + (((p.Z - mitte.Z) / oval) * ((p.Z - mitte.Z) / oval)))).DefaultIfEmpty(0).Max();
+                var r = noetig > 0 ? MathF.Max(umriss[k].R, (noetig + luft) / eng) : umriss[k].R;
+                if (faellt && k > 0 && umriss[k].Y < umriss[k - 1].Y) { r = MathF.Max(r, neu[k - 1].R * 0.95f); }
+                neu[k] = (r, y);
+            }
+            return neu;
         }
 
         /// <summary>Drehkoerper um die senkrechte Achse durch <paramref name="mitte"/>, Umriss (Radius, Hoehe); nur zwischen den Winkeln (Grad, 90 = vorn).</summary>
@@ -118,8 +288,11 @@ public static class WachtBossGestalt
             }
         }
 
-        /// <summary>Ring (Wulst) um <paramref name="mitte"/> mit der Achse <paramref name="achse"/>, nur von <paramref name="von"/> bis <paramref name="bis"/> (Bogenmass).</summary>
-        public void Wulst(Color c, Vector3 mitte, Vector3 achse, float gross, float klein, float von = 0, float bis = MathF.Tau, int teile = 24, int rund = 6)
+        /// <summary>
+        /// Ring (Wulst) um <paramref name="mitte"/> mit der Achse <paramref name="achse"/>, nur von <paramref name="von"/> bis <paramref name="bis"/> (Bogenmass);
+        /// <paramref name="oval"/> staucht ihn in der Tiefe (z), wie ein ovaler Leib.
+        /// </summary>
+        public void Wulst(Color c, Vector3 mitte, Vector3 achse, float gross, float klein, float von = 0, float bis = MathF.Tau, int teile = 24, int rund = 6, float oval = 1)
         {
             achse = achse.Normalized();
             var q = MathF.Abs(achse.Y) > 0.9f ? Vector3.Right : Vector3.Up;
@@ -128,7 +301,8 @@ public static class WachtBossGestalt
             Vector3 P(float w, float s)
             {
                 var aus = (u * MathF.Cos(w)) + (v * MathF.Sin(w));
-                return mitte + (aus * (gross + (klein * MathF.Cos(s)))) + (achse * (klein * MathF.Sin(s)));
+                var p = (aus * (gross + (klein * MathF.Cos(s)))) + (achse * (klein * MathF.Sin(s)));
+                return mitte + (p with { Z = p.Z * oval });
             }
             for (var i = 0; i < teile; i++)
             {
@@ -163,7 +337,7 @@ public static class WachtBossGestalt
         }
 
         /// <summary>Zerrissener Saum: Zacken nach unten an einem Ring.</summary>
-        public void Saum(Color c, Vector3 mitte, float r, float y, float lang, int zacken, float von = 0, float bis = 360, float falten = 0)
+        public void Saum(Color c, Vector3 mitte, float r, float y, float lang, int zacken, float von = 0, float bis = 360, float falten = 0, float oval = 1)
         {
             for (var i = 0; i < zacken; i++)
             {
@@ -171,48 +345,125 @@ public static class WachtBossGestalt
                 var wm = (w0 + w1) / 2;
                 var l = lang * (0.55f + (0.45f * MathF.Abs(MathF.Sin(i * 2.3f))));
                 float R(float w) => r * (1 + (falten * MathF.Sin(w * 7)));
-                Dreieck(c, mitte + new Vector3(MathF.Cos(w0) * R(w0), y, MathF.Sin(w0) * R(w0)), mitte + new Vector3(MathF.Cos(wm) * R(wm) * 1.03f, y - l, MathF.Sin(wm) * R(wm) * 1.03f),
-                    mitte + new Vector3(MathF.Cos(w1) * R(w1), y, MathF.Sin(w1) * R(w1)));
+                Dreieck(c, mitte + new Vector3(MathF.Cos(w0) * R(w0), y, MathF.Sin(w0) * R(w0) * oval), mitte + new Vector3(MathF.Cos(wm) * R(wm) * 1.03f, y - l, MathF.Sin(wm) * R(wm) * 1.03f * oval),
+                    mitte + new Vector3(MathF.Cos(w1) * R(w1), y, MathF.Sin(w1) * R(w1) * oval));
             }
         }
 
         /// <summary>Netz ohne Knochen (Glocke, Fluegel).</summary>
-        public ArrayMesh Netz() => Netz(false);
+        public ArrayMesh Netz() => Bauen(false, false).Netz;
 
-        public ArrayMesh Netz(bool mitKnochen)
+        /// <summary>
+        /// Netz mit Knochen. Neu (ARK-56 Fund 1): jede Ecke eines Teils mit <see cref="Folgt"/> bekommt die Gewichte der acht naechsten Koerperecken an
+        /// diesen Knochen (je naeher, desto mehr), hoechstens vier Knochen. <paramref name="alt"/> = die alte Bindung (jede Ecke starr an einem Knochen).
+        /// </summary>
+        public Kleidung Bauen(bool mitKnochen, bool alt)
         {
             var st = new SurfaceTool();
-            st.Begin(Mesh.PrimitiveType.Triangles);
             if (mitKnochen) { st.SetSkinWeightCount(SurfaceTool.SkinWeightCount.Skin4Weights); }
-            foreach (var (p, c, k, m) in _ecken)
+            st.Begin(Mesh.PrimitiveType.Triangles);
+            var (knochen, gewicht) = (new int[_ecken.Count * 4], new float[_ecken.Count * 4]);
+            var gemerkt = new Dictionary<(Vector3, string[]?), (int[], float[])>();
+            for (var e = 0; e < _ecken.Count; e++)
             {
+                var (p, c, k, m, folgt, _, _, rock) = _ecken[e];
                 st.SetColor(c);
                 st.SetUV(new Vector2(m, 0));
                 if (mitKnochen)
                 {
-                    st.SetBones([k, 0, 0, 0]);
-                    st.SetWeights([1, 0, 0, 0]);
+                    var (b, w) = alt || folgt is null || _koerper is null || _sk is null ? ([k, 0, 0, 0], [1, 0, 0, 0])
+                        : rock is { } r && ImModell(p).Y < r.Huefte ? Rockgewicht(p, r)
+                        : gemerkt.TryGetValue((p, folgt), out var schon) ? schon : gemerkt[(p, folgt)] = Uebernehmen(p, folgt);
+                    st.SetBones(b);
+                    st.SetWeights(w);
+                    Array.Copy(b, 0, knochen, e * 4, 4);
+                    Array.Copy(w, 0, gewicht, e * 4, 4);
                 }
                 st.AddVertex(p);
             }
             st.GenerateNormals();
-            return st.Commit();
+            var teil = new int[_ecken.Count / 3];
+            var innen = new Vector3[_ecken.Count / 3];
+            for (var d = 0; d < teil.Length; d++) { (teil[d], innen[d]) = (_ecken[d * 3].Teil, _ecken[d * 3].Innen); }
+            var huellen = _huellen.ToDictionary(h => h.Key, h => (h.Value.Name, _sk is null ? [] : h.Value.Deckt.Select(_sk.FindBone).ToHashSet(), h.Value.Ohne));
+            return new Kleidung { Netz = st.Commit(), Ecken = [.. _ecken.Select(x => x.P)], Knochen = knochen, Gewicht = gewicht, Teil = teil, Innen = innen, Huellen = huellen };
+        }
+
+        private (int[] Knochen, float[] Gewicht) Rockgewicht(Vector3 p, (float Huefte, float Saum, float Bein) r)
+        {
+            var m = ImModell(p);
+            var bein = r.Bein * Math.Clamp((r.Huefte - m.Y) / (r.Huefte - r.Saum), 0, 1);
+            // x > 0 ist links; ueber 8 cm um die Mitte geht es weich von einem Bein ins andere. Je Bein die Gewichte der naechsten Ecken dieses Beins
+            // (Oberschenkel oder Wade, unter dem Knie also die Wade)
+            var links = Math.Clamp((m.X + 0.08f) / 0.16f, 0, 1);
+            links = links * links * (3 - (2 * links));
+            var summe = new Dictionary<int, float>();
+            foreach (var (seite, anteil) in new[] { ("l", links), ("r", 1 - links) })
+            {
+                if (anteil <= 0) { continue; }
+                var (kn, ge) = Uebernehmen(p, [.. Rumpf, "thigh_" + seite, "calf_" + seite]);
+                for (var j = 0; j < 4; j++) { if (ge[j] > 0) { summe[kn[j]] = summe.GetValueOrDefault(kn[j]) + (ge[j] * anteil); } }
+            }
+            var beste = summe.OrderByDescending(x => x.Value).Take(4).ToList();
+            var ganz = beste.Sum(x => x.Value);
+            var (k2, g2) = (new int[4], new float[4]);
+            for (var j = 0; j < beste.Count; j++) { (k2[j], g2[j]) = (beste[j].Key, beste[j].Value / ganz); }
+            return (k2, g2);
+        }
+
+        private (int[] Knochen, float[] Gewicht) Uebernehmen(Vector3 p, string[] folgt)
+        {
+            var kd = _koerper!;
+            var erlaubt = folgt.Select(_sk!.FindBone).ToHashSet();
+            var naechste = new List<(float D, int Ecke)>();
+            for (var i = 0; i < kd.Ruhe.Length; i++)
+            {
+                if (!erlaubt.Contains(kd.Haupt(i))) { continue; }
+                naechste.Add((kd.Ruhe[i].DistanceSquaredTo(p), i));
+            }
+            var summe = new Dictionary<int, float>();
+            foreach (var (d, i) in naechste.OrderBy(x => x.D).Take(8))
+            {
+                var nah = 1 / (d + 1e-4f);
+                for (var j = 0; j < kd.Je; j++)
+                {
+                    var (b, w) = (kd.Knochen[(i * kd.Je) + j], kd.Gewicht[(i * kd.Je) + j]);
+                    if (w > 0 && erlaubt.Contains(b)) { summe[b] = summe.GetValueOrDefault(b) + (w * nah); }
+                }
+            }
+            var beste = summe.OrderByDescending(x => x.Value).Take(4).ToList();
+            var ganz = beste.Sum(x => x.Value);
+            var (kn, ge) = (new int[4], new float[4]);
+            for (var j = 0; j < beste.Count; j++) { (kn[j], ge[j]) = (beste[j].Key, beste[j].Value / ganz); }
+            return (kn, ge);
         }
     }
 
+    private static readonly Dictionary<WachtBossArt, ArrayMesh> Fertig = [];
+
     /// <summary>
-    /// Kleidung, Ruestung, Krone und Schein als Netz an den Knochen. Masse in den Metern des Modells (Kopfknochen 1,569 m hoch, x links, y oben, z vorn);
-    /// umgerechnet ueber die Ruhelage des Skeletts, damit es auch dann stimmt, wenn Godot das Skelett anders liegen hat.
+    /// Kleidung, Ruestung, Krone und Schein als Netz an den Knochen (einmal je Boss gebaut, alle Aschlinge haben dasselbe Skelett und denselben Koerper).
     /// </summary>
-    public static ArrayMesh Kleid(WachtBossArt art, Skeleton3D sk)
+    public static ArrayMesh Kleid(WachtBossArt art, Skeleton3D sk, MeshInstance3D koerper)
+    {
+        if (Fertig.TryGetValue(art, out var netz)) { return netz; }
+        return Fertig[art] = KleidMitDaten(art, sk, Koerper.Lesen(koerper, sk), false).Netz;
+    }
+
+    /// <summary>
+    /// Masse in den Metern des Modells (Kopfknochen 1,569 m hoch, x links, y oben, z vorn); umgerechnet ueber die Ruhelage des Skeletts, damit es auch
+    /// dann stimmt, wenn Godot das Skelett anders liegen hat. <paramref name="alt"/> = alte Bindung (Gegenprobe der Kleidprobe).
+    /// </summary>
+    public static Kleidung KleidMitDaten(WachtBossArt art, Skeleton3D sk, Koerper koerper, bool alt)
     {
         Vector3 Rest(string knochen) => sk.GetBoneGlobalRest(sk.FindBone(knochen)).Origin;
         var (wurzel, kopf) = (Rest("root"), Rest("Head"));
         var oben = (kopf - wurzel).Normalized();
         var links = (Rest("hand_l") - Rest("hand_r")).Normalized();
         var vorn = links.Cross(oben).Normalized();
+        links = oben.Cross(vorn).Normalized();
         var mass = (kopf - wurzel).Length() / KopfHoehe;
-        var f = new Former(p => wurzel + (((links * p.X) + (oben * p.Y) + (vorn * p.Z)) * mass));
+        var f = new Former(new Transform3D(new Basis(links * mass, oben * mass, vorn * mass), wurzel), sk, koerper);
         int K(string knochen) => sk.FindBone(knochen);
         switch (art)
         {
@@ -220,42 +471,82 @@ public static class WachtBossGestalt
             case WachtBossArt.Donnerfuerst: Ruestung(f, K); break;
             default: Gewand(f, K); break;
         }
-        return f.Netz(true);
+        return f.Bauen(true, alt);
     }
+
+    /// <summary>Innen einer Drehhuelle: auf der Achse in derselben Hoehe.</summary>
+    private static Func<Vector3, Vector3> Achse(Vector3 mitte) => p => new Vector3(mitte.X, p.Y, mitte.Z);
+
+    /// <summary>Hoerner des Aschlings (Lage im Modell): sie wachsen seitlich aus dem Schaedel, ab 1,82 m Hoehe und 0,125 m neben der Mitte.</summary>
+    private static bool Horn(Vector3 p) => p.Y > 1.95f || (p.Y > 1.82f && MathF.Abs(p.X) > 0.125f);
+
+    private static readonly string[] Rumpf = ["pelvis", "spine_01", "spine_02", "spine_03"];
+    private static readonly string[] Beine = ["thigh_l", "thigh_r", "calf_l", "calf_r"];
 
     private static void Kutte(Former f, Func<string, int> k)
     {
-        // Kutte vom Becken bis zur Brust, unten weit, in Falten und zerrissen; der obere Teil folgt dem Oberkoerper, damit sie beim Vorbeugen geschlossen bleibt
+        // Kutte vom Becken bis zur Brust, unten weit, in Falten und zerrissen. Sie folgt Rumpf und Beinen (Gewichte vom Koerper darunter) und ist so weit
+        // geschnitten, dass sie den Koerper in der Ruhelage mit 3 cm Luft umschliesst (ARK-56 Fund 1)
         (f.Knochen, f.Grenze, f.KnochenUnten) = (k("spine_02"), 1.0f, k("pelvis"));
+        f.Folgt = Rumpf;
+        f.Rock = (0.95f, 0.15f, 0.9f);
         var mitte = new Vector3(0, 0, -0.01f);
         (float, float)[] rock = [(0.15f, 1.36f), (0.19f, 1.24f), (0.17f, 1.10f), (0.19f, 0.98f), (0.22f, 0.78f), (0.25f, 0.55f), (0.28f, 0.32f), (0.30f, 0.15f)];
+        rock = f.Anpassen(rock, mitte, 0.85f, ["pelvis", "spine_01", "spine_02", .. Beine], 0.04f, 0.09f);
+        f.Huelle(1, "Kutte", ["pelvis", "spine_01", "spine_02", .. Beine], Achse(mitte));
         f.Drehen(rock, mitte, 28, i => i % 2 == 0 ? KuttenStoff : KutteDunkel, oval: 0.85f, falten: 0.09f);
-        f.Saum(KutteDunkel, mitte, 0.30f, 0.15f, 0.10f, 28, falten: 0.09f);
-        (f.Grenze, f.KnochenUnten) = (float.NegativeInfinity, 0);
+        f.OhneHuelle();
+        f.Saum(KutteDunkel, mitte, rock[^1].Item1, rock[^1].Item2, 0.10f, 28, falten: 0.09f, oval: 0.85f);
+        (f.Grenze, f.KnochenUnten, f.Rock) = (float.NegativeInfinity, 0, null);
         f.Knochen = k("pelvis");
-        // Strick um den Bauch, ein Ende haengt vorn herab
-        f.Wulst(Hanf, new Vector3(0, 1.0f, -0.01f), Vector3.Up, 0.19f, 0.022f);
-        f.Stab(Hanf, new Vector3(0.06f, 0.99f, 0.16f), new Vector3(0.09f, 0.62f, 0.20f), 0.018f);
-        f.Dorn(Hanf, new Vector3(0.09f, 0.66f, 0.20f), new Vector3(0.095f, 0.56f, 0.205f), 0.03f);
-        // kurzer Schulterumhang am Hals, ueber Schultern und Brust
+        // Strick um den Bauch, eng auf der Kutte, ein Ende haengt vorn herab
+        var bauch = rock[3].Item1 * 1.04f;
+        f.Wulst(Hanf, new Vector3(0, 0.98f, -0.01f), Vector3.Up, bauch + 0.012f, 0.022f, oval: 0.85f);
+        f.Stab(Hanf, new Vector3(0.06f, 0.97f, (bauch * 0.85f) - 0.01f), new Vector3(0.09f, 0.60f, (bauch * 0.85f) + 0.03f), 0.018f);
+        f.Dorn(Hanf, new Vector3(0.09f, 0.64f, (bauch * 0.85f) + 0.03f), new Vector3(0.095f, 0.54f, (bauch * 0.85f) + 0.035f), 0.03f);
+        // kurzer Schulterumhang am Hals, ueber Schultern und Brust; er folgt Hals, Brust, Schluesselbeinen und Oberarmen
         f.Knochen = k("neck_01");
+        f.Folgt = ["neck_01", "spine_03", "spine_02", "clavicle_l", "clavicle_r"];
+        var um = new Vector3(0, 0, -0.02f);
         (float, float)[] umhang = [(0.13f, 1.53f), (0.20f, 1.47f), (0.26f, 1.38f), (0.28f, 1.30f)];
-        f.Drehen(umhang, new Vector3(0, 0, -0.02f), 20, _ => KuttenStoff, oval: 0.8f, falten: 0.06f);
-        f.Saum(KuttenStoff, new Vector3(0, 0, -0.02f), 0.28f, 1.30f, 0.07f, 20, falten: 0.06f);
-        // Kapuze um den Schaedel (er ist 0,26 m breit und 0,36 m tief): vorn offen, hinten ein Zipfel
+        umhang = f.Anpassen(umhang, um, 0.8f, ["neck_01", "spine_03", "clavicle_l", "clavicle_r"], 0.05f, 0.06f, faellt: false);
+        f.Huelle(2, "Schulterumhang", ["neck_01", "spine_03", "clavicle_l", "clavicle_r"], Achse(um));
+        f.Drehen(umhang, um, 20, _ => KuttenStoff, oval: 0.8f, falten: 0.06f);
+        f.OhneHuelle();
+        f.Saum(KuttenStoff, um, umhang[^1].Item1, umhang[^1].Item2, 0.07f, 20, falten: 0.06f, oval: 0.8f);
+        // Kapuze um den Schaedel (er ist 0,26 m breit und 0,36 m tief): vorn offen, hinten ein Zipfel. Die Hoerner wachsen durch zwei Schlitze mit
+        // umsaeumtem Rand (vorher stachen sie mitten durch den Stoff)
         f.Knochen = k("Head");
+        f.Folgt = ["Head", "neck_01"];
         (float, float)[] kapuze = [(0.17f, 1.52f), (0.18f, 1.64f), (0.175f, 1.76f), (0.15f, 1.86f), (0.10f, 1.93f), (0.0f, 1.965f)];
         var km = new Vector3(0, 0, -0.01f);
-        f.Drehen(kapuze, km, 18, _ => KutteDunkel, 125, 415, oval: 1.15f);
-        f.Dreieck(KutteDunkel, new Vector3(-0.09f, 1.90f, -0.15f), new Vector3(0.09f, 1.90f, -0.15f), new Vector3(0, 1.66f, -0.38f));
-        f.Dreieck(KutteDunkel, new Vector3(0, 1.95f, -0.07f), new Vector3(-0.09f, 1.90f, -0.15f), new Vector3(0, 1.66f, -0.38f));
-        f.Dreieck(KutteDunkel, new Vector3(0, 1.95f, -0.07f), new Vector3(0, 1.66f, -0.38f), new Vector3(0.09f, 1.90f, -0.15f));
+        // angepasst nur an Hinterkopf und Seiten: das Gesicht liegt in der Oeffnung (55 bis 125 Grad), die Hoerner wachsen hindurch
+        bool NichtUnterKapuze(Vector3 p) => Horn(p) || Mathf.RadToDeg(MathF.Atan2((p.Z - km.Z) / 1.15f, p.X - km.X)) is > 50 and < 130;
+        kapuze = f.Anpassen(kapuze, km, 1.15f, ["Head"], 0.02f, ohne: NichtUnterKapuze, faellt: false);
+        var hoerner = f.Koerperecken(["Head"]).Where(Horn).ToList();
+        f.Huelle(3, "Kapuze", ["Head"], Achse(km), Horn);
+        // ein Schlitz dort, wo ein Horn die Huelle schneidet
+        f.Loch = m => hoerner.Any(h => h.Y < 1.98f && h.DistanceTo(m) < 0.045f);
+        f.Drehen(kapuze, km, 24, i => i % 2 == 0 ? KuttenStoff : KutteDunkel, 125, 415, oval: 1.15f);
+        f.Loch = null;
+        f.OhneHuelle();
+        foreach (var seite in new[] { -1f, 1f })
+        {
+            var wurzel = hoerner.Where(h => h.X * seite > 0 && h.Y < 1.98f).OrderBy(h => h.Y).Take(6).ToList();
+            if (wurzel.Count == 0) { continue; }
+            var mittel = wurzel.Aggregate(Vector3.Zero, (a, b) => a + b) / wurzel.Count;
+            f.Wulst(Hanf, mittel, new Vector3(seite, 0.6f, 0), 0.04f, 0.01f, teile: 12, rund: 4);
+        }
+        f.Dreieck(KutteDunkel, new Vector3(-0.09f, kapuze[4].Item2 - 0.03f, -0.15f), new Vector3(0.09f, kapuze[4].Item2 - 0.03f, -0.15f), new Vector3(0, 1.66f, -0.38f));
+        f.Dreieck(KutteDunkel, new Vector3(0, kapuze[5].Item2 - 0.015f, -0.07f), new Vector3(-0.09f, kapuze[4].Item2 - 0.03f, -0.15f), new Vector3(0, 1.66f, -0.38f));
+        f.Dreieck(KutteDunkel, new Vector3(0, kapuze[5].Item2 - 0.015f, -0.07f), new Vector3(0, 1.66f, -0.38f), new Vector3(0.09f, kapuze[4].Item2 - 0.03f, -0.15f));
     }
 
     private static void Ruestung(Former f, Func<string, int> k)
     {
-        // Schulterstuecke aus zwei Platten mit drei Dornen, deren Spitzen blau gluehen
+        // Schulterstuecke aus zwei Platten mit drei Dornen, deren Spitzen blau gluehen; Eisen bleibt starr am Oberarm
         f.Metall = 0.6f;
+        f.Folgt = null;
         foreach (var (seite, knochen) in new[] { (1f, "upperarm_l"), (-1f, "upperarm_r") })
         {
             f.Knochen = k(knochen);
@@ -274,31 +565,15 @@ public static class WachtBossGestalt
         }
         // Brustpanzer am Oberkoerper
         f.Knochen = k("spine_03");
+        f.Folgt = ["spine_03", "spine_02"];
         f.Kasten(Eisen, new Vector3(0, 1.32f, 0.10f), new Vector3(0.18f, 0, 0), new Vector3(0, 0.14f, 0.01f), new Vector3(0, 0, 0.035f));
         f.Metall = 0;
         f.Stab(Blitz, new Vector3(-0.12f, 1.38f, 0.14f), new Vector3(0.0f, 1.24f, 0.142f), 0.008f, 4);
         f.Stab(Blitz, new Vector3(0.0f, 1.24f, 0.142f), new Vector3(0.10f, 1.40f, 0.14f), 0.008f, 4);
-        // zerrissener Umhang: oben an der Brust, unten am Becken, damit er auch beim vorgebeugten Gehen herabhaengt
-        (f.Grenze, f.KnochenUnten) = (1.2f, k("pelvis"));
-        var (ol, or_, ul, ur) = (new Vector3(0.21f, 1.46f, -0.17f), new Vector3(-0.21f, 1.46f, -0.17f), new Vector3(0.33f, 0.50f, -0.30f), new Vector3(-0.33f, 0.50f, -0.30f));
-        var dick = new Vector3(0, 0, 0.015f);
-        const int Bahnen = 6;
-        for (var i = 0; i < Bahnen; i++)
-        {
-            // in Bahnen mit Falten, damit der Umhang nicht wie ein Brett wirkt; in der Mitte eine Reihe Ecken, die am Becken haengt
-            Vector3 O(int j) => ol.Lerp(or_, j / (float)Bahnen);
-            Vector3 M(int j) => O(j).Lerp(ul.Lerp(ur, j / (float)Bahnen), 0.3f) + new Vector3(0, 0, (j % 2 == 0 ? 0.02f : -0.02f) - 0.05f) - new Vector3(0, 0.2f, 0);
-            Vector3 U(int j) => ul.Lerp(ur, j / (float)Bahnen) + new Vector3(0, 0, j % 2 == 0 ? 0.035f : -0.035f);
-            foreach (var d in new[] { dick, -dick })
-            {
-                f.Viereck(Umhang, O(i) + d, O(i + 1) + d, M(i + 1) + d, M(i) + d);
-                f.Viereck(Umhang, M(i) + d, M(i + 1) + d, U(i + 1) + d, U(i) + d);
-            }
-            f.Dreieck(Umhang, U(i), (U(i) + U(i + 1)) / 2 + new Vector3(0, -0.12f - (0.07f * (i % 2)), -0.01f), U(i + 1));
-        }
-        (f.Grenze, f.KnochenUnten) = (float.NegativeInfinity, 0);
+        UmhangBauen(f, k);
         // Krone fest auf dem Schaedel (0,26 m breit, 0,33 m tief, oben bei 1,90 m): ovaler Reif, Dornen nach oben
         f.Knochen = k("Head");
+        f.Folgt = null;
         f.Metall = 0.6f;
         var kr = new Vector3(0, 0, 0.0f);
         (float, float)[] reif = [(0.150f, 1.80f), (0.158f, 1.85f), (0.150f, 1.90f), (0.138f, 1.90f), (0.138f, 1.80f), (0.150f, 1.80f)];
@@ -312,26 +587,95 @@ public static class WachtBossGestalt
         }
     }
 
+    /// <summary>
+    /// Zerrissener Umhang des Donnerfuersten. Er liegt am Ruecken an: je Stelle 3 cm hinter dem Koerper (gemessen an den Ecken von Rumpf, Schultern und
+    /// Oberschenkeln darunter), unterhalb des Gesaesses faellt er gerade herab; er folgt Rumpf, Schultern und Beinen (ARK-56 Fund 1: vorher stand er als
+    /// duennes Brett mit Abstand dahinter, oben stiess der Buckel hindurch). Zwei Lagen Stoff, unten zerrissen.
+    /// </summary>
+    private static void UmhangBauen(Former f, Func<string, int> k)
+    {
+        (f.Knochen, f.Grenze, f.KnochenUnten) = (k("spine_03"), 1.2f, k("pelvis"));
+        f.Folgt = [.. Rumpf, "clavicle_l", "clavicle_r"];
+        string[] deckt = [.. Rumpf, "clavicle_l", "clavicle_r", "thigh_l", "thigh_r"];
+        var ruecken = f.Koerperecken(deckt).ToList();
+        const int Bahnen = 6, Reihen = 8;
+        const float Oben = 1.46f, Unten = 0.50f, Luft = 0.03f;
+        float Breite(float y) => 0.21f + ((0.33f - 0.21f) * (Oben - y) / (Oben - Unten));
+        // je Reihe von oben nach unten: hinterste Stelle des Koerpers in dieser Hoehe, nie weiter vorn als darueber (der Stoff faellt)
+        var tiefe = new float[Bahnen + 1, Reihen + 1];
+        for (var j = 0; j <= Bahnen; j++)
+        {
+            var hinten = float.PositiveInfinity;
+            for (var r = 0; r <= Reihen; r++)
+            {
+                var y = Oben - ((Oben - Unten) * r / Reihen);
+                var x = Breite(y) * ((2f * j / Bahnen) - 1);
+                var nah = ruecken.Where(p => MathF.Abs(p.Y - y) < 0.07f && MathF.Abs(p.X - x) < 0.09f).Select(p => p.Z).DefaultIfEmpty(float.PositiveInfinity).Min();
+                hinten = MathF.Min(hinten, nah);
+                tiefe[j, r] = float.IsPositiveInfinity(hinten) ? -0.17f : hinten - Luft;
+            }
+        }
+        // ganz aussen (neben dem Rumpf) liegt nichts darunter: dort so tief wie die Bahn daneben
+        for (var r = 0; r <= Reihen; r++)
+        {
+            tiefe[0, r] = MathF.Min(tiefe[0, r], tiefe[1, r]);
+            tiefe[Bahnen, r] = MathF.Min(tiefe[Bahnen, r], tiefe[Bahnen - 1, r]);
+        }
+        Vector3 P(int j, int r)
+        {
+            var y = Oben - ((Oben - Unten) * r / Reihen);
+            var welle = r == 0 ? 0 : (j % 2 == 0 ? 0.012f : -0.012f) * r / Reihen;
+            return new Vector3(Breite(y) * ((2f * j / Bahnen) - 1), y, tiefe[j, r] + welle);
+        }
+        var dick = new Vector3(0, 0, 0.012f);
+        f.Huelle(4, "Umhang", deckt, p => new Vector3(p.X, p.Y, 0.05f));
+        for (var j = 0; j < Bahnen; j++)
+        {
+            for (var r = 0; r < Reihen; r++)
+            {
+                f.Viereck(Umhang, P(j, r) - dick, P(j + 1, r) - dick, P(j + 1, r + 1) - dick, P(j, r + 1) - dick);
+                f.Viereck(Umhang, P(j, r) - dick - dick, P(j, r + 1) - dick - dick, P(j + 1, r + 1) - dick - dick, P(j + 1, r) - dick - dick);
+            }
+        }
+        f.OhneHuelle();
+        for (var j = 0; j < Bahnen; j++)
+        {
+            var (a, b) = (P(j, Reihen) - dick - (dick * 0.5f), P(j + 1, Reihen) - dick - (dick * 0.5f));
+            f.Dreieck(Umhang, a, ((a + b) / 2) + new Vector3(0, -0.12f - (0.07f * (j % 2)), -0.01f), b);
+        }
+        (f.Grenze, f.KnochenUnten) = (float.NegativeInfinity, 0);
+    }
+
     private static void Gewand(Former f, Func<string, int> k)
     {
-        // langes zerschlissenes Gewand in Falten mit goldenem Saum
+        // langes zerschlissenes Gewand in Falten mit goldenem Saum; es folgt Becken und Beinen und ist so weit, dass es die Beine in der Ruhelage mit
+        // 3 cm Luft umschliesst (ARK-56 Fund 1: vorher ein starrer Kasten, aus dem Beine und Brust heraushingen)
         f.Knochen = k("pelvis");
+        f.Folgt = Rumpf;
+        f.Rock = (0.95f, 0.30f, 0.9f);
         var mitte = new Vector3(0, 0, -0.01f);
         (float, float)[] rock = [(0.15f, 1.08f), (0.17f, 0.95f), (0.20f, 0.70f), (0.23f, 0.45f), (0.25f, 0.30f)];
+        string[] deckt = ["pelvis", "spine_01", .. Beine];
+        rock = f.Anpassen(rock, mitte, 0.85f, deckt, 0.04f, 0.10f);
+        f.Huelle(5, "Gewand", deckt, Achse(mitte));
         f.Drehen(rock, mitte, 28, _ => GewandStoff, oval: 0.85f, falten: 0.10f);
+        f.OhneHuelle();
+        var (rs, ys) = rock[^1];
         f.Metall = 0.5f;
-        f.Drehen([(0.25f, 0.30f), (0.255f, 0.27f)], mitte, 28, _ => Gold, oval: 0.85f, falten: 0.10f);
+        f.Drehen([(rs, ys), (rs * 1.02f, ys - 0.03f)], mitte, 28, _ => Gold, oval: 0.85f, falten: 0.10f);
         f.Metall = 0;
-        f.Saum(GewandStoff, mitte, 0.255f, 0.27f, 0.16f, 28, falten: 0.10f);
+        f.Saum(GewandStoff, mitte, rs * 1.02f, ys - 0.03f, 0.16f, 28, falten: 0.10f, oval: 0.85f);
+        f.Rock = null;
         // Schaerpe schraeg ueber die Brust
         f.Knochen = k("spine_03");
+        f.Folgt = ["spine_03", "spine_02", "clavicle_l", "clavicle_r"];
         f.Kasten(GewandStoff, new Vector3(0, 1.36f, 0.0f), new Vector3(0.17f, 0.15f, 0), new Vector3(-0.035f, 0.04f, 0), new Vector3(0, 0, 0.15f));
     }
 
     /// <summary>Was pendelt oder schlaegt (Meter in der Welt): Glocke am Seil (Ursprung = Faust) bzw. Fluegel (Ursprung = zwischen den Schultern); keins beim Donnerfuersten.</summary>
     public static ArrayMesh? Beweglich(WachtBossArt art)
     {
-        var f = new Former(p => p);
+        var f = new Former(Transform3D.Identity);
         switch (art)
         {
             case WachtBossArt.Gloeckner: Glocke(f); break;

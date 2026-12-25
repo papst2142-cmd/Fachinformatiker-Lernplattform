@@ -109,7 +109,7 @@ public sealed partial class WachtBild : Node3D
     /// Nur zum Pruefen (Bossprobe): ein Boss allein in eigener kleiner Welt, von der Seite <paramref name="winkel"/> (Grad) gesehen, mit dem Licht
     /// der Halle (Mond kuehl, Feuer warm). Fuer Nahbilder aus vier Blickwinkeln.
     /// </summary>
-    public SubViewport BossBild(Node eltern, WachtBossArt art, float winkel, Vector2I groesse, WachtZahlen z, float neigung = 6)
+    public SubViewport BossBild(Node eltern, WachtBossArt art, float winkel, Vector2I groesse, WachtZahlen z, float neigung = 6, (string Bewegung, float Anteil)? haltung = null)
     {
         var v = new SubViewport { OwnWorld3D = true, Size = groesse, Msaa3D = Viewport.Msaa.Msaa4X, RenderTargetUpdateMode = SubViewport.UpdateMode.Always };
         // erst in den Baum, sonst stimmt die Lage der Knochen fuer das Kennzeichen nicht
@@ -122,10 +122,23 @@ public sealed partial class WachtBild : Node3D
         v.AddChild(f);
         var a = new Aschling { Nr = 1, Art = art, Radius = 0.7f, Blick = new System.Numerics.Vector2(MathF.Sin(winkel * MathF.PI / 180), MathF.Cos(winkel * MathF.PI / 180)), Tun = AschlingTun.Kommt };
         f.Zeigen(a, Vector3.Zero, 0.5f, z);
+        // eine Kampfhaltung: die Bewegung an dieser Stelle (0 = Anfang, 1 = Ende)
+        if (haltung is { } h) { f.HaltungFuerProbe(h.Bewegung, _bewegungen.Laenge(h.Bewegung) * h.Anteil); }
         // die Kamera schaut aus 8,6 m auf die Figur (1,1 m ueber dem Boden), um <paramref name="neigung"/> Grad von oben
         var w = Mathf.DegToRad(neigung);
         v.AddChild(new Camera3D { Fov = 30, Position = new Vector3(0, 1.1f + (8.6f * MathF.Sin(w)), 8.6f * MathF.Cos(w)), RotationDegrees = new Vector3(-neigung, 0, 0), Current = true });
         return v;
+    }
+
+    /// <summary>Nur zum Pruefen (Kleidprobe): Laenge einer Bewegung in Sekunden.</summary>
+    public float BewegungLaenge(string bewegung) => _bewegungen.Laenge(bewegung);
+
+    /// <summary>Nur zum Pruefen (Kleidprobe): ein Boss als Figur, noch nicht im Baum.</summary>
+    public WachtAschling BossFigur(WachtBossArt art)
+    {
+        var f = WachtAschling.Bauen(_koerper, _bewegungen, _haut, 1);
+        f.AlsBoss(art, _schmuckStoff ??= Schmuckstoff());
+        return f;
     }
 
     /// <summary>Neue Runde in derselben Halle.</summary>

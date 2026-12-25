@@ -321,18 +321,56 @@ public sealed partial class WachtAschling : Node3D
         _haut.SetShaderParameter("hell", hell);
         _haut.SetShaderParameter("grau", grau);
         var ebenen = WachtBild.FigurenEbene | WachtBild.GegnerEbene | 1u;
-        _skelett.AddChild(_gestalt = new MeshInstance3D { Name = "Gestalt", Mesh = WachtBossGestalt.Kleid(art, _skelett), MaterialOverride = stoff, Layers = ebenen, Skeleton = new NodePath(".."), CustomAabb = _netz.CustomAabb });
+        _skelett.AddChild(_gestalt = new MeshInstance3D { Name = "Gestalt", Mesh = WachtBossGestalt.Kleid(art, _skelett, _netz), MaterialOverride = stoff, Layers = ebenen, Skeleton = new NodePath(".."), CustomAabb = _netz.CustomAabb });
+        // Bosse gehen schwer im Schritt der Aschlinge statt zu joggen: beim Joggen schlagen Waden und Fersen so weit aus, dass weder Kutte noch Gewand
+        // noch Umhang folgen (ARK-56 Fund 1, Kleidprobe). Das Tempo in Metern bleibt, nur die Bewegung ist eine andere
+        {
+            var lauf = (AnimationNodeBlendSpace1D)((AnimationNodeBlendTree)_baum.TreeRoot).GetNode("lauf");
+            ((AnimationNodeAnimation)lauf.GetBlendPointNode(1)).Animation = "rpg/" + _bewegungen.Da(Gang);
+            _gangTempo = GangTempo;
+        }
         if (WachtBossGestalt.Beweglich(art) is not { } beweglich) { return; }
         _schmuckKnochen = _skelett.FindBone(art == WachtBossArt.Gloeckner ? "hand_r" : "spine_03");
         AddChild(_schmuck = new MeshInstance3D { Name = "Schmuck", Mesh = beweglich, MaterialOverride = stoff, Layers = ebenen, TopLevel = true });
     }
+
+    /// <summary>Nur zum Pruefen (Kleidprobe): Skelett und Koerpernetz.</summary>
+    internal (Skeleton3D Skelett, MeshInstance3D Netz) ProbeTeile => (_skelett, _netz);
+
+    private AnimationPlayer? _probeSpieler;
+
+    /// <summary>Nur zum Pruefen: die Figur steht in dieser Bewegung zu dieser Zeit (der Baum ruht, ein eigener Spieler stellt die Lage ein).</summary>
+    internal void HaltungFuerProbe(string bewegung, double zeit)
+    {
+        if (_probeSpieler is null)
+        {
+            _baum.Active = false;
+            _probeSpieler = new AnimationPlayer { RootNode = new NodePath(".."), CallbackModeProcess = AnimationMixer.AnimationCallbackModeProcess.Manual };
+            _probeSpieler.AddAnimationLibrary("rpg", _bewegungen.Alle);
+            _skelett.GetParent().AddChild(_probeSpieler);
+        }
+        _probeSpieler.Play("rpg/" + _bewegungen.Da(bewegung));
+        _probeSpieler.Seek(zeit, true);
+        if (_zuletzt is { } g) { SchmuckFuehren(g, 0); }
+    }
+
+    private Aschling? _zuletzt;
+
+    /// <summary>Gehen der Bosse mit Gewand und wie schnell diese Bewegung im Verhaeltnis zum Joggen vorankommt (Schrittweite durch Dauer, gemessen in der Kleidprobe: 1,09 zu 2,51).</summary>
+    public const string Gang = "Zombie_Walk_Fwd";
+    private const float GangTempo = 1.091f / 2.506f;
+    private float _gangTempo = 1;
+
+    /// <summary>Erschoepft (Engel nach dem Sturzflug): er krummt sich wie getroffen und haelt so inne. Knien geht im langen Gewand nicht (Kleidprobe).</summary>
+    public const string Erschoepft = "Hit_Chest";
 
     /// <summary>Ausholen zu einem Angriff: jede Art hat ihre eigene Bewegung, so lange wie die Warnung am Boden steht.</summary>
     public void Ausholen(string angriff, float dauer)
     {
         var bewegung = angriff switch
         {
-            "glocke" => "Sword_Attack",
+            // der Gloeckner schwingt die Glocke mit einem Hieb aus der Schulter; der Schwerthieb mit Ausfallschritt riss die Beine durch die Kutte
+            "glocke" => "Punch_Cross",
             "welle" or "ruf" or "feuerkreis" => "Spell_Double_Enter",
             "blitz" or "federn" => "Spell_Simple_Shoot",
             _ => "",
@@ -353,8 +391,8 @@ public sealed partial class WachtAschling : Node3D
         Position = ort + new Vector3(0, g.Hoehe, 0);
         if (g.BossTun != _bossTun)
         {
-            // erschoepft nach dem Sturzflug: er sinkt auf ein Knie, so lange er doppelten Schaden nimmt
-            if (g.BossTun == WachtBossTun.Erschoepft && z.Bosse.TryGetValue("engel", out var engel)) { Einmal("Fixing_Kneeling", engel.Angriffe["sturz"].Dauer); }
+            // erschoepft nach dem Sturzflug: er krummt sich langsam zusammen, so lange er doppelten Schaden nimmt
+            if (g.BossTun == WachtBossTun.Erschoepft && z.Bosse.TryGetValue("engel", out var engel)) { Einmal(Erschoepft, engel.Angriffe["sturz"].Dauer); }
             _bossTun = g.BossTun;
         }
         var soll = MathF.Atan2(g.Blick.X, g.Blick.Y);
@@ -363,7 +401,7 @@ public sealed partial class WachtAschling : Node3D
         var tempo = g.Lauf.Length();
         _lauf = Mathf.Lerp(_lauf, tempo > 0.3f ? 1 : 0, 1 - MathF.Exp(-10f * zeit));
         _baum.Set(Lauf, _lauf);
-        _baum.Set(Tempo, tempo > 0.3f ? tempo / (5f * Groesse) : 1f);
+        _baum.Set(Tempo, tempo > 0.3f ? tempo / (5f * Groesse * _gangTempo) : 1f);
         // Kratzen: die Krallen treffen in der Bewegungsdatei nach 0,62 Sekunden, hier am Ende des Ausholens
         if (g.Tun != _tun && g.Tun == AschlingTun.HoltAus) { Einmal("Zombie_Scratch", _bewegungen.Laenge("Zombie_Scratch") * z.Aschling.HoltAus / 0.62f); }
         _tun = g.Tun;
@@ -372,6 +410,7 @@ public sealed partial class WachtAschling : Node3D
         var glueht = g.Boss ? g.BossTun switch { WachtBossTun.Holt or WachtBossTun.Fliegt => 1f, WachtBossTun.Erschoepft => -0.6f, _ => 0f } : g.Tun == AschlingTun.HoltAus ? 1 : 0;
         _gluehen = Mathf.MoveToward(_gluehen, glueht, zeit * 4);
         Farben(zeit);
+        _zuletzt = g;
         SchmuckFuehren(g, zeit);
     }
 
