@@ -1,0 +1,158 @@
+# Alle Zahlen des Testprogramms an einer Stelle. Keine Knoten, keine Anzeige.
+class_name Daten
+extends RefCounted
+
+const PLAETZE := ["rahmen", "unten", "arm0", "arm1", "schulter0", "schulter1", "motor", "steuerung", "zielhilfe", "modul", "panzer"]
+const PLATZNAME := {rahmen = "Rahmen", unten = "Unterteil", arm0 = "Arm links", arm1 = "Arm rechts", schulter0 = "Schulter links", schulter1 = "Schulter rechts",
+	motor = "Motor", steuerung = "Waffensteuerung", zielhilfe = "Zielhilfe", modul = "Zusatzmodul", panzer = "Panzerung"}
+# art = Gruppe der Teile, die auf einen Platz passen
+const GRUPPE := {rahmen = "rahmen", unten = "unten", arm0 = "arm", arm1 = "arm", schulter0 = "schulter", schulter1 = "schulter", motor = "motor", steuerung = "steuerung", zielhilfe = "zielhilfe", modul = "modul", panzer = "panzer"}
+
+# e = Energieverbrauch, k = Kronen, s = Stahl, c = Kupfer
+const TEILE := {
+	"rahmen": {
+		"niete": {n = "Niete", t = "Leichter Rahmen, billig zu reparieren", hp = 300.0, tempo = 1.0, raum = 2, k = 0, s = 0},
+		"zange": {n = "Zange", t = "Mittlerer Rahmen, kann von allem etwas", hp = 430.0, tempo = 0.97, raum = 3, k = 900, s = 60},
+		"ramme": {n = "Ramme", t = "Schwerer Rahmen, breite Brust", hp = 600.0, tempo = 0.88, raum = 4, k = 2200, s = 160}},
+	"unten": {
+		"zweibein": {n = "2 Beine", t = "Schnell und wendig, aber hungrig und dünn gepanzert", hp = 170.0, tempo = 11.5, e = 24, k = 0, s = 0, werte = [4, 1, 4]},
+		"vierbein": {n = "4 Beine", t = "Fällt nie aus dem Tritt und schießt ruhig", hp = 290.0, tempo = 8.0, e = 18, k = 0, s = 0, werte = [2, 3, 3]},
+		"ketten": {n = "Ketten", t = "Langsam, stark gepanzert, überrollt Deckung", hp = 460.0, tempo = 6.3, e = 12, k = 0, s = 0, werte = [1, 5, 2]},
+		"raeder": {n = "Räder", t = "Am schnellsten geradeaus, dreht weit", hp = 220.0, tempo = 15.0, e = 8, k = 0, s = 0, werte = [5, 2, 1]}},
+	"arm": {
+		"": {n = "leer", t = "Kein Teil an diesem Arm", e = 0, k = 0, s = 0},
+		"kanone": {n = "Kanone", t = "Wuchtiger Einzelschuss gegen Panzerung", e = 10, k = 0, s = 0, schaden = 34.0, takt = 1.15, hitze = 8.0, v = 150.0, streu = 0.0},
+		"gatling": {n = "Drehkanone", t = "Dauerfeuer, bricht Schilde, heizt schnell", e = 14, k = 500, s = 40, schaden = 5.6, takt = 0.09, hitze = 1.75, v = 190.0, streu = 0.55},
+		"schild": {n = "Schildwerfer", t = "Fängt Treffer von vorn ab, belegt einen Arm", e = 12, k = 400, s = 50},
+		"schiene": {n = "Schienenkanone", t = "Lädt auf, dann geht der Strahl durch alles hindurch", e = 26, k = 1500, s = 120, schaden = 105.0, takt = 2.5, hitze = 24.0, v = 0.0, streu = 0.0, laden = 0.7}},
+	"schulter": {
+		"": {n = "leer", t = "Kein Teil auf dieser Schulter", e = 0, k = 0, s = 0},
+		"raketen": {n = "Raketenwerfer", t = "9 Raketen, suchen ihr Ziel", e = 16, k = 700, s = 60, schaden = 24.0, takt = 1.1, hitze = 7.0, v = 34.0, munition = 9, salve = 3, nachladen = 9.0},
+		"moerser": {n = "Mörser", t = "Hoher Bogen, trifft hinter Deckung", e = 12, k = 450, s = 40, schaden = 62.0, takt = 1.6, hitze = 11.0, v = 30.0, munition = 3, salve = 1, nachladen = 8.0, umkreis = 5.0}},
+	"motor": {
+		"1": {n = "Stufe 1", t = "Liefert 70 Energie", liefert = 70, stufe = 1, k = 0, s = 0},
+		"2": {n = "Stufe 2", t = "Liefert 100 Energie", liefert = 100, stufe = 2, k = 600, s = 40, c = 20},
+		"3": {n = "Stufe 3", t = "Liefert 130 Energie, braucht mindestens den Rahmen Zange", liefert = 130, stufe = 3, k = 1400, s = 90, c = 60},
+		"4": {n = "Stufe 4", t = "Liefert 165 Energie, braucht den Rahmen Ramme", liefert = 165, stufe = 4, k = 2600, s = 150, c = 110}},
+	"steuerung": {
+		"1": {n = "Stufe 1", t = "Einfache Waffensteuerung", e = 3, stufe = 1, k = 0, s = 0},
+		"2": {n = "Stufe 2", t = "Schneller nachladen, weniger Hitze", e = 5, stufe = 2, k = 450, s = 0, c = 25},
+		"3": {n = "Stufe 3", t = "Noch schneller, noch kühler", e = 7, stufe = 3, k = 1100, s = 0, c = 60}},
+	"zielhilfe": {
+		"1": {n = "Stufe 1", t = "Einfaches Fadenkreuz", e = 3, stufe = 1, k = 0, s = 0},
+		"2": {n = "Stufe 2", t = "Ruhigere Waffe, zeigt die schwächste Stelle", e = 5, stufe = 2, k = 400, s = 0, c = 25},
+		"3": {n = "Stufe 3", t = "Raketen suchen viel besser", e = 7, stufe = 3, k = 1000, s = 0, c = 60}},
+	"modul": {
+		"": {n = "leer", t = "Kein Zusatzmodul", e = 0, k = 0, s = 0},
+		"kuehler": {n = "Kühler", t = "Hitze sinkt deutlich schneller", e = 2, k = 300, s = 30},
+		"duese": {n = "Sprungdüse", t = "Ein zweiter Ausweichstoß gleich danach", e = 4, k = 500, s = 40},
+		"platten": {n = "Zusatzpanzer", t = "Der Rumpf hält 20 % mehr aus", e = 3, k = 450, s = 80},
+		"flicker": {n = "Reparaturarm", t = "Flickt den Rumpf während des Kampfs", e = 6, k = 800, s = 60}},
+	"panzer": {
+		"0": {n = "Grundstahl", t = "Panzerung ohne Verstärkung", stufe = 0, k = 0, s = 0},
+		"1": {n = "Stufe 1", t = "8 % mehr Panzerung, Platten an den Schultern", stufe = 1, k = 100, s = 60},
+		"2": {n = "Stufe 2", t = "16 % mehr Panzerung, dazu Schürzen an der Hüfte", stufe = 2, k = 200, s = 110},
+		"3": {n = "Stufe 3", t = "24 % mehr Panzerung, dazu Platten an den Unterarmen", stufe = 3, k = 300, s = 170},
+		"4": {n = "Stufe 4", t = "32 % mehr Panzerung, dazu ein Kragen um den Rumpf", stufe = 4, k = 450, s = 240}}}
+
+const START := {
+	bau = {rahmen = "niete", unten = "zweibein", arm0 = "", arm1 = "kanone", schulter0 = "", schulter1 = "", motor = "1", steuerung = "1", zielhilfe = "1", modul = "", panzer = "0"},
+	kronen = 900, stahl = 120, kupfer = 30}
+
+# Unterteil: Stoss = Ausweichweite, Drehen in Grad je Sekunde, wende: faehrt nur in Blickrichtung des Fahrwerks
+const FAHRWERK := {
+	"zweibein": {stoss = 9.5, pause = 1.5, dreh = 260.0, beschl = 42.0, wende = false, ruhig = 1.0},
+	"vierbein": {stoss = 7.0, pause = 1.7, dreh = 170.0, beschl = 34.0, wende = false, ruhig = 0.35},
+	"ketten": {stoss = 6.0, pause = 2.0, dreh = 110.0, beschl = 18.0, wende = true, ruhig = 0.6},
+	"raeder": {stoss = 9.0, pause = 1.7, dreh = 150.0, beschl = 24.0, wende = true, ruhig = 0.9}}
+
+# art: linie, doppel, dreischlag, kreuz, ansturm. von = Teil, das den Angriff traegt; faellt es ab, faellt auch der Angriff weg
+const GEGNER := [
+	{name = "Blechkopf", ort = "Schrottplatz", rang = 30, gr = 1.0, vorhalt = 0.0, dreh = 110.0, stark = 1.0, abstand = 17.0, hp = 1.0,
+		text = "Ein alter Haudegen mit zwei Kanonen. Seine rote Bahn verrät jeden schweren Schuss.",
+		bau = {rahmen = "niete", unten = "zweibein", arm0 = "kanone", arm1 = "kanone", schulter0 = "", schulter1 = "", motor = "2", steuerung = "1", zielhilfe = "1", modul = "", panzer = "0"},
+		muster = [{art = "linie", dauer = 1.7, von = "arm1", schaden = 85.0}, {art = "linie", dauer = 1.5, von = "arm0", schaden = 85.0}], pause = 2.2, feuer = 0.35,
+		preis = 700, stahl = 60, kupfer = 20, farbe = [Color(0.20, 0.30, 0.18), Color(0.62, 0.60, 0.50)], licht = Color(1.0, 0.75, 0.2), mustertext = "Linie"},
+	{name = "Zwickmühle", ort = "Schrottplatz", rang = 27, gr = 1.08, vorhalt = 0.45, dreh = 130.0, stark = 1.0, abstand = 19.0, hp = 1.0,
+		text = "Steht auf vier Beinen und versteckt sich hinter einem Schild. Fällt der Schildarm, steht er offen da.",
+		bau = {rahmen = "zange", unten = "vierbein", arm0 = "schild", arm1 = "gatling", schulter0 = "", schulter1 = "raketen", motor = "3", steuerung = "1", zielhilfe = "1", modul = "", panzer = "1"},
+		muster = [{art = "linie", dauer = 1.5, von = "arm1", schaden = 90.0}, {art = "doppel", dauer = 1.7, von = "schulter1", schaden = 95.0}, {art = "raketen", dauer = 0.6, von = "schulter1", schaden = 20.0}], pause = 2.0, feuer = 0.5,
+		preis = 1300, stahl = 100, kupfer = 45, farbe = [Color(0.10, 0.22, 0.40), Color(0.62, 0.62, 0.62)], licht = Color(0.35, 0.8, 1.0), mustertext = "Linie, Doppellinie, Raketen"},
+	{name = "Bulldogge", ort = "Eisenring", rang = 23, gr = 1.32, vorhalt = 0.7, dreh = 120.0, stark = 1.0, abstand = 20.0, hp = 1.0,
+		text = "Ein Koloss mit Schienenkanone. Rennt er seine Bahn entlang und prallt an die Wand, ist er für Sekunden wehrlos.",
+		bau = {rahmen = "ramme", unten = "zweibein", arm0 = "schild", arm1 = "schiene", schulter0 = "moerser", schulter1 = "", motor = "4", steuerung = "2", zielhilfe = "1", modul = "", panzer = "1"},
+		muster = [{art = "dreischlag", dauer = 1.45, von = "arm1", schaden = 95.0}, {art = "ansturm", dauer = 1.5, von = "", schaden = 130.0}, {art = "kreuz", dauer = 1.7, von = "schulter0", schaden = 100.0}, {art = "linie", dauer = 1.2, von = "arm1", schaden = 110.0}], pause = 1.8, feuer = 0.0,
+		preis = 2400, stahl = 180, kupfer = 90, farbe = [Color(0.13, 0.14, 0.17), Color(0.62, 0.36, 0.04)], licht = Color(1.0, 0.12, 0.05), mustertext = "Dreischlag, Ansturm, Kreuz, Linie"}]
+
+# Wissenskarten, passend zum gewaehlten Teil. Wortlaut prueft Chat.
+const WISSEN := {
+	"unten:zweibein": "Hydraulik: In einer Flüssigkeit wirkt Druck überall gleich. Drückt ein kleiner Kolben, hebt ein größerer mit mehr Kraft, aber auf kürzerem Weg.",
+	"unten:vierbein": "Mit vier Beinen kann ein Roboter langsam gehen und dabei immer drei Füße am Boden lassen. So steht er in jedem Moment sicher.",
+	"unten:ketten": "Ketten verteilen das Gewicht auf viel Fläche. Deshalb sinkt ein schweres Fahrzeug auf weichem Boden weniger ein.",
+	"unten:raeder": "Räder rollen auf hartem Boden mit wenig Widerstand. Darum brauchen sie dort weniger Energie als Ketten.",
+	"arm:schiene": "Eine Schienenkanone braucht kein Pulver. Sehr starker Strom und sein Magnetfeld schieben das Geschoss zwischen zwei Schienen an.",
+	"arm:gatling": "Drehkanonen haben mehrere Läufe. Jeder Lauf feuert nur jedes sechste Mal und kann dazwischen abkühlen.",
+	"steuerung": "Im Auto reden Steuergeräte über gemeinsame Leitungen, etwa den CAN-Bus. Wollen zwei zugleich senden, hat die wichtigere Nachricht Vorrang.",
+	"modul:kuehler": "Fast der ganze Strom eines Prozessors wird zu Wärme. Wird es ihm zu heiß, drosselt er sich selbst, genau wie dein Mech.",
+	"motor": "Leistung ist Energie pro Zeit. Ein Netzteil muss die Summe aller Verbraucher liefern können, sonst schaltet es ab.",
+	"panzer": "Glühender Stahl, der schnell abkühlt, wird hart, aber spröde. Danach erwärmt man ihn mäßig, das nennt man Anlassen: Er wird wieder zäher."}
+
+static func teil(platz: String, k: String) -> Dictionary: return TEILE[GRUPPE[platz]][k]
+
+static func werte(bau: Dictionary) -> Dictionary:
+	var ra := teil("rahmen", bau.rahmen); var un := teil("unten", bau.unten); var w := {}
+	w.liefert = teil("motor", bau.motor).liefert
+	w.e_unten = un.e; w.e_waffen = 0; w.e_module = 0
+	for p in ["arm0", "arm1", "schulter0", "schulter1"]: w.e_waffen += teil(p, bau[p]).e
+	for p in ["steuerung", "zielhilfe", "modul"]: w.e_module += teil(p, bau[p]).e
+	w.verbrauch = w.e_unten + w.e_waffen + w.e_module; w.rest = w.liefert - w.verbrauch
+	w.motor_passt = teil("motor", bau.motor).stufe <= ra.raum
+	w.geht = w.rest >= 0 and w.motor_passt
+	var pz: float = 1.0 + 0.08 * teil("panzer", bau.panzer).stufe; w.faktor = pz
+	var hr: float = ra.hp * pz * (1.2 if bau.modul == "platten" else 1.0)
+	w.zonen = {rumpf = hr, arm0 = ra.hp * 0.36 * pz, arm1 = ra.hp * 0.36 * pz, unten = un.hp * pz * (0.75 + ra.hp / 1720.0)}
+	for i in 2:
+		if bau["schulter%d" % i] != "": w.zonen["schulter%d" % i] = ra.hp * 0.26 * pz
+	w.panzerung = 0.0
+	for z in w.zonen: w.panzerung += w.zonen[z]
+	w.tempo = un.tempo * ra.tempo
+	var st: int = teil("steuerung", bau.steuerung).stufe; w.takt = [1.0, 0.90, 0.80][st - 1]; w.heiz = [1.0, 0.88, 0.76][st - 1]
+	w.ziel = teil("zielhilfe", bau.zielhilfe).stufe
+	w.kuehl = 13.0 * (1.5 if bau.modul == "kuehler" else 1.0)
+	w.schild_lad = 6.0 + 0.35 * maxf(0.0, w.rest)
+	# Feuerkraft = Schaden je Sekunde, Heizrate = Hitze je Sekunde bei Dauerfeuer
+	var f := 0.0; var h := 0.0
+	for p in ["arm0", "arm1", "schulter0", "schulter1"]:
+		var q := teil(p, bau[p])
+		if not q.has("schaden"): continue
+		if q.has("munition"): var z: float = q.nachladen * w.takt + q.takt * w.takt * (q.munition / q.salve - 1); f += q.schaden * q.munition / z; h += q.hitze * w.heiz * (q.munition / q.salve) / z
+		else: f += q.schaden / (q.takt * w.takt); h += q.hitze * w.heiz / (q.takt * w.takt)
+	w.feuerkraft = f; w.heizrate = h
+	w.hitze = 100.0 * h / (h + w.kuehl) if h > 0.0 else 0.0
+	return w
+
+# Preis, um von den vorhandenen Teilen aus ein Teil einzubauen. lager: "gruppe:teil" -> Anzahl
+static func frei(lager: Dictionary, bau: Dictionary, platz: String, k: String) -> bool:
+	var t := teil(platz, k)
+	if t.k == 0 and t.s == 0: return true
+	var belegt := 0
+	for p in PLAETZE:
+		if p != platz and GRUPPE[p] == GRUPPE[platz] and bau[p] == k: belegt += 1
+	return lager.get(GRUPPE[platz] + ":" + k, 0) > belegt
+
+# Bestwerte B in Sekunden: schnellster fehlerfreier Lauf des Probespielers mit bestem Mech (Probe "messen"). Platz 1 = 1,25 B, Platz 10 = 4 B (ARK-39)
+const BESTWERT := [30.0, 45.0, 60.0]
+const NAMEN := ["Falkenherz", "Schraubenkönigin", "Oma Hildes Enkel", "Nachtschicht", "Kupferkralle", "Paule Panzer", "Funkenflug", "Bolzen-Betty", "Leise Sohle", "Rostlaube 3000"]
+static func liste(nr: int, eigene: Array) -> Array:      # [{name, wert, herkunft}] sortiert, nr 3 = ganze Leiter
+	var b: float = BESTWERT[nr] if nr < 3 else BESTWERT[0] + BESTWERT[1] + BESTWERT[2]; var o := []
+	for i in 10: o.append({name = NAMEN[(i * 3 + nr * 7) % 10], wert = 1.25 * b * pow(3.2, i / 9.0), herkunft = "ausgedacht"})
+	if not eigene.is_empty():
+		var best: Dictionary = eigene[0]
+		for e in eigene:
+			if e.wert < best.wert: best = e
+		o.append({name = "Du", wert = best.wert, herkunft = "hier"})
+	o.sort_custom(func(x, y): return x.wert < y.wert); return o
+static func platz(nr: int, wert: float) -> int:
+	var n := 1
+	for e in liste(nr, []): n += 1 if e.wert < wert else 0
+	return n

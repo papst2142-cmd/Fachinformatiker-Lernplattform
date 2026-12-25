@@ -1,0 +1,145 @@
+# Anzeige im Kampf. Alles gezeichnet, Mass 1920 x 1080, Ecken haengen am Bildrand.
+class_name Hud
+extends Control
+var k: Kampf
+var bilder := {}
+var tafel := Stil.tafel(); var tafel_an := Stil.tafel(20, Color(0.14, 0.11, 0.07, 0.88), Stil.O, 3); var tafel_w := Stil.tafel(20)
+func _init(kampf: Kampf) -> void:
+	k = kampf; mouse_filter = Control.MOUSE_FILTER_IGNORE; set_anchors_preset(Control.PRESET_FULL_RECT)
+	for n in ["kanone", "gatling", "schiene", "raketen", "moerser", "schild"]: bilder[n] = load("res://tex/teil_%s.png" % n)
+func farbe(u: float) -> Color: return Color(0.35, 0.37, 0.40, 0.5) if u <= 0.0 else (Stil.R if u < 0.34 else (Stil.O if u < 0.67 else Stil.G))
+func eck(r: Rect2, rad: float, f: Color) -> void: var s := StyleBoxFlat.new(); s.bg_color = f; s.set_corner_radius_all(int(rad)); draw_style_box(s, r)
+# Umriss des Mechs, spiegel = Gegner von vorn gesehen
+func mech(m: Mech, o: Vector2, s: float, spiegel := false, schwach := "") -> void:
+	var F := {}
+	for z in ["rumpf", "arm0", "arm1", "schulter0", "schulter1", "unten"]:
+		F[z] = farbe(m.anteil(z)) if m.zonen.has(z) else Color(0, 0, 0, 0)
+		if m.ab.has(z): F[z] = Color(0.35, 0.37, 0.40, 0.35)
+		if z == schwach and fmod(k.uhr, 0.6) < 0.3: F[z] = Color.WHITE
+	var l := "0" if not spiegel else "1"; var r := "1" if not spiegel else "0"
+	var K := func(a: float, b: float, w: float, h: float, q: float, f: Color) -> void: if f.a > 0.0: eck(Rect2(o + Vector2(a, b) * s, Vector2(w, h) * s), q * s, f)
+	K.call(41, 10, 18, 14, 6, F.rumpf); K.call(27, 28, 46, 38, 9, F.rumpf); K.call(6, 30, 17, 24, 8, F["arm" + l]); K.call(8, 57, 13, 30, 6, F["arm" + l]); K.call(77, 30, 17, 24, 8, F["arm" + r]); K.call(79, 57, 13, 30, 6, F["arm" + r])
+	K.call(17, 5, 17, 19, 5, F["schulter" + l]); K.call(66, 5, 17, 19, 5, F["schulter" + r])
+	if m.bau.unten in ["ketten", "raeder"]:
+		K.call(36, 70, 28, 14, 5, F.unten)
+		if m.bau.unten == "ketten": K.call(18, 84, 26, 30, 12, F.unten); K.call(56, 84, 26, 30, 12, F.unten)
+		else: K.call(20, 88, 24, 24, 12, F.unten); K.call(56, 88, 24, 24, 12, F.unten)
+	elif m.bau.unten == "vierbein":
+		for q in [[14, 78, 13, 38], [33, 74, 13, 46], [54, 74, 13, 46], [73, 78, 13, 38]]: K.call(q[0], q[1], q[2], q[3], 6, F.unten)
+	else: K.call(31, 70, 16, 24, 7, F.unten); K.call(29, 98, 18, 24, 7, F.unten); K.call(53, 70, 16, 24, 7, F.unten); K.call(53, 98, 18, 24, 7, F.unten)
+func kreuz(o: Vector2, f: Color, h: float) -> void:
+	for d in [[7.0, Color(0, 0, 0, 0.45)], [3.0, f]]:
+		for i in 4: draw_arc(o, 30, TAU * i / 4 + 0.35, TAU * (i + 1) / 4 - 0.35, 12, d[1], d[0] * 0.8, true)
+		for v in [Vector2.UP, Vector2.DOWN, Vector2.LEFT, Vector2.RIGHT]: draw_line(o + v * 38, o + v * 48, d[1], d[0] * 0.8, true)
+	draw_circle(o, 5.0, Color(0, 0, 0, 0.5)); draw_circle(o, 3.2, f)
+	if h > 0.0:
+		var w := 14.0 + 6.0 * (1.0 - h)
+		for v in [Vector2(1, 1), Vector2(-1, 1), Vector2(1, -1), Vector2(-1, -1)]: draw_line(o + v * w, o + v * (w + 10), Color(1, 1, 1, h), 3.5, true)
+	# Hitze als Bogen am Fadenkreuz: man muss nicht wegschauen
+	var hz := k.spieler.hitze / 100.0; var hf := Stil.O if hz < 0.8 else Stil.R
+	draw_arc(o, 62, 0.65, -0.65, 24, Color(0, 0, 0, 0.35), 8, true); draw_arc(o, 62, 0.65, 0.65 - 1.3 * hz, 24, hf, 6, true)
+func klammer(r: Rect2, f: Color) -> void:
+	var q := 30.0
+	for d in [[7.0, Color(0, 0, 0, 0.4)], [3.5, f]]:
+		for e in [[r.position, 1, 1], [r.position + Vector2(r.size.x, 0), -1, 1], [r.position + Vector2(0, r.size.y), 1, -1], [r.end, -1, -1]]:
+			draw_polyline(PackedVector2Array([e[0] + Vector2(q * e[1], 0), e[0] + Vector2(8 * e[1], 0), e[0] + Vector2(0, 8 * e[2]), e[0] + Vector2(0, q * e[2])]), d[1], d[0], true)
+func schwach() -> String:
+	if k.spieler.w.ziel < 2: return ""
+	var b := ""; var bu := 0.8
+	for z in k.gegner.zonen:
+		if k.gegner.hat(z) and k.gegner.zonen[z][0] > 0.0 and k.gegner.anteil(z) < bu: bu = k.gegner.anteil(z); b = z
+	return b
+func _draw() -> void:
+	if k == null or k.spieler == null: return
+	var s := k.spieler; var g := k.gegner; var W := size.x; var H := size.y; var mitte := size * 0.5; var d := k.d
+	if k.innen and s.hitze > 80.0: draw_rect(Rect2(Vector2.ZERO, size), Color(1.0, 0.2, 0.05, 0.05 + 0.03 * sin(k.uhr * 12.0)))
+	if s.einheit_an > 0.0: _rand(Color(0.25, 0.65, 1.0, 0.35))
+	elif s.getroffen > 0.0: _rand(Color(1.0, 0.15, 0.05, 1.4 * s.getroffen))
+	if k.schaden_t > 0.0:
+		var a := -k.schaden_ri - PI / 2; draw_arc(mitte, 190, a - 0.28, a + 0.28, 20, Color(1.0, 0.25, 0.1, minf(1.0, k.schaden_t * 1.6)), 12, true)
+	# Gegner im Bild einklammern
+	if not g.tot:
+		var r := Rect2(); var erst := true; var hinten := false
+		for f in g.formen():
+			for p in [f[1], f[2]]:
+				if k.cam.is_position_behind(p): hinten = true; continue
+				var q := k.cam.unproject_position(p); var rr: float = f[3] / maxf(k.cam.global_position.distance_to(p), 1.0) * H / (2.0 * tan(deg_to_rad(k.cam.fov * 0.5))); var e := Rect2(q - Vector2(rr, rr), Vector2(rr, rr) * 2.0)
+				r = e if erst else r.merge(e); erst = false
+		if not erst and not hinten and r.position.x < W and r.end.x > 0: klammer(r.grow(10), Stil.R)
+		else: _pfeil(g)
+		if k.innen and not hinten and not erst:
+			var x := clampf(r.get_center().x - 170, 30, W - 370); var y := maxf(r.position.y - 84, 40); Stil.text(self, Vector2(x, y), "%s  %d m" % [d.name, s.global_position.distance_to(g.global_position)], 28, Stil.C, 3, -1, 0, 6)
+			if g.hat_schild() >= 0: Stil.balken(self, Rect2(x, y + 12, 340, 11), g.schild / 100.0, Stil.B)
+			Stil.balken(self, Rect2(x, y + 28, 340, 11), g.anteil("rumpf"), Stil.R)
+	if not s.tot: kreuz(mitte, Color.WHITE if not k.ziel_gegner else Color(1.0, 0.78, 0.62), k.treffer_zeichen)
+	if not k.innen or k.phase == "ende" and s.tot: _aussen(W, H)
+	else: _innen()
+	if k.meldung_t > 0.0:
+		var gr := 74 if k.meldung in ["SIEG", "NIEDERLAGE", "KAMPF!", "EINHEIT"] else 40
+		Stil.text(self, Vector2(0, H * (0.29 if gr > 50 else 0.74)), k.meldung, gr, Color(1, 1, 1, minf(1.0, k.meldung_t * 3.0)), 3, W, HORIZONTAL_ALIGNMENT_CENTER, 10)
+	if k.phase == "tor":
+		Stil.text(self, Vector2(0, H * 0.25), d.name, 84, Stil.C, 3, W, HORIZONTAL_ALIGNMENT_CENTER, 12); Stil.text(self, Vector2(0, H * 0.25 + 46), "%s · Rang %d" % [d.ort, d.rang], 34, Stil.O, 2, W, HORIZONTAL_ALIGNMENT_CENTER, 8)
+func _rand(f: Color) -> void:
+	var n := Color(f.r, f.g, f.b, 0.0); var W := size.x; var H := size.y; var q := 150.0
+	for p in [[Vector2(0, 0), Vector2(W, 0), Vector2(W, q), Vector2(0, q)], [Vector2(0, H), Vector2(W, H), Vector2(W, H - q), Vector2(0, H - q)], [Vector2(0, 0), Vector2(0, H), Vector2(q, H), Vector2(q, 0)], [Vector2(W, 0), Vector2(W, H), Vector2(W - q, H), Vector2(W - q, 0)]]: draw_polygon(PackedVector2Array(p), PackedColorArray([f, f, n, n]))
+func _pfeil(g: Mech) -> void:
+	var q := g.global_position - k.spieler.global_position; var a := angle_difference(k.gier, atan2(-q.x, -q.z)); var x := 60.0 if a > 0.0 else size.x - 60.0; var v := -1.0 if a > 0.0 else 1.0; var y := size.y * 0.5
+	draw_polygon(PackedVector2Array([Vector2(x + 26 * v, y), Vector2(x - 14 * v, y - 30), Vector2(x - 14 * v, y + 30)]), PackedColorArray([Stil.R, Stil.R, Stil.R]))
+func waffen() -> Array:   # [Bild, Name, Text, an, Anteil bereit, tot]
+	var s := k.spieler; var o := []
+	for p in ["arm0", "arm1", "schulter0", "schulter1"]:
+		var art: String = s.bau[p]
+		if art == "": continue
+		var t := Daten.teil(p, art)
+		if art == "schild": o.append([bilder[art], "Schild", "%d %%" % roundi(s.schild), s.schild_an, s.schild / 100.0, s.ab.has(p) or s.schild_kaputt > 0.0]); continue
+		var w: Dictionary = s.waffe[p]; var u: float = 1.0 - w.t / (t.takt * s.w.takt) if t.takt > 0.5 else 1.0
+		if w.mun == 0: u = w.lad
+		o.append([bilder[art], t.n.replace("Schienenkanone", "Schiene").replace("Raketenwerfer", "Raketen"), str(maxi(w.mun, 0)) if t.has("munition") else "", p.begins_with("arm") or int(p.right(1)) == s.schulterwahl, clampf(u, 0.0, 1.0), s.ab.has(p)])
+	return o
+func _aussen(W: float, H: float) -> void:
+	var s := k.spieler; var g := k.gegner; var d := k.d
+	draw_style_box(tafel, Rect2(28, 24, 320, 98)); Stil.text(self, Vector2(52, 68), d.ort, 36, Stil.C, 3); Stil.text(self, Vector2(52, 102), "Kampf %d von 3 · Rang %d" % [k.nummer + 1, d.rang], 23, Stil.M)
+	var x := W * 0.5 - 310; draw_style_box(tafel, Rect2(x, 24, 620, 124)); mech(g, Vector2(x + 18, 32), 0.83, true, schwach())
+	Stil.text(self, Vector2(x + 114, 64), d.name, 32, Stil.C, 3); var rt: String = Daten.TEILE.rahmen[d.bau.rahmen].n + ", " + Daten.TEILE.unten[d.bau.unten].n; Stil.text(self, Vector2(x + 594 - Stil.breite(rt, 22), 62), rt, 22, Stil.M)
+	if g.hat_schild() >= 0: Stil.balken(self, Rect2(x + 114, 84, 480, 13), g.schild / 100.0, Stil.B if g.schild_kaputt <= 0.0 else Stil.M)
+	Stil.balken(self, Rect2(x + 114, 108, 480, 13), g.anteil("rumpf"), Stil.R)
+	var y := H - 200; draw_style_box(tafel, Rect2(28, y, 470, 172)); mech(s, Vector2(46, y + 18), 1.05)
+	Stil.text(self, Vector2(164, y + 42), Daten.TEILE.rahmen[s.bau.rahmen].n, 30, Stil.C, 3)
+	var hz := s.hitze / 100.0
+	for z in [["Rumpf", s.anteil("rumpf"), farbe(s.anteil("rumpf")), str(ceili(s.zonen.rumpf[0]))], ["Schild", s.schild / 100.0, Stil.B, str(roundi(s.schild))] if s.hat_schild() >= 0 else ["Antrieb", s.anteil("unten"), farbe(s.anteil("unten")), str(ceili(s.zonen.unten[0]))], ["Hitze", hz, Stil.O if hz < 0.8 else Stil.R, "%d %%" % roundi(s.hitze)]]:
+		y += 38; Stil.text(self, Vector2(164, y + 38), z[0], 23); Stil.balken(self, Rect2(262, y + 24, 140, 13), z[1], z[2]); Stil.text(self, Vector2(404, y + 38), z[3], 24, Stil.C, 3, 72, HORIZONTAL_ALIGNMENT_RIGHT)
+	draw_line(Vector2(262 + 112, y + 20), Vector2(262 + 112, y + 41), Color.WHITE, 2.5)
+	var l := waffen(); x = W - 230 - l.size() * 190; y = H - 144
+	for w in l:
+		draw_style_box(tafel_an if w[3] and not w[5] else tafel_w, Rect2(x, y, 176, 116)); var f := Color(1, 1, 1, 1) if not w[5] else Color(0.4, 0.4, 0.4, 0.5)
+		var t: Texture2D = w[0]; var h := 68.0; var b := h * t.get_width() / t.get_height(); draw_texture_rect(t, Rect2(x + 88 - b * 0.5, y + 6, b, h), false, f)
+		Stil.text(self, Vector2(x + 15, y + 98), w[1], 21, f); Stil.text(self, Vector2(x + 96, y + 99), w[2], 25, Stil.O * f, 3, 66, HORIZONTAL_ALIGNMENT_RIGHT)
+		if w[4] < 1.0 and not w[5]: Stil.balken(self, Rect2(x + 14, y + 104, 148, 6), w[4], Stil.O)
+		x += 190
+	_einheit(Vector2(W - 116, H - 112), 78)
+func _einheit(o: Vector2, r: float) -> void:
+	var s := k.spieler; draw_circle(o, r, Color(0.055, 0.07, 0.10, 0.85)); draw_arc(o, r, 0, TAU, 48, Color(1, 1, 1, 0.16), 2, true); draw_arc(o, r - 20, 0, TAU, 48, Color(1, 1, 1, 0.14), 10, true)
+	var voll := s.einheit >= 100.0; var f := Stil.B.lerp(Color.WHITE, 0.5 + 0.5 * sin(k.uhr * 8.0)) if voll else Stil.B
+	if s.einheit > 1.0: draw_arc(o, r - 20, -PI / 2, -PI / 2 + TAU * s.einheit / 100.0, 48, f, 10, true)
+	Stil.text(self, o + Vector2(-60, 8), str(roundi(s.einheit)), 40, Color.WHITE, 3, 120, HORIZONTAL_ALIGNMENT_CENTER); Stil.text(self, o + Vector2(-60, 32), "Einheit", 21, Color("bfe6ff"), 2, 120, HORIZONTAL_ALIGNMENT_CENTER)
+func _innen() -> void:
+	if k.cockpit == null: return
+	var s := k.spieler; var c: Cockpit = k.cockpit; var hz := s.hitze / 100.0
+	for i in 3:
+		var P := []
+		for e in c.schirm[i]: P.append(k.cam.unproject_position(c.global_transform * e))
+		draw_set_transform_matrix(Transform2D((P[1] - P[0]) / 360.0, (P[2] - P[0]) / 165.0, P[0]))
+		match i:
+			0:
+				Stil.text(self, Vector2(18, 46), "Hitze", 34); Stil.text(self, Vector2(200, 46), "%d %%" % roundi(s.hitze), 34, Stil.C, 3, 142, HORIZONTAL_ALIGNMENT_RIGHT); Stil.balken(self, Rect2(18, 58, 324, 14), hz, Stil.O if hz < 0.8 else Stil.R)
+				if s.hat_schild() >= 0: Stil.text(self, Vector2(18, 118), "Schild", 34); Stil.text(self, Vector2(200, 118), str(roundi(s.schild)), 34, Stil.C, 3, 142, HORIZONTAL_ALIGNMENT_RIGHT); Stil.balken(self, Rect2(18, 130, 324, 14), s.schild / 100.0, Stil.B)
+			1: mech(s, Vector2(22, 8), 1.2); Stil.text(self, Vector2(165, 42), "Rumpf", 28, Stil.M); Stil.text(self, Vector2(165, 94), str(ceili(s.zonen.rumpf[0])), 60, Stil.C, 3); Stil.text(self, Vector2(165, 140), "Einheit %d" % roundi(s.einheit), 30, Stil.B if s.einheit < 100.0 else Color.WHITE, 3)
+			2:
+				var y := 38.0
+				for w in waffen():
+					var f := Stil.C if not w[5] else Color(1, 1, 1, 0.3)
+					Stil.text(self, Vector2(18, y), w[1], 30, f if w[3] else Stil.M, 3 if w[3] else 2)
+					if w[2] != "" and w[4] >= 1.0 or w[1] == "Schild": Stil.text(self, Vector2(200, y), w[2], 30, Stil.O, 3, 142, HORIZONTAL_ALIGNMENT_RIGHT)
+					elif w[4] < 1.0 and not w[5]: Stil.balken(self, Rect2(222, y - 18, 120, 12), w[4], Stil.O)
+					y += 35.0
+	draw_set_transform_matrix(Transform2D())
