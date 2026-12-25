@@ -139,6 +139,7 @@ public sealed class AeWerte
         new() { Nacht = 2, Von = "Ost", Art = WesenArt.Baum, Anzahl = 3, Ab = 50, Abstand = 25 },
         new() { Nacht = 2, Von = "West", Art = WesenArt.Echse, Anzahl = 10, Ab = 10, Abstand = 8 },
         new() { Nacht = 2, Von = "West", Art = WesenArt.Baum, Anzahl = 2, Ab = 60, Abstand = 30 },
+        // SPIELREGEL aus dem Bau (AEA-8 Abschnitt 6, angenommen Weisung AE-33 Antwort 2a): Wald-Wellen in Nacht 2.
         // Nacht 2: auch die Wildnis selbst greift an (kommt, auch wenn die Risse zu sind)
         new() { Nacht = 2, Von = "Wald", Art = WesenArt.Echse, Anzahl = 10, Ab = 15, Abstand = 5 },
         new() { Nacht = 2, Von = "Wald", Art = WesenArt.Netzweber, Anzahl = 3, Ab = 35, Abstand = 15 },

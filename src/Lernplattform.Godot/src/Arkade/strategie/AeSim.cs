@@ -282,6 +282,7 @@ public sealed class AeSim
         S.Quellen.Add(new Quelle { Id = Id(), Art = QuelleArt.Ader, Pos = Karte.Auf(AeKarte.Ader), Menge = 40 });
     }
 
+    // SPIELREGEL aus dem Bau (AEA-8 Abschnitt 6, angenommen Weisung AE-33 Antwort 2a): keine Baeume an Felskanten und auf dem Kamm.
     /// <summary>Am Steilhang (Felskante) waechst nichts, was man ernten soll: dort kommt kein Arbeiter hin.</summary>
     private bool Steil(Vector3 p)
     {
@@ -1599,6 +1600,7 @@ public sealed class AeSim
     {
         if (p.Beruf == Beruf.Traeger)
         {
+            // SPIELREGEL aus dem Bau (AEA-8 Abschnitt 6, angenommen Weisung AE-33 Antwort 2a): Traeger beliefern Baustellen in Planungsreihenfolge.
             // Baustellen in der Reihenfolge, in der sie geplant wurden (sonst bekommt jede ein bisschen und keine wird fertig)
             foreach (var g in S.Gebaeude.Where(g => !g.Fertig).OrderBy(g => g.Id))
             {
@@ -1989,6 +1991,7 @@ public sealed class AeSim
         }
     }
 
+    // SPIELREGEL aus dem Bau (AEA-8 Abschnitt 6, angenommen Weisung AE-33 Antwort 2a): Risse versiegeln erst nach einer bewachten Nacht.
     /// <summary>
     /// Ein Riss schliesst sich am Morgen nach einer Nacht, in der er die ganze Nacht bewacht war: im Osten von einem brennenden
     /// Leuchtfeuer daneben, im Westen vom leuchtenden Ahnenstein. So bleibt jede der zwei Naechte gefaehrlich.
