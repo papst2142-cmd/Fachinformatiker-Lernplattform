@@ -76,7 +76,9 @@ public sealed class ArkadeWachtGeneratorTests
                     // jede Tuer fuehrt in einen Raum, der zurueckfuehrt
                     if (t.Ziel >= 0) { Assert.Contains(d.Raeume[t.Ziel].Tueren, u => u.Ziel == r && u.Seite == WachtGenerator.Gegenueber(t.Seite)); }
                 }
-                foreach (var x in p.Dinge.Where(x => x.Art is "truhe" or "schnipsel" or "aschling" or "fresser" or "boss")) { Assert.Contains((x.I, x.J), weg); }
+                foreach (var x in p.Dinge.Where(x => x.Art is "truhe" or "schnipsel" or "aschling" or "fresser" or "boss" or "abgang")) { Assert.Contains((x.I, x.J), weg); }
+                // genau eine Treppe hinab, nur im letzten Raum des Hauptwegs (Treppen- oder Bossraum)
+                Assert.Equal(r == d.Hauptweg[^1] ? 1 : 0, p.Dinge.Count(x => x.Art == "abgang"));
                 Assert.InRange(p.Kosten.Aufrufe, 1, Bausteine.Grenze.Aufrufe);
                 Assert.InRange(p.Kosten.Dreiecke, 1, Bausteine.Grenze.Dreiecke);
                 Assert.Equal(p.Kosten, Bausteine.Rechnen(p.Zaehlen()));
@@ -157,7 +159,9 @@ public sealed class ArkadeWachtRaumTests
                     {
                         var raum = WachtRaum.AusPlan(p, rein);
                         Assert.True(raum.Frei(WachtRaum.Punkt(raum.Start), Zahlen.Held.Radius), "Start in etwas Festem");
-                        for (var raus = 0; raus < p.Tueren.Count; raus++)
+                        // die Treppe hinab zaehlt als letzte Tuer (Nummer = Zahl der Tueren)
+                        var ausgaenge = p.Tueren.Count + (p.Dinge.Any(x => x.Art == "abgang") ? 1 : 0);
+                        for (var raus = 0; raus < ausgaenge; raus++)
                         {
                             if (raus == rein) { continue; }
                             var w = new WachtWelt(Zahlen, raum, new Raster(raum, Zahlen.Held.Radius), 1, ohneGegner: true);

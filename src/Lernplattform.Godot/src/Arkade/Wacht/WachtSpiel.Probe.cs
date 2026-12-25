@@ -2,6 +2,7 @@ using System;
 using System.Globalization;
 using System.IO;
 using Godot;
+using Lernplattform.GodotTeil.Arkade.Wacht;
 
 namespace Lernplattform.GodotSpiel.Arkade.Wacht;
 
@@ -29,6 +30,7 @@ public sealed partial class WachtSpiel
     private void ProbeBeginnen()
     {
         WachtHeld.OhneDrehung = Hat("--wacht-ohne-drehung");
+        if (Angabe("--wacht-raumprobe") is { } ergebnis) { Raumprobe(ergebnis, Angabe("--wacht-raumbilder")); }
         if (Angabe("--wacht-protokoll") is not { } datei) { return; }
         _protokoll = new StreamWriter(datei) { AutoFlush = true };
         _protokoll.WriteLine("zeit;breite;hoehe;los_x;los_y;maus;fuss_x;fuss_y;kopf_x;kopf_y;brust_x;brust_y;huefte_x;huefte_y;tun;leben;seelen;gegner;besiegt;aufrufe;dreiecke;figuren;bild_ms;ziele;neigung;schatten_aufrufe;schatten_dreiecke");
@@ -57,5 +59,52 @@ public sealed partial class WachtSpiel
         var ziele = string.Join(' ', System.Linq.Enumerable.Select(_welt.Gegner, a => _bild.Figurenort(a.Nr) is { } o && _bild.Bildpunkt(o + new Vector3(0, 0.8f, 0)) is var p ? string.Create(CultureInfo.InvariantCulture, $"{a.Nr},{p.X:0},{p.Y:0},{a.Tun},{System.Numerics.Vector2.Distance(a.Ort, _welt.Ort):0.0}") : ""));
         ziele += "|" + string.Join(' ', System.Linq.Enumerable.Select(_welt.Seelen, s => _bild.Bildpunkt(WachtBild.Welt(s.Ort)) is var p ? string.Create(CultureInfo.InvariantCulture, $"{p.X:0},{p.Y:0}") : ""));
         _protokoll.WriteLine(string.Create(CultureInfo.InvariantCulture, $"{Time.GetTicksMsec()};{g.X:0};{g.Y:0};{los.X:0};{los.Y:0};{(_zeiger.Maus ? 1 : 0)};{f.X:0.0};{f.Y:0.0};{Hin(kopf)};{Hin(brust)};{Hin(huefte)};{_welt.Tun};{_welt.Leben};{_welt.Seelenvorrat};{_welt.Gegner.Count};{_welt.Besiegt};{Last(Viewport.RenderInfo.DrawCallsInFrame)};{Last(Viewport.RenderInfo.PrimitivesInFrame)};{_bild.Figurenzahl};{Performance.GetMonitor(Performance.Monitor.TimeProcess) * 1000:0.0};{ziele};{_bild.Held.Neigung:0.0};{Schatten(Viewport.RenderInfo.DrawCallsInFrame)};{Schatten(Viewport.RenderInfo.PrimitivesInFrame)}"));
+    }
+
+    /// <summary>
+    /// Raumprobe (Schritt 2, Grenze 48 / 200 000): geht durch alle Raeume einiger Dungeons, betritt jeden durch jede Tuer, und schreibt je Lage die
+    /// vorhergesagten Kosten der Bausteine neben die gemessenen (sichtbar + Schatten, hoechster Wert ueber 12 Bilder). Mit
+    /// <c>--wacht-raumbilder ordner</c> je Raum ein Bild. Danach beendet sich das Spiel.
+    /// </summary>
+    private async void Raumprobe(string datei, string? bilder)
+    {
+        using var aus = new StreamWriter(datei) { AutoFlush = true };
+        aus.WriteLine("startzahl;abschnitt;dungeon;raum;tuer;art;signatur;vorher_aufrufe;vorher_dreiecke;aufrufe;dreiecke;schatten_aufrufe;schatten_dreiecke;gegner");
+        _tafel.Schliessen();
+        _anzeige.Visible = true;
+        var proben = Angabe("--wacht-raumprobe-dungeons") is { } d ? d.Split(',') : ["1:0:1", "2:0:5", "3:1:3", "4:2:10"];
+        foreach (var probe in proben)
+        {
+            var teile = probe.Split(':');
+            (_startzahl, var abschnitt, var nummer) = (int.Parse(teile[0], CultureInfo.InvariantCulture), int.Parse(teile[1], CultureInfo.InvariantCulture), int.Parse(teile[2], CultureInfo.InvariantCulture));
+            DungeonBeginnen(abschnitt, nummer);
+            for (var r = 0; r < _dungeon.Raeume.Count; r++)
+            {
+                var plan = _dungeon.Raeume[r];
+                for (var t = 0; t < plan.Tueren.Count; t++)
+                {
+                    RaumBetreten(r, t);
+                    _welt = new WachtWelt(_zahlen, _raum, _wege, _startzahl + r);
+                    BildNeu();
+                    _anzeige.Runde(_welt);
+                    var (a, p, sa, sp) = (0, 0, 0, 0);
+                    for (var b = 0; b < 30; b++)
+                    {
+                        await ToSignal(RenderingServer.Singleton, RenderingServer.SignalName.FramePostDraw);
+                        if (b < 18) { continue; }
+                        int S(Viewport.RenderInfo was) => _fenster.GetRenderInfo(Viewport.RenderInfoType.Shadow, was);
+                        int L(Viewport.RenderInfo was) => _fenster.GetRenderInfo(Viewport.RenderInfoType.Visible, was) + S(was);
+                        (a, p, sa, sp) = (Math.Max(a, L(Viewport.RenderInfo.DrawCallsInFrame)), Math.Max(p, L(Viewport.RenderInfo.PrimitivesInFrame)), Math.Max(sa, S(Viewport.RenderInfo.DrawCallsInFrame)), Math.Max(sp, S(Viewport.RenderInfo.PrimitivesInFrame)));
+                    }
+                    aus.WriteLine(string.Create(CultureInfo.InvariantCulture, $"{_startzahl};{abschnitt};{nummer};{r};{t};{plan.Art};{plan.Signatur};{plan.Kosten.Aufrufe};{plan.Kosten.Dreiecke};{a};{p};{sa};{sp};{_welt.Gegner.Count}"));
+                    if (bilder is not null && t == 0)
+                    {
+                        GetViewport().GetTexture().GetImage().SavePng($"{bilder}/{_startzahl}_{abschnitt}_{nummer}_{r:00}_{plan.Form}.png");
+                    }
+                }
+            }
+        }
+        aus.Flush();
+        GetTree().Quit();
     }
 }

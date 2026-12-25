@@ -74,7 +74,7 @@ public sealed class WachtNetz
     }
 
     /// <summary>Fertiges Bauteil (Farbe in den Ecken) dazulegen.</summary>
-    public void Teil(Mesh netz, Transform3D lage, float hell = 1, float leuchtet = 0, Color? stein = null)
+    public void Teil(Mesh netz, Transform3D lage, float hell = 1, float leuchtet = 0, Color? stein = null, Color? farbe = null)
     {
         var a = netz.SurfaceGetArrays(0);
         var (p, n, f) = ((Vector3[])a[(int)Mesh.ArrayType.Vertex], (Vector3[])a[(int)Mesh.ArrayType.Normal], (Color[])a[(int)Mesh.ArrayType.Color]);
@@ -84,6 +84,7 @@ public sealed class WachtNetz
             var c = f[i].SrgbToLinear() * hell;
             // Steinteile stammen aus der alten, blaueren Fassung: ihre Helligkeit bleibt, der Ton kommt vom Stein dieser Halle
             if (stein is { } s) { c = s.SrgbToLinear() * (0.8f + (1.2f * f[i].Luminance)); }
+            if (farbe is { } fest) { c = fest.SrgbToLinear() * hell; }
             c.A = leuchtet;
             var r = (lage.Basis * n[i]).Normalized();
             Ecke(lage * p[i], r, Vector2.Zero, MathF.Abs(r.Y) > 0.7f ? Vector3.Right : Vector3.Up.Cross(r).Normalized(), Farbig, c);
@@ -92,6 +93,8 @@ public sealed class WachtNetz
 
     public ArrayMesh Fertig()
     {
+        // leer (ein Raum ohne Saeulen): Godot lehnt eine Flaeche ohne Ecken ab
+        if (_p.Count == 0) { return new ArrayMesh(); }
         var a = new Godot.Collections.Array();
         a.Resize((int)Mesh.ArrayType.Max);
         a[(int)Mesh.ArrayType.Vertex] = _p.ToArray();
@@ -141,6 +144,210 @@ public static class WachtHalle
         var saeulen = new WachtNetz();
         foreach (var s in r.Saeulen) { Saeule(saeulen, new Vector3(s.Ort[0], 0, s.Ort[1]), s.Hoch); }
         return (bild.Fertig(), schatten.Fertig(), saeulen.Fertig());
+    }
+
+    /// <summary>
+    /// Gewuerfelter Raum (Schritt 2): Boden je Zelle, an Nord- und Westkanten hohe Mauern mit Spitzboegen als Tueren (dahinter ein dunkler Gang),
+    /// an Sued- und Ostkanten die niedrige Bruestung mit einer Luecke als Tuer, damit die Kamera hineinsieht. Podest mit Treppe, Glutspalt,
+    /// Innenwand, Saeulen und die Bausteine der Kammern (Sarg, Regal, Altar, Truhe, Schnipsel).
+    /// </summary>
+    public static (ArrayMesh Bild, ArrayMesh Schatten, ArrayMesh Saeulen) AusPlan(WachtRaum r, Func<string, Mesh> teile)
+    {
+        var p = r.Plan!;
+        const float Z = WachtPlan.Zelle;
+        var (bild, schatten) = (new WachtNetz(), new WachtNetz());
+        var weiss = new Color(1, 1, 1, 0);
+        bool Tuer(int i, int j, WachtSeite s) => p.Tueren.Any(t => t.I == i && t.J == j && t.Seite == s);
+        for (var i = 0; i < p.Breite; i++)
+        {
+            for (var j = 0; j < p.Tiefe; j++)
+            {
+                if (!p.Boden[i, j]) { continue; }
+                var (x0, z0, x1, z1) = (i * Z, j * Z, (i + 1) * Z, (j + 1) * Z);
+                if (p.Grube.Contains((i, j)))
+                {
+                    // Glutspalt: tief unten leuchtet es, die Raender sind dunkler Stein
+                    bild.Viereck(new(x0, -0.9f, z0), new(x1, -0.9f, z0), new(x1, -0.9f, z1), new(x0, -0.9f, z1), Vector3.Up, WachtNetz.Farbig, new Color(1.6f, 0.30f, 0.06f, 1), new Color(1.2f, 0.18f, 0.04f, 1), new Color(1.6f, 0.30f, 0.06f, 1), new Color(1.0f, 0.15f, 0.03f, 1));
+                    foreach (var (di, dj, n) in new[] { (0, -1, Vector3.Back), (0, 1, Vector3.Forward), (-1, 0, Vector3.Right), (1, 0, Vector3.Left) })
+                    {
+                        if (p.Grube.Contains((i + di, j + dj))) { continue; }
+                        var (a, b) = dj != 0 ? (new Vector3(x0, 0, dj < 0 ? z0 : z1), new Vector3(x1, 0, dj < 0 ? z0 : z1)) : (new Vector3(di < 0 ? x0 : x1, 0, z0), new Vector3(di < 0 ? x0 : x1, 0, z1));
+                        bild.Viereck(a, b, b + new Vector3(0, -0.9f, 0), a + new Vector3(0, -0.9f, 0), n, WachtNetz.Rahmen, new Color(0.5f, 0.45f, 0.42f, 0));
+                    }
+                    continue;
+                }
+                var h = p.Hoch.Contains((i, j)) ? WachtRaum.Podest : 0;
+                if (p.Treppe.Contains((i, j)))
+                {
+                    // vier Stufen hinauf nach Norden
+                    for (var k = 0; k < 4; k++)
+                    {
+                        var (za, zb, y) = (z1 - (k * Z / 4), z1 - ((k + 1) * Z / 4), WachtRaum.Podest * (k + 1) / 4);
+                        foreach (var n in new[] { bild, schatten }) { n.Quader(new Vector3(x0 + 0.1f, 0, zb), new Vector3(x1 - 0.1f, y, za), WachtNetz.Rahmen, weiss); }
+                    }
+                    continue;
+                }
+                if (p.Dinge.Any(d => d.Art == "abgang" && d.I == i && d.J == j))
+                {
+                    // Boden um das Loch der Treppe hinab
+                    var (mx, mz) = ((x0 + x1) / 2, (z0 + z1) / 2);
+                    foreach (var (a0, b0, a1, b1) in new[] { (x0, z0, mx - 0.8f, z1), (mx + 0.8f, z0, x1, z1), (mx - 0.8f, z0, mx + 0.8f, mz - 0.9f), (mx - 0.8f, mz + 0.9f, mx + 0.8f, z1) })
+                    {
+                        bild.Viereck(new(a0, 0, b0), new(a1, 0, b0), new(a1, 0, b1), new(a0, 0, b1), Vector3.Up, WachtNetz.Boden, weiss);
+                    }
+                }
+                else { bild.Viereck(new(x0, h, z0), new(x1, h, z0), new(x1, h, z1), new(x0, h, z1), Vector3.Up, WachtNetz.Boden, weiss); }
+                if (h > 0)
+                {
+                    // Seiten des Podests, wo es zum tieferen Boden abfaellt
+                    if (p.Innen(i, j + 1) && !p.Hoch.Contains((i, j + 1))) { bild.Viereck(new(x0, 0, z1), new(x1, 0, z1), new(x1, h, z1), new(x0, h, z1), Vector3.Back, WachtNetz.Rahmen, weiss); }
+                    if (p.Innen(i + 1, j) && !p.Hoch.Contains((i + 1, j))) { bild.Viereck(new(x1, 0, z0), new(x1, 0, z1), new(x1, h, z1), new(x1, h, z0), Vector3.Right, WachtNetz.Rahmen, weiss); }
+                    if (p.Innen(i, j - 1) && !p.Hoch.Contains((i, j - 1))) { bild.Viereck(new(x0, 0, z0), new(x1, 0, z0), new(x1, h, z0), new(x0, h, z0), Vector3.Forward, WachtNetz.Rahmen, weiss); }
+                    if (p.Innen(i - 1, j) && !p.Hoch.Contains((i - 1, j))) { bild.Viereck(new(x0, 0, z0), new(x0, 0, z1), new(x0, h, z1), new(x0, h, z0), Vector3.Left, WachtNetz.Rahmen, weiss); }
+                }
+                if (p.Innenwand.Contains((i, j)))
+                {
+                    foreach (var n in new[] { bild, schatten }) { n.Quader(new Vector3(x0 + 0.45f, 0, z0), new Vector3(x1 - 0.45f, 1.3f, z1), WachtNetz.Mauer, weiss); }
+                }
+            }
+        }
+
+        // Mauern: zusammenhaengende Kanten als ein Stueck, Tueren darin als Bogen
+        var lauf = new List<(int I, int J)>();
+        foreach (var n in new[] { bild, schatten })
+        {
+            for (var j = 0; j < p.Tiefe; j++)
+            {
+                MauerLauf(n, n == bild, Enumerable.Range(0, p.Breite).Where(i => p.Innen(i, j) && !p.Innen(i, j - 1)).ToList(), i => Tuer(i, j, WachtSeite.N),
+                    (x, lang, boegen) => (u, v, t) => new Vector3(x + u, v, (j * Z) - t), 1 + j);
+                Bruestung(n, n == bild, Enumerable.Range(0, p.Breite).Where(i => p.Innen(i, j) && !p.Innen(i, j + 1)), i => Tuer(i, j, WachtSeite.S),
+                    i => (new Vector3(i * Z, 0, (j + 1) * Z), new Vector3((i + 1) * Z, 0.42f, ((j + 1) * Z) + 0.5f)));
+            }
+            for (var i = 0; i < p.Breite; i++)
+            {
+                MauerLauf(n, n == bild, Enumerable.Range(0, p.Tiefe).Where(j => p.Innen(i, j) && !p.Innen(i - 1, j)).ToList(), j => Tuer(i, j, WachtSeite.W),
+                    (z, lang, boegen) => (u, v, t) => new Vector3((i * Z) - t, v, z + u), 50 + i);
+                Bruestung(n, n == bild, Enumerable.Range(0, p.Tiefe).Where(j => p.Innen(i, j) && !p.Innen(i + 1, j)), j => Tuer(i, j, WachtSeite.O),
+                    j => (new Vector3((i + 1) * Z, 0, j * Z), new Vector3(((i + 1) * Z) + 0.5f, 0.42f, (j + 1) * Z)));
+            }
+            foreach (var s in r.Saeulen) { Saeule(n, new Vector3(s.Ort[0], 0, s.Ort[1]), s.Hoch); }
+            foreach (var d in r.Dinge) { Ding(n, d, teile); }
+            foreach (var q in r.Feuer) { n.Teil(teile("feuerschale"), new Transform3D(Basis.Identity, new Vector3(q[0], 0, q[1])), 0.9f); }
+        }
+        // Tueren an Sued und Ost: dunkler Gang am Boden davor, damit man den Ausgang sieht
+        foreach (var t in p.Tueren.Where(t => t.Seite is WachtSeite.S or WachtSeite.O))
+        {
+            var (di, dj) = WachtGenerator.Schritt(t.Seite);
+            var m = WachtRaum.Mitte(t.I, t.J) + (new NVec(di, dj) * Z);
+            // Farbe ohne Licht (a = 1): dunkel wie der Gang hinter den Boegen, sonst haellt die Laterne ihn grau an
+            var (dunkel, rand) = (new Color(0, 0, 0, 1), new Color(0.025f, 0.025f, 0.03f, 1));
+            bild.Viereck(new(m.X - 1, 0.01f, m.Y - 1), new(m.X + 1, 0.01f, m.Y - 1), new(m.X + 1, 0.01f, m.Y + 1), new(m.X - 1, 0.01f, m.Y + 1), Vector3.Up, WachtNetz.Farbig,
+                dj == 1 || di == 1 ? rand : dunkel, di == 1 ? dunkel : rand, dunkel, dj == 1 ? dunkel : rand);
+        }
+        foreach (var q in r.Feuer) { bild.Teil(teile("glut"), new Transform3D(Basis.Identity, new Vector3(q[0], 0, q[1])), 1, 1); }
+        foreach (var k in r.Kerzen)
+        {
+            var o = new Transform3D(new Basis(Vector3.Up, k[0] * 3).Scaled(Vector3.One * 1.4f), new Vector3(k[0], 0, k[1]));
+            bild.Teil(teile("kerzen"), o);
+            bild.Teil(teile("kerzen_licht"), o, 1, 1);
+        }
+        var saeulen = new WachtNetz();
+        foreach (var s in r.Saeulen) { Saeule(saeulen, new Vector3(s.Ort[0], 0, s.Ort[1]), s.Hoch); }
+        return (bild.Fertig(), schatten.Fertig(), saeulen.Fertig());
+    }
+
+    /// <summary>Hohe Mauer ueber zusammenhaengende Zellen (<paramref name="zellen"/> aufsteigend); jede Tuer darin wird ein Bogen in den dunklen Gang.</summary>
+    private static void MauerLauf(WachtNetz n, bool bild, List<int> zellen, Func<int, bool> tuer, Func<float, float, WachtRaum.Bogen[], Func<float, float, float, Vector3>> ort, int zufall)
+    {
+        const float Z = WachtPlan.Zelle;
+        var weiss = new Color(1, 1, 1, 0);
+        for (var k = 0; k < zellen.Count;)
+        {
+            var e = k;
+            while (e + 1 < zellen.Count && zellen[e + 1] == zellen[e] + 1) { e++; }
+            var (von, lang) = (zellen[k] * Z, (zellen[e] - zellen[k] + 1) * Z);
+            WachtRaum.Bogen[] boegen = [.. Enumerable.Range(zellen[k], e - k + 1).Where(tuer).Select(c => new WachtRaum.Bogen(((c - zellen[k]) * Z) + (Z / 2), 1.5f, 2.7f, 0, "gang"))];
+            var o = ort(von, lang, boegen);
+            Mauer(n, lang, boegen, o, zufall, bild);
+            // Pfeiler an beiden Enden, damit keine offene Mauerkante zu sehen ist
+            foreach (var u in new[] { 0f, lang })
+            {
+                var m = o(u, 0, Dick / 2);
+                n.Quader(m - new Vector3(Dick / 2, 0, Dick / 2), m + new Vector3(Dick / 2, Hoch + 0.25f, Dick / 2), WachtNetz.Mauer, weiss);
+            }
+            k = e + 1;
+        }
+    }
+
+    private static void Bruestung(WachtNetz n, bool bild, IEnumerable<int> zellen, Func<int, bool> tuer, Func<int, (Vector3 Von, Vector3 Bis)> kasten)
+    {
+        var f = bild ? new Color(1, 1, 1, 0) : Colors.White;
+        foreach (var c in zellen.Where(c => !tuer(c)))
+        {
+            var (a, b) = kasten(c);
+            n.Quader(a, b, WachtNetz.Mauer, f);
+        }
+    }
+
+    /// <summary>Ein Ding des Raums: Teile der Ruine, oder aus Kaesten gebaut, was die Ruine nicht hat (Sarg, Regal, Altar, Truhe, Schnipsel).</summary>
+    private static void Ding(WachtNetz n, WachtRaum.Ding d, Func<string, Mesh> teile)
+    {
+        var o = new Vector3(d.Ort[0], 0, d.Ort[1]);
+        var lage = new Transform3D(new Basis(Vector3.Up, d.Drehung), o);
+        void Kasten(Vector3 a, Vector3 b, Color c) => n.Teil(Quader(a, b), lage.Scaled(Vector3.One), 1, 0, null, c);
+        switch (d.Teil)
+        {
+            case "sarg":
+                Kasten(new(-0.45f, 0, -0.95f), new(0.45f, 0.55f, 0.95f), new Color("6e655c"));
+                Kasten(new(-0.5f, 0.55f, -1.0f), new(0.5f, 0.68f, 1.0f), new Color("857a6e"));
+                break;
+            case "regal":
+                Kasten(new(-0.8f, 0, -0.25f), new(0.8f, 2.0f, 0.25f), new Color("4a3424"));
+                for (var k = 0; k < 3; k++) { Kasten(new(-0.7f, 0.35f + (k * 0.55f), -0.2f), new(0.7f, 0.55f + (k * 0.55f), 0.18f), new Color(k == 1 ? "7a3a2a" : "5a4a30")); }
+                break;
+            case "altar":
+                Kasten(new(-0.75f, 0, -0.5f), new(0.75f, 0.9f, 0.5f), new Color("8a8276"));
+                Kasten(new(-0.85f, 0.9f, -0.6f), new(0.85f, 1.02f, 0.6f), new Color("a39a8c"));
+                break;
+            case "truhe":
+                Kasten(new(-0.42f, 0, -0.28f), new(0.42f, 0.42f, 0.28f), new Color("6b4424"));
+                Kasten(new(-0.44f, 0.42f, -0.30f), new(0.44f, 0.55f, 0.30f), new Color("7a5230"));
+                Kasten(new(-0.06f, 0.30f, 0.28f), new(0.06f, 0.46f, 0.32f), new Color("c89a48"));
+                break;
+            case "abgang":
+                // Treppe hinab in den naechsten Dungeon: dunkles Loch mit Stufen, die ins Schwarze fuehren, und ein Rahmen aus hellem Stein
+                for (var k = 0; k < 5; k++)
+                {
+                    var t = 0.9f - (k * 0.32f);
+                    var hell = new Color(0.30f - (k * 0.06f), 0.28f - (k * 0.055f), 0.27f - (k * 0.05f), 1);
+                    n.Viereck(o + new Vector3(-0.8f, -0.22f * (k + 1), t - 0.32f), o + new Vector3(0.8f, -0.22f * (k + 1), t - 0.32f), o + new Vector3(0.8f, -0.22f * (k + 1), t), o + new Vector3(-0.8f, -0.22f * (k + 1), t), Vector3.Up, WachtNetz.Farbig, hell);
+                }
+                n.Viereck(o + new Vector3(-0.8f, -1.3f, -0.9f), o + new Vector3(0.8f, -1.3f, -0.9f), o + new Vector3(0.8f, 0, -0.9f), o + new Vector3(-0.8f, 0, -0.9f), Vector3.Back, WachtNetz.Farbig, new Color(0, 0, 0, 1));
+                foreach (var (a, b) in new[] { (new Vector3(-0.95f, 0, -1.05f), new Vector3(0.95f, 0.12f, -0.9f)), (new Vector3(-0.95f, 0, 0.9f), new Vector3(0.95f, 0.12f, 1.05f)), (new Vector3(-0.95f, 0, -0.9f), new Vector3(-0.8f, 0.12f, 0.9f)), (new Vector3(0.8f, 0, -0.9f), new Vector3(0.95f, 0.12f, 0.9f)) })
+                {
+                    n.Teil(Quader(o + a, o + b), Transform3D.Identity, 1, 0, null, new Color("b8ad9c"));
+                }
+                break;
+            case "schnipsel":
+                // Steintafel mit leuchtender Schrift: Sammelstueck der Geschichte
+                Kasten(new(-0.22f, 0, -0.06f), new(0.22f, 0.55f, 0.06f), new Color("7a7468"));
+                n.Teil(Quader(new(-0.16f, 0.12f, 0.061f), new(0.16f, 0.45f, 0.07f)), lage, 1, 1, null, new Color(0.4f, 1.6f, 1.4f));
+                break;
+            default:
+                n.Teil(teile(d.Teil), new Transform3D(new Basis(Vector3.Up, d.Drehung).Scaled(Vector3.One * d.Groesse), o), 1, 0, new Color("8a7a6a"));
+                break;
+        }
+    }
+
+    private static readonly Dictionary<(Vector3, Vector3), ArrayMesh> Kaesten = [];
+
+    /// <summary>Kasten als Netz mit weissen Ecken (die Farbe kommt beim Einsetzen dazu).</summary>
+    private static ArrayMesh Quader(Vector3 a, Vector3 b)
+    {
+        if (Kaesten.TryGetValue((a, b), out var da)) { return da; }
+        var w = new WachtNetz();
+        w.Quader(a, b, WachtNetz.Farbig, Colors.White, true);
+        return Kaesten[(a, b)] = w.Fertig();
     }
 
     private static void Boden(WachtNetz n, WachtRaum r)
@@ -273,6 +480,11 @@ public sealed class WachtWege : IWachtWege, IDisposable
         var quelle = new NavigationMeshSourceGeometryData3D();
         var (b, t) = (r.Breite, r.Tiefe);
         quelle.AddFaces([new(0, 0, 0), new(b, 0, 0), new(b, 0, t), new(0, 0, 0), new(b, 0, t), new(0, 0, t)], Transform3D.Identity);
+        foreach (var k in r.Kaesten ?? [])
+        {
+            var (x0, z0, x1, z1) = (k[0] - 0.02f, k[1] - 0.02f, k[2] + 0.02f, k[3] + 0.02f);
+            quelle.AddProjectedObstruction([new(x0, 0, z0), new(x1, 0, z0), new(x1, 0, z1), new(x0, 0, z1)], -0.5f, 2.5f, false);
+        }
         foreach (var (ort, radius) in r.Kreise)
         {
             var ring = Enumerable.Range(0, 12).Select(i => new Vector3(ort.X + (MathF.Cos(i * MathF.Tau / 12) * radius * 1.03f), 0, ort.Y + (MathF.Sin(i * MathF.Tau / 12) * radius * 1.03f))).ToArray();

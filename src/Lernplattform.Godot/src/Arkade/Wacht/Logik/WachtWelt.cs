@@ -36,6 +36,11 @@ public sealed class Aschling
     public AschlingTun Tun { get; set; }
     public float Zeit { get; set; }
     public int Gruppe { get; init; }
+
+    /// <summary>Volles Leben (waechst mit der Schwierigkeit), Schaden je Treffer, und ob es der Boss des Abschnitts ist.</summary>
+    public int Voll { get; init; }
+    public int Schaden { get; init; }
+    public bool Boss { get; init; }
     internal IReadOnlyList<Vector2> Weg { get; set; } = [];
     internal int WegBei { get; set; }
     internal float WegAlter { get; set; } = 99;
@@ -113,27 +118,40 @@ public sealed class WachtWelt
     public Mitnahme Stand => new(Leben, Seelenvorrat, Besiegt);
 
     /// <param name="mit">Leben, Seelen und Besiegte aus dem vorigen Raum (null = neuer Lauf).</param>
-    public WachtWelt(WachtZahlen zahlen, WachtRaum raum, IWachtWege wege, int startzahl, bool ohneGegner = false, Mitnahme? mit = null)
+    /// <param name="stufe">Schwierigkeit 1 bis 30 (Abschnitt * 10 + Dungeon): Gegner halten mehr aus und treffen haerter.</param>
+    public WachtWelt(WachtZahlen zahlen, WachtRaum raum, IWachtWege wege, int startzahl, bool ohneGegner = false, Mitnahme? mit = null, int stufe = 1)
     {
+        Stufe = Math.Clamp(stufe, 1, 30);
         (Z, Raum, _wege, _wuerfel) = (zahlen, raum, wege, new Random(startzahl));
         Ort = WachtRaum.Punkt(raum.Start);
         (Leben, Seelenvorrat) = (zahlen.Held.Leben, zahlen.Held.SeelenStart);
         if (mit is { } m) { (Leben, Seelenvorrat, Besiegt) = (m.Leben, m.Seelen, m.Besiegt); }
-        _scharf = new bool[raum.Plan?.Tueren.Count ?? 0];
+        _scharf = new bool[(raum.Plan?.Tueren.Count ?? 0) + (raum.Abgang is null ? 0 : 1)];
         Friedlich = ohneGegner;
         for (var g = 0; g < raum.Gruppen.Length && !ohneGegner; g++)
         {
             foreach (var p in raum.Gruppen[g]) { Neu(WachtRaum.Punkt(p), g, AschlingTun.Wartet); }
         }
+        if (raum.Boss is { } boss && !ohneGegner) { Neu(WachtRaum.Punkt(boss), 999, AschlingTun.Wartet, true); }
     }
+
+    public int Stufe { get; }
+
+    /// <summary>Boss: so viel mehr Leben und Schaden als ein Aschling derselben Stufe (Platzhalter, bis die drei Bosse gebaut sind).</summary>
+    public const int BossLeben = 12, BossSchaden = 2;
+
+    /// <summary>Lebt der Boss des Raums noch? Dann bleibt die Treppe hinab zu.</summary>
+    public bool BossLebt => _gegner.Any(g => g.Boss);
 
     /// <summary>Nur zum Pruefen: keine Gegner, auch kein Nachschub.</summary>
     public bool Friedlich { get; }
 
-    private void Neu(Vector2 ort, int gruppe, AschlingTun tun)
+    private void Neu(Vector2 ort, int gruppe, AschlingTun tun, bool boss = false)
     {
         var w = _wuerfel.NextSingle() * MathF.Tau;
-        _gegner.Add(new Aschling { Nr = _naechsteNr++, Ort = ort, Gruppe = gruppe, Leben = Z.Aschling.Leben, Tun = tun, Blick = new(MathF.Sin(w), MathF.Cos(w)), Zeit = _wuerfel.NextSingle() });
+        var leben = (int)MathF.Round(Z.Aschling.Leben * (1 + (0.06f * (Stufe - 1))) * (boss ? BossLeben : 1));
+        var schaden = (int)MathF.Round(Z.Aschling.Schaden * (1 + (0.04f * (Stufe - 1))) * (boss ? BossSchaden : 1));
+        _gegner.Add(new Aschling { Nr = _naechsteNr++, Ort = ort, Gruppe = gruppe, Leben = leben, Voll = leben, Schaden = schaden, Boss = boss, Tun = tun, Blick = new(MathF.Sin(w), MathF.Cos(w)), Zeit = _wuerfel.NextSingle() });
     }
 
     public Aschling? Finden(int nr) => nr == 0 ? null : _gegner.Find(g => g.Nr == nr);
@@ -157,11 +175,15 @@ public sealed class WachtWelt
         if (Lebt) { Tueren(); }
     }
 
-    /// <summary>Steht der Held an einer scharfen Tuer, meldet die Welt <see cref="WachtArt.Tuer"/> mit ihrer Nummer; das Spiel wechselt dann den Raum.</summary>
+    /// <summary>
+    /// Steht der Held an einer scharfen Tuer, meldet die Welt <see cref="WachtArt.Tuer"/> mit ihrer Nummer; das Spiel wechselt dann den Raum.
+    /// Nummer = Zahl der Tueren: die Treppe hinab (beim Boss erst, wenn er gefallen ist).
+    /// </summary>
     private void Tueren()
     {
         for (var t = 0; t < _scharf.Length; t++)
         {
+            if (t == _scharf.Length - 1 && Raum.Abgang is not null && BossLebt) { continue; }
             var weit = Vector2.Distance(Ort, Raum.TuerOrt(t));
             if (weit > TuerScharf) { _scharf[t] = true; }
             else if (_scharf[t] && weit < TuerNah) { _scharf[t] = false; Melden(WachtArt.Tuer, Ort, t); }
@@ -392,7 +414,7 @@ public sealed class WachtWelt
             case AschlingTun.HoltAus:
                 g.Blick = Drehen(g.Blick, hin, 3);
                 if (g.Zeit < a.HoltAus) { break; }
-                if (Lebt && weit <= nah + 0.25f && Vector2.Dot(g.Blick, Vector2.Normalize(hin)) > 0.5f) { HeldVerletzen(a.Schaden, g); }
+                if (Lebt && weit <= nah + 0.25f && Vector2.Dot(g.Blick, Vector2.Normalize(hin)) > 0.5f) { HeldVerletzen(g.Schaden, g); }
                 (g.Tun, g.Zeit) = (AschlingTun.Erholt, 0);
                 break;
             case AschlingTun.Erholt: if (g.Zeit >= a.Erholt) { (g.Tun, g.Zeit) = (AschlingTun.Kommt, 0); } break;

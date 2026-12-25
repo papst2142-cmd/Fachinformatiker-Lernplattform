@@ -42,9 +42,9 @@ public sealed partial class WachtSpiel : ArkadeSpiel
         _ordner = $"res://arkade/{Kontext.Kennung}/";
         _texte = JsonSerializer.Deserialize<Dictionary<string, string>>(Datei("daten/wacht_texte.json"))!;
         _zahlen = WachtZahlen.Lesen(Datei("daten/wacht_zahlen.json"));
-        _raum = WachtRaum.Lesen(Datei("daten/wacht_halle.json"));
-        _wege = new WachtWege(_raum);
+        _bausteine = WachtBausteine.Lesen(Datei("daten/wacht_bausteine.json"));
         _startzahl = Startzahl();
+        DungeonBeginnen(0, 1);
 
         _rahmen = new SubViewportContainer { Stretch = true, MouseFilter = Control.MouseFilterEnum.Ignore };
         _rahmen.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);
@@ -74,6 +74,8 @@ public sealed partial class WachtSpiel : ArkadeSpiel
         _tafel.Beginnen(_zeichen, schrift);
         _tafel.Texte(T);
         _anzeige.Tasten = Leistenzeichen;
+        LageZeigen();
+        _anzeige.Titel();
 
         GrafikStellen();
         GetTree().Root.SizeChanged += Masse;
@@ -194,7 +196,86 @@ public sealed partial class WachtSpiel : ArkadeSpiel
 
     // ---------- Ablauf ----------
 
-    private WachtWelt NeueWelt() => new(_zahlen, _raum, _wege, _startzahl, OhneGegner);
+    // ---------- Dungeon: immer nur ein Raum gleichzeitig ----------
+
+    private WachtBausteine _bausteine = null!;
+    private WachtDungeon _dungeon = null!;
+    private int _raumNr;
+    private readonly HashSet<int> _geraeumt = [];
+
+    /// <summary>Dungeon wuerfeln (gleiche Startzahl = gleicher Dungeon) und in seinen ersten Raum gehen.</summary>
+    private readonly HashSet<int> _besucht = [];
+    private readonly Dictionary<int, int> _uebrig = [];
+
+    private void DungeonBeginnen(int abschnitt, int nummer)
+    {
+        _dungeon = WachtGenerator.Dungeon(_startzahl, abschnitt, nummer, _bausteine);
+        _geraeumt.Clear();
+        _besucht.Clear();
+        _uebrig.Clear();
+        RaumBetreten(_dungeon.Hauptweg[0], 0);
+        _anzeige?.Titel();
+    }
+
+    private void RaumBetreten(int nr, int eingang)
+    {
+        _raumNr = nr;
+        _besucht.Add(nr);
+        _wege?.Dispose();
+        _raum = WachtRaum.AusPlan(_dungeon.Raeume[nr], eingang);
+        _wege = new WachtWege(_raum);
+    }
+
+    /// <summary>Durch eine Tuer: der alte Raum verschwindet ganz, der neue wird gebaut; Leben und Seelen kommen mit, geraeumte Raeume bleiben leer.</summary>
+    private void Wechseln(int tuer)
+    {
+        if (_welt.Gegner.Count == 0) { _geraeumt.Add(_raumNr); }
+        _uebrig[_raumNr] = _welt.Gegner.Count;
+        var mit = _welt.Stand;
+        if (tuer == _dungeon.Raeume[_raumNr].Tueren.Count)
+        {
+            // Treppe hinab: naechster Dungeon, nach Dungeon 10 (Boss) der naechste Abschnitt, nach dem dritten Boss ist die Wacht vollbracht
+            var (a, n) = _dungeon.Nummer == 10 ? (_dungeon.Abschnitt + 1, 1) : (_dungeon.Abschnitt, _dungeon.Nummer + 1);
+            if (a > 2) { Sieg(); return; }
+            DungeonBeginnen(a, n);
+        }
+        else
+        {
+            var ziel = _dungeon.Raeume[_raumNr].Tueren[tuer].Ziel;
+            if (ziel < 0) { return; }
+            var von = _raumNr;
+            RaumBetreten(ziel, _dungeon.Raeume[ziel].Tueren.FindIndex(t => t.Ziel == von));
+        }
+        _welt = new WachtWelt(_zahlen, _raum, _wege, _startzahl + _raumNr, OhneGegner || _geraeumt.Contains(_raumNr), mit, _dungeon.Schwierigkeit);
+        BildNeu();
+        _anzeige.Runde(_welt);
+        LageZeigen();
+        _klickOrt = null;
+        (_tipps, _haelt) = (default, false);
+    }
+
+    private void BildNeu()
+    {
+        _fenster.RemoveChild(_bild);
+        _bild.QueueFree();
+        _bild = new WachtBild();
+        _fenster.AddChild(_bild);
+        _bild.Aufbauen(_ordner, _welt, () => WachtFigur.Bauen(_frau));
+        _bild.Grafik(Kontext.Grafik);
+        _anzeige.Bildpunkt = _bild.Bildpunkt;
+        _bild.Zeigen(1, 0);
+    }
+
+    private WachtWelt NeueWelt() => new(_zahlen, _raum, _wege, _startzahl, OhneGegner, null, _dungeon.Schwierigkeit);
+
+    private void LageZeigen() => _anzeige.Lage = new WachtLage(_dungeon, _raumNr, _besucht, _uebrig);
+
+    private void Sieg()
+    {
+        _laeuft = false;
+        _ton.Leise(true);
+        _tafel.Ende(T("sieg"), string.Format(CultureInfo.InvariantCulture, T("sieg_text"), _welt.Besiegt), (T("noch_einmal"), Neu), (T("verlassen"), Verlassen));
+    }
 
     private void Los()
     {
@@ -224,10 +305,12 @@ public sealed partial class WachtSpiel : ArkadeSpiel
     private void Neu()
     {
         _startzahl++;
+        DungeonBeginnen(0, 1);
         _welt = NeueWelt();
         (_rest, _nachEnde, _ende) = (0, 0, false);
-        _bild.Runde(_welt);
+        BildNeu();
         _anzeige.Runde(_welt);
+        LageZeigen();
         Spielen();
     }
 
@@ -248,6 +331,7 @@ public sealed partial class WachtSpiel : ArkadeSpiel
             return;
         }
         if (e.IsActionPressed(ArkadeBelegung.Pause)) { Pause(); GetViewport().SetInputAsHandled(); return; }
+        if (e.IsActionPressed(ArkadeBelegung.Karte)) { _anzeige.Karte = !_anzeige.Karte; GetViewport().SetInputAsHandled(); return; }
         // Tastendruck bis zum naechsten Takt merken, damit kein kurzer Klick zwischen zwei Bildern verloren geht
         if (e.IsActionPressed(ArkadeBelegung.Schiessen)) 
         {
@@ -322,6 +406,7 @@ public sealed partial class WachtSpiel : ArkadeSpiel
             _anzeige.Ereignis(was);
             _ton.Ereignis(was);
             _ende |= was.Art == WachtArt.HeldGefallen;
+            if (was.Art == WachtArt.Tuer) { Wechseln(was.Nr); return; }
         }
     }
 

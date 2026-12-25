@@ -31,6 +31,7 @@ public static class WachtSteuerung
         new("laterne", "arkade_laterne", "laterne", "E"),
         new("ausweichen", "arkade_ausweichen", "", "Space"),
         new("stehen", "arkade_stehen", "", "Shift"),
+        new("karte", "arkade_karte", "", "Tab"),
         new("taste_pause", "arkade_pause", "", Fest),
         new("hoch", "geh_vor", "", "W", true),
         new("links_gehen", "geh_links", "", "A", true),

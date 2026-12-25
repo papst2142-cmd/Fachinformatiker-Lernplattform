@@ -10,6 +10,13 @@ public sealed partial record WachtRaum
     [JsonIgnore]
     public WachtPlan? Plan { get; private init; }
 
+    /// <summary>Wo der Boss wartet und wo die Treppe hinab liegt (null = gibt es hier nicht).</summary>
+    [JsonIgnore]
+    public float[]? Boss { get; private init; }
+
+    [JsonIgnore]
+    public float[]? Abgang { get; private init; }
+
     /// <summary>Hoehe des Podests ueber dem Boden (Meter).</summary>
     public const float Podest = 0.36f;
 
@@ -24,6 +31,7 @@ public sealed partial record WachtRaum
         ["altar"] = ("altar", 1, 0.8f),
         ["truhe"] = ("truhe", 1, 0.45f),
         ["schnipsel"] = ("schnipsel", 1, 0),
+        ["abgang"] = ("abgang", 1, 0),
     };
 
     /// <summary>Mitte einer Zelle in Metern.</summary>
@@ -32,7 +40,8 @@ public sealed partial record WachtRaum
     /// <summary>Wo man durch eine Tuer hinausgeht: an der Mauer in der Mitte der Tuerzelle.</summary>
     public Vector2 TuerOrt(int nr)
     {
-        var t = Plan!.Tueren[nr];
+        if (nr == Plan!.Tueren.Count && Abgang is { } a) { return Punkt(a); }
+        var t = Plan.Tueren[nr];
         var (di, dj) = WachtGenerator.Schritt(t.Seite);
         return Mitte(t.I, t.J) + (new Vector2(di, dj) * (WachtPlan.Zelle / 2 - 0.45f));
     }
@@ -89,7 +98,13 @@ public sealed partial record WachtRaum
         var t = p.Tueren[eingang];
         var (di, dj) = WachtGenerator.Schritt(t.Seite);
         var start = Mitte(t.I, t.J) - (new Vector2(di, dj) * 0.9f);
-        r = r.MitKreisen() with { Start = P(start), Tor = P(r.TuerOrt(eingang)) };
+        WachtDing? Ein(string art) => p.Dinge.FirstOrDefault(x => x.Art == art);
+        r = r.MitKreisen() with
+        {
+            Start = P(start), Tor = P(r.TuerOrt(eingang)),
+            Boss = Ein("boss") is { } b ? P(Mitte(b.I, b.J)) : null,
+            Abgang = Ein("abgang") is { } g ? P(Mitte(g.I, g.J)) : null,
+        };
         return r;
     }
 }

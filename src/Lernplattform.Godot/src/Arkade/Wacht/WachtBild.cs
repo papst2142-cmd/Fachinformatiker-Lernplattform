@@ -121,6 +121,8 @@ public sealed partial class WachtBild : Node3D
     private WachtAschling Neu(Aschling a)
     {
         var f = _figuren[a.Nr] = WachtAschling.Bauen(_koerper, _bewegungen, _haut, a.Nr);
+        // Platzhalter fuer den Boss des Abschnitts: ein Aschling, fast doppelt so gross
+        if (a.Boss) { f.Scale *= 1.9f; }
         AddChild(f);
         return f;
     }
@@ -160,7 +162,7 @@ public sealed partial class WachtBild : Node3D
         stoff.SetShaderParameter("zeichen", MitStufen(GD.Load<Texture2D>(g + "zeichen.png")));
         var z = _welt.Raum.Zeichen;
         stoff.SetShaderParameter("zeichen_ort", new Vector3(z[0], z[1], z[2]));
-        var (bild, schatten, saeulen) = WachtHalle.Bauen(_welt.Raum, n => _teile[n]);
+        var (bild, schatten, saeulen) = _welt.Raum.Plan is null ? WachtHalle.Bauen(_welt.Raum, n => _teile[n]) : WachtHalle.AusPlan(_welt.Raum, n => _teile[n]);
         AddChild(new MeshInstance3D { Name = "Halle", Mesh = bild, MaterialOverride = stoff, CastShadow = GeometryInstance3D.ShadowCastingSetting.Off });
         AddChild(new MeshInstance3D { Name = "Saeulenschatten", Mesh = saeulen, Layers = SaeulenEbene, CastShadow = GeometryInstance3D.ShadowCastingSetting.ShadowsOnly });
         AddChild(new MeshInstance3D { Name = "Hallenschatten", Mesh = schatten, MaterialOverride = new StandardMaterial3D { CullMode = BaseMaterial3D.CullModeEnum.Disabled }, CastShadow = GeometryInstance3D.ShadowCastingSetting.ShadowsOnly });
@@ -247,7 +249,11 @@ public sealed partial class WachtBild : Node3D
         foreach (var s in _welt.Seelen) { _vorher[s.Nr] = s.Ort; }
     }
 
-    private Vector3 Mischen(int nr, NVec jetzt, float anteil) => Welt(_vorher.TryGetValue(nr, out var v) ? NVec.Lerp(v, jetzt, anteil) : jetzt);
+    private Vector3 Mischen(int nr, NVec jetzt, float anteil)
+    {
+        var p = _vorher.TryGetValue(nr, out var v) ? NVec.Lerp(v, jetzt, anteil) : jetzt;
+        return Welt(p, _welt.Raum.Hoehe(p));
+    }
 
     public void Klickring(NVec ort) => _ringe.Add((Welt(ort, 0.03f), 0, 0.38f, 0.42f, 0.12f, 0.72f, new Color(1f, 0.81f, 0.44f, 0.95f)));
 
@@ -304,6 +310,7 @@ public sealed partial class WachtBild : Node3D
         _n = 0;
         if (_welt.Tun == HeldTun.Hiebt && _welt.Zeit <= WachtWelt.Takt && zeit > 0) { Held.Hieb(_welt.Z.Seelenhieb.Dauer); }
         var held = Welt(NVec.Lerp(_heldVorher, _welt.Ort, anteil));
+        held.Y = _welt.Raum.Hoehe(new NVec(held.X, held.Z));
         KameraFuehren(held, zeit);
         var blick = _welt.Blick;
         if (zeiger is { } z && _welt.BlickFrei && Unter(z) is var (boden, gegner) && (Figurenort(gegner) is { } figur ? new NVec(figur.X, figur.Z) : boden) is { } da
@@ -422,7 +429,9 @@ public sealed partial class WachtBild : Node3D
     {
         var r = _welt.Raum;
         var p = held + new Vector3(0.45f, 0, 0.45f);
-        return new Vector3(Math.Clamp(p.X, 3.5f, r.Breite - 3), 0.6f, Math.Clamp(p.Z, 3.5f, r.Tiefe - 3));
+        // in kleinen Kammern steht die Kamera ueber der Mitte
+        static float Klemmen(float x, float a, float b) => a > b ? (a + b) / 2 : Math.Clamp(x, a, b);
+        return new Vector3(Klemmen(p.X, 3.5f, r.Breite - 3), 0.6f, Klemmen(p.Z, 3.5f, r.Tiefe - 3));
     }
 
     public override void _ExitTree() => _bewegungen.Dispose();

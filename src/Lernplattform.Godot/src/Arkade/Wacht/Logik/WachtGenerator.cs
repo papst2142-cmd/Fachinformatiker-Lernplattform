@@ -74,7 +74,7 @@ public sealed record WachtBausteine(WachtKosten Grenze, WachtKosten Grund, Dicti
 /// <summary>Tuer an einer Randzelle; <c>Ziel</c> = Nummer des Raums dahinter im Dungeon (-1 = noch keiner).</summary>
 public sealed record WachtTuer(int I, int J, WachtSeite Seite, int Ziel);
 
-public sealed record WachtDing(string Art, int I, int J, string Text = "");
+public sealed record WachtDing(string Art, int I, int J);
 
 /// <summary>
 /// Ein gewuerfelter Raum. Raster: eine Zelle = <see cref="Zelle"/> Meter, I nach rechts (Osten), J nach unten (Sueden), Zelle (0,0) liegt im
@@ -343,21 +343,23 @@ public static class WachtGenerator
         }
 
         // Inhalt nach Schwierigkeit (Stufe 1 bis 30)
-        (int I, int J)? Platz(bool amRand = false)
+        (int I, int J)? Platz(bool amRand = false, int tuerAbstand = 0)
         {
             for (var k = 0; k < 60; k++)
             {
                 var c = (z.Zahl(0, w - 1), z.Zahl(0, d - 1));
                 if (!Frei(c)) { continue; }
+                // Gegner nie gleich an einer Tuer: man kommt durch jede herein
+                if (p.Tueren.Any(t => Math.Abs(t.I - c.Item1) + Math.Abs(t.J - c.Item2) < tuerAbstand)) { continue; }
                 if (amRand && new[] { (0, 1), (0, -1), (1, 0), (-1, 0) }.All(s => p.Innen(c.Item1 + s.Item1, c.Item2 + s.Item2))) { continue; }
                 belegt.Add(c);
                 return c;
             }
             return null;
         }
-        void Dazu(string was, bool amRand = false, string text = "")
+        void Dazu(string was, bool amRand = false, int tuerAbstand = 0)
         {
-            if (Platz(amRand) is { } c) { p.Dinge.Add(new WachtDing(was, c.I, c.J, text)); }
+            if (Platz(amRand, tuerAbstand) is { } c) { p.Dinge.Add(new WachtDing(was, c.I, c.J)); }
         }
         if (klein)
         {
@@ -367,19 +369,21 @@ public static class WachtGenerator
             if (p.Ausstattung == "altar") { Dazu("kerzen"); Dazu("kerzen"); }
         }
         var gegner = gross ? 0 : klein ? z.Zahl(0, 2) : Math.Min(9, 2 + (int)(stufe * 0.35) + z.Zahl(0, 2));
-        for (var k = 0; k < gegner; k++) { Dazu(stufe >= 4 && z.Chance(0.18) ? "fresser" : "aschling"); }
+        for (var k = 0; k < gegner; k++) { Dazu(stufe >= 4 && z.Chance(0.18) ? "fresser" : "aschling", tuerAbstand: 3); }
         if (klein || z.Chance(0.3)) { Dazu("truhe"); }
         if (z.Chance(klein ? 0.7 : 0.4)) { Dazu("schnipsel"); }
         var fallen = klein || gross ? 0 : z.Zahl(0, Math.Min(3, 1 + (stufe / 4)));
         for (var k = 0; k < fallen; k++) { Dazu("stacheln"); }
         for (var k = z.Zahl(2, 5); k > 0; k--) { Dazu(z.Wahl(Deko)); }
-        if (gross) { Dazu("boss"); }
+        if (gross) { Dazu("boss", tuerAbstand: 4); }
+        // Treppe hinab: im Raum am Ende des Hauptwegs, beim Boss erst nach seinem Fall offen
+        if (art is WachtRaumArt.Treppe or WachtRaumArt.Boss) { Dazu("abgang", tuerAbstand: 3); if (!p.Dinge.Any(x => x.Art == "abgang")) { return null; } }
 
         // Pruefung: jede Tuer, jede Truhe, jeder Schnipsel erreichbar, und mehr als die Haelfte des Bodens begehbar
         var erreicht = p.Erreichbar();
         var flaeche = 0;
         for (var i = 0; i < w; i++) { for (var j = 0; j < d; j++) { if (p.Boden[i, j]) { flaeche++; } } }
-        var ziele = p.Tueren.Select(t => (t.I, t.J)).Concat(p.Dinge.Where(x => x.Art is "truhe" or "schnipsel" or "boss" or "aschling" or "fresser").Select(x => (x.I, x.J)));
+        var ziele = p.Tueren.Select(t => (t.I, t.J)).Concat(p.Dinge.Where(x => x.Art is "truhe" or "schnipsel" or "boss" or "aschling" or "fresser" or "abgang").Select(x => (x.I, x.J)));
         return ziele.All(erreicht.Contains) && erreicht.Count >= flaeche * 0.55 ? p : null;
     }
 
