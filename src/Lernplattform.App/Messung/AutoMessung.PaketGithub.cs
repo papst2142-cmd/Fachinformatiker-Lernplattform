@@ -75,7 +75,7 @@ public static partial class AutoMessung
                 }
             }
             var karten = optionen.PaketKarten.Keys.Order(StringComparer.Ordinal).ToList();
-            Pruefe("Suchen nur Pakete", karten.SequenceEqual([.. FachrichtungsPaket.Fachrichtungen.Select(FachrichtungsPaket.Kennung).Order(StringComparer.Ordinal), "probe_kaputt", QuestPaket]) && github.Abfragen.Contains("/releases"),
+            Pruefe("Suchen nur Pakete", karten.SequenceEqual(["arkadeviertel", .. FachrichtungsPaket.Fachrichtungen.Select(FachrichtungsPaket.Kennung).Order(StringComparer.Ordinal), "probe_kaputt", QuestPaket]) && github.Abfragen.Contains("/releases"),
                 string.Join(", ", karten) + " (Entwurf, Vorab und Programm-Release nicht dabei; die Fachrichtungs-Zeilen sind in der App enthalten) | Abfragen: " + string.Join(", ", github.Abfragen));
 
             // falsche Pruefsumme (Eingabetaste): roter Grund, nichts geladen, Datenordner gleich

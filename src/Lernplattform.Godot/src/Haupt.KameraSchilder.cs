@@ -14,6 +14,11 @@ public partial class Haupt
     private CanvasLayer? _schildEbene;
     private readonly List<(KameraSchilder.Schild Schild, Button Knopf)> _schilder = [];
 
+    // A 1.67.10 (GU-45bs H1, Fund an den Abnahmebildern): die Schilder gehoeren zu einer Szene. Nach der Zugfahrt (oder wenn die
+    // Szene neu geladen wird) standen sonst die Schilder der alten Stadt im Bild („Amt“ im Arkadeviertel, Knopf mit Weg in die
+    // alte Stadt), die Orte der neuen Stadt hatten keins. Neue Szene = Schilder neu anlegen.
+    private Lernplattform.Core.Spiel.Probe.StadtSzene? _schildSzene;
+
     private void SchilderAnlegen(KameraFuehrung f)
     {
         _schildEbene = new CanvasLayer { Layer = 1, Name = "Schilder" };
@@ -50,8 +55,15 @@ public partial class Haupt
     /// <summary>Je Bild nach der Kamera: Schilder an die Haeuser setzen (Punkte wie die Tafel, <see cref="TafelMassstab"/>).</summary>
     partial void SchilderNachKamera(KameraFuehrung f)
     {
+        if (_schildEbene is not null && !ReferenceEquals(_schildSzene, f.Spiel.Szene))
+        {
+            _schildEbene.QueueFree();
+            _schildEbene = null;
+            _schilder.Clear();
+        }
         if (_schildEbene is null)
         {
+            _schildSzene = f.Spiel.Szene;
             SchilderAnlegen(f);
         }
         // A 1.58.1 (P12-814 Punkt 1 (4)): mit dem Messschalter „Bedienelemente aus“ auch die Schilder aus
