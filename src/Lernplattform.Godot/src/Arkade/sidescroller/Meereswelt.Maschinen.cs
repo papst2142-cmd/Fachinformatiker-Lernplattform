@@ -11,6 +11,8 @@ public sealed partial class Meereswelt
     private Godot.Environment _umgebung = null!;
     private DirectionalLight3D _mond = null!;
     private int _helligkeit;
+    /// <summary>Farbe des Wassers ohne Tinte (Hintergrund und Nebel).</summary>
+    private Color _wasserFarbe;
 
     /// <summary>Vom Spieler gewaehlt: 0 = wie gedacht, 1 = heller, 2 = viel heller (Tablet bei Tageslicht).</summary>
     public int Helligkeit
@@ -36,7 +38,8 @@ public sealed partial class Meereswelt
         };
         var mehr = _helligkeit * (_abschnitt.Nacht ? 1f : 0.3f);
         _umgebung.AmbientLightEnergy = raum + (0.24f * mehr);
-        _umgebung.BackgroundColor = _umgebung.FogLightColor = Wasser.Lightened(0.09f * mehr);
+        _wasserFarbe = Wasser.Lightened(0.09f * mehr);
+        _umgebung.BackgroundColor = _umgebung.FogLightColor = _wasserFarbe;
         _mond.LightEnergy = mond + (0.12f * mehr);
         _spielStoff.SetShaderParameter("grundlicht", grund + (0.12f * mehr));
         _kabelStoff.SetShaderParameter("grundlicht", kabel + (0.12f * mehr));

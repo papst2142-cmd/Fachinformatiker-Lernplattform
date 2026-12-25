@@ -42,7 +42,7 @@ public static partial class Modelle
         yield return ("tentakel", Tentakel());
         yield return ("saugnapf", new Netz().Mit("#ffd23a", 1f).Ort(gx: 1f, gy: 1f, gz: 0.45f).Kugel(1f, 0));
         yield return ("auge", Auge());
-        yield return ("tinte", new Netz().Mit("#05070a").Kugel(1f, 1, 0.3f, 6));
+        yield return ("tinte", new Netz().Mit("#17142a").Kugel(1f, 1, 0.3f, 6));
         // ---------- Kulisse ----------
         yield return ("eisfels", new Netz().Mit(EisBlau).Ort(gx: 1f, gy: 0.8f, gz: 0.9f).Kugel(1f, 1, 0.24f, 11));
         yield return ("eisberg_fern", EisbergFern());

@@ -454,6 +454,9 @@ public sealed partial class Meereswelt : Node3D
         return new Transform3D(new Basis(Vector3.Back, Mathf.Atan(steigung)), new Vector3(m, _abschnitt.KabelHoehe(m), 0));
     }
 
+    /// <summary>Der haengende Arm faehrt ueber dem Grund ein (mit Langem Arm reicht er sonst durch Kabel und Boden).</summary>
+    private Vector3 Ruhe(Vector3 klaue) => klaue with { Y = Mathf.Max(klaue.Y, _abschnitt.KabelHoehe(klaue.X) + 0.35f) };
+
     private void BootZeigen(Regeln r, float weiter, float dt)
     {
         var lahm = r.Lahm > 0;
@@ -473,7 +476,7 @@ public sealed partial class Meereswelt : Node3D
             : r.AmNetz is { } netz ? new Vector3(Mathf.Clamp(haengt.X + 0.9f, netz.X - 1.2f, netz.X + 1.2f), Mathf.Clamp(haengt.Y + (Mathf.Sin(_zeit * 9f) * 0.7f), netz.Y - 1.6f, netz.Y + 1.6f), 1f)
             : r is { AmEnde: true, Knaeuel: { } berg } && r.EndeOrt(berg) is var ende ? new Vector3(ende.X + (Mathf.Sin(_zeit * 9f) * 0.12f), ende.Y, 0.5f)
             : r.AmArm is { } m ? new Vector3(m.X + weiter, m.Y + 0.55f, 0)
-            : haengt + new Vector3(0.12f - (r.BootVX * 0.03f), -0.85f - _armZusatz, 0);
+            : Ruhe(haengt + new Vector3(0.12f - (r.BootVX * 0.03f), -0.85f - _armZusatz, 0));
         var strecke = ziel - haengt;
         _armLaenge = Mathf.Lerp(_armLaenge, strecke.Length(), Mathf.Min(1f, dt * 14f));
         var runter = -strecke.Normalized();

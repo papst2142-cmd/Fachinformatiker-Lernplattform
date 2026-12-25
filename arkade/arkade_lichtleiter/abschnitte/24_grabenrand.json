@@ -163,13 +163,12 @@
  ],
  "kulisse": {
   "zufall": 223,
-  "wasser": "#04102a",
-  "sand": "#5a6478",
+  "wasser": "#03070e",
+  "sand": "#2c3038",
   "dichte": {
-   "fels": 34,
-   "saeule": 18,
-   "kristall": 26,
-   "klippe": 40
+   "fels": 44,
+   "saeule": 34,
+   "klippe": 70
   },
   "landschaft": "abgrund",
   "ziel": "kabelrolle",

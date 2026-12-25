@@ -34,6 +34,8 @@ public sealed partial class Meereswelt
     private Mesh? _rumpfLeuchtet, _armLeuchtet, _rumpfNormal, _armNormal;
     /// <summary>So viel laenger haengt der Arm mit dem Ausbauteil „Langer Arm“ (sieht man auch in Ruhe).</summary>
     private float _armZusatz;
+    /// <summary>Wie dicht die Tinte der Krake gerade ist (0 bis 1) und wann zuletzt gerechnet.</summary>
+    private float _tinte, _tintenUhr;
 
     private void NeueScharen()
     {
@@ -76,7 +78,8 @@ public sealed partial class Meereswelt
         var stufen = teile.GroupBy(t => t).Select(g => (Kennung: g.Key, Stufe: Math.Min(2, g.Count()))).ToList();
         var namen = stufen.SelectMany(s => s.Stufe == 2 ? new[] { s.Kennung, s.Kennung + "_2" } : [s.Kennung]).ToList();
         var neuNamen = neu.Length == 0 ? [] : stufen.Where(s => s.Kennung == neu).Select(s => s.Stufe == 2 ? neu + "_2" : neu).ToList();
-        _armZusatz = stufen.FirstOrDefault(s => s.Kennung == "langer_arm").Stufe * 0.42f;
+        // wie weit der Arm mit Langem Arm tiefer haengt, wie in der Skizze SS-12a (dieselben Zahlen im Bau: Anbauten.ArmZusatz)
+        _armZusatz = stufen.FirstOrDefault(s => s.Kennung == "langer_arm").Stufe switch { 1 => 0.9f, 2 => 1.6f, _ => 0f };
         (_rumpfNormal, _rumpfLeuchtet) = (Geschmolzen("boot", "", namen, []), neuNamen.Count > 0 ? Geschmolzen("boot", "", namen, neuNamen) : null);
         (_armNormal, _armLeuchtet) = (Geschmolzen("arm", "_arm", namen, []), neuNamen.Count > 0 ? Geschmolzen("arm", "_arm", namen, neuNamen) : null);
         _rumpf.Mesh = _rumpfNormal;
@@ -513,17 +516,28 @@ public sealed partial class Meereswelt
                 _scharen["schatten"].Dazu(new Transform3D(Basis.FromScale(Vector3.One * (1.1f + (b.Schlag / warnung))), boden + new Vector3(0, 0.05f, 0.3f)), new Color(1, 1, 1, 0.5f + (0.5f * b.Schlag / warnung)));
             }
         }
-        if (b.Tinte)
+        // Tinte macht es dunkel: das Wasser wird langsam tintenblau, dazu lose Wolken hinter Boot, Kabel und Armen (vorn bleiben Saugnaepfe,
+        // Boot und sein Licht zu sehen); geschlagen zieht die Krake ab und die Tinte verzieht sich
+        var ziel = b.Tinte && b.Zustand != BossZustand.Besiegt ? 1f : 0f;
+        var dt = Mathf.Clamp(_zeit - _tintenUhr, 0f, 0.1f);
+        _tintenUhr = _zeit;
+        var vorher = _tinte;
+        _tinte = Mathf.MoveToward(_tinte, ziel, dt / (ziel > 0 ? 1.5f : 2.5f));
+        if (_tinte > 0f)
         {
-            // Tinte macht es dunkel: dicke Wolken hinter Boot, Kabel und Armen; vorn bleiben nur Saugnaepfe, Boot und sein Licht zu sehen
-            // (lockerer als eine Wand: Luecken lassen das Wasser dahinter ahnen)
-            for (var i = 0; i < 26; i++)
+            _umgebung.BackgroundColor = _umgebung.FogLightColor = _wasserFarbe.Lerp(Color.FromHtml("#0b0a18"), 0.6f * _tinte);
+            for (var i = 0; i < 16; i++)
             {
                 var w = i * 2.39f;
                 var x = Mitte(r) - _halb - 2f + Mathf.PosMod((i * 0.61f * _halb) + (_zeit * 0.4f), (2f * _halb) + 4f);
                 var y = r.Decke + 1.5f - Mathf.PosMod(i * 1.37f, 12f);
-                _scharen["tinte"].Dazu(new Transform3D(new Basis(Vector3.Up, w).Scaled(Vector3.One * (1.3f + Mathf.PosMod(i * 0.77f, 1.1f))), new Vector3(x, y, -1.2f - Mathf.PosMod(i * 0.53f, 2.4f))), Colors.White);
+                var gross = (0.7f + Mathf.PosMod(i * 0.77f, 0.8f)) * _tinte;
+                _scharen["tinte"].Dazu(new Transform3D(new Basis(Vector3.Up, w).Scaled(new Vector3(1.4f, 1f, 1f) * gross), new Vector3(x, y, -1.2f - Mathf.PosMod(i * 0.53f, 2.4f))), Colors.White);
             }
+        }
+        else if (vorher > 0f)
+        {
+            Beleuchten();
         }
     }
 

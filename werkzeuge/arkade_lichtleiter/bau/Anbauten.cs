@@ -105,13 +105,10 @@ public static class Anbauten
                 }
                 break;
             case "langer_arm":
-                // dickes gelbes Teleskopstueck mit Gelenk oben am Arm; das Spiel laesst den Arm dazu laenger haengen
-                Zyl(a, V(0.05f, -0.24f, 0), 0.13f, 0.13f, 0.48f, Gelb, V(0, 0, 12));
-                for (var i = 0; i < 3; i++)
-                {
-                    Box(a, V(0.02f + (i * 0.025f), -0.08f - (i * 0.15f), 0), V(0.3f, 0.06f, 0.3f), Grau, V(0, 45, 12));
-                }
-                Kugel(a, V(0, 0, 0), 0.18f, Grau);
+                // dickes gelbes Teleskop mit vier grauen Baendern wie in der Skizze: der Arm haengt 0,9 tiefer (Spiel: Meereswelt.ArmZusatz),
+                // das Spiel streckt das Armnetz auf seine Laenge, darum sind die Hoehen hier durch diese Laenge geteilt
+                Teleskop(a, 0, LangerArmTeil(1), 0.14f, 4, ArmLaenge(1));
+                Kugel(a, V(0, 0, 0), 0.2f, Grau, 0, V(1, 1 / ArmLaenge(1), 1));
                 Box(b, V(0.2f, -0.86f, 0.15f), V(0.36f, 0.16f, 0.36f), Gelb);
                 break;
             case "breiter_schall":
@@ -127,10 +124,10 @@ public static class Anbauten
                 Ring(b, V(1.93f, 1.05f, 0), 0.11f, 0.028f, Tuerkis, V(0, 0, 90), 1f);
                 break;
             case "schneller_schall":
-                // Radarschuessel auf dem Turm, oben ein Licht (das Spiel laesst es blinken)
-                Zyl(b, V(-0.35f, 1.32f, 0), 0.03f, 0.03f, 0.22f, Grau, default, 6);
-                Zyl(b, V(-0.35f, 1.48f, 0), 0.3f, 0.06f, 0.1f, Silber, V(0, 0, -25), 10);
-                Kugel(b, V(-0.29f, 1.6f, 0), 0.05f, Tuerkis, 1f);
+                // grosse Radarschuessel auf dem Turm, nach hinten geneigt, oben ein Licht (das Spiel laesst es blinken)
+                Zyl(b, V(-0.35f, 1.36f, 0), 0.04f, 0.04f, 0.32f, Grau, default, 6);
+                Zyl(b, V(-0.37f, 1.58f, 0.04f), 0.44f, 0.08f, 0.13f, Silber, V(35, 0, -25), 12);
+                Kugel(b, V(-0.3f, 1.74f, 0), 0.08f, Tuerkis, 1f);
                 break;
             case "starker_schall":
                 // zwei Lautsprecher an den Flanken
@@ -186,13 +183,13 @@ public static class Anbauten
                 // Kupferspule am Arm, rote Sprengkiste mit Blitz an der Flanke
                 for (var i = 0; i < 5; i++)
                 {
-                    Ring(a, V(0.04f - (i * 0.008f), -0.14f - (i * 0.07f), 0), 0.11f, 0.03f, Kupfer, default, 0.2f, 10);
+                    Ring(a, V(0.04f - (i * 0.008f), -0.14f - (i * 0.07f), 0), 0.16f, 0.045f, Kupfer, default, 0.2f, 10);
                 }
-                Kiste(b, 0.55f);
+                Kiste(b, 0.5f, -0.96f, 0.6f);
                 break;
             case "magnetgreifer":
                 // roter Hufeisenmagnet an der Klaue
-                Magnet(a, 0.2f, -0.9f);
+                Magnet(a, 0.28f, -0.9f);
                 break;
             case "scharfe_schere":
                 // gezacktes Schneidblatt vorn unten
@@ -212,9 +209,9 @@ public static class Anbauten
                 Kugel(a, V(-0.06f, -0.74f, 0.1f), 0.07f, Orange, 0.9f);
                 break;
             case "langer_arm":
-                Zyl(a, V(0.06f, -0.6f, 0), 0.1f, 0.1f, 0.3f, Gelb, V(0, 0, 12));
-                Box(a, V(0.08f, -0.47f, 0), V(0.25f, 0.05f, 0.25f), Grau, V(0, 45, 12));
-                Kugel(a, V(0.07f, -0.45f, 0), 0.14f, Grau);
+                // zweites, duenneres Teleskopstueck unter dem ersten mit eigenem Gelenk: der Arm haengt 1,6 tiefer
+                Teleskop(a, LangerArmTeil(1), LangerArmTeil(2), 0.11f, 3, ArmLaenge(2));
+                Kugel(a, V(0, -LangerArmTeil(1), 0), 0.16f, Grau, 0, V(1, 1 / ArmLaenge(2), 1));
                 break;
             case "breiter_schall":
                 Ring(b, V(1.32f, 0f, 0), 1.08f, 0.04f, Tuerkis, V(0, 0, 90), 1f, 16);
@@ -228,9 +225,10 @@ public static class Anbauten
                 Box(b, V(0.3f, 1.16f, 0), V(0.1f, 0.2f, 0.1f), Grau);
                 break;
             case "schneller_schall":
-                Zyl(b, V(0.05f, 1.32f, 0.2f), 0.025f, 0.025f, 0.22f, Grau, default, 6);
-                Zyl(b, V(0.05f, 1.45f, 0.2f), 0.2f, 0.04f, 0.08f, Silber, V(0, 0, 25), 10);
-                Kugel(b, V(0.01f, 1.54f, 0.2f), 0.04f, Tuerkis, 1f);
+                // zweite, gleich grosse Schuessel vorn am Turm, nach vorn geneigt: zwei Schuesseln Ruecken an Ruecken
+                Zyl(b, V(0.12f, 1.36f, 0), 0.04f, 0.04f, 0.32f, Grau, default, 6);
+                Zyl(b, V(0.14f, 1.58f, 0.04f), 0.44f, 0.08f, 0.13f, Silber, V(35, 0, 25), 12);
+                Kugel(b, V(0.07f, 1.74f, 0), 0.08f, Tuerkis, 1f);
                 break;
             case "starker_schall":
                 foreach (var z in new[] { 0.86f, -0.86f })
@@ -268,14 +266,16 @@ public static class Anbauten
                 Angel(b, -0.3f);
                 break;
             case "grosser_knall":
-                Kiste(b, -0.55f);
-                for (var i = 0; i < 3; i++)
+                // zweite Sprengkiste neben der ersten, weiter hinten (beide zur Kamera hin), die Spule waechst nach unten weiter
+                Kiste(b, -0.2f, -0.96f, 0.6f);
+                for (var i = 0; i < 4; i++)
                 {
-                    Ring(a, V(0.07f, -0.5f - (i * 0.06f), 0), 0.1f, 0.028f, Kupfer, default, 0.2f, 10);
+                    Ring(a, V(0.06f, -0.5f - (i * 0.07f), 0), 0.16f, 0.045f, Kupfer, default, 0.2f, 10);
                 }
                 break;
             case "magnetgreifer":
-                Magnet(a, 0.27f, -0.98f);
+                // zweiter, groesserer Hufeisenmagnet um den ersten: zwei Boegen uebereinander
+                Magnet(a, 0.42f, -0.88f);
                 break;
             case "scharfe_schere":
                 Blatt(b, 0.75f);
@@ -314,20 +314,39 @@ public static class Anbauten
         Prisma(b, V(-1.99f, -1.72f, z), V(0.12f, 0.14f, 0.04f), Orange, V(0, 0, 90), 0.9f);
     }
 
-    private static void Kiste(Netz b, float z)
+    private static void Kiste(Netz b, float x, float y, float z)
     {
-        Box(b, V(0.5f, -0.96f, z), V(0.5f, 0.26f, 0.12f), Rot);
-        Prisma(b, V(0.5f, -0.96f, z + (0.07f * Mathf.Sign(z))), V(0.12f, 0.2f, 0.02f), Gelb, V(0, 0, 15), 0.8f);
+        Box(b, V(x, y, z), V(0.62f, 0.32f, 0.16f), Rot);
+        Prisma(b, V(x, y, z + (0.09f * Mathf.Sign(z))), V(0.16f, 0.26f, 0.02f), Gelb, V(0, 0, 15), 0.8f);
+    }
+
+    /// <summary>Wie weit der Arm mit Langem Arm tiefer haengt (Skizze SS-12a: 0,9 und 1,6); dieselben Zahlen nutzt das Spiel.</summary>
+    public static float ArmZusatz(int stufe) => stufe switch { 1 => 0.9f, 2 => 1.6f, _ => 0f };
+
+    /// <summary>Laenge des Arms in Ruhe (vom Gelenk 0,12 nach vorn, 0,85 plus Zusatz nach unten): um sie streckt das Spiel das Armnetz.</summary>
+    private static float ArmLaenge(int stufe) => new Vector2(0.12f, 0.85f + ArmZusatz(stufe)).Length();
+
+    /// <summary>Bis wohin das Teleskop reicht, im Armnetz (0 = Gelenk, 1 = Klauenspitze).</summary>
+    private static float LangerArmTeil(int stufe) => ArmZusatz(stufe) / ArmLaenge(stufe);
+
+    /// <summary>Gelbes Teleskoprohr von <paramref name="von"/> bis <paramref name="bis"/> im Armnetz, mit grauen Baendern, deren Dicke die Streckung ausgleicht.</summary>
+    private static void Teleskop(Netz a, float von, float bis, float r, int baender, float laenge)
+    {
+        Zyl(a, V(0.03f, -(von + bis) / 2, 0), r, r, bis - von, Gelb);
+        for (var i = 0; i < baender; i++)
+        {
+            Box(a, V(0.03f, -von - ((bis - von) * (i + 0.6f) / (baender + 0.2f)), 0), V(r * 2.3f, 0.07f / laenge, r * 2.3f), Grau, V(0, 45, 0));
+        }
     }
 
     private static void Magnet(Netz a, float r, float y)
     {
         // Hufeisen: ein halber Ring nach unten offen, silberne Pole an den Enden
         a.Mit(Rot).Lage = new Transform3D(new Basis(Vector3.Up, Mathf.Pi / 2), V(0, y + 0.02f, 0));
-        a.Reif(r, 0.06f, 10, 4, 180, 360);
+        a.Reif(r, 0.08f, 12, 4, 180, 360);
         foreach (var x in new[] { -r, r })
         {
-            Box(a, V(x, y - 0.1f, 0), V(0.12f, 0.14f, 0.12f), Silber);
+            Box(a, V(x, y - 0.1f, 0), V(0.16f, 0.17f, 0.16f), Silber);
         }
     }
 

@@ -300,13 +300,13 @@
  ],
  "kulisse": {
   "zufall": 224,
-  "wasser": "#04102a",
-  "sand": "#5a6478",
+  "wasser": "#1c0a34",
+  "sand": "#4a3c5c",
   "dichte": {
-   "fels": 34,
-   "saeule": 18,
-   "kristall": 26,
-   "klippe": 40
+   "fels": 18,
+   "kristall": 95,
+   "gras": 40,
+   "klippe": 10
   },
   "landschaft": "abgrund",
   "ziel": "beobachtung",

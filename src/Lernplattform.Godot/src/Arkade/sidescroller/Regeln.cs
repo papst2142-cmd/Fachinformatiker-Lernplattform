@@ -867,6 +867,12 @@ public sealed partial class Regeln
                 m.VX -= m.VX * MathF.Min(1f, Takt * 1.5f);
                 m.VY += ((m.RuheY + (0.3f * MathF.Sin(Zeit + m.RuheY)) - m.Y) * Takt) - (m.VY * MathF.Min(1f, Takt * 1.5f));
                 m.X += m.VX * Takt;
+                // durch das Eis kommt sie nicht: der Eisberg schiebt sie vor sich her wie das Boot (sonst stiess der Schall sie dahinter, wo kein Boot hinkommt, und der Kampf endete nie)
+                if (m.X > EisbergKante)
+                {
+                    m.X = MathF.Max(EisbergKante, m.X - (6f * Takt));
+                    m.VX = MathF.Min(m.VX, 0f);
+                }
                 m.Y = MathF.Max(m.Y + (m.VY * Takt), _a.KabelHoehe(m.X) + _w.MineRadius);
                 if (Abstand(m.X, m.Y, BootX, BootY) < _w.MineRadius + _w.BootRadius && Schutz <= 0)
                 {
