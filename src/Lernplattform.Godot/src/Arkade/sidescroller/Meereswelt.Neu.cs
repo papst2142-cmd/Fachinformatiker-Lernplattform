@@ -19,7 +19,7 @@ public sealed partial class Meereswelt
     /// <summary>Spielfiguren der neuen Gefahren und Gegner: bei Nacht nie ganz dunkel.</summary>
     private static readonly (string Name, int Zahl)[] NeueFiguren =
     [
-        ("zapfen", 10), ("kruste", 8), ("frost", 60), ("kiel", 2), ("bims", 10), ("koeder_klein", 6), ("koederlicht", 8), ("welle", 6), ("schiffsschraube", 2), ("baggerkopf", 2),
+        ("zapfen", 10), ("kruste", 8), ("frost", 110), ("kiel", 2), ("bims", 10), ("koeder_klein", 6), ("koederlicht", 8), ("welle", 6), ("schiffsschraube", 2), ("baggerkopf", 2),
         ("eisberg", 1), ("riss", 3), ("brocken", 8), ("schlot_gross", 3), ("deckel", 3), ("lavabombe", 8), ("faenger", 1), ("kiefer", 1), ("krake", 1), ("tentakel", 70), ("saugnapf", 60),
         ("auge", 2), ("spalte", 5), ("geroell", 4), ("rauch", 90),
     ];
@@ -151,12 +151,53 @@ public sealed partial class Meereswelt
         return (Mathf.Tau * Mathf.SmoothStep(0f, 1f, t), an);
     }
 
+    // ---------- Pruefung der Eisfinger (mit --zaehlen) ----------
+
+    /// <summary>Gegenprobe <c>--eis-falsch</c>: der Frost beginnt 1,2 m unter der Eisdecke, wie vor der Verbesserung; dann muss die Pruefung Luecken melden.</summary>
+    public bool EisFalsch { get; set; }
+
+    /// <summary>Unterkante der gezeichneten Eisdecke in diesem Bild (NaN ohne Eisdecke).</summary>
+    private float _eisdeckeUnten = float.NaN;
+
+    private int _eisBilder, _eisLuecken, _eisAmGrund;
+
+    /// <summary>Wo jeder Eisfinger zuletzt gezeichnet wurde, damit ein Schallring ihn in ganzer Laenge zerspringen laesst.</summary>
+    private readonly Dictionary<float, (float Oben, float Spitze)> _fingerZuletzt = [];
+
+    private readonly List<(float X, float Oben, float Spitze, float Seit)> _eisScherben = [];
+
+    /// <summary>Ein Schallring hat einen Eisfinger getroffen: er zerspringt sichtbar.</summary>
+    private void FingerZerspringt(float x)
+    {
+        if (_fingerZuletzt.Remove(x, out var z))
+        {
+            _eisScherben.Add((x, z.Oben, z.Spitze, _zeit));
+        }
+    }
+
+    /// <summary>Jeder gezeichnete Eisfinger muss oben in der gezeichneten Eisdecke stecken (oberstes Glied ueber ihrer Unterkante).</summary>
+    private void EisPruefen(float oberstesGlied, float spitze, float grund)
+    {
+        _eisBilder++;
+        if (float.IsNaN(_eisdeckeUnten) || oberstesGlied < _eisdeckeUnten)
+        {
+            _eisLuecken++;
+        }
+        if (spitze <= grund + 0.05f)
+        {
+            _eisAmGrund++;
+        }
+    }
+
+    public string EisErgebnis() => $"EISFINGER Finger-Bilder {_eisBilder} lose unter der Decke {_eisLuecken} | bis zum Grund {_eisAmGrund}";
+
     // ---------- Landschaft und Ziel ----------
 
     private void LandschaftZeigen(Regeln r, float mitte)
     {
         var land = _abschnitt.Kulisse.Landschaft;
-        var oben = r.Decke + 2.6f;
+        var oben = r.Eisdecke;
+        _eisdeckeUnten = land == "nordmeer" ? oben : float.NaN;
         switch (land)
         {
             case "nordmeer":
@@ -257,9 +298,11 @@ public sealed partial class Meereswelt
         }
         foreach (var f in r.Eisfinger.Where(f => f.Laenge > 0.05f && Sichtbar(r, f.X)))
         {
-            // Frost kriecht von der Decke herab: Glied an Glied bis zur Spitze
+            // Frost waechst fest an der Eisdecke herab (oben beginnt er in der Decke): Glied an Glied bis zur Spitze, mit der Zeit bis auf den Grund
             var spitze = r.FingerSpitze(f);
-            var oben = r.Decke + 1.4f;
+            var oben = r.Eisdecke + 0.3f - (EisFalsch ? 1.2f : 0f);
+            EisPruefen(oben, spitze, r.FingerGrund(f));
+            _fingerZuletzt[f.X] = (oben, spitze);
             for (var y = oben; y > spitze; y -= 0.32f)
             {
                 var w = Mathf.Sin((y * 7.1f) + f.X) * 0.18f;
@@ -270,6 +313,18 @@ public sealed partial class Meereswelt
                 Licht(new Vector3(f.X, spitze, 0.6f), Eislicht, 1.4f, 0.4f + (0.2f * Mathf.Sin(_zeit * 21f)));
             }
         }
+        // vom Schallring zerschlagen: die Glieder fallen auseinander, sinken und vergehen in einer Dreiviertelsekunde
+        foreach (var (x, oben, spitze, seit) in _eisScherben)
+        {
+            var t = Mathf.Clamp((_zeit - seit) / 0.75f, 0f, 1f);
+            for (var y = oben; y > spitze; y -= 0.64f)
+            {
+                var seite = Mathf.Sin((y * 5.3f) + x);
+                var ort = new Vector3(x + (seite * 1.4f * t), y - (3f * t * t), 0.1f + (Mathf.Cos(y * 3.7f) * 0.6f * t));
+                _scharen["frost"].Dazu(new Transform3D(new Basis(Vector3.Back, seite * 3f * t).Scaled(Vector3.One * 0.9f * (1f - t)), ort), Colors.White);
+            }
+        }
+        _eisScherben.RemoveAll(e => _zeit - e.Seit >= 0.75f);
         foreach (var k in r.Kiele.Where(k => k.Da && !k.Weg && Mathf.Abs(k.X - Mitte(r)) < _halb + 6f))
         {
             var boden = _kabel.Boden(k.X, -2.6f);

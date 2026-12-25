@@ -122,9 +122,9 @@ public sealed record Werte
     public float FallTempo { get; init; }
     public float FallBreite { get; init; }
     public float ContainerBreite { get; init; }
-    /// <summary>Eisfinger: so schnell kriecht er herab, so weit schiebt ihn ein Schallring zurueck.</summary>
+    /// <summary>Eisfinger: so schnell waechst er herab, so lange (Sekunden) wartet er nach einem Schallring, bis er von der Decke neu waechst.</summary>
     public float FingerTempo { get; init; }
-    public float FingerRueck { get; init; }
+    public float FingerPause { get; init; }
     /// <summary>Treibender Kiel: Tempo nach links in der Welt, alle so viele Meter reisst er in seiner Furche einen Bruch, so lange vorher sieht man die Stelle.</summary>
     public float KielTempo { get; init; }
     public float KielReisst { get; init; }

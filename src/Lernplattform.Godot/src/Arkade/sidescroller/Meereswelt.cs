@@ -789,6 +789,7 @@ public sealed partial class Meereswelt : Node3D
             case Ereignis.KabelGezogen: _lichter.Add(new Blitzlicht(ort, Color.FromHtml("#ffd34a"), 9f, 0.6f, true)); break;
             case Ereignis.KnaeuelWeg: _lichter.Add(new Blitzlicht(ort, Color.FromHtml("#ffb040"), 16f, 1f, true)); break;
             case Ereignis.NeuerBruch: _lichter.Add(new Blitzlicht(ort, Color.FromHtml("#ff7a3a"), 5f, 0.4f, true)); break;
+            case Ereignis.FingerZurueck: FingerZerspringt(m.X); _lichter.Add(new Blitzlicht(ort, Color.FromHtml("#e6f6ff"), 4f, 0.35f, true)); break;
         }
     }
 

@@ -8,7 +8,7 @@ namespace Lernplattform.GodotSpiel.Arkade.SideScroller;
 /// Automatenspiel „Lichtleiter“ (Weisungen ARK-1/ARK-2, Konzept Fassung 3): ein kleines Reparatur-U-Boot flickt ein Internetkabel vor dem
 /// laufenden Signal. Dieses Skript verbindet <see cref="Regeln"/> (rechnen),
 /// <see cref="Meereswelt"/> (zeichnen), <see cref="Anzeige"/> und <see cref="Klang"/>; Zahlen, Texte und Modelle kommen aus dem Paket.
-/// Zum Pruefen: <c>--wiedergabe &lt;datei&gt;</c> spielt aufgezeichnete Eingaben ab (<c>--ab &lt;sekunde&gt;</c> springt vor), <c>--zaehlen</c> meldet Dreiecke und Zeichenaufrufe,
+/// Zum Pruefen: <c>--wiedergabe &lt;datei&gt;</c> spielt aufgezeichnete Eingaben ab (<c>--ab &lt;sekunde&gt;</c> springt vor), <c>--zaehlen</c> meldet Dreiecke und Zeichenaufrufe (dazu SCHILDER und EISFINGER, Gegenproben <c>--schild-falsch</c> und <c>--eis-falsch</c>),
 /// <c>--mission &lt;datei ohne .json&gt;</c> waehlt die Mission, <c>--alles-offen</c> gibt die ganze Seekarte frei.
 /// </summary>
 public partial class LichtleiterSpiel : ArkadeSpiel
@@ -91,6 +91,7 @@ public partial class LichtleiterSpiel : ArkadeSpiel
             GD.Print("TASTEN doppelt belegt: " + (doppelt.Count == 0 ? "keine" : string.Join(", ", doppelt)));
         }
         _welt.Schilder.Falsch = angaben.Contains("--schild-falsch");
+        _welt.EisFalsch = angaben.Contains("--eis-falsch");
         Bereitmachen();
         if (Array.IndexOf(angaben, "--wiedergabe") is >= 0 and var i && i + 1 < angaben.Length)
         {
@@ -99,9 +100,10 @@ public partial class LichtleiterSpiel : ArkadeSpiel
             Neu(zeilen[0] == "ruhig");
             // --ab <sekunde>: bis dahin nur rechnen, nicht zeigen
             var ab = Array.IndexOf(angaben, "--ab") is >= 0 and var j && j + 1 < angaben.Length ? int.Parse(angaben[j + 1], System.Globalization.CultureInfo.InvariantCulture) * 60 : 0;
-            while (_schritt < ab && _regeln.Ausgang == Ausgang.Laeuft)
+            // Neu() hat die Regeln eben angelegt; ohne sie gibt es nichts vorzurechnen
+            while (_regeln is { Ausgang: Ausgang.Laeuft } r && _schritt < ab)
             {
-                _regeln.Schritt(_wiedergabe[_schritt++]);
+                r.Schritt(_wiedergabe[_schritt++]);
             }
             return;
         }
@@ -117,6 +119,7 @@ public partial class LichtleiterSpiel : ArkadeSpiel
             if (_pruefung is not null)
             {
                 GD.Print(_pruefung.Ergebnis());
+                GD.Print(_welt.EisErgebnis());
             }
             GetViewport().Msaa3D = _kantenVorher;
         }

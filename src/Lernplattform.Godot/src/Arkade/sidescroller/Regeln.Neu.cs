@@ -24,7 +24,10 @@ public sealed class Faller(float x, string sorte)
     public bool Container => Sorte == "container";
 }
 
-/// <summary>Eisfinger (Abschnitt 13): weisser Frost kriecht von der Eisdecke herab. Wo er das Kabel beruehrt, vereist ein Bruch; ein Schallring schiebt ihn zurueck.</summary>
+/// <summary>
+/// Eisfinger (Abschnitt 13): weisser Frost waechst fest an der Eisdecke herab, mit der Zeit bis auf den Grund (Weisung ARK-44). Wo er das Kabel beruehrt,
+/// vereist ein Bruch; wer ihn beruehrt, wird lahm. Ein Schallring irgendwo auf ihn zerschlaegt ihn ganz, nach einer Pause waechst er von der Decke neu.
+/// </summary>
 public sealed class Eisfinger(float x)
 {
     public float X { get; } = x;
@@ -32,8 +35,10 @@ public sealed class Eisfinger(float x)
     public float Laenge { get; internal set; }
     /// <summary>Nach einem Schallring wartet er so lange.</summary>
     public float Pause { get; internal set; }
-    /// <summary>Hat das Kabel erreicht oder das Signal ist vorbei: er zieht sich zurueck.</summary>
+    /// <summary>Das Signal ist vorbei: er vereist keinen Bruch mehr, steht aber weiter im Weg.</summary>
     public bool Fertig { get; internal set; }
+    /// <summary>Hat seit dem letzten Wachsen das Kabel beruehrt (dort vereist einmal ein Bruch).</summary>
+    public bool AmKabel { get; internal set; }
 }
 
 /// <summary>Treibender Kiel eines Eisbergs (Abschnitt 14): treibt langsamer als das Bild, schleift hinter dem Kabel ueber den Grund und reisst vor sich in seiner Furche Brueche, die man kommen sieht.</summary>
@@ -205,28 +210,35 @@ public sealed partial class Regeln
 
     // ---------- Eisfinger ----------
 
+    /// <summary>Unterkante der Eisdecke: hier setzt jeder Eisfinger an (die Meereswelt zeichnet die Decke genau hier).</summary>
+    public float Eisdecke => Decke + EisdeckeAbstand;
+
+    /// <summary>So weit liegt die Unterkante der Eisdecke ueber <see cref="Decke"/>.</summary>
+    public const float EisdeckeAbstand = 2.6f;
+
     /// <summary>Spitze eines Eisfingers.</summary>
-    public float FingerSpitze(Eisfinger f) => Decke + 1.4f - f.Laenge;
+    public float FingerSpitze(Eisfinger f) => Eisdecke - f.Laenge;
+
+    /// <summary>Bis hierher waechst ein Eisfinger hoechstens: auf den Grund (der liegt 0,2 unter dem Kabel).</summary>
+    public float FingerGrund(Eisfinger f) => KabelY(f.X) - 0.2f;
 
     private void FingerBewegen()
     {
         foreach (var f in _finger.Where(f => f.X < Rechts - 1f && f.X > Links - 3f))
         {
-            if (f.Fertig || f.X < Signal + 0.5f)
-            {
-                (f.Fertig, f.Laenge) = (true, MathF.Max(0, f.Laenge - (2f * Takt)));
-                continue;
-            }
+            // ist das Signal vorbei, kann er keinen Bruch mehr vereisen, bleibt aber stehen und waechst weiter (nur das Echolot bricht ihn)
+            f.Fertig |= f.X < Signal + 0.5f;
             f.Pause = MathF.Max(0, f.Pause - Takt);
-            f.Laenge += f.Pause > 0 ? 0 : _w.FingerTempo * Takt;
+            f.Laenge = MathF.Min(Eisdecke - FingerGrund(f), f.Laenge + (f.Pause > 0 ? 0 : _w.FingerTempo * Takt));
             var spitze = FingerSpitze(f);
             if (MathF.Abs(f.X - BootX) < 0.45f + (_w.BootRadius * 0.6f) && BootY > spitze - (_w.BootRadius * 0.6f))
             {
                 BootTreffen(f.X, BootY);
             }
-            if (spitze <= KabelY(f.X) + 0.25f)
+            if (!f.AmKabel && spitze <= KabelY(f.X) + 0.25f)
             {
-                f.Fertig = true;
+                // er waechst weiter bis auf den Grund, der Bruch vereist nur einmal
+                f.AmKabel = true;
                 Melden(Ereignis.Vereist, f.X, KabelY(f.X));
                 if (f.X > Signal + 1.5f && !Reissen(f.X, vereist: true))
                 {
@@ -448,13 +460,13 @@ public sealed partial class Regeln
                 FallenLassen(f);
             }
         }
-        foreach (var f in _finger.Where(f => !f.Fertig && f.Laenge > 0.3f))
+        foreach (var f in _finger.Where(f => f.Laenge > 0.3f))
         {
-            if (Abstand(f.X, FingerSpitze(f) + 0.6f, r.X, r.Y) < radius + 0.8f && r.Getroffen.Add(f))
+            // trifft der Ring ihn irgendwo zwischen Spitze und Decke, zerspringt er ganz; nach der Pause waechst er von der Decke neu
+            if (MathF.Abs(f.X - r.X) < radius + 0.6f && r.Y > FingerSpitze(f) - radius - 0.2f && r.Y < Eisdecke && r.Getroffen.Add(f))
             {
-                // nur zurueckgeschoben: er kriecht wieder heran
-                (f.Laenge, f.Pause) = (MathF.Max(0, f.Laenge - _w.FingerRueck), 1f);
-                Melden(Ereignis.FingerZurueck, f.X, FingerSpitze(f));
+                Melden(Ereignis.FingerZurueck, f.X, MathF.Max(FingerSpitze(f), r.Y));
+                (f.Laenge, f.Pause, f.AmKabel) = (0, _w.FingerPause, false);
             }
         }
     }
@@ -473,7 +485,7 @@ public sealed partial class Regeln
     private IEnumerable<(float X, float Y)> NeueRingziele() =>
         _brueche.Where(b => b is { Vereist: true, Vorbei: false } && b.Meter > Signal).Select(b => (b.Meter, KabelY(b.Meter) + 0.3f))
             .Concat(_bims.Where(b => b is { Weg: false, Wach: true }).Select(BimsOrt))
-            .Concat(_finger.Where(f => !f.Fertig && f.Laenge > 0.5f).Select(f => (f.X, FingerSpitze(f) + 0.6f)))
+            .Concat(_finger.Where(f => f.Laenge > 0.5f).Select(f => (f.X, Math.Clamp(BootY, FingerSpitze(f) + 0.4f, MathF.Max(FingerSpitze(f) + 0.4f, Eisdecke - 0.5f)))))
             .Concat(_faller.Where(f => f is { Zustand: FallZustand.Zittert, Container: false }).Select(f => (f.X, f.Y - 1.2f)))
             .Concat(BossRingziele());
 }
