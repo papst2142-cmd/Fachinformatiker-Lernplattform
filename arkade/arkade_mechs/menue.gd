@@ -54,7 +54,6 @@ func pause(im_kampf: bool, tut: Dictionary) -> void:
 	regler("Lautstärke", 0.0, 1.0, o.laut, func(x): o.laut = x; klang.lautstaerke(x))
 	regler("Maus und Stick", 0.3, 2.5, o.maus, func(x): o.maus = x)
 	wahl("Hoch und runter", ["normal", "umgekehrt"], int(o.umkehr), func(i): o.umkehr = i == 1)
-	wahl("Zeichen am Treffer", ["aus", "an"], int(o.zeichen), func(i): o.zeichen = i == 1; tut.neu.call())
 	wahl("Grafik", ["sparsam", "mittel", "schön"], int(o.grafik), func(i): o.grafik = i; tut.neu.call())
 	wahl("Bild", ["Fenster", "Vollbild"], int(o.voll), func(i): o.voll = i == 1; tut.neu.call())
 	if im_kampf: v.add_child(knopf("Kampf abbrechen, zurück in die Werkstatt", tut.werkstatt, false, 25))

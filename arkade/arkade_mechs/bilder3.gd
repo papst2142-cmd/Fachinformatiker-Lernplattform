@@ -202,3 +202,62 @@ func darksider(a: PackedStringArray) -> void:
 	var h := mech({rahmen = "darksider", arm0 = "schild", arm1 = "schiene", schulter0 = "schwarm", schulter1 = "", det = 1, panzer = "1", mit_ort = true}, Vector3(0, 0.5, 0), 20 if a.size() < 4 else 200, Vector3(-10, 4.0, -26), Color(0.035, 0.035, 0.05), Color(0.42, 0.43, 0.50), Color(0.92, 0.22, 0.30), 1.0, 1.0); setz(h, {technik = 1.0, abnutzung = 0.12, muster = 5, musterfarbe = Color(0.50, 0.52, 0.60)})
 	Arena.spot(self, Vector3(-9, 16, -13), Vector3(0, 5, 0), Color(0.86, 0.90, 1.0), 30, 40, 26); Arena.spot(self, Vector3(8, 12, 10), Vector3(0, 7, 0), Color(1.0, 0.25, 0.30), 45, 36, 34, false); Arena.spot(self, Vector3(-10, 9, 9), Vector3(0, 7, 0), Color(0.45, 0.6, 1.0), 40, 36, 34, false); Arena.spot(self, Vector3(0, 12, 3), Vector3(0, 11, 13), Color(0.6, 0.68, 1.0), 10, 40, 66, false)
 	sicht(Vector3(-3.2, 3.2, -19.5), Vector3(0.0, 5.0, 0), 42)
+
+# =============================================================== MX-4: die verschiedenen Rahmen
+const RAHMENBILD := {
+	niete = [{rahmen = "niete", arm0 = "", arm1 = "kanone", schulter0 = "", schulter1 = ""}, ROT, CREME, GLUT],
+	feile = [{rahmen = "feile", arm0 = "laser", arm1 = "laser", schulter0 = "", schulter1 = ""}, Color(0.80, 0.42, 0.02), Color(0.10, 0.11, 0.13), Color(0.35, 0.80, 1.0)],
+	meissel = [{rahmen = "meissel", arm0 = "schiene", arm1 = "schild", schulter0 = "", schulter1 = "turm"}, Color(0.02, 0.17, 0.19), Color(0.60, 0.40, 0.13), Color(0.45, 1.0, 0.78)],
+	ramme = [{rahmen = "ramme", arm0 = "saege", arm1 = "hammer", schulter0 = "", schulter1 = ""}, Color(0.26, 0.07, 0.04), Color(0.60, 0.42, 0.16), Color(1.0, 0.25, 0.08)],
+	amboss = [{rahmen = "amboss", arm0 = "gatling", arm1 = "gatling", schulter0 = "moerser", schulter1 = ""}, Color(0.17, 0.23, 0.12), Color(0.56, 0.47, 0.30), Color(1.0, 0.80, 0.35)],
+	hochofen = [{rahmen = "hochofen", arm0 = "kanone", arm1 = "plasma", schulter0 = "", schulter1 = ""}, Color(0.10, 0.115, 0.135), Color(0.42, 0.20, 0.09), GLUT]}
+func _halle(h := 26.0) -> void:
+	var en := himmel("empty_warehouse_01.hdr", 0.65); en.ssr_enabled = true; Arena.nebel(en, 0.003, Color(0.9, 0.88, 0.85), 60)
+	Arena.ebene(self, 160, Arena.boden_mat("hangar_concrete_floor", 0.10, Color(0.62, 0.62, 0.64), 0, 0.6)); b.grob = 0.6; b.schatten = false
+	for x in range(-6, 7): b.kasten(Transform3D(Basis(), Vector3(x * 7.0, h * 0.5, 11)), Vector3(6.9, h, 0.6), Color(0.26, 0.28, 0.32), Bau.GUMMI); b.kasten(Transform3D(Basis(), Vector3(x * 7.0 - 3.5, h * 0.5, 10.5)), Vector3(0.8, h, 0.8), Color(0.15, 0.16, 0.19), Bau.GUMMI)
+	b.schatten = true; b.grob = 0.0
+# einer <datei> <rahmen> [winkel] [fein] [det]: ein Mech allein, zum Pruefen
+func einer(a: PackedStringArray) -> void:
+	_halle(); var q: Array = RAHMENBILD[a[3]]; var w := float(a[4]) if a.size() > 4 else 28.0; var i := int(a[6]) if a.size() > 6 else 1
+	var h := mech(q[0].merged({det = i}), O_, w, Vector3(sin(deg_to_rad(-w)) * 30, 4, -cos(deg_to_rad(w)) * 30), q[1], q[2], q[3], 1.0, float(a[5]) if a.size() > 5 else 0.8); setz(h, STUFE[i]); licht(); var ho: float = 1.0 if a[3] in ["niete", "amboss"] else (1.45 if a[3] == "hochofen" else 1.2)
+	sicht(Vector3(0, 3.6 * ho, -15.5 * ho), Vector3(0, 3.1 * ho, 0), 34)
+const O_ := Vector3.ZERO
+
+# reihe <datei> <fein> <det> <namen,...> <abstaende,...> <kamera: y,z,blick y,fov>: Chassis nebeneinander
+func reihe(a: PackedStringArray) -> void:
+	_halle(); var N := a[5].split(","); var X := a[6].split_floats(","); var C := a[7].split_floats(","); var i := int(a[4])
+	for j in N.size():
+		var q: Array = RAHMENBILD[N[j]]; var x: float = X[j]; var ku := x * 0.9 + (18.0 if a.size() < 9 else float(a[8])); var ri := Vector3(sin(deg_to_rad(-ku - 180.0)), 0, cos(deg_to_rad(ku)) * -1.0)
+		var p := Vector3(x, 0, 0); var h := mech(q[0].merged({det = i}), p, ku, p + Vector3(-sin(deg_to_rad(ku)) * 30, 1.5, -cos(deg_to_rad(ku)) * 30), q[1], q[2], q[3], 1.0, float(a[3])); setz(h, STUFE[1]); marken[N[j]] = p
+	Arena.spot(self, Vector3(-9, 24, -24), Vector3(0, 3.0, 0), Color(1.0, 0.92, 0.82), 110, 56, 27, true); Arena.spot(self, Vector3(9, 12, -20), Vector3(0, 4, 0), Color(0.80, 0.88, 1.0), 14, 40, 36, false)
+	for x in [-7.0, 7.0]: Arena.spot(self, Vector3(x + 5, 13, 8), Vector3(x, 5, 0), Color(0.55, 0.72, 1.0), 26, 30, 38, false)
+	sicht(Vector3(0, C[0], -C[1]), Vector3(0, C[2], 0), C[3])
+# nahbild <datei> <rahmen> <winkel> <blickhoehe> <abstand> <fov> [seite]: ein Chassis gross
+func nahbild(a: PackedStringArray) -> void:
+	_halle(); var q: Array = RAHMENBILD[a[3]]; var w := float(a[4]); var h := mech(q[0].merged({det = 1}), O_, w, Vector3(sin(deg_to_rad(-w)) * 30, 2.5, -cos(deg_to_rad(w)) * 30), q[1], q[2], q[3], 1.0, 1.0); setz(h, STUFE[1])
+	Arena.spot(self, Vector3(-8, 15, -16), Vector3(0, 3.5, 0), Color(1.0, 0.92, 0.80), 36, 40, 36, true); Arena.spot(self, Vector3(8, 8, -14), Vector3(0, 4, 0), Color(0.75, 0.86, 1.0), 12, 34, 36, false); Arena.spot(self, Vector3(6, 13, 8), Vector3(0, 5, 0), Color(0.55, 0.72, 1.0), 40, 30, 36, false)
+	var y := float(a[5]); var sx := float(a[8]) if a.size() > 8 else 0.0; sicht(Vector3(sx, y + 1.0, -float(a[6])), Vector3(sx, y, 0), float(a[7]))
+# alle neuen Waffenformen an einer Wand, Seitenansicht, gleicher Massstab
+func waffenwand(_a: PackedStringArray) -> void:
+	var en := himmel("empty_warehouse_01.hdr", 0.75); Arena.nebel(en, 0.002, Color(0.9, 0.88, 0.85), 60); b.schatten = false
+	b.kasten(Transform3D(Basis(), Vector3(0, 6, 1.4)), Vector3(60, 40, 0.6), Color(0.09, 0.10, 0.125), Bau.LACK); b.schatten = true
+	var L := [["kanone", ROT, CREME], ["gatling", Color(0.17, 0.23, 0.12), Color(0.56, 0.47, 0.30)], ["schiene", Color(0.02, 0.17, 0.19), Color(0.60, 0.40, 0.13)], ["laser", Color(0.80, 0.42, 0.02), CREME], ["plasma", Color(0.10, 0.115, 0.135), Color(0.42, 0.20, 0.09)], ["spritze", TARN, CREME], ["granat", BLAU, CREME], ["saege", Color(0.26, 0.07, 0.04), Color(0.60, 0.42, 0.16)], ["hammer", Color(0.26, 0.07, 0.04), Color(0.60, 0.42, 0.16)], ["raketen", ROT, CREME], ["schwarm", BLAU, CREME], ["moerser", Color(0.17, 0.23, 0.12), Color(0.56, 0.47, 0.30)], ["turm", Color(0.02, 0.17, 0.19), Color(0.60, 0.40, 0.13)]]
+	var P := [[-8.0, 8.7], [-3.4, 8.7], [2.2, 8.7], [7.9, 8.7], [-8.3, 5.2], [-4.6, 5.2], [-0.9, 5.2], [3.6, 5.2], [8.2, 5.2], [-7.6, 1.6], [-2.6, 1.6], [2.4, 1.6], [7.6, 1.6]]
+	b.fein = 0.8
+	for i in L.size():
+		var me := Chassis.new(b, Transform3D(), L[i][1], L[i][2], GLUT); me.det = 1; var d: float = {"kanone": 1.45, "gatling": 1.0, "schiene": 1.6, "laser": 1.0, "plasma": 0.7, "spritze": 0.7, "granat": 0.7, "saege": 1.1, "hammer": 0.9}.get(L[i][0], 0.0)
+		me.waffe(Transform3D(Basis(Vector3.UP, deg_to_rad(-90 + 24)) , Vector3(-P[i][0] - d * 0.9, P[i][1], -1.4)), L[i][0]); marken[L[i][0]] = Vector3(-P[i][0], P[i][1] - 1.25, -1.4)
+	Arena.spot(self, Vector3(-6, 27, -17), Vector3(0, 4.5, 0), Color(1.0, 0.93, 0.83), 42, 60, 42, true); Arena.spot(self, Vector3(20, 4, -13), Vector3(0, 5, 0), Color(0.7, 0.84, 1.0), 9, 50, 50, false)
+	sicht(Vector3(0, 5.0, -26), Vector3(0, 5.0, 0), 26)
+# Kampf mit drei verschiedenen Chassis
+func kampf6(a: PackedStringArray) -> void:
+	arena(); sicht(Vector3(-1.2, 7.4, 23.0), Vector3(1.0, 4.4, 0), 54); var q: Array
+	var f := func(n: String, o: Dictionary, p: Vector3, ku: float, z: Vector3, fein: float, gr := 1.0, tut := {}) -> Mech: q = RAHMENBILD[n]; var h := mech(q[0].merged(o, true).merged({det = 1}), p, ku, z, q[1], q[2], q[3], gr, fein, tut); setz(h, STUFE[1]); return h
+	var ho := Vector3(-5.6, 0, 9.0); var pr := Vector3(3.0, 0, -2.5); var pk := Vector3(12.6, 0, -7.0)
+	var h: Mech = f.call("meissel", {arm0 = "schild", arm1 = "schiene", schulter0 = "", schulter1 = "turm"}, ho, -30, pr + Vector3(0.8, 4.6, 0), float(a[3]), 1.0, {ph = 0.1, v = Vector3(0.6, 0, -1.2)})
+	var r: Mech = f.call("ramme", {arm0 = "hammer", arm1 = "saege"}, pr, 145, ho + Vector3(0, 4, 0), float(a[4]), 1.0, {ph = 0.15, v = Vector3(-2.4, 0, 3.6)})
+	var k: Mech = f.call("hochofen", {}, pk, 135, ho + Vector3(0, 5, 0), float(a[4]), 1.0)
+	var mu := h.muendung("arm1"); var z := pr + Vector3(-1.7, 5.0, 0.6); eff.strahl(mu, z, 0.16, Color(0.10, 0.45, 1.0), 2.4); eff.strahl(mu, z, 0.05, Color(0.8, 0.94, 1.0), 9.0); muendung(mu, EN, 0.6); treffer(z, EN, 0.55); lampe(ho + Vector3(3.0, 7.5, 8.0), Color(1.0, 0.90, 0.78), 5.0, 14)
+	for i in 2: 
+		for j in 9: var o: Vector3 = k.global_transform * (k.L[k.nr.rumpf] * Vector3((0.62 if i else -0.62) * 1.75, 5.4 + j * 0.45, 1.5 + j * 0.25)); eff.bb(o + Eff.zuf(0.12), 0.45 + 0.17 * j, Color(0.24, 0.23, 0.23, fmod(j * 0.37, 1.0)), 0.30, 1, j * 1.7 + i)
+	bahn([[pr + Vector3(-1.2, 0, 1.7), ho + Vector3(2.0, 0, -2.4), 4.2, 0.55]]); marken["r"] = pr + Vector3(0, 6.6, 0); marken["k"] = pk + Vector3(0, 10, 0)

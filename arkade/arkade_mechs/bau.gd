@@ -261,6 +261,73 @@ func platte(t: Transform3D, R: Array, f: Color, dicke := 0.08, plus := 0.0, seg 
 			var h := seg / 2
 			for q in [[r, 0], [r, h], [r + 1, h], [r, 0], [r + 1, h], [r + 1, 0], [r, h], [r, seg], [r + 1, seg], [r, h], [r + 1, seg], [r + 1, h]]: sv.append(t * P[q[0]][q[1]])
 
+# ---- Kantige Formen ----------------------------------------------------
+# Geschlossener Koerper aus ebenen Flaechen. P = Ecken, F = Flaechen (gleicher Umlauf). Jede Flaeche bekommt einen schmalen Rand,
+# dessen Normalen zur Nachbarflaeche laufen: sieht aus wie eine gebrochene Kante und kostet nur ebene Dreiecke.
+func poly(t: Transform3D, P: Array, F: Array, f: Color, typ := LACK, k := -1.0, l := 0.0) -> void:
+	versatz += 1; var ofs := Vector2(fmod(versatz * 0.377, 1.0), fmod(versatz * 0.619, 1.0)) * 2.0
+	var vol := 0.0; var mi := Vector3.ZERO
+	for p in P: mi += p / P.size()
+	var FN := []; var VN := []; VN.resize(P.size()); VN.fill(Vector3.ZERO); var G := []
+	for q in F:
+		var z := []
+		for i in q:
+			if z.is_empty() or (P[i] as Vector3).distance_to(P[z[-1]]) > 0.002: z.append(i)
+		if z.size() > 2 and (P[z[0]] as Vector3).distance_to(P[z[-1]]) < 0.002: z.pop_back()
+		if z.size() < 3: continue
+		var n0 := Vector3.ZERO
+		for i in range(1, z.size() - 1): var cr: Vector3 = (P[z[i]] - P[z[0]]).cross(P[z[i + 1]] - P[z[0]]); n0 += cr; vol += (P[z[0]] - mi).dot(cr)
+		if n0.length() < 1e-6: continue
+		G.append(z); FN.append(n0.normalized())
+	var nb := t.basis.inverse().transposed(); var um := vol < 0.0; var gr0 := t.basis.get_scale().x; var wurf := 0.0
+	for p in P: wurf = maxf(wurf, (p as Vector3).distance_to(mi))
+	for q in G.size():
+		if um: G[q].reverse(); FN[q] = -FN[q]
+		for i in G[q]: VN[i] += FN[q]
+	for q in G.size():
+		var z: Array = G[q]; var n0: Vector3 = FN[q]; var m := z.size(); var ax := 0 if absf(n0.x) > maxf(absf(n0.y), absf(n0.z)) else (1 if absf(n0.y) > absf(n0.z) else 2)
+		var kurz := 1e9
+		for i in m: kurz = minf(kurz, (P[z[i]] as Vector3).distance_to(P[z[(i + 1) % m]]))
+		var kk := clampf(kurz * 0.16, 0.012, 0.055) if k < 0.0 else minf(k, kurz * 0.3); var fl := kurz * gr0 < 0.10 or fein < 0.3 or typ == GLAS; var I := []; var wn := (nb * n0).normalized()
+		for i in m:
+			var p: Vector3 = P[z[i]]; var a := n0.cross((p - P[z[(i + m - 1) % m]]).normalized()); var c1 := n0.cross(((P[z[(i + 1) % m]] as Vector3) - p).normalized())
+			I.append(p if fl else p + (a + c1) / maxf(0.35, 1.0 + a.dot(c1)) * kk)
+		var tr := []
+		if m <= 4: tr = [0, 1, 2] if m == 3 else [0, 1, 2, 0, 2, 3]
+		else:
+			var u: Vector3 = ((P[z[1]] as Vector3) - P[z[0]]).normalized(); var w := n0.cross(u); var E := PackedVector2Array()
+			for i in m: E.append(Vector2((P[z[i]] as Vector3).dot(u), (P[z[i]] as Vector3).dot(w)))
+			tr = Array(Geometry2D.triangulate_polygon(E))
+		for i in range(0, tr.size(), 3): tri([t * I[tr[i]], t * I[tr[i + 1]], t * I[tr[i + 2]]], [wn, wn, wn], Color(f.r, f.g, f.b, 0.0), typ, l, [_proj(I[tr[i]], ax, ofs), _proj(I[tr[i + 1]], ax, ofs), _proj(I[tr[i + 2]], ax, ofs)])
+		if schatten and wurf * gr0 > 0.35:
+			for i in tr: sv.append(t * P[z[i]])
+		if fl: continue
+		for i in m:
+			var j := (i + 1) % m; var a: Vector3 = P[z[i]]; var c1: Vector3 = P[z[j]]; var na := (nb * (n0 * 0.5 + (VN[z[i]] as Vector3).normalized())).normalized(); var nc := (nb * (n0 * 0.5 + (VN[z[j]] as Vector3).normalized())).normalized()
+			tri([t * a, t * c1, t * I[j]], [na, nc, wn], f, typ, l, [_proj(a, ax, ofs), _proj(c1, ax, ofs), _proj(I[j], ax, ofs)], [1.0, 1.0, 0.0]); tri([t * a, t * I[j], t * I[i]], [na, wn, wn], f, typ, l, [_proj(a, ax, ofs), _proj(I[j], ax, ofs), _proj(I[i], ax, ofs)], [1.0, 0.0, 0.0])
+func _mantel(R: Array) -> Array:      # Ringe gleicher Eckenzahl -> [Ecken, Flaechen]
+	var P := []; var F := []; var m: int = R[0].size()
+	for r in R: P.append_array(r)
+	for r in R.size() - 1:
+		for i in m: F.append([r * m + i, r * m + (i + 1) % m, (r + 1) * m + (i + 1) % m, (r + 1) * m + i])
+	var a := range(m); a.reverse(); F.append(a); F.append(range((R.size() - 1) * m, R.size() * m)); return [P, F]
+# Seitenriss: P = [[z, y, halbe Breite], ...], quer ueber x
+func riss(t: Transform3D, P: Array, f: Color, typ := LACK, k := -1.0, l := 0.0) -> void:
+	var q := _mantel([P.map(func(p): return Vector3(-p[2], p[1], p[0])), P.map(func(p): return Vector3(p[2], p[1], p[0]))]); poly(t, q[0], q[1], f, typ, k, l)
+# Vorderriss: P = [[x, y, halbe Tiefe, z], ...]; x wird mit xs gespiegelt
+func front(t: Transform3D, P: Array, f: Color, xs := 1.0, typ := LACK, k := -1.0, l := 0.0) -> void:
+	var q := _mantel([P.map(func(p): return Vector3(p[0] * xs, p[1], p[3] - p[2])), P.map(func(p): return Vector3(p[0] * xs, p[1], p[3] + p[2]))]); poly(t, q[0], q[1], f, typ, k, l)
+# Schnitte uebereinander: R = [[y, [[x, z], ...] rechte Haelfte von vorn nach hinten], ...], links gespiegelt
+func facett(t: Transform3D, R: Array, f: Color, typ := LACK, k := -1.0, l := 0.0) -> void:
+	var L := []
+	for r in R:
+		var a: Array = r[1].map(func(p): return Vector3(p[0], r[0], p[1])); var e := a.duplicate(); e.reverse()
+		for p in e:
+			if absf(p.x) > 0.001: a.append(Vector3(-p.x, p.y, p.z))
+		L.append(a)
+	var q := _mantel(L); poly(t, q[0], q[1], f, typ, k, l)
+static func acht(w: float, d: float, e: float, dz := 0.0) -> Array: return [[w - e, dz - d], [w, dz - d + e], [w, dz + d - e], [w - e, dz + d]]
+
 func kasten(t: Transform3D, g: Vector3, f: Color, typ := LACK, k := -1.0, l := 0.0) -> void:
 	keil(t, Vector2(g.x, g.z), Vector2(g.x, g.z), g.y, f, typ, Vector2.ZERO, k, l)
 

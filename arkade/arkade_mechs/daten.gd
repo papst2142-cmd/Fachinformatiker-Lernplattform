@@ -13,6 +13,10 @@ const TEILE := {
 	"rahmen": {
 		"niete": {n = "Niete", t = "Leichter Rahmen, billig zu reparieren", hp = 300.0, tempo = 1.0, raum = 2, k = 0, s = 0},
 		"zange": {n = "Zange", t = "Mittlerer Rahmen, kann von allem etwas", hp = 430.0, tempo = 0.97, raum = 3, k = 900, s = 60},
+		"feile": {n = "Feile", bald = true, t = "Schlanker Läufer", hp = 260.0, tempo = 1.15, raum = 3, k = 0, s = 0},
+		"meissel": {n = "Meißel", bald = true, t = "Hoher Schütze", hp = 380.0, tempo = 0.98, raum = 4, k = 0, s = 0},
+		"amboss": {n = "Amboss", bald = true, t = "Flacher Klotz", hp = 700.0, tempo = 0.75, raum = 4, k = 0, s = 0},
+		"hochofen": {n = "Hochofen", bald = true, t = "Koloss mit Glutkern", hp = 900.0, tempo = 0.7, raum = 5, k = 0, s = 0},
 		"darksider": {n = "Darksider", bald = true, hp = 900.0, tempo = 0.95, raum = 5, k = 0, s = 0},
 		"ramme": {n = "Ramme", t = "Schwerer Rahmen, breite Brust", hp = 600.0, tempo = 0.88, raum = 4, k = 2200, s = 160}},
 	"unten": {
@@ -23,6 +27,7 @@ const TEILE := {
 		"raeder": {n = "Räder", t = "Am schnellsten geradeaus, dreht weit", hp = 220.0, tempo = 15.0, e = 8, k = 0, s = 0, werte = [5, 2, 1]}},
 	# "bald" = gebaut und fuer die Spielbilder gebraucht, im Testprogramm noch nicht waehlbar
 	"arm": {
+		"saege": {n = "Säge", bald = true, sa = "projektil", e = 10, k = 0, s = 0}, "hammer": {n = "Hammer", bald = true, sa = "wucht", e = 10, k = 0, s = 0},
 		"granat": {n = "Granatwerfer", bald = true, sa = "wucht", e = 12, schaden = 40.0, takt = 0.8, hitze = 6.0, v = 30.0, streu = 1.0, k = 0, s = 0},
 		"": {n = "leer", t = "Kein Teil an diesem Arm", e = 0, k = 0, s = 0},
 		"kanone": {n = "Kanone", t = "Wuchtiger Einzelschuss, bricht den Frontschild", sa = "wucht", e = 14, k = 0, s = 0, schaden = 41.0, takt = 1.1, hitze = 8.0, v = 150.0, streu = 0.0},
@@ -33,6 +38,7 @@ const TEILE := {
 		"schild": {n = "Frontschild", t = "Wand vor dem Mech, stark gegen Geschosse, belegt einen Arm", e = 12, k = 400, s = 50, haelt = 300.0},
 		"schiene": {n = "Schienenkanone", t = "Lädt auf, dann geht der Schuss durch alle Teile in einer Linie", sa = "projektil", e = 26, k = 1500, s = 120, schaden = 130.0, takt = 2.3, hitze = 22.0, v = 0.0, streu = 0.0, laden = 0.7}},
 	"schulter": {
+		"turm": {n = "Schulter-MG", bald = true, sa = "projektil", e = 14, k = 0, s = 0},
 		"schwarm": {n = "Schwarmraketen", bald = true, sa = "wucht", e = 18, schaden = 9.0, takt = 1.1, hitze = 9.0, v = 34.0, munition = 20, salve = 20, nachladen = 11.0, k = 0, s = 0}, "kuppel": {n = "Kuppelwerfer", bald = true, e = 24, k = 0, s = 0},
 		"": {n = "leer", t = "Kein Teil auf dieser Schulter", e = 0, k = 0, s = 0},
 		"raketen": {n = "Raketenwerfer", t = "9 Raketen, suchen ihr Ziel", sa = "wucht", e = 16, k = 700, s = 60, schaden = 30.0, takt = 1.1, hitze = 7.0, v = 34.0, munition = 9, salve = 3, nachladen = 9.0},

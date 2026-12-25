@@ -77,7 +77,7 @@ func kaempfen(nr: int) -> void:
 	if ebene: ebene.queue_free()
 	ebene = CanvasLayer.new(); var c := ColorRect.new(); c.color = Color(0.02, 0.024, 0.03); c.set_anchors_preset(Control.PRESET_FULL_RECT); ebene.add_child(c); var n := Menue.label("%s betritt die Arena" % Daten.GEGNER[nr].name, 44, Stil.C, 3); n.set_anchors_preset(Control.PRESET_FULL_RECT); n.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; n.vertical_alignment = VERTICAL_ALIGNMENT_CENTER; c.add_child(n); add_child(ebene)
 	for i in 2: await get_tree().process_frame      # Tafel zeigen, dann bauen
-	var k := Kampf.new(); k.process_mode = Node.PROCESS_MODE_PAUSABLE; add_child(k); k.bauen(mat, klang, stand.d.bau, nr); kampf = k; anzeige(k); k.zeichen_an = stand.d.optionen.zeichen; k.vorbei.connect(fertig); k.eingabe = eingabe; grafik(); _maus(true); klang.musik_an("musik_kampf", -15.0)
+	var k := Kampf.new(); k.process_mode = Node.PROCESS_MODE_PAUSABLE; add_child(k); k.bauen(mat, klang, stand.d.bau, nr); kampf = k; anzeige(k); k.vorbei.connect(fertig); k.eingabe = eingabe; grafik(); _maus(true); klang.musik_an("musik_kampf", -15.0)
 func fertig(e: Dictionary) -> void:
 	var r := stand.eintragen(e); _maus(false); _zu(); menue = Menue.new(klang, stand, 780, 0.45); menue.name = "Ergebnis"; add_child(menue); menue.ergebnis(e, r, {nochmal = kaempfen.bind(e.nummer), werkstatt = werkstatt})
 func pausieren() -> void:
@@ -86,7 +86,6 @@ func pausieren() -> void:
 	menue.pause(kampf != null, {weiter = weiter, neu = _neu, werkstatt = werkstatt, ende = func(): stand.sichern(); get_tree().quit()})
 func weiter() -> void: _zu(); stand.sichern(); get_tree().paused = false; _maus(kampf != null)
 func _neu() -> void:
-	if kampf: kampf.zeichen_an = stand.d.optionen.zeichen
 	_fenster(); grafik()
 func _fenster() -> void:
 	var z := DisplayServer.WINDOW_MODE_FULLSCREEN if stand.d.optionen.voll else DisplayServer.WINDOW_MODE_WINDOWED

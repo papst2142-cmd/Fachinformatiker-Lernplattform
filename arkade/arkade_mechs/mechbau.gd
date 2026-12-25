@@ -26,7 +26,11 @@ const RAHMEN := {
 	"niete": {r = 0.78, hy = 2.75, s = 0.74, sx = 1.22, sy = 1.12, wp = [0.60, 1.72, 0.25]},
 	"zange": {r = 1.0, hy = 3.65, s = 1.0, sx = 1.52, sy = 1.56, wp = [0.84, 2.14, 0.35]},
 	"darksider": {r = 1.36, hy = 4.7, s = 1.34, sx = 2.20, sy = 2.02, wp = [1.22, 2.78, 0.55]},
-	"ramme": {r = 1.32, hy = 3.75, s = 1.32, sx = 2.12, sy = 1.98, wp = [1.12, 2.66, 0.50]}}
+	"ramme": {r = 1.30, hy = 3.35, s = 1.22, sx = 2.05, sy = 1.95, wp = [0.98, 3.05, 0.95], bein = "huf"},
+	"feile": {r = 0.98, hy = 3.75, s = 0.80, sx = 0.98, sy = 1.18, wp = [0.50, 1.78, 0.42], bein = "vogel", al = 0.86},
+	"meissel": {r = 1.06, hy = 4.55, s = 0.96, sx = 1.62, sy = 1.72, wp = [0.86, 2.10, 0.50], bein = "klinge"},
+	"amboss": {r = 1.34, hy = 2.35, s = 1.16, sx = 2.30, sy = 1.18, wp = [1.10, 2.16, 0.45], bein = "block", al = 0.72},
+	"hochofen": {r = 1.62, hy = 3.95, s = 1.50, sx = 2.52, sy = 2.55, wp = [1.30, 3.35, -0.10], bein = "block"}}
 
 func _init(bau: Bau, tt: Transform3D, lack: Color, lack2: Color, li := Color(1.0, 0.55, 0.16)) -> void:
 	b = bau; t = tt; f1 = lack; f2 = lack2; licht = li
@@ -55,7 +59,7 @@ func baue(o: Dictionary) -> void:
 	K("unten", Transform3D(Basis(), Vector3(0, hy, 0)))
 	call("_" + u, hy, s, R.r, o)
 	b.knochen(nr["unten"])
-	b.dreh(T(Vector3(0, hy, 0)), [[0.62 * R.r, -0.12], [0.70 * R.r, -0.02], [0.70 * R.r, 0.14], [0.58 * R.r, 0.22], [0.50 * R.r, 0.42]], DK, Bau.METALL, 20)
+	_taille(hy, R.r)
 	if panzer >= 2:      # Schuerzen an der Huefte
 		for x in [-1.0, 1.0]: b.platte(T(Vector3(0, hy, 0)), sp([[0.10 * s, 0.86 * R.r, 0.62 * R.r, 0, 0, 2.6, -36, 36], [-0.30 * s, 1.02 * R.r + 0.24 * s, 0.70 * R.r, 0, 0, 2.6, -38, 38], [-0.62 * s, 1.0 * R.r + 0.26 * s, 0.60 * R.r, 0, 0, 2.6, -28, 28]], x), PZ, 0.08 * s, 0.0, 8, Bau.METALL, 0.0, true)
 	t = Transform3D(Basis(), Vector3(0, hy + 0.28, 0)); var tr := t
@@ -77,6 +81,7 @@ func baue(o: Dictionary) -> void:
 			waffe(Transform3D(Basis().scaled(Vector3.ONE * s * 0.92), dp), art, "schulter%d" % i)
 	t = Transform3D()
 
+func _taille(hy: float, r: float) -> void: b.dreh(T(Vector3(0, hy, 0)), [[0.62 * r, -0.12], [0.70 * r, -0.02], [0.70 * r, 0.14], [0.58 * r, 0.22], [0.50 * r, 0.42]], DK, Bau.METALL, 20)
 # ---------------------------------------------------------------- Beine
 func _gelenk(p: Vector3, r: float, br: float, achse := Vector3.RIGHT, kappe := true) -> void:
 	var z := t * Bau.zw(p - achse * br * 0.5, p + achse * br * 0.5)

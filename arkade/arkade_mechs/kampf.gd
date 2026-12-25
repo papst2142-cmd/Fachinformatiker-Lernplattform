@@ -41,8 +41,6 @@ var staubt := 0.0
 var fein_s := 0.8; var fein_g := 0.6
 const GRENZE_S := 14000; const GRENZE_G := 10500      # Dreiecke je Mech, damit das ganze Bild mit Schatten unter 40 000 bleibt
 var bilanz := {aus = 0.0, ein = 0.0}
-var zeichen := []                 # Trefferzeichen: {o, v, t, f, w}
-var zeichen_an := true
 
 func bauen(material: Material, ton: Node, bau: Dictionary, nr: int, mit_bild := true) -> void:
 	mat = material; klang = ton; nummer = nr; d = Daten.GEGNER[nr]
@@ -109,9 +107,6 @@ func takt(dt: float) -> void:
 	_bahnen(dg)
 	_truemmer(dt)
 	_schaeden(dt); _saeure(spieler, dt); _saeure(gegner, dg)
-	for i in range(zeichen.size() - 1, -1, -1):
-		zeichen[i].t += dt
-		if zeichen[i].t > 0.8: zeichen.remove_at(i)
 	eff.tick(dt)
 	treffer_zeichen = maxf(0.0, treffer_zeichen - dt * 4.0); meldung_t = maxf(0.0, meldung_t - dt); wackel = maxf(0.0, wackel - dt * 2.2); schaden_t = maxf(0.0, schaden_t - dt)
 
@@ -413,16 +408,12 @@ func _saeure(m: Mech, dt: float) -> void:
 		else: bilanz.ein += echt
 		if randf() < dt * 9.0: eff.teilchen(_zonenmitte(m, z) + Eff.zuf(0.6), Vector3(0, 0.9, 0), 0.3, 0.8, Color(0.22, 0.55, 0.05), 0.4, 1, 0.8)
 		if m.tot: return
-# Zeichen am Treffer: x2 heisst doppelte Wirkung, 1/2 halbe. Nur fuer eigene Schuesse und nur, wenn es deutlich abweicht
+# Wirkung am Treffer: nur Farbe und Klang (Nico, MX-W6), keine Zahlen. Nur fuer eigene Schuesse und nur, wenn es deutlich abweicht
 func _zeichen(von: Mech, o: Vector3, w: float, sa: String) -> void:
 	if von != spieler or (w > 0.6 and w < 1.45): return
 	klang.spiel("wirkt" if w > 1.0 else "prallt", -8.0)
 	if w < 1.0 and randf() < 0.4: eff.funken(o, Vector3.UP, 2, Color(0.6, 0.6, 0.62), 5.0)
 	elif w > 1.0: eff.teilchen(o, Vector3.ZERO, 0.7, 1.0, Daten.ARTEN[sa].f, 3.0, 2, 0.08)
-	if not zeichen_an: return
-	for z in zeichen:
-		if z.w == w and z.t < 0.45: return
-	zeichen.append({o = o, t = 0.0, f = Daten.ARTEN[sa].f if w > 1.0 else Color(0.78, 0.80, 0.84), w = w})
 func _strahlbild(m: Mech) -> void:
 	for p in m.waffe:
 		var w: Dictionary = m.waffe[p]

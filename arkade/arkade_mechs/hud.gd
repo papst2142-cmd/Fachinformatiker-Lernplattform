@@ -71,10 +71,6 @@ func _draw() -> void:
 			var x := clampf(r.get_center().x - 170, 30, W - 370); var y := maxf(r.position.y - 84, 40); Stil.text(self, Vector2(x, y), "%s  %d m" % [d.name, s.global_position.distance_to(g.global_position)], 28, Stil.C, 3, -1, 0, 6)
 			if g.schirm() >= 0.0: Stil.balken(self, Rect2(x, y + 12, 340, 11), g.schirm(), Stil.B)
 			Stil.balken(self, Rect2(x, y + 28, 340, 11), g.anteil("rumpf"), Stil.R)
-	for z in k.zeichen:
-		if k.cam.is_position_behind(z.o): continue
-		var u: float = z.t / 0.8; var q := k.cam.unproject_position(z.o) + Vector2(46, -34 - 46 * u); var gross: bool = z.w > 1.0
-		Stil.text(self, q, Daten.mal(z.w), 44 if gross else 32, Color(z.f.r, z.f.g, z.f.b, minf(1.0, (1.0 - u) * 2.5)), 3, -1, 0, 8)
 	if not s.tot: kreuz(mitte, Color.WHITE if not k.ziel_gegner else Color(1.0, 0.78, 0.62), k.treffer_zeichen)
 	if not k.innen or k.phase == "ende" and s.tot: _aussen(W, H)
 	else: _innen()

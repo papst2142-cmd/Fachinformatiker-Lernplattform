@@ -68,10 +68,10 @@ static func forme(o: Dictionary, f1: Color, f2: Color, li: Color, fein: float, g
 	var k := str([o.rahmen, o.unten, o.arme, o.schultern, o.panzer, o.module, o.get("det", 0), o.get("waffenfarbe", 0), o.get("mit_ort", false), f1, f2, li, fein, grenze])
 	if vorrat.has(k): return vorrat[k]
 	var b := Bau.new(); b.fein = fein
-	var m := MechBau.new(b, Transform3D(), f1, f2, li); m.baue(o)
+	var m := Chassis.new(b, Transform3D(), f1, f2, li); m.baue(o)
 	while grenze > 0 and b.v.size() / 3 > grenze and fein > 0.16:      # zu viele Dreiecke: Rundungen groeber, notfalls ohne aufgesetzte Technik
 		if fein <= 0.35 and o.get("det", 0) > 0: o = o.duplicate(); o.det = 0; fein = 0.6
-		fein = maxf(0.15, fein - 0.1); b = Bau.new(); b.fein = fein; m = MechBau.new(b, Transform3D(), f1, f2, li); m.baue(o)
+		fein = maxf(0.15, fein - 0.1); b = Bau.new(); b.fein = fein; m = Chassis.new(b, Transform3D(), f1, f2, li); m.baue(o)
 	var skin := Skin.new()
 	for i in m.ruhe.size(): skin.add_bind(i, m.ruhe[i].affine_inverse())
 	var te := {}
@@ -424,7 +424,7 @@ func _beine(U: Transform3D, gi: Transform3D) -> void:
 	var s: float = masse.s; var n := fuss.size()
 	for i in n:
 		var f: Dictionary = fuss[i]; var a: Vector3 = gi * (f.p as Vector3); var x := -1.0 if i % 2 == 0 else 1.0
-		var kipp := 0.0
+		var kipp := 0.0; var kf: float = masse.get("kipp", 1.0)
 		if not f.steht and n == 2: kipp = -0.45 * sin(minf(f.u * 1.6, 1.0) * PI) if stoss <= 0.0 else -0.35
 		a.y += masse.fy; var h: Vector3 = U * (masse.haft[i] as Vector3); var l1: float = masse.l; var l2: float = masse.get("l2", l1)
 		var mx := (l1 + l2) * 0.997
@@ -433,7 +433,7 @@ func _beine(U: Transform3D, gi: Transform3D) -> void:
 			var k := MechBau.knie(h, a, l1, l2, U.basis * Vector3(0, 0, -1))
 			var o := Bau.zw(k, h); o.origin = h; var un := Bau.zw(a, k); un.origin = k
 			_setze("ober%d" % i, o); _setze("unter%d" % i, un)
-			_setze("fuss%d" % i, Transform3D(Basis(Vector3.UP, angle_difference(kurs, f.yaw)) * Basis(Vector3.RIGHT, kipp), a))
+			_setze("fuss%d" % i, Transform3D(Basis(Vector3.UP, angle_difference(kurs, f.yaw)) * Basis(Vector3.RIGHT, kipp * kf), a))
 		else:
 			var ri := Vector3(a.x - h.x, 0, a.z - h.z).normalized(); var k := MechBau.knie(h, a, l1, l2, Vector3(0, 1, 0) + ri * 0.2)
 			var G := Bau.zw(k, h, Vector3(0, 1, 0)); G.origin = h; var W := Bau.zw(a, k, ri); W.origin = k

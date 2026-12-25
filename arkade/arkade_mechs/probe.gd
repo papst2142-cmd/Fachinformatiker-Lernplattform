@@ -219,7 +219,11 @@ func _bahnfehler(breiter: float) -> int:
 		var V: PackedVector3Array = (k.bahnnetz.mesh as ArrayMesh).surface_get_arrays(0)[Mesh.ARRAY_VERTEX]; var P := PackedVector2Array([Vector2(V[0].x, V[0].z), Vector2(V[1].x, V[1].z), Vector2(V[2].x, V[2].z), Vector2(V[5].x, V[5].z)]); b.br += breiter
 		for j in 200:
 			var p := Vector3(randf_range(-33, 33), 0, randf_range(-33, 33)); if j % 2: p = b.a + b.ri * randf_range(-1, b.l + 1) + (b.ri as Vector3).cross(Vector3.UP) * randf_range(-3, 3)
-			if Geometry2D.is_point_in_polygon(Vector2(p.x, p.z), P) != Kampf.auf_bahn(b, p): falsch += 1
+			if Geometry2D.is_point_in_polygon(Vector2(p.x, p.z), P) != Kampf.auf_bahn(b, p):
+				var rand := 9.0
+				for e in 4: rand = minf(rand, Geometry2D.get_closest_point_to_segment(Vector2(p.x, p.z), P[e], P[(e + 1) % 4]).distance_to(Vector2(p.x, p.z)))
+				if rand < 0.001: continue      # genau auf der Kante: Rechengenauigkeit, unter 1 mm
+				falsch += 1
 		k.bahnen.clear()
 	k.free(); return falsch
 func p_bahn() -> void:
@@ -319,4 +323,4 @@ func p_eingabe() -> void:
 		_druck(E.call("pause"), true); await _warte(3); _druck(E.call("pause"), false); await _warte(5); sagt(na + ": Pause endet", not get_tree().paused and k.zeit > z0)
 	k.gegner.zonen.rumpf[0] = 1.0; k._trifft(k.gegner, "rumpf", 9.0, Vector3.ZERO, Vector3.FORWARD, sp, "kanone"); var t := 0.0
 	while (m.menue == null or m.menue.name != "Ergebnis") and t < 30.0: t += 0.016; await get_tree().process_frame
-	sagt("Ergebnistafel kommt", m.menue != null and m.menue.name == "Ergebnis"); await _warte(70); var a := InputEventAction.new(); a.action = "ui_accept"; a.pressed = true; Input.parse_input_event(a); await _warte(8); sagt("Zurueck in die Werkstatt", m.hangar != null and m.kampf == null)
+	sagt("Ergebnistafel kommt", m.menue != null and m.menue.name == "Ergebnis"); await _warte(70); var a := InputEventAction.new(); a.action = "ui_accept"; a.pressed = true; Input.parse_input_event(a); await _warte(2); a = a.duplicate(); a.pressed = false; Input.parse_input_event(a); await _warte(8); sagt("Zurueck in die Werkstatt", m.hangar != null and m.kampf == null)
