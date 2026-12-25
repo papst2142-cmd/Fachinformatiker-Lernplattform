@@ -179,6 +179,23 @@ public sealed partial class WachtSpiel
         await Hin(ende, d => d.Teil == "wachfeuer", () => _welt.AmFeuer);
         Spielen();
         await Bild("2_am_wachfeuer");
+        // Wachfeuer aus der Naehe (ARK-36, Steinring von Poly Haven): angehalten, die Kamera schaut aus vier Richtungen schraeg von oben darauf
+        if (System.Linq.Enumerable.FirstOrDefault(_raum.Dinge, d => d.Teil == "wachfeuer") is { } feuer)
+        {
+            _laeuft = false;
+            _anzeige.Visible = false;
+            var alt = _bild.Kamera.GlobalTransform;
+            var mitte = new Vector3(feuer.Ort[0], 0.3f, feuer.Ort[1]);
+            foreach (var winkel in new[] { 0, 90, 180, 270 })
+            {
+                var w = Mathf.DegToRad(winkel + 45);
+                _bild.Kamera.GlobalTransform = Transform3D.Identity.Translated(mitte + new Vector3(MathF.Sin(w) * 2.6f, 2.0f, MathF.Cos(w) * 2.6f)).LookingAt(mitte, Vector3.Up);
+                await Bild(string.Create(CultureInfo.InvariantCulture, $"2b_wachfeuer_nah_{winkel:000}"));
+            }
+            _bild.Kamera.GlobalTransform = alt;
+            _anzeige.Visible = true;
+            Spielen();
+        }
         Tasche();
         _tafel.FokusAuf("staerke_Klinge");
         await Bild("3_tasche_am_feuer");

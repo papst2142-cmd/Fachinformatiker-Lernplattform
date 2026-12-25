@@ -69,7 +69,12 @@ public sealed class ArkadeWachtBesitzTests
         Assert.Equal(new WachtStaerkung(0, 0, 0), WachtStaerkung.Lesen("{kaputt"));
         Assert.Equal(new WachtStaerkung(10, 0, 10), WachtStaerkung.Lesen("[99,-3,10]"));
         var w = new WachtWelt(Zahlen, Raum(), new Gerade(), 1, ohneGegner: true, besitz: wieder);
-        Assert.Equal(Zahlen.Held.Leben + 20, w.Leben);
+        Assert.Equal(Zahlen.Held.Leben + 20, w.Leben);        // ARK-37 Nr. 2 (Nico): nach dem Tod faengt ein neuer Lauf mit leerer Tasche, ohne Steine und Asche an, nur die Staerkungen bleiben
+        var spiel = File.ReadAllText(Path.Combine(Pfade.Wurzel, "src", "Lernplattform.Godot", "src", "Arkade", "Wacht", "WachtSpiel.cs"));
+        Assert.Contains("_besitz = new WachtBesitz(_besitz.Staerkung);", spiel, StringComparison.Ordinal);
+        var neu = new WachtBesitz(wieder.Staerkung);
+        Assert.Equal((0, 0, 0, 0), (neu.Asche, neu.Fach.Count(f => f is not null), neu.Steine(WachtStein.Klein) + neu.Steine(WachtStein.Mittel) + neu.Steine(WachtStein.Gross), neu.Getragen.Count));
+        Assert.Equal(b.Staerkung, neu.Staerkung);
     }
 
     [Fact]
@@ -237,6 +242,8 @@ public sealed class ArkadeWachtBesitzTests
                     var ende = d.Raeume[d.Hauptweg[^1]];
                     var feuer = Assert.Single(ende.Dinge, x => x.Art == "wachfeuer");
                     Assert.Contains((feuer.I, feuer.J), ende.Erreichbar());
+                    // ARK-37 Nr. 4 (Nico): nur im letzten Raum, sonst nirgends
+                    Assert.Single(d.Raeume, r => r.Dinge.Any(x => x.Art == "wachfeuer"));
                 }
             }
         }
