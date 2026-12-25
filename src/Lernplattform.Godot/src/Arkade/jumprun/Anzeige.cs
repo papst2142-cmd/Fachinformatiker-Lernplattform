@@ -361,26 +361,30 @@ internal sealed partial class Anzeige : CanvasLayer
         [
             Drin(wo.X - (gross.X / 2), wo.Y - gross.Y - luft),
             Drin(Math.Max(wo.X - (gross.X / 2), rechtsDaneben), wo.Y - gross.Y - luft),
+            // oben am Bildrand, dort ist der Weg vor der Figur frei
+            Drin(Math.Max(wo.X - (gross.X / 2), rechtsDaneben), oben),
+            Drin(Math.Max(rechts + luft, rechtsDaneben), oben),
+            Drin(links - gross.X - luft, Leiste.End.Y + luft),
             Drin(rechts + luft, wo.Y),
             Drin(links - gross.X - luft, wo.Y),
-            Drin(rechts + luft, Leiste.End.Y + luft),
-            Drin(links - gross.X - luft, Leiste.End.Y + luft),
             Drin(wo.X - (gross.X / 2), tief + luft),
         ];
-        // je weniger verdeckt, desto besser; die Figur (letztes Rechteck) zaehlt weniger als Leiste und Ping
+        // je weniger verdeckt, desto besser: Leiste und Ping nie, dann die Figur (letztes Rechteck), zuletzt der Weg auf ihrer Hoehe, von dort kommen die Gegner
         int Schlecht(Vector2 p)
         {
             var blase = new Rect2(p, gross);
             var schlecht = blase.Intersects(Leiste) ? 100 : 0;
             for (var i = 0; i < Frei.Count; i++)
             {
-                schlecht += blase.Intersects(Frei[i]) ? i < Frei.Count - 1 ? 100 : 1 : 0;
+                schlecht += blase.Intersects(Frei[i]) ? i < Frei.Count - 1 ? 100 : 10 : 0;
             }
+            schlecht += Frei.Count > 0 && blase.End.Y > Frei[^1].Position.Y ? 1 : 0;
             return schlecht;
         }
         if (Schlecht(plaetze[_blasenPlatz]) > 0)
         {
-            _blasenPlatz = Enumerable.Range(0, plaetze.Length).MinBy(i => Schlecht(plaetze[i]));
+            var besser = Enumerable.Range(0, plaetze.Length).MinBy(i => Schlecht(plaetze[i]));
+            _blasenPlatz = Schlecht(plaetze[besser]) < Schlecht(plaetze[_blasenPlatz]) ? besser : _blasenPlatz;
         }
         return plaetze[_blasenPlatz];
     }
@@ -532,20 +536,21 @@ internal sealed partial class Anzeige : CanvasLayer
             DrawStyleBox(Haupt._grund, new((Size.X - titel) / 2, 10 * m, titel, 48 * m));
             Haupt.Leiste = new(14 * m, 10 * m, breit, (56 + (l.PingDa ? 36 : 0) + (waffe.Length > 0 ? 36 : 0)) * m);
             DrawStyleBox(Haupt._grund, Haupt.Leiste);
-            if (Haupt._spruchTafel.Visible && Haupt.Sprecher is { } wo)
+            if (Haupt._spruchTafel.Visible && Haupt.Sprecher is { } wo && new Rect2(default, Size).HasPoint(wo))
             {
-                // Zipfel der Blase zum Sprecher hin, vom naechsten Rand aus
+                // Zipfel der Blase zum Sprecher hin, vom naechsten Rand aus, nur kurz: er zeigt hin und zieht keinen Strich durchs Bild
+                Vector2 Spitze(float x, float y) => new Vector2(x, y).MoveToward(wo, 34 * m);
                 var (von, bis) = (Haupt._spruchTafel.Position, Haupt._spruchTafel.Position + Haupt._spruchTafel.Size);
                 var mitte = wo.Clamp(von + new Vector2(30, 24) * m, bis - new Vector2(30, 24) * m);
                 if (wo.Y > bis.Y + (4 * m) || wo.Y < von.Y - (4 * m))
                 {
                     var y0 = wo.Y > bis.Y ? bis.Y - 2 : von.Y + 2;
-                    DrawColoredPolygon([new(mitte.X - (12 * m), y0), new(mitte.X + (12 * m), y0), wo], Tuerkis);
+                    DrawColoredPolygon([new(mitte.X - (12 * m), y0), new(mitte.X + (12 * m), y0), Spitze(mitte.X, y0)], Tuerkis);
                 }
                 else if (wo.X > bis.X + (4 * m) || wo.X < von.X - (4 * m))
                 {
                     var x0 = wo.X > bis.X ? bis.X - 2 : von.X + 2;
-                    DrawColoredPolygon([new(x0, mitte.Y - (12 * m)), new(x0, mitte.Y + (12 * m)), wo], Tuerkis);
+                    DrawColoredPolygon([new(x0, mitte.Y - (12 * m)), new(x0, mitte.Y + (12 * m)), Spitze(x0, mitte.Y)], Tuerkis);
                 }
             }
             for (var i = 0; i < l.HerzenMax; i++)

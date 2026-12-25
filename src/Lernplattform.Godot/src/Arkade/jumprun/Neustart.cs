@@ -1049,6 +1049,9 @@ public sealed partial class Neustart : ArkadeSpiel
         {
             _pingOrt = _pingOrt.Lerp(platz, 1 - MathF.Exp(-dt * 14));
         }
+        // um die Figur herum: nach einem tiefen Fang laege sein Rueckweg sonst mitten durch sie. Er gleitet vorn ueber eine Eiform, in die sie samt Armen passt
+        var (quer, hoch) = ((_pingOrt.X - ort.X) / 0.9f, (_pingOrt.Y - ort.Y - 1) / 1.2f);
+        _pingOrt.Z = MathF.Max(_pingOrt.Z, 1.05f * MathF.Sqrt(MathF.Max(0, 1 - (quer * quer) - (hoch * hoch))));
         _ping.Position = _pingOrt;
         var ziel = _schildAn > 0 ? _schildRichtung : new Vector3(_lauf.Blick, 0, 0.9f);
         _ping.Rotation = new(-MathF.Atan2(ziel.Y, new Vector2(ziel.X, ziel.Z).Length()), MathF.Atan2(ziel.X, ziel.Z), 0);

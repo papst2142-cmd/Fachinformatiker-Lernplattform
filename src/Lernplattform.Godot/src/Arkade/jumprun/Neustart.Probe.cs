@@ -303,7 +303,7 @@ public sealed partial class Neustart
         ArkadeEnde.Beenden(GetTree());
     }
 
-    private int _texte, _hinweise, _verdeckt, _blasen, _blasenVerdeckt, _pingBilder, _pingDrin;
+    private int _texte, _hinweise, _verdeckt, _blasen, _blasenVerdeckt, _blasenFigur, _pingBilder, _pingDrin;
     private float _pingNah = 99;
 
     /// <summary><c>--gespeichert</c>: auch eine Probe merkt sich den Fortschritt, und <c>--tafel auswahl</c> zeigt ihn statt eines erfundenen.</summary>
@@ -319,6 +319,7 @@ public sealed partial class Neustart
         {
             _blasen++;
             var leiste = blase.Intersects(_anzeige.Leiste);
+            _blasenFigur += blase.Intersects(_anzeige.Frei[^1]) ? 1 : 0;
             var ping = _lauf.PingDa && blase.Intersects(ImBild(_pingOrt, 0.36f, 0.4f, 0.45f));
             if ((leiste || ping) && _blasenVerdeckt++ % 30 == 0)
             {
@@ -354,7 +355,7 @@ public sealed partial class Neustart
 
     private void ProbeEnde()
     {
-        GD.Print($"BLASE {(_blasenVerdeckt == 0 ? "gut" : "FEHLER")}: in {_blasenVerdeckt} von {_blasen} Bildern mit Sprechblase verdeckt sie die Leiste oben links oder Ping");
+        GD.Print($"BLASE {(_blasenVerdeckt == 0 ? "gut" : "FEHLER")}: in {_blasenVerdeckt} von {_blasen} Bildern mit Sprechblase verdeckt sie die Leiste oben links oder Ping, in {_blasenFigur} die Figur");
         GD.Print($"PING {(_pingDrin == 0 ? "gut" : "FEHLER")}: in {_pingDrin} von {_pingBilder} Bildern steckt er in der Figur, kleinster Abstand {_pingNah * 100:0} cm");
         GD.Print($"SPRUCHTAFEL {(_verdeckt == 0 ? "gut" : "FEHLER")}: in {_verdeckt} Bildern hoeher als ein Viertel des Bildes");
         GD.Print($"EINBLENDUNG {(_hinweise == 0 && _texte > 0 ? "gut" : "FEHLER")}: {_texte} Texte ueber dem Spiel gelesen, {_hinweise} nennen eine Taste");
