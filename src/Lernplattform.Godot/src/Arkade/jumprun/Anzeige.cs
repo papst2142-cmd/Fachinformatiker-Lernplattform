@@ -345,7 +345,7 @@ internal sealed partial class Anzeige : CanvasLayer
             case 4:
                 zeilen.Add("Ganzer Durchlauf: vom ersten Level bis zum Finale, Fehlversuche zählen mit, die Pause nicht.");
                 _besten.Fuellen(listen!.Value.Durchlauf, Groesse(20));
-                _bestenText.Text = string.Join("\n", reihe.MitBonus.Select(k => (k, l: listen.Value.Level[k])).Select(e =>
+                _bestenText.Text = "Je Level: deine Bestzeit und dein Platz\n" + string.Join("\n", reihe.MitBonus.Select(k => (k, l: listen.Value.Level[k])).Select(e =>
                     $"{alle[e.k].Name}: " + (e.l.EigenerBestwert > 0 ? $"Bestzeit {ArkadeBestenliste.Text(e.l.EigenerBestwert, e.l.Wertung)}, Platz {Platz(e.l)}" : "noch keine Zeit")
                     + $"   (Platz 1: {e.l.Eintraege[0].Name} {ArkadeBestenliste.Text(e.l.Eintraege[0].Wert, e.l.Wertung)})"));
                 break;

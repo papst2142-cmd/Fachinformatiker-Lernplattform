@@ -167,9 +167,10 @@ public sealed partial class Neustart
             // „buchvorher“: alles bis vor das Finale geschafft, der vierte Reiter fehlt; „buchgerettet“: Station gerettet, vierter Reiter offen
             var gerettet = _tafelProbe.StartsWith("buchgerettet", StringComparison.Ordinal) || _tafelProbe.StartsWith("buchbesten", StringComparison.Ordinal);
             _fortschritt = new Fortschritt { Level = _reihe.MitBonus.Where(k => gerettet || k != _reihe.Alle[^1]).ToDictionary(k => k, _ => new LevelStand(true, 60, 20) { Karten = [0, 1, 2], Wissen = true }) };
-            if (_tafelProbe.StartsWith("buchbesten", StringComparison.Ordinal))
+            if (_tafelProbe.StartsWith("buchbesten", StringComparison.Ordinal) && !_gespeichert)
             {
-                // Weisung ARK-39: erfundene eigene Zeiten (zwei Durchlaeufe, je Level eine), nur fuer das Bild; gespeichert wird nichts
+                // Weisung ARK-39: erfundene eigene Zeiten (zwei Durchlaeufe, je Level eine), nur fuer das Bild; gespeichert wird nichts.
+                // Mit --gespeichert zeigt das Buch den echten Stand aus bestenliste.json
                 _besten = BestenProbe();
             }
             _anzeige.Buch(_reihe, _fortschritt, _alle, _woerter, _tafelProbe.StartsWith("buchbesten", StringComparison.Ordinal) ? 4 : gerettet ? 3 : 2, Listen());
