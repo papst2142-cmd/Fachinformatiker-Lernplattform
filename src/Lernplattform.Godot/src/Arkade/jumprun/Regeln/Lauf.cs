@@ -197,6 +197,15 @@ public sealed partial class Lauf
     public bool[] DingFertig { get; private set; }
 
     public List<(float X, float Y)> ZellenOrte { get; }
+
+    /// <summary>Eingesammelte Zellen, die im Level lagen (nie mehr als <see cref="ZellenOrte"/>); der Rest von <see cref="AnzahlZellen"/> kam aus Truhen.</summary>
+    public int ZellenImLevel => ZelleWeg.Count(w => w);
+
+    /// <summary>
+    /// Zeile fuer die Ergebnis-Tafel (Weisung ARK-47): „Stromzellen 15 von 32 + 10 aus der Truhe“, nie „33 von 32“. Truhen zaehlen extra, weil sie
+    /// nicht zu den im Level liegenden Zellen gehoeren.
+    /// </summary>
+    public string ZellenZeile => $"Stromzellen {ZellenImLevel} von {ZellenOrte.Count}" + (AnzahlZellen - ZellenImLevel is > 0 and var dazu ? $" + {dazu} aus {(Level.Dinge.Count(d => d.Art == "truhe") > 1 ? "Truhen" : "der Truhe")}" : "");
     public bool[] ZelleWeg { get; private set; }
     private bool[] _spruchWar;
 

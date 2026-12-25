@@ -451,9 +451,9 @@ internal sealed partial class Anzeige : CanvasLayer
         var (karten, roboter, wissen) = (l.Level.Dinge.Count(d => d.Art == "karte"), l.Gegner.Count(g => g.IstRoboter), l.Level.Dinge.Any(d => d.Art == "wissen"));
         _tafelText.Text = (ergebnis is { } e ? Ergebnis("Zeit", e) + "\n" : $"Zeit {Uhr(l.Zeit)}   ")
             + (durchlauf is { } d ? Ergebnis("Ganzer Durchlauf", d) + "\n" : "")
-            + $"Stromzellen {l.AnzahlZellen} von {l.ZellenOrte.Count}" + (karten > 0 ? $"   Tablets {l.Karten} von {karten}" : "")
-            + (wissen ? stand.Wissen || l.Wissen ? "   Wissen gefunden" : "   Wissen noch versteckt" : "")
-            + "\n" + (roboter > 0 ? $"Roboter abgeschaltet {l.Abgeschaltet} von {roboter}   Treffer {l.Treffer}   " : "") + $"Abstürze {l.Stuerze}"
+            + l.ZellenZeile + (karten > 0 ? $"   Tablets {l.Karten} von {karten}" : "")
+            // Wissen steht in der dritten Zeile: mit den Zellen aus der Truhe wird die zweite sonst zu lang (Weisung ARK-47)
+            + "\n" + (wissen ? stand.Wissen || l.Wissen ? "Wissen gefunden   " : "Wissen noch versteckt   " : "") + (roboter > 0 ? $"Roboter abgeschaltet {l.Abgeschaltet} von {roboter}   Treffer {l.Treffer}   " : "") + $"Abstürze {l.Stuerze}"
             + (nachricht.Zeile.Length > 0 ? "\n\n" + nachricht.Zeile : "")
             + (einsatzbuch.Length > 0 ? "\n\nEinsatzbuch: " + einsatzbuch : "")
             + (notizen.Length > 0 ? "\n\nAuf den Tablets steht:\n" + notizen : "");

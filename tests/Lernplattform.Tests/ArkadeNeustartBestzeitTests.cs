@@ -63,6 +63,40 @@ public sealed class ArkadeNeustartBestzeitTests
         Assert.Equal(B.Von(kennung) * 1.25, liste.Eintraege[0].Wert, 6);
     }
 
+    /// <summary>
+    /// Weisung ARK-47: die Tafel sagt nie „33 von 32“. Zellen aus der Truhe stehen extra dabei; die Zahl der Zellen im Level ist nie groesser als ihre
+    /// Gesamtzahl. Gegenprobe: die Summe aller Zellen ist in Leveln mit Truhe groesser als die Gesamtzahl der im Level liegenden.
+    /// </summary>
+    [Theory]
+    [MemberData(nameof(Kennungen))]
+    public void Zellen_NieMehrAlsImLevel_TruheExtra(string kennung)
+    {
+        var level = Laden(kennung);
+        var l = new Lauf(level, W);
+        ArkadeNeustartSuche.Abspielen(l, File.ReadAllText(Path.Combine(Daten, kennung + "_komplett.txt")));
+        Assert.InRange(l.ZellenImLevel, 0, l.ZellenOrte.Count);
+        Assert.StartsWith($"Stromzellen {l.ZellenImLevel} von {l.ZellenOrte.Count}", l.ZellenZeile);
+        var truhe = l.AnzahlZellen - l.ZellenImLevel;
+        if (truhe > 0)
+        {
+            Assert.EndsWith($" + {truhe} aus der Truhe", l.ZellenZeile);
+        }
+        else
+        {
+            Assert.DoesNotContain("Truhe", l.ZellenZeile, StringComparison.Ordinal);
+        }
+    }
+
+    [Fact]
+    public void Zellen_Gegenprobe_MitTruheMehrAlsImLevel()
+    {
+        var l = new Lauf(Laden("1-1"), W);
+        ArkadeNeustartSuche.Abspielen(l, File.ReadAllText(Path.Combine(Daten, "1-1_komplett.txt")));
+        Assert.True(l.AnzahlZellen > l.ZellenImLevel, "Truhe nicht geoeffnet");
+        Assert.Equal(10, l.AnzahlZellen - l.ZellenImLevel);
+        Assert.DoesNotContain($"{l.AnzahlZellen} von", l.ZellenZeile, StringComparison.Ordinal);
+    }
+
     [Fact]
     public void Durchlauf_IstDieSummeOhneBonus_UndJedesLevelHatEinB()
     {
