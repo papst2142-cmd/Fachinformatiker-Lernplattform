@@ -24,7 +24,7 @@ public partial class LernStart
     /// Arkade-Grundlage (Paket pruefen und laden, <c>ArkadeLader</c>), sobald sie auf main ist; bis dahin zeigt die Karte den Grund.
     /// </summary>
     /// EE-W14: angebunden an <see cref="LernArkadeStart.Starten"/> (Lader der Grundlage); Proben duerfen ihn ersetzen.
-    public static Func<ArkadeEintrag, string, Node, Action, bool>? SpielStarten { get; set; } = LernArkadeStart.Starten;
+    public static Func<ArkadeSpielEintrag, string, Node, Action, bool>? SpielStarten { get; set; } = LernArkadeStart.Starten;
 
     private Control? _arkadeSeite;
     private readonly List<(Control Karte, Button Knopf)> _startKarten = [];
@@ -178,7 +178,7 @@ public partial class LernStart
 
     /// <summary>EE-W14 Probe: Spiel starten wie der Knopf, nach <paramref name="sekunden"/> Bild und Rueckweg, Bild der Liste;
     /// EE-W15: mit <c>--arkade-zurueck</c> danach "Zurueck" der Liste (aus der App = zurueck in die App).</summary>
-    private async Task ArkadeProbe(ArkadeEintrag spiel, string? bild, double sekunden)
+    private async Task ArkadeProbe(ArkadeSpielEintrag spiel, string? bild, double sekunden)
     {
         SpielStarten_(spiel, ArkadePakete());
         if (_arkadeLaeuft is not { } laeuft)
@@ -208,7 +208,7 @@ public partial class LernStart
         }
     }
 
-    private void SpielStarten_(ArkadeEintrag spiel, string pakete)
+    private void SpielStarten_(ArkadeSpielEintrag spiel, string pakete)
     {
         GD.Print("LERNPROBE arkade start=" + spiel.Kennung);
         var buehne = new Control { MouseFilter = MouseFilterEnum.Ignore };

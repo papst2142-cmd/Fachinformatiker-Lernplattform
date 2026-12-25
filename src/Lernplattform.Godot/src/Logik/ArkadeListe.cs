@@ -9,7 +9,8 @@ namespace Lernplattform.GodotTeil;
 /// <param name="Art">Spielart in einem Wort fuer die Kopfzeile der Karte.</param>
 /// <param name="Zeile">Ein Satz, worum es geht.</param>
 /// <param name="Symbol">Eigenes Symbol des Spiels (EE-W12 Fund 3), solange sein Paket kein Kartenbild <see cref="ArkadeListe.KartenBildDatei"/> mitbringt.</param>
-public sealed record ArkadeEintrag(string Kennung, string Titel, string Art, string Zeile, string Symbol);
+/// EE-W16: hiess bis zum Einmischen der Grundlage 8416195 <c>ArkadeEintrag</c>; den Namen traegt dort der Eintrag der Bestenliste.
+public sealed record ArkadeSpielEintrag(string Kennung, string Titel, string Art, string Zeile, string Symbol);
 
 /// <summary>
 /// Weisung EE-W11 (Nico 25.12.2026 14:55, Abnahmesaetze 3 und 4): die Liste der FERTIGEN Arkade-Spiele, die der Startbildschirm unter
@@ -20,7 +21,7 @@ public sealed record ArkadeEintrag(string Kennung, string Titel, string Art, str
 public static partial class ArkadeListe
 {
     /// <summary>Freigegebene Spiele in der Reihenfolge der Liste.</summary>
-    public static readonly IReadOnlyList<ArkadeEintrag> Spiele =
+    public static readonly IReadOnlyList<ArkadeSpielEintrag> Spiele =
     [
         new("arkade_neustart", "Neustart", "Jump and Run", "Die Raumstation über der Stadt ist dunkel: bring das Licht zurück.", "NEUSTART"),
         new("arkade_lichtleiter", "Lichtleiter", "Side-Scroller", "Unter Wasser das Kabel flicken, bevor das Signal kommt.", "LICHTLEITER"),
@@ -33,11 +34,11 @@ public static partial class ArkadeListe
     /// </summary>
     public const bool ImStartbildschirm = true;
 
-    /// <summary>Kartenbild aus dem Spiel im Paket (<c>&lt;kennung&gt;/karte.png</c>, Spielbild quer); fehlt es, zeigt die Karte <see cref="ArkadeEintrag.Symbol"/>.</summary>
+    /// <summary>Kartenbild aus dem Spiel im Paket (<c>&lt;kennung&gt;/karte.png</c>, Spielbild quer); fehlt es, zeigt die Karte <see cref="ArkadeSpielEintrag.Symbol"/>.</summary>
     public const string KartenBildDatei = "karte.png";
 
     /// <summary>Pfad des Kartenbilds, wenn das Paket eins mitbringt, sonst null.</summary>
-    public static string? KartenBild(string wurzel, ArkadeEintrag spiel)
+    public static string? KartenBild(string wurzel, ArkadeSpielEintrag spiel)
     {
         var pfad = Path.Combine(wurzel, spiel.Kennung, KartenBildDatei);
         return File.Exists(pfad) ? pfad : null;
@@ -57,7 +58,7 @@ public static partial class ArkadeListe
     /// dieselbe Kennung und denselben Titel? Fehlt es, zeigt die Karte "nicht installiert" statt "Spielen" (nie ein toter Knopf).
     /// Die volle Pruefung (Pruefsumme, eigene Dateien, App-Version) macht beim Start die Paket-Pruefung der Arkade-Grundlage.
     /// </summary>
-    public static bool PaketDa(string wurzel, ArkadeEintrag spiel)
+    public static bool PaketDa(string wurzel, ArkadeSpielEintrag spiel)
     {
         var kopf = Path.Combine(wurzel, spiel.Kennung, "arkade.json");
         if (!File.Exists(kopf))

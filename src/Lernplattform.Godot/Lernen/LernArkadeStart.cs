@@ -24,7 +24,7 @@ internal static class LernArkadeStart
     /// <summary>Letzter Befund (fuer den Hinweis unter der Liste, wenn ein Paket nicht startet).</summary>
     public static ArkadeBefund? LetzterBefund { get; private set; }
 
-    public static bool Starten(ArkadeEintrag spiel, string pakete, Node buehne, Action rueckweg)
+    public static bool Starten(ArkadeSpielEintrag spiel, string pakete, Node buehne, Action rueckweg)
     {
         var befund = ArkadeLader.Laden(Path.Combine(pakete, spiel.Kennung), spiel.Kennung, AppVersion());
         LetzterBefund = befund;
