@@ -69,15 +69,15 @@ public sealed partial class Neustart
         {
             spieler.SpeedScale = dt <= 0 || schlapp ? 0 : 1;
         }
-        // oben sitzt die Klappe, darunter der Schalter
+        // oben sitzt die Klappe, darunter der Schalter; beide stecken in der Kugel, deren Mitte unter dem Ursprung des Modells liegt.
+        // Die Oberkante des Schalters liegt damit eine Handbreit unter der Hoehe, ab der die Regeln treffen (Gegner.Oben).
         var offen = g.Aus || g.Blickt is Riesenauge.Offen or Riesenauge.Schuettelt;
-        var oben = n.Position + new Vector3(0, g.Halb - 0.16f, 0);
         _klappe!.Visible = n.Visible && !offen;
-        _klappe.Position = oben;
+        _klappe.Position = n.Position + new Vector3(0, g.Halb - 0.54f, 0);
         var heiss = g.Blickt == Riesenauge.Heiss;
         ((ShaderMaterial)_klappe.MaterialOverride).SetShaderParameter("hell", heiss ? 0.5f + (0.9f * (1 - (g.Klappe / (float)_werte.KlappeLeben))) + (0.25f * MathF.Sin(_zeit * 8)) : 0.05f);
         _knopf!.Visible = n.Visible && offen && !g.Aus;
-        SchalterZeigen(oben, 0, g is { Aus: false, Blickt: Riesenauge.Offen });
+        SchalterZeigen(n.Position + new Vector3(0, g.Halb - 0.5f, 0), 0, g is { Aus: false, Blickt: Riesenauge.Offen });
     }
 
     /// <summary>Strahl des Riesenauges: erst eine duenne flackernde Linie zu der Stelle, an der er beginnt, dann der volle Strahl; am Boden ein heller Fleck.</summary>
@@ -173,7 +173,8 @@ public sealed partial class Neustart
     /// <summary>Misst je Ereignis, wie lange die Regeln stehen (ms) und wie weit die Kamera ausschlaegt (cm); <c>Karte</c> und <c>Zelle</c> sind die Gegenprobe.</summary>
     private void TrefferMerken(Was was)
     {
-        if (_trefferprobe && was is Was.Kopfsprung or Was.Getroffen or Was.RieseTreffer or Was.RiesePrallt or Was.RieseAus or Was.Explosion or Was.GegnerTreffer or Was.KlappeAuf or Was.Karte or Was.Zelle)
+        if (_trefferprobe && was is Was.Kopfsprung or Was.Getroffen or Was.RieseTreffer or Was.RiesePrallt or Was.RieseAus or Was.Explosion or Was.GegnerTreffer or Was.KlappeAuf or Was.Bricht or Was.Stampfer or Was.Presse or Was.Strahl or Was.StrahlLaedt
+            or Was.RieseWach or Was.RieseScharrt or Was.Ziel or Was.Karte or Was.Zelle)
         {
             // zwei Ereignisse im selben Bild (letzter Treffer, dann aus): es zaehlt nur das zweite. Gegenproben nur bei ruhiger Kamera
             if (_trefferSeit <= 0)
