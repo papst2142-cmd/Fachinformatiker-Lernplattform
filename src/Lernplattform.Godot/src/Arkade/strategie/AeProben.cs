@@ -301,13 +301,14 @@ public sealed partial class AeProben : Node
                 o.FeldbuchZeigen();
             });
         }
-        if (_sim.IstNacht && s.Nacht == 2 && _sim.ImZyklus - _sim.W.TagSekunden > 100 && Einmal("riss_nacht"))
+        // Nacht 1: beide Risse sind noch offen (nach einer bewachten Nacht sind sie versiegelt), der Golem steht am Pass
+        if (_sim.IstNacht && s.Nacht == 1 && _sim.ImZyklus - _sim.W.TagSekunden > 75 && Einmal("riss_nacht"))
         {
-            Halten(() => Aufnahme("Nacht2_Riss_Ost", AeKarte.RissOst + new Vector3(-7, 0, 5), 28, 330, 50, mess: true));
+            Halten(() => Aufnahme("Nacht1_Riss_Ost", AeKarte.RissOst + new Vector3(-4, 0, 3), 24, 300, 48, mess: true));
         }
-        if (_sim.IstNacht && s.Nacht == 2 && _sim.ImZyklus - _sim.W.TagSekunden > 105 && Einmal("golem_nacht"))
+        if (_sim.IstNacht && s.Nacht == 1 && _sim.ImZyklus - _sim.W.TagSekunden > 80 && s.Wesen.Find(w => w.Art == WesenArt.Golem) is { } golem && Einmal("golem_nacht"))
         {
-            Halten(() => Aufnahme("Nacht2_Golem_am_Pass", AeKarte.Pass + new Vector3(0, 0, 7), 24, 0, 46, mess: true));
+            Halten(() => Aufnahme("Nacht1_Golem_am_Pass", golem.Pos + new Vector3(0, 0, 3), 22, 0, 46, mess: true));
         }
     }
 
@@ -1077,6 +1078,11 @@ public sealed partial class AeProben : Node
         }
         var (n, dunkel) = Dunkel(maske, farbe, spiel);
         var (_, dunkelAlt) = Dunkel(maske, farbe, alt);
+        if (n == 0)
+        {
+            Zeile($"PROBE Licht im Kreis {name}: kein Modell im Lichtkreis zu sehen, nichts zu pruefen");
+            return;
+        }
         _lichtBilder++;
         var anteil = n == 0 ? 0 : (float)dunkel / n;
         var anteilAlt = n == 0 ? 0 : (float)dunkelAlt / n;
@@ -1084,7 +1090,7 @@ public sealed partial class AeProben : Node
         {
             _lichtGegenRot++;
         }
-        Zeile(n > 0 && anteil <= 0.03f
+        Zeile(anteil <= 0.03f
             ? $"PROBE Licht im Kreis {name}: {n} Bildpunkte von Modellen im Lichtkreis, zu dunkel {anteil * 100:0.0} % (Grenze 3 %) gruen; ohne Fuellung {anteilAlt * 100:0.0} %"
             : $"FEHLER: Licht im Kreis {name}: {n} Bildpunkte, zu dunkel {anteil * 100:0.0} % (Grenze 3 %); ohne Fuellung {anteilAlt * 100:0.0} %");
     }

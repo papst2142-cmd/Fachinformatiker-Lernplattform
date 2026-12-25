@@ -141,11 +141,14 @@ public sealed partial class AeOberflaeche : CanvasLayer
             streifen.AddChild(p);
             return p;
         }
-        wurzel.AddChild(p);
-        p.SetAnchorsPreset(ort);
-        p.GrowHorizontal = ort is Control.LayoutPreset.CenterLeft ? Control.GrowDirection.End : Control.GrowDirection.Both;
-        p.GrowVertical = ort == Control.LayoutPreset.CenterBottom ? Control.GrowDirection.Begin : ort == Control.LayoutPreset.CenterTop ? Control.GrowDirection.End : Control.GrowDirection.Both;
-        p.Position += versatz;
+        // links mittig: ein Streifen ueber die ganze Hoehe am linken Rand, die Tafel senkrecht mittig darin. Frei mit Anker „links Mitte“
+        // lag die Tafel der Forschenden ausserhalb des Bildes (in keinem Bild von AEA-8 zu sehen; gefunden mit dem Rueckruf-Beleg, AE-33)
+        var links = new CenterContainer { MouseFilter = Control.MouseFilterEnum.Ignore };
+        wurzel.AddChild(links);
+        links.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.LeftWide);
+        links.GrowHorizontal = Control.GrowDirection.End;
+        (links.OffsetLeft, links.OffsetTop, links.OffsetBottom) = (versatz.X, versatz.Y, versatz.Y);
+        links.AddChild(p);
         return p;
     }
 
@@ -532,7 +535,7 @@ public sealed partial class AeOberflaeche : CanvasLayer
     {
         foreach (var f in _flaechen.Where(f => f.IsVisibleInTree()))
         {
-            yield return (f == _auswahl ? "unten" : f == _bauTafel ? "Bauen" : f == _helden.GetParent() ? "Forschende" : f.GetParent() is CenterContainer ? "oben" : "Tafel", f.GetGlobalRect());
+            yield return (f == _auswahl ? "unten" : f == _bauTafel ? "Bauen" : f == _helden.GetParent() ? "Forschende" : f == _vorrat.GetParent().GetParent() ? "oben" : "Tafel", f.GetGlobalRect());
         }
         if (_meldung.Visible)
         {
