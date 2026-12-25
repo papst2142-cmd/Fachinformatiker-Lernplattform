@@ -157,12 +157,6 @@ public sealed partial class Neustart
         _sperre = 0;
         var i = _lauf.Schritte / Griffe.Schritte;
         var g = i < _griffe.Length ? Griffe.Lesen(_lauf, _griffe[i] - '0', _lauf.Schritte % Griffe.Schritte) : new Eingabe(1, false, false, false, false, false);
-        if (i == _griffe.Length + 30 && _trefferprobe)
-        {
-            // der Durchlauf ist zu Ende und das Ziel nicht erreicht
-            _trefferprobe = false;
-            ProbeEnde();
-        }
         void Taste(Key k, bool an)
         {
             if (_gedrueckt.GetValueOrDefault(k) != an)

@@ -7,8 +7,6 @@ namespace Lernplattform.GodotSpiel.Arkade;
 /// mit niedrigem Vorrang anstehen (die Grafik uebersetzt kurz nach dem Start ihre Shader im Hintergrund): Fenster weg, Programm noch da.
 /// Deshalb nichts mehr zeichnen (sonst kommen im letzten Bild neue Auftraege dazu), einen eigenen Auftrag hinten anstellen und auf ihn
 /// warten, dann ist die Schlange leer.
-/// Dazu raeumt .NET vorher seine weggeworfenen Godot-Dinge auf (jedes Tasten- und Mausereignis ist eines): Laeuft der Aufraeumer erst, wenn
-/// Godot schon abbaut, greift er in freigegebenen Speicher und das Programm stuerzt beim Beenden ab.
 /// </summary>
 public static class ArkadeEnde
 {
@@ -17,8 +15,6 @@ public static class ArkadeEnde
         RenderingServer.RenderLoopEnabled = false;
         var letzter = WorkerThreadPool.AddTask(Callable.From(() => { }), highPriority: false, description: "ArkadeEnde");
         WorkerThreadPool.WaitForTaskCompletion(letzter);
-        GC.Collect();
-        GC.WaitForPendingFinalizers();
         baum.Quit();
     }
 }
