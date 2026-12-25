@@ -68,13 +68,14 @@
   {"art": "pult", "x": 5, "y": 0},
   {"art": "waffe", "x": 17, "y": 0, "nr": 2},
   {"art": "pult", "x": 30.5, "y": 0},
-  {"art": "karte", "x": 51.5, "y": -5, "text": "Seit gestern leuchtet nur noch das Rote. Der Reaktor läuft auf voller Kraft. Aber für wen?"},
+  {"art": "karte", "x": 51.5, "y": -5},
   {"art": "pult", "x": 65, "y": 0},
-  {"art": "karte", "x": 128.5, "y": -5, "text": "Ping hat heute mitten im Satz aufgehört und zur Tür geschaut. Als hätte ihn jemand gerufen."},
+  {"art": "karte", "x": 128.5, "y": -5},
   {"art": "pult", "x": 148, "y": 0},
-  {"art": "karte", "x": 169.4, "y": 4.6, "text": "Rechnung für einen Ring aus Stahl, zwölf Meter Umfang. Unterschrift: N. Verwendung: Null."},
+  {"art": "karte", "x": 169.4, "y": 4.6},
   {"art": "truhe", "x": 174.5, "y": 0},
   {"art": "pult", "x": 187, "y": 0},
+  {"art": "wissen", "x": 115.5, "y": -2.4},
   {"art": "schalter", "x": 225, "y": 0}
  ],
  "zellen": [
@@ -96,7 +97,7 @@
   {"x": 215, "y": 0.8, "anzahl": 4, "dx": 1, "dy": 0}
  ],
  "sprueche": [
-  {"wer": "Dr. Nachtweih", "text": "Ohne Licht siehst du nichts. Und NULL sieht dich.", "dauer": 3.8, "nach": "pult2", "holo": 26.5},
-  {"wer": "Ping", "text": "Da ruft jemand. Er kennt meinen Namen.", "dauer": 3.4, "x": 91}
+  {"dauer": 3.8, "nach": "pult2", "holo": 26.5},
+  {"dauer": 3.4, "x": 91}
  ]
 }

@@ -54,13 +54,14 @@
  ],
  "dinge": [
   {"art": "pult", "x": 5, "y": 0},
-  {"art": "karte", "x": 49.4, "y": 4.6, "text": "Der Nebel ist kein Fehler. Farne mögen das. Der Nebel bleibt! Die Gärtnerei."},
+  {"art": "karte", "x": 49.4, "y": 4.6},
   {"art": "pult", "x": 56, "y": 0},
   {"art": "pult", "x": 105, "y": 5},
-  {"art": "karte", "x": 118, "y": 8.6, "text": "Ping hat heute dreimal einen Balken abgefangen, der mich getroffen hätte. Danach hat er sich entschuldigt."},
+  {"art": "karte", "x": 118, "y": 8.6},
   {"art": "pult", "x": 132, "y": 3},
-  {"art": "karte", "x": 159.6, "y": 4.4, "text": "Neue Anweisung von N.: Die Augen sollen zuerst auf den Kleinen schießen."},
+  {"art": "karte", "x": 159.6, "y": 4.4},
   {"art": "truhe", "x": 178.4, "y": 4.6},
+  {"art": "wissen", "x": 103.5, "y": 8.6},
   {"art": "schalter", "x": 222, "y": 0}
  ],
  "zellen": [
@@ -80,7 +81,7 @@
   {"x": 216, "y": 0.8, "anzahl": 3, "dx": 1, "dy": 0}
  ],
  "sprueche": [
-  {"wer": "Dr. Nachtweih", "text": "Der Kleine lebt noch? Dann zielt auf den Kleinen!", "dauer": 3.5, "nach": "pult2", "holo": 59},
-  {"wer": "Ping", "text": "Die meinen mich! Ich halte das aus. Glaube ich.", "dauer": 3.2, "x": 62.5}
+  {"dauer": 3.5, "nach": "pult2", "holo": 59},
+  {"dauer": 3.2, "x": 62.5}
  ]
 }

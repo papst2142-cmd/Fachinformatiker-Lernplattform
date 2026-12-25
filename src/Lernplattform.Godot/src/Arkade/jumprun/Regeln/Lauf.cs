@@ -14,6 +14,7 @@ public enum Was
     Bemerkt, Presse, Abprall, RieseWach, RieseScharrt, RieseRennt, RiesePrallt, RieseTreffer, RieseAus,
     StrahlLaedt, Strahl, AugeSinkt, KlappeTreffer, KlappeAuf, PingGetroffen,
     Dampf, PingGestoert, PingFrei, KolossHebt, KolossStampft, BeinTreffer, KolossKniet, ArmZielt, ArmSchlaegt, SicherungAus, NullAus,
+    Wissen,
 }
 
 /// <summary>Was im letzten Schritt geschah (fuer Bild und Ton).</summary>
@@ -132,6 +133,9 @@ public sealed partial class Lauf
     public int Blick = 1;
     public bool AmBoden, ZielHoch;
     public int Herzen, HerzenMax, AnzahlZellen, Karten, Abgeschaltet;
+
+    /// <summary>Das Wissens-Tablet dieses Levels ist aufgehoben.</summary>
+    public bool Wissen;
     public float Schutz;
     public int WaffeNr = -1;
     private bool[] _waffen;
@@ -193,6 +197,17 @@ public sealed partial class Lauf
     /// <summary>Laufender Spruch und Restzeit.</summary>
     public int SpruchNr = -1;
     public float SpruchRest;
+
+    /// <summary>
+    /// Welche Blase zu sehen ist, -1 = keine. Sie bleibt nach dem Spruch so lange stehen, bis man sie in Ruhe lesen konnte (14 Zeichen je Sekunde), und geht
+    /// sofort, wenn der naechste Spruch kommt. Das ist nur fuers Lesen: wie lange das Dauerfeuer ruht und wer wen unterbrechen darf, haengt weiter nur an
+    /// <see cref="SpruchNr"/> und der Dauer aus der Level-Datei, gespielte Wege bleiben gleich.
+    /// </summary>
+    public int BlaseNr = -1;
+    public float BlaseRest;
+
+    /// <summary>Lesezeit einer Blase: wenigstens die Sprechzeit, sonst 14 Zeichen je Sekunde und eine halbe Sekunde zum Hinsehen.</summary>
+    public static float Lesezeit(Spruch s) => Math.Max(s.Dauer, s.Text.Length / 14f + 0.5f);
 
     public int LetztesPult = -1;
     public int Schritte;
@@ -682,6 +697,13 @@ public sealed partial class Lauf
     // ---------- Pulte, Kisten, Dinge ----------
 
     /// <summary>Das Ding vor der Figur, das auf die Aktion wartet, sonst -1.</summary>
+    /// <summary>
+    /// Ruhe zum Lesen eines Tablets (Plan JR-16): kein wacher Roboter in Sichtweite, kein grosser Gegner in der Naehe und niemand spricht.
+    /// Minen und Sicherungen stoeren nicht, sie bewegen sich nicht.
+    /// </summary>
+    public bool Ruhe => !(BlaseNr >= 0 && Level.Sprueche[BlaseNr].Wer.Length > 0)
+        && !Gegner.Any(g => !g.Aus && g.IstRoboter && Math.Abs(g.X - X) < (g.IstGross ? 24 : Werte.Sicht + 3) && Math.Abs(g.Y - Y) < (g.IstGross ? 14 : 7));
+
     public int DingHier()
     {
         for (var i = 0; i < Level.Dinge.Count; i++)
@@ -746,7 +768,7 @@ public sealed partial class Lauf
         for (var i = 0; i < Level.Dinge.Count; i++)
         {
             var d = Level.Dinge[i];
-            if (DingFertig[i] || d.Art is not ("waffe" or "karte") || !Nah(d.X, d.Y + 0.5f, 0.5f))
+            if (DingFertig[i] || d.Art is not ("waffe" or "karte" or "wissen") || !Nah(d.X, d.Y + 0.5f, 0.5f))
             {
                 continue;
             }
@@ -758,6 +780,11 @@ public sealed partial class Lauf
                 _waffen[d.Nr] = true;
                 Melden(Was.Waffe, d.X, d.Y, i);
                 Ausloesen("waffe");
+            }
+            else if (d.Art == "wissen")
+            {
+                Wissen = true;
+                Melden(Was.Wissen, d.X, d.Y, i);
             }
             else
             {
@@ -802,6 +829,10 @@ public sealed partial class Lauf
         if (SpruchNr >= 0 && (SpruchRest -= Dt) <= 0)
         {
             SpruchNr = -1;
+        }
+        if (BlaseNr >= 0 && (BlaseRest -= Dt) <= 0)
+        {
+            BlaseNr = -1;
         }
         for (var i = 0; i < Level.Sprueche.Count; i++)
         {
@@ -849,6 +880,7 @@ public sealed partial class Lauf
         _spruchWar[i] = true;
         SpruchNr = i;
         SpruchRest = Level.Sprueche[i].Dauer;
+        (BlaseNr, BlaseRest) = (i, Lesezeit(Level.Sprueche[i]));
         Melden(Was.Spruch, X, Y, i);
     }
 

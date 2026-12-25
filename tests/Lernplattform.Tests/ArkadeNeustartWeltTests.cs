@@ -13,7 +13,8 @@ public sealed class ArkadeNeustartWeltTests
     private static readonly string Daten = Path.Combine(Pfade.Wurzel, "tests", "Lernplattform.Tests", "Testdaten", "arkade_neustart");
     private static readonly Werte W = Werte.Lesen(File.ReadAllText(Path.Combine(Ordner, "werte.json")));
     private static readonly Reihe Folge = Reihe.Lesen(File.ReadAllText(Path.Combine(Ordner, "level", "reihe.json")));
-    private static readonly Dictionary<string, Level> Alle = Folge.MitBonus.ToDictionary(k => k, k => Level.Lesen(File.ReadAllText(Path.Combine(Ordner, "level", k + ".json"))));
+    private static readonly Texte Woerter = Texte.Lesen(File.ReadAllText(Path.Combine(Ordner, "texte.json")));
+    private static readonly Dictionary<string, Level> Alle = Folge.MitBonus.ToDictionary(k => k, k => Woerter.Einsetzen(k, Level.Lesen(File.ReadAllText(Path.Combine(Ordner, "level", k + ".json")))));
     private static readonly Level Leer = new() { Name = "Test", StartX = 0, StartY = 0, Abgrund = -7, Boeden = [new(-50, 200, 0)] };
 
     public static TheoryData<string> Kennungen => [.. Folge.MitBonus];
@@ -136,6 +137,133 @@ public sealed class ArkadeNeustartWeltTests
         }
     }
 
+    /// <summary>
+    /// Plan JR-16: in jedem Level (auch Bonus und Finale) genau ein Wissens-Tablet, vom Boden davor zu holen, ohne Treffer; Gegenprobe acht Meter
+    /// hoeher nicht. Es liegt nie im Kampfraum eines grossen Gegners (zwischen seinen Waenden bzw. im Kernraum).
+    /// </summary>
+    [Theory]
+    [MemberData(nameof(Kennungen))]
+    public void Wissen_IstZuHolen_UndNieImKampfraum(string kennung)
+    {
+        var level = Alle[kennung];
+        var wissen = Assert.Single(level.Dinge, d => d.Art == "wissen");
+        Assert.NotNull(Suche(wissen));
+        Assert.Null(Suche(wissen with { Y = wissen.Y + 8 }));
+        Assert.True(wissen.Text.Length > 40 && wissen.Titel.Length > 3, "Wissens-Tablet ohne Text");
+        Assert.DoesNotContain(level.Gegner.Where(g => g.Art is "riese" or "riesenauge" or "koloss"), g => wissen.X > g.Von - 4 && wissen.X < g.Bis + 4);
+        Assert.DoesNotContain(level.Orte.Where(o => o.Art is "kern" or "torhalle" or "kuppel" or "verlade"), o => wissen.X > o.Von && wissen.X < o.Bis);
+
+        int[]? Suche(Ding k)
+        {
+            var l = new Lauf(level with { Dinge = [k], Gegner = [], Sperren = [.. level.Sperren.Where(s => s.Art == "balken")] }, W);
+            l.X = k.X < level.StartX ? level.StartX : level.Boeden.Where(b => b.Von < k.X - 3).Select(b => Math.Min(b.Bis - 0.5f, k.X - 3)).Max();
+            l.Y = level.Boeden.Where(b => l.X > b.Von && l.X < b.Bis).Max(b => b.Y);
+            return ArkadeNeustartSuche.Suchen(l, 80, 12, out _, false, k);
+        }
+    }
+
+    /// <summary>
+    /// Weisung ARK-24: alle Woerter stehen nur in <c>texte.json</c>. Die Level-Dateien nennen weder Text noch Sprecher, die Zahl der Saetze, Tablets und
+    /// Wissens-Tablets passt, je Bild ein Satz, das Einsatzbuch steht genau am Ende jeder Welt, Wissen hat hoechstens zwei Saetze und nennt keine Taste.
+    /// Gegenprobe: ein Satz zu wenig ist ein klarer Fehler.
+    /// </summary>
+    [Fact]
+    public void Texte_StehenNurInDerTextdatei_UndPassen()
+    {
+        foreach (var k in Folge.MitBonus)
+        {
+            // nur die Starttafel mit den Tasten (1-1) behaelt ihre Beschriftung in der Level-Datei, sie gehoert nicht zur Geschichte
+            using var roh = System.Text.Json.JsonDocument.Parse(File.ReadAllText(Path.Combine(Ordner, "level", k + ".json")));
+            foreach (var liste in new[] { "dinge", "sprueche" })
+            {
+                Assert.All(roh.RootElement.GetProperty(liste).EnumerateArray(), e => Assert.False(e.TryGetProperty("text", out _) || e.TryGetProperty("wer", out _), $"{k} {liste}: {e}"));
+            }
+        }
+        var bilder = Path.Combine(Ordner, "grafik", "bilder");
+        Assert.Equal(Directory.GetFiles(bilder, "anfang*.jpg").Length, Woerter.Anfang.Count);
+        Assert.Equal(Directory.GetFiles(bilder, "schluss*.jpg").Length, Woerter.Schluss.Count);
+        Assert.Equal(2, Woerter.NachSchluss.Count);
+        Assert.True(Woerter.Titel.Length > 20);
+        // das Finale hat statt eines Einsatzbuch-Eintrags den Schluss
+        Assert.Equal(Folge.Welten.Select(w => w.Level[^1]).Where(k => k != "Finale").Order(), Folge.MitBonus.Where(k => Woerter.Von(k).Einsatzbuch.Length > 0).Order());
+        Assert.Equal(16, Folge.MitBonus.Count(k => Woerter.Von(k).Wissen is not null));
+        string[] namen = ["Leertaste", "Esc", "Maustaste", "Mausrad", "Stick", "Start", .. ArkadeBelegung.Aufgaben.SelectMany(a => a.Tasten.Append(a.Knopf))];
+        var wissen = Folge.MitBonus.Select(k => Woerter.Von(k).Wissen!).Concat(Woerter.NachSchluss).ToList();
+        Assert.All(wissen, w => Assert.InRange(System.Text.RegularExpressions.Regex.Matches(w.Text, @"[.!?](\s|$)").Count, 1, 2));
+        Assert.All(wissen.Select(w => w.Text).Concat(Woerter.Anfang).Concat(Woerter.Schluss), t => Assert.False(ArkadeBelegung.NenntTaste(t, namen), t));
+        Assert.DoesNotContain(Woerter.Anfang, s => s.Contains("NULL", StringComparison.Ordinal) || s.Contains("Nachtweih", StringComparison.Ordinal));
+        var falsch = Woerter with { Level = new Dictionary<string, LevelTexte>(Woerter.Level) { ["1-1"] = Woerter.Von("1-1") with { Sprueche = [] } } };
+        Assert.Throws<FormatException>(() => falsch.Einsetzen("1-1", Level.Lesen(File.ReadAllText(Path.Combine(Ordner, "level", "1-1.json")))));
+    }
+
+    /// <summary>
+    /// Wissens-Tablet aufheben: merkt der Lauf und der Fortschritt, zaehlt aber nicht als Geschichts-Tablet (nicht fuers Bonuslevel, E1 JR-16).
+    /// Ein alter Spielstand ohne den Eintrag laedt mit „nicht gefunden“.
+    /// </summary>
+    [Fact]
+    public void Wissen_WirdGemerkt_UndZaehltNichtFuersBonuslevel()
+    {
+        var l = new Lauf(Leer with { Dinge = [new("wissen", 2, 0, Text: "Test", Titel: "T"), new("karte", 4, 0, Text: "Notiz"), new("schalter", 30, 0)] }, W);
+        var was = Laufen(l, 1.5f, 1);
+        Assert.Contains(Was.Wissen, was);
+        Assert.True(l.Wissen);
+        Assert.Equal(1, l.Karten);
+        var f = new Fortschritt().Mit("1-1", l);
+        Assert.True(f.Von("1-1").Wissen);
+        Assert.Equal([0], f.Von("1-1").Karten);
+        Assert.False(Fortschritt.Lesen("""{"level":{"1-1":{"geschafft":true,"karten":[0]}}}""").Von("1-1").Wissen);
+        Assert.True(Fortschritt.Lesen(f.Schreiben()).Von("1-1").Wissen);
+        var ohne = new Lauf(Leer with { Dinge = [new("karte", 4, 0, Text: "Notiz"), new("schalter", 30, 0)] }, W);
+        Laufen(ohne, 1.5f, 1);
+        Assert.False(ohne.Wissen);
+    }
+
+    /// <summary>
+    /// Ruhe zum Lesen (E1 JR-16): ein Tablet geht nie auf, solange ein wacher Roboter in Sichtweite ist oder jemand spricht. Gegenprobe: abgeschaltet,
+    /// weit weg oder nur Minen ist Ruhe.
+    /// </summary>
+    [Fact]
+    public void Ruhe_NurOhneKampfUndOhneSpruch()
+    {
+        Assert.True(new Lauf(Leer, W).Ruhe);
+        Assert.False(new Lauf(Leer with { Gegner = [new("krabbler", 6, 10, 0)] }, W).Ruhe);
+        Assert.True(new Lauf(Leer with { Gegner = [new("krabbler", 60, 70, 0)] }, W).Ruhe);
+        Assert.True(new Lauf(Leer with { Gegner = [new("mine", 5, 5, 0)] }, W).Ruhe);
+        var aus = new Lauf(Leer with { Gegner = [new("krabbler", 6, 10, 0)] }, W);
+        aus.Gegner[0].Aus = true;
+        Assert.True(aus.Ruhe);
+        var spricht = new Lauf(Leer with { Dinge = [new("pult", 0.5f, 0)], Sprueche = [new("Ping", "Hallo", 3, Nach: "pult1")] }, W);
+        spricht.Schritt(new(0, false, false, false, true, false));
+        Laufen(spricht, 0.3f);
+        Assert.True(spricht.SpruchNr >= 0);
+        Assert.False(spricht.Ruhe);
+    }
+
+    /// <summary>
+    /// Lange Saetze bleiben stehen, bis man sie lesen konnte (14 Zeichen je Sekunde), auch wenn die Sprechzeit aus der Level-Datei kuerzer ist. Das Dauerfeuer
+    /// ruht trotzdem nur die Sprechzeit, damit gespielte Wege gleich bleiben.
+    /// </summary>
+    [Fact]
+    public void Blase_BleibtZumLesen_FeuerRuhtNurDieSprechzeit()
+    {
+        var lang = new string('a', 70);
+        var l = new Lauf(Leer with { Dinge = [new("pult", 0.5f, 0)], Sprueche = [new("Ping", lang, 3, Nach: "pult1"), new("Ping", "Kurz", 3, X: 50)] }, W);
+        Assert.Equal(5.5f, Lauf.Lesezeit(l.Level.Sprueche[0]), 3);
+        Assert.Equal(3f, Lauf.Lesezeit(l.Level.Sprueche[1]), 3);
+        l.Schritt(new(0, false, false, false, true, false));
+        Laufen(l, 3.2f);
+        Assert.Equal(-1, l.SpruchNr);
+        Assert.Equal(0, l.BlaseNr);
+        // das Feuer ruht hier nur noch, weil man am Pult steht, nicht mehr wegen des Spruchs
+        Assert.Equal(l.DingHier() >= 0, l.FeuerRuht);
+        Assert.False(l.Ruhe);
+        Laufen(l, 2.5f);
+        Assert.Equal(-1, l.BlaseNr);
+        Assert.True(l.Ruhe);
+        // alle Saetze im Spiel sind in ihrer Lesezeit lesbar und keine Blase steht laenger als 7 Sekunden
+        Assert.All(Alle.Values.SelectMany(v => v.Sprueche), s => Assert.InRange(Lauf.Lesezeit(s), s.Dauer, 7f));
+    }
+
     /// <summary>Die Orte liegen luecklos hintereinander, vom Anfang bis zum Hauptschalter; der letzte ist die Kanzel mit dem Schalter.</summary>
     [Theory]
     [MemberData(nameof(Kennungen))]
@@ -188,7 +316,8 @@ public sealed class ArkadeNeustartWeltTests
     public void Nachtweih_StehtFreiAufFestemBoden(string kennung)
     {
         var l = Alle[kennung];
-        Assert.All(l.Sprueche, s => Assert.Equal(s.Wer == "Dr. Nachtweih", s.Holo is not null));
+        // bis 1-4 heisst er noch „Fremder“ (Geschichte JR-15, Nico ARK-20 Antwort 3)
+        Assert.All(l.Sprueche, s => Assert.Equal(s.Wer is "Dr. Nachtweih" or "Fremder", s.Holo is not null));
         Assert.All(l.Sprueche.Where(s => s.Holo is not null), s =>
         {
             var x = s.Holo!.Value;

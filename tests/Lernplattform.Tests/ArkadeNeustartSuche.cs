@@ -35,7 +35,7 @@ internal static class ArkadeNeustartSuche
                     neu[i] = new(l, alt[i / griffe], i % griffe);
                 }
             });
-            if (Array.Find(neu, s => s is not null && (karte is null ? s.Lauf.Geschafft : s.Lauf.Karten > start.Karten)) is { } ziel)
+            if (Array.Find(neu, s => s is not null && (karte is null ? s.Lauf.Geschafft : karte.Art == "wissen" ? s.Lauf.Wissen : s.Lauf.Karten > start.Karten)) is { } ziel)
             {
                 weit = ziel.Lauf.X;
                 var weg = new List<int>();

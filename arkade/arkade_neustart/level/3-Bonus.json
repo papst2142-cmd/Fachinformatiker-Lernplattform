@@ -46,6 +46,7 @@
   {"x": 138, "y": 0, "hoehe": 3.6, "takt": 2.4, "an": 0.9, "start": 1.2}
  ],
  "dinge": [
+  {"art": "wissen", "x": 103.0, "y": 4.8},
   {"art": "schalter", "x": 176, "y": 0}
  ],
  "zellen": [
@@ -66,6 +67,6 @@
   {"x": 156, "y": 0.8, "anzahl": 12, "dx": 1, "dy": 0}
  ],
  "sprueche": [
-  {"wer": "Ping", "text": "Schichtwechsel! Damals rannte man hier um die Wette zum Abendbrot.", "dauer": 3.6, "x": 3}
+  {"dauer": 3.6, "x": 3}
  ]
 }

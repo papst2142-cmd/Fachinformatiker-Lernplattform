@@ -183,10 +183,11 @@ public sealed record Sperre(string Art, float Von, float Bis, float Unten, float
 /// <param name="Salve">So viele Schuesse gibt er nach einer Ankuendigung kurz hintereinander ab.</param>
 public sealed record GegnerAngabe(string Art, float Von, float Bis, float Y, bool Schiesst = true, bool Hoch = false, bool Jagt = false, string Gruppe = "", int Salve = 1, bool AufPing = false, int Leben = 0, string Weg = "");
 
-/// <param name="Art"><c>pult</c>, <c>schalter</c> (Ziel), <c>ping</c>, <c>waffe</c>, <c>karte</c>, <c>truhe</c>.</param>
+/// <param name="Art"><c>pult</c>, <c>schalter</c> (Ziel), <c>ping</c>, <c>waffe</c>, <c>karte</c> (Geschichts-Tablet), <c>wissen</c> (Wissens-Tablet), <c>truhe</c>.</param>
 /// <param name="Nr">Welche Waffe hier liegt.</param>
-/// <param name="Text">Nur Karten: die Notiz darauf, zu lesen nach dem Level und in der Auswahl.</param>
-public sealed record Ding(string Art, float X, float Y, int Nr = 0, string Text = "");
+/// <param name="Text">Nur Tablets: der Text darauf, kommt aus <see cref="Texte"/>; geht beim Aufheben auf und ist spaeter im Einsatzbuch nachzulesen.</param>
+/// <param name="Titel">Nur Wissens-Tablets: die Ueberschrift.</param>
+public sealed record Ding(string Art, float X, float Y, int Nr = 0, string Text = "", string Titel = "");
 
 public sealed record Zellen(float X, float Y, int Anzahl, float Dx = 1, float Dy = 0);
 
@@ -199,4 +200,5 @@ public sealed record Schild(float X, float Y, SchildZeile[] Zeilen, float Breite
 
 /// <summary>Ein kurzer Satz, der beim Vorbeilaufen (<c>X</c>) oder nach einem Ereignis (<c>Nach</c>, z. B. <c>pult1</c>) kommt.</summary>
 /// <param name="Holo">Hier (x) steht der Sprecher so lange als Hologramm; null = nur Text.</param>
+/// <param name="Wer">Kommt wie <paramref name="Text"/> aus <see cref="Texte"/>, die Level-Datei nennt nur Zeitpunkt und Dauer.</param>
 public sealed record Spruch(string Wer, string Text, float Dauer, float? X = null, string Nach = "", float? Holo = null);

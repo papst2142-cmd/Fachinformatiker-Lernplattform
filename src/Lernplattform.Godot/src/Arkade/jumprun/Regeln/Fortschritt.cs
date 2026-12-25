@@ -24,6 +24,9 @@ public sealed record Welt(string Name, IReadOnlyList<string> Level, string Licht
 public sealed record LevelStand(bool Geschafft = false, float Bestzeit = 0, int Zellen = 0)
 {
     public IReadOnlyList<int> Karten { get; init; } = [];
+
+    /// <summary>Das Wissens-Tablet des Levels ist gefunden (aeltere Spielstaende: nein).</summary>
+    public bool Wissen { get; init; }
 }
 
 /// <summary>
@@ -63,6 +66,7 @@ public sealed record Fortschritt
             Bestzeit = alt.Geschafft ? Math.Min(alt.Bestzeit, l.Zeit) : l.Zeit,
             Zellen = Math.Max(alt.Zellen, l.AnzahlZellen),
             Karten = [.. alt.Karten.Union(karten).Order()],
+            Wissen = alt.Wissen || l.Wissen,
         };
         return this with
         {

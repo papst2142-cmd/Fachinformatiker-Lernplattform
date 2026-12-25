@@ -58,13 +58,14 @@
  ],
  "dinge": [
   {"art": "pult", "x": 5, "y": 0},
-  {"art": "karte", "x": 40, "y": 3.4, "text": "Windstärke 9 im Kanal. Meine Mütze ist jetzt vermutlich am anderen Ende der Station."},
+  {"art": "karte", "x": 40, "y": 3.4},
   {"art": "pult", "x": 50, "y": 0},
-  {"art": "karte", "x": 90.9, "y": 9.2, "text": "Test: Ping soll einen Eindringling melden. Er hat ihm Tee gebracht. Ungeeignet. N."},
+  {"art": "karte", "x": 90.9, "y": 9.2},
   {"art": "pult", "x": 100.6, "y": 3},
   {"art": "pult", "x": 153, "y": 3},
   {"art": "truhe", "x": 164.9, "y": 7.6},
-  {"art": "karte", "x": 145.6, "y": 8.4, "text": "Im Luftstrom fliegen ist verboten. Alle machen es."},
+  {"art": "karte", "x": 145.6, "y": 8.4},
+  {"art": "wissen", "x": 80.5, "y": 8.2},
   {"art": "schalter", "x": 212, "y": 3}
  ],
  "zellen": [
@@ -83,7 +84,7 @@
   {"x": 206, "y": 3.8, "anzahl": 3, "dx": 1, "dy": 0}
  ],
  "sprueche": [
-  {"wer": "Dr. Nachtweih", "text": "Ping habe ich weggeworfen. Er war zu freundlich.", "dauer": 3.5, "nach": "pult2", "holo": 46},
-  {"wer": "Ping", "text": "Zu freundlich? Das ist das Netteste, was er je gesagt hat.", "dauer": 4.5, "nach": "pult3"}
+  {"dauer": 3.5, "nach": "pult2", "holo": 46},
+  {"dauer": 4.5, "nach": "pult3"}
  ]
 }

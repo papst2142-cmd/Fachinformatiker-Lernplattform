@@ -82,15 +82,16 @@
  ],
  "dinge": [
   {"art": "pult", "x": 5, "y": 0},
-  {"art": "karte", "x": 31.5, "y": 0.6, "text": "Rohr 4 zischt. Rohr 5 zischt. Rohr 6 hat mich angezischt."},
+  {"art": "karte", "x": 31.5, "y": 0.6},
   {"art": "pult", "x": 51.5, "y": 0},
   {"art": "truhe", "x": 66.4, "y": 4.6},
   {"art": "pult", "x": 78, "y": 0},
-  {"art": "karte", "x": 116.8, "y": 6.2, "text": "Ping fragt, ob er böse werden kann. Ich habe gesagt: Wer das fragt, eher nicht."},
+  {"art": "karte", "x": 116.8, "y": 6.2},
   {"art": "pult", "x": 134, "y": 3},
   {"art": "pult", "x": 166, "y": 0},
-  {"art": "karte", "x": 185.4, "y": 4.6, "text": "NULL sperrt Türen, die ich nicht gesperrt habe. Sicher nur eine Kleinigkeit. N."},
+  {"art": "karte", "x": 185.4, "y": 4.6},
   {"art": "pult", "x": 198.5, "y": 0},
+  {"art": "wissen", "x": 105.5, "y": 6.6},
   {"art": "schalter", "x": 237, "y": 0}
  ],
  "zellen": [
@@ -109,7 +110,7 @@
   {"x": 232, "y": 0.8, "anzahl": 3, "dx": 1, "dy": 0}
  ],
  "sprueche": [
-  {"wer": "Ping", "text": "Er sagt, ich gehöre zu ihm. Was, wenn er recht hat?", "dauer": 4, "nach": "pult3"},
-  {"wer": "Dr. Nachtweih", "text": "NULL? Warum gehorchst du mir nicht?", "dauer": 3.4, "nach": "pult4", "holo": 122.8}
+  {"dauer": 4, "nach": "pult3"},
+  {"dauer": 3.4, "nach": "pult4", "holo": 122.8}
  ]
 }

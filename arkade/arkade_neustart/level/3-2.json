@@ -72,15 +72,16 @@
  ],
  "dinge": [
   {"art": "pult", "x": 5, "y": 0},
-  {"art": "karte", "x": 28.2, "y": 2.8, "text": "Bitte nicht auf die runden Dinger treten. Bitte auch nicht dagegen schießen, wenn ich danebenstehe."},
+  {"art": "karte", "x": 28.2, "y": 2.8},
   {"art": "pult", "x": 33, "y": 0},
-  {"art": "karte", "x": 43.4, "y": 4.6, "text": "Schaltplan Projekt 1 und Projekt 13: dieselbe Handschrift, derselbe Kern. Ping und NULL sind Geschwister."},
+  {"art": "karte", "x": 43.4, "y": 4.6},
   {"art": "pult", "x": 71, "y": -6},
-  {"art": "karte", "x": 95.4, "y": -1.4, "text": "Projekt 13 schläft nie und fragt nie. Ich nenne ihn NULL. Endlich einer, der zuhört. N."},
+  {"art": "karte", "x": 95.4, "y": -1.4},
   {"art": "pult", "x": 110, "y": -6},
   {"art": "truhe", "x": 123.9, "y": -12},
   {"art": "pult", "x": 147, "y": 0},
   {"art": "pult", "x": 168, "y": 0},
+  {"art": "wissen", "x": 38.0, "y": 4.0},
   {"art": "schalter", "x": 212, "y": 0}
  ],
  "zellen": [
@@ -100,7 +101,7 @@
   {"x": 204, "y": 0.8, "anzahl": 3, "dx": 1, "dy": 0}
  ],
  "sprueche": [
-  {"wer": "Ping", "text": "NULL und ich: dasselbe Bauteil. Ich wollte immer Geschwister haben.", "dauer": 4.8, "nach": "pult3"},
-  {"wer": "Dr. Nachtweih", "text": "Vorsicht, frisch verlegt. Das hier war einmal mein bestes Lager.", "dauer": 4, "nach": "pult2", "holo": 36.9}
+  {"dauer": 4.8, "nach": "pult3"},
+  {"dauer": 4, "nach": "pult2", "holo": 36.9}
  ]
 }

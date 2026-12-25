@@ -34,6 +34,7 @@
  "dinge": [
   {"art": "pult", "x": 5, "y": 0},
   {"art": "pult", "x": 37, "y": 0},
+  {"art": "wissen", "x": 40.0, "y": 3.6},
   {"art": "schalter", "x": 100, "y": 0}
  ],
  "zellen": [
@@ -43,7 +44,7 @@
   {"x": 89, "y": 0.8, "anzahl": 6, "dx": 1, "dy": 0}
  ],
  "sprueche": [
-  {"wer": "Dr. Nachtweih", "text": "NULL hat mich ausgesperrt. Mich! Seinen eigenen Erfinder!", "dauer": 4, "nach": "pult1", "holo": 11},
-  {"wer": "Ping", "text": "Er war immer allein im Dunkeln. Komm, wir machen ihm Licht.", "dauer": 4, "nach": "pult2"}
+  {"dauer": 4, "nach": "pult1", "holo": 11},
+  {"dauer": 4, "nach": "pult2"}
  ]
 }

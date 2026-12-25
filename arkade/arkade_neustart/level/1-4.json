@@ -38,11 +38,12 @@
   {"art": "riese", "von": 92, "bis": 131, "y": -5, "salve": 3}
  ],
  "dinge": [
-  {"art": "karte", "x": 26, "y": 3.4, "text": "Test 14: rennt los, trifft die Wand, steckt fest. Verbesserung: dickere Wand."},
-  {"art": "karte", "x": 41, "y": 5, "text": "Der Notschalter sitzt auf seinem Rücken. Bitte nicht weitersagen."},
+  {"art": "karte", "x": 26, "y": 3.4},
+  {"art": "karte", "x": 41, "y": 5},
   {"art": "pult", "x": 67, "y": 0},
-  {"art": "karte", "x": 84.5, "y": 2, "text": "Von hier oben sah man früher den Hafen leuchten."},
+  {"art": "karte", "x": 84.5, "y": 2},
   {"art": "pult", "x": 89, "y": 0},
+  {"art": "wissen", "x": 73.0, "y": 3.6},
   {"art": "schalter", "x": 152, "y": -5}
  ],
  "zellen": [
@@ -55,7 +56,7 @@
   {"x": 136, "y": -4.2, "anzahl": 6, "dx": 1, "dy": 0}
  ],
  "sprueche": [
-  {"wer": "Dr. Nachtweih", "text": "Hinter diesem Tor wartet mein größter Krabbler. Er hat noch nie verloren.", "dauer": 4, "nach": "pult2", "holo": 87.8},
-  {"wer": "Ping", "text": "Der ist ja riesig! Und schnell! Hoffentlich vergisst er zu bremsen.", "dauer": 4, "x": 94}
+  {"dauer": 4, "nach": "pult2", "holo": 87.8},
+  {"dauer": 4, "x": 94}
  ]
 }

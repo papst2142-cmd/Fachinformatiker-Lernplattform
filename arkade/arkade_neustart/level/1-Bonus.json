@@ -44,6 +44,7 @@
   {"x": 111, "y": 0, "hoehe": 7.2, "halb": 1.4, "tempo": 9}
  ],
  "dinge": [
+  {"art": "wissen", "x": 120.0, "y": 8.6},
   {"art": "schalter", "x": 176, "y": 5}
  ],
  "zellen": [
@@ -67,6 +68,6 @@
   {"x": 152, "y": 5.8, "anzahl": 12, "dx": 1, "dy": 0}
  ],
  "sprueche": [
-  {"wer": "Ping", "text": "So hell war es hier, bevor jemand den ersten Schalter umgelegt hat.", "dauer": 3.6, "x": 3}
+  {"dauer": 3.6, "x": 3}
  ]
 }

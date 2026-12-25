@@ -199,7 +199,7 @@ public sealed class ArkadeNeustartWelt3Tests
 
     // ---------- NULL ----------
 
-    private static readonly Level Finale = Level.Lesen(File.ReadAllText(Path.Combine(Ordner, "level", "Finale.json")));
+    private static readonly Level Finale = Texte.Lesen(File.ReadAllText(Path.Combine(Ordner, "texte.json"))).Einsetzen("Finale", Level.Lesen(File.ReadAllText(Path.Combine(Ordner, "level", "Finale.json"))));
 
     private static Lauf Kernraum(int raus)
     {

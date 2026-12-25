@@ -30,7 +30,7 @@ func _initialize() -> void:
 		neu()
 		match n:
 			"anfang1": stadt(1.0, TUERKIS, Vector3(0, 76, 68), Vector3(0, 71.5, 0), false)
-			"anfang2": geburt(grafik)
+			"anfang2": stadt(0.55, TUERKIS, Vector3(-9, 72, 44), Vector3(2, 68.6, 0), false, true)
 			"anfang3": stadt(0.0, ROT, Vector3(-9, 72, 44), Vector3(2, 68.6, 0), false)
 			"anfang4": schreibtisch("Station antwortet nicht.\nBitte neu starten.", false)
 			"schluss1": freund()
@@ -229,7 +229,8 @@ func station(ort: Vector3, farbe: Color, gross := 1.0) -> void:
 					kasten(Vector3(1.95, 0.16, 1.02), Vector3(seite * (5.8 + x * 2.35), 2.4, z * 2.1 + (f - 1) * 1.14), zelle, Vector3.ZERO, s)
 
 
-func stadt(hell: float, farbe: Color, von: Vector3, nach: Vector3, wellen: bool) -> void:
+## flackern: der Strahl ist an einigen Stellen unterbrochen und schwaecher, ein Teil der Fenster dunkel (Anfangsbild 2, Geschichte JR-15).
+func stadt(hell: float, farbe: Color, von: Vector3, nach: Vector3, wellen: bool, flackern := false) -> void:
 	kamera.look_at_from_position(von, nach)
 	sterne(-130)
 	sonne(Vector3(-0.75, -0.35, -0.6), Color("ffe2b8"), 1.5 if hell > 0.9 else 0.55)
@@ -271,11 +272,24 @@ func stadt(hell: float, farbe: Color, von: Vector3, nach: Vector3, wellen: bool)
 	station(Vector3(0, oben, 0), farbe, 1.0 if hell > 0.9 else 0.8)
 	if hell > 0:
 		var lang := oben - 4.0 - KUGEL - 2.0
-		rolle(0.16, 0.16, lang, Vector3(0, KUGEL + 2.0 + lang / 2, 0), stoff(Color("d8fffa"), 4))
+		if flackern:
+			# Stuecke mit Luecken dazwischen, unterschiedlich hell: so sieht ein flackernder Strahl im Standbild aus
+			var unten := KUGEL + 2.0
+			var stuecke := [[0.0, 0.16, 4.0], [0.22, 0.38, 1.2], [0.47, 0.55, 3.0], [0.66, 0.9, 0.7], [0.94, 1.0, 2.5]]
+			for s in stuecke:
+				var a: float = s[0] * lang
+				var e: float = s[1] * lang
+				rolle(0.16, 0.16, e - a, Vector3(0, unten + (a + e) / 2, 0), stoff(Color("d8fffa"), s[2]))
+		else:
+			rolle(0.16, 0.16, lang, Vector3(0, KUGEL + 2.0 + lang / 2, 0), stoff(Color("d8fffa"), 4))
 		var huelle := stoff(TUERKIS, 1.2)
 		huelle.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 		huelle.albedo_color.a = 0.22
-		rolle(0.55, 0.55, lang, Vector3(0, KUGEL + 2.0 + lang / 2, 0), huelle)
+		if flackern:
+			for s in [[0.0, 0.16], [0.47, 0.55], [0.94, 1.0]]:
+				rolle(0.55, 0.55, (s[1] - s[0]) * lang, Vector3(0, KUGEL + 2.0 + (s[0] + s[1]) / 2 * lang, 0), huelle)
+		else:
+			rolle(0.55, 0.55, lang, Vector3(0, KUGEL + 2.0 + lang / 2, 0), huelle)
 		schein(Vector3(0, KUGEL + 2.6, 1), 16, TUERKIS, 0.55)
 		lampe(Vector3(0, KUGEL + 7, 3), TUERKIS, 4, 16, false)
 	else:

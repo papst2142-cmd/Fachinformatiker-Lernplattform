@@ -46,12 +46,13 @@
  ],
  "dinge": [
   {"art": "pult", "x": 5, "y": 0},
-  {"art": "karte", "x": 30.5, "y": 3.4, "text": "Das Herzbeet versorgt die ganze Station mit Luft. Bitte keine Augen hineinhängen."},
+  {"art": "karte", "x": 30.5, "y": 3.4},
   {"art": "pult", "x": 57, "y": 1},
-  {"art": "karte", "x": 75.4, "y": 4.6, "text": "Beim langen Strahl wird es so heiß, dass es sich hinlegen muss. Klappe nur mit grobem Werkzeug öffnen."},
+  {"art": "karte", "x": 75.4, "y": 4.6},
   {"art": "truhe", "x": 78.4, "y": 0},
   {"art": "pult", "x": 86, "y": 0},
-  {"art": "karte", "x": 92.2, "y": -1.2, "text": "Dieses Auge hat mich beim Mittagessen beobachtet. Drei Stunden lang."},
+  {"art": "karte", "x": 92.2, "y": -1.2},
+  {"art": "wissen", "x": 70.0, "y": 4.0},
   {"art": "schalter", "x": 140, "y": -5}
  ],
  "zellen": [
@@ -65,7 +66,7 @@
   {"x": 123, "y": -4.2, "anzahl": 6, "dx": 1, "dy": 0}
  ],
  "sprueche": [
-  {"wer": "Dr. Nachtweih", "text": "Mein Auge sieht alles. Und es mag keinen Besuch.", "dauer": 3.5, "nach": "pult3", "holo": 83.6},
-  {"wer": "Ping", "text": "Der Strahl macht es ganz schön heiß!", "dauer": 3, "x": 92}
+  {"dauer": 3.5, "nach": "pult3", "holo": 83.6},
+  {"dauer": 3, "x": 92}
  ]
 }

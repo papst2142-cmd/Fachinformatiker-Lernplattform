@@ -275,8 +275,7 @@ internal sealed partial class Station : Node3D
                 return Einzeln("station/Prop_AccessPoint", d.X, d.Y, -1.05f, 0, 1.5f);
             case "ping" or "truhe":
                 return Einzeln("station/Prop_Chest", d.X, d.Y, -0.5f, 0, d.Art == "ping" ? 1 : 1.15f);
-            case "karte":
-                return Einzeln("roboter/Prop_KeyCard", d.X, d.Y + 0.6f, 0, 0, 3);
+            // Tablets zeichnet Neustart als je eine Gruppe (Plan JR-16)
             case "waffe":
                 return Einzeln("roboter/" + _waffen[d.Nr], d.X, d.Y + 0.7f, 0, 180, d.Nr == 0 ? 2.2f : 1.7f);
             default:

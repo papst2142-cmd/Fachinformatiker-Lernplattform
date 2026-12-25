@@ -29,6 +29,72 @@ internal static class Formen
         return st.Commit();
     }
 
+    /// <summary>
+    /// Sammelstuecke (Plan JR-16), 1,3 m breit, Bildschirm nach +Z, Mitte im Ursprung. Geschichte: eckig, dunkles Gehaeuse, tuerkiser Rahmen,
+    /// Kopfleiste und vier Textzeilen. Wissen: runde Ecken, helle Schale, gelber Rahmen, Gluehbirne mit Strahlen. Die Rahmen liegen als
+    /// vier Leisten vor der Kante, damit sie aus jedem Blickwinkel zu sehen sind (Bildfund Chat zu JR-16: links fehlte der Rand).
+    /// </summary>
+    public static ArrayMesh Tablet(bool wissen)
+    {
+        var st = Neu();
+        var (b, h, d, rand) = (1.3f, 0.91f, 0.08f, 0.035f);
+        var rahmen = Leucht(wissen ? new Color("ffd84a") : Tuerkis);
+        if (wissen)
+        {
+            var schale = new Color("e9e2d2");
+            var r = 0.16f;
+            Kasten(st, schale, Vector3.Zero, new(b - (2 * r), h, d));
+            Kasten(st, schale, Vector3.Zero, new(b, h - (2 * r), d));
+            var quer = Basis.FromEuler(new(Mathf.Pi / 2, 0, 0));
+            foreach (var sx in new[] { -1, 1 })
+            {
+                foreach (var sy in new[] { -1, 1 })
+                {
+                    var mitte = new Vector3(sx * ((b / 2) - r), sy * ((h / 2) - r), 0);
+                    Dazu(st, new CylinderMesh { TopRadius = r, BottomRadius = r, Height = d, RadialSegments = 12, Rings = 0 }, schale, new(quer, mitte));
+                    // Rahmen um die Ecke: ein flacher Ring vorn
+                    Dazu(st, new CylinderMesh { TopRadius = r + 0.002f, BottomRadius = r + 0.002f, Height = 0.012f, RadialSegments = 12, Rings = 0 }, rahmen, new(quer, mitte + new Vector3(0, 0, d / 2)));
+                    Dazu(st, new CylinderMesh { TopRadius = r - rand, BottomRadius = r - rand, Height = 0.016f, RadialSegments = 12, Rings = 0 }, schale, new(quer, mitte + new Vector3(0, 0, d / 2)));
+                }
+            }
+            Leisten(st, rahmen, b, h, d, rand, r);
+            Kasten(st, new("161c30"), new(0, 0, (d / 2) + 0.006f), new(b - 0.24f, h - 0.24f, 0.01f));
+            var birne = new Vector3(0, 0.06f, (d / 2) + 0.012f);
+            Dazu(st, new SphereMesh { Radius = 0.17f, Height = 0.34f, RadialSegments = 16, Rings = 8 }, Leucht(new("ffd84a")), new(Basis.FromScale(new(1, 1, 0.2f)), birne));
+            Kasten(st, Leucht(new("c9c2b2")), birne + new Vector3(0, -0.23f, 0), new(0.13f, 0.11f, 0.02f));
+            Kasten(st, new("8a8478"), birne + new Vector3(0, -0.3f, 0), new(0.09f, 0.04f, 0.02f));
+            foreach (var w in new[] { -60, -30, 0, 30, 60 })
+            {
+                var dreh = Basis.FromEuler(new(0, 0, Mathf.DegToRad(w)));
+                Dazu(st, new BoxMesh { Size = new(0.032f, 0.09f, 0.01f) }, Leucht(new("ffd84a")), new(dreh, birne + (dreh * new Vector3(0, 0.27f, 0))));
+            }
+        }
+        else
+        {
+            Kasten(st, new("2a3040"), Vector3.Zero, new(b, h, d));
+            Leisten(st, rahmen, b, h, d, rand, 0);
+            Kasten(st, Leucht(new("0b2a2c")), new(0, 0, (d / 2) + 0.006f), new(b - 0.18f, h - 0.18f, 0.01f));
+            Kasten(st, Leucht(Tuerkis), new(0, 0.31f, (d / 2) + 0.012f), new(b - 0.18f, 0.1f, 0.01f));
+            var laengen = new[] { 0.94f, 0.83f, 0.91f, 0.55f };
+            for (var i = 0; i < laengen.Length; i++)
+            {
+                Kasten(st, Leucht(new("bff7f1")), new(-0.47f + (laengen[i] / 2), 0.14f - (i * 0.12f), (d / 2) + 0.012f), new(laengen[i], 0.045f, 0.01f));
+            }
+        }
+        return st.Commit();
+    }
+
+    /// <summary>Vier leuchtende Leisten vorn auf der Kante, bei runden Ecken nur die geraden Stuecke.</summary>
+    private static void Leisten(SurfaceTool st, Color farbe, float b, float h, float d, float rand, float ecke)
+    {
+        var z = (d / 2) + 0.004f;
+        foreach (var s in new[] { -1, 1 })
+        {
+            Kasten(st, farbe, new(0, s * ((h / 2) - (rand / 2)), z), new(b - (2 * ecke), rand, 0.012f));
+            Kasten(st, farbe, new(s * ((b / 2) - (rand / 2)), 0, z), new(rand, h - (2 * ecke), 0.012f));
+        }
+    }
+
     /// <summary>Gelbe Stromzelle mit hellen Enden.</summary>
     public static ArrayMesh Zelle()
     {

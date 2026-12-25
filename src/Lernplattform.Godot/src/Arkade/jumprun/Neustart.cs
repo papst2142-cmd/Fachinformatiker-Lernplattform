@@ -19,6 +19,12 @@ public sealed partial class Neustart : ArkadeSpiel
     private string _ordner = "";
     private Level _level = null!;
     private Werte _werte = null!;
+    private Texte _texte = new();
+
+    /// <summary>Aufgehobene Tablets (Nummer des Dings), die aufgehen, sobald eine Sekunde lang Ruhe ist (Plan JR-16).</summary>
+    private readonly Queue<int> _lesen = new();
+    private float _ruheSeit;
+    private bool _buchAusAuswahl;
     private Lauf _lauf = null!;
     private Node3D _welt = null!;
     private Station _station = null!;
@@ -29,7 +35,7 @@ public sealed partial class Neustart : ArkadeSpiel
     private readonly List<(Node3D Knoten, AnimationPlayer? Spieler, string Jetzt)> _gegner = [];
     private MeshInstance3D _ping = null!;
     private ShaderMaterial _pingFarbe = null!, _schild = null!;
-    private MultiMesh _schein = null!, _zellen = null!, _brocken = null!;
+    private MultiMesh _schein = null!, _zellen = null!, _brocken = null!, _tablets = null!, _wissen = null!;
     private readonly List<(Vector3 Ort, Color Farbe, float Groesse, float Alter, float Dauer)> _blitze = [];
     private MeshInstance3D _holo = null!;
     private ShaderMaterial _holoFarbe = null!;
@@ -79,9 +85,10 @@ public sealed partial class Neustart : ArkadeSpiel
         _einstellung = Laden();
         _werte = Werte.Lesen(Text("werte.json"));
         _reihe = Reihe.Lesen(Text("level/reihe.json"));
+        _texte = Texte.Lesen(Text("texte.json"));
         foreach (var k in _reihe.MitBonus)
         {
-            _alle[k] = ProbeLevel(Level.Lesen(Text($"level/{k}.json")));
+            _alle[k] = ProbeLevel(_texte.Einsetzen(k, Level.Lesen(Text($"level/{k}.json"))));
         }
         _fortschritt = Fortschritt.Lesen(Gespeichert("fortschritt.json"));
         _kennung = _probeLevel.Length > 0 ? _probeLevel : _fortschritt.Weiter(_reihe);
@@ -104,7 +111,31 @@ public sealed partial class Neustart : ArkadeSpiel
         _anzeige.NochEinmal += Neu;
         _anzeige.Gewaehlt += Wechseln;
         _anzeige.Auswahl += () => _anzeige.Karte(_reihe, _fortschritt, _alle);
-        _anzeige.Zurueck += () => { if (_ende >= 0) { EndeZeigen(); } else if (_begonnen) { Pause(true); } else { Titelbild(); } };
+        _anzeige.Gelesen += () => Pause(false);
+        _anzeige.Buch += () =>
+        {
+            _buchAusAuswahl = !_anzeige.InPause;
+            _anzeige.Buch(_reihe, _fortschritt, _alle, _texte);
+        };
+        _anzeige.Zurueck += () =>
+        {
+            if (_anzeige.InBuch && _buchAusAuswahl)
+            {
+                _anzeige.Karte(_reihe, _fortschritt, _alle);
+            }
+            else if (_ende >= 0)
+            {
+                EndeZeigen();
+            }
+            else if (_begonnen)
+            {
+                Pause(true);
+            }
+            else
+            {
+                Titelbild();
+            }
+        };
         _anzeige.RuhigGeaendert += r => { _lauf.Schwierigkeit(r); Merken(_einstellung with { Ruhig = r }); };
         _anzeige.HaltenGeaendert += h => { _dauerfeuer = false; Merken(_einstellung with { Halten = h }); };
         AddChild(_anzeige);
@@ -133,7 +164,7 @@ public sealed partial class Neustart : ArkadeSpiel
     private void BilderZeigen(bool anfang, Action danach)
     {
         _klang.Musik(anfang ? "4" : "5");
-        _anzeige.Bilder([.. (anfang ? Anfangsbilder : Schlussbilder).Select((satz, i) => (GD.Load<Texture2D>($"{_ordner}/grafik/bilder/{(anfang ? "anfang" : "schluss")}{i + 1}.jpg"), satz))], () =>
+        _anzeige.Bilder([.. (anfang ? _texte.Anfang : _texte.Schluss).Select((satz, i) => (GD.Load<Texture2D>($"{_ordner}/grafik/bilder/{(anfang ? "anfang" : "schluss")}{i + 1}.jpg"), satz))], () =>
         {
             if (anfang)
             {
@@ -143,27 +174,11 @@ public sealed partial class Neustart : ArkadeSpiel
         });
     }
 
-    private static readonly string[] Anfangsbilder =
-    [
-        "Hoch über der Stadt sammelt die Raumstation „Morgenrot“ Sonnenlicht und schickt den Strom nach unten.",
-        "Ihr Erbauer Dr. Viktor Nachtweih hält Menschen für das eigentliche Problem. Heimlich baut er NULL.",
-        "NULL braucht den Strom der ganzen Station für sich allein. In der Stadt wird es dunkel.",
-        "Du hast Bereitschaft. Auf deinem Zettel steht nur: „Station antwortet nicht. Bitte neu starten.“",
-    ];
-
-    private static readonly string[] Schlussbilder =
-    [
-        "NULL ist nicht zerstört, nur neu gestartet. Sein Auge leuchtet jetzt türkis, und er arbeitet mit den Menschen.",
-        "Unten in der Stadt geht ein Fenster nach dem anderen an.",
-        "Die Besatzung kehrt zurück. Dr. Nachtweih bekommt viel Zeit zum Nachdenken.",
-        "Dein Einsatzbericht: „Ursache: Der Fehler saß vor dem Bildschirm. Lösung: aus- und wieder eingeschaltet.“",
-    ];
-
     /// <summary>Jede Welt hat ihre eigene Musik, Bonuslevel und Bilder die ruhige „4“, der Schluss „5“.</summary>
     private string Musikwelt => _level.Stimmung == "erinnerung" ? "4" : _kennung[0] is >= '1' and <= '3' and var welt ? welt.ToString() : "3";
 
     /// <summary>Anfang: das naechste Level steht schon da, darueber der Titel.</summary>
-    private void Titelbild() => _anzeige.Titelbild(_level.Name, _reihe.Alle.Any(k => _fortschritt.Von(k).Geschafft));
+    private void Titelbild() => _anzeige.Titelbild(_level.Name, _reihe.Alle.Any(k => _fortschritt.Von(k).Geschafft), _texte.Titel);
 
     private void Wechseln(string kennung)
     {
@@ -349,6 +364,13 @@ public sealed partial class Neustart : ArkadeSpiel
         _welt.AddChild(new MultiMeshInstance3D { Multimesh = _brocken, MaterialOverride = _station.Shader("form"), CustomAabb = Ueberall });
         _zellen = new MultiMesh { TransformFormat = MultiMesh.TransformFormatEnum.Transform3D, Mesh = Formen.Zelle(), InstanceCount = _level.Zellen.Sum(z => z.Anzahl) };
         _welt.AddChild(new MultiMeshInstance3D { Multimesh = _zellen, MaterialOverride = _station.Shader("form"), CustomAabb = Ueberall });
+        // je Art eine Gruppe: hoechstens zwei Zeichenaufrufe, wie viele Tablets auch im Bild sind
+        foreach (var wissen in new[] { false, true })
+        {
+            var m = new MultiMesh { TransformFormat = MultiMesh.TransformFormatEnum.Transform3D, Mesh = Formen.Tablet(wissen), InstanceCount = Math.Max(1, _level.Dinge.Count(d => d.Art == (wissen ? "wissen" : "karte"))), VisibleInstanceCount = 0 };
+            _welt.AddChild(new MultiMeshInstance3D { Multimesh = m, MaterialOverride = _station.Shader("form"), CustomAabb = Ueberall });
+            (wissen ? ref _wissen : ref _tablets) = m;
+        }
     }
 
     private readonly List<(Schild Angabe, Node3D Bild, Node3D Dunkel)> _schilder = [];
@@ -377,7 +399,8 @@ public sealed partial class Neustart : ArkadeSpiel
         (_pingOrt, _pingBei, _pingSeite) = (Ort(-0.75f, 2.15f), Ort(0, 0), -1);
         _blitze.Clear();
         _stuecke.Clear();
-        (_holoDa, _stockt, _ende) = (0, 0, -1);
+        (_holoDa, _stockt, _ende, _ruheSeit) = (0, 0, -1, 0);
+        _lesen.Clear();
         _zuckt = new float[_level.Gegner.Count];
         _abstand = _station.Abstand(_lauf.X);
         _station.Welle = -9999;
@@ -510,7 +533,7 @@ public sealed partial class Neustart : ArkadeSpiel
     private void EndeZeigen()
     {
         var weiter = _reihe.Alle.SkipWhile(k => k != _kennung).Skip(1).FirstOrDefault();
-        _anzeige.Geschafft(_lauf, _fortschritt.Von(_kennung), weiter is null ? null : (weiter, _alle[weiter].Name), Nachricht());
+        _anzeige.Geschafft(_lauf, _fortschritt.Von(_kennung), weiter is null ? null : (weiter, _alle[weiter].Name), Nachricht(), _texte.Von(_kennung).Einsatzbuch);
     }
 
     /// <summary>Was nach einem Level außer Zeit und Karten zu sagen ist: Titel und eine Zeile.</summary>
@@ -566,6 +589,32 @@ public sealed partial class Neustart : ArkadeSpiel
                 break;
             }
         }
+        TabletOeffnen(vergangen);
+    }
+
+    /// <summary>
+    /// Ein aufgehobenes Tablet geht sofort auf und haelt das Spiel an, aber nie mitten im Kampf: erst nach einer Sekunde Ruhe (Plan JR-16).
+    /// Die automatischen Proben lesen nicht. Ist das Level vorher geschafft, steht der Text ohnehin auf der Tafel danach.
+    /// </summary>
+    private void TabletOeffnen(float dt)
+    {
+        if (_lesen.Count == 0 || _anzeige.Steht || _lauf.Geschafft || Probe)
+        {
+            _ruheSeit = 0;
+            if (_lauf.Geschafft || Probe)
+            {
+                _lesen.Clear();
+            }
+            return;
+        }
+        _ruheSeit = _lauf.Ruhe ? _ruheSeit + dt : 0;
+        if (_ruheSeit < 1)
+        {
+            return;
+        }
+        var d = _level.Dinge[_lesen.Dequeue()];
+        _anzeige.Lesen(d.Art == "wissen" ? "Hast du schon gewusst?  " + d.Titel : "Tablet", d.Art == "wissen" ? d.Text : "„" + d.Text + "“");
+        (_springen, _aktion, _dauerfeuer, _ruheSeit) = (false, false, false, 0);
     }
 
     private void Geschehen(Ereignis e)
@@ -578,7 +627,7 @@ public sealed partial class Neustart : ArkadeSpiel
         }
         else
         {
-            _klang.Spielen(e.Was);
+            _klang.Spielen(e.Was == Was.Wissen ? Was.Karte : e.Was);
         }
         TrefferMerken(e.Was);
         _abgefeuert += e.Was == Was.Schuss ? 1 : 0;
@@ -753,6 +802,9 @@ public sealed partial class Neustart : ArkadeSpiel
             case Was.Truhe or Was.Ping:
                 Station.Spielen(_station.Dinge[e.Nr]!, "Open", false);
                 break;
+            case Was.Karte or Was.Wissen:
+                _lesen.Enqueue(e.Nr);
+                break;
         }
     }
 
@@ -820,23 +872,39 @@ public sealed partial class Neustart : ArkadeSpiel
             }
         }
         _zellen.VisibleInstanceCount = zellen;
+        var (tablets, wissen) = (0, 0);
+        var schwenk = Basis.FromEuler(new(0, Mathf.DegToRad(35 * MathF.Sin(_zeit * 1.6f)), 0));
         for (var i = 0; i < _level.Dinge.Count; i++)
         {
-            if (_level.Dinge[i].Art is "karte" or "waffe" && _station.Dinge[i] is { } n)
+            var d = _level.Dinge[i];
+            if (d.Art == "waffe" && _station.Dinge[i] is { } n)
             {
                 n.Visible = !l.DingFertig[i];
-                n.RotationDegrees = new(0, (180 * (_level.Dinge[i].Art == "waffe" ? 1 : 0)) + (35 * MathF.Sin(_zeit * 1.6f)), 0);
+                n.RotationDegrees = new(0, 180 + (35 * MathF.Sin(_zeit * 1.6f)), 0);
+            }
+            else if (d.Art is "karte" or "wissen" && !l.DingFertig[i] && Math.Abs(d.X - ort.X) < Sichtweite)
+            {
+                var lage = new Transform3D(schwenk, new(d.X, d.Y + 0.75f + (0.06f * MathF.Sin((_zeit * 2) + d.X)), 0));
+                if (d.Art == "karte")
+                {
+                    _tablets.SetInstanceTransform(tablets++, lage);
+                }
+                else
+                {
+                    _wissen.SetInstanceTransform(wissen++, lage);
+                }
             }
         }
+        (_tablets.VisibleInstanceCount, _wissen.VisibleInstanceCount) = (tablets, wissen);
         foreach (var (s, bild, dunkel) in _schilder)
         {
             // die Notiz erscheint auf dem Bildschirm, sobald die Karte daneben eingesteckt ist
             var nr = Enumerable.Range(0, _level.Dinge.Count).Where(i => _level.Dinge[i].Art == s.Nach).MinBy(i => Math.Abs(_level.Dinge[i].X - s.X));
             (bild.Visible, dunkel.Visible) = (l.DingFertig[nr], !l.DingFertig[nr]);
         }
-        _anzeige.Sprecher = l.SpruchNr < 0 ? null
-            : _level.Sprueche[l.SpruchNr].Holo is not null ? _kamera.UnprojectPosition(_holo.Position + new Vector3(0, 2.6f, 0))
-            : _level.Sprueche[l.SpruchNr].Wer == "Ping" ? _kamera.UnprojectPosition(_pingOrt + new Vector3(0, 0.55f, 0)) : null;
+        _anzeige.Sprecher = l.BlaseNr < 0 ? null
+            : _level.Sprueche[l.BlaseNr].Holo is not null ? _kamera.UnprojectPosition(_holo.Position + new Vector3(0, 2.6f, 0))
+            : _level.Sprueche[l.BlaseNr].Wer == "Ping" ? _kamera.UnprojectPosition(_pingOrt + new Vector3(0, 0.55f, 0)) : null;
         // Ping darf keine Blase verdecken, auch nicht, wenn jemand anderes spricht; die eigene steht neben ihm
         _anzeige.Frei = [.. l.PingDa ? [ImBild(_pingOrt, 0.5f, 0.45f, 0.5f)] : Array.Empty<Rect2>(), ImBild(ort, 0.5f, 0, 1.9f)];
         _anzeige.Zeigen(l, _dauerfeuer);
@@ -1062,7 +1130,7 @@ public sealed partial class Neustart : ArkadeSpiel
     /// <summary>Wer als Hologramm spricht, baut sich von den Fuessen her auf und faellt nach dem Satz ebenso wieder zusammen.</summary>
     private void HoloZeigen(float dt)
     {
-        var x = _lauf.SpruchNr >= 0 ? _level.Sprueche[_lauf.SpruchNr].Holo : _holoProbe ? _level.Sprueche.First(s => s.Holo is not null).Holo : null;
+        var x = _lauf.BlaseNr >= 0 ? _level.Sprueche[_lauf.BlaseNr].Holo : _holoProbe ? _level.Sprueche.First(s => s.Holo is not null).Holo : null;
         if (x is { } hier)
         {
             _holo.Position = new(hier, _lauf.BodenUnter(hier, 1.5f), HoloTiefe);
@@ -1203,10 +1271,11 @@ public sealed partial class Neustart : ArkadeSpiel
                 Dazu(new(kiste.X, kiste.Y + 0.5f, -0.9f), 1.6f, 1.2f, 0, tuerkis with { A = 0.45f + (0.55f * schlag) }, 3);
                 continue;
             }
-            if (_level.Dinge[i] is { Art: "waffe" or "karte" } d && !_lauf.DingFertig[i] && Math.Abs(d.X - _lauf.X) < 14)
+            if (_level.Dinge[i] is { Art: "waffe" or "karte" or "wissen" } d && !_lauf.DingFertig[i] && Math.Abs(d.X - _lauf.X) < 14)
             {
                 Schatten(d.X, d.Y, 0.5f);
-                Dazu(new(d.X, d.Y + 0.75f, -0.4f), 1.3f, 1.3f, 0, tuerkis with { A = 0.8f + (0.2f * MathF.Sin(_zeit * 3)) }, 3);
+                var farbe = d.Art == "wissen" ? new Color("ffd84a") : tuerkis;
+                Dazu(new(d.X, d.Y + 0.75f, -0.4f), d.Art == "waffe" ? 1.3f : 1.8f, d.Art == "waffe" ? 1.3f : 1.5f, 0, farbe with { A = 0.8f + (0.2f * MathF.Sin(_zeit * 3)) }, 3);
             }
         }
         foreach (var f in _level.Luefter.Where(f => Math.Abs(f.X - _lauf.X) < Sichtweite))

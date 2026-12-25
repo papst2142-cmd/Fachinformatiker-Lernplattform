@@ -50,13 +50,14 @@
  ],
  "dinge": [
   {"art": "pult", "x": 5, "y": 0},
-  {"art": "karte", "x": 30.2, "y": 3, "text": "Der Koloss ist unbesiegbar. Außer an den Beinen. Und oben. Aber wer schaut schon nach oben? N."},
+  {"art": "karte", "x": 30.2, "y": 3},
   {"art": "pult", "x": 34.2, "y": 0},
-  {"art": "karte", "x": 46.4, "y": 4.6, "text": "Falls NULL sich gegen mich wendet: Unsinn. Seite gestrichen."},
+  {"art": "karte", "x": 46.4, "y": 4.6},
   {"art": "truhe", "x": 53.4, "y": 0},
   {"art": "pult", "x": 58, "y": 0},
-  {"art": "karte", "x": 80.2, "y": -2.2, "text": "Lieber Ping, falls du das liest: Du warst nie zu freundlich. Die Besatzung."},
+  {"art": "karte", "x": 80.2, "y": -2.2},
   {"art": "pult", "x": 87, "y": -5},
+  {"art": "wissen", "x": 71.5, "y": -1.4},
   {"art": "schalter", "x": 155, "y": -5}
  ],
  "zellen": [
@@ -70,7 +71,7 @@
   {"x": 136, "y": -4.2, "anzahl": 6, "dx": 1, "dy": 0}
  ],
  "sprueche": [
-  {"wer": "Ping", "text": "Ich habe die Verbindung getrennt. Ich gehöre nicht zu ihm. Ich gehöre zu dir.", "dauer": 5, "nach": "pult4"},
-  {"wer": "Dr. Nachtweih", "text": "Mein Koloss lässt niemanden durch. Nicht einmal mich.", "dauer": 3.6, "nach": "pult3", "holo": 52.4}
+  {"dauer": 5, "nach": "pult4"},
+  {"dauer": 3.6, "nach": "pult3", "holo": 52.4}
  ]
 }

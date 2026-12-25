@@ -55,14 +55,15 @@
  ],
  "dinge": [
   {"art": "pult", "x": 5, "y": 0},
-  {"art": "karte", "x": 32, "y": 2.8, "text": "Dr. Nachtweih hat die Gärtner entlassen. Er sagt, Roboter gießen besser. Hier gießt niemand mehr."},
+  {"art": "karte", "x": 32, "y": 2.8},
   {"art": "waffe", "x": 53, "y": 0, "nr": 1},
   {"art": "pult", "x": 66, "y": 0},
-  {"art": "karte", "x": 109.5, "y": 4.4, "text": "Projekt 1: kleiner Schutzroboter. Name: Ping. Zweck: passt auf uns auf."},
+  {"art": "karte", "x": 109.5, "y": 4.4},
   {"art": "pult", "x": 124, "y": 1.5},
   {"art": "truhe", "x": 142.4, "y": 5.9},
-  {"art": "karte", "x": 163.5, "y": 4.4, "text": "Die Tomaten waren zuerst nur im Beet. Dann im Gang. Jetzt haben sie den Aufzug."},
+  {"art": "karte", "x": 163.5, "y": 4.4},
   {"art": "pult", "x": 171, "y": 0},
+  {"art": "wissen", "x": 104.0, "y": 3.8},
   {"art": "schalter", "x": 234, "y": 0}
  ],
  "zellen": [
@@ -82,7 +83,7 @@
   {"x": 226, "y": 0.8, "anzahl": 4, "dx": 1, "dy": 0}
  ],
  "sprueche": [
-  {"wer": "Ping", "text": "Hier hat Nachtweih mich gebaut. Ich war sein erster Roboter.", "dauer": 4.5, "nach": "pult1"},
-  {"wer": "Dr. Nachtweih", "text": "Überall Unkraut. Und jetzt auch noch du.", "dauer": 3.5, "nach": "pult2", "holo": 70}
+  {"dauer": 4.5, "nach": "pult1"},
+  {"dauer": 3.5, "nach": "pult2", "holo": 70}
  ]
 }

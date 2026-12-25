@@ -63,12 +63,13 @@
  "dinge": [
   {"art": "ping", "x": 14, "y": 0},
   {"art": "pult", "x": 30, "y": 0},
-  {"art": "karte", "x": 55, "y": 6.6, "text": "Kiste 7: kleiner Roboter, redet zu viel. Weggesperrt. N."},
+  {"art": "karte", "x": 55, "y": 6.6},
   {"art": "waffe", "x": 72, "y": 0},
   {"art": "truhe", "x": 133.6, "y": 4.6},
-  {"art": "karte", "x": 139, "y": 6.8, "text": "Ping hat mir heute die Lampe gehalten. Bester Kollege an Bord."},
+  {"art": "karte", "x": 139, "y": 6.8},
   {"art": "pult", "x": 160, "y": 5},
-  {"art": "karte", "x": 186.7, "y": 7.6, "text": "Wozu brauchen Putzroboter plötzlich Kanonen?"},
+  {"art": "karte", "x": 186.7, "y": 7.6},
+  {"art": "wissen", "x": 84.5, "y": 5.1},
   {"art": "schalter", "x": 244, "y": 0}
  ],
  "zellen": [
@@ -91,7 +92,7 @@
   {"x": 224, "y": 0.8, "anzahl": 3, "dx": 1, "dy": 0}
  ],
  "sprueche": [
-  {"wer": "Ping", "text": "Endlich! Ich bin Ping. Zwei Schüsse fange ich ab, dann muss ich kurz laden.", "dauer": 4.5, "nach": "ping"},
-  {"wer": "Dr. Nachtweih", "text": "Meine Wachroboter sind jetzt wach. Du gleich nicht mehr.", "dauer": 3.5, "nach": "pult1", "holo": 33}
+  {"dauer": 4.5, "nach": "ping"},
+  {"dauer": 3.5, "nach": "pult1", "holo": 33}
  ]
 }
