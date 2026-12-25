@@ -210,7 +210,18 @@ const RAHMENBILD := {
 	meissel = [{rahmen = "meissel", arm0 = "schiene", arm1 = "schild", schulter0 = "", schulter1 = "turm"}, Color(0.02, 0.17, 0.19), Color(0.60, 0.40, 0.13), Color(0.45, 1.0, 0.78)],
 	ramme = [{rahmen = "ramme", arm0 = "saege", arm1 = "hammer", schulter0 = "", schulter1 = ""}, Color(0.26, 0.07, 0.04), Color(0.60, 0.42, 0.16), Color(1.0, 0.25, 0.08)],
 	amboss = [{rahmen = "amboss", arm0 = "gatling", arm1 = "gatling", schulter0 = "moerser", schulter1 = ""}, Color(0.17, 0.23, 0.12), Color(0.56, 0.47, 0.30), Color(1.0, 0.80, 0.35)],
-	hochofen = [{rahmen = "hochofen", arm0 = "kanone", arm1 = "plasma", schulter0 = "", schulter1 = ""}, Color(0.10, 0.115, 0.135), Color(0.42, 0.20, 0.09), GLUT]}
+	hochofen = [{rahmen = "hochofen", arm0 = "kanone", arm1 = "plasma", schulter0 = "", schulter1 = ""}, Color(0.10, 0.115, 0.135), Color(0.42, 0.20, 0.09), GLUT],
+	# MX-4b
+	ramme_a = [{rahmen = "ramme_a", arm0 = "kanone", arm1 = "", schulter0 = "", schulter1 = ""}, Color(0.02, 0.10, 0.44), Color(0.74, 0.75, 0.77), Color(1.0, 0.78, 0.20)],
+	ramme_b = [{rahmen = "ramme_b", arm0 = "granat", arm1 = "", schulter0 = "", schulter1 = ""}, Color(0.03, 0.10, 0.22), Color(0.74, 0.76, 0.78), Color(0.55, 0.90, 1.0)],
+	amboss_a = [{rahmen = "amboss_a", arm0 = "schild", arm1 = "", schulter0 = "", schulter1 = ""}, Color(0.16, 0.035, 0.24), Color(0.70, 0.46, 0.12), Color(1.0, 0.42, 0.75)],
+	amboss_b = [{rahmen = "amboss_b", arm0 = "", arm1 = "", schulter0 = "", schulter1 = ""}, Color(0.055, 0.06, 0.07), Color(0.50, 0.53, 0.57), Color(0.55, 1.0, 0.25), Vector2(7.5, -0.5)],
+	hochofen_a = [{rahmen = "hochofen_a", arm0 = "granat", arm1 = "kanone", schulter0 = "", schulter1 = ""}, Color(0.06, 0.055, 0.06), Color(0.40, 0.17, 0.07), Color(1.0, 0.34, 0.05)],
+	hochofen_b = [{rahmen = "hochofen_b", arm0 = "plasma", arm1 = "laser", schulter0 = "", schulter1 = ""}, Color(0.70, 0.71, 0.73), Color(0.03, 0.22, 0.30), Color(0.25, 0.75, 1.0)],
+	funke = [{rahmen = "funke", arm0 = "gatling", arm1 = "gatling", schulter0 = "", schulter1 = ""}, Color(0.28, 0.52, 0.03), Color(0.09, 0.11, 0.10), Color(1.0, 0.90, 0.30)],
+	zange_a = [{rahmen = "zange_a", unten = "vierbein", arm0 = "spritze", arm1 = "spritze", schulter0 = "", schulter1 = ""}, Color(0.01, 0.34, 0.36), Color(0.78, 0.70, 0.52), Color(1.0, 0.72, 0.25)],
+	esse = [{rahmen = "esse", arm0 = "hammer", arm1 = "", schulter0 = "", schulter1 = ""}, Color(0.62, 0.57, 0.47), Color(0.40, 0.15, 0.06), GLUT],
+	walze = [{rahmen = "walze", arm0 = "saege", arm1 = "hammer", schulter0 = "", schulter1 = ""}, Color(0.80, 0.52, 0.01), Color(0.11, 0.115, 0.125), Color(1.0, 0.70, 0.25)]}
 func _halle(h := 26.0) -> void:
 	var en := himmel("empty_warehouse_01.hdr", 0.65); en.ssr_enabled = true; Arena.nebel(en, 0.003, Color(0.9, 0.88, 0.85), 60)
 	Arena.ebene(self, 160, Arena.boden_mat("hangar_concrete_floor", 0.10, Color(0.62, 0.62, 0.64), 0, 0.6)); b.grob = 0.6; b.schatten = false
@@ -228,13 +239,13 @@ func reihe(a: PackedStringArray) -> void:
 	_halle(); var N := a[5].split(","); var X := a[6].split_floats(","); var C := a[7].split_floats(","); var i := int(a[4])
 	for j in N.size():
 		var q: Array = RAHMENBILD[N[j]]; var x: float = X[j]; var ku := x * 0.9 + (18.0 if a.size() < 9 else float(a[8])); var ri := Vector3(sin(deg_to_rad(-ku - 180.0)), 0, cos(deg_to_rad(ku)) * -1.0)
-		var p := Vector3(x, 0, 0); var h := mech(q[0].merged({det = i}), p, ku, p + Vector3(-sin(deg_to_rad(ku)) * 30, 1.5, -cos(deg_to_rad(ku)) * 30), q[1], q[2], q[3], 1.0, float(a[3])); setz(h, STUFE[1]); marken[N[j]] = p
+		var zi: Vector2 = q[4] if q.size() > 4 else Vector2(30, 1.5); var p := Vector3(x, 0, 0); var h := mech(q[0].merged({det = i}), p, ku, p + Vector3(-sin(deg_to_rad(ku)) * zi.x, zi.y, -cos(deg_to_rad(ku)) * zi.x), q[1], q[2], q[3], 1.0, float(a[3])); setz(h, STUFE[1]); marken[N[j]] = p
 	Arena.spot(self, Vector3(-9, 24, -24), Vector3(0, 3.0, 0), Color(1.0, 0.92, 0.82), 110, 56, 27, true); Arena.spot(self, Vector3(9, 12, -20), Vector3(0, 4, 0), Color(0.80, 0.88, 1.0), 14, 40, 36, false)
 	for x in [-7.0, 7.0]: Arena.spot(self, Vector3(x + 5, 13, 8), Vector3(x, 5, 0), Color(0.55, 0.72, 1.0), 26, 30, 38, false)
 	sicht(Vector3(0, C[0], -C[1]), Vector3(0, C[2], 0), C[3])
 # nahbild <datei> <rahmen> <winkel> <blickhoehe> <abstand> <fov> [seite]: ein Chassis gross
 func nahbild(a: PackedStringArray) -> void:
-	_halle(); var q: Array = RAHMENBILD[a[3]]; var w := float(a[4]); var h := mech(q[0].merged({det = 1}), O_, w, Vector3(sin(deg_to_rad(-w)) * 30, 2.5, -cos(deg_to_rad(w)) * 30), q[1], q[2], q[3], 1.0, 1.0); setz(h, STUFE[1])
+	_halle(); var q: Array = RAHMENBILD[a[3]]; var w := float(a[4]); var zi: Vector2 = q[4] if q.size() > 4 else Vector2(30, 2.5); var h := mech(q[0].merged({det = 1}), O_, w, Vector3(sin(deg_to_rad(-w)) * zi.x, zi.y, -cos(deg_to_rad(w)) * zi.x), q[1], q[2], q[3], 1.0, 1.0); setz(h, STUFE[1])
 	Arena.spot(self, Vector3(-8, 15, -16), Vector3(0, 3.5, 0), Color(1.0, 0.92, 0.80), 36, 40, 36, true); Arena.spot(self, Vector3(8, 8, -14), Vector3(0, 4, 0), Color(0.75, 0.86, 1.0), 12, 34, 36, false); Arena.spot(self, Vector3(6, 13, 8), Vector3(0, 5, 0), Color(0.55, 0.72, 1.0), 40, 30, 36, false)
 	var y := float(a[5]); var sx := float(a[8]) if a.size() > 8 else 0.0; sicht(Vector3(sx, y + 1.0, -float(a[6])), Vector3(sx, y, 0), float(a[7]))
 # alle neuen Waffenformen an einer Wand, Seitenansicht, gleicher Massstab

@@ -250,7 +250,7 @@ func _schulter(S: Transform3D, x: float, s: float) -> void:
 # ================================================================ Arme
 func _arm(p: Vector3, x: float, s: float, art: String, i: int) -> void:
 	if stil == "" and ra != "niete": super(p, x, s, art, i); return
-	var al: float = RAHMEN[ra].get("al", 1.02); b.knochen(nr["rumpf"]); var P := t * p; var kant := ra in ["feile", "meissel", "amboss"]
+	var al: float = RAHMEN[ra].get("al", 1.02); b.knochen(nr["rumpf"]); var P := t * p; var kant: bool = ra in ["feile", "meissel", "amboss"] or RAHMEN[ra].get("kant", false)
 	_gelenk(p - Vector3(x * 0.18 * s, 0, 0), 0.34 * s, 0.70 * s); var karm := K("arm%d" % i, Transform3D(Basis(), P)); _schulter(T(p + Vector3(x * 0.16 * s, 0, 0)), x, s)
 	var e := p + Vector3(x * 0.24 * s, -al * s, 0.16 * s); var oa := t * Bau.zw(e, p); var h := e.distance_to(p) * 0.5
 	if kant: b.facett(oa, [[-h, Bau.acht(0.17 * s, 0.18 * s, 0.05 * s)], [0.0, Bau.acht(0.23 * s, 0.25 * s, 0.07 * s)], [h, Bau.acht(0.20 * s, 0.22 * s, 0.06 * s)]], DK, Bau.METALL)
@@ -269,6 +269,7 @@ func _arm(p: Vector3, x: float, s: float, art: String, i: int) -> void:
 		"hochofen":
 			var u := F * Transform3D(Basis(Vector3.RIGHT, -PI / 2), O); b.dreh(u, [[0.20 * s, -0.36 * s], [0.34 * s, -0.30 * s], [0.34 * s, 0.10 * s], [0.44 * s, 0.16 * s], [0.44 * s, 0.82 * s], [0.34 * s, 0.98 * s]], f1, Bau.LACK, 18)
 			b.dreh(u, [[0.44 * s, 0.30 * s], [0.50 * s, 0.33 * s], [0.50 * s, 0.45 * s], [0.44 * s, 0.48 * s]], f2, Bau.METALL, 18); b.zug(t, [[e + Vector3(x * 0.30 * s, 0.10 * s, 0.28 * s), 0.09 * s, 0.09 * s], [e + Vector3(x * 0.56 * s, 0.30 * s, 0.0), 0.09 * s, 0.09 * s], [e + Vector3(x * 0.46 * s, 0.24 * s, -0.60 * s), 0.09 * s, 0.09 * s]], Vector3.UP, ST, Bau.METALL, 8, 2.0)
+		_: _unterarm(F, x, s)
 	if det > 0:
 		b.knochen(karm); b.kolben(oa * Vector3(0, h * 0.2, -0.24 * s), F * Vector3(0, 0.22 * s, -0.40 * s), 0.065 * s, kun)
 		b.zug(oa, [[Vector3(x * 0.14 * s, h * 0.7, 0.22 * s), 0.035 * s, 0.035 * s], [Vector3(x * 0.32 * s, 0.0, 0.34 * s), 0.035 * s, 0.035 * s], [Vector3(x * 0.20 * s, -h * 0.9, 0.24 * s), 0.035 * s, 0.035 * s]], Vector3.RIGHT, KABEL, Bau.GUMMI, 6, 2.0)
@@ -277,6 +278,8 @@ func _arm(p: Vector3, x: float, s: float, art: String, i: int) -> void:
 	if art == "": b.dreh(F * Transform3D(Basis(Vector3.RIGHT, -PI / 2), O), [[0.20 * s, 0.94 * s], [0.24 * s, 1.04 * s], [0.18 * s, 1.14 * s], [0.01, 1.18 * s]], f2, Bau.LACK, 14); punkte[name] = t * e + Vector3(0, 0, -1.1 * s); return
 	if art == "gatling": K("dreh%d" % i, Transform3D(Basis(), t * e)); b.knochen(kun)
 	waffe(F * Transform3D(Basis().scaled(Vector3.ONE * s * 1.12), Vector3(0, 0, -1.02 * s)), art, name)
+
+func _unterarm(_F: Transform3D, _x: float, _s: float) -> void: pass      # Entwuerfe bauen hier ihre eigene Form
 
 # ================================================================ Waffen: jede mit eigenem Umriss
 func _waffe(w: Transform3D, art: String, name := "") -> void:

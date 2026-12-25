@@ -67,11 +67,11 @@ static var vorrat := {}
 static func forme(o: Dictionary, f1: Color, f2: Color, li: Color, fein: float, grenze := 0) -> Dictionary:
 	var k := str([o.rahmen, o.unten, o.arme, o.schultern, o.panzer, o.module, o.get("det", 0), o.get("waffenfarbe", 0), o.get("mit_ort", false), f1, f2, li, fein, grenze])
 	if vorrat.has(k): return vorrat[k]
-	var b := Bau.new(); b.fein = fein
-	var m := Chassis.new(b, Transform3D(), f1, f2, li); m.baue(o)
+	var b := Bau.new(); b.fein = fein; var neu: GDScript = Entwurf if o.rahmen in Entwurf.ARTEN else Chassis
+	var m: Chassis = neu.new(b, Transform3D(), f1, f2, li); m.baue(o)
 	while grenze > 0 and b.v.size() / 3 > grenze and fein > 0.16:      # zu viele Dreiecke: Rundungen groeber, notfalls ohne aufgesetzte Technik
 		if fein <= 0.35 and o.get("det", 0) > 0: o = o.duplicate(); o.det = 0; fein = 0.6
-		fein = maxf(0.15, fein - 0.1); b = Bau.new(); b.fein = fein; m = Chassis.new(b, Transform3D(), f1, f2, li); m.baue(o)
+		fein = maxf(0.15, fein - 0.1); b = Bau.new(); b.fein = fein; m = neu.new(b, Transform3D(), f1, f2, li); m.baue(o)
 	var skin := Skin.new()
 	for i in m.ruhe.size(): skin.add_bind(i, m.ruhe[i].affine_inverse())
 	var te := {}
@@ -88,7 +88,7 @@ static func forme(o: Dictionary, f1: Color, f2: Color, li: Color, fein: float, g
 	vorrat[k] = r; return r
 
 func aufbauen(b: Dictionary, f1: Color, f2: Color, li: Color, mat: Material, groesse := 1.0, fein := 0.8, grenze := 0) -> void:
-	bau = b; w = Daten.werte(b); fw = Daten.FAHRWERK[b.unten]; gr = groesse
+	bau = b; w = Daten.werte(b.merged({rahmen = "meissel"}, true) if b.rahmen in Entwurf.ARTEN else b); fw = Daten.FAHRWERK[b.unten]; gr = groesse
 	var o := {rahmen = b.rahmen, unten = b.unten, arme = [b.arm0, b.arm1], schultern = [b.schulter0, b.schulter1], panzer = int(b.panzer), module = [b.modul]}
 	for q in ["det", "waffenfarbe", "mit_ort"]:
 		if b.has(q): o[q] = b[q]
@@ -430,7 +430,7 @@ func _beine(U: Transform3D, gi: Transform3D) -> void:
 		var mx := (l1 + l2) * 0.997
 		if h.distance_to(a) > mx: a = h + (a - h).normalized() * mx; a.y = maxf(a.y, masse.fy)
 		if n == 2:
-			var k := MechBau.knie(h, a, l1, l2, U.basis * Vector3(0, 0, -1))
+			var k := MechBau.knie(h, a, l1, l2, U.basis * (masse.get("knie", Vector3(0, 0, -1)) as Vector3))
 			var o := Bau.zw(k, h); o.origin = h; var un := Bau.zw(a, k); un.origin = k
 			_setze("ober%d" % i, o); _setze("unter%d" % i, un)
 			_setze("fuss%d" % i, Transform3D(Basis(Vector3.UP, angle_difference(kurs, f.yaw)) * Basis(Vector3.RIGHT, kipp * kf), a))
