@@ -32,6 +32,7 @@ public sealed partial record WachtRaum
         ["truhe"] = ("truhe", 1, 0.45f),
         ["schnipsel"] = ("schnipsel", 1, 0),
         ["abgang"] = ("abgang", 1, 0),
+        ["wachfeuer"] = ("wachfeuer", 1, 0.7f),
     };
 
     /// <summary>Mitte einer Zelle in Metern.</summary>

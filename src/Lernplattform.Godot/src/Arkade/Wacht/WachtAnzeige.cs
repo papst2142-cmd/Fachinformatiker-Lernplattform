@@ -110,6 +110,14 @@ public sealed partial class WachtAnzeige : Control
             case WachtArt.Eisenhaut: _gedrueckt[2] = 1; break;
             case WachtArt.ZuWenigSeelen: _blinkt = 1; break;
             case WachtArt.HalleStill: (_satz, _satzAlter) = (_t("still"), 0); break;
+            case WachtArt.TascheVoll: (_satz, _satzAlter) = (_t("tasche_voll"), 0); break;
+            case WachtArt.Wachfeuer: (_satz, _satzAlter) = (_t("am_feuer"), 0); break;
+            case WachtArt.Beute when e.Nr > 0: (_satz, _satzAlter) = (string.Format(CultureInfo.InvariantCulture, _t("truhe_stein"), _t("stein_" + ((WachtStein)(e.Nr - 1)).ToString().ToLowerInvariant())).TrimStart(',', ' '), 0); break;
+            case WachtArt.Truhe when _welt.Zuletzt is { } b:
+                var stein = b.Stein is { } st ? string.Format(CultureInfo.InvariantCulture, _t("truhe_stein"), _t("stein_" + st.ToString().ToLowerInvariant())) : "";
+                var fund = b.Fund is { } f ? string.Format(CultureInfo.InvariantCulture, _t("truhe_fund"), WachtTafel.FundName(f, _t)) : "";
+                (_satz, _satzAlter) = (string.Format(CultureInfo.InvariantCulture, _t("truhe"), b.Asche, stein + fund), 0);
+                break;
         }
     }
 
@@ -117,7 +125,7 @@ public sealed partial class WachtAnzeige : Control
 
     public void Zeigen(float zeit)
     {
-        var soll = (float)_welt.Leben / _welt.Z.Held.Leben;
+        var soll = (float)_welt.Leben / _welt.LebenVoll;
         _lebenSpur = soll > _lebenSpur ? soll : Mathf.MoveToward(_lebenSpur, soll, zeit * 0.35f);
         _satzAlter += zeit;
         _einblenden += zeit;
@@ -163,7 +171,7 @@ public sealed partial class WachtAnzeige : Control
         // unten: alles in den Einheiten der Skizze, Leiste 260 hoch
         Vector2 P(float x, float y) => new((b / 2) + ((x - 960) * _f), h - ((260 - y) * _f));
         Malen("leiste", P(420, 0));
-        var leben = (float)_welt.Leben / _welt.Z.Held.Leben;
+        var leben = (float)_welt.Leben / _welt.LebenVoll;
         var balken = _zeichen.Bild("leben", _f);
         DrawRect(new Rect2(P(493, 199), new Vector2(334 * _lebenSpur, 28) * _f), new Color(1, 0.86f, 0.70f, 0.55f));
         DrawTextureRectRegion(balken, new Rect2(P(493, 199), new Vector2(334 * leben, 28) * _f), new Rect2(0, 0, balken.GetWidth() * leben, balken.GetHeight()), leben < 0.3f ? Colors.White.Lerp(new Color(1.6f, 1.2f, 1.2f), 0.5f + (0.5f * MathF.Sin(Time.GetTicksMsec() * 0.008f))) : Colors.White);

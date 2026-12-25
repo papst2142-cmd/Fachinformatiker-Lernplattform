@@ -151,7 +151,8 @@ public static class WachtHalle
     /// an Sued- und Ostkanten die niedrige Bruestung mit einer Luecke als Tuer, damit die Kamera hineinsieht. Podest mit Treppe, Glutspalt,
     /// Innenwand, Saeulen und die Bausteine der Kammern (Sarg, Regal, Altar, Truhe, Schnipsel).
     /// </summary>
-    public static (ArrayMesh Bild, ArrayMesh Schatten, ArrayMesh Saeulen) AusPlan(WachtRaum r, Func<string, Mesh> teile)
+    /// <param name="offen">Noch geschlossene Truhen und liegende Schnipsel (null = alle); geoeffnete Truhen stehen offen und leer, aufgehobene Schnipsel fehlen.</param>
+    public static (ArrayMesh Bild, ArrayMesh Schatten, ArrayMesh Saeulen) AusPlan(WachtRaum r, Func<string, Mesh> teile, IReadOnlyCollection<int>? offen = null)
     {
         var p = r.Plan!;
         const float Z = WachtPlan.Zelle;
@@ -231,7 +232,13 @@ public static class WachtHalle
                     j => (new Vector3((i + 1) * Z, 0, j * Z), new Vector3(((i + 1) * Z) + 0.5f, 0.42f, (j + 1) * Z)));
             }
             foreach (var s in r.Saeulen) { Saeule(n, new Vector3(s.Ort[0], 0, s.Ort[1]), s.Hoch); }
-            foreach (var d in r.Dinge) { Ding(n, d, teile); }
+            for (var k = 0; k < r.Dinge.Length; k++)
+            {
+                var d = r.Dinge[k];
+                var zu = offen is null || offen.Contains(k);
+                if (d.Teil == "schnipsel" && !zu) { continue; }
+                Ding(n, d.Teil == "truhe" && !zu ? d with { Teil = "truhe_offen" } : d, teile);
+            }
             foreach (var q in r.Feuer) { n.Teil(teile("feuerschale"), new Transform3D(Basis.Identity, new Vector3(q[0], 0, q[1])), 0.9f); }
         }
         // Tueren an Sued und Ost: dunkler Gang am Boden davor, damit man den Ausgang sieht
@@ -313,6 +320,31 @@ public static class WachtHalle
                 Kasten(new(-0.42f, 0, -0.28f), new(0.42f, 0.42f, 0.28f), new Color("6b4424"));
                 Kasten(new(-0.44f, 0.42f, -0.30f), new(0.44f, 0.55f, 0.30f), new Color("7a5230"));
                 Kasten(new(-0.06f, 0.30f, 0.28f), new(0.06f, 0.46f, 0.32f), new Color("c89a48"));
+                break;
+            case "truhe_offen":
+                // geoeffnet: Deckel hinten hochgeklappt, innen dunkel
+                Kasten(new(-0.42f, 0, -0.28f), new(0.42f, 0.42f, 0.28f), new Color("6b4424"));
+                Kasten(new(-0.36f, 0.30f, -0.22f), new(0.36f, 0.43f, 0.22f), new Color("1c120a"));
+                Kasten(new(-0.44f, 0.42f, -0.40f), new(0.44f, 0.98f, -0.28f), new Color("7a5230"));
+                break;
+            case "wachfeuer":
+                // Wachfeuer: Ring aus acht Steinen, gekreuzte Scheite, darin leuchtende Glut (ohne eigenes Licht: das kostet Schatten)
+                for (var k = 0; k < 8; k++)
+                {
+                    var w = k * MathF.Tau / 8;
+                    var m = new Vector3(MathF.Sin(w) * 0.58f, 0, MathF.Cos(w) * 0.58f);
+                    Kasten(m + new Vector3(-0.13f, 0, -0.11f), m + new Vector3(0.13f, 0.17f + (k % 3 * 0.03f), 0.11f), new Color(k % 2 == 0 ? "6f6a62" : "807a70"));
+                }
+                Kasten(new(-0.42f, 0.02f, -0.07f), new(0.42f, 0.14f, 0.07f), new Color("3a2616"));
+                n.Teil(Quader(new(-0.07f, 0.02f, -0.42f), new(0.07f, 0.14f, 0.42f)), lage, 1, 0, null, new Color("44301c"));
+                // Glut: kleine Stuecke verschieden hoch und hell statt einer flachen Platte
+                for (var k = 0; k < 7; k++)
+                {
+                    var w = k * 2.4f;
+                    var m = new Vector3(MathF.Sin(w) * (0.08f + (k % 3 * 0.09f)), 0.03f + (k % 2 * 0.05f), MathF.Cos(w) * (0.08f + (k % 3 * 0.09f)));
+                    var g = 0.05f + (k % 3 * 0.015f);
+                    n.Teil(Quader(m - new Vector3(g, 0.03f, g), m + new Vector3(g, 0.03f, g)), lage, 1, 1, null, new Color(1.6f + (k % 3 * 0.3f), 0.45f + (k % 2 * 0.25f), 0.08f));
+                }
                 break;
             case "abgang":
                 // Treppe hinab in den naechsten Dungeon: dunkles Loch mit Stufen, die ins Schwarze fuehren, und ein Rahmen aus hellem Stein

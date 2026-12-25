@@ -53,7 +53,11 @@ public readonly record struct WachtKosten(int Aufrufe, int Dreiecke)
 /// </summary>
 public sealed record WachtBausteine(WachtKosten Grenze, WachtKosten Grund, Dictionary<string, WachtBausteine.Teil> Teile)
 {
-    public sealed record Teil(int Aufrufe, int Dreiecke);
+    /// <summary>
+    /// <c>AufrufeJeStueck</c>: Figuren (Aschling, Fresser, Boss) sind je Stueck ein eigenes Netz mit eigenem Schatten, kein MultiMesh. Gemessen in
+    /// AR-10 (Raumprobe Vulkan und OpenGL): mit 9 Gegnern lag die Messung bis 5 Aufrufe ueber der alten Vorhersage (nur 1 je Art).
+    /// </summary>
+    public sealed record Teil(int Aufrufe, int Dreiecke, int AufrufeJeStueck = 0);
 
     public static WachtBausteine Lesen(string json) => WachtJson.Lesen<WachtBausteine>(json);
 
@@ -65,7 +69,7 @@ public sealed record WachtBausteine(WachtKosten Grenze, WachtKosten Grund, Dicti
         {
             if (n <= 0) { continue; }
             if (!Teile.TryGetValue(art, out var t)) { throw new InvalidOperationException("Baustein ohne Kosten: " + art); }
-            k += new WachtKosten(t.Aufrufe, t.Dreiecke * n);
+            k += new WachtKosten(t.Aufrufe + (t.AufrufeJeStueck * n), t.Dreiecke * n);
         }
         return k;
     }
@@ -378,12 +382,14 @@ public static class WachtGenerator
         if (gross) { Dazu("boss", tuerAbstand: 4); }
         // Treppe hinab: im Raum am Ende des Hauptwegs, beim Boss erst nach seinem Fall offen
         if (art is WachtRaumArt.Treppe or WachtRaumArt.Boss) { Dazu("abgang", tuerAbstand: 3); if (!p.Dinge.Any(x => x.Art == "abgang")) { return null; } }
+        // Wachfeuer (Schritt 5): vor der Treppe hinab, dort staerkt man sich und nimmt Steine heraus
+        if (art is WachtRaumArt.Treppe or WachtRaumArt.Boss) { Dazu("wachfeuer", tuerAbstand: 2); if (!p.Dinge.Any(x => x.Art == "wachfeuer")) { return null; } }
 
         // Pruefung: jede Tuer, jede Truhe, jeder Schnipsel erreichbar, und mehr als die Haelfte des Bodens begehbar
         var erreicht = p.Erreichbar();
         var flaeche = 0;
         for (var i = 0; i < w; i++) { for (var j = 0; j < d; j++) { if (p.Boden[i, j]) { flaeche++; } } }
-        var ziele = p.Tueren.Select(t => (t.I, t.J)).Concat(p.Dinge.Where(x => x.Art is "truhe" or "schnipsel" or "boss" or "aschling" or "fresser" or "abgang").Select(x => (x.I, x.J)));
+        var ziele = p.Tueren.Select(t => (t.I, t.J)).Concat(p.Dinge.Where(x => x.Art is "truhe" or "schnipsel" or "boss" or "aschling" or "fresser" or "abgang" or "wachfeuer").Select(x => (x.I, x.J)));
         return ziele.All(erreicht.Contains) && erreicht.Count >= flaeche * 0.55 ? p : null;
     }
 

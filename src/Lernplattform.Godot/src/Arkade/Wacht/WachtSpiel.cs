@@ -34,6 +34,13 @@ public sealed partial class WachtSpiel : ArkadeSpiel
     private bool _laeuft, _ende, _haelt;
     private float _rest, _nachEnde;
     private int _startzahl;
+    private WachtBesitz _besitz = null!;
+    private WachtGeschichte _geschichte = null!;
+    private WachtGeschichte.Schnipsel? _lesen;
+    private bool _verwittert;
+
+    /// <summary>Was in welchem Raum des Dungeons schon geoeffnet oder aufgehoben ist (Raum zu Nummern in <see cref="WachtRaum.Dinge"/>).</summary>
+    private readonly Dictionary<int, HashSet<int>> _erledigt = [];
 
     private string T(string name) => _texte[name];
 
@@ -44,6 +51,7 @@ public sealed partial class WachtSpiel : ArkadeSpiel
         _zahlen = WachtZahlen.Lesen(Datei("daten/wacht_zahlen.json"));
         _bausteine = WachtBausteine.Lesen(Datei("daten/wacht_bausteine.json"));
         _startzahl = Startzahl();
+        _geschichte = WachtGeschichte.Lesen(Datei("daten/wacht_schnipsel.json"));
         DungeonBeginnen(0, 1);
 
         _rahmen = new SubViewportContainer { Stretch = true, MouseFilter = Control.MouseFilterEnum.Ignore };
@@ -56,6 +64,7 @@ public sealed partial class WachtSpiel : ArkadeSpiel
         _belegung = WachtBelegung.Lesen(Lesen("tasten.json"));
         Belegen();
         _frau = Lesen("figur.txt")?.Trim() == "frau";
+        _besitz = new WachtBesitz(WachtStaerkung.Lesen(Lesen("staerke.json")));
         AddChild(_zeiger = new WachtZeiger(Kontext.Touch && !OS.HasFeature("pc")));
         AddChild(_ton = new WachtTon());
         _ton.Beginnen(_ordner, Kontext.Ton, Kontext.Musik);
@@ -211,6 +220,7 @@ public sealed partial class WachtSpiel : ArkadeSpiel
     {
         _dungeon = WachtGenerator.Dungeon(_startzahl, abschnitt, nummer, _bausteine);
         _geraeumt.Clear();
+        _erledigt.Clear();
         _besucht.Clear();
         _uebrig.Clear();
         RaumBetreten(_dungeon.Hauptweg[0], 0);
@@ -246,7 +256,7 @@ public sealed partial class WachtSpiel : ArkadeSpiel
             var von = _raumNr;
             RaumBetreten(ziel, _dungeon.Raeume[ziel].Tueren.FindIndex(t => t.Ziel == von));
         }
-        _welt = new WachtWelt(_zahlen, _raum, _wege, _startzahl + _raumNr, OhneGegner || _geraeumt.Contains(_raumNr), mit, _dungeon.Schwierigkeit);
+        _welt = new WachtWelt(_zahlen, _raum, _wege, _startzahl + _raumNr, OhneGegner || _geraeumt.Contains(_raumNr), mit, _dungeon.Schwierigkeit, _besitz, Erledigt());
         BildNeu();
         _anzeige.Runde(_welt);
         LageZeigen();
@@ -266,7 +276,9 @@ public sealed partial class WachtSpiel : ArkadeSpiel
         _bild.Zeigen(1, 0);
     }
 
-    private WachtWelt NeueWelt() => new(_zahlen, _raum, _wege, _startzahl, OhneGegner, null, _dungeon.Schwierigkeit);
+    private WachtWelt NeueWelt() => new(_zahlen, _raum, _wege, _startzahl, OhneGegner, null, _dungeon.Schwierigkeit, _besitz, Erledigt());
+
+    private HashSet<int> Erledigt() => _erledigt.TryGetValue(_raumNr, out var e) ? e : _erledigt[_raumNr] = [];
 
     private void LageZeigen() => _anzeige.Lage = new WachtLage(_dungeon, _raumNr, _besucht, _uebrig);
 
@@ -285,6 +297,7 @@ public sealed partial class WachtSpiel : ArkadeSpiel
 
     private void Spielen()
     {
+        _inTasche = false;
         _tafel.Schliessen();
         _anzeige.Visible = true;
         (_tipps, _haelt, _laeuft) = (default, false, true);
@@ -305,6 +318,9 @@ public sealed partial class WachtSpiel : ArkadeSpiel
     private void Neu()
     {
         _startzahl++;
+        // neuer Lauf: leere Tasche, aber die Staerkungen vom Wachfeuer bleiben (dauerhaft, Nico 25.12. 07:56)
+        _besitz = new WachtBesitz(_besitz.Staerkung);
+        _geschichte.Neu();
         DungeonBeginnen(0, 1);
         _welt = NeueWelt();
         (_rest, _nachEnde, _ende) = (0, 0, false);
@@ -327,11 +343,12 @@ public sealed partial class WachtSpiel : ArkadeSpiel
         if (e.IsActionReleased(ArkadeBelegung.Schiessen)) { _haelt = false; }
         if (!_laeuft)
         {
-            if (_welt.Uhr > 0 && !_ende && (e.IsActionPressed(ArkadeBelegung.Pause) || e.IsActionPressed(ArkadeBelegung.Zurueck))) { Spielen(); GetViewport().SetInputAsHandled(); }
+            if (_welt.Uhr > 0 && !_ende && (e.IsActionPressed(ArkadeBelegung.Pause) || e.IsActionPressed(ArkadeBelegung.Zurueck) || (_inTasche && e.IsActionPressed(ArkadeBelegung.Ausruestung)))) { Spielen(); GetViewport().SetInputAsHandled(); }
             return;
         }
         if (e.IsActionPressed(ArkadeBelegung.Pause)) { Pause(); GetViewport().SetInputAsHandled(); return; }
         if (e.IsActionPressed(ArkadeBelegung.Karte)) { _anzeige.Karte = !_anzeige.Karte; GetViewport().SetInputAsHandled(); return; }
+        if (e.IsActionPressed(ArkadeBelegung.Ausruestung)) { Tasche(); GetViewport().SetInputAsHandled(); return; }
         // Tastendruck bis zum naechsten Takt merken, damit kein kurzer Klick zwischen zwei Bildern verloren geht
         if (e.IsActionPressed(ArkadeBelegung.Schiessen)) 
         {
@@ -406,8 +423,37 @@ public sealed partial class WachtSpiel : ArkadeSpiel
             _anzeige.Ereignis(was);
             _ton.Ereignis(was);
             _ende |= was.Art == WachtArt.HeldGefallen;
+            if (was.Art is WachtArt.Truhe or WachtArt.Schnipsel) { Erledigt().Add(was.Nr); }
+            if (was.Art == WachtArt.Schnipsel) { Schnipsel(); }
             if (was.Art == WachtArt.Tuer) { Wechseln(was.Nr); return; }
         }
+    }
+
+    // ---------- Tasche, Wachfeuer, Schnipsel ----------
+
+    private bool _inTasche;
+
+    /// <summary>Tasche oeffnen (das Spiel haelt an); am Wachfeuer mit Staerken, Verschmelzen und Herausnehmen.</summary>
+    private void Tasche()
+    {
+        if (!_laeuft || _ende) { return; }
+        (_laeuft, _inTasche) = (false, true);
+        _ton.Leise(true);
+        _zeiger.Ueber(false);
+        _tafel.Tasche(_besitz, _welt.AmFeuer, () => { Speichern("staerke.json", _besitz.Staerkung.Schreiben()); _anzeige.Runde(_welt); }, Spielen);
+    }
+
+    /// <summary>Schnipsel aufgehoben: den naechsten der Geschichte zeigen; sind alle gelesen, ist er verwittert und gibt ein wenig Asche.</summary>
+    private void Schnipsel()
+    {
+        _lesen = _geschichte.Naechster(_dungeon.Abschnitt);
+        _verwittert = _lesen is null;
+        if (_verwittert) { _besitz.AscheDazu(5); }
+        _laeuft = false;
+        _ton.Leise(true);
+        _zeiger.Ueber(false);
+        if (_lesen is { } s) { _tafel.Schnipsel(s.Titel, s.Text, string.Format(CultureInfo.InvariantCulture, T("gewusst"), s.Gewusst), T("schnipsel_weiter"), Spielen); }
+        else { _tafel.Schnipsel(T("karte"), string.Format(CultureInfo.InvariantCulture, T("schnipsel_verwittert"), 5), "", T("schnipsel_weiter"), Spielen); }
     }
 
     public override void _ExitTree()

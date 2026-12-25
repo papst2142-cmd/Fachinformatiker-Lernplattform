@@ -1,0 +1,77 @@
+{
+ "hinweis": "Story-Schnipsel (Schritt 7): Steintafeln und Seiten, in der Reihenfolge der Geschichte. Je Lauf kommt jeder Schnipsel hoechstens einmal; die Reihenfolge bleibt, damit sich die Geschichte langsam aufklaert. Texte und Wissen prueft Chat.",
+ "schnipsel": [
+  {
+   "id": "k1_01", "abschnitt": 0,
+   "titel": "Eine Seite aus dem Wachbuch",
+   "text": "„Dritte Nacht ohne Glocke. Bruder Anselm sagt, die Asche fällt jetzt auch drinnen. Wir halten die Laterne am Brennen, wie es die Regel verlangt.“",
+   "gewusst": "In mittelalterlichen Klöstern schrieben Mönche Bücher von Hand ab. Für ein großes Buch brauchte ein Schreiber oft Monate, manchmal Jahre."
+  },
+  {
+   "id": "k1_02", "abschnitt": 0,
+   "titel": "Eingeritzt in den Türsturz",
+   "text": "„Wer die Wacht hält, schläft nicht, wenn das Licht klein wird.“ Darunter, krumm und später dazugesetzt: „Und wenn es ausgeht?“",
+   "gewusst": "Pergament ist keine Pflanzenfaser wie Papier: Es wurde aus Tierhaut gemacht, gereinigt, gespannt und dünn geschabt."
+  },
+  {
+   "id": "k1_03", "abschnitt": 0,
+   "titel": "Die Stundenliste",
+   "text": "Eine Tafel mit den Gebetszeiten. Neben „Komplet“ hat jemand jede Nacht einen Strich gemacht. Die Striche hören mitten in einer Woche auf.",
+   "gewusst": "Die Klosterglocke war die Uhr der Gegend: Sie läutete zu festen Gebetszeiten, etwa Laudes am Morgen, Vesper am Abend und Komplet vor der Nacht."
+  },
+  {
+   "id": "k1_04", "abschnitt": 0,
+   "titel": "Ein Zettel im Gesangbuch",
+   "text": "„Der Glöckner läutet nicht mehr zur Zeit. Er läutet, wann er will. Und jedes Mal kommt mehr Asche.“",
+   "gewusst": "Mit Glocken gab man auch Nachrichten weiter: schnelles Läuten bei Feuer oder Gefahr, langsames bei einem Todesfall. Jeder im Dorf kannte die Zeichen."
+  },
+  {
+   "id": "k1_05", "abschnitt": 0,
+   "titel": "Die Rechnung des Schreibers",
+   "text": "„Seite 212 gezählt: 31 Zeilen, wie die Vorlage. Keine vergessen.“ Am Rand: „Prüfe immer, bevor du weitergibst.“",
+   "gewusst": "Abschreiber zählten Zeilen, Wörter oder sogar Buchstaben, um Fehler zu finden. Heute machen Computer das mit Prüfsummen: Stimmt die Zahl nicht, ist etwas verändert."
+  },
+  {
+   "id": "k1_06", "abschnitt": 0,
+   "titel": "Rußige Kreidezeichen",
+   "text": "Pfeile an der Wand, alle zeigen nach unten. Neben dem letzten steht nur ein Wort: „Glut“.",
+   "gewusst": "Vor Uhren aus Metall gab es Kerzenuhren: Striche auf der Kerze zeigten, wie viel Zeit vergangen war, während sie abbrannte."
+  },
+  {
+   "id": "k1_07", "abschnitt": 0,
+   "titel": "Brief an den Abt",
+   "text": "„Ehrwürdiger Vater, die Brüder im Westflügel antworten nicht. Ihre Laterne sehen wir nicht mehr im Fenster. Soll ich das Feuer auf dem Turm entzünden?“",
+   "gewusst": "Signalfeuer auf Hügeln oder Türmen konnten eine Nachricht weit tragen: Sah man das eine Feuer, entzündete man das nächste. So lief eine Warnung in kurzer Zeit über viele Kilometer."
+  },
+  {
+   "id": "k1_08", "abschnitt": 0,
+   "titel": "Aus dem Verzeichnis der Bibliothek",
+   "text": "„Regal drei, das Buch der Wacht: entfernt.“ Die Handschrift ist zittrig, die Tinte frisch.",
+   "gewusst": "Ein Buch mit Seiten (Kodex) hatte einen großen Vorteil gegenüber der Schriftrolle: Man konnte direkt zu einer Stelle blättern, statt alles abzurollen. Computer kennen den Unterschied als wahlfreien und der Reihe nach erfolgenden Zugriff."
+  },
+  {
+   "id": "k1_09", "abschnitt": 0,
+   "titel": "Ein Gebet, halb verbrannt",
+   "text": "„… und schütze das kleine Licht, denn es ist das letzte zwischen uns und …“ Der Rest ist Asche.",
+   "gewusst": "Der Leuchtturm von Alexandria, der Pharos, galt als eines der sieben Weltwunder der Antike. Sein Feuer zeigte den Schiffen den Weg in den Hafen."
+  },
+  {
+   "id": "k1_10", "abschnitt": 0,
+   "titel": "Der Plan des Klosters",
+   "text": "Ein Bauplan auf Pergament. Der Glockenturm ist rot umkreist. Daneben: „Nicht hinaufgehen. Er hört es.“",
+   "gewusst": "Der Klosterplan von St. Gallen aus dem 9. Jahrhundert ist einer der ältesten erhaltenen Baupläne Europas. Er zeigt Kirche, Schreibstube, Küche und sogar den Kräutergarten."
+  },
+  {
+   "id": "k1_11", "abschnitt": 0,
+   "titel": "Die letzte Seite des Wachbuchs",
+   "text": "„Ich bin allein. Die Laterne gebe ich weiter an den, der nach mir kommt. Wer das liest: Du bist jetzt die Wacht.“",
+   "gewusst": "Der optische Telegraf von Claude Chappe verband ab 1794 Paris und Lille: Türme mit beweglichen Armen gaben Zeichen von Turm zu Turm weiter, schneller als jeder Reiter."
+  },
+  {
+   "id": "k1_12", "abschnitt": 0,
+   "titel": "Unter dem Glockenseil",
+   "text": "In den Stein gekratzt, viele Male übereinander: „Läuten, läuten, läuten.“ Das Seil ist frisch gerissen.",
+   "gewusst": "Das Notzeichen SOS ist kurz-kurz-kurz, lang-lang-lang, kurz-kurz-kurz. Es wurde 1906 international vereinbart, weil man es leicht senden und kaum verwechseln kann."
+  }
+ ]
+}

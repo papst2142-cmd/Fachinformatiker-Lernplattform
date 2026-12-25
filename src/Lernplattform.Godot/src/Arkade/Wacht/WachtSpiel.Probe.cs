@@ -31,6 +31,7 @@ public sealed partial class WachtSpiel
     {
         WachtHeld.OhneDrehung = Hat("--wacht-ohne-drehung");
         if (Angabe("--wacht-raumprobe") is { } ergebnis) { Raumprobe(ergebnis, Angabe("--wacht-raumbilder")); }
+        if (Angabe("--wacht-tascheprobe") is { } ordner) { Tascheprobe(ordner); }
         if (Angabe("--wacht-protokoll") is not { } datei) { return; }
         _protokoll = new StreamWriter(datei) { AutoFlush = true };
         _protokoll.WriteLine("zeit;breite;hoehe;los_x;los_y;maus;fuss_x;fuss_y;kopf_x;kopf_y;brust_x;brust_y;huefte_x;huefte_y;tun;leben;seelen;gegner;besiegt;aufrufe;dreiecke;figuren;bild_ms;ziele;neigung;schatten_aufrufe;schatten_dreiecke");
@@ -105,6 +106,80 @@ public sealed partial class WachtSpiel
             }
         }
         aus.Flush();
+        GetTree().Quit();
+    }
+
+    /// <summary>
+    /// Tascheprobe (Schritt 5 bis 7): fuellt die Tasche mit Beute wie aus Truhen und macht Bilder der echten Tafeln: Tasche, Gang zum Wachfeuer
+    /// (der Held geht wirklich hin, ueber den Weg des Raums), Tasche am Wachfeuer, ein Schnipsel, eine Truhe vor und nach dem Oeffnen. Ohne Gegner.
+    /// </summary>
+    private async void Tascheprobe(string ordner)
+    {
+        var z = WachtZufall.Aus(_startzahl, 77);
+        _besitz.AscheDazu(260);
+        _besitz.SteinDazu(WachtStein.Klein, 4);
+        _besitz.SteinDazu(WachtStein.Mittel, 3);
+        _besitz.SteinDazu(WachtStein.Gross);
+        for (var k = 0; k < 6; k++) { _besitz.Aufnehmen(WachtBeute.Fund(z, 6 + k)); }
+        _besitz.Anlegen(0);
+        _besitz.Anlegen(1);
+        _besitz.Einsetzen(WachtStein.Mittel, true);
+        async System.Threading.Tasks.Task Bild(string name)
+        {
+            for (var b = 0; b < 14; b++) { await ToSignal(RenderingServer.Singleton, RenderingServer.SignalName.FramePostDraw); }
+            GetViewport().GetTexture().GetImage().SavePng($"{ordner}/{name}.png");
+        }
+        async System.Threading.Tasks.Task Hin(int raum, Func<WachtRaum.Ding, bool> ding, Func<bool> da)
+        {
+            _laeuft = false;
+            RaumBetreten(raum, 0);
+            _welt = new WachtWelt(_zahlen, _raum, _wege, _startzahl + raum, true, null, _dungeon.Schwierigkeit, _besitz, Erledigt());
+            var ziel = WachtRaum.Punkt(System.Linq.Enumerable.First(_raum.Dinge, ding).Ort);
+            // Godots Wegekarte des neuen Raums ist erst nach dem naechsten Physik-Schritt fertig
+            for (var f = 0; f < 3; f++) { await ToSignal(GetTree(), SceneTree.SignalName.PhysicsFrame); }
+            var alle = new System.Collections.Generic.List<WachtEreignis>();
+            for (var i = 0; i < 1200 && !da(); i++)
+            {
+                _welt.Schritt(new WachtEingabe(Zeiger: ziel, Klick: i % 30 == 0, Halten: true));
+                alle.AddRange(_welt.Ereignisse);
+                foreach (var e in _welt.Ereignisse) { if (e.Art is WachtArt.Truhe or WachtArt.Schnipsel) { Erledigt().Add(e.Nr); } }
+            }
+            BildNeu();
+            _anzeige.Runde(_welt);
+            LageZeigen();
+            foreach (var e in alle) { _anzeige.Ereignis(e); }
+        }
+        await Bild("0_start");
+        Spielen();
+        Tasche();
+        await Bild("1_tasche");
+        Spielen();
+        var ende = _dungeon.Hauptweg[^1];
+        await Hin(ende, d => d.Teil == "wachfeuer", () => _welt.AmFeuer);
+        Spielen();
+        await Bild("2_am_wachfeuer");
+        Tasche();
+        await Bild("3_tasche_am_feuer");
+        Spielen();
+        Schnipsel();
+        await Bild("4_schnipsel");
+        Spielen();
+        // erster Raum mit Truhe: davor und offen
+        for (var r = 0; r < _dungeon.Raeume.Count; r++)
+        {
+            if (!System.Linq.Enumerable.Any(_dungeon.Raeume[r].Dinge, d => d.Art == "truhe")) { continue; }
+            RaumBetreten(r, 0);
+            _welt = new WachtWelt(_zahlen, _raum, _wege, _startzahl + r, true, null, _dungeon.Schwierigkeit, _besitz, Erledigt());
+            BildNeu();
+            _anzeige.Runde(_welt);
+            LageZeigen();
+            await Bild("5_truhe_zu");
+            var nr = Array.FindIndex(_raum.Dinge, d => d.Teil == "truhe");
+            await Hin(r, d => d.Teil == "truhe", () => !System.Linq.Enumerable.Contains(_welt.Offen, nr));
+            Spielen();
+            await Bild("6_truhe_offen");
+            break;
+        }
         GetTree().Quit();
     }
 }

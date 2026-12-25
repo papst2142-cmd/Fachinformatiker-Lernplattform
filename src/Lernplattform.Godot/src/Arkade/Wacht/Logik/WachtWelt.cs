@@ -20,7 +20,17 @@ public enum HeldTun { Steht, Geht, Schlaegt, Hiebt, Weicht, Faellt }
 
 public enum AschlingTun { Wartet, Kommt, HoltAus, Erholt, Taumelt }
 
-public enum WachtArt { Schlag, Treffer, Zerfallen, HeldGetroffen, HeldGefallen, Seele, Seelenhieb, Eisenhaut, Geheilt, Ausgewichen, ZuWenigSeelen, HalleStill, Nachschub, Bemerkt, Tuer }
+public enum WachtArt { Schlag, Treffer, Zerfallen, HeldGetroffen, HeldGefallen, Seele, Seelenhieb, Eisenhaut, Geheilt, Ausgewichen, ZuWenigSeelen, HalleStill, Nachschub, Bemerkt, Tuer,
+    /// <summary>Asche/Stein von einem Gegner (Wert = Asche, Nr = Stein + 1, 0 = keiner).</summary>
+    Beute,
+    /// <summary>Truhe geoeffnet (Nr = Ding im Raum, Wert = Asche).</summary>
+    Truhe,
+    /// <summary>Tasche voll: die Truhe bleibt zu (Nr = Ding).</summary>
+    TascheVoll,
+    /// <summary>Story-Schnipsel aufgehoben (Nr = Ding).</summary>
+    Schnipsel,
+    /// <summary>Am Wachfeuer angekommen: Leben voll (Wert = geheilt).</summary>
+    Wachfeuer }
 
 /// <summary>Was in einem Takt geschah, fuer Bild, Ton und Anzeige.</summary>
 public readonly record struct WachtEreignis(WachtArt Art, Vector2 Ort, int Nr = 0, int Wert = 0);
@@ -76,11 +86,28 @@ public sealed class WachtWelt
     private float _wegAlter, _schlagPause, _ausweichPause, _schutz, _stille, _hiebWunsch;
     private Vector2 _schlagRichtung, _ausweichRichtung;
     private readonly bool[] _scharf;
+    private readonly WachtZufall _beute;
+    private readonly long _startzahlBeute;
+    private readonly List<int> _offen = [];
+    private readonly HashSet<int> _gemeldet = [];
+    private readonly Vector2? _feuer;
+    private bool _amFeuerGewesen;
 
     /// <summary>Abstand, ab dem eine Tuer den Helden hinauslaesst; scharf wird sie erst, wenn er einmal weiter weg war (sonst ginge er beim Hereinkommen gleich wieder hinaus).</summary>
     public const float TuerNah = 0.8f, TuerScharf = 1.3f;
 
     public WachtZahlen Z { get; }
+
+    /// <summary>Tasche, Zaehler, Fassungen, getragene Teile und Staerkungen (bleibt von Raum zu Raum dasselbe Ding).</summary>
+    public WachtBesitz Besitz { get; }
+
+    /// <summary>Volles Leben mit Ring und Staerkung vom Wachfeuer.</summary>
+    public int LebenVoll => Z.Held.Leben + Besitz.MehrLeben;
+
+    /// <summary>Steht der Held nah genug am Wachfeuer, um dort Steine herauszunehmen und sich zu staerken?</summary>
+    public bool AmFeuer => _feuer is { } f && Vector2.Distance(Ort, f) < FeuerNah;
+
+    public const float FeuerNah = 2.2f, DingNah = 1.25f;
     public WachtRaum Raum { get; }
 
     public Vector2 Ort { get; private set; }
@@ -119,12 +146,21 @@ public sealed class WachtWelt
 
     /// <param name="mit">Leben, Seelen und Besiegte aus dem vorigen Raum (null = neuer Lauf).</param>
     /// <param name="stufe">Schwierigkeit 1 bis 30 (Abschnitt * 10 + Dungeon): Gegner halten mehr aus und treffen haerter.</param>
-    public WachtWelt(WachtZahlen zahlen, WachtRaum raum, IWachtWege wege, int startzahl, bool ohneGegner = false, Mitnahme? mit = null, int stufe = 1)
+    /// <param name="besitz">Tasche des Helden (null = neue, leere).</param>
+    /// <param name="erledigt">Dinge des Raums (Nummer in <see cref="WachtRaum.Dinge"/>), die schon geoeffnet oder aufgehoben sind.</param>
+    public WachtWelt(WachtZahlen zahlen, WachtRaum raum, IWachtWege wege, int startzahl, bool ohneGegner = false, Mitnahme? mit = null, int stufe = 1, WachtBesitz? besitz = null, IReadOnlySet<int>? erledigt = null)
     {
+        Besitz = besitz ?? new WachtBesitz();
+        _beute = WachtZufall.Aus(startzahl, stufe, 4441);
+        for (var k = 0; k < raum.Dinge.Length; k++)
+        {
+            if (raum.Dinge[k].Teil is "truhe" or "schnipsel" && erledigt?.Contains(k) != true) { _offen.Add(k); }
+            if (raum.Dinge[k].Teil == "wachfeuer") { _feuer = WachtRaum.Punkt(raum.Dinge[k].Ort); }
+        }
         Stufe = Math.Clamp(stufe, 1, 30);
-        (Z, Raum, _wege, _wuerfel) = (zahlen, raum, wege, new Random(startzahl));
+        (Z, Raum, _wege, _wuerfel, _startzahlBeute) = (zahlen, raum, wege, new Random(startzahl), startzahl);
         Ort = WachtRaum.Punkt(raum.Start);
-        (Leben, Seelenvorrat) = (zahlen.Held.Leben, zahlen.Held.SeelenStart);
+        (Leben, Seelenvorrat) = (LebenVoll, zahlen.Held.SeelenStart);
         if (mit is { } m) { (Leben, Seelenvorrat, Besiegt) = (m.Leben, m.Seelen, m.Besiegt); }
         _scharf = new bool[(raum.Plan?.Tueren.Count ?? 0) + (raum.Abgang is null ? 0 : 1)];
         Friedlich = ohneGegner;
@@ -172,8 +208,48 @@ public sealed class WachtWelt
         Abstand();
         SeelenSchritt();
         if (!Friedlich && Raum.Plan is null) { NachschubSchritt(); }
-        if (Lebt) { Tueren(); }
+        if (Lebt) { Dinge(); Tueren(); }
     }
+
+    /// <summary>
+    /// Truhe und Schnipsel: steht der Held davor, oeffnet sich die Truhe (Beute in den Besitz) bzw. hebt er den Schnipsel auf. Ist die Tasche voll
+    /// und liegt ein Fundstueck in der Truhe, bleibt sie zu und meldet das einmal, bis er weggeht. Am Wachfeuer wird das Leben voll.
+    /// </summary>
+    private void Dinge()
+    {
+        foreach (var k in _offen.ToList())
+        {
+            var d = Raum.Dinge[k];
+            var weit = Vector2.Distance(Ort, WachtRaum.Punkt(d.Ort));
+            if (weit > DingNah + d.Radius) { _gemeldet.Remove(k); continue; }
+            if (d.Teil == "schnipsel") { _offen.Remove(k); Melden(WachtArt.Schnipsel, Ort, k); continue; }
+            var b = WachtBeute.Truhe(WachtZufall.Aus(_startzahlBeute, k, 31), Stufe);
+            if (b.Fund is { } f && !Besitz.Aufnehmen(f))
+            {
+                if (_gemeldet.Add(k)) { Melden(WachtArt.TascheVoll, Ort, k); }
+                continue;
+            }
+            _offen.Remove(k);
+            Besitz.AscheDazu(b.Asche);
+            if (b.Stein is { } s) { Besitz.SteinDazu(s); }
+            Zuletzt = b;
+            Melden(WachtArt.Truhe, WachtRaum.Punkt(d.Ort), k, b.Asche);
+        }
+        if (AmFeuer && !_amFeuerGewesen)
+        {
+            _amFeuerGewesen = true;
+            var heilt = LebenVoll - Leben;
+            Leben = LebenVoll;
+            Melden(WachtArt.Wachfeuer, Ort, 0, heilt);
+        }
+        if (!AmFeuer && _feuer is { } f2 && Vector2.Distance(Ort, f2) > FeuerNah + 2) { _amFeuerGewesen = false; }
+    }
+
+    /// <summary>Was die zuletzt geoeffnete Truhe enthielt (fuer die Anzeige).</summary>
+    public WachtBeute.Teil? Zuletzt { get; private set; }
+
+    /// <summary>Noch geschlossene Truhen und liegende Schnipsel (Nummern in <see cref="WachtRaum.Dinge"/>).</summary>
+    public IReadOnlyList<int> Offen => _offen;
 
     /// <summary>
     /// Steht der Held an einer scharfen Tuer, meldet die Welt <see cref="WachtArt.Tuer"/> mit ihrer Nummer; das Spiel wechselt dann den Raum.
@@ -260,7 +336,7 @@ public sealed class WachtWelt
     {
         if (e.Laterne && Bezahlen(Z.Laterne.Seelen))
         {
-            var heilt = Math.Min(Z.Laterne.Heilt, Z.Held.Leben - Leben);
+            var heilt = Math.Min(Z.Laterne.Heilt + Besitz.MehrHeilung, LebenVoll - Leben);
             Leben += heilt;
             Melden(WachtArt.Geheilt, Ort, 0, heilt);
         }
@@ -317,13 +393,13 @@ public sealed class WachtWelt
         var hin = _weg[_wegBei] - Ort;
         var weit = hin.Length();
         // im letzten Schritt genau ankommen statt um das Ziel zu zittern
-        Gehen(weit < 1e-3f ? Vector2.Zero : hin / weit * MathF.Min(1, weit / (Z.Held.Tempo * Takt)));
+        Gehen(weit < 1e-3f ? Vector2.Zero : hin / weit * MathF.Min(1, weit / (Z.Held.Tempo * Besitz.Tempo * Takt)));
         if (_wegBei == _weg.Count - 1 && weit < 0.1f && Vector2.Distance(Ort, ziel) > 0.3f && !_haltenAufBoden) { _gehZiel = null; }
     }
 
     private void Gehen(Vector2 richtung)
     {
-        Ort = Raum.Herausschieben(Ort + (richtung * (Z.Held.Tempo * Takt)), Z.Held.Radius);
+        Ort = Raum.Herausschieben(Ort + (richtung * (Z.Held.Tempo * Besitz.Tempo * Takt)), Z.Held.Radius);
         var tun = richtung.LengthSquared() > 1e-4f ? HeldTun.Geht : HeldTun.Steht;
         if (Tun is HeldTun.Steht or HeldTun.Geht && Tun != tun) { Werden(tun); }
     }
@@ -355,13 +431,13 @@ public sealed class WachtWelt
     {
         var halb = MathF.Cos(Z.Schwert.Winkel * MathF.PI / 180);
         bool Davor(Aschling g) => (g.Ort - Ort) is var ab && ab.Length() <= Z.Schwert.Reichweite + Z.Aschling.Radius + 0.35f && (ab.Length() < 0.2f || Vector2.Dot(Vector2.Normalize(ab), _schlagRichtung) >= halb);
-        if (_gegner.Where(Davor).MinBy(g => Vector2.DistanceSquared(g.Ort, Ort + (_schlagRichtung * 0.8f))) is { } g) { Verletzen(g, Z.Schwert.Schaden, Z.Aschling.Stoss); }
+        if (_gegner.Where(Davor).MinBy(g => Vector2.DistanceSquared(g.Ort, Ort + (_schlagRichtung * 0.8f))) is { } g) { Verletzen(g, Z.Schwert.Schaden + Besitz.MehrSchaden, Z.Aschling.Stoss); }
     }
 
     private void Rundumhieb()
     {
         Melden(WachtArt.Seelenhieb, Ort);
-        foreach (var g in _gegner.Where(g => Vector2.Distance(g.Ort, Ort) <= Z.Seelenhieb.Radius + Z.Aschling.Radius).ToList()) { Verletzen(g, Z.Seelenhieb.Schaden, Z.Seelenhieb.Stoss); }
+        foreach (var g in _gegner.Where(g => Vector2.Distance(g.Ort, Ort) <= Z.Seelenhieb.Radius + Z.Aschling.Radius).ToList()) { Verletzen(g, Z.Seelenhieb.Schaden + Besitz.MehrSchaden, Z.Seelenhieb.Stoss); }
     }
 
     private void Verletzen(Aschling g, int schaden, float stoss)
@@ -378,6 +454,12 @@ public sealed class WachtWelt
         Besiegt++;
         _seelen.Add(new Seele { Nr = _naechsteNr++, Ort = Raum.Herausschieben(g.Ort + (Vector2.Normalize(g.Stoss) * 0.5f), 0.3f) });
         Melden(WachtArt.Zerfallen, g.Ort, g.Nr);
+        var beute = g.Boss ? WachtBeute.Boss(_beute, Stufe) : WachtBeute.Aschling(_beute, Stufe, false);
+        Besitz.AscheDazu(beute.Asche);
+        if (beute.Stein is { } stein) { Besitz.SteinDazu(stein); }
+        // das Fundstueck des Bosses: in die Tasche, sonst zu Asche (es darf nie still verloren gehen)
+        if (beute.Fund is { } fund && !Besitz.Aufnehmen(fund)) { Besitz.AscheDazu(fund.Asche); }
+        Melden(WachtArt.Beute, g.Ort, beute.Stein is { } st ? (int)st + 1 : 0, beute.Asche);
         if (_gegner.Count == 0) { _stille = 0; Melden(WachtArt.HalleStill, g.Ort); }
     }
 
@@ -473,6 +555,7 @@ public sealed class WachtWelt
     private void HeldVerletzen(int schaden, Aschling von)
     {
         if (Tun == HeldTun.Weicht || _schutz > 0) { return; }
+        schaden = Besitz.Abwehren(schaden);
         if (Eisen > 0) { schaden = (int)MathF.Ceiling(schaden * Z.Eisenhaut.Anteil); }
         Leben = Math.Max(0, Leben - schaden);
         _schutz = Z.Held.SchutzNachTreffer;

@@ -162,7 +162,7 @@ public sealed partial class WachtBild : Node3D
         stoff.SetShaderParameter("zeichen", MitStufen(GD.Load<Texture2D>(g + "zeichen.png")));
         var z = _welt.Raum.Zeichen;
         stoff.SetShaderParameter("zeichen_ort", new Vector3(z[0], z[1], z[2]));
-        var (bild, schatten, saeulen) = _welt.Raum.Plan is null ? WachtHalle.Bauen(_welt.Raum, n => _teile[n]) : WachtHalle.AusPlan(_welt.Raum, n => _teile[n]);
+        var (bild, schatten, saeulen) = _welt.Raum.Plan is null ? WachtHalle.Bauen(_welt.Raum, n => _teile[n]) : WachtHalle.AusPlan(_welt.Raum, n => _teile[n], _welt.Offen);
         AddChild(new MeshInstance3D { Name = "Halle", Mesh = bild, MaterialOverride = stoff, CastShadow = GeometryInstance3D.ShadowCastingSetting.Off });
         AddChild(new MeshInstance3D { Name = "Saeulenschatten", Mesh = saeulen, Layers = SaeulenEbene, CastShadow = GeometryInstance3D.ShadowCastingSetting.ShadowsOnly });
         AddChild(new MeshInstance3D { Name = "Hallenschatten", Mesh = schatten, MaterialOverride = new StandardMaterial3D { CullMode = BaseMaterial3D.CullModeEnum.Disabled }, CastShadow = GeometryInstance3D.ShadowCastingSetting.ShadowsOnly });
@@ -287,6 +287,16 @@ public sealed partial class WachtBild : Node3D
             case WachtArt.Eisenhaut: _teilchen.Ring(Welt(e.Ort, 0.1f), new Color(0.72f, 0.80f, 0.92f), 24, 0.55f); break;
             case WachtArt.Geheilt: _teilchen.Ring(Welt(e.Ort, 0.12f), new Color(1f, 0.78f, 0.36f), 30, 0.55f); _aufflammen = 1; break;
             case WachtArt.Ausgewichen: Held.Rolle(_welt.Z.Held.AusweichDauer); _teilchen.Stoss(Welt(e.Ort, 0.12f), new Color(0.28f, 0.26f, 0.26f), 9, 1.6f, 0.4f, 0.07f, 0.5f); break;
+            case WachtArt.Truhe or WachtArt.Schnipsel:
+                // Truhe steht jetzt offen, der Schnipsel ist weg: nur das Netz der Halle neu (ein Aufruf, kein neuer Raum)
+                if (_welt.Raum.Plan is not null && GetNodeOrNull<MeshInstance3D>("Halle") is { } halle && GetNodeOrNull<MeshInstance3D>("Hallenschatten") is { } hs)
+                {
+                    var (neu, schatten, _) = WachtHalle.AusPlan(_welt.Raum, n => _teile[n], _welt.Offen);
+                    (halle.Mesh, hs.Mesh) = (neu, schatten);
+                }
+                _teilchen.Stoss(Welt(e.Ort, 0.5f), new Color(1f, 0.72f, 0.30f), 18, 1.8f, 0.7f, 0.05f, 1.5f);
+                break;
+            case WachtArt.Wachfeuer: _teilchen.Ring(Welt(e.Ort, 0.12f), new Color(1f, 0.6f, 0.2f), 30, 0.7f); _aufflammen = 1; break;
             case WachtArt.Nachschub: _teilchen.Stoss(o, new Color(1f, 0.32f, 0.08f), 30, 2.4f, 0.9f, 0.08f, 0.5f); break;
         }
     }
