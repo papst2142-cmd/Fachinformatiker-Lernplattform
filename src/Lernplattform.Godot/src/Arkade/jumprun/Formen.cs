@@ -291,7 +291,7 @@ internal static class Formen
     {
         var st = Neu();
         var vor = Basis.FromEuler(new(Mathf.Pi / 2, 0, 0));
-        Kasten(st, Dunkel, new(0, -0.1f, -0.75f), new(0.5f, 0.5f, 1.2f));
+        Kasten(st, Dunkel, new(0, -0.1f, -0.95f), new(0.5f, 0.5f, 1.6f));
         Dazu(st, new CylinderMesh { TopRadius = 0.5f, BottomRadius = 0.5f, Height = 0.3f, RadialSegments = 18, Rings = 1 }, new("c9c3d2"), new(vor, new(0, 0, -0.2f)));
         if (!an)
         {

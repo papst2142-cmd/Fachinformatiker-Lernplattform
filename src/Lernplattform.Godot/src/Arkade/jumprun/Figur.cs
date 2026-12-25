@@ -20,7 +20,7 @@ internal sealed partial class Figur : Node3D
     private readonly Vector3 _linksAmGriff;
     private readonly int _huefte = -1, _ruecken = -1;
     private readonly Quaternion _huefteZiel = Quaternion.Identity;
-    private float _drehung = 1, _zielt, _hoehe;
+    private float _drehung = 1, _zielt, _hoehe, _geduckt;
 
     /// <summary>So weit vor der Spielebene liegt die Waffe (rechte Hand), nach links gedreht dahinter.</summary>
     public const float WaffenTiefe = 0.16f;
@@ -48,7 +48,7 @@ internal sealed partial class Figur : Node3D
         {
             // der Import laesst die Endung „_Loop“ je nach Einstellung stehen oder weg
             var kurz = name.Replace("_Loop", "", StringComparison.Ordinal);
-            neu.AddAnimation(kurz, Umhaengen(alt.GetAnimation(name), kurz is "Idle" or "Jog_Fwd" or "Sprint" or "NinjaJump_Idle" or "Slide"));
+            neu.AddAnimation(kurz, Umhaengen(alt.GetAnimation(name), kurz is "Idle" or "Jog_Fwd" or "Sprint" or "NinjaJump_Idle"));
         }
         quelle.Free();
         AddChild(_spieler);
@@ -166,7 +166,8 @@ internal sealed partial class Figur : Node3D
         var tempo = Math.Abs(l.Vx);
         if (l.Rutscht)
         {
-            Spielen("Slide", 0.08, 1);
+            // die Haltung selbst setzt Rutschen()
+            Spielen("Idle", 0.08, 1);
         }
         else if (l.Stampft)
         {
@@ -191,6 +192,11 @@ internal sealed partial class Figur : Node3D
             Spielen("Idle", 0.18, 1);
         }
         _spieler.Advance(dt);
+        _geduckt = Mathf.MoveToward(_geduckt, l.Rutscht ? 1 : 0, dt * 10);
+        if (_geduckt > 0)
+        {
+            Rutschen(_geduckt);
+        }
 
         var mitWaffe = l.WaffeNr >= 0;
         // beim Rutschen und Stampfen gehoeren die Arme zur Bewegung
@@ -247,6 +253,73 @@ internal sealed partial class Figur : Node3D
             _griff.Transform = (hand * _handAmGriff.Inverse()).InterpolateWith(_griff.Transform, _zielt);
         }
         _links.Position = w.Stuetze is { } s ? new Vector3(_linksAmGriff.X, s[1] * w.Groesse, s[0] * w.Groesse) : _linksAmGriff;
+    }
+
+    private static readonly (string Von, string Bis, float Dick)[] Koerper =
+    [
+        ("pelvis", "spine_03", 0.17f), ("spine_03", "neck_01", 0.17f), ("neck_01", "Head", 0.08f), ("clavicle_l", "upperarm_l", 0.08f), ("clavicle_r", "upperarm_r", 0.08f),
+        ("upperarm_l", "lowerarm_l", 0.07f), ("upperarm_r", "lowerarm_r", 0.07f), ("lowerarm_l", "hand_l", 0.05f), ("lowerarm_r", "hand_r", 0.05f),
+        ("thigh_l", "calf_l", 0.09f), ("thigh_r", "calf_r", 0.09f), ("calf_l", "foot_l", 0.07f), ("calf_r", "foot_r", 0.07f),
+    ];
+
+    /// <summary>Abstand eines Punktes von der Haut der gezeichneten Figur (Knochen mit ihrer Dicke, der Kopf als Kugel), negativ = darin; fuer die Probe.</summary>
+    public float AbstandVomKoerper(Vector3 ort)
+    {
+        if (_skelett is null)
+        {
+            return 99;
+        }
+        Transform3D K(string name) => _skelett.GlobalTransform * _skelett.GetBoneGlobalPose(_skelett.FindBone(name));
+        var kopf = K("Head");
+        var nah = ort.DistanceTo(kopf.Origin + ((kopf.Origin - K("neck_01").Origin).Normalized() * 0.1f)) - 0.14f;
+        foreach (var (von, bis, dick) in Koerper)
+        {
+            nah = Math.Min(nah, ort.DistanceTo(Geometry3D.GetClosestPointToSegment(ort, K(von).Origin, K(bis).Origin)) - dick);
+        }
+        return nah;
+    }
+
+    /// <summary>
+    /// Haltung beim Rutschen: tief in den Knien, vorn das gebeugte Bein, das andere schleift hinterher, der Oberkoerper liegt nach vorn, die Waffe zeigt nach vorn.
+    /// Die fertige Bewegung „Slide“ sitzt aufrecht auf dem Boden, das sah von der Seite nach Umgefallen aus. Bleibt unter den 0,9 m, mit denen die Regeln rechnen.
+    /// Richtungen in der Figur: x = ihre linke Seite, y = oben, z = nach vorn.
+    /// </summary>
+    private static readonly (string Knochen, string Ende, Vector3 Richtung)[] Rutschhaltung =
+    [
+        ("spine_01", "spine_02", new(0, 0.6f, 0.8f)), ("spine_02", "spine_03", new(0, 0.52f, 0.85f)), ("spine_03", "neck_01", new(0, 0.5f, 0.87f)), ("neck_01", "Head", new(0, 0.72f, 0.7f)),
+        ("thigh_l", "calf_l", new(0.12f, 0.22f, 0.97f)), ("calf_l", "foot_l", new(0, -0.95f, 0.3f)), ("foot_l", "ball_l", new(0.1f, -0.35f, 0.93f)),
+        ("thigh_r", "calf_r", new(-0.12f, -0.6f, -0.8f)), ("calf_r", "foot_r", new(0, -0.06f, -1)), ("foot_r", "ball_r", new(0, -0.6f, -0.8f)),
+        ("upperarm_r", "lowerarm_r", new(-0.25f, -0.9f, 0.05f)), ("lowerarm_r", "hand_r", new(0.1f, 0.12f, 1)),
+        ("upperarm_l", "lowerarm_l", new(0.45f, 0.1f, -0.88f)), ("lowerarm_l", "hand_l", new(0.2f, 0.3f, -0.93f)),
+    ];
+
+    private const float RutschHuefte = 0.36f;
+
+    private void Rutschen(float wieviel)
+    {
+        var hier = _skelettHier.Basis.Orthonormalized().GetRotationQuaternion();
+        Quaternion Jetzt(int k) => _skelett!.GetBoneGlobalPose(k).Basis.GetRotationQuaternion();
+        void Drehen(int k, Quaternion q)
+        {
+            var eltern = Jetzt(_skelett!.GetBoneParent(k));
+            _skelett.SetBonePoseRotation(k, (eltern.Inverse() * Quaternion.Identity.Slerp(q, wieviel) * Jetzt(k)).Normalized());
+        }
+        // Huefte tief und nach vorn geneigt
+        var mitte = _skelettHier * _skelett!.GetBoneGlobalPose(_huefte).Origin;
+        var tief = _skelettHier.AffineInverse() * new Vector3(mitte.X, Mathf.Lerp(mitte.Y, RutschHuefte, wieviel), mitte.Z);
+        _skelett.SetBonePosePosition(_huefte, _skelett.GetBoneGlobalPose(_skelett.GetBoneParent(_huefte)).AffineInverse() * tief);
+        Drehen(_huefte, hier.Inverse() * new Quaternion(Vector3.Right, Mathf.DegToRad(40)) * hier);
+        foreach (var (knochen, ende, richtung) in Rutschhaltung)
+        {
+            var (k, e) = (_skelett.FindBone(knochen), _skelett.FindBone(ende));
+            var ist = (_skelett.GetBoneGlobalPose(e).Origin - _skelett.GetBoneGlobalPose(k).Origin).Normalized();
+            Drehen(k, new Quaternion(ist, hier.Inverse() * richtung.Normalized()));
+        }
+        // Kopf hoch, der Blick geht nach vorn
+        Drehen(_skelett.FindBone("Head"), hier.Inverse() * new Quaternion(Vector3.Right, Mathf.DegToRad(-8)) * hier);
+        // die Hand haelt die Waffe waagerecht nach vorn
+        var hand = _skelett.FindBone("hand_r");
+        Drehen(hand, hier.Inverse() * _handAmGriff.Basis.GetRotationQuaternion() * Jetzt(hand).Inverse());
     }
 
     /// <summary>Wo das Bild die Muendung wirklich zeigt und wohin der Lauf zeigt (fuer die Probe): gerechnet aus dem gezeichneten Modell.</summary>

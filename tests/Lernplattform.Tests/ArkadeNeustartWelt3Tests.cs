@@ -265,6 +265,31 @@ public sealed class ArkadeNeustartWelt3Tests
         Assert.Equal((false, 0f), (l.ArmLiegt, MathF.Round(l.Y, 2)));
     }
 
+    /// <summary>Der Arm schlaegt nie durch eine Plattform: wer darunter steht, sieht ihn neben ihrem naeheren Rand aufschlagen. Wer frei steht, wird genau getroffen (Gegenprobe).</summary>
+    [Fact]
+    public void Null_ArmSchlaegtNebenDerPlattformAuf()
+    {
+        var unterPlatten = 0;
+        for (var x = 47f; x <= 73; x += 0.5f)
+        {
+            var l = Kernraum(1);
+            l.X = x;
+            for (var i = 0; i < 12 * Lauf.Takt && l.Arm.Tut != Greifarm.Zielt; i++)
+            {
+                l.Schritt(default);
+            }
+            Assert.True(l.Arm.Tut == Greifarm.Zielt, $"kein Arm bei {x}");
+            Assert.DoesNotContain(l.Level.Platten, p => p.Y > 0.1f && Math.Abs(l.Arm.X - p.X) < (p.Breite / 2) + Lauf.ArmHalb);
+            var drunter = l.Level.Platten.Any(p => Math.Abs(l.X - p.X) < p.Breite / 2);
+            unterPlatten += drunter ? 1 : 0;
+            if (!l.Level.Platten.Any(p => Math.Abs(l.X - p.X) < (p.Breite / 2) + Lauf.ArmHalb + 0.2f))
+            {
+                Assert.Equal(l.X, l.Arm.X, 1);
+            }
+        }
+        Assert.True(unterPlatten > 5);
+    }
+
     /// <summary>Ohne den Arm kommt man nicht auf die rechte Platte, mit ihm schon: dafuer schlaegt er zu.</summary>
     [Fact]
     public void Null_RechtePlatte_NurUeberDenArm()

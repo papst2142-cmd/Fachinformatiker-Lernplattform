@@ -72,6 +72,11 @@ public sealed partial class Neustart
         {
             Callable.From(Muendungsprobe).CallDeferred();
         }
+        if (a.Contains("--nullprobe"))
+        {
+            Callable.From(NullProbe).CallDeferred();
+        }
+        _gespeichert = a.Contains("--gespeichert");
         if (_eingabeprobe = a.Contains("--eingabeprobe"))
         {
             _alleWaffen = true;
@@ -123,8 +128,8 @@ public sealed partial class Neustart
     /// <summary>Titel oder Levelauswahl mit einem erfundenen Stand zeigen (<c>--tafel titel</c>, <c>auswahl</c>, <c>auswahlvoll</c>) oder eines der Bilder (<c>anfang1</c> bis <c>schluss4</c>).</summary>
     private void ProbeTafel()
     {
-        var level = _reihe.Alle.Take(_tafelProbe == "auswahlvoll" ? 11 : 2).ToDictionary(k => k, k => new LevelStand(true, 20 + (4 * (k[^1] % 8)), 20) { Karten = k[^1] == '1' ? [0, 2] : [0, 1, 2] });
-        _fortschritt = new Fortschritt { Level = level };
+        var level = _reihe.Alle.Take(_tafelProbe == "auswahlvoll" ? 11 : 2).ToDictionary(k => k, k => new LevelStand(true, 27.3f + (k[0] % 4 * 6) + (k[^1] % 8 * 3.4f), 20) { Karten = k[^1] == '1' ? [0, 2] : [0, 1, 2] });
+        _fortschritt = _gespeichert ? _fortschritt : new Fortschritt { Level = level };
         if (_tafelProbe == "titel")
         {
             Titelbild();
@@ -298,7 +303,39 @@ public sealed partial class Neustart
         ArkadeEnde.Beenden(GetTree());
     }
 
-    private int _texte, _hinweise, _verdeckt;
+    private int _texte, _hinweise, _verdeckt, _blasen, _blasenVerdeckt, _pingBilder, _pingDrin;
+    private float _pingNah = 99;
+
+    /// <summary><c>--gespeichert</c>: auch eine Probe merkt sich den Fortschritt, und <c>--tafel auswahl</c> zeigt ihn statt eines erfundenen.</summary>
+    private bool _gespeichert;
+
+    /// <summary>Die Mitte von Ping und dieser Umkreis (Ohren, Antenne) duerfen keinem Knochen der Figur zu nahe kommen: dazu kommt deren halbe Dicke.</summary>
+    private const float PingKugel = 0.34f;
+
+    /// <summary>In allen Proben: keine Blase ueber der Leiste oben links oder ueber Ping, und Ping nie in der Figur, aus keiner Richtung (gemessen im Raum).</summary>
+    private void PingUndBlasePruefen()
+    {
+        if (_anzeige.Blase is { } blase && !_anzeige.Steht)
+        {
+            _blasen++;
+            var leiste = blase.Intersects(_anzeige.Leiste);
+            var ping = _lauf.PingDa && blase.Intersects(ImBild(_pingOrt, 0.36f, 0.4f, 0.45f));
+            if ((leiste || ping) && _blasenVerdeckt++ % 30 == 0)
+            {
+                GD.Print($"BLASE Fund: ueber {(leiste ? "der Leiste" : "Ping")} (x {_lauf.X:0.0}, Zeit {_lauf.Zeit:0.0}, Spruch {_lauf.SpruchNr}, Blase {blase}, Leiste {_anzeige.Leiste})");
+            }
+        }
+        if (_lauf.PingDa && _figur.Visible)
+        {
+            _pingBilder++;
+            var ab = _figur.AbstandVomKoerper(_pingOrt) - PingKugel;
+            _pingNah = Math.Min(_pingNah, ab);
+            if (ab < 0 && _pingDrin++ % 30 == 0)
+            {
+                GD.Print($"PING Fund: {-ab * 100:0} cm in der Figur (x {_lauf.X:0.0}, Zeit {_lauf.Zeit:0.0}, Tempo {_lauf.Vx:0.0}/{_lauf.Vy:0.0}, Blick {_lauf.Blick}, Ping {_pingOrt - _figur.Position})");
+            }
+        }
+    }
 
     /// <summary>In allen Proben: ueber dem Spiel darf nie eine Taste stehen (Nico 24.12.2026), nur auf Tafeln und in der Pause.</summary>
     private void EinblendungPruefen()
@@ -317,6 +354,8 @@ public sealed partial class Neustart
 
     private void ProbeEnde()
     {
+        GD.Print($"BLASE {(_blasenVerdeckt == 0 ? "gut" : "FEHLER")}: in {_blasenVerdeckt} von {_blasen} Bildern mit Sprechblase verdeckt sie die Leiste oben links oder Ping");
+        GD.Print($"PING {(_pingDrin == 0 ? "gut" : "FEHLER")}: in {_pingDrin} von {_pingBilder} Bildern steckt er in der Figur, kleinster Abstand {_pingNah * 100:0} cm");
         GD.Print($"SPRUCHTAFEL {(_verdeckt == 0 ? "gut" : "FEHLER")}: in {_verdeckt} Bildern hoeher als ein Viertel des Bildes");
         GD.Print($"EINBLENDUNG {(_hinweise == 0 && _texte > 0 ? "gut" : "FEHLER")}: {_texte} Texte ueber dem Spiel gelesen, {_hinweise} nennen eine Taste");
         ArkadeEnde.Beenden(GetTree());
@@ -330,6 +369,7 @@ public sealed partial class Neustart
         if (Probe)
         {
             EinblendungPruefen();
+            PingUndBlasePruefen();
             if (_trefferprobe && _ende >= EndeWarten)
             {
                 _trefferprobe = false;

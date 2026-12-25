@@ -6,7 +6,7 @@ namespace Lernplattform.GodotSpiel.Arkade.Jumprun;
 public sealed partial class Neustart
 {
     /// <summary>NULL haengt hinter der Spielebene; nur seine Sicherungen und Haende reichen nach vorn.</summary>
-    private const float NullTiefe = -1.5f, NullRadius = 3.6f;
+    private const float NullTiefe = -2.15f, NullRadius = 3.6f;
 
     private static readonly Color Stoerrot = new("ff2a1e");
 
@@ -204,26 +204,25 @@ public sealed partial class Neustart
         {
             var seite = a == 0 ? -1 : 1;
             var schulter = new Vector3(g.X + (seite * (NullRadius + 0.3f)), g.Y + 1.5f, NullTiefe);
-            var ruhe = new Vector3(g.X + (seite * 7.2f), g.Y - 1.6f + (wach ? 0.25f * MathF.Sin((_zeit * 1.3f) + a) : -1.8f), NullTiefe + 0.2f);
+            var ruhe = new Vector3(g.X + (seite * 8.6f), g.Y - 1.6f + (wach ? 0.25f * MathF.Sin((_zeit * 1.3f) + a) : -1.8f), 0);
             var arm = _lauf.Arm;
-            var hand = ruhe;
-            var schnell = 9f;
+            var (hand, schnell) = (ruhe, 9f);
             if (arm.Tut != Greifarm.Weg && (arm.X < g.X ? 0 : 1) == a)
             {
                 var ueber = new Vector3(arm.X + (0.05f * MathF.Sin(_zeit * 55)), arm.Y + 5.5f, 0);
                 var unten = new Vector3(arm.X, arm.Y, 0);
                 (hand, schnell) = arm.Tut switch
                 {
-                    Greifarm.Zielt => (ueber, 22f),
+                    Greifarm.Zielt => (ueber, 32f),
                     Greifarm.Schlaegt => (ueber.Lerp(unten, 1 - (arm.Noch / Lauf.ArmFall)), 999f),
                     Greifarm.Steckt => (unten, 999f),
-                    _ => (ueber.Lerp(ruhe, 1 - (arm.Noch / Lauf.ArmHebt)), 22f),
+                    _ => (ueber with { X = arm.X }, 14f),
                 };
             }
-            _haende[a] = _haende[a] == Vector3.Zero ? hand : _haende[a].MoveToward(hand, dt * schnell);
+            _haende[a] = _haende[a] == Vector3.Zero ? hand : HandWeiter(_haende[a], hand, dt * schnell);
+            // der Ellbogen bleibt fast ueber der Hand: so geht die Stange neben einer Plattform hinunter statt durch sie
             var gelenk = _haende[a] + new Vector3(0, Lauf.ArmHoch - 0.3f, -0.6f);
-            var mitte = (schulter + gelenk) / 2;
-            var ellbogen = new Vector3(mitte.X + (seite * 0.8f), Math.Max(schulter.Y, gelenk.Y) + 1.7f, mitte.Z - 0.2f);
+            var ellbogen = new Vector3(gelenk.X + (0.15f * (schulter.X - gelenk.X)), Math.Max(schulter.Y, gelenk.Y) + 1.7f, gelenk.Z - 0.1f);
             Glied(a * 2, schulter, ellbogen, 1.2f, Colors.White);
             Glied((a * 2) + 1, ellbogen, gelenk, 1.05f, Colors.White);
             Gelenk(a * 2, schulter, 1.5f, Colors.White);
@@ -231,6 +230,137 @@ public sealed partial class Neustart
             _enden!.SetInstanceTransform(a, new(Basis.Identity, _haende[a]));
             _enden.SetInstanceColor(a, Colors.White);
         }
+    }
+
+    /// <summary>In dieser Hoehe (oder hoeher) wandern die Haende zur Seite: ueber den Plattformen.</summary>
+    private const float HandHoch = 6.6f;
+
+    /// <summary>Ein Stueck weiter zum Ziel: erst hinauf, dann oben hinueber, dann hinunter, nie quer durch eine Plattform.</summary>
+    private static Vector3 HandWeiter(Vector3 ist, Vector3 ziel, float weg)
+    {
+        // beim Zuschlagen ist sie schon ueber ihrer Stelle
+        if (Math.Abs(ist.X - ziel.X) < 0.15f || weg > 5)
+        {
+            return ist.MoveToward(ziel, weg);
+        }
+        var hoch = Math.Max(HandHoch, ziel.Y);
+        return ist.Y < hoch - 0.05f ? ist with { Y = Mathf.MoveToward(ist.Y, hoch, weg) } : ist with { X = Mathf.MoveToward(ist.X, ziel.X, weg) };
+    }
+
+    /// <summary>
+    /// <c>--nullprobe</c>: spielt den Kampf mit echten Regeln durch (die Figur laeuft hin und her, auch auf den Plattformen, und wird nie getroffen) und zaehlt,
+    /// in wie vielen Bildern Ring, Auge, Arme oder Haende eine Plattform oder ihre Saeule schneiden. Gegenprobe: dieselbe Zaehlung mit den frueher tieferen Plattformen.
+    /// </summary>
+    private void NullProbe()
+    {
+        SetProcess(false);
+        var nr = _level.Gegner.ToList().FindIndex(g => g.Art == "null");
+        var (bilder, schnitt, schlaege) = (0, 0, 0);
+        var frueher = new SortedDictionary<string, int>();
+        List<string> funde = [];
+        for (var raus = 0; raus < 3; raus++)
+        {
+            // vom Boden (viele Stellen) und von beiden Plattformen aus
+            foreach (var platte in new[] { -1, 0, 1 })
+            {
+                _lauf = new Lauf(_level, _werte, false, true);
+                (_haende[0], _haende[1]) = (default, default);
+                foreach (var s in _lauf.Gegner.Where(s => s.IstSicherung && s.Angabe.Gruppe == "null").Take(raus))
+                {
+                    s.Aus = true;
+                }
+                var g = _lauf.Gegner[nr];
+                var (von, bis) = platte < 0 ? (g.Angabe.Von + 1, g.Angabe.Bis - 1) : (_level.Platten[platte].X - (_level.Platten[platte].Breite / 2), _level.Platten[platte].X + (_level.Platten[platte].Breite / 2));
+                var vorher = Greifarm.Weg;
+                for (var i = 0; i < 90 * Lauf.Takt; i++)
+                {
+                    // langsam hin und her, damit der Arm ueberall einmal hinschlaegt
+                    var t = Mathf.PingPong(i * Lauf.Dt * 1.1f, bis - von);
+                    (_lauf.X, _lauf.Y, _lauf.Vx, _lauf.Vy, _lauf.Schutz, _lauf.Herzen) = (von + t, platte < 0 ? 0 : _level.Platten[platte].Y, 0, 0, 9, 3);
+                    _lauf.Schritt(default);
+                    schlaege += _lauf.Arm.Tut == Greifarm.Steckt && vorher != Greifarm.Steckt ? 1 : 0;
+                    vorher = _lauf.Arm.Tut;
+                    if (i % 2 != 0)
+                    {
+                        continue;
+                    }
+                    _zeit += 2 * Lauf.Dt;
+                    NullZeigen(g, 2 * Lauf.Dt);
+                    bilder++;
+                    if (NullSchneidet(g, Station.KernHinten, NullTiefe, 0, true) is { Count: > 0 } teile)
+                    {
+                        schnitt++;
+                        var was = string.Join(", ", teile);
+                        if (funde.Count < 12 && (funde.Count == 0 || !funde[^1].StartsWith(was, StringComparison.Ordinal)))
+                        {
+                            funde.Add($"{was} raus {raus} Arm {_lauf.Arm.Tut} {_lauf.Arm.X:0.0}/{_lauf.Arm.Y:0.0} Hand {_haende[_lauf.Arm.X < g.X ? 0 : 1]}");
+                        }
+                    }
+                    // so war es bis JR-11 (Ring und Plattformen tiefer ineinander), und mit einer Plattform, die einen Meter weiter an der Hand steht
+                    foreach (var teil in NullSchneidet(g, -1.3f, -1.5f, 0, false).Where(t => t == "Ring").Concat(NullSchneidet(g, Station.KernHinten, NullTiefe, 1, false).Where(t => t != "Ring")))
+                    {
+                        frueher[teil] = frueher.GetValueOrDefault(teil) + 1;
+                    }
+                }
+            }
+        }
+        funde.ForEach(f => GD.Print("NULLPROBE Fund: " + f));
+        GD.Print($"NULLPROBE {(schnitt == 0 && schlaege > 0 ? "gut" : "FEHLER")}: in {schnitt} von {bilder} Bildern schneidet NULL eine Plattform, {schlaege} Schlaege; Gegenprobe mit den alten Maßen (Ring) und einer versetzten Plattform (Hand): {string.Join(", ", frueher.Select(f => $"{f.Key} {f.Value}"))}");
+        ArkadeEnde.Beenden(GetTree());
+    }
+
+    /// <summary>Welche Teile von NULL gerade in einer Plattform stecken. Alles als Kugelketten, gerechnet aus den gezeichneten Teilen.</summary>
+    private HashSet<string> NullSchneidet(Gegner g, float hinten, float tief, float versatz, bool saeule)
+    {
+        HashSet<string> funde = [];
+        List<(string Was, Vector3 Ort, float R)> teile = [("Auge", new(g.X, g.Y, tief), 1.1f)];
+        for (var i = 0; i < 90; i++)
+        {
+            // der Ring ist ein Meter breit und 1,18 Meter tief; seine Vorderkante mit Leuchten liegt bei +0,61
+            var (s, c) = MathF.SinCos(i * Mathf.Tau / 90);
+            for (var q = -2; q <= 2; q++)
+            {
+                teile.Add(("Ring", new(g.X + (c * (NullRadius + (q * 0.2f))), g.Y + (s * (NullRadius + (q * 0.2f))), tief + 0.51f), 0.1f));
+                teile.Add(("Ring", new(g.X + (c * (NullRadius + (q * 0.2f))), g.Y + (s * (NullRadius + (q * 0.2f))), tief), 0.1f));
+            }
+        }
+        for (var i = 0; i < 4; i++)
+        {
+            var t = _glieder!.GetInstanceTransform(i);
+            for (var k = -10; k <= 10; k++)
+            {
+                teile.Add(("Arm", t * new Vector3(0, k * 0.05f, 0), 0.28f));
+            }
+            teile.Add(("Gelenk", _gelenke!.GetInstanceTransform(i).Origin, 0.34f * _gelenke.GetInstanceTransform(i).Basis.Scale.X));
+        }
+        foreach (var h in _haende)
+        {
+            for (var i = 0; i < 12; i++)
+            {
+                // oben die runde Platte, darunter Kugel und Krallen
+                var (s, c) = MathF.SinCos(i * Mathf.Tau / 12);
+                teile.Add(("Hand", h + new Vector3(c * (Lauf.ArmHalb - 0.13f), Lauf.ArmHoch - 0.15f, s * (Lauf.ArmHalb - 0.13f)), 0.15f));
+                teile.Add(("Krallen", h + new Vector3(c * 0.45f, 0.7f, s * 0.45f), 0.2f));
+            }
+            teile.Add(("Hand", h + new Vector3(0, Lauf.ArmHoch - 0.85f, 0), 0.62f));
+        }
+        foreach (var p in _level.Platten)
+        {
+            var kasten = new Aabb(new(p.X + versatz - (p.Breite / 2), p.Y - 0.5f, hinten), new(p.Breite, 0.48f, 1.35f - hinten));
+            foreach (var (was, ort, r) in teile)
+            {
+                var nah = ort.Clamp(kasten.Position, kasten.End);
+                if (nah.DistanceTo(ort) < r)
+                {
+                    funde.Add(was);
+                }
+                if (saeule && ort.Y < p.Y && new Vector2(ort.X - p.X, ort.Z - Station.SaeuleTief).Length() < r + Station.SaeuleDick)
+                {
+                    funde.Add(was + " an der Saeule");
+                }
+            }
+        }
+        return funde;
     }
 
     /// <summary>Wohin der Arm schlaegt, sieht man am wachsenden roten Fleck; steckt er fest, zeigen Pfeile aus Licht, dass man darauf steht.</summary>

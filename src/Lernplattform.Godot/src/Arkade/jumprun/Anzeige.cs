@@ -65,6 +65,17 @@ internal sealed partial class Anzeige : CanvasLayer
     /// <summary>Wo im Bild der Sprecher ist; null = er ist nicht zu sehen (Durchsage), dann steht der Spruch oben in der Mitte.</summary>
     public Vector2? Sprecher { get; set; }
 
+    /// <summary>Was die Blase nicht verdecken soll, das Wichtigste zuerst: Ping (wenn er da ist), zuletzt die Figur.</summary>
+    public IReadOnlyList<Rect2> Frei { get; set; } = [];
+
+    /// <summary>Wo die Blase steht, null = keine da.</summary>
+    public Rect2? Blase => _spruchTafel.Visible ? _spruchTafel.GetRect() : null;
+
+    /// <summary>Die Leiste oben links mit Herzen, Ping und Waffe.</summary>
+    public Rect2 Leiste { get; private set; }
+
+    private int _blasenPlatz;
+
     public Anzeige()
     {
     }
@@ -313,9 +324,11 @@ internal sealed partial class Anzeige : CanvasLayer
             _spruchTafel.Size = new(b, 0);
             // die Blase steht ueber dem Sprecher und bleibt immer ganz im Bild und unter der Leiste oben
             var oben = 66 * _mass;
-            _spruchTafel.Position = Sprecher is { } wo
-                ? new(Math.Clamp(wo.X - (b / 2), 14 * _mass, g.X - b - (14 * _mass)), Math.Max(oben, wo.Y - _spruchTafel.Size.Y - (18 * _mass)))
-                : new((g.X - b) / 2, oben);
+            _spruchTafel.Position = BlasenOrt(g, new(b, _spruchTafel.Size.Y), oben);
+        }
+        else
+        {
+            _blasenPlatz = 0;
         }
         _spruchTafel.Visible = spricht;
         // auch solange man sie nicht sieht, sonst ist die Tafel in ihrem ersten Bild haushoch
@@ -331,6 +344,45 @@ internal sealed partial class Anzeige : CanvasLayer
             _tafel.Size = new(tafel, 0);
             _tafel.Position = (g - _tafel.Size) / 2;
         }
+    }
+
+    /// <summary>
+    /// Platz fuer die Blase: am liebsten ueber dem Sprecher, sonst daneben oder darunter, nie ueber der Leiste oben links und nie ueber Ping. Der einmal gewaehlte
+    /// Platz bleibt, solange er frei ist, sonst huepfte sie hin und her.
+    /// </summary>
+    private Vector2 BlasenOrt(Vector2 g, Vector2 gross, float oben)
+    {
+        var (rand, luft) = (14 * _mass, 18 * _mass);
+        Vector2 Drin(float x, float y) => new(Math.Clamp(x, rand, g.X - gross.X - rand), Math.Clamp(y, oben, g.Y - gross.Y - rand));
+        var wo = Sprecher ?? new(g.X / 2, oben + gross.Y + luft);
+        var rechtsDaneben = Leiste.End.X + (8 * _mass);
+        var (links, rechts, tief) = (Frei.Append(new(wo, Vector2.Zero)).Min(r => r.Position.X), Frei.Append(new(wo, Vector2.Zero)).Max(r => r.End.X), Frei.Append(new(wo, Vector2.Zero)).Max(r => r.End.Y));
+        Vector2[] plaetze =
+        [
+            Drin(wo.X - (gross.X / 2), wo.Y - gross.Y - luft),
+            Drin(Math.Max(wo.X - (gross.X / 2), rechtsDaneben), wo.Y - gross.Y - luft),
+            Drin(rechts + luft, wo.Y),
+            Drin(links - gross.X - luft, wo.Y),
+            Drin(rechts + luft, Leiste.End.Y + luft),
+            Drin(links - gross.X - luft, Leiste.End.Y + luft),
+            Drin(wo.X - (gross.X / 2), tief + luft),
+        ];
+        // je weniger verdeckt, desto besser; die Figur (letztes Rechteck) zaehlt weniger als Leiste und Ping
+        int Schlecht(Vector2 p)
+        {
+            var blase = new Rect2(p, gross);
+            var schlecht = blase.Intersects(Leiste) ? 100 : 0;
+            for (var i = 0; i < Frei.Count; i++)
+            {
+                schlecht += blase.Intersects(Frei[i]) ? i < Frei.Count - 1 ? 100 : 1 : 0;
+            }
+            return schlecht;
+        }
+        if (Schlecht(plaetze[_blasenPlatz]) > 0)
+        {
+            _blasenPlatz = Enumerable.Range(0, plaetze.Length).MinBy(i => Schlecht(plaetze[i]));
+        }
+        return plaetze[_blasenPlatz];
     }
 
     private int Groesse(float s) => Math.Max(12, (int)(s * _mass));
@@ -478,15 +530,22 @@ internal sealed partial class Anzeige : CanvasLayer
             breit = l.PingGestoert ? Math.Max(breit, (176 + (l.PingMax * 28)) * m) : breit;
             var titel = schrift.GetStringSize(Haupt._titel.Text, HorizontalAlignment.Left, -1, Haupt.Groesse(26)).X + (36 * m);
             DrawStyleBox(Haupt._grund, new((Size.X - titel) / 2, 10 * m, titel, 48 * m));
-            DrawStyleBox(Haupt._grund, new(14 * m, 10 * m, breit, (56 + (l.PingDa ? 36 : 0) + (waffe.Length > 0 ? 36 : 0)) * m));
+            Haupt.Leiste = new(14 * m, 10 * m, breit, (56 + (l.PingDa ? 36 : 0) + (waffe.Length > 0 ? 36 : 0)) * m);
+            DrawStyleBox(Haupt._grund, Haupt.Leiste);
             if (Haupt._spruchTafel.Visible && Haupt.Sprecher is { } wo)
             {
-                // Zipfel der Blase zum Sprecher hin
-                var unten = Haupt._spruchTafel.Position.Y + Haupt._spruchTafel.Size.Y;
-                var mitte = Math.Clamp(wo.X, Haupt._spruchTafel.Position.X + (30 * m), Haupt._spruchTafel.Position.X + Haupt._spruchTafel.Size.X - (30 * m));
-                if (wo.Y > unten + (4 * m))
+                // Zipfel der Blase zum Sprecher hin, vom naechsten Rand aus
+                var (von, bis) = (Haupt._spruchTafel.Position, Haupt._spruchTafel.Position + Haupt._spruchTafel.Size);
+                var mitte = wo.Clamp(von + new Vector2(30, 24) * m, bis - new Vector2(30, 24) * m);
+                if (wo.Y > bis.Y + (4 * m) || wo.Y < von.Y - (4 * m))
                 {
-                    DrawColoredPolygon([new(mitte - (12 * m), unten - 2), new(mitte + (12 * m), unten - 2), wo], Tuerkis);
+                    var y0 = wo.Y > bis.Y ? bis.Y - 2 : von.Y + 2;
+                    DrawColoredPolygon([new(mitte.X - (12 * m), y0), new(mitte.X + (12 * m), y0), wo], Tuerkis);
+                }
+                else if (wo.X > bis.X + (4 * m) || wo.X < von.X - (4 * m))
+                {
+                    var x0 = wo.X > bis.X ? bis.X - 2 : von.X + 2;
+                    DrawColoredPolygon([new(x0, mitte.Y - (12 * m)), new(x0, mitte.Y + (12 * m)), wo], Tuerkis);
                 }
             }
             for (var i = 0; i < l.HerzenMax; i++)

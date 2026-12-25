@@ -34,7 +34,10 @@ public sealed partial class Neustart : ArkadeSpiel
     private MeshInstance3D _holo = null!;
     private ShaderMaterial _holoFarbe = null!;
     private float _holoDa;
-    private Vector3 _pingOrt, _schildRichtung = new(1, 0, 0);
+    private Vector3 _pingOrt, _pingBei, _schildRichtung = new(1, 0, 0);
+
+    /// <summary>Auf welcher Seite der Figur Ping schwebt: -1 links, 1 rechts, dazwischen fliegt er vor ihr herum.</summary>
+    private float _pingSeite = -1;
 
     /// <summary>Kurzes Stocken nach einem Treffer und die Zeit seit dem Hauptschalter (-1 = noch nicht).</summary>
     private float _stockt, _ende = -1, _abstand = 27, _voraus;
@@ -367,10 +370,11 @@ public sealed partial class Neustart : ArkadeSpiel
         }
         _station.Strom = _strom;
         (_kolossOben, _nullGut, _haende[0], _haende[1]) = (0, false, default, default);
+
         _anzeige.Dunkel(0);
         _klang.Musik(Musikwelt);
         _kameraY = _lauf.Y;
-        _pingOrt = Ort(-1, 2);
+        (_pingOrt, _pingBei, _pingSeite) = (Ort(-0.75f, 2.15f), Ort(0, 0), -1);
         _blitze.Clear();
         _stuecke.Clear();
         (_holoDa, _stockt, _ende) = (0, 0, -1);
@@ -701,7 +705,8 @@ public sealed partial class Neustart : ArkadeSpiel
             case Was.PingFaengt:
                 _blitze.Add((ort, orange, 0.6f, 0, 0.25f));
                 _schildAn = 0.6f;
-                _pingOrt = new(Mathf.Lerp(_lauf.X, e.X, 0.35f), Mathf.Lerp(_lauf.Y + 1, e.Y, 0.35f), 0.2f);
+                // vor den Schuss, aber neben die Figur und vor ihre Waffe, nicht in sie hinein
+                _pingOrt = new Vector3(_lauf.X, _lauf.Y + 1, 0.75f) + (new Vector3(e.X - _lauf.X, (e.Y - _lauf.Y - 1) * 1.3f, 0).Normalized() * 0.8f);
                 _schildRichtung = ort - _pingOrt;
                 break;
             case Was.Explosion:
@@ -735,7 +740,7 @@ public sealed partial class Neustart : ArkadeSpiel
                 _stromZiel = _level.Boeden.Max(b => b.Bis) + 40;
                 _ende = 0;
                 _wackeln = 0.4f;
-                if (!Probe)
+                if (!Probe || _gespeichert)
                 {
                     _fortschritt = _fortschritt.Mit(_kennung, _lauf);
                     Speichern("fortschritt.json", _fortschritt.Schreiben());
@@ -832,7 +837,16 @@ public sealed partial class Neustart : ArkadeSpiel
         _anzeige.Sprecher = l.SpruchNr < 0 ? null
             : _level.Sprueche[l.SpruchNr].Holo is not null ? _kamera.UnprojectPosition(_holo.Position + new Vector3(0, 2.6f, 0))
             : _level.Sprueche[l.SpruchNr].Wer == "Ping" ? _kamera.UnprojectPosition(_pingOrt + new Vector3(0, 0.55f, 0)) : null;
+        // Ping darf keine Blase verdecken, auch nicht, wenn jemand anderes spricht; die eigene steht neben ihm
+        _anzeige.Frei = [.. l.PingDa ? [ImBild(_pingOrt, 0.5f, 0.45f, 0.5f)] : Array.Empty<Rect2>(), ImBild(ort, 0.5f, 0, 1.9f)];
         _anzeige.Zeigen(l, _dauerfeuer);
+    }
+
+    /// <summary>Rechteck im Bild um eine Stelle in der Welt: so weit nach beiden Seiten, nach unten und nach oben.</summary>
+    private Rect2 ImBild(Vector3 ort, float seite, float unten, float oben)
+    {
+        var (a, b) = (_kamera.UnprojectPosition(ort + new Vector3(-seite, oben, 0)), _kamera.UnprojectPosition(ort + new Vector3(seite, -unten, 0)));
+        return new Rect2(a, b - a).Abs();
     }
 
     /// <summary>Bahnen, Pressen und Foerderbaender stehen genau dort, wo die Regeln sie rechnen.</summary>
@@ -1024,14 +1038,16 @@ public sealed partial class Neustart : ArkadeSpiel
         _schildAn = Math.Max(0, _schildAn - dt);
         _schild.SetShaderParameter("staerke", Math.Min(1, _schildAn * 4));
         _ping.GetNode<Node3D>("Schild").Visible = _schildAn > 0;
-        var platz = ort + new Vector3(-_lauf.Blick * 0.75f, 2.15f + (0.1f * MathF.Sin(_zeit * 2.4f)), 0.25f);
+        // er fliegt fest mit der Figur mit: bliebe er zurueck, stiege sie beim Springen und beim Rueckwaertslaufen in ihn hinein
+        _pingOrt += ort - _pingBei;
+        _pingBei = ort;
+        // die Seite wechselt er im Bogen vor der Figur, nicht durch ihren Kopf
+        _pingSeite = _schildAn > 0.25f ? Math.Sign(_pingOrt.X - ort.X) : Mathf.MoveToward(_pingSeite, -_lauf.Blick, dt * 6);
+        var bogen = _pingSeite * Mathf.Pi / 2;
+        var platz = ort + new Vector3(0.75f * MathF.Sin(bogen), 2.15f + (0.1f * MathF.Sin(_zeit * 2.4f)), 0.25f + (0.65f * MathF.Cos(bogen)));
         if (_schildAn <= 0.25f)
         {
-            _pingOrt = _pingOrt.Lerp(platz, 1 - MathF.Exp(-dt * 9));
-        }
-        else
-        {
-            _pingOrt.X += _lauf.Vx * dt;
+            _pingOrt = _pingOrt.Lerp(platz, 1 - MathF.Exp(-dt * 14));
         }
         _ping.Position = _pingOrt;
         var ziel = _schildAn > 0 ? _schildRichtung : new Vector3(_lauf.Blick, 0, 0.9f);
@@ -1104,6 +1120,21 @@ public sealed partial class Neustart : ArkadeSpiel
         if (IstFinale)
         {
             ArmSchein(Dazu, (o, breit, f) => Schatten(o.X, o.Y, breit, f));
+        }
+        if (_lauf.Rutscht)
+        {
+            // Rutschen: Staub wirbelt hinter der Figur auf, am Fuß vorn sprueht es
+            for (var i = 0; i < 7; i++)
+            {
+                var t = Mathf.PosMod((_zeit * 2.6f) + (i / 7f), 1);
+                var gross = 0.12f + (0.3f * t);
+                Dazu(new(ort.X - (_lauf.Blick * (0.35f + (1.5f * t))), ort.Y + 0.1f + (0.45f * t * (0.4f + ((i * 0.618f) % 1))), 0.45f), gross, gross, 0, new Color("d8d2c4") with { A = 0.75f * (1 - t) }, 3);
+            }
+            for (var i = 0; i < 3; i++)
+            {
+                var t = Mathf.PosMod((_zeit * 5) + (i / 3f), 1);
+                Dazu(new(ort.X + (_lauf.Blick * (0.95f - (0.5f * t))), ort.Y + 0.05f + (0.3f * t * (i + 1) / 3), 0.5f), 0.16f, 0.025f, -_lauf.Blick * (0.3f + (0.2f * i)), new Color("ffd08a") with { A = 1 - t }, 1);
+            }
         }
         if (_dauerfeuer && _lauf.HaendeVoll)
         {

@@ -76,13 +76,23 @@ internal sealed partial class Station : Node3D
                 }
                 continue;
             }
-            Quader(new(p.X - h, p.Y - 0.28f, -1.3f), new(p.X + h, p.Y, 1.3f), new("55658c"));
-            Quader(new(p.X - h + 0.2f, p.Y - 0.5f, -0.9f), new(p.X + h - 0.2f, p.Y - 0.28f, 0.9f), new("2a3450"));
+            var kern = Unter(p.X).Art == "kern";
+            var hinten = kern ? KernHinten : -1.3f;
+            Quader(new(p.X - h, p.Y - 0.28f, hinten), new(p.X + h, p.Y, 1.3f), new("55658c"));
+            Quader(new(p.X - h + 0.2f, p.Y - 0.5f, hinten + 0.2f), new(p.X + h - 0.2f, p.Y - 0.28f, 0.9f), new("2a3450"));
             Leiste(new(p.X - h, p.Y - 0.13f, 1.28f), new(p.X + h, p.Y - 0.02f, 1.35f));
             if (_bewuchs)
             {
                 Ranke(p.X - (h * 0.7f), p.Y - 0.2f, 1.36f, 0.7f + (0.7f * Wuerfel(p.X)));
                 Ranke(p.X + (h * 0.5f), p.Y - 0.2f, 1.36f, 0.5f + (0.6f * Wuerfel(p.X, 1)));
+            }
+            if (kern)
+            {
+                // hinter ihr bewegt sich NULL: sie steht vorn auf einer Saeule statt an Traegern nach hinten
+                var fuss = level.Boeden.Where(b => p.X > b.Von && p.X < b.Bis).Max(b => b.Y);
+                Roehre(new(p.X, (fuss + p.Y - 0.5f) / 2, SaeuleTief), SaeuleDick, p.Y - 0.5f - fuss, false, new("2a3450"));
+                Roehre(new(p.X, fuss + 0.12f, SaeuleTief), SaeuleDick + 0.1f, 0.24f, true, new("55658c"));
+                continue;
             }
             // Traeger nach hinten: eine Platte haengt nicht in der Luft
             foreach (var s in new[] { -1, 1 })
@@ -174,6 +184,9 @@ internal sealed partial class Station : Node3D
     }
 
     /// <summary>Bis hierhin (x) brennt Licht.</summary>
+    /// <summary>So weit nach hinten reichen Plattformen im Kernraum (sonst 1,3 m), und dort steht ihre Saeule: dahinter ist Platz fuer NULL.</summary>
+    public const float KernHinten = -0.55f, SaeuleTief = -0.3f, SaeuleDick = 0.16f;
+
     public float Strom
     {
         get;

@@ -266,11 +266,22 @@ public sealed partial class Lauf
             if (raus > 0 && Arm.Tut == Greifarm.Weg)
             {
                 // auf den Schuss folgt der Arm, dorthin, wo die Figur jetzt steht
-                var x = Math.Clamp(X, g.Angabe.Von + 1.5f, g.Angabe.Bis - 1.5f);
+                var x = NebenPlatte(Math.Clamp(X, g.Angabe.Von + 1.5f, g.Angabe.Bis - 1.5f));
                 Arm = (Greifarm.Zielt, Werte.ArmZielt - (0.12f * raus), x, BodenUnter(x, Y));
                 Melden(Was.ArmZielt, x, Arm.Y);
             }
         }
+    }
+
+    /// <summary>Wer unter einer Plattform steht, den trifft der Arm nicht durch sie hindurch: er schlaegt an ihrem naeheren Rand auf.</summary>
+    private float NebenPlatte(float x)
+    {
+        const float frei = ArmHalb + 0.15f;
+        foreach (var p in Level.Platten.Where(p => Y < p.Y - 0.1f && Math.Abs(x - p.X) < (p.Breite / 2) + frei))
+        {
+            return p.X + ((x < p.X ? -1 : 1) * ((p.Breite / 2) + frei));
+        }
+        return x;
     }
 
     private void ArmBewegen()
