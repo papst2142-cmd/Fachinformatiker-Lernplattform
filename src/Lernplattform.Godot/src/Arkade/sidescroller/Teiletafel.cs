@@ -5,7 +5,7 @@ namespace Lernplattform.GodotSpiel.Arkade.SideScroller;
 
 /// <summary>
 /// Uebersicht der eingebauten Teile (Weisung ARK-54, Nico 25.12.2026 20:15/20:16): eine kleine Tafel statt einer langen Liste, nur dort, wo man ein neues
-/// Teil waehlt. Je Teil ein Feld mit Symbol, zwei Stufenpunkten und Namen; voll ausgebaut (Stufe 2) = goldener Rahmen und zwei goldene Punkte.
+/// Teil waehlt. Je Teil ein Feld mit Symbol und zwei Stufenpunkten, der Name steht in einer festen Zeile unter dem Raster, sobald man auf ein Feld zeigt oder tippt (ARK-62a); voll ausgebaut (Stufe 2) = goldener Rahmen und zwei goldene Punkte.
 /// Darueber die Gesamtzahl. Gezeichnet mit einfachen Formen in den Farben des Anbaus am Boot (keine Bilder, kein eigener Zeichenaufruf in der Welt).
 /// </summary>
 public sealed partial class Teiletafel : VBoxContainer
@@ -30,19 +30,30 @@ public sealed partial class Teiletafel : VBoxContainer
         gitter.AddThemeConstantOverride("v_separation", (int)abstand);
         AddChild(gitter);
         var feldBreite = Mathf.Floor((breite - (abstand * (Spalten - 1))) / Spalten);
-        // Eine Schriftgroesse fuer alle Namen: so gross wie moeglich, aber jedes Wort passt ganz ins Feld (nie mitten im Wort getrennt).
-        var platz = feldBreite - (8 * m);
-        var groesse = (int)(14 * m);
-        while (groesse > 6 && alleNamen.Any(n => n.Split(' ').Any(w => ThemeDB.FallbackFont.GetStringSize(w, HorizontalAlignment.Left, -1, groesse).X > platz)))
+
+        // Der Name steht nicht unter dem Symbol, sondern in EINER festen Zeile unter dem Raster (ARK-62a, Entscheidung Chat 252): Zeigen mit der Maus
+        // oder Tippen auf ein Feld setzt nur den Text. Groesse fest nach dem laengsten Namen, eine Zeile, nie groesser oder kleiner (ARK-59).
+        var groesse = (int)(20 * m);
+        while (groesse > 8 && alleNamen.Any(n => ThemeDB.FallbackFont.GetStringSize(n, HorizontalAlignment.Left, -1, groesse).X > breite))
         {
             groesse--;
         }
 
-        // jedes Feld gleich hoch: Platz fuer zwei Zeilen Namen
-        var zeilen = 2 * ThemeDB.FallbackFont.GetHeight(groesse);
+        var namenszeile = new Label
+        {
+            HorizontalAlignment = HorizontalAlignment.Center,
+            VerticalAlignment = VerticalAlignment.Center,
+            AutowrapMode = TextServer.AutowrapMode.Off,
+            ClipText = true,
+            MouseFilter = MouseFilterEnum.Ignore,
+            CustomMinimumSize = new Vector2(breite, ThemeDB.FallbackFont.GetHeight(groesse)),
+        };
+        namenszeile.AddThemeFontSizeOverride("font_size", groesse);
+        Namenszeile = namenszeile;
+
         foreach (var (kennung, name, stufe) in teile.Concat(Enumerable.Repeat(("", "", 0), Math.Max(0, alleNamen.Count - teile.Count))))
         {
-            var feld = new PanelContainer { CustomMinimumSize = new Vector2(feldBreite, 0) };
+            var feld = new PanelContainer { CustomMinimumSize = new Vector2(feldBreite, 0), MouseFilter = MouseFilterEnum.Stop };
             var kasten = new StyleBoxFlat { BgColor = Feld, CornerDetail = 4 };
             kasten.SetCornerRadiusAll((int)(10 * m));
             kasten.SetBorderWidthAll((int)Mathf.Max(1, (stufe >= 2 ? 3 : 1) * m));
@@ -50,16 +61,42 @@ public sealed partial class Teiletafel : VBoxContainer
             kasten.BgColor = stufe == 0 ? new Color(Feld, 0.45f) : Feld;
             kasten.SetContentMarginAll(4 * m);
             feld.AddThemeStyleboxOverride("panel", kasten);
-            var innen = new VBoxContainer();
-            innen.AddThemeConstantOverride("separation", (int)(2 * m));
             // ein noch freier Platz: leeres Feld in Symbolgroesse, ohne Punkte
-            innen.AddChild(stufe == 0 ? new Control { CustomMinimumSize = new Vector2(feldBreite - (8 * m), 54 * m) } : new Symbol(kennung, stufe, m, hell) { CustomMinimumSize = new Vector2(feldBreite - (8 * m), 54 * m) });
-            var schrift = new Label { Text = name, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center, AutowrapMode = TextServer.AutowrapMode.WordSmart, CustomMinimumSize = new Vector2(feldBreite - (8 * m), zeilen) };
-            schrift.AddThemeFontSizeOverride("font_size", groesse);
-            schrift.AddThemeColorOverride("font_color", stufe >= 2 ? Voll : Colors.White);
-            innen.AddChild(schrift);
-            feld.AddChild(innen);
+            var groesseSymbol = new Vector2(feldBreite - (8 * m), 54 * m);
+            feld.AddChild(stufe == 0
+                ? new Control { CustomMinimumSize = groesseSymbol, MouseFilter = MouseFilterEnum.Ignore }
+                : new Symbol(kennung, stufe, m, hell) { CustomMinimumSize = groesseSymbol, MouseFilter = MouseFilterEnum.Ignore });
+            var farbe = stufe >= 2 ? Voll : Colors.White;
+            void Zeigen()
+            {
+                namenszeile.Text = name;
+                namenszeile.AddThemeColorOverride("font_color", farbe);
+            }
+
+            feld.MouseEntered += Zeigen;
+            feld.GuiInput += e =>
+            {
+                if (e is InputEventMouseButton { Pressed: true } or InputEventScreenTouch { Pressed: true })
+                {
+                    Zeigen();
+                }
+            };
             gitter.AddChild(feld);
+        }
+
+        AddChild(namenszeile);
+    }
+
+    /// <summary>Feste Zeile unter dem Raster: zeigt den Namen des Teils, auf das man zeigt oder tippt (fuer Proben und Fotos).</summary>
+    public Label Namenszeile { get; }
+
+    /// <summary>Setzt die Namenszeile wie beim Zeigen auf das Feld <paramref name="nummer"/> (0 = erstes Feld; Fotowerkzeug und Proben).</summary>
+    public void NameZeigen(int nummer)
+    {
+        var gitter = GetChild<GridContainer>(1);
+        if (nummer >= 0 && nummer < gitter.GetChildCount())
+        {
+            gitter.GetChild<Control>(nummer).EmitSignal(Control.SignalName.MouseEntered);
         }
     }
 
