@@ -118,22 +118,23 @@ public static class GodotEnde
         var toene = TonWegnehmen(baum);
         VorDemEnde?.Invoke();
         var ton = new TonWarten(LetzteMischung());
+        void NaechstesBild() => baum.Connect(SceneTree.SignalName.ProcessFrame, Callable.From(Bild), (uint)GodotObject.ConnectFlags.OneShot);
         void Bild()
         {
             // Meldung GU-93: erst beenden, wenn der Tonfaden die weggenommenen Toene ausgeblendet hat (zwei Mischungen); dann loest Godot
             // sie aus seiner Liste und gibt sie beim Abbau vor seiner Zaehlung frei. Sofort beendet blieben sie in 4 von 10 Laeufen liegen.
             if (ton.Weiter(toene.Count(GodotObject.IsInstanceIdValid), LetzteMischung(), AudioServer.GetTimeSinceLastMix()))
             {
+                NaechstesBild();
                 return;
             }
-            baum.ProcessFrame -= Bild;
             GD.Print($"GODOTENDE ton toene={toene.Count} offen={toene.Count(GodotObject.IsInstanceIdValid)} mischungen={ton.Mischungen} ms={uhr.ElapsedMilliseconds}");
             Leeren();
             GD.Print($"GODOTENDE geleert ms={uhr.ElapsedMilliseconds} code={code}");
             NetAufraeumen();
             baum.Quit(code);
         }
-        baum.ProcessFrame += Bild;
+        NaechstesBild();
     }
 
     private static double LetzteMischung() => (Time.GetTicksUsec() / 1e6) - AudioServer.GetTimeSinceLastMix();
