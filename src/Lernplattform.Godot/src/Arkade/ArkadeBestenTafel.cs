@@ -32,12 +32,16 @@ public sealed partial class ArkadeBestenTafel : GridContainer
             alt.QueueFree();
         }
         List<string> zeilen = [];
-        Zeile(["Platz", "Name", liste.Wertung == ArkadeWertung.Zeit ? "Zeit" : "Punkte", "Tag"], Leise, false);
+        // Punkte-Spiele zeigen die Zeit dazu, sobald eine Zeile eine hat (Weisung ARK-43)
+        var mitZeit = liste.Wertung == ArkadeWertung.Punkte && liste.Eintraege.Any(e => e.Zeit > 0);
+        Columns = mitZeit ? 5 : 4;
+        Zeile(mitZeit ? ["Platz", "Name", "Punkte", "Zeit", "Tag"] : ["Platz", "Name", liste.Wertung == ArkadeWertung.Zeit ? "Zeit" : "Punkte", "Tag"], Leise, false);
         for (var i = 0; i < liste.Eintraege.Count; i++)
         {
             var e = liste.Eintraege[i];
             var farbe = e.Eigen ? Eigen : e.Herkunft.StartsWith(ArkadeBestenliste.FreundVorsilbe, StringComparison.Ordinal) ? Freund : Erfunden;
-            Zeile([$"{i + 1}.", e.Name, ArkadeBestenliste.Text(e.Wert, liste.Wertung), Tag(e.Datum)], farbe, i + 1 == neu);
+            var wert = ArkadeBestenliste.Text(e.Wert, liste.Wertung);
+            Zeile(mitZeit ? [$"{i + 1}.", e.Name, wert, e.Zeit > 0 ? ArkadeBestenliste.Text(e.Zeit, ArkadeWertung.Zeit) : "", Tag(e.Datum)] : [$"{i + 1}.", e.Name, wert, Tag(e.Datum)], farbe, i + 1 == neu);
         }
         Zeilen = zeilen;
 
@@ -46,7 +50,7 @@ public sealed partial class ArkadeBestenTafel : GridContainer
             zeilen.Add(string.Join(" | ", spalten));
             for (var s = 0; s < spalten.Length; s++)
             {
-                var l = new Label { Text = spalten[s], HorizontalAlignment = s is 0 or 2 ? HorizontalAlignment.Right : HorizontalAlignment.Left };
+                var l = new Label { Text = spalten[s], HorizontalAlignment = s is 0 or 2 || (s == 3 && spalten.Length == 5) ? HorizontalAlignment.Right : HorizontalAlignment.Left };
                 l.SizeFlagsHorizontal = s == 1 ? SizeFlags.ExpandFill : SizeFlags.ShrinkBegin;
                 l.AddThemeFontSizeOverride("font_size", schrift);
                 l.AddThemeColorOverride("font_color", farbe);

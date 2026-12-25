@@ -18,6 +18,9 @@ public enum ArkadeWertung
 /// </summary>
 public sealed record ArkadeEintrag(string Name, double Wert, string Datum, string Herkunft)
 {
+    /// <summary>Bei Punkte-Spielen die Zeit dazu in Sekunden (wird in der Liste mitgezeigt, Weisung ARK-43); 0 = keine.</summary>
+    public double Zeit { get; init; }
+
     [JsonExtensionData]
     public Dictionary<string, JsonElement>? Rest { get; init; }
 
@@ -114,7 +117,8 @@ public sealed record ArkadeBestenliste
     }
 
     /// <summary>Traegt ein eigenes Ergebnis ein; <paramref name="datum"/> als Text (yyyy-MM-dd), damit der Test kein Datum braucht.</summary>
-    public (ArkadeBestenliste Liste, ArkadeErgebnis Ergebnis) Eintragen(double wert, string datum, string name = EigenerName)
+    /// <param name="zeit">Bei Punkte-Spielen die Zeit dazu (Sekunden), nur zum Zeigen; zaehlt nicht fuer den Platz.</param>
+    public (ArkadeBestenliste Liste, ArkadeErgebnis Ergebnis) Eintragen(double wert, string datum, string name = EigenerName, double zeit = 0)
     {
         if (!(wert > 0) || double.IsInfinity(wert))
         {
@@ -123,7 +127,7 @@ public sealed record ArkadeBestenliste
         var platz = PlatzFuer(wert);
         var neueBeste = EigenerBestwert <= 0 || Besser(wert, EigenerBestwert);
         var beste = neueBeste ? wert : EigenerBestwert;
-        var liste = this with { Eintraege = Sortiert(Eintraege.Append(new ArkadeEintrag(name, wert, datum, Hier))), EigenerBestwert = beste };
+        var liste = this with { Eintraege = Sortiert(Eintraege.Append(new ArkadeEintrag(name, wert, datum, Hier) { Zeit = zeit })), EigenerBestwert = beste };
         return (liste, new ArkadeErgebnis(wert, beste, platz, neueBeste));
     }
 

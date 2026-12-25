@@ -75,8 +75,12 @@ public sealed class ArkadeBestenlisteTests
         Assert.Equal(2, e.Platz);
         var (_, p) = ArkadeBestenliste.Neu(1000, ArkadeWertung.Punkte).Eintragen(800, "2026-12-25");
         Assert.Equal(2, p.Platz);
-        var (_, p1) = ArkadeBestenliste.Neu(1000, ArkadeWertung.Punkte).Eintragen(801, "2026-12-25");
+        var (lp, p1) = ArkadeBestenliste.Neu(1000, ArkadeWertung.Punkte).Eintragen(801, "2026-12-25", zeit: 312.5);
         Assert.Equal(1, p1.Platz);
+        // Punkte-Spiele schreiben die Zeit dazu (ARK-43); sie zaehlt nicht fuer den Platz und bleibt in der Datei
+        Assert.Equal(312.5, lp.Eintraege[0].Zeit);
+        Assert.Equal(312.5, ArkadeBestenstand.Lesen(new ArkadeBestenstand().Mit("a", lp).Schreiben()).Listen["a"].Eintraege[0].Zeit);
+        Assert.Equal(0, lp.Eintraege[1].Zeit);
         Assert.Throws<ArgumentOutOfRangeException>(() => l.Eintragen(0, "2026-12-25"));
     }
 
