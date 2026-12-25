@@ -42,6 +42,7 @@ public sealed partial class Meereswelt
         _umgebung.BackgroundColor = _umgebung.FogLightColor = _wasserFarbe;
         _mond.LightEnergy = mond + (0.12f * mehr);
         _spielStoff.SetShaderParameter("grundlicht", grund + (0.12f * mehr));
+        _armStoff.SetShaderParameter("grundlicht", grund + (0.12f * mehr));
         _kabelStoff.SetShaderParameter("grundlicht", kabel + (0.12f * mehr));
     }
 

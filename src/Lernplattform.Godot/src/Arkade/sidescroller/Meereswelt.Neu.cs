@@ -93,15 +93,17 @@ public sealed partial class Meereswelt
         // wie weit der Arm mit Langem Arm tiefer haengt, wie in der Skizze SS-12a (dieselben Zahlen im Bau: Anbauten.ArmZusatz)
         _armZusatz = stufen.FirstOrDefault(s => s.Kennung == "langer_arm").Stufe switch { 1 => 0.9f, 2 => 1.6f, _ => 0f };
         (_rumpfNormal, _rumpfLeuchtet) = (Geschmolzen("boot", "", namen, []), neuNamen.Count > 0 ? Geschmolzen("boot", "", namen, neuNamen) : null);
-        (_armNormal, _armLeuchtet) = (Geschmolzen("arm", "_arm", namen, []), neuNamen.Count > 0 ? Geschmolzen("arm", "_arm", namen, neuNamen) : null);
+        // mit Langem Arm nehmen Teile am Arm ihre Fassung fuer das Teleskop (anbau_<teil>_lang_arm), wo es eine gibt: die Spule sitzt dann um das dicke Rohr
+        var lang = _armZusatz > 0;
+        (_armNormal, _armLeuchtet) = (Geschmolzen("arm", "_arm", namen, [], lang), neuNamen.Count > 0 ? Geschmolzen("arm", "_arm", namen, neuNamen, lang) : null);
         _rumpf.Mesh = _rumpfNormal;
         _arm.Mesh = _armNormal;
     }
 
-    private static Mesh Geschmolzen(string grund, string endung, List<string> namen, List<string> leuchten)
+    private static Mesh Geschmolzen(string grund, string endung, List<string> namen, List<string> leuchten, bool lang = false)
     {
         var basis = Netz(grund);
-        var dazu = namen.Select(n => (Name: n, Pfad: $"{Ordner}modelle/anbau_{n}{endung}.res")).Where(n => ResourceLoader.Exists(n.Pfad)).ToList();
+        var dazu = namen.Select(n => (Name: n, Pfad: Pfad(n))).Where(n => ResourceLoader.Exists(n.Pfad)).ToList();
         if (dazu.Count == 0)
         {
             return basis;
@@ -113,6 +115,9 @@ public sealed partial class Meereswelt
             st.AppendFrom(leuchten.Contains(name) ? Leuchtend(GD.Load<Mesh>(pfad)) : GD.Load<Mesh>(pfad), 0, Transform3D.Identity);
         }
         return st.Commit();
+
+        string Pfad(string n) => lang && ResourceLoader.Exists($"{Ordner}modelle/anbau_{n}_lang{endung}.res")
+            ? $"{Ordner}modelle/anbau_{n}_lang{endung}.res" : $"{Ordner}modelle/anbau_{n}{endung}.res";
     }
 
     /// <summary>Dasselbe Netz, ganz selbstleuchtend (UV.x = 1 im Stoff): so blinkt ein neuer Anbau einmal auf.</summary>

@@ -22,6 +22,9 @@ public sealed partial class Meereswelt : Node3D
     private readonly ShaderMaterial _stoff;
     /// <summary>Wie <see cref="_stoff"/>, aber bei Nacht nie ganz dunkel: Boot, Stoerer, Bruch und Kisten muessen immer zu erkennen sein.</summary>
     private readonly ShaderMaterial _spielStoff;
+
+    /// <summary>Eigene Kopie des Spielstoffs fuer den Greifarm: nur dort ist <c>arm_laenge</c> gesetzt (Klaue behaelt ihre Groesse, ARK-48 Punkt 3).</summary>
+    private readonly ShaderMaterial _armStoff;
     /// <summary>Echtes Licht des Scheinwerfers, ohne Schatten; auf Stufe niedrig null, dort zeigen nur Lichtkegel und Lichtfleck.</summary>
     private readonly SpotLight3D? _scheinwerfer;
     private readonly Kabelnetz _kabel;
@@ -71,6 +74,7 @@ public sealed partial class Meereswelt : Node3D
         _abschnitt = abschnitt;
         _stoff = Stoff("stoff");
         _spielStoff = Stoff("stoff");
+        _armStoff = (ShaderMaterial)_spielStoff.Duplicate();
         var kabelStoff = Stoff("kabel");
         if (abschnitt.Nacht)
         {
@@ -88,6 +92,7 @@ public sealed partial class Meereswelt : Node3D
         }
         _schraube = Teil("schraube");
         _arm = Teil("arm");
+        _arm.MaterialOverride = _armStoff;
     }
 
     /// <summary>Hinweise in der Welt.</summary>
@@ -482,6 +487,7 @@ public sealed partial class Meereswelt : Node3D
         var runter = -strecke.Normalized();
         var quer = runter.Cross(Vector3.Back).Normalized();
         _arm.Transform = new Transform3D(new Basis(quer, runter * _armLaenge, Vector3.Back), haengt);
+        _armStoff.SetShaderParameter("arm_laenge", _armLaenge);
         _arm.Visible = _boot.Visible;
         if (_abschnitt.Nacht)
         {
