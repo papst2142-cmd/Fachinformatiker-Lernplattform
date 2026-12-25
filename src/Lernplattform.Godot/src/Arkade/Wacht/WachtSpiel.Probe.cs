@@ -323,6 +323,7 @@ public sealed partial class WachtSpiel
         _tafel.Schliessen();
         _anzeige.Visible = true;
         _anzeige.AlteBreiten = alt;
+        _anzeige.AlteKarte = alt;
         var fehler = new System.Collections.Generic.HashSet<string>();
         var bilder = 0;
         for (var a = 0; a < 3; a++)
@@ -362,12 +363,19 @@ public sealed partial class WachtSpiel
         foreach (var s in _geschichte.Alle)
         {
             _tafel.Schnipsel(s.Titel, s.Text, string.Format(CultureInfo.InvariantCulture, T("gewusst"), s.Gewusst), T("schnipsel_weiter"), () => { });
+            _anzeige.QueueRedraw();
             for (var w = 0; w < 3; w++) { await ToSignal(RenderingServer.Singleton, RenderingServer.SignalName.FramePostDraw); }
             bilder++;
             var f = _tafel.Flaeche;
             if (f is not { } r || !fenster.Encloses(r))
             {
                 var satz = string.Create(CultureInfo.InvariantCulture, $"FEHLER: Schnipsel {s.Id} passt nicht ins Bild ({f}, Fenster {fenster.Size})");
+                if (fehler.Add(satz)) { aus.WriteLine(satz); }
+            }
+            // ARK-46 Fund 6: die Karte ist offen (Tab, wie zuletzt im Raum); Tafel und Karte duerfen sich nie ueberlappen
+            if (f is { } r2 && _anzeige.KarteFlaeche is { } k && r2.Intersects(k))
+            {
+                var satz = string.Create(CultureInfo.InvariantCulture, $"FEHLER: Schnipsel {s.Id} ueberlappt die Karte (Tafel {r2}, Karte {k})");
                 if (fehler.Add(satz)) { aus.WriteLine(satz); }
             }
             GetViewport().GetTexture().GetImage().SavePng($"{datei}_schnipsel_{s.Id}.png");

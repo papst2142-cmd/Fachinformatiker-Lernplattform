@@ -196,7 +196,8 @@ public sealed partial class WachtAnzeige : Control
         }
         else if (_satzAlter < 4) { Schreiben(_schrift.Titel, new Vector2(b / 2, 60 * _f), _satz, 34, Knochen with { A = Math.Clamp(MathF.Min(_satzAlter * 3, 4 - _satzAlter), 0, 1) }, HorizontalAlignment.Center); }
         _tafel = null;
-        if (Lage is { } l2 && Karte) { KarteZeichnen(l2); }
+        KarteFlaeche = null;
+        if (Lage is { } l2 && Karte && (AlteKarte || TafelOffen?.Invoke() != true)) { KarteZeichnen(l2); }
         if (Lage is { } l3 && _titelAlter < 3.6f) { Titeltafel(l3); }
 
         // unten: die Leiste zeichnet sich selbst (eigene Ebene, damit sie durchsichtig werden kann, ARK-46 Fund 4)
@@ -214,6 +215,16 @@ public sealed partial class WachtAnzeige : Control
 
     /// <summary>Gegenprobe der Bossprobe: die Leiste bleibt wie vorher immer deckend.</summary>
     public bool AlteLeiste { get; set; }
+
+    /// <summary>Ist gerade eine Tafel offen (Schnipsel, Tasche, Pause)? Dann zeichnet sich die Karte nicht, damit sich Tafel und Karte nie
+    /// ueberlappen (ARK-46 Fund 6); nach dem Schliessen ist sie wieder da, wenn sie vorher offen war.</summary>
+    public Func<bool>? TafelOffen { get; set; }
+
+    /// <summary>Gegenprobe der Textprobe: die Karte zeichnet sich wie vorher auch unter einer offenen Tafel.</summary>
+    public bool AlteKarte { get; set; }
+
+    /// <summary>Wo die Karte beim letzten Zeichnen lag, in Bildpunkten; null = nicht gezeichnet.</summary>
+    public Rect2? KarteFlaeche { get; private set; }
 
     private WachtLeiste? _leiste;
 
@@ -324,6 +335,7 @@ public sealed partial class WachtAnzeige : Control
         var hoch = ((maxY + 1) * Abst) + 220;
         var o = new Vector2(Size.X / _f - breit - 40, 200);
         _tafel = ("Karte", new Rect2(o * _f, new Vector2(breit, hoch) * _f));
+        KarteFlaeche = _tafel.Value.Rahmen;
         DrawRect(new Rect2(o * _f, new Vector2(breit, hoch) * _f), new Color(0.03f, 0.035f, 0.05f, 0.92f));
         DrawRect(new Rect2(o * _f, new Vector2(breit, hoch) * _f), new Color("8a6630"), false, MathF.Max(1, 2 * _f));
         Schreiben(_schrift.Titel, (o + new Vector2(24, 40)) * _f, kartentitel, 26, Knochen);

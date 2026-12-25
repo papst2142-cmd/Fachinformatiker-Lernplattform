@@ -328,18 +328,9 @@ public static class WachtHalle
                 Kasten(new(-0.44f, 0.42f, -0.40f), new(0.44f, 0.98f, -0.28f), new Color("7a5230"));
                 break;
             case "wachfeuer":
-                // Wachfeuer: den Steinring zeichnet das Modell aus Poly Haven (WachtBild, CC0), hier nur die gekreuzten Scheite und die leuchtende Glut
-                // darin (ohne eigenes Licht: das kostet Schatten)
-                Kasten(new(-0.42f, 0.02f, -0.07f), new(0.42f, 0.14f, 0.07f), new Color("3a2616"));
-                n.Teil(Quader(new(-0.07f, 0.02f, -0.42f), new(0.07f, 0.14f, 0.42f)), lage, 1, 0, null, new Color("44301c"));
-                // Glut: kleine Stuecke verschieden hoch und hell statt einer flachen Platte
-                for (var k = 0; k < 7; k++)
-                {
-                    var w = k * 2.4f;
-                    var m = new Vector3(MathF.Sin(w) * (0.08f + (k % 3 * 0.09f)), 0.03f + (k % 2 * 0.05f), MathF.Cos(w) * (0.08f + (k % 3 * 0.09f)));
-                    var g = 0.05f + (k % 3 * 0.015f);
-                    n.Teil(Quader(m - new Vector3(g, 0.03f, g), m + new Vector3(g, 0.03f, g)), lage, 1, 1, null, new Color(1.6f + (k % 3 * 0.3f), 0.45f + (k % 2 * 0.25f), 0.08f));
-                }
+                // Wachfeuer: den Steinring zeichnet das Modell aus Poly Haven (WachtBild, CC0), hier Asche, runde Scheite mit Rinde und gluehende
+                // Kohlen darin (ARK-46 Frage 1 a, selbst gebaut; ohne eigenes Licht: das kostet Schatten). Flammen und Funken: WachtBild.FeuerZeichnen.
+                Wachfeuer(n, lage);
                 break;
             case "abgang":
                 // Treppe hinab in den naechsten Dungeon: dunkles Loch mit Stufen, die ins Schwarze fuehren, und ein Rahmen aus hellem Stein
@@ -363,6 +354,181 @@ public static class WachtHalle
             default:
                 n.Teil(teile(d.Teil), new Transform3D(new Basis(Vector3.Up, d.Drehung).Scaled(Vector3.One * d.Groesse), o), 1, 0, new Color("8a7a6a"));
                 break;
+        }
+    }
+
+    /// <summary>Dreiecke des Wachfeuers aus <see cref="Wachfeuer"/> (Asche, Scheite, Kohlen); der Preis in wacht_bausteine.json deckt sie.</summary>
+    public const int WachfeuerDreiecke = (AscheTeile * 3) + (Scheite * ScheitDreiecke) + (BettTeile * 5) + (Kohlen * KohleEcken * 2);
+
+    private const int AscheTeile = 12, Scheite = 4, ScheitSeiten = 7, ScheitDreiecke = (ScheitSeiten * 2 * 2) + (ScheitSeiten * 2), Kohlen = 10, KohleEcken = 5, BettTeile = 12;
+
+    /// <summary>Kleine feste Streuung (gleich bei jedem Bau): Wert zwischen 0 und 1.</summary>
+    private static float Streu(int k) => (MathF.Sin(k * 12.9898f) * 43758.547f) - MathF.Floor(MathF.Sin(k * 12.9898f) * 43758.547f);
+
+    /// <summary>Dreieck mit eigener Richtung je Ecke (rund schattiert); <paramref name="aussen"/> sagt, von welcher Seite man es sieht.</summary>
+    private static void Rund(WachtNetz n, Transform3D lage, Vector3 aussen, (Vector3 P, Vector3 N, Color F) a, (Vector3 P, Vector3 N, Color F) b, (Vector3 P, Vector3 N, Color F) c)
+    {
+        var um = (b.P - a.P).Cross(c.P - a.P).Dot(aussen) > 0;
+        void E((Vector3 P, Vector3 N, Color F) e)
+        {
+            var r = (lage.Basis * e.N).Normalized();
+            n.Ecke(lage * e.P, r, Vector2.Zero, MathF.Abs(r.Y) > 0.7f ? Vector3.Right : Vector3.Up.Cross(r).Normalized(), WachtNetz.Farbig, e.F);
+        }
+        E(a);
+        if (um) { E(c); E(b); } else { E(b); E(c); }
+    }
+
+    /// <summary>Farbe fuer die Halle: sRGB nach linear, a = wie stark sie leuchtet.</summary>
+    private static Color Lin(Color c, float leuchtet) => c.SrgbToLinear() with { A = leuchtet };
+
+    /// <summary>
+    /// Wachfeuer ohne Steinring: ein flacher Ascheboden, vier runde Scheite mit Rinde, die innen verkohlt sind und an der Spitze glimmen
+    /// (aussen helles Schnittholz mit dunklem Rand), dazwischen gluehende Kohlen in verschiedener Groesse und Hitze.
+    /// </summary>
+    private static void Wachfeuer(WachtNetz n, Transform3D lage)
+    {
+        // Ascheboden: in der Mitte dunkel verkohlt und warm von der Glut, aussen ein Kranz grauer Asche, der unregelmaessig ausfranst
+        Vector3 Kreis(int k, float r, float y) => new(MathF.Cos(k * MathF.Tau / AscheTeile) * r, y, MathF.Sin(k * MathF.Tau / AscheTeile) * r);
+        var mitte = (new Vector3(0, 0.03f, 0), Vector3.Up, Lin(new Color("3a1a0c"), 0.6f));
+        for (var i = 0; i < AscheTeile; i++)
+        {
+            var j = (i + 1) % AscheTeile;
+            float Innen(int k) => 0.20f + (0.05f * Streu(k + 61));
+            float Aussen(int k) => 0.34f + (0.09f * Streu(k + 3));
+            Color Russ(int k) => Lin(new Color(0.16f + (0.06f * Streu(k + 71)), 0.13f + (0.04f * Streu(k + 71)), 0.12f), 0.08f * Streu(k + 73));
+            Color Grau(int k) => Lin(new Color(0.30f + (0.10f * Streu(k + 79)), 0.29f + (0.08f * Streu(k + 79)), 0.28f + (0.06f * Streu(k + 79))), 0);
+            var (ia, ib) = ((Kreis(i, Innen(i), 0.018f), Vector3.Up, Russ(i)), (Kreis(j, Innen(j), 0.018f), Vector3.Up, Russ(j)));
+            Rund(n, lage, Vector3.Up, mitte, ia, ib);
+            var (aa, ab) = ((Kreis(i, Aussen(i), 0.004f), Vector3.Up, Grau(i)), (Kreis(j, Aussen(j), 0.004f), Vector3.Up, Grau(j)));
+            Rund(n, lage, Vector3.Up, ia, aa, ab);
+            Rund(n, lage, Vector3.Up, ia, ab, ib);
+        }
+        // Scheite: wie Speichen um die Mitte, innen auf den anderen aufliegend (hoeher), aussen am Boden
+        for (var s = 0; s < Scheite; s++)
+        {
+            var w = (s * MathF.Tau / Scheite) + 0.35f + (0.25f * Streu(s + 11));
+            var hin = new Vector3(MathF.Cos(w), 0, MathF.Sin(w));
+            var r = 0.052f + (0.012f * Streu(s + 17));
+            var innen = (hin * (0.05f + (0.03f * Streu(s + 23)))) + new Vector3(0, 0.13f + (0.06f * (s % 2)), 0);
+            var aussen = (hin * (0.40f + (0.03f * Streu(s + 29)))) + new Vector3(0, r, 0);
+            Scheit(n, lage, aussen, innen, r, s);
+        }
+        // Glutbett unter den Scheiten: ein flacher, holpriger Haufen aus vielen Ecken, jede Ecke anders: schwarz verkohlt, dunkelrot, orange
+        // oder gelb gluehend. So sieht man einen Haufen gluehender Kohlen statt einer Platte.
+        Color Glut(int k)
+        {
+            var z = Streu(k + 101);
+            return z switch
+            {
+                < 0.30f => Lin(new Color(0.08f, 0.06f, 0.05f), 0.05f),
+                < 0.55f => Lin(new Color(0.55f, 0.10f, 0.03f), 0.45f),
+                < 0.85f => Lin(new Color(1f, 0.36f, 0.06f), 0.8f),
+                _ => Lin(new Color(1f, 0.7f, 0.25f), 1f),
+            };
+        }
+        Vector3 Bett(int ring, int k)
+        {
+            var r = ring switch { 0 => 0.07f, 1 => 0.15f, _ => 0.23f } * (0.85f + (0.3f * Streu((ring * 40) + k + 111)));
+            var y = ring switch { 0 => 0.085f, 1 => 0.06f, _ => 0.014f } + (0.025f * Streu((ring * 40) + k + 131));
+            return Kreis(k, r, y) with { X = MathF.Cos((k + (ring * 0.5f)) * MathF.Tau / BettTeile) * r, Z = MathF.Sin((k + (ring * 0.5f)) * MathF.Tau / BettTeile) * r };
+        }
+        var gipfel = (new Vector3(0, 0.10f, 0), Vector3.Up, Glut(0));
+        for (var i = 0; i < BettTeile; i++)
+        {
+            var j = (i + 1) % BettTeile;
+            (Vector3, Vector3, Color) E(int ring, int k) { var p = Bett(ring, k); return (p, (p.Normalized() + (Vector3.Up * 1.5f)).Normalized(), Glut((ring * 50) + k + 1)); }
+            Rund(n, lage, Vector3.Up, gipfel, E(0, i), E(0, j));
+            for (var ring = 0; ring < 2; ring++)
+            {
+                Rund(n, lage, Vector3.Up, E(ring, i), E(ring + 1, i), E(ring + 1, j));
+                Rund(n, lage, Vector3.Up, E(ring, i), E(ring + 1, j), E(ring, j));
+            }
+        }
+        // einzelne Kohlen am Rand des Bettes: unten zur Asche hin gluehend, oben schwarz verkohlt, ein paar heisse oben orange
+        for (var k = 0; k < Kohlen; k++)
+        {
+            var w = (k * 2.39996f) + 0.3f;
+            var weit = 0.22f + (0.08f * Streu(k + 37));
+            var g = 0.026f + (0.022f * Streu(k + 41));
+            var o = new Vector3(MathF.Cos(w) * weit, 0.008f + (g * 0.45f), MathF.Sin(w) * weit);
+            var heiss = Streu(k + 47);
+            var glut = Lin(new Color(1f, 0.30f + (0.3f * heiss), 0.06f), 0.5f + (0.4f * heiss));
+            var oben = heiss > 0.7f ? glut with { A = glut.A * 0.8f } : Lin(new Color(0.09f, 0.065f, 0.055f), 0.03f);
+            Kohle(n, lage, o, g, oben, glut, k);
+        }
+    }
+
+    /// <summary>Ein rundes Scheit von <paramref name="aussen"/> nach <paramref name="innen"/>: Rinde aussen, zur Mitte verkohlt und an der Spitze glimmend.</summary>
+    private static void Scheit(WachtNetz n, Transform3D lage, Vector3 aussen, Vector3 innen, float r, int nr)
+    {
+        var achse = (innen - aussen).Normalized();
+        var quer = achse.Cross(Vector3.Up).Normalized();
+        var hoch = quer.Cross(achse).Normalized();
+        Vector3 Richtung(int i) { var w = (i * MathF.Tau / ScheitSeiten) + nr; return (quer * MathF.Cos(w)) + (hoch * MathF.Sin(w)); }
+        // drei Ringe: aussen Rinde, in der Mitte noch Rinde, innen verkohlt
+        var ringe = new[] { aussen, aussen.Lerp(innen, 0.55f), innen };
+        Color Rinde(int i, int ring)
+        {
+            // Rinde: graubraun, jede Seite anders hell, manche fast schwarz (Risse in der Rinde)
+            var z = Streu((nr * 31) + (i * 7) + ring);
+            var hell = z < 0.25f ? 0.35f : 0.7f + (0.6f * z);
+            return ring switch
+            {
+                0 => Lin(new Color(0.36f * hell, 0.28f * hell, 0.20f * hell), 0),
+                1 => Lin(new Color(0.16f * hell, 0.12f * hell, 0.09f * hell), 0.04f),
+                _ => Lin(new Color(0.55f, 0.13f, 0.03f), 0.55f + (0.3f * Streu(i + nr))),
+            };
+        }
+        for (var ring = 0; ring < 2; ring++)
+        {
+            for (var i = 0; i < ScheitSeiten; i++)
+            {
+                var j = (i + 1) % ScheitSeiten;
+                var (a, b) = (ringe[ring], ringe[ring + 1]);
+                var (ra, rb) = (r * (ring == 0 ? 1f : 0.97f), r * (ring == 0 ? 0.97f : 0.9f));
+                var mittelpunkt = (a + b) / 2;
+                var t1 = (a + (Richtung(i) * ra), Richtung(i), Rinde(i, ring));
+                var t2 = (a + (Richtung(j) * ra), Richtung(j), Rinde(j, ring));
+                var t3 = (b + (Richtung(j) * rb), Richtung(j), Rinde(j, ring + 1));
+                var t4 = (b + (Richtung(i) * rb), Richtung(i), Rinde(i, ring + 1));
+                var aus = ((Richtung(i) + Richtung(j)) / 2).Normalized();
+                Rund(n, lage, aus, t1, t2, t3);
+                Rund(n, lage, aus, t1, t3, t4);
+            }
+        }
+        // Schnittflaeche aussen: helles Holz, zum Rand dunkler (Jahresringe angedeutet); innen: die glimmende Spitze
+        var holz = (aussen, -achse, Lin(new Color("b08a5a"), 0));
+        var spitze = (innen + (achse * r * 0.35f), achse, Lin(new Color(1f, 0.55f, 0.12f), 1));
+        for (var i = 0; i < ScheitSeiten; i++)
+        {
+            var j = (i + 1) % ScheitSeiten;
+            var randholz = Lin(new Color("5e4128"), 0);
+            Rund(n, lage, -achse, holz, (aussen + (Richtung(i) * r), -achse, randholz), (aussen + (Richtung(j) * r), -achse, randholz));
+            Rund(n, lage, achse, spitze, (innen + (Richtung(i) * r * 0.9f), Richtung(i), Rinde(i, 2)), (innen + (Richtung(j) * r * 0.9f), Richtung(j), Rinde(j, 2)));
+        }
+    }
+
+    /// <summary>Ein Kohlebrocken: flacher, verzogener Klumpen aus fuenf Ecken rundherum, oben und unten je eine Spitze (10 Dreiecke).
+    /// Die Glut sitzt in den Ritzen: unten zur Asche hin glueht jeder Brocken, oben ist er schwarz verkohlt oder (heisse Kohle) orange mit dunkler Kuppe.</summary>
+    private static void Kohle(WachtNetz n, Transform3D lage, Vector3 o, float g, Color oben, Color glut, int nr)
+    {
+        var spitze = o + new Vector3(0.3f * g * (Streu(nr + 5) - 0.5f), g * (0.65f + (0.3f * Streu(nr + 5))), 0.3f * g * (Streu(nr + 9) - 0.5f));
+        var unten = o - new Vector3(0, g * 0.35f, 0);
+        var kuppe = Lin(new Color(0.07f, 0.05f, 0.045f), 0);
+        var rand = oben.A > 0.3f ? oben : Lin(new Color(0.35f, 0.08f, 0.02f), 0.25f);
+        Vector3 Ecke(int i)
+        {
+            var w = (i * MathF.Tau / KohleEcken) + nr;
+            var r = g * (0.7f + (0.6f * Streu((nr * 7) + i)));
+            return o + new Vector3(MathF.Cos(w) * r, g * 0.25f * (Streu((nr * 5) + i) - 0.5f), MathF.Sin(w) * r * 0.85f);
+        }
+        for (var i = 0; i < KohleEcken; i++)
+        {
+            var (a, b) = (Ecke(i), Ecke((i + 1) % KohleEcken));
+            var (na, nb) = ((a - o).Normalized(), (b - o).Normalized());
+            var aus = ((a + b) / 2) - o;
+            Rund(n, lage, aus + (Vector3.Up * g), (spitze, Vector3.Up, oben.A > 0.3f ? kuppe with { A = 0.2f } : kuppe), (a, (na + Vector3.Up).Normalized(), rand), (b, (nb + Vector3.Up).Normalized(), rand));
+            Rund(n, lage, aus + (Vector3.Down * g), (unten, Vector3.Down, glut), (a, na, glut), (b, nb, glut));
         }
     }
 

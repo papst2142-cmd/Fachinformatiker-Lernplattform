@@ -86,6 +86,9 @@ public sealed partial class WachtSpiel : ArkadeSpiel
         ebene.AddChild(_tafel = new WachtTafel());
         _tafel.Beginnen(_zeichen, schrift);
         _tafel.Texte(T);
+        // die Karte weicht jeder offenen Tafel (ARK-46 Fund 6): beim Oeffnen und Schliessen zeichnet sich die Anzeige neu, auch in der Pause
+        _anzeige.TafelOffen = () => _tafel.Visible;
+        _tafel.VisibilityChanged += _anzeige.QueueRedraw;
         _anzeige.Tasten = Leistenzeichen;
         LageZeigen();
         _anzeige.Titel();

@@ -295,7 +295,7 @@ public sealed class ArkadeWachtBesitzTests
 
     /// <summary>
     /// Wachfeuer (ARK-36): der Preis des Bausteins deckt den Steinring von Poly Haven, der sichtbar und im Schatten je einmal gezeichnet wird
-    /// (Raumprobe: 2 Aufrufe, doppelte Dreiecke des Modells), dazu Scheite und Glut der Halle (1 Aufruf, 400 Dreiecke). Gezaehlt aus der Datei.
+    /// (Raumprobe: 2 Aufrufe, doppelte Dreiecke des Modells), dazu Asche, runde Scheite und Kohlen der Halle (1 Aufruf, hoechstens 400 Dreiecke, ARK-46: 364). Gezaehlt aus der Datei.
     /// </summary>
     [Fact]
     public void Wachfeuer_PreisDecktDasModell()
@@ -309,5 +309,13 @@ public sealed class ArkadeWachtBesitzTests
         var preis = Bausteine.Teile["wachfeuer"];
         Assert.True(preis.Aufrufe >= (2 * teile.Count) + 1, $"Aufrufe {preis.Aufrufe}");
         Assert.True(preis.Dreiecke >= (2 * dreiecke) + 400, $"Dreiecke {preis.Dreiecke}");
+        // ARK-46 Frage 1 a: Asche, runde Scheite und Kohlen der Halle bleiben in den 400 Dreiecken (gerechnet wie in WachtHalle.Wachfeuer)
+        var halle = File.ReadAllText(Path.Combine(Pfade.Wurzel, "src", "Lernplattform.Godot", "src", "Arkade", "Wacht", "WachtHalle.cs"));
+        int Wert(string name) => int.Parse(System.Text.RegularExpressions.Regex.Match(halle, name + @" = (\d+)[,;]").Groups[1].Value, System.Globalization.CultureInfo.InvariantCulture);
+        var (asche, scheite, seiten, kohlen, ecken, bett) = (Wert("AscheTeile"), Wert("Scheite"), Wert("ScheitSeiten"), Wert("Kohlen"), Wert("KohleEcken"), Wert("BettTeile"));
+        var eigene = (asche * 3) + (scheite * ((seiten * 2 * 2) + (seiten * 2))) + (bett * 5) + (kohlen * ecken * 2);
+        Assert.InRange(eigene, 200, 400);
+        Assert.Contains("WachfeuerDreiecke = (AscheTeile * 3) + (Scheite * ScheitDreiecke) + (BettTeile * 5) + (Kohlen * KohleEcken * 2)", halle);
+        Assert.Contains("ScheitDreiecke = (ScheitSeiten * 2 * 2) + (ScheitSeiten * 2)", halle);
     }
 }

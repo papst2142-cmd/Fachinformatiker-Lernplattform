@@ -599,6 +599,14 @@ public sealed partial class WachtBild : Node3D
         Stueck(new Transform3D(lage, held + new Vector3(0, 1.05f, 0)), new Color(1f, 0.90f, 0.70f, 0.75f * Math.Clamp((1.5f - t) * 2, 0, 1)), 3, 0.55f, kopf - laenge, laenge / MathF.Tau);
     }
 
+    /// <summary>Flammenzungen des Wachfeuers: Abstand von der Mitte, Richtung, Groesse, ob es der helle Kern ist (aussen rot, innen gelb).</summary>
+    private static readonly (float Weit, float Winkel, float Gross, bool Kern)[] Zungen =
+    [
+        (0.13f, 0.4f, 0.50f, false), (0.14f, 2.5f, 0.46f, false), (0.12f, 4.4f, 0.54f, false), (0.20f, 1.5f, 0.32f, false),
+        (0.21f, 3.6f, 0.30f, false), (0.19f, 5.6f, 0.34f, false), (0.04f, 0.0f, 0.62f, false),
+        (0.05f, 1.2f, 0.40f, true), (0.06f, 3.3f, 0.36f, true), (0.07f, 5.2f, 0.33f, true), (0.17f, 0.9f, 0.20f, true),
+    ];
+
     private void FeuerZeichnen(float zeit)
     {
         foreach (var (l, staerke, eigen) in _feuer)
@@ -614,17 +622,24 @@ public sealed partial class WachtBild : Node3D
             }
             if (_wuerfel.NextSingle() < zeit * 6) { _teilchen.Stoss(o + new Vector3(0, 0.3f, 0), new Color(1f, 0.55f, 0.2f), 1, 0.35f, 1.4f, 0.03f, 1.2f); }
         }
-        // Wachfeuer: Flammen ueber den Scheiten, Funken steigen auf (ohne eigenes Licht, das kostet Schatten)
+        // Wachfeuer: Flammen ueber den Scheiten, Funken steigen auf (ohne eigenes Licht, das kostet Schatten). Statt einer grossen Flamme viele
+        // Zungen verschieden gross, hoch und hell, ueber die Glut verteilt und je fuer sich flackernd: so wirkt das Feuer aus jeder Richtung
+        // rund und nicht wie ein flaches Blatt (ARK-46 Frage 1 a). Alles im einen Zeichenaufruf der Effekte.
         foreach (var w in _wachfeuer)
         {
             var eigen = w.X * 1.3f;
-            Stueck(w + new Vector3(0, 0.55f, 0), 2.6f, new Color(1f, 0.45f, 0.12f, 0.45f), 1);
-            for (var i = 0; i < 4; i++)
+            Stueck(w + new Vector3(0, 0.30f, 0), 2.4f, new Color(1f, 0.42f, 0.12f, 0.45f), 1);
+            Stueck(w + new Vector3(0, 0.10f, 0), 1.1f, new Color(1f, 0.55f, 0.18f, 0.6f), 1);
+            for (var i = 0; i < Zungen.Length; i++)
             {
-                var g = (0.55f + (0.12f * i)) * (0.9f + (0.12f * MathF.Sin((_zeit * (8 + i)) + eigen + i)));
-                Stueck(w + new Vector3(MathF.Cos(i * 1.7f) * 0.14f, 0.12f + (g / 2) - 0.06f, MathF.Sin(i * 1.7f) * 0.14f), g, new Color(1.5f, 0.5f + (0.1f * i), 0.1f, 0.85f), 5, _zeit + (i * 0.6f) + eigen);
+                var (weit, winkel, gross, kern) = Zungen[i];
+                var takt = (_zeit * (7.5f + (i * 0.9f))) + eigen + (i * 1.7f);
+                var g = gross * (0.86f + (0.14f * MathF.Sin(takt)) + (0.06f * MathF.Sin(takt * 2.3f)));
+                var ort = w + new Vector3(MathF.Cos(winkel) * weit, 0.08f + (g / 2) - 0.05f, MathF.Sin(winkel) * weit);
+                var farbe = kern ? new Color(1.6f, 0.85f, 0.25f, 0.9f) : new Color(1.35f, 0.32f + (0.04f * (i % 3)), 0.06f, 0.75f);
+                Stueck(ort, g, farbe, 5, _zeit + (i * 0.37f) + eigen);
             }
-            if (_wuerfel.NextSingle() < zeit * 8) { _teilchen.Stoss(w + new Vector3(0, 0.6f, 0), new Color(1f, 0.55f, 0.2f), 1, 0.4f, 1.6f, 0.03f, 1.3f); }
+            if (_wuerfel.NextSingle() < zeit * 8) { _teilchen.Stoss(w + new Vector3(0, 0.5f, 0), new Color(1f, 0.55f, 0.2f), 1, 0.4f, 1.6f, 0.03f, 1.3f); }
         }
         foreach (var k in _welt.Raum.Kerzen) { Stueck(new Vector3(k[0], 0.42f, k[1]), 1.5f + (0.08f * MathF.Sin((_zeit * 8) + k[0])), new Color(1f, 0.60f, 0.22f, 0.5f), 1); }
         // schwebender Staub im Licht
