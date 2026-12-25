@@ -70,6 +70,51 @@ public sealed partial class Neustart
                 var dreiecke = Enumerable.Range(0, form.GetSurfaceCount()).Sum(i => form.SurfaceGetArrayIndexLen(i) > 0 ? form.SurfaceGetArrayIndexLen(i) / 3 : form.SurfaceGetArrayLen(i) / 3);
                 GD.Print($"GEGNERFORM {name} Dreiecke {dreiecke}" + (dreiecke > 1500 ? " FEHLER: mehr als 1 500" : ""));
             }
+            // ARK-55 Fund 4: der Umriss der Regeln (Strecke, Pruefung „nie in Festem“) muss alles Gezeichnete fassen, in jeder Drehung zur
+            // Laufrichtung, beim Wenden, beim Neigen und beim Schweben (+-0,1 m), wie NeuenZeigen es zeichnet
+            foreach (var (art, form) in new[] { ("laeufer", Formen.Laeufer()), ("schilddrohne", Formen.Schilddrohne()), ("spaeher", Formen.Spaeher()) })
+            {
+                var g = new Gegner(new GegnerAngabe(art, 0, 0, 0));
+                // Ecken mit UV: beim Laeufer schwingt der Shader (laeufer.gdshader) die Beine (UV.y = 1) um die Huefte, laufend um bis zu
+                // LaeuferSchwung, im Sprung angezogen um LaeuferAnziehen, der Fuss geht dabei hoch; die Probe rechnet das genauso nach
+                var flaeche = form.SurfaceGetArrays(0);
+                var ecken = flaeche[(int)Mesh.ArrayType.Vertex].AsVector3Array();
+                var uvs = flaeche[(int)Mesh.ArrayType.TexUV].AsVector2Array();
+                var (l, r, u, o) = (float.MaxValue, float.MinValue, float.MaxValue, float.MinValue);
+                var schweben = g.Fliegt ? 0.1f : 0;
+                // (Beinwinkel, Neigung, im Sprung): am Boden laufend ohne Neigung (Winkel je Seite mal UV.x), im Sprung angezogen und geneigt
+                var haltungen = g.IstLaeufer
+                    ? Enumerable.Range(0, 21).Select(j => ((j - 10) * Formen.LaeuferSchwung / 10, 0f, false))
+                        .Concat(new[] { -1f, 0f, 1f }.Select(k => (-Formen.LaeuferAnziehen, k * Formen.LaeuferSprungNeigung, true))).ToArray()
+                    : [(0f, 0f, false)];
+                var neigen = g.IstSpaeher ? 0.17f : 0;
+                for (var i = 0; i <= 40; i++)
+                {
+                    var dreh = (i - 20) * Formen.ZurLaufrichtung(art) / 20;
+                    foreach (var (bein, k, springt) in haltungen)
+                    {
+                        var b = Basis.FromEuler(new(neigen, dreh, k));
+                        for (var e = 0; e < ecken.Length; e++)
+                        {
+                            var p = ecken[e];
+                            if (g.IstLaeufer && uvs[e].Y > 0.5f)
+                            {
+                                // wie laeufer.gdshader: a = sin(schritt) * weit * Seite - hocke; Huefte (y 1,3, z -0,05); Fuss hoch um heben * |sin a|
+                                var winkel = springt ? bein : bein * uvs[e].X;
+                                var unten = 1 - Math.Clamp(p.Y / 1.3f, 0, 1);
+                                var (py, pz) = (p.Y - 1.3f, p.Z + 0.05f);
+                                var (c, sn) = (MathF.Cos(winkel), MathF.Sin(winkel));
+                                p = new(p.X, 1.3f + (py * c) - (pz * sn) + (Formen.LaeuferHeben * MathF.Abs(sn) * unten), -0.05f + (py * sn) + (pz * c));
+                            }
+                            var q = b * p;
+                            (l, r, u, o) = (Math.Min(l, q.X), Math.Max(r, q.X), Math.Min(u, q.Y - schweben), Math.Max(o, q.Y + schweben));
+                        }
+                    }
+                }
+                var (ul, ur, uu, uo) = (-g.UmrissHalb, g.UmrissHalb, g.UmrissUnten - g.Y, g.UmrissOben - g.Y);
+                var raus = l < ul - 0.005f || r > ur + 0.005f || u < uu - 0.005f || o > uo + 0.005f;
+                GD.Print(FormattableString.Invariant($"GEGNERUMRISS {art} gezeichnet x {l:0.00}..{r:0.00} y {u:0.00}..{o:0.00}, Umriss x {ul:0.00}..{ur:0.00} y {uu:0.00}..{uo:0.00}") + (raus ? " FEHLER: ragt aus dem Umriss" : ""));
+            }
         }
         if (a.Contains("--controller"))
         {

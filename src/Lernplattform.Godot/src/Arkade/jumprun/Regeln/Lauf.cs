@@ -96,11 +96,12 @@ public sealed class Gegner(GegnerAngabe a)
 
     /// <summary>
     /// Was die Pruefung „nie in Festem“ (und die Strecke) als Umriss nimmt: wie gezeichnet, auch was nicht trifft (Antenne, Schildplatte, Rotoren). Bei
-    /// den alten Gegnern derselbe Kasten wie fuer Treffer.
+    /// den alten Gegnern derselbe Kasten wie fuer Treffer. ARK-55 Fund 4: die Probe <c>--messen</c> misst das Gezeichnete in jeder Drehung, Neigung und
+    /// beim Schweben (Zeile GEGNERUMRISS, FEHLER wenn etwas herausragt); Laeufer mit der Kanone 0,95, Suchdrohne mit Antenne und Lampe.
     /// </summary>
-    public float UmrissHalb => IstLaeufer ? 0.8f : IstSchilddrohne ? 1.15f : IstSpaeher ? 2.2f : Halb;
-    public float UmrissUnten => IstSchilddrohne ? Y - 0.95f : IstSpaeher ? Y - 0.5f : Unten;
-    public float UmrissOben => IstLaeufer ? Y + LaeuferUmrissHoch : IstSchilddrohne ? Y + 0.7f : IstSpaeher ? Y + 1.2f : Oben;
+    public float UmrissHalb => IstLaeufer ? 0.95f : IstSchilddrohne ? 1.15f : IstSpaeher ? 2.2f : Halb;
+    public float UmrissUnten => IstSchilddrohne ? Y - 0.95f : IstSpaeher ? Y - 0.55f : Unten;
+    public float UmrissOben => IstLaeufer ? Y + LaeuferUmrissHoch : IstSchilddrohne ? Y + 0.7f : IstSpaeher ? Y + 1.3f : Oben;
 
     public bool IstKoloss => Angabe.Art == "koloss";
     public bool IstNull => Angabe.Art == "null";
@@ -1695,9 +1696,17 @@ public sealed partial class Lauf
         }
         if (g.Fliegt || g.IstRiesenauge || g.IstKoloss || g.IstNull)
         {
-            var (zx, zy) = (g.ZielX - g.X, g.ZielY - (g.IstKoloss ? y : g.Y));
+            var (zx, zy) = (g.ZielX - g.X, g.ZielY - (g.IstKoloss ? y : g.IstSpaeher ? g.Y - SpaeherLampeTief : g.Y));
             var l = MathF.Max(0.1f, MathF.Sqrt((zx * zx) + (zy * zy)));
             (vx, vy, y) = (zx / l * Werte.SchussTempo, zy / l * Werte.SchussTempo, g.IstKoloss ? y : g.Y);
+        }
+        if (g.IstSpaeher)
+        {
+            // ARK-55 Fund 3: die Suchdrohne schiesst aus ihrer Lampe (wo auch der Kegel beginnt), am Rand der Lampe in Zielrichtung
+            var (lx, ly) = (g.X, g.Y - SpaeherLampeTief);
+            Schuesse.Add(new Schuss { X = lx + (vx / Werte.SchussTempo * SpaeherLampeRand), Y = ly + (vy / Werte.SchussTempo * SpaeherLampeRand), Vx = vx, Vy = vy, Rest = 20, AufPing = g.Angabe.AufPing });
+            Melden(Was.GegnerSchuss, g.X, ly, Gegner.IndexOf(g));
+            return;
         }
         Schuesse.Add(new Schuss { X = g.X + (vx / Werte.SchussTempo * Math.Max(0.9f, g.Halb + 0.05f)), Y = y + (vy / Werte.SchussTempo * Math.Max(0.9f, g.IstRiesenauge || g.IstNull ? g.Halb : 0)), Vx = vx, Vy = vy, Rest = 20, AufPing = g.Angabe.AufPing });
         Melden(Was.GegnerSchuss, g.X, y, Gegner.IndexOf(g));

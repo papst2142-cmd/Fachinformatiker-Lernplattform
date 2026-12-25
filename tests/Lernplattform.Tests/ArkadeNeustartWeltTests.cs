@@ -21,6 +21,9 @@ public sealed class ArkadeNeustartWeltTests
 
     public static TheoryData<string, bool> Laeufe => [.. Folge.MitBonus.SelectMany(k => new (string, bool)[] { (k, false), (k, true) })];
 
+    /// <summary>Alle drei gespeicherten Laeufe je Level: mit Ping, ohne Ping und komplett (sammelt alles, Bestwert).</summary>
+    public static TheoryData<string, string> AlleLaeufe => [.. Folge.MitBonus.SelectMany(k => new[] { (k, "mit"), (k, "ohne"), (k, "komplett") })];
+
     public static TheoryData<string, int> Karten => [.. Folge.Alle.SelectMany(k => Enumerable.Range(0, Alle[k].Dinge.Count(d => d.Art == "karte")).Select(i => (k, i)))];
 
     /// <summary>In diesen Leveln braucht man noch keine Waffe (Nico 24.12.2026: der Anfang geht ohne Schießen, danach nicht mehr).</summary>
@@ -411,16 +414,17 @@ public sealed class ArkadeNeustartWeltTests
     }
 
     /// <summary>
-    /// Weisung ARK-35 (Nico: eine kleine Spinne lief in eine Kiste und steckte darin fest): in beiden gespeicherten Laeufen jedes Levels steckt in keinem Bild
+    /// Weisung ARK-35 (Nico: eine kleine Spinne lief in eine Kiste und steckte darin fest): in allen drei gespeicherten Laeufen jedes Levels steckt in keinem Bild
     /// ein Gegner in etwas Festem (<see cref="Umriss.Feste"/>), ob er geht, jagt, aufmerkt, schiesst oder abgeschaltet daliegt, auch die Bosse und die Sicherungen. Die Zahl der Bilder je Art steht
-    /// in der Ausgabe.
+    /// in der Ausgabe. ARK-55 Fund 4: seit JR-26a auch im kompletten Lauf (vorher nur mit und ohne Ping); dass der Umriss alles Gezeichnete fasst, prueft die
+    /// Probe <c>--messen</c> (Zeile GEGNERUMRISS).
     /// </summary>
     [Theory]
-    [MemberData(nameof(Laeufe))]
-    public void Gegner_SteckenInKeinemBildInFestem(string kennung, bool ohnePing)
+    [MemberData(nameof(AlleLaeufe))]
+    public void Gegner_SteckenInKeinemBildInFestem(string kennung, string lauf)
     {
-        var l = new Lauf(Alle[kennung], W) { OhnePing = ohnePing };
-        var text = File.ReadAllText(Path.Combine(Daten, $"{kennung}_{(ohnePing ? "ohne" : "mit")}.txt"));
+        var l = new Lauf(Alle[kennung], W) { OhnePing = lauf == "ohne" };
+        var text = File.ReadAllText(Path.Combine(Daten, $"{kennung}_{lauf}.txt"));
         var (bilder, funde) = (new Dictionary<string, int>(), new List<string>());
         foreach (var griff in ArkadeNeustartSuche.Lesen(text))
         {
@@ -435,7 +439,7 @@ public sealed class ArkadeNeustartWeltTests
                 }
             }
         }
-        TestContext.Current.SendDiagnosticMessage($"ARK-35 {kennung} {(ohnePing ? "ohne" : "mit")}: {string.Join(", ", bilder.Select(b => $"{b.Key} {b.Value}"))}, Funde {funde.Count}");
+        TestContext.Current.SendDiagnosticMessage($"ARK-35 {kennung} {lauf}: {string.Join(", ", bilder.Select(b => $"{b.Key} {b.Value}"))}, Funde {funde.Count}");
         Assert.True(l.Geschafft);
         Assert.True(funde.Count == 0, $"{kennung}: {funde.Count} Bilder, zuerst {funde.FirstOrDefault()}");
     }

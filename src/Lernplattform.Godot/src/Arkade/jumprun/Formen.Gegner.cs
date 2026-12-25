@@ -55,7 +55,9 @@ internal static partial class Formen
 
     /// <summary>
     /// Schilddrohne: sechseckiger Kern mit blauem Leuchtband, weisses Licht oben, zwei Duesen unten und vorn eine sechseckige Schildplatte mit hell
-    /// leuchtendem Rand (Fund ARK-41: sie muss klar zu sehen sein). Die Platte steht 1 m vor der Mitte, schraeg zur Kamera.
+    /// leuchtendem Rand (Fund ARK-41: sie muss klar zu sehen sein). Die Platte steht 0,9 m vor der Mitte; zur Kamera zeigt sie, weil die Drohne sich
+    /// nur wenig zur Laufrichtung dreht (<see cref="ZurLaufrichtung"/>). ARK-55 Fund 4: frueher stand sie fest 40 Grad schraeg, nach links weit aus dem
+    /// Umriss heraus und beim Blick nach links fast von der Kante; jetzt in jeder Drehung im Umriss der Regeln (Probe <c>--messen</c>, Zeile GEGNERUMRISS).
     /// </summary>
     public static ArrayMesh Schilddrohne()
     {
@@ -68,15 +70,32 @@ internal static partial class Formen
         foreach (var x in new[] { -0.42f, 0.42f })
         {
             Dazu(st, new CylinderMesh { TopRadius = 0.12f, BottomRadius = 0.18f, Height = 0.35f, RadialSegments = 8, Rings = 1 }, Nacht, Lage(new(x, -0.4f, 0)));
-            Dazu(st, new CylinderMesh { TopRadius = 0.15f, BottomRadius = 0.02f, Height = 0.4f, RadialSegments = 8, Rings = 1 }, Leucht(new("6fd8ff")), Lage(new(x, -0.75f, 0)));
+            Dazu(st, new CylinderMesh { TopRadius = 0.15f, BottomRadius = 0.02f, Height = 0.3f, RadialSegments = 8, Rings = 1 }, Leucht(new("6fd8ff")), Lage(new(x, -0.7f, 0)));
         }
         Dazu(st, new CylinderMesh { TopRadius = 0.08f, BottomRadius = 0.16f, Height = 0.3f, RadialSegments = 8, Rings = 1 }, Nacht, Lage(new(0, -0.38f, 0)));
         // Schildplatte: blaue Flaeche (beleuchtet, etwas leuchtend) mit leuchtendem Rand, schraeg zwischen Blickrichtung und Kamera
-        var platte = Lage(new(-1.0f, 0, 0.15f), new(0, 40, 0));
-        Dazu(st, new CylinderMesh { TopRadius = 0.68f, BottomRadius = 0.68f, Height = 0.05f, RadialSegments = 6, Rings = 1 }, new Color("3d86d6") with { A = 0.55f }, platte * new Transform3D(Basis.FromEuler(new(0, 0, Mathf.Pi / 2)), Vector3.Zero));
-        Dazu(st, new TorusMesh { InnerRadius = 0.66f, OuterRadius = 0.8f, Rings = 6, RingSegments = 4 }, Leucht(new("33c8ff")), platte * new Transform3D(Basis.FromEuler(new(0, 0, Mathf.Pi / 2)), Vector3.Zero));
+        var platte = Lage(new(-0.9f, -0.12f, 0));
+        Dazu(st, new CylinderMesh { TopRadius = 0.6f, BottomRadius = 0.6f, Height = 0.05f, RadialSegments = 6, Rings = 1 }, new Color("3d86d6") with { A = 0.55f }, platte * new Transform3D(Basis.FromEuler(new(0, 0, Mathf.Pi / 2)), Vector3.Zero));
+        Dazu(st, new TorusMesh { InnerRadius = 0.58f, OuterRadius = 0.7f, Rings = 6, RingSegments = 4 }, Leucht(new("33c8ff")), platte * new Transform3D(Basis.FromEuler(new(0, 0, Mathf.Pi / 2)), Vector3.Zero));
         return st.Commit();
     }
+
+    /// <summary>Wie weit sich der Laeufer im Sprung nach vorn neigt (frueher 0,18: dann ragte die Kanone aus dem Umriss, ARK-55 Fund 4).</summary>
+    public const float LaeuferSprungNeigung = 0.06f;
+
+    /// <summary>
+    /// Beine des Laeufers (laeufer.gdshader, ARK-55 Fund 4): beim Laufen schwingen sie um hoechstens <see cref="LaeuferSchwung"/> (frueher 0,5: die Fuesse
+    /// reichten bis 1,18 m nach vorn aus dem Umriss und 13 cm durch den Boden), im Sprung sind sie um <see cref="LaeuferAnziehen"/> angezogen, und beim
+    /// Schwingen geht der Fuss um <see cref="LaeuferHeben"/> mal den Sinus des Winkels hoch (wie ein Knie), damit er nie durch den Boden reicht.
+    /// </summary>
+    public const float LaeuferSchwung = 0.25f, LaeuferAnziehen = 0.25f, LaeuferHeben = 0.5f;
+
+    /// <summary>
+    /// Wie weit sich ein neuer Gegner im Bild zur Laufrichtung dreht (0 = Gesicht zur Kamera): wie die Krabbler, nur die Schilddrohne bleibt mehr
+    /// zur Kamera, damit ihre Platte vorn in beiden Richtungen gleich gut zu sehen ist (ARK-55 Fund 4).
+    /// </summary>
+
+    public static float ZurLaufrichtung(string art) => art == "schilddrohne" ? 0.6f : (Mathf.Pi / 2) - 0.35f;
 
     /// <summary>Suchdrohne „Spaeher“: flache orange Scheibe mit drei Rotoren an Auslegern, unten eine grosse leuchtende Lampe, oben eine Antenne.</summary>
     public static ArrayMesh Spaeher()

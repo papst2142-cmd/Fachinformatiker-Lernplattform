@@ -68,7 +68,7 @@ public sealed partial class Neustart
         var schweben = g.Fliegt ? 0.1f * MathF.Sin((_zeit * 2.2f) + i) : 0;
         n.Position = new(g.X + zuck, g.Y + schweben, 0);
         // wie die Krabbler: zur Laufrichtung, etwas zur Kamera gedreht, damit man Gesicht, Kanone und Schildplatte sieht
-        var soll = g.Richtung * ((Mathf.Pi / 2) - 0.35f);
+        var soll = g.Richtung * Formen.ZurLaufrichtung(g.Angabe.Art);
         var (neigen, kippen) = (0f, 0f);
         if (g.IstLaeufer)
         {
@@ -79,10 +79,11 @@ public sealed partial class Neustart
                 _schritt[i] = _schritt.GetValueOrDefault(i) + (dt * _werte.LaeuferTempo * 3.2f);
             }
             m.SetInstanceShaderParameter("schritt", _schritt.GetValueOrDefault(i));
-            m.SetInstanceShaderParameter("weit", laeuft ? 0.5f : 0);
-            m.SetInstanceShaderParameter("hocke", g.AmBoden ? 0 : 1);
+            m.SetInstanceShaderParameter("weit", laeuft ? Formen.LaeuferSchwung : 0);
+            m.SetInstanceShaderParameter("hocke", g.AmBoden ? 0 : Formen.LaeuferAnziehen);
+            m.SetInstanceShaderParameter("heben", Formen.LaeuferHeben);
             // im Sprung nach vorn geneigt; abgeschaltet sackt er zusammen und kippt nach hinten
-            kippen = g.Aus ? -0.9f : g.AmBoden ? 0 : -0.18f;
+            kippen = g.Aus ? -0.9f : g.AmBoden ? 0 : -Formen.LaeuferSprungNeigung;
             if (g.Aus)
             {
                 n.Position = new(g.X, g.Y - 0.55f, 0);

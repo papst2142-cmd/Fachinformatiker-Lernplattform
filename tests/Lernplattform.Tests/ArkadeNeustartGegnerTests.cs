@@ -184,4 +184,56 @@ public sealed class ArkadeNeustartGegnerTests
         Assert.DoesNotContain(Was.Bemerkt, Laufen(schatten, 3));
         Assert.Equal(0, schatten.Gegner[1].Alarm);
     }
+
+    /// <summary>
+    /// Weisung ARK-55 (Nicos Ziel ist das Rufen, nicht nur die Farbe): sieht die Suchdrohne die Figur, ruft sie die gehenden Gegner in der Alarmweite
+    /// (10 m um die Drohne) fuer die Alarmzeit (4 s): der Laeufer dreht um und laeuft auf die Figur zu; ein Krabbler weiter weg als 10 m hoert nichts. Ist
+    /// die Figur danach fort, endet der Ruf nach 4 s. Gegenprobe: steht die Figur hinter der Kiste im Schatten, ruft niemand, der Laeufer laeuft weiter von
+    /// ihr weg.
+    /// </summary>
+    [Fact]
+    public void Suchdrohne_RuftGehendeGegner_InAlarmweite_FuerAlarmzeit()
+    {
+        Assert.Equal((10f, 4f), (W.AlarmWeite, W.AlarmZeit));
+        Lauf Neu(bool kiste)
+        {
+            var level = Leer with
+            {
+                Kisten = kiste ? [new(10.6f, 0, 1, 2)] : [],
+                Gegner = [new("spaeher", 10, 10, 6.4f, Salve: 3), new("laeufer", 14, 24, 0, Schiesst: false), new("krabbler", 26, 30, 0, Schiesst: false)],
+            };
+            var l = new Lauf(level, W) { X = 11.9f };
+            // der Laeufer steht 8 m von der Drohne und laeuft von der Figur weg, der Krabbler steht 18 m weit
+            (l.Gegner[1].X, l.Gegner[1].Richtung, l.Gegner[2].X) = (18, 1, 28);
+            return l;
+        }
+
+        var hell = Neu(false);
+        Assert.True(hell.ImLicht(hell.Gegner[0]));
+        // bis sie die Figur bemerkt (nach ihrer Pause): im selben Schritt ruft sie
+        for (var i = 0; i < 3 * Lauf.Takt && !Laufen(hell, 1f / Lauf.Takt).Contains(Was.Bemerkt); i++)
+        {
+        }
+        Assert.Equal(W.AlarmZeit, hell.Gegner[1].Alarm, 0.05f);
+        Assert.Equal(0, hell.Gegner[2].Alarm);
+        Laufen(hell, 1);
+        var (laeufer, krabbler) = (hell.Gegner[1], hell.Gegner[2]);
+        Assert.Equal(-1, laeufer.Richtung);
+        Assert.True(laeufer.X < 17.5f, $"der gerufene Laeufer laeuft auf die Figur zu, x {laeufer.X:0.00}");
+        Assert.Equal(0, krabbler.Alarm);
+        // die Figur ist fort (weit links, ausser Sicht): der Ruf haelt die Alarmzeit, dann ist er vorbei
+        hell.X = -40;
+        var rest = laeufer.Alarm;
+        Laufen(hell, rest - 0.1f);
+        Assert.True(laeufer.Alarm > 0);
+        Laufen(hell, 0.2f);
+        Assert.Equal(0, laeufer.Alarm);
+
+        var schatten = Neu(true);
+        Assert.False(schatten.ImLicht(schatten.Gegner[0]));
+        Laufen(schatten, 1.2f);
+        Assert.Equal(0, schatten.Gegner[1].Alarm);
+        Assert.Equal(1, schatten.Gegner[1].Richtung);
+        Assert.True(schatten.Gegner[1].X > 18.5f, $"ungerufen laeuft er weiter von der Figur weg, x {schatten.Gegner[1].X:0.00}");
+    }
 }

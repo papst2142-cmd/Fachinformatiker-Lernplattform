@@ -79,29 +79,35 @@ internal sealed partial class Station
                 }
                 break;
             case "wurzelgrund":
-                // Erdtunnel: Erde hinten, niedrige Decke aus Erde, darueber die Beete
-                Quader(new(von, y - 1, -5.6f), new(bis, y + 3.2f, -5.4f), Erdreich);
+            {
+                // Erdtunnel: Erde hinten, Decke aus Erde genau an der Decke der Regeln (ARK-55 Fund 4: vorher fest auf 3,2 m,
+                // die Regeln haben sie hoeher, die Schilddrohne steckte im Bild darin). Ohne Decke in den Regeln bleibt
+                // die Erde hinter der Spielebene, damit nichts Festes aussieht, was keins ist.
+                var d = o.Decke > 0 ? o.Decke : 3.2f;
+                var vorn = o.Decke > 0 ? 1.9f : -2.2f;
+                Quader(new(von, y - 1, -5.6f), new(bis, y + d, -5.4f), Erdreich);
                 for (var x = von; x < bis; x += 0.9f)
                 {
-                    Schraeg(new(x + 0.4f, y + 0.4f + (Wuerfel(x) * 2.4f), -5.3f), new(0.5f + (Wuerfel(x, 1) * 0.5f), 0.35f, 0.3f), 0, Wuerfel(x, 2) * 60, Stein.Darkened(0.4f));
+                    Schraeg(new(x + 0.4f, y + 0.4f + (Wuerfel(x) * (d - 0.8f)), -5.3f), new(0.5f + (Wuerfel(x, 1) * 0.5f), 0.35f, 0.3f), 0, Wuerfel(x, 2) * 60, Stein.Darkened(0.4f));
                 }
-                Quader(new(von, y + 3.2f, -5.6f), new(bis, y + 4.6f, 1.9f), Erdreich);
-                Quader(new(von, y + 4.6f, -5.6f), new(bis, y + 4.75f, 1.9f), new Color("2e2014"));
+                Quader(new(von, y + d, -5.6f), new(bis, y + d + 1.4f, vorn), Erdreich);
+                Quader(new(von, y + d + 1.4f, -5.6f), new(bis, y + d + 1.55f, vorn), new Color("2e2014"));
                 for (var x = von; x < bis; x += 0.7f)
                 {
                     // Wurzeln haengen durch die Decke
-                    Schraeg(new(x, y + 2.6f + (Wuerfel(x, 3) * 0.3f), -1 - (Wuerfel(x, 4) * 3)), new(0.07f, 1.2f + (Wuerfel(x, 5) * 0.8f), 0.07f), 0, (Wuerfel(x, 6) * 40) - 20, Wurzelholz);
+                    Schraeg(new(x, y + d - 0.6f + (Wuerfel(x, 3) * 0.3f), -1 - (Wuerfel(x, 4) * 3)), new(0.07f, 1.2f + (Wuerfel(x, 5) * 0.8f), 0.07f), 0, (Wuerfel(x, 6) * 40) - 20, Wurzelholz);
                 }
                 // Beete obendrauf: Erdkaesten mit Pflanzen
                 foreach (var (x, breit, nr) in Felder(von, bis, 3))
                 {
-                    Quader(new(x - (breit / 2) + 0.1f, y + 4.75f, -3), new(x + (breit / 2) - 0.1f, y + 5.25f, 0.5f), Holz);
+                    Quader(new(x - (breit / 2) + 0.1f, y + d + 1.55f, -3), new(x + (breit / 2) - 0.1f, y + d + 2.05f, 0.5f), Holz);
                     for (var p = 0; p < 4; p++)
                     {
-                        Schraeg(new(x - 1 + (p * 0.65f), y + 5.6f, -1.2f + (Wuerfel(x, p) * 1.2f)), new(0.45f, 0.8f, 0.45f), 0, (Wuerfel(p, x) * 30) - 15, p % 2 == 0 ? Laub : Jung);
+                        Schraeg(new(x - 1 + (p * 0.65f), y + d + 2.4f, -1.2f + (Wuerfel(x, p) * 1.2f)), new(0.45f, 0.8f, 0.45f), 0, (Wuerfel(p, x) * 30) - 15, p % 2 == 0 ? Laub : Jung);
                     }
                 }
                 break;
+            }
             case "bewaesserung":
                 foreach (var (x, breit, nr) in Felder(von, bis, 4))
                 {

@@ -192,13 +192,16 @@ public sealed partial class Lauf
 
     // ---------- Suchdrohne ----------
 
+    /// <summary>Mitte der Lampe unter der Mitte der Suchdrohne (dort beginnt der Kegel) und ihr Rand (dort beginnt ein Schuss), wie gezeichnet.</summary>
+    public const float SpaeherLampeTief = 0.45f, SpaeherLampeRand = 0.4f;
+
     /// <summary>
     /// Der Lichtkegel einer Suchdrohne: Lampe (x, y), die Flaeche, auf der er endet (Oberkante), und wie weit er dort reicht (links, rechts). Er endet am
     /// hoechsten Festen unter der Lampe; was daneben hoeher aufragt (Kiste, Sperre), wirft Schatten: dahinter ist es dunkel.
     /// </summary>
     public (float X, float Y, float Flaeche, float L, float R) Kegel(Gegner g)
     {
-        var (lx, ly) = (g.X, g.Y - 0.45f);
+        var (lx, ly) = (g.X, g.Y - SpaeherLampeTief);
         (string Was, float L, float R, float U, float O) unter = ("", lx - 50, lx + 50, -100, Level.Abgrund);
         foreach (var f in UmrissFeste.Where(f => lx > f.L && lx < f.R && f.O < ly - 0.3f && f.O > unter.O))
         {
