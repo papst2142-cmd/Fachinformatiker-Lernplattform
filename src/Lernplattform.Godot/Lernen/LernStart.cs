@@ -4,6 +4,7 @@ using System.Text.Json;
 using System.Text.Json.Nodes;
 using Godot;
 using Lernplattform.GodotEngine;
+using Lernplattform.GodotTeil;
 using Lernplattform.Core.Design;
 
 namespace Lernplattform.GodotLernen;
@@ -72,8 +73,9 @@ public partial class LernStart : Control
         var skala = _appOrdner is not null ? GeraeteSkala() : double.Parse(Wert("--skala") ?? "1", CultureInfo.InvariantCulture);
         GetWindow().ContentScaleFactor = (float)skala;
         LernSymbol.Skala = (float)skala;   // vor dem Thema: Schrift-Varianten und Symbole haengen an der Skala
-        _palette = AppFarbwelt(GodotSpiel.Haupt.LernProbeFarbwelt())
-            ?? Farbwelt.Berechne(_args.Contains("--dunkel") ? Farbwelt.Dunkel : Farbwelt.Hell, Farbwelt.StandardGrundfarbe, Farbwelt.StandardHintergrund);
+        // EE-W11 U1: Uebergabe der App, sonst Probe-Schalter, sonst einstellungen.json im Datenordner (nur lesen), sonst Hell
+        var wahl = LernEinstellungen.Farbwahl(_args, GodotSpiel.Haupt.LernProbeFarbwelt(), Core.Daten.Ablage.Datenordner());
+        _palette = Farbwelt.Berechne(wahl.Darstellung, wahl.Grundfarbe, wahl.Hintergrund);
         _thema = LernThema.Bauen(_palette);
         Theme = _thema;
         SetAnchorsPreset(LayoutPreset.FullRect);
@@ -480,13 +482,6 @@ public partial class LernStart : Control
             return dpi > 0 ? dpi / 160.0 : 1;
         }
         return Math.Max(1, Math.Round(dpi / 96.0 * 4) / 4);
-    }
-
-    /// <summary>Farbwelt der App aus der Uebergabe ("darstellung|grundfarbe|hintergrund"); null = keine Angabe.</summary>
-    private static Palette? AppFarbwelt(string? text)
-    {
-        var t = text?.Split('|');
-        return t is { Length: 3 } && t.All(x => x.Length > 0) ? Farbwelt.Berechne(t[0], t[1], t[2]) : null;
     }
 
     /// <summary>
