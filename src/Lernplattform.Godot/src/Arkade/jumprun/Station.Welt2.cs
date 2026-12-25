@@ -237,9 +237,16 @@ internal sealed partial class Station
         Quader(new(von, o.Boden - 0.3f, hinten), new(bis, o.Boden - 0.04f, -3.9f), Erde);
         // die große Pflanze: verschlungener Stamm, breite Blaetter, glimmende Blueten
         Roehre(new(mitte, o.Boden + 0.4f, -8.6f), 5, 0.9f, true, Rost.Darkened(0.2f));
-        for (var i = -1; i <= 1; i++)
+        // drei Straenge winden sich umeinander nach oben, unten laufen sie in Wurzeln aus, oben in Aeste
+        for (var i = 0; i < 3; i++)
         {
-            Wurzel(0.9f, new(mitte + (i * 2.2f), o.Boden + 0.4f, -8.4f), new(mitte + (i * 0.7f), o.Boden + 3, -8.6f), new(mitte - (i * 0.8f), o.Boden + 5.6f, -8.5f), new(mitte + (i * 1.2f), o.Boden + 8.4f, -8.6f), new(mitte + (i * 3.4f), o.Boden + 10.8f, -8.6f));
+            Vector3 P(int t) => new(mitte + (MathF.Sin((i * Mathf.Tau / 3) + (t * 0.55f)) * (0.95f - (0.05f * t))), o.Boden + 0.4f + (t * 1.05f), -8.5f + (MathF.Cos((i * Mathf.Tau / 3) + (t * 0.55f)) * 0.6f));
+            Strang(1.05f, 0.62f, [.. Enumerable.Range(0, 9).Select(P)]);
+            Strang(0.6f, 0.2f, P(8), P(8) + new Vector3((i - 1) * 1.5f, 1.3f, 0), P(8) + new Vector3((i - 1) * 3.2f, 2, 0));
+        }
+        foreach (var lang in new[] { -4.2f, -2.4f, 2.6f, 4 })
+        {
+            Strang(0.7f, 0.16f, new(mitte + (lang * 0.15f), o.Boden + 2.6f, -8), new(mitte + (lang * 0.45f), o.Boden + 1.4f, -7.3f), new(mitte + lang, o.Boden + 0.8f, -6.8f));
         }
         var (hell, dunkel) = (new Blattwerk(), new Blattwerk());
         for (var i = 0; i < 26; i++)

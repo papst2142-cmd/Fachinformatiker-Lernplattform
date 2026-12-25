@@ -144,6 +144,26 @@ public sealed partial class Neustart
         }
     }
 
+    /// <summary>So weit (m) hoert man Wind vor seinem Bereich.</summary>
+    private const float WindHoerbar = 8;
+
+    /// <summary>Wind und Strahl sind zu hoeren, solange sie da sind; steht das Spiel, ist es still.</summary>
+    private void KlangDauern(float dt)
+    {
+        var (wind, strahl) = (0f, false);
+        if (!_anzeige.Steht && !_lauf.Geschafft)
+        {
+            foreach (var w in _level.Winde)
+            {
+                var weg = Math.Max(0, Math.Max(w.Von - _lauf.X, _lauf.X - w.Bis));
+                wind = Math.Max(wind, w.Staerke(_lauf.Zeit) * Math.Max(0, 1 - (weg / WindHoerbar)));
+            }
+            strahl = _lauf.Gegner.Any(g => g is { IstRiesenauge: true, Aus: false, Blickt: Riesenauge.Strahlt });
+        }
+        _klang.Dauern(Klang.Wind, wind * 0.6f, dt);
+        _klang.Dauern(Klang.Strahl, strahl ? 0.6f : 0, dt);
+    }
+
     // ---------- Probe: wie stark spuert man einen Treffer? ----------
 
     private bool _trefferprobe;

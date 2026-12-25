@@ -2,13 +2,18 @@ using Godot;
 
 namespace Lernplattform.GodotSpiel.Arkade.Jumprun;
 
-/// <summary>Toene aus <c>ton/&lt;name&gt;.ogg</c> des Pakets, Name = Ereignis in Kleinbuchstaben, dazu <see cref="Klopfen"/>; fehlt eine Datei, bleibt es still.</summary>
+/// <summary>Toene aus <c>ton/&lt;name&gt;.ogg</c> des Pakets, Name = Ereignis in Kleinbuchstaben, dazu <see cref="Klopfen"/> und die Schleifen; fehlt eine Datei, bleibt es still.</summary>
 internal sealed partial class Klang : Node
 {
     /// <summary>Ping klopft in seiner Kiste.</summary>
     public const string Klopfen = "klopfen";
 
+    /// <summary>Schleifen, die laufen, solange etwas dauert: Wind und der Strahl des Riesenauges.</summary>
+    public const string Wind = "wind", Strahl = "strahldauer";
+
     private readonly Dictionary<string, AudioStreamPlayer> _toene = [];
+    private readonly Dictionary<string, (AudioStreamPlayer Spieler, float Ist)> _schleifen = [];
+    private readonly float _laut;
 
     public Klang()
     {
@@ -16,6 +21,17 @@ internal sealed partial class Klang : Node
 
     public Klang(string ordner, float laut, float musik)
     {
+        _laut = laut;
+        foreach (var name in (string[])[Wind, Strahl])
+        {
+            if (laut > 0 && ResourceLoader.Exists($"{ordner}/{name}.ogg") && GD.Load<AudioStream>($"{ordner}/{name}.ogg") is AudioStreamOggVorbis s)
+            {
+                s.Loop = true;
+                var p = new AudioStreamPlayer { Stream = s };
+                AddChild(p);
+                _schleifen[name] = (p, 0);
+            }
+        }
         foreach (var was in Enum.GetNames<Was>().Select(w => w.ToLowerInvariant()).Append(Klopfen))
         {
             var pfad = $"{ordner}/{was}.ogg";
@@ -40,6 +56,22 @@ internal sealed partial class Klang : Node
         if (_toene.TryGetValue(was, out var p))
         {
             p.Play();
+        }
+    }
+
+    /// <summary>Schleife so laut stellen (0 bis 1); sie schwillt in einer Zehntelsekunde an und ab, damit nichts knackt, und haelt bei 0 an.</summary>
+    public void Dauern(string name, float soll, float dt)
+    {
+        if (!_schleifen.TryGetValue(name, out var s))
+        {
+            return;
+        }
+        var ist = Mathf.MoveToward(s.Ist, soll, dt * 10);
+        _schleifen[name] = (s.Spieler, ist);
+        s.Spieler.VolumeDb = Mathf.LinearToDb(Math.Max(0.0001f, ist * _laut));
+        if (ist > 0 != s.Spieler.Playing)
+        {
+            s.Spieler.Playing = ist > 0;
         }
     }
 }

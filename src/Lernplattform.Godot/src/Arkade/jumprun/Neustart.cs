@@ -409,6 +409,7 @@ public sealed partial class Neustart : ArkadeSpiel
         // beim Rutschen und Stampfen sind die Haende beschaeftigt: das Fadenkreuz wird grau
         _kreuz.Farbe = _dauerfeuer && _lauf.HaendeVoll ? new("9aa3b5") : new("2fe6d6");
         Zeichnen(dt);
+        KlangDauern(vergangen);
         TrefferMessen(vergangen, steht, _schub);
         ProbeBild();
     }

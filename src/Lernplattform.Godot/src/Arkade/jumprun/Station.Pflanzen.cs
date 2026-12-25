@@ -175,16 +175,19 @@ internal sealed partial class Station
         Form(new SphereMesh { Radius = gross * 0.72f, Height = gross * 1.44f, RadialSegments = 7, Rings = 3 }, new(dreh.Scaled(new(1.2f, 0.5f, 0.8f)), new(x - (gross * 0.1f), y + (gross * 0.72f), z)), Laub.Darkened(0.2f));
     }
 
-    /// <summary>Wurzel: dicke, gebogene Kette von Rohrstuecken durch die angegebenen Punkte.</summary>
-    private void Wurzel(float dick, params Vector3[] punkte)
+    /// <summary>Wurzel: dicke, gebogene Kette von Rohrstuecken durch die angegebenen Punkte, zum Ende hin duenn.</summary>
+    private void Wurzel(float dick, params Vector3[] punkte) => Strang(dick, dick / punkte.Length, punkte);
+
+    /// <summary>Rohrstuecke durch die Punkte, gleichmaessig von <paramref name="anfang"/> zu <paramref name="ende"/> duenner.</summary>
+    private void Strang(float anfang, float ende, params Vector3[] punkte)
     {
         for (var i = 0; i + 1 < punkte.Length; i++)
         {
             var (a, b) = (punkte[i], punkte[i + 1]);
-            var (oben, unten) = (dick * (1 - (i / (float)punkte.Length)), dick * (1 - ((i + 1f) / punkte.Length)));
+            var (unten, oben) = (Mathf.Lerp(anfang, ende, i / (punkte.Length - 1f)), Mathf.Lerp(anfang, ende, (i + 1f) / (punkte.Length - 1)));
             var y = (b - a).Normalized();
             var x = y.Cross(Vector3.Back).Normalized();
-            Form(new CylinderMesh { BottomRadius = oben, TopRadius = unten, Height = (b - a).Length() + (dick * 0.3f), RadialSegments = 8, Rings = 1, CapTop = false, CapBottom = false }, new(new Basis(x, y, x.Cross(y)), (a + b) / 2), Holz);
+            Form(new CylinderMesh { BottomRadius = unten, TopRadius = oben, Height = (b - a).Length() + (anfang * 0.3f), RadialSegments = 8, Rings = 1, CapTop = false, CapBottom = false }, new(new Basis(x, y, x.Cross(y)), (a + b) / 2), Holz);
         }
     }
 

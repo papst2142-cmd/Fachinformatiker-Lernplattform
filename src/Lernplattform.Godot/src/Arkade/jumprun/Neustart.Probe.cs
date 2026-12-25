@@ -381,7 +381,7 @@ public sealed partial class Neustart
             await Warten(1);
             springen(true);
             await Warten(0.15);
-            var stampft = await Sehen(() => _lauf.Stampft || _lauf.Haftet);
+            (var stampft, soll) = (await Sehen(() => _lauf.Stampft || _lauf.Haftet), _level.Stampfen);
             springen(false);
             Pruefen(womit + (soll ? ": Aktion in der Luft stampft" : ": Level ohne Stampfen, Aktion stampft noch nicht"), stampft == soll);
             await Warten(0.6);

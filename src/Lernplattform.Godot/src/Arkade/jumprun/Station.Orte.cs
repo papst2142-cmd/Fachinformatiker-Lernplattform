@@ -213,7 +213,7 @@ internal sealed partial class Station
         Quader(new(von, y, 1.88f), new(bis, y + 0.22f, 2), Stahl);
     }
 
-    /// <summary>Lampen alle acht Meter: mit Strom weiß, ohne rotes Notlicht darunter. Wo keine Decke ist, haengen sie an Stangen.</summary>
+    /// <summary>Lampen alle acht Meter: mit Strom weiß, ohne rotes Notlicht darunter. </summary>
     private void Lampen(Ort o, float von, float bis)
     {
         if (Stimmung(o.Art).Lampen is not (> 0 and var hoch))
@@ -221,12 +221,18 @@ internal sealed partial class Station
             return;
         }
         var y = o.Boden + hoch;
+        // ohne Decke tragen sie ein durchgehender Balken oder das Rohr der Bewaesserung
+        var stange = o.Decke > 0 ? o.Decke - hoch : o.Art == "nebel" ? 3 : 6;
+        if (o.Decke <= 0 && o.Art != "nebel")
+        {
+            Quader(new(von, y + stange, -4.45f), new(bis, y + stange + 0.3f, -4.05f), Stahl.Darkened(0.3f));
+        }
         for (var x = (MathF.Ceiling((von - (Lampenabstand / 2)) / Lampenabstand) * Lampenabstand) + (Lampenabstand / 2); x < bis; x += Lampenabstand)
         {
             Quader(new(x - 0.7f, y + 0.1f, -4.6f), new(x + 0.7f, y + 0.28f, -3.8f), Dunkel);
             Kasten(Lampe, Colors.White, new(x - 0.6f, y, -4.5f), new(x + 0.6f, y + 0.12f, -3.75f));
             Kasten(Notlicht, Colors.White, new(x - 0.16f, y - 0.22f, -4.3f), new(x + 0.16f, y, -3.9f));
-            Quader(new(x - 0.04f, y + 0.28f, -4.3f), new(x + 0.04f, y + (o.Decke > 0 ? o.Decke - hoch : 6), -4.2f), Dunkel);
+            Quader(new(x - 0.04f, y + 0.28f, -4.3f), new(x + 0.04f, y + stange, -4.2f), Dunkel);
         }
     }
 
