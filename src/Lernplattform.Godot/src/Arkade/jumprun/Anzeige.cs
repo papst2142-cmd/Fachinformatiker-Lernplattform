@@ -208,7 +208,7 @@ internal sealed partial class Anzeige : CanvasLayer
     private string[] _titelVorrat = [], _textVorrat = [];
     private (Welche, float, int, int, int) _vorratStand;
 
-    /// <summary>Gegenprobe der Fensterprobe: die alte Fassung ohne Vorrat (Hoehe folgt dem Text, fehlende Knoepfe nehmen keinen Platz).</summary>
+    /// <summary>Gegenprobe der Fensterprobe: die alte Fassung ohne Vorrat (Hoehe folgt dem Text, fehlende Knoepfe nehmen keinen Platz; ARK-64: die Maus schreibt nur den Text, ohne den Rahmen mitzunehmen).</summary>
     public static bool OhneVorrat;
 
     /// <summary>Alle Titel und Texte, die das gerade geoeffnete Fenster zeigen kann; der jetzige zaehlt immer mit.</summary>
@@ -246,10 +246,33 @@ internal sealed partial class Anzeige : CanvasLayer
         + string.Concat(_reiter.GetChildren().OfType<Button>().Where(r => r.IsVisibleInTree()).Select(r => r.Text));
 
     /// <summary>Fuer die Fensterprobe: was man im offenen Fenster umschalten kann, ohne es zu schliessen (Ueberfahren, Auswahl, Reiter, Einstellungen).</summary>
+    /// <summary>Text, den jeder Level-Knopf der Auswahl oben zeigt (ARK-64: Pruefung, dass Text und Rahmen zum selben Level gehoeren).</summary>
+    private readonly Dictionary<Button, string> _auswahlText = [];
+
+    /// <summary>Knopf, auf den die Probe zuletzt die Maus geschoben hat (null nach Tastatur oder Controller).</summary>
+    private Button? _mausAuf;
+
+    /// <summary>Probe: die echte Maus ueber die Mitte des Knopfs schieben (wie eine Bewegung der Hand, nicht nur das Signal).</summary>
+    private void MausAuf(Button b)
+    {
+        _mausAuf = b;
+        var mitte = b.GetGlobalRect().GetCenter();
+        GetViewport().WarpMouse(mitte);
+        Input.ParseInputEvent(new InputEventMouseMotion { Position = mitte, GlobalPosition = mitte, Relative = Vector2.One });
+    }
+
+    /// <summary>Levelauswahl: leer, wenn der Text oben zum markierten Knopf gehoert (oder noch keiner gewaehlt ist), sonst was nicht passt.</summary>
+    public string AuswahlFehler => _welche != Welche.Auswahl ? ""
+        : _mausAuf is { } maus && GetViewport().GuiGetFocusOwner() != maus ? $"Maus auf {maus.Text.Split('\n')[0]}, Rahmen auf {(GetViewport().GuiGetFocusOwner() as Button)?.Text.Split('\n')[0] ?? "nichts"}"
+        : _tafelText.Text.Length == 0 ? ""
+        : GetViewport().GuiGetFocusOwner() is Button f && _auswahlText.TryGetValue(f, out var soll)
+            ? soll == _tafelText.Text ? "" : $"Rahmen auf {f.Text.Split('\n')[0]}, Text gehoert zu {_auswahlText.FirstOrDefault(e => e.Value == _tafelText.Text).Key?.Text.Split('\n')[0] ?? "keinem Level"}"
+            : "Text oben, aber kein Level markiert";
+
     public IEnumerable<(string Name, Action Schalten)> Zustaende() => _welche switch
     {
         Welche.Auswahl => _liste.GetChildren().OfType<Button>().Where(b => !b.Disabled).SelectMany(b => new (string, Action)[]
-            { ($"Maus {b.Text.Split('\n')[0]}", () => b.EmitSignal(Control.SignalName.MouseEntered)), ($"Fokus {b.Text.Split('\n')[0]}", b.GrabFocus) }),
+            { ($"Maus {b.Text.Split('\n')[0]}", () => MausAuf(b)), ($"Fokus {b.Text.Split('\n')[0]}", () => { _mausAuf = null; b.GrabFocus(); }) }),
         Welche.Pause => [("Schwierigkeit", () => _ruhig.EmitSignal(BaseButton.SignalName.Pressed)), ("Schiessen", () => _halten.EmitSignal(BaseButton.SignalName.Pressed)),
             ("Schwierigkeit zurueck", () => _ruhig.EmitSignal(BaseButton.SignalName.Pressed)), ("Schiessen zurueck", () => _halten.EmitSignal(BaseButton.SignalName.Pressed))],
         Welche.Buch => _reiter.GetChildren().OfType<Button>().Where(b => b.Visible).Select(b => ($"Reiter {b.Text}", (Action)(() => b.EmitSignal(BaseButton.SignalName.Pressed)))),
@@ -454,6 +477,8 @@ internal sealed partial class Anzeige : CanvasLayer
     /// <param name="bestzeit">Eigene Bestzeit je Level aus der Bestenliste (mit Fehlversuchen); 0 = keine, dann die Zeit aus dem Spielstand.</param>
     public void Karte(Reihe reihe, Fortschritt stand, IReadOnlyDictionary<string, Level> alle, Func<string, double>? bestzeit = null)
     {
+        _mausAuf = null;
+        _auswahlText.Clear();
         foreach (var alt in _liste.GetChildren())
         {
             _liste.RemoveChild(alt);
@@ -478,8 +503,23 @@ internal sealed partial class Anzeige : CanvasLayer
                 : $"{l.Name}\n" + (!s.Geschafft ? "nicht geschafft" : bonus ? $"{Uhr(s.Bestzeit)}, Ziel {Uhr(l.Zielzeit)}" : karten > 0 ? $"{Uhr(s.Bestzeit)}, Tablets {s.Karten.Count} von {karten}" : Uhr(s.Bestzeit));
             string Text(LevelStand st) => karten == 0 ? bonus ? $"{l.Name}: eine Erinnerung von Ping an die Station, als sie noch hell war" : l.Name : Notizen(l, st) is { Length: > 0 } n ? $"Tablets aus {k}:\n{n}" : $"{k}: noch kein Tablet gefunden";
             void Lesen() => _tafelText.Text = Text(s);
+            _auswahlText[b] = Text(s);
             b.FocusEntered += Lesen;
-            b.MouseEntered += Lesen;
+            if (!OhneVorrat)
+            {
+                // ARK-64: einzige Markierung ist der gelbe Rahmen; der tuerkise Rand unter der Maus waere eine zweite, sobald Tastatur
+                // oder Controller den Rahmen weiterschieben, waehrend die Maus noch auf dem alten Level steht
+                b.AddThemeStyleboxOverride("hover", b.GetThemeStylebox("normal"));
+            }
+            // ARK-64: immer nur EIN Level ausgewaehlt. Die Maus setzt den Fokus (gelber Rahmen) auf ihren Knopf, der Text folgt dem Fokus.
+            // Vorher schrieb die Maus nur den Text, der Rahmen blieb auf dem Level von Tastatur oder Controller.
+            b.MouseEntered += OhneVorrat ? Lesen : () =>
+            {
+                if (!b.Disabled)
+                {
+                    b.GrabFocus();
+                }
+            };
             zuerst = frei ? b : zuerst;
             // ARK-59: auch der Text, wenn alle Tablets gefunden sind, damit das Fenster mit dem Spielstand nicht waechst
             texte.Add(Text(s));

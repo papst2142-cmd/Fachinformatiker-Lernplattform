@@ -8,14 +8,15 @@ namespace Lernplattform.GodotSpiel.Arkade.Jumprun;
 /// Fassungen (Titel, Levelauswahl mit leerem und vollem Stand, Pause, jedes Tablet, die Tafel im Ziel jedes Levels, Einsatzbuch, Nachwort), schaltet darin
 /// alles um, was sich ohne Schliessen umschalten laesst (Ueberfahren mit der Maus, Fokus, Reiter, Einstellungen), und misst nach jedem Schritt Lage und
 /// Groesse der Tafel. Jede Abweichung im selben Fenster ist eine Zeile FEHLER. Je Fenster ein Bild mit dem kuerzesten und eines mit dem laengsten Text.
-/// Mit <c>--fensterprobe-alt</c> laeuft dieselbe Probe mit der alten Fassung (Gegenprobe: dort muessen Fenster als beweglich erkannt werden).
+/// Weisung ARK-64: in der Levelauswahl gehoert der Text oben nach jedem Schritt zum markierten Knopf (Zeile AUSWAHLPROBE).
+/// Mit <c>--fensterprobe-alt</c> laeuft dieselbe Probe mit der alten Fassung (Gegenprobe: dort muessen Fenster als beweglich und die Auswahl als geteilt erkannt werden).
 /// </summary>
 public sealed partial class Neustart
 {
     private async void Fensterprobe(string ordner, bool alt)
     {
         Anzeige.OhneVorrat = alt;
-        var (fehlerhaft, schritte) = (new List<string>(), 0);
+        var (fehlerhaft, schritte, auswahl) = (new List<string>(), 0, 0);
         async Task Warten()
         {
             for (var i = 0; i < 4; i++)
@@ -38,6 +39,12 @@ public sealed partial class Neustart
                 if (!r.Position.IsEqualApprox(erstes.Value.Position) || !r.Size.IsEqualApprox(erstes.Value.Size))
                 {
                     abweichung = abweichung.Length > 0 ? abweichung : $"{was}: {r} statt {erstes}";
+                }
+                if (_anzeige.AuswahlFehler is { Length: > 0 } falsch)
+                {
+                    // ARK-64: Text oben und gelber Rahmen gehoeren zu zwei verschiedenen Leveln
+                    auswahl++;
+                    GD.Print($"FEHLER Auswahl {name} | {was}: {falsch}");
                 }
                 if (ordner.Length > 0 && (laenge < kurz || laenge > lang))
                 {
@@ -102,6 +109,7 @@ public sealed partial class Neustart
         await Fenster("Einsatzbuch", [("gerettet", () => _anzeige.Buch(_reihe, voll, _alle, _woerter, 0, Listen())),
             ("vor dem Finale", () => _anzeige.Buch(_reihe, leer, _alle, _woerter, 0, Listen()))]);
         await Fenster("Nachwort", [("Nachwort", () => _anzeige.Nachwort(_woerter.Nachwort, () => { }))]);
+        GD.Print($"AUSWAHLPROBE {(auswahl == 0 ? "gut" : "FEHLER")}: in {auswahl} Zustaenden gehoerte der Text oben nicht zum markierten Level");
         GD.Print($"FENSTERPROBE {(alt ? "Gegenprobe alte Fassung" : "neue Fassung")}: {schritte} Messungen, " + (fehlerhaft.Count == 0 ? "alle Fenster fest" : $"FEHLER in {string.Join(", ", fehlerhaft)}"));
         ArkadeEnde.Beenden(GetTree());
     }

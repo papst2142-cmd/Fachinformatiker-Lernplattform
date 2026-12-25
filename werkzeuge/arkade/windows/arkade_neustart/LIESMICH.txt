@@ -1,10 +1,12 @@
-NEUSTART - Testprogramm 13 (Windows), das ganze Spiel
+NEUSTART - Testprogramm 14 (Windows), das ganze Spiel
 
 Neu gegenüber Nummer 12:
 - Die Fenster bleiben gleich groß. Fährst du in der Levelauswahl mit der Maus (oder Tastatur, Controller) über die
   Level, wechselt nur der Text oben; das Fenster springt und flackert nicht mehr. Jedes Fenster ist so groß wie sein
   längster möglicher Text: Levelauswahl, Tablets, Tafel im Ziel, Einsatzbuch (auch wenn später ein Reiter dazukommt),
   Titel, Pause und Nachwort.
+- In der Levelauswahl ist immer nur ein Level markiert (gelber Rahmen). Die Maus nimmt den Rahmen mit, und der Text
+  oben gehört immer zu diesem Level, auch wenn du zwischen Maus, Tastatur und Controller wechselst.
 
 Aus Nummer 12 (unverändert):
 - Acht neue Level, je Welt jetzt sieben: 1-3 Frachtaufzug, 1-6 Sortieranlage, 2-2 Wurzelgrund, 2-4 Bewässerung,
