@@ -4,6 +4,7 @@ using Lernplattform.Core.Spiel.Probe;
 using Lernplattform.Core.Texte;
 using Lernplattform.GodotTeil;
 using AK = Lernplattform.Core.Spiel.KnopfAnordnung.Knopf;
+using Lernplattform.GodotEngine;
 
 namespace Lernplattform.GodotSpiel;
 
@@ -101,7 +102,7 @@ public partial class Haupt
         _anordnenEbene!.Visible = false;
         TonEnde();
         AustauschEnde(speichern ? "anordnen_fertig" : "anordnen_abbrechen");
-        GetTree().Quit();
+        GodotEnde.Beenden(GetTree());
     }
 
     /// <summary>Eingabe-Sperre: im Modus geht nichts ins Spiel; Escape = Abbrechen (bzw. Rueckfrage zu).</summary>

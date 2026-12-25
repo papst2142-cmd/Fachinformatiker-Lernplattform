@@ -1,0 +1,219 @@
+using Godot;
+
+namespace Lernplattform.GodotEngine;
+
+/// <summary>
+/// A 1.67.7 (Weisung GU-45bh, Meldung GU-90): die eine Stelle, an der Spiel und Werkzeug Godot beenden. Godot 4.8 bleibt beim Beenden
+/// sonst ewig haengen, wenn noch Auftraege niedrigen Vorrangs in der Schlange der Hilfsarbeiter stehen (unter Vulkan uebersetzt die
+/// Grafik kurz nach dem Start ihre Pipelines so): <c>WorkerThreadPool::exit_languages_threads()</c> wartet, bis jeder Hilfsarbeiter
+/// "untaetig" meldet, das meldet er nur bei leeren Schlangen, und schlafende Arbeiter werden danach nie mehr geweckt (Fenster bleibt
+/// sichtbar, Prozess bleibt; im Container 12 von 12 Laeufen beim Schliessen nach 10 s). Darum vor dem Beenden: nichts mehr zeichnen
+/// (sonst kommen im letzten Bild neue Auftraege dazu), einen eigenen leeren Auftrag niedrigen Vorrangs hinten anstellen und auf ihn
+/// warten. Die Schlange niedrigen Vorrangs laeuft der Reihe nach, also sind danach alle frueheren Auftraege durch.
+/// Alle Stellen, die Godot beenden, rufen <see cref="Beenden"/> (Gegenliste <c>GodotEndeTests</c>); das Fenster-X laeuft mit
+/// <c>AutoAcceptQuit = false</c> ueber die Benachrichtigung <c>NotificationWMCloseRequest</c> ebenfalls hierher.
+/// </summary>
+public static class GodotEnde
+{
+    /// <summary>Schalter nur fuer die Gegenprobe der Ende-Probe (Job godot_spiel): ohne Leeren, Godot haengt dann wie vorher.</summary>
+    public const string OhneLeerenSchalter = "--ende-ohne-leeren";
+
+    /// <summary>Schalter nur fuer die Gegenprobe der Last-Probe (GU-45bk 2a): ohne .NET-Aufraeumen vor dem Beenden, sonst wie GodotEnde.</summary>
+    public const string OhneAufraeumenSchalter = "--ende-ohne-aufraeumen";
+
+    /// <summary>Schalter nur fuer die Gegenprobe der Leck-Pruefung im Start-Test (Weisung GU-45bl 2a, <c>starttest.sh --leck-gegenprobe</c>):
+    /// laesst beim Beenden absichtlich einen Knoten liegen, Godot meldet dann "1 ObjectDB instance was leaked at exit" auf stderr.</summary>
+    public const string LeckProbeSchalter = "--ende-leck-probe";
+
+    // haelt den absichtlich liegen gelassenen Knoten der Leck-Gegenprobe fest (nie im normalen Spiel)
+    private static Node? _leckProbe;
+
+    /// <summary>Schalter nur fuer die Ende-Probe (Weisung GU-45bj 2a): Stand der Schlange messen und melden (<see cref="SchlangenStand"/>),
+    /// damit die Probe das X erst bei voller Schlange sendet und die Gegenprobe nur zaehlt, wenn sie beim X voll war.</summary>
+    public const string SchlangeMessenSchalter = "--schlange-messen";
+
+    /// <summary>
+    /// Meldung GU-93: laeuft auf jedem Weg zum Ende einmal, nachdem <see cref="Beenden"/> allen Tonspielern ihren Ton weggenommen hat und
+    /// bevor es wartet, bis Godot die Toene losgelassen hat. Wer eigene Verweise auf Godot-Toene haelt (das Spiel: Generator und Wiedergabe
+    /// seiner Tonausgabe), gibt sie hier frei; sonst wartet das Ende vergeblich, und Godot meldet beim Beenden "ObjectDB instances leaked".
+    /// </summary>
+    public static event Action? VorDemEnde;
+
+    private static bool _laeuft;
+    private static SchlangenStand? _schlange;
+    private static readonly System.Diagnostics.Stopwatch SchlangeUhr = new();
+    private static long _schlangeErledigtTicks = -1;
+
+    /// <summary>
+    /// Nur mit <see cref="SchlangeMessenSchalter"/>: je Bild genau einen eigenen leeren Auftrag niedrigen Vorrangs anstehen lassen und
+    /// beim Wechsel <c>SCHLANGE voll|leer wartet_ms=...</c> ausgeben. Ohne Schalter tut es nichts. Einmal beim Start aufrufen.
+    /// </summary>
+    public static void SchlangeMessenFallsVerlangt(SceneTree baum)
+    {
+        if (_schlange is not null || Array.IndexOf(OS.GetCmdlineUserArgs(), SchlangeMessenSchalter) < 0)
+        {
+            return;
+        }
+        _schlange = new SchlangenStand();
+        SchlangeUhr.Start();
+        baum.ProcessFrame += SchlangeBild;
+        GD.Print("SCHLANGE messen ab_ms=" + VollGrenze());
+    }
+
+    private static string VollGrenze() => SchlangenStand.VollAbMs.ToString(System.Globalization.CultureInfo.InvariantCulture);
+
+    private static double SchlangeJetztMs() => SchlangeUhr.Elapsed.TotalMilliseconds;
+
+    private static void SchlangeBild()
+    {
+        if (_schlange is null || _laeuft)
+        {
+            return;
+        }
+        var t = Interlocked.Read(ref _schlangeErledigtTicks);
+        double? erledigt = t >= 0 ? t * 1000.0 / System.Diagnostics.Stopwatch.Frequency : null;
+        var zeile = _schlange.Bild(SchlangeJetztMs(), erledigt);
+        if (zeile is not null)
+        {
+            GD.Print(zeile);
+        }
+        if (!_schlange.Offen)
+        {
+            Interlocked.Exchange(ref _schlangeErledigtTicks, -1);
+            _schlange.Angestellt(SchlangeJetztMs());
+            WorkerThreadPool.AddTask(Callable.From(() => Interlocked.Exchange(ref _schlangeErledigtTicks, SchlangeUhr.ElapsedTicks)),
+                highPriority: false, description: "GodotEnde Schlange messen");
+        }
+    }
+
+    /// <summary>
+    /// Haelt Zeichnen und Verarbeitung an und beendet Godot mit <paramref name="code"/> im naechsten Bild, nachdem die Schlange der
+    /// Hilfsarbeiter geleert ist (ausser mit <see cref="OhneLeerenSchalter"/>). Zweiter Aufruf (zweites Fenster-X) tut nichts.
+    /// Warum erst im naechsten Bild (Ende-Probe 25.12., 2 von 16 Laeufen mit warmem Shader-Vorrat hingen trotz Leeren): der Rest des
+    /// laufenden Bildes (Vorwaermen, _Process anderer Knoten) stellt nach dem Leeren neue Pipeline-Auftraege an; Godot beendet erst am
+    /// Ende des Bildes. Mit angehaltener Verarbeitung kommt im naechsten Bild nichts mehr dazu, dort wird geleert und beendet.
+    /// </summary>
+    public static void Beenden(SceneTree baum, int code = 0)
+    {
+        if (_laeuft)
+        {
+            return;
+        }
+        _laeuft = true;
+        if (_schlange is not null)
+        {
+            GD.Print("GODOTENDE " + _schlange.Ende(SchlangeJetztMs()));
+        }
+        var argumente = OS.GetCmdlineUserArgs();
+        if (EndeBlocker.Verlangt(argumente))
+        {
+            // nur Ende-Probe (GU-45bk 1a): Godots Haenger-Bedingung fest herstellen, ein Auftrag belegt den Platz, einer wartet dahinter
+            GD.Print("GODOTENDE blocker ms=" + EndeBlocker.SchlafMs.ToString(System.Globalization.CultureInfo.InvariantCulture));
+            WorkerThreadPool.AddTask(Callable.From(() => Thread.Sleep(EndeBlocker.SchlafMs)), highPriority: false, description: "GodotEnde Blocker");
+            WorkerThreadPool.AddTask(Callable.From(() => { }), highPriority: false, description: "GodotEnde Blocker wartet");
+        }
+        var ohneLeeren = Array.IndexOf(argumente, OhneLeerenSchalter) >= 0;
+        if (ohneLeeren)
+        {
+            GD.Print($"GODOTENDE ohne_leeren code={code}");
+            baum.Quit(code);
+            return;
+        }
+        var uhr = System.Diagnostics.Stopwatch.StartNew();
+        RenderingServer.RenderLoopEnabled = false;
+        baum.Root.ProcessMode = Node.ProcessModeEnum.Disabled;
+        var toene = TonWegnehmen(baum);
+        VorDemEnde?.Invoke();
+        var ton = new TonWarten(LetzteMischung());
+        void NaechstesBild() => baum.Connect(SceneTree.SignalName.ProcessFrame, Callable.From(Bild), (uint)GodotObject.ConnectFlags.OneShot);
+        void Bild()
+        {
+            // Meldung GU-93: erst beenden, wenn der Tonfaden die weggenommenen Toene ausgeblendet hat (zwei Mischungen); dann loest Godot
+            // sie aus seiner Liste und gibt sie beim Abbau vor seiner Zaehlung frei. Sofort beendet blieben sie in 4 von 10 Laeufen liegen.
+            if (ton.Weiter(toene.Count(GodotObject.IsInstanceIdValid), LetzteMischung(), AudioServer.GetTimeSinceLastMix()))
+            {
+                NaechstesBild();
+                return;
+            }
+            GD.Print($"GODOTENDE ton toene={toene.Count} offen={toene.Count(GodotObject.IsInstanceIdValid)} mischungen={ton.Mischungen} ms={uhr.ElapsedMilliseconds}");
+            Leeren();
+            GD.Print($"GODOTENDE geleert ms={uhr.ElapsedMilliseconds} code={code}");
+            NetAufraeumen();
+            LeckProbeFallsVerlangt();
+            baum.Quit(code);
+        }
+        NaechstesBild();
+    }
+
+    private static double LetzteMischung() => (Time.GetTicksUsec() / 1e6) - AudioServer.GetTimeSinceLastMix();
+
+    /// <summary>
+    /// Meldung GU-93 (Grundgedanke wie <c>ArkadeEnde</c> 58df9bd): nimmt jedem Tonspieler seinen Ton weg (das haelt ihn an) und merkt sich die Toene.
+    /// Godot gibt einen Ton erst nach mehreren Mischungen frei (der Tonfaden blendet aus, aufgeraeumt wird in einem Bild, in dem er nicht
+    /// mischt). Beendet Godot vorher, bleibt der Ton liegen ("2 ObjectDB instances were leaked at exit", im Spiel Generator und Wiedergabe);
+    /// die Warnung kam auf stderr mitten in eine Messzeile des Start-Tests (Lauf 1766).
+    /// </summary>
+    private static List<ulong> TonWegnehmen(SceneTree baum)
+    {
+        var toene = new List<ulong>();
+        foreach (var knoten in baum.Root.FindChildren("*", "", true, false))
+        {
+            var ton = knoten switch
+            {
+                AudioStreamPlayer p => Weg(p.Stream, () => p.Stream = null),
+                AudioStreamPlayer2D p => Weg(p.Stream, () => p.Stream = null),
+                AudioStreamPlayer3D p => Weg(p.Stream, () => p.Stream = null),
+                _ => 0UL,
+            };
+            if (ton != 0)
+            {
+                toene.Add(ton);
+            }
+        }
+        return toene;
+    }
+
+    // die .NET-Huelle des Tons sofort loslassen, sonst haelt sie ihn bis zum naechsten Aufraeumen fest
+    private static ulong Weg(AudioStream? ton, Action wegnehmen)
+    {
+        if (ton is null)
+        {
+            return 0;
+        }
+        var id = ton.GetInstanceId();
+        wegnehmen();
+        ton.Dispose();
+        return id;
+    }
+
+    /// <summary>
+    /// A 1.67.7 (Weisung GU-45bk Frage 2a, wie <c>ArkadeEnde</c> 76a3f73): .NET raeumt seine weggeworfenen Godot-Dinge (jedes Eingabe-Ereignis
+    /// ist eines) jetzt auf, solange Godot noch steht. Laeuft der Aufraeumer erst waehrend Godots Abbau, greift er in freigegebenen Speicher
+    /// und das Programm stuerzt beim Beenden ab (Arkade unter Last 12 von 12, SL 641). Nicht im Weg ohne Leeren (Gegenprobe wie vorher).
+    /// </summary>
+    private static void NetAufraeumen()
+    {
+        if (Array.IndexOf(OS.GetCmdlineUserArgs(), OhneAufraeumenSchalter) >= 0)
+        {
+            GD.Print("GODOTENDE ohne_aufraeumen");
+            return;
+        }
+        GC.Collect();
+        GC.WaitForPendingFinalizers();
+    }
+
+    private static void LeckProbeFallsVerlangt()
+    {
+        if (Array.IndexOf(OS.GetCmdlineUserArgs(), LeckProbeSchalter) >= 0)
+        {
+            _leckProbe = new Node { Name = "GodotEndeLeckProbe" };
+            GD.Print("GODOTENDE leck_probe");
+        }
+    }
+
+    private static void Leeren()
+    {
+        var letzter = WorkerThreadPool.AddTask(Callable.From(() => { }), highPriority: false, description: "GodotEnde");
+        WorkerThreadPool.WaitForTaskCompletion(letzter);
+    }
+}

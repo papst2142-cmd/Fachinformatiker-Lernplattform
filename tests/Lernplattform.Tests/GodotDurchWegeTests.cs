@@ -18,6 +18,24 @@ public sealed class GodotDurchWegeTests
     private static string Quelle(string datei) =>
         File.ReadAllText(Path.Combine(Pfade.Wurzel, "src", "Lernplattform.Godot", "src", datei)).Replace("\r", "", StringComparison.Ordinal);
 
+    /// <summary>
+    /// A 1.67.8 (Weisung GU-45bo Punkt 2, Meldung GU-95 B3): GPU-Uhr unter OpenGL ES nur am Handy (oder per Schalter zur Gegenprobe am PC),
+    /// nur fuer die Messung (DurchWege), nie wartend: Ergebnis nur, wenn der Treiber es schon meldet; "disjoint" verwirft.
+    /// </summary>
+    [Fact]
+    public void GpuUhr_NurAndroidOderSchalter_NurMessung_NieWarten()
+    {
+        var h = Quelle("Haupt.GpuUhr.cs");
+        Assert.Contains("Arg(\"--ohne-gpu-uhr\") || !(OperatingSystem.IsAndroid() || Arg(\"--gpu-uhr-gl\"))", h, StringComparison.Ordinal);
+        Assert.Contains("DurchWegTakt(abstand, GpuFuerMessung(gpu), cpu, aufrufe);", Quelle("Haupt.cs"), StringComparison.Ordinal);
+        // die Uhr fliesst nirgends sonst ein (Anpassung, Belastung, Grafikweg behalten Godots Zahl)
+        Assert.Single(System.Text.RegularExpressions.Regex.Matches(Quelle("Haupt.cs"), "GpuFuerMessung\\("));
+        var u = File.ReadAllText(Path.Combine(Pfade.Wurzel, "src", "Lernplattform.GodotEngine", "GpuUhrGl.cs")).Replace("\r", "", StringComparison.Ordinal);
+        Assert.Contains("_verfuegbar!(_ids[i], GlQueryResultAvailable, out var da);\n            if (da == 0)\n            {\n                break;", u, StringComparison.Ordinal);
+        Assert.Contains("if (disjoint)\n            {\n                Verworfen++;", u, StringComparison.Ordinal);
+        Assert.DoesNotContain("Thread.Sleep", u, StringComparison.Ordinal);
+    }
+
     [Fact]
     public void Wege_ErsterIstDerWegOhneMessung_LetzterGuckloch()
     {
@@ -121,12 +139,14 @@ public sealed class GodotDurchWegeTests
         var z = w.Zeilen();
         Assert.StartsWith("Durchsicht-Wege (Messung, naechster Weg je Durchsicht-Abschnitt, 1 Wechsel, jetzt Weg 2;", z[0], StringComparison.Ordinal);
         Assert.Equal("  Weg 1 (Gitter, Haus zuerst): 1 Abschnitte, Dauer 100 Bilder in 4.0 s, 25.0 B/s, Mitte 30.0 ms, 95 % 50.0 ms, Abstand Mittel 40.0 ms (Streuung 10.0), GPU Mittel 20.00 ms (Streuung 0.00), CPU Mittel 3.00 ms (Streuung 0.00), Aufrufe Mittel 0.0 (Streuung 0.0), neue Shader-Uebersetzungen 0", z[1]);
-        Assert.Equal("    Beginn (Einbruch): 40 Bilder, Abstand Mittel 50.0 ms (Streuung 0.0), GPU Mittel 30.00 ms (Streuung 0.00), CPU Mittel 3.00 ms (Streuung 0.00), Aufrufe Mittel 0.0 (Streuung 0.0)", z[2]);
+        // A 1.67.8 (GU-45bo, Meldung GU-95 B1): vorher = letzte 3 s ohne Durchsicht am gleichen Ort (alle 100 Bilder je 10 ms davor, zusammen 1 s)
+        Assert.Equal("    Vorher (gleicher Ort, letzte 3 s ohne Durchsicht): 100 Bilder, Abstand Mittel 10.0 ms (Streuung 0.0), GPU Mittel 4.00 ms (Streuung 0.00), CPU Mittel 2.00 ms (Streuung 0.00), Aufrufe Mittel 0.0 (Streuung 0.0)", z[2]);
+        Assert.Equal("    Beginn (Einbruch): 40 Bilder, Abstand Mittel 50.0 ms (Streuung 0.0), GPU Mittel 30.00 ms (Streuung 0.00), CPU Mittel 3.00 ms (Streuung 0.00), Aufrufe Mittel 0.0 (Streuung 0.0)", z[3]);
         // Ende = erste 3 s danach: 20 x 40 ms + 220 x 10 ms (die normalen Bilder zaehlen noch zum Ende, nicht zu "ohne")
-        Assert.Equal("    Ende (Erholung): 240 Bilder, Abstand Mittel 12.5 ms (Streuung 8.3), GPU Mittel 4.50 ms (Streuung 1.66), CPU Mittel 2.00 ms (Streuung 0.00), Aufrufe Mittel 0.0 (Streuung 0.0)", z[3]);
-        Assert.Equal("    Erholung bis normal: 1 mal, Mittel 0.85 s, hoechstens 0.85 s, nicht erholt in 15 s: 0 mal", z[4]);
-        Assert.Equal("    Bildanteil 35-60 %: 100 Bilder, Abstand Mittel 40.0 ms (Streuung 10.0), GPU Mittel 20.00 ms (Streuung 0.00), CPU Mittel 3.00 ms (Streuung 0.00), Aufrufe Mittel 0.0 (Streuung 0.0)", z[5]);
-        Assert.Equal("  Weg 2 (Gitter, Haus normal): 0 Abschnitte, Dauer noch kein Bild, neue Shader-Uebersetzungen 0", z[6]);
+        Assert.Equal("    Ende (Erholung): 240 Bilder, Abstand Mittel 12.5 ms (Streuung 8.3), GPU Mittel 4.50 ms (Streuung 1.66), CPU Mittel 2.00 ms (Streuung 0.00), Aufrufe Mittel 0.0 (Streuung 0.0)", z[4]);
+        Assert.Equal("    Erholung bis normal: 1 mal, Mittel 0.85 s, hoechstens 0.85 s, nicht erholt in 15 s: 0 mal", z[5]);
+        Assert.Equal("    Bildanteil 35-60 %: 100 Bilder, Abstand Mittel 40.0 ms (Streuung 10.0), GPU Mittel 20.00 ms (Streuung 0.00), CPU Mittel 3.00 ms (Streuung 0.00), Aufrufe Mittel 0.0 (Streuung 0.0)", z[6]);
+        Assert.Equal("  Weg 2 (Gitter, Haus normal): 0 Abschnitte, Dauer noch kein Bild, neue Shader-Uebersetzungen 0", z[7]);
         Assert.StartsWith("  ohne Durchsicht (Vergleich): ", z[^1], StringComparison.Ordinal);
     }
 
@@ -266,7 +286,7 @@ public sealed class GodotDurchWegeTests
         Assert.Contains("DurchVariante(s, weg.Vorpass)", d, StringComparison.Ordinal);
         Assert.Contains("var vorpass = wegVorpass && VorpassFuerDurchsicht();", d, StringComparison.Ordinal);
         Assert.Contains("var wechsel = w.Bild(abstandMs, DurchsichtZahl > 0, gpuMs, cpuMs, DurchsichtZahl > 0 ? DurchBildAnteil() : 0, aufrufe);", d, StringComparison.Ordinal);
-        Assert.Contains("DurchWegTakt(abstand, gpu, cpu, aufrufe);", Quelle("Haupt.cs"), StringComparison.Ordinal);
+        Assert.Contains("DurchWegTakt(abstand, GpuFuerMessung(gpu), cpu, aufrufe);", Quelle("Haupt.cs"), StringComparison.Ordinal);
         // Programme ohne Vorpass-Zeile vorab (sonst stockt der Wechsel), mit Gegenprobe
         var n = Quelle("Haupt.Nachwaermen.cs");
         Assert.Contains("d2.Shader = DurchVariante(qs, false);", n, StringComparison.Ordinal);

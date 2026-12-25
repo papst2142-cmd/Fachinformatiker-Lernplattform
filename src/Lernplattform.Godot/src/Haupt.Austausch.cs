@@ -1,6 +1,7 @@
 using System.Globalization;
 using Godot;
 using Lernplattform.GodotTeil;
+using Lernplattform.GodotEngine;
 
 namespace Lernplattform.GodotSpiel;
 
@@ -96,7 +97,7 @@ public partial class Haupt
             // GP-50 Fund 2: laeuft schon ein Godot-Teil mit diesem Austausch (zweiter Druck, waehrend der erste noch startete),
             // beendet sich dieser zweite sofort: nie zwei Messungen nebeneinander, nichts wird geschrieben
             GD.Print("AUSTAUSCH zweiter_start beendet (es laeuft schon ein Godot-Teil)");
-            GetTree().Quit();
+            GodotEnde.Beenden(GetTree());
             return true;
         }
         _uebergabe = Uebergabe.Lesen(Austausch.Lesen(Path.Combine(ordner, Austausch.UebergabeDatei)));
@@ -151,7 +152,7 @@ public partial class Haupt
                     return true;
                 }
                 OS.SetRestartOnExit(true, [.. OS.GetCmdlineArgs(), "--", .. OS.GetCmdlineUserArgs()]);
-                GetTree().Quit();
+                GodotEnde.Beenden(GetTree());
                 return true;
             case GrafikwegTun.Messen:
                 _messPhase = 0;
@@ -449,7 +450,7 @@ public partial class Haupt
     private void Zurueck()
     {
         AustauschEnde("zurueck");
-        GetTree().Quit();
+        GodotEnde.Beenden(GetTree());
     }
 
     private bool _endeGeschrieben;
@@ -496,7 +497,7 @@ public partial class Haupt
     {
         _lernWeg = weg;
         AustauschEnde("lernen");
-        GetTree().Quit();
+        GodotEnde.Beenden(GetTree());
     }
 
     /// <summary>Die Wege der Tafel in den Lernteil (wie <c>SpielWege</c> der App), fuer die Tafel des Godot-Teils.</summary>
@@ -521,12 +522,13 @@ public partial class Haupt
             }
             TonEnde();
             AustauschEnde("zurueck");
-            GetTree().Quit();
+            GodotEnde.Beenden(GetTree());
         }
         else if (what == NotificationWMCloseRequest)
         {
             TonEnde();
             AustauschEnde("fenster");
+            GodotEnde.Beenden(GetTree());
         }
         else if (what == NotificationApplicationPaused || what == NotificationApplicationResumed)
         {

@@ -42,6 +42,16 @@ public sealed class DurchWege
     /// <summary>Hoechstens so lange (s) wird nach dem Ende auf die Erholung gewartet (sonst "nicht erholt").</summary>
     public const double ErholungBisS = 15;
 
+    /// <summary>
+    /// A 1.67.8 (Weisung GU-45bo Punkt 2, Meldung GU-95 Befund B1): Sekunden VOR einem Abschnitt, die als "Vorher" (gleicher Ort ohne
+    /// Durchsicht) zaehlen. Der Vergleich "ohne Durchsicht" sammelt Bilder an allen anderen Orten (Lenovo A 1.67.7: CPU ohne 9,4 ms,
+    /// direkt nach der Durchsicht am gleichen Ort schon 11,8-12,6 ms); vorher/nachher vergleichen am selben Ort.
+    /// </summary>
+    public const double VorherS = 3;
+
+    /// <summary>Platz des Rings der letzten Bilder ohne Durchsicht (fest, keine Speicheranforderung je Bild; 3 s bei 120 Hz = 360).</summary>
+    public const int VorherPlatz = 512;
+
     /// <summary>Bilder am Anfang eines Abschnitts, die nicht zur Dauer zaehlen (Umschalten wirkt im Bild danach, GPU-Zeit ein Bild spaeter).</summary>
     public const int Ruhe = 3;
 
@@ -130,7 +140,11 @@ public sealed class DurchWege
         }
     }
 
-    private readonly Zahlen[] _dauer, _beginn, _ende;
+    private readonly Zahlen[] _dauer, _beginn, _ende, _vorher;
+
+    /// <summary>Ring der letzten Bilder ohne Durchsicht: Abstand, GPU, CPU, Aufrufe (fuer "Vorher").</summary>
+    private readonly double[] _ringAbstand = new double[VorherPlatz], _ringGpu = new double[VorherPlatz], _ringCpu = new double[VorherPlatz], _ringAufrufe = new double[VorherPlatz];
+    private int _ringNeu, _ringZahl;
     private readonly Zahlen[,] _jeKlasse;
     private readonly int[] _abschnitte, _erholt, _nichtErholt;
     private readonly double[] _erholungSumme, _erholungMax;
@@ -155,6 +169,7 @@ public sealed class DurchWege
         _dauer = [.. Wege.Select(_ => new Zahlen(true))];
         _beginn = [.. Wege.Select(_ => new Zahlen(false))];
         _ende = [.. Wege.Select(_ => new Zahlen(false))];
+        _vorher = [.. Wege.Select(_ => new Zahlen(false))];
         _abschnitte = new int[Wege.Count];
         _erholt = new int[Wege.Count];
         _nichtErholt = new int[Wege.Count];
@@ -220,6 +235,7 @@ public sealed class DurchWege
                 _mit = true;
                 (_imAbschnittMs, _imAbschnittBilder) = (0, 0);
                 _abschnitte[Aktuell]++;
+                VorherUebernehmen(_vorher[Aktuell]);
             }
             _imAbschnittMs += abstandMs;
             _imAbschnittBilder++;
@@ -248,6 +264,7 @@ public sealed class DurchWege
                 _wechsel++;
             }
         }
+        RingDazu(abstandMs, gpuMs, cpuMs, aufrufe);
         if (_nachEndeMs >= 0)
         {
             _nachEndeMs += abstandMs;
@@ -317,6 +334,32 @@ public sealed class DurchWege
     /// <summary>Neue Shader-Uebersetzungen ohne Durchsicht (Zuwachs, siehe <see cref="Uebersetzungen"/>).</summary>
     public long UebersetzungenOhne => _uebersOhne;
 
+    /// <summary>Ein Bild ohne Durchsicht in den Ring (ueberschreibt das aelteste).</summary>
+    private void RingDazu(double abstandMs, double gpuMs, double cpuMs, double aufrufe)
+    {
+        _ringNeu = (_ringNeu + 1) % VorherPlatz;
+        (_ringAbstand[_ringNeu], _ringGpu[_ringNeu], _ringCpu[_ringNeu], _ringAufrufe[_ringNeu]) = (abstandMs, gpuMs, cpuMs, aufrufe);
+        _ringZahl = Math.Min(_ringZahl + 1, VorherPlatz);
+    }
+
+    /// <summary>Beim Beginn eines Abschnitts: die Bilder der letzten <see cref="VorherS"/> s ohne Durchsicht (vom neuesten zurueck) zu
+    /// "Vorher"; danach ist der Ring leer (ein Bild zaehlt nur zu einem Abschnitt).</summary>
+    private void VorherUebernehmen(Zahlen z)
+    {
+        var summe = 0.0;
+        for (var n = 0; n < _ringZahl; n++)
+        {
+            var i = (_ringNeu - n + VorherPlatz) % VorherPlatz;
+            summe += _ringAbstand[i];
+            if (summe > VorherS * 1000)
+            {
+                break;
+            }
+            z.Dazu(_ringAbstand[i], _ringGpu[i], _ringCpu[i], _ringAufrufe[i]);
+        }
+        _ringZahl = 0;
+    }
+
     private void ErholungAbbrechen()
     {
         _nachEndeMs = -1;
@@ -358,6 +401,7 @@ public sealed class DurchWege
         for (var i = 0; i < Wege.Count; i++)
         {
             z.Add(string.Create(inv, $"  Weg {i + 1} ({Wege[i].Name}): {_abschnitte[i]} Abschnitte, Dauer {Werte(_dauer[i])}, neue Shader-Uebersetzungen {UebersetzungenWeg(i)}"));
+            z.Add(string.Create(inv, $"    Vorher (gleicher Ort, letzte {VorherS:0} s ohne Durchsicht): ") + Kurz(_vorher[i]));
             z.Add("    Beginn (Einbruch): " + Kurz(_beginn[i]));
             z.Add("    Ende (Erholung): " + Kurz(_ende[i]));
             z.Add(string.Create(inv, $"    Erholung bis normal: {_erholt[i]} mal, ")
