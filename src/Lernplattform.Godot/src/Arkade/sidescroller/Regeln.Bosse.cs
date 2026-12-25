@@ -204,7 +204,8 @@ public sealed partial class Regeln
                 (b.Phase, b.PhaseUhr) = (FaengerPhase.Lauert, 0);
                 break;
             case "krake":
-                (b.X, b.Y) = (l + 21.5f, KabelY(l + 21.5f) + 4.6f);
+                // so hoch, dass ihr Koerper (unten 2,0 unter b.Y) ueber dem Stationsrohr am Ende (oben 2,9 ueber dem Kabel) schwebt und nie hineinragt
+                (b.X, b.Y) = (l + 21.5f, KabelY(l + 21.5f) + 5.1f);
                 b.Arme.Add(new Haltearm(l + 11f));
                 b.Arme.Add(new Haltearm(l + 16f));
                 b.Schlag = 0;

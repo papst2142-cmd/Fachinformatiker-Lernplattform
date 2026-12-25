@@ -11,7 +11,10 @@ namespace Lernplattform.GodotSpiel.Arkade.SideScroller;
 public sealed partial class Meereswelt
 {
     private static readonly Color Eislicht = Color.FromHtml("#e6f6ff"), Koederfarbe = Color.FromHtml("#7fd8de"), Glutfarbe = Color.FromHtml("#ff7a2a"), Lavahell = Color.FromHtml("#ffd9a0");
-    private static readonly Color Warngelb = Color.FromHtml("#ffd23a"), Kranlicht = Color.FromHtml("#ff8a2a");
+    private static readonly Color Warngelb = Color.FromHtml("#ffd23a"), Kranlicht = Color.FromHtml("#ff8a2a"), Tintenfarbe = Color.FromHtml("#1b1730");
+
+    /// <summary>So weit zieht sich die geschlagene Krake nach hinten zurueck: ihr Koerper (halb 2,2 tief) bleibt dann ganz hinter Stationsrohr und Boot.</summary>
+    private const float KrakeZurueck = 4.2f;
 
     /// <summary>Spielfiguren der neuen Gefahren und Gegner: bei Nacht nie ganz dunkel.</summary>
     private static readonly (string Name, int Zahl)[] NeueFiguren =
@@ -25,7 +28,7 @@ public sealed partial class Meereswelt
     private static readonly (string Name, int Zahl)[] NeueKulisse =
     [
         ("eisfels", 70), ("eisberg_fern", 14), ("eisdecke", 4), ("lavastein", 70), ("roehrenwurm", 60), ("reifen", 20), ("poller", 12), ("walskelett", 2), ("feuerberg", 1),
-        ("rumpf", 2), ("furche", 40), ("schatten", 4), ("tinte", 40),
+        ("rumpf", 2), ("furche", 40), ("schatten", 4),
     ];
 
     private readonly HashSet<string> _neueNamen = [];
@@ -47,6 +50,12 @@ public sealed partial class Meereswelt
                 AddChild(_scharen[name]);
                 _neueNamen.Add(name);
             }
+        }
+        // Tinte der Krake: weiche, durchscheinende Wolken (eigener Stoff, ein Aufruf, keiner, solange keine Tinte da ist)
+        if (!_scharen.ContainsKey("tinte"))
+        {
+            _scharen["tinte"] = new Schar(new QuadMesh { Size = Vector2.One }, Stoff("tinte"), 40, mitForm: true);
+            AddChild(_scharen["tinte"]);
         }
         // das Ziel des Abschnitts: nur sein eigenes Modell
         if (!_scharen.ContainsKey(_abschnitt.Kulisse.Ziel))
@@ -471,16 +480,18 @@ public sealed partial class Meereswelt
 
     private void KrakeZeigen(Regeln r, Boss b)
     {
-        var koerper = new Vector3(b.X, b.Y, -1.4f);
+        // geschlagen zieht sich die Krake zuerst nach hinten zurueck (hinter Stationsrohr und Boot), dann sinkt sie ab: so geht sie durch nichts hindurch
+        var zurueck = b.Zustand == BossZustand.Besiegt ? Mathf.SmoothStep(0f, 1f, Mathf.Min(1f, b.Uhr / 1.2f)) : 0f;
+        var koerper = new Vector3(b.X, b.Y, -1.4f - (KrakeZurueck * zurueck));
         _scharen["krake"].Dazu(new Transform3D(new Basis(Vector3.Back, Mathf.Sin(_zeit * 0.5f) * 0.05f), koerper), Colors.White);
         var (ax, ay) = r.AugeOrt(b);
         if (b.AugenAuf)
         {
             foreach (var z in new[] { 0.1f, -2.6f })
             {
-                _scharen["auge"].Dazu(new Transform3D(Basis.Identity, new Vector3(ax, ay, z)), new Color(1f, 0.84f, 0.2f, 1f));
+                _scharen["auge"].Dazu(new Transform3D(Basis.Identity, new Vector3(ax, ay, z - (KrakeZurueck * zurueck))), new Color(1f, 0.84f, 0.2f, 1f));
             }
-            Licht(new Vector3(ax, ay, 0.8f), Warngelb, 2.2f, 0.6f);
+            Licht(new Vector3(ax, ay, 0.8f - (KrakeZurueck * zurueck)), Warngelb, 2.2f, 0.6f);
         }
         var fuss = koerper + new Vector3(-1.2f, -1.8f, 0.6f);
         foreach (var arm in b.Arme)
@@ -516,8 +527,9 @@ public sealed partial class Meereswelt
                 _scharen["schatten"].Dazu(new Transform3D(Basis.FromScale(Vector3.One * (1.1f + (b.Schlag / warnung))), boden + new Vector3(0, 0.05f, 0.3f)), new Color(1, 1, 1, 0.5f + (0.5f * b.Schlag / warnung)));
             }
         }
-        // Tinte macht es dunkel: das Wasser wird langsam tintenblau, dazu lose Wolken hinter Boot, Kabel und Armen (vorn bleiben Saugnaepfe,
-        // Boot und sein Licht zu sehen); geschlagen zieht die Krake ab und die Tinte verzieht sich
+        // Tinte macht es dunkel: das Wasser wird langsam tintenblau, dazu weiche Tintenwolken hinter Boot, Kabel und Armen (vorn bleiben Saugnaepfe,
+        // Boot und sein Licht zu sehen); jede Wolke aus zwei sich ueberlagernden, ausfransenden Schwaden, die langsam treiben und quellen.
+        // Geschlagen zieht die Krake ab und die Tinte verzieht sich
         var ziel = b.Tinte && b.Zustand != BossZustand.Besiegt ? 1f : 0f;
         var dt = Mathf.Clamp(_zeit - _tintenUhr, 0f, 0.1f);
         _tintenUhr = _zeit;
@@ -528,11 +540,18 @@ public sealed partial class Meereswelt
             _umgebung.BackgroundColor = _umgebung.FogLightColor = _wasserFarbe.Lerp(Color.FromHtml("#0b0a18"), 0.6f * _tinte);
             for (var i = 0; i < 16; i++)
             {
-                var w = i * 2.39f;
                 var x = Mitte(r) - _halb - 2f + Mathf.PosMod((i * 0.61f * _halb) + (_zeit * 0.4f), (2f * _halb) + 4f);
                 var y = r.Decke + 1.5f - Mathf.PosMod(i * 1.37f, 12f);
-                var gross = (0.7f + Mathf.PosMod(i * 0.77f, 0.8f)) * _tinte;
-                _scharen["tinte"].Dazu(new Transform3D(new Basis(Vector3.Up, w).Scaled(new Vector3(1.4f, 1f, 1f) * gross), new Vector3(x, y, -1.2f - Mathf.PosMod(i * 0.53f, 2.4f))), Colors.White);
+                var z = -1.2f - Mathf.PosMod(i * 0.53f, 2.4f);
+                var gross = (3.2f + Mathf.PosMod(i * 0.77f, 1.8f)) * (0.55f + (0.45f * _tinte));
+                for (var s = 0; s < 2; s++)
+                {
+                    var quillt = 1f + (0.08f * Mathf.Sin((_zeit * 0.7f) + i + (s * 2f)));
+                    var w = (i * 2.39f) + (s * 1.3f) + (_zeit * 0.05f * (s == 0 ? 1f : -1f));
+                    var ort = new Vector3(x + (s * 0.9f * gross * 0.5f), y - (s * 0.35f * gross * 0.5f), z - (s * 0.15f));
+                    _scharen["tinte"].Dazu(new Transform3D(new Basis(Vector3.Back, w).Scaled(new Vector3(1.35f, 1f, 1f) * gross * quillt * (s == 0 ? 1f : 0.8f)), ort),
+                        new Color(Tintenfarbe, 0.95f * _tinte), new Color((i * 0.37f) + (s * 0.5f), _zeit, 0, 0));
+                }
             }
         }
         else if (vorher > 0f)
