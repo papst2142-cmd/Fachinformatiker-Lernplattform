@@ -372,6 +372,11 @@ public sealed partial class Neustart
                 handeln(false);
                 return gesehen;
             }
+            // am Pult schaltet die Aktion ein statt zu rutschen: hier geht es nur ums Rutschen, das Pult gilt als bedient
+            for (var i = 0; i < _level.Dinge.Count; i++)
+            {
+                _lauf.DingFertig[i] |= _level.Dinge[i].Art == "pult";
+            }
             _lauf.X = start;
             rechts(true);
             await Warten(0.3);

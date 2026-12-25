@@ -84,6 +84,6 @@
  ],
  "sprueche": [
   {"wer": "Dr. Nachtweih", "text": "Ping habe ich weggeworfen. Er war zu freundlich.", "dauer": 3.5, "nach": "pult2", "holo": 46},
-  {"wer": "Ping", "text": "Zu freundlich. Das hebe ich mir auf, das war das Netteste, was er je gesagt hat.", "dauer": 4.5, "nach": "pult3"}
+  {"wer": "Ping", "text": "Zu freundlich? Das ist das Netteste, was er je gesagt hat.", "dauer": 4.5, "nach": "pult3"}
  ]
 }

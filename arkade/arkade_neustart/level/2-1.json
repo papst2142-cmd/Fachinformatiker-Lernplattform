@@ -82,7 +82,7 @@
   {"x": 226, "y": 0.8, "anzahl": 4, "dx": 1, "dy": 0}
  ],
  "sprueche": [
-  {"wer": "Ping", "text": "Diesen Raum kenne ich. Hier hat Nachtweih mich gebaut. Ich war sein erster Roboter.", "dauer": 4.5, "nach": "pult1"},
+  {"wer": "Ping", "text": "Hier hat Nachtweih mich gebaut. Ich war sein erster Roboter.", "dauer": 4.5, "nach": "pult1"},
   {"wer": "Dr. Nachtweih", "text": "Überall Unkraut. Und jetzt auch noch du.", "dauer": 3.5, "nach": "pult2", "holo": 70}
  ]
 }
