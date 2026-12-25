@@ -93,6 +93,22 @@ public sealed partial class Neustart
         return _eingabeprobe ? l with { Gegner = [.. l.Gegner.Where(g => g.Von > 40)] } : l;
     }
 
+    /// <summary>Erfundener Stand fuer das Bild der Bestenliste: zwei eigene Durchlaeufe (4,6 × und 2,1 × B) und je Level eine Zeit von 1,1 bis 3,9 × B.</summary>
+    private ArkadeBestenstand BestenProbe()
+    {
+        var stand = new ArkadeBestenstand();
+        var b = _bestwerte.Durchlauf(_reihe);
+        var d = stand.Liste(ArkadeBestenstand.DurchlaufSchluessel, b, ArkadeWertung.Zeit).Eintragen(4.6 * b, "2026-12-25").Liste.Eintragen(2.1 * b, "2026-12-26").Liste;
+        stand = stand.Mit(ArkadeBestenstand.DurchlaufSchluessel, d);
+        var i = 0;
+        foreach (var k in _reihe.MitBonus.Take(_reihe.MitBonus.Count - 2))
+        {
+            var bk = _bestwerte.Von(k);
+            stand = stand.Mit(k, stand.Liste(k, bk, ArkadeWertung.Zeit).Eintragen(bk * (1.1 + (0.2 * (i++ % 15))), "2026-12-26").Liste);
+        }
+        return stand;
+    }
+
     private void ProbeNeu()
     {
         if (_waffeNr >= 0)
@@ -149,9 +165,15 @@ public sealed partial class Neustart
         else if (_tafelProbe.StartsWith("buch", StringComparison.Ordinal))
         {
             // „buchvorher“: alles bis vor das Finale geschafft, der vierte Reiter fehlt; „buchgerettet“: Station gerettet, vierter Reiter offen
-            var gerettet = _tafelProbe.StartsWith("buchgerettet", StringComparison.Ordinal);
+            var gerettet = _tafelProbe.StartsWith("buchgerettet", StringComparison.Ordinal) || _tafelProbe.StartsWith("buchbesten", StringComparison.Ordinal);
             _fortschritt = new Fortschritt { Level = _reihe.MitBonus.Where(k => gerettet || k != _reihe.Alle[^1]).ToDictionary(k => k, _ => new LevelStand(true, 60, 20) { Karten = [0, 1, 2], Wissen = true }) };
-            _anzeige.Buch(_reihe, _fortschritt, _alle, _woerter, gerettet ? 3 : 2);
+            if (_tafelProbe.StartsWith("buchbesten", StringComparison.Ordinal) && !_gespeichert)
+            {
+                // Weisung ARK-39: erfundene eigene Zeiten (zwei Durchlaeufe, je Level eine), nur fuer das Bild; gespeichert wird nichts.
+                // Mit --gespeichert zeigt das Buch den echten Stand aus bestenliste.json
+                _besten = BestenProbe();
+            }
+            _anzeige.Buch(_reihe, _fortschritt, _alle, _woerter, _tafelProbe.StartsWith("buchbesten", StringComparison.Ordinal) ? 4 : gerettet ? 3 : 2, Listen());
             Unten(_tafelProbe.EndsWith("unten", StringComparison.Ordinal));
         }
         else

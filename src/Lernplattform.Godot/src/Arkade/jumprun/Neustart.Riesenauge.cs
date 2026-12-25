@@ -18,7 +18,11 @@ public sealed partial class Neustart
     private void SchalterZeigen(bool frei)
     {
         _schalterFrei = frei;
-        ((ShaderMaterial)((MeshInstance3D)_knopf).MaterialOverride).SetShaderParameter("hell", frei ? 0.5f + (1.1f * Blinken) : 0.02f);
+        // der Knopf ist erst gebaut, wenn die zweite Welt steht; vorher gibt es nichts zu zeigen
+        if (_knopf is MeshInstance3D { MaterialOverride: ShaderMaterial bild })
+        {
+            bild.SetShaderParameter("hell", frei ? 0.5f + (1.1f * Blinken) : 0.02f);
+        }
     }
 
     /// <summary>

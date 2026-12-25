@@ -21,6 +21,13 @@ public sealed partial class Neustart : ArkadeSpiel
     private Werte _werte = null!;
     private Texte _woerter = new();
 
+    /// <summary>Weisung ARK-39: Bestenlisten und Uhr (Datei der Arkade-Grundlage), die belegten Bestwerte des Pakets und was nach dem Level zu zeigen ist.</summary>
+    private ArkadeBestenstand _besten = new();
+    private Bestwerte _bestwerte = null!;
+    private string _laufKennung = "";
+    private bool _gezaehlt;
+    private ArkadeErgebnis? _ergebnis, _durchErgebnis;
+
     /// <summary>Aufgehobene Tablets (Nummer des Dings), die aufgehen, sobald eine Sekunde lang Ruhe ist (Plan JR-16).</summary>
     private readonly Queue<int> _lesen = new();
     private float _ruheSeit;
@@ -91,6 +98,8 @@ public sealed partial class Neustart : ArkadeSpiel
             _alle[k] = ProbeLevel(_woerter.Einsetzen(k, Level.Lesen(Text($"level/{k}.json"))));
         }
         _fortschritt = Fortschritt.Lesen(Gespeichert("fortschritt.json"));
+        _bestwerte = Bestwerte.Lesen(Text("bestwerte.json"));
+        _besten = !Probe || _gespeichert ? ArkadeBestenTafel.Laden(Kontext) : new();
         _kennung = _probeLevel.Length > 0 ? _probeLevel : _fortschritt.Weiter(_reihe);
         _klang = new Klang($"{_ordner}/ton", Kontext.Ton, Kontext.Musik);
         AddChild(_klang);
@@ -107,21 +116,25 @@ public sealed partial class Neustart : ArkadeSpiel
                 Los();
             }
         };
-        _anzeige.Verlassen += () => Beenden(_lauf.AnzahlZellen);
+        _anzeige.Verlassen += () =>
+        {
+            VersuchZaehlen();
+            Beenden(_lauf.AnzahlZellen);
+        };
         _anzeige.NochEinmal += Neu;
         _anzeige.Gewaehlt += Wechseln;
-        _anzeige.Auswahl += () => _anzeige.Karte(_reihe, _fortschritt, _alle);
+        _anzeige.Auswahl += () => _anzeige.Karte(_reihe, _fortschritt, _alle, Bestzeit);
         _anzeige.Gelesen += () => Pause(false);
         _anzeige.BuchGewuenscht += () =>
         {
             _buchAusAuswahl = !_anzeige.InPause;
-            _anzeige.Buch(_reihe, _buchAusAuswahl ? _fortschritt : _fortschritt.Gefunden(_kennung, _lauf), _alle, _woerter);
+            _anzeige.Buch(_reihe, _buchAusAuswahl ? _fortschritt : _fortschritt.Gefunden(_kennung, _lauf), _alle, _woerter, 0, Listen());
         };
         _anzeige.Zurueck += () =>
         {
             if (_anzeige.InBuch && _buchAusAuswahl)
             {
-                _anzeige.Karte(_reihe, _fortschritt, _alle);
+                _anzeige.Karte(_reihe, _fortschritt, _alle, Bestzeit);
             }
             else if (_ende >= 0)
             {
@@ -204,6 +217,7 @@ public sealed partial class Neustart : ArkadeSpiel
     {
         if (Kontext is not null)
         {
+            VersuchZaehlen();
             GetViewport().SizeChanged -= Vereinfachen;
             GetViewport().MeshLodThreshold = _lodVorher;
             _anzeige?.AllesLos();
@@ -386,6 +400,13 @@ public sealed partial class Neustart : ArkadeSpiel
 
     private void Neu()
     {
+        VersuchZaehlen();
+        if (_laufKennung != _kennung)
+        {
+            _besten = _besten with { Uhr = _besten.Uhr.Anfangen(_kennung, _reihe.Alle) };
+            _laufKennung = _kennung;
+        }
+        (_gezaehlt, _ergebnis, _durchErgebnis) = (false, null, null);
         _lauf = new Lauf(_level, _werte, _einstellung.Ruhig, _alleWaffen, Probe ? [] : _fortschritt.Waffen) { Zielhilfe = Kontext.Touch };
         (_dauerfeuer, _rest, _strom, _stromZiel) = (false, 0, -30, -30);
         if (_level.Stimmung == "erinnerung")
@@ -535,8 +556,53 @@ public sealed partial class Neustart : ArkadeSpiel
     private void EndeZeigen()
     {
         var weiter = _reihe.Alle.SkipWhile(k => k != _kennung).Skip(1).FirstOrDefault();
-        _anzeige.Geschafft(_lauf, _fortschritt.Von(_kennung), weiter is null ? null : (weiter, _alle[weiter].Name), Nachricht(), _woerter.Von(_kennung).Einsatzbuch);
+        _anzeige.Geschafft(_lauf, _fortschritt.Von(_kennung), weiter is null ? null : (weiter, _alle[weiter].Name), Nachricht(), _woerter.Von(_kennung).Einsatzbuch, _ergebnis, _durchErgebnis);
     }
+
+    // ---------- Bestzeiten (Weisung ARK-39) ----------
+
+    /// <summary>
+    /// Ein Versuch, der nicht im Ziel endet (noch einmal, anderes Level, Spiel verlassen), zaehlt zur Zeit des Levels und des Durchlaufs: Fehlversuche
+    /// zaehlen mit. Ein gescheiterter Versuch am Pult laeuft im selben Lauf weiter und steckt schon in seiner Zeit.
+    /// </summary>
+    private void VersuchZaehlen()
+    {
+        if (_lauf is null || _gezaehlt || _lauf.Geschafft || _laufKennung.Length == 0 || (Probe && !_gespeichert))
+        {
+            return;
+        }
+        _gezaehlt = true;
+        _besten = _besten with { Uhr = _besten.Uhr.Zaehlen(_laufKennung, _lauf.Zeit, _reihe.Alle) };
+        ArkadeBestenTafel.Speichern(Kontext, _besten);
+    }
+
+    /// <summary>Im Ziel: Zeit des Levels mit allen Fehlversuchen in seine Liste, nach dem Finale auch der ganze Durchlauf.</summary>
+    private void Eintragen()
+    {
+        _gezaehlt = true;
+        var (uhr, zeit, durch) = _besten.Uhr.Geschafft(_kennung, _lauf.Zeit, _reihe.Alle);
+        var heute = ArkadeBestenTafel.Heute();
+        var (liste, ergebnis) = _besten.Liste(_kennung, _bestwerte.Von(_kennung), ArkadeWertung.Zeit).Eintragen(zeit, heute);
+        _besten = _besten.Mit(_kennung, liste) with { Uhr = uhr };
+        _ergebnis = ergebnis;
+        if (durch is { } d)
+        {
+            var (dliste, dergebnis) = _besten.Liste(ArkadeBestenstand.DurchlaufSchluessel, _bestwerte.Durchlauf(_reihe), ArkadeWertung.Zeit).Eintragen(d, heute);
+            _besten = _besten.Mit(ArkadeBestenstand.DurchlaufSchluessel, dliste);
+            _durchErgebnis = dergebnis;
+        }
+        Kontext.Protokoll?.Invoke(FormattableString.Invariant($"BESTENLISTE {_kennung} Zeit {zeit:0.00} Bestzeit {ergebnis.Bestwert:0.00} Platz {ergebnis.Platz}")
+            + (_durchErgebnis is { } e ? FormattableString.Invariant($" Durchlauf {e.Wert:0.00} Platz {e.Platz}") : ""));
+        ArkadeBestenTafel.Speichern(Kontext, _besten);
+    }
+
+    /// <summary>Eigene Bestzeit eines Levels aus seiner Liste; 0 = noch keine (aeltere Spielstaende zeigen dann ihre Zeit aus dem Fortschritt).</summary>
+    private double Bestzeit(string kennung) => _besten.Listen.TryGetValue(kennung, out var l) ? l.EigenerBestwert : 0;
+
+    /// <summary>Alle Listen mit dem heutigen Bestwert, fuer das Einsatzbuch.</summary>
+    private (ArkadeBestenliste Durchlauf, IReadOnlyDictionary<string, ArkadeBestenliste> Level) Listen() =>
+        (_besten.Liste(ArkadeBestenstand.DurchlaufSchluessel, _bestwerte.Durchlauf(_reihe), ArkadeWertung.Zeit),
+            _reihe.MitBonus.ToDictionary(k => k, k => _besten.Liste(k, _bestwerte.Von(k), ArkadeWertung.Zeit)));
 
     /// <summary>Was nach einem Level außer Zeit und Karten zu sagen ist: Titel und eine Zeile.</summary>
     private (string Titel, string Zeile) Nachricht()
@@ -795,6 +861,7 @@ public sealed partial class Neustart : ArkadeSpiel
                 {
                     _fortschritt = _fortschritt.Mit(_kennung, _lauf);
                     Speichern("fortschritt.json", _fortschritt.Schreiben());
+                    Eintragen();
                 }
                 if (_kennung == _reihe.Alle[^1])
                 {

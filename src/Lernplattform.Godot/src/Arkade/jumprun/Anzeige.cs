@@ -57,6 +57,10 @@ internal sealed partial class Anzeige : CanvasLayer
     private readonly HBoxContainer _reiter = null!;
     private readonly ScrollContainer _rolle = null!;
     private readonly Label _buchText = null!;
+
+    /// <summary>Reiter „Bestenliste“ (Weisung ARK-39): die Tabelle des ganzen Durchlaufs aus der Arkade-Grundlage, darunter die Level.</summary>
+    private readonly ArkadeBestenTafel _besten = null!;
+    private readonly Label _bestenText = null!;
     private Action<int>? _reiterWahl;
     private Action _nachwortDanach = () => { };
     private string _naechste = "";
@@ -130,14 +134,21 @@ internal sealed partial class Anzeige : CanvasLayer
         _reiter = new HBoxContainer { Alignment = BoxContainer.AlignmentMode.Center };
         _reiter.AddThemeConstantOverride("separation", 8);
         spalte.AddChild(_reiter);
-        foreach (var (name, nr) in new[] { ("Tablets", 0), ("Einsatzbuch", 1), ("Hast du schon gewusst?", 2), ("Was wirklich geschah", 3) })
+        foreach (var (name, nr) in new[] { ("Tablets", 0), ("Einsatzbuch", 1), ("Hast du schon gewusst?", 2), ("Was wirklich geschah", 3), ("Bestenliste", 4) })
         {
             Knopf(_reiter, () => _reiterWahl?.Invoke(nr)).Text = name;
         }
         _rolle = new ScrollContainer { HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled };
         spalte.AddChild(_rolle);
+        var buchSpalte = new VBoxContainer();
+        buchSpalte.AddThemeConstantOverride("separation", 14);
+        _rolle.AddChild(buchSpalte);
         _buchText = new Label { AutowrapMode = TextServer.AutowrapMode.WordSmart };
-        _rolle.AddChild(_buchText);
+        buchSpalte.AddChild(_buchText);
+        _besten = new ArkadeBestenTafel { SizeFlagsHorizontal = Control.SizeFlags.ShrinkCenter };
+        buchSpalte.AddChild(_besten);
+        _bestenText = new Label { AutowrapMode = TextServer.AutowrapMode.WordSmart };
+        buchSpalte.AddChild(_bestenText);
         _naechstes = Knopf(spalte, () => EmitSignal(SignalName.Gewaehlt, _naechste));
         _weiter = Knopf(spalte, () =>
         {
@@ -292,11 +303,16 @@ internal sealed partial class Anzeige : CanvasLayer
     }
 
     /// <summary>Einsatzbuch: in Ruhe nachlesen, was man gefunden hat. Drei Reiter: Geschichts-Tablets, Eintraege am Ende jeder Welt, Wissen.</summary>
-    public void Buch(Reihe reihe, Fortschritt stand, IReadOnlyDictionary<string, Level> alle, Texte texte, int reiter = 0)
+    /// <param name="listen">Bestenlisten fuer den fuenften Reiter (null = Reiter fehlt).</param>
+    public void Buch(Reihe reihe, Fortschritt stand, IReadOnlyDictionary<string, Level> alle, Texte texte, int reiter = 0,
+        (ArkadeBestenliste Durchlauf, IReadOnlyDictionary<string, ArkadeBestenliste> Level)? listen = null)
     {
         Tafel(Welche.Buch);
         _tafelTitel.Text = "Einsatzbuch";
-        _reiterWahl = nr => Buch(reihe, stand, alle, texte, nr);
+        _reiterWahl = nr => Buch(reihe, stand, alle, texte, nr, listen);
+        _reiter.GetChild<Button>(4).Visible = listen is not null;
+        reiter = reiter == 4 && listen is null ? 0 : reiter;
+        (_besten.Visible, _bestenText.Visible) = (reiter == 4, reiter == 4);
         // „Was wirklich geschah“ verraet die ganze Geschichte: den Reiter gibt es erst, wenn die Station gerettet ist (Weisung ARK-25)
         var gerettet = stand.Von(reihe.Alle[^1]).Geschafft;
         _reiter.GetChild<Button>(3).Visible = gerettet;
@@ -326,6 +342,13 @@ internal sealed partial class Anzeige : CanvasLayer
             case 3:
                 zeilen.Add(texte.Nachwort.Ganz);
                 break;
+            case 4:
+                zeilen.Add("Ganzer Durchlauf: vom ersten Level bis zum Finale, Fehlversuche zählen mit, die Pause nicht.");
+                _besten.Fuellen(listen!.Value.Durchlauf, Groesse(20));
+                _bestenText.Text = "Je Level: deine Bestzeit und dein Platz\n" + string.Join("\n", reihe.MitBonus.Select(k => (k, l: listen.Value.Level[k])).Select(e =>
+                    $"{alle[e.k].Name}: " + (e.l.EigenerBestwert > 0 ? $"Bestzeit {ArkadeBestenliste.Text(e.l.EigenerBestwert, e.l.Wertung)}, Platz {Platz(e.l)}" : "noch keine Zeit")
+                    + $"   (Platz 1: {e.l.Eintraege[0].Name} {ArkadeBestenliste.Text(e.l.Eintraege[0].Wert, e.l.Wertung)})"));
+                break;
             default:
                 foreach (var k in reihe.MitBonus.Where(k => alle[k].Dinge.Any(d => d.Art == "wissen")))
                 {
@@ -340,6 +363,10 @@ internal sealed partial class Anzeige : CanvasLayer
         (_reiter.GetChild<Button>(reiter)).GrabFocus();
     }
 
+    /// <summary>Platz der eigenen Bestzeit in der Liste („nicht unter den besten zehn“, wenn sie herausgefallen ist).</summary>
+    private static string Platz(ArkadeBestenliste l) => l.Eintraege.Select((e, i) => (e, i)).FirstOrDefault(x => x.e.Eigen && x.e.Wert == l.EigenerBestwert) is { e: not null } t
+        ? $"{t.i + 1}" : "nicht unter den besten zehn";
+
     /// <summary>
     /// Nach den Schlussbildern: „Was wirklich geschah“ als eigene Seite (Weisung ARK-25), undurchsichtig wie ein Tablet und mit derselben Schrift wie das Buch.
     /// Der Text rollt wie im Buch; „Weiter“, Zurueck und Pause schliessen sie sofort, danach geht es mit <paramref name="danach"/> weiter.
@@ -348,6 +375,7 @@ internal sealed partial class Anzeige : CanvasLayer
     {
         Tafel(Welche.Nachwort);
         (_tafelTitel.Text, _buchText.Text, _nachwortDanach) = (text.Titel, text.Ganz, danach);
+        (_besten.Visible, _bestenText.Visible) = (false, false);
         _rolle.ScrollVertical = 0;
     }
 
@@ -361,7 +389,8 @@ internal sealed partial class Anzeige : CanvasLayer
     public void GanzUnten() => _rolle.ScrollVertical = (int)_rolle.GetVScrollBar().MaxValue;
 
     /// <summary>Levelauswahl: je Welt ihre Level; gesperrte zeigen nur ihre Nummer. Wer ein Level anwaehlt, liest darunter die gefundenen Notizen.</summary>
-    public void Karte(Reihe reihe, Fortschritt stand, IReadOnlyDictionary<string, Level> alle)
+    /// <param name="bestzeit">Eigene Bestzeit je Level aus der Bestenliste (mit Fehlversuchen); 0 = keine, dann die Zeit aus dem Spielstand.</param>
+    public void Karte(Reihe reihe, Fortschritt stand, IReadOnlyDictionary<string, Level> alle, Func<string, double>? bestzeit = null)
     {
         foreach (var alt in _liste.GetChildren())
         {
@@ -374,6 +403,7 @@ internal sealed partial class Anzeige : CanvasLayer
         foreach (var k in reihe.MitBonus)
         {
             var (frei, s, l) = (stand.Frei(reihe, k), stand.Von(k), alle[k]);
+            s = bestzeit?.Invoke(k) is > 0 and var eigen ? s with { Bestzeit = (float)eigen } : s;
             var karten = l.Dinge.Count(d => d.Art == "karte");
             var b = Knopf(_liste, () => EmitSignal(SignalName.Gewaehlt, k));
             b.SizeFlagsHorizontal = Control.SizeFlags.ExpandFill;
@@ -408,7 +438,10 @@ internal sealed partial class Anzeige : CanvasLayer
     }
 
     /// <param name="einsatzbuch">Am Ende einer Welt der Eintrag ins Einsatzbuch, sonst leer.</param>
-    public void Geschafft(Lauf l, LevelStand stand, (string Kennung, string Name)? weiter, (string Titel, string Zeile) nachricht, string einsatzbuch = "")
+    /// <param name="ergebnis">Zeit des Levels mit Fehlversuchen, Bestzeit und Platz (Weisung ARK-39); null = nur die Zeit dieses Laufs.</param>
+    /// <param name="durchlauf">Nach dem Finale: der ganze Durchlauf.</param>
+    public void Geschafft(Lauf l, LevelStand stand, (string Kennung, string Name)? weiter, (string Titel, string Zeile) nachricht, string einsatzbuch = "",
+        ArkadeErgebnis? ergebnis = null, ArkadeErgebnis? durchlauf = null)
     {
         _naechste = weiter?.Kennung ?? "";
         _naechstes.Text = weiter is { } w ? $"Weiter: {w.Name}" : "";
@@ -416,13 +449,20 @@ internal sealed partial class Anzeige : CanvasLayer
         _tafelTitel.Text = nachricht.Titel;
         var notizen = Notizen(l.Level, stand);
         var (karten, roboter, wissen) = (l.Level.Dinge.Count(d => d.Art == "karte"), l.Gegner.Count(g => g.IstRoboter), l.Level.Dinge.Any(d => d.Art == "wissen"));
-        _tafelText.Text = $"Zeit {Uhr(l.Zeit)}   Stromzellen {l.AnzahlZellen} von {l.ZellenOrte.Count}" + (karten > 0 ? $"   Tablets {l.Karten} von {karten}" : "")
-            + (wissen ? stand.Wissen || l.Wissen ? "   Wissen gefunden" : "   Wissen noch versteckt" : "")
-            + "\n" + (roboter > 0 ? $"Roboter abgeschaltet {l.Abgeschaltet} von {roboter}   Treffer {l.Treffer}   " : "") + $"Abstürze {l.Stuerze}"
+        _tafelText.Text = (ergebnis is { } e ? Ergebnis("Zeit", e) + "\n" : $"Zeit {Uhr(l.Zeit)}   ")
+            + (durchlauf is { } d ? Ergebnis("Ganzer Durchlauf", d) + "\n" : "")
+            + l.ZellenZeile + (karten > 0 ? $"   Tablets {l.Karten} von {karten}" : "")
+            // Wissen steht in der dritten Zeile: mit den Zellen aus der Truhe wird die zweite sonst zu lang (Weisung ARK-47)
+            + "\n" + (wissen ? stand.Wissen || l.Wissen ? "Wissen gefunden   " : "Wissen noch versteckt   " : "") + (roboter > 0 ? $"Roboter abgeschaltet {l.Abgeschaltet} von {roboter}   Treffer {l.Treffer}   " : "") + $"Abstürze {l.Stuerze}"
             + (nachricht.Zeile.Length > 0 ? "\n\n" + nachricht.Zeile : "")
             + (einsatzbuch.Length > 0 ? "\n\nEinsatzbuch: " + einsatzbuch : "")
             + (notizen.Length > 0 ? "\n\nAuf den Tablets steht:\n" + notizen : "");
     }
+
+    /// <summary>Eine Zeile wie „Zeit 0:41   Bestzeit 0:38   Platz 4 von 10“; ein Platz ausserhalb der Liste wird so gesagt.</summary>
+    internal static string Ergebnis(string was, ArkadeErgebnis e) =>
+        $"{was} {ArkadeBestenliste.Text(e.Wert, ArkadeWertung.Zeit)}   " + (e.NeueBestzeit ? "Neue Bestzeit!   " : $"Bestzeit {ArkadeBestenliste.Text(e.Bestwert, ArkadeWertung.Zeit)}   ")
+        + (e.Platz > 0 ? $"Platz {e.Platz} von {ArkadeBestenliste.Plaetze}" : "noch nicht unter den besten zehn");
 
     public void Zeigen(Lauf l, bool feuer)
     {
@@ -465,7 +505,7 @@ internal sealed partial class Anzeige : CanvasLayer
         if (_tafel.Visible)
         {
             _tafelTitel.AddThemeFontSizeOverride("font_size", Groesse(34));
-            foreach (var c in new Control[] { _tafelText, _buchText, _buch, _naechstes, _weiter, _nochmal, _auswahl, _ruhig, _halten, _zurueck, _verlassen }.Concat(_liste.GetChildren().OfType<Control>()).Concat(_reiter.GetChildren().OfType<Control>()))
+            foreach (var c in new Control[] { _tafelText, _buchText, _bestenText, _buch, _naechstes, _weiter, _nochmal, _auswahl, _ruhig, _halten, _zurueck, _verlassen }.Concat(_liste.GetChildren().OfType<Control>()).Concat(_reiter.GetChildren().OfType<Control>()))
             {
                 c.AddThemeFontSizeOverride("font_size", Groesse(c.GetParent() == _liste ? 17 : 22));
             }
@@ -474,6 +514,11 @@ internal sealed partial class Anzeige : CanvasLayer
                 // das Buch ist laenger als jedes Bild: es rollt in einem festen Fenster, statt die Tafel zu verkleinern
                 _buchText.CustomMinimumSize = new(tafel - (2 * TafelRand) - (14 * _mass), 0);
                 _rolle.CustomMinimumSize = new(0, g.Y * 0.5f);
+                _bestenText.CustomMinimumSize = _buchText.CustomMinimumSize;
+                foreach (var c in _besten.GetChildren().OfType<Label>())
+                {
+                    c.AddThemeFontSizeOverride("font_size", Groesse(20));
+                }
             }
             _tafel.Size = new(tafel, 0);
             // in einem niedrigen Fenster waere die Pause hoeher als das Bild: dann schrumpft sie als Ganzes, bis alle Knoepfe zu sehen sind
