@@ -434,9 +434,16 @@ const HAND := {"titan": [[0.46, -1.94, -0.30], [0.52, -1.80, -0.62]], "phantom":
 	"aegis": [[0.74, -1.66, -0.62], [0.74, -1.66, -0.62]], "bastion": [[0.42, -1.78, -0.46], [0.42, -1.80, -0.36]]}
 # Gewehre mit Hand: der Unterarm steigt vom Ellbogen schraeg zum Griff an, das Gewehr liegt waagrecht darueber. So laufen Schaft und Gehaeuse ueber dem Unterarm statt durch ihn (MX-W14)
 const GEWEHRE := ["schwer", "emp", "sturm", "praezision"]
-static var neigung := 0.75      # Bogenmass, etwa 43 Grad; nur die Gegenprobe setzt 0
+# je Gewehr: Richtung Schulter -> Ellbogen (x nach aussen) und Steigung des Unterarms in Bogenmass. Gemessen mit den Pruefungen griff und koerper (MX-W14, MX-W15)
+static var HALTUNG := {"schwer": [Vector3(0.34, -0.75, -0.65), 0.50], "emp": [Vector3(0.34, -0.75, -0.65), 0.50], "sturm": [Vector3(0.34, -0.75, -0.65), 0.50], "praezision": [Vector3(0.34, -0.30, -0.95), 0.80]}
 static var gewehr_tp1a := false      # nur fuer die Gegenproben: Schaft und Handschutz des Praezisionsgewehrs wie in Testprogramm 1a
-func _neig(art: String) -> float: return neigung if spiel and art in GEWEHRE and ra not in ["scout", "spider"] else 0.0
+static var haltung_alt := ""      # nur fuer Gegenproben: "tp1a" = Unterarm waagrecht wie Testprogramm 1a, "tp1b" = Haltung wie Testprogramm 1b
+func _neig(art: String) -> float:
+	if not spiel or art not in GEWEHRE or ra in ["scout", "spider"] or haltung_alt == "tp1a": return 0.0
+	return 0.75 if haltung_alt == "tp1b" else HALTUNG[art][1]
+func _ellbogen(art: String, x: float) -> Vector3:
+	var v: Vector3 = HALTUNG[art][0] if _neig(art) > 0.0 and haltung_alt == "" else Vector3(0.34, -0.99, 0.16)
+	return Vector3(x * v.x, v.y, v.z).normalized()
 var spiel := false      # Kampfhaltung mit tauschbaren Waffen; sonst die Haltung der Vorbilder
 func baue(o: Dictionary) -> void: spiel = o.get("spiel", false); super(o)
 func _schulterwaffe(x: float, i: int, art: String, R: Dictionary) -> void:
@@ -470,7 +477,7 @@ func _arm(p: Vector3, x: float, s: float, art: String, i: int) -> void:
 	b.knochen(nr["rumpf"]); var P := t * p; var dick: float = {"phantom": 0.74, "viper": 0.74, "specter": 0.84, "crusher": 1.10, "atlas": 1.05}.get(ra, 1.0)
 	var hd := p + Vector3(HAND[ra][i][0] * x, HAND[ra][i][1], HAND[ra][i][2]) * s if HAND.has(ra) else p + Vector3(0, -1.2, -0.8) * s
 	var hG := Transform3D(); var l1 := 1.06 * s; var l2 := (1.10 if ra != "specter" else 1.16) * s; var e := knie(p, hd, l1, l2, Vector3(x * 0.55, -0.35, 0.75)); hd = e + (hd - e).normalized() * l2
-	if spiel: e = p + Vector3(x * 0.34, -0.99, 0.16).normalized() * l1; hd = e + Vector3(0, sin(_neig(art)), -cos(_neig(art))) * l2
+	if spiel: e = p + _ellbogen(art, x) * l1; hd = e + Vector3(0, sin(_neig(art)), -cos(_neig(art))) * l2
 	elif ra == "specter":      # beide Haende am Sturmgewehr: die Handwurzel folgt aus dem Griff
 		var G := _skal(RAHMEN[ra].r) * _gewehr(); var q: Array = GRIFF["sturm" if i == 0 else "vorn"]; var g: float = G.basis.get_scale().x; var hs: float = HANDGROESSE[ra] * s; hd = G * ((q[0] + q[1]) * 0.5)
 		for n in 12: e = knie(p, hd, l1, l2, Vector3(x * 0.55, -0.35, 0.75)); hG = Transform3D(_handlage((G.basis * (q[1] - q[0])).normalized(), (hd - e).normalized(), hs, x), hd); hd = G * ((q[0] + q[1]) * 0.5) - hG.basis * _greif(q[2] * g / hs)

@@ -477,12 +477,105 @@ func _durch(f: Dictionary) -> Array:
 	return [n, starr]
 static func _box(t: Array) -> AABB: return AABB(t[0], Vector3.ZERO).expand(t[1]).expand(t[2]).grow(0.001)
 func p_griff() -> void:
+	_halt_env()
 	var g := _griffe(Vector3.ZERO); sagt("Jede Handwaffe sitzt fest im Griff", g[0] < 0.02 and g[1] < 1.0, "%d Haende, %d Bilder, groesster Abstand %.3f m, %.1f Grad, %s" % [g[2], g[3], g[0], g[1], g[4]])
 	sagt("Kein Unterarm steckt in seiner Waffe", g[5] == 0 and g[6], "%d Schnitte Unterarm/Waffe, %s, %s" % [g[5], "starr am Unterarm" if g[6] else "NICHT starr", g[7] if g[7] != "" else "nirgends"])
-	Entwurf.neigung = 0.0; Entwurf.gewehr_tp1a = true; var t := _griffe(Vector3.ZERO); Entwurf.neigung = 0.75; Entwurf.gewehr_tp1a = false
+	Entwurf.haltung_alt = "tp1a"; Entwurf.gewehr_tp1a = true; var t := _griffe(Vector3.ZERO); Entwurf.haltung_alt = ""; Entwurf.gewehr_tp1a = false
 	sagt("  Gegenprobe: Haltung und Schaft aus Testprogramm 1a fallen auf", t[5] > 0, "%d Schnitte, zuerst %s" % [t[5], t[7]])
 	var s := _griffe(Vector3(0, 0.05, 0)); sagt("  Gegenprobe: 5 cm neben der Hand faellt auf", s[0] >= 0.02, "%.3f m" % s[0])
 	s = _griffe(Vector3(-0.04, 0.44, -0.10)); sagt("  Gegenprobe: alte Lage des Titan-Gewehrs faellt auf", s[0] >= 0.02, "%.2f m" % s[0])
+# 13b Jede Handwaffe gegen ALLE Teile des eigenen Mechs (Schulter, Rumpf, Kopf, Oberarm, Ruecken, andere Waffe), in jedem Bild von Gehen, Schiessen, Schlagen und bei Zielen nach oben, unten und zur Seite (MX-W15).
+# Gerechnet im Raum der Waffe: jedes andere Teil wird mit seinem Knochen dorthin gebracht, dann jede Kante gegen jedes Dreieck in beide Richtungen. Ausgenommen sind nur die Waffe selbst und die eigene Faust, die den Griff umschliesst.
+func _koerper_vorbereiten(h: Mech) -> Array:
+	var b: Bau = h.form.bau; var A := []
+	for u in h.masse.get("unterarme", []):
+		var W := []; var bw := AABB(); var erst := true; var G := {}; var weich := []
+		for i in range(u.wv, u.wb, 3):
+			W.append([b.v[i], b.v[i + 1], b.v[i + 2]])
+			for q in 3: bw = AABB(b.v[i + q], Vector3.ZERO) if erst else bw.expand(b.v[i + q]); erst = false
+		for i in range(0, b.v.size(), 3):
+			if (i >= u.bis and i < u.wb): continue      # Faust, Handgelenk und die Waffe selbst
+			var k: int = b.bo[i * 4]; var starr := true
+			for q in 3: if b.bo[(i + q) * 4] != k or b.gw[(i + q) * 4] < 0.999: starr = false
+			if starr:
+				if not G.has(k) or G[k].back().t.size() >= 48: G.get_or_add(k, []).append({t = [], box = AABB(b.v[i], Vector3.ZERO)})      # Stuecke zu 48 Dreiecken mit eigener Kiste
+				var g: Dictionary = G[k].back(); g.t.append([b.v[i], b.v[i + 1], b.v[i + 2]]); for q in 3: g.box = (g.box as AABB).expand(b.v[i + q])
+			else: weich.append(i)
+		for k in G:
+			var bx: AABB = G[k][0].box; for g in G[k]: bx = bx.merge(g.box)
+			G[k] = {box = bx, teile = G[k]}
+		A.append({u = u, W = W, Wb = W.map(func(t): return _box(t)), bw = bw.grow(0.01), G = G, weich = weich})
+	return A
+func _koerper_bild(h: Mech, A: Array) -> Array:      # [Schnitte, wo]
+	var b: Bau = h.form.bau; var n := 0; var wo := ""
+	for e in A:
+		var Ti: Transform3D = (h.L[e.u.kn] * h.umk[e.u.kn]).affine_inverse(); var K := []; var TT := {}
+		for k in e.G:
+			var R: Transform3D = Ti * (h.L[k] * h.umk[k])
+			if not (R * (e.G[k].box as AABB)).intersects(e.bw): continue
+			for g in e.G[k].teile:
+				if not (R * (g.box as AABB)).intersects(e.bw): continue
+				for t in g.t:
+					var q := [R * (t[0] as Vector3), R * (t[1] as Vector3), R * (t[2] as Vector3)]; if _box(q).intersects(e.bw): K.append([q, h.nr.find_key(k)])
+		for i in e.weich:      # Kolben und Kabel: zwei Knochen, Ecken nach Gewicht gemischt
+			var q := []
+			for j in 3:
+				var o: int = (i + j) * 4; var p: Vector3 = b.v[i + j]; var w: float = b.gw[o]
+				for k in [b.bo[o], b.bo[o + 1]]: if not TT.has(k): TT[k] = Ti * (h.L[k] * h.umk[k])
+				q.append((TT[b.bo[o]] as Transform3D) * p * w + (TT[b.bo[o + 1]] as Transform3D) * p * (1.0 - w))
+			if _box(q).intersects(e.bw): K.append([q, "Kolben/Kabel"])
+		if K.is_empty(): continue
+		var kb := _box(K[0][0]); for c in K: kb = kb.merge(_box(c[0]))
+		for c in K: c.append(_box(c[0]))
+		for wi in e.W.size():
+			var bt: AABB = e.Wb[wi]; if not bt.intersects(kb): continue
+			var t: Array = e.W[wi]
+			for c in K:
+				var r: Array = c[0]; if not (c[2] as AABB).intersects(bt): continue
+				for k in 3:
+					if Geometry3D.segment_intersects_triangle(t[k], t[(k + 1) % 3], r[0], r[1], r[2]) != null or Geometry3D.segment_intersects_triangle(r[k], r[(k + 1) % 3], t[0], t[1], t[2]) != null:
+						if OS.has_environment("ORT"): print("ORT waffe ", (t[0] + t[1] + t[2]) / 3.0, " mech ", (h.L[e.u.kn] * h.umk[e.u.kn]) * ((r[0] + r[1] + r[2]) / 3.0))
+						return [1, "%s (%s) an %s" % [e.u.art, h.nr.find_key(e.u.kn), c[1]]]      # ein Schnitt reicht: dieses Bild ist rot
+	return [0, wo]
+func _koerper(alt: bool) -> Array:
+	var n := 0; var bilder := 0; var wo := ""; var proben := 0; var je := {}; Mech.vorrat.clear()
+	if alt: Entwurf.haltung_alt = "tp1b"
+	elif OS.has_environment("HALTALT"): Entwurf.haltung_alt = OS.get_environment("HALTALT")
+	for ra in Entwurf.ARTEN:
+		for w in ["schwer", "emp", "klinge", "sturm", "praezision"]:
+			var h := Mech.new(); add_child(h); h.aufbauen(BAUTEN.titan1.merged({rahmen = ra, arm0 = w, arm1 = w}, true), Kampf.ROT, Kampf.CREME, Kampf.GLUT, m.mat, 1.0, 0.3)
+			if OS.has_environment("NUR") and OS.get_environment("NUR") != ra + ":" + w: h.free(); continue
+			if OS.has_environment("WAFFE") and OS.get_environment("WAFFE") != w: h.free(); continue
+			var t0 := Time.get_ticks_msec(); var A := _koerper_vorbereiten(h); if A.is_empty(): h.free(); continue
+			if OS.has_environment("NUR"): print("vorb ", Time.get_ticks_msec() - t0, " G ", A[0].G.size(), " weich ", A[0].weich.size(), " W ", A[0].W.size())
+			proben += 1; var n0 := n; var wo_m := ""
+			for i in 150:      # Gehen, Schiessen, ein Hieb (wie die Griffpruefung)
+				var u := i / 25.0; h.tick(1.0 / 60.0, {lauf = Vector3(sin(u), 0, -1), ziel = h.global_position + Vector3(sin(u * 2.0) * 14.0, 4.0 + 3.0 * cos(u), -14), feuer = true, stoss = i == 90}); h.hitze = 0.0; bilder += 1
+				var r := _koerper_bild(h, A); n += r[0]; if r[0] > 0 and wo == "": wo = "%s %s, Bild %d: %s" % [ra, w, i, r[1]]
+				if r[0] > 0 and (wo_m == "" or OS.has_environment("ALLE")): wo_m += " Bild %d %s" % [i, r[1]]
+			for gier in [-70.0, -35.0, 0.0, 35.0, 70.0]:      # Zielen: weit zur Seite, steil nach oben und unten
+				for nick in [-40.0, -20.0, 0.0, 25.0, 50.0]:
+					var d := Vector3(sin(deg_to_rad(gier)) * cos(deg_to_rad(nick)), sin(deg_to_rad(nick)), -cos(deg_to_rad(gier)) * cos(deg_to_rad(nick)))
+					for j in 30: h.tick(1.0 / 60.0, {lauf = Vector3.ZERO, ziel = h.global_position + Vector3(0, h.rumpfhoehe(), 0) + d * 20.0}); h.hitze = 0.0
+					bilder += 1; var r := _koerper_bild(h, A); n += r[0]; if r[0] > 0 and wo == "": wo = "%s %s, Ziel %d/%d Grad: %s" % [ra, w, gier, nick, r[1]]
+					if r[0] > 0 and (wo_m == "" or OS.has_environment("ALLE")): wo_m += " Ziel %d/%d %s" % [gier, nick, r[1]]
+			if OS.has_environment("NUR"): print("gesamt ", Time.get_ticks_msec() - t0, " ms")
+			if OS.has_environment("ZEIGEN"): print("KOERPER ", ra, " ", w, " ", n - n0, " ", wo_m)
+			if n > n0: je[ra + " " + w] = n - n0
+			h.free()
+	Entwurf.haltung_alt = ""; Mech.vorrat.clear(); return [n, bilder, proben, wo, je]
+func _halt_env() -> void:      # nur Messhilfe beim Einstellen (MX-W15)
+	if OS.has_environment("HALTALT"): Entwurf.haltung_alt = OS.get_environment("HALTALT")
+	if OS.has_environment("NICK"): var f := OS.get_environment("NICK").split_floats(","); Mech.ARM_NICK = Vector2(f[0], f[1])
+	if OS.has_environment("HIEB"): var f := OS.get_environment("HIEB").split_floats(","); Mech.HIEB_DURCH = Vector2(f[0], f[1]); Mech.HIEB_AUS = Vector2(f[2], f[3])
+	if OS.has_environment("GIER"): var f := OS.get_environment("GIER").split_floats(","); Mech.ARM_GIER = Vector2(f[0], f[1])
+	if OS.has_environment("HALT"):
+		for q in OS.get_environment("HALT").split(";"): var w := q.split(":"); var f := w[1].split_floats(","); Entwurf.HALTUNG[w[0]] = [Vector3(f[0], f[1], f[2]), f[3]]
+func p_koerper() -> void:
+	_halt_env()
+	var g := _koerper(false); sagt("Keine Handwaffe schneidet den eigenen Mech", g[0] == 0, "%d Bilder mit Schnitt, %d Mechs, %d Bilder, %s" % [g[0], g[2], g[1], g[3] if g[3] != "" else "nirgends"])
+	for ra in g[4]: print("         %s: %d Bilder mit Schnitt" % [ra, g[4][ra]])
+	var s := _koerper(true); sagt("  Gegenprobe: Haltung aus Testprogramm 1b faellt auf", s[0] > 0, "%d Bilder mit Schnitt, zuerst %s" % [s[0], s[3]])
 # 14 Kein Fenster aendert Groesse oder Lage, solange es offen ist (ARK-59)
 func p_fenster() -> void:
 	m.stand.d.siege = 2; m.werkstatt(); var h: Hangar = m.hangar; await _warte(3); var tafeln := {}
@@ -626,7 +719,8 @@ const SICHT_MIN := 0.5; const SICHT_5 := 0.75      # Vorschlag MX-5a, die Grenze
 func _sichtsagt(name: String, e: Array, soll := true) -> void:
 	var A: Array = e[0]; var ok: bool = A.size() > 200 and A[0] >= SICHT_MIN and A[A.size() / 20] >= SICHT_5
 	sagt(name, ok == soll, "%d Blicke, schlechtester %.0f %%, 95 von 100 mindestens %.0f %%, Mitte %.0f %%, eigener Mech fuellt hoechstens %.0f %% des Bildes, schlechteste Stelle %s" % [A.size(), A[0] * 100, A[A.size() / 20] * 100, A[A.size() / 2] * 100, e[1][-1] * 100, e[2]])
-func p_sicht() -> void: _sichtsagt("Gegner frei zu sehen, mittlere Bauplaene", _sichtlauf(["scout2", "bastion3", "titan2"]))
+func p_sicht() -> void:
+	_halt_env(); _sichtsagt("Gegner frei zu sehen, mittlere Bauplaene", _sichtlauf(["scout2", "bastion3", "titan2"]))
 func p_sicht2() -> void: _sichtsagt("Gegner frei zu sehen, einfache und volle Bauplaene", _sichtlauf(["scout", "scout3", "bastion", "bastion2", "titan1", "titan3"]))
 func p_sichtalt() -> void:
 	Kampf.kam = Kampf.KAM_ALT; _sichtsagt("  Gegenprobe: Kamera aus Testprogramm 1 faellt auf", _sichtlauf(["scout2", "bastion3", "titan2"]), false); Kampf.kam = Kampf.KAM.duplicate()

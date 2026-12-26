@@ -56,6 +56,8 @@ var punkte := {}
 var teile := {}                   # Zone -> [Netz, Mitte]
 var sk: Skeleton3D
 var L: Array[Transform3D] = []    # jetzige Lage je Knochen (Raum des Mechs)
+static var ARM_GIER := Vector2(0.40, 1.05)      # Bogenmass: wie weit die Arme gegenueber dem Rumpf nach innen (x) und aussen (y) zielen
+static var ARM_NICK := Vector2(0.70, 0.40)      # Bogenmass: wie weit die Arme gegenueber dem Rumpf nach unten (x) und oben (y) zielen
 var fuss := []                    # {p, von, ziel, steht, yaw, u}
 var ph := 0.0
 var senk := 0.0
@@ -193,8 +195,10 @@ func tick(dt: float, ein: Dictionary) -> void:
 const EMP_DAUER := 2.0; const EMP_SCHUTZ := 8.0; const HIEB := 0.34      # Sekunden (Nico, MX-W11: 3 = a)
 const HIEB_VON := 0.28; const HIEB_BIS := 0.72      # Teil des Hiebs, in dem die Klinge schneidet und den Schweif zieht
 # Drehung des Unterarms im Hieb (seitlich, hoch), t = 0..1. Beginnt und endet in Ruhe, damit der Arm nie springt
+static var HIEB_AUS := Vector2(-1.0, 0.35)      # Ausholen
+static var HIEB_DURCH := Vector2(1.15, -0.75)      # Ende des Schwerthiebs: nach innen und unten (Bogenmass)
 static func hiebwinkel(t: float) -> Vector2:
-	var aus := Vector2(-1.0, 0.35); var durch := Vector2(1.15, -0.75)
+	var aus := HIEB_AUS; var durch := HIEB_DURCH
 	if t < HIEB_VON: return aus * smoothstep(0.0, HIEB_VON, t)
 	if t < HIEB_BIS: return aus.lerp(durch, (t - HIEB_VON) / (HIEB_BIS - HIEB_VON))
 	return durch * (1.0 - smoothstep(HIEB_BIS, 1.0, t))
@@ -379,7 +383,10 @@ func bewegen(dt: float, ziel: Vector3) -> void:
 		elif offen > 0.0 or aus > 0.0 or gelaehmt > 0.0 or tot: soll = R.basis * Basis(Vector3.RIGHT, -0.75); ausgerichtet[i] = false
 		else:
 			var d := (zl - E)
-			if d.length() > 0.5:
+			if d.length() > 0.5:      # Arme heben und senken sich nur so weit, dass die Waffe frei bleibt (MX-W15); der Schuss fliegt trotzdem zum Ziel
+				var dl := R.basis.orthonormalized().inverse() * d; var hz := Vector2(dl.x, dl.z).length(); var el := clampf(atan2(dl.y, hz), -ARM_NICK.x, ARM_NICK.y)
+				var az := clampf(atan2(dl.x * x, -dl.z), -ARM_GIER.x, ARM_GIER.y)      # zur Seite: nach innen (x) und aussen (y)
+				dl = Vector3(sin(az) * x * cos(el), sin(el), -cos(az) * cos(el)); d = R.basis.orthonormalized() * dl
 				var q := Basis.looking_at(d.normalized(), Vector3.UP); var wi := (-R.basis.z).angle_to(d)
 				if wi < 1.05: soll = q
 				else: soll = Basis(Quaternion(R.basis.orthonormalized()).slerp(Quaternion(q), 1.05 / wi))
