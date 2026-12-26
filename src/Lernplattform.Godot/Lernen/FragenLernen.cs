@@ -193,7 +193,7 @@ internal sealed partial class FragenLernen : ScrollContainer
             AppStil.Schrift(k, AppStil.Normal, false);
             // App: der Rand der gewaehlten Pille ist auf dem Verlauf nicht zu sehen (Bildvergleich); Hoehe 31 wie die App (Text 17
             // aufgerundet, Innenabstand 6, Rand 1; EE-W5 Punkt 4: vorher 6 + 1 als Ausgleich der gerundeten Texthoehe 16)
-            var kasten = AppStil.Kasten(aktiv ? Colors.Transparent : F("card_alt"), aktiv ? Colors.Transparent : F("border"), 1, 16, 14, 6);
+            var kasten = AppStil.PillenKasten(AppStil.Kasten(aktiv ? Colors.Transparent : F("card_alt"), aktiv ? Colors.Transparent : F("border"), 1, 16, 14, 6));
             AppStil.Flaechen(k, kasten);
             AppStil.SchriftFarbe(k, F(aktiv ? "on_accent" : "text_dim"));
             if (aktiv)

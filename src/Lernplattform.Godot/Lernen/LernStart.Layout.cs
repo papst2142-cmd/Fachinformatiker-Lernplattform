@@ -1,5 +1,6 @@
 using System.Globalization;
 using Godot;
+using Lernplattform.Core.Hilfe;
 using Lernplattform.GodotLernen.Seiten;
 using Lernplattform.GodotTeil;
 
@@ -156,6 +157,25 @@ public partial class LernStart
             await SeitenGeladen(wahl);
             await LayoutPruefen(id, rahmen);
             geprueft++;
+        }
+        // U2 (GU 70): Rundgang (alle fuenf Seiten) wie "Rundgang starten" der Hilfe, als Probe (speichert nichts)
+        t0 = SeitStart;
+        if (RundgangEbene.Probe(this, _palette) is { } rundgang)
+        {
+            await Bild();
+            Messpunkt("rundgang_zeigen", SeitStart - t0);
+            for (var i = 0; i < RundgangAblauf.Anzahl; i++)
+            {
+                rundgang.Springen(i);
+                await Bild();
+                await LayoutPruefen("rundgang_" + (i + 1), rundgang.Karte);
+            }
+            rundgang.Ueberspringen();
+            geprueft++;
+        }
+        else
+        {
+            offen.Add("rundgang");
         }
         GD.Print($"LERNPROBE seiten geprueft={geprueft} offen={offen.Count} {string.Join(",", offen)}");
         GD.Print($"LERNPROBE layout fertig funde={_layoutFunde}");

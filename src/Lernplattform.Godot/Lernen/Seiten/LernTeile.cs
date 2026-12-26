@@ -209,7 +209,7 @@ internal sealed partial class PillenReihe : MarginContainer
         foreach (var (w, k, v) in _pillen)
         {
             var aktiv = w == wert;
-            AppStil.Flaechen(k, AppStil.Kasten(aktiv ? Colors.Transparent : AppStil.F(_p, "card_alt"), aktiv ? Colors.Transparent : AppStil.F(_p, "border"), 1, 16, 14, 6));
+            AppStil.Flaechen(k, AppStil.PillenKasten(AppStil.Kasten(aktiv ? Colors.Transparent : AppStil.F(_p, "card_alt"), aktiv ? Colors.Transparent : AppStil.F(_p, "border"), 1, 16, 14, 6)));
             AppStil.SchriftFarbe(k, AppStil.F(_p, aktiv ? "on_accent" : "text_dim"));
             v.Visible = aktiv;
         }
