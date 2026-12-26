@@ -342,8 +342,13 @@ public static class Einzelstart
     /// <summary>
     /// claim: beim Start vor allem anderen. true = normal starten, false = ein laufendes Programm wurde
     /// nach vorn geholt, still beenden.
+    /// <paramref name="nachDaSofortEnden"/> (Eine Engine, Weisung EE-W27 Frage 1 = b, nur der Starter des neuen Wegs): nach "da"
+    /// sofort still beenden, ohne das Sicherheitsnetz von <paramref name="antwortSekunden"/>; dort antwortet das Godot-Programm
+    /// beim Schliessen immer "endet", der Fall "endet gerade doch" braucht das Netz nicht. Ohne Antwort greift das Netz weiter.
+    /// Die heutige App ruft ohne den Schalter auf und bleibt unveraendert (EE-W23).
     /// </summary>
-    public static bool Beanspruchen(string? ordner = null, double? antwortSekunden = null, double? sperrSekunden = null, string version = "")
+    public static bool Beanspruchen(string? ordner = null, double? antwortSekunden = null, double? sperrSekunden = null, string version = "",
+        bool nachDaSofortEnden = false)
     {
         lock (Sperre)
         {
@@ -365,7 +370,7 @@ public static class Einzelstart
             }
             catch (Belegt)
             {
-                var ergebnis = ZweiterStart(ordner, antwort, sperre);
+                var ergebnis = ZweiterStart(ordner, antwort, sperre, nachDaSofortEnden);
                 if (ergebnis.Beenden)
                 {
                     return false;
@@ -392,7 +397,8 @@ public static class Einzelstart
     }
 
     /// <summary>_second_start: die Sperre ist belegt. Ergebnis: beenden, die Sperre oder null (ohne Sperre starten).</summary>
-    private static (bool Beenden, FileStream? Sperre) ZweiterStart(string ordner, double antwortSekunden, double sperrSekunden)
+    private static (bool Beenden, FileStream? Sperre) ZweiterStart(string ordner, double antwortSekunden, double sperrSekunden,
+        bool nachDaSofortEnden)
     {
         var token = Environment.ProcessId.ToString(CultureInfo.InvariantCulture) + "-"
             + DateTimeOffset.UtcNow.ToUnixTimeMilliseconds().ToString(CultureInfo.InvariantCulture);
@@ -413,6 +419,10 @@ public static class Einzelstart
             if (spaet == AntwortDa)
             {
                 LetzteAntwort = spaet;
+                if (nachDaSofortEnden)
+                {
+                    return (true, null);
+                }
                 var frei = SperreWarten(ordner, antwortSekunden);
                 return frei is not null ? (false, frei) : (true, null);
             }
@@ -427,6 +437,10 @@ public static class Einzelstart
         Entfernen(signal);
         if (antwort == AntwortDa)
         {
+            if (nachDaSofortEnden)
+            {
+                return (true, null);
+            }
             // Sicherheitsnetz: endet das laufende Programm gerade doch (Update), ist die Sperre gleich frei
             var frei = SperreWarten(ordner, antwortSekunden);
             return frei is not null ? (false, frei) : (true, null);

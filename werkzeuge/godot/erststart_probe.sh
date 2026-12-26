@@ -6,7 +6,7 @@
 #   app:  heutige Avalonia-App (Lernplattform.exe = Fenster-Programm)
 #   neu:  Starter ohne Fenster (Lernplattform.exe) startet das Godot-Programm (Spiel.exe = Fenster-Programm)
 # Je Runde frisch installiert (eigene Probe-Kennung je Weg), erster Start durch Setup, danach ein zweiter (warmer) Start, dann
-# deinstalliert. 3 Runden, Reihenfolge je Runde gewechselt. Alle Einzelwerte und je Weg kleinster/Median/groesster Wert.
+# deinstalliert. 6 Runden (EE-W27: mehr Runden), Reihenfolge je Runde gewechselt. Alle Einzelwerte und je Weg kleinster/Median/groesster Wert.
 # Gegenprobe zur Vermutung Virenschutz: je Runde eine NEUE Programmdatei (Kopie von whoami.exe mit angehaengten Zufallsbytes,
 # also unbekannter Inhalt) zweimal starten; ist der erste Aufruf deutlich langsamer als der zweite, kostet jede neue Datei beim
 # ersten Start Zeit, unabhaengig vom Programm. Nur Probe in der CI, nichts wird ausgeliefert. Keine Grenze (Werte an Chat/Nico).
@@ -24,6 +24,15 @@ fehler() { echo "FEHLER: $1"; exit 1; }
 # sichtbares Hauptfenster hat; Ausgabe "FENSTER ms=<seit Prozessstart Lernplattform.exe>" oder "FENSTER fehlt".
 cat > "$ARB/fenster.ps1" <<'PS'
 param([string]$Fenster, [int]$Sekunden, [string]$NachPid = "0")
+Add-Type -AssemblyName System.Drawing
+Add-Type @"
+using System; using System.Runtime.InteropServices;
+public static class Fensterbild {
+  [StructLayout(LayoutKind.Sequential)] public struct RECT { public int L; public int O; public int R; public int U; }
+  [DllImport("user32.dll")] public static extern bool GetWindowRect(IntPtr h, out RECT r);
+  [DllImport("user32.dll")] public static extern bool PrintWindow(IntPtr h, IntPtr dc, uint flags);
+}
+"@
 $ende = (Get-Date).AddSeconds($Sekunden)
 while ((Get-Date) -lt $ende) {
   $s = Get-Process -Name Lernplattform -ErrorAction SilentlyContinue | Where-Object { $_.Id -ne [int]$NachPid } | Sort-Object StartTime | Select-Object -First 1
@@ -32,7 +41,29 @@ while ((Get-Date) -lt $ende) {
   if ($s) { $f = Get-Process -Name $Fenster -ErrorAction SilentlyContinue | Where-Object { $_.MainWindowHandle -ne 0 -and $_.StartTime -ge $s.StartTime } | Select-Object -First 1 }
   if ($s -and $f) {
     $ms = [int]((Get-Date) - $s.StartTime).TotalMilliseconds
-    "FENSTER ms=$ms pid=$($s.Id)"
+    # Weisung EE-W27: "erstes fertiges Bild" in beiden Wegen gleich gemessen, von aussen und ohne Code im Programm: der Inhalt
+    # des Fensters (PrintWindow, 32x18 Punkte) wird im 50-ms-Takt gelesen; fertig ist das Bild bei der letzten Aenderung, nach
+    # der es 3 s gleich bleibt. Aendert es sich nach 20 s noch, heisst das "unruhig" (kein Wert).
+    $bild = "BILD unruhig"
+    try {
+      $h = $f.MainWindowHandle; $r = New-Object Fensterbild+RECT
+      $letzt = ""; $zuletzt = Get-Date; $wechsel = 0; $bende = (Get-Date).AddSeconds(20)
+      while ((Get-Date) -lt $bende) {
+        $jetzt = Get-Date
+        [void][Fensterbild]::GetWindowRect($h, [ref]$r); $w = $r.R - $r.L; $hh = $r.U - $r.O
+        if ($w -gt 0 -and $hh -gt 0) {
+          $bmp = New-Object System.Drawing.Bitmap $w, $hh; $g = [System.Drawing.Graphics]::FromImage($bmp); $dc = $g.GetHdc()
+          [void][Fensterbild]::PrintWindow($h, $dc, 2); $g.ReleaseHdc($dc); $g.Dispose()
+          $sb = New-Object System.Text.StringBuilder
+          for ($y = 0; $y -lt 18; $y++) { for ($x = 0; $x -lt 32; $x++) { [void]$sb.Append($bmp.GetPixel([int](($x + 0.5) * $w / 32), [int](($y + 0.5) * $hh / 18)).ToArgb()) } }
+          $bmp.Dispose(); $neu = $sb.ToString()
+          if ($neu -ne $letzt) { $letzt = $neu; $zuletzt = $jetzt; $wechsel++ }
+          elseif (($jetzt - $zuletzt).TotalSeconds -ge 3) { $bild = "BILD bild_ms=$([int]($zuletzt - $s.StartTime).TotalMilliseconds) wechsel=$wechsel"; break }
+        }
+        Start-Sleep -Milliseconds 50
+      }
+    } catch { $bild = "BILD fehler=$($_.Exception.GetType().Name)" }
+    "FENSTER ms=$ms pid=$($s.Id) $bild"
     exit 0
   }
   Start-Sleep -Milliseconds 50
@@ -53,7 +84,7 @@ for weg in app neu; do
     -o "$ARB/feed_$weg" > "$ARB/pack_$weg.log" 2>&1 || { tail -n 30 "$ARB/pack_$weg.log"; fehler "vpk pack $weg"; }
 done
 
-for runde in 1 2 3; do
+for runde in 1 2 3 4 5 6; do
   if [ $((runde % 2)) -eq 1 ]; then wege="app neu"; else wege="neu app"; fi
   for weg in $wege; do
     id="Fachinformatiker-Lernplattform-U1Erst-$weg"; inst="$(cygpath -u "$LOCALAPPDATA")/$id"
@@ -77,13 +108,16 @@ for runde in 1 2 3; do
       powershell -NoProfile -Command 'Get-Process -Name Lernplattform,Spiel -ErrorAction SilentlyContinue | ForEach-Object { "PROZESS " + $_.ProcessName + " pid=" + $_.Id + " fenster=" + $_.MainWindowHandle + " titel=" + $_.MainWindowTitle }' | tr -d '\r' || true
       tail -n 20 "$(cygpath -u "$APPDATA")/Fachinformatiker-Lernplattform/fehler.log" 2>/dev/null | tr -d '\r' | sed 's/^/FEHLERLOG /' || echo "FEHLERLOG (keine Datei)"
     fi
-    echo "$erst" | grep -oE "ms=[0-9]+" | cut -d= -f2 >> "$ARB/erst_$weg.txt" || true
+    echo "$erst" | grep -oE " ms=[0-9]+" | cut -d= -f2 >> "$ARB/erst_$weg.txt" || true
+    echo "$erst" | grep -oE "bild_ms=[0-9]+" | cut -d= -f2 >> "$ARB/erstbild_$weg.txt" || true
     sleep 3; alles_beenden
     fenster_uhr $fenster > "$ARB/uhr.txt" & uhr=$!
-    sleep 1; "$inst/current/Lernplattform.exe" > /dev/null 2>&1 &
+    # die Uhr laedt Add-Type (C#-Uebersetzung, ~1-2 s): erst danach starten, sonst misst sie zu spaet
+    sleep 4; "$inst/current/Lernplattform.exe" > /dev/null 2>&1 &
     wait $uhr || true; warm=$(cat "$ARB/uhr.txt")
     echo "WARMSTART $weg runde=$runde $warm"
-    echo "$warm" | grep -oE "ms=[0-9]+" | cut -d= -f2 >> "$ARB/warm_$weg.txt" || true
+    echo "$warm" | grep -oE " ms=[0-9]+" | cut -d= -f2 >> "$ARB/warm_$weg.txt" || true
+    echo "$warm" | grep -oE "bild_ms=[0-9]+" | cut -d= -f2 >> "$ARB/warmbild_$weg.txt" || true
     sleep 3; alles_beenden
     "$inst/Update.exe" --silent uninstall > /dev/null 2>&1 || echo "Update.exe uninstall $weg Rueckgabe $?"
     for _ in $(seq 1 30); do [ -e "$inst/current/Lernplattform.exe" ] || break; sleep 2; done
@@ -101,7 +135,7 @@ for runde in 1 2 3; do
   echo "NEUE-DATEI runde=$runde erster_ms=$a zweiter_ms=$b"
 done
 
-for art in erst warm; do
+for art in erst warm erstbild warmbild; do
   for weg in app neu; do
     [ -s "$ARB/${art}_$weg.txt" ] || continue
     sort -n "$ARB/${art}_$weg.txt" | awk -v a="$art" -v w="$weg" '{v[NR]=$1; l=l" "$1} END {printf "REIHE %s %s n=%d min=%d median=%d max=%d alle:%s\n", a, w, NR, v[1], v[int((NR+1)/2)], v[NR], l}'

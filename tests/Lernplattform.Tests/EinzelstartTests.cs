@@ -285,6 +285,36 @@ public sealed class EinzelstartTests : IDisposable
         }
     }
 
+    /// <summary>
+    /// EE-W27 Frage 1 = b: mit <c>nachDaSofortEnden</c> (Starter des neuen Wegs) endet der zweite Start nach "da" sofort, ohne das
+    /// Sicherheitsnetz (hier 3 s). Gegenprobe im selben Test: ohne den Schalter (heutige App) wartet er das Netz weiter ganz ab.
+    /// </summary>
+    [Fact]
+    public void NachDaSofortEnden_OhneSicherheitsnetz_GegenprobeMitNetz()
+    {
+        using var halter = EinzelstartProbe.Halten(_ordner.Pfad);
+        try
+        {
+            var uhr = Stopwatch.StartNew();
+            Assert.False(Einzelstart.Beanspruchen(_ordner.Pfad, 3, 25, nachDaSofortEnden: true));
+            var sofort = uhr.Elapsed;
+            Assert.Equal(Einzelstart.AntwortDa, Einzelstart.LetzteAntwort);
+            uhr.Restart();
+            Assert.False(Einzelstart.Beanspruchen(_ordner.Pfad, 3, 25));
+            var mitNetz = uhr.Elapsed;
+            Assert.Equal(Einzelstart.AntwortDa, Einzelstart.LetzteAntwort);
+            Assert.True(mitNetz >= TimeSpan.FromSeconds(3), "Gegenprobe: ohne Schalter wartet das Netz 3 s, war " + mitNetz);
+            Assert.True(sofort < TimeSpan.FromSeconds(3), "nach da sofort: " + sofort);
+            Assert.True(sofort + TimeSpan.FromSeconds(2) < mitNetz, "sofort " + sofort + " gegen mit Netz " + mitNetz);
+            Assert.False(Einzelstart.Gesperrt);
+        }
+        finally
+        {
+            halter.Kill(true);
+            halter.WaitForExit();
+        }
+    }
+
     [Fact]
     public void AlteSignaleWerdenAufgeraeumt()
     {

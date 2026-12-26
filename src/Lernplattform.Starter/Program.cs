@@ -38,7 +38,8 @@ internal static class Program
         var auto = Environment.GetEnvironmentVariable("LERNPLATTFORM_MESSUNG_AUTO") == "1";
         if (!auto && Einzelstart.Unterstuetzt())
         {
-            var erster = Einzelstart.Beanspruchen(version: version);
+            // EE-W27 Frage 1 = b: nach "da" sofort enden (das Godot-Programm antwortet beim Schliessen "endet")
+            var erster = Einzelstart.Beanspruchen(version: version, nachDaSofortEnden: true);
             // fuer die Probe: welche Antwort ein zweiter Start bekam (da = still enden, endet = auf die Sperre warten)
             Zeile(probe, "STARTER Einzelstart antwort=" + (Einzelstart.LetzteAntwort ?? "frei") + " sperre="
                 + (Einzelstart.Gesperrt ? "ja" : "nein"));
