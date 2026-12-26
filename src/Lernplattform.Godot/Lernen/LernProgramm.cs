@@ -29,6 +29,10 @@ internal static class LernProgramm
         GodotEnde.VorDemEnde += Beenden;
         // U5 (GU 69): Entfernen eines Pakets gesperrt, solange die Figur in seiner Stadt ist (wie SpielStart.EntfernenSperre der App)
         PaketDienst.SpielSperre = SpielTeil.Sperre;
+        // U4 (EE-W33): Abgleich wie AbgleichDienst der App; Ergebnis auf den Faden der Oberflaeche, in jeder Probe (Schalter nach "--")
+        // ohne Netz wie der Start ohne Bedienung der App
+        AbgleichDienst.Faden = aktion => Callable.From(aktion).CallDeferred();
+        AbgleichDienst.AusFuerProben = ProbeArgumente.Lesen().Length > 0;
         GD.Print("LERNPROGRAMM schreibend datenordner=" + Core.Daten.Ablage.Datenordner() + " sicht=" + Zustand.Sicht);
         // Probe der CI (werkzeuge/godot/sicherung_probe.sh): dieselbe Sicherung wie die App (Zustand.SicherungsProbe), danach Ende
         if (System.Environment.GetEnvironmentVariable("LERNPLATTFORM_SICHERUNG_PROBE") is { Length: > 0 } probe)

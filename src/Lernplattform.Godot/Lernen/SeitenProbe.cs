@@ -46,6 +46,23 @@ internal static class SeitenProbe
                 h.Oeffnen("lernen");
             }
         }
+        if (_zusatz.StartsWith("auf=", StringComparison.Ordinal) || _zusatz == "alle")
+        {
+            foreach (var o in AlleSeiten(rahmen).OfType<OptionenSeite>())
+            {
+                if (_zusatz == "alle")
+                {
+                    o.AllesAufklappen();
+                }
+                else
+                {
+                    foreach (var id in _zusatz[4..].Split('|')[0].Split('+'))
+                    {
+                        o.OeffneBereich(id, false);
+                    }
+                }
+            }
+        }
         if (_zusatz.StartsWith("such=", StringComparison.Ordinal))
         {
             foreach (var s in AlleSeiten(rahmen).OfType<SucheSeite>())
@@ -59,7 +76,7 @@ internal static class SeitenProbe
         }
         for (var i = 0; i < 20; i++)
         {
-            if (i == 5 && _zusatz == "unten" && AlleSeiten(rahmen).OfType<ScrollContainer>().FirstOrDefault(s => s.GetParent() is not ScrollContainer && s.IsVisibleInTree() && s.HorizontalScrollMode == ScrollContainer.ScrollMode.Disabled && s is not null && s.Size.X > 300) is { } rolle)
+            if (i == 5 && (_zusatz == "unten" || _zusatz.EndsWith("|unten", StringComparison.Ordinal)) && AlleSeiten(rahmen).OfType<ScrollContainer>().FirstOrDefault(s => s.GetParent() is not ScrollContainer && s.IsVisibleInTree() && s.HorizontalScrollMode == ScrollContainer.ScrollMode.Disabled && s is not null && s.Size.X > 300) is { } rolle)
             {
                 rolle.ScrollVertical = (int)rolle.GetVScrollBar().MaxValue;
             }

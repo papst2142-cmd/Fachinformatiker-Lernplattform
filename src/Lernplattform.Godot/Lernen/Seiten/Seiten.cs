@@ -91,6 +91,9 @@ internal sealed class Seitenwahl
             case NotizblockSeite n when gebaut:
                 n.Gezeigt();
                 break;
+            case OptionenSeite o:
+                o.Gezeigt();
+                break;
             case SucheSeite s:
                 s.Fokus();
                 break;
@@ -182,6 +185,7 @@ internal sealed class Seitenwahl
             "search" => new SucheSeite(_p, TrefferOeffnen),
             "progress" => new FortschrittSeite(_p, JetztUebenAsync),
             "notebook" => new NotizblockSeite(_p, NotizblockUeben),
+            "settings" => new OptionenSeite(_p),
             _ => null,
         };
         if (seite is not null)

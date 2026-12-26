@@ -61,11 +61,12 @@ internal static class LernTeile
     });
 
     /// <summary>LernTeile.Themenliste der App: Aufklappliste mindestens 260 breit, card_alt, Rand 1 (60 % text), Ecken 4.</summary>
-    public static OptionButton Themenliste(Palette p, string name)
+    /// <param name="fluent">Flaeche wie die Fluent-ComboBox ohne eigene Farbe (Optionen > Rahmenplan, <see cref="FluentFlaeche"/>).</param>
+    public static OptionButton Themenliste(Palette p, string name, bool fluent = false)
     {
         var liste = new OptionButton { CustomMinimumSize = new Vector2(260, 32), SizeFlagsHorizontal = Control.SizeFlags.ShrinkBegin, AccessibilityName = name };
         var rand = p.Hell ? new Color(0, 0, 0, 0.6f) : new Color(1, 1, 1, 0.6f);
-        AppStil.Flaechen(liste, AppStil.Kasten(AppStil.F(p, "card_alt"), rand, 1, 4, 11, 5));
+        AppStil.Flaechen(liste, AppStil.Kasten(fluent ? FluentFlaeche(p) : AppStil.F(p, "card_alt"), rand, 1, 4, 11, 5));
         AppStil.SchriftFarbe(liste, AppStil.F(p, "text"));
         AppStil.Schrift(liste, AppStil.Normal, false);
         var t = AppStil.F(p, "text").ToHtml(false);
@@ -80,12 +81,13 @@ internal static class LernTeile
     /// Einzeiliges Feld der App (Fluent-TextBox, Notizblock-Suche): card_alt, Rand 1 (60 % text wie die Themenliste), Ecken 4, Innenabstand
     /// 10/5, Hoehe 32, Schrift Normal; links ausgerichtet, so breit wie Platzhalter oder Text (mindestens, hoechstens), im Fokus Rand 2 Akzent.
     /// </summary>
-    public static LineEdit Feld(Palette p, string platzhalter, int mindestens, int hoechstens)
+    /// <param name="fluent">Flaeche wie die Fluent-TextBox ohne eigene Farbe (Optionen, <see cref="FluentFlaeche"/>).</param>
+    public static LineEdit Feld(Palette p, string platzhalter, int mindestens, int hoechstens, bool fluent = false)
     {
         var feld = new LineEdit { PlaceholderText = platzhalter, AccessibilityName = platzhalter, SizeFlagsHorizontal = Control.SizeFlags.ShrinkBegin };
         AppStil.Schrift(feld, AppStil.Normal, false);
         var rand = p.Hell ? new Color(0, 0, 0, 0.6f) : new Color(1, 1, 1, 0.6f);
-        var normal = AppStil.Kasten(AppStil.F(p, "card_alt"), rand, 1, 4, 10, 5);
+        var normal = AppStil.Kasten(fluent ? FluentFlaeche(p) : AppStil.F(p, "card_alt"), rand, 1, 4, 10, 5);
         feld.AddThemeStyleboxOverride("normal", normal);
         feld.AddThemeStyleboxOverride("read_only", normal);
         feld.AddThemeStyleboxOverride("focus", AppStil.Kasten(p.Hell ? Colors.White : Colors.Black, AppStil.Akzent(), 2, 4, 9, 4));
@@ -104,6 +106,9 @@ internal static class LernTeile
         Breite();
         return feld;
     }
+
+    /// <summary>Flaeche einer Fluent-TextBox ohne eigene Farbe, am Bild der App gemessen: hell 70 % Weiss, dunkel 40 % Schwarz ueber dem Grund.</summary>
+    public static Color FluentFlaeche(Palette p) => p.Hell ? new Color(1, 1, 1, 0.7f) : new Color(0, 0, 0, 0.4f);
 
     /// <summary>ProgressBar der App (Hoehe 6): Spur card_hi, Fuellung in der Farbe.</summary>
     public static void Balken(ProgressBar balken, Palette p, string farbe)

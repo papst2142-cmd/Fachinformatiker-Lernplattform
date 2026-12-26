@@ -40,6 +40,7 @@
     <Compile Include="..\Lernplattform.App\Spiel\SoundFlowLeser.cs" Link="Ton\SoundFlowLeser.cs" />
     <Compile Include="..\Lernplattform.App\Programm\Zustand.cs" Link="Lernen\App\Zustand.cs" />
     <Compile Include="..\Lernplattform.App\Programm\PaketDienst.cs" Link="Lernen\App\PaketDienst.cs" />
+    <Compile Include="..\Lernplattform.App\Programm\AbgleichDienst.cs" Link="Lernen\App\AbgleichDienst.cs" />
     <Compile Include="..\Lernplattform.App\Aktualisierung\Aktualisierung.cs" Link="Lernen\App\Aktualisierung.cs" />
     <Compile Include="..\Lernplattform.App\Programm\Messpunktdienst.cs" Link="Lernen\App\Messpunktdienst.cs" />
   </ItemGroup>
