@@ -13,8 +13,14 @@
 set -Eeuo pipefail
 trap 'echo "FEHLER: Abbruch in Zeile $LINENO (Rueckgabe $?): $BASH_COMMAND"' ERR
 EXPORT="$1"; STARTER="$2"; APP="$3"; ARB="$4"
-# EE-W28 Punkt 3: optional derselbe Export mit getrenntem Paket (Spiel.exe + Spiel.pck) als dritter Weg "pck"
-EXPORT_PCK="${5:-}"; WEGE="app neu"; [ -z "$EXPORT_PCK" ] || { [ -f "$EXPORT_PCK/Spiel.pck" ] || { echo "FEHLER: $EXPORT_PCK/Spiel.pck fehlt"; exit 1; }; WEGE="app neu pck"; }
+# EE-W29 Punkt 1: der Export liefert getrennt aus (Spiel.exe + Spiel.pck). Optional derselbe Export eingebettet als Weg
+# "eingebettet" (Gegenprobe). EE-W29 Punkt 3: Weg "appstarter" = derselbe kleine Starter startet die heutige App
+# (unter app/, Programmdatei dort Spiel.exe; Schalter LERNPLATTFORM_STARTER_ZIEL nur mit Probe-Datei; Starter ohne eigene
+# Sperre, die App nimmt ihre wie bisher). Zeigt, ob der Anteil von
+# Process.Start beim ersten Start am Godot-Programm liegt oder an jedem neu installierten Programm hinter dem Starter.
+EXPORT_EIN="${5:-}"; WEGE="app neu appstarter"
+[ -f "$EXPORT/Spiel.pck" ] || { echo "FEHLER: $EXPORT/Spiel.pck fehlt (getrennt ausgeliefert)"; exit 1; }
+[ -z "$EXPORT_EIN" ] || { [ ! -e "$EXPORT_EIN/Spiel.pck" ] || { echo "FEHLER: $EXPORT_EIN ist nicht eingebettet"; exit 1; }; WEGE="$WEGE eingebettet"; }
 # EE-W28 Punkt 3: leere Update-Quelle, sonst findet die als 0.0.1 installierte App nach 3 s ein Update (wechsel=3)
 mkdir -p "$4/leere_quelle"; export LERNPLATTFORM_UPDATE_QUELLE="$(cygpath -w "$4/leere_quelle")"
 [ "${CI:-}" = "true" ] || { echo "FEHLER: die Probe installiert Programme und laeuft nur in der CI (CI=true)"; exit 1; }
@@ -96,6 +102,7 @@ godot_bild() {
   local phasen; phasen=$(awk -v se="$se" '/^STARTER args=/ {for(i=1;i<=NF;i++) if($i ~ /^ms=/) {split($i,a,"="); printf "starter_main=%s ", a[2]}}
     /^STARTER Einzelstart antwort/ {for(i=1;i<=NF;i++) if($i ~ /^ms=/) {split($i,a,"="); printf "einzelstart=%s ", a[2]}}
     /^STARTER Velopack-Schritt/ {printf "velopack_schritt "}
+    /^STARTER vor Process.Start/ {for(i=1;i<=NF;i++) if($i ~ /^ms=/) {split($i,a,"="); printf "vor_start=%s ", a[2]}}
     /^STARTER spiel gestartet/ {for(i=1;i<=NF;i++) if($i ~ /^ms=/) {split($i,a,"="); printf "spiel_gestartet=%s ", a[2]}}
     /^HAKEN/ {for(i=1;i<=NF;i++) if($i ~ /^ms=/) {split($i,a,"="); printf "haken_seit_godot=%s ", a[2]}}
     /^BEREIT/ {for(i=1;i<=NF;i++) if($i ~ /^epoch=/ && se != "") {split($i,a,"="); printf "bereit=%d ", a[2]-se}}' "$datei" 2>/dev/null || true)
@@ -109,7 +116,15 @@ echo "VIRENSCHUTZ $(powershell -NoProfile -Command '(Get-MpComputerStatus).RealT
 # zwei Pakete je Weg (eigene Kennung, damit nichts vom anderen Weg liegen bleibt)
 for weg in $WEGE; do
   pub="$ARB/pub_$weg"; rm -rf "$pub"; mkdir -p "$pub"
-  if [ $weg = app ]; then cp -r "$APP"/. "$pub/"; elif [ $weg = pck ]; then cp -r "$EXPORT_PCK"/. "$pub/"; cp -r "$STARTER"/. "$pub/"; else cp -r "$EXPORT"/. "$pub/"; cp -r "$STARTER"/. "$pub/"; fi
+  case $weg in
+    app) cp -r "$APP"/. "$pub/" ;;
+    eingebettet) cp -r "$EXPORT_EIN"/. "$pub/"; cp -r "$STARTER"/. "$pub/" ;;
+    # Starter wie im Weg neu, unter app/ die heutige App (eigener Ordner: beide heissen Lernplattform.dll); ihre Programmdatei
+    # heisst dort Spiel.exe, damit die Fenster-Uhr Starter und Fenster-Programm trennt (die .NET-Programmdatei traegt den
+    # Namen ihrer Lernplattform.dll in sich und laeuft umbenannt gleich)
+    appstarter) mkdir -p "$pub/app"; cp -r "$APP"/. "$pub/app/"; mv "$pub/app/Lernplattform.exe" "$pub/app/Spiel.exe"; cp -r "$STARTER"/. "$pub/" ;;
+    *) cp -r "$EXPORT"/. "$pub/"; cp -r "$STARTER"/. "$pub/" ;;
+  esac
   vpk pack -u "Fachinformatiker-Lernplattform-U1Erst-$weg" -v 0.0.1 -p "$pub" -e Lernplattform.exe --packTitle "Lernplattform U1-Erststart" \
     -o "$ARB/feed_$weg" > "$ARB/pack_$weg.log" 2>&1 || { tail -n 30 "$ARB/pack_$weg.log"; fehler "vpk pack $weg"; }
 done
@@ -119,6 +134,7 @@ for runde in 1 2 3 4 5 6; do
   for weg in $wege; do
     id="Fachinformatiker-Lernplattform-U1Erst-$weg"; inst="$(cygpath -u "$LOCALAPPDATA")/$id"
     [ $weg = app ] && fenster=Lernplattform || fenster=Spiel
+    if [ $weg = appstarter ]; then export LERNPLATTFORM_STARTER_ZIEL='app\Spiel.exe'; else unset LERNPLATTFORM_STARTER_ZIEL; fi
     [ ! -e "$inst" ] || fehler "$inst gibt es schon (keine frische Installation)"
     bprobe="$ARB/bild_${weg}_${runde}_erst.txt"; rm -f "$bprobe"
     export LERNPLATTFORM_BILD_PROBE="$(cygpath -w "$bprobe")" LERNPLATTFORM_STARTER_PROBE="$(cygpath -w "$bprobe")" LERNPLATTFORM_HAKEN_PROBE="$(cygpath -w "$bprobe")"

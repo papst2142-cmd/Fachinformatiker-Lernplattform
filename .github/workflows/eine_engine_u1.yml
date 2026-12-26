@@ -63,17 +63,18 @@ jobs:
           bash werkzeuge/godot/export.sh linux ausgabe/u1/linux
           bash werkzeuge/godot/export.sh windows ausgabe/u1/windows
           test -f ausgabe/u1/windows/Spiel.exe
+          test -f ausgabe/u1/windows/Spiel.pck
           test -f ausgabe/u1/windows/data_Lernplattform.Godot_windows_x86_64/Velopack.dll
-          # EE-W28 Punkt 3 (Gegenprobe erster Start): derselbe Export mit getrenntem Paket (embed_pck=false: Spiel.exe klein,
-          # daneben Spiel.pck), nur in dieser Probe; export_presets.cfg im Repo bleibt unveraendert
+          # EE-W29 Punkt 1: Windows liefert jetzt getrennt aus (embed_pck=false: Spiel.exe + Spiel.pck). Gegenprobe erster Start:
+          # derselbe Export mit eingebettetem Paket (embed_pck=true), nur in dieser Probe; export_presets.cfg im Repo bleibt
           cp src/Lernplattform.Godot/export_presets.cfg "$RUNNER_TEMP/presets.bak"
-          awk 'BEGIN{p=0} /^\[preset\.0\]$/{p=1} /^\[preset\.1\]$/{p=0} {if(p && $0=="binary_format/embed_pck=true") print "binary_format/embed_pck=false"; else print}' \
+          awk 'BEGIN{p=0} /^\[preset\.0\]$/{p=1} /^\[preset\.1\]$/{p=0} {if(p && $0=="binary_format/embed_pck=false") print "binary_format/embed_pck=true"; else print}' \
             "$RUNNER_TEMP/presets.bak" > src/Lernplattform.Godot/export_presets.cfg
-          grep -c "embed_pck=false" src/Lernplattform.Godot/export_presets.cfg
-          bash werkzeuge/godot/export.sh windows ausgabe/u1/windows_pck
+          grep -c "embed_pck=true" src/Lernplattform.Godot/export_presets.cfg
+          bash werkzeuge/godot/export.sh windows ausgabe/u1/windows_eingebettet
           cp "$RUNNER_TEMP/presets.bak" src/Lernplattform.Godot/export_presets.cfg
-          test -f ausgabe/u1/windows_pck/Spiel.pck
-          ls -l ausgabe/u1/windows/Spiel.exe ausgabe/u1/windows_pck/Spiel.exe ausgabe/u1/windows_pck/Spiel.pck
+          test ! -f ausgabe/u1/windows_eingebettet/Spiel.pck
+          ls -l ausgabe/u1/windows/Spiel.exe ausgabe/u1/windows/Spiel.pck ausgabe/u1/windows_eingebettet/Spiel.exe
       - name: M1 Linux (10 Laeufe, normaler Start und --veloapp-install)
         run: |
           set -euo pipefail
@@ -90,8 +91,8 @@ jobs:
           retention-days: 3
       - uses: actions/upload-artifact@v7
         with:
-          name: u1-export-windows-pck
-          path: ausgabe/u1/windows_pck/
+          name: u1-export-windows-eingebettet
+          path: ausgabe/u1/windows_eingebettet/
           if-no-files-found: error
           retention-days: 3
 
@@ -180,8 +181,8 @@ jobs:
           path: export
       - uses: actions/download-artifact@v7
         with:
-          name: u1-export-windows-pck
-          path: export_pck
+          name: u1-export-windows-eingebettet
+          path: export_eingebettet
       - name: vpk
         run: dotnet tool install -g vpk --version 1.2.161
       - name: Starter und heutige App bauen
@@ -190,7 +191,7 @@ jobs:
           dotnet publish src/Lernplattform.Starter -c Release -r win-x64 --self-contained -o "$RUNNER_TEMP/starter"
           dotnet publish src/Lernplattform.Desktop -c Release -r win-x64 --self-contained -p:DebugType=none -o "$RUNNER_TEMP/app"
       - name: Erststart-Probe (3 Runden, wechselnde Reihenfolge)
-        run: bash werkzeuge/godot/erststart_probe.sh export "$RUNNER_TEMP/starter" "$RUNNER_TEMP/app" "$RUNNER_TEMP/erst" export_pck
+        run: bash werkzeuge/godot/erststart_probe.sh export "$RUNNER_TEMP/starter" "$RUNNER_TEMP/app" "$RUNNER_TEMP/erst" export_eingebettet
       - name: Reste zeigen und beenden
         if: always()
         timeout-minutes: 3

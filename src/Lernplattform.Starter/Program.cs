@@ -21,6 +21,10 @@ internal static class Program
 {
     public const string ProbeUmgebung = "LERNPLATTFORM_STARTER_PROBE";
 
+    /// <summary>Nur zusammen mit <see cref="ProbeUmgebung"/>: anderes Programm (Pfad unter dem Starter-Ordner) ohne eigene
+    /// Sperre starten (Gegenprobe heutige App ueber den Starter).</summary>
+    public const string ZielUmgebung = "LERNPLATTFORM_STARTER_ZIEL";
+
     public static int Main(string[] args)
     {
         var probe = Environment.GetEnvironmentVariable(ProbeUmgebung);
@@ -36,7 +40,11 @@ internal static class Program
         Fehlerprotokoll.Einrichten(version);
         // wie bisher in Lernplattform.Desktop: der Start ohne Bedienung (Start-Test) ist von der Sperre ausgenommen
         var auto = Environment.GetEnvironmentVariable("LERNPLATTFORM_MESSUNG_AUTO") == "1";
-        if (!auto && Einzelstart.Unterstuetzt())
+        // EE-W29 Punkt 3 (nur Erststart-Probe der CI, Weg "appstarter"): der Starter startet statt Spiel.exe die heutige App
+        // (Pfad unter dem Starter-Ordner). Die App nimmt ihre Sperre selbst; der Starter haelt dann keine (sonst endete die
+        // App als "zweiter Start"). Ohne gesetzte Probe-Datei wirkt der Schalter nie.
+        var ziel = string.IsNullOrEmpty(probe) ? null : Environment.GetEnvironmentVariable(ZielUmgebung);
+        if (!auto && string.IsNullOrEmpty(ziel) && Einzelstart.Unterstuetzt())
         {
             // EE-W27 Frage 1 = b: nach "da" sofort enden (das Godot-Programm antwortet beim Schliessen "endet")
             var erster = Einzelstart.Beanspruchen(version: version, nachDaSofortEnden: true);
@@ -49,7 +57,8 @@ internal static class Program
                 return 0;
             }
         }
-        var spiel = StarterRegel.SpielPfad(AppContext.BaseDirectory, OperatingSystem.IsWindows());
+        var spiel = string.IsNullOrEmpty(ziel) ? StarterRegel.SpielPfad(AppContext.BaseDirectory, OperatingSystem.IsWindows())
+            : Path.GetFullPath(Path.Combine(AppContext.BaseDirectory, ziel));
         var start = new ProcessStartInfo(spiel) { UseShellExecute = false, WorkingDirectory = Path.GetDirectoryName(spiel)! };
         foreach (var a in args)
         {
@@ -62,6 +71,7 @@ internal static class Program
             Loeschen(uebergabe);
             start.Environment[StarterRegel.UebergabeUmgebung] = uebergabe;
         }
+        Zeile(probe, "STARTER vor Process.Start");
         using var prozess = Process.Start(start);
         Zeile(probe, "STARTER spiel gestartet pid=" + (prozess?.Id.ToString(CultureInfo.InvariantCulture) ?? "-"));
         if (prozess is null)

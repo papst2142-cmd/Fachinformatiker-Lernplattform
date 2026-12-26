@@ -150,6 +150,16 @@ case "$WAS" in
     grep -aE "ERROR|WARNING" "$log" | grep -av "include_filter\|exclude_filter\|EditorSettings not" || true
     test -f "$ZIEL/$NAME.exe" || { echo "FEHLER: $NAME.exe fehlt"; bash "$WURZEL/werkzeuge/godot/fehlerzeilen.sh" "$log"; tail -40 "$log"; exit 1; }
     test -f "$ZIEL/data_${PROJEKT}_windows_x86_64/$PROJEKT.dll" || { echo "FEHLER: .NET-Teil von $NAME fehlt"; exit 1; }
+    # EE-W29 Punkt 1 (Nico 26.12.: "zwei Dateien"): das Spiel liefert unter Windows Spiel.exe und Spiel.pck getrennt aus
+    # (embed_pck=false; erster Start schneller). Der Export muss dann Spiel.pck neben Spiel.exe legen; die Erststart-Probe
+    # baut als Gegenprobe denselben Export eingebettet (dann darf keine Spiel.pck dort liegen).
+    if [ "$PROJEKT" = Lernplattform.Godot ]; then
+      if awk '/^\[preset\.0\.options\]$/{p=1;next} /^\[/{p=0} p' export_presets.cfg | grep -qx "binary_format/embed_pck=false"; then
+        test -s "$ZIEL/$NAME.pck" || { echo "FEHLER: $NAME.pck fehlt (embed_pck=false)"; exit 1; }
+      else
+        test ! -e "$ZIEL/$NAME.pck" || { echo "FEHLER: $NAME.pck liegt da, obwohl das Paket eingebettet ist"; exit 1; }
+      fi
+    fi
     # GU-11 Punkt 2: eigene Lieder MP3/FLAC brauchen miniaudio (SoundFlow) im .NET-Teil des Spiels
     if [ "$PROJEKT" = Lernplattform.Godot ]; then test -f "$ZIEL/data_${PROJEKT}_windows_x86_64/miniaudio.dll" || { echo "FEHLER: miniaudio.dll (SoundFlow) fehlt im Spiel"; exit 1; }; fi
     if [ "$PROJEKT" = Lernplattform.Godot ]; then rm -rf "$ZIEL/arkade"; cp -r "$ARKADE" "$ZIEL/arkade"; fi
