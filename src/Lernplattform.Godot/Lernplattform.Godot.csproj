@@ -38,6 +38,10 @@
          gleich Directory.Packages.props wie in Lernplattform.Desktop -->
     <PackageReference Include="Velopack" Version="1.2.161" />
     <Compile Include="..\Lernplattform.App\Spiel\SoundFlowLeser.cs" Link="Ton\SoundFlowLeser.cs" />
+    <Compile Include="..\Lernplattform.App\Programm\Zustand.cs" Link="Lernen\App\Zustand.cs" />
+    <Compile Include="..\Lernplattform.App\Programm\PaketDienst.cs" Link="Lernen\App\PaketDienst.cs" />
+    <Compile Include="..\Lernplattform.App\Aktualisierung\Aktualisierung.cs" Link="Lernen\App\Aktualisierung.cs" />
+    <Compile Include="..\Lernplattform.App\Programm\Messpunktdienst.cs" Link="Lernen\App\Messpunktdienst.cs" />
   </ItemGroup>
   <!-- Quelldateien der Stadt im Programm selbst, gleiche Namen wie in der App (Quelle.cs) -->
   <ItemGroup>

@@ -10,7 +10,7 @@ name: eine_engine_u1
 on:
   push:
     branches: ["claude/project-thread-sm593v"]
-    paths: ["src/Lernplattform.Godot/**", "src/Lernplattform.GodotEngine/**", "werkzeuge/godot/export.sh", "werkzeuge/arkade/arkade.sh", "src/Lernplattform.Starter/**", "werkzeuge/godot/velopack_*.sh", "werkzeuge/godot/erststart_probe.sh", "werkzeuge/godot/u1_android_probe.sh", "werkzeuge/godot/layoutprobe.sh", ".github/workflows/eine_engine_u1.yml"]
+    paths: ["src/Lernplattform.Godot/**", "src/Lernplattform.GodotEngine/**", "werkzeuge/godot/export.sh", "werkzeuge/arkade/arkade.sh", "src/Lernplattform.Starter/**", "werkzeuge/godot/velopack_*.sh", "werkzeuge/godot/erststart_probe.sh", "werkzeuge/godot/u1_android_probe.sh", "werkzeuge/godot/layoutprobe.sh", "werkzeuge/godot/sicherung_probe.sh", "src/Lernplattform.App/Programm/**", ".github/workflows/eine_engine_u1.yml"]
   workflow_dispatch:
 
 permissions:
@@ -83,6 +83,12 @@ jobs:
           # Beenden aus dem Haken (install) wird nur gezaehlt (Velopack ruft es unter Linux nie); der normale Start muss weiterlaufen
           for art in normal install; do echo "ZAEHLUNG $art: $(grep "^LAUF $art " ausgabe/u1/m1_linux.txt | grep -oE "rc=[0-9a-z]+" | sort | uniq -c | tr '\n' ' ')"; done
           ! grep "^LAUF normal" ausgabe/u1/m1_linux.txt | grep -v "rc=lief" | grep -q .
+      - name: U1 Schritt 3 Sicherungs-Probe (gleicher Lernstand, App gegen Godot bytegleich, mit Gegenprobe)
+        run: |
+          set -euo pipefail
+          dotnet build src/Lernplattform.Desktop -c Release 2>&1 | grep -E " error |Build succeeded" | sort -u
+          xvfb-run -a -s "-screen 0 1280x800x24" bash werkzeuge/godot/sicherung_probe.sh ausgabe/u1/linux/Spiel \
+            src/Lernplattform.Desktop/bin/Release/net10.0/Lernplattform ausgabe/u1/sicherung
       - uses: actions/upload-artifact@v7
         with:
           name: u1-export-windows
