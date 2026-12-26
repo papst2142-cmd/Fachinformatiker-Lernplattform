@@ -18,9 +18,10 @@ func bild(pfad: String) -> void:
 	await RenderingServer.frame_post_draw
 	get_viewport().get_texture().get_image().save_png(pfad); print("BILD %s sichtbar %d/%d Schatten %d/%d zusammen %d/%d" % [pfad.get_file(), g[0], g[1], g[2], g[3], g[0] + g[2], g[1] + g[3]])
 const GUT := {rahmen = "meissel", unten = "zweibein", arm0 = "schild", arm1 = "gatling", schulter0 = "moerser", schulter1 = "raketen", motor = "3", steuerung = "2", zielhilfe = "2", modul = "kuehler", panzer = "2"}
-# kampf <gegner> <unterteil> <ordner> <sekunden,...> [innen]   spielt mit dem Bot und macht Bilder
+# kampf <gegner> <unterteil oder Bau[:teil=wert]> <ordner> <sekunden,...> [innen]   spielt mit dem Bot und macht Bilder
 func kampf(a: PackedStringArray) -> void:
-	var b: Dictionary = GUT.duplicate() if a[2] not in BAUTEN else BAUTEN[a[2]].duplicate(); b.unten = a[2] if a[2] not in BAUTEN else b.unten; seed(7)
+	var bn := a[2].split(":")[0]; var b: Dictionary = GUT.duplicate() if bn not in BAUTEN else BAUTEN[bn].duplicate(); b.unten = bn if bn not in BAUTEN else b.unten; seed(7)
+	for q in a[2].split(":").slice(1): b[q.split("=")[0]] = q.split("=")[1]      # Bau mit Aenderungen: titan2:arm1=praezision
 	var k := Kampf.new(); m.add_child(k); k.bauen(m.mat, m.klang, b, int(a[1])); m.kampf = k
 	m.anzeige(k)
 	var bot := Bot.new(k); if a.has("innen"): k.innen = true
